@@ -87,7 +87,8 @@ async function main() {
   const oracleAuth: string | undefined = entry.oracleAuth ?? mani.oracleAuth;
   const feed = entry.ammFeed?.kind === "custom" ? { account: new PublicKey(entry.ammFeed.account), program: new PublicKey(entry.ammFeed.program) } : null;
   const programId = new PublicKey(mani.percolator);
-  const ammFloorBps = BigInt(process.env.AMM_MIN_HALF_SPREAD_BPS ?? mani.ammVault?.minHalfSpreadBps ?? 20);
+  // the feed is confined to mark +/- (maxMove - this - 2) bps; with a fee-on-top ctx the manifest carries floor + fee (feedBandFloorBps)
+  const ammFloorBps = BigInt(process.env.AMM_MIN_HALF_SPREAD_BPS ?? mani.ammVault?.feedBandFloorBps ?? mani.ammVault?.minHalfSpreadBps ?? 20);
   const feedMaxMoveBps = BigInt(entry.maxMoveBps ?? mani.maxMoveBps ?? 100);
   const base = path.join(os.tmpdir(), `lean-quote-keeper-${market.toBase58()}`);
   const lockFile = process.env.LOCK_FILE ?? `${base}.lock`;

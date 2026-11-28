@@ -100,8 +100,8 @@ async function refreshedLp(sendIt: boolean): Promise<Portfolio> {
 }
 
 /** Sweep the client replica over the state space with the ON-CHAIN params: tightest quoted half-spread over the worst-of-two reference. */
-function sweepFloor(c: OracleAmmCtx, floor: bigint, marks: Record<Sym, bigint>, maxMoveBps: bigint) {
-  const band = oracleAmmFeedBandBps(maxMoveBps, floor);
+function sweepFloor(c: OracleAmmCtx, floor: bigint, bandFloor: bigint, marks: Record<Sym, bigint>, maxMoveBps: bigint) {
+  const band = oracleAmmFeedBandBps(maxMoveBps, bandFloor);
   let n = 0, bad = 0, minBps = Infinity, minNet = Infinity;
   const lg = (marketId: bigint, signed: bigint, lockedMm = 0n) => ({ index: 0, side: signed > 0n ? SIDE.LONG : signed < 0n ? SIDE.SHORT : SIDE.FLAT, sideName: "flat" as const, marketId, market: PublicKey.default,
     rawBasis: signed < 0n ? -signed : signed, entryK: 0n, posPnl: 0n, cachedMm: 0n, cachedIm: 0n, lastRefreshSlot: 0n, lockedMm });
@@ -191,6 +191,10 @@ async function main() {
   const grossMin = oracleAmmMinHalfSpreadBps(planned), netMin = oracleAmmMinHalfSpreadBps(planned, { net: true });
   console.log(`  planned params: base ${params.baseSpreadBps} reduce ${params.reduceSpreadBps} maxSkew ${params.maxSkewBps} crossBeta ${params.crossBetaBps} impact ${params.impactBps} quad ${params.quadImpactBps} toxicFlowMax ${params.toxicFlowMaxBps} basisSurcharge ${params.basisSurchargeBps} volMult ${params.volMultBps} ewmaDecaySlots ${params.ewmaDecaySlots} confMult ${params.confMultBps} maxUtil ${params.maxUtilBps}`);
   console.log(`  fee-on-top (read by the program from each Market): BTC ${fees.BTC} bps, ETH ${fees.ETH} bps; maxFeedAge ${MAX_FEED_AGE} slots (was ${oldCtx.slots[0].maxFeedAge}); minimum half-spread: quoted ${grossMin} bps (increasing fills >= ${params.baseSpreadBps - BigInt(params.crossBetaBps) + (fees.BTC < fees.ETH ? fees.BTC : fees.ETH)}, reducing >= ${params.reduceSpreadBps - params.maxSkewBps}), LP net of its own open fee ${netMin} bps; floor ${FLOOR} bps`);
+  // The price cap at mark x (1 +/- maxMove) can clip an increasing quote; for the LP's NET edge (after the fee-on-top it pays
+  // away) to stay >= floor there too, the feed must stay within maxMove - (floor + fee) - 2 bps of the mark: the keepers
+  // read this "band floor" from the manifest (ammVault.feedBandFloorBps).
+  const BAND_FLOOR = FLOOR + (fees.BTC > fees.ETH ? fees.BTC : fees.ETH);
   if (netMin < FLOOR) throw new Error(`params break the minimum half-spread: LP net edge ${netMin} bps < floor ${FLOOR} bps`);
   if (FLOOR + 2n >= mk0.BTC.maxMoveBps) throw new Error("floor does not fit inside the market's maxMoveBps band");
   console.log(`  wallet USDC $${U(wallet)}${SMOKE ? ` (smoke taker float $${U(TAKER_FUND)}, returned)` : ""}`);
@@ -238,8 +242,8 @@ async function main() {
     else ck.ok(true, "new ctx: spreads / skew / cross-beta / impacts / adaptive pads / per-market caps identical to the old ctx");
     const net = oracleAmmMinHalfSpreadBps(c, { net: true }), gross = oracleAmmMinHalfSpreadBps(c);
     ck.ok(net >= FLOOR, `minimum half-spread from the ON-CHAIN params: quoted >= ${gross} bps, LP net of the open fee >= ${net} bps; floor ${FLOOR} bps (= max(${FLOOR_CFG}, 5 x tradeFeeBps))`);
-    const sw = sweepFloor(c, FLOOR, { BTC: mk0.BTC.markPrice, ETH: mk0.ETH.markPrice }, mk0.BTC.maxMoveBps);
-    ck.ok(sw.bad === 0 && sw.minNet >= Number(FLOOR) - 1e-6, `quote sweep: ${sw.n} quotes — tightest quoted half-spread ${sw.minBps.toFixed(2)} bps, tightest net of fee-on-top ${sw.minNet.toFixed(2)} bps, none below ${FLOOR} bps`);
+    const sw = sweepFloor(c, FLOOR, BAND_FLOOR, { BTC: mk0.BTC.markPrice, ETH: mk0.ETH.markPrice }, mk0.BTC.maxMoveBps);
+    ck.ok(sw.bad === 0 && sw.minNet >= Number(FLOOR) - 1e-6, `quote sweep: ${sw.n} quotes (feed at mark and at both edges of the +/-${oracleAmmFeedBandBps(mk0.BTC.maxMoveBps, BAND_FLOOR)} bps band) — tightest quoted half-spread ${sw.minBps.toFixed(2)} bps, tightest net of fee-on-top ${sw.minNet.toFixed(2)} bps, none below ${FLOOR} bps`);
     return `${created ? "created" : "exists"} ${CTX.toBase58()} maxFeedAge ${c.slots[0].maxFeedAge}; ` + c.slots.map((s2, i) => `${SYMS[i]} fee ${s2.tradeFeeBps} maxInv ${s2.maxInvQty} maxFill ${s2.maxFillQty}`).join(", ");
   });
 
@@ -274,7 +278,7 @@ async function main() {
     m.ammVault = { kind: "OracleAmm", layout: "b8208ca", matcherProgram: AMM.toBase58(), ctx: CTX.toBase58(), lpPortfolio: LP.toBase58(), ownerKey: m.ammVault.ownerKey,
       baseSpreadBps: Number(c.baseSpreadBps), reduceSpreadBps: Number(c.reduceSpreadBps), maxSkewBps: Number(c.maxSkewBps), impactBps: Number(c.impactBps), confMultBps: Number(c.confMultBps), maxUtilBps: Number(c.maxUtilBps),
       crossBetaBps: Number(c.crossBetaBps), toxicFlowMaxBps: Number(c.toxicFlowMaxBps), basisSurchargeBps: Number(c.basisSurchargeBps), quadImpactBps: Number(c.quadImpactBps), volMultBps: Number(c.volMultBps), ewmaDecaySlots: Number(c.ewmaDecaySlots),
-      halfSpreadBps: Number(c.baseSpreadBps), minHalfSpreadBps: Number(FLOOR), feeOnTop: true, allowedMarketIds: c.allowedMarkets.map(String),
+      halfSpreadBps: Number(c.baseSpreadBps), minHalfSpreadBps: Number(FLOOR), feeOnTop: true, feedBandFloorBps: Number(BAND_FLOOR), allowedMarketIds: c.allowedMarkets.map(String),
       markets: c.slots.map((s2, i) => ({ symbol: SYMS[i], marketId: s2.marketId.toString(), market: m.markets[SYMS[i]].market, feedType: s2.feedType, feedAccount: s2.feedAccount.toBase58(), feedProgram: s2.feedOwner.toBase58(),
         corrGroup: s2.corrGroup, tradeFeeBps: Number(s2.tradeFeeBps), maxInvQty: s2.maxInvQty.toString(), maxFillQty: s2.maxFillQty.toString(), maxFeedAge: s2.maxFeedAge.toString() })),
       oracleAmm: true, createdAt: m.ammVault.ctx === CTX.toBase58() ? m.ammVault.createdAt : new Date().toISOString(), ...prev };
@@ -289,7 +293,7 @@ async function main() {
   if (SMOKE) await step("4 smoke: single-signer taker vs the migrated vault", async () => {
     if (!LIVE) return "skipped in DRY";
     if (!CTX || !(await portfolio(LP)).matcherCtx.equals(CTX)) return "skipped (migration incomplete)";
-    try { return await smoke(CTX, oracle!, fTok, mk0.BTC.maxMoveBps, FLOOR); }
+    try { return await smoke(CTX, oracle!, fTok, mk0.BTC.maxMoveBps, FLOOR, BAND_FLOOR); }
     catch (e) { ck.ok(false, `smoke aborted: ${errName(e)} — re-run to repeat it (the taker key is persisted, its float is recoverable)`); return "ABORTED (see FAIL above)"; }
   });
 
@@ -309,7 +313,7 @@ async function main() {
 function pub(s: string | undefined) { return s ? new PublicKey(s) : null; }
 
 // ------------------------------------------------------------------ smoke
-async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBps: bigint, FLOOR: bigint): Promise<string> {
+async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBps: bigint, FLOOR: bigint, BAND_FLOOR: bigint): Promise<string> {
   const X = (m.ethExpansion ??= {}) as any;
   const takerPath = `${MANI_PATH}.smoke-taker-keypair.json`;
   if (!fs.existsSync(takerPath)) fs.writeFileSync(takerPath, JSON.stringify(Array.from(Keypair.generate().secretKey)), { mode: 0o600 });
@@ -338,7 +342,7 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
     if (age * 3n < maxAge) return;
     const mk = parseMarket(Buffer.from(r.value[1]!.data));
     const before = Buffer.from(r.value[0]!.data);
-    await send(`refresh ${s} feed`, [customFeedWrite(FEEDP, { feed: FEED(s), authority: oracle.publicKey, price: clampFeedToMark(spot[s], mk.markPrice, mk.maxMoveBps, FLOOR), publishSlot: BigInt(r.context.slot) })], [oracle], false);
+    await send(`refresh ${s} feed`, [customFeedWrite(FEEDP, { feed: FEED(s), authority: oracle.publicKey, price: clampFeedToMark(spot[s], mk.markPrice, mk.maxMoveBps, BAND_FLOOR), publishSlot: BigInt(r.context.slot) })], [oracle], false);
     await waitFor(conn, FEED(s), (b) => !b.equals(before), "feed refresh");
   };
   const read = async (s: Sym) => {
@@ -393,10 +397,12 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
         if (sim.value.err) { flows.push(-1n); continue; }
         flows.push(oracleAmmSlotFor(parseOracleAmmCtx(Buffer.from(sim.value.accounts![0]!.data[0], "base64")), st.k.marketId)!.flowEwmaBiased);
       }
-      const decayOnly = oracleAmmQuote(st.ctx, st.lp, { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: st.k.marketId, maxQty: 1n, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps, feed: st.feed, slot: st.at + 1n }).next.flowEwmaBiased;
-      const toward = (x: bigint) => (st.slot.flowEwmaBiased >= 1_000_000n ? x <= st.slot.flowEwmaBiased && x >= 1_000_000n : x >= st.slot.flowEwmaBiased && x <= 1_000_000n);
-      ck.ok(flows.filter((f) => f >= 0n).length > 0 && flows.filter((f) => f >= 0n).every((f) => toward(f)) && new Set(flows.filter((f) => f >= 0n).map(String)).size === 1,
-        `${s}: anti-spoof — a direct OracleAmmQuote (max size, buy or sell) leaves the toxic-flow EWMA at ${flows.filter((f) => f >= 0n)[0]} (stored ${st.slot.flowEwmaBiased}, pure decay ≈ ${decayOnly}): it only decays, the claimed size/side has no effect`);
+      // what the state must become is fully determined by the REAL LP inventory (it just changed by the fill above) and the
+      // slot — never by the size / side a caller claims. The replica is evaluated for the next few slots (a simulation's slot is not reported).
+      const expect = [0n, 1n, 2n, 3n, 4n, 5n].map((k) => oracleAmmQuote(st.ctx, st.lp, { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: st.k.marketId, maxQty: 1n, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps, feed: st.feed, slot: st.at + k }).next.flowEwmaBiased);
+      const okF = flows.filter((f) => f >= 0n);
+      ck.ok(okF.length === 2 && okF[0] === okF[1] && expect.includes(okF[0]),
+        `${s}: anti-spoof — direct OracleAmmQuote calls claiming a max-size BUY and a max-size SELL both leave the toxic-flow EWMA at ${okF[0]} (stored ${st.slot.flowEwmaBiased}; = the value implied by the LP's REAL inventory change + decay): the claimed size / side has no effect`);
     }
     const b = await fill(s, !firstBuy, q);
     ck.ok(b.delta === (firstBuy ? -q : q) && legOf(await portfolio(TP!), id(s)) === 0n && legOf(await portfolio(LP), id(s)) === inv0, `${s}: round trip closed — taker flat, LP back at inventory ${inv0}`);

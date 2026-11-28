@@ -93,16 +93,23 @@ async function main() {
     const t = await taker();
     for (const s of SYMS) {
       const mk = parseMarket((await acct(conn, MKT(s)))!);
+      const slot0 = oracleAmmSlotFor(parseOracleAmmCtx((await acct(conn, CTX))!), mk.marketId)!;
+      const pokeIx = (buy: boolean, n: number) => [oracleAmmQuoteIx(AMM, { ctx: CTX, feed: FEED(s), lpPortfolio: LP, seq: 0n, offer: { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: slot0.maxFillQty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps } }),
+        SystemProgram.transfer({ fromPubkey: funder.publicKey, toPubkey: funder.publicKey, lamports: 1 + n })];
+      // The state is written at quote time, BEFORE that quote's own fill settles, so the last REAL fill may still be pending in
+      // it: one settling call first (it applies exactly that authenticated inventory change, whatever it claims).
+      await send(pokeIx(true, 0));
+      await sleep(1500);
       const before = oracleAmmSlotFor(parseOracleAmmCtx((await acct(conn, CTX))!), mk.marketId)!;
-      // a stranger SENDS direct quotes claiming max-size SELLS (which on 3faf5b3 pushed the flow EWMA down by fill/maxInv each)
-      for (let i = 0; i < 3; i++) {
-        const poke = oracleAmmQuoteIx(AMM, { ctx: CTX, feed: FEED(s), lpPortfolio: LP, seq: 0n, offer: { mode: TRADE_MODE.NETTED, takerIsLong: false, marketId: mk.marketId, maxQty: before.maxFillQty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps } });
-        await send([poke, SystemProgram.transfer({ fromPubkey: funder.publicKey, toPubkey: funder.publicKey, lamports: 1 + i })]);
-      }
+      const lpNow = parsePortfolio((await acct(conn, LP))!);
+      const realInv = legOf(lpNow, mk.marketId);
+      ck.ok(before.lastAmmInv === (realInv < 0n ? -realInv : realInv), `${s}: the ctx's authenticated inventory (${before.lastAmmSide === 2 ? "short" : before.lastAmmSide === 1 ? "long" : "flat"} ${before.lastAmmInv}) == the LP's real inventory (${realInv})`);
+      // now a stranger SENDS direct quotes claiming max-size SELLS (on 3faf5b3 each one pushed the flow EWMA down by fill/maxInv)
+      for (let i = 0; i < 3; i++) await send(pokeIx(false, 10 + i));
       await sleep(1500);
       const after = oracleAmmSlotFor(parseOracleAmmCtx((await acct(conn, CTX))!), mk.marketId)!;
       const towardNeutral = before.flowEwmaBiased >= 1_000_000n ? after.flowEwmaBiased <= before.flowEwmaBiased && after.flowEwmaBiased >= 1_000_000n : after.flowEwmaBiased >= before.flowEwmaBiased && after.flowEwmaBiased <= 1_000_000n;
-      ck.ok(towardNeutral && after.lastAmmInv === before.lastAmmInv, `${s}: 3 direct OracleAmmQuote calls claiming max-size sells: flow EWMA ${before.flowEwmaBiased} -> ${after.flowEwmaBiased} (pure decay toward 1000000; on 3faf5b3 each call moved it by -${(before.maxFillQty * 1_000_000n) / before.maxInvQty}); stored LP inventory unchanged`);
+      ck.ok(towardNeutral && after.lastAmmInv === before.lastAmmInv && after.lastQuoteSlot > before.lastQuoteSlot, `${s}: 3 direct OracleAmmQuote calls claiming max-size sells: flow EWMA ${before.flowEwmaBiased} -> ${after.flowEwmaBiased} = pure decay toward 1000000 (on 3faf5b3 each call moved it by -${(before.maxFillQty * 1_000_000n) / before.maxInvQty}); authenticated inventory unchanged`);
       // a REAL fill moves it by exactly |Δ LP inventory| / maxInv at the next quote
       const inv0 = legOf(parsePortfolio((await acct(conn, LP))!), mk.marketId);
       const firstBuy = inv0 <= 0n;
