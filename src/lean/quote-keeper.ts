@@ -95,6 +95,10 @@ export interface QuoteKeeperOptions {
    *  `price` = the (clamped) price being pushed, `spot` = the trusted off-chain spot it is heading for (or the hold
    *  target / `price` when there is none), `slot` = the confirmed slot the decision was made at. */
   extraInstructions?: (p: { price: bigint; spot: bigint; slot: bigint }) => TransactionInstruction[];
+  /** Called once after every tick that got as far as evaluating spot (never while a market is not Active / unreadable):
+   *  the hook for FEED-ONLY writes between oracle pushes (src/lean/feed-keeper.ts). `pushed` = this tick sent a
+   *  confirmed oracle push (which already carried `extraInstructions`). Must not throw. */
+  afterTick?: (i: { mark: bigint; maxMoveBps: bigint; spot: bigint | null; hold: bigint | null; slot: bigint; pushed: boolean }) => Promise<unknown>;
   config?: Partial<QuoteKeeperConfig>;
   log?: (line: string) => void;
   now?: () => number;
@@ -138,6 +142,7 @@ export class QuoteKeeper {
   private healthCode: HealthCode = 0;
   private worstHealth: HealthCode = 0;
   private shadow: { mark: bigint; slot: bigint; baseMark: bigint; baseSlot: bigint } | null = null;
+  private tickInfo: { mark: bigint; maxMoveBps: bigint; spot: bigint | null; hold: bigint | null; slot: bigint } | null = null;
   private pending: { sig: string; sentSlot: bigint; ev: PushEvent; capped: boolean } | null = null;
   private nonce = Math.floor(Math.random() * 10_000);
   private periodMaxGap = 0;
@@ -224,7 +229,14 @@ export class QuoteKeeper {
   /** One full cycle. Never throws. */
   async tick(): Promise<TickResult> {
     try {
-      return await this.tickInner();
+      this.tickInfo = null;
+      const r = await this.tickInner();
+      if (this.o.afterTick && this.tickInfo) {
+        const info: { mark: bigint; maxMoveBps: bigint; spot: bigint | null; hold: bigint | null; slot: bigint } = this.tickInfo;
+        // after a confirmed push the mark moved: the next tick re-reads it, so only report `pushed` and let the hook skip
+        await this.o.afterTick({ ...info, pushed: r.kind === "push" && this.cfg.live }).catch((e) => this.log(`ERROR afterTick: ${String((e as Error)?.message ?? e).slice(0, 200)}`));
+      }
+      return r;
     } catch (e) {
       this.log(`ERROR tick: ${String((e as Error)?.message ?? e).slice(0, 300)}`);
       this.health(); // raises the BLIND alarm once reads have been failing for blindMs
@@ -312,6 +324,7 @@ export class QuoteKeeper {
     const readings: Record<string, SourceReading | null> = {};
     names.forEach((n, i) => { readings[n] = reads[i]; });
     const v: SpotVerdict = this.guard.evaluate(readings, mark, nowMs);
+    this.tickInfo = { mark, maxMoveBps: m.maxMoveBps, spot: v.spot, hold: v.hold, slot };
     if (v.status !== "ok") this.bump(s.spotRejects, v.status);
     const spotNote = `${v.status}${v.spot === null ? (v.hold !== null ? "+hold" : "+nohold") : ""}`;
     if (spotNote !== this.lastSpotStatus) {

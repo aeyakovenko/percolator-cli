@@ -13,3 +13,4 @@ export * from "./prize-monitor.js";
 export * from "./quote-trigger.js";
 export * from "./spot-source.js";
 export * from "./quote-keeper.js";
+export * from "./feed-keeper.js";

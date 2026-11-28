@@ -31,7 +31,7 @@ import { Connection, Keypair, PublicKey, SystemProgram, Transaction, Transaction
 import { getAssociatedTokenAddress, getAccount, createAccount as splCreateAccount } from "@solana/spl-token";
 import * as fs from "fs";
 import {
-  GENESIS, LEAN_MAINNET, LEAN_DEVNET, MARKET_SIZE, PORTFOLIO_SIZE, INS_RECEIPT_SIZE, ORACLE_AMM_CTX_SIZE, CUSTOM_FEED_ACCOUNT_SIZE, MAGIC, FEED_TYPE,
+  GENESIS, LEAN_MAINNET, LEAN_DEVNET, MARKET_SIZE, PORTFOLIO_SIZE, INS_RECEIPT_SIZE, ORACLE_AMM_CTX_SIZE_V1, CUSTOM_FEED_ACCOUNT_SIZE, MAGIC, FEED_TYPE,
   TRADE_MODE, SIDE, BPS_DEN, POS_SCALE, REWARD_CFG_SIZE, deriveRewAuth, parseRewardCfg, rewardInit,
   createMarket, initPortfolio, depositCollateral, withdrawCollateral, depositInsurance, trade, refreshLeg, setPortfolioMatcher,
   oracleAmmInit, oracleAmmUpdate, oracleAmmMinHalfSpreadBps, oracleAmmFeedBandBps, clampFeedToMark, customFeedWrite, tradeWithMatcher, oracleAmmTradeFresh, withLegRefresh, realizeFlatLegs,
@@ -408,7 +408,7 @@ async function main() {
     const pdesc = `baseSpread ${ammParams.baseSpreadBps} reduceSpread ${ammParams.reduceSpreadBps} maxSkew ${ammParams.maxSkewBps} impact ${ammParams.impactBps} confMult ${ammParams.confMultBps} maxUtil ${ammParams.maxUtilBps} crossBeta ${ammParams.crossBetaBps} toxicFlowMax ${ammParams.toxicFlowMaxBps} basisSurcharge ${ammParams.basisSurchargeBps} quadImpact ${ammParams.quadImpactBps} volMult ${ammParams.volMultBps} ewmaDecaySlots ${ammParams.ewmaDecaySlots} corrGroup ${CORR_GROUP}`;
     if (!ready && !m.ammVault?.oracleAmm) return `TODO create ctx: ${pdesc}; ${plan}`;
     const maxFeedAge = envBig("AMM_MAX_FEED_AGE", btc.maxStaleness), maxConfBps = envBig("AMM_MAX_CONF_BPS", 100n);
-    const r = await ensureCreated("oracleAmmCtx", () => X.oracleAmmCtx, (a) => { X.oracleAmmCtx = a; }, ORACLE_AMM_CTX_SIZE, AMM!,
+    const r = await ensureCreated("oracleAmmCtx", () => X.oracleAmmCtx, (a) => { X.oracleAmmCtx = a; }, ORACLE_AMM_CTX_SIZE_V1 /* this script targets the 3faf5b3 matcher; b8208ca = lean-mainnet-r4-amm-b8208ca.ts */, AMM!,
       (b) => b.readUInt32LE(0) === MAGIC.MRET, (kp) => ({ signers: [], ixs: [oracleAmmInit(AMM!, { ctx: kp.publicKey, owner: O, ...ammParams,
         markets: (["BTC", "ETH"] as Sym[]).map((s) => ({ marketId: idOf(s), feed: new PublicKey(mk(s).ammFeed.account), feedType: mk(s).ammFeed.feedType, corrGroup: CORR_GROUP, maxInvQty: inv(s), maxFillQty: fill[s], maxFeedAge, maxConfBps })) })] }));
     if (!r.key) return `TODO create ctx: ${pdesc}; ${plan}`;
