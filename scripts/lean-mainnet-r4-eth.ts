@@ -74,6 +74,11 @@ const TARGETS = ["btcInsurance", "ethInsurance", "vaultPortfolio", "userCross", 
 type Target = typeof TARGETS[number];
 
 if (!process.env.SOLANA_RPC_URL) throw new Error("set SOLANA_RPC_URL");
+{ // This script builds and binds the 3faf5b3 (1,584 B) ctx. Once the vault has been migrated it must never run again:
+  // its step 4 would re-bind the LP to the retired ctx and rewrite the manifest's ammVault.
+  const mm = readManifest(env("LEAN_MANIFEST", "lean-mainnet-r4.json"));
+  if (mm.ammVault?.layout === "b8208ca" || mm.ammMigration?.newCtx) throw new Error("this manifest's AMM vault has been migrated to the b8208ca OracleAmmMatcher: lean-mainnet-r4-eth.ts is retired for it — use scripts/lean-mainnet-r4-amm-b8208ca.ts");
+}
 const conn: Connection = makeConn(process.env.SOLANA_RPC_URL);
 const m = readManifest(MANI_PATH);
 const save = () => writeManifest(MANI_PATH, m);

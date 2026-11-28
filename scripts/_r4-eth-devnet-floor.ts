@@ -23,15 +23,20 @@ const P = new PublicKey(m.percolator), DEX = new PublicKey(m.dex), MINT = new Pu
 const CTX = new PublicKey(m.ammVault.ctx), AMM = new PublicKey(m.oracleAmmMatcher), LP = new PublicKey(m.ammVault.lpPortfolio);
 const V: VaultAccounts = { dex: DEX, mint: MINT, vault: deriveDexVault(P, DEX)[0] };
 const F = BigInt(m.ammVault.minHalfSpreadBps);
+/** the keepers confine the feed to mark +/- (maxMove - BAND_FLOOR - 2) bps; on a fee-on-top (b8208ca) ctx BAND_FLOOR = floor + fee */
+const BAND_FLOOR = BigInt(m.ammVault.feedBandFloorBps ?? m.ammVault.minHalfSpreadBps);
+const curOff: Record<string, bigint> = { BTC: 0n, ETH: 0n };
 const ck = new Checks();
 const send = (ixs: any[], s: Keypair[] = []) => sendTx(conn, funder, ixs, s);
 type Sym = "BTC" | "ETH";
 const MKT = (s: Sym) => new PublicKey(m.markets[s].market), FEED = (s: Sym) => new PublicKey(m.markets[s].ammFeed.account), FEEDP = new PublicKey(m.feedProgram);
 
-let samples = 0, below = 0, mismatches = 0, minBps = Infinity, refused = 0;
+let samples = 0, below = 0, mismatches = 0, minBps = Infinity, minNet = Infinity, refused = 0;
+let keepFresh: (s: Sym) => Promise<void> = async () => undefined;
 const worst: string[] = [];
 /** Ask the DEPLOYED matcher for a quote (simulation; nothing is sent) and check it against the floor + the client replica. */
 async function sample(s: Sym, tag: string) {
+  await keepFresh(s);
   const r = await conn.getMultipleAccountsInfoAndContext([CTX, LP, MKT(s), FEED(s)], "confirmed");
   const ctx = parseOracleAmmCtx(Buffer.from(r.value[0]!.data)), lp = parsePortfolio(Buffer.from(r.value[1]!.data)), mk = parseMarket(Buffer.from(r.value[2]!.data));
   const slot = oracleAmmSlotFor(ctx, mk.marketId)!;
@@ -43,14 +48,21 @@ async function sample(s: Sym, tag: string) {
     if (sim.value.err) { refused++; continue; }                         // cap reached (602/603) etc.: no quote, nothing to check
     const got = parseOracleAmmCtx(Buffer.from(sim.value.accounts![0]!.data[0], "base64")).lastQuote;
     const ref = buy ? (mk.markPrice > feed.price ? mk.markPrice : feed.price) : (mk.markPrice < feed.price ? mk.markPrice : feed.price);
-    const d = (ref * F) / BPS_DEN;
+    // fee-on-top (b8208ca): a quote that INCREASES the LP's inventory must clear floor + the market's trade fee, so the LP
+    // still nets >= floor after paying that fee itself; a reducing quote must clear the floor.
+    const inv = lp.legs.find((l) => l.marketId === mk.marketId);
+    const reducing = !!inv && inv.rawBasis > 0n && ((buy && inv.side === 1) || (!buy && inv.side === 2));
+    const fee = reducing ? 0n : slot.tradeFeeBps;
+    const d = (ref * (F + fee)) / BPS_DEN;
     const ok = buy ? got.execPrice >= ref + d : got.execPrice <= ref - d;
     const bps = (Number(buy ? got.execPrice - ref : ref - got.execPrice) / Number(ref)) * 1e4;
     samples++;
     if (bps < minBps) minBps = bps;
+    if (bps - Number(fee) < minNet) minNet = bps - Number(fee);
     if (!ok) { below++; worst.push(`${s} ${tag} ${buy ? "ask" : "bid"} qty ${qty}: ${bps.toFixed(2)} bps`); }
     try {   // replica (the landing slot of a simulation is unknown: accept the quote at the read slot or the next few)
-      const preds = [0n, 1n, 2n, 3n, 4n].map((k) => oracleAmmQuote(ctx, lp, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: qty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps, feed, slot: BigInt(r.context.slot) + k }).execPrice);
+      const at = BigInt(r.context.slot);
+      const preds = [-5n, -4n, -3n, -2n, -1n, 0n, 1n, 2n, 3n, 4n, 5n].map((k) => oracleAmmQuote(ctx, lp, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: qty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps, feed, slot: at + k > slot.lastQuoteSlot ? at + k : slot.lastQuoteSlot }).execPrice);
       if (!preds.includes(got.execPrice)) mismatches++;
     } catch { mismatches++; }
   }
@@ -62,7 +74,7 @@ async function main() {
   const c0 = await conservation(conn, P, DEX);
   ck.ok(c0.ok, `conservation before (${c0.line})`);
   const ctx0 = parseOracleAmmCtx((await acct(conn, CTX))!);
-  ck.ok(oracleAmmMinHalfSpreadBps(ctx0) >= F, `on-chain params: min(base ${ctx0.baseSpreadBps} - crossBeta ${ctx0.crossBetaBps}, reduce ${ctx0.reduceSpreadBps} - maxSkew ${ctx0.maxSkewBps}) = ${oracleAmmMinHalfSpreadBps(ctx0)} bps >= floor ${F} bps`);
+  ck.ok(oracleAmmMinHalfSpreadBps(ctx0, { net: true }) >= F, `on-chain params (${ctx0.layout} ctx): LP net edge min(base ${ctx0.baseSpreadBps} - crossBeta ${ctx0.crossBetaBps}, reduce ${ctx0.reduceSpreadBps} - maxSkew ${ctx0.maxSkewBps}) = ${oracleAmmMinHalfSpreadBps(ctx0, { net: true })} bps >= floor ${F} bps; quoted >= ${oracleAmmMinHalfSpreadBps(ctx0)} bps`);
 
   const taker = Keypair.generate();
   const a = await newAccountIx(conn, O, PORTFOLIO_SIZE, P);
@@ -70,6 +82,7 @@ async function main() {
   const TP = a.kp.publicKey;
   await waitFor(conn, TP, (b) => parsePortfolio(b).capital > 0n, "taker");
   const fill = async (s: Sym, buy: boolean, qty: bigint): Promise<boolean> => {
+    await keepFresh(s);
     const id = BigInt(m.markets[s].marketId), before = legOf(parsePortfolio((await acct(conn, LP))!), id);
     try {
       await send(await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: TP, taker: taker.publicKey, lpPortfolio: LP, matcherProgram: AMM, matcherCtx: CTX, leg: { market: MKT(s), mode: TRADE_MODE.NETTED, takerIsLong: buy, maxQty: qty } }), [taker]);
@@ -83,13 +96,21 @@ async function main() {
     const before = (await acct(conn, FEED(s)))!;
     await send([customFeedWrite(FEEDP, { feed: FEED(s), authority: oracle.publicKey, price: px, publishSlot: BigInt(await conn.getSlot("confirmed")) })], [oracle]);
     await waitFor(conn, FEED(s), (b) => !b.equals(before), "feed");
+    curOff[s] = offBps;
+  };
+  // a ctx with a tight maxFeedAge (b8208ca migration: 150 slots) needs the feed rewritten while the walk runs (no keeper here)
+  keepFresh = async (s: Sym) => {
+    const r = await conn.getAccountInfoAndContext(FEED(s), "confirmed");
+    const age = BigInt(r.context.slot) - Buffer.from(r.value!.data).readBigUInt64LE(24);
+    const maxAge = oracleAmmSlotFor(parseOracleAmmCtx((await acct(conn, CTX))!), BigInt(m.markets[s].marketId))!.maxFeedAge;
+    if (age * 3n >= maxAge) await setFeed(s, curOff[s]);
   };
 
   const states: string[] = [];
   for (const s of ["BTC", "ETH"] as Sym[]) {
     const id = BigInt(m.markets[s].marketId);
     const slot = oracleAmmSlotFor(parseOracleAmmCtx((await acct(conn, CTX))!), id)!;
-    const band = oracleAmmFeedBandBps(parseMarket((await acct(conn, MKT(s)))!).maxMoveBps, F);
+    const band = oracleAmmFeedBandBps(parseMarket((await acct(conn, MKT(s)))!).maxMoveBps, BAND_FLOOR);
     const home = legOf(parsePortfolio((await acct(conn, LP))!), id);
     const inv = async () => legOf(parsePortfolio((await acct(conn, LP))!), id);
     const visit = async (tag: string, withBand: boolean) => {
@@ -114,7 +135,7 @@ async function main() {
     }
     ck.ok((await inv()) === home, `${s}: LP inventory walked ${states.filter((x) => x.startsWith(s)).length} states and is back at ${home}`);
   }
-  ck.ok(samples > 100 && below === 0, `ON-CHAIN quotes sampled: ${samples} (plus ${refused} refused at a cap) across inventory states [${[...new Set(states)].join(" ")}] and feed at mark / +band / -band — tightest half-spread ${minBps.toFixed(2)} bps, ${below} below the ${F} bps floor${worst.length ? ` (${worst.slice(0, 4).join("; ")})` : ""}`);
+  ck.ok(samples > 100 && below === 0, `ON-CHAIN quotes sampled: ${samples} (plus ${refused} refused at a cap) across inventory states [${[...new Set(states)].join(" ")}] and feed at mark / +band / -band — tightest quoted half-spread ${minBps.toFixed(2)} bps, tightest net of fee-on-top ${minNet.toFixed(2)} bps, ${below} below the ${F} bps floor${worst.length ? ` (${worst.slice(0, 4).join("; ")})` : ""}`);
   ck.ok(mismatches === 0, `every sampled on-chain quote == client oracleAmmQuote() (${mismatches} mismatches)`);
 
   // give the taker's collateral back

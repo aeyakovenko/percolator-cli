@@ -22,6 +22,8 @@
  *
  *  Env: SOLANA_RPC_URL (required), LEAN_MANIFEST (default lean-mainnet-r4.json), FUNDER_KEYPAIR, ORACLE_KEYPAIR
  *       (needed for the smoke: it keeps the feeds inside the tight maxFeedAge while it trades),
+ *       (NOTE with keepers running: a keeper feed write landing between the smoke's read and its fill makes "on-chain quote ==
+ *       predictor" fail spuriously — just re-run; the fills themselves are unaffected.)
  *       AMM_MAX_FEED_AGE (150), AMM_MIN_HALF_SPREAD_BPS (manifest ammMinHalfSpreadBps ?? 20), AMM_<PARAM> overrides
  *       (AMM_BASE_SPREAD_BPS, AMM_REDUCE_SPREAD_BPS, AMM_MAX_SKEW_BPS, AMM_CROSS_BETA_BPS, …; default = the live ctx's value),
  *       SMOKE_TAKER_USD (3), CONFIRM_MAINNET=yes (required with --live on mainnet-beta), SKIP_PROGRAM_HASH_CHECK=1 (devnet only)
@@ -342,6 +344,7 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
     if (age * 3n < maxAge) return;
     const mk = parseMarket(Buffer.from(r.value[1]!.data));
     const before = Buffer.from(r.value[0]!.data);
+    spot[s] = (await crossCheckedSpot(s)).px;                    // a fresh cross-checked spot for every refresh
     await send(`refresh ${s} feed`, [customFeedWrite(FEEDP, { feed: FEED(s), authority: oracle.publicKey, price: clampFeedToMark(spot[s], mk.markPrice, mk.maxMoveBps, BAND_FLOOR), publishSlot: BigInt(r.context.slot) })], [oracle], false);
     await waitFor(conn, FEED(s), (b) => !b.equals(before), "feed refresh");
   };

@@ -130,3 +130,29 @@ test("FeedWriter never throws: a broken RPC or a non-FEED account is logged and 
   assert.equal(await notFeed.afterTick(tick()), null);
   assert.ok(logs.some((l) => /not a FEED/.test(l)));
 });
+
+test("FeedWriter brake: MOVE writes are capped per rolling hour, heartbeats are never braked, stale feed is visible for health", async () => {
+  const logs: string[] = [];
+  let nowMs = 1_000_000;
+  const moving = fakeConn(P, 995n, 1_000);                       // fresh feed, every tick's spot is 5 bps away -> a move each time
+  const w = mkWriter(moving.conn, logs, { maxMovesPerHour: 3, now: () => nowMs });
+  const far = tick({ spot: P + (P * 5n) / 10_000n });
+  for (let i = 0; i < 3; i++) { assert.equal((await w.afterTick(far))!.write, true); nowMs += 2_000; }
+  const braked = await w.afterTick(far);
+  assert.deepEqual([braked!.write, braked!.reason], [false, "move"]);
+  assert.equal(w.stats.braked, 1);
+  assert.equal(logs.filter((l) => /ALARM feed BRAKE/.test(l)).length, 1);
+  await w.afterTick(far);
+  assert.equal(logs.filter((l) => /ALARM feed BRAKE/.test(l)).length, 1);        // logged once
+  nowMs += 3_600_000;                                            // the window clears
+  assert.equal((await w.afterTick(far))!.write, true);
+  assert.ok(logs.some((l) => /feed brake released/.test(l)));
+  // heartbeat while the move budget is zero: an old feed is still rewritten
+  const old = fakeConn(P, 800n, 1_000);
+  const w2 = mkWriter(old.conn, logs, { maxMovesPerHour: 0, now: () => nowMs });
+  assert.equal(w2.feedStale, false);
+  const hb = await w2.afterTick(tick());
+  assert.deepEqual([hb!.write, hb!.reason], [true, "heartbeat"]);
+  assert.equal(w2.stats.lastAge, 200n);
+  assert.equal(w2.feedStale, true);                              // age 200 > maxFeedAge 150 (dry mode: nothing was actually written)
+});

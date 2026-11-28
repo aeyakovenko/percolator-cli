@@ -60,7 +60,9 @@ allowlist is [BTC, ETH]. For each market it prices off the **worse of the market
 - half-spread ${amm.baseSpreadBps ?? 25} bps on fills that increase its inventory, ${amm.reduceSpreadBps ?? 25} bps on fills that reduce it, inventory skew up to
   ${amm.maxSkewBps ?? 5} bps, cross-market (BTC/ETH) hedge discount / same-direction surcharge up to ${amm.crossBetaBps ?? 5} bps, plus size impact and
   adaptive volatility / toxic-flow surcharges that only ever widen;
-- **it never quotes tighter than ${floor} bps from that reference** (= max(20 bps, 5 x the trade fee)) on either side, in either market;
+- **it never quotes tighter than ${floor} bps from the mark** (= max(20 bps, 5 x the trade fee)) on either side, in either market, and not
+  tighter than that from the worst-of-two reference either as long as the feed is within ~76 bps of the mark (the keepers write
+  it inside that band)${amm.feeOnTop ? "; fills that increase its inventory additionally carry the market's trade fee on top (fee-on-top), so the LP's edge net of the fee it pays is still >= the floor" : ""};
 - per fill at most ${slot("BTC").maxFillQty ? Number(slot("BTC").maxFillQty) / 1e6 : "0.0002"} BTC / ${slot("ETH").maxFillQty ? Number(slot("ETH").maxFillQty) / 1e6 : "~0.0072"} ETH; inventory is capped per market and by the LP's equity (2x in total, split over the two markets);
 - inventory-reducing fills are always available; inventory-increasing fills pause while a market is in a saturated
   oracle catch-up, and all quoting stops (fails closed) if a market's oracle or feed goes stale.

@@ -7,7 +7,7 @@
  */
 import { PublicKey } from "@solana/web3.js";
 
-export const LEAN_SOURCE_COMMIT = "3faf5b3";
+export const LEAN_SOURCE_COMMIT = "b8208ca"; // core ABI/layouts unchanged since 9b45ad1 / 8774e86 (core binary == 3faf5b3); OracleAmmMatcher default layout = b8208ca (3faf5b3 ctx still parsed)
 
 // ---------- deployed programs (devnet) ----------
 export const LEAN_DEVNET = {
