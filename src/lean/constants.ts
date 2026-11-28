@@ -144,21 +144,27 @@ export const PropOff = {
   maxFillQty: 192, paused: 200, allowedCount: 201, allowedMarkets: 208,
 } as const;
 
-/** OracleAmmMatcher ctx (3faf5b3 OracleAmmMatcher.lean:64-112): 1,584 B = 304 B header + 8 x 160 B per-market slots.
+/** OracleAmmMatcher ctx. TWO layouts exist on-chain (same MRET header, quote slots, params and allowlist offsets):
+ *   b8208ca ("v2", CURRENT): 1,744 B = 336 B header (+ pinned percolator program @304) + 8 x 176 B slots
+ *                            (+ per-slot immutable tradeFeeBps @4 — fee-on-top — and authenticated last LP inventory @160/168)
+ *   3faf5b3 ("v1")         : 1,584 B = 304 B header + 8 x 160 B slots
  *  Bytes 0..144 = MatcherReturn header + quote slots (same as PropAMM), `allowedCount`@201 / `allowedMarkets`@208 match
- *  PropOff byte-for-byte. The allowlist and every slot's feed binding + corrGroup are IMMUTABLE; spreads/caps/EV+ params
- *  are owner-updatable; each slot's last 24 B are adaptive state (vol / toxic-flow EWMAs) rewritten by every quote.
- *  (The 8dc071b build used a 1,392 B ctx with 136 B slots and a 52 B init header — not supported by this client.) */
-export const ORACLE_AMM_CTX_SIZE = 1584;
+ *  PropOff byte-for-byte. The allowlist and every slot's feed binding + corrGroup (+ tradeFeeBps) are IMMUTABLE;
+ *  spreads/caps/EV+ params are owner-updatable; the tail of each slot is adaptive state rewritten by quotes.
+ *  A program upgraded to b8208ca REJECTS a 1,584 B ctx (every op requires dataLen == 1,744): a new ctx must be created. */
+export const ORACLE_AMM_CTX_SIZE = 1744;
+export const ORACLE_AMM_CTX_SIZE_V1 = 1584;
 export const AmmOff = {
   magic: 0, status: 4, seq: 8, quotesBase: 16, quoteStride: 16, owner: 144, baseSpreadBps: 176, reduceSpreadBps: 184,
   maxSkewBps: 192, paused: 200, allowedCount: 201, crossBetaBps: 202, toxicFlowMaxBps: 204, basisSurchargeBps: 206,
   allowedMarkets: 208, impactBps: 272, confMultBps: 280, maxUtilBps: 288, quadImpactBps: 296, volMultBps: 298, ewmaDecaySlots: 300,
-  slotsBase: 304, slotStride: 160,
+  percolatorProg: 304, slotsBase: 336, slotStride: 176,
 } as const;
+/** 3faf5b3 slot table position (no pinned percolator program). */
+export const AmmOffV1 = { slotsBase: 304, slotStride: 160 } as const;
 export const AmmSlotOff = {
-  feedType: 0, flags: 1, corrGroup: 2, maxInvQty: 8, maxFillQty: 16, maxFeedAge: 24, maxConfBps: 32, feedAccount: 40, feedOwner: 72, feedId: 104,
-  lastFeedPrice: 136, lastQuoteSlot: 144, volEwmaBps: 152, flowEwmaBiased: 156,
+  feedType: 0, flags: 1, corrGroup: 2, tradeFeeBps: 4, maxInvQty: 8, maxFillQty: 16, maxFeedAge: 24, maxConfBps: 32, feedAccount: 40, feedOwner: 72, feedId: 104,
+  lastFeedPrice: 136, lastQuoteSlot: 144, volEwmaBps: 152, flowEwmaBiased: 156, lastAmmInv: 160, lastAmmSide: 168,
 } as const;
 /** Signed toxic-flow EWMA bias: FLOW_ZERO = neutral, > = net taker BUYING, < = net taker selling; clamped to [0, FLOW_MAX]. */
 export const ORACLE_AMM_FLOW_ZERO = 1_000_000n;
