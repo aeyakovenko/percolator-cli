@@ -1,0 +1,13 @@
+[reward-bid] LIVE cfg=7fepPwbXVMa9g8r8vE8BM9QpXZG95t7JBHdpQ6JdD5XR bidder=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+[reward-bid] accrued=$1.047294 rollover=$0.000000 -> Q=$1.047294 | reserveRateE6=1000000 Bvirt=1047294 | SOL=$150.00 activeEpoch=false (lastEpochId=0)
+[reward-bid] optimal bid b*=0.001657 SOL -> claim $0.6417 | burn $0.2485 | net(after epoch rent) $0.1532
+[reward-bid] started epoch 3WvJTw2zmtCyqoMV7fKJuqNAfY3w7wQzycfNiE3yA6PQ: 5eG3sMi4wLLH6HJEZ9PX7v6NNgEnkKGegMCP3Sin1VdfkGvXHcKf1YQ4zSKjEUfJcXspA6LrTq1ogdPsmuPgnNbe
+[reward-bid] our epoch #1: Q=$1.047294 Bvirt=1047294 -> bid 0.001657 wSOL, expect claim $0.6417 burn $0.2485 (29 slots left)
+[reward-bid] bid 0.001657 wSOL escrowed (receipt E7ZmFbWJAXqyn3yjrUyXyGV5xEjMtMETjGPv6rw4vrdL): 4w2f1mnH2Q6g2Tvd583Uq4ThPGkYftr4NVDDKa1u12E7cDBUW6u7vzcx7ra3C9KfyFbJAqh84mkEc5sjT4dshxMY
+[reward-bid] our epoch #1 is running with our bid of 0.001657 wSOL escrowed (25 slots left).
+[reward-bid] waiting 25 slots for the epoch to end (endSlot 527383534)...
+[reward-bid] our epoch #1 (3WvJTw2zmtCyqoMV7fKJuqNAfY3w7wQzycfNiE3yA6PQ) ended at slot 527383534 (now 527383536), unsettled, totalBids=0.001657 wSOL -> SettleEpoch
+[reward-bid] settled epoch #1: NfrNLumVki8o39mVyzFmkwqBj8gbmNdPEzbv8oTJfmJ8Z17UFjTLHTR33t3MP8ayh2y9mXa8h3NxeEgh2vH8F7w
+[reward-bid] DONE: claimed $0.641678 USDC (receipt E7ZmFbWJAXqyn3yjrUyXyGV5xEjMtMETjGPv6rw4vrdL closed, rent refunded) — buy-and-burn complete: 2sHxja7ogooppHvSwoiRpHmUcyEXmQXQnt2nAp47E5Dvrc1pC8JQNjvUX4qmc5H4XJJo7nCv7P5GhrkZtP1GrsVN
+[reward-bid] journal cleared: epoch #1 complete (claimed)
+[reward-bid] epoch cycle complete for this run.
