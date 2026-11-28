@@ -236,13 +236,30 @@ async function getJson(url: string, timeoutMs: number): Promise<any> {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
-export const COINBASE_TICKER_URL = "https://api.exchange.coinbase.com/products/BTC-USD/ticker";
-export const COINBASE_V2_SPOT_URL = "https://api.coinbase.com/v2/prices/BTC-USD/spot";
-export const KRAKEN_TICKER_URL = "https://api.kraken.com/0/public/Ticker?pair=XBTUSD";
+/** Venue pair names per base symbol (quote = USD). Add a row to support another market. */
+export const SPOT_PAIRS: Record<string, { coinbase: string; kraken: string; minPrice: number; maxPrice: number }> = {
+  BTC: { coinbase: "BTC-USD", kraken: "XBTUSD", minPrice: 1_000, maxPrice: 1_000_000 },
+  ETH: { coinbase: "ETH-USD", kraken: "ETHUSD", minPrice: 50, maxPrice: 100_000 },
+};
+function pairOf(symbol: string) {
+  const p = SPOT_PAIRS[symbol.toUpperCase()];
+  if (!p) throw new Error(`unsupported spot symbol "${symbol}" (supported: ${Object.keys(SPOT_PAIRS).join(", ")})`);
+  return p;
+}
+export const coinbaseTickerUrl = (symbol: string) => `https://api.exchange.coinbase.com/products/${pairOf(symbol).coinbase}/ticker`;
+export const coinbaseV2SpotUrl = (symbol: string) => `https://api.coinbase.com/v2/prices/${pairOf(symbol).coinbase}/spot`;
+export const krakenTickerUrl = (symbol: string) => `https://api.kraken.com/0/public/Ticker?pair=${pairOf(symbol).kraken}`;
+/** Plausibility band for a symbol's USD price (SpotGuard minPrice/maxPrice): a reading outside it is rejected outright,
+ *  so a keeper pointed at the wrong symbol can never push e.g. a BTC price into the ETH market. */
+export const spotSanityBand = (symbol: string) => { const p = pairOf(symbol); return { minPrice: p.minPrice, maxPrice: p.maxPrice }; };
+export const COINBASE_TICKER_URL = coinbaseTickerUrl("BTC");
+export const COINBASE_V2_SPOT_URL = coinbaseV2SpotUrl("BTC");
+export const KRAKEN_TICKER_URL = krakenTickerUrl("BTC");
 
-export const coinbaseSource = (o: BackoffOptions & { url?: string; timeoutMs?: number } = {}): SpotSource =>
-  backoffSource("coinbase", async () => parseCoinbaseTicker(await getJson(o.url ?? COINBASE_TICKER_URL, o.timeoutMs ?? 4_000), Date.now()), o);
-export const coinbaseV2Source = (o: BackoffOptions & { url?: string; timeoutMs?: number } = {}): SpotSource =>
-  backoffSource("coinbase-v2", async () => parseCoinbaseV2Spot(await getJson(o.url ?? COINBASE_V2_SPOT_URL, o.timeoutMs ?? 4_000), Date.now()), o);
-export const krakenSource = (o: BackoffOptions & { url?: string; timeoutMs?: number } = {}): SpotSource =>
-  backoffSource("kraken", async () => parseKrakenTicker(await getJson(o.url ?? KRAKEN_TICKER_URL, o.timeoutMs ?? 4_000), Date.now()), o);
+type SourceOptions = BackoffOptions & { url?: string; timeoutMs?: number; /** base symbol (default "BTC"); ignored when `url` is given */ symbol?: string };
+export const coinbaseSource = (o: SourceOptions = {}): SpotSource =>
+  backoffSource("coinbase", async () => parseCoinbaseTicker(await getJson(o.url ?? coinbaseTickerUrl(o.symbol ?? "BTC"), o.timeoutMs ?? 4_000), Date.now()), o);
+export const coinbaseV2Source = (o: SourceOptions = {}): SpotSource =>
+  backoffSource("coinbase-v2", async () => parseCoinbaseV2Spot(await getJson(o.url ?? coinbaseV2SpotUrl(o.symbol ?? "BTC"), o.timeoutMs ?? 4_000), Date.now()), o);
+export const krakenSource = (o: SourceOptions = {}): SpotSource =>
+  backoffSource("kraken", async () => parseKrakenTicker(await getJson(o.url ?? krakenTickerUrl(o.symbol ?? "BTC"), o.timeoutMs ?? 4_000), Date.now()), o);

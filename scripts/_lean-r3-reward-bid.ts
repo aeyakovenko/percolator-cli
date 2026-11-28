@@ -21,6 +21,7 @@
  *   - O_EXCL lock file (pid + mtime stale detection) so two cron runs never interleave.
  *
  *  Env: SOLANA_RPC_URL (required), LEAN_MANIFEST (default lean-mainnet-r4.json),
+ *       LEAN_SYMBOL (default BTC; e.g. ETH = manifest.markets.ETH.{market,rewardCfg}, own journal file),
  *       FUNDER_KEYPAIR (default ~/.config/solana/id.json),
  *       REWARD_BID_STATE_FILE (default ~/.config/solana/lean-r4-reward-bid-state.json; lock = <state>.lock),
  *       MIN_NET_USD (default 0.20), SOL_PRICE_USD (override the Coinbase spot price; tests),
@@ -42,11 +43,16 @@ const mask = (s: string) => s.replace(/api-key=[^&\s"']+/gi, "api-key=***");
 if (!process.env.SOLANA_RPC_URL) { console.error("[reward-bid] ERR SOLANA_RPC_URL is not set"); process.exit(1); }
 const conn = new Connection(process.env.SOLANA_RPC_URL, "confirmed");
 const m = JSON.parse(fs.readFileSync(process.env.LEAN_MANIFEST ?? "lean-mainnet-r4.json", "utf8"));
-const RM = new PublicKey(m.rewardModule), P = new PublicKey(m.percolator), DEX = new PublicKey(m.dex), MKT = new PublicKey(m.market);
-const CFG = new PublicKey(m.rewardCfg), USDC = new PublicKey(m.usdc);
+// LEAN_SYMBOL (default BTC = the manifest's top-level market/rewardCfg, unchanged) selects another market's reward cfg from
+// manifest.markets[SYMBOL] = { market, rewardCfg } (e.g. LEAN_SYMBOL=ETH). Each symbol gets its own journal + lock.
+const SYMBOL = (process.env.LEAN_SYMBOL ?? "BTC").toUpperCase();
+const SEL = SYMBOL === "BTC" ? { market: m.market, rewardCfg: m.rewardCfg } : m.markets?.[SYMBOL];
+if (!SEL?.market || !SEL?.rewardCfg) { console.error(`[reward-bid] ERR manifest has no market + rewardCfg for LEAN_SYMBOL=${SYMBOL}`); process.exit(1); }
+const RM = new PublicKey(m.rewardModule), P = new PublicKey(m.percolator), DEX = new PublicKey(m.dex), MKT = new PublicKey(SEL.market);
+const CFG = new PublicKey(SEL.rewardCfg), USDC = new PublicKey(m.usdc);
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.FUNDER_KEYPAIR ?? `${HOME}/.config/solana/id.json`, "utf8"))));
 const bidder = funder; // bidder = funder, reuse funder ATAs
-const STATE_FILE = process.env.REWARD_BID_STATE_FILE ?? `${HOME}/.config/solana/lean-r4-reward-bid-state.json`;
+const STATE_FILE = process.env.REWARD_BID_STATE_FILE ?? `${HOME}/.config/solana/lean-r4-reward-bid-state${SYMBOL === "BTC" ? "" : `-${SYMBOL.toLowerCase()}`}.json`;
 const LOCK_FILE = `${STATE_FILE}.lock`;
 const MIN_NET_USD = process.env.MIN_NET_USD !== undefined ? Number(process.env.MIN_NET_USD) : 0.20; // require at least this much net profit to bother
 const EPOCH_RENT_SOL = 0.0016;   // ~rent for the per-epoch 104B account (non-recovered)

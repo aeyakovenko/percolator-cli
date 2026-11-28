@@ -144,6 +144,38 @@ export const PropOff = {
   maxFillQty: 192, paused: 200, allowedCount: 201, allowedMarkets: 208,
 } as const;
 
+/** OracleAmmMatcher ctx (3faf5b3 OracleAmmMatcher.lean:64-112): 1,584 B = 304 B header + 8 x 160 B per-market slots.
+ *  Bytes 0..144 = MatcherReturn header + quote slots (same as PropAMM), `allowedCount`@201 / `allowedMarkets`@208 match
+ *  PropOff byte-for-byte. The allowlist and every slot's feed binding + corrGroup are IMMUTABLE; spreads/caps/EV+ params
+ *  are owner-updatable; each slot's last 24 B are adaptive state (vol / toxic-flow EWMAs) rewritten by every quote.
+ *  (The 8dc071b build used a 1,392 B ctx with 136 B slots and a 52 B init header — not supported by this client.) */
+export const ORACLE_AMM_CTX_SIZE = 1584;
+export const AmmOff = {
+  magic: 0, status: 4, seq: 8, quotesBase: 16, quoteStride: 16, owner: 144, baseSpreadBps: 176, reduceSpreadBps: 184,
+  maxSkewBps: 192, paused: 200, allowedCount: 201, crossBetaBps: 202, toxicFlowMaxBps: 204, basisSurchargeBps: 206,
+  allowedMarkets: 208, impactBps: 272, confMultBps: 280, maxUtilBps: 288, quadImpactBps: 296, volMultBps: 298, ewmaDecaySlots: 300,
+  slotsBase: 304, slotStride: 160,
+} as const;
+export const AmmSlotOff = {
+  feedType: 0, flags: 1, corrGroup: 2, maxInvQty: 8, maxFillQty: 16, maxFeedAge: 24, maxConfBps: 32, feedAccount: 40, feedOwner: 72, feedId: 104,
+  lastFeedPrice: 136, lastQuoteSlot: 144, volEwmaBps: 152, flowEwmaBiased: 156,
+} as const;
+/** Signed toxic-flow EWMA bias: FLOW_ZERO = neutral, > = net taker BUYING, < = net taker selling; clamped to [0, FLOW_MAX]. */
+export const ORACLE_AMM_FLOW_ZERO = 1_000_000n;
+export const ORACLE_AMM_FLOW_MAX = 2_000_000n;
+/** Init/Update header length and per-market descriptor stride (OracleAmmMatcher.lean:560-572). */
+export const ORACLE_AMM_HEADER_LEN = 64;
+export const ORACLE_AMM_DESC_LEN = 80;
+/** OracleAmmMatcher opcodes (OracleAmmMatcher.lean:686-694). Quote (2) is the 0-signer CPI entrypoint (k == 1 ONLY). */
+export const ORACLE_AMM_IX = { Init: 0, Update: 1, Quote: 2, BurnOwner: 3 } as const;
+export const ORACLE_AMM_MAX_CONF_MULT_BPS = 50_000n;
+export const ORACLE_AMM_MAX_UTIL_BPS = 50_000n;
+/** Pyth PriceUpdateV2 / Chainlink OCR2 Transmissions offsets as the on-chain feed parser reads them (OracleAdapter.lean:105-128). */
+export const PythOff = { minSize: 133, verLevel: 40, feedId: 41, price: 73, conf: 81, expo: 89, publishTime: 93, postedSlot: 125 } as const;
+export const ChainlinkOff = { headerTotal: 200, entrySize: 48, version: 8, decimals: 138, latestRoundId: 143, liveLength: 148, liveCursor: 152 } as const;
+/** Custom FEED account as written through the feed program (lean-devnet/mock-feed): 32 B FEED + 32 B authority. */
+export const CUSTOM_FEED_ACCOUNT_SIZE = 64;
+
 /** @deprecated LEGACY 160-byte passive-matcher config layout (pre-PropAMM). */
 export const MatcherCfgOff = {
   magic: 0, pdaBump: 4, paused: 5, owner: 8, percProg: 40, lpPortfolio: 72,
@@ -218,6 +250,10 @@ export const LEAN_ERRORS: Record<number, string> = {
   // (The legacy passive matcher's 201..206 qtyTooLarge/slippage/... no longer exist: a taker limit-price miss is
   //  core 130 execPriceClamp, and maxFillQty CLAMPS the fill instead of rejecting.)
   200: "matcher.paused", 201: "matcher.marketNotAllowed",
+  // OracleAmmMatcher (OracleAmmMatcher.lean:46-53). 600 = inventory-INCREASING fills paused (owner pause or ramp cooldown);
+  // reducing fills stay on. 604 = feed/mark too far apart for the maxMoveBps band.
+  600: "oracleAmm.paused", 601: "oracleAmm.marketMismatch", 602: "oracleAmm.invCapExceeded",
+  603: "oracleAmm.utilCapExceeded", 604: "oracleAmm.oracleDiverged", 605: "oracleAmm.badPortfolio",
   // oracle adapter (OracleAdapter.lean:59-69)
   300: "adapter.feedStale", 301: "adapter.feedWideConf", 302: "adapter.feedMismatch",
   303: "adapter.progMismatch", 304: "adapter.badFeedFormat", 305: "adapter.badFeedId",

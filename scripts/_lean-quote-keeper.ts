@@ -1,4 +1,4 @@
-/** Price-watching oracle QUOTE KEEPER (long-running). Polls BTC spot off-chain every ~2 s (Coinbase Exchange +
+/** Price-watching oracle QUOTE KEEPER (long-running). Polls spot off-chain every ~2 s (Coinbase Exchange +
  *  Kraken, cross-checked) and pushes the operator oracle (UpdateOracle) only when needed:
  *    - |spot - mark| >= THRESHOLD_BPS (snap to spot; ramp-free capped steps, back to back for big moves), or
  *    - liveness: oracle age >= HEARTBEAT_FRACTION x maxStaleness (so the AMM never goes stale while we are healthy).
@@ -6,7 +6,11 @@
  *
  *  Usage:  npx tsx scripts/_lean-quote-keeper.ts [--dry | --live] [--spot-file <json>]      (default --dry: no transactions)
  *          npx tsx scripts/_lean-quote-keeper.ts --health     exit 0 ok / 1 age > 0.8 x maxStaleness / 2 oracle stale / 3 keeper blind (RPC down) or not reporting
- *  Env:    LEAN_MANIFEST (default ~/percolator-cli/lean-mainnet-r4.json: fields market, percolator, oracleAuth)
+ *  ONE INSTANCE PER MARKET: LEAN_SYMBOL (default BTC = manifest.market, unchanged) selects manifest.markets[SYMBOL]
+ *  (e.g. LEAN_SYMBOL=ETH) and the matching Coinbase/Kraken pair; lock + health files are per market, so a BTC and an
+ *  ETH keeper run side by side. When the market entry has a Custom `ammFeed` (OracleAmm vault), every push also writes
+ *  that feed in the SAME transaction (price = the trusted spot, signer = the same oracle key): no separate feed keeper.
+ *  Env:    LEAN_SYMBOL (default BTC), LEAN_MANIFEST (default ~/percolator-cli/lean-mainnet-r4.json: fields market, percolator, oracleAuth, markets)
  *          ORACLE_KEYPAIR (default ~/.config/solana/lean-mainnet-r4-oracle.json), FUNDER_KEYPAIR (default ~/.config/solana/id.json)
  *          FEE_PAYER=oracle  -> the oracle key pays its own fee: 1 signature = 5000 lamports/push instead of 2 = 10000 (fund it first)
  *          LEAN_RPC_URL (default mainnet Helius, key read from ~/.helius; never printed)
@@ -21,7 +25,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import {
-  QuoteKeeper, maskSecrets, coinbaseSource, krakenSource, backoffSource, assertDevnet,
+  QuoteKeeper, maskSecrets, coinbaseSource, krakenSource, backoffSource, assertDevnet, customFeedWrite, spotSanityBand, SPOT_PAIRS,
   DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, type SpotSource,
 } from "../src/lean/index.js";
 
@@ -69,7 +73,13 @@ export function acquireLock(file: string): () => void {
 async function main() {
   const maniPath = process.env.LEAN_MANIFEST ?? `${HOME}/percolator-cli/lean-mainnet-r4.json`;
   const mani = JSON.parse(fs.readFileSync(maniPath, "utf8"));
-  const market = new PublicKey(mani.market);
+  const symbol = (process.env.LEAN_SYMBOL ?? "BTC").toUpperCase();
+  if (!SPOT_PAIRS[symbol]) throw new Error(`LEAN_SYMBOL=${symbol} is not supported (${Object.keys(SPOT_PAIRS).join(", ")})`);
+  const entry = mani.markets?.[symbol] ?? (symbol === "BTC" ? { market: mani.market } : null);
+  if (!entry?.market) throw new Error(`manifest ${maniPath} has no market for LEAN_SYMBOL=${symbol}`);
+  const market = new PublicKey(entry.market);
+  const oracleAuth: string | undefined = entry.oracleAuth ?? mani.oracleAuth;
+  const feed = entry.ammFeed?.kind === "custom" ? { account: new PublicKey(entry.ammFeed.account), program: new PublicKey(entry.ammFeed.program) } : null;
   const programId = new PublicKey(mani.percolator);
   const base = path.join(os.tmpdir(), `lean-quote-keeper-${market.toBase58()}`);
   const lockFile = process.env.LOCK_FILE ?? `${base}.lock`;
@@ -96,8 +106,8 @@ async function main() {
   let oracle: Keypair | null = null, funder: Keypair | null = null;
   if (live) { oracle = loadKp(oraclePath); funder = process.env.FEE_PAYER === "oracle" ? oracle : loadKp(funderPath); }
   else { try { oracle = loadKp(oraclePath); } catch { /* dry run works without the key */ } }
-  if (oracle && mani.oracleAuth && oracle.publicKey.toBase58() !== mani.oracleAuth) {
-    throw new Error(`ORACLE_KEYPAIR pubkey ${oracle.publicKey.toBase58()} != manifest oracleAuth ${mani.oracleAuth}`);
+  if (oracle && oracleAuth && oracle.publicKey.toBase58() !== oracleAuth) {
+    throw new Error(`ORACLE_KEYPAIR pubkey ${oracle.publicKey.toBase58()} != manifest oracleAuth ${oracleAuth}`);
   }
 
   const cfg = {
@@ -118,6 +128,7 @@ async function main() {
       maxMarkGapBps: envNum("MAX_MARK_GAP_BPS", DEFAULT_SPOT_GUARD.maxMarkGapBps, 1, 10_000),
       holdDriftBps: envNum("HOLD_DRIFT_BPS", DEFAULT_SPOT_GUARD.holdDriftBps, 0, 10_000),
       maxHoldMs: envNum("MAX_HOLD_MS", DEFAULT_SPOT_GUARD.maxHoldMs, 0, 86_400_000),
+      ...(symbol === "BTC" ? {} : spotSanityBand(symbol)),   // per-symbol plausibility band (BTC keeps its historical defaults)
     },
   };
   const half = process.env.HALF_SPREAD_BPS ? envNum("HALF_SPREAD_BPS", 0, 0.01, 10_000) : null;
@@ -137,11 +148,14 @@ async function main() {
     sources = [read("coinbase"), read("kraken")];
   } else {
     const minFetchMs = Math.min(1_000, cfg.pollMs);
-    sources = [coinbaseSource({ onError, minFetchMs }), krakenSource({ onError, minFetchMs })];
+    sources = [coinbaseSource({ onError, minFetchMs, symbol }), krakenSource({ onError, minFetchMs, symbol })];
   }
 
   const release = acquireLock(lockFile);
-  const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, config: cfg, log });
+  const extraInstructions = feed && oracle
+    ? (p: { price: bigint; spot: bigint; slot: bigint }) => [customFeedWrite(feed.program, { feed: feed.account, authority: oracle!.publicKey, price: p.spot, publishSlot: p.slot })]
+    : undefined;
+  const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, config: cfg, log });
   const ac = new AbortController();
   let lastHealthWrite = 0, lastCode = -1;
   const writeHealth = (force = false) => {
@@ -159,7 +173,8 @@ async function main() {
   process.on("SIGTERM", () => stop("SIGTERM"));
   process.on("exit", release);
 
-  log(`manifest ${maniPath} program ${programId.toBase58()} oracle ${oracle ? oracle.publicKey.toBase58() : `${mani.oracleAuth ?? "?"} (key not loaded)`} lock ${lockFile} health ${healthFile}`);
+  log(`symbol ${symbol} market ${market.toBase58()}${feed ? ` +AMM feed ${feed.account.toBase58()} (written with every push)` : ""}`);
+  log(`manifest ${maniPath} program ${programId.toBase58()} oracle ${oracle ? oracle.publicKey.toBase58() : `${oracleAuth ?? "?"} (key not loaded)`} lock ${lockFile} health ${healthFile}`);
   try {
     await keeper.run(ac.signal, () => writeHealth());
   } finally {

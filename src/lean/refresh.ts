@@ -29,7 +29,7 @@
  */
 import { Connection, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { IX, MATCHER_IX, LEAN_DEVNET, LEAN_MAINNET, SIDE, STATUS } from "./constants.js";
-import { accountKind, parsePortfolio, parseMarket, openLegs } from "./parsers.js";
+import { accountKind, parsePortfolio, parseMarket, openLegs, parseOracleAmmCtx, oracleAmmSlotFor } from "./parsers.js";
 import { refreshLeg, tradeWithMatcher } from "./instructions.js";
 
 export interface RefreshOptions {
@@ -203,4 +203,34 @@ export async function realizeFlatLegs(
     }
   });
   return out;
+}
+
+/**
+ * ONE-CALL builder for a taker trade against an OracleAmm-bound LP portfolio (8dc071b OracleAmmMatcher):
+ * `[RefreshLeg..., TradeWithMatcher]` for ONE market leg, signed by the taker only. It reads the ctx to find the
+ * market's pinned feed account and passes it as the FIRST trailing account (core forwards [ctx, feed, lpPortfolio]
+ * to the matcher), followed by the other open legs' Markets (8774e86+ freshness).
+ * The OracleAmm quotes exactly one leg per instruction (k == 1): for a pair trade put two of these in one transaction
+ * and build the second AFTER the first with `otherLegMarkets` = the first leg's market (the leg does not exist yet
+ * when this helper snapshots the portfolios, so it cannot be discovered; the first trade itself leaves those legs
+ * fresh for the slot, so no extra RefreshLeg is needed).
+ */
+export async function oracleAmmTradeFresh(
+  conn: Connection, percolator: PublicKey,
+  args: Omit<Parameters<typeof tradeWithMatcher>[1], "legs" | "extraAccounts"> & { leg: Parameters<typeof tradeWithMatcher>[1]["legs"][0]; otherLegMarkets?: PublicKey[] },
+): Promise<TransactionInstruction[]> {
+  const [ctxInfo, mktInfo] = await conn.getMultipleAccountsInfo([args.matcherCtx, args.leg.market], "confirmed");
+  if (!ctxInfo || !mktInfo) throw new Error("oracleAmmTradeFresh: matcher ctx or market account not found");
+  const ctx = parseOracleAmmCtx(Buffer.from(ctxInfo.data));
+  const marketId = parseMarket(Buffer.from(mktInfo.data)).marketId;
+  const slot = oracleAmmSlotFor(ctx, marketId);
+  if (!slot) throw new Error(`oracleAmmTradeFresh: market id ${marketId} is not in the OracleAmm allowlist [${ctx.allowedMarkets.join(", ")}]`);
+  const { otherLegMarkets, leg, ...rest } = args;
+  const base = tradeWithMatcher(percolator, { ...rest, legs: [leg], extraAccounts: [slot.feedAccount] });
+  const { instructions } = await withLegRefresh(conn, [base], { percolator, matcher: args.matcherProgram });
+  if (otherLegMarkets?.length) {
+    const last = instructions.length - 1;
+    instructions[last] = appendLegMarkets(instructions[last], otherLegMarkets);
+  }
+  return instructions;
 }
