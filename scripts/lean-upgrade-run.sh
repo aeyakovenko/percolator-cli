@@ -26,6 +26,9 @@ for st in settle third takerk; do step "unwind-$st" $T scripts/_lean-upgrade-unw
 step live-after-flat $T scripts/_lean-upgrade-smoke.ts live after-flat
 for st in liq pair lp insurance deficit2; do step "unwind-$st" $T scripts/_lean-upgrade-unwind.ts "$st"; done
 if [ "$INS117" = "yes" ]; then step ins117-empty $T scripts/_lean-upgrade-ins117.ts empty; fi
+# EXTRA=yes: non-cooperative deficit exit (wind-down / ForceClosePair / forceHaircut) + a NEW mainnet-config market
+# (funding + fee 2 bps + rewardBps 10000) with the R < P+ forceHaircut case (3faf5b3 #122).
+if [ "${EXTRA:-no}" = "yes" ]; then for st in deficit3 newmkt; do step "unwind-$st" $T scripts/_lean-upgrade-unwind.ts "$st"; done; fi
 export SOLANA_RPC_URL="$RPC" LEAN_MANIFEST="$OUT_DIR/manifest.json" REWARD_BID_STATE_FILE="$OUT_DIR/reward-bid-state.json" MIN_NET_USD=-10 SOL_PRICE_USD=150
 step reward-live timeout 400 $T scripts/_lean-r3-reward-bid.ts --live
 step unwind-final $T scripts/_lean-upgrade-unwind.ts final

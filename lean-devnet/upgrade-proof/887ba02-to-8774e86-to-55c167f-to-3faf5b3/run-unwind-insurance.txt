@@ -1,0 +1,13 @@
+=== upgrade-proof UNWIND stage "insurance" on 5g14jyWTTJF6SVKUtvAinZvHNTvmKDRmLmgbcWvHysF7 ===
+    MKT1: mark $59316.375000 oi 0/0 raw 0/0 adl 1000000000/1000000000 R $0.000005 P+ $0.000000 ins $31.010000 fronted 0 shares 30999310 rew $1.047294 deficitMode 0 Active
+  OK   MKT1 has zero OI / raw basis (every position closed)
+  OK   insurance receipt 29fqZ8RN… burned 2000000 shares -> $2.000689
+  OK   insurance receipt 8YsHJYMH… burned 1999310 shares -> $1.999999
+  OK   insurance receipt BLX8bWai… burned 2000000 shares -> $2.000689
+  OK   insurance receipt DWBpQBeM… burned 23000000 shares -> $23.007933
+  OK   insurance receipt FuVfHqkP… burned 2000000 shares -> $2.000690
+    MKT1 after: mark $59316.375000 oi 0/0 raw 0/0 adl 1000000000/1000000000 R $0.000005 P+ $0.000000 ins $0.000000 fronted 0 shares 0 rew $1.047294 deficitMode 0 Active
+  OK   ALL MKT1 insurance withdrawn by its LPs: $31.010000 (deposited $23 prize + $2 test)
+  OK   after insurance withdraw: conservation @slot 527382597 V=$1.113375 C=$0.000000 I=$0.060000 R=$0.000005 S=$0.006076 Rew=$1.047294 
+
+UNWIND insurance: 8 ok, 0 failed
