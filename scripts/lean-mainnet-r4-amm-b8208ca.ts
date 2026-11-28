@@ -348,8 +348,17 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
     await send(`refresh ${s} feed`, [customFeedWrite(FEEDP, { feed: FEED(s), authority: oracle.publicKey, price: clampFeedToMark(spot[s], mk.markPrice, mk.maxMoveBps, BAND_FLOOR), publishSlot: BigInt(r.context.slot) })], [oracle], false);
     await waitFor(conn, FEED(s), (b) => !b.equals(before), "feed refresh");
   };
+  /** slot of our last landed fill per market: a read that does not reflect it yet (RPC read lag) is retried, otherwise the
+   *  replica would be fed a stale pre-state and "quote == predictor" would fail spuriously */
+  const lastLanded: Record<string, bigint> = { BTC: 0n, ETH: 0n };
   const read = async (s: Sym) => {
-    const r = await conn.getMultipleAccountsInfoAndContext([CTX, LP, MKT(s), FEED(s)], "confirmed");
+    let r = await conn.getMultipleAccountsInfoAndContext([CTX, LP, MKT(s), FEED(s)], "confirmed");
+    for (let i = 0; i < 30; i++) {
+      const sl = oracleAmmSlotFor(parseOracleAmmCtx(Buffer.from(r.value[0]!.data)), id(s))!;
+      if (BigInt(r.context.slot) >= lastLanded[s] && (lastLanded[s] === 0n || sl.lastQuoteSlot >= lastLanded[s] || sl.lastQuoteSlot === 0n)) break;
+      await sleep(500);
+      r = await conn.getMultipleAccountsInfoAndContext([CTX, LP, MKT(s), FEED(s)], "confirmed");
+    }
     const ctx = parseOracleAmmCtx(Buffer.from(r.value[0]!.data)), lp = parsePortfolio(Buffer.from(r.value[1]!.data)), k = parseMarket(Buffer.from(r.value[2]!.data));
     const slot = oracleAmmSlotFor(ctx, k.marketId)!;
     const feed = readOracleFeed(slot.feedType, Buffer.from(r.value[3]!.data), slot.maxFeedAge, { slot: BigInt(r.context.slot) });
@@ -366,6 +375,7 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
     const t0 = legOf(await portfolio(TP!), st.k.marketId);
     const sig = await send(`taker ${buy ? "buys" : "sells"} ${qty} ${s}`, ixs, [taker], false);   // ONLY the taker signs the trade
     const landed = (await conn.getSignatureStatuses([sig])).value[0]?.slot;
+    if (landed) lastLanded[s] = BigInt(landed);
     const pred = predAt(BigInt(landed ?? st.at));
     const tpAfter = parsePortfolio(await waitFor(conn, TP!, (b) => legOf(parsePortfolio(b), st.k.marketId) !== t0, `${s} fill`));
     const after = parseOracleAmmCtx((await acct(conn, CTX))!), sl = oracleAmmSlotFor(after, st.k.marketId)!;
