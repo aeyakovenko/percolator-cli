@@ -1,0 +1,282 @@
+/**
+ * Pure tests (no network) for the OracleAmmMatcher client: builders, ctx parser, feed reader and the off-chain quote
+ * replica. Layouts and formulas were derived clean-room from percolator-lean @ 3faf5b3 (Percolator/OracleAmmMatcher.lean,
+ * Percolator/OracleAdapter.lean) and are proven against the deployed program by scripts/lean-mainnet-r4-eth.ts on devnet
+ * (its smoke asserts on-chain quote == oracleAmmQuote()).
+ *
+ *   npx -y tsx --test tests/lean/oracle-amm.test.ts
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Keypair, PublicKey } from "@solana/web3.js";
+import {
+  oracleAmmInit, oracleAmmUpdate, oracleAmmBurnOwner, oracleAmmQuoteIx, customFeedWrite, type OracleAmmParams, type OracleAmmMarketSpec,
+} from "../../src/lean/instructions.js";
+import {
+  parseOracleAmmCtx, oracleAmmQuote, oracleAmmSlotFor, readOracleFeed, OracleAmmQuoteError, accountKind, type OracleAmmCtx, type Leg,
+} from "../../src/lean/parsers.js";
+import {
+  ORACLE_AMM_CTX_SIZE, ORACLE_AMM_IX, AmmOff, AmmSlotOff, MAGIC, FEED_TYPE, TRADE_MODE, SIDE, LEAN_ERRORS, PROP_CTX_SIZE, PythOff, ChainlinkOff,
+} from "../../src/lean/constants.js";
+
+const pk = () => Keypair.generate().publicKey;
+const AMM = pk(), CTX = pk(), OWNER = pk(), FEED_B = pk(), FEED_E = pk(), FEED_PROG = pk();
+const E6 = 1_000_000n;
+const base: OracleAmmParams = { baseSpreadBps: 20n, reduceSpreadBps: 10n, maxSkewBps: 10n, impactBps: 5n, confMultBps: 10_000n, maxUtilBps: 20_000n };
+const mkts: OracleAmmMarketSpec[] = [
+  { marketId: 1n, feed: FEED_B, feedType: FEED_TYPE.CUSTOM, corrGroup: 1, maxInvQty: 1_000n, maxFillQty: 300n, maxFeedAge: 9_000n, maxConfBps: 100n },
+  { marketId: 6n, feed: FEED_E, feedType: FEED_TYPE.CUSTOM, corrGroup: 1, maxInvQty: 50_000n, maxFillQty: 7_000n, maxFeedAge: 9_000n, maxConfBps: 100n },
+];
+const throwsCode = (fn: () => unknown, code: number) => assert.throws(fn, (e: unknown) => e instanceof OracleAmmQuoteError && e.code === code, `expected OracleAmmQuoteError(${code})`);
+
+/** Build the ctx bytes the program would hold after InitOracleAmm with this instruction (mirrors handleInitOracleAmm). */
+function ctxFromInit(p: Partial<OracleAmmParams> = {}, markets = mkts): Buffer {
+  const ixn = oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, ...base, ...p, markets });
+  const d = ixn.data, b = Buffer.alloc(ORACLE_AMM_CTX_SIZE);
+  b.writeUInt32LE(MAGIC.MRET, 0);
+  OWNER.toBuffer().copy(b, AmmOff.owner);
+  d.copy(b, AmmOff.baseSpreadBps, 4, 28);                    // base, reduce, skew (3 x u64)
+  b.writeUInt8(d[1], AmmOff.paused); b.writeUInt8(d[2], AmmOff.allowedCount);
+  d.copy(b, AmmOff.crossBetaBps, 52, 58);                    // crossBeta, toxicFlowMax, basisSurcharge (3 x u16)
+  d.copy(b, AmmOff.impactBps, 28, 52);                       // impact, confMult, maxUtil (3 x u64)
+  d.copy(b, AmmOff.quadImpactBps, 58, 64);                   // quadImpact, volMult, ewmaDecaySlots (3 x u16)
+  markets.forEach((m, i) => {
+    const o = 64 + 80 * i, s = AmmOff.slotsBase + i * AmmOff.slotStride;
+    d.copy(b, AmmOff.allowedMarkets + 8 * i, o + 8, o + 16);
+    b.writeUInt8(d[o], s + AmmSlotOff.feedType); b.writeUInt8(d[o + 1] & 1, s + AmmSlotOff.flags); b.writeUInt8(d[o + 2], s + AmmSlotOff.corrGroup);
+    d.copy(b, s + AmmSlotOff.maxInvQty, o + 16, o + 48);     // maxInv, maxFill, maxFeedAge, maxConfBps
+    m.feed.toBuffer().copy(b, s + AmmSlotOff.feedAccount); FEED_PROG.toBuffer().copy(b, s + AmmSlotOff.feedOwner);
+    if (d[o + 1] & 1) d.copy(b, s + AmmSlotOff.feedId, o + 48, o + 80);
+    b.writeUInt32LE(1_000_000, s + AmmSlotOff.flowEwmaBiased);
+  });
+  return b;
+}
+const ctxOf = (p: Partial<OracleAmmParams> = {}, tweak: (c: OracleAmmCtx) => void = () => {}) => { const c = parseOracleAmmCtx(ctxFromInit(p)); tweak(c); return c; };
+const leg = (marketId: bigint, side: number, rawBasis: bigint, lockedMm = 0n): Leg => ({ index: 0, side, sideName: side === 1 ? "long" : side === 2 ? "short" : "flat", marketId, market: PublicKey.default, rawBasis, entryK: 0n, posPnl: 0n, cachedMm: 0n, cachedIm: 0n, lastRefreshSlot: 0n, lockedMm });
+const lp = (legs: Leg[] = [], capital = 100n * E6) => ({ capital, totalLockedMm: 0n, legs });
+const P = 60_000n * E6;
+const q = (o: Partial<Parameters<typeof oracleAmmQuote>[2]> = {}) => ({ mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: 1n, maxQty: 100n, markPrice: P, maxMoveBps: 100n, feed: { price: P, conf: 0n }, ...o });
+
+test("oracleAmmInit: 64 B header + 80 B per market, exact offsets and account metas", () => {
+  const ixn = oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, ...base, paused: true, crossBetaBps: 7, toxicFlowMaxBps: 21, basisSurchargeBps: 10_000, quadImpactBps: 22, volMultBps: 9_000, ewmaDecaySlots: 150,
+    markets: [{ ...mkts[0], feedId: Buffer.alloc(32, 0xab), feedType: FEED_TYPE.PYTH_V2 }, mkts[1]] });
+  const d = ixn.data;
+  assert.equal(d.length, 64 + 160);
+  assert.deepEqual([d[0], d[1], d[2], d[3]], [ORACLE_AMM_IX.Init, 1, 2, 0]);
+  assert.deepEqual([4, 12, 20, 28, 36, 44].map((o) => d.readBigUInt64LE(o)), [20n, 10n, 10n, 5n, 10_000n, 20_000n]);
+  assert.deepEqual([52, 54, 56, 58, 60, 62].map((o) => d.readUInt16LE(o)), [7, 21, 10_000, 22, 9_000, 150]);
+  assert.deepEqual([d[64], d[65], d[66]], [FEED_TYPE.PYTH_V2, 1, 1]);
+  assert.deepEqual([72, 80, 88, 96, 104].map((o) => d.readBigUInt64LE(o)), [1n, 1_000n, 300n, 9_000n, 100n]);
+  assert.ok(d.subarray(112, 144).every((x) => x === 0xab));
+  assert.deepEqual([d[144], d[145], d[146]], [FEED_TYPE.CUSTOM, 0, 1]);
+  assert.equal(d.readBigUInt64LE(152), 6n);
+  assert.ok(d.subarray(192, 224).every((x) => x === 0));
+  assert.deepEqual(ixn.keys.map((k) => [k.pubkey.toBase58(), k.isSigner, k.isWritable]),
+    [[CTX.toBase58(), false, true], [OWNER.toBase58(), true, false], [FEED_B.toBase58(), false, false], [FEED_E.toBase58(), false, false]]);
+  assert.ok(ixn.programId.equals(AMM));
+});
+
+test("oracleAmmInit / Update guards mirror the on-chain invalidParams checks", () => {
+  const mk = (p: Partial<OracleAmmParams>, m = mkts) => () => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, ...base, ...p, markets: m });
+  assert.throws(mk({ reduceSpreadBps: 21n }), /reduceSpreadBps/);
+  assert.throws(mk({ maxSkewBps: 31n }), /maxSkewBps \+ crossBetaBps/);
+  assert.throws(mk({ maxSkewBps: 25n, crossBetaBps: 6 }), /maxSkewBps \+ crossBetaBps/);     // 25 + 6 > 30
+  assert.throws(mk({ crossBetaBps: 21 }), /crossBetaBps \(21\) must be <= baseSpreadBps/);
+  assert.throws(mk({ confMultBps: 50_001n }), /confMultBps/);
+  assert.throws(mk({ maxUtilBps: 50_001n }), /maxUtilBps/);
+  assert.throws(mk({ toxicFlowMaxBps: 10_001 }), /toxicFlowMaxBps/);
+  assert.throws(mk({ volMultBps: 50_001 }), /volMultBps/);
+  assert.throws(mk({ ewmaDecaySlots: 65_536 }), /ewmaDecaySlots/);
+  assert.throws(mk({}, []), /1\.\.8 markets/);
+  assert.throws(mk({}, [mkts[0], { ...mkts[1], marketId: 1n }]), /duplicate market id/);
+  assert.throws(mk({}, [mkts[0], { ...mkts[1], feed: FEED_B }]), /distinct/);
+  assert.throws(mk({}, [{ ...mkts[0], maxFillQty: 0n }]), /maxInvQty and maxFillQty/);
+  assert.throws(mk({}, [{ ...mkts[0], maxFeedAge: 0n }]), /maxFeedAge/);
+  assert.throws(mk({}, [{ ...mkts[0], feedType: 4 }]), /feedType/);
+  assert.throws(mk({}, [{ ...mkts[0], corrGroup: 256 }]), /corrGroup/);
+  assert.doesNotThrow(mk({ maxSkewBps: 20n, crossBetaBps: 10 }));                           // 20 + 10 == 30
+});
+
+test("oracleAmmUpdate: 64 B global form, 80 B with a slot; burn = [3]; raw quote ix = [ctx(W), feed, lpPortfolio]", () => {
+  const u = oracleAmmUpdate(AMM, { ctx: CTX, owner: OWNER, ...base, paused: true });
+  assert.equal(u.data.length, 64);
+  assert.deepEqual([u.data[0], u.data[1], u.data[2], u.data[3]], [ORACLE_AMM_IX.Update, 1, 0, 0]);
+  const s = oracleAmmUpdate(AMM, { ctx: CTX, owner: OWNER, ...base, slot: { index: 1, maxInvQty: 77n, maxFillQty: 9n } });
+  assert.equal(s.data.length, 80);
+  assert.deepEqual([s.data[2], s.data[3], s.data.readBigUInt64LE(64), s.data.readBigUInt64LE(72)], [1, 1, 77n, 9n]);
+  assert.throws(() => oracleAmmUpdate(AMM, { ctx: CTX, owner: OWNER, ...base, slot: { index: 8, maxInvQty: 1n, maxFillQty: 1n } }), /slot.index/);
+  assert.deepEqual([...oracleAmmBurnOwner(AMM, { ctx: CTX, owner: OWNER }).data], [ORACLE_AMM_IX.BurnOwner]);
+  const lpP = pk();
+  const qi = oracleAmmQuoteIx(AMM, { ctx: CTX, feed: FEED_B, lpPortfolio: lpP, seq: 5n, offer: { mode: 4, takerIsLong: true, marketId: 1n, maxQty: 10n, markPrice: P, maxMoveBps: 100n } });
+  assert.equal(qi.data.length, 80);
+  assert.deepEqual([qi.data[0], qi.data[1], qi.data.readBigUInt64LE(24), qi.data.readBigUInt64LE(40), qi.data.readBigUInt64LE(64)], [ORACLE_AMM_IX.Quote, 1, 5n, 1n, P]);
+  assert.deepEqual(qi.keys.map((k) => [k.pubkey.toBase58(), k.isSigner, k.isWritable]), [[CTX.toBase58(), false, true], [FEED_B.toBase58(), false, false], [lpP.toBase58(), false, false]]);
+});
+
+test("customFeedWrite: 32 B FEED payload, [feed(W), authority(S)]", () => {
+  const f = customFeedWrite(FEED_PROG, { feed: FEED_B, authority: OWNER, price: 1_650n * E6, conf: 7n, publishSlot: 123n });
+  assert.equal(f.data.length, 32);
+  assert.deepEqual([f.data.readUInt32LE(0), f.data.readBigUInt64LE(8), f.data.readBigUInt64LE(16), f.data.readBigUInt64LE(24)], [MAGIC.FEED, 1_650n * E6, 7n, 123n]);
+  assert.deepEqual(f.keys.map((k) => [k.isSigner, k.isWritable]), [[false, true], [true, false]]);
+  assert.throws(() => customFeedWrite(FEED_PROG, { feed: FEED_B, authority: OWNER, price: 0n, publishSlot: 1n }), /price/);
+});
+
+test("parseOracleAmmCtx: size-split from the PropAMM ctx, all fields, burned owner, slot lookup", () => {
+  const b = ctxFromInit({ crossBetaBps: 10, toxicFlowMaxBps: 20, basisSurchargeBps: 10_000, quadImpactBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150 });
+  assert.equal(accountKind(b), "oracleAmmCtx");
+  const prop = Buffer.alloc(PROP_CTX_SIZE); prop.writeUInt32LE(MAGIC.MRET, 0);
+  assert.equal(accountKind(prop), "propAmmCtx");
+  const c = parseOracleAmmCtx(b);
+  assert.ok(c.owner!.equals(OWNER));
+  assert.deepEqual([c.baseSpreadBps, c.reduceSpreadBps, c.maxSkewBps, c.impactBps, c.confMultBps, c.maxUtilBps], [20n, 10n, 10n, 5n, 10_000n, 20_000n]);
+  assert.deepEqual([c.crossBetaBps, c.toxicFlowMaxBps, c.basisSurchargeBps, c.quadImpactBps, c.volMultBps, c.ewmaDecaySlots], [10n, 20n, 10_000n, 20n, 10_000n, 150n]);
+  assert.deepEqual(c.allowedMarkets, [1n, 6n]);
+  assert.deepEqual([c.slots[1].maxInvQty, c.slots[1].maxFillQty, c.slots[1].maxFeedAge, c.slots[1].maxConfBps, c.slots[1].corrGroup, c.slots[1].flowEwmaBiased], [50_000n, 7_000n, 9_000n, 100n, 1, 1_000_000n]);
+  assert.ok(c.slots[1].feedAccount.equals(FEED_E) && c.slots[0].feedOwner.equals(FEED_PROG));
+  assert.ok(oracleAmmSlotFor(c, 6n)!.feedAccount.equals(FEED_E));
+  assert.equal(oracleAmmSlotFor(c, 2n), undefined);
+  b.fill(0, AmmOff.owner, AmmOff.owner + 32);
+  assert.equal(parseOracleAmmCtx(b).owner, null);
+  assert.throws(() => parseOracleAmmCtx(b.subarray(0, 1392)), /bad size/);       // the 8dc071b layout is not accepted
+});
+
+test("quote: flat LP, mark == feed — base spread + linear impact on both sides", () => {
+  const c = ctxOf();
+  const buy = oracleAmmQuote(c, lp(), q());
+  assert.deepEqual([buy.isBuy, buy.isReducing, buy.fillQty, buy.edgeBps, buy.execPrice], [true, false, 100n, 20n, P + (P * 20n) / 10_000n]);   // impact floor(100*5/1000) = 0
+  const sell = oracleAmmQuote(c, lp(), q({ takerIsLong: false, maxQty: 900n }));
+  assert.deepEqual([sell.fillQty, sell.edgeBps, sell.execPrice], [300n, 21n, P - (P * 21n) / 10_000n]);                                         // clamped to maxFill; impact floor(300*5/1000) = 1
+  const close = oracleAmmQuote(c, lp(), q({ mode: TRADE_MODE.CLOSE, takerIsLong: true }));                                                       // CLOSE of a taker long = taker SELLS
+  assert.equal(close.isBuy, false);
+});
+
+test("quote: worst-of-two reference + confidence pad, 604 when the feed leaves the mark's maxMove band, 301 wide conf", () => {
+  const c = ctxOf({ impactBps: 0n });
+  const feedHi = { price: P + 300n * E6, conf: 0n };
+  assert.equal(oracleAmmQuote(c, lp(), q({ feed: feedHi })).refPrice, P + 300n * E6);                        // buy from max(mark, feed)
+  assert.equal(oracleAmmQuote(c, lp(), q({ feed: feedHi, takerIsLong: false })).refPrice, P);                // sell to min(mark, feed)
+  const padded = oracleAmmQuote(c, lp(), q({ feed: { price: P, conf: 3n * E6 } }));
+  assert.equal(padded.refPrice, P + 3n * E6);                                                                // confMult 1.0x
+  throwsCode(() => oracleAmmQuote(c, lp(), q({ feed: { price: P + 700n * E6, conf: 0n } })), 604);           // feed > mark * 1.01
+  throwsCode(() => oracleAmmQuote(c, lp(), q({ takerIsLong: false, feed: { price: P - 700n * E6, conf: 0n } })), 604);
+  assert.equal(oracleAmmQuote(c, lp(), q({ takerIsLong: false, feed: { price: P + 700n * E6, conf: 0n } })).refPrice, P);   // the bid side is still safe
+  throwsCode(() => oracleAmmQuote(c, lp(), q({ feed: { price: P, conf: 601n * E6 } })), 301);               // conf > 1% of price
+  // the ask is capped at the band edge instead of exceeding it
+  const wide = oracleAmmQuote(ctxOf({ baseSpreadBps: 200n, impactBps: 0n }), lp(), q());
+  assert.equal(wide.execPrice, P + P / 100n);
+});
+
+test("quote: reducing fills are always-on, capped at the inventory, priced off reduceSpread - skew", () => {
+  const c = ctxOf({}, (x) => { x.paused = true; });
+  const long500 = lp([leg(1n, SIDE.LONG, 500n)]);
+  const r = oracleAmmQuote(c, long500, q({ maxQty: 800n, isRamping: true }));          // taker buys from a LONG AMM: reducing, works paused + ramping
+  assert.deepEqual([r.isReducing, r.fillQty, r.skewBps, r.execPrice], [true, 300n, 5n, P + (P * 5n) / 10_000n]);   // reduce 10 - skew 5
+  assert.equal(oracleAmmQuote(c, lp([leg(1n, SIDE.LONG, 100n)]), q({ maxQty: 300n })).fillQty, 100n);              // never flips the AMM
+  const atMax = oracleAmmQuote(ctxOf({ maxSkewBps: 20n }), lp([leg(1n, SIDE.SHORT, 1_000n)]), q({ takerIsLong: false }));
+  assert.deepEqual([atMax.isReducing, atMax.skewBps, atMax.execPrice], [true, 20n, P + (P * 10n) / 10_000n]);      // skew 20 > reduce 10: 10 bps REBATE to the seller
+  throwsCode(() => oracleAmmQuote(c, long500, q({ takerIsLong: false })), 600);                                   // increasing while paused
+  throwsCode(() => oracleAmmQuote(ctxOf(), long500, q({ takerIsLong: false, isRamping: true })), 600);
+  // stale-mark guard on a reducing ask: feed far above the band
+  throwsCode(() => oracleAmmQuote(c, long500, q({ feed: { price: P + 700n * E6, conf: 0n } })), 604);
+});
+
+test("quote: allowlist 601, inventory cap 602, split utilization cap 603", () => {
+  const c = ctxOf();
+  throwsCode(() => oracleAmmQuote(c, lp(), q({ marketId: 2n })), 601);
+  throwsCode(() => oracleAmmQuote(c, lp([leg(1n, SIDE.SHORT, 950n)]), q()), 602);                 // 950 + 100 > 1000
+  // equity $10 x 2.0 / 2 markets = $10 per market; 0.0003 BTC @ 60000 = $18
+  throwsCode(() => oracleAmmQuote(c, lp([], 10n * E6), q({ maxQty: 300n })), 603);
+  assert.equal(oracleAmmQuote(c, lp([], 10n * E6), q({ maxQty: 166n })).fillQty, 166n);            // $9.96 <= $10
+  throwsCode(() => oracleAmmQuote(c, lp([], 10n * E6), q({ maxQty: 167n })), 603);                 // $10.02
+  assert.equal(oracleAmmQuote(ctxOf({ maxUtilBps: 0n }), lp([], 1n), q({ maxQty: 300n })).fillQty, 300n);   // 0 = cap off
+  throwsCode(() => oracleAmmQuote(c, lp(), q({ maxQty: 0n })), 103);
+  throwsCode(() => oracleAmmQuote(c, lp(), q({ mode: 2 })), 103);
+});
+
+test("quote EV+: quadratic impact, basis surcharge, cross-beta hedge discount / amplify surcharge", () => {
+  const quad = oracleAmmQuote(ctxOf({ quadImpactBps: 20, impactBps: 0n }), lp([leg(1n, SIDE.SHORT, 900n)], 10_000n * E6), q());
+  assert.deepEqual([quad.parts.quad, quad.parts.skew, quad.edgeBps], [20n, 9n, 49n]);              // postInv == maxInv -> full 20; skew floor(900*10/1000)
+  const half = oracleAmmQuote(ctxOf({ quadImpactBps: 20, impactBps: 0n }), lp([leg(1n, SIDE.SHORT, 400n)], 10_000n * E6), q());
+  assert.equal(half.parts.quad, 5n);                                                              // (0.5)^2 * 20
+  const basis = oracleAmmQuote(ctxOf({ basisSurchargeBps: 10_000, impactBps: 0n }), lp(), q({ feed: { price: P + 60n * E6, conf: 0n } }));
+  assert.equal(basis.parts.basis, 9n);                                                            // floor(60 / 60060 * 1e4) = 9 bps x 1.0
+  // LP is LONG ETH with lockedMm = 5% of equity -> full crossBeta
+  const lpEthLong = lp([leg(6n, SIDE.LONG, 10_000n, 5n * E6)]);
+  const x = ctxOf({ crossBetaBps: 10, impactBps: 0n });
+  assert.equal(oracleAmmQuote(x, lpEthLong, q()).parts.base, 10n);                                // taker buys BTC -> AMM short BTC hedges long ETH: -10
+  assert.equal(oracleAmmQuote(x, lpEthLong, q({ takerIsLong: false })).parts.base, 30n);          // AMM long BTC amplifies: +10
+  assert.equal(oracleAmmQuote(x, lp([leg(6n, SIDE.LONG, 10_000n, 1n * E6)]), q()).parts.base, 18n);   // 1/5 of full scale -> 2 bps
+  const noGroup = parseOracleAmmCtx(ctxFromInit({ crossBetaBps: 10, impactBps: 0n }, [{ ...mkts[0], corrGroup: 0 }, mkts[1]]));
+  assert.equal(oracleAmmQuote(noGroup, lpEthLong, q()).parts.base, 20n);                          // corrGroup 0 = independent
+});
+
+test("quote EV+: toxic-flow and realized-vol EWMAs decay per slot and are written back", () => {
+  const c = ctxOf({ toxicFlowMaxBps: 20, volMultBps: 10_000, ewmaDecaySlots: 100, impactBps: 0n }, (x) => {
+    Object.assign(x.slots[0], { flowEwmaBiased: 1_500_000n, lastQuoteSlot: 1_000n, lastFeedPrice: P, volEwmaBps: 8n });
+  });
+  const now = oracleAmmQuote(c, lp(), q({ slot: 1_000n }));
+  assert.deepEqual([now.parts.toxic, now.parts.vol], [10n, 6n]);                 // flow +0.5 -> 10 of 20 bps; vol = max(0, (8*3+0)>>2) = 6
+  assert.equal(oracleAmmQuote(c, lp(), q({ slot: 1_000n, takerIsLong: false })).parts.toxic, 0n);   // only the hit side pays
+  const half = oracleAmmQuote(c, lp(), q({ slot: 1_050n }));
+  assert.deepEqual([half.parts.toxic, half.parts.vol], [5n, 3n]);                // half decayed: flow +0.25, vol (4*3)>>2
+  const gone = oracleAmmQuote(c, lp(), q({ slot: 1_100n }));
+  assert.deepEqual([gone.parts.toxic, gone.parts.vol], [0n, 0n]);
+  assert.deepEqual(oracleAmmQuote(c, lp(), q()).parts, now.parts);               // no slot = no decay (widest)
+  // a feed jump since the last quote is taken at once (jump-take-max), capped by toxicFlowMax
+  const jump = oracleAmmQuote(c, lp(), q({ slot: 1_100n, markPrice: P + 90n * E6, feed: { price: P + 90n * E6, conf: 0n } }));
+  assert.equal(jump.parts.vol, 15n);                                             // 90 / 60000 = 15 bps
+  const big = oracleAmmQuote(c, lp(), q({ slot: 1_100n, markPrice: P + 300n * E6, feed: { price: P + 300n * E6, conf: 0n } }));
+  assert.equal(big.parts.vol, 20n);                                              // 50 bps capped at toxicFlowMax
+  // state written back: flow += fill / maxInv (100 / 1000 = 0.1), feed + slot recorded
+  assert.deepEqual(now.next, { lastFeedPrice: P, lastQuoteSlot: 1_000n, volEwmaBps: 6n, flowEwmaBiased: 1_600_000n });
+  assert.equal(oracleAmmQuote(c, lp(), q({ slot: 1_100n, takerIsLong: false, maxQty: 300n })).next.flowEwmaBiased, 700_000n);
+  // ewmaDecaySlots == 0: stateless, nothing written
+  const off = ctxOf({ toxicFlowMaxBps: 20, volMultBps: 10_000, impactBps: 0n }, (x) => { Object.assign(x.slots[0], { flowEwmaBiased: 1_900_000n, lastFeedPrice: P / 2n }); });
+  const o = oracleAmmQuote(off, lp(), q({ slot: 5n }));
+  assert.deepEqual([o.parts.toxic, o.parts.vol, o.next.flowEwmaBiased, o.next.lastQuoteSlot], [0n, 0n, 1_900_000n, 0n]);
+});
+
+test("readOracleFeed: Custom FEED freshness window, magic, range", () => {
+  const feed = (price: bigint, slot: bigint, magic: number = MAGIC.FEED) => { const b = Buffer.alloc(64); b.writeUInt32LE(magic, 0); b.writeBigUInt64LE(price, 8); b.writeBigUInt64LE(5n, 16); b.writeBigUInt64LE(slot, 24); return b; };
+  assert.deepEqual(readOracleFeed(FEED_TYPE.CUSTOM, feed(P, 100n), 50n, { slot: 150n }), { price: P, conf: 5n });
+  throwsCode(() => readOracleFeed(FEED_TYPE.CUSTOM, feed(P, 100n), 50n, { slot: 151n }), 300);
+  throwsCode(() => readOracleFeed(FEED_TYPE.CUSTOM, feed(P, 200n), 50n, { slot: 150n }), 300);          // published "in the future"
+  throwsCode(() => readOracleFeed(FEED_TYPE.CUSTOM, feed(P, 100n, MAGIC.MARKET), 50n, { slot: 150n }), 100);
+  throwsCode(() => readOracleFeed(FEED_TYPE.CUSTOM, feed(0n, 100n), 50n, { slot: 150n }), 103);
+  throwsCode(() => readOracleFeed(FEED_TYPE.CUSTOM, Buffer.alloc(16), 50n, { slot: 150n }), 304);
+});
+
+test("readOracleFeed: Pyth PriceUpdateV2 (seconds, exponent scaling, feed-id pin) and Chainlink OCR2 (slots, decimals)", () => {
+  const fid = Buffer.alloc(32, 7);
+  const pyth = (price: bigint, expo: number, pubTime: bigint, ver = 1) => {
+    const b = Buffer.alloc(134);
+    b.writeBigUInt64LE(0xcdf47e9d6323f122n, 0); b.writeUInt8(ver, PythOff.verLevel); fid.copy(b, PythOff.feedId);
+    b.writeBigInt64LE(price, PythOff.price); b.writeBigUInt64LE(2_000n, PythOff.conf); b.writeInt32LE(expo, PythOff.expo);
+    b.writeBigInt64LE(pubTime, PythOff.publishTime); b.writeBigUInt64LE(90n, PythOff.postedSlot);
+    return b;
+  };
+  const clock = { slot: 100n, unixTs: 1_000n };
+  assert.deepEqual(readOracleFeed(FEED_TYPE.PYTH_V2, pyth(164_732_100_000n, -8, 990n), 60n, clock, { feedId: fid }), { price: 1_647_321_000n, conf: 20n });
+  assert.deepEqual(readOracleFeed(FEED_TYPE.PYTH_V2, pyth(1_647n, 0, 990n), 60n, clock).price, 1_647n * E6);
+  throwsCode(() => readOracleFeed(FEED_TYPE.PYTH_V2, pyth(1n, -8, 939n), 60n, clock), 300);                       // 61 s old
+  throwsCode(() => readOracleFeed(FEED_TYPE.PYTH_V2, pyth(1n, -8, 990n), 60n, { slot: 80n, unixTs: 1_000n }), 300); // posted after "now"
+  throwsCode(() => readOracleFeed(FEED_TYPE.PYTH_V2, pyth(100n, -8, 990n), 60n, clock, { feedId: Buffer.alloc(32, 8) }), 305);
+  throwsCode(() => readOracleFeed(FEED_TYPE.PYTH_V2, pyth(100n, -8, 990n, 0), 60n, clock), 304);                  // not fully verified
+  throwsCode(() => readOracleFeed(FEED_TYPE.PYTH_V2, pyth(-5n, -8, 990n), 60n, clock), 304);
+  const cl = (answer: bigint, slot: bigint, decimals = 8) => {
+    const b = Buffer.alloc(248);
+    b.writeUInt8(2, ChainlinkOff.version); b.writeUInt8(decimals, ChainlinkOff.decimals); b.writeUInt32LE(9, ChainlinkOff.latestRoundId);
+    b.writeUInt32LE(1, ChainlinkOff.liveLength); b.writeUInt32LE(0, ChainlinkOff.liveCursor);
+    b.writeBigUInt64LE(slot, 200); b.writeBigUInt64LE(answer, 216);
+    return b;
+  };
+  assert.deepEqual(readOracleFeed(FEED_TYPE.CHAINLINK, cl(5_921_506_009_304n, 95n), 10n, { slot: 100n }), { price: 59_215_060_093n, conf: 0n });
+  throwsCode(() => readOracleFeed(FEED_TYPE.CHAINLINK, cl(1n, 80n), 10n, { slot: 100n }), 300);
+  throwsCode(() => readOracleFeed(FEED_TYPE.CHAINLINK, cl(0n, 95n), 10n, { slot: 100n }), 304);
+  assert.throws(() => readOracleFeed(FEED_TYPE.SWITCHBOARD, Buffer.alloc(8), 1n, { slot: 1n }), /not decoded/);
+});
+
+test("OracleAmm error names 600..605", () => {
+  assert.deepEqual([600, 601, 602, 603, 604, 605].map((c) => LEAN_ERRORS[c]),
+    ["oracleAmm.paused", "oracleAmm.marketMismatch", "oracleAmm.invCapExceeded", "oracleAmm.utilCapExceeded", "oracleAmm.oracleDiverged", "oracleAmm.badPortfolio"]);
+});

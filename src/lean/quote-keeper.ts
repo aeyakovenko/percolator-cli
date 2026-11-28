@@ -10,7 +10,7 @@
  * It never decides while a send is in flight (ticks are sequential) and always re-reads the Market after a push.
  * `live: false` (dry run) sends nothing; pushes are simulated on a shadow mark so the counts are meaningful.
  */
-import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import { parseMarket, type Market } from "./parsers.js";
 import { updateOracle } from "./instructions.js";
 import { maxAllowedMove, stampsRampPending } from "./oracle-clamp.js";
@@ -90,6 +90,11 @@ export interface QuoteKeeperOptions {
   /** fee payer (may be null only in dry mode). Pass the ORACLE keypair itself to pay 1 signature (5000 lamports) instead of 2 (10000). */
   funder: Keypair | null;
   sources: SpotSource[];
+  /** Extra instructions appended to EVERY push transaction, after UpdateOracle (same signers: fee payer + oracle key).
+   *  Used to publish the OracleAmm's Custom FEED in the same transaction as the oracle push (`customFeedWrite`):
+   *  `price` = the (clamped) price being pushed, `spot` = the trusted off-chain spot it is heading for (or the hold
+   *  target / `price` when there is none), `slot` = the confirmed slot the decision was made at. */
+  extraInstructions?: (p: { price: bigint; spot: bigint; slot: bigint }) => TransactionInstruction[];
   config?: Partial<QuoteKeeperConfig>;
   log?: (line: string) => void;
   now?: () => number;
@@ -172,7 +177,7 @@ export class QuoteKeeper {
   }
 
   /** Send one UpdateOracle and wait (bounded) for confirmation. Returns the landing slot, or null on timeout. */
-  private async send(price: bigint): Promise<{ sig: string; slot: number | null }> {
+  private async send(price: bigint, spot: bigint, atSlot: bigint): Promise<{ sig: string; slot: number | null }> {
     const { conn, programId, market } = this.o;
     const oracle = this.o.oracle!, funder = this.o.funder!;
     const t0 = this.now();
@@ -184,6 +189,7 @@ export class QuoteKeeper {
     const tx = new Transaction({ feePayer: funder.publicKey, recentBlockhash: blockhash })
       .add(ComputeBudgetProgram.setComputeUnitLimit({ units: PUSH_CU_LIMIT + this.nonce }))
       .add(updateOracle(programId, { market, oracleAuth: oracle.publicKey, price }));
+    for (const ix of this.o.extraInstructions?.({ price, spot, slot: atSlot }) ?? []) tx.add(ix);
     if (funder.publicKey.equals(oracle.publicKey)) tx.sign(oracle); else tx.sign(funder, oracle); // oracle-as-payer = 1 signature = 5000 lamports
     const raw = tx.serialize();
     const sig = await withTimeout(conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }), rt, "sendTransaction");
@@ -347,7 +353,7 @@ export class QuoteKeeper {
       return { kind: "push", reason: d.reason, soon: d.soon, event: ev, ageSlots: age, spotStatus: v.status };
     }
     try {
-      const r = await this.send(d.push);
+      const r = await this.send(d.push, v.spot ?? v.hold ?? d.push, BigInt(slot));
       if (r.slot === null) {
         this.pending = { sig: r.sig, sentSlot: slot, ev: { ...ev, sig: r.sig }, capped: d.capped };
         s.sendFailures++;

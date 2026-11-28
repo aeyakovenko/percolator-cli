@@ -14,7 +14,8 @@ import { PublicKey, TransactionInstruction, AccountMeta } from "@solana/web3.js"
 import {
   IX, MATCHER_IX, PROP_AMM_IX, ADAPTER_IX, REWARD_IX, SEED, TOKEN_PROGRAM_ID, SYSTEM_PROGRAM_ID,
   SPL_TOKEN_ACCOUNT_RENT, MARKET_AUTH_ROLE, TRADE_MODE, COLLATERAL_DECIMALS, MAX_FUND_8H_BPS, MAX_FUND_DEADBAND_E6,
-  MAX_LEGS, BPS_DEN,
+  MAX_LEGS, BPS_DEN, ORACLE_AMM_IX, ORACLE_AMM_MAX_CONF_MULT_BPS, ORACLE_AMM_MAX_UTIL_BPS, FEED_TYPE, MAGIC,
+  ORACLE_AMM_HEADER_LEN, ORACLE_AMM_DESC_LEN,
 } from "./constants.js";
 
 const w = (pubkey: PublicKey, isSigner = false): AccountMeta => ({ pubkey, isSigner, isWritable: true });
@@ -524,6 +525,205 @@ export function propAmmQuoteIx(m: PublicKey, a: { ctx: PublicKey; offers: PropAm
     d.writeBigUInt64LE(reqU64(fn, `offers[${i}].maxMoveBps`, o.maxMoveBps), b + 40);
   });
   return ix(m, [w(a.ctx)], d);
+}
+
+// ================================================================= OracleAmmMatcher (OracleAmmMatcher.lean @ 3faf5b3)
+/** Global (owner-updatable) OracleAmm quoting parameters. On-chain guard (103): reduceSpreadBps <= baseSpreadBps <= 10000,
+ *  crossBetaBps <= baseSpreadBps, maxSkewBps + crossBetaBps <= baseSpreadBps + reduceSpreadBps (non-negative round-trip EV),
+ *  impactBps / quadImpactBps / toxicFlowMaxBps <= 10000, basisSurchargeBps / volMultBps / confMultBps / maxUtilBps <= 50000. */
+export interface OracleAmmParams {
+  /** Half-spread (bps of the worst-of-two reference) on fills that INCREASE the AMM's inventory. */
+  baseSpreadBps: bigint;
+  /** Half-spread on fills that REDUCE the AMM's inventory (always on, even paused / ramping). */
+  reduceSpreadBps: bigint;
+  /** Max inventory skew (bps) reached at |inventory| == maxInvQty. */
+  maxSkewBps: bigint;
+  /** Extra bps at |postInventory| == maxInvQty (linear in postInv / maxInvQty). */
+  impactBps: bigint;
+  /** Feed-confidence multiplier in bps (10000 = 1.0x conf added to asks / subtracted from bids). */
+  confMultBps: bigint;
+  /** Portfolio-wide notional cap in bps of LP equity (capital + totalLockedMm), SPLIT evenly over the allowed markets; 0 = off. */
+  maxUtilBps: bigint;
+  /** true = inventory-increasing fills fail with oracleAmm.paused (600); reducing fills still quote. */
+  paused?: boolean;
+  // ---- EV+ extras (3faf5b3); every one defaults to 0 = off and only ever WIDENS inventory-increasing quotes
+  //      (crossBeta can also tighten a cross-hedging fill by up to crossBetaBps).
+  /** Max cross-asset skew (bps, u16): markets sharing a non-zero `corrGroup` pay up to +crossBeta for adding same-direction
+   *  risk and get up to -crossBeta for hedging it (scaled by the group's net lockedMm vs 5% of LP equity). */
+  crossBetaBps?: number;
+  /** Cap (bps, u16) of the toxic-flow surcharge on the side takers have been hitting, and of the realized-vol pad. */
+  toxicFlowMaxBps?: number;
+  /** Multiplier (bps, u16; 10000 = 1x) on the |mark - feed| / feed gap added as a surcharge. */
+  basisSurchargeBps?: number;
+  /** Quadratic inventory impact (bps, u16) at |postInventory| == maxInvQty: (postInv / maxInv)^2 * quadImpactBps. */
+  quadImpactBps?: number;
+  /** Multiplier (bps, u16; 10000 = 1x) on the realized-vol EWMA (bps of feed move between quotes). */
+  volMultBps?: number;
+  /** Decay horizon in slots (u16) of the vol / toxic-flow EWMAs; 0 turns BOTH adaptive surcharges off (stateless quotes). */
+  ewmaDecaySlots?: number;
+}
+/** One IMMUTABLE market slot of an OracleAmm ctx. */
+export interface OracleAmmMarketSpec {
+  marketId: bigint;
+  /** Pinned feed ACCOUNT (its key and its owner program are stored at init). */
+  feed: PublicKey;
+  /** FEED_TYPE: 0 Custom FEED, 1 Pyth PriceUpdateV2, 2 Chainlink OCR2, 3 Switchboard. */
+  feedType: number;
+  /** Optional 32-byte Pyth feed id to pin (sets flags bit 0). */
+  feedId?: Buffer;
+  /** IMMUTABLE correlation group (u8): 0 = independent; markets with the same non-zero group share the cross-beta skew. */
+  corrGroup?: number;
+  /** Hard cap on |inventory| in this market (base E6, > 0). Owner-updatable. */
+  maxInvQty: bigint;
+  /** Max fill per trade in this market (base E6, > 0); larger requests are partially filled. Owner-updatable. */
+  maxFillQty: bigint;
+  /** Feed freshness bound: SLOTS for Custom/Chainlink/Switchboard, SECONDS for Pyth (>= 1). IMMUTABLE. */
+  maxFeedAge: bigint;
+  /** Max feed conf/price in bps (<= 10000). IMMUTABLE. */
+  maxConfBps: bigint;
+}
+function oracleAmmHeader(fn: string, op: number, len: number, a: OracleAmmParams): Buffer {
+  for (const k of ["baseSpreadBps", "reduceSpreadBps", "maxSkewBps", "impactBps", "confMultBps", "maxUtilBps"] as const) reqU64(fn, k, a[k]);
+  if (a.baseSpreadBps > BPS_DEN) throw new RangeError(`${fn}: baseSpreadBps must be <= ${BPS_DEN}`);
+  if (a.reduceSpreadBps > a.baseSpreadBps) throw new RangeError(`${fn}: reduceSpreadBps (${a.reduceSpreadBps}) must be <= baseSpreadBps (${a.baseSpreadBps})`);
+  const u16 = (k: "crossBetaBps" | "toxicFlowMaxBps" | "basisSurchargeBps" | "quadImpactBps" | "volMultBps" | "ewmaDecaySlots", max: number) => {
+    const v = a[k] ?? 0;
+    if (!Number.isInteger(v) || v < 0 || v > max) throw new RangeError(`${fn}: ${k} must be an integer in 0..${max}, got ${v}`);
+    return v;
+  };
+  const cross = BigInt(u16("crossBetaBps", 10_000));
+  if (cross > a.baseSpreadBps) throw new RangeError(`${fn}: crossBetaBps (${cross}) must be <= baseSpreadBps (${a.baseSpreadBps})`);
+  if (a.maxSkewBps + cross > a.baseSpreadBps + a.reduceSpreadBps || a.maxSkewBps > BPS_DEN)
+    throw new RangeError(`${fn}: maxSkewBps + crossBetaBps (${a.maxSkewBps + cross}) must be <= baseSpreadBps + reduceSpreadBps (${a.baseSpreadBps + a.reduceSpreadBps})`);
+  if (a.impactBps > BPS_DEN) throw new RangeError(`${fn}: impactBps must be <= ${BPS_DEN}`);
+  if (a.confMultBps > ORACLE_AMM_MAX_CONF_MULT_BPS) throw new RangeError(`${fn}: confMultBps must be <= ${ORACLE_AMM_MAX_CONF_MULT_BPS}`);
+  if (a.maxUtilBps > ORACLE_AMM_MAX_UTIL_BPS) throw new RangeError(`${fn}: maxUtilBps must be <= ${ORACLE_AMM_MAX_UTIL_BPS}`);
+  if (a.paused !== undefined && typeof a.paused !== "boolean") throw new TypeError(`${fn}: paused must be a boolean`);
+  const d = data(len, op);
+  d.writeUInt8(a.paused ? 1 : 0, 1);
+  d.writeBigUInt64LE(a.baseSpreadBps, 4);
+  d.writeBigUInt64LE(a.reduceSpreadBps, 12);
+  d.writeBigUInt64LE(a.maxSkewBps, 20);
+  d.writeBigUInt64LE(a.impactBps, 28);
+  d.writeBigUInt64LE(a.confMultBps, 36);
+  d.writeBigUInt64LE(a.maxUtilBps, 44);
+  d.writeUInt16LE(Number(cross), 52);
+  d.writeUInt16LE(u16("toxicFlowMaxBps", 10_000), 54);
+  d.writeUInt16LE(u16("basisSurchargeBps", 50_000), 56);
+  d.writeUInt16LE(u16("quadImpactBps", 10_000), 58);
+  d.writeUInt16LE(u16("volMultBps", 50_000), 60);
+  d.writeUInt16LE(u16("ewmaDecaySlots", 0xffff), 62);
+  return d;
+}
+
+/**
+ * OracleAmm op 0 InitOracleAmm (OracleAmmMatcher.lean:560-641). `ctx` = fresh zeroed ORACLE_AMM_CTX_SIZE (1,584 B)
+ * account owned by the OracleAmmMatcher program — create it in the SAME transaction (init is first-come).
+ * `markets` = 1..8 slots; the market-id allowlist and each slot's feed binding (type, account key, account OWNER as
+ * it is at init time, maxFeedAge, maxConfBps, feedId) and corrGroup are IMMUTABLE.
+ * Accounts: ctx(W), owner(S), feed_0..feed_{n-1} (R, pairwise distinct accounts).
+ * Data (64 + 80n B): [0, paused, n, pad, baseSpreadBps@4, reduceSpreadBps@12, maxSkewBps@20, impactBps@28, confMultBps@36,
+ *   maxUtilBps@44, crossBetaBps:u16@52, toxicFlowMaxBps:u16@54, basisSurchargeBps:u16@56, quadImpactBps:u16@58, volMultBps:u16@60,
+ *   ewmaDecaySlots:u16@62, then per market @64+80i: feedType:u8, flags:u8, corrGroup:u8, pad5, marketId, maxInvQty, maxFillQty,
+ *   maxFeedAge, maxConfBps, feedId:32].
+ */
+export function oracleAmmInit(m: PublicKey, a: { ctx: PublicKey; owner: PublicKey; markets: OracleAmmMarketSpec[] } & OracleAmmParams) {
+  const fn = "oracleAmmInit";
+  const n = a.markets?.length ?? 0;
+  if (n < 1 || n > MAX_LEGS) throw new RangeError(`${fn}: needs 1..${MAX_LEGS} markets, got ${n}`);
+  reqDistinct(fn, [["ctx", a.ctx], ["owner", a.owner], ...a.markets.map((s, i): [string, PublicKey] => [`markets[${i}].feed`, s.feed])]);
+  const d = oracleAmmHeader(fn, ORACLE_AMM_IX.Init, ORACLE_AMM_HEADER_LEN + ORACLE_AMM_DESC_LEN * n, a);
+  d.writeUInt8(n, 2);
+  const seen = new Set<bigint>();
+  a.markets.forEach((s, i) => {
+    const o = ORACLE_AMM_HEADER_LEN + ORACLE_AMM_DESC_LEN * i, what = `markets[${i}]`;
+    const grp = s.corrGroup ?? 0;
+    if (!Number.isInteger(grp) || grp < 0 || grp > 255) throw new RangeError(`${fn}: ${what}.corrGroup must be 0..255`);
+    if (!Number.isInteger(s.feedType) || s.feedType < FEED_TYPE.CUSTOM || s.feedType > FEED_TYPE.SWITCHBOARD) throw new RangeError(`${fn}: ${what}.feedType must be 0..3`);
+    if (reqU64(fn, `${what}.marketId`, s.marketId) === 0n) throw new RangeError(`${fn}: ${what}.marketId must be > 0`);
+    if (seen.has(s.marketId)) throw new Error(`${fn}: duplicate market id ${s.marketId}`);
+    seen.add(s.marketId);
+    if (reqU64(fn, `${what}.maxInvQty`, s.maxInvQty) === 0n || reqU64(fn, `${what}.maxFillQty`, s.maxFillQty) === 0n) throw new RangeError(`${fn}: ${what}.maxInvQty and maxFillQty must be > 0`);
+    if (reqU64(fn, `${what}.maxFeedAge`, s.maxFeedAge) < 1n) throw new RangeError(`${fn}: ${what}.maxFeedAge must be >= 1`);
+    if (reqU64(fn, `${what}.maxConfBps`, s.maxConfBps) > BPS_DEN) throw new RangeError(`${fn}: ${what}.maxConfBps must be <= ${BPS_DEN}`);
+    if (s.feedId && s.feedId.length !== 32) throw new Error(`${fn}: ${what}.feedId must be 32 bytes`);
+    d.writeUInt8(s.feedType, o);
+    d.writeUInt8(s.feedId ? 1 : 0, o + 1);
+    d.writeUInt8(grp, o + 2);
+    d.writeBigUInt64LE(s.marketId, o + 8);
+    d.writeBigUInt64LE(s.maxInvQty, o + 16);
+    d.writeBigUInt64LE(s.maxFillQty, o + 24);
+    d.writeBigUInt64LE(s.maxFeedAge, o + 32);
+    d.writeBigUInt64LE(s.maxConfBps, o + 40);
+    if (s.feedId) s.feedId.copy(d, o + 48);
+  });
+  return ix(m, [w(a.ctx), r(a.owner, true), ...a.markets.map((s) => r(s.feed))], d);
+}
+
+/**
+ * OracleAmm op 1 UpdateOracleAmm (OracleAmmMatcher.lean:644-712). Owner-gated (111; 102 once the owner is burned).
+ * Overwrites ALL twelve global params + paused — pass the current values for the ones you keep (an omitted EV+ extra
+ * is written as 0 = off). With `slot` it also replaces that market slot's maxInvQty / maxFillQty (80 B form).
+ * Allowlist, feed bindings and corrGroup cannot change.
+ * Accounts: ctx(W), owner(S). Data: [1, paused, slotIdx, updateSlotFlag, 6 x u64 @4.., 6 x u16 @52.., (maxInvQty@64, maxFillQty@72)].
+ */
+export function oracleAmmUpdate(m: PublicKey, a: { ctx: PublicKey; owner: PublicKey; slot?: { index: number; maxInvQty: bigint; maxFillQty: bigint } } & OracleAmmParams) {
+  const fn = "oracleAmmUpdate";
+  reqDistinct(fn, [["ctx", a.ctx], ["owner", a.owner]]);
+  const d = oracleAmmHeader(fn, ORACLE_AMM_IX.Update, a.slot ? ORACLE_AMM_HEADER_LEN + 16 : ORACLE_AMM_HEADER_LEN, a);
+  if (a.slot) {
+    if (!Number.isInteger(a.slot.index) || a.slot.index < 0 || a.slot.index >= MAX_LEGS) throw new RangeError(`${fn}: slot.index must be 0..${MAX_LEGS - 1}`);
+    if (reqU64(fn, "slot.maxInvQty", a.slot.maxInvQty) === 0n || reqU64(fn, "slot.maxFillQty", a.slot.maxFillQty) === 0n) throw new RangeError(`${fn}: slot.maxInvQty and maxFillQty must be > 0`);
+    d.writeUInt8(a.slot.index, 2);
+    d.writeUInt8(1, 3);
+    d.writeBigUInt64LE(a.slot.maxInvQty, ORACLE_AMM_HEADER_LEN);
+    d.writeBigUInt64LE(a.slot.maxFillQty, ORACLE_AMM_HEADER_LEN + 8);
+  }
+  return ix(m, [w(a.ctx), r(a.owner, true)], d);
+}
+
+/** OracleAmm op 3 BurnAmmOwner (OracleAmmMatcher.lean:985-998): IRREVERSIBLY zeroes the ctx owner — every parameter
+ *  (incl. paused) is frozen forever. Accounts: ctx(W), owner(S). Data: [3]. */
+export function oracleAmmBurnOwner(m: PublicKey, a: { ctx: PublicKey; owner: PublicKey }) {
+  reqDistinct("oracleAmmBurnOwner", [["ctx", a.ctx], ["owner", a.owner]]);
+  return ix(m, [w(a.ctx), r(a.owner, true)], Buffer.from([ORACLE_AMM_IX.BurnOwner]));
+}
+
+/**
+ * OracleAmm op 2 OracleAmmQuote (OracleAmmMatcher.lean:714-981) — the RAW 0-signer entrypoint core CPIs into with
+ * [ctx(W), feed(R), lpPortfolio(R)] and exactly ONE offer (k must be 1, else 103). Permissionless, so it can be
+ * SIMULATED as a live quote: after simulation the ctx holds (execPrice, fillQty) in quote slot 0 (parseOracleAmmCtx).
+ * NOTE: it is permissionless ON-CHAIN too — a direct call rewrites the quote slots AND (when ewmaDecaySlots > 0) the
+ * market slot's adaptive vol / toxic-flow EWMA state, without any trade happening.
+ * `feed` must be the ctx's pinned feed account for the offer's market (302) and `lpPortfolio` must be bound to `ctx` (605).
+ * For an off-chain answer use `oracleAmmQuote` in parsers.ts. Data layout = PropAmmQuote's (32 + 48 B).
+ */
+export function oracleAmmQuoteIx(m: PublicKey, a: { ctx: PublicKey; feed: PublicKey; lpPortfolio: PublicKey; offer: PropAmmOffer; seq: bigint; lpCapital?: bigint; slot?: bigint }) {
+  reqDistinct("oracleAmmQuoteIx", [["ctx", a.ctx], ["feed", a.feed], ["lpPortfolio", a.lpPortfolio]]);
+  const q = propAmmQuoteIx(m, { ctx: a.ctx, offers: [a.offer], seq: a.seq, lpCapital: a.lpCapital, slot: a.slot });
+  const d = Buffer.from(q.data);
+  d.writeUInt8(ORACLE_AMM_IX.Quote, 0);
+  return ix(m, [w(a.ctx), r(a.feed), r(a.lpPortfolio)], d);
+}
+
+// ================================================================= Custom FEED writer (lean-devnet/mock-feed program)
+/**
+ * Write a Custom "FEED" (32 B: magic, price E6, conf E6, publishSlot) through the feed-owner program. The account is
+ * CUSTOM_FEED_ACCOUNT_SIZE (64 B) and owned by `feedProgram`; bytes 32..64 hold the authority, claimed by the FIRST
+ * write — so create the account and send the first write in the SAME transaction. Later writes need the same signer.
+ * `publishSlot` must be <= the slot the consumer reads it in (a future slot reads as stale 300), so pass a recent
+ * confirmed slot. Accounts: feed(W), authority(S). Data (32 B): [FEED:u32, pad4, price:u64, conf:u64, publishSlot:u64].
+ */
+export function customFeedWrite(feedProgram: PublicKey, a: { feed: PublicKey; authority: PublicKey; price: bigint; conf?: bigint; publishSlot: bigint }) {
+  const fn = "customFeedWrite";
+  reqDistinct(fn, [["feed", a.feed], ["authority", a.authority]]);
+  if (reqU64(fn, "price", a.price) === 0n) throw new RangeError(`${fn}: price must be > 0`);
+  const d = Buffer.alloc(32);
+  d.writeUInt32LE(MAGIC.FEED, 0);
+  d.writeBigUInt64LE(a.price, 8);
+  d.writeBigUInt64LE(reqU64(fn, "conf", a.conf ?? 0n), 16);
+  d.writeBigUInt64LE(reqU64(fn, "publishSlot", a.publishSlot), 24);
+  return ix(feedProgram, [w(a.feed), r(a.authority, true)], d);
 }
 
 // ================================================================= LEGACY passive matcher (pre-PropAMM, 160-byte config)
