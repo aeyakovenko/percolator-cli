@@ -102,6 +102,9 @@ export interface QuoteKeeperOptions {
 
 /** Compute-unit limit for a push (UpdateOracle measured ~1.1k CU on devnet 887ba02); the low digits carry a uniqueness nonce. */
 export const PUSH_CU_LIMIT = 40_000;
+/** Additional compute budget per extra instruction of a push (the AMM feed write is a small Rust program: budget it generously —
+ *  an out-of-compute push would fail the oracle update with it). */
+export const EXTRA_IX_CU_LIMIT = 40_000;
 
 /** Bound an RPC call: ticks are sequential, so one hung request must never outlast the staleness window. */
 function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
@@ -184,12 +187,13 @@ export class QuoteKeeper {
     // A fresh blockhash per push AND a per-push compute-unit limit used as a nonce: two liveness pushes of the SAME price
     // would otherwise be byte-identical transactions ("This transaction has already been processed").
     const rt = this.cfg.rpcTimeoutMs;
+    const extra = this.o.extraInstructions?.({ price, spot, slot: atSlot }) ?? [];
     const { blockhash } = await withTimeout(conn.getLatestBlockhash("confirmed"), rt, "getLatestBlockhash");
     this.nonce = (this.nonce + 1) % 10_000;
     const tx = new Transaction({ feePayer: funder.publicKey, recentBlockhash: blockhash })
-      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: PUSH_CU_LIMIT + this.nonce }))
+      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: PUSH_CU_LIMIT + extra.length * EXTRA_IX_CU_LIMIT + this.nonce }))
       .add(updateOracle(programId, { market, oracleAuth: oracle.publicKey, price }));
-    for (const ix of this.o.extraInstructions?.({ price, spot, slot: atSlot }) ?? []) tx.add(ix);
+    for (const ix of extra) tx.add(ix);
     if (funder.publicKey.equals(oracle.publicKey)) tx.sign(oracle); else tx.sign(funder, oracle); // oracle-as-payer = 1 signature = 5000 lamports
     const raw = tx.serialize();
     const sig = await withTimeout(conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }), rt, "sendTransaction");

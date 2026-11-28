@@ -25,7 +25,8 @@
  *       AMM_MAX_UTIL_BPS (20000) AMM_MAX_FEED_AGE (market maxStaleness) AMM_MAX_CONF_BPS (100)
  *       AMM_BTC_MAX_FILL (200) AMM_ETH_MAX_FILL (~ same USD as BTC's) AMM_BTC_MAX_INV / AMM_ETH_MAX_INV (95% of the per-market utilization cap)
  *       SMOKE_TAKER_USD (3), CONFIRM_MAINNET=yes (required with --live on mainnet-beta), SKIP_PROGRAM_HASH_CHECK=1 (devnet experiments only)
- *  Flags: --live, --no-smoke */
+ *  Flags: --live, --no-smoke (skip the taker smoke: a re-run then sends nothing but permissionless RefreshLegs),
+ *         --sync-amm-params (UpdateOracleAmm an EXISTING ctx to the configured global params; without it they are left alone) */
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddress, getAccount, createAccount as splCreateAccount } from "@solana/spl-token";
 import * as fs from "fs";
@@ -43,7 +44,7 @@ import {
 } from "./_r4-eth-lib.js";
 
 const argv = process.argv.slice(2);
-const LIVE = argv.includes("--live"), SMOKE = !argv.includes("--no-smoke");
+const LIVE = argv.includes("--live"), SMOKE = !argv.includes("--no-smoke"), SYNC_AMM = argv.includes("--sync-amm-params");
 const env = (k: string, d: string) => (process.env[k] === undefined || process.env[k] === "" ? d : process.env[k]!);
 const envBig = (k: string, d: bigint) => BigInt(env(k, d.toString()));
 const MANI_PATH = env("LEAN_MANIFEST", "lean-mainnet-r4.json");
@@ -183,6 +184,17 @@ async function main() {
   const slotNow = await conn.getSlot("confirmed");
   const oracleAge = (k: Market) => BigInt(slotNow) - k.lastOracleSlot;
   if (oracleAge(btc) > (btc.maxStaleness * 8n) / 10n) throw new Error(`BTC oracle age ${oracleAge(btc)} > 0.8 x maxStaleness: wait for the keeper`);
+
+  // ---- the RefreshLeg / realize bundles this run sends for the user, counterparty and AMM LP must work on the LIVE state
+  for (const [n, k] of Object.entries(PFL)) {
+    const p = await portfolio(k);
+    const ixs = [...openLegs(p).map((l) => refreshLeg(P, { dex: DEX, market: l.market, portfolio: k })), ...(await realizeFlatLegs(conn, k, { percolator: P }))];
+    if (!ixs.length) { console.log(`  refresh bundle ${n}: nothing to refresh`); continue; }
+    const sim = await conn.simulateTransaction(new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(...ixs));
+    const code = customCode(JSON.stringify(sim.value.err));
+    console.log(`  refresh bundle ${n}: ${ixs.length} ix simulate ${sim.value.err ? `FAILED ${code ?? ""} ${JSON.stringify(sim.value.err)}` : `OK (${sim.value.unitsConsumed} CU)`}`);
+    if (sim.value.err) { if (LIVE) throw new Error(`the refresh bundle of the ${n} portfolio fails on the live state (${code}): investigate before funding`); console.log("  WARNING --live would refuse until this refresh works"); }
+  }
 
   // ---- programs
   const programs: Record<"oracleAmmMatcher" | "feedProgram", PublicKey | null> = { oracleAmmMatcher: pub(m.oracleAmmMatcher), feedProgram: pub(m.feedProgram) };
@@ -402,13 +414,15 @@ async function main() {
     if (!r.key) return `TODO create ctx: ${pdesc}; ${plan}`;
     let info = (await conn.getAccountInfo(r.key, "confirmed"))!;
     let c = parseOracleAmmCtx(Buffer.from(info.data));
-    // keep the owner-updatable GLOBAL params in sync with the configuration (idempotent; per-market caps are left alone)
+    // The ON-CHAIN params of an existing ctx are authoritative: a re-run with different / missing AMM_* env must not
+    // silently rewrite the live vault's quoting. They are only changed with the explicit --sync-amm-params flag.
     const want: [keyof typeof ammParams, bigint][] = (Object.keys(ammParams) as (keyof typeof ammParams)[]).map((k) => [k, BigInt(ammParams[k])]);
     const diff = want.filter(([k, v]) => (c as any)[k] !== v);
     let synced = "";
     if (diff.length) {
       synced = `; params ${diff.map(([k, v]) => `${k} ${(c as any)[k]} -> ${v}`).join(", ")}`;
-      if (!LIVE) synced = `; TODO UpdateOracleAmm:${synced.slice(8)}`;
+      if (!SYNC_AMM) { ck.note(`on-chain AMM params differ from the configured ones (${synced.slice(9)}) — left as they are; pass --sync-amm-params to apply`); synced = ""; }
+      else if (!LIVE) synced = `; TODO UpdateOracleAmm:${synced.slice(8)}`;
       else {
         await send("UpdateOracleAmm (sync params)", [oracleAmmUpdate(AMM!, { ctx: r.key, owner: O, ...ammParams, paused: c.paused })]);
         await waitFor(conn, r.key, (b) => { const n = parseOracleAmmCtx(b); return want.every(([k, v]) => (n as any)[k] === v); }, "ctx params");
@@ -469,10 +483,13 @@ async function main() {
     let dep = 0n, v = pflValue(await refreshed(k, true));
     for (let i = 0; i < 3 && v < goal; i++) {           // an oracle push between the read and the deposit can leave a few micro short: top up again
       const add = goal - v;
+      const capBefore = (await portfolio(k)).capital;
       await send(`deposit $${U(add)} -> ${t}`, [depositCollateral(P, V, { portfolio: k, depositor: O, sourceToken: fTok, amount: add })]);
       dep += add;
-      const before = v;
-      for (let j = 0; j < 20; j++) { v = pflValue(await refreshed(k, j === 0)); if (v !== before) break; await sleep(600); }
+      // NEVER decide on a stale read: wait until the confirmed deposit is VISIBLE (capital up by exactly `add`, or more
+      // if a refresh realized PnL) before measuring again — otherwise a lagging RPC could trigger a second deposit.
+      await waitFor(conn, k, (b) => parsePortfolio(b).capital >= capBefore + add, `${t} deposit to become visible`, 90);
+      v = pflValue(await refreshed(k, true));
     }
     if (final) mark(t, { funded: true, targetMicro: goal.toString(), valueAfterFundingMicro: v.toString(), fundedAt: new Date().toISOString() });
     else mark(t, { prefundedMicro: (BigInt(st?.prefundedMicro ?? "0") + dep).toString() });
@@ -506,7 +523,8 @@ async function main() {
       const add = goal > v ? goal - v : 0n;
       if (add > 0n) {
         await send(`deposit $${U(add)} -> BTC insurance`, [depositInsurance(P, V, { market: BTC_MKT, receipt: R, lp: O, sourceToken: fTok, amount: add })]);
-        for (let j = 0; j < 20 && (await val()) === v; j++) await sleep(600);
+        for (let j = 0; j < 90 && (await val()) === v; j++) await sleep(700);
+        if ((await val()) === v) throw new Error("BTC insurance deposit confirmed but is not visible yet — re-run (the top-up will not be repeated blindly: the receipt value is re-read)");
         v = await val();
       }
       mark("btcInsurance", { funded: true, targetMicro: goal.toString(), valueAfterFundingMicro: v.toString(), fundedAt: new Date().toISOString() });
@@ -559,7 +577,10 @@ async function main() {
   if (SMOKE) await step("9 smoke: single-signer taker vs the AMM vault (BTC, ETH, pair trade)", async () => {
     if (!LIVE) return "skipped in DRY";
     if (!CTX || !ETH_MKT) return "skipped (setup incomplete)";
-    return smoke(CTX, { BTC: BTC_MKT, ETH: ETH_MKT }, fTok);
+    // The smoke must NEVER gate the remaining funding steps: on a live market a hunter fill between two of its reads
+    // (or a cap / stale-mark reject) can make it throw. Record that as a failed check and carry on to steps 10-11.
+    try { return await smoke(CTX, { BTC: BTC_MKT, ETH: ETH_MKT }, fTok); }
+    catch (e) { ck.ok(false, `smoke aborted: ${errName(e)} — funding continues; re-run to repeat the smoke (the taker key is persisted, its float is recoverable)`); return "ABORTED (see FAIL above)"; }
   });
 
   // ================================================================ 10. exact final top-ups (user, LP)

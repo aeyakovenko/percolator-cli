@@ -13,5 +13,6 @@ export LEAN_RPC_URL="$SOLANA_RPC_URL"
 unset key
 export LEAN_MANIFEST="${LEAN_MANIFEST:-$OUT_DIR/manifest.json}"
 export ORACLE_KEYPAIR="${ORACLE_KEYPAIR:-$OUT_DIR/oracle-keypair.json}"
+if [ "${RUN_EXEC:-}" = "1" ]; then exec node_modules/.bin/tsx "$@"; fi   # long-running daemons (they mask secrets themselves): signals reach the process directly
 npx -y tsx "$@" 2>&1 | grep -v '^npm warn' | sed -E 's/api-key=[^ "&]*/api-key=***/g'
 exit "${PIPESTATUS[0]}"

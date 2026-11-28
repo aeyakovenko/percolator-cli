@@ -7,7 +7,7 @@
  */
 import { PublicKey } from "@solana/web3.js";
 
-export const LEAN_SOURCE_COMMIT = "8dc071b";
+export const LEAN_SOURCE_COMMIT = "3faf5b3"; // core account layouts + instruction ABI unchanged since 9b45ad1 / 8774e86; OracleAmmMatcher layout = 3faf5b3
 
 // ---------- deployed programs (devnet) ----------
 export const LEAN_DEVNET = {
