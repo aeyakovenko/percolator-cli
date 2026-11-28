@@ -9,7 +9,7 @@
  *  `ammFeed`, the OracleAmm feed is written in the same transaction (price = the live spot target, same oracle key).
  *  Env (defaults = the live mainnet round-4 keeper): LEAN_MANIFEST (manifest json), ORACLE_KEYPAIR
  *  (oracle authority keypair), LEAN_RPC_URL (RPC endpoint; default mainnet Helius). */
-import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import * as fs from "fs";
 import { updateOracle, customFeedWrite, parseMarket, clampPush, maxAllowedMove, stampsRamp, SPOT_PAIRS, coinbaseV2SpotUrl, spotSanityBand } from "../src/lean/index.js";
 
@@ -53,7 +53,23 @@ async function main() {
   const maxAllowed = maxAllowedMove(m.markPrice, m.maxMoveBps, age);
   const tx = new Transaction().add(updateOracle(P, { market: MARKET, oracleAuth: oracle.publicKey, price: push }));
   if (FEED) tx.add(customFeedWrite(FEED.program, { feed: FEED.account, authority: oracle.publicKey, price: target, publishSlot: slot }));   // AMM feed = live spot, same tx
-  const sig = await sendAndConfirmTransaction(conn, tx, [funder, oracle], { commitment: "confirmed" });
+  // Confirm by POLLING the signature status (bounded): the websocket confirmation of sendAndConfirmTransaction can hang
+  // forever on some RPC endpoints (seen on devnet), which would leave a cron run stuck.
+  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+  tx.feePayer = funder.publicKey; tx.recentBlockhash = blockhash;
+  tx.sign(funder, oracle);
+  const raw = tx.serialize();
+  const sig = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 });
+  for (let i = 0; ; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    const st = (await conn.getSignatureStatuses([sig]).catch(() => null))?.value[0];
+    if (st?.err) throw new Error(`push failed: ${JSON.stringify(st.err)}`);
+    if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) break;
+    if (i % 4 === 3) {
+      if ((await conn.getBlockHeight("confirmed").catch(() => 0)) > lastValidBlockHeight) throw new Error("push not confirmed before its blockhash expired");
+      await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined);
+    }
+  }
   console.log(`cranked ${SYMBOL}${FEED ? " +feed" : ""}: mark $${u(m.markPrice)} -> $${u(push)} (target $${u(target)}, age ${age}, step ${diff}/${maxAllowed} maxMoveBps=${m.maxMoveBps}${stampsRamp(maxAllowed, diff) ? " RAMP" : ""}) ${sig.slice(0, 12)}…`);
 }
-main().catch(e => { console.error(String(e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 200)); process.exit(1); });
+main().then(() => process.exit(0)).catch(e => { console.error(String(e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 200)); process.exit(1); });

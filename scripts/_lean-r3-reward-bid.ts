@@ -50,6 +50,7 @@ const SEL = SYMBOL === "BTC" ? { market: m.market, rewardCfg: m.rewardCfg } : m.
 if (!SEL?.market || !SEL?.rewardCfg) { console.error(`[reward-bid] ERR manifest has no market + rewardCfg for LEAN_SYMBOL=${SYMBOL}`); process.exit(1); }
 const RM = new PublicKey(m.rewardModule), P = new PublicKey(m.percolator), DEX = new PublicKey(m.dex), MKT = new PublicKey(SEL.market);
 const CFG = new PublicKey(SEL.rewardCfg), USDC = new PublicKey(m.usdc);
+const MSEL: any = SYMBOL === "BTC" ? m : SEL;   // where this market's quoteVault / targetEscrow / burnSink are recorded
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.FUNDER_KEYPAIR ?? `${HOME}/.config/solana/id.json`, "utf8"))));
 const bidder = funder; // bidder = funder, reuse funder ATAs
 const STATE_FILE = process.env.REWARD_BID_STATE_FILE ?? `${HOME}/.config/solana/lean-r4-reward-bid-state${SYMBOL === "BTC" ? "" : `-${SYMBOL.toLowerCase()}`}.json`;
@@ -305,7 +306,7 @@ async function run() {
     const [c, slot] = await Promise.all([readCfg(), rpc(() => conn.getSlot("confirmed"))]);
     if (iter === 0) {
       if (!c.targetMint.equals(NATIVE_MINT)) throw new Error(`cfg target mint ${c.targetMint.toBase58()} is not wSOL — this keeper only handles the wSOL buy-and-burn`);
-      for (const [k, v] of [["quoteVault", c.quoteVault], ["targetEscrow", c.targetEscrow], ["burnSink", c.burnSink]] as const) if (m[k] && m[k] !== v.toBase58()) log(`WARN manifest ${k} ${m[k]} != cfg ${v.toBase58()} (using the on-chain cfg value)`);
+      for (const [k, v] of [["quoteVault", c.quoteVault], ["targetEscrow", c.targetEscrow], ["burnSink", c.burnSink]] as const) if (MSEL[k] && MSEL[k] !== v.toBase58()) log(`WARN manifest ${k} ${MSEL[k]} != cfg ${v.toBase58()} (using the on-chain cfg value)`);
     }
     const active = c.activeQuote > 0n; // the program's own "epoch active" gate (activeEpochAcc is never cleared)
 
