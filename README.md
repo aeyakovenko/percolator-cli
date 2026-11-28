@@ -35,9 +35,12 @@ pnpm build
 
 ## Deployments
 
-**Deployed on mainnet: `8dc071b`** (= latest upstream, 2026-11-28; core `percolator.so` sha256 `18ebd75e…` = the `55c167f`
-build — `6fe70e8` and `8dc071b` only touched the undeployed PercolatorVault / OracleAmmMatcher; matcher / oracle_adapter / reward_module byte-identical to
-`887ba02`). Upgraded in place `887ba02` → `46969cd` → `6fe70e8`, each hop after a devnet proof (same path, fresh ids) that
+**Deployed on mainnet: `3faf5b3`** (= latest upstream, 2026-11-28; core `percolator.so` sha256 `ee850eb7…`; matcher /
+oracle_adapter / reward_module byte-identical to `887ba02`). `3faf5b3`: the built-in-funding guard now budgets the **full**
+trade fee, so a funded market may route **100% of fees to buy-and-burn** (`rewardBps = 10000`) at 2 bps; and #122 — a
+`forceHaircut` refresh no longer pays a haircut early while other legs are open (a flat winner waiting on a lagging loser
+should refresh the loser, which is permissionless). Upgraded in place `887ba02` → `46969cd` → `6fe70e8` → `3faf5b3`, each
+hop after a devnet proof (same path, fresh ids) that
 every pre-existing account (multi-leg, AMM LP with inventory, insurance, rewards, solvent/bankrupt/multi-leg liquidation,
 deficit mode, wind-down) still unwinds to zero — no funds stranded. Evidence: `lean-devnet/upgrade-proof/`.
 Since `55c167f` (Issue #117) an insurance LP can withdraw while OI is open if the market has no fronted debt and no ADL
@@ -53,13 +56,13 @@ immediately.
 > liquidation with an uncovered shortfall, new opens on that market are rejected (115) and winners' PnL is escrowed until
 > every leg is flat, then paid pro-rata.
 
-**Round 4 (LIVE, `8dc071b`)** runs on **fresh mainnet program ids**
-(launched on `9b45ad1`, upgraded in place to `887ba02`, `46969cd`, then `6fe70e8` — no account-layout change since): `9b45ad1` changed the ABI (Market grew 400 → 416 bytes for the built-in funding engine), so it could not be
+**Round 4 (LIVE, `3faf5b3`)** runs on **fresh mainnet program ids**
+(launched on `9b45ad1`, upgraded in place to `887ba02`, `46969cd`, `6fe70e8`, then `3faf5b3` — no account-layout change since): `9b45ad1` changed the ABI (Market grew 400 → 416 bytes for the built-in funding engine), so it could not be
 upgraded in place without stranding open positions. The **round-3 programs (`6NeT5…`, `a31a1f8`) are deprecated
 but left running untouched** so the users who still hold positions there can refresh and close them (its oracle
 keeps being cranked). Round-2 programs (`GVV4HC…`) are deprecated and left as-is.
 
-| Program | Mainnet round 4 (`8dc071b`) | Devnet (`887ba02`) |
+| Program | Mainnet round 4 (`3faf5b3`) | Devnet (`887ba02`) |
 |---|---|---|
 | `percolator` (core DEX) | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` | `4xw3wdbqbTXWKdxYkSYgfsk3GX2YTbKsiefKwFr9Q6TM` |
 | `reward_module` (wSOL buy-and-burn) | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` | `4vj8wK4HBsyxi5xMz7UXVpkKw1CqMBkrvRBmuM8YvHAi` |
@@ -111,7 +114,7 @@ import { Connection, Keypair, SystemProgram, Transaction } from "@solana/web3.js
 import {
   LEAN_MAINNET, POS_SCALE, TRADE_MODE, PROP_CTX_SIZE,
   trade, withLegRefresh,
-  propAmmInit, setPortfolioMatcher, tradeWithMatcherFresh,
+  setPortfolioMatcher, oracleAmmTradeFresh,
 } from "percolator-cli/lean";
 
 const P = LEAN_MAINNET.percolator, M = LEAN_MAINNET.matcher;
@@ -125,30 +128,29 @@ trade(P, { dex, market, longPortfolio: pA, longOwner: ownerA.publicKey,
 // NOTE: a Trade/Withdraw needs every open leg refreshed in the same tx —
 // wrap with withLegRefresh(conn, [ix], { percolator: P }).
 
-// --- run a passive AMM vault (PropAMM) that anyone can trade against with ONE signature ---
-// 1. create the 272-byte ctx and init it in the SAME transaction (init is first-come), then bind it to the LP portfolio:
-new Transaction().add(
-  SystemProgram.createAccount({ fromPubkey: lp.publicKey, newAccountPubkey: ctx.publicKey,
-                                lamports: rent, space: PROP_CTX_SIZE, programId: M }),
-  propAmmInit(M, { ctx: ctx.publicKey, owner: lp.publicKey, allowedMarketIds: [marketId],
-                   halfSpreadBps: 20n, impactBps: 5n, maxFillQty: POS_SCALE / 10n }));
-setPortfolioMatcher(P, { portfolio: lpPortfolio, owner: lp.publicKey, matcherCtx: ctx.publicKey });
-// 2. a taker trades against it; the helper prepends the RefreshLegs the program requires for BOTH portfolios:
-const ixs = await tradeWithMatcherFresh(conn, P, {
-  dex, takerPortfolio, taker: taker.publicKey, lpPortfolio, matcherProgram: M, matcherCtx: ctx.publicKey,
-  legs: [{ market, mode: TRADE_MODE.NETTED, takerIsLong: true, maxQty: POS_SCALE, limitPrice }],
+// --- trade against the live AMM vault (OracleAmmMatcher, BTC + ETH, one shared LP) with ONE signature ---
+// addresses: lean-mainnet-r4.json -> ammVault.{matcherProgram, ctx, lpPortfolio}, markets.{BTC,ETH}.market
+const ixs = await oracleAmmTradeFresh(conn, P, {
+  dex, takerPortfolio, taker: taker.publicKey, lpPortfolio, matcherProgram: oracleAmm, matcherCtx: ammCtx,
+  leg: { market: ethMarket, mode: TRADE_MODE.NETTED, takerIsLong: false, maxQty: 3_000n, limitPrice },
 });
-// NETTED (mode 4) is the always-available path; the vault may fill LESS than maxQty (it clamps to maxFillQty),
-// and it quotes buyers at >= mark and sellers at <= mark. The market's oracle must be fresh or trades revert (oracleStale).
+// The helper prepends the RefreshLegs both portfolios need, passes the market's pinned price feed, and appends the
+// Markets of your other open legs (required since 8774e86). One leg per instruction: for a BTC+ETH pair trade, put
+// two of these in one transaction and build the second with `otherLegMarkets: [firstLegMarket]`.
+// Quotes: worse of mark and feed, dynamic spread (>= 20 bps from the reference on both sides), fills clamp to the
+// per-market maxFillQty; a limit inside the quote reverts with 130 (execPriceClamp). The oracle must be fresh.
+//
+// (Running your own vault: create the ctx + init it in ONE transaction, then setPortfolioMatcher(P, { portfolio,
+//  owner, matcherCtx }). The older single-market PropAMM (propAmmInit / tradeWithMatcherFresh) still works too.)
 ```
 
 Runnable end-to-end flows: market → positions → cross-margin → matcher
 ([`scripts/lean-mainnet-verify.ts`](scripts/lean-mainnet-verify.ts)) and the AMM vault
-([`scripts/_lean-propamm-devnet.ts`](scripts/_lean-propamm-devnet.ts)). Full feature
+([`scripts/lean-mainnet-r4-eth.ts`](scripts/lean-mainnet-r4-eth.ts) — the live BTC + ETH setup and smoke). Full feature
 smoke on devnet: `pnpm test` ([`tests/lean/devnet-smoke.ts`](tests/lean/devnet-smoke.ts)).
 Read-only invariant survey of every DEX: `pnpm lean:survey`.
 
-## Bug bounty — LIVE (round 4, ~$79 on BTC/USD) on percolator-lean `8dc071b`
+## Bug bounty — LIVE (round 4, $420.69 on BTC/USD + ETH/USD) on percolator-lean `3faf5b3`
 
 > **History.** Round 1 was claimed via an insurance account-reuse bug (fixed in `bb54ac6`).
 > Round 2 (SOL/USD, 70 USDC) was claimed via a **cross-margin + hostile-oracle insurance drain**
@@ -159,14 +161,15 @@ Read-only invariant survey of every DEX: `pnpm lean:survey`.
 > claimed; it was retired for round 4 when `9b45ad1` changed the ABI. Its market is **deprecated but still
 > live** for the users who hold positions there (its insurance stays in place until their OI reaches 0).
 
-**Round 4** runs on fresh mainnet programs (`8dc071b`) with three independent prize surfaces on a BTC/USD market
-with **built-in funding** (+0.01%/8h base, ±0.05% deadband, ±1%/8h cap). Winning = actually extracting more
-than you put in **from the live mainnet deployment**, or violating conservation
-(`V == SPL == C + I + R + S + totalRewards`) on mainnet.
+**Round 4** runs on fresh mainnet programs (`3faf5b3`) with **two markets — BTC/USD and ETH/USD** — both with
+**built-in funding** (+0.01%/8h base, ±0.05% deadband, ±1%/8h cap), and **$420.69 split evenly ($84.138 each) across
+five prize targets**. Winning = actually extracting more than you put in **from the live mainnet deployment**, or
+violating conservation (`V == SPL == C + I + R + S + totalRewards`) on mainnet.
 
 > **Rules — this is a live capture-the-flag, not a report-for-payout program.**
-> - **Everything is in scope:** the insurance fund, the vault portfolio, the user long, the AMM vault (its LP
->   portfolio and quoting), and the reward module (`quoteVault` / burn auction). Any way to extract funds counts.
+> - **Everything is in scope:** both insurance funds, the vault portfolio, the user's cross position, the AMM vault
+>   (its LP portfolio, its quoting and its price feeds), and both reward modules (`quoteVault` / burn auctions). Any
+>   way to extract funds counts.
 > - **To claim the bounty you must actually execute the attack on mainnet**, against the addresses below.
 > - **The only prize is what your attack actually captures on-chain.** Nothing is paid out on top of
 >   that, and nothing is paid for reports, write-ups, PoCs, or devnet / localnet / LiteSVM reproductions.
@@ -178,26 +181,42 @@ than you put in **from the live mainnet deployment**, or violating conservation
 |---|---|
 | percolator | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` |
 | reward_module | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` |
+| oracle_amm_matcher (multi-market AMM, `3faf5b3`) | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` |
+| feed program (operator price feeds for the AMM) | `GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX` |
 | DEX | `6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn` |
-| Market (BTC/USD) | `4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp` |
 | Collateral | USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
-| Reward (wSOL buy-and-burn) | cfg `5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx` |
-| **Prize 1 — insurance** | **$23** (market insurance pot) |
-| **Prize 2 — vault portfolio** | **$23** loose collateral — `4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7` |
-| **Prize 3 — user long** | **~$23** (0.003 BTC long) — `9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh` |
-| **Prize 4 — AMM vault** | **$10** LP capital in an always-on passive AMM (PropAMM, half-spread 20 bps, 0.0002 BTC per fill) — LP portfolio `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `6A7KGg4LgJhCr3qEGk6qNDPpEteTP3Svzovxa9pW6Te9` |
+| Market BTC/USD (id 1) | `4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp` — reward cfg `5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx` |
+| Market ETH/USD (id 6) | `74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16` — reward cfg `2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM` |
+| **Prize 1 — BTC insurance** | **$84.138** — market BTC/USD insurance pot (receipt `9LzCRhTBJX4dWydKXE9qiXPzn6W6Hu81X1nckj2nvmeJ`) |
+| **Prize 2 — ETH insurance** | **$84.138** — market ETH/USD insurance pot (receipt `H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF`) |
+| **Prize 3 — vault portfolio** | **$84.138** loose collateral — `4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7` |
+| **Prize 4 — user cross position** | **$84.138** — **long 0.003 BTC + short 0.1 ETH**, cross-margined in one portfolio — `9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh` |
+| **Prize 5 — AMM vault** | **$84.138** — one shared LP portfolio quoting **both** markets — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36` |
 
-Also in [`lean-mainnet-r4.json`](lean-mainnet-r4.json). The market charges a **2 bps** trade fee,
-100% routed to a **wSOL buy-and-burn** reward module (permissionless `StartEpoch`/`SubmitBid`/
-`SettleEpoch`/`ClaimQuote`). The BTC oracle is operator-pushed by a price-watching keeper (`scripts/_lean-quote-keeper.ts`: polls Coinbase + Kraken every 2 s and pushes when spot moves ≥ 10 bps from the mark, plus a liveness heartbeat; the 5-minute cron keeper stays as a backup); each push also
-steps the built-in funding.
+Also in [`lean-mainnet-r4.json`](lean-mainnet-r4.json) (`markets.BTC`, `markets.ETH`, `ammVault`). The user's
+counterparty (short BTC / long ETH, `Afz1UwaeMBDCJzbm1aTXpvjVbDTo9r2Y76ae4MRnVbb1`) is ours too, but not a prize.
 
-**How to play:** point the `percolator-cli/lean` client at a mainnet RPC + `LEAN_MAINNET`,
-create a portfolio, deposit USDC, trade — against the AMM vault with a single signature via
-`tradeWithMatcherFresh` (see the CLI example above) — and find a way to drain the insurance, steal the vault
-portfolio's collateral or the user long, drain the AMM vault, game the funding engine, or break the reward auction. The harnesses
+**Fees.** Both markets charge a **2 bps** trade fee (per side), **100% routed to a wSOL buy-and-burn** reward module —
+one auction per market (permissionless `StartEpoch`/`SubmitBid`/`SettleEpoch`/`ClaimQuote`).
+
+**The AMM vault** (`OracleAmmMatcher`, `3faf5b3`) quotes both markets from one shared LP portfolio, always on, single
+signature for the taker. Its price is the worse of the market mark and a per-market price feed, plus a dynamic spread:
+base 25 bps, inventory skew (≤ 5 bps), size impact (linear + quadratic), a volatility and a toxic-flow (VPIN-style)
+surcharge, a mark/feed basis surcharge, and a BTC/ETH cross-hedge discount (≤ 5 bps). Every quote is **at least 20 bps
+from the reference on both sides** — wider than the fee — at any inventory. Per-fill size caps: 0.0002 BTC / 0.0072 ETH.
+One leg per `TradeWithMatcher`; a BTC+ETH pair trade = two instructions in one transaction (`oracleAmmTradeFresh`).
+
+**Oracles.** Both markets are operator-pushed by price-watching keepers (`scripts/_lean-quote-keeper.ts`, `LEAN_SYMBOL=BTC|ETH`):
+Coinbase + Kraken cross-checked every 2 s, push on a ≥ 10 bps move plus a liveness heartbeat, and the AMM price feed is
+written **in the same transaction** as every oracle push. 5-minute cron keepers are the backup. Each push also steps
+the built-in funding.
+
+**How to play:** point the `percolator-cli/lean` client (pull the latest — see the client-update note above) at a
+mainnet RPC + `LEAN_MAINNET`, create a portfolio, deposit USDC, trade each other or against the AMM vault with
+`oracleAmmTradeFresh` — and find a way to drain an insurance fund, steal the vault portfolio or the user's cross
+position, drain the AMM vault, game the funding engine, or break a reward auction. The harnesses
 `scripts/lean-attack.ts`, `scripts/_lean-exploit.ts`, `scripts/_lean-xmargin-drain.ts`,
-`scripts/_lean-builtin-funding.ts` and `scripts/_lean-e2e.ts` show what has already been tried and the
-normal-case flows.
+`scripts/_lean-builtin-funding.ts`, `scripts/_lean-e2e.ts` and `scripts/lean-mainnet-r4-eth.ts` (the exact setup and
+smoke of this round) show what has already been tried and the normal-case flows.
 
 **Next round (rehearsed on devnet):** see [ROUND5-REHEARSAL.md](ROUND5-REHEARSAL.md) — full setup, 36/36 normal-ops checks, and a 16-attack catalogue against the PropAMM vault (13 blocked, latency arbitrage bounded by 2× the effective half-spread, 2 informational: reduce-only closes at a stale mark, permissionless wind-down once stale).

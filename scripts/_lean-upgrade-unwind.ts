@@ -7,7 +7,7 @@
  *  stages (run in this order): settle | third | takerk | liq | pair | lp | insurance | deficit2 | final */
 import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import {
-  INS_RECEIPT_SIZE, PORTFOLIO_SIZE, POS_SCALE, TRADE_MODE, SIDE,
+  INS_RECEIPT_SIZE, PORTFOLIO_SIZE, MARKET_SIZE, POS_SCALE, TRADE_MODE, SIDE, createMarket, packFundingCfg,
   initPortfolio, depositCollateral, withdrawCollateral, depositInsurance, withdrawInsurance, trade, liquidate, refreshLeg, closeAccount, clearDeadLeg,
   updateOracle, forceClosePair, claimResolved, tradeWithMatcherFresh, withLegRefresh, realizeFlatLegs, claimReward, startWindDown, resolveMarket, sweepSurplus,
   setPortfolioMatcher, parseInsReceipt, deriveDexVault, openLegs, clampPush,
@@ -389,6 +389,22 @@ async function deficit3() {
   const leg = w2.legs.find((l) => l.market.equals(MKT3));
   if (leg && leg.rawBasis > 0n) { const cd = await sim([clearDeadLeg(P, { dex: DEX, market: MKT3, portfolio: w.k })]); console.log(`    ClearDeadLeg(winner remainder ${leg.rawBasis}) -> ${cd.name}`); if (cd.ok) await send([clearDeadLeg(P, { dex: DEX, market: MKT3, portfolio: w.k })]); else ok(false, `winner remainder cannot be cleared: ${cd.name}`); }
   let out = wAmt;
+  {
+    // all legs flat + deficit latched: the winner realizes via the OWNER-SIGNED forceHaircut RefreshLeg (the path
+    // 3faf5b3 #122 changes) — must pay exactly floor(posPnl * R / P+), same as a plain permissionless RefreshLeg.
+    const wp = await pfl(w.k); const fl = wp.legs.find((l) => l.market.equals(MKT3));
+    const mm = await mkt(MKT3);
+    if (fl && fl.rawBasis === 0n && fl.posPnl > 0n) {
+      const plain = await sim([refreshLeg(P, { dex: DEX, market: MKT3, portfolio: w.k })]);
+      const fhIx = refreshLeg(P, { dex: DEX, market: MKT3, portfolio: w.k, forceHaircut: true, owner: w.owner.publicKey });
+      const fh = await sim([fhIx]);
+      console.log(`    flat winner, deficit latched, all legs flat: plain RefreshLeg -> ${plain.name}; forceHaircut RefreshLeg -> ${fh.name}`);
+      const expect = fl.posPnl * mm.realizedPool / mm.totalPosPnl;
+      await send([fhIx], [w.owner]);
+      const wq = await pfl(w.k);
+      ok(wq.capital - wp.capital === expect && !wq.legs.some((l) => l.market.equals(MKT3)), `forceHaircut RefreshLeg paid the escrowed winner pro-rata: +$${U(wq.capital - wp.capital)} == floor($${U(fl.posPnl)} x R $${U(mm.realizedPool)} / P+ $${U(mm.totalPosPnl)}), leg freed`);
+    } else note("winner had no flat pending claim for the forceHaircut path");
+  }
   out += await drain("winner short", w.k, w.owner);
   const mk3 = await showMkt("MKT3 after the winner realized", MKT3);
   ok(mk3.deficitMode === 0 && mk3.totalPosPnl === 0n, "winner paid pro-rata and deficit mode cleared WITHOUT any action by the stubborn holder");
@@ -442,6 +458,83 @@ async function resolved3() {
   await showMkt("MKT3 end", MKT3);
   const s1 = await conservation("resolved3 end");
   for (const [k, p] of s1.portfolios) console.log(`    portfolio ${k}: capital $${U(p.capital)} legs ${p.legs.length} (withdrawable by its owner; plain flat withdraw)`);
+}
+
+/** 3faf5b3: (1) CreateMarket with built-in funding + tradeFee 2 bps + rewardBps 10000 is ACCEPTED again and routes
+ *  100% of the trade fee to rewardAccrued; (2) #122: forceHaircut while R < P+ and deficitMode == 0 no longer pays a
+ *  haircut while any leg is open (escrow) — and the claim is paid IN FULL once the lagging loser is refreshed. */
+async function newmkt() {
+  const orc = outKp("oracle2");
+  const fundingCfg = packFundingCfg({ baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 1440 });
+  const NM = await newAcc(MARKET_SIZE, P);
+  const params = { initPrice: 100n * POS_SCALE, exitWindow: 10n, maxStaleness: 9000n, fundingCfg, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxInsDrawBps: 2500n,
+    maxOi: 1_000_000n * POS_SCALE, minMm: 0n, rewardBps: 10000n, rewardRecipient: rew3.publicKey };
+  const cm = createMarket(P, { dex: DEX, market: NM, mint: MINT, oracleAuth: orc.publicKey, creator: O, creatorToken: FTOK, feeVault: FEEV, params });
+  const r = await sim([cm]);
+  console.log(`    CreateMarket(funding ${fundingCfg}, tradeFee 2 bps, rewardBps 10000) sim -> ${r.name}`);
+  await send([cm]);
+  const a0 = await mkt(NM);
+  ok(a0.statusName === "Active" && a0.rewardBps === 10000n && a0.fundingCfg === fundingCfg && a0.tradeFeeBps === 2n, `CreateMarket with the mainnet config (funding + 2 bps fee + rewardBps 10000) ACCEPTED: market ${NM.toBase58()} id ${a0.marketId}`);
+  m.extra.newMarket = NM.toBase58(); (await import("./_lean-upgrade-lib.js")).saveMani(m);
+  const mk = async (key: string, usd6: bigint) => {
+    const owner = namedKp(key); const k = await newAcc(PORTFOLIO_SIZE, P);
+    await send([initPortfolio(P, { dex: DEX, portfolio: k, owner: owner.publicKey })], [owner]);
+    await send([depositCollateral(P, V, { portfolio: k, depositor: O, sourceToken: FTOK, amount: usd6 })]);
+    return { k, owner };
+  };
+  const A = await mk("nmA", 200n * POS_SCALE), B = await mk("nmB", 200n * POS_SCALE), C = await mk("nmC", 200n * POS_SCALE), D = await mk("nmD", 200n * POS_SCALE);
+  const eq = async () => { let t = 0n; for (const x of [A, B, C, D]) { const q = await pfl(x.k); t += q.capital + q.totalLockedMm; } return t; };
+  // ---- fee routing: 100% to rewardAccrued
+  const s0 = await snapshot(P, DEX, V.vault); const e0 = await eq();
+  await send([trade(P, { dex: DEX, market: NM, longPortfolio: A.k, longOwner: A.owner.publicKey, shortPortfolio: B.k, shortOwner: B.owner.publicKey, mode: TRADE_MODE.OPEN, qty: 1_000_000n })], [A.owner, B.owner]);
+  await send([trade(P, { dex: DEX, market: NM, longPortfolio: C.k, longOwner: C.owner.publicKey, shortPortfolio: D.k, shortOwner: D.owner.publicKey, mode: TRADE_MODE.OPEN, qty: 1_000_000n })], [C.owner, D.owner]);
+  const s1 = await snapshot(P, DEX, V.vault); const e1 = await eq(); const a1 = s1.markets.get(NM.toBase58())!;
+  const feePaid = e0 - e1;
+  ok(feePaid === 80_000n && a1.rewardAccrued === feePaid && a1.insurance === 0n && s1.dex.totalSurplus === s0.dex.totalSurplus && s1.dex.totalRewards - s0.dex.totalRewards === feePaid,
+    `rewardBps 10000 routes 100% of the trade fee to rewardAccrued: traders paid $${U(feePaid)} (4 sides x 2 bps x $100), rewardAccrued +$${U(a1.rewardAccrued)}, insurance +$${U(a1.insurance)}, surplus +$${U(s1.dex.totalSurplus - s0.dex.totalSurplus)}`);
+  await conservation("newmkt after opens");
+  // ---- price up 2 x ~0.5% (longs A, C win; shorts B, D lose), funding accrues
+  for (let i = 0; i < 2; i++) {
+    await sleep(1500);
+    const a = await mkt(NM); const slot = BigInt(await conn.getSlot("confirmed"));
+    await send([updateOracle(P, { market: NM, oracleAuth: orc.publicKey, price: clampPush(a.markPrice, 102n * POS_SCALE, a.maxMoveBps, slot - a.lastOracleSlot) })], [orc]);
+  }
+  // winner C refreshes FIRST (its claim enters P+ while loser D's loss has not reached R), then A/B close:
+  // A (long) settles before B, so A is left FLAT with an unpaid claim while R < P+ and deficitMode == 0.
+  await send([refreshLeg(P, { dex: DEX, market: NM, portfolio: C.k })]);
+  await closePair("new market A/B", NM, A.k, A.owner, B.k, B.owner);
+  const a2 = await showMkt("NM", NM); const pa = await showPfl("A (flat winner)", A.k);
+  const legA = pa.legs.find((l) => l.market.equals(NM));
+  ok(!!legA && legA.rawBasis === 0n && legA.posPnl > 0n && a2.realizedPool < a2.totalPosPnl && a2.deficitMode === 0, `state for #122: flat winner A holds an unpaid claim $${U(legA?.posPnl ?? 0n)}, R $${U(a2.realizedPool)} < P+ $${U(a2.totalPosPnl)}, deficitMode 0, other legs still open`);
+  if (legA && legA.posPnl > 0n) {
+    const plain = await sim([refreshLeg(P, { dex: DEX, market: NM, portfolio: A.k })]);
+    const fhIx = refreshLeg(P, { dex: DEX, market: NM, portfolio: A.k, forceHaircut: true, owner: A.owner.publicKey });
+    const fh = await sim([fhIx]);
+    console.log(`    R < P+, deficitMode 0, legs open: plain RefreshLeg(A) -> ${plain.name}; forceHaircut RefreshLeg(A) -> ${fh.name}`);
+    if (fh.ok) await send([fhIx], [A.owner]);
+    const pb = await pfl(A.k); const legB = pb.legs.find((l) => l.market.equals(NM));
+    const haircutOld = legA.posPnl * a2.realizedPool / a2.totalPosPnl;
+    console.log(`    forceHaircut result: capital $${U(pa.capital)} -> $${U(pb.capital)}, claim $${U(legA.posPnl)} -> $${U(legB?.posPnl ?? 0n)} (the pre-#122 rule would have paid a haircut of $${U(haircutOld)} and burned the rest of the claim)`);
+    ok(pb.capital === pa.capital && legB?.posPnl === legA.posPnl, "#122: forceHaircut with R < P+ while other legs are open pays NOTHING and keeps the full claim (escrow, no haircut raid)");
+    // the lagging loser D is refreshed (permissionless) -> R >= P+ -> A's claim is paid IN FULL by a plain RefreshLeg
+    await send([refreshLeg(P, { dex: DEX, market: NM, portfolio: D.k })]);
+    const a3 = await showMkt("NM after loser refresh", NM);
+    await send([refreshLeg(P, { dex: DEX, market: NM, portfolio: A.k })]);
+    const pc = await pfl(A.k);
+    ok(a3.realizedPool >= a3.totalPosPnl && pc.capital - pa.capital === legA.posPnl && !pc.legs.some((l) => l.market.equals(NM)), `after the loser's (permissionless) RefreshLeg the flat winner is paid IN FULL: +$${U(pc.capital - pa.capital)} == claim $${U(legA.posPnl)}`);
+  }
+  await conservation("newmkt after #122 case");
+  await closePair("new market C/D", NM, C.k, C.owner, D.k, D.owner);
+  let out = 0n;
+  for (const [n, x] of [["nm A", A], ["nm B", B], ["nm C", C], ["nm D", D]] as const) out += await drain(n, x.k, x.owner);
+  const a4 = await showMkt("NM flat", NM);
+  const b0 = await tokBal(FTOK);
+  await send([claimReward(P, V, { market: NM, rewardAuth: rew3.publicKey, destToken: FTOK })], [rew3]);
+  const rew = (await tokBal(FTOK)) - b0;
+  ok(rew === a4.rewardAccrued && rew >= feePaid, `ClaimReward paid the new market's reward fees $${U(rew)}`);
+  const a5 = await showMkt("NM end", NM);
+  ok(out + rew + a5.realizedPool === 800n * POS_SCALE, `new market fully unwound: $800.000000 deposited == withdrawn $${U(out)} + reward fees $${U(rew)} + pool dust $${U(a5.realizedPool)}`);
+  await conservation("newmkt end");
 }
 
 async function pair() {
@@ -534,7 +627,7 @@ async function final() {
 async function main() {
   await guard();
   console.log(`=== upgrade-proof UNWIND stage "${STAGE}" on ${P.toBase58()} ===`);
-  const stages: Record<string, () => Promise<void>> = { settle, third, takerk, liq, pair, lp, insurance, deficit2, deficit3, resolved3, final };
+  const stages: Record<string, () => Promise<void>> = { settle, third, takerk, liq, pair, lp, insurance, deficit2, deficit3, resolved3, newmkt, final };
   if (!stages[STAGE]) throw new Error(`stage: ${Object.keys(stages).join(" | ")}`);
   await stages[STAGE]();
   console.log(`\nUNWIND ${STAGE}: ${pass} ok, ${fails.length} failed${notes.length ? `, ${notes.length} notes` : ""}`);
