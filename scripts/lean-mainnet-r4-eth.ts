@@ -441,17 +441,19 @@ async function main() {
       await waitFor(conn, PFL.lp, (b) => parsePortfolio(b).matcherCtx.equals(CTX), "LP re-bound");
       did = true;
     }
-    if (m.ammVault.ctx !== CTX.toBase58()) {
+    {   // (re)write the manifest description of the vault from the ON-CHAIN ctx: first bind, and whenever its params changed
       const c = parseOracleAmmCtx((await acct(conn, CTX))!);
-      m.ammVaultPropAmm ??= m.ammVault;                 // keep the retired PropAMM description
+      const prevJson = JSON.stringify(m.ammVault);
+      const createdAt = m.ammVault.oracleAmm ? m.ammVault.createdAt : new Date().toISOString();
+      if (!m.ammVault.oracleAmm) m.ammVaultPropAmm ??= m.ammVault;   // keep the retired PropAMM description
       m.ammVault = { kind: "OracleAmm", matcherProgram: AMM!.toBase58(), ctx: CTX.toBase58(), lpPortfolio: PFL.lp.toBase58(), ownerKey: m.ammVaultPropAmm.ownerKey,
         baseSpreadBps: Number(c.baseSpreadBps), reduceSpreadBps: Number(c.reduceSpreadBps), maxSkewBps: Number(c.maxSkewBps), impactBps: Number(c.impactBps), confMultBps: Number(c.confMultBps), maxUtilBps: Number(c.maxUtilBps),
         crossBetaBps: Number(c.crossBetaBps), toxicFlowMaxBps: Number(c.toxicFlowMaxBps), basisSurchargeBps: Number(c.basisSurchargeBps), quadImpactBps: Number(c.quadImpactBps), volMultBps: Number(c.volMultBps), ewmaDecaySlots: Number(c.ewmaDecaySlots),
         halfSpreadBps: Number(c.baseSpreadBps), minHalfSpreadBps: Number(floorBps()), allowedMarketIds: c.allowedMarkets.map(String),
         markets: c.slots.map((s, i) => ({ symbol: i ? "ETH" : "BTC", marketId: s.marketId.toString(), market: mk(i ? "ETH" : "BTC").market, feedType: s.feedType, feedAccount: s.feedAccount.toBase58(), feedProgram: s.feedOwner.toBase58(), corrGroup: s.corrGroup, maxInvQty: s.maxInvQty.toString(), maxFillQty: s.maxFillQty.toString(), maxFeedAge: s.maxFeedAge.toString() })),
-        oracleAmm: true, createdAt: new Date().toISOString() };
+        oracleAmm: true, createdAt };
       m.prizes.ammLp = PFL.lp.toBase58(); m.prizes.ethInsurance = mk("ETH").market; m.prizes.userCross = m.prizes.userLong;
-      if (LIVE) save();
+      if (LIVE && JSON.stringify(m.ammVault) !== prevJson) save();
     }
     const after = await portfolio(PFL.lp);
     ck.ok(after.matcherCtx.equals(CTX), `LP ${PFL.lp.toBase58().slice(0, 8)}… is bound to the OracleAmm ctx (inventory kept: ${after.legs.filter((l) => l.rawBasis > 0n).map((l) => `${l.sideName} ${l.rawBasis} @id ${l.marketId}`).join(", ") || "flat"})`);

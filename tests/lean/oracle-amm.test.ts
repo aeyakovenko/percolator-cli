@@ -280,3 +280,35 @@ test("OracleAmm error names 600..605", () => {
   assert.deepEqual([600, 601, 602, 603, 604, 605].map((c) => LEAN_ERRORS[c]),
     ["oracleAmm.paused", "oracleAmm.marketMismatch", "oracleAmm.invCapExceeded", "oracleAmm.utilCapExceeded", "oracleAmm.oracleDiverged", "oracleAmm.badPortfolio"]);
 });
+
+test("minimum half-spread: structural floor, feed band, feed clamp; a quote sweep never goes below the floor", async () => {
+  const { oracleAmmMinHalfSpreadBps, oracleAmmFeedBandBps, clampFeedToMark } = await import("../../src/lean/parsers.js");
+  assert.equal(oracleAmmMinHalfSpreadBps({ baseSpreadBps: 25n, reduceSpreadBps: 25n, maxSkewBps: 5n, crossBetaBps: 5n }), 20n);
+  assert.equal(oracleAmmMinHalfSpreadBps({ baseSpreadBps: 20n, reduceSpreadBps: 10n, maxSkewBps: 10n, crossBetaBps: 10 }), 0n);      // the pre-floor plan could quote at 0
+  assert.equal(oracleAmmMinHalfSpreadBps({ baseSpreadBps: 15n, reduceSpreadBps: 3n, maxSkewBps: 18n }), -15n);                       // upstream t34 params: a 15 bps REBATE
+  assert.equal(oracleAmmFeedBandBps(100n, 20n), 78n);
+  assert.equal(oracleAmmFeedBandBps(20n, 20n), 0n);
+  assert.equal(clampFeedToMark(P + 10n * E6, P, 100n, 20n), P + 10n * E6);                    // inside the band: untouched
+  assert.equal(clampFeedToMark(P + 900n * E6, P, 100n, 20n), P + (P * 78n) / 10_000n);        // 150 bps above: stops at +78
+  assert.equal(clampFeedToMark(P - 900n * E6, P, 100n, 20n), P - (P * 78n) / 10_000n);
+  assert.equal(clampFeedToMark(P + 1n, P, 20n, 20n), P);                                      // no room: feed = mark
+
+  const F = 20n;
+  const c = ctxOf({ baseSpreadBps: 25n, reduceSpreadBps: 25n, maxSkewBps: 5n, crossBetaBps: 5, toxicFlowMaxBps: 20, basisSurchargeBps: 10_000, quadImpactBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150 });
+  let n = 0, min = Infinity;
+  for (const invStep of [-10n, -5n, -1n, 0n, 1n, 5n, 10n]) for (const eth of [-1n, 0n, 1n]) for (const off of [-78n, 0n, 78n]) for (const buy of [true, false]) for (const qty of [1n, 300n]) {
+    const inv = 100n * invStep;
+    const legs = [leg(1n, inv > 0n ? SIDE.LONG : inv < 0n ? SIDE.SHORT : SIDE.FLAT, inv < 0n ? -inv : inv), ...(eth ? [leg(6n, eth > 0n ? SIDE.LONG : SIDE.SHORT, 10_000n, 5_000n * E6)] : [])];
+    let r;
+    try { r = oracleAmmQuote(c, lp(legs, 100_000n * E6), q({ takerIsLong: buy, maxQty: qty, feed: { price: P + (P * off) / 10_000n, conf: 0n } })); } catch { continue; }
+    n++;
+    const d = (r.refPrice * F) / 10_000n;
+    assert.ok(buy ? r.execPrice >= r.refPrice + d : r.execPrice <= r.refPrice - d, `inv ${inv} eth ${eth} feed ${off} ${buy ? "ask" : "bid"} qty ${qty}: exec ${r.execPrice} vs ref ${r.refPrice}`);
+    min = Math.min(min, Number(buy ? r.execPrice - r.refPrice : r.refPrice - r.execPrice) / Number(r.refPrice) * 1e4);
+  }
+  assert.ok(n > 150 && min >= 20 - 1e-6, `${n} quotes, tightest ${min} bps`);
+  // without the feed clamp the price cap DOES eat the edge: feed 90 bps above the mark leaves only ~10 bps over the feed
+  const capped = oracleAmmQuote(c, lp([], 100_000n * E6), q({ feed: { price: P + (P * 90n) / 10_000n, conf: 0n } }));
+  assert.equal(capped.execPrice, P + P / 100n);
+  assert.ok(capped.execPrice < capped.refPrice + (capped.refPrice * F) / 10_000n);
+});
