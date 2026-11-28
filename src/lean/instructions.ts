@@ -573,6 +573,9 @@ export interface OracleAmmMarketSpec {
   feedId?: Buffer;
   /** IMMUTABLE correlation group (u8): 0 = independent; markets with the same non-zero group share the cross-beta skew. */
   corrGroup?: number;
+  /** b8208ca: the percolator Market ACCOUNT of `marketId` (the program reads its immutable tradeFeeBps from it and
+   *  checks owner == percolator, marketId match). Required together with `percolator` on oracleAmmInit for a 1,744 B ctx. */
+  market?: PublicKey;
   /** Hard cap on |inventory| in this market (base E6, > 0). Owner-updatable. */
   maxInvQty: bigint;
   /** Max fill per trade in this market (base E6, > 0); larger requests are partially filled. Owner-updatable. */
@@ -617,18 +620,31 @@ function oracleAmmHeader(fn: string, op: number, len: number, a: OracleAmmParams
 }
 
 /**
- * OracleAmm op 0 InitOracleAmm (OracleAmmMatcher.lean:560-641). `ctx` = fresh zeroed ORACLE_AMM_CTX_SIZE (1,584 B)
+ * OracleAmm op 0 InitOracleAmm (b8208ca OracleAmmMatcher.lean:615-700). `ctx` = fresh zeroed ORACLE_AMM_CTX_SIZE (1,744 B;
+ * 1,584 B = ORACLE_AMM_CTX_SIZE_V1 for a 3faf5b3 program)
  * account owned by the OracleAmmMatcher program — create it in the SAME transaction (init is first-come).
  * `markets` = 1..8 slots; the market-id allowlist and each slot's feed binding (type, account key, account OWNER as
  * it is at init time, maxFeedAge, maxConfBps, feedId) and corrGroup are IMMUTABLE.
- * Accounts: ctx(W), owner(S), feed_0..feed_{n-1} (R, pairwise distinct accounts).
- * Data (64 + 80n B): [0, paused, n, pad, baseSpreadBps@4, reduceSpreadBps@12, maxSkewBps@20, impactBps@28, confMultBps@36,
+ * Accounts (b8208ca): ctx(W), owner(S), percolator program, then per market (feed_i, market_i) — the program copies
+ *   Market.tradeFeeBps into the slot (IMMUTABLE) and adds it on top of every inventory-increasing quote.
+ * Accounts (3faf5b3): ctx(W), owner(S), feed_0..feed_{n-1}.
+ * Data (64 + 80n B, both layouts): [0, paused, n, pad, baseSpreadBps@4, reduceSpreadBps@12, maxSkewBps@20, impactBps@28, confMultBps@36,
  *   maxUtilBps@44, crossBetaBps:u16@52, toxicFlowMaxBps:u16@54, basisSurchargeBps:u16@56, quadImpactBps:u16@58, volMultBps:u16@60,
  *   ewmaDecaySlots:u16@62, then per market @64+80i: feedType:u8, flags:u8, corrGroup:u8, pad5, marketId, maxInvQty, maxFillQty,
  *   maxFeedAge, maxConfBps, feedId:32].
  */
-export function oracleAmmInit(m: PublicKey, a: { ctx: PublicKey; owner: PublicKey; markets: OracleAmmMarketSpec[] } & OracleAmmParams) {
+export function oracleAmmInit(m: PublicKey, a: {
+  ctx: PublicKey; owner: PublicKey; markets: OracleAmmMarketSpec[];
+  /** b8208ca (1,744 B ctx): the percolator program id — pinned in the ctx (the LP portfolio must be owned by it) and used
+   *  to authenticate each market account. Accounts become ctx(W), owner(S), percolator, then (feed_i, market_i) pairs.
+   *  Omit ONLY for a 3faf5b3 program (1,584 B ctx; accounts ctx, owner, feed_i). */
+  percolator?: PublicKey;
+} & OracleAmmParams) {
   const fn = "oracleAmmInit";
+  if (a.percolator) {
+    if (a.percolator.equals(m)) throw new Error(`${fn}: percolator must not be the matcher program itself`);
+    a.markets?.forEach((s, i) => { if (!s.market) throw new Error(`${fn}: markets[${i}].market (the Market account) is required with percolator (b8208ca layout)`); });
+  } else if (a.markets?.some((s) => s.market)) throw new Error(`${fn}: markets[].market given without percolator — pass percolator for the b8208ca layout`);
   const n = a.markets?.length ?? 0;
   if (n < 1 || n > MAX_LEGS) throw new RangeError(`${fn}: needs 1..${MAX_LEGS} markets, got ${n}`);
   reqDistinct(fn, [["ctx", a.ctx], ["owner", a.owner], ...a.markets.map((s, i): [string, PublicKey] => [`markets[${i}].feed`, s.feed])]);
@@ -657,6 +673,11 @@ export function oracleAmmInit(m: PublicKey, a: { ctx: PublicKey; owner: PublicKe
     d.writeBigUInt64LE(s.maxConfBps, o + 40);
     if (s.feedId) s.feedId.copy(d, o + 48);
   });
+  if (a.percolator) {
+    reqDistinct(fn, [["ctx", a.ctx], ["owner", a.owner], ["percolator", a.percolator],
+      ...a.markets.flatMap((s, i): [string, PublicKey][] => [[`markets[${i}].feed`, s.feed], [`markets[${i}].market`, s.market!]])]);
+    return ix(m, [w(a.ctx), r(a.owner, true), r(a.percolator), ...a.markets.flatMap((s) => [r(s.feed), r(s.market!)])], d);
+  }
   return ix(m, [w(a.ctx), r(a.owner, true), ...a.markets.map((s) => r(s.feed))], d);
 }
 

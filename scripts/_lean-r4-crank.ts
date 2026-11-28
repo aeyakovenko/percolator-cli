@@ -26,7 +26,7 @@ if (!ENTRY?.market) throw new Error(`manifest has no market for LEAN_SYMBOL=${SY
 const MARKET = new PublicKey(ENTRY.market);
 /** OracleAmm Custom FEED of this market (written in the SAME tx as the oracle push, by the same oracle key), if any. */
 const FEED = ENTRY.ammFeed?.kind === "custom" ? { account: new PublicKey(ENTRY.ammFeed.account), program: new PublicKey(ENTRY.ammFeed.program) } : null;
-const AMM_FLOOR_BPS = BigInt(process.env.AMM_MIN_HALF_SPREAD_BPS ?? mani.ammVault?.minHalfSpreadBps ?? 20);
+const AMM_FLOOR_BPS = BigInt(process.env.FEED_BAND_FLOOR_BPS ?? mani.ammVault?.feedBandFloorBps ?? process.env.AMM_MIN_HALF_SPREAD_BPS ?? mani.ammVault?.minHalfSpreadBps ?? 20);
 const oracle = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.ORACLE_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-r4-oracle.json`, "utf8"))));
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${HOME}/.config/solana/id.json`, "utf8"))));
 const u = (n: bigint) => (Number(n) / 1e6).toFixed(2);

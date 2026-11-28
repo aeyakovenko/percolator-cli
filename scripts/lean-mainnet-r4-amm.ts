@@ -19,6 +19,7 @@ const TRADE_QTY = 100n;                                        // 0.0001 BTC per
 const MANI_PATH = "lean-mainnet-r4.json";
 const conn = new Connection(process.env.SOLANA_RPC_URL!, "confirmed");
 const m = JSON.parse(fs.readFileSync(MANI_PATH, "utf8"));
+if (m.ammVault?.oracleAmm) { console.error("lean-mainnet-r4-amm.ts is RETIRED: the AMM vault is now an OracleAmmMatcher ctx (see ammVaultPropAmm for the old PropAMM). Use scripts/lean-mainnet-r4-eth.ts (its smoke covers the vault)."); process.exit(1); }
 const P = new PublicKey(m.percolator), M = new PublicKey(m.matcher), DEX = new PublicKey(m.dex), MKT = new PublicKey(m.market), USDC = new PublicKey(m.usdc);
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${process.env.HOME}/.config/solana/id.json`, "utf8"))));
 const V: VaultAccounts = { dex: DEX, mint: USDC, vault: deriveDexVault(P, DEX)[0] };

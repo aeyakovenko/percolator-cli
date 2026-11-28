@@ -8,7 +8,7 @@ import {
   FEED_SIZE, MAX_LEGS, SIDE, STATUS, K_ZERO, ADL_ONE, PREM_ZERO,
   PropOff, PROP_CTX_SIZE, RewOff, EpochOff, BidOff, REWARD_CFG_SIZE, EPOCH_SIZE, BIDDER_SIZE,
   MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID, POS_SCALE, BPS_DEN, TRADE_MODE,
-  ORACLE_AMM_CTX_SIZE, AmmOff, AmmSlotOff, PythOff, ChainlinkOff, FEED_TYPE, MAX_PRICE, ORACLE_AMM_FLOW_ZERO, ORACLE_AMM_FLOW_MAX,
+  ORACLE_AMM_CTX_SIZE, ORACLE_AMM_CTX_SIZE_V1, AmmOff, AmmOffV1, AmmSlotOff, PythOff, ChainlinkOff, FEED_TYPE, MAX_PRICE, ORACLE_AMM_FLOW_ZERO, ORACLE_AMM_FLOW_MAX,
 } from "./constants.js";
 
 const u8 = (b: Buffer, o: number) => b.readUInt8(o);
@@ -32,7 +32,7 @@ export function accountKind(b: Buffer): "dex" | "market" | "portfolio" | "insRec
     case MAGIC.PORTFOLIO: return b.length === PORTFOLIO_SIZE ? "portfolio" : null;
     case MAGIC.INSURANCE: return b.length === INS_RECEIPT_SIZE ? "insReceipt" : null;
     case MAGIC.MATCHER: return b.length === MATCHER_CFG_SIZE ? "matcherCfg" : null;
-    case MAGIC.MRET: return b.length === PROP_CTX_SIZE ? "propAmmCtx" : b.length === ORACLE_AMM_CTX_SIZE ? "oracleAmmCtx" : null;
+    case MAGIC.MRET: return b.length === PROP_CTX_SIZE ? "propAmmCtx" : b.length === ORACLE_AMM_CTX_SIZE || b.length === ORACLE_AMM_CTX_SIZE_V1 ? "oracleAmmCtx" : null;
     case MAGIC_REWARD: return b.length === REWARD_CFG_SIZE ? "rewardCfg" : null;
     case MAGIC_EPOCH: return b.length === EPOCH_SIZE ? "epochState" : null;
     case MAGIC_BID: return b.length === BIDDER_SIZE ? "bidReceipt" : null;
@@ -254,7 +254,7 @@ export function propAmmQuote(
   });
 }
 
-// ---------------------------------------------------------------- OracleAmm ctx (3faf5b3 OracleAmmMatcher.lean:64-112)
+// ---------------------------------------------------------------- OracleAmm ctx (b8208ca 1,744 B; 3faf5b3 1,584 B)
 export interface OracleAmmSlot {
   marketId: bigint; feedType: number; pinFeedId: boolean;
   /** IMMUTABLE correlation group (0 = independent) */
@@ -266,8 +266,17 @@ export interface OracleAmmSlot {
   lastFeedPrice: bigint; lastQuoteSlot: bigint; volEwmaBps: bigint;
   /** biased by ORACLE_AMM_FLOW_ZERO (1e6 = neutral, above = takers have been buying) */
   flowEwmaBiased: bigint;
+  /** b8208ca: the market's tradeFeeBps copied at init (IMMUTABLE) and added on top of every inventory-increasing quote (0 on a 3faf5b3 ctx). */
+  tradeFeeBps: bigint;
+  /** b8208ca: the LP's (rawBasis, side) on this market as of the last state-writing quote — the toxic-flow EWMA only moves by
+   *  the authenticated change of the real LP inventory (0 / FLAT on a 3faf5b3 ctx). */
+  lastAmmInv: bigint; lastAmmSide: number;
 }
 export interface OracleAmmCtx {
+  /** "b8208ca" = 1,744 B ctx (fee-on-top, authenticated flow, pinned percolator program); "3faf5b3" = 1,584 B ctx */
+  layout: "b8208ca" | "3faf5b3";
+  /** b8208ca: the percolator program the LP portfolio must be owned by (null on a 3faf5b3 ctx) */
+  percolatorProgram: PublicKey | null;
   status: number; seq: bigint;
   /** quote slot 0 as last written (the OracleAmm only ever quotes one leg) */
   lastQuote: PropAmmQuoteSlot;
@@ -279,15 +288,18 @@ export interface OracleAmmCtx {
   /** IMMUTABLE allowlist (same bytes as the PropAMM allowlist) + per-market feed/cap slots, index-aligned. */
   allowedCount: number; allowedMarkets: bigint[]; slots: OracleAmmSlot[];
 }
-/** Parse a 1,584-byte OracleAmm ctx. */
+/** Parse an OracleAmm ctx of either layout (1,744 B b8208ca or 1,584 B 3faf5b3; told apart by the account size). */
 export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
-  expect(b, MAGIC.MRET, ORACLE_AMM_CTX_SIZE, "OracleAmmCtx");
-  const O = AmmOff, S = AmmSlotOff;
+  const v2 = b.length === ORACLE_AMM_CTX_SIZE;
+  if (!v2 && b.length !== ORACLE_AMM_CTX_SIZE_V1) throw new Error(`OracleAmmCtx: bad size (${b.length} is neither ${ORACLE_AMM_CTX_SIZE} nor ${ORACLE_AMM_CTX_SIZE_V1})`);
+  expect(b, MAGIC.MRET, b.length, "OracleAmmCtx");
+  const O = { ...AmmOff, ...(v2 ? {} : AmmOffV1) }, S = AmmSlotOff;
   const u16 = (o: number) => BigInt(b.readUInt16LE(o));
   const allowedCount = u8(b, O.allowedCount);
   if (allowedCount < 1 || allowedCount > MAX_LEGS) throw new Error(`OracleAmmCtx: bad allowedCount ${allowedCount}`);
   const allowedMarkets = Array.from({ length: allowedCount }, (_, i) => u64(b, O.allowedMarkets + i * 8));
   return {
+    layout: v2 ? "b8208ca" : "3faf5b3", percolatorProgram: v2 ? pk(b, AmmOff.percolatorProg) : null,
     status: u32(b, O.status), seq: u64(b, O.seq),
     lastQuote: { execPrice: u64(b, O.quotesBase), fillQty: u64(b, O.quotesBase + 8) },
     owner: isZeroKey(b, O.owner) ? null : pk(b, O.owner),
@@ -305,6 +317,8 @@ export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
         feedId: Buffer.from(b.subarray(s + S.feedId, s + S.feedId + 32)),
         lastFeedPrice: u64(b, s + S.lastFeedPrice), lastQuoteSlot: u64(b, s + S.lastQuoteSlot),
         volEwmaBps: BigInt(u32(b, s + S.volEwmaBps)), flowEwmaBiased: BigInt(u32(b, s + S.flowEwmaBiased)),
+        tradeFeeBps: v2 ? BigInt(b.readUInt16LE(s + S.tradeFeeBps)) : 0n,
+        lastAmmInv: v2 ? u64(b, s + S.lastAmmInv) : 0n, lastAmmSide: v2 ? u8(b, s + S.lastAmmSide) : SIDE.FLAT,
       };
     }),
   };
@@ -393,14 +407,22 @@ export interface OracleAmmQuote {
   skewBps: bigint;
   /** total edge in bps of refPrice applied to an inventory-increasing fill (0 for reducing fills), and its parts */
   edgeBps: bigint;
-  parts: { base: bigint; skew: bigint; impact: bigint; quad: bigint; vol: bigint; toxic: bigint; basis: bigint };
-  /** adaptive state this quote will write into the market slot (unchanged when ewmaDecaySlots == 0) */
-  next: { lastFeedPrice: bigint; lastQuoteSlot: bigint; volEwmaBps: bigint; flowEwmaBiased: bigint };
+  parts: { base: bigint; skew: bigint; impact: bigint; quad: bigint; vol: bigint; toxic: bigint; basis: bigint; fee: bigint };
+  /** adaptive state this quote will write into the market slot (unchanged when ewmaDecaySlots == 0, or — b8208ca — when
+   *  nothing happened since the last write: same slot and the LP inventory unchanged) */
+  next: { lastFeedPrice: bigint; lastQuoteSlot: bigint; volEwmaBps: bigint; flowEwmaBiased: bigint; lastAmmInv: bigint; lastAmmSide: number };
 }
 const mulDiv = (a: bigint, b: bigint, c: bigint) => (a * b) / c;
 const mulDivCeil = (a: bigint, b: bigint, c: bigint) => (a * b + c - 1n) / c;
 /**
- * Pure off-chain replica of OracleAmmQuote (3faf5b3 OracleAmmMatcher.lean:714-981): what a single-leg
+ * LAYOUT DIFFERENCES handled here (ctx.layout):
+ *   b8208ca: + `fee` = the slot's tradeFeeBps is added to every inventory-INCREASING edge (fee-on-top; reducing fills unchanged);
+ *            the toxic-flow EWMA no longer moves by the quote's own (possibly fake) size — at each quote it first applies the
+ *            AUTHENTICATED change of the LP's real inventory since the last state write (|Δinv| / maxInv, direction of the
+ *            taker flow that caused it), so a direct OracleAmmQuote call without a fill cannot move it; state is only
+ *            written when the slot advanced, the inventory changed, or the slot was never written.
+ *   3faf5b3: flow += this quote's fill / maxInv after pricing (spoofable by direct calls), no fee term.
+ * Pure off-chain replica of OracleAmmQuote (b8208ca OracleAmmMatcher.lean:780-1020; 3faf5b3 :714-981): what a single-leg
  * `tradeWithMatcher` against an OracleAmm-bound LP fills at, given the ctx (params + adaptive state), the LP portfolio
  * (live inventory, equity, per-leg lockedMm), the market's mark/maxMoveBps, the live feed reading and the landing slot.
  *   taker buys : ref = max(mark, feed) + confPad      taker sells: ref = max(min(mark, feed) - confPad, 1)
@@ -450,6 +472,19 @@ export function oracleAmmQuote(
   const curSlot = q.slot ?? slot.lastQuoteSlot;
   const prevFlow = slot.flowEwmaBiased === 0n && slot.lastQuoteSlot === 0n ? FZ : slot.flowEwmaBiased;
   const dt = curSlot > slot.lastQuoteSlot ? curSlot - slot.lastQuoteSlot : 0n;
+  const v2 = ctx.layout === "b8208ca";
+  // b8208ca: authenticated flow = the change of the LP's REAL inventory since the last state write
+  let authMag = 0n, authIsBuy = false;
+  if (v2) {
+    const pS = slot.lastAmmSide, pI = slot.lastAmmInv, cS = ammSide, cI = ammInv;
+    if (!(pS === cS && pI === cI)) {
+      if (pS === SIDE.LONG && cS === SIDE.LONG) { authMag = cI < pI ? pI - cI : cI - pI; authIsBuy = cI < pI; }
+      else if (pS === SIDE.SHORT && cS === SIDE.SHORT) { authMag = cI > pI ? cI - pI : pI - cI; authIsBuy = cI > pI; }
+      else if (cS === SIDE.SHORT) { authMag = pS === SIDE.LONG ? pI + cI : cI; authIsBuy = true; }
+      else if (cS === SIDE.LONG) { authMag = pS === SIDE.SHORT ? pI + cI : cI; authIsBuy = false; }
+      else { authMag = pS === SIDE.LONG || pS === SIDE.SHORT ? pI : 0n; authIsBuy = pS === SIDE.LONG; }
+    }
+  }
   let curVol = 0n, curFlow = FZ;
   if (decay > 0n) {
     const decVol = dt >= decay ? 0n : mulDiv(slot.volEwmaBps, decay - dt, decay);
@@ -460,6 +495,10 @@ export function oracleAmmQuote(
     if (dt >= decay) curFlow = FZ;
     else if (prevFlow >= FZ) curFlow = FZ + mulDiv(prevFlow - FZ, decay - dt, decay);
     else curFlow = FZ - mulDiv(FZ - prevFlow, decay - dt, decay);
+    if (v2 && authMag > 0n) {
+      const step = mulDiv(authMag, FZ, slot.maxInvQty);
+      curFlow = authIsBuy ? (curFlow + step <= ORACLE_AMM_FLOW_MAX ? curFlow + step : ORACLE_AMM_FLOW_MAX) : (curFlow >= step ? curFlow - step : 0n);
+    }
   }
 
   const rawSkew = mulDiv(ammInv, ctx.maxSkewBps, slot.maxInvQty);
@@ -469,7 +508,7 @@ export function oracleAmmQuote(
   const rawFill = min(q.maxQty, slot.maxFillQty);
   const fillQty = isReducing && rawFill > ammInv ? ammInv : rawFill;
   let execPrice: bigint, edgeBps = 0n;
-  const parts = { base: 0n, skew: 0n, impact: 0n, quad: 0n, vol: 0n, toxic: 0n, basis: 0n };
+  const parts = { base: 0n, skew: 0n, impact: 0n, quad: 0n, vol: 0n, toxic: 0n, basis: 0n, fee: 0n };
   const refPrice = isBuy ? refBuy : refSell;
   if (isReducing) {
     if (fillQty <= 0n) throw new OracleAmmQuoteError(103, "empty reducing fill");
@@ -517,7 +556,8 @@ export function oracleAmmQuote(
       parts.toxic = min(mulDiv(hit, ctx.toxicFlowMaxBps, FZ), ctx.toxicFlowMaxBps);
     }
     if (ctx.basisSurchargeBps > 0n && feedP > 0n) parts.basis = min(mulDiv(mulDiv(hi - lo, BPS_DEN, feedP), ctx.basisSurchargeBps, BPS_DEN), BPS_DEN);
-    edgeBps = parts.base + parts.skew + parts.impact + parts.quad + parts.vol + parts.toxic + parts.basis;
+    if (v2) parts.fee = slot.tradeFeeBps;                       // fee-on-top: the LP pays the market's trade fee on this (opening) fill
+    edgeBps = parts.base + parts.skew + parts.impact + parts.quad + parts.vol + parts.toxic + parts.basis + parts.fee;
     if (isBuy) {
       if (refBuy > markHi) throw new OracleAmmQuoteError(604, "feed is above the mark's maxMove band");
       const ask = up(refBuy, edgeBps);
@@ -529,11 +569,14 @@ export function oracleAmmQuote(
     }
   }
   if (execPrice <= 0n || execPrice > MAX_PRICE) throw new OracleAmmQuoteError(103, "price out of range");
-  let next = { lastFeedPrice: slot.lastFeedPrice, lastQuoteSlot: slot.lastQuoteSlot, volEwmaBps: slot.volEwmaBps, flowEwmaBiased: slot.flowEwmaBiased };
-  if (decay > 0n) {
+  let next = { lastFeedPrice: slot.lastFeedPrice, lastQuoteSlot: slot.lastQuoteSlot, volEwmaBps: slot.volEwmaBps, flowEwmaBiased: slot.flowEwmaBiased, lastAmmInv: slot.lastAmmInv, lastAmmSide: slot.lastAmmSide };
+  if (v2) {
+    if (decay > 0n && (dt > 0n || authMag > 0n || slot.lastQuoteSlot === 0n))
+      next = { lastFeedPrice: feedP, lastQuoteSlot: curSlot, volEwmaBps: curVol, flowEwmaBiased: curFlow, lastAmmInv: ammInv, lastAmmSide: ammSide };
+  } else if (decay > 0n) {
     const step = mulDiv(fillQty, FZ, slot.maxInvQty);
     const newFlow = isBuy ? (curFlow + step <= ORACLE_AMM_FLOW_MAX ? curFlow + step : ORACLE_AMM_FLOW_MAX) : (curFlow >= step ? curFlow - step : 0n);
-    next = { lastFeedPrice: feedP, lastQuoteSlot: curSlot, volEwmaBps: curVol, flowEwmaBiased: newFlow };
+    next = { ...next, lastFeedPrice: feedP, lastQuoteSlot: curSlot, volEwmaBps: curVol, flowEwmaBiased: newFlow };
   }
   return { isBuy, isReducing, execPrice, fillQty, refPrice, skewBps, edgeBps, parts, next };
 }
@@ -550,8 +593,15 @@ export function oracleAmmQuote(
  * mark * (1 - maxMoveBps) (:931-941), which can only cut into the edge when the feed sits close to the edge of the mark's
  * band — keep the feed inside `oracleAmmFeedBandBps` of the mark (see clampFeedToMark) and the cap never binds below the floor.
  */
-export function oracleAmmMinHalfSpreadBps(p: { baseSpreadBps: bigint; reduceSpreadBps: bigint; maxSkewBps: bigint; crossBetaBps?: bigint | number }): bigint {
-  const inc = p.baseSpreadBps - BigInt(p.crossBetaBps ?? 0), red = p.reduceSpreadBps - p.maxSkewBps;
+export function oracleAmmMinHalfSpreadBps(
+  p: { baseSpreadBps: bigint; reduceSpreadBps: bigint; maxSkewBps: bigint; crossBetaBps?: bigint | number; slots?: { tradeFeeBps: bigint }[]; layout?: string },
+  o: { net?: boolean } = {},
+): bigint {
+  // b8208ca fee-on-top: an inventory-increasing quote additionally carries the market's tradeFeeBps (the smallest one bounds it).
+  // `net: true` returns the LP's edge AFTER paying that fee itself on the opening fill (= the bound without the fee term).
+  const fees = p.layout === "b8208ca" && p.slots?.length ? p.slots.map((s) => s.tradeFeeBps) : [0n];
+  const fee = o.net ? 0n : fees.reduce((a, b) => (a < b ? a : b));
+  const inc = p.baseSpreadBps - BigInt(p.crossBetaBps ?? 0) + fee, red = p.reduceSpreadBps - p.maxSkewBps;
   return inc < red ? inc : red;
 }
 /** Widest |feed - mark| (bps of mark) at which the maxMove price cap still leaves >= floorBps of edge over the

@@ -95,6 +95,10 @@ export interface QuoteKeeperOptions {
    *  `price` = the (clamped) price being pushed, `spot` = the trusted off-chain spot it is heading for (or the hold
    *  target / `price` when there is none), `slot` = the confirmed slot the decision was made at. */
   extraInstructions?: (p: { price: bigint; spot: bigint; slot: bigint }) => TransactionInstruction[];
+  /** Called once after every tick that got as far as evaluating spot (never while a market is not Active / unreadable):
+   *  the hook for FEED-ONLY writes between oracle pushes (src/lean/feed-keeper.ts). `pushed` = this tick sent a
+   *  confirmed oracle push (which already carried `extraInstructions`). Must not throw. */
+  afterTick?: (i: { mark: bigint; maxMoveBps: bigint; spot: bigint | null; hold: bigint | null; slot: bigint; pushed: boolean }) => Promise<unknown>;
   config?: Partial<QuoteKeeperConfig>;
   log?: (line: string) => void;
   now?: () => number;
@@ -102,6 +106,9 @@ export interface QuoteKeeperOptions {
 
 /** Compute-unit limit for a push (UpdateOracle measured ~1.1k CU on devnet 887ba02); the low digits carry a uniqueness nonce. */
 export const PUSH_CU_LIMIT = 40_000;
+/** Additional compute budget per extra instruction of a push (the AMM feed write is a small Rust program: budget it generously —
+ *  an out-of-compute push would fail the oracle update with it). */
+export const EXTRA_IX_CU_LIMIT = 40_000;
 
 /** Bound an RPC call: ticks are sequential, so one hung request must never outlast the staleness window. */
 function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
@@ -135,6 +142,7 @@ export class QuoteKeeper {
   private healthCode: HealthCode = 0;
   private worstHealth: HealthCode = 0;
   private shadow: { mark: bigint; slot: bigint; baseMark: bigint; baseSlot: bigint } | null = null;
+  private tickInfo: { mark: bigint; maxMoveBps: bigint; spot: bigint | null; hold: bigint | null; slot: bigint } | null = null;
   private pending: { sig: string; sentSlot: bigint; ev: PushEvent; capped: boolean } | null = null;
   private nonce = Math.floor(Math.random() * 10_000);
   private periodMaxGap = 0;
@@ -184,12 +192,13 @@ export class QuoteKeeper {
     // A fresh blockhash per push AND a per-push compute-unit limit used as a nonce: two liveness pushes of the SAME price
     // would otherwise be byte-identical transactions ("This transaction has already been processed").
     const rt = this.cfg.rpcTimeoutMs;
+    const extra = this.o.extraInstructions?.({ price, spot, slot: atSlot }) ?? [];
     const { blockhash } = await withTimeout(conn.getLatestBlockhash("confirmed"), rt, "getLatestBlockhash");
     this.nonce = (this.nonce + 1) % 10_000;
     const tx = new Transaction({ feePayer: funder.publicKey, recentBlockhash: blockhash })
-      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: PUSH_CU_LIMIT + this.nonce }))
+      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: PUSH_CU_LIMIT + extra.length * EXTRA_IX_CU_LIMIT + this.nonce }))
       .add(updateOracle(programId, { market, oracleAuth: oracle.publicKey, price }));
-    for (const ix of this.o.extraInstructions?.({ price, spot, slot: atSlot }) ?? []) tx.add(ix);
+    for (const ix of extra) tx.add(ix);
     if (funder.publicKey.equals(oracle.publicKey)) tx.sign(oracle); else tx.sign(funder, oracle); // oracle-as-payer = 1 signature = 5000 lamports
     const raw = tx.serialize();
     const sig = await withTimeout(conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }), rt, "sendTransaction");
@@ -220,7 +229,14 @@ export class QuoteKeeper {
   /** One full cycle. Never throws. */
   async tick(): Promise<TickResult> {
     try {
-      return await this.tickInner();
+      this.tickInfo = null;
+      const r = await this.tickInner();
+      if (this.o.afterTick && this.tickInfo) {
+        const info: { mark: bigint; maxMoveBps: bigint; spot: bigint | null; hold: bigint | null; slot: bigint } = this.tickInfo;
+        // after a confirmed push the mark moved: the next tick re-reads it, so only report `pushed` and let the hook skip
+        await this.o.afterTick({ ...info, pushed: r.kind === "push" && this.cfg.live }).catch((e) => this.log(`ERROR afterTick: ${String((e as Error)?.message ?? e).slice(0, 200)}`));
+      }
+      return r;
     } catch (e) {
       this.log(`ERROR tick: ${String((e as Error)?.message ?? e).slice(0, 300)}`);
       this.health(); // raises the BLIND alarm once reads have been failing for blindMs
@@ -308,6 +324,7 @@ export class QuoteKeeper {
     const readings: Record<string, SourceReading | null> = {};
     names.forEach((n, i) => { readings[n] = reads[i]; });
     const v: SpotVerdict = this.guard.evaluate(readings, mark, nowMs);
+    this.tickInfo = { mark, maxMoveBps: m.maxMoveBps, spot: v.spot, hold: v.hold, slot };
     if (v.status !== "ok") this.bump(s.spotRejects, v.status);
     const spotNote = `${v.status}${v.spot === null ? (v.hold !== null ? "+hold" : "+nohold") : ""}`;
     if (spotNote !== this.lastSpotStatus) {

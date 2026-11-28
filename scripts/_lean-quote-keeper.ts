@@ -10,6 +10,14 @@
  *  (e.g. LEAN_SYMBOL=ETH) and the matching Coinbase/Kraken pair; lock + health files are per market, so a BTC and an
  *  ETH keeper run side by side. When the market entry has a Custom `ammFeed` (OracleAmm vault), every push also writes
  *  that feed in the SAME transaction (price = the trusted spot, signer = the same oracle key): no separate feed keeper.
+ *  FEED-ONLY writes between pushes (on by default when the market has a Custom ammFeed; FEED_ONLY=0 turns them off):
+ *  the feed is rewritten — feed-program transaction only, NO UpdateOracle — when the clamped spot is >= FEED_MOVE_BPS
+ *  (default 3) from the feed price, or when the feed's age reaches FEED_HEARTBEAT_FRACTION (default 0.7) of the ctx's
+ *  maxFeedAge for this market (manifest ammVault.markets[].maxFeedAge; FEED_MAX_AGE overrides). No fixed-interval
+ *  writes. Move writes are braked at FEED_MAX_MOVES_PER_HOUR (default 900; heartbeats are never braked). The feed is
+ *  written inside mark +/- (maxMove - FEED_BAND_FLOOR_BPS - 2) bps (manifest ammVault.feedBandFloorBps ?? minHalfSpreadBps).
+ *  --health also reports the feed: code >= 1 while the feed is older than maxFeedAge (AMM closed) or 3+ writes failed in a row. Without a trusted spot nothing is written: the feed expires and the AMM fails closed. The heartbeat line
+ *  reports writes/day and lamports/day.
  *  Env:    LEAN_SYMBOL (default BTC), LEAN_MANIFEST (default ~/percolator-cli/lean-mainnet-r4.json: fields market, percolator, oracleAuth, markets)
  *          ORACLE_KEYPAIR (default ~/.config/solana/lean-mainnet-r4-oracle.json), FUNDER_KEYPAIR (default ~/.config/solana/id.json)
  *          FEE_PAYER=oracle  -> the oracle key pays its own fee: 1 signature = 5000 lamports/push instead of 2 = 10000 (fund it first)
@@ -25,7 +33,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import {
-  QuoteKeeper, maskSecrets, clampFeedToMark, coinbaseSource, krakenSource, backoffSource, assertDevnet, customFeedWrite, spotSanityBand, SPOT_PAIRS,
+  QuoteKeeper, FeedWriter, DEFAULT_FEED_MOVE_BPS, DEFAULT_FEED_HEARTBEAT_FRACTION, DEFAULT_FEED_MAX_MOVES_PER_HOUR, maskSecrets, clampFeedToMark, coinbaseSource, krakenSource, backoffSource, assertDevnet, customFeedWrite, spotSanityBand, SPOT_PAIRS,
   DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, type SpotSource,
 } from "../src/lean/index.js";
 
@@ -81,7 +89,9 @@ async function main() {
   const oracleAuth: string | undefined = entry.oracleAuth ?? mani.oracleAuth;
   const feed = entry.ammFeed?.kind === "custom" ? { account: new PublicKey(entry.ammFeed.account), program: new PublicKey(entry.ammFeed.program) } : null;
   const programId = new PublicKey(mani.percolator);
-  const ammFloorBps = BigInt(process.env.AMM_MIN_HALF_SPREAD_BPS ?? mani.ammVault?.minHalfSpreadBps ?? 20);
+  // the feed is confined to mark +/- (maxMove - this - 2) bps; with a fee-on-top ctx the manifest carries floor + fee (feedBandFloorBps)
+  // FEED_BAND_FLOOR_BPS overrides (e.g. to pre-arm a keeper before a migration that changes it); AMM_MIN_HALF_SPREAD_BPS is the legacy name
+  const ammFloorBps = BigInt(process.env.FEED_BAND_FLOOR_BPS ?? mani.ammVault?.feedBandFloorBps ?? process.env.AMM_MIN_HALF_SPREAD_BPS ?? mani.ammVault?.minHalfSpreadBps ?? 20);
   const feedMaxMoveBps = BigInt(entry.maxMoveBps ?? mani.maxMoveBps ?? 100);
   const base = path.join(os.tmpdir(), `lean-quote-keeper-${market.toBase58()}`);
   const lockFile = process.env.LOCK_FILE ?? `${base}.lock`;
@@ -158,11 +168,32 @@ async function main() {
     ? (p: { price: bigint; spot: bigint; slot: bigint }) => [customFeedWrite(feed.program, { feed: feed.account, authority: oracle!.publicKey,
         price: clampFeedToMark(p.spot, p.price, feedMaxMoveBps, ammFloorBps), publishSlot: p.slot })]   // spot, kept inside the band around the PUSHED mark that preserves the AMM's minimum half-spread
     : undefined;
-  const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, config: cfg, log });
+  // FEED-ONLY writer (move / heartbeat triggered) for the AMM feed between oracle pushes
+  let feedWriter: FeedWriter | null = null;
+  if (feed && oracle && process.env.FEED_ONLY !== "0") {
+    const slotCfg = (mani.ammVault?.markets ?? []).find((x: any) => x.symbol === symbol || x.market === entry.market);
+    const maxFeedAge = process.env.FEED_MAX_AGE ? BigInt(process.env.FEED_MAX_AGE) : slotCfg?.maxFeedAge !== undefined ? BigInt(slotCfg.maxFeedAge) : null;
+    if (maxFeedAge === null) log("WARNING feed-only writes are OFF: the manifest has no ammVault.markets[].maxFeedAge for this market (set FEED_MAX_AGE)");
+    else {
+      feedWriter = new FeedWriter({ conn, feedProgram: feed.program, feed: feed.account, authority: oracle, payer: funder ?? oracle, maxFeedAge, floorBps: ammFloorBps, live,
+        moveBps: envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000), heartbeatFraction: envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95),
+        maxMovesPerHour: envNum("FEED_MAX_MOVES_PER_HOUR", DEFAULT_FEED_MAX_MOVES_PER_HOUR, 1, 100_000), log });
+      log(`feed-only writes ON: move >= ${envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000)} bps, heartbeat at ${Math.round(envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95) * 100)}% of maxFeedAge ${maxFeedAge} slots`);
+    }
+  }
+  let lastFeedStats = Date.now();
+  const afterTick = feedWriter ? async (i: any) => {
+    await feedWriter!.afterTick(i);
+    if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); log(`heartbeat: ${feedWriter!.costLine()}`); }
+  } : undefined;
+  const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, afterTick, config: cfg, log });
   const ac = new AbortController();
   let lastHealthWrite = 0, lastCode = -1;
   const writeHealth = (force = false) => {
-    const h = keeper.health(), now = Date.now();
+    const h0 = keeper.health(), now = Date.now();
+    // AMM liveness now also depends on the feed writer: surface a stale feed / failing writes as a degraded health code
+    const feedBad = !!feedWriter && live && (feedWriter.feedStale || feedWriter.stats.consecutiveFailures >= 3);
+    const h = { ...h0, code: feedBad && h0.code < 1 ? 1 : h0.code, ...(feedWriter ? { feed: { stale: feedWriter.feedStale, lastAgeSlots: Number(feedWriter.stats.lastAge), writes: feedWriter.stats.writes, failures: feedWriter.stats.failures, consecutiveFailures: feedWriter.stats.consecutiveFailures, braked: feedWriter.stats.braked } } : {}) };
     if (!force && h.code === lastCode && now - lastHealthWrite < 10_000) return;
     lastCode = h.code; lastHealthWrite = now;
     try {
@@ -181,6 +212,7 @@ async function main() {
   try {
     await keeper.run(ac.signal, () => writeHealth());
   } finally {
+    if (feedWriter) log(`final: ${feedWriter.costLine()}`);
     writeHealth(true);
     release();
   }
