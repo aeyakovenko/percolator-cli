@@ -114,7 +114,7 @@ import { Connection, Keypair, SystemProgram, Transaction } from "@solana/web3.js
 import {
   LEAN_MAINNET, POS_SCALE, TRADE_MODE, PROP_CTX_SIZE,
   trade, withLegRefresh,
-  propAmmInit, setPortfolioMatcher, tradeWithMatcherFresh,
+  setPortfolioMatcher, oracleAmmTradeFresh,
 } from "percolator-cli/lean";
 
 const P = LEAN_MAINNET.percolator, M = LEAN_MAINNET.matcher;
@@ -128,26 +128,25 @@ trade(P, { dex, market, longPortfolio: pA, longOwner: ownerA.publicKey,
 // NOTE: a Trade/Withdraw needs every open leg refreshed in the same tx —
 // wrap with withLegRefresh(conn, [ix], { percolator: P }).
 
-// --- run a passive AMM vault (PropAMM) that anyone can trade against with ONE signature ---
-// 1. create the 272-byte ctx and init it in the SAME transaction (init is first-come), then bind it to the LP portfolio:
-new Transaction().add(
-  SystemProgram.createAccount({ fromPubkey: lp.publicKey, newAccountPubkey: ctx.publicKey,
-                                lamports: rent, space: PROP_CTX_SIZE, programId: M }),
-  propAmmInit(M, { ctx: ctx.publicKey, owner: lp.publicKey, allowedMarketIds: [marketId],
-                   halfSpreadBps: 20n, impactBps: 5n, maxFillQty: POS_SCALE / 10n }));
-setPortfolioMatcher(P, { portfolio: lpPortfolio, owner: lp.publicKey, matcherCtx: ctx.publicKey });
-// 2. a taker trades against it; the helper prepends the RefreshLegs the program requires for BOTH portfolios:
-const ixs = await tradeWithMatcherFresh(conn, P, {
-  dex, takerPortfolio, taker: taker.publicKey, lpPortfolio, matcherProgram: M, matcherCtx: ctx.publicKey,
-  legs: [{ market, mode: TRADE_MODE.NETTED, takerIsLong: true, maxQty: POS_SCALE, limitPrice }],
+// --- trade against the live AMM vault (OracleAmmMatcher, BTC + ETH, one shared LP) with ONE signature ---
+// addresses: lean-mainnet-r4.json -> ammVault.{matcherProgram, ctx, lpPortfolio}, markets.{BTC,ETH}.market
+const ixs = await oracleAmmTradeFresh(conn, P, {
+  dex, takerPortfolio, taker: taker.publicKey, lpPortfolio, matcherProgram: oracleAmm, matcherCtx: ammCtx,
+  leg: { market: ethMarket, mode: TRADE_MODE.NETTED, takerIsLong: false, maxQty: 3_000n, limitPrice },
 });
-// NETTED (mode 4) is the always-available path; the vault may fill LESS than maxQty (it clamps to maxFillQty),
-// and it quotes buyers at >= mark and sellers at <= mark. The market's oracle must be fresh or trades revert (oracleStale).
+// The helper prepends the RefreshLegs both portfolios need, passes the market's pinned price feed, and appends the
+// Markets of your other open legs (required since 8774e86). One leg per instruction: for a BTC+ETH pair trade, put
+// two of these in one transaction and build the second with `otherLegMarkets: [firstLegMarket]`.
+// Quotes: worse of mark and feed, dynamic spread (>= 20 bps from the reference on both sides), fills clamp to the
+// per-market maxFillQty; a limit inside the quote reverts with 130 (execPriceClamp). The oracle must be fresh.
+//
+// (Running your own vault: create the ctx + init it in ONE transaction, then setPortfolioMatcher(P, { portfolio,
+//  owner, matcherCtx }). The older single-market PropAMM (propAmmInit / tradeWithMatcherFresh) still works too.)
 ```
 
 Runnable end-to-end flows: market → positions → cross-margin → matcher
 ([`scripts/lean-mainnet-verify.ts`](scripts/lean-mainnet-verify.ts)) and the AMM vault
-([`scripts/_lean-propamm-devnet.ts`](scripts/_lean-propamm-devnet.ts)). Full feature
+([`scripts/lean-mainnet-r4-eth.ts`](scripts/lean-mainnet-r4-eth.ts) — the live BTC + ETH setup and smoke). Full feature
 smoke on devnet: `pnpm test` ([`tests/lean/devnet-smoke.ts`](tests/lean/devnet-smoke.ts)).
 Read-only invariant survey of every DEX: `pnpm lean:survey`.
 
