@@ -11,7 +11,7 @@
  *  (oracle authority keypair), LEAN_RPC_URL (RPC endpoint; default mainnet Helius). */
 import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import * as fs from "fs";
-import { updateOracle, customFeedWrite, parseMarket, clampPush, maxAllowedMove, stampsRamp, SPOT_PAIRS, coinbaseV2SpotUrl, spotSanityBand } from "../src/lean/index.js";
+import { updateOracle, customFeedWrite, clampFeedToMark, parseMarket, clampPush, maxAllowedMove, stampsRamp, SPOT_PAIRS, coinbaseV2SpotUrl, spotSanityBand } from "../src/lean/index.js";
 
 const HOME = process.env.HOME;
 const mani = JSON.parse(fs.readFileSync(process.env.LEAN_MANIFEST ?? `${HOME}/percolator-cli/lean-mainnet-r4.json`, "utf8"));
@@ -26,6 +26,7 @@ if (!ENTRY?.market) throw new Error(`manifest has no market for LEAN_SYMBOL=${SY
 const MARKET = new PublicKey(ENTRY.market);
 /** OracleAmm Custom FEED of this market (written in the SAME tx as the oracle push, by the same oracle key), if any. */
 const FEED = ENTRY.ammFeed?.kind === "custom" ? { account: new PublicKey(ENTRY.ammFeed.account), program: new PublicKey(ENTRY.ammFeed.program) } : null;
+const AMM_FLOOR_BPS = BigInt(process.env.AMM_MIN_HALF_SPREAD_BPS ?? mani.ammVault?.minHalfSpreadBps ?? 20);
 const oracle = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.ORACLE_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-r4-oracle.json`, "utf8"))));
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${HOME}/.config/solana/id.json`, "utf8"))));
 const u = (n: bigint) => (Number(n) / 1e6).toFixed(2);
@@ -52,7 +53,8 @@ async function main() {
   const diff = push >= m.markPrice ? push - m.markPrice : m.markPrice - push;
   const maxAllowed = maxAllowedMove(m.markPrice, m.maxMoveBps, age);
   const tx = new Transaction().add(updateOracle(P, { market: MARKET, oracleAuth: oracle.publicKey, price: push }));
-  if (FEED) tx.add(customFeedWrite(FEED.program, { feed: FEED.account, authority: oracle.publicKey, price: target, publishSlot: slot }));   // AMM feed = live spot, same tx
+  // AMM feed = live spot (clamped into the band around the PUSHED mark that keeps the AMM's minimum half-spread), same tx
+  if (FEED) tx.add(customFeedWrite(FEED.program, { feed: FEED.account, authority: oracle.publicKey, price: clampFeedToMark(target, push, m.maxMoveBps, AMM_FLOOR_BPS), publishSlot: slot }));
   // Confirm by POLLING the signature status (bounded): the websocket confirmation of sendAndConfirmTransaction can hang
   // forever on some RPC endpoints (seen on devnet), which would leave a cron run stuck.
   const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");

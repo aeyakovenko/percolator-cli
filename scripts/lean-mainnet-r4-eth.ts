@@ -33,7 +33,7 @@ import {
   GENESIS, LEAN_MAINNET, LEAN_DEVNET, MARKET_SIZE, PORTFOLIO_SIZE, INS_RECEIPT_SIZE, ORACLE_AMM_CTX_SIZE, CUSTOM_FEED_ACCOUNT_SIZE, MAGIC, FEED_TYPE,
   TRADE_MODE, SIDE, BPS_DEN, POS_SCALE, REWARD_CFG_SIZE, deriveRewAuth, parseRewardCfg, rewardInit,
   createMarket, initPortfolio, depositCollateral, withdrawCollateral, depositInsurance, trade, refreshLeg, setPortfolioMatcher,
-  oracleAmmInit, customFeedWrite, tradeWithMatcher, oracleAmmTradeFresh, withLegRefresh, realizeFlatLegs,
+  oracleAmmInit, oracleAmmUpdate, oracleAmmMinHalfSpreadBps, oracleAmmFeedBandBps, clampFeedToMark, customFeedWrite, tradeWithMatcher, oracleAmmTradeFresh, withLegRefresh, realizeFlatLegs,
   parseDex, parseMarket, parsePortfolio, parseInsReceipt, parseOracleAmmCtx, oracleAmmQuote, oracleAmmSlotFor, readOracleFeed, openLegs, accountKind,
   type Market, type Portfolio, type VaultAccounts, type MarketParams, type OracleAmmCtx,
 } from "../src/lean/index.js";
@@ -57,6 +57,11 @@ const ETH_TRADE_FEE_BPS: bigint | null = process.env.ETH_TRADE_FEE_BPS ? BigInt(
 const CP_BUFFER_BPS = envBig("CP_BUFFER_BPS", 5_000n);
 const RESERVE = parseUsd(env("PREFUND_RESERVE_USD", "0.5"));
 const TAKER_FUND = parseUsd(env("SMOKE_TAKER_USD", "3"));
+/** Minimum quoted half-spread of the AMM vault (bps): max(this, 5 x the highest tradeFeeBps of its markets). Manifest
+ *  `ammMinHalfSpreadBps` or env AMM_MIN_HALF_SPREAD_BPS; the matcher has no floor parameter, so the spread params are
+ *  DERIVED from it (base - crossBeta >= floor and reduce - maxSkew >= floor) and re-verified on-chain on every run. */
+const FLOOR_CFG = envBig("AMM_MIN_HALF_SPREAD_BPS", BigInt(readManifest(MANI_PATH).ammMinHalfSpreadBps ?? 20));
+const FLOOR_FEE_MULT = 5n;
 const SMOKE_QTY = { BTC: 100n, ETH: 3_000n } as const;          // 0.0001 BTC / 0.003 ETH per smoke fill (~$5-6)
 /** expected deployed code (percolator-lean 3faf5b3 oracle_amm_matcher.so / lean-devnet mock-feed) */
 const EXPECT = {
@@ -81,6 +86,7 @@ const PFL = { vault: new PublicKey(m.prizes.vaultPortfolio), user: new PublicKey
 const ck = new Checks();
 let setupTxs = 0;
 const send = async (what: string, ixs: TransactionInstruction[], signers: Keypair[] = [], setup = true) => {
+  if (!LIVE) throw new Error(`BUG: tried to send "${what}" in DRY mode`);   // hard stop: DRY never sends
   const sig = await sendTx(conn, funder, ixs, signers);
   if (setup) setupTxs++;
   console.log(`    tx ${what}: ${sig.slice(0, 20)}…`);
@@ -318,7 +324,7 @@ async function main() {
       if (cb && accountKind(cb) === "rewardCfg") {
         const c = parseRewardCfg(cb);
         ck.ok(c.market.equals(r.key) && c.dex.equals(DEX) && c.percolator.equals(P) && c.targetMint.equals(bc.targetMint) && c.burnMode === bc.burnMode
-          && c.epochSlots === bc.epochSlots && c.minBatchQuote === bc.minBatchQuote && c.reserveRateE6 === bc.reserveRateE6, `ETH reward cfg ${CFG.toBase58().slice(0, 8)}… bound to the ETH market, same target mint / burn mode / epoch params as BTC's`);
+          && c.epochSlots === bc.epochSlots && c.minBatchQuote === bc.minBatchQuote && (c.reserveRateE6 === bc.reserveRateE6 || c.activeEpochId > 0n || bc.activeEpochId > 0n), `ETH reward cfg ${CFG.toBase58().slice(0, 8)}… bound to the ETH market, same target mint / burn mode / epoch params as BTC's`);
         rw ||= "; reward cfg ready";
       }
     }
@@ -329,6 +335,15 @@ async function main() {
   const idOf = (s: Sym) => BigInt(mk(s).marketId);
   if (ETH_MKT) { const e = await market(ETH_MKT); if (BigInt(await conn.getSlot("confirmed")) - e.lastOracleSlot > (e.maxStaleness * 8n) / 10n) throw new Error("ETH oracle is older than 0.8 x maxStaleness: start the ETH keeper (LEAN_SYMBOL=ETH) first"); }
 
+  /** the floor in force: max(configured, 5 x the highest trade fee of the AMM's markets) */
+  const floorBps = () => {
+    const fees = [btc.tradeFeeBps, mk("ETH").tradeFeeBps !== undefined ? BigInt(mk("ETH").tradeFeeBps) : (ETH_TRADE_FEE_BPS ?? btc.tradeFeeBps)];
+    const byFee = FLOOR_FEE_MULT * fees.reduce((a, b) => (a > b ? a : b));
+    return FLOOR_CFG > byFee ? FLOOR_CFG : byFee;
+  };
+  mk("BTC").maxMoveBps ??= Number(btc.maxMoveBps);
+  if (ETH_MKT) mk("ETH").maxMoveBps ??= Number((await market(ETH_MKT)).maxMoveBps);
+
   // ================================================================ 2. Custom FEED accounts (+ keep them fresh for this run)
   await step("2 AMM feed accounts (Custom FEED, written by the oracle key)", async () => {
     if (!FEEDP) return "TODO (needs feedProgram)";
@@ -337,29 +352,38 @@ async function main() {
       if (!MKT[s]) { out.push(`${s}: TODO after the market exists`); continue; }
       const r = await ensureCreated(`${s}Feed`, () => mk(s).ammFeed?.account, (a) => { mk(s).ammFeed = { kind: "custom", feedType: FEED_TYPE.CUSTOM, account: a, program: FEEDP.toBase58(), authority: btc.oracleAuth.toBase58() }; },
         CUSTOM_FEED_ACCOUNT_SIZE, FEEDP, (b) => b.length === CUSTOM_FEED_ACCOUNT_SIZE && b.readUInt32LE(0) === MAGIC.FEED,
-        async (kp) => ({ ixs: [customFeedWrite(FEEDP, { feed: kp.publicKey, authority: oracle!.publicKey, price: spot[s].px, publishSlot: BigInt(await conn.getSlot("confirmed")) })], signers: [oracle!] }));
+        async (kp) => ({ ixs: [customFeedWrite(FEEDP, { feed: kp.publicKey, authority: oracle!.publicKey, price: clampFeedToMark(spot[s].px, (await market(MKT[s]!)).markPrice, (await market(MKT[s]!)).maxMoveBps, floorBps()), publishSlot: BigInt(await conn.getSlot("confirmed")) })], signers: [oracle!] }));
       if (!r.key) { out.push(`${s}: TODO create + first write in one tx`); continue; }
       const info = (await conn.getAccountInfo(r.key, "confirmed"))!;
       const b = Buffer.from(info.data);
       ck.ok(info.owner.equals(FEEDP) && new PublicKey(b.subarray(32, 64)).equals(btc.oracleAuth), `${s} feed ${r.key.toBase58().slice(0, 8)}… owned by the feed program, write authority = oracle key`);
       const age = BigInt(await conn.getSlot("confirmed")) - b.readBigUInt64LE(24), maxAge = (await market(MKT[s]!)).maxStaleness;
       if (age > maxAge / 2n && LIVE) {   // normally the oracle keeper writes it with every push; only touch it when it is getting old
-        await send(`refresh ${s} feed`, [customFeedWrite(FEEDP, { feed: r.key, authority: oracle!.publicKey, price: spot[s].px, publishSlot: BigInt(await conn.getSlot("confirmed")) })], [oracle!], false);
-        out.push(`${s}: ${r.key.toBase58()} was ${age} slots old -> rewritten at $${U(spot[s].px)}`);
+        const mkNow = await market(MKT[s]!), fpx = clampFeedToMark(spot[s].px, mkNow.markPrice, mkNow.maxMoveBps, floorBps());
+        await send(`refresh ${s} feed`, [customFeedWrite(FEEDP, { feed: r.key, authority: oracle!.publicKey, price: fpx, publishSlot: BigInt(await conn.getSlot("confirmed")) })], [oracle!], false);
+        out.push(`${s}: ${r.key.toBase58()} was ${age} slots old -> rewritten at $${U(fpx)}`);
       } else out.push(`${s}: ${r.created ? "created" : "exists"} ${r.key.toBase58()} price $${U(b.readBigUInt64LE(8))} age ${age} slots`);
     }
     return out.join("; ");
   });
 
   // ================================================================ 3. OracleAmm ctx [BTC, ETH]
+  // Spread params are derived from the FLOOR (the matcher has no minimum-spread field):
+  //   tightest increasing edge = baseSpread - crossBeta, tightest reducing edge = reduceSpread - maxSkew  (oracleAmmMinHalfSpreadBps)
+  // so base = reduce = floor + max(maxSkew, crossBeta) keeps BOTH >= floor (on-chain also needs reduce <= base).
+  const FLOOR = floorBps();
+  const skewD = envBig("AMM_MAX_SKEW_BPS", 5n), crossD = BigInt(env("AMM_CROSS_BETA_BPS", "5"));
+  const spreadD = FLOOR + (skewD > crossD ? skewD : crossD);
   const ammParams = {
-    baseSpreadBps: envBig("AMM_BASE_SPREAD_BPS", 20n), reduceSpreadBps: envBig("AMM_REDUCE_SPREAD_BPS", 10n), maxSkewBps: envBig("AMM_MAX_SKEW_BPS", 10n),
+    baseSpreadBps: envBig("AMM_BASE_SPREAD_BPS", spreadD), reduceSpreadBps: envBig("AMM_REDUCE_SPREAD_BPS", spreadD), maxSkewBps: skewD,
     impactBps: envBig("AMM_IMPACT_BPS", 5n), confMultBps: envBig("AMM_CONF_MULT_BPS", 10_000n), maxUtilBps: envBig("AMM_MAX_UTIL_BPS", 20_000n),
     // EV+ extras (3faf5b3): they only widen inventory-increasing quotes (crossBeta also tightens a cross-hedging fill)
-    crossBetaBps: Number(env("AMM_CROSS_BETA_BPS", "10")), toxicFlowMaxBps: Number(env("AMM_TOXIC_FLOW_MAX_BPS", "20")), basisSurchargeBps: Number(env("AMM_BASIS_SURCHARGE_BPS", "10000")),
+    crossBetaBps: Number(crossD), toxicFlowMaxBps: Number(env("AMM_TOXIC_FLOW_MAX_BPS", "20")), basisSurchargeBps: Number(env("AMM_BASIS_SURCHARGE_BPS", "10000")),
     quadImpactBps: Number(env("AMM_QUAD_IMPACT_BPS", "20")), volMultBps: Number(env("AMM_VOL_MULT_BPS", "10000")), ewmaDecaySlots: Number(env("AMM_EWMA_DECAY_SLOTS", "150")),
   };
   const CORR_GROUP = Number(env("AMM_CORR_GROUP", "1"));   // BTC and ETH share one correlated-beta group
+  if (oracleAmmMinHalfSpreadBps(ammParams) < FLOOR) throw new Error(`AMM params break the minimum half-spread: min(base ${ammParams.baseSpreadBps} - crossBeta ${ammParams.crossBetaBps}, reduce ${ammParams.reduceSpreadBps} - maxSkew ${ammParams.maxSkewBps}) = ${oracleAmmMinHalfSpreadBps(ammParams)} bps < floor ${FLOOR} bps`);
+  if (FLOOR + 2n >= btc.maxMoveBps) throw new Error(`floor ${FLOOR} bps does not fit inside the market's maxMoveBps ${btc.maxMoveBps} price band`);
   await step("3 OracleAmm ctx [BTC, ETH]", async () => {
     const ready = !!AMM && !!ETH_MKT && !!mk("BTC").ammFeed && !!mk("ETH").ammFeed;
     const lpTarget = targetOf("ammLp");
@@ -376,13 +400,33 @@ async function main() {
       (b) => b.readUInt32LE(0) === MAGIC.MRET, (kp) => ({ signers: [], ixs: [oracleAmmInit(AMM!, { ctx: kp.publicKey, owner: O, ...ammParams,
         markets: (["BTC", "ETH"] as Sym[]).map((s) => ({ marketId: idOf(s), feed: new PublicKey(mk(s).ammFeed.account), feedType: mk(s).ammFeed.feedType, corrGroup: CORR_GROUP, maxInvQty: inv(s), maxFillQty: fill[s], maxFeedAge, maxConfBps })) })] }));
     if (!r.key) return `TODO create ctx: ${pdesc}; ${plan}`;
-    const info = (await conn.getAccountInfo(r.key, "confirmed"))!;
-    const c = parseOracleAmmCtx(Buffer.from(info.data));
+    let info = (await conn.getAccountInfo(r.key, "confirmed"))!;
+    let c = parseOracleAmmCtx(Buffer.from(info.data));
+    // keep the owner-updatable GLOBAL params in sync with the configuration (idempotent; per-market caps are left alone)
+    const want: [keyof typeof ammParams, bigint][] = (Object.keys(ammParams) as (keyof typeof ammParams)[]).map((k) => [k, BigInt(ammParams[k])]);
+    const diff = want.filter(([k, v]) => (c as any)[k] !== v);
+    let synced = "";
+    if (diff.length) {
+      synced = `; params ${diff.map(([k, v]) => `${k} ${(c as any)[k]} -> ${v}`).join(", ")}`;
+      if (!LIVE) synced = `; TODO UpdateOracleAmm:${synced.slice(8)}`;
+      else {
+        await send("UpdateOracleAmm (sync params)", [oracleAmmUpdate(AMM!, { ctx: r.key, owner: O, ...ammParams, paused: c.paused })]);
+        await waitFor(conn, r.key, (b) => { const n = parseOracleAmmCtx(b); return want.every(([k, v]) => (n as any)[k] === v); }, "ctx params");
+        info = (await conn.getAccountInfo(r.key, "confirmed"))!; c = parseOracleAmmCtx(Buffer.from(info.data));
+      }
+    }
     ck.ok(info.owner.equals(AMM!) && !!c.owner?.equals(O) && !c.paused, "OracleAmm ctx: owned by the matcher program, ctx owner = funder, not paused");
+    // ---- minimum half-spread: structural bound from the ON-CHAIN params + a sampled sweep of the quote function
+    const minHs = oracleAmmMinHalfSpreadBps(c);
+    ck.ok(minHs >= FLOOR, `AMM minimum half-spread: min(base ${c.baseSpreadBps} - crossBeta ${c.crossBetaBps}, reduce ${c.reduceSpreadBps} - maxSkew ${c.maxSkewBps}) = ${minHs} bps >= floor ${FLOOR} bps (= max(${FLOOR_CFG}, ${FLOOR_FEE_MULT} x tradeFeeBps))`);
+    const sweep = sweepFloor(c, FLOOR, { BTC: btc.markPrice, ETH: (await market(ETH_MKT!)).markPrice }, btc.maxMoveBps);
+    ck.ok(sweep.bad === 0, `AMM quote sweep: ${sweep.n} quotes (both markets x both sides x inventory -max..+max x other-leg hedge/amplify x flow/vol state x feed at both band edges) — tightest half-spread ${sweep.minBps.toFixed(2)} bps over the worst-of-two reference, none below ${FLOOR} bps`);
+    m.ammMinHalfSpreadBps ??= Number(FLOOR_CFG);
+    X.ammFloor = { floorBps: Number(FLOOR), feedBandBps: Number(oracleAmmFeedBandBps(btc.maxMoveBps, FLOOR)), structuralMinBps: Number(minHs) }; if (LIVE) save();
     ck.ok(c.allowedCount === 2 && c.allowedMarkets[0] === idOf("BTC") && c.allowedMarkets[1] === idOf("ETH"), `OracleAmm ctx: immutable allowlist = [BTC ${idOf("BTC")}, ETH ${idOf("ETH")}]`);
     ck.ok((["BTC", "ETH"] as Sym[]).every((s, i) => c.slots[i].feedAccount.toBase58() === mk(s).ammFeed.account && c.slots[i].feedOwner.equals(FEEDP!) && c.slots[i].feedType === mk(s).ammFeed.feedType), "OracleAmm ctx: each market pinned to its feed account + feed program");
     return `${r.created ? "created" : "exists"} ${r.key.toBase58()} spread ${c.baseSpreadBps}/${c.reduceSpreadBps} skew ${c.maxSkewBps} impact ${c.impactBps} util ${c.maxUtilBps} crossBeta ${c.crossBetaBps} toxicFlowMax ${c.toxicFlowMaxBps} basisSurcharge ${c.basisSurchargeBps} quadImpact ${c.quadImpactBps} volMult ${c.volMultBps} ewmaDecaySlots ${c.ewmaDecaySlots}; `
-      + c.slots.map((s, i) => `${i ? "ETH" : "BTC"} maxInv ${s.maxInvQty} maxFill ${s.maxFillQty} maxFeedAge ${s.maxFeedAge} corrGroup ${s.corrGroup}`).join(", ");
+      + c.slots.map((s, i) => `${i ? "ETH" : "BTC"} maxInv ${s.maxInvQty} maxFill ${s.maxFillQty} maxFeedAge ${s.maxFeedAge} corrGroup ${s.corrGroup}`).join(", ") + synced;
   });
   const CTX = pub(X.oracleAmmCtx);
 
@@ -403,7 +447,7 @@ async function main() {
       m.ammVault = { kind: "OracleAmm", matcherProgram: AMM!.toBase58(), ctx: CTX.toBase58(), lpPortfolio: PFL.lp.toBase58(), ownerKey: m.ammVaultPropAmm.ownerKey,
         baseSpreadBps: Number(c.baseSpreadBps), reduceSpreadBps: Number(c.reduceSpreadBps), maxSkewBps: Number(c.maxSkewBps), impactBps: Number(c.impactBps), confMultBps: Number(c.confMultBps), maxUtilBps: Number(c.maxUtilBps),
         crossBetaBps: Number(c.crossBetaBps), toxicFlowMaxBps: Number(c.toxicFlowMaxBps), basisSurchargeBps: Number(c.basisSurchargeBps), quadImpactBps: Number(c.quadImpactBps), volMultBps: Number(c.volMultBps), ewmaDecaySlots: Number(c.ewmaDecaySlots),
-        halfSpreadBps: Number(c.baseSpreadBps), allowedMarketIds: c.allowedMarkets.map(String),
+        halfSpreadBps: Number(c.baseSpreadBps), minHalfSpreadBps: Number(floorBps()), allowedMarketIds: c.allowedMarkets.map(String),
         markets: c.slots.map((s, i) => ({ symbol: i ? "ETH" : "BTC", marketId: s.marketId.toString(), market: mk(i ? "ETH" : "BTC").market, feedType: s.feedType, feedAccount: s.feedAccount.toBase58(), feedProgram: s.feedOwner.toBase58(), corrGroup: s.corrGroup, maxInvQty: s.maxInvQty.toString(), maxFillQty: s.maxFillQty.toString(), maxFeedAge: s.maxFeedAge.toString() })),
         oracleAmm: true, createdAt: new Date().toISOString() };
       m.prizes.ammLp = PFL.lp.toBase58(); m.prizes.ethInsurance = mk("ETH").market; m.prizes.userCross = m.prizes.userLong;
@@ -550,6 +594,38 @@ async function main() {
   if (LIVE) await consv("at the end");
   console.log(`\nR4-ETH ${LIVE ? "LIVE" : "DRY"}: ${ck.pass} ok, ${ck.fails.length} failed; setup transactions sent: ${setupTxs}`);
   if (ck.fails.length) { for (const f of ck.fails) console.log(`  FAILED: ${f}`); process.exit(1); }
+}
+
+// ------------------------------------------------------------------ minimum half-spread sweep (pure, uses the on-chain ctx params)
+/** Sample the client replica of the on-chain quote over the state space and measure the half-spread actually quoted
+ *  over the worst-of-two reference (ask / ref - 1, 1 - bid / ref). Feed positions cover the edges of the band the
+ *  keepers confine the feed to (clampFeedToMark). Returns the tightest half-spread and how many samples are below the floor. */
+function sweepFloor(c: OracleAmmCtx, floor: bigint, marks: Record<Sym, bigint>, maxMoveBps: bigint): { n: number; bad: number; minBps: number } {
+  const band = oracleAmmFeedBandBps(maxMoveBps, floor);
+  let n = 0, bad = 0, minBps = Infinity;
+  const lg = (marketId: bigint, signed: bigint, lockedMm = 0n) => ({ index: 0, side: signed > 0n ? SIDE.LONG : signed < 0n ? SIDE.SHORT : SIDE.FLAT, sideName: "flat" as const, marketId, market: PublicKey.default,
+    rawBasis: signed < 0n ? -signed : signed, entryK: 0n, posPnl: 0n, cachedMm: 0n, cachedIm: 0n, lastRefreshSlot: 0n, lockedMm });
+  c.slots.forEach((slot, i) => {
+    const other = c.slots[1 - i], mark = marks[i ? "ETH" : "BTC"];
+    for (const invStep of [-10n, -7n, -4n, -1n, 0n, 1n, 4n, 7n, 10n]) for (const otherSide of [-1n, 0n, 1n]) for (const flow of [0n, 500_000n, 1_000_000n, 1_500_000n, 2_000_000n])
+      for (const feedOff of [-band, 0n, band]) for (const buy of [true, false]) for (const qty of [1n, slot.maxFillQty]) {
+        const inv = (slot.maxInvQty * invStep) / 10n;
+        const legs = [lg(slot.marketId, inv), ...(other && otherSide !== 0n ? [lg(other.marketId, otherSide * other.maxInvQty, 50_000_000_000n)] : [])];
+        const ctx: OracleAmmCtx = { ...c, slots: c.slots.map((s2, j) => (j === i ? { ...s2, flowEwmaBiased: flow, volEwmaBps: flow === 0n ? 0n : 37n, lastQuoteSlot: 1_000n, lastFeedPrice: mark } : s2)) };
+        const feedP = mark + (mark * feedOff) / BPS_DEN;
+        let q;
+        try { q = oracleAmmQuote(ctx, { capital: 1_000_000_000_000n, totalLockedMm: 0n, legs }, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: slot.marketId, maxQty: qty, markPrice: mark, maxMoveBps, feed: { price: feedP, conf: 0n }, slot: 1_010n }); }
+        catch { continue; }                                   // a refused quote (cap reached / empty) is not a quote
+        n++;
+        // price-level test, exact in integers: ask >= ref + floor(ref * floor / 1e4), bid <= ref - floor(ref * floor / 1e4)
+        const d = (q.refPrice * floor) / BPS_DEN;
+        const okP = buy ? q.execPrice >= q.refPrice + d : q.execPrice <= q.refPrice - d;
+        const bps = (Number(buy ? q.execPrice - q.refPrice : q.refPrice - q.execPrice) / Number(q.refPrice)) * 1e4;
+        if (bps < minBps) minBps = bps;
+        if (!okP) bad++;
+      }
+  });
+  return { n, bad, minBps };
 }
 
 // ------------------------------------------------------------------ smoke

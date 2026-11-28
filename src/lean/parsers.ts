@@ -538,6 +538,42 @@ export function oracleAmmQuote(
   return { isBuy, isReducing, execPrice, fillQty, refPrice, skewBps, edgeBps, parts, next };
 }
 
+// ---------------------------------------------------------------- OracleAmm minimum half-spread (floor)
+/**
+ * The 3faf5b3 OracleAmm has NO explicit minimum-spread parameter. The tightest edge (bps of the worst-of-two reference)
+ * its formulas can produce is:
+ *   inventory-INCREASING fill: adjBase + skew + impact + quad + vol + toxic + basis, every addend >= 0 and
+ *     adjBase >= baseSpread - crossBeta (the cross-hedge discount, OracleAmmMatcher.lean:877-897)   -> baseSpread - crossBeta
+ *   inventory-REDUCING fill : reduceSpread - skew, skew <= maxSkew (a REBATE once skew > reduceSpread, :820-846) -> reduceSpread - maxSkew
+ * so the guaranteed floor is min(baseSpread - crossBeta, reduceSpread - maxSkew) (negative = the AMM can pay a rebate).
+ * This is a bound on the QUOTED edge; the ask is additionally capped at mark * (1 + maxMoveBps) and the bid floored at
+ * mark * (1 - maxMoveBps) (:931-941), which can only cut into the edge when the feed sits close to the edge of the mark's
+ * band — keep the feed inside `oracleAmmFeedBandBps` of the mark (see clampFeedToMark) and the cap never binds below the floor.
+ */
+export function oracleAmmMinHalfSpreadBps(p: { baseSpreadBps: bigint; reduceSpreadBps: bigint; maxSkewBps: bigint; crossBetaBps?: bigint | number }): bigint {
+  const inc = p.baseSpreadBps - BigInt(p.crossBetaBps ?? 0), red = p.reduceSpreadBps - p.maxSkewBps;
+  return inc < red ? inc : red;
+}
+/** Widest |feed - mark| (bps of mark) at which the maxMove price cap still leaves >= floorBps of edge over the
+ *  worst-of-two reference: maxMoveBps - floorBps - 2 (2 bps of slack for the multiplicative rounding). <= 0 = feed must equal mark. */
+export function oracleAmmFeedBandBps(maxMoveBps: bigint, floorBps: bigint): bigint {
+  const d = maxMoveBps - floorBps - 2n;
+  return d > 0n ? d : 0n;
+}
+/**
+ * The price an operator should WRITE to the OracleAmm's Custom FEED: the live spot, clamped into
+ * mark * (1 +/- oracleAmmFeedBandBps). Inside the band the AMM prices off max/min(mark, spot) as usual; beyond it (a
+ * move the clamped oracle has not caught up with yet) the feed stops short so that
+ *   ask >= ref * (1 + floor)  and  ask <= mark * (1 + maxMove)   can both hold  (ref = max(mark, feed) <= mark * (1 + band)),
+ * i.e. the quoted half-spread over the reference never drops below the floor because of the band cap.
+ * `mark` must be the mark the market will have when the feed is read — write the feed in the SAME transaction as UpdateOracle.
+ */
+export function clampFeedToMark(spot: bigint, mark: bigint, maxMoveBps: bigint, floorBps: bigint): bigint {
+  const d = (mark * oracleAmmFeedBandBps(maxMoveBps, floorBps)) / BPS_DEN;
+  const hi = mark + d, lo = mark > d ? mark - d : 1n;
+  return spot > hi ? hi : spot < lo ? lo : spot;
+}
+
 // ---------------------------------------------------------------- reward module (RewardModule.lean:78-128)
 export interface RewardCfg {
   pdaBump: number; burnMode: number; quoteDecimals: number; targetDecimals: number;

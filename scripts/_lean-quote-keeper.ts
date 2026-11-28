@@ -25,7 +25,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import {
-  QuoteKeeper, maskSecrets, coinbaseSource, krakenSource, backoffSource, assertDevnet, customFeedWrite, spotSanityBand, SPOT_PAIRS,
+  QuoteKeeper, maskSecrets, clampFeedToMark, coinbaseSource, krakenSource, backoffSource, assertDevnet, customFeedWrite, spotSanityBand, SPOT_PAIRS,
   DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, type SpotSource,
 } from "../src/lean/index.js";
 
@@ -81,6 +81,8 @@ async function main() {
   const oracleAuth: string | undefined = entry.oracleAuth ?? mani.oracleAuth;
   const feed = entry.ammFeed?.kind === "custom" ? { account: new PublicKey(entry.ammFeed.account), program: new PublicKey(entry.ammFeed.program) } : null;
   const programId = new PublicKey(mani.percolator);
+  const ammFloorBps = BigInt(process.env.AMM_MIN_HALF_SPREAD_BPS ?? mani.ammVault?.minHalfSpreadBps ?? 20);
+  const feedMaxMoveBps = BigInt(entry.maxMoveBps ?? mani.maxMoveBps ?? 100);
   const base = path.join(os.tmpdir(), `lean-quote-keeper-${market.toBase58()}`);
   const lockFile = process.env.LOCK_FILE ?? `${base}.lock`;
   const healthFile = process.env.HEALTH_FILE ?? `${base}.health.json`;
@@ -153,7 +155,8 @@ async function main() {
 
   const release = acquireLock(lockFile);
   const extraInstructions = feed && oracle
-    ? (p: { price: bigint; spot: bigint; slot: bigint }) => [customFeedWrite(feed.program, { feed: feed.account, authority: oracle!.publicKey, price: p.spot, publishSlot: p.slot })]
+    ? (p: { price: bigint; spot: bigint; slot: bigint }) => [customFeedWrite(feed.program, { feed: feed.account, authority: oracle!.publicKey,
+        price: clampFeedToMark(p.spot, p.price, feedMaxMoveBps, ammFloorBps), publishSlot: p.slot })]   // spot, kept inside the band around the PUSHED mark that preserves the AMM's minimum half-spread
     : undefined;
   const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, config: cfg, log });
   const ac = new AbortController();
