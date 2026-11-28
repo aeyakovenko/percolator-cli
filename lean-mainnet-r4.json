@@ -36,8 +36,9 @@
   "launchCommit": "9b45ad1",
   "ammVault": {
     "kind": "OracleAmm",
+    "layout": "b8208ca",
     "matcherProgram": "D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7",
-    "ctx": "FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36",
+    "ctx": "9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ",
     "lpPortfolio": "FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ",
     "ownerKey": "funder/id.json",
     "baseSpreadBps": 25,
@@ -54,6 +55,8 @@
     "ewmaDecaySlots": 150,
     "halfSpreadBps": 25,
     "minHalfSpreadBps": 20,
+    "feeOnTop": true,
+    "feedBandFloorBps": 22,
     "allowedMarketIds": [
       "1",
       "6"
@@ -67,9 +70,10 @@
         "feedAccount": "C1XxHfxBp4szTSmoqm5FEggjj122fRCK8Bg2eQCNGzig",
         "feedProgram": "GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX",
         "corrGroup": 1,
+        "tradeFeeBps": 2,
         "maxInvQty": "1345",
         "maxFillQty": "200",
-        "maxFeedAge": "9000"
+        "maxFeedAge": "150"
       },
       {
         "symbol": "ETH",
@@ -79,13 +83,17 @@
         "feedAccount": "8AgGz8bZUrNetkJcZajnBFLRvF8Ur2F2kbuYAhgPszzS",
         "feedProgram": "GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX",
         "corrGroup": 1,
+        "tradeFeeBps": 2,
         "maxInvQty": "48537",
         "maxFillQty": "7200",
-        "maxFeedAge": "9000"
+        "maxFeedAge": "150"
       }
     ],
     "oracleAmm": true,
-    "createdAt": "2026-11-28T23:01:25.487Z"
+    "createdAt": "2026-11-28T23:49:34.377Z",
+    "previousCtx": "FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36",
+    "previousMatcherProgram": "D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7",
+    "previousLayout": "3faf5b3"
   },
   "oracleAmmMatcher": "D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7",
   "feedProgram": "GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX",
@@ -203,5 +211,12 @@
       "1"
     ],
     "createdAt": "2026-11-28T18:32:59.294Z"
+  },
+  "ammMigration": {
+    "pending": {},
+    "startedAt": "2026-11-28T23:49:33.073Z",
+    "newCtx": "9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ",
+    "previousCtx": "FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36",
+    "completedAt": "2026-11-28T23:49:34.377Z"
   }
 }

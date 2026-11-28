@@ -181,7 +181,7 @@ violating conservation (`V == SPL == C + I + R + S + totalRewards`) on mainnet.
 |---|---|
 | percolator | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` |
 | reward_module | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` |
-| oracle_amm_matcher (multi-market AMM, `3faf5b3`) | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` |
+| oracle_amm_matcher (multi-market AMM, `b8208ca`) | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` |
 | feed program (operator price feeds for the AMM) | `GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX` |
 | DEX | `6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn` |
 | Collateral | USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
@@ -191,7 +191,7 @@ violating conservation (`V == SPL == C + I + R + S + totalRewards`) on mainnet.
 | **Prize 2 — ETH insurance** | **$84.138** — market ETH/USD insurance pot (receipt `H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF`) |
 | **Prize 3 — vault portfolio** | **$84.138** loose collateral — `4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7` |
 | **Prize 4 — user cross position** | **$84.138** — **long 0.003 BTC + short 0.1 ETH**, cross-margined in one portfolio — `9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh` |
-| **Prize 5 — AMM vault** | **$84.138** — one shared LP portfolio quoting **both** markets — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36` |
+| **Prize 5 — AMM vault** | **$84.138** — one shared LP portfolio quoting **both** markets — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ` |
 
 Also in [`lean-mainnet-r4.json`](lean-mainnet-r4.json) (`markets.BTC`, `markets.ETH`, `ammVault`). The user's
 counterparty (short BTC / long ETH, `Afz1UwaeMBDCJzbm1aTXpvjVbDTo9r2Y76ae4MRnVbb1`) is ours too, but not a prize.
@@ -199,17 +199,21 @@ counterparty (short BTC / long ETH, `Afz1UwaeMBDCJzbm1aTXpvjVbDTo9r2Y76ae4MRnVbb
 **Fees.** Both markets charge a **2 bps** trade fee (per side), **100% routed to a wSOL buy-and-burn** reward module —
 one auction per market (permissionless `StartEpoch`/`SubmitBid`/`SettleEpoch`/`ClaimQuote`).
 
-**The AMM vault** (`OracleAmmMatcher`, `3faf5b3`) quotes both markets from one shared LP portfolio, always on, single
+**The AMM vault** (`OracleAmmMatcher`, `b8208ca`) quotes both markets from one shared LP portfolio, always on, single
 signature for the taker. Its price is the worse of the market mark and a per-market price feed, plus a dynamic spread:
 base 25 bps, inventory skew (≤ 5 bps), size impact (linear + quadratic), a volatility and a toxic-flow (VPIN-style)
-surcharge, a mark/feed basis surcharge, and a BTC/ETH cross-hedge discount (≤ 5 bps). Every quote is **at least 20 bps
-from the reference on both sides** — wider than the fee — at any inventory. Per-fill size caps: 0.0002 BTC / 0.0072 ETH.
+surcharge, a mark/feed basis surcharge, a BTC/ETH cross-hedge discount (≤ 5 bps), and — since `b8208ca` — **the market's
+trade fee on top** of inventory-increasing fills. Every quote is **at least 20 bps from the reference on both sides, net
+of the fee the vault pays**, at any inventory. The toxic-flow state only moves with the vault's real (authenticated)
+inventory changes, so calling the quote instruction directly can't spoof it. Per-fill size caps: 0.0002 BTC / 0.0072 ETH.
 One leg per `TradeWithMatcher`; a BTC+ETH pair trade = two instructions in one transaction (`oracleAmmTradeFresh`).
+**The vault fails closed:** its price feeds expire after 150 slots (~60 s); if they aren't refreshed, every fill is
+rejected (`300 feedStale`) rather than quoted at a stale price.
 
 **Oracles.** Both markets are operator-pushed by price-watching keepers (`scripts/_lean-quote-keeper.ts`, `LEAN_SYMBOL=BTC|ETH`):
-Coinbase + Kraken cross-checked every 2 s, push on a ≥ 10 bps move plus a liveness heartbeat, and the AMM price feed is
-written **in the same transaction** as every oracle push. 5-minute cron keepers are the backup. Each push also steps
-the built-in funding.
+Coinbase + Kraken cross-checked every 2 s. The market oracle is pushed on a ≥ 10 bps move plus a liveness heartbeat (each push
+also steps the built-in funding); the AMM price feed is written **only when the price moves ≥ 3 bps**, plus a heartbeat
+before it would expire. 5-minute cron keepers back up the market oracles.
 
 **How to play:** point the `percolator-cli/lean` client (pull the latest — see the client-update note above) at a
 mainnet RPC + `LEAN_MAINNET`, create a portfolio, deposit USDC, trade each other or against the AMM vault with
