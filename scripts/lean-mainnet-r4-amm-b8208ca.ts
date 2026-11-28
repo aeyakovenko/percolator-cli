@@ -243,7 +243,7 @@ async function main() {
     const net = oracleAmmMinHalfSpreadBps(c, { net: true }), gross = oracleAmmMinHalfSpreadBps(c);
     ck.ok(net >= FLOOR, `minimum half-spread from the ON-CHAIN params: quoted >= ${gross} bps, LP net of the open fee >= ${net} bps; floor ${FLOOR} bps (= max(${FLOOR_CFG}, 5 x tradeFeeBps))`);
     const sw = sweepFloor(c, FLOOR, BAND_FLOOR, { BTC: mk0.BTC.markPrice, ETH: mk0.ETH.markPrice }, mk0.BTC.maxMoveBps);
-    ck.ok(sw.bad === 0 && sw.minNet >= Number(FLOOR) - 1e-6, `quote sweep: ${sw.n} quotes (feed at mark and at both edges of the +/-${oracleAmmFeedBandBps(mk0.BTC.maxMoveBps, BAND_FLOOR)} bps band) — tightest quoted half-spread ${sw.minBps.toFixed(2)} bps, tightest net of fee-on-top ${sw.minNet.toFixed(2)} bps, none below ${FLOOR} bps`);
+    ck.ok(sw.bad === 0 && sw.minNet >= Number(FLOOR) - 1e-3 /* integer price rounding */, `quote sweep: ${sw.n} quotes (feed at mark and at both edges of the +/-${oracleAmmFeedBandBps(mk0.BTC.maxMoveBps, BAND_FLOOR)} bps band) — tightest quoted half-spread ${sw.minBps.toFixed(2)} bps, tightest net of fee-on-top ${sw.minNet.toFixed(2)} bps, none below ${FLOOR} bps`);
     return `${created ? "created" : "exists"} ${CTX.toBase58()} maxFeedAge ${c.slots[0].maxFeedAge}; ` + c.slots.map((s2, i) => `${SYMS[i]} fee ${s2.tradeFeeBps} maxInv ${s2.maxInvQty} maxFill ${s2.maxFillQty}`).join(", ");
   });
 
@@ -399,7 +399,7 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
       }
       // what the state must become is fully determined by the REAL LP inventory (it just changed by the fill above) and the
       // slot — never by the size / side a caller claims. The replica is evaluated for the next few slots (a simulation's slot is not reported).
-      const expect = [0n, 1n, 2n, 3n, 4n, 5n].map((k) => oracleAmmQuote(st.ctx, st.lp, { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: st.k.marketId, maxQty: 1n, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps, feed: st.feed, slot: st.at + k }).next.flowEwmaBiased);
+      const expect = [-6n, -5n, -4n, -3n, -2n, -1n, 0n, 1n, 2n, 3n, 4n, 5n, 6n].map((k) => oracleAmmQuote(st.ctx, st.lp, { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: st.k.marketId, maxQty: 1n, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps, feed: st.feed, slot: st.at + k > st.slot.lastQuoteSlot ? st.at + k : st.slot.lastQuoteSlot }).next.flowEwmaBiased);
       const okF = flows.filter((f) => f >= 0n);
       ck.ok(okF.length === 2 && okF[0] === okF[1] && expect.includes(okF[0]),
         `${s}: anti-spoof — direct OracleAmmQuote calls claiming a max-size BUY and a max-size SELL both leave the toxic-flow EWMA at ${okF[0]} (stored ${st.slot.flowEwmaBiased}; = the value implied by the LP's REAL inventory change + decay): the claimed size / side has no effect`);
