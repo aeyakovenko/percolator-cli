@@ -1,0 +1,33 @@
+mainnet percolator EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB: 34 accounts @~slot 475493762; programdata 4CY94Z1nQZvTxuiHhTSXJyjPoF7uGMfWEcVkruhKkae6 160045 B (max program len 160000 B; candidate 8774e86 = 91104 B)
+  portfolio 12rWFEcEHHYCUqYeBjpVFBmUVaKqgTrt7eC8hNfbDXhS owner=7vMP8KnM… capital=$0.000000 locked=$0.000000 legs=-
+  portfolio GFSu8cfZTjsqTsDxduZ3xw4Vh9DKnPPtUvLRmQf5o1Z owner=9ytZ6Y4c… capital=$0.000000 locked=$0.000000 legs=-
+  portfolio giqJtk7J4YbYsmjemJwdwvhWSoN8kwP23rNc7v8xn2c owner=m2G8w8GR… capital=$0.000000 locked=$0.000000 legs=-
+  portfolio 2SdpZgReV4q84BzFhV5pYKGSxVwVYAMsnCw2BPyyPg3f owner=5XwPjdb6… capital=$0.000000 locked=$0.000000 legs=-
+  market 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp id=1 Active byte5=0 mark=$60267.877500 oracleAge=1158 insurance=$84.138000 insFronted=0 realizedPool=1815302 totalPosPnl=3692042 oiL/S=3800/3800 rawL/S=3800/3800 adlL/S=1000000000/1000000000 rewardBps=10000 rewardAccrued=$0.244988 funding={"baseIntE6":100,"deadbandE6":500,"maxFund8hBps":100,"decaySlots":1440} lastRampSlot=0
+  market 4JxEkrwXjrwCb3B7WzxpHbzMbXzPyEVR6iyFZAkz59H7 id=4 Active byte5=0 mark=$59288.872500 oracleAge=411403 insurance=$0.007116 insFronted=0 realizedPool=0 totalPosPnl=0 oiL/S=0/0 rawL/S=0/0 adlL/S=1000000000/1000000000 rewardBps=0 rewardAccrued=$0.000000 funding={"baseIntE6":100,"deadbandE6":500,"maxFund8hBps":100,"decaySlots":1440} lastRampSlot=0
+  portfolio 4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7 owner=A3Mu2nQd… capital=$84.138000 locked=$0.000000 legs=-
+  portfolio 5F6xLtgs5bC2u4PBJAeSjBryRRyx6jctzieuu5QcMhPw owner=7vMP8KnM… capital=$0.000000 locked=$0.000000 legs=-
+  market 6QZX6hPquTFcb9Z96pZ416zstmVzVbUbD4RegZi2xntL id=2 Active byte5=0 mark=$59279.832500 oracleAge=417831 insurance=$0.000000 insFronted=0 realizedPool=0 totalPosPnl=0 oiL/S=0/0 rawL/S=0/0 adlL/S=1000000000/1000000000 rewardBps=0 rewardAccrued=$0.000000 funding={"baseIntE6":100,"deadbandE6":500,"maxFund8hBps":100,"decaySlots":1440} lastRampSlot=0
+  dex 6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn V=$500.705352 C=$329.291180 I=$168.302088 R=$2.749012 S=$0.000000 Rew=$0.363072 sumOK=true
+  market 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16 id=6 Active byte5=0 mark=$1663.710000 oracleAge=1845 insurance=$84.138000 insFronted=0 realizedPool=933708 totalPosPnl=79075 oiL/S=100000/100000 rawL/S=100000/100000 adlL/S=1000000000/1000000000 rewardBps=10000 rewardAccrued=$0.118084 funding={"baseIntE6":100,"deadbandE6":500,"maxFund8hBps":100,"decaySlots":1440} lastRampSlot=0
+  portfolio 7uCHtLGWXp4C17E5QpbdDmXDCSsnyBsqfaWbJgtLtNH6 owner=ENmSgWCP… capital=$0.000000 locked=$0.000000 legs=flat:0@mkt1(pnl 1102922)
+  market 81qkgF9xZNgQzw6HFiub1UjPNvZZ1GCJA7cpR3juT5Ne id=5 Active byte5=0 mark=$51417.179835 oracleAge=408917 insurance=$0.011858 insFronted=0 realizedPool=1 totalPosPnl=0 oiL/S=0/0 rawL/S=0/0 adlL/S=1000000000/1000000000 rewardBps=0 rewardAccrued=$0.000000 funding={"baseIntE6":100,"deadbandE6":500,"maxFund8hBps":100,"decaySlots":1440} lastRampSlot=0
+  portfolio 8xPkKhNPXMQU4Lafj3jbv85xFiqA1WKdTDKUeK1DqdGj owner=2LsNnvBx… capital=$0.000000 locked=$0.000000 legs=-
+  insReceipt 9LzCRhTBJX4dWydKXE9qiXPzn6W6Hu81X1nckj2nvmeJ owner=A3Mu2nQd… market=4EWHoCLw… shares=84138000 bytes4..7=29695685
+  portfolio 9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh owner=A3Mu2nQd… margin 241% of IM capital=$62.398843 locked=$20.704891 legs=long:3000@mkt1(pnl 1415676),short:100000@mkt6(pnl 0)
+  portfolio 9zAPgfmSMkk19zAVTzYScPH8cysuFzBdbBt9yjRAoepw owner=2gZFzbTS… capital=$0.000000 locked=$0.000000 legs=-
+  portfolio Afz1UwaeMBDCJzbm1aTXpvjVbDTo9r2Y76ae4MRnVbb1 owner=A3Mu2nQd… margin 147% of IM capital=$29.734358 locked=$20.571492 legs=short:3000@mkt1(pnl 1020147),long:100000@mkt6(pnl 0)
+  portfolio ApMiN8UVGVXH47EArfXoFuk4rujPpJCpj4mKFZRufjWH owner=Ao1EViYV… capital=$0.000000 locked=$0.000000 legs=-
+  portfolio DYqcvMuAYDEV7BCrQUkbp7TGrPkFDdBjAgH1PQt5jrXJ owner=FEJVyRrS… capital=$0.000000 locked=$0.000000 legs=-
+  portfolio Dwin13XcZAT2weJ6weYFfWnmjCMnF1nr91bu8gyARX4E owner=mL4pU2gW… capital=$0.000000 locked=$0.000000 legs=-
+  portfolio EXv7RhZwxX2c2m66wLd9epSKkRVX3Xv7NX4W16o2HJMN owner=7vMP8KnM… capital=$0.000000 locked=$0.000000 legs=-
+  portfolio FQMSsrTni4XCPbtGtX1oXVpwLvdZX9f4FP3Kbg5SMzSp owner=5kHuDst9… capital=$0.000000 locked=$0.000000 legs=flat:0@mkt6(pnl 79075)
+  portfolio FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ owner=A3Mu2nQd… margin 1789% of IM capital=$83.025017 locked=$2.881016 legs=long:800@mkt1(pnl 153297) [matcher-bound]
+  portfolio GmC4tktqNKWyEmnis5SuGitHaVL5iSAk1dKywE58wgVn owner=FEJVyRrS… margin 251% of IM capital=$9.045166 locked=$2.841069 legs=short:800@mkt1(pnl 0)
+  portfolio Gsy3cjzZEnBttde5tGSruhh2HJfoei51W4wqNVCrYKGn owner=AG3Y3nwT… capital=$0.951328 locked=$0.000000 legs=-
+  insReceipt H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF owner=A3Mu2nQd… market=74R9JRiA… shares=84138000 bytes4..7=29695684
+  portfolio H8vWwJJWE7hEipBAnWhoupawFiEgnBSNPdHhCjiVsgfD owner=7vMP8KnM… capital=$0.000000 locked=$0.000000 legs=- [matcher-bound]
+  portfolio HDrUv5Fc91XjWn6AZPkwaYmFAducF5wPkxfUbkfHABAQ owner=2xmWCSAD… capital=$13.000000 locked=$0.000000 legs=-
+  market Hp2YuERw16LPSetg6eKGr1BDSxsKEQx5HnE52P55YegJ id=3 Active byte5=0 mark=$50474.274058 oracleAge=414871 insurance=$0.007114 insFronted=0 realizedPool=1 totalPosPnl=0 oiL/S=0/0 rawL/S=0/0 adlL/S=1000000000/1000000000 rewardBps=0 rewardAccrued=$0.000000 funding={"baseIntE6":100,"deadbandE6":500,"maxFund8hBps":100,"decaySlots":1440} lastRampSlot=475078891
+markets 6, portfolios 21 (non-flat 4, multi-leg 2, matcher-bound 2, below IM by stored margins 0), other accounts 4
+MAINNET SCAN: no account carries an invalid value in the re-purposed padding (Market byte 5 / Leg byte 3 / InsReceipt bytes 4..7)

@@ -1,0 +1,21 @@
+=== 1-dry
+R4-ETH DRY: 0 ok, 0 failed; setup transactions sent: 0
+=== 2-live1
+R4-ETH LIVE: 62 ok, 0 failed; setup transactions sent: 18
+=== 3-crank-btc
+cranked BTC +feed: mark $60368.16 -> $60360.07 (target $60360.07, age 345, step 8087500/603681625 maxMoveBps=100) 37JQTS4FXc7B…
+=== 3-crank-eth
+cranked ETH +feed: mark $1665.72 -> $1665.67 (target $1665.67, age 211, step 50000/16657250 maxMoveBps=100) 5jh4yoqjR8X5…
+=== 4-live2
+R4-ETH LIVE: 59 ok, 0 failed; setup transactions sent: 0
+=== 5-floor
+FLOOR TEST: 8 ok, 0 failed
+=== 6-probes
+PROBES: 9 ok, 0 failed
+=== 7-reward-eth
+[reward-bid] our epoch #1: Q=$4.129826 Bvirt=4129826 -> bid 0.011253 wSOL, expect claim $3.0211 burn $0.8111 (32 slots left)
+    (exit 130)
+=== 8-monitor
+20:16:45 [CHANGE] BTC ins=$84.138 status=Active mark=$60360.075 oi=3100/3100 | ETH ins=$84.138 status=Active mark=$1665.675 oi=100000/100000 | vaultPfl=$84.138 | userCross=$84.113649 | ammLp=$86.110996 | amm=INVALID feed
+R4-ETH LIVE: 62 ok, 0 failed; setup transactions sent: 18
+R4-ETH LIVE: 59 ok, 0 failed; setup transactions sent: 0

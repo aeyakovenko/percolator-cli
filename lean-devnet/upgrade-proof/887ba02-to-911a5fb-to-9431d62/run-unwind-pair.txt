@@ -1,0 +1,19 @@
+=== upgrade-proof UNWIND stage "pair" on E624ESap5Mj843TSQWSXqwMvqg8vJ2s21QLqxrY2D11z ===
+    userLong: capital $11.861284 locked $10.855722 legs [long 3000@m1 pnl 0]
+    cpty short: capital $14.108042 locked $10.855722 legs [short 3000@m1 pnl 246757]
+  OK   fee routing on a funded market with rewardBps 0 (MKT2): trade fee +$0.006076 went to protocol SURPLUS, insurance +$0.000000 (887ba02 sent it to insurance)
+  OK   prize-3 portfolio is now MULTI-LEG (MKT1 + MKT2)
+  OK   prize pair MKT2: closed 100000 (long 100000->0, short 100000->0) [5 ixs, 7515 CU]
+  OK   prize-3 long / counterparty short: closed 3000 (long 3000->0, short 3000->0) [3 ixs, 5448 CU]
+  OK   after closing the prize pair: conservation @slot 527704897 V=$117.401475 C=$81.250452 I=$35.070000 R=$0.000007 S=$0.006076 Rew=$1.074940 
+  OK   userLong (prize 3): withdrew ALL free capital $22.535226 to the owner's token account
+  OK   userLong (prize 3): portfolio closed (CloseAccount, rent returned)
+  OK   counterparty short: withdrew ALL free capital $25.386224 to the owner's token account
+  OK   counterparty short: portfolio closed (CloseAccount, rent returned)
+  OK   vault portfolio (prize 2): withdrew ALL free capital $23.000000 to the owner's token account
+  OK   vault portfolio (prize 2): portfolio closed (CloseAccount, rent returned)
+    prize-3 $22.535226 of $23, counterparty $25.386224 of $25 (sum $47.921450 of $48), prize-2 $23.000000 of $23
+  OK   prize-2 loose collateral withdrawn in full: $23.000000
+  OK   after draining the prize portfolios: conservation @slot 527704930 V=$46.480025 C=$10.329002 I=$35.070000 R=$0.000007 S=$0.006076 Rew=$1.074940 
+
+UNWIND pair: 13 ok, 0 failed
