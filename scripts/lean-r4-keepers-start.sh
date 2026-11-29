@@ -8,6 +8,8 @@
 # rewrites whenever the vault's spread params change. Export FEED_BAND_FLOOR_BPS only to pre-arm a keeper BEFORE a
 # change that RAISES the floor. HALF_SPREAD_BPS (default 20) only drives the keeper's stale-quote warning and
 # THRESHOLD_BPS (default 10) the mark snap; override them from the environment when the params change.
+# ORACLE_SOURCE=pyth (exported by the caller, passed through) drives the mark from real Pyth prices via the oracle_adapter:
+# see the header of scripts/_lean-quote-keeper.ts and scripts/lean-mainnet-r4-pyth.ts. Unset = Coinbase+Kraken, unchanged.
 set -u
 cd "$(dirname "$0")/.."
 if [ -n "${FEED_BAND_FLOOR_BPS:-}" ]; then export FEED_BAND_FLOOR_BPS; fi

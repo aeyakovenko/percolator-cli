@@ -29,6 +29,12 @@ export const DEFAULT_PYTH_DISAGREE_BPS = 50;
 /** a Hermes update older than this (publish_time vs wall clock) is not used */
 export const DEFAULT_PYTH_MAX_PUBLISH_AGE_SEC = 15;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** Bound an RPC call: keeper ticks are sequential, so one hung request must never outlast the staleness window. */
+function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  const timer = new Promise<never>((_, rej) => { t = setTimeout(() => rej(new Error(`${what} timed out after ${ms} ms`)), ms); });
+  return Promise.race([p, timer]).finally(() => clearTimeout(t));
+}
 const usd = (n: bigint) => (Number(n) / 1e6).toFixed(2);
 
 // ---------------------------------------------------------------- pure cross-check
@@ -86,7 +92,8 @@ export function pythCheckedSource(o: {
   const fetchLatest = o.fetchLatest ?? fetchHermesLatest;
   let latest: PythCheckedReading | null = null, lastNote = "", lastNoteMs = 0, lastFetchMs = 0;
   const stats = { reads: 0, ok: 0, rejected: 0, hermesErrors: 0, maxDevBps: 0 };
-  const note = (nowMs: number, n: string) => { if (n !== lastNote || nowMs - lastNoteMs >= 30_000) { lastNote = n; lastNoteMs = nowMs; if (n) log(n); } };
+  // one line when a failure KIND starts, then at most one every 30 s (the text carries live prices, so it changes every poll)
+  const note = (nowMs: number, kind: string, n: string) => { if (kind !== lastNote || nowMs - lastNoteMs >= 30_000) { lastNote = kind; lastNoteMs = nowMs; log(n); } };
   return {
     name: "pyth",
     stats,
@@ -99,7 +106,7 @@ export function pythCheckedSource(o: {
         fetchLatest([fid], o.hermes).catch((e) => new Error(maskPythSecrets((e as Error)?.message ?? e))),
         ...o.exchanges.map((x) => x.read(nowMs).catch(() => null)),
       ]);
-      if (h instanceof Error) { stats.hermesErrors++; latest = null; note(nowMs, `WARNING pyth source: ${h.message.slice(0, 160)}`); return null; }
+      if (h instanceof Error) { stats.hermesErrors++; latest = null; note(nowMs, "hermes", `WARNING pyth source: ${h.message.slice(0, 160)}`); return null; }
       const feed = h.update.updates.find((u) => u.feedId.equals(fid))!;
       const exchanges: Record<string, number | null> = {};
       o.exchanges.forEach((x, i) => { const r = ex[i] as SourceReading | null; exchanges[x.name] = r && nowMs - r.fetchedMs <= 10_000 ? r.price : null; });
@@ -108,7 +115,7 @@ export function pythCheckedSource(o: {
       if (check.maxDevBps > stats.maxDevBps) stats.maxDevBps = check.maxDevBps;
       if (!check.ok) {
         stats.rejected++; latest = null;
-        note(nowMs, `ALARM PYTH CROSS-CHECK FAILED: ${check.reason} -> REFUSING to post or crank (the oracle goes stale and the AMM fails closed if this persists)`);
+        note(nowMs, "check", `ALARM PYTH CROSS-CHECK FAILED: ${check.reason} -> REFUSING to post or crank (the oracle goes stale and the AMM fails closed if this persists)`);
         return null;
       }
       if (lastNote) { log(`pyth source OK again (cross-checked against ${check.used.join("+")}, max deviation ${check.maxDevBps.toFixed(1)} bps)`); lastNote = ""; }
@@ -194,10 +201,11 @@ export class PythAdapterPusher {
   private readonly log: (l: string) => void;
   private readonly now: () => number;
   private nonce = Math.floor(Math.random() * 1000);
+  private get rt() { return this.o.rpcTimeoutMs ?? 4_000; }
   private rent = new Map<number, number>();
   private async rentFor(space: number): Promise<number> {
     let v = this.rent.get(space);
-    if (v === undefined) { v = await this.o.conn.getMinimumBalanceForRentExemption(space); this.rent.set(space, v); }
+    if (v === undefined) { v = await withTimeout(this.o.conn.getMinimumBalanceForRentExemption(space), this.rt, "getMinimumBalanceForRentExemption"); this.rent.set(space, v); }
     return v;
   }
   constructor(o: PythAdapterPusherOptions) {
@@ -235,8 +243,8 @@ export class PythAdapterPusher {
 
   private async sendTx(ixs: TransactionInstruction[], signers: Keypair[], cu: number): Promise<{ sig: string; slot: number }> {
     const { conn } = this.o, payer = this.o.payer!;
-    const timeout = this.o.confirmTimeoutMs ?? 12_000, t0 = this.now();
-    const { blockhash } = await conn.getLatestBlockhash("confirmed");
+    const timeout = this.o.confirmTimeoutMs ?? 12_000, t0 = this.now(), rt = this.rt;
+    const { blockhash } = await withTimeout(conn.getLatestBlockhash("confirmed"), rt, "getLatestBlockhash");
     this.nonce = (this.nonce + 1) % 1000;
     const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: blockhash }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu + this.nonce }), ...ixs);
     const need = new Set(tx.compileMessage().accountKeys.slice(0, tx.compileMessage().header.numRequiredSignatures).map((k) => k.toBase58()));
@@ -245,11 +253,11 @@ export class PythAdapterPusher {
     tx.sign(...use);
     this.stats.txs++; this.stats.signatures += use.length;
     const raw = tx.serialize();
-    const sig = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 });
+    const sig = await withTimeout(conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }), rt, "sendTransaction");
     let lastResend = this.now();
     while (this.now() - t0 < timeout) {
       await sleep(300);
-      const st = (await conn.getSignatureStatuses([sig]).catch(() => null))?.value[0];
+      const st = (await withTimeout(conn.getSignatureStatuses([sig]), rt, "getSignatureStatuses").catch(() => null))?.value[0];
       if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)} (${sig.slice(0, 12)}…)`);
       if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return { sig, slot: st.slot };
       if (this.now() - lastResend > 2_000) { lastResend = this.now(); await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined); }
@@ -271,7 +279,7 @@ export class PythAdapterPusher {
 
     // what is on-chain right now? (the persistent price-feed account, and a scratch account stranded by a failed push)
     const scratch = this.o.payer ? await this.scratch() : null;
-    const infos = await conn.getMultipleAccountsInfo(scratch ? [this.feedAccount, scratch] : [this.feedAccount], "confirmed");
+    const infos = await withTimeout(conn.getMultipleAccountsInfo(scratch ? [this.feedAccount, scratch] : [this.feedAccount], "confirmed"), this.rt, "getMultipleAccountsInfo");
     let onchain: PriceUpdateV2 | null = null;
     try { if (infos[0]) onchain = parsePriceUpdateV2(Buffer.from(infos[0].data)); } catch { onchain = null; }
     const nowSec = BigInt(Math.floor(this.now() / 1000)), margin = BigInt(this.o.reuseMarginSec ?? 15);
@@ -296,7 +304,7 @@ export class PythAdapterPusher {
         rentLamports: await this.rentFor(ENCODED_VAA_HEADER + reading.update.vaa.length) });
       groups = g.groups; cu += g.computeUnits;
     } else groups = packInOrder(payer, stranded ? [wormholeCloseEncodedVaa({ writeAuthority: payer, encodedVaa: scratch! }), ...tail] : tail);
-    if (stranded) this.stats.strandedClosed++;
+    if (stranded) { this.stats.strandedClosed++; this.log(`closing the stranded encoded-VAA scratch account ${scratch!.toBase58()} (left by a failed push) in this push`); }
     const t0txs = this.stats.txs, t0sigs = this.stats.signatures;
     try {
       let last: { sig: string; slot: number } | null = null;
@@ -310,7 +318,7 @@ export class PythAdapterPusher {
   async sweep(): Promise<boolean> {
     if (!this.o.payer) return false;
     const scratch = await this.scratch();
-    if (!(await this.o.conn.getAccountInfo(scratch, "confirmed"))) return false;
+    if (!(await withTimeout(this.o.conn.getAccountInfo(scratch, "confirmed"), this.rt, "getAccountInfo"))) return false;
     await this.sendTx([wormholeCloseEncodedVaa({ writeAuthority: this.o.payer.publicKey, encodedVaa: scratch })], [], 30_000);
     this.stats.strandedClosed++;
     this.log(`closed stranded encoded-VAA scratch account ${scratch.toBase58()}`);

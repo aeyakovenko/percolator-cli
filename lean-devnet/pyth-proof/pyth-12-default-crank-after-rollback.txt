@@ -1,0 +1,7 @@
+cranked BTC +feed: mark $59898.49 -> $59910.35 (target $59910.35, age 75, step 11850804/598984941 maxMoveBps=100) 5SEvdwHZhywk…
+Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 0: custom program error: 0x7e. 
+Logs: 
+[
+  "Program C77j8YRZ3HaGz1HG8mzvyCNKG8W3p4mfdsPD1RnELbNj invoke [1]",
+  "Program C77j8YRZ3HaGz1HG8mzvyCNKG8W3p4mfdsPD1RnELbNj consumed 348 of 400000 compute units",

@@ -343,10 +343,12 @@ export class QuoteKeeper {
     names.forEach((n, i) => { readings[n] = reads[i]; });
     const v: SpotVerdict = this.guard.evaluate(readings, mark, nowMs);
     this.tickInfo = { mark, maxMoveBps: m.maxMoveBps, spot: v.spot, hold: v.hold, slot };
-    if (v.status !== "ok") this.bump(s.spotRejects, v.status);
-    const spotNote = `${v.status}${v.spot === null ? (v.hold !== null ? "+hold" : "+nohold") : ""}`;
+    // a keeper CONFIGURED with one source (ORACLE_SOURCE=pyth: the cross-check lives inside the source) is not degraded by "single"
+    const soleSource = this.o.sources.length === 1 && v.status === "single";
+    if (v.status !== "ok" && !soleSource) this.bump(s.spotRejects, v.status);
+    const spotNote = soleSource ? "ok" : `${v.status}${v.spot === null ? (v.hold !== null ? "+hold" : "+nohold") : ""}`;
     if (spotNote !== this.lastSpotStatus) {
-      if (v.status === "ok") { if (this.lastSpotStatus) this.log(`spot OK again (${v.used.join("+")})`); }
+      if (v.status === "ok" || soleSource) { if (this.lastSpotStatus) this.log(`spot OK again (${v.used.join("+")})`); }
       else this.log(`WARNING spot ${v.status.toUpperCase()}: ${v.detail}${v.rejected.length ? ` [${v.rejected.join("; ")}]` : ""}` +
         (v.spot === null ? (v.hold !== null ? ` -> no price pushes; liveness holds at last good spot ${usd(v.hold)}` : ` -> NOT pushing at all (${v.holdWhy}); the oracle will go stale = AMM fails closed`) : " -> single-source mode"));
       this.lastSpotStatus = spotNote;
