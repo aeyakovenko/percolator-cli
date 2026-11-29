@@ -157,7 +157,19 @@ async function post() {
 
 (async () => {
   if ((await conn.getGenesisHash()) !== GENESIS.devnet) throw new Error("refusing: not devnet");
-  if (phase === "prep") await prep(); else if (phase === "post") await post(); else throw new Error("phase: prep | post");
+  if (phase === "prep") await prep(); else if (phase === "post") await post();
+  else if (phase === "flatten") {
+    // the persistent hop taker closes its position on one market (the LP's inventory there goes back toward flat)
+    await detectOracleAmmRev(conn, AMM);
+    const s = (process.argv[3] ?? "ETH") as Sym, t = await taker();
+    for (let i = 0; i < 6; i++) {
+      const pos = legOf(parsePortfolio((await acct(conn, t.TP))!), ID(s));
+      if (pos === 0n) break;
+      const st = await read(s); const q = pos > 0n ? pos : -pos;
+      await fill(t, s, pos < 0n, q < st.slot.maxFillQty ? q : st.slot.maxFillQty, "flatten");
+    }
+    ck.ok(legOf(parsePortfolio((await acct(conn, t.TP))!), ID(s)) === 0n, `hop taker flat on ${s}; LP inventory there now ${legOf(parsePortfolio((await acct(conn, LP))!), ID(s))}`);
+  } else throw new Error("phase: prep | post | flatten <SYM>");
   console.log(`\nB8CCA72 ${phase}: ${ck.pass} ok, ${ck.fails.length} failed`);
   process.exit(ck.fails.length ? 1 : 0);
 })().catch((e) => { console.error("ERR", mask(String((e as Error)?.stack ?? e)).slice(0, 1200)); process.exit(1); });

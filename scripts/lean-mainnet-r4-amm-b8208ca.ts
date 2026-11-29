@@ -198,7 +198,8 @@ async function main() {
 
   // ---- params: copied from the live ctx (env overrides), fee-on-top read by the program, NEW tight maxFeedAge
   const fees = { BTC: mk0.BTC.tradeFeeBps, ETH: mk0.ETH.tradeFeeBps };
-  const byFee = 5n * (fees.BTC > fees.ETH ? fees.BTC : fees.ETH);
+  // operator policy: LP net floor >= AMM_FLOOR_FEE_MULT (default 5) x the highest trade fee of the vault's markets
+  const byFee = BigInt(env("AMM_FLOOR_FEE_MULT", "5")) * (fees.BTC > fees.ETH ? fees.BTC : fees.ETH);
   const FLOOR = FLOOR_CFG > byFee ? FLOOR_CFG : byFee;
   const eb = (k: string, d: bigint) => BigInt(env(k, d.toString()));
   const params = {
@@ -266,7 +267,7 @@ async function main() {
     if (same.length || !capsSame) ck.note(`new ctx differs from the old one in: ${[...same.map((k) => `${k} ${oldCtx[k]} -> ${c[k]}`), ...(capsSame ? [] : ["per-market caps"])].join(", ")}`);
     else ck.ok(true, "new ctx: spreads / skew / cross-beta / impacts / adaptive pads / per-market caps identical to the old ctx");
     const net = oracleAmmMinHalfSpreadBps(c, { net: true }), gross = oracleAmmMinHalfSpreadBps(c);
-    ck.ok(net >= FLOOR, `minimum half-spread from the ON-CHAIN params: quoted >= ${gross} bps, LP net of the open fee >= ${net} bps; floor ${FLOOR} bps (= max(${FLOOR_CFG}, 5 x tradeFeeBps))`);
+    ck.ok(net >= FLOOR, `minimum half-spread from the ON-CHAIN params: quoted >= ${gross} bps, LP net of the open fee >= ${net} bps; floor ${FLOOR} bps (= max(${FLOOR_CFG}, ${env("AMM_FLOOR_FEE_MULT", "5")} x tradeFeeBps))`);
     const sw = sweepFloor(c, FLOOR, BAND_FLOOR, { BTC: mk0.BTC.markPrice, ETH: mk0.ETH.markPrice }, mk0.BTC.maxMoveBps);
     ck.ok(sw.bad === 0 && sw.minNet >= Number(FLOOR) - 1e-3 /* integer price rounding */, `quote sweep: ${sw.n} quotes (feed at mark and at both edges of the +/-${oracleAmmFeedBandBps(mk0.BTC.maxMoveBps, BAND_FLOOR)} bps band) — tightest quoted half-spread ${sw.minBps.toFixed(2)} bps, tightest net of fee-on-top ${sw.minNet.toFixed(2)} bps, none below ${FLOOR} bps`);
     return `${created ? "created" : "exists"} ${CTX.toBase58()} maxFeedAge ${c.slots[0].maxFeedAge}; ` + c.slots.map((s2, i) => `${SYMS[i]} fee ${s2.tradeFeeBps} maxInv ${s2.maxInvQty} maxFill ${s2.maxFillQty}`).join(", ");

@@ -1,0 +1,35 @@
+matcher D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7 code = b8cca72 (the replica follows it)
+  BTC round 1: readSlot 475420934 stored flow 1021758 vol 0 lastQuoteSlot 475418987 (age 1947) lastAmmInv 700 LP inventory now 800 (pending authenticated delta 100) maxInv 1345 ewmaDecay 150
+      BUY 1: flow 925651 vol 17 simSlot 475420934 == replica
+      BUY 200: flow 925651 vol 17 simSlot 475420934 == replica
+      BUY 200000: flow 925651 vol 17 simSlot 475420934 == replica
+      SELL 1: flow 925651 vol 17 simSlot 475420934 == replica
+      SELL 200: flow 925651 vol 17 simSlot 475420934 == replica
+      SELL 200000: flow 925651 vol 17 simSlot 475420934 == replica
+      distinct (flow@slot) across the 6 claimed side/size combinations: 1 (claims have no effect)
+  BTC round 2: readSlot 475420940 stored flow 1021758 vol 0 lastQuoteSlot 475418987 (age 1953) lastAmmInv 700 LP inventory now 800 (pending authenticated delta 100) maxInv 1345 ewmaDecay 150
+      BUY 1: flow 925651 vol 17 simSlot 475420941 == replica
+      BUY 200: flow 925651 vol 17 simSlot 475420941 == replica
+      BUY 200000: flow 925651 vol 17 simSlot 475420941 == replica
+      SELL 1: flow 925651 vol 17 simSlot 475420941 == replica
+      SELL 200: flow 925651 vol 17 simSlot 475420941 == replica
+      SELL 200000: flow 925651 vol 17 simSlot 475420941 == replica
+      distinct (flow@slot) across the 6 claimed side/size combinations: 1 (claims have no effect)
+  ETH round 1: readSlot 475420947 stored flow 993553 vol 0 lastQuoteSlot 475418987 (age 1960) lastAmmInv 3000 LP inventory now 0 (pending authenticated delta -3000) maxInv 48537 ewmaDecay 150
+      BUY 1: flow 1061808 vol 16 simSlot 475420947 == replica
+      BUY 7200: flow 1061808 vol 16 simSlot 475420946 == replica
+      BUY 7200000: flow 1061808 vol 16 simSlot 475420946 == replica
+      SELL 1: flow 1061808 vol 16 simSlot 475420946 == replica
+      SELL 7200: flow 1061808 vol 16 simSlot 475420947 == replica
+      SELL 7200000: flow 1061808 vol 16 simSlot 475420947 == replica
+      distinct (flow@slot) across the 6 claimed side/size combinations: 2 (differences are only the simulation slot, see simSlot)
+  ETH round 2: readSlot 475420953 stored flow 993553 vol 0 lastQuoteSlot 475418987 (age 1966) lastAmmInv 3000 LP inventory now 0 (pending authenticated delta -3000) maxInv 48537 ewmaDecay 150
+      BUY 1: flow 1061808 vol 16 simSlot 475420952 == replica
+      BUY 7200: flow 1061808 vol 16 simSlot 475420952 == replica
+      BUY 7200000: flow 1061808 vol 16 simSlot 475420953 == replica
+      SELL 1: flow 1061808 vol 16 simSlot 475420954 == replica
+      SELL 7200: flow 1061808 vol 16 simSlot 475420954 == replica
+      SELL 7200000: flow 1061808 vol 16 simSlot 475420954 == replica
+      distinct (flow@slot) across the 6 claimed side/size combinations: 3 (differences are only the simulation slot, see simSlot)
+simulation slot minus read context slot over 24 simulations: min -1 median 0 max 1
+ANTISPOOF-DIAG: 24 of 24 simulated direct quotes left exactly the replica's state (decay to the simulation's own slot + authenticated inventory delta); 0 did not

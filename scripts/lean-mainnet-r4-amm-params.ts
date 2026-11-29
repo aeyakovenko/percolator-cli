@@ -89,7 +89,7 @@ void BPS_DEN;
     halfSpreadBps: Number(after.baseSpreadBps), minHalfSpreadBps: Number(FLOOR), feedBandFloorBps: Number(bandFloor), paramsUpdatedAt: new Date().toISOString() });
   m.ammMinHalfSpreadBps = Number(FLOOR);
   writeManifest(MANI_PATH, m);
-  console.log(`  manifest updated: minHalfSpreadBps ${FLOOR}, feedBandFloorBps ${bandFloor}. Restart the keepers with FEED_BAND_FLOOR_BPS=${bandFloor} (scripts/lean-r4-keepers-start.sh hard-codes the old value).`);
+  console.log(`  manifest updated: minHalfSpreadBps ${FLOOR}, feedBandFloorBps ${bandFloor}. Restart the keepers (scripts/lean-r4-keepers-start.sh reads the band floor ${bandFloor} from the manifest).`);
   console.log(`\nAMM-PARAMS LIVE: ${ck.pass} ok, ${ck.fails.length} failed`);
   if (ck.fails.length) process.exit(1);
 })().then(() => process.exit(0)).catch((e) => { console.error("ERR", mask(String((e as Error)?.message ?? e)).replace(/\s+/g, " ").slice(0, 700)); process.exit(1); });
