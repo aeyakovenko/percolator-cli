@@ -2,6 +2,7 @@
  * percolator-lean v2 account parsers (pinned to `2dc4d21`, offsets from constants.ts).
  */
 import { PublicKey } from "@solana/web3.js";
+import type { OracleAmmRev } from "./constants.js";
 import {
   MAGIC, INS_WITHDRAW_COOLDOWN_BUCKETS, INS_BUCKET_SHIFT, DexOff, MktOff, PflOff, LegOff, InsOff, MatcherCfgOff, AdapterOff, FeedOff,
   DEX_SIZE, MARKET_SIZE, PORTFOLIO_SIZE, INS_RECEIPT_SIZE, MATCHER_CFG_SIZE, ADAPTER_CFG_SIZE,
@@ -396,6 +397,17 @@ export interface OracleAmmQuoteInput {
   /** Slot the trade lands in. Only matters when ctx.ewmaDecaySlots > 0 (the vol / toxic-flow EWMAs decay per slot);
    *  omitted = the slot of the previous quote (no decay), which gives the WIDEST possible adaptive surcharge. */
   slot?: bigint;
+  /** Matcher code revision for a "b8208ca"-layout ctx (the ctx does not say which program runs it): "b8208ca" = 3/4-blend
+   *  vol, "b8cca72" = Hawkes time-decay vol + writes only on a real change. Default: getOracleAmmRev(). */
+  rev?: OracleAmmRev;
+}
+let oracleAmmRev: OracleAmmRev = ((globalThis as any).process?.env?.LEAN_ORACLE_AMM_REV === "b8208ca" ? "b8208ca" : "b8cca72");
+/** Revision the predictor assumes when `q.rev` is omitted (initial value: env LEAN_ORACLE_AMM_REV, else "b8cca72").
+ *  Scripts that talk to a deployed matcher should detect it from the program's code hash (ORACLE_AMM_CODE) and set it. */
+export const getOracleAmmRev = (): OracleAmmRev => oracleAmmRev;
+export function setOracleAmmRev(rev: OracleAmmRev): void {
+  if (rev !== "b8208ca" && rev !== "b8cca72") throw new RangeError(`setOracleAmmRev: unknown revision ${String(rev)}`);
+  oracleAmmRev = rev;
 }
 export interface OracleAmmQuote {
   isBuy: boolean;
@@ -473,6 +485,7 @@ export function oracleAmmQuote(
   const prevFlow = slot.flowEwmaBiased === 0n && slot.lastQuoteSlot === 0n ? FZ : slot.flowEwmaBiased;
   const dt = curSlot > slot.lastQuoteSlot ? curSlot - slot.lastQuoteSlot : 0n;
   const v2 = ctx.layout === "b8208ca";
+  const hawkes = v2 && (q.rev ?? oracleAmmRev) === "b8cca72";
   // b8208ca: authenticated flow = the change of the LP's REAL inventory since the last state write
   let authMag = 0n, authIsBuy = false;
   if (v2) {
@@ -490,8 +503,8 @@ export function oracleAmmQuote(
     const decVol = dt >= decay ? 0n : mulDiv(slot.volEwmaBps, decay - dt, decay);
     let inst = 0n;
     if (slot.lastFeedPrice > 0n) inst = min(mulDiv(feedP > slot.lastFeedPrice ? feedP - slot.lastFeedPrice : slot.lastFeedPrice - feedP, BPS_DEN, slot.lastFeedPrice), BPS_DEN);
-    const blend = (decVol * 3n + inst) >> 2n;
-    curVol = min(inst > blend ? inst : blend, BPS_DEN);
+    if (hawkes) curVol = min(decVol + inst, BPS_DEN);          // b8cca72: jumps accumulate, only wall-clock time decays them
+    else { const blend = (decVol * 3n + inst) >> 2n; curVol = min(inst > blend ? inst : blend, BPS_DEN); }
     if (dt >= decay) curFlow = FZ;
     else if (prevFlow >= FZ) curFlow = FZ + mulDiv(prevFlow - FZ, decay - dt, decay);
     else curFlow = FZ - mulDiv(FZ - prevFlow, decay - dt, decay);
@@ -571,7 +584,10 @@ export function oracleAmmQuote(
   if (execPrice <= 0n || execPrice > MAX_PRICE) throw new OracleAmmQuoteError(103, "price out of range");
   let next = { lastFeedPrice: slot.lastFeedPrice, lastQuoteSlot: slot.lastQuoteSlot, volEwmaBps: slot.volEwmaBps, flowEwmaBiased: slot.flowEwmaBiased, lastAmmInv: slot.lastAmmInv, lastAmmSide: slot.lastAmmSide };
   if (v2) {
-    if (decay > 0n && (dt > 0n || authMag > 0n || slot.lastQuoteSlot === 0n))
+    // b8208ca: any quote in a new slot rewrites the state; b8cca72: only a real fill (authenticated inventory change),
+    // a feed move since the last write, or first use — otherwise the stored state (incl. lastQuoteSlot) is untouched
+    const writes = hawkes ? authMag > 0n || feedP !== slot.lastFeedPrice || slot.lastQuoteSlot === 0n : dt > 0n || authMag > 0n || slot.lastQuoteSlot === 0n;
+    if (decay > 0n && writes)
       next = { lastFeedPrice: feedP, lastQuoteSlot: curSlot, volEwmaBps: curVol, flowEwmaBiased: curFlow, lastAmmInv: ammInv, lastAmmSide: ammSide };
   } else if (decay > 0n) {
     const step = mulDiv(fillQty, FZ, slot.maxInvQty);

@@ -17,7 +17,7 @@ import {
   GENESIS, PORTFOLIO_SIZE, TRADE_MODE, POS_SCALE, BPS_DEN, initPortfolio, depositCollateral, withdrawCollateral, withLegRefresh, oracleAmmQuoteIx, oracleAmmTradeFresh,
   tradeWithMatcher, parseOracleAmmCtx, oracleAmmSlotFor, parseMarket, parsePortfolio, type VaultAccounts,
 } from "../src/lean/index.js";
-import { HOME, U, mask, loadKp, makeConn, sendTx, newAccountIx, acct, waitFor, readManifest, Checks, customCode, errName, conservation, deriveDexVault, legOf, pflValue, sleep } from "./_r4-eth-lib.js";
+import { HOME, U, mask, loadKp, makeConn, sendTx, newAccountIx, acct, waitFor, readManifest, Checks, customCode, errName, conservation, deriveDexVault, legOf, pflValue, sleep, detectOracleAmmRev } from "./_r4-eth-lib.js";
 
 const phase = process.argv[2];
 const OUT = process.env.OUT_DIR!;
@@ -62,6 +62,7 @@ const simQuote = async (s: Sym, buy: boolean, qty: bigint) => {
 
 async function main() {
   if ((await conn.getGenesisHash()) !== GENESIS.devnet) throw new Error("refusing: not devnet");
+  await detectOracleAmmRev(conn, AMM);   // the predictor follows the deployed matcher revision
   const c0 = await conservation(conn, P, DEX);
   ck.ok(c0.ok, `conservation (${c0.line})`);
 

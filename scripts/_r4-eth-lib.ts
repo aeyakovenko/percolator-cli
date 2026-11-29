@@ -6,7 +6,7 @@ import {
 import * as crypto from "crypto";
 import * as fs from "fs";
 import {
-  parseDex, parseMarket, parsePortfolio, parseInsReceipt, deriveDexVault, leanErrorName,
+  parseDex, parseMarket, parsePortfolio, parseInsReceipt, deriveDexVault, leanErrorName, ORACLE_AMM_CODE, setOracleAmmRev, type OracleAmmRev,
   type Market, type Portfolio, type VaultAccounts,
 } from "../src/lean/index.js";
 
@@ -167,6 +167,18 @@ export async function programCodeHash(conn: Connection, programId: PublicKey, le
     sha256: crypto.createHash("sha256").update(code.subarray(0, len)).digest("hex"), restZero: code.subarray(len).every((x) => x === 0),
     authority: d[12] === 1 ? new PublicKey(d.subarray(13, 45)).toBase58() : null, codeLen: code.length,
   };
+}
+
+/** Which OracleAmmMatcher revision is deployed at `programId` (by code hash), and make the client predictor use it. */
+export async function detectOracleAmmRev(conn: Connection, programId: PublicKey): Promise<{ rev: OracleAmmRev | null; sha256: string | null; codeLen: number }> {
+  let sha: string | null = null, codeLen = 0;
+  for (const rev of Object.keys(ORACLE_AMM_CODE) as OracleAmmRev[]) {
+    const h = await programCodeHash(conn, programId, ORACLE_AMM_CODE[rev].len);
+    if (!h) return { rev: null, sha256: null, codeLen: 0 };
+    sha = h.sha256; codeLen = h.codeLen;
+    if (h.sha256 === ORACLE_AMM_CODE[rev].sha256 && h.restZero) { setOracleAmmRev(rev); return { rev, sha256: h.sha256, codeLen }; }
+  }
+  return { rev: null, sha256: sha, codeLen };
 }
 
 export { parseDex, parseMarket, parsePortfolio, parseInsReceipt, deriveDexVault };

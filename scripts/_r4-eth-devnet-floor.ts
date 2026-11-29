@@ -14,7 +14,7 @@ import {
   customFeedWrite, oracleAmmQuoteIx, oracleAmmTradeFresh, parseOracleAmmCtx, oracleAmmSlotFor, oracleAmmQuote, oracleAmmMinHalfSpreadBps, oracleAmmFeedBandBps,
   readOracleFeed, parseMarket, parsePortfolio, openLegs, type VaultAccounts,
 } from "../src/lean/index.js";
-import { HOME, U, mask, loadKp, makeConn, sendTx, newAccountIx, acct, waitFor, readManifest, Checks, customCode, errName, conservation, deriveDexVault, legOf, sleep } from "./_r4-eth-lib.js";
+import { HOME, U, mask, loadKp, makeConn, sendTx, newAccountIx, acct, waitFor, readManifest, Checks, customCode, errName, conservation, deriveDexVault, legOf, sleep, detectOracleAmmRev } from "./_r4-eth-lib.js";
 
 const conn = makeConn(process.env.SOLANA_RPC_URL!);
 const m = readManifest(process.env.LEAN_MANIFEST!);
@@ -112,6 +112,8 @@ async function main() {
   if ((await conn.getGenesisHash()) !== GENESIS.devnet) throw new Error("refusing: not devnet");
   const O = funder.publicKey, fTok = await getAssociatedTokenAddress(MINT, O);
   const c0 = await conservation(conn, P, DEX);
+  const det = await detectOracleAmmRev(conn, AMM);   // the predictor follows the DEPLOYED matcher revision
+  console.log(`  matcher ${AMM.toBase58()} code = ${det.rev ?? "UNKNOWN " + det.sha256}`);
   ck.ok(c0.ok, `conservation before (${c0.line})`);
   const ctx0 = parseOracleAmmCtx((await acct(conn, CTX))!);
   ck.ok(oracleAmmMinHalfSpreadBps(ctx0, { net: true }) >= F, `on-chain params (${ctx0.layout} ctx): LP net edge min(base ${ctx0.baseSpreadBps} - crossBeta ${ctx0.crossBetaBps}, reduce ${ctx0.reduceSpreadBps} - maxSkew ${ctx0.maxSkewBps}) = ${oracleAmmMinHalfSpreadBps(ctx0, { net: true })} bps >= floor ${F} bps; quoted >= ${oracleAmmMinHalfSpreadBps(ctx0)} bps`);

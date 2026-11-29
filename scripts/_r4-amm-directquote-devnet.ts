@@ -13,7 +13,7 @@ import { Keypair, PublicKey } from "@solana/web3.js";
 import {
   GENESIS, TRADE_MODE, BPS_DEN, customFeedWrite, oracleAmmQuoteIx, parseOracleAmmCtx, parsePortfolio, parseMarket, oracleAmmQuote, oracleAmmSlotFor, readOracleFeed,
 } from "../src/lean/index.js";
-import { HOME, mask, loadKp, makeConn, sendTx, readManifest, Checks, sleep } from "./_r4-eth-lib.js";
+import { HOME, mask, loadKp, makeConn, sendTx, readManifest, Checks, sleep, detectOracleAmmRev } from "./_r4-eth-lib.js";
 
 const conn = makeConn(process.env.SOLANA_RPC_URL!);
 const m = readManifest(process.env.LEAN_MANIFEST!);
@@ -57,6 +57,8 @@ async function setFeed(px: bigint) {
 
 (async () => {
   if ((await conn.getGenesisHash()) !== GENESIS.devnet) throw new Error("refusing: not devnet");
+  const det = await detectOracleAmmRev(conn, AMM);
+  console.log(`matcher ${AMM.toBase58()} code = ${det.rev ?? "UNKNOWN " + det.sha256} (the replica follows it)`);
   const s0 = await read();
   if (s0.ctx.layout !== "b8208ca") throw new Error("the vault ctx is not b8208ca");
   const D = s0.ctx.ewmaDecaySlots;
@@ -90,16 +92,61 @@ async function setFeed(px: bigint) {
     last = r;
   }
   const vSpam = last.post.slot.volEwmaBps, DT = last.landed - slot0;
-  // control: the SAME start state, NO quotes in between, one quote at the same final slot (feed unchanged => inst = 0)
-  const dec = DT >= D ? 0n : (v0 * (D - DT)) / D;
-  const vCtl = (dec * 3n) >> 2n;
+  const HAWKES = det.rev === "b8cca72";
+  // What the NEXT quote would see as volatility (uncapped), from a stored (vol, lastQuoteSlot), `dt` slots later, feed unchanged:
+  //   b8208ca: (stored * (D - dt) / D * 3) >> 2        b8cca72: stored * (D - dt) / D   (pure time decay)
+  const eff = (stored: bigint, dt: bigint) => { const dec = dt >= D ? 0n : (stored * (D - dt)) / D; return HAWKES ? dec : (dec * 3n) >> 2n; };
+  const next = last.landed + 1n;
+  const effSpam = eff(vSpam, next - last.post.slot.lastQuoteSlot);     // after the spam (stored state as the spam left it)
+  const effCtl = eff(v0, next - slot0);                                // control: nobody quoted since the jump was booked
+  const cap = (v: bigint) => { const c = st0.ctx.toxicFlowMaxBps; const pp = (v * st0.ctx.volMultBps) / BPS_DEN; return c > 0n && pp > c ? c : pp; };
   const stF = await read(last.landed);
-  const padSpam = volPad(stF, last.landed + 1n);
-  const padCtl = (() => { const cap = st0.ctx.toxicFlowMaxBps; const p = (vCtl * st0.ctx.volMultBps) / BPS_DEN; return cap > 0n && p > cap ? cap : p; })();
-  console.log(`  vol after each spam quote (bps@slots since the jump): ${seq.join(", ")}`);
-  console.log(`  ${DT} slots after the jump: stored vol ${vSpam} bps after ${SPAM} direct quotes  vs  ${vCtl} bps if nobody had quoted in between (one quote at the same slot)`);
-  console.log(`  volatility pad in the next inventory-increasing quote: right after the jump ${pad0} bps -> after the spam ${padSpam} bps (control ${padCtl} bps; cap toxicFlowMax ${st0.ctx.toxicFlowMaxBps} bps)`);
-  ck.ok(vSpam < vCtl, `CADENCE EFFECT: ${SPAM} permissionless direct quotes (no fill, ${SPAM} x 5000 lamports) cut the stored volatility EWMA from ${v0} to ${vSpam} bps in ${DT} slots; without them it would still be ${vCtl} bps`);
+  const padSpam = volPad(stF, next);
+  console.log(`  stored vol after each spam quote (bps@slots since the jump): ${seq.join(", ")}`);
+  console.log(`  ${DT} slots after the jump: stored vol ${vSpam} bps (lastQuoteSlot +${last.post.slot.lastQuoteSlot - slot0}) after ${SPAM} direct quotes`);
+  console.log(`  volatility the NEXT quote sees: ${effSpam} bps after the spam  vs  ${effCtl} bps if nobody had quoted since the jump (pure time decay of ${v0} over ${next - slot0} of ${D} slots = ${(v0 * (D - (next - slot0))) / D})`);
+  console.log(`  volatility pad in the next inventory-increasing quote: right after the jump ${pad0} bps -> after the spam ${padSpam} bps (control ${cap(effCtl)} bps; cap toxicFlowMax ${st0.ctx.toxicFlowMaxBps} bps)`);
+  if (HAWKES) {
+    ck.ok(vSpam === v0 && last.post.slot.lastQuoteSlot === slot0, `b8cca72: ${SPAM} direct quotes wrote NOTHING (stored vol ${v0} -> ${vSpam}, lastQuoteSlot unchanged)`);
+    ck.ok(effSpam === effCtl && padSpam === cap(effCtl), `b8cca72: NO stripping — the next quote sees ${effSpam} bps with or without the spam (pad ${padSpam} bps): only wall-clock time decays the vol`);
+  } else {
+    ck.ok(effSpam < effCtl, `b8208ca CADENCE EFFECT: ${SPAM} permissionless direct quotes (no fill, ${SPAM} x 5000 lamports) cut the volatility the next quote sees to ${effSpam} bps in ${DT} slots; without them it would be ${effCtl} bps (stored ${v0} -> ${vSpam})`);
+  }
+
+  // ---------------------------------------------------------------- C. sampling a zig-zagging feed
+  // The feed authority (keeper) moves the feed +Z / -Z bps around the mark. Sampled = a direct quote right after every
+  // feed write; control = the same feed path with NO quote until the end. (b8cca72 accumulates |jump| per write.)
+  console.log("\nC. direct quote after every feed write (zig-zag feed) vs no quotes");
+  const Z = 6n, STEPS = 6;
+  const base = a.mk.markPrice;
+  /** anchor lastFeedPrice at the mark, then wait (feed kept fresh, price unchanged) until the booked vol has fully decayed */
+  const settle = async () => {
+    await setFeed(base); await direct(true, 1n);
+    for (let i = 0; i < 60; i++) {
+      const x = await read();
+      const dt = x.at - x.slot.lastQuoteSlot;
+      if (x.slot.volEwmaBps === 0n || dt >= D) return;
+      await sleep(4000); await setFeed(base);
+      if (!HAWKES) await direct(true, 1n);                    // b8208ca only decays the STORED value when a quote rewrites it
+    }
+  };
+  const zig = async (sample: boolean) => {
+    await settle();
+    const z0 = await read();
+    const start = z0.slot.volEwmaBps, startSlot = z0.at;
+    for (let i = 0; i < STEPS; i++) {
+      await setFeed(i % 2 === 0 ? base + (base * Z) / BPS_DEN : base);
+      if (sample) await direct(i % 2 === 0, 1n);
+    }
+    const end = await direct(true, 1n);
+    // report what the NEXT quote would see (a stale stored value whose decay window has passed counts as 0)
+    return { start, end: eff(end.post.slot.volEwmaBps, end.landed + 1n - end.post.slot.lastQuoteSlot), stored: end.post.slot.volEwmaBps, slots: end.landed - startSlot, ok: end.post.slot.volEwmaBps === end.want.volEwmaBps };
+  };
+  const ctl = await zig(false);
+  const smp = await zig(true);
+  ck.ok(ctl.ok && smp.ok, "zig-zag: every state write == replica");
+  console.log(`  feed zig-zags ${STEPS} x ${Z} bps and ends at the mark: the next quote sees vol ${ctl.end} bps with NO quotes in between (${ctl.slots} slots)  vs  ${smp.end} bps when a direct quote samples every feed write (${smp.slots} slots; stored ${smp.stored}); pad cap ${st0.ctx.toxicFlowMaxBps} bps`);
+  if (smp.end > ctl.end) ck.note(`SAMPLING EFFECT (${det.rev}): quoting after every feed write books the path length (sum of |moves|) instead of the net move: ${smp.end} vs ${ctl.end} bps => the volatility pad can be pushed UP (to at most toxicFlowMax ${st0.ctx.toxicFlowMaxBps} bps) by ${STEPS + 2} permissionless direct quotes; it widens the vault's quotes, never tightens them`);
   await setFeed(a.mk.markPrice);
   console.log(`\nDIRECT-QUOTE PROBE: ${ck.pass} ok, ${ck.fails.length} failed`);
   process.exit(ck.fails.length ? 1 : 0);
