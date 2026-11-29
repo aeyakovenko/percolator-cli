@@ -150,6 +150,83 @@ Runnable end-to-end flows: market → positions → cross-margin → matcher
 smoke on devnet: `pnpm test` ([`tests/lean/devnet-smoke.ts`](tests/lean/devnet-smoke.ts)).
 Read-only invariant survey of every DEX: `pnpm lean:survey`.
 
+### Read-only helpers: atomic bundles, event logs, discovery, survey JSON
+
+None of these sign or send anything.
+
+**`buildAtomicBundle(conn, { percolator, action, adapter? })`** — one call for the same-slot bundle a `Trade`,
+`TradeWithMatcher`, `WithdrawCollateral` or `Liquidate` needs. Returns unsigned instructions in the order
+`[adapter Crank (only if adapter is given), RefreshLeg for every open leg — winners first, then losers —, action]`;
+the action keeps the trailing leg Markets `withLegRefresh` appends (it is built on `withLegRefresh`, which still works on its own).
+
+```ts
+import { buildAtomicBundle, withdrawCollateral } from "percolator-cli/lean";
+const { instructions, legs } = await buildAtomicBundle(conn, {
+  percolator: P,
+  action: withdrawCollateral(P, vault, { portfolio, owner, destToken, amount }),
+  adapter: { program: ADAPTER, cfg, market, feed, expectedMark }, // optional crank; expectedMark is optional too
+});
+// legs: [{ market, portfolio, class: "winner" | "neutral" | "loser", pnl }] in bundle order — then sign + send yourself
+```
+
+A leg is a *winner* when its market's cumulative K on the leg's side is above the leg's `entryK` (RefreshLeg credits the gain
+and realizes it into the portfolio's free capital) and a *loser* when it is below (RefreshLeg debits the leg's `posPnl`, then
+free capital, then that leg's locked margin — and reverts the whole transaction with 107 if that is not enough). Winners go
+first so their gains are in free capital before a losing leg of the same portfolio draws on it. The classification is a
+snapshot at build time: the crank moves K before the refreshes run (`adapter.expectedMark` classifies the cranked market at
+the projected price).
+
+Use `order: "losers-first"` when the bundle refreshes BOTH sides of one market (a `Trade`'s two portfolios, or a taker and
+the AMM LP each holding a leg on the traded market) and that market has `maxFrontBps > 0`: there the loser's payment is what
+funds the winner's payout, and paying the winner first makes the program front it from insurance and then — when the loser
+repays the front — pause new fronting and AMM quoting on that market for 150 slots, which can also revert the bundle's own
+`TradeWithMatcher`. Markets with `maxFrontBps == 0` (the round-4 mainnet markets) are not affected.
+
+`Liquidate`: the victim's legs are never refreshed automatically. For a multi-leg victim pass RefreshLeg instructions for
+its other legs in `refresh: [...]` (a plain `refreshLeg`, or the bankrupt probe for a bankrupt leg) — they are ordered with the rest.
+
+**`decodeSolLog64(logs, { program? })`** — decodes the programs' structured `sol_log_64_` events from a transaction's
+`meta.logMessages` (lines of the form `Program log: 0x2, 0x601, 0x1c20, 0x61ae868f, 0x61ff5184`). Each event carries the
+tag, its name, the named fields and the program that logged it; unrelated or malformed lines are skipped, never thrown on.
+Pass `program` to keep only one program's events.
+
+| tag | constant | fields |
+|---|---|---|
+| 1 | `EvtTag.oracle` | marketId, newPrice, fundSign (0 = longs pay), fundE6 |
+| 2 | `EvtTag.trade` | (marketId << 8) \| mode → `marketId`, `mode`; qty, execPrice, markPrice |
+| 3 | `EvtTag.liquidate` | (marketId << 8) \| mode → `marketId`, `mode`; rawClose, liqFee, shortfall |
+| 4 | `EvtTag.deposit` | portfolioId, amount, newCapital |
+| 5 | `EvtTag.withdraw` | portfolioId, amount, newCapital |
+| 6 | `EvtTag.forceClose` | marketId, closedQty, remainingOiLong, slot |
+| 7 | `EvtTag.resolve` | marketId, resolvedNum, resolvedDen |
+| 8 | `EvtTag.sweepSurplus` | sweepAmt, remainingSurplus |
+| 9 | `EvtTag.claimReward` | marketId, claimAmt, remainingReward |
+| 41 | `EVT_EPOCH_START` | epochId, quotePot, virtBids, endSlot |
+| 42 | `EVT_SUBMIT_BID` | epochId, received, receiptAmount, totalBids |
+| 43 | `EVT_SETTLE_EPOCH` | epochId, quotePaid, totalBids, nextRateE6 |
+| 44 | `EVT_CLAIM_QUOTE` | epochId, bidAmount, payout, claimedQuote |
+
+Tags 1–9 are logged by the percolator program, 41–44 by the reward module.
+
+**Discovery** (`getProgramAccounts` with exact size + magic filters, parsed with the matching `parse*`; pass the program
+that OWNS the account type): `discoverPropAmmCtxs(conn, matcher, { owner? })`,
+`discoverOracleAmmCtxs(conn, oracleAmm, { owner?, layout? })` (1,744 B by default; `layout: "3faf5b3"` for the retired 1,584 B ctx),
+`discoverMatcherCfgs(conn, matcher, { owner?, market?, lpPortfolio? })` (legacy), `discoverRewardCfgs(conn, reward, { market?, dex? })`,
+`discoverEpochStates(conn, reward, { cfg? })`, `discoverBidReceipts(conn, reward, { cfg?, bidder?, epochAcc? })`,
+`discoverAdapterCfgs(conn, adapter, { market?, admin? })`, `discoverCustomFeeds(conn, feedProgram, { authority? })` —
+next to the existing `discoverDexes` / `discoverMarkets` / `discoverPortfolios` / `discoverInsReceipts` / `snapshotDex`.
+
+**`pnpm lean:survey --json`** — the survey now also checks every market's insurance-receipt share sum
+(Σ receipt.shares ≤ totalInsShares). `--json` (run it as `pnpm -s lean:survey --json` so pnpm's own banner stays out of stdout) prints one JSON document (`ok`, `failed`, `counts`, and per DEX the totals,
+`problems` and per-market share sums) instead of the text lines; the exit code is 1 on any invariant failure in both modes.
+`LEAN_PROG=<program id> SOLANA_RPC_URL=<rpc> pnpm -s lean:survey --json` for another cluster / program.
+
+The prize monitor (`scripts/_lean-oi-monitor.ts`) appends the AMM state (`amm=live|PAUSED spread=.. feedAge=..`) and each
+market's reward pot (`rewardPot=..` = fees accrued on the market + the cfg's rollover, i.e. what the next epoch will auction;
+the pot of an epoch already being auctioned is not included) to the end of its line when the manifest declares them. With
+those fields a `[CHANGE]` line is also printed on an AMM pause / parameter change, a feed going stale or fresh, and a new
+reward epoch. `LEAN_MONITOR_EXTRAS=0` turns the extra fields (and those extra `[CHANGE]` triggers) off.
+
 ## Bug bounty — LIVE (round 4, $420.69 on BTC/USD + ETH/USD) on percolator-lean `3faf5b3`
 
 > **History.** Round 1 was claimed via an insurance account-reuse bug (fixed in `bb54ac6`).

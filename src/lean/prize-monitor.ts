@@ -8,7 +8,11 @@
  * as an explicit problem (and is part of the change key) instead of decoding garbage.
  */
 import { PublicKey } from "@solana/web3.js";
-import { MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, MktOff, PflOff, LegOff, MAX_LEGS } from "./constants.js";
+import {
+  MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, MktOff, PflOff, LegOff, MAX_LEGS,
+  ORACLE_AMM_CTX_SIZE, CUSTOM_FEED_ACCOUNT_SIZE, FEED_SIZE, REWARD_CFG_SIZE, MAGIC_REWARD,
+} from "./constants.js";
+import { parseOracleAmmCtx, parseFeed, parseRewardCfg } from "./parsers.js";
 
 export interface RawAccount { owner: PublicKey; data: Uint8Array }
 export interface PrizePortfolio { state: "ok" | "closed" | "invalid"; capital: bigint; lockedMm: bigint; value: bigint }
@@ -90,9 +94,46 @@ export interface BountyPortfolioSpec {
    *  by cents with every hunter fill, which is not news; a >= $1 move is. */
   mode: "collateral" | "amm";
 }
-export interface BountyMarketState { symbol: string; ok: boolean; insurance: bigint; status: string; mark: bigint; oiLong: bigint; oiShort: bigint }
+export interface BountyMarketState { symbol: string; ok: boolean; insurance: bigint; status: string; mark: bigint; oiLong: bigint; oiShort: bigint; /** Market.rewardAccrued */ rewardAccrued: bigint }
 export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number }
-export interface BountySnapshot { markets: BountyMarketState[]; portfolios: BountyPortfolioState[]; problems: string[]; key: string; line: string }
+export interface BountySnapshot {
+  markets: BountyMarketState[]; portfolios: BountyPortfolioState[]; problems: string[]; key: string; line: string;
+  /** present only when `extras.amm` was passed */
+  amm?: BountyAmmState;
+  /** present only when `extras.rewards` was passed (same order) */
+  rewards?: BountyRewardState[];
+}
+
+// ---- optional extras: the OracleAmm ctx (+ its pinned custom feeds) and the reward cfgs, read in the SAME snapshot
+export interface BountyAmmFeedSpec { symbol: string; /** feed account address (cross-checked against the ctx slot's pinned feed) */ account: PublicKey; /** program that owns the feed account */ program: PublicKey }
+export interface BountyAmmSpec { /** OracleAmmMatcher program (owner of the ctx) */ program: PublicKey; /** expected ctx size (default ORACLE_AMM_CTX_SIZE = 1,744 B, b8208ca) */ ctxSize?: number; feeds: BountyAmmFeedSpec[] }
+export interface BountyRewardSpec { /** symbol of the market in `markets` this cfg pays out for */ symbol: string; /** reward-module program (owner of the cfg) */ program: PublicKey; /** the market's address (cross-checked against cfg.market) */ market?: PublicKey }
+export interface BountyExtras {
+  /** slot of the snapshot (`getMultipleAccountsInfoAndContext().context.slot`) — needed for the feed ages */
+  slot?: bigint | number;
+  amm?: BountyAmmSpec;
+  rewards?: BountyRewardSpec[];
+}
+export interface BountyAmmFeedState { symbol: string; ok: boolean; price: bigint; publishSlot: bigint; /** slots since publish (null: unknown slot / invalid feed) */ age: bigint | null; maxFeedAge: bigint | null; stale: boolean }
+export interface BountyAmmState {
+  ok: boolean; paused: boolean; ownerBurned: boolean;
+  baseSpreadBps: bigint; reduceSpreadBps: bigint; maxSkewBps: bigint; impactBps: bigint; confMultBps: bigint; maxUtilBps: bigint;
+  crossBetaBps: bigint; toxicFlowMaxBps: bigint; basisSurchargeBps: bigint; quadImpactBps: bigint; volMultBps: bigint; ewmaDecaySlots: bigint;
+  /** per allow-listed market: `marketId:maxInvQty/maxFillQty/maxFeedAge/tradeFeeBps` */
+  slots: string[];
+  feeds: BountyAmmFeedState[];
+}
+export interface BountyRewardState {
+  symbol: string; ok: boolean;
+  /** Market.rewardAccrued — fees accrued in the DEX vault, not yet pulled by StartEpoch */
+  accrued: bigint;
+  /** cfg.rolloverQuote — unsold quote carried into the next epoch */
+  rollover: bigint;
+  /** accrued + rollover: what the NEXT StartEpoch would auction (RewardModule.lean:16-17, 667-668) */
+  pot: bigint;
+  /** cfg.activeQuote — the pot of the epoch currently being auctioned (0 = none) */
+  activeQuote: bigint; activeEpochId: bigint; pendingClaims: bigint;
+}
 
 /**
  * Multi-market / multi-target variant of `decodePrizeSnapshot`.
@@ -100,21 +141,33 @@ export interface BountySnapshot { markets: BountyMarketState[]; portfolios: Boun
  * Line: `BTC ins=$.. status=.. mark=$.. oi=L/S | ETH ins=.. | vaultPfl=$.. | userCross=$.. | ammLp=$..` (+ ` | ALERT=..`).
  * Key: per market insurance (0.01 USDC) + status, per portfolio its value bucket (see BountyPortfolioSpec.mode), problems.
  * Mark and open interest are shown but are NOT part of the key (they change with every oracle push / trade).
+ *
+ * `extras` (optional; omit it and the snapshot is byte-identical to before): the accounts then continue with
+ * [ammCtx, feed_0..feed_{f-1}] (when `extras.amm`) and [rewardCfg_0..] (when `extras.rewards`), all from the SAME read,
+ * each validated like the others (owner == ITS program, exact size, magic). The line gets NEW trailing fields — after
+ * the portfolios, before any ` | ALERT=` suffix, so the existing prefix is unchanged:
+ *   ` | amm=live spread=25/25bps feedAge=BTC:12/150,ETH:9/150 | rewardPot=BTC:$0.07,ETH:$0.01`
+ * (`amm=PAUSED`, `STALE` after a feed older than its maxFeedAge — the fail-closed AMM then refuses to quote).
+ * Key additions: AMM paused / owner-burned / every parameter and cap + each feed's stale flag, and each reward cfg's
+ * active epoch id. Feed ages and the accrued pot are shown but NOT keyed (they change every slot / every fee).
  */
 export function decodeBountySnapshot(
   programId: PublicKey, markets: readonly BountyMarketSpec[], portfolios: readonly BountyPortfolioSpec[], accounts: readonly (RawAccount | null)[],
+  extras: BountyExtras = {},
 ): BountySnapshot {
-  if (accounts.length !== markets.length + portfolios.length) throw new Error(`decodeBountySnapshot: expected ${markets.length + portfolios.length} accounts, got ${accounts.length}`);
+  const nExtra = (extras.amm ? 1 + extras.amm.feeds.length : 0) + (extras.rewards?.length ?? 0);
+  const nBase = markets.length + portfolios.length;
+  if (accounts.length !== nBase + nExtra) throw new Error(`decodeBountySnapshot: expected ${nBase + nExtra} accounts, got ${accounts.length}`);
   const problems: string[] = [];
   const ms: BountyMarketState[] = markets.map((spec, i) => {
     const a = accounts[i];
-    const st: BountyMarketState = { symbol: spec.symbol, ok: false, insurance: 0n, status: "MISSING", mark: 0n, oiLong: 0n, oiShort: 0n };
+    const st: BountyMarketState = { symbol: spec.symbol, ok: false, insurance: 0n, status: "MISSING", mark: 0n, oiLong: 0n, oiShort: 0n, rewardAccrued: 0n };
     if (!a) { problems.push(`${spec.symbol} market: account not found`); return st; }
     const bad = validateAccount(a, programId, spec.marketSize ?? MARKET_SIZE, MAGIC.MARKET);
     if (bad) { problems.push(`${spec.symbol} market: ${bad}`); st.status = "INVALID"; return st; }
     const b = buf(a);
     return { symbol: spec.symbol, ok: true, insurance: b.readBigUInt64LE(MktOff.insurance), mark: b.readBigUInt64LE(MktOff.markPrice),
-      status: STATUS_NAMES[b.readUInt8(MktOff.status)] ?? `?${b.readUInt8(MktOff.status)}`, oiLong: b.readBigUInt64LE(MktOff.oiLong), oiShort: b.readBigUInt64LE(MktOff.oiShort) };
+      status: STATUS_NAMES[b.readUInt8(MktOff.status)] ?? `?${b.readUInt8(MktOff.status)}`, oiLong: b.readBigUInt64LE(MktOff.oiLong), oiShort: b.readBigUInt64LE(MktOff.oiShort), rewardAccrued: b.readBigUInt64LE(MktOff.rewardAccrued) };
   });
   const ps: BountyPortfolioState[] = portfolios.map((spec, i) => {
     const a = accounts[markets.length + i];
@@ -137,6 +190,93 @@ export function decodeBountySnapshot(
   const line = [
     ...ms.map((st) => (st.ok ? `${st.symbol} ins=$${usd(st.insurance)} status=${st.status} mark=$${usd(st.mark)} oi=${st.oiLong}/${st.oiShort}` : `${st.symbol} ${st.status}`)),
     ...ps.map((st) => `${st.name}=$${st.state === "ok" ? usd(st.value) : st.state.toUpperCase()}`),
-  ].join(" | ") + (problems.length ? ` | ALERT=${problems.join("; ")}` : "");
-  return { markets: ms, portfolios: ps, problems, key, line };
+  ].join(" | ");
+  if (!nExtra) return { markets: ms, portfolios: ps, problems, key, line: line + alertSuffix(problems) };
+
+  // ---- extras (problems found here are appended AFTER the base key was built, so they get their own key segment)
+  const baseProblems = problems.length;
+  let cursor = nBase;
+  const keyParts: string[] = [], lineParts: string[] = [];
+  let amm: BountyAmmState | undefined, rewards: BountyRewardState[] | undefined;
+  if (extras.amm) {
+    amm = decodeAmm(extras.amm, accounts[cursor], accounts.slice(cursor + 1, cursor + 1 + extras.amm.feeds.length), extras.slot, problems);
+    cursor += 1 + extras.amm.feeds.length;
+    const feedTxt = amm.feeds.map((f) => `${f.symbol}:${!f.ok ? "INVALID" : `${f.stale ? "STALE " : ""}${f.age ?? "?"}/${f.maxFeedAge ?? "?"}`}`).join(",");
+    lineParts.push(amm.ok
+      ? `amm=${amm.paused ? "PAUSED" : "live"} spread=${amm.baseSpreadBps}/${amm.reduceSpreadBps}bps` + (amm.feeds.length ? ` feedAge=${feedTxt}` : "")
+      : `amm=INVALID` + (amm.feeds.length ? ` feedAge=${feedTxt}` : ""));
+    keyParts.push(amm.ok
+      ? ["amm", amm.paused ? "paused" : "live", amm.ownerBurned ? "burned" : "owned", amm.baseSpreadBps, amm.reduceSpreadBps, amm.maxSkewBps, amm.impactBps,
+        amm.confMultBps, amm.maxUtilBps, amm.crossBetaBps, amm.toxicFlowMaxBps, amm.basisSurchargeBps, amm.quadImpactBps, amm.volMultBps, amm.ewmaDecaySlots,
+        ...amm.slots, ...amm.feeds.map((f) => `${f.symbol}:${!f.ok ? "invalid" : f.stale ? "stale" : "fresh"}`)].join(",")
+      : "amm,invalid");
+  }
+  if (extras.rewards?.length) {
+    rewards = extras.rewards.map((spec, i) => decodeReward(spec, accounts[cursor + i], markets, ms, problems));
+    lineParts.push(`rewardPot=${rewards.map((r) => `${r.symbol}:${r.ok ? `$${usd(r.pot)}` : "INVALID"}`).join(",")}`);
+    keyParts.push(`rew,${rewards.map((r) => `${r.symbol}:${r.ok ? r.activeEpochId : "invalid"}`).join(",")}`);
+  }
+  return {
+    markets: ms, portfolios: ps, problems, amm, rewards,
+    key: [key, ...keyParts, problems.slice(baseProblems).join(";")].join("|"),
+    line: [line, ...lineParts].join(" | ") + alertSuffix(problems),
+  };
+}
+const alertSuffix = (problems: string[]) => (problems.length ? ` | ALERT=${problems.join("; ")}` : "");
+
+function decodeAmm(spec: BountyAmmSpec, ctxAcc: RawAccount | null, feedAccs: readonly (RawAccount | null)[], slot: bigint | number | undefined, problems: string[]): BountyAmmState {
+  const st: BountyAmmState = {
+    ok: false, paused: false, ownerBurned: false, baseSpreadBps: 0n, reduceSpreadBps: 0n, maxSkewBps: 0n, impactBps: 0n, confMultBps: 0n, maxUtilBps: 0n,
+    crossBetaBps: 0n, toxicFlowMaxBps: 0n, basisSurchargeBps: 0n, quadImpactBps: 0n, volMultBps: 0n, ewmaDecaySlots: 0n, slots: [], feeds: [],
+  };
+  let ctx: ReturnType<typeof parseOracleAmmCtx> | null = null;
+  if (!ctxAcc) problems.push("ammCtx: account not found");
+  else {
+    const bad = validateAccount(ctxAcc, spec.program, spec.ctxSize ?? ORACLE_AMM_CTX_SIZE, MAGIC.MRET);
+    if (bad) problems.push(`ammCtx: ${bad}`);
+    else {
+      try { ctx = parseOracleAmmCtx(buf(ctxAcc)); } catch (e) { problems.push(`ammCtx: ${(e as Error).message}`); }
+    }
+  }
+  if (ctx) {
+    Object.assign(st, {
+      ok: true, paused: ctx.paused, ownerBurned: ctx.owner === null, baseSpreadBps: ctx.baseSpreadBps, reduceSpreadBps: ctx.reduceSpreadBps,
+      maxSkewBps: ctx.maxSkewBps, impactBps: ctx.impactBps, confMultBps: ctx.confMultBps, maxUtilBps: ctx.maxUtilBps, crossBetaBps: ctx.crossBetaBps,
+      toxicFlowMaxBps: ctx.toxicFlowMaxBps, basisSurchargeBps: ctx.basisSurchargeBps, quadImpactBps: ctx.quadImpactBps, volMultBps: ctx.volMultBps,
+      ewmaDecaySlots: ctx.ewmaDecaySlots, slots: ctx.slots.map((s) => `${s.marketId}:${s.maxInvQty}/${s.maxFillQty}/${s.maxFeedAge}/${s.tradeFeeBps}`),
+    });
+  }
+  st.feeds = spec.feeds.map((f, i) => {
+    const fs: BountyAmmFeedState = { symbol: f.symbol, ok: false, price: 0n, publishSlot: 0n, age: null, maxFeedAge: null, stale: false };
+    const pinned = ctx?.slots.find((s) => s.feedAccount.equals(f.account));
+    if (ctx && !pinned) problems.push(`${f.symbol} ammFeed: ${f.account.toBase58()} is not a feed pinned by the AMM ctx`);
+    if (pinned) fs.maxFeedAge = pinned.maxFeedAge;
+    const a = feedAccs[i];
+    if (!a) { problems.push(`${f.symbol} ammFeed: account not found`); return fs; }
+    const bad = validateAccount(a, f.program, CUSTOM_FEED_ACCOUNT_SIZE, MAGIC.FEED);
+    if (bad) { problems.push(`${f.symbol} ammFeed: ${bad}`); return fs; }
+    const feed = parseFeed(buf(a).subarray(0, FEED_SIZE));
+    fs.ok = true; fs.price = feed.price; fs.publishSlot = feed.publishSlot;
+    if (slot !== undefined) {
+      const now = BigInt(slot);
+      fs.age = now > feed.publishSlot ? now - feed.publishSlot : 0n;
+      // the on-chain reader also treats a FUTURE publishSlot as stale (300); "confirmed" reads can lag by a slot or two, so only age is judged here
+      fs.stale = fs.maxFeedAge !== null && fs.age > fs.maxFeedAge;
+    }
+    return fs;
+  });
+  return st;
+}
+
+function decodeReward(spec: BountyRewardSpec, a: RawAccount | null, markets: readonly BountyMarketSpec[], ms: BountyMarketState[], problems: string[]): BountyRewardState {
+  const st: BountyRewardState = { symbol: spec.symbol, ok: false, accrued: 0n, rollover: 0n, pot: 0n, activeQuote: 0n, activeEpochId: 0n, pendingClaims: 0n };
+  if (!a) { problems.push(`${spec.symbol} rewardCfg: account not found`); return st; }
+  const bad = validateAccount(a, spec.program, REWARD_CFG_SIZE, MAGIC_REWARD);
+  if (bad) { problems.push(`${spec.symbol} rewardCfg: ${bad}`); return st; }
+  const cfg = parseRewardCfg(buf(a));
+  if (spec.market && !cfg.market.equals(spec.market)) problems.push(`${spec.symbol} rewardCfg: cfg.market ${cfg.market.toBase58()} != ${spec.market.toBase58()}`);
+  const mi = markets.findIndex((m) => m.symbol === spec.symbol);
+  const accrued = mi >= 0 && ms[mi].ok ? ms[mi].rewardAccrued : 0n;
+  return { symbol: spec.symbol, ok: true, accrued, rollover: cfg.rolloverQuote, pot: accrued + cfg.rolloverQuote,
+    activeQuote: cfg.activeQuote, activeEpochId: cfg.activeEpochId, pendingClaims: cfg.pendingClaims };
 }

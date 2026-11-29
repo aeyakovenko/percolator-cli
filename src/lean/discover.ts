@@ -5,8 +5,15 @@ import { Connection, PublicKey, GetProgramAccountsFilter } from "@solana/web3.js
 import bs58 from "bs58";
 import {
   MAGIC, DEX_SIZE, MARKET_SIZE, PORTFOLIO_SIZE, INS_RECEIPT_SIZE, PflOff, MktOff, InsOff,
+  PROP_CTX_SIZE, PropOff, ORACLE_AMM_CTX_SIZE, ORACLE_AMM_CTX_SIZE_V1, AmmOff, MATCHER_CFG_SIZE, MatcherCfgOff,
+  REWARD_CFG_SIZE, RewOff, MAGIC_REWARD, EPOCH_SIZE, EpochOff, MAGIC_EPOCH, BIDDER_SIZE, BidOff, MAGIC_BID,
+  ADAPTER_CFG_SIZE, AdapterOff, FEED_SIZE, CUSTOM_FEED_ACCOUNT_SIZE,
 } from "./constants.js";
-import { parseDex, parseMarket, parsePortfolio, parseInsReceipt, Dex, Market, Portfolio, InsReceipt } from "./parsers.js";
+import {
+  parseDex, parseMarket, parsePortfolio, parseInsReceipt, Dex, Market, Portfolio, InsReceipt,
+  parsePropAmmCtx, parseOracleAmmCtx, parseMatcherConfig, parseRewardCfg, parseEpochState, parseBidReceipt, parseAdapterConfig, parseFeed,
+  PropAmmCtx, OracleAmmCtx, MatcherConfig, RewardCfg, EpochState, BidReceipt, AdapterConfig, Feed,
+} from "./parsers.js";
 
 export interface Row<T> { address: PublicKey; lamports: number; data: T }
 
@@ -87,3 +94,53 @@ export async function snapshotDex(conn: Connection, programId: PublicKey, dexAdd
   const receipts = allReceipts.filter((r) => marketSet.has(r.data.market.toBase58()));
   return { dex, markets, portfolios, receipts, vaultTokenBalance: BigInt(vaultBal.value.amount) };
 }
+
+// ---------------------------------------------------------------- satellite programs (read-only)
+// Each helper scans the program that OWNS the account type — NOT the percolator program — with a strict
+// dataSize + magic filter (+ optional pubkey memcmp filters) and parses every hit with the existing parse* function.
+const keyFilters = (pairs: [number, PublicKey | undefined][]): GetProgramAccountsFilter[] =>
+  pairs.flatMap(([offset, key]) => (key ? [keyFilter(offset, key)] : []));
+
+/** PropAMM ctxs (272 B "MRET") of a PropAMM matcher program. */
+export const discoverPropAmmCtxs = (conn: Connection, matcherProgram: PublicKey, opts: { owner?: PublicKey } = {}) =>
+  scan<PropAmmCtx>(conn, matcherProgram, PROP_CTX_SIZE, MAGIC.MRET, keyFilters([[PropOff.owner, opts.owner]]), parsePropAmmCtx);
+
+/**
+ * OracleAmm ctxs of an OracleAmmMatcher program. Default = the b8208ca 1,744 B layout; `layout: "3faf5b3"` scans the
+ * retired 1,584 B layout instead (same "MRET" magic as the PropAMM ctx — only the exact size tells the three apart).
+ * `owner` matches the ctx owner (a burned owner is the zero key and matches no filter).
+ */
+export const discoverOracleAmmCtxs = (conn: Connection, oracleAmmProgram: PublicKey, opts: { owner?: PublicKey; layout?: "b8208ca" | "3faf5b3" } = {}) =>
+  scan<OracleAmmCtx>(conn, oracleAmmProgram, opts.layout === "3faf5b3" ? ORACLE_AMM_CTX_SIZE_V1 : ORACLE_AMM_CTX_SIZE, MAGIC.MRET,
+    keyFilters([[AmmOff.owner, opts.owner]]), parseOracleAmmCtx);
+
+/** LEGACY 160 B "MTCH" passive-matcher configs (pre-PropAMM programs only). */
+export const discoverMatcherCfgs = (conn: Connection, matcherProgram: PublicKey, opts: { owner?: PublicKey; market?: PublicKey; lpPortfolio?: PublicKey } = {}) =>
+  scan<MatcherConfig>(conn, matcherProgram, MATCHER_CFG_SIZE, MAGIC.MATCHER,
+    keyFilters([[MatcherCfgOff.owner, opts.owner], [MatcherCfgOff.market, opts.market], [MatcherCfgOff.lpPortfolio, opts.lpPortfolio]]), parseMatcherConfig);
+
+/** Reward configs (400 B "REWM") of a reward-module program. */
+export const discoverRewardCfgs = (conn: Connection, rewardProgram: PublicKey, opts: { market?: PublicKey; dex?: PublicKey } = {}) =>
+  scan<RewardCfg>(conn, rewardProgram, REWARD_CFG_SIZE, MAGIC_REWARD, keyFilters([[RewOff.market, opts.market], [RewOff.dex, opts.dex]]), parseRewardCfg);
+
+/** Epoch states (104 B "EPCH") of a reward-module program. */
+export const discoverEpochStates = (conn: Connection, rewardProgram: PublicKey, opts: { cfg?: PublicKey } = {}) =>
+  scan<EpochState>(conn, rewardProgram, EPOCH_SIZE, MAGIC_EPOCH, keyFilters([[EpochOff.cfg, opts.cfg]]), parseEpochState);
+
+/** LIVE bid receipts (120 B "BIDR"); a claimed receipt is stamped "DEAD" and is not returned. */
+export const discoverBidReceipts = (conn: Connection, rewardProgram: PublicKey, opts: { cfg?: PublicKey; bidder?: PublicKey; epochAcc?: PublicKey } = {}) =>
+  scan<BidReceipt>(conn, rewardProgram, BIDDER_SIZE, MAGIC_BID,
+    keyFilters([[BidOff.cfg, opts.cfg], [BidOff.bidder, opts.bidder], [BidOff.epochAcc, opts.epochAcc]]), parseBidReceipt);
+
+/** Oracle adapter configs (352 B "OADP") of an oracle-adapter program. */
+export const discoverAdapterCfgs = (conn: Connection, adapterProgram: PublicKey, opts: { market?: PublicKey; admin?: PublicKey } = {}) =>
+  scan<AdapterConfig>(conn, adapterProgram, ADAPTER_CFG_SIZE, MAGIC.ADAPTER, keyFilters([[AdapterOff.market, opts.market], [AdapterOff.admin, opts.admin]]), parseAdapterConfig);
+
+export interface CustomFeed extends Feed { authority: PublicKey }
+/**
+ * Custom "FEED" accounts written through a feed program (`customFeedWrite`): 64 B = the 32 B FEED record
+ * (magic, price E6, conf E6, publishSlot) + the 32 B write authority (zero key until the first write claims it).
+ */
+export const discoverCustomFeeds = (conn: Connection, feedProgram: PublicKey, opts: { authority?: PublicKey } = {}) =>
+  scan<CustomFeed>(conn, feedProgram, CUSTOM_FEED_ACCOUNT_SIZE, MAGIC.FEED, keyFilters([[FEED_SIZE, opts.authority]]),
+    (b) => ({ ...parseFeed(b.subarray(0, FEED_SIZE)), authority: new PublicKey(b.subarray(FEED_SIZE, FEED_SIZE + 32)) }));

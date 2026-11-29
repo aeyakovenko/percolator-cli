@@ -10,12 +10,19 @@
  *  covering every market's insurance + status + OI, the vault portfolio, the user cross portfolio (capital + lockedMm,
  *  0.01 USDC) and the AMM LP (capital + lockedMm + posPnl; a [CHANGE] only on a >= $1 move, since every hunter fill
  *  moves it by cents). Mark / OI are printed but never trigger a line. Old single-market manifests are unchanged.
+ *  AMM + REWARDS (multi-market manifests that declare them; read in the SAME getMultipleAccountsInfo call): when
+ *  `ammVault.kind == "OracleAmm"` the line ENDS with ` | amm=live|PAUSED spread=B/Rbps feedAge=BTC:age/max,ETH:..`
+ *  (ctx + each pinned custom feed; `STALE` when a feed is older than its maxFeedAge), and when reward cfgs are declared
+ *  (`rewardCfg`, `markets.<SYM>.rewardCfg`) with ` | rewardPot=BTC:$..,ETH:$..` (Market.rewardAccrued + cfg.rolloverQuote).
+ *  These fields are appended after the existing ones (before any ` | ALERT=`), so prefix greps keep working. A [CHANGE]
+ *  fires on pause/unpause, any AMM parameter change, a feed going stale/fresh, a new reward epoch, or a broken account —
+ *  not on feed age or pot growth. LEAN_MONITOR_EXTRAS=0 turns the extra fields off.
  *  Env: LEAN_MANIFEST (default lean-mainnet-r4.json), LEAN_RPC_URL (default mainnet Helius),
  *  LEAN_MARKET_SIZE (default manifest.marketSize ?? 416; use 400 for the round-3 layout), LEAN_POLL_MS (30000). */
 import { Connection, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import { MARKET_SIZE } from "../src/lean/constants.js";
-import { decodePrizeSnapshot, decodeBountySnapshot, type BountyMarketSpec, type BountyPortfolioSpec } from "../src/lean/prize-monitor.js";
+import { decodePrizeSnapshot, decodeBountySnapshot, type BountyMarketSpec, type BountyPortfolioSpec, type BountyExtras } from "../src/lean/prize-monitor.js";
 
 const rpc = process.env.LEAN_RPC_URL ?? `https://mainnet.helius-rpc.com/?api-key=${fs.readFileSync(`${process.env.HOME}/.helius`, "utf8").trim()}`;
 const conn = new Connection(rpc, "confirmed");
@@ -39,14 +46,33 @@ const P_SPECS: BountyPortfolioSpec[] = [{ name: "vaultPfl", mode: "collateral" }
 const P_KEYS = [VAULT_PFL, new PublicKey(MANI.prizes.userCross ?? MANI.prizes.userLong)];
 if (MULTI && (MANI.prizes.ammLp ?? MANI.ammVault?.lpPortfolio)) { P_SPECS.push({ name: "ammLp", mode: "amm" }); P_KEYS.push(new PublicKey(MANI.prizes.ammLp ?? MANI.ammVault.lpPortfolio)); }
 
+// extras (same single read): OracleAmm ctx + its pinned custom feeds, and the reward cfg of every watched market
+const EXTRAS_ON = MULTI && process.env.LEAN_MONITOR_EXTRAS !== "0";
+const X_KEYS: PublicKey[] = []; const X_SPEC: BountyExtras = {};
+const AV = MANI.ammVault;
+if (EXTRAS_ON && AV?.ctx && AV.matcherProgram && (AV.kind === "OracleAmm" || AV.oracleAmm === true)) {
+  const feeds = (AV.markets ?? []).filter((m: any) => m.feedAccount && (m.feedType ?? 0) === 0 && (m.feedProgram ?? MANI.feedProgram))
+    .map((m: any) => ({ symbol: String(m.symbol ?? m.marketId), account: new PublicKey(m.feedAccount), program: new PublicKey(m.feedProgram ?? MANI.feedProgram) }));
+  X_SPEC.amm = { program: new PublicKey(AV.matcherProgram), feeds };
+  X_KEYS.push(new PublicKey(AV.ctx), ...feeds.map((f: any) => f.account));
+}
+if (EXTRAS_ON && MANI.rewardModule) {
+  const rew = symbols.map((s, i) => ({ symbol: s, cfg: (s === "BTC" ? (MANI.markets.BTC?.rewardCfg ?? MANI.rewardCfg) : MANI.markets[s]?.rewardCfg) as string | undefined, market: M_KEYS[i] })).filter((r) => r.cfg);
+  if (rew.length) {
+    X_SPEC.rewards = rew.map((r) => ({ symbol: r.symbol, program: new PublicKey(MANI.rewardModule), market: r.market }));
+    X_KEYS.push(...rew.map((r) => new PublicKey(r.cfg!)));
+  }
+}
+
 let last = ""; let errStreak = 0;
 async function tick() {
   try {
-    const infos = await conn.getMultipleAccountsInfo(MULTI ? [...M_KEYS, ...P_KEYS] : [MARKET, VAULT_PFL, USER_LONG], "confirmed");
+    const { context, value: infos } = await conn.getMultipleAccountsInfoAndContext(MULTI ? [...M_KEYS, ...P_KEYS, ...X_KEYS] : [MARKET, VAULT_PFL, USER_LONG], "confirmed");
     errStreak = 0;
     // key = the 3 prizes (insurance + both prize portfolios' capital+lockedMm, 0.01 USDC) + status + any
-    // validation problem. Fires only on a real prize move or a broken/replaced account.
-    const s = MULTI ? decodeBountySnapshot(PROGRAM, M_SPECS, P_SPECS, infos) : decodePrizeSnapshot(PROGRAM, infos, MKT_SIZE);
+    // validation problem. Fires only on a real prize move or a broken/replaced account — plus, with the AMM / reward
+    // extras: AMM pause or parameter change, a feed crossing stale <-> fresh, a new reward epoch.
+    const s = MULTI ? decodeBountySnapshot(PROGRAM, M_SPECS, P_SPECS, infos, { ...X_SPEC, slot: context.slot }) : decodePrizeSnapshot(PROGRAM, infos, MKT_SIZE);
     if (s.key !== last) { console.log(`${t()} ${last === "" && s.problems.length === 0 ? "[baseline] " : "[CHANGE] "}${s.line}`); last = s.key; }
   } catch (e) { errStreak++; if (errStreak >= 4) console.log(`${t()} poll error x${errStreak} (persistent): ${String((e as Error).message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 70)}`); } // ignore transient single hiccups
 }
