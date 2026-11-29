@@ -36,7 +36,7 @@ pnpm build
 ## Deployments
 
 **Deployed on mainnet: `911a5fb`** (= latest upstream, 2026-11-29; core `percolator.so` sha256 `89e2f6ef…`; matcher /
-oracle_adapter / reward_module byte-identical to `887ba02`; AMM `oracle_amm_matcher` = `b8208ca`). `911a5fb` (Issue #124):
+oracle_adapter / reward_module byte-identical to `887ba02`; AMM `oracle_amm_matcher` = `b8cca72`: time-decay (Hawkes) volatility, so direct quotes can no longer strip the volatility surcharge). `911a5fb` (Issue #124):
 trade-driven funding premium now accrues over at most `decaySlots` of an oracle gap — `min(dt, decaySlots)` — with the rest
 of the gap at the zero-premium baseline rate, so a long gap between oracle updates can no longer apply a stale premium
 retroactively (identical to before whenever `dt ≤ decaySlots`, i.e. ~10 min on these markets). `3faf5b3`: the built-in-funding guard now budgets the **full**
@@ -261,7 +261,7 @@ violating conservation (`V == SPL == C + I + R + S + totalRewards`) on mainnet.
 |---|---|
 | percolator | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` |
 | reward_module | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` |
-| oracle_amm_matcher (multi-market AMM, `b8208ca`) | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` |
+| oracle_amm_matcher (multi-market AMM, `b8cca72`) | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` |
 | feed program (operator price feeds for the AMM) | `GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX` |
 | DEX | `6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn` |
 | Collateral | USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
@@ -279,13 +279,14 @@ counterparty (short BTC / long ETH, `Afz1UwaeMBDCJzbm1aTXpvjVbDTo9r2Y76ae4MRnVbb
 **Fees.** Both markets charge a **2 bps** trade fee (per side), **100% routed to a wSOL buy-and-burn** reward module —
 one auction per market (permissionless `StartEpoch`/`SubmitBid`/`SettleEpoch`/`ClaimQuote`).
 
-**The AMM vault** (`OracleAmmMatcher`, `b8208ca`) quotes both markets from one shared LP portfolio, always on, single
+**The AMM vault** (`OracleAmmMatcher`, `b8cca72`) quotes both markets from one shared LP portfolio, always on, single
 signature for the taker. Its price is the worse of the market mark and a per-market price feed, plus a dynamic spread:
 base 25 bps, inventory skew (≤ 5 bps), size impact (linear + quadratic), a volatility and a toxic-flow (VPIN-style)
 surcharge, a mark/feed basis surcharge, a BTC/ETH cross-hedge discount (≤ 5 bps), and — since `b8208ca` — **the market's
 trade fee on top** of inventory-increasing fills. Every quote is **at least 20 bps from the reference on both sides, net
 of the fee the vault pays**, at any inventory. The toxic-flow state only moves with the vault's real (authenticated)
-inventory changes, so calling the quote instruction directly can't spoof it. Per-fill size caps: 0.0002 BTC / 0.0072 ETH.
+inventory changes, so calling the quote instruction directly can't spoof it; since `b8cca72` the volatility surcharge decays
+over time only, and direct quotes with no fill and an unchanged feed write no state at all, so they can't strip it either. Per-fill size caps: 0.0002 BTC / 0.0072 ETH.
 One leg per `TradeWithMatcher`; a BTC+ETH pair trade = two instructions in one transaction (`oracleAmmTradeFresh`).
 **The vault fails closed:** its price feeds expire after 150 slots (~60 s); if they aren't refreshed, every fill is
 rejected (`300 feedStale`) rather than quoted at a stale price.

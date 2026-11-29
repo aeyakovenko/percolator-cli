@@ -93,7 +93,9 @@
     "createdAt": "2026-11-28T23:49:34.377Z",
     "previousCtx": "FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36",
     "previousMatcherProgram": "D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7",
-    "previousLayout": "3faf5b3"
+    "previousLayout": "3faf5b3",
+    "matcherCommit": "b8cca72",
+    "matcherSha256": "79726732fc255636"
   },
   "oracleAmmMatcher": "D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7",
   "feedProgram": "GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX",
