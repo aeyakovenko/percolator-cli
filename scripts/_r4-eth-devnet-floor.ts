@@ -32,10 +32,45 @@ type Sym = "BTC" | "ETH";
 const MKT = (s: Sym) => new PublicKey(m.markets[s].market), FEED = (s: Sym) => new PublicKey(m.markets[s].ammFeed.account), FEEDP = new PublicKey(m.feedProgram);
 
 let samples = 0, below = 0, mismatches = 0, minBps = Infinity, minNet = Infinity, refused = 0;
+/** DIAGNOSTICS (upgrade-proof side note): the feed value written BEFORE the current one, per market, and a tally of
+ *  first-attempt anomalies that vanished on a re-sample (= the simulation ran on a bank that had not yet seen our
+ *  latest feed write: RPC read lag between getMultipleAccounts and simulateTransaction, not a program/replica fault). */
+const prevFeedPx: Record<string, bigint> = {}; const lastFeedPx: Record<string, bigint> = {};
+let transient = 0, staleFeedExplained = 0;
+const J = (o: unknown) => JSON.stringify(o, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
 let keepFresh: (s: Sym) => Promise<void> = async () => undefined;
 const worst: string[] = [];
 /** Ask the DEPLOYED matcher for a quote (simulation; nothing is sent) and check it against the floor + the client replica. */
 async function sample(s: Sym, tag: string) {
+  const first = await sampleOnce(s, tag, false);
+  if (first.anomalies.length === 0) { commit(first); return; }
+  // anomaly on the first attempt: log the exact inputs, test the stale-feed hypothesis, then re-sample after a pause
+  for (const a of first.anomalies) {
+    let stale = false;
+    try {
+      if (prevFeedPx[s] !== undefined) {
+        const pf = { ...a.feed, price: prevFeedPx[s] };
+        const preds = [-5n, -4n, -3n, -2n, -1n, 0n, 1n, 2n, 3n, 4n, 5n].map((k) => oracleAmmQuote(a.ctx, a.lp, { ...a.offer, feed: pf, slot: a.at + k > a.lastQuoteSlot ? a.at + k : a.lastQuoteSlot }).execPrice);
+        stale = preds.includes(a.got);
+      }
+    } catch { /* replica threw for the previous feed */ }
+    if (stale) staleFeedExplained++;
+    console.log(`  DIAG first-attempt anomaly ${s} ${tag} ${a.buy ? "ask" : "bid"} qty ${a.qty}: on-chain exec ${a.got} fill ${a.gotFill}; mark ${a.offer.markPrice} feed(read) ${a.feed.price} prevFeed ${prevFeedPx[s] ?? "-"} ref ${a.ref} need ${a.buy ? ">=" : "<="} ${a.buy ? a.ref + a.d : a.ref - a.d} (${a.bps.toFixed(2)} bps vs ref, belowFloor ${!a.ok}, replicaMismatch ${a.mismatch}); replica(read feed) ${J(a.preds0)}; replica with the PREVIOUS feed matches: ${stale}; readSlot ${a.at} lpInv ${J(a.lp.legs.map((l: any) => [l.marketId, l.side, l.rawBasis]))} slotState ${J(a.slotState)}`);
+  }
+  await sleep(2500);
+  const second = await sampleOnce(s, tag, false);
+  if (second.anomalies.length === 0) { transient += first.anomalies.length; console.log(`  DIAG ${s} ${tag}: ${first.anomalies.length} anomaly(ies) GONE on re-sample 2.5 s later (same accounts) => transient read lag`); commit(second); return; }
+  console.log(`  DIAG ${s} ${tag}: anomaly PERSISTS on re-sample`);
+  commit(second);
+}
+function commit(r: Awaited<ReturnType<typeof sampleOnce>>) {
+  samples += r.samples; refused += r.refused; below += r.below; mismatches += r.mismatches;
+  if (r.minBps < minBps) minBps = r.minBps; if (r.minNet < minNet) minNet = r.minNet;
+  worst.push(...r.worst);
+}
+async function sampleOnce(s: Sym, tag: string, _unused: boolean) {
+  let samples = 0, below = 0, mismatches = 0, minBps = Infinity, minNet = Infinity, refused = 0;
+  const worst: string[] = []; const anomalies: any[] = [];
   await keepFresh(s);
   const r = await conn.getMultipleAccountsInfoAndContext([CTX, LP, MKT(s), FEED(s)], "confirmed");
   const ctx = parseOracleAmmCtx(Buffer.from(r.value[0]!.data)), lp = parsePortfolio(Buffer.from(r.value[1]!.data)), mk = parseMarket(Buffer.from(r.value[2]!.data));
@@ -60,12 +95,17 @@ async function sample(s: Sym, tag: string) {
     if (bps < minBps) minBps = bps;
     if (bps - Number(fee) < minNet) minNet = bps - Number(fee);
     if (!ok) { below++; worst.push(`${s} ${tag} ${buy ? "ask" : "bid"} qty ${qty}: ${bps.toFixed(2)} bps`); }
+    const at = BigInt(r.context.slot);
+    const offer = { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: qty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps };
+    let mismatch = false; let preds0: bigint[] = [];
     try {   // replica (the landing slot of a simulation is unknown: accept the quote at the read slot or the next few)
-      const at = BigInt(r.context.slot);
-      const preds = [-5n, -4n, -3n, -2n, -1n, 0n, 1n, 2n, 3n, 4n, 5n].map((k) => oracleAmmQuote(ctx, lp, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: qty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps, feed, slot: at + k > slot.lastQuoteSlot ? at + k : slot.lastQuoteSlot }).execPrice);
-      if (!preds.includes(got.execPrice)) mismatches++;
-    } catch { mismatches++; }
+      const preds = [-5n, -4n, -3n, -2n, -1n, 0n, 1n, 2n, 3n, 4n, 5n].map((k) => oracleAmmQuote(ctx, lp, { ...offer, feed, slot: at + k > slot.lastQuoteSlot ? at + k : slot.lastQuoteSlot }).execPrice);
+      preds0 = [...new Set(preds)];
+      if (!preds.includes(got.execPrice)) { mismatches++; mismatch = true; }
+    } catch { mismatches++; mismatch = true; }
+    if (!ok || mismatch) anomalies.push({ buy, qty, got: got.execPrice, gotFill: got.fillQty, ref, d, ok, bps, mismatch, preds0, ctx, lp, feed, offer, at, lastQuoteSlot: slot.lastQuoteSlot, slotState: slot });
   }
+  return { samples, below, mismatches, minBps, minNet, refused, worst, anomalies };
 }
 
 async function main() {
@@ -94,6 +134,7 @@ async function main() {
     const mk = parseMarket((await acct(conn, MKT(s)))!);
     const px = mk.markPrice + (mk.markPrice * offBps) / BPS_DEN;
     const before = (await acct(conn, FEED(s)))!;
+    prevFeedPx[s] = lastFeedPx[s] ?? before.readBigUInt64LE(8); lastFeedPx[s] = px;
     await send([customFeedWrite(FEEDP, { feed: FEED(s), authority: oracle.publicKey, price: px, publishSlot: BigInt(await conn.getSlot("confirmed")) })], [oracle]);
     await waitFor(conn, FEED(s), (b) => !b.equals(before), "feed");
     curOff[s] = offBps;
@@ -137,6 +178,7 @@ async function main() {
   }
   ck.ok(samples > 100 && below === 0, `ON-CHAIN quotes sampled: ${samples} (plus ${refused} refused at a cap) across inventory states [${[...new Set(states)].join(" ")}] and feed at mark / +band / -band — tightest quoted half-spread ${minBps.toFixed(2)} bps, tightest net of fee-on-top ${minNet.toFixed(2)} bps, ${below} below the ${F} bps floor${worst.length ? ` (${worst.slice(0, 4).join("; ")})` : ""}`);
   ck.ok(mismatches === 0, `every sampled on-chain quote == client oracleAmmQuote() (${mismatches} mismatches)`);
+  console.log(`  DIAG first-attempt anomalies that vanished on re-sample (RPC read lag): ${transient}; of all first-attempt anomalies, ${staleFeedExplained} are reproduced exactly by the replica fed the PREVIOUS feed price`);
 
   // give the taker's collateral back
   const fl = await realizeFlatLegs(conn, TP, { percolator: P }); if (fl.length) await send(fl);

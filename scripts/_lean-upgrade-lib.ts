@@ -78,6 +78,9 @@ export async function send(ixs: TransactionInstruction[], signers: Keypair[] = [
     } catch (e) {
       const m = String((e as Error).message ?? e);
       if (i < 6 && /429|Too Many|block height|Blockhash not found|timed out|fetch failed|ECONNRESET/i.test(m)) { await sleep(1500 * (i + 1)); continue; }
+      // RPC read lag: the preflight simulation ran on a node that has not yet seen an account we created one tx ago
+      // (invalidMagic 100 on a zeroed/absent account, or the token program's InvalidAccountData). Retry twice.
+      if (i < 2 && /custom program error: 0x64\b|invalid account data for instruction/i.test(m)) { await sleep(2500); continue; }
       throw new Error(mask(m));
     }
   }
