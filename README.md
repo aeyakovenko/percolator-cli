@@ -277,7 +277,9 @@ Also in [`lean-mainnet-r4.json`](lean-mainnet-r4.json) (`markets.BTC`, `markets.
 counterparty (short BTC / long ETH, `Afz1UwaeMBDCJzbm1aTXpvjVbDTo9r2Y76ae4MRnVbb1`) is ours too, but not a prize.
 
 **Fees.** Both markets charge a **2 bps** trade fee (per side), **100% routed to a wSOL buy-and-burn** reward module —
-one auction per market (permissionless `StartEpoch`/`SubmitBid`/`SettleEpoch`/`ClaimQuote`).
+one auction per market (permissionless `StartEpoch`/`SubmitBid`/`SettleEpoch`/`ClaimQuote`). Our keeper (`scripts/_lean-r3-reward-bid.ts`, hourly per market)
+starts an epoch and bids as soon as a market's pot reaches the on-chain `minBatchQuote` ($1), so accrued fees always get
+auctioned and burned; anyone can outbid it.
 
 **The AMM vault** (`OracleAmmMatcher`, `b8cca72`) quotes both markets from one shared LP portfolio, always on, single
 signature for the taker. Its price is the worse of the market mark and a per-market price feed, plus a dynamic spread:
