@@ -35,14 +35,20 @@ pnpm build
 
 ## Deployments
 
-**Deployed on mainnet: `911a5fb`** (= latest upstream, 2026-11-29; core `percolator.so` sha256 `89e2f6ef…`; matcher /
+**Deployed on mainnet: `9431d62`** (= latest upstream, 2026-11-29; core `percolator.so` sha256 `61760d52…`). `9431d62`
+(fixes #126): a `Trade` in mode 1/2/3 — including `TradeWithMatcher` against the AMM vault, where the taker always pays the
+spread — whose portfolio **pays** an off-mark spread now fails with **107** unless that portfolio is at initial margin on its
+remaining legs afterwards (previously it only had to keep maintenance margin, so a spread could move out collateral that
+`WithdrawCollateral` would refuse). Closes at the mark, trades where the counterparty pays, full single-leg closes and anyone
+already at/above initial margin are unaffected; a below-IM portfolio reduces enough in one fill to restore IM, deposits first,
+or closes at the mark. Previous core `911a5fb` (`89e2f6ef…`); matcher /
 oracle_adapter / reward_module byte-identical to `887ba02`; AMM `oracle_amm_matcher` = `b8cca72`: time-decay (Hawkes) volatility, so direct quotes can no longer strip the volatility surcharge). `911a5fb` (Issue #124):
 trade-driven funding premium now accrues over at most `decaySlots` of an oracle gap — `min(dt, decaySlots)` — with the rest
 of the gap at the zero-premium baseline rate, so a long gap between oracle updates can no longer apply a stale premium
 retroactively (identical to before whenever `dt ≤ decaySlots`, i.e. ~10 min on these markets). `3faf5b3`: the built-in-funding guard now budgets the **full**
 trade fee, so a funded market may route **100% of fees to buy-and-burn** (`rewardBps = 10000`) at 2 bps; and #122 — a
 `forceHaircut` refresh no longer pays a haircut early while other legs are open (a flat winner waiting on a lagging loser
-should refresh the loser, which is permissionless). Upgraded in place `887ba02` → `46969cd` → `6fe70e8` → `3faf5b3` → `911a5fb`, each
+should refresh the loser, which is permissionless). Upgraded in place `887ba02` → `46969cd` → `6fe70e8` → `3faf5b3` → `911a5fb` → `9431d62`, each
 hop after a devnet proof (same path, fresh ids) that
 every pre-existing account (multi-leg, AMM LP with inventory, insurance, rewards, solvent/bankrupt/multi-leg liquidation,
 deficit mode, wind-down) still unwinds to zero — no funds stranded. Evidence: `lean-devnet/upgrade-proof/`.
@@ -59,13 +65,13 @@ immediately.
 > liquidation with an uncovered shortfall, new opens on that market are rejected (115) and winners' PnL is escrowed until
 > every leg is flat, then paid pro-rata.
 
-**Round 4 (LIVE, `911a5fb`)** runs on **fresh mainnet program ids**
-(launched on `9b45ad1`, upgraded in place to `887ba02`, `46969cd`, `6fe70e8`, `3faf5b3`, then `911a5fb` — no account-layout change since): `9b45ad1` changed the ABI (Market grew 400 → 416 bytes for the built-in funding engine), so it could not be
+**Round 4 (LIVE, `9431d62`)** runs on **fresh mainnet program ids**
+(launched on `9b45ad1`, upgraded in place to `887ba02`, `46969cd`, `6fe70e8`, `3faf5b3`, `911a5fb`, then `9431d62` — no account-layout change since): `9b45ad1` changed the ABI (Market grew 400 → 416 bytes for the built-in funding engine), so it could not be
 upgraded in place without stranding open positions. The **round-3 programs (`6NeT5…`, `a31a1f8`) are deprecated
 but left running untouched** so the users who still hold positions there can refresh and close them (its oracle
 keeps being cranked). Round-2 programs (`GVV4HC…`) are deprecated and left as-is.
 
-| Program | Mainnet round 4 (`911a5fb`) | Devnet (`887ba02`) |
+| Program | Mainnet round 4 (`9431d62`) | Devnet (`887ba02`) |
 |---|---|---|
 | `percolator` (core DEX) | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` | `4xw3wdbqbTXWKdxYkSYgfsk3GX2YTbKsiefKwFr9Q6TM` |
 | `reward_module` (wSOL buy-and-burn) | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` | `4vj8wK4HBsyxi5xMz7UXVpkKw1CqMBkrvRBmuM8YvHAi` |
@@ -230,7 +236,7 @@ the pot of an epoch already being auctioned is not included) to the end of its l
 those fields a `[CHANGE]` line is also printed on an AMM pause / parameter change, a feed going stale or fresh, and a new
 reward epoch. `LEAN_MONITOR_EXTRAS=0` turns the extra fields (and those extra `[CHANGE]` triggers) off.
 
-## Bug bounty — LIVE (round 4, $420.69 on BTC/USD + ETH/USD) on percolator-lean `911a5fb`
+## Bug bounty — LIVE (round 4, $420.69 on BTC/USD + ETH/USD) on percolator-lean `9431d62`
 
 > **History.** Round 1 was claimed via an insurance account-reuse bug (fixed in `bb54ac6`).
 > Round 2 (SOL/USD, 70 USDC) was claimed via a **cross-margin + hostile-oracle insurance drain**
@@ -241,7 +247,7 @@ reward epoch. `LEAN_MONITOR_EXTRAS=0` turns the extra fields (and those extra `[
 > claimed; it was retired for round 4 when `9b45ad1` changed the ABI. Its market is **deprecated but still
 > live** for the users who hold positions there (its insurance stays in place until their OI reaches 0).
 
-**Round 4** runs on fresh mainnet programs (`911a5fb`) with **two markets — BTC/USD and ETH/USD** — both with
+**Round 4** runs on fresh mainnet programs (`9431d62`) with **two markets — BTC/USD and ETH/USD** — both with
 **built-in funding** (+0.01%/8h base, ±0.05% deadband, ±1%/8h cap), and **$420.69 split evenly ($84.138 each) across
 five prize targets**. Winning = actually extracting more than you put in **from the live mainnet deployment**, or
 violating conservation (`V == SPL == C + I + R + S + totalRewards`) on mainnet.

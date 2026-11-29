@@ -1,13 +1,13 @@
 /**
  * percolator-lean v2 constants, layouts, opcodes and error codes.
  *
- * PINNED to percolator-lean commit `911a5fb` (account layouts = 9b45ad1; 8774e86+ needs trailing leg markets) (Layout/Matcher/OracleAdapter.lean).
+ * PINNED to percolator-lean commit `9431d62` (account layouts = 9b45ad1; 8774e86+ needs trailing leg markets) (Layout/Matcher/OracleAdapter.lean).
  * Everything ABI-specific lives in this file and instructions.ts — re-pinning to a new
  * commit is an edit to these two files only.
  */
 import { PublicKey } from "@solana/web3.js";
 
-export const LEAN_SOURCE_COMMIT = "911a5fb"; // core ABI/layouts unchanged since 9b45ad1 / 8774e86 (core binary == 3faf5b3); OracleAmmMatcher default layout = b8208ca (3faf5b3 ctx still parsed)
+export const LEAN_SOURCE_COMMIT = "9431d62"; // core ABI/layouts unchanged since 9b45ad1 / 8774e86 (core binary == 3faf5b3); OracleAmmMatcher default layout = b8208ca (3faf5b3 ctx still parsed)
 
 // ---------- deployed programs (devnet) ----------
 export const LEAN_DEVNET = {
