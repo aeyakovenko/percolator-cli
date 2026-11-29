@@ -1,0 +1,1 @@
+14:50:54 [baseline] BTC ins=$84.138 status=Active mark=$59880.13 oi=4433/4433 | ETH ins=$84.138 status=Active mark=$1656.77 oi=143333/143333 | vaultPfl=$84.138 | userCross=$83.574228 | ammLp=$87.163576 | amm=live spread=25/25bps feedAge=BTC:86/150,ETH:79/150 | rewardPot=BTC:$0.211764,ETH:$3.290677

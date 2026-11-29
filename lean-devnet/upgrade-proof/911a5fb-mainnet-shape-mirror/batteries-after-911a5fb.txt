@@ -1,0 +1,6 @@
+batteries [after-911a5fb] on percolator 78EuEM5ux43PVFPp13fxiajnQ744X5sXC1EjQFbCH9hK matcher 4tKVyQ36z5JRxYMv6TbXSrLGgeGY6EFqbM3bUfmxGEds
+[after-911a5fb] lean-attack: exit 0 | 70 checks passed, 0 failed (0 security) — spent 0.0222 SOL — dexA 84ZyY1ijUAPUFTnMKTp8TUVD1krPUW1XVG2i1G567Kmp CLEAN — no theft, conservation held throughout. 
+[after-911a5fb] _lean-xmargin-drain: exit 0 | 
+[after-911a5fb] _lean-exploit: exit 0 | BLOCKED ✅ — account reuse rejected (Simulation failed.  Message: Transaction simulation failed: Error processing Instruction 2…). Exploit fixed. 
+[after-911a5fb] _lean-builtin-funding: exit 0 | 7 passed, 0 failed 
+[after-911a5fb] _lean-propamm-devnet: exit 0 | 318 passed, 0 failed — dex CL96y4ZQDSRJey17Bzkxdwt4odw1Y7M8UyTCNMa8MSVb ctx 3RteXJeZ41vDHbvAEv3q34k1xXyccMej3HcnMzXJu7nX lpPortfolio CUKjjP12qT39yZWvpGQrkzzzEhFsWkuXmgrLPysXBmCu 

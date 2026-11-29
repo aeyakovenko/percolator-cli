@@ -20,7 +20,7 @@ import { conn, funder, guard, PROG, send, sim, kpFile, OUT_DIR, MANI_PATH, snaps
 
 const m = JSON.parse(fs.readFileSync(MANI_PATH, "utf8"));
 const P = PROG.percolator, O = funder.publicKey;
-if (m.percolator !== P.toBase58() || m.cluster !== "devnet") throw new Error("refusing: manifest is not this devnet mirror");
+if (m.percolator !== P.toBase58() || !String(m.cluster).startsWith("devnet")) throw new Error("refusing: manifest is not this devnet mirror");
 const DEX = new PublicKey(m.dex), MINT = new PublicKey(m.usdc), FEEV = new PublicKey(m.feeVault);
 const V: VaultAccounts = { dex: DEX, mint: MINT, vault: deriveDexVault(P, DEX)[0] };
 const FTOK = getAssociatedTokenAddressSync(MINT, O);

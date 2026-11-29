@@ -1,0 +1,3 @@
+deploy oracle_amm_matcher <- /home/ubuntu/build-tree/staging/b8208ca/oracle_amm_matcher.so (sha256 b5c3b57a70890a51…, 24416 B)
+Program Id: ATsBuJNvWtCL3cY6v8P8EVXH6rxhQc6ZRK6VMQKkCZKT
+Signature: 2xWVRUjUQb8JJh8cSfeW28znifzwwzLN8JzCtPcMm4Xu8sXR8g7rffbypLA8poyBgm9BeDPciM44e6FNpWfjW3U1

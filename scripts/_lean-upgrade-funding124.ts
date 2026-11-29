@@ -221,8 +221,17 @@ async function mktPhase() {
     const crossIsLong = !leg || leg.side === 1;
     const qty = arg("qty") !== undefined ? BigInt(arg("qty")!) : a.oiLong / 3n > 0n ? a.oiLong / 3n : 1000n;
     const exec = a.markPrice + (a.markPrice * BigInt(Math.round(Number(prem) * 100))) / 1_000_000n;
+    if (process.argv.includes("fresh")) {
+      // two throwaway funder-owned portfolios with ample collateral (the prize pair's margin is tight): a real fill at a spread
+      const fTok = getAssociatedTokenAddressSync(new PublicKey(m.usdc), O);
+      const V: VaultAccounts = { dex, mint: new PublicKey(m.usdc), vault };
+      const A = await newAcc(PORTFOLIO_SIZE, P), B = await newAcc(PORTFOLIO_SIZE, P);
+      for (const k of [A, B]) { await send([initPortfolio(P, { dex, portfolio: k, owner: O })]); await send([depositCollateral(P, V, { portfolio: k, depositor: O, sourceToken: fTok, amount: 100n * POS_SCALE })]); }
+      await send([trade(P, { dex, market, longPortfolio: A, longOwner: O, shortPortfolio: B, shortOwner: O, mode: TRADE_MODE.OPEN, qty, execPrice: exec })]);
+    } else {
     const ix = trade(P, { dex, market, longPortfolio: crossIsLong ? cross : cp, longOwner: O, shortPortfolio: crossIsLong ? cp : cross, shortOwner: O, mode: TRADE_MODE.OPEN, qty, execPrice: exec });
     await send([CU(), ...(await withLegRefresh(conn, [ix], { percolator: P, matcher: PROG.matcher })).instructions]);
+    }
     const b = await mkt(market);
     ok(b.premiumE6 !== 0n, `${sym}: off-mark fill (${prem} bps, qty ${qty}) left premiumE6 ${a.premiumE6} -> ${b.premiumE6}`);
     st[`armed${sym}`] = { premiumEwma: b.premiumEwma.toString(), lastOracleSlot: b.lastOracleSlot.toString() }; save();

@@ -1,0 +1,12 @@
+  OK   conservation before (@slot 527620719 V=$479.701825 SPL=$479.701825 C=$311.062134 I=$168.276000 R=$0.090597 S=$0.000000 Rew=$0.273094)
+  OK   a stranger cannot write the ETH feed (rejected: Error processing Instruction 1: Provided owner is not allowed. Logs: [ "Program ComputeBud; feed bytes unchanged)
+  OK   the oracle key (authority) rewrites the feed; authority bytes unchanged
+  NOTE direct OracleAmmQuote (no trade, no signer): ETH flow EWMA 829796 -> 709869, lastQuoteSlot 527620702 -> 527620728, vol 0 -> 0 bps
+  OK   INFO: anyone can move the adaptive toxic-flow / vol state by calling OracleAmmQuote directly (surcharges are advisory, not a security bound)
+  OK   …the LP portfolio itself is untouched by a direct quote (only the ctx is writable)
+  OK   ETH wash fees $3.983244 (OPEN $3.983244, CLOSE $0.000000; one fill at 2 bps x 2 sides of $9958.110000 = $3.983244)
+  OK   routing at rewardBps 10000: $3.983244 -> ETH market.rewardAccrued, $0.000000 -> Dex.totalSurplus
+  OK   ETH rewardAccrued $4.114928 >= minBatchQuote $1.000000 — the reward keeper can start an epoch on the ETH cfg
+  OK   conservation after (@slot 527620793 V=$483.685069 SPL=$483.685069 C=$311.062134 I=$168.276000 R=$0.090597 S=$0.000000 Rew=$4.256338)
+
+PROBES: 9 ok, 0 failed

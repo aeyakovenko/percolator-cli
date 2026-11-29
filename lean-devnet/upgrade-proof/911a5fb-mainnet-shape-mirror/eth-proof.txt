@@ -1,0 +1,21 @@
+=== 1-dry
+R4-ETH DRY: 0 ok, 0 failed; setup transactions sent: 0
+=== 2-live1
+R4-ETH LIVE: 62 ok, 0 failed; setup transactions sent: 18
+=== 3-crank-btc
+cranked BTC +feed: mark $59868.59 -> $59962.60 (target $59962.60, age 649, step 94007500/598685875 maxMoveBps=100) 4KDxdJnksKLH…
+=== 3-crank-eth
+cranked ETH +feed: mark $1658.87 -> $1659.68 (target $1659.68, age 211, step 812500/16588725 maxMoveBps=100) 42tveGE9V3Q6…
+=== 4-live2
+R4-ETH LIVE: 59 ok, 0 failed; setup transactions sent: 0
+=== 5-floor
+FLOOR TEST: 6 ok, 2 failed
+    (exit 1)
+=== 6-probes
+PROBES: 9 ok, 0 failed
+=== 7-reward-eth
+[reward-bid] epoch cycle complete for this run.
+=== 8-monitor
+14:43:52 [CHANGE] BTC ins=$84.138 status=Active mark=$59962.595 oi=3100/3100 | ETH ins=$84.138 status=Active mark=$1659.685 oi=100000/100000 | vaultPfl=$84.138 | userCross=$84.056799 | ammLp=$86.089732 | amm=INVALID feed
+R4-ETH LIVE: 62 ok, 0 failed; setup transactions sent: 18
+R4-ETH LIVE: 59 ok, 0 failed; setup transactions sent: 0

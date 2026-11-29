@@ -1,0 +1,12 @@
+/home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/scripts/lean-mainnet-r4-eth.ts:80
+  if (mm.ammVault?.layout === "b8208ca" || mm.ammMigration?.newCtx) throw new Error("this manifest's AMM vault has been migrated to the b8208ca OracleAmmMatcher: lean-mainnet-r4-eth.ts is retired for it — use scripts/lean-mainnet-r4-amm-b8208ca.ts");
+                                                                          ^
+
+
+Error: this manifest's AMM vault has been migrated to the b8208ca OracleAmmMatcher: lean-mainnet-r4-eth.ts is retired for it — use scripts/lean-mainnet-r4-amm-b8208ca.ts
+    at <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/scripts/lean-mainnet-r4-eth.ts:80:75)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:647:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.18.0
