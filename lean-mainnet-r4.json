@@ -41,22 +41,22 @@
     "ctx": "9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ",
     "lpPortfolio": "FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ",
     "ownerKey": "funder/id.json",
-    "baseSpreadBps": 25,
-    "reduceSpreadBps": 25,
-    "maxSkewBps": 5,
+    "baseSpreadBps": 13,
+    "reduceSpreadBps": 13,
+    "maxSkewBps": 3,
     "impactBps": 5,
     "confMultBps": 10000,
     "maxUtilBps": 20000,
-    "crossBetaBps": 5,
+    "crossBetaBps": 3,
     "toxicFlowMaxBps": 20,
     "basisSurchargeBps": 10000,
     "quadImpactBps": 20,
     "volMultBps": 10000,
     "ewmaDecaySlots": 150,
-    "halfSpreadBps": 25,
-    "minHalfSpreadBps": 20,
+    "halfSpreadBps": 13,
+    "minHalfSpreadBps": 10,
     "feeOnTop": true,
-    "feedBandFloorBps": 22,
+    "feedBandFloorBps": 12,
     "allowedMarketIds": [
       "1",
       "6"
@@ -93,9 +93,7 @@
     "createdAt": "2026-11-28T23:49:34.377Z",
     "previousCtx": "FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36",
     "previousMatcherProgram": "D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7",
-    "previousLayout": "3faf5b3",
-    "matcherCommit": "b8cca72",
-    "matcherSha256": "79726732fc255636"
+    "previousLayout": "3faf5b3"
   },
   "oracleAmmMatcher": "D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7",
   "feedProgram": "GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX",
@@ -198,7 +196,7 @@
       "insReceipt": "H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF"
     }
   },
-  "ammMinHalfSpreadBps": 20,
+  "ammMinHalfSpreadBps": 10,
   "ammVaultPropAmm": {
     "kind": "PropAMM",
     "matcherProgram": "GVN3LTDVGRstkxSYzg2Jw8YoguyvgHBTpewK8mEwBBtp",

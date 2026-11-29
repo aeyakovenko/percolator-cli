@@ -140,7 +140,7 @@ const ixs = await oracleAmmTradeFresh(conn, P, {
 // The helper prepends the RefreshLegs both portfolios need, passes the market's pinned price feed, and appends the
 // Markets of your other open legs (required since 8774e86). One leg per instruction: for a BTC+ETH pair trade, put
 // two of these in one transaction and build the second with `otherLegMarkets: [firstLegMarket]`.
-// Quotes: worse of mark and feed, dynamic spread (>= 20 bps from the reference on both sides), fills clamp to the
+// Quotes: worse of mark and feed, dynamic spread (>= 10 bps from the reference on both sides, net of the fee), fills clamp to the
 // per-market maxFillQty; a limit inside the quote reverts with 130 (execPriceClamp). The oracle must be fresh.
 //
 // (Running your own vault: create the ctx + init it in ONE transaction, then setPortfolioMatcher(P, { portfolio,
@@ -281,9 +281,9 @@ one auction per market (permissionless `StartEpoch`/`SubmitBid`/`SettleEpoch`/`C
 
 **The AMM vault** (`OracleAmmMatcher`, `b8cca72`) quotes both markets from one shared LP portfolio, always on, single
 signature for the taker. Its price is the worse of the market mark and a per-market price feed, plus a dynamic spread:
-base 25 bps, inventory skew (≤ 5 bps), size impact (linear + quadratic), a volatility and a toxic-flow (VPIN-style)
-surcharge, a mark/feed basis surcharge, a BTC/ETH cross-hedge discount (≤ 5 bps), and — since `b8208ca` — **the market's
-trade fee on top** of inventory-increasing fills. Every quote is **at least 20 bps from the reference on both sides, net
+base 13 bps, inventory skew (≤ 3 bps), size impact (linear + quadratic), a volatility and a toxic-flow (VPIN-style)
+surcharge, a mark/feed basis surcharge, a BTC/ETH cross-hedge discount (≤ 3 bps), and — since `b8208ca` — **the market's
+trade fee on top** of inventory-increasing fills. Every quote is **at least 10 bps from the reference on both sides, net
 of the fee the vault pays**, at any inventory. The toxic-flow state only moves with the vault's real (authenticated)
 inventory changes, so calling the quote instruction directly can't spoof it; since `b8cca72` the volatility surcharge decays
 over time only, and direct quotes with no fill and an unchanged feed write no state at all, so they can't strip it either. Per-fill size caps: 0.0002 BTC / 0.0072 ETH.
