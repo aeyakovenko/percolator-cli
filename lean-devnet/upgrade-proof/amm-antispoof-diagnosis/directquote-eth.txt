@@ -1,0 +1,23 @@
+ETH: ctx 7kqfqusRAw9MNJXrAsWLex6iwYTMeEXj6Xgts4ciyVFQ ewmaDecaySlots 150 toxicFlowMax 20 volMult 10000; stored flow 987991 vol 0 lastQuoteSlot 527628572 (age 379) lastAmmInv 3000 side 1
+
+A. SENT direct quotes with spoofed size / side claims
+  OK   direct quote claiming SELL 7200000 (landed slot 527628954, state written): flow 987991 -> 1062254 == replica 1062254 (decay over 382 slots + authenticated inventory change); the claim is ignored
+  OK   direct quote claiming BUY 7200000 (landed slot 527628959, state written): flow 1062254 -> 1060178 == replica 1060178 (decay over 5 slots); the claim is ignored
+  OK   direct quote claiming SELL 7200 (landed slot 527628964, state written): flow 1060178 -> 1058172 == replica 1058172 (decay over 5 slots); the claim is ignored
+
+B. volatility EWMA vs the cadence of direct quotes
+  OK   feed moved +30 bps and one quote booked it: stored vol EWMA = 30 bps (replica 30)
+  OK   spam quote 1 (slot 527628978, +5 slots): vol 30 -> 21 == replica
+  OK   spam quote 2 (slot 527628982, +4 slots): vol 21 -> 15 == replica
+  OK   spam quote 3 (slot 527628988, +6 slots): vol 15 -> 10 == replica
+  OK   spam quote 4 (slot 527628992, +4 slots): vol 10 -> 6 == replica
+  OK   spam quote 5 (slot 527628997, +5 slots): vol 6 -> 3 == replica
+  OK   spam quote 6 (slot 527629001, +4 slots): vol 3 -> 1 == replica
+  OK   spam quote 7 (slot 527629006, +5 slots): vol 1 -> 0 == replica
+  OK   spam quote 8 (slot 527629010, +4 slots): vol 0 -> 0 == replica
+  vol after each spam quote (bps@slots since the jump): 21@+5, 15@+9, 10@+15, 6@+19, 3@+24, 1@+28, 0@+33, 0@+37
+  37 slots after the jump: stored vol 0 bps after 8 direct quotes  vs  16 bps if nobody had quoted in between (one quote at the same slot)
+  volatility pad in the next inventory-increasing quote: right after the jump 20 bps -> after the spam 0 bps (control 16 bps; cap toxicFlowMax 20 bps)
+  OK   CADENCE EFFECT: 8 permissionless direct quotes (no fill, 8 x 5000 lamports) cut the stored volatility EWMA from 30 to 0 bps in 37 slots; without them it would still be 16 bps
+
+DIRECT-QUOTE PROBE: 13 ok, 0 failed

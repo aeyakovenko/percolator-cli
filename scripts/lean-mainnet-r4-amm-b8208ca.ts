@@ -89,6 +89,23 @@ async function step(name: string, fn: () => Promise<string>) {
   console.log(`  -> ${r}`);
   if (LIVE) await consv(`after ${name}`);
 }
+/** signed bigint division truncating toward -infinity for negatives is not needed: PnL is rounded against the holder */
+const sdiv = (a: bigint, b: bigint) => (a >= 0n ? a / b : -((-a + b - 1n) / b));
+/** LIVE value of the LP without sending anything: stored value + the PnL each open leg accrued since its last RefreshLeg
+ *  (rawBasis * (K_side - entryK) / 1e6, losses rounded up). Also returns K per leg market for a later drift computation. */
+async function lpLive(p: Portfolio) {
+  const k = new Map<string, Awaited<ReturnType<typeof market>>>();
+  let unsettled = 0n;
+  const legs: { market: PublicKey; side: number; rawBasis: bigint; kAtStart: bigint }[] = [];
+  for (const l of openLegs(p)) {
+    const mk = await market(l.market);
+    k.set(l.market.toBase58(), mk);
+    const kSide = l.side === SIDE.LONG ? mk.kLong : mk.kShort;
+    unsettled += sdiv(l.rawBasis * (kSide - l.entryK), POS_SCALE);
+    legs.push({ market: l.market, side: l.side, rawBasis: l.rawBasis, kAtStart: kSide });
+  }
+  return { value: pflValue(p) + unsettled, unsettled, legs, k };
+}
 /** refresh open legs + realize flat-leg PnL so the stored value is current (permissionless instructions) */
 async function refreshedLp(sendIt: boolean): Promise<Portfolio> {
   const p = await portfolio(LP);
@@ -203,6 +220,9 @@ async function main() {
   if (LIVE && SMOKE && wallet < TAKER_FUND + 100_000n) throw new Error("wallet USDC is short for the smoke taker float (use --no-smoke)");
   if (!LIVE) console.log("\n  (DRY: the steps below only report what --live would do)");
   const lpValue0 = pflValue(lp0), lpCap0 = lp0.capital;
+  // mark-aware baseline: stored value + the PnL every open leg has accrued since its last RefreshLeg (K_side - entryK),
+  // i.e. what the value WOULD be after a refresh at the current marks — without sending anything
+  const live0 = await lpLive(lp0);
 
   // ================================================================ 1. new ctx (create + init in one tx)
   let CTX: PublicKey | null = pub(G.newCtx);
@@ -304,9 +324,26 @@ async function main() {
   const lpEnd = await refreshedLp(LIVE);
   console.log(`  LP ${LP.toBase58()} value $${U(pflValue(lpEnd))} (was $${U(lpValue0)} at the start: ${pflValue(lpEnd) >= lpValue0 ? "+" : "-"}$${U(pflValue(lpEnd) >= lpValue0 ? pflValue(lpEnd) - lpValue0 : lpValue0 - pflValue(lpEnd))}) bound to ${lpEnd.matcherCtx.toBase58()}`);
   if (CTX && lpEnd.matcherCtx.equals(CTX)) {
-    const marksSame = (await market(MKT("BTC"))).markPrice === mk0.BTC.markPrice && (await market(MKT("ETH"))).markPrice === mk0.ETH.markPrice;
-    if (marksSame) ck.ok(pflValue(lpEnd) >= lpValue0, "LP funds untouched: its value did not drop over the migration (marks unchanged)");
-    else ck.note("marks moved during the run: LP value before/after is not directly comparable (no deposit / withdrawal instruction was sent to it)");
+    // MARK-AWARE: the LP's value legitimately moves with the marks / funding on the inventory it holds, and a stored
+    // (un-refreshed) start value does not even include PnL accrued before this run. Compare LIVE values (stored +
+    // unsettled K PnL) and allow exactly the K move of the run on the inventory held at the start:
+    //   liveEnd >= liveStart + sum_legs inv0 * (K_end - K_start)   (the smoke's own round trips return to inv0 and earn spread)
+    // If a third party changed the LP's inventory during the run the drift is not attributable -> informational only.
+    const liveEnd = await lpLive(lpEnd);
+    let drift = 0n, notional = 0n;
+    for (const l0 of live0.legs) {
+      const k1 = liveEnd.k.get(l0.market.toBase58()) ?? (await market(l0.market));
+      const kNow = l0.side === SIDE.LONG ? k1.kLong : k1.kShort;
+      drift += sdiv(l0.rawBasis * (kNow - l0.kAtStart), POS_SCALE);
+      notional += (l0.rawBasis * k1.markPrice) / POS_SCALE;
+    }
+    const sameInv = live0.legs.length === liveEnd.legs.length && live0.legs.every((l0) => liveEnd.legs.some((l1) => l1.market.equals(l0.market) && l1.side === l0.side && l1.rawBasis === l0.rawBasis));
+    const tol = 2_000n + notional / 10_000n;                    // $0.002 + 1 bp of the inventory notional: settlement rounding
+    const d = liveEnd.value - live0.value;
+    const line = `LP live value $${U(live0.value)} -> $${U(liveEnd.value)} (${d >= 0n ? "+" : "-"}$${U(d >= 0n ? d : -d)}); mark/funding move on the start inventory [${live0.legs.map((l) => `${l.side === SIDE.LONG ? "+" : "-"}${l.rawBasis}`).join(", ") || "flat"}] accounts for ${drift >= 0n ? "+" : "-"}$${U(drift >= 0n ? drift : -drift)}`;
+    if (sameInv) ck.ok(d >= drift - tol, `LP funds untouched: ${line}; nothing else left the LP (stored value at the start was $${U(lpValue0)}, not refreshed)`);
+    else if (d >= drift - tol) ck.ok(true, `LP funds untouched: ${line} (inventory changed during the run by other takers' fills)`);
+    else ck.note(`LP inventory was changed by other takers' fills during the run and the marks moved: ${line} — not attributable to this script (no deposit / withdrawal instruction was sent to the LP); re-run when the vault is quiet for a hard assertion`);
   }
   if (LIVE) await consv("at the end");
   console.log(`\nAMM-B8208CA ${LIVE ? "LIVE" : "DRY"}: ${ck.pass} ok, ${ck.fails.length} failed; setup transactions sent: ${setupTxs}`);
@@ -384,7 +421,9 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
       stateOk: sl.flowEwmaBiased === pred.next.flowEwmaBiased && sl.volEwmaBps === pred.next.volEwmaBps && sl.lastAmmInv === pred.next.lastAmmInv && sl.lastAmmSide === pred.next.lastAmmSide,
       bps: (Number(buy ? after.lastQuote.execPrice - ref : ref - after.lastQuote.execPrice) / Number(ref)) * 1e4 };
   };
-  const lp0 = pflValue(await refreshedLp(true));
+  const lpP0 = await refreshedLp(true);
+  const lp0 = pflValue(lpP0);
+  const smokeLive0 = await lpLive(lpP0);
   const marks0 = { BTC: (await market(MKT("BTC"))).markPrice, ETH: (await market(MKT("ETH"))).markPrice };
 
   for (const s of SYMS) {
@@ -400,22 +439,32 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
     ck.ok(a.pred.parts.fee === BigInt(m.ammVault.markets.find((x: any) => x.symbol === s)?.tradeFeeBps ?? (await market(MKT(s))).tradeFeeBps) && a.pred.parts.fee > 0n, `${s}: fee-on-top — the increasing quote carries the market's ${a.pred.parts.fee} bps trade fee on top of the spread`);
     ck.ok(a.floorOk, `${s}: increasing fill ${a.bps.toFixed(2)} bps from the worst-of-two reference >= floor ${FLOOR} bps`);
     ck.ok(a.stateOk, `${s}: adaptive state written on-chain == predicted (authenticated LP inventory ${a.pred.next.lastAmmSide === SIDE.LONG ? "long" : a.pred.next.lastAmmSide === SIDE.SHORT ? "short" : "flat"} ${a.pred.next.lastAmmInv}, flow ${a.pred.next.flowEwmaBiased})`);
-    // anti-spoof: a DIRECT OracleAmmQuote (no trade) must not move the toxic-flow EWMA, whatever size / side it claims (simulated, nothing sent)
+    // anti-spoof: a DIRECT OracleAmmQuote (no trade) can only move the adaptive state the way ANY next quote would —
+    // slot decay + the AUTHENTICATED change of the LP's real inventory since the last state write (here: the fill just
+    // above, which the program only books at the next quote) — never by the size / side the caller claims.
+    // The program stores its own Clock slot in `lastQuoteSlot` when it writes the state, so each simulation's slot is
+    // read back from its result and the replica is evaluated at EXACTLY that slot. (Two simulations usually run in
+    // different slots, so their EWMAs legitimately differ by one slot of decay: comparing them with each other, or
+    // with a replica evaluated around the READ slot, fails spuriously on a slower RPC — the 2026-11-29 mainnet smoke.)
     {
       const st = await read(s);
-      const flows: bigint[] = [];
-      for (const buy of [true, false]) {
-        const ixn = oracleAmmQuoteIx(AMM, { ctx: CTX, feed: FEED(s), lpPortfolio: LP, seq: 9n, offer: { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: st.k.marketId, maxQty: st.slot.maxFillQty, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps } });
+      const res: { claim: string; flow: bigint; simSlot: bigint | null; expect: bigint; ok: boolean }[] = [];
+      for (const buy of [true, false]) for (const qty of [st.slot.maxFillQty, st.slot.maxFillQty * 1000n]) {
+        const offer = { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: st.k.marketId, maxQty: qty, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps };
+        const ixn = oracleAmmQuoteIx(AMM, { ctx: CTX, feed: FEED(s), lpPortfolio: LP, seq: 9n, offer });
         const sim = await conn.simulateTransaction(new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(ixn), undefined, [CTX]);
-        if (sim.value.err) { flows.push(-1n); continue; }
-        flows.push(oracleAmmSlotFor(parseOracleAmmCtx(Buffer.from(sim.value.accounts![0]!.data[0], "base64")), st.k.marketId)!.flowEwmaBiased);
+        if (sim.value.err) continue;                              // refused (cap / band): no state to compare
+        const after = oracleAmmSlotFor(parseOracleAmmCtx(Buffer.from(sim.value.accounts![0]!.data[0], "base64")), st.k.marketId)!;
+        const wrote = after.lastQuoteSlot !== st.slot.lastQuoteSlot || after.flowEwmaBiased !== st.slot.flowEwmaBiased || after.lastAmmInv !== st.slot.lastAmmInv || after.lastAmmSide !== st.slot.lastAmmSide;
+        const simSlot = wrote ? after.lastQuoteSlot : null;
+        // state the program must write at that slot: fully determined by (stored state, REAL LP inventory, slot)
+        const want = simSlot === null ? st.slot : oracleAmmQuote(st.ctx, st.lp, { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: st.k.marketId, maxQty: 1n, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps, feed: st.feed, slot: simSlot }).next;
+        res.push({ claim: `${buy ? "BUY" : "SELL"} ${qty}`, flow: after.flowEwmaBiased, simSlot, expect: want.flowEwmaBiased,
+          ok: after.flowEwmaBiased === want.flowEwmaBiased && after.lastAmmInv === want.lastAmmInv && after.lastAmmSide === want.lastAmmSide });
       }
-      // what the state must become is fully determined by the REAL LP inventory (it just changed by the fill above) and the
-      // slot — never by the size / side a caller claims. The replica is evaluated for the next few slots (a simulation's slot is not reported).
-      const expect = [-6n, -5n, -4n, -3n, -2n, -1n, 0n, 1n, 2n, 3n, 4n, 5n, 6n].map((k) => oracleAmmQuote(st.ctx, st.lp, { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: st.k.marketId, maxQty: 1n, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps, feed: st.feed, slot: st.at + k > st.slot.lastQuoteSlot ? st.at + k : st.slot.lastQuoteSlot }).next.flowEwmaBiased);
-      const okF = flows.filter((f) => f >= 0n);
-      ck.ok(okF.length === 2 && okF[0] === okF[1] && expect.includes(okF[0]),
-        `${s}: anti-spoof — direct OracleAmmQuote calls claiming a max-size BUY and a max-size SELL both leave the toxic-flow EWMA at ${okF[0]} (stored ${st.slot.flowEwmaBiased}; = the value implied by the LP's REAL inventory change + decay): the claimed size / side has no effect`);
+      const inv = legOf(st.lp, st.k.marketId), last = st.slot.lastAmmSide === SIDE.LONG ? st.slot.lastAmmInv : st.slot.lastAmmSide === SIDE.SHORT ? -st.slot.lastAmmInv : 0n;
+      ck.ok(res.length >= 2 && res.every((r) => r.ok),
+        `${s}: anti-spoof — ${res.length} direct OracleAmmQuote calls claiming max-size and 1000x-max-size BUYs / SELLs each leave the toxic-flow EWMA exactly at decay(stored ${st.slot.flowEwmaBiased}, slots since ${st.slot.lastQuoteSlot}) ${inv === last ? "" : `+ the authenticated inventory change ${last} -> ${inv} `}for the slot the simulation ran in [${res.map((r) => `${r.claim}: ${r.flow}@${r.simSlot ?? "no write"}${r.ok ? "" : ` != ${r.expect}`}`).join("; ")}]: the claimed size / side has no effect`);
     }
     const b = await fill(s, !firstBuy, q);
     ck.ok(b.delta === (firstBuy ? -q : q) && legOf(await portfolio(TP!), id(s)) === 0n && legOf(await portfolio(LP), id(s)) === inv0, `${s}: round trip closed — taker flat, LP back at inventory ${inv0}`);
@@ -452,10 +501,20 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
     const { instructions } = await withLegRefresh(conn, [withdrawCollateral(P, V, { portfolio: TP!, owner: taker.publicKey, destToken: fTok, amount: tpEnd.capital })], { percolator: P, matcher: AMM });
     await send("return taker float", instructions, [taker], false);
   }
-  const lp1 = pflValue(await refreshedLp(true));
+  const lpP1 = await refreshedLp(true);
+  const lp1 = pflValue(lpP1);
   const same = marks0.BTC === (await market(MKT("BTC"))).markPrice && marks0.ETH === (await market(MKT("ETH"))).markPrice;
   if (same) ck.ok(lp1 >= lp0, `AMM LP earned over the smoke at unchanged marks ($${U(lp0)} -> $${U(lp1)}, +$${U(lp1 - lp0)} NET of the open fees it paid)`);
-  else ck.note(`marks moved during the smoke; LP value $${U(lp0)} -> $${U(lp1)} (not comparable)`);
+  else {
+    // marks moved while the smoke ran: the LP's start inventory carries that move; the smoke itself must still not cost it
+    const liveS = await lpLive(lpP1);
+    let drift = 0n;
+    for (const l0 of smokeLive0.legs) { const k1 = liveS.k.get(l0.market.toBase58()) ?? (await market(l0.market)); drift += sdiv(l0.rawBasis * ((l0.side === SIDE.LONG ? k1.kLong : k1.kShort) - l0.kAtStart), POS_SCALE); }
+    const sameInv = smokeLive0.legs.length === liveS.legs.length && smokeLive0.legs.every((l0) => liveS.legs.some((l1) => l1.market.equals(l0.market) && l1.side === l0.side && l1.rawBasis === l0.rawBasis));
+    const msg = `marks moved during the smoke; LP value $${U(lp0)} -> $${U(lp1)}, of which ${drift >= 0n ? "+" : "-"}$${U(drift >= 0n ? drift : -drift)} is the mark/funding move on its start inventory`;
+    if (sameInv) ck.ok(lp1 - lp0 >= drift - 2_000n, `AMM LP did not lose to the smoke: ${msg}`);
+    else ck.note(`${msg} (inventory also changed by other takers: not comparable)`);
+  }
   return `taker float returned $${U(tpEnd.capital)} of $${U(TAKER_FUND)} (cost = spread + fees)`;
 }
 
