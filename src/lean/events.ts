@@ -8,18 +8,17 @@
  *
  * i.e. five lower-case, 0x-prefixed, non-padded u64 values separated by ", ". The first is the event tag.
  *
- * Every emission in the program source is `log64 <tag> a b c d`. There are 13 tags in two programs
- * (field meanings below are taken from the CALL SITES, which differ from the Layout.lean:268-279 doc comment for
- * `withdraw` and `resolve`):
+ * Every emission in the program source is `log64 <tag> a b c d`. There are 13 tags in two programs (field meanings
+ * from the call sites; they agree with the Layout.lean:268-279 doc comment, which lists only the 9 core tags):
  *
  *  percolator core — `EvtTag` (Layout.lean:281-291)
  *   1 oracle       Program.lean:1090  (marketId, newPrice, effFundSign, effFundE6)   fundSign 0 = longs pay, 1 = shorts pay
  *   2 trade        Program.lean:1675  ((marketId << 8) | mode, qty, execPrice, markPrice)
  *   3 liquidate    Program.lean:1994  ((marketId << 8) | mode, rawClose, liqFee, shortfall)
  *   4 deposit      Program.lean:1128  (portfolioId, amount, newFreeCapital, 0)
- *   5 withdraw     Program.lean:1173  (portfolioId, amount, remainingFreeCapital, 0)
+ *   5 withdraw     Program.lean:1173  (portfolioId, amount, newFreeCapital, 0)
  *   6 forceClose   Program.lean:2148  (marketId, closedQty, remainingOiLong, slot)
- *   7 resolve      Program.lean:2170  (marketId, resolvedNum, totalPosPnl (= resolvedDen), 0)
+ *   7 resolve      Program.lean:2170  (marketId, resolvedNum, resolvedDen (= totalPosPnl at resolve), 0)
  *   8 sweepSurplus Program.lean:2289  (sweepAmt, remainingSurplus, 0, 0)
  *   9 claimReward  Program.lean:2323  (marketId, claimAmt, remainingRewardAccrued, 0)
  *  reward module — `EVT_*` (RewardModule.lean:55-58)
@@ -54,9 +53,9 @@ export const SOL_LOG64_EVENTS: Readonly<Record<number, TagSpec>> = {
   [EvtTag.trade]: { name: "trade", fields: ["marketIdMode", "qty", "execPrice", "markPrice"], packedMode: true },
   [EvtTag.liquidate]: { name: "liquidate", fields: ["marketIdMode", "rawClose", "liqFee", "shortfall"], packedMode: true },
   [EvtTag.deposit]: { name: "deposit", fields: ["portfolioId", "amount", "newCapital", z] },
-  [EvtTag.withdraw]: { name: "withdraw", fields: ["portfolioId", "amount", "remainingCapital", z] },
+  [EvtTag.withdraw]: { name: "withdraw", fields: ["portfolioId", "amount", "newCapital", z] },
   [EvtTag.forceClose]: { name: "forceClose", fields: ["marketId", "closedQty", "remainingOiLong", "slot"] },
-  [EvtTag.resolve]: { name: "resolve", fields: ["marketId", "resolvedNum", "totalPosPnl", z] },
+  [EvtTag.resolve]: { name: "resolve", fields: ["marketId", "resolvedNum", "resolvedDen", z] },
   [EvtTag.sweepSurplus]: { name: "sweepSurplus", fields: ["sweepAmt", "remainingSurplus", z, z] },
   [EvtTag.claimReward]: { name: "claimReward", fields: ["marketId", "claimAmt", "remainingReward", z] },
   [EVT_EPOCH_START]: { name: "EVT_EPOCH_START", fields: ["epochId", "quotePot", "virtBids", "endSlot"] },

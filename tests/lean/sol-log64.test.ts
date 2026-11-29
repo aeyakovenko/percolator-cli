@@ -46,7 +46,7 @@ test("mainnet fixtures: deposit (4), deposit + trade in one tx (4, 2), withdraw 
   assert.deepEqual(both[1].fields, { marketIdMode: 0x100n, marketId: 1n, mode: 0n, qty: 150n, execPrice: 0xdcefd8267n, markPrice: 0xdc7ef34fcn });
   assert.ok(both[0].logIndex < both[1].logIndex);
   const wd = decodeSolLog64(tx("62YCh6fyyH").logMessages);
-  assert.deepEqual(wd.map((e) => [e.name, e.fields, e.program]), [["withdraw", { portfolioId: 2n, amount: 10_000n, remainingCapital: 10_806_251n }, PERC]]);
+  assert.deepEqual(wd.map((e) => [e.name, e.fields, e.program]), [["withdraw", { portfolioId: 2n, amount: 10_000n, newCapital: 10_806_251n }, PERC]]);
   assert.deepEqual(decodeSolLog64(tx("3coQguRFha").logMessages), []);
   assert.deepEqual(decodeSolLog64(tx("3LMivY7zBk").logMessages), [], "a reward-module tx that logs no event");
 });
@@ -69,7 +69,7 @@ test("SYNTHETIC lines (same runtime format) for the tags not seen on mainnet: 3,
   assert.deepEqual(core.map((e) => [e.name, e.fields]), [
     ["liquidate", { marketIdMode: 0x601n, marketId: 6n, mode: 1n, rawClose: 16n, liqFee: 32n, shortfall: 0n }],
     ["forceClose", { marketId: 2n, closedQty: 100n, remainingOiLong: 1000n, slot: 0x1c5a0000n }],
-    ["resolve", { marketId: 2n, resolvedNum: 5n, totalPosPnl: 9n }],
+    ["resolve", { marketId: 2n, resolvedNum: 5n, resolvedDen: 9n }],
     ["sweepSurplus", { sweepAmt: 500n, remainingSurplus: 0n }],
     ["claimReward", { marketId: 1n, claimAmt: 65_888n, remainingReward: 0n }],
   ]);

@@ -70,7 +70,8 @@ async function tick() {
     const { context, value: infos } = await conn.getMultipleAccountsInfoAndContext(MULTI ? [...M_KEYS, ...P_KEYS, ...X_KEYS] : [MARKET, VAULT_PFL, USER_LONG], "confirmed");
     errStreak = 0;
     // key = the 3 prizes (insurance + both prize portfolios' capital+lockedMm, 0.01 USDC) + status + any
-    // validation problem. Fires only on a real prize move or a broken/replaced account.
+    // validation problem. Fires only on a real prize move or a broken/replaced account — plus, with the AMM / reward
+    // extras: AMM pause or parameter change, a feed crossing stale <-> fresh, a new reward epoch.
     const s = MULTI ? decodeBountySnapshot(PROGRAM, M_SPECS, P_SPECS, infos, { ...X_SPEC, slot: context.slot }) : decodePrizeSnapshot(PROGRAM, infos, MKT_SIZE);
     if (s.key !== last) { console.log(`${t()} ${last === "" && s.problems.length === 0 ? "[baseline] " : "[CHANGE] "}${s.line}`); last = s.key; }
   } catch (e) { errStreak++; if (errStreak >= 4) console.log(`${t()} poll error x${errStreak} (persistent): ${String((e as Error).message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 70)}`); } // ignore transient single hiccups

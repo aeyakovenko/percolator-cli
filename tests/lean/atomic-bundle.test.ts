@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Connection, Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
-import { withdrawCollateral, trade, liquidate, tradeWithMatcher, depositCollateral, adapterCrank, deriveOracleAuth } from "../../src/lean/instructions.js";
+import { withdrawCollateral, trade, liquidate, tradeWithMatcher, depositCollateral, adapterCrank, deriveOracleAuth, refreshLeg } from "../../src/lean/instructions.js";
 import { buildAtomicBundle, classifyLeg, projectOracleK } from "../../src/lean/bundle.js";
 import { withLegRefresh } from "../../src/lean/refresh.js";
 import { IX, ADAPTER_IX, MAGIC, PORTFOLIO_SIZE, MARKET_SIZE, PflOff, LegOff, MktOff, SIDE, TRADE_MODE, K_ZERO, ADL_ONE } from "../../src/lean/constants.js";
@@ -184,4 +184,26 @@ test("a Market that cannot be read leaves its leg neutral instead of throwing", 
   const img = images(); img.delete(b58(mWin));
   const out = await buildAtomicBundle(mockConn(img).conn, { percolator: P, action: withdraw() });
   assert.deepEqual(out.legs.map((l) => [b58(l.market), l.class]), [[b58(mFlat), "neutral"], [b58(mWin), "neutral"], [b58(mLose), "loser"]]);
+});
+
+test("refresh: caller-supplied RefreshLegs (a liquidation victim's other legs, bankrupt probes) are ordered with the rest, probes last, no duplicates", async () => {
+  const mT = pk(), mW = pk(), mL = pk(), mB = pk(), victim = pk();
+  const img = new Map<string, Buffer>([
+    [b58(victim), pflBuf([{ market: mT, side: SIDE.LONG, entryK: K_ZERO + 99n }, { market: mB, side: SIDE.LONG, entryK: K_ZERO + 50n }, { market: mL, side: SIDE.LONG, entryK: K_ZERO + 5n }, { market: mW, side: SIDE.LONG, entryK: K_ZERO - 5n }])],
+    [b58(mT), mktBuf()], [b58(mW), mktBuf()], [b58(mL), mktBuf()], [b58(mB), mktBuf()],
+  ]);
+  const rl = (market: PublicKey) => refreshLeg(P, { dex, market, portfolio: victim });
+  const probe = new TransactionInstruction({ programId: P, keys: rl(mB).keys, data: Buffer.from([IX.RefreshLeg, 2]) });
+  const out = await buildAtomicBundle(mockConn(img).conn, {
+    percolator: P, action: liquidate(P, V, { market: mT, portfolio: victim, liquidatorToken: tok }), refresh: [probe, rl(mL), rl(mW)],
+  });
+  assert.deepEqual(out.legs.map((l) => [b58(l.market), l.class]), [[b58(mW), "winner"], [b58(mL), "loser"], [b58(mB), "probe"]]);
+  assert.deepEqual([...out.instructions[2].data], [IX.RefreshLeg, 2], "the probe instruction is passed through unchanged");
+  assert.equal(out.instructions.length, 4);
+  assert.equal(out.instructions[3].data[0], IX.Liquidate);
+  assert.deepEqual(trailing(out.instructions[3], 7), [ro(mB), ro(mL), ro(mW)], "the victim's other legs' Markets still trail the Liquidate");
+  // a caller-supplied RefreshLeg that the helper would add anyway is not duplicated
+  const dup = await buildAtomicBundle(mockConn(images()).conn, { percolator: P, action: withdraw(), refresh: [refreshLeg(P, { dex, market: mWin, portfolio: pfl })] });
+  assert.deepEqual(refreshTags(dup.instructions), [mWin, mFlat, mLose].map((m) => `${b58(m)}:${b58(pfl)}`));
+  await assert.rejects(buildAtomicBundle(mockConn(images()).conn, { percolator: P, action: withdraw(), refresh: [withdraw()] }), /RefreshLeg instructions only/);
 });

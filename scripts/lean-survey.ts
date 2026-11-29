@@ -6,7 +6,7 @@
  *
  *   pnpm lean:survey                      # devnet program GD43…
  *   LEAN_PROG=<id> SOLANA_RPC_URL=… pnpm lean:survey
- *   pnpm lean:survey --json               # one JSON document on stdout instead of the text lines
+ *   pnpm -s lean:survey --json            # one JSON document on stdout instead of the text lines (-s: no pnpm banner)
  *
  * Exit code 1 if any DEX violates an invariant (text and --json alike).
  */
