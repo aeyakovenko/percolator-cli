@@ -1,0 +1,19 @@
+=== upgrade-proof UNWIND stage "final" on E624ESap5Mj843TSQWSXqwMvqg8vJ2s21QLqxrY2D11z ===
+    MKT2: mark $151.884397 oi 0/0 raw 0/0 adl 1000000000/1000000000 R $0.000000 P+ $0.000000 ins $0.060000 fronted 0 shares 0 rew $0.000000 deficitMode 0 Active
+    MKT2 resolved: mark $151.884397 oi 0/0 raw 0/0 adl 1000000000/1000000000 R $0.000000 P+ $0.000000 ins $0.000000 fronted 0 shares 0 rew $0.000000 deficitMode 0 Resolved
+    MKT3: mark $71.905164 oi 0/0 raw 0/0 adl 1000000000/1000000000 R $0.000000 P+ $0.000000 ins $0.000000 fronted 0 shares 0 rew $0.000000 deficitMode 0 Resolved
+  OK   before sweep: conservation @slot 527705981 V=$0.066083 C=$0.000000 I=$0.000000 R=$0.000007 S=$0.066076 Rew=$0.000000 
+  OK   SweepSurplus moved S = $0.066076 to the fee vault
+  OK   final: conservation @slot 527705987 V=$0.000007 C=$0.000000 I=$0.000000 R=$0.000007 S=$0.000000 Rew=$0.000000 
+    portfolios left: 0; receipts with shares: 0
+  OK   C == 0: every portfolio's collateral was withdrawn (C=$0.000000)
+  OK   I == 0: all insurance withdrawn / swept (I=$0.000000)
+  OK   S == 0 after the sweep
+    token accounting: funder $99998.858977 + feeVault $0.066076 + reward quoteVault $0.416323 + funder ATA (reward-keeper claim) $0.658617 + DEX vault $0.000007 = $100000.000000 (minted $100000.000000)
+  OK   no token created or lost: funder + feeVault + reward module + keeper claim + DEX vault == minted supply
+    what is still in the DEX vault: R=$0.000007 (rounding dust / unclaimed realized pool), Rew=$0.000000 (reward fees waiting for the reward-module epoch)
+    GVDZka: mark $60250.025000 oi 0/0 raw 0/0 adl 1000000000/1000000000 R $0.000007 P+ $0.000000 ins $0.000000 fronted 0 shares 0 rew $0.000000 deficitMode 0 Active
+    3NEAJk: mark $151.884397 oi 0/0 raw 0/0 adl 1000000000/1000000000 R $0.000000 P+ $0.000000 ins $0.000000 fronted 0 shares 0 rew $0.000000 deficitMode 0 Resolved
+    HKgRHP: mark $71.905164 oi 0/0 raw 0/0 adl 1000000000/1000000000 R $0.000000 P+ $0.000000 ins $0.000000 fronted 0 shares 0 rew $0.000000 deficitMode 0 Resolved
+
+UNWIND final: 7 ok, 0 failed

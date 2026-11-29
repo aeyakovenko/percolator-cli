@@ -1,0 +1,7 @@
+  OK   conservation (@slot 527704559 V=$500.192834 SPL=$500.192834 C=$331.715552 I=$168.276000 R=$0.010248 S=$0.000000 Rew=$0.191034)
+  OK   BTC: keeper stopped, feed age 267 > maxFeedAge 150: a taker trade is REJECTED (300 adapter.feedStale) — the AMM fails closed
+  OK   BTC: sells are rejected as well (300)
+  OK   ETH: keeper stopped, feed age 167 > maxFeedAge 150: a taker trade is REJECTED (300 adapter.feedStale) — the AMM fails closed
+  OK   ETH: sells are rejected as well (300)
+  OK   the LP portfolio is unchanged while the AMM is closed
+PROBE stopped: 6 ok, 0 failed

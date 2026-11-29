@@ -1,0 +1,11 @@
+[1-crank-btc] exit 0 | cranked BTC +feed: mark $60265.90 -> $60239.93 (target $60239.93, age 886, step 25970000/602659050 maxMoveBps=100) 4xXtqizoxyYY…
+[1-crank-eth] exit 0 | cranked ETH +feed: mark $1679.21 -> $1670.82 (target $1664.21, age 138, step 8396064/16792131 maxMoveBps=100) 4pbSWQWdbAQh…
+[2-amm-fills] exit 0 | PROBE live: 2 ok, 0 failed
+[3-eth-probes] exit 0 | PROBES: 9 ok, 0 failed
+[4-amm-state] exit 0 | AMM-B8208CA LIVE: 45 ok, 0 failed; setup transactions sent: 0
+2026-11-29T20:37:05.259Z final: feed writes 3 (move 1, heartbeat 2, failed 0) = 2849/day, 0.02849 SOL/day at 10000 lamports/write; max feed age seen 108/150 slots
+2026-11-29T20:37:05.260Z final: feed writes 4 (move 3, heartbeat 1, failed 0) = 3799/day, 0.03799 SOL/day at 10000 lamports/write; max feed age seen 107/150 slots
+[5-reward-eth] exit 0 | [reward-bid] epoch cycle complete for this run.
+[5-reward-btc] exit 0 | [reward-bid] SKIP: pot $0.181088 < minBatch $1.000000.
+[6-monitor] exit 0 | 20:37:12 [baseline] BTC ins=$84.138 status=Active mark=$60239.935 oi=3100/3100 | ETH ins=$84.138 status=Active mark=$1663.7175 oi=100000/100000 | vaultPfl=$84.138 | userCross=$84.113649 | ammLp=$88.08582 | amm=live spread=25/25bps
+AMM-B8208CA LIVE: 45 ok, 0 failed; setup transactions sent: 0

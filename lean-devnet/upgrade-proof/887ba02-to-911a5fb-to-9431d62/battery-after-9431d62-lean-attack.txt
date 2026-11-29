@@ -1,0 +1,6 @@
+lean-attack — E624ESap5Mj843TSQWSXqwMvqg8vJ2s21QLqxrY2D11z via https://devnet.helius-rpc.com/?api-key=*** (40 fuzz rounds)
+== attacks (each must be rejected + leave conservation intact) ==
+== 40 randomized valid-op rounds (conservation checked each) ==
+
+70 checks passed, 0 failed (0 security) — spent 0.0385 SOL — dexA BDorxpTBUNu9KEcnhkjXzgT4WTEbAKVaq61TPPoGvWur
+CLEAN — no theft, conservation held throughout.

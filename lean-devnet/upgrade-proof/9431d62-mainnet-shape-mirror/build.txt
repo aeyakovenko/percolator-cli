@@ -1,0 +1,8 @@
+mirror ready: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out9/manifest.json (core = 3faf5b3)
+7
+AMM-B8208CA LIVE: 45 ok, 0 failed; setup transactions sent: 0
+deploy percolator <- /home/ubuntu/build-tree/staging/911a5fb/percolator.so (sha256 89e2f6ef96375b6c…, 91920 B)
+Program Id: FisjUwx7QGYRaS3schpBW7TXfQnaLjnb3qr4GuJL3aGv
+deploy oracle_amm_matcher <- /home/ubuntu/build-tree/staging/b8cca72/oracle_amm_matcher.so (sha256 79726732fc255636…, 24392 B)
+Program Id: EjP9wnkNL3YF4r4eSXmm4J6XosQaQM2JPjRZsyc74aAY
+mirror ready: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out9/manifest.json

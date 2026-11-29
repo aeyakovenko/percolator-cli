@@ -1,0 +1,6 @@
+batteries [after-9431d62] on percolator E624ESap5Mj843TSQWSXqwMvqg8vJ2s21QLqxrY2D11z matcher 4W36LfnN9ZUqRdfpHE91aJbgv6dPaswaZn4GQSWky4t2
+[after-9431d62] lean-attack: exit 0 | 70 checks passed, 0 failed (0 security) — spent 0.0385 SOL — dexA BDorxpTBUNu9KEcnhkjXzgT4WTEbAKVaq61TPPoGvWur CLEAN — no theft, conservation held throughout. 
+[after-9431d62] _lean-xmargin-drain: exit 0 | 
+[after-9431d62] _lean-exploit: exit 0 | BLOCKED ✅ — account reuse rejected (Simulation failed.  Message: Transaction simulation failed: Error processing Instruction 2…). Exploit fixed. 
+[after-9431d62] _lean-builtin-funding: exit 0 | 7 passed, 0 failed 
+[after-9431d62] _lean-propamm-devnet: exit 0 | 318 passed, 0 failed — dex EsQbFztwx4FsscCBy34XkK7qRUcgpyFCjC2tg164QFt6 ctx A9q56NzfPbc3HcPVjSrdYfpmDmeAHJXJdzr2566e4UVd lpPortfolio 9P2xZaPyag3qYzb8126GHYf8ccMQ8zianL6mT81TgiRz 

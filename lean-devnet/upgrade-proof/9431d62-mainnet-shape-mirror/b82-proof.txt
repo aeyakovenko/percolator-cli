@@ -1,0 +1,25 @@
+=== 1a-snapshot
+PROBE snapshot: 2 ok, 0 failed
+=== 1b-dry-before-upgrade
+AMM-B8208CA DRY: 0 ok, 0 failed; setup transactions sent: 0
+=== 2-upgrade
+Signature: 2BhuXQgGdp5AfnTGXCDi3thVGzE4nCq1evJ5W8ApqQtYhKg9SiiWMkFxa8SdR3p34tQiHP6C7vNXvqJms6WFp9Uk
+=== 3-old-ctx
+PROBE old-ctx: 8 ok, 0 failed
+=== 4a-dry
+AMM-B8208CA DRY: 0 ok, 0 failed; setup transactions sent: 0
+=== 4b-live1
+AMM-B8208CA LIVE: 45 ok, 0 failed; setup transactions sent: 2
+=== 5-live2
+AMM-B8208CA LIVE: 45 ok, 0 failed; setup transactions sent: 0
+=== 6-spoof
+PROBE spoof: 9 ok, 0 failed
+=== 7-live
+PROBE live: 2 ok, 0 failed
+2026-11-29T20:17:42.637Z feed-only writes ON: move >= 3 bps, heartbeat at 70% of maxFeedAge 150 slots
+2026-11-29T20:19:38.008Z final: feed writes 5 (move 2, heartbeat 3, failed 0) = 3744/day, 0.03744 SOL/day at 10000 lamports/write; max feed age seen 108/150 slots
+2026-11-29T20:17:42.638Z feed-only writes ON: move >= 3 bps, heartbeat at 70% of maxFeedAge 150 slots
+=== 8-stopped
+PROBE stopped: 6 ok, 0 failed
+AMM-B8208CA LIVE: 45 ok, 0 failed; setup transactions sent: 2
+AMM-B8208CA LIVE: 45 ok, 0 failed; setup transactions sent: 0

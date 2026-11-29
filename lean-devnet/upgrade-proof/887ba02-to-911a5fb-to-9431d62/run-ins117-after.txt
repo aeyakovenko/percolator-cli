@@ -1,0 +1,17 @@
+=== ins117 after on E624ESap5Mj843TSQWSXqwMvqg8vJ2s21QLqxrY2D11z ===
+  OK   MKT1 has open interest 43100/43100, insFronted 0, ADL = 1 (healthy)
+  OK   pre-upgrade receipt: lastDepositBucket 0 -> insWithdrawReadyAt().ready
+  OK   pre-upgrade receipt: FULL withdraw (23000000 shares) with OI > 0 simulates ok [2364 CU]
+  OK   pre-upgrade receipt: really withdrew $1.000000 (1e6 shares) while OI > 0
+  OK   after pre-existing receipt partial withdraw: conservation @slot 527704109 V=$1642.453270 I=$36.060000 
+  OK   fresh deposit stamped lastDepositBucket 32981507 == depositSlot 527704118 >> 4
+  OK   fresh deposit: immediate withdraw with OI > 0 -> 118 nonzeroOi; client helper: ready=false, 153 slots left
+  OK   fresh deposit: still rejected mid-cooldown (118 nonzeroOi)
+  OK   fresh deposit: after readySlot 527704272 (deposit + 154 slots) the withdraw with OI > 0 simulates ok
+  OK   fresh deposit: withdrew the full $2.000000 with OI > 0 after the cooldown
+  OK   top-up of the pre-upgrade receipt stamps it (bucket 32981518) and re-arms the cooldown for all its shares -> 118 nonzeroOi
+  OK   a donation does not change lastDepositBucket
+    MKT1 insurance now $33.010000 (shares 33000000)
+  OK   ins117 after: conservation @slot 527704299 V=$1643.463270 I=$37.070000 
+
+INS117 after: 13 ok, 0 failed
