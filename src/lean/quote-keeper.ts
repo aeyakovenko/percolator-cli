@@ -22,7 +22,17 @@ import { SpotGuard, type SpotGuardConfig, type SpotSource, type SourceReading, t
 
 /** Strip RPC api keys from anything that is logged (web3.js errors embed the endpoint URL). */
 export function maskSecrets(s: unknown): string {
-  return String(s).replace(/api-key=[^&\s"')]+/gi, "api-key=***");
+  return String(s).replace(/api-key=[^&\s"')]+/gi, "api-key=***").replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer ***");
+}
+
+/** ORACLE_SOURCE=pyth hook (src/lean/pyth-keeper.ts PythAdapterPusher): how to push when the market's oracle authority
+ *  is an oracle_adapter PDA instead of the operator key. */
+export interface AdapterPushHook {
+  /** the adapter PDA ["orac", adapterCfg] — the path is taken only while Market.oracleAuth equals it */
+  authority: PublicKey;
+  /** [post the Pyth update, adapter Crank, extra(predicted mark)]; `dry` = predict only. Throws to refuse. */
+  push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean }):
+    Promise<{ sig: string | null; slot: number | null; price: bigint; capped: boolean; posted: boolean; txs: number }>;
 }
 
 export interface QuoteKeeperConfig {
@@ -99,6 +109,10 @@ export interface QuoteKeeperOptions {
    *  the hook for FEED-ONLY writes between oracle pushes (src/lean/feed-keeper.ts). `pushed` = this tick sent a
    *  confirmed oracle push (which already carried `extraInstructions`). Must not throw. */
   afterTick?: (i: { mark: bigint; maxMoveBps: bigint; spot: bigint | null; hold: bigint | null; slot: bigint; pushed: boolean }) => Promise<unknown>;
+  /** ORACLE_SOURCE=pyth: while Market.oracleAuth == adapter.authority a push is [post Pyth update, adapter Crank, extras]
+   *  through this hook (same trigger policy); while it is still the operator key the usual UpdateOracle is sent. Checked
+   *  every tick, so the keeper survives the oracleAuth rotation and its rollback without a restart. */
+  adapter?: AdapterPushHook;
   config?: Partial<QuoteKeeperConfig>;
   log?: (line: string) => void;
   now?: () => number;
@@ -149,6 +163,8 @@ export class QuoteKeeper {
   private lastAlarmLogMs = 0;
   private lastReadOkMs = 0;
   private blindLogged = false;
+  private viaAdapter: boolean | null = null;
+  private lastAdapterErr = { msg: "", atMs: 0 };
 
   constructor(o: QuoteKeeperOptions) {
     this.o = o;
@@ -275,7 +291,9 @@ export class QuoteKeeper {
     }
     if (this.lastMarketStatus && this.lastMarketStatus !== "Active") this.log("market is Active again");
     this.lastMarketStatus = "Active";
-    if (this.o.oracle && !m.oracleAuth.equals(this.o.oracle.publicKey)) {
+    const viaAdapter = !!this.o.adapter && m.oracleAuth.equals(this.o.adapter.authority);
+    if (this.o.adapter && viaAdapter !== this.viaAdapter) { this.viaAdapter = viaAdapter; this.log(viaAdapter ? `oracle authority is the adapter PDA ${m.oracleAuth.toBase58()}: pushes are [post Pyth update, adapter Crank]` : `oracle authority is ${m.oracleAuth.toBase58()} (not the adapter PDA): pushes are operator UpdateOracle`); }
+    if (!viaAdapter && this.o.oracle && !m.oracleAuth.equals(this.o.oracle.publicKey)) {
       const note = `oracle key ${this.o.oracle.publicKey.toBase58()} is not the market's oracle authority ${m.oracleAuth.toBase58()}`;
       if (this.lastSkipNote !== note) this.log(`ERROR ${note}: not pushing`);
       this.lastSkipNote = note;
@@ -357,6 +375,8 @@ export class QuoteKeeper {
       return { kind: "skip", reason: d.reason, soon: d.soon, ageSlots: age, spotStatus: v.status };
     }
 
+    if (viaAdapter) return this.pushViaAdapter(m, d, v, { mark, age, slot, nowMs });
+
     const dt = age < 2n ? 1n : age;
     const maxAllowed = maxAllowedMove(mark, m.maxMoveBps, dt);
     const diff = d.push >= mark ? d.push - mark : mark - d.push;
@@ -387,6 +407,40 @@ export class QuoteKeeper {
       const benign = /0x7e\b|"Custom":126\b|0x68\b|"Custom":104\b/.test(msg);
       this.log(`${benign ? "note" : "ERROR"} push ${usd(mark)}->${usd(d.push)} (${d.reason}) failed${benign ? " (benign race, retrying)" : ""}: ${msg.slice(0, 220)}`);
       return { kind: "error", reason: benign ? "race" : "send-failed", soon: benign, ageSlots: age };
+    }
+  }
+
+  /** ORACLE_SOURCE=pyth push: the price is whatever the adapter derives from the posted Pyth update (the trigger policy
+   *  above only decided THAT a push is due). Dry mode predicts the crank on a shadow mark. */
+  private async pushViaAdapter(m: Market, d: Decision, v: SpotVerdict, c: { mark: bigint; age: bigint; slot: bigint; nowMs: number }): Promise<TickResult> {
+    const s = this.stats, hook = this.o.adapter!, live = this.cfg.live;
+    const oracle = this.o.oracle;
+    const extraFn = this.o.extraInstructions;
+    const extra = extraFn ? (price: bigint) => extraFn({ price, spot: v.spot ?? v.hold ?? price, slot: c.slot }) : undefined;
+    const mShadow: Market = live ? m : { ...m, markPrice: c.mark };
+    try {
+      const r = await hook.push({ m: mShadow, slot: c.slot, extra, extraSigners: oracle ? [oracle] : [], dry: !live });
+      const dt = c.age < 2n ? 1n : c.age;
+      const maxAllowed = maxAllowedMove(c.mark, m.maxMoveBps, dt);
+      const diff = r.price >= c.mark ? r.price - c.mark : c.mark - r.price;
+      const ev: PushEvent = {
+        atMs: this.now(), reason: d.reason, mark: c.mark, price: r.price, spot: v.spot, gapBps: d.gapBps, ageSlots: c.age,
+        maxAllowed, diff, stampsRamp: stampsRampPending(maxAllowed, diff), sig: r.sig, slot: r.slot, dry: !live,
+      };
+      if (!live) this.shadow = { mark: r.price, slot: c.slot, baseMark: m.markPrice, baseSlot: m.lastOracleSlot };
+      this.recordPush(ev, r.capped);
+      this.log(`  via adapter: ${r.posted ? "posted Pyth update + crank" : "crank only (on-chain Pyth feed still fresh)"}${live ? `, ${r.txs} tx${r.txs === 1 ? "" : "s"}` : ""}`);
+      return { kind: "push", reason: d.reason, soon: r.capped, event: ev, ageSlots: c.age, spotStatus: v.status };
+    } catch (e) {
+      s.sendFailures++;
+      const msg = String((e as Error)?.message ?? e);
+      // oracleSameSlot 126 / oracleClamp 104 (someone else cranked), push-oracle UpdatesNotMonotonic 6000 (someone posted newer)
+      const benign = /0x7e\b|"Custom":126\b|0x68\b|"Custom":104\b|0x1770\b|"Custom":6000\b/.test(msg);
+      if (msg !== this.lastAdapterErr.msg || c.nowMs - this.lastAdapterErr.atMs >= 30_000) {
+        this.lastAdapterErr = { msg, atMs: c.nowMs };
+        this.log(`${benign ? "note" : "ERROR"} pyth push (${d.reason}) failed${benign ? " (benign race, retrying)" : ""}: ${msg.slice(0, 240)}`);
+      }
+      return { kind: "error", reason: benign ? "race" : "send-failed", soon: benign, ageSlots: c.age };
     }
   }
 

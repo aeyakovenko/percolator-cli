@@ -1,0 +1,24 @@
+{
+ "note": "Real data captured 2026-11-29: a Hermes /v2/updates/price/latest response (BTC/USD + ETH/USD, base64 accumulator update) and two devnet PriceUpdateV2 accounts written from Hermes updates: `full` by the push oracle (update_price_feed, shard 7 BTC) and `partial` by post_update_atomic.",
+ "hermesBinary": "UE5BVQEAAAABJAEAAAABAwBox/wak8Q0xS8Q0TN2dtCkHyvwl4rh1wgSeQ2DHthsWwWmkKS/og2Spj7zcBYWCd3r39UxOdwRlRwAZ+iN1xZ4AQHmvhxeAkmMujYksBlVhGAQ7HvHiNejmNwTS5hYknAVKXA0gs1ors9AmY+lUOMTMcmbbxiTSCRAbKKw1dcQpwFOAATKyNz04VkENpB8tmG42OH5uukaoJhabeCfe4Gx43KlKyXFrbggLHYrjYwFfIFDa/kRXUJP6xXlN6k4cLhj8mXfAWsMr2gAAAAAABpQeXRobmV0UHl0aG5ldFB5dGhuZXRQeXRobmV0UHl0aAAAAAhc/bQgAEFVV1YAAAAACFz9tCAAAAAAV9/Xz4NdtjptCZ7gIgYLyHDbjVICAFUA5i32yLSoX+GmfbRNwS3l2zMPesZrctxliv7fD0pBW0MAAAViqs2zZgAAAAC6TyNq////+AAAAABrDK9oAAAAAGsMr2cAAAVpNTN2MAAAAADOt3MGDBbnmdBid9wvNvuu4S2XPIdzcVYWRIM66gVhILOOR8u+ZFisCLoxblp06EkkQZch5Yc7pGE9fWwz9/MMhKvue1DXUBKhSaUZvz/F5Wct/x7ub4S1VFRZvwXeguTJC7eG2HWAPUeNH6rNi1DvGP2ARZfRLdvtdM8kgsGc9c6OjCSuocwHKG3Cl5pKSwxkEY012bhLUoYjpywsGUQtgq3JWUQ3Trt/aITPih7aCABdlPHd66RL4wwhAC3NiZFmKEPmKev1xrQQx9pAS7Jr9SiPTl1Mx5v53kvN97jnlQ6oHQH+xBRZgERXPAqlUC/nF2SrrwBVAP9hSRqTERLd8b2BR80bZBN1959YJRJtZlSAh0Y0/QrOAAAAJhBl/UQAAAAACOmLfP////gAAAAAawyvaAAAAABrDK9nAAAAJjeWwaQAAAAACDLg4wwnKM+nid6BGgOtj5vYrwU9AaFcgUSDOuoFYSCzjkfLvmRYrAi6MW5adOhJJEGXIeWHO6RhPX1sM/fzDISr7ntQ11ASoUmlGb8/xeVnLf8e7m+EtVRUWb8F3oLkyQu3hth1gD1HjR+qzYtQ7xj9gEWX0S3b7XTPJILBnPXOjowkrqHMByhtwpeaSksMZBGNNdm4S1KGI6csLBlELYKtyVlEN067f2iEz4oe2ggAXZTx3eukS+MMIQAtzYmRZihD5inr9ca0EMfaQEuya/Uoj05dTMeb+d5Lzfe455UOqB0B/sQUWYBEVzwKpVAv5xdkq68=",
+ "hermesParsed": [
+  {
+   "id": "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+   "price": "5921330541414",
+   "conf": "3125748586",
+   "expo": -8,
+   "publishTime": 1795993448,
+   "prevPublishTime": 1795993447
+  },
+  {
+   "id": "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace",
+   "price": "163483876676",
+   "conf": "149523324",
+   "expo": -8,
+   "publishTime": 1795993448,
+   "prevPublishTime": 1795993447
+  }
+ ],
+ "full": "IvEjY51+9M3jO/vszB2CNtZ3+Sd7zkO9Bq21A5+mcM9YRREJnYXP+gHmLfbItKhf4aZ9tE3BLeXbMw96xmty3GWK/t8PSkFbQw9Z8nJjBQAAMcY7kQAAAAD4////PbUMawAAAAA8tQxrAAAAANDA1ZxlBQAAK7OXyAAAAABs2nQfAAAAAAA=",
+ "partial": "IvEjY51+9M2GU/jspZjnOs3a4+0rQtYWdL4w58e3f0s5qmZgEf4F5AAD5i32yLSoX+GmfbRNwS3l2zMPesZrctxliv7fD0pBW0PLpvJvWwUAADVt/4cAAAAA+P///+ixDGsAAAAA57EMawAAAABwP4UTZwUAACT748sAAAAAj8x0HwAAAAA="
+}
