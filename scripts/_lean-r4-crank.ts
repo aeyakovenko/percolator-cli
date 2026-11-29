@@ -7,11 +7,17 @@
  *  pauses I_m fronting (75% on deployed 9b45ad1, 50% in the pending source) and leaving > 50% of the budget to funding.
  *  LEAN_SYMBOL=ETH cranks manifest.markets.ETH (default BTC = manifest.market). When the market entry has a Custom
  *  `ammFeed`, the OracleAmm feed is written in the same transaction (price = the live spot target, same oracle key).
+ *  ORACLE_SOURCE=pyth (default unset = unchanged): the target is the REAL Pyth price (Hermes, key from PYTH_KEY_FILE /
+ *  ~/.pyth), refused unless Coinbase and Kraken agree with it within PYTH_DISAGREE_BPS (default 50). When the market's
+ *  on-chain oracleAuth is the adapter PDA of manifest pythOracle.markets[SYMBOL], the crank is [post the Pyth update with
+ *  full verification, oracle_adapter Crank, AMM feed write] (2 transactions); while it is still the operator key the
+ *  Pyth-sourced price is pushed with UpdateOracle as before.
  *  Env (defaults = the live mainnet round-4 keeper): LEAN_MANIFEST (manifest json), ORACLE_KEYPAIR
  *  (oracle authority keypair), LEAN_RPC_URL (RPC endpoint; default mainnet Helius). */
 import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import * as fs from "fs";
-import { updateOracle, customFeedWrite, clampFeedToMark, parseMarket, clampPush, maxAllowedMove, stampsRamp, SPOT_PAIRS, coinbaseV2SpotUrl, spotSanityBand } from "../src/lean/index.js";
+import { updateOracle, customFeedWrite, clampFeedToMark, parseMarket, clampPush, maxAllowedMove, stampsRamp, SPOT_PAIRS, coinbaseV2SpotUrl, spotSanityBand,
+  pythCheckedSource, PythAdapterPusher, coinbaseV2Source, krakenSource, maskSecrets, DEFAULT_PYTH_SHARD_ID } from "../src/lean/index.js";
 
 const HOME = process.env.HOME;
 const mani = JSON.parse(fs.readFileSync(process.env.LEAN_MANIFEST ?? `${HOME}/percolator-cli/lean-mainnet-r4.json`, "utf8"));
@@ -30,6 +36,25 @@ const AMM_FLOOR_BPS = BigInt(process.env.FEED_BAND_FLOOR_BPS ?? mani.ammVault?.f
 const oracle = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.ORACLE_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-r4-oracle.json`, "utf8"))));
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${HOME}/.config/solana/id.json`, "utf8"))));
 const u = (n: bigint) => (Number(n) / 1e6).toFixed(2);
+const ORACLE_SOURCE = (process.env.ORACLE_SOURCE ?? "").toLowerCase();
+if (ORACLE_SOURCE !== "" && ORACLE_SOURCE !== "exchanges" && ORACLE_SOURCE !== "pyth") throw new Error(`ORACLE_SOURCE must be unset, "exchanges" or "pyth"`);
+
+/** ORACLE_SOURCE=pyth: the cross-checked Pyth price + the pusher for the adapter path (seed tag "pc": never collides with the keeper's scratch account). */
+async function pythSetup() {
+  const pe = mani.pythOracle?.markets?.[SYMBOL];
+  if (!pe?.adapterCfg || !pe?.feedId || !mani.oracleAdapter) throw new Error(`ORACLE_SOURCE=pyth: the manifest has no pythOracle.markets.${SYMBOL} (run scripts/lean-mainnet-r4-pyth.ts first)`);
+  let key: string | undefined;
+  try { key = fs.readFileSync(process.env.PYTH_KEY_FILE ?? `${HOME}/.pyth`, "utf8").replace(/\s/g, "") || undefined; } catch { key = undefined; }
+  const log = (l: string) => console.log(maskSecrets(l));
+  const pusher = new PythAdapterPusher({ conn, payer: funder, adapterProgram: new PublicKey(mani.oracleAdapter), adapterCfg: new PublicKey(pe.adapterCfg), percolator: P, market: MARKET, feedId: String(pe.feedId),
+    shardId: Number(mani.pythOracle.shardId ?? DEFAULT_PYTH_SHARD_ID), treasuryId: mani.pythOracle.treasuryId === undefined ? undefined : Number(mani.pythOracle.treasuryId),
+    source: { latest: () => src.latest() }, seedTag: "pc", confirmTimeoutMs: 30_000, log });
+  const cfg = await pusher.init();
+  const src = pythCheckedSource({ feedId: String(pe.feedId), hermes: { apiKey: key, url: process.env.HERMES_URL, timeoutMs: 8_000 }, exchanges: [coinbaseV2Source({ symbol: SYMBOL }), krakenSource({ symbol: SYMBOL })],
+    maxDisagreeBps: Number(process.env.PYTH_DISAGREE_BPS ?? 50), maxConfBps: cfg.maxConfBps, minExchanges: 1, log });
+  if ((await src.read(Date.now())) === null || !src.latest()) throw new Error(`REFUSING to crank ${SYMBOL}: no cross-checked Pyth price (see the line above)`);
+  return { pusher, src, price: src.latest()!.priceE6 };
+}
 
 async function btc(): Promise<bigint> {
   const r = await fetch(coinbaseV2SpotUrl(SYMBOL));
@@ -48,7 +73,15 @@ async function main() {
   if (lazy && age < m.maxStaleness / 3n) { console.log(`fresh: age=${age}/${m.maxStaleness} (< ${m.maxStaleness / 3n}); skip`); return; }
   // Clamp toward the live BTC target with the program's own rule. `age` is a lower bound of the landing
   // dt (the tx lands after `slot`), so age <= 1 conservatively takes the dt == 1 half step.
-  const target = await btc();
+  const pyth = ORACLE_SOURCE === "pyth" ? await pythSetup() : null;
+  if (pyth && m.oracleAuth.equals(pyth.pusher.authority)) {
+    // adapter path: the price is whatever the adapter derives from the posted Pyth update (its own clamp)
+    const r = await pyth.pusher.push({ m, slot, extraSigners: [oracle],
+      extra: FEED ? (price) => [customFeedWrite(FEED.program, { feed: FEED.account, authority: oracle.publicKey, price: clampFeedToMark(pyth.price, price, m.maxMoveBps, AMM_FLOOR_BPS), publishSlot: slot })] : undefined });
+    console.log(`cranked ${SYMBOL}${FEED ? " +feed" : ""} via the Pyth adapter (${r.posted ? "posted + crank" : "crank only"}, ${r.txs} tx): mark $${u(m.markPrice)} -> $${u(r.price)} (Pyth $${u(r.feedPrice)}, age ${age}${r.capped ? ", clamped by maxMove: more to come" : ""}) ${r.sig?.slice(0, 12)}…`);
+    return;
+  }
+  const target = pyth ? pyth.price : await btc();
   const push = clampPush(m.markPrice, target, m.maxMoveBps, age);
   const diff = push >= m.markPrice ? push - m.markPrice : m.markPrice - push;
   const maxAllowed = maxAllowedMove(m.markPrice, m.maxMoveBps, age);
@@ -74,4 +107,4 @@ async function main() {
   }
   console.log(`cranked ${SYMBOL}${FEED ? " +feed" : ""}: mark $${u(m.markPrice)} -> $${u(push)} (target $${u(target)}, age ${age}, step ${diff}/${maxAllowed} maxMoveBps=${m.maxMoveBps}${stampsRamp(maxAllowed, diff) ? " RAMP" : ""}) ${sig.slice(0, 12)}…`);
 }
-main().then(() => process.exit(0)).catch(e => { console.error(String(e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 200)); process.exit(1); });
+main().then(() => process.exit(0)).catch(e => { console.error(maskSecrets(String(e)).slice(0, 300)); process.exit(1); });

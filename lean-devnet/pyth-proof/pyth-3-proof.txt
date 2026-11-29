@@ -1,0 +1,54 @@
+Pyth adapter devnet proof: percolator C77j8YRZ3HaGz1HG8mzvyCNKG8W3p4mfdsPD1RnELbNj adapter 3onox9bPHgoGni3ZdCYdpZZCbkTv3LwhRFehijgFx777 shard 8
+
+== setup
+  OK   REAL Pyth BTC posted with FULL verification: account CEH8uHiFKdMy6foKTxpwBMsBMDkNPS8xQoKRhtFRsVoT owner = receiver, 134 B, verification byte@40 = 1, price@73 $59174.856642 = Hermes, publish_time@93 1795994904, posted_slot@125 527751639
+  OK   sacrificial market Fc1hCjxyd9zCoUtt1G6M2ZgmVv83dFsL4oMgDEJHGvqn (id 4): mark $57636.310369 = Pyth - 2.6%, OI 0.003/0.003 BTC, built-in funding, maxMove 100 bps, maxStaleness 9000
+
+== C  rotation forward / rollback
+  OK   adapter Crank BEFORE the rotation (fresh, valid Pyth feed; PDA is not oracleAuth): rejected with 102
+  OK   UpdateMarketAuth role 1: oracleAuth rotated operator key -> adapter PDA FmVi865etdiu9buvusnQYf68hH4MEoyAWmGV7xJ5DMhA
+  OK   operator UpdateOracle AFTER the rotation: rejected with 102
+
+== A  real Pyth accepted, clamped to maxMove per crank
+  OK   crank 1 (posted + cranked by a random keypair: permissionless): mark $57636.310369 -> $58212.673472 (+99.99 bps) toward Pyth $59172.566610: CLAMPED to exactly floor(mark x 100 bps) = predicted $58212.673472
+  OK     core oracle event: newPrice $58212.673472, built-in funding step fundSign 0 (longs pay) fundE6 0; K long 4611686018427387904->4611686019003751007, K short 4611686018427387904->4611686017851024801, premiumEwma 0->0
+  OK     saturated step stamps lastRampSlot = 527751702 (the adapter always takes the full allowed step: no ramp-free pacing)
+  OK   crank 2: mark $58212.673472 -> $58794.800206 (+99.99 bps) toward Pyth $59172.512455: CLAMPED to exactly floor(mark x 100 bps) = predicted $58794.800206
+  OK     core oracle event: newPrice $58794.800206, built-in funding step fundSign 0 (longs pay) fundE6 0; K long 4611686019003751007->4611686019585877741, K short 4611686017851024801->4611686017268898067, premiumEwma 0->0
+  OK     saturated step stamps lastRampSlot = 527751722 (the adapter always takes the full allowed step: no ramp-free pacing)
+  OK   crank 3: mark $58794.800206 -> $59172.942551 (+64.31 bps) toward Pyth $59172.942551: reached the Pyth price exactly = predicted $59172.942551
+  OK     core oracle event: newPrice $59172.942551, built-in funding step fundSign 0 (longs pay) fundE6 1388; K long 4611686019585877741->4611686019964018698, K short 4611686017268898067->4611686016890757110, premiumEwma 0->0
+  OK     final step 64.31 bps: lastRampSlot stamped (step >= half the allowance)
+  OK   crank only, no new post (feed 5s old <= 60s): accepted, mark unchanged $59172.942551, oracle slot refreshed (liveness)
+
+== B  rejections
+  OK   constructed a NON-Full PriceUpdateV2 73rrUwYwAA8byzAuRUgqdYTXmAfZRzZr8JHNwMZ1dpZF: owner = receiver, verification byte@40 = 0 (Partial, 3 signatures), same feed id, price $59212.848579
+  OK   stale feed (cfg maxFeedAge 1 s, feed a few seconds old): rejected with 300
+  OK   wrong feed id (cfg pins the ETH feed id, account holds BTC): rejected with 305
+  OK   wide confidence (cfg maxConf 0 bps, Pyth conf 5.3 bps): rejected with 301
+  OK   NON-Full verification account (Partial, pinned by key + owner in its own cfg): rejected with 304
+  OK   wrong feed account passed to the crank (ETH account, cfg pins the BTC account): rejected with 302
+  OK   the Partial account passed to the live cfg: rejected with 302
+    waiting 52s for the live cfg's feed to pass maxFeedAge 60 s…
+  OK   stale feed on the LIVE cfg (maxFeedAge 60 s, feed 66s old): the mark cannot be cranked without a fresh post: rejected with 300
+
+== C  rollback
+  OK   ROLLBACK: oracleAuth rotated adapter PDA -> operator key
+  OK   adapter Crank AFTER the rollback (fresh feed): rejected with 102
+  OK   operator UpdateOracle works again after the rollback (mark $59173.942551)
+  OK   forward again, atomically: [update_price_feed, close, UpdateMarketAuth -> PDA, adapter Crank] in one transaction; mark $59173.942551 -> $59276.186556 = Pyth
+
+== D  measured cost (transaction metadata)
+    post (1 feed, 2 txs): 6 tx sample(s); fee 5000 lamports per tx (total 30000); CU 48712..84595; size 755..830 B; payer balance change -1360960 lamports
+    first post of a feed (creates the 134 B account): 2 tx sample(s); fee 5000 lamports per tx (total 10000); CU 53248..84595; size 746..830 B; payer balance change -1340960 lamports
+    create adapter cfg + InitAdapter (1 tx): 1 tx sample(s); fee 10000 lamports per tx (total 10000); CU 1077..1077; size 555..555 B; payer balance change -2448400 lamports
+    post + crank by a stranger: 2 tx sample(s); fee 5000 lamports per tx (total 10000); CU 51620..84595; size 755..999 B; payer balance change -10000 lamports
+    post + crank (2 txs): 4 tx sample(s); fee 5000 lamports per tx (total 20000); CU 51635..84595; size 755..999 B; payer balance change -20000 lamports
+    crank only (feed still fresh, 1 tx): 1 tx sample(s); fee 5000 lamports per tx (total 5000); CU 3128..3128; size 375..375 B; payer balance change -5000 lamports
+    post_update_atomic (Partial, 1 tx): 1 tx sample(s); fee 10000 lamports per tx (total 10000); CU 114535..114535; size 1079..1079 B; payer balance change -1340960 lamports
+    operator UpdateOracle (1 tx, 2 signatures): 1 tx sample(s); fee 10000 lamports per tx (total 10000); CU 1242..1242; size 357..357 B; payer balance change -10000 lamports
+    post + rotate + crank (2 txs): 2 tx sample(s); fee 5000 lamports per tx (total 10000); CU 52115..84595; size 755..1007 B; payer balance change -10000 lamports
+  OK   one push = [post tx 1, post tx 2 + crank]: 2 transactions, 2 signatures, fee 10000 lamports, payer balance -10000 lamports (the scratch account's rent 2367280 lamports is paid in tx 1 and returned in tx 2), CU 84595 + 51635
+  OK   conservation V == SPL == C+I+R+S+Rew before and after (@slot 527752031 V=$619.274383 SPL=$619.274383 C=$450.516989 I=$168.276000 R=$0.225152 S=$0.069164 Rew=$0.187078)
+
+PYTH-ADAPTER PROOF: 29 ok, 0 failed

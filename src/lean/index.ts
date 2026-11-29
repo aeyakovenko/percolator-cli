@@ -14,5 +14,7 @@ export * from "./quote-trigger.js";
 export * from "./spot-source.js";
 export * from "./quote-keeper.js";
 export * from "./feed-keeper.js";
+export * from "./pyth.js";
+export * from "./pyth-keeper.js";
 export * from "./bundle.js";
 export * from "./events.js";

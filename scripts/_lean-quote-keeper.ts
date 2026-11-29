@@ -26,6 +26,17 @@
  *          AGREE_BPS=30 SINGLE_SOURCE_MAX_GAP_BPS=30 JUMP_BPS=50 MAX_MARK_GAP_BPS=1500 HOLD_DRIFT_BPS=100 MAX_HOLD_MS=600000
  *          HALF_SPREAD_BPS (optional: warns when the threshold is above 0.75 x the AMM half-spread)
  *          LOCK_FILE, HEALTH_FILE (default $TMPDIR/lean-quote-keeper-<market>.{lock,health.json})
+ *  ORACLE_SOURCE=pyth (default unset = Coinbase+Kraken spot pushed with the operator key, unchanged): the price is the
+ *          REAL Pyth price (Hermes; key from PYTH_KEY_FILE, default ~/.pyth, sent as a Bearer header and never printed),
+ *          used only while Coinbase/Kraken agree with it within PYTH_DISAGREE_BPS (default 50) — otherwise the keeper
+ *          REFUSES to post or crank and logs an ALARM. Same lazy policy (THRESHOLD_BPS move vs the mark / heartbeat at
+ *          HEARTBEAT_FRACTION of maxStaleness). A push is [post the Hermes update on-chain with FULL verification into our
+ *          persistent Pyth price-feed account, oracle_adapter Crank, AMM Custom feed write] = 2 transactions (1 when the
+ *          on-chain feed is still fresh), as long as the market's on-chain oracleAuth is the adapter PDA from manifest
+ *          pythOracle.markets[SYMBOL] (written by scripts/lean-mainnet-r4-pyth.ts). While oracleAuth is still the operator
+ *          key (before the rotation / after a rollback) the same Pyth-sourced price is pushed with UpdateOracle: the keeper
+ *          follows the rotation without a restart. The AMM Custom feed writes continue either way (signed by ORACLE_KEYPAIR).
+ *          PYTH_REUSE_BPS=2 PYTH_MAX_UPDATE_AGE_MS=8000 HERMES_URL
  *  --spot-file: TEST HOOK. Replaces the real sources with a JSON file {"coinbase": 59500.1, "kraken": null, ...} re-read
  *          every poll. Refused with --live unless the RPC is devnet. */
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
@@ -35,6 +46,7 @@ import * as path from "path";
 import {
   QuoteKeeper, FeedWriter, DEFAULT_FEED_MOVE_BPS, DEFAULT_FEED_HEARTBEAT_FRACTION, DEFAULT_FEED_MAX_MOVES_PER_HOUR, maskSecrets, clampFeedToMark, coinbaseSource, krakenSource, backoffSource, assertDevnet, customFeedWrite, spotSanityBand, SPOT_PAIRS,
   DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, type SpotSource,
+  pythCheckedSource, PythAdapterPusher, DEFAULT_PYTH_DISAGREE_BPS, DEFAULT_PYTH_SHARD_ID, type PythCheckedSource,
 } from "../src/lean/index.js";
 
 const HOME = process.env.HOME ?? os.homedir();
@@ -143,6 +155,27 @@ async function main() {
       ...(symbol === "BTC" ? {} : spotSanityBand(symbol)),   // per-symbol plausibility band (BTC keeps its historical defaults)
     },
   };
+  // ---- ORACLE_SOURCE=pyth: real Pyth price through the oracle_adapter (see header)
+  const oracleSource = (process.env.ORACLE_SOURCE ?? "").toLowerCase();
+  if (oracleSource !== "" && oracleSource !== "exchanges" && oracleSource !== "pyth") throw new Error(`ORACLE_SOURCE must be unset, "exchanges" or "pyth", got "${process.env.ORACLE_SOURCE}"`);
+  const usePyth = oracleSource === "pyth";
+  const pythEntry = mani.pythOracle?.markets?.[symbol];
+  if (!usePyth && pythEntry?.rotatedAt && !pythEntry?.rolledBackAt) log(`WARNING the manifest says ${symbol}'s oracleAuth was rotated to the Pyth adapter PDA ${pythEntry.oracleAuthPda}: this keeper (ORACLE_SOURCE unset) cannot push — start it with ORACLE_SOURCE=pyth`);
+  let pusher: PythAdapterPusher | null = null;
+  if (usePyth) {
+    if (!pythEntry?.adapterCfg || !pythEntry?.feedId || !mani.oracleAdapter) throw new Error(`ORACLE_SOURCE=pyth: manifest ${maniPath} has no pythOracle.markets.${symbol} (run scripts/lean-mainnet-r4-pyth.ts first)`);
+    pusher = new PythAdapterPusher({ conn, payer: funder, adapterProgram: new PublicKey(mani.oracleAdapter), adapterCfg: new PublicKey(pythEntry.adapterCfg), percolator: programId, market,
+      feedId: String(pythEntry.feedId), shardId: Number(mani.pythOracle.shardId ?? DEFAULT_PYTH_SHARD_ID), treasuryId: mani.pythOracle.treasuryId === undefined ? undefined : Number(mani.pythOracle.treasuryId),
+      source: { latest: () => pythSrc?.latest() ?? null }, reuseBps: envNum("PYTH_REUSE_BPS", 2, 0, 100), maxUpdateAgeMs: envNum("PYTH_MAX_UPDATE_AGE_MS", 8_000, 500, 60_000),
+      confirmTimeoutMs: Math.max(12_000, cfg.confirmTimeoutMs), rpcTimeoutMs: cfg.rpcTimeoutMs, log });
+    const ac = await pusher.init();
+    if (pythEntry.oracleAuthPda && pythEntry.oracleAuthPda !== pusher.authority.toBase58()) throw new Error(`manifest pythOracle.markets.${symbol}.oracleAuthPda ${pythEntry.oracleAuthPda} != derived ${pusher.authority.toBase58()}`);
+    log(`ORACLE_SOURCE=pyth: feed ${String(pythEntry.feedId).slice(0, 12)}… price-feed account ${pusher.feedAccount.toBase58()} adapter cfg ${pythEntry.adapterCfg} (maxFeedAge ${ac.maxFeedAge}s, maxConf ${ac.maxConfBps} bps) PDA ${pusher.authority.toBase58()}`);
+    // the cross-check against the exchanges happens INSIDE the pyth source, so the guard's single-source gap rule is lifted
+    cfg.guard.singleSourceMaxGapBps = cfg.guard.maxMarkGapBps;
+  }
+  let pythSrc: PythCheckedSource | null = null;
+
   const half = process.env.HALF_SPREAD_BPS ? envNum("HALF_SPREAD_BPS", 0, 0.01, 10_000) : null;
   if (half !== null && cfg.thresholdBps > 0.75 * half) log(`WARNING THRESHOLD_BPS ${cfg.thresholdBps} > 0.75 x half-spread ${half}: stale-quote arbitrage becomes likely; use ${(0.5 * half).toFixed(1)}-${(0.75 * half).toFixed(1)} bps`);
 
@@ -161,6 +194,15 @@ async function main() {
   } else {
     const minFetchMs = Math.min(1_000, cfg.pollMs);
     sources = [coinbaseSource({ onError, minFetchMs, symbol }), krakenSource({ onError, minFetchMs, symbol })];
+  }
+
+  if (usePyth) {
+    let key: string | undefined;
+    try { key = fs.readFileSync(process.env.PYTH_KEY_FILE ?? `${HOME}/.pyth`, "utf8").replace(/\s/g, "") || undefined; } catch { key = undefined; }
+    if (!key) log("WARNING no Pyth key file (PYTH_KEY_FILE, default ~/.pyth): using the public Hermes endpoint without a key");
+    pythSrc = pythCheckedSource({ feedId: String(pythEntry.feedId), hermes: { apiKey: key, url: process.env.HERMES_URL, timeoutMs: cfg.rpcTimeoutMs }, exchanges: sources,
+      maxDisagreeBps: envNum("PYTH_DISAGREE_BPS", DEFAULT_PYTH_DISAGREE_BPS, 1, 1_000), maxConfBps: pusher!.cfg!.maxConfBps, minFetchMs: Math.min(1_000, cfg.pollMs), log });
+    sources = [pythSrc];
   }
 
   const release = acquireLock(lockFile);
@@ -184,9 +226,10 @@ async function main() {
   let lastFeedStats = Date.now();
   const afterTick = feedWriter ? async (i: any) => {
     await feedWriter!.afterTick(i);
-    if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); log(`heartbeat: ${feedWriter!.costLine()}`); }
+    if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); log(`heartbeat: ${feedWriter!.costLine()}`); if (pusher) log(`heartbeat: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`); }
   } : undefined;
-  const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, afterTick, config: cfg, log });
+  if (pusher && live) await pusher.sweep().catch((e) => log(`WARNING could not sweep the Pyth scratch account: ${String((e as Error)?.message ?? e).slice(0, 160)}`));
+  const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, afterTick, adapter: pusher ?? undefined, config: cfg, log });
   const ac = new AbortController();
   let lastHealthWrite = 0, lastCode = -1;
   const writeHealth = (force = false) => {
@@ -213,6 +256,10 @@ async function main() {
     await keeper.run(ac.signal, () => writeHealth());
   } finally {
     if (feedWriter) log(`final: ${feedWriter.costLine()}`);
+    if (pusher) {
+      log(`final: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`);
+      if (live) await pusher.sweep().catch(() => undefined);
+    }
     writeHealth(true);
     release();
   }

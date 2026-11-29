@@ -1,0 +1,335 @@
+/**
+ * ORACLE_SOURCE=pyth for the quote keeper: the mark is driven by REAL Pyth prices through the oracle_adapter.
+ *
+ *   pythCheckedSource   a SpotSource whose price IS the Pyth price (Hermes latest), accepted only when Coinbase/Kraken
+ *                       agree with it within `maxDisagreeBps` (default 50), it is fresh, and its confidence is inside the
+ *                       adapter's bound. Anything else = no reading (logged loudly) -> the keeper neither posts nor cranks.
+ *   PythAdapterPusher   one lazy push = [post that exact Hermes update on-chain (FULL verification), adapter Crank,
+ *                       extra instructions (the AMM Custom feed write)], packed into as few transactions as fit:
+ *                         tx 1: createAccountWithSeed + init_encoded_vaa + write_encoded_vaa + verify_encoded_vaa_v1
+ *                         tx 2: update_price_feed + close_encoded_vaa + adapter Crank + extras        (crank LAST)
+ *                       When the on-chain price-feed account is already as new as (or within `reuseBps` of) the update
+ *                       and still inside the adapter's maxFeedAge, the post is skipped: ONE transaction (crank + extras).
+ *
+ * Cost: 5,000 lamports per signature, no priority fee, the scratch encoded-VAA account's rent is returned by the close
+ * in tx 2. A stranded scratch account (tx 2 failed) is closed by the next push or by sweep().
+ */
+import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
+import { ADAPTER_CFG_SIZE, FEED_TYPE } from "./constants.js";
+import { adapterCrank, deriveOracleAuth } from "./instructions.js";
+import { parseAdapterConfig, type AdapterConfig, type Market } from "./parsers.js";
+import {
+  adapterCrankStep, adapterPythReject, derivePythPriceFeedAccount, encodedVaaAddress, fetchHermesLatest, maskPythSecrets, parsePriceUpdateV2, planPythPost,
+  wormholeCloseEncodedVaa, ENCODED_VAA_HEADER, DEFAULT_PYTH_SHARD_ID, DEFAULT_PYTH_TREASURY_ID, PYTH_POST_CU, PYTH_RECEIVER_PROGRAM_ID,
+  type HermesOptions, type PythAccumulatorUpdate, type PythFeedUpdate, type PriceUpdateV2,
+} from "./pyth.js";
+import type { SourceReading, SpotSource } from "./spot-source.js";
+
+export const DEFAULT_PYTH_DISAGREE_BPS = 50;
+/** a Hermes update older than this (publish_time vs wall clock) is not used */
+export const DEFAULT_PYTH_MAX_PUBLISH_AGE_SEC = 15;
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** Bound an RPC call: keeper ticks are sequential, so one hung request must never outlast the staleness window. */
+function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  const timer = new Promise<never>((_, rej) => { t = setTimeout(() => rej(new Error(`${what} timed out after ${ms} ms`)), ms); });
+  return Promise.race([p, timer]).finally(() => clearTimeout(t));
+}
+const usd = (n: bigint) => (Number(n) / 1e6).toFixed(2);
+
+// ---------------------------------------------------------------- pure cross-check
+export interface PythCrossCheck { ok: boolean; reason: string; maxDevBps: number; used: string[] }
+/**
+ * Is a Pyth price acceptable? `exchanges` = name -> independent spot (USD) or null (down).
+ *   - at least `minExchanges` (default 1) exchange readings, each within `maxDisagreeBps` of the Pyth price;
+ *   - publish_time not older than `maxPublishAgeSec` and not more than 30 s in the future;
+ *   - confidence <= maxConfBps of the price (the adapter would fail the crank with feedWideConf otherwise).
+ */
+export function pythCrossCheck(i: {
+  priceE6: bigint | null; confE6: bigint | null; publishTime: bigint; nowMs: number; exchanges: Record<string, number | null>;
+  maxDisagreeBps?: number; maxPublishAgeSec?: number; maxConfBps?: bigint; minExchanges?: number;
+}): PythCrossCheck {
+  const maxDis = i.maxDisagreeBps ?? DEFAULT_PYTH_DISAGREE_BPS, maxAge = i.maxPublishAgeSec ?? DEFAULT_PYTH_MAX_PUBLISH_AGE_SEC;
+  const bad = (reason: string, maxDevBps = NaN, used: string[] = []): PythCrossCheck => ({ ok: false, reason, maxDevBps, used });
+  if (i.priceE6 === null || i.confE6 === null || i.priceE6 <= 0n) return bad("pyth price is not usable by the adapter (non-positive / out of range / exponent)");
+  const age = Math.floor(i.nowMs / 1000) - Number(i.publishTime);
+  if (age > maxAge) return bad(`pyth update is ${age}s old > ${maxAge}s`);
+  if (age < -30) return bad(`pyth publish_time is ${-age}s in the future`);
+  if (i.maxConfBps !== undefined && i.confE6 * 10_000n > i.priceE6 * i.maxConfBps) return bad(`pyth confidence ${(Number(i.confE6 * 1_000_000n / i.priceE6) / 100).toFixed(1)} bps > adapter bound ${i.maxConfBps} bps`);
+  const p = Number(i.priceE6) / 1e6;
+  const used: string[] = [];
+  let maxDev = 0;
+  for (const [name, x] of Object.entries(i.exchanges)) {
+    if (x === null || !Number.isFinite(x) || x <= 0) continue;
+    const dev = (Math.abs(p - x) / x) * 1e4;
+    used.push(name);
+    if (dev > maxDev) maxDev = dev;
+    if (dev > maxDis) return bad(`pyth ${p} and ${name} ${x} DISAGREE by ${dev.toFixed(1)} bps > ${maxDis}`, dev, used);
+  }
+  if (used.length < (i.minExchanges ?? 1)) return bad(`only ${used.length} exchange reading(s) to cross-check against (need ${i.minExchanges ?? 1})`, maxDev, used);
+  return { ok: true, reason: "", maxDevBps: maxDev, used };
+}
+
+// ---------------------------------------------------------------- source
+export interface PythCheckedReading {
+  update: PythAccumulatorUpdate; feed: PythFeedUpdate; priceE6: bigint; confE6: bigint; fetchedMs: number; check: PythCrossCheck;
+}
+export interface PythCheckedSource extends SpotSource {
+  /** the cross-checked update behind the most recent successful read (null after a failed read) */
+  latest(): PythCheckedReading | null;
+  readonly stats: { reads: number; ok: number; rejected: number; hermesErrors: number; maxDevBps: number };
+}
+export function pythCheckedSource(o: {
+  feedId: string | Buffer; hermes?: HermesOptions; exchanges: SpotSource[];
+  maxDisagreeBps?: number; maxPublishAgeSec?: number; maxConfBps?: bigint; minExchanges?: number;
+  /** at most one Hermes fetch per this many ms (default 1000) */
+  minFetchMs?: number; log?: (line: string) => void;
+  /** test hook */
+  fetchLatest?: typeof fetchHermesLatest;
+}): PythCheckedSource {
+  const log = (l: string) => (o.log ?? (() => undefined))(maskPythSecrets(l));
+  const fid = Buffer.isBuffer(o.feedId) ? o.feedId : Buffer.from(o.feedId.replace(/^0x/, ""), "hex");
+  const fetchLatest = o.fetchLatest ?? fetchHermesLatest;
+  let latest: PythCheckedReading | null = null, lastNote = "", lastNoteMs = 0, lastFetchMs = 0;
+  const stats = { reads: 0, ok: 0, rejected: 0, hermesErrors: 0, maxDevBps: 0 };
+  // one line when a failure KIND starts, then at most one every 30 s (the text carries live prices, so it changes every poll)
+  const note = (nowMs: number, kind: string, n: string) => { if (kind !== lastNote || nowMs - lastNoteMs >= 30_000) { lastNote = kind; lastNoteMs = nowMs; log(n); } };
+  return {
+    name: "pyth",
+    stats,
+    latest: () => latest,
+    async read(nowMs: number): Promise<SourceReading | null> {
+      if (latest !== null && nowMs - lastFetchMs < (o.minFetchMs ?? 1_000)) return { price: Number(latest.priceE6) / 1e6, tsMs: Number(latest.feed.publishTime) * 1000, fetchedMs: latest.fetchedMs };
+      lastFetchMs = nowMs;
+      stats.reads++;
+      const [h, ...ex] = await Promise.all([
+        fetchLatest([fid], o.hermes).catch((e) => new Error(maskPythSecrets((e as Error)?.message ?? e))),
+        ...o.exchanges.map((x) => x.read(nowMs).catch(() => null)),
+      ]);
+      if (h instanceof Error) { stats.hermesErrors++; latest = null; note(nowMs, "hermes", `WARNING pyth source: ${h.message.slice(0, 160)}`); return null; }
+      const feed = h.update.updates.find((u) => u.feedId.equals(fid))!;
+      const exchanges: Record<string, number | null> = {};
+      o.exchanges.forEach((x, i) => { const r = ex[i] as SourceReading | null; exchanges[x.name] = r && nowMs - r.fetchedMs <= 10_000 ? r.price : null; });
+      const check = pythCrossCheck({ priceE6: feed.priceE6, confE6: feed.confE6, publishTime: feed.publishTime, nowMs, exchanges,
+        maxDisagreeBps: o.maxDisagreeBps, maxPublishAgeSec: o.maxPublishAgeSec, maxConfBps: o.maxConfBps, minExchanges: o.minExchanges });
+      if (check.maxDevBps > stats.maxDevBps) stats.maxDevBps = check.maxDevBps;
+      if (!check.ok) {
+        stats.rejected++; latest = null;
+        note(nowMs, "check", `ALARM PYTH CROSS-CHECK FAILED: ${check.reason} -> REFUSING to post or crank (the oracle goes stale and the AMM fails closed if this persists)`);
+        return null;
+      }
+      if (lastNote) { log(`pyth source OK again (cross-checked against ${check.used.join("+")}, max deviation ${check.maxDevBps.toFixed(1)} bps)`); lastNote = ""; }
+      stats.ok++;
+      latest = { update: h.update, feed, priceE6: feed.priceE6!, confE6: feed.confE6!, fetchedMs: h.fetchedMs, check };
+      return { price: Number(latest.priceE6) / 1e6, tsMs: Number(feed.publishTime) * 1000, fetchedMs: h.fetchedMs };
+    },
+  };
+}
+
+// ---------------------------------------------------------------- transaction packing
+const MAX_TX_BYTES = 1232;
+/** Serialized size of a legacy transaction holding `ixs` (+ a compute-budget instruction), or Infinity when it cannot be built. */
+export function legacyTxSize(payer: PublicKey, ixs: TransactionInstruction[]): number {
+  try {
+    const tx = new Transaction({ feePayer: payer, recentBlockhash: "11111111111111111111111111111111" }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1 }), ...ixs);
+    const msg = tx.compileMessage();
+    return 1 + 64 * msg.header.numRequiredSignatures + msg.serialize().length;
+  } catch { return Infinity; }
+}
+/** Greedy in-order packing: as few transactions as fit, never reordering (so the crank stays last). Throws if one instruction alone is too big. */
+export function packInOrder(payer: PublicKey, ixs: TransactionInstruction[], maxBytes = MAX_TX_BYTES): TransactionInstruction[][] {
+  const out: TransactionInstruction[][] = [];
+  let cur: TransactionInstruction[] = [];
+  for (const ix of ixs) {
+    if (legacyTxSize(payer, [...cur, ix]) <= maxBytes) { cur.push(ix); continue; }
+    if (cur.length === 0) throw new Error("packInOrder: a single instruction does not fit one transaction");
+    out.push(cur); cur = [ix];
+    if (legacyTxSize(payer, cur) > maxBytes) throw new Error("packInOrder: a single instruction does not fit one transaction");
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+
+/**
+ * The transactions (instruction groups, in order) that post `update` with FULL verification into the persistent
+ * price-feed account(s) of `feeds` and then run `tail` (crank LAST). `closeFirst` reclaims a stranded scratch account.
+ */
+export async function pythPostGroups(a: {
+  payer: PublicKey; update: PythAccumulatorUpdate; feeds: (string | Buffer)[]; shardId?: number; treasuryId?: number; seed?: string;
+  closeFirst?: boolean; tail?: TransactionInstruction[]; rentLamports?: number;
+}): Promise<{ groups: TransactionInstruction[][]; computeUnits: number; encodedVaa: PublicKey; rentLamports: number }> {
+  const plan = await planPythPost({ payer: a.payer, update: a.update, feeds: a.feeds, shardId: a.shardId, treasuryId: a.treasuryId, seed: a.seed, closeFirst: a.closeFirst, rentLamports: a.rentLamports });
+  const tail = a.tail ?? [];
+  return { groups: packInOrder(a.payer, [...plan.open, ...plan.verifyAndUpdate, plan.close, ...tail]), computeUnits: plan.computeUnits + 60_000 * tail.length,
+    encodedVaa: plan.encodedVaa, rentLamports: plan.rentLamports };
+}
+
+// ---------------------------------------------------------------- pusher
+export interface PythPushResult {
+  sig: string | null; slot: number | null;
+  /** predicted mark after the crank (exact unless somebody else moved the mark in between) */
+  price: bigint; feedPrice: bigint;
+  /** the crank was clamped short of the feed price: crank again (no re-post needed while the feed is fresh) */
+  capped: boolean;
+  posted: boolean; txs: number; signatures: number; dry: boolean;
+}
+export interface PythAdapterPusherOptions {
+  conn: Connection;
+  /** fee payer AND write authority of the scratch encoded-VAA account */
+  payer: Keypair | null;
+  adapterProgram: PublicKey; adapterCfg: PublicKey; percolator: PublicKey; market: PublicKey;
+  feedId: string | Buffer; shardId?: number; treasuryId?: number;
+  source: Pick<PythCheckedSource, "latest">;
+  /** do not post an update fetched longer ago than this (default 8000 ms) */
+  maxUpdateAgeMs?: number;
+  /** skip the post when the on-chain feed is within this many bps of the update and still fresh (default 2) */
+  reuseBps?: number;
+  /** seconds of maxFeedAge that must remain for a crank-only push (default 15) */
+  reuseMarginSec?: number;
+  confirmTimeoutMs?: number; rpcTimeoutMs?: number;
+  /** prefix of the scratch-account seed: two processes sharing a payer (keeper + backup crank) must use different tags (default "pv") */
+  seedTag?: string;
+  log?: (line: string) => void; now?: () => number;
+}
+export class PythAdapterPusher {
+  readonly authority: PublicKey;
+  readonly feedAccount: PublicKey;
+  readonly feedId: Buffer;
+  readonly stats = { pushes: 0, posts: 0, crankOnly: 0, txs: 0, signatures: 0, failures: 0, strandedClosed: 0, startedMs: 0 };
+  cfg: AdapterConfig | null = null;
+  private readonly o: PythAdapterPusherOptions;
+  private readonly log: (l: string) => void;
+  private readonly now: () => number;
+  private nonce = Math.floor(Math.random() * 1000);
+  private get rt() { return this.o.rpcTimeoutMs ?? 4_000; }
+  private rent = new Map<number, number>();
+  private async rentFor(space: number): Promise<number> {
+    let v = this.rent.get(space);
+    if (v === undefined) { v = await withTimeout(this.o.conn.getMinimumBalanceForRentExemption(space), this.rt, "getMinimumBalanceForRentExemption"); this.rent.set(space, v); }
+    return v;
+  }
+  constructor(o: PythAdapterPusherOptions) {
+    this.o = o;
+    this.feedId = Buffer.isBuffer(o.feedId) ? o.feedId : Buffer.from(o.feedId.replace(/^0x/, ""), "hex");
+    this.authority = deriveOracleAuth(o.adapterProgram, o.adapterCfg)[0];
+    this.feedAccount = derivePythPriceFeedAccount(o.shardId ?? DEFAULT_PYTH_SHARD_ID, this.feedId);
+    this.log = (l) => (o.log ?? (() => undefined))(maskPythSecrets(l));
+    this.now = o.now ?? Date.now;
+    this.stats.startedMs = this.now();
+  }
+  private seed() { return `${this.o.seedTag ?? "pv"}-${this.feedId.toString("hex").slice(0, 12)}`; }
+  private async scratch() { return encodedVaaAddress(this.o.payer!.publicKey, this.seed()); }
+
+  /** Load and validate the adapter cfg: it must be THIS market's PythV2 adapter pinned to our price-feed account + feed id. */
+  async init(): Promise<AdapterConfig> {
+    const { conn, adapterProgram, adapterCfg, percolator, market } = this.o;
+    const a = await conn.getAccountInfo(adapterCfg, "confirmed");
+    if (!a || !a.owner.equals(adapterProgram) || a.data.length !== ADAPTER_CFG_SIZE) throw new Error(`adapter cfg ${adapterCfg.toBase58()} is not an initialized config of ${adapterProgram.toBase58()}`);
+    const c = parseAdapterConfig(Buffer.from(a.data));
+    const [, bump] = deriveOracleAuth(adapterProgram, adapterCfg);
+    const problems: string[] = [];
+    if (c.feedType !== FEED_TYPE.PYTH_V2) problems.push(`feedType ${c.feedType} is not PythV2`);
+    if (!c.market.equals(market)) problems.push("bound to another market");
+    if (!c.percolator.equals(percolator)) problems.push("bound to another percolator program");
+    if (!c.feed.equals(this.feedAccount)) problems.push(`pinned feed ${c.feed.toBase58()} != our price-feed account ${this.feedAccount.toBase58()}`);
+    if (!c.feedOwner.equals(PYTH_RECEIVER_PROGRAM_ID)) problems.push(`pinned feed owner ${c.feedOwner.toBase58()} is not the Pyth receiver`);
+    if ((c.flags & 2) === 0 || !c.feedId.equals(this.feedId)) problems.push("feed id is not pinned to our feed");
+    if (c.hasQuote || c.ewmaAlphaBps !== 0n || c.hybridAfterHours) problems.push("composite / EWMA adapters are not supported by this keeper");
+    if (c.pdaBump !== bump) problems.push(`stored PDA bump ${c.pdaBump} != canonical ${bump}`);
+    if (problems.length) throw new Error(`adapter cfg ${adapterCfg.toBase58()}: ${problems.join("; ")}`);
+    this.cfg = c;
+    return c;
+  }
+
+  private async sendTx(ixs: TransactionInstruction[], signers: Keypair[], cu: number): Promise<{ sig: string; slot: number }> {
+    const { conn } = this.o, payer = this.o.payer!;
+    const timeout = this.o.confirmTimeoutMs ?? 12_000, t0 = this.now(), rt = this.rt;
+    const { blockhash } = await withTimeout(conn.getLatestBlockhash("confirmed"), rt, "getLatestBlockhash");
+    this.nonce = (this.nonce + 1) % 1000;
+    const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: blockhash }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu + this.nonce }), ...ixs);
+    const need = new Set(tx.compileMessage().accountKeys.slice(0, tx.compileMessage().header.numRequiredSignatures).map((k) => k.toBase58()));
+    const by = new Map<string, Keypair>([[payer.publicKey.toBase58(), payer], ...signers.map((s) => [s.publicKey.toBase58(), s] as [string, Keypair])]);
+    const use = [...need].map((k) => { const s = by.get(k); if (!s) throw new Error(`missing signer ${k}`); return s; });
+    tx.sign(...use);
+    this.stats.txs++; this.stats.signatures += use.length;
+    const raw = tx.serialize();
+    const sig = await withTimeout(conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }), rt, "sendTransaction");
+    let lastResend = this.now();
+    while (this.now() - t0 < timeout) {
+      await sleep(300);
+      const st = (await withTimeout(conn.getSignatureStatuses([sig]), rt, "getSignatureStatuses").catch(() => null))?.value[0];
+      if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)} (${sig.slice(0, 12)}…)`);
+      if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return { sig, slot: st.slot };
+      if (this.now() - lastResend > 2_000) { lastResend = this.now(); await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined); }
+    }
+    throw new Error(`transaction ${sig.slice(0, 12)}… not confirmed within ${timeout} ms`);
+  }
+
+  /**
+   * One lazy push. `m` / `slot` = the Market as just read. `extra(price)` = instructions appended AFTER the crank (the AMM
+   * Custom feed write), given the predicted new mark. `dry` = decide and predict only.
+   * Throws (and sends nothing) when there is no fresh cross-checked Pyth update: the keeper must not crank blind.
+   */
+  async push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean }): Promise<PythPushResult> {
+    const cfg = this.cfg ?? await this.init();
+    const { conn, adapterProgram, adapterCfg, percolator, market } = this.o;
+    const reading = this.o.source.latest();
+    if (!reading) throw new Error("REFUSING to push: no cross-checked Pyth update (Hermes down or Pyth disagrees with the exchanges)");
+    if (this.now() - reading.fetchedMs > (this.o.maxUpdateAgeMs ?? 8_000)) throw new Error(`REFUSING to push: the Pyth update is ${this.now() - reading.fetchedMs} ms old`);
+
+    // what is on-chain right now? (the persistent price-feed account, and a scratch account stranded by a failed push)
+    const scratch = this.o.payer ? await this.scratch() : null;
+    const infos = await withTimeout(conn.getMultipleAccountsInfo(scratch ? [this.feedAccount, scratch] : [this.feedAccount], "confirmed"), this.rt, "getMultipleAccountsInfo");
+    let onchain: PriceUpdateV2 | null = null;
+    try { if (infos[0]) onchain = parsePriceUpdateV2(Buffer.from(infos[0].data)); } catch { onchain = null; }
+    const nowSec = BigInt(Math.floor(this.now() / 1000)), margin = BigInt(this.o.reuseMarginSec ?? 15);
+    const usable = onchain !== null && adapterPythReject(onchain, { unixTs: nowSec + margin, slot: a.slot, maxFeedAge: cfg.maxFeedAge, maxConfBps: cfg.maxConfBps, feedId: this.feedId }) === null;
+    const near = usable && (() => { const d = onchain!.priceE6! > reading.priceE6 ? onchain!.priceE6! - reading.priceE6 : reading.priceE6 - onchain!.priceE6!; return d * 10_000n <= reading.priceE6 * BigInt(this.o.reuseBps ?? 2); })();
+    const notNewer = onchain !== null && onchain.publishTime >= reading.feed.publishTime;   // update_price_feed would be a no-op / UpdatesNotMonotonic
+    if (notNewer && !usable) throw new Error("REFUSING to push: the on-chain Pyth feed is newer than Hermes' answer but not usable by the adapter");
+    const post = !(near || notNewer);
+    const feedPrice = post ? reading.priceE6 : onchain!.priceE6!;
+    const isEmpty = a.m.oiLong === 0n && a.m.oiShort === 0n && a.m.rawBasisLong === 0n && a.m.rawBasisShort === 0n;
+    const step = adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty });
+    const res: PythPushResult = { sig: null, slot: null, price: step.price, feedPrice, capped: step.price !== feedPrice, posted: post, txs: 0, signatures: 0, dry: !!a.dry };
+    if (a.dry) return res;
+    if (!this.o.payer) throw new Error("PythAdapterPusher: live push needs the payer keypair");
+    const payer = this.o.payer.publicKey;
+
+    const tail = [adapterCrank(adapterProgram, { cfg: adapterCfg, market, feed: this.feedAccount, percolator }), ...(a.extra?.(step.price) ?? [])];
+    const stranded = !!infos[1];
+    let groups: TransactionInstruction[][], cu = PYTH_POST_CU.adapterCrank + 40_000 * (tail.length - 1);
+    if (post) {
+      const g = await pythPostGroups({ payer, update: reading.update, feeds: [this.feedId], shardId: this.o.shardId, treasuryId: this.o.treasuryId ?? DEFAULT_PYTH_TREASURY_ID, seed: this.seed(), closeFirst: stranded, tail,
+        rentLamports: await this.rentFor(ENCODED_VAA_HEADER + reading.update.vaa.length) });
+      groups = g.groups; cu += g.computeUnits;
+    } else groups = packInOrder(payer, stranded ? [wormholeCloseEncodedVaa({ writeAuthority: payer, encodedVaa: scratch! }), ...tail] : tail);
+    if (stranded) { this.stats.strandedClosed++; this.log(`closing the stranded encoded-VAA scratch account ${scratch!.toBase58()} (left by a failed push) in this push`); }
+    const t0txs = this.stats.txs, t0sigs = this.stats.signatures;
+    try {
+      let last: { sig: string; slot: number } | null = null;
+      for (const group of groups) last = await this.sendTx(group, a.extraSigners ?? [], cu);
+      this.stats.pushes++; if (post) this.stats.posts++; else this.stats.crankOnly++;
+      return { ...res, sig: last!.sig, slot: last!.slot, txs: this.stats.txs - t0txs, signatures: this.stats.signatures - t0sigs };
+    } catch (e) { this.stats.failures++; throw e; }
+  }
+
+  /** Close a scratch encoded-VAA account left behind by a failed push (returns its rent to the payer). */
+  async sweep(): Promise<boolean> {
+    if (!this.o.payer) return false;
+    const scratch = await this.scratch();
+    if (!(await withTimeout(this.o.conn.getAccountInfo(scratch, "confirmed"), this.rt, "getAccountInfo"))) return false;
+    await this.sendTx([wormholeCloseEncodedVaa({ writeAuthority: this.o.payer.publicKey, encodedVaa: scratch })], [], 30_000);
+    this.stats.strandedClosed++;
+    this.log(`closed stranded encoded-VAA scratch account ${scratch.toBase58()}`);
+    return true;
+  }
+
+  costLine(): string {
+    const s = this.stats, days = Math.max(1e-9, (this.now() - s.startedMs) / 86_400_000), lamports = s.signatures * 5_000;
+    return `pyth pushes ${s.pushes} (posted ${s.posts}, crank-only ${s.crankOnly}, failed ${s.failures}) in ${s.txs} txs / ${s.signatures} signatures = ${lamports} lamports ` +
+      `(${s.pushes ? Math.round(lamports / s.pushes) : 0}/push), ${(s.pushes / days).toFixed(0)} pushes/day = ${(lamports / days / 1e9).toFixed(5)} SOL/day at the observed rate`;
+  }
+}
+/** `usd` formatter re-exported for scripts */
+export const fmtUsdE6 = usd;
