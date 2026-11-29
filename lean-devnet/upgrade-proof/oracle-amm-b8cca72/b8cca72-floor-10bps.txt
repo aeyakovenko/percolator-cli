@@ -1,0 +1,13 @@
+  matcher 2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4 code = b8cca72
+  OK   conservation before (@slot 527647104 V=$578.354307 SPL=$578.354307 C=$409.051629 I=$168.276000 R=$0.001954 S=$0.000000 Rew=$1.024724)
+  OK   on-chain params (b8208ca ctx): LP net edge min(base 13 - crossBeta 3, reduce 13 - maxSkew 3) = 10 bps >= floor 10 bps; quoted >= 10 bps
+  OK   BTC: LP inventory walked 22 states and is back at -200
+  OK   ETH: LP inventory walked 21 states and is back at 0
+  OK   ON-CHAIN quotes sampled: 220 (plus 16 refused at a cap) across inventory states [BTC:-200 BTC:0 BTC:200 BTC:400 BTC:600 BTC:800 BTC:1000 BTC:1200 BTC:-400 BTC:-600 BTC:-800 BTC:-1000 BTC:-1200 ETH:0 ETH:7200 ETH:14400 ETH:21600 ETH:28800 ETH:36000 ETH:43200 ETH:-7200 ETH:-14400 ETH:-21600 ETH:-28800 ETH:-36000 ETH:-43200] and feed at mark / +band / -band — tightest quoted half-spread 11.00 bps, tightest net of fee-on-top 11.00 bps, 0 below the 10 bps floor
+  OK   every sampled on-chain quote == client oracleAmmQuote() (0 mismatches)
+  DIAG first-attempt anomalies that vanished on re-sample (RPC read lag): 0; of all first-attempt anomalies, 0 are reproduced exactly by the replica fed the PREVIOUS feed price
+  OK   taker is flat
+  taker paid $1.516638 in spread + fees over the walk
+  OK   conservation after (@slot 527647553 V=$579.870945 SPL=$579.870945 C=$410.453259 I=$168.276000 R=$0.001954 S=$0.000000 Rew=$1.139732)
+
+FLOOR TEST: 8 ok, 0 failed

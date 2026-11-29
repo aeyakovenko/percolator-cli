@@ -1,0 +1,9 @@
+  OK   matcher program 2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4 is the b8208ca build (b5c3b57a70890a51…)
+  OK   prep: BTC taker bought 200 (LP inventory 0 -> -200); on-chain quote $60381.744766 == predictor, written state (vol 6, flow 930144, lastAmmInv 0, lastQuoteSlot 527639376) == predictor
+  OK   BTC: LP inventory -200; stored vol 19 bps, flow 1083907, lastAmmInv -200, lastFeedPrice 60189522737, lastQuoteSlot 527639384 (non-trivial adaptive state)
+  OK   ETH: LP inventory -3000; stored vol 29 bps, flow 1021996, lastAmmInv -3000, lastFeedPrice 1669703317, lastQuoteSlot 527639409 (non-trivial adaptive state)
+  OK   LP HdqJ9ujscAFVXoDNLhVusWtiCotB4jA3ENGukPBGekdv bound to ctx 7kqfqusRAw9MNJXrAsWLex6iwYTMeEXj6Xgts4ciyVFQ (1744 B, owner 2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4)
+  OK   conservation (@slot 527639416 V=$534.406068 SPL=$534.406068 C=$365.544304 I=$168.276000 R=$0.001924 S=$0.000000 Rew=$0.583840)
+  snapshot -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out8/amm-b8cca72-snapshot.json (ctx sha256 8f9b4773d48374cc…)
+
+B8CCA72 prep: 6 ok, 0 failed

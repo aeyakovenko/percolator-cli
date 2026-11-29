@@ -1,0 +1,31 @@
+matcher 2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4 code = b8cca72 (the replica follows it)
+ETH: ctx 7kqfqusRAw9MNJXrAsWLex6iwYTMeEXj6Xgts4ciyVFQ ewmaDecaySlots 150 toxicFlowMax 20 volMult 10000; stored flow 1070173 vol 0 lastQuoteSlot 527647540 (age 53) lastAmmInv 7200 side 2
+
+A. SENT direct quotes with spoofed size / side claims
+  OK   direct quote claiming SELL 7200000 (landed slot 527647596, state written): flow 1070173 -> 894564 == replica 894564 (decay over 56 slots + authenticated inventory change); the claim is ignored
+  OK   direct quote claiming BUY 7200000 (landed slot 527647601, no write): flow 894564 -> 894564 == replica 894564 (decay over 5 slots); the claim is ignored
+  OK   direct quote claiming SELL 7200 (landed slot 527647606, no write): flow 894564 -> 894564 == replica 894564 (decay over 10 slots); the claim is ignored
+
+B. volatility EWMA vs the cadence of direct quotes
+  OK   feed moved +30 bps and one quote booked it: stored vol EWMA = 29 bps (replica 29)
+  OK   spam quote 1 (slot 527647619, +4 slots): vol 29 -> 29 == replica
+  OK   spam quote 2 (slot 527647624, +9 slots): vol 29 -> 29 == replica
+  OK   spam quote 3 (slot 527647629, +14 slots): vol 29 -> 29 == replica
+  OK   spam quote 4 (slot 527647634, +19 slots): vol 29 -> 29 == replica
+  OK   spam quote 5 (slot 527647638, +23 slots): vol 29 -> 29 == replica
+  OK   spam quote 6 (slot 527647643, +28 slots): vol 29 -> 29 == replica
+  OK   spam quote 7 (slot 527647648, +33 slots): vol 29 -> 29 == replica
+  OK   spam quote 8 (slot 527647652, +37 slots): vol 29 -> 29 == replica
+  stored vol after each spam quote (bps@slots since the jump): 29@+4, 29@+9, 29@+14, 29@+19, 29@+23, 29@+28, 29@+33, 29@+37
+  37 slots after the jump: stored vol 29 bps (lastQuoteSlot +0) after 8 direct quotes
+  volatility the NEXT quote sees: 21 bps after the spam  vs  21 bps if nobody had quoted since the jump (pure time decay of 29 over 38 of 150 slots = 21)
+  volatility pad in the next inventory-increasing quote: right after the jump 20 bps -> after the spam 20 bps (control 20 bps; cap toxicFlowMax 20 bps)
+  OK   b8cca72: 8 direct quotes wrote NOTHING (stored vol 29 -> 29, lastQuoteSlot unchanged)
+  OK   b8cca72: NO stripping — the next quote sees 21 bps with or without the spam (pad 20 bps): only wall-clock time decays the vol
+
+C. direct quote after every feed write (zig-zag feed) vs no quotes
+  OK   zig-zag: every state write == replica
+  feed zig-zags 6 x 6 bps and ends at the mark: the next quote sees vol 0 bps with NO quotes in between (31 slots)  vs  22 bps when a direct quote samples every feed write (59 slots; stored 23); pad cap 20 bps
+  NOTE SAMPLING EFFECT (b8cca72): quoting after every feed write books the path length (sum of |moves|) instead of the net move: 22 vs 0 bps => the volatility pad can be pushed UP (to at most toxicFlowMax 20 bps) by 8 permissionless direct quotes; it widens the vault's quotes, never tightens them
+
+DIRECT-QUOTE PROBE: 15 ok, 0 failed
