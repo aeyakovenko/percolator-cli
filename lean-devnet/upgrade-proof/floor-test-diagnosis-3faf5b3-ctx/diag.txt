@@ -1,0 +1,5 @@
+mirror ready: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out8/manifest.json (core = 3faf5b3)
+R4-ETH LIVE: 62 ok, 0 failed; setup transactions sent: 18
+run 1: FLOOR TEST: 8 ok, 0 failed | 0 first-attempt anomalies
+run 2: FLOOR TEST: 8 ok, 0 failed | 0 first-attempt anomalies
+run 3: FLOOR TEST: 8 ok, 0 failed | 0 first-attempt anomalies

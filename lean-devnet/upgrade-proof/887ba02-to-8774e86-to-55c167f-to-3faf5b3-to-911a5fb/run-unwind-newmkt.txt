@@ -1,0 +1,19 @@
+=== upgrade-proof UNWIND stage "newmkt" on HjErDHH8gau2Mn2DvNFQCAe4c2KkxtW7wwSE4spaLW3R ===
+    CreateMarket(funding 405324395992842340, tradeFee 2 bps, rewardBps 10000) sim -> ok
+  OK   CreateMarket with the mainnet config (funding + 2 bps fee + rewardBps 10000) ACCEPTED: market 6dTyk8bZjAwbSMHX3MeJK5sLhEayyXvG589xDVc2hu3p id 4
+ERR Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x64. 
+Logs: 
+[
+  "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program HjErDHH8gau2Mn2DvNFQCAe4c2KkxtW7wwSE4spaLW3R invoke [1]",
+  "Program HjErDHH8gau2Mn2DvNFQCAe4c2KkxtW7wwSE4spaLW3R consumed 341 of 202850 compute units",
+  "Program HjErDHH8gau2Mn2DvNFQCAe4c2KkxtW7wwSE4spaLW3R failed: custom program error: 0x64"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+    at send (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/scripts/_lean-upgrade-lib.ts:81:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async mk (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/scripts/_lean-upgrade-unwind.ts:482:5)
+    at async Object.newmkt (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/scripts/_lean-upgrade-unwind.ts:485:91)
+    at async main (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/scripts/_lean-upgrade-unwind.ts:632:3)

@@ -1,0 +1,9 @@
+BTC/USD init = $59735.415000  percolator HjErDHH8gau2Mn2DvNFQCAe4c2KkxtW7wwSE4spaLW3R
+MKT1 mark $59854.981443 kLong-K0=119530924 kShort-K0=-119530924 (funding accrued, longs pay: 35519 E6 per 1.0 base) premiumE6=0 rewardAccrued $1.029842 insurance $23.000000
+  OK   setup conservation V==SPL==C+I+R+S+Rew @slot 527619841 (V=$1629.200000) 
+  OK   prizes: insurance $23, vault portfolio $23
+  OK   accrued reward fees $1.029842
+  OK   AMM vault holds inventory (100)
+  OK   third party is multi-leg (MKT1 + MKT2)
+manifest -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out7/manifest.json
+SETUP: 5 ok, 0 failed

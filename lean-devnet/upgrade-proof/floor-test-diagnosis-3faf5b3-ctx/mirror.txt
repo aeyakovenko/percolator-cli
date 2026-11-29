@@ -1,0 +1,25 @@
+deploy percolator <- /home/ubuntu/build-tree/staging/887ba02-mainnet/percolator.so (sha256 eabb460606bae8be…, 98208 B)
+Program Id: 88xDQxknBheJvdBFpao9TMQWxtsPCv9t1NV41ugWTiT1
+Signature: 4N1F2u2reYNg53yANsHa1WyLhgxrukoERTAF23Pv54C5arcjnV8eppe7zVBEm91xuKDpMg7eNzxjZmSYwhFs8HDP
+deploy matcher <- /home/ubuntu/build-tree/staging/887ba02-mainnet/matcher.so (sha256 f84e1e42e6f31d62…, 6280 B)
+Program Id: 5as22yU7btpfs1hY691knjpDL9wXntKeGbj2M2zAa2a2
+Signature: 344pwt1rLrn4YqFHntJNRc9Qfizea5KcarcjGmmhkS3ra4NxbFkr6Qyb8W2SA1L8VA4VvGCfiH4Qbrm3TwGSfoAk
+deploy oracle_adapter <- /home/ubuntu/build-tree/staging/887ba02-mainnet/oracle_adapter.so (sha256 9968940f63c2c355…, 20360 B)
+Program Id: 3uhs38HmLeYjZfVNHirdib2P4E3keYB4m7XQvnhNWXPH
+Signature: 3XFexWcx3UsqcUuJ31sTvqC3fNayqxCB1jc4rH84wzCHFPaL1WU3YwegUakb3B33LZVioVw1xLdLS6m6GvRQjnTB
+deploy reward_module <- /home/ubuntu/build-tree/staging/887ba02-mainnet/reward_module.so (sha256 2d91c613f5f8642a…, 20728 B)
+Program Id: FyyN6XVbHCaR4ZSxxUmnbRT8DwAwpA8ypur9GzAx5U9m
+Signature: 2nuiYGXrf3QFG3DQS1T5y95htVuqtYMWY1EtDsYe9pqyXThSa2XBKie1GMzSwxTho5KTDdeDatRU1BsiGhNGxwnP
+deploy oracle_amm_matcher <- /home/ubuntu/build-tree/staging/3faf5b3/oracle_amm_matcher.so (sha256 6432ea05677fb34b…, 22760 B)
+Program Id: 2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4
+Signature: 4fKWeUJv6sEdB5nXLeRikDKEcCuVrUSQ6YY8S6G6cneUobfb1Dottd53XZoRVBW4JFm7Z3w8YDDPESzPGzJmuME4
+deploy feed_program <- /home/ubuntu/percolator-cli/lean-devnet/mock-feed/target/deploy/mock_feed.so (sha256 58a6e7533a1923ae…, 19824 B)
+Program Id: 98sea4VbiuNvwbTs55gWWD5mD8Ruxizd2hqAneieDaFB
+Signature: NGkk5vDm9CyVREXdTDXgUzMcVN3NoSCeB4vv9U71N3N5iS8EUAsfnYzZtgFTDRcsxGq1m88uDypVdiu8A5kSfHx
+devnet r4 rehearsal: percolator 88xDQxknBheJvdBFpao9TMQWxtsPCv9t1NV41ugWTiT1 BTC init $59926.617500
+state ready: dex 1GLtD6KhV2xqhg7yFKr7NPcXUCNgTxAzMaiQEvB8dLF market 2jjJmDQaavHP7BSxgsqwdxpCszcqzM32U7FhAmdu5rrT (id 1) LP inventory -100 | conservation true @slot 527623813 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310
+manifest -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out8/manifest.json
+deploy percolator <- /home/ubuntu/build-tree/staging/3faf5b3/percolator.so (sha256 ee850eb7c580b6b3…, 91488 B)
+Program Id: 88xDQxknBheJvdBFpao9TMQWxtsPCv9t1NV41ugWTiT1
+Signature: 5TBo2majDCvboPoStjKrdkG5vk4pS79xm68E2bQce877Z7ZoTeLqraGXbVYKKgjYNfh46rNasACj3w7DWY9ghbnS
+mirror ready: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out8/manifest.json (core = 3faf5b3)

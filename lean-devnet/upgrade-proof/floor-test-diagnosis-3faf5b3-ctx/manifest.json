@@ -1,0 +1,212 @@
+{
+  "commit": "8dc071b",
+  "round": 4,
+  "cluster": "devnet-rehearsal",
+  "percolator": "88xDQxknBheJvdBFpao9TMQWxtsPCv9t1NV41ugWTiT1",
+  "rewardModule": "FyyN6XVbHCaR4ZSxxUmnbRT8DwAwpA8ypur9GzAx5U9m",
+  "matcher": "5as22yU7btpfs1hY691knjpDL9wXntKeGbj2M2zAa2a2",
+  "oracleAdapter": "3uhs38HmLeYjZfVNHirdib2P4E3keYB4m7XQvnhNWXPH",
+  "usdc": "74u5YA7XNvdRnLAcj8TiZXCCk9ajnuS4nejZBdVXNUk",
+  "dex": "1GLtD6KhV2xqhg7yFKr7NPcXUCNgTxAzMaiQEvB8dLF",
+  "market": "2jjJmDQaavHP7BSxgsqwdxpCszcqzM32U7FhAmdu5rrT",
+  "oracleAuth": "DtfEZHkfd2ZvFZ86jMZ2RU17Hdyuq3XEnRfVt3obaV3Z",
+  "feeVault": "8wNkt3j9rdH97q5Qcru1hrGppY8R6ZUFcrPy9nB8ecFU",
+  "fundingCfg": {
+    "baseIntE6": 100,
+    "deadbandE6": 500,
+    "maxFund8hBps": 100,
+    "decaySlots": 1440,
+    "packed": "405324395992842340"
+  },
+  "rewardCfg": "3rJozjM7MaFdcuH86y62vQxy77xgAihJX7nxkkRLW6db",
+  "rewAuth": "YrrqVpM3WJPKRDKavSKcsi1Xcosxj8ju3wuk9iPKbo3",
+  "quoteVault": "5hQibGNBn4CvC3WrknY7MtccmN5XBhRFGuMLVgAeDu2j",
+  "targetEscrow": "B56MXLHnYyWJJGpp4e9uLHLSiL6h7LfBLtVVVbU9rR4a",
+  "burnSink": "HsNGMUrSXRdBMHFJwZ2ztNRHfbWYWzMSvhvboz6yrTAy",
+  "insReceipt": "DeXqxfkWe8buK7FPKNhhMd71axUih4ybryMj6hZG5VaZ",
+  "ownersKey": "funder/id.json",
+  "counterpartyShort": "HxF9wQtMqBaQKUfxqU3NWKuhiDhenUTgVPFCVHC93YpE",
+  "prizes": {
+    "insurance": "2jjJmDQaavHP7BSxgsqwdxpCszcqzM32U7FhAmdu5rrT",
+    "vaultPortfolio": "GAYPHMDvPKnLQLRamnkezyDu6YcDVgZ8tN95xzrPFyhm",
+    "userLong": "EJpFp1caX5h6ESp5bfAaeDMYsbGKgWfu6t5WNRenEYwf",
+    "ammLp": "HdqJ9ujscAFVXoDNLhVusWtiCotB4jA3ENGukPBGekdv",
+    "ethInsurance": "E5qvAx7zUnFpXbkBQQWPt4aVK2Yo9o17NyHupjgzLmBc",
+    "userCross": "EJpFp1caX5h6ESp5bfAaeDMYsbGKgWfu6t5WNRenEYwf"
+  },
+  "launchCommit": "9b45ad1",
+  "ammVault": {
+    "kind": "OracleAmm",
+    "matcherProgram": "2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4",
+    "ctx": "HK5TYe21JTheKX6SyYr43NR9CxT29uRKbQwQRrAup48K",
+    "lpPortfolio": "HdqJ9ujscAFVXoDNLhVusWtiCotB4jA3ENGukPBGekdv",
+    "ownerKey": "funder/id.json",
+    "baseSpreadBps": 25,
+    "reduceSpreadBps": 25,
+    "maxSkewBps": 5,
+    "impactBps": 5,
+    "confMultBps": 10000,
+    "maxUtilBps": 20000,
+    "crossBetaBps": 5,
+    "toxicFlowMaxBps": 20,
+    "basisSurchargeBps": 10000,
+    "quadImpactBps": 20,
+    "volMultBps": 10000,
+    "ewmaDecaySlots": 150,
+    "halfSpreadBps": 25,
+    "minHalfSpreadBps": 20,
+    "allowedMarketIds": [
+      "1",
+      "3"
+    ],
+    "markets": [
+      {
+        "symbol": "BTC",
+        "marketId": "1",
+        "market": "2jjJmDQaavHP7BSxgsqwdxpCszcqzM32U7FhAmdu5rrT",
+        "feedType": 0,
+        "feedAccount": "3CNnqi7TuKPEQakFVdAWvpJifq2UZnqHQz21VH8kUYaL",
+        "feedProgram": "98sea4VbiuNvwbTs55gWWD5mD8Ruxizd2hqAneieDaFB",
+        "corrGroup": 1,
+        "maxInvQty": "1333",
+        "maxFillQty": "200",
+        "maxFeedAge": "9000"
+      },
+      {
+        "symbol": "ETH",
+        "marketId": "3",
+        "market": "E5qvAx7zUnFpXbkBQQWPt4aVK2Yo9o17NyHupjgzLmBc",
+        "feedType": 0,
+        "feedAccount": "nExhKExrVuSEjdeE2LGxkBVvhrwCoTu23KYxyruJD7T",
+        "feedProgram": "98sea4VbiuNvwbTs55gWWD5mD8Ruxizd2hqAneieDaFB",
+        "corrGroup": 1,
+        "maxInvQty": "48189",
+        "maxFillQty": "7200",
+        "maxFeedAge": "9000"
+      }
+    ],
+    "oracleAmm": true,
+    "createdAt": "2026-11-29T14:56:04.867Z"
+  },
+  "oracleAmmMatcher": "2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4",
+  "feedProgram": "98sea4VbiuNvwbTs55gWWD5mD8Ruxizd2hqAneieDaFB",
+  "devnet": {
+    "hunterMarket": "Er1yVrzjhmitAp7ZHJLHAwK4qw86iQgioPiBiS9ZZH4N",
+    "hunterPortfolio": "HEiTUMYAqnMBQHJf3KgjFu5f1gMe4B4qUTwQUQmAMzHL"
+  },
+  "ethExpansion": {
+    "pending": {},
+    "targets": {
+      "ethInsurance": {
+        "funded": true,
+        "targetMicro": "84138000",
+        "valueAfterFundingMicro": "84138000",
+        "fundedAt": "2026-11-29T14:56:06.105Z"
+      },
+      "btcInsurance": {
+        "funded": true,
+        "targetMicro": "84138000",
+        "valueAfterFundingMicro": "84138000",
+        "fundedAt": "2026-11-29T14:56:07.255Z"
+      },
+      "vaultPortfolio": {
+        "funded": true,
+        "targetMicro": "84138000",
+        "valueAfterFundingMicro": "84138000",
+        "fundedAt": "2026-11-29T14:56:08.496Z"
+      },
+      "userCross": {
+        "prefundedMicro": "60673956",
+        "funded": true,
+        "targetMicro": "84138000",
+        "valueAfterFundingMicro": "84138000",
+        "fundedAt": "2026-11-29T14:56:37.916Z"
+      },
+      "ammLp": {
+        "prefundedMicro": "73177213",
+        "funded": true,
+        "targetMicro": "84138000",
+        "valueAfterFundingMicro": "84138000",
+        "fundedAt": "2026-11-29T14:56:41.268Z"
+      }
+    },
+    "oracleAmmCtx": "HK5TYe21JTheKX6SyYr43NR9CxT29uRKbQwQRrAup48K",
+    "ammFloor": {
+      "floorBps": 20,
+      "feedBandBps": 78,
+      "structuralMinBps": 20
+    },
+    "counterparty": {
+      "funded": true,
+      "targetMicro": "51847254",
+      "valueAfterFundingMicro": "51847254",
+      "fundedAt": "2026-11-29T14:56:18.589Z"
+    },
+    "ethTradeFeeSplit": {
+      "notionalMicro": "165868500",
+      "rewardMicro": "66348",
+      "surplusMicro": "0"
+    },
+    "smokeTaker": {
+      "owner": "3swK3cssyiAv1qdFcsntVfpZh1awqyDPafQn4Fxt1Kfw",
+      "portfolio": "HbkzCieNSyzSvyqP3KVDvjUwFEyUWEJujmqzDgHjBfa8",
+      "keyFile": "<manifest>.smoke-taker-keypair.json"
+    },
+    "completedAt": "2026-11-29T14:56:43.668Z",
+    "totalUsd": "420.690000"
+  },
+  "markets": {
+    "BTC": {
+      "market": "2jjJmDQaavHP7BSxgsqwdxpCszcqzM32U7FhAmdu5rrT",
+      "marketId": "1",
+      "insReceipt": "DeXqxfkWe8buK7FPKNhhMd71axUih4ybryMj6hZG5VaZ",
+      "maxMoveBps": 100,
+      "ammFeed": {
+        "kind": "custom",
+        "feedType": 0,
+        "account": "3CNnqi7TuKPEQakFVdAWvpJifq2UZnqHQz21VH8kUYaL",
+        "program": "98sea4VbiuNvwbTs55gWWD5mD8Ruxizd2hqAneieDaFB",
+        "authority": "DtfEZHkfd2ZvFZ86jMZ2RU17Hdyuq3XEnRfVt3obaV3Z"
+      }
+    },
+    "ETH": {
+      "rewardCfg": "bGW9yiPqWbY4bSH4AVVE8nqYkVaAtYrEweeVeM5YpNu",
+      "rewAuth": "7VgS6Cur8qbjBV7tFCHfj2NFegKfziCwhRAWfEeugREZ",
+      "market": "E5qvAx7zUnFpXbkBQQWPt4aVK2Yo9o17NyHupjgzLmBc",
+      "marketId": "3",
+      "oracleAuth": "DtfEZHkfd2ZvFZ86jMZ2RU17Hdyuq3XEnRfVt3obaV3Z",
+      "tradeFeeBps": 2,
+      "rewardBps": 10000,
+      "initPrice": "1658685000",
+      "createdAt": "2026-11-29T14:55:55.852Z",
+      "quoteVault": "t8D69u5SMnrpX89H9QkEfFfQ4w1Q4PvqZKHkdeMHicm",
+      "targetEscrow": "58VSL9PtW2DbqKiGXQCaSRmmdtoLUSmdq3bjZ7zeEQc7",
+      "burnSink": "CyYHWqgyALRVQZ5xiwi9FU5pXjkwagWcTnRsJjtFNJBh",
+      "maxMoveBps": 100,
+      "ammFeed": {
+        "kind": "custom",
+        "feedType": 0,
+        "account": "nExhKExrVuSEjdeE2LGxkBVvhrwCoTu23KYxyruJD7T",
+        "program": "98sea4VbiuNvwbTs55gWWD5mD8Ruxizd2hqAneieDaFB",
+        "authority": "DtfEZHkfd2ZvFZ86jMZ2RU17Hdyuq3XEnRfVt3obaV3Z"
+      },
+      "insReceipt": "4uyP5hwkwSq9NEksoiGpfroPyRd83Dis17GZ2GqBasKB"
+    }
+  },
+  "ammMinHalfSpreadBps": 20,
+  "ammVaultPropAmm": {
+    "kind": "PropAMM",
+    "matcherProgram": "5as22yU7btpfs1hY691knjpDL9wXntKeGbj2M2zAa2a2",
+    "ctx": "6LWGL448aMnPfwrZvnqPGWbvAh4bCjCfoKJbCZu6MqVB",
+    "lpPortfolio": "HdqJ9ujscAFVXoDNLhVusWtiCotB4jA3ENGukPBGekdv",
+    "ownerKey": "funder/id.json",
+    "halfSpreadBps": 20,
+    "impactBps": 5,
+    "maxFillQty": "200",
+    "lpCapitalUsd": 10.45,
+    "allowedMarketIds": [
+      "1"
+    ],
+    "createdAt": "2026-11-29T14:55:46.911Z"
+  }
+}
