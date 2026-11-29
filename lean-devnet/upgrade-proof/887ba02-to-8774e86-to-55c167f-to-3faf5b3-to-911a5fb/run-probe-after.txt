@@ -1,0 +1,79 @@
+=== upgrade-proof probe [after] on HjErDHH8gau2Mn2DvNFQCAe4c2KkxtW7wwSE4spaLW3R ===
+  OK   probe[after] start: conservation V==SPL==C+I+R+S+Rew @slot 527620455 V=$1639.350992 C=$1605.146204 I=$33.060000 R=$0.020562 S=$0.000000 Rew=$1.124226 
+  Market byte5 (deficitMode) = 0; userLong leg0 byte3 (postOracle) = 0; accounts parsed: 3 markets, 10 portfolios, 5 receipts
+  OK   PropAMM ctx + reward cfg + insurance receipt parse; LP bound to ctx
+== WithdrawCollateral ==
+  withdraw $1 FLAT (prize-2 vault pfl)                 plain   ok                           2413 CU
+  withdraw $1 SINGLE-LEG (prize-3 userLong)            pub     122 stalePortfolioLeg        2197 CU
+  withdraw $1 SINGLE-LEG (prize-3 userLong)            trail   ok                           4088 CU
+  withdraw $1 SINGLE-LEG (prize-3 userLong)            client  ok                           4088 CU
+  withdraw $1 MULTI-LEG (third party)                  pub     122 stalePortfolioLeg        3416 CU
+  withdraw $1 MULTI-LEG (third party)                  trail   ok                           5664 CU
+  withdraw $1 MULTI-LEG (third party)                  client  ok                           5664 CU
+  withdraw $1 AMM LP (holds inventory)                 pub     122 stalePortfolioLeg        2062 CU
+  withdraw $1 AMM LP (holds inventory)                 trail   ok                           3958 CU
+  withdraw $1 AMM LP (holds inventory)                 client  ok                           3958 CU
+== Trade (bilateral, op 11) ==
+  OPEN +0.00001 single-leg pair (userLong/cpty)        pub     ok                           7568 CU
+  OPEN +0.00001 single-leg pair (userLong/cpty)        trail   ok                           7568 CU
+  OPEN +0.00001 single-leg pair (userLong/cpty)        client  ok                           7568 CU
+  CLOSE 0.00001 single-leg pair at mark                pub     ok                           6263 CU
+  CLOSE 0.00001 single-leg pair at mark                trail   ok                           6263 CU
+  CLOSE 0.00001 single-leg pair at mark                client  ok                           6263 CU
+  CLOSE 0.00001 single-leg pair at mark                bare    ok                           3827 CU
+  OPEN +0.00001 MULTI-LEG pair on MKT1                 pub     122 stalePortfolioLeg        9517 CU
+  OPEN +0.00001 MULTI-LEG pair on MKT1                 trail   ok                           10795 CU
+  OPEN +0.00001 MULTI-LEG pair on MKT1                 client  ok                           10795 CU
+  NETTED(4) +0.00001 MULTI-LEG pair on MKT1            pub     122 stalePortfolioLeg        9741 CU
+  NETTED(4) +0.00001 MULTI-LEG pair on MKT1            trail   ok                           11019 CU
+  NETTED(4) +0.00001 MULTI-LEG pair on MKT1            client  ok                           11019 CU
+  CLOSE 0.00001 MULTI-LEG pair at mark                 pub     ok                           8765 CU
+  CLOSE 0.00001 MULTI-LEG pair at mark                 trail   ok                           8800 CU
+  CLOSE 0.00001 MULTI-LEG pair at mark                 client  ok                           8800 CU
+  CLOSE 0.00001 MULTI-LEG pair at mark                 bare    ok                           3812 CU
+  CLOSE 0.00001 MULTI-LEG pair OFF-mark (+0.1%)        pub     122 stalePortfolioLeg        9170 CU
+  CLOSE 0.00001 MULTI-LEG pair OFF-mark (+0.1%)        trail   ok                           9674 CU
+  CLOSE 0.00001 MULTI-LEG pair OFF-mark (+0.1%)        client  ok                           9674 CU
+  CLOSE 0.00001 MULTI-LEG pair OFF-mark (+0.1%)        bare    122 stalePortfolioLeg        4141 CU
+== TradeWithMatcher (op 23) vs the PropAMM vault ==
+  FLAT taker buys 0.0001 (prize-2 pfl, sim only)       pub     ok                           8256 CU
+  FLAT taker buys 0.0001 (prize-2 pfl, sim only)       trail   ok                           8256 CU
+  FLAT taker buys 0.0001 (prize-2 pfl, sim only)       client  ok                           8256 CU
+  SINGLE-LEG taker K sells 0.0001 (closes)             pub     ok                           7896 CU
+  SINGLE-LEG taker K sells 0.0001 (closes)             trail   ok                           7896 CU
+  SINGLE-LEG taker K sells 0.0001 (closes)             client  ok                           7896 CU
+  SINGLE-LEG taker (userLong) buys 0.0001              pub     ok                           9712 CU
+  SINGLE-LEG taker (userLong) buys 0.0001              trail   ok                           9712 CU
+  SINGLE-LEG taker (userLong) buys 0.0001              client  ok                           9712 CU
+  MULTI-LEG taker (third party) buys 0.0001            pub     122 stalePortfolioLeg        10364 CU
+  MULTI-LEG taker (third party) buys 0.0001            trail   ok                           11414 CU
+  MULTI-LEG taker (third party) buys 0.0001            client  ok                           11414 CU
+  MULTI-LEG taker (third party) sells 0.0001           pub     122 stalePortfolioLeg        9387 CU
+  MULTI-LEG taker (third party) sells 0.0001           trail   ok                           10116 CU
+  MULTI-LEG taker (third party) sells 0.0001           client  ok                           10116 CU
+== Liquidate (op 12) on HEALTHY positions (must be rejected) ==
+  liquidate healthy single-leg (userLong)              bare    116 positionHealthy          2250 CU
+  liquidate healthy MULTI-LEG third party on MKT1      bare    122 stalePortfolioLeg        2163 CU
+  liquidate healthy MULTI-LEG third party on MKT1      pub     122 stalePortfolioLeg        3459 CU
+  liquidate healthy MULTI-LEG third party on MKT1      trail   116 positionHealthy          3839 CU
+  liquidate healthy MULTI-LEG third party on MKT1      client  116 positionHealthy          3839 CU
+== other instructions on pre-existing accounts ==
+  RefreshLeg userLong (settles pre-upgrade entryK)     bare    ok                           1447 CU
+  RefreshLeg third party MKT2                          bare    ok                           1375 CU
+  RefreshLeg AMM LP                                    bare    ok                           1312 CU
+  DepositCollateral $1 -> userLong                     bare    ok                           2007 CU
+  DepositInsurance $1 (existing receipt, mints shares) bare    ok                           2306 CU
+  DepositInsurance $1 donate                           bare    ok                           1966 CU
+  WithdrawInsurance 1 share with OI open (expect 118)  bare    ok                           2364 CU
+  CloseAccount non-empty userLong (expect 119)         bare    119 nonzeroState             410 CU
+  UpdateOracle MKT1 (same price)                       bare    ok                           1144 CU
+  reward StartEpoch (CPI ClaimReward of accrued fees)  bare    ok                           4798 CU
+  CreateMarket mainnet cfg (funding + rewardBps 10000) bare    ok                           2591 CU
+  CreateMarket funding + rewardBps 0                   bare    ok                           2556 CU
+  CreateMarket funding + rewardBps 5000 (decay 720)    bare    ok                           2591 CU
+  CreateMarket no funding + rewardBps 10000            bare    ok                           2562 CU
+  OK   probe[after] end: conservation V==SPL==C+I+R+S+Rew @slot 527620473 V=$1639.350992 C=$1605.146204 I=$33.060000 R=$0.020562 S=$0.000000 Rew=$1.124226 
+  OK   probe mutated nothing (V and C unchanged)
+probe rows -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out7/probe-after.json
+
+PROBE [after]: 4 ok, 0 failed

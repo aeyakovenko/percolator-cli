@@ -1,0 +1,392 @@
+[
+ {
+  "label": "withdraw $1 FLAT (prize-2 vault pfl)",
+  "variant": "plain",
+  "result": "ok",
+  "cu": 2413
+ },
+ {
+  "label": "withdraw $1 SINGLE-LEG (prize-3 userLong)",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 2197
+ },
+ {
+  "label": "withdraw $1 SINGLE-LEG (prize-3 userLong)",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 4088
+ },
+ {
+  "label": "withdraw $1 SINGLE-LEG (prize-3 userLong)",
+  "variant": "client",
+  "result": "ok",
+  "cu": 4088
+ },
+ {
+  "label": "withdraw $1 MULTI-LEG (third party)",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 3416
+ },
+ {
+  "label": "withdraw $1 MULTI-LEG (third party)",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 5664
+ },
+ {
+  "label": "withdraw $1 MULTI-LEG (third party)",
+  "variant": "client",
+  "result": "ok",
+  "cu": 5664
+ },
+ {
+  "label": "withdraw $1 AMM LP (holds inventory)",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 2062
+ },
+ {
+  "label": "withdraw $1 AMM LP (holds inventory)",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 3958
+ },
+ {
+  "label": "withdraw $1 AMM LP (holds inventory)",
+  "variant": "client",
+  "result": "ok",
+  "cu": 3958
+ },
+ {
+  "label": "OPEN +0.00001 single-leg pair (userLong/cpty)",
+  "variant": "pub",
+  "result": "ok",
+  "cu": 7568
+ },
+ {
+  "label": "OPEN +0.00001 single-leg pair (userLong/cpty)",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 7568
+ },
+ {
+  "label": "OPEN +0.00001 single-leg pair (userLong/cpty)",
+  "variant": "client",
+  "result": "ok",
+  "cu": 7568
+ },
+ {
+  "label": "CLOSE 0.00001 single-leg pair at mark",
+  "variant": "pub",
+  "result": "ok",
+  "cu": 6263
+ },
+ {
+  "label": "CLOSE 0.00001 single-leg pair at mark",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 6263
+ },
+ {
+  "label": "CLOSE 0.00001 single-leg pair at mark",
+  "variant": "client",
+  "result": "ok",
+  "cu": 6263
+ },
+ {
+  "label": "CLOSE 0.00001 single-leg pair at mark",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 3827
+ },
+ {
+  "label": "OPEN +0.00001 MULTI-LEG pair on MKT1",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 9517
+ },
+ {
+  "label": "OPEN +0.00001 MULTI-LEG pair on MKT1",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 10795
+ },
+ {
+  "label": "OPEN +0.00001 MULTI-LEG pair on MKT1",
+  "variant": "client",
+  "result": "ok",
+  "cu": 10795
+ },
+ {
+  "label": "NETTED(4) +0.00001 MULTI-LEG pair on MKT1",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 9741
+ },
+ {
+  "label": "NETTED(4) +0.00001 MULTI-LEG pair on MKT1",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 11019
+ },
+ {
+  "label": "NETTED(4) +0.00001 MULTI-LEG pair on MKT1",
+  "variant": "client",
+  "result": "ok",
+  "cu": 11019
+ },
+ {
+  "label": "CLOSE 0.00001 MULTI-LEG pair at mark",
+  "variant": "pub",
+  "result": "ok",
+  "cu": 8765
+ },
+ {
+  "label": "CLOSE 0.00001 MULTI-LEG pair at mark",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 8800
+ },
+ {
+  "label": "CLOSE 0.00001 MULTI-LEG pair at mark",
+  "variant": "client",
+  "result": "ok",
+  "cu": 8800
+ },
+ {
+  "label": "CLOSE 0.00001 MULTI-LEG pair at mark",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 3812
+ },
+ {
+  "label": "CLOSE 0.00001 MULTI-LEG pair OFF-mark (+0.1%)",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 9170
+ },
+ {
+  "label": "CLOSE 0.00001 MULTI-LEG pair OFF-mark (+0.1%)",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 9674
+ },
+ {
+  "label": "CLOSE 0.00001 MULTI-LEG pair OFF-mark (+0.1%)",
+  "variant": "client",
+  "result": "ok",
+  "cu": 9674
+ },
+ {
+  "label": "CLOSE 0.00001 MULTI-LEG pair OFF-mark (+0.1%)",
+  "variant": "bare",
+  "result": "122 stalePortfolioLeg",
+  "cu": 4141
+ },
+ {
+  "label": "FLAT taker buys 0.0001 (prize-2 pfl, sim only)",
+  "variant": "pub",
+  "result": "ok",
+  "cu": 8256
+ },
+ {
+  "label": "FLAT taker buys 0.0001 (prize-2 pfl, sim only)",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 8256
+ },
+ {
+  "label": "FLAT taker buys 0.0001 (prize-2 pfl, sim only)",
+  "variant": "client",
+  "result": "ok",
+  "cu": 8256
+ },
+ {
+  "label": "SINGLE-LEG taker K sells 0.0001 (closes)",
+  "variant": "pub",
+  "result": "ok",
+  "cu": 7896
+ },
+ {
+  "label": "SINGLE-LEG taker K sells 0.0001 (closes)",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 7896
+ },
+ {
+  "label": "SINGLE-LEG taker K sells 0.0001 (closes)",
+  "variant": "client",
+  "result": "ok",
+  "cu": 7896
+ },
+ {
+  "label": "SINGLE-LEG taker (userLong) buys 0.0001",
+  "variant": "pub",
+  "result": "ok",
+  "cu": 9712
+ },
+ {
+  "label": "SINGLE-LEG taker (userLong) buys 0.0001",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 9712
+ },
+ {
+  "label": "SINGLE-LEG taker (userLong) buys 0.0001",
+  "variant": "client",
+  "result": "ok",
+  "cu": 9712
+ },
+ {
+  "label": "MULTI-LEG taker (third party) buys 0.0001",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 10364
+ },
+ {
+  "label": "MULTI-LEG taker (third party) buys 0.0001",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 11414
+ },
+ {
+  "label": "MULTI-LEG taker (third party) buys 0.0001",
+  "variant": "client",
+  "result": "ok",
+  "cu": 11414
+ },
+ {
+  "label": "MULTI-LEG taker (third party) sells 0.0001",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 9387
+ },
+ {
+  "label": "MULTI-LEG taker (third party) sells 0.0001",
+  "variant": "trail",
+  "result": "ok",
+  "cu": 10116
+ },
+ {
+  "label": "MULTI-LEG taker (third party) sells 0.0001",
+  "variant": "client",
+  "result": "ok",
+  "cu": 10116
+ },
+ {
+  "label": "liquidate healthy single-leg (userLong)",
+  "variant": "bare",
+  "result": "116 positionHealthy",
+  "cu": 2250
+ },
+ {
+  "label": "liquidate healthy MULTI-LEG third party on MKT1",
+  "variant": "bare",
+  "result": "122 stalePortfolioLeg",
+  "cu": 2163
+ },
+ {
+  "label": "liquidate healthy MULTI-LEG third party on MKT1",
+  "variant": "pub",
+  "result": "122 stalePortfolioLeg",
+  "cu": 3459
+ },
+ {
+  "label": "liquidate healthy MULTI-LEG third party on MKT1",
+  "variant": "trail",
+  "result": "116 positionHealthy",
+  "cu": 3839
+ },
+ {
+  "label": "liquidate healthy MULTI-LEG third party on MKT1",
+  "variant": "client",
+  "result": "116 positionHealthy",
+  "cu": 3839
+ },
+ {
+  "label": "RefreshLeg userLong (settles pre-upgrade entryK)",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 1447
+ },
+ {
+  "label": "RefreshLeg third party MKT2",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 1375
+ },
+ {
+  "label": "RefreshLeg AMM LP",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 1312
+ },
+ {
+  "label": "DepositCollateral $1 -> userLong",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 2007
+ },
+ {
+  "label": "DepositInsurance $1 (existing receipt, mints shares)",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 2306
+ },
+ {
+  "label": "DepositInsurance $1 donate",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 1966
+ },
+ {
+  "label": "WithdrawInsurance 1 share with OI open (expect 118)",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 2364
+ },
+ {
+  "label": "CloseAccount non-empty userLong (expect 119)",
+  "variant": "bare",
+  "result": "119 nonzeroState",
+  "cu": 410
+ },
+ {
+  "label": "UpdateOracle MKT1 (same price)",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 1144
+ },
+ {
+  "label": "reward StartEpoch (CPI ClaimReward of accrued fees)",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 4798
+ },
+ {
+  "label": "CreateMarket mainnet cfg (funding + rewardBps 10000)",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 2591
+ },
+ {
+  "label": "CreateMarket funding + rewardBps 0",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 2556
+ },
+ {
+  "label": "CreateMarket funding + rewardBps 5000 (decay 720)",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 2591
+ },
+ {
+  "label": "CreateMarket no funding + rewardBps 10000",
+  "variant": "bare",
+  "result": "ok",
+  "cu": 2562
+ }
+]

@@ -1,0 +1,20 @@
+=== upgrade-proof UNWIND stage "settle" on HjErDHH8gau2Mn2DvNFQCAe4c2KkxtW7wwSE4spaLW3R ===
+  OK   settle start: conservation @slot 527620829 V=$1641.411482 C=$1605.175921 I=$35.070000 R=$0.036523 S=$0.000000 Rew=$1.129038 
+  OK   RefreshLeg userLong: pre-upgrade leg settled by 8774e86 (entryK 0 -> 365205729, equity $22.964158 -> $24.059775, postOracle byte 0 -> 0) [1444 CU]
+  OK   RefreshLeg cpty short: pre-upgrade leg settled by 8774e86 (entryK 0 -> -365205729, equity $24.964158 -> $23.868540, postOracle byte 0 -> 0) [1525 CU]
+  OK   RefreshLeg third party MKT1: pre-upgrade leg settled by 8774e86 (entryK 0 -> 365205729, equity $499.492116 -> $514.100345, postOracle byte 0 -> 0) [1441 CU]
+  OK   RefreshLeg third party MKT2: pre-upgrade leg settled by 8774e86 (entryK 0 -> 1884315, equity $514.100345 -> $515.984660, postOracle byte 0 -> 0) [1375 CU]
+  OK   RefreshLeg cpty2 MKT1: pre-upgrade leg settled by 8774e86 (entryK 0 -> -365205729, equity $499.492116 -> $484.883886, postOracle byte 0 -> 0) [1522 CU]
+  OK   RefreshLeg cpty2 MKT2: pre-upgrade leg settled by 8774e86 (entryK 0 -> -1884315, equity $484.883886 -> $482.999571, postOracle byte 0 -> 0) [1454 CU]
+  OK   RefreshLeg takerK: pre-upgrade leg settled by 8774e86 (entryK 0 -> 365205729, equity $4.986857 -> $5.023377, postOracle byte 0 -> 0) [1537 CU]
+  OK   RefreshLeg AMM LP: leg already at the live K (entryK -365205729 -> -365205729, equity $10.156516 -> $10.156516, postOracle byte 0 -> 0) [1306 CU]
+  OK   RefreshLeg victimA: pre-upgrade leg settled by 8774e86 (entryK 0 -> -400033, equity $10.080000 -> $9.679967, postOracle byte 0 -> 0) [1430 CU]
+  OK   RefreshLeg victimB: pre-upgrade leg settled by 8774e86 (entryK 0 -> -400033, equity $10.080000 -> $9.679967, postOracle byte 0 -> 0) [1430 CU]
+  OK   RefreshLeg whale: pre-upgrade leg settled by 8774e86 (entryK 0 -> 400033, equity $499.960000 -> $500.760066, postOracle byte 0 -> 0) [1445 CU]
+    MKT1: mark $60100.710000 oi 43100/43100 raw 43100/43100 adl 1000000000/1000000000 R $15.703851 P+ $15.703846 ins $31.010000 fronted 0 shares 31000000 rew $1.049038 deficitMode 0 Active
+    MKT2: mark $151.884397 oi 1000000/1000000 raw 1000000/1000000 adl 1000000000/1000000000 R $1.884315 P+ $1.884315 ins $0.060000 fronted 0 shares 0 rew $0.000000 deficitMode 0 Active
+    MKT3: mark $99.600000 oi 2000000/2000000 raw 2000000/2000000 adl 1000000000/1000000000 R $0.000000 P+ $0.000000 ins $4.000000 fronted 0 shares 4000000 rew $0.080000 deficitMode 0 Active
+  OK   settle end: conservation @slot 527620887 V=$1641.411482 C=$1587.624278 I=$35.070000 R=$17.588166 S=$0.000000 Rew=$1.129038 
+  OK   refreshing moved no tokens (V unchanged)
+
+UNWIND settle: 14 ok, 0 failed

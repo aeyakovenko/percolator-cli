@@ -1,0 +1,26 @@
+DRY AMM vault migration to OracleAmmMatcher b8208ca on devnet; manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out6/manifest.json
+current vault: LP FNko9rieHnnsTAm1CDYR9WCEUt9Q1Teu9o2SxR3YzP9Z value $86.089732 (capital $85.729956, inventory short 100 @id 1) bound to J7pmcmtcrQNHqeVWt3H9ReJiQbejJB7VSYg14Fi9npao
+  ctx to migrate FROM: J7pmcmtcrQNHqeVWt3H9ReJiQbejJB7VSYg14Fi9npao (1584 B, layout 3faf5b3, program ATsBuJNvWtCL3cY6v8P8EVXH6rxhQc6ZRK6VMQKkCZKT) maxFeedAge 9000/9000
+  matcher program ATsBuJNvWtCL3cY6v8P8EVXH6rxhQc6ZRK6VMQKkCZKT (the SAME id as the live ctx's program: in-place upgrade) code sha256 b5c3b57a70890a51… == b8208ca; code capacity 45520 B; upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  planned params: base 25 reduce 25 maxSkew 5 crossBeta 5 impact 5 quad 20 toxicFlowMax 20 basisSurcharge 10000 volMult 10000 ewmaDecaySlots 150 confMult 10000 maxUtil 20000
+  fee-on-top (read by the program from each Market): BTC 2 bps, ETH 2 bps; maxFeedAge 150 slots (was 9000); minimum half-spread: quoted 20 bps (increasing fills >= 22, reducing >= 20), LP net of its own open fee 20 bps; floor 20 bps
+  wallet USDC $4499.325822 (smoke taker float $3.000000, returned)
+
+  (DRY: the steps below only report what --live would do)
+
+[1 new OracleAmm ctx (1,744 B, b8208ca) [BTC, ETH]]
+  -> TODO create + InitOracleAmm in one tx (simulation OK, 2498 CU; rent 0.009510 SOL)
+
+[2 SetPortfolioMatcher: AMM LP -> new ctx]
+  -> TODO re-bind LP (now bound to J7pmcmtc…)
+
+[3 manifest]
+  -> TODO point ammVault at the new ctx, keep the old one under ammVault.previousCtx
+
+[4 smoke: single-signer taker vs the migrated vault]
+  -> skipped in DRY
+
+[5 final state]
+  LP FNko9rieHnnsTAm1CDYR9WCEUt9Q1Teu9o2SxR3YzP9Z value $86.089732 (was $86.089732 at the start: +$0.000000) bound to J7pmcmtcrQNHqeVWt3H9ReJiQbejJB7VSYg14Fi9npao
+
+AMM-B8208CA DRY: 0 ok, 0 failed; setup transactions sent: 0

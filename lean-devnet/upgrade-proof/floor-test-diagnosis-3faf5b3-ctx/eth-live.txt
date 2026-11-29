@@ -1,0 +1,163 @@
+LIVE round-4 ETH expansion on devnet; manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a89c20c489c7ac3ec/.upgrade-out8/manifest.json; total $420.690000 over 5 targets
+spot BTC $59946.182500 (cb 59961.615 / kr 59930.75)  ETH $1658.685000 (cb 1659.365 / kr 1658.005)
+BTC market id 1 mark $59926.617500; DEX nextMarketId 3 createFee $0.000000; wallet USDC $4890.550000
+  refresh bundle vault: nothing to refresh
+  refresh bundle user: 1 ix simulate OK (1160 CU)
+  refresh bundle cp: 1 ix simulate OK (1162 CU)
+  refresh bundle lp: 1 ix simulate OK (1162 CU)
+  program oracleAmmMatcher 2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4 code sha256 6432ea05677fb34b… == expected; upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  program feedProgram 98sea4VbiuNvwbTs55gWWD5mD8Ruxizd2hqAneieDaFB code sha256 58a6e7533a1923ae… == expected; upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+
+  BUDGET  total $420.690000 = 5 x $84.138000
+  target                current       target      deposit  status
+  btcInsurance        23.000000    84.138000    61.138000  to fund
+  ethInsurance         0.000000    84.138000    84.138000  to fund
+  vaultPortfolio      23.000000    84.138000    61.138000  to fund
+  userCross           22.964044    84.138000    61.173956  to fund
+  ammLp               10.460787    84.138000    73.677213  to fund
+  counterparty        24.964044    51.847254    26.883210  to fund (NOT a prize: 1.5x its 10x initial margin $34.564836)
+  wallet USDC needed $371.248379 (incl. $3.000000 smoke taker float, returned) — wallet has $4890.550000
+
+[1 ETH/USD market (+ its own reward cfg)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 1 ETH/USD market (+ its own reward cfg) (@slot 527623845 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+    CreateMarket simulation OK (tradeFeeBps 2, rewardBps 10000, fundingCfg 405324395992842340)
+    tx create ethMarket: 3Ji5iK45LU6VY7BUQp4r…
+  OK   ETH market: on the DEX, Active, same oracle key, funder admin
+  OK   ETH market: risk params + fundingCfg identical to BTC
+  OK   ETH market: created with tradeFeeBps 2, rewardBps 10000
+    ETH fees: tradeFeeBps 2, rewardBps 10000 -> 2 bps to the reward module, 0 bps to Dex.totalSurplus
+  OK   ETH market: rewardRecipient = PDA(rewm, ETH reward cfg)
+    tx createAccount(cfg) + InitReward (ETH): 2A2zQs2L6Gpw35eKAtaZ…
+  OK   ETH reward cfg bGW9yiPq… bound to the ETH market, same target mint / burn mode / epoch params as BTC's
+  -> created E5qvAx7zUnFpXbkBQQWPt4aVK2Yo9o17NyHupjgzLmBc id 3 mark $1658.685000 oracle age 18; reward cfg initialised
+  OK   conservation V==SPL==C+I+R+S+Rew after 1 ETH/USD market (+ its own reward cfg) (@slot 527623868 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+
+[2 AMM feed accounts (Custom FEED, written by the oracle key)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 2 AMM feed accounts (Custom FEED, written by the oracle key) (@slot 527623868 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+    tx create BTCFeed: 5GCjsHMPRytun3auipEC…
+  OK   BTC feed 3CNnqi7T… owned by the feed program, write authority = oracle key
+    tx create ETHFeed: 5hhJ7SG3VaQWdYwmbp4W…
+  OK   ETH feed nExhKExr… owned by the feed program, write authority = oracle key
+  -> BTC: created 3CNnqi7TuKPEQakFVdAWvpJifq2UZnqHQz21VH8kUYaL price $59946.182500 age 5 slots; ETH: created nExhKExrVuSEjdeE2LGxkBVvhrwCoTu23KYxyruJD7T price $1658.685000 age 4 slots
+  OK   conservation V==SPL==C+I+R+S+Rew after 2 AMM feed accounts (Custom FEED, written by the oracle key) (@slot 527623877 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+
+[3 OracleAmm ctx [BTC, ETH]]
+  OK   conservation V==SPL==C+I+R+S+Rew before 3 OracleAmm ctx [BTC, ETH] (@slot 527623877 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+    tx create oracleAmmCtx: 62Yqns3tVLsXzvkVZofV…
+  OK   OracleAmm ctx: owned by the matcher program, ctx owner = funder, not paused
+  OK   AMM minimum half-spread: min(base 25 - crossBeta 5, reduce 25 - maxSkew 5) = 20 bps >= floor 20 bps (= max(20, 5 x tradeFeeBps))
+  OK   AMM quote sweep: 2580 quotes (both markets x both sides x inventory -max..+max x other-leg hedge/amplify x flow/vol state x feed at both band edges) — tightest half-spread 20.00 bps over the worst-of-two reference, none below 20 bps
+  OK   OracleAmm ctx: immutable allowlist = [BTC 1, ETH 3]
+  OK   OracleAmm ctx: each market pinned to its feed account + feed program
+  -> created HK5TYe21JTheKX6SyYr43NR9CxT29uRKbQwQRrAup48K spread 25/25 skew 5 impact 5 util 20000 crossBeta 5 toxicFlowMax 20 basisSurcharge 10000 quadImpact 20 volMult 10000 ewmaDecaySlots 150; BTC maxInv 1333 maxFill 200 maxFeedAge 9000 corrGroup 1, ETH maxInv 48189 maxFill 7200 maxFeedAge 9000 corrGroup 1
+  OK   conservation V==SPL==C+I+R+S+Rew after 3 OracleAmm ctx [BTC, ETH] (@slot 527623883 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+
+[4 SetPortfolioMatcher: AMM LP -> OracleAmm ctx]
+  OK   conservation V==SPL==C+I+R+S+Rew before 4 SetPortfolioMatcher: AMM LP -> OracleAmm ctx (@slot 527623884 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+    tx SetPortfolioMatcher: 4Cx5rinCnwvAe3ogwcTd…
+  OK   LP HdqJ9ujs… is bound to the OracleAmm ctx (inventory kept: short 100 @id 1)
+  -> re-bound
+  OK   conservation V==SPL==C+I+R+S+Rew after 4 SetPortfolioMatcher: AMM LP -> OracleAmm ctx (@slot 527623888 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+
+[5 insurance: ETH receipt (created funded) + BTC top-up]
+  OK   conservation V==SPL==C+I+R+S+Rew before 5 insurance: ETH receipt (created funded) + BTC top-up (@slot 527623888 V=$109.450000 SPL=$109.450000 C=$86.375690 I=$23.000000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+    tx create ethInsReceipt: 4GEYE3eBjDSyouAD3kmm…
+  OK   ETH insurance receipt: funder-owned, on the ETH market
+    tx deposit $61.138000 -> BTC insurance: WhdtcRz8NW6L9TVjux5u…
+  -> ethInsurance: receipt 4uyP5hwkwSq9NEksoiGpfroPyRd83Dis17GZ2GqBasKB created value $84.138000 (market pool $84.138000); btcInsurance: deposited $61.138000 -> receipt value $84.138000
+  OK   conservation V==SPL==C+I+R+S+Rew after 5 insurance: ETH receipt (created funded) + BTC top-up (@slot 527623897 V=$254.726000 SPL=$254.726000 C=$86.375690 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+
+[6 vault portfolio top-up]
+  OK   conservation V==SPL==C+I+R+S+Rew before 6 vault portfolio top-up (@slot 527623897 V=$254.726000 SPL=$254.726000 C=$86.375690 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+    tx deposit $61.138000 -> vaultPortfolio: 3zoaipWcHvZXk4CVMYiT…
+  -> vaultPortfolio: deposited $61.138000 -> value $84.138000
+  OK   conservation V==SPL==C+I+R+S+Rew after 6 vault portfolio top-up (@slot 527623903 V=$315.864000 SPL=$315.864000 C=$147.513690 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+
+[7 pre-fund user + AMM LP (target - reserve) and the counterparty]
+  OK   conservation V==SPL==C+I+R+S+Rew before 7 pre-fund user + AMM LP (target - reserve) and the counterparty (@slot 527623903 V=$315.864000 SPL=$315.864000 C=$147.513690 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+    tx refresh EJpFp1…: 53qSHjndNZ5Ebx42o8U3…
+    tx deposit $60.673956 -> userCross: UQ7aGnpSYxnEsjKG9TFK…
+    tx refresh EJpFp1…: 5TyVf6GpqJiTrLCYGcxJ…
+    tx refresh HdqJ9u…: 4QeqYz7HVTknj2htmZJZ…
+    tx deposit $73.177213 -> ammLp: 37Ta79hmqBmUdinfzbmu…
+    tx refresh HdqJ9u…: 2JJnM377EBZZXVAcopgT…
+    tx refresh HxF9wQ…: 4Zacky6HLnrVcXsT9ZDW…
+    tx deposit $26.883210 -> counterparty: 4zJvb6sK4xrZD14gAkB4…
+    tx refresh HxF9wQ…: 3veDyjebkoXH5r7AMyAk…
+  -> userCross: deposited $60.673956 -> value $83.638000; ammLp: deposited $73.177213 -> value $83.638000; counterparty: deposited $26.883210 -> value $51.847254
+  OK   conservation V==SPL==C+I+R+S+Rew after 7 pre-fund user + AMM LP (target - reserve) and the counterparty (@slot 527623943 V=$476.598379 SPL=$476.598379 C=$308.248069 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+
+[8 user cross: 0.1 ETH SHORT (user) vs LONG (counterparty)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 8 user cross: 0.1 ETH SHORT (user) vs LONG (counterparty) (@slot 527623943 V=$476.598379 SPL=$476.598379 C=$308.248069 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.074310)
+    tx Trade OPEN ETH: 49NyRrgsdoJ3qxDDNWBR…
+  OK   ETH trade fee = $0.066348 on $165.868500 notional (2 bps x 2 sides = $0.066346)
+  OK   ETH fee split: $0.066348 -> market.rewardAccrued (rewardBps 10000), $0.000000 -> Dex.totalSurplus
+  OK   user is SHORT 0.1 ETH, counterparty LONG the same
+  OK   user keeps its BTC LONG (0.003 BTC), counterparty the opposite — funder net flat in both markets
+  -> opened
+  OK   conservation V==SPL==C+I+R+S+Rew after 8 user cross: 0.1 ETH SHORT (user) vs LONG (counterparty) (@slot 527623949 V=$476.598379 SPL=$476.598379 C=$308.181721 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.140658)
+
+[9 smoke: single-signer taker vs the AMM vault (BTC, ETH, pair trade)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 9 smoke: single-signer taker vs the AMM vault (BTC, ETH, pair trade) (@slot 527623949 V=$476.598379 SPL=$476.598379 C=$308.181721 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.140658)
+    tx create smoke taker portfolio: 6691cfryCER39eMcbqS9…
+    tx fund smoke taker: 5iti6NXN8o1Gd6F7rAkq…
+    tx refresh HdqJ9u…: 5SdL4eM1mfNj583jBg9p…
+  OK   BTC: taker limit beyond the AMM quote is rejected (130 execPriceClamp) — got 130 execPriceClamp
+    tx taker buys 100 BTC: DYVdd53ZTzL3N2A7njKe…
+  OK   BTC: taker bought 0.0001 from the shared LP with ONE signature (LP inventory -100 -> -200)
+  OK   BTC: on-chain quote == client oracleAmmQuote() (exec $60114.031811, increasing fill, ref $59946.182500, edge 28 bps = base 25 + basis 3)
+  OK   BTC: adaptive vol / toxic-flow EWMA state written on-chain == predicted (flow 1075018, vol 0 bps)
+    tx taker sells 100 BTC: bisYRGkgzvQLKwk2HrDN…
+  OK   BTC: round trip closed — taker flat, LP back at inventory -100
+  OK   BTC: the unwind was an inventory-REDUCING fill at the predicted price $59776.800957
+  OK   BTC: taker paid the spread (bought $60114.031811, sold back $59776.800957)
+  OK   ETH: taker limit beyond the AMM quote is rejected (130 execPriceClamp) — got 130 execPriceClamp
+    tx taker buys 3000 ETH: 43VqW7kGzzfYnyHKxezT…
+  OK   ETH: taker bought 0.003 from the shared LP with ONE signature (LP inventory 0 -> -3000)
+  OK   ETH: on-chain quote == client oracleAmmQuote() (exec $1662.831712, increasing fill, ref $1658.685000, edge 25 bps = base 25)
+  OK   ETH: adaptive vol / toxic-flow EWMA state written on-chain == predicted (flow 1062254, vol 0 bps)
+    tx taker sells 3000 ETH: 2u7sSScsKoxjxo4wBau9…
+  OK   ETH: round trip closed — taker flat, LP back at inventory 0
+  OK   ETH: the unwind was an inventory-REDUCING fill at the predicted price $1654.538288
+  OK   ETH: taker paid the spread (bought $1662.831712, sold back $1654.538288)
+  OK   a 2-leg basket in ONE TradeWithMatcher is rejected by the OracleAmm (k == 1 only): simulated error 103
+    tx pair: long BTC + short ETH (one tx): Z8w3vgWf6Pgrf339gPSy…
+  OK   pair trade in ONE transaction (2 TradeWithMatcher ixs, 1 signer): taker LONG 0.0001 BTC + SHORT 0.003 ETH against the same LP
+  OK   the shared LP took the other side of both legs (BTC -100 -> -200, ETH 0 -> 3000)
+    tx pair unwind (one tx): 3MHqY99gaGQPUpbrgSNj…
+  OK   pair unwound in one transaction: taker flat, LP inventory restored
+    tx return taker float: 4d7uaVe6vbwMDyabWGHJ…
+    tx refresh HdqJ9u…: 5fz27ExKVL1vwE9ZQVLW…
+  OK   AMM LP did not lose value over the smoke at unchanged marks ($83.638000 -> $83.750822, +$0.112822)
+  -> taker float returned $2.878398 of $3.000000 (cost = spread + fees)
+  OK   conservation V==SPL==C+I+R+S+Rew after 9 smoke: single-signer taker vs the AMM vault (BTC, ETH, pair trade) (@slot 527624011 V=$476.719981 SPL=$476.719981 C=$308.294543 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.149438)
+
+[10 final top-ups: user cross + AMM LP to the exact target]
+  OK   conservation V==SPL==C+I+R+S+Rew before 10 final top-ups: user cross + AMM LP to the exact target (@slot 527624011 V=$476.719981 SPL=$476.719981 C=$308.294543 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.149438)
+    tx refresh EJpFp1…: 284L21Tac53Ue95Xb6hg…
+    tx deposit $0.533174 -> userCross: 2UMKG9ejX1tf5o5czbd4…
+    tx refresh EJpFp1…: qYb3rd8GW4FPLNhBoaBM…
+    tx refresh HdqJ9u…: 4FUkJKGu3DtF61ctDnNb…
+    tx deposit $0.387178 -> ammLp: 2qLBRRaWgv23GEe9Q3Yq…
+    tx refresh HdqJ9u…: 5uKckgC9SBKYNuBzbXK3…
+  -> userCross: deposited $0.533174 -> value $84.138000; ammLp: deposited $0.387178 -> value $84.138000
+  OK   conservation V==SPL==C+I+R+S+Rew after 10 final top-ups: user cross + AMM LP to the exact target (@slot 527624037 V=$477.640333 SPL=$477.640333 C=$309.214895 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.149438)
+
+[11 final state]
+    tx refresh EJpFp1…: 5LtuxPLFUkwnLCVwb26M…
+    tx refresh HdqJ9u…: 2U1fNxMkAwsWFyDKPSCg…
+  target              value now       target   at funding  address
+  btcInsurance        84.138000    84.138000    84.138000  receipt DeXqxfkWe8buK7FPKNhhMd71axUih4ybryMj6hZG5VaZ (market 2jjJmDQaavHP7BSxgsqwdxpCszcqzM32U7FhAmdu5rrT)
+  ethInsurance        84.138000    84.138000    84.138000  receipt 4uyP5hwkwSq9NEksoiGpfroPyRd83Dis17GZ2GqBasKB (market E5qvAx7zUnFpXbkBQQWPt4aVK2Yo9o17NyHupjgzLmBc)
+  vaultPortfolio      84.138000    84.138000    84.138000  GAYPHMDvPKnLQLRamnkezyDu6YcDVgZ8tN95xzrPFyhm
+  userCross           84.138000    84.138000    84.138000  EJpFp1caX5h6ESp5bfAaeDMYsbGKgWfu6t5WNRenEYwf
+  ammLp               84.138000    84.138000    84.138000  HdqJ9ujscAFVXoDNLhVusWtiCotB4jA3ENGukPBGekdv (ctx HK5TYe21JTheKX6SyYr43NR9CxT29uRKbQwQRrAup48K)
+  TOTAL              420.690000   420.690000   420.690000
+  counterparty (not a prize) HxF9wQtMqBaQKUfxqU3NWKuhiDhenUTgVPFCVHC93YpE value $51.814080 IM $34.564836 MM $20.738902
+  OK   targets summed to $420.690000 when funded (target $420.690000, diff 0 micro-USDC)
+  OK   targets sum to $420.690000 now (+$0.000000 vs $420.690000: mark-to-market drift of the user/AMM positions + AMM spread income)
+  OK   user cross margin healthy: value $84.138000 vs IM $34.564836 / MM $20.738902 (legs long 3000 @id 1, short 100000 @id 3)
+  OK   counterparty covers its initial margin ($51.814080 >= $34.564836)
+  OK   conservation V==SPL==C+I+R+S+Rew at the end (@slot 527624047 V=$477.640333 SPL=$477.640333 C=$309.214895 I=$168.276000 R=$0.000000 S=$0.000000 Rew=$0.149438)
+
+R4-ETH LIVE: 62 ok, 0 failed; setup transactions sent: 18

@@ -537,6 +537,20 @@ async function newmkt() {
   await conservation("newmkt end");
 }
 
+/** Housekeeping after an aborted stage: withdraw + close every FLAT portfolio of this DEX whose owner key is held under OUT_DIR. */
+async function drainall() {
+  const fsm = await import("fs"); const lib = await import("./_lean-upgrade-lib.js");
+  const keys = new Map<string, Keypair>([[O.toBase58(), funder]]);
+  for (const f of fsm.readdirSync(lib.OUT_DIR)) if (/keypair\.json$/.test(f)) { try { const k = lib.kpFile(`${lib.OUT_DIR}/${f}`); keys.set(k.publicKey.toBase58(), k); } catch { /* skip */ } }
+  const s = await snapshot(P, DEX, V.vault);
+  for (const [k, p] of s.portfolios) {
+    const owner = keys.get(p.owner.toBase58());
+    if (!owner || openLegs(p).length) { note(`portfolio ${k}: ${owner ? "has open legs" : "owner key not held"} — skipped`); continue; }
+    await drain(`leftover portfolio ${k.slice(0, 8)}…`, new PublicKey(k), owner);
+  }
+  await conservation("drainall end");
+}
+
 async function pair() {
   await showPfl("userLong", pflU); await showPfl("cpty short", pflC);
   {
@@ -627,7 +641,7 @@ async function final() {
 async function main() {
   await guard();
   console.log(`=== upgrade-proof UNWIND stage "${STAGE}" on ${P.toBase58()} ===`);
-  const stages: Record<string, () => Promise<void>> = { settle, third, takerk, liq, pair, lp, insurance, deficit2, deficit3, resolved3, newmkt, final };
+  const stages: Record<string, () => Promise<void>> = { settle, third, takerk, liq, pair, lp, insurance, deficit2, deficit3, resolved3, newmkt, drainall, final };
   if (!stages[STAGE]) throw new Error(`stage: ${Object.keys(stages).join(" | ")}`);
   await stages[STAGE]();
   console.log(`\nUNWIND ${STAGE}: ${pass} ok, ${fails.length} failed${notes.length ? `, ${notes.length} notes` : ""}`);

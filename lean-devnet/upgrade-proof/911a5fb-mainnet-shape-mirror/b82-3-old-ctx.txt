@@ -1,0 +1,9 @@
+  OK   conservation (@slot 527620889 V=$479.570141 SPL=$479.570141 C=$311.062134 I=$168.276000 R=$0.090597 S=$0.000000 Rew=$0.141410)
+  OK   after the in-place program upgrade the LP portfolio account is BYTE-IDENTICAL to before (capital $85.729956, inventory [-100, 0], still bound to the old ctx)
+  OK   BTC: a taker trade against the OLD 1,584 B ctx is REJECTED by the upgraded program (Error processing Instruction 2: invalid account data for instruction. Logs: [ "Program ComputeBudget1111111111)
+  OK   BTC: a direct OracleAmmQuote on the old ctx is rejected too ({"InstructionError":[0,"InvalidAccountData"]})
+  OK   ETH: a taker trade against the OLD 1,584 B ctx is REJECTED by the upgraded program (Error processing Instruction 2: invalid account data for instruction. Logs: [ "Program ComputeBudget1111111111)
+  OK   ETH: a direct OracleAmmQuote on the old ctx is rejected too ({"InstructionError":[0,"InvalidAccountData"]})
+  OK   the rejected trades changed nothing in the LP portfolio (funds + inventory untouched)
+  OK   the LP owner can still WITHDRAW from the LP portfolio while the vault is dark (simulated $1 withdrawal: OK) — funds are never stranded
+PROBE old-ctx: 8 ok, 0 failed

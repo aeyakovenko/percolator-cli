@@ -11,6 +11,6 @@ for f in "$SRC"/*.log "$SRC"/*.summary; do
   sed -E 's/api-key=[^ "&]*/api-key=***/g' "$f" | grep -v -E '^([a-z]+ ){11}[a-z]+$' | cut -c1-600 > "$DST/${b%.*}.txt"
 done
 cp "$SRC/manifest.json" "$DST/manifest.json"
-for f in "$SRC"/probe-*.json; do [ -e "$f" ] && cp "$f" "$DST/"; done
+for f in "$SRC"/probe-before.json "$SRC"/probe-after.json; do if [ -e "$f" ]; then cp "$f" "$DST/"; fi; done   # (never a glob: probe-taker-keypair.json is a KEY)
 if grep -rIl -E 'api-key=[0-9a-f]{8}|\[[0-9]{1,3}(,[0-9]{1,3}){63}\]' "$DST" >/dev/null 2>&1; then echo "REFUSING: secret-looking content in $DST"; exit 1; fi
 echo "evidence -> $DST ($(ls "$DST" | wc -l) files)"
