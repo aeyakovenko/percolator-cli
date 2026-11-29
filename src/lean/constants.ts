@@ -275,3 +275,17 @@ export const LEAN_ERRORS: Record<number, string> = {
 export function leanErrorName(code: number): string {
   return LEAN_ERRORS[code] ?? `custom:${code}`;
 }
+
+// ---------- OracleAmmMatcher code revisions that share the 1,744 B "b8208ca" ctx layout ----------
+/** b8208ca: vol' = max(inst, (decayed*3 + inst) >> 2), state written on every quote in a new slot.
+ *  b8cca72: "Hawkes" vol' = min(1e4, decayed + inst) (pure time decay, jumps accumulate), state written ONLY on an
+ *           authenticated LP inventory change, a feed move since the last write, or first use — a quote that changes
+ *           nothing (e.g. a permissionless direct OracleAmmQuote) no longer touches the adaptive state.
+ *  ZERO ABI change between the two: same ctx size, offsets and instruction data; stored fields keep their meaning
+ *  (`lastQuoteSlot` becomes "slot of the last state WRITE", which is what the decay is measured from in both). */
+export type OracleAmmRev = "b8208ca" | "b8cca72";
+/** deployed code (percolator-lean build) per revision: exact ELF length + sha256, for on-chain verification */
+export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha256: string }>> = {
+  b8208ca: { len: 24_416, sha256: "b5c3b57a70890a511c06ac21286118ece6fc356efb20da0a38923413848fc80d" },
+  b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
+};

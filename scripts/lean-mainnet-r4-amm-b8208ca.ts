@@ -39,7 +39,7 @@ import {
 } from "../src/lean/index.js";
 import {
   HOME, U, mask, parseUsd, loadKp, makeConn, sendTx, newAccountIx, acct, waitFor, readManifest, writeManifest, Checks, customCode, errName,
-  pflValue, legOf, conservation, crossCheckedSpot, programCodeHash, deriveDexVault, sleep,
+  pflValue, legOf, conservation, crossCheckedSpot, programCodeHash, detectOracleAmmRev, deriveDexVault, sleep,
 } from "./_r4-eth-lib.js";
 
 const argv = process.argv.slice(2);
@@ -180,10 +180,13 @@ async function main() {
   if (oldCtx.allowedCount !== 2 || oldCtx.allowedMarkets[0] !== mk0.BTC.marketId || oldCtx.allowedMarkets[1] !== mk0.ETH.marketId) throw new Error("the live ctx is not [BTC, ETH]");
 
   // ---- the matcher program must be the b8208ca build
+  // (b8cca72 = the same 1,744 B ctx layout with the Hawkes time-decay vol: accepted too; the client predictor is switched
+  //  to whichever revision is deployed, so "quote == predictor" and the anti-spoof check hold for both)
+  const det = await detectOracleAmmRev(conn, AMM);
   const h = await programCodeHash(conn, AMM, EXPECT.len);
-  const hashOk = !!h && h.sha256 === EXPECT.sha256 && h.restZero;
+  const hashOk = det.rev !== null;
   const inPlace = AMM.equals(oldInfo.owner);
-  console.log(`  matcher program ${AMM.toBase58()} (${inPlace ? "the SAME id as the live ctx's program: in-place upgrade" : "a NEW program id: zero-downtime migration"}) code sha256 ${h ? h.sha256.slice(0, 16) + "…" : "not deployed"} ${hashOk ? "== b8208ca" : "!= b8208ca " + EXPECT.sha256.slice(0, 16) + "…"}; code capacity ${h?.codeLen ?? 0} B; upgrade authority ${h?.authority ?? "none"}`);
+  console.log(`  matcher program ${AMM.toBase58()} (${inPlace ? "the SAME id as the live ctx's program: in-place upgrade" : "a NEW program id: zero-downtime migration"}) code sha256 ${det.sha256 ? det.sha256.slice(0, 16) + "…" : "not deployed"} ${hashOk ? `== ${det.rev}${det.rev === "b8cca72" ? " (Hawkes time-decay vol; same ctx layout as b8208ca)" : ""}` : "!= b8208ca " + EXPECT.sha256.slice(0, 16) + "… / b8cca72"}; code capacity ${h?.codeLen ?? 0} B; upgrade authority ${h?.authority ?? "none"}`);
   const hashGate = hashOk || process.env.SKIP_PROGRAM_HASH_CHECK === "1";
   if (!hashOk) {
     console.log(`  TODO ${inPlace ? "UPGRADE IN PLACE" : "DEPLOY"} (${EXPECT.len} B${h && h.codeLen < EXPECT.len ? ` — DOES NOT FIT the ${h.codeLen} B program data: extend it first with \`solana program extend ${AMM.toBase58()} ${EXPECT.len - h.codeLen}\`` : ""}):\n` +

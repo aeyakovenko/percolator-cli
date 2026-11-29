@@ -12,7 +12,7 @@
 import { PublicKey, Transaction } from "@solana/web3.js";
 import * as fs from "fs";
 import { TRADE_MODE, SIDE, parseOracleAmmCtx, parsePortfolio, parseMarket, oracleAmmQuote, oracleAmmQuoteIx, oracleAmmSlotFor, readOracleFeed } from "../src/lean/index.js";
-import { makeConn, readManifest, loadKp, HOME, sleep } from "./_r4-eth-lib.js";
+import { makeConn, readManifest, loadKp, HOME, sleep, detectOracleAmmRev } from "./_r4-eth-lib.js";
 
 const conn = makeConn(process.env.SOLANA_RPC_URL!);
 const m = readManifest(process.env.LEAN_MANIFEST ?? "lean-mainnet-r4.json");
@@ -22,6 +22,8 @@ const ROUNDS = Number(process.argv[2] ?? 5);
 void fs;
 (async () => {
   let checks = 0, bad = 0;
+  const det = await detectOracleAmmRev(conn, AMM);
+  console.log(`matcher ${AMM.toBase58()} code = ${det.rev ?? "UNKNOWN " + det.sha256} (the replica follows it)`);
   const lags: number[] = [];
   for (const s of ["BTC", "ETH"]) {
     const MKT = new PublicKey(m.markets[s].market), FEED = new PublicKey(m.markets[s].ammFeed.account);

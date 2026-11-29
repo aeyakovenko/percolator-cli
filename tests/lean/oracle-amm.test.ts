@@ -13,12 +13,16 @@ import {
   oracleAmmInit, oracleAmmUpdate, oracleAmmBurnOwner, oracleAmmQuoteIx, customFeedWrite, type OracleAmmParams, type OracleAmmMarketSpec,
 } from "../../src/lean/instructions.js";
 import {
-  parseOracleAmmCtx, oracleAmmQuote, oracleAmmSlotFor, readOracleFeed, OracleAmmQuoteError, accountKind, type OracleAmmCtx, type Leg,
+  parseOracleAmmCtx, oracleAmmQuote, oracleAmmSlotFor, readOracleFeed, OracleAmmQuoteError, accountKind, setOracleAmmRev, getOracleAmmRev, type OracleAmmCtx, type Leg,
 } from "../../src/lean/parsers.js";
+import { ORACLE_AMM_CODE } from "../../src/lean/constants.js";
 import {
   ORACLE_AMM_CTX_SIZE, ORACLE_AMM_CTX_SIZE_V1, ORACLE_AMM_IX, AmmOff, AmmOffV1, AmmSlotOff, MAGIC, FEED_TYPE, TRADE_MODE, SIDE, LEAN_ERRORS, PROP_CTX_SIZE, PythOff, ChainlinkOff,
 } from "../../src/lean/constants.js";
 
+// The formula tests below pin the b8208ca matcher rules (3/4-blend vol, a write on every quote in a new slot); the
+// b8cca72 ("Hawkes") rules are tested at the end of the file with an explicit `rev`.
+setOracleAmmRev("b8208ca");
 const pk = () => Keypair.generate().publicKey;
 const AMM = pk(), CTX = pk(), OWNER = pk(), FEED_B = pk(), FEED_E = pk(), FEED_PROG = pk(), PERC = pk(), MKT_B = pk(), MKT_E = pk();
 const E6 = 1_000_000n;
@@ -389,4 +393,69 @@ test("b8208ca minimum half-spread: gross (taker-facing, incl. fee-on-top) vs net
   assert.equal(oracleAmmMinHalfSpreadBps(tight), 20n);                 // min(23 - 5 + 2, 23 - 3) = 20 quoted …
   assert.equal(oracleAmmMinHalfSpreadBps(tight, { net: true }), 18n);  // … but only 18 after the LP pays the 2 bps open fee
   assert.equal(oracleAmmMinHalfSpreadBps(ctxOf({ baseSpreadBps: 23n, reduceSpreadBps: 23n, maxSkewBps: 3n, crossBetaBps: 5 })), 18n);   // 3faf5b3: no fee term
+});
+
+// ================================================================ b8cca72: Hawkes time-decay vol, writes only on a real change
+test("b8cca72: same ctx layout, revision selected by q.rev / setOracleAmmRev; code hashes pinned", () => {
+  assert.deepEqual(ORACLE_AMM_CODE, {
+    b8208ca: { len: 24_416, sha256: "b5c3b57a70890a511c06ac21286118ece6fc356efb20da0a38923413848fc80d" },
+    b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
+  });
+  assert.equal(getOracleAmmRev(), "b8208ca");                 // pinned at the top of this file
+  assert.throws(() => setOracleAmmRev("nope" as any), RangeError);
+  const c = ctxOf2({ toxicFlowMaxBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150, impactBps: 0n }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, volEwmaBps: 30n }); });
+  // the SAME ctx + inputs give different vol under the two revisions; q.rev overrides the global default
+  const old = oracleAmmQuote(c, lp(), q({ slot: 1_015n })), neu = oracleAmmQuote(c, lp(), q({ slot: 1_015n, rev: "b8cca72" }));
+  assert.equal(old.parts.vol, 20n);                           // b8208ca: (30*135/150 = 27) * 3 >> 2 = 20
+  assert.equal(neu.parts.vol, 20n);                           // b8cca72: 27, capped at toxicFlowMax 20
+  assert.equal(oracleAmmQuote(c, lp(), q({ slot: 1_075n })).parts.vol, 11n);                  // 15 * 3 >> 2
+  assert.equal(oracleAmmQuote(c, lp(), q({ slot: 1_075n, rev: "b8cca72" })).parts.vol, 15n);  // pure time decay: 30 * 75/150
+  // a 3faf5b3-layout ctx is unaffected by the revision switch
+  const v1 = ctxOf({ toxicFlowMaxBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150, impactBps: 0n }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, volEwmaBps: 30n }); });
+  assert.deepEqual(oracleAmmQuote(v1, lp(), q({ slot: 1_075n, rev: "b8cca72" })).next, oracleAmmQuote(v1, lp(), q({ slot: 1_075n, rev: "b8208ca" })).next);
+});
+
+test("b8cca72: a quote that changes nothing writes NOTHING (direct-quote spam cannot strip the vol pad)", () => {
+  const mk = (tw: Partial<OracleAmmCtx["slots"][0]> = {}) => ctxOf2({ toxicFlowMaxBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150, impactBps: 0n }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, volEwmaBps: 30n, flowEwmaBiased: 1_300_000n, ...tw }); });
+  const R = { rev: "b8cca72" as const };
+  // feed unchanged, inventory unchanged, 5 / 37 / 200 slots later: state untouched (lastQuoteSlot stays 1000), pad = time decay
+  for (const [dt, vol] of [[5n, 29n], [37n, 22n], [75n, 15n], [200n, 0n]] as const) {
+    const r = oracleAmmQuote(mk(), lp(), q({ slot: 1_000n + dt, ...R }));
+    assert.deepEqual(r.next, { lastFeedPrice: P, lastQuoteSlot: 1_000n, volEwmaBps: 30n, flowEwmaBiased: 1_300_000n, lastAmmInv: 0n, lastAmmSide: SIDE.FLAT }, `dt ${dt}: no write`);
+    assert.equal(r.parts.vol, vol > 20n ? 20n : vol, `dt ${dt}: pad = min(cap, 30 * (150 - dt) / 150)`);
+  }
+  // the b8208ca rule on the same state: every quote in a new slot rewrites it with the 3/4 blend => 8 quotes strip it
+  let c = mk(), slot = 1_000n; const seq: bigint[] = [];
+  for (let i = 0; i < 8; i++) { slot += 5n; const r = oracleAmmQuote(c, lp(), q({ slot, rev: "b8208ca" })); Object.assign(c.slots[0], r.next); seq.push(r.next.volEwmaBps); }
+  assert.deepEqual(seq, [21n, 15n, 10n, 6n, 3n, 1n, 0n, 0n]);
+  // b8cca72, same 8 quotes: nothing is ever written, the pad after 40 slots is still the time-decayed 22
+  c = mk(); slot = 1_000n;
+  for (let i = 0; i < 8; i++) { slot += 5n; const r = oracleAmmQuote(c, lp(), q({ slot, ...R })); Object.assign(c.slots[0], r.next); }
+  assert.equal(c.slots[0].volEwmaBps, 30n);
+  assert.equal(c.slots[0].lastQuoteSlot, 1_000n);
+  assert.equal(oracleAmmQuote(c, lp(), q({ slot, ...R })).parts.vol, 20n);                   // 30 * 110/150 = 22 -> cap 20
+});
+
+test("b8cca72: writes on a feed move (jump ADDS to the decayed vol), on an authenticated fill, and on first use", () => {
+  const mk = (tw: Partial<OracleAmmCtx["slots"][0]> = {}) => ctxOf2({ toxicFlowMaxBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150, impactBps: 0n }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, volEwmaBps: 30n, ...tw }); });
+  const R = { rev: "b8cca72" as const };
+  // feed moved +10 bps since the last write, 15 slots later: vol = 27 (decayed) + 10 (jump) = 37; state written at the quote slot
+  const up = { price: P + (P * 10n) / 10_000n, conf: 0n };
+  const j = oracleAmmQuote(mk(), lp(), q({ slot: 1_015n, feed: up, ...R }));
+  assert.deepEqual(j.next, { lastFeedPrice: up.price, lastQuoteSlot: 1_015n, volEwmaBps: 37n, flowEwmaBiased: 1_000_000n, lastAmmInv: 0n, lastAmmSide: SIDE.FLAT });
+  assert.equal(oracleAmmQuote(mk(), lp(), q({ slot: 1_015n, feed: up, rev: "b8208ca" })).next.volEwmaBps, 22n);     // old rule: max(10, (27*3 + 10) >> 2 = 22)
+  // accumulation is capped at 10000 bps
+  assert.equal(oracleAmmQuote(mk({ volEwmaBps: 9_990n }), lp(), q({ slot: 1_000n, feed: { price: P + P / 100n, conf: 0n }, ...R })).next.volEwmaBps, 10_000n);
+  // an authenticated inventory change writes even with the feed unchanged: vol = pure decay, flow += step
+  const f = oracleAmmQuote(mk({ flowEwmaBiased: 1_000_000n }), lp([leg(1n, SIDE.SHORT, 100n)]), q({ slot: 1_030n, ...R }));
+  assert.deepEqual(f.next, { lastFeedPrice: P, lastQuoteSlot: 1_030n, volEwmaBps: 24n, flowEwmaBiased: 1_100_000n, lastAmmInv: 100n, lastAmmSide: SIDE.SHORT });
+  // first use of a fresh ctx (lastQuoteSlot 0) writes
+  const fresh = ctxOf2({ toxicFlowMaxBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150, impactBps: 0n });
+  assert.equal(oracleAmmQuote(fresh, lp(), q({ slot: 77n, ...R })).next.lastQuoteSlot, 77n);
+  // splitting a quiet interval can never decay FASTER than one step (super-additive): two feed-move writes 20 + 20 slots apart
+  // with a zero net jump keep at least the single-step value
+  const a1 = oracleAmmQuote(mk(), lp(), q({ slot: 1_020n, feed: { price: P + 1n, conf: 0n }, ...R }));   // 1 micro-unit move: inst = 0 bps, forces a write
+  const c2 = mk(); Object.assign(c2.slots[0], a1.next);
+  const a2 = oracleAmmQuote(c2, lp(), q({ slot: 1_040n, feed: { price: P + 2n, conf: 0n }, ...R }));
+  assert.ok(a2.next.volEwmaBps >= (30n * 110n) / 150n - 1n && a1.next.volEwmaBps === 26n && a2.next.volEwmaBps === 22n);
 });
