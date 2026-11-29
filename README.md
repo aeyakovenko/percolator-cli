@@ -51,8 +51,8 @@ immediately.
 > Market, so a portfolio with an open position must pass its legs' Market accounts as trailing read-only accounts on
 > **WithdrawCollateral** (even single-leg), multi-leg **Trade** and **Liquidate**. `withLegRefresh` / `tradeWithMatcherFresh`
 > do it automatically (`appendLegMarkets` if you build bundles yourself); without it the program returns **122**
-> (`stalePortfolioLeg`). Nothing is stranded — it only needs the extra accounts. New markets can no longer combine
-> funding with `rewardBps = 10000` (the live market is grandfathered). New: **deficit mode** — after a bankrupt
+> (`stalePortfolioLeg`). Nothing is stranded — it only needs the extra accounts. (`8774e86`–`8dc071b` briefly rejected
+> funding + `rewardBps = 10000` for new markets; `3faf5b3` lifted that — see above.) New: **deficit mode** — after a bankrupt
 > liquidation with an uncovered shortfall, new opens on that market are rejected (115) and winners' PnL is escrowed until
 > every leg is flat, then paid pro-rata.
 
