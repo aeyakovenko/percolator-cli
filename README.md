@@ -299,10 +299,16 @@ One leg per `TradeWithMatcher`; a BTC+ETH pair trade = two instructions in one t
 **The vault fails closed:** its price feeds expire after 150 slots (~60 s); if they aren't refreshed, every fill is
 rejected (`300 feedStale`) rather than quoted at a stale price.
 
-**Oracles.** Both markets are operator-pushed by price-watching keepers (`scripts/_lean-quote-keeper.ts`, `LEAN_SYMBOL=BTC|ETH`):
-Coinbase + Kraken cross-checked every 2 s. The market oracle is pushed on a ≥ 10 bps move plus a liveness heartbeat (each push
-also steps the built-in funding); the AMM price feed is written **only when the price moves ≥ 3 bps**, plus a heartbeat
-before it would expire. 5-minute cron keepers back up the market oracles.
+**Oracles — real Pyth.** Both markets' `oracleAuth` is the `oracle_adapter` PDA (BTC `CB8HJt554EkZyqnVi86dj32uX75DScTYF2gJDmZuSAZD`,
+ETH `FFNcaoKdB68cGVPZo5WFzTY4S64dYH9KwTR6PxzZu5QY`; adapter `BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz`), so the mark can only move
+via a **permissionless adapter `Crank`** that reads a **fully Wormhole-verified Pyth `PriceUpdateV2`** account (owner = Pyth
+receiver, feed id + account pinned, max age 60 s, confidence ≤ 50 bps) and steps toward it within `±maxMoveBps` (also stepping
+the built-in funding). Our price accounts are Pyth push-oracle shard 7: BTC `GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV`,
+ETH `6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9` (anyone can post a newer Pyth update to them and crank). To keep the bounty
+cheap the keepers (`scripts/_lean-quote-keeper.ts`, `ORACLE_SOURCE=pyth`) push lazily — a Hermes update posted + crank only on
+a ≥ 10 bps move vs the mark or a liveness heartbeat — and refuse to push if Pyth disagrees with Coinbase/Kraken by > 50 bps.
+The AMM's own price feeds are still written by the keepers (≥ 3 bps move + heartbeat before expiry, now sourced from Pyth); 5-minute
+cron cranks back up both. Setup / rollback: `scripts/lean-mainnet-r4-pyth.ts` (`--rotate`, `--rollback`).
 
 **How to play:** point the `percolator-cli/lean` client (pull the latest — see the client-update note above) at a
 mainnet RPC + `LEAN_MAINNET`, create a portfolio, deposit USDC, trade each other or against the AMM vault with

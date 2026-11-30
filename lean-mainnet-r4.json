@@ -218,5 +218,56 @@
     "newCtx": "9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ",
     "previousCtx": "FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36",
     "completedAt": "2026-11-28T23:49:34.377Z"
+  },
+  "pythOracle": {
+    "markets": {
+      "BTC": {
+        "feedId": "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+        "priceFeedAccount": "GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV",
+        "firstPostAt": "2026-11-29T23:56:21.833Z",
+        "adapterCfg": "4HR2xFz3Vwkn6dMgycw6bz3AcEqc5oYCBvoSRGssW1Ks",
+        "createdAt": "2026-11-29T23:56:22.451Z",
+        "oracleAuthPda": "CB8HJt554EkZyqnVi86dj32uX75DScTYF2gJDmZuSAZD",
+        "operatorOracleAuth": "GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i",
+        "maxFeedAgeSec": 60,
+        "maxConfBps": 50,
+        "rotatedAt": "2026-11-29T23:58:49.747Z",
+        "rotateSig": "57Bs4aYMckE1XTbwfy2ZPeWwBvZ8xS4TiDhg3AcdMNNn1Uh63UwgxBhvdz4R21PeaA59TUbYAdBbsQ3DoG2yDUeV",
+        "lastCrank": {
+          "at": "2026-11-29T23:58:49.747Z",
+          "markBefore": "59981772500",
+          "markAfter": "59966971688",
+          "pyth": "59966971688",
+          "sig": "57Bs4aYMckE1XTbwfy2ZPeWwBvZ8xS4TiDhg3AcdMNNn1Uh63UwgxBhvdz4R21PeaA59TUbYAdBbsQ3DoG2yDUeV"
+        }
+      },
+      "ETH": {
+        "feedId": "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace",
+        "priceFeedAccount": "6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9",
+        "firstPostAt": "2026-11-29T23:56:23.865Z",
+        "adapterCfg": "A1ToqVrH6XD7iosT64CjFRNuowuxfHhaToysa8m7vace",
+        "createdAt": "2026-11-29T23:56:24.996Z",
+        "oracleAuthPda": "FFNcaoKdB68cGVPZo5WFzTY4S64dYH9KwTR6PxzZu5QY",
+        "operatorOracleAuth": "GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i",
+        "maxFeedAgeSec": 60,
+        "maxConfBps": 50,
+        "rotatedAt": "2026-11-29T23:58:51.627Z",
+        "rotateSig": "5jo1DYLZkAQH7w7KKW2i9AuympaPG99mJxf388C8gZj7UYZK2vshgvCLHVCRGYBSViK4BmmgXz7ACmXvN6vtzf47",
+        "lastCrank": {
+          "at": "2026-11-29T23:58:51.627Z",
+          "markBefore": "1655282500",
+          "markAfter": "1655010776",
+          "pyth": "1655010776",
+          "sig": "5jo1DYLZkAQH7w7KKW2i9AuympaPG99mJxf388C8gZj7UYZK2vshgvCLHVCRGYBSViK4BmmgXz7ACmXvN6vtzf47"
+        }
+      }
+    },
+    "shardId": 7,
+    "treasuryId": 7,
+    "maxFeedAgeSec": 60,
+    "maxConfBps": 50,
+    "receiver": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+    "pushOracle": "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT",
+    "wormhole": "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ"
   }
 }

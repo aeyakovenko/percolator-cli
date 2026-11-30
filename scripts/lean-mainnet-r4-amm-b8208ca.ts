@@ -163,7 +163,10 @@ async function main() {
   for (const s of SYMS) if (mk0[s].statusName !== "Active") throw new Error(`${s} market is ${mk0[s].statusName}`);
   let oracle: Keypair | null = null;
   try { oracle = loadKp(ORACLE_PATH); } catch { if (LIVE && SMOKE) throw new Error("cannot load ORACLE_KEYPAIR (needed by the smoke; use --no-smoke to migrate without it)"); }
-  if (oracle && !oracle.publicKey.equals(mk0.BTC.oracleAuth)) throw new Error("ORACLE_KEYPAIR is not the BTC market's oracle authority");
+  // The smoke only uses this key to write the AMM Custom feeds, so it must be the FEED authority. Since the Pyth rotation the
+  // market's oracleAuth is the oracle_adapter PDA (not a keypair), so compare against the manifest's feed authority instead.
+  const feedAuth = new PublicKey(m.markets?.BTC?.ammFeed?.authority ?? mk0.BTC.oracleAuth.toBase58());
+  if (oracle && !oracle.publicKey.equals(feedAuth)) throw new Error("ORACLE_KEYPAIR is not the AMM feed authority");
   const fTok = await getAssociatedTokenAddress(MINT, O);
   const wallet = (await getAccount(conn, fTok)).amount;
   const slotNow = BigInt(await conn.getSlot("confirmed"));
