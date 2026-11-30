@@ -147,7 +147,7 @@ const ixs = await oracleAmmTradeFresh(conn, P, {
 // The helper prepends the RefreshLegs both portfolios need, passes the market's pinned price feed, and appends the
 // Markets of your other open legs (required since 8774e86). One leg per instruction: for a BTC+ETH pair trade, put
 // two of these in one transaction and build the second with `otherLegMarkets: [firstLegMarket]`.
-// Quotes: worse of mark and feed, dynamic spread (>= 10 bps from the reference on both sides, net of the fee), fills clamp to the
+// Quotes: worse of mark and feed, dynamic spread (>= 4 bps from the reference on both sides, net of the fee), fills clamp to the
 // per-market maxFillQty; a limit inside the quote reverts with 130 (execPriceClamp). The oracle must be fresh.
 //
 // (Running your own vault: create the ctx + init it in ONE transaction, then setPortfolioMatcher(P, { portfolio,
@@ -292,10 +292,11 @@ auctioned and burned; anyone can outbid it.
 
 **The AMM vault** (`OracleAmmMatcher`, `b8cca72`) quotes both markets from one shared LP portfolio, always on, single
 signature for the taker. Its price is the worse of the market mark and a per-market price feed, plus a dynamic spread:
-base 13 bps, inventory skew (≤ 3 bps), size impact (linear + quadratic), a volatility and a toxic-flow (VPIN-style)
-surcharge, a mark/feed basis surcharge, a BTC/ETH cross-hedge discount (≤ 3 bps), and — since `b8208ca` — **the market's
-trade fee on top** of inventory-increasing fills. Every quote is **at least 10 bps from the reference on both sides, net
-of the fee the vault pays**, at any inventory. The toxic-flow state only moves with the vault's real (authenticated)
+base 5 bps, inventory skew (≤ 1 bp), size impact (linear + quadratic), a volatility and a toxic-flow (VPIN-style)
+surcharge, a mark/feed basis surcharge, a BTC/ETH cross-hedge discount (≤ 1 bp), and — since `b8208ca` — **the market's
+trade fee on top** of inventory-increasing fills. Every quote is **at least 4 bps from the reference on both sides, net
+of the fee the vault pays**, at any inventory (tightened 2026-11-30 from 10 bps; volatility multiplier 0.5×). Typical live
+quote at max size: 5–16 bps from the feed (was 34–51 bps before the fast keepers booked every feed move). The toxic-flow state only moves with the vault's real (authenticated)
 inventory changes, so calling the quote instruction directly can't spoof it; since `b8cca72` the volatility surcharge decays
 over time only, and direct quotes with no fill and an unchanged feed write no state at all, so they can't strip it either. Per-fill size caps: 0.002 BTC / 0.05 ETH; inventory caps 0.0137 BTC / 0.492 ETH.
 One leg per `TradeWithMatcher`; a BTC+ETH pair trade = two instructions in one transaction (`oracleAmmTradeFresh`).
@@ -310,8 +311,13 @@ the built-in funding). Our price accounts are Pyth push-oracle shard 7: BTC `GJ2
 ETH `6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9` (anyone can post a newer Pyth update to them and crank). To keep the bounty
 cheap the keepers (`scripts/_lean-quote-keeper.ts`, `ORACLE_SOURCE=pyth`) push lazily — a Hermes update posted + crank only on
 a ≥ 10 bps move vs the mark or a liveness heartbeat — and refuse to push if Pyth disagrees with Coinbase/Kraken by > 50 bps.
-The AMM's own price feeds are still written by the keepers (≥ 3 bps move + heartbeat before expiry, now sourced from Pyth); 5-minute
-cron cranks back up both. Setup / rollback: `scripts/lean-mainnet-r4-pyth.ts` (`--rotate`, `--rollback`).
+The AMM's own price feeds are written from the **Hermes price stream** (1 update/s, cross-checked against Coinbase/Kraken):
+a write on every ≥ 2 bps move (price → on-chain ~0.3 s), each carrying a permissionless OracleAmm quote that books the move into
+the vault's volatility state, the mark pushed on a ≥ 5 bps move, and a **guard write** (feed with a confidence band as wide as
+the disagreement) when Pyth and the exchanges disagree by > 50 bps or a jump is unconfirmed. A dedicated oracle key pays
+(1 signature per feed write) under a **shared budget governor of 0.14 SOL/day (~$10/day)** for both keepers: when spend runs
+ahead it raises the triggers (up to 4×), then drops to heartbeats only, so the feeds never expire. 5-minute cron cranks back up
+both. Runbook + devnet evidence (latency-arb replay, fee audit, hard-cap proof): `lean-devnet/tight-amm/RUNBOOK.md`. Setup / rollback: `scripts/lean-mainnet-r4-pyth.ts` (`--rotate`, `--rollback`).
 
 **How to play:** point the `percolator-cli/lean` client (pull the latest — see the client-update note above) at a
 mainnet RPC + `LEAN_MAINNET`, create a portfolio, deposit USDC, trade each other or against the AMM vault with
