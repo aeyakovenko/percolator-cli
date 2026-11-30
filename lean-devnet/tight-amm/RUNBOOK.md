@@ -120,8 +120,8 @@ transactions the key paid): 3,035,000 lamports = **0.1374 SOL/day = $9.76/day**,
 exactly the same 3,035,000. Per market per day: 7,700-9,500 feed writes (5,000 lamports) and 2,400-2,700 mark pushes
 (10,000 lamports). That is 98% of the budget and ABOVE the governor's steady refill (budget minus the 15% burst
 capacity = 0.119 SOL/day), so at 2/4 the governor would keep the triggers slightly raised. The launcher default is
-therefore THRESHOLD_BPS=5; soaked for SOAK2_MIN min (`soak2-keeper-*.txt`, `soak2-fee-audit.txt`): **SOAK2_SOL SOL/day =
-$SOAK2_USD/day** read back from the chain. (Offline replay of 75 min of recorded ticks, `replay-75min.txt`, a
+therefore THRESHOLD_BPS=5; soaked for 25.4 min in a quieter window (`soak2-keeper-*.txt`, `soak2-fee-audit.txt`): **0.0768 SOL/day =
+$5.45/day** (271 txs, ledger again identical to the lamport) read back from the chain. (Offline replay of 75 min of recorded ticks, `replay-75min.txt`, a
 different window: 0.115 SOL/day at 2/4, 0.103 at 2/5, 0.078 at 2/10.) On a busier day the governor raises both triggers. Latency, price received -> write visible at `processed`: p50 ~280 ms, p90 ~440 ms, max 1.6 s.
 
 **Hard cap** (`cap2-keeper-*.txt`: budget 0.04 SOL/day, burst 3%, 18 min): bucket 100% -> 57% (trigger x1.08) -> 43%
@@ -172,7 +172,7 @@ volMult 2500: 3 fills, LP -$0.25 (the second jump got through: pad 3 bps), mean 
 One run each: indicative, not a distribution.
 
 **Smoke** (`smoke-4bps.txt`): `lean-mainnet-r4-amm-b8208ca.ts --live` at 5/5/1/1, volMult 5000, AMM_FLOOR_FEE_MULT=2:
-SMOKE_RESULT (keepers stopped; `smoke-4bps-keepers-running.txt` shows the 4 spurious predictor mismatches otherwise).
+44 ok, 0 failed (keepers stopped; `smoke-4bps-keepers-running.txt` shows the 4 spurious predictor mismatches otherwise).
 
 ## Risks
 
