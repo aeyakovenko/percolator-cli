@@ -207,10 +207,13 @@ async function flatten(t: { kp: Keypair; TP: PublicKey }) {
   }
   const v1 = await lpValue();
   const inv1 = legOf(parsePortfolio((await acct(conn, LP))!), ID);
-  let gross = 0, grossLand = 0, gross5 = 0, lpFees = 0, notional = 0, arb = 0;
+  let gross = 0, grossLand = 0, gross5 = 0, lpFees = 0, notional = 0, arb = 0, missed = 0;
   for (const f of fills) {
     const qty = Number(f.qty) / Number(POS_SCALE), ex = Number(f.exec) / 1e6;
     const side = f.buy ? 1 : -1;                         // taker buy = LP sells
+    // LIMIT-ORDER scoring: a fill whose price moved against the taker before it landed (the keeper's write won the race) would
+    // not have executed for a taker using a limit at its break-even; it is counted as a miss, not as LP profit
+    if ((side * (f.truthSend - ex)) / f.truthSend * 1e4 - feeBps < MINP) { missed++; continue; }
     notional += qty * ex;
     gross += side * (ex - f.truthSend) * qty; grossLand += side * (ex - f.truthLand) * qty; gross5 += side * (ex - (f.truth5 ?? f.truthLand)) * qty;
     if (!f.reducing) lpFees += (qty * ex * feeBps) / 1e4;
@@ -220,12 +223,13 @@ async function flatten(t: { kp: Keypair; TP: PublicKey }) {
   const mins = DUR / 60_000;
   console.log(`\nSUMMARY ${SYM} net floor ${net} bps (base ${c0.baseSpreadBps} reduce ${c0.reduceSpreadBps} maxSkew ${c0.maxSkewBps} crossBeta ${c0.crossBetaBps}), ${mins.toFixed(1)} min replay${replay.jumps.length ? ` with jumps ${replay.jumps.map((j) => j.bps).join("/")} bps` : " (organic ticks only)"}:`);
   console.log(`  quote vs truth (sampled ${hs.n}x at processed): mean ask - truth ${(hs.sumAsk / Math.max(1, hs.n)).toFixed(2)} bps, mean truth - bid ${(hs.sumBid / Math.max(1, hs.n)).toFixed(2)} bps; feed - truth gap mean ${(hs.sumFeedGap / Math.max(1, hs.n)).toFixed(2)} max ${hs.maxFeedGap.toFixed(1)} bps; share of samples with gap > 2/4/6/8 bps: ${hs.over.map((x) => ((x / Math.max(1, hs.n)) * 100).toFixed(2) + "%").join(" / ")}; mean vol pad ${(hs.sumVol / Math.max(1, hs.n)).toFixed(2)} bps, mean |mark - feed| ${(hs.sumMarkFeed / Math.max(1, hs.n)).toFixed(2)} bps; feed stale (no quote) ${hs.noQuote} samples`);
-  console.log(`  arb fills ${fills.length} (${fills.filter((f) => f.reducing).length} inventory-reducing), notional $${notional.toFixed(2)}, taker profit after its fee ${sgn(arb)}`);
+  console.log(`  taker attempts ${fills.length}, of which ${missed} lost the race to the keeper's write (excluded: a limit order would not have filled)`);
+  console.log(`  arb fills ${fills.length - missed} (${fills.filter((f) => f.reducing).length} inventory-reducing), notional $${notional.toFixed(2)}, taker profit after its fee ${sgn(arb)}`);
   console.log(`  LP per-fill markout: vs truth at decision ${sgn(gross - lpFees)} (${bpsOf(gross - lpFees)} bps), at landing ${sgn(grossLand - lpFees)} (${bpsOf(grossLand - lpFees)} bps), 5 s later ${sgn(gross5 - lpFees)} (${bpsOf(gross5 - lpFees)} bps)   [net of the $${lpFees.toFixed(6)} open fees the LP pays]`);
   console.log(`  LP on-chain value $${U(v0)} -> $${U(v1)} = ${sgn(Number(v1 - v0) / 1e6)} with the mark at the final truth $${finalTruth.toFixed(2)} (ending inventory ${inv1}); per day at this rate ${sgn((Number(v1 - v0) / 1e6) * (1440 / mins))}`);
   const c = await conservation(conn, P, DEX);
   console.log(`  conservation ${c.ok ? "OK" : "BROKEN"} (${c.line}); loop errors ${errors}`);
-  console.log(`RESULT floor=${net} fills=${fills.length} notional=${notional.toFixed(2)} lp_markout_land=${(grossLand - lpFees).toFixed(6)} lp_onchain=${(Number(v1 - v0) / 1e6).toFixed(6)} arb_profit=${arb.toFixed(6)} mean_half_spread=${(((hs.sumAsk + hs.sumBid) / 2) / Math.max(1, hs.n)).toFixed(2)} mean_vol_pad=${(hs.sumVol / Math.max(1, hs.n)).toFixed(2)} max_feed_gap=${hs.maxFeedGap.toFixed(1)}`);
+  console.log(`RESULT floor=${net} fills=${fills.length - missed} missed=${missed} notional=${notional.toFixed(2)} lp_markout_land=${(grossLand - lpFees).toFixed(6)} lp_onchain=${(Number(v1 - v0) / 1e6).toFixed(6)} arb_profit=${arb.toFixed(6)} mean_half_spread=${(((hs.sumAsk + hs.sumBid) / 2) / Math.max(1, hs.n)).toFixed(2)} mean_vol_pad=${(hs.sumVol / Math.max(1, hs.n)).toFixed(2)} max_feed_gap=${hs.maxFeedGap.toFixed(1)}`);
   await flatten(t).catch((e) => console.log(`  (flatten after the run failed: ${mask(String((e as Error)?.message ?? e)).slice(0, 100)})`));
   process.exit(c.ok ? 0 : 1);
 })().catch((e) => { console.error("ERR", mask(String((e as Error)?.stack ?? e)).slice(0, 1200)); process.exit(1); });

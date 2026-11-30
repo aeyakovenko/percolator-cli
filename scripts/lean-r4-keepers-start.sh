@@ -18,7 +18,7 @@
 #   FEED_BOOK_VOL=1      every move write books the move into the vault's vol state (no extra fee)
 #   FEE_PAYER=oracle     the oracle key pays (1 signature / feed write; the keeper falls back to the funder with an
 #                        ALARM when that key holds < 0.03 SOL)
-#   FEED_MOVE_BPS=2  THRESHOLD_BPS=4  MIN_INTERVAL_MS=5000  MAX_PUSHES_PER_HOUR=600
+#   FEED_MOVE_BPS=2  THRESHOLD_BPS=5  MIN_INTERVAL_MS=5000  MAX_PUSHES_PER_HOUR=600
 #   BUDGET_SOL_PER_DAY=0.14   ONE hard budget shared by both keepers (governor raises the triggers when spend runs ahead)
 # Every one of these can still be overridden from the environment / the settings file. Without TIGHT=1 nothing changes.
 set -u
@@ -30,7 +30,7 @@ if [ "${TIGHT:-0}" = "1" ]; then
   export FEED_STREAM="${FEED_STREAM:-1}" FEED_BOOK_VOL="${FEED_BOOK_VOL:-1}" FEE_PAYER="${FEE_PAYER:-oracle}"
   export FEED_MOVE_BPS="${FEED_MOVE_BPS:-2}" MIN_INTERVAL_MS="${MIN_INTERVAL_MS:-5000}" MAX_PUSHES_PER_HOUR="${MAX_PUSHES_PER_HOUR:-600}"
   export BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-0.14}"
-  THRESHOLD_BPS="${THRESHOLD_BPS:-4}"; HALF_SPREAD_BPS="${HALF_SPREAD_BPS:-7}"
+  THRESHOLD_BPS="${THRESHOLD_BPS:-5}"; HALF_SPREAD_BPS="${HALF_SPREAD_BPS:-7}"
 fi
 for pair in "BTC:$HOME/lean-quote-keeper.out" "ETH:$HOME/lean-quote-keeper-eth.out"; do
   sym=${pair%%:*}; log=${pair#*:}

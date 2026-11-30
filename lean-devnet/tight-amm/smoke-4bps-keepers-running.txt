@@ -1,0 +1,85 @@
+LIVE AMM vault migration to OracleAmmMatcher b8208ca on devnet; manifest <mirror>/manifest.json
+current vault: LP 5M4YCR2qsLG4Ji1rhmUS1w9dSeGkWsDqzNSbiPXsprNz value $841.394981 (capital $840.015378, inventory flat) bound to CDbf6Wjy5vQFBRwS9hVCa88Q5PGE97J1snebdBPqaCkA
+  ctx to migrate FROM: AkLWUkUuK7UWu2zWiMiwe478ZqsAdE2gcHek1i89qjMr (1584 B, layout 3faf5b3, program EhWzNmZ9XUUkj29wT1maq6rKwZQGcrxZtUCGjcULX5jN) maxFeedAge 9000/9000
+  matcher program EhWzNmZ9XUUkj29wT1maq6rKwZQGcrxZtUCGjcULX5jN (the SAME id as the live ctx's program: in-place upgrade) code sha256 79726732fc255636… == b8cca72 (Hawkes time-decay vol; same ctx layout as b8208ca); code capacity 45520 B; upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  planned params: base 25 reduce 25 maxSkew 5 crossBeta 5 impact 5 quad 20 toxicFlowMax 20 basisSurcharge 10000 volMult 10000 ewmaDecaySlots 150 confMult 10000 maxUtil 20000
+  fee-on-top (read by the program from each Market): BTC 2 bps, ETH 2 bps; maxFeedAge 150 slots (was 9000); minimum half-spread: quoted 20 bps (increasing fills >= 22, reducing >= 20), LP net of its own open fee 20 bps; floor 4 bps
+  wallet USDC $3145.950483 (smoke taker float $3.000000, returned)
+
+[1 new OracleAmm ctx (1,744 B, b8208ca) [BTC, ETH]]
+  OK   conservation V==SPL==C+I+R+S+Rew before 1 new OracleAmm ctx (1,744 B, b8208ca) [BTC, ETH] (@slot 528069375 V=$1852.973994 SPL=$1852.973994 C=$1678.304967 I=$168.276000 R=$4.659854 S=$0.000000 Rew=$1.733173)
+  OK   new ctx: owned by the b8208ca matcher program, ctx owner = funder, pinned percolator program, not paused
+  OK   new ctx: immutable allowlist = [BTC 1, ETH 3]
+  OK   new ctx: same pinned feed accounts / feed program / corrGroup as the old ctx
+  OK   new ctx: fee-on-top = each market's tradeFeeBps (BTC 2, ETH 2 bps), read by the program
+  OK   new ctx: maxFeedAge 150/150 slots (IMMUTABLE)
+  NOTE new ctx differs from the old one in: baseSpreadBps 25 -> 5, reduceSpreadBps 25 -> 5, maxSkewBps 5 -> 1, crossBetaBps 5 -> 1, volMultBps 10000 -> 2500, per-market caps
+  OK   minimum half-spread from the ON-CHAIN params: quoted >= 4 bps, LP net of the open fee >= 4 bps; floor 4 bps (= max(4, 2 x tradeFeeBps))
+  OK   quote sweep: 2880 quotes (feed at mark and at both edges of the +/-92 bps band) — tightest quoted half-spread 4.00 bps, tightest net of fee-on-top 4.00 bps, none below 4 bps
+  -> exists CDbf6Wjy5vQFBRwS9hVCa88Q5PGE97J1snebdBPqaCkA maxFeedAge 150; BTC fee 2 maxInv 13700 maxFill 2000, ETH fee 2 maxInv 489770 maxFill 71000
+  OK   conservation V==SPL==C+I+R+S+Rew after 1 new OracleAmm ctx (1,744 B, b8208ca) [BTC, ETH] (@slot 528069375 V=$1852.973994 SPL=$1852.973994 C=$1678.304967 I=$168.276000 R=$4.659854 S=$0.000000 Rew=$1.733173)
+
+[2 SetPortfolioMatcher: AMM LP -> new ctx]
+  OK   conservation V==SPL==C+I+R+S+Rew before 2 SetPortfolioMatcher: AMM LP -> new ctx (@slot 528069376 V=$1852.973994 SPL=$1852.973994 C=$1678.304967 I=$168.276000 R=$4.659854 S=$0.000000 Rew=$1.733173)
+  OK   LP 5M4YCR2q… is bound to the new ctx (inventory kept: flat)
+  OK   LP capital untouched by the re-bind ($840.015378)
+  -> already bound
+  OK   conservation V==SPL==C+I+R+S+Rew after 2 SetPortfolioMatcher: AMM LP -> new ctx (@slot 528069376 V=$1852.973994 SPL=$1852.973994 C=$1678.304967 I=$168.276000 R=$4.659854 S=$0.000000 Rew=$1.733173)
+
+[3 manifest]
+  OK   conservation V==SPL==C+I+R+S+Rew before 3 manifest (@slot 528069376 V=$1852.973994 SPL=$1852.973994 C=$1678.304967 I=$168.276000 R=$4.659854 S=$0.000000 Rew=$1.733173)
+  OK   manifest ammVault.ctx = new ctx, ammVault.previousCtx = AkLWUkUu… (old 3faf5b3 ctx; its account cannot be closed — the matcher has no close instruction — so its rent stays there)
+  -> already up to date
+  OK   conservation V==SPL==C+I+R+S+Rew after 3 manifest (@slot 528069376 V=$1852.973994 SPL=$1852.973994 C=$1678.304967 I=$168.276000 R=$4.659854 S=$0.000000 Rew=$1.733173)
+
+[4 smoke: single-signer taker vs the migrated vault]
+  OK   conservation V==SPL==C+I+R+S+Rew before 4 smoke: single-signer taker vs the migrated vault (@slot 528069376 V=$1852.973994 SPL=$1852.973994 C=$1678.304967 I=$168.276000 R=$4.659854 S=$0.000000 Rew=$1.733173)
+    tx fund smoke taker: Zns2uos4jKU1i4XtyUjn…
+    tx refresh LP: YADEDJ4ETAPUqSc6KCLu…
+  OK   BTC: taker limit beyond the AMM quote is rejected (130 execPriceClamp) — got 130 execPriceClamp
+    tx taker buys 100 BTC: 5iNbA1fLnVdShi61rP1w…
+  OK   BTC: taker bought 0.0001 from the LP with ONE signature (LP inventory 0 -> -100)
+  OK   BTC: on-chain quote == client oracleAmmQuote() (exec $58177.264608, increasing fill, ref $58130.760000, edge 8 bps = base 5 + basis 1 + fee 2)
+  OK   BTC: fee-on-top — the increasing quote carries the market's 2 bps trade fee on top of the spread
+  OK   BTC: increasing fill 8.00 bps from the worst-of-two reference >= floor 4 bps
+  OK   BTC: adaptive state written on-chain == predicted (authenticated LP inventory flat 0, flow 995570)
+  OK   BTC: anti-spoof — 4 direct OracleAmmQuote calls claiming max-size and 1000x-max-size BUYs / SELLs each leave the toxic-flow EWMA exactly at decay(stored 1003608, slots since 528069408) for the slot the simulation ran in [BUY 2000: 1003608@no write; BUY 2000000: 1003608@no write; SELL 2000: 1003608@no write; SELL 2000000: 1003608@no write]: the claimed size / side has no effect
+    tx taker sells 100 BTC: 2WKcvMFskoTWs76wzUqA…
+  OK   BTC: round trip closed — taker flat, LP back at inventory 0
+  OK   BTC: the unwind was an inventory-REDUCING fill at the predicted price $58101.694620 (no fee term on reducing fills)
+  OK   BTC: reducing fill 5.00 bps from the reference >= floor 4 bps
+  OK   ETH: taker limit beyond the AMM quote is rejected (130 execPriceClamp) — got 130 execPriceClamp
+    tx taker buys 3000 ETH: bX46A2ACSswiTLi6AeP6…
+  OK   ETH: taker bought 0.003 from the LP with ONE signature (LP inventory 0 -> -3000)
+  FAIL ETH: on-chain quote == client oracleAmmQuote() (exec $1627.098142, increasing fill, ref $1625.290728, edge 7 bps = base 5 + fee 2)
+  OK   ETH: fee-on-top — the increasing quote carries the market's 2 bps trade fee on top of the spread
+  OK   ETH: increasing fill 11.12 bps from the worst-of-two reference >= floor 4 bps
+  FAIL ETH: adaptive state written on-chain == predicted (authenticated LP inventory flat 0, flow 1000825)
+  OK   ETH: anti-spoof — 4 direct OracleAmmQuote calls claiming max-size and 1000x-max-size BUYs / SELLs each leave the toxic-flow EWMA exactly at decay(stored 1006548, slots since 528069464) for the slot the simulation ran in [BUY 71000: 1006548@no write; BUY 71000000: 1006548@no write; SELL 71000: 1006548@no write; SELL 71000000: 1006548@no write]: the claimed size / side has no effect
+    tx taker sells 3000 ETH: 5Ydk4NuV9pwSpYGMY1oh…
+  OK   ETH: round trip closed — taker flat, LP back at inventory 0
+  FAIL ETH: the unwind was an inventory-REDUCING fill at the predicted price $1625.150311 (no fee term on reducing fills)
+  FAIL ETH: reducing fill 0.61 bps from the reference >= floor 4 bps
+    tx refresh BTC feed: 5vF2mWKbQqXViN4cLDta…
+  OK   a 2-leg basket in ONE TradeWithMatcher is still rejected (k == 1 only): simulated error 103
+    tx pair: long BTC + short ETH (one tx): 28nPjnSxbaE8hXzjbFhC…
+  OK   pair trade in ONE transaction (2 TradeWithMatcher ixs, 1 signer): taker LONG 0.0001 BTC + SHORT 0.003 ETH
+    tx pair unwind (one tx): 5KVp7ZYuRqY6W1mtdrYj…
+  OK   pair unwound in one transaction: taker flat, LP inventory restored
+    tx return taker float: ZhdFX3tU8btkdDLTGhau…
+    tx refresh LP: 4MttN9BWw1qqJqkKeQvS…
+  OK   AMM LP did not lose to the smoke: marks moved during the smoke; LP value $841.394981 -> $841.418100, of which +$0.000000 is the mark/funding move on its start inventory
+  -> taker float returned $2.968324 of $3.000000 (cost = spread + fees)
+  OK   conservation V==SPL==C+I+R+S+Rew after 4 smoke: single-signer taker vs the migrated vault (@slot 528069505 V=$1853.005670 SPL=$1853.005670 C=$1678.328086 I=$168.276000 R=$4.659855 S=$0.000000 Rew=$1.741729)
+
+[5 final state]
+    tx refresh LP: 4Y4cA1mfs4JZV3AGwvG5…
+  LP 5M4YCR2qsLG4Ji1rhmUS1w9dSeGkWsDqzNSbiPXsprNz value $841.418100 (was $841.394981 at the start: +$0.023119) bound to CDbf6Wjy5vQFBRwS9hVCa88Q5PGE97J1snebdBPqaCkA
+  OK   LP funds untouched: LP live value $841.394981 -> $841.418100 (+$0.023119); mark/funding move on the start inventory [flat] accounts for +$0.000000; nothing else left the LP (stored value at the start was $841.394981, not refreshed)
+  OK   conservation V==SPL==C+I+R+S+Rew at the end (@slot 528069509 V=$1853.005670 SPL=$1853.005670 C=$1678.328086 I=$168.276000 R=$4.659855 S=$0.000000 Rew=$1.741729)
+
+AMM-B8208CA LIVE: 40 ok, 4 failed; setup transactions sent: 0
+  FAILED: ETH: on-chain quote == client oracleAmmQuote() (exec $1627.098142, increasing fill, ref $1625.290728, edge 7 bps = base 5 + fee 2)
+  FAILED: ETH: adaptive state written on-chain == predicted (authenticated LP inventory flat 0, flow 1000825)
+  FAILED: ETH: the unwind was an inventory-REDUCING fill at the predicted price $1625.150311 (no fee term on reducing fills)
+  FAILED: ETH: reducing fill 0.61 bps from the reference >= floor 4 bps

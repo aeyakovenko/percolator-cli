@@ -96,7 +96,8 @@ export function bucketFromHistory(minutes: MinuteSpend, nowMs: number, c: Budget
   const level = capacity > 0 ? tokens / capacity : 0;
   const reserve = (mandatoryPerDay * c.reserveMinutes) / 1440;
   return { tokens, capacity, level, multiplier: multiplierForLevel(level, c), exhausted: tokens < reserve, spent24h, spentLastHour,
-    projectedPerDay: spentLastHour * 24, mandatoryPerDay, reserve, keepers: 0 };
+    // the last hour's rate — or, for a history shorter than an hour, the rate since it began
+    projectedPerDay: (spentLastHour * 1440) / (keys.length ? Math.max(1, Math.min(60, nowMs / MINUTE_MS - keys[0])) : 60), mandatoryPerDay, reserve, keepers: 0 };
 }
 
 const fileOf = (dir: string, id: string) => path.join(dir, `spend-${id.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
@@ -132,6 +133,7 @@ export class SpendLedger {
   private dirty = false; private lastWriteMs = 0;
   private peers: { atMs: number; files: KeeperSpendFile[] } = { atMs: 0, files: [] };
   private lastState = "";
+  private latched = false;
   constructor(private readonly o: SpendLedgerOptions) {
     this.cfg = { ...DEFAULT_BUDGET_CONFIG, ...(o.config ?? {}) };
     if (!(this.cfg.budgetLamports > 0) || !(this.cfg.burstFrac > 0 && this.cfg.burstFrac < 1)) throw new RangeError("SpendLedger: budgetLamports must be > 0 and burstFrac in (0, 1)");
@@ -204,6 +206,8 @@ export class SpendLedger {
     }
     const s = bucketFromHistory(merged, n, this.cfg, mandatory);
     s.keepers = 1 + peers.length;
+    // hysteresis: once exhausted, stay exhausted until the bucket holds 1.5 x the reserve (no flapping at the boundary)
+    if (s.exhausted) this.latched = true; else if (this.latched) { if (s.tokens >= 1.5 * s.reserve) this.latched = false; else s.exhausted = true; }
     const state = s.exhausted ? "exhausted" : s.multiplier > 1.001 ? "raised" : "ok";
     if (state !== this.lastState) {
       if (state === "exhausted") this.log(`ALARM BUDGET EXHAUSTED: ${(s.spent24h / 1e9).toFixed(5)} SOL spent in the last 24 h against ${(this.cfg.budgetLamports / 1e9).toFixed(5)}; ONLY heartbeat writes until the bucket refills (quotes may be stale by more than the trigger)`);

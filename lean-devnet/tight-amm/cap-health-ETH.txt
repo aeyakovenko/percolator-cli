@@ -1,0 +1,1 @@
+health 0: {"code":0,"worst":0,"unavailableSec":0,"feed":{"stale":false,"lastAgeSlots":44,"writes":19,"failures":0,"consecutiveFailures":0,"braked":0},"pid":4114615,"updatedMs":1796071916355,"live":true,"pushesTotal":3,"maxAgeFraction":0.21611111111111111}
