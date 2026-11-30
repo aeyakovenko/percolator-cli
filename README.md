@@ -11,7 +11,8 @@ and [`lean-devnet.json`](lean-devnet.json); the devnet/mainnet test harnesses ar
 [`lean-devnet/`](lean-devnet/README.md) and [`scripts/`](scripts).
 
 > The legacy v16 Rust protocol and its client have been removed from this repo. The
-> last commit containing them is in git history before the lean migration.
+> last commit containing them is in git history before the lean migration. Its last mainnet program
+> (`4m3ipBQDYX6JQ9YSmUXDjESDHMtGWtiXforkWr9Qoxdi`, Bounty 7) was closed on 2026-11-30.
 
 ## Related Repositories
 
