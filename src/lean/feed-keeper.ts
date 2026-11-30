@@ -14,15 +14,17 @@
  * 1 signature = 5,000 lamports per write).
  */
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
-import { customFeedWrite } from "./instructions.js";
+import { customFeedWrite, oracleAmmQuoteIx } from "./instructions.js";
 import { clampFeedToMark } from "./parsers.js";
-import { FeedOff, MAGIC } from "./constants.js";
+import { FeedOff, MAGIC, TRADE_MODE } from "./constants.js";
 
 export const DEFAULT_FEED_MOVE_BPS = 3;
 export const DEFAULT_FEED_HEARTBEAT_FRACTION = 0.7;
 /** compute budget of a feed-only write (the feed program's write measured ~500 CU on devnet) */
 export const FEED_WRITE_CU_LIMIT = 20_000;
 export const LAMPORTS_PER_SIGNATURE = 5_000;
+/** extra compute budget when the write also books the move with an OracleAmm op 2 quote */
+export const FEED_BOOK_CU_LIMIT = 60_000;
 /** Brake: at most this many MOVE-triggered writes per rolling hour (heartbeats are never braked — they are what keeps the
  *  AMM open). Without it a choppy market could cost one write per poll (43,200/day at a 2 s poll). 900/h caps a market at
  *  21,600 move writes/day = 0.108 SOL/day with the oracle key paying. */
@@ -84,6 +86,31 @@ export interface FeedWriterOptions {
   log?: (line: string) => void;
   now?: () => number;
   confirmTimeoutMs?: number;
+  /** BUDGET GOVERNOR hook: the multiplier (>= 1) applied to `moveBps` right now, and whether move writes are off
+   *  altogether (budget exhausted: heartbeats only). Called on every decision; must be cheap and must not throw. */
+  governor?: () => { multiplier: number; exhausted: boolean };
+  /** called once per transaction SENT (before it confirms): `lamports` = 5,000 x signatures (the settler replaces it by the measured fee) */
+  onSent?: (i: { sig: string; reason: FeedWriteReason; lamports: number; atMs: number }) => void;
+  /** ALARM when the effective move trigger exceeds this (bps): above it a quote can be stale by more than the vault's edge */
+  safeMoveBps?: number;
+  /** fast path: assumed slot time for the slot estimate between market reads (default 450 ms: a slight UNDER-estimate of the
+   *  slot, so the publishSlot written is never in the future = never rejected as stale) */
+  slotMs?: number;
+  /** fast path: refuse to decide on a mark / slot observation older than this (default 10,000 ms) */
+  maxStateAgeMs?: number;
+  /** fast path: watch the feed account over the RPC websocket at `processed` so a write is seen the moment it lands
+   *  (default true in live mode; the signature-status poll remains the fallback) */
+  watchFeed?: boolean;
+  /**
+   * BOOK the feed move into the vault's realized-vol state in the SAME transaction as the write: a permissionless
+   * OracleAmm op 2 quote (no extra signature = no extra fee) appended after the feed write. Without it the vault's vol
+   * pad for the next taker is volMult x |feed now - feed at the last fill| — the whole drift since anybody last traded;
+   * with it the pad is the Hawkes sum of the moves of the last ewmaDecaySlots only (what the program's design intends:
+   * OracleAmmMatcher.lean "Adaptive EV+ EWMA Update #2" stores the state whenever feedP != prevP).
+   * A transaction whose quote instruction fails is resent at once WITHOUT it (the feed must never miss a write because
+   * of the booking), the quote side flips, and after `3` failures in a row booking pauses for 10 minutes.
+   */
+  book?: { matcherProgram: PublicKey; ctx: PublicKey; lpPortfolio: PublicKey; marketId: bigint };
 }
 export interface FeedTickInfo {
   /** Market.markPrice / maxMoveBps as just read; `spot` = trusted off-chain spot (or null), `hold` = liveness hold target (or null) */
@@ -91,10 +118,22 @@ export interface FeedTickInfo {
   /** true when this tick's oracle push already rewrote the feed (same transaction) */
   pushed: boolean;
 }
+const pct = (xs: number[], p: number) => { if (!xs.length) return NaN; const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 
-/** Stateful feed writer driven once per keeper tick (after the oracle decision). Never throws. */
+/**
+ * Stateful feed writer. Two entry points share ONE in-flight lock, one trigger and one cost ledger:
+ *   afterTick(i)   SLOW path, once per keeper tick (after the oracle decision): reads the feed account, decides, writes
+ *                  and waits for `confirmed`. Always on; it is also the fallback when the price stream is down.
+ *   onPrice(p)     FAST path, called for every streamed (already cross-checked) price: decides from CACHED state (mark,
+ *                  slot estimate, last written feed, recent blockhash) with no RPC read in front of the send, sends without
+ *                  preflight, and releases the lock as soon as the write is visible at `processed`.
+ * Never throws.
+ */
 export class FeedWriter {
-  readonly stats = { writes: 0, byReason: { move: 0, heartbeat: 0 } as Record<FeedWriteReason, number>, failures: 0, consecutiveFailures: 0, lamports: 0, startedMs: 0, skippedNoTarget: 0, braked: 0, maxAgeSeen: 0n, lastAge: 0n, lastWriteMs: 0 };
+  readonly stats = { writes: 0, byReason: { move: 0, heartbeat: 0 } as Record<FeedWriteReason, number>, failures: 0, consecutiveFailures: 0, lamports: 0, startedMs: 0, skippedNoTarget: 0, braked: 0, maxAgeSeen: 0n, lastAge: 0n, lastWriteMs: 0,
+    fastWrites: 0, slowWrites: 0, budgetSkips: 0, fastSkippedState: 0, maxMoveBpsUsed: 0, safeAlarms: 0 };
+  /** fast-path latency samples (ms): price receipt -> transaction sent, -> visible at `processed` */
+  readonly latency = { toSend: [] as number[], toLand: [] as number[] };
   private moveTimes: number[] = [];
   private braking = false;
   /** true while the feed (as last observed) is older than the ctx's maxFeedAge = the AMM is closed for this market */
@@ -103,31 +142,111 @@ export class FeedWriter {
   private readonly now: () => number;
   private nonce = 0;
   private noTargetLogged = false;
+  private busy = false;
+  private queued: { price: bigint; recvMs: number } | null = null;
+  /** last known market state (from the keeper tick) and feed state (from a read or our own write) */
+  private mkt: { mark: bigint; maxMoveBps: bigint; slot: bigint; atMs: number } | null = null;
+  private feedState: { price: bigint; pubSlot: bigint; seq: number; wroteMs: number } | null = null;
+  private seq = 0;
+  private bh: { hash: string; atMs: number } | null = null;
+  private bhLoading: Promise<void> | null = null;
+  private lastSafeAlarmMs = 0;
+  private budgetOff = false;
+  /** newest feed content pushed by the account subscription (processed commitment) */
+  private seen: { price: bigint; pubSlot: bigint; atMs: number } | null = null;
+  private bookBuy = true; private bookFails = 0; private bookOffUntil = 0;
+  readonly bookStats = { booked: 0, failed: 0 };
+  private bookOn(): boolean { return !!this.o.book && this.now() >= this.bookOffUntil; }
+  private bookFailed(why: string) {
+    this.bookStats.failed++; this.bookBuy = !this.bookBuy;
+    if (++this.bookFails >= 3) { this.bookFails = 0; this.bookOffUntil = this.now() + 600_000; this.log(`ALARM feed: the vol-booking quote failed 3 times in a row (${why.slice(0, 100)}): booking paused for 10 min, feed writes continue`); }
+  }
+  private watching = false;
   constructor(private readonly o: FeedWriterOptions) {
     this.log = o.log ?? (() => undefined);
     this.now = o.now ?? Date.now;
     this.stats.startedMs = this.now();
   }
+  private get sigs() { return this.o.payer.publicKey.equals(this.o.authority.publicKey) ? 1 : 2; }
   /** lamports / day at the observed write rate, and the split by reason */
   costLine(): string {
     const s = this.stats, days = Math.max(1e-9, (this.now() - s.startedMs) / 86_400_000);
+    const l = this.latency;
     return `feed writes ${s.writes} (move ${s.byReason.move}, heartbeat ${s.byReason.heartbeat}, failed ${s.failures}) = ${(s.writes / days).toFixed(0)}/day, ` +
-      `${(s.lamports / days / 1e9).toFixed(5)} SOL/day at ${LAMPORTS_PER_SIGNATURE * (this.o.payer.publicKey.equals(this.o.authority.publicKey) ? 1 : 2)} lamports/write; max feed age seen ${s.maxAgeSeen}/${this.o.maxFeedAge} slots`;
+      `${(s.lamports / days / 1e9).toFixed(5)} SOL/day at ${LAMPORTS_PER_SIGNATURE * this.sigs} lamports/write; max feed age seen ${s.maxAgeSeen}/${this.o.maxFeedAge} slots` +
+      (s.fastWrites ? `; fast path ${s.fastWrites} writes (slow ${s.slowWrites}), price->sent p50 ${pct(l.toSend, 0.5)} p90 ${pct(l.toSend, 0.9)} ms, price->landed p50 ${pct(l.toLand, 0.5)} p90 ${pct(l.toLand, 0.9)} max ${pct(l.toLand, 1)} ms` : "") +
+      (this.o.book ? `; vol booked with ${this.bookStats.booked} writes (${this.bookStats.failed} booking failures)` : "") +
+      (this.o.governor ? `; move trigger now ${this.trigger().moveBps.toFixed(2)} bps (max used ${s.maxMoveBpsUsed.toFixed(2)}), budget skips ${s.budgetSkips}` : "");
   }
+  /** the effective MOVE trigger (bps) after the budget governor, and whether move writes are off */
+  trigger(): { moveBps: number; exhausted: boolean } {
+    const base = this.o.moveBps ?? DEFAULT_FEED_MOVE_BPS;
+    let g = { multiplier: 1, exhausted: false };
+    try { if (this.o.governor) g = this.o.governor(); } catch { /* a broken governor must never stop the feed */ }
+    const moveBps = base * (Number.isFinite(g.multiplier) && g.multiplier >= 1 ? g.multiplier : 1);
+    return { moveBps, exhausted: !!g.exhausted };
+  }
+  /** the mark push of this tick carried a feed write of `price` (same transaction): keep the cache in step */
+  notePushedFeed(price: bigint, slot: bigint) { this.feedState = { price, pubSlot: slot, seq: ++this.seq, wroteMs: this.now() }; this.stats.lastAge = 0n; }
+
+  private slotEstimate(nowMs: number): bigint | null {
+    const m = this.mkt;
+    if (!m || nowMs - m.atMs > (this.o.maxStateAgeMs ?? 10_000)) return null;
+    return m.slot + BigInt(Math.floor((nowMs - m.atMs) / (this.o.slotMs ?? 450)));
+  }
+  /** Apply the trigger, the budget and the brake to a raw decision. Returns the reason to write, or null. */
+  private gate(d: FeedDecision, nowMs: number, t: { moveBps: number; exhausted: boolean }): FeedWriteReason | null {
+    if (!d.write) return null;
+    const reason = d.reason as FeedWriteReason;
+    if (reason === "move") {
+      if (t.exhausted) {
+        this.stats.budgetSkips++;
+        if (!this.budgetOff) { this.budgetOff = true; this.log(`ALARM feed: budget exhausted -> MOVE writes are OFF (gap ${d.gapBps.toFixed(2)} bps not written); heartbeats continue, the quote may be stale`); }
+        return null;
+      }
+      if (this.budgetOff) { this.budgetOff = false; this.log("feed: budget is back, move writes resume"); }
+      const cap = this.o.maxMovesPerHour ?? DEFAULT_FEED_MAX_MOVES_PER_HOUR;
+      while (this.moveTimes.length && nowMs - this.moveTimes[0] >= 3_600_000) this.moveTimes.shift();
+      if (this.moveTimes.length >= cap) {
+        this.stats.braked++;
+        if (!this.braking) { this.braking = true; this.log(`ALARM feed BRAKE: ${this.moveTimes.length} move writes in the last hour >= ${cap}; only heartbeat writes until the window clears`); }
+        return null;
+      }
+      if (this.braking) { this.braking = false; this.log("feed brake released"); }
+      this.moveTimes.push(nowMs);
+      if (t.moveBps > this.stats.maxMoveBpsUsed) this.stats.maxMoveBpsUsed = t.moveBps;
+      const safe = this.o.safeMoveBps;
+      if (safe !== undefined && t.moveBps > safe && nowMs - this.lastSafeAlarmMs >= 60_000) {
+        this.lastSafeAlarmMs = nowMs; this.stats.safeAlarms++;
+        this.log(`ALARM feed: the budget governor raised the move trigger to ${t.moveBps.toFixed(2)} bps > the safe bound ${safe} bps for the vault's floor: quotes can be stale by more than the edge (raise the budget or the floor)`);
+      }
+    }
+    return reason;
+  }
+
   async afterTick(i: FeedTickInfo): Promise<FeedDecision | null> {
     try {
+      this.mkt = { mark: i.mark, maxMoveBps: i.maxMoveBps, slot: i.slot, atMs: this.now() };
       if (i.pushed) return null;                               // the oracle push carried the feed write
+      const seq0 = this.seq;
       const acc = await this.o.conn.getAccountInfoAndContext(this.o.feed, "confirmed");
       if (!acc.value || acc.value.data.length < 32 || Buffer.from(acc.value.data).readUInt32LE(0) !== MAGIC.FEED) { this.log(`ERROR feed account ${this.o.feed.toBase58()} missing / not a FEED`); return null; }
       const b = Buffer.from(acc.value.data);
-      const feedPrice = b.readBigUInt64LE(FeedOff.price), pub = b.readBigUInt64LE(FeedOff.publishSlot);
+      let feedPrice = b.readBigUInt64LE(FeedOff.price), pub = b.readBigUInt64LE(FeedOff.publishSlot);
       const slot = BigInt(acc.context.slot);
+      // Our own newer write wins over the read: one that happened while we were reading, one that is visible at `processed`
+      // but not yet at `confirmed` (trusted for 10 s; after that the chain is right and the write was lost), or a dry-run shadow.
+      const fs0 = this.feedState;
+      if (fs0 && (this.seq !== seq0 || (fs0.pubSlot > pub && (!this.o.live || this.now() - fs0.wroteMs < 10_000)))) { feedPrice = fs0.price; pub = fs0.pubSlot; }
+      else this.feedState = { price: feedPrice, pubSlot: pub, seq: this.seq, wroteMs: 0 };
+      if (slot > this.mkt.slot) this.mkt = { ...this.mkt, slot, atMs: this.now() };
       const age = slot > pub ? slot - pub : 0n;
       if (age > this.stats.maxAgeSeen) this.stats.maxAgeSeen = age;
       this.stats.lastAge = age;
       const raw = i.spot ?? i.hold;
       const target = raw === null ? null : clampFeedToMark(raw, i.mark, i.maxMoveBps, this.o.floorBps);
-      const d = decideFeedWrite({ target, feedPrice, feedAgeSlots: age, maxFeedAge: this.o.maxFeedAge, moveBps: this.o.moveBps, heartbeatFraction: this.o.heartbeatFraction });
+      const t = this.trigger();
+      const d = decideFeedWrite({ target, feedPrice, feedAgeSlots: age, maxFeedAge: this.o.maxFeedAge, moveBps: t.moveBps, heartbeatFraction: this.o.heartbeatFraction });
       if (d.reason === "no-target") {
         this.stats.skippedNoTarget++;
         if (!this.noTargetLogged) { this.noTargetLogged = true; this.log(`WARNING feed: no trusted spot and no hold -> NOT writing the AMM feed (age ${age}/${this.o.maxFeedAge}); it will expire and the AMM fails closed`); }
@@ -135,45 +254,156 @@ export class FeedWriter {
       }
       if (this.noTargetLogged) { this.noTargetLogged = false; this.log("feed: spot is back, feed writes resume"); }
       if (!d.write) return d;
-      const reason = d.reason as FeedWriteReason;
-      // brake: MOVE writes only (a heartbeat is always allowed; once the feed ages to the heartbeat point it is written anyway)
-      const nowMs = this.now(), cap = this.o.maxMovesPerHour ?? DEFAULT_FEED_MAX_MOVES_PER_HOUR;
-      while (this.moveTimes.length && nowMs - this.moveTimes[0] >= 3_600_000) this.moveTimes.shift();
-      if (reason === "move" && this.moveTimes.length >= cap) {
-        this.stats.braked++;
-        if (!this.braking) { this.braking = true; this.log(`ALARM feed BRAKE: ${this.moveTimes.length} move writes in the last hour >= ${cap}; only heartbeat writes until the window clears`); }
-        return { ...d, write: false };
-      }
-      if (this.braking && this.moveTimes.length < cap) { this.braking = false; this.log("feed brake released"); }
-      if (reason === "move") this.moveTimes.push(nowMs);
+      if (this.busy) return { ...d, write: false };            // a fast-path write is in flight: it carries a newer price
+      const nowMs = this.now();
+      const reason = this.gate(d, nowMs, t);
+      if (reason === null) return { ...d, write: false };
       if (!this.o.live) { this.bump(reason, 0); this.log(`DRY feed ${reason}: ${fmt(feedPrice)}->${fmt(target!)} gap ${d.gapBps.toFixed(2)} bps age ${age}/${this.o.maxFeedAge}`); return d; }
-      const sigs = this.o.payer.publicKey.equals(this.o.authority.publicKey) ? 1 : 2;
+      this.busy = true;
       try {
-        const sig = await this.send(target!, slot);
-        this.bump(reason, sigs * LAMPORTS_PER_SIGNATURE);
+        const sig = await this.send(target!, slot, reason);
+        this.bump(reason, this.sigs * LAMPORTS_PER_SIGNATURE);
+        this.stats.slowWrites++;
         this.stats.consecutiveFailures = 0; this.stats.lastWriteMs = this.now(); this.stats.lastAge = 0n;
+        this.feedState = { price: target!, pubSlot: slot, seq: ++this.seq, wroteMs: this.now() };
         this.log(`feed ${reason}: ${fmt(feedPrice)}->${fmt(target!)} gap ${d.gapBps.toFixed(2)} bps age ${age}/${this.o.maxFeedAge} ${sig.slice(0, 12)}…`);
       } catch (e) {
         this.stats.failures++; this.stats.consecutiveFailures++;
         this.log(`ERROR feed write failed: ${String((e as Error)?.message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 160)}`);
-      }
+      } finally { this.busy = false; this.drainQueued(); }
       return d;
     } catch (e) {
       this.log(`ERROR feed tick: ${String((e as Error)?.message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 160)}`);
       return null;
     }
   }
+
+  private drainQueued() {
+    const q = this.queued;
+    this.queued = null;
+    if (q && this.now() - q.recvMs <= 3_000) void this.onPrice(q);
+  }
+  private async blockhash(nowMs: number): Promise<string> {
+    const load = () => (this.bhLoading ??= this.o.conn.getLatestBlockhash("confirmed").then((r) => { this.bh = { hash: r.blockhash, atMs: this.now() }; }).finally(() => { this.bhLoading = null; }));
+    if (!this.bh || nowMs - this.bh.atMs > 45_000) await load();           // none / too old to trust: wait for a new one
+    else if (nowMs - this.bh.atMs > 15_000) void load().catch(() => undefined); // refresh in the background, use the cached one now
+    return this.bh!.hash;
+  }
+  /** keep the fast path's blockhash warm (call from a timer or from the keeper tick) */
+  warm(): void { void this.blockhash(this.now()).catch(() => undefined); this.watch(); }
+  private watch(): void {
+    if (this.watching || !this.o.live || this.o.watchFeed === false) return;
+    this.watching = true;
+    try {
+      this.o.conn.onAccountChange(this.o.feed, (a) => {
+        try {
+          const b = Buffer.from(a.data);
+          if (b.length >= 32 && b.readUInt32LE(0) === MAGIC.FEED) this.seen = { price: b.readBigUInt64LE(FeedOff.price), pubSlot: b.readBigUInt64LE(FeedOff.publishSlot), atMs: this.now() };
+        } catch { /* ignore */ }
+      }, "processed");
+    } catch { this.watching = false; }
+  }
+
+  /**
+   * FAST path: a new trusted price (already cross-checked by the caller) arrived at `recvMs`. Decides from cached state
+   * and, when a write is due, sends it at once. Returns the decision, or null when it could not decide (no fresh market
+   * state yet / a write is in flight — the newest price is then re-evaluated as soon as that write lands).
+   */
+  async onPrice(p: { price: bigint; recvMs: number }): Promise<FeedDecision | null> {
+    try {
+      if (this.busy) { this.queued = p; return null; }
+      const nowMs = this.now();
+      const m = this.mkt, f = this.feedState, slot = this.slotEstimate(nowMs);
+      if (!m || !f || slot === null) { this.stats.fastSkippedState++; return null; }
+      const age = slot > f.pubSlot ? slot - f.pubSlot : 0n;
+      const target = clampFeedToMark(p.price, m.mark, m.maxMoveBps, this.o.floorBps);
+      const t = this.trigger();
+      const d = decideFeedWrite({ target, feedPrice: f.price, feedAgeSlots: age, maxFeedAge: this.o.maxFeedAge, moveBps: t.moveBps, heartbeatFraction: this.o.heartbeatFraction });
+      if (!d.write) return d;
+      const reason = this.gate(d, nowMs, t);
+      if (reason === null) return { ...d, write: false };
+      if (!this.o.live) { this.bump(reason, 0); this.stats.fastWrites++; this.feedState = { price: target, pubSlot: slot, seq: ++this.seq, wroteMs: this.now() }; this.log(`DRY feed ${reason} (fast): ${fmt(f.price)}->${fmt(target)} gap ${d.gapBps.toFixed(2)} bps age ~${age}/${this.o.maxFeedAge}`); return d; }
+      this.busy = true;
+      try {
+        const r = await this.sendFast(target, slot, reason);
+        const landMs = this.now();
+        this.bump(reason, this.sigs * LAMPORTS_PER_SIGNATURE);
+        this.stats.fastWrites++;
+        this.stats.consecutiveFailures = 0; this.stats.lastWriteMs = landMs; this.stats.lastAge = 0n;
+        this.feedState = { price: target, pubSlot: slot, seq: ++this.seq, wroteMs: landMs };
+        this.latency.toSend.push(r.sentMs - p.recvMs); this.latency.toLand.push(landMs - p.recvMs);
+        if (this.latency.toLand.length > 5_000) { this.latency.toSend.splice(0, 1_000); this.latency.toLand.splice(0, 1_000); }
+        this.log(`feed ${reason} (fast): ${fmt(f.price)}->${fmt(target)} gap ${d.gapBps.toFixed(2)} bps age ~${age}/${this.o.maxFeedAge} trig ${t.moveBps.toFixed(2)} sent +${r.sentMs - p.recvMs} ms landed +${landMs - p.recvMs} ms ${r.sig.slice(0, 12)}…`);
+      } catch (e) {
+        this.stats.failures++; this.stats.consecutiveFailures++;
+        this.log(`ERROR feed write (fast) failed: ${String((e as Error)?.message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 160)}`);
+      } finally { this.busy = false; this.drainQueued(); }
+      return d;
+    } catch (e) {
+      this.log(`ERROR feed fast path: ${String((e as Error)?.message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 160)}`);
+      return null;
+    }
+  }
+
   private bump(reason: FeedWriteReason, lamports: number) { this.stats.writes++; this.stats.byReason[reason]++; this.stats.lamports += lamports; }
-  private async send(price: bigint, publishSlot: bigint): Promise<string> {
-    const { conn, payer, authority } = this.o;
-    const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+  private build(price: bigint, publishSlot: bigint, blockhash: string, book = false): Buffer {
+    const { payer, authority } = this.o;
     this.nonce = (this.nonce + 1) % 1_000;                       // two identical heartbeat writes must not be the same transaction
     const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: blockhash })
-      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: FEED_WRITE_CU_LIMIT + this.nonce }))
+      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: FEED_WRITE_CU_LIMIT + (book ? FEED_BOOK_CU_LIMIT : 0) + this.nonce }))
       .add(customFeedWrite(this.o.feedProgram, { feed: this.o.feed, authority: authority.publicKey, price, publishSlot }));
+    // the quote's mark is caller-supplied (a direct op 2 is unauthenticated and only its EWMA side effect matters): the
+    // price just written, so the reference can never be outside the mark band
+    if (book && this.o.book) tx.add(oracleAmmQuoteIx(this.o.book.matcherProgram, { ctx: this.o.book.ctx, feed: this.o.feed, lpPortfolio: this.o.book.lpPortfolio, seq: BigInt(this.nonce),
+      offer: { mode: TRADE_MODE.NETTED, takerIsLong: this.bookBuy, marketId: this.o.book.marketId, maxQty: 1n, markPrice: price, maxMoveBps: this.mkt?.maxMoveBps ?? 100n } }));
     if (payer.publicKey.equals(authority.publicKey)) tx.sign(authority); else tx.sign(payer, authority);
-    const raw = tx.serialize();
-    const sig = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 });
+    return tx.serialize();
+  }
+  /** fast send: cached blockhash, no preflight, done as soon as the transaction is visible at `processed` */
+  private async sendFast(price: bigint, publishSlot: bigint, reason: FeedWriteReason, allowBook = true): Promise<{ sig: string; sentMs: number }> {
+    const { conn } = this.o;
+    const book = reason === "move" && allowBook && this.bookOn();
+    const raw = this.build(price, publishSlot, await this.blockhash(this.now()), book);
+    const sig = await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 });
+    const sentMs = this.now();
+    this.o.onSent?.({ sig, reason, lamports: this.sigs * LAMPORTS_PER_SIGNATURE, atMs: sentMs });
+    const timeout = Math.min(this.o.confirmTimeoutMs ?? 15_000, 8_000);
+    // iteration-counted (20 ms steps): independent of the injected clock
+    for (let n = 1; n <= timeout / 20; n++) {
+      await new Promise((r) => setTimeout(r, 20));
+      // the account subscription shows exactly our write: landed
+      if (this.seen && this.seen.price === price && this.seen.pubSlot === publishSlot && this.seen.atMs >= sentMs) { if (book) { this.bookStats.booked++; this.bookFails = 0; } return { sig, sentMs }; }
+      if (n % 10 !== 0) continue;
+      const st = (await conn.getSignatureStatuses([sig]).catch(() => null))?.value[0];
+      if (st?.err && book) {
+        // the booking quote failed and took the feed write with it: write the feed alone, now
+        this.bookFailed(JSON.stringify(st.err));
+        return this.sendFast(price, publishSlot, reason, false);
+      }
+      if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)}`);
+      if (st) { if (book) { this.bookStats.booked++; this.bookFails = 0; } return { sig, sentMs }; }
+      if (n % 60 === 0) await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined);
+    }
+    this.bh = null;                                              // maybe the cached blockhash was the problem: fetch a new one next time
+    throw new Error(`not visible within ${timeout} ms (${sig.slice(0, 12)}…)`);
+  }
+  private async send(price: bigint, publishSlot: bigint, reason: FeedWriteReason): Promise<string> {
+    const { conn } = this.o;
+    const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+    this.bh = { hash: blockhash, atMs: this.now() };
+    let book = reason === "move" && this.bookOn();
+    let raw = this.build(price, publishSlot, blockhash, book);
+    let sig: string;
+    try { sig = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }); }
+    catch (e) {
+      if (!book) throw e;
+      // preflight rejected the booking quote (nothing was sent, nothing paid): send the feed write alone
+      this.bookFailed(String((e as Error)?.message ?? e)); book = false;
+      raw = this.build(price, publishSlot, blockhash, false);
+      sig = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 });
+    }
+    if (book) { this.bookStats.booked++; this.bookFails = 0; }
+    this.o.onSent?.({ sig, reason, lamports: this.sigs * LAMPORTS_PER_SIGNATURE, atMs: this.now() });
     const t0 = this.now(), timeout = this.o.confirmTimeoutMs ?? 15_000;
     for (let n = 0; this.now() - t0 < timeout; n++) {
       await new Promise((r) => setTimeout(r, 300));

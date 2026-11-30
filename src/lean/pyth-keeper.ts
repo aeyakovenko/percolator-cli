@@ -190,6 +190,8 @@ export interface PythAdapterPusherOptions {
   /** prefix of the scratch-account seed: two processes sharing a payer (keeper + backup crank) must use different tags (default "pv") */
   seedTag?: string;
   log?: (line: string) => void; now?: () => number;
+  /** called once per transaction SENT (budget accounting: the settler replaces 5,000 x signatures by the measured fee) */
+  onTx?: (i: { sig: string; signatures: number; atMs: number }) => void;
 }
 export class PythAdapterPusher {
   readonly authority: PublicKey;
@@ -254,6 +256,7 @@ export class PythAdapterPusher {
     this.stats.txs++; this.stats.signatures += use.length;
     const raw = tx.serialize();
     const sig = await withTimeout(conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }), rt, "sendTransaction");
+    try { this.o.onTx?.({ sig, signatures: use.length, atMs: this.now() }); } catch { /* accounting never blocks a push */ }
     let lastResend = this.now();
     while (this.now() - t0 < timeout) {
       await sleep(300);

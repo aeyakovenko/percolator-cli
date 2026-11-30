@@ -16,5 +16,7 @@ export * from "./quote-keeper.js";
 export * from "./feed-keeper.js";
 export * from "./pyth.js";
 export * from "./pyth-keeper.js";
+export * from "./pyth-stream.js";
+export * from "./spend-budget.js";
 export * from "./bundle.js";
 export * from "./events.js";

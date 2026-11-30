@@ -113,6 +113,11 @@ export interface QuoteKeeperOptions {
    *  through this hook (same trigger policy); while it is still the operator key the usual UpdateOracle is sent. Checked
    *  every tick, so the keeper survives the oracleAuth rotation and its rollback without a restart. */
   adapter?: AdapterPushHook;
+  /** BUDGET GOVERNOR hook (src/lean/spend-budget.ts): `multiplier` (>= 1) scales thresholdBps for this decision;
+   *  `exhausted` acts like the hourly brake (liveness pushes only). Must be cheap and must not throw. */
+  governor?: () => { multiplier: number; exhausted: boolean };
+  /** called once per UpdateOracle transaction SENT by this class (operator path), with its signature count */
+  onTx?: (i: { sig: string; signatures: number; atMs: number }) => void;
   config?: Partial<QuoteKeeperConfig>;
   log?: (line: string) => void;
   now?: () => number;
@@ -165,6 +170,7 @@ export class QuoteKeeper {
   private blindLogged = false;
   private viaAdapter: boolean | null = null;
   private lastAdapterErr = { msg: "", atMs: 0 };
+  private budgetOff = false;
 
   constructor(o: QuoteKeeperOptions) {
     this.o = o;
@@ -218,6 +224,7 @@ export class QuoteKeeper {
     if (funder.publicKey.equals(oracle.publicKey)) tx.sign(oracle); else tx.sign(funder, oracle); // oracle-as-payer = 1 signature = 5000 lamports
     const raw = tx.serialize();
     const sig = await withTimeout(conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }), rt, "sendTransaction");
+    try { this.o.onTx?.({ sig, signatures: funder.publicKey.equals(oracle.publicKey) ? 1 : 2, atMs: this.now() }); } catch { /* accounting never blocks a push */ }
     let lastResend = this.now();
     while (this.now() - t0 < this.cfg.confirmTimeoutMs) {
       await sleep(350);
@@ -360,13 +367,18 @@ export class QuoteKeeper {
     }
 
     // ---- brake
-    const brake = this.pushTimes.length >= this.cfg.maxPushesPerHour;
-    if (brake && !this.braking) { s.brakeHits++; this.log(`ALARM BRAKE: ${this.pushTimes.length} price pushes in the last hour >= MAX_PUSHES_PER_HOUR ${this.cfg.maxPushesPerHour}; only liveness pushes until the window clears`); }
-    if (!brake && this.braking) this.log("brake released");
-    this.braking = brake;
+    let gov = { multiplier: 1, exhausted: false };
+    try { if (this.o.governor) gov = this.o.governor(); } catch { /* a broken governor never stops the oracle */ }
+    const govMult = Number.isFinite(gov.multiplier) && gov.multiplier >= 1 ? gov.multiplier : 1;
+    if (gov.exhausted !== this.budgetOff) { this.budgetOff = gov.exhausted; this.log(gov.exhausted ? "ALARM BUDGET: exhausted -> only liveness pushes of the mark until the budget refills" : "budget is back: price pushes resume"); }
+    const hourly = this.pushTimes.length >= this.cfg.maxPushesPerHour;
+    const brake = hourly || gov.exhausted;
+    if (hourly && !this.braking) { s.brakeHits++; this.log(`ALARM BRAKE: ${this.pushTimes.length} price pushes in the last hour >= MAX_PUSHES_PER_HOUR ${this.cfg.maxPushesPerHour}; only liveness pushes until the window clears`); }
+    if (!hourly && this.braking) this.log("brake released");
+    this.braking = hourly;
 
     const d: Decision = decidePush({
-      mark, spot: v.spot, maxMoveBps: m.maxMoveBps, thresholdBps: this.cfg.thresholdBps,
+      mark, spot: v.spot, maxMoveBps: m.maxMoveBps, thresholdBps: Math.round(this.cfg.thresholdBps * govMult * 100) / 100,
       lastOracleSlot, currentSlot: slot, maxStalenessSlots: m.maxStaleness,
       nowMs, lastPushMs: s.lastPushMs, minIntervalMs: this.cfg.minIntervalMs, heartbeatFraction: this.cfg.heartbeatFraction,
       catchUp: this.catchUp, brake, holdTarget: v.hold,
