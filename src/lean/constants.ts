@@ -26,7 +26,7 @@ export const LEAN_DEVNET = {
 export const LEAN_MAINNET = {
   percolator: new PublicKey("EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB"),
   rewardModule: new PublicKey("CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv"),
-  matcher: new PublicKey("GVN3LTDVGRstkxSYzg2Jw8YoguyvgHBTpewK8mEwBBtp"),
+  matcher: new PublicKey("GVN3LTDVGRstkxSYzg2Jw8YoguyvgHBTpewK8mEwBBtp"), // CLOSED 2026-11-30 (retired PropAMM matcher; use oracleAmmMatcher from the manifest)
   oracleAdapter: new PublicKey("BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz"),
 } as const;
 /** ROUND 3 (DEPRECATED, a31a1f8, Market = 400 B): left running untouched for users who still hold

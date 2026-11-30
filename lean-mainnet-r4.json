@@ -269,5 +269,6 @@
     "receiver": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
     "pushOracle": "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT",
     "wormhole": "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ"
-  }
+  },
+  "matcherClosed": "2026-11-30: GVN3LTDV\u2026 (PropAMM) program closed, 0.204 SOL reclaimed; old ctx 6A7KGg4L\u2026 rent stays"
 }

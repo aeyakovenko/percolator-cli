@@ -75,7 +75,7 @@ keeps being cranked). Round-2 programs (`GVV4HC…`) are deprecated and left as-
 |---|---|---|
 | `percolator` (core DEX) | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` | `4xw3wdbqbTXWKdxYkSYgfsk3GX2YTbKsiefKwFr9Q6TM` |
 | `reward_module` (wSOL buy-and-burn) | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` | `4vj8wK4HBsyxi5xMz7UXVpkKw1CqMBkrvRBmuM8YvHAi` |
-| `matcher` (passive-LP / PropAMM) | `GVN3LTDVGRstkxSYzg2Jw8YoguyvgHBTpewK8mEwBBtp` | `2HQtUrH1u4KnPGABxyVNNmXo9SJ3zQg9otz6wyfJMJip` |
+| `matcher` (passive-LP / PropAMM) | ~~`GVN3LTDV…`~~ closed 2026-11-30 (retired; the vault runs on `oracle_amm_matcher`) | `2HQtUrH1u4KnPGABxyVNNmXo9SJ3zQg9otz6wyfJMJip` |
 | `oracle_adapter` | `BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz` | `BkyW7iLvAWuyEozvnGAwgks4dyuTNm7Xnybd6DwQLu2x` |
 
 Deprecated round-3 (`a31a1f8`, 400-byte Market) — exported as `LEAN_MAINNET_R3`: percolator
