@@ -237,7 +237,7 @@ the pot of an epoch already being auctioned is not included) to the end of its l
 those fields a `[CHANGE]` line is also printed on an AMM pause / parameter change, a feed going stale or fresh, and a new
 reward epoch. `LEAN_MONITOR_EXTRAS=0` turns the extra fields (and those extra `[CHANGE]` triggers) off.
 
-## Bug bounty — LIVE (round 4, $420.69 on BTC/USD + ETH/USD) on percolator-lean `9431d62`
+## Bug bounty — LIVE (round 4, $4,206.90 on BTC/USD + ETH/USD) on percolator-lean `9431d62`
 
 > **History.** Round 1 was claimed via an insurance account-reuse bug (fixed in `bb54ac6`).
 > Round 2 (SOL/USD, 70 USDC) was claimed via a **cross-margin + hostile-oracle insurance drain**
@@ -249,7 +249,7 @@ reward epoch. `LEAN_MONITOR_EXTRAS=0` turns the extra fields (and those extra `[
 > live** for the users who hold positions there (its insurance stays in place until their OI reaches 0).
 
 **Round 4** runs on fresh mainnet programs (`9431d62`) with **two markets — BTC/USD and ETH/USD** — both with
-**built-in funding** (+0.01%/8h base, ±0.05% deadband, ±1%/8h cap), and **$420.69 split evenly ($84.138 each) across
+**built-in funding** (+0.01%/8h base, ±0.05% deadband, ±1%/8h cap), and **$4,206.90 split evenly ($841.38 each) across
 five prize targets**. Winning = actually extracting more than you put in **from the live mainnet deployment**, or
 violating conservation (`V == SPL == C + I + R + S + totalRewards`) on mainnet.
 
@@ -274,14 +274,16 @@ violating conservation (`V == SPL == C + I + R + S + totalRewards`) on mainnet.
 | Collateral | USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
 | Market BTC/USD (id 1) | `4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp` — reward cfg `5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx` |
 | Market ETH/USD (id 6) | `74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16` — reward cfg `2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM` |
-| **Prize 1 — BTC insurance** | **$84.138** — market BTC/USD insurance pot (receipt `9LzCRhTBJX4dWydKXE9qiXPzn6W6Hu81X1nckj2nvmeJ`) |
-| **Prize 2 — ETH insurance** | **$84.138** — market ETH/USD insurance pot (receipt `H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF`) |
-| **Prize 3 — vault portfolio** | **$84.138** loose collateral — `4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7` |
-| **Prize 4 — user cross position** | **$84.138** — **long 0.003 BTC + short 0.1 ETH**, cross-margined in one portfolio — `9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh` |
-| **Prize 5 — AMM vault** | **$84.138** — one shared LP portfolio quoting **both** markets — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ` |
+| **Prize 1 — BTC insurance** | **$841.38** — market BTC/USD insurance pot (receipt `9LzCRhTBJX4dWydKXE9qiXPzn6W6Hu81X1nckj2nvmeJ`) |
+| **Prize 2 — ETH insurance** | **$841.38** — market ETH/USD insurance pot (receipt `H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF`) |
+| **Prize 3 — vault portfolio** | **$841.38** loose collateral — `4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7` |
+| **Prize 4 — user cross position** | **$841.38** — **long 0.003 BTC + short 0.1 ETH**, cross-margined in one portfolio, **opened against the AMM vault** — `9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh` |
+| **Prize 5 — AMM vault** | **$841.38** — one shared LP portfolio quoting **both** markets, and the counterparty of Prize 4 — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ` |
 
-Also in [`lean-mainnet-r4.json`](lean-mainnet-r4.json) (`markets.BTC`, `markets.ETH`, `ammVault`). The user's
-counterparty (short BTC / long ETH, `Afz1UwaeMBDCJzbm1aTXpvjVbDTo9r2Y76ae4MRnVbb1`) is ours too, but not a prize.
+Also in [`lean-mainnet-r4.json`](lean-mainnet-r4.json) (`markets.BTC`, `markets.ETH`, `ammVault`). Scaled 10× on
+2026-11-30 (deposit-only top-ups, same accounts): each target was worth exactly $841.38 at funding; Prizes 4 and 5 then
+move with the marks, funding and the vault's spread income. Prize 4's position is held against the AMM vault (the vault is
+short BTC / long ETH), so the old counterparty account was closed.
 
 **Fees.** Both markets charge a **2 bps** trade fee (per side), **100% routed to a wSOL buy-and-burn** reward module —
 one auction per market (permissionless `StartEpoch`/`SubmitBid`/`SettleEpoch`/`ClaimQuote`). Our keeper (`scripts/_lean-r3-reward-bid.ts`, hourly per market)
@@ -295,7 +297,7 @@ surcharge, a mark/feed basis surcharge, a BTC/ETH cross-hedge discount (≤ 3 bp
 trade fee on top** of inventory-increasing fills. Every quote is **at least 10 bps from the reference on both sides, net
 of the fee the vault pays**, at any inventory. The toxic-flow state only moves with the vault's real (authenticated)
 inventory changes, so calling the quote instruction directly can't spoof it; since `b8cca72` the volatility surcharge decays
-over time only, and direct quotes with no fill and an unchanged feed write no state at all, so they can't strip it either. Per-fill size caps: 0.0002 BTC / 0.0072 ETH.
+over time only, and direct quotes with no fill and an unchanged feed write no state at all, so they can't strip it either. Per-fill size caps: 0.002 BTC / 0.05 ETH; inventory caps 0.0137 BTC / 0.492 ETH.
 One leg per `TradeWithMatcher`; a BTC+ETH pair trade = two instructions in one transaction (`oracleAmmTradeFresh`).
 **The vault fails closed:** its price feeds expire after 150 slots (~60 s); if they aren't refreshed, every fill is
 rejected (`300 feedStale`) rather than quoted at a stale price.

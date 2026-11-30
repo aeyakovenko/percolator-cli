@@ -71,8 +71,8 @@
         "feedProgram": "GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX",
         "corrGroup": 1,
         "tradeFeeBps": 2,
-        "maxInvQty": "1345",
-        "maxFillQty": "200",
+        "maxInvQty": "13700",
+        "maxFillQty": "2000",
         "maxFeedAge": "150"
       },
       {
@@ -84,8 +84,8 @@
         "feedProgram": "GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX",
         "corrGroup": 1,
         "tradeFeeBps": 2,
-        "maxInvQty": "48537",
-        "maxFillQty": "7200",
+        "maxInvQty": "492000",
+        "maxFillQty": "50000",
         "maxFeedAge": "150"
       }
     ],
@@ -270,5 +270,111 @@
     "pushOracle": "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT",
     "wormhole": "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ"
   },
-  "matcherClosed": "2026-11-30: GVN3LTDV\u2026 (PropAMM) program closed, 0.204 SOL reclaimed; old ctx 6A7KGg4L\u2026 rent stays"
+  "matcherClosed": "2026-11-30: GVN3LTDV… (PropAMM) program closed, 0.204 SOL reclaimed; old ctx 6A7KGg4L… rent stays",
+  "scale": {
+    "targets": {
+      "btcInsurance": {
+        "funded": true,
+        "targetMicro": "841380000",
+        "valueAfterFundingMicro": "841380000",
+        "fundedAt": "2026-11-30T19:52:33.621Z"
+      },
+      "ethInsurance": {
+        "funded": true,
+        "targetMicro": "841380000",
+        "valueAfterFundingMicro": "841380000",
+        "fundedAt": "2026-11-30T19:52:34.361Z"
+      },
+      "vaultPortfolio": {
+        "funded": true,
+        "targetMicro": "841380000",
+        "valueAfterFundingMicro": "841380000",
+        "fundedAt": "2026-11-30T19:52:35.585Z"
+      },
+      "userCross": {
+        "prefundedMicro": "753948302",
+        "funded": true,
+        "targetMicro": "841380000",
+        "valueAfterFundingMicro": "841380000",
+        "fundedAt": "2026-11-30T19:52:55.152Z"
+      },
+      "ammLp": {
+        "prefundedMicro": "751660436",
+        "funded": true,
+        "targetMicro": "841380000",
+        "valueAfterFundingMicro": "841380000",
+        "fundedAt": "2026-11-30T19:52:57.574Z"
+      }
+    },
+    "caps": {
+      "BTC": {
+        "maxInvQty": "13700",
+        "maxFillQty": "2000",
+        "previous": {
+          "maxInvQty": "1345",
+          "maxFillQty": "200"
+        }
+      },
+      "ETH": {
+        "maxInvQty": "492000",
+        "maxFillQty": "50000",
+        "previous": {
+          "maxInvQty": "48537",
+          "maxFillQty": "7200"
+        }
+      }
+    },
+    "reopen": {
+      "BTC": {
+        "lpInvBefore": "800",
+        "userBefore": "0",
+        "startedAt": "2026-11-30T19:52:39.991Z",
+        "completedAt": "2026-11-30T19:52:43.235Z",
+        "fills": [
+          "0.0008 @ $58165.582715 (reducing)",
+          "0.002 @ $58316.616885",
+          "0.0002 @ $58328.234899"
+        ]
+      },
+      "ETH": {
+        "lpInvBefore": "0",
+        "userBefore": "0",
+        "startedAt": "2026-11-30T19:52:43.330Z",
+        "completedAt": "2026-11-30T19:52:44.920Z",
+        "fills": [
+          "0.05 @ $1617.474369",
+          "0.05 @ $1617.149641"
+        ]
+      }
+    },
+    "exposureBefore": {
+      "BTC": "800",
+      "ETH": "0",
+      "lpInv": {
+        "BTC": "800",
+        "ETH": "0"
+      },
+      "at": "2026-11-30T19:52:17.385Z"
+    },
+    "capsAppliedAt": "2026-11-30T19:52:18.416Z",
+    "completedAt": "2026-11-30T19:52:59.855Z",
+    "totalUsd": "4206.900000",
+    "perTargetUsd": "841.380000"
+  },
+  "counterpartyRetired": {
+    "portfolio": "Afz1UwaeMBDCJzbm1aTXpvjVbDTo9r2Y76ae4MRnVbb1",
+    "withdrawnMicro": "53032292",
+    "retiredAt": "2026-11-30T19:52:32.806Z",
+    "rentLamports": 5608320
+  },
+  "userCrossPosition": {
+    "portfolio": "9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh",
+    "against": "ammVault",
+    "lpPortfolio": "FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ",
+    "legs": {
+      "BTC": "3000",
+      "ETH": "-100000"
+    },
+    "reopenedAt": "2026-11-30T19:52:44.920Z"
+  }
 }
