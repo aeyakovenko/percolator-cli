@@ -1,0 +1,18 @@
+arb replay on BTC: params base 9 reduce 9 maxSkew 1 crossBeta 1 => LP net floor 8 bps, trade fee 2 bps; 480s of the recording from 2026-11-30T18:54:22.054Z, jumps 60s:10bps 120s:-10bps 180s:20bps 240s:-20bps 300s:50bps 380s:-50bps; taker needs > fee + 0.5 bps
+  FILL t+180.1s BUY  100 @ $58364.063876 truth $58404.05 expected profit 4.8 bps [base 9+fee 2] feed gap 18.5 mark gap 17.8 bps, landed +1189 ms
+  FILL t+181.4s BUY  2000 @ $58614.673298 truth $58403.07 expected profit 0.7 bps [base 9+impact 1+quad 1+toxic 2+fee 2] feed gap 18.3 mark gap 17.7 bps, landed +1172 ms
+  FILL t+240.0s SELL 2000 @ $58344.316271 truth $58276.93 expected profit 9.6 bps [reduce] feed gap 20.6 mark gap 21.9 bps, landed +1605 ms
+  FILL t+300.1s BUY  2000 @ $58308.663176 truth $58527.46 expected profit 35.4 bps [base 9+impact 1+quad 1+fee 2] feed gap 50.3 mark gap 50.3 bps, landed +1169 ms
+  FILL t+304.4s BUY  2000 @ $58337.779656 truth $58530.49 expected profit 30.9 bps [base 9+impact 2+quad 3+toxic 2+fee 2] feed gap 51.3 mark gap 50.8 bps, landed +1152 ms
+  FILL t+380.1s SELL 2000 @ $58497.759087 truth $58245.30 expected profit 41.3 bps [reduce] feed gap 52.4 mark gap 54.0 bps, landed +674 ms
+  FILL t+380.8s SELL 2000 @ $58497.759087 truth $58243.95 expected profit 41.6 bps [reduce] feed gap 52.6 mark gap 54.2 bps, landed +1066 ms
+  FILL t+382.9s SELL 1900 @ $58489.380019 truth $58228.39 expected profit 42.8 bps [reduce] feed gap 53.9 mark gap 56.9 bps, landed +1159 ms
+
+SUMMARY BTC net floor 8 bps (base 9 reduce 9 maxSkew 1 crossBeta 1), 8.0 min replay with jumps 10/-10/20/-20/50/-50 bps:
+  quote vs truth (sampled 3141x at processed): mean ask - truth 18.68 bps, mean truth - bid 13.69 bps; feed - truth gap mean 1.22 max 53.9 bps; share of samples with gap > 2/4/6/8 bps: 10.63% / 3.22% / 1.46% / 1.05%; mean vol pad 2.45 bps, mean |mark - feed| 2.17 bps; feed stale (no quote) 0 samples
+  taker attempts 8, of which 1 lost the race to the keeper's write (excluded: a limit order would not have filled)
+  arb fills 7 (4 inventory-reducing), notional $700.94, taker profit after its fee +$2.330033
+  LP per-fill markout: vs truth at decision -$2.518047 (-35.9 bps), at landing -$2.547751 (-36.3 bps), 5 s later -$2.705248 (-38.6 bps)   [net of the $0.047826 open fees the LP pays]
+  LP on-chain value $841.465854 -> $840.966370 = -$0.499484 with the mark at the final truth $58215.43 (ending inventory 0); per day at this rate -$89.907120
+  conservation OK (@slot 528059287 V=$1852.935162 SPL=$1852.935162 C=$1681.121872 I=$168.276000 R=$2.092364 S=$0.000000 Rew=$1.444926); loop errors 4
+RESULT floor=8 fills=7 missed=1 notional=700.94 lp_markout_land=-2.547751 lp_onchain=-0.499484 arb_profit=2.330033 mean_half_spread=16.19 mean_vol_pad=2.45 max_feed_gap=53.9

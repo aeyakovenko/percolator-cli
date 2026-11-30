@@ -20,7 +20,10 @@
  *  reports writes/day and lamports/day.
  *  Env:    LEAN_SYMBOL (default BTC), LEAN_MANIFEST (default ~/percolator-cli/lean-mainnet-r4.json: fields market, percolator, oracleAuth, markets)
  *          ORACLE_KEYPAIR (default ~/.config/solana/lean-mainnet-r4-oracle.json), FUNDER_KEYPAIR (default ~/.config/solana/id.json)
- *          FEE_PAYER=oracle  -> the oracle key pays its own fee: 1 signature = 5000 lamports/push instead of 2 = 10000 (fund it first)
+ *          FEE_PAYER=oracle  -> the oracle key pays its own fee: 1 signature = 5000 lamports/push instead of 2 = 10000 (fund it first;
+ *                              below FEE_PAYER_MIN_SOL, default 0.03, the keeper falls back to the funder with an ALARM). With
+ *                              ORACLE_SOURCE=pyth it also pays the Pyth post + crank (2 txs x 1 signature) and fronts the scratch
+ *                              account's rent (~0.01 SOL, returned by the same push).
  *          LEAN_RPC_URL (default mainnet Helius, key read from ~/.helius; never printed)
  *          THRESHOLD_BPS=10 POLL_MS=2000 MIN_INTERVAL_MS=10000 MAX_PUSHES_PER_HOUR=120 HEARTBEAT_FRACTION=0.4 STATS_MS=300000
  *          AGREE_BPS=30 SINGLE_SOURCE_MAX_GAP_BPS=30 JUMP_BPS=50 MAX_MARK_GAP_BPS=1500 HOLD_DRIFT_BPS=100 MAX_HOLD_MS=600000
@@ -37,8 +40,31 @@
  *          key (before the rotation / after a rollback) the same Pyth-sourced price is pushed with UpdateOracle: the keeper
  *          follows the rotation without a restart. The AMM Custom feed writes continue either way (signed by ORACLE_KEYPAIR).
  *          PYTH_REUSE_BPS=2 PYTH_MAX_UPDATE_AGE_MS=8000 HERMES_URL
+ *  FEED_STREAM=1 (needs ORACLE_SOURCE=pyth): the AMM feed's FAST PATH. The price comes from the Hermes STREAM
+ *          (src/lean/pyth-stream.ts, ~1 update/s, sub-second) instead of the REST poll, and every streamed price that passes
+ *          the cross-check (|pyth - Coinbase/Kraken| <= FEED_DISAGREE_BPS, default = PYTH_DISAGREE_BPS; exchange readings at
+ *          most 10 s old; a jump > JUMP_BPS needs a second tick) is evaluated AT ONCE against the last written feed: a write
+ *          goes out with no RPC read in front of it (cached mark / slot / blockhash, no preflight). The poll loop stays as
+ *          it is and is the FALLBACK: when the stream is silent the REST endpoint feeds the same decisions at POLL_MS.
+ *          A streamed price that FAILS the cross-check (or is an unconfirmed jump) is not dropped: the feed is written with
+ *          that price AND a confidence band as wide as the disagreement (FEED_GUARD=0 turns this off). The vault adds the
+ *          band to both sides of its reference, so the quote covers both candidate prices instead of staying stale at
+ *          the old one for an informed taker; the first confirmed price removes the band.
+ *  FEED_BOOK_VOL=1: every MOVE write also books the move into the vault's realized-vol state (a permissionless OracleAmm
+ *          op 2 quote in the same transaction, no extra fee): the vol pad a taker pays is then the Hawkes sum of the last
+ *          ewmaDecaySlots' moves instead of the whole feed drift since the last fill. See FeedWriterOptions.book.
+ *  BUDGET_SOL_PER_DAY=<sol> turns on the BUDGET GOVERNOR (src/lean/spend-budget.ts): ONE hard budget per rolling 24 h
+ *          shared by every keeper using the same BUDGET_DIR (default ~/.cache/lean-keeper-budget/<program id>), covering
+ *          feed writes, heartbeats and mark pushes, measured from the transactions' actual fees. When spend runs ahead
+ *          the move triggers (FEED_MOVE_BPS and THRESHOLD_BPS) are multiplied by up to BUDGET_MAX_MULT (default 4); with
+ *          the budget exhausted only heartbeats / liveness pushes are sent (the feed is never left to expire).
+ *          BUDGET_BURST_FRAC=0.15, SOL_USD=71 (display only), SAFE_FEED_MOVE_BPS (ALARM above it; default net floor - 1).
  *  --spot-file: TEST HOOK. Replaces the real sources with a JSON file {"coinbase": 59500.1, "kraken": null, ...} re-read
- *          every poll. Refused with --live unless the RPC is devnet. */
+ *          every poll. Refused with --live unless the RPC is devnet.
+ *  --tick-file: TEST HOOK (devnet only with --live). Replays a recording of scripts/_r4-amm-tick-record.ts in real time
+ *          (scripts/_r4-replay-lib.ts; env REPLAY_T0, REPLAY_FROM_MS, REPLAY_JUMPS): the Pyth stream ticks drive the fast
+ *          path, the recorded Coinbase/Kraken REST readings the cross-check. Needs ORACLE_SOURCE=pyth and a market whose
+ *          oracleAuth is still the operator key (a replayed tick cannot be posted on-chain). */
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import * as os from "os";
@@ -47,7 +73,10 @@ import {
   QuoteKeeper, FeedWriter, DEFAULT_FEED_MOVE_BPS, DEFAULT_FEED_HEARTBEAT_FRACTION, DEFAULT_FEED_MAX_MOVES_PER_HOUR, maskSecrets, clampFeedToMark, coinbaseSource, krakenSource, backoffSource, assertDevnet, customFeedWrite, spotSanityBand, SPOT_PAIRS,
   DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, type SpotSource,
   pythCheckedSource, PythAdapterPusher, DEFAULT_PYTH_DISAGREE_BPS, DEFAULT_PYTH_SHARD_ID, type PythCheckedSource,
+  HermesStream, streamOrRestLatest, pythCrossCheck, SpendLedger, FeeSettler, DEFAULT_BUDGET_CONFIG, flatMarketWritesPerDay, LAMPORTS_PER_SIGNATURE, parseMarket,
+  type TickSource, type PythTick, type SourceReading,
 } from "../src/lean/index.js";
+import { Replay } from "./_r4-replay-lib.js";
 
 const HOME = process.env.HOME ?? os.homedir();
 const argv = process.argv.slice(2);
@@ -128,7 +157,19 @@ async function main() {
   const oraclePath = process.env.ORACLE_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-r4-oracle.json`;
   const funderPath = process.env.FUNDER_KEYPAIR ?? `${HOME}/.config/solana/id.json`;
   let oracle: Keypair | null = null, funder: Keypair | null = null;
-  if (live) { oracle = loadKp(oraclePath); funder = process.env.FEE_PAYER === "oracle" ? oracle : loadKp(funderPath); }
+  if (live) {
+    oracle = loadKp(oraclePath);
+    funder = process.env.FEE_PAYER === "oracle" ? oracle : loadKp(funderPath);
+    if (process.env.FEE_PAYER === "oracle") {
+      // an unfunded oracle key would fail every write (the AMM would close): fall back to the funder, loudly
+      const min = envNum("FEE_PAYER_MIN_SOL", 0.03, 0, 1_000);
+      const bal = await conn.getBalance(oracle.publicKey, "confirmed").catch(() => null);
+      if (bal === null || bal < min * 1e9) {
+        log(`ALARM FEE_PAYER=oracle but the oracle key ${oracle.publicKey.toBase58()} holds ${bal === null ? "?" : (bal / 1e9).toFixed(5)} SOL < ${min}: falling back to the FUNDER as fee payer (2 signatures per feed write). Fund the oracle key and restart.`);
+        funder = loadKp(funderPath);
+      } else log(`fee payer = the oracle key ${oracle.publicKey.toBase58()} (${(bal / 1e9).toFixed(5)} SOL)`);
+    }
+  }
   else { try { oracle = loadKp(oraclePath); } catch { /* dry run works without the key */ } }
   if (oracle && oracleAuth && oracle.publicKey.toBase58() !== oracleAuth) {
     throw new Error(`ORACLE_KEYPAIR pubkey ${oracle.publicKey.toBase58()} != manifest oracleAuth ${oracleAuth}`);
@@ -155,6 +196,21 @@ async function main() {
       ...(symbol === "BTC" ? {} : spotSanityBand(symbol)),   // per-symbol plausibility band (BTC keeps its historical defaults)
     },
   };
+  // ---- BUDGET GOVERNOR (opt-in): one hard lamport budget per rolling 24 h shared by all keepers of this deployment
+  const solUsd = envNum("SOL_USD", 71, 0.01, 1e6);
+  let ledger: SpendLedger | null = null, settler: FeeSettler | null = null;
+  if (process.env.BUDGET_SOL_PER_DAY) {
+    ledger = new SpendLedger({ dir: process.env.BUDGET_DIR ?? `${HOME}/.cache/lean-keeper-budget/${programId.toBase58()}`, id: symbol, memoryOnly: !live, log,
+      config: { budgetLamports: Math.round(envNum("BUDGET_SOL_PER_DAY", 0.14, 0.0001, 1_000) * 1e9), burstFrac: envNum("BUDGET_BURST_FRAC", DEFAULT_BUDGET_CONFIG.burstFrac, 0.01, 0.9), maxMult: envNum("BUDGET_MAX_MULT", DEFAULT_BUDGET_CONFIG.maxMult, 1, 100) } });
+    if (live) settler = new FeeSettler({ conn, ledger });
+  }
+  const governor = ledger ? () => { const b = ledger!.snapshot(); return { multiplier: b.multiplier, exhausted: b.exhausted }; } : undefined;
+  /** charge one SENT transaction (estimate now, measured fee once it is confirmed) */
+  const spent = (kind: string, sig: string, signatures: number, atMs: number) => {
+    if (!ledger) return;
+    ledger.charge(kind, signatures * LAMPORTS_PER_SIGNATURE, 1, atMs);
+    settler?.add(sig, kind, signatures * LAMPORTS_PER_SIGNATURE, atMs);
+  };
   // ---- ORACLE_SOURCE=pyth: real Pyth price through the oracle_adapter (see header)
   const oracleSource = (process.env.ORACLE_SOURCE ?? "").toLowerCase();
   if (oracleSource !== "" && oracleSource !== "exchanges" && oracleSource !== "pyth") throw new Error(`ORACLE_SOURCE must be unset, "exchanges" or "pyth", got "${process.env.ORACLE_SOURCE}"`);
@@ -167,7 +223,8 @@ async function main() {
     pusher = new PythAdapterPusher({ conn, payer: funder, adapterProgram: new PublicKey(mani.oracleAdapter), adapterCfg: new PublicKey(pythEntry.adapterCfg), percolator: programId, market,
       feedId: String(pythEntry.feedId), shardId: Number(mani.pythOracle.shardId ?? DEFAULT_PYTH_SHARD_ID), treasuryId: mani.pythOracle.treasuryId === undefined ? undefined : Number(mani.pythOracle.treasuryId),
       source: { latest: () => pythSrc?.latest() ?? null }, reuseBps: envNum("PYTH_REUSE_BPS", 2, 0, 100), maxUpdateAgeMs: envNum("PYTH_MAX_UPDATE_AGE_MS", 8_000, 500, 60_000),
-      confirmTimeoutMs: Math.max(12_000, cfg.confirmTimeoutMs), rpcTimeoutMs: cfg.rpcTimeoutMs, log });
+      confirmTimeoutMs: Math.max(12_000, cfg.confirmTimeoutMs), rpcTimeoutMs: cfg.rpcTimeoutMs, log,
+      onTx: (t) => spent("mark-pyth", t.sig, t.signatures, t.atMs) });
     const ac = await pusher.init();
     if (pythEntry.oracleAuthPda && pythEntry.oracleAuthPda !== pusher.authority.toBase58()) throw new Error(`manifest pythOracle.markets.${symbol}.oracleAuthPda ${pythEntry.oracleAuthPda} != derived ${pusher.authority.toBase58()}`);
     log(`ORACLE_SOURCE=pyth: feed ${String(pythEntry.feedId).slice(0, 12)}… price-feed account ${pusher.feedAccount.toBase58()} adapter cfg ${pythEntry.adapterCfg} (maxFeedAge ${ac.maxFeedAge}s, maxConf ${ac.maxConfBps} bps) PDA ${pusher.authority.toBase58()}`);
@@ -181,8 +238,15 @@ async function main() {
 
   const onError = (name: string, err: string, retryInMs: number) => log(`WARNING source ${name} failed: ${err} (retry in ${Math.round(retryInMs / 1000)}s)`);
   let sources: SpotSource[];
-  const spotFile = argOf("--spot-file");
-  if (spotFile) {
+  const spotFile = argOf("--spot-file"), tickFile = argOf("--tick-file");
+  let replay: Replay | null = null;
+  if (tickFile) {
+    if (live) await assertDevnet(conn); // replayed prices may only ever sign on devnet
+    if (!usePyth) throw new Error("--tick-file needs ORACLE_SOURCE=pyth");
+    replay = Replay.fromEnv(tickFile, symbol);
+    log(`WARNING TEST HOOK: prices are REPLAYED from ${tickFile} (recorded ${new Date(replay.rec()).toISOString()} onwards${replay.jumps.length ? `, jumps ${replay.jumps.map((j) => `${j.atSec}s:${j.bps}bps`).join(" ")}` : ""}), NOT live`);
+    sources = [replay.restSource("coinbase", "cb"), replay.restSource("kraken", "kr")];
+  } else if (spotFile) {
     if (live) await assertDevnet(conn); // scripted prices may only ever sign on devnet
     log(`WARNING TEST HOOK: spot prices come from ${spotFile}, NOT from the exchanges`);
     const read = (name: string) => backoffSource(name, async () => {
@@ -196,19 +260,46 @@ async function main() {
     sources = [coinbaseSource({ onError, minFetchMs, symbol }), krakenSource({ onError, minFetchMs, symbol })];
   }
 
+  // remember each exchange's newest reading: the fast path cross-checks streamed prices against them without a fetch
+  const lastEx: Record<string, SourceReading | null> = {};
+  sources = sources.map((x) => ({ name: x.name, read: async (n: number) => { const r = await x.read(n); lastEx[x.name] = r; return r; } }));
+  let tickSrc: TickSource | null = null, hermesStream: HermesStream | null = null, replayPyth: (TickSource & { stop(): void }) | null = null;
+  let streamLatest: ReturnType<typeof streamOrRestLatest> | null = null;
   if (usePyth) {
     let key: string | undefined;
     try { key = fs.readFileSync(process.env.PYTH_KEY_FILE ?? `${HOME}/.pyth`, "utf8").replace(/\s/g, "") || undefined; } catch { key = undefined; }
     if (!key) log("WARNING no Pyth key file (PYTH_KEY_FILE, default ~/.pyth): using the public Hermes endpoint without a key");
-    pythSrc = pythCheckedSource({ feedId: String(pythEntry.feedId), hermes: { apiKey: key, url: process.env.HERMES_URL, timeoutMs: cfg.rpcTimeoutMs }, exchanges: sources,
+    const fid = String(pythEntry.feedId).replace(/^0x/, "").toLowerCase();
+    let fetchLatest: Parameters<typeof pythCheckedSource>[0]["fetchLatest"];
+    if (replay) {
+      tickSrc = replayPyth = replay.pythSource(fid);
+      // a replayed tick as a (non-postable) Hermes answer: enough for the operator-key push path and the feed
+      fetchLatest = async () => {
+        const t = tickSrc!.fresh(fid, 5_000);
+        if (!t) throw new Error("hermes: no replayed tick in the last 5 s");
+        const feedId = Buffer.from(fid, "hex");
+        return { binary: Buffer.alloc(0), fetchedMs: t.recvMs, update: { vaa: Buffer.alloc(0), guardianSetIndex: 0, numSignatures: 0,
+          updates: [{ feedId, message: Buffer.alloc(0), proof: [], price: t.priceE6, conf: t.confE6, expo: -6, publishTime: BigInt(t.publishTime), prevPublishTime: BigInt(t.publishTime - 1), priceE6: t.priceE6, confE6: t.confE6 }] } };
+      };
+    } else if (process.env.FEED_STREAM === "1") {
+      hermesStream = new HermesStream({ feedIds: [fid], apiKey: key, url: process.env.HERMES_URL, silenceMs: envNum("STREAM_SILENCE_MS", 5_000, 1_000, 60_000), log });
+      hermesStream.start();
+      tickSrc = hermesStream;
+      fetchLatest = streamLatest = streamOrRestLatest(hermesStream, { maxStreamAgeMs: envNum("STREAM_MAX_AGE_MS", 3_000, 500, 30_000) });
+      log("FEED_STREAM=1: Hermes price stream is the primary source (REST fallback when it is silent)");
+    }
+    pythSrc = pythCheckedSource({ feedId: String(pythEntry.feedId), hermes: { apiKey: key, url: process.env.HERMES_URL, timeoutMs: cfg.rpcTimeoutMs }, exchanges: sources, fetchLatest,
       maxDisagreeBps: envNum("PYTH_DISAGREE_BPS", DEFAULT_PYTH_DISAGREE_BPS, 1, 1_000), maxConfBps: pusher!.cfg!.maxConfBps, minFetchMs: Math.min(1_000, cfg.pollMs), log });
     sources = [pythSrc];
   }
 
   const release = acquireLock(lockFile);
+  let pushedFeed: { price: bigint; slot: bigint } | null = null;
   const extraInstructions = feed && oracle
-    ? (p: { price: bigint; spot: bigint; slot: bigint }) => [customFeedWrite(feed.program, { feed: feed.account, authority: oracle!.publicKey,
-        price: clampFeedToMark(p.spot, p.price, feedMaxMoveBps, ammFloorBps), publishSlot: p.slot })]   // spot, kept inside the band around the PUSHED mark that preserves the AMM's minimum half-spread
+    ? (p: { price: bigint; spot: bigint; slot: bigint }) => {
+        pushedFeed = { price: clampFeedToMark(p.spot, p.price, feedMaxMoveBps, ammFloorBps), slot: p.slot };   // spot, kept inside the band around the PUSHED mark that preserves the AMM's minimum half-spread
+        return [customFeedWrite(feed.program, { feed: feed.account, authority: oracle!.publicKey, price: pushedFeed.price, publishSlot: p.slot })];
+      }
     : undefined;
   // FEED-ONLY writer (move / heartbeat triggered) for the AMM feed between oracle pushes
   let feedWriter: FeedWriter | null = null;
@@ -219,17 +310,79 @@ async function main() {
     else {
       feedWriter = new FeedWriter({ conn, feedProgram: feed.program, feed: feed.account, authority: oracle, payer: funder ?? oracle, maxFeedAge, floorBps: ammFloorBps, live,
         moveBps: envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000), heartbeatFraction: envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95),
-        maxMovesPerHour: envNum("FEED_MAX_MOVES_PER_HOUR", DEFAULT_FEED_MAX_MOVES_PER_HOUR, 1, 100_000), log });
-      log(`feed-only writes ON: move >= ${envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000)} bps, heartbeat at ${Math.round(envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95) * 100)}% of maxFeedAge ${maxFeedAge} slots`);
+        // with the budget governor the spend is capped by the budget, not by a per-hour count
+        maxMovesPerHour: envNum("FEED_MAX_MOVES_PER_HOUR", ledger ? 100_000 : DEFAULT_FEED_MAX_MOVES_PER_HOUR, 1, 100_000), log,
+        book: process.env.FEED_BOOK_VOL === "1" && mani.ammVault?.ctx && (slotCfg?.marketId ?? entry.marketId) !== undefined
+          ? { matcherProgram: new PublicKey(mani.ammVault.matcherProgram), ctx: new PublicKey(mani.ammVault.ctx), lpPortfolio: new PublicKey(mani.ammVault.lpPortfolio), marketId: BigInt(slotCfg?.marketId ?? entry.marketId) } : undefined,
+        governor, onSent: (t) => spent(`feed-${t.reason}`, t.sig, t.lamports / LAMPORTS_PER_SIGNATURE, t.atMs),
+        safeMoveBps: process.env.SAFE_FEED_MOVE_BPS ? envNum("SAFE_FEED_MOVE_BPS", 0, 0.01, 1_000) : mani.ammVault?.minHalfSpreadBps !== undefined ? Math.max(envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000), Number(mani.ammVault.minHalfSpreadBps) - 1) : undefined });
+      log(`feed-only writes ON: move >= ${envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000)} bps, heartbeat at ${Math.round(envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95) * 100)}% of maxFeedAge ${maxFeedAge} slots, fee payer ${funder && oracle && funder.publicKey.equals(oracle.publicKey) ? "= the oracle key (1 signature / write)" : "= the funder (2 signatures / write)"}`);
+      if (process.env.FEED_BOOK_VOL === "1") log(mani.ammVault?.ctx && (slotCfg?.marketId ?? entry.marketId) !== undefined
+        ? `vol booking ON: every move write carries an OracleAmm quote (ctx ${mani.ammVault.ctx}, market id ${slotCfg?.marketId ?? entry.marketId}, LP ${mani.ammVault.lpPortfolio})`
+        : "WARNING FEED_BOOK_VOL=1 but the manifest has no ammVault ctx / market id for this market: vol booking is OFF");
+      if (ledger) {
+        // MANDATORY spend of this keeper (reserved before any move write): feed heartbeats of a flat market + mark liveness pushes
+        const hb = flatMarketWritesPerDay(Number(maxFeedAge), envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95)) * LAMPORTS_PER_SIGNATURE * (funder && oracle && !funder.publicKey.equals(oracle.publicKey) ? 2 : 1);
+        let liveness = 0;
+        try { const mk = parseMarket(Buffer.from((await conn.getAccountInfo(market, "confirmed"))!.data)); liveness = (86_400_000 / (Math.max(1, Number(mk.maxStaleness) * cfg.heartbeatFraction) * 400)) * 3 * LAMPORTS_PER_SIGNATURE; } catch { /* reserve the heartbeats only */ }
+        ledger.setMandatory(Math.round(hb + liveness));
+        log(`budget governor ON: ${ledger.line(solUsd)}; mandatory (heartbeats + liveness) ${((hb + liveness) / 1e9).toFixed(5)} SOL/day for this keeper`);
+      }
     }
   }
+  // ---- FAST PATH: every streamed Pyth price is cross-checked against the exchanges' newest readings and evaluated at once
+  const fastStats = { ticks: 0, rejected: 0, jumpHeld: 0 };
+  if (tickSrc && feedWriter && pusher) {
+    const fw = feedWriter, maxConfBps = pusher.cfg!.maxConfBps;
+    const disagree = envNum("FEED_DISAGREE_BPS", envNum("PYTH_DISAGREE_BPS", DEFAULT_PYTH_DISAGREE_BPS, 1, 1_000), 1, 1_000);
+    let fastLast: number | null = null, fastPending: number | null = null, lastRejectLog = 0;
+    const guardOn = process.env.FEED_GUARD !== "0";
+    const bpsOf = (a: number, b: number) => (Math.abs(a - b) / b) * 1e4;
+    tickSrc.onTick((t: PythTick) => {
+      fastStats.ticks++;
+      const now = Date.now();
+      const exchanges: Record<string, number | null> = {};
+      for (const [n, r] of Object.entries(lastEx)) exchanges[n] = r && now - r.fetchedMs <= 10_000 ? r.price : null;
+      const check = pythCrossCheck({ priceE6: t.priceE6, confE6: t.confE6, publishTime: BigInt(t.publishTime), nowMs: now, exchanges, maxDisagreeBps: disagree, maxConfBps });
+      const p = Number(t.priceE6) / 1e6;
+      /** GUARD write: the price cannot be confirmed -> feed = this price WITH a confidence band of `devBps` (the vault
+       *  widens both sides by it), instead of leaving the old price on-chain for an informed taker to pick off */
+      const guardWrite = (devBps: number) => { if (guardOn) void fw.onPrice({ price: t.priceE6, recvMs: t.recvMs, conf: BigInt(Math.ceil((p * devBps / 1e4) * 1e6)) }); };
+      if (!check.ok) {
+        fastStats.rejected++;
+        if (now - lastRejectLog >= 30_000) { lastRejectLog = now; log(`ALARM feed fast path: streamed price NOT CONFIRMED (${check.reason}); ${fastStats.rejected}/${fastStats.ticks} ticks so far`); }
+        // only a DISAGREEMENT is guarded (both prices are known); a stale / unusable Pyth update or no exchange at all is not written
+        if (/DISAGREE/.test(check.reason) && Number.isFinite(check.maxDevBps)) guardWrite(check.maxDevBps);
+        return;
+      }
+      if (fastLast !== null && bpsOf(p, fastLast) > cfg.guard.jumpBps) {
+        // same rule as the SpotGuard: a jump needs a second tick that agrees with it
+        if (fastPending === null || bpsOf(p, fastPending) > cfg.guard.agreeBps) { fastPending = p; fastStats.jumpHeld++; guardWrite(bpsOf(p, fastLast)); return; }
+      }
+      fastPending = null; fastLast = p;
+      void fw.onPrice({ price: t.priceE6, recvMs: t.recvMs });
+    });
+    setInterval(() => fw.warm(), 10_000).unref();
+    fw.warm();
+    log(`feed FAST PATH ON: streamed prices are written on a >= ${envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000)} bps move without waiting for the poll (cross-check <= ${disagree} bps vs the exchanges)`);
+  }
   let lastFeedStats = Date.now();
+  const extraStats = () => {
+    if (live && funder) void conn.getBalance(funder.publicKey, "confirmed").then((bal) => {
+      const perDay = ledger ? ledger.cfg.budgetLamports : 0.14e9, days = bal / perDay;
+      log(`${days < 2 ? "ALARM " : ""}heartbeat: fee payer ${funder!.publicKey.toBase58().slice(0, 8)}… balance ${(bal / 1e9).toFixed(5)} SOL = ${days.toFixed(1)} days of the ${(perDay / 1e9).toFixed(2)} SOL/day budget${days < 2 ? " — TOP IT UP (writes fail and the AMM closes when it runs dry)" : ""}`);
+    }).catch(() => undefined);
+    if (ledger) log(`heartbeat: ${ledger.line(solUsd)}${settler ? `; ${settler.line()}` : ""}`);
+    if (tickSrc) log(`heartbeat: price stream ${JSON.stringify(tickSrc.stats)}${streamLatest ? ` served stream ${streamLatest.stats.stream} / REST fallback ${streamLatest.stats.rest}` : ""}; fast path ${JSON.stringify(fastStats)}`);
+  };
   const afterTick = feedWriter ? async (i: any) => {
+    if (i.pushed && pushedFeed) feedWriter!.notePushedFeed(pushedFeed.price, pushedFeed.slot);
     await feedWriter!.afterTick(i);
-    if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); log(`heartbeat: ${feedWriter!.costLine()}`); if (pusher) log(`heartbeat: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`); }
+    if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); log(`heartbeat: ${feedWriter!.costLine()}`); if (pusher) log(`heartbeat: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`); extraStats(); ledger?.flush(true); }
   } : undefined;
   if (pusher && live) await pusher.sweep().catch((e) => log(`WARNING could not sweep the Pyth scratch account: ${String((e as Error)?.message ?? e).slice(0, 160)}`));
-  const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, afterTick, adapter: pusher ?? undefined, config: cfg, log });
+  const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, afterTick, adapter: pusher ?? undefined, config: cfg, log,
+    governor, onTx: (t) => spent("mark-oracle", t.sig, t.signatures, t.atMs) });
   const ac = new AbortController();
   let lastHealthWrite = 0, lastCode = -1;
   const writeHealth = (force = false) => {
@@ -255,7 +408,11 @@ async function main() {
   try {
     await keeper.run(ac.signal, () => writeHealth());
   } finally {
+    hermesStream?.stop(); replayPyth?.stop();
     if (feedWriter) log(`final: ${feedWriter.costLine()}`);
+    if (settler) await settler.drain(envNum("SETTLE_DRAIN_MS", 20_000, 0, 600_000)).catch(() => undefined);
+    if (ledger) { ledger.flush(true); log(`final: ${ledger.line(solUsd)}${settler ? `; ${settler.line()}` : ""}`); }
+    if (tickSrc) log(`final: price stream ${JSON.stringify(tickSrc.stats)}${streamLatest ? ` served stream ${streamLatest.stats.stream} / REST fallback ${streamLatest.stats.rest}` : ""}; fast path ${JSON.stringify(fastStats)}`);
     if (pusher) {
       log(`final: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`);
       if (live) await pusher.sweep().catch(() => undefined);
