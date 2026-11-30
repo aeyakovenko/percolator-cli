@@ -1,0 +1,46 @@
+LIVE round-4 SCALE on devnet; manifest <scratch>/scale-mirror3/manifest.json; total $4206.900000 = 5 x $841.380000; user cross position -> AMM vault
+  matcher AL5BwJybkH4BGBcZajmcxq4ZBhgJjNDmqUy5sGf4msPU = b8cca72; ctx 2MB2AgjEUaXBJTNhQDDLwTM7iZNs4qZsJePNJmam8pop globals: base 13 reduce 13 maxSkew 3 crossBeta 3 impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150 paused false
+  BTC: mark $58084.492500 vs spot $58082.190000 (0 bps), oracle age 24/9000 slots, im 1000 mm 600 fee 2 maxMove 100 bps, OI 0.0009
+  ETH: mark $1623.050000 vs spot $1623.770000 (4 bps), oracle age 157/9000 slots, im 1000 mm 600 fee 2 maxMove 100 bps, OI 0
+  user Dq8J98t3khyvKUcmUhKQHdZhD49AZ6RpTh9pbfpVmjgR: flat, value $84.056420 (IM $0.000000)
+  AMM LP FMNUbL4Ge74NFcvvqbVA3ueMTcKJGeVt7UMbb8PJoRek: long 0.0008 @id 1, value $86.955075
+  counterparty 6DqYm8GmEJHUr5yokjUoJp8VuiKkB7kqDXndQAHHSpfP: flat, value $0.000000
+  funder net exposure now (user + counterparty + AMM LP): BTC 0.0008, ETH 0 (= minus the third-party positions the LP is filled against)
+
+  AMM CAPS for an LP of $841.380000 (maxUtilBps 20000 over 2 markets => utilization cap $841.380000 notional per market; IM 1000 bps):
+    BTC: maxInv 13700 -> 13700 (0.0137 BTC = $795.757547 at $58084.492500; util cap = 0.014485 BTC), maxFill 2000 -> 2000 (0.002 BTC = $116.168985)
+       user leg 0.003 (0.003 to open) -> LP inventory 0.0008 -> -0.0022; hunter headroom on that side 0.0115 BTC, on the other 0.0159 BTC; user opens in <= 3 fills
+    ETH: maxInv 492000 -> 492000 (0.492 ETH = $798.894840 at $1623.770000; util cap = 0.518164 ETH), maxFill 50000 -> 50000 (0.05 ETH = $81.188500)
+       user leg -0.1 (-0.1 to open) -> LP inventory 0 -> 0.1; hunter headroom on that side 0.392 ETH, on the other 0.592 ETH; user opens in <= 2 fills
+    LP at BOTH caps: IM $159.465238 vs equity $841.380000 (19.0%: the LP stays far above IM/MM; the #126 IM check binds the spread PAYER = the taker, per fill)
+
+  BUDGET  total $4206.900000 = 5 x $841.380000
+  target                 current        target       deposit  status
+  btcInsurance         84.138000    841.380000    757.242000  to fund
+  ethInsurance         84.138000    841.380000    757.242000  to fund
+  vaultPortfolio       84.138000    841.380000    757.242000  to fund
+  userCross            84.056420    841.380000    757.323580  to fund
+  ammLp                86.955075    841.380000    754.424925  to fund
+  deposits $3783.474505 + smoke taker float $30.000000 (returned) + buffer $10.000000 (user re-open spread/fees, mark drift) = wallet USDC REQUIRED $3823.474505; wallet has $4530.530476
+  (not counted: ~$0.000000 comes BACK to the wallet in step 2 when the counterparty is closed)
+
+[1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only) (@slot 528056875 V=$468.403532 SPL=$468.403532 C=$299.875115 I=$168.276000 R=$0.048692 S=$0.000000 Rew=$0.203725)
+  OK   ctx caps: BTC maxInv 13700 maxFill 2000, ETH maxInv 492000 maxFill 50000
+  -> already at the chosen caps
+  OK   conservation V==SPL==C+I+R+S+Rew after 1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only) (@slot 528056875 V=$468.403532 SPL=$468.403532 C=$299.875115 I=$168.276000 R=$0.048692 S=$0.000000 Rew=$0.203725)
+
+[2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed]
+  OK   conservation V==SPL==C+I+R+S+Rew before 2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed (@slot 528056875 V=$468.403532 SPL=$468.403532 C=$299.875115 I=$168.276000 R=$0.048692 S=$0.000000 Rew=$0.203725)
+    tx CloseAccount counterparty: 4m8G8VK49wJ24nTgKF8X…
+  OK   counterparty 6DqYm8Gm… withdrew ALL $0.000000 to the funder and closed the account (0.0028428 SOL rent back)
+  -> counterparty retired (+$0.000000, +0.0028428 SOL)
+  OK   conservation V==SPL==C+I+R+S+Rew after 2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed (@slot 528056879 V=$468.403532 SPL=$468.403532 C=$299.875115 I=$168.276000 R=$0.048692 S=$0.000000 Rew=$0.203725)
+
+[3 fund: insurance x2 + vault portfolio (exact), user + AMM LP (target - reserve)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 3 fund: insurance x2 + vault portfolio (exact), user + AMM LP (target - reserve) (@slot 528056879 V=$468.403532 SPL=$468.403532 C=$299.875115 I=$168.276000 R=$0.048692 S=$0.000000 Rew=$0.203725)
+    tx deposit $757.242000 -> BTC insurance: 2AW3EJ8k5n19vDLHJ5gz…
+    tx deposit $757.242000 -> ETH insurance: 2hQqxavyTgAb3yJPAAgo…
+    tx deposit $757.242000 -> vaultPortfolio: 5A3kYfdZzD1x211iEDTP…
+    tx deposit $752.323580 -> userCross: 3i8jatueMJ46t45J2jV4…
+    SIMULATED CRASH after setup transaction #5 (SCALE_TEST_CRASH_AFTER_TX)

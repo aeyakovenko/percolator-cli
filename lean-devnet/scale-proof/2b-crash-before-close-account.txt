@@ -1,0 +1,42 @@
+LIVE round-4 SCALE on devnet; manifest <scratch>/scale-mirror3/manifest.json; total $4206.900000 = 5 x $841.380000; user cross position -> AMM vault
+  matcher AL5BwJybkH4BGBcZajmcxq4ZBhgJjNDmqUy5sGf4msPU = b8cca72; ctx 2MB2AgjEUaXBJTNhQDDLwTM7iZNs4qZsJePNJmam8pop globals: base 13 reduce 13 maxSkew 3 crossBeta 3 impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150 paused false
+  BTC: mark $58026.402500 vs spot $58072.162500 (7 bps), oracle age 1520/9000 slots, im 1000 mm 600 fee 2 maxMove 100 bps, OI 0.0009
+  ETH: mark $1623.050000 vs spot $1623.527500 (2 bps), oracle age 123/9000 slots, im 1000 mm 600 fee 2 maxMove 100 bps, OI 0.1
+  user Dq8J98t3khyvKUcmUhKQHdZhD49AZ6RpTh9pbfpVmjgR: short 0.1 @id 3, value $84.056420 (IM $16.230500)
+  AMM LP FMNUbL4Ge74NFcvvqbVA3ueMTcKJGeVt7UMbb8PJoRek: long 0.0008 @id 1, value $86.908702
+  counterparty 6DqYm8GmEJHUr5yokjUoJp8VuiKkB7kqDXndQAHHSpfP: long 0.1 @id 3, value $50.525456
+  funder net exposure now (user + counterparty + AMM LP): BTC 0.0008, ETH 0 (= minus the third-party positions the LP is filled against)
+
+  AMM CAPS for an LP of $841.380000 (maxUtilBps 20000 over 2 markets => utilization cap $841.380000 notional per market; IM 1000 bps):
+    BTC: maxInv 13700 -> 13700 (0.0137 BTC = $795.588626 at $58072.162500; util cap = 0.014488 BTC), maxFill 2000 -> 2000 (0.002 BTC = $116.144325)
+       user leg 0.003 (0.003 to open) -> LP inventory 0.0008 -> -0.0022; hunter headroom on that side 0.0115 BTC, on the other 0.0159 BTC; user opens in <= 3 fills
+    ETH: maxInv 492000 -> 492000 (0.492 ETH = $798.775530 at $1623.527500; util cap = 0.518241 ETH), maxFill 50000 -> 50000 (0.05 ETH = $81.176375)
+       user leg -0.1 (-0.1 to open) -> LP inventory 0 -> 0.1; hunter headroom on that side 0.392 ETH, on the other 0.592 ETH; user opens in <= 2 fills
+    LP at BOTH caps: IM $159.436415 vs equity $841.380000 (18.9%: the LP stays far above IM/MM; the #126 IM check binds the spread PAYER = the taker, per fill)
+
+  BUDGET  total $4206.900000 = 5 x $841.380000
+  target                 current        target       deposit  status
+  btcInsurance         84.138000    841.380000    757.242000  to fund
+  ethInsurance         84.138000    841.380000    757.242000  to fund
+  vaultPortfolio       84.138000    841.380000    757.242000  to fund
+  userCross            84.056420    841.380000    757.323580  to fund
+  ammLp                86.908702    841.380000    754.471298  to fund
+  deposits $3783.520878 + smoke taker float $30.000000 (returned) + buffer $10.000000 (user re-open spread/fees, mark drift) = wallet USDC REQUIRED $3823.520878; wallet has $4480.005020
+  (not counted: ~$50.525456 comes BACK to the wallet in step 2 when the counterparty is closed)
+
+[1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only) (@slot 528056839 V=$518.928988 SPL=$518.928988 C=$350.325307 I=$168.276000 R=$0.123956 S=$0.000000 Rew=$0.203725)
+  OK   ctx caps: BTC maxInv 13700 maxFill 2000, ETH maxInv 492000 maxFill 50000
+  -> already at the chosen caps
+  OK   conservation V==SPL==C+I+R+S+Rew after 1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only) (@slot 528056839 V=$518.928988 SPL=$518.928988 C=$350.325307 I=$168.276000 R=$0.123956 S=$0.000000 Rew=$0.203725)
+
+[2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed]
+  OK   conservation V==SPL==C+I+R+S+Rew before 2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed (@slot 528056839 V=$518.928988 SPL=$518.928988 C=$350.325307 I=$168.276000 R=$0.123956 S=$0.000000 Rew=$0.203725)
+    tx refresh Dq8J98…: 5rcvhqjF6CZo1f1LntYs…
+    tx Trade CLOSE 0.1 ETH user<->counterparty: 4FNe8id2FEBY2CiCV4b4…
+  OK   ETH: closed 0.1 between the user and the counterparty at the mark $1623.050000 (user leg -0.1 -> 0)
+  OK   ETH: the close cost the user nothing (value $84.056420 -> $84.056420: no fee, zero spread)
+    tx settle 3 open legs on market 7E3unU…: 59vFLTj2kyDC7fdcYyWj…
+    tx realize counterparty flat legs: ptArAvSrEszeXgKzaxeV…
+    tx withdraw ALL $50.525456 from the counterparty: 3oZuLGhnujki5zHNu7uN…
+    SIMULATED CRASH after setup transaction #2 (SCALE_TEST_CRASH_AFTER_TX)

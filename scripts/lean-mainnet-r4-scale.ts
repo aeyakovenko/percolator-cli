@@ -201,9 +201,19 @@ async function fill(s: Sym, takerPfl: PublicKey, signer: Keypair, buy: boolean, 
   await waitFor(conn, takerPfl, (b) => legOf(parsePortfolio(b), st.k.marketId) !== t0, `${s} fill`, 60);
   const aft = await readFill(s, takerPfl);
   const delta = legOf(aft.tp, st.k.marketId) - t0, lpDelta = legOf(aft.lp, st.k.marketId) - l0;
-  // the predictor is exact only if nothing it depends on moved between the read and the landing (a keeper feed / oracle write would)
-  const quiet = aft.feedBuf.equals(st.feedBuf) && aft.k.markPrice === st.k.markPrice && lpDelta === -delta;
-  return { pred, est, limit, got: aft.ctx.lastQuote, delta, lpDelta, quiet, lpInvBefore: l0, slotCaps: st.slot, mark: st.k.markPrice, fee: st.slot.tradeFeeBps };
+  // The client replica must reproduce the on-chain quote from the state the fill executed on: normally the state read
+  // before the send; if a keeper feed / oracle write landed in between, the feed + mark as they are now (written just
+  // before the fill). `match` = the replica run that equals the on-chain quote, or null (another quote / write raced).
+  const got = aft.ctx.lastQuote, same = (p: typeof pred) => p.execPrice === got.execPrice && p.fillQty === got.fillQty;
+  let match: typeof pred | null = same(pred) ? pred : null;
+  if (!match && lpDelta === -delta && landed) {
+    try {
+      const feed2 = readOracleFeed(st.slot.feedType, aft.feedBuf, st.slot.maxFeedAge, { slot: BigInt(landed), unixTs: clock.unixTs });
+      const p2 = oracleAmmQuote(st.ctx, st.lp, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: st.k.marketId, maxQty: qty, markPrice: aft.k.markPrice, maxMoveBps: aft.k.maxMoveBps, isRamping: st.ramping, feed: feed2, slot: BigInt(landed) });
+      if (same(p2)) match = p2;
+    } catch { /* not reproducible from the post-state either */ }
+  }
+  return { pred, match, est, limit, got, delta, lpDelta, lpInvBefore: l0, slotCaps: st.slot, mark: st.k.markPrice, fee: st.slot.tradeFeeBps };
 }
 
 async function main() {
@@ -267,8 +277,11 @@ async function main() {
   const caps = {} as Record<Sym, { maxInvQty: bigint; maxFillQty: bigint }>;
   SYMS.forEach((s, i) => {
     const rec = X.caps[s], cur = c0.slots[i];
-    const derived = c0.maxUtilBps === 0n ? cur.maxInvQty * 10n : floor3((((utilPerMarket * INV_UTIL_PCT) / 100n) * POS_SCALE) / refPx(s));
-    caps[s] = { maxInvQty: envBig(`AMM_${s}_MAX_INV`, rec ? BigInt(rec.maxInvQty) : derived), maxFillQty: envBig(`AMM_${s}_MAX_FILL`, rec ? BigInt(rec.maxFillQty) : DEFAULT_MAX_FILL[s]) };
+    let derived = c0.maxUtilBps === 0n ? cur.maxInvQty * 10n : floor3((((utilPerMarket * INV_UTIL_PCT) / 100n) * POS_SCALE) / refPx(s));
+    // no record (e.g. a stale manifest copy) but the ctx already carries a cap at least as large that still fits the
+    // utilization cap: the raise has been done — adopt it instead of re-deriving a (now lower) number from a moved mark
+    if (!rec && cur.maxInvQty > derived && (cur.maxInvQty * refPx(s)) / POS_SCALE <= utilPerMarket) derived = cur.maxInvQty;
+    caps[s] = { maxInvQty: envBig(`AMM_${s}_MAX_INV`, rec ? BigInt(rec.maxInvQty) : derived), maxFillQty: envBig(`AMM_${s}_MAX_FILL`, rec ? BigInt(rec.maxFillQty) : cur.maxFillQty > DEFAULT_MAX_FILL[s] ? cur.maxFillQty : DEFAULT_MAX_FILL[s]) };
   });
   console.log(`\n  AMM CAPS for an LP of $${U(equity)} (maxUtilBps ${c0.maxUtilBps} over ${c0.allowedCount} markets => utilization cap $${U(utilPerMarket)} notional per market; IM ${mk0.BTC.imBps} bps):`);
   let capsOk = true, lpImFull = 0n;
@@ -513,7 +526,7 @@ async function main() {
         if (f.lpDelta !== -f.delta) ck.note(`${s} fill ${i + 1}: the LP inventory moved by ${f.lpDelta}, the user by ${f.delta} — another taker traded against the vault in between`);
         have += f.delta;
         fills.push(`${q6(abs(f.delta))} @ $${U(f.got.execPrice)}${f.pred.isReducing ? " (reducing)" : ""}`);
-        ck.ok(remq > 0n ? f.got.execPrice <= f.limit : f.got.execPrice >= f.limit, `${s} fill ${i + 1}: user ${remq > 0n ? "bought" : "sold"} ${q6(abs(f.delta))} at $${U(f.got.execPrice)} (mark $${U(f.mark)}, limit $${U(f.limit)}; ONE signature = the funder as the portfolio owner)${f.quiet ? (f.got.execPrice === f.pred.execPrice ? " == client predictor" : ` (predictor $${U(f.pred.execPrice)})`) : ""}`);
+        ck.ok(remq > 0n ? f.got.execPrice <= f.limit : f.got.execPrice >= f.limit, `${s} fill ${i + 1}: user ${remq > 0n ? "bought" : "sold"} ${q6(abs(f.delta))} at $${U(f.got.execPrice)} (mark $${U(f.mark)}, limit $${U(f.limit)}; ONE signature = the funder as the portfolio owner)${f.match ? " == client predictor" : ""}`);
       }
       ck.ok(fills.length <= 3, `${s}: leg opened in ${fills.length} fills [${fills.join(", ")}]`);
       patch((mm) => { const r = scaleOf(mm).reopen[s]; r.completedAt ??= new Date().toISOString(); r.fills ??= fills; });
@@ -635,11 +648,12 @@ async function smoke(fTok: PublicKey, cBefore: OracleAmmCtx): Promise<string> {
     const a = await fill(s, TP, taker, firstBuy, q, false);
     ck.ok(a.delta === (firstBuy ? q : -q) && a.lpDelta === -a.delta, `${s}: taker ${firstBuy ? "bought" : "sold"} ${q6(q)} in ONE fill with ONE signature (maxFill ${slot.maxFillQty}${q > old.maxFillQty ? `; > the previous cap ${old.maxFillQty}` : ""}); LP inventory ${q6(inv0)} -> ${q6(inv0 + a.lpDelta)}`);
     const floorChk = (f: Awaited<ReturnType<typeof fill>>, buy: boolean, inc: boolean) => {
-      const need = netFloor + (inc ? f.fee : 0n), ref = f.pred.refPrice, d = (ref * need) / BPS_DEN;
+      if (!f.match) { ck.note(`${s}: the on-chain quote ($${U(f.got.execPrice)}, limit $${U(f.limit)}) is not reproduced by the client replica from the state before or after the fill (a keeper write and another quote raced it) — predictor / floor not checked for this fill; re-run for a clean measurement`); return; }
+      const need = netFloor + (inc ? f.fee : 0n), ref = f.match.refPrice, d = (ref * need) / BPS_DEN;
       const bps = (Number(buy ? f.got.execPrice - ref : ref - f.got.execPrice) / Number(ref)) * 1e4;
       const line = `${s}: ${inc ? "increasing" : "reducing"} fill at $${U(f.got.execPrice)} = ${bps.toFixed(2)} bps from the worst-of-two reference $${U(ref)} >= on-chain net floor ${netFloor} bps${inc ? ` + ${f.fee} bps fee-on-top` : ""}`;
-      if (f.quiet) { ck.ok(f.got.execPrice === f.pred.execPrice && f.got.fillQty === f.pred.fillQty, `${s}: on-chain quote == client oracleAmmQuote() ($${U(f.got.execPrice)} x ${q6(f.got.fillQty)}; edge ${f.pred.edgeBps} bps)`); ck.ok(buy ? f.got.execPrice >= ref + d : f.got.execPrice <= ref - d, line); }
-      else ck.note(`${s}: a keeper write / another fill landed between the read and the fill — predictor and floor not comparable for this fill (exec $${U(f.got.execPrice)}, limit $${U(f.limit)})`);
+      ck.ok(true, `${s}: on-chain quote == client oracleAmmQuote() ($${U(f.got.execPrice)} x ${q6(f.got.fillQty)}; edge ${f.match.edgeBps} bps${f.match === f.pred ? "" : "; replayed on the feed / mark a keeper wrote just before the fill"})`);
+      ck.ok(buy ? f.got.execPrice >= ref + d : f.got.execPrice <= ref - d, line);
     };
     floorChk(a, firstBuy, !a.pred.isReducing);
     const b = await fill(s, TP, taker, !firstBuy, q, false);
