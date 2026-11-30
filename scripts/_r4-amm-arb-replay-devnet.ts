@@ -75,9 +75,25 @@ async function taker(depositUsd: bigint) {
   }
   return { kp, TP: new PublicKey(fs.readFileSync(pp, "utf8").trim()) };
 }
+let lastSig = "";
 async function trade(t: { kp: Keypair; TP: PublicKey }, buy: boolean, qty: bigint): Promise<bigint> {
   const ixs = await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: t.TP, taker: t.kp.publicKey, lpPortfolio: LP, matcherProgram: AMM, matcherCtx: CTX, leg: { market: MKT, mode: TRADE_MODE.NETTED, takerIsLong: buy, maxQty: qty } });
-  return landedSlot(await send(ixs, [t.kp]));
+  lastSig = await send(ixs, [t.kp]);
+  return landedSlot(lastSig);
+}
+/** the fill as the core logged it (trade event: tag 2, (marketId << 8 | mode), qty, execPrice, mark) — the ctx's quote slot
+ *  cannot be used: the keeper's vol-booking quotes overwrite it */
+async function fillOf(sig: string): Promise<{ qty: bigint; exec: bigint } | null> {
+  for (let i = 0; i < 12; i++) {
+    const tx = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }).catch(() => null);
+    for (const l of tx?.meta?.logMessages ?? []) {
+      const mm = /^Program log: 0x2, (0x[0-9a-f]+), (0x[0-9a-f]+), (0x[0-9a-f]+), (0x[0-9a-f]+)$/.exec(l);
+      if (mm && BigInt(mm[1]) >> 8n === ID) return { qty: BigInt(mm[2]), exec: BigInt(mm[3]) };
+    }
+    if (tx) return null;
+    await sleep(400);
+  }
+  return null;
 }
 async function setFresh(px: bigint, withMark: boolean) {
   const slot = BigInt(await conn.getSlot("confirmed"));
@@ -162,10 +178,10 @@ async function flatten(t: { kp: Keypair; TP: PublicKey }) {
         const landMs = Date.now();
         let post = await read("confirmed");
         for (let i = 0; i < 20 && (post.at < at || legOf(post.lp, ID) === before); i++) { await sleep(200); post = await read("confirmed"); }
-        const lq = post.ctx.lastQuote;
+        const lq = (await fillOf(lastSig)) ?? { qty: post.ctx.lastQuote.fillQty, exec: post.ctx.lastQuote.execPrice };
         const truthLand = replay.truth(landMs) ?? truth;
         const pred = oracleAmmQuote(s.ctx, s.lp, { mode: TRADE_MODE.NETTED, takerIsLong: best.buy, marketId: ID, maxQty: s.slot.maxFillQty, markPrice: s.mk.markPrice, maxMoveBps: s.mk.maxMoveBps, feed: s.feed, slot: at });
-        const rec: FillRec = { atMs: sendMs, buy: best.buy, qty: lq.fillQty, exec: lq.execPrice, truthSend: truth, truthLand, truth5: null, edge: pred.edgeBps, reducing: pred.isReducing, landMs: landMs - sendMs, feedGapBps: feedGap, markGapBps: markGap,
+        const rec: FillRec = { atMs: sendMs, buy: best.buy, qty: lq.qty, exec: lq.exec, truthSend: truth, truthLand, truth5: null, edge: pred.edgeBps, reducing: pred.isReducing, landMs: landMs - sendMs, feedGapBps: feedGap, markGapBps: markGap,
           parts: Object.entries(pred.parts).filter(([, v]) => v > 0n).map(([n, v]) => `${n} ${v}`).join("+") || (pred.isReducing ? "reduce" : "0") };
         fills.push(rec);
         setTimeout(() => { rec.truth5 = replay.truth(); }, 5_000);

@@ -10,9 +10,28 @@
 # THRESHOLD_BPS (default 10) the mark snap; override them from the environment when the params change.
 # ORACLE_SOURCE=pyth (exported by the caller, passed through) drives the mark from real Pyth prices via the oracle_adapter:
 # see the header of scripts/_lean-quote-keeper.ts and scripts/lean-mainnet-r4-pyth.ts. Unset = Coinbase+Kraken, unchanged.
+#
+# TIGHT MODE (opt-in, see lean-devnet/tight-amm/RUNBOOK.md): TIGHT=1 — from the environment or from the optional
+# settings file $LEAN_KEEPERS_ENV (default ~/.lean-r4-keepers.env, plain KEY=VALUE lines, sourced here so that a cron
+# restart keeps the same mode) — switches both keepers to:
+#   FEED_STREAM=1        Hermes price STREAM drives the AMM feed (sub-second fast path; REST poll = fallback)
+#   FEED_BOOK_VOL=1      every move write books the move into the vault's vol state (no extra fee)
+#   FEE_PAYER=oracle     the oracle key pays (1 signature / feed write; the keeper falls back to the funder with an
+#                        ALARM when that key holds < 0.03 SOL)
+#   FEED_MOVE_BPS=2  THRESHOLD_BPS=4  MIN_INTERVAL_MS=5000  MAX_PUSHES_PER_HOUR=600
+#   BUDGET_SOL_PER_DAY=0.14   ONE hard budget shared by both keepers (governor raises the triggers when spend runs ahead)
+# Every one of these can still be overridden from the environment / the settings file. Without TIGHT=1 nothing changes.
 set -u
 cd "$(dirname "$0")/.."
+ENV_FILE="${LEAN_KEEPERS_ENV:-$HOME/.lean-r4-keepers.env}"
+if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
 if [ -n "${FEED_BAND_FLOOR_BPS:-}" ]; then export FEED_BAND_FLOOR_BPS; fi
+if [ "${TIGHT:-0}" = "1" ]; then
+  export FEED_STREAM="${FEED_STREAM:-1}" FEED_BOOK_VOL="${FEED_BOOK_VOL:-1}" FEE_PAYER="${FEE_PAYER:-oracle}"
+  export FEED_MOVE_BPS="${FEED_MOVE_BPS:-2}" MIN_INTERVAL_MS="${MIN_INTERVAL_MS:-5000}" MAX_PUSHES_PER_HOUR="${MAX_PUSHES_PER_HOUR:-600}"
+  export BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-0.14}"
+  THRESHOLD_BPS="${THRESHOLD_BPS:-4}"; HALF_SPREAD_BPS="${HALF_SPREAD_BPS:-7}"
+fi
 for pair in "BTC:$HOME/lean-quote-keeper.out" "ETH:$HOME/lean-quote-keeper-eth.out"; do
   sym=${pair%%:*}; log=${pair#*:}
   ORACLE_SOURCE="${ORACLE_SOURCE:-pyth}" LEAN_SYMBOL=$sym HALF_SPREAD_BPS="${HALF_SPREAD_BPS:-20}" THRESHOLD_BPS="${THRESHOLD_BPS:-10}" FEED_MAX_AGE=150 nohup scripts/lean-quote-keeper-run.sh --live >> "$log" 2>&1 &

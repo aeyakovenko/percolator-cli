@@ -77,8 +77,8 @@ export class Replay {
       for (const k of py) {
         while (j + 1 < cb.length && cb[j + 1].t <= k.t - 300) j++;
         if (!cb.length || cb[j].t > k.t - 300) continue;
-        const r = k.p / cb[j].p, a = ema === null ? 1 : 1 - Math.exp(-(k.t - last) / 60_000);
-        ema = ema === null ? r : ema + a * (r - ema); last = k.t;
+        const r: number = k.p / cb[j].p; const alpha: number = ema === null ? 1 : 1 - Math.exp(-(k.t - last) / 60_000);
+        ema = ema === null ? r : ema + alpha * (r - ema); last = k.t;
         this.basisAt.push({ t: k.t, b: ema });
       }
     }

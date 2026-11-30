@@ -278,3 +278,29 @@ test("FeedWriter vol booking: a move write carries an OracleAmm op 2 quote; if t
   assert.equal(f.sent[2].instructions[1].data.readBigUInt64LE(8), bps(6));
   assert.equal(w.bookStats.failed, 1); assert.equal(w.stats.failures, 0);
 });
+
+test("FeedWriter guard: an unconfirmed price is written WITH a confidence band (never refused by the budget), the slow path leaves it alone, a confirmed price clears it", async () => {
+  const logs: string[] = [], f = fakeConn(P, 1_000n, 1_000);
+  let nowMs = 9_000_000;
+  const w = mk(f.conn, logs, { now: () => nowMs, governor: () => ({ multiplier: 4, exhausted: true }) });
+  const prime = (o: any = {}) => w.afterTick({ mark: P, maxMoveBps: 100n, spot: P, hold: null, slot: 1_000n, pushed: false, ...o });
+  await prime();
+  const band = (P * 55n) / 10_000n;
+  assert.equal((await w.onPrice({ price: bps(55), recvMs: nowMs, conf: band }))!.write, true, "guard write goes out although the budget is exhausted");
+  assert.equal(f.sent.length, 1);
+  const d0 = f.sent[0].instructions[1].data;
+  assert.equal(d0.readBigUInt64LE(8), bps(55)); assert.equal(d0.readBigUInt64LE(16), band, "conf = the disagreement");
+  assert.ok(logs.some((l) => /ALARM feed GUARD/.test(l)));
+  // same disagreement again: nothing new to write; a hold-price heartbeat/move from the slow path is suppressed
+  assert.equal((await w.onPrice({ price: bps(55), recvMs: nowMs, conf: band }))!.write, false);
+  assert.equal((await prime({ spot: null, hold: P }))!.write, false, "the slow path does not overwrite an active guard");
+  assert.equal(f.sent.length, 1);
+  nowMs += 8_500;                                   // re-asserted after GUARD_REFRESH_MS
+  await prime({ spot: null, hold: P });
+  assert.equal((await w.onPrice({ price: bps(55), recvMs: nowMs, conf: band }))!.write, true);
+  // confirmed (conf 0) at the same price: the band is removed at once even though the price did not move
+  const cleared = await w.onPrice({ price: bps(55), recvMs: nowMs });
+  assert.equal(cleared!.write, true);
+  assert.equal(f.sent[f.sent.length - 1].instructions[1].data.readBigUInt64LE(16), 0n);
+  assert.ok(logs.some((l) => /feed guard cleared/.test(l)) && w.stats.guardWrites === 3);
+});

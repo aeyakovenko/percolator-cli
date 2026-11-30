@@ -20,7 +20,10 @@
  *  reports writes/day and lamports/day.
  *  Env:    LEAN_SYMBOL (default BTC), LEAN_MANIFEST (default ~/percolator-cli/lean-mainnet-r4.json: fields market, percolator, oracleAuth, markets)
  *          ORACLE_KEYPAIR (default ~/.config/solana/lean-mainnet-r4-oracle.json), FUNDER_KEYPAIR (default ~/.config/solana/id.json)
- *          FEE_PAYER=oracle  -> the oracle key pays its own fee: 1 signature = 5000 lamports/push instead of 2 = 10000 (fund it first)
+ *          FEE_PAYER=oracle  -> the oracle key pays its own fee: 1 signature = 5000 lamports/push instead of 2 = 10000 (fund it first;
+ *                              below FEE_PAYER_MIN_SOL, default 0.03, the keeper falls back to the funder with an ALARM). With
+ *                              ORACLE_SOURCE=pyth it also pays the Pyth post + crank (2 txs x 1 signature) and fronts the scratch
+ *                              account's rent (~0.01 SOL, returned by the same push).
  *          LEAN_RPC_URL (default mainnet Helius, key read from ~/.helius; never printed)
  *          THRESHOLD_BPS=10 POLL_MS=2000 MIN_INTERVAL_MS=10000 MAX_PUSHES_PER_HOUR=120 HEARTBEAT_FRACTION=0.4 STATS_MS=300000
  *          AGREE_BPS=30 SINGLE_SOURCE_MAX_GAP_BPS=30 JUMP_BPS=50 MAX_MARK_GAP_BPS=1500 HOLD_DRIFT_BPS=100 MAX_HOLD_MS=600000
@@ -43,6 +46,10 @@
  *          most 10 s old; a jump > JUMP_BPS needs a second tick) is evaluated AT ONCE against the last written feed: a write
  *          goes out with no RPC read in front of it (cached mark / slot / blockhash, no preflight). The poll loop stays as
  *          it is and is the FALLBACK: when the stream is silent the REST endpoint feeds the same decisions at POLL_MS.
+ *          A streamed price that FAILS the cross-check (or is an unconfirmed jump) is not dropped: the feed is written with
+ *          that price AND a confidence band as wide as the disagreement (FEED_GUARD=0 turns this off). The vault adds the
+ *          band to both sides of its reference, so the quote covers both candidate prices instead of staying stale at
+ *          the old one for an informed taker; the first confirmed price removes the band.
  *  FEED_BOOK_VOL=1: every MOVE write also books the move into the vault's realized-vol state (a permissionless OracleAmm
  *          op 2 quote in the same transaction, no extra fee): the vol pad a taker pays is then the Hawkes sum of the last
  *          ewmaDecaySlots' moves instead of the whole feed drift since the last fill. See FeedWriterOptions.book.
@@ -150,7 +157,19 @@ async function main() {
   const oraclePath = process.env.ORACLE_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-r4-oracle.json`;
   const funderPath = process.env.FUNDER_KEYPAIR ?? `${HOME}/.config/solana/id.json`;
   let oracle: Keypair | null = null, funder: Keypair | null = null;
-  if (live) { oracle = loadKp(oraclePath); funder = process.env.FEE_PAYER === "oracle" ? oracle : loadKp(funderPath); }
+  if (live) {
+    oracle = loadKp(oraclePath);
+    funder = process.env.FEE_PAYER === "oracle" ? oracle : loadKp(funderPath);
+    if (process.env.FEE_PAYER === "oracle") {
+      // an unfunded oracle key would fail every write (the AMM would close): fall back to the funder, loudly
+      const min = envNum("FEE_PAYER_MIN_SOL", 0.03, 0, 1_000);
+      const bal = await conn.getBalance(oracle.publicKey, "confirmed").catch(() => null);
+      if (bal === null || bal < min * 1e9) {
+        log(`ALARM FEE_PAYER=oracle but the oracle key ${oracle.publicKey.toBase58()} holds ${bal === null ? "?" : (bal / 1e9).toFixed(5)} SOL < ${min}: falling back to the FUNDER as fee payer (2 signatures per feed write). Fund the oracle key and restart.`);
+        funder = loadKp(funderPath);
+      } else log(`fee payer = the oracle key ${oracle.publicKey.toBase58()} (${(bal / 1e9).toFixed(5)} SOL)`);
+    }
+  }
   else { try { oracle = loadKp(oraclePath); } catch { /* dry run works without the key */ } }
   if (oracle && oracleAuth && oracle.publicKey.toBase58() !== oracleAuth) {
     throw new Error(`ORACLE_KEYPAIR pubkey ${oracle.publicKey.toBase58()} != manifest oracleAuth ${oracleAuth}`);
@@ -314,6 +333,7 @@ async function main() {
     const fw = feedWriter, maxConfBps = pusher.cfg!.maxConfBps;
     const disagree = envNum("FEED_DISAGREE_BPS", envNum("PYTH_DISAGREE_BPS", DEFAULT_PYTH_DISAGREE_BPS, 1, 1_000), 1, 1_000);
     let fastLast: number | null = null, fastPending: number | null = null, lastRejectLog = 0;
+    const guardOn = process.env.FEED_GUARD !== "0";
     const bpsOf = (a: number, b: number) => (Math.abs(a - b) / b) * 1e4;
     tickSrc.onTick((t: PythTick) => {
       fastStats.ticks++;
@@ -321,15 +341,20 @@ async function main() {
       const exchanges: Record<string, number | null> = {};
       for (const [n, r] of Object.entries(lastEx)) exchanges[n] = r && now - r.fetchedMs <= 10_000 ? r.price : null;
       const check = pythCrossCheck({ priceE6: t.priceE6, confE6: t.confE6, publishTime: BigInt(t.publishTime), nowMs: now, exchanges, maxDisagreeBps: disagree, maxConfBps });
+      const p = Number(t.priceE6) / 1e6;
+      /** GUARD write: the price cannot be confirmed -> feed = this price WITH a confidence band of `devBps` (the vault
+       *  widens both sides by it), instead of leaving the old price on-chain for an informed taker to pick off */
+      const guardWrite = (devBps: number) => { if (guardOn) void fw.onPrice({ price: t.priceE6, recvMs: t.recvMs, conf: BigInt(Math.ceil((p * devBps / 1e4) * 1e6)) }); };
       if (!check.ok) {
         fastStats.rejected++;
-        if (now - lastRejectLog >= 30_000) { lastRejectLog = now; log(`ALARM feed fast path: streamed price REFUSED (${check.reason}); ${fastStats.rejected}/${fastStats.ticks} ticks refused so far`); }
+        if (now - lastRejectLog >= 30_000) { lastRejectLog = now; log(`ALARM feed fast path: streamed price NOT CONFIRMED (${check.reason}); ${fastStats.rejected}/${fastStats.ticks} ticks so far`); }
+        // only a DISAGREEMENT is guarded (both prices are known); a stale / unusable Pyth update or no exchange at all is not written
+        if (/DISAGREE/.test(check.reason) && Number.isFinite(check.maxDevBps)) guardWrite(check.maxDevBps);
         return;
       }
-      const p = Number(t.priceE6) / 1e6;
       if (fastLast !== null && bpsOf(p, fastLast) > cfg.guard.jumpBps) {
         // same rule as the SpotGuard: a jump needs a second tick that agrees with it
-        if (fastPending === null || bpsOf(p, fastPending) > cfg.guard.agreeBps) { fastPending = p; fastStats.jumpHeld++; return; }
+        if (fastPending === null || bpsOf(p, fastPending) > cfg.guard.agreeBps) { fastPending = p; fastStats.jumpHeld++; guardWrite(bpsOf(p, fastLast)); return; }
       }
       fastPending = null; fastLast = p;
       void fw.onPrice({ price: t.priceE6, recvMs: t.recvMs });
@@ -340,6 +365,10 @@ async function main() {
   }
   let lastFeedStats = Date.now();
   const extraStats = () => {
+    if (live && funder) void conn.getBalance(funder.publicKey, "confirmed").then((bal) => {
+      const perDay = ledger ? ledger.cfg.budgetLamports : 0.14e9, days = bal / perDay;
+      log(`${days < 2 ? "ALARM " : ""}heartbeat: fee payer ${funder!.publicKey.toBase58().slice(0, 8)}… balance ${(bal / 1e9).toFixed(5)} SOL = ${days.toFixed(1)} days of the ${(perDay / 1e9).toFixed(2)} SOL/day budget${days < 2 ? " — TOP IT UP (writes fail and the AMM closes when it runs dry)" : ""}`);
+    }).catch(() => undefined);
     if (ledger) log(`heartbeat: ${ledger.line(solUsd)}${settler ? `; ${settler.line()}` : ""}`);
     if (tickSrc) log(`heartbeat: price stream ${JSON.stringify(tickSrc.stats)}${streamLatest ? ` served stream ${streamLatest.stats.stream} / REST fallback ${streamLatest.stats.rest}` : ""}; fast path ${JSON.stringify(fastStats)}`);
   };

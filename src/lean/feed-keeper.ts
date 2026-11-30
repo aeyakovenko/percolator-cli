@@ -23,6 +23,8 @@ export const DEFAULT_FEED_HEARTBEAT_FRACTION = 0.7;
 /** compute budget of a feed-only write (the feed program's write measured ~500 CU on devnet) */
 export const FEED_WRITE_CU_LIMIT = 20_000;
 export const LAMPORTS_PER_SIGNATURE = 5_000;
+/** a guard write (conf > 0) is re-asserted by the fast path after GUARD_REFRESH_MS and protected from the slow path for GUARD_HOLD_MS */
+export const GUARD_REFRESH_MS = 8_000, GUARD_HOLD_MS = 15_000;
 /** extra compute budget when the write also books the move with an OracleAmm op 2 quote */
 export const FEED_BOOK_CU_LIMIT = 60_000;
 /** Brake: at most this many MOVE-triggered writes per rolling hour (heartbeats are never braked — they are what keeps the
@@ -131,7 +133,7 @@ const pct = (xs: number[], p: number) => { if (!xs.length) return NaN; const s =
  */
 export class FeedWriter {
   readonly stats = { writes: 0, byReason: { move: 0, heartbeat: 0 } as Record<FeedWriteReason, number>, failures: 0, consecutiveFailures: 0, lamports: 0, startedMs: 0, skippedNoTarget: 0, braked: 0, maxAgeSeen: 0n, lastAge: 0n, lastWriteMs: 0,
-    fastWrites: 0, slowWrites: 0, budgetSkips: 0, fastSkippedState: 0, maxMoveBpsUsed: 0, safeAlarms: 0 };
+    fastWrites: 0, slowWrites: 0, budgetSkips: 0, fastSkippedState: 0, maxMoveBpsUsed: 0, safeAlarms: 0, guardWrites: 0 };
   /** fast-path latency samples (ms): price receipt -> transaction sent, -> visible at `processed` */
   readonly latency = { toSend: [] as number[], toLand: [] as number[] };
   private moveTimes: number[] = [];
@@ -146,7 +148,7 @@ export class FeedWriter {
   private queued: { price: bigint; recvMs: number } | null = null;
   /** last known market state (from the keeper tick) and feed state (from a read or our own write) */
   private mkt: { mark: bigint; maxMoveBps: bigint; slot: bigint; atMs: number } | null = null;
-  private feedState: { price: bigint; pubSlot: bigint; seq: number; wroteMs: number } | null = null;
+  private feedState: { price: bigint; pubSlot: bigint; seq: number; wroteMs: number; conf?: bigint } | null = null;
   private seq = 0;
   private bh: { hash: string; atMs: number } | null = null;
   private bhLoading: Promise<void> | null = null;
@@ -175,6 +177,7 @@ export class FeedWriter {
     return `feed writes ${s.writes} (move ${s.byReason.move}, heartbeat ${s.byReason.heartbeat}, failed ${s.failures}) = ${(s.writes / days).toFixed(0)}/day, ` +
       `${(s.lamports / days / 1e9).toFixed(5)} SOL/day at ${LAMPORTS_PER_SIGNATURE * this.sigs} lamports/write; max feed age seen ${s.maxAgeSeen}/${this.o.maxFeedAge} slots` +
       (s.fastWrites ? `; fast path ${s.fastWrites} writes (slow ${s.slowWrites}), price->sent p50 ${pct(l.toSend, 0.5)} p90 ${pct(l.toSend, 0.9)} ms, price->landed p50 ${pct(l.toLand, 0.5)} p90 ${pct(l.toLand, 0.9)} max ${pct(l.toLand, 1)} ms` : "") +
+      (s.guardWrites ? `; GUARD writes ${s.guardWrites}` : "") +
       (this.o.book ? `; vol booked with ${this.bookStats.booked} writes (${this.bookStats.failed} booking failures)` : "") +
       (this.o.governor ? `; move trigger now ${this.trigger().moveBps.toFixed(2)} bps (max used ${s.maxMoveBpsUsed.toFixed(2)}), budget skips ${s.budgetSkips}` : "");
   }
@@ -255,6 +258,9 @@ export class FeedWriter {
       if (this.noTargetLogged) { this.noTargetLogged = false; this.log("feed: spot is back, feed writes resume"); }
       if (!d.write) return d;
       if (this.busy) return { ...d, write: false };            // a fast-path write is in flight: it carries a newer price
+      // an active GUARD (feed written with a confidence band while Pyth and the exchanges disagree) is owned by the fast
+      // path: a hold / REST price written here with conf 0 would take the protection away
+      if (this.feedState?.conf && this.now() - this.feedState.wroteMs < GUARD_HOLD_MS) return { ...d, write: false };
       const nowMs = this.now();
       const reason = this.gate(d, nowMs, t);
       if (reason === null) return { ...d, write: false };
@@ -309,7 +315,7 @@ export class FeedWriter {
    * and, when a write is due, sends it at once. Returns the decision, or null when it could not decide (no fresh market
    * state yet / a write is in flight — the newest price is then re-evaluated as soon as that write lands).
    */
-  async onPrice(p: { price: bigint; recvMs: number }): Promise<FeedDecision | null> {
+  async onPrice(p: { price: bigint; recvMs: number; conf?: bigint }): Promise<FeedDecision | null> {
     try {
       if (this.busy) { this.queued = p; return null; }
       const nowMs = this.now();
@@ -318,19 +324,32 @@ export class FeedWriter {
       const age = slot > f.pubSlot ? slot - f.pubSlot : 0n;
       const target = clampFeedToMark(p.price, m.mark, m.maxMoveBps, this.o.floorBps);
       const t = this.trigger();
-      const d = decideFeedWrite({ target, feedPrice: f.price, feedAgeSlots: age, maxFeedAge: this.o.maxFeedAge, moveBps: t.moveBps, heartbeatFraction: this.o.heartbeatFraction });
+      let d = decideFeedWrite({ target, feedPrice: f.price, feedAgeSlots: age, maxFeedAge: this.o.maxFeedAge, moveBps: t.moveBps, heartbeatFraction: this.o.heartbeatFraction });
+      // GUARD: `conf` > 0 = the caller could not confirm this price (Pyth and the exchanges disagree / an unconfirmed jump).
+      // The feed is written WITH that confidence band — the vault adds it to both sides of its reference (confMult), so
+      // the quote covers both candidate prices instead of staying stale at the old one. Written when the band or the
+      // price changed materially, re-asserted every GUARD_REFRESH_MS, and CLEARED (conf 0) by the first confirmed price.
+      const conf = p.conf ?? 0n, had = f.conf ?? 0n;
+      let guard = false;
+      if (conf > 0n) {
+        const grew = conf * 4n > had * 5n, stale = nowMs - f.wroteMs >= GUARD_REFRESH_MS;
+        guard = had === 0n || grew || d.write || stale;
+        if (!guard) return { ...d, write: false };
+      } else if (had > 0n) guard = true;                           // confirmed again: take the band off at once
+      if (guard && !d.write) d = { ...d, write: true, reason: "move" };
       if (!d.write) return d;
-      const reason = this.gate(d, nowMs, t);
+      const reason = guard ? "move" as FeedWriteReason : this.gate(d, nowMs, t);   // a guard write is never refused by the budget or the brake
       if (reason === null) return { ...d, write: false };
-      if (!this.o.live) { this.bump(reason, 0); this.stats.fastWrites++; this.feedState = { price: target, pubSlot: slot, seq: ++this.seq, wroteMs: this.now() }; this.log(`DRY feed ${reason} (fast): ${fmt(f.price)}->${fmt(target)} gap ${d.gapBps.toFixed(2)} bps age ~${age}/${this.o.maxFeedAge}`); return d; }
+      if (guard) { this.stats.guardWrites++; this.log(conf > 0n ? `ALARM feed GUARD: unconfirmed price ${fmt(target)} written with a +/-${fmt(conf)} confidence band (the quote widens by it on both sides)` : `feed guard cleared: price ${fmt(target)} is confirmed again, confidence band removed`); }
+      if (!this.o.live) { this.bump(reason, 0); this.stats.fastWrites++; this.feedState = { price: target, pubSlot: slot, seq: ++this.seq, wroteMs: this.now(), conf }; this.log(`DRY feed ${reason} (fast): ${fmt(f.price)}->${fmt(target)} gap ${d.gapBps.toFixed(2)} bps age ~${age}/${this.o.maxFeedAge}`); return d; }
       this.busy = true;
       try {
-        const r = await this.sendFast(target, slot, reason);
+        const r = await this.sendFast(target, slot, reason, true, conf);
         const landMs = this.now();
         this.bump(reason, this.sigs * LAMPORTS_PER_SIGNATURE);
         this.stats.fastWrites++;
         this.stats.consecutiveFailures = 0; this.stats.lastWriteMs = landMs; this.stats.lastAge = 0n;
-        this.feedState = { price: target, pubSlot: slot, seq: ++this.seq, wroteMs: landMs };
+        this.feedState = { price: target, pubSlot: slot, seq: ++this.seq, wroteMs: landMs, conf };
         this.latency.toSend.push(r.sentMs - p.recvMs); this.latency.toLand.push(landMs - p.recvMs);
         if (this.latency.toLand.length > 5_000) { this.latency.toSend.splice(0, 1_000); this.latency.toLand.splice(0, 1_000); }
         this.log(`feed ${reason} (fast): ${fmt(f.price)}->${fmt(target)} gap ${d.gapBps.toFixed(2)} bps age ~${age}/${this.o.maxFeedAge} trig ${t.moveBps.toFixed(2)} sent +${r.sentMs - p.recvMs} ms landed +${landMs - p.recvMs} ms ${r.sig.slice(0, 12)}…`);
@@ -346,12 +365,12 @@ export class FeedWriter {
   }
 
   private bump(reason: FeedWriteReason, lamports: number) { this.stats.writes++; this.stats.byReason[reason]++; this.stats.lamports += lamports; }
-  private build(price: bigint, publishSlot: bigint, blockhash: string, book = false): Buffer {
+  private build(price: bigint, publishSlot: bigint, blockhash: string, book = false, conf = 0n): Buffer {
     const { payer, authority } = this.o;
     this.nonce = (this.nonce + 1) % 1_000;                       // two identical heartbeat writes must not be the same transaction
     const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: blockhash })
       .add(ComputeBudgetProgram.setComputeUnitLimit({ units: FEED_WRITE_CU_LIMIT + (book ? FEED_BOOK_CU_LIMIT : 0) + this.nonce }))
-      .add(customFeedWrite(this.o.feedProgram, { feed: this.o.feed, authority: authority.publicKey, price, publishSlot }));
+      .add(customFeedWrite(this.o.feedProgram, { feed: this.o.feed, authority: authority.publicKey, price, conf, publishSlot }));
     // the quote's mark is caller-supplied (a direct op 2 is unauthenticated and only its EWMA side effect matters): the
     // price just written, so the reference can never be outside the mark band
     if (book && this.o.book) tx.add(oracleAmmQuoteIx(this.o.book.matcherProgram, { ctx: this.o.book.ctx, feed: this.o.feed, lpPortfolio: this.o.book.lpPortfolio, seq: BigInt(this.nonce),
@@ -360,10 +379,10 @@ export class FeedWriter {
     return tx.serialize();
   }
   /** fast send: cached blockhash, no preflight, done as soon as the transaction is visible at `processed` */
-  private async sendFast(price: bigint, publishSlot: bigint, reason: FeedWriteReason, allowBook = true): Promise<{ sig: string; sentMs: number }> {
+  private async sendFast(price: bigint, publishSlot: bigint, reason: FeedWriteReason, allowBook = true, conf = 0n): Promise<{ sig: string; sentMs: number }> {
     const { conn } = this.o;
-    const book = reason === "move" && allowBook && this.bookOn();
-    const raw = this.build(price, publishSlot, await this.blockhash(this.now()), book);
+    const book = reason === "move" && allowBook && conf === 0n && this.bookOn();   // a guarded feed may be unquotable (conf too wide): never book with it
+    const raw = this.build(price, publishSlot, await this.blockhash(this.now()), book, conf);
     const sig = await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 });
     const sentMs = this.now();
     this.o.onSent?.({ sig, reason, lamports: this.sigs * LAMPORTS_PER_SIGNATURE, atMs: sentMs });
@@ -378,7 +397,7 @@ export class FeedWriter {
       if (st?.err && book) {
         // the booking quote failed and took the feed write with it: write the feed alone, now
         this.bookFailed(JSON.stringify(st.err));
-        return this.sendFast(price, publishSlot, reason, false);
+        return this.sendFast(price, publishSlot, reason, false, conf);
       }
       if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)}`);
       if (st) { if (book) { this.bookStats.booked++; this.bookFails = 0; } return { sig, sentMs }; }
