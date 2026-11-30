@@ -1,0 +1,120 @@
+LIVE round-4 SCALE on devnet; manifest <scratch>/scale-mirror3/manifest.json; total $4206.900000 = 5 x $841.380000; user cross position -> AMM vault
+  matcher AL5BwJybkH4BGBcZajmcxq4ZBhgJjNDmqUy5sGf4msPU = b8cca72; ctx 2MB2AgjEUaXBJTNhQDDLwTM7iZNs4qZsJePNJmam8pop globals: base 13 reduce 13 maxSkew 3 crossBeta 3 impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150 paused false
+  BTC: mark $58084.492500 vs spot $58091.492500 (1 bps), oracle age 88/9000 slots, im 1000 mm 600 fee 2 maxMove 100 bps, OI 0.0029
+  ETH: mark $1623.050000 vs spot $1623.707500 (4 bps), oracle age 221/9000 slots, im 1000 mm 600 fee 2 maxMove 100 bps, OI 0
+  user Dq8J98t3khyvKUcmUhKQHdZhD49AZ6RpTh9pbfpVmjgR: long 0.0028 @id 1, value $836.077959 (IM $16.263658)
+  NOTE the user's BTC leg is 0.0028, the configured target is 0.003 (USER_BTC_QTY)
+  AMM LP FMNUbL4Ge74NFcvvqbVA3ueMTcKJGeVt7UMbb8PJoRek: short 0.002 @id 1, value $836.626279
+  counterparty 6DqYm8GmEJHUr5yokjUoJp8VuiKkB7kqDXndQAHHSpfP: CLOSED (retired)
+  funder net exposure now (user + counterparty + AMM LP): BTC 0.0008, ETH 0 (= minus the third-party positions the LP is filled against)
+
+  AMM CAPS for an LP of $841.380000 (maxUtilBps 20000 over 2 markets => utilization cap $841.380000 notional per market; IM 1000 bps):
+    BTC: maxInv 13700 -> 13700 (0.0137 BTC = $795.853447 at $58091.492500; util cap = 0.014483 BTC), maxFill 2000 -> 2000 (0.002 BTC = $116.182985)
+       user leg 0.003 (0.0002 to open) -> LP inventory -0.002 -> -0.0022; hunter headroom on that side 0.0115 BTC, on the other 0.0159 BTC; user opens in <= 1 fills
+    ETH: maxInv 492000 -> 492000 (0.492 ETH = $798.864090 at $1623.707500; util cap = 0.518184 ETH), maxFill 50000 -> 50000 (0.05 ETH = $81.185375)
+       user leg -0.1 (-0.1 to open) -> LP inventory 0 -> 0.1; hunter headroom on that side 0.392 ETH, on the other 0.592 ETH; user opens in <= 2 fills
+    LP at BOTH caps: IM $159.471753 vs equity $841.380000 (19.0%: the LP stays far above IM/MM; the #126 IM check binds the spread PAYER = the taker, per fill)
+
+  BUDGET  total $4206.900000 = 5 x $841.380000
+  target                 current        target       deposit  status
+  btcInsurance        841.380000    841.380000      0.000000  funded
+  ethInsurance        841.380000    841.380000      0.000000  funded
+  vaultPortfolio      841.380000    841.380000      0.000000  funded
+  userCross           836.077959    841.380000      5.302041  to fund
+  ammLp               836.626279    841.380000      4.753721  to fund
+  deposits $10.055762 + smoke taker float $30.000000 (returned) + buffer $10.000000 (user re-open spread/fees, mark drift) = wallet USDC REQUIRED $50.055762; wallet has $757.055971
+
+[1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only) (@slot 528056937 V=$4241.878037 SPL=$4241.878037 C=$2558.856231 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.259487)
+  OK   ctx caps: BTC maxInv 13700 maxFill 2000, ETH maxInv 492000 maxFill 50000
+  -> already at the chosen caps
+  OK   conservation V==SPL==C+I+R+S+Rew after 1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only) (@slot 528056939 V=$4241.878037 SPL=$4241.878037 C=$2558.856231 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.259487)
+
+[2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed]
+  OK   conservation V==SPL==C+I+R+S+Rew before 2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed (@slot 528056939 V=$4241.878037 SPL=$4241.878037 C=$2558.856231 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.259487)
+  -> counterparty already closed (retired)
+  OK   conservation V==SPL==C+I+R+S+Rew after 2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed (@slot 528056939 V=$4241.878037 SPL=$4241.878037 C=$2558.856231 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.259487)
+
+[3 fund: insurance x2 + vault portfolio (exact), user + AMM LP (target - reserve)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 3 fund: insurance x2 + vault portfolio (exact), user + AMM LP (target - reserve) (@slot 528056939 V=$4241.878037 SPL=$4241.878037 C=$2558.856231 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.259487)
+  -> btcInsurance: already funded (now $841.380000); ethInsurance: already funded (now $841.380000); vaultPortfolio: already funded (now $841.380000, +$0.000000 vs target); userCross: already pre-funded; ammLp: already pre-funded
+  OK   conservation V==SPL==C+I+R+S+Rew after 3 fund: insurance x2 + vault portfolio (exact), user + AMM LP (target - reserve) (@slot 528056939 V=$4241.878037 SPL=$4241.878037 C=$2558.856231 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.259487)
+
+[4 user re-opens vs the AMM vault: LONG 0.003 BTC + SHORT 0.1 ETH]
+  OK   conservation V==SPL==C+I+R+S+Rew before 4 user re-opens vs the AMM vault: LONG 0.003 BTC + SHORT 0.1 ETH (@slot 528056939 V=$4241.878037 SPL=$4241.878037 C=$2558.856231 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.259487)
+    tx refresh Dq8J98…: 5EG6fDoyFoR69sJ7GU7X…
+    tx user buys 0.0002 BTC (limit $58485.827300): 2PV4J4WvgrE2oxCVLf5k…
+  OK   BTC fill 1: user bought 0.0002 at $58194.853035 (mark $58084.492500, limit $58485.827300; ONE signature = the funder as the portfolio owner) == client predictor
+  OK   BTC: leg opened in 1 fills [0.0002 @ $58194.853035]
+    tx user sells 0.05 ETH (limit $1610.089946): 5yc4NfcqZfPiXfhmTRDz…
+  OK   ETH fill 1: user sold 0.05 at $1618.180850 (mark $1623.050000, limit $1610.089946; ONE signature = the funder as the portfolio owner) == client predictor
+    tx user sells 0.05 ETH (limit $1609.766959): 4f6zpKf4peWWgQRQeQFB…
+  OK   ETH fill 2: user sold 0.05 at $1617.856240 (mark $1623.050000, limit $1609.766959; ONE signature = the funder as the portfolio owner) == client predictor
+  OK   ETH: leg opened in 2 fills [0.05 @ $1618.180850, 0.05 @ $1617.856240]
+    tx refresh Dq8J98…: 2U7Dft8R7hkLNMZejKd8…
+    user value $836.077959 -> $835.517954 over the re-open (spread + trade fees + mark drift: -$0.560005)
+  -> BTC: opened in 1 fills; ETH: opened in 2 fills
+  OK   conservation V==SPL==C+I+R+S+Rew after 4 user re-opens vs the AMM vault: LONG 0.003 BTC + SHORT 0.1 ETH (@slot 528056964 V=$4241.878037 SPL=$4241.878037 C=$2558.786659 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.329059)
+  OK   user Dq8J98t3… holds LONG 0.003 BTC + SHORT 0.1 ETH; the counterparty holds nothing
+  OK   BTC: AMM LP inventory 0.0008 -> -0.0022 = the opposite of the user's 0.003 on top of the 0.0008 it already held against third-party takers
+  OK   ETH: AMM LP inventory 0 -> 0.1 = the opposite of the user's -0.1
+  OK   BTC: funder net exposure (user + AMM LP) 0.0008 == before the migration (user + counterparty + AMM LP) — the 0.0008 is the LP's inventory against third-party takers
+  OK   ETH: funder net exposure (user + AMM LP) 0 == before the migration (user + counterparty + AMM LP) — net FLAT
+
+[5 smoke: fresh taker round trip vs the AMM vault at the new caps (BTC, ETH)]
+  OK   conservation V==SPL==C+I+R+S+Rew before 5 smoke: fresh taker round trip vs the AMM vault at the new caps (BTC, ETH) (@slot 528056965 V=$4241.878037 SPL=$4241.878037 C=$2558.786659 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.329059)
+    tx fund smoke taker: 4SthpCWydHvTeTNwRba4…
+  OK   on-chain LP net floor = min(base - crossBeta, reduce - maxSkew) = 10 bps (read from the ctx now; manifest ammMinHalfSpreadBps 10)
+    tx taker buys 0.002 BTC (limit $58496.543755): 419Nrk7b65gGmiiCiyH8…
+  OK   BTC: taker bought 0.002 in ONE fill with ONE signature (maxFill 2000; > the previous cap 200); LP inventory -0.0022 -> -0.0042
+  OK   BTC: on-chain quote == client oracleAmmQuote() ($58205.516175 x 0.002; edge 20 bps)
+  OK   BTC: increasing fill at $58205.516175 = 20.00 bps from the worst-of-two reference $58089.337500 >= on-chain net floor 10 bps + 2 bps fee-on-top
+    tx taker sells 0.002 BTC (limit $57718.937747): 4eUnFSJoQzM9uaRTU4az…
+  OK   BTC: round trip closed — taker flat, LP back at inventory -0.0022
+  OK   BTC: on-chain quote == client oracleAmmQuote() ($58008.982660 x 0.002; edge 0 bps)
+  OK   BTC: reducing fill at $58008.982660 = 13.00 bps from the worst-of-two reference $58084.492500 >= on-chain net floor 10 bps
+  OK   BTC: the taker paid the spread (bought $58205.516175, sold back $58008.982660)
+    tx taker sells 0.05 ETH (limit $1608.636505): 4xRj7ymexoLhLte9PoXX…
+  OK   ETH: taker sold 0.05 in ONE fill with ONE signature (maxFill 50000; > the previous cap 7100); LP inventory 0.1 -> 0.15
+  OK   ETH: on-chain quote == client oracleAmmQuote() ($1616.882410 x 0.05; edge 38 bps)
+  OK   ETH: increasing fill at $1616.882410 = 38.00 bps from the worst-of-two reference $1623.050000 >= on-chain net floor 10 bps + 2 bps fee-on-top
+    tx taker buys 0.05 ETH (limit $1634.133577): 4SBp5RbS3sYUUCZfkzbb…
+  OK   ETH: round trip closed — taker flat, LP back at inventory 0.1
+  OK   ETH: on-chain quote == client oracleAmmQuote() ($1626.003560 x 0.05; edge 0 bps)
+  OK   ETH: reducing fill at $1626.003560 = 13.00 bps from the worst-of-two reference $1623.892500 >= on-chain net floor 10 bps
+  OK   ETH: the taker paid the spread (sold $1616.882410, bought back $1626.003560)
+    tx return taker float: 51v2Yr72gPeuGubciVSy…
+  -> taker float returned $29.111409 of $30.000000 (cost = spread + fees, earned by the LP / the reward pot)
+  OK   conservation V==SPL==C+I+R+S+Rew after 5 smoke: fresh taker round trip vs the AMM vault at the new caps (BTC, ETH) (@slot 528057000 V=$4242.766628 SPL=$4242.766628 C=$2559.596320 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.407989)
+
+[6 final top-ups: user cross + AMM LP to the exact target]
+  OK   conservation V==SPL==C+I+R+S+Rew before 6 final top-ups: user cross + AMM LP to the exact target (@slot 528057000 V=$4242.766628 SPL=$4242.766628 C=$2559.596320 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.407989)
+    tx refresh Dq8J98…: 5NTpsJAcjhEb7yR19zWY…
+    tx deposit $5.862046 -> userCross: 5vNppNuJFvmJpP362ct8…
+    tx refresh Dq8J98…: 5RVL9EWPTw1XgiiF9Pmf…
+    tx refresh FMNUbL…: VD5k999f198nz2weMTV2…
+    tx deposit $3.453627 -> ammLp: 21NkVggfwnMRzuH6bRiy…
+    tx refresh FMNUbL…: 3RZqyiiPKrFnsN8hezUc…
+  -> userCross: deposited $5.862046 -> value $841.380000; ammLp: deposited $3.453627 -> value $841.380000
+  OK   conservation V==SPL==C+I+R+S+Rew after 6 final top-ups: user cross + AMM LP to the exact target (@slot 528057037 V=$4252.082301 SPL=$4252.082301 C=$2568.911993 I=$1682.760000 R=$0.002319 S=$0.000000 Rew=$0.407989)
+
+[7 final state]
+    tx refresh Dq8J98…: 3DWGQJpZMjRPrBuN19k2…
+    tx refresh FMNUbL…: 5D5p5ceWkkXr73h7uL9D…
+  target               value now        target    at funding  address
+  btcInsurance        841.380000    841.380000    841.380000  receipt CdxUq9FSwyepkDdvZr6sWwavQbWjMJyhe9S3wxd1KfV7
+  ethInsurance        841.380000    841.380000    841.380000  receipt BXxwJDtk7qp9aSKcRyiXs3RN5GbCPDd7Z6qmzMamtsKH
+  vaultPortfolio      841.380000    841.380000    841.380000  3CCfmFCBz4qPuhrF8FPu58m3JXkL8EEzisoCzHpZmetg
+  userCross           841.203429    841.380000    841.380000  Dq8J98t3khyvKUcmUhKQHdZhD49AZ6RpTh9pbfpVmjgR
+  ammLp               841.556570    841.380000    841.380000  FMNUbL4Ge74NFcvvqbVA3ueMTcKJGeVt7UMbb8PJoRek (ctx 2MB2AgjEUaXBJTNhQDDLwTM7iZNs4qZsJePNJmam8pop)
+  TOTAL              4206.899999   4206.900000   4206.900000
+  user cross: long 0.003 @id 1, short 0.1 @id 3; value $841.203429 IM $33.673398 MM $20.204039
+  AMM inventory: short 0.0022 @id 1, long 0.1 @id 3; LP value $841.556570 IM $29.026639; caps BTC maxInv 13700 maxFill 2000, ETH maxInv 492000 maxFill 50000
+  ctx globals: base 13 reduce 13 maxSkew 3 crossBeta 3 impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150 paused false => LP net floor 10 bps
+  OK   targets summed to $4206.900000 when funded (target $4206.900000, diff 0 micro-USDC)
+  OK   targets sum to $4206.899999 now (-$0.000001 vs $4206.900000: mark-to-market of the user / AMM positions + AMM spread income since funding)
+  OK   user cross margin healthy: value $841.203429 vs IM $33.673398 / MM $20.204039
+  OK   AMM LP margin healthy: equity $841.556570 vs IM $29.026639
+  OK   conservation V==SPL==C+I+R+S+Rew at the end (@slot 528057048 V=$4252.082301 SPL=$4252.082301 C=$2568.911992 I=$1682.760000 R=$0.002320 S=$0.000000 Rew=$0.407989)
+
+R4-SCALE LIVE: 43 ok, 0 failed; setup transactions sent: 5

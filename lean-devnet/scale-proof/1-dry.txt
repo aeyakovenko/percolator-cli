@@ -1,0 +1,61 @@
+DRY round-4 SCALE on devnet; manifest <scratch>/scale-mirror3/manifest.json; total $4206.900000 = 5 x $841.380000; user cross position -> AMM vault
+  matcher AL5BwJybkH4BGBcZajmcxq4ZBhgJjNDmqUy5sGf4msPU = b8cca72; ctx 2MB2AgjEUaXBJTNhQDDLwTM7iZNs4qZsJePNJmam8pop globals: base 13 reduce 13 maxSkew 3 crossBeta 3 impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150 paused false
+  BTC: mark $58026.402500 vs spot $58059.487500 (5 bps), oracle age 1488/9000 slots, im 1000 mm 600 fee 2 maxMove 100 bps, OI 0.0039
+  ETH: mark $1623.050000 vs spot $1623.205000 (0 bps), oracle age 91/9000 slots, im 1000 mm 600 fee 2 maxMove 100 bps, OI 0.1
+  user Dq8J98t3khyvKUcmUhKQHdZhD49AZ6RpTh9pbfpVmjgR: long 0.003 @id 1, short 0.1 @id 3, value $84.056420 (IM $33.632992)
+  AMM LP FMNUbL4Ge74NFcvvqbVA3ueMTcKJGeVt7UMbb8PJoRek: long 0.0008 @id 1, value $86.908702
+  counterparty 6DqYm8GmEJHUr5yokjUoJp8VuiKkB7kqDXndQAHHSpfP: short 0.003 @id 1, long 0.1 @id 3, value $50.525456
+  funder net exposure now (user + counterparty + AMM LP): BTC 0.0008, ETH 0 (= minus the third-party positions the LP is filled against)
+
+  AMM CAPS for an LP of $841.380000 (maxUtilBps 20000 over 2 markets => utilization cap $841.380000 notional per market; IM 1000 bps):
+    BTC: maxInv 1376 -> 13700 (0.0137 BTC = $795.414978 at $58059.487500; util cap = 0.014491 BTC), maxFill 200 -> 2000 (0.002 BTC = $116.118975)
+       user leg 0.003 (0.003 to open) -> LP inventory 0.0008 -> -0.0022; hunter headroom on that side 0.0115 BTC, on the other 0.0159 BTC; user opens in <= 3 fills
+    ETH: maxInv 49240 -> 492000 (0.492 ETH = $798.616860 at $1623.205000; util cap = 0.518344 ETH), maxFill 7100 -> 50000 (0.05 ETH = $81.160250)
+       user leg -0.1 (-0.1 to open) -> LP inventory 0 -> 0.1; hunter headroom on that side 0.392 ETH, on the other 0.592 ETH; user opens in <= 2 fills
+    LP at BOTH caps: IM $159.403183 vs equity $841.380000 (18.9%: the LP stays far above IM/MM; the #126 IM check binds the spread PAYER = the taker, per fill)
+
+  BUDGET  total $4206.900000 = 5 x $841.380000
+  target                 current        target       deposit  status
+  btcInsurance         84.138000    841.380000    757.242000  to fund
+  ethInsurance         84.138000    841.380000    757.242000  to fund
+  vaultPortfolio       84.138000    841.380000    757.242000  to fund
+  userCross            84.056420    841.380000    757.323580  to fund
+  ammLp                86.908702    841.380000    754.471298  to fund
+  deposits $3783.520878 + smoke taker float $30.000000 (returned) + buffer $10.000000 (user re-open spread/fees, mark drift) = wallet USDC REQUIRED $3823.520878; wallet has $4480.005020
+  (not counted: ~$50.525456 comes BACK to the wallet in step 2 when the counterparty is closed)
+  conservation now: OK @slot 528056809 V=$518.928988 SPL=$518.928988 C=$350.327361 I=$168.276000 R=$0.121902 S=$0.000000 Rew=$0.203725
+
+  (DRY: the steps below only report what --live would do)
+
+[1 AMM caps: UpdateOracleAmm (per-market maxInvQty / maxFillQty only)]
+  -> TODO one transaction, two UpdateOracleAmm instructions (BTC slot 0, ETH slot 1); the 12 global params + paused are re-read from the ctx right before the send and written back unchanged (now: base 13 reduce 13 maxSkew 3 crossBeta 3 impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150 paused false)
+
+[2 unwind: user vs counterparty closed at the mark (mode 1), counterparty withdrawn + closed]
+  -> TODO BTC: Trade mode 1 CLOSE 0.003 at the mark (execPrice 0 = zero spread; user long / counterparty short); TODO ETH: Trade mode 1 CLOSE 0.1 at the mark (execPrice 0 = zero spread; counterparty long / user short); TODO realize flat legs, withdraw ALL counterparty collateral (~$50.525456), CloseAccount (rent 0.0028428 SOL back)
+
+[3 fund: insurance x2 + vault portfolio (exact), user + AMM LP (target - reserve)]
+  -> btcInsurance: TODO deposit $757.242000 into the existing receipt -> $841.380000 (restarts its withdrawal cooldown); ethInsurance: TODO deposit $757.242000 into the existing receipt -> $841.380000 (restarts its withdrawal cooldown); vaultPortfolio: TODO deposit ~$757.242000 -> $841.380000; userCross: TODO deposit ~$752.323580 -> $836.380000 (pre-fund = target - reserve); ammLp: TODO deposit ~$749.471298 -> $836.380000 (pre-fund = target - reserve)
+
+[4 user re-opens vs the AMM vault: LONG 0.003 BTC + SHORT 0.1 ETH]
+  -> BTC: TODO buy 0.003 in fills [0.0008 @ $58132.641817 (reducing), 0.002 @ $58173.281835 (increasing, edge 20 bps), 0.0002 @ $58173.281835 (increasing, edge 20 bps)]; ETH: TODO sell 0.1 in fills [0.05 @ $1618.667765 (increasing, edge 27 bps), 0.05 @ $1618.180850 (increasing, edge 30 bps)]; estimated cost to the user (spread vs mark + trade fee) ~$0.937967
+
+[5 smoke: fresh taker round trip vs the AMM vault at the new caps (BTC, ETH)]
+  -> skipped in DRY
+
+[6 final top-ups: user cross + AMM LP to the exact target]
+  -> userCross: TODO deposit ~$757.323580 -> $841.380000; ammLp: TODO deposit ~$754.471298 -> $841.380000
+
+[7 final state]
+  target               value now        target    at funding  address
+  btcInsurance         84.138000    841.380000             -  receipt CdxUq9FSwyepkDdvZr6sWwavQbWjMJyhe9S3wxd1KfV7
+  ethInsurance         84.138000    841.380000             -  receipt BXxwJDtk7qp9aSKcRyiXs3RN5GbCPDd7Z6qmzMamtsKH
+  vaultPortfolio       84.138000    841.380000             -  3CCfmFCBz4qPuhrF8FPu58m3JXkL8EEzisoCzHpZmetg
+  userCross            84.056420    841.380000             -  Dq8J98t3khyvKUcmUhKQHdZhD49AZ6RpTh9pbfpVmjgR
+  ammLp                86.908702    841.380000             -  FMNUbL4Ge74NFcvvqbVA3ueMTcKJGeVt7UMbb8PJoRek (ctx 2MB2AgjEUaXBJTNhQDDLwTM7iZNs4qZsJePNJmam8pop)
+  TOTAL               423.379122   4206.900000             -
+  user cross: long 0.003 @id 1, short 0.1 @id 3; value $84.056420 IM $33.632992 MM $20.179795
+  AMM inventory: long 0.0008 @id 1; LP value $86.908702 IM $4.642113; caps BTC maxInv 1376 maxFill 200, ETH maxInv 49240 maxFill 7100
+  ctx globals: base 13 reduce 13 maxSkew 3 crossBeta 3 impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150 paused false => LP net floor 10 bps
+  (not all targets funded yet)
+
+R4-SCALE DRY: 0 ok, 0 failed; setup transactions sent: 0
