@@ -25,7 +25,8 @@ So three things tighten the quote, in this order of effect:
 
 - **book every feed move** (`FEED_BOOK_VOL=1`): the keeper appends a permissionless OracleAmm op-2 quote to each feed
   write (no extra signature, no extra fee). The pad becomes the Hawkes sum of the last 60 s of moves instead of the
-  drift since the last trade; with `volMult 2500` it averaged 2.3-2.5 bps in the replays (jumps included).
+  drift since the last trade. `volMult` 10000 -> 5000 halves it again (mean 4.7 vs 9.9 bps in the clustered-jump test)
+  without losing the protection that test measured; 2500 did lose it.
 - **keep the mark next to the feed**: `THRESHOLD_BPS=5` instead of 10 (4 was soaked: it used 98% of the budget) (mean |mark - feed| 1.6-2.2 bps in the replays).
 - **lower the floor**: base 5 / reduce 5 / maxSkew 1 / crossBeta 1 = 4 bps LP net floor (taker pays 5 + 2 fee on an
   opening fill, 4-5 on a reducing one).
@@ -62,11 +63,13 @@ npx tsx scripts/_r4-amm-quote-now.ts
 
 # 2. keepers -> tight mode (params still 13/13/3/3: the wider floor is safe with the faster keepers)
 printf 'TIGHT=1\n' > ~/.lean-r4-keepers.env
-pkill -TERM -f '[_]lean-quote-keeper.ts'     # clean shutdown: each sweeps its (funder-paid) Pyth scratch account
-sleep 25; scripts/lean-r4-keepers-start.sh
+stop_keepers() { for f in "${TMPDIR:-/tmp}"/lean-quote-keeper-{4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp,74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16}.lock; do [ -f "$f" ] && kill -TERM "$(cat "$f")"; done; sleep 25; }
+stop_keepers                                  # by lock-file pid (clean shutdown: each sweeps its funder-paid Pyth scratch account)
+scripts/lean-r4-keepers-start.sh              # (cron runs this every 5 min anyway)
 tail -n 40 ~/lean-quote-keeper.out ~/lean-quote-keeper-eth.out
 #    expect: "fee payer = the oracle key", "FEED_STREAM=1", "feed FAST PATH ON", "budget governor ON ... shared by 2
-#    keeper(s)", then "feed move (fast): ... landed +3xx ms" lines and "vol booked with N writes (0 booking failures)"
+#    keeper(s)", "vol booking ON", then "feed move (fast): ... landed +3xx ms" lines and "vol booked with N writes (0
+#    booking failures)"
 
 # 3. after ~10 min: health, spend, and the quote (the vol pad should have dropped from 20 to a few bps)
 LEAN_SYMBOL=BTC npx tsx scripts/_lean-quote-keeper.ts --health; LEAN_SYMBOL=ETH npx tsx scripts/_lean-quote-keeper.ts --health
@@ -75,29 +78,32 @@ npx tsx scripts/_r4-amm-quote-now.ts
 
 # 4. params, in place on the existing ctx (ONE UpdateOracleAmm; per-market caps are not touched: the script sends the
 #    12 global params only and asserts maxInv / maxFill / maxFeedAge unchanged). DRY first, then --live.
-export AMM_BASE_SPREAD_BPS=5 AMM_REDUCE_SPREAD_BPS=5 AMM_MAX_SKEW_BPS=1 AMM_CROSS_BETA_BPS=1 AMM_VOL_MULT_BPS=2500
+export AMM_BASE_SPREAD_BPS=5 AMM_REDUCE_SPREAD_BPS=5 AMM_MAX_SKEW_BPS=1 AMM_CROSS_BETA_BPS=1 AMM_VOL_MULT_BPS=5000
 npx tsx scripts/lean-mainnet-r4-amm-params.ts
 npx tsx scripts/lean-mainnet-r4-amm-params.ts --live      # writes minHalfSpreadBps 4 / feedBandFloorBps 6 to the manifest
 #    floor went DOWN: restart the keepers AFTER (they read the band floor and the safe-trigger bound from the manifest)
-pkill -TERM -f '[_]lean-quote-keeper.ts'; sleep 25; scripts/lean-r4-keepers-start.sh
+stop_keepers; scripts/lean-r4-keepers-start.sh
 
 # 5. smoke + after. The smoke compares the ctx's last quote slot with the client predictor; a keeper write (and now its
 #    booking quote, which overwrites that slot) landing in between makes those checks fail spuriously — with the fast
 #    keepers that is the usual case (devnet: 40 ok / 4 failed with keepers running, 44 / 0 with them stopped). So stop
 #    the keepers for the ~2 minutes of the smoke (it keeps the AMM feeds fresh itself with the oracle key; the mark's
-#    maxStaleness is 9000 slots = 1 h), then start them again:
-pkill -TERM -f '[_]lean-quote-keeper.ts'; sleep 25
+#    maxStaleness is 9000 slots = 1 h). Cron relaunches the keepers every 5 min: the pause file holds it off.
+touch ~/.lean-r4-keepers.pause; stop_keepers
 AMM_FLOOR_FEE_MULT=2 CONFIRM_MAINNET=yes npx tsx scripts/lean-mainnet-r4-amm-b8208ca.ts --live
-scripts/lean-r4-keepers-start.sh
+rm ~/.lean-r4-keepers.pause; scripts/lean-r4-keepers-start.sh
 npx tsx scripts/_r4-amm-quote-now.ts
 # measured spend, any time (read-only; needs the oracle PUBLIC key only):
 SINCE=$(date -d '1 hour ago' +%s) ORACLE_PUBKEY=GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i LEAN_MANIFEST=lean-mainnet-r4.json \
   BUDGET_DIR=~/.cache/lean-keeper-budget/EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB npx tsx scripts/_r4-tight-fee-audit.ts
 ```
 
-Rollback: `rm ~/.lean-r4-keepers.env` + restart the keepers (old mode, funder pays), and
-`AMM_BASE_SPREAD_BPS=13 AMM_REDUCE_SPREAD_BPS=13 AMM_MAX_SKEW_BPS=3 AMM_CROSS_BETA_BPS=3 AMM_VOL_MULT_BPS=10000
-npx tsx scripts/lean-mainnet-r4-amm-params.ts --live` — raise the floor BEFORE going back to the slow keepers.
+Rollback: FIRST `AMM_BASE_SPREAD_BPS=13 AMM_REDUCE_SPREAD_BPS=13 AMM_MAX_SKEW_BPS=3 AMM_CROSS_BETA_BPS=3
+AMM_VOL_MULT_BPS=10000 npx tsx scripts/lean-mainnet-r4-amm-params.ts --live` (raise the floor while the fast keepers
+still run), THEN `rm ~/.lean-r4-keepers.env` + restart the keepers (old mode, funder pays).
+
+Not in the budget ledger: the backup crank cron (`lean-r4-crank-cron.sh`, every 5 min per market, funder pays). It is
+`lazy` — it only pushes when the oracle is within 1/3 of its staleness window, i.e. never while a keeper is healthy.
 
 Anyone else sending `UpdateOracleAmm` (e.g. a caps change) must pass the CURRENT twelve params, or it silently
 restores the old spreads: the instruction always rewrites all of them.
@@ -112,12 +118,16 @@ mainnet vault.
 cranks, FEED_MOVE_BPS=2 / THRESHOLD_BPS=4, oracle key pays. Read back from the chain (sum of `meta.fee` over the 607
 transactions the key paid): 3,035,000 lamports = **0.1374 SOL/day = $9.76/day**, and the keepers' shared ledger shows
 exactly the same 3,035,000. Per market per day: 7,700-9,500 feed writes (5,000 lamports) and 2,400-2,700 mark pushes
-(10,000 lamports). That is 98% of the budget, so the launcher default is THRESHOLD_BPS=5 (offline replay of 75 min of
-recorded ticks, `replay-75min.txt`: 0.115 SOL/day at 2/4, 0.103 at 2/5, 0.078 at 2/10); beyond that the governor
-raises the triggers. Latency, price received -> write visible at `processed`: p50 ~280 ms, p90 ~440 ms, max 1.6 s.
+(10,000 lamports). That is 98% of the budget and ABOVE the governor's steady refill (budget minus the 15% burst
+capacity = 0.119 SOL/day), so at 2/4 the governor would keep the triggers slightly raised. The launcher default is
+therefore THRESHOLD_BPS=5; soaked for SOAK2_MIN min (`soak2-keeper-*.txt`, `soak2-fee-audit.txt`): **SOAK2_SOL SOL/day =
+$SOAK2_USD/day** read back from the chain. (Offline replay of 75 min of recorded ticks, `replay-75min.txt`, a
+different window: 0.115 SOL/day at 2/4, 0.103 at 2/5, 0.078 at 2/10.) On a busier day the governor raises both triggers. Latency, price received -> write visible at `processed`: p50 ~280 ms, p90 ~440 ms, max 1.6 s.
 
-**Hard cap** (`cap-keeper-*.txt`, `cap2-keeper-*.txt`): with a budget far below the need the triggers rise, then MOVE
-writes stop (hundreds of skips logged), heartbeats continue, health stays 0 and the feed never expires.
+**Hard cap** (`cap2-keeper-*.txt`: budget 0.04 SOL/day, burst 3%, 18 min): bucket 100% -> 57% (trigger x1.08) -> 43%
+(x1.62) -> below the mandatory reserve: MOVE writes off (~190 skipped per keeper), heartbeats and liveness pushes
+continue, `--health` 0, feed never stale. `cap-keeper-*.txt` is the degenerate case of a budget below the heartbeat
+cost itself (straight to heartbeat-only).
 
 **Latency arbitrage** (`arb-replay-*.txt`, `arb-replay-summary.txt`): the real keeper on 8 min of replayed real BTC
 ticks (Pyth stream ticks and exchange REST readings exactly as late as recorded) with six injected jumps
@@ -132,26 +142,48 @@ beyond the truth by more than its fee. LP P&L = per-fill markout against the tru
 | 6 bps | 7/7/1/1 | 6 (+1) | $479 | -$1.30 | 12.8 bps |
 | 8 bps | 9/9/1/1 | 7 (+1) | $701 | -$2.52 | 16.2 bps |
 
-The floor does not decide the outcome against 10-50 bps jumps (the differences are which fills happened to land inside
-the 1-2 s window); a floor only matters for moves of about its own size, and those are rare: in 75 min of recorded
-ticks (`replay-75min.txt`) the truth moved more than 9 bps past the on-chain reference (what a taker needs at a 4 bps
-floor with the LP flat and all pads at zero) 3 times on BTC and 7 times on ETH, by 1.6-2.4 bps for 0.6-0.8 s — about
-$0.02 of LP loss per max fill; 4 such episodes at 6 bps, 3 at 8 bps. In the first 23 min there were none at >= 4 bps.
-Without the guard write a 50 bps jump froze the feed for ~6 s (cross-check refusal) and cost 6 fills; with it 1-2.
+The floor does not decide the outcome against 10-50 bps jumps (the differences between rows are which fills happened
+to land inside the 1-2 s window). By jump size, all four runs together: 10 bps: 5 fills, LP -$0.13 (-5 bps of the
+notional, $0.02 per jump); 20 bps: 8 fills, -$0.81 (-13 bps, $0.10 per jump); 50 bps: 15 fills, -$5.99 (-42 bps,
+$0.75 per jump). **These are for a taker that sends one fill and waits ~1.1 s for it**; a taker sending in parallel
+gets more fills into the same window and is limited only by the impact / quad / toxic pads on inventory-increasing
+fills (six consecutive fills at 42 -> 11 bps of profit in the pre-guard 3 bps run) and by the LP's inventory headroom
+— inventory-REDUCING fills carry no escalating pad at all, and the mainnet LP holds inventory on both markets.
+Without the guard write a 50 bps jump froze the feed for ~6 s (cross-check refusal); with it the window is 1-2 s.
 
-**Smoke** (`smoke-4bps.txt`): `lean-mainnet-r4-amm-b8208ca.ts --live` at 5/5/1/1 with AMM_FLOOR_FEE_MULT=2: 44 ok, 0
-failed (keepers stopped; `smoke-4bps-keepers-running.txt` shows the 4 spurious predictor mismatches otherwise).
+A floor matters for moves of about its own size. Offline, 75 min of recorded ticks (`replay-75min.txt`), keeper policy
+2 bps / 4-5 bps, LP pads at zero: episodes in which the truth was beyond the on-chain reference by more than a taker
+needs, each ~2 bps of excess for 0.5-0.9 s (= ~$0.02 on a max fill):
+
+| LP net floor | LP flat (taker needs floor + 5 bps) | fill reduces LP inventory (floor + 3 bps) |
+|---|---|---|
+| 4 bps | 10 episodes (BTC 3, ETH 7) | 20 (BTC 7, ETH 13) |
+| 6 bps | 4 | 10 |
+| 8 bps | 3 | 4 |
+
+So a perfect latency taker that hits every episode with a max fill takes roughly $4-8/day from a 4 bps floor at these
+caps, $1.5-4 at 6 bps, about $1 at 8 bps; none of it existed in the first 23 minutes of the recording, all of it came
+from two bursts. With the governor's triggers raised x1.5 / x2 (3 / 7.5 and 4 / 10 bps) the counts were 10-11 and
+20-21: the raised trigger did not open more of them.
+
+**volMult** (`arb-clustered-volmult-*.txt`): floor 4, three 20 bps jumps 8 s apart in one direction, then three back.
+volMult 2500: 3 fills, LP -$0.25 (the second jump got through: pad 3 bps), mean vol pad 1.9 bps; 5000: 2 fills,
+-$0.16, mean pad 4.7 bps, mean quoted half-spread 13.1 bps; 10000: 2 fills, -$0.16, pad 9.9 bps, half-spread 18.0 bps.
+One run each: indicative, not a distribution.
+
+**Smoke** (`smoke-4bps.txt`): `lean-mainnet-r4-amm-b8208ca.ts --live` at 5/5/1/1, volMult 5000, AMM_FLOOR_FEE_MULT=2:
+SMOKE_RESULT (keepers stopped; `smoke-4bps-keepers-running.txt` shows the 4 spurious predictor mismatches otherwise).
 
 ## Risks
 
 - **Fat-tail jumps are not covered by any floor.** Hermes publishes once a second and trails Coinbase by ~0.3 s; a
-  write lands ~0.3-0.5 s after the tick. For 1-2 s after a jump an informed taker can take about one max-size fill
-  per second at the old price: the LP loses roughly (jump - edge) x maxFill per fill (devnet, maxFill 2000 = $117:
-  ~$0.5 per 50 bps jump, ~$0.15 per 20 bps). Bounded per jump by impact / quad / toxic pads, the per-fill cap and
-  maxInv; total exposure is no longer ~$80 but the scaled caps.
+  write lands ~0.3-0.5 s after the tick. For 1-2 s after a jump an informed taker fills at the old price: the LP
+  loses roughly (jump - edge) x maxFill per fill (devnet, maxFill 2000 = $117: measured $0.75 per 50 bps jump and
+  $0.10 per 20 bps for a one-fill-at-a-time taker). The bound per jump is NOT one fill: it is the inventory headroom
+  (maxInv, plus the LP's existing inventory on the reducing side) at pads that only grow on increasing fills.
 - **Budget exhaustion** stops MOVE writes (heartbeats continue): quotes can then be stale by more than the edge. It
   ALARMs; raise the budget or the floor. Hours of sustained high volatility raise the triggers first (up to 4x = 8 bps
-  feed / 16 bps mark), which is already above the 3 bps safe bound for a 4 bps floor (ALARM).
+  feed / 20 bps mark); above x1.5 the feed trigger exceeds the 3 bps safe bound for a 4 bps floor (ALARM).
 - **Stream drops**: watchdog 5 s, reconnect with backoff; meanwhile the REST poll (2 s) feeds the same decisions, so
   the feed is at worst as fresh as today.
 - **Oracle key runs dry**: writes fail, feed expires after 60 s, the AMM fails closed. ALARM below 2 days of budget.

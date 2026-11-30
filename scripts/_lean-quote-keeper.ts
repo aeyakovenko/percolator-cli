@@ -317,6 +317,9 @@ async function main() {
         governor, onSent: (t) => spent(`feed-${t.reason}`, t.sig, t.lamports / LAMPORTS_PER_SIGNATURE, t.atMs),
         safeMoveBps: process.env.SAFE_FEED_MOVE_BPS ? envNum("SAFE_FEED_MOVE_BPS", 0, 0.01, 1_000) : mani.ammVault?.minHalfSpreadBps !== undefined ? Math.max(envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000), Number(mani.ammVault.minHalfSpreadBps) - 1) : undefined });
       log(`feed-only writes ON: move >= ${envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000)} bps, heartbeat at ${Math.round(envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95) * 100)}% of maxFeedAge ${maxFeedAge} slots, fee payer ${funder && oracle && funder.publicKey.equals(oracle.publicKey) ? "= the oracle key (1 signature / write)" : "= the funder (2 signatures / write)"}`);
+      if (process.env.FEED_BOOK_VOL === "1") log(mani.ammVault?.ctx && (slotCfg?.marketId ?? entry.marketId) !== undefined
+        ? `vol booking ON: every move write carries an OracleAmm quote (ctx ${mani.ammVault.ctx}, market id ${slotCfg?.marketId ?? entry.marketId}, LP ${mani.ammVault.lpPortfolio})`
+        : "WARNING FEED_BOOK_VOL=1 but the manifest has no ammVault ctx / market id for this market: vol booking is OFF");
       if (ledger) {
         // MANDATORY spend of this keeper (reserved before any move write): feed heartbeats of a flat market + mark liveness pushes
         const hb = flatMarketWritesPerDay(Number(maxFeedAge), envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95)) * LAMPORTS_PER_SIGNATURE * (funder && oracle && !funder.publicKey.equals(oracle.publicKey) ? 2 : 1);

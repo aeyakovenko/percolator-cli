@@ -195,7 +195,9 @@ export class FeedWriter {
   private slotEstimate(nowMs: number): bigint | null {
     const m = this.mkt;
     if (!m || nowMs - m.atMs > (this.o.maxStateAgeMs ?? 10_000)) return null;
-    return m.slot + BigInt(Math.floor((nowMs - m.atMs) / (this.o.slotMs ?? 450)));
+    // extrapolate slowly and stay 2 slots behind: a publishSlot in the future reads as STALE, one a few slots old costs nothing
+    const est = m.slot + BigInt(Math.floor((nowMs - m.atMs) / (this.o.slotMs ?? 450)));
+    return est > m.slot + 2n ? est - 2n : m.slot;
   }
   /** Apply the trigger, the budget and the brake to a raw decision. Returns the reason to write, or null. */
   private gate(d: FeedDecision, nowMs: number, t: { moveBps: number; exhausted: boolean }): FeedWriteReason | null {

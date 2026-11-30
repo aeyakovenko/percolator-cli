@@ -23,6 +23,9 @@
 # Every one of these can still be overridden from the environment / the settings file. Without TIGHT=1 nothing changes.
 set -u
 cd "$(dirname "$0")/.."
+# PAUSE: while $HOME/.lean-r4-keepers.pause exists nothing is started (e.g. to keep cron from relaunching the keepers
+# during a smoke run that needs them stopped). Remove the file to resume.
+[ -e "$HOME/.lean-r4-keepers.pause" ] && exit 0
 ENV_FILE="${LEAN_KEEPERS_ENV:-$HOME/.lean-r4-keepers.env}"
 if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
 if [ -n "${FEED_BAND_FLOOR_BPS:-}" ]; then export FEED_BAND_FLOOR_BPS; fi

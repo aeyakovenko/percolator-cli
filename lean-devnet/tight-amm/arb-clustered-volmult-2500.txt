@@ -1,0 +1,15 @@
+arb replay on BTC: params base 5 reduce 5 maxSkew 1 crossBeta 1 => LP net floor 4 bps, trade fee 2 bps; 300s of the recording from 2026-11-30T18:54:21.985Z, jumps 60s:20bps 68s:20bps 76s:20bps 200s:-20bps 208s:-20bps 216s:-20bps; taker needs > fee + 0.5 bps
+  FILL t+60.1s BUY  100 @ $58369.918818 truth $58436.68 expected profit 9.4 bps [base 5+vol 1+basis 2+fee 2] feed gap 21.4 mark gap 23.9 bps, landed +1142 ms
+  FILL t+61.6s BUY  2000 @ $58549.603010 truth $58448.52 expected profit 7.5 bps [base 5+impact 1+quad 1+vol 1+toxic 2+basis 2+fee 2] feed gap 23.4 mark gap 25.9 bps, landed +1072 ms
+  FILL t+200.0s SELL 2000 @ $58618.801985 truth $58543.12 expected profit 10.9 bps [reduce] feed gap 17.9 mark gap 19.0 bps, landed +1167 ms
+  FILL t+201.2s SELL 1900 @ $58512.735605 truth $58543.06 expected profit 10.9 bps [reduce] feed gap 17.9 mark gap 19.0 bps, landed +1090 ms
+  FILL t+208.1s SELL 2000 @ $58454.193599 truth $58418.66 expected profit 4.1 bps [base 5+vol 3+toxic 5+fee 2] feed gap 21.1 mark gap 21.1 bps, landed +1188 ms
+
+SUMMARY BTC net floor 4 bps (base 5 reduce 5 maxSkew 1 crossBeta 1), 5.0 min replay with jumps 20/20/20/-20/-20/-20 bps:
+  quote vs truth (sampled 1963x at processed): mean ask - truth 13.53 bps, mean truth - bid 10.78 bps; feed - truth gap mean 1.30 max 23.4 bps; share of samples with gap > 2/4/6/8 bps: 10.44% / 3.16% / 1.83% / 1.68%; mean vol pad 1.86 bps, mean |mark - feed| 1.99 bps; feed stale (no quote) 0 samples
+  taker attempts 5, of which 2 lost the race to the keeper's write (excluded: a limit order would not have filled)
+  arb fills 3 (2 inventory-reducing), notional $239.98, taker profit after its fee +$0.181124
+  LP per-fill markout: vs truth at decision -$0.253670 (-10.6 bps), at landing -$0.255841 (-10.7 bps), 5 s later -$0.261786 (-10.9 bps)   [net of the $0.024549 open fees the LP pays]
+  LP on-chain value $841.487656 -> $840.563065 = -$0.924591 with the mark at the final truth $58238.93 (ending inventory 2000); per day at this rate -$266.282208
+  conservation OK (@slot 528079099 V=$1853.083794 SPL=$1853.083794 C=$1677.909218 I=$168.276000 R=$5.008037 S=$0.000000 Rew=$1.890539); loop errors 0
+RESULT floor=4 fills=3 missed=2 notional=239.98 lp_markout_land=-0.255841 lp_onchain=-0.924591 arb_profit=0.181124 mean_half_spread=12.15 mean_vol_pad=1.86 max_feed_gap=23.4
