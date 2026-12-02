@@ -22,7 +22,7 @@
  *   2 upgrade    core -> oracle_adapter -> reward_module -> OracleAmmMatcher (`solana program deploy`, Agave 4.4.1);
  *                after each: on-chain code == staged ELF, V == SPL == sum. The new core runs with the OLD matcher
  *                (devnet-proven), so nothing is down between the deploys.
- *   3 amm-pyth   (skip with --skip-amm-pyth) remove the AMM's Custom-feed authority: a ctx's feed binding is IMMUTABLE in
+ *   3 amm-pyth   (OPT-IN: only with --amm-pyth; a product decision, see below) remove the AMM's Custom-feed authority: a ctx's feed binding is IMMUTABLE in
  *                every matcher revision (there is no owner op that re-points it), so this creates a NEW ctx on the e3e534d
  *                matcher — ownerless and immutable from birth, each slot reading the market's own Pyth price account
  *                (the adapter cfg's feed, pinned by InitOracleAmm against Market.oracleAuth) — with the FINAL params
@@ -33,6 +33,12 @@
  *                KEEPERS MUST THEN RUN PYTH-ONLY: FEED_ONLY=0 (no Custom feed writes), THRESHOLD_BPS = the move
  *                trigger, HEARTBEAT_FRACTION small enough to post at least every ~40 s (the vault fails closed when
  *                the Pyth account is older than maxFeedAge seconds).
+ *                WHAT CHANGES FOR TAKERS (measured on devnet, real Pyth data): the program adds the Pyth CONFIDENCE
+ *                interval to both sides of the reference (confMultBps >= 10000 is enforced by e3e534d), ~5.8 bps on
+ *                BTC and ~9.4 bps on ETH at the time of the test — the "4 bps" vault quotes ~10-14 bps from the mark.
+ *                Pyth-only keepers at a 2 bps trigger cost ~0.18 SOL/day (two markets) and there is no vol booking
+ *                in that mode. scripts/lean-mainnet-r4-amm-b8208ca.ts (the live smoke) and lean-r4-keepers-start.sh
+ *                are NOT adapted to a Pyth-fed vault yet: the smoke for that state is step 4's simulated quotes.
  *   4 verify     every admin op, simulated with the key that used to hold the role, fails 102; StartWindDown on a live
  *                oracle fails 105; the keepers' vol-booking transaction: bare = 606, with the LP's RefreshLeg = OK
  *   5 manifest   commit e3e534d + a `noAdmin` record (code hashes, role bytes, what was burned how, signatures)
@@ -40,7 +46,7 @@
  *  booking; until then every booking fails 606 and the feed is rewritten without it), then run the usual live smoke
  *  (scripts/lean-mainnet-r4-amm-b8208ca.ts --live) and the reward keeper.
  *
- *  Usage:  SOLANA_RPC_URL=... npx tsx scripts/lean-mainnet-r4-e3e534d.ts [--live] [--skip-zero] [--skip-amm-pyth] [--only=preflight|zero|upgrade|amm-pyth|verify]
+ *  Usage:  SOLANA_RPC_URL=... npx tsx scripts/lean-mainnet-r4-e3e534d.ts [--live] [--skip-zero] [--amm-pyth] [--only=preflight|zero|upgrade|amm-pyth|verify]
  *  Env:    LEAN_MANIFEST (lean-mainnet-r4.json), FUNDER_KEYPAIR (~/.config/solana/id.json: admin of everything + upgrade
  *          authority + payer), STAGING (/home/ubuntu/build-tree/staging/e3e534d), SOLANA_CLI (~/.local/agave-latest/bin/solana),
  *          ZERO (market,adapter,amm,dex), CONFIRM_MAINNET=yes. */
@@ -56,7 +62,7 @@ import {
 import { HOME, mask, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, sleep } from "./_r4-eth-lib.js";
 
 const argv = process.argv.slice(2);
-const LIVE = argv.includes("--live"), SKIP_ZERO = argv.includes("--skip-zero"), SKIP_AMM_PYTH = argv.includes("--skip-amm-pyth");
+const LIVE = argv.includes("--live"), SKIP_ZERO = argv.includes("--skip-zero"), SKIP_AMM_PYTH = !argv.includes("--amm-pyth");
 const ONLY = argv.find((a) => a.startsWith("--only="))?.slice(7);
 const env = (k: string, d: string) => (process.env[k] === undefined || process.env[k] === "" ? d : process.env[k]!);
 const MANI_PATH = env("LEAN_MANIFEST", "lean-mainnet-r4.json");
@@ -145,7 +151,7 @@ async function preflight() {
     ck.ok(!!e && BigInt(e.maxInvQty) === sl.maxInvQty && BigInt(e.maxFillQty) === sl.maxFillQty && BigInt(e.maxFeedAge) === sl.maxFeedAge,
       `AMM slot ${e?.symbol ?? sl.marketId}: caps maxInv ${sl.maxInvQty} / maxFill ${sl.maxFillQty}, maxFeedAge ${sl.maxFeedAge} ${sl.feedType === 1 ? "s" : "slots"}, feed ${sl.feedAccount.toBase58()} (type ${sl.feedType}) == manifest — PERMANENT for this ctx`);
   }
-  console.log(`  AMM feed: ${c.slots.every((x) => x.feedType === 1) ? "the markets' Pyth price accounts (no feed-authority key)" : `Custom feed accounts written by the operator key ${m.markets?.[SYMS[0]]?.ammFeed?.authority ?? "?"}${SKIP_AMM_PYTH ? " — KEPT (--skip-amm-pyth)" : " — step 3 replaces them with the Pyth price accounts"}`}`);
+  console.log(`  AMM feed: ${c.slots.every((x) => x.feedType === 1) ? "the markets' Pyth price accounts (no feed-authority key)" : `Custom feed accounts written by the operator key ${m.markets?.[SYMS[0]]?.ammFeed?.authority ?? "?"}${SKIP_AMM_PYTH ? " — KEPT (the operator key stays the AMM's feed authority; --amm-pyth moves the vault onto the Pyth accounts)" : " — step 3 replaces them with the Pyth price accounts"}`}`);
   const lp = parsePortfolio((await acct(conn, LP))!);
   ck.ok(lp.matcherCtx.equals(CTX), `LP ${LP.toBase58()} is bound to the ctx; capital $${(Number(lp.capital) / 1e6).toFixed(6)}, legs [${openLegs(lp).map((l) => `${l.sideName} ${l.rawBasis}@id${l.marketId}`).join(", ") || "flat"}] (the LP owner keeps SetPortfolioMatcher / Withdraw: ownership, not an admin role)`);
   console.log(`  role bytes now: ${JSON.stringify(await roles())}`);
@@ -205,7 +211,7 @@ async function pythReading(sl: { feedAccount: PublicKey; maxFeedAge: bigint; fee
 
 async function ammPyth() {
   console.log("\n[3 amm-pyth: ownerless ctx on the markets' Pyth price accounts, LP re-bound]");
-  if (SKIP_AMM_PYTH) { console.log("  skipped (--skip-amm-pyth): the vault keeps reading the Custom feeds written by the operator key"); return; }
+  if (SKIP_AMM_PYTH) { console.log("  not requested (pass --amm-pyth): the vault keeps reading the Custom feeds written by the operator key; keepers unchanged except the LP RefreshLeg in the vol booking"); return; }
   const live = parseOracleAmmCtx((await acct(conn, CTX))!);
   const cfgs = Object.fromEntries(await Promise.all(SYMS.map(async (s) => [s, parseAdapterConfig((await acct(conn, ADPCFG(s)))!)] as const)));
   const mids = Object.fromEntries(await Promise.all(SYMS.map(async (s) => [s, parseMarket((await acct(conn, MKT(s)))!).marketId] as const)));
@@ -351,7 +357,8 @@ async function verify() {
     mm.commit = "e3e534d";
     writeManifest(MANI_PATH, mm);
     console.log(`  manifest updated: commit e3e534d, noAdmin record written`);
-    console.log("  NEXT: restart the keepers (new client), then scripts/lean-mainnet-r4-amm-b8208ca.ts --live and the reward keeper");
+    if (mm.ammVault?.feed === "pyth") console.log("  NEXT (Pyth-fed vault): run the keepers Pyth-ONLY — ORACLE_SOURCE=pyth FEED_ONLY=0 FEED_BOOK_VOL=0 THRESHOLD_BPS=<move trigger, 2 on devnet> MIN_INTERVAL_MS=1000 HEARTBEAT_FRACTION=0.011 (a post at least every ~40 s; the vault is closed while the Pyth account is older than maxFeedAge). scripts/lean-mainnet-r4-amm-b8208ca.ts and lean-r4-keepers-start.sh are NOT adapted to this state.");
+    else console.log("  NEXT (Custom feed kept): restart the keepers on this client (they detect the e3e534d matcher and add the LP RefreshLeg to the vol booking; FEED_BOOK_REFRESH=1 forces it and already works on b8cca72, so they can be restarted BEFORE the matcher deploy), then scripts/lean-mainnet-r4-amm-b8208ca.ts --live and the reward keeper");
   }
   console.log(`\nR4-E3E534D ${LIVE ? "LIVE" : "DRY"}: ${ck.pass} ok, ${ck.fails.length} failed${ck.notes.length ? `, ${ck.notes.length} notes` : ""}`);
   if (ck.fails.length) { console.log("  FAILED: " + ck.fails.join("\n  FAILED: ")); process.exit(1); }
