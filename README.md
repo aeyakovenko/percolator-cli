@@ -143,15 +143,11 @@ out. A 5-minute cron crank backs them up.
 Upgrade evidence (burns, in-place upgrade, Pyth-fed AMM, full unwind):
 [`lean-devnet/upgrade-proof/e3e534d/`](lean-devnet/upgrade-proof/e3e534d/).
 
-**Staged, not deployed: `oracle_amm_matcher` `217e27a`.** Upstream #14 changes one thing in the vault's quote: an
-inventory-increasing price that would leave the mark's ±`maxMoveBps` band is **rejected** (`604 oracleDiverged`)
-instead of being clamped onto the band edge. Reducing fills, the ctx layout and the three other programs are
-unchanged. With the live parameters that only matters when the Pyth price runs ≥ ~30–45 bps ahead of the mark (it used
-to fill at mark ± 100 bps there); from ~10 bps if the vault's vol, toxic-flow and inventory surcharges are all at
-their caps, and at any gap if the Pyth confidence is also near its 50 bps limit. The matcher-only in-place upgrade is
-proven on a no-admin devnet mirror ([`lean-devnet/upgrade-proof/217e27a/`](lean-devnet/upgrade-proof/217e27a/)); the
-client replica follows the deployed revision by code hash (`ORACLE_AMM_CODE`), so it is correct before and after the
-deploy. Preflight / post-deploy check (read-only): `scripts/lean-mainnet-r4-217e27a.ts [--verify]`.
+**`oracle_amm_matcher` is on `217e27a`** (upstream #14, deployed 2026-12-02, matcher only): an inventory-increasing
+price that would leave the mark's ±`maxMoveBps` band is now **rejected** (`604 oracleDiverged`) instead of clamped onto
+the band edge. Reducing fills and the account layout are unchanged. In practice this only bites when Pyth runs ≥ ~40 bps
+ahead of the mark, or ~10 bps with every surcharge at its cap. Evidence:
+[`lean-devnet/upgrade-proof/217e27a/`](lean-devnet/upgrade-proof/217e27a/); check: `scripts/lean-mainnet-r4-217e27a.ts --verify`.
 
 ## What the program does
 
@@ -192,7 +188,7 @@ Fund-safety invariant: `V == SPL vault balance == C + I + R + S + totalRewards`.
   - core: `0cd5124b…`
   - adapter: `81994867…`
   - reward module: `2f184aec…`
-  - matcher: `acd04404…`
+  - matcher: `a1e48a5b…` (`217e27a`, the #14 fix; was `acd04404…`)
 
   Upstream `0859119`, `c63ba59` and `d27ae6d` build byte-identical binaries. So does `217e27a` for core, adapter and
   reward module; its matcher is `a1e48a5b…` (23,608 B; identical under lean-svm `8abb4ca` and `35b7c3c`) — staged, see above.
