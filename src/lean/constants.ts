@@ -14,6 +14,9 @@ import { PublicKey } from "@solana/web3.js";
 // Init* are signed by the account being initialised, SubmitBid needs the fresh receipt to sign, the OracleAmm quote
 // needs the LP's leg refreshed in the same slot (606) and decays its EWMAs with a ceiling. The builders stay
 // compatible with a 9431d62 / b8cca72 deployment (the e3e534d-only forms are opt-in: cfgSigns, markets[].adapterCfg).
+// Upstream tip c63ba59 (e3e534d + 0859119 "EwmaOracle", a NEW standalone program, + c63ba59 proofs only): the five shared
+// program ELFs built at 0859119 and at c63ba59 are BYTE-IDENTICAL to the e3e534d build, so the deployed code is "e3e534d".
+export const LEAN_SOURCE_TIP = "c63ba59";
 export const LEAN_SOURCE_COMMIT = "e3e534d"; // previous pin 9431d62; OracleAmmMatcher ctx layout = b8208ca (1,744 B; 3faf5b3 ctx still parsed)
 
 // ---------- deployed programs (devnet) ----------

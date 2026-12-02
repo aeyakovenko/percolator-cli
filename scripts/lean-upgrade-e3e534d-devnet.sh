@@ -84,9 +84,9 @@ case "$STAGE" in
     run ops "$R" "$PR" ops alive ;;
   mainnet-script)
     keepers_stop
-    run dry "$R" scripts/lean-mainnet-r4-e3e534d.ts
-    run live "$R" scripts/lean-mainnet-r4-e3e534d.ts --live
-    run live-again "$R" scripts/lean-mainnet-r4-e3e534d.ts --live      # idempotent: nothing left to do
+    run dry "$R" scripts/lean-mainnet-r4-e3e534d.ts --keep-custom-feed
+    run live "$R" scripts/lean-mainnet-r4-e3e534d.ts --live --keep-custom-feed
+    run live-again "$R" scripts/lean-mainnet-r4-e3e534d.ts --live --keep-custom-feed      # idempotent: nothing left to do
     run ops "$R" "$PR" ops dead ;;
   pythctx)
     run pythctx "$R" "$PR" pythctx ;;

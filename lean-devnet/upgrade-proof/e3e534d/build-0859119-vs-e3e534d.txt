@@ -30,3 +30,11 @@ percolator_vault.so: 0859119 build BYTE-IDENTICAL to the e3e534d build
  svm-runner/src/boring_tests.rs   |  561 ++++++++++++++++--
  svm-runner/src/main.rs           |    8 +-
  8 files changed, 2251 insertions(+), 58 deletions(-)
+
+upstream tip c63ba59 (proof-only after 0859119), same build tree, build rc=0:
+percolator.so: c63ba59 build BYTE-IDENTICAL to the e3e534d build
+oracle_adapter.so: c63ba59 build BYTE-IDENTICAL to the e3e534d build
+reward_module.so: c63ba59 build BYTE-IDENTICAL to the e3e534d build
+oracle_amm_matcher.so: c63ba59 build BYTE-IDENTICAL to the e3e534d build
+percolator_vault.so: c63ba59 build BYTE-IDENTICAL to the e3e534d build
+ewma_oracle.so: c63ba59 build BYTE-IDENTICAL to the 0859119 build

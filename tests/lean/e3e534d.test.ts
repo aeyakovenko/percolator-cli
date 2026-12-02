@@ -8,12 +8,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Keypair } from "@solana/web3.js";
 import { adapterInit, rewardInit, rewardSubmitBid, liquidate, sweepSurplus, type VaultAccounts } from "../../src/lean/instructions.js";
-import { LEAN_SOURCE_COMMIT, FEED_TYPE, ORACLE_AMM_CODE } from "../../src/lean/constants.js";
+import { LEAN_SOURCE_COMMIT, LEAN_SOURCE_TIP, FEED_TYPE, ORACLE_AMM_CODE } from "../../src/lean/constants.js";
 
 const pk = () => Keypair.generate().publicKey;
 
 test("pin: LEAN_SOURCE_COMMIT and the e3e534d OracleAmmMatcher ELF", () => {
   assert.equal(LEAN_SOURCE_COMMIT, "e3e534d");
+  assert.equal(LEAN_SOURCE_TIP, "c63ba59");                   // same five shared ELFs (byte-identical builds)
   assert.deepEqual(ORACLE_AMM_CODE.e3e534d, { len: 23_696, sha256: "acd044049f510320cf76ddc85710e2fc0c08cf4bcf9e7e9bbd88086551a0c689" });
 });
 

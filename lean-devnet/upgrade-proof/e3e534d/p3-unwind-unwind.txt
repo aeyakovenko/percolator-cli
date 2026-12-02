@@ -31,3 +31,46 @@
   OK   after bilateral closes: conservation @slot 528511839 V=$538.232078 C=$369.750410 I=$168.276000 R=$0.004232 S=$0.000000 Rew=$0.201436 
   OK   BTC: remaining OI 100/100 is held against a third party we cannot sign for (third-party hunter (key not held))
   NOTE BTC: StartWindDown by the former admin is rejected (105 oracleNotStale) — no early wind-down without an admin; waiting for the oracle to go stale (age 729 of maxStaleness 9000 slots; the keepers must be stopped)
+  OK   BTC: after 1995 s without an oracle update StartWindDown is accepted from anyone (ok)
+  OK   BTC: ForceClosePair x1 (permissionless, no owner signature) closed third-party hunter (key not held) against OracleAmm LP
+  OK   BTC: zero OI / raw basis after the wind-down exit
+    market hunter-mkt: Active mark $1.000000 oi 0/0 raw 0/0 R $0.000000 P+ $0.000000 ins $0.000000 rew $0.000000 premiumE6 0 deficit 0
+    market BTC: WindDown mark $59636.489259 oi 0/0 raw 0/0 R $0.000010 P+ $0.000000 ins $84.138000 rew $0.169566 premiumE6 147 deficit 0
+    market ETH: Active mark $1658.038296 oi 0/0 raw 0/0 R $0.000010 P+ $0.000000 ins $84.138000 rew $0.031870 premiumE6 0 deficit 0
+    e3e-taker: owner signable capital $19.941790 locked $0.000000 legs []
+    smoke taker: owner signable capital $0.000000 locked $0.000000 legs []
+    counterparty: owner signable capital $51.886814 locked $0.000000 legs []
+    third-party hunter (key not held): owner NOT signable capital $4.979215 locked $0.000000 legs []
+    prize cross portfolio (long BTC / short ETH): owner signable capital $83.989360 locked $0.000000 legs []
+    e3e-pythlp: owner signable capital $40.027637 locked $0.000000 legs [] [matcher-bound]
+    portfolio 87wRKHBR…: owner signable capital $0.000000 locked $0.000000 legs []
+    portfolio DeSjUdte…: owner signable capital $0.000000 locked $0.000000 legs []
+    prize vault portfolio: owner signable capital $84.138000 locked $0.000000 legs []
+    OracleAmm LP: owner signable capital $84.791806 locked $0.000000 legs [] [matcher-bound]
+  OK   after third-party exit: conservation @slot 528520151 V=$538.232078 C=$369.754622 I=$168.276000 R=$0.000020 S=$0.000000 Rew=$0.201436 
+  OK   e3e-taker: withdrew ALL $19.941790 and closed the account
+  OK   smoke taker: withdrew ALL $0.000000 and closed the account
+  OK   counterparty: withdrew ALL $51.886814 and closed the account
+  NOTE third-party hunter (key not held): left as is — $4.979215 free collateral, 0 legs; withdrawable by its owner (flat portfolio, plain WithdrawCollateral)
+  OK   prize cross portfolio (long BTC / short ETH): withdrew ALL $83.989360 and closed the account
+  OK   e3e-pythlp: withdrew ALL $40.027637 and closed the account
+  OK   portfolio 87wRKHBR…: withdrew ALL $0.000000 and closed the account
+  OK   portfolio DeSjUdte…: withdrew ALL $0.000000 and closed the account
+  OK   prize vault portfolio: withdrew ALL $84.138000 and closed the account
+  OK   OracleAmm LP: withdrew ALL $84.791806 and closed the account
+  OK   after draining portfolios: conservation @slot 528520233 V=$173.456671 C=$4.979215 I=$168.276000 R=$0.000020 S=$0.000000 Rew=$0.201436 
+  OK   insurance receipt on BTC: burned 84138000 shares -> $84.138000
+  OK   insurance receipt on ETH: burned 84138000 shares -> $84.138000
+  OK   SweepSurplus moved S = $0.000010 to the fee vault
+    market hunter-mkt: Active mark $1.000000 oi 0/0 raw 0/0 R $0.000000 P+ $0.000000 ins $0.000000 rew $0.000000 premiumE6 0 deficit 0
+    market BTC: Resolved mark $59636.489259 oi 0/0 raw 0/0 R $0.000000 P+ $0.000000 ins $0.000000 rew $0.169566 premiumE6 147 deficit 0
+    market ETH: Active mark $1658.038296 oi 0/0 raw 0/0 R $0.000010 P+ $0.000000 ins $0.000000 rew $0.031870 premiumE6 0 deficit 0
+    third-party hunter (key not held): owner NOT signable capital $4.979215 locked $0.000000 legs []
+  OK   final: conservation @slot 528520265 V=$5.180661 C=$4.979215 I=$0.000000 R=$0.000010 S=$0.000000 Rew=$0.201436 
+  OK   C == $4.979215 == exactly the third party's own collateral ($4.979215): every other portfolio was withdrawn to zero and closed
+  OK   I == 0: all insurance withdrawn / swept (I=$0.000000)
+    token accounting: funder $4993.230783 + feeVault $0.000010 + reward quote vaults $1.588546 + DEX vault $5.180661 = $5000.000000 (mint supply $5000.000000)
+  OK   no token created or lost: funder + feeVault + reward modules + DEX vault == mint supply
+    left in the DEX vault: third-party collateral $4.979215, R $0.000010 (rounding dust), Rew $0.201436 (reward fees awaiting the next epoch)
+
+UNWIND-R4: 26 ok, 0 failed, 2 notes
