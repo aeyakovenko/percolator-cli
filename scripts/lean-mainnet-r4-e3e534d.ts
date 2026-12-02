@@ -22,30 +22,41 @@
  *   2 upgrade    core -> oracle_adapter -> reward_module -> OracleAmmMatcher (`solana program deploy`, Agave 4.4.1);
  *                after each: on-chain code == staged ELF, V == SPL == sum. The new core runs with the OLD matcher
  *                (devnet-proven), so nothing is down between the deploys.
- *   3 verify     every admin op, simulated with the key that used to hold the role, fails 102; StartWindDown on a live
+ *   3 amm-pyth   (skip with --skip-amm-pyth) remove the AMM's Custom-feed authority: a ctx's feed binding is IMMUTABLE in
+ *                every matcher revision (there is no owner op that re-points it), so this creates a NEW ctx on the e3e534d
+ *                matcher — ownerless and immutable from birth, each slot reading the market's own Pyth price account
+ *                (the adapter cfg's feed, pinned by InitOracleAmm against Market.oracleAuth) — with the FINAL params
+ *                (the live ctx's, or AMM_* / PYTH_AMM_MAX_FEED_AGE / PYTH_AMM_MAX_CONF_BPS overrides), and re-binds
+ *                the LP portfolio to it (LP owner signs SetPortfolioMatcher; inventory and cash stay in the LP
+ *                portfolio, nothing moves) — ONE transaction [create, InitOracleAmm, SetPortfolioMatcher].
+ *                Manifest: ammVault -> the new ctx (previousCtx kept), markets.*.ammFeed -> ammFeedRetired.
+ *                KEEPERS MUST THEN RUN PYTH-ONLY: FEED_ONLY=0 (no Custom feed writes), THRESHOLD_BPS = the move
+ *                trigger, HEARTBEAT_FRACTION small enough to post at least every ~40 s (the vault fails closed when
+ *                the Pyth account is older than maxFeedAge seconds).
+ *   4 verify     every admin op, simulated with the key that used to hold the role, fails 102; StartWindDown on a live
  *                oracle fails 105; the keepers' vol-booking transaction: bare = 606, with the LP's RefreshLeg = OK
- *   4 manifest   commit e3e534d + a `noAdmin` record (code hashes, role bytes, what was burned how, signatures)
+ *   5 manifest   commit e3e534d + a `noAdmin` record (code hashes, role bytes, what was burned how, signatures)
  *  AFTER it: restart the keepers (the client detects the e3e534d matcher at start and adds the LP RefreshLeg to the vol
  *  booking; until then every booking fails 606 and the feed is rewritten without it), then run the usual live smoke
  *  (scripts/lean-mainnet-r4-amm-b8208ca.ts --live) and the reward keeper.
  *
- *  Usage:  SOLANA_RPC_URL=... npx tsx scripts/lean-mainnet-r4-e3e534d.ts [--live] [--skip-zero] [--only=preflight|zero|upgrade|verify]
+ *  Usage:  SOLANA_RPC_URL=... npx tsx scripts/lean-mainnet-r4-e3e534d.ts [--live] [--skip-zero] [--skip-amm-pyth] [--only=preflight|zero|upgrade|amm-pyth|verify]
  *  Env:    LEAN_MANIFEST (lean-mainnet-r4.json), FUNDER_KEYPAIR (~/.config/solana/id.json: admin of everything + upgrade
  *          authority + payer), STAGING (/home/ubuntu/build-tree/staging/e3e534d), SOLANA_CLI (~/.local/agave-latest/bin/solana),
  *          ZERO (market,adapter,amm,dex), CONFIRM_MAINNET=yes. */
-import { ComputeBudgetProgram, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { spawnSync } from "child_process";
 import { createHash } from "crypto";
 import * as fs from "fs";
 import {
   GENESIS, TRADE_MODE, parseDex, parseMarket, parsePortfolio, parseOracleAmmCtx, parseAdapterConfig, deriveOracleAuth, openLegs, leanErrorName,
   burnMarketAdmin, rotateOracleAuth, updateCreateFee, oracleAmmBurnOwner, oracleAmmUpdate, adapterInitEwma, startWindDown, refreshLeg, customFeedWrite, oracleAmmQuoteIx,
-  ORACLE_AMM_CODE, type OracleAmmParams,
+  ORACLE_AMM_CODE, ORACLE_AMM_CTX_SIZE, oracleAmmInit, setPortfolioMatcher, oracleAmmQuote, readOracleFeed, oracleAmmMinHalfSpreadBps, type OracleAmmParams,
 } from "../src/lean/index.js";
 import { HOME, mask, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, sleep } from "./_r4-eth-lib.js";
 
 const argv = process.argv.slice(2);
-const LIVE = argv.includes("--live"), SKIP_ZERO = argv.includes("--skip-zero");
+const LIVE = argv.includes("--live"), SKIP_ZERO = argv.includes("--skip-zero"), SKIP_AMM_PYTH = argv.includes("--skip-amm-pyth");
 const ONLY = argv.find((a) => a.startsWith("--only="))?.slice(7);
 const env = (k: string, d: string) => (process.env[k] === undefined || process.env[k] === "" ? d : process.env[k]!);
 const MANI_PATH = env("LEAN_MANIFEST", "lean-mainnet-r4.json");
@@ -60,7 +71,8 @@ const SOLANA = env("SOLANA_CLI", `${HOME}/.local/agave-latest/bin/solana`);
 const ZERO = env("ZERO", "market,adapter,amm,dex").split(",");
 const INCINERATOR = new PublicKey("1nc1nerator11111111111111111111111111111111");
 const P = new PublicKey(m.percolator), DEX = new PublicKey(m.dex), ADP = new PublicKey(m.oracleAdapter), RWD = new PublicKey(m.rewardModule);
-const AMM = new PublicKey(m.ammVault.matcherProgram), CTX = new PublicKey(m.ammVault.ctx), LP = new PublicKey(m.ammVault.lpPortfolio);
+const AMM = new PublicKey(m.ammVault.matcherProgram), LP = new PublicKey(m.ammVault.lpPortfolio);
+let CTX = new PublicKey(m.ammVault.ctx);
 const SYMS = Object.keys(m.pythOracle?.markets ?? {}).filter((s) => m.markets?.[s]);
 const MKT = (s: string) => new PublicKey(m.markets[s].market), ADPCFG = (s: string) => new PublicKey(m.pythOracle.markets[s].adapterCfg);
 const ck = new Checks();
@@ -131,8 +143,9 @@ async function preflight() {
   for (const sl of c.slots) {
     const e = (a.markets as any[]).find((x) => BigInt(x.marketId) === sl.marketId);
     ck.ok(!!e && BigInt(e.maxInvQty) === sl.maxInvQty && BigInt(e.maxFillQty) === sl.maxFillQty && BigInt(e.maxFeedAge) === sl.maxFeedAge,
-      `AMM slot ${e?.symbol ?? sl.marketId}: caps maxInv ${sl.maxInvQty} / maxFill ${sl.maxFillQty}, maxFeedAge ${sl.maxFeedAge} slots, feed ${sl.feedAccount.toBase58()} (type ${sl.feedType}) == manifest — PERMANENT`);
+      `AMM slot ${e?.symbol ?? sl.marketId}: caps maxInv ${sl.maxInvQty} / maxFill ${sl.maxFillQty}, maxFeedAge ${sl.maxFeedAge} ${sl.feedType === 1 ? "s" : "slots"}, feed ${sl.feedAccount.toBase58()} (type ${sl.feedType}) == manifest — PERMANENT for this ctx`);
   }
+  console.log(`  AMM feed: ${c.slots.every((x) => x.feedType === 1) ? "the markets' Pyth price accounts (no feed-authority key)" : `Custom feed accounts written by the operator key ${m.markets?.[SYMS[0]]?.ammFeed?.authority ?? "?"}${SKIP_AMM_PYTH ? " — KEPT (--skip-amm-pyth)" : " — step 3 replaces them with the Pyth price accounts"}`}`);
   const lp = parsePortfolio((await acct(conn, LP))!);
   ck.ok(lp.matcherCtx.equals(CTX), `LP ${LP.toBase58()} is bound to the ctx; capital $${(Number(lp.capital) / 1e6).toFixed(6)}, legs [${openLegs(lp).map((l) => `${l.sideName} ${l.rawBasis}@id${l.marketId}`).join(", ") || "flat"}] (the LP owner keeps SetPortfolioMatcher / Withdraw: ownership, not an admin role)`);
   console.log(`  role bytes now: ${JSON.stringify(await roles())}`);
@@ -182,8 +195,65 @@ async function upgrade() {
   }
 }
 
+/** The Pyth E6 reading of a ctx slot's feed account as the program computes it (price, conf), or null when unreadable / stale. */
+async function pythReading(sl: { feedAccount: PublicKey; maxFeedAge: bigint; feedId: Buffer }) {
+  const r = await conn.getAccountInfoAndContext(sl.feedAccount, "confirmed");
+  if (!r.value) return null;
+  try { return { ...readOracleFeed(1, Buffer.from(r.value.data), sl.maxFeedAge, { slot: BigInt(r.context.slot), unixTs: BigInt(Math.floor(Date.now() / 1000)) }, { feedId: sl.feedId }), slot: BigInt(r.context.slot), err: null as string | null }; }
+  catch (e) { return { price: 0n, conf: 0n, slot: BigInt(r.context.slot), err: String((e as Error).message) }; }
+}
+
+async function ammPyth() {
+  console.log("\n[3 amm-pyth: ownerless ctx on the markets' Pyth price accounts, LP re-bound]");
+  if (SKIP_AMM_PYTH) { console.log("  skipped (--skip-amm-pyth): the vault keeps reading the Custom feeds written by the operator key"); return; }
+  const live = parseOracleAmmCtx((await acct(conn, CTX))!);
+  const cfgs = Object.fromEntries(await Promise.all(SYMS.map(async (s) => [s, parseAdapterConfig((await acct(conn, ADPCFG(s)))!)] as const)));
+  const mids = Object.fromEntries(await Promise.all(SYMS.map(async (s) => [s, parseMarket((await acct(conn, MKT(s)))!).marketId] as const)));
+  if (live.slots.every((sl) => sl.feedType === 1 && SYMS.some((s) => mids[s] === sl.marketId && cfgs[s].feed.equals(sl.feedAccount)))) { console.log(`  already done: ctx ${CTX.toBase58()} reads the Pyth price accounts`); return; }
+  if (state.oracle_amm_matcher !== "new") { console.log("  -> TODO after the matcher upgrade (the ownerless InitOracleAmm form exists only on e3e534d): create the ctx + re-bind the LP in one transaction"); return; }
+  const lp = parsePortfolio((await acct(conn, LP))!);
+  if (!ck.ok(lp.owner.equals(O) && lp.matcherCtx.equals(CTX), `LP ${LP.toBase58()} is owned by our key and bound to the current ctx`)) return;
+  const n = (k: string, d: bigint | number) => (process.env[k] === undefined || process.env[k] === "" ? d : typeof d === "bigint" ? BigInt(process.env[k]!) : Number(process.env[k]!));
+  const params = { paused: false, baseSpreadBps: n("AMM_BASE_SPREAD_BPS", live.baseSpreadBps), reduceSpreadBps: n("AMM_REDUCE_SPREAD_BPS", live.reduceSpreadBps), maxSkewBps: n("AMM_MAX_SKEW_BPS", live.maxSkewBps),
+    impactBps: n("AMM_IMPACT_BPS", live.impactBps), confMultBps: n("AMM_CONF_MULT_BPS", live.confMultBps), maxUtilBps: n("AMM_MAX_UTIL_BPS", live.maxUtilBps),
+    crossBetaBps: n("AMM_CROSS_BETA_BPS", Number(live.crossBetaBps)), toxicFlowMaxBps: n("AMM_TOXIC_FLOW_MAX_BPS", Number(live.toxicFlowMaxBps)), basisSurchargeBps: n("AMM_BASIS_SURCHARGE_BPS", Number(live.basisSurchargeBps)),
+    quadImpactBps: n("AMM_QUAD_IMPACT_BPS", Number(live.quadImpactBps)), volMultBps: n("AMM_VOL_MULT_BPS", Number(live.volMultBps)), ewmaDecaySlots: n("AMM_EWMA_DECAY_SLOTS", Number(live.ewmaDecaySlots)) } as unknown as OracleAmmParams & { paused: boolean };
+  const maxAge = BigInt(env("PYTH_AMM_MAX_FEED_AGE", "60")), maxConf = BigInt(env("PYTH_AMM_MAX_CONF_BPS", "50"));
+  const markets = live.slots.map((sl) => { const s = SYMS.find((x) => mids[x] === sl.marketId)!; return { symbol: s, marketId: sl.marketId, feed: cfgs[s].feed, feedType: cfgs[s].feedType, feedId: cfgs[s].feedId, corrGroup: sl.corrGroup, market: MKT(s), adapterCfg: ADPCFG(s), maxInvQty: sl.maxInvQty, maxFillQty: sl.maxFillQty, maxFeedAge: maxAge, maxConfBps: maxConf }; });
+  const kpPath = `${MANI_PATH}.amm-pyth-ctx-keypair.json`;
+  if (!fs.existsSync(kpPath)) fs.writeFileSync(kpPath, JSON.stringify(Array.from(Keypair.generate().secretKey)), { mode: 0o600 });
+  const ctxKp = loadKp(kpPath), NEW = ctxKp.publicKey;
+  const floor = oracleAmmMinHalfSpreadBps({ baseSpreadBps: BigInt(params.baseSpreadBps as any), reduceSpreadBps: BigInt(params.reduceSpreadBps as any), maxSkewBps: BigInt(params.maxSkewBps as any), crossBetaBps: BigInt(params.crossBetaBps as any) } as any);
+  console.log(`  new ctx ${NEW.toBase58()}: base ${params.baseSpreadBps} reduce ${params.reduceSpreadBps} maxSkew ${params.maxSkewBps} crossBeta ${params.crossBetaBps} volMult ${params.volMultBps} impact ${params.impactBps} quad ${params.quadImpactBps} toxicFlowMax ${params.toxicFlowMaxBps} basisSurcharge ${params.basisSurchargeBps} ewmaDecaySlots ${params.ewmaDecaySlots} confMult ${params.confMultBps} maxUtil ${params.maxUtilBps} => net floor ${floor} bps — IMMUTABLE FROM BIRTH (no owner)`);
+  for (const k of markets) console.log(`    ${k.symbol}: Pyth account ${k.feed.toBase58()} (feed id pinned), maxFeedAge ${k.maxFeedAge} s, maxConf ${k.maxConfBps} bps, caps ${k.maxInvQty} / ${k.maxFillQty}`);
+  const exists = await conn.getAccountInfo(NEW, "confirmed");
+  const ixs: TransactionInstruction[] = [];
+  if (!exists) ixs.push(SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: NEW, lamports: await conn.getMinimumBalanceForRentExemption(ORACLE_AMM_CTX_SIZE), space: ORACLE_AMM_CTX_SIZE, programId: AMM }));
+  if (!exists || Buffer.from(exists.data).readUInt32LE(0) === 0) ixs.push(oracleAmmInit(AMM, { ctx: NEW, owner: O, percolator: P, ...params, markets }));
+  ixs.push(setPortfolioMatcher(P, { portfolio: LP, owner: O, matcherCtx: NEW }));
+  const s = await sim(ixs);
+  if (!ck.ok(s.ok, `[create ctx, InitOracleAmm, SetPortfolioMatcher(LP -> new ctx)] simulates OK (${s.name}, ${s.cu} CU)`)) return;
+  if (!LIVE) { console.log("  -> TODO with --live (one transaction; LP inventory and cash do not move)"); return; }
+  const before = { capital: lp.capital, legs: openLegs(lp).map((l) => `${l.sideName} ${l.rawBasis}@${l.marketId}`).join(",") };
+  const sig = await sendTx(conn, funder, ixs, [ctxKp]); sigs["ammPyth.rebind"] = sig;
+  let lp2 = parsePortfolio((await acct(conn, LP))!);
+  for (let i = 0; i < 20 && !lp2.matcherCtx.equals(NEW); i++) { await sleep(500); lp2 = parsePortfolio((await acct(conn, LP))!); }
+  const nb = (await acct(conn, NEW))!, nc = parseOracleAmmCtx(nb);
+  ck.ok(lp2.matcherCtx.equals(NEW) && lp2.capital === before.capital && openLegs(lp2).map((l) => `${l.sideName} ${l.rawBasis}@${l.marketId}`).join(",") === before.legs, `LP re-bound to ${NEW.toBase58()} (${sig.slice(0, 16)}…): capital $${(Number(lp2.capital) / 1e6).toFixed(6)} and legs [${before.legs || "flat"}] unchanged`);
+  ck.ok(key32(nb, 144) === "ZERO" && nc.slots.every((sl) => sl.feedType === 1), "new ctx: bytes 144..176 ZERO (ownerless), every slot reads a Pyth PriceUpdateV2 account");
+  const mm = readManifest(MANI_PATH);
+  mm.ammVault = { ...mm.ammVault, ctx: NEW.toBase58(), previousCtx: CTX.toBase58(), previousFeed: "custom", layout: "b8208ca", matcherRev: "e3e534d", ownerKey: null, feed: "pyth", createdAt: new Date().toISOString(),
+    baseSpreadBps: Number(nc.baseSpreadBps), reduceSpreadBps: Number(nc.reduceSpreadBps), maxSkewBps: Number(nc.maxSkewBps), crossBetaBps: Number(nc.crossBetaBps), volMultBps: Number(nc.volMultBps), impactBps: Number(nc.impactBps), quadImpactBps: Number(nc.quadImpactBps),
+    toxicFlowMaxBps: Number(nc.toxicFlowMaxBps), basisSurchargeBps: Number(nc.basisSurchargeBps), ewmaDecaySlots: Number(nc.ewmaDecaySlots), confMultBps: Number(nc.confMultBps), maxUtilBps: Number(nc.maxUtilBps), minHalfSpreadBps: Number(floor),
+    markets: (mm.ammVault.markets as any[]).map((x) => { const k = markets.find((y) => y.marketId === BigInt(x.marketId))!; return { ...x, feedType: 1, feedAccount: k.feed.toBase58(), feedProgram: nc.slots.find((sl) => sl.marketId === k.marketId)!.feedOwner.toBase58(), maxFeedAge: k.maxFeedAge.toString(), maxFeedAgeUnit: "seconds", maxConfBps: k.maxConfBps.toString() }; }) };
+  for (const sym of SYMS) if (mm.markets?.[sym]?.ammFeed) { mm.markets[sym].ammFeedRetired = mm.markets[sym].ammFeed; delete mm.markets[sym].ammFeed; }
+  writeManifest(MANI_PATH, mm); Object.assign(m, mm);
+  CTX = NEW;
+  console.log("  manifest: ammVault -> the Pyth-fed ctx, markets.*.ammFeed -> ammFeedRetired. Keepers: Pyth-only mode from now on (FEED_ONLY=0).");
+}
+
 async function verify() {
-  console.log("\n[3 verify: the roles are dead]");
+  console.log("\n[4 verify: the roles are dead]");
   for (const p of PROGRAMS) state[p.name] = (await codeState(p)).st;
   const all = PROGRAMS.every((p) => state[p.name] === "new");
   if (!all) { console.log(`  not everything is e3e534d yet (${JSON.stringify(state)}): showing what each op returns NOW`); }
@@ -203,6 +273,34 @@ async function verify() {
     ["OracleAmm UpdateOracleAmm (pause)", oracleAmmUpdate(AMM, { ctx: CTX, owner: O, ...params, paused: true }), 102],
     ["OracleAmm BurnAmmOwner", oracleAmmBurnOwner(AMM, { ctx: CTX, owner: O }), 102],
   ];
+  // a Pyth-fed ctx: simulated direct quotes (free) must equal the client replica priced from the Pyth account + the mark
+  if (c.slots.every((sl) => sl.feedType === 1)) {
+    const lpNow = parsePortfolio((await acct(conn, LP))!);
+    for (const s of SYMS) {
+      const mk = parseMarket((await acct(conn, MKT(s)))!), sl = c.slots.find((x) => x.marketId === mk.marketId)!;
+      const hasLeg = openLegs(lpNow).some((l) => l.marketId === mk.marketId);
+      let done = false, last = "";
+      for (let attempt = 0; attempt < 12 && !done; attempt++) {
+        const feed = await pythReading(sl);
+        if (!feed || feed.err) { last = feed?.err ?? "no feed account"; await sleep(3000); continue; }
+        const res: string[] = []; let okAll = true;
+        for (const buy of [true, false]) {
+          const ctxNow = parseOracleAmmCtx((await acct(conn, CTX))!), lpP = parsePortfolio((await acct(conn, LP))!), mkNow = parseMarket((await acct(conn, MKT(s)))!);
+          const offer = { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: 1n, markPrice: mkNow.markPrice, maxMoveBps: mkNow.maxMoveBps };
+          const tx = new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(...(hasLeg ? [refreshLeg(P, { dex: DEX, market: MKT(s), portfolio: LP })] : []), oracleAmmQuoteIx(AMM, { ctx: CTX, feed: sl.feedAccount, lpPortfolio: LP, seq: 5n, offer }));
+          const r = await conn.simulateTransaction(tx, undefined, [CTX]);
+          if (r.value.err) { okAll = false; last = JSON.stringify(r.value.err); break; }
+          const got = parseOracleAmmCtx(Buffer.from(r.value.accounts![0]!.data[0], "base64")).lastQuote.execPrice;
+          let want = 0n; try { want = oracleAmmQuote(ctxNow, lpP, { ...offer, feed, slot: BigInt(r.context.slot), rev: "e3e534d" }).execPrice; } catch (e) { last = String((e as Error).message); }
+          const ref = buy ? (mkNow.markPrice > feed.price ? mkNow.markPrice : feed.price) : (mkNow.markPrice < feed.price ? mkNow.markPrice : feed.price);
+          res.push(`${buy ? "ask" : "bid"} $${(Number(got) / 1e6).toFixed(6)} = ${(Number(buy ? got - ref : ref - got) / Number(ref) * 1e4).toFixed(2)} bps ${buy ? "above max" : "below min"}(mark $${(Number(mkNow.markPrice) / 1e6).toFixed(4)}, Pyth $${(Number(feed.price) / 1e6).toFixed(4)})`);
+          if (got !== want) { okAll = false; last = `on-chain ${got} != replica ${want} (a Pyth post / crank landed in between: retrying)`; break; }
+        }
+        if (okAll) { done = true; ck.ok(true, `${s}: the vault quotes from the Pyth account, worse-of-two vs the mark, exactly as the client replica: ${res.join("; ")}`); } else await sleep(2500);
+      }
+      if (!done) ck.ok(false, `${s}: simulated quote from the Pyth-fed ctx == replica (${last}) — are the keepers posting Pyth updates?`);
+    }
+  }
   for (const [name, ixn, code] of rows) {
     const r = await sim([ixn]);
     if (all) ck.ok(r.code === code, `${name}: ${r.name} (expected ${code} ${leanErrorName(code)})`);
@@ -238,10 +336,11 @@ async function verify() {
   if (run("zero")) await zero();
   if (ck.fails.length) { console.log(`\nR4-E3E534D: a burn failed — stopping before the upgrade`); process.exit(1); }
   if (run("upgrade")) await upgrade();
+  if (!ck.fails.length && (run("amm-pyth") || run("upgrade"))) await ammPyth();
   let all = false;
   if (!ck.fails.length && (run("verify") || run("upgrade"))) all = await verify();
   if (LIVE && all && !ck.fails.length) {
-    console.log("\n[4 manifest]");
+    console.log("\n[5 manifest]");
     const mm = readManifest(MANI_PATH);
     mm.noAdmin = { ...(mm.noAdmin ?? {}), commit: "e3e534d", previousCommit: mm.noAdmin?.previousCommit ?? mm.commit, at: new Date().toISOString(), leanSvm: "8abb4ca",
       programs: Object.fromEntries(PROGRAMS.map((p) => [p.name, { id: p.id.toBase58(), sha256: p.sha256, len: p.len }])),

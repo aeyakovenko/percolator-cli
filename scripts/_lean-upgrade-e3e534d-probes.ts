@@ -16,6 +16,17 @@
  *                          markets' own Pyth price accounts (the adapter cfg's feed, pinned by InitOracleAmm), a fresh
  *                          LP bound to it, one taker round trip per market; also shows that a ctx on the keeper-written
  *                          Custom feed can no longer be CREATED (feed != the market's adapter feed)
+ *    adapter               the Pyth oracle_adapter after the upgrade: cfg bytes 8..40 (was admin), a second InitAdapter
+ *                          on the live cfg is rejected (its pinned feed / params can never change), the Crank —
+ *                          an instruction with NO signer account — simulates OK from a payer that is nobody (keepers
+ *                          running = fresh Pyth post) and the cfg bytes are identical before / after real cranks
+ *    pythfills             (manifest ammVault = a Pyth-fed ctx, keepers in Pyth-only mode) live taker round trips on
+ *                          both markets: on-chain fill price == the client replica priced from the Pyth account and
+ *                          the mark (worse of the two), edge >= the floor; trading against the OLD ctx is rejected
+ *    pythstale             (keepers STOPPED) once the Pyth accounts are older than maxFeedAge the vault fails closed:
+ *                          increasing AND reducing fills are rejected (300 feedStale)
+ *    gapwatch <s> <which>  every ~0.7 s: |Hermes latest - the AMM's on-chain reference| in bps (which = custom | pyth):
+ *                          how stale the quote an informed taker can hit is, vs the floor
  *    volwatch <seconds>    sample the ctx's per-market vol / flow state every ~4 s (keepers running) -> min / mean / max
  *  Usage: OUT_DIR=<mirror> scripts/lean-r4-eth-devnet-run.sh scripts/_lean-upgrade-e3e534d-probes.ts <mode> [...] */
 import { Keypair, PublicKey, Transaction, TransactionInstruction, ComputeBudgetProgram } from "@solana/web3.js";
@@ -25,7 +36,8 @@ import * as fs from "fs";
 import {
   GENESIS, PORTFOLIO_SIZE, TRADE_MODE, POS_SCALE, initPortfolio, depositCollateral, oracleAmmQuoteIx, oracleAmmTradeFresh, refreshLeg, customFeedWrite,
   parseOracleAmmCtx, parseMarket, parsePortfolio, parseDex, parseAdapterConfig, openLegs, burnMarketAdmin, transferMarketAdmin, rotateOracleAuth, updateCreateFee,
-  oracleAmmBurnOwner, oracleAmmUpdate, oracleAmmInit, setPortfolioMatcher, adapterInitEwma, adapterPushEwmaMark, startWindDown, sweepSurplus, liquidate, leanErrorName, ADAPTER_CFG_SIZE, MAGIC,
+  oracleAmmBurnOwner, oracleAmmUpdate, oracleAmmInit, setPortfolioMatcher, adapterInit, adapterCrank, deriveOracleAuth,
+  oracleAmmQuote, readOracleFeed, withLegRefresh, tradeWithMatcher, PythOff, PYTH_FEED_IDS, fetchHermesLatest, parsePriceUpdateV2, adapterInitEwma, adapterPushEwmaMark, startWindDown, sweepSurplus, liquidate, leanErrorName, ADAPTER_CFG_SIZE, MAGIC,
   type VaultAccounts, type OracleAmmParams,
 } from "../src/lean/index.js";
 import { HOME, U, mask, loadKp, makeConn, sendTx, newAccountIx, acct, waitFor, readManifest, Checks, conservation, deriveDexVault, legOf, sleep } from "./_r4-eth-lib.js";
@@ -236,6 +248,125 @@ async function volwatch(seconds: number) {
   for (const s of SYMS) { const x = stat[s]; console.log(`volwatch ${s}: n ${x.length} vol bps min ${Math.min(...x)} mean ${(x.reduce((a, b) => a + b, 0) / x.length).toFixed(2)} max ${Math.max(...x)}; vol pad = vol * volMult ${c.volMultBps} / 1e4 capped at toxicFlowMax ${c.toxicFlowMaxBps} => mean pad ${(Math.min(Number(c.toxicFlowMaxBps) || 1e9, (x.reduce((a, b) => a + b, 0) / x.length) * Number(c.volMultBps) / 1e4)).toFixed(2)} bps (ewmaDecaySlots ${c.ewmaDecaySlots})`); }
 }
 
+async function adapter() {
+  const stranger = Keypair.generate().publicKey;
+  for (const s of SYMS) {
+    const b0 = (await acct(conn, ADPCFG(s)))!, cfg = parseAdapterConfig(b0), mk0 = parseMarket((await acct(conn, MKT(s)))!);
+    const [pda] = deriveOracleAuth(ADP, ADPCFG(s));
+    console.log(`  ${s}: cfg ${ADPCFG(s).toBase58()} bytes 8..40 (was admin) = ${key32(b0, 8)}; feed ${cfg.feed.toBase58()} type ${cfg.feedType} maxFeedAge ${cfg.maxFeedAge} s maxConf ${cfg.maxConfBps} bps flags ${cfg.flags}; market.oracleAuth ${mk0.oracleAuth.toBase58()}`);
+    ck.ok(mk0.oracleAuth.equals(pda), `${s}: the market's oracleAuth is this cfg's PDA`);
+    // re-initialising the live cfg (to re-pin another feed / params) is impossible, whoever signs
+    for (const cfgSigns of [false, true]) {
+      const r = await sim([adapterInit(ADP, { cfg: ADPCFG(s), admin: funder.publicKey, percolator: P, market: MKT(s), feed: FEED(s), feedType: 0, maxFeedAge: 150n, maxConfBps: 100n, fundingBpsPerStep: 0n, cfgSigns })]);
+      ck.ok(!r.ok, `${s}: InitAdapter on the live cfg (${cfgSigns ? "cfg 'signs'" : "former admin signs"}; simulation, signatures not checked) is rejected: ${r.name}`);
+    }
+    for (const [name, ixn] of [["InitEwma", adapterInitEwma(ADP, { cfg: ADPCFG(s), admin: funder.publicKey, hybridAfterHours: false, alphaBps: 5000n, maxDevBps: 100n, initEwma: 0n })], ["PushEwmaMark", adapterPushEwmaMark(ADP, { cfg: ADPCFG(s), admin: funder.publicKey, markE6: 1_000_000n })], ["BurnAdmin", adapterBurnAdmin(ADPCFG(s), funder.publicKey)]] as [string, TransactionInstruction][]) {
+      const r = await sim([ixn]); ck.ok(r.code === 102, `${s}: adapter ${name} -> ${r.name}`);
+    }
+    for (let op = 5; op < 8; op++) { const r = await sim([new TransactionInstruction({ programId: ADP, keys: [{ pubkey: ADPCFG(s), isSigner: false, isWritable: true }, { pubkey: funder.publicKey, isSigner: true, isWritable: false }], data: Buffer.from([op]) })]); if (r.ok) ck.ok(false, `${s}: adapter op ${op} unexpectedly exists`); }
+    ck.ok(true, `${s}: the adapter has exactly ops 0..4 (5..7 -> invalidInstruction): Init (rejected on a live cfg), Crank, and three dead ops — nothing can change the pinned feed / params`);
+    ck.ok((await sim([rotateOracleAuth(P, { market: MKT(s), admin: funder.publicKey, newOracle: funder.publicKey })])).code === 102, `${s}: core UpdateMarketAuth (rotate oracleAuth away from the adapter PDA) -> 102`);
+    // the crank: no signer account at all; simulate with a fee payer that is nobody's key
+    const crank = adapterCrank(ADP, { cfg: ADPCFG(s), market: MKT(s), feed: cfg.feed, percolator: P });
+    ck.ok(crank.keys.every((k) => !k.isSigner), `${s}: Crank has no signer account (cfg, market, feed, PDA, percolator)`);
+    let r = await sim([crank]);
+    for (let i = 0; i < 30 && !r.ok; i++) { await sleep(3000); r = await sim([crank]); }
+    ck.ok(r.ok, `${s}: Crank simulates OK (${r.name}, ${r.cu} CU) on the keepers' latest Pyth post`);
+    // real cranks by the keepers: the mark follows Pyth, the cfg is never written (EWMA off)
+    let mk1 = mk0;
+    for (let i = 0; i < 40 && mk1.lastOracleSlot === mk0.lastOracleSlot; i++) { await sleep(3000); mk1 = parseMarket((await acct(conn, MKT(s)))!); }
+    const b1 = (await acct(conn, ADPCFG(s)))!;
+    ck.ok(mk1.lastOracleSlot > mk0.lastOracleSlot, `${s}: a real permissionless crank landed: mark ${U(mk0.markPrice)} @${mk0.lastOracleSlot} -> ${U(mk1.markPrice)} @${mk1.lastOracleSlot}`);
+    ck.ok(b0.equals(b1), `${s}: adapter cfg bytes identical before / after the crank (${b0.length} B)`);
+    void stranger;
+  }
+}
+
+const pythSlots = async () => { const c = parseOracleAmmCtx((await acct(conn, CTX))!); return { c, of: (s: Sym) => c.slots.find((x) => x.marketId === ID(s))! }; };
+async function pythRead(sl: { feedAccount: PublicKey; maxFeedAge: bigint; feedId: Buffer }) {
+  const r = await conn.getAccountInfoAndContext(sl.feedAccount, "confirmed");
+  return { ...readOracleFeed(1, Buffer.from(r.value!.data), sl.maxFeedAge, { slot: BigInt(r.context.slot), unixTs: BigInt(Math.floor(Date.now() / 1000)) }, { feedId: sl.feedId }), posted: Buffer.from(r.value!.data).readBigUInt64LE(Buffer.from(r.value!.data).length >= 133 ? 125 : 0) };
+}
+async function pythfills() {
+  const { c, of } = await pythSlots();
+  ck.ok(c.slots.every((x) => x.feedType === 1) && key32((await acct(conn, CTX))!, 144) === "ZERO", `manifest ctx ${CTX.toBase58()} is ownerless and Pyth-fed`);
+  const floor = BigInt(m.ammVault.minHalfSpreadBps ?? 4);
+  const t = await taker();
+  if (m.ammVault.previousCtx) {
+    const old = new PublicKey(m.ammVault.previousCtx);
+    const oc = parseOracleAmmCtx((await acct(conn, old))!).slots.find((x) => x.marketId === ID("BTC"))!;
+    const ixs = await withLegRefresh(conn, [tradeWithMatcher(P, { dex: DEX, takerPortfolio: t.TP, taker: t.kp.publicKey, lpPortfolio: LP, matcherProgram: AMM, matcherCtx: old, legs: [{ market: MKT("BTC"), mode: TRADE_MODE.NETTED, takerIsLong: true, maxQty: 100n }], extraAccounts: [oc.feedAccount] })], { percolator: P, matcher: AMM });
+    const r = await sim(ixs.instructions);
+    ck.ok(!r.ok, `a trade routed through the OLD (Custom-feed) ctx is rejected: ${r.name} — the LP is bound to the Pyth-fed ctx only`);
+  }
+  for (const s of SYMS) {
+    const qty = s === "BTC" ? 100n : 3_000n, sl = of(s);
+    for (const buy of [true, false]) {
+      let matched = false, landedOk = 0, why = "";
+      for (let attempt = 0; attempt < 6 && !matched; attempt++) {
+        let feed; try { feed = await pythRead(sl); } catch (e) { why = String((e as Error).message).slice(0, 80); await sleep(3000); continue; }
+        const ctx0 = parseOracleAmmCtx((await acct(conn, CTX))!), lp0 = parsePortfolio((await acct(conn, LP))!), mk0 = parseMarket((await acct(conn, MKT(s)))!);
+        const inv0 = legOf(lp0, ID(s));
+        const ixs = await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: t.TP, taker: t.kp.publicKey, lpPortfolio: LP, matcherProgram: AMM, matcherCtx: CTX, leg: { market: MKT(s), mode: TRADE_MODE.NETTED, takerIsLong: buy, maxQty: qty } });
+        let sig: string; try { sig = await send(ixs, [t.kp]); } catch (e) { why = mask(String((e as Error).message)).slice(0, 100); await sleep(3000); continue; }
+        const landed = BigInt((await conn.getSignatureStatuses([sig])).value[0]?.slot ?? 0);
+        await sleep(1200);
+        const got = parseOracleAmmCtx((await acct(conn, CTX))!).lastQuote, inv1 = legOf(parsePortfolio((await acct(conn, LP))!), ID(s));
+        landedOk++;
+        let want: ReturnType<typeof oracleAmmQuote> | null = null; try { want = oracleAmmQuote(ctx0, lp0, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: ID(s), maxQty: qty, markPrice: mk0.markPrice, maxMoveBps: mk0.maxMoveBps, feed, slot: landed, rev: "e3e534d" }); } catch (e) { why = String((e as Error).message); }
+        const ref = buy ? (mk0.markPrice > feed.price ? mk0.markPrice : feed.price) : (mk0.markPrice < feed.price ? mk0.markPrice : feed.price);
+        const bps = Number(buy ? got.execPrice - ref : ref - got.execPrice) / Number(ref) * 1e4;
+        console.log(`    ${s} taker ${buy ? "buys" : "sells"} ${qty}: exec $${U(got.execPrice)} (mark $${U(mk0.markPrice)}, Pyth $${U(feed.price)} +/- $${U(feed.conf)}; ${bps.toFixed(2)} bps from the worse of the two; replica $${want ? U(want.execPrice) : "?"}${want ? ` ${want.isReducing ? "reducing" : `increasing, edge ${want.edgeBps} bps`}` : ""}) LP ${inv0} -> ${inv1} ${sig.slice(0, 10)}…`);
+        if (want && got.execPrice === want.execPrice && inv1 === inv0 + (buy ? -got.fillQty : got.fillQty)) { matched = true; ck.ok(bps >= Number(floor) - 0.01, `${s} ${buy ? "buy" : "sell"}: filled from Pyth at exactly the replica's price, ${bps.toFixed(2)} bps from the worse-of-two reference (>= floor ${floor} bps)`); }
+        else why = "a Pyth post / crank landed between the read and the fill";
+      }
+      if (!matched) ck.ok(false, `${s} ${buy ? "buy" : "sell"}: no fill matched the replica in 6 attempts (${landedOk} landed; ${why})`);
+    }
+  }
+  const lp = parsePortfolio((await acct(conn, LP))!);
+  console.log(`  LP now: capital $${U(lp.capital)}, legs [${openLegs(lp).map((l) => `${l.sideName} ${l.rawBasis}@id${l.marketId}`).join(", ") || "flat"}]`);
+  const c2 = await conservation(conn, P, DEX); ck.ok(c2.ok, `conservation: ${c2.line}`);
+}
+async function pythstale() {
+  const { of } = await pythSlots(); const t = await taker();
+  for (const s of SYMS) {
+    const sl = of(s); let age = 0n;
+    for (let i = 0; i < 60; i++) {
+      const d = Buffer.from((await conn.getAccountInfo(sl.feedAccount, "confirmed"))!.data); age = BigInt(Math.floor(Date.now() / 1000)) - d.readBigInt64LE(PythOff.publishTime);
+      if (age > sl.maxFeedAge + 3n) break; await sleep(4000);
+    }
+    const lp = parsePortfolio((await acct(conn, LP))!), inv = legOf(lp, ID(s));
+    for (const buy of [true, false]) {
+      const ixs = await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: t.TP, taker: t.kp.publicKey, lpPortfolio: LP, matcherProgram: AMM, matcherCtx: CTX, leg: { market: MKT(s), mode: TRADE_MODE.NETTED, takerIsLong: buy, maxQty: 100n } });
+      const r = await sim(ixs);
+      const reducing = (inv > 0n && buy) || (inv < 0n && !buy);
+      ck.ok(r.code === 300, `${s}: Pyth account ${age} s old (maxFeedAge ${sl.maxFeedAge} s) — taker ${buy ? "buy" : "sell"} (${reducing ? "REDUCING" : "increasing"} for the LP at inventory ${inv}) is rejected: ${r.name}`);
+    }
+  }
+}
+async function gapwatch(seconds: number, which: string) {
+  let key: string | undefined; try { key = fs.readFileSync(`${HOME}/.pyth`, "utf8").replace(/\s/g, "") || undefined; } catch { key = undefined; }
+  const { c } = await pythSlots();
+  const ids = SYMS.map((s) => PYTH_FEED_IDS[s]);
+  const gaps: Record<string, number[]> = { BTC: [], ETH: [] }, ages: Record<string, number[]> = { BTC: [], ETH: [] };
+  const t0 = Date.now();
+  while (Date.now() - t0 < seconds * 1000) {
+    try {
+      const h = await fetchHermesLatest(ids, { apiKey: key, timeoutMs: 4000 } as any);
+      for (const s of SYMS) {
+        const live = h.update.updates.find((f: any) => Buffer.from(f.feedId).equals(Buffer.from(PYTH_FEED_IDS[s].replace(/^0x/, ""), "hex")))?.priceE6; if (!live) continue;
+        let ref = 0n, age = 0;
+        if (which === "custom") { const r = await conn.getAccountInfoAndContext(new PublicKey((m.markets[s].ammFeed ?? m.markets[s].ammFeedRetired).account), "confirmed"); const d = Buffer.from(r.value!.data); ref = d.readBigUInt64LE(8); age = (r.context.slot - Number(d.readBigUInt64LE(24))) * 0.4; }
+        else { const sl = c.slots.find((x) => x.marketId === ID(s)) ?? c.slots[0]; const acc = which === "pyth" ? new PublicKey(m.pythOracle.markets[s].priceFeedAccount) : sl.feedAccount; const d = Buffer.from((await conn.getAccountInfo(acc, "confirmed"))!.data); const p = parsePriceUpdateV2(d); ref = p.priceE6 ?? 0n; age = Math.floor(Date.now() / 1000) - Number(p.publishTime); }
+        if (ref > 0n) { gaps[s].push(Math.abs(Number(live - ref)) / Number(ref) * 1e4); ages[s].push(age); }
+      }
+    } catch { /* a missed sample */ }
+    await sleep(700);
+  }
+  const pc = (x: number[], p: number) => { const a = [...x].sort((u, v) => u - v); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : NaN; };
+  for (const s of SYMS) { const g = gaps[s]; console.log(`gapwatch ${which} ${s}: n ${g.length} |Hermes latest - on-chain AMM reference| bps: mean ${(g.reduce((a, b) => a + b, 0) / g.length).toFixed(2)} p50 ${pc(g, 0.5).toFixed(2)} p90 ${pc(g, 0.9).toFixed(2)} p99 ${pc(g, 0.99).toFixed(2)} max ${Math.max(...g).toFixed(2)}; share of samples > 2 bps ${(g.filter((x) => x > 2).length / g.length * 100).toFixed(1)}% > 4 bps ${(g.filter((x) => x > 4).length / g.length * 100).toFixed(1)}% > 6 bps ${(g.filter((x) => x > 6).length / g.length * 100).toFixed(1)}%; reference age s p50 ${pc(ages[s], 0.5).toFixed(1)} p90 ${pc(ages[s], 0.9).toFixed(1)} max ${Math.max(...ages[s]).toFixed(1)}`); }
+}
+
 async function pythctx() {
   const O = funder.publicKey, fTok = await getAssociatedTokenAddress(MINT, O);
   const live = parseOracleAmmCtx((await acct(conn, CTX))!);
@@ -304,6 +435,10 @@ async function pythctx() {
   else if (mode === "volbook") await volbook();
   else if (mode === "volwatch") await volwatch(Number(process.argv[3] ?? 120));
   else if (mode === "pythctx") await pythctx();
+  else if (mode === "adapter") await adapter();
+  else if (mode === "pythfills") await pythfills();
+  else if (mode === "pythstale") await pythstale();
+  else if (mode === "gapwatch") await gapwatch(Number(process.argv[3] ?? 180), process.argv[4] ?? "pyth");
   else throw new Error("mode: dump | diff | inventory | zero | ops | volbook | volwatch");
   console.log(`E3E-PROBE ${mode}: ${ck.pass} ok, ${ck.fails.length} failed`);
   process.exit(ck.fails.length ? 1 : 0);

@@ -1,0 +1,19 @@
+[PASS] Suite 1: Real On-Chain InitDex PDA Vault Creation + Anti-PreFund Griefing (5590 CU)
+[PASS] Suite 2: Multi-Market Creation + Solvency Envelope + Isolated Insurance (3560 CU)
+[PASS] Suite 3: Percolator Hedged Spread + Same-Slot Freshness (dep=1834 CU, trade=3589 CU, oracle=713 CU, refresh=1307 CU, atomic-wdr=5032 CU)
+[PASS] Suite 4: Permissionless 8-Leg Cross-Margin + Stale-Leg Non-Blocking + Bug 1B/1C (Zero Shielding, Zero Cross-Ins Leak, liq=4089 CU!)
+[PASS] Suite 5: All 5 Runtime Security Regression Tests Rejected Cleanly!
+[PASS] Suite 6: Post-ADL ClearDeadLeg (1257 CU) + WindDown/Tombstone + CloseAccount Rent Reclaim (1125 CU)!
+[PASS] Suite 7: External Matcher execPrice Spread + Authority Rotation + minMm Floor + Donated-Insurance Tombstone + Event Logs!
+[PASS] Suite 8: 1,000-Step Stateful Fuzzer — 423 valid txs, ZERO invariant violations! (oracle=172, dep=71, wdr=53, open=35, red=24, ref=68, liq=0, clearDead=0, max_cu=13521)
+[PASS] Suite 9: External CPI (adapter=18616 B crank=2670 CU, matcher=6416 B open/close/wdr=5659/4849/2214 CU) + Atomic Crank+LP Bundle (7568 CU, 552 B) + K=4 Censored Liq (4116 CU, 0 bad debt)!
+[PASS] Suite 10: Core Hardening + Partial Permissionless Takeover (5644 CU, gradual fee=2725000 < max=3778000, ZERO ADL!)
+[PASS] Suite 11: Worst-Case 8-Leg CU Exhaustion + A1 / A2 / B4 Verified (ZERO CU/MTU Exhaustion!):
+[PASS] Suite 12: 40 Boring Exchange, Audited Security, Orderbook, Outage, Built-In Funding, Exploit Kill, EV+ Multi-Market Oracle AMM Vault, Bounty 5 Operator Isolation, Issue #13 & Full Audit Regression LiteSVM Tests!
+[PASS] Suite 13: Gavel xy=k X-Min Uniform-Price Batch Reward Modules (8-Leg User x 8 Unique Modules: 6x SPL + Token-2022 + wSOL, R1-R6 Verified, settle max=3401 CU, claim max=2311 CU)
+[PASS] Suite 14: Unified Single/Multi-Market CPI-Out PropAMM (0 Signer Deleg., 1-CPI k=2 & k=5 Mixed Long/Short Hedged Discount, 12 Attacks Blocked, k=1=6002/4849 CU, k=2=10232 CU, k=5 open/close=27663/19405 CU)
+[PASS] Suite 15: Atomic Position Flip (mode=4, direct=6069 CU, k=3 PropAMM flip=31104 CU) + Zero-Key AMM & Liq PercolatorVaults (29640 B, init=3318 dep=4258 liq=11254 wdr=4764 CU, AMM profit=+336722/+336722, Liq profit=+
+[PASS] Suite 16: Full Red-Team + Percolator-UX Capital Efficiency Regressions (16A M_atk->I_BTC Defeated, 16B PropAMM Allowlist, 16C PercolatorVault Rugs Blocked, 16D Mode 2/3 Fee, 16E -20% Hedged Survival & 3rd-Leg Cros
+[PASS] Suite 17: Strict ABI Dup-Stub Regressions (17A) + 5,000-Step Multi-Program Adversarial Fuzzer (17B: 3868 valid txs across ALL 5 .so binaries — cranks=1562, matcher=12, pv=471, reward=535, liqs=0, adv_blocked=516
+  ALL 17 PERCOLATOR-LEAN VERIFICATION + BORING EXCHANGE + 8-LEG + REWARD + PROPAMM + FLIP + PercolatorVault + RED-TEAM + MULTI-PROGRAM FUZZ SUITES PASSED 100%!
+build rc=0
