@@ -13,22 +13,24 @@ deploys) -> ownerless Pyth-fed ctx, LP re-bound. BTC + ETH markets, maxMove 100 
 Driver: scripts/lean-upgrade-217e27a-devnet.sh   Probes: scripts/_lean-upgrade-217e27a-probes.ts
 Mainnet (read-only) preflight / verify: scripts/lean-mainnet-r4-217e27a.ts
 
-BINARIES   build-*-sha256.txt
-  candidate = 217e27a compiled with lean-svm 8abb4ca, the compiler revision that produced the e3e534d ELFs on mainnet:
-    percolator.so      0cd5124b…  == e3e534d (byte-identical)      oracle_adapter.so  81994867…  == e3e534d
-    reward_module.so   2f184aec…  == e3e534d                        matcher / limit_matcher / percolator_vault: == e3e534d
-    oracle_amm_matcher.so  a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3  23,608 B  (e3e534d: acd04404… 23,696 B)
-  build-217e27a-lsvm8abb4ca-svm-runner.txt   upstream LiteSVM runner on exactly these ELFs: 17/17 suites incl. t42
-                                             "Issue #14 Finding 1 Regression" and the t29 lag shield (604)
-  build-…-negative-control-e3e534d-matcher.txt   same runner, OLD matcher: fails at the first #14 assertion (got 130, wanted 604)
-  see BUILD NOTE at the end for scripts/build-and-test.sh (the proof modules) and lean-svm revisions
+BINARIES   build-sha256.txt (= /home/ubuntu/build-tree/staging/217e27a/), source-OracleAmmMatcher.lean.e3e534d..217e27a.diff.txt
+  percolator.so      0cd5124b…  == e3e534d (byte-identical)      oracle_adapter.so  81994867…  == e3e534d
+  reward_module.so   2f184aec…  == e3e534d                        matcher / limit_matcher / percolator_vault / evil: == e3e534d
+  oracle_amm_matcher.so  a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3  23,608 B  (e3e534d: acd04404… 23,696 B)
+  The source diff is one hunk in the quote path (19 lines): no offset, size, instruction or error code is touched.
+  build-svm-runner.txt   upstream LiteSVM runner on exactly these nine ELFs: 17/17 suites incl. t42 "Issue #14 Finding 1
+                         Regression" and the t29 lag shield (604)
+  build-svm-runner-negative-control-e3e534d-matcher.txt   same runner with the OLD matcher: stops at the first #14
+                         assertion (wanted 604, got 130) — the suite does tell the two binaries apart
+  see BUILD NOTE at the end for scripts/build-and-test.sh and the lean-svm revisions
 
 SETUP   setup-*.txt
   mirror build, Pyth rotation, tight params, inventory; e3e534d mainnet script --live (62/0; 21 dead-op checks),
   ownerless Pyth-fed ctx (44/0), pythfills 7/0, pythstale 4/0 on e3e534d
 
 BEFORE (matcher = e3e534d)
-  x217-before-preflight.txt     mainnet script against the mirror: 16/0, snapshot, quotes == e3e534d replica
+  x217-before-preflight.txt     mainnet script against the mirror: 16/0, snapshot, quotes == e3e534d replica (run before the
+                                script learned the narrow-band simulation and the worst-case table; x217-final-* has both)
   x217-before-fills.txt         BTC + ETH: reducing sell, increasing sell, reducing buy, increasing buy — every on-chain
                                 fill == the e3e534d replica (15/0)
   x217-before-side-setup.txt    SIDE ownerless Pyth-fed ctx with baseSpread 150 bps > maxMove 100 bps (ref <= band edge <
@@ -54,19 +56,53 @@ AFTER (matcher = 217e27a)
   x217-after-lpwithdraw.txt     main LP withdraws $1 free collateral with inventory; over-withdraw refused; V == SPL == sum
   x217-stale-pythstale.txt      keepers stopped, Pyth 77 s old (> 60): increasing AND reducing, BTC and ETH: 300 feedStale
   keeper-*.txt                  Pyth-only keepers ([post, crank]; no AMM instruction in that loop) before / after: 0 failed
-  x217-soak-*.txt               7 min at the mainnet 2 bps trigger on 217e27a + another fill walk
+  x217-soak-*.txt, keeper-soak-*   7 min at the mainnet 2 bps trigger on 217e27a: 24 + 25 pushes, 0 failed; |Hermes - on-chain
+                                Pyth account| p50 0.7 / p99 3.8 / max 6.2 bps (the gap that would have to reach ~35-40 bps
+                                for a calm-state 604); another fill walk 15/0
 
 ROLLBACK AND AGAIN
   x217-rollback-*               e3e534d matcher redeployed with the same command (the CLI re-extends the programdata):
                                 0 accounts changed
   x217-matcher2-*, x217-after2-*   217e27a deployed again (preflight sees e3e534d first), verify 18/0, fills 15/0 twice,
                                 LP withdraw 6/0. The mirror is LEFT on 217e27a.
+  x217-final-verify.txt         final state, ELF read from /home/ubuntu/build-tree/staging/217e27a: 19/0, including the
+                                check that tells the two binaries apart on the REAL ctx with nothing sent — a simulated
+                                increasing quote with the real mark and a narrow band (8-10 bps): e3e534d answers the band
+                                edge (see x217-mainnet-preflight.txt, where mainnet does exactly that today), 217e27a
+                                answers 604 — and the worst-case 604 table
+  x217-final-e3e-runbook-dry.txt   scripts/lean-mainnet-r4-e3e534d.ts DRY on the upgraded mirror: accepts the 217e27a
+                                matcher as "already done" (40/0; before the fix it failed its preflight on the unknown hash)
 
 MAINNET (READ-ONLY: account reads + simulateTransaction; nothing sent)
-  x217-mainnet-preflight.txt    16/0: matcher D9P5… is e3e534d, authority A3Mu2n…, programdata 45,520 B >= 23,608; core /
+  x217-mainnet-preflight.txt    18/0: matcher D9P5… is e3e534d, authority A3Mu2n…, programdata 45,520 B >= 23,608; core /
                                 adapter / reward == e3e534d; ctx WhYr… ownerless, Pyth-fed, params == manifest; simulated
-                                quotes == e3e534d replica; where 604 would start with the live state: BTC buys once Pyth is
-                                >= 42 bps above the mark, ETH sells once Pyth is >= 40 bps below it (it moves a few bps
-                                with confidence / vol state; mark and Pyth account are written by the same keeper push)
+                                quotes == e3e534d replica; the narrow-band simulation returns the band edge (the clamp is
+                                live today); the deploy command
+
+WHEN 604 REPLACES A FILL (frozen params 5/5/1/5, quad 20, toxic 20, volMult 5000, basis 10000, confMult 10000, band 100 bps)
+  An increasing quote leaves the band when  gap + confidence + edge  >  100 bps, where edge itself grows with the gap
+  (basis surcharge = the gap, vol pad = half the feed move, capped at 20).
+  calm state (mainnet at the time of the preflight): BTC buys once Pyth is >= 42 bps above the mark, ETH sells once Pyth
+    is >= 40 bps below it; 32-35 bps on the mirror. e3e534d filled those at mark +/- 100 bps.
+  worst case (vol + toxic-flow pads at their caps, inventory one fill below maxInv: edge 72 bps at zero gap):
+    confidence 7-9 bps (today): from a 10-11 bps gap; confidence 20 bps: from 5 bps; confidence at maxConfBps 50: at ZERO gap.
+  What a taker loses: an inventory-increasing fill in those states (e3e534d sold it at the band edge, i.e. for less edge
+  than the vault's own formula asks). Reducing fills are never affected. The mark and the Pyth account are written by the
+  same keeper push, so the gap is normally 0; the soak shows Hermes running at most ~6 bps ahead of the account.
 
 Conservation V == SPL == C+I+R+S+Rew holds in every log line that prints it (before, across each deploy, after).
+
+BUILD NOTE
+  Candidate recipe (build tree only): percolator-lean 217e27a, lean-svm 8abb4ca (the revision that built the e3e534d ELFs
+  on mainnet): `lake build` of the nine program modules, then the `lean-svm build … --certify` lines of
+  scripts/build-and-test.sh (build-build-elfs-lean-svm-8abb4ca.txt), then the svm-runner on the result (17/17).
+  scripts/build-and-test.sh as a whole does NOT complete at 217e27a with any published lean-svm revision tried:
+    8abb4ca  `lake build` stops in Percolator/UserSecurityWorld.lean (a proof module added after c63ba59 that needs the
+             newer CPI model); the program modules build
+    35b7c3c  `lake build` passes — all 115 jobs, every proof module, 0 errors (build-build-and-test-lean-svm-35b7c3c.txt);
+             the ELF step then stops at LimitMatcher (its stricter optimizer validator rejects handleCancelAll; a
+             test-only program that is not deployed). Every other ELF, and the OracleAmmMatcher compiled by hand with
+             --certify (lower / opt / refinement certificates), is BYTE-IDENTICAL to the 8abb4ca build: a1e48a5b…
+    8b11ba1, 60f8e35 (lean-svm main)  `lake build` stops in Percolator/DispatchCore.lean (name clashes with LeanSVM.Verify)
+  So: proofs checked under 35b7c3c, ELFs identical under both compilers, LiteSVM suites run on the 8abb4ca set.
+  lean-svm in the build tree was put back on 8abb4ca afterwards.

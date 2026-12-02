@@ -14,14 +14,19 @@
  *                         e3e534d; the matcher on-chain is e3e534d (or already 217e27a), upgrade authority, programdata
  *                         capacity; the live ctx is ownerless + Pyth-fed with the manifest's params; V == SPL == sum;
  *                         per market: where the increasing quotes sit inside the band right now (headroom before 604);
- *                         simulated quotes == the client replica of the DEPLOYED revision; writes a snapshot of the ctx
+ *                         simulated quotes == the client replica of the DEPLOYED revision; a simulated narrow-band
+ *                         quote shows the clamp on the real ctx; writes a snapshot of the ctx
  *                         and LP bytes (--snapshot=<file>, default <manifest>.217e27a-snapshot.json); prints the command
  *   --verify              after the deploy: on-chain matcher code == the staged 217e27a ELF (sha256 over the ELF length,
  *                         rest of the programdata zero); the other three programs still e3e534d; ctx bytes vs the
  *                         snapshot (identical, or identical outside the adaptive vol / flow / last-quote state when
  *                         fills / Pyth moves happened in between); LP portfolio still bound to the ctx; simulated
- *                         quotes == the 217e27a replica on every market, both sides; V == SPL == sum
+ *                         quotes == the 217e27a replica on every market, both sides; the narrow-band simulation that
+ *                         returned the band edge before now returns 604 (the one check besides the code hash that
+ *                         tells the two binaries apart — in-band quotes are identical); V == SPL == sum
  *  Usage:  SOLANA_RPC_URL=... npx tsx scripts/lean-mainnet-r4-217e27a.ts [--verify] [--snapshot=<file>]
+ *          mainnet, key from ~/.helius, masked:  SCRIPT=scripts/lean-mainnet-r4-217e27a.ts scripts/lean-r4-eth-mainnet-dry.sh [--verify]
+ *          (run both from the same directory with the same --snapshot, or with none: the default path is next to the manifest)
  *  Env:    LEAN_MANIFEST (lean-mainnet-r4.json), FUNDER_PUBKEY (default: the public key of ~/.config/solana/id.json),
  *          STAGING (/home/ubuntu/build-tree/staging/217e27a), SOLANA_CLI (~/.local/agave-latest/bin/solana) */
 import { PublicKey, Transaction } from "@solana/web3.js";
@@ -61,7 +66,7 @@ const UNCHANGED = [
 const big = (_: string, v: unknown) => (typeof v === "bigint" ? v.toString() : v);
 /** the ctx without the per-market adaptive state and the last-quote scratch (those move with every fill / Pyth move) */
 function stable(c: OracleAmmCtx): string {
-  const { lastQuote: _lq, slots, ...head } = c as any;
+  const { lastQuote: _lq, seq: _seq, quoteCount: _qc, slots, ...head } = c as any;   // seq / quote slots: written by every quote
   return JSON.stringify({ ...head, slots: slots.map(({ lastFeedPrice: _a, lastQuoteSlot: _b, volEwmaBps: _c, flowEwmaBiased: _d, lastAmmInv: _e, lastAmmSide: _f, ...rest }: any) => rest) }, big);
 }
 async function matcherState(): Promise<{ rev: OracleAmmRev | "unknown"; authority: string | null; capacity: number; sha: string }> {
@@ -137,6 +142,65 @@ async function headroom() {
       out.push(`${buy ? "taker buy" : "taker sell"}: ${now}; ${lim === -2 ? "reducing side — no change" : lim < 0 ? `no 604 up to a ${mk.maxMoveBps} bps gap` : `604 once Pyth is >= ${lim} bps ${buy ? "above" : "below"} the mark (e3e534d: filled at the band edge up to ~${mk.maxMoveBps} bps)`}`);
     }
     console.log(`  ${s}: mark $${U(mk.markPrice)} Pyth $${U(feed.price)} +/- $${U(feed.conf)} (gap ${gapBps.toFixed(2)} bps, band +/- ${mk.maxMoveBps} bps) | ${out.join(" | ")}`);
+    // the same threshold over the whole state space the FROZEN params allow: adaptive pads at their caps (vol, toxic flow,
+    // inventory one fill below maxInv -> skew + impact + quad) and the Pyth confidence anywhere up to the slot's maxConfBps
+    const sat = (buy: boolean, confBps: bigint) => {
+      const side = buy ? 2 : 1, inv = sl.maxInvQty > 1n ? sl.maxInvQty - 1n : 0n;       // AMM short when takers buy, long when they sell
+      const c2 = { ...c, slots: c.slots.map((x) => (x.marketId === mk.marketId ? { ...x, volEwmaBps: 10_000n, flowEwmaBiased: buy ? 2_000_000n : 0n, lastAmmInv: inv, lastAmmSide: side, lastFeedPrice: mk.markPrice, lastQuoteSlot: 1n } : x)) } as OracleAmmCtx;
+      const lp2 = { capital: 1n << 60n, totalLockedMm: 0n, matcherCtx: CTX, legs: inv > 0n ? [{ index: 0, side, sideName: buy ? "short" : "long", marketId: mk.marketId, market: MKT(s), rawBasis: inv, entryK: 0n, posPnl: 0n, cachedMm: 0n, cachedIm: 0n, lastRefreshSlot: 0n, lockedMm: 0n }] : [] } as any;
+      let edge = -1n;
+      for (let g = 0; g <= Number(mk.maxMoveBps); g++) {
+        const px = buy ? mk.markPrice + (mk.markPrice * BigInt(g)) / BPS_DEN : mk.markPrice - (mk.markPrice * BigInt(g)) / BPS_DEN;
+        try { const w = oracleAmmQuote(c2, lp2, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: 1n, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps, feed: { price: px, conf: (px * confBps) / BPS_DEN }, slot: 1n, rev: "217e27a" }); if (g === 0) edge = w.edgeBps; }
+        catch (e) { if ((e as OracleAmmQuoteError).code === 604) return { g, edge }; throw e; }
+      }
+      return { g: -1, edge };
+    };
+    const nowConf = (feed.conf * BPS_DEN) / feed.price, rows: string[] = [];
+    for (const confBps of [nowConf, 20n, sl.maxConfBps]) for (const buy of [true, false]) {
+      const r = sat(buy, confBps);
+      rows.push(`conf ${confBps} bps ${buy ? "buy" : "sell"}: ${r.g === 0 ? "604 ALREADY AT ZERO GAP" : r.g < 0 ? "never" : `604 from a ${r.g} bps gap`}${r.edge >= 0n ? ` (edge ${r.edge} bps at zero gap)` : ""}`);
+    }
+    console.log(`    ${s} WORST CASE (every adaptive pad at its cap, inventory at maxInv): ${rows.join("; ")}`);
+  }
+}
+
+/** Behavioural check on the REAL ctx that tells the two binaries apart with nothing sent: a direct OracleAmmQuote takes
+ *  the mark and maxMoveBps from its instruction data, so simulate an INCREASING quote with the real mark and a NARROW
+ *  band chosen so that  ref <= band edge < ref +/- edge.  e3e534d answers with the band edge (the clamp), 217e27a with 604. */
+async function discriminator(rev: OracleAmmRev) {
+  const c = parseOracleAmmCtx((await acct(conn, CTX))!);
+  for (const s of SYMS) {
+    const mk0 = parseMarket((await acct(conn, MKT(s)))!), sl = c.slots.find((x) => x.marketId === mk0.marketId)!;
+    let done = false, last = "";
+    for (let attempt = 0; attempt < 10 && !done; attempt++) {
+      const feed = await pythReading(sl);
+      if (!feed || feed.err) { last = feed?.err ?? "no feed account"; await sleep(3000); continue; }
+      const ctxNow = parseOracleAmmCtx((await acct(conn, CTX))!), lpP = parsePortfolio((await acct(conn, LP))!), mkNow = parseMarket((await acct(conn, MKT(s)))!);
+      const leg = openLegs(lpP).find((l) => l.marketId === mkNow.marketId), buy = !leg || leg.sideName === "short";   // the increasing direction
+      const r0 = await conn.getSlot("confirmed");
+      let pick: { mm: bigint; edge: bigint; clamp: bigint } | null = null;
+      for (let mm = 1n; mm <= mkNow.maxMoveBps && !pick; mm++) {
+        const args = { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mkNow.marketId, maxQty: 1n, markPrice: mkNow.markPrice, maxMoveBps: mm, feed, slot: BigInt(r0) };
+        const d = (mkNow.markPrice * mm) / BPS_DEN, edgePx = buy ? mkNow.markPrice + d : mkNow.markPrice - d;
+        let o: bigint | null = null, n: number | null = null;
+        try { o = oracleAmmQuote(ctxNow, lpP, { ...args, rev: "e3e534d" }).execPrice; } catch { o = null; }
+        try { oracleAmmQuote(ctxNow, lpP, { ...args, rev: "217e27a" }); } catch (e) { n = (e as OracleAmmQuoteError).code; }
+        if (o === edgePx && n === 604) pick = { mm, edge: 0n, clamp: edgePx };
+      }
+      if (!pick) { last = "no band width gives ref <= edge < ref +/- edge right now"; await sleep(2500); continue; }
+      const offer = { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mkNow.marketId, maxQty: 1n, markPrice: mkNow.markPrice, maxMoveBps: pick.mm };
+      const tx = new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(...(leg ? [refreshLeg(P, { dex: DEX, market: MKT(s), portfolio: LP })] : []), oracleAmmQuoteIx(AMM, { ctx: CTX, feed: sl.feedAccount, lpPortfolio: LP, seq: 5n, offer }));
+      const r = await conn.simulateTransaction(tx, undefined, [CTX]);
+      const ie = (r.value.err as any)?.InstructionError, code = ie && typeof ie[1] === "object" && "Custom" in ie[1] ? ie[1].Custom : null;
+      const got = r.value.err ? null : parseOracleAmmCtx(Buffer.from(r.value.accounts![0]!.data[0], "base64")).lastQuote.execPrice;
+      const what = `${s}: simulated increasing ${buy ? "ask" : "bid"} with the real mark $${U(mkNow.markPrice)} and a ${pick.mm} bps band (edge $${U(pick.clamp)}; ref <= edge < ref ${buy ? "+" : "-"} spread)`;
+      if (rev === "217e27a") { if (code === 604) { done = true; ck.ok(true, `${what} -> REJECTED 604 ${leanErrorName(604)}: the deployed code fails closed (e3e534d answered $${U(pick.clamp)}, the band edge)`); } else last = `expected 604, got ${got !== null ? `$${U(got)}` : JSON.stringify(r.value.err)}`; }
+      else if (got === pick.clamp) { done = true; ck.ok(true, `${what} -> $${U(got)} = the band edge: the deployed e3e534d code CLAMPS (217e27a will answer 604 to this exact simulation)`); }
+      else last = `expected the band edge $${U(pick.clamp)}, got ${got !== null ? `$${U(got)}` : JSON.stringify(r.value.err)}`;
+      if (!done) await sleep(2500);
+    }
+    if (!done) ck.ok(false, `${s}: clamp-vs-604 simulation on the real ctx (${last})`);
   }
 }
 
@@ -196,11 +260,13 @@ async function headroom() {
   console.log("\n[quotes]");
   await headroom();
   await quotes(rev);
+  await discriminator(rev);
 
   if (!VERIFY && st.rev === "e3e534d" && stagedOk) {
     console.log(`\nDEPLOY (matcher only; the operator runs it — this script does not):`);
-    console.log(`  ${SOLANA.replace(HOME, "~")} program deploy ${STAGING}/oracle_amm_matcher.so --program-id ${AMM.toBase58()} --upgrade-authority ~/.config/solana/id.json -k ~/.config/solana/id.json -u <${cluster} RPC> --use-rpc`);
-    console.log(`  then: npx tsx scripts/lean-mainnet-r4-217e27a.ts --verify`);
+    console.log(`  ${SOLANA.replace(HOME, "~")} program deploy ${STAGING}/oracle_amm_matcher.so --program-id ${AMM.toBase58()} --upgrade-authority ~/.config/solana/id.json -k ~/.config/solana/id.json -u "$RPC" --use-rpc`);
+    console.log(`  (RPC = the ${cluster} URL this script ran with, e.g. the Helius URL built from ~/.helius; re-run this preflight right before deploying)`);
+    console.log(`  then the same wrapper / env as this run with --verify (same --snapshot path: ${SNAP.replace(/^.*\/(mirror[^/]*)\//, "<$1>/")})`);
   }
   console.log(`\nR4-217E27A ${VERIFY ? "VERIFY" : "PREFLIGHT"}: ${ck.pass} ok, ${ck.fails.length} failed`);
   process.exit(ck.fails.length ? 1 : 0);

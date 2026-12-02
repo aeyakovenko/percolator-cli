@@ -313,6 +313,7 @@ export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha25
   b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
   e3e534d: { len: 23_696, sha256: "acd044049f510320cf76ddc85710e2fc0c08cf4bcf9e7e9bbd88086551a0c689" },
   // built from 217e27a with lean-svm 8abb4ca — the SAME compiler revision as the e3e534d ELFs on mainnet, so the only
-  // difference to the deployed code is the source change (core / adapter / reward come out byte-identical to e3e534d)
+  // difference to the deployed code is the source change (core / adapter / reward come out byte-identical to e3e534d).
+  // lean-svm 35b7c3c (the revision the 217e27a proof modules need) compiles the identical ELF.
   "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
 };

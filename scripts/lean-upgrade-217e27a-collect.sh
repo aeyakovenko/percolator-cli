@@ -19,8 +19,9 @@ for f in "$SRC"/tight-x217-*-keeper-*.log; do
 done
 cp "$SRC/manifest.json" "$DST/manifest.json"
 if [ -n "$STG" ]; then
-  for n in build.log svm-runner.log svm-runner-negative-control-e3e534d-matcher.log; do [ -e "$STG/$n" ] && cut -c1-400 "$STG/$n" > "$DST/build-$(basename "$STG")-${n%.log}.txt"; done
-  ( cd "$STG" && sha256sum ./*.so && stat -c '%s %n' ./*.so ) > "$DST/build-$(basename "$STG")-sha256.txt"
+  for f in "$STG"/*.log; do [ -e "$f" ] && { b="$(basename "$f")"; cut -c1-400 "$f" > "$DST/build-${b%.log}.txt"; }; done
+  for d in "$STG"/*.diff; do [ -e "$d" ] && cp "$d" "$DST/source-$(basename "$d").txt"; done
+  ( cd "$STG" && sha256sum ./*.so && stat -c '%s %n' ./*.so ) > "$DST/build-sha256.txt"
 fi
 if grep -rIl -E 'api-key=[0-9a-f]{8}|\[[0-9]{1,3}(,[0-9]{1,3}){63}\]' "$DST" >/dev/null 2>&1; then echo "REFUSING: secret-looking content in $DST"; exit 1; fi
 echo "evidence -> $DST ($(ls "$DST" | wc -l) files)"

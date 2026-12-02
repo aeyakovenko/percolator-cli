@@ -76,6 +76,11 @@ case "$STAGE" in
     keepers_pyth
     run fills "$R" "$PR" fills
     keepers_stop ;;
+  verify)                      # the mainnet --verify alone + what the e3e534d runbook script (DRY) makes of the new state
+    keepers_pyth
+    STAGING="$NEW" run verify "$R" "$MS" --verify
+    run e3e-runbook-dry "$R" scripts/lean-mainnet-r4-e3e534d.ts
+    keepers_stop ;;
   soak)                        # the keepers' Pyth-only loop at the mainnet trigger (2 bps) for SOAK_S seconds, plus a fill walk
     PYTH_THRESHOLD_BPS=2 keepers_pyth
     run gapwatch "$R" "$EP" gapwatch "${SOAK_S:-300}" pyth

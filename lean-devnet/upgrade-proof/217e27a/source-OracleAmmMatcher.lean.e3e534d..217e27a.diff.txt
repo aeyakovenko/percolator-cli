@@ -1,0 +1,33 @@
+diff --git a/Percolator/OracleAmmMatcher.lean b/Percolator/OracleAmmMatcher.lean
+index 499d4ea..5f371d2 100644
+--- a/Percolator/OracleAmmMatcher.lean
++++ b/Percolator/OracleAmmMatcher.lean
+@@ -1032,15 +1032,22 @@ def handleUpdateOracleAmm (_input : Ptr) : SolanaM Unit :=
+         let refP ← checkedAdd64 (if markP > feedP then markP else feedP) confPad
+         let dlt  ← mulDiv64 refP edgeBps BPS_DEN
+         let ask  ← checkedAdd64 refP dlt
+-        SolanaM.require (refP <= markHi) AErr.oracleDiverged
+-        pure (if ask < markHi then ask else markHi)
++        -- Issue #14 Finding 1 fix: fail closed (`AErr.oracleDiverged`) if `ask > markHi`
++        -- instead of silently clamping `ask` down to `markHi` and stripping `edgeBps`/`mktFeeBps`!
++        SolanaM.require (ask <= markHi) AErr.oracleDiverged
++        pure ask
+       else do
+         let lo := if markP < feedP then markP else feedP
+-        let refP := if lo > confPad then lo - confPad else 1
++        -- Issue #14 Finding 1 hardened clean-room fix: fail closed (`AErr.oracleDiverged`) if
++        -- `lo <= confPad`, `refP <= dlt` (prevents `bid = 1` floor-underflow when `markLo == 1`!),
++        -- or `bid < markLo` instead of silently clamping `bid` up to `markLo` / `1`!
++        SolanaM.require (lo > confPad) AErr.oracleDiverged
++        let refP := lo - confPad
+         let dlt  ← mulDiv64 refP edgeBps BPS_DEN
+-        let bid  := if refP > dlt then refP - dlt else 1
+-        SolanaM.require (refP >= markLo) AErr.oracleDiverged
+-        pure (if bid > markLo then bid else markLo)
++        SolanaM.require (refP > dlt) AErr.oracleDiverged
++        let bid  := refP - dlt
++        SolanaM.require (bid >= markLo) AErr.oracleDiverged
++        pure bid
+ 
+   SolanaM.require (execPrice > 0 && execPrice <= MAX_PRICE) PErr.invalidParams
+ 
