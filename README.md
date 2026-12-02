@@ -11,9 +11,9 @@ Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.c
 > Experimental software; use at your own risk. Third-party repositories and PRs are community contributions:
 > review the code yourself before running anything.
 
-## Bug bounty — LIVE: $4,206.90 on mainnet
+## Bug bounty — LIVE: $4,206.90 on mainnet, no admin keys
 
-Percolator-lean **`9431d62`** runs two perp markets on mainnet, **BTC/USD** and **ETH/USD**. Both have built-in funding:
+Percolator-lean **`e3e534d`** runs two perp markets on mainnet, **BTC/USD** and **ETH/USD**. Both have built-in funding:
 +0.01%/8h base, ±0.05% deadband, ±1%/8h cap. **$4,206.90 is split evenly across five prize targets** ($841.38 each).
 
 | Prize | Value at funding | Account |
@@ -22,12 +22,23 @@ Percolator-lean **`9431d62`** runs two perp markets on mainnet, **BTC/USD** and 
 | **2 — ETH insurance** | $841.38 | ETH/USD insurance pot (receipt `H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF`) |
 | **3 — Vault portfolio** | $841.38 | loose collateral — `4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7` |
 | **4 — User cross position** | $841.38 | long 0.003 BTC + short 0.1 ETH in one cross-margined portfolio, held against the AMM vault — `9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh` |
-| **5 — AMM vault** | $841.38 | shared LP quoting both markets (counterparty of Prize 4) — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ` |
+| **5 — AMM vault** | $841.38 | shared LP quoting both markets (counterparty of Prize 4) — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD` |
 
 Prizes 4 and 5 move with the marks, funding and the vault's spread income after funding.
 
 **To win:** extract more than you put in from the live mainnet deployment, or break conservation on mainnet:
 `V == SPL vault balance == C + I + R + S + totalRewards`.
+
+**No admin.** Since 2026-12-02 every admin and owner role we held is burned:
+- both market admins and both oracle-adapter admins are zero;
+- the AMM is ownerless from creation;
+- the DEX admin is the keyless incinerator address.
+
+Nobody can pause, re-point an oracle, change AMM parameters or wind down a market with a live oracle. Every admin
+instruction returns 102. The only key left is the **program upgrade authority**, which is our escape hatch.
+
+**Glory challenge: freeze our funds.** Leave any prize account, or our positions, unable to exit, so that only a
+program upgrade can release them. There is no extra payout, only credit here.
 
 **Rules — this is a live capture-the-flag, not a report-for-payout program.**
 
@@ -35,7 +46,7 @@ Prizes 4 and 5 move with the marks, funding and the vault's spread income after 
   - both insurance funds;
   - the vault portfolio;
   - the user's cross position;
-  - the AMM vault: its LP, quoting and price feeds;
+  - the AMM vault: its LP, quoting and the Pyth price accounts it reads;
   - both reward modules.
 - **You must execute the attack on mainnet** against the addresses here. The prize is only what your attack captures
   on-chain. Nothing is paid for reports, write-ups, PoCs or devnet/localnet reproductions.
@@ -47,8 +58,7 @@ Prizes 4 and 5 move with the marks, funding and the vault's spread income after 
 | percolator (core DEX) | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` |
 | reward_module (wSOL buy-and-burn) | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` |
 | oracle_adapter | `BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz` |
-| oracle_amm_matcher (`b8cca72`) | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` |
-| feed program (AMM price feeds) | `GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX` |
+| oracle_amm_matcher | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` |
 | DEX | `6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn` |
 | Collateral | USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
 | Market BTC/USD (id 1) | `4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp` — reward cfg `5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx` |
@@ -80,9 +90,10 @@ always get auctioned and burned. Anyone can outbid it.
 ### The AMM vault
 
 `OracleAmmMatcher` quotes both markets from one shared LP portfolio. It is always on, and the taker needs only one
-signature.
+signature. The ctx is **ownerless**: its parameters and price feeds are fixed for good.
 
-**Price.** Each quote starts from the worse of the market mark and a per-market price feed. A dynamic spread is added:
+**Price.** Each quote starts from the worse of the market mark and the market's own Pyth price account, the same one
+the oracle adapter reads. A dynamic spread is added:
 
 - base 5 bps;
 - inventory skew, up to 1 bp;
@@ -90,16 +101,17 @@ signature.
 - a volatility surcharge (0.5× multiplier, Hawkes time decay);
 - a toxic-flow surcharge (VPIN-style), driven only by the vault's real inventory changes;
 - a mark/feed basis surcharge;
+- the Pyth confidence interval, on both sides (typically 5–10 bps);
 - a BTC/ETH cross-hedge discount, up to 1 bp;
 - the market's 2 bps trade fee on inventory-increasing fills.
 
-**Floor.** Every quote is **at least 4 bps from the reference on both sides, net of fees**. Typical live quotes at max
-size are 5–16 bps from the feed.
+**Floor.** Every quote is **at least 4 bps from the reference on both sides, net of fees**, plus the Pyth confidence.
+Typical quotes at max size are 11–17 bps from the reference.
 
 **Caps.** Per fill: 0.002 BTC / 0.05 ETH. Inventory: 0.0137 BTC / 0.492 ETH.
 
-**Fails closed.** The feeds expire after 150 slots (~60 s). Without a refresh, every fill is rejected with
-`300 feedStale` instead of being quoted at a stale price.
+**Fails closed.** If the Pyth account is more than 60 s old, or its confidence is wider than 50 bps, every fill is
+rejected with `300 feedStale` instead of being quoted at a stale price. Anyone can post a fresh Pyth update.
 
 **Integrity.** Calling the quote instruction directly can't spoof the toxic-flow state or strip the volatility
 surcharge.
@@ -120,20 +132,16 @@ owned by the Pyth receiver, with feed id and account pinned, max age 60 s and co
 The Pyth price accounts are on push-oracle shard 7: BTC `GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV`, ETH
 `6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9`. Anyone can post a newer Pyth update to them and crank.
 
-**Keepers.** Two keepers, one per market (`scripts/_lean-quote-keeper.ts`), stream Pyth prices from Hermes
-(1 update/s) and cross-check them against Coinbase and Kraken. Each keeper:
+**Keepers.** Two keepers, one per market (`scripts/_lean-quote-keeper.ts`), hold no privileged key. They post a Pyth
+update and crank on every ≥ 2 bps move, and at least every ~40 s. Both actions are permissionless: the keepers' key only
+pays fees, and anyone else can do the same. They cross-check Pyth against Coinbase and Kraken, and skip pushes that
+disagree by more than 50 bps.
 
-- writes the AMM price feed on every ≥ 2 bps move, landing on-chain in ~0.3 s;
-- books each move into the vault's volatility state in the same transaction;
-- posts a Pyth update and cranks the mark on every ≥ 5 bps move;
-- writes the feed with a confidence band as wide as the disagreement when Pyth and the exchanges differ by more than
-  50 bps or a jump is unconfirmed.
+They share a budget of **0.22 SOL/day**. When spend runs ahead, the triggers widen, but liveness pushes always go
+out. A 5-minute cron crank backs them up.
 
-Both keepers share a budget of **0.14 SOL/day (~$10/day)**. When spend runs ahead, the triggers widen up to 4×, then
-only heartbeats go out, so the feeds never expire. A 5-minute cron crank backs them up.
-
-Runbook and devnet evidence (latency-arbitrage replay, fee audit, hard-cap proof):
-[`lean-devnet/tight-amm/RUNBOOK.md`](lean-devnet/tight-amm/RUNBOOK.md).
+Upgrade evidence (burns, in-place upgrade, Pyth-fed AMM, full unwind):
+[`lean-devnet/upgrade-proof/e3e534d/`](lean-devnet/upgrade-proof/e3e534d/).
 
 ## What the program does
 
@@ -160,17 +168,23 @@ Fund-safety invariant: `V == SPL vault balance == C + I + R + S + totalRewards`.
 
 ## Deployments
 
-| Program | Mainnet (`9431d62`) | Devnet |
+| Program | Mainnet (`e3e534d`) | Devnet |
 |---|---|---|
 | `percolator` | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` | `4xw3wdbqbTXWKdxYkSYgfsk3GX2YTbKsiefKwFr9Q6TM` |
 | `reward_module` | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` | `4vj8wK4HBsyxi5xMz7UXVpkKw1CqMBkrvRBmuM8YvHAi` |
 | `oracle_adapter` | `BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz` | `BkyW7iLvAWuyEozvnGAwgks4dyuTNm7Xnybd6DwQLu2x` |
-| `oracle_amm_matcher` | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` (`b8cca72`) | — |
+| `oracle_amm_matcher` | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` | — |
 
-- **Upgrades.** Upgrade authority is `A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK`. Upstream commits that keep the ABI
-  are proven on a devnet mirror first, including a full unwind of every account type, then upgraded in place
+- **Upgrades.** The upgrade authority `A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK` is the only key left. Upgrades
+  are proven on a devnet mirror first, including a full unwind of every account type, then deployed in place
   (evidence: `lean-devnet/upgrade-proof/`).
-- **Binary hashes.** Mainnet core `percolator.so` has sha256 `61760d52…`.
+- **Binary hashes.** The `e3e534d` binaries were built with lean-svm `8abb4ca`:
+  - core: `0cd5124b…`
+  - adapter: `81994867…`
+  - reward module: `2f184aec…`
+  - matcher: `acd04404…`
+
+  Upstream `0859119`, `c63ba59` and `d27ae6d` build byte-identical binaries.
 - **CLI.** Deploying these sBPF v3 binaries needs **Agave CLI ≥ 4.x**. solana-cli 2.1.0 rejects them with
   `ELF error: Offset or value is out of bounds`.
 - **Collateral** must be a **6-decimal USD-style token** such as USDC. The DEX uses token base units as its E6
