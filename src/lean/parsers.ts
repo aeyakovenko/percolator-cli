@@ -398,15 +398,21 @@ export interface OracleAmmQuoteInput {
    *  omitted = the slot of the previous quote (no decay), which gives the WIDEST possible adaptive surcharge. */
   slot?: bigint;
   /** Matcher code revision for a "b8208ca"-layout ctx (the ctx does not say which program runs it): "b8208ca" = 3/4-blend
-   *  vol, "b8cca72" = Hawkes time-decay vol + writes only on a real change. Default: getOracleAmmRev(). */
+   *  vol, "b8cca72" = Hawkes time-decay vol + writes only on a real change, "e3e534d" = b8cca72 with CEILING decay and
+   *  the LP-leg freshness rule (606). Default: getOracleAmmRev(). */
   rev?: OracleAmmRev;
+  /** e3e534d only: was the LP's leg on this market refreshed (RefreshLeg / a fill) in the landing slot? The program rejects
+   *  with 606 stalePortfolio when the LP holds inventory on the market, the leg was NOT refreshed in this slot and the
+   *  quote is not "calm" (calm = mark == feed == the last feed price the ctx stored). Default true: every trade built by
+   *  withLegRefresh / oracleAmmTradeFresh carries the RefreshLeg. Pass false to model a bare direct OracleAmmQuote. */
+  lpLegFresh?: boolean;
 }
 let oracleAmmRev: OracleAmmRev = ((globalThis as any).process?.env?.LEAN_ORACLE_AMM_REV === "b8208ca" ? "b8208ca" : "b8cca72");
 /** Revision the predictor assumes when `q.rev` is omitted (initial value: env LEAN_ORACLE_AMM_REV, else "b8cca72").
  *  Scripts that talk to a deployed matcher should detect it from the program's code hash (ORACLE_AMM_CODE) and set it. */
 export const getOracleAmmRev = (): OracleAmmRev => oracleAmmRev;
 export function setOracleAmmRev(rev: OracleAmmRev): void {
-  if (rev !== "b8208ca" && rev !== "b8cca72") throw new RangeError(`setOracleAmmRev: unknown revision ${String(rev)}`);
+  if (rev !== "b8208ca" && rev !== "b8cca72" && rev !== "e3e534d") throw new RangeError(`setOracleAmmRev: unknown revision ${String(rev)}`);
   oracleAmmRev = rev;
 }
 export interface OracleAmmQuote {
@@ -485,7 +491,16 @@ export function oracleAmmQuote(
   const prevFlow = slot.flowEwmaBiased === 0n && slot.lastQuoteSlot === 0n ? FZ : slot.flowEwmaBiased;
   const dt = curSlot > slot.lastQuoteSlot ? curSlot - slot.lastQuoteSlot : 0n;
   const v2 = ctx.layout === "b8208ca";
-  const hawkes = v2 && (q.rev ?? oracleAmmRev) === "b8cca72";
+  const revNow = q.rev ?? oracleAmmRev;
+  const hawkes = v2 && (revNow === "b8cca72" || revNow === "e3e534d");
+  // e3e534d: decays round UP (mulDiv64Ceil) so 1-slot sampling can never strip the state by rounding — which also means
+  // a value v does not decay at all across a gap dt while v * dt < ewmaDecaySlots (see ORACLE_AMM_CODE notes)
+  const e3 = v2 && revNow === "e3e534d";
+  const dec = e3 ? mulDivCeil : mulDiv;
+  // e3e534d: LP-leg freshness (606), checked before any state is touched
+  if (e3 && leg && ammSide !== SIDE.FLAT && q.lpLegFresh === false
+    && !(slot.lastFeedPrice > 0n && q.markPrice === slot.lastFeedPrice && feedP === slot.lastFeedPrice))
+    throw new OracleAmmQuoteError(606, "LP leg not refreshed in this slot and mark/feed moved (prepend RefreshLeg for the LP's leg)");
   // b8208ca: authenticated flow = the change of the LP's REAL inventory since the last state write
   let authMag = 0n, authIsBuy = false;
   if (v2) {
@@ -500,14 +515,14 @@ export function oracleAmmQuote(
   }
   let curVol = 0n, curFlow = FZ;
   if (decay > 0n) {
-    const decVol = dt >= decay ? 0n : mulDiv(slot.volEwmaBps, decay - dt, decay);
+    const decVol = dt >= decay ? 0n : dec(slot.volEwmaBps, decay - dt, decay);
     let inst = 0n;
     if (slot.lastFeedPrice > 0n) inst = min(mulDiv(feedP > slot.lastFeedPrice ? feedP - slot.lastFeedPrice : slot.lastFeedPrice - feedP, BPS_DEN, slot.lastFeedPrice), BPS_DEN);
     if (hawkes) curVol = min(decVol + inst, BPS_DEN);          // b8cca72: jumps accumulate, only wall-clock time decays them
     else { const blend = (decVol * 3n + inst) >> 2n; curVol = min(inst > blend ? inst : blend, BPS_DEN); }
     if (dt >= decay) curFlow = FZ;
-    else if (prevFlow >= FZ) curFlow = FZ + mulDiv(prevFlow - FZ, decay - dt, decay);
-    else curFlow = FZ - mulDiv(FZ - prevFlow, decay - dt, decay);
+    else if (prevFlow >= FZ) curFlow = FZ + dec(prevFlow - FZ, decay - dt, decay);
+    else curFlow = FZ - dec(FZ - prevFlow, decay - dt, decay);
     if (v2 && authMag > 0n) {
       const step = mulDiv(authMag, FZ, slot.maxInvQty);
       curFlow = authIsBuy ? (curFlow + step <= ORACLE_AMM_FLOW_MAX ? curFlow + step : ORACLE_AMM_FLOW_MAX) : (curFlow >= step ? curFlow - step : 0n);

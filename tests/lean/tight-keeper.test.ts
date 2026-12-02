@@ -304,3 +304,30 @@ test("FeedWriter guard: an unconfirmed price is written WITH a confidence band (
   assert.equal(f.sent[f.sent.length - 1].instructions[1].data.readBigUInt64LE(16), 0n);
   assert.ok(logs.some((l) => /feed guard cleared/.test(l)) && w.stats.guardWrites === 3);
 });
+
+test("FeedWriter vol booking on an e3e534d matcher: RefreshLeg(dex, market, LP) rides in front of the quote while the LP holds a leg", async () => {
+  const logs: string[] = [], f = fakeConn(P, 1_000n, 1_000);
+  const perc = Keypair.generate().publicKey, dex = Keypair.generate().publicKey, market = Keypair.generate().publicKey;
+  const book = { matcherProgram: Keypair.generate().publicKey, ctx: Keypair.generate().publicKey, lpPortfolio: Keypair.generate().publicKey, marketId: 1n, refreshLp: { percolator: perc, dex, market } };
+  const w = mk(f.conn, logs, { book });
+  await w.afterTick({ mark: P, maxMoveBps: 100n, spot: P, hold: null, slot: 1_000n, pushed: false });
+  // LP flat on this market (the default until told otherwise): no RefreshLeg (it would fail legNotFound)
+  await w.onPrice({ price: bps(3), recvMs: Date.now() });
+  assert.equal(f.sent[0].instructions.length, 3, "compute budget + feed write + quote");
+  // LP holds a leg: [budget, feed write, RefreshLeg, quote], still ONE signature
+  w.setLpLeg(true);
+  await w.onPrice({ price: bps(6), recvMs: Date.now() });
+  const ixs = f.sent[1].instructions;
+  assert.equal(ixs.length, 4);
+  assert.ok(ixs[2].programId.equals(perc) && ixs[2].data[0] === 10, "core op 10 RefreshLeg");
+  assert.deepEqual(ixs[2].keys.map((k) => k.pubkey.toBase58()), [dex, market, book.lpPortfolio].map((k) => k.toBase58()));
+  assert.ok(ixs[2].keys.every((k) => k.isWritable && !k.isSigner));
+  assert.ok(ixs[3].programId.equals(book.matcherProgram) && ixs[3].data[0] === ORACLE_AMM_IX.Quote);
+  assert.equal(f.sent[1].signatures.length, 1);
+  // without refreshLp (b8cca72 matcher) the LP state changes nothing
+  const f2 = fakeConn(P, 1_000n, 1_000), w2 = mk(f2.conn, logs, { book: { ...book, refreshLp: undefined } });
+  await w2.afterTick({ mark: P, maxMoveBps: 100n, spot: P, hold: null, slot: 1_000n, pushed: false });
+  w2.setLpLeg(true);
+  await w2.onPrice({ price: bps(3), recvMs: Date.now() });
+  assert.equal(f2.sent[0].instructions.length, 3);
+});

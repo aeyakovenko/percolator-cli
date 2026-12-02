@@ -32,7 +32,8 @@ for (const f of fs.readdirSync(OUT_DIR)) if (/keypair\.json$/.test(f)) { try { c
 const names = new Map<string, string>();
 const nm = (k: string, n: string) => { if (k) names.set(k, n); };
 nm(m.prizes?.vaultPortfolio, "prize vault portfolio"); nm(m.prizes?.userCross ?? m.prizes?.userLong, "prize cross portfolio (long BTC / short ETH)"); nm(m.counterpartyShort, "counterparty");
-nm(m.ammVault?.lpPortfolio, "OracleAmm LP"); nm(m.ethExpansion?.smokeTaker?.portfolio, "smoke taker"); nm(m.devnet?.hunterPortfolio, "third-party hunter (key not held)");
+nm(m.ammVault?.lpPortfolio, "OracleAmm LP"); nm(m.ethExpansion?.smokeTaker?.portfolio, "smoke taker");
+for (const f of fs.readdirSync(OUT_DIR)) if (/-portfolio\.txt$/.test(f)) nm(fs.readFileSync(`${OUT_DIR}/${f}`, "utf8").trim(), f.replace(/-portfolio\.txt$/, "")); nm(m.devnet?.hunterPortfolio, "third-party hunter (key not held)");
 const label = (k: string) => names.get(k) ?? `portfolio ${k.slice(0, 8)}…`;
 const mname = (k: string) => Object.entries(m.markets ?? {}).find(([, v]: any) => v.market === k)?.[0] ?? (k === m.devnet?.hunterMarket ? "hunter-mkt" : k.slice(0, 6));
 
@@ -46,6 +47,21 @@ async function show() {
   for (const [k, a] of s.markets) { const raw = await acct(new PublicKey(k)); console.log(`    market ${mname(k)}: ${a.statusName} mark $${U(a.markPrice)} oi ${a.oiLong}/${a.oiShort} raw ${a.rawBasisLong}/${a.rawBasisShort} R $${U(a.realizedPool)} P+ $${U(a.totalPosPnl)} ins $${U(a.insurance)} rew $${U(a.rewardAccrued)} premiumE6 ${a.premiumE6} deficit ${raw[5]}`); }
   for (const [k, p] of s.portfolios) console.log(`    ${label(k)}: owner ${keys.has(p.owner.toBase58()) ? "signable" : "NOT signable"} capital $${U(p.capital)} locked $${U(p.totalLockedMm)} legs [${p.legs.map((l) => `${l.sideName} ${l.rawBasis}@${mname(l.market.toBase58())} pnl ${l.posPnl}`).join(", ")}]${p.matcherCtx.equals(PublicKey.default) ? "" : " [matcher-bound]"}`);
   return s;
+}
+
+/** StartWindDown. Up to 9431d62 the market admin may do it at any time; from e3e534d on NOBODY can before the oracle is
+ *  stale (age > maxStaleness, 109 oracleNotStale otherwise) — so with the keepers stopped this waits for the mark to go
+ *  stale and then sends the PERMISSIONLESS wind-down (the only exit of open interest held against a third party). */
+async function windDown(market: PublicKey, tag: string) {
+  let r = await sim([startWindDown(P, { market, caller: O })]);
+  if (r.code === 105) {
+    const a = await mkt(market); const t0 = Date.now();
+    const age = BigInt(await conn.getSlot("confirmed")) - a.lastOracleSlot;
+    note(`${tag}: StartWindDown by the former admin is rejected (105 oracleNotStale) — no early wind-down without an admin; waiting for the oracle to go stale (age ${age} of maxStaleness ${a.maxStaleness} slots; the keepers must be stopped)`);
+    for (let i = 0; i < 2400 && r.code === 105; i++) { await sleep(5000); r = await sim([startWindDown(P, { market, caller: O })]); }
+    ok(r.ok, `${tag}: after ${Math.round((Date.now() - t0) / 1000)} s without an oracle update StartWindDown is accepted from anyone (${r.name})`);
+  }
+  await send([startWindDown(P, { market, caller: O })]);
 }
 
 async function main() {
@@ -88,7 +104,7 @@ async function main() {
     const holders = [...s.portfolios.entries()].filter(([, p]) => p.legs.some((l) => l.market.equals(market) && l.rawBasis > 0n));
     const third = holders.filter(([, p]) => !keys.has(p.owner.toBase58()));
     ok(third.length > 0, `${mname(mk)}: remaining OI ${a.oiLong}/${a.oiShort} is held against a third party we cannot sign for (${third.map(([k]) => label(k)).join(", ")})`);
-    await send([startWindDown(P, { market, caller: O })]);
+    await windDown(market, mname(mk));
     const longs = holders.filter(([, p]) => p.legs.some((l) => l.market.equals(market) && l.side === SIDE.LONG)), shorts = holders.filter(([, p]) => p.legs.some((l) => l.market.equals(market) && l.side === SIDE.SHORT));
     for (const [lk] of longs) for (const [sk] of shorts) {
       const ix = () => forceClosePair(P, { dex: DEX, market, longPortfolio: new PublicKey(lk), shortPortfolio: new PublicKey(sk) });
@@ -140,7 +156,7 @@ async function main() {
   s = await snapshot(P, DEX, V.vault);
   for (const [k, a] of s.markets) {
     const market = new PublicKey(k);
-    if (a.statusName === "Active" && a.insurance > 0n && a.totalInsShares === 0n) await send([startWindDown(P, { market, caller: O })]).catch((e) => note(`StartWindDown ${mname(k)}: ${String(e).slice(0, 80)}`));
+    if (a.statusName === "Active" && a.insurance > 0n && a.totalInsShares === 0n) await windDown(market, mname(k)).catch((e) => note(`StartWindDown ${mname(k)}: ${String(e).slice(0, 80)}`));
     const b = await mkt(market);
     if (b.statusName === "WindDown") { let r = await sim([resolveMarket(P, { dex: DEX, market })]); for (let i = 0; i < 30 && !r.ok; i++) { await sleep(1500); r = await sim([resolveMarket(P, { dex: DEX, market })]); } if (r.ok) await send([resolveMarket(P, { dex: DEX, market })]); else note(`ResolveMarket ${mname(k)}: ${r.name}`); }
   }
