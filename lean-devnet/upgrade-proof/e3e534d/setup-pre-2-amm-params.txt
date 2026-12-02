@@ -1,0 +1,10 @@
+LIVE: OracleAmm params on the EXISTING ctx 6vNTiVCT7BMDMTCZzYNeamWGQ8vi5vykx4xvXnF3JxJp (matcher AAArKq4vH1iYZ3gCym688Ag2pZ1tmhg6dzpKaE4GhNEB = b8cca72)
+  now : base 25 reduce 25 maxSkew 5 crossBeta 5 | impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150  => LP net floor 20 bps
+  next: base 5 reduce 5 maxSkew 1 crossBeta 1 | impact 5 quad 20 toxicFlowMax 20 volMult 5000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150  => LP net floor 4 bps, taker-facing 4 bps (opens carry the 2/2 bps fee on top)
+  feed band floor (keepers' FEED_BAND_FLOOR_BPS) 22 -> 6: feed confined to mark +/- 92 bps (maxMove 100)
+  OK   ctx carries the new params (all twelve re-read on-chain), paused flag unchanged
+  OK   market slots untouched (caps, maxFeedAge, adaptive state, authenticated inventory); same ctx account, no rebind
+  OK   LP net floor on-chain = 4 bps
+  manifest updated: minHalfSpreadBps 4, feedBandFloorBps 6. Restart the keepers (scripts/lean-r4-keepers-start.sh reads the band floor 6 from the manifest).
+
+AMM-PARAMS LIVE: 3 ok, 0 failed

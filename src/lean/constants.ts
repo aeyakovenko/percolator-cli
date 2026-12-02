@@ -7,7 +7,17 @@
  */
 import { PublicKey } from "@solana/web3.js";
 
-export const LEAN_SOURCE_COMMIT = "9431d62"; // core ABI/layouts unchanged since 9b45ad1 / 8774e86 (core binary == 3faf5b3); OracleAmmMatcher default layout = b8208ca (3faf5b3 ctx still parsed)
+// e3e534d ("zero admin keys"): NO account layout change (sizes and offsets identical to 9431d62; the admin / owner
+// keys at Dex@8, Market@80, AdapterCfg@8, OracleAmmCtx@144 became ignored padding), opcode numbers unchanged. What moved:
+// admin-gated ops fail 102 (UpdateCreateFee, UpdateMarketAuth, UpdateOracleAmm, BurnAmmOwner, adapter InitEwma /
+// PushEwmaMark / BurnAdmin), StartWindDown is stale-oracle only, SweepSurplus is permissionless, Liquidate mode <= 1,
+// Init* are signed by the account being initialised, SubmitBid needs the fresh receipt to sign, the OracleAmm quote
+// needs the LP's leg refreshed in the same slot (606) and decays its EWMAs with a ceiling. The builders stay
+// compatible with a 9431d62 / b8cca72 deployment (the e3e534d-only forms are opt-in: cfgSigns, markets[].adapterCfg).
+// Upstream tip c63ba59 (e3e534d + 0859119 "EwmaOracle", a NEW standalone program, + c63ba59 proofs only): the five shared
+// program ELFs built at 0859119 and at c63ba59 are BYTE-IDENTICAL to the e3e534d build, so the deployed code is "e3e534d".
+export const LEAN_SOURCE_TIP = "c63ba59";
+export const LEAN_SOURCE_COMMIT = "e3e534d"; // previous pin 9431d62; OracleAmmMatcher ctx layout = b8208ca (1,744 B; 3faf5b3 ctx still parsed)
 
 // ---------- deployed programs (devnet) ----------
 export const LEAN_DEVNET = {
@@ -260,6 +270,8 @@ export const LEAN_ERRORS: Record<number, string> = {
   // reducing fills stay on. 604 = feed/mark too far apart for the maxMoveBps band.
   600: "oracleAmm.paused", 601: "oracleAmm.marketMismatch", 602: "oracleAmm.invCapExceeded",
   603: "oracleAmm.utilCapExceeded", 604: "oracleAmm.oracleDiverged", 605: "oracleAmm.badPortfolio",
+  // e3e534d: the LP holds inventory on the market, its leg was not refreshed in this slot and mark/feed moved since the last quote
+  606: "oracleAmm.stalePortfolio",
   // oracle adapter (OracleAdapter.lean:59-69)
   300: "adapter.feedStale", 301: "adapter.feedWideConf", 302: "adapter.feedMismatch",
   303: "adapter.progMismatch", 304: "adapter.badFeedFormat", 305: "adapter.badFeedId",
@@ -282,10 +294,17 @@ export function leanErrorName(code: number): string {
  *           authenticated LP inventory change, a feed move since the last write, or first use — a quote that changes
  *           nothing (e.g. a permissionless direct OracleAmmQuote) no longer touches the adaptive state.
  *  ZERO ABI change between the two: same ctx size, offsets and instruction data; stored fields keep their meaning
- *  (`lastQuoteSlot` becomes "slot of the last state WRITE", which is what the decay is measured from in both). */
-export type OracleAmmRev = "b8208ca" | "b8cca72";
+ *  (`lastQuoteSlot` becomes "slot of the last state WRITE", which is what the decay is measured from in both).
+ *  e3e534d: b8cca72 quoting with (1) CEILING decay of vol / flow (a value v does not decay across a gap dt while
+ *           v * dt < ewmaDecaySlots), (2) 606 stalePortfolio: with LP inventory on the market the LP's leg must have been
+ *           refreshed in the SAME slot unless mark == feed == stored lastFeedPrice, (3) UpdateOracleAmm (op 1) and
+ *           BurnAmmOwner (op 3) fail 102 for everyone — bytes 144..176 (was owner) are ignored padding, every parameter
+ *           incl. paused is frozen, (4) InitOracleAmm: ctx signs, (feed, market, adapterCfg) triples, feed pinned to the
+ *           market's OracleAdapter cfg. Same ctx size and offsets. */
+export type OracleAmmRev = "b8208ca" | "b8cca72" | "e3e534d";
 /** deployed code (percolator-lean build) per revision: exact ELF length + sha256, for on-chain verification */
 export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha256: string }>> = {
   b8208ca: { len: 24_416, sha256: "b5c3b57a70890a511c06ac21286118ece6fc356efb20da0a38923413848fc80d" },
   b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
+  e3e534d: { len: 23_696, sha256: "acd044049f510320cf76ddc85710e2fc0c08cf4bcf9e7e9bbd88086551a0c689" },
 };

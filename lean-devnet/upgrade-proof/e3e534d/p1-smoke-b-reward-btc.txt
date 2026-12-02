@@ -1,0 +1,4 @@
+[reward-bid] LIVE cfg=5YD8oe9qRWDtwjxccW8WLFYA7zt6XuyrPSazJgo7wmRh bidder=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+[reward-bid] accrued=$0.121838 rollover=$0.000000 -> Q=$0.121838 | reserveRateE6=1000000 Bvirt=121838 | SOL=$150.00 activeEpoch=false (lastEpochId=0)
+[reward-bid] optimal bid b*=0.000193 SOL -> claim $0.0746 | burn $0.0289 | net(after epoch rent) $-0.1943
+[reward-bid] SKIP: pot $0.121838 < minBatch $1.000000.

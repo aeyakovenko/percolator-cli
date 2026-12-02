@@ -74,9 +74,10 @@ import {
   DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, type SpotSource,
   pythCheckedSource, PythAdapterPusher, DEFAULT_PYTH_DISAGREE_BPS, DEFAULT_PYTH_SHARD_ID, type PythCheckedSource,
   HermesStream, streamOrRestLatest, pythCrossCheck, SpendLedger, FeeSettler, DEFAULT_BUDGET_CONFIG, flatMarketWritesPerDay, LAMPORTS_PER_SIGNATURE, parseMarket,
-  type TickSource, type PythTick, type SourceReading,
+  type TickSource, type PythTick, type SourceReading, parsePortfolio, openLegs,
 } from "../src/lean/index.js";
 import { Replay } from "./_r4-replay-lib.js";
+import { detectOracleAmmRev } from "./_r4-eth-lib.js";
 
 const HOME = process.env.HOME ?? os.homedir();
 const argv = process.argv.slice(2);
@@ -303,23 +304,40 @@ async function main() {
     : undefined;
   // FEED-ONLY writer (move / heartbeat triggered) for the AMM feed between oracle pushes
   let feedWriter: FeedWriter | null = null;
+  let bookRefresh = false, lpPfl: PublicKey | null = null, bookMarketId = 0n, lpLegReadMs = 0;
+  /** e3e534d booking: keep the writer's view of "the LP holds a leg on this market" fresh (one account read, at most every 4 s) */
+  const readLpLeg = async () => {
+    if (!feedWriter || !lpPfl || Date.now() - lpLegReadMs < 4_000) return;
+    lpLegReadMs = Date.now();
+    try { const i = await conn.getAccountInfo(lpPfl, "confirmed"); if (i) feedWriter.setLpLeg(openLegs(parsePortfolio(Buffer.from(i.data))).some((l) => l.marketId === bookMarketId)); } catch { /* keep the last view */ }
+  };
   if (feed && oracle && process.env.FEED_ONLY !== "0") {
     const slotCfg = (mani.ammVault?.markets ?? []).find((x: any) => x.symbol === symbol || x.market === entry.market);
     const maxFeedAge = process.env.FEED_MAX_AGE ? BigInt(process.env.FEED_MAX_AGE) : slotCfg?.maxFeedAge !== undefined ? BigInt(slotCfg.maxFeedAge) : null;
     if (maxFeedAge === null) log("WARNING feed-only writes are OFF: the manifest has no ammVault.markets[].maxFeedAge for this market (set FEED_MAX_AGE)");
     else {
+      // e3e534d matcher: the booking quote needs the LP's leg refreshed in the same slot (606 otherwise). auto = by code hash.
+      const wantBook = process.env.FEED_BOOK_VOL === "1" && mani.ammVault?.ctx && (slotCfg?.marketId ?? entry.marketId) !== undefined;
+      if (wantBook) {
+        const fr = process.env.FEED_BOOK_REFRESH;
+        bookRefresh = fr === "1" ? true : fr === "0" ? false
+          : (await detectOracleAmmRev(conn, new PublicKey(mani.ammVault.matcherProgram)).catch(() => ({ rev: null }))).rev === "e3e534d";
+        if (bookRefresh) { lpPfl = new PublicKey(mani.ammVault.lpPortfolio); bookMarketId = BigInt(slotCfg?.marketId ?? entry.marketId); }
+      }
       feedWriter = new FeedWriter({ conn, feedProgram: feed.program, feed: feed.account, authority: oracle, payer: funder ?? oracle, maxFeedAge, floorBps: ammFloorBps, live,
         moveBps: envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000), heartbeatFraction: envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95),
         // with the budget governor the spend is capped by the budget, not by a per-hour count
         maxMovesPerHour: envNum("FEED_MAX_MOVES_PER_HOUR", ledger ? 100_000 : DEFAULT_FEED_MAX_MOVES_PER_HOUR, 1, 100_000), log,
         book: process.env.FEED_BOOK_VOL === "1" && mani.ammVault?.ctx && (slotCfg?.marketId ?? entry.marketId) !== undefined
-          ? { matcherProgram: new PublicKey(mani.ammVault.matcherProgram), ctx: new PublicKey(mani.ammVault.ctx), lpPortfolio: new PublicKey(mani.ammVault.lpPortfolio), marketId: BigInt(slotCfg?.marketId ?? entry.marketId) } : undefined,
+          ? { matcherProgram: new PublicKey(mani.ammVault.matcherProgram), ctx: new PublicKey(mani.ammVault.ctx), lpPortfolio: new PublicKey(mani.ammVault.lpPortfolio), marketId: BigInt(slotCfg?.marketId ?? entry.marketId),
+              refreshLp: bookRefresh ? { percolator: programId, dex: new PublicKey(mani.dex), market } : undefined } : undefined,
         governor, onSent: (t) => spent(`feed-${t.reason}`, t.sig, t.lamports / LAMPORTS_PER_SIGNATURE, t.atMs),
         safeMoveBps: process.env.SAFE_FEED_MOVE_BPS ? envNum("SAFE_FEED_MOVE_BPS", 0, 0.01, 1_000) : mani.ammVault?.minHalfSpreadBps !== undefined ? Math.max(envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000), Number(mani.ammVault.minHalfSpreadBps) - 1) : undefined });
       log(`feed-only writes ON: move >= ${envNum("FEED_MOVE_BPS", DEFAULT_FEED_MOVE_BPS, 0.01, 1_000)} bps, heartbeat at ${Math.round(envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95) * 100)}% of maxFeedAge ${maxFeedAge} slots, fee payer ${funder && oracle && funder.publicKey.equals(oracle.publicKey) ? "= the oracle key (1 signature / write)" : "= the funder (2 signatures / write)"}`);
       if (process.env.FEED_BOOK_VOL === "1") log(mani.ammVault?.ctx && (slotCfg?.marketId ?? entry.marketId) !== undefined
         ? `vol booking ON: every move write carries an OracleAmm quote (ctx ${mani.ammVault.ctx}, market id ${slotCfg?.marketId ?? entry.marketId}, LP ${mani.ammVault.lpPortfolio})`
         : "WARNING FEED_BOOK_VOL=1 but the manifest has no ammVault ctx / market id for this market: vol booking is OFF");
+      if (bookRefresh) { await readLpLeg(); log("vol booking: e3e534d matcher — the booking carries RefreshLeg for the LP's leg whenever the LP holds inventory on this market (606 stalePortfolio otherwise)"); }
       if (ledger) {
         // MANDATORY spend of this keeper (reserved before any move write): feed heartbeats of a flat market + mark liveness pushes
         const hb = flatMarketWritesPerDay(Number(maxFeedAge), envNum("FEED_HEARTBEAT_FRACTION", DEFAULT_FEED_HEARTBEAT_FRACTION, 0.05, 0.95)) * LAMPORTS_PER_SIGNATURE * (funder && oracle && !funder.publicKey.equals(oracle.publicKey) ? 2 : 1);
@@ -377,6 +395,7 @@ async function main() {
   };
   const afterTick = feedWriter ? async (i: any) => {
     if (i.pushed && pushedFeed) feedWriter!.notePushedFeed(pushedFeed.price, pushedFeed.slot);
+    if (bookRefresh) await readLpLeg();
     await feedWriter!.afterTick(i);
     if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); log(`heartbeat: ${feedWriter!.costLine()}`); if (pusher) log(`heartbeat: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`); extraStats(); ledger?.flush(true); }
   } : undefined;

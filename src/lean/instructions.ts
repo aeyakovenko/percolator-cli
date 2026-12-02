@@ -74,7 +74,8 @@ export function initDex(p: PublicKey, a: {
   ], d);
 }
 
-/** op 1. Optional `newAdmin` rotates the DEX admin. */
+/** op 1. Optional `newAdmin` rotates the DEX admin (cannot be the zero key).
+ *  @deprecated DEAD at e3e534d: fails 102 for everyone (Dex bytes 8..40 are ignored padding, createFee is frozen). */
 export function updateCreateFee(p: PublicKey, a: { dex: PublicKey; admin: PublicKey; newFee: bigint; newAdmin?: PublicKey }) {
   const d = data(9, IX.UpdateCreateFee);
   d.writeBigUInt64LE(a.newFee, 1);
@@ -142,15 +143,17 @@ export function createMarket(p: PublicKey, a: {
   ], d);
 }
 
-/** op 3 role 0 with a new key: transfer market admin. */
+/** op 3 role 0 with a new key: transfer market admin.
+ *  @deprecated DEAD at e3e534d: op 3 UpdateMarketAuth fails 102 for everyone (Market bytes 80..112 are ignored padding). */
 export function transferMarketAdmin(p: PublicKey, a: { market: PublicKey; admin: PublicKey; newAdmin: PublicKey }) {
   return ix(p, [w(a.market), r(a.admin, true), r(a.newAdmin)], Buffer.from([IX.UpdateMarketAuth, MARKET_AUTH_ROLE.ADMIN]));
 }
-/** op 3 role 0 without a new key: burn market admin (irreversible). */
+/** op 3 role 0 without a new key: burn market admin (irreversible). @deprecated DEAD at e3e534d (102). */
 export function burnMarketAdmin(p: PublicKey, a: { market: PublicKey; admin: PublicKey }) {
   return ix(p, [w(a.market), r(a.admin, true)], Buffer.from([IX.UpdateMarketAuth, MARKET_AUTH_ROLE.ADMIN]));
 }
-/** op 3 role 1: rotate oracle authority. */
+/** op 3 role 1: rotate oracle authority.
+ *  @deprecated DEAD at e3e534d (102): a market's oracleAuth can never change again — no rotation, no rollback. */
 export function rotateOracleAuth(p: PublicKey, a: { market: PublicKey; admin: PublicKey; newOracle: PublicKey }) {
   return ix(p, [w(a.market), r(a.admin, true), r(a.newOracle)], Buffer.from([IX.UpdateMarketAuth, MARKET_AUTH_ROLE.ORACLE]));
 }
@@ -236,6 +239,7 @@ export function liquidate(p: PublicKey, v: VaultAccounts, a: {
   mode?: number; reqQty?: bigint; liqPortfolio?: PublicKey; liqOwner?: PublicKey;
 }) {
   const mode = a.mode ?? 0;
+  if (mode !== 0 && mode !== 1) throw new RangeError(`liquidate: mode must be 0 (ADL/normal) or 1 (takeover), got ${mode} (e3e534d rejects any other value with 103)`);
   const reqQty = a.reqQty ?? 0n;
   const keys = [w(v.dex), w(a.market), w(a.portfolio), w(a.liquidatorToken), r(v.mint), w(v.vault), r(tok(v))];
   if (mode === 1) {
@@ -258,7 +262,8 @@ export function clearDeadLeg(p: PublicKey, a: { dex: PublicKey; market: PublicKe
   return ix(p, [w(a.dex), w(a.market), w(a.portfolio)], Buffer.from([IX.ClearDeadLeg]));
 }
 
-/** op 14. Market admin anytime; anyone once oracle age > maxStaleness. */
+/** op 14. Up to 9431d62: market admin anytime; anyone once oracle age > maxStaleness.
+ *  e3e534d: ONLY when oracle age > maxStaleness (105 oracleNotStale otherwise) — nobody can wind a live market down early. */
 export function startWindDown(p: PublicKey, a: { market: PublicKey; caller: PublicKey }) {
   return ix(p, [w(a.market), r(a.caller, true)], Buffer.from([IX.StartWindDown]));
 }
@@ -312,6 +317,8 @@ function reqDistinct(fn: string, named: [string, PublicKey][]) {
  * from resolved-market dust / orphan insurance (insurance of a RESOLVED market that has no LP shares, Program.lean:126-148).
  * Accounts: dex(W), admin(S), mint, vault(W), feeVault(W), tokenProgram. Data (9 B): [20, amount:u64]; amount 0 = all.
  * Rejects with invalidParams (103) when there is nothing to sweep or amount > S.
+ * e3e534d: PERMISSIONLESS — `admin` is any signer (the stored DEX admin is ignored); the destination is still the
+ * DEX's immutable `feeVault`.
  */
 export function sweepSurplus(p: PublicKey, v: VaultAccounts, a: { admin: PublicKey; feeVault: PublicKey; amount?: bigint }) {
   const amount = reqU64("sweepSurplus", "amount", a.amount ?? 0n);
@@ -576,7 +583,12 @@ export interface OracleAmmMarketSpec {
   /** b8208ca: the percolator Market ACCOUNT of `marketId` (the program reads its immutable tradeFeeBps from it and
    *  checks owner == percolator, marketId match). Required together with `percolator` on oracleAmmInit for a 1,744 B ctx. */
   market?: PublicKey;
-  /** Hard cap on |inventory| in this market (base E6, > 0). Owner-updatable. */
+  /** e3e534d: the market's OracleAdapter cfg account. Give it on EVERY market to build the e3e534d InitOracleAmm
+   *  (accounts become ctx(W,S), payer, percolator, then (feed_i, market_i, adapterCfg_i) triples). The program checks
+   *  sha256 PDA("orac", adapterCfg) == Market.oracleAuth and that feed / feedType / feed owner (and the pinned feedId)
+   *  equal the adapter cfg's — i.e. the AMM can only read THE SAME feed that drives the market's mark. */
+  adapterCfg?: PublicKey;
+  /** Hard cap on |inventory| in this market (base E6, > 0). Owner-updatable (frozen at e3e534d). */
   maxInvQty: bigint;
   /** Max fill per trade in this market (base E6, > 0); larger requests are partially filled. Owner-updatable. */
   maxFillQty: bigint;
@@ -676,6 +688,20 @@ export function oracleAmmInit(m: PublicKey, a: {
   if (a.percolator) {
     reqDistinct(fn, [["ctx", a.ctx], ["owner", a.owner], ["percolator", a.percolator],
       ...a.markets.flatMap((s, i): [string, PublicKey][] => [[`markets[${i}].feed`, s.feed], [`markets[${i}].market`, s.market!]])]);
+    const withAdp = a.markets.filter((s) => s.adapterCfg).length;
+    if (withAdp > 0) {
+      // e3e534d: ctx signs (no owner is stored — the ctx is immutable from birth), (feed, market, adapterCfg) triples, tighter bounds
+      if (withAdp !== n) throw new Error(`${fn}: adapterCfg must be given on every market or on none (e3e534d layout)`);
+      if (a.baseSpreadBps < 1n) throw new RangeError(`${fn}: e3e534d needs baseSpreadBps >= 1`);
+      if (a.confMultBps < BPS_DEN) throw new RangeError(`${fn}: e3e534d needs confMultBps >= ${BPS_DEN}`);
+      if (a.maxUtilBps < 1n || a.maxUtilBps > 20_000n) throw new RangeError(`${fn}: e3e534d needs maxUtilBps in 1..20000`);
+      a.markets.forEach((s, i) => {
+        if (s.maxFeedAge > 300n) throw new RangeError(`${fn}: e3e534d needs markets[${i}].maxFeedAge <= 300`);
+        if (s.maxConfBps > 500n) throw new RangeError(`${fn}: e3e534d needs markets[${i}].maxConfBps <= 500`);
+      });
+      reqDistinct(fn, [["ctx", a.ctx], ...a.markets.map((s, i): [string, PublicKey] => [`markets[${i}].adapterCfg`, s.adapterCfg!])]);
+      return ix(m, [w(a.ctx, true), r(a.owner), r(a.percolator), ...a.markets.flatMap((s) => [r(s.feed), r(s.market!), r(s.adapterCfg!)])], d);
+    }
     return ix(m, [w(a.ctx), r(a.owner, true), r(a.percolator), ...a.markets.flatMap((s) => [r(s.feed), r(s.market!)])], d);
   }
   return ix(m, [w(a.ctx), r(a.owner, true), ...a.markets.map((s) => r(s.feed))], d);
@@ -687,6 +713,8 @@ export function oracleAmmInit(m: PublicKey, a: {
  * is written as 0 = off). With `slot` it also replaces that market slot's maxInvQty / maxFillQty (80 B form).
  * Allowlist, feed bindings and corrGroup cannot change.
  * Accounts: ctx(W), owner(S). Data: [1, paused, slotIdx, updateSlotFlag, 6 x u64 @4.., 6 x u16 @52.., (maxInvQty@64, maxFillQty@72)].
+ * @deprecated DEAD at e3e534d: fails 102 for everyone — spreads, caps and the pause flag of an existing ctx are frozen
+ * forever (ctx bytes 144..176 are ignored padding). To change anything: create a NEW ctx and re-bind the LP portfolio.
  */
 export function oracleAmmUpdate(m: PublicKey, a: { ctx: PublicKey; owner: PublicKey; slot?: { index: number; maxInvQty: bigint; maxFillQty: bigint } } & OracleAmmParams) {
   const fn = "oracleAmmUpdate";
@@ -704,7 +732,8 @@ export function oracleAmmUpdate(m: PublicKey, a: { ctx: PublicKey; owner: Public
 }
 
 /** OracleAmm op 3 BurnAmmOwner (OracleAmmMatcher.lean:985-998): IRREVERSIBLY zeroes the ctx owner — every parameter
- *  (incl. paused) is frozen forever. Accounts: ctx(W), owner(S). Data: [3]. */
+ *  (incl. paused) is frozen forever. Accounts: ctx(W), owner(S). Data: [3].
+ *  @deprecated DEAD at e3e534d (102): every ctx is ownerless there; run it BEFORE that upgrade if the zero bytes matter. */
 export function oracleAmmBurnOwner(m: PublicKey, a: { ctx: PublicKey; owner: PublicKey }) {
   reqDistinct("oracleAmmBurnOwner", [["ctx", a.ctx], ["owner", a.owner]]);
   return ix(m, [w(a.ctx), r(a.owner, true)], Buffer.from([ORACLE_AMM_IX.BurnOwner]));
@@ -818,6 +847,10 @@ export function adapterInit(o: PublicKey, a: {
   cfg: PublicKey; admin: PublicKey; percolator: PublicKey; market: PublicKey; feed: PublicKey;
   feedType: number; maxFeedAge: bigint; maxConfBps: bigint; fundingBpsPerStep: bigint;
   feedId?: Buffer; quoteFeed?: PublicKey; quoteFeedType?: number; quoteFeedId?: Buffer;
+  /** e3e534d: the CFG account must sign InitAdapter (create it in the same transaction with its keypair); `admin` is
+   *  only a payer slot there (not checked against the market, not stored: adapters are adminless from birth and the
+   *  market only needs a non-zero oracleAuth). Leave unset for a 9431d62-or-older adapter (market admin signs). */
+  cfgSigns?: boolean;
 }) {
   // size: 28 base; +32 if feedId (pins base); +32 more if quoteFeedId
   if (a.quoteFeedId && !a.feedId) {
@@ -843,7 +876,7 @@ export function adapterInit(o: PublicKey, a: {
   d.writeBigUInt64LE(a.fundingBpsPerStep, 20);
   if (a.feedId) a.feedId.copy(d, 28);
   if (a.quoteFeedId) a.quoteFeedId.copy(d, 60);
-  const keys = [w(a.cfg), r(a.admin, true), r(a.percolator), r(a.market), r(a.feed)];
+  const keys = [w(a.cfg, !!a.cfgSigns), r(a.admin, !a.cfgSigns), r(a.percolator), r(a.market), r(a.feed)];
   if (a.quoteFeed) keys.push(r(a.quoteFeed)); // n>=6 → FLAG_HAS_QUOTE
   return ix(o, keys, d);
 }
@@ -857,7 +890,8 @@ export function adapterCrank(o: PublicKey, a: { cfg: PublicKey; market: PublicKe
   return ix(o, keys, Buffer.from([ADAPTER_IX.Crank]));
 }
 
-/** adapter op 2 (f3b9fb9). One-shot immutable EWMA / Hybrid After-Hours config. alphaBps 1..10000 (0=pass-through, needs hybrid); initEwma 0 seeds on first crank. */
+/** adapter op 2 (f3b9fb9). One-shot immutable EWMA / Hybrid After-Hours config. alphaBps 1..10000 (0=pass-through, needs hybrid); initEwma 0 seeds on first crank.
+ *  @deprecated DEAD at e3e534d (102): EWMA can only be configured at InitAdapter birth (117 B form, not built by this client). */
 export function adapterInitEwma(o: PublicKey, a: { cfg: PublicKey; admin: PublicKey; hybridAfterHours: boolean; alphaBps: bigint; maxDevBps: bigint; initEwma: bigint }) {
   if (a.alphaBps < 0n || a.alphaBps > 10000n)
     throw new RangeError(`adapterInitEwma: alphaBps must be in 0..10000, got ${a.alphaBps}`);
@@ -871,7 +905,8 @@ export function adapterInitEwma(o: PublicKey, a: { cfg: PublicKey; admin: Public
   return ix(o, [w(a.cfg), r(a.admin, true)], d);
 }
 
-/** adapter op 3 (f3b9fb9). Admin nudges the carried EWMA base mark (after-hours), clamped ±ewmaMaxDevBps/slot. */
+/** adapter op 3 (f3b9fb9). Admin nudges the carried EWMA base mark (after-hours), clamped ±ewmaMaxDevBps/slot.
+ *  @deprecated DEAD at e3e534d (102). */
 export function adapterPushEwmaMark(o: PublicKey, a: { cfg: PublicKey; admin: PublicKey; markE6: bigint }) {
   const d = data(9, ADAPTER_IX.PushEwmaMark);
   d.writeBigUInt64LE(a.markE6, 1);
@@ -881,12 +916,15 @@ export function adapterPushEwmaMark(o: PublicKey, a: { cfg: PublicKey; admin: Pu
 // ================================================================= reward module (161ed3c)
 /** reward op 0 (InitReward). One-shot bind of a RewardCfg to a market's buy-and-burn.
  *  cfg = fresh REWARD_CFG_SIZE account owned by the reward program; quoteVault/targetEscrow(/burnSink
- *  for burnMode=1) = SPL token accounts owned by the rewm PDA, amount 0. mktAdmin signs (== mkt.marketAdmin). */
+ *  for burnMode=1) = SPL token accounts owned by the rewm PDA, amount 0. mktAdmin signs (== mkt.marketAdmin).
+ *  e3e534d: pass `cfgSigns: true` — the CFG account signs instead (create it in the same transaction); markets are
+ *  adminless, `mktAdmin` is only an account slot. The quote mint must be exactly 82 B (plain SPL mint) and a Token-2022
+ *  target mint with DefaultAccountState / PermanentDelegate / TransferHook extensions is rejected. */
 export function rewardInit(rm: PublicKey, a: {
   cfg: PublicKey; mktAdmin: PublicKey; percolator: PublicKey; dex: PublicKey; market: PublicKey;
   quoteMint: PublicKey; quoteVault: PublicKey; targetMint: PublicKey; targetEscrow: PublicKey;
   burnSink?: PublicKey; burnMode: 0 | 1; epochSlots: bigint; minBatchQuote: bigint; reserveRateE6: bigint;
-  quoteTokProg?: PublicKey; targetTokProg?: PublicKey;
+  quoteTokProg?: PublicKey; targetTokProg?: PublicKey; cfgSigns?: boolean;
 }): TransactionInstruction {
   // The three token accounts must be pairwise distinct (the program rejects quoteVault == targetEscrow as
   // aliasedAccounts; a burnSink aliasing either would route the "burn" back into a live module account).
@@ -909,7 +947,7 @@ export function rewardInit(rm: PublicKey, a: {
   d.writeBigUInt64LE(a.minBatchQuote, 12);
   d.writeBigUInt64LE(a.reserveRateE6, 20);
   const keys: AccountMeta[] = [
-    w(a.cfg), r(a.mktAdmin, true), r(a.percolator), r(a.dex), r(a.market), r(rewAuth),
+    w(a.cfg, !!a.cfgSigns), r(a.mktAdmin, !a.cfgSigns), r(a.percolator), r(a.dex), r(a.market), r(rewAuth),
     r(a.quoteMint), w(a.quoteVault), r(a.quoteTokProg ?? TOKEN_PROGRAM_ID),
     r(a.targetMint), w(a.targetEscrow), r(a.targetTokProg ?? TOKEN_PROGRAM_ID),
   ];
@@ -928,15 +966,18 @@ export function rewardStartEpoch(rm: PublicKey, a: {
     w(a.dexVault), w(a.quoteVault), r(a.quoteTokProg ?? TOKEN_PROGRAM_ID), r(a.percolator),
   ], Buffer.from([REWARD_IX.StartEpoch]));
 }
-/** reward op 2 (SubmitBid, permissionless): bidder escrows `amount` target tokens (wSOL) into the epoch. */
+/** reward op 2 (SubmitBid, permissionless): bidder escrows `amount` target tokens (wSOL) into the epoch.
+ *  e3e534d: a FRESH bid receipt (magic 0) must SIGN (closes the front-run of a just-created receipt account), so the
+ *  receipt is marked as a signer by default — sign with its keypair (the transaction that creates it already does).
+ *  Older programs ignore the flag. Pass `receiptSigns: false` only to top up an EXISTING receipt whose key you lack. */
 export function rewardSubmitBid(rm: PublicKey, a: {
   cfg: PublicKey; epochAcc: PublicKey; bidReceipt: PublicKey; bidder: PublicKey; bidderTargetTok: PublicKey;
-  targetEscrow: PublicKey; targetMint: PublicKey; amount: bigint; targetTokProg?: PublicKey;
+  targetEscrow: PublicKey; targetMint: PublicKey; amount: bigint; targetTokProg?: PublicKey; receiptSigns?: boolean;
 }): TransactionInstruction {
   const d = data(9, REWARD_IX.SubmitBid);
   d.writeBigUInt64LE(a.amount, 1);
   return ix(rm, [
-    r(a.cfg), w(a.epochAcc), w(a.bidReceipt), r(a.bidder, true), w(a.bidderTargetTok),
+    r(a.cfg), w(a.epochAcc), w(a.bidReceipt, a.receiptSigns ?? true), r(a.bidder, true), w(a.bidderTargetTok),
     w(a.targetEscrow), r(a.targetMint), r(a.targetTokProg ?? TOKEN_PROGRAM_ID),
   ], d);
 }

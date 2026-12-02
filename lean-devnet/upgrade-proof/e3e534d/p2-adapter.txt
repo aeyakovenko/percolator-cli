@@ -1,0 +1,27 @@
+  BTC: cfg 9pMjgUMjac4QKfEf3ZswzhMk2BCrd8rNNztm5qtWWHQA bytes 8..40 (was admin) = ZERO; feed GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV type 1 maxFeedAge 60 s maxConf 50 bps flags 2; market.oracleAuth 9YYJVUsS4u6nDRbDMo4e9kdwwKpcnxPmvvzKQJJyL3n8
+  OK   BTC: the market's oracleAuth is this cfg's PDA
+  OK   BTC: InitAdapter on the live cfg (former admin signs; simulation, signatures not checked) is rejected: {"InstructionError":[1,"MissingRequiredSignature"]}
+  OK   BTC: InitAdapter on the live cfg (cfg 'signs'; simulation, signatures not checked) is rejected: {"InstructionError":[1,"AccountAlreadyInitialized"]}
+  OK   BTC: adapter InitEwma -> 102 unauthorized
+  OK   BTC: adapter PushEwmaMark -> 102 unauthorized
+  OK   BTC: adapter BurnAdmin -> 102 unauthorized
+  OK   BTC: the adapter has exactly ops 0..4 (5..7 -> invalidInstruction): Init (rejected on a live cfg), Crank, and three dead ops — nothing can change the pinned feed / params
+  OK   BTC: core UpdateMarketAuth (rotate oracleAuth away from the adapter PDA) -> 102
+  OK   BTC: Crank has no signer account (cfg, market, feed, PDA, percolator)
+  OK   BTC: Crank simulates OK (OK, 3214 CU) on the keepers' latest Pyth post
+  OK   BTC: a real permissionless crank landed: mark 59623.915127 @528506381 -> 59594.020427 @528506982
+  OK   BTC: adapter cfg bytes identical before / after the crank (352 B)
+  ETH: cfg BruZRhYmKdznP7pZWZX2dWdfYg79mMrwfXbGiVbJSA4S bytes 8..40 (was admin) = ZERO; feed 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 type 1 maxFeedAge 60 s maxConf 50 bps flags 2; market.oracleAuth 3yPr3wFYt3QX4VD3f8XcdUACTpC42h1noVVWr1WUyV7G
+  OK   ETH: the market's oracleAuth is this cfg's PDA
+  OK   ETH: InitAdapter on the live cfg (former admin signs; simulation, signatures not checked) is rejected: {"InstructionError":[1,"MissingRequiredSignature"]}
+  OK   ETH: InitAdapter on the live cfg (cfg 'signs'; simulation, signatures not checked) is rejected: {"InstructionError":[1,"AccountAlreadyInitialized"]}
+  OK   ETH: adapter InitEwma -> 102 unauthorized
+  OK   ETH: adapter PushEwmaMark -> 102 unauthorized
+  OK   ETH: adapter BurnAdmin -> 102 unauthorized
+  OK   ETH: the adapter has exactly ops 0..4 (5..7 -> invalidInstruction): Init (rejected on a live cfg), Crank, and three dead ops — nothing can change the pinned feed / params
+  OK   ETH: core UpdateMarketAuth (rotate oracleAuth away from the adapter PDA) -> 102
+  OK   ETH: Crank has no signer account (cfg, market, feed, PDA, percolator)
+  OK   ETH: Crank simulates OK (OK, 2967 CU) on the keepers' latest Pyth post
+  OK   ETH: a real permissionless crank landed: mark 1657.076501 @528506992 -> 1658.015508 @528507184
+  OK   ETH: adapter cfg bytes identical before / after the crank (352 B)
+E3E-PROBE adapter: 24 ok, 0 failed

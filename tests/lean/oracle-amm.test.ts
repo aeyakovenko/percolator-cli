@@ -400,6 +400,7 @@ test("b8cca72: same ctx layout, revision selected by q.rev / setOracleAmmRev; co
   assert.deepEqual(ORACLE_AMM_CODE, {
     b8208ca: { len: 24_416, sha256: "b5c3b57a70890a511c06ac21286118ece6fc356efb20da0a38923413848fc80d" },
     b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
+    e3e534d: { len: 23_696, sha256: "acd044049f510320cf76ddc85710e2fc0c08cf4bcf9e7e9bbd88086551a0c689" },
   });
   assert.equal(getOracleAmmRev(), "b8208ca");                 // pinned at the top of this file
   assert.throws(() => setOracleAmmRev("nope" as any), RangeError);
@@ -458,4 +459,61 @@ test("b8cca72: writes on a feed move (jump ADDS to the decayed vol), on an authe
   const c2 = mk(); Object.assign(c2.slots[0], a1.next);
   const a2 = oracleAmmQuote(c2, lp(), q({ slot: 1_040n, feed: { price: P + 2n, conf: 0n }, ...R }));
   assert.ok(a2.next.volEwmaBps >= (30n * 110n) / 150n - 1n && a1.next.volEwmaBps === 26n && a2.next.volEwmaBps === 22n);
+});
+
+// ================================================================ e3e534d: ceiling decay, LP-leg freshness (606), ownerless Init
+test("e3e534d: vol / flow decay round UP — a value v survives a gap dt while v * dt < ewmaDecaySlots (b8cca72 floors)", () => {
+  const mk = (tw: Partial<OracleAmmCtx["slots"][0]> = {}) => ctxOf2({ toxicFlowMaxBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150, impactBps: 0n }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, volEwmaBps: 5n, ...tw }); });
+  const E = { rev: "e3e534d" as const }, B = { rev: "b8cca72" as const };
+  // v = 5 bps, tau = 150: no decay at all for dt < 30 slots; ceil(5 * (150 - dt) / 150) afterwards
+  for (const [dt, e3, old] of [[1n, 5n, 4n], [10n, 5n, 4n], [29n, 5n, 4n], [30n, 4n, 4n], [75n, 3n, 2n], [149n, 1n, 0n], [150n, 0n, 0n]] as const) {
+    assert.equal(oracleAmmQuote(mk(), lp(), q({ slot: 1_000n + dt, ...E })).parts.vol, e3, `e3e534d dt ${dt}`);
+    assert.equal(oracleAmmQuote(mk(), lp(), q({ slot: 1_000n + dt, ...B })).parts.vol, old, `b8cca72 dt ${dt}`);
+  }
+  // a keeper that books a tiny move every 10 slots: on b8cca72 the vol drains, on e3e534d it is PINNED (5 * 10 < 150)
+  const run = (rev: "b8cca72" | "e3e534d") => { const c = mk(); let slot = 1_000n; for (let i = 1; i <= 12; i++) { slot += 10n; const r = oracleAmmQuote(c, lp(), q({ slot, feed: { price: P + BigInt(i), conf: 0n }, rev })); Object.assign(c.slots[0], r.next); } return c.slots[0].volEwmaBps; };
+  assert.equal(run("b8cca72"), 0n);
+  assert.equal(run("e3e534d"), 5n);
+  // toxic-flow EWMA: same ceiling on the magnitude above / below neutral
+  const f = oracleAmmQuote(mk({ flowEwmaBiased: 1_000_007n, volEwmaBps: 0n }), lp(), q({ slot: 1_010n, feed: { price: P + 1n, conf: 0n }, ...E }));
+  assert.equal(f.next.flowEwmaBiased, 1_000_007n);          // ceil(7 * 140 / 150) = 7
+  assert.equal(oracleAmmQuote(mk({ flowEwmaBiased: 1_000_007n, volEwmaBps: 0n }), lp(), q({ slot: 1_010n, feed: { price: P + 1n, conf: 0n }, ...B })).next.flowEwmaBiased, 1_000_006n);
+});
+
+test("e3e534d: 606 stalePortfolio — LP inventory on the market + leg not refreshed this slot + anything moved", () => {
+  const mk = () => ctxOf2({ ewmaDecaySlots: 150 }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, lastAmmInv: 100n, lastAmmSide: SIDE.SHORT }); });
+  const inv = lp([leg(1n, SIDE.SHORT, 100n)]), E = { rev: "e3e534d" as const };
+  const moved = { price: P + (P * 3n) / 10_000n, conf: 0n };
+  assert.equal(LEAN_ERRORS[606], "oracleAmm.stalePortfolio");
+  // a bare direct quote after a feed move (what the keepers' vol booking sends): rejected
+  throwsCode(() => oracleAmmQuote(mk(), inv, q({ slot: 1_005n, feed: moved, lpLegFresh: false, ...E })), 606);
+  // the mark moved but the feed did not: rejected too
+  throwsCode(() => oracleAmmQuote(mk(), inv, q({ slot: 1_005n, markPrice: P + 1n, lpLegFresh: false, ...E })), 606);
+  // calm (mark == feed == stored last feed price): no refresh needed
+  assert.doesNotThrow(() => oracleAmmQuote(mk(), inv, q({ slot: 1_005n, lpLegFresh: false, ...E })));
+  // refreshed in the same slot (the default: withLegRefresh / oracleAmmTradeFresh always carry the RefreshLeg): accepted
+  assert.doesNotThrow(() => oracleAmmQuote(mk(), inv, q({ slot: 1_005n, feed: moved, ...E })));
+  assert.doesNotThrow(() => oracleAmmQuote(mk(), inv, q({ slot: 1_005n, feed: moved, lpLegFresh: true, ...E })));
+  // a flat LP is never stale; older revisions have no such rule
+  assert.doesNotThrow(() => oracleAmmQuote(mk(), lp(), q({ slot: 1_005n, feed: moved, lpLegFresh: false, ...E })));
+  assert.doesNotThrow(() => oracleAmmQuote(mk(), inv, q({ slot: 1_005n, feed: moved, lpLegFresh: false, rev: "b8cca72" })));
+});
+
+test("e3e534d InitOracleAmm: ctx signs, (feed, market, adapterCfg) triples, tighter bounds; the b8cca72 form is unchanged", () => {
+  const ADP_B = pk(), ADP_E = pk();
+  const m2 = mkts.map((m, i) => ({ ...m, market: i === 0 ? MKT_B : MKT_E, maxFeedAge: 150n }));
+  const m3 = m2.map((m, i) => ({ ...m, adapterCfg: i === 0 ? ADP_B : ADP_E }));
+  const old = oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, markets: m2 });
+  assert.deepEqual(old.keys.map((k) => [k.isSigner, k.isWritable]), [[false, true], [true, false], [false, false], [false, false], [false, false], [false, false], [false, false]]);
+  const ixn = oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, markets: m3 });
+  assert.equal(ixn.keys.length, 3 + 3 * 2);
+  assert.deepEqual([ixn.keys[0].isSigner, ixn.keys[0].isWritable], [true, true]);       // ctx(W, S)
+  assert.equal(ixn.keys[1].isSigner, false);                                           // payer slot: not checked, not stored
+  assert.deepEqual(ixn.keys.slice(3).map((k) => k.pubkey.toBase58()), [FEED_B, MKT_B, ADP_B, FEED_E, MKT_E, ADP_E].map((k) => k.toBase58()));
+  assert.ok(ixn.data.equals(old.data));                                                // same instruction data
+  assert.throws(() => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, markets: [m3[0], m2[1]] }), /every market or on none/);
+  assert.throws(() => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, markets: m3.map((m) => ({ ...m, maxFeedAge: 301n })) }), /maxFeedAge <= 300/);
+  assert.throws(() => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, markets: m3.map((m) => ({ ...m, maxConfBps: 501n })) }), /maxConfBps <= 500/);
+  assert.throws(() => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, confMultBps: 9_999n, markets: m3 }), /confMultBps >= 10000/);
+  assert.throws(() => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, maxUtilBps: 20_001n, markets: m3 }), /maxUtilBps in 1\.\.20000/);
 });

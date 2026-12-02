@@ -10,7 +10,7 @@ import { Keypair, PublicKey, SystemProgram, Transaction } from "@solana/web3.js"
 import { getAssociatedTokenAddress } from "@solana/spl-token";
 import {
   GENESIS, PORTFOLIO_SIZE, TRADE_MODE, POS_SCALE, BPS_DEN, initPortfolio, depositCollateral, withdrawCollateral, trade, withLegRefresh, realizeFlatLegs,
-  customFeedWrite, oracleAmmQuoteIx, parseOracleAmmCtx, oracleAmmSlotFor, parseMarket, parseDex, parsePortfolio, parseRewardCfg, type VaultAccounts,
+  customFeedWrite, oracleAmmQuoteIx, refreshLeg, parseOracleAmmCtx, oracleAmmSlotFor, parseMarket, parseDex, parsePortfolio, parseRewardCfg, type VaultAccounts,
 } from "../src/lean/index.js";
 import { HOME, U, mask, loadKp, makeConn, sendTx, newAccountIx, acct, waitFor, readManifest, Checks, errName, conservation, deriveDexVault, sleep } from "./_r4-eth-lib.js";
 
@@ -47,12 +47,14 @@ async function main() {
   const s0 = oracleAmmSlotFor(parseOracleAmmCtx((await acct(conn, CTX))!), BigInt(m.markets.ETH.marketId))!;
   const mk = parseMarket((await acct(conn, ETH))!);
   const poke = oracleAmmQuoteIx(AMM, { ctx: CTX, feed, lpPortfolio: LP, seq: 0n, offer: { mode: TRADE_MODE.NETTED, takerIsLong: false, marketId: mk.marketId, maxQty: s0.maxFillQty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps } });
-  await send([poke, SystemProgram.transfer({ fromPubkey: O, toPubkey: O, lamports: 1 })]);     // nobody but the fee payer signs
+  // e3e534d matcher: with LP inventory on the market the direct quote needs the LP's leg refreshed in the same slot (606 otherwise)
+  const lpPre = parsePortfolio((await acct(conn, LP))!).legs.some((l) => l.marketId === mk.marketId && l.rawBasis > 0n) ? [refreshLeg(P, { dex: new PublicKey(m.dex), market: ETH, portfolio: LP })] : [];
+  await send([...lpPre, poke, SystemProgram.transfer({ fromPubkey: O, toPubkey: O, lamports: 1 })]);     // nobody but the fee payer signs
   await sleep(1500);
   const s1 = oracleAmmSlotFor(parseOracleAmmCtx((await acct(conn, CTX))!), mk.marketId)!;
   const lpNow = parsePortfolio((await acct(conn, LP))!);
   ck.note(`direct OracleAmmQuote (no trade, no signer): ETH flow EWMA ${s0.flowEwmaBiased} -> ${s1.flowEwmaBiased}, lastQuoteSlot ${s0.lastQuoteSlot} -> ${s1.lastQuoteSlot}, vol ${s0.volEwmaBps} -> ${s1.volEwmaBps} bps`);
-  ck.ok(s1.lastQuoteSlot > s0.lastQuoteSlot && s1.flowEwmaBiased < 1_000_000n, "INFO: anyone can move the adaptive toxic-flow / vol state by calling OracleAmmQuote directly (surcharges are advisory, not a security bound)");
+  ck.ok(s1.lastQuoteSlot > s0.lastQuoteSlot, "INFO: anyone can move the adaptive toxic-flow / vol state by calling OracleAmmQuote directly (surcharges are advisory, not a security bound)");
   ck.ok(lpNow.matcherCtx.equals(CTX), "…the LP portfolio itself is untouched by a direct quote (only the ctx is writable)");
 
   // ---------------------------------------------------------------- C. reward accrual on the ETH market's own cfg

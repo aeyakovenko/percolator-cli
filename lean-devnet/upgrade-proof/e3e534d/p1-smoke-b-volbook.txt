@@ -1,0 +1,15 @@
+  BTC: LP inventory -100, mark 59732.335211, feed 59730.297200 -> 59748.216289
+     bare   [feed write, quote]                 : 606 oracleAmm.stalePortfolio (1461 CU)
+     fixed  [feed write, RefreshLeg(LP), quote] : OK (3636 CU)
+     direct [quote] at the stored feed price    : 300 adapter.feedStale (732 CU)
+  OK   BTC: the LP holds inventory (the check is not vacuous)
+  OK   BTC: bare booking with LP inventory and a moved feed -> 606 stalePortfolio (got 606 oracleAmm.stalePortfolio)
+  OK   BTC: booking with the LP's RefreshLeg in front -> OK (OK, 3636 CU)
+  ETH: LP inventory 3000, mark 1659.595189, feed 1659.910211 -> 1660.408184
+     bare   [feed write, quote]                 : 606 oracleAmm.stalePortfolio (1390 CU)
+     fixed  [feed write, RefreshLeg(LP), quote] : OK (2819 CU)
+     direct [quote] at the stored feed price    : 606 oracleAmm.stalePortfolio (880 CU)
+  OK   ETH: the LP holds inventory (the check is not vacuous)
+  OK   ETH: bare booking with LP inventory and a moved feed -> 606 stalePortfolio (got 606 oracleAmm.stalePortfolio)
+  OK   ETH: booking with the LP's RefreshLeg in front -> OK (OK, 2819 CU)
+E3E-PROBE volbook: 6 ok, 0 failed

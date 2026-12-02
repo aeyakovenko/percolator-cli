@@ -14,7 +14,7 @@
  * 1 signature = 5,000 lamports per write).
  */
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
-import { customFeedWrite, oracleAmmQuoteIx } from "./instructions.js";
+import { customFeedWrite, oracleAmmQuoteIx, refreshLeg } from "./instructions.js";
 import { clampFeedToMark } from "./parsers.js";
 import { FeedOff, MAGIC, TRADE_MODE } from "./constants.js";
 
@@ -27,6 +27,8 @@ export const LAMPORTS_PER_SIGNATURE = 5_000;
 export const GUARD_REFRESH_MS = 8_000, GUARD_HOLD_MS = 15_000;
 /** extra compute budget when the write also books the move with an OracleAmm op 2 quote */
 export const FEED_BOOK_CU_LIMIT = 60_000;
+/** extra compute budget when the booking also carries the LP's RefreshLeg (e3e534d matcher, see FeedWriterOptions.book.refreshLp) */
+export const FEED_BOOK_REFRESH_CU_LIMIT = 60_000;
 /** Brake: at most this many MOVE-triggered writes per rolling hour (heartbeats are never braked — they are what keeps the
  *  AMM open). Without it a choppy market could cost one write per poll (43,200/day at a 2 s poll). 900/h caps a market at
  *  21,600 move writes/day = 0.108 SOL/day with the oracle key paying. */
@@ -112,7 +114,13 @@ export interface FeedWriterOptions {
    * A transaction whose quote instruction fails is resent at once WITHOUT it (the feed must never miss a write because
    * of the booking), the quote side flips, and after `3` failures in a row booking pauses for 10 minutes.
    */
-  book?: { matcherProgram: PublicKey; ctx: PublicKey; lpPortfolio: PublicKey; marketId: bigint };
+  book?: { matcherProgram: PublicKey; ctx: PublicKey; lpPortfolio: PublicKey; marketId: bigint;
+    /** e3e534d OracleAmmMatcher: a quote on a market where the LP HOLDS INVENTORY is rejected (606 stalePortfolio) unless
+     *  the LP's leg was refreshed in the same slot or nothing moved (mark == feed == last booked feed) — never true for a
+     *  move write. With this set, the booking is [RefreshLeg(dex, market, lpPortfolio), quote] whenever the LP has an open
+     *  leg on the market (tell the writer with setLpLeg; RefreshLeg on a market without a leg fails legNotFound, and a
+     *  flat LP needs no refresh). RefreshLeg is permissionless and adds no signature, but write-locks dex + market + LP. */
+    refreshLp?: { percolator: PublicKey; dex: PublicKey; market: PublicKey } };
 }
 export interface FeedTickInfo {
   /** Market.markPrice / maxMoveBps as just read; `spot` = trusted off-chain spot (or null), `hold` = liveness hold target (or null) */
@@ -158,6 +166,9 @@ export class FeedWriter {
   private seen: { price: bigint; pubSlot: bigint; atMs: number } | null = null;
   private bookBuy = true; private bookFails = 0; private bookOffUntil = 0;
   readonly bookStats = { booked: 0, failed: 0 };
+  private lpLeg = false;
+  /** e3e534d booking: does the LP currently hold an open leg on this market? (the keeper refreshes this every tick) */
+  setLpLeg(open: boolean) { this.lpLeg = open; }
   private bookOn(): boolean { return !!this.o.book && this.now() >= this.bookOffUntil; }
   private bookFailed(why: string) {
     this.bookStats.failed++; this.bookBuy = !this.bookBuy;
@@ -371,10 +382,11 @@ export class FeedWriter {
     const { payer, authority } = this.o;
     this.nonce = (this.nonce + 1) % 1_000;                       // two identical heartbeat writes must not be the same transaction
     const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: blockhash })
-      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: FEED_WRITE_CU_LIMIT + (book ? FEED_BOOK_CU_LIMIT : 0) + this.nonce }))
+      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: FEED_WRITE_CU_LIMIT + (book ? FEED_BOOK_CU_LIMIT + (this.o.book?.refreshLp && this.lpLeg ? FEED_BOOK_REFRESH_CU_LIMIT : 0) : 0) + this.nonce }))
       .add(customFeedWrite(this.o.feedProgram, { feed: this.o.feed, authority: authority.publicKey, price, conf, publishSlot }));
     // the quote's mark is caller-supplied (a direct op 2 is unauthenticated and only its EWMA side effect matters): the
     // price just written, so the reference can never be outside the mark band
+    if (book && this.o.book?.refreshLp && this.lpLeg) tx.add(refreshLeg(this.o.book.refreshLp.percolator, { dex: this.o.book.refreshLp.dex, market: this.o.book.refreshLp.market, portfolio: this.o.book.lpPortfolio }));
     if (book && this.o.book) tx.add(oracleAmmQuoteIx(this.o.book.matcherProgram, { ctx: this.o.book.ctx, feed: this.o.feed, lpPortfolio: this.o.book.lpPortfolio, seq: BigInt(this.nonce),
       offer: { mode: TRADE_MODE.NETTED, takerIsLong: this.bookBuy, marketId: this.o.book.marketId, maxQty: 1n, markPrice: price, maxMoveBps: this.mkt?.maxMoveBps ?? 100n } }));
     if (payer.publicKey.equals(authority.publicKey)) tx.sign(authority); else tx.sign(payer, authority);

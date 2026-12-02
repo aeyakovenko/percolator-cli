@@ -1,0 +1,1 @@
+Error: ExtendProgram requires a minimum of 10240 additional bytes or to extend to maximum size, but only 1192 were requested

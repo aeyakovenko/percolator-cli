@@ -33,7 +33,7 @@ import { getAssociatedTokenAddress, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
 import {
   GENESIS, LEAN_MAINNET, LEAN_DEVNET, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE, MAGIC, TRADE_MODE, SIDE, BPS_DEN, POS_SCALE,
-  initPortfolio, depositCollateral, withdrawCollateral, refreshLeg, setPortfolioMatcher, oracleAmmInit, oracleAmmQuoteIx, customFeedWrite, tradeWithMatcher,
+  initPortfolio, depositCollateral, withdrawCollateral, refreshLeg, setPortfolioMatcher, oracleAmmInit, oracleAmmQuoteIx, getOracleAmmRev, customFeedWrite, tradeWithMatcher,
   oracleAmmTradeFresh, withLegRefresh, realizeFlatLegs, parseMarket, parsePortfolio, parseOracleAmmCtx, oracleAmmQuote, oracleAmmSlotFor, oracleAmmMinHalfSpreadBps,
   oracleAmmFeedBandBps, clampFeedToMark, readOracleFeed, openLegs, accountKind, type Portfolio, type VaultAccounts, type OracleAmmCtx,
 } from "../src/lean/index.js";
@@ -71,6 +71,7 @@ G.pending ??= {};
 const FLOOR_CFG = BigInt(env("AMM_MIN_HALF_SPREAD_BPS", String(m.ammMinHalfSpreadBps ?? 20)));
 const MAX_FEED_AGE = BigInt(env("AMM_MAX_FEED_AGE", "150"));
 const ck = new Checks();
+const bareChecked = new Set<string>();
 let setupTxs = 0;
 const send = async (what: string, ixs: TransactionInstruction[], signers: Keypair[] = [], setup = true) => {
   if (!LIVE) throw new Error(`BUG: tried to send "${what}" in DRY mode`);
@@ -260,7 +261,7 @@ async function main() {
     }
     const info = (await conn.getAccountInfo(CTX, "confirmed"))!;
     const c = parseOracleAmmCtx(Buffer.from(info.data));
-    ck.ok(info.owner.equals(AMM) && c.layout === "b8208ca" && !!c.owner?.equals(O) && !c.paused && !!c.percolatorProgram?.equals(P), "new ctx: owned by the b8208ca matcher program, ctx owner = funder, pinned percolator program, not paused");
+    ck.ok(info.owner.equals(AMM) && c.layout === "b8208ca" && (c.owner === null || c.owner.equals(O)) && !c.paused && !!c.percolatorProgram?.equals(P), `new ctx: owned by the b8208ca-layout matcher program, ctx owner = ${c.owner === null ? "ZERO (burned: params frozen)" : "funder"}${getOracleAmmRev() === "e3e534d" ? " (ignored by the e3e534d matcher: params frozen)" : ""}, pinned percolator program, not paused`);
     ck.ok(c.allowedCount === 2 && c.allowedMarkets[0] === mk0.BTC.marketId && c.allowedMarkets[1] === mk0.ETH.marketId, `new ctx: immutable allowlist = [BTC ${mk0.BTC.marketId}, ETH ${mk0.ETH.marketId}]`);
     ck.ok(SYMS.every((s, i) => c.slots[i].feedAccount.equals(FEED(s)) && c.slots[i].feedOwner.equals(FEEDP) && c.slots[i].feedType === oldCtx.slots[i].feedType && c.slots[i].corrGroup === oldCtx.slots[i].corrGroup), "new ctx: same pinned feed accounts / feed program / corrGroup as the old ctx");
     ck.ok(SYMS.every((s, i) => c.slots[i].tradeFeeBps === fees[s]), `new ctx: fee-on-top = each market's tradeFeeBps (BTC ${c.slots[0].tradeFeeBps}, ETH ${c.slots[1].tradeFeeBps} bps), read by the program`);
@@ -459,7 +460,19 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
       for (const buy of [true, false]) for (const qty of [st.slot.maxFillQty, st.slot.maxFillQty * 1000n]) {
         const offer = { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: st.k.marketId, maxQty: qty, markPrice: st.k.markPrice, maxMoveBps: st.k.maxMoveBps };
         const ixn = oracleAmmQuoteIx(AMM, { ctx: CTX, feed: FEED(s), lpPortfolio: LP, seq: 9n, offer });
-        const sim = await conn.simulateTransaction(new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(ixn), undefined, [CTX]);
+        // e3e534d: with LP inventory on the market a bare direct quote is rejected outright (606 stalePortfolio) unless
+        // the LP's leg was refreshed in the same slot — so the spoof attempt carries the (permissionless) RefreshLeg
+        const e3Pre = getOracleAmmRev() === "e3e534d" && legOf(st.lp, st.k.marketId) !== 0n ? [refreshLeg(P, { dex: DEX, market: MKT(s), portfolio: LP })] : [];
+        if (e3Pre.length && !bareChecked.has(s)) {
+          bareChecked.add(s);
+          const bare = await conn.simulateTransaction(new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(ixn), undefined, [CTX]);
+          const calm = st.k.markPrice === st.slot.lastFeedPrice && st.feed.price === st.slot.lastFeedPrice;
+          // the fill just above refreshed the LP's leg: a simulation that still runs in THAT slot is legitimately accepted
+          const legSlot = (await portfolio(LP)).legs.find((l) => l.marketId === st.k.marketId)?.lastRefreshSlot ?? 0n;
+          const sameSlot = BigInt(bare.context.slot) <= legSlot;
+          ck.ok(calm || sameSlot || customCode(JSON.stringify(bare.value.err)) === 606, `${s}: e3e534d — a bare direct OracleAmmQuote while the LP holds inventory is rejected with 606 stalePortfolio (${calm ? "calm: mark == feed == last feed, allowed" : sameSlot ? `simulated in slot ${bare.context.slot}, the slot the LP leg was last refreshed in: allowed` : JSON.stringify(bare.value.err)})`);
+        }
+        const sim = await conn.simulateTransaction(new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(...e3Pre, ixn), undefined, [CTX]);
         if (sim.value.err) continue;                              // refused (cap / band): no state to compare
         const after = oracleAmmSlotFor(parseOracleAmmCtx(Buffer.from(sim.value.accounts![0]!.data[0], "base64")), st.k.marketId)!;
         const wrote = after.lastQuoteSlot !== st.slot.lastQuoteSlot || after.flowEwmaBiased !== st.slot.flowEwmaBiased || after.lastAmmInv !== st.slot.lastAmmInv || after.lastAmmSide !== st.slot.lastAmmSide;
