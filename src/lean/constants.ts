@@ -267,7 +267,8 @@ export const LEAN_ERRORS: Record<number, string> = {
   //  core 130 execPriceClamp, and maxFillQty CLAMPS the fill instead of rejecting.)
   200: "matcher.paused", 201: "matcher.marketNotAllowed",
   // OracleAmmMatcher (OracleAmmMatcher.lean:46-53). 600 = inventory-INCREASING fills paused (owner pause or ramp cooldown);
-  // reducing fills stay on. 604 = feed/mark too far apart for the maxMoveBps band.
+  // reducing fills stay on. 604 = feed/mark too far apart for the maxMoveBps band; from 217e27a on ALSO an increasing quote
+  // whose price (reference +/- edge) leaves the band (it used to be clamped onto the band edge).
   600: "oracleAmm.paused", 601: "oracleAmm.marketMismatch", 602: "oracleAmm.invCapExceeded",
   603: "oracleAmm.utilCapExceeded", 604: "oracleAmm.oracleDiverged", 605: "oracleAmm.badPortfolio",
   // e3e534d: the LP holds inventory on the market, its leg was not refreshed in this slot and mark/feed moved since the last quote
@@ -300,11 +301,18 @@ export function leanErrorName(code: number): string {
  *           refreshed in the SAME slot unless mark == feed == stored lastFeedPrice, (3) UpdateOracleAmm (op 1) and
  *           BurnAmmOwner (op 3) fail 102 for everyone — bytes 144..176 (was owner) are ignored padding, every parameter
  *           incl. paused is frozen, (4) InitOracleAmm: ctx signs, (feed, market, adapterCfg) triples, feed pinned to the
- *           market's OracleAdapter cfg. Same ctx size and offsets. */
-export type OracleAmmRev = "b8208ca" | "b8cca72" | "e3e534d";
+ *           market's OracleAdapter cfg. Same ctx size and offsets.
+ *  217e27a: e3e534d with ONE change in the quote path (upstream issue #14): an inventory-INCREASING quote is no longer
+ *           clamped onto the mark's maxMove band — ask > markHi, bid < markLo, min(mark, feed) <= confPad and
+ *           ref <= ref * edge / 1e4 all fail closed with 604 oracleDiverged. Reducing quotes, state updates, ctx layout,
+ *           instruction data and every other program (core / adapter / reward are byte-identical) are unchanged. */
+export type OracleAmmRev = "b8208ca" | "b8cca72" | "e3e534d" | "217e27a";
 /** deployed code (percolator-lean build) per revision: exact ELF length + sha256, for on-chain verification */
 export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha256: string }>> = {
   b8208ca: { len: 24_416, sha256: "b5c3b57a70890a511c06ac21286118ece6fc356efb20da0a38923413848fc80d" },
   b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
   e3e534d: { len: 23_696, sha256: "acd044049f510320cf76ddc85710e2fc0c08cf4bcf9e7e9bbd88086551a0c689" },
+  // built from 217e27a with lean-svm 8abb4ca — the SAME compiler revision as the e3e534d ELFs on mainnet, so the only
+  // difference to the deployed code is the source change (core / adapter / reward come out byte-identical to e3e534d)
+  "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
 };

@@ -1,0 +1,17 @@
+2026-12-02T19:36:56.182Z ALARM FEE_PAYER=oracle but the oracle key 6FmustAJcETWBGCGKnyGEKfsPgVBPygoxmFq5ENJw8dB holds 0.00000 SOL < 0.03: falling back to the FUNDER as fee payer (2 signatures per feed write). Fund the oracle key and restart.
+2026-12-02T19:36:56.218Z ORACLE_SOURCE=pyth: feed e62df6c8b4a8… price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV adapter cfg 97QfVxbysj41gBtbU2jtXC1rS82baax61Ke9x4yczo4h (maxFeedAge 60s, maxConf 50 bps) PDA 7xznprkEttzueUz6gQ3DqzDwfofKRAfxvZwezGXwiLLx
+2026-12-02T19:36:56.220Z FEED_STREAM=1: Hermes price stream is the primary source (REST fallback when it is silent)
+2026-12-02T19:36:56.245Z symbol BTC market 7Qkw9vv3u4SAZbB57n3zda1YN6n75A5A4p2g653UQfiQ
+2026-12-02T19:36:56.245Z manifest /home/ubuntu/build-tree/mirror-217e27a/manifest.json program F6sHhYwivUsZ2d1oYFU32CJ6wp8bfjGAg4WGimKhdRAN oracle 6FmustAJcETWBGCGKnyGEKfsPgVBPygoxmFq5ENJw8dB lock /home/ubuntu/build-tree/mirror-217e27a/qk-BTC.lock health /home/ubuntu/build-tree/mirror-217e27a/qk-BTC.health.json
+2026-12-02T19:36:56.245Z quote keeper started: market 7Qkw9vv3u4SAZbB57n3zda1YN6n75A5A4p2g653UQfiQ threshold 5 bps, poll 2000 ms, min interval 1000 ms, heartbeat at 1% of maxStaleness, max 120 pushes/h, sources pyth, LIVE
+2026-12-02T19:36:56.315Z oracle authority is the adapter PDA 7xznprkEttzueUz6gQ3DqzDwfofKRAfxvZwezGXwiLLx: pushes are [post Pyth update, adapter Crank]
+2026-12-02T19:36:58.386Z push 59734.04->59734.04 gap 0.00 bps reason liveness age 127 step 5156/597340445 3zkZwxoRWQX5…
+2026-12-02T19:36:58.386Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-02T19:37:23.794Z push 59734.04->59734.04 gap 0.52 bps reason liveness age 100 step 0/597340393 2BW2svsbdz8B…
+2026-12-02T19:37:23.794Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-02T19:37:50.069Z push 59734.04->59755.06 gap 3.51 bps reason liveness age 100 step 21022126/597340393 2KEBDx4sMR4m…
+…
+2026-12-02T19:36:56.182Z ALARM FEE_PAYER=oracle but the oracle key 6FmustAJcETWBGCGKnyGEKfsPgVBPygoxmFq5ENJw8dB holds 0.00000 SOL < 0.03: falling back to the FUNDER as fee payer (2 signatures per feed write). Fund the oracle key and restart.
+2026-12-02T19:38:36.953Z final: budget 2.00000 SOL/day ($142.00) shared by 2 keeper(s): spent 24h 0.00006 SOL, last hour 0.00006 -> projected 0.03303 SOL/day ($2.35/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 6 txs 0.00003 SOL {"mark-pyth":"6tx/30000"}; fees measured from 6 landed txs: 30000 lamports actual vs 30000 estimated; 0 never landed (refunded), 0 pending
+2026-12-02T19:38:36.953Z final: price stream {"messages":100,"ticks":100,"connects":1,"drops":0,"parseErrors":0,"lastRecvMs":1796240316132,"maxGapMs":1061} served stream 46 / REST fallback 1; fast path {"ticks":0,"rejected":0,"jumpHeld":0}
+2026-12-02T19:38:36.953Z final: pyth pushes 4 (posted 2, crank-only 2, failed 0) in 6 txs / 6 signatures = 30000 lamports (7500/push), 3430 pushes/day = 0.02572 SOL/day at the observed rate; pyth source {"reads":47,"ok":47,"rejected":0,"hermesErrors":0,"maxDevBps":2.464838962673175}

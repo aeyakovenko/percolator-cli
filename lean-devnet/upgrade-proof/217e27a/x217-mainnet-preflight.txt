@@ -1,0 +1,30 @@
+OracleAmmMatcher 217e27a PREFLIGHT (read-only; mainnet-beta); manifest lean-mainnet-r4.json
+  matcher D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7 ctx WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD LP FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ
+  OK   staged /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/oracle_amm_matcher.so: 23608 B sha256 a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3 == the pinned 217e27a build
+  OK   staged percolator.so at 217e27a is byte-identical to e3e534d (106544 B 0cd5124bcb5a9e1a…) — NOT deployed
+  OK   percolator EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB: on-chain code is e3e534d (0cd5124bcb5a9e1a…), untouched by this upgrade
+  OK   staged oracle_adapter.so at 217e27a is byte-identical to e3e534d (18616 B 819948679688d31f…) — NOT deployed
+  OK   oracle_adapter BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz: on-chain code is e3e534d (819948679688d31f…), untouched by this upgrade
+  OK   staged reward_module.so at 217e27a is byte-identical to e3e534d (21856 B 2f184aec8fad5418…) — NOT deployed
+  OK   reward_module CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv: on-chain code is e3e534d (2f184aec8fad5418…), untouched by this upgrade
+  OK   matcher on-chain code is e3e534d (23696 B, sha256 acd044049f510320…)
+  OK   matcher upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK == A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (the only key left; it is kept)
+  programdata capacity 45520 B >= 23608 B (no extend needed)
+  OK   ctx: owned by the matcher program, 1744 B (the b8208ca layout — 217e27a reads the same offsets)
+  OK   ctx: ownerless (bytes 144..176 zero), every slot Pyth-fed, not paused
+  OK   ctx params == manifest (base/reduce/skew/impact/cross/quad/toxic/vol/basis/decay/conf/util = 5/5/1/5/1/20/20/5000/10000/150/10000/20000)
+  OK   LP FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ is bound to the ctx; capital $819.756887, legs [short 2200@id1, long 100000@id6]
+  snapshot of the ctx (sha256 dd66e3f7fba7b481…) and LP (sha256 1a4490cf9bdc6913…) bytes -> <mirror-217e27a>/mainnet-217e27a-snapshot.json
+  OK   V == SPL == C+I+R+S+Rew: @slot 476689119 V=$4234.378509 SPL=$4234.378509 C=$2547.069109 I=$1682.760000 R=$3.882288 S=$0.026090 Rew=$0.641022
+
+[quotes]
+  BTC: mark $59693.387949 Pyth $59693.387949 +/- $45.112050 (gap 0.00 bps, band +/- 100 bps) | taker buy: edge 10 bps; 604 once Pyth is >= 42 bps above the mark (e3e534d: filled at the band edge up to ~100 bps) | taker sell: reducing (unchanged by 217e27a); reducing side — no change
+  ETH: mark $1675.865602 Pyth $1675.865602 +/- $1.559214 (gap 0.00 bps, band +/- 100 bps) | taker buy: reducing (unchanged by 217e27a); reducing side — no change | taker sell: edge 12 bps; 604 once Pyth is >= 40 bps below the mark (e3e534d: filled at the band edge up to ~100 bps)
+  OK   BTC: simulated quote == the e3e534d replica: ask $59798.238498 = 17.56 bps above max(mark $59693.387949, Pyth $59693.387949) [increasing, edge 10 bps]; bid $59618.451762 = 12.55 bps below min(mark $59693.387949, Pyth $59693.387949) [reducing]
+  OK   ETH: simulated quote == the e3e534d replica: ask $1678.263528 = 14.31 bps above max(mark $1675.865602, Pyth $1675.865602) [reducing]; bid $1672.297221 = 21.29 bps below min(mark $1675.865602, Pyth $1675.865602) [increasing, edge 12 bps]
+
+DEPLOY (matcher only; the operator runs it — this script does not):
+  ~/.local/agave-latest/bin/solana program deploy /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/oracle_amm_matcher.so --program-id D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7 --upgrade-authority ~/.config/solana/id.json -k ~/.config/solana/id.json -u <mainnet-beta RPC> --use-rpc
+  then: npx tsx scripts/lean-mainnet-r4-217e27a.ts --verify
+
+R4-217E27A PREFLIGHT: 16 ok, 0 failed

@@ -33,7 +33,7 @@ import { getAssociatedTokenAddress, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
 import {
   GENESIS, LEAN_MAINNET, LEAN_DEVNET, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE, MAGIC, TRADE_MODE, SIDE, BPS_DEN, POS_SCALE,
-  initPortfolio, depositCollateral, withdrawCollateral, refreshLeg, setPortfolioMatcher, oracleAmmInit, oracleAmmQuoteIx, getOracleAmmRev, customFeedWrite, tradeWithMatcher,
+  initPortfolio, depositCollateral, withdrawCollateral, refreshLeg, setPortfolioMatcher, oracleAmmInit, oracleAmmQuoteIx, getOracleAmmRev, oracleAmmRevIsE3, customFeedWrite, tradeWithMatcher,
   oracleAmmTradeFresh, withLegRefresh, realizeFlatLegs, parseMarket, parsePortfolio, parseOracleAmmCtx, oracleAmmQuote, oracleAmmSlotFor, oracleAmmMinHalfSpreadBps,
   oracleAmmFeedBandBps, clampFeedToMark, readOracleFeed, openLegs, accountKind, type Portfolio, type VaultAccounts, type OracleAmmCtx,
 } from "../src/lean/index.js";
@@ -462,7 +462,7 @@ async function smoke(CTX: PublicKey, oracle: Keypair, fTok: PublicKey, maxMoveBp
         const ixn = oracleAmmQuoteIx(AMM, { ctx: CTX, feed: FEED(s), lpPortfolio: LP, seq: 9n, offer });
         // e3e534d: with LP inventory on the market a bare direct quote is rejected outright (606 stalePortfolio) unless
         // the LP's leg was refreshed in the same slot — so the spoof attempt carries the (permissionless) RefreshLeg
-        const e3Pre = getOracleAmmRev() === "e3e534d" && legOf(st.lp, st.k.marketId) !== 0n ? [refreshLeg(P, { dex: DEX, market: MKT(s), portfolio: LP })] : [];
+        const e3Pre = oracleAmmRevIsE3(getOracleAmmRev()) && legOf(st.lp, st.k.marketId) !== 0n ? [refreshLeg(P, { dex: DEX, market: MKT(s), portfolio: LP })] : [];
         if (e3Pre.length && !bareChecked.has(s)) {
           bareChecked.add(s);
           const bare = await conn.simulateTransaction(new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(ixn), undefined, [CTX]);

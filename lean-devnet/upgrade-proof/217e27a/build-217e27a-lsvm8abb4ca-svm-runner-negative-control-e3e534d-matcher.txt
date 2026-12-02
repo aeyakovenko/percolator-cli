@@ -1,0 +1,41 @@
+    Finished `release` profile [optimized] target(s) in 0.12s
+     Running `svm-runner/target/release/svm-runner /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/percolator.so /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/matcher.so /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/oracle_adapter.so /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/reward_module.so /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/evil_matcher.so /home/ubuntu/
+==================================================================================
+  percolator-lean v2 — Realizable Shared Cross-Margin Perps DEX Verification Suite
+  Binary: /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/percolator.so (106544 bytes, sBPF v3 e_flags=3, 0 relocs, 0 heap)
+==================================================================================
+[PASS] Suite 1: Real On-Chain InitDex PDA Vault Creation + Anti-PreFund Griefing (5590 CU)
+[PASS] Suite 2: Multi-Market Creation + Solvency Envelope + Isolated Insurance (3560 CU)
+[PASS] Suite 3: Percolator Hedged Spread + Same-Slot Freshness (dep=1834 CU, trade=3589 CU, oracle=713 CU, refresh=1307 CU, atomic-wdr=5032 CU)
+[PASS] Suite 4: Permissionless 8-Leg Cross-Margin + Stale-Leg Non-Blocking + Bug 1B/1C (Zero Shielding, Zero Cross-Ins Leak, liq=4089 CU!)
+[PASS] Suite 5: All 5 Runtime Security Regression Tests Rejected Cleanly!
+[PASS] Suite 6: Post-ADL ClearDeadLeg (1257 CU) + WindDown/Tombstone + CloseAccount Rent Reclaim (1125 CU)!
+[PASS] Suite 7: External Matcher execPrice Spread + Authority Rotation + minMm Floor + Donated-Insurance Tombstone + Event Logs!
+[PASS] Suite 8: 1,000-Step Stateful Fuzzer — 423 valid txs, ZERO invariant violations! (oracle=172, dep=71, wdr=53, open=35, red=24, ref=68, liq=0, clearDead=0, max_cu=13521)
+       Oracle Parsers: PythV2=2472 CU, ChainlinkOCR2=2427 CU, Switchboard128=3434 CU, Ratio(Pyth/CL)=2756 CU, EWMA(live=2808 / AH=2646 CU, zero-admin)
+[PASS] Suite 9: External CPI (adapter=18616 B crank=2670 CU, matcher=6416 B open/close/wdr=5659/4849/2214 CU) + Atomic Crank+LP Bundle (7568 CU, 552 B) + K=4 Censored Liq (4116 CU, 0 bad debt)!
+[PASS] Suite 10: Core Hardening + Partial Permissionless Takeover (5644 CU, gradual fee=2725000 < max=3778000, ZERO ADL!)
+[PASS] Suite 11: Worst-Case 8-Leg CU Exhaustion + A1 / A2 / B4 Verified (ZERO CU/MTU Exhaustion!):
+       User 8-leg Withdraw  [8xRef + Wdr]            :  16303 CU |  801 B / 1232 B (default budget 200k)
+       User 16-leg Trade    [16xRef + Trade]         :  28426 CU |  872 B / 1232 B
+       B4 Position Hand-Off [7xRef + L->L / S->S]    :  15181 / 15686 CU |  800 B (OI/ADL bit-for-bit invariant!)
+       Keeper 8-leg Liq(m0) [7xRef + Fallback]       :  16189 CU |  697 B / 1232 B
+       A2 Post-ADL Open     [15xRef + Trade(m0)]     :  29049 CU |  864 B / 1232 B (adl monotone!)
+       Keeper 16-leg Liq(m1)[14xRef + Takeover(ADL)] :  26935 CU |  883 B / 1232 B
+       Crank 8-mkt Batch    [8x UpdateOracle 1 tx]   :   5696 CU |  702 B / 1232 B
+       Crank 8-mkt CPI/Sweep[OracleAdapter max/8x]   :   2338 / 18704 CU | ForceClose max=3000 CU, Resolve max=407 CU
+       [t19] ALL 13 Percolator orderbook modes verified + 1-tx flash-arb in 16893 CU (0 ABI changes, 0 maker sigs!)
+       [t20] PR #8 regression verified: slot-1 liq OK, bankrupt TradeWithMatcher/Trade/RefreshLeg blocked (107), handleLiquidate repaid $6.65!
+       [t21] Issue #107 + PR #10 regression verified: wrapping liqFeeBps rejected (103), zombie partial liq rejected (103), full liq 0 insDraw!
+       [t22] Issue #110 + #109 + selective-liq regression verified: probeBankrupt unblocks 2-bankrupt-leg deadlock while blocking Withdraw!
+       [t23] PR #9 / #100 regression verified: mode=1 dust over-close rejected (103), exact 1-BTC close preserved 999 OI & ADL_ONE!
+       [t24] Issue #113 + 8-slot censorship verified: 8-slot censor=0 draw; 10-pair -12% Pure-ADL drain = 0 uUSDC (10/10 zero-draw legs)!
+       [t25] Network Outage Suite PASSED: 12h halt + slot-1 $82 wide close (mode=4 & LimitMatcher) + 1-slot OI=0 snap + 30m outage #113 = $0 I_m loss!
+       [t26] Percolator 7-Cell Product-UX Matrix PASSED: hedged 12h -20% survival, partial/stale outage exit, slot-1 de-risk, PercolatorVault 0-ADL takeover, post-ADL recovery, WindDown, fronting auto-pause/resume!
+       [t27] Built-In Percolator Funding Engine PASSED: tamper-proof Pyth adapter (both admins burned), +15s skew ok, +0.01%/8h baseline, ±5bps deadband, +bull/-bear funding, wash negative-EV, time decay & $0 ramp funding!
+       [t28] Critical Exploit Kill Suite PASSED: ALL 6 critical exploits + 4 mainnet landmines defeated & Positive-PnL $1,000 principal exit verified E2E!
+
+thread 'main' (1946963) panicked at src/main.rs:391:5:
+Expected Custom(604) for 'OracleAmm lag shield + Issue #14 fail-closed rejects truncated ask (604)', got: FailedTransactionMetadata { err: InstructionError(0, Custom(130)), meta: TransactionMetadata { signature: E5MF5jUWVW3q8L1RYNprNJA5g2woVN7b6NC3ghdNo1ZHKj1jof3JzcwLy82n9WRQrDpK6ZT97whPmDfrqEL3uf3, logs: ["Program 7eLfDrfMN8TbSX71C5QZkrTan34fXozg7d8HFv2eMDQv invoke [1]", "Program 4sDdjw19EpoSAR8X
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+svm-runner exit 101

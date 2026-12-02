@@ -13,7 +13,7 @@ import {
   oracleAmmInit, oracleAmmUpdate, oracleAmmBurnOwner, oracleAmmQuoteIx, customFeedWrite, type OracleAmmParams, type OracleAmmMarketSpec,
 } from "../../src/lean/instructions.js";
 import {
-  parseOracleAmmCtx, oracleAmmQuote, oracleAmmSlotFor, readOracleFeed, OracleAmmQuoteError, accountKind, setOracleAmmRev, getOracleAmmRev, type OracleAmmCtx, type Leg,
+  parseOracleAmmCtx, oracleAmmQuote, oracleAmmSlotFor, readOracleFeed, OracleAmmQuoteError, accountKind, setOracleAmmRev, getOracleAmmRev, oracleAmmRevIsE3, type OracleAmmCtx, type Leg,
 } from "../../src/lean/parsers.js";
 import { ORACLE_AMM_CODE } from "../../src/lean/constants.js";
 import {
@@ -401,6 +401,7 @@ test("b8cca72: same ctx layout, revision selected by q.rev / setOracleAmmRev; co
     b8208ca: { len: 24_416, sha256: "b5c3b57a70890a511c06ac21286118ece6fc356efb20da0a38923413848fc80d" },
     b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
     e3e534d: { len: 23_696, sha256: "acd044049f510320cf76ddc85710e2fc0c08cf4bcf9e7e9bbd88086551a0c689" },
+    "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
   });
   assert.equal(getOracleAmmRev(), "b8208ca");                 // pinned at the top of this file
   assert.throws(() => setOracleAmmRev("nope" as any), RangeError);
@@ -516,4 +517,107 @@ test("e3e534d InitOracleAmm: ctx signs, (feed, market, adapterCfg) triples, tigh
   assert.throws(() => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, markets: m3.map((m) => ({ ...m, maxConfBps: 501n })) }), /maxConfBps <= 500/);
   assert.throws(() => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, confMultBps: 9_999n, markets: m3 }), /confMultBps >= 10000/);
   assert.throws(() => oracleAmmInit(AMM, { ctx: CTX, owner: OWNER, percolator: PERC, ...base, maxUtilBps: 20_001n, markets: m3 }), /maxUtilBps in 1\.\.20000/);
+});
+
+// ================================================================ 217e27a: increasing quotes FAIL CLOSED instead of being clamped (upstream issue #14)
+// OracleAmmMatcher.lean @217e27a :1031-1050. Only the inventory-increasing price changed; everything else is e3e534d.
+const N = { rev: "217e27a" as const }, E3 = { rev: "e3e534d" as const };
+/** flat LP, base 20 + fee-on-top 2 = 22 bps of edge on a 100-unit fill (impact floor(100 * 5 / 1000) = 0), no adaptive pads */
+const c217 = (p: Partial<OracleAmmParams> = {}, fees = [2, 2]) => ctxOf2(p, () => {}, fees);
+
+test("217e27a: revision is selectable; e3e534d rules (ceiling decay, 606) still apply to it", () => {
+  assert.ok(oracleAmmRevIsE3("217e27a") && oracleAmmRevIsE3("e3e534d") && !oracleAmmRevIsE3("b8cca72") && !oracleAmmRevIsE3(null));
+  const prev = getOracleAmmRev();
+  setOracleAmmRev("217e27a"); assert.equal(getOracleAmmRev(), "217e27a"); setOracleAmmRev(prev);
+  // ceiling decay: v = 5 survives 10 slots
+  const mk = () => ctxOf2({ toxicFlowMaxBps: 20, volMultBps: 10_000, ewmaDecaySlots: 150, impactBps: 0n }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, volEwmaBps: 5n }); });
+  assert.equal(oracleAmmQuote(mk(), lp(), q({ slot: 1_010n, ...N })).parts.vol, 5n);
+  // 606: LP inventory + leg not refreshed + feed moved
+  const inv = lp([leg(1n, SIDE.SHORT, 100n)]);
+  const st = ctxOf2({ ewmaDecaySlots: 150 }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, lastAmmInv: 100n, lastAmmSide: SIDE.SHORT }); });
+  throwsCode(() => oracleAmmQuote(st, inv, q({ slot: 1_005n, feed: { price: P + 1_000n, conf: 0n }, lpLegFresh: false, ...N })), 606);
+});
+
+test("217e27a: the quote is IDENTICAL to e3e534d unless e3e534d clamped an increasing price onto the band edge (then: 604)", () => {
+  const short = lp([leg(1n, SIDE.SHORT, 300n)]), long = lp([leg(1n, SIDE.LONG, 300n)]);
+  const st = (side: number) => ctxOf2({ toxicFlowMaxBps: 20, volMultBps: 5_000, ewmaDecaySlots: 150, basisSurchargeBps: 10_000, quadImpactBps: 20, crossBetaBps: 1 }, (x) => { Object.assign(x.slots[0], { lastQuoteSlot: 1_000n, lastFeedPrice: P, volEwmaBps: 3n, lastAmmInv: side ? 300n : 0n, lastAmmSide: side }); });
+  let n = 0, reducing = 0, rejected = 0;
+  for (const bps of [-40n, -10n, -1n, 0n, 1n, 10n, 40n]) for (const conf of [0n, 30n * E6]) for (const buy of [true, false])
+    for (const [pf, side] of [[lp(), SIDE.FLAT], [short, SIDE.SHORT], [long, SIDE.LONG]] as const) {
+      const qq = { takerIsLong: buy, slot: 1_007n, feed: { price: P + (P * bps) / 10_000n, conf } };
+      const a = oracleAmmQuote(st(side), pf, q({ ...qq, ...E3 }));
+      n++; if (a.isReducing) reducing++;
+      const hi = P + P / 100n, lo = P - P / 100n;                       // maxMove 100 bps
+      if (!a.isReducing && (a.execPrice === hi || a.execPrice === lo)) {
+        // basisSurcharge 10_000 doubles a 40 bps feed/mark gap: reference +/- edge leaves the band. e3e534d filled AT the band edge.
+        throwsCode(() => oracleAmmQuote(st(side), pf, q({ ...qq, ...N })), 604); rejected++;
+      } else assert.deepEqual(oracleAmmQuote(st(side), pf, q({ ...qq, ...N })), a, `feed ${bps} bps conf ${conf} ${buy ? "buy" : "sell"} side ${side}`);
+    }
+  assert.deepEqual([n, reducing], [84, 28]);
+  assert.ok(rejected > 0 && rejected <= 16, `rejected ${rejected}`);   // only the +/-40 bps gaps on the lagging side
+});
+
+test("217e27a buy: ask > markHi is rejected (604), ask == markHi fills; e3e534d clamped the same quote to markHi", () => {
+  // feed == mark: ref = P, ask = P * 1.0022. maxMove 22 bps -> markHi == ask exactly; 21 bps -> ask is 1 bp above the band
+  const at = oracleAmmQuote(c217(), lp(), q({ maxMoveBps: 22n, ...N }));
+  assert.equal(at.edgeBps, 22n);
+  assert.equal(at.execPrice, P + (P * 22n) / 10_000n);
+  assert.deepEqual(at, oracleAmmQuote(c217(), lp(), q({ maxMoveBps: 22n, ...E3 })));
+  throwsCode(() => oracleAmmQuote(c217(), lp(), q({ maxMoveBps: 21n, ...N })), 604);
+  const clamped = oracleAmmQuote(c217(), lp(), q({ maxMoveBps: 21n, ...E3 }));
+  assert.equal(clamped.execPrice, P + (P * 21n) / 10_000n);                   // e3e534d: the LP sold at markHi, 1 bp of its edge stripped
+  // the upstream test_29 shape (lag shield): mark $100, maxMove 100 bps (markHi $101), feed $100.60 +/- $0.10 -> ref $100.70 <= markHi < ask
+  const lag = { markPrice: 100n * E6, maxMoveBps: 100n, feed: { price: 100_600_000n, conf: 100_000n } };
+  assert.equal(oracleAmmQuote(c217({ baseSpreadBps: 30n }), lp(), q({ ...lag, ...E3 })).execPrice, 101n * E6);
+  throwsCode(() => oracleAmmQuote(c217({ baseSpreadBps: 30n }), lp(), q({ ...lag, ...N })), 604);
+  // a smaller gap stays inside the band and fills with the FULL edge: ref 100.30, ask = 100.30 * 1.0032 (floor)
+  const ok = oracleAmmQuote(c217({ baseSpreadBps: 30n }), lp(), q({ ...lag, feed: { price: 100_200_000n, conf: 100_000n }, ...N }));
+  assert.equal(ok.execPrice, 100_300_000n + (100_300_000n * 32n) / 10_000n);
+  // ref itself above the band: 604 under both
+  for (const r of [N, E3]) throwsCode(() => oracleAmmQuote(c217(), lp(), q({ feed: { price: P + (P * 101n) / 10_000n, conf: 0n }, ...r })), 604);
+});
+
+test("217e27a sell: bid < markLo is rejected (604), bid == markLo fills; e3e534d clamped the same quote to markLo", () => {
+  const S = { takerIsLong: false };
+  const at = oracleAmmQuote(c217(), lp(), q({ ...S, maxMoveBps: 22n, ...N }));
+  assert.equal(at.execPrice, P - (P * 22n) / 10_000n);
+  assert.deepEqual(at, oracleAmmQuote(c217(), lp(), q({ ...S, maxMoveBps: 22n, ...E3 })));
+  throwsCode(() => oracleAmmQuote(c217(), lp(), q({ ...S, maxMoveBps: 21n, ...N })), 604);
+  assert.equal(oracleAmmQuote(c217(), lp(), q({ ...S, maxMoveBps: 21n, ...E3 })).execPrice, P - (P * 21n) / 10_000n);   // e3e534d: the LP bought at markLo
+  // upstream test_42 case 2 shape: mark $100, maxMove 75 (markLo $99.25), feed $99.40: ref 99.40 >= markLo, bid = 99.40 * (1 - 32 bps) < markLo
+  const lag = { ...S, markPrice: 100n * E6, maxMoveBps: 75n, feed: { price: 99_400_000n, conf: 0n } };
+  assert.equal(oracleAmmQuote(c217({ baseSpreadBps: 30n }), lp(), q({ ...lag, ...E3 })).execPrice, 99_250_000n);
+  throwsCode(() => oracleAmmQuote(c217({ baseSpreadBps: 30n }), lp(), q({ ...lag, ...N })), 604);
+  for (const r of [N, E3]) throwsCode(() => oracleAmmQuote(c217(), lp(), q({ ...S, feed: { price: P - (P * 101n) / 10_000n, conf: 0n }, ...r })), 604);
+});
+
+test("217e27a sell underflow guards: min(mark, feed) <= confPad and ref <= ref * edge / 1e4 are 604 (e3e534d floored the bid at 1 / markLo)", () => {
+  const S = { takerIsLong: false };
+  // edge = 10_000 bps (base 10_000, no fee): dlt == ref. maxMove 100 %: markLo = 1, so e3e534d let the bid sit at the floor of 1
+  const wide = () => c217({ baseSpreadBps: 10_000n }, [0, 0]);
+  assert.equal(oracleAmmQuote(wide(), lp(), q({ ...S, maxMoveBps: 10_000n, ...E3 })).execPrice, 1n);
+  throwsCode(() => oracleAmmQuote(wide(), lp(), q({ ...S, maxMoveBps: 10_000n, ...N })), 604);
+  // one bp less of edge: ref > dlt, bid = P / 10_000 >= markLo = 1 -> fills
+  assert.equal(oracleAmmQuote(c217({ baseSpreadBps: 9_999n }, [0, 0]), lp(), q({ ...S, maxMoveBps: 10_000n, ...N })).execPrice, P - (P * 9_999n) / 10_000n);
+  // confPad == min(mark, feed): conf = 1 % of the feed (maxConfBps 100), confMult 100x
+  const pad = { ...S, maxMoveBps: 10_000n, feed: { price: P, conf: P / 100n } };
+  const x100 = () => ctxOf2({}, (x) => { x.confMultBps = 1_000_000n; });
+  assert.equal(oracleAmmQuote(x100(), lp(), q({ ...pad, ...E3 })).execPrice, 1n);
+  throwsCode(() => oracleAmmQuote(x100(), lp(), q({ ...pad, ...N })), 604);
+  // one micro-unit less of confidence: ref = lo - confPad = 100 micro-units; 22 bps of it floors to 0, bid = ref >= markLo = 1 -> fills
+  const r = oracleAmmQuote(x100(), lp(), q({ ...pad, feed: { price: P, conf: P / 100n - 1n }, ...N }));
+  assert.equal(r.execPrice, 100n);
+});
+
+test("217e27a: REDUCING quotes are untouched — still clamped on the far side of the band, 604 on the near side", () => {
+  // LP short 300: a taker SELL reduces. Feed far BELOW the mark: raw bid < markLo -> 604 under both revisions
+  const short = lp([leg(1n, SIDE.SHORT, 300n)]), S = { takerIsLong: false };
+  for (const r of [N, E3]) throwsCode(() => oracleAmmQuote(c217(), short, q({ ...S, feed: { price: P - (P * 99n) / 10_000n, conf: 0n }, ...r })), 604);
+  // LP long at maxInv: a taker BUY reduces; skew 10 >= reduce 2 -> rebate: ask = ref * (1 - 8 bps) < markLo (band 5 bps)
+  // -> CLAMPED UP to markLo under both revisions (the clamp that favours the LP stays)
+  const long = lp([leg(1n, SIDE.LONG, 1_000n)]);
+  const a = oracleAmmQuote(c217({ reduceSpreadBps: 2n }), long, q({ maxMoveBps: 5n, ...E3 })), b = oracleAmmQuote(c217({ reduceSpreadBps: 2n }), long, q({ maxMoveBps: 5n, ...N }));
+  assert.ok(a.isReducing && b.isReducing);
+  assert.equal(b.execPrice, P - (P * 5n) / 10_000n);
+  assert.deepEqual(b, a);
 });

@@ -399,7 +399,8 @@ export interface OracleAmmQuoteInput {
   slot?: bigint;
   /** Matcher code revision for a "b8208ca"-layout ctx (the ctx does not say which program runs it): "b8208ca" = 3/4-blend
    *  vol, "b8cca72" = Hawkes time-decay vol + writes only on a real change, "e3e534d" = b8cca72 with CEILING decay and
-   *  the LP-leg freshness rule (606). Default: getOracleAmmRev(). */
+   *  the LP-leg freshness rule (606), "217e27a" = e3e534d whose INCREASING quotes fail closed (604) instead of being
+   *  clamped to the mark's maxMove band. Default: getOracleAmmRev(). */
   rev?: OracleAmmRev;
   /** e3e534d only: was the LP's leg on this market refreshed (RefreshLeg / a fill) in the landing slot? The program rejects
    *  with 606 stalePortfolio when the LP holds inventory on the market, the leg was NOT refreshed in this slot and the
@@ -412,9 +413,11 @@ let oracleAmmRev: OracleAmmRev = ((globalThis as any).process?.env?.LEAN_ORACLE_
  *  Scripts that talk to a deployed matcher should detect it from the program's code hash (ORACLE_AMM_CODE) and set it. */
 export const getOracleAmmRev = (): OracleAmmRev => oracleAmmRev;
 export function setOracleAmmRev(rev: OracleAmmRev): void {
-  if (rev !== "b8208ca" && rev !== "b8cca72" && rev !== "e3e534d") throw new RangeError(`setOracleAmmRev: unknown revision ${String(rev)}`);
+  if (rev !== "b8208ca" && rev !== "b8cca72" && rev !== "e3e534d" && rev !== "217e27a") throw new RangeError(`setOracleAmmRev: unknown revision ${String(rev)}`);
   oracleAmmRev = rev;
 }
+/** e3e534d rules (ceiling decay, 606 LP-leg freshness, ownerless frozen ctx) apply: e3e534d and every later revision. */
+export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a";
 export interface OracleAmmQuote {
   isBuy: boolean;
   /** true = the fill reduces the AMM's inventory (always-on, tighter spread, capped at the inventory so it never flips) */
@@ -458,7 +461,10 @@ const mulDivCeil = (a: bigint, b: bigint, c: bigint) => (a * b + c - 1n) / c;
  *                  feed move since the previous quote
  *       toxicPad = min(toxicFlowMax, floor(flowOnTheHitSide * toxicFlowMax / 1e6))
  *       basisPad = min(1e4, floor(floor(|mark - feed| * 1e4 / feed) * basisSurcharge / 1e4))
- *     ask = min(ref + floor(ref * edge / 1e4), markHi) (604 if ref > markHi), bid = max(ref - floor(ref * edge / 1e4), markLo) (604 if ref < markLo).
+ *     up to e3e534d: ask = min(ref + floor(ref * edge / 1e4), markHi) (604 if ref > markHi), bid = max(ref - floor(ref * edge / 1e4), markLo) (604 if ref < markLo).
+ *     217e27a (FAIL CLOSED, upstream issue #14): ask = ref + floor(ref * edge / 1e4), 604 if ask > markHi; bid = ref - floor(ref * edge / 1e4),
+ *       604 if min(mark, feed) <= confPad, if ref <= floor(ref * edge / 1e4) or if bid < markLo. No clamp: the fill either carries the full
+ *       edge + fee-on-top or does not happen. REDUCING quotes are unchanged (still clamped on the far side, 604 on the near side).
  * Throws OracleAmmQuoteError with the on-chain code (103, 600..605, 301 wide confidence).
  */
 export function oracleAmmQuote(
@@ -492,10 +498,13 @@ export function oracleAmmQuote(
   const dt = curSlot > slot.lastQuoteSlot ? curSlot - slot.lastQuoteSlot : 0n;
   const v2 = ctx.layout === "b8208ca";
   const revNow = q.rev ?? oracleAmmRev;
-  const hawkes = v2 && (revNow === "b8cca72" || revNow === "e3e534d");
+  const hawkes = v2 && (revNow === "b8cca72" || oracleAmmRevIsE3(revNow));
   // e3e534d: decays round UP (mulDiv64Ceil) so 1-slot sampling can never strip the state by rounding — which also means
   // a value v does not decay at all across a gap dt while v * dt < ewmaDecaySlots (see ORACLE_AMM_CODE notes)
-  const e3 = v2 && revNow === "e3e534d";
+  const e3 = v2 && oracleAmmRevIsE3(revNow);
+  // 217e27a (upstream issue #14): an INCREASING quote that falls outside the mark's maxMove band is REJECTED (604)
+  // instead of being clamped onto the band edge (the clamp stripped the edge + fee-on-top from the LP's price)
+  const failClosed = v2 && revNow === "217e27a";
   const dec = e3 ? mulDivCeil : mulDiv;
   // e3e534d: LP-leg freshness (606), checked before any state is touched
   if (e3 && leg && ammSide !== SIDE.FLAT && q.lpLegFresh === false
@@ -586,7 +595,20 @@ export function oracleAmmQuote(
     if (ctx.basisSurchargeBps > 0n && feedP > 0n) parts.basis = min(mulDiv(mulDiv(hi - lo, BPS_DEN, feedP), ctx.basisSurchargeBps, BPS_DEN), BPS_DEN);
     if (v2) parts.fee = slot.tradeFeeBps;                       // fee-on-top: the LP pays the market's trade fee on this (opening) fill
     edgeBps = parts.base + parts.skew + parts.impact + parts.quad + parts.vol + parts.toxic + parts.basis + parts.fee;
-    if (isBuy) {
+    if (failClosed) {
+      if (isBuy) {
+        const ask = up(refBuy, edgeBps);
+        if (ask > markHi) throw new OracleAmmQuoteError(604, "increasing ask (reference + edge) is above the mark's maxMove band — rejected, not clamped (217e27a)");
+        execPrice = ask;
+      } else {
+        if (lo <= confPad) throw new OracleAmmQuoteError(604, "confidence pad swallows the sell reference (217e27a)");
+        const dlt = mulDiv(refSell, edgeBps, BPS_DEN);
+        if (refSell <= dlt) throw new OracleAmmQuoteError(604, "edge swallows the sell reference (217e27a)");
+        const bid = refSell - dlt;
+        if (bid < markLo) throw new OracleAmmQuoteError(604, "increasing bid (reference - edge) is below the mark's maxMove band — rejected, not clamped (217e27a)");
+        execPrice = bid;
+      }
+    } else if (isBuy) {
       if (refBuy > markHi) throw new OracleAmmQuoteError(604, "feed is above the mark's maxMove band");
       const ask = up(refBuy, edgeBps);
       execPrice = ask < markHi ? ask : markHi;
