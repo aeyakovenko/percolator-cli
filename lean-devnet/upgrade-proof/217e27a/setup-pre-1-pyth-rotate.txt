@@ -1,0 +1,39 @@
+round-4 Pyth oracle (devnet, LIVE --rotate): percolator F6sHhYwivUsZ2d1oYFU32CJ6wp8bfjGAg4WGimKhdRAN adapter 2nB3qqAzTpauYisJ2XA66wRtMKYVr78C4s68VBXPN4Xj signer A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK manifest <mirror>/manifest.json
+  Hermes https://hermes.pyth.network (key loaded); shard 7, treasury 7, maxFeedAge 60s, maxConf 50 bps, cross-check 50 bps
+  OK   Pyth receiver, push oracle, Wormhole receiver and the oracle_adapter are deployed
+  OK   Pyth receiver config + treasury 7 exist (treasury 1050183 lamports, rent-exempt)
+
+== BTC
+  OK   BTC market 7Qkw9vv3… is Active on the DEX (mark $59404.285000, maxMove 100 bps, maxStaleness 9000, fundingCfg 405324395992842340)
+  OK   BTC market admin is the signer A3Mu2nQd… (UpdateMarketAuth needs it; the rotation stays reversible while it is not burned)
+  OK   BTC price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7): owner = Pyth receiver, verification Full, feed id matches (price $59636.489259, publish_time 1796177585)
+    sent BTC create adapter cfg + InitAdapter: 4eRXzCrCsDmQr6Eo… fee 10000 lamports, 1077 CU, 555 B
+  OK   BTC adapter cfg 97QfVxbysj41gBtbU2jtXC1rS82baax61Ke9x4yczo4h: PythV2, bound to this market + program, feed account + owner (receiver) + feed id pinned
+  OK   BTC adapter cfg: canonical PDA bump 255, single leg, EWMA off, fundingBpsPerStep 0 -> oracle PDA 7xznprkEttzueUz6gQ3DqzDwfofKRAfxvZwezGXwiLLx
+  OK   BTC adapter cfg: maxFeedAge 60s, maxConf 50 bps
+  OK   BTC oracleAuth is the operator key 6FmustAJ… (not rotated yet)
+    BTC Pyth $59362.102911 ±$39.997088 (6.7 bps) publish_time 1796237959; Coinbase 59364.695 Kraken 59357.55: max deviation 0.8 bps <= 50; VAA 292 B, 3 signatures, guardian set 1
+    sent BTC post + ROTATE oracleAuth -> adapter PDA + crank 1/2: 2Em7v6k4ihttJBwR… fee 5000 lamports, 84595 CU, 755 B
+    sent BTC post + ROTATE oracleAuth -> adapter PDA + crank 2/2: 4QCuQxEBn3zTETKx… fee 5000 lamports, 50592 CU, 1007 B
+  OK   BTC oracleAuth = adapter PDA 7xznprkEttzueUz6gQ3DqzDwfofKRAfxvZwezGXwiLLx (ROTATED in the same transaction as the first crank)
+  OK   BTC crank moved the mark $59404.285000 -> $59362.102911 toward Pyth $59362.102911 (adapter clamp predicts $59362.102911; premium EWMA 1249 -> 0)
+
+== ETH
+  OK   ETH market EPpyrPTq… is Active on the DEX (mark $1664.900000, maxMove 100 bps, maxStaleness 9000, fundingCfg 405324395992842340)
+  OK   ETH market admin is the signer A3Mu2nQd… (UpdateMarketAuth needs it; the rotation stays reversible while it is not burned)
+  OK   ETH price-feed account 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 (shard 7): owner = Pyth receiver, verification Full, feed id matches (price $1658.038296, publish_time 1796177585)
+    sent ETH create adapter cfg + InitAdapter: 5RR2iqZEb7EbE6oL… fee 10000 lamports, 1077 CU, 555 B
+  OK   ETH adapter cfg BQCy9mqH7gN3CWnXNsmuCRsxko3TiXSq9y4xYdinWvuv: PythV2, bound to this market + program, feed account + owner (receiver) + feed id pinned
+  OK   ETH adapter cfg: canonical PDA bump 255, single leg, EWMA off, fundingBpsPerStep 0 -> oracle PDA Av3iaNgtdLeUTiL4JP8ekvNzp28pMfmrVz6WYRyGuLi5
+  OK   ETH adapter cfg: maxFeedAge 60s, maxConf 50 bps
+  OK   ETH oracleAuth is the operator key 6FmustAJ… (not rotated yet)
+    ETH Pyth $1663.737888 ±$1.610111 (9.7 bps) publish_time 1796237963; Coinbase 1663.89 Kraken 1663.525: max deviation 1.3 bps <= 50; VAA 292 B, 3 signatures, guardian set 1
+    sent ETH post + ROTATE oracleAuth -> adapter PDA + crank 1/2: 2xMQ9ZDWQem63SzJ… fee 5000 lamports, 84595 CU, 755 B
+    sent ETH post + ROTATE oracleAuth -> adapter PDA + crank 2/2: 3Ae3fWkMzcxnrQQE… fee 5000 lamports, 50387 CU, 1007 B
+  OK   ETH oracleAuth = adapter PDA Av3iaNgtdLeUTiL4JP8ekvNzp28pMfmrVz6WYRyGuLi5 (ROTATED in the same transaction as the first crank)
+  OK   ETH crank moved the mark $1664.900000 -> $1663.737888 toward Pyth $1663.737888 (adapter clamp predicts $1663.737888; premium EWMA 922 -> 0)
+  OK   conservation V == SPL == C+I+R+S+Rew before and after (@slot 528762127 V=$499.635255 SPL=$499.635255 C=$331.139737 I=$168.276000 R=$0.031206 S=$0.000000 Rew=$0.188312)
+
+cost: 6 transactions, fees 40000 lamports, signer balance -2512000 lamports (fees + one-time rent of new accounts)
+
+R4-PYTH LIVE ROTATE: 21 ok, 0 failed; transactions sent: 6

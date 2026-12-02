@@ -93,6 +93,8 @@ const PROGRAMS = [
   { name: "reward_module", id: RWD, so: "reward_module.so", sha256: "2f184aec8fad54187d8e9535057706204a20803c74e56155c4966d28929d321e", len: 21_856, old: [{ rev: "887ba02..9431d62", len: 20_728, sha256: "2d91c613f5f8642a63680100f374e79eeafd76c1c77d1605da3f2e3436b2fd5d" }] },
   { name: "oracle_amm_matcher", id: AMM, so: "oracle_amm_matcher.so", sha256: ORACLE_AMM_CODE.e3e534d.sha256, len: ORACLE_AMM_CODE.e3e534d.len, old: [{ rev: "b8cca72", ...ORACLE_AMM_CODE.b8cca72 }] },
 ] as const;
+/** revisions deployed AFTER this runbook that it must accept as "already done" (never downgrade): program name -> builds */
+const LATER: Record<string, { rev: string; len: number; sha256: string }[]> = { oracle_amm_matcher: [{ rev: "217e27a", ...ORACLE_AMM_CODE["217e27a"] }] };
 type Prog = (typeof PROGRAMS)[number];
 const state: Record<string, "old" | "new" | "unknown"> = {};
 const sigs: Record<string, string> = {};
@@ -100,6 +102,7 @@ const sigs: Record<string, string> = {};
 async function codeState(p: Prog): Promise<{ st: "old" | "new" | "unknown"; authority: string | null; capacity: number; sha: string }> {
   const n = await programCodeHash(conn, p.id, p.len);
   if (n && n.sha256 === p.sha256 && n.restZero) return { st: "new", authority: n.authority, capacity: n.codeLen, sha: n.sha256 };
+  for (const l of LATER[p.name] ?? []) { const h = await programCodeHash(conn, p.id, l.len); if (h && h.sha256 === l.sha256 && h.restZero) return { st: "new", authority: h.authority, capacity: h.codeLen, sha: h.sha256 }; }
   for (const o of p.old) { const h = await programCodeHash(conn, p.id, o.len); if (h && h.sha256 === o.sha256 && h.restZero) return { st: "old", authority: h.authority, capacity: h.codeLen, sha: h.sha256 }; }
   return { st: "unknown", authority: n?.authority ?? null, capacity: n?.codeLen ?? 0, sha: n?.sha256 ?? "not deployed" };
 }
@@ -125,7 +128,7 @@ async function preflight() {
     try { const b = fs.readFileSync(`${STAGING}/${p.so}`); staged = sha(b); ck.ok(staged === p.sha256 && b.length === p.len, `staged ${p.so}: ${b.length} B sha256 ${staged.slice(0, 16)}… == pinned e3e534d build`); }
     catch { ck.ok(false, `staged ${STAGING}/${p.so} is readable`); }
     const c = await codeState(p); state[p.name] = c.st;
-    ck.ok(c.st !== "unknown", `${p.name} ${p.id.toBase58()}: on-chain code is ${c.st === "new" ? "ALREADY e3e534d" : c.st === "old" ? `the expected old build (${p.old[0].rev})` : `UNKNOWN (sha256 ${c.sha.slice(0, 16)}…)`}`);
+    ck.ok(c.st !== "unknown", `${p.name} ${p.id.toBase58()}: on-chain code is ${c.st === "new" ? "ALREADY e3e534d (or a later accepted build)" : c.st === "old" ? `the expected old build (${p.old[0].rev})` : `UNKNOWN (sha256 ${c.sha.slice(0, 16)}…)`}`);
     ck.ok(c.authority === O.toBase58(), `${p.name}: upgrade authority ${c.authority} is our key (it is KEPT)`);
     if (c.st === "old") {
       if (c.capacity >= p.len) console.log(`  programdata capacity ${c.capacity} B >= ${p.len} B`);
@@ -185,7 +188,7 @@ async function upgrade() {
   console.log("\n[2 upgrade in place]");
   for (const p of PROGRAMS) {
     const c = await codeState(p); state[p.name] = c.st;
-    if (c.st === "new") { console.log(`  ${p.name}: already e3e534d`); continue; }
+    if (c.st === "new") { console.log(`  ${p.name}: already e3e534d (or later)`); continue; }
     if (c.st !== "old") { ck.ok(false, `${p.name}: unknown on-chain code — not touching it`); return; }
     if (!LIVE) { console.log(`  -> TODO ${SOLANA.replace(HOME, "~")} program deploy ${STAGING}/${p.so} --program-id ${p.id.toBase58()} --upgrade-authority <funder> --use-rpc   (${p.len} B, sha256 ${p.sha256.slice(0, 16)}…)`); continue; }
     const r = spawnSync(SOLANA, ["program", "deploy", `${STAGING}/${p.so}`, "--program-id", p.id.toBase58(), "-u", RPC, "-k", KP_PATH, "--upgrade-authority", KP_PATH, "--use-rpc"], { encoding: "utf8" });

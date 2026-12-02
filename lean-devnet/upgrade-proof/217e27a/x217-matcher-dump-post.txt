@@ -1,0 +1,8 @@
+  percolator F6sHhYwivUsZ2d1oYFU32CJ6wp8bfjGAg4WGimKhdRAN: 19 accounts
+  oracle_adapter 2nB3qqAzTpauYisJ2XA66wRtMKYVr78C4s68VBXPN4Xj: 2 accounts
+  reward_module JAdSJYftv2HkHvDCMsg5KTkuTA8ZGDWSULSUHCofmTRy: 3 accounts
+  oracle_amm_matcher CGuURzujwDTyeRm7CN99NuxZxdR5u1fJpXW8JRgvF9hw: 4 accounts
+dump x217-matcher-post: 28 accounts, sha256 over (key, data) 295ce1c3d16b5ff3a7ef09e09033c7176f2eeff0d07ca9ed74a824448f4a75a4
+conservation @x217-matcher-post: @slot 528771477 V=$588.635255 SPL=$588.635255 C=$420.034957 I=$168.276000 R=$0.092122 S=$0.000000 Rew=$0.232176
+  OK   V == SPL == C+I+R+S+Rew @x217-matcher-post
+E3E-PROBE dump: 1 ok, 0 failed

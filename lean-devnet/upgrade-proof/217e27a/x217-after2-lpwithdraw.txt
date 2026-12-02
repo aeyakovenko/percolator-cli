@@ -1,0 +1,8 @@
+matcher CGuURzujwDTyeRm7CN99NuxZxdR5u1fJpXW8JRgvF9hw: 217e27a (sha256 a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3)
+  OK   main LP 2s1vBEy7e5DJAcSqNkJTrZ7SxCX2QswVpCtaDw6gvX94: owner is our key, holds [short 200@id1, long 6000@id3], capital $84.052221, bound to FsmbzXANnLArYFUd6K55cCwdSU7BTz9aDoRim53jZn55
+  OK   conservation before: @slot 528773083 V=$547.542893 SPL=$547.542893 C=$378.859753 I=$168.276000 R=$0.129287 S=$0.000000 Rew=$0.277853
+  OK   LP owner withdrew $1.000000 of free collateral while the LP holds inventory (585sjNwmARhgovLN…): wallet +$1.000000, LP capital $84.052221 -> $83.052109
+  OK   LP still bound to the ctx with the same legs
+  OK   withdrawing more than the LP's capital is refused: 108 insufficientFunds
+  OK   conservation after: @slot 528773095 V=$546.542893 SPL=$546.542893 C=$377.859753 I=$168.276000 R=$0.129287 S=$0.000000 Rew=$0.277853 (V - $1.000000)
+X217-PROBE lpwithdraw: 6 ok, 0 failed

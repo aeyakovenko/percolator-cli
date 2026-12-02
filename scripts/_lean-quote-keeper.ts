@@ -74,7 +74,7 @@ import {
   DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, type SpotSource,
   pythCheckedSource, PythAdapterPusher, DEFAULT_PYTH_DISAGREE_BPS, DEFAULT_PYTH_SHARD_ID, type PythCheckedSource,
   HermesStream, streamOrRestLatest, pythCrossCheck, SpendLedger, FeeSettler, DEFAULT_BUDGET_CONFIG, flatMarketWritesPerDay, LAMPORTS_PER_SIGNATURE, parseMarket,
-  type TickSource, type PythTick, type SourceReading, parsePortfolio, openLegs,
+  type TickSource, type PythTick, type SourceReading, parsePortfolio, openLegs, oracleAmmRevIsE3,
 } from "../src/lean/index.js";
 import { Replay } from "./_r4-replay-lib.js";
 import { detectOracleAmmRev } from "./_r4-eth-lib.js";
@@ -321,7 +321,7 @@ async function main() {
       if (wantBook) {
         const fr = process.env.FEED_BOOK_REFRESH;
         bookRefresh = fr === "1" ? true : fr === "0" ? false
-          : (await detectOracleAmmRev(conn, new PublicKey(mani.ammVault.matcherProgram)).catch(() => ({ rev: null }))).rev === "e3e534d";
+          : oracleAmmRevIsE3((await detectOracleAmmRev(conn, new PublicKey(mani.ammVault.matcherProgram)).catch(() => ({ rev: null }))).rev);
         if (bookRefresh) { lpPfl = new PublicKey(mani.ammVault.lpPortfolio); bookMarketId = BigInt(slotCfg?.marketId ?? entry.marketId); }
       }
       feedWriter = new FeedWriter({ conn, feedProgram: feed.program, feed: feed.account, authority: oracle, payer: funder ?? oracle, maxFeedAge, floorBps: ammFloorBps, live,
