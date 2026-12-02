@@ -15,7 +15,12 @@
 #   mainnet-script  the MAINNET runbook script itself, --live against the mirror (after `rollback`): preflight, explicit
 #              burns with the rightful keys on the OLD binaries (market admin, adapter admin, AMM owner -> 0; DEX admin
 #              -> incinerator), the four deploys, dead-op verification, manifest record
-#   pythctx    the no-feed-authority alternative: a NEW ownerless ctx reading the markets' own Pyth price accounts
+#   pythctx    a NEW ownerless ctx reading the markets' own Pyth price accounts, with its own fresh LP (side probe)
+#   adapter    the Pyth oracle_adapter after the upgrade: cfg frozen, crank permissionless, no rotation
+#   gap-custom |Hermes - on-chain AMM reference| with today's keepers (Custom feed, 2 bps move writes)
+#   amm-pyth   the vault moves onto the Pyth accounts: Pyth-ONLY keepers (FEED_ONLY=0: no Custom feed write), the mainnet
+#              script --live creates the ownerless ctx + re-binds the LP (inventory stays), live fills == replica,
+#              |Hermes - Pyth account| gap, keeper cost; then keepers stopped: the vault fails closed (300)
 #   unwind     [keepers stopped] full no-stranding unwind (no admin: wind-down only after the oracle went stale)
 # The mirror's programdata accounts were created with the OLD ELF sizes; the Agave 4.4.1 CLI extends them during the
 # deploy (mainnet: percolator 160,000 B, the others 40,000 / 45,520 B — nothing to extend there).
@@ -85,6 +90,22 @@ case "$STAGE" in
     run ops "$R" "$PR" ops dead ;;
   pythctx)
     run pythctx "$R" "$PR" pythctx ;;
+  adapter)
+    bash "$K" start "$TAG"; sleep 20
+    run adapter "$R" "$PR" adapter
+    keepers_stop ;;
+  gap-custom)
+    bash "$K" start "$TAG"; sleep 25
+    run gapwatch "$R" "$PR" gapwatch "${GAP_S:-240}" custom
+    keepers_stop; grep -h "final: feed\|final: pyth" "$OUT_DIR"/tight-$TAG-keeper-*.log | cut -c26-330 ;;
+  amm-pyth)
+    cp "$OUT_DIR/manifest.json" "$OUT_DIR/manifest.before-amm-pyth.json"
+    FEED_ONLY=0 FEED_BOOK_VOL=0 THRESHOLD_BPS="${PYTH_THRESHOLD_BPS:-2}" MIN_INTERVAL_MS=1000 HEARTBEAT_FRACTION=0.011 BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-2}" BUDGET_DIR="$OUT_DIR/budget-$TAG" bash "$K" start "$TAG"; sleep 25
+    run live "$R" scripts/lean-mainnet-r4-e3e534d.ts --live
+    run pythfills "$R" "$PR" pythfills
+    run gapwatch "$R" "$PR" gapwatch "${GAP_S:-240}" pyth
+    keepers_stop; grep -h "final: feed\|final: pyth" "$OUT_DIR"/tight-$TAG-keeper-*.log | cut -c26-330
+    run pythstale "$R" "$PR" pythstale ;;
   unwind)
     keepers_stop
     run unwind npx -y tsx scripts/_lean-upgrade-unwind-r4.ts ;;

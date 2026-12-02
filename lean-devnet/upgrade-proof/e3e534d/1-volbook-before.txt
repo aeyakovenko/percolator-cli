@@ -1,0 +1,11 @@
+  BTC: LP inventory -100, mark 59755.750000, feed 59755.750000 -> 59773.676725
+     bare   [feed write, quote]                 : OK (2417 CU)
+     fixed  [feed write, RefreshLeg(LP), quote] : OK (3802 CU)
+     direct [quote] at the stored feed price    : OK (1923 CU)
+  OK   BTC: bare booking works on b8cca72 (OK)
+  ETH: LP inventory 3000, mark 1661.018657, feed 1661.018657 -> 1661.516962
+     bare   [feed write, quote]                 : OK (1644 CU)
+     fixed  [feed write, RefreshLeg(LP), quote] : OK (2950 CU)
+     direct [quote] at the stored feed price    : OK (1133 CU)
+  OK   ETH: bare booking works on b8cca72 (OK)
+E3E-PROBE volbook: 2 ok, 0 failed

@@ -1,0 +1,37 @@
+=== upgrade-proof UNWIND (mainnet shape) on BBkSDLAhGNcCBcWG4i8cJriHbeUonLsF4cJheppS1dMa ===
+    market hunter-mkt: Active mark $1.000000 oi 0/0 raw 0/0 R $0.000000 P+ $0.000000 ins $0.000000 rew $0.000000 premiumE6 0 deficit 0
+    market BTC: Active mark $59594.020427 oi 3100/3100 raw 3100/3100 R $0.002011 P+ $0.013865 ins $84.138000 rew $0.167180 premiumE6 305 deficit 0
+    market ETH: Active mark $1658.015508 oi 103000/103000 raw 103000/103000 R $0.010380 P+ $0.000000 ins $84.138000 rew $0.029878 premiumE6 -244 deficit 0
+    e3e-taker: owner signable capital $19.664629 locked $0.299065 legs [short 3000@ETH pnl 0]
+    smoke taker: owner signable capital $0.000000 locked $0.000000 legs []
+    counterparty: owner signable capital $31.029624 locked $20.708552 legs [short 3000@BTC pnl 0, long 100000@ETH pnl 0]
+    third-party hunter (key not held): owner NOT signable capital $4.628590 locked $0.358272 legs [long 100@BTC pnl 0]
+    prize cross portfolio (long BTC / short ETH): owner signable capital $63.429448 locked $20.708552 legs [long 3000@BTC pnl 0, short 100000@ETH pnl 0]
+    e3e-pythlp: owner signable capital $40.027637 locked $0.000000 legs [] [matcher-bound]
+    portfolio 87wRKHBR…: owner signable capital $0.000000 locked $0.000000 legs []
+    portfolio DeSjUdte…: owner signable capital $0.000000 locked $0.000000 legs []
+    prize vault portfolio: owner signable capital $84.138000 locked $0.000000 legs []
+    OracleAmm LP: owner signable capital $84.098252 locked $0.656008 legs [short 100@BTC pnl 13865, long 3000@ETH pnl 0] [matcher-bound]
+  OK   start: conservation @slot 528507585 V=$538.232078 C=$369.746629 I=$168.276000 R=$0.012391 S=$0.000000 Rew=$0.197058 
+  OK   RefreshLeg settled all 8 open legs on the upgraded program
+  OK   after settling: conservation @slot 528507625 V=$538.232078 C=$369.403255 I=$168.276000 R=$0.355765 S=$0.000000 Rew=$0.197058 
+  OK   BTC: closed 3000 between prize cross portfolio (long BTC / short ETH) (long 3000->0) and counterparty (short 3000->0) [5 ixs, 7847 CU]
+  OK   ETH: closed 3000 between counterparty (long 100000->97000) and e3e-taker (short 3000->0) [3 ixs, 5314 CU]
+  OK   ETH: closed 97000 between counterparty (long 97000->0) and prize cross portfolio (long BTC / short ETH) (short 100000->3000) [3 ixs, 5336 CU]
+  OK   ETH: closed 3000 between OracleAmm LP (long 3000->0) and prize cross portfolio (long BTC / short ETH) (short 3000->0) [4 ixs, 6383 CU]
+    market hunter-mkt: Active mark $1.000000 oi 0/0 raw 0/0 R $0.000000 P+ $0.000000 ins $0.000000 rew $0.000000 premiumE6 0 deficit 0
+    market BTC: Active mark $59594.020427 oi 100/100 raw 100/100 R $0.000006 P+ $0.000000 ins $84.138000 rew $0.167180 premiumE6 305 deficit 0
+    market ETH: Active mark $1658.015508 oi 0/0 raw 0/0 R $0.000010 P+ $0.000000 ins $84.138000 rew $0.029878 premiumE6 -244 deficit 0
+    e3e-taker: owner signable capital $19.974065 locked $0.000000 legs []
+    smoke taker: owner signable capital $0.000000 locked $0.000000 legs []
+    counterparty: owner signable capital $51.886814 locked $0.000000 legs []
+    third-party hunter (key not held): owner NOT signable capital $4.617438 locked $0.357565 legs [long 100@BTC pnl 0]
+    prize cross portfolio (long BTC / short ETH): owner signable capital $83.989360 locked $0.000000 legs []
+    e3e-pythlp: owner signable capital $40.027637 locked $0.000000 legs [] [matcher-bound]
+    portfolio 87wRKHBR…: owner signable capital $0.000000 locked $0.000000 legs []
+    portfolio DeSjUdte…: owner signable capital $0.000000 locked $0.000000 legs []
+    prize vault portfolio: owner signable capital $84.138000 locked $0.000000 legs []
+    OracleAmm LP: owner signable capital $84.410560 locked $0.357565 legs [short 100@BTC pnl 0] [matcher-bound]
+  OK   after bilateral closes: conservation @slot 528507663 V=$538.232078 C=$369.759004 I=$168.276000 R=$0.000016 S=$0.000000 Rew=$0.197058 
+  OK   BTC: remaining OI 100/100 is held against a third party we cannot sign for (third-party hunter (key not held))
+  NOTE BTC: StartWindDown by the former admin is rejected (105 oracleNotStale) — no early wind-down without an admin; waiting for the oracle to go stale (age 681 of maxStaleness 9000 slots; the keepers must be stopped)

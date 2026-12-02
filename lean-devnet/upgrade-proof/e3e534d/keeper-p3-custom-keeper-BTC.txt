@@ -1,0 +1,34 @@
+2026-12-02T02:03:30.722Z ALARM FEE_PAYER=oracle but the oracle key AYHMwkiiE6hhTSijebCLzLRUdxkLDSGGnrornqcxF3hp holds 0.00000 SOL < 0.03: falling back to the FUNDER as fee payer (2 signatures per feed write). Fund the oracle key and restart.
+2026-12-02T02:03:30.766Z FEED_STREAM=1: Hermes price stream is the primary source (REST fallback when it is silent)
+2026-12-02T02:03:30.890Z feed-only writes ON: move >= 2 bps, heartbeat at 70% of maxFeedAge 150 slots, fee payer = the funder (2 signatures / write)
+2026-12-02T02:03:30.890Z vol booking ON: every move write carries an OracleAmm quote (ctx 6vNTiVCT7BMDMTCZzYNeamWGQ8vi5vykx4xvXnF3JxJp, market id 1, LP J4mUfghXtWL29U8ZzMYN43tRVmJJKCUwZchsmUV1RAGN)
+2026-12-02T02:03:30.901Z vol booking: e3e534d matcher — the booking carries RefreshLeg for the LP's leg whenever the LP holds inventory on this market (606 stalePortfolio otherwise)
+2026-12-02T02:03:30.911Z budget governor ON: budget 0.14000 SOL/day ($9.94) shared by 2 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}; mandatory (heartbeats + liveness) 0.02147 SOL/day for this keeper
+2026-12-02T02:03:30.914Z feed FAST PATH ON: streamed prices are written on a >= 2 bps move without waiting for the poll (cross-check <= 50 bps vs the exchanges)
+2026-12-02T02:03:30.956Z quote keeper started: market ECJepRD4x1k6wEnrARFFccQfunsxxaPqfyPrLNWDsrgC threshold 5 bps, poll 2000 ms, min interval 5000 ms, heartbeat at 40% of maxStaleness, max 120 pushes/h, sources pyth, LIVE
+2026-12-02T02:03:31.022Z oracle authority is the adapter PDA 9YYJVUsS4u6nDRbDMo4e9kdwwKpcnxPmvvzKQJJyL3n8: pushes are [post Pyth update, adapter Crank]
+2026-12-02T02:03:33.127Z push 59594.02->59709.75 gap 19.42 bps reason gap-urgent age 1729 step 115732447/595940204 3cfLqpyUFgbC…
+2026-12-02T02:03:33.127Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-02T02:04:24.399Z push 59709.75->59741.51 gap 5.31 bps reason gap age 205 step 31754738/597097528 qDF7eV4rin1V…
+2026-12-02T02:04:24.399Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-02T02:04:32.623Z heartbeat: pushes today 2 (total 2 {"gap-urgent":1,"gap":1}), price pushes last hour 2/120, max gap 19.42 bps (all-time 19.42), last push 8s ago, oracle age 33/9000 (max seen 19%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0
+2026-12-02T02:04:32.663Z heartbeat: fee payer A3Mu2nQd… balance 565.79155 SOL = 4041.4 days of the 0.14 SOL/day budget
+2026-12-02T02:05:20.669Z push 59741.51->59710.07 gap 5.26 bps reason gap age 224 step 31441857/597415076 57vaRKWm7Awn…
+2026-12-02T02:05:20.669Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-02T02:05:32.971Z heartbeat: pushes today 3 (total 3 {"gap-urgent":1,"gap":2}), price pushes last hour 3/120, max gap 6.47 bps (all-time 19.42), last push 12s ago, oracle age 51/9000 (max seen 19%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0
+2026-12-02T02:05:35.372Z push 59710.07->59671.43 gap 6.47 bps reason gap age 51 step 38635743/597100657 2X9wBNnriwxz…
+2026-12-02T02:05:35.372Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-02T02:05:35.404Z heartbeat: fee payer A3Mu2nQd… balance 565.79136 SOL = 4041.4 days of the 0.14 SOL/day budget
+2026-12-02T02:06:21.384Z push 59671.43->59639.95 gap 5.27 bps reason gap age 183 step 31482304/596714300 3cACQNKLbDpt…
+2026-12-02T02:06:21.384Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-02T02:06:33.615Z heartbeat: pushes today 5 (total 5 {"gap-urgent":1,"gap":4}), price pushes last hour 5/120, max gap 5.27 bps (all-time 19.42), last push 12s ago, oracle age 52/9000 (max seen 19%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0
+2026-12-02T02:06:35.702Z heartbeat: fee payer A3Mu2nQd… balance 565.79122 SOL = 4041.4 days of the 0.14 SOL/day budget
+2026-12-02T02:06:44.122Z push 59639.95->59609.36 gap 5.12 bps reason gap age 87 step 30582709/596399477 ReMcGbE1fktJ…
+2026-12-02T02:06:44.122Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-02T02:07:35.290Z heartbeat: pushes today 6 (total 6 {"gap-urgent":1,"gap":5}), price pushes last hour 6/120, max gap 5.12 bps (all-time 19.42), last push 51s ago, oracle age 212/9000 (max seen 19%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0
+2026-12-02T02:07:37.394Z heartbeat: fee payer A3Mu2nQd… balance 565.79115 SOL = 4041.4 days of the 0.14 SOL/day budget
+2026-12-02T02:07:56.207Z heartbeat: pushes today 6 (total 6 {"gap-urgent":1,"gap":5}), price pushes last hour 6/120, max gap 4.80 bps (all-time 19.42), last push 72s ago, oracle age ?/? (max seen 19%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0
+2026-12-02T02:07:56.210Z final: feed writes 17 (move 15, heartbeat 2, failed 0) = 5536/day, 0.05536 SOL/day at 10000 lamports/write; max feed age seen 112/150 slots; fast path 15 writes (slow 2), price->sent p50 18 p90 89 ms, price->landed p50 280 p90 368 max 379 ms; vol booked with 15 writes (0 booking failures); move trigger now 2.00 bps (max used 2.00), budget skips 0
+2026-12-02T02:07:56.211Z final: budget 0.14000 SOL/day ($9.94) shared by 2 keeper(s): spent 24h 0.00055 SOL, last hour 0.00055 -> projected 0.16043 SOL/day ($11.39/day at $71/SOL), bucket 99% trigger x1.00; this keeper: 29 txs 0.00026 SOL {"mark-pyth":"12tx/90000","feed-move":"15tx/150000","feed-heartbeat":"2tx/20000"}; fees measured from 29 landed txs: 260000 lamports actual vs 260000 estimated; 0 never landed (refunded), 0 pending
+2026-12-02T02:07:56.211Z final: price stream {"messages":265,"ticks":265,"connects":1,"drops":0,"parseErrors":0,"lastRecvMs":1796177275166,"maxGapMs":1171} served stream 122 / REST fallback 1; fast path {"ticks":265,"rejected":0,"jumpHeld":0}
+2026-12-02T02:07:56.211Z final: pyth pushes 6 (posted 6, crank-only 0, failed 0) in 12 txs / 18 signatures = 90000 lamports (15000/push), 1953 pushes/day = 0.02929 SOL/day at the observed rate; pyth source {"reads":123,"ok":123,"rejected":0,"hermesErrors":0,"maxDevBps":4.784157258297021}

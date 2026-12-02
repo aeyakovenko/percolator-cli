@@ -1,0 +1,13 @@
+  OK   manifest ctx 6A7HP7M4nxVr6gxw9i4vwpfuaAtkftqVudMUoTxsrCoe is ownerless and Pyth-fed
+  OK   a trade routed through the OLD (Custom-feed) ctx is rejected: 131 invalidMatcher — the LP is bound to the Pyth-fed ctx only
+    BTC taker buys 100: exec $59690.113918 (mark $59607.588752, Pyth $59607.588752 +/- $34.811247; 13.84 bps from the worse of the two; replica $59690.113918 increasing, edge 8 bps) LP -100 -> -200 2i78KGZu8P…
+  OK   BTC buy: filled from Pyth at exactly the replica's price, 13.84 bps from the worse-of-two reference (>= floor 4 bps)
+    BTC taker sells 100: exec $59542.991117 (mark $59607.588752, Pyth $59607.588752 +/- $34.811247; 10.84 bps from the worse of the two; replica $59542.991117 reducing) LP -200 -> -100 5hVwoeuXSm…
+  OK   BTC sell: filled from Pyth at exactly the replica's price, 10.84 bps from the worse-of-two reference (>= floor 4 bps)
+    ETH taker buys 3000: exec $1661.739563 (mark $1659.010830, Pyth $1659.010830 +/- $1.566329; 16.45 bps from the worse of the two; replica $1661.739563 increasing, edge 7 bps) LP 0 -> -3000 4hczupwZv3…
+  OK   ETH buy: filled from Pyth at exactly the replica's price, 16.45 bps from the worse-of-two reference (>= floor 4 bps)
+    ETH taker sells 3000: exec $1656.615779 (mark $1659.010830, Pyth $1659.010830 +/- $1.566329; 14.44 bps from the worse of the two; replica $1656.615779 reducing) LP -3000 -> 0 5NxqDUYhq4…
+  OK   ETH sell: filled from Pyth at exactly the replica's price, 14.44 bps from the worse-of-two reference (>= floor 4 bps)
+  LP now: capital $84.437042, legs [short 100@id1]
+  OK   conservation: @slot 528510085 V=$538.232078 SPL=$538.232078 C=$369.753292 I=$168.276000 R=$0.001350 S=$0.000000 Rew=$0.201436
+E3E-PROBE pythfills: 7 ok, 0 failed

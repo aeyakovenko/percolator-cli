@@ -19,16 +19,17 @@ DRY no-admin upgrade to e3e534d on mainnet-beta; manifest lean-mainnet-r4.json; 
   programdata capacity 45520 B >= 23696 B
   OK   BTC: market oracleAuth CB8HJt554EkZyqnVi86dj32uX75DScTYF2gJDmZuSAZD == the Pyth adapter PDA of cfg 4HR2xFz3Vwkn6dMgycw6bz3AcEqc5oYCBvoSRGssW1Ks — PERMANENT after the upgrade (no rotation, no rollback to the operator key)
   OK   BTC: adapter cfg -> feed GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (type 1, maxFeedAge 60 s, maxConf 50 bps), EWMA off — PERMANENT
-  OK   BTC: market Active, oracle age 611/9000 slots, adl 1000000000/1000000000
+  OK   BTC: market Active, oracle age 87/9000 slots, adl 1000000000/1000000000
   OK   ETH: market oracleAuth FFNcaoKdB68cGVPZo5WFzTY4S64dYH9KwTR6PxzZu5QY == the Pyth adapter PDA of cfg A1ToqVrH6XD7iosT64CjFRNuowuxfHhaToysa8m7vace — PERMANENT after the upgrade (no rotation, no rollback to the operator key)
   OK   ETH: adapter cfg -> feed 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 (type 1, maxFeedAge 60 s, maxConf 50 bps), EWMA off — PERMANENT
-  OK   ETH: market Active, oracle age 73/9000 slots, adl 1000000000/1000000000
+  OK   ETH: market Active, oracle age 123/9000 slots, adl 1000000000/1000000000
   OK   AMM ctx 9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ params == manifest, not paused — PERMANENT: base 5 reduce 5 maxSkew 1 crossBeta 1 volMult 5000 impact 5 quad 20 toxicFlowMax 20 basisSurcharge 10000 ewmaDecaySlots 150 confMult 10000 maxUtil 20000
-  OK   AMM slot BTC: caps maxInv 13700 / maxFill 2000, maxFeedAge 150 slots, feed C1XxHfxBp4szTSmoqm5FEggjj122fRCK8Bg2eQCNGzig (type 0) == manifest — PERMANENT
-  OK   AMM slot ETH: caps maxInv 492000 / maxFill 50000, maxFeedAge 150 slots, feed 8AgGz8bZUrNetkJcZajnBFLRvF8Ur2F2kbuYAhgPszzS (type 0) == manifest — PERMANENT
+  OK   AMM slot BTC: caps maxInv 13700 / maxFill 2000, maxFeedAge 150 slots, feed C1XxHfxBp4szTSmoqm5FEggjj122fRCK8Bg2eQCNGzig (type 0) == manifest — PERMANENT for this ctx
+  OK   AMM slot ETH: caps maxInv 492000 / maxFill 50000, maxFeedAge 150 slots, feed 8AgGz8bZUrNetkJcZajnBFLRvF8Ur2F2kbuYAhgPszzS (type 0) == manifest — PERMANENT for this ctx
+  AMM feed: Custom feed accounts written by the operator key GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i — step 3 replaces them with the Pyth price accounts
   OK   LP FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ is bound to the ctx; capital $819.756887, legs [short 2200@id1, long 100000@id6] (the LP owner keeps SetPortfolioMatcher / Withdraw: ownership, not an admin role)
   role bytes now: {"dexAdmin":"A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK","ammOwner":"A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK","BTC.marketAdmin":"A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK","BTC.adapterAdmin":"A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK","ETH.marketAdmin":"A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK","ETH.adapterAdmin":"A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"}
-  OK   V == SPL == C+I+R+S+Rew before: @slot 476388558 V=$4234.378509 SPL=$4234.378509 C=$2547.069109 I=$1682.786088 R=$3.882290 S=$0.000000 Rew=$0.641022
+  OK   V == SPL == C+I+R+S+Rew before: @slot 476397172 V=$4234.378509 SPL=$4234.378509 C=$2547.069109 I=$1682.786088 R=$3.882290 S=$0.000000 Rew=$0.641022
 
 [1 zero: explicit burns under the OLD binaries]
   OK   BTC market admin: the role is held by our key (A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK)
@@ -43,7 +44,7 @@ DRY no-admin upgrade to e3e534d on mainnet-beta; manifest lean-mainnet-r4.json; 
   OK   OracleAmm ctx owner: -> ZERO simulates OK (OK, 318 CU) — TODO with --live
   OK   DEX admin: the role is held by our key (A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK)
   OK   DEX admin: -> 1nc1nerator11111111111111111111111111111111 simulates OK (OK, 433 CU) — TODO with --live
-  OK   V == SPL == C+I+R+S+Rew after the burns: @slot 476388559 V=$4234.378509 SPL=$4234.378509 C=$2547.069109 I=$1682.786088 R=$3.882290 S=$0.000000 Rew=$0.641022
+  OK   V == SPL == C+I+R+S+Rew after the burns: @slot 476397175 V=$4234.378509 SPL=$4234.378509 C=$2547.069109 I=$1682.786088 R=$3.882290 S=$0.000000 Rew=$0.641022
 
 [2 upgrade in place]
   -> TODO ~/.local/agave-latest/bin/solana program deploy /home/ubuntu/build-tree/staging/e3e534d/percolator.so --program-id EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB --upgrade-authority <funder> --use-rpc   (106544 B, sha256 0cd5124bcb5a9e1a…)
@@ -51,7 +52,10 @@ DRY no-admin upgrade to e3e534d on mainnet-beta; manifest lean-mainnet-r4.json; 
   -> TODO ~/.local/agave-latest/bin/solana program deploy /home/ubuntu/build-tree/staging/e3e534d/reward_module.so --program-id CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv --upgrade-authority <funder> --use-rpc   (21856 B, sha256 2f184aec8fad5418…)
   -> TODO ~/.local/agave-latest/bin/solana program deploy /home/ubuntu/build-tree/staging/e3e534d/oracle_amm_matcher.so --program-id D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7 --upgrade-authority <funder> --use-rpc   (23696 B, sha256 acd044049f510320…)
 
-[3 verify: the roles are dead]
+[3 amm-pyth: ownerless ctx on the markets' Pyth price accounts, LP re-bound]
+  -> TODO after the matcher upgrade (the ownerless InitOracleAmm form exists only on e3e534d): create the ctx + re-bind the LP in one transaction
+
+[4 verify: the roles are dead]
   not everything is e3e534d yet ({"percolator":"old","oracle_adapter":"old","reward_module":"old","oracle_amm_matcher":"old"}): showing what each op returns NOW
   STILL ALIVE core UpdateCreateFee: OK
   STILL ALIVE core UpdateMarketAuth BTC (rotate oracleAuth): OK
@@ -66,8 +70,8 @@ DRY no-admin upgrade to e3e534d on mainnet-beta; manifest lean-mainnet-r4.json; 
   STILL ALIVE adapter BurnAdmin ETH: OK
   STILL ALIVE OracleAmm UpdateOracleAmm (pause): OK
   STILL ALIVE OracleAmm BurnAmmOwner: OK
-  BTC vol booking (LP holds inventory): bare [feed write, quote] = OK; with RefreshLeg(LP) = OK (3789 CU)
-  ETH vol booking (LP holds inventory): bare [feed write, quote] = OK; with RefreshLeg(LP) = OK (2854 CU)
-  OK   V == SPL == C+I+R+S+Rew after: @slot 476388567 V=$4234.378509 SPL=$4234.378509 C=$2547.069109 I=$1682.786088 R=$3.882290 S=$0.000000 Rew=$0.641022
+  BTC vol booking (LP holds inventory): bare [feed write, quote] = 300 adapter.feedStale; with RefreshLeg(LP) = OK (3789 CU)
+  ETH vol booking (LP holds inventory): bare [feed write, quote] = OK; with RefreshLeg(LP) = OK (2860 CU)
+  OK   V == SPL == C+I+R+S+Rew after: @slot 476397184 V=$4234.378509 SPL=$4234.378509 C=$2547.069109 I=$1682.786088 R=$3.882290 S=$0.000000 Rew=$0.641022
 
 R4-E3E534D DRY: 37 ok, 0 failed

@@ -1,0 +1,77 @@
+LIVE no-admin upgrade to e3e534d on devnet; manifest <mirror>/manifest.json; key A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK; markets BTC, ETH
+
+[0 preflight]
+  OK   staged percolator.so: 106544 B sha256 0cd5124bcb5a9e1a… == pinned e3e534d build
+  OK   percolator BBkSDLAhGNcCBcWG4i8cJriHbeUonLsF4cJheppS1dMa: on-chain code is ALREADY e3e534d
+  OK   percolator: upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK is our key (it is KEPT)
+  OK   staged oracle_adapter.so: 18616 B sha256 819948679688d31f… == pinned e3e534d build
+  OK   oracle_adapter 4iM57M14DLWAKeVzaRiYvhoUSFG7C9LhJpW9JLcbQrCM: on-chain code is ALREADY e3e534d
+  OK   oracle_adapter: upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK is our key (it is KEPT)
+  OK   staged reward_module.so: 21856 B sha256 2f184aec8fad5418… == pinned e3e534d build
+  OK   reward_module CFhv76tPXJkcpAeRerWeyupRGoSqrbBGZWgMgaAkidvJ: on-chain code is ALREADY e3e534d
+  OK   reward_module: upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK is our key (it is KEPT)
+  OK   staged oracle_amm_matcher.so: 23696 B sha256 acd044049f510320… == pinned e3e534d build
+  OK   oracle_amm_matcher AAArKq4vH1iYZ3gCym688Ag2pZ1tmhg6dzpKaE4GhNEB: on-chain code is ALREADY e3e534d
+  OK   oracle_amm_matcher: upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK is our key (it is KEPT)
+  OK   BTC: market oracleAuth 9YYJVUsS4u6nDRbDMo4e9kdwwKpcnxPmvvzKQJJyL3n8 == the Pyth adapter PDA of cfg 9pMjgUMjac4QKfEf3ZswzhMk2BCrd8rNNztm5qtWWHQA — PERMANENT after the upgrade (no rotation, no rollback to the operator key)
+  OK   BTC: adapter cfg -> feed GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (type 1, maxFeedAge 60 s, maxConf 50 bps), EWMA off — PERMANENT
+  OK   BTC: market Active, oracle age 14/9000 slots, adl 1000000000/1000000000
+  OK   ETH: market oracleAuth 3yPr3wFYt3QX4VD3f8XcdUACTpC42h1noVVWr1WUyV7G == the Pyth adapter PDA of cfg BruZRhYmKdznP7pZWZX2dWdfYg79mMrwfXbGiVbJSA4S — PERMANENT after the upgrade (no rotation, no rollback to the operator key)
+  OK   ETH: adapter cfg -> feed 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 (type 1, maxFeedAge 60 s, maxConf 50 bps), EWMA off — PERMANENT
+  OK   ETH: market Active, oracle age 40/9000 slots, adl 1000000000/1000000000
+  OK   AMM ctx 6vNTiVCT7BMDMTCZzYNeamWGQ8vi5vykx4xvXnF3JxJp params == manifest, not paused — PERMANENT: base 5 reduce 5 maxSkew 1 crossBeta 1 volMult 5000 impact 5 quad 20 toxicFlowMax 20 basisSurcharge 10000 ewmaDecaySlots 150 confMult 10000 maxUtil 20000
+  OK   AMM slot BTC: caps maxInv 1338 / maxFill 200, maxFeedAge 150 slots, feed 2dVH11FNWmGQvV8YYynkXfAkrS77f1ghn97rsLDvN8hv (type 0) == manifest — PERMANENT for this ctx
+  OK   AMM slot ETH: caps maxInv 48149 / maxFill 7100, maxFeedAge 150 slots, feed 2oGoXKs57ePBN8w9ZL6fV1tXotW9hRuExak9yiW62HQW (type 0) == manifest — PERMANENT for this ctx
+  AMM feed: Custom feed accounts written by the operator key AYHMwkiiE6hhTSijebCLzLRUdxkLDSGGnrornqcxF3hp — step 3 replaces them with the Pyth price accounts
+  OK   LP J4mUfghXtWL29U8ZzMYN43tRVmJJKCUwZchsmUV1RAGN is bound to the ctx; capital $84.408953, legs [short 100@id1] (the LP owner keeps SetPortfolioMatcher / Withdraw: ownership, not an admin role)
+  role bytes now: {"dexAdmin":"1nc1nerator11111111111111111111111111111111","ammOwner":"ZERO","BTC.marketAdmin":"ZERO","BTC.adapterAdmin":"ZERO","ETH.marketAdmin":"ZERO","ETH.adapterAdmin":"ZERO"}
+  OK   V == SPL == C+I+R+S+Rew before: @slot 528509982 V=$538.232078 SPL=$538.232078 C=$369.757489 I=$168.276000 R=$0.001531 S=$0.000000 Rew=$0.197058
+
+[1 zero: explicit burns under the OLD binaries]
+  BTC market admin: already ZERO
+  ETH market admin: already ZERO
+  BTC adapter admin: already ZERO
+  ETH adapter admin: already ZERO
+  OracleAmm ctx owner: already ZERO
+  DEX admin: already 1nc1nerator11111111111111111111111111111111
+  OK   V == SPL == C+I+R+S+Rew after the burns: @slot 528509983 V=$538.232078 SPL=$538.232078 C=$369.757489 I=$168.276000 R=$0.001531 S=$0.000000 Rew=$0.197058
+
+[2 upgrade in place]
+  percolator: already e3e534d
+  oracle_adapter: already e3e534d
+  reward_module: already e3e534d
+  oracle_amm_matcher: already e3e534d
+
+[3 amm-pyth: ownerless ctx on the markets' Pyth price accounts, LP re-bound]
+  OK   LP J4mUfghXtWL29U8ZzMYN43tRVmJJKCUwZchsmUV1RAGN is owned by our key and bound to the current ctx
+  new ctx 6A7HP7M4nxVr6gxw9i4vwpfuaAtkftqVudMUoTxsrCoe: base 5 reduce 5 maxSkew 1 crossBeta 1 volMult 5000 impact 5 quad 20 toxicFlowMax 20 basisSurcharge 10000 ewmaDecaySlots 150 confMult 10000 maxUtil 20000 => net floor 4 bps — IMMUTABLE FROM BIRTH (no owner)
+    BTC: Pyth account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (feed id pinned), maxFeedAge 60 s, maxConf 50 bps, caps 1338 / 200
+    ETH: Pyth account 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 (feed id pinned), maxFeedAge 60 s, maxConf 50 bps, caps 48149 / 7100
+  OK   [create ctx, InitOracleAmm, SetPortfolioMatcher(LP -> new ctx)] simulates OK (OK, 3752 CU)
+  OK   LP re-bound to 6A7HP7M4nxVr6gxw9i4vwpfuaAtkftqVudMUoTxsrCoe (2E2PxMiaFmcUWDT2…): capital $84.408953 and legs [short 100@1] unchanged
+  OK   new ctx: bytes 144..176 ZERO (ownerless), every slot reads a Pyth PriceUpdateV2 account
+  manifest: ammVault -> the Pyth-fed ctx, markets.*.ammFeed -> ammFeedRetired. Keepers: Pyth-only mode from now on (FEED_ONLY=0).
+
+[4 verify: the roles are dead]
+  OK   BTC: the vault quotes from the Pyth account, worse-of-two vs the mark, exactly as the client replica: ask $59690.113918 = 13.84 bps above max(mark $59607.5888, Pyth $59607.5888); bid $59542.991117 = 10.84 bps below min(mark $59607.5888, Pyth $59607.5888)
+  OK   ETH: the vault quotes from the Pyth account, worse-of-two vs the mark, exactly as the client replica: ask $1661.409171 = 16.47 bps above max(mark $1658.6779, Pyth $1658.6779); bid $1655.948855 = 16.45 bps below min(mark $1658.6779, Pyth $1658.6779)
+  OK   core UpdateCreateFee: 102 unauthorized (expected 102 unauthorized)
+  OK   core UpdateMarketAuth BTC (rotate oracleAuth): 102 unauthorized (expected 102 unauthorized)
+  OK   core UpdateMarketAuth BTC (burn admin): 102 unauthorized (expected 102 unauthorized)
+  OK   core StartWindDown BTC on a LIVE oracle: 105 oracleNotStale (expected 105 oracleNotStale)
+  OK   adapter InitEwma BTC: 102 unauthorized (expected 102 unauthorized)
+  OK   adapter BurnAdmin BTC: 102 unauthorized (expected 102 unauthorized)
+  OK   core UpdateMarketAuth ETH (rotate oracleAuth): 102 unauthorized (expected 102 unauthorized)
+  OK   core UpdateMarketAuth ETH (burn admin): 102 unauthorized (expected 102 unauthorized)
+  OK   core StartWindDown ETH on a LIVE oracle: 105 oracleNotStale (expected 105 oracleNotStale)
+  OK   adapter InitEwma ETH: 102 unauthorized (expected 102 unauthorized)
+  OK   adapter BurnAdmin ETH: 102 unauthorized (expected 102 unauthorized)
+  OK   OracleAmm UpdateOracleAmm (pause): 102 unauthorized (expected 102 unauthorized)
+  OK   OracleAmm BurnAmmOwner: 102 unauthorized (expected 102 unauthorized)
+  OK   V == SPL == C+I+R+S+Rew after: @slot 528509993 V=$538.232078 SPL=$538.232078 C=$369.757489 I=$168.276000 R=$0.001531 S=$0.000000 Rew=$0.197058
+
+[5 manifest]
+  manifest updated: commit e3e534d, noAdmin record written
+  NEXT: restart the keepers (new client), then scripts/lean-mainnet-r4-amm-b8208ca.ts --live and the reward keeper
+
+R4-E3E534D LIVE: 44 ok, 0 failed

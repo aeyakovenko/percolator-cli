@@ -1,0 +1,3 @@
+gapwatch custom BTC: n 317 |Hermes latest - on-chain AMM reference| bps: mean 0.74 p50 0.61 p90 1.54 p99 2.50 max 5.78; share of samples > 2 bps 3.5% > 4 bps 0.3% > 6 bps 0.0%; reference age s p50 16.4 p90 34.0 max 46.0
+gapwatch custom ETH: n 317 |Hermes latest - on-chain AMM reference| bps: mean 0.81 p50 0.62 p90 1.80 p99 3.16 max 3.62; share of samples > 2 bps 4.1% > 4 bps 0.0% > 6 bps 0.0%; reference age s p50 16.8 p90 36.0 max 45.2
+E3E-PROBE gapwatch: 0 ok, 0 failed
