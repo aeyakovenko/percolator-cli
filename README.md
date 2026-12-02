@@ -11,18 +11,18 @@ Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.c
 > Experimental software; use at your own risk. Third-party repositories and PRs are community contributions:
 > review the code yourself before running anything.
 
-## Bug bounty — LIVE: $4,206.90 on mainnet, no admin keys
+## Bug bounty — LIVE: $6,942 on mainnet, no admin keys
 
 Percolator-lean **`e3e534d`** runs two perp markets on mainnet, **BTC/USD** and **ETH/USD**. Both have built-in funding:
-+0.01%/8h base, ±0.05% deadband, ±1%/8h cap. **$4,206.90 is split evenly across five prize targets** ($841.38 each).
++0.01%/8h base, ±0.05% deadband, ±1%/8h cap. **$6,942 is split evenly across five prize targets** ($1,388.40 each).
 
 | Prize | Value at funding | Account |
 |---|---|---|
-| **1 — BTC insurance** | $841.38 | BTC/USD insurance pot (receipt `9LzCRhTBJX4dWydKXE9qiXPzn6W6Hu81X1nckj2nvmeJ`) |
-| **2 — ETH insurance** | $841.38 | ETH/USD insurance pot (receipt `H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF`) |
-| **3 — Vault portfolio** | $841.38 | loose collateral — `4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7` |
-| **4 — User cross position** | $841.38 | long 0.003 BTC + short 0.1 ETH in one cross-margined portfolio, held against the AMM vault — `9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh` |
-| **5 — AMM vault** | $841.38 | shared LP quoting both markets (counterparty of Prize 4) — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD` |
+| **1 — BTC insurance** | $1,388.40 | BTC/USD insurance pot (receipt `9LzCRhTBJX4dWydKXE9qiXPzn6W6Hu81X1nckj2nvmeJ`) |
+| **2 — ETH insurance** | $1,388.40 | ETH/USD insurance pot (receipt `H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF`) |
+| **3 — Vault portfolio** | $1,388.40 | loose collateral — `4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7` |
+| **4 — User cross position** | $1,388.40 | long 0.003 BTC + short 0.1 ETH in one cross-margined portfolio, held against the AMM vault — `9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh` |
+| **5 — AMM vault** | $1,388.40 | shared LP quoting both markets (counterparty of Prize 4) — LP `FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ`, ctx `WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD` |
 
 Prizes 4 and 5 move with the marks, funding and the vault's spread income after funding.
 

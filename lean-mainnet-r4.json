@@ -460,5 +460,14 @@
       "deploy.oracle_amm_matcher": "2SkyzZzeL4LjiKmAiNWwWop4bsmR8Vq4PPGDA6FK2k9o49F4rsWm9M7LeSijyBZaz1iZJ8nGRPRpmCgDGZM2ZD6b",
       "ammPyth.rebind": "4sE3kqde1PVjRFykUjnGQqQ2dQAfgtWvJzJgr6Y7MVMK1kWa5TmRXxPyq2P36wcxC2TRLcmyGuugfVc1vq63VEAB"
     }
+  },
+  "topup": {
+    "at": "2026-12-02",
+    "totalUsd": "6942.00",
+    "perTarget": "1388.40",
+    "previousTotal": "4206.90",
+    "script": "scripts/lean-mainnet-r4-topup.ts",
+    "method": "deposit-only (DepositInsurance x2, DepositCollateral x3)",
+    "conservationAfter": "V == SPL == $6970.068102 @slot 476736431"
   }
 }
