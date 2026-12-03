@@ -140,6 +140,11 @@ disagree by more than 50 bps.
 They share a budget of **0.22 SOL/day**. When spend runs ahead, the triggers widen, but liveness pushes always go
 out. A 5-minute cron crank backs them up.
 
+The keepers post each Wormhole VAA through a scratch account at a public `createWithSeed` address. If someone sends
+lamports to that address first, the next post takes the account over (top-up + `AllocateWithSeed`) instead of failing,
+and the close returns those lamports to the keeper. Fix `2d82068`; devnet proof
+[`scripts/_lean-pyth-prefund-devnet.ts`](scripts/_lean-pyth-prefund-devnet.ts) (11/11).
+
 Upgrade evidence (burns, in-place upgrade, Pyth-fed AMM, full unwind):
 [`lean-devnet/upgrade-proof/e3e534d/`](lean-devnet/upgrade-proof/e3e534d/).
 
