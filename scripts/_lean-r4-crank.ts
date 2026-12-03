@@ -36,7 +36,9 @@ const AMM_FLOOR_BPS = BigInt(process.env.FEED_BAND_FLOOR_BPS ?? mani.ammVault?.f
 const oracle = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.ORACLE_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-r4-oracle.json`, "utf8"))));
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${HOME}/.config/solana/id.json`, "utf8"))));
 const u = (n: bigint) => (Number(n) / 1e6).toFixed(2);
-const ORACLE_SOURCE = (process.env.ORACLE_SOURCE ?? "").toLowerCase();
+// default: Pyth when the manifest records this market's oracleAuth as rotated to the adapter (and not rolled back)
+const PYTH_ROTATED = !!(mani.pythOracle?.markets?.[SYMBOL]?.rotatedAt && !mani.pythOracle?.markets?.[SYMBOL]?.rolledBackAt);
+const ORACLE_SOURCE = (process.env.ORACLE_SOURCE ?? (PYTH_ROTATED ? "pyth" : "")).toLowerCase();
 if (ORACLE_SOURCE !== "" && ORACLE_SOURCE !== "exchanges" && ORACLE_SOURCE !== "pyth") throw new Error(`ORACLE_SOURCE must be unset, "exchanges" or "pyth"`);
 
 /** ORACLE_SOURCE=pyth: the cross-checked Pyth price + the pusher for the adapter path (seed tag "pc": never collides with the keeper's scratch account). */
@@ -81,6 +83,8 @@ async function main() {
     console.log(`cranked ${SYMBOL}${FEED ? " +feed" : ""} via the Pyth adapter (${r.posted ? "posted + crank" : "crank only"}, ${r.txs} tx): mark $${u(m.markPrice)} -> $${u(r.price)} (Pyth $${u(r.feedPrice)}, age ${age}${r.capped ? ", clamped by maxMove: more to come" : ""}) ${r.sig?.slice(0, 12)}…`);
     return;
   }
+  // the market only accepts UpdateOracle from its oracleAuth: refuse to send a transaction that can only fail 102
+  if (!m.oracleAuth.equals(oracle.publicKey)) throw new Error(`market oracleAuth is ${m.oracleAuth.toBase58()}, not the oracle key: the direct UpdateOracle path would fail 102 unauthorized${pyth ? " (and the Pyth pusher authority does not match either)" : " — run with ORACLE_SOURCE=pyth"}`);
   const target = pyth ? pyth.price : await btc();
   const push = clampPush(m.markPrice, target, m.maxMoveBps, age);
   const diff = push >= m.markPrice ? push - m.markPrice : m.markPrice - push;

@@ -408,12 +408,21 @@ export interface OracleAmmQuoteInput {
    *  withLegRefresh / oracleAmmTradeFresh carries the RefreshLeg. Pass false to model a bare direct OracleAmmQuote. */
   lpLegFresh?: boolean;
 }
-let oracleAmmRev: OracleAmmRev = ((globalThis as any).process?.env?.LEAN_ORACLE_AMM_REV === "b8208ca" ? "b8208ca" : "b8cca72");
-/** Revision the predictor assumes when `q.rev` is omitted (initial value: env LEAN_ORACLE_AMM_REV, else "b8cca72").
+const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a"];
+/** The revision deployed on the live round-4 mainnet matcher (D9P5Aej…): the default when nothing else is said. */
+export const ORACLE_AMM_REV_LATEST: OracleAmmRev = "217e27a";
+let oracleAmmRev: OracleAmmRev = (() => {
+  const env = (globalThis as any).process?.env?.LEAN_ORACLE_AMM_REV as string | undefined;
+  if (env === undefined || env === "") return ORACLE_AMM_REV_LATEST;
+  if ((ORACLE_AMM_REVS as readonly string[]).includes(env)) return env as OracleAmmRev;
+  throw new RangeError(`LEAN_ORACLE_AMM_REV=${env} is not a known OracleAmm revision (${ORACLE_AMM_REVS.join(", ")})`);
+})();
+/** Revision the predictor assumes when `q.rev` is omitted (initial value: env LEAN_ORACLE_AMM_REV, any known revision,
+ *  else ORACLE_AMM_REV_LATEST = "217e27a", the live mainnet matcher).
  *  Scripts that talk to a deployed matcher should detect it from the program's code hash (ORACLE_AMM_CODE) and set it. */
 export const getOracleAmmRev = (): OracleAmmRev => oracleAmmRev;
 export function setOracleAmmRev(rev: OracleAmmRev): void {
-  if (rev !== "b8208ca" && rev !== "b8cca72" && rev !== "e3e534d" && rev !== "217e27a") throw new RangeError(`setOracleAmmRev: unknown revision ${String(rev)}`);
+  if (!(ORACLE_AMM_REVS as readonly string[]).includes(rev)) throw new RangeError(`setOracleAmmRev: unknown revision ${String(rev)}`);
   oracleAmmRev = rev;
 }
 /** e3e534d rules (ceiling decay, 606 LP-leg freshness, ownerless frozen ctx) apply: e3e534d and every later revision. */

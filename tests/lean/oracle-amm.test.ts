@@ -621,3 +621,13 @@ test("217e27a: REDUCING quotes are untouched — still clamped on the far side o
   assert.equal(b.execPrice, P - (P * 5n) / 10_000n);
   assert.deepEqual(b, a);
 });
+
+// #128: the predictor's default revision is the live mainnet matcher, and every known revision is selectable
+import { getOracleAmmRev as _getRev, setOracleAmmRev as _setRev, ORACLE_AMM_REV_LATEST as _LATEST } from "../../src/lean/index.js";
+test("#128 default OracleAmm revision = the live 217e27a; all known revisions accepted, unknown rejected", () => {
+  assert.equal(_LATEST, "217e27a");
+  const before = _getRev();
+  for (const r of ["b8208ca", "b8cca72", "e3e534d", "217e27a"] as const) { _setRev(r); assert.equal(_getRev(), r); }
+  assert.throws(() => _setRev("deadbee" as any), RangeError);
+  _setRev(before);
+});

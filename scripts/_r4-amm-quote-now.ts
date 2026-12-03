@@ -5,7 +5,7 @@
  *  Usage: SOLANA_RPC_URL=... [LEAN_MANIFEST=lean-mainnet-r4.json] npx tsx scripts/_r4-amm-quote-now.ts */
 import { PublicKey } from "@solana/web3.js";
 import { TRADE_MODE, parseOracleAmmCtx, parsePortfolio, parseMarket, oracleAmmQuote, oracleAmmSlotFor, oracleAmmMinHalfSpreadBps, readOracleFeed, FEED_TYPE, PythOff } from "../src/lean/index.js";
-import { mask, makeConn, readManifest, legOf, pflValue, U } from "./_r4-eth-lib.js";
+import { mask, makeConn, readManifest, legOf, pflValue, U, detectOracleAmmRev } from "./_r4-eth-lib.js";
 
 const conn = makeConn(process.env.SOLANA_RPC_URL!);
 const m = readManifest(process.env.LEAN_MANIFEST ?? "lean-mainnet-r4.json");
@@ -20,9 +20,12 @@ const m = readManifest(process.env.LEAN_MANIFEST ?? "lean-mainnet-r4.json");
   const keys = [CTX, LP, ...list.flatMap((x, i) => [new PublicKey(x.market), feedKeys[i]])];
   const r = await conn.getMultipleAccountsInfoAndContext(keys, "confirmed");
   const at = BigInt(r.context.slot);
+  // predict with the revision actually deployed (by program code hash), not the library default
+  const det = await detectOracleAmmRev(conn, new PublicKey(m.ammVault.matcherProgram)).catch(() => ({ rev: null as any }));
+  const rev = det.rev ?? undefined;
   const unixTs = BigInt((await conn.getBlockTime(Number(at))) ?? Math.floor(Date.now() / 1000));
   const ctx = parseOracleAmmCtx(Buffer.from(r.value[0]!.data)), lp = parsePortfolio(Buffer.from(r.value[1]!.data));
-  console.log(`ctx ${CTX.toBase58()} @slot ${at}: base ${ctx.baseSpreadBps} reduce ${ctx.reduceSpreadBps} maxSkew ${ctx.maxSkewBps} crossBeta ${ctx.crossBetaBps} | impact ${ctx.impactBps} quad ${ctx.quadImpactBps} toxicFlowMax ${ctx.toxicFlowMaxBps} volMult ${ctx.volMultBps} ewmaDecay ${ctx.ewmaDecaySlots} => LP net floor ${oracleAmmMinHalfSpreadBps(ctx, { net: true })} bps; LP value $${U(pflValue(lp))}`);
+  console.log(`ctx ${CTX.toBase58()} @slot ${at} (matcher rev ${rev ?? "UNKNOWN code hash"}): base ${ctx.baseSpreadBps} reduce ${ctx.reduceSpreadBps} maxSkew ${ctx.maxSkewBps} crossBeta ${ctx.crossBetaBps} | impact ${ctx.impactBps} quad ${ctx.quadImpactBps} toxicFlowMax ${ctx.toxicFlowMaxBps} volMult ${ctx.volMultBps} ewmaDecay ${ctx.ewmaDecaySlots} => LP net floor ${oracleAmmMinHalfSpreadBps(ctx, { net: true })} bps; LP value $${U(pflValue(lp))}`);
   list.forEach((x, i) => {
     const mk = parseMarket(Buffer.from(r.value[2 + 2 * i]!.data)), fb = Buffer.from(r.value[3 + 2 * i]!.data);
     const slot = oracleAmmSlotFor(ctx, mk.marketId)!;
@@ -43,7 +46,7 @@ const m = readManifest(process.env.LEAN_MANIFEST ?? "lean-mainnet-r4.json");
     let feed; try { feed = readOracleFeed(slot.feedType, fb, slot.maxFeedAge, { slot: at, unixTs }, pyth ? { feedId: slot.feedId } : undefined); } catch (e) { console.log(`   NO QUOTE: ${String((e as Error).message).slice(0, 100)}`); return; }
     for (const buy of [true, false]) {
       try {
-        const q = oracleAmmQuote(ctx, lp, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: slot.maxFillQty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps, feed, slot: at + 1n });
+        const q = oracleAmmQuote(ctx, lp, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: mk.marketId, maxQty: slot.maxFillQty, markPrice: mk.markPrice, maxMoveBps: mk.maxMoveBps, feed, slot: at + 1n, rev });
         const d = ((Number(q.execPrice) - Number(feedPx)) / Number(feedPx)) * 1e4 * (buy ? 1 : -1);
         console.log(`   taker ${buy ? "BUY " : "SELL"} ${q.fillQty}: $${U(q.execPrice)} = ${d.toFixed(2)} bps ${buy ? "above" : "below"} the feed; edge ${q.edgeBps} bps [${Object.entries(q.parts).filter(([, v]) => v > 0n).map(([n, v]) => `${n} ${v}`).join("+") || (q.isReducing ? "reducing fill" : "0")}]${pyth ? ` + Pyth conf ${((Number(raw.conf) / Number(feedPx)) * 1e4).toFixed(1)} bps on the reference` : ""}${q.isReducing ? " (reduces LP inventory)" : ""}`);
       } catch (e) { console.log(`   taker ${buy ? "BUY " : "SELL"}: no quote (${String((e as Error).message).slice(0, 80)})`); }

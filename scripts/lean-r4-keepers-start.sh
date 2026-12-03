@@ -29,6 +29,15 @@ cd "$(dirname "$0")/.."
 ENV_FILE="${LEAN_KEEPERS_ENV:-$HOME/.lean-r4-keepers.env}"
 if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
 if [ -n "${FEED_BAND_FLOOR_BPS:-}" ]; then export FEED_BAND_FLOOR_BPS; fi
+# Pyth-fed (ownerless) AMM: the manifest has no Custom ammFeed — the Pyth account IS the AMM's feed, so the keepers
+# must post Pyth often enough that it never ages past the ctx's maxFeedAge (60 s): Pyth-only profile as the default.
+PYTH_AMM=$(node -e 'const m=require(process.argv[1]);process.stdout.write(Object.values(m.markets||{}).some(x=>x.ammFeed)?"0":"1")' "$PWD/${LEAN_MANIFEST:-lean-mainnet-r4.json}" 2>/dev/null || echo 0)
+if [ "${TIGHT:-0}" = "1" ] && [ "$PYTH_AMM" = "1" ]; then
+  export ORACLE_SOURCE="${ORACLE_SOURCE:-pyth}" FEED_ONLY="${FEED_ONLY:-0}" FEED_BOOK_VOL="${FEED_BOOK_VOL:-0}" FEE_PAYER="${FEE_PAYER:-oracle}"
+  export MIN_INTERVAL_MS="${MIN_INTERVAL_MS:-1000}" HEARTBEAT_FRACTION="${HEARTBEAT_FRACTION:-0.011}" BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-0.22}"
+  export FEED_STREAM="${FEED_STREAM:-1}" MAX_PUSHES_PER_HOUR="${MAX_PUSHES_PER_HOUR:-600}"
+  THRESHOLD_BPS="${THRESHOLD_BPS:-2}"; HALF_SPREAD_BPS="${HALF_SPREAD_BPS:-7}"
+fi
 if [ "${TIGHT:-0}" = "1" ]; then
   export FEED_STREAM="${FEED_STREAM:-1}" FEED_BOOK_VOL="${FEED_BOOK_VOL:-1}" FEE_PAYER="${FEE_PAYER:-oracle}"
   export FEED_MOVE_BPS="${FEED_MOVE_BPS:-2}" MIN_INTERVAL_MS="${MIN_INTERVAL_MS:-5000}" MAX_PUSHES_PER_HOUR="${MAX_PUSHES_PER_HOUR:-600}"

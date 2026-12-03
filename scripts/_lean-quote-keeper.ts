@@ -348,6 +348,13 @@ async function main() {
       }
     }
   }
+  if (ledger && !feedWriter) {
+    // Pyth-only mode (no Custom AMM feed): reserve the liveness pushes before any move push, as the feed path does
+    let liveness = 0;
+    try { const mk = parseMarket(Buffer.from((await conn.getAccountInfo(market, "confirmed"))!.data)); liveness = (86_400_000 / (Math.max(1, Number(mk.maxStaleness) * cfg.heartbeatFraction) * 400)) * 3 * LAMPORTS_PER_SIGNATURE; } catch { /* no reserve if the market cannot be read */ }
+    ledger.setMandatory(Math.round(liveness));
+    log(`budget governor ON (Pyth-only, no Custom feed): ${ledger.line(solUsd)}; mandatory (liveness pushes) ${(liveness / 1e9).toFixed(5)} SOL/day for this keeper`);
+  }
   // ---- FAST PATH: every streamed Pyth price is cross-checked against the exchanges' newest readings and evaluated at once
   const fastStats = { ticks: 0, rejected: 0, jumpHeld: 0 };
   if (tickSrc && feedWriter && pusher) {
@@ -398,7 +405,10 @@ async function main() {
     if (bookRefresh) await readLpLeg();
     await feedWriter!.afterTick(i);
     if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); log(`heartbeat: ${feedWriter!.costLine()}`); if (pusher) log(`heartbeat: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`); extraStats(); ledger?.flush(true); }
-  } : undefined;
+  } : async (_i: any) => {
+    // Pyth-only mode: the same periodic stats, fee-payer low-SOL ALARM and ledger flush, without the feed writer
+    if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); if (pusher) log(`heartbeat: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`); extraStats(); ledger?.flush(true); }
+  };
   if (pusher && live) await pusher.sweep().catch((e) => log(`WARNING could not sweep the Pyth scratch account: ${String((e as Error)?.message ?? e).slice(0, 160)}`));
   const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, afterTick, adapter: pusher ?? undefined, config: cfg, log,
     governor, onTx: (t) => spent("mark-oracle", t.sig, t.signatures, t.atMs) });
