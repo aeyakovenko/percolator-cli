@@ -1,5 +1,7 @@
 /** Round-3 prep rehearsal on devnet (a056eee): proves the new ABI + the USDC-freeze opt-in +
  *  the tighter margin bounds + core trade/PnL/insurance/conservation all work on the fixed build. */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -30,6 +32,7 @@ function params(): MarketParams {
 }
 
 async function main() {
+  await assertDevnet(conn);
   console.log(`== round-3 rehearsal on ${P.toBase58().slice(0,8)}… (a056eee) ==`);
   // Mint WITH a freeze authority (the real-USDC case) to exercise allowFreeze.
   const freezeAuth = Keypair.generate().publicKey;
@@ -84,4 +87,4 @@ async function main() {
   console.log("ROUND-3 CORE READY on a056eee: USDC-freeze opt-in works, tighter margin bounds enforced, trade/PnL/insurance/conservation all correct.");
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 400)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 400)); process.exit(1); });

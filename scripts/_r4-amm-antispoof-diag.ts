@@ -9,6 +9,7 @@
  *     flow' = decay(flow, simSlot - lastQuoteSlot) +/- (|LP inventory now - lastAmmInv|) * 1e6 / maxInv   (authenticated delta)
  *  => any dependence on the CLAIMED side / size would show up as a difference between the 6 claims or vs the replica.
  *  Env: SOLANA_RPC_URL, LEAN_MANIFEST; argv: [rounds=5] */
+import { errText, maskSecrets } from "../src/lean/mask.js";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import * as fs from "fs";
 import { TRADE_MODE, SIDE, parseOracleAmmCtx, parsePortfolio, parseMarket, oracleAmmQuote, oracleAmmQuoteIx, oracleAmmSlotFor, readOracleFeed } from "../src/lean/index.js";
@@ -32,7 +33,7 @@ void fs;
       const ctx = parseOracleAmmCtx(Buffer.from(r.value[0]!.data)), lp = parsePortfolio(Buffer.from(r.value[1]!.data)), mk = parseMarket(Buffer.from(r.value[2]!.data));
       const slot = oracleAmmSlotFor(ctx, mk.marketId)!;
       const readSlot = BigInt(r.context.slot);
-      let feed; try { feed = readOracleFeed(slot.feedType, Buffer.from(r.value[3]!.data), slot.maxFeedAge, { slot: readSlot }); } catch (e) { console.log(`  ${s}: feed not usable (${String((e as Error).message).slice(0, 60)}) — skipping round`); await sleep(1500); continue; }
+      let feed; try { feed = readOracleFeed(slot.feedType, Buffer.from(r.value[3]!.data), slot.maxFeedAge, { slot: readSlot }); } catch (e) { console.log(`  ${s}: feed not usable (${errText(e).slice(0, 60)}) — skipping round`); await sleep(1500); continue; }
       const leg = lp.legs.find((l) => l.marketId === mk.marketId);
       const inv = leg ? (leg.side === SIDE.LONG ? leg.rawBasis : -leg.rawBasis) : 0n, last = slot.lastAmmSide === SIDE.LONG ? slot.lastAmmInv : slot.lastAmmSide === SIDE.SHORT ? -slot.lastAmmInv : 0n;
       const results: string[] = []; const flows = new Set<string>();
@@ -61,4 +62,4 @@ void fs;
   console.log(`simulation slot minus read context slot over ${lags.length} simulations: min ${lags[0]} median ${lags[lags.length >> 1]} max ${lags[lags.length - 1]}`);
   console.log(`ANTISPOOF-DIAG: ${checks - bad} of ${checks} simulated direct quotes left exactly the replica's state (decay to the simulation's own slot + authenticated inventory delta); ${bad} did not`);
   process.exit(bad ? 1 : 0);
-})().catch((e) => { console.error("ERR", String(e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 500)); process.exit(1); });
+})().catch((e) => { console.error("ERR", maskSecrets(e).slice(0, 500)); process.exit(1); });

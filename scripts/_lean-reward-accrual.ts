@@ -1,5 +1,7 @@
 /** ee69211 reward-accrual: a market with tradeFeeBps>0 + rewardBps>0 routes a share of trade fees
  *  into MktOff.rewardAccrued (F_m) and DexOff.totalRewards, disjoint from C/I/R/S, conserved. */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -21,6 +23,7 @@ async function newAcc(o: PublicKey, sz: number) { const kp = Keypair.generate();
 const U = (n: bigint) => Number(n) / 1e6;
 
 async function main() {
+  await assertDevnet(conn);
   const mint = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
   const fTok = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
@@ -65,4 +68,4 @@ async function main() {
   console.log("REWARD ACCRUAL WORKS: trade fees route to rewardAccrued/totalRewards, disjoint & conserved.");
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 400)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 400)); process.exit(1); });

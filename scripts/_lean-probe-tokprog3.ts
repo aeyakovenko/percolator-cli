@@ -1,3 +1,4 @@
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import * as fs from "fs";
 import { LEAN_DEVNET, PORTFOLIO_SIZE, assertDevnet, parseDex, parsePortfolio, initPortfolio, depositCollateral, snapshotDex, checkDexInvariants } from "../src/lean/index.js";
@@ -29,4 +30,4 @@ async function main(){
   console.log(`  dex invariants now: ${rep.ok?"OK":"VIOLATED -> "+rep.problems.join("; ")}`);
   process.exit(0);
 }
-main().catch(e=>{console.error(e);process.exit(1);});
+main().catch(e=>{console.error(maskSecrets((e as Error)?.stack ?? e));process.exit(1);});

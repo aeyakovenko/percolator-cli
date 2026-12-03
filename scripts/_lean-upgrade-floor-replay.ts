@@ -5,6 +5,7 @@
  *  Takes the live ctx + LP of the mirror, sets the LP's ETH leg to SHORT 43200 (the inventory of the failing sample) and
  *  prints the ask/bid for qty 1 with feed = mark and feed = mark + 78 bps, each relative to both references.
  *    OUT_DIR=<3faf5b3-layout mirror> scripts/lean-r4-eth-devnet-run.sh scripts/_lean-upgrade-floor-replay.ts */
+import { errText, maskSecrets } from "../src/lean/mask.js";
 import { PublicKey } from "@solana/web3.js";
 import { TRADE_MODE, SIDE, parseOracleAmmCtx, parsePortfolio, parseMarket, oracleAmmQuote, oracleAmmSlotFor } from "../src/lean/index.js";
 import { makeConn, readManifest, acct } from "./_r4-eth-lib.js";
@@ -30,8 +31,8 @@ const m = readManifest(process.env.LEAN_MANIFEST!);
         const refTest = buy ? feedHi : mark;                      // the reference the floor test used (feed read = +78 bps)
         const refTrue = buy ? (mark > feedPx ? mark : feedPx) : (mark < feedPx ? mark : feedPx);
         console.log(`  ${name}: ${buy ? "ask" : "bid"} qty 1 -> exec ${q.execPrice} = ${bps(q.execPrice, mark)} bps vs mark; half-spread vs its OWN ref ${buy ? bps(q.execPrice, refTrue) : bps(refTrue, q.execPrice)} bps; vs the TEST's ref (${buy ? "mark + 78 bps" : "mark"}) ${buy ? bps(q.execPrice, refTest) : bps(refTest, q.execPrice)} bps`);
-      } catch (e) { console.log(`  ${name}: ${buy ? "ask" : "bid"} qty 1 -> refused (${String((e as Error).message).slice(0, 80)})`); }
+      } catch (e) { console.log(`  ${name}: ${buy ? "ask" : "bid"} qty 1 -> refused (${errText(e).slice(0, 80)})`); }
     }
   }
   process.exit(0);
-})().catch((e) => { console.error("ERR", String(e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 400)); process.exit(1); });
+})().catch((e) => { console.error("ERR", maskSecrets(e).slice(0, 400)); process.exit(1); });

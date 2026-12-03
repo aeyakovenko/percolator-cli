@@ -4,6 +4,7 @@
  *  the keepers' shared budget ledger (BUDGET_DIR/spend-*.json) for the same period, and projected to a day.
  *  Env via scripts/lean-r4-eth-devnet-run.sh (or SOLANA_RPC_URL + LEAN_MANIFEST + ORACLE_PUBKEY for a read-only mainnet
  *  check); SINCE (required), UNTIL (default now), BUDGET_DIR (default $OUT_DIR/budget-soak), SOL_USD (71). */
+import { errText } from "../src/lean/mask.js";
 import { PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import * as path from "path";
@@ -60,6 +61,6 @@ const FEEDP = String(m.feedProgram), ADAPTER = String(m.oracleAdapter);
       console.log(`  ledger ${f}: ${own} lamports, ${j.totals.txs} txs ${JSON.stringify(Object.fromEntries(Object.entries(j.totals.byKind as Record<string, { txs: number; lamports: number }>).map(([k, v]) => [k, `${v.txs}tx/${v.lamports}`])))}`);
     }
     console.log(`  keepers' shared ledger for the same period: ${ledger} lamports -> ${ledger === total ? "EXACTLY the on-chain fees" : `differs from the on-chain fees by ${ledger - total} lamports`}`);
-  } catch (e) { console.log(`  (no ledger in ${dir}: ${String((e as Error).message).slice(0, 80)})`); }
+  } catch (e) { console.log(`  (no ledger in ${dir}: ${errText(e).slice(0, 80)})`); }
   console.log(`  fee payer balance now ${((await conn.getBalance(payer, "confirmed")) / 1e9).toFixed(6)} SOL`);
 })().catch((e) => { console.error("ERR", mask(String((e as Error)?.message ?? e)).slice(0, 400)); process.exit(1); });

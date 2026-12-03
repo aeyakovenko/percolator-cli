@@ -1,4 +1,6 @@
 /** Swap SOL -> USDC for a target USD amount via Jupiter lite-api (quote-api is blocked here). */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, VersionedTransaction } from "@solana/web3.js";
 import * as fs from "fs";
 const conn = new Connection(process.env.SOLANA_RPC_URL!, "confirmed");
@@ -6,6 +8,7 @@ const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(
 const SOL = "So11111111111111111111111111111111111111112", USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const targetUsd = Number(process.env.TARGET_USD ?? "22");
 (async () => {
+  await assertMainnet(conn);
   const px: any = await (await fetch("https://api.coinbase.com/v2/prices/SOL-USD/spot")).json();
   const solUsd = parseFloat(px.data.amount);
   const lamports = Math.ceil(targetUsd / solUsd * 1e9);
@@ -22,4 +25,4 @@ const targetUsd = Number(process.env.TARGET_USD ?? "22");
   const bh = await conn.getLatestBlockhash();
   const res = await conn.confirmTransaction({ signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed");
   console.log(`swap ${res.value.err ? "FAILED " + JSON.stringify(res.value.err) : "confirmed"}: ${sig.slice(0, 16)}…`);
-})().catch(e => { console.error("ERR", String(e).slice(0, 300)); process.exit(1); });
+})().catch(e => { console.error("ERR", maskSecrets(e).slice(0, 300)); process.exit(1); });

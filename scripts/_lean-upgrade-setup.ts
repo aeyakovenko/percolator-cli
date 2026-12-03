@@ -9,6 +9,7 @@
  *   - MKT3: sacrificial market with the mainnet config for the liquidation / deficit-mode scenario (two thin longs vs a whale);
  *   - accrued reward fees, accrued funding and un-refreshed legs with pending PnL (oracle pushed after the last refresh).
  *  Writes $OUT_DIR/manifest.json (same shape as lean-mainnet-r4.json + extras). Run ONCE, before the upgrade. */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import { createMint, createAccount, mintTo, NATIVE_MINT } from "@solana/spl-token";
 import * as fs from "fs";
@@ -135,4 +136,4 @@ async function main() {
   console.log(`manifest -> ${MANI_PATH}\nSETUP: ${pass} ok, ${fails.length} failed`);
   if (fails.length) process.exit(1);
 }
-main().then(() => process.exit(0)).catch((e) => { console.error("ERR", String(e).replace(/api-key=[^ "&]*/g, "api-key=***").slice(0, 900)); process.exit(1); });
+main().then(() => process.exit(0)).catch((e) => { console.error("ERR", maskSecrets(e).slice(0, 900)); process.exit(1); });

@@ -56,6 +56,48 @@ pub struct Chain {
     pub lamports_spent_start: u64,
 }
 
+/// Genesis hash of devnet: the only cluster this suite may sign for (the funder wallet also holds mainnet SOL).
+pub const DEVNET_GENESIS: &str = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+
+/// Strip secrets from anything printed: the value of every `api-key=` / `api_key=` / `apikey=` query parameter (RPC
+/// client errors embed the keyed endpoint URL) and `Bearer <token>` values. Mirrors `maskSecrets` in src/lean/mask.ts.
+pub fn mask_secrets(s: &str) -> String {
+    // ASCII lowercase keeps byte offsets identical to `s`
+    let lower = s.to_ascii_lowercase();
+    let is_end = |c: char| c.is_whitespace() || matches!(c, '&' | '"' | '\'' | '`' | ')' | '<' | '>');
+    let mut out = String::with_capacity(s.len());
+    let mut i = 0;
+    while i < s.len() {
+        let rest = &lower[i..];
+        let key = ["api-key=", "api_key=", "apikey=", "bearer "].into_iter().find(|k| rest.starts_with(k));
+        match key {
+            Some(k) => {
+                out.push_str(&s[i..i + k.len()]);
+                i += k.len();
+                let end = s[i..].find(is_end).map_or(s.len(), |n| i + n);
+                if end > i {
+                    out.push_str("***");
+                }
+                i = end;
+            }
+            None => {
+                let ch = s[i..].chars().next().unwrap();
+                out.push(ch);
+                i += ch.len_utf8();
+            }
+        }
+    }
+    out
+}
+
+/// An RPC URL fit to print: the whole query string (where the provider's key lives) is dropped.
+pub fn mask_url(url: &str) -> String {
+    match url.find('?') {
+        Some(q) => format!("{}?***", &url[..q]),
+        None => mask_secrets(url),
+    }
+}
+
 fn retry<T, E: std::fmt::Debug>(what: &str, mut f: impl FnMut() -> Result<T, E>) -> T {
     let mut delay = 250u64;
     for attempt in 0..12 {
@@ -63,7 +105,7 @@ fn retry<T, E: std::fmt::Debug>(what: &str, mut f: impl FnMut() -> Result<T, E>)
             Ok(v) => return v,
             Err(e) => {
                 if attempt == 11 {
-                    panic!("RPC {} failed after retries: {:?}", what, e);
+                    panic!("RPC {} failed after retries: {}", what, mask_secrets(&format!("{:?}", e)));
                 }
                 sleep(Duration::from_millis(delay));
                 delay = (delay * 2).min(5_000);
@@ -79,7 +121,7 @@ impl Chain {
         assert!(
             !url.contains("mainnet"),
             "refusing to run the lean devnet suite against a mainnet RPC: {}",
-            url
+            mask_url(&url)
         );
         let kp_path = std::env::var("FUNDER_KEYPAIR")
             .unwrap_or_else(|_| format!("{}/.config/solana/id.json", std::env::var("HOME").unwrap()));
@@ -94,7 +136,17 @@ impl Chain {
         };
         let funder = Keypair::try_from(bytes.as_slice()).expect("funder keypair");
         let dilation = std::env::var("LEAN_DEVNET_DILATION").ok().and_then(|v| v.parse().ok()).unwrap_or(16);
+        let shown = mask_url(&url);
         let rpc = RpcClient::new_with_commitment(url, CommitmentConfig::confirmed());
+        // the URL's NAME proves nothing (a keyed / custom endpoint can front any cluster): check the genesis hash before
+        // anything is signed
+        let genesis = retry("get_genesis_hash", || rpc.get_genesis_hash()).to_string();
+        assert!(
+            genesis == DEVNET_GENESIS,
+            "refusing to run the lean devnet suite: RPC {} is not devnet (genesis {})",
+            shown,
+            genesis
+        );
         let bal = retry("get_balance", || rpc.get_balance(&funder.pubkey()));
         let mut c = Chain {
             rpc,
@@ -380,5 +432,26 @@ pub fn sys_transfer(from: &Address, to: &Address, lamports: u64) -> Instruction 
         program_id: SYSTEM_PROGRAM_ID,
         accounts: vec![AccountMeta::new(*from, true), AccountMeta::new(*to, false)],
         data: d,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{mask_secrets, mask_url};
+
+    #[test]
+    fn masks_api_keys_and_bearer_tokens() {
+        assert_eq!(
+            mask_secrets("error sending request for url (https://devnet.helius-rpc.com/?api-key=abc-123&x=1): timed out"),
+            "error sending request for url (https://devnet.helius-rpc.com/?api-key=***&x=1): timed out"
+        );
+        assert_eq!(mask_secrets("https://r/?API_KEY=k1 Authorization: Bearer tok.en-1\""), "https://r/?API_KEY=*** Authorization: Bearer ***\"");
+        assert_eq!(mask_secrets("nothing secret — here"), "nothing secret — here");
+    }
+
+    #[test]
+    fn mask_url_drops_the_query() {
+        assert_eq!(mask_url("https://devnet.helius-rpc.com/?api-key=abc&x=1"), "https://devnet.helius-rpc.com/?***");
+        assert_eq!(mask_url("https://api.devnet.solana.com"), "https://api.devnet.solana.com");
     }
 }

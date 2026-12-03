@@ -1,4 +1,6 @@
 /** Post-upgrade check: withdraw from a portfolio WITH an open leg (prize-3 long), then re-deposit the same amount. */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { getAssociatedTokenAddress, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
@@ -11,6 +13,7 @@ const V: VaultAccounts = { dex: DEX, mint: USDC, vault: deriveDexVault(P, DEX)[0
 const AMT = 10_000n;
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 (async () => {
+  await assertMainnet(conn);
   const tok = await getAssociatedTokenAddress(USDC, f.publicKey);
   const p0: any = parsePortfolio(Buffer.from((await conn.getAccountInfo(PF))!.data));
   console.log(`prize-3 portfolio: capital $${Number(p0.capital) / 1e6}, open legs ${p0.legs.filter((l: any) => l.rawBasis > 0n).length}`);
@@ -29,4 +32,4 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
   await sleep(2500);
   const w2 = (await getAccount(conn, tok, "confirmed")).amount;
   console.log(`${w1 - w2 === AMT ? "OK  " : "FAIL"} re-deposited $0.01 into the open-leg portfolio ${s2.slice(0, 12)}`);
-})().catch(e => { console.error("ERR", String(e).replace(/api-key=[^ "&]*/g, "***").slice(0, 400)); process.exit(1); });
+})().catch(e => { console.error("ERR", maskSecrets(e).slice(0, 400)); process.exit(1); });

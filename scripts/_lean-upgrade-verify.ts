@@ -1,5 +1,6 @@
 /** READ-ONLY: compare the on-chain program bytes of a program id with a local .so (sha256 of the first len(.so)
  *  bytes of ProgramData; the rest must be zero padding).  npx tsx scripts/_lean-upgrade-verify.ts <programId> <file.so> [rpcUrl=devnet helius] */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { createHash } from "crypto";
 import * as fs from "fs";
@@ -15,4 +16,4 @@ const conn = new Connection(`https://${cluster}.helius-rpc.com/?api-key=${key}`,
   const same = sha(body.subarray(0, so.length)) === sha(so) && body.subarray(so.length).every((x) => x === 0);
   console.log(`${cluster} ${id.toBase58()}: on-chain sha256(first ${so.length} B) ${sha(body.subarray(0, so.length)).slice(0, 16)}… vs file ${sha(so).slice(0, 16)}… => ${same ? "IDENTICAL (+ zero padding)" : "DIFFERENT"}; last deploy slot ${pd!.data.readBigUInt64LE(4)}; max len ${body.length}`);
   process.exit(same ? 0 : 1);
-})().catch((e) => { console.error(String(e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 300)); process.exit(1); });
+})().catch((e) => { console.error(maskSecrets(e).slice(0, 300)); process.exit(1); });

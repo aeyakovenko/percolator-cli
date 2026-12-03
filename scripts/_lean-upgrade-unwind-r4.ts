@@ -9,6 +9,7 @@
  *  portfolio: realize, unbind matcher, withdraw ALL, CloseAccount; 5. burn every insurance receipt; 6. resolve + sweep;
  *  7. accounting: C == the third party's own collateral, I == 0, token supply fully accounted.
  *    OUT_DIR=<mirror dir> npx -y tsx scripts/_lean-upgrade-unwind-r4.ts */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import * as fs from "fs";
@@ -156,7 +157,7 @@ async function main() {
   s = await snapshot(P, DEX, V.vault);
   for (const [k, a] of s.markets) {
     const market = new PublicKey(k);
-    if (a.statusName === "Active" && a.insurance > 0n && a.totalInsShares === 0n) await windDown(market, mname(k)).catch((e) => note(`StartWindDown ${mname(k)}: ${String(e).slice(0, 80)}`));
+    if (a.statusName === "Active" && a.insurance > 0n && a.totalInsShares === 0n) await windDown(market, mname(k)).catch((e) => note(`StartWindDown ${mname(k)}: ${maskSecrets(e).slice(0, 80)}`));
     const b = await mkt(market);
     if (b.statusName === "WindDown") { let r = await sim([resolveMarket(P, { dex: DEX, market })]); for (let i = 0; i < 30 && !r.ok; i++) { await sleep(1500); r = await sim([resolveMarket(P, { dex: DEX, market })]); } if (r.ok) await send([resolveMarket(P, { dex: DEX, market })]); else note(`ResolveMarket ${mname(k)}: ${r.name}`); }
   }

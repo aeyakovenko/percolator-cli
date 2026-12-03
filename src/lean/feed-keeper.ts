@@ -17,6 +17,7 @@ import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction } fro
 import { customFeedWrite, oracleAmmQuoteIx, refreshLeg } from "./instructions.js";
 import { clampFeedToMark } from "./parsers.js";
 import { FeedOff, MAGIC, TRADE_MODE } from "./constants.js";
+import { errText, maskSecrets } from "./mask.js";
 
 export const DEFAULT_FEED_MOVE_BPS = 3;
 export const DEFAULT_FEED_HEARTBEAT_FRACTION = 0.7;
@@ -35,7 +36,12 @@ export const FEED_BOOK_REFRESH_CU_LIMIT = 60_000;
 export const DEFAULT_FEED_MAX_MOVES_PER_HOUR = 900;
 
 export type FeedWriteReason = "move" | "heartbeat";
-export interface FeedDecision { write: boolean; reason: FeedWriteReason | "fresh" | "no-target"; gapBps: number; heartbeatAtSlots: bigint }
+export interface FeedDecision {
+  write: boolean; reason: FeedWriteReason | "fresh" | "no-target"; gapBps: number; heartbeatAtSlots: bigint;
+  /** the feed's age has reached the heartbeat point — true also when `reason` is "move" (both are due at once): the
+   *  LIVENESS write is then owed whatever becomes of the move (see FeedWriter.gate) */
+  heartbeatDue: boolean;
+}
 
 /** Pure decision: should the feed be rewritten now? `target` = the (already clamped) price that would be written, or null. */
 export function decideFeedWrite(i: {
@@ -45,13 +51,14 @@ export function decideFeedWrite(i: {
   if (!(moveBps > 0) || !(hb > 0 && hb < 1)) throw new RangeError("decideFeedWrite: moveBps must be > 0 and heartbeatFraction in (0, 1)");
   // floor (not ceil): never LATER than the configured fraction; at least 1 slot
   const hbAt = BigInt(Math.max(1, Math.floor(Number(i.maxFeedAge) * hb)));
-  if (i.target === null) return { write: false, reason: "no-target", gapBps: NaN, heartbeatAtSlots: hbAt };
+  const heartbeatDue = i.feedAgeSlots >= hbAt;
+  if (i.target === null) return { write: false, reason: "no-target", gapBps: NaN, heartbeatAtSlots: hbAt, heartbeatDue };
   const gap = i.target > i.feedPrice ? i.target - i.feedPrice : i.feedPrice - i.target;
   const gapBps = i.feedPrice > 0n ? Number((gap * 1_000_000n) / i.feedPrice) / 100 : Infinity;
   // integer comparison (no float edge): gap / feed >= moveBps / 1e4
-  if (i.feedPrice === 0n || gap * 1_000_000n >= i.feedPrice * BigInt(Math.round(moveBps * 100))) return { write: true, reason: "move", gapBps, heartbeatAtSlots: hbAt };
-  if (i.feedAgeSlots >= hbAt) return { write: true, reason: "heartbeat", gapBps, heartbeatAtSlots: hbAt };
-  return { write: false, reason: "fresh", gapBps, heartbeatAtSlots: hbAt };
+  if (i.feedPrice === 0n || gap * 1_000_000n >= i.feedPrice * BigInt(Math.round(moveBps * 100))) return { write: true, reason: "move", gapBps, heartbeatAtSlots: hbAt, heartbeatDue };
+  if (heartbeatDue) return { write: true, reason: "heartbeat", gapBps, heartbeatAtSlots: hbAt, heartbeatDue };
+  return { write: false, reason: "fresh", gapBps, heartbeatAtSlots: hbAt, heartbeatDue };
 }
 
 /** Replay a price series through the decision rule: how many feed writes would it cost? (slotMs = 400 on mainnet) */
@@ -176,7 +183,9 @@ export class FeedWriter {
   }
   private watching = false;
   constructor(private readonly o: FeedWriterOptions) {
-    this.log = o.log ?? (() => undefined);
+    // every line goes through the shared mask: RPC errors embed the keyed endpoint URL, HTTP errors a Bearer token
+    const sink = o.log ?? (() => undefined);
+    this.log = (l) => sink(maskSecrets(l));
     this.now = o.now ?? Date.now;
     this.stats.startedMs = this.now();
   }
@@ -210,7 +219,12 @@ export class FeedWriter {
     const est = m.slot + BigInt(Math.floor((nowMs - m.atMs) / (this.o.slotMs ?? 450)));
     return est > m.slot + 2n ? est - 2n : m.slot;
   }
-  /** Apply the trigger, the budget and the brake to a raw decision. Returns the reason to write, or null. */
+  /**
+   * Apply the trigger, the budget and the brake to a raw decision. Returns the reason to write, or null.
+   * The MOVE budget and the brake only ever refuse the MOVE: when the heartbeat is due as well (d.heartbeatDue — a gap
+   * that stays open while moves are off would otherwise label every decision "move" until the feed expired), the write
+   * goes out as a HEARTBEAT: counted, charged and logged as one, and it does not use up a move slot.
+   */
   private gate(d: FeedDecision, nowMs: number, t: { moveBps: number; exhausted: boolean }): FeedWriteReason | null {
     if (!d.write) return null;
     const reason = d.reason as FeedWriteReason;
@@ -218,7 +232,7 @@ export class FeedWriter {
       if (t.exhausted) {
         this.stats.budgetSkips++;
         if (!this.budgetOff) { this.budgetOff = true; this.log(`ALARM feed: budget exhausted -> MOVE writes are OFF (gap ${d.gapBps.toFixed(2)} bps not written); heartbeats continue, the quote may be stale`); }
-        return null;
+        return d.heartbeatDue ? "heartbeat" : null;
       }
       if (this.budgetOff) { this.budgetOff = false; this.log("feed: budget is back, move writes resume"); }
       const cap = this.o.maxMovesPerHour ?? DEFAULT_FEED_MAX_MOVES_PER_HOUR;
@@ -226,7 +240,7 @@ export class FeedWriter {
       if (this.moveTimes.length >= cap) {
         this.stats.braked++;
         if (!this.braking) { this.braking = true; this.log(`ALARM feed BRAKE: ${this.moveTimes.length} move writes in the last hour >= ${cap}; only heartbeat writes until the window clears`); }
-        return null;
+        return d.heartbeatDue ? "heartbeat" : null;
       }
       if (this.braking) { this.braking = false; this.log("feed brake released"); }
       this.moveTimes.push(nowMs);
@@ -262,7 +276,7 @@ export class FeedWriter {
       const raw = i.spot ?? i.hold;
       const target = raw === null ? null : clampFeedToMark(raw, i.mark, i.maxMoveBps, this.o.floorBps);
       const t = this.trigger();
-      const d = decideFeedWrite({ target, feedPrice, feedAgeSlots: age, maxFeedAge: this.o.maxFeedAge, moveBps: t.moveBps, heartbeatFraction: this.o.heartbeatFraction });
+      let d = decideFeedWrite({ target, feedPrice, feedAgeSlots: age, maxFeedAge: this.o.maxFeedAge, moveBps: t.moveBps, heartbeatFraction: this.o.heartbeatFraction });
       if (d.reason === "no-target") {
         this.stats.skippedNoTarget++;
         if (!this.noTargetLogged) { this.noTargetLogged = true; this.log(`WARNING feed: no trusted spot and no hold -> NOT writing the AMM feed (age ${age}/${this.o.maxFeedAge}); it will expire and the AMM fails closed`); }
@@ -277,6 +291,7 @@ export class FeedWriter {
       const nowMs = this.now();
       const reason = this.gate(d, nowMs, t);
       if (reason === null) return { ...d, write: false };
+      d = { ...d, reason };                                    // a refused move whose heartbeat is due goes out as the heartbeat
       if (!this.o.live) { this.bump(reason, 0); this.log(`DRY feed ${reason}: ${fmt(feedPrice)}->${fmt(target!)} gap ${d.gapBps.toFixed(2)} bps age ${age}/${this.o.maxFeedAge}`); return d; }
       this.busy = true;
       try {
@@ -288,11 +303,11 @@ export class FeedWriter {
         this.log(`feed ${reason}: ${fmt(feedPrice)}->${fmt(target!)} gap ${d.gapBps.toFixed(2)} bps age ${age}/${this.o.maxFeedAge} ${sig.slice(0, 12)}…`);
       } catch (e) {
         this.stats.failures++; this.stats.consecutiveFailures++;
-        this.log(`ERROR feed write failed: ${String((e as Error)?.message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 160)}`);
+        this.log(`ERROR feed write failed: ${errText(e).slice(0, 160)}`);
       } finally { this.busy = false; this.drainQueued(); }
       return d;
     } catch (e) {
-      this.log(`ERROR feed tick: ${String((e as Error)?.message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 160)}`);
+      this.log(`ERROR feed tick: ${errText(e).slice(0, 160)}`);
       return null;
     }
   }
@@ -353,6 +368,7 @@ export class FeedWriter {
       if (!d.write) return d;
       const reason = guard ? "move" as FeedWriteReason : this.gate(d, nowMs, t);   // a guard write is never refused by the budget or the brake
       if (reason === null) return { ...d, write: false };
+      d = { ...d, reason };
       if (guard) { this.stats.guardWrites++; this.log(conf > 0n ? `ALARM feed GUARD: unconfirmed price ${fmt(target)} written with a +/-${fmt(conf)} confidence band (the quote widens by it on both sides)` : `feed guard cleared: price ${fmt(target)} is confirmed again, confidence band removed`); }
       if (!this.o.live) { this.bump(reason, 0); this.stats.fastWrites++; this.feedState = { price: target, pubSlot: slot, seq: ++this.seq, wroteMs: this.now(), conf }; this.log(`DRY feed ${reason} (fast): ${fmt(f.price)}->${fmt(target)} gap ${d.gapBps.toFixed(2)} bps age ~${age}/${this.o.maxFeedAge}`); return d; }
       this.busy = true;
@@ -368,11 +384,11 @@ export class FeedWriter {
         this.log(`feed ${reason} (fast): ${fmt(f.price)}->${fmt(target)} gap ${d.gapBps.toFixed(2)} bps age ~${age}/${this.o.maxFeedAge} trig ${t.moveBps.toFixed(2)} sent +${r.sentMs - p.recvMs} ms landed +${landMs - p.recvMs} ms ${r.sig.slice(0, 12)}…`);
       } catch (e) {
         this.stats.failures++; this.stats.consecutiveFailures++;
-        this.log(`ERROR feed write (fast) failed: ${String((e as Error)?.message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 160)}`);
+        this.log(`ERROR feed write (fast) failed: ${errText(e).slice(0, 160)}`);
       } finally { this.busy = false; this.drainQueued(); }
       return d;
     } catch (e) {
-      this.log(`ERROR feed fast path: ${String((e as Error)?.message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 160)}`);
+      this.log(`ERROR feed fast path: ${errText(e).slice(0, 160)}`);
       return null;
     }
   }
@@ -431,7 +447,7 @@ export class FeedWriter {
     catch (e) {
       if (!book) throw e;
       // preflight rejected the booking quote (nothing was sent, nothing paid): send the feed write alone
-      this.bookFailed(String((e as Error)?.message ?? e)); book = false;
+      this.bookFailed(errText(e)); book = false;
       raw = this.build(price, publishSlot, blockhash, false);
       sig = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 });
     }

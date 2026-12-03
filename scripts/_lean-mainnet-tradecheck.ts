@@ -1,4 +1,6 @@
 /** Open-long -> close-long round-trip on the live mainnet program (test mint, real Pyth). */
+import { errText, maskSecrets } from "../src/lean/mask.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import bs58 from "bs58";
@@ -16,7 +18,7 @@ const SOL_FEED = "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b5
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${process.env.HOME}/.config/solana/id.json`, "utf8"))));
 async function send(ixs: TransactionInstruction[], signers: Keypair[] = [], refresh = false) {
   const list = refresh ? (await withLegRefresh(conn, ixs, { percolator: P })).instructions : ixs;
-  for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...list), [funder, ...signers], { commitment: "confirmed" }); } catch (e) { const m = String((e as Error).message ?? e); if (i < 6 && /429|Too Many|rate|block height|timed out/i.test(m)) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue; } throw e; } }
+  for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...list), [funder, ...signers], { commitment: "confirmed" }); } catch (e) { const m = errText(e); if (i < 6 && /429|Too Many|rate|block height|timed out/i.test(m)) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue; } throw e; } }
 }
 async function newAcc(o: PublicKey, s: number) { const kp = Keypair.generate(); const lam = await conn.getMinimumBalanceForRentExemption(s); await send([SystemProgram.createAccount({ fromPubkey: funder.publicKey, newAccountPubkey: kp.publicKey, lamports: lam, space: s, programId: o })], [kp]); return kp.publicKey; }
 const mkt = async (m: PublicKey) => parseMarket(Buffer.from((await conn.getAccountInfo(m))!.data));
@@ -24,6 +26,7 @@ const pfl = async (p: PublicKey) => parsePortfolio(Buffer.from((await conn.getAc
 async function feed() { const r = await conn.getProgramAccounts(RECEIVER, { commitment: "confirmed", filters: [{ memcmp: { offset: 41, bytes: bs58.encode(Buffer.from(SOL_FEED, "hex")) } }] }); let b: any = null; const now = Math.floor(Date.now() / 1000); for (const { pubkey, account } of r) { const d = account.data; if (d.length < 134 || d[40] !== 1) continue; const pr = d.readBigInt64LE(73), ex = d.readInt32LE(89), age = now - Number(d.readBigInt64LE(93)); if (pr <= 0n) continue; const sh = ex + 6; const e6 = sh >= 0 ? pr * 10n ** BigInt(sh) : pr / 10n ** BigInt(-sh); if (!b || age < b.age) b = { addr: pubkey, e6, age }; } return b; }
 
 async function main() {
+  await assertMainnet(conn);
   const f = await feed();
   const mint = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
@@ -65,4 +68,4 @@ async function main() {
   console.log(okRound ? "✅ open-long -> close-long round-trip WORKS on mainnet (OI 3->0, position flat, conservation holds)" : "❌ FAILED: " + (inv.ok ? "" : inv.problems.join("; ")));
   process.exit(okRound ? 0 : 1);
 }
-main().catch(e => { console.error(String(e).slice(0, 500)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 500)); process.exit(1); });

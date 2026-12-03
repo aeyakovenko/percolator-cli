@@ -50,6 +50,7 @@
  *  Env:    LEAN_MANIFEST (lean-mainnet-r4.json), FUNDER_KEYPAIR (~/.config/solana/id.json: admin of everything + upgrade
  *          authority + payer), STAGING (/home/ubuntu/build-tree/staging/e3e534d), SOLANA_CLI (~/.local/agave-latest/bin/solana),
  *          ZERO (market,adapter,amm,dex), CONFIRM_MAINNET=yes. */
+import { errText } from "../src/lean/mask.js";
 import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { spawnSync } from "child_process";
 import { createHash } from "crypto";
@@ -209,7 +210,7 @@ async function pythReading(sl: { feedAccount: PublicKey; maxFeedAge: bigint; fee
   const r = await conn.getAccountInfoAndContext(sl.feedAccount, "confirmed");
   if (!r.value) return null;
   try { return { ...readOracleFeed(1, Buffer.from(r.value.data), sl.maxFeedAge, { slot: BigInt(r.context.slot), unixTs: BigInt(Math.floor(Date.now() / 1000)) }, { feedId: sl.feedId }), slot: BigInt(r.context.slot), err: null as string | null }; }
-  catch (e) { return { price: 0n, conf: 0n, slot: BigInt(r.context.slot), err: String((e as Error).message) }; }
+  catch (e) { return { price: 0n, conf: 0n, slot: BigInt(r.context.slot), err: errText(e) }; }
 }
 
 async function ammPyth() {
@@ -300,7 +301,7 @@ async function verify() {
           const r = await conn.simulateTransaction(tx, undefined, [CTX]);
           if (r.value.err) { okAll = false; last = JSON.stringify(r.value.err); break; }
           const got = parseOracleAmmCtx(Buffer.from(r.value.accounts![0]!.data[0], "base64")).lastQuote.execPrice;
-          let want = 0n; try { want = oracleAmmQuote(ctxNow, lpP, { ...offer, feed, slot: BigInt(r.context.slot), rev: "e3e534d" }).execPrice; } catch (e) { last = String((e as Error).message); }
+          let want = 0n; try { want = oracleAmmQuote(ctxNow, lpP, { ...offer, feed, slot: BigInt(r.context.slot), rev: "e3e534d" }).execPrice; } catch (e) { last = errText(e); }
           const ref = buy ? (mkNow.markPrice > feed.price ? mkNow.markPrice : feed.price) : (mkNow.markPrice < feed.price ? mkNow.markPrice : feed.price);
           res.push(`${buy ? "ask" : "bid"} $${(Number(got) / 1e6).toFixed(6)} = ${(Number(buy ? got - ref : ref - got) / Number(ref) * 1e4).toFixed(2)} bps ${buy ? "above max" : "below min"}(mark $${(Number(mkNow.markPrice) / 1e6).toFixed(4)}, Pyth $${(Number(feed.price) / 1e6).toFixed(4)})`);
           if (got !== want) { okAll = false; last = `on-chain ${got} != replica ${want} (a Pyth post / crank landed in between: retrying)`; break; }

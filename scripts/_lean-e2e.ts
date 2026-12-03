@@ -1,5 +1,7 @@
 /** End-to-end normal-case test (161ed3c devnet): all 3 bounty prizes behave + a full wSOL
  *  buy-and-burn reward epoch (StartEpoch -> SubmitBid -> SettleEpoch -> ClaimQuote). */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo, createSyncNativeInstruction, NATIVE_MINT, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
@@ -27,6 +29,7 @@ async function waitSlots(n: number) { const s = await conn.getSlot("confirmed");
 const BTC = 95_000n * POS_SCALE;
 
 async function main() {
+  await assertDevnet(conn);
   const USDC = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, USDC, funder.publicKey, Keypair.generate());
   const fTok = await createAccount(conn, funder, USDC, funder.publicKey, Keypair.generate());
@@ -122,4 +125,4 @@ async function main() {
   console.log("E2E OK: all 3 prizes behave normally, and the wSOL buy-and-burn reward epoch (start->bid->settle->claim) works end to end.");
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 500)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 500)); process.exit(1); });

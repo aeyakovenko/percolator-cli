@@ -1,5 +1,6 @@
 /** Shared helpers for the DEVNET in-place upgrade proof (percolator-lean 887ba02 -> 8774e86).
  *  DEVNET ONLY: refuses any other cluster, and refuses the shared LEAN_DEVNET program ids. */
+import { errText, maskSecrets } from "../src/lean/mask.js";
 import {
   ComputeBudgetProgram, Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction,
   sendAndConfirmTransaction,
@@ -27,7 +28,7 @@ const retryFetch: typeof fetch = async (input: any, init?: any) => {
   }
 };
 export const conn = new Connection(RPC, { commitment: "confirmed", fetch: retryFetch as any, disableRetryOnRateLimit: true });
-export const mask = (s: string) => s.replace(/api-key=[^&"'\s]+/g, "api-key=***");
+export const mask = maskSecrets;
 export const kpFile = (p: string) => Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(p, "utf8"))));
 export const funder = kpFile(`${HOME}/.config/solana/id.json`);
 export const outKp = (name: string) => kpFile(`${OUT_DIR}/${name}-keypair.json`);
@@ -76,7 +77,7 @@ export async function send(ixs: TransactionInstruction[], signers: Keypair[] = [
       }
       return lastSig;
     } catch (e) {
-      const m = String((e as Error).message ?? e);
+      const m = errText(e);
       if (i < 6 && /429|Too Many|block height|Blockhash not found|timed out|fetch failed|ECONNRESET/i.test(m)) { await sleep(1500 * (i + 1)); continue; }
       // RPC read lag: the preflight simulation ran on a node that has not yet seen an account we created one tx ago
       // (invalidMagic 100 on a zeroed/absent account, or the token program's InvalidAccountData). Retry twice.
@@ -102,7 +103,7 @@ export async function sim(ixs: TransactionInstruction[]): Promise<SimResult> {
       }
       return { ok: false, code: JSON.stringify(r.err), name: JSON.stringify(r.err), cu, ixIndex: ie ? ie[0] - 1 : null, logs: r.logs ?? [] };
     } catch (e) {
-      const m = String((e as Error).message ?? e);
+      const m = errText(e);
       if (i < 6 && /429|Too Many|fetch failed|ECONNRESET|timed out/i.test(m)) { await sleep(1500 * (i + 1)); continue; }
       throw new Error(mask(m));
     }

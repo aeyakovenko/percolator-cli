@@ -40,6 +40,7 @@ keeper_totals() { grep -h "final:\|ALARM\|ERROR" "$OUT_DIR"/tight-x217-$TAG-keep
 # the mainnet command, against the mirror: program id given as an ADDRESS (not a keypair), upgrade authority = the funder, --use-rpc
 deploy_matcher() {
   local so="$1" rpc id
+  { set +x; } 2>/dev/null   # xtrace off: the keyed URL is in the assignment and on the deploy command line below
   rpc="https://devnet.helius-rpc.com/?api-key=$(tr -d ' \n' < "$HOME/.helius")"
   id="$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).ammVault.matcherProgram)' "$OUT_DIR/manifest.json")"
   [ "$("$HOME/.local/agave-latest/bin/solana" genesis-hash -u "$rpc" 2>/dev/null)" = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG" ] || { echo "refusing: RPC is not devnet" >&2; return 1; }

@@ -1,3 +1,4 @@
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import * as fs from "fs";
 import { LEAN_DEVNET, PORTFOLIO_SIZE, DexOff, PflOff, assertDevnet, parseDex, initPortfolio, depositCollateral } from "../src/lean/index.js";
@@ -28,4 +29,4 @@ async function main(){
   console.log(`=> invariant V==SPL now broken by ${u64(dB,DexOff.vaultBalance)-vaultBal0}; phantom capital is withdrawable as real tokens.`);
   process.exit(0);
 }
-main().catch(e=>{console.error(e);process.exit(1);});
+main().catch(e=>{console.error(maskSecrets((e as Error)?.stack ?? e));process.exit(1);});

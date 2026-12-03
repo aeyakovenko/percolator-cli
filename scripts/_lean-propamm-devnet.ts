@@ -19,6 +19,7 @@
  *     market/portfolio read in ONE getMultipleAccountsInfo call (same slot).
  * Refuses to run against anything but devnet.
  */
+import { maskSecrets } from "../src/lean/mask.js";
 import {
   ComputeBudgetProgram, Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction,
   sendAndConfirmTransaction,
@@ -40,7 +41,7 @@ const conn = new Connection(RPC, "confirmed");
 const P = new PublicKey(process.env.LEAN_PROG ?? LEAN_DEVNET.percolator.toBase58()), M = new PublicKey(process.env.LEAN_MATCHER ?? LEAN_DEVNET.matcher.toBase58());
 const ORACLE_ADAPTER = new PublicKey(process.env.LEAN_ORACLE_ADAPTER ?? LEAN_DEVNET.oracleAdapter.toBase58()), REWARD_MODULE = new PublicKey(process.env.LEAN_REWARD_MODULE ?? LEAN_DEVNET.rewardModule.toBase58());
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${process.env.HOME}/.config/solana/id.json`, "utf8"))));
-const mask = (s: string) => s.replace(/api-key=[^&"'\s]+/g, "api-key=***");
+const mask = maskSecrets;
 
 let pass = 0; const fail: string[] = [];
 const ok = (c: boolean, m: string) => { if (c) { pass++; console.log(`  ✓ ${m}`); } else { fail.push(m); console.log(`  ✗ ${m}`); } };

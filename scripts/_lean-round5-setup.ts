@@ -23,6 +23,7 @@
  *
  * DEVNET ONLY (genesis-hash guard). The funder = ~/.config/solana/id.json (devnet SOL).
  */
+import { writeSecretFile } from "../src/lean/secret-file.js";
 import {
   ComputeBudgetProgram, Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction,
 } from "@solana/web3.js";
@@ -103,7 +104,7 @@ interface Manifest {
 }
 const manifestPath = path.join(OUT_DIR, "manifest.json");
 const keyPath = (name: string) => path.join(OUT_DIR, `${name}.json`);
-const writeKey = (name: string, kp: Keypair) => fs.writeFileSync(keyPath(name), JSON.stringify([...kp.secretKey]), { mode: 0o600 });
+const writeKey = (name: string, kp: Keypair) => writeSecretFile(keyPath(name), JSON.stringify([...kp.secretKey]));
 const loadKey = (name: string) => Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(keyPath(name), "utf8"))));
 
 async function existingLiveMarket(): Promise<Manifest | null> {

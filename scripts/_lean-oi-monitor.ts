@@ -19,6 +19,7 @@
  *  not on feed age or pot growth. LEAN_MONITOR_EXTRAS=0 turns the extra fields off.
  *  Env: LEAN_MANIFEST (default lean-mainnet-r4.json), LEAN_RPC_URL (default mainnet Helius),
  *  LEAN_MARKET_SIZE (default manifest.marketSize ?? 416; use 400 for the round-3 layout), LEAN_POLL_MS (30000). */
+import { errText } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import { MARKET_SIZE } from "../src/lean/constants.js";
@@ -74,7 +75,7 @@ async function tick() {
     // extras: AMM pause or parameter change, a feed crossing stale <-> fresh, a new reward epoch.
     const s = MULTI ? decodeBountySnapshot(PROGRAM, M_SPECS, P_SPECS, infos, { ...X_SPEC, slot: context.slot }) : decodePrizeSnapshot(PROGRAM, infos, MKT_SIZE);
     if (s.key !== last) { console.log(`${t()} ${last === "" && s.problems.length === 0 ? "[baseline] " : "[CHANGE] "}${s.line}`); last = s.key; }
-  } catch (e) { errStreak++; if (errStreak >= 4) console.log(`${t()} poll error x${errStreak} (persistent): ${String((e as Error).message ?? e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 70)}`); } // ignore transient single hiccups
+  } catch (e) { errStreak++; if (errStreak >= 4) console.log(`${t()} poll error x${errStreak} (persistent): ${errText(e).slice(0, 70)}`); } // ignore transient single hiccups
 }
 const ONCE = process.argv.includes("--once");   // print one snapshot line and exit (smoke / cron use)
 (async () => { for (;;) { await tick(); if (ONCE) process.exit(last === "" ? 1 : 0); await new Promise(r => setTimeout(r, POLL_MS)); } })();

@@ -78,14 +78,23 @@ export function bucketFromHistory(minutes: MinuteSpend, nowMs: number, c: Budget
   const capacity = c.budgetLamports * c.burstFrac;
   const perMinute = (c.budgetLamports - capacity) / (DAY_MS / MINUTE_MS);
   const nowMin = Math.floor(nowMs / MINUTE_MS);
-  const keys = Object.keys(minutes).map(Number).filter((k) => Number.isFinite(k) && k <= nowMin && k > nowMin - KEEP_MINUTES).sort((a, b) => a - b);
+  // A minute AHEAD of this reader's clock (a keeper whose clock runs fast, or a charge made just after `nowMs` was read)
+  // is money that was already spent: it is folded into the current minute — counted now, never dropped.
+  const byMin = new Map<number, number>();
+  for (const [key, val] of Object.entries(minutes)) {
+    const raw = Number(key), v = Number(val);
+    if (!Number.isFinite(raw) || !Number.isFinite(v)) continue;
+    const k = Math.min(Math.floor(raw), nowMin);
+    if (k > nowMin - KEEP_MINUTES) byMin.set(k, (byMin.get(k) ?? 0) + v);
+  }
+  const keys = [...byMin.keys()].sort((a, b) => a - b);
   let tokens = capacity, spent24h = 0, spentLastHour = 0;
   if (keys.length) {
     let prev = keys[0];
     for (const k of keys) {
       tokens = Math.min(capacity, tokens + perMinute * (k - prev));
       prev = k;
-      const v = minutes[String(k)] ?? 0;
+      const v = byMin.get(k) ?? 0;
       tokens -= v;
       if (k > nowMin - 1440) spent24h += v;
       if (k > nowMin - 60) spentLastHour += v;

@@ -1,6 +1,8 @@
 /** Round-2 exploit repro: a cross-margin portfolio with a leg on an HONEST market (seeded insurance)
  *  and a leg on an ATTACKER-oracle market. Crash the attacker market to blow up the shared portfolio;
  *  the honest market's insurance must NEVER be drawn (isolation). Prints BLOCKED (fixed) or DRAINED (bug). */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -22,6 +24,7 @@ const P6 = (n: bigint) => Number(n) / 1e6;
 const params = (init: bigint): MarketParams => ({ initPrice: init, exitWindow: 10n, maxStaleness: 9000n, warmupSlots: 0n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 0n, maxMoveBps: 100n, maxInsDrawBps: 2500n, maxOi: 1_000_000n * POS_SCALE, minMm: 0n });
 
 async function main() {
+  await assertDevnet(conn);
   const mint = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
   const fTok = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
@@ -62,7 +65,7 @@ async function main() {
     // a full 1% step needs dt >= 2 slots (dt == 1 is half-paced -> oracleClamp 104): retry instead of giving up, so the
     // crash really reaches the attacker's liquidation / bankruptcy zone.
     let pushed = false, pushErr = "";
-    for (let t = 0; t < 4 && !pushed; t++) { try { await send([updateOracle(P, { market: A, oracleAuth: oA.publicKey, price: priceA })], [oA]); pushed = true; } catch (e) { pushErr = String(e).replace(/api-key=[^&\s"]+/g, "api-key=***").replace(/\s+/g, " ").slice(0, 200); await waitSlot(); await waitSlot(); } }
+    for (let t = 0; t < 4 && !pushed; t++) { try { await send([updateOracle(P, { market: A, oracleAuth: oA.publicKey, price: priceA })], [oA]); pushed = true; } catch (e) { pushErr = maskSecrets(e).replace(/\s+/g, " ").slice(0, 200); await waitSlot(); await waitSlot(); } }
     if (!pushed) { console.log(`   oracle push to $${P6(priceA)} rejected: ${pushErr}`); break; }
     await send([refreshLeg(P, { dex, market: A, portfolio: pAtk })]).catch(() => {});
     await send([refreshLeg(P, { dex, market: H, portfolio: pAtk })]).catch(() => {});
@@ -98,4 +101,4 @@ async function main() {
   console.log("BLOCKED ✅ — honest market's insurance untouched through the cross-margin attack (isolation holds). Fixed.");
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 400)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 400)); process.exit(1); });

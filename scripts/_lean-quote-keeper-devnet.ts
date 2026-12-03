@@ -15,6 +15,7 @@
  *    (e) oracle key as fee payer -> 5000 lamports/push    (d) admin StartWindDown -> keeper idles
  *  Also: no push stamps lastRampSlot, conservation V == SPL (DEX + vault read in ONE getMultipleAccountsInfo).
  *  Run: LEAN_RPC_URL=<devnet rpc> npx tsx scripts/_lean-quote-keeper-devnet.ts */
+import { writeSecretFile } from "../src/lean/secret-file.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -259,7 +260,7 @@ async function main() {
   if (keepDir) {
     fs.mkdirSync(keepDir, { recursive: true });
     fs.writeFileSync(`${keepDir}/manifest.json`, JSON.stringify({ network: "devnet", percolator: P.toBase58(), dex: dex.toBase58(), market: mkt.toBase58(), oracleAuth: oracle.publicKey.toBase58() }, null, 2));
-    fs.writeFileSync(`${keepDir}/oracle.json`, JSON.stringify([...oracle.secretKey]), { mode: 0o600 });
+    writeSecretFile(`${keepDir}/oracle.json`, JSON.stringify([...oracle.secretKey]));
     say(`\n(d) skipped: market left Active, manifest written to ${keepDir}/manifest.json`);
   } else {
     // ---- (d) WindDown: the keeper must go idle (UpdateOracle only works while Active)

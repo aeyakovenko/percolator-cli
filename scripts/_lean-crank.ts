@@ -1,4 +1,5 @@
 /** Permissionlessly crank the live bounty market's oracle from the Pyth SOL/USD feed. */
+import { errText, maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import bs58 from "bs58";
 import * as fs from "fs";
@@ -21,7 +22,7 @@ async function freshFeed() {
   return b;
 }
 async function send(ix: TransactionInstruction) {
-  for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(ix), [funder], { commitment: "confirmed" }); } catch (e) { const m = String((e as Error).message ?? e); if (i < 6 && /429|Too Many|rate|block height|timed out/i.test(m)) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue; } throw e; } }
+  for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(ix), [funder], { commitment: "confirmed" }); } catch (e) { const m = errText(e); if (i < 6 && /429|Too Many|rate|block height|timed out/i.test(m)) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue; } throw e; } }
 }
 const mark = async () => (await parseMarket(Buffer.from((await conn.getAccountInfo(MARKET))!.data))).markPrice;
 
@@ -44,10 +45,10 @@ async function main() {
   console.log(`feed ${f.addr.toBase58()} = $${u(f.e6)} (age ${f.age}s) | mark before = $${u(await mark())}`);
   for (let i = 0; i < rounds; i++) {
     try { const sig = await send(adapterCrank(O, { cfg: CFG, market: MARKET, feed: f.addr, percolator: P })); console.log(`crank ${i + 1}: mark=$${u(await mark())}  (${sig.slice(0, 12)}…)`); }
-    catch (e) { console.log(`crank ${i + 1} skipped: ${String((e as Error).message ?? e).slice(0, 90)}`); break; }
+    catch (e) { console.log(`crank ${i + 1} skipped: ${errText(e).slice(0, 90)}`); break; }
     await new Promise(r => setTimeout(r, 1200));
   }
   console.log(`mark after = $${u(await mark())} (target $${u(f.e6)})`);
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 400)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 400)); process.exit(1); });

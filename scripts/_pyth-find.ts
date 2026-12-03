@@ -1,3 +1,4 @@
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import bs58 from "bs58";
 const conn = new Connection(process.env.SOLANA_RPC_URL!, "confirmed");
@@ -26,4 +27,4 @@ const FEEDS: Record<string, string> = {
     }
   }
   process.exit(0);
-})().catch((e) => { console.error(String(e).slice(0, 300)); process.exit(1); });
+})().catch((e) => { console.error(maskSecrets(e).slice(0, 300)); process.exit(1); });

@@ -2,6 +2,8 @@
  * One-off: swap SOL -> USDC on mainnet via Jupiter, to fund the bounty insurance pot.
  *   SOLANA_RPC_URL=<mainnet> pnpm tsx scripts/_jup-swap.ts <solAmount>
  */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, VersionedTransaction, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 
@@ -15,6 +17,7 @@ const lamports = Math.round(solAmount * 1e9);
 async function jget(url: string) { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r.json(); }
 
 async function main() {
+  await assertMainnet(conn);
   if (!conn.rpcEndpoint.includes("mainnet") && !conn.rpcEndpoint.includes("helius")) throw new Error("mainnet RPC required");
   console.log(`swapping ${solAmount} SOL -> USDC (wallet ${funder.publicKey.toBase58()})`);
   const q: any = await jget(`https://lite-api.jup.ag/swap/v1/quote?inputMint=${SOL}&outputMint=${USDC}&amount=${lamports}&slippageBps=100`);
@@ -37,4 +40,4 @@ async function main() {
   console.log(`DONE sig ${sig} — wallet USDC balance: ${bal}`);
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 500)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 500)); process.exit(1); });

@@ -1,3 +1,5 @@
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -10,6 +12,7 @@ async function newAcc(o:PublicKey,sz:number){const kp=Keypair.generate();const l
 const rc=async(k:PublicKey)=>{const i=await conn.getAccountInfo(k);return i?parseInsReceipt(Buffer.from(i.data)):null;};
 const ms=async(m:PublicKey)=>parseMarket(Buffer.from((await conn.getAccountInfo(m))!.data));
 async function main(){
+  await assertDevnet(conn);
   const mint=await createMint(conn,funder,funder.publicKey,null,6);
   const feeVault=await createAccount(conn,funder,mint,funder.publicKey,Keypair.generate());
   const fTok=await createAccount(conn,funder,mint,funder.publicKey,Keypair.generate());
@@ -36,9 +39,9 @@ async function main(){
     const r=await rc(ra.publicKey); const m=await ms(mkt);
     console.log(`after CloseAccount+DepositIns(1) in 1 tx: receipt shares=${r?.shares}  market totalInsShares=${m.totalInsShares} insurance=${m.insurance}`);
     if(r && r.shares>1n){console.log(`*** INFLATION: receipt shares=${r.shares} > totalInsShares? ${r.shares>m.totalInsShares} ***`);
-      try{await send([withdrawInsurance(P,V,{market:mkt,receipt:ra.publicKey,lp:funder.publicKey,destToken:fTok,burnShares:m.totalInsShares})]);const after=await ms(mkt);console.log(`drained: insurance ${Number(m.insurance)/1e6} -> ${Number(after.insurance)/1e6} USDC`);}catch(e){console.log("drain try:",String(e).slice(0,100));}
+      try{await send([withdrawInsurance(P,V,{market:mkt,receipt:ra.publicKey,lp:funder.publicKey,destToken:fTok,burnShares:m.totalInsShares})]);const after=await ms(mkt);console.log(`drained: insurance ${Number(m.insurance)/1e6} -> ${Number(after.insurance)/1e6} USDC`);}catch(e){console.log("drain try:",maskSecrets(e).slice(0,100));}
     } else console.log("no inflation via this exact path");
-  } catch(e){console.log("close+redeposit failed:",String(e).slice(0,160));}
+  } catch(e){console.log("close+redeposit failed:",maskSecrets(e).slice(0,160));}
   process.exit(0);
 }
-main().catch(e=>{console.error(String(e).slice(0,400));process.exit(1);});
+main().catch(e=>{console.error(maskSecrets(e).slice(0,400));process.exit(1);});

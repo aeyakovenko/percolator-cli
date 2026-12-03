@@ -3,6 +3,8 @@
  *  - with price unchanged and premium ~0, longs pay shorts the base interest (+0.01%/8h) pro-rata to elapsed slots;
  *  - zero-sum (long pays exactly what short receives, +-rounding), conserved;
  *  - external fundE6 injection is rejected while built-in funding is on. */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -19,12 +21,13 @@ let pass = 0; const fail: string[] = [];
 const ok = (c: boolean, m: string) => { if (c) { pass++; console.log(`  ✓ ${m}`); } else { fail.push(m); console.log(`  ✗ ${m}`); } };
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 async function send(ixs: TransactionInstruction[], s: Keypair[] = []) { for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [funder, ...s], { commitment: "confirmed" }); } catch (e) { if (i < 6 && /429|Too Many|block height|timed out/i.test(String(e))) { await sleep(1500 * (i + 1)); continue; } throw e; } } }
-async function rejects(ixs: TransactionInstruction[], s: Keypair[], code: number) { try { await send(ixs, s); return "succeeded"; } catch (e) { const m = String(e); return m.includes(`0x${code.toString(16)}`) ? "ok" : m.slice(0, 90); } }
+async function rejects(ixs: TransactionInstruction[], s: Keypair[], code: number) { try { await send(ixs, s); return "succeeded"; } catch (e) { const m = maskSecrets(e); return m.includes(`0x${code.toString(16)}`) ? "ok" : m.slice(0, 90); } }
 async function newAcc(o: PublicKey, sz: number) { const kp = Keypair.generate(); const lam = await conn.getMinimumBalanceForRentExemption(sz); await send([SystemProgram.createAccount({ fromPubkey: funder.publicKey, newAccountPubkey: kp.publicKey, lamports: lam, space: sz, programId: o })], [kp]); return kp.publicKey; }
 const cap = async (p: PublicKey) => parsePortfolio(Buffer.from((await conn.getAccountInfo(p))!.data)).capital;
 const mktOf = async (m: PublicKey) => parseMarket(Buffer.from((await conn.getAccountInfo(m))!.data));
 
 async function main() {
+  await assertDevnet(conn);
   const mint = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
   const fTok = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
@@ -83,4 +86,4 @@ async function main() {
   console.log(`\n${pass} passed, ${fail.length} failed${fail.length ? "\nFAILURES:\n - " + fail.join("\n - ") : "\nBUILT-IN FUNDING WORKS"}`);
   process.exit(fail.length ? 1 : 0);
 }
-main().catch(e => { console.error(String(e).slice(0, 500)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 500)); process.exit(1); });

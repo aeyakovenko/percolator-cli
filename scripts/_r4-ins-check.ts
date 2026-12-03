@@ -1,5 +1,6 @@
 /** Read-only (simulate only): the round-4 insurance receipt under 55c167f — parse lastDepositBucket, readiness, and
  *  SIMULATE a 1-share owner withdraw with OI > 0 (nothing is sent). */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import { getAssociatedTokenAddress } from "@solana/spl-token";
 import * as fs from "fs";
@@ -19,4 +20,4 @@ const V: VaultAccounts = { dex: DEX, mint: USDC, vault: deriveDexVault(P, DEX)[0
   const tx = new Transaction({ feePayer: f.publicKey, recentBlockhash: (await conn.getLatestBlockhash()).blockhash }).add(ix);
   const sim = await conn.simulateTransaction(tx, [f]);
   console.log(`SIMULATED owner withdraw of 1 share with OI > 0: ${sim.value.err ? "rejected " + JSON.stringify(sim.value.err) : "would succeed (55c167f #117 behaviour)"} — NOT sent`);
-})().catch(e => { console.error("ERR", String(e).replace(/api-key=[^ "&]*/g, "***").slice(0, 300)); process.exit(1); });
+})().catch(e => { console.error("ERR", maskSecrets(e).slice(0, 300)); process.exit(1); });

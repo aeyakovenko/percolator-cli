@@ -1,5 +1,7 @@
 /** Funding-rate correctness: with price UNCHANGED, applying funding moves exactly qty*fundE6 from
  *  one side to the other (longs->shorts when sign=0, shorts->longs when sign=1), zero-sum, conserved. */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -26,6 +28,7 @@ async function conserved(dex: PublicKey, V: VaultAccounts) {
 }
 
 async function main() {
+  await assertDevnet(conn);
   const mint = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
   const fTok = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
@@ -86,4 +89,4 @@ async function main() {
   console.log("FUNDING WORKS: signed, zero-sum, magnitude = qty*fundE6, clamp-bounded, conserved.");
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 400)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 400)); process.exit(1); });

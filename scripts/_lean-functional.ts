@@ -1,5 +1,7 @@
 /** Functional/economic correctness of the perp DEX: long profits when price rises, short loses the
  *  matching amount, PnL magnitude = qty*Δprice, and an underwater position becomes liquidatable. */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -21,6 +23,7 @@ const cap = async (p: PublicKey) => parsePortfolio(Buffer.from((await conn.getAc
 async function waitSlot() { const s = await conn.getSlot("confirmed"); while ((await conn.getSlot("confirmed")) <= s) await sleep(300); }
 
 async function main() {
+  await assertDevnet(conn);
   const mint = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
   const fTok = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
@@ -89,4 +92,4 @@ async function main() {
   console.log("FUNCTIONALLY CORRECT: directional PnL, zero-sum settlement, and margin-based liquidation all behave as a perp DEX should.");
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 400)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 400)); process.exit(1); });

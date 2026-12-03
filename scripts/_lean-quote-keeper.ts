@@ -65,6 +65,7 @@
  *          (scripts/_r4-replay-lib.ts; env REPLAY_T0, REPLAY_FROM_MS, REPLAY_JUMPS): the Pyth stream ticks drive the fast
  *          path, the recorded Coinbase/Kraken REST readings the cross-check. Needs ORACLE_SOURCE=pyth and a market whose
  *          oracleAuth is still the operator key (a replayed tick cannot be posted on-chain). */
+import { errText } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import * as os from "os";
@@ -409,7 +410,7 @@ async function main() {
     // Pyth-only mode: the same periodic stats, fee-payer low-SOL ALARM and ledger flush, without the feed writer
     if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); if (pusher) log(`heartbeat: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`); extraStats(); ledger?.flush(true); }
   };
-  if (pusher && live) await pusher.sweep().catch((e) => log(`WARNING could not sweep the Pyth scratch account: ${String((e as Error)?.message ?? e).slice(0, 160)}`));
+  if (pusher && live) await pusher.sweep().catch((e) => log(`WARNING could not sweep the Pyth scratch account: ${errText(e).slice(0, 160)}`));
   const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, extraInstructions, afterTick, adapter: pusher ?? undefined, config: cfg, log,
     governor, onTx: (t) => spent("mark-oracle", t.sig, t.signatures, t.atMs) });
   const ac = new AbortController();
@@ -424,7 +425,7 @@ async function main() {
     try {
       fs.writeFileSync(`${healthFile}.tmp`, JSON.stringify({ ...h, pid: process.pid, updatedMs: now, live, pushesTotal: keeper.stats.pushesTotal, maxAgeFraction: keeper.stats.maxAgeFraction }));
       fs.renameSync(`${healthFile}.tmp`, healthFile);
-    } catch (e) { log(`WARNING cannot write health file: ${String(e).slice(0, 100)}`); }
+    } catch (e) { log(`WARNING cannot write health file: ${maskSecrets(e).slice(0, 100)}`); }
   };
   let stopping = false;
   const stop = (sig: string) => { if (stopping) return; stopping = true; log(`${sig} received: shutting down`); ac.abort(); };

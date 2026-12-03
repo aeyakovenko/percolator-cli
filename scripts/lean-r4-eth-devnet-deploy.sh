@@ -8,6 +8,8 @@ set -euo pipefail
 NAME="$1"; SO="$2"; MAXLEN="${3:-}"
 OUT_DIR="${OUT_DIR:?set OUT_DIR to a scratch directory (never committed)}"
 mkdir -p "$OUT_DIR"
+# xtrace OFF from here on (`bash -x` / `set -x` would echo the Helius key in the assignment and in every command that carries the URL)
+{ set +x; } 2>/dev/null
 RPC="https://devnet.helius-rpc.com/?api-key=$(tr -d ' \n' < "$HOME/.helius")"
 SOLANA="$HOME/.local/agave-latest/bin/solana"
 KP="$OUT_DIR/$NAME-keypair.json"

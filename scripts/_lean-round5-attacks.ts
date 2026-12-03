@@ -52,7 +52,7 @@ async function waitSlots(n: number) { const s = await conn.getSlot("confirmed");
 async function trySim(ixs: TransactionInstruction[], signers: Keypair[]): Promise<number | string | null> {
   const tx = new Transaction().add(...ixs);
   tx.feePayer = funder.publicKey; tx.recentBlockhash = (await conn.getLatestBlockhash("confirmed")).blockhash;
-  try { tx.sign(funder, ...signers); } catch (e) { return `signer:${String(e).slice(0, 40)}`; }
+  try { tx.sign(funder, ...signers); } catch (e) { return `signer:${maskSecrets(e).slice(0, 40)}`; }
   const r = (await conn.simulateTransaction(tx)).value;
   if (!r.err) return null;
   const ie = (r.err as any)?.InstructionError;
@@ -220,7 +220,7 @@ async function ammSurface() {
       const raw = vault.rawTakerFill({ percolator: P, dex: pr.dex, taker: atk.o.publicKey, takerPortfolio: atk.p, lpPortfolio: pr.lpPfl, ctx: pr.ctx, legs, matcherProgram: wrongProg });
       const c = await trySim([refreshLeg(P, { dex: pr.dex, market: pr.mkt, portfolio: pr.lpPfl }), raw], [atk.o]);
       blocked("amm-vault", "substitute the matcher program id", c, 131);
-    } catch (e) { rec("amm-vault", "substitute the matcher program id", "BLOCKED", `builder refuses: ${String(e).slice(0, 60)}`); }
+    } catch (e) { rec("amm-vault", "substitute the matcher program id", "BLOCKED", `builder refuses: ${maskSecrets(e).slice(0, 60)}`); }
     // substitute a stranger's ctx the LP never bound
     const strangerCtxKp = Keypair.generate();
     const rent = BigInt(await conn.getMinimumBalanceForRentExemption(vault.ctxSize));

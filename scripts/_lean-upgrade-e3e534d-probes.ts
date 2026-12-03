@@ -29,6 +29,8 @@
  *                          how stale the quote an informed taker can hit is, vs the floor
  *    volwatch <seconds>    sample the ctx's per-market vol / flow state every ~4 s (keepers running) -> min / mean / max
  *  Usage: OUT_DIR=<mirror> scripts/lean-r4-eth-devnet-run.sh scripts/_lean-upgrade-e3e534d-probes.ts <mode> [...] */
+import { errText } from "../src/lean/mask.js";
+import { writeSecretFile } from "../src/lean/secret-file.js";
 import { Keypair, PublicKey, Transaction, TransactionInstruction, ComputeBudgetProgram } from "@solana/web3.js";
 import { getAssociatedTokenAddress } from "@solana/spl-token";
 import { createHash } from "crypto";
@@ -304,7 +306,7 @@ async function pythfills() {
     for (const buy of [true, false]) {
       let matched = false, landedOk = 0, why = "";
       for (let attempt = 0; attempt < 6 && !matched; attempt++) {
-        let feed; try { feed = await pythRead(sl); } catch (e) { why = String((e as Error).message).slice(0, 80); await sleep(3000); continue; }
+        let feed; try { feed = await pythRead(sl); } catch (e) { why = errText(e).slice(0, 80); await sleep(3000); continue; }
         const ctx0 = parseOracleAmmCtx((await acct(conn, CTX))!), lp0 = parsePortfolio((await acct(conn, LP))!), mk0 = parseMarket((await acct(conn, MKT(s)))!);
         const inv0 = legOf(lp0, ID(s));
         const ixs = await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: t.TP, taker: t.kp.publicKey, lpPortfolio: LP, matcherProgram: AMM, matcherCtx: CTX, leg: { market: MKT(s), mode: TRADE_MODE.NETTED, takerIsLong: buy, maxQty: qty } });
@@ -313,7 +315,7 @@ async function pythfills() {
         await sleep(1200);
         const got = parseOracleAmmCtx((await acct(conn, CTX))!).lastQuote, inv1 = legOf(parsePortfolio((await acct(conn, LP))!), ID(s));
         landedOk++;
-        let want: ReturnType<typeof oracleAmmQuote> | null = null; try { want = oracleAmmQuote(ctx0, lp0, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: ID(s), maxQty: qty, markPrice: mk0.markPrice, maxMoveBps: mk0.maxMoveBps, feed, slot: landed, rev: "e3e534d" }); } catch (e) { why = String((e as Error).message); }
+        let want: ReturnType<typeof oracleAmmQuote> | null = null; try { want = oracleAmmQuote(ctx0, lp0, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: ID(s), maxQty: qty, markPrice: mk0.markPrice, maxMoveBps: mk0.maxMoveBps, feed, slot: landed, rev: "e3e534d" }); } catch (e) { why = errText(e); }
         const ref = buy ? (mk0.markPrice > feed.price ? mk0.markPrice : feed.price) : (mk0.markPrice < feed.price ? mk0.markPrice : feed.price);
         const bps = Number(buy ? got.execPrice - ref : ref - got.execPrice) / Number(ref) * 1e4;
         console.log(`    ${s} taker ${buy ? "buys" : "sells"} ${qty}: exec $${U(got.execPrice)} (mark $${U(mk0.markPrice)}, Pyth $${U(feed.price)} +/- $${U(feed.conf)}; ${bps.toFixed(2)} bps from the worse of the two; replica $${want ? U(want.execPrice) : "?"}${want ? ` ${want.isReducing ? "reducing" : `increasing, edge ${want.edgeBps} bps`}` : ""}) LP ${inv0} -> ${inv1} ${sig.slice(0, 10)}…`);
@@ -392,7 +394,7 @@ async function pythctx() {
   if (!st) {
     const c = await newAccountIx(conn, O, 1744, AMM), lpA = await newAccountIx(conn, O, PORTFOLIO_SIZE, P);
     const lpOwner = Keypair.generate();
-    fs.writeFileSync(`${OUT}/e3e-pythlp-keypair.json`, JSON.stringify(Array.from(lpOwner.secretKey)), { mode: 0o600 });
+    writeSecretFile(`${OUT}/e3e-pythlp-keypair.json`, JSON.stringify(Array.from(lpOwner.secretKey)));
     const sig = await send([c.ix, oracleAmmInit(AMM, { ctx: c.kp.publicKey, owner: O, percolator: P, ...params, markets: SYMS.map((s) => spec(s, false)) })], [c.kp]);
     await waitFor(conn, c.kp.publicKey, (b) => b.readUInt32LE(0) !== 0, "pyth ctx");
     await send([lpA.ix, initPortfolio(P, { dex: DEX, portfolio: lpA.kp.publicKey, owner: lpOwner.publicKey }), depositCollateral(P, V, { portfolio: lpA.kp.publicKey, depositor: O, sourceToken: fTok, amount: 40n * POS_SCALE }),

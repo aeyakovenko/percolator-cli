@@ -29,6 +29,8 @@
  *       REWARD_BID_LOCK_STALE_MS (default 30 min),
  *       KEEPER_CRASH_AFTER=start|bid|settle (+ KEEPER_CRASH_HARD=1 for SIGKILL) — TEST-ONLY fault injection:
  *       dies right after that tx is confirmed, before the journal is advanced. Inert unless set. */
+import { errText, maskSecrets } from "../src/lean/mask.js";
+import { assertCluster, manifestCluster } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createSyncNativeInstruction, NATIVE_MINT } from "@solana/spl-token";
 import bs58 from "bs58";
@@ -39,7 +41,7 @@ import { rewardStartEpoch, rewardSubmitBid, rewardSettleEpoch, rewardClaimQuote,
 // ---------------------------------------------------------------- config
 const LIVE = process.argv.includes("--live");
 const HOME = process.env.HOME ?? "";
-const mask = (s: string) => s.replace(/api-key=[^&\s"']+/gi, "api-key=***");
+const mask = maskSecrets;
 if (!process.env.SOLANA_RPC_URL) { console.error("[reward-bid] ERR SOLANA_RPC_URL is not set"); process.exit(1); }
 const conn = new Connection(process.env.SOLANA_RPC_URL, "confirmed");
 const m = JSON.parse(fs.readFileSync(process.env.LEAN_MANIFEST ?? "lean-mainnet-r4.json", "utf8"));
@@ -77,7 +79,7 @@ const pkAt = (b: Buffer, o: number) => new PublicKey(b.subarray(o, o + 32));
 async function rpc<T>(f: () => Promise<T>): Promise<T> {
   for (let i = 0; ; i++) {
     try { return await f(); } catch (e) {
-      const s = String((e as Error)?.message ?? e);
+      const s = errText(e);
       if (i < 6 && /429|Too Many|rate|timed? ?out|fetch failed|ECONNRESET|ENOTFOUND|EAI_AGAIN|socket|502|503|504/i.test(s)) { await sleep(1000 * (i + 1)); continue; }
       throw e;
     }
@@ -124,7 +126,7 @@ async function sendTx(what: string, ixs: TransactionInstruction[], signers: Keyp
       if (Date.now() - lastSend > 2500) {
         lastSend = Date.now();
         try { await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }); } catch (e) {
-          const s = String((e as Error)?.message ?? e);
+          const s = errText(e);
           if (/simulation failed|custom program error|InstructionError|insufficient|already in use/i.test(s) && !/already been processed|AlreadyProcessed|Blockhash not found/i.test(s)) {
             // Preflight said it would fail. Make sure an earlier broadcast of this same tx did not land.
             const st0 = (await rpc(() => conn.getSignatureStatuses([sig]))).value[0];
@@ -493,6 +495,7 @@ async function claim(epochPk: PublicKey, receiptPk: PublicKey, usdcAta: PublicKe
 }
 
 async function main() {
+  await assertCluster(conn, manifestCluster(m) ?? "mainnet");
   log(`${LIVE ? "LIVE" : "DRY"} cfg=${CFG.toBase58()} bidder=${bidder.publicKey.toBase58()}`);
   if (!LIVE) { await run(); return; }                          // dry-run: strictly read-only, no lock
   if (!(await acquireLock())) return;

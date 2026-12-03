@@ -9,6 +9,8 @@
  *
  *   SOLANA_RPC_URL=https://api.mainnet-beta.solana.com pnpm tsx scripts/lean-mainnet-verify.ts
  */
+import { errText, maskSecrets } from "../src/lean/mask.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import bs58 from "bs58";
@@ -28,7 +30,7 @@ const SOL_FEED = "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b5
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${process.env.HOME}/.config/solana/id.json`, "utf8"))));
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 async function R<T>(f: () => Promise<T>): Promise<T> {
-  for (let i = 0; ; i++) { try { return await f(); } catch (e) { const m = String((e as Error).message ?? e); if (i < 8 && /429|Too Many Requests|rate|timed out|block height/i.test(m)) { await sleep(1000 * (i + 1)); continue; } throw e; } }
+  for (let i = 0; ; i++) { try { return await f(); } catch (e) { const m = errText(e); if (i < 8 && /429|Too Many Requests|rate|timed out|block height/i.test(m)) { await sleep(1000 * (i + 1)); continue; } throw e; } }
 }
 let pass = 0; const fail: string[] = [];
 const ok = (c: boolean, m: string) => { if (c) { pass++; console.log(`  ✓ ${m}`); } else { fail.push(m); console.log(`  ✗ ${m}`); } };
@@ -53,6 +55,7 @@ async function freshSolFeed() {
 async function inv(dex: PublicKey) { const s = await snapshotDex(conn, P, dex); return checkDexInvariants(s.dex, s.vaultTokenBalance, s.markets.map(m => m.data), s.portfolios.map(p => p.data)); }
 
 async function main() {
+  await assertMainnet(conn);
   if (!conn.rpcEndpoint.includes("mainnet")) throw new Error("this script is mainnet-only");
   console.log(`MAINNET verify — percolator ${P.toBase58()}`);
   const sol0 = await conn.getBalance(funder.publicKey);
@@ -127,4 +130,4 @@ async function main() {
   console.log("VERIFIED on mainnet: create markets, open positions, cross-margin, and build+trade-against your own matcher all work on the live program.");
   process.exit(0);
 }
-main().catch(e => { console.error(e); process.exit(1); });
+main().catch(e => { console.error(maskSecrets((e as Error)?.stack ?? e)); process.exit(1); });

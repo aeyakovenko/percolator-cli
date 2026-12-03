@@ -3,6 +3,9 @@
  *  ~$69 across 3 prizes (insurance / vault / user long). Pushed BTC oracle (operator-cranked, lazy).
  *  Prize portfolios are owned by the funder (id.json) so they are always recoverable.
  *  Writes lean-mainnet-r4.json + saves the oracle keypair BEFORE first use. */
+import { errText, maskSecrets } from "../src/lean/mask.js";
+import { writeSecretFile } from "../src/lean/secret-file.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createAccount, getAssociatedTokenAddress, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
@@ -19,11 +22,12 @@ const WSOL = new PublicKey("So11111111111111111111111111111111111111112");
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${process.env.HOME}/.config/solana/id.json`, "utf8"))));
 const ORACLE_PATH = `${process.env.HOME}/.config/solana/lean-mainnet-r4-oracle.json`;
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
-async function send(ixs: TransactionInstruction[], s: Keypair[] = []) { for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [funder, ...s], { commitment: "confirmed" }); } catch (e) { const m = String((e as Error).message ?? e); if (i < 6 && /429|Too Many|rate|block height|timed out|not found/i.test(m)) { await sleep(2000 * (i + 1)); continue; } throw e; } } }
+async function send(ixs: TransactionInstruction[], s: Keypair[] = []) { for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [funder, ...s], { commitment: "confirmed" }); } catch (e) { const m = errText(e); if (i < 6 && /429|Too Many|rate|block height|timed out|not found/i.test(m)) { await sleep(2000 * (i + 1)); continue; } throw e; } } }
 async function newAcc(o: PublicKey, sz: number) { const kp = Keypair.generate(); const lam = await conn.getMinimumBalanceForRentExemption(sz); await send([SystemProgram.createAccount({ fromPubkey: funder.publicKey, newAccountPubkey: kp.publicKey, lamports: lam, space: sz, programId: o })], [kp]); return kp; }
 const U = (n: bigint) => (Number(n) / 1e6).toFixed(4);
 
 async function main() {
+  await assertMainnet(conn);
   if (fs.existsSync("lean-mainnet-r4.json")) throw new Error("lean-mainnet-r4.json already exists — refusing to create a second round-4 market");
   const r: any = await (await fetch("https://api.coinbase.com/v2/prices/BTC-USD/spot")).json();
   const init = BigInt(Math.round(parseFloat(r.data.amount) * 1e6));
@@ -33,7 +37,7 @@ async function main() {
   if (have < 94n * POS_SCALE) throw new Error(`need >= $94 USDC, have $${U(have)}`);
 
   const oracle = Keypair.generate();
-  fs.writeFileSync(ORACLE_PATH, JSON.stringify(Array.from(oracle.secretKey)), { mode: 0o600 }); // persist BEFORE use
+  writeSecretFile(ORACLE_PATH, JSON.stringify(Array.from(oracle.secretKey))); // persist BEFORE use
 
   const feeVault = await createAccount(conn, funder, USDC, funder.publicKey, Keypair.generate());
   const dex = (await newAcc(P, DEX_SIZE)).publicKey;
@@ -84,4 +88,4 @@ async function main() {
     prizes: { insurance: mkt.toBase58(), vaultPortfolio: pflV.toBase58(), userLong: pflU.toBase58() } }, null, 2) + "\n");
   console.log(`manifest -> lean-mainnet-r4.json; oracle keypair -> ${ORACLE_PATH.replace(process.env.HOME!, "~")}`);
 }
-main().then(() => process.exit(0)).catch(e => { console.error(String(e).slice(0, 600)); process.exit(1); });
+main().then(() => process.exit(0)).catch(e => { console.error(maskSecrets(e).slice(0, 600)); process.exit(1); });

@@ -1,5 +1,7 @@
 /** "Boring" perp order-management: open, scale-in, partial close, full close, realize+withdraw
  *  profit (withdraw MORE than deposited), and flip/slot-reuse (long -> short in the same slot). */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
@@ -24,6 +26,7 @@ async function conserved(dex: PublicKey, V: VaultAccounts) { const d = parseDex(
 const U = (n: bigint) => Number(n) / 1e6;
 
 async function main() {
+  await assertDevnet(conn);
   const mint = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
   const fTok = await createAccount(conn, funder, mint, funder.publicKey, Keypair.generate());
@@ -93,4 +96,4 @@ async function main() {
   console.log("BORING PERP FEATURES WORK: open, scale-in, partial/full close, realize+withdraw profit, flip/reuse — all correct, conserved.");
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 400)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 400)); process.exit(1); });

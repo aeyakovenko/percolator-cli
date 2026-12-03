@@ -1,5 +1,6 @@
 /** Shared helpers for the round-4 ETH expansion (scripts/lean-mainnet-r4-eth.ts and its devnet rehearsal setup).
  *  No secrets are ever printed: keypairs are only loaded, RPC api keys are masked in every error path. */
+import { errText, maskSecrets } from "../src/lean/mask.js";
 import {
   ComputeBudgetProgram, Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction,
 } from "@solana/web3.js";
@@ -11,7 +12,7 @@ import {
 } from "../src/lean/index.js";
 
 export const HOME = process.env.HOME!;
-export const mask = (s: unknown) => String(s).replace(/api-key=[^&"'\s]+/g, "api-key=***");
+export const mask = maskSecrets;
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const loadKp = (p: string) => Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(p, "utf8"))));
 /** micro-USDC -> "12.345678" */
@@ -52,7 +53,7 @@ export class Checks {
 
 // ------------------------------------------------------------------ transactions
 export function customCode(e: unknown): number | null {
-  const s = String((e as Error)?.message ?? e);
+  const s = errText(e);
   const m = /custom program error: 0x([0-9a-fA-F]+)/.exec(s) ?? /"Custom":\s*(\d+)/.exec(s);
   if (!m) return null;
   return m[0].startsWith("custom") ? parseInt(m[1], 16) : Number(m[1]);
@@ -93,7 +94,7 @@ export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionI
       }
     } catch (e) {
       lastErr = e;
-      const t = String((e as Error)?.message ?? e);
+      const t = errText(e);
       if (customCode(e) !== null || /transaction failed|Simulation failed|InstructionError/i.test(t)) throw new Error(mask(t + (((e as any)?.logs ?? []) as string[]).slice(-6).join(" | ")));
       if (!/block height exceeded|blockhash not found/i.test(t)) throw new Error(mask(t));
       await sleep(1500 * (attempt + 1));

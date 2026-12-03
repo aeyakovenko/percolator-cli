@@ -7,6 +7,8 @@
 set -uo pipefail
 SO="$1"; INS117="${2:-no}"
 export OUT_DIR="${OUT_DIR:-$(pwd)/.upgrade-out}"
+# xtrace OFF from here on (`bash -x` / `set -x` would echo the Helius key in the assignment and in every command that carries the URL)
+{ set +x; } 2>/dev/null
 RPC="https://devnet.helius-rpc.com/?api-key=$(tr -d ' \n' < "$HOME/.helius")"
 PROG="$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).percolator)' "$OUT_DIR/manifest.json")"
 grep -q '"cluster": "devnet"' "$OUT_DIR/manifest.json" || { echo "refusing: manifest is not the devnet mirror"; exit 1; }

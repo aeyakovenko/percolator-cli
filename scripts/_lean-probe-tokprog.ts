@@ -4,6 +4,7 @@
  * DepositCollateral / DepositInsurance with tokenProgram = SPL Noop. Nothing that
  * would credit capital is ever sent. Devnet only.
  */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import * as fs from "fs";
 import {
@@ -66,4 +67,4 @@ async function main() {
   }
   process.exit(0);
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => { console.error(maskSecrets((e as Error)?.stack ?? e)); process.exit(1); });

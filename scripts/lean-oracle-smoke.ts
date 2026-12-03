@@ -11,6 +11,7 @@
  *
  *   SOLANA_RPC_URL=<devnet> pnpm tsx scripts/lean-oracle-smoke.ts
  */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import bs58 from "bs58";
@@ -153,4 +154,4 @@ async function main() {
   console.log("CLEAN — native Pyth parse + composite ratio verified on real devnet Pyth data.");
   process.exit(0);
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => { console.error(maskSecrets((e as Error)?.stack ?? e)); process.exit(1); });

@@ -13,6 +13,8 @@
  *    lpwithdraw     the MAIN LP (holding inventory) withdraws $1 of free collateral; V == SPL == sum before / after
  *    cons <tag>     one conservation line
  *  Usage: OUT_DIR=<mirror> scripts/lean-r4-eth-devnet-run.sh scripts/_lean-upgrade-217e27a-probes.ts <mode> */
+import { errText } from "../src/lean/mask.js";
+import { writeSecretFile } from "../src/lean/secret-file.js";
 import { Keypair, PublicKey, Transaction, TransactionInstruction, ComputeBudgetProgram } from "@solana/web3.js";
 import { getAssociatedTokenAddress } from "@solana/spl-token";
 import * as fs from "fs";
@@ -95,7 +97,7 @@ async function fillVs(t: T, ctx: PublicKey, lp: PublicKey, s: Sym, buy: boolean,
   const out: Fill = { matched: false, landed: 0, why: "", line: "" };
   for (let attempt = 0; attempt < (o.attempts ?? 6) && !out.matched; attempt++) {
     const ctx0 = parseOracleAmmCtx((await acct(conn, ctx))!), sl = ctx0.slots.find((x) => x.marketId === ID(s))!;
-    let feed; try { feed = await pythRead(sl); } catch (e) { out.why = String((e as Error).message).slice(0, 80); await sleep(3000); continue; }
+    let feed; try { feed = await pythRead(sl); } catch (e) { out.why = errText(e).slice(0, 80); await sleep(3000); continue; }
     const lp0 = parsePortfolio((await acct(conn, lp))!), mk0 = parseMarket((await acct(conn, MKT(s)))!);
     const inv0 = legOf(lp0, ID(s));
     const reducing = (buy && inv0 > 0n) || (!buy && inv0 < 0n);
@@ -105,7 +107,7 @@ async function fillVs(t: T, ctx: PublicKey, lp: PublicKey, s: Sym, buy: boolean,
     await sleep(1200);
     const got = parseOracleAmmCtx((await acct(conn, ctx))!).lastQuote, inv1 = legOf(parsePortfolio((await acct(conn, lp))!), ID(s));
     out.landed++;
-    let want: ReturnType<typeof oracleAmmQuote> | undefined; try { want = oracleAmmQuote(ctx0, lp0, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: ID(s), maxQty: qty, markPrice: mk0.markPrice, maxMoveBps: mk0.maxMoveBps, feed, slot: landed, rev: REV }); } catch (e) { out.why = `replica: ${String((e as Error).message)}`; }
+    let want: ReturnType<typeof oracleAmmQuote> | undefined; try { want = oracleAmmQuote(ctx0, lp0, { mode: TRADE_MODE.NETTED, takerIsLong: buy, marketId: ID(s), maxQty: qty, markPrice: mk0.markPrice, maxMoveBps: mk0.maxMoveBps, feed, slot: landed, rev: REV }); } catch (e) { out.why = `replica: ${errText(e)}`; }
     const ref = buy ? (mk0.markPrice > feed.price ? mk0.markPrice : feed.price) : (mk0.markPrice < feed.price ? mk0.markPrice : feed.price);
     const bps = Number(buy ? got.execPrice - ref : ref - got.execPrice) / Number(ref) * 1e4;
     out.line = `${s} taker ${buy ? "buys" : "sells"} ${qty}: exec $${U(got.execPrice)} x ${got.fillQty} (mark $${U(mk0.markPrice)}, Pyth $${U(feed.price)} +/- $${U(feed.conf)}; ${bps.toFixed(2)} bps from the worse of the two; ${REV} replica $${want ? U(want.execPrice) : "?"}${want ? ` ${want.isReducing ? "REDUCING" : `INCREASING, edge ${want.edgeBps} bps`}` : ""}) LP ${inv0} -> ${inv1} ${sig.slice(0, 10)}…`;
@@ -128,7 +130,7 @@ async function sideSetup() {
     const markets = [];
     for (const s of SYMS) { const cfg = parseAdapterConfig((await acct(conn, ADPCFG(s)))!), sl = live.slots.find((x) => x.marketId === ID(s))!; markets.push({ marketId: ID(s), feed: cfg.feed, feedType: cfg.feedType, feedId: cfg.feedId, corrGroup: 1, market: MKT(s), adapterCfg: ADPCFG(s), maxInvQty: sl.maxInvQty, maxFillQty: sl.maxFillQty, maxFeedAge: sl.maxFeedAge, maxConfBps: sl.maxConfBps }); }
     const c = await newAccountIx(conn, O, 1744, AMM), lpA = await newAccountIx(conn, O, PORTFOLIO_SIZE, P), lpOwner = Keypair.generate();
-    fs.writeFileSync(SIDE_LP_KEY, JSON.stringify(Array.from(lpOwner.secretKey)), { mode: 0o600 });
+    writeSecretFile(SIDE_LP_KEY, JSON.stringify(Array.from(lpOwner.secretKey)));
     const sig = await send([c.ix, oracleAmmInit(AMM, { ctx: c.kp.publicKey, owner: O, percolator: P, ...params, markets })], [c.kp]);
     await waitFor(conn, c.kp.publicKey, (b) => b.readUInt32LE(0) !== 0, "side ctx");
     await send([lpA.ix, initPortfolio(P, { dex: DEX, portfolio: lpA.kp.publicKey, owner: lpOwner.publicKey }), depositCollateral(P, V, { portfolio: lpA.kp.publicKey, depositor: O, sourceToken: fTok, amount: 40n * POS_SCALE }),

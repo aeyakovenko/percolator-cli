@@ -29,6 +29,7 @@
  *          (run both from the same directory with the same --snapshot, or with none: the default path is next to the manifest)
  *  Env:    LEAN_MANIFEST (lean-mainnet-r4.json), FUNDER_PUBKEY (default: the public key of ~/.config/solana/id.json),
  *          STAGING (/home/ubuntu/build-tree/staging/217e27a), SOLANA_CLI (~/.local/agave-latest/bin/solana) */
+import { errText } from "../src/lean/mask.js";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { createHash } from "crypto";
 import * as fs from "fs";
@@ -82,7 +83,7 @@ async function pythReading(sl: { feedAccount: PublicKey; maxFeedAge: bigint; fee
   const r = await conn.getAccountInfoAndContext(sl.feedAccount, "confirmed");
   if (!r.value) return null;
   try { return { ...readOracleFeed(1, Buffer.from(r.value.data), sl.maxFeedAge, { slot: BigInt(r.context.slot), unixTs: BigInt(Math.floor(Date.now() / 1000)) }, { feedId: sl.feedId }), err: null as string | null }; }
-  catch (e) { return { price: 0n, conf: 0n, err: String((e as Error).message) }; }
+  catch (e) { return { price: 0n, conf: 0n, err: errText(e) }; }
 }
 
 /** simulated direct OracleAmmQuote (free, nothing is sent) on every market, both sides == the replica at `rev` */

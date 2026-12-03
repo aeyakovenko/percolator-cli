@@ -3,6 +3,8 @@
  *  Smoke: a FRESH taker keypair (single signer, the LP never signs) trades NETTED long/short round trips against the vault;
  *  checks fill sizes, LP inventory, LP P&L, the slippage guard, same-slot conservation and that the prizes are untouched.
  *  Re-runnable: if lean-mainnet-r4.json already has `ammVault`, setup is skipped and only the smoke runs.  --live to send. */
+import { errText, maskSecrets } from "../src/lean/mask.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { getAssociatedTokenAddress, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
@@ -30,7 +32,7 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 async function send(ixs: TransactionInstruction[], signers: Keypair[] = []) {
   for (let i = 0; ; i++) {
     try { return await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [funder, ...signers], { commitment: "confirmed" }); }
-    catch (e) { const t = String((e as Error).message ?? e); if (i < 5 && /429|Too Many|rate|block height|timed out|not found/i.test(t)) { await sleep(2000 * (i + 1)); continue; } throw e; }
+    catch (e) { const t = errText(e); if (i < 5 && /429|Too Many|rate|block height|timed out|not found/i.test(t)) { await sleep(2000 * (i + 1)); continue; } throw e; }
   }
 }
 const acct = async (k: PublicKey) => Buffer.from((await conn.getAccountInfo(k, "confirmed"))!.data);
@@ -51,6 +53,7 @@ async function snapshot(tag: string) {
 const lpValue = (p: ReturnType<typeof parsePortfolio>) => p.capital + p.totalLockedMm + p.legs.reduce((a, l) => a + l.posPnl, 0n);
 
 async function main() {
+  await assertMainnet(conn);
   console.log(`${LIVE ? "LIVE" : "DRY"}: round-4 AMM vault on market ${MKT.toBase58().slice(0, 8)}… (LP $${U(LP_FUND)}, halfSpread ${HALF_SPREAD_BPS}bps, maxFill ${Number(MAX_FILL) / 1e6} BTC)`);
   const fTok = await getAssociatedTokenAddress(USDC, funder.publicKey);
   const have = (await getAccount(conn, fTok)).amount;
@@ -103,7 +106,7 @@ async function main() {
 
   // slippage guard: a buy with a limit BELOW the vault's ask must be rejected (130) and cost nothing
   let rej = "no error";
-  try { await trade(true, (await mark()) - 1_000_000n); } catch (e) { rej = String((e as Error).message ?? e); }
+  try { await trade(true, (await mark()) - 1_000_000n); } catch (e) { rej = errText(e); }
   check(/0x82|130/.test(rej), `buy below the ask rejected by the slippage guard (130) — ${rej.slice(0, 60).replace(/\s+/g, " ")}`);
 
   for (const [name, firstBuy] of [["LONG round trip", true], ["SHORT round trip", false]] as const) {
@@ -129,4 +132,4 @@ async function main() {
   console.log(`\nAMM SMOKE: ${ok} ok, ${fails.length} failed`);
   if (fails.length) process.exit(1);
 }
-main().then(() => process.exit(0)).catch(e => { console.error("ERR", String(e).replace(/api-key=[^ "&]*/g, "api-key=***").slice(0, 600)); process.exit(1); });
+main().then(() => process.exit(0)).catch(e => { console.error("ERR", maskSecrets(e).slice(0, 600)); process.exit(1); });

@@ -5,6 +5,7 @@
  *
  *   SOLANA_RPC_URL=<devnet> pnpm tsx scripts/lean-probe-lifecycle.ts
  */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -106,7 +107,7 @@ async function main() {
     const m = parseMarket(Buffer.from((await conn.getAccountInfo(mkt))!.data));
     const maxFund = (m.markPrice * m.maxMoveBps) / 10_000n; // diff(0)+fund <= maxMove*mark
     try { await sendOk([updateOracle(P, { market: mkt, oracleAuth: oracle.publicKey, price: m.markPrice, fundingSign: 0, fundingE6: maxFund })], [oracle]); }
-    catch (e) { console.log(`   funding push ${i} rejected: ${String(e).slice(0, 80)}`); }
+    catch (e) { console.log(`   funding push ${i} rejected: ${maskSecrets(e).slice(0, 80)}`); }
     const r = await inv(dex);
     ok(r.ok, `funding round ${i} conservation${r.ok ? "" : " — " + r.problems.join("; ")}`);
     if (!r.ok) break;
@@ -167,4 +168,4 @@ async function main() {
   if (fail.length) { console.log("FAILURES:\n  " + fail.join("\n  ")); process.exit(1); }
   console.log("CLEAN"); process.exit(0);
 }
-main().catch(e => { console.error(e); process.exit(1); });
+main().catch(e => { console.error(maskSecrets((e as Error)?.stack ?? e)); process.exit(1); });

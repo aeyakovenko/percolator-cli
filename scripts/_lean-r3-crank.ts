@@ -1,6 +1,7 @@
 /** Lazy BTC oracle keeper for the mainnet round-3 bounty. Reads Coinbase BTC/USD and pushes it to
  *  the market's pushed oracle via UpdateOracle — ONLY when the oracle is within 1/3 of its staleness
  *  window of expiring (minimal SOL). 1%-clamped per push (maxMoveBps=100). `lazy` arg = skip if fresh. */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import * as fs from "fs";
 import { updateOracle, parseMarket } from "../src/lean/index.js";
@@ -33,4 +34,4 @@ async function main() {
   const sig = await sendAndConfirmTransaction(conn, new Transaction().add(updateOracle(P, { market: MARKET, oracleAuth: oracle.publicKey, price: push })), [funder, oracle], { commitment: "confirmed" });
   console.log(`cranked BTC: mark $${u(m.markPrice)} -> $${u(push)} (target $${u(target)}, age ${age}) ${sig.slice(0, 12)}…`);
 }
-main().catch(e => { console.error(String(e).slice(0, 200)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 200)); process.exit(1); });

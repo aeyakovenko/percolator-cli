@@ -17,6 +17,7 @@
  *
  * Devnet only (genesis-hash guard). Spends a little devnet SOL.
  */
+import { maskSecrets } from "../src/lean/mask.js";
 import {
   Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction,
   sendAndConfirmTransaction,
@@ -80,7 +81,7 @@ async function attack(label: string, dex: PublicKey, ixs: TransactionInstruction
 
 async function main() {
   await assertDevnet(conn);
-  console.log(`lean-attack — ${P.toBase58()} via ${RPC} (${ROUNDS} fuzz rounds)`);
+  console.log(`lean-attack — ${P.toBase58()} via ${maskSecrets(RPC)} (${ROUNDS} fuzz rounds)`);
   const sol0 = await conn.getBalance(funder.publicKey);
   const newAcc = async (owner: PublicKey, size: number) => {
     const kp = Keypair.generate();
@@ -202,4 +203,4 @@ async function main() {
   console.log("CLEAN — no theft, conservation held throughout.");
   process.exit(0);
 }
-main().catch(e => { console.error(e); process.exit(1); });
+main().catch(e => { console.error(maskSecrets((e as Error)?.stack ?? e)); process.exit(1); });

@@ -1,6 +1,9 @@
 /** MAINNET round-3 bounty (161ed3c, new addresses): BTC/USD market, real USDC collateral, 2bps
  *  trade fee -> wSOL buy-and-burn reward module. ~$69 across 3 prizes (insurance / vault / user long).
  *  Pushed BTC oracle (operator-cranked, lazy). Writes lean-mainnet-r3.json + saves the oracle keypair. */
+import { errText, maskSecrets } from "../src/lean/mask.js";
+import { writeSecretFile } from "../src/lean/secret-file.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createAccount, getAssociatedTokenAddress, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
@@ -17,7 +20,7 @@ const USDC = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 const WSOL = new PublicKey("So11111111111111111111111111111111111111112");
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${process.env.HOME}/.config/solana/id.json`, "utf8"))));
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
-async function send(ixs: TransactionInstruction[], s: Keypair[] = []) { for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [funder, ...s], { commitment: "confirmed" }); } catch (e) { const m = String((e as Error).message ?? e); if (i < 6 && /429|Too Many|rate|block height|timed out|not found/i.test(m)) { await sleep(2000 * (i + 1)); continue; } throw e; } } }
+async function send(ixs: TransactionInstruction[], s: Keypair[] = []) { for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [funder, ...s], { commitment: "confirmed" }); } catch (e) { const m = errText(e); if (i < 6 && /429|Too Many|rate|block height|timed out|not found/i.test(m)) { await sleep(2000 * (i + 1)); continue; } throw e; } } }
 async function newAcc(o: PublicKey, sz: number) { const kp = Keypair.generate(); const lam = await conn.getMinimumBalanceForRentExemption(sz); await send([SystemProgram.createAccount({ fromPubkey: funder.publicKey, newAccountPubkey: kp.publicKey, lamports: lam, space: sz, programId: o })], [kp]); return kp; }
 const U = (n: bigint) => Number(n) / 1e6;
 
@@ -29,6 +32,7 @@ async function btcPrice(): Promise<bigint> {
 }
 
 async function main() {
+  await assertMainnet(conn);
   const init = await btcPrice();
   console.log(`BTC/USD init = $${U(init)}`);
   const fTok = await getAssociatedTokenAddress(USDC, funder.publicKey);
@@ -44,7 +48,7 @@ async function main() {
   const cfg = await newAcc(RM, REWARD_CFG_SIZE);
   const [rewAuth] = deriveRewAuth(RM, cfg.publicKey);
   const oracle = Keypair.generate();
-  fs.writeFileSync(`${process.env.HOME}/.config/solana/lean-mainnet-r3-oracle.json`, JSON.stringify(Array.from(oracle.secretKey)));
+  writeSecretFile(`${process.env.HOME}/.config/solana/lean-mainnet-r3-oracle.json`, JSON.stringify(Array.from(oracle.secretKey)));
 
   const params: MarketParams = { initPrice: init, exitWindow: 10n, maxStaleness: 9000n, warmupSlots: 0n,
     imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxInsDrawBps: 2500n,
@@ -94,4 +98,4 @@ async function main() {
   console.log(`\nmanifest -> lean-mainnet-r3.json; oracle keypair -> ~/.config/solana/lean-mainnet-r3-oracle.json`);
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 500)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 500)); process.exit(1); });

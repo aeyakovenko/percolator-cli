@@ -14,6 +14,7 @@
  *
  *   SOLANA_RPC_URL=<devnet> pnpm tsx scripts/lean-bounty-validate.ts
  */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import bs58 from "bs58";
@@ -159,4 +160,4 @@ async function main() {
   console.log("GO — pot undrainable, all attacks rejected, conservation held. Ready for mainnet (see go-live checklist).");
   process.exit(0);
 }
-main().catch(e => { console.error(e); process.exit(1); });
+main().catch(e => { console.error(maskSecrets((e as Error)?.stack ?? e)); process.exit(1); });

@@ -12,6 +12,8 @@
  *  Writes a manifest + throwaway oracle keypair into OUT_DIR so scripts/_lean-r4-crank.ts and
  *  scripts/_lean-oi-monitor.ts can be pointed at this devnet market (LEAN_MANIFEST / ORACLE_KEYPAIR / LEAN_RPC_URL).
  *  Usage: SOLANA_RPC_URL=<devnet rpc> OUT_DIR=<dir> npx tsx scripts/_lean-clamp-devnet.ts */
+import { maskSecrets } from "../src/lean/mask.js";
+import { writeSecretFile } from "../src/lean/secret-file.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -26,7 +28,7 @@ const conn = new Connection(process.env.SOLANA_RPC_URL ?? "https://api.devnet.so
 const P = LEAN_DEVNET.percolator;
 const OUT = process.env.OUT_DIR;
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${process.env.HOME}/.config/solana/id.json`, "utf8"))));
-const mask = (s: string) => s.replace(/api-key=[^&\s"']+/g, "api-key=***");
+const mask = maskSecrets;
 let pass = 0; const fail: string[] = [];
 const ok = (c: boolean, m: string) => { if (c) { pass++; console.log(`  ✓ ${m}`); } else { fail.push(m); console.log(`  ✗ ${m}`); } };
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -52,7 +54,7 @@ async function main() {
   const oL = Keypair.generate(), oS = Keypair.generate();
   const pL = await newAcc(P, PORTFOLIO_SIZE), pS = await newAcc(P, PORTFOLIO_SIZE);
   if (OUT) {
-    fs.writeFileSync(`${OUT}/clamp-devnet-oracle.json`, JSON.stringify(Array.from(oracle.secretKey)));
+    writeSecretFile(`${OUT}/clamp-devnet-oracle.json`, JSON.stringify(Array.from(oracle.secretKey)));
     fs.writeFileSync(`${OUT}/clamp-devnet-manifest.json`, JSON.stringify({ network: "devnet", commit: "9b45ad1", percolator: P.toBase58(), dex: dex.toBase58(), market: mkt.toBase58(), oracleAuth: oracle.publicKey.toBase58(), prizes: { insurance: mkt.toBase58(), vaultPortfolio: pS.toBase58(), userLong: pL.toBase58() } }, null, 2));
   }
   console.log(`devnet market ${mkt.toBase58()} (program ${P.toBase58()}) fundingCfg=${fundingCfg} maxMoveBps=${params.maxMoveBps}`);

@@ -10,6 +10,7 @@
  *
  * Exit code 1 if any DEX violates an invariant (text and --json alike).
  */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import {
   LEAN_DEVNET, POS_SCALE, discoverDexes, discoverMarkets, discoverPortfolios, discoverInsReceipts, checkDexInvariants,
@@ -20,7 +21,7 @@ const PROG = new PublicKey(process.env.LEAN_PROG ?? LEAN_DEVNET.percolator.toBas
 const conn = new Connection(RPC, "confirmed");
 const usd = (v: bigint) => (Number(v) / Number(POS_SCALE)).toFixed(2);
 const JSON_OUT = process.argv.includes("--json");
-const mask = (s: string) => s.replace(/api-key=[^&\s"']+/g, "api-key=***");
+const mask = maskSecrets;
 
 async function main() {
   const [dexes, markets, portfolios, receipts] = await Promise.all([

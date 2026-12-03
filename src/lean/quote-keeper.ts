@@ -20,10 +20,9 @@ import {
 } from "./quote-trigger.js";
 import { SpotGuard, type SpotGuardConfig, type SpotSource, type SourceReading, type SpotVerdict } from "./spot-source.js";
 
-/** Strip RPC api keys from anything that is logged (web3.js errors embed the endpoint URL). */
-export function maskSecrets(s: unknown): string {
-  return String(s).replace(/api-key=[^&\s"')]+/gi, "api-key=***").replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer ***");
-}
+import { maskSecrets } from "./mask.js";
+/** Strip RPC api keys / Bearer tokens from anything that is logged (the shared helper of mask.ts). */
+export { maskSecrets };
 
 /** ORACLE_SOURCE=pyth hook (src/lean/pyth-keeper.ts PythAdapterPusher): how to push when the market's oracle authority
  *  is an oracle_adapter PDA instead of the operator key. */

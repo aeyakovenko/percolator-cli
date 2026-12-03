@@ -7,6 +7,8 @@
  * - seed insurance with ~70 USDC (= the swapped 1 SOL) as the prize pot
  * Writes the addresses to lean-mainnet.json. Real money.
  */
+import { errText, maskSecrets } from "../src/lean/mask.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import bs58 from "bs58";
 import * as fs from "fs";
@@ -25,7 +27,7 @@ const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(
 const PRIZE = 70n * POS_SCALE; // 70 USDC
 
 async function send(ixs: TransactionInstruction[], signers: Keypair[] = []) {
-  for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [funder, ...signers], { commitment: "confirmed" }); } catch (e) { const m = String((e as Error).message ?? e); if (i < 6 && /429|Too Many|rate|timed out|block height/i.test(m)) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue; } throw e; } }
+  for (let i = 0; ; i++) { try { return await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [funder, ...signers], { commitment: "confirmed" }); } catch (e) { const m = errText(e); if (i < 6 && /429|Too Many|rate|timed out|block height/i.test(m)) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue; } throw e; } }
 }
 async function newAcc(owner: PublicKey, size: number) {
   const kp = Keypair.generate(); const lam = await conn.getMinimumBalanceForRentExemption(size);
@@ -40,6 +42,7 @@ async function freshSolFeed() {
 }
 
 async function main() {
+  await assertMainnet(conn);
   if (!conn.rpcEndpoint.includes("mainnet") && !conn.rpcEndpoint.includes("helius")) throw new Error("mainnet RPC required");
   const usdcAtas = await conn.getParsedTokenAccountsByOwner(funder.publicKey, { mint: USDC }, "confirmed");
   if (!usdcAtas.value.length) throw new Error("no USDC token account");
@@ -90,4 +93,4 @@ async function main() {
   console.log("\nLIVE BOUNTY MARKET:\n  dex     " + dex.toBase58() + "\n  market  " + mkt.toBase58() + "\n  vault   " + vault.toBase58() + "\n  prize   " + Number(m2.insurance) / 1e6 + " USDC");
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 600)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 600)); process.exit(1); });

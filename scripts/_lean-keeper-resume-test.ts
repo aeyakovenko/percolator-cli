@@ -13,6 +13,8 @@
  *   (f)  after every case: V == SPL vault (+ full dex invariants) and the reward 3-bucket accounting is exact
  *  DEVNET ONLY (refuses any other cluster). Usage: SOLANA_RPC_URL=<devnet rpc> npx -y tsx scripts/_lean-keeper-resume-test.ts
  *  Env: KEEPER_TEST_DIR (temp dir, default os.tmpdir()), KEEPER_TEST_EPOCH_SLOTS (default 64). */
+import { maskSecrets } from "../src/lean/mask.js";
+import { writeSecretFile } from "../src/lean/secret-file.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo, createSyncNativeInstruction, getAssociatedTokenAddressSync, NATIVE_MINT } from "@solana/spl-token";
 import { spawn } from "child_process";
@@ -27,7 +29,7 @@ import {
 } from "../src/lean/index.js";
 
 const RPC = process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
-const mask = (s: string) => s.replace(/api-key=[^&\s"']+/gi, "api-key=***");
+const mask = maskSecrets;
 const conn = new Connection(RPC, "confirmed");
 const P = LEAN_DEVNET.percolator, RM = LEAN_DEVNET.rewardModule;
 const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(`${process.env.HOME}/.config/solana/id.json`, "utf8")))); // admin / "foreign" key
@@ -84,7 +86,7 @@ async function main() {
 
   // throwaway bidder (the keeper's "funder"), temp manifest
   const bidder = Keypair.generate();
-  fs.writeFileSync(bidderPath, JSON.stringify(Array.from(bidder.secretKey)), { mode: 0o600 });
+  writeSecretFile(bidderPath, JSON.stringify(Array.from(bidder.secretKey)));
   await send([SystemProgram.transfer({ fromPubkey: funder.publicKey, toPubkey: bidder.publicKey, lamports: 1_500_000_000 })]);
   fs.writeFileSync(manifestPath, JSON.stringify({ network: "devnet", percolator: P.toBase58(), rewardModule: RM.toBase58(), usdc: USDC.toBase58(), dex: dex.toBase58(), market: mkt.toBase58(),
     rewardCfg: cfg.toBase58(), rewAuth: rewAuth.toBase58(), quoteVault: quoteVault.toBase58(), targetEscrow: targetEscrow.toBase58(), burnSink: burnSink.toBase58() }, null, 2));

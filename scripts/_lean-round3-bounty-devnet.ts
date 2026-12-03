@@ -1,6 +1,8 @@
 /** Round-3 bounty on devnet (161ed3c): BTC/USD market, USDC collateral, 2bps trade fee -> wSOL
  *  buy-and-burn reward module. Three ~$23 prize surfaces (total ~$69): insurance, a loose-collateral
  *  "vault" portfolio, and a user long position. Prints every address. */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertDevnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { createMint, createAccount, mintTo } from "@solana/spl-token";
 import * as fs from "fs";
@@ -22,6 +24,7 @@ const U = (n: bigint) => Number(n) / 1e6;
 const BTC = 95_000n * POS_SCALE; // $95,000
 
 async function main() {
+  await assertDevnet(conn);
   console.log(`== round-3 bounty on devnet (percolator ${P.toBase58().slice(0,8)}…, reward ${RM.toBase58().slice(0,8)}…) ==`);
   const USDC = await createMint(conn, funder, funder.publicKey, null, 6);
   const feeVault = await createAccount(conn, funder, USDC, funder.publicKey, Keypair.generate());
@@ -90,4 +93,4 @@ async function main() {
   console.log(`\nmanifest -> lean-round3-devnet.json`);
   process.exit(0);
 }
-main().catch(e => { console.error(String(e).slice(0, 500)); process.exit(1); });
+main().catch(e => { console.error(maskSecrets(e).slice(0, 500)); process.exit(1); });

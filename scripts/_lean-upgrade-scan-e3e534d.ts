@@ -8,12 +8,13 @@
  *    - every OracleAmm ctx bytes 144..176 (was owner), paused flag, params vs the NEW InitOracleAmm bounds, LP legs;
  *    - reward cfgs (no layout change).
  *    [SOLANA_RPC_URL=<rpc>] [LEAN_MANIFEST=..] [STAGING=/home/ubuntu/build-tree/staging/e3e534d] npx tsx scripts/_lean-upgrade-scan-e3e534d.ts */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { createHash } from "crypto";
 import * as fs from "fs";
 import { MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, DEX_SIZE, ADAPTER_CFG_SIZE, parseMarket, parsePortfolio, parseDex, parseAdapterConfig, parseOracleAmmCtx, parseRewardCfg, openLegs, deriveOracleAuth } from "../src/lean/index.js";
 
-const mask = (s: string) => s.replace(/api-key=[^&\s"']+/g, "api-key=***");
+const mask = maskSecrets;
 const rpc = process.env.SOLANA_RPC_URL ?? `https://mainnet.helius-rpc.com/?api-key=${fs.readFileSync(`${process.env.HOME}/.helius`, "utf8").replace(/\s/g, "")}`;
 const conn = new Connection(rpc, "confirmed");
 const m = JSON.parse(fs.readFileSync(process.env.LEAN_MANIFEST ?? "lean-mainnet-r4.json", "utf8"));

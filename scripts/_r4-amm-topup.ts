@@ -1,4 +1,6 @@
 /** Top up the round-4 AMM vault's LP portfolio to a target total value (capital + locked + posPnl). --live to send. */
+import { maskSecrets } from "../src/lean/mask.js";
+import { assertMainnet } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { getAssociatedTokenAddress, getAccount } from "@solana/spl-token";
 import * as fs from "fs";
@@ -12,6 +14,7 @@ const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(
 const V: VaultAccounts = { dex: DEX, mint: USDC, vault: deriveDexVault(P, DEX)[0] };
 const U = (n: bigint) => (Number(n) / 1e6).toFixed(4);
 (async () => {
+  await assertMainnet(conn);
   const p = parsePortfolio(Buffer.from((await conn.getAccountInfo(LPP))!.data));
   if (!p.owner.equals(funder.publicKey)) throw new Error("LP portfolio is not funder-owned");
   const value = p.capital + p.totalLockedMm + p.legs.reduce((a, l) => a + l.posPnl, 0n);
@@ -27,4 +30,4 @@ const U = (n: bigint) => (Number(n) / 1e6).toFixed(4);
   const d = parseDex(Buffer.from(r.value[0]!.data)), spl = Buffer.from(r.value[1]!.data).readBigUInt64LE(64), q = parsePortfolio(Buffer.from(r.value[2]!.data));
   console.log(`deposited ($${U(add)}) ${sig.slice(0, 16)}…  LP now $${U(q.capital + q.totalLockedMm)}  | DEX V=$${U(d.vaultBalance)} SPL=$${U(spl)} conserved=${d.vaultBalance === spl}`);
   m.ammVault.lpCapitalUsd = Number(q.capital + q.totalLockedMm) / 1e6; fs.writeFileSync("lean-mainnet-r4.json", JSON.stringify(m, null, 2) + "\n");
-})().catch(e => { console.error("ERR", String(e).replace(/api-key=[^ "&]*/g, "api-key=***").slice(0, 300)); process.exit(1); });
+})().catch(e => { console.error("ERR", maskSecrets(e).slice(0, 300)); process.exit(1); });

@@ -1,5 +1,6 @@
 /** READ-ONLY probe: round-4 manifest state (markets, prize targets, AMM LP) + the Pyth sponsored push-feed accounts
  *  (BTC/USD, ETH/USD) the OracleAmmMatcher would pin. Env: LEAN_MANIFEST, LEAN_RPC_URL (default mainnet Helius). */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import { parseDex, parseMarket, parsePortfolio, deriveDexVault } from "../src/lean/index.js";
@@ -37,4 +38,4 @@ const FEEDS: Record<string, string> = {
     else { const p = parsePortfolio(b); console.log(`${name} cap=${U(p.capital)} locked=${U(p.totalLockedMm)} mm=${U(p.totalMm)} im=${U(p.totalIm)} matcher=${p.matcherCtx.toBase58().slice(0, 8)} legs=${p.legs.map(l => `[mid ${l.marketId} side ${l.side} raw ${l.rawBasis} posPnl ${l.posPnl} lockedMm ${l.lockedMm}]`).join("")}`); }
   });
   console.log(`spl=${U(Buffer.from(r.value[keys.length]!.data).readBigUInt64LE(64))}`);
-})().catch(e => { console.error("ERR", String(e).replace(/api-key=[^ "&]*/g, "api-key=***").slice(0, 400)); process.exit(1); });
+})().catch(e => { console.error("ERR", maskSecrets(e).slice(0, 400)); process.exit(1); });

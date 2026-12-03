@@ -14,6 +14,7 @@
  *  Pyth-sourced price is pushed with UpdateOracle as before.
  *  Env (defaults = the live mainnet round-4 keeper): LEAN_MANIFEST (manifest json), ORACLE_KEYPAIR
  *  (oracle authority keypair), LEAN_RPC_URL (RPC endpoint; default mainnet Helius). */
+import { assertCluster, manifestCluster } from "../src/lean/cluster.js";
 import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import * as fs from "fs";
 import { updateOracle, customFeedWrite, clampFeedToMark, parseMarket, clampPush, maxAllowedMove, stampsRamp, SPOT_PAIRS, coinbaseV2SpotUrl, spotSanityBand,
@@ -67,6 +68,7 @@ async function btc(): Promise<bigint> {
   return BigInt(px);
 }
 async function main() {
+  await assertCluster(conn, manifestCluster(mani) ?? "mainnet");
   const lazy = process.argv.includes("lazy");
   const m = parseMarket(Buffer.from((await conn.getAccountInfo(MARKET))!.data));
   if (m.statusName !== "Active") { console.log(`market ${m.statusName}; skip`); return; }

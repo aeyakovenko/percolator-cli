@@ -5,6 +5,7 @@
  *  and reports the state the new rules key on: insFronted (share-minting insurance deposits reject while > 0),
  *  fundingCfg + rewardBps (CreateMarket now rejects funding with rewardBps 10000; existing markets are grandfathered),
  *  and how many portfolios are non-flat / multi-leg (they need trailing Market accounts after the upgrade). */
+import { maskSecrets } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import { LEAN_MAINNET, MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, DEX_SIZE, PflOff, MAX_LEGS, parseMarket, parsePortfolio, parseDex, openLegs } from "../src/lean/index.js";
@@ -62,4 +63,4 @@ async function main() {
   console.log(bad === 0 ? "MAINNET SCAN: no account carries an invalid value in the re-purposed padding (Market byte 5 / Leg byte 3 / InsReceipt bytes 4..7)" : `MAINNET SCAN: ${bad} PROBLEM(S)`);
   if (bad) process.exit(1);
 }
-main().then(() => process.exit(0)).catch((e) => { console.error("ERR", String(e).replace(/api-key=[^&\s"']+/g, "api-key=***").slice(0, 400)); process.exit(1); });
+main().then(() => process.exit(0)).catch((e) => { console.error("ERR", maskSecrets(e).slice(0, 400)); process.exit(1); });

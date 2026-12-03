@@ -8,7 +8,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as fs from "fs";
-import { Keypair } from "@solana/web3.js";
+import { Keypair, Transaction } from "@solana/web3.js";
 import {
   decideFeedWrite, simulateFeedWrites, flatMarketWritesPerDay, FeedWriter, DEFAULT_FEED_MOVE_BPS, DEFAULT_FEED_HEARTBEAT_FRACTION, LAMPORTS_PER_SIGNATURE,
 } from "../../src/lean/feed-keeper.js";
@@ -155,4 +155,116 @@ test("FeedWriter brake: MOVE writes are capped per rolling hour, heartbeats are 
   assert.deepEqual([hb!.write, hb!.reason], [true, "heartbeat"]);
   assert.equal(w2.stats.lastAge, 200n);
   assert.equal(w2.feedStale, true);                              // age 200 > maxFeedAge 150 (dry mode: nothing was actually written)
+});
+
+// ---------------------------------------------------------------- liveness: the MOVE budget never blocks a due heartbeat
+const GAP5 = P + (P * 5n) / 10_000n;                             // 5 bps away from the feed: a MOVE at the 3 bps trigger
+const OFF = () => ({ multiplier: 1, exhausted: true });          // budget governor: move writes are off
+
+test("decideFeedWrite: heartbeatDue is reported whatever the reason — a move and a heartbeat can be due at once", () => {
+  assert.deepEqual([d({ feedAgeSlots: 104n }).heartbeatDue, d({ feedAgeSlots: 105n }).heartbeatDue], [false, true]);
+  const both = d({ target: GAP5, feedAgeSlots: 110n });
+  assert.deepEqual([both.write, both.reason, both.heartbeatDue], [true, "move", true]);
+  const moveOnly = d({ target: GAP5, feedAgeSlots: 10n });
+  assert.deepEqual([moveOnly.reason, moveOnly.heartbeatDue], ["move", false]);
+  assert.equal(d({ target: null, feedAgeSlots: 500n }).heartbeatDue, true);   // still never written without a target
+  assert.equal(d({ target: null, feedAgeSlots: 500n }).write, false);
+});
+
+test("FeedWriter: budget exhausted + a price gap + heartbeat due -> the write goes out AS A HEARTBEAT (slow path)", async () => {
+  const logs: string[] = [];
+  // feed 110 slots old (heartbeat at 105) and the spot is 5 bps away: the raw decision is "move"
+  const old = fakeConn(P, 890n, 1_000);
+  const w = mkWriter(old.conn, logs, { governor: OFF });
+  const r = await w.afterTick(tick({ spot: GAP5 }));
+  assert.deepEqual([r!.write, r!.reason, r!.heartbeatDue], [true, "heartbeat", true]);
+  assert.deepEqual(w.stats.byReason, { move: 0, heartbeat: 1 });
+  assert.equal(w.stats.budgetSkips, 1);                          // the MOVE was refused...
+  assert.ok(logs.some((l) => /budget exhausted -> MOVE writes are OFF/.test(l)));
+  assert.match(logs[logs.length - 1], /DRY feed heartbeat: 60000\.00->60030\.00 gap 5\.00 bps age 110\/150/);   // ...the liveness write was not
+  // it keeps firing for as long as the gap stays open and the budget stays off (it used to starve until the feed expired)
+  for (let i = 0; i < 5; i++) assert.equal((await w.afterTick(tick({ spot: GAP5 })))!.reason, "heartbeat");
+  assert.equal(w.stats.byReason.heartbeat, 6);
+  assert.equal(logs.filter((l) => /MOVE writes are OFF/.test(l)).length, 1);
+  // a FRESH feed with the same gap: the move stays refused — the budget still does its job
+  const fresh = fakeConn(P, 990n, 1_000);
+  const w2 = mkWriter(fresh.conn, logs, { governor: OFF });
+  const r2 = await w2.afterTick(tick({ spot: GAP5 }));
+  assert.deepEqual([r2!.write, r2!.reason, r2!.heartbeatDue], [false, "move", false]);
+  assert.deepEqual(w2.stats.byReason, { move: 0, heartbeat: 0 });
+  // one slot short of the heartbeat point: refused; at the point: written
+  const w3 = mkWriter(fakeConn(P, 896n, 1_000).conn, logs, { governor: OFF });
+  assert.equal((await w3.afterTick(tick({ spot: GAP5 })))!.write, false);
+  const w4 = mkWriter(fakeConn(P, 895n, 1_000).conn, logs, { governor: OFF });
+  assert.deepEqual([(await w4.afterTick(tick({ spot: GAP5 })))!.write, w4.stats.byReason.heartbeat], [true, 1]);
+});
+
+test("FeedWriter: the per-hour move BRAKE does not block a due heartbeat either, and a heartbeat uses no move slot", async () => {
+  const logs: string[] = [];
+  let nowMs = 1_000_000;
+  const w = mkWriter(fakeConn(P, 890n, 1_000).conn, logs, { maxMovesPerHour: 1, now: () => nowMs });
+  assert.equal((await w.afterTick(tick({ spot: GAP5 })))!.reason, "move");          // the one allowed move
+  nowMs += 2_000;
+  const r = await w.afterTick(tick({ spot: GAP5 }));                                // braked, feed still old (dry mode writes nothing)
+  assert.deepEqual([r!.write, r!.reason], [true, "heartbeat"]);
+  assert.deepEqual(w.stats.byReason, { move: 1, heartbeat: 1 });
+  assert.equal(w.stats.braked, 1);
+  nowMs += 3_600_000;                                                               // the window clears: exactly one move slot again
+  assert.equal((await w.afterTick(tick({ spot: GAP5 })))!.reason, "move");
+  assert.equal((await w.afterTick(tick({ spot: GAP5 })))!.reason, "heartbeat");
+});
+
+test("FeedWriter fast path: an exhausted budget refuses the move while the feed is fresh, and writes the heartbeat once it is due", async () => {
+  const logs: string[] = [];
+  let nowMs = 5_000_000;
+  const w = mkWriter(fakeConn(P, 995n, 1_000).conn, logs, { governor: OFF, now: () => nowMs, slotMs: 10 });
+  assert.equal((await w.afterTick(tick()))!.reason, "fresh");                       // caches the mark, the slot and the feed
+  const early = await w.onPrice({ price: GAP5, recvMs: nowMs });                    // feed ~5 slots old
+  assert.deepEqual([early!.write, early!.reason], [false, "move"]);
+  nowMs += 2_000;                                                                   // ~200 slots later at 10 ms / slot
+  const late = await w.onPrice({ price: GAP5, recvMs: nowMs });
+  assert.deepEqual([late!.write, late!.reason, late!.heartbeatDue], [true, "heartbeat", true]);
+  assert.deepEqual(w.stats.byReason, { move: 0, heartbeat: 1 });
+  assert.equal(w.stats.fastWrites, 1);
+  assert.match(logs[logs.length - 1], /DRY feed heartbeat \(fast\)/);
+});
+
+test("FeedWriter live: the downgraded write is SENT and charged as a heartbeat (mandatory spend), without the vol-booking quote", async () => {
+  const logs: string[] = [], sent: Transaction[] = [], charged: string[] = [];
+  const data = Buffer.alloc(64);
+  data.writeUInt32LE(MAGIC.FEED, 0); data.writeBigUInt64LE(P, 8); data.writeBigUInt64LE(890n, 24);
+  const conn = {
+    getAccountInfoAndContext: async () => ({ context: { slot: 1_000 }, value: { data } }),
+    getLatestBlockhash: async () => ({ blockhash: Keypair.generate().publicKey.toBase58(), lastValidBlockHeight: 1 }),
+    sendRawTransaction: async (raw: Buffer) => { sent.push(Transaction.from(raw)); return `sig${sent.length}`; },
+    getSignatureStatuses: async () => ({ value: [{ confirmationStatus: "confirmed", err: null }] }),
+  } as any;
+  const k = () => Keypair.generate().publicKey;
+  const w = mkWriter(conn, logs, { live: true, governor: OFF, onSent: (i) => charged.push(`${i.reason}:${i.lamports}`),
+    book: { matcherProgram: k(), ctx: k(), lpPortfolio: k(), marketId: 0n } });
+  const r = await w.afterTick(tick({ spot: GAP5 }));
+  assert.deepEqual([r!.write, r!.reason], [true, "heartbeat"]);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].instructions.length, 2, "compute budget + feed write only: a heartbeat is never booked");
+  assert.deepEqual(charged, [`heartbeat:${LAMPORTS_PER_SIGNATURE}`]);
+  assert.deepEqual(w.stats.byReason, { move: 0, heartbeat: 1 });
+  assert.equal(w.stats.lamports, LAMPORTS_PER_SIGNATURE);
+  assert.ok(logs.some((l) => /^feed heartbeat: 60000\.00->60030\.00/.test(l)));
+});
+
+test("FeedWriter logs go through the shared mask: no RPC api key and no Bearer token in any line", async () => {
+  const logs: string[] = [];
+  const boom = () => { throw new Error("401 from https://rpc.example/?api-key=SECRETKEY (Authorization: Bearer SECRETTOKEN.abc)"); };
+  const w = mkWriter({ getAccountInfoAndContext: async () => boom() } as any, logs);
+  assert.equal(await w.afterTick(tick()), null);
+  assert.equal(logs.length, 1);
+  assert.match(logs[0], /^ERROR feed tick: 401 from https:\/\/rpc\.example\/\?api-key=\*\*\* \(Authorization: Bearer \*\*\*\)$/);
+  // live write failure (slow path): the send error is masked too
+  const data = Buffer.alloc(64);
+  data.writeUInt32LE(MAGIC.FEED, 0); data.writeBigUInt64LE(P, 8); data.writeBigUInt64LE(890n, 24);
+  const w2 = mkWriter({ getAccountInfoAndContext: async () => ({ context: { slot: 1_000 }, value: { data } }), getLatestBlockhash: async () => boom() } as any, logs, { live: true });
+  await w2.afterTick(tick());
+  assert.equal(w2.stats.failures, 1);
+  assert.ok(logs.some((l) => /ERROR feed write failed/.test(l)));
+  assert.ok(!logs.some((l) => /SECRETKEY|SECRETTOKEN/.test(l)), logs.join("\n"));
 });

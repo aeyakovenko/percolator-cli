@@ -4,6 +4,8 @@
 set -uo pipefail
 TAG="${1:-run}"
 OUT_DIR="${OUT_DIR:-$(pwd)/.upgrade-out}"
+# xtrace OFF from here on (`bash -x` / `set -x` would echo the Helius key in the assignment and in every command that carries the URL)
+{ set +x; } 2>/dev/null
 export SOLANA_RPC_URL="https://devnet.helius-rpc.com/?api-key=$(tr -d ' \n' < "$HOME/.helius")"
 pub() { node -e 'const {Keypair}=require("@solana/web3.js");console.log(Keypair.fromSecretKey(Uint8Array.from(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")))).publicKey.toBase58())' "$OUT_DIR/$1-keypair.json"; }
 export LEAN_PROG="$(pub percolator)" LEAN_MATCHER="$(pub matcher)" LEAN_ORACLE_ADAPTER="$(pub oracle_adapter)" LEAN_REWARD_MODULE="$(pub reward_module)"
