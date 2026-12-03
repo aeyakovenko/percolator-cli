@@ -1,10 +1,10 @@
 // Proof: the Pyth encoded-VAA scratch account is a deterministic createWithSeed address
 //   scratch = createWithSeed(payer, "pv-<feedId12>", PYTH_WORMHOLE_PROGRAM_ID)
-// so anyone can send it 1 lamport before the keeper's first post. PythAdapterPusher then sees a
+// so anyone can fund it with the rent-exempt minimum before the keeper's first post. PythAdapterPusher then sees a
 // non-empty account, calls it "stranded" and emits close_encoded_vaa for it. But close_encoded_vaa
 // requires an EncodedVaa account OWNED BY the Wormhole program; a plain system-owned account (what a
 // transfer creates) fails with AccountOwnedByWrongProgram (0x7d4). Even without the close, the
-// SystemProgram's createAccountWithSeed rejects a pre-funded address ("already in use"). One lamport
+// SystemProgram's createAccountWithSeed rejects a pre-funded address ("already in use"). A rent-exempt-minimum pre-fund
 // therefore stops every Pyth post (and the adapter crank / AMM feed write behind it) until the
 // operator recovers the address by hand.
 //
@@ -181,8 +181,8 @@ async function runPush(scratchState: Acct | null) {
 }
 
 proof("security: a pre-funded Pyth scratch address does not stop the keeper's post", async () => {
-  // what a 1-lamport transfer leaves at the deterministic scratch address: a system-owned account
-  const r = await runPush({ lamports: 1, owner: SystemProgram.programId, data: Buffer.alloc(0) });
+  // what a rent-exempt-minimum transfer leaves at the deterministic scratch address: a system-owned account
+  const r = await runPush({ lamports: 890_880, owner: SystemProgram.programId, data: Buffer.alloc(0) });
   assert.equal(r.error, null, `the push must survive a pre-funded scratch account: ${(r.error as Error)?.message}`);
   assert.ok(r.feedUpdated, "the Pyth price-feed update must be posted");
 });

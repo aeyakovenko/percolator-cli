@@ -52,7 +52,7 @@
         "scripts/lean-attack.ts:83 prints the endpoint variable itself on every run; the guard-carrying scripts print assertDevnet's refusal (src/lean/cluster.ts:17 interpolates conn.rpcEndpoint) and web3.js error text raw at their terminal catches; the two cranks print errors raw while their pinned endpoint is always keyed.",
         "Anyone who can read the log or CI output harvests the api key and spends the operator's paid RPC quota."
       ],
-      "impact": "13 unmasked print sites across 9 scripts: lean-attack.ts:83/205, _lean-crank.ts:47/53, _lean-r3-crank.ts:36, lean-bounty-validate.ts:162, lean-oracle-smoke.ts:156, lean-probe-lifecycle.ts:109/170, _lean-probe-tokprog.ts:29/69, _lean-probe-tokprog2.ts:31, _lean-probe-tokprog3.ts:32. The repository's own maskSecrets/maskPythSecrets and the api-key=*** replace exist for exactly this and are applied at 16 other keyed/guarded scripts' print sites.",
+      "impact": "13 unmasked print sites across 9 scripts: lean-attack.ts:83/205, _lean-crank.ts:47/53, _lean-r3-crank.ts:36, lean-bounty-validate.ts:162, lean-oracle-smoke.ts:156, lean-probe-lifecycle.ts:109/170, _lean-probe-tokprog.ts:29/69, _lean-probe-tokprog2.ts:31, _lean-probe-tokprog3.ts:32. The repository's own maskSecrets/maskPythSecrets and the api-key=*** replace exist for exactly this and are applied at 17 other keyed/guarded scripts' print sites.",
       "protection": "The strongest check on the path is the shell wrappers' sed mask (scripts/lean-r4-eth-devnet-run.sh:24) — but it only protects output streamed through the wrapper; each script's own documented usage (`pnpm tsx scripts/<name>.ts` with SOLANA_RPC_URL set) prints raw, and maskSecrets is never called at these sites.",
       "proofTest": "tests/security/endpoint-log-mask.security.test.ts > security: an RPC endpoint or an error that embeds one is masked before it is printed",
       "fix": "Route the printed value through maskSecrets (imported from ../src/lean/index.js) at each print site, as scripts/_lean-r4-crank.ts:110 and scripts/_lean-quote-keeper.ts:426 already do."
@@ -109,7 +109,7 @@
         "Any local user of the keeper host reads the mainnet round-3 oracle keypair (that market still holds user positions) or the devnet rehearsal oracle keypair, and signs oracle pushes as the market's oracle authority."
       ],
       "impact": "The oracle-authority role of a live mainnet market (and of a devnet rehearsal) is readable by every local account of the host; the authority can push prices within the per-step clamp, which moves the mark every keeper and AMM quotes against.",
-      "protection": "The repository's own convention — 16 other keypair writes carry { mode: 0o600 } (scripts/lean-mainnet-r4-bounty.ts:36, scripts/_lean-round5-setup.ts:106, scripts/_lean-upgrade-lib.ts:37, ...); the two sites simply omit it. The directory the mainnet key lands in (~/.config/solana) is user-private, but the file mode is the guarantee the repo relies on everywhere else.",
+      "protection": "The repository's own convention — 15 other keypair writes carry { mode: 0o600 } (scripts/lean-mainnet-r4-bounty.ts:36, scripts/_lean-round5-setup.ts:106, scripts/_lean-upgrade-lib.ts:37, ...); the two sites simply omit it. The directory the mainnet key lands in (~/.config/solana) is user-private, but the file mode is the guarantee the repo relies on everywhere else.",
       "proofTest": "tests/security/keypair-mode.security.test.ts > security: every script keypair write sets mode 0o600 explicitly",
       "fix": "Add { mode: 0o600 } as the writeFileSync options argument at both sites, as scripts/lean-mainnet-r4-bounty.ts:36 does."
     },
@@ -237,11 +237,11 @@
       "gets": "minor",
       "guarantee": "G5: Pyth VAAs are guardian-signature-verified before any on-chain price update is built or posted, and the keeper can always post one",
       "attack": [
-        "The attacker derives the keeper's scratch address: createWithSeed(payer, \"pv-<feedId12>\", wormhole), both inputs public, and sends it 1 lamport, creating a system-owned account.",
+        "The attacker derives the keeper's scratch address: createWithSeed(payer, \"pv-<feedId12>\", wormhole), both inputs public, and sends it the rent-exempt minimum (about 0.00089 SOL), creating a system-owned account.",
         "PythAdapterPusher sees a non-empty account at that address, calls it a stranded EncodedVaa and emits close_encoded_vaa for it; Wormhole rejects an account it does not own (AccountOwnedByWrongProgram).",
         "Every subsequent push and sweep fails until the operator drains the address with transferWithSeed or changes the seed; the Pyth post, adapter crank and AMM feed write behind it stop, and the oracle can go stale."
       ],
-      "impact": "A cheap, repeatable liveness grief: one lamport halts the keeper's Pyth posts and the AMM feed writes, so the market's oracle and AMM can become unavailable until the operator recovers the scratch address.",
+      "impact": "A cheap, repeatable liveness grief: a rent-exempt-minimum pre-fund halts the keeper's Pyth posts and the AMM feed writes, so the market's oracle and AMM can become unavailable until the operator recovers the scratch address.",
       "protection": "The pusher validates the adapter config, requires a fresh cross-checked update and verifies the VAA; the defect is the stranded-account handling, which assumes any account at the deterministic address is a Wormhole EncodedVaa (src/lean/pyth-keeper.ts:303).",
       "proofTest": "tests/security/pyth-scratch-prefund.security.test.ts > security: a pre-funded Pyth scratch address does not stop the keeper's post",
       "fix": "Before closing, check the scratch account's owner; if it is system-owned, reclaim it with transferWithSeed (or rotate the seed) instead of close_encoded_vaa, then create it normally."
