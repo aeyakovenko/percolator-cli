@@ -167,6 +167,27 @@ export async function encodedVaaAddress(payer: PublicKey, seed = "pyth-vaa", wor
  *  back on close: pass `rentLamports` from getMinimumBalanceForRentExemption to fund it exactly. */
 export const rentExemptLamports = (space: number) => (128 + space) * 6960;
 
+/**
+ * What sits at the scratch address right now. The address is public (payer + seed), so ANYONE can send lamports to it:
+ *   empty      no account                                        -> createAccountWithSeed
+ *   stranded   owned by the Wormhole program (a failed push)     -> close_encoded_vaa first, then create
+ *   prefunded  System-owned, no data (a third party funded it)   -> top up to rent + AllocateWithSeed (createAccount
+ *              would fail with "already in use", and close_encoded_vaa cannot close a System-owned account)
+ *   foreign    anything else. Only the base signer (the payer) can allocate / assign this address, so this should be
+ *              impossible: never touched, posting is refused.
+ */
+export type PythScratchState =
+  | { kind: "empty" }
+  | { kind: "stranded" }
+  | { kind: "prefunded"; lamports: number }
+  | { kind: "foreign"; owner: PublicKey; dataLen: number };
+export function classifyPythScratch(info: { owner: PublicKey; lamports: number; data: { length: number } } | null | undefined, wormhole = PYTH_WORMHOLE_PROGRAM_ID): PythScratchState {
+  if (!info) return { kind: "empty" };
+  if (info.owner.equals(wormhole)) return { kind: "stranded" };
+  if (info.owner.equals(SystemProgram.programId) && info.data.length === 0) return { kind: "prefunded", lamports: info.lamports };
+  return { kind: "foreign", owner: info.owner, dataLen: info.data.length };
+}
+
 export function wormholeInitEncodedVaa(a: { writeAuthority: PublicKey; encodedVaa: PublicKey }, wormhole = PYTH_WORMHOLE_PROGRAM_ID) {
   return new TransactionInstruction({ programId: wormhole, keys: [r(a.writeAuthority, true), w(a.encodedVaa)], data: disc("init_encoded_vaa") });
 }
@@ -204,7 +225,7 @@ export function pythPostUpdateAtomic(a: {
 
 export interface PythPostPlan {
   encodedVaa: PublicKey;
-  /** create (with seed) + init + write chunk(s) */
+  /** [close a stranded account] + create with seed (or, for a pre-funded address: [top-up transfer] + AllocateWithSeed) + init + write chunk(s) */
   open: TransactionInstruction[];
   /** verify_encoded_vaa_v1 + one update_price_feed per feed */
   verifyAndUpdate: TransactionInstruction[];
@@ -217,19 +238,32 @@ export interface PythPostPlan {
 /**
  * Instructions that post `update` (FULL verification) into the persistent price-feed accounts of `feeds`.
  * Run them in order; `open` .. `close` in ONE transaction is atomic (nothing can be stranded). When they are split
- * across transactions and a later one fails, the scratch account stays behind: pass `closeFirst: true` on the next
- * plan (the caller saw the account exists) to reclaim it first.
+ * across transactions and a later one fails, the scratch account stays behind: pass `scratchState` (classifyPythScratch
+ * of the account the caller just read) on the next plan to reclaim it first. The same option handles a scratch address
+ * that a third party pre-funded (see PythScratchState). `closeFirst: true` is the old spelling of { kind: "stranded" }.
+ * The account creation (create / allocate) is always followed directly by init_encoded_vaa: keep them in ONE transaction.
  */
 export async function planPythPost(a: {
   payer: PublicKey; update: PythAccumulatorUpdate; feeds: (string | Buffer)[]; shardId?: number; treasuryId?: number;
-  seed?: string; closeFirst?: boolean; writeChunk?: number; rentLamports?: number;
+  seed?: string; closeFirst?: boolean; scratchState?: PythScratchState; writeChunk?: number; rentLamports?: number;
 }): Promise<PythPostPlan> {
   const encodedVaa = await encodedVaaAddress(a.payer, a.seed);
   const seed = a.seed ?? "pyth-vaa", vaa = a.update.vaa, space = ENCODED_VAA_HEADER + vaa.length, rentLamports = a.rentLamports ?? rentExemptLamports(space);
   const auth = { writeAuthority: a.payer, encodedVaa };
   const open: TransactionInstruction[] = [];
-  if (a.closeFirst) open.push(wormholeCloseEncodedVaa(auth));
-  open.push(SystemProgram.createAccountWithSeed({ fromPubkey: a.payer, basePubkey: a.payer, seed, newAccountPubkey: encodedVaa, lamports: rentLamports, space, programId: PYTH_WORMHOLE_PROGRAM_ID }));
+  const st: PythScratchState = a.scratchState ?? (a.closeFirst ? { kind: "stranded" } : { kind: "empty" });
+  if (st.kind === "foreign") throw new Error(`planPythPost: REFUSING to use the scratch account ${encodedVaa.toBase58()}: it is owned by ${st.owner.toBase58()} with ${st.dataLen} bytes of data (neither a Wormhole encoded VAA nor a plain pre-funded System account)`);
+  if (st.kind === "prefunded") {
+    // somebody sent lamports to the (public) address: createAccountWithSeed would fail forever. Take the account over:
+    // top it up to rent exemption, then System AllocateWithSeed = allocate + assign to the Wormhole program (base signer =
+    // payer). The sender's lamports come back to the payer with the rent when the account is closed.
+    const missing = Math.max(0, rentLamports - st.lamports);
+    if (missing > 0) open.push(SystemProgram.transfer({ fromPubkey: a.payer, toPubkey: encodedVaa, lamports: missing }));
+    open.push(SystemProgram.allocate({ accountPubkey: encodedVaa, basePubkey: a.payer, seed, space, programId: PYTH_WORMHOLE_PROGRAM_ID }));
+  } else {
+    if (st.kind === "stranded") open.push(wormholeCloseEncodedVaa(auth));
+    open.push(SystemProgram.createAccountWithSeed({ fromPubkey: a.payer, basePubkey: a.payer, seed, newAccountPubkey: encodedVaa, lamports: rentLamports, space, programId: PYTH_WORMHOLE_PROGRAM_ID }));
+  }
   open.push(wormholeInitEncodedVaa(auth));
   const chunk = a.writeChunk ?? 700;
   for (let i = 0; i < vaa.length; i += chunk) open.push(wormholeWriteEncodedVaa({ ...auth, index: i, data: vaa.subarray(i, i + chunk) }));

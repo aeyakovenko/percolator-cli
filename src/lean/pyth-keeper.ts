@@ -13,15 +13,18 @@
  *
  * Cost: 5,000 lamports per signature, no priority fee, the scratch encoded-VAA account's rent is returned by the close
  * in tx 2. A stranded scratch account (tx 2 failed) is closed by the next push or by sweep().
+ * The scratch address is public (payer + seed): if a third party sends lamports to it, the next post takes the account
+ * over ([top-up transfer] + System AllocateWithSeed instead of createAccountWithSeed) and the close returns those
+ * lamports to the payer too. See PythScratchState in pyth.ts.
  */
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import { ADAPTER_CFG_SIZE, FEED_TYPE } from "./constants.js";
 import { adapterCrank, deriveOracleAuth } from "./instructions.js";
 import { parseAdapterConfig, type AdapterConfig, type Market } from "./parsers.js";
 import {
-  adapterCrankStep, adapterPythReject, derivePythPriceFeedAccount, encodedVaaAddress, fetchHermesLatest, maskPythSecrets, parsePriceUpdateV2, planPythPost,
+  adapterCrankStep, adapterPythReject, classifyPythScratch, derivePythPriceFeedAccount, encodedVaaAddress, fetchHermesLatest, maskPythSecrets, parsePriceUpdateV2, planPythPost,
   wormholeCloseEncodedVaa, ENCODED_VAA_HEADER, DEFAULT_PYTH_SHARD_ID, DEFAULT_PYTH_TREASURY_ID, PYTH_POST_CU, PYTH_RECEIVER_PROGRAM_ID,
-  type HermesOptions, type PythAccumulatorUpdate, type PythFeedUpdate, type PriceUpdateV2,
+  type HermesOptions, type PythAccumulatorUpdate, type PythFeedUpdate, type PriceUpdateV2, type PythScratchState,
 } from "./pyth.js";
 import type { SourceReading, SpotSource } from "./spot-source.js";
 
@@ -152,13 +155,15 @@ export function packInOrder(payer: PublicKey, ixs: TransactionInstruction[], max
 
 /**
  * The transactions (instruction groups, in order) that post `update` with FULL verification into the persistent
- * price-feed account(s) of `feeds` and then run `tail` (crank LAST). `closeFirst` reclaims a stranded scratch account.
+ * price-feed account(s) of `feeds` and then run `tail` (crank LAST). `scratchState` (classifyPythScratch of the scratch
+ * account as just read) reclaims a stranded scratch account or takes over a pre-funded one; `closeFirst: true` is the
+ * old spelling of { kind: "stranded" }.
  */
 export async function pythPostGroups(a: {
   payer: PublicKey; update: PythAccumulatorUpdate; feeds: (string | Buffer)[]; shardId?: number; treasuryId?: number; seed?: string;
-  closeFirst?: boolean; tail?: TransactionInstruction[]; rentLamports?: number;
+  closeFirst?: boolean; scratchState?: PythScratchState; tail?: TransactionInstruction[]; rentLamports?: number;
 }): Promise<{ groups: TransactionInstruction[][]; computeUnits: number; encodedVaa: PublicKey; rentLamports: number }> {
-  const plan = await planPythPost({ payer: a.payer, update: a.update, feeds: a.feeds, shardId: a.shardId, treasuryId: a.treasuryId, seed: a.seed, closeFirst: a.closeFirst, rentLamports: a.rentLamports });
+  const plan = await planPythPost({ payer: a.payer, update: a.update, feeds: a.feeds, shardId: a.shardId, treasuryId: a.treasuryId, seed: a.seed, closeFirst: a.closeFirst, scratchState: a.scratchState, rentLamports: a.rentLamports });
   const tail = a.tail ?? [];
   return { groups: packInOrder(a.payer, [...plan.open, ...plan.verifyAndUpdate, plan.close, ...tail]), computeUnits: plan.computeUnits + 60_000 * tail.length,
     encodedVaa: plan.encodedVaa, rentLamports: plan.rentLamports };
@@ -197,7 +202,7 @@ export class PythAdapterPusher {
   readonly authority: PublicKey;
   readonly feedAccount: PublicKey;
   readonly feedId: Buffer;
-  readonly stats = { pushes: 0, posts: 0, crankOnly: 0, txs: 0, signatures: 0, failures: 0, strandedClosed: 0, startedMs: 0 };
+  readonly stats = { pushes: 0, posts: 0, crankOnly: 0, txs: 0, signatures: 0, failures: 0, strandedClosed: 0, prefundedAdopted: 0, startedMs: 0 };
   cfg: AdapterConfig | null = null;
   private readonly o: PythAdapterPusherOptions;
   private readonly log: (l: string) => void;
@@ -300,14 +305,21 @@ export class PythAdapterPusher {
     const payer = this.o.payer.publicKey;
 
     const tail = [adapterCrank(adapterProgram, { cfg: adapterCfg, market, feed: this.feedAccount, percolator }), ...(a.extra?.(step.price) ?? [])];
-    const stranded = !!infos[1];
+    // the scratch address is public: classify what is there instead of assuming "exists = our stranded encoded VAA"
+    const st = classifyPythScratch(scratch ? infos[1] : null), stranded = st.kind === "stranded";
+    if (st.kind === "foreign") {
+      const what = `the encoded-VAA scratch account ${scratch!.toBase58()} is owned by ${st.owner.toBase58()} with ${st.dataLen} bytes of data (neither a Wormhole encoded VAA nor a plain pre-funded System account)`;
+      if (post) throw new Error(`REFUSING to post: ${what}; use another seedTag`);
+      this.log(`WARNING ${what}: the next post will be refused (crank-only pushes still work)`);
+    }
     let groups: TransactionInstruction[][], cu = PYTH_POST_CU.adapterCrank + 40_000 * (tail.length - 1);
     if (post) {
-      const g = await pythPostGroups({ payer, update: reading.update, feeds: [this.feedId], shardId: this.o.shardId, treasuryId: this.o.treasuryId ?? DEFAULT_PYTH_TREASURY_ID, seed: this.seed(), closeFirst: stranded, tail,
+      const g = await pythPostGroups({ payer, update: reading.update, feeds: [this.feedId], shardId: this.o.shardId, treasuryId: this.o.treasuryId ?? DEFAULT_PYTH_TREASURY_ID, seed: this.seed(), scratchState: st, tail,
         rentLamports: await this.rentFor(ENCODED_VAA_HEADER + reading.update.vaa.length) });
       groups = g.groups; cu += g.computeUnits;
     } else groups = packInOrder(payer, stranded ? [wormholeCloseEncodedVaa({ writeAuthority: payer, encodedVaa: scratch! }), ...tail] : tail);
     if (stranded) { this.stats.strandedClosed++; this.log(`closing the stranded encoded-VAA scratch account ${scratch!.toBase58()} (left by a failed push) in this push`); }
+    if (post && st.kind === "prefunded") { this.stats.prefundedAdopted++; this.log(`the encoded-VAA scratch address ${scratch!.toBase58()} was pre-funded by a third party (${st.lamports} lamports, System-owned): taking it over with AllocateWithSeed instead of createAccountWithSeed in this push`); }
     const t0txs = this.stats.txs, t0sigs = this.stats.signatures;
     try {
       let last: { sig: string; slot: number } | null = null;
@@ -317,11 +329,15 @@ export class PythAdapterPusher {
     } catch (e) { this.stats.failures++; throw e; }
   }
 
-  /** Close a scratch encoded-VAA account left behind by a failed push (returns its rent to the payer). */
+  /** Close a scratch encoded-VAA account left behind by a failed push (returns its rent to the payer). An address that
+   *  is merely pre-funded by a third party (System-owned) cannot be closed: it is left for the next post to take over. */
   async sweep(): Promise<boolean> {
     if (!this.o.payer) return false;
     const scratch = await this.scratch();
-    if (!(await withTimeout(this.o.conn.getAccountInfo(scratch, "confirmed"), this.rt, "getAccountInfo"))) return false;
+    const st = classifyPythScratch(await withTimeout(this.o.conn.getAccountInfo(scratch, "confirmed"), this.rt, "getAccountInfo"));
+    if (st.kind === "empty") return false;
+    if (st.kind === "prefunded") { this.log(`encoded-VAA scratch address ${scratch.toBase58()} is pre-funded by a third party (${st.lamports} lamports, System-owned): nothing to close, the next post takes it over`); return false; }
+    if (st.kind === "foreign") { this.log(`WARNING encoded-VAA scratch account ${scratch.toBase58()} is owned by ${st.owner.toBase58()} with ${st.dataLen} bytes of data: not touching it`); return false; }
     await this.sendTx([wormholeCloseEncodedVaa({ writeAuthority: this.o.payer.publicKey, encodedVaa: scratch })], [], 30_000);
     this.stats.strandedClosed++;
     this.log(`closed stranded encoded-VAA scratch account ${scratch.toBase58()}`);

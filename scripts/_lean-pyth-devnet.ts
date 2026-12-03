@@ -19,7 +19,7 @@ import * as fs from "fs";
 import {
   MARKET_SIZE, PORTFOLIO_SIZE, ADAPTER_CFG_SIZE, FEED_TYPE, TRADE_MODE, POS_SCALE, PYTH_FEED_IDS, PYTH_RECEIVER_PROGRAM_ID, ENCODED_VAA_HEADER,
   createMarket, initPortfolio, depositCollateral, trade, updateOracle, rotateOracleAuth, adapterInit, adapterCrank, deriveOracleAuth, withLegRefresh, packFundingCfg,
-  parseMarket, parsePriceUpdateV2, adapterCrankStep, derivePythPriceFeedAccount, encodedVaaAddress, fetchHermesLatest, pythPostGroups, pythPostUpdateAtomic,
+  parseMarket, parsePriceUpdateV2, adapterCrankStep, derivePythPriceFeedAccount, encodedVaaAddress, classifyPythScratch, fetchHermesLatest, pythPostGroups, pythPostUpdateAtomic,
   pythCrossCheck, maskPythSecrets, assertDevnet, type Market, type MarketParams, type VaultAccounts, type PythFeedUpdate,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, newAccountIx, acct, waitFor, readManifest, Checks, customCode, conservation, crossCheckedSpot, deriveDexVault, sleep } from "./_r4-eth-lib.js";
@@ -74,8 +74,8 @@ async function checked(feedId: string, sym: "BTC" | "ETH") {
 async function post(label: string, tail: TransactionInstruction[] = [], payer: Keypair = funder): Promise<{ feed: PythFeedUpdate; logs: string[]; txs: number }> {
   const { update, feed } = await checked(BTC, "BTC");
   const seed = `pp-${BTC.slice(0, 12)}`;
-  const stranded = !!(await conn.getAccountInfo(await encodedVaaAddress(payer.publicKey, seed), "confirmed"));
-  const g = await pythPostGroups({ payer: payer.publicKey, update, feeds: [BTC], shardId: SHARD, treasuryId: TREASURY, seed, closeFirst: stranded, tail,
+  const scratchState = classifyPythScratch(await conn.getAccountInfo(await encodedVaaAddress(payer.publicKey, seed), "confirmed"));
+  const g = await pythPostGroups({ payer: payer.publicKey, update, feeds: [BTC], shardId: SHARD, treasuryId: TREASURY, seed, scratchState, tail,
     rentLamports: await conn.getMinimumBalanceForRentExemption(ENCODED_VAA_HEADER + update.vaa.length) });
   let logs: string[] = [];
   for (const grp of g.groups) logs = (await send(label, grp, [], payer, g.computeUnits)).logs;

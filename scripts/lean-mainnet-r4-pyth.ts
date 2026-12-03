@@ -31,7 +31,7 @@ import * as fs from "fs";
 import {
   GENESIS, ADAPTER_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, PYTH_RECEIVER_PROGRAM_ID, PYTH_PUSH_ORACLE_PROGRAM_ID, PYTH_WORMHOLE_PROGRAM_ID, PRICE_UPDATE_V2_SIZE,
   adapterInit, adapterCrank, rotateOracleAuth, deriveOracleAuth, parseMarket, parseAdapterConfig, parsePriceUpdateV2, adapterPythReject, adapterCrankStep,
-  derivePythPriceFeedAccount, derivePythGuardianSet, derivePythConfig, derivePythTreasury, encodedVaaAddress, fetchHermesLatest, pythPostGroups, pythPostUpdateAtomic,
+  derivePythPriceFeedAccount, derivePythGuardianSet, derivePythConfig, derivePythTreasury, encodedVaaAddress, classifyPythScratch, fetchHermesLatest, pythPostGroups, pythPostUpdateAtomic,
   pythCrossCheck, maskPythSecrets, ENCODED_VAA_HEADER, type Market, type PythAccumulatorUpdate, type PythFeedUpdate,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, waitFor, readManifest, writeManifest, Checks, errName, crossCheckedSpot, conservation, sleep } from "./_r4-eth-lib.js";
@@ -104,9 +104,9 @@ const seedOf = (feedId: string) => `ps-${feedId.slice(0, 12)}`;
 async function post(sym: string, feedId: string, what: string, tail: TransactionInstruction[] = []): Promise<PythFeedUpdate> {
   const { update, feed } = await checkedUpdate(sym, feedId);
   const scratch = await encodedVaaAddress(O, seedOf(feedId));
-  const stranded = !!(await conn.getAccountInfo(scratch, "confirmed"));
-  if (stranded) console.log(`    (closing a stranded scratch account ${scratch.toBase58()} first)`);
-  const g = await pythPostGroups({ payer: O, update, feeds: [feedId], shardId: SHARD, treasuryId: TREASURY, seed: seedOf(feedId), closeFirst: stranded, tail,
+  const scratchState = classifyPythScratch(await conn.getAccountInfo(scratch, "confirmed"));
+  if (scratchState.kind !== "empty") console.log(`    (scratch account ${scratch.toBase58()} is ${scratchState.kind}: ${scratchState.kind === "stranded" ? "closing it first" : scratchState.kind === "prefunded" ? "taking it over with AllocateWithSeed" : "refusing"})`);
+  const g = await pythPostGroups({ payer: O, update, feeds: [feedId], shardId: SHARD, treasuryId: TREASURY, seed: seedOf(feedId), scratchState, tail,
     rentLamports: await conn.getMinimumBalanceForRentExemption(ENCODED_VAA_HEADER + update.vaa.length) });
   for (let i = 0; i < g.groups.length; i++) await send(`${sym} ${what} ${i + 1}/${g.groups.length}`, g.groups[i], [], g.computeUnits);
   return feed;

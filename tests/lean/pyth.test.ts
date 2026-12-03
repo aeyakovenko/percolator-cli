@@ -7,11 +7,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as fs from "fs";
-import { Connection, Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
+import { ComputeBudgetProgram, Connection, Keypair, PublicKey, SystemInstruction, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
   PYTH_FEED_IDS, PYTH_RECEIVER_PROGRAM_ID, PYTH_PUSH_ORACLE_PROGRAM_ID, PYTH_WORMHOLE_PROGRAM_ID, DEFAULT_PYTH_SHARD_ID,
   derivePythPriceFeedAccount, derivePythGuardianSet, derivePythConfig, derivePythTreasury, parsePythAccumulatorUpdate, pythScaleE6, trimVaaSignatures,
-  planPythPost, pythUpdatePriceFeed, pythPostUpdateAtomic, parsePriceUpdateV2, adapterCrankStep, adapterPythReject, maskPythSecrets, encodedVaaAddress,
+  planPythPost, pythUpdatePriceFeed, pythPostUpdateAtomic, parsePriceUpdateV2, adapterCrankStep, adapterPythReject, maskPythSecrets, encodedVaaAddress, classifyPythScratch, ENCODED_VAA_HEADER, type PythScratchState,
 } from "../../src/lean/pyth.js";
 import { pythCrossCheck, pythCheckedSource, packInOrder, legacyTxSize, pythPostGroups, PythAdapterPusher } from "../../src/lean/pyth-keeper.js";
 import { readOracleFeed } from "../../src/lean/parsers.js";
@@ -321,4 +321,180 @@ test("QuoteKeeper with the adapter hook: follows the on-chain oracleAuth (operat
   // an unrelated authority is still an error
   w.oracleAuth = Keypair.generate().publicKey;
   assert.equal((await step()).reason, "wrong-oracle-key");
+});
+
+// ---------------------------------------------------------------- scratch-account pre-funding (liveness DoS)
+// The scratch address = createWithSeed(payer, seed, wormhole) is public: anyone can send lamports to it. createAccountWithSeed
+// then fails ("already in use") and close_encoded_vaa cannot close a System-owned account, so every post would fail forever.
+const CLOSE_DISC = "30ddaec6e7079826", INIT_DISC = "d1c1ad195bcab5da";
+const sysType = (ix: TransactionInstruction) => (ix.programId.equals(SystemProgram.programId) ? SystemInstruction.decodeInstructionType(ix) : null);
+const isClose = (ix: TransactionInstruction) => ix.programId.equals(PYTH_WORMHOLE_PROGRAM_ID) && ix.data.toString("hex") === CLOSE_DISC;
+const isInit = (ix: TransactionInstruction) => ix.programId.equals(PYTH_WORMHOLE_PROGRAM_ID) && ix.data.toString("hex") === INIT_DISC;
+
+test("classifyPythScratch: empty / Wormhole-owned (stranded) / System-owned without data (pre-funded) / anything else (foreign)", () => {
+  const other = Keypair.generate().publicKey;
+  assert.deepEqual(classifyPythScratch(null), { kind: "empty" });
+  assert.deepEqual(classifyPythScratch(undefined), { kind: "empty" });
+  assert.deepEqual(classifyPythScratch({ owner: PYTH_WORMHOLE_PROGRAM_ID, lamports: 3_000_000, data: Buffer.alloc(338) }), { kind: "stranded" });
+  assert.deepEqual(classifyPythScratch({ owner: SystemProgram.programId, lamports: 1, data: Buffer.alloc(0) }), { kind: "prefunded", lamports: 1 });
+  assert.deepEqual(classifyPythScratch({ owner: SystemProgram.programId, lamports: 5, data: Buffer.alloc(80) }), { kind: "foreign", owner: SystemProgram.programId, dataLen: 80 });
+  assert.deepEqual(classifyPythScratch({ owner: other, lamports: 5, data: Buffer.alloc(0) }), { kind: "foreign", owner: other, dataLen: 0 });
+});
+
+test("planPythPost on a pre-funded scratch address: [top-up transfer] + AllocateWithSeed(owner = wormhole), no create, no close; other states unchanged", async () => {
+  const payer = Keypair.generate().publicKey, RENT = 2_367_280, space = ENCODED_VAA_HEADER + upd.vaa.length;
+  const enc = await encodedVaaAddress(payer, "pv-test");
+  const plan = (scratchState?: PythScratchState, closeFirst?: boolean) => planPythPost({ payer, update: upd, feeds: [BTC], seed: "pv-test", rentLamports: RENT, scratchState, closeFirst });
+  // under-funded: transfer exactly the missing lamports, then allocate + assign
+  const p1 = await plan({ kind: "prefunded", lamports: 890_880 });
+  assert.deepEqual(p1.open.map(sysType).slice(0, 2), ["Transfer", "AllocateWithSeed"]);
+  assert.ok(isInit(p1.open[2]), "init_encoded_vaa directly after the allocate");
+  assert.ok(!p1.open.some(isClose) && !p1.open.some((ix) => sysType(ix) === "CreateWithSeed"));
+  const t = SystemInstruction.decodeTransfer(p1.open[0]);
+  assert.ok(t.fromPubkey.equals(payer) && t.toPubkey.equals(enc)); assert.equal(t.lamports, BigInt(RENT - 890_880));
+  const al = SystemInstruction.decodeAllocateWithSeed(p1.open[1]);
+  assert.ok(al.accountPubkey.equals(enc) && al.basePubkey.equals(payer) && al.programId.equals(PYTH_WORMHOLE_PROGRAM_ID));
+  assert.equal(al.seed, "pv-test"); assert.equal(al.space, space);
+  assert.deepEqual(p1.open[1].keys.map((k) => [k.pubkey.toBase58(), k.isSigner, k.isWritable]), [[enc.toBase58(), false, true], [payer.toBase58(), true, false]]);
+  // the account the allocate makes is the one createAccountWithSeed would have made
+  const c0 = SystemInstruction.decodeCreateWithSeed((await plan()).open[0]);
+  assert.ok(c0.newAccountPubkey.equals(al.accountPubkey) && c0.programId.equals(al.programId) && c0.basePubkey.equals(al.basePubkey)); assert.equal(c0.space, al.space); assert.equal(c0.seed, al.seed);
+  // 1 lamport short -> transfer 1; exactly rent / more than rent -> NO transfer
+  assert.equal(SystemInstruction.decodeTransfer((await plan({ kind: "prefunded", lamports: RENT - 1 })).open[0]).lamports, 1n);
+  for (const lamports of [RENT, RENT + 1, 10 * RENT]) {
+    const p = await plan({ kind: "prefunded", lamports });
+    assert.deepEqual(p.open.map(sysType).filter(Boolean), ["AllocateWithSeed"], `${lamports} lamports: allocate only`);
+    assert.ok(isInit(p.open[1]) && !p.open.some(isClose));
+  }
+  // the rest of the plan is identical to the normal one
+  const p0 = await plan();
+  assert.deepEqual(p1.open.slice(2).map((ix) => ix.data.toString("hex")), p0.open.slice(1).map((ix) => ix.data.toString("hex")));
+  assert.deepEqual(p1.verifyAndUpdate.map((ix) => ix.data.toString("hex")), p0.verifyAndUpdate.map((ix) => ix.data.toString("hex")));
+  assert.equal(p1.close.data.toString("hex"), CLOSE_DISC);
+  // empty (explicit or default): createAccountWithSeed first, exactly as before
+  for (const p of [p0, await plan({ kind: "empty" })]) {
+    assert.equal(sysType(p.open[0]), "CreateWithSeed"); assert.ok(isInit(p.open[1]) && !p.open.some(isClose));
+    assert.equal(SystemInstruction.decodeCreateWithSeed(p.open[0]).lamports, RENT);
+  }
+  // stranded (Wormhole-owned; `closeFirst: true` is the old spelling): close, then create
+  for (const p of [await plan({ kind: "stranded" }), await plan(undefined, true)]) {
+    assert.ok(isClose(p.open[0])); assert.equal(sysType(p.open[1]), "CreateWithSeed"); assert.ok(isInit(p.open[2]));
+    assert.ok(!p.open.some((ix) => ix !== p.open[1] && sysType(ix) !== null));
+  }
+  // anything else is never touched
+  await assert.rejects(plan({ kind: "foreign", owner: Keypair.generate().publicKey, dataLen: 9 }), /REFUSING to use the scratch account/);
+});
+
+test("pre-funded packing: every transaction fits, the allocate shares a transaction with init_encoded_vaa (fixture VAA and a 13-signature mainnet-sized VAA)", async () => {
+  const payer = Keypair.generate().publicKey, adapter = Keypair.generate().publicKey, cfg = Keypair.generate().publicKey, market = Keypair.generate().publicKey, perc = Keypair.generate().publicKey;
+  const crank = adapterCrank(adapter, { cfg, market, feed: derivePythPriceFeedAccount(7, BTC), percolator: perc });
+  const extra = new TransactionInstruction({ programId: Keypair.generate().publicKey, keys: [{ pubkey: Keypair.generate().publicKey, isSigner: false, isWritable: true }, { pubkey: payer, isSigner: true, isWritable: false }], data: Buffer.alloc(34) });
+  const big = { ...upd, vaa: Buffer.concat([upd.vaa, Buffer.alloc(13 * 66 + 6 + 96 - upd.vaa.length)]), numSignatures: 13 };   // 13 guardian signatures
+  const seed = `pv-${BTC.slice(0, 12)}`;
+  for (const u of [upd, big]) for (const tail of [[crank], [crank, extra]]) {
+    const base = await pythPostGroups({ payer, update: u, feeds: [BTC], seed, tail });
+    for (const scratchState of [{ kind: "prefunded", lamports: 1 }, { kind: "prefunded", lamports: 1e10 }, { kind: "stranded" }] as PythScratchState[]) {
+      const g = await pythPostGroups({ payer, update: u, feeds: [BTC], seed, tail, scratchState });
+      const what = `${scratchState.kind} / VAA ${u.vaa.length} B / tail ${tail.length}`;
+      for (const grp of g.groups) assert.ok(legacyTxSize(payer, grp) <= 1232, `${what}: tx size ${legacyTxSize(payer, grp)}`);
+      const maker = g.groups.findIndex((grp) => grp.some((ix) => sysType(ix) === "AllocateWithSeed" || sysType(ix) === "CreateWithSeed"));
+      assert.ok(maker >= 0 && g.groups[maker].some(isInit), `${what}: the account is created and initialized in ONE transaction`);
+      assert.equal(g.groups.at(-1)!.at(-1), tail.at(-1), `${what}: the tail stays last`);
+      assert.equal(g.groups.length, base.groups.length, `${what}: no extra transaction (${g.groups.length} vs ${base.groups.length})`);
+      assert.equal(g.groups.flat().filter(isClose).length, scratchState.kind === "stranded" ? 2 : 1, what);
+    }
+  }
+});
+
+test("PythAdapterPusher (live, mocked RPC): a pre-funded scratch address is taken over, a stranded one closed first, sweep() never closes a System-owned account", async () => {
+  const adapter = Keypair.generate().publicKey, cfgKey = Keypair.generate().publicKey, market = Keypair.generate().publicKey, perc = Keypair.generate().publicKey, payer = Keypair.generate();
+  const nowMs0 = Number(btcU.publishTime) * 1000 + 2_000, RENT = 3_243_360;
+  let t = nowMs0;
+  type Info = { owner: PublicKey; lamports: number; data: Buffer } | null;
+  const w = { feed: null as Buffer | null, scratch: null as Info, sent: [] as Transaction[], logs: [] as string[] };
+  const scratch = await encodedVaaAddress(payer.publicKey, `pv-${BTC.slice(0, 12)}`);
+  const conn = {
+    getAccountInfo: async (k: PublicKey) => (k.equals(cfgKey) ? { owner: adapter, data: fakeCfg(adapter, cfgKey, market, perc) } : k.equals(scratch) ? w.scratch : null),
+    getMultipleAccountsInfo: async (ks: PublicKey[]) => ks.map((k) => (k.equals(scratch) ? w.scratch : w.feed ? { data: w.feed, owner: PYTH_RECEIVER_PROGRAM_ID, lamports: 1 } : null)),
+    getMinimumBalanceForRentExemption: async () => RENT,
+    getLatestBlockhash: async () => ({ blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 1 }),
+    sendRawTransaction: async (raw: Buffer) => { w.sent.push(Transaction.from(raw)); return `sig${w.sent.length}`.padEnd(20, "x"); },
+    getSignatureStatuses: async () => ({ value: [{ err: null, confirmationStatus: "confirmed", slot: 201 }] }),
+  } as unknown as Connection;
+  const reading = () => ({ update: upd, feed: btcU, priceE6: btcU.priceE6!, confE6: btcU.confE6!, fetchedMs: t, check: { ok: true, reason: "", maxDevBps: 1, used: ["coinbase"] } });
+  const p = new PythAdapterPusher({ conn, payer, adapterProgram: adapter, adapterCfg: cfgKey, percolator: perc, market, feedId: BTC, source: { latest: reading }, now: () => t, log: (l) => w.logs.push(l) });
+  const { parseMarket } = await import("../../src/lean/parsers.js");
+  const m = parseMarket(fakeMarket({ mark: btcU.priceE6! - 59_000_000n, lastOracleSlot: 100n, oracleAuth: p.authority }));
+  const push = async () => { w.sent = []; w.logs = []; t = nowMs0; const r = await p.push({ m, slot: 200n }); return { r, ixs: w.sent.flatMap((tx) => tx.instructions) }; };
+  const sys = (ixs: TransactionInstruction[]) => ixs.map(sysType).filter(Boolean);
+  const closes = (ixs: TransactionInstruction[]) => ixs.filter(isClose).length;
+
+  // (1) empty: unchanged (create with seed, one close at the end)
+  let { r, ixs } = await push();
+  assert.deepEqual([r.posted, r.txs, r.dry], [true, 2, false]);
+  assert.deepEqual(sys(ixs), ["CreateWithSeed"]); assert.equal(closes(ixs), 1);
+  assert.equal(SystemInstruction.decodeCreateWithSeed(ixs.find((ix) => sysType(ix) === "CreateWithSeed")!).lamports, RENT);
+
+  // (2) pre-funded with less than the rent: transfer the difference + AllocateWithSeed, NO create, NO close-first
+  w.scratch = { owner: SystemProgram.programId, lamports: 890_880, data: Buffer.alloc(0) };
+  ({ r, ixs } = await push());
+  assert.deepEqual([r.posted, r.txs], [true, 2]);
+  assert.deepEqual(sys(ixs), ["Transfer", "AllocateWithSeed"]);
+  const tr = SystemInstruction.decodeTransfer(ixs.find((ix) => sysType(ix) === "Transfer")!);
+  assert.ok(tr.fromPubkey.equals(payer.publicKey) && tr.toPubkey.equals(scratch)); assert.equal(tr.lamports, BigInt(RENT - 890_880));
+  const al = SystemInstruction.decodeAllocateWithSeed(ixs.find((ix) => sysType(ix) === "AllocateWithSeed")!);
+  assert.ok(al.accountPubkey.equals(scratch) && al.basePubkey.equals(payer.publicKey) && al.programId.equals(PYTH_WORMHOLE_PROGRAM_ID));
+  assert.equal(al.space, ENCODED_VAA_HEADER + upd.vaa.length); assert.equal(al.seed, `pv-${BTC.slice(0, 12)}`);
+  assert.equal(closes(ixs), 1, "only the normal close at the end");
+  const first = w.sent[0].instructions.filter((ix) => !ix.programId.equals(ComputeBudgetProgram.programId));
+  assert.deepEqual(first.slice(0, 2).map(sysType), ["Transfer", "AllocateWithSeed"]); assert.ok(isInit(first[2]), "allocate and init in the same transaction");
+  assert.ok(!w.sent[0].instructions.some(isClose), "nothing is closed before the allocate");
+  assert.ok(w.sent.every((tx) => tx.signatures.length === 1 && tx.signatures[0].publicKey.equals(payer.publicKey)), "the payer is the only signer");
+  assert.equal(p.stats.prefundedAdopted, 1); assert.equal(p.stats.strandedClosed, 0);
+  assert.ok(w.logs.some((l) => /pre-funded by a third party/.test(l)) && !w.logs.some((l) => /closing the stranded/.test(l)));
+
+  // (3) pre-funded with at least the rent: allocate only
+  for (const lamports of [RENT, 5 * RENT]) {
+    w.scratch = { owner: SystemProgram.programId, lamports, data: Buffer.alloc(0) };
+    ({ r, ixs } = await push());
+    assert.deepEqual(sys(ixs), ["AllocateWithSeed"]); assert.equal(closes(ixs), 1); assert.equal(r.txs, 2);
+  }
+
+  // (4) Wormhole-owned = genuinely stranded: close first, then create (unchanged)
+  w.scratch = { owner: PYTH_WORMHOLE_PROGRAM_ID, lamports: RENT, data: Buffer.alloc(ENCODED_VAA_HEADER + upd.vaa.length) };
+  ({ r, ixs } = await push());
+  assert.deepEqual(sys(ixs), ["CreateWithSeed"]); assert.equal(closes(ixs), 2);
+  const f4 = w.sent[0].instructions.filter((ix) => !ix.programId.equals(ComputeBudgetProgram.programId));
+  assert.ok(isClose(f4[0])); assert.equal(sysType(f4[1]), "CreateWithSeed");
+  assert.equal(p.stats.strandedClosed, 1); assert.ok(w.logs.some((l) => /closing the stranded/.test(l)));
+
+  // (5) anything else: the post is refused with a clear error and nothing is sent
+  w.scratch = { owner: SystemProgram.programId, lamports: RENT, data: Buffer.alloc(80) };
+  w.sent = [];
+  await assert.rejects(p.push({ m, slot: 200n }), /REFUSING to post: the encoded-VAA scratch account .* is owned by 1{32} with 80 bytes/);
+  assert.equal(w.sent.length, 0);
+
+  // (6) crank-only push (the on-chain feed already holds this update): a pre-funded address is left alone, a stranded one closed
+  const onchain = Buffer.from(FULL); onchain.writeBigInt64LE(btcU.price, 73); onchain.writeBigUInt64LE(btcU.conf, 81); onchain.writeBigInt64LE(btcU.publishTime, 93); onchain.writeBigUInt64LE(150n, 125);
+  w.feed = onchain;
+  w.scratch = { owner: SystemProgram.programId, lamports: 890_880, data: Buffer.alloc(0) };
+  ({ r, ixs } = await push());
+  assert.deepEqual([r.posted, r.txs], [false, 1]); assert.deepEqual(sys(ixs), []); assert.equal(closes(ixs), 0);
+  assert.equal(p.stats.prefundedAdopted, 3, "not counted when nothing was taken over");
+  w.scratch = { owner: SystemProgram.programId, lamports: RENT, data: Buffer.alloc(80) };
+  ({ r, ixs } = await push());
+  assert.deepEqual([r.posted, r.txs, closes(ixs)], [false, 1, 0]); assert.ok(w.logs.some((l) => /WARNING .*the next post will be refused/.test(l)));
+  w.scratch = { owner: PYTH_WORMHOLE_PROGRAM_ID, lamports: RENT, data: Buffer.alloc(ENCODED_VAA_HEADER + upd.vaa.length) };
+  ({ r, ixs } = await push());
+  assert.deepEqual([r.posted, r.txs, closes(ixs)], [false, 1, 1]); assert.ok(isClose(ixs.filter((ix) => !ix.programId.equals(ComputeBudgetProgram.programId))[0]));
+
+  // (7) sweep(): closes only a Wormhole-owned account; a pre-funded / foreign / missing one sends nothing
+  w.sent = [];
+  assert.equal(await p.sweep(), true); assert.equal(w.sent.length, 1); assert.equal(closes(w.sent[0].instructions), 1);
+  for (const s of [null, { owner: SystemProgram.programId, lamports: 890_880, data: Buffer.alloc(0) }, { owner: SystemProgram.programId, lamports: 5 * RENT, data: Buffer.alloc(0) }, { owner: Keypair.generate().publicKey, lamports: RENT, data: Buffer.alloc(8) }] as Info[]) {
+    w.scratch = s; w.sent = []; w.logs = [];
+    assert.equal(await p.sweep(), false); assert.equal(w.sent.length, 0);
+    if (s) assert.equal(w.logs.length, 1);
+  }
+  assert.equal(p.stats.failures, 0);
 });
