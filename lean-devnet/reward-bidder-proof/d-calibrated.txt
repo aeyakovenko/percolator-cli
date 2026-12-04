@@ -1,0 +1,15 @@
+# (d) second epoch on A32: the reserve was re-calibrated by epoch 1 to the rate the keeper cleared at — the keeper (default START_MODE=profit) must NOT bid 0.9 V again when a third party starts the epoch — 2026-12-04T15:23:29.960Z
+  A32: open 3.0 @ $100 (fee 1%) 6PKYNTtd1yE4nTCWjdEGrM9i9nRaLXLaY7GDZWrgUeYqqhJoRCvEo21k1fPjL1ZYXMp9wFhw1kGgJCVVmhqkzB5 -> market.rewardAccrued $6.000000
+  A32: close 3.0 aK4xKphXQAcbKY9VP2HCqncYm3qovFSCng3D1BgeHC8ZXxbL54H3ie1TKffxhFC9V7ryt3zYqJB6s3u1ZAuqzRt -> market.rewardAccrued $6.000000
+  PASS d1 START_MODE=profit: the keeper does not start an epoch it cannot earn on: A32: wait: start not worth it (expected net $-0.1048 < $0) 
+  pot $6.000430, reserve rate 13967685 -> Bvirt 83812117 = 89.86% of fair value 93268816 at $64.335; a rival's best response against the reserve alone nets 0.27%
+  third-party StartEpoch 4ZmikLFeyL9HjDKMZPATE4ogq5pHV2YTj9u15Q1pUpo4YsNaHQUF9Js86Rj95S7TbsHZrYJLXjvAootTZw2W9HxZ
+  epoch 2: pot $6.000430 Bvirt 83812117 bids 0 quotePaid $0.000000 claimed $0.000000 slots 529427570..529427602; reserve rate 13967685 -> 6983842 (empty epoch: halved)
+  PASS d2 the reserve alone already sits at ~0.9 x fair value: Bvirt 83812117 = 89.82% of fair value
+  PASS d3 the keeper only topped the total up (no second 0.9 V bid): keeper bid 0 lamports = 0.00% of fair value; total 89.82%
+  PASS d4 no loss on the auction (the naive rule would have lost ~40% of the pot): keeper paid $0.0000 received $0.0000 -> PnL $0.0000; bidding 0.9 V = 83978604 lamports here would have received $3.003191 -> PnL $-2.3972 = -39.95% of the pot
+  PASS d5 the unsold pot rolled over: $6.000430 of the $6.000430 pot stays for the next epoch
+  keeper on its own afterwards: StartEpoch 5wwagyJrY3EN2NP2q9hMCuMd8vACkhhtsSorSVzjhjQvknTrjx5MPpj8F25Ngdbhviu8AJZTCd3i8bNcvHPRRun4,3Z1UF6pJZuEiayE9kvhaCDHzZ2RU8x8zkAhW42XijapupZkb8qrDDifrr4rzJoAdYndH3CAuTL9hsZ1TCtEa6GMo | SubmitBid none | SettleEpoch 63ikCTtj9fDxPJJCMdXKfaPtNnXRFm8CXVXSAGsyJ3YWAN7aRDru29i62MPQaWF3Kr7K1oMdvrWvY6KAeGajkX3e,5WBs4UPwbDoYtsWbwH2wRuJvsufo8gXNSXYoeNBLVV32M8473HXaMUNnZYJGUj5QBoKwJ9WA4hC9DQd9zXnLXHSW,5EM4srhFag4wEgPgDrAJjxSHUHdr12sDDBYPeJ6Bf7i52kzzJzwwzcePNpjWfPysEZbZtQEKP2SGM6mc4RFbhURk | ClaimQuote 2twgXqAFoD1Cu6dcf35TYGp4EqT4dRxrtYQ14h3MGe5dQFVqc5U1bve7naFVxV5kozXfy2mqh2bSL8WKFPK5sgWd,CRJtWQkpDf18bFCFvRwKUykH3qa2aGRnMtH6LK26J6WgFjBKwrE1io6ajbZTt6827FwoqEmGLzJ528e6WaXZPxy
+    A32 epoch 3: claim: bid 42019691 lamports (~$2.6996) of 42019691 + Bvirt 41906056 -> received $3.004277 of the $6.000430 pot (50.07%), PnL ~$0.3047
+    A32 epoch 4: claim: bid 20991118 lamports (~$1.3487) of 20991118 + Bvirt 20981398 -> received $1.498423 of the $2.996153 pot (50.01%), PnL ~$0.1497
+  PASS d6 whatever the keeper did afterwards on its own, it did not lose on the auctions: epochs 2..4: bid 63010809 lamports ($4.0520) in total, received $4.5027 -> PnL $0.4507; reserve rate now 7006023, rollover $1.497730

@@ -1,0 +1,13 @@
+# (b) contested: the keeper bids first, the attacker key best-responds a* = sqrt(V(b+Bv)) - (b+Bv) — 2026-12-04T15:22:41.409Z
+  B64: open 3.0 @ $100 (fee 1%) XQEyoxbFjAympnM5SmhYFRTufkMqxbkGnMWkdpyJcRxRVALkKXAFzw2KqYShupzd11Bqj7CQgCCEn2aSzMaFwJR -> market.rewardAccrued $6.000000
+  B64: close 3.0 61EBmfQRvhQJ3cQVjFeJyK1BcfJdygfn7V3G1kpfrMZrReoA1YhZA4MhZS9dprL3wWo6uShvd6v9N1H4ch4VB2vx -> market.rewardAccrued $6.000000
+  keeper bid seen: epoch 1: pot $6.000000 Bvirt 6000 bids 83791803 quotePaid $0.000000 claimed $0.000000 slots 529427368..529427432; fair value 93130414 lamports at $64.426; attacker best response a* = 4543150 lamports (expects to net 0.26% of the pot)
+  attacker SubmitBid 4EY3tAYSApoUWqv7rgjdgTwtUMWX4Y7oSe5cf4SpMWvqQeLtMroBDrEDxhURwty6QE3HCkuKtK5i7FecBt4vWenb (slot 529427372, window ends 529427432)
+  epoch 1: pot $6.000000 Bvirt 6000 bids 88334953 quotePaid $5.999592 claimed $5.999591 slots 529427368..529427432
+  keeper: StartEpoch+SubmitBid FzRq4KdBzHDcmJGGw97nkS2o2pGkHeNwHqzf12AjNoYjCVbUJmM7KVfwshmjnozSTt2XxBBHExTinJC2ZvN6trD | further bids none | SettleEpoch 47Lb6BR5td9X3VRMAdHsjpDkJMxMyQnLfiK615oHVAC75EN1DRZG7v9R3whuPEQLtSGMevJUhKimEub3JJEkuFwY | ClaimQuote 3vpz6tHUeipsGko2J6RizJ23UFHH2YbJkTM3poaVtbo9hPdNAMq2F3QWNZwUBpokkiVUofBqMTw4SBSxEmy7iZnJ; attacker ClaimQuote 2pVgpMsJxBSrHgVMubA28KqH6J9eCvYTUCNu7eKb3mpbgPD7JXK3kJUz7x1PVRW5GDBHJULoLASCCWmCwu2u69dV
+  PASS b1 the attacker's bid landed inside the window, after the keeper's: bids 83791803 (keeper) + 4543150 (attacker) = 88334953
+  PASS b2 the attacker was paid the on-chain formula: attacker received $0.308564 = 5.14% of the pot for $0.2927 of wSOL
+  PASS b3 the best-responding attacker recovers only a fraction of a % of the pot: attacker net $0.0159 = 0.26% of the $6.0000 pot (model: 0.26%; against the bare reserve it would have been 98.40%)
+  PASS b4 the keeper still earns (~ +4.9% of the pot): keeper paid $5.3984 received $5.6910 -> PnL $0.2927 = 4.88% of the pot
+  PASS b5 the keeper did not chase the attacker (one bid only): keeper bids after its start transaction: 0
+  PASS b6 payouts never exceed quotePaid: attacker $0.308564 + keeper $5.691027 = $5.999591 <= quotePaid $5.999592

@@ -1,0 +1,8 @@
+# (c) DRY mode sends nothing — 2026-12-04T15:22:09.363Z
+  A32: open 3.0 @ $100 (fee 1%) 32TdwGhmaaENYjLhuvXZLt9neVPxrBg2WnKoicE5oZ9cJURunC7W7UyPntXtPxbcfwGCr8YbQqSAC8jRxQQPb5AV -> market.rewardAccrued $6.000000
+  A32: close 3.0 4jiNFLtPnMencuVqzD862ysuzxszqCxQ6QR3Nc4mHu1A3DNae1YcXWtsoxiv18ibJk4iBGGiRKSrAWhJcZ2VbaUQ -> market.rewardAccrued $6.000000
+  PASS c1 DRY keeper exits cleanly and plans the start + bid: exit 0; DRY would StartEpoch pot $6.000000 Bvirt 6000 + bid 83819196 lamports ($5.3996, total 90.0% of fair value 93139107); expected net $0.4950 after $0.1050 start cost
+  PASS c2 DRY sent no transaction: bidder signatures 1 -> 1, lamports 3000000000 -> 3000000000
+  PASS c3 DRY left the chain state alone: cfg.activeEpochId 0 -> 0, market.rewardAccrued $6.000000 -> $6.000000
+  PASS c4 DRY wrote no lock / stats / budget file: the DRY keeper's cache dir was never created
+  PASS c5 no secret in the keeper output: api-key= / Bearer *** appear masked

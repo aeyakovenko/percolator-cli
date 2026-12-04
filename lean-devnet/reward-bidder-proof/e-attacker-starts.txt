@@ -1,0 +1,12 @@
+# (e) the mainnet attack path: the ATTACKER starts a 32-slot epoch and bids its sole-bidder optimum in the same tx; the keeper (START_MODE=never) has to react inside the window — 2026-12-04T15:23:09.453Z
+  C32: open 3.0 @ $100 (fee 1%) 5Sm7AiXr6yAV4FN4Qj1caLiZ4fFLvkJqP3nRwFvsyyBAYNNgjEFsxbwMtXsBgepfrhibroTTurLdqCXFj6eHnSvK -> market.rewardAccrued $6.000000
+  C32: close 3.0 pA9ehyhsCLieZwigm9TRew6YR89Cz9fvGXEuFCPc6YzE6MryZU6Rzx1NCb5356p9BQhkLEUW3buw9dXJPdnVhCs -> market.rewardAccrued $6.000000
+  pot $6.000000 fair value 93165686 lamports, Bvirt 6000: sole-bidder optimum a0 = 741659 lamports ($0.0478) would take 99.20% of the pot and net 98.40%
+  attacker StartEpoch+SubmitBid 2iJAQWVEeR5HVvDoJiKyFWwZfe6DabLLy2UPQ19LH21m2JQLAexufkLntmdfeMCpi2cNvrcyerbzBcfyjU1Spzwa (slot 529427485)
+  epoch 1: pot $6.000000 Bvirt 6000 bids 83841969 quotePaid $5.999570 claimed $5.999569 slots 529427485..529427517
+  keeper SubmitBid MHPe6VU15a5hFRD4NAS1qRr5VGpyhNu4Ab6c97bkkwiHxUgX3sBmcS85aP9YoWR3x91h2eyYHWGqbVYhik9Y6bo (slot 529427490) | SettleEpoch 4cyeTQyiuxi2e51W3ZFCXEkyCf8f4w6C55G7Vmqj8dnFkUgLadAhp1887FaBnJKD5SS6gCwkFJH6ZyZnqav6DKup | ClaimQuote 3hefiVMyUxkE9HWpaY4Dfp1xAEpuz4id37UNYTEyRUMr9VSqni8ZU6MBsxLWTGNAY9TADHWh2UpPbXcyYz56kYVA; attacker ClaimQuote 5P1NfavtJ1eE3xdyV2Ax4e68ntwknj2zsFe2qG4k35f5zbrqwpckeuv9mL9JDsBBwW9V6X6vL2Mv4d5cDN64uKNE
+  PASS e1 the keeper bid inside the attacker's 32-slot window: attacker started at slot 529427485 (window ends 529427517); keeper bid landed at slot 529427490 = 5 slots in
+  PASS e2 the total was topped up to ~0.9 x fair value: bids 83841969 (attacker 741659 + keeper 83100310) + Bvirt 6000 = 90.00% of fair value
+  PASS e3 the attacker got a sliver instead of the pot: attacker received $0.053071 = 0.88% of the pot (undefended: 99.20%); net $0.0053 = 0.09% of the pot before its $0.1040 epoch rent (undefended net: 98.40%)
+  PASS e5 every receipt was paid; at most rounding dust is left in the vault: claimed $5.999569 of quotePaid $5.999570 (cfg.pendingClaims 1 atom(s): floor rounding of two payouts)
+  PASS e4 the keeper earned on its top-up: keeper paid $5.3518 received $5.9465 -> PnL $0.5947 = 9.91% of the pot, with no start cost
