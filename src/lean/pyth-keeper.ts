@@ -131,10 +131,12 @@ export function pythCheckedSource(o: {
 
 // ---------------------------------------------------------------- transaction packing
 const MAX_TX_BYTES = 1232;
-/** Serialized size of a legacy transaction holding `ixs` (+ a compute-budget instruction), or Infinity when it cannot be built. */
+/** Serialized size of a legacy transaction holding `ixs` (+ the compute-budget limit AND price instructions — room for an
+ *  optional priority fee is always reserved, so enabling one can never overflow a packed transaction), or Infinity. */
 export function legacyTxSize(payer: PublicKey, ixs: TransactionInstruction[]): number {
   try {
-    const tx = new Transaction({ feePayer: payer, recentBlockhash: "11111111111111111111111111111111" }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1 }), ...ixs);
+    const tx = new Transaction({ feePayer: payer, recentBlockhash: "11111111111111111111111111111111" })
+      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1 }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1 }), ...ixs);
     const msg = tx.compileMessage();
     return 1 + 64 * msg.header.numRequiredSignatures + msg.serialize().length;
   } catch { return Infinity; }
@@ -192,6 +194,8 @@ export interface PythAdapterPusherOptions {
   /** seconds of maxFeedAge that must remain for a crank-only push (default 15) */
   reuseMarginSec?: number;
   confirmTimeoutMs?: number; rpcTimeoutMs?: number;
+  /** optional priority fee (micro-lamports per CU) added to every keeper transaction; 0/undefined = none */
+  priorityMicroLamports?: number;
   /** prefix of the scratch-account seed: two processes sharing a payer (keeper + backup crank) must use different tags (default "pv") */
   seedTag?: string;
   log?: (line: string) => void; now?: () => number;
@@ -253,7 +257,9 @@ export class PythAdapterPusher {
     const timeout = this.o.confirmTimeoutMs ?? 12_000, t0 = this.now(), rt = this.rt;
     const { blockhash } = await withTimeout(conn.getLatestBlockhash("confirmed"), rt, "getLatestBlockhash");
     this.nonce = (this.nonce + 1) % 1000;
-    const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: blockhash }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu + this.nonce }), ...ixs);
+    const prio = Math.max(0, Math.floor(this.o.priorityMicroLamports ?? 0));
+    const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: blockhash }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu + this.nonce }),
+      ...(prio > 0 ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: prio })] : []), ...ixs);
     const need = new Set(tx.compileMessage().accountKeys.slice(0, tx.compileMessage().header.numRequiredSignatures).map((k) => k.toBase58()));
     const by = new Map<string, Keypair>([[payer.publicKey.toBase58(), payer], ...signers.map((s) => [s.publicKey.toBase58(), s] as [string, Keypair])]);
     const use = [...need].map((k) => { const s = by.get(k); if (!s) throw new Error(`missing signer ${k}`); return s; });
