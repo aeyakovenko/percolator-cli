@@ -1,0 +1,14 @@
+## A oversized target (TARGET_USD=400000, fresh manifest): must refuse before sending
+DEVNET (sending) round-5 fronting re-creation on devnet: old manifest /home/ubuntu/build-tree/mirror-r5/manifest.json (read-only) -> new manifest /home/ubuntu/build-tree/mirror-r5/manifest-r5c.json
+  funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK, DEX ATuCu2GujuZU7dVpPTZVVVwtFCPVEpRmsYwEPzNSgc33, markets BTC + ETH, target 5 x $400000.000000, maxFrontBps 10000, maxInsDrawBps 10000
+  USDC preflight: still to deposit $1999900.000000, wallet $995138.435445 + at least $0.000000 back from the old markets -> SHORT by up to $1004761.564555
+ERR USDC preflight: the funder wallet is short by up to $1004761.564555 for 5 x $400000.000000 — refusing BEFORE anything is sent (top the wallet up, or lower RESIDUAL_IM_MULT / OLD_LP_KEEP_USD)
+0
+## B1 --live on the devnet RPC without CONFIRM_MAINNET
+ERR --live is MAINNET: refusing without CONFIRM_MAINNET=yes
+## B2 --live on the devnet RPC with CONFIRM_MAINNET=yes
+ERR refusing to sign: RPC https://devnet.helius-rpc.com/?api-key=*** is devnet (genesis EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG), not mainnet
+## B3 R5_MANIFEST=lean-mainnet-r4.json
+if (path.resolve(NEW_PATH) === path.resolve(OLD_PATH) || /lean-mainnet-r[0-4]?\.json$/.test(path.basename(NEW_PATH)) || path.basename(NEW_PATH) === "lean-mainnet.json") throw new Error(`R5_MANIFEST ${NEW_PATH} would overwrite an existing round's manifest`);
+## B4 --devnet --live
+if (DEVNET && LIVE) throw new Error("--devnet and --live are mutually exclusive");

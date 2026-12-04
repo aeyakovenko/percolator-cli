@@ -1,0 +1,87 @@
+DEVNET (sending) round-5 fronting re-creation on devnet: old manifest /home/ubuntu/build-tree/mirror-r5/manifest.json (read-only) -> new manifest /home/ubuntu/build-tree/mirror-r5/manifest-r5b.json
+  funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK, DEX ATuCu2GujuZU7dVpPTZVVVwtFCPVEpRmsYwEPzNSgc33, markets BTC + ETH, target 5 x $100.000000, maxFrontBps 10000, maxInsDrawBps 10000
+  USDC preflight: still to deposit $0.111635, wallet $995138.435445 + at least $0.000000 back from the old markets -> OK
+
+[a create: markets with fronting + Pyth adapters + ownerless AMM ctx + new portfolios]
+  OK   DEX ATuCu2GujuZU7dVpPTZVVVwtFCPVEpRmsYwEPzNSgc33: quote mint EwQpCHsHHkSYkZKf8AnAwciE4WLX14VhsSrwBAdfE5Er, createFee $0.000000 per market, next market id 11
+  BTC: market 2XebvuWK3UP3kY7xH4QPN7MVz8oNuVbfgUNmH5PFjjdU already exists
+  OK   BTC market 2XebvuWK3UP3kY7xH4QPN7MVz8oNuVbfgUNmH5PFjjdU (id 5): maxFrontBps 10000, maxInsDrawBps 10000, oracleAuth = adapter PDA, market + adapter admin bytes ZERO, adapter pinned to the old market's Pyth account + feed id
+  OK   BTC: reward cfg 743qQ6TopMhaWjvuKDoWLdoFRPxCGc2o2eRugqMqAcc5 bound to the new market, Market.rewardRecipient = PDA(rewm, cfg)
+  ETH: market GH6vgho78toHwgCyfh6jLBDttYh5rFeToQS7QpufqtEQ already exists
+  OK   ETH market GH6vgho78toHwgCyfh6jLBDttYh5rFeToQS7QpufqtEQ (id 6): maxFrontBps 10000, maxInsDrawBps 10000, oracleAuth = adapter PDA, market + adapter admin bytes ZERO, adapter pinned to the old market's Pyth account + feed id
+  OK   ETH: reward cfg 85EYAb6QJ43pgMwWoZGk4w8XCg1JFQMoEdNPARQdNKGb bound to the new market, Market.rewardRecipient = PDA(rewm, cfg)
+  AMM ctx: base 5 reduce 5 maxSkew 1 crossBeta 1 volMult 5000 impact 5 quad 20 toxicFlowMax 20 basisSurcharge 10000 ewmaDecaySlots 150 confMult 10000 maxUtil 20000 (floor 4 bps) — copied from 4nBjq4cv3CBjxbU54KcZeXiNuaNAVWZq7dVr4escm69e, frozen at birth
+    BTC: caps maxInv 13700 / maxFill 2000, maxFeedAge 60 s, maxConf 50 bps, corrGroup 1
+    ETH: caps maxInv 492000 / maxFill 50000, maxFeedAge 60 s, maxConf 50 bps, corrGroup 1
+  rent for every new account (2 markets, 2 adapter cfgs, ctx, 2 portfolios, 2 insurance receipts, 2 reward cfgs + 6 token accounts): 0.01886445 SOL; wallet 563.4159 SOL
+  OK   AMM ctx Hv4kzVwNejcDikBpZLfuqBRZZMwmPJZmxAtMJG51tKMk: ownerless from birth (bytes 144..176 ZERO), params == 4nBjq4cv…, every slot reads its market's Pyth account; LP DhPaGhzhsrug4phZiwXD4GuFjQr1PxainSgitLxqQgCq bound
+  OK   AMM slot id 5: caps 13700 / 2000, maxFeedAge 60 s, maxConf 50 bps, feed GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV == the old slot
+  OK   AMM slot id 6: caps 492000 / 50000, maxFeedAge 60 s, maxConf 50 bps, feed 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 == the old slot
+
+[b migrate: heal the dust-ADL pin -> WithdrawInsurance -> close our own legs -> withdraw]
+  BTC old market Zh7j445Xb9HRdPmxVnRdkjRAjstN8bUhwoswdbMCuyg (id 1): oi 819/819 rawBasis 819/819 adl 1000000000/1000000000, insurance $0.432100 (ours 0 of 432100 shares = $0.000000), insFronted 0
+      our legs: userCross long 818 | LP - | vault -; heal pair: long userCross (raw 818) / short LP (raw 0)
+      no receipt shares and adl healthy: nothing to heal / withdraw
+  NOTE BTC: legs that face THIRD PARTIES stay open (no bilateral close possible): userCross long 818 — market oi 819/819, activeLegs 3
+  ETH old market Dyz58gvpsBD2M29tDcasv8dxo58TqvKknBUHafsrjmkJ (id 2): oi 99999/99999 rawBasis 99999/99999 adl 1000000000/1000000000, insurance $0.000000 (ours 0 of 0 shares = $0.000000), insFronted 0
+      our legs: userCross short 99999 | LP - | vault -; heal pair: long LP (raw 0) / short userCross (raw 99999)
+      no receipt shares and adl healthy: nothing to heal / withdraw
+  NOTE ETH: legs that face THIRD PARTIES stay open (no bilateral close possible): userCross short 99999 — market oi 99999/99999, activeLegs 2
+    tx migrate.refresh-userCross: V237UFvwkyvtgFBTvuHCpF7bbd3YW4vkvsiVFAHT9PPBuxEUi34Q2VTCNWRX1kzA7aFQ11uV2J4kX91e94u9hiz
+  old userCross 5Cbp7g7cpaDzPTRDqeKbS8tZt3Bm59i133VLeP8qJQpm: capital $48.198461 + locked $12.049615 + pending posPnl $10.140079, legs [long 818@id1, short 99999@id2], IM $20.082692 -> keep $60.248076 (3 x IM), withdraw $0.000000
+  old LP D7qDL6g1BnFo7TtRGs4VWrN9A6iRcNUed2GT8A4GWZ9J: capital $5.000000 + locked $0.000000, legs [flat], IM $0.000000 -> keep $5.000000 (3 x IM, floor $5.000000), withdraw $0.000000
+  withdrawn from the old portfolios in this run: $0.000000
+
+[c fund: 5 x $100.000000 = $500.000000]
+  btcInsurance    now $   100.000000 -> +$     0.000000  (Gz9e3f6FZQFYC6MtLMmvudSdSDtbFbjzaSCZXXY6KTir)
+  ethInsurance    now $   100.000000 -> +$     0.000000  (6Yx4LkVNt37rULKqZLnckinvEhHbqgnsGV8Pz3SY2J7V)
+  vaultPortfolio  now $   100.000000 -> +$     0.000000  (BaobVdximkTKPWZnBRdTUWezJAFfkYmQBnNJ5q9VuYaY)
+  userCross       now $    99.888365 -> +$     0.111635  (BJb6neC2sF1iQGb8zrpf5C2hMJmAVefTi5DhtTox7AAj)
+  ammLp           now $   100.111633 -> +$     0.000000  (DhPaGhzhsrug4phZiwXD4GuFjQr1PxainSgitLxqQgCq)
+  deposits $0.111635; wallet USDC $995138.435445 OK
+    tx fund.userCross.deposit: 1nW8SXXdwcKwVUgLUEExG7JGUEtR84pcdcZpnSTCP6MgFPvkxt6sknbvG2qyz2bVwpXdEQkbVd54XHovDZfgdur
+  BTC: userCross already long 3000
+  ETH: userCross already short 100000
+    tx fund.refresh.BJb6ne: 3bpQkX5t1s3GmKNGbMDj5pHGfzjVw8pvawfmhwCMuip2ta9cm1jMhksqL3jcpfck7JHj4qB4GfNz863NqF5Jp8tN
+    tx fund.refresh.DhPaGh: 4aVZe5VjjB3bFC12Lds4JTHLCLDpZ1SriaVMyjt4AXmUAQXqDK8Mm7oaKTCkJBbKogbh2mQRzqvWVVqvQ1hZ3N6b
+  OK   btcInsurance: $100.000000 (target $100.000000; grows with the non-reward half of trade fees)
+  OK   ethInsurance: $100.000000 (target $100.000000; grows with the non-reward half of trade fees)
+  OK   vaultPortfolio: $100.000000 (target $100.000000)
+  OK   userCross: $100.000000 (target $100.000000)
+  OK   ammLp: $100.111633 (target $100.000000)
+
+[d verify]
+  OK   BTC 2XebvuWK3UP3kY7xH4QPN7MVz8oNuVbfgUNmH5PFjjdU: maxFrontBps 10000 (old market 0), maxInsDrawBps 10000 (old 2500) — the whole insurance is frontable
+  OK   BTC: market admin bytes@80 ZERO, adapter cfg admin bytes@8 ZERO
+  OK   BTC: oracleAuth QDNwy9RueTR13wKz2z1gr9wWJjMZwfYFZFA38snQdTn == PDA(oracle_adapter, 96yW8sXN…); cfg -> Pyth GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV feed id pinned, maxFeedAge 60 s, maxConf 50 bps, EWMA off
+  OK   BTC: risk params identical to the old market (exitWindow 10, maxStaleness 9000, im 1000, mm 600, liqFee 50, maxMove 100, maxOi 1000000000000, minMm 0); differs by necessity/choice: fundingCfg 202662412761170020 -> 0
+  OK   BTC: Active, oracle age 2149/9000 slots, adl 1000000000/1000000000, insFronted 0, insurance $100.031003, oi 3000/3000
+  OK   BTC: core UpdateMarketAuth (rotate oracleAuth) simulates ix#1 102 unauthorized (dead: nobody can change the oracle / params)
+  OK   BTC: core UpdateMarketAuth (admin) simulates ix#1 102 unauthorized (dead: nobody can change the oracle / params)
+  OK   BTC: adapter BurnAdmin simulates ix#1 102 unauthorized (dead: nobody can change the oracle / params)
+  OK   ETH GH6vgho78toHwgCyfh6jLBDttYh5rFeToQS7QpufqtEQ: maxFrontBps 10000 (old market 0), maxInsDrawBps 10000 (old 2500) — the whole insurance is frontable
+  OK   ETH: market admin bytes@80 ZERO, adapter cfg admin bytes@8 ZERO
+  OK   ETH: oracleAuth HLW6zUjS7c9YLa1MxyKLCNUSMgi2tt64ZaAWspMScujV == PDA(oracle_adapter, F8tLHzHz…); cfg -> Pyth 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 feed id pinned, maxFeedAge 60 s, maxConf 50 bps, EWMA off
+  OK   ETH: risk params identical to the old market (exitWindow 10, maxStaleness 9000, im 1000, mm 600, liqFee 50, maxMove 100, maxOi 1000000000000, minMm 0); differs by necessity/choice: fundingCfg 202662412761170020 -> 0
+  OK   ETH: Active, oracle age 3712/9000 slots, adl 1000000000/1000000000, insFronted 0, insurance $100.031448, oi 100000/100000
+  OK   ETH: core UpdateMarketAuth (rotate oracleAuth) simulates ix#1 102 unauthorized (dead: nobody can change the oracle / params)
+  OK   ETH: core UpdateMarketAuth (admin) simulates ix#1 102 unauthorized (dead: nobody can change the oracle / params)
+  OK   ETH: adapter BurnAdmin simulates ix#1 102 unauthorized (dead: nobody can change the oracle / params)
+  OK   AMM ctx Hv4kzVwNejcDikBpZLfuqBRZZMwmPJZmxAtMJG51tKMk: owner bytes@144 ZERO, not paused, LP DhPaGhzhsrug4phZiwXD4GuFjQr1PxainSgitLxqQgCq bound; allowlist [5, 6]
+  OK   AMM ctx allowlist == the two new market ids
+  OK   OracleAmm UpdateOracleAmm (pause) simulates ix#1 102 unauthorized
+  OK   OracleAmm BurnAmmOwner simulates ix#1 102 unauthorized
+  OK   prize btcInsurance: $100.000000 (target $100.000000; never below, grows with the trade fees credited to insurance; a front in flight shows as insFronted)
+  OK   prize ethInsurance: $100.000000 (target $100.000000; never below, grows with the trade fees credited to insurance; a front in flight shows as insFronted)
+  OK   prize vaultPortfolio: $100.000000 >= target $100.000000
+  OK   prize userCross: $100.000000 (target $100.000000 +- 100 bps: open legs move with the mark)
+  OK   prize ammLp: $100.111633 (target $100.000000 +- 100 bps: open legs move with the mark)
+  prizes total $500.111633 (5 x $100.000000 = $500.000000)
+  OK   new userCross legs [long 3000@id5, short 100000@id6] == {"BTC":"3000","ETH":"-100000"}, counterparty: new LP [short 3000@id5, long 100000@id6]
+  OK   old BTC market: our insurance receipt holds 0 shares (market insurance left $0.432100 belongs to third parties), oi 819/819, adl 1000000000/1000000000
+  OK   old ETH market: our insurance receipt holds 0 shares (market insurance left $0.000000 belongs to third parties), oi 99999/99999, adl 1000000000/1000000000
+  NOTE   old userCross 5Cbp7g7cpaDzPTRDqeKbS8tZt3Bm59i133VLeP8qJQpm: $70.388155 left, legs [long 818@id1, short 99999@id2] — facing third parties; re-run --only=migrate when they have closed
+  old LP D7qDL6g1BnFo7TtRGs4VWrN9A6iRcNUed2GT8A4GWZ9J: $5.000000 left, legs [flat]
+  OK   V == SPL == C+I+R+S+Rew @slot 529273099 V=$4862.108290 SPL=$4862.108290 C=$3462.260111 I=$1392.840460 R=$6.748609 S=$0.067075 Rew=$0.192035
+
+R5-FRONTING DEVNET: 42 ok, 0 failed, 3 notes, 4 transactions sent -> /home/ubuntu/build-tree/mirror-r5/manifest-r5b.json

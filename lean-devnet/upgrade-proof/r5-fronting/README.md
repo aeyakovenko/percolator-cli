@@ -1,6 +1,6 @@
 # Round 5 "insurance at risk": devnet rehearsal + fronting proof (2026-12-04)
 
-Nothing here touched mainnet. `6-mainnet-dry-2026-12-04.log` is a DRY run (reads + `simulateTransaction`, nothing signed).
+Nothing here touched mainnet. `6-mainnet-dry-2026-12-04.txt` is a DRY run (reads + `simulateTransaction`, nothing signed).
 
 **Why.** Insurance is only ever drawn by *fronting* (`Program.lean` `realizeWinnerPnl`): a winner settled while
 `realizedPool < totalPosPnl` is paid by `I_m` iff `maxFrontBps > 0`. `maxFrontBps` is fixed at `CreateMarket`; the live
@@ -14,20 +14,23 @@ unit-tested in `tests/lean/adl-heal.test.ts`).
 ## Devnet programs = mainnet code
 
 Core / oracle_adapter / reward_module e3e534d and OracleAmmMatcher 217e27a, sha256-checked against the mainnet builds
-(`0-mirror-setup.log`, step 0). Fresh DEX `ATuCu2GujuZU7dVpPTZVVVwtFCPVEpRmsYwEPzNSgc33` on percolator
+(`0-mirror-setup.txt`, step 0). Fresh DEX `ATuCu2GujuZU7dVpPTZVVVwtFCPVEpRmsYwEPzNSgc33` on percolator
 `F6sHhYwivUsZ2d1oYFU32CJ6wp8bfjGAg4WGimKhdRAN`.
 
 ## Results
 
 | log | what | result |
 |---|---|---|
-| `0-mirror-setup.log` | mirror of the mainnet state incl. the dust-ADL pin | 18 ok, 0 failed |
-| `1-devnet-dry.log` | runbook DRY on the mirror | 10 ok, 0 failed, 0 sent |
-| `2-devnet-live-run1.log` | runbook `--devnet`, first run | 54 ok, 4 failed, 26 txs (see note) |
-| `3-devnet-live-run2-idempotent.log` | same manifest again | 42 ok, 0 failed, 3 txs (refreshes only) |
-| `4-devnet-second-market-set-final-funding-order.log` | a second market set with the final funding order | 49 ok, 0 failed, 21 txs |
-| `5-fronting-proof.log` / `fronting-evidence.json` | fronting proof | 25 ok, 0 failed |
-| `6-mainnet-dry-2026-12-04.log` | runbook DRY against mainnet | 11 ok, 0 failed, 0 sent |
+| `0-mirror-setup.txt` | mirror of the mainnet state incl. the dust-ADL pin | 18 ok, 0 failed |
+| `1-devnet-dry.txt` | runbook DRY on the mirror | 10 ok, 0 failed, 0 sent |
+| `2-devnet-live-run1.txt` | runbook `--devnet`, first run | 54 ok, 4 failed, 26 txs (see note) |
+| `3-devnet-live-run2-idempotent.txt` | same manifest again | 42 ok, 0 failed, 3 txs (refreshes only) |
+| `4-devnet-second-market-set-final-funding-order.txt` | a second market set with the final funding order | 49 ok, 0 failed, 21 txs |
+| `5-fronting-proof.txt` / `fronting-evidence.json` | fronting proof | 25 ok, 0 failed |
+| `6-mainnet-dry-2026-12-04.txt` | runbook DRY against mainnet | 11 ok, 0 failed, 3 notes, 0 sent |
+| `7-guards.txt` | USDC preflight (oversized target refuses before sending), `--live` on a devnet RPC with / without `CONFIRM_MAINNET`, manifest overwrite guard | all refused, 0 sent |
+| `8-devnet-r5b-rerun.txt` | second market set again with the final script | 42 ok, 0 failed, 4 txs (refreshes + a $0.11 top-up) |
+| `9-keeper-compat.txt` | the existing `_lean-r4-crank.ts` (BTC, ETH) and `_lean-oi-monitor.ts --once` with `LEAN_MANIFEST` = the r5 manifest | both cranks landed, monitor baseline OK |
 
 Note on run 1: the 4 failures are one cause — the two new insurance receipts read $100.031 instead of $100.000. With
 funding off, the non-reward half of every trade fee is credited to the market's insurance, and run 1 deposited insurance
@@ -36,19 +39,19 @@ accepts insurance >= target (it grows with fees).
 
 ## What was proven
 
-**Mirror = mainnet shape** (`0-mirror-setup.log`): BTC oi 3001/3001 rawBasis 3001/3019 (adlShort 994037760), ETH oi
+**Mirror = mainnet shape** (`0-mirror-setup.txt`): BTC oi 3001/3001 rawBasis 3001/3019 (adlShort 994037760), ETH oi
 99999/99999 rawBasis 99999/100000 (adlShort 999990000), the LP holding no ETH leg, third parties on the other side,
 `WithdrawInsurance` failing 118 on both. The pin was produced the same way as on mainnet: a solvent `Liquidate mode=0`
 of an attacker leg (BTC `5u45sX1k5EMXQkTDbPAjp2LYkAJMXrpt4xmoHs2HMJV7Kx6xsoU5H3kRBmRoj889x3iTyjKpjZD5mZev5TeESfZS`,
 ETH `47papjYtZEfVSSRMaT22rdbfBsuiHbCWaLQxNrxtJ2ux8fuvnQ7VvautkcnE2ag9oXK4mtSNZbFpnnJqRtzrCCZT`).
 
-**Migration order heal -> WithdrawInsurance -> close** (`2-devnet-live-run1.log`):
+**Migration order heal -> WithdrawInsurance -> close** (`2-devnet-live-run1.txt`):
 - BTC: 18 qty-1 closes userCross/LP + `WithdrawInsurance` in ONE transaction
   `43TTifbdzCU7d75nSr9X9rBuPz57fFV5crT2fVyudNwvUHr1DZPfcuRDxGpyNByVi7Z3FZMkD5MeUsh5JC2N8RiM` -> 2983/2983, $100 back;
   then close 2164 `2QFMaGgpezYqoAXbqiYjG1jsdsV679VAcDc4dDifLEei4jMnm2r9fpW7M4YwiEzFniGp8RcGtLZdtDzU8J8U5oUA`.
 - ETH (no friendly long): open 2 LP/userCross, 2 qty-1 closes, `WithdrawInsurance` in ONE transaction
   `477ox5AcAG7QPxd3tHcJQyH5n4nLPWaC9uuY1QSbkciv1MoSdDa4DnwXwmRwTDoLJHEVoVoX4Tk27ha5ihYoUfpG` -> 99999/99999, $100 back.
-- The wrong order (close first, then withdraw) simulates 118 (`1-devnet-dry.log`, and on mainnet in log 6).
+- The wrong order (close first, then withdraw) simulates 118 (`1-devnet-dry.txt`, and on mainnet in log 6).
 - What cannot be closed: userCross long 818 BTC and short 99999 ETH face third parties. They stay in the old userCross
   with 3 x initial margin; the rest was withdrawn.
 
@@ -57,7 +60,7 @@ oracleAuth = the Pyth adapter PDA from birth, market / adapter / AMM-ctx admin b
 first real-Pyth adapter crank accepted, AMM ctx params and caps equal to the old ctx, prizes at target,
 V == SPL == C+I+R+S+Rew.
 
-**Fronting** (`5-fronting-proof.log`; operator-keyed twins F1 `FJb9of23…`/F2 `GwMoDsGe…` for the big moves, sigs in
+**Fronting** (`5-fronting-proof.txt`; operator-keyed twins F1 `FJb9of23…`/F2 `GwMoDsGe…` for the big moves, sigs in
 `fronting-evidence.json`):
 
 | | check | evidence |
@@ -88,6 +91,12 @@ A refused front is not an error: `RefreshLeg` succeeds and the posPnl stays on t
    only the event misses an insurance loss; read `Market.insurance` / `insFronted`.
 6. **A front in flight pins every insurance LP** (`WithdrawInsurance` = 118 while `insFronted > 0`), and the dust-ADL
    pin both blocks withdrawal and pauses fronting on the new markets too.
+
+## Not mirrored exactly
+
+The mirror's OLD markets use rewardBps 5000 and funding decay 720 (mainnet: 10000 and 1440) because e3e534d refuses to
+create the mainnet combination. The "old combination is rejected -> funding off" branch is therefore only exercised by
+the mainnet DRY simulation (log 6), not by a devnet send.
 
 ## Reproduce
 

@@ -125,6 +125,37 @@ const big = (_: string, v: unknown) => (typeof v === "bigint" ? v.toString() : v
 async function waitUntil(what: string, f: () => Promise<boolean>, tries = 40) { for (let i = 0; i < tries; i++) { if (await f()) return; await sleep(600); } throw new Error(`timed out waiting for ${what}`); }
 async function walletUsdc(): Promise<bigint> { const b = await acct(conn, fTok); return b ? b.readBigUInt64LE(64) : 0n; }
 
+/** Everything a keeper / monitor needs that does not depend on the new accounts: written BEFORE the first transaction, so
+ *  that the r5 manifest is usable (LEAN_MANIFEST) even if a later phase stops. */
+function stampStatic() {
+  Object.assign(N, { commit: OLD.commit, round: 5, ...(OLD.cluster ? { cluster: OLD.cluster } : {}), ...(OLD.network ? { network: OLD.network } : {}), percolator: OLD.percolator, rewardModule: OLD.rewardModule,
+    oracleAdapter: OLD.oracleAdapter, usdc: OLD.usdc, dex: OLD.dex, feeVault: OLD.feeVault, oracleAmmMatcher: OLD.oracleAmmMatcher ?? OLD.ammVault.matcherProgram, ownersKey: OLD.ownersKey,
+    previous: { manifest: path.basename(OLD_PATH), markets: Object.fromEntries(SYMS.map((s) => [s, OLD.markets[s].market])), ammCtx: OLD.ammVault.ctx, userCross: OLD.prizes.userCross, lpPortfolio: OLD.ammVault.lpPortfolio, insReceipts: Object.fromEntries(SYMS.map((s) => [s, OLD_RECEIPT(s).toBase58()])) } });
+  N.pythOracle = { ...Object.fromEntries(Object.entries(OLD.pythOracle).filter(([k]) => k !== "markets")), markets: N.pythOracle?.markets ?? {} };
+  if (OLD.noAdmin?.programs) N.programs = OLD.noAdmin.programs;
+  N.prizes = { ...(N.prizes ?? {}), vaultPortfolio: VAULT_PFL.toBase58() };
+}
+/** r4-schema aliases of the first market (BTC) at top level: what the single-market keepers read. */
+function stampTopLevel() {
+  const e = N.markets?.[SYMS[0]];
+  if (!e?.market) return;
+  Object.assign(N, { market: e.market, oracleAuth: e.oracleAuth, ...(e.insReceipt ? { insReceipt: e.insReceipt } : {}),
+    ...Object.fromEntries(["rewardCfg", "rewAuth", "quoteVault", "targetEscrow", "burnSink"].filter((k) => e[k]).map((k) => [k, e[k]])) });
+}
+/** USDC the whole run still has to deposit vs what the wallet holds + what phase b returns (conservative: today's
+ *  initial margin x RESIDUAL_IM_MULT stays behind; the legs left after the closes need less). */
+async function usdcBudget(): Promise<{ need: bigint; wallet: bigint; back: bigint; short: bigint }> {
+  const val = async (k?: string) => { if (!k) return 0n; const b = await acct(conn, new PublicKey(k)); return b && accountKind(b) === "portfolio" ? pflValue(parsePortfolio(b)) : 0n; };
+  let need = 0n;
+  for (const s of SYMS) { const r = N.markets?.[s]?.insReceipt, rb = r ? await acct(conn, new PublicKey(r)) : null; const v = rb && N.markets[s].market ? insValue(parseInsReceipt(rb).shares, await market(new PublicKey(N.markets[s].market))) : 0n; need += v >= TARGET ? 0n : TARGET - v; }
+  for (const v of [await val(VAULT_PFL.toBase58()), await val(N.prizes?.userCross), await val(N.ammVault?.lpPortfolio)]) need += v >= TARGET ? 0n : TARGET - v;
+  let back = 0n;
+  for (const s of SYMS) { const rb = await acct(conn, OLD_RECEIPT(s)); if (rb) back += insValue(parseInsReceipt(rb).shares, await market(OLD_MKT(s))); }
+  for (const [key, floor] of [[OLD_UC, 0n], [OLD_LP, OLD_LP_KEEP]] as [PublicKey, bigint][]) { const p = await portfolio(key); const tot = p.capital + p.totalLockedMm, im = RESIDUAL_IM_MULT * p.totalIm, keep = im > floor ? im : floor; back += tot > keep ? tot - keep : 0n; }
+  const wallet = await walletUsdc(), have = wallet + back;
+  return { need, wallet, back, short: have >= need ? 0n : need - have };
+}
+
 // ====================================================================== fee / funding choice (immutable at birth)
 function newFeeParams(old: Market): { tradeFeeBps: bigint; rewardBps: bigint; fundingCfg: bigint; why: string | null } {
   const tradeFeeBps = BigInt(env("R5_TRADE_FEE_BPS", old.tradeFeeBps.toString())), rewardBps = BigInt(env("R5_REWARD_BPS", "5000"));
@@ -184,7 +215,7 @@ async function create() {
       maxFrontBps: Number(m.maxFrontBps), maxInsDrawBps: Number(m.maxInsDrawBps), initPrice: e.initPrice ?? m.markPrice.toString(), createdAt: e.createdAt ?? new Date().toISOString(), replaces: OLD_MKT(s).toBase58() });
     N.pythOracle.markets[s] = { ...(N.pythOracle.markets[s] ?? {}), feedId: c.feedId.toString("hex"), priceFeedAccount: c.feed.toBase58(), adapterCfg: CFG.toBase58(), oracleAuthPda: pda.toBase58(), maxFeedAgeSec: Number(c.maxFeedAge), maxConfBps: Number(c.maxConfBps),
       createdAt: N.pythOracle.markets[s]?.createdAt ?? new Date().toISOString(), rotatedAt: N.pythOracle.markets[s]?.rotatedAt ?? new Date().toISOString(), note: "oracleAuth = the adapter PDA from birth (no operator key ever)" };
-    save();
+    stampTopLevel(); save();
     ck.ok(m.maxFrontBps === MAX_FRONT && m.maxInsDrawBps === MAX_INS_DRAW && m.oracleAuth.equals(pda) && key32(mb, 80) === "ZERO" && key32(cb, 8) === "ZERO" && c.market.equals(MKT) && c.feed.equals(oldCfg.feed) && c.feedId.equals(oldCfg.feedId),
       `${s} market ${MKT.toBase58()} (id ${m.marketId}): maxFrontBps ${m.maxFrontBps}, maxInsDrawBps ${m.maxInsDrawBps}, oracleAuth = adapter PDA, market + adapter admin bytes ZERO, adapter pinned to the old market's Pyth account + feed id`);
     // first crank: an empty market snaps to the Pyth price (permissionless; proves the adapter PDA drives this market)
@@ -216,6 +247,7 @@ async function create() {
         await waitUntil(`${s} reward cfg`, async () => (await kind(RC)) === "rewardCfg");
         Object.assign(e, { rewardCfg: RC.toBase58(), rewAuth: rewAuth!.toBase58(), ...Object.fromEntries(names.map((n) => [n, tk[n].publicKey.toBase58()])) }); save();
       }
+      stampTopLevel(); save();
       const rc = parseRewardCfg((await acct(conn, RC))!);
       ck.ok(rc.market.equals(MKT) && m.rewardRecipient.equals(rewAuth!), `${s}: reward cfg ${RC.toBase58()} bound to the new market, Market.rewardRecipient = PDA(rewm, cfg)`);
     }
@@ -408,14 +440,10 @@ async function fund() {
   console.log(`\n[c fund: 5 x $${U(TARGET)} = $${U(TARGET * 5n)}]`);
   if (!SYMS.every((s) => N.markets[s]?.market) || !N.ammVault?.lpPortfolio || !N.prizes?.userCross) {
     const oldVault = pflValue(await portfolio(VAULT_PFL));
-    const need = TARGET * 4n + (oldVault < TARGET ? TARGET - oldVault : 0n);
-    let back = 0n;
-    for (const s of SYMS) { const rb = await acct(conn, OLD_RECEIPT(s)); if (rb) back += insValue(parseInsReceipt(rb).shares, await market(OLD_MKT(s))); }
-    for (const [key, floor] of [[OLD_UC, 0n], [OLD_LP, OLD_LP_KEEP]] as [PublicKey, bigint][]) { const p = await portfolio(key); const tot = p.capital + p.totalLockedMm, im = RESIDUAL_IM_MULT * p.totalIm, keep = im > floor ? im : floor; back += tot > keep ? tot - keep : 0n; }
-    const w = await walletUsdc();
-    console.log(`  -> TODO (the new accounts do not exist yet): DepositInsurance $${U(TARGET)} x ${SYMS.length} (new receipts), DepositCollateral $${U(TARGET)} into the new userCross and the new LP, vault portfolio ${VAULT_PFL.toBase58()} re-used ($${U(oldVault)} now)`);
-    console.log(`     opens between the new userCross and the new LP at mark: ${Object.entries(WANT_LEGS).map(([s, q]) => `${s} ${q > 0n ? "long" : "short"} ${q < 0n ? -q : q}`).join(", ")}; then exact top-ups`);
-    console.log(`     USDC: deposits $${U(need)}; the migration returns at least $${U(back)} (old insurance + old userCross/LP minus ${RESIDUAL_IM_MULT} x TODAY's initial margin / the old-LP floor; the legs that remain after the closes need less); wallet now $${U(w)} -> ${w + back >= need ? "enough once phase b has run" : `add up to $${U(need - w - back)} USDC (+ ~2 bps opening fees) to the wallet before --live`}`);
+    const bud = await usdcBudget();
+    console.log(`  -> TODO (the new accounts do not exist yet): DepositCollateral $${U(TARGET)} into the new userCross and the new LP, opens between them at mark (${Object.entries(WANT_LEGS).map(([s, q]) => `${s} ${q > 0n ? "long" : "short"} ${q < 0n ? -q : q}`).join(", ")}), THEN DepositInsurance $${U(TARGET)} x ${SYMS.length} (new receipts), exact top-ups; vault portfolio ${VAULT_PFL.toBase58()} re-used ($${U(oldVault)} now)`);
+    console.log(`     USDC: deposits $${U(bud.need)}; the migration returns at least $${U(bud.back)} (old insurance + old userCross/LP minus ${RESIDUAL_IM_MULT} x TODAY's initial margin / the old-LP floor; the legs that remain after the closes need less); wallet now $${U(bud.wallet)}`);
+    if (bud.short > 0n) ck.note(`USDC SHORTFALL: add up to $${U(bud.short)} USDC (+ ~2 bps opening fees) to the funder wallet — --live REFUSES to start without it (preflight, before anything is sent)`);
     return;
   }
   const UC = new PublicKey(N.prizes.userCross), LP = new PublicKey(N.ammVault.lpPortfolio);
@@ -446,7 +474,7 @@ async function fund() {
   // arrived before the first deposit become un-owned shares). From then on the insurance prize GROWS with trade fees.
   const depositAll = async (k: "pfl" | "ins") => { for (const x of plan) if (x.t.kind === k && x.add > 0n) { await deposit(x.t, x.add, "deposit"); await waitUntil(x.t.name, async () => (await valueOf(x.t)) >= x.now + x.add - 10n); } };
   await depositAll("pfl");
-  const insAfterOpens = async () => { await depositAll("ins"); for (const s of SYMS) N.markets[s].insReceipt = K(`${s}-ins-receipt`).publicKey.toBase58(); N.insReceipt = N.markets[SYMS[0]].insReceipt; save(); };
+  const insAfterOpens = async () => { await depositAll("ins"); for (const s of SYMS) N.markets[s].insReceipt = K(`${s}-ins-receipt`).publicKey.toBase58(); stampTopLevel(); save(); };
   for (const s of SYMS) if (await acct(conn, K(`${s}-ins-receipt`).publicKey)) N.markets[s].insReceipt = K(`${s}-ins-receipt`).publicKey.toBase58();
   N.insReceipt = N.markets[SYMS[0]].insReceipt; save();
   // ---- userCross legs vs the new LP (bilateral opens at mark, like the current structure)
@@ -522,16 +550,13 @@ async function verify() {
   const c = await conservation(conn, P, DEX);
   ck.ok(c.ok, `V == SPL == C+I+R+S+Rew ${c.line}`);
   if (SEND) {
-    Object.assign(N, { commit: OLD.commit, round: 5, ...(OLD.cluster ? { cluster: OLD.cluster } : {}), ...(OLD.network ? { network: OLD.network } : {}), percolator: OLD.percolator, rewardModule: OLD.rewardModule, oracleAdapter: OLD.oracleAdapter, usdc: OLD.usdc, dex: OLD.dex, feeVault: OLD.feeVault,
-      oracleAmmMatcher: OLD.oracleAmmMatcher ?? OLD.ammVault.matcherProgram, market: N.markets[SYMS[0]].market, oracleAuth: N.markets[SYMS[0]].oracleAuth, ownersKey: OLD.ownersKey,
+    stampStatic(); stampTopLevel();
+    Object.assign(N, {
       fundingCfg: (() => { const f = parseMarket(nbMarket!).funding; return f ? { ...f, packed: parseMarket(nbMarket!).fundingCfg.toString() } : null; })(),
       feeModel: { fundingCfg: parseMarket(nbMarket!).fundingCfg.toString(), tradeFeeBps: Number(parseMarket(nbMarket!).tradeFeeBps), rewardBps: Number(parseMarket(nbMarket!).rewardBps),
         note: "built-in funding OFF (fundingCfg 0): e3e534d rejects the r4 markets' grandfathered tradeFee 2 / rewardBps 10000 / funding-on combination for new markets (checkFundingCfg needs an irrecoverable fee slice). rewardBps of the trade fee -> the market's own reward cfg, the remainder -> that market's insurance" },
       fronting: { maxFrontBps: Number(MAX_FRONT), maxInsDrawBps: Number(MAX_INS_DRAW), note: "I_m fronts winners when realizedPool < totalPosPnl; fronted debt of a bankrupt loser is written off against insurance (Program.lean realizeWinnerPnl / writeOffShortfall)" },
-      previous: { manifest: path.basename(OLD_PATH), markets: Object.fromEntries(SYMS.map((s) => [s, OLD.markets[s].market])), ammCtx: OLD.ammVault.ctx, userCross: OLD.prizes.userCross, lpPortfolio: OLD.ammVault.lpPortfolio, insReceipts: Object.fromEntries(SYMS.map((s) => [s, OLD_RECEIPT(s).toBase58()])) },
       verifiedAt: new Date().toISOString(), conservation: c.line });
-    N.pythOracle = { ...Object.fromEntries(Object.entries(OLD.pythOracle).filter(([k]) => k !== "markets")), markets: N.pythOracle.markets };
-    if (OLD.noAdmin?.programs) N.programs = OLD.noAdmin.programs;
     save();
   }
 }
@@ -547,6 +572,12 @@ let nbMarket: Buffer | null = null;
   console.log(`${SEND ? (LIVE ? "LIVE (MAINNET)" : "DEVNET (sending)") : "DRY"} round-5 fronting re-creation on ${cluster}: old manifest ${OLD_PATH} (read-only) -> new manifest ${NEW_PATH}${SEND ? "" : " (not written in a DRY run)"}`);
   console.log(`  funder ${O.toBase58()}, DEX ${DEX.toBase58()}, markets ${SYMS.join(" + ")}, target 5 x $${U(TARGET)}, maxFrontBps ${MAX_FRONT}, maxInsDrawBps ${MAX_INS_DRAW}`);
   if (MAX_FRONT > MAX_INS_DRAW || MAX_INS_DRAW > 10_000n) throw new Error("need maxFrontBps <= maxInsDrawBps <= 10000");
+  if (!ONLY || ONLY === "create" || ONLY === "fund") {
+    const bud = await usdcBudget();
+    console.log(`  USDC preflight: still to deposit $${U(bud.need)}, wallet $${U(bud.wallet)} + at least $${U(bud.back)} back from the old markets -> ${bud.short === 0n ? "OK" : `SHORT by up to $${U(bud.short)}`}`);
+    if (SEND && bud.short > 0n) throw new Error(`USDC preflight: the funder wallet is short by up to $${U(bud.short)} for 5 x $${U(TARGET)} — refusing BEFORE anything is sent (top the wallet up, or lower RESIDUAL_IM_MULT / OLD_LP_KEEP_USD)`);
+  }
+  if (SEND) { stampStatic(); stampTopLevel(); save(); }
   if (want("create")) await create();
   if (want("migrate")) await migrate();
   if (want("fund")) await fund();

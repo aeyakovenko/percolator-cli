@@ -1,0 +1,53 @@
+DRY round-5 fronting re-creation on mainnet: old manifest lean-mainnet-r4.json (read-only) -> new manifest lean-mainnet-r5.json (not written in a DRY run)
+  funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK, DEX 6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn, markets BTC + ETH, target 5 x $1388.400000, maxFrontBps 10000, maxInsDrawBps 10000
+  USDC preflight: still to deposit $5553.600000, wallet $33.048268 + at least $5420.823989 back from the old markets -> SHORT by up to $99.727743
+
+[a create: markets with fronting + Pyth adapters + ownerless AMM ctx + new portfolios]
+  OK   DEX 6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn: quote mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v, createFee $0.000000 per market, next market id 12
+  NOTE BTC: the live market's own fee/funding combination (tradeFee 2, rewardBps 10000, funding {"baseIntE6":100,"deadbandE6":500,"maxFund8hBps":100,"decaySlots":1440}) is REJECTED by e3e534d for a NEW market (grandfathered) — using tradeFee 2, rewardBps 5000, fundingCfg 0 (built-in funding OFF; 50% of the fee -> the market's reward cfg, the rest -> its insurance)
+  BTC: CreateMarket(maxFrontBps 10000, maxInsDrawBps 10000, init $51661.690906, im 1000 mm 600 liqFee 50 tradeFee 2 maxMove 100 maxStaleness 9000 exitWindow 10 maxOi 1000000000000 minMm 0 fundingCfg 0 rewardBps 5000)
+      + InitAdapter(Pyth GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV, feed id e62df6c8b4a85fe1…, maxFeedAge 60 s, maxConf 50 bps); oracleAuth = adapter PDA (of the cfg key generated at send time)
+  OK   BTC: [createAccount, CreateMarket, createAccount, InitAdapter] simulates OK against the deployed program (3534 CU, 1020 B)
+  -> TODO BTC: send it (one transaction), first adapter crank, reward cfg
+  NOTE ETH: the live market's own fee/funding combination (tradeFee 2, rewardBps 10000, funding {"baseIntE6":100,"deadbandE6":500,"maxFund8hBps":100,"decaySlots":1440}) is REJECTED by e3e534d for a NEW market (grandfathered) — using tradeFee 2, rewardBps 5000, fundingCfg 0 (built-in funding OFF; 50% of the fee -> the market's reward cfg, the rest -> its insurance)
+  ETH: CreateMarket(maxFrontBps 10000, maxInsDrawBps 10000, init $1573.910933, im 1000 mm 600 liqFee 50 tradeFee 2 maxMove 100 maxStaleness 9000 exitWindow 10 maxOi 1000000000000 minMm 0 fundingCfg 0 rewardBps 5000)
+      + InitAdapter(Pyth 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9, feed id ff61491a931112dd…, maxFeedAge 60 s, maxConf 50 bps); oracleAuth = adapter PDA (of the cfg key generated at send time)
+  OK   ETH: [createAccount, CreateMarket, createAccount, InitAdapter] simulates OK against the deployed program (3534 CU, 1020 B)
+  -> TODO ETH: send it (one transaction), first adapter crank, reward cfg
+  AMM ctx: base 5 reduce 5 maxSkew 1 crossBeta 1 volMult 5000 impact 5 quad 20 toxicFlowMax 20 basisSurcharge 10000 ewmaDecaySlots 150 confMult 10000 maxUtil 20000 (floor 4 bps) — copied from WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD, frozen at birth
+    BTC: caps maxInv 13700 / maxFill 2000, maxFeedAge 60 s, maxConf 50 bps, corrGroup 1
+    ETH: caps maxInv 492000 / maxFill 50000, maxFeedAge 60 s, maxConf 50 bps, corrGroup 1
+  rent for every new account (2 markets, 2 adapter cfgs, ctx, 2 portfolios, 2 insurance receipts, 2 reward cfgs + 6 token accounts): 0.04761992 SOL; wallet 15.2590 SOL
+  -> TODO after the markets exist: [createAccount(ctx), InitOracleAmm (ctx signs, ownerless), createAccount(LP), InitPortfolio, SetPortfolioMatcher(LP -> ctx)] and [createAccount(userCross), InitPortfolio]
+
+[b migrate: heal the dust-ADL pin -> WithdrawInsurance -> close our own legs -> withdraw]
+  BTC old market 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp (id 1): oi 3001/3001 rawBasis 3001/3019 adl 1000000000/994037760, insurance $1394.400000 (ours 1388400000 of 1394400000 shares = $1388.400000), insFronted 0
+      our legs: userCross long 3000 | LP short 2200 | vault -; heal pair: long userCross (raw 3000) / short LP (raw 2200)
+  OK   BTC: dust-ADL pin on the short side is healable with our own legs — 18 qty-1 close(s) between the friendly legs (-> oi 2983/2983 rawBasis 2983/2983)
+      WithdrawInsurance alone, right now: ix#1 118 nonzeroOi  <- the pin
+  OK   BTC: [18 x close 1, WithdrawInsurance(1388400000 shares = $1388.400000)] simulates OK against the live state (70607 CU, 1074 B)
+  OK   BTC: the whole sequence [heal, WithdrawInsurance, close 2164 userCross/LP] simulates OK (73778 CU)
+      (the WRONG order — close our legs first, then WithdrawInsurance — simulates ix#5 118 nonzeroOi)
+      then: close 2164 between userCross and LP -> market oi 819/819; left facing third parties: long raw 818, short raw 0
+  -> TODO BTC: 1 transaction(s) for heal + WithdrawInsurance, then the bilateral close
+  ETH old market 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16 (id 6): oi 99999/99999 rawBasis 99999/100000 adl 1000000000/999990000, insurance $1388.400000 (ours 1388400000 of 1388400000 shares = $1388.400000), insFronted 0
+      our legs: userCross short 100000 | LP - | vault -; heal pair: long LP (raw 0) / short userCross (raw 100000)
+  OK   ETH: dust-ADL pin on the short side is healable with our own legs — open 2 between two friendly portfolios, then 2 qty-1 close(s) (-> oi 99999/99999 rawBasis 99999/99999)
+      WithdrawInsurance alone, right now: ix#1 118 nonzeroOi  <- the pin
+  OK   ETH: [open 2, 2 x close 1, WithdrawInsurance(1388400000 shares = $1388.400000)] simulates OK against the live state (17545 CU, 654 B)
+  -> TODO ETH: 1 transaction(s) for heal + WithdrawInsurance, then the bilateral close
+  old userCross 9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh: capital $1355.003084 + locked $18.977131, legs [long 3000@id1, short 100000@id6], IM $31.628550 -> keep $94.885650 (3 x IM), withdraw $1279.094565
+  OK   old userCross: WithdrawCollateral($1279.094565) simulates OK against the CURRENT state (before the closes; --live recomputes it after them)
+  old LP FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ: capital $1392.359689 + locked $6.857566, legs [short 2200@id1], IM $11.429277 -> keep $34.287831 (3 x IM, floor $25.000000), withdraw $1364.929424
+  OK   old LP: WithdrawCollateral($1364.929424) simulates OK against the CURRENT state (before the closes; --live recomputes it after them)
+
+[c fund: 5 x $1388.400000 = $6942.000000]
+  -> TODO (the new accounts do not exist yet): DepositCollateral $1388.400000 into the new userCross and the new LP, opens between them at mark (BTC long 3000, ETH short 100000), THEN DepositInsurance $1388.400000 x 2 (new receipts), exact top-ups; vault portfolio 4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7 re-used ($1388.400000 now)
+     USDC: deposits $5553.600000; the migration returns at least $5420.823989 (old insurance + old userCross/LP minus 3 x TODAY's initial margin / the old-LP floor; the legs that remain after the closes need less); wallet now $33.048268
+  NOTE USDC SHORTFALL: add up to $99.727743 USDC (+ ~2 bps opening fees) to the funder wallet — --live REFUSES to start without it (preflight, before anything is sent)
+
+[d verify]
+  the new deployment does not exist yet (DRY run before --live): nothing on-chain to verify
+  OK   V == SPL == C+I+R+S+Rew (today) @slot 477249952 V=$6993.044871 SPL=$6993.044871 C=$4204.205845 I=$2782.800000 R=$6.006857 S=$0.000000 Rew=$0.032169
+
+R5-FRONTING DRY: 11 ok, 0 failed, 3 notes, 0 transactions sent (nothing sent, nothing written)

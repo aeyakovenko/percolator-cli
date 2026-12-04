@@ -1,0 +1,6 @@
+## _lean-r4-crank.ts LEAN_SYMBOL=BTC LEAN_MANIFEST=manifest-r5b.json
+cranked BTC via the Pyth adapter (posted + crank, 2 tx): mark $51633.63 -> $51649.36 (Pyth $51649.36, age 2177) 2grTLXZ7pwSs…
+## _lean-r4-crank.ts LEAN_SYMBOL=ETH LEAN_MANIFEST=manifest-r5b.json
+cranked ETH via the Pyth adapter (posted + crank, 2 tx): mark $1572.36 -> $1573.84 (Pyth $1573.84, age 3754) 5kC6Jc3CGsxz…
+## _lean-oi-monitor.ts --once
+05:05:38 [baseline] BTC ins=$100.031003 status=Active mark=$51649.36 oi=3000/3000 | ETH ins=$100.031448 status=Active mark=$1573.842215 oi=100000/100000 | vaultPfl=$100 | userCross=$100 | ammLp=$100.111633 | amm=live spread=5/5bps | rewardPot=BTC:$0.031003,ETH:$0.031448
