@@ -1,0 +1,2 @@
+health 0: {"updatedMs":1796361140254,"code":0,"pid":2971494,"live":true,"cluster":"devnet","ticks":1,"portfolios":17,"legs":17,"atRisk":1,"blocked":0,"liquidations":0,"refreshLegs":0,"feesEarned":"0","lamportsSpent":0,"balanceLamports":796817100,"consecutiveErrors":0}
+[exit 0]

@@ -1,0 +1,7 @@
+$ LEAN_MANIFEST=$OUT_DIR/manifest.json LIQUIDATOR_KEYPAIR=$OUT_DIR/liquidator-keypair.json LIQUIDATOR_KEYPAIR=$OUT_DIR/no-such-key.json npx tsx scripts/_lean-liquidator.ts --once --live
+LIQUIDATOR_KEYPAIR $OUT_DIR/no-such-key.json does not exist. This keeper never creates or funds keys itself. To set it up:
+  solana-keygen new --no-bip39-passphrase -o $OUT_DIR/no-such-key.json && chmod 600 $OUT_DIR/no-such-key.json
+  solana transfer --allow-unfunded-recipient $(solana-keygen pubkey $OUT_DIR/no-such-key.json) 0.3     # devnet: ~2 days of budget + ATA rent + alarm floor
+Then start again with --live (the USDC ATA for the liquidation fees is created on the first start).
+
+[exit 2]

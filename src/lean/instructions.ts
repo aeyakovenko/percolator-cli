@@ -215,6 +215,13 @@ export function refreshLeg(p: PublicKey, a: {
   return ix(p, keys, Buffer.from([IX.RefreshLeg, a.forceHaircut ? 1 : 0]));
 }
 
+/** op 10, optFlag 2 (`probeBankrupt`, Program.lean:1352-1367). Permissionless: verifies the leg is bankrupt at the live K
+ *  (`loss > posPnl + capital + lockedMm`, else positionHealthy 116) WITHOUT settling anything and stamps it fresh for the
+ *  slot, so a Liquidate of ANOTHER leg of the same portfolio passes the all-legs-fresh check. */
+export function refreshLegProbe(p: PublicKey, a: { dex: PublicKey; market: PublicKey; portfolio: PublicKey }) {
+  return ix(p, [w(a.dex), w(a.market), w(a.portfolio)], Buffer.from([IX.RefreshLeg, 2]));
+}
+
 /**
  * op 11. Bilateral: both owners sign. mode OPEN = both increase (L long, S short);
  * CLOSE = both reduce. execPrice 0 = at mark; otherwise within maxMoveBps of mark.

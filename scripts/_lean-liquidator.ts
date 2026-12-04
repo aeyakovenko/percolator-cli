@@ -1,0 +1,523 @@
+/** Permissionless LIQUIDATOR + REFRESHER keeper (long-running). For every market of a manifest it
+ *    (a) liquidates legs whose equity is below maintenance margin — bankrupt legs first, then largest deficit first;
+ *        mode 0 (ADL close, fee to the liquidator's USDC ATA) by default, mode 1 (takeover into LIQ_PORTFOLIO, adl
+ *        untouched) for SOLVENT legs when LIQ_PORTFOLIO is set; bankrupt legs always go through mode 0;
+ *    (b) refreshes LOSING legs (RefreshLeg is permissionless) whose unsettled loss is >= REFRESH_MIN_LOSS_USD, or whose
+ *        market has insFronted > 0 / realizedPool < totalPosPnl (so fronted insurance is repaid while the loser can pay),
+ *        oldest refresh first;
+ *    (c) never refreshes a winner on its own (a winner refresh is what FRONTS insurance); winners are only refreshed as
+ *        the sibling legs of a liquidation victim, which the program requires.
+ *  The arithmetic, the policy and the selection are in src/lean/liquidator.ts (exact port of the program; unit-tested and
+ *  replayed against devnet transactions). This file is config, discovery, simulate-then-send, budget, lock, health.
+ *
+ *  Usage:  npx tsx scripts/_lean-liquidator.ts [--dry | --live] [--once]        (default --dry: NOTHING is sent)
+ *          npx tsx scripts/_lean-liquidator.ts --health    exit 0 ok / 1 degraded (low SOL, blocked or unserved at-risk legs)
+ *                                                          / 2 ticks failing (RPC) / 3 not reporting
+ *  --once  one tick, then exit (exit code 0; 4 if a transaction it wanted to send failed).
+ *
+ *  ONE PROCESS FOR ALL MARKETS of the manifest (LEAN_SYMBOLS=BTC,ETH restricts it). Manifest = LEAN_MANIFEST (default
+ *  lean-mainnet-r4.json in the repo; any manifest with `percolator`, `dex`, `markets.{SYM}.market` and/or `market`
+ *  works, e.g. a future lean-mainnet-r5.json). The cluster the manifest claims (network/cluster stamp, mainnet when
+ *  absent) is asserted by GENESIS HASH before anything is signed.
+ *
+ *  Keys: LIQUIDATOR_KEYPAIR (default ~/.config/solana/lean-mainnet-liquidator.json) pays the fees and receives the
+ *  liquidation fee in its USDC ATA (created idempotently on first --live start). Missing key + --live = instructions on
+ *  how to create it, exit 2. --dry works without the key (plans are printed, not simulated).
+ *
+ *  Env (all optional):
+ *    LEAN_RPC_URL                 default: Helius for the manifest's cluster (key from ~/.helius, never printed)
+ *    LIQ_PORTFOLIO                a Portfolio OWNED BY the liquidator key with free capital: solvent legs are TAKEN OVER
+ *                                 (mode 1; needs capital >= the position's initial margin, else falls back to mode 0)
+ *    SOLVENT_POLICY               above-dust (default) | near-bankrupt | never — what to do with a SOLVENT under-margined
+ *                                 leg when only mode 0 is available on a market holding insurance: EVERY mode-0 close
+ *                                 leaves adl != ADL_ONE on the opposite side (insurance withdrawals pinned with 118 and
+ *                                 fronting off until healed — /tmp/bugs.md 2026-12-04). above-dust: liquidate legs above
+ *                                 the dust threshold (and near-bankrupt ones of any size); near-bankrupt: only those;
+ *                                 never: no solvent leg at all. Bankrupt legs are always liquidated.
+ *    DUST_NOTIONAL_USD=1          solvent legs below this notional are logged and skipped (unless near-bankrupt)
+ *    NEAR_BANKRUPT_STEPS=2        near-bankrupt = equity within this many max oracle moves of zero
+ *    REFRESH_MIN_LOSS_USD=0.25    refresh a loser whose unsettled loss is at least this
+ *    REPAY_MIN_LOSS_USD=0.01      ... or at least this when its market needs a repay (insFronted > 0 / R < P)
+ *    REPAY_COOLDOWN_SLOTS=750     a refresh that repays insFronted stamps lastRampSlot (AMM inventory-increasing fills and
+ *                                 fronting pause for 150 slots): one burst per market, then this many slots of silence
+ *    POLL_MS=5000  MIN_INTERVAL_MS=2000 (between two sending ticks)  DISCOVER_MS=60000  DISCOVERY=legs|dex
+ *    MAX_LIQ_PER_TICK=4  MAX_REFRESH_PER_TICK=12  REFRESH_BATCH=4 (RefreshLeg per transaction)
+ *    BUDGET_SOL_PER_DAY=0.1       hard budget for REFRESHES (token bucket, src/lean/spend-budget.ts) in its OWN directory
+ *                                 BUDGET_DIR (default ~/.cache/lean-liquidator-budget/<program>): never shared with the
+ *                                 quote keepers. LIQ_RESERVE_FRAC=0.5 of the bucket is reserved for liquidations;
+ *                                 liquidations that are bankrupt or fee-positive may overdraw up to LIQ_HARD_CAP_MULT=3
+ *                                 x the budget per 24 h (an attacker cannot make us idle by burning the refresh budget).
+ *    MIN_SOL=0.02 (low-balance ALARM)  PRIORITY_MICROLAMPORTS=0  CU_LIMIT=400000  SOL_USD=71 (display / profitability)
+ *    EXCLUDE_PORTFOLIOS=a,b       never touched
+ *    STATS_MS=60000  LOCK_FILE  HEALTH_FILE */
+import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import * as crypto from "crypto";
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
+import { fileURLToPath } from "url";
+import {
+  maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, appendLegMarkets,
+  decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, MARKET_SIZE,
+  marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY, marginWithFloor,
+  type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName,
+} from "../src/lean/index.js";
+import { sendTx, customCode } from "./_r4-eth-lib.js";
+
+const HOME = process.env.HOME ?? os.homedir();
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const argv = process.argv.slice(2);
+const flag = (f: string) => argv.includes(f);
+const ts = () => new Date().toISOString();
+const log = (l: string) => console.log(`${ts()} ${maskSecrets(l)}`);
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+function envNum(name: string, def: number, min: number, max: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw === "") return def;
+  const v = Number(raw);
+  if (!Number.isFinite(v) || v < min || v > max) throw new Error(`${name} must be a number in [${min}, ${max}], got "${raw}"`);
+  return v;
+}
+const usdToAtoms = (usd: number) => BigInt(Math.round(usd * 1e6));
+const U = (x: bigint) => `${x < 0n ? "-" : ""}${(x < 0n ? -x : x) / 1_000_000n}.${((x < 0n ? -x : x) % 1_000_000n).toString().padStart(6, "0")}`;
+const short = (k: string) => `${k.slice(0, 6)}…`;
+const sideName = (s: number) => (s === SIDE.LONG ? "long" : s === SIDE.SHORT ? "short" : "flat");
+
+// ---------------------------------------------------------------- single-instance lock (O_EXCL + stale-pid detection)
+function pidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); } catch (e) { return (e as NodeJS.ErrnoException).code === "EPERM"; }
+  try { return fs.readFileSync(`/proc/${pid}/cmdline`, "utf8").includes("lean-liquidator"); } catch { return true; }
+}
+function acquireLock(file: string): () => void {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL, 0o600);
+      fs.writeSync(fd, `${process.pid}\n`);
+      fs.closeSync(fd);
+      return () => { try { if (fs.readFileSync(file, "utf8").trim() === String(process.pid)) fs.unlinkSync(file); } catch { /* already gone */ } };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      let holder = NaN;
+      try { holder = Number(fs.readFileSync(file, "utf8").trim()); } catch { continue; }
+      if (pidAlive(holder)) throw new Error(`another liquidator is running (pid ${holder}, lock ${file})`);
+      log(`removing stale lock ${file} (pid ${holder} is gone)`);
+      try { fs.unlinkSync(file); } catch { /* raced with another starter: the O_EXCL retry decides */ }
+    }
+  }
+  throw new Error(`could not acquire lock ${file}`);
+}
+
+async function main() {
+  const maniPath = path.resolve(process.env.LEAN_MANIFEST ?? path.join(REPO, "lean-mainnet-r4.json"));
+  const mani = JSON.parse(fs.readFileSync(maniPath, "utf8"));
+  const cluster: ClusterName = manifestCluster(mani) ?? "mainnet";
+  if (!mani.percolator || !mani.dex) throw new Error(`manifest ${maniPath} needs "percolator" and "dex"`);
+  const P = new PublicKey(mani.percolator), dex = new PublicKey(mani.dex);
+  const want = (process.env.LEAN_SYMBOLS ?? "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+  const mkts: { symbol: string; key: PublicKey }[] = [];
+  for (const [sym, v] of Object.entries<any>(mani.markets ?? {})) if (v?.market) mkts.push({ symbol: sym.toUpperCase(), key: new PublicKey(v.market) });
+  if (mani.market && !mkts.some((m) => m.key.toBase58() === mani.market)) mkts.push({ symbol: mkts.length ? "MAIN" : "BTC", key: new PublicKey(mani.market) });
+  const targets = want.length ? mkts.filter((m) => want.includes(m.symbol)) : mkts;
+  if (!targets.length) throw new Error(`manifest ${maniPath} has no market${want.length ? ` for LEAN_SYMBOLS=${want.join(",")}` : ""}`);
+  const targetSet = new Set(targets.map((m) => m.key.toBase58()));
+  const symOf = new Map(mkts.map((m) => [m.key.toBase58(), m.symbol]));
+  const sym = (k: string) => symOf.get(k) ?? short(k);
+
+  // identity = program + dex + markets (NOT the manifest bytes: other tools rewrite fields of the manifest)
+  const ident = crypto.createHash("sha256").update([P.toBase58(), dex.toBase58(), ...[...targetSet].sort()].join("|")).digest("hex").slice(0, 16);
+  const base = path.join(os.tmpdir(), `lean-liquidator-${ident}`);
+  const lockFile = process.env.LOCK_FILE ?? `${base}.lock`;
+  const healthFile = process.env.HEALTH_FILE ?? `${base}.health.json`;
+  const pollMs = envNum("POLL_MS", 5_000, 500, 600_000);
+
+  if (flag("--health")) {
+    let code = 3, note = "no health file";
+    try {
+      const h = JSON.parse(fs.readFileSync(healthFile, "utf8"));
+      const ageMs = Date.now() - Number(h.updatedMs);
+      if (ageMs <= Math.max(60_000, 4 * pollMs)) { code = Number(h.code) || 0; note = JSON.stringify(h); } else note = `health file is ${Math.round(ageMs / 1000)}s old (daemon not running?)`;
+    } catch { /* missing/corrupt -> 3 */ }
+    console.log(`health ${code}: ${maskSecrets(note)}`);
+    process.exit(code);
+  }
+
+  const live = flag("--live"), once = flag("--once");
+  if (live && flag("--dry")) throw new Error("pass either --dry or --live");
+  const rpc = process.env.LEAN_RPC_URL ?? `https://${cluster === "mainnet" ? "mainnet" : cluster}.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
+  const conn = new Connection(rpc, "confirmed");
+  await assertCluster(conn, cluster);   // also in --dry: a manifest must never be evaluated against the wrong cluster
+
+  // ---- keys
+  const keyPath = process.env.LIQUIDATOR_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-liquidator.json`;
+  let payer: Keypair | null = null;
+  if (fs.existsSync(keyPath)) payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(keyPath, "utf8"))));
+  else if (live) {
+    console.error([
+      `LIQUIDATOR_KEYPAIR ${keyPath} does not exist. This keeper never creates or funds keys itself. To set it up:`,
+      `  solana-keygen new --no-bip39-passphrase -o ${keyPath} && chmod 600 ${keyPath}`,
+      `  solana transfer --allow-unfunded-recipient $(solana-keygen pubkey ${keyPath}) 0.3     # ${cluster}: ~2 days of budget + ATA rent + alarm floor`,
+      `Then start again with --live (the USDC ATA for the liquidation fees is created on the first start).`,
+    ].join("\n"));
+    process.exit(2);
+  }
+
+  // ---- config
+  const policy: LiquidatorPolicy = {
+    ...DEFAULT_LIQUIDATOR_POLICY,
+    solventPolicy: (process.env.SOLVENT_POLICY ?? DEFAULT_LIQUIDATOR_POLICY.solventPolicy) as SolventPolicy,
+    dustNotional: usdToAtoms(envNum("DUST_NOTIONAL_USD", 1, 0, 1e9)),
+    nearBankruptSteps: BigInt(envNum("NEAR_BANKRUPT_STEPS", 2, 0, 1000)),
+    takeover: false,
+    refreshMinLoss: usdToAtoms(envNum("REFRESH_MIN_LOSS_USD", 0.25, 0.000001, 1e9)),
+    repayMinLoss: usdToAtoms(envNum("REPAY_MIN_LOSS_USD", 0.01, 0.000001, 1e9)),
+    repayCooldownSlots: BigInt(envNum("REPAY_COOLDOWN_SLOTS", 750, 0, 10_000_000)),
+    maxLiquidationsPerTick: envNum("MAX_LIQ_PER_TICK", 4, 0, 100),
+    maxRefreshesPerTick: envNum("MAX_REFRESH_PER_TICK", 12, 0, 500),
+    exclude: new Set((process.env.EXCLUDE_PORTFOLIOS ?? "").split(",").map((s) => s.trim()).filter(Boolean)),
+  };
+  if (!["above-dust", "near-bankrupt", "never"].includes(policy.solventPolicy)) throw new Error(`SOLVENT_POLICY must be above-dust | near-bankrupt | never, got "${policy.solventPolicy}"`);
+  const liqPortfolio = process.env.LIQ_PORTFOLIO ? new PublicKey(process.env.LIQ_PORTFOLIO) : null;
+  if (liqPortfolio) { policy.takeover = true; (policy.exclude as Set<string>).add(liqPortfolio.toBase58()); }
+  const minIntervalMs = envNum("MIN_INTERVAL_MS", 2_000, 0, 3_600_000);
+  const discoverMs = envNum("DISCOVER_MS", 60_000, 1_000, 86_400_000);
+  const discovery = (process.env.DISCOVERY ?? "legs").toLowerCase();
+  if (discovery !== "legs" && discovery !== "dex") throw new Error(`DISCOVERY must be legs | dex, got "${discovery}"`);
+  const statsMs = envNum("STATS_MS", 60_000, 1_000, 86_400_000);
+  const refreshBatch = envNum("REFRESH_BATCH", 4, 1, 8);
+  const minSol = envNum("MIN_SOL", 0.02, 0, 1_000);
+  const solUsd = envNum("SOL_USD", 71, 0.01, 1e6);
+  const cuLimit = envNum("CU_LIMIT", 400_000, 50_000, 1_400_000);
+  const prio = envNum("PRIORITY_MICROLAMPORTS", 0, 0, 10_000_000);
+  const txCost = LAMPORTS_PER_SIGNATURE + Math.ceil((prio * cuLimit) / 1e6);
+  const budgetLamports = Math.round(envNum("BUDGET_SOL_PER_DAY", 0.1, 0.000001, 1_000) * 1e9);
+  const reserveFrac = envNum("LIQ_RESERVE_FRAC", 0.5, 0, 0.95);
+  const hardCapMult = envNum("LIQ_HARD_CAP_MULT", 3, 1, 100);
+  const ledger = new SpendLedger({ dir: process.env.BUDGET_DIR ?? `${HOME}/.cache/lean-liquidator-budget/${P.toBase58()}`, id: `liquidator-${ident}`, memoryOnly: !live,
+    config: { budgetLamports, burstFrac: envNum("BUDGET_BURST_FRAC", 0.15, 0.01, 0.9) } });
+
+  // ---- chain constants
+  const dexInfo = await conn.getAccountInfo(dex, "confirmed");
+  if (!dexInfo || !dexInfo.owner.equals(P)) throw new Error(`dex ${dex.toBase58()} is not an account of program ${P.toBase58()} on ${cluster}`);
+  const dexState = parseDex(Buffer.from(dexInfo.data));
+  if (mani.usdc && dexState.quoteMint.toBase58() !== mani.usdc) throw new Error(`manifest usdc ${mani.usdc} != the dex's quote mint ${dexState.quoteMint.toBase58()}`);
+  const mintInfo = await conn.getAccountInfo(dexState.quoteMint, "confirmed");
+  if (!mintInfo) throw new Error(`quote mint ${dexState.quoteMint.toBase58()} not found`);
+  const V: VaultAccounts = { dex, mint: dexState.quoteMint, vault: deriveDexVault(P, dex)[0], tokenProgram: mintInfo.owner };
+  const ata = payer ? getAssociatedTokenAddressSync(dexState.quoteMint, payer.publicKey, false, mintInfo.owner) : null;
+  const ataIx = payer && ata ? createAssociatedTokenAccountIdempotentInstruction(payer.publicKey, ata, payer.publicKey, dexState.quoteMint, mintInfo.owner) : null;
+  let ataExists = ata ? (await conn.getAccountInfo(ata, "confirmed")) !== null : false;
+
+  const release = once && !live ? () => undefined : acquireLock(lockFile);
+  let stopping = false;
+  const stop = (why: string) => { if (!stopping) { stopping = true; log(`stopping (${why})`); } };
+  process.on("SIGINT", () => stop("SIGINT"));
+  process.on("SIGTERM", () => stop("SIGTERM"));
+  process.on("exit", release);
+
+  log(`liquidator ${live ? "LIVE" : "DRY (nothing is sent)"} on ${cluster}: program ${P.toBase58()} dex ${dex.toBase58()} markets ${targets.map((m) => `${m.symbol}=${m.key.toBase58()}`).join(" ")}`);
+  log(`manifest ${maniPath} | fee payer ${payer ? payer.publicKey.toBase58() : `(no key at ${keyPath}: plans are printed, not simulated)`} | fee ATA ${ata ? `${ata.toBase58()}${ataExists ? "" : " (missing)"}` : "-"} | lock ${lockFile} health ${healthFile}`);
+  log(`policy: solvent=${policy.solventPolicy} dust<$${U(policy.dustNotional)} nearBankruptSteps=${policy.nearBankruptSteps} mode=${liqPortfolio ? `1 (takeover into ${liqPortfolio.toBase58()}) for solvent legs, 0 for bankrupt` : "0 (ADL close)"} ` +
+    `refresh loss>=$${U(policy.refreshMinLoss)} repay loss>=$${U(policy.repayMinLoss)} repayCooldown=${policy.repayCooldownSlots} slots | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
+  if (live && payer && ata && ataIx && !ataExists) {
+    await assertCluster(conn, cluster);
+    const sig = await sendTx(conn, payer, [ataIx], [], 60_000);
+    ataExists = true;
+    ledger.charge("ata", LAMPORTS_PER_SIGNATURE, 1);
+    log(`created the liquidator's USDC ATA ${ata.toBase58()} (${sig})`);
+  }
+
+  // ---- state
+  const known = new Map<string, PublicKey>();
+  let lastDiscoverMs = 0, lastSendMs = 0, lastStatsMs = Date.now(), lastBalance: number | null = null;
+  const lastRepaySlot = new Map<string, bigint>();
+  const backoff = new Map<string, { fails: number; untilMs: number; why: string }>();
+  const said = new Map<string, { line: string; atMs: number }>();
+  /** Log `line` unless the same `sig` (default: the line itself) was already logged for `key` in the last `everyMs`. */
+  const sayOnce = (key: string, line: string, everyMs = 600_000, sig: string = line) => {
+    const p = said.get(key), now = Date.now();
+    if (p && p.line === sig && now - p.atMs < everyMs) return;
+    said.set(key, { line: sig, atMs: now }); log(line);
+  };
+  const stats = { ticks: 0, tickErrors: 0, consecutiveErrors: 0, portfolios: 0, legs: 0, atRisk: 0, skipped: 0, liquidations: 0, liqFailed: 0, refreshTxs: 0, refreshLegs: 0, refreshFailed: 0,
+    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0 };
+  const isBlocked = (k: string) => { const b = backoff.get(k); return b !== undefined && b.untilMs > Date.now(); };
+  const fail = (k: string, why: string) => {
+    const b = backoff.get(k) ?? { fails: 0, untilMs: 0, why };
+    b.fails++; b.why = why; b.untilMs = Date.now() + Math.min(600_000, 15_000 * 2 ** (b.fails - 1));
+    backoff.set(k, b);
+  };
+
+  async function discover(): Promise<void> {
+    const found = new Map<string, PublicKey>();
+    const add = (rows: readonly { pubkey: PublicKey }[]) => { for (const r of rows) found.set(r.pubkey.toBase58(), r.pubkey); };
+    const slim = { commitment: "confirmed" as const, dataSlice: { offset: 0, length: 0 } };
+    let how = discovery;
+    if (discovery === "legs") {
+      try {
+        const jobs: Promise<void>[] = [];
+        for (const t of targets) for (let s = 0; s < MAX_LEGS; s++) jobs.push(conn.getProgramAccounts(P, { ...slim, filters: portfolioLegFilters(t.key, s) }).then(add));
+        await Promise.all(jobs);
+      } catch (e) { how = "dex"; found.clear(); log(`WARNING discovery by leg market failed (${errText(e).slice(0, 120)}): falling back to scanning every portfolio of the dex`); }
+    }
+    if (how === "dex") add(await conn.getProgramAccounts(P, { ...slim, filters: portfolioDexFilters(dex) }));
+    const before = known.size;
+    for (const [k, v] of found) known.set(k, v);
+    for (const k of [...known.keys()]) if (!found.has(k)) known.delete(k);
+    lastDiscoverMs = Date.now();
+    if (known.size !== before) log(`discovery (${how}): ${known.size} portfolio(s) with a leg slot on ${targets.map((t) => t.symbol).join("/")}`);
+  }
+  async function getMany(keys: PublicKey[]) {
+    const out: ({ data: Buffer; owner: PublicKey } | null)[] = [];
+    for (let i = 0; i < keys.length; i += 100) {
+      const part = await conn.getMultipleAccountsInfo(keys.slice(i, i + 100), "confirmed");
+      for (const a of part) out.push(a ? { data: Buffer.from(a.data), owner: a.owner } : null);
+    }
+    return out;
+  }
+  const isPfl = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === PORTFOLIO_SIZE && a.data.readUInt32LE(0) === MAGIC.PORTFOLIO;
+  const isMkt = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === MARKET_SIZE && a.data.readUInt32LE(0) === MAGIC.MARKET;
+
+  interface Snapshot { slot: bigint; pfls: PflState[]; markets: Map<string, MktState>; liqPfl: PflState | null }
+  async function snapshot(): Promise<Snapshot> {
+    if (Date.now() - lastDiscoverMs >= discoverMs) await discover();
+    const slot = BigInt(await conn.getSlot("confirmed"));
+    const keys = [...known.values()];
+    const accts = await getMany([...keys, ...(liqPortfolio ? [liqPortfolio] : [])]);
+    const pfls: PflState[] = [];
+    keys.forEach((k, i) => { const a = accts[i]; if (isPfl(a)) { const p = portfolioState(k, a!.data); if (p.dex === dex.toBase58()) pfls.push(p); } });
+    const la = liqPortfolio ? accts[keys.length] : null;
+    const liqPfl = liqPortfolio && isPfl(la) ? portfolioState(liqPortfolio, la!.data) : null;
+    // every market any open leg references (markets are permissionless on the dex: siblings may be off-manifest)
+    const mkeys = new Map<string, PublicKey>(targets.map((t) => [t.key.toBase58(), t.key]));
+    for (const p of [...pfls, ...(liqPfl ? [liqPfl] : [])]) for (const l of p.legs) if (l.side !== SIDE.FLAT && !mkeys.has(l.market)) mkeys.set(l.market, new PublicKey(l.market));
+    const mlist = [...mkeys.values()];
+    const maccts = await getMany(mlist);
+    const markets = new Map<string, MktState>();
+    mlist.forEach((k, i) => { if (isMkt(maccts[i])) markets.set(k.toBase58(), marketState(k, maccts[i]!.data)); });
+    for (const t of targets) if (!markets.has(t.key.toBase58())) throw new Error(`market ${t.symbol} ${t.key.toBase58()} is not a Market account of the program`);
+    return { slot, pfls, markets, liqPfl };
+  }
+
+  const header = (): TransactionInstruction[] => (prio > 0 ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: prio })] : []);
+  /** RPC simulation of exactly what would be sent (no signature needed). null = ok, else the program error. */
+  async function simulate(ixs: TransactionInstruction[]): Promise<{ err: string | null; logs: string[] }> {
+    if (!payer) return { err: null, logs: [] };
+    const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash })
+      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: cuLimit }), ...ixs);
+    const r = await conn.simulateTransaction(tx);
+    if (!r.value.err) return { err: null, logs: r.value.logs ?? [] };
+    const c = customCode(new Error(JSON.stringify(r.value.err)));
+    return { err: c === null ? JSON.stringify(r.value.err) : `${c} ${leanErrorName(c)} ${JSON.stringify(r.value.err)}`, logs: r.value.logs ?? [] };
+  }
+  /** Send + confirm + measure. Returns the logs and the measured fee. Charges the ledger. */
+  async function send(kind: string, ixs: TransactionInstruction[]): Promise<{ sig: string; logs: string[]; fee: number }> {
+    if (!payer) throw new Error("no fee payer key");
+    await assertCluster(conn, cluster);                       // before EVERY signature
+    const atMs = Date.now();
+    let sig: string;
+    try { sig = await sendTx(conn, payer, ixs, [], cuLimit); }
+    catch (e) {
+      if (/transaction failed/.test(errText(e))) { ledger.charge(`${kind}-failed`, txCost, 1, atMs); stats.lamports += txCost; }   // it landed and paid the fee
+      throw e;
+    }
+    lastSendMs = Date.now();
+    let fee = txCost, logs: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      const t = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }).catch(() => null);
+      if (t?.meta) { fee = t.meta.fee; logs = t.meta.logMessages ?? []; break; }
+      await sleep(500);
+    }
+    ledger.charge(kind, fee, 1, atMs);
+    stats.lamports += fee;
+    return { sig, logs, fee };
+  }
+
+  /** Budget gates. Refreshes stay inside the bucket minus the liquidation reserve; liquidations may overdraw (see header). */
+  const refreshAllowed = (txs: number) => { const s = ledger.snapshot(); return s.tokens - txs * txCost >= reserveFrac * s.capacity; };
+  const liquidationAllowed = (x: PlannedLiquidation) => {
+    const s = ledger.snapshot();
+    if (s.spent24h + txCost > hardCapMult * budgetLamports) return false;
+    const feeUsd = Number(x.eval.liq.liqFee) / 1e6, costUsd = (txCost / 1e9) * solUsd;
+    return s.tokens >= txCost || x.decision.bankrupt || feeUsd >= costUsd;
+  };
+
+  function liquidationIxs(e: LegEval, mode: 0 | 1, liqPfl: PflState | null): TransactionInstruction[] {
+    const market = new PublicKey(e.market), portfolio = new PublicKey(e.portfolio);
+    const ixs: TransactionInstruction[] = [];
+    const trailing: PublicKey[] = [];
+    for (const s of e.siblings) {
+      const a = { dex, market: new PublicKey(s.market), portfolio };
+      ixs.push(s.kind === "probe" ? refreshLegProbe(P, a) : refreshLeg(P, a));
+      trailing.push(a.market);
+    }
+    if (mode === 1 && liqPfl && liqPortfolio) {
+      for (const l of liqPfl.legs) {
+        if (l.side === SIDE.FLAT || l.market === e.market) continue;
+        ixs.push(refreshLeg(P, { dex, market: new PublicKey(l.market), portfolio: liqPortfolio }));
+        trailing.push(new PublicKey(l.market));
+      }
+    }
+    const liq = liquidate(P, V, { market, portfolio, liquidatorToken: ata!, mode, reqQty: 0n, ...(mode === 1 ? { liqPortfolio: liqPortfolio!, liqOwner: payer!.publicKey } : {}) });
+    ixs.push(appendLegMarkets(liq, trailing));
+    return ixs;
+  }
+  /** Can LIQ_PORTFOLIO take this leg over? (owner, side, initial margin of the position at the mark) */
+  function takeoverProblem(e: LegEval, m: MktState, liqPfl: PflState | null): string | null {
+    if (!liqPfl) return "LIQ_PORTFOLIO is not a Portfolio of this dex";
+    if (!payer || liqPfl.owner !== payer.publicKey.toBase58()) return "LIQ_PORTFOLIO is not owned by the liquidator key";
+    const mine = liqPfl.legs.find((l) => l.market === e.market && l.side !== SIDE.FLAT);
+    if (mine && mine.side !== e.side) return `LIQ_PORTFOLIO holds the opposite side on ${sym(e.market)}`;
+    if (!mine && liqPfl.legs.length >= MAX_LEGS) return "LIQ_PORTFOLIO has no free leg slot";
+    const im = marginWithFloor(e.rawBasis, m.markPrice, m.imBps, m.minMm);
+    if (liqPfl.capital + liqPfl.totalLockedMm < liqPfl.totalIm + im) return `LIQ_PORTFOLIO capital ${U(liqPfl.capital + liqPfl.totalLockedMm)} < initial margin needed ${U(liqPfl.totalIm + im)}`;
+    return null;
+  }
+
+  async function doLiquidation(x: PlannedLiquidation, snap: Snapshot): Promise<void> {
+    const e = x.eval, m = snap.markets.get(e.market)!;
+    const key = `liq:${e.portfolio}:${e.legIndex}`;
+    const what = `${sym(e.market)} ${sideName(e.side)} ${e.rawBasis} of ${e.portfolio} (notional $${U(e.notional)}, eq $${U(e.liq.eq)} vs MM $${U(e.liq.mm)}, deficit $${U(e.liq.deficit)}, bad debt $${U(e.liq.settle.badDebt)})`;
+    if (isBlocked(key)) { sayOnce(key, `BLOCKED liquidation of ${what}: backing off after ${backoff.get(key)!.fails} failure(s): ${backoff.get(key)!.why}`); return; }
+    if (!liquidationAllowed(x)) { stats.deferredBudget++; sayOnce(`${key}:budget`, `ALARM budget: liquidation of ${what} DEFERRED (24 h spend would exceed ${hardCapMult} x budget, or not fee-positive with an empty bucket)`); return; }
+    let mode = x.decision.mode, note = "";
+    if (mode === 1) {
+      const prob = takeoverProblem(e, m, snap.liqPfl);
+      if (prob) {
+        const alt = decideLiquidation(e, m, { ...policy, takeover: false });
+        if (alt.action !== "liquidate") { sayOnce(key, `SKIP ${what}: takeover impossible (${prob}) and mode 0 is not allowed here: ${alt.reason} — ${alt.detail}`); stats.skipped++; return; }
+        mode = 0; note = ` [takeover impossible: ${prob}; falling back to mode 0]`;
+      }
+    }
+    const predicted = `predicted rawClose ${e.liq.rawClose} liqFee $${U(e.liq.liqFee)} shortfall $${U(e.liq.settle.shortfall)} writtenOff $${U(e.liq.settle.writtenOff)} repaid $${U(e.liq.settle.repaid)}${mode === 0 ? ` adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter}` : " adl unchanged"}`;
+    const sibs = e.siblings.length ? `siblings ${e.siblings.map((s) => `${s.kind}:${sym(s.market)}`).join(",")}; ` : "";
+    const plan = `LIQUIDATE mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${predicted}${note}`;
+    if (!payer || !ata) { log(`DRY would ${plan} (not simulated: no key)`); return; }
+    let ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, mode, snap.liqPfl)];
+    let sim = await simulate(ixs);
+    if (sim.err && mode === 1) {
+      const alt = decideLiquidation(e, m, { ...policy, takeover: false });
+      if (alt.action === "liquidate") {
+        log(`takeover of ${e.portfolio} failed in simulation (${sim.err.slice(0, 80)}): trying mode 0`);
+        mode = 0; ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, 0, snap.liqPfl)]; sim = await simulate(ixs);
+      }
+    }
+    if (sim.err) { fail(key, sim.err.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED (simulation) ${plan}: ${sim.err.slice(0, 200)} | ${sim.logs.slice(-3).join(" | ").slice(0, 300)}`); return; }
+    if (!live) { log(`DRY would ${plan} (simulation OK, mode ${mode})`); return; }
+    try {
+      const r = await send("liquidate", ixs);
+      const ev = decodeSolLog64(r.logs, { program: P }).find((v) => Number(v.tag) === EvtTag.liquidate);
+      const fee = ev?.fields?.liqFee ?? 0n;
+      stats.liquidations++; stats.feesEarned += fee; backoff.delete(key);
+      const match = ev ? (ev.fields!.rawClose === e.liq.rawClose && fee === e.liq.liqFee && ev.fields!.shortfall === e.liq.settle.shortfall) : false;
+      log(`LIQUIDATED mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${ev ? `on-chain rawClose ${ev.fields!.rawClose} liqFee $${U(fee)} shortfall $${U(ev.fields!.shortfall)}` : "no liquidate event in the logs"} | ${predicted} | ${match ? "prediction MATCH" : "prediction differs (state moved between read and landing)"} | tx fee ${r.fee} lamports | ${r.sig}`);
+    } catch (err) { fail(key, errText(err).slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED ${plan}: ${errText(err).slice(0, 300)}`); }
+  }
+
+  async function doRefreshes(list: PlannedRefresh[], snap: Snapshot): Promise<void> {
+    const byMkt = new Map<string, PlannedRefresh[]>();
+    for (const r of list) { if (isBlocked(`ref:${r.eval.portfolio}:${r.eval.legIndex}`)) continue; (byMkt.get(r.eval.market) ?? byMkt.set(r.eval.market, []).get(r.eval.market)!).push(r); }
+    for (const [mk, rs] of byMkt) {
+      const m = snap.markets.get(mk)!;
+      const fronted = m.insFronted > 0n;
+      for (let i = 0; i < rs.length; i += refreshBatch) {
+        let batch = rs.slice(i, i + refreshBatch);
+        const desc = (b: PlannedRefresh[]) => `${sym(mk)} ${b.map((r) => `${short(r.eval.portfolio)} ${sideName(r.eval.side)} loss $${U(r.loss)} [${r.trigger}] last refreshed ${snap.slot - r.eval.lastRefreshSlot} slots ago`).join("; ")}${fronted ? ` | market insFronted $${U(m.insFronted)} (repay stamps the ramp: ${policy.repayCooldownSlots}-slot cooldown afterwards)` : ""}`;
+        if (!refreshAllowed(1)) { stats.deferredBudget += batch.length; sayOnce(`budget:${mk}`, `budget: REFRESH DEFERRED (${batch.length} leg(s) on ${sym(mk)}): the refresh budget is used up (bucket below the ${reserveFrac} liquidation reserve) — ${ledger.line(solUsd)}`, 60_000); return; }
+        const build = (b: PlannedRefresh[]) => [...header(), ...b.map((r) => refreshLeg(P, { dex, market: new PublicKey(mk), portfolio: new PublicKey(r.eval.portfolio) }))];
+        if (!payer) { log(`DRY would REFRESH ${desc(batch)} (not simulated: no key)`); continue; }
+        let sim = await simulate(build(batch));
+        if (sim.err && batch.length > 1) {   // one bad leg must not hold the others back: singles
+          const good: PlannedRefresh[] = [];
+          for (const r of batch) { const s1 = await simulate(build([r])); if (s1.err) { fail(`ref:${r.eval.portfolio}:${r.eval.legIndex}`, s1.err.slice(0, 120)); stats.refreshFailed++; log(`FAILED (simulation) REFRESH ${desc([r])}: ${s1.err.slice(0, 160)}`); } else good.push(r); }
+          batch = good; if (!batch.length) continue;
+          sim = await simulate(build(batch));
+        }
+        if (sim.err) { for (const r of batch) fail(`ref:${r.eval.portfolio}:${r.eval.legIndex}`, sim.err.slice(0, 120)); stats.refreshFailed += batch.length; stats.wantedFailed++; log(`FAILED (simulation) REFRESH ${desc(batch)}: ${sim.err.slice(0, 200)}`); continue; }
+        if (!live) { log(`DRY would REFRESH ${desc(batch)} (simulation OK)`); continue; }
+        try {
+          const r = await send("refresh", build(batch));
+          stats.refreshTxs++; stats.refreshLegs += batch.length;
+          const repaid = batch.reduce((a, b) => a + b.eval.refresh.repaid, 0n);
+          stats.repaid += repaid;
+          for (const b of batch) backoff.delete(`ref:${b.eval.portfolio}:${b.eval.legIndex}`);
+          if (fronted) lastRepaySlot.set(mk, snap.slot);
+          log(`REFRESHED ${desc(batch)} | settled loss $${U(batch.reduce((a, b) => a + b.loss, 0n))}, insFronted repaid (predicted) $${U(repaid)} | tx fee ${r.fee} lamports | ${r.sig}`);
+        } catch (err) { for (const b of batch) fail(`ref:${b.eval.portfolio}:${b.eval.legIndex}`, errText(err).slice(0, 120)); stats.refreshFailed += batch.length; stats.wantedFailed++; log(`FAILED REFRESH ${desc(batch)}: ${errText(err).slice(0, 300)}`); }
+      }
+    }
+  }
+
+  function writeHealth(code: number, extra: Record<string, unknown>) {
+    try {
+      const tmp = `${healthFile}.${process.pid}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify({ updatedMs: Date.now(), code, pid: process.pid, live, cluster, ...extra }));
+      fs.renameSync(tmp, healthFile);
+    } catch { /* never let the health file kill the keeper */ }
+  }
+  function statsLine(): string {
+    const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
+    return `stats: ${stats.ticks} ticks (${stats.tickErrors} failed) | portfolios scanned ${stats.portfolios} (${stats.legs} open legs) | at-risk ${stats.atRisk} (skipped by policy ${stats.skipped}, blocked ${blocked}) | ` +
+      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | fees earned $${U(stats.feesEarned)} | ` +
+      `SOL spent ${(stats.lamports / 1e9).toFixed(6)}${lastBalance === null ? "" : ` (balance ${(lastBalance / 1e9).toFixed(5)})`} | deferred by budget ${stats.deferredBudget} | ${ledger.line(solUsd)}`;
+  }
+
+  async function tick(): Promise<void> {
+    const snap = await snapshot();
+    const curSlot = snap.slot + 1n;   // the transaction lands in a later slot than the one we read
+    const evals: LegEval[] = [];
+    for (const p of snap.pfls) evals.push(...evaluatePortfolio(p, snap.markets, curSlot, targetSet));
+    const plan = planTick(evals, snap.markets, policy, curSlot, lastRepaySlot);
+    stats.portfolios = snap.pfls.length; stats.legs = plan.legs; stats.atRisk = plan.atRisk; stats.skipped = plan.skipped.length;
+    for (const t of targets) {
+      const m = snap.markets.get(t.key.toBase58())!;
+      const age = snap.slot > m.lastOracleSlot ? snap.slot - m.lastOracleSlot : 0n;
+      if (m.status === STATUS.ACTIVE && age > m.maxStaleness) sayOnce(`stale:${t.symbol}`, `ALARM ${t.symbol} oracle is STALE (${age} > ${m.maxStaleness} slots): Liquidate is impossible on it until the oracle is pushed (RefreshLeg still works)`, 120_000);
+      if (m.insFronted > 0n) sayOnce(`fronted:${t.symbol}`, `${t.symbol}: insFronted $${U(m.insFronted)} of insurance $${U(m.insurance + m.insFronted)} is fronted to winners (realizedPool $${U(m.realizedPool)}, totalPosPnl $${U(m.totalPosPnl)})`, 300_000, "fronted");
+    }
+    for (const s of plan.skipped) {
+      const e = s.eval;
+      sayOnce(`skip:${e.portfolio}:${e.legIndex}`, `SKIP [${s.decision.reason}] ${sym(e.market)} ${sideName(e.side)} ${e.rawBasis} of ${e.portfolio} (notional $${U(e.notional)}, eq $${U(e.liq.eq)} vs MM $${U(e.liq.mm)}): ${s.decision.detail}`, 600_000, s.decision.reason);
+    }
+    for (const k of plan.coolingDown) sayOnce(`cool:${k}`, `${sym(k)}: losers wait for the repay cooldown (${policy.repayCooldownSlots} slots since the last repaying burst at slot ${lastRepaySlot.get(k)})`, 300_000);
+    const wantSend = plan.liquidations.length + plan.refreshes.length > 0;
+    if (wantSend && live && Date.now() - lastSendMs < minIntervalMs) return;   // MIN_INTERVAL between two sending ticks
+    for (const x of plan.liquidations) { if (stopping) break; await doLiquidation(x, snap); }
+    if (!stopping && plan.refreshes.length) await doRefreshes(plan.refreshes, snap);
+  }
+
+  try {
+    for (;;) {
+      const t0 = Date.now();
+      try {
+        await tick();
+        stats.ticks++; stats.consecutiveErrors = 0;
+      } catch (e) {
+        stats.ticks++; stats.tickErrors++; stats.consecutiveErrors++;
+        log(`WARNING tick failed (${stats.consecutiveErrors} in a row): ${errText(e).slice(0, 240)}`);
+        if (once) throw e;
+      }
+      const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
+      if (payer && (Date.now() - lastStatsMs >= statsMs || once || lastBalance === null)) lastBalance = await conn.getBalance(payer.publicKey, "confirmed").catch(() => lastBalance);
+      const low = live && lastBalance !== null && lastBalance < minSol * 1e9;
+      const code = stats.consecutiveErrors >= 3 ? 2 : low || blocked > 0 || stats.deferredBudget > 0 && stats.atRisk > 0 ? 1 : 0;
+      writeHealth(code, { ticks: stats.ticks, portfolios: stats.portfolios, legs: stats.legs, atRisk: stats.atRisk, blocked, liquidations: stats.liquidations, refreshLegs: stats.refreshLegs,
+        feesEarned: stats.feesEarned.toString(), lamportsSpent: stats.lamports, balanceLamports: lastBalance, consecutiveErrors: stats.consecutiveErrors });
+      if (Date.now() - lastStatsMs >= statsMs || once) {
+        lastStatsMs = Date.now();
+        if (low) log(`ALARM LOW SOL: the liquidator ${payer!.publicKey.toBase58()} holds ${(lastBalance! / 1e9).toFixed(5)} SOL < ${minSol}: top it up or it stops being able to liquidate`);
+        log(statsLine());
+      }
+      if (once || stopping) break;
+      await sleep(Math.max(250, pollMs - (Date.now() - t0)));
+      if (stopping) break;
+    }
+  } finally {
+    ledger.flush(true);
+    release();
+  }
+  if (once && stats.wantedFailed > 0) process.exit(4);
+}
+
+main().then(() => process.exit(process.exitCode ?? 0)).catch((e) => { console.error(`${ts()} FATAL ${errText(e).slice(0, 600)}`); process.exit(1); });
