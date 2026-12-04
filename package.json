@@ -11,7 +11,7 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "typecheck:tests": "tsc -p tsconfig.tests.json",
-    "test:unit": "tsx --test tests/lean/pr115-regressions.test.ts tests/lean/client-guards.test.ts tests/lean/oracle-clamp.test.ts tests/lean/prize-monitor.test.ts tests/lean/propamm-builders.test.ts tests/lean/quote-trigger.test.ts tests/lean/leg-markets.test.ts tests/lean/ins-cooldown.test.ts tests/lean/oracle-amm.test.ts tests/lean/atomic-bundle.test.ts tests/lean/sol-log64.test.ts tests/lean/discover.test.ts tests/lean/prize-monitor-extras.test.ts tests/lean/mask.test.ts tests/lean/spend-budget.test.ts tests/lean/feed-keeper.test.ts tests/lean/pyth.test.ts",
+    "test:unit": "tsx --test tests/lean/pr115-regressions.test.ts tests/lean/client-guards.test.ts tests/lean/oracle-clamp.test.ts tests/lean/prize-monitor.test.ts tests/lean/propamm-builders.test.ts tests/lean/quote-trigger.test.ts tests/lean/leg-markets.test.ts tests/lean/ins-cooldown.test.ts tests/lean/oracle-amm.test.ts tests/lean/atomic-bundle.test.ts tests/lean/sol-log64.test.ts tests/lean/discover.test.ts tests/lean/prize-monitor-extras.test.ts tests/lean/mask.test.ts tests/lean/spend-budget.test.ts tests/lean/feed-keeper.test.ts tests/lean/pyth.test.ts tests/lean/adl-heal.test.ts",
     "test": "tsx tests/lean/devnet-smoke.ts",
     "lean:survey": "tsx scripts/lean-survey.ts"
   },

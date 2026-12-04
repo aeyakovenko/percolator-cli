@@ -1,0 +1,180 @@
+{
+  "at": "2026-12-04T04:59:29.367Z",
+  "percolator": "F6sHhYwivUsZ2d1oYFU32CJ6wp8bfjGAg4WGimKhdRAN",
+  "dex": "ATuCu2GujuZU7dVpPTZVVVwtFCPVEpRmsYwEPzNSgc33",
+  "pass": 25,
+  "failed": [],
+  "steps": [
+    {
+      "step": "P real-Pyth front + repay on the rehearsed r5 BTC market (prize userCross vs the AMM LP)",
+      "sigs": [
+        "pre-refresh userCross: 3E7PDAGN6C9zwKUo5ykKrbNXtNJ6He7cEyQzRZ3LjATjZoYrFcCHidvXEQ8niPY7E8yy5LWNVs5mMBszDmA28mvC",
+        "pre-refresh LP: 4AH3YNBb6sBrTcXMx3Jw43aurxoghUZ4usPUCQyy5HoWCu7193Woe2G2JqpxS86pjGh4w38ew8MscXvAdmApB89V",
+        "pyth post + adapter crank: 5jhJ1gXEy5N5mjKAwBopjXyYGdoyrrTiVjdmakSdGy54ZU8fDNivUF66TnLJCAHgzoEmQBySgfnB6NMGz1VTshuu",
+        "refresh WINNER AMM LP (short): 4gYA71rwZykdVNWjL2RvygzXn5zTUgynccpREwSpehrjBVEvpK5ETy6bYhwcuaAoeGZJDqa75hRNvVBkjYWWK22o",
+        "refresh LOSER userCross (long): 2kRkjaVieYpZNJ1eEnNYztbvCqeqqMkQE2zG8ywvocnwdqCAbAZRJdgL8PqfCNXAPGwQAgY7ZpgNsqfqGJed7NEF"
+      ],
+      "facts": {
+        "markBefore": "51745420223",
+        "markAfter": "51633630000",
+        "winner": "AMM LP (short)",
+        "insuranceBefore": "100031003",
+        "insuranceAfterFront": "99695634",
+        "insFronted": "335369",
+        "winnerGain": "335370",
+        "insuranceAfterRepay": "100031003",
+        "loserPaid": "335371"
+      }
+    },
+    {
+      "step": "O setup: operator-keyed twin markets (r5 BTC risk params, maxFrontBps = maxInsDrawBps = 10000)",
+      "sigs": [
+        "create twin F1: fZtiMnxcQPMh18HeEzSiXpA3KaCMSREPjapS4jmQSiunZk75TsbkLUwzUrPrXyQHaKf9ggbv8C4pFQXrGCAroKe",
+        "portfolio W (long 0.02 BTC): 3y12LvNypdxZfkcFvaY719DUctXnspBoeXqwDstUK621v3WYc1SCsPZ8WavdCzt4kF2UyFVzjBUtUV81itPVp71H",
+        "portfolio L1 (short 0.01 BTC at the IM edge): 2BJJmhZRnDXZSKPv1gE1hn9pRVH79RctN3TySzEGMKejcPtywXuoVEyQtbBV7UrSTfNp1UDTAXa7DHsFTfEFomYd",
+        "portfolio L2 (short 0.01 BTC): 58xdyCsY6ZRSvo4JiyZPCW78KkSceUi7r76pcT8qMy5UYDmL15N6sQUkqQWXTft3xjbmivDSXwX4NyhNZ5vjJ6Dq",
+        "open W/L1 10000: 49MyBctfR17V1ys9Nw6T3ysEokUMsXDpJHeEg3NLq18KM6sMst67zZYxm25MrCZVZ262x9U56FswsXEpWyX6sRnW",
+        "open W/L2 10000: 4rGCkNL41KpgnjNMEmqfY4CTybUWv1PuACxXTKVyct4GHN6H7bLxhGTaj6i7GFSW3nTE7Yb89pfn4MkEqRAV3wHX",
+        "insurance F1 $500: 3rggtaBsZyLKzfiuimqfEQnz5iWtAP9fzTQZgFwcKrJbRDYDffnDUyo4a6VE85cFJiWPxYhXtjyHFrGxxLCqEphm"
+      ],
+      "facts": {
+        "market": "3wRFndrvUKVAZJDryinKKuECb5ZK3ffCdtwTe7ffre2C",
+        "insurance": "500400000",
+        "maxFrontBps": "10000",
+        "operator": "BHaXz6AKtKYc9uE7oBkcasJSm7K8cRKNT2h2PfCpLz4Z"
+      }
+    },
+    {
+      "step": "O-i winner refreshed before the losers -> insurance fronts",
+      "sigs": [
+        "oracle +20 bps -> $50100.000000: BMDByV9awTn6NQQZ77XzuM6FJNs6xftctbfAZp26x4knHUdC9ipVZjJ4rjKbsz2dhGD7CWvsLRx9zCR64BfJ4Tm",
+        "refresh WINNER W: 5dbwEtLrRPbCWEfkgQ6r3Wff8S1raSGoBgccz5tZz2355Kdtv3AV7PaWt54jyuvKesokkVW3pp23QnTC6pW1NGnS"
+      ],
+      "facts": {
+        "mark": "50100000000",
+        "fronted": "2000000",
+        "winnerGain": "2000000",
+        "insuranceAfter": "498400000"
+      }
+    },
+    {
+      "step": "O-ii losers refreshed -> insFronted repaid senior, insurance restored",
+      "sigs": [
+        "refresh LOSER L1: 4VnuvPa3sPFghP9PmeZ1yDGRmoLEipRYVcW5zhsKwBzQjFNeue1xWkP2hVBW5wZLD7f6jNNuiKLQDbUuKqzLrGVP",
+        "refresh LOSER L2: 43wDsawtNXWMEeCbtT1bi5qwzBPJWPbdLAWSnXrC6wyWCv2LwGAfy7XEL525iDeSuydh4nJz1aCv3H4NvDJuDPSB"
+      ],
+      "facts": {
+        "insuranceAfter": "500400000",
+        "lastRampSlot": "529271009"
+      }
+    },
+    {
+      "step": "O-iv-b ramp cooldown: the same winner is NOT fronted inside the cooldown, and IS fronted after it",
+      "sigs": [
+        "oracle +20 bps -> $50200.200000: Bo9avjttFuNVp4qMUQ2f759e7BnXPm4HWY7S7sbHhwNQ5ja24MnmAToungPkdRvT95MoxJzFcXjnZMvXGVN9R4c",
+        "refresh WINNER W (inside the cooldown): 42E8ozrRgVWaenJaUtV2B1VgATN7XoFpBSNSp2oUWCsk9sjyUzjdP3ZocxxXeyCUzX1EgcYjAS5m4dvmKScM1C5r",
+        "refresh WINNER W (after the cooldown): 2WehBmptcbwpwYEmNHvrcYvTF7Wxu9dZpVH1213rBp8zUnCsgUr4vDeSZKxXSTcYqRkyC4buNG6vd8oRt3yKGwJQ"
+      ],
+      "facts": {
+        "pendingPosPnl": "2004000",
+        "slotsSinceRamp": "12",
+        "frontedAfterCooldown": "2004000"
+      }
+    },
+    {
+      "step": "O-iii loser driven bankrupt before repaying, Liquidate mode 0 -> the fronted amount is written off",
+      "sigs": [
+        "oracle +20 bps -> $50300.600400: 5XfczWnKHVfYeo1feCosXJvc2pbKKa1XeRGSvgHMYQsCXwWbXcDxvLpVxvAsbLVFLHfR2keJMXXc2WBvJEnpeUWK",
+        "refresh WINNER W (front 2): 23uJueyxGPXa6ydeVcmhi61mspB8ic7VnSyzfaYapernWoFZmGm8wShvyzaxdDnkXuho3QnfkkjaX537aZPiQ1f1",
+        "oracle +20 bps -> $50401.201600: 5Vsp3QkgMDxg4Mih6DyhiXwF82ezgz4P5fP1jgnrWYRbKyT3xnuLGh1yEWtf1B1iJ4nom2vyLqJTcnJGGEQr3Qdk",
+        "refresh WINNER W (front 3): 5EY3LkQcZaRbniWDTTpnBzkpz2JYXPSLq7eM3gyxucVLgnCEDEPDWpahTVS6wSQzn3Ne4NJTqFY54G19USXoqnHp",
+        "oracle +20 bps -> $50502.004003: Pj45vQVL1VXkheekdC8aDy3egs8kd5G8hw665d4j6FXahHxfWuggdRbpV4LsGFzsg6iePFXE7Ytre1Ct3JsXt7C",
+        "refresh WINNER W (front 4): 3yY3kamGPbX8BJjxYq2ti1Ybx1WUmBpCd9EM2yv9uNKJ5w6zdVyS9EYwAMzwu9YUoFeJcgwAAe1ZpxkNwdcawQsM",
+        "oracle +20 bps -> $50603.008011: 3caXs5prJp7qxBudde8LhAwkMgxUogXdGjZJdzNQubYZG3fzyhwh3E7zisHB8tH6w15oXZRKNAQt64CekNaamEgA",
+        "refresh WINNER W (front 5): 7tTnWhLpD2VDP3uLLap9eznuzJCm7UVkQf2g44AHEq3KNBEPyqpordHbGngKTANd854Yk2sojZci8ukRQaa2j3P",
+        "oracle +20 bps -> $50704.214027: 3GrboX58QvixYvyqjeTGkD88x4ETBRHL1LDNZTD6ecb3AP3bcWPSPAqSmctgD47DEWybnEqFn7JzRZuzts2k83V5",
+        "refresh WINNER W (front 6): 4oabVBhoX6n3U39x93PDtdvHrrmdTY3bsj5GsWkqiEtR2771uZLy2QyE9xKTNKFwLMd8F8wz7igaBSdR5zFWPTzp",
+        "oracle +20 bps -> $50805.622455: 2MgnawwkQcHmgGfHJ5Wc6GZs5TbA5rYNU3J9Z7rx1ze7jQEUVeTajLBwUZFyNXca8uKcfndAmqiJW6kxzSQ2QnDx",
+        "refresh WINNER W (front 7): 4t3KJh6dthcf1TZCxw7cYcvbkAz9Espg2Ax9U1LBVt2LjLvkMiDAjqBzBU9AnyVJgcaiKPhaEEEFVdP5ov3QNC6T",
+        "oracle +90 bps -> $51262.873057: 2nU5uSywBjzLe1fkm8eWPQcR1gV1bZkX4V4hCFpPsFaaKBhV8TzdxdBAAbQJf1myqPazkd4nbZfNBMDX4JsuEhmm",
+        "oracle +90 bps -> $51724.238914: 28udSENDHAb5R8X6r82kHSCGz1F63Vdb5NCVt6tfrJVnM3NPMSNfdZFYNsXKURk4d2X87jC3cVaoHEoaxAWG3EYF",
+        "oracle +90 bps -> $52189.757064: iEUAvgkyWEmKJWEATiFFQyaTQfNdYDuUTXNrqnAzeemMErJyJaC6woTDUkf4aRtvZvRHobaBYsLwmd95inqp4Ni",
+        "oracle +90 bps -> $52659.464877: 2W8tn2iTnk133VWc14kYSMkH1GvTYAAzsj93Tqp9rp8DYHfbSNxHQVixexWNncJMMcPtDJ1ynp8wuwfPg4Kohd2Y",
+        "oracle +90 bps -> $53133.400060: 2mGDeXYin7HtWRReRv6VtU8qJMhXbKEMzq1Go2Ydk2UANDcrmFWEUNkyEj9oLG4arwRJvJKoG3veUtumFuPzVY5M",
+        "oracle +90 bps -> $53611.600660: 36VzhJiKWyadWgBx9QK7zhKGKRHKh7oU7oPURJriYaSr9rJWTfVH2wmC4jijDoxhgK11ktGSNxz7JXrYdZyAEmrY",
+        "oracle +90 bps -> $54094.105065: 2gGHVEsbFyHCrVHcHZiDuwBG5Bf5voquL7g8YaDtVdbuJ76DdXqRWkHLTVqRGRJUCXsn8sDYnGLcTDizBBCBELiC",
+        "oracle +90 bps -> $54580.952010: 5czXPz7hf5GYbpEBtaTfwyiSmmXHxeqnDWnMc2bkjo8MegRn5GhfbommHcSmqYNQ2cPQ4mzgD3qKZWr7rjuueqST",
+        "oracle +90 bps -> $55072.180578: 2Fme3keJE7eq5pUJ2CXFgk3DKAbv9gZfNwoA6tKXZXyx6ah8Tk4odrFSnSHNdqu5cZ31XGUnoAz4Pz68H9BGLU1F",
+        "oracle +90 bps -> $55567.830203: 2gnqs6GeG2DNhVL1txvzwtMkT6QK8pGK6bqErnSZ1F4idE9qPkyy1W9kTGGUrMGDbJNhEiKm8Y7MWsprYepPRnim",
+        "Liquidate L1 mode 0 (never refreshed since step ii): 4UspCZoK54oXVKJ28oYMzLD8qvch32EBdGA9KREm8sCsaWUjkf3YBuC6Vtrdya2ZEM2kAuDRjsjunKnBn5kn6Mrg",
+        "refresh LOSER L2 (solvent): 4sfX8UHXU3kASMLumj7BRQRLbF8Xjw2UbmYENzoPAAA7TJfNCjVamtaT2UFtCXGFrBjBZ8pdtB8hXQffJgvwRgPD"
+      ],
+      "facts": {
+        "markAtLiquidation": "55567830203",
+        "frontedBefore": "14112448",
+        "l1UnsettledLoss": "54678303",
+        "l1Collateral": "49000003",
+        "bankruptShortfall": "5678300",
+        "writtenOff": "5678300",
+        "repaidFromCollateral": "8434148",
+        "unfrontedShortfallInEvent": "0",
+        "insuranceBeforeFronting": "500400000",
+        "insuranceAfter": "494721700",
+        "deficitMode": "0"
+      }
+    },
+    {
+      "step": "O-iv-a adl != ADL_ONE pauses fronting (after the ramp cooldown, with ample insurance)",
+      "sigs": [
+        "refresh WINNER W (settles the ramp; paid from realizedPool as far as it reaches): 4wkCFRi4kSt3vHmLMeEAp4BWAQtq7YWGy4tRAgCvyuYcyebPbHWUKorWpzFoWH1MFXiBet71sa5j8SofrXKxfCuD",
+        "oracle +20 bps -> $55678.965863: 2V7BtWaSFuSj7Se4KyvvxHTttBo1gPE8peV99NnZLyGNuf11HGXW79A6dQFYK3rKBDThYfAQLWQCgRq8q647sGjP",
+        "refresh WINNER W (adlLong < ADL_ONE): 4kEeBLjY7nBfB2jxPXFhcLSSga32iE27wfNqAeweekoXan9MJneR9PiRTiwfXC9jDzXUg5Qe9vn3RbNzS4maMGTJ",
+        "refresh LOSER L2: 3NXiDynELdGiVNLuf1F1bCFYV1vVVHun1hEFVWCDZw4QP8TWxXZQh7fc5U7GRYuxXM68ucqxZGKaJ5zBeZcY8g64",
+        "refresh WINNER W (now backed by realizedPool): 3DoZTjKWvEsCxm3mjTwE8s1bWWEuCS9CHxPB5sWbu8qU4QADBMyD86CXfAFgVfT8x3AQTkDu1EDt8aPMN3LfLaPu"
+      ],
+      "facts": {
+        "adlLong": "500000000",
+        "pendingPosPnl": "1111356",
+        "slotsSinceRamp": "193",
+        "insurance": "494721700",
+        "realizedPool": "4",
+        "totalPosPnl": "1111356"
+      }
+    },
+    {
+      "step": "O-iv-c coverage: R + available insurance must cover ALL credited winners",
+      "sigs": [
+        "create twin F2: 57PfCJ5dR9jPViZbpcZhaNCCREvGDEvgbku5yUy284SFBRAZTaWaAZ9pJ8axRarmGFNDJtyXop4P5QbCt5m7piLw",
+        "portfolio WA (long 0.02 BTC): 2FMjqXLnAvUSWacPcHkcWYU6f3SG9Xyj6WahDrHA2JRsuBZrTngwi93SgWqdgYbJ5atiKM5PxLAiVaqctDgL7Au3",
+        "portfolio WB (long 0.001 BTC): 55gd9nzApXyUeepcvtCREUzCsD7CWtJoCemLsdMfxYfi9WLz4CQU1soteSBqsuvTuGXoqCWkoMg5Zumx4n2r5SLn",
+        "portfolio LS (short 0.021 BTC): 4aP2Pm2pNEXKRu7XTRro63mMAxwmWcKQ48G1MpCwU37LyVwdvy1N21Y7cdUjDJ6KikqdXn6LxKG2X3GawZfoEbaU",
+        "open WA/LS 20000: 3TtBAGULgz53CerUGw6PWqyC3sc8o2bkyyz788pNr5cNifDdqZN6vi94iPPGc15RHSxUhbkuvAjFpWsKByjBTCt6",
+        "open WB/LS 1000: 51StwrHYkCe4FRiABKYGGh6h2ifU1zqgNAP8V7mvHbseeY6tCLULpkzP6buJTwcv1JzGwXUgj6Gdw3hean1WUtEc",
+        "insurance F2 $1: aukTjd6VuPhNBmRY9Rj5w7Ls7wSTic8GBFXFThLWSAyGrr51GSEvFaAZCU9wiJAJNiQoCvzxgs8tdejSCVnojs7",
+        "oracle +20 bps -> $50100.000000: 5en7FJ2fYLuFZeispTPpiLKVpcgdTAesPDR63M2qn4fmwEo6G3iyU6Urg4wSVAXDcHqMxRARaG4aDjNnSMiDGP4G",
+        "refresh WINNER WA (PnL > insurance): 2iAq9PM92rkUaswQCADZ6TFStbNXFpasdkFtdXXtvBbnmjVYa8jveAbgfztEvpM6pHpALXKkYf8WuY9a4hN1ztQd",
+        "refresh WINNER WB (PnL < insurance, but WA is pending): 5too68YP1xhzhZgD2qBKiP7TJsnp5gFqoaUVMX5u8yRs6xd4d9Fw951yPkbQKrurtg8Y587oHGsQUS33fxW7yMw2",
+        "refresh LOSER LS: 48tUqyeESt1C8tyn62HaRHvL7mpbPtjvPq3Jqs25NLixGiUaHZNxpSaSbKGo75zTBvpLp9Q1aPeQU1XPm368ZVEL",
+        "refresh WA (from realizedPool): 2NWryWFypFpLfzK8hQn3ZETbwBamz3rhudc6y8nk6Tcv1hSxYUgvUPAKm7PSXSmQbjH4voWuPErGBs3TUejesAf2",
+        "refresh WB (from realizedPool): 4yDvcWU1FgbgwCAQMhG8kfCxUgGyA4sSVgTMd92U2FbunPd72tbFFdi6dyoMecKEvfs5PfX3L9Qe6bWdp7ZwDfLT",
+        "oracle +20 bps -> $50200.200000: 3sgLD1146maz8VFWmZaknaLMu1WBFq9otHbBdrA2WzboPJLxciBK3WfgteMwXr6A7nLMqKbWdmVYsUXAGg7NdaVX",
+        "control: refresh WINNER WB FIRST: 4jurADoPVkNQTNNfQKpLRdQVHDypN8sXgNiFhq9MGoxdkgfkuUSFNSd3Li21S9W89DR6ivyMzRqaFWf9rCZQ4JoB",
+        "refresh WINNER WA (does not fit in what is left): 3WyoXisZi38KpU94fvmNsxpG2rixaBM98MiwiEiW2Wsy6U2RgENqJMxs4JWC2dkG8dBSxKsirKFqVhP8HgSUkmJv",
+        "refresh LOSER LS: 54Up6ZiGk9NESm95jau1eYcteB1hthsJxW33zPUZaBiMTNkJN3fuuHg4JNL7AHF6BS1fRFx8QLcvfoNi28xXVeks"
+      ],
+      "facts": {
+        "market": "Exd8nFZEGfbQ43x7VdbCzdyukYHg3HywdjvGca2q5ETx",
+        "insurance": "1420000",
+        "pendingA": "2000000",
+        "pendingB": "100000",
+        "totalPosPnl": "2100000",
+        "controlFronted": "100200"
+      }
+    },
+    {
+      "step": "conservation",
+      "sigs": [],
+      "facts": {}
+    }
+  ]
+}
