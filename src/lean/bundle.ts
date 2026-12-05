@@ -29,7 +29,7 @@
  * each holding a leg on one market): the loser's payment goes to that market's insurance repayment / `realizedPool`
  * (`creditMarketFromLoser` :489-501), which is what `realizeWinnerPnl` pays winners from. With the winner first, and
  * R_m not yet covering the market's total `posPnl`:
- *   (a) `maxFrontBps == 0` (the round-4 mainnet markets): the gain stays unrealized `posPnl` for this transaction, and the
+ *   (a) `maxFrontBps == 0` (the round-4 mainnet markets, and EVERY v2 @ 74d0e1b market: that layout has no fronting, parseMarket reports 0): the gain stays unrealized `posPnl` for this transaction, and the
  *       actions' margin checks count `capital + totalLockedMm` only (`requirePortfolioIm` :349-352, WithdrawCollateral
  *       :1161-1164). At worst the action is cleanly rejected; a later RefreshLeg realizes the gain.
  *   (b) `maxFrontBps > 0`: the gain is FRONTED from insurance (`realizeFrontedPnl` :504-520 raises `insFronted`); the

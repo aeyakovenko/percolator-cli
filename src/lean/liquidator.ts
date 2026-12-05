@@ -36,6 +36,7 @@ import { ADL_ONE, BPS_DEN, POS_SCALE, SIDE, STATUS, MktOff, PflOff, LegOff, MAX_
 import { parseMarket, parsePortfolio } from "./parsers.js";
 import { RAMP_FRONT_COOLDOWN } from "./oracle-clamp.js";
 import { deriveAdl } from "./adl-heal.js";
+import { LEAN_ABI, type LeanAbi } from "./abi.js";
 
 export const U64_MAX = (1n << 64n) - 1n;
 /** Byte offsets the shared parsers do not expose (Layout.lean:137, :203). */
@@ -44,6 +45,10 @@ export const LEG_BANKRUPT_MARK_OFF = 2;
 
 // ---------------------------------------------------------------- state
 export interface MktState {
+  /** core ABI of the market (absent = "r4"). Drives S1(a): on an ABI with caps.mode0NeedsShortfall (v2) Liquidate mode 0
+   *  fails 103 on a solvent leg. FRONTING is NOT keyed on the ABI: it is driven by maxFrontBps / insFronted below (0 on a
+   *  layout without those fields), so it switches on by data when upstream re-adds it to v2. */
+  abi?: LeanAbi;
   key: string; marketId: bigint; status: number;
   markPrice: bigint; lastOracleSlot: bigint; maxStaleness: bigint; lastRampSlot: bigint;
   imBps: bigint; mmBps: bigint; liqFeeBps: bigint; maxMoveBps: bigint; minMm: bigint; maxFrontBps: bigint;
@@ -65,12 +70,13 @@ export interface PflState {
 export function marketState(key: PublicKey | string, b: Buffer): MktState {
   const m = parseMarket(b);
   return {
+    abi: m.abi,
     key: typeof key === "string" ? key : key.toBase58(), marketId: m.marketId, status: m.status,
     markPrice: m.markPrice, lastOracleSlot: m.lastOracleSlot, maxStaleness: m.maxStaleness, lastRampSlot: m.lastRampSlot,
     imBps: m.imBps, mmBps: m.mmBps, liqFeeBps: m.liqFeeBps, maxMoveBps: m.maxMoveBps, minMm: m.minMm, maxFrontBps: m.maxFrontBps,
     realizedPool: m.realizedPool, insurance: m.insurance, insFronted: m.insFronted, totalPosPnl: m.totalPosPnl,
     oiLong: m.oiLong, oiShort: m.oiShort, rawBasisLong: m.rawBasisLong, rawBasisShort: m.rawBasisShort,
-    adlLong: m.adlLong, adlShort: m.adlShort, kLong: m.kLong, kShort: m.kShort, deficitMode: b.readUInt8(MKT_DEFICIT_MODE_OFF),
+    adlLong: m.adlLong, adlShort: m.adlShort, kLong: m.kLong, kShort: m.kShort, deficitMode: m.deficitMode,
   };
 }
 export function portfolioState(key: PublicKey | string, b: Buffer): PflState {
@@ -280,7 +286,11 @@ export interface LiqSim {
   rawClose: bigint; remRaw: bigint; notional: bigint; maxFee: bigint; liqFee: bigint;
   /** market adl after the instruction (mode 1 leaves them unchanged) */
   adlLongAfter: bigint; adlShortAfter: bigint;
+  /** v2 S1(a): the failure is "mode 0 on a SOLVENT liquidatable leg" (invalidParams 103) — the leg can only be taken over (mode 1) */
+  mode0Solvent?: boolean;
 }
+/** S1(a) applies to this market: Liquidate mode 0 needs shortfall > 0. */
+export const mode0NeedsShortfall = (m: Pick<MktState, "abi">): boolean => LEAN_ABI[m.abi ?? "r4"].caps.mode0NeedsShortfall;
 
 /**
  * handleLiquidate :1793-1990 for the VICTIM side (the takeover liquidator's own portfolio in mode 1 is not modelled —
@@ -314,6 +324,7 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
   const maxFee = mulDiv(notional, m.liqFeeBps, BPS_DEN);
   const base = { settle, eq, mm: legMm, deficit, liquidatable, rawClose, remRaw, notional, maxFee };
   if (!liquidatable) return fail("positionHealthy", base);
+  if (mode === 0 && shortfall === 0n && mode0NeedsShortfall(m)) return fail("invalidParams", { ...base, mode0Solvent: true });   // v2 handleLiquidate: require (mode == 1 || shortfall > 0)
   const feeFloor = maxFee >> 2n;
   const targetFee = shortfall > 0n ? maxFee : min(max(deficit, feeFloor), maxFee);
   const liqFee = min(targetFee, availCap);
@@ -375,6 +386,9 @@ export interface LegEval {
   liq: LiqSim;
   /** a mode-0 close would LEAVE adlLong or adlShort != ADL_ONE (true as well when the market is already off ADL_ONE) */
   breaksAdl: boolean;
+  /** v2 S1(a): the leg is solvent and liquidatable, so mode 0 is rejected by the program (103): `liq` is the MODE-1
+   *  (takeover) simulation and there is NO mode-0 fallback */
+  takeoverOnly?: boolean;
 }
 
 export interface BundleSim {
@@ -451,12 +465,17 @@ export function evaluateLeg(pfl: PflState, legIndex: number, markets: ReadonlyMa
   const rm = cloneMkt(m0), rp = clonePfl(pfl);
   const refresh = simSettleLeg(rm, rp, rp.legs.find((l) => l.index === legIndex)!, curSlot, false);
 
-  // (2) Liquidate bundle: siblings first (winners, neutral, losers; bankrupt losers are probed last), then the target
-  const { siblings, blocked, liq, breaksAdl } = simLiquidationBundle(pfl, legIndex, markets, curSlot, 0);
+  // (2) Liquidate bundle: siblings first (winners, neutral, losers; bankrupt losers are probed last), then the target.
+  //     v2 S1(a): mode 0 is only possible on a bankrupt leg — a solvent liquidatable leg is evaluated as the mode-1
+  //     takeover it has to be (victim side; the liquidator's portfolio is checked by the caller).
+  let sim = simLiquidationBundle(pfl, legIndex, markets, curSlot, 0);
+  let takeoverOnly = false;
+  if (!sim.liq.ok && sim.liq.mode0Solvent) { sim = simLiquidationBundle(pfl, legIndex, markets, curSlot, 1); takeoverOnly = true; }
+  const { siblings, blocked, liq, breaksAdl } = sim;
   return {
     portfolio: pfl.key, owner: pfl.owner, legIndex, market: src.market, marketId: src.marketId, side: src.side, rawBasis: src.rawBasis,
     notional: legNotional(m0, src), pnl: unsettledPnl(m0, src), lastRefreshSlot: src.lastRefreshSlot,
-    refreshOk: refresh.ok, refresh, siblings, blocked, liq, breaksAdl,
+    refreshOk: refresh.ok, refresh, siblings, blocked, liq, breaksAdl, takeoverOnly,
   };
 }
 
@@ -535,6 +554,14 @@ export function decideLiquidation(e: LegEval, m: MktState, pol: LiquidatorPolicy
   if (pol.exclude.has(e.portfolio)) return d("skip", 0, "excluded", "portfolio is in the exclude list");
   if (e.blocked) return d("skip", 0, "blocked", e.blocked);
   if (bankrupt) return d("liquidate", 0, "bankrupt", `bad debt ${e.liq.settle.badDebt} (written off against insFronted ${e.liq.settle.writtenOff}, ADL shortfall ${e.liq.settle.shortfall})`);
+  if (e.takeoverOnly) {
+    // v2 S1(a): a solvent under-margined leg can ONLY be taken over. No dust skip: with minMm > 0 a dust leg still
+    // carries >= minMm of margin (the takeover is paid), and a skipped dust leg is exactly what bleeds on into a real
+    // bankruptcy -> mode-0 ADL -> insurance withdrawals pinned (118). No solventPolicy either: mode 1 leaves adl alone.
+    const why = `eq ${e.liq.eq} < MM ${e.liq.mm}: takeover (mode 1 is the only liquidation of a solvent leg on this ABI; adl untouched)`;
+    if (!pol.takeover) return d("skip", 1, "no-takeover", `${why} — but NO liquidator portfolio is configured: the leg cannot be liquidated until it is bankrupt (then mode-0 ADL pins insurance withdrawals)`);
+    return d("liquidate", 1, nearBankrupt ? "near-bankrupt" : "under-margined", why);
+  }
   const mode: 0 | 1 = pol.takeover ? 1 : 0;
   const near = `eq ${e.liq.eq} is within ${pol.nearBankruptSteps} max oracle steps of zero`;
   const dusty = `notional ${e.notional} < dust threshold ${pol.dustNotional} and the leg is solvent (eq ${e.liq.eq} < MM ${e.liq.mm})`;

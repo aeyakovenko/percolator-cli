@@ -20,6 +20,8 @@
  *   6 forceClose   Program.lean:2148  (marketId, closedQty, remainingOiLong, slot)
  *   7 resolve      Program.lean:2170  (marketId, resolvedNum, resolvedDen (= totalPosPnl at resolve), 0)
  *   8 sweepSurplus Program.lean:2289  (sweepAmt, remainingSurplus, 0, 0)
+ *                  (r4 only: v2 @ 74d0e1b has no surplus bucket, op 20 and this event do not exist there. On v2 the
+ *                   `liquidate` event shortfall is always the FULL bad debt — nothing is written off against insurance.)
  *   9 claimReward  Program.lean:2323  (marketId, claimAmt, remainingRewardAccrued, 0)
  *  reward module — `EVT_*` (RewardModule.lean:55-58)
  *  41 EVT_EPOCH_START   RewardModule.lean:696  (epochId, quotePot, virtBids, endSlot)

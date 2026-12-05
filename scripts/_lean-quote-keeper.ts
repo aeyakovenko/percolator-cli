@@ -173,7 +173,10 @@ async function main() {
     }
   }
   else { try { oracle = loadKp(oraclePath); } catch { /* dry run works without the key */ } }
-  if (oracle && oracleAuth && oracle.publicKey.toBase58() !== oracleAuth) {
+  // A deployment whose markets are Pyth-fed FROM BIRTH (v2 runbook) records the adapter PDA as oracleAuth: there is no operator
+  // oracle key at all, ORACLE_KEYPAIR is then only an (optional) fee payer and cannot be compared with it.
+  const bornPyth = !!oracleAuth && oracleAuth === mani.pythOracle?.markets?.[symbol]?.oracleAuthPda;
+  if (oracle && oracleAuth && !bornPyth && oracle.publicKey.toBase58() !== oracleAuth) {
     throw new Error(`ORACLE_KEYPAIR pubkey ${oracle.publicKey.toBase58()} != manifest oracleAuth ${oracleAuth}`);
   }
 

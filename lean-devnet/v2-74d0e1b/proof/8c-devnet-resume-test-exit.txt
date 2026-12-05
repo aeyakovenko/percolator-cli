@@ -1,0 +1,22 @@
+v2 (74d0e1b) devnet smoke — EXIT — program DZar8729DMifFa5R7NPs5qjtUs2GfvHc72mmTmANbDNJ dex G6k3WB4Svbs8KSvcYaxavTo3jCSAQbJxUQERRER4VD2o manifest lean-devnet/v2-74d0e1b/proof/manifest-v2-devnet-resume-test.json
+
+[EXIT: close every position, withdraw all insurance and collateral]
+  OK   vaultPortfolio: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.vaultPortfolio: qoGQr9QtSfHgHhYMmvezXYmhi6nQgaDMFr3Kxc5Gyx61x43t2SsPVRiCNa6Qzx1vbUPNurEezCvzvox6YnvFLC1
+  OK   userCross: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.userCross: 3naPU1grTPTkrUhXAHm6m7FTC8ZnQNS6tR26GEDuHFn6TCU1XKjrHDgopzGbE1MSn3cY2gVsXzUjp7vAvepzgrZZ
+  OK   ammLp: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.ammLp: uHAmjq2Qy64FZ9BjH4Tvf5Yppr1KNGfRbusHCLdUyY8uhyji5eKFPKaxu83upJ6P2iFC2M1LJUwz1mkYJFLBk8a
+  OK   liquidator.long: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.liquidator.long: 3Na9tVe5ppfnC3qsZh2AamU5HeoCyC3fgEQRMDnCc9Cp1KuRmeZEpo3ZQpi2Jk4wzRSFPkNiGSsgiLMJ3vQPpuiR
+  OK   liquidator.short: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.liquidator.short: 2MxucrJJXZdamZsLx9Q7KeETG5nD5CkcwKh5a8K9Ry5RtBMjnPrmpBBjXFf56h7WAA9T6S4uNMrYeV718FtPx25c
+    tx exit.BTC.ins-withdraw: 3e8EQ4mdeEp23si7WdtzMq7hyimYffp7X6Uc6Sce1AgJjMjMyUckBTSnz1vMwA4otY3ioZGerSwETEMjGv3F3Nys
+    tx exit.ETH.ins-withdraw: 2M1ngmRFwkmJmyiw54jtGRwGAv5b2Dt1MjF9Qxaw7hHhZW9WJM8p6pmf7GdrEiE5YTsE6nu6ft63G5jShfpRAKCs
+  OK   V == SPL == C + I + R + F @slot 529652115 V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 S=$0.000000 Rew=$0.000000
+  OK   C == 0: every portfolio's collateral is withdrawn
+  OK   no open interest on any market, adl == ADL_ONE
+  OK   vault after the exit: $0.000000 = reward pots F 0 (BTC/ETH: claimable only by the reward module, below its 1 USDC minimum batch) + LP-less test-market insurance 0 + insurance dust 0 + residual dust 0 atoms — nothing of ours is left behind
+    funder USDC: 2060.000000 -> 2200.000000 (+$140.000000 returned by the exit)
+
+V2-SMOKE EXIT: 9 ok, 0 failed

@@ -18,7 +18,8 @@
  * lamports to the payer too. See PythScratchState in pyth.ts.
  */
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
-import { ADAPTER_CFG_SIZE, FEED_TYPE } from "./constants.js";
+import { FEED_TYPE } from "./constants.js";
+import { abiOfSize } from "./abi.js";
 import { adapterCrank, deriveOracleAuth } from "./instructions.js";
 import { parseAdapterConfig, type AdapterConfig, type Market } from "./parsers.js";
 import {
@@ -235,7 +236,7 @@ export class PythAdapterPusher {
   async init(): Promise<AdapterConfig> {
     const { conn, adapterProgram, adapterCfg, percolator, market } = this.o;
     const a = await conn.getAccountInfo(adapterCfg, "confirmed");
-    if (!a || !a.owner.equals(adapterProgram) || a.data.length !== ADAPTER_CFG_SIZE) throw new Error(`adapter cfg ${adapterCfg.toBase58()} is not an initialized config of ${adapterProgram.toBase58()}`);
+    if (!a || !a.owner.equals(adapterProgram) || abiOfSize("adapterCfg", a.data.length) === null) throw new Error(`adapter cfg ${adapterCfg.toBase58()} is not an initialized config of ${adapterProgram.toBase58()}`);
     const c = parseAdapterConfig(Buffer.from(a.data));
     const [, bump] = deriveOracleAuth(adapterProgram, adapterCfg);
     const problems: string[] = [];

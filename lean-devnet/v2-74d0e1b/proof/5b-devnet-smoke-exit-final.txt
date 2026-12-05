@@ -1,0 +1,20 @@
+v2 (74d0e1b) devnet smoke — EXIT — program DZar8729DMifFa5R7NPs5qjtUs2GfvHc72mmTmANbDNJ dex 8SDXaD2EdjtqtGmb1PEsCQjkpC8mYSBJPZXtGFUQQ2r manifest lean-devnet/v2-74d0e1b/manifest-v2-devnet.json
+
+[EXIT: close every position, withdraw all insurance and collateral]
+  OK   vaultPortfolio: no open leg, no locked margin, capital $0.000000
+  OK   userCross: no open leg, no locked margin, capital $0.000000
+  OK   ammLp: no open leg, no locked margin, capital $0.000000
+  OK   liquidator.long: no open leg, no locked margin, capital $0.000000
+  OK   liquidator.short: no open leg, no locked margin, capital $0.000000
+  OK   TST.maker: no open leg, no locked margin, capital $0.000000
+  OK   TST.victim: no open leg, no locked margin, capital $0.000000
+    tx exit.TST.ins-deposit: 32hQ1ApLpks1AeWEQt34EFcLoEwWc3dvJomt6ZW5rianYqB4JRC26dCtEDiBk48jYFuGVNX65PJduJg9W1zY6i7Q
+    tx exit.TST.ins-withdraw: 3bTxdVEKA1k9nACkJ4eYGTZAwjfFsBeLhsgPioN7LdfxAQ4p8yeSXEPrqVLuSRRma5DZa7oUQbTVkZabav3c52PP
+  NOTE TST had $0.020000 of fee income in insurance with NO insurance LP (orphan until an LP exists or the market resolves): a first LP deposit of $1 + full withdrawal moved wallet by 0 atoms, TST insurance now 20000
+  OK   V == SPL == C + I + R + F @slot 529649297 V=$0.021783 SPL=$0.021783 C=$0.000000 I=$0.020000 R=$0.000001 S=$0.000000 Rew=$0.001782
+  OK   C == 0: every portfolio's collateral is withdrawn
+  OK   no open interest on any market, adl == ADL_ONE
+  OK   vault after the exit: $0.021783 = reward pots F 1782 (BTC/ETH: claimable only by the reward module, below its 1 USDC minimum batch) + LP-less test-market insurance 20000 + insurance dust 0 + residual dust 1 atoms — nothing of ours is left behind
+    funder USDC: 2199.503717 -> 2199.503717 (+$0.000000 returned by the exit)
+
+V2-SMOKE EXIT: 11 ok, 0 failed

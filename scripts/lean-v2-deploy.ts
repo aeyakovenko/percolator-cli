@@ -1,0 +1,407 @@
+/** percolator-lean v2 (74d0e1b) DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4
+ *  (e3e534d) one. In-place upgrade of the r4 ids is NOT possible (every account size differs and v2 checks sizes with ==;
+ *  see lean-devnet/v2-74d0e1b/ASSESSMENT.md section 1). lean-mainnet-r4.json is only READ, never written.
+ *
+ *    npx tsx scripts/lean-v2-deploy.ts                 DRY (default): the MAINNET plan. Reads mainnet (r4 params, balances,
+ *                                                      rent), validates every v2 parameter client-side, prints the SOL /
+ *                                                      USDC needs. Sends nothing, writes no file, persists no key.
+ *    npx tsx scripts/lean-v2-deploy.ts --devnet        executes the same steps on DEVNET (genesis-hash asserted): keys in
+ *                                                      ~/.config/solana/lean-v2-devnet/, a test USDC mint, manifest
+ *                                                      lean-devnet/v2-74d0e1b/manifest-v2-devnet.json
+ *    CONFIRM_MAINNET=yes npx tsx scripts/lean-v2-deploy.ts --live     MAINNET (assertMainnet before every signature):
+ *                                                      keys in ~/.config/solana/lean-v2/, manifest lean-mainnet-v2.json
+ *
+ *  Steps (each one is skipped when the manifest already records it: a stopped run is resumed by running it again):
+ *    1 programs       percolator, oracle_adapter, reward_module, oracle_amm_matcher -> NEW ids (fresh program keypairs,
+ *                     0600), upgrade authority = the funder (~/.config/solana/id.json); on-chain sha256 == the 74d0e1b build
+ *    2 DEX            InitDex (128 B, adminless, no fee vault / create fee)
+ *    3 markets        BTC, ETH: CreateMarket (368 B) with oracleAuth = the Pyth adapter PDA FROM BIRTH + InitAdapter (312 B)
+ *                     in ONE transaction; OUR insurance deposit in the very next transaction (fee income that reaches a
+ *                     market's insurance while it has NO LP is locked behind unowned dead shares by the first deposit);
+ *                     reward token accounts; InitReward; first real-Pyth crank.  Resume: the reward-cfg key (the
+ *                     market's immutable rewardRecipient derives from it) is persisted 0600 BEFORE CreateMarket is sent
+ *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,712 B) + its LP portfolio, bound
+ *    5 prizes         vault portfolio, userCross portfolio, AMM LP capital (PRIZE_USD each; the two insurance prizes are
+ *                     deposited in step 3)
+ *    6 liquidator     TWO takeover portfolios (long side / short side) owned by the liquidator key: on v2 a SOLVENT
+ *                     under-margined leg can only be liquidated by a mode-1 takeover (S1(a))
+ *    7 verify         every account re-read and checked, V == SPL == C + I + R + F
+ *
+ *  Parameters: the r4 mainnet values where v2 accepts them (IM 10% / MM 6% / liqFee 50 / tradeFee 2 / maxMove 100 bps,
+ *  exitWindow 10, maxStaleness 9000, maxOi 1e12; AMM params and caps of ctx WhYr5qxz). Differences forced by v2:
+ *    minMm       1_000_000 ($1; v2 requires > 0 — a 1-unit dust leg then needs ~1e6 adverse refreshes to go bankrupt)
+ *    rewardBps   5000 (half of every trade fee -> the market's reward pot F, the other half -> its insurance I)
+ *    funding     100 / 500 / 100 / 720: with rewardBps 5000 the irrecoverable fee is 1 bps, budget 72000, so the r4 decay
+ *                of 1440 slots is REJECTED (100 x 1440 > 72000); 720 is the largest accepted decay. FUNDING=off disables it.
+ *  Env: PRIZE_USD (1388.40 mainnet / 20 devnet), LIQ_USD per takeover portfolio (100 / 20), FUNDING=on|off, V2_BUILD_DIR.
+ *  No secret is printed: keypairs are only loaded / written 0600 (writeSecretFile), RPC keys are masked. */
+import { Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
+import { TOKEN_PROGRAM_ID, createInitializeAccount3Instruction, createMint, getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
+import { spawnSync } from "child_process";
+import * as crypto from "crypto";
+import * as fs from "fs";
+import * as path from "path";
+import { fileURLToPath } from "url";
+import {
+  LEAN_ABI, V2_CODE, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, INS_RECEIPT_SIZE, REWARD_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
+  initDexV2, createMarketV2, marketParamsV2Problem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, setPortfolioMatcher,
+  deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCfg, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig, parseInsReceipt,
+  oracleAmmMinHalfSpreadBps, type MarketParamsV2, type VaultAccounts, type ClusterName,
+} from "../src/lean/index.js";
+import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep } from "./_r4-eth-lib.js";
+import { pythCranker } from "./_r5-lib.js";
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const argv = process.argv.slice(2);
+const LIVE = argv.includes("--live"), DEVNET = argv.includes("--devnet");
+if (LIVE && DEVNET) throw new Error("pass either --devnet or --live");
+const MODE: "dry" | "devnet" | "live" = LIVE ? "live" : DEVNET ? "devnet" : "dry";
+const EXEC = MODE !== "dry";
+const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
+if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
+const V2 = LEAN_ABI.v2;
+const BUILD = process.env.V2_BUILD_DIR ?? "/home/ubuntu/build-tree/v2-74d0e1b/percolator-lean/build";
+const KEY_DIR = DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-v2-devnet`) : `${HOME}/.config/solana/lean-v2`;   // ONE directory per deployment
+const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/v2-74d0e1b/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2.json`);
+if (path.basename(MANI_PATH) === "lean-mainnet-r4.json") throw new Error("refusing: the v2 manifest path is the r4 manifest");
+const R4 = readManifest(`${REPO}/lean-mainnet-r4.json`);                       // READ ONLY
+const SOLANA_CLI = process.env.SOLANA_CLI ?? `${HOME}/.local/agave-latest/bin/solana`;
+const rpcUrl = process.env.SOLANA_RPC_URL ?? `https://${CLUSTER}.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
+const conn = makeConn(rpcUrl);
+const funder = loadKp(`${HOME}/.config/solana/id.json`), O = funder.publicKey;
+const PRIZE = parseUsd(process.env.PRIZE_USD ?? (DEVNET ? "20" : "1388.40"));
+const LIQ = parseUsd(process.env.LIQ_USD ?? (DEVNET ? "20" : "100"));
+const FUNDING_ON = (process.env.FUNDING ?? "on").toLowerCase() !== "off";
+const MAINNET_USDC = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
+const SYMS = ["BTC", "ETH"] as const;
+type Sym = (typeof SYMS)[number];
+const PROGRAMS = ["percolator", "oracle_adapter", "reward_module", "oracle_amm_matcher"] as const;
+type Prog = (typeof PROGRAMS)[number];
+const TOKEN_ACCOUNT_SIZE = 165;
+
+// ---- v2 parameters (see the header). r4 values are cross-checked against the live r4 markets in DRY / --live.
+const FUNDING = { baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 720 };
+const REWARD_BPS = 5_000n, MIN_MM = 1_000_000n;
+const BASE_PARAMS = { imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000n * POS_SCALE, exitWindow: 10n, maxStaleness: 9000n };
+const R4_SAME_KEYS = ["imBps", "mmBps", "liqFeeBps", "tradeFeeBps", "maxMoveBps", "maxOi", "exitWindow", "maxStaleness"] as const;
+const AV = R4.ammVault;
+const AMM_PARAMS = { baseSpreadBps: BigInt(AV.baseSpreadBps), reduceSpreadBps: BigInt(AV.reduceSpreadBps), maxSkewBps: BigInt(AV.maxSkewBps), impactBps: BigInt(AV.impactBps), confMultBps: BigInt(AV.confMultBps),
+  maxUtilBps: BigInt(AV.maxUtilBps), crossBetaBps: Number(AV.crossBetaBps), toxicFlowMaxBps: Number(AV.toxicFlowMaxBps), basisSurchargeBps: Number(AV.basisSurchargeBps), quadImpactBps: Number(AV.quadImpactBps),
+  volMultBps: Number(AV.volMultBps), ewmaDecaySlots: Number(AV.ewmaDecaySlots) };
+const AMM_CAPS: Record<Sym, { maxInvQty: bigint; maxFillQty: bigint }> = Object.fromEntries(SYMS.map((s) => { const m = AV.markets.find((x: any) => x.symbol === s); return [s, { maxInvQty: BigInt(m.maxInvQty), maxFillQty: BigInt(m.maxFillQty) }]; })) as any;
+const MAX_FEED_AGE = 60n, MAX_CONF_BPS = 50n;
+/** reward module: same target mint / burn mode / epoch params as the r4 cfgs (read on-chain on mainnet; these are the devnet values) */
+const REWARD_DEVNET = { targetMint: new PublicKey("So11111111111111111111111111111111111111112"), burnMode: 1, epochSlots: 32n, minBatchQuote: 1_000_000n, reserveRateE6: 1_000_000n };
+
+function marketParams(initPrice: bigint, rewardRecipient: PublicKey): MarketParamsV2 {
+  // FRONTING (when upstream re-adds it): add the fronting knobs here, V2.caps.fronting tells whether the ABI has them.
+  return { initPrice, ...BASE_PARAMS, minMm: MIN_MM, rewardBps: REWARD_BPS, rewardRecipient, fundingCfg: FUNDING_ON ? packFundingCfg(FUNDING) : 0n };
+}
+
+const ck = new Checks();
+const say = (l: string) => console.log(maskSecrets(l));
+const sol = (lamports: number | bigint) => (Number(lamports) / 1e9).toFixed(5);
+let mani: any = EXEC && fs.existsSync(MANI_PATH) ? readManifest(MANI_PATH) : {};
+const save = () => { if (EXEC) { fs.mkdirSync(path.dirname(MANI_PATH), { recursive: true }); writeManifest(MANI_PATH, mani); } };
+const sigs = (): Record<string, string> => (mani.signatures ??= {});
+async function send(label: string, ixs: TransactionInstruction[], signers: Keypair[] = [], cu = 400_000): Promise<string> {
+  if (!EXEC) throw new Error("send() in a DRY run");
+  await assertCluster(conn, CLUSTER);                       // before EVERY signature
+  const s = await sendTx(conn, funder, ixs, signers, cu);
+  sigs()[label] = s; save();
+  say(`    tx ${label}: ${s}`);
+  // DEVNET rehearsal hook for the resume path: stop right after the named transaction landed
+  if (DEVNET && process.env.V2_TEST_ABORT_AFTER === label) throw new Error(`V2_TEST_ABORT_AFTER=${label}: stopping here on purpose (run again to resume)`);
+  return s;
+}
+/** A named keypair of the deployment: loaded from KEY_DIR, created 0600 there when executing; in a DRY run a throwaway
+ *  in-memory key (NOT persisted: its address is a placeholder). */
+function namedKey(name: string): Keypair {
+  const p = `${KEY_DIR}/${name}.json`;
+  if (fs.existsSync(p)) return loadKp(p);
+  const kp = Keypair.generate();
+  if (EXEC) { fs.mkdirSync(KEY_DIR, { recursive: true, mode: 0o700 }); writeSecretFile(p, JSON.stringify(Array.from(kp.secretKey))); }
+  return kp;
+}
+const rent = (n: number) => conn.getMinimumBalanceForRentExemption(n);
+const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+
+(async () => {
+  await assertCluster(conn, CLUSTER);
+  say(`percolator-lean v2 (${V2.commit}) deploy — ${MODE === "dry" ? "DRY RUN (mainnet plan; nothing is sent, nothing is written)" : MODE === "devnet" ? "DEVNET (executing)" : "MAINNET LIVE"}`);
+  say(`funder / upgrade authority ${O.toBase58()} | keys ${KEY_DIR} | manifest ${MANI_PATH}${EXEC ? "" : " (not written in DRY)"}`);
+  const need = { solRent: 0, solRentPrograms: 0, usdc: 0n };
+
+  // ------------------------------------------------------------------ 0 local build == pinned 74d0e1b ELFs
+  say("\n[0 local v2 build]");
+  for (const p of PROGRAMS) {
+    const f = `${BUILD}/${p}.so`, st = fs.statSync(f);
+    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the 74d0e1b build (upstream MainnetFacts.lean constant)`);
+  }
+  if (ck.fails.length) throw new Error("the local build is not the pinned v2 build");
+
+  // ------------------------------------------------------------------ r4 cross-check + reward params (mainnet only)
+  let rewardLike: Record<Sym, { targetMint: PublicKey; burnMode: number; epochSlots: bigint; minBatchQuote: bigint; reserveRateE6: bigint }> = { BTC: REWARD_DEVNET, ETH: REWARD_DEVNET };
+  if (!DEVNET) {
+    say("\n[r4 reference: the live round-4 markets (read only)]");
+    for (const s of SYMS) {
+      const m = parseMarket((await acct(conn, new PublicKey(R4.markets[s].market)))!);
+      const diff = R4_SAME_KEYS.filter((k) => m[k] !== BASE_PARAMS[k]);
+      ck.ok(m.abi === "r4" && diff.length === 0, `${s} r4 market ${R4.markets[s].market}: parsed as abi r4; ${R4_SAME_KEYS.join(", ")} identical to the v2 plan${diff.length ? ` — DIFFERENT: ${diff.join(", ")}` : ""}`);
+      ck.note(`${s}: r4 has minMm ${m.minMm}, rewardBps ${m.rewardBps}, funding ${m.funding ? `${m.funding.baseIntE6}/${m.funding.deadbandE6}/${m.funding.maxFund8hBps}/${m.funding.decaySlots}` : "off"}, maxInsDrawBps ${m.maxInsDrawBps}, maxFrontBps ${m.maxFrontBps} -> v2 plan: minMm ${MIN_MM}, rewardBps ${REWARD_BPS}, funding ${FUNDING_ON ? `${FUNDING.baseIntE6}/${FUNDING.deadbandE6}/${FUNDING.maxFund8hBps}/${FUNDING.decaySlots}` : "off"}, no insurance draw / fronting (not in v2 @ ${V2.commit})`);
+      const rc = parseRewardCfg((await acct(conn, new PublicKey(R4.markets[s].rewardCfg ?? R4.rewardCfg)))!);
+      rewardLike[s] = { targetMint: rc.targetMint, burnMode: rc.burnMode, epochSlots: rc.epochSlots, minBatchQuote: rc.minBatchQuote, reserveRateE6: rc.reserveRateE6 };
+    }
+    const live = parseOracleAmmCtx((await acct(conn, new PublicKey(AV.ctx)))!);
+    ck.ok(live.abi === "r4" && live.baseSpreadBps === AMM_PARAMS.baseSpreadBps && live.maxUtilBps === AMM_PARAMS.maxUtilBps && live.slots.every((x, i) => x.maxInvQty === AMM_CAPS[SYMS[i]].maxInvQty && x.maxFillQty === AMM_CAPS[SYMS[i]].maxFillQty),
+      `r4 OracleAmm ctx ${AV.ctx} (1,744 B): the v2 ctx copies its spread params and caps (BTC ${AMM_CAPS.BTC.maxInvQty}/${AMM_CAPS.BTC.maxFillQty}, ETH ${AMM_CAPS.ETH.maxInvQty}/${AMM_CAPS.ETH.maxFillQty})`);
+  }
+
+  // ------------------------------------------------------------------ client-side parameter validation (the program's own 103 checks)
+  say("\n[parameters]");
+  const probe = marketParams(1_000_000n, Keypair.generate().publicKey);
+  const prob = marketParamsV2Problem(probe);
+  ck.ok(prob === null, `CreateMarket params pass the v2 checks: IM ${probe.imBps} MM ${probe.mmBps} liqFee ${probe.liqFeeBps} tradeFee ${probe.tradeFeeBps} maxMove ${probe.maxMoveBps} bps, minMm ${probe.minMm}, rewardBps ${probe.rewardBps} (rest -> insurance), funding ${FUNDING_ON ? `${FUNDING.baseIntE6}/${FUNDING.deadbandE6}/${FUNDING.maxFund8hBps}/${FUNDING.decaySlots}` : "off"}${prob ? ` — ${prob}` : ""}`);
+  if (FUNDING_ON) ck.ok(marketParamsV2Problem({ ...probe, fundingCfg: packFundingCfg({ ...FUNDING, decaySlots: 1440 }) }) !== null, "the r4 funding decay (1440 slots) would be REJECTED on v2 with rewardBps 5000 (budget 72000 < 100 x 1440): 720 is used");
+  if (ck.fails.length) throw new Error("parameter validation failed");
+
+  // ------------------------------------------------------------------ 1 programs
+  say("\n[1 programs -> NEW ids]");
+  const ids = {} as Record<Prog, PublicKey>;
+  for (const p of PROGRAMS) {
+    const kp = namedKey(`${p}-keypair`), f = `${BUILD}/${p}.so`;
+    ids[p] = kp.publicKey;
+    const progRent = (await rent(36)) + (await rent(45 + V2_CODE[p].len));
+    let h = EXEC ? await programCodeHash(conn, kp.publicKey, V2_CODE[p].len) : null;
+    if (!EXEC) { need.solRentPrograms += progRent; say(`  PLAN deploy ${p}.so (${V2_CODE[p].len} B) to a NEW program id, upgrade authority ${O.toBase58()}: rent ${sol(progRent)} SOL (+ the same again for the transient buffer, refunded)`); continue; }
+    if (!h) {
+      await assertCluster(conn, CLUSTER);
+      say(`  deploying ${p}.so -> ${kp.publicKey.toBase58()} …`);
+      // the CLI prints a recovery seed phrase for the intermediate buffer keypair: keep only the result lines
+      const r = spawnSync(SOLANA_CLI, ["program", "deploy", f, "--program-id", `${KEY_DIR}/${p}-keypair.json`, "-u", rpcUrl, "-k", `${HOME}/.config/solana/id.json`, "--upgrade-authority", `${HOME}/.config/solana/id.json`], { encoding: "utf8", maxBuffer: 1 << 24 });
+      const lines = `${r.stdout ?? ""}\n${r.stderr ?? ""}`.split("\n").filter((l) => /^(Program Id|Signature|Error|error)/.test(l));
+      for (const l of lines) say(`    ${l}`);
+      const sig = lines.map((l) => /^Signature: (\S+)/.exec(l)?.[1]).find(Boolean);
+      if (sig) { sigs()[`deploy.${p}`] = sig; save(); }
+      for (let i = 0; i < 20 && !(h = await programCodeHash(conn, kp.publicKey, V2_CODE[p].len)); i++) await sleep(1500);
+      if (!h) throw new Error(`deploy of ${p} did not produce a program account`);
+    }
+    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == 74d0e1b build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
+    (mani.programs ??= {})[p] = { id: kp.publicKey.toBase58(), sha256: h.sha256, len: V2_CODE[p].len };
+  }
+  if (ck.fails.length) throw new Error("program verification failed");
+  const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher;
+  Object.assign(mani, { abi: "v2", commit: V2.commit, round: 5, cluster: CLUSTER, network: DEVNET ? "devnet (v2 74d0e1b smoke)" : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
+    rewardModule: RM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
+  save();
+
+  // ------------------------------------------------------------------ 2 quote mint + DEX
+  say("\n[2 quote mint, DEX]");
+  let mint: PublicKey;
+  if (!DEVNET) mint = MAINNET_USDC;
+  else if (mani.usdc) mint = new PublicKey(mani.usdc);
+  else { await assertCluster(conn, "devnet"); mint = await createMint(conn, funder, O, null, 6); mani.usdc = mint.toBase58(); save(); say(`  devnet test USDC mint ${mint.toBase58()} (6 decimals, no freeze authority)`); }
+  mani.usdc = mint.toBase58();
+  const fTok = getAssociatedTokenAddressSync(mint, O);
+  if (DEVNET) { await getOrCreateAssociatedTokenAccount(conn, funder, mint, O); const bal = await conn.getTokenAccountBalance(fTok).then((b) => BigInt(b.value.amount)).catch(() => 0n); if (bal < 10n * PRIZE) await mintTo(conn, funder, mint, fTok, funder, 100n * PRIZE + 10n * LIQ); }
+  const vaultRent = await rent(TOKEN_ACCOUNT_SIZE);
+  let DEX: PublicKey;
+  if (mani.dex) DEX = new PublicKey(mani.dex);
+  else {
+    const kp = Keypair.generate(); DEX = kp.publicKey;
+    const r = await rent(V2.sizes.dex);
+    need.solRent += r + vaultRent;
+    const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: DEX, lamports: r, space: V2.sizes.dex, programId: P }),
+      initDexV2(P, { dex: DEX, admin: O, mint, decimals: 6, allowFreeze: DEVNET ? 0 : 1 })];
+    if (EXEC) { await send("initDex", ixs, [kp]); mani.dex = DEX.toBase58(); save(); }
+    else say(`  PLAN InitDex: Dex ${V2.sizes.dex} B (rent ${sol(r)} SOL) + vault PDA token account (rent ${sol(vaultRent)} SOL), quote mint ${mint.toBase58()} allowFreeze ${DEVNET ? 0 : 1}; data ${ixs[1].data.length} B, ${ixs[1].keys.length} accounts`);
+  }
+  const V: VaultAccounts = { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] };
+  if (EXEC) { const d = parseDex((await acct(conn, DEX))!); ck.ok(d.abi === "v2" && d.quoteMint.equals(mint) && d.vault.equals(V.vault), `DEX ${DEX.toBase58()}: ${V2.sizes.dex} B (abi v2), adminless, quote mint ${mint.toBase58()}`); }
+
+  // ------------------------------------------------------------------ 3 markets + Pyth adapters + reward cfgs
+  say("\n[3 markets (oracleAuth = Pyth adapter PDA from birth) + reward cfgs]");
+  mani.markets ??= {}; mani.pythOracle ??= { markets: {}, shardId: DEFAULT_PYTH_SHARD_ID, treasuryId: 7, maxFeedAgeSec: Number(MAX_FEED_AGE), maxConfBps: Number(MAX_CONF_BPS) };
+  const mk = {} as Record<Sym, { market: PublicKey; marketId: bigint; adapterCfg: PublicKey; feed: PublicKey; feedId: string }>;
+  for (const s of SYMS) {
+    const feedId = PYTH_FEED_IDS[s], feed = derivePythPriceFeedAccount(DEFAULT_PYTH_SHARD_ID, feedId);
+    let e = mani.markets[s];
+    if (e?.market && e.rewardCfgInitialized && e.firstCrankAt) { mk[s] = { market: new PublicKey(e.market), marketId: BigInt(e.marketId), adapterCfg: new PublicKey(e.adapterCfg), feed, feedId }; continue; }
+    // RESUME. A recorded market whose CreateMarket never landed is forgotten; one that exists is CONTINUED (never a second
+    // market): its reward cfg key was persisted before CreateMarket was sent, the token accounts are recorded when created.
+    if (EXEC && e?.market && !(await acct(conn, new PublicKey(e.market)))) { say(`  ${s}: the recorded market ${e.market} was never created (its transaction did not land): starting over`); delete mani.markets[s]; delete mani.pythOracle.markets[s]; save(); e = undefined; }
+    const resume = EXEC && !!e?.market;
+    const mKp = Keypair.generate(), aKp = Keypair.generate(), qv = Keypair.generate(), te = Keypair.generate(), bs = Keypair.generate();
+    const mPub = resume ? new PublicKey(e.market) : mKp.publicKey, aPub = resume ? new PublicKey(e.adapterCfg) : aKp.publicKey;
+    const rKeyName = resume ? String(e.rewardCfgKey) : `reward-cfg-${s}-${mKp.publicKey.toBase58().slice(0, 12)}`;
+    if (resume && !fs.existsSync(`${KEY_DIR}/${rKeyName}.json`)) throw new Error(`${s}: market ${e.market} exists but its reward cfg key ${KEY_DIR}/${rKeyName}.json is missing — cannot finish this market`);
+    const rKp = namedKey(rKeyName);
+    const [oracleAuth] = deriveOracleAuth(ADP, aPub), [rewAuth] = deriveRewAuth(RM, rKp.publicKey);
+    const cr = pythCranker(conn, funder, { adapter: ADP, adapterCfg: aPub, percolator: P, market: mPub, feedId, symbol: s, shardId: DEFAULT_PYTH_SHARD_ID, treasuryId: 7, seedTag: "v2d", log: (l) => say(`    ${l}`) });
+    const rd = await cr.read();
+    if (!rd) throw new Error(`${s}: no cross-checked Pyth price`);
+    const params = marketParams(rd.priceE6, rewAuth), like = rewardLike[s];
+    const rents = { market: await rent(V2.sizes.market), cfg: await rent(V2.sizes.adapterCfg), rew: await rent(REWARD_CFG_SIZE), tok: vaultRent };
+    need.solRent += rents.market + rents.cfg + rents.rew + 3 * rents.tok;
+    const tx1 = [
+      SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mKp.publicKey, lamports: rents.market, space: V2.sizes.market, programId: P }),
+      createMarketV2(P, { dex: DEX, market: mKp.publicKey, mint, oracleAuth, creator: O, params }),
+      SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: aKp.publicKey, lamports: rents.cfg, space: V2.sizes.adapterCfg, programId: ADP }),
+      adapterInit(ADP, { cfg: aKp.publicKey, admin: O, percolator: P, market: mKp.publicKey, feed, feedType: FEED_TYPE.PYTH_V2, maxFeedAge: MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS, fundingBpsPerStep: 0n, feedId: Buffer.from(feedId, "hex"), cfgSigns: true }),
+    ];
+    const tokAccts = [{ key: qv.publicKey, mint }, { key: te.publicKey, mint: like.targetMint }, ...(like.burnMode === 1 ? [{ key: bs.publicKey, mint: like.targetMint }] : [])];
+    const tx2 = tokAccts.flatMap((t) => [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: t.key, lamports: rents.tok, space: TOKEN_ACCOUNT_SIZE, programId: TOKEN_PROGRAM_ID }), createInitializeAccount3Instruction(t.key, t.mint, rewAuth)]);
+    const tx3 = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rKp.publicKey, lamports: rents.rew, space: REWARD_CFG_SIZE, programId: RM }),
+      rewardInit(RM, { cfg: rKp.publicKey, mktAdmin: O, percolator: P, dex: DEX, market: mKp.publicKey, quoteMint: mint, quoteVault: qv.publicKey, targetMint: like.targetMint, targetEscrow: te.publicKey,
+        burnSink: like.burnMode === 1 ? bs.publicKey : undefined, burnMode: like.burnMode as 0 | 1, epochSlots: like.epochSlots, minBatchQuote: like.minBatchQuote, reserveRateE6: like.reserveRateE6, cfgSigns: true })];
+    if (!EXEC) {
+      say(`  PLAN ${s}: CreateMarket (${tx1[1].data.length} B data, ${tx1[1].keys.length} accounts) + InitAdapter in ONE tx — Market ${V2.sizes.market} B (${sol(rents.market)} SOL), adapter cfg ${V2.sizes.adapterCfg} B (${sol(rents.cfg)} SOL), Pyth feed ${feed.toBase58()} (shard ${DEFAULT_PYTH_SHARD_ID}), initPrice = cross-checked Pyth at send time (now $${U(rd.priceE6)})`);
+      say(`       reward cfg ${REWARD_CFG_SIZE} B (${sol(rents.rew)} SOL) + ${tokAccts.length} token accounts (${sol(tokAccts.length * rents.tok)} SOL): target mint ${like.targetMint.toBase58()}, burnMode ${like.burnMode}, epochSlots ${like.epochSlots}, minBatchQuote ${like.minBatchQuote}, reserveRateE6 ${like.reserveRateE6}; then the first real-Pyth crank`);
+      mk[s] = { market: mKp.publicKey, marketId: BigInt(SYMS.indexOf(s) + 1), adapterCfg: aKp.publicKey, feed, feedId };
+      continue;
+    }
+    if (!resume) {
+      // recorded (with the name of the persisted reward-cfg key) BEFORE the transaction is sent
+      mani.markets[s] = e = { market: mKp.publicKey.toBase58(), adapterCfg: aKp.publicKey.toBase58(), oracleAuth: oracleAuth.toBase58(), rewardCfg: rKp.publicKey.toBase58(), rewAuth: rewAuth.toBase58(), rewardCfgKey: rKeyName,
+        maxMoveBps: Number(params.maxMoveBps), tradeFeeBps: Number(params.tradeFeeBps), rewardBps: Number(REWARD_BPS), minMm: MIN_MM.toString(), initPrice: rd.priceE6.toString(), createdAt: new Date().toISOString() };
+      mani.pythOracle.markets[s] = { feedId, priceFeedAccount: feed.toBase58(), adapterCfg: aKp.publicKey.toBase58(), oracleAuthPda: oracleAuth.toBase58(), maxFeedAgeSec: Number(MAX_FEED_AGE), maxConfBps: Number(MAX_CONF_BPS),
+        createdAt: new Date().toISOString(), rotatedAt: new Date().toISOString(), note: "oracleAuth = the adapter PDA from birth (no operator key ever)" };
+      save();
+      await send(`${s}.market+adapter`, tx1, [mKp, aKp]);
+    }
+    const m0 = parseMarket((await acct(conn, mPub))!);
+    if (!m0.rewardRecipient.equals(rewAuth) || !m0.oracleAuth.equals(oracleAuth)) throw new Error(`${s}: market ${mPub.toBase58()} does not carry the recorded reward recipient / oracle authority`);
+    e.marketId = m0.marketId.toString(); save();
+    if (!e.insReceipt) {   // our insurance deposit FIRST, before anything else can trade on the market
+      const iKp = Keypair.generate();
+      await send(`${s}.insurance`, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: iKp.publicKey, lamports: await rent(INS_RECEIPT_SIZE), space: INS_RECEIPT_SIZE, programId: P }),
+        depositInsurance(P, { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] }, { market: mPub, receipt: iKp.publicKey, lp: O, sourceToken: fTok, amount: PRIZE })], [iKp]);
+      e.insReceipt = iKp.publicKey.toBase58(); e.insuranceBeforeOurDeposit = m0.insurance.toString(); save();
+    }
+    if (!e.quoteVault) {
+      await send(`${s}.reward-token-accounts`, tx2, [qv, te, ...(like.burnMode === 1 ? [bs] : [])]);
+      Object.assign(e, { quoteVault: qv.publicKey.toBase58(), targetEscrow: te.publicKey.toBase58(), burnSink: like.burnMode === 1 ? bs.publicKey.toBase58() : undefined }); save();
+    }
+    if (!e.rewardCfgInitialized) {
+      const tx3r = [tx3[0], rewardInit(RM, { cfg: rKp.publicKey, mktAdmin: O, percolator: P, dex: DEX, market: mPub, quoteMint: mint, quoteVault: new PublicKey(e.quoteVault), targetMint: like.targetMint, targetEscrow: new PublicKey(e.targetEscrow),
+        burnSink: like.burnMode === 1 ? new PublicKey(e.burnSink) : undefined, burnMode: like.burnMode as 0 | 1, epochSlots: like.epochSlots, minBatchQuote: like.minBatchQuote, reserveRateE6: like.reserveRateE6, cfgSigns: true })];
+      await send(`${s}.reward-cfg`, tx3r, [rKp]);
+      e.rewardCfgInitialized = true; save();
+    }
+    const c1 = await cr.crank();
+    if (c1.sig) { sigs()[`${s}.first-pyth-crank`] = c1.sig; }
+    e.firstCrankAt = new Date().toISOString(); save();
+    say(`    ${s} first real-Pyth crank: mark $${U(c1.market.markPrice)} (feed $${U(c1.feedPrice)})`);
+    mk[s] = { market: mPub, marketId: m0.marketId, adapterCfg: aPub, feed, feedId };
+  }
+  if (EXEC) {
+    Object.assign(mani, { market: mani.markets.BTC.market, oracleAuth: mani.markets.BTC.oracleAuth, rewardCfg: mani.markets.BTC.rewardCfg, rewAuth: mani.markets.BTC.rewAuth, quoteVault: mani.markets.BTC.quoteVault,
+      targetEscrow: mani.markets.BTC.targetEscrow, burnSink: mani.markets.BTC.burnSink, fundingCfg: FUNDING_ON ? { ...FUNDING, packed: packFundingCfg(FUNDING).toString() } : null,
+      feeModel: { rewardBps: Number(REWARD_BPS), rest: "insurance (per market)", note: "v2 S2: no DEX surplus bucket, V = C + I + R + F" } });
+    save();
+  }
+
+  // ------------------------------------------------------------------ helpers for portfolios / insurance
+  const pflRent = await rent(PORTFOLIO_SIZE), insRent = await rent(INS_RECEIPT_SIZE);
+  async function portfolio(name: string, owner: Keypair, amount: bigint, record: (k: string) => void, existing?: string): Promise<PublicKey> {
+    if (existing) return new PublicKey(existing);
+    const kp = Keypair.generate();
+    need.solRent += pflRent; need.usdc += amount;
+    if (!EXEC) { say(`  PLAN portfolio ${name}: ${PORTFOLIO_SIZE} B (rent ${sol(pflRent)} SOL), owner ${owner.publicKey.toBase58()}, DepositCollateral $${U(amount)}`); return kp.publicKey; }
+    await send(`pfl.${name}`, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: kp.publicKey, lamports: pflRent, space: PORTFOLIO_SIZE, programId: P }),
+      initPortfolio(P, { dex: DEX, portfolio: kp.publicKey, owner: owner.publicKey }), depositCollateral(P, V, { portfolio: kp.publicKey, depositor: O, sourceToken: fTok, amount })], [kp, owner]);
+    record(kp.publicKey.toBase58()); save();
+    return kp.publicKey;
+  }
+
+  // ------------------------------------------------------------------ 4 AMM ctx + LP, 5 prizes
+  say("\n[4 ownerless Pyth-fed OracleAmm ctx + LP | 5 prize portfolios and insurance]");
+  mani.prizes ??= {};
+  const lp = await portfolio("ammLp", funder, PRIZE, (k) => { mani.prizes.ammLp = k; }, mani.prizes.ammLp);
+  if (!mani.ammVault?.ctx) {
+    const ctxKp = Keypair.generate(), ctxRent = await rent(V2.sizes.oracleAmmCtx);
+    need.solRent += ctxRent;
+    const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: ctxKp.publicKey, lamports: ctxRent, space: V2.sizes.oracleAmmCtx, programId: AMM }),
+      oracleAmmInit(AMM, { ctx: ctxKp.publicKey, owner: O, percolator: P, ...AMM_PARAMS, paused: false,
+        markets: SYMS.map((s) => ({ marketId: mk[s].marketId, feed: mk[s].feed, feedType: FEED_TYPE.PYTH_V2, feedId: Buffer.from(mk[s].feedId, "hex"), corrGroup: 1, market: mk[s].market, adapterCfg: mk[s].adapterCfg,
+          maxInvQty: AMM_CAPS[s].maxInvQty, maxFillQty: AMM_CAPS[s].maxFillQty, maxFeedAge: MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS })) }),
+      setPortfolioMatcher(P, { portfolio: lp, owner: O, matcherCtx: ctxKp.publicKey })];
+    if (!EXEC) say(`  PLAN OracleAmm ctx ${V2.sizes.oracleAmmCtx} B (rent ${sol(ctxRent)} SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets, spreads/caps = r4 ctx; LP portfolio bound`);
+    else {
+      await send("amm.ctx+bind", ixs, [ctxKp]);
+      const ctx = parseOracleAmmCtx((await acct(conn, ctxKp.publicKey))!);
+      const floor = oracleAmmMinHalfSpreadBps({ baseSpreadBps: ctx.baseSpreadBps, reduceSpreadBps: ctx.reduceSpreadBps, maxSkewBps: ctx.maxSkewBps, crossBetaBps: ctx.crossBetaBps } as any);
+      mani.ammVault = { kind: "OracleAmm", layout: ctx.layout, matcherProgram: AMM.toBase58(), ctx: ctxKp.publicKey.toBase58(), lpPortfolio: lp.toBase58(), ownerKey: null,
+        ...Object.fromEntries(Object.entries(AMM_PARAMS).map(([k, v]) => [k, Number(v)])), halfSpreadBps: Number(ctx.baseSpreadBps), minHalfSpreadBps: Number(floor), feeOnTop: true,
+        allowedMarketIds: SYMS.map((s) => mk[s].marketId.toString()),
+        markets: SYMS.map((s) => ({ symbol: s, marketId: mk[s].marketId.toString(), market: mk[s].market.toBase58(), feedType: 1, feedAccount: mk[s].feed.toBase58(), feedProgram: ctx.slots.find((x) => x.marketId === mk[s].marketId)!.feedOwner.toBase58(),
+          corrGroup: 1, tradeFeeBps: 2, maxInvQty: AMM_CAPS[s].maxInvQty.toString(), maxFillQty: AMM_CAPS[s].maxFillQty.toString(), maxFeedAge: MAX_FEED_AGE.toString(), maxFeedAgeUnit: "seconds", maxConfBps: MAX_CONF_BPS.toString() })),
+        oracleAmm: true, createdAt: new Date().toISOString(), matcherRev: "74d0e1b", feed: "pyth", matcherSha256: V2_CODE.oracle_amm_matcher.sha256 };
+      save();
+    }
+  }
+  const vaultPfl = await portfolio("vaultPortfolio", funder, PRIZE, (k) => { mani.prizes.vaultPortfolio = k; }, mani.prizes.vaultPortfolio);
+  const userCross = await portfolio("userCross", funder, PRIZE, (k) => { mani.prizes.userCross = k; mani.prizes.userLong = k; }, mani.prizes.userCross);
+  for (const s of SYMS) {
+    if (mani.markets[s]?.insReceipt) continue;
+    const kp = Keypair.generate();
+    need.solRent += insRent; need.usdc += PRIZE;
+    if (!EXEC) { say(`  PLAN ${s} insurance: receipt ${INS_RECEIPT_SIZE} B (rent ${sol(insRent)} SOL), DepositInsurance $${U(PRIZE)} (earns ${10_000n - REWARD_BPS} bps of the trade fees; never drawn by bad debt on v2 @ ${V2.commit})`); continue; }
+    await send(`${s}.insurance`, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: kp.publicKey, lamports: insRent, space: INS_RECEIPT_SIZE, programId: P }),
+      depositInsurance(P, V, { market: mk[s].market, receipt: kp.publicKey, lp: O, sourceToken: fTok, amount: PRIZE })], [kp]);
+    mani.markets[s].insReceipt = kp.publicKey.toBase58(); save();
+  }
+  if (EXEC) { Object.assign(mani.prizes, { insurance: mani.markets.BTC.market, ethInsurance: mani.markets.ETH.market }); mani.insReceipt = mani.markets.BTC.insReceipt; mani.topup = { perTarget: U(PRIZE), totalUsd: U(PRIZE * 5n) }; save(); }
+
+  // ------------------------------------------------------------------ 6 liquidator takeover portfolios (one per side)
+  say("\n[6 liquidator: one takeover portfolio per side (mode 1 is the ONLY liquidation of a solvent leg on v2)]");
+  const liqKeyPath = process.env.LIQUIDATOR_KEYPAIR ?? (DEVNET ? `${KEY_DIR}/liquidator.json` : `${HOME}/.config/solana/lean-mainnet-liquidator.json`);
+  const liqKey = fs.existsSync(liqKeyPath) ? loadKp(liqKeyPath) : DEVNET ? namedKey("liquidator") : null;
+  if (!liqKey) ck.ok(false, `liquidator key ${liqKeyPath} is missing`);
+  else {
+    mani.liquidator ??= { owner: liqKey.publicKey.toBase58(), portfolios: {} };
+    for (const side of ["long", "short"] as const)
+      await portfolio(`liquidator.${side}`, liqKey, LIQ, (k) => { mani.liquidator.portfolios[side] = k; }, mani.liquidator.portfolios[side]);
+    if (!EXEC) {
+      say(`  liquidator key ${liqKey.publicKey.toBase58()}: LIQUIDATOR_KEYPAIR=${liqKeyPath}; start scripts/_lean-liquidator.ts with LEAN_MANIFEST=<the v2 manifest> (it reads liquidator.portfolios.{long,short})`);
+      const lb = await conn.getBalance(liqKey.publicKey);
+      const maxNotional = (LIQ * 10_000n) / BASE_PARAMS.imBps;
+      ck.note(`liquidator key holds ${sol(lb)} SOL${lb < 300_000_000 ? " — FUND IT (~0.3 SOL: fees, its USDC ATA, the alarm floor) before the v2 markets open: on v2 this keeper is the only defence against a solvent under-margined leg running into a bankruptcy / ADL / insurance pin" : ""}`);
+      ck.note(`sizing: $${U(LIQ)} per takeover portfolio covers the initial margin of ~$${U(maxNotional)} of taken-over notional per side (IM ${BASE_PARAMS.imBps} bps); a larger leg is reported as ALARM and stays unserved; taken-over inventory is NOT unwound automatically (close it against the AMM / net the two portfolios by hand)`);
+    }
+    if (DEVNET && (await conn.getBalance(liqKey.publicKey)) < 50_000_000) await send("liquidator.fund-sol", [SystemProgram.transfer({ fromPubkey: O, toPubkey: liqKey.publicKey, lamports: 200_000_000 })]);
+  }
+
+  // ------------------------------------------------------------------ 7 verify / totals
+  if (!EXEC) {
+    const bal = await conn.getBalance(O), usdcBal = await conn.getTokenAccountBalance(fTok).then((b) => BigInt(b.value.amount)).catch(() => 0n);
+    const fees = 0.02e9;   // a few dozen signatures + ~700 program-deploy write transactions (5000 lamports each)
+    say("\n[DRY totals — mainnet]");
+    say(`  SOL: program rent ${sol(need.solRentPrograms)} (kept while deployed) + transient deploy buffers up to ${sol(need.solRentPrograms)} (refunded) + account rent ${sol(need.solRent)} + fees ~${sol(fees)}`);
+    say(`       => needs ~${sol(2 * need.solRentPrograms + need.solRent + fees)} SOL available, ~${sol(need.solRentPrograms + need.solRent + fees)} SOL spent/locked; funder holds ${sol(bal)} SOL`);
+    say(`  USDC: 5 prizes x $${U(PRIZE)} = $${U(5n * PRIZE)} + 2 liquidator takeover portfolios x $${U(LIQ)} = $${U(2n * LIQ)} => $${U(need.usdc)}; funder holds $${U(usdcBal)}${usdcBal < need.usdc ? ` (SHORT by $${U(need.usdc - usdcBal)}: the round-4 prizes are still on the old DEX — fund from the wallet first or move prize by prize)` : ""}`);
+    say(`  keepers after the deploy (all take LEAN_MANIFEST=lean-mainnet-v2.json): Pyth pusher / crank cron per market, liquidator (mode-1 takeover), reward bidder, oi monitor`);
+    say(`\nV2-DEPLOY DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
+    process.exit(ck.fails.length ? 1 : 0);
+  }
+  say("\n[7 verify]");
+  for (const s of SYMS) {
+    const e = mani.markets[s], m = parseMarket((await acct(conn, new PublicKey(e.market)))!), a = parseAdapterConfig((await acct(conn, new PublicKey(e.adapterCfg)))!), rc = parseRewardCfg((await acct(conn, new PublicKey(e.rewardCfg)))!);
+    ck.ok(m.abi === "v2" && m.oracleAuth.toBase58() === e.oracleAuth && m.oracleAuth.equals(deriveOracleAuth(ADP, new PublicKey(e.adapterCfg))[0]) && m.minMm === MIN_MM && m.rewardBps === REWARD_BPS && m.rewardRecipient.toBase58() === e.rewAuth
+      && m.fundingCfg === (FUNDING_ON ? packFundingCfg(FUNDING) : 0n) && R4_SAME_KEYS.every((k) => m[k] === BASE_PARAMS[k]),
+      `${s} market ${e.market} id ${m.marketId}: 368 B (abi v2), oracleAuth = Pyth adapter PDA, minMm ${m.minMm}, rewardBps ${m.rewardBps}, funding ${m.funding ? `${m.funding.maxFund8hBps}bps/8h decay ${m.funding.decaySlots}` : "off"}, mark $${U(m.markPrice)}`);
+    ck.ok(a.abi === "v2" && a.market.toBase58() === e.market && a.percolator.equals(P) && a.feedType === FEED_TYPE.PYTH_V2 && a.feedId.toString("hex") === PYTH_FEED_IDS[s], `${s} adapter cfg ${e.adapterCfg}: 312 B (abi v2), Pyth feed id pinned, bound to the market`);
+    ck.ok(rc.market.toBase58() === e.market && rc.dex.equals(DEX) && rc.percolator.equals(P), `${s} reward cfg ${e.rewardCfg}: bound to the v2 market / dex / program`);
+    const ir = parseInsReceipt((await acct(conn, new PublicKey(e.insReceipt)))!);
+    ck.ok(ir.owner.equals(O) && ir.shares > 0n && m.insurance >= PRIZE, `${s} insurance $${U(m.insurance)} (our receipt ${e.insReceipt}: ${ir.shares} shares)`);
+  }
+  const ctx = parseOracleAmmCtx((await acct(conn, new PublicKey(mani.ammVault.ctx)))!);
+  ck.ok(ctx.abi === "v2" && ctx.layout === "74d0e1b" && ctx.owner === null && ctx.percolatorProgram!.equals(P) && ctx.slots.length === 2 && ctx.slots.every((x) => x.feedType === 1 && x.tradeFeeBps === 2n)
+    && (await acct(conn, lp).then((b) => parsePortfolio(b!).matcherCtx.toBase58())) === mani.ammVault.ctx, `OracleAmm ctx ${mani.ammVault.ctx}: 1,712 B (74d0e1b), ownerless, Pyth-fed, pinned to the v2 program, LP bound`);
+  for (const [n, k] of [["vaultPortfolio", vaultPfl], ["userCross", userCross], ["ammLp", lp]] as const) { const p = parsePortfolio((await acct(conn, k))!); ck.ok(p.owner.equals(O) && p.capital + p.totalLockedMm >= PRIZE, `prize ${n} ${k.toBase58()}: $${U(p.capital + p.totalLockedMm)}`); }
+  const c = await conservation(conn, P, DEX);
+  ck.ok(c.ok, `V == SPL == C + I + R + F ${c.line}`);
+  mani.verifiedAt = new Date().toISOString(); mani.conservation = c.line; save();
+  say(`\nV2-DEPLOY ${MODE.toUpperCase()}: ${ck.pass} ok, ${ck.fails.length} failed -> ${MANI_PATH}`);
+  process.exit(ck.fails.length ? 1 : 0);
+})().catch((e) => { console.error("ERR", maskSecrets(String((e as Error)?.message ?? e)).slice(0, 700)); process.exit(1); });

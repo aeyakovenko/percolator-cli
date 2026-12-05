@@ -3,6 +3,7 @@
  * Pinned commit is in constants.ts (LEAN_SOURCE_COMMIT).
  */
 export * from "./constants.js";
+export * from "./abi.js";
 export * from "./parsers.js";
 export * from "./instructions.js";
 export * from "./discover.js";

@@ -14,6 +14,7 @@ import {
   parsePropAmmCtx, parseOracleAmmCtx, parseMatcherConfig, parseRewardCfg, parseEpochState, parseBidReceipt, parseAdapterConfig, parseFeed,
   PropAmmCtx, OracleAmmCtx, MatcherConfig, RewardCfg, EpochState, BidReceipt, AdapterConfig, Feed,
 } from "./parsers.js";
+import { LEAN_ABI, type LeanAbi } from "./abi.js";
 
 export interface Row<T> { address: PublicKey; lamports: number; data: T }
 
@@ -44,11 +45,13 @@ async function scan<T>(
   return rows;
 }
 
-export const discoverDexes = (conn: Connection, programId: PublicKey) =>
-  scan<Dex>(conn, programId, DEX_SIZE, MAGIC.DEX, [], parseDex);
+/** `abi` picks the account size and the memcmp offsets of the scan (default "r4"; pass manifestAbi(manifest)). A program
+ *  hosts exactly one ABI, so one scan per call. */
+export const discoverDexes = (conn: Connection, programId: PublicKey, opts: { abi?: LeanAbi } = {}) =>
+  scan<Dex>(conn, programId, LEAN_ABI[opts.abi ?? "r4"].sizes.dex, MAGIC.DEX, [], parseDex);
 
-export const discoverMarkets = (conn: Connection, programId: PublicKey, opts: { dex?: PublicKey } = {}) =>
-  scan<Market>(conn, programId, MARKET_SIZE, MAGIC.MARKET, opts.dex ? [keyFilter(MktOff.dex, opts.dex)] : [], parseMarket);
+export const discoverMarkets = (conn: Connection, programId: PublicKey, opts: { dex?: PublicKey; abi?: LeanAbi } = {}) =>
+  scan<Market>(conn, programId, LEAN_ABI[opts.abi ?? "r4"].sizes.market, MAGIC.MARKET, opts.dex ? [keyFilter(LEAN_ABI[opts.abi ?? "r4"].mkt.dex, opts.dex)] : [], parseMarket);
 
 export const discoverPortfolios = (conn: Connection, programId: PublicKey, opts: { dex?: PublicKey; owner?: PublicKey } = {}) =>
   scan<Portfolio>(conn, programId, PORTFOLIO_SIZE, MAGIC.PORTFOLIO, [
@@ -110,9 +113,14 @@ export const discoverPropAmmCtxs = (conn: Connection, matcherProgram: PublicKey,
  * retired 1,584 B layout instead (same "MRET" magic as the PropAMM ctx — only the exact size tells the three apart).
  * `owner` matches the ctx owner (a burned owner is the zero key and matches no filter).
  */
-export const discoverOracleAmmCtxs = (conn: Connection, oracleAmmProgram: PublicKey, opts: { owner?: PublicKey; layout?: "b8208ca" | "3faf5b3" } = {}) =>
-  scan<OracleAmmCtx>(conn, oracleAmmProgram, opts.layout === "3faf5b3" ? ORACLE_AMM_CTX_SIZE_V1 : ORACLE_AMM_CTX_SIZE, MAGIC.MRET,
+export function discoverOracleAmmCtxs(conn: Connection, oracleAmmProgram: PublicKey, opts: { owner?: PublicKey; layout?: "b8208ca" | "3faf5b3" | "74d0e1b" } = {}) {
+  if (opts.layout === "74d0e1b") {   // v2 ABI: 1,712 B, no owner field (every ctx is ownerless)
+    if (opts.owner) throw new Error("discoverOracleAmmCtxs: a 74d0e1b (v2) ctx has no owner field to filter on");
+    return scan<OracleAmmCtx>(conn, oracleAmmProgram, LEAN_ABI.v2.sizes.oracleAmmCtx, MAGIC.MRET, [], parseOracleAmmCtx);
+  }
+  return scan<OracleAmmCtx>(conn, oracleAmmProgram, opts.layout === "3faf5b3" ? ORACLE_AMM_CTX_SIZE_V1 : ORACLE_AMM_CTX_SIZE, MAGIC.MRET,
     keyFilters([[AmmOff.owner, opts.owner]]), parseOracleAmmCtx);
+}
 
 /** LEGACY 160 B "MTCH" passive-matcher configs (pre-PropAMM programs only). */
 export const discoverMatcherCfgs = (conn: Connection, matcherProgram: PublicKey, opts: { owner?: PublicKey; market?: PublicKey; lpPortfolio?: PublicKey } = {}) =>
@@ -133,8 +141,11 @@ export const discoverBidReceipts = (conn: Connection, rewardProgram: PublicKey, 
     keyFilters([[BidOff.cfg, opts.cfg], [BidOff.bidder, opts.bidder], [BidOff.epochAcc, opts.epochAcc]]), parseBidReceipt);
 
 /** Oracle adapter configs (352 B "OADP") of an oracle-adapter program. */
-export const discoverAdapterCfgs = (conn: Connection, adapterProgram: PublicKey, opts: { market?: PublicKey; admin?: PublicKey } = {}) =>
-  scan<AdapterConfig>(conn, adapterProgram, ADAPTER_CFG_SIZE, MAGIC.ADAPTER, keyFilters([[AdapterOff.market, opts.market], [AdapterOff.admin, opts.admin]]), parseAdapterConfig);
+export function discoverAdapterCfgs(conn: Connection, adapterProgram: PublicKey, opts: { market?: PublicKey; admin?: PublicKey; abi?: LeanAbi } = {}) {
+  const spec = LEAN_ABI[opts.abi ?? "r4"];
+  if (opts.admin && spec.adapter.admin === undefined) throw new Error(`discoverAdapterCfgs: a ${spec.abi} adapter cfg has no admin field to filter on`);
+  return scan<AdapterConfig>(conn, adapterProgram, spec.sizes.adapterCfg, MAGIC.ADAPTER, keyFilters([[spec.adapter.market, opts.market], [spec.adapter.admin ?? 0, opts.admin]]), parseAdapterConfig);
+}
 
 export interface CustomFeed extends Feed { authority: PublicKey }
 /**

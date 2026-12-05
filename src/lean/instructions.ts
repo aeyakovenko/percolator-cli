@@ -16,7 +16,9 @@ import {
   SPL_TOKEN_ACCOUNT_RENT, MARKET_AUTH_ROLE, TRADE_MODE, COLLATERAL_DECIMALS, MAX_FUND_8H_BPS, MAX_FUND_DEADBAND_E6,
   MAX_LEGS, BPS_DEN, ORACLE_AMM_IX, ORACLE_AMM_MAX_CONF_MULT_BPS, ORACLE_AMM_MAX_UTIL_BPS, FEED_TYPE, MAGIC,
   ORACLE_AMM_HEADER_LEN, ORACLE_AMM_DESC_LEN,
+  MAX_PRICE, MAX_OI, MIN_EXIT_WINDOW,
 } from "./constants.js";
+import { LEAN_ABI, v2FundingCfgProblem, type LeanAbi } from "./abi.js";
 
 const w = (pubkey: PublicKey, isSigner = false): AccountMeta => ({ pubkey, isSigner, isWritable: true });
 const r = (pubkey: PublicKey, isSigner = false): AccountMeta => ({ pubkey, isSigner, isWritable: false });
@@ -141,6 +143,92 @@ export function createMarket(p: PublicKey, a: {
     w(a.dex), w(a.market), r(a.mint), r(a.oracleAuth), r(a.creator, true),
     w(a.creatorToken), w(a.feeVault), r(a.tokenProgram ?? TOKEN_PROGRAM_ID),
   ], d);
+}
+
+// ================================================================= v2 ABI (74d0e1b) core builders
+// Only InitDex and CreateMarket changed their accounts / data; every other core op (4..19, 21..23) and the satellite
+// Init / Crank / Quote instructions are byte-identical on both ABIs (the ACCOUNTS they are given differ in size, which
+// is the caller's createAccount). Ops 1, 3, 20 (core), 2..4 (adapter), 1 / 3 (OracleAmm) do not exist on v2: see
+// assertOpOnAbi.
+
+/** Throw when `op` of `program` does not exist on `abi` (v2 removed the dead admin ops: they fail 123 there). */
+export function assertOpOnAbi(abi: LeanAbi, program: "core" | "adapter" | "oracleAmm", op: number, what = "instruction"): void {
+  if (LEAN_ABI[abi].removedOps[program].includes(op)) throw new Error(`${what}: ${program} op ${op} does not exist on the ${abi} ABI (${LEAN_ABI[abi].commit}): it fails ${LEAN_ABI[abi].caps.deadOpError}`);
+}
+
+/** v2 op 0 InitDex (Program.lean handleInitDex): `dex` = fresh 128 B account owned by the program. No admin is stored,
+ *  there is no fee vault and no create fee. Accounts (6): dex(W), admin(S, pays the vault rent), mint, vaultPda(W),
+ *  tokenProgram, systemProgram. Data (12 B): [0, vaultBump, decimals, allowFreeze, rentLamports u64 @4]. */
+export function initDexV2(p: PublicKey, a: {
+  dex: PublicKey; admin: PublicKey; mint: PublicKey; decimals: number; rentLamports?: bigint; allowFreeze?: 0 | 1;
+  vaultBump?: number; vault?: PublicKey; tokenProgram?: PublicKey; systemProgram?: PublicKey;
+}): TransactionInstruction {
+  if (a.decimals !== COLLATERAL_DECIMALS)
+    throw new Error(`initDexV2: collateral must be ${COLLATERAL_DECIMALS}-decimal (the DEX stores E6 accounting as raw token base units); got decimals=${a.decimals}`);
+  const rent = reqU64("initDexV2", "rentLamports", a.rentLamports ?? SPL_TOKEN_ACCOUNT_RENT);
+  if (rent < SPL_TOKEN_ACCOUNT_RENT) throw new RangeError(`initDexV2: rentLamports must be >= ${SPL_TOKEN_ACCOUNT_RENT}`);
+  const [vault, bump] = a.vault && a.vaultBump !== undefined ? [a.vault, a.vaultBump] : deriveDexVault(p, a.dex);
+  const d = data(12, IX.InitDex);
+  d.writeUInt8(bump, 1);
+  d.writeUInt8(a.decimals, 2);
+  d.writeUInt8(a.allowFreeze ?? 0, 3);
+  d.writeBigUInt64LE(rent, 4);
+  return ix(p, [w(a.dex), w(a.admin, true), r(a.mint), w(vault), r(a.tokenProgram ?? TOKEN_PROGRAM_ID), r(a.systemProgram ?? SYSTEM_PROGRAM_ID)], d);
+}
+
+/** CreateMarket parameters of the v2 ABI. No fronting knobs at 74d0e1b (FRONTING: add maxFrontBps / maxInsDrawBps here
+ *  and in createMarketV2 when upstream re-adds them). */
+export interface MarketParamsV2 {
+  initPrice: bigint; imBps: bigint; mmBps: bigint; liqFeeBps: bigint; tradeFeeBps: bigint; maxMoveBps: bigint; maxOi: bigint;
+  exitWindow: bigint; maxStaleness: bigint;
+  /** MANDATORY > 0 on v2 (E6 quote atoms): the per-leg maintenance-margin floor. Use >= 1_000_000 ($1). */
+  minMm: bigint;
+  /** bps of every trade fee routed to this market's rewardAccrued (F); the rest goes to this market's insurance (I). */
+  rewardBps?: bigint;
+  rewardRecipient?: PublicKey;
+  /** packed built-in funding (0 / omitted = off); v2 guard: see v2FundingCfgProblem */
+  fundingCfg?: bigint;
+}
+/** Why the v2 program would reject these CreateMarket parameters with 103, or null (pure port of handleCreateMarket's checks). */
+export function marketParamsV2Problem(m: MarketParamsV2): string | null {
+  const rewardBps = m.rewardBps ?? 0n, funding = m.fundingCfg ?? 0n;
+  if (m.minMm <= 0n) return "minMm must be > 0 on v2";
+  if (rewardBps > BPS_DEN) return "rewardBps > 10000";
+  if (rewardBps > 0n && (!m.rewardRecipient || m.rewardRecipient.equals(PublicKey.default))) return "rewardBps > 0 needs a non-zero rewardRecipient";
+  if (m.initPrice <= 0n || m.initPrice > MAX_PRICE) return "initPrice out of range";
+  if (m.exitWindow < MIN_EXIT_WINDOW || m.exitWindow > 216_000n) return `exitWindow must be in ${MIN_EXIT_WINDOW}..216000`;
+  if (m.maxStaleness < 1n || m.maxStaleness > 9_000n) return "maxStaleness must be in 1..9000";
+  if (!(m.mmBps > 0n && m.mmBps < m.imBps && m.imBps <= BPS_DEN)) return "need 0 < mmBps < imBps <= 10000";
+  if (m.liqFeeBps > m.mmBps || m.maxMoveBps > 1500n) return "liqFeeBps > mmBps or maxMoveBps > 1500";
+  const k5 = 5n * m.maxMoveBps + (m.maxMoveBps * m.maxMoveBps * 12n + 9999n) / 10000n;
+  const liqAtP5 = m.liqFeeBps + (m.liqFeeBps * k5 + 9999n) / 10000n;
+  if (k5 + liqAtP5 > m.mmBps) return `5-slot move + liquidation fee (${k5} + ${liqAtP5} bps) exceeds mmBps ${m.mmBps}`;
+  if (m.mmBps + m.maxMoveBps > m.imBps) return "mmBps + maxMoveBps > imBps";
+  if (m.tradeFeeBps > 1000n || m.maxOi <= 0n || m.maxOi > MAX_OI) return "tradeFeeBps > 1000 or maxOi out of range";
+  return v2FundingCfgProblem({ fundingCfg: funding, tradeFeeBps: m.tradeFeeBps, maxMoveBps: m.maxMoveBps, rewardBps });
+}
+/** v2 op 2 CreateMarket (Program.lean handleCreateMarket): `market` = fresh 368 B account owned by the program. No create
+ *  fee, no market admin. Accounts (5): dex(W), market(W), mint, oracleAuth, creator(S).
+ *  Data: [2, initPrice@1, imBps@9, mmBps@17, liqFeeBps@25, tradeFeeBps@33, maxMoveBps@41, maxOi@49, exitWindow@57,
+ *  maxStaleness@65, minMm@73] = 81 B; + rewardBps@81, rewardRecipient@89 = 121 B; + fundingCfg@121 = 129 B (the 40-byte
+ *  reward block must be present to set fundingCfg). Throws where the program would return 103 (marketParamsV2Problem). */
+export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: PublicKey; mint: PublicKey; oracleAuth: PublicKey; creator: PublicKey; params: MarketParamsV2 }) {
+  const m = a.params, fn = "createMarketV2";
+  if (LEAN_ABI.v2.caps.fronting) throw new Error(`${fn}: the v2 layout table says fronting is on — add the fronting fields to this builder first`);
+  for (const k of ["initPrice", "imBps", "mmBps", "liqFeeBps", "tradeFeeBps", "maxMoveBps", "maxOi", "exitWindow", "maxStaleness", "minMm"] as const) reqU64(fn, k, m[k]);
+  const rewardBps = reqU64(fn, "rewardBps", m.rewardBps ?? 0n), funding = reqU64(fn, "fundingCfg", m.fundingCfg ?? 0n);
+  const prob = marketParamsV2Problem(m);
+  if (prob) throw new RangeError(`${fn}: ${prob} (the program would fail 103 invalidParams)`);
+  reqDistinct(fn, [["dex", a.dex], ["market", a.market], ["mint", a.mint], ["oracleAuth", a.oracleAuth]]);
+  const d = data(funding !== 0n ? 129 : rewardBps > 0n ? 121 : 81, IX.CreateMarket);
+  [m.initPrice, m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness, m.minMm]
+    .forEach((v, i) => d.writeBigUInt64LE(v, 1 + 8 * i));
+  if (d.length >= 121) {
+    d.writeBigUInt64LE(rewardBps, 81);
+    if (rewardBps > 0n) m.rewardRecipient!.toBuffer().copy(d, 89);
+  }
+  if (d.length >= 129) d.writeBigUInt64LE(funding, 121);
+  return ix(p, [w(a.dex), w(a.market), r(a.mint), r(a.oracleAuth), r(a.creator, true)], d);
 }
 
 /** op 3 role 0 with a new key: transfer market admin.

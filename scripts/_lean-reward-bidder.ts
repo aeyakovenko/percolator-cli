@@ -70,7 +70,7 @@ import * as fs from "fs";
 import * as path from "path";
 import {
   rewardStartEpoch, rewardSubmitBid, rewardSettleEpoch, rewardClaimQuote, deriveDexVault, deriveRewAuth, parseRewardCfg, parseEpochState, parseBidReceipt,
-  discoverBidReceipts, EPOCH_SIZE, BIDDER_SIZE, MktOff, MARKET_SIZE, fetchHermesLatest, SpendLedger, FeeSettler, leanErrorName,
+  discoverBidReceipts, EPOCH_SIZE, BIDDER_SIZE, LEAN_ABI, abiOfSize, fetchHermesLatest, SpendLedger, FeeSettler, leanErrorName,
   type RewardCfg, type EpochState,
 } from "../src/lean/index.js";
 import {
@@ -373,8 +373,9 @@ async function main() {
     const off = 2 + quoteAtas.length;
     const views = targets.map((t, i) => {
       const c = a1[off + 2 * i], m = a1[off + 2 * i + 1];
-      if (!c || !m || m.data.length !== MARKET_SIZE) return null;
-      return { t, cfg: parseRewardCfg(Buffer.from(c.data)), rewardAccrued: Buffer.from(m.data).readBigUInt64LE(MktOff.rewardAccrued) };
+      const mAbi = m ? abiOfSize("market", m.data.length) : null;   // r4 (416 B) or v2 (368 B): rewardAccrued sits at a different offset
+      if (!c || !m || !mAbi) return null;
+      return { t, cfg: parseRewardCfg(Buffer.from(c.data)), rewardAccrued: Buffer.from(m.data).readBigUInt64LE(LEAN_ABI[mAbi].mkt.rewardAccrued) };
     });
     // read 2 (only when needed): active epochs + our receipt candidates, and the epochs of pending claims
     const actives = views.filter((v): v is NonNullable<typeof v> => !!v && v.cfg.activeQuote > 0n && !!v.cfg.activeEpochAcc);

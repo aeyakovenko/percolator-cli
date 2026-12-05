@@ -28,6 +28,14 @@
  *    LEAN_RPC_URL                 default: Helius for the manifest's cluster (key from ~/.helius, never printed)
  *    LIQ_PORTFOLIO                a Portfolio OWNED BY the liquidator key with free capital: solvent legs are TAKEN OVER
  *                                 (mode 1; needs capital >= the position's initial margin, else falls back to mode 0)
+ *    LIQ_PORTFOLIO_LONG / LIQ_PORTFOLIO_SHORT   per-side takeover portfolios (also read from the manifest's
+ *                                 `liquidator.portfolios.{long,short}` when no LIQ_PORTFOLIO* env is set). Mode 1 needs
+ *                                 the liquidator's leg on the market to be flat or on the VICTIM'S side, so one
+ *                                 portfolio cannot serve both sides: keep one that only takes longs and one that only
+ *                                 takes shorts, and net them afterwards.
+ *  ABI: the manifest's `abi` ("r4" default | "v2") is cross-checked against the on-chain Dex size. On v2 (S1(a)) mode 0
+ *  only exists for BANKRUPT legs: a solvent under-margined leg can ONLY be taken over (no mode-0 fallback, no dust skip).
+ *  Without a usable takeover portfolio such a leg is reported as ALARM and the health goes degraded.
  *    SOLVENT_POLICY               above-dust (default) | near-bankrupt | never — what to do with a SOLVENT under-margined
  *                                 leg when only mode 0 is available on a market holding insurance: EVERY mode-0 close
  *                                 leaves adl != ADL_ONE on the opposite side (insurance withdrawals pinned with 118 and
@@ -59,7 +67,7 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import {
   maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, appendLegMarkets,
-  decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, MARKET_SIZE,
+  decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY, marginWithFloor,
   type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName,
 } from "../src/lean/index.js";
@@ -178,8 +186,11 @@ async function main() {
     exclude: new Set((process.env.EXCLUDE_PORTFOLIOS ?? "").split(",").map((s) => s.trim()).filter(Boolean)),
   };
   if (!["above-dust", "near-bankrupt", "never"].includes(policy.solventPolicy)) throw new Error(`SOLVENT_POLICY must be above-dust | near-bankrupt | never, got "${policy.solventPolicy}"`);
-  const liqPortfolio = process.env.LIQ_PORTFOLIO ? new PublicKey(process.env.LIQ_PORTFOLIO) : null;
-  if (liqPortfolio) { policy.takeover = true; (policy.exclude as Set<string>).add(liqPortfolio.toBase58()); }
+  // takeover portfolios: env first (LIQ_PORTFOLIO = the legacy single one), else the manifest's per-side pair
+  const liqEnv = [process.env.LIQ_PORTFOLIO, process.env.LIQ_PORTFOLIO_LONG, process.env.LIQ_PORTFOLIO_SHORT].filter((x): x is string => !!x);
+  const liqMani = [mani.liquidator?.portfolios?.long, mani.liquidator?.portfolios?.short].filter((x): x is string => typeof x === "string" && x.length > 0);
+  const liqPortfolios = [...new Set(liqEnv.length ? liqEnv : liqMani)].map((k) => new PublicKey(k));
+  if (liqPortfolios.length) { policy.takeover = true; for (const k of liqPortfolios) (policy.exclude as Set<string>).add(k.toBase58()); }
   const minIntervalMs = envNum("MIN_INTERVAL_MS", 2_000, 0, 3_600_000);
   const discoverMs = envNum("DISCOVER_MS", 60_000, 1_000, 86_400_000);
   const discovery = (process.env.DISCOVERY ?? "legs").toLowerCase();
@@ -200,6 +211,7 @@ async function main() {
   // ---- chain constants
   const dexInfo = await conn.getAccountInfo(dex, "confirmed");
   if (!dexInfo || !dexInfo.owner.equals(P)) throw new Error(`dex ${dex.toBase58()} is not an account of program ${P.toBase58()} on ${cluster}`);
+  const abiSpec = assertManifestAbi(mani, dexInfo.data.length);   // a manifest must never be run against the other ABI's accounts
   const dexState = parseDex(Buffer.from(dexInfo.data));
   if (mani.usdc && dexState.quoteMint.toBase58() !== mani.usdc) throw new Error(`manifest usdc ${mani.usdc} != the dex's quote mint ${dexState.quoteMint.toBase58()}`);
   const mintInfo = await conn.getAccountInfo(dexState.quoteMint, "confirmed");
@@ -218,7 +230,7 @@ async function main() {
 
   log(`liquidator ${live ? "LIVE" : "DRY (nothing is sent)"} on ${cluster}: program ${P.toBase58()} dex ${dex.toBase58()} markets ${targets.map((m) => `${m.symbol}=${m.key.toBase58()}`).join(" ")}`);
   log(`manifest ${maniPath} | fee payer ${payer ? payer.publicKey.toBase58() : `(no key at ${keyPath}: plans are printed, not simulated)`} | fee ATA ${ata ? `${ata.toBase58()}${ataExists ? "" : " (missing)"}` : "-"} | lock ${lockFile} health ${healthFile}`);
-  log(`policy: solvent=${policy.solventPolicy} dust<$${U(policy.dustNotional)} nearBankruptSteps=${policy.nearBankruptSteps} mode=${liqPortfolio ? `1 (takeover into ${liqPortfolio.toBase58()}) for solvent legs, 0 for bankrupt` : "0 (ADL close)"} ` +
+  log(`policy: solvent=${policy.solventPolicy} dust<$${U(policy.dustNotional)} nearBankruptSteps=${policy.nearBankruptSteps} abi=${abiSpec.abi} mode=${liqPortfolios.length ? `1 (takeover into ${liqPortfolios.map((k) => k.toBase58()).join(" / ")}) for solvent legs, 0 for bankrupt` : abiSpec.caps.mode0NeedsShortfall ? "0 for BANKRUPT legs only — NO takeover portfolio: solvent under-margined legs CANNOT be liquidated on this ABI" : "0 (ADL close)"} ` +
     `refresh loss>=$${U(policy.refreshMinLoss)} repay loss>=$${U(policy.repayMinLoss)} repayCooldown=${policy.repayCooldownSlots} slots | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
   if (live && payer && ata && ataIx && !ataExists) {
     await assertCluster(conn, cluster);
@@ -277,27 +289,27 @@ async function main() {
     return out;
   }
   const isPfl = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === PORTFOLIO_SIZE && a.data.readUInt32LE(0) === MAGIC.PORTFOLIO;
-  const isMkt = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === MARKET_SIZE && a.data.readUInt32LE(0) === MAGIC.MARKET;
+  const isMkt = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === abiSpec.sizes.market && a.data.readUInt32LE(0) === MAGIC.MARKET;
 
-  interface Snapshot { slot: bigint; pfls: PflState[]; markets: Map<string, MktState>; liqPfl: PflState | null }
+  interface Snapshot { slot: bigint; pfls: PflState[]; markets: Map<string, MktState>; liqPfls: PflState[] }
   async function snapshot(): Promise<Snapshot> {
     if (Date.now() - lastDiscoverMs >= discoverMs) await discover();
     const slot = BigInt(await conn.getSlot("confirmed"));
     const keys = [...known.values()];
-    const accts = await getMany([...keys, ...(liqPortfolio ? [liqPortfolio] : [])]);
+    const accts = await getMany([...keys, ...liqPortfolios]);
     const pfls: PflState[] = [];
     keys.forEach((k, i) => { const a = accts[i]; if (isPfl(a)) { const p = portfolioState(k, a!.data); if (p.dex === dex.toBase58()) pfls.push(p); } });
-    const la = liqPortfolio ? accts[keys.length] : null;
-    const liqPfl = liqPortfolio && isPfl(la) ? portfolioState(liqPortfolio, la!.data) : null;
+    const liqPfls: PflState[] = [];
+    liqPortfolios.forEach((k, i) => { const la = accts[keys.length + i]; if (isPfl(la)) liqPfls.push(portfolioState(k, la!.data)); });
     // every market any open leg references (markets are permissionless on the dex: siblings may be off-manifest)
     const mkeys = new Map<string, PublicKey>(targets.map((t) => [t.key.toBase58(), t.key]));
-    for (const p of [...pfls, ...(liqPfl ? [liqPfl] : [])]) for (const l of p.legs) if (l.side !== SIDE.FLAT && !mkeys.has(l.market)) mkeys.set(l.market, new PublicKey(l.market));
+    for (const p of [...pfls, ...liqPfls]) for (const l of p.legs) if (l.side !== SIDE.FLAT && !mkeys.has(l.market)) mkeys.set(l.market, new PublicKey(l.market));
     const mlist = [...mkeys.values()];
     const maccts = await getMany(mlist);
     const markets = new Map<string, MktState>();
     mlist.forEach((k, i) => { if (isMkt(maccts[i])) markets.set(k.toBase58(), marketState(k, maccts[i]!.data)); });
     for (const t of targets) if (!markets.has(t.key.toBase58())) throw new Error(`market ${t.symbol} ${t.key.toBase58()} is not a Market account of the program`);
-    return { slot, pfls, markets, liqPfl };
+    return { slot, pfls, markets, liqPfls };
   }
 
   const header = (): TransactionInstruction[] => (prio > 0 ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: prio })] : []);
@@ -352,18 +364,25 @@ async function main() {
       ixs.push(s.kind === "probe" ? refreshLegProbe(P, a) : refreshLeg(P, a));
       trailing.push(a.market);
     }
-    if (mode === 1 && liqPfl && liqPortfolio) {
+    if (mode === 1 && liqPfl) {
       for (const l of liqPfl.legs) {
         if (l.side === SIDE.FLAT || l.market === e.market) continue;
-        ixs.push(refreshLeg(P, { dex, market: new PublicKey(l.market), portfolio: liqPortfolio }));
+        ixs.push(refreshLeg(P, { dex, market: new PublicKey(l.market), portfolio: new PublicKey(liqPfl.key) }));
         trailing.push(new PublicKey(l.market));
       }
     }
-    const liq = liquidate(P, V, { market, portfolio, liquidatorToken: ata!, mode, reqQty: 0n, ...(mode === 1 ? { liqPortfolio: liqPortfolio!, liqOwner: payer!.publicKey } : {}) });
+    const liq = liquidate(P, V, { market, portfolio, liquidatorToken: ata!, mode, reqQty: 0n, ...(mode === 1 ? { liqPortfolio: new PublicKey(liqPfl!.key), liqOwner: payer!.publicKey } : {}) });
     ixs.push(appendLegMarkets(liq, trailing));
     return ixs;
   }
-  /** Can LIQ_PORTFOLIO take this leg over? (owner, side, initial margin of the position at the mark) */
+  /** The first configured takeover portfolio that can take this leg over, or why none can. */
+  function pickTakeover(e: LegEval, m: MktState, liqPfls: PflState[]): { pfl: PflState | null; problem: string | null } {
+    if (!liqPfls.length) return { pfl: null, problem: liqPortfolios.length ? "no configured takeover portfolio is a Portfolio of this dex" : "no takeover portfolio is configured" };
+    const probs: string[] = [];
+    for (const p of liqPfls) { const pr = takeoverProblem(e, m, p); if (pr === null) return { pfl: p, problem: null }; probs.push(`${short(p.key)}: ${pr}`); }
+    return { pfl: null, problem: probs.join("; ") };
+  }
+  /** Can this takeover portfolio take the leg over? (owner, side, initial margin of the position at the mark) */
   function takeoverProblem(e: LegEval, m: MktState, liqPfl: PflState | null): string | null {
     if (!liqPfl) return "LIQ_PORTFOLIO is not a Portfolio of this dex";
     if (!payer || liqPfl.owner !== payer.publicKey.toBase58()) return "LIQ_PORTFOLIO is not owned by the liquidator key";
@@ -382,9 +401,17 @@ async function main() {
     if (isBlocked(key)) { sayOnce(key, `BLOCKED liquidation of ${what}: backing off after ${backoff.get(key)!.fails} failure(s): ${backoff.get(key)!.why}`); return; }
     if (!liquidationAllowed(x)) { stats.deferredBudget++; sayOnce(`${key}:budget`, `ALARM budget: liquidation of ${what} DEFERRED (24 h spend would exceed ${hardCapMult} x budget, or not fee-positive with an empty bucket)`); return; }
     let mode = x.decision.mode, note = "";
+    let liqPfl: PflState | null = null;
     if (mode === 1) {
-      const prob = takeoverProblem(e, m, snap.liqPfl);
-      if (prob) {
+      const pick = pickTakeover(e, m, snap.liqPfls);
+      liqPfl = pick.pfl;
+      if (pick.problem) {
+        const prob = pick.problem;
+        if (e.takeoverOnly) {   // S1(a): there is no mode 0 for a solvent leg — this needs an operator (fund / net the takeover portfolios)
+          fail(key, `takeover impossible: ${prob}`.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++;
+          sayOnce(key, `ALARM UNSERVED at-risk leg ${what}: takeover impossible (${prob}) and this ABI has no mode-0 liquidation of a solvent leg — it will run on to bankruptcy (mode-0 ADL then pins insurance withdrawals)`, 120_000);
+          return;
+        }
         const alt = decideLiquidation(e, m, { ...policy, takeover: false });
         if (alt.action !== "liquidate") { sayOnce(key, `SKIP ${what}: takeover impossible (${prob}) and mode 0 is not allowed here: ${alt.reason} — ${alt.detail}`); stats.skipped++; return; }
         mode = 0; note = ` [takeover impossible: ${prob}; falling back to mode 0]`;
@@ -394,13 +421,13 @@ async function main() {
     const sibs = e.siblings.length ? `siblings ${e.siblings.map((s) => `${s.kind}:${sym(s.market)}`).join(",")}; ` : "";
     const plan = `LIQUIDATE mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${predicted}${note}`;
     if (!payer || !ata) { log(`DRY would ${plan} (not simulated: no key)`); return; }
-    let ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, mode, snap.liqPfl)];
+    let ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, mode, liqPfl)];
     let sim = await simulate(ixs);
     if (sim.err && mode === 1) {
       const alt = decideLiquidation(e, m, { ...policy, takeover: false });
-      if (alt.action === "liquidate") {
+      if (alt.action === "liquidate" && !e.takeoverOnly) {
         log(`takeover of ${e.portfolio} failed in simulation (${sim.err.slice(0, 80)}): trying mode 0`);
-        mode = 0; ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, 0, snap.liqPfl)]; sim = await simulate(ixs);
+        mode = 0; ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, 0, null)]; sim = await simulate(ixs);
       }
     }
     if (sim.err) { fail(key, sim.err.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED (simulation) ${plan}: ${sim.err.slice(0, 200)} | ${sim.logs.slice(-3).join(" | ").slice(0, 300)}`); return; }

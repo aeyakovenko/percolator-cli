@@ -12,6 +12,7 @@ import {
   MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, MktOff, PflOff, LegOff, MAX_LEGS,
   ORACLE_AMM_CTX_SIZE, CUSTOM_FEED_ACCOUNT_SIZE, FEED_SIZE, REWARD_CFG_SIZE, MAGIC_REWARD,
 } from "./constants.js";
+import { LEAN_ABI, abiOfSize } from "./abi.js";
 import { parseOracleAmmCtx, parseFeed, parseRewardCfg } from "./parsers.js";
 
 export interface RawAccount { owner: PublicKey; data: Uint8Array }
@@ -50,6 +51,11 @@ function portfolio(name: string, a: RawAccount | null, programId: PublicKey, pro
   return { state: "ok", capital, lockedMm, value: capital + lockedMm };
 }
 
+/** Market offsets for an EXPECTED market size: the ABI table when the size is a known ABI's (416 = r4, 368 = v2), else the
+ *  r4 table (the 400-byte round-3 layout shares the offsets read here). Pass `marketSize: LEAN_ABI[abi].sizes.market`
+ *  (and `ctxSize: LEAN_ABI[abi].sizes.oracleAmmCtx`) to watch a v2 deployment. */
+const mktOffFor = (marketSize: number) => { const a = abiOfSize("market", marketSize); return a ? LEAN_ABI[a].mkt : MktOff; };
+
 /**
  * @param accounts   [market, vaultPortfolio, userLong] from one getMultipleAccountsInfo call
  * @param marketSize expected Market account size (default MARKET_SIZE = 416, 9b45ad1). The fields read
@@ -70,9 +76,10 @@ export function decodePrizeSnapshot(
     else {
       const b = buf(mkt);
       marketOk = true;
-      insurance = b.readBigUInt64LE(MktOff.insurance);
-      mark = b.readBigUInt64LE(MktOff.markPrice);
-      status = STATUS_NAMES[b.readUInt8(MktOff.status)] ?? `?${b.readUInt8(MktOff.status)}`;
+      const O = mktOffFor(marketSize);
+      insurance = b.readBigUInt64LE(O.insurance);
+      mark = b.readBigUInt64LE(O.markPrice);
+      status = STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`;
     }
   }
   const vaultPfl = portfolio("vaultPfl", vp, programId, problems);
@@ -165,9 +172,9 @@ export function decodeBountySnapshot(
     if (!a) { problems.push(`${spec.symbol} market: account not found`); return st; }
     const bad = validateAccount(a, programId, spec.marketSize ?? MARKET_SIZE, MAGIC.MARKET);
     if (bad) { problems.push(`${spec.symbol} market: ${bad}`); st.status = "INVALID"; return st; }
-    const b = buf(a);
-    return { symbol: spec.symbol, ok: true, insurance: b.readBigUInt64LE(MktOff.insurance), mark: b.readBigUInt64LE(MktOff.markPrice),
-      status: STATUS_NAMES[b.readUInt8(MktOff.status)] ?? `?${b.readUInt8(MktOff.status)}`, oiLong: b.readBigUInt64LE(MktOff.oiLong), oiShort: b.readBigUInt64LE(MktOff.oiShort), rewardAccrued: b.readBigUInt64LE(MktOff.rewardAccrued) };
+    const b = buf(a), O = mktOffFor(spec.marketSize ?? MARKET_SIZE);
+    return { symbol: spec.symbol, ok: true, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
+      status: STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`, oiLong: b.readBigUInt64LE(O.oiLong), oiShort: b.readBigUInt64LE(O.oiShort), rewardAccrued: b.readBigUInt64LE(O.rewardAccrued) };
   });
   const ps: BountyPortfolioState[] = portfolios.map((spec, i) => {
     const a = accounts[markets.length + i];

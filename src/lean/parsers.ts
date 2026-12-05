@@ -11,12 +11,16 @@ import {
   MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID, POS_SCALE, BPS_DEN, TRADE_MODE,
   ORACLE_AMM_CTX_SIZE, ORACLE_AMM_CTX_SIZE_V1, AmmOff, AmmOffV1, AmmSlotOff, PythOff, ChainlinkOff, FEED_TYPE, MAX_PRICE, ORACLE_AMM_FLOW_ZERO, ORACLE_AMM_FLOW_MAX,
 } from "./constants.js";
+import { LEAN_ABI, abiOfSize, abiSpecForSize, type LeanAbi } from "./abi.js";
 
 const u8 = (b: Buffer, o: number) => b.readUInt8(o);
 const u32 = (b: Buffer, o: number) => b.readUInt32LE(o);
 const u64 = (b: Buffer, o: number) => b.readBigUInt64LE(o);
 const pk = (b: Buffer, o: number) => new PublicKey(b.subarray(o, o + 32));
 const isZeroKey = (b: Buffer, o: number) => b.subarray(o, o + 32).every((x) => x === 0);
+/** fields a layout does not have (offset undefined in abi.ts) read as 0 / the zero key */
+const optU64 = (b: Buffer, o: number | undefined) => (o === undefined ? 0n : u64(b, o));
+const optPk = (b: Buffer, o: number | undefined) => (o === undefined ? PublicKey.default : pk(b, o));
 
 function expect(b: Buffer, magic: number, size: number, what: string) {
   if (b.length !== size) throw new Error(`${what}: bad size (${b.length} !== ${size})`);
@@ -28,16 +32,16 @@ function expect(b: Buffer, magic: number, size: number, what: string) {
 export function accountKind(b: Buffer): "dex" | "market" | "portfolio" | "insReceipt" | "matcherCfg" | "propAmmCtx" | "oracleAmmCtx" | "adapterCfg" | "feed" | "rewardCfg" | "epochState" | "bidReceipt" | null {
   if (b.length < 4) return null;
   switch (u32(b, 0)) {
-    case MAGIC.DEX: return b.length === DEX_SIZE ? "dex" : null;
-    case MAGIC.MARKET: return b.length === MARKET_SIZE ? "market" : null;
+    case MAGIC.DEX: return abiOfSize("dex", b.length) ? "dex" : null;
+    case MAGIC.MARKET: return abiOfSize("market", b.length) ? "market" : null;
     case MAGIC.PORTFOLIO: return b.length === PORTFOLIO_SIZE ? "portfolio" : null;
     case MAGIC.INSURANCE: return b.length === INS_RECEIPT_SIZE ? "insReceipt" : null;
     case MAGIC.MATCHER: return b.length === MATCHER_CFG_SIZE ? "matcherCfg" : null;
-    case MAGIC.MRET: return b.length === PROP_CTX_SIZE ? "propAmmCtx" : b.length === ORACLE_AMM_CTX_SIZE || b.length === ORACLE_AMM_CTX_SIZE_V1 ? "oracleAmmCtx" : null;
+    case MAGIC.MRET: return b.length === PROP_CTX_SIZE ? "propAmmCtx" : b.length === ORACLE_AMM_CTX_SIZE_V1 || abiOfSize("oracleAmmCtx", b.length) ? "oracleAmmCtx" : null;
     case MAGIC_REWARD: return b.length === REWARD_CFG_SIZE ? "rewardCfg" : null;
     case MAGIC_EPOCH: return b.length === EPOCH_SIZE ? "epochState" : null;
     case MAGIC_BID: return b.length === BIDDER_SIZE ? "bidReceipt" : null;
-    case MAGIC.ADAPTER: return b.length === ADAPTER_CFG_SIZE ? "adapterCfg" : null;
+    case MAGIC.ADAPTER: return abiOfSize("adapterCfg", b.length) ? "adapterCfg" : null;
     case MAGIC.FEED: return b.length === FEED_SIZE ? "feed" : null;
     default: return null;
   }
@@ -45,25 +49,35 @@ export function accountKind(b: Buffer): "dex" | "market" | "portfolio" | "insRec
 
 // ---------------------------------------------------------------- Dex
 export interface Dex {
+  /** which core ABI this account belongs to (from its size). v2 has no admin / feeVault / createFee / totalSurplus:
+   *  they parse as the zero key / 0 there. */
+  abi: LeanAbi;
   version: number; vaultBump: number; decimals: number; allowFreeze: number;
   admin: PublicKey; quoteMint: PublicKey; vault: PublicKey; feeVault: PublicKey;
   nextMarketId: bigint; nextPortfolioId: bigint; createFee: bigint;
   vaultBalance: bigint; totalCapital: bigint; totalInsurance: bigint; totalResidual: bigint; totalSurplus: bigint; totalRewards: bigint;
 }
 export function parseDex(b: Buffer): Dex {
-  expect(b, MAGIC.DEX, DEX_SIZE, "Dex");
-  const O = DexOff;
+  const spec = abiSpecForSize("dex", b.length, "Dex");
+  expect(b, MAGIC.DEX, spec.sizes.dex, "Dex");
+  const O = spec.dex;
   return {
+    abi: spec.abi,
     version: u8(b, O.version), vaultBump: u8(b, O.vaultBump), decimals: u8(b, O.decimals), allowFreeze: u8(b, O.allowFreeze),
-    admin: pk(b, O.admin), quoteMint: pk(b, O.quoteMint), vault: pk(b, O.vaultPda), feeVault: pk(b, O.feeVault),
-    nextMarketId: u64(b, O.nextMarketId), nextPortfolioId: u64(b, O.nextPortfolioId), createFee: u64(b, O.createFee),
+    admin: optPk(b, O.admin), quoteMint: pk(b, O.quoteMint), vault: pk(b, O.vaultPda), feeVault: optPk(b, O.feeVault),
+    nextMarketId: u64(b, O.nextMarketId), nextPortfolioId: u64(b, O.nextPortfolioId), createFee: optU64(b, O.createFee),
     vaultBalance: u64(b, O.vaultBalance), totalCapital: u64(b, O.totalCapital), totalInsurance: u64(b, O.totalInsurance),
-    totalResidual: u64(b, O.totalResidual), totalSurplus: u64(b, O.totalSurplus), totalRewards: u64(b, O.totalRewards),
+    totalResidual: u64(b, O.totalResidual), totalSurplus: optU64(b, O.totalSurplus), totalRewards: u64(b, O.totalRewards),
   };
 }
 
 // ---------------------------------------------------------------- Market
 export interface Market {
+  /** which core ABI this account belongs to (from its size). Fields the layout lacks parse as 0 / null: on v2 @ 74d0e1b
+   *  that is marketAdmin and the FRONTING fields maxFrontBps / maxInsDrawBps / insFronted. */
+  abi: LeanAbi;
+  /** 1 iff unfronted bad debt latched the order-independent deficit escrow */
+  deficitMode: number;
   status: number; statusName: string; marketId: bigint; dex: PublicKey;
   oracleAuth: PublicKey; marketAdmin: PublicKey | null;
   markPrice: bigint; lastOracleSlot: bigint; windDownSlot: bigint;
@@ -88,18 +102,20 @@ const STATUS_NAMES = ["Active", "WindDown", "Resolved", "Tombstoned"];
 const fundingOf = (c: bigint) => c === 0n ? null : {
   baseIntE6: Number(c & 0xffffn), deadbandE6: Number((c >> 16n) & 0xffffn), maxFund8hBps: Number((c >> 32n) & 0xffffn), decaySlots: Number((c >> 48n) & 0xffffn) };
 export function parseMarket(b: Buffer): Market {
-  expect(b, MAGIC.MARKET, MARKET_SIZE, "Market");
-  const O = MktOff;
+  const spec = abiSpecForSize("market", b.length, "Market");
+  expect(b, MAGIC.MARKET, spec.sizes.market, "Market");
+  const O = spec.mkt;
   const status = u8(b, O.status);
   return {
+    abi: spec.abi, deficitMode: u8(b, O.deficitMode),
     status, statusName: STATUS_NAMES[status] ?? `?${status}`, marketId: u64(b, O.marketId), dex: pk(b, O.dex),
-    oracleAuth: pk(b, O.oracleAuth), marketAdmin: isZeroKey(b, O.marketAdmin) ? null : pk(b, O.marketAdmin),
+    oracleAuth: pk(b, O.oracleAuth), marketAdmin: O.marketAdmin === undefined || isZeroKey(b, O.marketAdmin) ? null : pk(b, O.marketAdmin),
     markPrice: u64(b, O.markPrice), lastOracleSlot: u64(b, O.lastOracleSlot), windDownSlot: u64(b, O.windDownSlot),
-    exitWindow: u64(b, O.exitWindow), maxStaleness: u64(b, O.maxStaleness), warmupSlots: u64(b, O.warmupSlots), lastRampSlot: u64(b, O.lastRampSlot),
+    exitWindow: u64(b, O.exitWindow), maxStaleness: u64(b, O.maxStaleness), warmupSlots: u64(b, O.lastRampSlot), lastRampSlot: u64(b, O.lastRampSlot),
     imBps: u64(b, O.imBps), mmBps: u64(b, O.mmBps), liqFeeBps: u64(b, O.liqFeeBps), tradeFeeBps: u64(b, O.tradeFeeBps),
-    maxMoveBps: u64(b, O.maxMoveBps), maxInsDrawBps: u64(b, O.maxInsDrawBps), maxOi: u64(b, O.maxOi), minMm: u64(b, O.minMm),
-    realizedPool: u64(b, O.realizedPool), insurance: u64(b, O.insurance), insFronted: u64(b, O.insFronted),
-    maxFrontBps: BigInt(b.readUInt16LE(O.maxFrontBps)),
+    maxMoveBps: u64(b, O.maxMoveBps), maxInsDrawBps: optU64(b, O.maxInsDrawBps), maxOi: u64(b, O.maxOi), minMm: u64(b, O.minMm),
+    realizedPool: u64(b, O.realizedPool), insurance: u64(b, O.insurance), insFronted: optU64(b, O.insFronted),
+    maxFrontBps: O.maxFrontBps === undefined ? 0n : BigInt(b.readUInt16LE(O.maxFrontBps)),
     totalPosPnl: u64(b, O.totalPosPnl), totalInsShares: u64(b, O.totalInsShares),
     oiLong: u64(b, O.oiLong), oiShort: u64(b, O.oiShort), rawBasisLong: u64(b, O.rawBasisLong), rawBasisShort: u64(b, O.rawBasisShort),
     adlLong: u64(b, O.adlLong), adlShort: u64(b, O.adlShort), kLong: u64(b, O.kLong), kShort: u64(b, O.kShort),
@@ -275,7 +291,9 @@ export interface OracleAmmSlot {
 }
 export interface OracleAmmCtx {
   /** "b8208ca" = 1,744 B ctx (fee-on-top, authenticated flow, pinned percolator program); "3faf5b3" = 1,584 B ctx */
-  layout: "b8208ca" | "3faf5b3";
+  layout: "b8208ca" | "3faf5b3" | "74d0e1b";
+  /** core ABI the ctx's matcher belongs to ("v2" for the 1,712 B 74d0e1b ctx, "r4" otherwise) */
+  abi: LeanAbi;
   /** b8208ca: the percolator program the LP portfolio must be owned by (null on a 3faf5b3 ctx) */
   percolatorProgram: PublicKey | null;
   status: number; seq: bigint;
@@ -291,19 +309,21 @@ export interface OracleAmmCtx {
 }
 /** Parse an OracleAmm ctx of either layout (1,744 B b8208ca or 1,584 B 3faf5b3; told apart by the account size). */
 export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
-  const v2 = b.length === ORACLE_AMM_CTX_SIZE;
-  if (!v2 && b.length !== ORACLE_AMM_CTX_SIZE_V1) throw new Error(`OracleAmmCtx: bad size (${b.length} is neither ${ORACLE_AMM_CTX_SIZE} nor ${ORACLE_AMM_CTX_SIZE_V1})`);
+  // three layouts: 1,744 B (b8208ca, r4 ABI), 1,712 B (74d0e1b, v2 ABI: no owner field) and the retired 1,584 B (3faf5b3)
+  const abi = abiOfSize("oracleAmmCtx", b.length);
+  const v2 = abi !== null;   // "b8208ca features" (fee-on-top, authenticated flow, pinned percolator program) — also on 74d0e1b
+  if (!v2 && b.length !== ORACLE_AMM_CTX_SIZE_V1) throw new Error(`OracleAmmCtx: bad size (${b.length} is neither ${ORACLE_AMM_CTX_SIZE} nor ${LEAN_ABI.v2.sizes.oracleAmmCtx} nor ${ORACLE_AMM_CTX_SIZE_V1})`);
   expect(b, MAGIC.MRET, b.length, "OracleAmmCtx");
-  const O = { ...AmmOff, ...(v2 ? {} : AmmOffV1) }, S = AmmSlotOff;
+  const O: import("./abi.js").OracleAmmLayout = abi ? LEAN_ABI[abi].amm : { ...AmmOff, ...AmmOffV1 }, S = AmmSlotOff;
   const u16 = (o: number) => BigInt(b.readUInt16LE(o));
   const allowedCount = u8(b, O.allowedCount);
   if (allowedCount < 1 || allowedCount > MAX_LEGS) throw new Error(`OracleAmmCtx: bad allowedCount ${allowedCount}`);
   const allowedMarkets = Array.from({ length: allowedCount }, (_, i) => u64(b, O.allowedMarkets + i * 8));
   return {
-    layout: v2 ? "b8208ca" : "3faf5b3", percolatorProgram: v2 ? pk(b, AmmOff.percolatorProg) : null,
+    layout: abi === "v2" ? "74d0e1b" : v2 ? "b8208ca" : "3faf5b3", abi: abi ?? "r4", percolatorProgram: v2 ? pk(b, O.percolatorProg) : null,
     status: u32(b, O.status), seq: u64(b, O.seq),
     lastQuote: { execPrice: u64(b, O.quotesBase), fillQty: u64(b, O.quotesBase + 8) },
-    owner: isZeroKey(b, O.owner) ? null : pk(b, O.owner),
+    owner: O.owner === undefined || isZeroKey(b, O.owner) ? null : pk(b, O.owner),
     baseSpreadBps: u64(b, O.baseSpreadBps), reduceSpreadBps: u64(b, O.reduceSpreadBps), maxSkewBps: u64(b, O.maxSkewBps),
     impactBps: u64(b, O.impactBps), confMultBps: u64(b, O.confMultBps), maxUtilBps: u64(b, O.maxUtilBps),
     crossBetaBps: u16(O.crossBetaBps), toxicFlowMaxBps: u16(O.toxicFlowMaxBps), basisSurchargeBps: u16(O.basisSurchargeBps),
@@ -408,7 +428,7 @@ export interface OracleAmmQuoteInput {
    *  withLegRefresh / oracleAmmTradeFresh carries the RefreshLeg. Pass false to model a bare direct OracleAmmQuote. */
   lpLegFresh?: boolean;
 }
-const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a"];
+const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a", "74d0e1b"];
 /** The revision deployed on the live round-4 mainnet matcher (D9P5Aej…): the default when nothing else is said. */
 export const ORACLE_AMM_REV_LATEST: OracleAmmRev = "217e27a";
 let oracleAmmRev: OracleAmmRev = (() => {
@@ -426,7 +446,7 @@ export function setOracleAmmRev(rev: OracleAmmRev): void {
   oracleAmmRev = rev;
 }
 /** e3e534d rules (ceiling decay, 606 LP-leg freshness, ownerless frozen ctx) apply: e3e534d and every later revision. */
-export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a";
+export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a" || rev === "74d0e1b";
 export interface OracleAmmQuote {
   isBuy: boolean;
   /** true = the fill reduces the AMM's inventory (always-on, tighter spread, capped at the inventory so it never flips) */
@@ -505,15 +525,17 @@ export function oracleAmmQuote(
   const curSlot = q.slot ?? slot.lastQuoteSlot;
   const prevFlow = slot.flowEwmaBiased === 0n && slot.lastQuoteSlot === 0n ? FZ : slot.flowEwmaBiased;
   const dt = curSlot > slot.lastQuoteSlot ? curSlot - slot.lastQuoteSlot : 0n;
-  const v2 = ctx.layout === "b8208ca";
-  const revNow = q.rev ?? oracleAmmRev;
+  const v2 = ctx.layout === "b8208ca" || ctx.layout === "74d0e1b";
+  // a 1,712 B ctx can only be run by the 74d0e1b matcher: the revision comes from the ctx itself there (a dual-ABI
+  // process must not depend on the module-global default, which describes the r4 deployment)
+  const revNow: OracleAmmRev = ctx.layout === "74d0e1b" ? "74d0e1b" : q.rev ?? oracleAmmRev;
   const hawkes = v2 && (revNow === "b8cca72" || oracleAmmRevIsE3(revNow));
   // e3e534d: decays round UP (mulDiv64Ceil) so 1-slot sampling can never strip the state by rounding — which also means
   // a value v does not decay at all across a gap dt while v * dt < ewmaDecaySlots (see ORACLE_AMM_CODE notes)
   const e3 = v2 && oracleAmmRevIsE3(revNow);
   // 217e27a (upstream issue #14): an INCREASING quote that falls outside the mark's maxMove band is REJECTED (604)
   // instead of being clamped onto the band edge (the clamp stripped the edge + fee-on-top from the LP's price)
-  const failClosed = v2 && revNow === "217e27a";
+  const failClosed = v2 && (revNow === "217e27a" || revNow === "74d0e1b");
   const dec = e3 ? mulDivCeil : mulDiv;
   // e3e534d: LP-leg freshness (606), checked before any state is touched
   if (e3 && leg && ammSide !== SIDE.FLAT && q.lpLegFresh === false
@@ -661,7 +683,7 @@ export function oracleAmmMinHalfSpreadBps(
 ): bigint {
   // b8208ca fee-on-top: an inventory-increasing quote additionally carries the market's tradeFeeBps (the smallest one bounds it).
   // `net: true` returns the LP's edge AFTER paying that fee itself on the opening fill (= the bound without the fee term).
-  const fees = p.layout === "b8208ca" && p.slots?.length ? p.slots.map((s) => s.tradeFeeBps) : [0n];
+  const fees = (p.layout === "b8208ca" || p.layout === "74d0e1b") && p.slots?.length ? p.slots.map((s) => s.tradeFeeBps) : [0n];
   const fee = o.net ? 0n : fees.reduce((a, b) => (a < b ? a : b));
   const inc = p.baseSpreadBps - BigInt(p.crossBetaBps ?? 0) + fee, red = p.reduceSpreadBps - p.maxSkewBps;
   return inc < red ? inc : red;
@@ -757,6 +779,8 @@ export function parseMatcherConfig(b: Buffer): MatcherConfig {
 }
 
 export interface AdapterConfig {
+  /** core ABI of the adapter (from the cfg size: 352 B r4, 312 B v2 — v2 has no admin and no lastEwmaSlot) */
+  abi: LeanAbi;
   pdaBump: number; feedType: number; quoteFeedType: number; flags: number;
   admin: PublicKey; percolator: PublicKey; market: PublicKey; feed: PublicKey; feedOwner: PublicKey; feedId: Buffer;
   maxFeedAge: bigint; maxConfBps: bigint; fundingBpsPerStep: bigint;
@@ -764,18 +788,20 @@ export interface AdapterConfig {
   hybridAfterHours: boolean; ewmaAlphaBps: bigint; ewmaPrice: bigint; ewmaMaxDevBps: bigint; lastEwmaSlot: bigint;
 }
 export function parseAdapterConfig(b: Buffer): AdapterConfig {
-  expect(b, MAGIC.ADAPTER, ADAPTER_CFG_SIZE, "AdapterConfig");
-  const O = AdapterOff;
+  const spec = abiSpecForSize("adapterCfg", b.length, "AdapterConfig");
+  expect(b, MAGIC.ADAPTER, spec.sizes.adapterCfg, "AdapterConfig");
+  const O = spec.adapter;
   const flags = u8(b, O.flags);
   const hasQuote = (flags & 1) !== 0;
   return {
+    abi: spec.abi,
     pdaBump: u8(b, O.pdaBump), feedType: u8(b, O.feedType), quoteFeedType: u8(b, O.quoteFeedType), flags,
-    admin: pk(b, O.admin), percolator: pk(b, O.percProg), market: pk(b, O.market), feed: pk(b, O.feedAccount),
+    admin: optPk(b, O.admin), percolator: pk(b, O.percProg), market: pk(b, O.market), feed: pk(b, O.feedAccount),
     feedOwner: pk(b, O.feedOwner), feedId: Buffer.from(b.subarray(O.feedId, O.feedId + 32)),
     maxFeedAge: u64(b, O.maxFeedAge), maxConfBps: u64(b, O.maxConfBps),
     fundingBpsPerStep: u64(b, O.fundingBpsPerStep), hasQuote, quoteFeed: hasQuote ? pk(b, O.quoteFeed) : null,
     quoteFeedOwner: hasQuote ? pk(b, O.quoteFeedOwner) : null, quoteFeedId: hasQuote ? Buffer.from(b.subarray(O.quoteFeedId, O.quoteFeedId + 32)) : null,
-    hybridAfterHours: (flags & 8) !== 0, ewmaAlphaBps: u64(b, O.ewmaAlphaBps), ewmaPrice: u64(b, O.ewmaPrice), ewmaMaxDevBps: u64(b, O.ewmaMaxDevBps), lastEwmaSlot: u64(b, O.lastEwmaSlot),
+    hybridAfterHours: (flags & 8) !== 0, ewmaAlphaBps: u64(b, O.ewmaAlphaBps), ewmaPrice: u64(b, O.ewmaPrice), ewmaMaxDevBps: u64(b, O.ewmaMaxDevBps), lastEwmaSlot: optU64(b, O.lastEwmaSlot),
   };
 }
 
@@ -801,8 +827,10 @@ export function checkDexInvariants(
   const problems: string[] = [];
   const need = (c: boolean, m: string) => { if (!c) problems.push(m); };
   need(dex.vaultBalance === vaultTokenBalance, `V ${dex.vaultBalance} != SPL ${vaultTokenBalance}`);
+  // r4: V = C + I + R + S + F;  v2 (S2 4-bucket split): V = C + I + R + F — there is no surplus bucket (parsed as 0)
   const sum = dex.totalCapital + dex.totalInsurance + dex.totalResidual + dex.totalSurplus + dex.totalRewards;
-  need(sum === dex.vaultBalance, `C+I+R+S+Rew ${sum} != V ${dex.vaultBalance}`);
+  need(sum === dex.vaultBalance, `${dex.abi === "v2" ? "C+I+R+F" : "C+I+R+S+Rew"} ${sum} != V ${dex.vaultBalance}`);
+  for (const m of markets) need(m.abi === dex.abi, `market ${m.marketId}: abi ${m.abi} != dex abi ${dex.abi}`);
   const sumRew = markets.reduce((a, m) => a + m.rewardAccrued, 0n);
   need(sumRew === dex.totalRewards, `ΣrewardAccrued ${sumRew} != totalRewards ${dex.totalRewards}`);
   const sumCap = portfolios.reduce((a, p) => a + p.capital + p.totalLockedMm, 0n);

@@ -1,0 +1,415 @@
+{
+ "ixs": {
+  "initDex": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "00fe06010700000000000000f01d1f0000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:sw",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF:--",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--",
+    "11111111111111111111111111111111:--"
+   ]
+  },
+  "createMarket100": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "02000000005847f80d000000640000000000000028230000000000000000000000000000e8030000000000005802000000000000320000000000000002000000000000006400000000000000000000000000000000ca9a3b0000000040420f0000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf:--",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "createMarket140": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "02001027005847f80d000000640000000000000028230000000000006400f4016400a005e8030000000000005802000000000000320000000000000002000000000000006400000000000000102700000000000000ca9a3b0000000040420f000000000010270000000000000a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf:--",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "updateOracle": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "047b00000000000000000000000000000000",
+   "k": [
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf:s-"
+   ]
+  },
+  "initPortfolio": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "05",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn:-w",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-"
+   ]
+  },
+  "depositCollateral": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "060500000000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn:-w",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "withdrawCollateral": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "070500000000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn:-w",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "depositInsurance": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "08050000000000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "p2Yicb86aZig616Eav2VWG9vuXR5mEqhtzshZYBxzsV:-w",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "withdrawInsurance": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "090500000000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "p2Yicb86aZig616Eav2VWG9vuXR5mEqhtzshZYBxzsV:-w",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "refreshLeg": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "0a00",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn:-w"
+   ]
+  },
+  "liquidate0": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "0c000000000000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn:-w",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "liquidate1": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "0c010300000000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn:-w",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--",
+    "swqrv48gsrwpBFbftEwnP2vB4jckpvfGJfXkwaniLCC:-w",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-"
+   ]
+  },
+  "sweepSurplus": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "140000000000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:s-",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "claimReward": {
+   "p": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+   "d": "150000000000000000",
+   "k": [
+    "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "gBxS1f6uyyGPuW5MzGBukidSb71jdsCb5fZaoSzULE5:s-",
+    "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8:--",
+    "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq:-w",
+    "cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN:-w",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA:--"
+   ]
+  },
+  "adapterInit": {
+   "p": "2MNus2KCpxwXnp19iyXNpWSFtBD2UGjQBAL8AbtywfT9",
+   "d": "00fe01003c00000000000000320000000000000000000000000000000909090909090909090909090909090909090909090909090909090909090909",
+   "k": [
+    "2RJD1KnDRGEkvuFfAGrJ7PD28LRE9LRDjZznDywagzmr:sw",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:--",
+    "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi:--",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:--",
+    "2VDW9dFE1ZXz4zWAbaBDQFynNVdRpQ73HyfSHMzBSL6Z:--"
+   ]
+  },
+  "adapterCrank": {
+   "p": "2MNus2KCpxwXnp19iyXNpWSFtBD2UGjQBAL8AbtywfT9",
+   "d": "01",
+   "k": [
+    "2RJD1KnDRGEkvuFfAGrJ7PD28LRE9LRDjZznDywagzmr:-w",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:-w",
+    "2VDW9dFE1ZXz4zWAbaBDQFynNVdRpQ73HyfSHMzBSL6Z:--",
+    "EXytxxNnQD83aMnGV572mpyKPpNN6KCRXqrW4QkDtv2y:--",
+    "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi:--"
+   ]
+  },
+  "oracleAmmInit": {
+   "p": "32ZsJ2yJjwuoBiWE5xnZjG9tKmK3CubbmEzgkQLyQzgD",
+   "d": "0000010005000000000000000500000000000000010000000000000005000000000000001027000000000000204e0000000000000100140010271400881396000101010000000000010000000000000064000000000000000a000000000000003c0000000000000032000000000000000909090909090909090909090909090909090909090909090909090909090909",
+   "k": [
+    "36VASLSKLFD2KokjXG7V28veZvXEsyHRKefLonPaAKzv:sw",
+    "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY:--",
+    "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi:--",
+    "2VDW9dFE1ZXz4zWAbaBDQFynNVdRpQ73HyfSHMzBSL6Z:--",
+    "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx:--",
+    "2RJD1KnDRGEkvuFfAGrJ7PD28LRE9LRDjZznDywagzmr:--"
+   ]
+  }
+ },
+ "parsed": {
+  "dex": {
+   "version": 12,
+   "vaultBump": 94,
+   "decimals": 198,
+   "allowFreeze": 142,
+   "admin": "K71fJAtugZP1eTJP15ZU2bMWJjcDLfySkcLQDJYm4LD",
+   "quoteMint": "HZBErTHHkrfCAaNp9rR8VNUYc42X6AuwFuHsS1bWiwuD",
+   "vault": "CaHp6suKoDNR9Y4HAbhPFDXyq12rB2ywp2GT8K6sDKpC",
+   "feeVault": "CP1rEc3GHizACA8kW3ondM5YFs3F6hB4X9a7bxZydNT5",
+   "nextMarketId": "10792679658497887873n",
+   "nextPortfolioId": "17656948200831329172n",
+   "createFee": "1890760604043137593n",
+   "vaultBalance": "1563597217158507697n",
+   "totalCapital": "6462170360700511965n",
+   "totalInsurance": "15586620746514931042n",
+   "totalResidual": "12271955148301510169n",
+   "totalSurplus": "5879185015854885591n",
+   "totalRewards": "9266547552549871482n"
+  },
+  "market": {
+   "status": 183,
+   "statusName": "?183",
+   "marketId": "8248001392647910022n",
+   "dex": "E432UiYoCGdV54v1FWg8yVirzfHkhrDhTkfxNjyTyGM",
+   "oracleAuth": "GHzRRDpo2UTYy1MzZkdpaQPmLrCRUzjyBtZMBcZwVdmC",
+   "marketAdmin": "7qqM8vvtdzRdY5x55ukMfuqSpBn6bV6dRXaPqpQpT3qA",
+   "markPrice": "13619663242244180883n",
+   "lastOracleSlot": "10192678032443992204n",
+   "windDownSlot": "5694189806241891532n",
+   "exitWindow": "18199133307057559319n",
+   "maxStaleness": "6255708920065941721n",
+   "warmupSlots": "1814845677189582061n",
+   "lastRampSlot": "1814845677189582061n",
+   "imBps": "17699687416404568834n",
+   "mmBps": "7027858252913011840n",
+   "liqFeeBps": "3939727172080121352n",
+   "tradeFeeBps": "2327316279665329792n",
+   "maxMoveBps": "15792653525415551920n",
+   "maxInsDrawBps": "4737355355624989037n",
+   "maxOi": "3127552388341314647n",
+   "minMm": "11122766453135673305n",
+   "realizedPool": "2142204260082945828n",
+   "insurance": "14399529199900220542n",
+   "insFronted": "5749259728063707759n",
+   "maxFrontBps": "30772n",
+   "totalPosPnl": "8437328873900626270n",
+   "totalInsShares": "9164970742516905369n",
+   "oiLong": "17660630315999959157n",
+   "oiShort": "3747412343948217850n",
+   "rawBasisLong": "14633131066531191322n",
+   "rawBasisShort": "12045321088156260743n",
+   "adlLong": "1562108358445755911n",
+   "adlShort": "10196940985858557797n",
+   "kLong": "6267499052386627565n",
+   "kShort": "17141348716637122936n",
+   "resolvedNum": "5374227976675707141n",
+   "resolvedDen": "16873750594617207023n",
+   "activeLegs": "12946791919134852765n",
+   "rewardBps": "3103713264072926888n",
+   "rewardAccrued": "15033536514053898934n",
+   "rewardRecipient": "6XiCcPc4GY6vRuSxRDrp6i7gq1P1AZ2ZSnuCCB3Np8Hs",
+   "fundingCfg": "11262011739786948506n",
+   "premiumEwma": "1834302930991101470n",
+   "premiumE6": "-2777383087436286434n",
+   "funding": {
+    "baseIntE6": 44954,
+    "deadbandE6": 13895,
+    "maxFund8hBps": 46082,
+    "decaySlots": 40010
+   }
+  },
+  "adapter": {
+   "pdaBump": 98,
+   "feedType": 221,
+   "quoteFeedType": 163,
+   "flags": 99,
+   "admin": "bB6NnPpvpM3GgHF2E4TQEoAxu66qBh4Ez23BDtZfwaY",
+   "percolator": "8KXxyS8e2hWjG7PFnJtcqyPANcbPrXna3KciyJxio6ZQ",
+   "market": "7UthmnQZyXooRNibyRQQE4UVYHQZvweH2oiwLmqWmESc",
+   "feed": "7kaUDsoea4Ua61kkXnTiLT2M7ySUSdMUS4DKfqGMVMA9",
+   "feedOwner": "6beqWxKsY95yT6pVvjTVqUTnX74pwhVJVojXm5HXsskZ",
+   "feedId": "8a5c993fcb7cbd6460a4a4384a8ce20160e910315fcf51dc8840b2c2a7ac523d",
+   "maxFeedAge": "7158843981436149934n",
+   "maxConfBps": "13228875747801996317n",
+   "fundingBpsPerStep": "1738931858454300321n",
+   "hasQuote": true,
+   "quoteFeed": "BoDNrngnemuXowv687Xk1GLXgu9G6feYGyaN636nBvWx",
+   "quoteFeedOwner": "Dhr5MTQq3fUoX1kTDZXXdH782xDgg93kAP3cfzib7nLz",
+   "quoteFeedId": "396d24f0c9a47bae6e514c11e3bcc99d333c849f7b465a392bfb235f8b150d20",
+   "hybridAfterHours": false,
+   "ewmaAlphaBps": "4130177887033827495n",
+   "ewmaPrice": "17876815177817298419n",
+   "ewmaMaxDevBps": "14489762855475266666n",
+   "lastEwmaSlot": "8671922675106793309n"
+  },
+  "amm": {
+   "layout": "b8208ca",
+   "percolatorProgram": "9ATHC7yzARCt3bXDjqx2NC6CCxEs3agHCHyLFwzWuM65",
+   "status": 1292999692,
+   "seq": "7055928428051877770n",
+   "lastQuote": {
+    "execPrice": "9805685808212238162n",
+    "fillQty": "11867436581023451259n"
+   },
+   "owner": "7cu2BUrCVhSJ9jZ4h9Hk5nCSbu1xw529jHiqakRaJQUY",
+   "baseSpreadBps": "17539707459501517141n",
+   "reduceSpreadBps": "884496743062521679n",
+   "maxSkewBps": "17172281321867433315n",
+   "impactBps": "9645832875034643188n",
+   "confMultBps": "17352765371107487453n",
+   "maxUtilBps": "5136794407973219436n",
+   "crossBetaBps": "50806n",
+   "toxicFlowMaxBps": "41467n",
+   "basisSurchargeBps": "49670n",
+   "quadImpactBps": "7030n",
+   "volMultBps": "6623n",
+   "ewmaDecaySlots": "43513n",
+   "paused": true,
+   "allowedCount": 2,
+   "allowedMarkets": [
+    "10104760815943851625n",
+    "6695082311078310125n"
+   ],
+   "slots": [
+    {
+     "marketId": "10104760815943851625n",
+     "feedType": 56,
+     "pinFeedId": true,
+     "corrGroup": 145,
+     "maxInvQty": "6293135400194082784n",
+     "maxFillQty": "5349098898095028198n",
+     "maxFeedAge": "11296169409297428475n",
+     "maxConfBps": "6767653447956789825n",
+     "feedAccount": "SiZeRGWLctUBjR3cDyeRsHjVL2qxQZEskK2nU1AVCEA",
+     "feedOwner": "HSdRNb8AmLaQdFHtprohv7dKWvv9ep4gyMSTv4YyUTWK",
+     "feedId": "d471d67e36ab4d1695897a30c15544080804698236d5b5b1fbf3b3d8686c166c",
+     "lastFeedPrice": "17696873740599691604n",
+     "lastQuoteSlot": "16469449809256837786n",
+     "volEwmaBps": "1021933982n",
+     "flowEwmaBiased": "2205984213n",
+     "tradeFeeBps": "46961n",
+     "lastAmmInv": "17189090199176839203n",
+     "lastAmmSide": 165
+    },
+    {
+     "marketId": "6695082311078310125n",
+     "feedType": 38,
+     "pinFeedId": false,
+     "corrGroup": 117,
+     "maxInvQty": "1940036385962045711n",
+     "maxFillQty": "11155276377341197347n",
+     "maxFeedAge": "8622947839332127100n",
+     "maxConfBps": "1717910865833529758n",
+     "feedAccount": "B1NMMrMYcQ3VokyWKaQivGBRVh3ZTQkichxMbB3n7D4U",
+     "feedOwner": "GVQDeWfVQUS5ucT7gswjpswPTwY87nhMwTm7bsopCsYL",
+     "feedId": "4781d68d6b389045e47fc0ff3cccf5bfffdd1c65589a590fcff47e6fbefd7280",
+     "lastFeedPrice": "2159324500733648762n",
+     "lastQuoteSlot": "1758379612496900357n",
+     "volEwmaBps": "3724901465n",
+     "flowEwmaBiased": "2053724037n",
+     "tradeFeeBps": "2927n",
+     "lastAmmInv": "3006943949160785483n",
+     "lastAmmSide": 197
+    }
+   ]
+  },
+  "marketState": {
+   "key": "m",
+   "marketId": "8248001392647910022n",
+   "status": 183,
+   "markPrice": "13619663242244180883n",
+   "lastOracleSlot": "10192678032443992204n",
+   "maxStaleness": "6255708920065941721n",
+   "lastRampSlot": "1814845677189582061n",
+   "imBps": "17699687416404568834n",
+   "mmBps": "7027858252913011840n",
+   "liqFeeBps": "3939727172080121352n",
+   "maxMoveBps": "15792653525415551920n",
+   "minMm": "11122766453135673305n",
+   "maxFrontBps": "30772n",
+   "realizedPool": "2142204260082945828n",
+   "insurance": "14399529199900220542n",
+   "insFronted": "5749259728063707759n",
+   "totalPosPnl": "8437328873900626270n",
+   "oiLong": "17660630315999959157n",
+   "oiShort": "3747412343948217850n",
+   "rawBasisLong": "14633131066531191322n",
+   "rawBasisShort": "12045321088156260743n",
+   "adlLong": "1562108358445755911n",
+   "adlShort": "10196940985858557797n",
+   "kLong": "6267499052386627565n",
+   "kShort": "17141348716637122936n",
+   "deficitMode": 30
+  },
+  "kinds": [
+   "dex",
+   "market",
+   "adapterCfg",
+   "oracleAmmCtx",
+   "portfolio"
+  ]
+ }
+}

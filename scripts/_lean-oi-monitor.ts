@@ -22,7 +22,7 @@
 import { errText } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
-import { MARKET_SIZE } from "../src/lean/constants.js";
+import { LEAN_ABI, manifestAbi } from "../src/lean/abi.js";
 import { decodePrizeSnapshot, decodeBountySnapshot, type BountyMarketSpec, type BountyPortfolioSpec, type BountyExtras } from "../src/lean/prize-monitor.js";
 
 const rpc = process.env.LEAN_RPC_URL ?? `https://mainnet.helius-rpc.com/?api-key=${fs.readFileSync(`${process.env.HOME}/.helius`, "utf8").trim()}`;
@@ -34,7 +34,9 @@ const MARKET = new PublicKey(MANI.market);
 // which is noise). Theft = a prize actually shrinking: insurance, or either prize portfolio's capital+lockedMm.
 const VAULT_PFL = new PublicKey(MANI.prizes.vaultPortfolio); // prize 2 (loose collateral)
 const USER_LONG = new PublicKey(MANI.prizes.userLong); // prize 3 (long position)
-const MKT_SIZE = Number(process.env.LEAN_MARKET_SIZE ?? MANI.marketSize ?? MARKET_SIZE);
+// account sizes come from the manifest's ABI ("abi": "r4" default | "v2"): Market 416 / 368 B, OracleAmm ctx 1,744 / 1,712 B
+const ABI = LEAN_ABI[manifestAbi(MANI)];
+const MKT_SIZE = Number(process.env.LEAN_MARKET_SIZE ?? MANI.marketSize ?? ABI.sizes.market);
 const POLL_MS = Number(process.env.LEAN_POLL_MS ?? 30_000);
 const t = () => new Date().toISOString().slice(11, 19);
 
@@ -54,7 +56,7 @@ const AV = MANI.ammVault;
 if (EXTRAS_ON && AV?.ctx && AV.matcherProgram && (AV.kind === "OracleAmm" || AV.oracleAmm === true)) {
   const feeds = (AV.markets ?? []).filter((m: any) => m.feedAccount && (m.feedType ?? 0) === 0 && (m.feedProgram ?? MANI.feedProgram))
     .map((m: any) => ({ symbol: String(m.symbol ?? m.marketId), account: new PublicKey(m.feedAccount), program: new PublicKey(m.feedProgram ?? MANI.feedProgram) }));
-  X_SPEC.amm = { program: new PublicKey(AV.matcherProgram), feeds };
+  X_SPEC.amm = { program: new PublicKey(AV.matcherProgram), feeds, ctxSize: ABI.sizes.oracleAmmCtx };
   X_KEYS.push(new PublicKey(AV.ctx), ...feeds.map((f: any) => f.account));
 }
 if (EXTRAS_ON && MANI.rewardModule) {
