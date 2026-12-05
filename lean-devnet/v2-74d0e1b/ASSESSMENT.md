@@ -210,7 +210,17 @@ which names the r4 prize accounts) have to be re-pointed; that is program-repo w
 | `ewma_oracle.so` | `387778c9208b36104c9885489c03be2fac1537e763ae1ed88384d307b775e5df` | 22032 | yes |
 | `evil_matcher.so` (test only) | `6472f95e07ef38bbb9d61bd2acd2642f7ed8d7f98cb0edce7b7e70a919498b15` | 1584 | not pinned |
 
-Test suite: @@TESTS@@
+Test suite (the repo's own `scripts/build-and-test.sh`, unmodified, in that tree):
+
+- Step 1, `lake build` (full proof suite): completed, 143 jobs; `HygieneCheck` reports "3058 theorems under
+  `Percolator.Verify.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound]".
+- Step 2, all nine `.so`: same hashes as the table (built three times, identical each time).
+- Step 3, LiteSVM runner: **all 17 suites passed** (exit 0), including the S1(a) regressions (mode 0 on a solvent leg
+  -> 103, takeover keeps adl at ADL_ONE, `minMm == 0` -> 103) and the S2 reward / insurance split.
+- `cargo test --manifest-path svm-runner/Cargo.toml --release`: 42 passed, 0 failed.
+- One setup note: the first run of step 3 stopped because the runner reads `../lean-svm/build/noop.so`, which the
+  percolator script does not build. It comes from lean-svm's own build (`lake exe lean-svm build Examples.Noop
+  Examples.Noop.entrypoint -o build/noop.so`); after building it in the sibling clone the script ran clean.
 
 ## 4. Client impact (plan only; nothing ported)
 
