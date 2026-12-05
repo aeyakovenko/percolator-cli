@@ -131,14 +131,17 @@ which names the r4 prize accounts) have to be re-pointed; that is program-repo w
   not taken), plus the 160-slot cooldown. A *genuine* bankruptcy liquidated in mode 0 still pins insurance LPs with
   118 until the haircut side is healed or the market is empty. The heal is the same as today
   (`src/lean/adl-heal.ts`; the `Trade` rounding it relies on is unchanged).
-- What a deliberate pin costs now (from source, not reproduced): the attacker needs its own leg to reach
-  `loss > posPnl + freeCapital + lockedMm` with nobody taking it over first.
+- What a deliberate pin costs now (read from `settleFirewallLoss`, `syncLegMargins` and `computeMarginWithFloor`;
+  not reproduced on a cluster): the attacker needs its own leg to reach `loss > posPnl + freeCapital + lockedMm`
+  with nobody taking it over first. A loss is taken from posPnl, then free capital, then the leg's `lockedMm`;
+  `lockedMm` is only topped up from free capital; MM for any open leg is `max(requirement, minMm)`.
   - By price: on our params (IM 10%, MM 6%) the leg needs an adverse move of about 10% from an IM-margined entry
     while no mode-1 liquidator acts. If the attacker is its own counterparty the loss is its own gain, so the cost is
     fees plus waiting. **A working mode-1 takeover liquidator is now the defence against the pin.**
   - By rounding: a 1-unit leg still loses at least 1 atom per adverse-tick refresh (ceil), but it holds
     `lockedMm >= minMm`, so it takes about `minMm` refresh transactions. `minMm = 1` would make that 2 transactions;
-    `minMm = 1_000_000` ($1) makes it about 10^6. **Recommend `minMm >= 1_000_000`.**
+    `minMm = 1_000_000` ($1) makes it about 10^6, and the leg is open to a mode-1 takeover the whole time.
+    **Recommend `minMm >= 1_000_000`.**
 
 ### S2 4-bucket fee split
 
@@ -236,10 +239,10 @@ manifest's `commit`).
 | `constants.ts` | v2 sizes and `DexOff` / `MktOff` / `AdapterOff` / `AmmOff` tables next to the e3e534d ones; `IX` without 1, 3, 20; event tag 8; adapter / AMM op lists; vault size 264 if used |
 | `parsers.ts` | `accountKind` (size dispatch), `parseDex` (no feeVault / createFee / totalSurplus), `parseMarket` (no maxFrontBps / maxInsDrawBps / insFronted), `parseAdapterConfig`, `parseOracleAmmCtx` (plus a `"v2"` rev that quotes like 217e27a), `checkDexInvariants` (`V = C + I + R + F`) |
 | `instructions.ts` | `initDex` (6 accounts, 12 B); `createMarket` (5 accounts, new field order, `minMm > 0` guard, reward block required for fundingCfg); `packFundingCfg` guard (`irrec = tradeFee * rewardBps / 1e4`); on v2 refuse `updateCreateFee`, `transferMarketAdmin`, `burnMarketAdmin`, `rotateOracleAuth`, `sweepSurplus`, `adapterInitEwma`, `adapterPushEwmaMark`, `oracleAmmUpdate`, `oracleAmmBurnOwner`; account sizes used by `adapterInit` / `oracleAmmInit` callers |
-| `discover.ts` | `dataSize` filters for every changed size |
-| `liquidator.ts` | `simLiquidate`: drop the insFronted write-off, mode 0 only when `shortfall > 0`; `decideLiquidation`: solvent leg -> mode 1 takeover or skip (the mode-0 `solventPolicy` branch is dead on v2); `getProgramAccounts` filters |
+| `discover.ts` | `dataSize` filters for every changed size, and every pubkey `memcmp` offset taken from `MktOff` / `AmmOff` / `AdapterOff` (they all shift) |
+| `liquidator.ts` | `simLiquidate`: drop the insFronted write-off, mode 0 only when `shortfall > 0`; `decideLiquidation`: solvent leg -> mode 1 takeover or skip (the mode-0 `solventPolicy` branch is dead on v2). The `dust` skip in the takeover branch must go on v2: a skipped under-margined dust leg is exactly what runs on to bankruptcy and the pin (with `minMm` set, a dust leg carries at least `minMm` of margin, so taking it over is paid). Mode 1 requires the liquidator's leg to be flat or on the **same side** as the victim, so one liquidator portfolio cannot serve both sides of a market: use two (one per side) and net them afterwards. Market-field offsets used directly |
 | `bundle.ts` | drop `insFronted` / `maxFrontBps` reads |
-| `prize-monitor.ts` | sizes and offsets, 4-bucket invariant, no surplus |
+| `prize-monitor.ts` | sizes and direct `MktOff` offsets, 4-bucket invariant, no surplus |
 | `pyth-keeper.ts` | adapter cfg size and parse |
 | `events.ts` | drop `sweepSurplus`; liquidation shortfall meaning |
 | `adl-heal.ts` | math still valid (post-bankruptcy heal); comments only |
@@ -285,16 +288,20 @@ Recommended: **v2 on new program ids; the old programs stay deployed and untouch
    `lean-devnet/upgrade-proof/r5-fronting/`: heal the dust pin -> `WithdrawInsurance` (same transaction) -> close our
    own legs -> withdraw collateral. Legs that face third parties stay open with margin (BTC long 818, ETH short
    99999 on 2026-12-04).
-6. Keep the old oracle cranks running while anybody has open legs there. Never upgrade or close the old program ids
-   while third-party accounts hold funds. If the old markets are ever abandoned, stopping the cranks lets anyone run
-   `StartWindDown` -> `ForceClosePair` -> `ResolveMarket` -> `ClaimResolved` and withdraw.
+6. End state of the old deployment. Keep the old cranks running until an announced end date (they cost SOL every
+   day and our userCross margin stays locked meanwhile). After that date stop cranking; once the oracle is older than
+   `maxStaleness` anyone can run `StartWindDown`, then after `exitWindow` `ForceClosePair` for every pair,
+   `ClearDeadLeg` for raw basis left on a side whose OI is 0, `ResolveMarket`, `ClaimResolved`. We then withdraw the
+   remaining userCross margin; third parties can withdraw whenever they like because the old programs stay deployed.
+   Never upgrade or close the old program ids while third-party accounts hold funds.
 
 Open risk in step 5: the "unhealable" pin variant (exact integer raw / oi ratio; known from source only). If the heal
 planner reports `healable: false`, the only exit on the adminless e3e534d market is the empty-market bypass: stop
 cranking, wait `maxStaleness` (9000 slots, about 1 h), `StartWindDown`, wait `exitWindow`, `ForceClosePair` every
 pair, then `WithdrawInsurance` on the empty market. The adapter crank is permissionless, so someone could keep the
 oracle fresh to block that, paying for every crank indefinitely. There is no other escape without a program change
-on the old ABI. The 2026-12-04 mainnet dry run found both markets healable.
+on the old ABI. The 2026-12-04 mainnet dry run (`r5-fronting/6-mainnet-dry-2026-12-04.txt`) found both healable:
+BTC with 18 qty-1 closes, ETH with "open 2, then 2 qty-1 closes", each simulated together with `WithdrawInsurance`.
 
 Alternatives considered:
 
@@ -315,9 +322,13 @@ Alternatives considered:
 5. S1(a): mode 0 on a solvent under-margined leg -> 103; mode 1 takeover succeeds with adl unchanged; a real
    bankruptcy in mode 0 -> ADL with the insurance balance unchanged, `WithdrawInsurance` 118, heal, then the
    withdrawal succeeds.
-6. S2: funding-on markets accepted / rejected per the table in section 2, `UpdateOracle` keeps working on the
+6. Dust bleed (original bug 1): a 1-unit leg at the chosen `minMm` cannot be cheaply refreshed into a mode-0
+   bankruptcy; show the per-refresh loss, the takeover by the mode-1 keeper, and adl staying at ADL_ONE.
+7. Wind-down fallback on the pinned e3e534d mirror: stop the crank, `StartWindDown`, `ForceClosePair`, `ClearDeadLeg`,
+   then `WithdrawInsurance` on the empty market, `ResolveMarket`, `ClaimResolved`, everyone withdraws.
+8. S2: funding-on markets accepted / rejected per the table in section 2, `UpdateOracle` keeps working on the
    accepted one, and removed ops (core 1, 3, 20; adapter 2-4; AMM 1, 3) return 123.
-7. Reward epoch end to end (start, bid, settle, claim) with the bidder keeper; liquidator, crank and quote keepers
+9. Reward epoch end to end (start, bid, settle, claim) with the bidder keeper; liquidator, crank and quote keepers
    and the monitors running against the v2 manifest.
-8. Full exit from v2: close every position, withdraw all insurance and collateral, vault back to zero. This is the
+10. Full exit from v2: close every position, withdraw all insurance and collateral, vault back to zero. This is the
    no-strand proof for the new deployment.
