@@ -1,0 +1,33 @@
+v2 (4fcb8ac) devnet smoke — EXIT — program A43sWSo6ZaUiJr5ZemJPXhYnYqQ6qdE5aPSts3k57DHX dex DcdyuEc1g5uY5KS4Jh925HJ9QoCxatJBopTYi8PU33gX manifest lean-devnet/v2.2-4fcb8ac/manifest-v2-devnet.json
+
+[EXIT: close every position, withdraw all insurance and collateral]
+    tx exit.BTC.amm-close: ZEu4K57McgXEDDLB9BhSVCRCRGcE5m4gzLH2xHDLLDGedx1sW7CpWwVKKNxB83YNTgxsndC8N3yzGEoJbneJP4h
+    tx exit.TST.close: 2PZz42Fh3r3cug2yEmWyJJWn3rGHb6WzNbEJn5Xxav9sbRsknbCznKg5Knt3cz8e4HfD9p46FrohEuRoewdfVXN
+  OK   vaultPortfolio: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.vaultPortfolio: 4xMwv3CWtH6Z5tzVB6WZp6Dcezr241nGUVfihXCKyWxp7kzv94ZDr1UGN4Zdzwi9MSZfXNcpGRg1V8PYdqvpjPBA
+  OK   userCross: no open leg, no locked margin, capital $20.002809
+    tx exit.withdraw.userCross: tAzuAJ3omrYQGW5MVEFji8AWxm3pAjkKMdxB6dDBSNXZ2mWpJF6A6W1wtWRRpvb3NATY87nFKi1WwRmGHSyvT7V
+  OK   ammLp: no open leg, no locked margin, capital $19.993722
+    tx exit.withdraw.ammLp: 4n6zGdm8KkgzrkDkdy3W146oiW1VxHTuNxZJQph11Q1ntRUhK2XDukQUcJXnZv6s4w5M9N5tvDTFq5PKF98cANEh
+  OK   liquidator.long: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.liquidator.long: 2a58iswFnGcGycPhHaWkhJaY9RjBskX3Kw19PdQTEkM1tRznybVma6QX4GnPyEnitdeV7NDzcKZoanKSL68GovBQ
+  OK   liquidator.short: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.liquidator.short: hqXZyaj6H5CZPWPgDqHXC8iBNVi1fABnHqLXuudhbpwvFEMe9JFQgE9xjakcbKWmcP48DkFR5BgraNwrp78BpZj
+  OK   TST.maker: no open leg, no locked margin, capital $35.080000
+    tx exit.withdraw.TST.maker: 3bv91ZukcaXKDP4XBiaQi5VRS42FgNdMHiVVqtPhywTRr3TdFweyLAehgDfFEEdGzFTUGwToxinWNLHF45Breumk
+  OK   TST.victim: no open leg, no locked margin, capital $4.505500
+    tx exit.withdraw.TST.victim: 2pfrJhVkeY4fy3WEs45W6hpmXCoypyW8tB5GEi4P3kgrgiqzdvF4qKkvQ4rWLpsMiFuGiL1o767sDvjyBByHytRe
+  OK   FRT.winner: no open leg, no locked margin, capital $27.980000
+    tx exit.withdraw.FRT.winner: 24F1Rhyv3AhGKXcW6MsrGQ4wrvjBi7GG2abqvA3HijgM1mJuKKp9LAGh8YgoqZf33j8B3EbJNMn5DYy5fo414WvT
+  OK   FRT.loser: no open leg, no locked margin, capital $0.000000
+    tx exit.BTC.ins-withdraw: 42D9si9Nsrwds9RJzi48LuXa3uXcHNwVrApGFPM1YBYKGpjcj3M1AEnSyGr7Q2KJDYHCpaFy3M5bxbvGM9iZ47Jw
+    tx exit.ETH.ins-withdraw: nFNo8LDJ1NTx5vnwGpH5STGsp5TCwRhi8TvJ3EKQwMX5sjTjEcuJ3vvM9ybVQ9sgqwSxxM3QewiWFnD8nWCQn3R
+    tx exit.TST.claim-reward: 4cQfxd1PfupbCo2NBnbZ1BCz9rwWutM52ncsYEN8VTpFajz1yiwfqHksuFJqTMFyAP2MGSHobiuUdc45e3MAWpbd
+    tx exit.FRT.claim-reward: UMFaiZqYzkFvqjnCmAyUmVKqETR5Hth5WZpggwttrswsR5buPsJvSRmtkudt8byvkLqWbPT3X1GMKtkBWDH8dPb
+  OK   V == SPL == C + I + R + F @slot 529897309 V=$0.003469 SPL=$0.003469 C=$0.000000 I=$0.000000 R=$0.000001 S=$0.000000 Rew=$0.003468
+  OK   C == 0: every portfolio's collateral is withdrawn
+  OK   no open interest on any market, adl == ADL_ONE, insFronted == 0
+  OK   vault after the exit: $0.003469 = reward pots F 3468 (BTC/ETH: claimable only by the reward module, below its 1 USDC minimum batch) + LP-less test-market insurance 0 + insurance dust 0 + residual dust 1 atoms — nothing of ours is left behind
+    funder USDC: 1991.880000 -> 2199.522031 (+$207.642031 returned by the exit)
+
+V2-SMOKE EXIT: 13 ok, 0 failed

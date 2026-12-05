@@ -101,7 +101,10 @@ export interface BountyPortfolioSpec {
    *  by cents with every hunter fill, which is not news; a >= $1 move is. */
   mode: "collateral" | "amm";
 }
-export interface BountyMarketState { symbol: string; ok: boolean; insurance: bigint; status: string; mark: bigint; oiLong: bigint; oiShort: bigint; /** Market.rewardAccrued */ rewardAccrued: bigint }
+export interface BountyMarketState { symbol: string; ok: boolean; insurance: bigint; status: string; mark: bigint; oiLong: bigint; oiShort: bigint; /** Market.rewardAccrued */ rewardAccrued: bigint;
+  /** Market.insFronted (0 on a layout without it): insurance currently lent to winners — `insurance` is lower by this much until the
+   *  losers repay it (v2 @ 4fcb8ac: or until the market is resolved with it unpaid, then it is lost) */
+  insFronted: bigint }
 export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number }
 export interface BountySnapshot {
   markets: BountyMarketState[]; portfolios: BountyPortfolioState[]; problems: string[]; key: string; line: string;
@@ -168,13 +171,14 @@ export function decodeBountySnapshot(
   const problems: string[] = [];
   const ms: BountyMarketState[] = markets.map((spec, i) => {
     const a = accounts[i];
-    const st: BountyMarketState = { symbol: spec.symbol, ok: false, insurance: 0n, status: "MISSING", mark: 0n, oiLong: 0n, oiShort: 0n, rewardAccrued: 0n };
+    const st: BountyMarketState = { symbol: spec.symbol, ok: false, insurance: 0n, status: "MISSING", mark: 0n, oiLong: 0n, oiShort: 0n, rewardAccrued: 0n, insFronted: 0n };
     if (!a) { problems.push(`${spec.symbol} market: account not found`); return st; }
     const bad = validateAccount(a, programId, spec.marketSize ?? MARKET_SIZE, MAGIC.MARKET);
     if (bad) { problems.push(`${spec.symbol} market: ${bad}`); st.status = "INVALID"; return st; }
     const b = buf(a), O = mktOffFor(spec.marketSize ?? MARKET_SIZE);
     return { symbol: spec.symbol, ok: true, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
-      status: STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`, oiLong: b.readBigUInt64LE(O.oiLong), oiShort: b.readBigUInt64LE(O.oiShort), rewardAccrued: b.readBigUInt64LE(O.rewardAccrued) };
+      status: STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`, oiLong: b.readBigUInt64LE(O.oiLong), oiShort: b.readBigUInt64LE(O.oiShort), rewardAccrued: b.readBigUInt64LE(O.rewardAccrued),
+      insFronted: O.insFronted === undefined ? 0n : b.readBigUInt64LE(O.insFronted) };
   });
   const ps: BountyPortfolioState[] = portfolios.map((spec, i) => {
     const a = accounts[markets.length + i];
@@ -191,11 +195,12 @@ export function decodeBountySnapshot(
     }
     return { ...base, name: spec.name, posPnl, legs, value: spec.mode === "amm" ? base.value + posPnl : base.value };
   });
-  const mKey = (st: BountyMarketState) => (st.ok ? `${cents(st.insurance)}/${st.status}` : st.status);
+  // a front (insFronted > 0) is part of the key and of the line, so a drop of `ins` can be told from a theft; nothing is added while it is 0
+  const mKey = (st: BountyMarketState) => (st.ok ? `${cents(st.insurance)}${st.insFronted > 0n ? `+f${cents(st.insFronted)}` : ""}/${st.status}` : st.status);
   const pKey = (st: BountyPortfolioState, mode: string) => (st.state !== "ok" ? st.state : mode === "amm" ? (st.value / 1_000_000n).toString() : cents(st.value));
   const key = [...ms.map(mKey), ...ps.map((st, i) => pKey(st, portfolios[i].mode)), problems.join(";")].join("|");
   const line = [
-    ...ms.map((st) => (st.ok ? `${st.symbol} ins=$${usd(st.insurance)} status=${st.status} mark=$${usd(st.mark)} oi=${st.oiLong}/${st.oiShort}` : `${st.symbol} ${st.status}`)),
+    ...ms.map((st) => (st.ok ? `${st.symbol} ins=$${usd(st.insurance)}${st.insFronted > 0n ? ` fronted=$${usd(st.insFronted)}` : ""} status=${st.status} mark=$${usd(st.mark)} oi=${st.oiLong}/${st.oiShort}` : `${st.symbol} ${st.status}`)),
     ...ps.map((st) => `${st.name}=$${st.state === "ok" ? usd(st.value) : st.state.toUpperCase()}`),
   ].join(" | ");
   if (!nExtra) return { markets: ms, portfolios: ps, problems, key, line: line + alertSuffix(problems) };

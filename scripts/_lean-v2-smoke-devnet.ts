@@ -1,8 +1,8 @@
-/** DEVNET ONLY. Smoke test of a percolator-lean v2.1 (87290e9) deployment made by `scripts/lean-v2-deploy.ts --devnet`,
+/** DEVNET ONLY. Smoke test of a percolator-lean v2.2 (4fcb8ac) deployment made by `scripts/lean-v2-deploy.ts --devnet`,
  *  driven end to end through the dual-ABI client.
  *
  *    npx tsx scripts/_lean-v2-smoke-devnet.ts            phase RUN:
- *        0 programs == the 87290e9 build; DUAL-ABI read: the r4 (e3e534d) devnet mirror AND the v2 deployment are parsed
+ *        0 programs == the 4fcb8ac build; DUAL-ABI read: the r4 (e3e534d) devnet mirror AND the v2 deployment are parsed
  *          by the same client in the same process, each with its own conservation identity
  *        1 real-Pyth cranks through the v2 oracle adapter (312 B cfg)
  *        2 one AMM trade (v2 OracleAmm ctx, 1,712 B): 100% of the trade fee -> the market's rewardAccrued (F), the
@@ -13,10 +13,20 @@
  *        5 S1(a) on an operator-oracle test market: a SOLVENT under-margined leg — Liquidate mode 0 simulates 103; the
  *          keeper (scripts/_lean-liquidator.ts --live --once, per-side takeover portfolios from the manifest) takes it
  *          over in mode 1, adl stays ADL_ONE
+ *        6 BOUNDED INSURANCE FRONTING on an operator-oracle market created with maxFrontBps 10000 (123 B CreateMarket
+ *          form) and its own insurance LP:
+ *          A front + repay: winner refreshed before the loser -> paid from insurance (insFronted > 0, LP deposit /
+ *            withdraw simulate 119); the loser's refresh repays it in full, no ramp stamp
+ *          B front + bankrupt loser: the mark is walked past the loser's bankruptcy price, the winner is refreshed
+ *            (fronted), the loser is liquidated in mode 0 -> he repays what he has, the rest stays in insFronted
+ *            (NOT written off at 4fcb8ac), LP withdraw stays 119 even on the then EMPTY market
+ *          C the write-off: oracle left to go stale -> StartWindDown -> ResolveMarket zeroes insFronted -> the LP
+ *            withdraws less than was deposited
+ *          every step is predicted by the client's settlement simulation (src/lean/liquidator.ts) and compared
  *    npx tsx scripts/_lean-v2-smoke-devnet.ts --exit     phase EXIT: close every position, withdraw every insurance receipt
  *        and all collateral; what is left in the vault is exactly R + F (fee dust that belongs to the reward module)
  *
- *  Env: V2_MANIFEST (default lean-devnet/v2.1-87290e9/manifest-v2-devnet.json), R4_MIRROR_MANIFEST (default the r5 devnet
+ *  Env: V2_MANIFEST (default lean-devnet/v2.2-4fcb8ac/manifest-v2-devnet.json), R4_MIRROR_MANIFEST (default the r5 devnet
  *  mirror manifest), CAPTURE_FIXTURE=1 writes tests/lean/fixtures/v2-devnet.json (real v2 account bytes). */
 import { Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
@@ -27,6 +37,7 @@ import { fileURLToPath } from "url";
 import {
   LEAN_ABI, V2_CODE, ORACLE_AMM_CODE, assertDevnet, maskSecrets, writeSecretFile, manifestAbi, PORTFOLIO_SIZE, INS_RECEIPT_SIZE, ADL_ONE, SIDE, TRADE_MODE, IX, ADAPTER_IX, ORACLE_AMM_IX,
   createMarketV2, updateOracle, initPortfolio, depositCollateral, withdrawCollateral, depositInsurance, withdrawInsurance, trade, liquidate, claimReward, withLegRefresh, oracleAmmTradeFresh, realizeFlatLegs,
+  refreshLeg, clearDeadLeg, startWindDown, resolveMarket, STATUS, RAMP_FRONT_COOLDOWN,
   deriveDexVault, deriveOracleAuth, parseDex, parseMarket, parsePortfolio, parseOracleAmmCtx, parseAdapterConfig, parseInsReceipt, insWithdrawReadyAt, clampPush, checkDexInvariants,
   marketState, portfolioState, evaluatePortfolio, decideLiquidation, DEFAULT_LIQUIDATOR_POLICY, type VaultAccounts,
 } from "../src/lean/index.js";
@@ -36,9 +47,9 @@ import { TransactionInstruction as TxIx } from "@solana/web3.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXIT = process.argv.includes("--exit");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/v2.1-87290e9/manifest-v2-devnet.json`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/v2.2-4fcb8ac/manifest-v2-devnet.json`;
 const R4_PATH = process.env.R4_MIRROR_MANIFEST ?? `${REPO}/lean-devnet/upgrade-proof/r5-fronting/manifest-r5-devnet.json`;
-const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-v2.1-devnet`;
+const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-v2.2-devnet`;
 const mani = readManifest(MANI_PATH);
 if (manifestAbi(mani) !== "v2" || !String(mani.cluster).startsWith("devnet")) throw new Error(`${MANI_PATH} is not a devnet v2 manifest`);
 const rpcUrl = process.env.SOLANA_RPC_URL ?? `https://devnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
@@ -89,14 +100,152 @@ async function walk(mkt: PublicKey, target: bigint) {
   }
   throw new Error("walk: the mark did not reach the target");
 }
+async function waitSlotPast(target: bigint, why: string) {
+  for (let first = true; ; first = false) {
+    const cur = BigInt(await conn.getSlot("confirmed"));
+    if (cur > target) return;
+    if (first) say(`    waiting ${target - cur + 1n} slots (${why})`);
+    await sleep(Math.min(20_000, Number(target - cur) * 400 + 500));
+  }
+}
+/** the client's settlement simulation of a portfolio's (single) open leg on `mkt` at the next slot */
+async function predict(mkt: PublicKey, pflKey: PublicKey) {
+  const slot = BigInt(await conn.getSlot("confirmed")) + 1n;
+  const ms = new Map([[mkt.toBase58(), marketState(mkt, (await acct(conn, mkt))!)]]);
+  return evaluatePortfolio(portfolioState(pflKey, (await acct(conn, pflKey))!), ms, slot)[0];
+}
+
+/** [6] bounded insurance fronting: front + repay, front + bankrupt loser (unpaid front), resolve = write-off */
+async function fronting() {
+  say("\n[6 FRONTING (maxFrontBps 10000): front + repay | front + bankrupt loser -> unpaid front, LP gate 119 | resolve = write-off]");
+  const f: any = (smoke.frt ??= {});
+  const INS = 20_000_000n, Q = 1_000_000n, MP = { initPrice: 100_000_000n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000_000_000n, exitWindow: 10n, maxStaleness: 400n, minMm: 1_000_000n, rewardRecipient: O };
+  if (!f.market) {
+    const mKp = Keypair.generate(), rKp = Keypair.generate();
+    const cm = createMarketV2(P, { dex: DEX, market: mKp.publicKey, mint: MINT, oracleAuth: O, creator: O, params: { ...MP, maxFrontBps: 10_000n } });
+    const mkAcc = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mKp.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(V2.sizes.market), space: V2.sizes.market, programId: P });
+    ck.ok(cm.data.length === 123 && cm.data.readUInt16LE(121) === 10_000 && cm.data.readBigUInt64LE(113) === 0n, `createMarketV2 with maxFrontBps 10000 and funding off: ${cm.data.length} B, fundingCfg slot 0, maxFrontBps u16 @121`);
+    const over = Buffer.from(cm.data); over.writeUInt16LE(10_001, 121);
+    const rOver = await simulate(conn, O, [mkAcc, new TxIx({ programId: P, keys: cm.keys, data: over })]);
+    ck.ok(rOver.code === 103, `CreateMarket with maxFrontBps 10001: simulates ${rOver.name} (10000 is the maximum)`);
+    { let t = false; try { createMarketV2(P, { dex: DEX, market: mKp.publicKey, mint: MINT, oracleAuth: O, creator: O, params: { ...MP, maxFrontBps: 10_001n } }); } catch { t = true; } ck.ok(t, "client builder createMarketV2 refuses maxFrontBps 10001 before anything is sent"); }
+    await send("FRT.market", [mkAcc, cm], [mKp]);
+    await send("FRT.insurance", [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rKp.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(INS_RECEIPT_SIZE), space: INS_RECEIPT_SIZE, programId: P }),
+      depositInsurance(P, V, { market: mKp.publicKey, receipt: rKp.publicKey, lp: O, sourceToken: fTok, amount: INS })], [rKp]);
+    Object.assign(f, { market: mKp.publicKey.toBase58(), insReceipt: rKp.publicKey.toBase58(), insDeposited: INS.toString(), note: "operator-oracle fronting market (oracleAuth = rewardRecipient = funder), 123 B CreateMarket form, maxFrontBps 10000, maxStaleness 400" }); save();
+  }
+  const FRT = new PublicKey(f.market), RCPT = new PublicKey(f.insReceipt), loserKey = namedKey("smoke-loser");
+  { const m = await market(FRT); ck.ok(m.abi === "v2" && m.maxFrontBps === 10_000n && m.maxInsDrawBps === 0n, `FRT market ${FRT.toBase58()}: 368 B, maxFrontBps ${m.maxFrontBps} parsed from offset 6, insurance $${U(m.insurance)}, insFronted $${U(m.insFronted)}`); }
+  if (!f.winner) { f.winner = (await newPortfolio("FRT.winner", funder, 15_000_000n)).toBase58(); save(); }
+  if (!f.loser) { f.loser = (await newPortfolio("FRT.loser", loserKey, 11_000_000n)).toBase58(); save(); }
+  const W = new PublicKey(f.winner), L = new PublicKey(f.loser);
+  const eqOf = async (k: PublicKey) => { const p = await pfl(k); return p.capital + p.totalLockedMm; };
+  const gates = async (label: string) => {
+    const rc = parseInsReceipt((await acct(conn, RCPT))!), k2 = Keypair.generate();
+    const mk2 = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: k2.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(INS_RECEIPT_SIZE), space: INS_RECEIPT_SIZE, programId: P });
+    const [w, d, dn] = [await simulate(conn, O, [withdrawInsurance(P, V, { market: FRT, receipt: RCPT, lp: O, destToken: fTok, burnShares: rc.shares })]),
+      await simulate(conn, O, [mk2, depositInsurance(P, V, { market: FRT, receipt: k2.publicKey, lp: O, sourceToken: fTok, amount: 1_000_000n })]),
+      await simulate(conn, O, [mk2, depositInsurance(P, V, { market: FRT, receipt: k2.publicKey, lp: O, sourceToken: fTok, amount: 1_000_000n, donate: true })])];
+    ck.ok(w.code === 119 && d.code === 119, `${label}: WithdrawInsurance simulates ${w.name}, LP DepositInsurance simulates ${d.name} (119 nonzeroState while insFronted > 0); a donation simulates ${dn.name}`);
+    return { withdraw: w.name, deposit: d.name, donate: dn.name };
+  };
+  if (!f.opened) {
+    await walk(FRT, 100_000_000n);
+    await send("FRT.open", (await withLegRefresh(conn, [trade(P, { dex: DEX, market: FRT, longPortfolio: W, longOwner: O, shortPortfolio: L, shortOwner: loserKey.publicKey, mode: TRADE_MODE.OPEN, qty: Q })], { percolator: P })).instructions, [loserKey]);
+    f.opened = true; save();
+  }
+
+  // ---- A: front + repay
+  if (!f.roundA) {
+    const mW = await walk(FRT, 103_000_000n);
+    await waitSlotPast(mW.lastRampSlot + RAMP_FRONT_COOLDOWN, "RAMP_FRONT_COOLDOWN after the walk to $103");
+    const m0 = await market(FRT), w0 = await eqOf(W), pW = await predict(FRT, W);
+    const sigW = await send("FRT.A.refresh-winner", [refreshLeg(P, { dex: DEX, market: FRT, portfolio: W })]);
+    await sleep(1500);
+    const m1 = await market(FRT), w1 = await eqOf(W);
+    ck.ok(m1.insFronted > 0n && m1.insFronted === pW.refresh.fronted && m0.insurance - m1.insurance === m1.insFronted && w1 - w0 === m1.insFronted && m1.realizedPool === 0n && m1.totalPosPnl === 0n,
+      `A front: winner (long ${Q} from $100, mark $${U(m1.markPrice)}) refreshed BEFORE the loser: R_m 0 < P+ -> insurance fronts $${U(m1.insFronted)} (client predicted $${U(pW.refresh.fronted)}); insurance $${U(m0.insurance)} -> $${U(m1.insurance)}, insFronted $${U(m1.insFronted)}, winner capital +$${U(w1 - w0)}`);
+    const g = await gates("A while fronted");
+    await cons("A while fronted");
+    const pL = await predict(FRT, L);
+    const sigL = await send("FRT.A.refresh-loser", [refreshLeg(P, { dex: DEX, market: FRT, portfolio: L })]);
+    await sleep(1500);
+    const m2 = await market(FRT);
+    ck.ok(m2.insFronted === 0n && m2.insurance === m0.insurance && pL.refresh.repaid === m1.insFronted && m2.lastRampSlot === m1.lastRampSlot && pL.refresh.rampStamped === false && m2.deficitMode === 0,
+      `A repay: the loser's refresh repays $${U(m1.insFronted)} (client predicted $${U(pL.refresh.repaid)}): insFronted $${U(m2.insFronted)}, insurance back at $${U(m2.insurance)}, R_m $${U(m2.realizedPool)}; lastRampSlot unchanged (${m2.lastRampSlot}: a repay does not stamp the ramp at 4fcb8ac)`);
+    f.roundA = { mark: m1.markPrice.toString(), fronted: m1.insFronted.toString(), insuranceBefore: m0.insurance.toString(), insuranceWhileFronted: m1.insurance.toString(), insuranceAfterRepay: m2.insurance.toString(), gates: g, sigWinner: sigW, sigLoser: sigL }; save();
+  }
+
+  // ---- B: front + bankrupt loser
+  if (!f.roundB) {
+    const mW = await walk(FRT, 113_000_000n);
+    await waitSlotPast(mW.lastRampSlot + RAMP_FRONT_COOLDOWN, "RAMP_FRONT_COOLDOWN after the walk to $113");
+    const m0 = await market(FRT), w0 = await eqOf(W), l0 = await eqOf(L), pW = await predict(FRT, W), pL0 = await predict(FRT, L);
+    const rL = await simulate(conn, O, [refreshLeg(P, { dex: DEX, market: FRT, portfolio: L })]);
+    ck.ok(!pL0.refreshOk && pL0.liq.settle.badDebt > 0n && rL.code === 107, `B: at $${U(m0.markPrice)} the loser (capital $${U(l0)}) is BANKRUPT: client bad debt $${U(pL0.liq.settle.badDebt)}, RefreshLeg simulates ${rL.name}`);
+    const sigW = await send("FRT.B.refresh-winner", [refreshLeg(P, { dex: DEX, market: FRT, portfolio: W })]);
+    await sleep(1500);
+    const m1 = await market(FRT), w1 = await eqOf(W);
+    ck.ok(m1.insFronted > 0n && m1.insFronted === pW.refresh.fronted && m0.insurance - m1.insurance === m1.insFronted && w1 - w0 === m1.insFronted,
+      `B front: winner refreshed first -> insurance fronts $${U(m1.insFronted)} (client predicted $${U(pW.refresh.fronted)}); insurance $${U(m0.insurance)} -> $${U(m1.insurance)}, insFronted $${U(m1.insFronted)}`);
+    const pL = await predict(FRT, L), dec = decideLiquidation(pL, marketState(FRT, (await acct(conn, FRT))!), { ...DEFAULT_LIQUIDATOR_POLICY, takeover: true });
+    ck.ok(dec.action === "liquidate" && dec.mode === 0 && pL.liq.settle.writtenOff === 0n && pL.liq.settle.shortfall === pL.liq.settle.badDebt && pL.liq.settle.frontUnpaid === m1.insFronted - pL.liq.settle.repaid,
+      `client: ${dec.action} mode ${dec.mode} [${dec.reason}] — bad debt $${U(pL.liq.settle.badDebt)} = ADL shortfall (nothing written off at 4fcb8ac), repays $${U(pL.liq.settle.repaid)}, insFronted left unpaid $${U(pL.liq.settle.frontUnpaid)}`);
+    const t0 = await tokBal(fTok);
+    const sigQ = await send("FRT.B.liquidate-loser", [liquidate(P, V, { market: FRT, portfolio: L, liquidatorToken: fTok, mode: 0, reqQty: 0n })]);
+    await sleep(1500);
+    const m2 = await market(FRT), l2 = await eqOf(L), t1 = await tokBal(fTok);
+    ck.ok(m2.insFronted === pL.liq.settle.frontUnpaid && m2.insFronted > 0n && m2.insurance === m1.insurance + pL.liq.settle.repaid && l2 === 0n && m2.deficitMode === 1 && m2.lastRampSlot > m1.lastRampSlot && m2.oiLong === 0n && m2.oiShort === 0n && t1 - t0 === pL.liq.liqFee,
+      `B bankruptcy: Liquidate mode 0 took the loser's last $${U(l0)} (repaid $${U(m2.insurance - m1.insurance)} to insurance, liq fee $${U(t1 - t0)}): insFronted $${U(m1.insFronted)} -> $${U(m2.insFronted)} UNPAID (== client prediction), insurance $${U(m2.insurance)} of the $${U(m0.insurance)} before the front, deficitMode ${m2.deficitMode}, ramp stamped, oi ${m2.oiLong}/${m2.oiShort} (the winner's leg is ADL-closed), adl ${m2.adlLong}/${m2.adlShort}`);
+    if (process.env.CAPTURE_FIXTURE === "1") { // a real v2.2 market with an UNPAID front
+      const fp = `${REPO}/tests/lean/fixtures/v2-devnet.json`, fxj = JSON.parse(fs.readFileSync(fp, "utf8"));
+      fxj.accounts.marketFronted = (await acct(conn, FRT))!.toString("hex");
+      fxj.known.fronted = { market: FRT.toBase58(), insFronted: m2.insFronted.toString(), insurance: m2.insurance.toString(), insuranceDeposited: f.insDeposited, note: "operator-oracle smoke market right after the bankrupt loser's Liquidate mode 0" };
+      fs.writeFileSync(fp, JSON.stringify(fxj, null, 1) + "\n");
+      say("    captured accounts.marketFronted into tests/lean/fixtures/v2-devnet.json");
+    }
+    const g1 = await gates("B after the bankruptcy");
+    await cons("B after the bankruptcy");
+    const sigC = await send("FRT.B.clear-dead-leg", [clearDeadLeg(P, { dex: DEX, market: FRT, portfolio: W })]);
+    await sleep(1500);
+    const m3 = await market(FRT);
+    ck.ok(m3.rawBasisLong === 0n && m3.rawBasisShort === 0n && m3.activeLegs === 0n && m3.totalPosPnl === 0n && m3.insFronted === m2.insFronted && m3.status === STATUS.ACTIVE,
+      `ClearDeadLeg on the winner: market EMPTY (no OI, no raw basis, no legs, P+ 0), still ACTIVE with a fresh oracle — insFronted is still $${U(m3.insFronted)}, deficitMode ${m3.deficitMode}, adl ${m3.adlLong}/${m3.adlShort}`);
+    const g2 = await gates("B empty ACTIVE market, unpaid front");
+    f.roundB = { mark: m0.markPrice.toString(), fronted: m1.insFronted.toString(), loserCapital: l0.toString(), badDebt: pL.liq.settle.badDebt.toString(), repaid: (m2.insurance - m1.insurance).toString(), unpaid: m2.insFronted.toString(),
+      insuranceBefore: m0.insurance.toString(), insuranceAfter: m2.insurance.toString(), winnerGain: (w1 - w0).toString(), gatesAfterBankruptcy: g1, gatesEmptyMarket: g2, sigWinner: sigW, sigLiquidate: sigQ, sigClear: sigC }; save();
+  }
+
+  // ---- C: the write-off happens only at resolve
+  if (!f.resolved) {
+    const m0 = await market(FRT);
+    await waitSlotPast(m0.lastOracleSlot + m0.maxStaleness, "the operator oracle going stale (maxStaleness 400): StartWindDown is only possible on a stale oracle");
+    const sW = await send("FRT.C.start-wind-down", [startWindDown(P, { market: FRT, caller: O })]);
+    const mWd = await market(FRT);
+    const gW = mWd.insFronted > 0n ? await gates("C WINDDOWN, unpaid front") : null;
+    const sR = await send("FRT.C.resolve", [resolveMarket(P, { dex: DEX, market: FRT })]);
+    await sleep(1500);
+    const m1 = await market(FRT);
+    ck.ok(m1.status === STATUS.RESOLVED && m0.insFronted > 0n && m1.insFronted === 0n && m1.insurance === m0.insurance,
+      `C: StartWindDown + ResolveMarket: status RESOLVED, insFronted $${U(m0.insFronted)} -> $${U(m1.insFronted)} (zeroed by sweepResolvedDust — THIS is the write-off), insurance stays $${U(m1.insurance)}`);
+    const rc = parseInsReceipt((await acct(conn, RCPT))!), t0 = await tokBal(fTok);
+    const sI = await send("FRT.C.ins-withdraw", [withdrawInsurance(P, V, { market: FRT, receipt: RCPT, lp: O, destToken: fTok, burnShares: rc.shares })]);
+    await sleep(1500);
+    const t1 = await tokBal(fTok), dep = BigInt(f.insDeposited);
+    ck.ok(t1 - t0 === m1.insurance && dep - (t1 - t0) === m0.insFronted && (await market(FRT)).insurance === 0n,
+      `C: the insurance LP deposited $${U(dep)} and withdraws $${U(t1 - t0)}: LOSS $${U(dep - (t1 - t0))} == the unpaid front (the bankrupt loser's bad debt, paid out to the winner)`);
+    f.resolved = { unpaidAtResolve: m0.insFronted.toString(), lpDeposited: dep.toString(), lpWithdrew: (t1 - t0).toString(), lpLoss: (dep - (t1 - t0)).toString(), gatesWindDown: gW, sigWindDown: sW, sigResolve: sR, sigInsWithdraw: sI }; save();
+  }
+  await cons("after the fronting rounds");
+}
 
 async function run() {
   say("\n[0 programs, dual-ABI read]");
   for (const [name, id] of [["percolator", P], ["oracle_adapter", ADP], ["reward_module", RM], ["oracle_amm_matcher", AMM]] as const) {
     const h = await programCodeHash(conn, id, V2_CODE[name].len);
-    ck.ok(!!h && h.sha256 === V2_CODE[name].sha256 && h.restZero, `${name} ${id.toBase58()}: on-chain sha256 ${h?.sha256.slice(0, 16)}… == 87290e9 build`);
+    ck.ok(!!h && h.sha256 === V2_CODE[name].sha256 && h.restZero, `${name} ${id.toBase58()}: on-chain sha256 ${h?.sha256.slice(0, 16)}… == 4fcb8ac build`);
   }
-  ck.ok(ORACLE_AMM_CODE["87290e9"].sha256 === V2_CODE.oracle_amm_matcher.sha256, "client OracleAmm revision table knows the v2 matcher (87290e9)");
+  ck.ok(ORACLE_AMM_CODE["4fcb8ac"].sha256 === V2_CODE.oracle_amm_matcher.sha256, "client OracleAmm revision table knows the v2 matcher (4fcb8ac)");
   { // the r4 mirror on devnet (e3e534d programs, fronting markets) read by the SAME client, next to the v2 deployment
     const r4 = readManifest(R4_PATH), P4 = new PublicKey(r4.percolator), D4 = new PublicKey(r4.dex);
     ck.ok(manifestAbi(r4) === "r4", `r4 mirror manifest ${path.basename(R4_PATH)}: no abi stamp -> "r4"`);
@@ -152,11 +301,11 @@ async function run() {
   if (process.env.CAPTURE_FIXTURE === "1") { // real v2 account bytes + facts known independently of the client's offset table
     const [d, m, a, c, pT, vb] = [await acct(conn, DEX), await acct(conn, MKT("BTC")), await acct(conn, new PublicKey(mani.markets.BTC.adapterCfg)), await acct(conn, CTX), await acct(conn, taker), await tokBal(V.vault)];
     fs.writeFileSync(`${REPO}/tests/lean/fixtures/v2-devnet.json`, JSON.stringify({
-      source: `devnet ${P.toBase58()} (percolator-lean 87290e9), captured by scripts/_lean-v2-smoke-devnet.ts after one AMM trade`,
+      source: `devnet ${P.toBase58()} (percolator-lean 4fcb8ac), captured by scripts/_lean-v2-smoke-devnet.ts after one AMM trade`,
       accounts: { dex: d!.toString("hex"), market: m!.toString("hex"), adapterCfg: a!.toString("hex"), oracleAmmCtx: c!.toString("hex"), portfolio: pT!.toString("hex") },
       known: { dex: DEX.toBase58(), quoteMint: MINT.toBase58(), vault: V.vault.toBase58(), splVaultBalance: vb.toString(), market: MKT("BTC").toBase58(), marketId: mani.markets.BTC.marketId, oracleAuth: deriveOracleAuth(ADP, new PublicKey(mani.markets.BTC.adapterCfg))[0].toBase58(),
         rewAuth: mani.markets.BTC.rewAuth, percolator: P.toBase58(), pythFeed: mani.pythOracle.markets.BTC.priceFeedAccount, pythFeedId: mani.pythOracle.markets.BTC.feedId, marketIds: SYMS.map((s) => mani.markets[s].marketId),
-        takerQty: QTY.toString(), insuranceDeposited: "20000000", feeToInsurance: smoke.ammTrade.toInsurance, feeToReward: smoke.ammTrade.toReward, minMm: "1000000", fundingCfg: mani.fundingCfg.packed },
+        takerQty: QTY.toString(), insuranceDeposited: "20000000", feeToInsurance: smoke.ammTrade.toInsurance, feeToReward: smoke.ammTrade.toReward, minMm: "1000000", fundingCfg: mani.fundingCfg.packed, maxFrontBps: String(mani.fronting.maxFrontBps) },
     }, null, 1) + "\n");
     say("    captured tests/lean/fixtures/v2-devnet.json");
   }
@@ -198,7 +347,7 @@ async function run() {
     const mkAcc = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mk0.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(V2.sizes.market), space: V2.sizes.market, programId: P });
     const r0 = await simulate(conn, O, [mkAcc, new TxIx({ programId: P, keys: good.keys, data: bad })]);
     ck.ok(r0.code === 103, `CreateMarket with minMm = 0: simulates ${r0.name}`);
-    // 87290e9: tradeFeeBps > 0 needs a non-zero rewardRecipient — the 81 B form (no recipient) and a zero recipient both fail,
+    // 4fcb8ac: tradeFeeBps > 0 needs a non-zero rewardRecipient — the 81 B form (no recipient) and a zero recipient both fail,
     // the same data with tradeFeeBps = 0 is accepted (simulation only: nothing is created)
     ck.ok(good.data.length === 113, `createMarketV2 data with a recipient and funding off: ${good.data.length} B`);
     const short = Buffer.from(good.data.subarray(0, 81)), zeroRec = Buffer.from(good.data); zeroRec.fill(0, 81, 113);
@@ -264,9 +413,11 @@ async function run() {
     smoke.tst.liquidated = { sig: liqSig ?? null, victimCapitalLeft: (vP.capital + vP.totalLockedMm).toString() }; save();
   }
   await cons("after the takeover");
+  await fronting();
   { const d = parseDex((await acct(conn, DEX))!); const ms = [await market(MKT("BTC")), await market(MKT("ETH")), await market(TST)];
+    ms.push(await market(new PublicKey(smoke.frt.market)));
     const r = checkDexInvariants(d, await tokBal(V.vault), ms, []); const only = r.problems.filter((p) => !/Σ\(capital\+lockedMm\)/.test(p));
-    ck.ok(only.length === 0, `checkDexInvariants (v2: V = C + I + R + F, ΣI, ΣR, ΣF over all three markets)${only.length ? `: ${only.join("; ")}` : ""}`); }
+    ck.ok(only.length === 0, `checkDexInvariants (v2: V = C + I + R + F, ΣI, ΣR, ΣF over all four markets)${only.length ? `: ${only.join("; ")}` : ""}`); }
 }
 
 async function exit() {
@@ -298,6 +449,8 @@ async function exit() {
   // 3 realize flat legs, then withdraw every portfolio's capital
   const owners: [string, PublicKey, Keypair][] = [["vaultPortfolio", new PublicKey(mani.prizes.vaultPortfolio), funder], ["userCross", taker, funder], ["ammLp", LP, funder], ["liquidator.long", liqLong, liqKey], ["liquidator.short", liqShort, liqKey]];
   if (TST) { owners.push(["TST.maker", new PublicKey(smoke.tst.maker), funder]); if (victimKey && smoke.tst.victim) owners.push(["TST.victim", new PublicKey(smoke.tst.victim), victimKey]); }
+  const FRT = smoke.frt?.market ? new PublicKey(smoke.frt.market) : null;
+  if (FRT) { owners.push(["FRT.winner", new PublicKey(smoke.frt.winner), funder]); if (fs.existsSync(`${KEY_DIR}/smoke-loser.json`)) owners.push(["FRT.loser", new PublicKey(smoke.frt.loser), loadKp(`${KEY_DIR}/smoke-loser.json`)]); }
   for (let pass = 0; pass < 3; pass++) for (const [name, k] of owners) { const ixs = await realizeFlatLegs(conn, k, { percolator: P }); if (ixs.length) await send(`exit.realize.${name}${pass ? `-${pass}` : ""}`, ixs); }
   for (const [name, k, owner] of owners) {
     const p = await pfl(k);
@@ -310,7 +463,8 @@ async function exit() {
     if (rc.shares > 0n) { await cranker(s).crank(); await send(`exit.${s}.ins-withdraw`, [withdrawInsurance(P, V, { market: MKT(s), receipt: rk, lp: O, destToken: fTok, burnShares: rc.shares })]); }
   }
   if (TST) { const m = await market(TST); if (m.rewardAccrued > 0n) await send("exit.TST.claim-reward", [claimReward(P, V, { market: TST, rewardAuth: O, destToken: fTok })]); }
-  // At 87290e9 no trade fee reaches insurance, so a market WITHOUT any insurance LP (the test market) normally has
+  if (FRT) { const m = await market(FRT); if (m.rewardAccrued > 0n) await send("exit.FRT.claim-reward", [claimReward(P, V, { market: FRT, rewardAuth: O, destToken: fTok })]); }
+  // At 4fcb8ac no trade fee reaches insurance, so a market WITHOUT any insurance LP (the test market) normally has
   // insurance 0 here. Kept for the remaining source of LP-less insurance (realized-pool dust on a market without a
   // rewardRecipient): it has no owner until somebody becomes an LP (or the market is resolved).
   if (TST) {
@@ -331,11 +485,11 @@ async function exit() {
   }
   await sleep(2000);
   const d = parseDex((await acct(conn, DEX))!), spl = await tokBal(V.vault), b1 = await tokBal(fTok);
-  const ms = [await market(MKT("BTC")), await market(MKT("ETH")), ...(TST ? [await market(TST)] : [])];
+  const ms = [await market(MKT("BTC")), await market(MKT("ETH")), ...(TST ? [await market(TST)] : []), ...(FRT ? [await market(FRT)] : [])];
   const c = await conservation(conn, P, DEX);
   ck.ok(c.ok, `V == SPL == C + I + R + F ${c.line}`);
   ck.ok(d.totalCapital === 0n, `C == 0: every portfolio's collateral is withdrawn`);
-  ck.ok(ms.every((m) => m.oiLong === 0n && m.oiShort === 0n && m.rawBasisLong === 0n && m.rawBasisShort === 0n && m.adlLong === ADL_ONE && m.adlShort === ADL_ONE), "no open interest on any market, adl == ADL_ONE");
+  ck.ok(ms.every((m) => m.oiLong === 0n && m.oiShort === 0n && m.rawBasisLong === 0n && m.rawBasisShort === 0n && m.adlLong === ADL_ONE && m.adlShort === ADL_ONE && m.insFronted === 0n), "no open interest on any market, adl == ADL_ONE, insFronted == 0");
   const pot = ms.reduce((a, m) => a + m.rewardAccrued, 0n), insLeft = ms.reduce((a, m) => a + m.insurance, 0n), rLeft = ms.reduce((a, m) => a + m.realizedPool, 0n);
   const orphan = TST ? (await market(TST)).insurance : 0n;
   ck.ok(spl === pot + insLeft + rLeft && insLeft - orphan + rLeft <= 10n, `vault after the exit: $${U(spl)} = reward pots F ${pot} (BTC/ETH: claimable only by the reward module, below its 1 USDC minimum batch) + LP-less test-market insurance ${orphan} + insurance dust ${insLeft - orphan} + residual dust ${rLeft} atoms — nothing of ours is left behind`);
@@ -345,7 +499,7 @@ async function exit() {
 
 (async () => {
   await assertDevnet(conn);
-  say(`v2 (87290e9) devnet smoke — ${EXIT ? "EXIT" : "RUN"} — program ${P.toBase58()} dex ${DEX.toBase58()} manifest ${path.relative(REPO, MANI_PATH)}`);
+  say(`v2 (4fcb8ac) devnet smoke — ${EXIT ? "EXIT" : "RUN"} — program ${P.toBase58()} dex ${DEX.toBase58()} manifest ${path.relative(REPO, MANI_PATH)}`);
   if (EXIT) await exit(); else await run();
   say(`\nV2-SMOKE ${EXIT ? "EXIT" : "RUN"}: ${ck.pass} ok, ${ck.fails.length} failed`);
   process.exit(ck.fails.length ? 1 : 0);

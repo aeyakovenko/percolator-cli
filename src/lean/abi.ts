@@ -2,10 +2,13 @@
  * DUAL-ABI LAYOUT REGISTRY — the single place where the two live core ABIs differ.
  *
  *   "r4"  percolator-lean e3e534d (round-4 mainnet: Dex 208 B, Market 416 B, adapter cfg 352 B, OracleAmm ctx 1,744 B)
- *   "v2"  percolator-lean 87290e9 "v2.1" (S1(a) bankruptcy-only ADL, 4 buckets V = C + I + R + F, 100% of every trade fee
- *         -> the market's reward pot, compact ABI: 128 / 360 / 312 / 1,712 B). It REPLACES the 74d0e1b table (Market 368 B
- *         with a rewardBps field @304 and a reward / insurance fee split), which was never deployed to mainnet: the
- *         devnet 74d0e1b deployment (lean-devnet/v2-74d0e1b/) is no longer readable by this client.
+ *   "v2"  percolator-lean 4fcb8ac "v2.2" (S1(a) bankruptcy-only ADL, 4 buckets V = C + I + R + F, 100% of every trade fee
+ *         -> the market's reward pot, BOUNDED INSURANCE FRONTING re-added: Market.maxFrontBps u16 @6 + Market.insFronted
+ *         @360, CreateMarket 123 B form; compact ABI: 128 / 368 / 312 / 1,712 B). It REPLACES the 87290e9 "v2.1" table
+ *         (Market 360 B, no fronting) which itself replaced 74d0e1b; neither was ever deployed to mainnet. Their devnet
+ *         deployments (lean-devnet/v2-74d0e1b/, lean-devnet/v2.1-87290e9/) are history: a v2.1 Market (360 B) is no
+ *         longer readable by this client, and a 74d0e1b Market has the SAME size as a v2.2 one (368 B) but different
+ *         offsets — never point this client at the 74d0e1b devnet program.
  *
  * One entry per ABI in LEAN_ABI: account sizes, offset tables, capability flags. Parsers pick the entry from the ACCOUNT
  * SIZE (all changed sizes are disjoint), instruction builders take an explicit `abi`, manifests carry
@@ -13,34 +16,25 @@
  * The legacy exports of constants.ts (DexOff, MktOff, AdapterOff, AmmOff, DEX_SIZE, MARKET_SIZE, ...) ARE the r4 tables
  * and stay so: the historical scripts import them.
  *
- * >>> WHEN INSURANCE FRONTING IS RE-ADDED TO v2 (CreateMarket maxFrontBps / maxInsDrawBps, Market.insFronted, fronting in
- * >>> realizeWinnerPnl, write-off) — the places to touch. The list was derived by actually adding three fake fronting
- * >>> fields to the v2 table (Market 384 B): `tsc` stayed clean and all 232 pre-existing unit tests passed; only
- * >>> tests/lean/abi-v2.test.ts failed (8 tests: fixture bytes, shift assertions, createMarketV2 refusing).
- * >>>   LAYOUT (this file, LEAN_ABI.v2 — the only offset table):
- * >>>    1. `commit`, `sizes.market` (and any other size that moves), the `mkt` offsets (add maxFrontBps / maxInsDrawBps /
- * >>>       insFronted, shift the rest), `caps.fronting = true`;
- * >>>    2. V2_CODE below (every ELF changes: new sha256 / length), and the default V2_BUILD_DIR in scripts/lean-v2-deploy.ts.
- * >>>   INSTRUCTIONS (src/lean/instructions.ts):
- * >>>    3. MarketParamsV2 + createMarketV2() (the new fields in the data; it THROWS while caps.fronting is true and it
- * >>>       has not been updated) + marketParamsV2Problem() (the new 103 checks, e.g. maxFrontBps <= maxInsDrawBps).
- * >>>   MATCHER REVISION (the OracleAmm ELF changes with the Market layout, its quoting presumably does not):
- * >>>    4. the "87290e9" revision id: OracleAmmRev + ORACLE_AMM_CODE (constants.ts), ORACLE_AMM_REVS / oracleAmmRevIsE3 /
- * >>>       the `layout` label and the forced revision in parseOracleAmmCtx + oracleAmmQuote (parsers.ts), the
- * >>>       `layout` option of discoverOracleAmmCtxs (discover.ts), `matcherRev` written by the deploy script.
- * >>>   RUNBOOK / LIQUIDATOR:
- * >>>    5. scripts/lean-v2-deploy.ts: marketParams() (pass the knobs), the verify step, the header / DRY text;
- * >>>    6. src/lean/liquidator.ts needs NO change if upstream restores the e3e534d settlement (simRealizeWinner /
- * >>>       simSettleLeg are that code, driven by Market.maxFrontBps / insFronted which parse as 0 while the offsets are
- * >>>       absent) — diff settleAndRefreshLeg / realizeWinnerPnl / writeOffShortfall against e3e534d to confirm.
- * >>>   TESTS: tests/lean/abi-v2.test.ts (size / shift assertions), a re-captured tests/lean/fixtures/v2-devnet.json
- * >>>    (CAPTURE_FIXTURE=1 scripts/_lean-v2-smoke-devnet.ts on a fresh devnet deployment), the pinned code table in
- * >>>    tests/lean/oracle-amm.test.ts.
- * >>> Everything else (parsers, discover filters, prize monitor, pyth keeper, keeper scripts) reads sizes and offsets
- * >>> from this table. CAVEAT: parsers pick the layout from the ACCOUNT SIZE only — if a re-added layout ever has the
- * >>> size of an r4 account (e.g. Market back at 416 B) the two cannot be told apart and the parsers need an explicit
- * >>> `abi` argument. A v2 deployment made BEFORE the change stops being readable once the table moves (this already
- * >>> happened once: 74d0e1b -> 87290e9 moved Market 368 -> 360 B).
+ * v2.2 FRONTING, as read from Program.lean @ 4fcb8ac (it is NOT the e3e534d / r4 fronting):
+ *   - knob: ONE immutable per-market cap, Market.maxFrontBps (0..10000, CreateMarket data @121 u16, default 0 = off).
+ *     There is no maxInsDrawBps. availIns = min(I_m, max(0, floor((I_m + insFronted) * maxFrontBps / 1e4) - insFronted)).
+ *   - realizeWinnerPnl (:536-586): R_m >= P+ pays 1:1 from R_m; else, when the market is ACTIVE, adlLong == adlShort ==
+ *     ADL_ONE, maxFrontBps > 0 and not inside the 150-slot ramp cooldown, and R_m + availIns covers the WHOLE P+ (all
+ *     winners), the winner is paid min(posPnl, R_m) from R_m and the rest from insurance (I_m -= x, insFronted += x).
+ *   - creditMarketFromLoser (:494-505): a loser's payment repays insFronted into I_m FIRST, the remainder goes to R_m.
+ *   - NO write-off at bankruptcy: writeOffShortfall (:594-598) only latches deficitMode = 1 and returns the whole bad
+ *     debt as the ADL shortfall; insFronted keeps the unpaid front. lastRampSlot is stamped only on a bankruptcy
+ *     (shortfall > 0), not on a repay (caps.frontLoss = "atResolve"; r4 writes the front off at the bankruptcy and
+ *     stamps the ramp on every repay: "atBankruptcy").
+ *   - insFronted is zeroed only by sweepResolvedDust (:129-152) once the market is RESOLVED and totalPosPnl == 0.
+ *   - while insFronted > 0: DepositInsurance (LP form; a donation is allowed) and WithdrawInsurance fail 119
+ *     nonzeroState on ANY market status but RESOLVED-after-sweep, TombstoneMarket fails 119.
+ * Places that carry the revision: this table + V2_CODE, createMarketV2 / marketParamsV2Problem (instructions.ts), the
+ * "4fcb8ac" OracleAmm revision id (constants.ts / parsers.ts / discover.ts / deploy script), simSettleLeg
+ * (liquidator.ts, keyed on caps.frontLoss), scripts/lean-v2-deploy.ts, tests/lean/abi-v2.test.ts + its fixture.
+ * CAVEAT: parsers pick the layout from the ACCOUNT SIZE only — if a layout ever has the size of an r4 account (e.g.
+ * Market back at 416 B) the two cannot be told apart and the parsers need an explicit `abi` argument.
  */
 import { DEX_SIZE, MARKET_SIZE, ADAPTER_CFG_SIZE, ORACLE_AMM_CTX_SIZE, DexOff, MktOff, AdapterOff, AmmOff } from "./constants.js";
 
@@ -60,12 +54,13 @@ export interface MarketLayout {
   oiLong: number; oiShort: number; rawBasisLong: number; rawBasisShort: number; adlLong: number; adlShort: number; kLong: number; kShort: number;
   resolvedNum: number; resolvedDen: number; activeLegs: number; minMm: number; rewardAccrued: number; rewardRecipient: number;
   fundingCfg: number; premiumEwma: number;
-  /** r4 only: bps of the trade fee routed to the reward pot. v2 @ 87290e9 has no such field (100% of the fee goes to the
+  /** r4 only: bps of the trade fee routed to the reward pot. v2 has no such field (100% of the fee goes to the
    *  reward pot); parseMarket reports 10000 there. */
   rewardBps?: number;
   /** r4 only (ignored padding since e3e534d) */
   marketAdmin?: number;
-  /** FRONTING fields: present on r4, absent on v2 @ 87290e9 (to be re-added upstream). maxFrontBps is a u16, the others u64. */
+  /** FRONTING fields. r4: all three. v2 @ 4fcb8ac: maxFrontBps (u16 @6) and insFronted (u64 @360); maxInsDrawBps does not
+   *  exist there (parses as 0). */
   maxFrontBps?: number; maxInsDrawBps?: number; insFronted?: number;
 }
 export interface AdapterLayout {
@@ -88,8 +83,15 @@ export interface LeanAbiSpec {
   sizes: { dex: number; market: number; adapterCfg: number; oracleAmmCtx: number };
   dex: DexLayout; mkt: MarketLayout; adapter: AdapterLayout; amm: OracleAmmLayout;
   caps: {
-    /** insurance fronting exists (Market.maxFrontBps / insFronted, CreateMarket knobs, write-off against insurance) */
+    /** insurance fronting exists (Market.maxFrontBps / insFronted, CreateMarket knob) */
     fronting: boolean;
+    /** when a front that a bankrupt loser cannot repay stops being owed to insurance:
+     *  "atBankruptcy" (r4 e3e534d): the bad debt is written off against insFronted in the bankrupt settlement, only the
+     *    rest is the ADL shortfall; every settlement that lowers insFronted stamps lastRampSlot;
+     *  "atResolve" (v2 @ 4fcb8ac): nothing is written off — the whole bad debt is the ADL shortfall, insFronted keeps the
+     *    unpaid front (later losers of the market repay it ahead of R_m) until ResolveMarket / ClaimResolved zero it;
+     *    lastRampSlot is stamped only by a bankruptcy. While insFronted > 0 insurance LP deposits / withdrawals fail 119. */
+    frontLoss: "atBankruptcy" | "atResolve";
     /** Dex.totalSurplus bucket + SweepSurplus + feeVault + createFee (V = C + I + R + S + F); otherwise V = C + I + R + F */
     surplusBucket: boolean;
     /** Liquidate mode 0 requires shortfall > 0 (S1(a)): a SOLVENT under-margined leg can only be taken over (mode 1) */
@@ -97,10 +99,10 @@ export interface LeanAbiSpec {
     /** CreateMarket rejects minMm == 0 */
     minMmRequired: boolean;
     /** which slice of the trade fee the funding guard budgets: "nonRewardShare" (r4: tradeFeeBps - floor(tradeFeeBps *
-     *  rewardBps / 1e4)) or "fullFee" (v2 @ 87290e9: tradeFeeBps itself) — see fundingCfgProblem */
+     *  rewardBps / 1e4)) or "fullFee" (v2 @ 4fcb8ac: tradeFeeBps itself) — see fundingCfgProblem */
     fundingBudget: "nonRewardShare" | "fullFee";
     /** where creditTradeFee sends the trade fee: "rewardBps" (r4: floor(fee * Market.rewardBps / 1e4) -> rewardAccrued, the
-     *  rest -> insurance / surplus) or "allToReward" (v2 @ 87290e9: 100% -> rewardAccrued, insurance gets NO trade fee;
+     *  rest -> insurance / surplus) or "allToReward" (v2 @ 4fcb8ac: 100% -> rewardAccrued, insurance gets NO trade fee;
      *  CreateMarket requires a non-zero rewardRecipient whenever tradeFeeBps > 0) */
     feeRouting: "rewardBps" | "allToReward";
     /** error a dead / removed admin op fails with (r4: 102 unauthorized, v2: 123 invalidInstruction) */
@@ -114,22 +116,22 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
     abi: "r4", commit: "e3e534d",
     sizes: { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE },
     dex: DexOff, mkt: { ...MktOff, deficitMode: 5 }, adapter: AdapterOff, amm: AmmOff,
-    caps: { fronting: true, surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102 },
+    caps: { fronting: true, frontLoss: "atBankruptcy", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102 },
     removedOps: { core: [], adapter: [], oracleAmm: [] },
   },
   v2: {
-    abi: "v2", commit: "87290e9",
-    sizes: { dex: 128, market: 360, adapterCfg: 312, oracleAmmCtx: 1712 },
+    abi: "v2", commit: "4fcb8ac",
+    sizes: { dex: 128, market: 368, adapterCfg: 312, oracleAmmCtx: 1712 },
     dex: { // Layout.lean:108-124
       magic: 0, version: 4, vaultBump: 5, decimals: 6, allowFreeze: 7, quoteMint: 8, vaultPda: 40, nextMarketId: 72, nextPortfolioId: 80,
       vaultBalance: 88, totalCapital: 96, totalInsurance: 104, totalResidual: 112, totalRewards: 120,
     },
-    mkt: { // Layout.lean:128-170 — FRONTING: add maxFrontBps / maxInsDrawBps / insFronted here when upstream re-adds them
-      magic: 0, status: 4, deficitMode: 5, marketId: 8, dex: 16, oracleAuth: 48, markPrice: 80, lastOracleSlot: 88, windDownSlot: 96, exitWindow: 104,
+    mkt: { // Layout.lean:128-170 (MktOff @ 4fcb8ac): maxFrontBps is a u16 in the former pad bytes 6..7, insFronted is appended
+      magic: 0, status: 4, deficitMode: 5, maxFrontBps: 6, marketId: 8, dex: 16, oracleAuth: 48, markPrice: 80, lastOracleSlot: 88, windDownSlot: 96, exitWindow: 104,
       maxStaleness: 112, lastRampSlot: 120, imBps: 128, mmBps: 136, liqFeeBps: 144, tradeFeeBps: 152, maxMoveBps: 160, maxOi: 168, realizedPool: 176,
       insurance: 184, totalPosPnl: 192, totalInsShares: 200, oiLong: 208, oiShort: 216, rawBasisLong: 224, rawBasisShort: 232, adlLong: 240, adlShort: 248,
       kLong: 256, kShort: 264, resolvedNum: 272, resolvedDen: 280, activeLegs: 288, minMm: 296, rewardAccrued: 304, rewardRecipient: 312,
-      fundingCfg: 344, premiumEwma: 352,
+      fundingCfg: 344, premiumEwma: 352, insFronted: 360,
     },
     adapter: { // OracleAdapter.lean:68-89
       magic: 0, pdaBump: 4, feedType: 5, quoteFeedType: 6, flags: 7, percProg: 8, market: 40, feedAccount: 72, maxFeedAge: 104, maxConfBps: 112,
@@ -140,7 +142,7 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
       quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272, slotsBase: 304, slotStride: 176,
     },
-    caps: { fronting: false, surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123 },
+    caps: { fronting: true, frontLoss: "atResolve", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123 },
     removedOps: { core: [1, 3, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] }, // UpdateCreateFee, UpdateMarketAuth, SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
   },
 };
@@ -171,19 +173,20 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
   if (got !== want) throw new Error(`manifest says abi "${want}" but its dex account is ${dexSize} B (${got ? `abi "${got}"` : "no known ABI"})`);
   return LEAN_ABI[want];
 }
-/** v2 (87290e9) ELFs as built from source (sha256 == the constants upstream pins in Percolator/Verify/MainnetFacts.lean). */
+/** v2 (4fcb8ac) ELFs as built from source with lean-svm 03d9f4f (sha256 == the V2_*_ELF_SHA256 constants upstream pins in
+ *  Percolator/Verify/MainnetFacts.lean; lean-svm 8e4d3f1, which reproduced 87290e9, lacks the Verify modules 4fcb8ac imports). */
 export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_module" | "oracle_amm_matcher", { len: number; sha256: string }>> = {
-  percolator: { len: 100_536, sha256: "b259fb8ca9cc351aa3d643dc1a463f5bc5db8e7ee2597f0eacf70694ba587d2a" },
-  oracle_adapter: { len: 18_656, sha256: "c92e7b41b1a5d19576d001c5d51add6903114b381ec40c014624ddec0b69bd53" },
-  reward_module: { len: 21_856, sha256: "a3e99306d9138c2bb5a1a316f7eea51234195470d91bbd106431016e19cf046c" },
-  oracle_amm_matcher: { len: 23_672, sha256: "c5fd347caa6b355b0064530b42ec6816b23b654ce9c5eb0274d7e8c2aaaf607a" },
+  percolator: { len: 102_904, sha256: "38e545d5a4735aae410e2f481d866fff2824483d0fb35f1c77df17d69cc35096" },
+  oracle_adapter: { len: 18_656, sha256: "b5128cc9823e791c73f6991f05fa91d515f9b7b295544f7c9d0355ae4d1100de" },
+  reward_module: { len: 21_856, sha256: "31be16fdd2a0af4e4781b5518403440556ac83f45c47cc97762cab80b34b7e3d" },
+  oracle_amm_matcher: { len: 23_672, sha256: "98f73507a0fae358eb8676c8d4784cbcacdf2b34ebcec516df69b50e32a3cf77" },
 };
 
 /**
  * The on-chain funding guard (checkFundingCfg) as a client check; returns null when the program would accept, else why not.
  * The "irrecoverable" fee the budget is built from differs:
  *   r4 (e3e534d Program.lean:770-783): irrec = tradeFeeBps - floor(tradeFeeBps * rewardBps / 1e4)   (the NON-reward slice)
- *   v2 (87290e9 Program.lean:694-706): irrec = tradeFeeBps   (the whole fee: all of it leaves to the reward pot; rewardBps
+ *   v2 (4fcb8ac Program.lean:694-706): irrec = tradeFeeBps   (the whole fee: all of it leaves to the reward pot; rewardBps
  *                                      does not exist and is ignored here)
  * Both: irrec > 0, 1 <= maxFund8hBps <= 1000, decaySlots >= 1, baseIntE6 <= maxFund8hBps * 100, deadbandE6 <= 50000,
  * max(maxFund8hBps, maxMoveBps) * decaySlots <= irrec * 72000. fundingCfg == 0 (off) always passes.

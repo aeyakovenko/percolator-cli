@@ -29,7 +29,7 @@
  * each holding a leg on one market): the loser's payment goes to that market's insurance repayment / `realizedPool`
  * (`creditMarketFromLoser` :489-501), which is what `realizeWinnerPnl` pays winners from. With the winner first, and
  * R_m not yet covering the market's total `posPnl`:
- *   (a) `maxFrontBps == 0` (the round-4 mainnet markets, and EVERY v2 @ 87290e9 market: that layout has no fronting, parseMarket reports 0): the gain stays unrealized `posPnl` for this transaction, and the
+ *   (a) `maxFrontBps == 0` (the round-4 mainnet markets; a v2 market created without the knob): the gain stays unrealized `posPnl` for this transaction, and the
  *       actions' margin checks count `capital + totalLockedMm` only (`requirePortfolioIm` :349-352, WithdrawCollateral
  *       :1161-1164). At worst the action is cleanly rejected; a later RefreshLeg realizes the gain.
  *   (b) `maxFrontBps > 0`: the gain is FRONTED from insurance (`realizeFrontedPnl` :504-520 raises `insFronted`); the
@@ -40,6 +40,8 @@
  *       (OracleAmmMatcher.lean:908). So a winners-first bundle whose own action is a TradeWithMatcher on that market can
  *       revert, and any other action that lands leaves the market's AMM quoting paused for ~1 minute.
  *       Losers-first avoids both when `insFronted` was 0: the loser pays R_m first and the winner is paid from it, no front.
+ *       (v2 @ 4fcb8ac: a repay does NOT stamp `lastRampSlot` — only a bankruptcy does — so winners-first costs nothing
+ *       there beyond the insurance being lent for the length of the transaction; the line numbers above are e3e534d's.)
  * Use `order: "losers-first"` for such same-market bundles on a market with `maxFrontBps > 0`. The default stays
  * winners-first because its failure mode (a 107 revert of a solvent cross-margined portfolio) has no workaround.
  *

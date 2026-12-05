@@ -1,0 +1,9 @@
+--- oi monitor (--once) on lean-mainnet-r4.json
+22:36:18 [baseline] BTC ins=$1394.4 status=Active mark=$43367.220001 oi=3001/3001 | ETH ins=$1388.4 status=Active mark=$1331.426396 oi=0/0 | vaultPfl=$1388.4 | userCross=$1357.109939 | ammLp=$1428.500275 | amm=live spread=5/5bps | rewardPot=BTC:$0.33692,ETH:$0.091563
+--- liquidator (--dry --once) on lean-mainnet-r4.json
+2026-12-05T22:36:19.046Z liquidator DRY (nothing is sent) on mainnet: program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB dex 6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn markets BTC=4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp ETH=74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16
+2026-12-05T22:36:19.047Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-ae4f9d2a12b5dd01b/lean-mainnet-r4.json | fee payer DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa | fee ATA GVvAuZv9Cn8gxV9xUuTrGTYDJNV29mcJNogfeBrtyaCD (missing) | lock /tmp/lean-r4-readcheck.u1c0mI/liq.lock health /tmp/lean-r4-readcheck.u1c0mI/liq.health
+2026-12-05T22:36:19.047Z policy: solvent=above-dust dust<$1.000000 nearBankruptSteps=2 abi=r4 mode=0 (ADL close) refresh loss>=$0.250000 repay loss>=$0.010000 repayCooldown=750 slots | budget 0.10000 SOL/day (reserve 0.5 for liquidations, hard cap x3)
+2026-12-05T22:36:19.132Z discovery (legs): 9 portfolio(s) with a leg slot on BTC/ETH
+2026-12-05T22:36:19.213Z FAILED (simulation) REFRESH BTC 9vtoSv… long loss $5.453176 [loss] last refreshed 390468 slots ago: "AccountNotFound"
+2026-12-05T22:36:19.229Z stats: 1 ticks (0 failed) | portfolios scanned 9 (7 open legs) | at-risk 0 (skipped by policy 0, blocked 1) | refreshes 0 legs in 0 txs (1 failed, insFronted repaid $0.000000) | liquidations 0 (0 failed) | fees earned $0.000000 | SOL spent 0.000000 (balance 0.00000) | deferred by budget 0 | budget 0.10000 SOL/day ($7.10) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this kee

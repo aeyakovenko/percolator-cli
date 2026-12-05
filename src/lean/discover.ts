@@ -113,9 +113,9 @@ export const discoverPropAmmCtxs = (conn: Connection, matcherProgram: PublicKey,
  * retired 1,584 B layout instead (same "MRET" magic as the PropAMM ctx — only the exact size tells the three apart).
  * `owner` matches the ctx owner (a burned owner is the zero key and matches no filter).
  */
-export function discoverOracleAmmCtxs(conn: Connection, oracleAmmProgram: PublicKey, opts: { owner?: PublicKey; layout?: "b8208ca" | "3faf5b3" | "87290e9" } = {}) {
-  if (opts.layout === "87290e9") {   // v2 ABI: 1,712 B, no owner field (every ctx is ownerless)
-    if (opts.owner) throw new Error("discoverOracleAmmCtxs: a 87290e9 (v2) ctx has no owner field to filter on");
+export function discoverOracleAmmCtxs(conn: Connection, oracleAmmProgram: PublicKey, opts: { owner?: PublicKey; layout?: "b8208ca" | "3faf5b3" | "4fcb8ac" } = {}) {
+  if (opts.layout === "4fcb8ac") {   // v2 ABI: 1,712 B, no owner field (every ctx is ownerless)
+    if (opts.owner) throw new Error("discoverOracleAmmCtxs: a 4fcb8ac (v2) ctx has no owner field to filter on");
     return scan<OracleAmmCtx>(conn, oracleAmmProgram, LEAN_ABI.v2.sizes.oracleAmmCtx, MAGIC.MRET, [], parseOracleAmmCtx);
   }
   return scan<OracleAmmCtx>(conn, oracleAmmProgram, opts.layout === "3faf5b3" ? ORACLE_AMM_CTX_SIZE_V1 : ORACLE_AMM_CTX_SIZE, MAGIC.MRET,

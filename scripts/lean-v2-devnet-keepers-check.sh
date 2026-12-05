@@ -6,13 +6,13 @@
 # Usage: scripts/lean-v2-devnet-keepers-check.sh [manifest]          The Helius key is never printed.
 set -u
 cd "$(dirname "$0")/.."
-MANI="${1:-$PWD/lean-devnet/v2.1-87290e9/manifest-v2-devnet.json}"
+MANI="${1:-$PWD/lean-devnet/v2.2-4fcb8ac/manifest-v2-devnet.json}"
 { set +x; } 2>/dev/null
 key="$(tr -d ' \n\r' < "$HOME/.helius")"
 export LEAN_RPC_URL="https://devnet.helius-rpc.com/?api-key=${key}"
 unset key
 export LEAN_MANIFEST="$MANI" ORACLE_SOURCE=pyth
-KEYS="${V2_DEVNET_KEY_DIR:-$HOME/.config/solana/lean-v2.1-devnet}"
+KEYS="${V2_DEVNET_KEY_DIR:-$HOME/.config/solana/lean-v2.2-devnet}"
 TMP="$(mktemp -d /tmp/lean-v2-keepers.XXXXXX)"
 mask() { sed -E 's/api-key=[^ "&]*/api-key=***/g; s/Bearer [A-Za-z0-9._-]+/Bearer ***/g' | grep -v 'npm warn'; }
 abi="$(node -e 'process.stdout.write(String(require(process.argv[1]).abi ?? "r4"))' "$MANI")"
