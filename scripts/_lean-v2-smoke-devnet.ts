@@ -1,21 +1,22 @@
-/** DEVNET ONLY. Smoke test of a percolator-lean v2 (74d0e1b) deployment made by `scripts/lean-v2-deploy.ts --devnet`,
+/** DEVNET ONLY. Smoke test of a percolator-lean v2.1 (87290e9) deployment made by `scripts/lean-v2-deploy.ts --devnet`,
  *  driven end to end through the dual-ABI client.
  *
  *    npx tsx scripts/_lean-v2-smoke-devnet.ts            phase RUN:
- *        0 programs == the 74d0e1b build; DUAL-ABI read: the r4 (e3e534d) devnet mirror AND the v2 deployment are parsed
+ *        0 programs == the 87290e9 build; DUAL-ABI read: the r4 (e3e534d) devnet mirror AND the v2 deployment are parsed
  *          by the same client in the same process, each with its own conservation identity
  *        1 real-Pyth cranks through the v2 oracle adapter (312 B cfg)
- *        2 one AMM trade (v2 OracleAmm ctx, 1,712 B): the trade fee is split floor(fee x rewardBps / 1e4) -> rewardAccrued
- *          (F), rest -> the market's insurance (I); V == SPL == C + I + R + F
+ *        2 one AMM trade (v2 OracleAmm ctx, 1,712 B): 100% of the trade fee -> the market's rewardAccrued (F), the
+ *          market's insurance (I) does not move; V == SPL == C + I + R + F
  *        3 insurance: deposit into a fresh receipt on the market WITH open interest, wait the cooldown, withdraw it all
- *        4 removed ops answer 123; CreateMarket with minMm = 0 answers 103
+ *        4 removed ops answer 123; CreateMarket with minMm = 0 answers 103; CreateMarket with tradeFeeBps > 0 and NO
+ *          rewardRecipient answers 103 (the old 81 B form and a zero recipient)
  *        5 S1(a) on an operator-oracle test market: a SOLVENT under-margined leg — Liquidate mode 0 simulates 103; the
  *          keeper (scripts/_lean-liquidator.ts --live --once, per-side takeover portfolios from the manifest) takes it
  *          over in mode 1, adl stays ADL_ONE
  *    npx tsx scripts/_lean-v2-smoke-devnet.ts --exit     phase EXIT: close every position, withdraw every insurance receipt
  *        and all collateral; what is left in the vault is exactly R + F (fee dust that belongs to the reward module)
  *
- *  Env: V2_MANIFEST (default lean-devnet/v2-74d0e1b/manifest-v2-devnet.json), R4_MIRROR_MANIFEST (default the r5 devnet
+ *  Env: V2_MANIFEST (default lean-devnet/v2.1-87290e9/manifest-v2-devnet.json), R4_MIRROR_MANIFEST (default the r5 devnet
  *  mirror manifest), CAPTURE_FIXTURE=1 writes tests/lean/fixtures/v2-devnet.json (real v2 account bytes). */
 import { Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
@@ -35,9 +36,9 @@ import { TransactionInstruction as TxIx } from "@solana/web3.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXIT = process.argv.includes("--exit");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/v2-74d0e1b/manifest-v2-devnet.json`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/v2.1-87290e9/manifest-v2-devnet.json`;
 const R4_PATH = process.env.R4_MIRROR_MANIFEST ?? `${REPO}/lean-devnet/upgrade-proof/r5-fronting/manifest-r5-devnet.json`;
-const KEY_DIR = `${HOME}/.config/solana/lean-v2-devnet`;
+const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-v2.1-devnet`;
 const mani = readManifest(MANI_PATH);
 if (manifestAbi(mani) !== "v2" || !String(mani.cluster).startsWith("devnet")) throw new Error(`${MANI_PATH} is not a devnet v2 manifest`);
 const rpcUrl = process.env.SOLANA_RPC_URL ?? `https://devnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
@@ -93,9 +94,9 @@ async function run() {
   say("\n[0 programs, dual-ABI read]");
   for (const [name, id] of [["percolator", P], ["oracle_adapter", ADP], ["reward_module", RM], ["oracle_amm_matcher", AMM]] as const) {
     const h = await programCodeHash(conn, id, V2_CODE[name].len);
-    ck.ok(!!h && h.sha256 === V2_CODE[name].sha256 && h.restZero, `${name} ${id.toBase58()}: on-chain sha256 ${h?.sha256.slice(0, 16)}… == 74d0e1b build`);
+    ck.ok(!!h && h.sha256 === V2_CODE[name].sha256 && h.restZero, `${name} ${id.toBase58()}: on-chain sha256 ${h?.sha256.slice(0, 16)}… == 87290e9 build`);
   }
-  ck.ok(ORACLE_AMM_CODE["74d0e1b"].sha256 === V2_CODE.oracle_amm_matcher.sha256, "client OracleAmm revision table knows the v2 matcher (74d0e1b)");
+  ck.ok(ORACLE_AMM_CODE["87290e9"].sha256 === V2_CODE.oracle_amm_matcher.sha256, "client OracleAmm revision table knows the v2 matcher (87290e9)");
   { // the r4 mirror on devnet (e3e534d programs, fronting markets) read by the SAME client, next to the v2 deployment
     const r4 = readManifest(R4_PATH), P4 = new PublicKey(r4.percolator), D4 = new PublicKey(r4.dex);
     ck.ok(manifestAbi(r4) === "r4", `r4 mirror manifest ${path.basename(R4_PATH)}: no abi stamp -> "r4"`);
@@ -121,7 +122,7 @@ async function run() {
     if (r.sig) { smoke.signatures[`${s}.pyth-crank`] = r.sig; save(); }
   }
 
-  say("\n[2 AMM trade + S2 fee split]");
+  say("\n[2 AMM trade: 100% of the fee -> the reward pot]");
   const taker = new PublicKey(mani.prizes.userCross), QTY = 200n;
   if (!smoke.ammTrade) {
     const m0 = await market(MKT("BTC")), d0 = parseDex((await acct(conn, DEX))!);
@@ -135,10 +136,14 @@ async function run() {
     }
     await sleep(1500);
     const m1 = await market(MKT("BTC")), d1 = parseDex((await acct(conn, DEX))!);
-    const dI = m1.insurance - m0.insurance, dF = m1.rewardAccrued - m0.rewardAccrued, fee = dI + dF;
+    const dI = m1.insurance - m0.insurance, dF = m1.rewardAccrued - m0.rewardAccrued, fee = dF;
+    // the fee the program charges: ceil(notional x tradeFeeBps / 1e4) per side, from the fill event price is not needed —
+    // capital left the two portfolios' C bucket by exactly what entered F (conservation is checked right after)
+    const dC = d0.totalCapital - d1.totalCapital;
     ck.ok(m1.oiLong === m0.oiLong + QTY && m1.oiShort === m1.oiLong, `BTC: taker bought ${QTY} from the AMM LP (oi ${m0.oiLong} -> ${m1.oiLong}), ${sig.slice(0, 12)}…`);
-    ck.ok(fee > 0n && dF === (fee * m1.rewardBps) / 10_000n && dI === fee - dF, `fee split: trade fee ${fee} atoms = rewardAccrued +${dF} (floor(fee x ${m1.rewardBps} / 1e4)) + insurance +${dI}; nothing to the DEX`);
-    ck.ok(d1.totalRewards - d0.totalRewards === dF && d1.totalInsurance - d0.totalInsurance === dI, `Dex totals moved by the same amounts (F +${dF}, I +${dI})`);
+    ck.ok(fee > 0n && dI === 0n && m1.rewardBps === 10_000n, `fee routing: trade fee ${fee} atoms -> rewardAccrued +${dF} (100%); market insurance unchanged (${m0.insurance} -> ${m1.insurance}); nothing to the DEX`);
+    ck.ok(d1.totalRewards - d0.totalRewards === dF && d1.totalInsurance === d0.totalInsurance && dC === fee && d1.totalResidual === d0.totalResidual && d1.vaultBalance === d0.vaultBalance,
+      `Dex totals: F +${d1.totalRewards - d0.totalRewards}, I +${d1.totalInsurance - d0.totalInsurance}, C -${dC}, R +${d1.totalResidual - d0.totalResidual}, V unchanged (the fee moved C -> F only)`);
     smoke.ammTrade = { qty: QTY.toString(), fee: fee.toString(), toReward: dF.toString(), toInsurance: dI.toString(), sig };
     save();
   }
@@ -147,11 +152,11 @@ async function run() {
   if (process.env.CAPTURE_FIXTURE === "1") { // real v2 account bytes + facts known independently of the client's offset table
     const [d, m, a, c, pT, vb] = [await acct(conn, DEX), await acct(conn, MKT("BTC")), await acct(conn, new PublicKey(mani.markets.BTC.adapterCfg)), await acct(conn, CTX), await acct(conn, taker), await tokBal(V.vault)];
     fs.writeFileSync(`${REPO}/tests/lean/fixtures/v2-devnet.json`, JSON.stringify({
-      source: `devnet ${P.toBase58()} (percolator-lean 74d0e1b), captured by scripts/_lean-v2-smoke-devnet.ts after one AMM trade`,
+      source: `devnet ${P.toBase58()} (percolator-lean 87290e9), captured by scripts/_lean-v2-smoke-devnet.ts after one AMM trade`,
       accounts: { dex: d!.toString("hex"), market: m!.toString("hex"), adapterCfg: a!.toString("hex"), oracleAmmCtx: c!.toString("hex"), portfolio: pT!.toString("hex") },
       known: { dex: DEX.toBase58(), quoteMint: MINT.toBase58(), vault: V.vault.toBase58(), splVaultBalance: vb.toString(), market: MKT("BTC").toBase58(), marketId: mani.markets.BTC.marketId, oracleAuth: deriveOracleAuth(ADP, new PublicKey(mani.markets.BTC.adapterCfg))[0].toBase58(),
         rewAuth: mani.markets.BTC.rewAuth, percolator: P.toBase58(), pythFeed: mani.pythOracle.markets.BTC.priceFeedAccount, pythFeedId: mani.pythOracle.markets.BTC.feedId, marketIds: SYMS.map((s) => mani.markets[s].marketId),
-        takerQty: QTY.toString(), insuranceDeposited: "20000000", feeToInsurance: smoke.ammTrade.toInsurance, feeToReward: smoke.ammTrade.toReward, minMm: "1000000", rewardBps: "5000", fundingCfg: mani.fundingCfg.packed },
+        takerQty: QTY.toString(), insuranceDeposited: "20000000", feeToInsurance: smoke.ammTrade.toInsurance, feeToReward: smoke.ammTrade.toReward, minMm: "1000000", fundingCfg: mani.fundingCfg.packed },
     }, null, 1) + "\n");
     say("    captured tests/lean/fixtures/v2-devnet.json");
   }
@@ -175,7 +180,7 @@ async function run() {
   }
   await cons("after the insurance round trip");
 
-  say("\n[4 removed ops -> 123, minMm = 0 -> 103]");
+  say("\n[4 removed ops -> 123, minMm = 0 -> 103, tradeFeeBps > 0 without rewardRecipient -> 103]");
   {
     const dead: [string, TransactionInstruction][] = [
       [`core ${IX.UpdateCreateFee} UpdateCreateFee`, new TxIx({ programId: P, keys: [{ pubkey: DEX, isSigner: false, isWritable: true }, { pubkey: O, isSigner: true, isWritable: false }], data: Buffer.from([IX.UpdateCreateFee, 0, 0, 0, 0, 0, 0, 0, 0]) })],
@@ -188,11 +193,22 @@ async function run() {
     for (const [name, ix] of dead) { const r = await simulate(conn, O, [ix]); ck.ok(r.code === V2.caps.deadOpError, `${name}: simulates ${r.name} (removed on v2)`); }
     // minMm = 0: hand-built data (createMarketV2 refuses to build it)
     const mk0 = Keypair.generate(), good = createMarketV2(P, { dex: DEX, market: mk0.publicKey, mint: MINT, oracleAuth: O, creator: O,
-      params: { initPrice: 100_000_000n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000_000_000n, exitWindow: 10n, maxStaleness: 9000n, minMm: 1n } });
+      params: { initPrice: 100_000_000n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000_000_000n, exitWindow: 10n, maxStaleness: 9000n, minMm: 1n, rewardRecipient: O } });
     const bad = Buffer.from(good.data); bad.writeBigUInt64LE(0n, 73);
     const mkAcc = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mk0.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(V2.sizes.market), space: V2.sizes.market, programId: P });
     const r0 = await simulate(conn, O, [mkAcc, new TxIx({ programId: P, keys: good.keys, data: bad })]);
     ck.ok(r0.code === 103, `CreateMarket with minMm = 0: simulates ${r0.name}`);
+    // 87290e9: tradeFeeBps > 0 needs a non-zero rewardRecipient — the 81 B form (no recipient) and a zero recipient both fail,
+    // the same data with tradeFeeBps = 0 is accepted (simulation only: nothing is created)
+    ck.ok(good.data.length === 113, `createMarketV2 data with a recipient and funding off: ${good.data.length} B`);
+    const short = Buffer.from(good.data.subarray(0, 81)), zeroRec = Buffer.from(good.data); zeroRec.fill(0, 81, 113);
+    const free = Buffer.from(short); free.writeBigUInt64LE(0n, 33);
+    const sim = async (d: Buffer) => simulate(conn, O, [mkAcc, new TxIx({ programId: P, keys: good.keys, data: d })]);
+    const [rS, rZ, rF, rG] = [await sim(short), await sim(zeroRec), await sim(free), await sim(Buffer.from(good.data))];
+    ck.ok(rS.code === 103 && rZ.code === 103, `CreateMarket with tradeFeeBps 2 and no rewardRecipient: 81 B form simulates ${rS.name}, zero recipient simulates ${rZ.name}`);
+    ck.ok(rF.ok && rG.ok, `controls: the 81 B form with tradeFeeBps 0 simulates ${rF.name}, the 113 B form with a recipient simulates ${rG.name}`);
+    { let t = false; try { createMarketV2(P, { dex: DEX, market: mk0.publicKey, mint: MINT, oracleAuth: O, creator: O, params: { initPrice: 100_000_000n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1n, exitWindow: 10n, maxStaleness: 9000n, minMm: 1n } }); } catch { t = true; }
+      ck.ok(t, "client builder createMarketV2 refuses tradeFeeBps > 0 without a rewardRecipient before anything is sent"); }
     let threw = false; try { createMarketV2(P, { dex: DEX, market: mk0.publicKey, mint: MINT, oracleAuth: O, creator: O, params: { initPrice: 1n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1n, exitWindow: 10n, maxStaleness: 9000n, minMm: 0n } }); } catch { threw = true; }
     ck.ok(threw, "client builder createMarketV2 refuses minMm = 0 before anything is sent");
   }
@@ -202,8 +218,8 @@ async function run() {
     const mKp = Keypair.generate();
     await send("TST.market", [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mKp.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(V2.sizes.market), space: V2.sizes.market, programId: P }),
       createMarketV2(P, { dex: DEX, market: mKp.publicKey, mint: MINT, oracleAuth: O, creator: O,
-        params: { initPrice: 100_000_000n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000_000_000n, exitWindow: 10n, maxStaleness: 9000n, minMm: 1_000_000n, rewardBps: 5000n, rewardRecipient: O } })], [mKp]);
-    smoke.tst = { market: mKp.publicKey.toBase58(), note: "operator-oracle test market (oracleAuth = rewardRecipient = funder), 121 B CreateMarket form, funding off" }; save();
+        params: { initPrice: 100_000_000n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000_000_000n, exitWindow: 10n, maxStaleness: 9000n, minMm: 1_000_000n, rewardRecipient: O } })], [mKp]);
+    smoke.tst = { market: mKp.publicKey.toBase58(), note: "operator-oracle test market (oracleAuth = rewardRecipient = funder), 113 B CreateMarket form, funding off" }; save();
   }
   const TST = new PublicKey(smoke.tst.market);
   const victimKey = namedKey("smoke-victim");
@@ -294,12 +310,13 @@ async function exit() {
     if (rc.shares > 0n) { await cranker(s).crank(); await send(`exit.${s}.ins-withdraw`, [withdrawInsurance(P, V, { market: MKT(s), receipt: rk, lp: O, destToken: fTok, burnShares: rc.shares })]); }
   }
   if (TST) { const m = await market(TST); if (m.rewardAccrued > 0n) await send("exit.TST.claim-reward", [claimReward(P, V, { market: TST, rewardAuth: O, destToken: fTok })]); }
-  // S2: the insurance half of the fees of a market WITHOUT any insurance LP (the test market) has no owner: it stays in
-  // Market.insurance until somebody becomes an LP (or the market is resolved, when it is swept to the reward pot).
+  // At 87290e9 no trade fee reaches insurance, so a market WITHOUT any insurance LP (the test market) normally has
+  // insurance 0 here. Kept for the remaining source of LP-less insurance (realized-pool dust on a market without a
+  // rewardRecipient): it has no owner until somebody becomes an LP (or the market is resolved).
   if (TST) {
     const m = await market(TST);
     if (m.insurance > 0n && m.totalInsShares === 0n) {
-      smoke.exit ??= {}; smoke.exit.orphanInsurance = { market: "TST", atoms: m.insurance.toString(), note: "insurance share of the trade fees on a market with no insurance LP" }; save();
+      smoke.exit ??= {}; smoke.exit.orphanInsurance = { market: "TST", atoms: m.insurance.toString(), note: "insurance on a market with no insurance LP" }; save();
       const kp = Keypair.generate(), t0 = await tokBal(fTok);
       await send("exit.TST.ins-deposit", [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: kp.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(INS_RECEIPT_SIZE), space: INS_RECEIPT_SIZE, programId: P }),
         depositInsurance(P, V, { market: TST, receipt: kp.publicKey, lp: O, sourceToken: fTok, amount: 1_000_000n })], [kp]);
@@ -308,7 +325,7 @@ async function exit() {
       await send("exit.TST.ins-withdraw", [withdrawInsurance(P, V, { market: TST, receipt: kp.publicKey, lp: O, destToken: fTok, burnShares: rc.shares })]);
       await sleep(1500);
       const t1 = await tokBal(fTok), mA = await market(TST);
-      ck.note(`TST had $${U(m.insurance)} of fee income in insurance with NO insurance LP (orphan until an LP exists or the market resolves): a first LP deposit of $1 + full withdrawal moved wallet by ${t1 - t0} atoms, TST insurance now ${mA.insurance}`);
+      ck.note(`TST had $${U(m.insurance)} in insurance with NO insurance LP (orphan until an LP exists or the market resolves): a first LP deposit of $1 + full withdrawal moved wallet by ${t1 - t0} atoms, TST insurance now ${mA.insurance}`);
       smoke.exit.orphanInsurance.afterFirstLp = { walletDelta: (t1 - t0).toString(), insuranceLeft: mA.insurance.toString() }; save();
     }
   }
@@ -328,7 +345,7 @@ async function exit() {
 
 (async () => {
   await assertDevnet(conn);
-  say(`v2 (74d0e1b) devnet smoke — ${EXIT ? "EXIT" : "RUN"} — program ${P.toBase58()} dex ${DEX.toBase58()} manifest ${path.relative(REPO, MANI_PATH)}`);
+  say(`v2 (87290e9) devnet smoke — ${EXIT ? "EXIT" : "RUN"} — program ${P.toBase58()} dex ${DEX.toBase58()} manifest ${path.relative(REPO, MANI_PATH)}`);
   if (EXIT) await exit(); else await run();
   say(`\nV2-SMOKE ${EXIT ? "EXIT" : "RUN"}: ${ck.pass} ok, ${ck.fails.length} failed`);
   process.exit(ck.fails.length ? 1 : 0);

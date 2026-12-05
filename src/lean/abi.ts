@@ -2,7 +2,10 @@
  * DUAL-ABI LAYOUT REGISTRY — the single place where the two live core ABIs differ.
  *
  *   "r4"  percolator-lean e3e534d (round-4 mainnet: Dex 208 B, Market 416 B, adapter cfg 352 B, OracleAmm ctx 1,744 B)
- *   "v2"  percolator-lean 74d0e1b (S1(a) bankruptcy-only ADL, S2 4-bucket fee split, compact ABI: 128 / 368 / 312 / 1,712 B)
+ *   "v2"  percolator-lean 87290e9 "v2.1" (S1(a) bankruptcy-only ADL, 4 buckets V = C + I + R + F, 100% of every trade fee
+ *         -> the market's reward pot, compact ABI: 128 / 360 / 312 / 1,712 B). It REPLACES the 74d0e1b table (Market 368 B
+ *         with a rewardBps field @304 and a reward / insurance fee split), which was never deployed to mainnet: the
+ *         devnet 74d0e1b deployment (lean-devnet/v2-74d0e1b/) is no longer readable by this client.
  *
  * One entry per ABI in LEAN_ABI: account sizes, offset tables, capability flags. Parsers pick the entry from the ACCOUNT
  * SIZE (all changed sizes are disjoint), instruction builders take an explicit `abi`, manifests carry
@@ -22,7 +25,7 @@
  * >>>    3. MarketParamsV2 + createMarketV2() (the new fields in the data; it THROWS while caps.fronting is true and it
  * >>>       has not been updated) + marketParamsV2Problem() (the new 103 checks, e.g. maxFrontBps <= maxInsDrawBps).
  * >>>   MATCHER REVISION (the OracleAmm ELF changes with the Market layout, its quoting presumably does not):
- * >>>    4. the "74d0e1b" revision id: OracleAmmRev + ORACLE_AMM_CODE (constants.ts), ORACLE_AMM_REVS / oracleAmmRevIsE3 /
+ * >>>    4. the "87290e9" revision id: OracleAmmRev + ORACLE_AMM_CODE (constants.ts), ORACLE_AMM_REVS / oracleAmmRevIsE3 /
  * >>>       the `layout` label and the forced revision in parseOracleAmmCtx + oracleAmmQuote (parsers.ts), the
  * >>>       `layout` option of discoverOracleAmmCtxs (discover.ts), `matcherRev` written by the deploy script.
  * >>>   RUNBOOK / LIQUIDATOR:
@@ -36,7 +39,8 @@
  * >>> Everything else (parsers, discover filters, prize monitor, pyth keeper, keeper scripts) reads sizes and offsets
  * >>> from this table. CAVEAT: parsers pick the layout from the ACCOUNT SIZE only — if a re-added layout ever has the
  * >>> size of an r4 account (e.g. Market back at 416 B) the two cannot be told apart and the parsers need an explicit
- * >>> `abi` argument. A v2 deployment made BEFORE the change (devnet 74d0e1b) stops being readable once the table moves.
+ * >>> `abi` argument. A v2 deployment made BEFORE the change stops being readable once the table moves (this already
+ * >>> happened once: 74d0e1b -> 87290e9 moved Market 368 -> 360 B).
  */
 import { DEX_SIZE, MARKET_SIZE, ADAPTER_CFG_SIZE, ORACLE_AMM_CTX_SIZE, DexOff, MktOff, AdapterOff, AmmOff } from "./constants.js";
 
@@ -54,11 +58,14 @@ export interface MarketLayout {
   windDownSlot: number; exitWindow: number; maxStaleness: number; lastRampSlot: number; imBps: number; mmBps: number; liqFeeBps: number;
   tradeFeeBps: number; maxMoveBps: number; maxOi: number; realizedPool: number; insurance: number; totalPosPnl: number; totalInsShares: number;
   oiLong: number; oiShort: number; rawBasisLong: number; rawBasisShort: number; adlLong: number; adlShort: number; kLong: number; kShort: number;
-  resolvedNum: number; resolvedDen: number; activeLegs: number; minMm: number; rewardBps: number; rewardAccrued: number; rewardRecipient: number;
+  resolvedNum: number; resolvedDen: number; activeLegs: number; minMm: number; rewardAccrued: number; rewardRecipient: number;
   fundingCfg: number; premiumEwma: number;
+  /** r4 only: bps of the trade fee routed to the reward pot. v2 @ 87290e9 has no such field (100% of the fee goes to the
+   *  reward pot); parseMarket reports 10000 there. */
+  rewardBps?: number;
   /** r4 only (ignored padding since e3e534d) */
   marketAdmin?: number;
-  /** FRONTING fields: present on r4, absent on v2 @ 74d0e1b (to be re-added upstream). maxFrontBps is a u16, the others u64. */
+  /** FRONTING fields: present on r4, absent on v2 @ 87290e9 (to be re-added upstream). maxFrontBps is a u16, the others u64. */
   maxFrontBps?: number; maxInsDrawBps?: number; insFronted?: number;
 }
 export interface AdapterLayout {
@@ -90,8 +97,12 @@ export interface LeanAbiSpec {
     /** CreateMarket rejects minMm == 0 */
     minMmRequired: boolean;
     /** which slice of the trade fee the funding guard budgets: "nonRewardShare" (r4: tradeFeeBps - floor(tradeFeeBps *
-     *  rewardBps / 1e4)) or "rewardShare" (v2: floor(tradeFeeBps * rewardBps / 1e4)) — see fundingCfgProblem */
-    fundingBudget: "nonRewardShare" | "rewardShare";
+     *  rewardBps / 1e4)) or "fullFee" (v2 @ 87290e9: tradeFeeBps itself) — see fundingCfgProblem */
+    fundingBudget: "nonRewardShare" | "fullFee";
+    /** where creditTradeFee sends the trade fee: "rewardBps" (r4: floor(fee * Market.rewardBps / 1e4) -> rewardAccrued, the
+     *  rest -> insurance / surplus) or "allToReward" (v2 @ 87290e9: 100% -> rewardAccrued, insurance gets NO trade fee;
+     *  CreateMarket requires a non-zero rewardRecipient whenever tradeFeeBps > 0) */
+    feeRouting: "rewardBps" | "allToReward";
     /** error a dead / removed admin op fails with (r4: 102 unauthorized, v2: 123 invalidInstruction) */
     deadOpError: number;
   };
@@ -103,12 +114,12 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
     abi: "r4", commit: "e3e534d",
     sizes: { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE },
     dex: DexOff, mkt: { ...MktOff, deficitMode: 5 }, adapter: AdapterOff, amm: AmmOff,
-    caps: { fronting: true, surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", deadOpError: 102 },
+    caps: { fronting: true, surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102 },
     removedOps: { core: [], adapter: [], oracleAmm: [] },
   },
   v2: {
-    abi: "v2", commit: "74d0e1b",
-    sizes: { dex: 128, market: 368, adapterCfg: 312, oracleAmmCtx: 1712 },
+    abi: "v2", commit: "87290e9",
+    sizes: { dex: 128, market: 360, adapterCfg: 312, oracleAmmCtx: 1712 },
     dex: { // Layout.lean:108-124
       magic: 0, version: 4, vaultBump: 5, decimals: 6, allowFreeze: 7, quoteMint: 8, vaultPda: 40, nextMarketId: 72, nextPortfolioId: 80,
       vaultBalance: 88, totalCapital: 96, totalInsurance: 104, totalResidual: 112, totalRewards: 120,
@@ -117,8 +128,8 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       magic: 0, status: 4, deficitMode: 5, marketId: 8, dex: 16, oracleAuth: 48, markPrice: 80, lastOracleSlot: 88, windDownSlot: 96, exitWindow: 104,
       maxStaleness: 112, lastRampSlot: 120, imBps: 128, mmBps: 136, liqFeeBps: 144, tradeFeeBps: 152, maxMoveBps: 160, maxOi: 168, realizedPool: 176,
       insurance: 184, totalPosPnl: 192, totalInsShares: 200, oiLong: 208, oiShort: 216, rawBasisLong: 224, rawBasisShort: 232, adlLong: 240, adlShort: 248,
-      kLong: 256, kShort: 264, resolvedNum: 272, resolvedDen: 280, activeLegs: 288, minMm: 296, rewardBps: 304, rewardAccrued: 312, rewardRecipient: 320,
-      fundingCfg: 352, premiumEwma: 360,
+      kLong: 256, kShort: 264, resolvedNum: 272, resolvedDen: 280, activeLegs: 288, minMm: 296, rewardAccrued: 304, rewardRecipient: 312,
+      fundingCfg: 344, premiumEwma: 352,
     },
     adapter: { // OracleAdapter.lean:68-89
       magic: 0, pdaBump: 4, feedType: 5, quoteFeedType: 6, flags: 7, percProg: 8, market: 40, feedAccount: 72, maxFeedAge: 104, maxConfBps: 112,
@@ -129,7 +140,7 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
       quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272, slotsBase: 304, slotStride: 176,
     },
-    caps: { fronting: false, surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "rewardShare", deadOpError: 123 },
+    caps: { fronting: false, surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123 },
     removedOps: { core: [1, 3, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] }, // UpdateCreateFee, UpdateMarketAuth, SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
   },
 };
@@ -160,36 +171,37 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
   if (got !== want) throw new Error(`manifest says abi "${want}" but its dex account is ${dexSize} B (${got ? `abi "${got}"` : "no known ABI"})`);
   return LEAN_ABI[want];
 }
-/** v2 (74d0e1b) ELFs as built from source (sha256 == the constants upstream pins in Percolator/Verify/MainnetFacts.lean). */
+/** v2 (87290e9) ELFs as built from source (sha256 == the constants upstream pins in Percolator/Verify/MainnetFacts.lean). */
 export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_module" | "oracle_amm_matcher", { len: number; sha256: string }>> = {
-  percolator: { len: 100_608, sha256: "0cc3ddc029de71dea028f733ee95591cf7ce6360c94754adfc85d387443fd140" },
-  oracle_adapter: { len: 18_656, sha256: "35f113b5ccf7e35cdbf81426c3190a08e5c21789296db2e8a4dc0250883a32a8" },
-  reward_module: { len: 21_856, sha256: "cab282b0d02715d2c4770d4584af9ff95c7898d35ab9a9f596677a8eb229c888" },
-  oracle_amm_matcher: { len: 23_672, sha256: "98f73507a0fae358eb8676c8d4784cbcacdf2b34ebcec516df69b50e32a3cf77" },
+  percolator: { len: 100_536, sha256: "b259fb8ca9cc351aa3d643dc1a463f5bc5db8e7ee2597f0eacf70694ba587d2a" },
+  oracle_adapter: { len: 18_656, sha256: "c92e7b41b1a5d19576d001c5d51add6903114b381ec40c014624ddec0b69bd53" },
+  reward_module: { len: 21_856, sha256: "a3e99306d9138c2bb5a1a316f7eea51234195470d91bbd106431016e19cf046c" },
+  oracle_amm_matcher: { len: 23_672, sha256: "c5fd347caa6b355b0064530b42ec6816b23b654ce9c5eb0274d7e8c2aaaf607a" },
 };
 
 /**
  * The on-chain funding guard (checkFundingCfg) as a client check; returns null when the program would accept, else why not.
  * The "irrecoverable" fee the budget is built from differs:
  *   r4 (e3e534d Program.lean:770-783): irrec = tradeFeeBps - floor(tradeFeeBps * rewardBps / 1e4)   (the NON-reward slice)
- *   v2 (74d0e1b Program.lean:693-707): irrec = floor(tradeFeeBps * rewardBps / 1e4)                 (the reward slice)
+ *   v2 (87290e9 Program.lean:694-706): irrec = tradeFeeBps   (the whole fee: all of it leaves to the reward pot; rewardBps
+ *                                      does not exist and is ignored here)
  * Both: irrec > 0, 1 <= maxFund8hBps <= 1000, decaySlots >= 1, baseIntE6 <= maxFund8hBps * 100, deadbandE6 <= 50000,
  * max(maxFund8hBps, maxMoveBps) * decaySlots <= irrec * 72000. fundingCfg == 0 (off) always passes.
- * (So tradeFee 2 / rewardBps 10000 / decay 1440 — the live r4 markets, grandfathered from before the guard — is
- *  REJECTED by e3e534d and ACCEPTED by v2; rewardBps 0 is the other way round.)
+ * (So tradeFee 2 / maxMove 100 / decay 1440 — the live r4 markets' funding, grandfathered there from before the guard
+ *  because their rewardBps is 10000 — is REJECTED by e3e534d and ACCEPTED by v2 exactly at the boundary: 100 * 1440 =
+ *  144000 = 2 * 72000.)
  */
-export function fundingCfgProblem(abi: LeanAbi, p: { fundingCfg: bigint; tradeFeeBps: bigint; maxMoveBps: bigint; rewardBps: bigint }): string | null {
+export function fundingCfgProblem(abi: LeanAbi, p: { fundingCfg: bigint; tradeFeeBps: bigint; maxMoveBps: bigint; rewardBps?: bigint }): string | null {
   const c = p.fundingCfg;
   if (c === 0n) return null;
   const baseInt = c & 0xffffn, deadband = (c >> 16n) & 0xffffn, maxFund = (c >> 32n) & 0xffffn, decay = (c >> 48n) & 0xffffn;
-  const rewShare = (p.tradeFeeBps * p.rewardBps) / 10_000n;
-  const v2 = LEAN_ABI[abi].caps.fundingBudget === "rewardShare";
-  const irrec = v2 ? rewShare : p.tradeFeeBps > rewShare ? p.tradeFeeBps - rewShare : 0n;
+  const v2 = LEAN_ABI[abi].caps.fundingBudget === "fullFee";
+  const rewShare = (p.tradeFeeBps * (p.rewardBps ?? 0n)) / 10_000n;
+  const irrec = v2 ? p.tradeFeeBps : p.tradeFeeBps > rewShare ? p.tradeFeeBps - rewShare : 0n;
   const budget = irrec * 72_000n;
   if (v2 && p.tradeFeeBps > 1000n) return "tradeFeeBps > 1000";
-  if (v2 && p.rewardBps > 10_000n) return "rewardBps > 10000";
   if (v2 && p.maxMoveBps > 1500n) return "maxMoveBps > 1500";
-  if (irrec === 0n) return v2 ? `irrecoverable fee floor(tradeFeeBps ${p.tradeFeeBps} * rewardBps ${p.rewardBps} / 1e4) is 0` : `irrecoverable fee tradeFeeBps ${p.tradeFeeBps} - reward share ${rewShare} is 0`;
+  if (irrec === 0n) return v2 ? "built-in funding needs tradeFeeBps > 0" : `irrecoverable fee tradeFeeBps ${p.tradeFeeBps} - reward share ${rewShare} is 0`;
   if (maxFund < 1n || maxFund > 1000n) return "maxFund8hBps must be 1..1000";
   if (decay < 1n) return "decaySlots must be >= 1";
   if (baseInt > maxFund * 100n) return "baseIntE6 > maxFund8hBps * 100";
@@ -198,4 +210,4 @@ export function fundingCfgProblem(abi: LeanAbi, p: { fundingCfg: bigint; tradeFe
   if (p.maxMoveBps * decay > budget) return `maxMoveBps ${p.maxMoveBps} * decaySlots ${decay} = ${p.maxMoveBps * decay} > budget ${budget} (irrecoverable fee ${irrec} bps * 72000)`;
   return null;
 }
-export const v2FundingCfgProblem = (p: { fundingCfg: bigint; tradeFeeBps: bigint; maxMoveBps: bigint; rewardBps: bigint }) => fundingCfgProblem("v2", p);
+export const v2FundingCfgProblem = (p: { fundingCfg: bigint; tradeFeeBps: bigint; maxMoveBps: bigint }) => fundingCfgProblem("v2", p);

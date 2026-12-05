@@ -51,7 +51,7 @@ function portfolio(name: string, a: RawAccount | null, programId: PublicKey, pro
   return { state: "ok", capital, lockedMm, value: capital + lockedMm };
 }
 
-/** Market offsets for an EXPECTED market size: the ABI table when the size is a known ABI's (416 = r4, 368 = v2), else the
+/** Market offsets for an EXPECTED market size: the ABI table when the size is a known ABI's (416 = r4, 360 = v2), else the
  *  r4 table (the 400-byte round-3 layout shares the offsets read here). Pass `marketSize: LEAN_ABI[abi].sizes.market`
  *  (and `ctxSize: LEAN_ABI[abi].sizes.oracleAmmCtx`) to watch a v2 deployment. */
 const mktOffFor = (marketSize: number) => { const a = abiOfSize("market", marketSize); return a ? LEAN_ABI[a].mkt : MktOff; };

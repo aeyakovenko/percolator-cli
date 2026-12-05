@@ -145,7 +145,7 @@ export function createMarket(p: PublicKey, a: {
   ], d);
 }
 
-// ================================================================= v2 ABI (74d0e1b) core builders
+// ================================================================= v2 ABI (87290e9) core builders
 // Only InitDex and CreateMarket changed their accounts / data; every other core op (4..19, 21..23) and the satellite
 // Init / Crank / Quote instructions are byte-identical on both ABIs (the ACCOUNTS they are given differ in size, which
 // is the caller's createAccount). Ops 1, 3, 20 (core), 2..4 (adapter), 1 / 3 (OracleAmm) do not exist on v2: see
@@ -176,25 +176,26 @@ export function initDexV2(p: PublicKey, a: {
   return ix(p, [w(a.dex), w(a.admin, true), r(a.mint), w(vault), r(a.tokenProgram ?? TOKEN_PROGRAM_ID), r(a.systemProgram ?? SYSTEM_PROGRAM_ID)], d);
 }
 
-/** CreateMarket parameters of the v2 ABI. No fronting knobs at 74d0e1b (FRONTING: add maxFrontBps / maxInsDrawBps here
- *  and in createMarketV2 when upstream re-adds them). */
+/** CreateMarket parameters of the v2 ABI. No fronting knobs at 87290e9 (FRONTING: add maxFrontBps / maxInsDrawBps here
+ *  and in createMarketV2 when upstream re-adds them). No rewardBps either: 100% of every trade fee goes to the market's
+ *  reward pot (Market.rewardAccrued, claimable only by rewardRecipient); insurance receives NO trade fee. */
 export interface MarketParamsV2 {
   initPrice: bigint; imBps: bigint; mmBps: bigint; liqFeeBps: bigint; tradeFeeBps: bigint; maxMoveBps: bigint; maxOi: bigint;
   exitWindow: bigint; maxStaleness: bigint;
   /** MANDATORY > 0 on v2 (E6 quote atoms): the per-leg maintenance-margin floor. Use >= 1_000_000 ($1). */
   minMm: bigint;
-  /** bps of every trade fee routed to this market's rewardAccrued (F); the rest goes to this market's insurance (I). */
-  rewardBps?: bigint;
+  /** the only key that may claim this market's reward pot (the reward-module auth PDA). MANDATORY non-zero whenever
+   *  tradeFeeBps > 0 (the fees would be stranded otherwise); optional at tradeFeeBps 0 (stored when given). Immutable. */
   rewardRecipient?: PublicKey;
-  /** packed built-in funding (0 / omitted = off); v2 guard: see v2FundingCfgProblem */
+  /** packed built-in funding (0 / omitted = off); needs tradeFeeBps > 0; v2 guard: see v2FundingCfgProblem */
   fundingCfg?: bigint;
 }
+const zeroKey = (k: PublicKey | undefined) => !k || k.equals(PublicKey.default);
 /** Why the v2 program would reject these CreateMarket parameters with 103, or null (pure port of handleCreateMarket's checks). */
 export function marketParamsV2Problem(m: MarketParamsV2): string | null {
-  const rewardBps = m.rewardBps ?? 0n, funding = m.fundingCfg ?? 0n;
+  const funding = m.fundingCfg ?? 0n;
   if (m.minMm <= 0n) return "minMm must be > 0 on v2";
-  if (rewardBps > BPS_DEN) return "rewardBps > 10000";
-  if (rewardBps > 0n && (!m.rewardRecipient || m.rewardRecipient.equals(PublicKey.default))) return "rewardBps > 0 needs a non-zero rewardRecipient";
+  if (m.tradeFeeBps > 0n && zeroKey(m.rewardRecipient)) return "tradeFeeBps > 0 needs a non-zero rewardRecipient (100% of the trade fee goes to its reward pot)";
   if (m.initPrice <= 0n || m.initPrice > MAX_PRICE) return "initPrice out of range";
   if (m.exitWindow < MIN_EXIT_WINDOW || m.exitWindow > 216_000n) return `exitWindow must be in ${MIN_EXIT_WINDOW}..216000`;
   if (m.maxStaleness < 1n || m.maxStaleness > 9_000n) return "maxStaleness must be in 1..9000";
@@ -205,29 +206,29 @@ export function marketParamsV2Problem(m: MarketParamsV2): string | null {
   if (k5 + liqAtP5 > m.mmBps) return `5-slot move + liquidation fee (${k5} + ${liqAtP5} bps) exceeds mmBps ${m.mmBps}`;
   if (m.mmBps + m.maxMoveBps > m.imBps) return "mmBps + maxMoveBps > imBps";
   if (m.tradeFeeBps > 1000n || m.maxOi <= 0n || m.maxOi > MAX_OI) return "tradeFeeBps > 1000 or maxOi out of range";
-  return v2FundingCfgProblem({ fundingCfg: funding, tradeFeeBps: m.tradeFeeBps, maxMoveBps: m.maxMoveBps, rewardBps });
+  return v2FundingCfgProblem({ fundingCfg: funding, tradeFeeBps: m.tradeFeeBps, maxMoveBps: m.maxMoveBps });
 }
-/** v2 op 2 CreateMarket (Program.lean handleCreateMarket): `market` = fresh 368 B account owned by the program. No create
- *  fee, no market admin. Accounts (5): dex(W), market(W), mint, oracleAuth, creator(S).
+/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ 87290e9): `market` = fresh 360 B account owned by the program.
+ *  No create fee, no market admin. Accounts (5): dex(W), market(W), mint, oracleAuth, creator(S).
  *  Data: [2, initPrice@1, imBps@9, mmBps@17, liqFeeBps@25, tradeFeeBps@33, maxMoveBps@41, maxOi@49, exitWindow@57,
- *  maxStaleness@65, minMm@73] = 81 B; + rewardBps@81, rewardRecipient@89 = 121 B; + fundingCfg@121 = 129 B (the 40-byte
- *  reward block must be present to set fundingCfg). Throws where the program would return 103 (marketParamsV2Problem). */
+ *  maxStaleness@65, minMm@73] = 81 B; + rewardRecipient@81 = 113 B; + fundingCfg@113 = 121 B (the 32-byte recipient must
+ *  be present to set fundingCfg — and funding needs tradeFeeBps > 0, which needs a non-zero recipient anyway).
+ *  Throws where the program would return 103 (marketParamsV2Problem). */
 export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: PublicKey; mint: PublicKey; oracleAuth: PublicKey; creator: PublicKey; params: MarketParamsV2 }) {
   const m = a.params, fn = "createMarketV2";
   if (LEAN_ABI.v2.caps.fronting) throw new Error(`${fn}: the v2 layout table says fronting is on — add the fronting fields to this builder first`);
+  if ((m as { rewardBps?: unknown }).rewardBps !== undefined) throw new Error(`${fn}: rewardBps does not exist on v2 @ ${LEAN_ABI.v2.commit} (100% of the trade fee goes to the reward pot) — remove it`);
   for (const k of ["initPrice", "imBps", "mmBps", "liqFeeBps", "tradeFeeBps", "maxMoveBps", "maxOi", "exitWindow", "maxStaleness", "minMm"] as const) reqU64(fn, k, m[k]);
-  const rewardBps = reqU64(fn, "rewardBps", m.rewardBps ?? 0n), funding = reqU64(fn, "fundingCfg", m.fundingCfg ?? 0n);
+  const funding = reqU64(fn, "fundingCfg", m.fundingCfg ?? 0n);
   const prob = marketParamsV2Problem(m);
   if (prob) throw new RangeError(`${fn}: ${prob} (the program would fail 103 invalidParams)`);
   reqDistinct(fn, [["dex", a.dex], ["market", a.market], ["mint", a.mint], ["oracleAuth", a.oracleAuth]]);
-  const d = data(funding !== 0n ? 129 : rewardBps > 0n ? 121 : 81, IX.CreateMarket);
+  const hasRecipient = !zeroKey(m.rewardRecipient);
+  const d = data(funding !== 0n ? 121 : hasRecipient ? 113 : 81, IX.CreateMarket);
   [m.initPrice, m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness, m.minMm]
     .forEach((v, i) => d.writeBigUInt64LE(v, 1 + 8 * i));
-  if (d.length >= 121) {
-    d.writeBigUInt64LE(rewardBps, 81);
-    if (rewardBps > 0n) m.rewardRecipient!.toBuffer().copy(d, 89);
-  }
-  if (d.length >= 129) d.writeBigUInt64LE(funding, 121);
+  if (hasRecipient) m.rewardRecipient!.toBuffer().copy(d, 81);
+  if (d.length >= 121) d.writeBigUInt64LE(funding, 113);
   return ix(p, [w(a.dex), w(a.market), r(a.mint), r(a.oracleAuth), r(a.creator, true)], d);
 }
 

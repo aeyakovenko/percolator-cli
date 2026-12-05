@@ -34,7 +34,7 @@ const MARKET = new PublicKey(MANI.market);
 // which is noise). Theft = a prize actually shrinking: insurance, or either prize portfolio's capital+lockedMm.
 const VAULT_PFL = new PublicKey(MANI.prizes.vaultPortfolio); // prize 2 (loose collateral)
 const USER_LONG = new PublicKey(MANI.prizes.userLong); // prize 3 (long position)
-// account sizes come from the manifest's ABI ("abi": "r4" default | "v2"): Market 416 / 368 B, OracleAmm ctx 1,744 / 1,712 B
+// account sizes come from the manifest's ABI ("abi": "r4" default | "v2"): Market 416 / 360 B, OracleAmm ctx 1,744 / 1,712 B
 const ABI = LEAN_ABI[manifestAbi(MANI)];
 const MKT_SIZE = Number(process.env.LEAN_MARKET_SIZE ?? MANI.marketSize ?? ABI.sizes.market);
 const POLL_MS = Number(process.env.LEAN_POLL_MS ?? 30_000);

@@ -73,8 +73,9 @@ export function parseDex(b: Buffer): Dex {
 
 // ---------------------------------------------------------------- Market
 export interface Market {
-  /** which core ABI this account belongs to (from its size). Fields the layout lacks parse as 0 / null: on v2 @ 74d0e1b
-   *  that is marketAdmin and the FRONTING fields maxFrontBps / maxInsDrawBps / insFronted. */
+  /** which core ABI this account belongs to (from its size). Fields the layout lacks parse as 0 / null: on v2 @ 87290e9
+   *  that is marketAdmin and the FRONTING fields maxFrontBps / maxInsDrawBps / insFronted. EXCEPTION: rewardBps, which v2
+   *  @ 87290e9 no longer stores because 100% of every trade fee goes to the reward pot — it is reported as 10000 there. */
   abi: LeanAbi;
   /** 1 iff unfronted bad debt latched the order-independent deficit escrow */
   deficitMode: number;
@@ -120,7 +121,7 @@ export function parseMarket(b: Buffer): Market {
     oiLong: u64(b, O.oiLong), oiShort: u64(b, O.oiShort), rawBasisLong: u64(b, O.rawBasisLong), rawBasisShort: u64(b, O.rawBasisShort),
     adlLong: u64(b, O.adlLong), adlShort: u64(b, O.adlShort), kLong: u64(b, O.kLong), kShort: u64(b, O.kShort),
     resolvedNum: u64(b, O.resolvedNum), resolvedDen: u64(b, O.resolvedDen), activeLegs: u64(b, O.activeLegs),
-    rewardBps: u64(b, O.rewardBps), rewardAccrued: u64(b, O.rewardAccrued), rewardRecipient: pk(b, O.rewardRecipient),
+    rewardBps: O.rewardBps === undefined ? 10_000n : u64(b, O.rewardBps), rewardAccrued: u64(b, O.rewardAccrued), rewardRecipient: pk(b, O.rewardRecipient),
     fundingCfg: u64(b, O.fundingCfg), premiumEwma: u64(b, O.premiumEwma), premiumE6: u64(b, O.premiumEwma) - PREM_ZERO,
     funding: fundingOf(u64(b, O.fundingCfg)),
   };
@@ -291,8 +292,8 @@ export interface OracleAmmSlot {
 }
 export interface OracleAmmCtx {
   /** "b8208ca" = 1,744 B ctx (fee-on-top, authenticated flow, pinned percolator program); "3faf5b3" = 1,584 B ctx */
-  layout: "b8208ca" | "3faf5b3" | "74d0e1b";
-  /** core ABI the ctx's matcher belongs to ("v2" for the 1,712 B 74d0e1b ctx, "r4" otherwise) */
+  layout: "b8208ca" | "3faf5b3" | "87290e9";
+  /** core ABI the ctx's matcher belongs to ("v2" for the 1,712 B 87290e9 ctx, "r4" otherwise) */
   abi: LeanAbi;
   /** b8208ca: the percolator program the LP portfolio must be owned by (null on a 3faf5b3 ctx) */
   percolatorProgram: PublicKey | null;
@@ -309,9 +310,9 @@ export interface OracleAmmCtx {
 }
 /** Parse an OracleAmm ctx of either layout (1,744 B b8208ca or 1,584 B 3faf5b3; told apart by the account size). */
 export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
-  // three layouts: 1,744 B (b8208ca, r4 ABI), 1,712 B (74d0e1b, v2 ABI: no owner field) and the retired 1,584 B (3faf5b3)
+  // three layouts: 1,744 B (b8208ca, r4 ABI), 1,712 B (87290e9, v2 ABI: no owner field) and the retired 1,584 B (3faf5b3)
   const abi = abiOfSize("oracleAmmCtx", b.length);
-  const v2 = abi !== null;   // "b8208ca features" (fee-on-top, authenticated flow, pinned percolator program) — also on 74d0e1b
+  const v2 = abi !== null;   // "b8208ca features" (fee-on-top, authenticated flow, pinned percolator program) — also on 87290e9
   if (!v2 && b.length !== ORACLE_AMM_CTX_SIZE_V1) throw new Error(`OracleAmmCtx: bad size (${b.length} is neither ${ORACLE_AMM_CTX_SIZE} nor ${LEAN_ABI.v2.sizes.oracleAmmCtx} nor ${ORACLE_AMM_CTX_SIZE_V1})`);
   expect(b, MAGIC.MRET, b.length, "OracleAmmCtx");
   const O: import("./abi.js").OracleAmmLayout = abi ? LEAN_ABI[abi].amm : { ...AmmOff, ...AmmOffV1 }, S = AmmSlotOff;
@@ -320,7 +321,7 @@ export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
   if (allowedCount < 1 || allowedCount > MAX_LEGS) throw new Error(`OracleAmmCtx: bad allowedCount ${allowedCount}`);
   const allowedMarkets = Array.from({ length: allowedCount }, (_, i) => u64(b, O.allowedMarkets + i * 8));
   return {
-    layout: abi === "v2" ? "74d0e1b" : v2 ? "b8208ca" : "3faf5b3", abi: abi ?? "r4", percolatorProgram: v2 ? pk(b, O.percolatorProg) : null,
+    layout: abi === "v2" ? "87290e9" : v2 ? "b8208ca" : "3faf5b3", abi: abi ?? "r4", percolatorProgram: v2 ? pk(b, O.percolatorProg) : null,
     status: u32(b, O.status), seq: u64(b, O.seq),
     lastQuote: { execPrice: u64(b, O.quotesBase), fillQty: u64(b, O.quotesBase + 8) },
     owner: O.owner === undefined || isZeroKey(b, O.owner) ? null : pk(b, O.owner),
@@ -428,7 +429,7 @@ export interface OracleAmmQuoteInput {
    *  withLegRefresh / oracleAmmTradeFresh carries the RefreshLeg. Pass false to model a bare direct OracleAmmQuote. */
   lpLegFresh?: boolean;
 }
-const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a", "74d0e1b"];
+const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a", "87290e9"];
 /** The revision deployed on the live round-4 mainnet matcher (D9P5Aej…): the default when nothing else is said. */
 export const ORACLE_AMM_REV_LATEST: OracleAmmRev = "217e27a";
 let oracleAmmRev: OracleAmmRev = (() => {
@@ -446,7 +447,7 @@ export function setOracleAmmRev(rev: OracleAmmRev): void {
   oracleAmmRev = rev;
 }
 /** e3e534d rules (ceiling decay, 606 LP-leg freshness, ownerless frozen ctx) apply: e3e534d and every later revision. */
-export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a" || rev === "74d0e1b";
+export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a" || rev === "87290e9";
 export interface OracleAmmQuote {
   isBuy: boolean;
   /** true = the fill reduces the AMM's inventory (always-on, tighter spread, capped at the inventory so it never flips) */
@@ -525,17 +526,17 @@ export function oracleAmmQuote(
   const curSlot = q.slot ?? slot.lastQuoteSlot;
   const prevFlow = slot.flowEwmaBiased === 0n && slot.lastQuoteSlot === 0n ? FZ : slot.flowEwmaBiased;
   const dt = curSlot > slot.lastQuoteSlot ? curSlot - slot.lastQuoteSlot : 0n;
-  const v2 = ctx.layout === "b8208ca" || ctx.layout === "74d0e1b";
-  // a 1,712 B ctx can only be run by the 74d0e1b matcher: the revision comes from the ctx itself there (a dual-ABI
+  const v2 = ctx.layout === "b8208ca" || ctx.layout === "87290e9";
+  // a 1,712 B ctx can only be run by the 87290e9 matcher: the revision comes from the ctx itself there (a dual-ABI
   // process must not depend on the module-global default, which describes the r4 deployment)
-  const revNow: OracleAmmRev = ctx.layout === "74d0e1b" ? "74d0e1b" : q.rev ?? oracleAmmRev;
+  const revNow: OracleAmmRev = ctx.layout === "87290e9" ? "87290e9" : q.rev ?? oracleAmmRev;
   const hawkes = v2 && (revNow === "b8cca72" || oracleAmmRevIsE3(revNow));
   // e3e534d: decays round UP (mulDiv64Ceil) so 1-slot sampling can never strip the state by rounding — which also means
   // a value v does not decay at all across a gap dt while v * dt < ewmaDecaySlots (see ORACLE_AMM_CODE notes)
   const e3 = v2 && oracleAmmRevIsE3(revNow);
   // 217e27a (upstream issue #14): an INCREASING quote that falls outside the mark's maxMove band is REJECTED (604)
   // instead of being clamped onto the band edge (the clamp stripped the edge + fee-on-top from the LP's price)
-  const failClosed = v2 && (revNow === "217e27a" || revNow === "74d0e1b");
+  const failClosed = v2 && (revNow === "217e27a" || revNow === "87290e9");
   const dec = e3 ? mulDivCeil : mulDiv;
   // e3e534d: LP-leg freshness (606), checked before any state is touched
   if (e3 && leg && ammSide !== SIDE.FLAT && q.lpLegFresh === false
@@ -683,7 +684,7 @@ export function oracleAmmMinHalfSpreadBps(
 ): bigint {
   // b8208ca fee-on-top: an inventory-increasing quote additionally carries the market's tradeFeeBps (the smallest one bounds it).
   // `net: true` returns the LP's edge AFTER paying that fee itself on the opening fill (= the bound without the fee term).
-  const fees = (p.layout === "b8208ca" || p.layout === "74d0e1b") && p.slots?.length ? p.slots.map((s) => s.tradeFeeBps) : [0n];
+  const fees = (p.layout === "b8208ca" || p.layout === "87290e9") && p.slots?.length ? p.slots.map((s) => s.tradeFeeBps) : [0n];
   const fee = o.net ? 0n : fees.reduce((a, b) => (a < b ? a : b));
   const inc = p.baseSpreadBps - BigInt(p.crossBetaBps ?? 0) + fee, red = p.reduceSpreadBps - p.maxSkewBps;
   return inc < red ? inc : red;

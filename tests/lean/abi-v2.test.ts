@@ -1,5 +1,5 @@
 /** Dual-ABI tests: the r4 (e3e534d) ABI is byte-identical to the pre-port client (fixtures/r4-golden.json, captured at
- *  6d1cfb4 before the port), and the v2 (74d0e1b) layouts / builders / liquidation rules, checked against REAL v2 account
+ *  6d1cfb4 before the port), and the v2 (87290e9) layouts / builders / liquidation rules, checked against REAL v2 account
  *  bytes captured on devnet (fixtures/v2-devnet.json, with facts known independently of the client's offset table). */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -40,7 +40,7 @@ test("r4 ABI is byte-identical to the pre-port client: every builder's data + ac
 test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 offsets are the r4 ones shifted as upstream documents", () => {
   assert.deepEqual(LEAN_ABIS, ["r4", "v2"]);
   assert.deepEqual(LEAN_ABI.r4.sizes, { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE });
-  assert.deepEqual(LEAN_ABI.v2.sizes, { dex: 128, market: 368, adapterCfg: 312, oracleAmmCtx: 1712 });
+  assert.deepEqual(LEAN_ABI.v2.sizes, { dex: 128, market: 360, adapterCfg: 312, oracleAmmCtx: 1712 });
   assert.equal(LEAN_ABI.r4.dex, DexOff); assert.equal(LEAN_ABI.r4.adapter, AdapterOff); assert.equal(LEAN_ABI.r4.amm, AmmOff);
   for (const kind of ["dex", "market", "adapterCfg", "oracleAmmCtx"] as const) {
     assert.equal(abiOfSize(kind, LEAN_ABI.r4.sizes[kind]), "r4"); assert.equal(abiOfSize(kind, LEAN_ABI.v2.sizes[kind]), "v2"); assert.equal(abiOfSize(kind, 400), null);
@@ -50,15 +50,20 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   const r4 = MktOff as Record<string, number>, v2 = LEAN_ABI.v2.mkt as unknown as Record<string, number | undefined>;
   for (const f of ["markPrice", "lastOracleSlot", "windDownSlot", "exitWindow", "maxStaleness", "lastRampSlot", "imBps", "mmBps", "liqFeeBps", "tradeFeeBps", "maxMoveBps"]) assert.equal(v2[f], r4[f] - 32, f);
   for (const f of ["maxOi", "realizedPool", "insurance"]) assert.equal(v2[f], r4[f] - 40, f);
-  for (const f of ["totalPosPnl", "totalInsShares", "oiLong", "oiShort", "rawBasisLong", "rawBasisShort", "adlLong", "adlShort", "kLong", "kShort", "resolvedNum", "resolvedDen", "activeLegs", "minMm", "rewardBps", "rewardAccrued", "rewardRecipient", "fundingCfg", "premiumEwma"]) assert.equal(v2[f], r4[f] - 48, f);
+  for (const f of ["totalPosPnl", "totalInsShares", "oiLong", "oiShort", "rawBasisLong", "rawBasisShort", "adlLong", "adlShort", "kLong", "kShort", "resolvedNum", "resolvedDen", "activeLegs", "minMm"]) assert.equal(v2[f], r4[f] - 48, f);
+  // 87290e9 (v2.1): rewardBps removed (100% of the trade fee -> reward pot), everything after it moves up 8 more bytes
+  for (const f of ["rewardAccrued", "rewardRecipient", "fundingCfg", "premiumEwma"]) assert.equal(v2[f], r4[f] - 56, f);
+  assert.deepEqual([v2.minMm, v2.rewardAccrued, v2.rewardRecipient, v2.fundingCfg, v2.premiumEwma], [296, 304, 312, 344, 352]);   // Layout.lean MktOff @ 87290e9
+  assert.equal(v2.rewardBps, undefined, "rewardBps does not exist on v2 @ 87290e9"); assert.equal(r4.rewardBps, 352);
+  assert.equal(LEAN_ABI.v2.commit, "87290e9"); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
   for (const f of ["magic", "status", "marketId", "dex", "oracleAuth"]) assert.equal(v2[f], r4[f], f);
-  for (const f of ["maxFrontBps", "maxInsDrawBps", "insFronted", "marketAdmin"]) assert.equal(v2[f], undefined, `${f} does not exist on v2 @ 74d0e1b`);
-  assert.equal(LEAN_ABI.v2.mkt.premiumEwma + 8, 368); assert.equal(LEAN_ABI.v2.dex.totalRewards + 8, 128); assert.equal(LEAN_ABI.v2.adapter.ewmaMaxDevBps + 8, 312);
+  for (const f of ["maxFrontBps", "maxInsDrawBps", "insFronted", "marketAdmin"]) assert.equal(v2[f], undefined, `${f} does not exist on v2 @ 87290e9`);
+  assert.equal(LEAN_ABI.v2.mkt.premiumEwma + 8, 360); assert.equal(LEAN_ABI.v2.dex.totalRewards + 8, 128); assert.equal(LEAN_ABI.v2.adapter.ewmaMaxDevBps + 8, 312);
   assert.equal(LEAN_ABI.v2.amm.slotsBase + 8 * LEAN_ABI.v2.amm.slotStride, 1712);
   // Dex: -32 after allowFreeze (admin removed), feeVault / createFee / totalSurplus gone
   assert.equal(LEAN_ABI.v2.dex.quoteMint, DexOff.quoteMint - 32); assert.equal(LEAN_ABI.v2.dex.vaultPda, DexOff.vaultPda - 32);
-  assert.deepEqual(LEAN_ABI.v2.caps, { fronting: false, surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "rewardShare", deadOpError: 123 });
-  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", deadOpError: 102 });
+  assert.deepEqual(LEAN_ABI.v2.caps, { fronting: false, surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123 });
+  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102 });
   assert.deepEqual(LEAN_ABI.v2.removedOps, { core: [1, 3, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] });
 });
 
@@ -71,8 +76,8 @@ test("manifest abi: absent = r4 (the r4 manifest is never rewritten), explicit v
   assert.throws(() => assertManifestAbi(r4, 128), /abi "r4" but its dex account is 128 B \(abi "v2"\)/);
   assert.throws(() => assertManifestAbi({ abi: "v2" }, 208), /abi "v2" but its dex account is 208 B/);
   assert.throws(() => assertManifestAbi({ abi: "v2" }, 100), /no known ABI/);
-  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/v2-74d0e1b/manifest-v2-devnet.json", import.meta.url), "utf8"));
-  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "74d0e1b");
+  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/v2.1-87290e9/manifest-v2-devnet.json", import.meta.url), "utf8"));
+  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "87290e9");
   assert.ok(dev.liquidator.portfolios.long && dev.liquidator.portfolios.short && dev.liquidator.portfolios.long !== dev.liquidator.portfolios.short);
 });
 
@@ -80,7 +85,7 @@ test("manifest abi: absent = r4 (the r4 manifest is never rewritten), explicit v
 const fx = JSON.parse(fs.readFileSync(new URL("v2-devnet.json", FIX), "utf8"));
 const B = (k: string) => Buffer.from(fx.accounts[k], "hex");
 
-test("v2 parsers on real devnet account bytes (74d0e1b): every field checked against independently known facts", () => {
+test("v2 parsers on real devnet account bytes (87290e9): every field checked against independently known facts", () => {
   const k = fx.known;
   assert.deepEqual(["dex", "market", "adapterCfg", "oracleAmmCtx", "portfolio"].map((n) => accountKind(B(n))), ["dex", "market", "adapterCfg", "oracleAmmCtx", "portfolio"]);
   const d = parseDex(B("dex"));
@@ -89,7 +94,8 @@ test("v2 parsers on real devnet account bytes (74d0e1b): every field checked aga
   assert.equal(d.vault.toBase58(), deriveDexVault(new PublicKey(k.percolator), new PublicKey(k.dex))[0].toBase58());
   assert.equal(d.nextMarketId, 3n);                                   // two markets created
   assert.equal(d.vaultBalance, BigInt(k.splVaultBalance));           // == the SPL token account balance read in the same run
-  assert.equal(d.totalInsurance, 2n * BigInt(k.insuranceDeposited) + BigInt(k.feeToInsurance)); assert.equal(d.totalRewards, BigInt(k.feeToReward));
+  assert.equal(k.feeToInsurance, "0"); assert.ok(BigInt(k.feeToReward) > 0n);   // 87290e9: 100% of the trade fee went to the reward pot
+  assert.equal(d.totalInsurance, 2n * BigInt(k.insuranceDeposited)); assert.equal(d.totalRewards, BigInt(k.feeToReward));
   assert.equal(d.totalCapital + d.totalInsurance + d.totalResidual + d.totalRewards, d.vaultBalance);   // V = C + I + R + F
   assert.equal(d.totalSurplus, 0n); assert.equal(d.createFee, 0n); assert.ok(d.admin.equals(PublicKey.default) && d.feeVault.equals(PublicKey.default));
 
@@ -97,9 +103,9 @@ test("v2 parsers on real devnet account bytes (74d0e1b): every field checked aga
   assert.equal(m.abi, "v2"); assert.equal(m.statusName, "Active"); assert.equal(m.deficitMode, 0); assert.equal(m.marketId, BigInt(k.marketId));
   assert.equal(m.dex.toBase58(), k.dex); assert.equal(m.oracleAuth.toBase58(), k.oracleAuth); assert.equal(m.rewardRecipient.toBase58(), k.rewAuth);
   assert.deepEqual([m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness], [1000n, 600n, 50n, 2n, 100n, 1_000_000n * E6, 10n, 9000n]);
-  assert.equal(m.minMm, BigInt(k.minMm)); assert.equal(m.rewardBps, BigInt(k.rewardBps)); assert.equal(m.fundingCfg, BigInt(k.fundingCfg));
-  assert.deepEqual(m.funding, { baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 720 });
-  assert.equal(m.insurance, BigInt(k.insuranceDeposited) + BigInt(k.feeToInsurance)); assert.equal(m.rewardAccrued, BigInt(k.feeToReward)); assert.equal(m.totalInsShares, BigInt(k.insuranceDeposited));
+  assert.equal(m.minMm, BigInt(k.minMm)); assert.equal(m.rewardBps, 10_000n); /* synthesized: the layout has no rewardBps, 100% goes to the reward pot */ assert.equal(m.fundingCfg, BigInt(k.fundingCfg));
+  assert.deepEqual(m.funding, { baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 1440 });
+  assert.equal(m.insurance, BigInt(k.insuranceDeposited)); assert.equal(m.rewardAccrued, BigInt(k.feeToReward)); assert.equal(m.totalInsShares, BigInt(k.insuranceDeposited));
   assert.deepEqual([m.oiLong, m.oiShort, m.rawBasisLong, m.rawBasisShort], [200n, 200n, 200n, 200n].map(() => BigInt(k.takerQty)));
   assert.deepEqual([m.adlLong, m.adlShort], [ADL_ONE, ADL_ONE]); assert.equal(m.activeLegs, 2n);
   assert.ok(m.markPrice > 30_000n * E6 && m.markPrice < 80_000n * E6 && m.lastOracleSlot > 529_000_000n && m.windDownSlot === 0n);
@@ -113,7 +119,7 @@ test("v2 parsers on real devnet account bytes (74d0e1b): every field checked aga
   assert.equal(a.feedOwner.toBase58(), "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");   /* the Pyth receiver owns the price-feed account (== r4 manifest pythOracle.receiver) */ assert.ok(a.admin.equals(PublicKey.default)); assert.equal(a.lastEwmaSlot, 0n); assert.equal(a.hasQuote, false);
 
   const c = parseOracleAmmCtx(B("oracleAmmCtx"));
-  assert.equal(c.layout, "74d0e1b"); assert.equal(c.abi, "v2"); assert.equal(c.owner, null); assert.equal(c.percolatorProgram!.toBase58(), k.percolator); assert.equal(c.paused, false);
+  assert.equal(c.layout, "87290e9"); assert.equal(c.abi, "v2"); assert.equal(c.owner, null); assert.equal(c.percolatorProgram!.toBase58(), k.percolator); assert.equal(c.paused, false);
   assert.deepEqual([c.baseSpreadBps, c.reduceSpreadBps, c.maxSkewBps, c.impactBps, c.confMultBps, c.maxUtilBps, c.crossBetaBps, c.toxicFlowMaxBps, c.basisSurchargeBps, c.quadImpactBps, c.volMultBps, c.ewmaDecaySlots],
     [5n, 5n, 1n, 5n, 10000n, 20000n, 1n, 20n, 10000n, 20n, 5000n, 150n]);                                     // == the r4 mainnet ctx WhYr5qxz
   assert.deepEqual(c.allowedMarkets, k.marketIds.map(BigInt));
@@ -143,7 +149,7 @@ test("conservation: v2 is V = C + I + R + F (no S), r4 keeps V = C + I + R + S +
   assert.ok(checkDexInvariants(d, d.vaultBalance, r4m, []).problems.some((x) => /abi r4 != dex abi v2/.test(x)));
 });
 
-test("v2 OracleAmm ctx quotes with the 74d0e1b revision whatever q.rev says, and exactly like 217e27a on the same parameters", () => {
+test("v2 OracleAmm ctx quotes with the 87290e9 revision whatever q.rev says, and exactly like 217e27a on the same parameters", () => {
   const c = parseOracleAmmCtx(B("oracleAmmCtx")), m = parseMarket(B("market"));
   const lp = { capital: 20_000_000n, totalLockedMm: 0n, legs: [] as never[] };
   const q = { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: 1n, maxQty: 300n, markPrice: m.markPrice, maxMoveBps: m.maxMoveBps, feed: { price: m.markPrice, conf: m.markPrice / 10_000n }, slot: c.slots[0].lastQuoteSlot + 5n };
@@ -151,12 +157,12 @@ test("v2 OracleAmm ctx quotes with the 74d0e1b revision whatever q.rev says, and
   const r4 = oracleAmmQuote({ ...c, layout: "b8208ca", abi: "r4" }, lp, { ...q, rev: "217e27a" });
   assert.deepEqual(v2, r4); assert.deepEqual(v2b, v2);
   assert.ok(v2.execPrice > m.markPrice && v2.fillQty === 300n && v2.parts.fee === 2n);
-  assert.ok(oracleAmmRevIsE3("74d0e1b"));
-  assert.deepEqual(ORACLE_AMM_CODE["74d0e1b"], V2_CODE.oracle_amm_matcher);
+  assert.ok(oracleAmmRevIsE3("87290e9"));
+  assert.deepEqual(ORACLE_AMM_CODE["87290e9"], V2_CODE.oracle_amm_matcher);
 });
 
 // ------------------------------------------------------------------ builders
-const MP: MarketParamsV2 = { initPrice: 60_000n * E6, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000n * E6, exitWindow: 10n, maxStaleness: 9000n, minMm: 1_000_000n };
+const MP: MarketParamsV2 = { initPrice: 60_000n * E6, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000n * E6, exitWindow: 10n, maxStaleness: 9000n, minMm: 1_000_000n, rewardRecipient: K(10) };
 const P = K(1);
 
 test("initDexV2: 6 accounts (no fee vault), 12 bytes [op, bump, decimals, allowFreeze, rentLamports]", () => {
@@ -172,54 +178,71 @@ test("initDexV2: 6 accounts (no fee vault), 12 bytes [op, bump, decimals, allowF
   assert.throws(() => initDexV2(P, { dex: K(2), admin: K(5), mint: K(3), decimals: 6, rentLamports: 1n }), /rentLamports/);
 });
 
-test("createMarketV2: 5 accounts, u64s from offset 1 in the v2 field order; 81 / 121 / 129 byte forms", () => {
+test("createMarketV2 (87290e9): 5 accounts, u64s from offset 1 in the v2 field order; 81 / 113 / 121 byte forms, no rewardBps", () => {
   const a = { dex: K(2), market: K(7), mint: K(3), oracleAuth: K(8), creator: K(5) };
-  const i81 = createMarketV2(P, { ...a, params: MP });
+  const FREE: MarketParamsV2 = { ...MP, tradeFeeBps: 0n, rewardRecipient: undefined };          // the only shape that may omit the recipient
+  const i81 = createMarketV2(P, { ...a, params: FREE });
   assert.equal(i81.data.length, 81); assert.equal(i81.data[0], IX.CreateMarket);
   const u = (d: Buffer, o: number) => d.readBigUInt64LE(o);
-  assert.deepEqual([1, 9, 17, 25, 33, 41, 49, 57, 65, 73].map((o) => u(i81.data, o)), [MP.initPrice, MP.imBps, MP.mmBps, MP.liqFeeBps, MP.tradeFeeBps, MP.maxMoveBps, MP.maxOi, MP.exitWindow, MP.maxStaleness, MP.minMm]);
+  assert.deepEqual([1, 9, 17, 25, 33, 41, 49, 57, 65, 73].map((o) => u(i81.data, o)), [MP.initPrice, MP.imBps, MP.mmBps, MP.liqFeeBps, 0n, MP.maxMoveBps, MP.maxOi, MP.exitWindow, MP.maxStaleness, MP.minMm]);
   assert.deepEqual(i81.keys.map((k) => [k.pubkey.toBase58(), k.isSigner, k.isWritable]), [[K(2).toBase58(), false, true], [K(7).toBase58(), false, true], [K(3).toBase58(), false, false], [K(8).toBase58(), false, false], [K(5).toBase58(), true, false]]);
-  const i121 = createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n, rewardRecipient: K(10) } });
-  assert.equal(i121.data.length, 121); assert.equal(u(i121.data, 81), 5000n); assert.ok(i121.data.subarray(89, 121).equals(K(10).toBuffer())); assert.ok(i121.data.subarray(0, 81).equals(i81.data));
-  const f720 = packFundingCfg({ baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 720 });
-  const i129 = createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n, rewardRecipient: K(10), fundingCfg: f720 } });
-  assert.equal(i129.data.length, 129); assert.equal(u(i129.data, 121), f720); assert.ok(i129.data.subarray(0, 121).equals(i121.data));
+  // a recipient given at tradeFeeBps 0 is still encoded (the program stores it whenever ix.len >= 113)
+  const i113free = createMarketV2(P, { ...a, params: { ...FREE, rewardRecipient: K(10) } });
+  assert.equal(i113free.data.length, 113); assert.ok(i113free.data.subarray(81, 113).equals(K(10).toBuffer())); assert.ok(i113free.data.subarray(0, 81).equals(i81.data));
+  // the zero key counts as "no recipient"
+  assert.equal(createMarketV2(P, { ...a, params: { ...FREE, rewardRecipient: PublicKey.default } }).data.length, 81);
+  const i113 = createMarketV2(P, { ...a, params: MP });
+  assert.equal(i113.data.length, 113); assert.equal(u(i113.data, 33), 2n); assert.ok(i113.data.subarray(81, 113).equals(K(10).toBuffer()));
+  const f1440 = packFundingCfg({ baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 1440 });
+  const i121 = createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440 } });
+  assert.equal(i121.data.length, 121); assert.equal(u(i121.data, 113), f1440); assert.ok(i121.data.subarray(0, 113).equals(i113.data));
   // == the bytes the devnet market was created with: the parsed market carries exactly these values
   const m = parseMarket(B("market"));
-  assert.equal(m.fundingCfg, f720); assert.equal(m.rewardBps, 5000n); assert.equal(m.minMm, MP.minMm);
+  assert.equal(m.fundingCfg, f1440); assert.equal(m.minMm, MP.minMm); assert.equal(m.tradeFeeBps, MP.tradeFeeBps);
+  // the 74d0e1b parameter is refused loudly instead of being dropped silently
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ 87290e9/);
 });
 
-test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipient, margin ladder, v2 funding budget", () => {
+test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipient whenever tradeFeeBps > 0, margin ladder, v2 funding budget", () => {
   const a = { dex: K(2), market: K(7), mint: K(3), oracleAuth: K(8), creator: K(5) };
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, minMm: 0n } }), /minMm must be > 0/);
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } }), /rewardRecipient/);
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 10_001n, rewardRecipient: K(10) } }), /rewardBps > 10000/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardRecipient: undefined } }), /tradeFeeBps > 0 needs a non-zero rewardRecipient/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardRecipient: PublicKey.default } }), /tradeFeeBps > 0 needs a non-zero rewardRecipient/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, tradeFeeBps: 1n, rewardRecipient: undefined } }), /rewardRecipient/);
+  assert.equal(marketParamsV2Problem({ ...MP, tradeFeeBps: 0n, rewardRecipient: undefined }), null);
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, mmBps: 560n } }), /5-slot move \+ liquidation fee/);   // 512 + 53 > 560
   assert.equal(marketParamsV2Problem({ ...MP, mmBps: 565n }), null);
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, imBps: 650n } }), /mmBps \+ maxMoveBps > imBps/);
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, exitWindow: 9n } }), /exitWindow/);
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxStaleness: 9001n } }), /maxStaleness/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, tradeFeeBps: 1001n } }), /tradeFeeBps > 1000/);
   assert.throws(() => createMarketV2(P, { ...a, market: K(2), params: MP }), /distinct|same|alias/i);
-  // funding budget table of the assessment (tradeFee 2, maxMove 100)
-  const f = (decaySlots: number) => packFundingCfg({ baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots });
-  const prob = (rewardBps: bigint, cfg: bigint) => marketParamsV2Problem({ ...MP, rewardBps, rewardRecipient: rewardBps > 0n ? K(10) : undefined, fundingCfg: cfg });
-  assert.equal(prob(10_000n, f(1440)), null);                       // irrec 2, budget 144000 = 100 x 1440: the live r4 combination is accepted on v2
-  assert.match(prob(10_000n, f(1441))!, /> budget 144000/);
-  assert.match(prob(5_000n, f(1440))!, /> budget 72000/);           // irrec 1, budget 72000: rejected
-  assert.equal(prob(5_000n, f(720)), null);
-  assert.match(prob(0n, f(720))!, /irrecoverable fee .* is 0/);     // no reward share -> no budget
-  assert.match(prob(4_999n, f(1))!, /is 0/);                        // floor(2 * 4999 / 1e4) = 0
-  assert.equal(prob(0n, 0n), null);                                 // funding off: no guard
-  assert.equal(v2FundingCfgProblem({ fundingCfg: f(720), tradeFeeBps: 2n, maxMoveBps: 100n, rewardBps: 5000n }), null);
-  // r4 (e3e534d) budgets the NON-reward slice: the opposite of v2
+  // funding budget at 87290e9 (checkFundingCfg): the WHOLE trade fee, tradeFeeBps x 72000 (maxMove 100, maxFund 100 here)
+  const f = (decaySlots: number, maxFund8hBps = 100) => packFundingCfg({ baseIntE6: 100, deadbandE6: 500, maxFund8hBps, decaySlots });
+  const prob = (tradeFeeBps: bigint, cfg: bigint) => marketParamsV2Problem({ ...MP, tradeFeeBps, fundingCfg: cfg });
+  assert.equal(prob(2n, f(1440)), null);                            // budget 144000 = 100 x 1440: the live r4 funding is accepted on v2, at the boundary
+  assert.match(prob(2n, f(1441))!, /> budget 144000/);
+  assert.equal(prob(1n, f(720)), null);                             // budget 72000
+  assert.match(prob(1n, f(721))!, /> budget 72000/);
+  assert.match(prob(2n, f(1000, 200))!, /maxFund8hBps 200 \* decaySlots 1000 = 200000 > budget 144000/);
+  assert.match(marketParamsV2Problem({ ...MP, tradeFeeBps: 0n, rewardRecipient: undefined, fundingCfg: f(1) })!, /built-in funding needs tradeFeeBps > 0/);   // no fee -> no budget
+  assert.match(marketParamsV2Problem({ ...MP, tradeFeeBps: 0n, fundingCfg: f(1) })!, /built-in funding needs tradeFeeBps > 0/);
+  assert.equal(prob(2n, 0n), null);                                 // funding off: no guard
+  assert.equal(v2FundingCfgProblem({ fundingCfg: f(1440), tradeFeeBps: 2n, maxMoveBps: 100n }), null);
+  assert.match(v2FundingCfgProblem({ fundingCfg: f(1), tradeFeeBps: 2n, maxMoveBps: 1501n })!, /maxMoveBps > 1500/);
+  assert.match(v2FundingCfgProblem({ fundingCfg: (1001n << 32n) | (1n << 48n), tradeFeeBps: 2n, maxMoveBps: 100n })!, /maxFund8hBps must be 1\.\.1000/);   // hand-packed: packFundingCfg refuses it
+  // a rewardBps passed to the v2 guard is ignored (the field is gone)
+  assert.equal(fundingCfgProblem("v2", { fundingCfg: f(1440), tradeFeeBps: 2n, maxMoveBps: 100n, rewardBps: 0n }), null);
+  // r4 (e3e534d) budgets the NON-reward slice — unchanged
   assert.equal(fundingCfgProblem("r4", { fundingCfg: f(1440), tradeFeeBps: 2n, maxMoveBps: 100n, rewardBps: 0n }), null);            // irrec 2
+  assert.equal(fundingCfgProblem("r4", { fundingCfg: f(1440), tradeFeeBps: 2n, maxMoveBps: 100n }), null);                            // rewardBps absent = 0
   assert.match(fundingCfgProblem("r4", { fundingCfg: f(1440), tradeFeeBps: 2n, maxMoveBps: 100n, rewardBps: 10_000n })!, /is 0/);   // the live r4 markets' own combination (grandfathered) is rejected by e3e534d
   assert.match(fundingCfgProblem("r4", { fundingCfg: f(1440), tradeFeeBps: 2n, maxMoveBps: 100n, rewardBps: 5_000n })!, /> budget 72000/);
   assert.equal(fundingCfgProblem("r4", { fundingCfg: f(720), tradeFeeBps: 2n, maxMoveBps: 100n, rewardBps: 5_000n }), null);         // the r5 devnet mirror's choice
 });
 
 test("removed ops are refused per ABI (v2: core 1 / 3 / 20, adapter 2-4, OracleAmm 1 / 3 fail 123)", () => {
-  for (const op of [1, 3, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(74d0e1b\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
+  for (const op of [1, 3, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(87290e9\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
   for (const op of [2, 3, 4]) assert.throws(() => assertOpOnAbi("v2", "adapter", op));
   for (const op of [1, 3]) assert.throws(() => assertOpOnAbi("v2", "oracleAmm", op));
   for (const op of [0, 2, 4, 12, 19, 21, 22, 23]) assert.doesNotThrow(() => assertOpOnAbi("v2", "core", op));
@@ -230,7 +253,7 @@ test("removed ops are refused per ABI (v2: core 1 / 3 / 20, adapter 2-4, OracleA
 test("discover with abi v2: the scan uses the v2 account size and the v2 memcmp offsets (and only finds v2 accounts)", async () => {
   const prog = K(40), dexA = Keypair.generate().publicKey;
   const mk = (size: number, dexOff: number) => { const b = Buffer.alloc(size); b.writeUInt32LE(MAGIC.MARKET, 0); dexA.toBuffer().copy(b, dexOff); return b; };
-  const store = [{ pubkey: K(41), data: B("market") }, { pubkey: K(42), data: mk(368, 16) }, { pubkey: K(43), data: mk(416, 16) }, { pubkey: K(44), data: B("dex") }, { pubkey: K(45), data: B("adapterCfg") }, { pubkey: K(46), data: B("oracleAmmCtx") }];
+  const store = [{ pubkey: K(41), data: B("market") }, { pubkey: K(42), data: mk(360, 16) }, { pubkey: K(43), data: mk(416, 16) }, { pubkey: K(44), data: B("dex") }, { pubkey: K(45), data: B("adapterCfg") }, { pubkey: K(46), data: B("oracleAmmCtx") }];
   const calls: GetProgramAccountsFilter[][] = [];
   const conn = { getProgramAccounts: async (_p: PublicKey, cfg: { filters?: GetProgramAccountsFilter[] }) => {
     const filters = cfg.filters ?? []; calls.push(filters);
@@ -242,7 +265,7 @@ test("discover with abi v2: the scan uses the v2 account size and the v2 memcmp 
   assert.ok(all.every((r) => r.data.abi === "v2"));
   const one = await discoverMarkets(conn, prog, { abi: "v2", dex: new PublicKey(fx.known.dex) });
   assert.deepEqual(one.map((r) => r.address.toBase58()), [K(41).toBase58()]);
-  assert.deepEqual(calls[1].filter((f) => "dataSize" in f), [{ dataSize: 368 }]);
+  assert.deepEqual(calls[1].filter((f) => "dataSize" in f), [{ dataSize: 360 }]);
   assert.ok(calls[1].some((f) => "memcmp" in f && f.memcmp.offset === 16 && f.memcmp.bytes === fx.known.dex));
   assert.deepEqual((await discoverMarkets(conn, prog)).map((r) => r.address.toBase58()), [K(43).toBase58()]);          // default r4: 416 B only
   assert.deepEqual((await discoverDexes(conn, prog, { abi: "v2" })).map((r) => r.address.toBase58()), [K(44).toBase58()]);
@@ -251,8 +274,8 @@ test("discover with abi v2: the scan uses the v2 account size and the v2 memcmp 
   assert.deepEqual(adp.map((r) => r.address.toBase58()), [K(45).toBase58()]);
   assert.ok(calls.at(-1)!.some((f) => "memcmp" in f && f.memcmp.offset === 40));                                         // v2 AdpOff.market
   assert.throws(() => discoverAdapterCfgs(conn, prog, { abi: "v2", admin: K(1) }), /no admin field/);
-  assert.deepEqual((await discoverOracleAmmCtxs(conn, prog, { layout: "74d0e1b" })).map((r) => r.data.layout), ["74d0e1b"]);
-  assert.throws(() => discoverOracleAmmCtxs(conn, prog, { layout: "74d0e1b", owner: K(1) }), /no owner field/);
+  assert.deepEqual((await discoverOracleAmmCtxs(conn, prog, { layout: "87290e9" })).map((r) => r.data.layout), ["87290e9"]);
+  assert.throws(() => discoverOracleAmmCtxs(conn, prog, { layout: "87290e9", owner: K(1) }), /no owner field/);
   assert.equal((await discoverOracleAmmCtxs(conn, prog)).length, 0);
 });
 
