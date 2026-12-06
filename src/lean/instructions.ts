@@ -148,7 +148,8 @@ export function createMarket(p: PublicKey, a: {
 // ================================================================= v2 ABI (1ec11db) core builders
 // Only InitDex and CreateMarket changed their accounts / data; every other core op (4..19, 21..23) and the satellite
 // Init / Crank / Quote instructions are byte-identical on both ABIs (the ACCOUNTS they are given differ in size, which
-// is the caller's createAccount). Ops 1, 3, 20 (core), 2..4 (adapter), 1 / 3 (OracleAmm) do not exist on v2: see
+// is the caller's createAccount) — except op 13 in WINDDOWN (single-leg close at d5d3ee7, see clearDeadLeg).
+// Ops 1, 3, 15, 20 (core), 2..4 (adapter), 1 / 3 (OracleAmm) do not exist on v2: see
 // assertOpOnAbi.
 
 /** Throw when `op` of `program` does not exist on `abi` (v2 removed the dead admin ops: they fail 123 there). */
@@ -401,10 +402,16 @@ export function liquidate(p: PublicKey, v: VaultAccounts, a: {
   return ix(p, keys, d);
 }
 
-/** op 13. Permissionless; only when that side's OI is 0. */
+/** op 13 ([13]; dex(W), market(W), portfolio(W); no signer) — the same bytes on both ABIs, two meanings:
+ *  r4 (e3e534d) and v2 on an ACTIVE market: only when that side's OI is 0 (118 otherwise).
+ *  v2 @ d5d3ee7 on a WINDDOWN market: the wind-down close. After windDownSlot + exitWindow (117 before) it closes ANY open
+ *  leg alone at the frozen mark — the leg is settled (a loss it cannot pay is written off, deficitMode latches), the side
+ *  loses floor(rawLeg * oi / rawSide) of oi (all of it on the side's last leg). adl-heal.ts windDownCloseLegV2. */
 export function clearDeadLeg(p: PublicKey, a: { dex: PublicKey; market: PublicKey; portfolio: PublicKey }) {
   return ix(p, [w(a.dex), w(a.market), w(a.portfolio)], Buffer.from([IX.ClearDeadLeg]));
 }
+/** v2 @ d5d3ee7: the permissionless single-leg wind-down close — op 13 under the name of what it does there. */
+export const windDownCloseLeg = clearDeadLeg;
 
 /** op 14. Up to 9431d62: market admin anytime; anyone once oracle age > maxStaleness.
  *  e3e534d: ONLY when oracle age > maxStaleness (105 oracleNotStale otherwise) — nobody can wind a live market down early. */
@@ -412,8 +419,10 @@ export function startWindDown(p: PublicKey, a: { market: PublicKey; caller: Publ
   return ix(p, [w(a.market), r(a.caller, true)], Buffer.from([IX.StartWindDown]));
 }
 
-/** op 15. Permissionless after windDownSlot + exitWindow. */
-export function forceClosePair(p: PublicKey, a: { dex: PublicKey; market: PublicKey; longPortfolio: PublicKey; shortPortfolio: PublicKey }) {
+/** op 15 — r4 (e3e534d) ONLY. Permissionless after windDownSlot + exitWindow. v2 @ d5d3ee7 deleted it (123): pass
+ *  `abi` "v2" and this throws; a v2 wind-down is emptied with clearDeadLeg / windDownCloseLeg, one leg per instruction. */
+export function forceClosePair(p: PublicKey, a: { dex: PublicKey; market: PublicKey; longPortfolio: PublicKey; shortPortfolio: PublicKey }, abi: LeanAbi = "r4") {
+  assertOpOnAbi(abi, "core", IX.ForceClosePair, "ForceClosePair");
   return ix(p, [w(a.dex), w(a.market), w(a.longPortfolio), w(a.shortPortfolio)], Buffer.from([IX.ForceClosePair]));
 }
 

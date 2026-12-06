@@ -56,6 +56,8 @@ export interface MktState {
   realizedPool: bigint; insurance: bigint; insFronted: bigint; totalPosPnl: bigint;
   oiLong: bigint; oiShort: bigint; rawBasisLong: bigint; rawBasisShort: bigint;
   adlLong: bigint; adlShort: bigint; kLong: bigint; kShort: bigint; deficitMode: number;
+  /** wind-down bookkeeping (optional: only the wind-down simulation / planner read them; absent = 0) */
+  windDownSlot?: bigint; exitWindow?: bigint; activeLegs?: bigint;
 }
 export interface LegState {
   index: number; side: number; market: string; marketId: bigint;
@@ -78,6 +80,8 @@ export function marketState(key: PublicKey | string, b: Buffer): MktState {
     realizedPool: m.realizedPool, insurance: m.insurance, insFronted: m.insFronted, totalPosPnl: m.totalPosPnl,
     oiLong: m.oiLong, oiShort: m.oiShort, rawBasisLong: m.rawBasisLong, rawBasisShort: m.rawBasisShort,
     adlLong: m.adlLong, adlShort: m.adlShort, kLong: m.kLong, kShort: m.kShort, deficitMode: m.deficitMode,
+    // v2 only: the r4 MktState is frozen by the golden fixture (tests/lean/fixtures/r4-golden.json)
+    ...(m.abi === "v2" ? { windDownSlot: m.windDownSlot, exitWindow: m.exitWindow, activeLegs: m.activeLegs } : {}),
   };
 }
 export function portfolioState(key: PublicKey | string, b: Buffer): PflState {
@@ -504,6 +508,96 @@ export function evaluatePortfolio(pfl: PflState, markets: ReadonlyMap<string, Mk
     out.push(evaluateLeg(pfl, l.index, markets, curSlot));
   }
   return out;
+}
+
+// ---------------------------------------------------------------- v2 @ d5d3ee7 wind-down (op 13 single-leg close)
+export interface WindDownCloseSim {
+  ok: boolean;
+  /** program error when !ok: 101 invalidStatus (market RESOLVED / TOMBSTONED), 117 exitWindowActive, 121 invalidSide
+   *  (no open leg), 118 nonzeroOi (ACTIVE market and the side still has open interest), 103 an arithmetic guard */
+  err?: "invalidStatus" | "exitWindowActive" | "invalidSide" | "nonzeroOi" | "invalidParams";
+  settle: SettleResult;
+  /** open interest the leg's side lost */
+  oiClosed: bigint;
+}
+/**
+ * handleClearDeadLeg @ d5d3ee7 (Program.lean:1918-1959) on (market, portfolio, leg) — MUTATES all three when ok.
+ * v2 only (caps.windDown "singleLeg"). The leg is settled with allowBankrupt = TRUE (a loss beyond the portfolio's free
+ * capital + this leg's locked margin is written off and latches deficitMode — no Liquidate, no fee), then
+ *   ACTIVE:   side oi must be 0 (118); rawBasis -= rawLeg
+ *   WINDDOWN: slot >= windDownSlot + exitWindow (117); oi -= floor(rawLeg * oi / rawSide) (all of it on the side's last
+ *             leg); rawBasis -= rawLeg
+ * the leg becomes FLAT (its margins are released by syncLegMargins; an unpaid posPnl stays on the slot), activeLegs - 1,
+ * and deficitMode clears when both raw bases and totalPosPnl are 0. No sibling leg is read or refreshed.
+ */
+export function simWindDownCloseLeg(m: MktState, p: PflState, leg: LegState, curSlot: bigint): WindDownCloseSim {
+  const zero: SettleResult = { ok: true, gain: 0n, loss: 0n, badDebt: 0n, writtenOff: 0n, shortfall: 0n, repaid: 0n, fronted: 0n, realized: 0n, rampStamped: false, frontUnpaid: 0n };
+  const fail = (err: WindDownCloseSim["err"]): WindDownCloseSim => ({ ok: false, err, settle: zero, oiClosed: 0n });
+  if (LEAN_ABI[m.abi ?? "r4"].caps.windDown !== "singleLeg") throw new Error("simWindDownCloseLeg: the single-leg wind-down close exists on v2 @ d5d3ee7 only");
+  if (m.status !== STATUS.ACTIVE && m.status !== STATUS.WINDDOWN) return fail("invalidStatus");
+  const wd = m.status === STATUS.WINDDOWN;
+  if (wd && curSlot < (m.windDownSlot ?? 0n) + (m.exitWindow ?? 0n)) return fail("exitWindowActive");
+  if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) return fail("invalidSide");
+  const long = leg.side === SIDE.LONG, oi = long ? m.oiLong : m.oiShort, raw = long ? m.rawBasisLong : m.rawBasisShort, rawB = leg.rawBasis;
+  if (!wd && oi !== 0n) return fail("nonzeroOi");          // checked after the settle on chain; the settle is rolled back with it
+  if (rawB > raw) return fail("invalidParams");
+  const settle = simSettleLeg(m, p, leg, curSlot, true);
+  const oiRed = !wd || oi === 0n || raw === 0n ? 0n : rawB === raw ? oi : mulDiv(rawB, oi, raw);
+  if (long) { m.oiLong = oi - oiRed; m.rawBasisLong = raw - rawB; m.adlLong = deriveAdl(m.oiLong, m.rawBasisLong); }
+  else { m.oiShort = oi - oiRed; m.rawBasisShort = raw - rawB; m.adlShort = deriveAdl(m.oiShort, m.rawBasisShort); }
+  leg.side = SIDE.FLAT; leg.rawBasis = 0n;
+  if (m.activeLegs !== undefined && m.activeLegs > 0n) m.activeLegs -= 1n;
+  simSyncLegMargins(m, p, leg, curSlot);
+  if (m.rawBasisLong === 0n && m.rawBasisShort === 0n && m.totalPosPnl === 0n) m.deficitMode = 0;
+  return { ok: true, settle, oiClosed: oiRed };
+}
+
+export interface WindDownClose { portfolio: string; legIndex: number; side: number; rawBasis: bigint; /** unsettled PnL at the frozen K (< 0 = loss) */ pnl: bigint; /** the close writes bad debt off */ badDebt: bigint }
+export interface WindDownPlan {
+  market: string;
+  /** first slot at which op 13 closes a leg (windDownSlot + exitWindow) */
+  unlockSlot: bigint;
+  phase: "exitWindow" | "close" | "realize" | "resolve" | "incomplete";
+  /** every open leg of the given portfolios, in sending order: bankrupt legs first, then losers (largest loss first),
+   *  then winners — so the deficit is latched and the pot is filled before any winner is paid */
+  closes: WindDownClose[];
+  /** FLAT leg slots still holding posPnl (paid by a permissionless RefreshLeg once no raw basis is open) */
+  realizes: { portfolio: string; legIndex: number; posPnl: bigint }[];
+  /** sum of the known open legs' rawBasis == the market's rawBasis on both sides. false = a leg is missing from the
+   *  portfolio set (re-discover), or the chain has raw basis no leg holds — then the last close cannot snap oi to 0 */
+  sideSumOk: boolean;
+  detail: string;
+}
+/**
+ * What is left to do on a v2 @ d5d3ee7 market in WINDDOWN, from the portfolios that hold a leg slot on it. Pure.
+ * Everything in the plan is permissionless: Op 13 per open leg (`closes`), RefreshLeg per flat leg with pending PnL
+ * (`realizes`), then ResolveMarket (`phase` "resolve": oi, rawBasis and activeLegs all 0 and nothing left to realize).
+ */
+export function planWindDown(m: MktState, pfls: readonly PflState[], curSlot: bigint): WindDownPlan {
+  if (LEAN_ABI[m.abi ?? "r4"].caps.windDown !== "singleLeg") throw new Error("planWindDown: v2 @ d5d3ee7 markets only (r4 winds down with ForceClosePair)");
+  if (m.status !== STATUS.WINDDOWN) throw new Error(`planWindDown: market ${m.key} is not in WINDDOWN`);
+  const unlockSlot = (m.windDownSlot ?? 0n) + (m.exitWindow ?? 0n);
+  const closes: WindDownClose[] = [], realizes: WindDownPlan["realizes"] = [];
+  let sumL = 0n, sumS = 0n;
+  for (const p of pfls) for (const l of p.legs) {
+    if (l.market !== m.key) continue;
+    if (l.side !== SIDE.FLAT && l.rawBasis > 0n) {
+      if (l.side === SIDE.LONG) sumL += l.rawBasis; else sumS += l.rawBasis;
+      const pnl = unsettledPnl(m, l);
+      const canPay = l.posPnl + p.capital + l.lockedMm;
+      closes.push({ portfolio: p.key, legIndex: l.index, side: l.side, rawBasis: l.rawBasis, pnl, badDebt: pnl < 0n && -pnl > canPay ? -pnl - canPay : 0n });
+    } else if (l.posPnl > 0n) realizes.push({ portfolio: p.key, legIndex: l.index, posPnl: l.posPnl });
+  }
+  closes.sort((a, b) => (a.badDebt !== b.badDebt ? (b.badDebt > a.badDebt ? 1 : -1) : a.pnl < b.pnl ? -1 : a.pnl > b.pnl ? 1 : 0));
+  const sideSumOk = sumL === m.rawBasisLong && sumS === m.rawBasisShort;
+  const empty = m.oiLong === 0n && m.oiShort === 0n && m.rawBasisLong === 0n && m.rawBasisShort === 0n;
+  const phase: WindDownPlan["phase"] = curSlot < unlockSlot ? "exitWindow" : closes.length ? "close" : !empty || (m.activeLegs ?? 0n) !== 0n ? "incomplete" : realizes.length ? "realize" : "resolve";
+  const detail = phase === "exitWindow" ? `exit window: op 13 unlocks at slot ${unlockSlot} (in ${unlockSlot - curSlot} slots); ${closes.length} open leg(s)`
+    : phase === "close" ? `${closes.length} open leg(s) to close with op 13${closes.some((c) => c.badDebt > 0n) ? ` (${closes.filter((c) => c.badDebt > 0n).length} bankrupt: bad debt ${closes.reduce((a, c) => a + c.badDebt, 0n)} atoms will be written off)` : ""}${sideSumOk ? "" : " — WARNING the known legs do not add up to the market's raw basis"}`
+    : phase === "incomplete" ? `no known open leg, but the market still has oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort} activeLegs ${m.activeLegs ?? 0n}: a leg is missing from the scan`
+    : phase === "realize" ? `${realizes.length} flat leg(s) with pending PnL to realize (RefreshLeg), then ResolveMarket`
+    : "empty: ResolveMarket";
+  return { market: m.key, unlockSlot, phase, closes, realizes, sideSumOk, detail };
 }
 
 // ---------------------------------------------------------------- policy

@@ -1,21 +1,21 @@
-/** percolator-lean v2 (a29033c) DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4
+/** percolator-lean v2 (d5d3ee7) DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4
  *  (e3e534d) one. In-place upgrade of the r4 ids is NOT possible (every account size differs and v2 checks sizes with ==;
  *  see lean-devnet/v2-74d0e1b/ASSESSMENT.md section 1, written for 74d0e1b; the later deltas are in
- *  lean-devnet/v2.2-4fcb8ac/README.md, lean-devnet/1ec11db/README.md and lean-devnet/a29033c/README.md). lean-mainnet-r4.json is only READ, never written.
+ *  lean-devnet/v2.2-4fcb8ac/README.md, lean-devnet/1ec11db/README.md, lean-devnet/a29033c/README.md and lean-devnet/d5d3ee7/README.md). lean-mainnet-r4.json is only READ, never written.
  *
  *    npx tsx scripts/lean-v2-deploy.ts                 DRY (default): the MAINNET plan. Reads mainnet (r4 params, balances,
  *                                                      rent), validates every v2 parameter client-side, prints the SOL /
  *                                                      USDC needs. Sends nothing, writes no file, persists no key.
  *    npx tsx scripts/lean-v2-deploy.ts --devnet        executes the same steps on DEVNET (genesis-hash asserted): keys in
- *                                                      ~/.config/solana/lean-a29033c-devnet/, a test USDC mint, manifest
- *                                                      lean-devnet/a29033c/manifest-v2-devnet.json
+ *                                                      ~/.config/solana/lean-d5d3ee7-devnet/, a test USDC mint, manifest
+ *                                                      lean-devnet/d5d3ee7/manifest-v2-devnet.json
  *    CONFIRM_MAINNET=yes npx tsx scripts/lean-v2-deploy.ts --live     MAINNET (assertMainnet before every signature):
  *                                                      keys in ~/.config/solana/lean-v2/, manifest lean-mainnet-v2.json
  *
  *  Steps (each one is skipped when the manifest already records it: a stopped run is resumed by running it again):
  *    1 programs       percolator, oracle_adapter, reward_module, insurance_module, oracle_amm_matcher -> NEW ids (fresh
  *                     program keypairs, 0600), upgrade authority = the funder (~/.config/solana/id.json); on-chain sha256
- *                     == the a29033c build
+ *                     == the d5d3ee7 build
  *    2 DEX            InitDex (128 B, adminless, no fee vault / create fee)
  *    3 markets        BTC, ETH: CreateMarket (400 B, 155 B data: maxFrontBps + insuranceAuth) with oracleAuth = the Pyth
  *                     adapter PDA FROM BIRTH + InitAdapter (312 B) (+ InsuranceModule InitPool in module mode: the
@@ -86,9 +86,9 @@ const EXEC = MODE !== "dry";
 const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 const V2 = LEAN_ABI.v2;
-const BUILD = process.env.V2_BUILD_DIR ?? "/home/ubuntu/build-tree/a29033c/percolator-lean/build";
-const KEY_DIR = DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-a29033c-devnet`) : `${HOME}/.config/solana/lean-v2`;   // ONE directory per deployment
-const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/a29033c/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2.json`);
+const BUILD = process.env.V2_BUILD_DIR ?? "/home/ubuntu/build-tree/d5d3ee7/f0de151/percolator-lean/build"   // d5d3ee7 proofs need lean-svm f0de151 (the README still names 2d4ad2f; same ELFs);
+const KEY_DIR = DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-d5d3ee7-devnet`) : `${HOME}/.config/solana/lean-v2`;   // ONE directory per deployment
+const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/d5d3ee7/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2.json`);
 if (path.basename(MANI_PATH) === "lean-mainnet-r4.json") throw new Error("refusing: the v2 manifest path is the r4 manifest");
 const R4 = readManifest(`${REPO}/lean-mainnet-r4.json`);                       // READ ONLY
 const SOLANA_CLI = process.env.SOLANA_CLI ?? `${HOME}/.local/agave-latest/bin/solana`;
@@ -170,11 +170,11 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   say(`funder / upgrade authority ${O.toBase58()} | keys ${KEY_DIR} | manifest ${MANI_PATH}${EXEC ? "" : " (not written in DRY)"}`);
   const need = { solRent: 0, solRentPrograms: 0, usdc: 0n };
 
-  // ------------------------------------------------------------------ 0 local build == pinned a29033c ELFs
+  // ------------------------------------------------------------------ 0 local build == pinned d5d3ee7 ELFs
   say("\n[0 local v2 build]");
   for (const p of PROGRAMS) {
     const f = `${BUILD}/${p}.so`, st = fs.statSync(f);
-    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the a29033c build (upstream MainnetFacts.lean constant)`);
+    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the d5d3ee7 build (upstream MainnetFacts.lean constant)`);
   }
   if (ck.fails.length) throw new Error("the local build is not the pinned v2 build");
 
@@ -225,13 +225,13 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       for (let i = 0; i < 20 && !(h = await programCodeHash(conn, kp.publicKey, V2_CODE[p].len)); i++) await sleep(1500);
       if (!h) throw new Error(`deploy of ${p} did not produce a program account`);
     }
-    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == a29033c build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
+    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == d5d3ee7 build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
     (mani.programs ??= {})[p] = { id: kp.publicKey.toBase58(), sha256: h.sha256, len: V2_CODE[p].len };
   }
   if (ck.fails.length) throw new Error("program verification failed");
   const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module;
   const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? deriveInsPool(INSM, market)[0] : undefined;
-  Object.assign(mani, { abi: "v2", commit: V2.commit, round: 5, cluster: CLUSTER, network: DEVNET ? "devnet (v2 a29033c smoke)" : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
+  Object.assign(mani, { abi: "v2", commit: V2.commit, round: 5, cluster: CLUSTER, network: DEVNET ? "devnet (v2 d5d3ee7 smoke)" : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
     rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
   save();
 

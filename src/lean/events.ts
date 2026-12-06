@@ -17,7 +17,8 @@
  *   3 liquidate    Program.lean:1994  ((marketId << 8) | mode, rawClose, liqFee, shortfall)
  *   4 deposit      Program.lean:1128  (portfolioId, amount, newFreeCapital, 0)
  *   5 withdraw     Program.lean:1173  (portfolioId, amount, newFreeCapital, 0)
- *   6 forceClose   Program.lean:2148  (marketId, closedQty, remainingOiLong, slot)
+ *   6 forceClose   Program.lean:2148  (marketId, closedQty, remainingOiLong, slot)   r4 only: v2 @ d5d3ee7 has no op 15 and
+ *                  never emits it (the single-leg op 13 wind-down close logs nothing)
  *   7 resolve      Program.lean:2170  (marketId, resolvedNum, resolvedDen (= totalPosPnl at resolve), 0)
  *   8 sweepSurplus Program.lean:2289  (sweepAmt, remainingSurplus, 0, 0)
  *                  (r4 only: v2 @ 1ec11db has no surplus bucket, op 20 and this event do not exist there. On v2 the

@@ -2,7 +2,8 @@
  * DUAL-ABI LAYOUT REGISTRY — the single place where the two live core ABIs differ.
  *
  *   "r4"  percolator-lean e3e534d (round-4 mainnet: Dex 208 B, Market 416 B, adapter cfg 352 B, OracleAmm ctx 1,744 B)
- *   "v2"  percolator-lean a29033c (= 1ec11db + the S10 wind-down fix; see "a29033c vs 1ec11db") (S1(a) bankruptcy-only ADL, 4 buckets V = C + I + R + F, 100% of every trade fee
+ *   "v2"  percolator-lean d5d3ee7 (= a29033c + "Change 1": single-leg Op 13 wind-down close, Op 15 deleted; see
+ *         "d5d3ee7 vs a29033c") (S1(a) bankruptcy-only ADL, 4 buckets V = C + I + R + F, 100% of every trade fee
  *         -> the market's reward pot, bounded insurance fronting: Market.maxFrontBps u16 @6 + Market.insFronted @360;
  *         since ba9b7d8: the insurance LP share pool left the core. Market 400 B = the 4fcb8ac layout + insuranceAuth
  *         (Pubkey @368, birth-frozen, CreateMarket 155 B form); the core InsReceipt account is gone; a standalone
@@ -13,7 +14,26 @@
  *         history. A ba9b7d8 Dex / Market / Portfolio / adapter cfg still parses (identical layout); a ba9b7d8 OracleAmm
  *         ctx parses too but its bytes 112..144 (now `dex`) are old quote padding — do not trade it with this client.
  *
- * a29033c vs 1ec11db (outside Percolator/Verify, the docs and the LiteSVM runner ONLY Program.lean changed; Layout.lean,
+ * d5d3ee7 vs a29033c (outside Percolator/Verify, the docs and the LiteSVM runner ONLY Program.lean changed, 110 lines;
+ * Layout.lean, every account size / offset / error number and the other eight ELFs are byte-identical):
+ *   - Op 15 ForceClosePair is DELETED: it fails 123 invalidInstruction like every dead opcode (removedOps.core; 20 live
+ *     opcodes 0, 2, 4..14, 16..19, 21..23). Its log64 event (tag 6 forceClose) is no longer emitted by v2.
+ *   - Op 13 ClearDeadLeg (same bytes: [13], accounts dex(W), market(W), portfolio(W), no signer) has two meanings
+ *     (caps.windDown "singleLeg"; Program.lean:1899-1958, closeSingleLegSide):
+ *       ACTIVE   — as before: only a leg on a side whose oi is 0 (118 nonzeroOi otherwise).
+ *       WINDDOWN — once slot >= windDownSlot + exitWindow (117 exitWindowActive before that, ALSO for a leg on a side
+ *                  with oi 0, which a29033c cleared at once): closes ANY open leg, alone, at the frozen mark. The leg is
+ *                  settled first (settleAndRefreshLeg, allowBankrupt: a loss the portfolio cannot pay is written off
+ *                  and latches deficitMode), then the side loses floor(rawLeg * oi / rawSide) of oi — the WHOLE oi when
+ *                  the leg holds the whole side — and rawLeg of rawBasis; adl is re-derived. The two sides' oi differ
+ *                  between the first and the last close. deficitMode clears when both raw bases and P+ are 0.
+ *     A wind-down therefore ends after exactly activeLegs Op 13 instructions, in any order, with no counterparty and no
+ *     owner signature (adl-heal.ts windDownCloseLegV2 / windDownPlanV2). It relies on sum(leg rawBasis) == side rawBasis
+ *     (only the leg that holds the whole remaining side snaps oi to 0) — upstream lists that chain invariant as pending.
+ *   - NOT changed: StartWindDown (Program.lean:1961-1977) is still allowed for anyone while deficitMode != 0 with a
+ *     fresh oracle (caps.windDownOnDeficit); settlement, fronting, repay, resolve write-off, fees.
+ * a29033c vs 1ec11db (HISTORY — a29033c was never deployed to mainnet; its op 15 rules are gone at d5d3ee7; outside
+ * Percolator/Verify, the docs and the LiteSVM runner ONLY Program.lean changed; Layout.lean,
  * every account size / offset / opcode / error number and the other eight ELFs are byte-identical):
  *   - ForceClosePair (op 15) sizes the close from the SIDE TOTALS like a mode-1 trade (caps.windDownSideCap):
  *     q = min(capL, capS), cap = min(oi, floor(rawLeg * oi / rawSide)); a leg closed at its cap burns its WHOLE rawBasis.
@@ -22,13 +42,13 @@
  *     size 0 (effective 0 then, close cap 0 now) -> 103 invalidParams. (A leg with rawBasis 0 would now be 118 instead
  *     of 103, but such a leg is FLAT and fails the side check first.)
  *   - ClearDeadLeg (op 13) in WINDDOWN removes a leg whose close CAP is 0 (was: stored-adl effective quantity 0) when
- *     oi <= rawSide - rawLeg. Together: every wind-down ends with permissionless instructions (adl-heal.ts
- *     forceClosePairV2 / clearDeadLegV2 / windDownPlanV2).
+ *     oi <= rawSide - rawLeg. Together: every wind-down ended with permissionless instructions (adl-heal.ts
+ *     forceClosePairA29033c / clearDeadLegA29033c / windDownPlanA29033c).
  *   - "Pay" (applySidePay), "Move" (creditLegRaw / debitLegRaw / sideCapAndRedU64 / bilateralReduceCore) are pure
  *     refactors of UpdateOracle / tradeCore / Liquidate: same arithmetic, same order, same errors. "PotMutex"
  *     (realizedPool == 0 || insFronted == 0) is a proof-side invariant of the unchanged settlement code.
  *   - NOT changed: StartWindDown is still allowed for anyone while deficitMode != 0 with a fresh oracle
- *     (Program.lean:1964-1965; caps.windDownOnDeficit).
+ *     (a29033c Program.lean:1964-1965; caps.windDownOnDeficit).
  * 1ec11db vs ba9b7d8 (Layout.lean is UNCHANGED; everything below is instruction shape or behaviour):
  *   - InsuranceModule InitPool: 7 accounts [pool(W), payer(S,W), market, dex, quoteMint, percolatorProgram, System],
  *     data 18 B [0, bump, cooldownSlots u64 (<= 1,512,000), rentLamports u64 (>= 2,039,280)]. The module now CREATES
@@ -182,10 +202,11 @@ export interface LeanAbiSpec {
     zeroFundingWhenOff: boolean;
     /** StartWindDown is also allowed while deficitMode != 0 with a FRESH oracle (v2 @ 1ec11db); r4: stale oracle only */
     windDownOnDeficit: boolean;
-    /** ForceClosePair sizes by the side-total close cap (min over both legs of min(oi, floor(rawLeg * oi / rawSide)),
-     *  whole-leg burn at the cap) and ClearDeadLeg sweeps a cap-0 leg in WINDDOWN — v2 @ a29033c (S10 fix). false (r4):
-     *  the e3e534d rules, which adl-heal.ts's V2 wind-down kernels do not model. */
-    windDownSideCap: boolean;
+    /** how a WINDDOWN market is emptied after its exit window:
+     *  "pair" (r4 @ e3e534d): op 15 ForceClosePair on an opposing long / short pair; op 13 only for a leg on a side with oi 0.
+     *  "singleLeg" (v2 @ d5d3ee7): op 13 ClearDeadLeg closes ANY open leg alone (oi -= floor(rawLeg * oi / rawSide), the
+     *  whole oi on the side's last leg); op 15 does not exist (123). adl-heal.ts windDownCloseLegV2 / windDownPlanV2. */
+    windDown: "pair" | "singleLeg";
   };
   /** opcodes that no longer exist per program (they fail `caps.deadOpError`) */
   removedOps: { core: readonly number[]; adapter: readonly number[]; oracleAmm: readonly number[] };
@@ -195,11 +216,11 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
     abi: "r4", commit: "e3e534d",
     sizes: { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE },
     dex: DexOff, mkt: { ...MktOff, deficitMode: 5 }, adapter: AdapterOff, amm: AmmOff,
-    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, windDownSideCap: false },
+    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, windDown: "pair" },
     removedOps: { core: [], adapter: [], oracleAmm: [] },
   },
   v2: {
-    abi: "v2", commit: "a29033c",
+    abi: "v2", commit: "d5d3ee7",
     sizes: { dex: 128, market: 400, adapterCfg: 312, oracleAmmCtx: 1712 },
     dex: { // Layout.lean:108-124
       magic: 0, version: 4, vaultBump: 5, decimals: 6, allowFreeze: 7, quoteMint: 8, vaultPda: 40, nextMarketId: 72, nextPortfolioId: 80,
@@ -221,8 +242,8 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
       quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272, slotsBase: 304, slotStride: 176,
     },
-    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: true, windDownSideCap: true },
-    removedOps: { core: [1, 3, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] }, // UpdateCreateFee, UpdateMarketAuth, SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
+    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: true, windDown: "singleLeg" },
+    removedOps: { core: [1, 3, 15, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] }, // UpdateCreateFee, UpdateMarketAuth, ForceClosePair (d5d3ee7), SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
   },
 };
 export type LeanAccountClass = keyof LeanAbiSpec["sizes"];
@@ -252,13 +273,13 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
   if (got !== want) throw new Error(`manifest says abi "${want}" but its dex account is ${dexSize} B (${got ? `abi "${got}"` : "no known ABI"})`);
   return LEAN_ABI[want];
 }
-/** v2 (a29033c) ELFs: only percolator.so differs from 1ec11db (130,904 B ce6f2328… -> 127,288 B 0fc730ce…); the other
- *  four are the 1ec11db builds. As built from source with lean-svm 2d4ad2f (the revision upstream's README names; sha256 == the
+/** v2 (d5d3ee7) ELFs: only percolator.so differs from a29033c (127,288 B 0fc730ce… -> 121,824 B 52bb58c0…; 1ec11db:
+ *  130,904 B ce6f2328…); the other four are the 1ec11db builds. As built from source with lean-svm 2d4ad2f (the revision upstream's README names; sha256 == the
  *  V2_*_ELF_SHA256 constants upstream pins in Percolator/Verify/MainnetFacts.lean — all 9 production ELFs reproduce,
  *  incl. percolator_vault / limit_matcher / ewma_oracle / matcher, which this client does not deploy). Every ELF differs
  *  from ba9b7d8: the compiler changed (03d9f4f -> 2d4ad2f), so even the untouched Matcher.lean compiles differently. */
 export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher", { len: number; sha256: string }>> = {
-  percolator: { len: 127_288, sha256: "0fc730ce249ab94cd04fa5ceb975ad483e1b418539c69569139f04adb9edd3e4" },
+  percolator: { len: 121_824, sha256: "52bb58c09e5c749f2a868fe38e1053104a75fe43c8b17869fa24ccb15faafdaa" },
   oracle_adapter: { len: 19_408, sha256: "801830f6b451b4a1d2cadc76dc17f72a0b84b89dbe6477b83b04402bf78fa45d" },
   reward_module: { len: 27_520, sha256: "be86c43e88dbfae29a99f1fd2f23cb8e4a0e5663c46ba83525c2bd0c16578521" },
   insurance_module: { len: 17_120, sha256: "30bde70eede407feb85f42182e187493317e034d0fbcc49a6bb1e26cdffe5314" },

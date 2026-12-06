@@ -55,6 +55,13 @@
  *                                 quote keepers. LIQ_RESERVE_FRAC=0.5 of the bucket is reserved for liquidations;
  *                                 liquidations that are bankrupt or fee-positive may overdraw up to LIQ_HARD_CAP_MULT=3
  *                                 x the budget per 24 h (an attacker cannot make us idle by burning the refresh budget).
+ *    WINDDOWN_CLOSE=off|on        v2 @ d5d3ee7 only (single-leg wind-down). A manifest market in WINDDOWN is always reported
+ *                                 (ALARM + what is left to do). With `on` the keeper also FINISHES it once the exit window
+ *                                 is over, all permissionless: op 13 ClearDeadLeg on every open leg (bankrupt legs first,
+ *                                 then losers, then winners — the deficit is latched and the pot filled before any
+ *                                 winner is paid), RefreshLeg on flat legs with pending PnL, then ResolveMarket.
+ *                                 A v2 ACTIVE market with deficitMode != 0 is reported too: anyone can StartWindDown it.
+ *                                 MAX_WINDDOWN_PER_TICK=8 instructions (one per transaction).
  *    MIN_SOL=0.02 (low-balance ALARM)  PRIORITY_MICROLAMPORTS=0  CU_LIMIT=400000  SOL_USD=71 (display / profitability)
  *    EXCLUDE_PORTFOLIOS=a,b       never touched
  *    STATS_MS=60000  LOCK_FILE  HEALTH_FILE */
@@ -66,7 +73,8 @@ import * as os from "os";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
-  maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, appendLegMarkets,
+  maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, appendLegMarkets, clearDeadLeg, resolveMarket,
+  planWindDown, simWindDownCloseLeg, cloneMkt, clonePfl,
   decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY, marginWithFloor,
   type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName,
@@ -197,6 +205,9 @@ async function main() {
   if (discovery !== "legs" && discovery !== "dex") throw new Error(`DISCOVERY must be legs | dex, got "${discovery}"`);
   const statsMs = envNum("STATS_MS", 60_000, 1_000, 86_400_000);
   const refreshBatch = envNum("REFRESH_BATCH", 4, 1, 8);
+  const windDownClose = (process.env.WINDDOWN_CLOSE ?? "off").toLowerCase();
+  if (windDownClose !== "off" && windDownClose !== "on") throw new Error(`WINDDOWN_CLOSE must be off | on, got "${windDownClose}"`);
+  const maxWindDown = envNum("MAX_WINDDOWN_PER_TICK", 8, 1, 64);
   const minSol = envNum("MIN_SOL", 0.02, 0, 1_000);
   const solUsd = envNum("SOL_USD", 71, 0.01, 1e6);
   const cuLimit = envNum("CU_LIMIT", 400_000, 50_000, 1_400_000);
@@ -253,7 +264,7 @@ async function main() {
     said.set(key, { line: sig, atMs: now }); log(line);
   };
   const stats = { ticks: 0, tickErrors: 0, consecutiveErrors: 0, portfolios: 0, legs: 0, atRisk: 0, skipped: 0, liquidations: 0, liqFailed: 0, refreshTxs: 0, refreshLegs: 0, refreshFailed: 0,
-    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0 };
+    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0 };
   const isBlocked = (k: string) => { const b = backoff.get(k); return b !== undefined && b.untilMs > Date.now(); };
   const fail = (k: string, why: string) => {
     const b = backoff.get(k) ?? { fails: 0, untilMs: 0, why };
@@ -476,6 +487,67 @@ async function main() {
     }
   }
 
+  /** v2 @ d5d3ee7: report (always) and, with WINDDOWN_CLOSE=on, finish a manifest market's wind-down. Returns true when it sent. */
+  async function doWindDown(snap0: Snapshot): Promise<boolean> {
+    let snap = snap0, sentAny = false, budget = maxWindDown;
+    for (const t of targets) {
+      const mk = t.key.toBase58();
+      for (let round = 0; round < 4 && !stopping; round++) {
+        const m = snap.markets.get(mk)!;
+        const cur = snap.slot + 1n;
+        if (abiSpec.caps.windDownOnDeficit && m.status === STATUS.ACTIVE && m.deficitMode !== 0)
+          sayOnce(`deficit:${t.symbol}`, `ALARM ${t.symbol} is ACTIVE with deficitMode ${m.deficitMode} (a bankruptcy left bad debt): ANYONE can StartWindDown it now, also with a fresh oracle; the market then stops for good`, 300_000);
+        if (m.status !== STATUS.WINDDOWN) break;
+        if (abiSpec.caps.windDown !== "singleLeg") { sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN (since slot ${m.windDownSlot ?? 0n}): this keeper does not finish an ${abiSpec.abi} wind-down (ForceClosePair pairs)`, 600_000); break; }
+        const plan = planWindDown(m, snap.pfls, cur);
+        sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN since slot ${m.windDownSlot ?? 0n} (mark frozen at $${U(m.markPrice)}, deficitMode ${m.deficitMode}, oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort}): ${plan.detail}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send it"}`, 120_000, `${plan.phase}:${plan.closes.length}:${plan.realizes.length}`);
+        if (windDownClose !== "on" || plan.phase === "exitWindow" || plan.phase === "incomplete" || budget <= 0) break;
+        const market = new PublicKey(mk);
+        type Job = { what: string; ix: TransactionInstruction; predicted: string };
+        const jobs: Job[] = [];
+        if (plan.phase === "close") {
+          const sm = cloneMkt(m), pmap = new Map(snap.pfls.map((p) => [p.key, clonePfl(p)]));
+          for (const c of plan.closes) {
+            const sp = pmap.get(c.portfolio)!, leg = sp.legs.find((l) => l.index === c.legIndex)!;
+            const eq0 = sp.capital + sp.totalLockedMm;
+            const r = simWindDownCloseLeg(sm, sp, leg, cur);
+            jobs.push({ what: `CLOSE ${t.symbol} ${sideName(c.side)} ${c.rawBasis} of ${c.portfolio} (unsettled PnL ${c.pnl < 0n ? "-" : ""}$${U(c.pnl < 0n ? -c.pnl : c.pnl)}${c.badDebt > 0n ? `, BANKRUPT by $${U(c.badDebt)}` : ""})`,
+              ix: clearDeadLeg(P, { dex, market, portfolio: new PublicKey(c.portfolio) }),
+              predicted: r.ok ? `predicted: side oi -${r.oiClosed} -> oi ${sm.oiLong}/${sm.oiShort} raw ${sm.rawBasisLong}/${sm.rawBasisShort}, portfolio equity $${U(eq0)} -> $${U(sp.capital + sp.totalLockedMm)}, written off $${U(r.settle.shortfall)}, pending PnL $${U(leg.posPnl)}, deficitMode ${sm.deficitMode}` : `predicted FAILURE ${r.err}` });
+          }
+        } else if (plan.phase === "realize") {
+          let rp = m.realizedPool, pp = m.totalPosPnl;   // each payout lowers both: the prediction follows the sending order
+          for (const r of plan.realizes) {
+            const pay = pp === 0n || rp === 0n ? 0n : (r.posPnl * (rp < pp ? rp : pp)) / pp;
+            jobs.push({ what: `REALIZE ${t.symbol} pending PnL $${U(r.posPnl)} of ${r.portfolio}`, ix: refreshLeg(P, { dex, market, portfolio: new PublicKey(r.portfolio) }),
+              predicted: `predicted: paid $${U(pay)} of it (R_m $${U(rp)}, P+ $${U(pp)})` });
+            rp -= pay; pp = pp > r.posPnl ? pp - r.posPnl : 0n;
+          }
+        } else jobs.push({ what: `RESOLVE ${t.symbol}`, ix: resolveMarket(P, { dex, market }), predicted: `predicted: status RESOLVED, unpaid front $${U(m.insFronted)} written off` });
+        let progressed = false;
+        for (const j of jobs) {
+          if (budget <= 0 || stopping) break;
+          const key = `wd:${j.what}`;
+          if (isBlocked(key)) continue;
+          if (!payer) { log(`DRY would WIND-DOWN ${j.what} | ${j.predicted} (not simulated: no key)`); continue; }
+          const sim = await simulate([...header(), j.ix]);
+          if (sim.err) { fail(key, sim.err.slice(0, 120)); stats.wantedFailed++; log(`FAILED (simulation) WIND-DOWN ${j.what}: ${sim.err.slice(0, 200)}`); continue; }
+          if (!live) { log(`DRY would WIND-DOWN ${j.what} | ${j.predicted} (simulation OK)`); continue; }
+          try {
+            const r = await send("winddown", [...header(), j.ix]);
+            budget--; sentAny = true; progressed = true; stats.windDown++;
+            log(`WIND-DOWN ${j.what} | ${j.predicted} | tx fee ${r.fee} lamports | ${r.sig}`);
+          } catch (err) { fail(key, errText(err).slice(0, 120)); stats.wantedFailed++; log(`FAILED WIND-DOWN ${j.what}: ${errText(err).slice(0, 300)}`); }
+        }
+        if (!progressed) break;
+        lastDiscoverMs = 0;            // a leg slot is freed by its close: look again
+        await sleep(1500);             // let the RPC's account index catch up with what was just confirmed
+        snap = await snapshot();
+      }
+    }
+    return sentAny;
+  }
+
   function writeHealth(code: number, extra: Record<string, unknown>) {
     try {
       const tmp = `${healthFile}.${process.pid}.tmp`;
@@ -486,7 +558,7 @@ async function main() {
   function statsLine(): string {
     const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
     return `stats: ${stats.ticks} ticks (${stats.tickErrors} failed) | portfolios scanned ${stats.portfolios} (${stats.legs} open legs) | at-risk ${stats.atRisk} (skipped by policy ${stats.skipped}, blocked ${blocked}) | ` +
-      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | fees earned $${U(stats.feesEarned)} | ` +
+      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | wind-down txs ${stats.windDown} | fees earned $${U(stats.feesEarned)} | ` +
       `SOL spent ${(stats.lamports / 1e9).toFixed(6)}${lastBalance === null ? "" : ` (balance ${(lastBalance / 1e9).toFixed(5)})`} | deferred by budget ${stats.deferredBudget} | ${ledger.line(solUsd)}`;
   }
 
@@ -509,9 +581,10 @@ async function main() {
     }
     for (const k of plan.coolingDown) sayOnce(`cool:${k}`, `${sym(k)}: losers wait for the repay cooldown (${policy.repayCooldownSlots} slots since the last repaying burst at slot ${lastRepaySlot.get(k)})`, 300_000);
     const wantSend = plan.liquidations.length + plan.refreshes.length > 0;
-    if (wantSend && live && Date.now() - lastSendMs < minIntervalMs) return;   // MIN_INTERVAL between two sending ticks
+    if (wantSend && live && Date.now() - lastSendMs < minIntervalMs) { await doWindDown(snap); return; }   // MIN_INTERVAL between two sending ticks (the wind-down report is not held back)
     for (const x of plan.liquidations) { if (stopping) break; await doLiquidation(x, snap); }
     if (!stopping && plan.refreshes.length) await doRefreshes(plan.refreshes, snap);
+    if (!stopping) await doWindDown(snap);
   }
 
   try {

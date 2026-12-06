@@ -117,7 +117,11 @@ export interface BountyMarketState { symbol: string; ok: boolean; insurance: big
    *  VALUATION at 1ec11db: `insurance` (I_m) is cash that insuranceAuth can take out at any moment with one signature —
    *  a drop of `ins=` WITHOUT a matching `fronted=` is either that withdrawal or a theft of that key. For a module pool
    *  an LP's part is insShareValue(shares, pool.totalShares, market) (insurance-module.ts). */
-  insuranceAuth?: PublicKey | null }
+  insuranceAuth?: PublicKey | null;
+  /** v2 only (undefined on r4): Market.deficitMode. Non-zero on an ACTIVE market = a bankruptcy left bad debt and ANYONE
+   *  can StartWindDown the market with a fresh oracle (d5d3ee7 Program.lean:1974) — reported as a problem (ALERT). On a
+   *  WINDDOWN market every open leg is closed by anyone with op 13 after windDownSlot + exitWindow. */
+  deficitMode?: number }
 export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number }
 export interface BountySnapshot {
   markets: BountyMarketState[]; portfolios: BountyPortfolioState[]; problems: string[]; key: string; line: string;
@@ -212,7 +216,15 @@ export function decodeBountySnapshot(
       if (spec.insuranceAuth !== undefined && (cur?.toBase58() ?? null) !== (spec.insuranceAuth?.toBase58() ?? null))
         problems.push(`${spec.symbol} market: insuranceAuth ${cur?.toBase58() ?? "ZERO"} != expected ${spec.insuranceAuth?.toBase58() ?? "ZERO"}`);
     }
-    return { symbol: spec.symbol, ok: true, ...insAuth, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
+    const statusByte = b.readUInt8(O.status);
+    let deficit: { deficitMode?: number } = {};
+    if (LEAN_ABI[abiOfSize("market", spec.marketSize ?? MARKET_SIZE) ?? "r4"].caps.windDownOnDeficit) {
+      const d = b.readUInt8(O.deficitMode);
+      deficit = { deficitMode: d };
+      if (d !== 0 && statusByte === 0) problems.push(`${spec.symbol} market: deficitMode ${d} while ACTIVE — anyone can StartWindDown it now (fresh oracle too)`);
+      if (statusByte === 1) problems.push(`${spec.symbol} market: WINDDOWN since slot ${b.readBigUInt64LE(O.windDownSlot)} — after slot ${b.readBigUInt64LE(O.windDownSlot) + b.readBigUInt64LE(O.exitWindow)} anyone closes every open leg at the frozen mark (op 13)`);
+    }
+    return { symbol: spec.symbol, ok: true, ...insAuth, ...deficit, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
       status: STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`, oiLong: b.readBigUInt64LE(O.oiLong), oiShort: b.readBigUInt64LE(O.oiShort), rewardAccrued: b.readBigUInt64LE(O.rewardAccrued),
       insFronted: O.insFronted === undefined ? 0n : b.readBigUInt64LE(O.insFronted) };
   });

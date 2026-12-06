@@ -17,6 +17,7 @@
  * applyCloseV2 at the end of this file. The heal-by-ceil trick does not exist there: a v2 open mints
  * floor(qty * raw / oi) (never dilutes), and a haircut side is only left through closes of whole legs (cap closes burn
  * the leg's entire rawBasis) or ClearDeadLeg.
+ * v2 @ d5d3ee7 wind-down: op 15 is gone, op 13 closes one leg at a time (windDownCloseLegV2 / windDownPlanV2 below).
  */
 import { ADL_ONE } from "./constants.js";
 
@@ -169,12 +170,60 @@ export function applyCloseV2(m: AdlMarketState, legs: FriendlyLegs, qty: bigint)
   return { m: n, legs: left };
 }
 
-// ---------------------------------------------------------------- v2 @ a29033c wind-down kernels (caps.windDownSideCap)
+// ---------------------------------------------------------------- v2 @ d5d3ee7 wind-down kernels (caps.windDown "singleLeg")
+/** Program.lean closeSingleLegSide @ d5d3ee7 (:1899-1916), WINDDOWN branch, for a SETTLED open leg of `rawLeg` on `side`:
+ *  the side loses floor(rawLeg * oi / rawSide) of open interest — ALL of it when the leg holds the whole side (rawLeg ==
+ *  rawSide) — and rawLeg of raw basis. The other side is not touched: oiLong != oiShort until the last leg is closed.
+ *  null = the program fails (rawLeg 0 -> invalidSide in the handler; rawLeg > rawSide -> the checked subtraction). */
+export function windDownCloseLegV2(m: AdlMarketState, side: "long" | "short", rawLeg: bigint): AdlMarketState | null {
+  const oi = side === "long" ? m.oiLong : m.oiShort, raw = side === "long" ? m.rawLong : m.rawShort;
+  if (rawLeg <= 0n || rawLeg > raw) return null;
+  const oiRed = oi === 0n || raw === 0n ? 0n : rawLeg === raw ? oi : (rawLeg * oi) / raw;
+  if (oiRed > oi) return null;
+  return side === "long" ? { ...m, oiLong: oi - oiRed, rawLong: raw - rawLeg } : { ...m, oiShort: oi - oiRed, rawShort: raw - rawLeg };
+}
+/** Program.lean handleClearDeadLeg @ d5d3ee7 (:1918-1959), the side update only (the leg's PnL is settled before it):
+ *  ACTIVE (`windDown` false): allowed only when the side's oi is 0 (else 118 nonzeroOi), burns the leg's raw basis.
+ *  WINDDOWN: after windDownSlot + exitWindow (117 before — the caller checks the slot) ANY open leg: windDownCloseLegV2.
+ *  null = rejected. */
+export function clearDeadLegV2(m: AdlMarketState, side: "long" | "short", rawLeg: bigint, windDown: boolean): AdlMarketState | null {
+  if (windDown) return windDownCloseLegV2(m, side, rawLeg);
+  const oi = side === "long" ? m.oiLong : m.oiShort, raw = side === "long" ? m.rawLong : m.rawShort;
+  if (rawLeg <= 0n || rawLeg > raw || oi !== 0n) return null;
+  return side === "long" ? { ...m, rawLong: raw - rawLeg } : { ...m, rawShort: raw - rawLeg };
+}
+export type WindDownStep = { op: "clearDeadLeg"; side: "long" | "short"; leg: number; raw: bigint; oiClosed: bigint };
+export type WindDownOrder = "longsFirst" | "shortsFirst" | ["long" | "short", number][];
+/** The permissionless sequence that empties a WINDDOWN market past its exit window at d5d3ee7: one Op 13 per open leg.
+ *  `longs` / `shorts` are the legs' rawBasis. `order` picks the legs ("longsFirst" default, "shortsFirst", or an explicit
+ *  list of [side, index]); every order takes the same number of steps (the open legs). `done` = oi 0/0 and rawBasis 0/0
+ *  (ResolveMarket then needs only activeLegs == 0). `done` is false when the legs do not add up to the side's raw basis:
+ *  only the leg holding the whole remaining side snaps oi to 0, so a side whose legs sum to LESS than its rawBasis keeps
+ *  raw basis (and possibly oi) that no instruction can remove. */
+export function windDownPlanV2(m0: AdlMarketState, longs: bigint[], shorts: bigint[], order: WindDownOrder = "longsFirst"):
+  { done: boolean; steps: WindDownStep[]; m: AdlMarketState; longs: bigint[]; shorts: bigint[] } {
+  let m = { ...m0 }; const L = [...longs], S = [...shorts], steps: WindDownStep[] = [];
+  const all = (side: "long" | "short", arr: bigint[]) => arr.map((_, i) => [side, i] as ["long" | "short", number]);
+  const seq = order === "longsFirst" ? [...all("long", L), ...all("short", S)] : order === "shortsFirst" ? [...all("short", S), ...all("long", L)] : order;
+  for (const [side, i] of seq) {
+    const arr = side === "long" ? L : S;
+    if (!(arr[i] > 0n)) continue;
+    const n = windDownCloseLegV2(m, side, arr[i]);
+    if (!n) break;
+    steps.push({ op: "clearDeadLeg", side, leg: i, raw: arr[i], oiClosed: side === "long" ? m.oiLong - n.oiLong : m.oiShort - n.oiShort });
+    m = n; arr[i] = 0n;
+  }
+  return { done: m.oiLong === 0n && m.oiShort === 0n && m.rawLong === 0n && m.rawShort === 0n, steps, m, longs: L, shorts: S };
+}
+
+// ---------------------------------------------------------------- HISTORY: a29033c / 1ec11db wind-down kernels
+// Neither commit was deployed to mainnet and op 15 does not exist at d5d3ee7. Kept so the a29033c devnet evidence
+// (lean-devnet/a29033c/) and the regression pre-states stay reproducible; nothing live calls them.
 /** Program.lean handleForceClosePair @ a29033c (:2004-2022) on two SETTLED legs: q = min(capL, capS) with the side-total
  *  caps, each leg closed at its cap burns its whole rawBasis (sideCapAndRedU64), then bilateralReduceCore WITHOUT the
  *  "residual effective quantity > 0" rule. `error` 118 = side oi 0 (or rawBasis 0, not reachable for an open leg),
  *  103 = q == 0 (a cap-0 leg: ClearDeadLeg it) or an arithmetic guard — the same numbers as at 1ec11db. */
-export function forceClosePairV2(m: AdlMarketState, legs: FriendlyLegs): { q: bigint; m: AdlMarketState; legs: FriendlyLegs } | { error: 103 | 118 } {
+export function forceClosePairA29033c(m: AdlMarketState, legs: FriendlyLegs): { q: bigint; m: AdlMarketState; legs: FriendlyLegs } | { error: 103 | 118 } {
   if (legs.longRaw <= 0n || legs.shortRaw <= 0n || m.rawLong <= 0n || m.rawShort <= 0n || m.oiLong <= 0n || m.oiShort <= 0n) return { error: 118 };
   const capL = legCloseCapV2(legs.longRaw, m.oiLong, m.rawLong), capS = legCloseCapV2(legs.shortRaw, m.oiShort, m.rawShort);
   const q = min(capL, capS);
@@ -188,31 +237,31 @@ export function forceClosePairV2(m: AdlMarketState, legs: FriendlyLegs): { q: bi
 }
 /** Program.lean handleClearDeadLeg @ a29033c (:1920-1941) for a settled leg of `rawLeg` on `side`: allowed when the side's
  *  oi is 0, or — in WINDDOWN only — when the leg's close cap is 0 and oi <= rawSide - rawLeg. null = 118 nonzeroOi. */
-export function clearDeadLegV2(m: AdlMarketState, side: "long" | "short", rawLeg: bigint, windDown: boolean): AdlMarketState | null {
+export function clearDeadLegA29033c(m: AdlMarketState, side: "long" | "short", rawLeg: bigint, windDown: boolean): AdlMarketState | null {
   const oi = side === "long" ? m.oiLong : m.oiShort, raw = side === "long" ? m.rawLong : m.rawShort;
   if (rawLeg <= 0n || rawLeg > raw) return null;
   const cap = oi === 0n || raw === 0n ? 0n : oi === raw ? min(rawLeg, oi) : (rawLeg * oi) / raw; // not capped at oi there (same answer to "cap == 0")
   if (!(oi === 0n || (windDown && cap === 0n && oi <= raw - rawLeg))) return null;
   return side === "long" ? { ...m, rawLong: raw - rawLeg } : { ...m, rawShort: raw - rawLeg };
 }
-export type WindDownStep = { op: "clearDeadLeg"; side: "long" | "short"; leg: number; raw: bigint } | { op: "forceClosePair"; long: number; short: number; q: bigint };
+export type WindDownStepA29033c = { op: "clearDeadLeg"; side: "long" | "short"; leg: number; raw: bigint } | { op: "forceClosePair"; long: number; short: number; q: bigint };
 /** The permissionless sequence that empties a WINDDOWN market past its exit window (a29033c): sweep every cap-0 leg with
  *  ClearDeadLeg, otherwise ForceClosePair the first open long / short pair. `done` = oi 0/0 and rawBasis 0/0 (ResolveMarket
  *  then passes). `longs` / `shorts` are the legs' rawBasis; the result's arrays are what is left of each. */
-export function windDownPlanV2(m0: AdlMarketState, longs: bigint[], shorts: bigint[]): { done: boolean; steps: WindDownStep[]; m: AdlMarketState; longs: bigint[]; shorts: bigint[] } {
-  let m = { ...m0 }; const L = [...longs], S = [...shorts], steps: WindDownStep[] = [];
+export function windDownPlanA29033c(m0: AdlMarketState, longs: bigint[], shorts: bigint[]): { done: boolean; steps: WindDownStepA29033c[]; m: AdlMarketState; longs: bigint[]; shorts: bigint[] } {
+  let m = { ...m0 }; const L = [...longs], S = [...shorts], steps: WindDownStepA29033c[] = [];
   for (let guard = 0; guard < 10_000; guard++) {
     let moved = false;
     for (const [side, arr] of [["long", L], ["short", S]] as const) for (let i = 0; i < arr.length; i++) {
       if (arr[i] <= 0n) continue;
       const oi = side === "long" ? m.oiLong : m.oiShort, raw = side === "long" ? m.rawLong : m.rawShort;
       if (oi > 0n && legCloseCapV2(arr[i], oi, raw) > 0n) continue;
-      const n = clearDeadLegV2(m, side, arr[i], true);
+      const n = clearDeadLegA29033c(m, side, arr[i], true);
       if (n) { steps.push({ op: "clearDeadLeg", side, leg: i, raw: arr[i] }); m = n; arr[i] = 0n; moved = true; }
     }
     const li = L.findIndex((r) => r > 0n), si = S.findIndex((r) => r > 0n);
     if (li >= 0 && si >= 0) {
-      const r = forceClosePairV2(m, { longRaw: L[li], shortRaw: S[si] });
+      const r = forceClosePairA29033c(m, { longRaw: L[li], shortRaw: S[si] });
       if (!("error" in r)) { steps.push({ op: "forceClosePair", long: li, short: si, q: r.q }); m = r.m; L[li] = r.legs.longRaw; S[si] = r.legs.shortRaw; moved = true; }
     }
     if (!moved) break;
