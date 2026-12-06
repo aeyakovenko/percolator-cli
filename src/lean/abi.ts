@@ -2,7 +2,7 @@
  * DUAL-ABI LAYOUT REGISTRY — the single place where the two live core ABIs differ.
  *
  *   "r4"  percolator-lean e3e534d (round-4 mainnet: Dex 208 B, Market 416 B, adapter cfg 352 B, OracleAmm ctx 1,744 B)
- *   "v2"  percolator-lean 1ec11db (S1(a) bankruptcy-only ADL, 4 buckets V = C + I + R + F, 100% of every trade fee
+ *   "v2"  percolator-lean a29033c (= 1ec11db + the S10 wind-down fix; see "a29033c vs 1ec11db") (S1(a) bankruptcy-only ADL, 4 buckets V = C + I + R + F, 100% of every trade fee
  *         -> the market's reward pot, bounded insurance fronting: Market.maxFrontBps u16 @6 + Market.insFronted @360;
  *         since ba9b7d8: the insurance LP share pool left the core. Market 400 B = the 4fcb8ac layout + insuranceAuth
  *         (Pubkey @368, birth-frozen, CreateMarket 155 B form); the core InsReceipt account is gone; a standalone
@@ -13,6 +13,22 @@
  *         history. A ba9b7d8 Dex / Market / Portfolio / adapter cfg still parses (identical layout); a ba9b7d8 OracleAmm
  *         ctx parses too but its bytes 112..144 (now `dex`) are old quote padding — do not trade it with this client.
  *
+ * a29033c vs 1ec11db (outside Percolator/Verify, the docs and the LiteSVM runner ONLY Program.lean changed; Layout.lean,
+ * every account size / offset / opcode / error number and the other eight ELFs are byte-identical):
+ *   - ForceClosePair (op 15) sizes the close from the SIDE TOTALS like a mode-1 trade (caps.windDownSideCap):
+ *     q = min(capL, capS), cap = min(oi, floor(rawLeg * oi / rawSide)); a leg closed at its cap burns its WHOLE rawBasis.
+ *     1ec11db used floor(rawLeg * adl / 1e9) with the stored (already floored) adl, which left oi 1 next to an
+ *     effective-0 leg that nothing could remove. Observable errors are the same: side oi 0 -> 118 nonzeroOi, a leg of
+ *     size 0 (effective 0 then, close cap 0 now) -> 103 invalidParams. (A leg with rawBasis 0 would now be 118 instead
+ *     of 103, but such a leg is FLAT and fails the side check first.)
+ *   - ClearDeadLeg (op 13) in WINDDOWN removes a leg whose close CAP is 0 (was: stored-adl effective quantity 0) when
+ *     oi <= rawSide - rawLeg. Together: every wind-down ends with permissionless instructions (adl-heal.ts
+ *     forceClosePairV2 / clearDeadLegV2 / windDownPlanV2).
+ *   - "Pay" (applySidePay), "Move" (creditLegRaw / debitLegRaw / sideCapAndRedU64 / bilateralReduceCore) are pure
+ *     refactors of UpdateOracle / tradeCore / Liquidate: same arithmetic, same order, same errors. "PotMutex"
+ *     (realizedPool == 0 || insFronted == 0) is a proof-side invariant of the unchanged settlement code.
+ *   - NOT changed: StartWindDown is still allowed for anyone while deficitMode != 0 with a fresh oracle
+ *     (Program.lean:1964-1965; caps.windDownOnDeficit).
  * 1ec11db vs ba9b7d8 (Layout.lean is UNCHANGED; everything below is instruction shape or behaviour):
  *   - InsuranceModule InitPool: 7 accounts [pool(W), payer(S,W), market, dex, quoteMint, percolatorProgram, System],
  *     data 18 B [0, bump, cooldownSlots u64 (<= 1,512,000), rentLamports u64 (>= 2,039,280)]. The module now CREATES
@@ -166,6 +182,10 @@ export interface LeanAbiSpec {
     zeroFundingWhenOff: boolean;
     /** StartWindDown is also allowed while deficitMode != 0 with a FRESH oracle (v2 @ 1ec11db); r4: stale oracle only */
     windDownOnDeficit: boolean;
+    /** ForceClosePair sizes by the side-total close cap (min over both legs of min(oi, floor(rawLeg * oi / rawSide)),
+     *  whole-leg burn at the cap) and ClearDeadLeg sweeps a cap-0 leg in WINDDOWN — v2 @ a29033c (S10 fix). false (r4):
+     *  the e3e534d rules, which adl-heal.ts's V2 wind-down kernels do not model. */
+    windDownSideCap: boolean;
   };
   /** opcodes that no longer exist per program (they fail `caps.deadOpError`) */
   removedOps: { core: readonly number[]; adapter: readonly number[]; oracleAmm: readonly number[] };
@@ -175,11 +195,11 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
     abi: "r4", commit: "e3e534d",
     sizes: { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE },
     dex: DexOff, mkt: { ...MktOff, deficitMode: 5 }, adapter: AdapterOff, amm: AmmOff,
-    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false },
+    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, windDownSideCap: false },
     removedOps: { core: [], adapter: [], oracleAmm: [] },
   },
   v2: {
-    abi: "v2", commit: "1ec11db",
+    abi: "v2", commit: "a29033c",
     sizes: { dex: 128, market: 400, adapterCfg: 312, oracleAmmCtx: 1712 },
     dex: { // Layout.lean:108-124
       magic: 0, version: 4, vaultBump: 5, decimals: 6, allowFreeze: 7, quoteMint: 8, vaultPda: 40, nextMarketId: 72, nextPortfolioId: 80,
@@ -201,7 +221,7 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
       quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272, slotsBase: 304, slotStride: 176,
     },
-    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: true },
+    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: true, windDownSideCap: true },
     removedOps: { core: [1, 3, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] }, // UpdateCreateFee, UpdateMarketAuth, SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
   },
 };
@@ -232,12 +252,13 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
   if (got !== want) throw new Error(`manifest says abi "${want}" but its dex account is ${dexSize} B (${got ? `abi "${got}"` : "no known ABI"})`);
   return LEAN_ABI[want];
 }
-/** v2 (1ec11db) ELFs as built from source with lean-svm 2d4ad2f (the revision upstream's README names; sha256 == the
+/** v2 (a29033c) ELFs: only percolator.so differs from 1ec11db (130,904 B ce6f2328… -> 127,288 B 0fc730ce…); the other
+ *  four are the 1ec11db builds. As built from source with lean-svm 2d4ad2f (the revision upstream's README names; sha256 == the
  *  V2_*_ELF_SHA256 constants upstream pins in Percolator/Verify/MainnetFacts.lean — all 9 production ELFs reproduce,
  *  incl. percolator_vault / limit_matcher / ewma_oracle / matcher, which this client does not deploy). Every ELF differs
  *  from ba9b7d8: the compiler changed (03d9f4f -> 2d4ad2f), so even the untouched Matcher.lean compiles differently. */
 export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher", { len: number; sha256: string }>> = {
-  percolator: { len: 130_904, sha256: "ce6f23288ee318599a512498eda3811de57a8a97db4420511c2c5b9635301fea" },
+  percolator: { len: 127_288, sha256: "0fc730ce249ab94cd04fa5ceb975ad483e1b418539c69569139f04adb9edd3e4" },
   oracle_adapter: { len: 19_408, sha256: "801830f6b451b4a1d2cadc76dc17f72a0b84b89dbe6477b83b04402bf78fa45d" },
   reward_module: { len: 27_520, sha256: "be86c43e88dbfae29a99f1fd2f23cb8e4a0e5663c46ba83525c2bd0c16578521" },
   insurance_module: { len: 17_120, sha256: "30bde70eede407feb85f42182e187493317e034d0fbcc49a6bb1e26cdffe5314" },

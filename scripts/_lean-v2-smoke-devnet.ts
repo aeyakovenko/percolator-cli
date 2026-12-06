@@ -1,11 +1,11 @@
-/** DEVNET ONLY. Smoke test of a percolator-lean v2 (1ec11db) deployment made by
+/** DEVNET ONLY. Smoke test of a percolator-lean v2 (a29033c) deployment made by
  *  `INSURANCE_AUTH=module scripts/lean-v2-deploy.ts --devnet`, driven end to end through the dual-ABI client. Every
  *  step prints the on-chain numbers next to the client's prediction and runs the conservation check
  *  V == SPL == C + I + R + F. PRIMARY insurance path: the InsuranceModule (every market's insuranceAuth is its pool PDA,
  *  insurance is LP shares on module receipts); the wallet path (insuranceAuth = a key, core op 9) is one regression market.
  *
  *    npx tsx scripts/_lean-v2-smoke-devnet.ts            phase RUN (resumable: finished sections are skipped):
- *        0 programs == the 1ec11db build (5 ELFs); DUAL-ABI read (r4 devnet mirror + this v2 deployment)
+ *        0 programs == the a29033c build (5 ELFs); DUAL-ABI read (r4 devnet mirror + this v2 deployment)
  *        1 real-Pyth cranks through the v2 oracle adapter
  *        2 CROSS on the Pyth markets: ONE portfolio opens BTC through the AMM (fee routing: 100% -> reward pot) and ETH
  *          bilaterally; shared margin (totalMm / totalIm = sum over the legs), withdraw limit = capital + lockedMm - totalIm
@@ -30,10 +30,14 @@
  *          PDA, a STRANGER creating the pool with the 7-day cooldown, second InitPool; wallet-path regression (WAL)
  *        9 resolve FRT (oracle left stale) and XB (already winding down): insFronted is zeroed; deposits into a
  *          RESOLVED market are rejected; LPs exit from the RESOLVED market
+ *       10 REGRESSIONS (a29033c), three markets FCP / FCS / FCD with the 1ec11db deadlock pre-state (haircut ratio 3):
+ *          B1 StartWindDown by a non-creator with a fresh oracle, before (105) and after one bankruptcy;
+ *          B2 the wind-down is finished by a stranger (ForceClosePair sized by the side caps, ClearDeadLeg of a cap-0
+ *          leg), winners paid, ResolveMarket, every portfolio withdraws everything
  *    npx tsx scripts/_lean-v2-smoke-devnet.ts --exit     phase EXIT: close every position, every LP burns its shares,
  *        all collateral is withdrawn
  *
- *  Env: V2_MANIFEST (default lean-devnet/1ec11db/manifest-v2-devnet.json), R4_MIRROR_MANIFEST, CAPTURE_FIXTURE=1 writes
+ *  Env: V2_MANIFEST (default lean-devnet/a29033c/manifest-v2-devnet.json), R4_MIRROR_MANIFEST, CAPTURE_FIXTURE=1 writes
  *  tests/lean/fixtures/v2-devnet.json (real v2 account bytes). */
 import { Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, createTransferInstruction } from "@solana/spl-token";
@@ -47,6 +51,7 @@ import {
   refreshLeg, clearDeadLeg, startWindDown, resolveMarket, forceClosePair, claimResolved, legEffQty, STATUS, RAMP_FRONT_COOLDOWN,
   deriveDexVault, deriveOracleAuth, parseDex, parseMarket, parsePortfolio, parseOracleAmmCtx, parseAdapterConfig, clampPush, checkDexInvariants,
   marketState, portfolioState, evaluatePortfolio, decideLiquidation, DEFAULT_LIQUIDATOR_POLICY, clonePfl, cloneMkt, simSettleLeg, simSyncLegMargins,
+  windDownPlanV2, forceClosePairV2, clearDeadLegV2, legCloseCapV2, forceClosePair1ec11db,
   deriveInsPool, insInitPool, insDeposit, insWithdraw, parseInsPool, parseModuleInsReceipt, insDepositMint, insWithdrawPayout, insShareValue, insModuleWithdrawReadyAt,
   INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MODULE_ERRORS, INS_MAX_COOLDOWN_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES, tombstoneMarket,
   type VaultAccounts, type MarketParamsV2, type LegEval,
@@ -57,9 +62,9 @@ import { TransactionInstruction as TxIx } from "@solana/web3.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXIT = process.argv.includes("--exit");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/1ec11db/manifest-v2-devnet.json`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/a29033c/manifest-v2-devnet.json`;
 const R4_PATH = process.env.R4_MIRROR_MANIFEST ?? `${REPO}/lean-devnet/upgrade-proof/r5-fronting/manifest-r5-devnet.json`;
-const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-1ec11db-devnet`;
+const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-a29033c-devnet`;
 const mani = readManifest(MANI_PATH);
 if (manifestAbi(mani) !== "v2" || !String(mani.cluster).startsWith("devnet")) throw new Error(`${MANI_PATH} is not a devnet v2 manifest`);
 const rpcUrl = process.env.SOLANA_RPC_URL ?? `https://devnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
@@ -99,7 +104,10 @@ async function cons(label: string, mkts: Record<string, PublicKey> = {}) {
   const parts: string[] = [];
   for (const [n, k] of Object.entries(mkts)) { const m = await market(k); parts.push(`${n} I $${U(m.insurance)} F $${U(m.insFronted)}`); (smoke.ledger ??= []).push({ step: label, market: n, insurance: m.insurance.toString(), insFronted: m.insFronted.toString() }); }
   save();
-  ck.ok(c.ok, `${label}: ${parts.length ? parts.join(" | ") + " | " : ""}V == SPL == C + I + R + F ${c.line}`);
+  // PotMutex (a29033c proves it for every trace): a market never holds a realized pot AND an outstanding front
+  let mutex = true;
+  for (const k of Object.values(mkts)) { const m = await market(k); if (m.realizedPool !== 0n && m.insFronted !== 0n) mutex = false; }
+  ck.ok(c.ok && mutex, `${label}: ${parts.length ? parts.join(" | ") + " | " : ""}V == SPL == C + I + R + F ${c.line}${parts.length ? (mutex ? " | PotMutex ok" : " | PotMutex VIOLATED (R_m > 0 and insFronted > 0)") : ""}`);
   return c;
 }
 async function newPortfolio(label: string, owner: Keypair, amount: bigint): Promise<PublicKey> {
@@ -579,87 +587,176 @@ async function resolveWriteOff() {
   }
 }
 
-// ============================================================================ 10 ForceClosePair on a haircut side (1ec11db)
-/** A side with an ADL haircut of 1/3 (one bankrupt short of 2.0 against a long of 3.0), wound down in deficit mode:
- *  ForceClosePair closes floor(effective) and leaves a leg with rawBasis 3 / effective 0 next to open interest 1 — which
- *  1ec11db's ForceClosePair (effL > 0 && effS > 0) and ClearDeadLeg (oi <= raw - rawLeg) both refuse. */
-async function forceCloseDust() {
-  say("\n[10 ForceClosePair on a haircut side after a deficit wind-down (FCP market, no fronting, no insurance)]");
-  const d: any = (smoke.fcp ??= {});
+// ============================================================================ 10 REGRESSIONS (a29033c): B1 deficit wind-down, B2 / S10 wind-down termination
+/** Three markets with the 1ec11db deadlock pre-state (one bankrupt short of 2.0 against 3.0 of longs: oi 1e6 / 1e6, raw
+ *  basis 3e6 / 1e6, adlLong 333,333,333 — a haircut ratio of 3, not exact in the 1e9 index), each wound down in deficit
+ *  mode by a STRANGER and finished with instructions that no leg owner signs:
+ *    FCP  ONE long of 3.0                       (1ec11db: ForceClosePair left oi 1/1 + a raw-3 / effective-0 leg: stuck)
+ *    FCS  longs 2.0 + 1.0                       (close caps 666,666 + 333,333 < oi 1,000,000: the rounding case)
+ *    FCD  longs 2,999,998 + a dust leg of raw 2 (close cap 0: only ClearDeadLeg's new cap-0 branch removes it)
+ *  B1 is measured on the way: StartWindDown by a non-creator with a fresh oracle, before and after the bankruptcy. */
+type WdCase = { tag: string; longs: bigint[]; caps: bigint[]; what: string };
+const WD_CASES: WdCase[] = [
+  { tag: "FCP", longs: [3_000_000n], caps: [60_000_000n], what: "the exact 1ec11db deadlock scenario: ONE long of 3.0" },
+  { tag: "FCS", longs: [2_000_000n, 1_000_000n], caps: [45_000_000n, 25_000_000n], what: "split long 2.0 + 1.0 (close caps 666,666 + 333,333 < oi 1,000,000)" },
+  { tag: "FCD", longs: [2_999_998n, 2n], caps: [60_000_000n, 5_000_000n], what: "a dust long leg (raw 2, close cap 0) next to 2,999,998" },
+];
+/** a transaction paid and signed ONLY by the liquidator key — it owns none of the regression portfolios and created none of the markets */
+async function sendStranger(label: string, ixs: TransactionInstruction[]): Promise<string> {
+  await assertDevnet(conn);
+  if ((await conn.getBalance(liqKey.publicKey)) < 20_000_000) await send("stranger.fund-sol", [SystemProgram.transfer({ fromPubkey: O, toPubkey: liqKey.publicKey, lamports: 100_000_000 })]);
+  const s = await sendTx(conn, liqKey, ixs, [], 800_000);
+  smoke.signatures[label] = s; save();
+  say(`    tx ${label} (signed by the stranger ${liqKey.publicKey.toBase58().slice(0, 8)}… only): ${s}`);
+  await sleep(1200);
+  return s;
+}
+const legRaw = async (k: PublicKey, mkt: PublicKey) => (await pfl(k)).legs.find((l) => l.market.equals(mkt) && l.side !== SIDE.FLAT)?.rawBasis ?? 0n;
+const legPnl = async (k: PublicKey, mkt: PublicKey) => (await pfl(k)).legs.find((l) => l.market.equals(mkt))?.posPnl ?? 0n;
+const adlSt = (m: Awaited<ReturnType<typeof market>>) => ({ oiLong: m.oiLong, oiShort: m.oiShort, rawLong: m.rawBasisLong, rawShort: m.rawBasisShort });
+const adlStr = (a: { oiLong: bigint; oiShort: bigint; rawLong: bigint; rawShort: bigint }) => `oi ${a.oiLong}/${a.oiShort} raw ${a.rawLong}/${a.rawShort}`;
+
+async function windDownRegression(c: WdCase) {
+  say(`\n[10 ${c.tag}: ${c.what} — deficit wind-down by a stranger, finished without any owner's signature]`);
+  const d: any = ((smoke.wd ??= {})[c.tag] ??= {});
   const s2Key = namedKey("smoke-fcp-short");
-  if (!d.market) { d.market = (await newMarket("FCP", { ...OP_PARAMS, maxStaleness: 9000n })).toBase58(); save(); }
-  const FCP = new PublicKey(d.market);
-  if (!d.long) { d.long = (await newPortfolio("FCP.long", funder, 60_000_000n)).toBase58(); save(); }
-  if (!d.s1) { d.s1 = (await newPortfolio("FCP.short1", funder, 30_000_000n)).toBase58(); save(); }
-  if (!d.s2) { d.s2 = (await newPortfolio("FCP.short2", s2Key, 21_000_000n)).toBase58(); save(); }
-  const LG = new PublicKey(d.long), S1 = new PublicKey(d.s1), S2 = new PublicKey(d.s2);
+  if (!d.market) { d.market = (await newMarket(c.tag, { ...OP_PARAMS, maxStaleness: 9000n })).toBase58(); save(); }
+  const M = new PublicKey(d.market);
+  d.longs ??= [];
+  for (let i = d.longs.length; i < c.longs.length; i++) { d.longs.push((await newPortfolio(`${c.tag}.long${i}`, funder, c.caps[i])).toBase58()); save(); }
+  if (!d.s1) { d.s1 = (await newPortfolio(`${c.tag}.short1`, funder, 30_000_000n)).toBase58(); save(); }
+  if (!d.s2) { d.s2 = (await newPortfolio(`${c.tag}.short2`, s2Key, 21_000_000n)).toBase58(); save(); }
+  const LG = (d.longs as string[]).map((x) => new PublicKey(x)), S1 = new PublicKey(d.s1), S2 = new PublicKey(d.s2);
+  const deposits = c.caps.reduce((a, b) => a + b, 0n) + 30_000_000n + 21_000_000n;
+  const mk = { [c.tag]: M };
   if (!d.opened) {
-    await walk(FCP, 100_000_000n);
-    await bilateral("FCP.open-1", FCP, [LG, funder], [S1, funder], TRADE_MODE.OPEN, 1_000_000n);
-    await touch(FCP);
-    await bilateral("FCP.open-2", FCP, [LG, funder], [S2, s2Key], TRADE_MODE.OPEN, 2_000_000n);
-    d.opened = true; save();
+    await walk(M, 100_000_000n);
+    // short1 takes 1.0, short2 takes 2.0, filled from the longs in order
+    const want: [PublicKey, Keypair, bigint][] = [[S1, funder, 1_000_000n], [S2, s2Key, 2_000_000n]];
+    let n = 0;
+    for (let i = 0; i < LG.length; i++) {
+      let left = c.longs[i];
+      for (const w of want) { const q = left < w[2] ? left : w[2]; if (q === 0n) continue; await touch(M); await bilateral(`${c.tag}.open-${++n}`, M, [LG[i], funder], [w[0], w[1]], TRADE_MODE.OPEN, q); w[2] -= q; left -= q; }
+    }
+    const m = await market(M);
+    ck.ok(m.oiLong === 3_000_000n && m.oiShort === 3_000_000n && m.rawBasisLong === 3_000_000n && m.adlLong === ADL_ONE, `${c.tag} opened: longs ${c.longs.join(" + ")} against short1 1,000,000 + short2 2,000,000 (${adlStr(adlSt(m))}), fees in the reward pot ${m.rewardAccrued} atoms`);
+    // B1 baseline: a healthy market with a fresh oracle cannot be wound down
+    const wd0 = await simulate(conn, liqKey.publicKey, [startWindDown(P, { market: M, caller: liqKey.publicKey })]);
+    ck.ok(wd0.code === 105, `B1 baseline ${c.tag}: StartWindDown by a non-creator on the healthy market (fresh oracle, deficitMode ${m.deficitMode}) simulates ${wd0.name}`);
+    d.opened = { windDownBefore: wd0.name }; save();
+    await cons(`10 ${c.tag} opened`, mk);
   }
   if (!d.haircut) {
     let ev: LegEval | null = null;
-    for (let px = (await market(FCP)).markPrice; px < 125_000_000n; ) {
-      ev = await predict(FCP, S2);
+    for (let px = (await market(M)).markPrice; px < 125_000_000n; ) {
+      ev = await predict(M, S2);
       if (!ev.refreshOk && ev.liq.settle.badDebt >= 500_000n) break;
-      px += 1_000_000n; await walk(FCP, px);
+      px += 1_000_000n; await walk(M, px);
     }
-    await touch(FCP); ev = await predict(FCP, S2);
-    const m0 = await market(FCP);
-    await send("FCP.liquidate-bankrupt-short2", [liquidate(P, V, { market: FCP, portfolio: S2, liquidatorToken: fTok, mode: 0, reqQty: 0n })]);
-    const m1 = await market(FCP);
+    await touch(M); ev = await predict(M, S2);
+    const m0 = await market(M), t0 = await tokBal(fTok);
+    const sig = await send(`${c.tag}.liquidate-bankrupt-short2`, [liquidate(P, V, { market: M, portfolio: S2, liquidatorToken: fTok, mode: 0, reqQty: 0n })]);
+    const m1 = await market(M), liqFee = (await tokBal(fTok)) - t0;
     ck.ok(ev.liq.settle.shortfall > 0n && m1.oiLong === 1_000_000n && m1.oiShort === 1_000_000n && m1.rawBasisLong === 3_000_000n && m1.rawBasisShort === 1_000_000n && m1.adlLong === ev.liq.adlLongAfter && m1.adlLong === 333_333_333n && m1.deficitMode === 1,
-      `FCP at $${U(m0.markPrice)}: short2 (2.0) bankrupt by $${U(ev.liq.settle.shortfall)} -> Liquidate mode 0: oi ${m1.oiLong}/${m1.oiShort}, raw basis ${m1.rawBasisLong}/${m1.rawBasisShort}, adlLong ${m1.adlLong} (client predicted ${ev.liq.adlLongAfter}): the long side carries a 2/3 haircut, deficitMode ${m1.deficitMode}`);
-    d.haircut = { mark: m0.markPrice.toString(), shortfall: ev.liq.settle.shortfall.toString(), adlLong: m1.adlLong.toString() }; save();
-    await cons("10 haircut", { FCP });
+      `${c.tag} at $${U(m0.markPrice)}: short2 (2.0) bankrupt by $${U(ev.liq.settle.shortfall)} -> Liquidate mode 0 -> ${adlStr(adlSt(m1))}, adlLong ${m1.adlLong} (client predicted ${ev.liq.adlLongAfter}), deficitMode ${m1.deficitMode} — the 1ec11db pre-state (haircut ratio 3, not exact in the 1e9 index)`);
+    d.haircut = { mark: m0.markPrice.toString(), shortfall: ev.liq.settle.shortfall.toString(), adlLong: m1.adlLong.toString(), liqFee: liqFee.toString(), sig }; save();
+    await cons(`10 ${c.tag} haircut`, mk);
   }
   if (!d.windDown) {
-    await touch(FCP);
-    const sig = await send("FCP.start-wind-down-deficit", [startWindDown(P, { market: FCP, caller: liqKey.publicKey })], [liqKey]);
-    d.windDown = { sig }; save();
+    // B1: the market is LIVE (long(s) and short1 are solvent and open), the oracle is fresh, the signer is not the creator
+    await touch(M);
+    const mB = await market(M);
+    // a dust leg cannot be removed while the market is ACTIVE (it sits on minMm until a wind-down)
+    let dustActive = "";
+    for (let i = 0; i < LG.length; i++) if (legCloseCapV2(await legRaw(LG[i], M), mB.oiLong, mB.rawBasisLong) === 0n) dustActive = (await simulate(conn, liqKey.publicKey, [clearDeadLeg(P, { dex: DEX, market: M, portfolio: LG[i] })])).name;
+    const sig = await sendStranger(`${c.tag}.start-wind-down-deficit`, [startWindDown(P, { market: M, caller: liqKey.publicKey })]);
+    const mW = await market(M), age = mW.windDownSlot - mB.lastOracleSlot;
+    const upd = await simulate(conn, O, [updateOracle(P, { market: M, oracleAuth: O, price: mW.markPrice })]);
+    const rf = await simulate(conn, O, [refreshLeg(P, { dex: DEX, market: M, portfolio: LG[0] })]);
+    ck.ok(mW.status === STATUS.WINDDOWN && age <= mW.maxStaleness && !liqKey.publicKey.equals(O) && !upd.ok,
+      `B1 NOT FIXED ${c.tag}: after ONE bankruptcy a non-creator (${liqKey.publicKey.toBase58().slice(0, 8)}…) wound down a market with ${mB.activeLegs} open legs and an oracle ${age} slots old (maxStaleness ${mW.maxStaleness}): status WINDDOWN at slot ${mW.windDownSlot}; the mark is frozen at $${U(mW.markPrice)} (UpdateOracle by the oracle authority simulates ${upd.name}); RefreshLeg simulates ${rf.name}${dustActive ? `; before it, ClearDeadLeg of the dust leg on the ACTIVE market simulated ${dustActive}` : ""}`);
+    d.windDown = { sig, oracleAgeSlots: age.toString(), updateOracle: upd.name, signer: liqKey.publicKey.toBase58(), dustClearWhileActive: dustActive || undefined }; save();
   }
-  if (!d.stuck) {
-    const mW = await market(FCP);
-    await waitSlotPast(mW.windDownSlot + mW.exitWindow, "FCP exit window");
-    const lgEff0 = legEffQty(marketState(FCP, (await acct(conn, FCP))!), portfolioState(LG, (await acct(conn, LG))!).legs.find((l) => l.market === FCP.toBase58())!);
-    const sig = await send("FCP.force-close-pair-1", [forceClosePair(P, { dex: DEX, market: FCP, longPortfolio: LG, shortPortfolio: S1 })]);
-    const m1 = await market(FCP), lg = portfolioState(LG, (await acct(conn, LG))!).legs.find((l) => l.market === FCP.toBase58() && l.rawBasis > 0n), ms = marketState(FCP, (await acct(conn, FCP))!);
-    const eff = lg ? legEffQty(ms, lg) : -1n;
-    const again = await simulate(conn, O, [forceClosePair(P, { dex: DEX, market: FCP, longPortfolio: LG, shortPortfolio: S1 })]);
-    const clrL = await simulate(conn, O, [clearDeadLeg(P, { dex: DEX, market: FCP, portfolio: LG })]);
-    const clrS = await simulate(conn, O, [clearDeadLeg(P, { dex: DEX, market: FCP, portfolio: S1 })]);
-    const res = await simulate(conn, O, [resolveMarket(P, { dex: DEX, market: FCP })]);
-    const stuck = m1.oiLong === 1n && m1.oiShort === 1n && m1.rawBasisLong === 3n && eff === 0n && !again.ok && !clrL.ok && !clrS.ok && !res.ok;
-    ck.note(`10 the long leg's effective quantity before ForceClosePair: ${lgEff0} of side oi ${mW.oiLong} (raw ${mW.rawBasisLong}, adl ${mW.adlLong})`);
-    ck.ok(m1.status === STATUS.WINDDOWN && (stuck || (m1.oiLong === 0n && m1.oiShort === 0n)),
-      stuck ? `FINDING (1ec11db): after ONE permissionless ForceClosePair the market keeps oi ${m1.oiLong}/${m1.oiShort}, raw basis ${m1.rawBasisLong}/${m1.rawBasisShort} (adlLong ${m1.adlLong}); the long leg has rawBasis ${lg?.rawBasis} but effective quantity ${eff}. A second ForceClosePair simulates ${again.name}; ClearDeadLeg(long) simulates ${clrL.name}; ClearDeadLeg(short) simulates ${clrS.name}; ResolveMarket simulates ${res.name} — no permissionless instruction can finish this wind-down (ba9b7d8 treated an effective 0 as 1 and closed it)`
-        : `ForceClosePair emptied the market: oi ${m1.oiLong}/${m1.oiShort}, raw basis ${m1.rawBasisLong}/${m1.rawBasisShort}`);
-    d.stuck = { stuck, oi: `${m1.oiLong}/${m1.oiShort}`, raw: `${m1.rawBasisLong}/${m1.rawBasisShort}`, adlLong: m1.adlLong.toString(), legRaw: lg?.rawBasis.toString() ?? "0", legEff: eff.toString(),
-      forceCloseAgain: again.name, clearLong: clrL.name, clearShort: clrS.name, resolve: res.name, sig }; save();
-    await cons("10 after ForceClosePair", { FCP });
+  if (!d.emptied) {
+    const mW = await market(M);
+    await waitSlotPast(mW.windDownSlot + mW.exitWindow, `${c.tag} exit window`);
+    const raws0 = await Promise.all(LG.map((k) => legRaw(k, M))), s0 = await legRaw(S1, M);
+    const plan0 = windDownPlanV2(adlSt(mW), raws0, [s0]);
+    const old = forceClosePair1ec11db(adlSt(mW), raws0[0], s0);
+    say(`    client plan (a29033c kernels): ${plan0.steps.map((s) => (s.op === "forceClosePair" ? `ForceClosePair(long${s.long}, short1) q ${s.q}` : `ClearDeadLeg(${s.side}${s.leg}) raw ${s.raw}`)).join(" -> ")} -> ${plan0.done ? "EMPTY" : "NOT EMPTY"}`);
+    say(`    1ec11db rules on the same state: ForceClosePair(long0, short1) closes ${old.q} -> ${adlStr(old.m)}, long0 raw ${old.longRaw} / effective ${old.longEff}${old.stuck ? " — STUCK (ForceClosePair 103, ClearDeadLeg 118, ResolveMarket 118)" : ""}`);
+    const done: string[] = [], sigs: string[] = [];
+    for (let n = 0; n < 12; n++) {
+      const m = await market(M), raws = await Promise.all(LG.map((k) => legRaw(k, M))), sR = await legRaw(S1, M);
+      if (m.oiLong === 0n && m.oiShort === 0n && m.rawBasisLong === 0n && m.rawBasisShort === 0n) break;
+      const step = windDownPlanV2(adlSt(m), raws, [sR]).steps[0];
+      if (!step) { ck.ok(false, `${c.tag}: the client finds no permissionless step at ${adlStr(adlSt(m))}, long legs ${raws.join(" / ")}, short ${sR}`); break; }
+      if (step.op === "clearDeadLeg") {
+        const k = step.side === "long" ? LG[step.leg] : S1;
+        const fcp = step.side === "long" ? await simulate(conn, liqKey.publicKey, [forceClosePair(P, { dex: DEX, market: M, longPortfolio: k, shortPortfolio: S1 })]) : null;
+        const want = clearDeadLegV2(adlSt(m), step.side, step.raw, true)!;
+        sigs.push(await sendStranger(`${c.tag}.wd-${n + 1}-clear-dead-leg`, [clearDeadLeg(P, { dex: DEX, market: M, portfolio: k })]));
+        const m1 = await market(M), got = adlSt(m1);
+        ck.ok(got.oiLong === want.oiLong && got.rawLong === want.rawLong && got.rawShort === want.rawShort && (await legRaw(k, M)) === 0n && (!fcp || fcp.code === 103),
+          `${c.tag} step ${n + 1} ClearDeadLeg(${step.side}${step.leg}, raw ${step.raw}, close cap 0) in WINDDOWN: ${adlStr(adlSt(m))} -> ${adlStr(got)} == predicted ${adlStr(want)}, adlLong ${m1.adlLong}${fcp ? `; ForceClosePair on that leg simulated ${fcp.name} first` : ""}`);
+        done.push(`ClearDeadLeg(${step.side}${step.leg})`);
+      } else {
+        const want = forceClosePairV2(adlSt(m), { longRaw: raws[step.long], shortRaw: sR }) as { q: bigint; m: ReturnType<typeof adlSt>; legs: { longRaw: bigint; shortRaw: bigint } };
+        sigs.push(await sendStranger(`${c.tag}.wd-${n + 1}-force-close-pair`, [forceClosePair(P, { dex: DEX, market: M, longPortfolio: LG[step.long], shortPortfolio: S1 })]));
+        const m1 = await market(M), got = adlSt(m1), lr = await legRaw(LG[step.long], M), sr = await legRaw(S1, M);
+        ck.ok(got.oiLong === want.m.oiLong && got.oiShort === want.m.oiShort && got.rawLong === want.m.rawLong && got.rawShort === want.m.rawShort && lr === want.legs.longRaw && sr === want.legs.shortRaw,
+          `${c.tag} step ${n + 1} ForceClosePair(long${step.long} raw ${raws[step.long]}, short1 raw ${sR}): closed q ${m.oiLong - m1.oiLong} (predicted ${want.q}), ${adlStr(adlSt(m))} -> ${adlStr(got)} == predicted ${adlStr(want.m)}; legs left ${lr} / ${sr} (predicted ${want.legs.longRaw} / ${want.legs.shortRaw})`);
+        done.push(`ForceClosePair(long${step.long})`);
+      }
+      await cons(`10 ${c.tag} wind-down step ${n + 1}`, mk);
+    }
+    const mE = await market(M);
+    ck.ok(mE.oiLong === 0n && mE.oiShort === 0n && mE.rawBasisLong === 0n && mE.rawBasisShort === 0n && plan0.done && done.length === plan0.steps.length,
+      `B2 FIXED ${c.tag}: the wind-down is EMPTY after ${done.length} permissionless instruction(s) [${done.join(", ")}] == the client's plan (${plan0.steps.length} steps); ${adlStr(adlSt(mE))}, active legs ${mE.activeLegs}, R_m $${U(mE.realizedPool)}, P+ $${U(mE.totalPosPnl)}, deficitMode ${mE.deficitMode}${old.stuck ? " (1ec11db stopped at oi 1/1 here)" : ""}`);
+    d.emptied = { steps: done, sigs, old1ec11db: { q: old.q.toString(), stuck: old.stuck, state: adlStr(old.m), longRaw: old.longRaw.toString(), longEff: old.longEff.toString() } }; save();
   }
-  if (d.stuck.stuck && !d.unstuck) {
-    // the only way out: BOTH owners sign a mode-1 close of the last unit (here both keys are ours)
-    const sig = await bilateral("FCP.cooperative-close-last-unit", FCP, [LG, funder], [S1, funder], TRADE_MODE.CLOSE, 1n);
-    const m2 = await market(FCP);
-    ck.ok(m2.oiLong === 0n && m2.oiShort === 0n && m2.rawBasisLong === 0n && m2.rawBasisShort === 0n, `a mode-1 Trade of qty 1 signed by BOTH leg owners closes it (the close cap floor(3 x 1 / 3) = 1 burns the whole leg): oi ${m2.oiLong}/${m2.oiShort}, raw basis ${m2.rawBasisLong}/${m2.rawBasisShort}`);
-    d.unstuck = { sig }; save();
+  if (!d.paid) {
+    // winners' PnL escrowed by deficit mode: RefreshLeg on the flat legs pays floor(p * min(R, P+) / P+), no owner signature
+    const rows: string[] = []; let okPay = true, paidTot = 0n;
+    for (let i = 0; i < LG.length; i++) {
+      const p = await legPnl(LG[i], M); if (p === 0n) continue;
+      const m = await market(M), want = m.totalPosPnl === 0n ? 0n : (p * (m.realizedPool < m.totalPosPnl ? m.realizedPool : m.totalPosPnl)) / m.totalPosPnl, e0 = await eqOf(LG[i]);
+      const ixs = await realizeFlatLegs(conn, LG[i], { percolator: P });
+      if (ixs.length) await sendStranger(`${c.tag}.realize-long${i}`, ixs);
+      const got = (await eqOf(LG[i])) - e0; okPay &&= got === want && ixs.length > 0; paidTot += got;
+      rows.push(`long${i}: pending $${U(p)} -> paid $${U(got)} (predicted $${U(want)})`);
+    }
+    const m1 = await market(M);
+    ck.ok(okPay && paidTot > 0n && m1.totalPosPnl === 0n && m1.deficitMode === 0 && m1.realizedPool <= BigInt(LG.length),
+      `${c.tag} winners paid by permissionless RefreshLeg: ${rows.join("; ")}; total $${U(paidTot)}; left R_m ${m1.realizedPool} atoms, P+ ${m1.totalPosPnl}, deficitMode ${m1.deficitMode}`);
+    d.paid = { total: paidTot.toString(), rows }; save();
+    await cons(`10 ${c.tag} winners paid`, mk);
   }
   if (!d.resolved) {
-    for (const [n, k] of [["FCP.long", LG], ["FCP.short1", S1], ["FCP.short2", S2]] as const) { const ixs = await realizeFlatLegs(conn, k, { percolator: P }); if (ixs.length) await send(`realize.${n}.pre-resolve`, ixs).catch((e) => say(`    realize ${n}: ${String((e as Error).message).slice(0, 120)}`)); }
-    const sig = await send("FCP.resolve", [resolveMarket(P, { dex: DEX, market: FCP })]);
-    const m3 = await market(FCP);
-    ck.ok(m3.status === STATUS.RESOLVED, `FCP RESOLVED (resolved ${m3.resolvedNum}/${m3.resolvedDen}, R_m ${m3.realizedPool}, P+ ${m3.totalPosPnl})`);
-    // winners' PnL escrowed by deficit mode is paid pro rata by ClaimResolved
-    for (const [n, k] of [["FCP.long", LG], ["FCP.short1", S1], ["FCP.short2", S2]] as const) {
-      const ix = claimResolved(P, { dex: DEX, market: FCP, portfolio: k });
-      if ((await simulate(conn, O, [ix])).ok) { const e0 = await eqOf(k); await send(`${n}.claim-resolved`, [ix]); say(`    ${n}: ClaimResolved paid $${U((await eqOf(k)) - e0)}`); }
+    const sig = await sendStranger(`${c.tag}.resolve`, [resolveMarket(P, { dex: DEX, market: M })]);
+    const m3 = await market(M);
+    ck.ok(m3.status === STATUS.RESOLVED, `${c.tag} RESOLVED by the stranger (resolved ${m3.resolvedNum}/${m3.resolvedDen}, R_m ${m3.realizedPool}, P+ ${m3.totalPosPnl}, reward pot ${m3.rewardAccrued} atoms)`);
+    for (const [n, k] of [...LG.map((k, i) => [`${c.tag}.long${i}`, k] as const), [`${c.tag}.short1`, S1] as const, [`${c.tag}.short2`, S2] as const]) {
+      const ix = claimResolved(P, { dex: DEX, market: M, portfolio: k });
+      if ((await legPnl(k, M)) > 0n && (await simulate(conn, liqKey.publicKey, [ix])).ok) { const e0 = await eqOf(k); await sendStranger(`${n}.claim-resolved`, [ix]); say(`    ${n}: ClaimResolved paid $${U((await eqOf(k)) - e0)}`); }
     }
     d.resolved = { sig }; save();
-    await cons("10 FCP resolved", { FCP });
+    await cons(`10 ${c.tag} resolved`, mk);
+  }
+  if (!d.withdrawn) {
+    // ALL funds out: every portfolio withdraws its whole capital
+    let out = 0n; const rows: string[] = [];
+    for (const [n, k, owner] of [...LG.map((k, i) => [`long${i}`, k, funder] as const), ["short1", S1, funder] as const, ["short2", S2, s2Key] as const]) {
+      const p = await pfl(k);
+      ck.ok(!p.legs.some((l) => l.side !== SIDE.FLAT || l.posPnl > 0n) && p.totalLockedMm === 0n, `${c.tag}.${n}: no leg, no pending PnL, no locked margin; capital $${U(p.capital)}`);
+      if (p.capital > 0n) await send(`${c.tag}.${n}.withdraw-all`, [withdrawCollateral(P, V, { portfolio: k, owner: owner.publicKey, destToken: fTok, amount: p.capital })], owner === funder ? [] : [owner]);
+      out += p.capital; rows.push(`${n} $${U(p.capital)}`);
+    }
+    const m = await market(M), liqFee = BigInt(d.haircut.liqFee);
+    ck.ok(deposits - out === m.rewardAccrued + m.realizedPool + m.insurance + liqFee && m.totalPosPnl === 0n && m.insFronted === 0n && m.realizedPool + m.insurance <= 10n,
+      `${c.tag} ALL FUNDS WITHDRAWN: in $${U(deposits)}, out $${U(out)} [${rows.join(", ")}]; the difference $${U(deposits - out)} == trade fees in the reward pot ${m.rewardAccrued} atoms (recipient: the creator) + liquidation fee ${liqFee} + dust ${m.realizedPool + m.insurance}; nothing is locked in the market`);
+    d.withdrawn = { deposits: deposits.toString(), out: out.toString(), rewardPot: m.rewardAccrued.toString(), dust: (m.realizedPool + m.insurance).toString() }; save();
+    await cons(`10 ${c.tag} all withdrawn`, mk);
   }
 }
 
@@ -667,7 +764,7 @@ async function run() {
   say("\n[0 programs, dual-ABI read]");
   for (const [name, id] of [["percolator", P], ["oracle_adapter", ADP], ["reward_module", RM], ["insurance_module", INSM], ["oracle_amm_matcher", AMM]] as const) {
     const h = await programCodeHash(conn, id, V2_CODE[name].len);
-    ck.ok(!!h && h.sha256 === V2_CODE[name].sha256 && h.restZero, `${name} ${id.toBase58()}: on-chain sha256 ${h?.sha256.slice(0, 16)}… == 1ec11db build`);
+    ck.ok(!!h && h.sha256 === V2_CODE[name].sha256 && h.restZero, `${name} ${id.toBase58()}: on-chain sha256 ${h?.sha256.slice(0, 16)}… == a29033c build`);
   }
   ck.ok(ORACLE_AMM_CODE["1ec11db"].sha256 === V2_CODE.oracle_amm_matcher.sha256, "client OracleAmm revision table knows the v2 matcher (1ec11db)");
   { // the r4 mirror on devnet (e3e534d programs) read by the SAME client, next to the v2 deployment
@@ -744,7 +841,7 @@ async function run() {
   if (process.env.CAPTURE_FIXTURE === "1") { // real v2 account bytes + facts known independently of the client's offset table
     const [d, m, a, c, pT, vb] = [await acct(conn, DEX), await acct(conn, MKT("BTC")), await acct(conn, new PublicKey(mani.markets.BTC.adapterCfg)), await acct(conn, CTX), await acct(conn, taker), await tokBal(V.vault)];
     fs.writeFileSync(`${REPO}/tests/lean/fixtures/v2-devnet.json`, JSON.stringify({
-      source: `devnet ${P.toBase58()} (percolator-lean 1ec11db), captured by scripts/_lean-v2-smoke-devnet.ts after one AMM trade + one bilateral ETH trade`,
+      source: `devnet ${P.toBase58()} (percolator-lean a29033c), captured by scripts/_lean-v2-smoke-devnet.ts after one AMM trade + one bilateral ETH trade`,
       accounts: { dex: d!.toString("hex"), market: m!.toString("hex"), adapterCfg: a!.toString("hex"), oracleAmmCtx: c!.toString("hex"), portfolio: pT!.toString("hex") },
       known: { dex: DEX.toBase58(), quoteMint: MINT.toBase58(), vault: V.vault.toBase58(), splVaultBalance: vb.toString(), market: MKT("BTC").toBase58(), marketId: mani.markets.BTC.marketId, oracleAuth: deriveOracleAuth(ADP, new PublicKey(mani.markets.BTC.adapterCfg))[0].toBase58(),
         rewAuth: mani.markets.BTC.rewAuth, percolator: P.toBase58(), pythFeed: mani.pythOracle.markets.BTC.priceFeedAccount, pythFeedId: mani.pythOracle.markets.BTC.feedId, marketIds: SYMS.map((s) => mani.markets[s].marketId),
@@ -844,9 +941,9 @@ async function run() {
   await cross();
   await insuranceModule();
   await resolveWriteOff();
-  await forceCloseDust();
+  for (const c of WD_CASES) await windDownRegression(c);
   { const d = parseDex((await acct(conn, DEX))!); const ms = [await market(MKT("BTC")), await market(MKT("ETH")), await market(TST), await market(new PublicKey(smoke.frt.market)), await market(new PublicKey(smoke.cross.XA)), await market(new PublicKey(smoke.cross.XB)),
-      ...(smoke.insModule?.market ? [await market(new PublicKey(smoke.insModule.market))] : []), ...(smoke.insModule?.wal?.market ? [await market(new PublicKey(smoke.insModule.wal.market))] : []), ...(smoke.fcp?.market ? [await market(new PublicKey(smoke.fcp.market))] : [])];
+      ...(smoke.insModule?.market ? [await market(new PublicKey(smoke.insModule.market))] : []), ...(smoke.insModule?.wal?.market ? [await market(new PublicKey(smoke.insModule.wal.market))] : []), ...(await Promise.all(Object.values(smoke.wd ?? {}).map((w: any) => market(new PublicKey(w.market)))))];
     const r = checkDexInvariants(d, await tokBal(V.vault), ms, []); const only = r.problems.filter((p) => !/Σ\(capital\+lockedMm\)/.test(p));
     ck.ok(only.length === 0, `checkDexInvariants (v2: V = C + I + R + F, ΣI, ΣR, ΣF over all ${ms.length} markets)${only.length ? `: ${only.join("; ")}` : ""}`); }
 }
@@ -949,7 +1046,7 @@ async function exit() {
   const owners: [string, PublicKey, Keypair][] = [["vaultPortfolio", vaultPfl, funder], ["userCross", taker, funder], ["ammLp", LP, funder], ["liquidator.long", LIQ_LONG, liqKey], ["liquidator.short", LIQ_SHORT, liqKey],
     ["TST.maker", new PublicKey(smoke.tst.maker), funder], ["TST.victim", new PublicKey(smoke.tst.victim), victimKey], ["FRT.winner", new PublicKey(smoke.frt.winner), funder], ["FRT.loser", new PublicKey(smoke.frt.loser), loserKey],
     ["cross.X", X, xKey], ["cross.Y", Y, yKey], ["cross.CP", CP, funder],
-    ...(smoke.fcp?.long ? [["FCP.long", new PublicKey(smoke.fcp.long), funder], ["FCP.short1", new PublicKey(smoke.fcp.s1), funder], ["FCP.short2", new PublicKey(smoke.fcp.s2), namedKey("smoke-fcp-short")]] as [string, PublicKey, Keypair][] : [])];
+    ...Object.entries(smoke.wd ?? {}).flatMap(([t, w]: [string, any]) => [...(w.longs as string[]).map((x, i) => [`${t}.long${i}`, new PublicKey(x), funder]), [`${t}.short1`, new PublicKey(w.s1), funder], [`${t}.short2`, new PublicKey(w.s2), namedKey("smoke-fcp-short")]] as [string, PublicKey, Keypair][])];
   for (let pass = 0; pass < 3; pass++) for (const [name, k] of owners) { const ixs = await realizeFlatLegs(conn, k, { percolator: P }); if (ixs.length) await send(`exit.realize.${name}${pass ? `-${pass}` : ""}`, ixs).catch((e) => say(`    realize ${name}: ${String((e as Error).message).slice(0, 120)}`)); }
   for (const [name, k, owner] of owners) {
     const p = await pfl(k);
@@ -958,7 +1055,7 @@ async function exit() {
   }
   // 4 insurance: every LP burns all its shares (module pools); a wallet insuranceAuth takes everything; reward pots whose recipient is the funder
   const all: [string, PublicKey][] = [["BTC", MKT("BTC")], ["ETH", MKT("ETH")], ["TST", TST], ["FRT", FRT], ["XA", XA], ["XB", XB], ...(smoke.insModule?.market ? [["PM", new PublicKey(smoke.insModule.market)] as [string, PublicKey]] : []),
-    ...(smoke.insModule?.wal?.market ? [["WAL", new PublicKey(smoke.insModule.wal.market)] as [string, PublicKey]] : []), ...(smoke.fcp?.market ? [["FCP", new PublicKey(smoke.fcp.market)] as [string, PublicKey]] : [])];
+    ...(smoke.insModule?.wal?.market ? [["WAL", new PublicKey(smoke.insModule.wal.market)] as [string, PublicKey]] : []), ...Object.entries(smoke.wd ?? {}).map(([t, w]: [string, any]) => [t, new PublicKey(w.market)] as [string, PublicKey])];
   for (const s of SYMS) (smoke.receipts ??= {})[recKey(MKT(s), LP1)] ??= mani.markets[s].insReceipt;
   for (const [n, k] of all) {
     const m = await market(k);
@@ -993,7 +1090,7 @@ async function exit() {
 
 (async () => {
   await assertDevnet(conn);
-  say(`v2 (1ec11db) devnet smoke — ${EXIT ? "EXIT" : "RUN"} — program ${P.toBase58()} dex ${DEX.toBase58()} manifest ${path.relative(REPO, MANI_PATH)}`);
+  say(`v2 (a29033c) devnet smoke — ${EXIT ? "EXIT" : "RUN"} — program ${P.toBase58()} dex ${DEX.toBase58()} manifest ${path.relative(REPO, MANI_PATH)}`);
   if (EXIT) await exit(); else await run();
   say(`\nV2-SMOKE ${EXIT ? "EXIT" : "RUN"}: ${ck.pass} ok, ${ck.fails.length} failed`);
   process.exit(ck.fails.length ? 1 : 0);

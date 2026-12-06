@@ -168,3 +168,69 @@ export function applyCloseV2(m: AdlMarketState, legs: FriendlyLegs, qty: bigint)
   if (left.shortRaw > 0n && (left.shortRaw * deriveAdl(n.oiShort, n.rawShort)) / ADL_ONE === 0n) return null;
   return { m: n, legs: left };
 }
+
+// ---------------------------------------------------------------- v2 @ a29033c wind-down kernels (caps.windDownSideCap)
+/** Program.lean handleForceClosePair @ a29033c (:2004-2022) on two SETTLED legs: q = min(capL, capS) with the side-total
+ *  caps, each leg closed at its cap burns its whole rawBasis (sideCapAndRedU64), then bilateralReduceCore WITHOUT the
+ *  "residual effective quantity > 0" rule. `error` 118 = side oi 0 (or rawBasis 0, not reachable for an open leg),
+ *  103 = q == 0 (a cap-0 leg: ClearDeadLeg it) or an arithmetic guard — the same numbers as at 1ec11db. */
+export function forceClosePairV2(m: AdlMarketState, legs: FriendlyLegs): { q: bigint; m: AdlMarketState; legs: FriendlyLegs } | { error: 103 | 118 } {
+  if (legs.longRaw <= 0n || legs.shortRaw <= 0n || m.rawLong <= 0n || m.rawShort <= 0n || m.oiLong <= 0n || m.oiShort <= 0n) return { error: 118 };
+  const capL = legCloseCapV2(legs.longRaw, m.oiLong, m.rawLong), capS = legCloseCapV2(legs.shortRaw, m.oiShort, m.rawShort);
+  const q = min(capL, capS);
+  if (q <= 0n) return { error: 103 };
+  const redL = q === capL ? legs.longRaw : proportionalRawRed(q, legs.longRaw, m.rawLong, m.oiLong);
+  const redS = q === capS ? legs.shortRaw : proportionalRawRed(q, legs.shortRaw, m.rawShort, m.oiShort);
+  if (redL <= 0n || redS <= 0n || legs.longRaw < redL || legs.shortRaw < redS || m.rawLong < redL || m.rawShort < redS) return { error: 103 };
+  const n = { oiLong: m.oiLong - q, oiShort: m.oiShort - q, rawLong: m.rawLong - redL, rawShort: m.rawShort - redS };
+  if (n.oiLong > n.rawLong || n.oiShort > n.rawShort) return { error: 103 };
+  return { q, m: n, legs: { longRaw: legs.longRaw - redL, shortRaw: legs.shortRaw - redS } };
+}
+/** Program.lean handleClearDeadLeg @ a29033c (:1920-1941) for a settled leg of `rawLeg` on `side`: allowed when the side's
+ *  oi is 0, or — in WINDDOWN only — when the leg's close cap is 0 and oi <= rawSide - rawLeg. null = 118 nonzeroOi. */
+export function clearDeadLegV2(m: AdlMarketState, side: "long" | "short", rawLeg: bigint, windDown: boolean): AdlMarketState | null {
+  const oi = side === "long" ? m.oiLong : m.oiShort, raw = side === "long" ? m.rawLong : m.rawShort;
+  if (rawLeg <= 0n || rawLeg > raw) return null;
+  const cap = oi === 0n || raw === 0n ? 0n : oi === raw ? min(rawLeg, oi) : (rawLeg * oi) / raw; // not capped at oi there (same answer to "cap == 0")
+  if (!(oi === 0n || (windDown && cap === 0n && oi <= raw - rawLeg))) return null;
+  return side === "long" ? { ...m, rawLong: raw - rawLeg } : { ...m, rawShort: raw - rawLeg };
+}
+export type WindDownStep = { op: "clearDeadLeg"; side: "long" | "short"; leg: number; raw: bigint } | { op: "forceClosePair"; long: number; short: number; q: bigint };
+/** The permissionless sequence that empties a WINDDOWN market past its exit window (a29033c): sweep every cap-0 leg with
+ *  ClearDeadLeg, otherwise ForceClosePair the first open long / short pair. `done` = oi 0/0 and rawBasis 0/0 (ResolveMarket
+ *  then passes). `longs` / `shorts` are the legs' rawBasis; the result's arrays are what is left of each. */
+export function windDownPlanV2(m0: AdlMarketState, longs: bigint[], shorts: bigint[]): { done: boolean; steps: WindDownStep[]; m: AdlMarketState; longs: bigint[]; shorts: bigint[] } {
+  let m = { ...m0 }; const L = [...longs], S = [...shorts], steps: WindDownStep[] = [];
+  for (let guard = 0; guard < 10_000; guard++) {
+    let moved = false;
+    for (const [side, arr] of [["long", L], ["short", S]] as const) for (let i = 0; i < arr.length; i++) {
+      if (arr[i] <= 0n) continue;
+      const oi = side === "long" ? m.oiLong : m.oiShort, raw = side === "long" ? m.rawLong : m.rawShort;
+      if (oi > 0n && legCloseCapV2(arr[i], oi, raw) > 0n) continue;
+      const n = clearDeadLegV2(m, side, arr[i], true);
+      if (n) { steps.push({ op: "clearDeadLeg", side, leg: i, raw: arr[i] }); m = n; arr[i] = 0n; moved = true; }
+    }
+    const li = L.findIndex((r) => r > 0n), si = S.findIndex((r) => r > 0n);
+    if (li >= 0 && si >= 0) {
+      const r = forceClosePairV2(m, { longRaw: L[li], shortRaw: S[si] });
+      if (!("error" in r)) { steps.push({ op: "forceClosePair", long: li, short: si, q: r.q }); m = r.m; L[li] = r.legs.longRaw; S[si] = r.legs.shortRaw; moved = true; }
+    }
+    if (!moved) break;
+  }
+  return { done: m.oiLong === 0n && m.oiShort === 0n && m.rawLong === 0n && m.rawShort === 0n, steps, m, longs: L, shorts: S };
+}
+/** 1ec11db's ForceClosePair (Program.lean:1996-2046 there), kept ONLY to show what the S10 fix changed: both legs were
+ *  sized by floor(rawLeg * adl / 1e9) with the STORED adl (itself floor(oi * 1e9 / raw)), no whole-leg burn. `stuck` =
+ *  open interest is left and neither another ForceClosePair (needs both effective quantities > 0) nor ClearDeadLeg
+ *  (needs effective 0 and oi <= rawSide - rawLeg) nor ResolveMarket (needs oi 0) is accepted. */
+export function forceClosePair1ec11db(m: AdlMarketState, longRaw: bigint, shortRaw: bigint): { q: bigint; m: AdlMarketState; longRaw: bigint; shortRaw: bigint; longEff: bigint; shortEff: bigint; stuck: boolean } {
+  const eff = (raw: bigint, oi: bigint, side: bigint) => (raw * deriveAdl(oi, side)) / ADL_ONE;
+  const q = min(min(eff(longRaw, m.oiLong, m.rawLong), eff(shortRaw, m.oiShort, m.rawShort)), min(m.oiLong, m.oiShort));
+  if (q <= 0n) return { q: 0n, m, longRaw, shortRaw, longEff: eff(longRaw, m.oiLong, m.rawLong), shortEff: eff(shortRaw, m.oiShort, m.rawShort), stuck: m.oiLong > 0n };
+  const redL = proportionalRawRed(q, longRaw, m.rawLong, m.oiLong), redS = proportionalRawRed(q, shortRaw, m.rawShort, m.oiShort);
+  const n = { oiLong: m.oiLong - q, oiShort: m.oiShort - q, rawLong: m.rawLong - redL, rawShort: m.rawShort - redS };
+  const l = longRaw - redL, sh = shortRaw - redS, eL = eff(l, n.oiLong, n.rawLong), eS = eff(sh, n.oiShort, n.rawShort);
+  const clr = (raw: bigint, e: bigint, oi: bigint, side: bigint) => raw > 0n && (oi === 0n || (e === 0n && oi <= side - raw));
+  const stuck = (n.oiLong > 0n || n.oiShort > 0n) && !(eL > 0n && eS > 0n) && !clr(l, eL, n.oiLong, n.rawLong) && !clr(sh, eS, n.oiShort, n.rawShort);
+  return { q, m: n, longRaw: l, shortRaw: sh, longEff: eL, shortEff: eS, stuck };
+}

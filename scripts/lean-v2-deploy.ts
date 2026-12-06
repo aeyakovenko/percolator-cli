@@ -1,21 +1,21 @@
-/** percolator-lean v2 (1ec11db) DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4
+/** percolator-lean v2 (a29033c) DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4
  *  (e3e534d) one. In-place upgrade of the r4 ids is NOT possible (every account size differs and v2 checks sizes with ==;
  *  see lean-devnet/v2-74d0e1b/ASSESSMENT.md section 1, written for 74d0e1b; the later deltas are in
- *  lean-devnet/v2.2-4fcb8ac/README.md and lean-devnet/1ec11db/README.md). lean-mainnet-r4.json is only READ, never written.
+ *  lean-devnet/v2.2-4fcb8ac/README.md, lean-devnet/1ec11db/README.md and lean-devnet/a29033c/README.md). lean-mainnet-r4.json is only READ, never written.
  *
  *    npx tsx scripts/lean-v2-deploy.ts                 DRY (default): the MAINNET plan. Reads mainnet (r4 params, balances,
  *                                                      rent), validates every v2 parameter client-side, prints the SOL /
  *                                                      USDC needs. Sends nothing, writes no file, persists no key.
  *    npx tsx scripts/lean-v2-deploy.ts --devnet        executes the same steps on DEVNET (genesis-hash asserted): keys in
- *                                                      ~/.config/solana/lean-1ec11db-devnet/, a test USDC mint, manifest
- *                                                      lean-devnet/1ec11db/manifest-v2-devnet.json
+ *                                                      ~/.config/solana/lean-a29033c-devnet/, a test USDC mint, manifest
+ *                                                      lean-devnet/a29033c/manifest-v2-devnet.json
  *    CONFIRM_MAINNET=yes npx tsx scripts/lean-v2-deploy.ts --live     MAINNET (assertMainnet before every signature):
  *                                                      keys in ~/.config/solana/lean-v2/, manifest lean-mainnet-v2.json
  *
  *  Steps (each one is skipped when the manifest already records it: a stopped run is resumed by running it again):
  *    1 programs       percolator, oracle_adapter, reward_module, insurance_module, oracle_amm_matcher -> NEW ids (fresh
  *                     program keypairs, 0600), upgrade authority = the funder (~/.config/solana/id.json); on-chain sha256
- *                     == the 1ec11db build
+ *                     == the a29033c build
  *    2 DEX            InitDex (128 B, adminless, no fee vault / create fee)
  *    3 markets        BTC, ETH: CreateMarket (400 B, 155 B data: maxFrontBps + insuranceAuth) with oracleAuth = the Pyth
  *                     adapter PDA FROM BIRTH + InitAdapter (312 B) (+ InsuranceModule InitPool in module mode: the
@@ -45,22 +45,21 @@
  *    insurance   1ec11db: the core has no LP shares. Market.insuranceAuth (frozen at birth) is the only key that can
  *                withdraw insurance (core op 9: any amount <= I_m, no gate — also while a front is outstanding).
  *                INSURANCE_AUTH selects it:
- *                  wallet (default in DRY / --devnet; --live requires INSURANCE_AUTH to be set explicitly)
- *                                    the funder key. The funder can take the insurance prize out at any time with one
+ *                  wallet            the funder key. The funder can take the insurance prize out at any time with one
  *                                    signature — an operator key over that prize.
- *                  module            the InsuranceModule pool PDA ["ins_pool", market] (upstream's design; creatable
+ *                  module (DEFAULT)  the InsuranceModule pool PDA ["ins_pool", market] (upstream's design; creatable
  *                                    on a real cluster since 1ec11db: InitPool allocates the PDA). Insurance is LP
  *                                    shares: our prize is a module receipt of the funder (withdrawable after the
  *                                    pool's cooldown: cash only, floor(shares * I / totalShares)); anybody else can
  *                                    deposit next to it. 1000 dead shares of the first deposit are locked for good.
- *                                    INS_COOLDOWN_SLOTS (0..1,512,000; default 0 devnet-DRY, REQUIRED for --live) is
+ *                                    INS_COOLDOWN_SLOTS (0..1,512,000; default 0 in DRY / --devnet, REQUIRED for --live) is
  *                                    frozen by InitPool, sent in the CreateMarket transaction.
  *                  none              zero key: donate-only market; a RESOLVED market's insurance goes to its reward pot.
  *    funding     100 / 500 / 100 / 1440 (the r4 value): the guard budgets the WHOLE fee, 2 bps x 72000 = 144000, and
  *                max(maxFund 100, maxMove 100) x 1440 = 144000 passes exactly at the boundary (1441 is rejected).
  *                FUNDING=off disables it.
  *  Env: PRIZE_USD (1388.40 mainnet / 20 devnet), LIQ_USD per takeover portfolio (100 / 20), FUNDING=on|off, MAX_FRONT_BPS,
- *  INSURANCE_AUTH=wallet|module|none, INS_COOLDOWN_SLOTS, V2_BUILD_DIR.
+ *  INSURANCE_AUTH=module|wallet|none (default module), INS_COOLDOWN_SLOTS, V2_BUILD_DIR.
  *  No secret is printed: keypairs are only loaded / written 0600 (writeSecretFile), RPC keys are masked. */
 import { Keypair, PublicKey, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, createInitializeAccount3Instruction, createMint, getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
@@ -87,9 +86,9 @@ const EXEC = MODE !== "dry";
 const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 const V2 = LEAN_ABI.v2;
-const BUILD = process.env.V2_BUILD_DIR ?? "/home/ubuntu/build-tree/1ec11db/percolator-lean/build";
-const KEY_DIR = DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-1ec11db-devnet`) : `${HOME}/.config/solana/lean-v2`;   // ONE directory per deployment
-const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/1ec11db/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2.json`);
+const BUILD = process.env.V2_BUILD_DIR ?? "/home/ubuntu/build-tree/a29033c/percolator-lean/build";
+const KEY_DIR = DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-a29033c-devnet`) : `${HOME}/.config/solana/lean-v2`;   // ONE directory per deployment
+const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/a29033c/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2.json`);
 if (path.basename(MANI_PATH) === "lean-mainnet-r4.json") throw new Error("refusing: the v2 manifest path is the r4 manifest");
 const R4 = readManifest(`${REPO}/lean-mainnet-r4.json`);                       // READ ONLY
 const SOLANA_CLI = process.env.SOLANA_CLI ?? `${HOME}/.local/agave-latest/bin/solana`;
@@ -113,10 +112,11 @@ const MIN_MM = 1_000_000n;
 const MAX_FRONT_BPS = BigInt(process.env.MAX_FRONT_BPS ?? "10000");
 if (MAX_FRONT_BPS < 0n || MAX_FRONT_BPS > 10_000n) throw new Error("MAX_FRONT_BPS must be in 0..10000");
 /** who may withdraw a market's insurance (Market.insuranceAuth, frozen at birth) — see the header */
-const INS_AUTH_MODE = (process.env.INSURANCE_AUTH ?? "wallet").toLowerCase() as "wallet" | "module" | "none";
+const INS_AUTH_MODE = (process.env.INSURANCE_AUTH ?? "module").toLowerCase() as "wallet" | "module" | "none";
 if (!["wallet", "module", "none"].includes(INS_AUTH_MODE)) throw new Error("INSURANCE_AUTH must be wallet, module or none");
-// insuranceAuth is frozen at CreateMarket: on mainnet it is never chosen by a default
-if (LIVE && !process.env.INSURANCE_AUTH) throw new Error("--live needs an explicit INSURANCE_AUTH=wallet|module|none (who may withdraw the insurance prizes is frozen at CreateMarket; see the header)");
+// insuranceAuth is frozen at CreateMarket. module is the default in EVERY mode, --live included (the decided design: the
+// prize is LP shares on our receipt, no operator key over the insurance); wallet / none must be asked for. The mode is
+// printed in the plan and in the DRY totals before anything is sent.
 /** module mode: the pool's immutable withdraw cooldown (slots after a receipt's last deposit), frozen by InitPool */
 if (LIVE && INS_AUTH_MODE === "module" && process.env.INS_COOLDOWN_SLOTS === undefined) throw new Error("--live with INSURANCE_AUTH=module needs an explicit INS_COOLDOWN_SLOTS (0..1512000; immutable per pool)");
 const INS_COOLDOWN = BigInt(process.env.INS_COOLDOWN_SLOTS ?? "0");
@@ -170,11 +170,11 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   say(`funder / upgrade authority ${O.toBase58()} | keys ${KEY_DIR} | manifest ${MANI_PATH}${EXEC ? "" : " (not written in DRY)"}`);
   const need = { solRent: 0, solRentPrograms: 0, usdc: 0n };
 
-  // ------------------------------------------------------------------ 0 local build == pinned 1ec11db ELFs
+  // ------------------------------------------------------------------ 0 local build == pinned a29033c ELFs
   say("\n[0 local v2 build]");
   for (const p of PROGRAMS) {
     const f = `${BUILD}/${p}.so`, st = fs.statSync(f);
-    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the 1ec11db build (upstream MainnetFacts.lean constant)`);
+    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the a29033c build (upstream MainnetFacts.lean constant)`);
   }
   if (ck.fails.length) throw new Error("the local build is not the pinned v2 build");
 
@@ -225,13 +225,13 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       for (let i = 0; i < 20 && !(h = await programCodeHash(conn, kp.publicKey, V2_CODE[p].len)); i++) await sleep(1500);
       if (!h) throw new Error(`deploy of ${p} did not produce a program account`);
     }
-    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == 1ec11db build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
+    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == a29033c build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
     (mani.programs ??= {})[p] = { id: kp.publicKey.toBase58(), sha256: h.sha256, len: V2_CODE[p].len };
   }
   if (ck.fails.length) throw new Error("program verification failed");
   const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module;
   const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? deriveInsPool(INSM, market)[0] : undefined;
-  Object.assign(mani, { abi: "v2", commit: V2.commit, round: 5, cluster: CLUSTER, network: DEVNET ? "devnet (v2 1ec11db smoke)" : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
+  Object.assign(mani, { abi: "v2", commit: V2.commit, round: 5, cluster: CLUSTER, network: DEVNET ? "devnet (v2 a29033c smoke)" : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
     rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
   save();
 

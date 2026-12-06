@@ -12,7 +12,7 @@ import {
   accountKind, parseDex, parseMarket, parsePortfolio, parseAdapterConfig, parseOracleAmmCtx, checkDexInvariants, oracleAmmQuote, oracleAmmRevIsE3,
   initDexV2, createMarketV2, marketParamsV2Problem, assertOpOnAbi, packFundingCfg, deriveDexVault, discoverMarkets, discoverDexes, discoverAdapterCfgs, discoverOracleAmmCtxs,
   marketState, simLiquidate, simSettleLeg, simSyncLegMargins, evaluateLeg, decideLiquidation, planTick, marginWithFloor, mode0NeedsShortfall, DEFAULT_LIQUIDATOR_POLICY,
-  postAdlRawAdd, legCloseCap, applyClose, postAdlRawAddV2, legCloseCapV2, applyCloseV2, rewardNextReserveRate, oracleAmmQuoteIx, OracleAmmQuoteError, parseInsPool, parseModuleInsReceipt, deriveInsPool, DEAD_INS_SHARES,
+  postAdlRawAdd, legCloseCap, applyClose, postAdlRawAddV2, legCloseCapV2, applyCloseV2, forceClosePairV2, clearDeadLegV2, windDownPlanV2, forceClosePair1ec11db, rewardNextReserveRate, oracleAmmQuoteIx, OracleAmmQuoteError, parseInsPool, parseModuleInsReceipt, deriveInsPool, DEAD_INS_SHARES,
   type MarketParamsV2, type MktState, type PflState, type LegState,
   decodeBountySnapshot,
 } from "../../src/lean/index.js";
@@ -57,7 +57,7 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   for (const f of ["rewardAccrued", "rewardRecipient", "fundingCfg", "premiumEwma"]) assert.equal(v2[f], r4[f] - 56, f);
   assert.deepEqual([v2.minMm, v2.rewardAccrued, v2.rewardRecipient, v2.fundingCfg, v2.premiumEwma], [296, 304, 312, 344, 352]);   // Layout.lean MktOff @ 1ec11db
   assert.equal(v2.rewardBps, undefined, "rewardBps does not exist on v2 @ 1ec11db"); assert.equal(r4.rewardBps, 352);
-  assert.equal(LEAN_ABI.v2.commit, "1ec11db"); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
+  assert.equal(LEAN_ABI.v2.commit, "a29033c"); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
   for (const f of ["magic", "status", "maxFrontBps", "marketId", "dex", "oracleAuth"]) assert.equal(v2[f], r4[f], f);
   // since 4fcb8ac: maxFrontBps u16 in bytes 6..7 (same place as r4), insFronted @360; no maxInsDrawBps. ba9b7d8: insuranceAuth (32 B) APPENDED @368 -> 400 B (unchanged at 1ec11db)
   assert.deepEqual([v2.deficitMode, v2.maxFrontBps, v2.insFronted], [5, 6, 360]); assert.equal(r4.insFronted, 232);
@@ -66,8 +66,8 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   assert.equal(LEAN_ABI.v2.amm.slotsBase + 8 * LEAN_ABI.v2.amm.slotStride, 1712);
   // Dex: -32 after allowFreeze (admin removed), feeVault / createFee / totalSurplus gone
   assert.equal(LEAN_ABI.v2.dex.quoteMint, DexOff.quoteMint - 32); assert.equal(LEAN_ABI.v2.dex.vaultPda, DexOff.vaultPda - 32);
-  assert.deepEqual(LEAN_ABI.v2.caps, { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: true });
-  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false });
+  assert.deepEqual(LEAN_ABI.v2.caps, { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: true, windDownSideCap: true });
+  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, windDownSideCap: false });
   // 1ec11db: the OracleAmm ctx pins its Dex @112 (inside the old 8-slot quote region; only quote slot 0 is ever written)
   assert.equal(LEAN_ABI.v2.amm.dex, 112); assert.equal(LEAN_ABI.v2.amm.dex! + 32, LEAN_ABI.v2.amm.baseSpreadBps); assert.ok(LEAN_ABI.v2.amm.quotesBase + 16 <= LEAN_ABI.v2.amm.dex!); assert.equal((AmmOff as Record<string, number>).dex, undefined);
   assert.deepEqual(LEAN_ABI.v2.removedOps, { core: [1, 3, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] });
@@ -320,12 +320,12 @@ test("createMarketV2 (1ec11db): 5 accounts, u64s from offset 1 in the v2 field o
   // maxFrontBps 0 / omitted: byte-identical to the pre-fronting forms
   assert.ok(createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440, maxFrontBps: 0n } }).data.equals(i121.data));
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxFrontBps: 10_001n } }), /maxFrontBps must be in 0\.\.10000/);
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxInsDrawBps: 2500n } as MarketParamsV2 }), /maxInsDrawBps does not exist on v2 @ 1ec11db/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxInsDrawBps: 2500n } as MarketParamsV2 }), /maxInsDrawBps does not exist on v2 @ a29033c/);
   // == the bytes the devnet market was created with: the parsed market carries exactly these values
   const m = parseMarket(B("market"));
   assert.equal(m.fundingCfg, f1440); assert.equal(m.minMm, MP.minMm); assert.equal(m.tradeFeeBps, MP.tradeFeeBps); assert.equal(m.maxFrontBps, 10_000n);
   // the 74d0e1b parameter is refused loudly instead of being dropped silently
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ 1ec11db/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ a29033c/);
 });
 
 test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipient whenever tradeFeeBps > 0, margin ladder, v2 funding budget", () => {
@@ -367,7 +367,7 @@ test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipi
 });
 
 test("removed ops are refused per ABI (v2: core 1 / 3 / 20, adapter 2-4, OracleAmm 1 / 3 fail 123)", () => {
-  for (const op of [1, 3, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(1ec11db\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
+  for (const op of [1, 3, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(a29033c\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
   for (const op of [2, 3, 4]) assert.throws(() => assertOpOnAbi("v2", "adapter", op));
   for (const op of [1, 3]) assert.throws(() => assertOpOnAbi("v2", "oracleAmm", op));
   for (const op of [0, 2, 4, 12, 19, 21, 22, 23]) assert.doesNotThrow(() => assertOpOnAbi("v2", "core", op));
@@ -555,4 +555,57 @@ test("bounty monitor, module-pool insurance (1ec11db): the prize is OUR receipt'
   assert.match(p(decodeBountySnapshot(prog, [{ symbol: "FRT", marketSize: 400 }], [], accs(), { insPools: [{ ...spec, pool: K(64) }] })), /insuranceAuth is not this pool.*receipt\.pool/);
   assert.match(p(decodeBountySnapshot(prog, [{ symbol: "FRT", marketSize: 400 }], [], [accs()[0], null, null], { insPools: [spec] })), /FRT insPool: account not found/);
   assert.throws(() => decodeBountySnapshot(prog, [{ symbol: "FRT", marketSize: 400 }], [], accs().slice(0, 2), { insPools: [spec] }), /expected 3 accounts/);
+});
+
+test("a29033c (S10): ForceClosePair sized by the side caps + ClearDeadLeg of a cap-0 leg finish every haircut wind-down; 1ec11db's rule got stuck", () => {
+  assert.equal(LEAN_ABI.v2.caps.windDownSideCap, true); assert.equal(LEAN_ABI.r4.caps.windDownSideCap, false);
+  assert.deepEqual(V2_CODE.percolator, { len: 127_288, sha256: "0fc730ce249ab94cd04fa5ceb975ad483e1b418539c69569139f04adb9edd3e4" });
+  // the devnet pre-state of lean-devnet/1ec11db section 10: one bankrupt short of 2.0 against 3.0 of longs
+  const pre = { oiLong: 1_000_000n, oiShort: 1_000_000n, rawLong: 3_000_000n, rawShort: 1_000_000n };
+  // 1ec11db: the long's effective quantity floor(3e6 * 333,333,333 / 1e9) = 999,999 -> oi 1/1, a raw-3 / effective-0 leg, nothing accepted
+  const old = forceClosePair1ec11db(pre, 3_000_000n, 1_000_000n);
+  assert.deepEqual([old.q, old.m, old.longRaw, old.longEff, old.stuck], [999_999n, { oiLong: 1n, oiShort: 1n, rawLong: 3n, rawShort: 1n }, 3n, 0n, true]);
+  assert.equal(forceClosePair1ec11db({ oiLong: 1_000_000n, oiShort: 1_000_000n, rawLong: 2_000_000n, rawShort: 1_000_000n }, 2_000_000n, 1_000_000n).stuck, false, "a haircut ratio of 2 is exact: it closed cleanly there too");
+  // a29033c on the same state: the leg holding the whole side has cap == oi, closing at the cap burns the whole leg
+  assert.deepEqual(forceClosePairV2(pre, { longRaw: 3_000_000n, shortRaw: 1_000_000n }), { q: 1_000_000n, m: { oiLong: 0n, oiShort: 0n, rawLong: 0n, rawShort: 0n }, legs: { longRaw: 0n, shortRaw: 0n } });
+  // ... and on the state 1ec11db got stuck in
+  assert.deepEqual(forceClosePairV2(old.m, { longRaw: 3n, shortRaw: 1n }), { q: 1n, m: { oiLong: 0n, oiShort: 0n, rawLong: 0n, rawShort: 0n }, legs: { longRaw: 0n, shortRaw: 0n } });
+  // split long 2.0 + 1.0: caps 666,666 + 333,333 < oi; the first close burns the whole 2.0 leg, the second leg then holds the side
+  const a = forceClosePairV2(pre, { longRaw: 2_000_000n, shortRaw: 1_000_000n }) as any;
+  assert.deepEqual([a.q, a.m, a.legs], [666_666n, { oiLong: 333_334n, oiShort: 333_334n, rawLong: 1_000_000n, rawShort: 333_334n }, { longRaw: 0n, shortRaw: 333_334n }]);
+  const split = windDownPlanV2(pre, [2_000_000n, 1_000_000n], [1_000_000n]);
+  assert.deepEqual([split.done, split.steps.map((s) => s.op), split.steps.map((s) => (s.op === "forceClosePair" ? s.q : -1n))], [true, ["forceClosePair", "forceClosePair"], [666_666n, 333_334n]]);
+  // dust leg (raw 2, cap floor(2 * 1e6 / 3e6) = 0): ForceClosePair 103, ClearDeadLeg only in WINDDOWN, then one ForceClosePair
+  assert.deepEqual(forceClosePairV2(pre, { longRaw: 2n, shortRaw: 1_000_000n }), { error: 103 });
+  assert.deepEqual(forceClosePairV2(pre, { longRaw: 0n, shortRaw: 1_000_000n }), { error: 118 });
+  assert.equal(clearDeadLegV2(pre, "long", 2n, false), null, "ACTIVE: 118 while the side has open interest");
+  assert.deepEqual(clearDeadLegV2(pre, "long", 2n, true), { ...pre, rawLong: 2_999_998n });
+  assert.equal(clearDeadLegV2(pre, "long", 3n, true), null, "cap 1: not a dead leg");
+  assert.deepEqual(clearDeadLegV2({ ...pre, oiLong: 0n }, "long", 3_000_000n, false), { ...pre, oiLong: 0n, rawLong: 0n }, "side oi 0: any status");
+  const dust = windDownPlanV2(pre, [2_999_998n, 2n], [1_000_000n]);
+  assert.deepEqual([dust.done, dust.steps.map((s) => s.op)], [true, ["clearDeadLeg", "forceClosePair"]]);
+  // three dust legs holding a whole side of oi 1: two sweeps, then the last leg has cap == oi
+  const three = windDownPlanV2({ oiLong: 1n, oiShort: 1n, rawLong: 3n, rawShort: 1n }, [1n, 1n, 1n], [1n]);
+  assert.deepEqual([three.done, three.steps.map((s) => s.op)], [true, ["clearDeadLeg", "clearDeadLeg", "forceClosePair"]]);
+  // exhaustive small states: every haircut wind-down with oiLong == oiShort ends (the S10 claim), rawBasis strictly falls each step
+  let n = 0;
+  for (let oi = 1n; oi <= 6n; oi++) for (let l0 = 1n; l0 <= 9n; l0++) for (let l1 = 0n; l1 <= 9n; l1++) for (let s0 = 1n; s0 <= 7n; s0++) for (let s1 = 0n; s1 <= 3n; s1++) {
+    if (l0 + l1 < oi || s0 + s1 < oi) continue;
+    const r = windDownPlanV2({ oiLong: oi, oiShort: oi, rawLong: l0 + l1, rawShort: s0 + s1 }, [l0, l1], [s0, s1]);
+    assert.ok(r.done, `oi ${oi} longs ${l0}/${l1} shorts ${s0}/${s1} must terminate`); n++;
+  }
+  assert.ok(n > 5000);
+});
+
+test("a29033c devnet smoke manifest: programs == the pinned build, the three haircut wind-downs finished permissionlessly and paid out", () => {
+  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/a29033c/manifest-v2-devnet.json", import.meta.url), "utf8"));
+  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.commit, "a29033c"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "1ec11db");
+  for (const p of ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"] as const) assert.deepEqual({ len: dev.programs[p].len, sha256: dev.programs[p].sha256 }, V2_CODE[p]);
+  assert.deepEqual(Object.keys(dev.smoke.wd), ["FCP", "FCS", "FCD"]);
+  assert.deepEqual(dev.smoke.wd.FCP.emptied.steps, ["ForceClosePair(long0)"]); assert.equal(dev.smoke.wd.FCP.emptied.old1ec11db.stuck, true);
+  assert.deepEqual(dev.smoke.wd.FCS.emptied.steps, ["ForceClosePair(long0)", "ForceClosePair(long1)"]);
+  assert.deepEqual(dev.smoke.wd.FCD.emptied.steps, ["ClearDeadLeg(long1)", "ForceClosePair(long0)"]);
+  for (const t of ["FCP", "FCS", "FCD"]) { const w = dev.smoke.wd[t];
+    assert.equal(w.haircut.adlLong, "333333333"); assert.ok(w.resolved.sig && w.windDown.signer === dev.liquidator.owner && BigInt(w.windDown.oracleAgeSlots) < 400n);
+    assert.equal(BigInt(w.withdrawn.deposits) - BigInt(w.withdrawn.out), BigInt(w.withdrawn.rewardPot) + BigInt(w.withdrawn.dust)); }
 });
