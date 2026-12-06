@@ -12,7 +12,7 @@
  *       parameters and one with the "tight" profile are simulated (buy and sell), and a REDUCING fill against an LP that
  *       holds inventory. Also the lamports one Pyth crank costs.
  *  Everything is recorded in <manifest dir>/proof/params-<maxMove>.json. No secret is printed. */
-import { Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { spawnSync } from "child_process";
 import * as fs from "fs";
@@ -65,8 +65,9 @@ async function newMarket(label: string, params: MarketParamsV2) {
 }
 /** ONE oracle update toward `target` at the largest step the program accepts; returns what it did */
 async function push(mkt: PublicKey, target: bigint) {
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 40; i++) {
     const m = await market(mkt), slot = await slotNow(), dt = slot > m.lastOracleSlot ? slot - m.lastOracleSlot : 1n;
+    if (dt < 2n && m.markPrice !== target) { await sleep(450); continue; }   // wait one slot: the full step needs dt >= 2
     // the LARGEST step UpdateOracle accepts (Program.lean:1038-1041, :1063): mark * maxMove / 1e4, half of it when the update
     // lands in the slot right after the previous one. (clampPush, the keepers' step, stays below half of that: an r4 habit.)
     const maxAllowed = (m.markPrice * (dt === 1n && m.maxMoveBps > 1n ? m.maxMoveBps >> 1n : m.maxMoveBps)) / 10_000n;
@@ -165,7 +166,31 @@ async function takeover() {
   const VIC = new PublicKey(b.victim), MK = new PublicKey(b.maker);
   if (!b.opened) { await push(M, 100_000_000n); await bilateral("LQ2.open", M, [VIC, funder], [MK, funder], TRADE_MODE.OPEN, 1_000_000n);
     await send("LQ2.buffer", [depositBuffer(P, V, { market: M, depositor: O, sourceToken: fTok, amount: 5_000_000n })]); b.opened = true; save(); }
+  if (!b.halfStep) {
+    // THE HALF-STEP RULE on chain: pairs of updates sent 350 ms apart, the second one a FULL maxMove step from the first
+    // one's price. Landing in the very next slot it must fail 104 oracleClamp (only maxMove / 2 is allowed there);
+    // two or more slots later it is accepted.
+    const rows: { dt: number; ok: boolean; err: string | null }[] = [];
+    for (let k = 0; k < 10; k++) {
+      await sleep(1500);
+      const m = await market(M), bh = (await conn.getLatestBlockhash("confirmed")).blockhash;
+      const p1 = m.markPrice + 1n, p2 = p1 + (p1 * m.maxMoveBps) / 10_000n - 1n;   // tx1: +1 atom (valid at any dt); tx2: a full step up from it
+      const mkTx = (price: bigint, cu: number) => { const t = new Transaction({ feePayer: O, recentBlockhash: bh }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu }), updateOracle(P, { market: M, oracleAuth: O, price })); t.sign(funder); return t.serialize(); };
+      const s1 = await conn.sendRawTransaction(mkTx(p1, 200_000), { skipPreflight: true, maxRetries: 0 });
+      await sleep(350);
+      const s2 = await conn.sendRawTransaction(mkTx(p2, 200_001), { skipPreflight: true, maxRetries: 0 });
+      await sleep(6000);
+      const [t1, t2] = await Promise.all([s1, s2].map((x) => conn.getTransaction(x, { commitment: "confirmed", maxSupportedTransactionVersion: 0 })));
+      if (!t1 || !t2 || t1.meta?.err) continue;
+      rows.push({ dt: t2.slot - t1.slot, ok: !t2.meta?.err, err: t2.meta?.err ? JSON.stringify(t2.meta.err) : null });
+    }
+    b.halfStep = { pairs: rows, dt1: rows.filter((r) => r.dt === 1).map((r) => (r.ok ? "accepted" : r.err)), dtGe2: rows.filter((r) => r.dt >= 2).map((r) => (r.ok ? "accepted" : r.err)), sameSlot: rows.filter((r) => r.dt === 0).map((r) => (r.ok ? "accepted" : r.err)) };
+    save();
+    say(`  RESULT half-step rule (${rows.length} pairs; second update = a FULL ${MAX_MOVE} bps step): landed 1 slot after the first: ${JSON.stringify(b.halfStep.dt1)}; >= 2 slots after: ${JSON.stringify(b.halfStep.dtGe2)}; same slot: ${JSON.stringify(b.halfStep.sameSlot)}`);
+    await push(M, 100_000_000n);
+  }
   if (!b.result) {
+    for (const side of ["long", "short"] as const) { const k = new PublicKey(mani.liquidator.portfolios[side]); if ((await pfl(k)).capital < 30_000_000n) await send(`LQ2.fund-liquidator-${side}`, [depositCollateral(P, V, { portfolio: k, depositor: O, sourceToken: fTok, amount: 40_000_000n })]); }
     let ev = await evalLeg(M, VIC);
     while (!ev.liq.liquidatable) { await push(M, 50_000_000n); ev = await evalLeg(M, VIC); }
     const m0 = await market(M);
@@ -221,15 +246,17 @@ async function ammHeadroom() {
   };
   if (!c.inventory) {
     // the "inv" LP gets a LONG inventory by a bilateral open against CP (signed by the owner), at the lagging mark
-    await cr.crank();
+    // NO crank before this: an EMPTY market snaps its mark to the feed in ONE update (Program.lean:1028-1033); only a market
+    // with open interest is clamped. The fresh market's own creation slot counts as a fresh oracle.
     try { await bilateral("P20.lp-inventory", M, [new PublicKey(c.ctx.inv.lp), funder], [CP, funder], TRADE_MODE.OPEN, 1_000n); c.inventory = "long 1000 (bilateral)"; }
     catch (e) { c.inventory = `FAILED: ${maskSecrets(String((e as Error).message)).slice(0, 160)}`; }
     save();
   }
   if (!c.rows) {
     const rows: any[] = [];
-    for (let i = 0; i < 40; i++) {
-      const m0 = await market(M), r = await cr.crank(), m1 = r.market;
+    for (let i = 0; i < 60; i++) {
+      const m0 = await market(M); if (i === 0) c.markBeforeFirstCrank = { mark: m0.markPrice.toString(), oi: m0.oiLong.toString() };
+      const r = await cr.crank(), m1 = r.market;
       const lag = ((r.feedPrice - m1.markPrice) * 1_000_000n) / m1.markPrice, step = ((m1.markPrice - m0.markPrice) * 1_000_000n) / m0.markPrice;
       let fee: number | null = null;
       if (r.sig && rows.length < 3) { const tx = await conn.getTransaction(r.sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }); fee = tx?.meta?.fee ?? null; }

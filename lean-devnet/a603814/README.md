@@ -114,6 +114,7 @@ counters after every step). The deployment was made with the runbook as it stood
 | `6-mainnet-dry.txt` | mainnet plan, reads only, round-5 defaults | 11 ok, 0 failed |
 | `7-r4-mainnet-readonly-check.txt` | oi monitor + liquidator dry on the LIVE r4 manifest | r4 read as before |
 | `8-params-*.txt`, `params-*.json` | round-5 parameter experiments (below) | see below |
+| `9-devnet-deploy-round5-runbook.txt`, `manifest-v2-devnet-r5.json` | the round-5 runbook EXECUTED on devnet on a second set of fresh program ids (keys in `~/.config/solana/lean-a603814-r5-devnet/`): IM 2000 / MM 1000 / maxMove 20, maxFrontBps 5000, tight AMM profile, 4 prize portfolios with 2x positions opened against each other, buffers by Op 24 | 33 ok, 0 failed. Left running on devnet (not exited) |
 
 The failed checks, all three in the test scripts, none a program result:
 
@@ -196,10 +197,6 @@ $0.848210, dead shares) + reward pots 6,584 atoms + 4 atoms dust.
   `buffer == 0`). Read from source `:157-165`, `:2122`.
 - A real price that moves away from a frozen wind-down mark.
 
-## Round-5 plan: parameters, runbook, experiments
-
-See the section appended below ("Round-5 parameters").
-
 ## Open findings against a603814
 
 New:
@@ -253,3 +250,123 @@ Carried over (sources unchanged or re-located in a603814 `Program.lean`):
 - `scripts/_lean-v2-smoke-devnet.ts`: sections 7B, 8.5, 10, 11 rewritten for the buffer; new 11b (PO twins) and 12.
 - `scripts/_lean-v2-params-devnet.ts`: the parameter experiments.
 - Tests: `npm run test:unit` 266 / 266, `typecheck`, `typecheck:tests` clean. `fixtures/v2-devnet.json` recaptured.
+
+## Round-5 parameters
+
+Requested after the port: IM 20% / MM 10% / liqFee 50 bps / **maxMove 20 bps**, maxFrontBps 5000, $6,942 as 10
+targets of $694.20 (per market: long portfolio, short portfolio, AMM LP, insurance, buffer). These are now the
+runbook's defaults; `MAX_MOVE_BPS`, `MAX_FRONT_BPS`, `PRIZE_USD`, `PRIZE_LEVERAGE`, `AMM_PROFILE` override.
+
+**Parameter checks** (`marketParamsV2Problem`, the program's own 103 rules, and the DRY): accepted. 5-slot move +
+liquidation fee = 101 + 51 bps <= MM 1000; MM + maxMove <= IM; funding guard `max(maxFund 100, maxMove 20) x decay
+1440 = 144,000 <= tradeFee 2 x 72,000` — still exactly at the boundary, now bound by maxFund, not by maxMove.
+
+### How fast the mark can move (source `Program.lean:1038-1041`, `:1028-1033`; measured)
+
+- An update may move the mark by maxMove; in the slot right after the previous update only by maxMove / 2. Devnet,
+  10 pairs of updates 350 ms apart, the second a full 20 bps step: **1 slot after the first: 104 oracleClamp (3 of
+  3); 2 or more slots after: accepted (7 of 7)**. So the top speed is **10 bps per slot** either way.
+- No catch-up for missed slots: after a 74-slot gap one update moved 19.99 bps.
+- An **empty** market is not clamped: with no open interest the first crank moved the mark 250 bps to the feed in
+  one update (first pass of experiment C). The bounds below hold only while there is open interest.
+
+### Censorship (experiment A, operator-oracle market, `proof/8a-…first-pass.txt`, `params-20.json`)
+
+A long of 1.0 opened at $100 with $20.10 became liquidatable at $88.731127 (equity $8.811 < MM $8.873). Nobody
+liquidated; the oracle kept moving against it at the largest step accepted. First bad debt ($0.038867) at
+$79.881133: **997.39 bps further**. At 10 bps per slot that is **at least 100 slots (~40 s)** of withheld
+liquidation; with compounding ~105. (The devnet walk itself took 428 slots: this script lands one update every 4-6
+slots.) At maxMove 25 the per-slot step is 12 bps (25 >> 1): ~83-88 slots. The request's "~90 slots at maxMove 20"
+is on the conservative side of what was measured.
+
+The production keeper with `WINDDOWN_CLOSE=on` from its first tick then (`proof/params-20-keeper.txt`):
+- **bankruptcy**: liquidated the bankrupt leg mode 0 (bad debt $0.198629, prediction MATCH); the market had no
+  buffer, so that liquidation wound it down; after the exit window the next ticks sent Op 13 on the maker,
+  RefreshLeg (paid $20.08 of $20.278629 — the maker takes the bad debt) and ResolveMarket.
+- **liquidation** (experiment B, market with a $5 buffer): at $88.681342 (equity $8.761 < MM $8.868) the keeper took
+  the leg over (mode 1) into its long portfolio; market ACTIVE, buffer untouched. The first attempt was skipped:
+  the takeover portfolio was empty (the smoke's exit had withdrawn it) — "takeover impossible: capital 0 < initial
+  margin needed 17.736836". **The takeover portfolio needs IM = 20% of the position it takes over.**
+
+Nothing has to be cranked for the buffer: it changes only through Op 24, Op 25 and bad-debt charges. The keeper and
+the monitor alarm when it is empty (`BUFFER_MIN_USD`, `bufferFloor`).
+
+### AMM headroom (experiment C, `proof/8-params-maxmove20.txt`)
+
+A Pyth-adapter market with maxMove 20 was created 250 bps below the real BTC feed, given open interest, and cranked
+until the mark reached the feed. Each crank moved the mark 19.99 bps (the adapter's clamp). At every step six quotes
+were simulated through the real `TradeWithMatcher` path:
+
+| mark below feed by | r4 params: buy / sell | tight profile: buy / sell | LP long: taker buy (REDUCING) | LP long: taker sell (increasing) |
+|---|---|---|---|---|
+| 242.6 … 45.7 bps (10 cranks) | 604 / 604 | 604 / 604 | **604** | 604 |
+| 20.19 bps | 604 / 604 | 604 / **OK** | **604** | OK |
+| 0.18 bps and below | OK / OK | OK / OK | OK | OK |
+
+- **Opens are rejected while the mark lags** (matcher 604 oracleDiverged, before the core's 130): on the feed's side
+  as soon as lag + conf pad + edge exceeds maxMove; on the other side as soon as the lag surcharge does (r4 profile:
+  100% of the lag, so its sells die too; tight: 25%).
+- **Reduce-only fills through the AMM do NOT keep working**: a reducing ask above the mark's band is rejected by the
+  matcher (604), although the core would not clamp it. Only a bilateral mode-1 close signed by both sides is exempt.
+- The steps were 20 bps apart, so the exact threshold between 0.18 and 20.19 bps was not resolved on chain. From the
+  quote formula (client model, equal to the chain on every fill of the smoke): tight profile, quiet book: 3 base + 2
+  fee + conf (~2-6 bps on BTC) -> buys work up to a lag of roughly 9-13 bps; worst case (vol and toxic pads at their
+  3 bps caps, full inventory) edge 15 bps -> 0-3 bps. r4 profile at maxMove 20: 2 x lag + 7 + conf -> about 4-5 bps
+  when quiet, and its pads alone (up to 74 bps) exceed the band.
+- Catch-up: 250 bps took 11 cranks; this cranker lands one every 6-14 slots, i.e. ~2 bps per slot, a fifth of the
+  10 bps per slot the program allows. With a feed moving 10 bps per slot for 30 slots the mark can only keep pace if
+  it is cranked every slot or every second slot; at this cranker's cadence it would fall ~240 bps behind and the AMM
+  would be closed on the feed's side and for reducing fills for roughly two minutes.
+
+**AMM profile "tight"** (runbook default whenever maxMove < 50): base 3, reduce 3, maxSkew 1, impact 2, quad 0,
+toxicFlowMax 3 (caps the vol pad and the toxic pad), basisSurcharge 2500, volMult 5000, crossBeta 1, ewmaDecay 150,
+confMult 10000 (the program's minimum — the conf pad cannot be reduced), maxUtil 20000. Worst-case edge 15 bps incl.
+the 2 bps fee; guaranteed LP half-spread 2 bps. **Caps**: each market's inventory at most the notional of one target:
+`maxInvQty = $694.20 / mark` (BTC ~15,000, ETH ~483,000 units at the DRY's prices), `maxFillQty = maxInvQty / 7`.
+If AMM liveness in fast markets matters more than the censorship margin, maxMove 25 buys 5 bps of headroom for ~15
+slots less.
+
+### One shared AMM
+
+The a603814 OracleAmm ctx is multi-market: one ctx, one LP portfolio, a slot per market with its own inventory cap,
+and the utilization limit is divided equally over the allowed markets by the program. The runbook keeps ONE ctx for
+BTC and ETH and funds its LP portfolio with **2 x $694.20 = $1,388.40**; the two AMM targets are that one portfolio.
+A hunter who drains it takes both. Splitting into two ctxs (one LP portfolio of $694.20 per market) is possible with
+the same program — it costs the cross-market skew and needs a second ctx in every keeper / monitor manifest; not
+implemented.
+
+### Runbook (10 targets)
+
+| target (per market, $694.20 each) | how |
+|---|---|
+| long portfolio, short portfolio | `btcLong` / `btcShort` / `ethLong` / `ethShort`, opened against each other right after a crank at `PRIZE_LEVERAGE` (default **2x**: notional ~$1,388, IM $278, liquidatable after a ~44% move against it, bankrupt after 50%; 0 = no positions) |
+| AMM LP | half of the shared LP portfolio ($1,388.40) |
+| insurance | our module LP shares (pool created in the market's transaction, cooldown 0) |
+| buffer | Op 24 in the insurance transaction; `BUFFER_AUTH` wallet or none |
+
+Mainnet DRY (`proof/6-mainnet-dry.txt`, reads only, nothing sent): **USDC $7,142** = 8 x $694.20 + 2 buffers x
+$694.20 (= $6,942) + 2 liquidator takeover portfolios x $100; **SOL ~2.344 available, ~1.223 spent / locked**
+(program rent 1.12063 kept, the same again in transient buffers, account rent ~0.082, fees ~0.02). The funder holds
+15.249 SOL and $33.98; the liquidator key holds 0 SOL.
+
+To settle before `--live`:
+- `BUFFER_AUTH` (wallet: we can take the two $694.20 buffers back, and so can whoever holds that key; none: they
+  leave only as bad-debt payments or, at resolve, into the reward pot).
+- `LIQ_USD`: $100 per takeover portfolio covers a position of $500 notional. A 2x prize position is $1,388: taking
+  one over needs **$278**. With $100 the keeper cannot take over our own prize positions; it can still liquidate
+  them once bankrupt (mode 0), which at that size is exactly the case the buffer is for.
+- The legacy manifest names `userCross` / `vaultPortfolio` point at `btcLong` / `btcShort`; the oi monitor shows
+  those two and the AMM LP. `ethLong` / `ethShort` are in `prizes` but not yet in the monitor line.
+
+### Pyth keeper cost at maxMove 20
+
+A posting push is two transactions, three signatures: ~15,000 lamports (`lean-devnet/pyth-proof`), ~16,600 with
+`PRIORITY_MICROLAMPORTS=2000`; a crank-only push 5,000 (measured here). A 1% per minute move is 0.67 bps per slot.
+- To merely not fall behind: 5 pushes per minute (20 bps each).
+- To keep the lag inside the AMM's headroom: a push every `lag / 0.67` slots — ~10 per minute for a 10 bps lag
+  (quiet book), ~33 per minute for 3 bps (worst-case pads). A posting push takes 2+ slots to land, so ~2-3 bps is
+  the floor: during such a move AMM opens on the feed's side will be rejected part of the time whatever the budget.
+- Budget: 0.35 SOL/day buys ~21,000 posting pushes for both markets: an average of 7 per minute per market all day,
+  or ~5 h per market per day at 33 per minute. A day-long 1%/min trend is not a real case; the budget is enough if
+  the keeper pushes on a lag threshold of 2-3 bps instead of on a timer. The threshold and minimum interval of the
+  mainnet keeper were tuned for maxMove 100 and must be re-set (not changed here).
