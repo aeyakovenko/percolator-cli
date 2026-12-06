@@ -44,8 +44,10 @@ const t = () => new Date().toISOString().slice(11, 19);
 const MULTI = MANI.markets && Object.keys(MANI.markets).some((k) => k !== "BTC" && MANI.markets[k]?.market);
 const symbols: string[] = MULTI ? ["BTC", ...Object.keys(MANI.markets).filter((k) => k !== "BTC" && MANI.markets[k]?.market)] : [];
 // v2 @ 1ec11db: the manifest records each market's birth-frozen insuranceAuth (null = zero key); a different on-chain value is an ALERT
-const M_SPECS: BountyMarketSpec[] = symbols.map((s) => { const ia = MANI.markets[s]?.insuranceAuth;
-  return { symbol: s, marketSize: MKT_SIZE, ...(ABI.abi === "v2" && ia !== undefined ? { insuranceAuth: ia ? new PublicKey(ia) : null } : {}) }; });
+// v2 @ a603814: the same for bufferAuth; a market deployed WITHOUT a buffer (bufferDeposited "0") is not reported as "buffer EMPTY"
+const M_SPECS: BountyMarketSpec[] = symbols.map((s) => { const e = MANI.markets[s] ?? {}, ia = e.insuranceAuth, ba = e.bufferAuth;
+  return { symbol: s, marketSize: MKT_SIZE, ...(ABI.abi === "v2" && ia !== undefined ? { insuranceAuth: ia ? new PublicKey(ia) : null } : {}),
+    ...(ABI.abi === "v2" && ba !== undefined ? { bufferAuth: ba ? new PublicKey(ba) : null } : {}), ...(ABI.abi === "v2" && e.bufferDeposited === "0" ? { bufferFloor: 0n } : {}) }; });
 const M_KEYS = symbols.map((s) => new PublicKey(s === "BTC" ? (MANI.markets.BTC?.market ?? MANI.market) : MANI.markets[s].market));
 const P_SPECS: BountyPortfolioSpec[] = [{ name: "vaultPfl", mode: "collateral" }, { name: MANI.prizes.userCross ? "userCross" : "userLong", mode: "collateral" }];
 const P_KEYS = [VAULT_PFL, new PublicKey(MANI.prizes.userCross ?? MANI.prizes.userLong)];

@@ -2,8 +2,9 @@
  * DUAL-ABI LAYOUT REGISTRY — the single place where the two live core ABIs differ.
  *
  *   "r4"  percolator-lean e3e534d (round-4 mainnet: Dex 208 B, Market 416 B, adapter cfg 352 B, OracleAmm ctx 1,744 B)
- *   "v2"  percolator-lean d5d3ee7 (= a29033c + "Change 1": single-leg Op 13 wind-down close, Op 15 deleted; see
- *         "d5d3ee7 vs a29033c") (S1(a) bankruptcy-only ADL, 4 buckets V = C + I + R + F, 100% of every trade fee
+ *   "v2"  percolator-lean a603814 (= d5d3ee7 + "Change 2": per-market bad-debt buffer, Ops 24 / 25, deficitMode and
+ *         the ramp cooldown removed; see "a603814 vs d5d3ee7". Dex 136 B, Market 464 B, 5 buckets
+ *         V = C + I + R + F + B) (S1(a) bankruptcy-only ADL, 100% of every trade fee
  *         -> the market's reward pot, bounded insurance fronting: Market.maxFrontBps u16 @6 + Market.insFronted @360;
  *         since ba9b7d8: the insurance LP share pool left the core. Market 400 B = the 4fcb8ac layout + insuranceAuth
  *         (Pubkey @368, birth-frozen, CreateMarket 155 B form); the core InsReceipt account is gone; a standalone
@@ -14,7 +15,41 @@
  *         history. A ba9b7d8 Dex / Market / Portfolio / adapter cfg still parses (identical layout); a ba9b7d8 OracleAmm
  *         ctx parses too but its bytes 112..144 (now `dex`) are old quote padding — do not trade it with this client.
  *
- * d5d3ee7 vs a29033c (outside Percolator/Verify, the docs and the LiteSVM runner ONLY Program.lean changed, 110 lines;
+ * a603814 vs d5d3ee7 ("Change 2"; outside the proofs Layout.lean, Program.lean, Matcher.lean and OracleAmmMatcher.lean
+ * changed; ALL nine ELFs have new hashes, see V2_CODE):
+ *   - LAYOUT. Dex 128 -> 136 B: totalBuffer u64 @128 (B_tot = sum of Market.buffer; V = C + I + R + F + B).
+ *     Market 400 -> 464 B: buffer u64 @400, bufferAuth Pubkey @408 (frozen at birth, zero = donate-only), and three
+ *     WRAPPING u64 counters cumFronted @440, cumRepaid @448, cumBadDebtPaid @456. Byte 5 (was deficitMode) and bytes
+ *     120..127 (was lastRampSlot) are reserved zero: MarketLayout.deficitMode / lastRampSlot are undefined on v2 and
+ *     parse as 0. Portfolio, adapter cfg, OracleAmm ctx, pool and receipt layouts are unchanged.
+ *   - CreateMarket: optional bufferAuth (32 B) @155 -> 187 B data (createMarketV2 emits it only for a non-zero key).
+ *   - NEW Op 24 DepositBuffer [24, amount u64]: ANYONE, market ACTIVE or WINDDOWN, 7 accounts dex(W), market(W),
+ *     depositor(S), srcToken(W), mint, vault(W), tokenProgram. B_m += amount.
+ *     NEW Op 25 WithdrawBuffer [25, amount u64]: signed by Market.bufferAuth (zero key: 102 for everyone), amount <= B_m
+ *     (108), any status but TOMBSTONED; it never triggers a wind-down, also when it empties the buffer.
+ *   - BAD DEBT (caps.badDebt "buffer"; writeOffShortfall :613-623, settleAndRefreshLeg :697-703). A settlement that
+ *     may go bankrupt (Liquidate mode 0, Op 13) charges c = min(shortfall, B_m) to the buffer: B_m -= c,
+ *     cumBadDebtPaid += c, and c is credited like a loser's payment (insFronted is repaid FIRST, the rest goes to R_m).
+ *     If the market is ACTIVE and B_m == 0 after the charge — ALSO when the buffer covered the shortfall exactly, and
+ *     always on a market without a buffer — the SAME instruction sets status = WINDDOWN, windDownSlot = slot.
+ *     Liquidate mode 0 then closes the bankrupt leg like Op 13 does in a wind-down (closeSingleLegSide: the leg's side
+ *     loses floor(rawLeg * oi / rawSide) of oi, NO ADL on the other side). While the buffer survives the charge the
+ *     market stays ACTIVE and the close is the d5d3ee7 proportional ADL.
+ *   - deficitMode is GONE: StartWindDown needs a stale oracle only (105 otherwise; caps.windDownOnDeficit false), opens
+ *     are no longer blocked after a bankruptcy, and realizeWinnerPnl escrows winners (pays nothing while any raw basis
+ *     is open, then floor(p * min(R, P+) / P+) to each) whenever status != ACTIVE — i.e. in EVERY wind-down, from its
+ *     first instruction. On an ACTIVE market a winner is always paid 1:1 (R_m >= P+), fronted, or left pending.
+ *   - FRONTING no longer needs adlLong == adlShort == ADL_ONE and there is no ramp cooldown: ACTIVE, maxFrontBps > 0,
+ *     P+ > 0 and R_m + availIns >= P+ suffice. Liquidate mode 1 settles with allowBankrupt = false (107 on a bankrupt
+ *     leg, as before, but now before any state moves).
+ *   - TradeWithMatcher passes isRamping = 2 while an ADL haircut is active, else 0 (was 3 / 1 / 0). Matcher (PropAMM)
+ *     ignores the byte; OracleAmm reads only bit 1: a REDUCING mode-4 fill is refused under ADL (600); INCREASING fills
+ *     are gated on `paused` alone (the 1ec11db revision of oracleAmmQuote is updated to this rule).
+ *   - TombstoneMarket also needs buffer == 0. ResolveMarket sweeps the buffer of a market with bufferAuth == 0 and a
+ *     rewardRecipient into its reward pot; with a bufferAuth it stays withdrawable (Op 25 works on a RESOLVED market).
+ *   - counters: insFronted + cumRepaid == cumFronted (mod 2^64) until the market is resolved (the resolve zeroes
+ *     insFronted without touching the counters). Nothing in the program reads them (wrapAdd64 / frontCounterProblem).
+ * d5d3ee7 vs a29033c (HISTORY; outside Percolator/Verify, the docs and the LiteSVM runner ONLY Program.lean changed, 110 lines;
  * Layout.lean, every account size / offset / error number and the other eight ELFs are byte-identical):
  *   - Op 15 ForceClosePair is DELETED: it fails 123 invalidInstruction like every dead opcode (removedOps.core; 20 live
  *     opcodes 0, 2, 4..14, 16..19, 21..23). Its log64 event (tag 6 forceClose) is no longer emitted by v2.
@@ -23,15 +58,15 @@
  *       ACTIVE   — as before: only a leg on a side whose oi is 0 (118 nonzeroOi otherwise).
  *       WINDDOWN — once slot >= windDownSlot + exitWindow (117 exitWindowActive before that, ALSO for a leg on a side
  *                  with oi 0, which a29033c cleared at once): closes ANY open leg, alone, at the frozen mark. The leg is
- *                  settled first (settleAndRefreshLeg, allowBankrupt: a loss the portfolio cannot pay is written off
- *                  and latches deficitMode), then the side loses floor(rawLeg * oi / rawSide) of oi — the WHOLE oi when
+ *                  settled first (settleAndRefreshLeg, allowBankrupt: a loss the portfolio cannot pay is charged to the
+ *                  buffer, the rest written off), then the side loses floor(rawLeg * oi / rawSide) of oi — the WHOLE oi when
  *                  the leg holds the whole side — and rawLeg of rawBasis; adl is re-derived. The two sides' oi differ
- *                  between the first and the last close. deficitMode clears when both raw bases and P+ are 0.
+ *                  between the first and the last close.
  *     A wind-down therefore ends after exactly activeLegs Op 13 instructions, in any order, with no counterparty and no
  *     owner signature (adl-heal.ts windDownCloseLegV2 / windDownPlanV2). It relies on sum(leg rawBasis) == side rawBasis
  *     (only the leg that holds the whole remaining side snaps oi to 0) — upstream lists that chain invariant as pending.
- *   - NOT changed: StartWindDown (Program.lean:1961-1977) is still allowed for anyone while deficitMode != 0 with a
- *     fresh oracle (caps.windDownOnDeficit); settlement, fronting, repay, resolve write-off, fees.
+ *   - NOT changed at d5d3ee7: StartWindDown was still allowed for anyone while deficitMode != 0 with a fresh oracle
+ *     (removed at a603814); settlement, fronting, repay, resolve write-off, fees.
  * a29033c vs 1ec11db (HISTORY — a29033c was never deployed to mainnet; its op 15 rules are gone at d5d3ee7; outside
  * Percolator/Verify, the docs and the LiteSVM runner ONLY Program.lean changed; Layout.lean,
  * every account size / offset / opcode / error number and the other eight ELFs are byte-identical):
@@ -119,10 +154,12 @@ export interface DexLayout {
   magic: number; version: number; vaultBump: number; decimals: number; allowFreeze: number; quoteMint: number; vaultPda: number;
   nextMarketId: number; nextPortfolioId: number; vaultBalance: number; totalCapital: number; totalInsurance: number; totalResidual: number; totalRewards: number;
   admin?: number; feeVault?: number; createFee?: number; totalSurplus?: number;
+  /** v2 @ a603814 only: B_tot = sum of Market.buffer (the fifth conservation bucket) */
+  totalBuffer?: number;
 }
 export interface MarketLayout {
-  magic: number; status: number; deficitMode: number; marketId: number; dex: number; oracleAuth: number; markPrice: number; lastOracleSlot: number;
-  windDownSlot: number; exitWindow: number; maxStaleness: number; lastRampSlot: number; imBps: number; mmBps: number; liqFeeBps: number;
+  magic: number; status: number; marketId: number; dex: number; oracleAuth: number; markPrice: number; lastOracleSlot: number;
+  windDownSlot: number; exitWindow: number; maxStaleness: number; imBps: number; mmBps: number; liqFeeBps: number;
   tradeFeeBps: number; maxMoveBps: number; maxOi: number; realizedPool: number; insurance: number; totalPosPnl: number; totalInsShares: number;
   oiLong: number; oiShort: number; rawBasisLong: number; rawBasisShort: number; adlLong: number; adlShort: number; kLong: number; kShort: number;
   resolvedNum: number; resolvedDen: number; activeLegs: number; minMm: number; rewardAccrued: number; rewardRecipient: number;
@@ -137,6 +174,11 @@ export interface MarketLayout {
   maxFrontBps?: number; maxInsDrawBps?: number; insFronted?: number;
   /** v2 @ 1ec11db only: the birth-frozen key that may sign core op 9 WithdrawInsurance (zero = nobody) */
   insuranceAuth?: number;
+  /** r4 only (u8 @5 / u64 @152). v2 @ a603814 removed both (reserved zero bytes): parsed as 0 there. */
+  deficitMode?: number; lastRampSlot?: number;
+  /** v2 @ a603814 only: the market's bad-debt buffer B_m, the birth-frozen key that may sign op 25 WithdrawBuffer
+   *  (zero = donate-only), and three WRAPPING flow counters (fronted from insurance / repaid to it / paid by the buffer) */
+  buffer?: number; bufferAuth?: number; cumFronted?: number; cumRepaid?: number; cumBadDebtPaid?: number;
 }
 export interface AdapterLayout {
   magic: number; pdaBump: number; feedType: number; quoteFeedType: number; flags: number; percProg: number; market: number; feedAccount: number;
@@ -200,8 +242,17 @@ export interface LeanAbiSpec {
     /** UpdateOracle with fundingCfg == 0 rejects any fundE6 != 0 (112) — v2 @ 1ec11db. r4: the caller's funding is
      *  accepted inside the clamp budget. */
     zeroFundingWhenOff: boolean;
-    /** StartWindDown is also allowed while deficitMode != 0 with a FRESH oracle (v2 @ 1ec11db); r4: stale oracle only */
+    /** StartWindDown is also allowed while deficitMode != 0 with a FRESH oracle. FALSE on both live tables: r4 has no
+     *  such rule and v2 @ a603814 removed it together with deficitMode (it was true for v2 from 1ec11db to d5d3ee7). */
     windDownOnDeficit: boolean;
+    /** what a bankrupt settlement does with the loss nobody can pay:
+     *  "deficitLatch" (r4 @ e3e534d): written off against insFronted first (caps.frontLoss), the rest latches
+     *    Market.deficitMode (winners escrowed until the market is flat); the market stays ACTIVE.
+     *  "buffer" (v2 @ a603814): min(shortfall, Market.buffer) is paid by the market's buffer (repaying insFronted first,
+     *    then R_m); a charge that leaves the buffer at 0 on an ACTIVE market puts it into WINDDOWN in the same
+     *    instruction (always, on a market without a buffer). No deficitMode: winners are escrowed whenever the market is
+     *    not ACTIVE. Fronting has no ADL / ramp gate. Ops 24 DepositBuffer / 25 WithdrawBuffer. */
+    badDebt: "deficitLatch" | "buffer";
     /** how a WINDDOWN market is emptied after its exit window:
      *  "pair" (r4 @ e3e534d): op 15 ForceClosePair on an opposing long / short pair; op 13 only for a leg on a side with oi 0.
      *  "singleLeg" (v2 @ d5d3ee7): op 13 ClearDeadLeg closes ANY open leg alone (oi -= floor(rawLeg * oi / rawSide), the
@@ -216,22 +267,23 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
     abi: "r4", commit: "e3e534d",
     sizes: { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE },
     dex: DexOff, mkt: { ...MktOff, deficitMode: 5 }, adapter: AdapterOff, amm: AmmOff,
-    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, windDown: "pair" },
+    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair" },
     removedOps: { core: [], adapter: [], oracleAmm: [] },
   },
   v2: {
-    abi: "v2", commit: "d5d3ee7",
-    sizes: { dex: 128, market: 400, adapterCfg: 312, oracleAmmCtx: 1712 },
-    dex: { // Layout.lean:108-124
+    abi: "v2", commit: "a603814",
+    sizes: { dex: 136, market: 464, adapterCfg: 312, oracleAmmCtx: 1712 },
+    dex: { // Layout.lean:104-121 @ a603814
       magic: 0, version: 4, vaultBump: 5, decimals: 6, allowFreeze: 7, quoteMint: 8, vaultPda: 40, nextMarketId: 72, nextPortfolioId: 80,
-      vaultBalance: 88, totalCapital: 96, totalInsurance: 104, totalResidual: 112, totalRewards: 120,
+      vaultBalance: 88, totalCapital: 96, totalInsurance: 104, totalResidual: 112, totalRewards: 120, totalBuffer: 128,
     },
-    mkt: { // Layout.lean:125-168 (MktOff @ 1ec11db): the 4fcb8ac offsets + insuranceAuth appended @368; totalInsShares @200 is reserved zero
-      magic: 0, status: 4, deficitMode: 5, maxFrontBps: 6, marketId: 8, dex: 16, oracleAuth: 48, markPrice: 80, lastOracleSlot: 88, windDownSlot: 96, exitWindow: 104,
-      maxStaleness: 112, lastRampSlot: 120, imBps: 128, mmBps: 136, liqFeeBps: 144, tradeFeeBps: 152, maxMoveBps: 160, maxOi: 168, realizedPool: 176,
+    mkt: { // Layout.lean:125-173 (MktOff @ a603814): the 1ec11db offsets (byte 5 and bytes 120..127 now reserved zero) + buffer @400, bufferAuth @408, cumFronted @440, cumRepaid @448, cumBadDebtPaid @456; totalInsShares @200 is reserved zero
+      magic: 0, status: 4, maxFrontBps: 6, marketId: 8, dex: 16, oracleAuth: 48, markPrice: 80, lastOracleSlot: 88, windDownSlot: 96, exitWindow: 104,
+      maxStaleness: 112, imBps: 128, mmBps: 136, liqFeeBps: 144, tradeFeeBps: 152, maxMoveBps: 160, maxOi: 168, realizedPool: 176,
       insurance: 184, totalPosPnl: 192, totalInsShares: 200, oiLong: 208, oiShort: 216, rawBasisLong: 224, rawBasisShort: 232, adlLong: 240, adlShort: 248,
       kLong: 256, kShort: 264, resolvedNum: 272, resolvedDen: 280, activeLegs: 288, minMm: 296, rewardAccrued: 304, rewardRecipient: 312,
       fundingCfg: 344, premiumEwma: 352, insFronted: 360, insuranceAuth: 368,
+      buffer: 400, bufferAuth: 408, cumFronted: 440, cumRepaid: 448, cumBadDebtPaid: 456,
     },
     adapter: { // OracleAdapter.lean:68-89
       magic: 0, pdaBump: 4, feedType: 5, quoteFeedType: 6, flags: 7, percProg: 8, market: 40, feedAccount: 72, maxFeedAge: 104, maxConfBps: 112,
@@ -242,8 +294,8 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
       quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272, slotsBase: 304, slotStride: 176,
     },
-    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: true, windDown: "singleLeg" },
-    removedOps: { core: [1, 3, 15, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] }, // UpdateCreateFee, UpdateMarketAuth, ForceClosePair (d5d3ee7), SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
+    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: false, badDebt: "buffer", windDown: "singleLeg" },
+    removedOps: { core: [1, 3, 15, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] },   // 22 live core opcodes at a603814: 0, 2, 4..14, 16..19, 21..25 // UpdateCreateFee, UpdateMarketAuth, ForceClosePair (d5d3ee7), SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
   },
 };
 export type LeanAccountClass = keyof LeanAbiSpec["sizes"];
@@ -273,17 +325,20 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
   if (got !== want) throw new Error(`manifest says abi "${want}" but its dex account is ${dexSize} B (${got ? `abi "${got}"` : "no known ABI"})`);
   return LEAN_ABI[want];
 }
-/** v2 (d5d3ee7) ELFs: only percolator.so differs from a29033c (127,288 B 0fc730ce… -> 121,824 B 52bb58c0…; 1ec11db:
- *  130,904 B ce6f2328…); the other four are the 1ec11db builds. As built from source with lean-svm 2d4ad2f (the revision upstream's README names; sha256 == the
- *  V2_*_ELF_SHA256 constants upstream pins in Percolator/Verify/MainnetFacts.lean — all 9 production ELFs reproduce,
- *  incl. percolator_vault / limit_matcher / ewma_oracle / matcher, which this client does not deploy). Every ELF differs
- *  from ba9b7d8: the compiler changed (03d9f4f -> 2d4ad2f), so even the untouched Matcher.lean compiles differently. */
+/** v2 (a603814) ELFs. ALL five differ from d5d3ee7 (percolator 121,824 B 52bb58c0… -> 128,912 B 54a6f00e…; oracle_adapter,
+ *  reward_module and insurance_module kept their SIZE but not their bytes; oracle_amm_matcher 25,968 -> 25,952 B), although
+ *  outside the proofs only Layout / Program / Matcher / OracleAmmMatcher.lean changed. As built from source with lean-svm
+ *  2d4ad2f (the revision upstream's docs name) AND with f0de151 (the revision whose lemmas the proofs need) — byte-identical;
+ *  sha256 == the V2_*_ELF_SHA256 constants upstream pins in Percolator/Verify/MainnetFacts.lean (all 9 production ELFs
+ *  reproduce, incl. percolator_vault / limit_matcher / ewma_oracle / matcher, which this client does not deploy).
+ *  lean-svm HEAD (9e17862, 2026-12-06 20:49Z) compiles DIFFERENT, smaller ELFs (percolator 103,128 B 7ade068c…): never
+ *  deploy a build made with it against these pins. */
 export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher", { len: number; sha256: string }>> = {
-  percolator: { len: 121_824, sha256: "52bb58c09e5c749f2a868fe38e1053104a75fe43c8b17869fa24ccb15faafdaa" },
-  oracle_adapter: { len: 19_408, sha256: "801830f6b451b4a1d2cadc76dc17f72a0b84b89dbe6477b83b04402bf78fa45d" },
-  reward_module: { len: 27_520, sha256: "be86c43e88dbfae29a99f1fd2f23cb8e4a0e5663c46ba83525c2bd0c16578521" },
-  insurance_module: { len: 17_120, sha256: "30bde70eede407feb85f42182e187493317e034d0fbcc49a6bb1e26cdffe5314" },
-  oracle_amm_matcher: { len: 25_968, sha256: "68624c5d04f53fcd7c7ed2004f17a9c7320e02f5c9af5bf6e4d1814bb48efb7f" },
+  percolator: { len: 128_912, sha256: "54a6f00e04477771de2b75a3dc9493a5b19e5e6cf728637bbe2c8912cb0772be" },
+  oracle_adapter: { len: 19_408, sha256: "e55d26c9cb290a66b00c4e70892599dd03d759c5055684346b3f0fe605f28008" },
+  reward_module: { len: 27_520, sha256: "a433d3b60cb32bf59c8825fdcf5992c7cc54b9755f975a830212a315a27206a3" },
+  insurance_module: { len: 17_120, sha256: "8d682bfa81321b32da3dad9d7e45dc25afc4bf89bc2295cebe61fda20ad23e85" },
+  oracle_amm_matcher: { len: 25_952, sha256: "f89e660fcb8cd81d6f72e5fe704574742548d9b77d86f272c346216c2cfd55c1" },
 };
 
 /**
@@ -318,3 +373,20 @@ export function fundingCfgProblem(abi: LeanAbi, p: { fundingCfg: bigint; tradeFe
   return null;
 }
 export const v2FundingCfgProblem = (p: { fundingCfg: bigint; tradeFeeBps: bigint; maxMoveBps: bigint }) => fundingCfgProblem("v2", p);
+
+/** a + b mod 2^64 — how the program advances Market.cumFronted / cumRepaid / cumBadDebtPaid (plain UInt64 addition:
+ *  the counters WRAP, nothing reads them on chain). */
+export const wrapAdd64 = (a: bigint, b: bigint): bigint => (a + b) & ((1n << 64n) - 1n);
+/** counter delta `after - before` mod 2^64: the amount that flowed between two reads of a wrapping counter (exact as
+ *  long as less than 2^64 atoms flowed in between). Never compare the raw values with < / >. */
+export const wrapSub64 = (after: bigint, before: bigint): bigint => (after - before) & ((1n << 64n) - 1n);
+/**
+ * v2 @ a603814 front-counter identity: insFronted + cumRepaid == cumFronted (mod 2^64) on every ACTIVE / WINDDOWN market
+ * (upstream Promises.front_counter_exact_until_resolution_trace). null = holds, or the market is RESOLVED / TOMBSTONED
+ * (ResolveMarket zeroes insFronted without touching the counters: the unpaid front is then cumFronted - cumRepaid).
+ */
+export function frontCounterProblem(m: { status: number; insFronted: bigint; cumFronted?: bigint; cumRepaid?: bigint }): string | null {
+  if (m.cumFronted === undefined || m.cumRepaid === undefined || m.status > 1) return null;
+  return wrapAdd64(m.insFronted, m.cumRepaid) === m.cumFronted ? null
+    : `insFronted ${m.insFronted} + cumRepaid ${m.cumRepaid} != cumFronted ${m.cumFronted} (mod 2^64)`;
+}

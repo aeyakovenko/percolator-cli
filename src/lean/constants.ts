@@ -218,6 +218,7 @@ export const IX = {
   WithdrawInsurance: 9, RefreshLeg: 10, Trade: 11, Liquidate: 12, ClearDeadLeg: 13,
   StartWindDown: 14, ForceClosePair: 15, ResolveMarket: 16, ClaimResolved: 17,
   TombstoneMarket: 18, CloseAccount: 19, SweepSurplus: 20, ClaimReward: 21, SetPortfolioMatcher: 22, TradeWithMatcher: 23, // Layout.lean IxOp
+  DepositBuffer: 24, WithdrawBuffer: 25, // v2 @ a603814 only (r4: 123-less dead opcodes, never sent)
 } as const;
 /** @deprecated LEGACY passive-matcher opcodes. At 887ba02 the matcher program is the PropAMM: use PROP_AMM_IX. */
 export const MATCHER_IX = { Init: 0, Update: 1, Fill: 2, WithdrawLp: 3 } as const;
@@ -311,7 +312,8 @@ export function leanErrorName(code: number): string {
  *  127), (2) the adaptive state (vol, flow, lastFeedPrice, lastQuoteSlot, lastAmmInv) is persisted ONLY when the LP's
  *  authenticated inventory changed since the last write — a feed move or first use alone writes nothing, so vol only
  *  samples the feed at real fills, (3) a REDUCING fill must be mode 1, or mode 4 with no ADL haircut (else 600),
- *  (4) the core's isRamping byte is 3 under an ADL haircut (bit 0 still refuses increasing fills), 1 in a ramp cooldown.
+ *  (4) a603814: the core's isRamping byte is 2 under an ADL haircut, else 0 (no ramp cooldown); the matcher reads only
+ *      bit 1 (rule 3) — INCREASING fills are gated on `paused` alone (1ec11db..d5d3ee7: byte 3 / 1, bit 0 refused them).
  *  The retired ba9b7d8 / 4fcb8ac / 74d0e1b v2 matchers (same ctx size, no dex pin, 217e27a state rule) are not modelled. */
 export type OracleAmmRev = "b8208ca" | "b8cca72" | "e3e534d" | "217e27a" | "1ec11db";
 /** deployed code (percolator-lean build) per revision: exact ELF length + sha256, for on-chain verification */
@@ -323,5 +325,6 @@ export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha25
   // difference to the deployed code is the source change (core / adapter / reward come out byte-identical to e3e534d).
   // lean-svm 35b7c3c (the revision the 217e27a proof modules need) compiles the identical ELF.
   "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
-  "1ec11db": { len: 25_968, sha256: "68624c5d04f53fcd7c7ed2004f17a9c7320e02f5c9af5bf6e4d1814bb48efb7f" },
+  // the v2 matcher as built at a603814 (the id keeps the name of the ctx layout's first revision; d5d3ee7: 25,968 B 68624c5d…)
+  "1ec11db": { len: 25_952, sha256: "f89e660fcb8cd81d6f72e5fe704574742548d9b77d86f272c346216c2cfd55c1" },
 };

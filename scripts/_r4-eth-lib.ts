@@ -135,10 +135,11 @@ export async function conservation(conn: Connection, program: PublicKey, dex: Pu
   const vault = deriveDexVault(program, dex)[0];
   const r = await conn.getMultipleAccountsInfoAndContext([dex, vault], "confirmed");
   const d = parseDex(Buffer.from(r.value[0]!.data)), spl = Buffer.from(r.value[1]!.data).readBigUInt64LE(64);
-  const sum = d.totalCapital + d.totalInsurance + d.totalResidual + d.totalSurplus + d.totalRewards;
+  // v2 @ a603814: + B (Dex.totalBuffer, the sum of the markets' bad-debt buffers); absent on r4
+  const sum = d.totalCapital + d.totalInsurance + d.totalResidual + d.totalSurplus + d.totalRewards + (d.totalBuffer ?? 0n);
   const ok = d.vaultBalance === spl && spl === sum;
   return { slot: r.context.slot, ok, V: d.vaultBalance, spl, sum,
-    line: `@slot ${r.context.slot} V=$${U(d.vaultBalance)} SPL=$${U(spl)} C=$${U(d.totalCapital)} I=$${U(d.totalInsurance)} R=$${U(d.totalResidual)} S=$${U(d.totalSurplus)} Rew=$${U(d.totalRewards)}` };
+    line: `@slot ${r.context.slot} V=$${U(d.vaultBalance)} SPL=$${U(spl)} C=$${U(d.totalCapital)} I=$${U(d.totalInsurance)} R=$${U(d.totalResidual)} S=$${U(d.totalSurplus)} Rew=$${U(d.totalRewards)}${d.totalBuffer !== undefined ? ` B=$${U(d.totalBuffer)}` : ""}` };
 }
 
 // ------------------------------------------------------------------ spot

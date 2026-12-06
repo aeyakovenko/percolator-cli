@@ -101,7 +101,14 @@ export interface BountyMarketSpec { symbol: string; marketSize?: number;
   /** v2 @ 1ec11db only: the key the manifest records as the market's insuranceAuth (the ONLY key that can withdraw its
    *  insurance — a wallet, the InsuranceModule pool PDA, or null for the zero key). When given it is compared with the
    *  on-chain field: a mismatch is an ALERT (the insurance prize would belong to somebody else). */
-  insuranceAuth?: PublicKey | null }
+  insuranceAuth?: PublicKey | null;
+  /** v2 @ a603814 only: the key the manifest records as the market's bufferAuth (null = zero key, donate-only). When
+   *  given, a different on-chain key is an ALERT. */
+  bufferAuth?: PublicKey | null;
+  /** v2 @ a603814 only: ALERT while the market is ACTIVE and its buffer is BELOW this many atoms. Default 1: an ACTIVE
+   *  market with an EMPTY buffer is reported (the next bankruptcy, of any size, winds it down in the liquidation
+   *  itself). Pass 0n for a market that is run without a buffer on purpose. */
+  bufferFloor?: bigint }
 export interface BountyPortfolioSpec {
   name: string;
   /** "collateral": value = capital + totalLockedMm, keyed to 0.01 USDC (a loose-collateral / position prize: any move is news).
@@ -118,10 +125,11 @@ export interface BountyMarketState { symbol: string; ok: boolean; insurance: big
    *  a drop of `ins=` WITHOUT a matching `fronted=` is either that withdrawal or a theft of that key. For a module pool
    *  an LP's part is insShareValue(shares, pool.totalShares, market) (insurance-module.ts). */
   insuranceAuth?: PublicKey | null;
-  /** v2 only (undefined on r4): Market.deficitMode. Non-zero on an ACTIVE market = a bankruptcy left bad debt and ANYONE
-   *  can StartWindDown the market with a fresh oracle (d5d3ee7 Program.lean:1974) — reported as a problem (ALERT). On a
-   *  WINDDOWN market every open leg is closed by anyone with op 13 after windDownSlot + exitWindow. */
-  deficitMode?: number }
+  /** v2 @ a603814 only (undefined on r4): Market.buffer (the bad-debt buffer; it pays a bankruptcy's shortfall, and a
+   *  charge that leaves it at 0 winds the market down), Market.bufferAuth (null = zero key) and the wrapping counter
+   *  cumBadDebtPaid (total the buffer has paid). A WINDDOWN market is an ALERT: every open leg is closed by anyone with
+   *  op 13 after windDownSlot + exitWindow. (Market.deficitMode no longer exists.) */
+  buffer?: bigint; bufferAuth?: PublicKey | null; cumBadDebtPaid?: bigint }
 export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number }
 export interface BountySnapshot {
   markets: BountyMarketState[]; portfolios: BountyPortfolioState[]; problems: string[]; key: string; line: string;
@@ -217,11 +225,16 @@ export function decodeBountySnapshot(
         problems.push(`${spec.symbol} market: insuranceAuth ${cur?.toBase58() ?? "ZERO"} != expected ${spec.insuranceAuth?.toBase58() ?? "ZERO"}`);
     }
     const statusByte = b.readUInt8(O.status);
-    let deficit: { deficitMode?: number } = {};
-    if (LEAN_ABI[abiOfSize("market", spec.marketSize ?? MARKET_SIZE) ?? "r4"].caps.windDownOnDeficit) {
-      const d = b.readUInt8(O.deficitMode);
-      deficit = { deficitMode: d };
-      if (d !== 0 && statusByte === 0) problems.push(`${spec.symbol} market: deficitMode ${d} while ACTIVE — anyone can StartWindDown it now (fresh oracle too)`);
+    let deficit: { buffer?: bigint; bufferAuth?: PublicKey | null; cumBadDebtPaid?: bigint } = {};
+    if (LEAN_ABI[abiOfSize("market", spec.marketSize ?? MARKET_SIZE) ?? "r4"].caps.badDebt === "buffer" && O.buffer !== undefined && O.bufferAuth !== undefined && O.cumBadDebtPaid !== undefined) {
+      const bufAmt = b.readBigUInt64LE(O.buffer), rawAuth = b.subarray(O.bufferAuth, O.bufferAuth + 32), curAuth = rawAuth.every((x) => x === 0) ? null : new PublicKey(rawAuth);
+      deficit = { buffer: bufAmt, bufferAuth: curAuth, cumBadDebtPaid: b.readBigUInt64LE(O.cumBadDebtPaid) };
+      if (spec.bufferAuth !== undefined && (curAuth?.toBase58() ?? null) !== (spec.bufferAuth?.toBase58() ?? null))
+        problems.push(`${spec.symbol} market: bufferAuth ${curAuth?.toBase58() ?? "ZERO"} != expected ${spec.bufferAuth?.toBase58() ?? "ZERO"}`);
+      const floor = spec.bufferFloor ?? 1n;
+      if (statusByte === 0 && bufAmt < floor) problems.push(bufAmt === 0n
+        ? `${spec.symbol} market: buffer EMPTY while ACTIVE — the next bankruptcy, of any size, winds the market down in the liquidation itself`
+        : `${spec.symbol} market: buffer $${usd(bufAmt)} below the floor $${usd(floor)} — a bankruptcy with bad debt >= the buffer winds the market down`);
       if (statusByte === 1) problems.push(`${spec.symbol} market: WINDDOWN since slot ${b.readBigUInt64LE(O.windDownSlot)} — after slot ${b.readBigUInt64LE(O.windDownSlot) + b.readBigUInt64LE(O.exitWindow)} anyone closes every open leg at the frozen mark (op 13)`);
     }
     return { symbol: spec.symbol, ok: true, ...insAuth, ...deficit, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
@@ -244,11 +257,12 @@ export function decodeBountySnapshot(
     return { ...base, name: spec.name, posPnl, legs, value: spec.mode === "amm" ? base.value + posPnl : base.value };
   });
   // a front (insFronted > 0) is part of the key and of the line, so a drop of `ins` can be told from a theft; nothing is added while it is 0
-  const mKey = (st: BountyMarketState) => (st.ok ? `${cents(st.insurance)}${st.insFronted > 0n ? `+f${cents(st.insFronted)}` : ""}/${st.status}` : st.status);
+  // v2 @ a603814: the buffer is part of the key and of the line (a bad-debt payment or a bufferAuth withdrawal is news)
+  const mKey = (st: BountyMarketState) => (st.ok ? `${cents(st.insurance)}${st.insFronted > 0n ? `+f${cents(st.insFronted)}` : ""}${st.buffer !== undefined ? `+b${cents(st.buffer)}` : ""}/${st.status}` : st.status);
   const pKey = (st: BountyPortfolioState, mode: string) => (st.state !== "ok" ? st.state : mode === "amm" ? (st.value / 1_000_000n).toString() : cents(st.value));
   const key = [...ms.map(mKey), ...ps.map((st, i) => pKey(st, portfolios[i].mode)), problems.join(";")].join("|");
   const line = [
-    ...ms.map((st) => (st.ok ? `${st.symbol} ins=$${usd(st.insurance)}${st.insFronted > 0n ? ` fronted=$${usd(st.insFronted)}` : ""} status=${st.status} mark=$${usd(st.mark)} oi=${st.oiLong}/${st.oiShort}` : `${st.symbol} ${st.status}`)),
+    ...ms.map((st) => (st.ok ? `${st.symbol} ins=$${usd(st.insurance)}${st.insFronted > 0n ? ` fronted=$${usd(st.insFronted)}` : ""}${st.buffer !== undefined ? ` buf=$${usd(st.buffer)}` : ""} status=${st.status} mark=$${usd(st.mark)} oi=${st.oiLong}/${st.oiShort}` : `${st.symbol} ${st.status}`)),
     ...ps.map((st) => `${st.name}=$${st.state === "ok" ? usd(st.value) : st.state.toUpperCase()}`),
   ].join(" | ");
   if (!nExtra) return { markets: ms, portfolios: ps, problems, key, line: line + alertSuffix(problems) };

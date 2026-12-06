@@ -148,7 +148,8 @@ export function createMarket(p: PublicKey, a: {
 // ================================================================= v2 ABI (1ec11db) core builders
 // Only InitDex and CreateMarket changed their accounts / data; every other core op (4..19, 21..23) and the satellite
 // Init / Crank / Quote instructions are byte-identical on both ABIs (the ACCOUNTS they are given differ in size, which
-// is the caller's createAccount) — except op 13 in WINDDOWN (single-leg close at d5d3ee7, see clearDeadLeg).
+// is the caller's createAccount) — except op 13 in WINDDOWN (single-leg close since d5d3ee7, see clearDeadLeg) and the
+// buffer ops 24 / 25, which exist on v2 @ a603814 only (depositBuffer / withdrawBuffer).
 // Ops 1, 3, 15, 20 (core), 2..4 (adapter), 1 / 3 (OracleAmm) do not exist on v2: see
 // assertOpOnAbi.
 
@@ -157,7 +158,7 @@ export function assertOpOnAbi(abi: LeanAbi, program: "core" | "adapter" | "oracl
   if (LEAN_ABI[abi].removedOps[program].includes(op)) throw new Error(`${what}: ${program} op ${op} does not exist on the ${abi} ABI (${LEAN_ABI[abi].commit}): it fails ${LEAN_ABI[abi].caps.deadOpError}`);
 }
 
-/** v2 op 0 InitDex (Program.lean handleInitDex): `dex` = fresh 128 B account owned by the program. No admin is stored,
+/** v2 op 0 InitDex (Program.lean handleInitDex): `dex` = fresh 136 B account owned by the program (a603814; 128 B before). No admin is stored,
  *  there is no fee vault and no create fee. Accounts (6): dex(W), admin(S, pays the vault rent), mint, vaultPda(W),
  *  tokenProgram, systemProgram. Data (12 B): [0, vaultBump, decimals, allowFreeze, rentLamports u64 @4]. */
 export function initDexV2(p: PublicKey, a: {
@@ -201,6 +202,12 @@ export interface MarketParamsV2 {
    *  InitPool in the SAME transaction (insurance-module.ts: InitPool is permissionless and its cooldown immutable; at
    *  ba9b7d8 the pool could not be created at all). A wallet key makes that wallet the sole owner of the market's insurance. */
   insuranceAuth?: PublicKey;
+  /** a603814: the ONLY key that may ever withdraw this market's bad-debt buffer (core op 25), frozen at birth. Zero /
+   *  omitted = nobody: every DepositBuffer is then a donation that leaves the buffer only as a bad-debt payment — or,
+   *  at ResolveMarket, into the market's reward pot (when the market has a rewardRecipient; without one it stays in the
+   *  buffer for good and the market can never be tombstoned). A wallet key can take the whole buffer out at any time
+   *  (the withdrawal itself never winds the market down; the next bankruptcy on an empty buffer does). */
+  bufferAuth?: PublicKey;
 }
 const zeroKey = (k: PublicKey | undefined) => !k || k.equals(PublicKey.default);
 /** Why the v2 program would reject these CreateMarket parameters with 103, or null (pure port of handleCreateMarket's checks). */
@@ -221,7 +228,7 @@ export function marketParamsV2Problem(m: MarketParamsV2): string | null {
   if (m.tradeFeeBps > 1000n || m.maxOi <= 0n || m.maxOi > MAX_OI) return "tradeFeeBps > 1000 or maxOi out of range";
   return v2FundingCfgProblem({ fundingCfg: funding, tradeFeeBps: m.tradeFeeBps, maxMoveBps: m.maxMoveBps });
 }
-/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ 1ec11db): `market` = fresh 400 B account owned by the program.
+/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ a603814): `market` = fresh 464 B account owned by the program.
  *  No create fee, no market admin. Accounts (5): dex(W), market(W), mint, oracleAuth, creator(S).
  *  Data: [2, initPrice@1, imBps@9, mmBps@17, liqFeeBps@25, tradeFeeBps@33, maxMoveBps@41, maxOi@49, exitWindow@57,
  *  maxStaleness@65, minMm@73] = 81 B; + rewardRecipient@81 = 113 B; + fundingCfg@113 = 121 B (the 32-byte recipient must
@@ -229,7 +236,9 @@ export function marketParamsV2Problem(m: MarketParamsV2): string | null {
  *  + maxFrontBps@121 (u16) = 123 B, emitted ONLY when maxFrontBps > 0 (the recipient / fundingCfg slots are then present
  *  and may be zero) — with maxFrontBps 0 / omitted the data is byte-identical to the 87290e9 forms;
  *  + insuranceAuth@123 (32 B) = 155 B, emitted ONLY when insuranceAuth is a non-zero key (maxFrontBps is then present
- *  and may be 0).
+ *  and may be 0);
+ *  + bufferAuth@155 (32 B) = 187 B (a603814), emitted ONLY when bufferAuth is a non-zero key (the insuranceAuth slot is
+ *  then present and may be zero).
  *  Throws where the program would return 103 (marketParamsV2Problem). */
 export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: PublicKey; mint: PublicKey; oracleAuth: PublicKey; creator: PublicKey; params: MarketParamsV2 }) {
   const m = a.params, fn = "createMarketV2";
@@ -243,13 +252,15 @@ export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: Public
   reqDistinct(fn, [["dex", a.dex], ["market", a.market], ["mint", a.mint], ["oracleAuth", a.oracleAuth]]);
   const hasRecipient = !zeroKey(m.rewardRecipient);
   const hasInsAuth = !zeroKey(m.insuranceAuth);
-  const d = data(hasInsAuth ? 155 : front !== 0n ? 123 : funding !== 0n ? 121 : hasRecipient ? 113 : 81, IX.CreateMarket);
+  const hasBufAuth = !zeroKey(m.bufferAuth);
+  const d = data(hasBufAuth ? 187 : hasInsAuth ? 155 : front !== 0n ? 123 : funding !== 0n ? 121 : hasRecipient ? 113 : 81, IX.CreateMarket);
   [m.initPrice, m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness, m.minMm]
     .forEach((v, i) => d.writeBigUInt64LE(v, 1 + 8 * i));
   if (hasRecipient) m.rewardRecipient!.toBuffer().copy(d, 81);
   if (d.length >= 121) d.writeBigUInt64LE(funding, 113);
   if (d.length >= 123) d.writeUInt16LE(Number(front), 121);
   if (hasInsAuth) m.insuranceAuth!.toBuffer().copy(d, 123);
+  if (hasBufAuth) m.bufferAuth!.toBuffer().copy(d, 155);
   return ix(p, [w(a.dex), w(a.market), r(a.mint), r(a.oracleAuth), r(a.creator, true)], d);
 }
 
@@ -321,6 +332,35 @@ export function withdrawInsuranceV2(p: PublicKey, v: VaultAccounts, a: { market:
   const d = data(9, IX.WithdrawInsurance);
   d.writeBigUInt64LE(amount, 1);
   return ix(p, [w(v.dex), w(a.market), r(a.insuranceAuth, true), w(a.destToken), r(v.mint), w(v.vault), r(tok(v))], d);
+}
+
+/** v2 @ a603814 op 24 DepositBuffer (Program.lean handleDepositBuffer :1230-1256): ANYONE adds `amount` to the market's
+ *  bad-debt buffer B_m (and Dex.totalBuffer). Market ACTIVE or WINDDOWN only (101 on RESOLVED / TOMBSTONED). Accounts
+ *  (7): dex(W), market(W), depositor(S), sourceToken(W), mint, vault(W), tokenProgram. Data [24, amount u64] = 9 B.
+ *  The deposit is a gift: only Market.bufferAuth can take it out again (nobody when that key is zero). Does not exist
+ *  on r4 (throws). */
+export function depositBuffer(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; depositor: PublicKey; sourceToken: PublicKey; amount: bigint }, abi: LeanAbi = "v2") {
+  const fn = "depositBuffer", amount = reqU64(fn, "amount", a.amount);
+  if (LEAN_ABI[abi].caps.badDebt !== "buffer") throw new Error(`${fn}: op 24 does not exist on the ${abi} ABI (${LEAN_ABI[abi].commit}): there is no market buffer`);
+  if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0 (the program would fail 103)`);
+  reqDistinct(fn, [["dex", v.dex], ["market", a.market], ["depositor", a.depositor], ["sourceToken", a.sourceToken], ["mint", v.mint], ["vault", v.vault]]);
+  const d = data(9, IX.DepositBuffer);
+  d.writeBigUInt64LE(amount, 1);
+  return ix(p, [w(v.dex), w(a.market), r(a.depositor, true), w(a.sourceToken), r(v.mint), w(v.vault), r(tok(v))], d);
+}
+/** v2 @ a603814 op 25 WithdrawBuffer (Program.lean handleWithdrawBuffer :1258-1291): `bufferAuth` (must equal the
+ *  market's birth-frozen Market.bufferAuth, else 102; a market whose bufferAuth is zero fails 102 for everyone) takes
+ *  `amount` <= B_m (else 108) out of the buffer. Any status but TOMBSTONED (101). It does NOT wind the market down, also
+ *  when it empties the buffer — the next bad-debt charge on the empty buffer does. Accounts (7): dex(W), market(W),
+ *  bufferAuth(S), destToken(W), mint, vault(W), tokenProgram. Data [25, amount u64] = 9 B. Does not exist on r4 (throws). */
+export function withdrawBuffer(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; bufferAuth: PublicKey; destToken: PublicKey; amount: bigint }, abi: LeanAbi = "v2") {
+  const fn = "withdrawBuffer", amount = reqU64(fn, "amount", a.amount);
+  if (LEAN_ABI[abi].caps.badDebt !== "buffer") throw new Error(`${fn}: op 25 does not exist on the ${abi} ABI (${LEAN_ABI[abi].commit}): there is no market buffer`);
+  if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0 (the program would fail 103)`);
+  reqDistinct(fn, [["dex", v.dex], ["market", a.market], ["bufferAuth", a.bufferAuth], ["destToken", a.destToken], ["mint", v.mint], ["vault", v.vault]]);
+  const d = data(9, IX.WithdrawBuffer);
+  d.writeBigUInt64LE(amount, 1);
+  return ix(p, [w(v.dex), w(a.market), r(a.bufferAuth, true), w(a.destToken), r(v.mint), w(v.vault), r(tok(v))], d);
 }
 
 /** r4 (e3e534d) op 8 — NOT v2 @ 1ec11db (use depositInsuranceV2 / insDeposit there: 7 accounts, no receipt).
@@ -405,7 +445,7 @@ export function liquidate(p: PublicKey, v: VaultAccounts, a: {
 /** op 13 ([13]; dex(W), market(W), portfolio(W); no signer) — the same bytes on both ABIs, two meanings:
  *  r4 (e3e534d) and v2 on an ACTIVE market: only when that side's OI is 0 (118 otherwise).
  *  v2 @ d5d3ee7 on a WINDDOWN market: the wind-down close. After windDownSlot + exitWindow (117 before) it closes ANY open
- *  leg alone at the frozen mark — the leg is settled (a loss it cannot pay is written off, deficitMode latches), the side
+ *  leg alone at the frozen mark — the leg is settled (a loss it cannot pay is charged to the market's buffer, the rest written off), the side
  *  loses floor(rawLeg * oi / rawSide) of oi (all of it on the side's last leg). adl-heal.ts windDownCloseLegV2. */
 export function clearDeadLeg(p: PublicKey, a: { dex: PublicKey; market: PublicKey; portfolio: PublicKey }) {
   return ix(p, [w(a.dex), w(a.market), w(a.portfolio)], Buffer.from([IX.ClearDeadLeg]));
@@ -649,7 +689,7 @@ export function propAmmUpdate(m: PublicKey, a: { ctx: PublicKey; owner: PublicKe
 export interface PropAmmOffer {
   mode: number; takerIsLong: boolean; marketId: bigint; maxQty: bigint; limitPrice?: bigint;
   markPrice: bigint; maxMoveBps: bigint; isRamping?: boolean;
-  /** v2 @ 1ec11db OracleAmm only: the market has an ADL haircut — the core then sends isRamping = 3 (bit 1). */
+  /** v2 OracleAmm only: the market has an ADL haircut — the a603814 core then sends isRamping = 2 (bit 1; 1ec11db..d5d3ee7 sent 3). */
   adlActive?: boolean;
 }
 /**
@@ -679,7 +719,7 @@ export function propAmmQuoteIx(m: PublicKey, a: { ctx: PublicKey; offers: PropAm
     const b = 32 + 48 * i;
     d.writeUInt8(o.mode, b);
     d.writeUInt8(o.takerIsLong ? 1 : 0, b + 1);
-    d.writeUInt8(o.adlActive ? 3 : o.isRamping ? 1 : 0, b + 2);   // 1ec11db core: 3 = ADL active, 1 = ramp cooldown
+    d.writeUInt8(o.adlActive ? 2 : o.isRamping ? 1 : 0, b + 2);   // a603814 core: 2 = ADL active, else 0 (no ramp cooldown; `isRamping` 1 is the r4 / PropAMM value)
     d.writeBigUInt64LE(reqU64(fn, `offers[${i}].marketId`, o.marketId), b + 8);
     d.writeBigUInt64LE(o.maxQty, b + 16);
     d.writeBigUInt64LE(reqU64(fn, `offers[${i}].limitPrice`, o.limitPrice ?? 0n), b + 24);

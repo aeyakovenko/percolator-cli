@@ -11,7 +11,7 @@ import {
   MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID, POS_SCALE, BPS_DEN, TRADE_MODE,
   ORACLE_AMM_CTX_SIZE, ORACLE_AMM_CTX_SIZE_V1, AmmOff, AmmOffV1, AmmSlotOff, PythOff, ChainlinkOff, FEED_TYPE, MAX_PRICE, ORACLE_AMM_FLOW_ZERO, ORACLE_AMM_FLOW_MAX,
 } from "./constants.js";
-import { LEAN_ABI, abiOfSize, abiSpecForSize, type LeanAbi } from "./abi.js";
+import { LEAN_ABI, abiOfSize, abiSpecForSize, frontCounterProblem, type LeanAbi } from "./abi.js";
 
 const u8 = (b: Buffer, o: number) => b.readUInt8(o);
 const u32 = (b: Buffer, o: number) => b.readUInt32LE(o);
@@ -56,6 +56,8 @@ export interface Dex {
   admin: PublicKey; quoteMint: PublicKey; vault: PublicKey; feeVault: PublicKey;
   nextMarketId: bigint; nextPortfolioId: bigint; createFee: bigint;
   vaultBalance: bigint; totalCapital: bigint; totalInsurance: bigint; totalResidual: bigint; totalSurplus: bigint; totalRewards: bigint;
+  /** v2 @ a603814 ONLY (the key is ABSENT on r4): B_tot, the sum of every market's bad-debt buffer */
+  totalBuffer?: bigint;
 }
 export function parseDex(b: Buffer): Dex {
   const spec = abiSpecForSize("dex", b.length, "Dex");
@@ -68,6 +70,7 @@ export function parseDex(b: Buffer): Dex {
     nextMarketId: u64(b, O.nextMarketId), nextPortfolioId: u64(b, O.nextPortfolioId), createFee: optU64(b, O.createFee),
     vaultBalance: u64(b, O.vaultBalance), totalCapital: u64(b, O.totalCapital), totalInsurance: u64(b, O.totalInsurance),
     totalResidual: u64(b, O.totalResidual), totalSurplus: optU64(b, O.totalSurplus), totalRewards: u64(b, O.totalRewards),
+    ...(O.totalBuffer === undefined ? {} : { totalBuffer: u64(b, O.totalBuffer) }),
   };
 }
 
@@ -77,7 +80,7 @@ export interface Market {
    *  that is marketAdmin and maxInsDrawBps (maxFrontBps u16 @6 and insFronted @360 exist there since v2.2). EXCEPTION: rewardBps, which v2
    *  @ 1ec11db no longer stores because 100% of every trade fee goes to the reward pot — it is reported as 10000 there. */
   abi: LeanAbi;
-  /** 1 iff unfronted bad debt latched the order-independent deficit escrow */
+  /** r4: 1 iff unfronted bad debt latched the order-independent deficit escrow. v2 @ a603814 has no such byte: 0. */
   deficitMode: number;
   status: number; statusName: string; marketId: bigint; dex: PublicKey;
   oracleAuth: PublicKey; marketAdmin: PublicKey | null;
@@ -85,7 +88,8 @@ export interface Market {
   exitWindow: bigint; maxStaleness: bigint;
   /** @deprecated legacy name of bytes 152..159 — same value as `lastRampSlot`. */
   warmupSlots: bigint;
-  /** Slot of the last saturated oracle ramp tick / bankruptcy (0 = none). For 150 slots after it the PropAMM refuses to quote. */
+  /** r4: slot of the last saturated oracle ramp tick / bankruptcy (0 = none); for 150 slots after it the PropAMM refuses
+   *  to quote. v2 @ a603814 removed the field and the cooldown: 0. */
   lastRampSlot: bigint;
   imBps: bigint; mmBps: bigint; liqFeeBps: bigint; tradeFeeBps: bigint; maxMoveBps: bigint;
   maxInsDrawBps: bigint; maxOi: bigint; minMm: bigint;
@@ -98,6 +102,10 @@ export interface Market {
   /** v2 @ 1ec11db ONLY (the key is ABSENT on r4, whose parsed output is frozen by the golden fixture): the birth-frozen
    *  key that may sign core op 9 WithdrawInsurance; null = zero key (nobody can ever withdraw: donate-only market). */
   insuranceAuth?: PublicKey | null;
+  /** v2 @ a603814 ONLY (ABSENT on r4): the market's bad-debt buffer B_m (quote atoms); the birth-frozen key that may
+   *  sign op 25 WithdrawBuffer (null = zero key: donate-only); and three WRAPPING u64 flow counters — total fronted from
+   *  insurance, total repaid to it, total bad debt paid by the buffer. Compare counters with wrapSub64 only. */
+  buffer?: bigint; bufferAuth?: PublicKey | null; cumFronted?: bigint; cumRepaid?: bigint; cumBadDebtPaid?: bigint;
   /** 9b45ad1 built-in funding: packed cfg (0 = off), raw biased premium EWMA, and its signed E6 value (100 = 1 bps). */
   fundingCfg: bigint; premiumEwma: bigint; premiumE6: bigint;
   funding: { baseIntE6: number; deadbandE6: number; maxFund8hBps: number; decaySlots: number } | null;
@@ -111,11 +119,11 @@ export function parseMarket(b: Buffer): Market {
   const O = spec.mkt;
   const status = u8(b, O.status);
   return {
-    abi: spec.abi, deficitMode: u8(b, O.deficitMode),
+    abi: spec.abi, deficitMode: O.deficitMode === undefined ? 0 : u8(b, O.deficitMode),
     status, statusName: STATUS_NAMES[status] ?? `?${status}`, marketId: u64(b, O.marketId), dex: pk(b, O.dex),
     oracleAuth: pk(b, O.oracleAuth), marketAdmin: O.marketAdmin === undefined || isZeroKey(b, O.marketAdmin) ? null : pk(b, O.marketAdmin),
     markPrice: u64(b, O.markPrice), lastOracleSlot: u64(b, O.lastOracleSlot), windDownSlot: u64(b, O.windDownSlot),
-    exitWindow: u64(b, O.exitWindow), maxStaleness: u64(b, O.maxStaleness), warmupSlots: u64(b, O.lastRampSlot), lastRampSlot: u64(b, O.lastRampSlot),
+    exitWindow: u64(b, O.exitWindow), maxStaleness: u64(b, O.maxStaleness), warmupSlots: optU64(b, O.lastRampSlot), lastRampSlot: optU64(b, O.lastRampSlot),
     imBps: u64(b, O.imBps), mmBps: u64(b, O.mmBps), liqFeeBps: u64(b, O.liqFeeBps), tradeFeeBps: u64(b, O.tradeFeeBps),
     maxMoveBps: u64(b, O.maxMoveBps), maxInsDrawBps: optU64(b, O.maxInsDrawBps), maxOi: u64(b, O.maxOi), minMm: u64(b, O.minMm),
     realizedPool: u64(b, O.realizedPool), insurance: u64(b, O.insurance), insFronted: optU64(b, O.insFronted),
@@ -128,6 +136,9 @@ export function parseMarket(b: Buffer): Market {
     fundingCfg: u64(b, O.fundingCfg), premiumEwma: u64(b, O.premiumEwma), premiumE6: u64(b, O.premiumEwma) - PREM_ZERO,
     funding: fundingOf(u64(b, O.fundingCfg)),
     ...(O.insuranceAuth === undefined ? {} : { insuranceAuth: isZeroKey(b, O.insuranceAuth) ? null : pk(b, O.insuranceAuth) }),
+    ...(O.buffer === undefined || O.bufferAuth === undefined ? {} : {
+      buffer: u64(b, O.buffer), bufferAuth: isZeroKey(b, O.bufferAuth) ? null : pk(b, O.bufferAuth),
+      cumFronted: optU64(b, O.cumFronted), cumRepaid: optU64(b, O.cumRepaid), cumBadDebtPaid: optU64(b, O.cumBadDebtPaid) }),
   };
 }
 /** Signed K relative to K_ZERO. */
@@ -423,12 +434,12 @@ export interface OracleAmmQuoteInput {
   mode: number; takerIsLong: boolean; marketId: bigint; maxQty: bigint;
   /** Market.markPrice / Market.maxMoveBps as they will be when the trade lands. */
   markPrice: bigint; maxMoveBps: bigint;
-  /** Market is inside its ramp cooldown (lastRampSlot != 0 && slot - lastRampSlot <= 150) — or, up to ba9b7d8, has an
-   *  ADL haircut on either side (the core folded both into isRamping = 1). */
+  /** r4: market is inside its ramp cooldown (lastRampSlot != 0 && slot - lastRampSlot <= 150) — or has an ADL haircut on
+   *  either side (the r4 core folds both into isRamping = 1). IGNORED for a v2 @ a603814 ctx (no ramp cooldown there). */
   isRamping?: boolean;
-  /** v2 @ 1ec11db: the market has an ADL haircut on either side (adlLong or adlShort < ADL_ONE). The core then passes
-   *  isRamping = 3: increasing fills are refused like a ramp (600) AND a REDUCING fill in mode 4 (netted) is refused
-   *  (600) — only a mode-1 close may reduce the AMM. Ignored by the earlier revisions. */
+  /** v2 @ a603814: the market has an ADL haircut on either side (adlLong or adlShort < ADL_ONE). The core then passes
+   *  isRamping = 2: a REDUCING fill in mode 4 (netted) is refused (600) — only a mode-1 close may reduce the AMM.
+   *  INCREASING fills are NOT refused under ADL any more (1ec11db..d5d3ee7 sent 3 and refused them). Ignored on r4. */
   adlActive?: boolean;
   /** v2 @ 1ec11db: the LP portfolio's Dex (Portfolio.dex). When given and different from ctx.dex the quote fails 127. */
   lpDex?: PublicKey;
@@ -559,7 +570,9 @@ export function oracleAmmQuote(
   // 1ec11db: ctx pinned to one Dex; state persisted only on an authenticated fill; reducing fills are mode 1, or mode 4
   // without an ADL haircut (OracleAmmMatcher.lean:910, :1053, :1104)
   const r1ec = v2 && revNow === "1ec11db";
-  const rampOrAdl = !!q.isRamping || (r1ec && !!q.adlActive);
+  // a603814: the v2 core sends isRamping = 2 (ADL) or 0 and the matcher gates INCREASING fills on `paused` alone
+  // (OracleAmmMatcher.lean:945); r4 keeps its ramp / ADL refusal
+  const rampOrAdl = r1ec ? false : !!q.isRamping;
   if (r1ec && ctx.dex && q.lpDex && !ctx.dex.equals(q.lpDex)) throw new OracleAmmQuoteError(127, "LP portfolio is on another Dex than the ctx (dexMismatch)");
   const dec = e3 ? mulDivCeil : mulDiv;
   // e3e534d: LP-leg freshness (606), checked before any state is touched
@@ -856,9 +869,14 @@ export function checkDexInvariants(
   const problems: string[] = [];
   const need = (c: boolean, m: string) => { if (!c) problems.push(m); };
   need(dex.vaultBalance === vaultTokenBalance, `V ${dex.vaultBalance} != SPL ${vaultTokenBalance}`);
-  // r4: V = C + I + R + S + F;  v2 (S2 4-bucket split): V = C + I + R + F — there is no surplus bucket (parsed as 0)
-  const sum = dex.totalCapital + dex.totalInsurance + dex.totalResidual + dex.totalSurplus + dex.totalRewards;
-  need(sum === dex.vaultBalance, `${dex.abi === "v2" ? "C+I+R+F" : "C+I+R+S+Rew"} ${sum} != V ${dex.vaultBalance}`);
+  // r4: V = C + I + R + S + F;  v2 @ a603814: V = C + I + R + F + B — no surplus bucket (parsed as 0), B = Σ market buffers
+  const sum = dex.totalCapital + dex.totalInsurance + dex.totalResidual + dex.totalSurplus + dex.totalRewards + (dex.totalBuffer ?? 0n);
+  need(sum === dex.vaultBalance, `${dex.abi === "v2" ? "C+I+R+F+B" : "C+I+R+S+Rew"} ${sum} != V ${dex.vaultBalance}`);
+  if (dex.totalBuffer !== undefined) {
+    const sumBuf = markets.reduce((a, m) => a + (m.buffer ?? 0n), 0n);
+    need(sumBuf === dex.totalBuffer, `Σbuffer ${sumBuf} != B ${dex.totalBuffer}`);
+    for (const m of markets) { const p = frontCounterProblem(m); if (p) problems.push(`market ${m.marketId}: ${p}`); }
+  }
   for (const m of markets) need(m.abi === dex.abi, `market ${m.marketId}: abi ${m.abi} != dex abi ${dex.abi}`);
   const sumRew = markets.reduce((a, m) => a + m.rewardAccrued, 0n);
   need(sumRew === dex.totalRewards, `ΣrewardAccrued ${sumRew} != totalRewards ${dex.totalRewards}`);

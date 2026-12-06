@@ -55,12 +55,16 @@
  *                                 quote keepers. LIQ_RESERVE_FRAC=0.5 of the bucket is reserved for liquidations;
  *                                 liquidations that are bankrupt or fee-positive may overdraw up to LIQ_HARD_CAP_MULT=3
  *                                 x the budget per 24 h (an attacker cannot make us idle by burning the refresh budget).
- *    WINDDOWN_CLOSE=off|on        v2 @ d5d3ee7 only (single-leg wind-down). A manifest market in WINDDOWN is always reported
+ *    WINDDOWN_CLOSE=off|on        v2 only (single-leg wind-down, since d5d3ee7). A manifest market in WINDDOWN is always reported
  *                                 (ALARM + what is left to do). With `on` the keeper also FINISHES it once the exit window
  *                                 is over, all permissionless: op 13 ClearDeadLeg on every open leg (bankrupt legs first,
- *                                 then losers, then winners — the deficit is latched and the pot filled before any
- *                                 winner is paid), RefreshLeg on flat legs with pending PnL, then ResolveMarket.
- *                                 A v2 ACTIVE market with deficitMode != 0 is reported too: anyone can StartWindDown it.
+ *                                 then losers, then winners; at a603814 the order changes no payout: every winner
+ *                                 is escrowed until the market is flat), RefreshLeg on flat legs with pending PnL,
+ *                                 then ResolveMarket.
+ *    BUFFER_MIN_USD=0             v2 @ a603814: ALARM while a manifest market is ACTIVE and its bad-debt buffer is <= this
+ *                                 (default: an EMPTY buffer — the next bankruptcy then winds the market down in the
+ *                                 liquidation itself). A mode-0 liquidation whose bad debt would empty the buffer is
+ *                                 still sent (anyone can send it; waiting only grows the bad debt) and logged as such.
  *                                 MAX_WINDDOWN_PER_TICK=8 instructions (one per transaction).
  *    MIN_SOL=0.02 (low-balance ALARM)  PRIORITY_MICROLAMPORTS=0  CU_LIMIT=400000  SOL_USD=71 (display / profitability)
  *    EXCLUDE_PORTFOLIOS=a,b       never touched
@@ -208,6 +212,7 @@ async function main() {
   const windDownClose = (process.env.WINDDOWN_CLOSE ?? "off").toLowerCase();
   if (windDownClose !== "off" && windDownClose !== "on") throw new Error(`WINDDOWN_CLOSE must be off | on, got "${windDownClose}"`);
   const maxWindDown = envNum("MAX_WINDDOWN_PER_TICK", 8, 1, 64);
+  const bufferMin = BigInt(Math.round(envNum("BUFFER_MIN_USD", 0, 0, 1e9) * 1e6));
   const minSol = envNum("MIN_SOL", 0.02, 0, 1_000);
   const solUsd = envNum("SOL_USD", 71, 0.01, 1e6);
   const cuLimit = envNum("CU_LIMIT", 400_000, 50_000, 1_400_000);
@@ -428,7 +433,9 @@ async function main() {
         mode = 0; note = ` [takeover impossible: ${prob}; falling back to mode 0]`;
       }
     }
-    const predicted = `predicted rawClose ${e.liq.rawClose} liqFee $${U(e.liq.liqFee)} shortfall $${U(e.liq.settle.shortfall)} writtenOff $${U(e.liq.settle.writtenOff)} repaid $${U(e.liq.settle.repaid)}${mode === 0 ? ` adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter}` : " adl unchanged"}`;
+    // v2 @ a603814: the market's buffer pays min(shortfall, buffer); a charge that empties it ENDS the market in this instruction
+    const bufNote = e.liq.settle.bufferPaid === undefined ? "" : ` bufferPaid $${U(e.liq.settle.bufferPaid)}${e.liq.settle.windDownTriggered ? " -> buffer EMPTY: this liquidation puts the market into WINDDOWN" : ""}`;
+    const predicted = `predicted rawClose ${e.liq.rawClose} liqFee $${U(e.liq.liqFee)} shortfall $${U(e.liq.settle.shortfall)} writtenOff $${U(e.liq.settle.writtenOff)} repaid $${U(e.liq.settle.repaid)}${bufNote}${mode === 0 ? ` adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter}` : " adl unchanged"}`;
     const sibs = e.siblings.length ? `siblings ${e.siblings.map((s) => `${s.kind}:${sym(s.market)}`).join(",")}; ` : "";
     const plan = `LIQUIDATE mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${predicted}${note}`;
     if (!payer || !ata) { log(`DRY would ${plan} (not simulated: no key)`); return; }
@@ -487,7 +494,7 @@ async function main() {
     }
   }
 
-  /** v2 @ d5d3ee7: report (always) and, with WINDDOWN_CLOSE=on, finish a manifest market's wind-down. Returns true when it sent. */
+  /** v2: report (always) and, with WINDDOWN_CLOSE=on, finish a manifest market's wind-down. Returns true when it sent. */
   async function doWindDown(snap0: Snapshot): Promise<boolean> {
     let snap = snap0, sentAny = false, budget = maxWindDown;
     for (const t of targets) {
@@ -495,12 +502,12 @@ async function main() {
       for (let round = 0; round < 4 && !stopping; round++) {
         const m = snap.markets.get(mk)!;
         const cur = snap.slot + 1n;
-        if (abiSpec.caps.windDownOnDeficit && m.status === STATUS.ACTIVE && m.deficitMode !== 0)
-          sayOnce(`deficit:${t.symbol}`, `ALARM ${t.symbol} is ACTIVE with deficitMode ${m.deficitMode} (a bankruptcy left bad debt): ANYONE can StartWindDown it now, also with a fresh oracle; the market then stops for good`, 300_000);
+        if (abiSpec.caps.badDebt === "buffer" && m.status === STATUS.ACTIVE && (m.buffer ?? 0n) <= bufferMin)
+          sayOnce(`buffer:${t.symbol}`, `ALARM ${t.symbol} is ACTIVE with a bad-debt buffer of $${U(m.buffer ?? 0n)}${(m.buffer ?? 0n) === 0n ? " (EMPTY)" : ` (<= BUFFER_MIN_USD $${U(bufferMin)})`}: a bankruptcy whose bad debt reaches the buffer puts the market into WINDDOWN in the liquidation itself; the market then stops for good (anyone can refill it: op 24 DepositBuffer)`, 300_000, `${m.buffer ?? 0n}`);
         if (m.status !== STATUS.WINDDOWN) break;
         if (abiSpec.caps.windDown !== "singleLeg") { sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN (since slot ${m.windDownSlot ?? 0n}): this keeper does not finish an ${abiSpec.abi} wind-down (ForceClosePair pairs)`, 600_000); break; }
         const plan = planWindDown(m, snap.pfls, cur);
-        sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN since slot ${m.windDownSlot ?? 0n} (mark frozen at $${U(m.markPrice)}, deficitMode ${m.deficitMode}, oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort}): ${plan.detail}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send it"}`, 120_000, `${plan.phase}:${plan.closes.length}:${plan.realizes.length}`);
+        sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN since slot ${m.windDownSlot ?? 0n} (mark frozen at $${U(m.markPrice)}, buffer $${U(m.buffer ?? 0n)}, oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort}): ${plan.detail}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send it"}`, 120_000, `${plan.phase}:${plan.closes.length}:${plan.realizes.length}`);
         if (windDownClose !== "on" || plan.phase === "exitWindow" || plan.phase === "incomplete" || budget <= 0) break;
         const market = new PublicKey(mk);
         type Job = { what: string; ix: TransactionInstruction; predicted: string };
@@ -513,7 +520,7 @@ async function main() {
             const r = simWindDownCloseLeg(sm, sp, leg, cur);
             jobs.push({ what: `CLOSE ${t.symbol} ${sideName(c.side)} ${c.rawBasis} of ${c.portfolio} (unsettled PnL ${c.pnl < 0n ? "-" : ""}$${U(c.pnl < 0n ? -c.pnl : c.pnl)}${c.badDebt > 0n ? `, BANKRUPT by $${U(c.badDebt)}` : ""})`,
               ix: clearDeadLeg(P, { dex, market, portfolio: new PublicKey(c.portfolio) }),
-              predicted: r.ok ? `predicted: side oi -${r.oiClosed} -> oi ${sm.oiLong}/${sm.oiShort} raw ${sm.rawBasisLong}/${sm.rawBasisShort}, portfolio equity $${U(eq0)} -> $${U(sp.capital + sp.totalLockedMm)}, written off $${U(r.settle.shortfall)}, pending PnL $${U(leg.posPnl)}, deficitMode ${sm.deficitMode}` : `predicted FAILURE ${r.err}` });
+              predicted: r.ok ? `predicted: side oi -${r.oiClosed} -> oi ${sm.oiLong}/${sm.oiShort} raw ${sm.rawBasisLong}/${sm.rawBasisShort}, portfolio equity $${U(eq0)} -> $${U(sp.capital + sp.totalLockedMm)}, bad debt $${U(r.settle.shortfall)} (buffer pays $${U(r.settle.bufferPaid ?? 0n)}), pending PnL $${U(leg.posPnl)}` : `predicted FAILURE ${r.err}` });
           }
         } else if (plan.phase === "realize") {
           let rp = m.realizedPool, pp = m.totalPosPnl;   // each payout lowers both: the prediction follows the sending order
