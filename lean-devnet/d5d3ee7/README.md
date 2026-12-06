@@ -6,9 +6,17 @@ tables, builders and parser output are untouched (`tests/lean/fixtures/r4-golden
 
 ## Verdict
 
-**NOT READY as the blockers were stated: B1 is unchanged.** If B1 is accepted as designed — upstream now documents
-and proves it as an exit path (`README.md:36`, `:104`; `Liveness.op14_startWindDown_deficitMode_succeeds`) — nothing
-found here blocks the deploy. That is the same position as at a29033c; d5d3ee7 adds no new blocker and removes none.
+**NOT READY as the blockers were stated: B1 is unchanged.** Two items need a decision before a deploy:
+
+1. **B1** — upstream documents and proves it as an exit path (`README.md:36`, `:104`;
+   `Liveness.op14_startWindDown_deficitMode_succeeds`). Accept as designed, or not.
+2. **Payout order in a wind-down without a latched deficit** (finding 1 below, measured on devnet in section 11): the
+   sender of the permissionless closes decided that one winner got 100% and the other 88%. Upstream's README says
+   "no winner can jump the queue". On mainnet it needs an oracle older than `maxStaleness` (9,000 slots, ~1 h) and a
+   position that is bankrupt at the frozen mark and was never liquidated.
+
+If both are accepted, nothing else found here blocks the deploy. Wind-down termination, the part d5d3ee7 changed,
+worked on every pre-state tried.
 
 | item | verdict | source (d5d3ee7 `Percolator/Program.lean`) | devnet |
 |---|---|---|---|
@@ -43,8 +51,9 @@ Upstream's new README section ("How a bankruptcy is handled") describes the orde
 
 1. A **losing** leg pays, in this order: its own unpaid profit on this market, the portfolio's free capital, **this
    leg's** locked margin (`settleFirewallLoss :634-655`). Margin locked on the portfolio's other markets is not
-   touched. What it pays goes to `insFronted` first (the insurance front is repaid before anything else), the rest
-   to the market's pot `R_m` (`creditMarketFromLoser :502-512`).
+   touched (devnet, section 11). What it pays goes to `insFronted` first (the insurance front is repaid before
+   anything else), the rest to the market's pot `R_m` (`creditMarketFromLoser :502-512`; read from source — no Op 13
+   on devnet settled a loss on a market with an outstanding front).
 2. What the loser cannot pay is **written off** and latches `deficitMode = 1` (`writeOffShortfall :602-606`). There
    is no liquidation and no liquidation fee in WINDDOWN (`Liquidate` -> 101).
 3. A **winning** leg's gain is added to `P+` and then (`realizeWinnerPnl :544-594`):
@@ -52,7 +61,8 @@ Upstream's new README section ("How a bankruptcy is handled") describes the orde
      paid inside its own Op 13). Once the market is empty a permissionless `RefreshLeg` pays
      `floor(gain x min(R_m, P+) / P+)` — every winner the same fraction.
    - `deficitMode == 0` and `R_m >= P+`: paid 1:1 at once.
-   - otherwise pending. **Insurance fronts nothing in WINDDOWN** (fronting needs an ACTIVE market).
+   - otherwise pending. **Insurance fronts nothing in WINDDOWN** (fronting needs an ACTIVE market, `:578`; read from
+     source — the wind-down markets with a winner to pay had no insurance).
 4. `ResolveMarket` (oi, raw basis, active legs all 0): an unpaid front is zeroed — the insurance LPs' loss; what is
    in `I_m` is not touched (devnet: FRT $2.02, XB $1.6117 written off, insurance unchanged). Winners who never
    refreshed claim `gain x resolvedNum / resolvedDen`.
@@ -64,7 +74,8 @@ Insurance is never drawn to cover bad debt, at wind-down or at resolve; its loss
 - `/home/ubuntu/build-tree/d5d3ee7/percolator-lean` (fresh clone at d5d3ee7) with sibling `lean-svm` **2d4ad2f**
   (fresh clone; the revision `INVARIANTS.md` names four times), `build/noop.so` built with lean-svm's own build step.
   No source was modified.
-- **The proof build fails against lean-svm 2d4ad2f**: `scripts/build-and-test.sh` exits 1 in step 1 with five
+- **The proof build fails against lean-svm 2d4ad2f**: `scripts/build-and-test.sh` exits 1 (`EXIT=1` after 11m39s,
+  `build-tree/d5d3ee7/build-percolator.log`) in step 1 with five
   `Unknown identifier` errors in `Percolator/Verify/Liveness.lean` (`singleLegClose_cap_le_oi` :4841 :4874,
   `singleLegClose_oi_le_raw` :4893, `singleLegClose_last_leg_zeroes` :4897,
   `LeanSVM.Verify.activeLegs_winddown_bounded_termination` :5851). Those lemmas are in lean-svm **f0de151**
@@ -191,7 +202,8 @@ The stranger closed the four legs in the order LA, W1, X, W2:
 
 So **W1 received 100% of its gain and W2 88%: the order of the permissionless closes decided who took the bad
 debt.** The same pre-state closed bankrupt-leg-first (the order `planWindDown` gives our keeper) pays W1 and W2
-$7.99 each. See finding 1 below. Afterwards X can withdraw nothing (equity $3.00 vs IM $5.00 of its XL leg; the
+$7.99 each — that figure is the client's simulation of the other order on the same pre-state, not a second chain
+run (the simulation of the order that was sent matched the chain to the atom). See finding 1 below. Afterwards X can withdraw nothing (equity $3.00 vs IM $5.00 of its XL leg; the
 smoke's withdraw simulation there was not meaningful — it named an unfunded fee payer); XW was resolved by the
 stranger, X closed its XL leg, all five portfolios withdrew: in $101.50, out $101.44, the difference the trade
 fees in the two reward pots.
@@ -209,6 +221,11 @@ stranded amounts as at a29033c.
 - The regression markets use `exitWindow` 40 (mainnet: 10) so that "Op 13 inside the exit window" can be measured.
 - FCS was emptied by the keeper instead of a hand-written sequence; FCP and FCD by explicit stranger transactions.
 - The first smoke pass has one failed check (the script's market list, above); `2b-…` is the resumed pass.
+- `3d-liquidator-keeper-winddown.txt` was written by the keeper before a fix to its log line: the second REALIZE
+  line says "predicted: paid $10.653333" where the chain paid $10.653334 (the smoke's own prediction, $35.633334
+  equity, was exact). The committed keeper carries the pot forward between payouts; that corrected line has not
+  been run on chain. `7-r4-…` was re-run with the committed keeper.
+- X's "cannot withdraw" after its close (section 11) is the client's prediction only.
 - B1 "plus B1": measured on FCP / FCS / FCD and XB (deficit path). XW is the stale-oracle path, where B1 does not
   apply.
 
@@ -219,18 +236,21 @@ New at d5d3ee7:
 1. **In a wind-down without a latched deficit, the sender of the Op 13 transactions decides which winner takes the
    bad debt** (devnet XW: W1 $8.50 of $8.50, W2 $7.48 of $8.50; bankrupt-first order: $7.99 each). It needs a
    position that is bankrupt at the frozen mark and was not liquidated before the wind-down — the normal state
-   after an oracle death, since `Liquidate` needs a fresh oracle and is 101 in WINDDOWN. A winner can send: Op 13
-   on the solvent losers, Op 13 on itself (paid 1:1, `realizeWinnerPnl :564-571`), and leave the bankrupt leg to
-   the others. Upstream's "no winner can jump the queue" (`README.md:36`) holds only from the moment `deficitMode`
-   is latched. The mechanism is older than d5d3ee7 (at a29033c one ForceClosePair on the right pair plus a
-   RefreshLeg did the same; on an ACTIVE market a RefreshLeg before the liquidation does); Op 13 makes the order a
-   free choice of one sender. It does not arise on the B1 path (deficit already latched). Our keeper closes
-   bankrupt legs first, which only helps when it is first.
+   after an oracle death, since `Liquidate` needs a fresh oracle and is 101 in WINDDOWN (measured). On mainnet
+   parameters: oracle age above 9,000 slots. A winner can send: Op 13 on the solvent losers, Op 13 on itself (paid
+   1:1, `realizeWinnerPnl :564-571`), and leave the bankrupt leg to the others. Upstream's "no winner can jump the
+   queue" (`README.md:36`) holds only from the moment `deficitMode` is latched. It does not arise on the B1 path
+   (deficit already latched). Read from source, not measured: the same settlement code ran at a29033c (one
+   ForceClosePair on the right pair plus a RefreshLeg) and runs on an ACTIVE market (a winner's RefreshLeg before
+   the liquidation), so the mechanism is probably older than d5d3ee7; Op 13 makes the order a free choice of one
+   sender. Our keeper closes bankrupt legs first, which helps only if it is running with `WINDDOWN_CLOSE=on`
+   before the exit window ends and its transactions land first.
 2. **d5d3ee7 does not build against the lean-svm revision its docs pin** (2d4ad2f; needs f0de151). ELF hashes are
    not affected.
 3. **Termination rests on `sum(leg rawBasis) == side rawBasis`**: only the leg that holds the whole remaining side
    takes the side's last open interest. Upstream lists that chain invariant as "next" (`README.md:107`). The smoke
-   asserted it on 4 pre-states (after opens, a mode-0 ADL, a mode-1 takeover); the client's exhaustive test covers
+   asserted it on 4 pre-states (FCP / FCS / FCD after a mode-0 ADL, XW after plain opens; not after a mode-1
+   takeover or a partial close); the client's exhaustive test covers
    every closing order of up to 4 legs on small states (43,264 orders) and shows what happens if it were ever
    false (`windDownPlanV2` leaves oi 1, nothing can close it).
 4. Op 13 on a leg whose side oi is 0 now waits for the exit window in WINDDOWN (117); a29033c cleared it at once.
@@ -298,4 +318,9 @@ program ids:
 
 Operating rules, unchanged: never burn our shares or deposit while `insFronted > 0`. With B1 open: the liquidator
 and the oi monitor now alarm on `deficitMode != 0` on BTC / ETH — a non-zero value means anyone can end that market.
-If a market does wind down, start the liquidator with `WINDDOWN_CLOSE=on` so bankrupt legs are closed first.
+
+To decide before the deploy: `WINDDOWN_CLOSE` is **off** by default. The mainnet exit window is 10 slots (~4 s), so
+turning it on after a wind-down has started is too late to be the first closer; the bankrupt-first order only has a
+chance if the liquidator runs with `WINDDOWN_CLOSE=on` from the start. With it on, the keeper closes every open leg
+of a wound-down BTC / ETH market (our prize portfolios' legs included) at the frozen mark as soon as the window
+ends — which anyone else can do as well.
