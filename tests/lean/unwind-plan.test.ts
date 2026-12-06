@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   windDownTiming, slotsToSeconds, pendingLegPnl, notionalAtMark, planOwnCloses, residualKeep, withdrawable, forceClosePairE3, clearDeadLegE3,
-  planWindDownE3, marketPhase, expectedPortfolioProceeds, receiptPayout,
+  planWindDownE3, marketPhase, expectedPortfolioProceeds, receiptPayout, lpExitKeep,
 } from "../../src/lean/unwind-plan.js";
 import type { AdlMarketState } from "../../src/lean/adl-heal.js";
 
@@ -97,6 +97,18 @@ test("residualKeep / withdrawable: a long that faces third parties keeps >= its 
   assert.equal(withdrawable(100n, 50n, 20n), 100n);       // capped at free capital
   assert.equal(withdrawable(100n, 50n, 150n), 0n);
   assert.equal(withdrawable(100n, 50n, 999n), 0n);
+});
+
+test("lpExitKeep: the LP equity under which the OracleAmm rejects a hunter's exit with 603 (util cap = equity * maxUtil / n)", () => {
+  // live ctx: maxUtilBps 20000 over 2 markets -> cap == equity. 2831 third-party shorts at $46,081.71 = $130.457332
+  const notional = notionalAtMark(2831n, 46_081_713_524n);
+  assert.equal(notional, 130_457_331n);
+  assert.equal(lpExitKeep(notional, 2n, 20_000n), 130_457_331n);
+  assert.equal(lpExitKeep(notional, 2n, 20_000n, 11_000n), 143_503_065n);
+  assert.equal(lpExitKeep(notional, 1n, 20_000n), 65_228_666n);   // one market: twice the room
+  assert.equal(lpExitKeep(notional, 2n, 5_000n), 521_829_324n);
+  assert.equal(lpExitKeep(0n, 2n, 20_000n), 0n);
+  assert.equal(lpExitKeep(notional, 2n, 0n), 0n);                 // no utilisation cap configured
 });
 
 test("forceClosePairE3 at ADL_ONE closes min(longRaw, shortRaw); errors mirror the program", () => {

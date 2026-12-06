@@ -13,8 +13,12 @@
  *  P1  no keeper stop needed
  *      - WithdrawInsurance of OUR receipts on both markets (burn only our shares). On a market with open interest the
  *        program wants insFronted == 0, adl == ADL_ONE on both sides and the 160-slot deposit cooldown (118 otherwise).
- *      - WithdrawCollateral of every flat portfolio of ours (the vault portfolio; the LP keeps LP_KEEP_USD while a
- *        market it quotes is still ACTIVE, so the vault keeps quoting an exit for the hunters).
+ *        A market's closes below are NOT sent while our receipt on it still holds shares (a dust-ADL pin is healed
+ *        with our own legs: scripts/lean-mainnet-r5-fronting.ts --only=migrate, src/lean/adl-heal.ts).
+ *      - WithdrawCollateral of every flat portfolio of ours (the vault portfolio). The matcher-bound LP keeps, while a
+ *        market it quotes is ACTIVE, max(LP_KEEP_USD, the equity under which the OracleAmm would reject a hunter's
+ *        exit with 603): third-party open interest notional x nMarkets x 1e4 / maxUtilBps x KEEP_NOTIONAL_BPS.
+ *        LP_EXIT_COVER=0 drops that cover (then only LP_KEEP_USD stays and most hunters have NO exit until P2).
  *      - `Trade mode=1` closes between OUR long and OUR short legs (both owners sign). Whatever part of our legs is the
  *        counterparty of THIRD-PARTY legs cannot be closed without their signature: it stays open until the wind-down.
  *      - WithdrawCollateral of the legged portfolios down to max(RESIDUAL_IM_MULT x IM, KEEP_NOTIONAL_BPS of the
@@ -36,7 +40,9 @@
  *
  *  Env: SOLANA_RPC_URL, LEAN_MANIFEST (lean-mainnet-r4.json), FUNDER_KEYPAIR (~/.config/solana/id.json; --live only),
  *       ORACLE_KEYPAIR (~/.config/solana/lean-mainnet-r4-oracle.json; --live p3 only, optional),
- *       RESIDUAL_IM_MULT (3), KEEP_NOTIONAL_BPS (11000), LP_KEEP_USD (25; 0 = drain the LP in P1), CONFIRM_MAINNET=yes. */
+ *       RESIDUAL_IM_MULT (3), KEEP_NOTIONAL_BPS (11000), LP_KEEP_USD (25), LP_EXIT_COVER (1; 0 = keep only LP_KEEP_USD),
+ *       OUR_EXTRA_OWNERS ("name=pubkey[=keypairPath],..." — further keys of ours that the manifest does not name, e.g.
+ *       the liquidator / reward bidder; the keypair path is opened with --live only), CONFIRM_MAINNET=yes. */
 import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction } from "@solana/spl-token";
 import * as fs from "fs";
@@ -45,7 +51,7 @@ import * as path from "path";
 import {
   assertMainnet, manifestCluster, ADL_ONE, SIDE, TRADE_MODE, STATUS, openLegs, parseDex, parseMarket, parsePortfolio, snapshotDex, discoverBidReceipts, leanErrorName,
   withdrawCollateral, withdrawInsurance, refreshLeg, trade, closeAccount, clearDeadLeg, forceClosePair, startWindDown, resolveMarket, claimResolved, sweepSurplus,
-  withLegRefresh, insWithdrawReadyAt, maskSecrets,
+  withLegRefresh, insWithdrawReadyAt, maskSecrets, parseOracleAmmCtx, oracleAmmSlotFor, oracleAmmTradeFresh, lpExitKeep, IX,
   windDownTiming, slotsToSeconds, pendingLegPnl, notionalAtMark, planOwnCloses, residualKeep, withdrawable, planWindDownE3, marketPhase, receiptPayout,
   type Market, type Portfolio, type InsReceipt, type VaultAccounts, type PlanLeg, type AdlMarketState,
 } from "../src/lean/index.js";
@@ -68,6 +74,7 @@ const P = new PublicKey(M.percolator), DEX = new PublicKey(M.dex), MINT = new Pu
 const V: VaultAccounts = { dex: DEX, mint: MINT, vault: deriveDexVault(P, DEX)[0] };
 const AMM = new PublicKey(M.ammVault?.matcherProgram ?? M.oracleAmmMatcher);
 const IM_MULT = BigInt(env("RESIDUAL_IM_MULT", "3")), KEEP_NOTIONAL_BPS = BigInt(env("KEEP_NOTIONAL_BPS", "11000")), LP_KEEP = parseUsd(env("LP_KEEP_USD", "25"));
+const LP_EXIT_COVER = env("LP_EXIT_COVER", "1") !== "0";
 if (KEEP_NOTIONAL_BPS < 10_000n) throw new Error("KEEP_NOTIONAL_BPS < 10000 would leave a leg that faces third parties able to go bankrupt");
 const SYMS: Record<string, string> = Object.fromEntries(Object.entries(M.markets ?? {}).map(([s, v]: [string, any]) => [v.market, s]));
 const sym = (mk: PublicKey | string) => SYMS[String(mk)] ?? `${String(mk).slice(0, 6)}…`;
@@ -103,6 +110,13 @@ async function identify() {
     let kp: Keypair | null = null;
     if (LIVE && fs.existsSync(f)) { kp = loadKp(f); if (kp.publicKey.toBase58() !== ORACLE_KEY) kp = null; }
     ours.set(ORACLE_KEY, { name: "oracle key", kp });
+  }
+  for (const item of env("OUR_EXTRA_OWNERS", "").split(",").map((x) => x.trim()).filter(Boolean)) {
+    const [name, pk, file] = item.split("=");
+    const key = new PublicKey(pk).toBase58();
+    let kp: Keypair | null = null;
+    if (LIVE && file && fs.existsSync(file)) { kp = loadKp(file); if (kp.publicKey.toBase58() !== key) throw new Error(`OUR_EXTRA_OWNERS ${name}: ${file} is not the keypair of ${key}`); }
+    if (!ours.has(key)) ours.set(key, { name, kp });
   }
 }
 const signerOf = (k: PublicKey): Keypair => {
@@ -253,19 +267,37 @@ async function p1(s0: State): Promise<P1Result> {
   const wallet0 = (await tokenBalance(fTok)) ?? 0n;
   const mkAta = (await conn.getAccountInfo(fTok, "confirmed")) ? [] : [createAssociatedTokenAccountIdempotentInstruction(OWNER, fTok, OWNER, MINT)];
 
+  // ---- what a matcher-bound LP of ours keeps while a market it quotes is ACTIVE: the hunters' exit through the vault
+  const lpKeep = new Map<string, bigint>(), lpCtx = new Map<string, ReturnType<typeof parseOracleAmmCtx>>();
+  for (const row of s.portfolios.filter((x) => x.ours && !x.p.matcherCtx.equals(PublicKey.default))) {
+    let keep = s.markets.some((x) => x.m.status === STATUS.ACTIVE) ? LP_KEEP : 0n;
+    const ci = await conn.getAccountInfo(row.p.matcherCtx, "confirmed");
+    try {
+      const ctx = parseOracleAmmCtx(Buffer.from(ci!.data)); lpCtx.set(row.key.toBase58(), ctx);
+      let third = 0n;
+      for (const mk of s.markets.filter((x) => x.m.status === STATUS.ACTIVE && ctx.allowedMarkets.includes(x.m.marketId))) {
+        const sumN = (side: number) => legsOn(s, mk.key, side, (r) => !r.ours).reduce((a, x) => a + notionalAtMark(x.raw, mk.m.markPrice), 0n);
+        const a = sumN(SIDE.LONG), b = sumN(SIDE.SHORT); third += a > b ? a : b;
+      }
+      const cover = LP_EXIT_COVER ? lpExitKeep(third, BigInt(ctx.allowedMarkets.length), ctx.maxUtilBps, KEEP_NOTIONAL_BPS) : 0n;
+      if (cover > keep) keep = cover;
+      console.log(`  ${row.name} ${short(row.key)}: bound to OracleAmm ctx ${short(row.p.matcherCtx)} (maxUtilBps ${ctx.maxUtilBps} over ${ctx.allowedMarkets.length} markets); third-party open interest it can be asked to take over: $${U(third)} -> keeps $${U(keep)} while a market is ACTIVE${LP_EXIT_COVER ? "" : " (LP_EXIT_COVER=0: hunters larger than that have NO exit through the vault until the wind-down)"}`);
+    } catch { ck.note(`${row.name} ${short(row.key)}: matcher ctx ${short(row.p.matcherCtx)} is not a readable OracleAmm ctx — keeps LP_KEEP_USD only`); }
+    lpKeep.set(row.key.toBase58(), keep);
+  }
+  const insuranceOut = new Set<string>();
   // ---- A + B: independent of every leg: our insurance receipts, then every FLAT portfolio of ours
-  const ab: { label: string; ixs: TransactionInstruction[]; signer: PublicKey; expect: bigint }[] = [];
+  const ab: { label: string; ixs: TransactionInstruction[]; signer: PublicKey; expect: bigint; receipt?: PublicKey }[] = [];
   for (const r of s.receipts.filter((x) => x.ours && x.r.shares > 0n)) {
     const mk = mktOf(s, r.r.market)!, m = mk.m, pay = receiptPayout(r.r.shares, m.insurance, m.totalInsShares);
     const rdy = insWithdrawReadyAt(r.r, s.slot), healthy = m.adlLong === ADL_ONE && m.adlShort === ADL_ONE;
     const gate = isEmpty(m) ? "market empty: no gate" : `fronted ${m.insFronted} / adl ${healthy ? "ONE" : "HAIRCUT"} / cooldown ${rdy.ready ? "over" : `${rdy.slotsLeft} slots left`}`;
     if (!ck.ok(m.status !== STATUS.TOMBSTONED && (isEmpty(m) || (m.insFronted === 0n && healthy && rdy.ready)), `${mk.sym}: our receipt ${short(r.key)} is withdrawable now (${gate}) — burn ${r.r.shares} of ${m.totalInsShares} shares -> $${U(pay)}${m.totalInsShares > r.r.shares ? `; the other ${m.totalInsShares - r.r.shares} shares ($${U(m.insurance - pay)}) are THIRD-PARTY and stay` : ""}`)) continue;
     if (!signable(r.r.owner)) { ck.note(`${mk.sym}: receipt ${short(r.key)} is owned by ${ours.get(r.r.owner.toBase58())?.name} whose key is not loaded — skipped`); continue; }
-    ab.push({ label: `p1.withdraw-insurance.${mk.sym}`, ixs: [withdrawInsurance(P, V, { market: mk.key, receipt: r.key, lp: r.r.owner, destToken: fTok, burnShares: r.r.shares })], signer: r.r.owner, expect: pay });
+    ab.push({ label: `p1.withdraw-insurance.${mk.sym}`, ixs: [withdrawInsurance(P, V, { market: mk.key, receipt: r.key, lp: r.r.owner, destToken: fTok, burnShares: r.r.shares })], signer: r.r.owner, expect: pay, receipt: r.key });
   }
-  const lpQuotesLive = (row: PRow) => !row.p.matcherCtx.equals(PublicKey.default) && s.markets.some((x) => x.m.status === STATUS.ACTIVE);
   for (const row of s.portfolios.filter((x) => x.ours && !openLegs(x.p).length)) {
-    const keep = lpQuotesLive(row) ? LP_KEEP : 0n, amount = withdrawable(row.p.capital, row.p.totalLockedMm, keep);
+    const keep = lpKeep.get(row.key.toBase58()) ?? 0n, amount = withdrawable(row.p.capital, row.p.totalLockedMm, keep);
     if (amount === 0n) continue;
     if (!signable(row.p.owner)) { ck.note(`${row.name}: owner key (${ours.get(row.p.owner.toBase58())?.name}) not loaded — $${U(amount)} skipped`); continue; }
     ab.push({ label: `p1.withdraw.${row.name.replace(/\W+/g, "-")}`, ixs: [...realizeIxs(s, row), withdrawCollateral(P, V, { portfolio: row.key, owner: row.p.owner, destToken: fTok, amount })], signer: row.p.owner, expect: amount });
@@ -280,6 +312,7 @@ async function p1(s0: State): Promise<P1Result> {
       const signers = [...new Map(ab.map((x) => [x.signer.toBase58(), x.signer])).values()];
       if (await send("p1.insurance+flat", ixs, signers)) { recovered += want; s = await load(); }
     } else if (sim.ok) recovered += got;
+    if (sim.ok && !LIVE) for (const x of ab) if (x.receipt) insuranceOut.add(x.receipt.toBase58());
   } else console.log("  nothing left to withdraw from receipts / flat portfolios");
 
   // ---- C: closes between OUR long and OUR short legs, market by market
@@ -291,6 +324,9 @@ async function p1(s0: State): Promise<P1Result> {
     const tL = legsOn(s, mk.key, SIDE.LONG, (r) => !r.ours), tS = legsOn(s, mk.key, SIDE.SHORT, (r) => !r.ours);
     const sum = (xs: PlanLeg[]) => xs.reduce((a, x) => a + x.raw, 0n);
     if (!L.length && !S.length) { if (tL.length || tS.length) console.log(`  ${mk.sym}: we hold no leg; third-party longs ${sum(tL)} / shorts ${sum(tS)}`); continue; }
+    // never close our own legs while our insurance on this market is still inside: a dust-ADL pin (118) is healed WITH them
+    const pinned = s.receipts.filter((r) => r.ours && r.r.shares > 0n && r.r.market.equals(mk.key) && !insuranceOut.has(r.key.toBase58()));
+    if (pinned.length && L.length && S.length) { ck.note(`${mk.sym}: our insurance receipt ${pinned.map((r) => short(r.key)).join(", ")} still holds shares — our own legs are NOT closed (they are what heals a dust-ADL pin: scripts/lean-mainnet-r5-fronting.ts --only=migrate); re-run P1 once it is out`); continue; }
     const plan = planOwnCloses(adlOf(mk.m), L, S);
     console.log(`  ${mk.sym}: our longs ${sum(L)} [${L.map((x) => `${x.row.name} ${x.raw}`).join(", ") || "-"}], our shorts ${sum(S)} [${S.map((x) => `${x.row.name} ${x.raw}`).join(", ") || "-"}]; third-party longs ${sum(tL)} (${tL.length} legs), shorts ${sum(tS)} (${tS.length} legs)`);
     for (const c of plan.closes) {
@@ -329,11 +365,11 @@ async function p1(s0: State): Promise<P1Result> {
     for (const r of legged) {
       const p = postState.get(r.key.toBase58())!;
       const res = openLegs(p).map((l) => ({ side: l.side === SIDE.LONG ? "long" as const : "short" as const, raw: l.rawBasis, market: l.market }));
-      const floor = !p.matcherCtx.equals(PublicKey.default) && [...postMarkets.values()].some((m) => m.status === STATUS.ACTIVE) ? LP_KEEP : 0n;
+      const floor = lpKeep.get(r.key.toBase58()) ?? 0n;
       const keep = residualKeep({ legs: res, mark: (l) => postMarkets.get((l as typeof res[number]).market.toBase58())!.markPrice, totalIm: p.totalIm, imMult: IM_MULT, notionalBps: KEEP_NOTIONAL_BPS, floor });
       const amount = withdrawable(p.capital, p.totalLockedMm, keep);
       const notional = res.reduce((a, l) => a + notionalAtMark(l.raw, postMarkets.get(l.market.toBase58())!.markPrice), 0n);
-      console.log(`  ${r.name} ${short(r.key)} after the closes: capital $${U(p.capital)} + locked $${U(p.totalLockedMm)}, legs [${legsStr(p)}] (notional $${U(notional)}, IM $${U(p.totalIm)}) -> keep $${U(keep)}${res.length ? ` (max of ${IM_MULT} x IM and ${Number(KEEP_NOTIONAL_BPS) / 100}% of the notional that faces third parties)` : floor ? " (LP_KEEP_USD: the vault keeps quoting an exit)" : ""}, withdraw $${U(amount)}`);
+      console.log(`  ${r.name} ${short(r.key)} after the closes: capital $${U(p.capital)} + locked $${U(p.totalLockedMm)}, legs [${legsStr(p)}] (notional $${U(notional)}, IM $${U(p.totalIm)}) -> keep $${U(keep)}${res.length ? ` (max of ${IM_MULT} x IM and ${Number(KEEP_NOTIONAL_BPS) / 100}% of the notional that faces third parties)` : floor ? " (the vault keeps quoting the hunters' exit)" : ""}, withdraw $${U(amount)}`);
       if (amount === 0n) continue;
       wd.push(withdrawCollateral(P, V, { portfolio: r.key, owner: r.p.owner, destToken: fTok, amount })); wdSigners.set(r.p.owner.toBase58(), r.p.owner); want += amount;
     }
@@ -350,6 +386,19 @@ async function p1(s0: State): Promise<P1Result> {
         ck.ok(sim2.ok && got === want && sim2.conserved === true, `P1 tx 2+3 as ONE transaction [refresh legs, ${closeIxs.length} close(s), ${wd.length} WithdrawCollateral] simulates ${sim2.name} (${sim2.cu} CU, ${sim2.bytes} B): wallet +$${U(got)} (planned $${U(want)}), conservation on the post-state ${sim2.conserved ? "holds" : "FAILS"}`);
         if (sim2.ok) {
           recovered += got;
+          // the hunters' exit AFTER P1: the largest third-party leg closes through the vault in the SAME simulated transaction
+          for (const lpRow of legged.filter((r) => lpCtx.has(r.key.toBase58()))) {
+            const ctx = lpCtx.get(lpRow.key.toBase58())!;
+            const cands = s.markets.filter((x) => x.m.status === STATUS.ACTIVE && ctx.allowedMarkets.includes(x.m.marketId)).flatMap((mk) => [SIDE.LONG, SIDE.SHORT].flatMap((sd) => legsOn(s, mk.key, sd, (r) => !r.ours).map((x) => ({ ...x, mk, side: sd })))).sort((a, b) => (b.raw > a.raw ? 1 : -1));
+            for (const c of cands.slice(0, 2)) {
+              const cap = oracleAmmSlotFor(ctx, c.mk.m.marketId)?.maxFillQty ?? c.raw, qty = c.raw < cap ? c.raw : cap;
+              const tr = await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: c.row.key, taker: c.row.p.owner, lpPortfolio: lpRow.key, matcherProgram: AMM, matcherCtx: lpRow.p.matcherCtx, leg: { market: c.mk.key, mode: TRADE_MODE.NETTED, takerIsLong: c.side === SIDE.SHORT, maxQty: qty, limitPrice: 0n } });
+              const dup = (ix: TransactionInstruction) => ix.programId.equals(P) && ix.data[0] === IX.RefreshLeg && ixs.some((o) => o.programId.equals(P) && o.data[0] === IX.RefreshLeg && o.keys[1].pubkey.equals(ix.keys[1].pubkey) && o.keys[2].pubkey.equals(ix.keys[2].pubkey));
+              const sim3 = await simulate([...ixs, ...tr.filter((ix) => !dup(ix))], [lpRow.key, c.row.key]);
+              const hp = sim3.ok ? postPfl(sim3, c.row.key) : null, lp2 = sim3.ok ? postPfl(sim3, lpRow.key) : null;
+              (LP_EXIT_COVER ? (m: string) => { ck.ok(sim3.ok && sim3.conserved === true, m); } : (m: string) => ck.note(m))(`after P1 the vault ${sim3.ok ? "still gives" : "does NOT give"} hunter ${short(c.row.key)} (${c.side === SIDE.LONG ? "long" : "short"} ${c.raw}@${c.mk.sym}) an exit: [P1 tx 2+3, its TradeWithMatcher for ${qty} (the ctx's maxFillQty is ${cap})] simulates ${sim3.name}${hp && lp2 ? ` — hunter left [${legsStr(hp)}], LP takes over [${legsStr(lp2)}] with $${U(lp2.capital + lp2.totalLockedMm)}` : ""}${sim3.code === 603 ? " — the LP keeps too little: this hunter has no exit through the vault until the wind-down" : ""}`);
+            }
+          }
           // carry the simulated post-P1 state forward so that P2 / P3 are planned on what P1 leaves behind
           s = { ...s, portfolios: s.portfolios.map((r) => { const p = postPfl(sim2, r.key); return p ? { ...r, p } : r; }), markets: s.markets.map((x) => { const m = postMkt(sim2, x.key); return m ? { ...x, m } : x; }) };
         }
@@ -474,7 +523,7 @@ async function p3(s0: State, viaDry: boolean): Promise<State> {
     if (!signable(row.p.owner)) { ck.note(`${row.name} ${short(row.key)}: owner key (${ours.get(row.p.owner.toBase58())?.name}) not loaded — left as is (capital $${U(row.p.capital)})`); continue; }
     if (openLegs(row.p).length) { ck.note(`${row.name} ${short(row.key)}: still holds [${legsStr(row.p)}] against third parties — drained and closed after P2 (expected $${U(expectedOf(live, row))})`); continue; }
     const bound = !row.p.matcherCtx.equals(PublicKey.default);
-    if (bound && !allResolved && LP_KEEP > 0n) { ck.note(`${row.name} ${short(row.key)}: matcher-bound and a market is not resolved yet — keeps LP_KEEP_USD until P2 is done`); continue; }
+    if (bound && !allResolved && (LP_KEEP > 0n || LP_EXIT_COVER)) { ck.note(`${row.name} ${short(row.key)}: matcher-bound and a market is not resolved yet — keeps its exit cover ($${U(row.p.capital + row.p.totalLockedMm)}) until P2 is done`); continue; }
     const pre = realizeIxs(live, row);
     // the capital after realizing flat-leg posPnl is only known on chain: simulate the realize step to size the withdrawal
     let cap = row.p.capital;

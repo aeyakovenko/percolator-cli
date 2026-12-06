@@ -99,6 +99,14 @@ export function residualKeep(a: { legs: ResidualLeg[]; mark: (leg: ResidualLeg) 
   const notional = open.reduce((s, l) => s + notionalAtMark(l.raw, a.mark(l)), 0n);
   return max(max(a.imMult * a.totalIm, ceilDiv(notional * a.notionalBps, BPS)), floor);
 }
+/** Equity an OracleAmm LP must keep so that the vault can still TAKE OVER `thirdPartyNotional` of third-party open
+ *  interest (a hunter closing through the matcher hands its position to the LP): the matcher rejects a fill with 603
+ *  when ceil(postInv * price / 1e6) > equity * maxUtilBps / 1e4 / nMarkets (parsers.ts oracleAmmQuote), so
+ *  equity >= notional * nMarkets * 1e4 / maxUtilBps, times `bufferBps` for price drift. maxUtilBps 0 = no cap (0). */
+export function lpExitKeep(thirdPartyNotional: bigint, nMarkets: bigint, maxUtilBps: bigint, bufferBps: bigint = BPS): bigint {
+  if (thirdPartyNotional <= 0n || maxUtilBps <= 0n || nMarkets <= 0n) return 0n;
+  return ceilDiv(ceilDiv(thirdPartyNotional * nMarkets * BPS, maxUtilBps) * bufferBps, BPS);
+}
 /** WithdrawCollateral amount that leaves `keep` behind: only free capital can leave (lockedMm stays with its leg). */
 export function withdrawable(capital: bigint, lockedMm: bigint, keep: bigint): bigint {
   const total = capital + lockedMm;
