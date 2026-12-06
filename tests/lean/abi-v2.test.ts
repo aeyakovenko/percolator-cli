@@ -1,5 +1,5 @@
 /** Dual-ABI tests: the r4 (e3e534d) ABI is byte-identical to the pre-port client (fixtures/r4-golden.json, captured at
- *  6d1cfb4 before the port), and the v2 (4fcb8ac) layouts / builders / liquidation rules, checked against REAL v2 account
+ *  6d1cfb4 before the port), and the v2 (ba9b7d8) layouts / builders / liquidation rules, checked against REAL v2 account
  *  bytes captured on devnet (fixtures/v2-devnet.json, with facts known independently of the client's offset table). */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -32,7 +32,7 @@ test("r4 ABI is byte-identical to the pre-port client: every builder's data + ac
     if (Array.isArray(want.parsed[k])) { assert.deepEqual(got.parsed[k], want.parsed[k], k); continue; }
     for (const f of Object.keys(want.parsed[k])) assert.deepEqual(got.parsed[k][f], want.parsed[k][f], `${k}.${f}`);
     const added = Object.keys(got.parsed[k]).filter((f) => !(f in want.parsed[k]));
-    assert.ok(added.every((f) => f === "abi" || f === "deficitMode"), `${k}: unexpected new fields ${added}`);
+    assert.ok(added.every((f) => f === "abi" || f === "deficitMode"), `${k}: unexpected new fields ${added}`);   // (insuranceAuth is NOT emitted for r4 layouts)
     if ("abi" in got.parsed[k]) assert.equal(got.parsed[k].abi, "r4");
   }
 });
@@ -41,10 +41,10 @@ test("r4 ABI is byte-identical to the pre-port client: every builder's data + ac
 test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 offsets are the r4 ones shifted as upstream documents", () => {
   assert.deepEqual(LEAN_ABIS, ["r4", "v2"]);
   assert.deepEqual(LEAN_ABI.r4.sizes, { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE });
-  assert.deepEqual(LEAN_ABI.v2.sizes, { dex: 128, market: 368, adapterCfg: 312, oracleAmmCtx: 1712 });
+  assert.deepEqual(LEAN_ABI.v2.sizes, { dex: 128, market: 400, adapterCfg: 312, oracleAmmCtx: 1712 });
   assert.equal(LEAN_ABI.r4.dex, DexOff); assert.equal(LEAN_ABI.r4.adapter, AdapterOff); assert.equal(LEAN_ABI.r4.amm, AmmOff);
   for (const kind of ["dex", "market", "adapterCfg", "oracleAmmCtx"] as const) {
-    assert.equal(abiOfSize(kind, LEAN_ABI.r4.sizes[kind]), "r4"); assert.equal(abiOfSize(kind, LEAN_ABI.v2.sizes[kind]), "v2"); assert.equal(abiOfSize(kind, 400), null);
+    assert.equal(abiOfSize(kind, LEAN_ABI.r4.sizes[kind]), "r4"); assert.equal(abiOfSize(kind, LEAN_ABI.v2.sizes[kind]), "v2"); assert.equal(abiOfSize(kind, 368), null);
     assert.throws(() => abiSpecForSize(kind, 7), /bad size/);
   }
   // Market: -32 from markPrice to maxMoveBps (marketAdmin removed), -40 for maxOi..insurance (maxInsDrawBps removed), -48 from totalPosPnl on (insFronted moved to the end)
@@ -54,19 +54,19 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   for (const f of ["totalPosPnl", "totalInsShares", "oiLong", "oiShort", "rawBasisLong", "rawBasisShort", "adlLong", "adlShort", "kLong", "kShort", "resolvedNum", "resolvedDen", "activeLegs", "minMm"]) assert.equal(v2[f], r4[f] - 48, f);
   // since 87290e9 (v2.1): rewardBps removed (100% of the trade fee -> reward pot), everything after it moves up 8 more bytes
   for (const f of ["rewardAccrued", "rewardRecipient", "fundingCfg", "premiumEwma"]) assert.equal(v2[f], r4[f] - 56, f);
-  assert.deepEqual([v2.minMm, v2.rewardAccrued, v2.rewardRecipient, v2.fundingCfg, v2.premiumEwma], [296, 304, 312, 344, 352]);   // Layout.lean MktOff @ 4fcb8ac
-  assert.equal(v2.rewardBps, undefined, "rewardBps does not exist on v2 @ 4fcb8ac"); assert.equal(r4.rewardBps, 352);
-  assert.equal(LEAN_ABI.v2.commit, "4fcb8ac"); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
+  assert.deepEqual([v2.minMm, v2.rewardAccrued, v2.rewardRecipient, v2.fundingCfg, v2.premiumEwma], [296, 304, 312, 344, 352]);   // Layout.lean MktOff @ ba9b7d8
+  assert.equal(v2.rewardBps, undefined, "rewardBps does not exist on v2 @ ba9b7d8"); assert.equal(r4.rewardBps, 352);
+  assert.equal(LEAN_ABI.v2.commit, "ba9b7d8"); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
   for (const f of ["magic", "status", "maxFrontBps", "marketId", "dex", "oracleAuth"]) assert.equal(v2[f], r4[f], f);
-  // 4fcb8ac (v2.2): bounded fronting re-added — maxFrontBps u16 in bytes 6..7 (same place as r4), insFronted APPENDED @360; no maxInsDrawBps
+  // since 4fcb8ac: maxFrontBps u16 in bytes 6..7 (same place as r4), insFronted @360; no maxInsDrawBps. ba9b7d8: insuranceAuth (32 B) APPENDED @368 -> 400 B
   assert.deepEqual([v2.deficitMode, v2.maxFrontBps, v2.insFronted], [5, 6, 360]); assert.equal(r4.insFronted, 232);
-  for (const f of ["maxInsDrawBps", "marketAdmin"]) assert.equal(v2[f], undefined, `${f} does not exist on v2 @ 4fcb8ac`);
-  assert.equal(LEAN_ABI.v2.mkt.premiumEwma + 8, 360); assert.equal(LEAN_ABI.v2.mkt.insFronted! + 8, 368); assert.equal(LEAN_ABI.v2.dex.totalRewards + 8, 128); assert.equal(LEAN_ABI.v2.adapter.ewmaMaxDevBps + 8, 312);
+  for (const f of ["maxInsDrawBps", "marketAdmin"]) assert.equal(v2[f], undefined, `${f} does not exist on v2 @ ba9b7d8`);
+  assert.equal(LEAN_ABI.v2.mkt.premiumEwma + 8, 360); assert.equal(LEAN_ABI.v2.mkt.insFronted! + 8, 368); assert.equal(LEAN_ABI.v2.mkt.insuranceAuth, 368); assert.equal(LEAN_ABI.v2.mkt.insuranceAuth! + 32, LEAN_ABI.v2.sizes.market); assert.equal((MktOff as Record<string, number>).insuranceAuth, undefined); assert.equal(LEAN_ABI.v2.dex.totalRewards + 8, 128); assert.equal(LEAN_ABI.v2.adapter.ewmaMaxDevBps + 8, 312);
   assert.equal(LEAN_ABI.v2.amm.slotsBase + 8 * LEAN_ABI.v2.amm.slotStride, 1712);
   // Dex: -32 after allowFreeze (admin removed), feeVault / createFee / totalSurplus gone
   assert.equal(LEAN_ABI.v2.dex.quoteMint, DexOff.quoteMint - 32); assert.equal(LEAN_ABI.v2.dex.vaultPda, DexOff.vaultPda - 32);
-  assert.deepEqual(LEAN_ABI.v2.caps, { fronting: true, frontLoss: "atResolve", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123 });
-  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, frontLoss: "atBankruptcy", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102 });
+  assert.deepEqual(LEAN_ABI.v2.caps, { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123 });
+  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102 });
   assert.deepEqual(LEAN_ABI.v2.removedOps, { core: [1, 3, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] });
 });
 
@@ -79,8 +79,8 @@ test("manifest abi: absent = r4 (the r4 manifest is never rewritten), explicit v
   assert.throws(() => assertManifestAbi(r4, 128), /abi "r4" but its dex account is 128 B \(abi "v2"\)/);
   assert.throws(() => assertManifestAbi({ abi: "v2" }, 208), /abi "v2" but its dex account is 208 B/);
   assert.throws(() => assertManifestAbi({ abi: "v2" }, 100), /no known ABI/);
-  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/v2.2-4fcb8ac/manifest-v2-devnet.json", import.meta.url), "utf8"));
-  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "4fcb8ac");
+  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/ba9b7d8/manifest-v2-devnet.json", import.meta.url), "utf8"));
+  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "ba9b7d8");
   assert.ok(dev.liquidator.portfolios.long && dev.liquidator.portfolios.short && dev.liquidator.portfolios.long !== dev.liquidator.portfolios.short);
 });
 
@@ -88,7 +88,7 @@ test("manifest abi: absent = r4 (the r4 manifest is never rewritten), explicit v
 const fx = JSON.parse(fs.readFileSync(new URL("v2-devnet.json", FIX), "utf8"));
 const B = (k: string) => Buffer.from(fx.accounts[k], "hex");
 
-test("v2 parsers on real devnet account bytes (4fcb8ac): every field checked against independently known facts", () => {
+test("v2 parsers on real devnet account bytes (ba9b7d8): every field checked against independently known facts", () => {
   const k = fx.known;
   assert.deepEqual(["dex", "market", "adapterCfg", "oracleAmmCtx", "portfolio"].map((n) => accountKind(B(n))), ["dex", "market", "adapterCfg", "oracleAmmCtx", "portfolio"]);
   const d = parseDex(B("dex"));
@@ -97,8 +97,8 @@ test("v2 parsers on real devnet account bytes (4fcb8ac): every field checked aga
   assert.equal(d.vault.toBase58(), deriveDexVault(new PublicKey(k.percolator), new PublicKey(k.dex))[0].toBase58());
   assert.equal(d.nextMarketId, 3n);                                   // two markets created
   assert.equal(d.vaultBalance, BigInt(k.splVaultBalance));           // == the SPL token account balance read in the same run
-  assert.equal(k.feeToInsurance, "0"); assert.ok(BigInt(k.feeToReward) > 0n);   // 4fcb8ac: 100% of the trade fee went to the reward pot
-  assert.equal(d.totalInsurance, 2n * BigInt(k.insuranceDeposited)); assert.equal(d.totalRewards, BigInt(k.feeToReward));
+  assert.equal(k.feeToInsurance, "0"); assert.ok(BigInt(k.feeToReward) > 0n);   // ba9b7d8: 100% of the trade fee went to the reward pot
+  assert.ok(d.totalInsurance <= 2n * BigInt(k.insuranceDeposited) && d.totalInsurance > 2n * BigInt(k.insuranceDeposited) - E6); assert.ok(d.totalRewards >= BigInt(k.feeToReward));   // two $20 prizes, minus cents fronted to a refreshed winner
   assert.equal(d.totalCapital + d.totalInsurance + d.totalResidual + d.totalRewards, d.vaultBalance);   // V = C + I + R + F
   assert.equal(d.totalSurplus, 0n); assert.equal(d.createFee, 0n); assert.ok(d.admin.equals(PublicKey.default) && d.feeVault.equals(PublicKey.default));
 
@@ -108,19 +108,22 @@ test("v2 parsers on real devnet account bytes (4fcb8ac): every field checked aga
   assert.deepEqual([m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness], [1000n, 600n, 50n, 2n, 100n, 1_000_000n * E6, 10n, 9000n]);
   assert.equal(m.minMm, BigInt(k.minMm)); assert.equal(m.rewardBps, 10_000n); /* synthesized: the layout has no rewardBps, 100% goes to the reward pot */ assert.equal(m.fundingCfg, BigInt(k.fundingCfg));
   assert.deepEqual(m.funding, { baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 1440 });
-  assert.equal(m.insurance, BigInt(k.insuranceDeposited)); assert.equal(m.rewardAccrued, BigInt(k.feeToReward)); assert.equal(m.totalInsShares, BigInt(k.insuranceDeposited));
+  assert.equal(m.insurance + m.insFronted, BigInt(k.insuranceDeposited)); assert.equal(m.rewardAccrued, BigInt(k.feeToReward));
+  // ba9b7d8: no core LP shares (reserved zero); the insurance belongs to the birth-frozen insuranceAuth @368
+  assert.equal(m.totalInsShares, 0n); assert.equal(m.insuranceAuth!.toBase58(), k.insuranceAuth); assert.equal(B("market").length, 400);
+  assert.equal(new PublicKey(B("market").subarray(368, 400)).toBase58(), k.insuranceAuth);
   assert.deepEqual([m.oiLong, m.oiShort, m.rawBasisLong, m.rawBasisShort], [200n, 200n, 200n, 200n].map(() => BigInt(k.takerQty)));
   assert.deepEqual([m.adlLong, m.adlShort], [ADL_ONE, ADL_ONE]); assert.equal(m.activeLegs, 2n);
   assert.ok(m.markPrice > 30_000n * E6 && m.markPrice < 80_000n * E6 && m.lastOracleSlot > 529_000_000n && m.windDownSlot === 0n);
   assert.ok(m.kLong !== 0n && m.kShort !== 0n && m.resolvedNum === 0n);
-  // 4fcb8ac fronting fields: the runbook's cap, nothing fronted on this market; fields the v2 layout does not have
-  assert.equal(m.maxFrontBps, BigInt(k.maxFrontBps)); assert.equal(m.maxFrontBps, 10_000n); assert.equal(m.insFronted, 0n);
+  // ba9b7d8 fronting fields: the runbook's cap, nothing fronted on this market; fields the v2 layout does not have
+  assert.equal(m.maxFrontBps, BigInt(k.maxFrontBps)); assert.equal(m.maxFrontBps, 10_000n); assert.ok(m.insFronted < E6);
   assert.equal(m.marketAdmin, null); assert.equal(m.maxInsDrawBps, 0n); assert.equal(m.warmupSlots, m.lastRampSlot);
   // a second REAL market captured with an UNPAID front (operator-oracle smoke market right after the bankrupt loser's liquidation)
   const mf = parseMarket(B("marketFronted")), kf = k.fronted;
-  assert.equal(B("marketFronted").length, 368); assert.equal(mf.abi, "v2"); assert.equal(mf.maxFrontBps, 10_000n); assert.equal(mf.deficitMode, 1);
+  assert.equal(B("marketFronted").length, 400); assert.equal(mf.insuranceAuth!.toBase58(), kf.insuranceAuth); assert.equal(mf.totalInsShares, 0n); assert.equal(mf.abi, "v2"); assert.equal(mf.maxFrontBps, 10_000n); assert.equal(mf.deficitMode, 1);
   assert.equal(mf.insFronted, BigInt(kf.insFronted)); assert.ok(mf.insFronted > 0n); assert.equal(mf.insurance, BigInt(kf.insurance));
-  assert.equal(mf.insurance + mf.insFronted, BigInt(kf.insuranceDeposited));   // what the LP put in = what is left + what is still owed to it
+  assert.ok(mf.insurance > 0n);   // what the bankrupt loser could still repay; the rest of the $20 had been withdrawn by insuranceAuth WHILE fronted
   assert.equal(mf.fundingCfg, 0n); assert.equal(mf.maxStaleness, 400n); assert.equal(mf.oiLong, 0n); assert.equal(mf.oiShort, 0n);
 
   const a = parseAdapterConfig(B("adapterCfg"));
@@ -129,24 +132,27 @@ test("v2 parsers on real devnet account bytes (4fcb8ac): every field checked aga
   assert.equal(a.feedOwner.toBase58(), "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");   /* the Pyth receiver owns the price-feed account (== r4 manifest pythOracle.receiver) */ assert.ok(a.admin.equals(PublicKey.default)); assert.equal(a.lastEwmaSlot, 0n); assert.equal(a.hasQuote, false);
 
   const c = parseOracleAmmCtx(B("oracleAmmCtx"));
-  assert.equal(c.layout, "4fcb8ac"); assert.equal(c.abi, "v2"); assert.equal(c.owner, null); assert.equal(c.percolatorProgram!.toBase58(), k.percolator); assert.equal(c.paused, false);
+  assert.equal(c.layout, "ba9b7d8"); assert.equal(c.abi, "v2"); assert.equal(c.owner, null); assert.equal(c.percolatorProgram!.toBase58(), k.percolator); assert.equal(c.paused, false);
   assert.deepEqual([c.baseSpreadBps, c.reduceSpreadBps, c.maxSkewBps, c.impactBps, c.confMultBps, c.maxUtilBps, c.crossBetaBps, c.toxicFlowMaxBps, c.basisSurchargeBps, c.quadImpactBps, c.volMultBps, c.ewmaDecaySlots],
     [5n, 5n, 1n, 5n, 10000n, 20000n, 1n, 20n, 10000n, 20n, 5000n, 150n]);                                     // == the r4 mainnet ctx WhYr5qxz
   assert.deepEqual(c.allowedMarkets, k.marketIds.map(BigInt));
   assert.deepEqual(c.slots.map((s) => [s.feedType, s.corrGroup, s.maxInvQty, s.maxFillQty, s.maxFeedAge, s.maxConfBps, s.tradeFeeBps]), [[1, 1, 13_700n, 2_000n, 60n, 50n, 2n], [1, 1, 492_000n, 50_000n, 60n, 50n, 2n]]);
   assert.equal(c.slots[0].feedAccount.toBase58(), k.pythFeed); assert.equal(c.slots[0].feedId.toString("hex"), k.pythFeedId);
   assert.equal(c.slots[0].lastAmmInv, 0n); assert.equal(c.slots[0].lastAmmSide, SIDE.FLAT);   // LP inventory as the QUOTE saw it (flat before this first fill)
-  assert.equal(c.slots[0].lastFeedPrice, m.markPrice);
+  { const df = c.slots[0].lastFeedPrice > m.markPrice ? c.slots[0].lastFeedPrice - m.markPrice : m.markPrice - c.slots[0].lastFeedPrice; assert.ok(df * 100n < m.markPrice); }   // the market was cranked again after the fill (the capture follows a second trade)
   assert.equal(c.lastQuote.fillQty, BigInt(k.takerQty)); assert.ok(c.lastQuote.execPrice > m.markPrice * 999n / 1000n);
 
   const p = parsePortfolio(B("portfolio"));
-  assert.equal(p.dex.toBase58(), k.dex); assert.equal(p.legs.length, 1); assert.equal(p.legs[0].sideName, "long"); assert.equal(p.legs[0].rawBasis, BigInt(k.takerQty)); assert.equal(p.legs[0].market.toBase58(), k.market);
+  // a CROSS portfolio: the BTC leg (AMM fill) and an ETH leg (bilateral) share one margin account
+  assert.equal(p.dex.toBase58(), k.dex); assert.equal(p.legs.length, 2); assert.equal(p.legs[0].sideName, "long"); assert.equal(p.legs[0].rawBasis, BigInt(k.takerQty)); assert.equal(p.legs[0].market.toBase58(), k.market);
+  assert.equal(p.legs[1].marketId, 2n); assert.equal(p.totalMm, p.legs[0].cachedMm + p.legs[1].cachedMm); assert.equal(p.totalIm, p.legs[0].cachedIm + p.legs[1].cachedIm); assert.equal(p.totalLockedMm, p.legs[0].lockedMm + p.legs[1].lockedMm);
   assert.equal(p.legs[0].lockedMm, BigInt(k.minMm));   // a $8.9 position: MM = max(6%, minMm) = minMm
 });
 
 test("conservation: v2 is V = C + I + R + F (no S), r4 keeps V = C + I + R + S + F; a mixed-ABI market set is refused", () => {
   const d = parseDex(B("dex")), m = parseMarket(B("market"));
-  const eth = { ...m, marketId: 2n, insurance: 20_000_000n, rewardAccrued: 0n, realizedPool: 0n, oiLong: 0n, oiShort: 0n, rawBasisLong: 0n, rawBasisShort: 0n };
+  // the second market of the DEX was not captured: its buckets are what the Dex totals leave for it
+  const eth = { ...m, marketId: 2n, insurance: d.totalInsurance - m.insurance, rewardAccrued: d.totalRewards - m.rewardAccrued, realizedPool: d.totalResidual - m.realizedPool, oiLong: 0n, oiShort: 0n, rawBasisLong: 0n, rawBasisShort: 0n };
   const ok = checkDexInvariants(d, d.vaultBalance, [m, eth], []);
   assert.deepEqual(ok.problems.filter((x) => !/Σ\(capital/.test(x)), []);           // (portfolios not passed: only the capital sum is unverifiable)
   const bad = checkDexInvariants({ ...d, totalRewards: d.totalRewards + 1n }, d.vaultBalance, [m, eth], []);
@@ -159,7 +165,7 @@ test("conservation: v2 is V = C + I + R + F (no S), r4 keeps V = C + I + R + S +
   assert.ok(checkDexInvariants(d, d.vaultBalance, r4m, []).problems.some((x) => /abi r4 != dex abi v2/.test(x)));
 });
 
-test("v2 OracleAmm ctx quotes with the 4fcb8ac revision whatever q.rev says, and exactly like 217e27a on the same parameters", () => {
+test("v2 OracleAmm ctx quotes with the ba9b7d8 revision whatever q.rev says, and exactly like 217e27a on the same parameters", () => {
   const c = parseOracleAmmCtx(B("oracleAmmCtx")), m = parseMarket(B("market"));
   const lp = { capital: 20_000_000n, totalLockedMm: 0n, legs: [] as never[] };
   const q = { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: 1n, maxQty: 300n, markPrice: m.markPrice, maxMoveBps: m.maxMoveBps, feed: { price: m.markPrice, conf: m.markPrice / 10_000n }, slot: c.slots[0].lastQuoteSlot + 5n };
@@ -167,8 +173,8 @@ test("v2 OracleAmm ctx quotes with the 4fcb8ac revision whatever q.rev says, and
   const r4 = oracleAmmQuote({ ...c, layout: "b8208ca", abi: "r4" }, lp, { ...q, rev: "217e27a" });
   assert.deepEqual(v2, r4); assert.deepEqual(v2b, v2);
   assert.ok(v2.execPrice > m.markPrice && v2.fillQty === 300n && v2.parts.fee === 2n);
-  assert.ok(oracleAmmRevIsE3("4fcb8ac"));
-  assert.deepEqual(ORACLE_AMM_CODE["4fcb8ac"], V2_CODE.oracle_amm_matcher);
+  assert.ok(oracleAmmRevIsE3("ba9b7d8"));
+  assert.deepEqual(ORACLE_AMM_CODE["ba9b7d8"], V2_CODE.oracle_amm_matcher);
 });
 
 // ------------------------------------------------------------------ builders
@@ -188,7 +194,7 @@ test("initDexV2: 6 accounts (no fee vault), 12 bytes [op, bump, decimals, allowF
   assert.throws(() => initDexV2(P, { dex: K(2), admin: K(5), mint: K(3), decimals: 6, rentLamports: 1n }), /rentLamports/);
 });
 
-test("createMarketV2 (4fcb8ac): 5 accounts, u64s from offset 1 in the v2 field order; 81 / 113 / 121 / 123 byte forms, no rewardBps", () => {
+test("createMarketV2 (ba9b7d8): 5 accounts, u64s from offset 1 in the v2 field order; 81 / 113 / 121 / 123 byte forms, no rewardBps", () => {
   const a = { dex: K(2), market: K(7), mint: K(3), oracleAuth: K(8), creator: K(5) };
   const FREE: MarketParamsV2 = { ...MP, tradeFeeBps: 0n, rewardRecipient: undefined };          // the only shape that may omit the recipient
   const i81 = createMarketV2(P, { ...a, params: FREE });
@@ -206,7 +212,7 @@ test("createMarketV2 (4fcb8ac): 5 accounts, u64s from offset 1 in the v2 field o
   const f1440 = packFundingCfg({ baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 1440 });
   const i121 = createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440 } });
   assert.equal(i121.data.length, 121); assert.equal(u(i121.data, 113), f1440); assert.ok(i121.data.subarray(0, 113).equals(i113.data));
-  // 4fcb8ac: maxFrontBps u16 @121 -> 123 B, emitted only when > 0; the recipient / fundingCfg slots are then present (zero when unset)
+  // ba9b7d8: maxFrontBps u16 @121 -> 123 B, emitted only when > 0; the recipient / fundingCfg slots are then present (zero when unset)
   const i123 = createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440, maxFrontBps: 10_000n } });
   assert.equal(i123.data.length, 123); assert.equal(i123.data.readUInt16LE(121), 10_000); assert.ok(i123.data.subarray(0, 121).equals(i121.data));
   const i123nf = createMarketV2(P, { ...a, params: { ...MP, maxFrontBps: 2500n } });
@@ -216,12 +222,12 @@ test("createMarketV2 (4fcb8ac): 5 accounts, u64s from offset 1 in the v2 field o
   // maxFrontBps 0 / omitted: byte-identical to the pre-fronting forms
   assert.ok(createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440, maxFrontBps: 0n } }).data.equals(i121.data));
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxFrontBps: 10_001n } }), /maxFrontBps must be in 0\.\.10000/);
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxInsDrawBps: 2500n } as MarketParamsV2 }), /maxInsDrawBps does not exist on v2 @ 4fcb8ac/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxInsDrawBps: 2500n } as MarketParamsV2 }), /maxInsDrawBps does not exist on v2 @ ba9b7d8/);
   // == the bytes the devnet market was created with: the parsed market carries exactly these values
   const m = parseMarket(B("market"));
   assert.equal(m.fundingCfg, f1440); assert.equal(m.minMm, MP.minMm); assert.equal(m.tradeFeeBps, MP.tradeFeeBps); assert.equal(m.maxFrontBps, 10_000n);
   // the 74d0e1b parameter is refused loudly instead of being dropped silently
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ 4fcb8ac/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ ba9b7d8/);
 });
 
 test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipient whenever tradeFeeBps > 0, margin ladder, v2 funding budget", () => {
@@ -238,7 +244,7 @@ test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipi
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxStaleness: 9001n } }), /maxStaleness/);
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, tradeFeeBps: 1001n } }), /tradeFeeBps > 1000/);
   assert.throws(() => createMarketV2(P, { ...a, market: K(2), params: MP }), /distinct|same|alias/i);
-  // funding budget at 4fcb8ac (checkFundingCfg): the WHOLE trade fee, tradeFeeBps x 72000 (maxMove 100, maxFund 100 here)
+  // funding budget at ba9b7d8 (checkFundingCfg): the WHOLE trade fee, tradeFeeBps x 72000 (maxMove 100, maxFund 100 here)
   const f = (decaySlots: number, maxFund8hBps = 100) => packFundingCfg({ baseIntE6: 100, deadbandE6: 500, maxFund8hBps, decaySlots });
   const prob = (tradeFeeBps: bigint, cfg: bigint) => marketParamsV2Problem({ ...MP, tradeFeeBps, fundingCfg: cfg });
   assert.equal(prob(2n, f(1440)), null);                            // budget 144000 = 100 x 1440: the live r4 funding is accepted on v2, at the boundary
@@ -263,7 +269,7 @@ test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipi
 });
 
 test("removed ops are refused per ABI (v2: core 1 / 3 / 20, adapter 2-4, OracleAmm 1 / 3 fail 123)", () => {
-  for (const op of [1, 3, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(4fcb8ac\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
+  for (const op of [1, 3, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(ba9b7d8\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
   for (const op of [2, 3, 4]) assert.throws(() => assertOpOnAbi("v2", "adapter", op));
   for (const op of [1, 3]) assert.throws(() => assertOpOnAbi("v2", "oracleAmm", op));
   for (const op of [0, 2, 4, 12, 19, 21, 22, 23]) assert.doesNotThrow(() => assertOpOnAbi("v2", "core", op));
@@ -274,7 +280,7 @@ test("removed ops are refused per ABI (v2: core 1 / 3 / 20, adapter 2-4, OracleA
 test("discover with abi v2: the scan uses the v2 account size and the v2 memcmp offsets (and only finds v2 accounts)", async () => {
   const prog = K(40), dexA = Keypair.generate().publicKey;
   const mk = (size: number, dexOff: number) => { const b = Buffer.alloc(size); b.writeUInt32LE(MAGIC.MARKET, 0); dexA.toBuffer().copy(b, dexOff); return b; };
-  const store = [{ pubkey: K(41), data: B("market") }, { pubkey: K(42), data: mk(368, 16) }, { pubkey: K(43), data: mk(416, 16) }, { pubkey: K(44), data: B("dex") }, { pubkey: K(45), data: B("adapterCfg") }, { pubkey: K(46), data: B("oracleAmmCtx") }];
+  const store = [{ pubkey: K(41), data: B("market") }, { pubkey: K(42), data: mk(400, 16) }, { pubkey: K(43), data: mk(416, 16) }, { pubkey: K(44), data: B("dex") }, { pubkey: K(45), data: B("adapterCfg") }, { pubkey: K(46), data: B("oracleAmmCtx") }];
   const calls: GetProgramAccountsFilter[][] = [];
   const conn = { getProgramAccounts: async (_p: PublicKey, cfg: { filters?: GetProgramAccountsFilter[] }) => {
     const filters = cfg.filters ?? []; calls.push(filters);
@@ -286,7 +292,7 @@ test("discover with abi v2: the scan uses the v2 account size and the v2 memcmp 
   assert.ok(all.every((r) => r.data.abi === "v2"));
   const one = await discoverMarkets(conn, prog, { abi: "v2", dex: new PublicKey(fx.known.dex) });
   assert.deepEqual(one.map((r) => r.address.toBase58()), [K(41).toBase58()]);
-  assert.deepEqual(calls[1].filter((f) => "dataSize" in f), [{ dataSize: 368 }]);
+  assert.deepEqual(calls[1].filter((f) => "dataSize" in f), [{ dataSize: 400 }]);
   assert.ok(calls[1].some((f) => "memcmp" in f && f.memcmp.offset === 16 && f.memcmp.bytes === fx.known.dex));
   assert.deepEqual((await discoverMarkets(conn, prog)).map((r) => r.address.toBase58()), [K(43).toBase58()]);          // default r4: 416 B only
   assert.deepEqual((await discoverDexes(conn, prog, { abi: "v2" })).map((r) => r.address.toBase58()), [K(44).toBase58()]);
@@ -295,8 +301,8 @@ test("discover with abi v2: the scan uses the v2 account size and the v2 memcmp 
   assert.deepEqual(adp.map((r) => r.address.toBase58()), [K(45).toBase58()]);
   assert.ok(calls.at(-1)!.some((f) => "memcmp" in f && f.memcmp.offset === 40));                                         // v2 AdpOff.market
   assert.throws(() => discoverAdapterCfgs(conn, prog, { abi: "v2", admin: K(1) }), /no admin field/);
-  assert.deepEqual((await discoverOracleAmmCtxs(conn, prog, { layout: "4fcb8ac" })).map((r) => r.data.layout), ["4fcb8ac"]);
-  assert.throws(() => discoverOracleAmmCtxs(conn, prog, { layout: "4fcb8ac", owner: K(1) }), /no owner field/);
+  assert.deepEqual((await discoverOracleAmmCtxs(conn, prog, { layout: "ba9b7d8" })).map((r) => r.data.layout), ["ba9b7d8"]);
+  assert.throws(() => discoverOracleAmmCtxs(conn, prog, { layout: "ba9b7d8", owner: K(1) }), /no owner field/);
   assert.equal((await discoverOracleAmmCtxs(conn, prog)).length, 0);
 });
 
@@ -366,9 +372,9 @@ test("S1(a) policy: solvent leg -> takeover only (no mode-0 fallback, no dust sk
   assert.equal(decideLiquidation(evaluateLeg(ph, 0, new Map([[mh.key, mh]]), SLOT), mh, T).action, "none");
 });
 
-test("v2.2 fronting: winner side == r4 (data-driven); loser side differs — no write-off at bankruptcy, no ramp stamp on a repay (caps.frontLoss)", () => {
+test("v2 fronting (unchanged at ba9b7d8): winner side == r4 (data-driven); loser side differs — no write-off at bankruptcy, no ramp stamp on a repay (caps.frontLoss)", () => {
   const ms = marketState("m", B("market"));
-  assert.equal(ms.abi, "v2"); assert.equal(ms.maxFrontBps, 10_000n); assert.equal(ms.insFronted, 0n); assert.equal(ms.deficitMode, 0); assert.equal(ms.minMm, 1_000_000n);
+  assert.equal(ms.abi, "v2"); assert.equal(ms.maxFrontBps, 10_000n); assert.ok(ms.insFronted < E6); assert.equal(ms.deficitMode, 0); assert.equal(ms.minMm, 1_000_000n);
   const msf = marketState("m", B("marketFronted"));
   assert.equal(msf.abi, "v2"); assert.equal(msf.insFronted, BigInt(fx.known.fronted.insFronted)); assert.equal(msf.deficitMode, 1);
   // winner: same realizeWinnerPnl on both ABIs
@@ -394,7 +400,7 @@ test("v2.2 fronting: winner side == r4 (data-driven); loser side differs — no 
     const refresh = simSettleLeg(clone(m), clone(p), clone(p.legs[0]), SLOT, false); const r = simSettleLeg(m, p, p.legs[0], SLOT, true); return { refresh, r, m }; };
   const bv = bust("v2"), br = bust("r4");
   assert.equal(bv.refresh.ok, false); assert.equal(br.refresh.ok, false);                                            // RefreshLeg reverts 107 on both
-  // v2 @ 4fcb8ac (writeOffShortfall :594-598, creditMarketFromLoser :494-505): nothing written off, the whole $2 is the ADL
+  // v2 @ ba9b7d8 (writeOffShortfall :594-598, creditMarketFromLoser :494-505): nothing written off, the whole $2 is the ADL
   // shortfall, the $8 collected repays the front, $2 of it stays owed (frontUnpaid) — insurance is at $48 of its $50
   assert.deepEqual([bv.r.badDebt, bv.r.writtenOff, bv.r.shortfall, bv.r.repaid, bv.r.frontUnpaid], [$(2), 0n, $(2), $(8), $(2)]);
   assert.deepEqual([bv.m.insFronted, bv.m.insurance, bv.m.realizedPool, bv.m.deficitMode, bv.m.lastRampSlot], [$(2), $(48), 0n, 1, SLOT]);
@@ -406,13 +412,19 @@ test("v2.2 fronting: winner side == r4 (data-driven); loser side differs — no 
   assert.deepEqual([rl.repaid, bv.m.insFronted, bv.m.insurance, bv.m.realizedPool], [$(2), 0n, $(50), $(3)]);
 });
 
-test("bounty monitor on v2.2 markets: an outstanding front is shown next to the (lower) insurance and is part of the change key", () => {
+test("bounty monitor on v2 (ba9b7d8) markets: an outstanding front is shown next to the (lower) insurance and is part of the change key", () => {
   const prog = K(60), acc = (n: string) => ({ owner: prog, data: B(n) });
-  const s = decodeBountySnapshot(prog, [{ symbol: "BTC", marketSize: 368 }, { symbol: "FRT", marketSize: 368 }], [], [acc("market"), acc("marketFronted")]);
+  const s = decodeBountySnapshot(prog, [{ symbol: "BTC", marketSize: 400, insuranceAuth: new PublicKey(fx.known.insuranceAuth) }, { symbol: "FRT", marketSize: 400 }], [], [acc("market"), acc("marketFronted")]);
   const kf = fx.known.fronted;
   assert.deepEqual(s.problems, []);
-  assert.deepEqual([s.markets[0].insFronted, s.markets[1].insFronted, s.markets[1].insurance], [0n, BigInt(kf.insFronted), BigInt(kf.insurance)]);
-  assert.match(s.line, /^BTC ins=\$20 status=Active /); assert.ok(!/BTC[^|]*fronted=/.test(s.line));         // nothing fronted: the line is what it always was
-  assert.match(s.line, /FRT ins=\$17\.98 fronted=\$2\.02 status=Active /);
-  assert.match(s.key, /\+f202\//);
+  const mb = parseMarket(B("market")), usd = (n: bigint) => (Number(n) / 1e6).toString();
+  assert.deepEqual([s.markets[0].insFronted, s.markets[1].insFronted, s.markets[1].insurance], [mb.insFronted, BigInt(kf.insFronted), BigInt(kf.insurance)]);
+  assert.equal(s.markets[0].insuranceAuth!.toBase58(), fx.known.insuranceAuth); assert.equal(s.markets[1].insuranceAuth!.toBase58(), kf.insuranceAuth);
+  assert.ok(s.line.startsWith(`BTC ins=$${usd(mb.insurance)}${mb.insFronted > 0n ? ` fronted=$${usd(mb.insFronted)}` : ""} status=Active `), s.line);
+  assert.ok(s.line.includes(`FRT ins=$${usd(BigInt(kf.insurance))} fronted=$${usd(BigInt(kf.insFronted))} status=Active `), s.line);
+  assert.ok(s.key.includes(`+f${BigInt(kf.insFronted) / 10_000n}/`));
+  // ba9b7d8: the manifest's insuranceAuth is compared with the on-chain one — a different key owning the insurance is an ALERT
+  const bad = decodeBountySnapshot(prog, [{ symbol: "BTC", marketSize: 400, insuranceAuth: K(9) }, { symbol: "FRT", marketSize: 400, insuranceAuth: null }], [], [acc("market"), acc("marketFronted")]);
+  assert.equal(bad.problems.length, 2); assert.match(bad.line, /ALERT=BTC market: insuranceAuth .* != expected .*; FRT market: insuranceAuth .* != expected ZERO/);
+  assert.notEqual(bad.key, s.key);
 });

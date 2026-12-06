@@ -12,7 +12,7 @@ import {
   MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, MktOff, PflOff, LegOff, MAX_LEGS,
   ORACLE_AMM_CTX_SIZE, CUSTOM_FEED_ACCOUNT_SIZE, FEED_SIZE, REWARD_CFG_SIZE, MAGIC_REWARD,
 } from "./constants.js";
-import { LEAN_ABI, abiOfSize } from "./abi.js";
+import { LEAN_ABI, abiOfSize, type LeanAbi, type MarketLayout } from "./abi.js";
 import { parseOracleAmmCtx, parseFeed, parseRewardCfg } from "./parsers.js";
 
 export interface RawAccount { owner: PublicKey; data: Uint8Array }
@@ -51,19 +51,22 @@ function portfolio(name: string, a: RawAccount | null, programId: PublicKey, pro
   return { state: "ok", capital, lockedMm, value: capital + lockedMm };
 }
 
-/** Market offsets for an EXPECTED market size: the ABI table when the size is a known ABI's (416 = r4, 360 = v2), else the
- *  r4 table (the 400-byte round-3 layout shares the offsets read here). Pass `marketSize: LEAN_ABI[abi].sizes.market`
- *  (and `ctxSize: LEAN_ABI[abi].sizes.oracleAmmCtx`) to watch a v2 deployment. */
-const mktOffFor = (marketSize: number) => { const a = abiOfSize("market", marketSize); return a ? LEAN_ABI[a].mkt : MktOff; };
+/** Market offsets for an EXPECTED market size: the ABI table when the size is a known ABI's (416 = r4, 400 = v2 @ ba9b7d8),
+ *  else the r4 table. NOTE: 400 B was ALSO the size of the round-3 market (r4 offsets for the fields read here; its
+ *  programs were closed in 2026-11). decodeBountySnapshot reads a 400 B market as v2; the legacy decodePrizeSnapshot keeps
+ *  the r4 offsets unless told `abi: "v2"`. */
+const mktOffFor = (marketSize: number, abi?: LeanAbi): MarketLayout => LEAN_ABI[abi ?? abiOfSize("market", marketSize) ?? "r4"].mkt;
 
 /**
  * @param accounts   [market, vaultPortfolio, userLong] from one getMultipleAccountsInfo call
  * @param marketSize expected Market account size (default MARKET_SIZE = 416, 9b45ad1). The fields read
  *                   here (status@4, mark@112, insurance@224) sit at the same offsets in the 400-byte
  *                   round-3 layout, so pass 400 to watch a round-3 market.
+ * @param abi        offsets to read with: "r4" (default — LEGACY single-market monitor: also for the 400-byte round-3
+ *                   layout) or "v2" (a 400-byte ba9b7d8 market: pass marketSize 400 AND abi "v2").
  */
 export function decodePrizeSnapshot(
-  programId: PublicKey, accounts: readonly (RawAccount | null)[], marketSize: number = MARKET_SIZE,
+  programId: PublicKey, accounts: readonly (RawAccount | null)[], marketSize: number = MARKET_SIZE, abi: LeanAbi = "r4",
 ): PrizeSnapshot {
   if (accounts.length !== 3) throw new Error(`decodePrizeSnapshot: expected 3 accounts, got ${accounts.length}`);
   const [mkt, vp, ul] = accounts;
@@ -76,7 +79,7 @@ export function decodePrizeSnapshot(
     else {
       const b = buf(mkt);
       marketOk = true;
-      const O = mktOffFor(marketSize);
+      const O = mktOffFor(marketSize, abi);
       insurance = b.readBigUInt64LE(O.insurance);
       mark = b.readBigUInt64LE(O.markPrice);
       status = STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`;
@@ -93,7 +96,11 @@ export function decodePrizeSnapshot(
 }
 
 // ---------------------------------------------------------------- multi-market bounty snapshot (round-4 ETH expansion)
-export interface BountyMarketSpec { symbol: string; marketSize?: number }
+export interface BountyMarketSpec { symbol: string; marketSize?: number;
+  /** v2 @ ba9b7d8 only: the key the manifest records as the market's insuranceAuth (the ONLY key that can withdraw its
+   *  insurance — a wallet, the InsuranceModule pool PDA, or null for the zero key). When given it is compared with the
+   *  on-chain field: a mismatch is an ALERT (the insurance prize would belong to somebody else). */
+  insuranceAuth?: PublicKey | null }
 export interface BountyPortfolioSpec {
   name: string;
   /** "collateral": value = capital + totalLockedMm, keyed to 0.01 USDC (a loose-collateral / position prize: any move is news).
@@ -103,8 +110,13 @@ export interface BountyPortfolioSpec {
 }
 export interface BountyMarketState { symbol: string; ok: boolean; insurance: bigint; status: string; mark: bigint; oiLong: bigint; oiShort: bigint; /** Market.rewardAccrued */ rewardAccrued: bigint;
   /** Market.insFronted (0 on a layout without it): insurance currently lent to winners — `insurance` is lower by this much until the
-   *  losers repay it (v2 @ 4fcb8ac: or until the market is resolved with it unpaid, then it is lost) */
-  insFronted: bigint }
+   *  losers repay it (v2 @ ba9b7d8: or until the market is resolved with it unpaid, then it is lost) */
+  insFronted: bigint;
+  /** v2 @ ba9b7d8: Market.insuranceAuth (null = zero key). undefined on a layout without the field (r4).
+   *  VALUATION at ba9b7d8: `insurance` (I_m) is cash that insuranceAuth can take out at any moment with one signature —
+   *  a drop of `ins=` WITHOUT a matching `fronted=` is either that withdrawal or a theft of that key. For a module pool
+   *  an LP's part is insShareValue(shares, pool.totalShares, market) (insurance-module.ts). */
+  insuranceAuth?: PublicKey | null }
 export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number }
 export interface BountySnapshot {
   markets: BountyMarketState[]; portfolios: BountyPortfolioState[]; problems: string[]; key: string; line: string;
@@ -176,7 +188,14 @@ export function decodeBountySnapshot(
     const bad = validateAccount(a, programId, spec.marketSize ?? MARKET_SIZE, MAGIC.MARKET);
     if (bad) { problems.push(`${spec.symbol} market: ${bad}`); st.status = "INVALID"; return st; }
     const b = buf(a), O = mktOffFor(spec.marketSize ?? MARKET_SIZE);
-    return { symbol: spec.symbol, ok: true, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
+    let insAuth: { insuranceAuth?: PublicKey | null } = {};
+    if (O.insuranceAuth !== undefined) {
+      const raw = b.subarray(O.insuranceAuth, O.insuranceAuth + 32), cur = raw.every((x) => x === 0) ? null : new PublicKey(raw);
+      insAuth = { insuranceAuth: cur };
+      if (spec.insuranceAuth !== undefined && (cur?.toBase58() ?? null) !== (spec.insuranceAuth?.toBase58() ?? null))
+        problems.push(`${spec.symbol} market: insuranceAuth ${cur?.toBase58() ?? "ZERO"} != expected ${spec.insuranceAuth?.toBase58() ?? "ZERO"}`);
+    }
+    return { symbol: spec.symbol, ok: true, ...insAuth, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
       status: STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`, oiLong: b.readBigUInt64LE(O.oiLong), oiShort: b.readBigUInt64LE(O.oiShort), rewardAccrued: b.readBigUInt64LE(O.rewardAccrued),
       insFronted: O.insFronted === undefined ? 0n : b.readBigUInt64LE(O.insFronted) };
   });

@@ -12,10 +12,10 @@ const FIX: { transactions: { signature: string; slot: number; logMessages: strin
   JSON.parse(fs.readFileSync(new URL("./fixtures/sol-log64-mainnet.json", import.meta.url), "utf8"));
 const tx = (sigPrefix: string) => { const t = FIX.transactions.find((x) => x.signature.startsWith(sigPrefix)); assert.ok(t, `fixture ${sigPrefix}`); return t!; };
 
-test("tag table: the 13 tags the pinned source emits, under the program's own identifiers", () => {
+test("tag table: the 17 tags the pinned sources emit (core, reward module, v2 insurance module), under the program's own identifiers", () => {
   assert.deepEqual(EvtTag, { oracle: 1, trade: 2, liquidate: 3, deposit: 4, withdraw: 5, forceClose: 6, resolve: 7, sweepSurplus: 8, claimReward: 9 });
   assert.deepEqual([EVT_EPOCH_START, EVT_SUBMIT_BID, EVT_SETTLE_EPOCH, EVT_CLAIM_QUOTE], [41, 42, 43, 44]);
-  assert.deepEqual(Object.keys(SOL_LOG64_EVENTS).map(Number).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 41, 42, 43, 44]);
+  assert.deepEqual(Object.keys(SOL_LOG64_EVENTS).map(Number).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 41, 42, 43, 44, 51, 52, 53, 54]);
 });
 
 test("mainnet fixture: oracle crank (tag 1) — exact runtime line `Program log: 0x1, 0x6, 0x62901fd4, 0x0, 0x4a4`", () => {

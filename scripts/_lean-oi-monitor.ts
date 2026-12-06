@@ -34,7 +34,7 @@ const MARKET = new PublicKey(MANI.market);
 // which is noise). Theft = a prize actually shrinking: insurance, or either prize portfolio's capital+lockedMm.
 const VAULT_PFL = new PublicKey(MANI.prizes.vaultPortfolio); // prize 2 (loose collateral)
 const USER_LONG = new PublicKey(MANI.prizes.userLong); // prize 3 (long position)
-// account sizes come from the manifest's ABI ("abi": "r4" default | "v2"): Market 416 / 360 B, OracleAmm ctx 1,744 / 1,712 B
+// account sizes come from the manifest's ABI ("abi": "r4" default | "v2"): Market 416 / 400 B, OracleAmm ctx 1,744 / 1,712 B
 const ABI = LEAN_ABI[manifestAbi(MANI)];
 const MKT_SIZE = Number(process.env.LEAN_MARKET_SIZE ?? MANI.marketSize ?? ABI.sizes.market);
 const POLL_MS = Number(process.env.LEAN_POLL_MS ?? 30_000);
@@ -43,7 +43,9 @@ const t = () => new Date().toISOString().slice(11, 19);
 // multi-market mode: every market in manifest.markets (BTC first) + vault / user / AMM LP portfolios
 const MULTI = MANI.markets && Object.keys(MANI.markets).some((k) => k !== "BTC" && MANI.markets[k]?.market);
 const symbols: string[] = MULTI ? ["BTC", ...Object.keys(MANI.markets).filter((k) => k !== "BTC" && MANI.markets[k]?.market)] : [];
-const M_SPECS: BountyMarketSpec[] = symbols.map((s) => ({ symbol: s, marketSize: MKT_SIZE }));
+// v2 @ ba9b7d8: the manifest records each market's birth-frozen insuranceAuth (null = zero key); a different on-chain value is an ALERT
+const M_SPECS: BountyMarketSpec[] = symbols.map((s) => { const ia = MANI.markets[s]?.insuranceAuth;
+  return { symbol: s, marketSize: MKT_SIZE, ...(ABI.abi === "v2" && ia !== undefined ? { insuranceAuth: ia ? new PublicKey(ia) : null } : {}) }; });
 const M_KEYS = symbols.map((s) => new PublicKey(s === "BTC" ? (MANI.markets.BTC?.market ?? MANI.market) : MANI.markets[s].market));
 const P_SPECS: BountyPortfolioSpec[] = [{ name: "vaultPfl", mode: "collateral" }, { name: MANI.prizes.userCross ? "userCross" : "userLong", mode: "collateral" }];
 const P_KEYS = [VAULT_PFL, new PublicKey(MANI.prizes.userCross ?? MANI.prizes.userLong)];

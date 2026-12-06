@@ -20,7 +20,7 @@
  *   6 forceClose   Program.lean:2148  (marketId, closedQty, remainingOiLong, slot)
  *   7 resolve      Program.lean:2170  (marketId, resolvedNum, resolvedDen (= totalPosPnl at resolve), 0)
  *   8 sweepSurplus Program.lean:2289  (sweepAmt, remainingSurplus, 0, 0)
- *                  (r4 only: v2 @ 4fcb8ac has no surplus bucket, op 20 and this event do not exist there. On v2 the
+ *                  (r4 only: v2 @ ba9b7d8 has no surplus bucket, op 20 and this event do not exist there. On v2 the
  *                   `liquidate` event shortfall is always the FULL bad debt — nothing is written off against insurance.)
  *   9 claimReward  Program.lean:2323  (marketId, claimAmt, remainingRewardAccrued, 0)
  *  reward module — `EVT_*` (RewardModule.lean:55-58)
@@ -64,6 +64,11 @@ export const SOL_LOG64_EVENTS: Readonly<Record<number, TagSpec>> = {
   [EVT_SUBMIT_BID]: { name: "EVT_SUBMIT_BID", fields: ["epochId", "received", "receiptAmount", "totalBids"] },
   [EVT_SETTLE_EPOCH]: { name: "EVT_SETTLE_EPOCH", fields: ["epochId", "quotePaid", "totalBids", "nextRateE6"] },
   [EVT_CLAIM_QUOTE]: { name: "EVT_CLAIM_QUOTE", fields: ["epochId", "bidAmount", "payout", "claimedQuote"] },
+  // InsuranceModule (v2 @ ba9b7d8, InsuranceModule.lean EVT_INS_*)
+  51: { name: "EVT_INS_INIT", fields: ["cooldownSlots", "bump", z, z] },
+  52: { name: "EVT_INS_DEPOSIT", fields: ["amount", "minted", "totalShares", "nav"] },
+  53: { name: "EVT_INS_WITHDRAW", fields: ["burnShares", "payout", "totalShares", "insurance"] },
+  54: { name: "EVT_INS_CLOSE", fields: ["lamports", z, z, z] },
 };
 
 export interface SolLog64Event {

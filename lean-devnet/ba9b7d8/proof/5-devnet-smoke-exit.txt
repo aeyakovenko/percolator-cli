@@ -1,0 +1,45 @@
+v2 (ba9b7d8) devnet smoke — EXIT — program 5suQBgNhs7VGysUPmpwXHKZnXUjaQxX9r7FLkH6x2n7U dex 9yhzbMS9MvsGHopZ5oBS7EzWsTSVoq32BCAwDDKkoVhV manifest lean-devnet/ba9b7d8/manifest-v2-devnet.json
+
+[EXIT: close every position, withdraw all insurance and collateral]
+    tx exit.BTC.amm-close: 3RHiSM3pK5wFpd9NKk61bH23QWGfqeagcBkpuQLW9aqjgcg8YEsP6CmbuS2RZvTUMyfBhN7RxzkfxTLbUV3KuT2m
+    tx exit.ETH.close: 5EAWQAoReQkwtgLh65m7zp4f8akNFwoEhinXtHc9fipFwQXQTxNpVTSYkfg7vawCTEnsHw4pw6iEJzgLv67Mpfxb
+    tx exit.TST.close: 3r9cghaPsru4bfqhsbmgAMTWPLn88sVKmskNCGPLmWAHKQrPbYoXEq5ndVRsEwqUBgVDhNRkTfNwbek7G7PKo6dS
+    tx exit.XA.close-X: 3m67JtirRCW4hC89dyL7KC9Uc7eo7MDReDuLSWJ1FC3WVH7CY4NtaLXFn56p4PKFXGb9AfjC9pRc46dzFE8H29U7
+    tx exit.XA.close-Y: 66hEENrbsh7bPeZHPEhAxcNxKnqPpSsVMGEefF7jhobZNCcLAbrvknjpcw1YYzkgArNf7BrXV83McG5owp8hE8V6
+  OK   vaultPortfolio: no open leg, no locked margin, capital $19.990577
+    tx exit.withdraw.vaultPortfolio: oGtdVxQgoRGdkwgrDRffDKUYbdrGcUGrvUBFxjSLjxc4ydQfdSMdoy5f1EZjht8TjWtq1YtekM6Q7S6SLssJdfQ
+  OK   userCross: no open leg, no locked margin, capital $19.979170
+    tx exit.withdraw.userCross: 4mGBRNBseZKaQBcWzhYTcvWGakfaF1iACU864LkusnnXXPkwRX3fuKjdCKomkLUdEVzkpuXeNC9bSbmpLDMeXw7U
+  OK   ammLp: no open leg, no locked margin, capital $20.023915
+    tx exit.withdraw.ammLp: 3sze5h5tTMTNW39WH7sWBsE9UssbSJ3A8wNnxDRL2KAu9YXVuX9JNDYDCC67Ry4D11iifRpDNQnTZzkkkFhCGhe5
+  OK   liquidator.long: no open leg, no locked margin, capital $40.000000
+    tx exit.withdraw.liquidator.long: 2WrjGGBFPe393GSrY3CPm4uMVHUz9pQhmuTQ61GA6BpoD3WBfn6FG1LQgEKmquQC5DDmf4mHoJkhLDfGVcuaghqa
+  OK   liquidator.short: no open leg, no locked margin, capital $40.000000
+    tx exit.withdraw.liquidator.short: GBFUhtzCQvbspBb2GpqZsHiihJYiodzkdne3cC3quLUPY3dzpArJpXKNjqgu5MNssMtpx7U78Qp3L1iM4w6MUFe
+  OK   TST.maker: no open leg, no locked margin, capital $35.080000
+    tx exit.withdraw.TST.maker: 5wfr7hxnjm5DeuKx3FZMvcLDFNsUPUnDUAaxd9Xcz7ipvQoQkndWFcGgNAAqNJb4sSfq7RfCtr3b7kArMMfHedeJ
+  OK   TST.victim: no open leg, no locked margin, capital $4.505500
+    tx exit.withdraw.TST.victim: gDk488AQwjd9d7wXz9HYwxrh43Ydhvxmz4AniCnuEvpeSfSQyXVbzPYP3B3KqAModBBxGujuTfn3iCGZ2wGkSkc
+  OK   FRT.winner: no open leg, no locked margin, capital $27.980000
+    tx exit.withdraw.FRT.winner: 4dqb1GkecuHFR3qeggcvtvEdMMJDsXFkwWBHE3NPq35xdfghcceDs7MhT2bW7JpsyPLRkccNu24ioZnxa6jHiA6t
+  OK   FRT.loser: no open leg, no locked margin, capital $0.000000
+  OK   cross.X: no open leg, no locked margin, capital $12.817500
+    tx exit.withdraw.cross.X: 3oGG5p7Q3tVmPvGTJqdrPJzYvCr3VXnirN6MCqwWKtefrh1gtDVXLFkttgNWUnQMkwHw6xBU7z1QQx2dieBwRUU2
+  OK   cross.Y: no open leg, no locked margin, capital $3.090000
+    tx exit.withdraw.cross.Y: 3An4sF317wzcUaQ7DyAGCATptvRJooMLYNno1mUApfRCE15MZtsMScq9gBE9dfz2YyYc9Q2XsFCafdZEKabQ8n8T
+  OK   cross.CP: no open leg, no locked margin, capital $112.438300
+    tx exit.withdraw.cross.CP: 59bWVuEhcJoJMRNkMagkL8Js9xRUtAgFymbKTDypkaqeQAwNLAcrYNcf7L4UmUz8kAZpNHTk4tcRzkuWBGGxvVYx
+    tx exit.BTC.ins-withdraw: 56D6YMLhgGARnQNECc5BcK9Atq78WbpREBgjVhDfamwRQsmS8z2j2DeRjpTPVjw5Z2w6su9Hg5H8P3cnvmHZociT
+    tx exit.ETH.ins-withdraw: 2YwtmEwsCJQXvUd6cZwhNrk6QmjyoRxvy5hyPrhky5h66vS1jkbYYpekVbvVHHDLK3qib3QsEBkyTcTQdwB5cp5J
+    tx exit.TST.claim-reward: 4Ct9wEAXCL4wzscaa9FcME2Ei176g1C6bjXy6TAVt8t29FQXKzrkBjVj9ma94XmSpWAmTJK34co1hWuoUHKBzVkG
+    tx exit.FRT.claim-reward: 5LoVguocqktKcGrEWbn1enuRznab1MXB1ajVK9cXii3oCdepmqyucufFhiJdU4E6b7kuM3MnjU5JKLFrgFaqVbKk
+    tx exit.XA.ins-withdraw: hrKToLLVeGD2QiBkuMNARFAsbR6hHe3iSnjyiFiTnhQUYD3NJXWZQGPcqhsxzbpwNp9Gj98dGyyQ7PZtpAndwhF
+    tx exit.XA.claim-reward: 5esQjBwcHTUwQUu3gJMYiiXnfiDENwm6QnaXRNaBexsJbP6sVxmaoM2f8o6PPwnTNAdzqjj7C5mjNH2J6mJSMHXt
+    tx exit.XB.claim-reward: GStGBePP57V8dorV8bter4sdWzNmL4YA1zjhXzPwLtQSoSgBBsoaf8NCVgAc55K4APZ2hBmUAGLiDGHqtLBhYrP
+  OK   V == SPL == C + I + R + F @slot 529973086 V=$0.006339 SPL=$0.006339 C=$0.000000 I=$0.000001 R=$0.000004 S=$0.000000 Rew=$0.006334
+  OK   C == 0: every portfolio's collateral is withdrawn
+  OK   no open interest on any market, insFronted == 0 everywhere
+  OK   vault after the exit: $0.006339 = reward pots 6334 atoms (BTC / ETH: claimable only by the reward module) + insurance nobody can withdraw 1 atom(s) (PM: pool-PDA insuranceAuth; TST: zero insuranceAuth) + residual dust 4
+    funder USDC: 2003.268299 -> 2399.376661 (+$396.108362 returned by the exit)
+
+V2-SMOKE EXIT: 16 ok, 0 failed

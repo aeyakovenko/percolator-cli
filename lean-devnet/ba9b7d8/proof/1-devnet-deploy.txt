@@ -1,0 +1,81 @@
+percolator-lean v2 (ba9b7d8) deploy — DEVNET (executing)
+funder / upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK | keys /home/ubuntu/.config/solana/lean-ba9b7d8-devnet | manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-aa31e3f75f16df30d/lean-devnet/ba9b7d8/manifest-v2-devnet.json
+
+[0 local v2 build]
+  OK   percolator.so: 99656 B sha256 a78a9a4b8bd04feb… == the ba9b7d8 build (upstream MainnetFacts.lean constant)
+  OK   oracle_adapter.so: 18656 B sha256 a35086265adcff3c… == the ba9b7d8 build (upstream MainnetFacts.lean constant)
+  OK   reward_module.so: 21856 B sha256 328296e026c2c210… == the ba9b7d8 build (upstream MainnetFacts.lean constant)
+  OK   insurance_module.so: 13248 B sha256 b24ddc8957df90b3… == the ba9b7d8 build (upstream MainnetFacts.lean constant)
+  OK   oracle_amm_matcher.so: 23672 B sha256 6f82e04db47f3f98… == the ba9b7d8 build (upstream MainnetFacts.lean constant)
+
+[parameters]
+  OK   CreateMarket params pass the v2 checks: IM 1000 MM 600 liqFee 50 tradeFee 2 maxMove 100 bps, minMm 1000000, 100% of the trade fee -> the reward pot (rewardRecipient set), funding 100/500/100/1440
+  OK   funding decay 1440 is the largest the v2 guard accepts (budget tradeFee 2 x 72000 = 144000; 1441 is rejected)
+  OK   CreateMarket WITHOUT a rewardRecipient would be rejected (tradeFeeBps > 0): the reward cfg is wired at birth
+
+[1 programs -> NEW ids]
+  deploying percolator.so -> 5suQBgNhs7VGysUPmpwXHKZnXUjaQxX9r7FLkH6x2n7U …
+    Program Id: 5suQBgNhs7VGysUPmpwXHKZnXUjaQxX9r7FLkH6x2n7U
+    Signature: 43EZ7pbfYbGC8eMP5asEGr8LgcarudhRgCQPmSM9wWqfGCNg624iynSx2bGdtyi2ufySu5bWQG8gR1k4ZV6BRtFq
+  OK   percolator 5suQBgNhs7VGysUPmpwXHKZnXUjaQxX9r7FLkH6x2n7U: on-chain code sha256 a78a9a4b8bd04feb… == ba9b7d8 build (99656 B; program data holds 99656 B of code space), upgrade authority = funder
+  deploying oracle_adapter.so -> GrtXMfLkj474Y2awkWWotm62F9DidYUuxVV2csNDMWdt …
+    Program Id: GrtXMfLkj474Y2awkWWotm62F9DidYUuxVV2csNDMWdt
+    Signature: 3UgQeBDte2KY3hNcLXNUKtv3T8dgvaH1mNdmTRiev7B2XSJSRam98HC3Zjfx9SK29WRDoytTUCwyQmzLycbYG46o
+  OK   oracle_adapter GrtXMfLkj474Y2awkWWotm62F9DidYUuxVV2csNDMWdt: on-chain code sha256 a35086265adcff3c… == ba9b7d8 build (18656 B; program data holds 18656 B of code space), upgrade authority = funder
+  deploying reward_module.so -> 6NHvrwXiLGZk5pLw6ek2cpiFfh3z7HoDAU2y3u8hBuHY …
+    Program Id: 6NHvrwXiLGZk5pLw6ek2cpiFfh3z7HoDAU2y3u8hBuHY
+    Signature: 4qU6NKD9u4511sVxHfehjvTSMgowXda5MtFfXmigiRgVPGfiWQxeXRpan4sr2uadtQ3syekyzZNhhhGS5U9dwvrA
+  OK   reward_module 6NHvrwXiLGZk5pLw6ek2cpiFfh3z7HoDAU2y3u8hBuHY: on-chain code sha256 328296e026c2c210… == ba9b7d8 build (21856 B; program data holds 21856 B of code space), upgrade authority = funder
+  deploying insurance_module.so -> Dbt5KrtdyCkoPWC4SAsqsdFhmbYxyruTcqquhuFQ9pxC …
+    Program Id: Dbt5KrtdyCkoPWC4SAsqsdFhmbYxyruTcqquhuFQ9pxC
+    Signature: 5qDzbaQBoy1hVYrnfuVJWfqy2tncToCTKJZEBK5DkUe1TRrAWCdgHhwcTzvGoLZMhtRdttXYVoPcTsQVPed1LB9X
+  OK   insurance_module Dbt5KrtdyCkoPWC4SAsqsdFhmbYxyruTcqquhuFQ9pxC: on-chain code sha256 b24ddc8957df90b3… == ba9b7d8 build (13248 B; program data holds 13248 B of code space), upgrade authority = funder
+  deploying oracle_amm_matcher.so -> FKwCJCSGW8GdyJX6uhjaH7GzmUPNoB7MvBLnAEcLQGLV …
+    Program Id: FKwCJCSGW8GdyJX6uhjaH7GzmUPNoB7MvBLnAEcLQGLV
+    Signature: 4uQVJwtYKyQCZeB4cFvmzKpyxfUqAMQkQjTMqXhvssfUBzKygoaqcmEGha1kMBQ972LciP4J9z5PJDJvQ7p9QG37
+  OK   oracle_amm_matcher FKwCJCSGW8GdyJX6uhjaH7GzmUPNoB7MvBLnAEcLQGLV: on-chain code sha256 6f82e04db47f3f98… == ba9b7d8 build (23672 B; program data holds 23672 B of code space), upgrade authority = funder
+
+[2 quote mint, DEX]
+  devnet test USDC mint FF69vYZQQvfuL78hZb2SSDtSNfCwnq1HSuwdVFx8m1X2 (6 decimals, no freeze authority)
+    tx initDex: ANrvYuD5ijVMjh9ZrzBb5yWXu2SWthx5ibENAy1s69J6dYzuKwDAa1oaiT9F7MvxcHh5zroxAmQMiViPzw352AQ
+  OK   DEX 9yhzbMS9MvsGHopZ5oBS7EzWsTSVoq32BCAwDDKkoVhV: 128 B (abi v2), adminless, quote mint FF69vYZQQvfuL78hZb2SSDtSNfCwnq1HSuwdVFx8m1X2
+
+[3 markets (oracleAuth = Pyth adapter PDA from birth) + reward cfgs]
+    tx BTC.market+adapter: 57vexadSCog13btgQEgEMdAWBAtJLPHvhQAq6yiDUCUDLtFB1xwt8hGnhV8x3og5XbJDsPz1u4Mk1KnTQF2UPeAF
+    tx BTC.insurance: NrUDRf2CEsDk9TVb1o5AA7SHPGHR7CSQx74VPSNx4P5L7aLyeipj5d9M7d7FKj67nJqo8WUvmRHWXqD92G6XHAb
+    tx BTC.reward-token-accounts: W2J84Dvs6Am3x6HBH9Si8hj6Z5rMsnojZ2PSt5DcGdj8ZFwsNcdnsUF8kr3XuaDfuReFTCukPFSHgwxQWz3bEiS
+    tx BTC.reward-cfg: 3FbJu5joUx55qdf1bzok924UHQsyRKCJCFk9UgTPi7dYLvj99Vg7kDUPRQ231G1U2a55HSFqYFz4uYjrJLmDMhSa
+    BTC first real-Pyth crank: mark $44269.270000 (feed $44269.270000)
+    tx ETH.market+adapter: 5sH1ic5L5axyFPvmwgxWCJh1FSh7JDxek6aymmMYGEphQ8CCw4zZcNBBKfdVRUPnkKVKwQ2DdoMcKQfhhndMns9h
+    tx ETH.insurance: 4TpkCB1nTNE7T5bPVmeiGe9ychxyVsFdjTmRbUv2vthGMzgJ7Us8KmBuKksLHNPSUg7z6ivJTjFWXgcQPBuJ9e7a
+    tx ETH.reward-token-accounts: KDHngf5qBLhB3AdkEA8THDGsH35zLdKn8ar5WzYV4TZa1wEtQ4jcULAQoc6bqfApHCKwDSyiP2sho4CSqrCksBv
+    tx ETH.reward-cfg: 2CwdFcAKm6zCqtzsn3cKUr9zS2zisvts8YLUQyP9rSM9WpQa3gJs9GezmVJawDo3247q6ngQGCir5RnKwr5SEG7s
+    ETH first real-Pyth crank: mark $1395.345769 (feed $1395.345769)
+
+[4 ownerless Pyth-fed OracleAmm ctx + LP | 5 prize portfolios and insurance]
+    tx pfl.ammLp: 3RDXSqEDAxQkMm55smjCiHcj4UF8w5VkY2caFAHPv3hmghNW2j19r76CSnSEqoDJjVFwXq1XiGgteEaqGrj85ufF
+    tx amm.ctx+bind: 3XBSZFQbLnNNxWrGBxztfvgpkMRmPj8Ydz8Pqh9ajoG2k8hfYVcfhbo77djFqpYsSTvsdpQD4uqehEn5f1UCrEXq
+    tx pfl.vaultPortfolio: 4UH5xigMc7UCELX84f2z9A7Jw5sA6YBzpsrMc5mL946qUiN6Y2pBeTToxWH5UEi6SHRGR1MoNDgTocV1ckUyUw3Z
+    tx pfl.userCross: 4kvTtB5viqLvye6aj3TRuGmtXZAAr7wqbMQCPebMeXfC9ubizJMoGSpQVv8SzS1MaHdis5ihUvgsJHQ6dRMvqAZo
+
+[6 liquidator: one takeover portfolio per side (mode 1 is the ONLY liquidation of a solvent leg on v2)]
+    tx pfl.liquidator.long: 4WauG8WpbY8hqdcJPfPeXmqi4Sq3FfuaG1R1B3d9gp9tNZDsJXhpwQmFejrsa8P2saax2tX32oJMMzViXGn8Nkwo
+    tx pfl.liquidator.short: TvWjyZLENWku7e6knWsfWZaD9poP4xEM7hjDx2rEDHUoVV4xnV9VGydGXVMSbkpDPU1sZXPh2NRyzC1Q1mYAE96
+    tx liquidator.fund-sol: 3azfAEy4URWwB816sGChH9NeMFPQzsNdjmfXPvwmPzyYoqefSkfQYnnCiUF76EkccNNcdjBCz6YfsvzG8Wfop9vt
+
+[7 verify]
+  OK   BTC market 6NBtrSDeTtHetNqZ3WTrJ7VuZtSfr879JvCeVgnW7Bxm id 1: 400 B (abi v2), oracleAuth = Pyth adapter PDA, minMm 1000000, maxFrontBps 10000 (insFronted 0), insuranceAuth A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK [wallet], rewardRecipient = its reward-module auth PDA (100% of the fee), funding 100bps/8h decay 1440, mark $44269.270000
+  OK   BTC adapter cfg 2nbDkNLHsihi8xhtf5nYRye43rx5fxwNeUynzFtwRhBQ: 312 B (abi v2), Pyth feed id pinned, bound to the market
+  OK   BTC reward cfg Get5XE1jh1vtVWVnjkqQ36CT7mRjbWBPhv3XoF6Qe7NE: bound to the v2 market / dex / program
+  OK   BTC insurance $20.000000 (no core shares; withdrawable by insuranceAuth only)
+  OK   ETH market HXPC1ie53bp7NiF1oZEvyp3t1tRuBonmqmrFJcMrEP7b id 2: 400 B (abi v2), oracleAuth = Pyth adapter PDA, minMm 1000000, maxFrontBps 10000 (insFronted 0), insuranceAuth A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK [wallet], rewardRecipient = its reward-module auth PDA (100% of the fee), funding 100bps/8h decay 1440, mark $1395.345769
+  OK   ETH adapter cfg 2jqcxB33qDwDN7a5khJx3cVXf1Wz7PtzFE1Lw27dfNop: 312 B (abi v2), Pyth feed id pinned, bound to the market
+  OK   ETH reward cfg DnishJTVk4LHARDmk21rrx4NeRnVxyY69CqUPAej9HwS: bound to the v2 market / dex / program
+  OK   ETH insurance $20.000000 (no core shares; withdrawable by insuranceAuth only)
+  OK   OracleAmm ctx QaNXgTydWLBSdqj7sqxxm7hGk7dZXunaU2cAVE8VHks: 1,712 B (ba9b7d8), ownerless, Pyth-fed, pinned to the v2 program, LP bound
+  OK   prize vaultPortfolio DAie5FK7LiGm3HBs14UFwWgyzAkZ28xfmLz6GAZWejT3: $20.000000
+  OK   prize userCross 7XZWy2FVRErjdNJnZhDfXUfyrtf97xhQEmSqcBgjMMAp: $20.000000
+  OK   prize ammLp Apka1WmgRrx66WPhhrpGRPRzyKLUFHAD9B9QxGb5vq2x: $20.000000
+  OK   V == SPL == C + I + R + F @slot 529969940 V=$180.000000 SPL=$180.000000 C=$140.000000 I=$40.000000 R=$0.000000 S=$0.000000 Rew=$0.000000
+
+V2-DEPLOY DEVNET: 27 ok, 0 failed -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-aa31e3f75f16df30d/lean-devnet/ba9b7d8/manifest-v2-devnet.json

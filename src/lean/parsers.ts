@@ -73,9 +73,9 @@ export function parseDex(b: Buffer): Dex {
 
 // ---------------------------------------------------------------- Market
 export interface Market {
-  /** which core ABI this account belongs to (from its size). Fields the layout lacks parse as 0 / null: on v2 @ 4fcb8ac
+  /** which core ABI this account belongs to (from its size). Fields the layout lacks parse as 0 / null: on v2 @ ba9b7d8
    *  that is marketAdmin and maxInsDrawBps (maxFrontBps u16 @6 and insFronted @360 exist there since v2.2). EXCEPTION: rewardBps, which v2
-   *  @ 4fcb8ac no longer stores because 100% of every trade fee goes to the reward pot — it is reported as 10000 there. */
+   *  @ ba9b7d8 no longer stores because 100% of every trade fee goes to the reward pot — it is reported as 10000 there. */
   abi: LeanAbi;
   /** 1 iff unfronted bad debt latched the order-independent deficit escrow */
   deficitMode: number;
@@ -95,6 +95,9 @@ export interface Market {
   /** raw cumulative K (biased by K_ZERO) */
   kLong: bigint; kShort: bigint;
   resolvedNum: bigint; resolvedDen: bigint; activeLegs: bigint; rewardBps: bigint; rewardAccrued: bigint; rewardRecipient: PublicKey;
+  /** v2 @ ba9b7d8 ONLY (the key is ABSENT on r4, whose parsed output is frozen by the golden fixture): the birth-frozen
+   *  key that may sign core op 9 WithdrawInsurance; null = zero key (nobody can ever withdraw: donate-only market). */
+  insuranceAuth?: PublicKey | null;
   /** 9b45ad1 built-in funding: packed cfg (0 = off), raw biased premium EWMA, and its signed E6 value (100 = 1 bps). */
   fundingCfg: bigint; premiumEwma: bigint; premiumE6: bigint;
   funding: { baseIntE6: number; deadbandE6: number; maxFund8hBps: number; decaySlots: number } | null;
@@ -124,6 +127,7 @@ export function parseMarket(b: Buffer): Market {
     rewardBps: O.rewardBps === undefined ? 10_000n : u64(b, O.rewardBps), rewardAccrued: u64(b, O.rewardAccrued), rewardRecipient: pk(b, O.rewardRecipient),
     fundingCfg: u64(b, O.fundingCfg), premiumEwma: u64(b, O.premiumEwma), premiumE6: u64(b, O.premiumEwma) - PREM_ZERO,
     funding: fundingOf(u64(b, O.fundingCfg)),
+    ...(O.insuranceAuth === undefined ? {} : { insuranceAuth: isZeroKey(b, O.insuranceAuth) ? null : pk(b, O.insuranceAuth) }),
   };
 }
 /** Signed K relative to K_ZERO. */
@@ -168,7 +172,9 @@ export function parsePortfolio(b: Buffer): Portfolio {
 /** Legs the program's same-slot freshness check covers (active and not flat). */
 export const openLegs = (p: Portfolio) => p.legs.filter((l) => l.side !== SIDE.FLAT);
 
-// ---------------------------------------------------------------- InsReceipt
+// ---------------------------------------------------------------- InsReceipt (r4 CORE receipt, 88 B "INSR")
+// NOT the InsuranceModule receipt of v2 @ ba9b7d8, which has the SAME size and magic but other offsets and is owned by
+// the module program: parse that one with parseModuleInsReceipt (insurance-module.ts). Tell them apart by OWNER.
 export interface InsReceipt {
   marketId: bigint; owner: PublicKey; market: PublicKey; shares: bigint;
   /** 55c167f: (slot >> 4) of the last share-minting DepositInsurance into this receipt. 0 for a receipt that was only
@@ -187,8 +193,8 @@ export function parseInsReceipt(b: Buffer): InsReceipt {
  * Returns that slot, whether `curSlot` has reached it, and how many slots are left.
  * NOT covered (read the Market): with OI > 0 the withdraw additionally needs insFronted == 0 and
  * adlLong == adlShort == ADL_ONE (else nonzeroOi 118); an EMPTY market (no OI, no raw basis) has no cooldown at all.
- * v2 @ 4fcb8ac: insFronted == 0 is required UNCONDITIONALLY (empty market or not, any status), else nonzeroState 119 —
- * and so is the LP form of DepositInsurance (a donation is not gated).
+ * r4 ONLY. v2 @ ba9b7d8 has no core receipt and no core cooldown: core op 9 is signed by Market.insuranceAuth and is
+ * ungated; the InsuranceModule has its own per-pool cooldown (insModuleWithdrawReadyAt in insurance-module.ts).
  */
 export function insWithdrawReadyAt(receipt: Pick<InsReceipt, "lastDepositBucket">, curSlot: bigint | number): { ready: boolean; readySlot: bigint; slotsLeft: bigint } {
   const cur = BigInt(curSlot);
@@ -294,8 +300,8 @@ export interface OracleAmmSlot {
 }
 export interface OracleAmmCtx {
   /** "b8208ca" = 1,744 B ctx (fee-on-top, authenticated flow, pinned percolator program); "3faf5b3" = 1,584 B ctx */
-  layout: "b8208ca" | "3faf5b3" | "4fcb8ac";
-  /** core ABI the ctx's matcher belongs to ("v2" for the 1,712 B 4fcb8ac ctx, "r4" otherwise) */
+  layout: "b8208ca" | "3faf5b3" | "ba9b7d8";
+  /** core ABI the ctx's matcher belongs to ("v2" for the 1,712 B ba9b7d8 ctx, "r4" otherwise) */
   abi: LeanAbi;
   /** b8208ca: the percolator program the LP portfolio must be owned by (null on a 3faf5b3 ctx) */
   percolatorProgram: PublicKey | null;
@@ -312,9 +318,9 @@ export interface OracleAmmCtx {
 }
 /** Parse an OracleAmm ctx of either layout (1,744 B b8208ca or 1,584 B 3faf5b3; told apart by the account size). */
 export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
-  // three layouts: 1,744 B (b8208ca, r4 ABI), 1,712 B (4fcb8ac, v2 ABI: no owner field) and the retired 1,584 B (3faf5b3)
+  // three layouts: 1,744 B (b8208ca, r4 ABI), 1,712 B (ba9b7d8, v2 ABI: no owner field) and the retired 1,584 B (3faf5b3)
   const abi = abiOfSize("oracleAmmCtx", b.length);
-  const v2 = abi !== null;   // "b8208ca features" (fee-on-top, authenticated flow, pinned percolator program) — also on 4fcb8ac
+  const v2 = abi !== null;   // "b8208ca features" (fee-on-top, authenticated flow, pinned percolator program) — also on ba9b7d8
   if (!v2 && b.length !== ORACLE_AMM_CTX_SIZE_V1) throw new Error(`OracleAmmCtx: bad size (${b.length} is neither ${ORACLE_AMM_CTX_SIZE} nor ${LEAN_ABI.v2.sizes.oracleAmmCtx} nor ${ORACLE_AMM_CTX_SIZE_V1})`);
   expect(b, MAGIC.MRET, b.length, "OracleAmmCtx");
   const O: import("./abi.js").OracleAmmLayout = abi ? LEAN_ABI[abi].amm : { ...AmmOff, ...AmmOffV1 }, S = AmmSlotOff;
@@ -323,7 +329,7 @@ export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
   if (allowedCount < 1 || allowedCount > MAX_LEGS) throw new Error(`OracleAmmCtx: bad allowedCount ${allowedCount}`);
   const allowedMarkets = Array.from({ length: allowedCount }, (_, i) => u64(b, O.allowedMarkets + i * 8));
   return {
-    layout: abi === "v2" ? "4fcb8ac" : v2 ? "b8208ca" : "3faf5b3", abi: abi ?? "r4", percolatorProgram: v2 ? pk(b, O.percolatorProg) : null,
+    layout: abi === "v2" ? "ba9b7d8" : v2 ? "b8208ca" : "3faf5b3", abi: abi ?? "r4", percolatorProgram: v2 ? pk(b, O.percolatorProg) : null,
     status: u32(b, O.status), seq: u64(b, O.seq),
     lastQuote: { execPrice: u64(b, O.quotesBase), fillQty: u64(b, O.quotesBase + 8) },
     owner: O.owner === undefined || isZeroKey(b, O.owner) ? null : pk(b, O.owner),
@@ -431,7 +437,7 @@ export interface OracleAmmQuoteInput {
    *  withLegRefresh / oracleAmmTradeFresh carries the RefreshLeg. Pass false to model a bare direct OracleAmmQuote. */
   lpLegFresh?: boolean;
 }
-const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a", "4fcb8ac"];
+const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a", "ba9b7d8"];
 /** The revision deployed on the live round-4 mainnet matcher (D9P5Aej…): the default when nothing else is said. */
 export const ORACLE_AMM_REV_LATEST: OracleAmmRev = "217e27a";
 let oracleAmmRev: OracleAmmRev = (() => {
@@ -449,7 +455,7 @@ export function setOracleAmmRev(rev: OracleAmmRev): void {
   oracleAmmRev = rev;
 }
 /** e3e534d rules (ceiling decay, 606 LP-leg freshness, ownerless frozen ctx) apply: e3e534d and every later revision. */
-export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a" || rev === "4fcb8ac";
+export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a" || rev === "ba9b7d8";
 export interface OracleAmmQuote {
   isBuy: boolean;
   /** true = the fill reduces the AMM's inventory (always-on, tighter spread, capped at the inventory so it never flips) */
@@ -528,17 +534,17 @@ export function oracleAmmQuote(
   const curSlot = q.slot ?? slot.lastQuoteSlot;
   const prevFlow = slot.flowEwmaBiased === 0n && slot.lastQuoteSlot === 0n ? FZ : slot.flowEwmaBiased;
   const dt = curSlot > slot.lastQuoteSlot ? curSlot - slot.lastQuoteSlot : 0n;
-  const v2 = ctx.layout === "b8208ca" || ctx.layout === "4fcb8ac";
-  // a 1,712 B ctx can only be run by the 4fcb8ac matcher: the revision comes from the ctx itself there (a dual-ABI
+  const v2 = ctx.layout === "b8208ca" || ctx.layout === "ba9b7d8";
+  // a 1,712 B ctx can only be run by the ba9b7d8 matcher: the revision comes from the ctx itself there (a dual-ABI
   // process must not depend on the module-global default, which describes the r4 deployment)
-  const revNow: OracleAmmRev = ctx.layout === "4fcb8ac" ? "4fcb8ac" : q.rev ?? oracleAmmRev;
+  const revNow: OracleAmmRev = ctx.layout === "ba9b7d8" ? "ba9b7d8" : q.rev ?? oracleAmmRev;
   const hawkes = v2 && (revNow === "b8cca72" || oracleAmmRevIsE3(revNow));
   // e3e534d: decays round UP (mulDiv64Ceil) so 1-slot sampling can never strip the state by rounding — which also means
   // a value v does not decay at all across a gap dt while v * dt < ewmaDecaySlots (see ORACLE_AMM_CODE notes)
   const e3 = v2 && oracleAmmRevIsE3(revNow);
   // 217e27a (upstream issue #14): an INCREASING quote that falls outside the mark's maxMove band is REJECTED (604)
   // instead of being clamped onto the band edge (the clamp stripped the edge + fee-on-top from the LP's price)
-  const failClosed = v2 && (revNow === "217e27a" || revNow === "4fcb8ac");
+  const failClosed = v2 && (revNow === "217e27a" || revNow === "ba9b7d8");
   const dec = e3 ? mulDivCeil : mulDiv;
   // e3e534d: LP-leg freshness (606), checked before any state is touched
   if (e3 && leg && ammSide !== SIDE.FLAT && q.lpLegFresh === false
@@ -686,7 +692,7 @@ export function oracleAmmMinHalfSpreadBps(
 ): bigint {
   // b8208ca fee-on-top: an inventory-increasing quote additionally carries the market's tradeFeeBps (the smallest one bounds it).
   // `net: true` returns the LP's edge AFTER paying that fee itself on the opening fill (= the bound without the fee term).
-  const fees = (p.layout === "b8208ca" || p.layout === "4fcb8ac") && p.slots?.length ? p.slots.map((s) => s.tradeFeeBps) : [0n];
+  const fees = (p.layout === "b8208ca" || p.layout === "ba9b7d8") && p.slots?.length ? p.slots.map((s) => s.tradeFeeBps) : [0n];
   const fee = o.net ? 0n : fees.reduce((a, b) => (a < b ? a : b));
   const inc = p.baseSpreadBps - BigInt(p.crossBetaBps ?? 0) + fee, red = p.reduceSpreadBps - p.maxSkewBps;
   return inc < red ? inc : red;
@@ -850,7 +856,8 @@ export function checkDexInvariants(
     need(m.oiLong <= m.rawBasisLong, `${id}: oiLong ${m.oiLong} > rawBasisLong ${m.rawBasisLong}`);
     need(m.oiShort <= m.rawBasisShort, `${id}: oiShort ${m.oiShort} > rawBasisShort ${m.rawBasisShort}`);
     need(m.adlLong <= ADL_ONE && m.adlShort <= ADL_ONE, `${id}: adl > ADL_ONE`);
-    if (receipts) {
+    // r4 only: on v2 @ ba9b7d8 totalInsShares is reserved zero and receipts belong to the InsuranceModule (checkInsPoolInvariants)
+    if (receipts && LEAN_ABI[m.abi].caps.insuranceLp === "coreShares") {
       const mShares = receipts.filter((r) => r.marketId === m.marketId).reduce((a, r) => a + r.shares, 0n);
       need(mShares <= m.totalInsShares, `${id}: Σreceipt.shares ${mShares} > totalInsShares ${m.totalInsShares}`);
     }

@@ -26,3 +26,4 @@ export * from "./events.js";
 export * from "./adl-heal.js";
 export * from "./liquidator.js";
 export * from "./reward-module.js";
+export * from "./insurance-module.js";

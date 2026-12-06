@@ -145,7 +145,7 @@ export function createMarket(p: PublicKey, a: {
   ], d);
 }
 
-// ================================================================= v2 ABI (4fcb8ac) core builders
+// ================================================================= v2 ABI (ba9b7d8) core builders
 // Only InitDex and CreateMarket changed their accounts / data; every other core op (4..19, 21..23) and the satellite
 // Init / Crank / Quote instructions are byte-identical on both ABIs (the ACCOUNTS they are given differ in size, which
 // is the caller's createAccount). Ops 1, 3, 20 (core), 2..4 (adapter), 1 / 3 (OracleAmm) do not exist on v2: see
@@ -176,7 +176,7 @@ export function initDexV2(p: PublicKey, a: {
   return ix(p, [w(a.dex), w(a.admin, true), r(a.mint), w(vault), r(a.tokenProgram ?? TOKEN_PROGRAM_ID), r(a.systemProgram ?? SYSTEM_PROGRAM_ID)], d);
 }
 
-/** CreateMarket parameters of the v2 ABI (4fcb8ac). No rewardBps: 100% of every trade fee goes to the market's reward pot
+/** CreateMarket parameters of the v2 ABI (ba9b7d8). No rewardBps: 100% of every trade fee goes to the market's reward pot
  *  (Market.rewardAccrued, claimable only by rewardRecipient); insurance receives NO trade fee. ONE fronting knob,
  *  maxFrontBps (there is no maxInsDrawBps on v2). */
 export interface MarketParamsV2 {
@@ -194,6 +194,12 @@ export interface MarketParamsV2 {
    *  (insurance + insFronted) outstanding at any time; losers repay it ahead of R_m. 10000 = the WHOLE insurance of the
    *  market can be fronted — and is lost for good when the loser goes bankrupt before repaying. */
   maxFrontBps?: bigint;
+  /** ba9b7d8: the ONLY key that may ever withdraw this market's insurance (core op 9), frozen at birth. Zero / omitted =
+   *  nobody: every insurance deposit to the market is then a donation that never leaves (a RESOLVED market's orphan
+   *  insurance goes to the reward pot). Intended value: the InsuranceModule pool PDA (deriveInsPool) — but see
+   *  insurance-module.ts: at ba9b7d8 that pool cannot be created on a real cluster, and a market pointing at it is
+   *  donate-only in practice. A wallet key makes that wallet the sole owner of the market's insurance. */
+  insuranceAuth?: PublicKey;
 }
 const zeroKey = (k: PublicKey | undefined) => !k || k.equals(PublicKey.default);
 /** Why the v2 program would reject these CreateMarket parameters with 103, or null (pure port of handleCreateMarket's checks). */
@@ -214,13 +220,15 @@ export function marketParamsV2Problem(m: MarketParamsV2): string | null {
   if (m.tradeFeeBps > 1000n || m.maxOi <= 0n || m.maxOi > MAX_OI) return "tradeFeeBps > 1000 or maxOi out of range";
   return v2FundingCfgProblem({ fundingCfg: funding, tradeFeeBps: m.tradeFeeBps, maxMoveBps: m.maxMoveBps });
 }
-/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ 4fcb8ac): `market` = fresh 368 B account owned by the program.
+/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ ba9b7d8): `market` = fresh 400 B account owned by the program.
  *  No create fee, no market admin. Accounts (5): dex(W), market(W), mint, oracleAuth, creator(S).
  *  Data: [2, initPrice@1, imBps@9, mmBps@17, liqFeeBps@25, tradeFeeBps@33, maxMoveBps@41, maxOi@49, exitWindow@57,
  *  maxStaleness@65, minMm@73] = 81 B; + rewardRecipient@81 = 113 B; + fundingCfg@113 = 121 B (the 32-byte recipient must
  *  be present to set fundingCfg — and funding needs tradeFeeBps > 0, which needs a non-zero recipient anyway);
  *  + maxFrontBps@121 (u16) = 123 B, emitted ONLY when maxFrontBps > 0 (the recipient / fundingCfg slots are then present
- *  and may be zero) — with maxFrontBps 0 / omitted the data is byte-identical to the 87290e9 forms.
+ *  and may be zero) — with maxFrontBps 0 / omitted the data is byte-identical to the 87290e9 forms;
+ *  + insuranceAuth@123 (32 B) = 155 B, emitted ONLY when insuranceAuth is a non-zero key (maxFrontBps is then present
+ *  and may be 0).
  *  Throws where the program would return 103 (marketParamsV2Problem). */
 export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: PublicKey; mint: PublicKey; oracleAuth: PublicKey; creator: PublicKey; params: MarketParamsV2 }) {
   const m = a.params, fn = "createMarketV2";
@@ -233,12 +241,14 @@ export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: Public
   if (prob) throw new RangeError(`${fn}: ${prob} (the program would fail 103 invalidParams)`);
   reqDistinct(fn, [["dex", a.dex], ["market", a.market], ["mint", a.mint], ["oracleAuth", a.oracleAuth]]);
   const hasRecipient = !zeroKey(m.rewardRecipient);
-  const d = data(front !== 0n ? 123 : funding !== 0n ? 121 : hasRecipient ? 113 : 81, IX.CreateMarket);
+  const hasInsAuth = !zeroKey(m.insuranceAuth);
+  const d = data(hasInsAuth ? 155 : front !== 0n ? 123 : funding !== 0n ? 121 : hasRecipient ? 113 : 81, IX.CreateMarket);
   [m.initPrice, m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness, m.minMm]
     .forEach((v, i) => d.writeBigUInt64LE(v, 1 + 8 * i));
   if (hasRecipient) m.rewardRecipient!.toBuffer().copy(d, 81);
   if (d.length >= 121) d.writeBigUInt64LE(funding, 113);
   if (d.length >= 123) d.writeUInt16LE(Number(front), 121);
+  if (hasInsAuth) m.insuranceAuth!.toBuffer().copy(d, 123);
   return ix(p, [w(a.dex), w(a.market), r(a.mint), r(a.oracleAuth), r(a.creator, true)], d);
 }
 
@@ -285,7 +295,35 @@ export function withdrawCollateral(p: PublicKey, v: VaultAccounts, a: { portfoli
   return ix(p, [w(v.dex), w(a.portfolio), r(a.owner, true), w(a.destToken), r(v.mint), w(v.vault), r(tok(v))], d);
 }
 
-/** op 8. `receipt` is a fresh INS_RECEIPT_SIZE account (or existing receipt of `lp`). donate=true mints no shares. */
+/** v2 @ ba9b7d8 op 8 DepositInsurance (Program.lean handleDepositInsurance): ANYONE adds `amount` to the market's
+ *  insurance I_m — no receipt, no shares (the LP share pool is the external InsuranceModule, which CPIs this op).
+ *  Any status but TOMBSTONED (101). Accounts (7): dex(W), market(W), depositor(S), sourceToken(W), mint, vault(W),
+ *  tokenProgram. Data [8, amount u64] = 9 B. A direct call is a gift to whoever can withdraw (Market.insuranceAuth). */
+export function depositInsuranceV2(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; depositor: PublicKey; sourceToken: PublicKey; amount: bigint }) {
+  const fn = "depositInsuranceV2", amount = reqU64(fn, "amount", a.amount);
+  if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0 (the program would fail 103)`);
+  reqDistinct(fn, [["dex", v.dex], ["market", a.market], ["depositor", a.depositor], ["sourceToken", a.sourceToken], ["mint", v.mint], ["vault", v.vault]]);
+  const d = data(9, IX.DepositInsurance);
+  d.writeBigUInt64LE(amount, 1);
+  return ix(p, [w(v.dex), w(a.market), r(a.depositor, true), w(a.sourceToken), r(v.mint), w(v.vault), r(tok(v))], d);
+}
+/** v2 @ ba9b7d8 op 9 WithdrawInsurance (Program.lean handleWithdrawInsurance): `insuranceAuth` (must equal the
+ *  market's birth-frozen Market.insuranceAuth, else 102; a market whose insuranceAuth is zero fails 102 for everyone)
+ *  takes `amount` <= I_m (else 108) out of the market's insurance. Any status but TOMBSTONED. There is NO other gate:
+ *  open interest, ADL state, insFronted > 0 and deposit age do not matter. Accounts (7): dex(W), market(W),
+ *  insuranceAuth(S), destToken(W), mint, vault(W), tokenProgram. Data [9, amount u64] = 9 B.
+ *  (When insuranceAuth is the InsuranceModule pool PDA only that program can sign: use insWithdraw.) */
+export function withdrawInsuranceV2(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; insuranceAuth: PublicKey; destToken: PublicKey; amount: bigint }) {
+  const fn = "withdrawInsuranceV2", amount = reqU64(fn, "amount", a.amount);
+  if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0 (the program would fail 103)`);
+  reqDistinct(fn, [["dex", v.dex], ["market", a.market], ["insuranceAuth", a.insuranceAuth], ["destToken", a.destToken], ["mint", v.mint], ["vault", v.vault]]);
+  const d = data(9, IX.WithdrawInsurance);
+  d.writeBigUInt64LE(amount, 1);
+  return ix(p, [w(v.dex), w(a.market), r(a.insuranceAuth, true), w(a.destToken), r(v.mint), w(v.vault), r(tok(v))], d);
+}
+
+/** r4 (e3e534d) op 8 — NOT v2 @ ba9b7d8 (use depositInsuranceV2 / insDeposit there: 7 accounts, no receipt).
+ *  `receipt` is a fresh INS_RECEIPT_SIZE account (or existing receipt of `lp`). donate=true mints no shares. */
 export function depositInsurance(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; receipt: PublicKey; lp: PublicKey; sourceToken: PublicKey; amount: bigint; donate?: boolean }) {
   const d = data(10, IX.DepositInsurance);
   d.writeBigUInt64LE(a.amount, 1);
@@ -293,7 +331,7 @@ export function depositInsurance(p: PublicKey, v: VaultAccounts, a: { market: Pu
   return ix(p, [w(v.dex), w(a.market), w(a.receipt), r(a.lp, true), w(a.sourceToken), r(v.mint), w(v.vault), r(tok(v))], d);
 }
 
-/** op 9. Only when the market has zero OI. */
+/** r4 (e3e534d) op 9 — NOT v2 @ ba9b7d8 (use withdrawInsuranceV2 / insWithdraw there). Only when the market has zero OI. */
 export function withdrawInsurance(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; receipt: PublicKey; lp: PublicKey; destToken: PublicKey; burnShares: bigint }) {
   const d = data(9, IX.WithdrawInsurance);
   d.writeBigUInt64LE(a.burnShares, 1);

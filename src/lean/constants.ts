@@ -306,8 +306,8 @@ export function leanErrorName(code: number): string {
  *           clamped onto the mark's maxMove band — ask > markHi, bid < markLo, min(mark, feed) <= confPad and
  *           ref <= ref * edge / 1e4 all fail closed with 604 oracleDiverged. Reducing quotes, state updates, ctx layout,
  *           instruction data and every other program (core / adapter / reward are byte-identical) are unchanged. */
-/** "4fcb8ac" (the v2 core ABI, "v2.2"): 217e27a quoting, no change in the quote path; only the ctx layout moved (1,712 B) and the dead ops 1 / 3 are gone. A 1,712 B ctx is ALWAYS run by this revision. (OracleAmmMatcher.lean is unchanged since 74d0e1b; the ELF differs per core revision — it checks the Market size, 368 B at 4fcb8ac / 360 B at the retired 87290e9 — and per lean-svm revision.) */
-export type OracleAmmRev = "b8208ca" | "b8cca72" | "e3e534d" | "217e27a" | "4fcb8ac";
+/** "ba9b7d8" (the v2 core ABI): 217e27a quoting, no change in the quote path; only the ctx layout moved (1,712 B) and the dead ops 1 / 3 are gone. A 1,712 B ctx is ALWAYS run by this revision. (OracleAmmMatcher.lean is unchanged since 74d0e1b; the ELF differs per core revision — it checks the Market size, 400 B at ba9b7d8 / 368 B at the retired 4fcb8ac — and per lean-svm revision.) */
+export type OracleAmmRev = "b8208ca" | "b8cca72" | "e3e534d" | "217e27a" | "ba9b7d8";
 /** deployed code (percolator-lean build) per revision: exact ELF length + sha256, for on-chain verification */
 export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha256: string }>> = {
   b8208ca: { len: 24_416, sha256: "b5c3b57a70890a511c06ac21286118ece6fc356efb20da0a38923413848fc80d" },
@@ -317,5 +317,5 @@ export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha25
   // difference to the deployed code is the source change (core / adapter / reward come out byte-identical to e3e534d).
   // lean-svm 35b7c3c (the revision the 217e27a proof modules need) compiles the identical ELF.
   "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
-  "4fcb8ac": { len: 23_672, sha256: "98f73507a0fae358eb8676c8d4784cbcacdf2b34ebcec516df69b50e32a3cf77" },
+  "ba9b7d8": { len: 23_672, sha256: "6f82e04db47f3f98a6c2a8def70eef3efe1a3adccd1ffc3dfab77f106113ab4f" },
 };
