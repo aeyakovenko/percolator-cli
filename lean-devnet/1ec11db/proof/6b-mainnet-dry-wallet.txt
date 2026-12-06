@@ -1,0 +1,63 @@
+percolator-lean v2 (1ec11db) deploy — DRY RUN (mainnet plan; nothing is sent, nothing is written)
+funder / upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK | keys /home/ubuntu/.config/solana/lean-v2 | manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-aa8dc89aacbca8a46/lean-mainnet-v2.json (not written in DRY)
+
+[0 local v2 build]
+  OK   percolator.so: 130904 B sha256 ce6f23288ee31859… == the 1ec11db build (upstream MainnetFacts.lean constant)
+  OK   oracle_adapter.so: 19408 B sha256 801830f6b451b4a1… == the 1ec11db build (upstream MainnetFacts.lean constant)
+  OK   reward_module.so: 27520 B sha256 be86c43e88dbfae2… == the 1ec11db build (upstream MainnetFacts.lean constant)
+  OK   insurance_module.so: 17120 B sha256 30bde70eede407fe… == the 1ec11db build (upstream MainnetFacts.lean constant)
+  OK   oracle_amm_matcher.so: 25968 B sha256 68624c5d04f53fcd… == the 1ec11db build (upstream MainnetFacts.lean constant)
+
+[r4 reference: the live round-4 markets (read only)]
+  OK   BTC r4 market 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp: parsed as abi r4; imBps, mmBps, liqFeeBps, tradeFeeBps, maxMoveBps, maxOi, exitWindow, maxStaleness identical to the v2 plan
+  NOTE BTC: r4 has minMm 0, rewardBps 10000, funding 100/500/100/1440, maxInsDrawBps 2500, maxFrontBps 0 -> v2 plan: minMm 1000000, no rewardBps (100% of the fee -> reward pot), funding 100/500/100/1440, fronting maxFrontBps 10000 (v2 @ 1ec11db: the only knob, max 10000; no maxInsDrawBps)
+  OK   ETH r4 market 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16: parsed as abi r4; imBps, mmBps, liqFeeBps, tradeFeeBps, maxMoveBps, maxOi, exitWindow, maxStaleness identical to the v2 plan
+  NOTE ETH: r4 has minMm 0, rewardBps 10000, funding 100/500/100/1440, maxInsDrawBps 2500, maxFrontBps 0 -> v2 plan: minMm 1000000, no rewardBps (100% of the fee -> reward pot), funding 100/500/100/1440, fronting maxFrontBps 10000 (v2 @ 1ec11db: the only knob, max 10000; no maxInsDrawBps)
+  OK   r4 OracleAmm ctx WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD (1,744 B): the v2 ctx copies its spread params and caps (BTC 13700/2000, ETH 492000/50000)
+
+[parameters]
+  OK   CreateMarket params pass the v2 checks: IM 1000 MM 600 liqFee 50 tradeFee 2 maxMove 100 bps, minMm 1000000, 100% of the trade fee -> the reward pot (rewardRecipient set), funding 100/500/100/1440
+  OK   funding decay 1440 is the largest the v2 guard accepts (budget tradeFee 2 x 72000 = 144000; 1441 is rejected)
+  OK   CreateMarket WITHOUT a rewardRecipient would be rejected (tradeFeeBps > 0): the reward cfg is wired at birth
+
+[1 programs -> NEW ids]
+  PLAN deploy percolator.so (130904 B) to a NEW program id, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: rent 0.66670 SOL (+ the same again for the transient buffer, refunded)
+  PLAN deploy oracle_adapter.so (19408 B) to a NEW program id, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: rent 0.10030 SOL (+ the same again for the transient buffer, refunded)
+  PLAN deploy reward_module.so (27520 B) to a NEW program id, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: rent 0.14151 SOL (+ the same again for the transient buffer, refunded)
+  PLAN deploy insurance_module.so (17120 B) to a NEW program id, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: rent 0.08868 SOL (+ the same again for the transient buffer, refunded)
+  PLAN deploy oracle_amm_matcher.so (25968 B) to a NEW program id, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: rent 0.13363 SOL (+ the same again for the transient buffer, refunded)
+
+[2 quote mint, DEX]
+  PLAN InitDex: Dex 128 B (rent 0.00130 SOL) + vault PDA token account (rent 0.00149 SOL), quote mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v allowFreeze 1; data 12 B, 6 accounts
+
+[3 markets (oracleAuth = Pyth adapter PDA from birth) + reward cfgs]
+  BTC: market-birth transaction 896 B (limit 1232)
+  PLAN BTC: CreateMarket (155 B data, 5 accounts) + InitAdapter in ONE tx — insuranceAuth A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (wallet); Market 400 B (0.00268 SOL), adapter cfg 312 B (0.00224 SOL), Pyth feed GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7), initPrice = cross-checked Pyth at send time (now $43944.300000)
+       reward cfg 400 B (0.00268 SOL) + 3 token accounts (0.00447 SOL): target mint So11111111111111111111111111111111111111112, burnMode 1, epochSlots 32, minBatchQuote 1000000, reserveRateE6 3527696; then the first real-Pyth crank
+  ETH: market-birth transaction 896 B (limit 1232)
+  PLAN ETH: CreateMarket (155 B data, 5 accounts) + InitAdapter in ONE tx — insuranceAuth A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (wallet); Market 400 B (0.00268 SOL), adapter cfg 312 B (0.00224 SOL), Pyth feed 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 (shard 7), initPrice = cross-checked Pyth at send time (now $1399.813504)
+       reward cfg 400 B (0.00268 SOL) + 3 token accounts (0.00447 SOL): target mint So11111111111111111111111111111111111111112, burnMode 1, epochSlots 32, minBatchQuote 1000000, reserveRateE6 119228; then the first real-Pyth crank
+
+[4 ownerless Pyth-fed OracleAmm ctx + LP | 5 prize portfolios and insurance]
+  PLAN portfolio ammLp: 976 B (rent 0.00561 SOL), owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK, DepositCollateral $1388.400000
+  PLAN OracleAmm ctx 1712 B (rent 0.00935 SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets, spreads/caps = r4 ctx; LP portfolio bound
+  PLAN portfolio vaultPortfolio: 976 B (rent 0.00561 SOL), owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK, DepositCollateral $1388.400000
+  PLAN portfolio userCross: 976 B (rent 0.00561 SOL), owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK, DepositCollateral $1388.400000
+  PLAN BTC insurance: core DepositInsurance $1388.400000 (no receipt account; withdrawable only by insuranceAuth [wallet], at any time, up to I_m; earns NO trade fees; FRONTABLE up to maxFrontBps 10000 — lost when a fronted winner's loser goes bankrupt before repaying and the market resolves)
+  PLAN ETH insurance: core DepositInsurance $1388.400000 (no receipt account; withdrawable only by insuranceAuth [wallet], at any time, up to I_m; earns NO trade fees; FRONTABLE up to maxFrontBps 10000 — lost when a fronted winner's loser goes bankrupt before repaying and the market resolves)
+
+[6 liquidator: one takeover portfolio per side (mode 1 is the ONLY liquidation of a solvent leg on v2)]
+  PLAN portfolio liquidator.long: 976 B (rent 0.00561 SOL), owner DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa, DepositCollateral $100.000000
+  PLAN portfolio liquidator.short: 976 B (rent 0.00561 SOL), owner DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa, DepositCollateral $100.000000
+  liquidator key DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa: LIQUIDATOR_KEYPAIR=/home/ubuntu/.config/solana/lean-mainnet-liquidator.json; start scripts/_lean-liquidator.ts with LEAN_MANIFEST=<the v2 manifest> (it reads liquidator.portfolios.{long,short})
+  NOTE liquidator key holds 0.00000 SOL — FUND IT (~0.3 SOL: fees, its USDC ATA, the alarm floor) before the v2 markets open: on v2 this keeper is the only defence against a solvent under-margined leg running into a bankruptcy / ADL / an unpaid insurance front
+  NOTE sizing: $100.000000 per takeover portfolio covers the initial margin of ~$1000.000000 of taken-over notional per side (IM 1000 bps); a larger leg is reported as ALARM and stays unserved; taken-over inventory is NOT unwound automatically (close it against the AMM / net the two portfolios by hand)
+
+[DRY totals — mainnet]
+  SOL: program rent 1.13083 (kept while deployed) + transient deploy buffers up to 1.13083 (refunded) + account rent 0.06431 + fees ~0.02000
+       => needs ~2.34597 SOL available, ~1.21514 SOL spent/locked; funder holds 15.24976 SOL
+  USDC (insuranceAuth mode wallet): 5 prizes x $1388.400000 = $6942.000000 + 2 liquidator takeover portfolios x $100.000000 = $200.000000 => $7142.000000; funder holds $33.982102 (SHORT by $7108.017898: the round-4 prizes are still on the old DEX — fund from the wallet first or move prize by prize)
+  INSURANCE: mode wallet. Market.insuranceAuth = the funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: that key can withdraw both insurance prizes at any time (core op 9, no gate); nobody else can.
+  keepers after the deploy (all take LEAN_MANIFEST=lean-mainnet-v2.json): Pyth pusher / crank cron per market, liquidator (mode-1 takeover), reward bidder, oi monitor
+
+V2-DEPLOY DRY: 11 ok, 0 failed — nothing was sent, no file was written

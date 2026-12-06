@@ -7,6 +7,7 @@
  * Every account is validated (owner == percolator program, exact size, magic); a mismatch is surfaced
  * as an explicit problem (and is part of the change key) instead of decoding garbage.
  */
+import { parseInsPool, parseModuleInsReceipt, insShareValue, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT } from "./insurance-module.js";
 import { PublicKey } from "@solana/web3.js";
 import {
   MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, MktOff, PflOff, LegOff, MAX_LEGS,
@@ -51,7 +52,7 @@ function portfolio(name: string, a: RawAccount | null, programId: PublicKey, pro
   return { state: "ok", capital, lockedMm, value: capital + lockedMm };
 }
 
-/** Market offsets for an EXPECTED market size: the ABI table when the size is a known ABI's (416 = r4, 400 = v2 @ ba9b7d8),
+/** Market offsets for an EXPECTED market size: the ABI table when the size is a known ABI's (416 = r4, 400 = v2 @ 1ec11db),
  *  else the r4 table. NOTE: 400 B was ALSO the size of the round-3 market (r4 offsets for the fields read here; its
  *  programs were closed in 2026-11). decodeBountySnapshot reads a 400 B market as v2; the legacy decodePrizeSnapshot keeps
  *  the r4 offsets unless told `abi: "v2"`. */
@@ -63,7 +64,7 @@ const mktOffFor = (marketSize: number, abi?: LeanAbi): MarketLayout => LEAN_ABI[
  *                   here (status@4, mark@112, insurance@224) sit at the same offsets in the 400-byte
  *                   round-3 layout, so pass 400 to watch a round-3 market.
  * @param abi        offsets to read with: "r4" (default — LEGACY single-market monitor: also for the 400-byte round-3
- *                   layout) or "v2" (a 400-byte ba9b7d8 market: pass marketSize 400 AND abi "v2").
+ *                   layout) or "v2" (a 400-byte 1ec11db market: pass marketSize 400 AND abi "v2").
  */
 export function decodePrizeSnapshot(
   programId: PublicKey, accounts: readonly (RawAccount | null)[], marketSize: number = MARKET_SIZE, abi: LeanAbi = "r4",
@@ -97,7 +98,7 @@ export function decodePrizeSnapshot(
 
 // ---------------------------------------------------------------- multi-market bounty snapshot (round-4 ETH expansion)
 export interface BountyMarketSpec { symbol: string; marketSize?: number;
-  /** v2 @ ba9b7d8 only: the key the manifest records as the market's insuranceAuth (the ONLY key that can withdraw its
+  /** v2 @ 1ec11db only: the key the manifest records as the market's insuranceAuth (the ONLY key that can withdraw its
    *  insurance — a wallet, the InsuranceModule pool PDA, or null for the zero key). When given it is compared with the
    *  on-chain field: a mismatch is an ALERT (the insurance prize would belong to somebody else). */
   insuranceAuth?: PublicKey | null }
@@ -110,10 +111,10 @@ export interface BountyPortfolioSpec {
 }
 export interface BountyMarketState { symbol: string; ok: boolean; insurance: bigint; status: string; mark: bigint; oiLong: bigint; oiShort: bigint; /** Market.rewardAccrued */ rewardAccrued: bigint;
   /** Market.insFronted (0 on a layout without it): insurance currently lent to winners — `insurance` is lower by this much until the
-   *  losers repay it (v2 @ ba9b7d8: or until the market is resolved with it unpaid, then it is lost) */
+   *  losers repay it (v2 @ 1ec11db: or until the market is resolved with it unpaid, then it is lost) */
   insFronted: bigint;
-  /** v2 @ ba9b7d8: Market.insuranceAuth (null = zero key). undefined on a layout without the field (r4).
-   *  VALUATION at ba9b7d8: `insurance` (I_m) is cash that insuranceAuth can take out at any moment with one signature —
+  /** v2 @ 1ec11db: Market.insuranceAuth (null = zero key). undefined on a layout without the field (r4).
+   *  VALUATION at 1ec11db: `insurance` (I_m) is cash that insuranceAuth can take out at any moment with one signature —
    *  a drop of `ins=` WITHOUT a matching `fronted=` is either that withdrawal or a theft of that key. For a module pool
    *  an LP's part is insShareValue(shares, pool.totalShares, market) (insurance-module.ts). */
   insuranceAuth?: PublicKey | null }
@@ -124,6 +125,8 @@ export interface BountySnapshot {
   amm?: BountyAmmState;
   /** present only when `extras.rewards` was passed (same order) */
   rewards?: BountyRewardState[];
+  /** present only when `extras.insPools` was passed (same order) */
+  insPools?: BountyInsPoolState[];
 }
 
 // ---- optional extras: the OracleAmm ctx (+ its pinned custom feeds) and the reward cfgs, read in the SAME snapshot
@@ -135,7 +138,21 @@ export interface BountyExtras {
   slot?: bigint | number;
   amm?: BountyAmmSpec;
   rewards?: BountyRewardSpec[];
+  /** v2 @ 1ec11db, markets whose insuranceAuth is an InsuranceModule pool: [pool, receipt] per entry, after the rewards */
+  insPools?: BountyInsPoolSpec[];
 }
+/** The insurance PRIZE of a module-pool market is a receipt's LP shares, not Market.insurance (other LPs may deposit /
+ *  withdraw next to it: `ins=` then moves without anything being stolen). */
+export interface BountyInsPoolSpec { /** symbol of the market in `markets` */ symbol: string; /** InsuranceModule program (owner of pool + receipt) */ program: PublicKey;
+  /** the pool PDA (== the market's insuranceAuth) */ pool: PublicKey; /** the market's address (cross-checked against pool.market) */ market?: PublicKey;
+  /** owner the receipt must have */ owner?: PublicKey; /** the cooldown the pool was created with (a different value is an ALERT) */ cooldownSlots?: bigint }
+export interface BountyInsPoolState { symbol: string; ok: boolean; totalShares: bigint; cooldownSlots: bigint;
+  /** shares on OUR receipt; they only ever drop by a Withdraw signed by the receipt's owner */
+  shares: bigint;
+  /** what a Withdraw of all our shares pays now: floor(shares * I / totalShares) */
+  cash: bigint;
+  /** our pro-rata part of Market.insFronted: paid only if losers repay while we hold the shares, lost at resolve */
+  fronted: bigint }
 export interface BountyAmmFeedState { symbol: string; ok: boolean; price: bigint; publishSlot: bigint; /** slots since publish (null: unknown slot / invalid feed) */ age: bigint | null; maxFeedAge: bigint | null; stale: boolean }
 export interface BountyAmmState {
   ok: boolean; paused: boolean; ownerBurned: boolean;
@@ -177,7 +194,7 @@ export function decodeBountySnapshot(
   programId: PublicKey, markets: readonly BountyMarketSpec[], portfolios: readonly BountyPortfolioSpec[], accounts: readonly (RawAccount | null)[],
   extras: BountyExtras = {},
 ): BountySnapshot {
-  const nExtra = (extras.amm ? 1 + extras.amm.feeds.length : 0) + (extras.rewards?.length ?? 0);
+  const nExtra = (extras.amm ? 1 + extras.amm.feeds.length : 0) + (extras.rewards?.length ?? 0) + 2 * (extras.insPools?.length ?? 0);
   const nBase = markets.length + portfolios.length;
   if (accounts.length !== nBase + nExtra) throw new Error(`decodeBountySnapshot: expected ${nBase + nExtra} accounts, got ${accounts.length}`);
   const problems: string[] = [];
@@ -228,7 +245,7 @@ export function decodeBountySnapshot(
   const baseProblems = problems.length;
   let cursor = nBase;
   const keyParts: string[] = [], lineParts: string[] = [];
-  let amm: BountyAmmState | undefined, rewards: BountyRewardState[] | undefined;
+  let amm: BountyAmmState | undefined, rewards: BountyRewardState[] | undefined, insPools: BountyInsPoolState[] | undefined;
   if (extras.amm) {
     amm = decodeAmm(extras.amm, accounts[cursor], accounts.slice(cursor + 1, cursor + 1 + extras.amm.feeds.length), extras.slot, problems);
     cursor += 1 + extras.amm.feeds.length;
@@ -246,9 +263,16 @@ export function decodeBountySnapshot(
     rewards = extras.rewards.map((spec, i) => decodeReward(spec, accounts[cursor + i], markets, ms, problems));
     lineParts.push(`rewardPot=${rewards.map((r) => `${r.symbol}:${r.ok ? `$${usd(r.pot)}` : "INVALID"}`).join(",")}`);
     keyParts.push(`rew,${rewards.map((r) => `${r.symbol}:${r.ok ? r.activeEpochId : "invalid"}`).join(",")}`);
+    cursor += extras.rewards.length;
+  }
+  if (extras.insPools?.length) {
+    insPools = extras.insPools.map((spec, i) => decodeInsPool(spec, accounts[cursor + 2 * i], accounts[cursor + 2 * i + 1], markets, ms, problems));
+    // keyed on OUR shares (any drop = the prize was withdrawn) and our cash value to the cent (drops with a front, a loss)
+    lineParts.push(`insLp=${insPools.map((r) => `${r.symbol}:${r.ok ? `$${usd(r.cash)}${r.fronted > 0n ? `+$${usd(r.fronted)} fronted` : ""} (${r.shares}/${r.totalShares} shares)` : "INVALID"}`).join(",")}`);
+    keyParts.push(`insLp,${insPools.map((r) => `${r.symbol}:${r.ok ? `${r.shares}/${cents(r.cash)}` : "invalid"}`).join(",")}`);
   }
   return {
-    markets: ms, portfolios: ps, problems, amm, rewards,
+    markets: ms, portfolios: ps, problems, amm, rewards, insPools,
     key: [key, ...keyParts, problems.slice(baseProblems).join(";")].join("|"),
     line: [line, ...lineParts].join(" | ") + alertSuffix(problems),
   };
@@ -297,6 +321,27 @@ function decodeAmm(spec: BountyAmmSpec, ctxAcc: RawAccount | null, feedAccs: rea
     return fs;
   });
   return st;
+}
+
+function decodeInsPool(spec: BountyInsPoolSpec, poolAcc: RawAccount | null, rcAcc: RawAccount | null, markets: readonly BountyMarketSpec[], ms: BountyMarketState[], problems: string[]): BountyInsPoolState {
+  const st: BountyInsPoolState = { symbol: spec.symbol, ok: false, totalShares: 0n, cooldownSlots: 0n, shares: 0n, cash: 0n, fronted: 0n };
+  if (!poolAcc) { problems.push(`${spec.symbol} insPool: account not found`); return st; }
+  const bad = validateAccount(poolAcc, spec.program, INS_POOL_SIZE, MAGIC_INS_POOL);
+  if (bad) { problems.push(`${spec.symbol} insPool: ${bad}`); return st; }
+  const pool = parseInsPool(buf(poolAcc));
+  if (spec.market && !pool.market.equals(spec.market)) problems.push(`${spec.symbol} insPool: pool.market ${pool.market.toBase58()} != ${spec.market.toBase58()}`);
+  if (spec.cooldownSlots !== undefined && pool.cooldownSlots !== spec.cooldownSlots) problems.push(`${spec.symbol} insPool: cooldownSlots ${pool.cooldownSlots} != expected ${spec.cooldownSlots}`);
+  const mi = markets.findIndex((m) => m.symbol === spec.symbol), mkt = mi >= 0 && ms[mi].ok ? ms[mi] : null;
+  if (mkt && mkt.insuranceAuth !== undefined && (mkt.insuranceAuth?.toBase58() ?? null) !== spec.pool.toBase58()) problems.push(`${spec.symbol} insPool: the market's insuranceAuth is not this pool`);
+  if (!rcAcc) { problems.push(`${spec.symbol} insReceipt: account not found`); return st; }
+  const badR = validateAccount(rcAcc, spec.program, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_RECEIPT);
+  if (badR) { problems.push(`${spec.symbol} insReceipt: ${badR}`); return st; }
+  const rc = parseModuleInsReceipt(buf(rcAcc));
+  if (!rc.pool.equals(spec.pool)) problems.push(`${spec.symbol} insReceipt: receipt.pool ${rc.pool.toBase58()} != ${spec.pool.toBase58()}`);
+  if (spec.owner && !rc.owner.equals(spec.owner)) problems.push(`${spec.symbol} insReceipt: owner ${rc.owner.toBase58()} != expected ${spec.owner.toBase58()}`);
+  if (rc.shares > pool.totalShares) problems.push(`${spec.symbol} insReceipt: shares ${rc.shares} > pool.totalShares ${pool.totalShares}`);
+  const v = mkt ? insShareValue(rc.shares, pool.totalShares, { insurance: mkt.insurance, insFronted: mkt.insFronted }) : { cash: 0n, fronted: 0n };
+  return { symbol: spec.symbol, ok: true, totalShares: pool.totalShares, cooldownSlots: pool.cooldownSlots, shares: rc.shares, cash: v.cash, fronted: v.fronted };
 }
 
 function decodeReward(spec: BountyRewardSpec, a: RawAccount | null, markets: readonly BountyMarketSpec[], ms: BountyMarketState[], problems: string[]): BountyRewardState {

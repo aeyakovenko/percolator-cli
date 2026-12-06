@@ -12,6 +12,11 @@
  *     when no friendly leg exists on the healthy side.
  * Everything here is pure bigint arithmetic mirroring the program line by line, so the plan can be unit-tested and the
  * operator can see the exact number of closes before anything is signed.
+ *
+ * r4 (e3e534d) ONLY. v2 @ 1ec11db rounds the other way (caps.adlRounding "floor"): see postAdlRawAddV2 / legCloseCapV2 /
+ * applyCloseV2 at the end of this file. The heal-by-ceil trick does not exist there: a v2 open mints
+ * floor(qty * raw / oi) (never dilutes), and a haircut side is only left through closes of whole legs (cap closes burn
+ * the leg's entire rawBasis) or ClearDeadLeg.
  */
 import { ADL_ONE } from "./constants.js";
 
@@ -128,4 +133,38 @@ export function planAdlHeal(m: AdlMarketState, legs: FriendlyLegs, o: { maxClose
 /** Largest bilateral mode-1 close between a friendly long leg and a friendly short leg in the market's CURRENT state. */
 export function maxBilateralClose(m: AdlMarketState, legs: FriendlyLegs): bigint {
   return min(legCloseCap(legs.longRaw, m.oiLong, m.rawLong), legCloseCap(legs.shortRaw, m.oiShort, m.rawShort));
+}
+
+// ---------------------------------------------------------------- v2 @ 1ec11db kernels (caps.adlRounding "floor")
+/** Program.lean postAdlRawAddU64 @ 1ec11db: floor(qty * raw / oi), at least qty; null = rejected (side wiped out: 115,
+ *  or oi > raw: 103). */
+export function postAdlRawAddV2(qty: bigint, oiSide: bigint, rawSide: bigint): bigint | null {
+  if (rawSide === 0n) return qty;
+  if (oiSide === 0n) return null;
+  if (oiSide === rawSide) return qty;
+  if (oiSide > rawSide) return null;
+  const r = (qty * rawSide) / oiSide;
+  return r < qty ? qty : r;
+}
+/** Program.lean legCloseCapU64 @ 1ec11db (and capL / capS / capSell of tradeCore): min(oi, floor(rawLeg * oi / raw)). */
+export function legCloseCapV2(rawLeg: bigint, oiSide: bigint, rawSide: bigint): bigint {
+  if (rawLeg === 0n || oiSide === 0n || rawSide === 0n) return 0n;
+  if (oiSide === rawSide) return min(rawLeg, oiSide);
+  return min((rawLeg * oiSide) / rawSide, oiSide);
+}
+/** A bilateral `Trade mode=1` close of `qty` at 1ec11db (tradeCore :1425-1475): closing exactly a leg's cap burns its
+ *  WHOLE rawBasis; a leg left open must keep effective quantity > 0. null = the program rejects it (103). */
+export function applyCloseV2(m: AdlMarketState, legs: FriendlyLegs, qty: bigint): { m: AdlMarketState; legs: FriendlyLegs } | null {
+  if (qty <= 0n || qty > m.oiLong || qty > m.oiShort || legs.longRaw <= 0n || legs.shortRaw <= 0n || m.rawLong <= 0n || m.rawShort <= 0n) return null;
+  const capL = legCloseCapV2(legs.longRaw, m.oiLong, m.rawLong), capS = legCloseCapV2(legs.shortRaw, m.oiShort, m.rawShort);
+  if (qty > capL || qty > capS) return null;
+  const redL = qty === capL ? legs.longRaw : proportionalRawRed(qty, legs.longRaw, m.rawLong, m.oiLong);
+  const redS = qty === capS ? legs.shortRaw : proportionalRawRed(qty, legs.shortRaw, m.rawShort, m.oiShort);
+  if (redL <= 0n || redS <= 0n || legs.longRaw < redL || legs.shortRaw < redS || m.rawLong < redL || m.rawShort < redS) return null;
+  const n = { oiLong: m.oiLong - qty, oiShort: m.oiShort - qty, rawLong: m.rawLong - redL, rawShort: m.rawShort - redS };
+  if (n.oiLong > n.rawLong || n.oiShort > n.rawShort) return null;
+  const left = { longRaw: legs.longRaw - redL, shortRaw: legs.shortRaw - redS };
+  if (left.longRaw > 0n && (left.longRaw * deriveAdl(n.oiLong, n.rawLong)) / ADL_ONE === 0n) return null;
+  if (left.shortRaw > 0n && (left.shortRaw * deriveAdl(n.oiShort, n.rawShort)) / ADL_ONE === 0n) return null;
+  return { m: n, legs: left };
 }

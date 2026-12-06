@@ -1,12 +1,12 @@
 /**
- * InsuranceModule client (percolator-lean ba9b7d8, Percolator/InsuranceModule.lean, `insurance_module.so`): the
+ * InsuranceModule client (percolator-lean 1ec11db, Percolator/InsuranceModule.lean, `insurance_module.so`): the
  * standalone, keyless insurance LP share pool of the v2 ABI. Builders, parsers, the exact share math and a discovery
- * scan. Mirrors the `ix_ins_*` builders of svm-runner/src/main.rs:1489-1577 byte for byte.
+ * scan. Mirrors the `ix_ins_*` builders of svm-runner/src/main.rs:1492-1581 @ 1ec11db byte for byte.
  *
  * MODEL
  *   - CreateMarket (core) freezes Market.insuranceAuth = pool, pool = PDA(["ins_pool", market], moduleProgram).
- *   - InitPool (op 0, permissionless, one-shot): binds the pool to (percolator program, dex, market, quote mint) and
- *     stores `cooldownSlots` (caller-chosen, immutable).
+ *   - InitPool (op 0, permissionless, one-shot): CREATES the pool PDA, binds it to (percolator program, dex, market,
+ *     quote mint) and stores `cooldownSlots` (caller-chosen, immutable, <= 7 days).
  *   - Deposit (op 1): mints shares at NAV = I + F (Market.insurance + Market.insFronted), then CPIs core op 8 with the
  *     owner's signature. First deposit: amount > 1000 atoms, minted = amount - 1000, totalShares = NAV + amount (the
  *     1000 dead shares and any insurance that was already there belong to nobody, forever).
@@ -15,21 +15,21 @@
  *     repay of F raises I for the shares that are still there (and for the dead shares).
  *   - CloseReceipt (op 3): rent of an empty receipt back to its owner.
  *
- * THE POOL CANNOT BE CREATED ON A REAL CLUSTER AT ba9b7d8 (program finding; INS_POOL_CREATABLE_ON_CHAIN):
- *   InitPool requires `pool` to ALREADY be an account at the PDA address, owned by the module, with >= 152 B and
- *   magic 0 (InsuranceModule.lean handleInitPool). Allocating / assigning an account needs that account's signature;
- *   a PDA can only "sign" through its own program's invoke_signed, and the module's only two CPIs go to the percolator
- *   program (ops 8 / 9) — it has no System CreateAccount / Allocate / Assign CPI, and no other program derives
- *   "ins_pool". Upstream's LiteSVM suite writes the account directly (`svm.set_account`, svm-runner/src/boring_tests.rs
- *   create_market_with_ins_module -> main.rs create_prog_acc_at). Consequence: a market whose insuranceAuth is the
- *   pool PDA is DONATE-ONLY on devnet / mainnet — core op 8 accepts deposits, nothing can ever sign op 9.
- *   The builders below are therefore unit-tested only (bytes vs the Rust builders, math vs the boring_tests vectors);
- *   scripts/_lean-v2-smoke-devnet.ts records the failing InitPool on devnet.
+ * POOL CREATION (1ec11db; at ba9b7d8 the pool could not be created on a real cluster — InitPool wanted a pre-existing
+ *   module-owned account at the PDA and nothing could allocate one):
+ *   InitPool now takes `pool` as the UNCREATED System-owned 0-byte PDA plus a paying signer and the System program:
+ *   it tops the PDA up to `rentLamports` (System Transfer from payer; skipped when the PDA already holds that much, so
+ *   pre-funding the address cannot block it), then Allocate(152) and Assign(module), both signed with
+ *   ["ins_pool", market, bump], then writes the pool. A second InitPool fails AccountAlreadyInitialized (owner is no
+ *   longer System). `rentLamports` is caller data with a floor of 2,039,280 (above the 1,948,800 rent-exempt minimum
+ *   of 152 B), `cooldownSlots` <= MAX_COOLDOWN_SLOTS = 1,512,000 (~7 days). InitPool is still PERMISSIONLESS: whoever
+ *   calls it first for a market picks the immutable cooldown (0..7 days) — create the market and its pool in ONE
+ *   transaction (the deploy runbook does).
  *
  * NOT the r4 core receipt: a module InsReceipt is 88 B with magic "INSR" like the r4 one (constants.ts InsOff) but has
  * other offsets. The owner program tells them apart; parseModuleInsReceipt / parseInsReceipt do not check the owner.
  */
-import { Connection, PublicKey, TransactionInstruction, type AccountMeta, type GetProgramAccountsFilter } from "@solana/web3.js";
+import { Connection, PublicKey, SystemProgram, TransactionInstruction, type AccountMeta, type GetProgramAccountsFilter } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, MAGIC_CLOSED } from "./constants.js";
 import type { VaultAccounts } from "./instructions.js";
 
@@ -52,8 +52,13 @@ export const INS_MODULE_ERRORS: Readonly<Record<number, string>> = {
 /** sol_log_64 tags: init (cooldownSlots, bump), deposit (amount, minted, newTotalShares, nav),
  *  withdraw (burnShares, payout, newTotalShares, insurance), close (lamports) */
 export const EVT_INS_INIT = 51, EVT_INS_DEPOSIT = 52, EVT_INS_WITHDRAW = 53, EVT_INS_CLOSE = 54;
-/** false at ba9b7d8: see the header. Flip only for a module revision that allocates its own pool PDA. */
-export const INS_POOL_CREATABLE_ON_CHAIN = false;
+/** true since 1ec11db (InitPool creates the pool PDA itself); false at ba9b7d8. */
+export const INS_POOL_CREATABLE_ON_CHAIN = true;
+/** InsuranceModule.lean MAX_COOLDOWN_SLOTS (~7 days at 400 ms): InitPool fails 103 above it */
+export const INS_MAX_COOLDOWN_SLOTS = 1_512_000n;
+/** InitPool fails 103 when its `rentLamports` argument is below this (the SPL token account rent; the true rent-exempt
+ *  minimum of the 152 B pool is 1,948,800 lamports) */
+export const INS_POOL_MIN_RENT_LAMPORTS = 2_039_280n;
 
 const U64_MAX = (1n << 64n) - 1n;
 const w = (pubkey: PublicKey, isSigner = false): AccountMeta => ({ pubkey, isSigner, isWritable: true });
@@ -77,20 +82,23 @@ export function deriveInsPool(moduleProgram: PublicKey, market: PublicKey): [Pub
 }
 
 // ---------------------------------------------------------------- instruction builders
-/** ~30 days of slots: insInitPool refuses a larger cooldown */
-export const INS_MAX_SANE_COOLDOWN_SLOTS = 216_000n * 30n;
-/** op 0 InitPool. Accounts (5): pool(W), market, dex, quoteMint, percolatorProgram. Data [0, bump, cooldownSlots u64] = 10 B.
+/** @deprecated the program's own bound since 1ec11db; kept as an alias of INS_MAX_COOLDOWN_SLOTS */
+export const INS_MAX_SANE_COOLDOWN_SLOTS = INS_MAX_COOLDOWN_SLOTS;
+/** op 0 InitPool (1ec11db). Accounts (7): pool(W) = the uncreated PDA, payer(W, S), market, dex, quoteMint,
+ *  percolatorProgram, System program. Data [0, bump, cooldownSlots u64, rentLamports u64] = 18 B.
  *  `cooldownSlots`: a withdraw needs slot >= (receipt.lastDepositBucket << 4) + cooldownSlots (0 = none). Immutable and
- *  chosen by WHOEVER calls InitPool first; the program computes the unlock slot with a checked add, so a value near
- *  2^64 makes every Withdraw of the pool fail forever — refused here above INS_MAX_SANE_COOLDOWN_SLOTS. */
-export function insInitPool(moduleProgram: PublicKey, a: { market: PublicKey; dex: PublicKey; quoteMint: PublicKey; percolatorProgram: PublicKey; cooldownSlots: bigint }) {
-  const fn = "insInitPool", cd = u64Arg(fn, "cooldownSlots", a.cooldownSlots);
-  if (cd > INS_MAX_SANE_COOLDOWN_SLOTS) throw new RangeError(`${fn}: cooldownSlots ${cd} > ${INS_MAX_SANE_COOLDOWN_SLOTS} would lock every LP of the pool for more than 30 days`);
+ *  chosen by WHOEVER calls InitPool first; the program rejects > INS_MAX_COOLDOWN_SLOTS (103).
+ *  `rentLamports`: the pool PDA is topped up to this balance from `payer` (default / minimum INS_POOL_MIN_RENT_LAMPORTS). */
+export function insInitPool(moduleProgram: PublicKey, a: { payer: PublicKey; market: PublicKey; dex: PublicKey; quoteMint: PublicKey; percolatorProgram: PublicKey; cooldownSlots: bigint; rentLamports?: bigint }) {
+  const fn = "insInitPool", cd = u64Arg(fn, "cooldownSlots", a.cooldownSlots), rentLamports = u64Arg(fn, "rentLamports", a.rentLamports ?? INS_POOL_MIN_RENT_LAMPORTS);
+  if (cd > INS_MAX_COOLDOWN_SLOTS) throw new RangeError(`${fn}: cooldownSlots ${cd} > MAX_COOLDOWN_SLOTS ${INS_MAX_COOLDOWN_SLOTS} (the program rejects it, 103)`);
+  if (rentLamports < INS_POOL_MIN_RENT_LAMPORTS) throw new RangeError(`${fn}: rentLamports ${rentLamports} < ${INS_POOL_MIN_RENT_LAMPORTS} (the program rejects it, 103)`);
   const [pool, bump] = deriveInsPool(moduleProgram, a.market);
-  distinct(fn, [["pool", pool], ["market", a.market], ["dex", a.dex], ["quoteMint", a.quoteMint], ["percolatorProgram", a.percolatorProgram]]);
-  const d = Buffer.alloc(10);
-  d.writeUInt8(INS_MODULE_IX.InitPool, 0); d.writeUInt8(bump, 1); d.writeBigUInt64LE(cd, 2);
-  return new TransactionInstruction({ programId: moduleProgram, keys: [w(pool), r(a.market), r(a.dex), r(a.quoteMint), r(a.percolatorProgram)], data: d });
+  distinct(fn, [["pool", pool], ["payer", a.payer], ["market", a.market], ["dex", a.dex], ["quoteMint", a.quoteMint], ["percolatorProgram", a.percolatorProgram], ["systemProgram", SystemProgram.programId]]);
+  const d = Buffer.alloc(18);
+  d.writeUInt8(INS_MODULE_IX.InitPool, 0); d.writeUInt8(bump, 1); d.writeBigUInt64LE(cd, 2); d.writeBigUInt64LE(rentLamports, 10);
+  return new TransactionInstruction({ programId: moduleProgram,
+    keys: [w(pool), w(a.payer, true), r(a.market), r(a.dex), r(a.quoteMint), r(a.percolatorProgram), r(SystemProgram.programId)], data: d });
 }
 interface InsMoveArgs { market: PublicKey; receipt: PublicKey; owner: PublicKey; percolatorProgram: PublicKey }
 function moveKeys(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs, token: PublicKey, fn: string): AccountMeta[] {
@@ -173,7 +181,8 @@ export function insShareValue(shares: bigint, totalShares: bigint, m: InsMarketV
   return { cash, fronted: nav - cash, nav };
 }
 /** First slot at which Withdraw passes the pool's cooldown: (lastDepositBucket << 4) + cooldownSlots (0 = no cooldown).
- *  `bricked`: the sum overflows u64 — the program's checked add fails and NO withdraw of this receipt can ever pass. */
+ *  `bricked`: the sum overflows u64 (impossible since 1ec11db bounds cooldownSlots at InitPool; kept for a pool parsed
+ *  from foreign bytes). */
 export function insModuleWithdrawReadyAt(pool: Pick<InsPool, "cooldownSlots">, receipt: Pick<ModuleInsReceipt, "lastDepositBucket">, curSlot: bigint | number): { ready: boolean; readySlot: bigint; slotsLeft: bigint; bricked: boolean } {
   const now = BigInt(curSlot);
   if (pool.cooldownSlots === 0n) return { ready: true, readySlot: 0n, slotsLeft: 0n, bricked: false };

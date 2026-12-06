@@ -1,8 +1,8 @@
-/** InsuranceModule client (percolator-lean ba9b7d8): builders byte-for-byte against svm-runner/src/main.rs `ix_ins_*`
- *  (:1489-1577) and the core op 8 / op 9 builders (:1444-1486); share math against the vectors asserted by
+/** InsuranceModule client (percolator-lean 1ec11db): builders byte-for-byte against svm-runner/src/main.rs `ix_ins_*`
+ *  (:1492-1581) and the core op 8 / op 9 builders; share math against the vectors asserted by
  *  svm-runner/src/boring_tests.rs (t13 share pool, dust / donation hardening) and the cash-only exit while fronted.
- *  The module cannot be exercised on a real cluster at ba9b7d8 (its pool PDA cannot be created — see
- *  src/lean/insurance-module.ts), so this file and upstream's LiteSVM suite are the only coverage of ops 0-3. */
+ *  Since 1ec11db the module is also exercised on devnet (InitPool creates its pool PDA): lean-devnet/1ec11db/ and the
+ *  real pool / receipt bytes in fixtures/v2-devnet.json (abi-v2.test.ts). */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PublicKey, SystemProgram } from "@solana/web3.js";
@@ -10,7 +10,7 @@ import {
   TOKEN_PROGRAM_ID, IX, LEAN_ABI, MAGIC_CLOSED, createMarketV2, depositInsuranceV2, withdrawInsuranceV2, depositInsurance, parseInsReceipt,
   deriveInsPool, insInitPool, insDeposit, insWithdraw, insCloseReceipt, parseInsPool, parseModuleInsReceipt, insDepositMint, insWithdrawPayout, insShareValue,
   insModuleWithdrawReadyAt, checkInsPoolInvariants, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT, DEAD_INS_SHARES, INS_MODULE_ERRORS,
-  INS_POOL_CREATABLE_ON_CHAIN, INS_MAX_SANE_COOLDOWN_SLOTS, decodeSolLog64, type VaultAccounts, type MarketParamsV2,
+  INS_POOL_CREATABLE_ON_CHAIN, INS_MAX_SANE_COOLDOWN_SLOTS, INS_MAX_COOLDOWN_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, decodeSolLog64, type VaultAccounts, type MarketParamsV2,
 } from "../../src/lean/index.js";
 
 const K = (n: number) => new PublicKey(Buffer.alloc(32, n));
@@ -20,19 +20,28 @@ const USD = 1_000_000n;
 const metas = (ix: { keys: { pubkey: PublicKey; isSigner: boolean; isWritable: boolean }[] }) => ix.keys.map((k) => `${k.pubkey.toBase58()}:${k.isWritable ? "w" : "r"}${k.isSigner ? "s" : ""}`);
 const m = (k: PublicKey, f: string) => `${k.toBase58()}:${f}`;
 
-test("pool PDA = [\"ins_pool\", market] of the module; InitPool: 5 accounts, [0, bump, cooldownSlots u64]", () => {
+test("pool PDA = [\"ins_pool\", market] of the module; InitPool (1ec11db): 7 accounts incl. payer + System, [0, bump, cooldownSlots u64, rentLamports u64]", () => {
   const [pool, bump] = deriveInsPool(MOD, MKT);
   assert.deepEqual([pool, bump], PublicKey.findProgramAddressSync([Buffer.from("ins_pool"), MKT.toBuffer()], MOD));
   assert.equal(Buffer.from("ins_pool").readBigUInt64LE(0), 0x6c6f6f705f736e69n, "TAG_INS_POOL (InsuranceModule.lean) is the 8 seed bytes little-endian");
-  const ix = insInitPool(MOD, { market: MKT, dex: DEX, quoteMint: MINT, percolatorProgram: PERC, cooldownSlots: 160n });
+  const args = { payer: OWNER, market: MKT, dex: DEX, quoteMint: MINT, percolatorProgram: PERC };
+  const ix = insInitPool(MOD, { ...args, cooldownSlots: 160n });
   assert.ok(ix.programId.equals(MOD));
-  assert.deepEqual(metas(ix), [m(pool, "w"), m(MKT, "r"), m(DEX, "r"), m(MINT, "r"), m(PERC, "r")]);
-  const want = Buffer.alloc(10); want[0] = 0; want[1] = bump; want.writeBigUInt64LE(160n, 2);
+  // svm-runner/src/main.rs ix_ins_init_pool: pool(W), payer(W,S), mkt, dex, quote_mint, perc_prog, SYSTEM_PROGRAM_ID
+  assert.deepEqual(metas(ix), [m(pool, "w"), m(OWNER, "ws"), m(MKT, "r"), m(DEX, "r"), m(MINT, "r"), m(PERC, "r"), m(SystemProgram.programId, "r")]);
+  const want = Buffer.alloc(18); want[0] = 0; want[1] = bump; want.writeBigUInt64LE(160n, 2); want.writeBigUInt64LE(2_039_280n, 10);
   assert.deepEqual(ix.data, want);
-  // a cooldown near 2^64 would overflow the program's checked add in every Withdraw: the builder refuses it
-  assert.throws(() => insInitPool(MOD, { market: MKT, dex: DEX, quoteMint: MINT, percolatorProgram: PERC, cooldownSlots: (1n << 64n) - 1n }), /lock every LP/);
-  assert.throws(() => insInitPool(MOD, { market: MKT, dex: DEX, quoteMint: MINT, percolatorProgram: PERC, cooldownSlots: INS_MAX_SANE_COOLDOWN_SLOTS + 1n }));
-  assert.equal(INS_POOL_CREATABLE_ON_CHAIN, false, "ba9b7d8: no instruction of any program can allocate the pool PDA");
+  assert.equal(insInitPool(MOD, { ...args, cooldownSlots: 0n, rentLamports: 3_000_000n }).data.readBigUInt64LE(10), 3_000_000n);
+  // the program's own bounds (103): cooldown <= MAX_COOLDOWN_SLOTS (~7 days), rentLamports >= 2,039,280
+  assert.equal(INS_MAX_COOLDOWN_SLOTS, 1_512_000n); assert.equal(INS_POOL_MIN_RENT_LAMPORTS, 2_039_280n); assert.equal(INS_MAX_SANE_COOLDOWN_SLOTS, INS_MAX_COOLDOWN_SLOTS);
+  assert.ok(insInitPool(MOD, { ...args, cooldownSlots: INS_MAX_COOLDOWN_SLOTS }));
+  assert.throws(() => insInitPool(MOD, { ...args, cooldownSlots: INS_MAX_COOLDOWN_SLOTS + 1n }), /MAX_COOLDOWN_SLOTS/);
+  assert.throws(() => insInitPool(MOD, { ...args, cooldownSlots: (1n << 64n) - 1n }), /MAX_COOLDOWN_SLOTS/);
+  assert.throws(() => insInitPool(MOD, { ...args, cooldownSlots: 0n, rentLamports: 2_039_279n }), /rentLamports/);
+  assert.throws(() => insInitPool(MOD, { ...args, payer: MKT, cooldownSlots: 0n }), /distinct/);
+  // rent-exempt minimum of the 152 B pool is below the floor the program demands: (128 + 152) * 3480 * 2
+  assert.ok(BigInt((128 + INS_POOL_SIZE) * 3480 * 2) < INS_POOL_MIN_RENT_LAMPORTS);
+  assert.equal(INS_POOL_CREATABLE_ON_CHAIN, true, "1ec11db: InitPool allocates the pool PDA itself (shown on devnet)");
 });
 
 test("Deposit / Withdraw: 10 accounts in the Rust order, [op, u64]; CloseReceipt: [3], receipt(W) + owner(W,S)", () => {
@@ -50,7 +59,7 @@ test("Deposit / Withdraw: 10 accounts in the Rust order, [op, u64]; CloseReceipt
   assert.throws(() => insWithdraw(MOD, V, { market: MKT, receipt: RCPT, owner: OWNER, percolatorProgram: PERC, destToken: VAULT, burnShares: 1n }), /distinct/);
 });
 
-test("core op 8 / op 9 at ba9b7d8: 7 accounts, 9 B, no receipt; the r4 builders are a different shape", () => {
+test("core op 8 / op 9 at 1ec11db: 7 accounts, 9 B, no receipt; the r4 builders are a different shape", () => {
   const d = depositInsuranceV2(PERC, V, { market: MKT, depositor: OWNER, sourceToken: TOK, amount: 7n });
   assert.deepEqual(metas(d), [m(DEX, "w"), m(MKT, "w"), m(OWNER, "rs"), m(TOK, "w"), m(MINT, "r"), m(VAULT, "w"), m(TOKEN_PROGRAM_ID, "r")]);
   assert.deepEqual([...d.data], [IX.DepositInsurance, 7, 0, 0, 0, 0, 0, 0, 0]);

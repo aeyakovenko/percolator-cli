@@ -47,8 +47,8 @@ export const LEG_BANKRUPT_MARK_OFF = 2;
 export interface MktState {
   /** core ABI of the market (absent = "r4"). Drives S1(a): on an ABI with caps.mode0NeedsShortfall (v2) Liquidate mode 0
    *  fails 103 on a solvent leg. The WINNER side of fronting is not keyed on the ABI (maxFrontBps / insFronted below,
-   *  same realizeWinnerPnl on r4 and v2 @ ba9b7d8); the LOSER side is (caps.frontLoss): r4 writes an unpaid front off
-   *  in the bankrupt settlement and stamps the ramp on every repay, v2 @ ba9b7d8 does neither (see simSettleLeg). */
+   *  same realizeWinnerPnl on r4 and v2 @ 1ec11db); the LOSER side is (caps.frontLoss): r4 writes an unpaid front off
+   *  in the bankrupt settlement and stamps the ramp on every repay, v2 @ 1ec11db does neither (see simSettleLeg). */
   abi?: LeanAbi;
   key: string; marketId: bigint; status: number;
   markPrice: bigint; lastOracleSlot: bigint; maxStaleness: bigint; lastRampSlot: bigint;
@@ -155,7 +155,7 @@ export interface SettleResult {
   gain: bigint; loss: bigint;
   /** uncollectible part of the loss BEFORE the fronted write-off (loss - posPnl - capital - lockedMm, floored at 0) */
   badDebt: bigint;
-  /** part of badDebt written off against insFronted (= insurance that is gone for good). ALWAYS 0 on v2 @ ba9b7d8: the
+  /** part of badDebt written off against insFronted (= insurance that is gone for good). ALWAYS 0 on v2 @ 1ec11db: the
    *  unpaid front stays in insFronted there (see `frontUnpaid`). */
   writtenOff: bigint;
   /** what the program returns as `shortfall` (r4: badDebt - writtenOff; v2: badDebt): bad debt -> ADL / deficitMode */
@@ -166,19 +166,23 @@ export interface SettleResult {
   fronted: bigint;
   /** paid into capital from realizedPool / insurance */
   realized: bigint;
-  /** the settlement stamped lastRampSlot (r4: repay or bankruptcy; v2 @ ba9b7d8: bankruptcy only) */
+  /** the settlement stamped lastRampSlot (r4: repay or bankruptcy; v2 @ 1ec11db: bankruptcy only) */
   rampStamped: boolean;
-  /** insFronted still outstanding after a BANKRUPT settlement (0 otherwise). On v2 @ ba9b7d8 this is the insurance the
+  /** insFronted still outstanding after a BANKRUPT settlement (0 otherwise). On v2 @ 1ec11db this is the insurance the
    *  market's insurance is out of until later losers repay it or the market is resolved (then it is gone for good). At
-   *  ba9b7d8 it no longer blocks anything: the rest of the insurance stays withdrawable. On r4 the same loss is `writtenOff`. */
+   *  1ec11db it no longer blocks anything: the rest of the insurance stays withdrawable. On r4 the same loss is `writtenOff`. */
   frontUnpaid: bigint;
 }
 
 /** syncLegMargins :446-483 (cachedMm/Im at the mark, lockedMm rebalanced against the shared free capital). */
 export function simSyncLegMargins(m: MktState, p: PflState, leg: LegState, curSlot: bigint): void {
   const eff = legEffQty(m, leg);
-  const newMm = marginWithFloor(eff, m.markPrice, m.mmBps, m.minMm);
-  const newIm = marginWithFloor(eff, m.markPrice, m.imBps, m.minMm);
+  // v2 @ 1ec11db (caps.activeLegMinMargin, syncLegMargins :464-467): an open leg (side != FLAT, rawBasis > 0) carries at
+  // least minMm of MM and IM even when its effective quantity floors to 0 (r4: 0 there)
+  const floorActive = LEAN_ABI[m.abi ?? "r4"].caps.activeLegMinMargin && leg.side !== SIDE.FLAT && leg.rawBasis > 0n;
+  const fl = (x: bigint) => (floorActive && x < m.minMm ? m.minMm : x);
+  const newMm = fl(marginWithFloor(eff, m.markPrice, m.mmBps, m.minMm));
+  const newIm = fl(marginWithFloor(eff, m.markPrice, m.imBps, m.minMm));
   p.totalMm = (p.totalMm >= leg.cachedMm ? p.totalMm - leg.cachedMm : 0n) + newMm;
   p.totalIm = (p.totalIm >= leg.cachedIm ? p.totalIm - leg.cachedIm : 0n) + newIm;
   leg.cachedMm = newMm; leg.cachedIm = newIm; leg.lastRefreshSlot = curSlot; leg.bankruptMark = 0;
@@ -254,7 +258,7 @@ export function simSettleLeg(m: MktState, p: PflState, leg: LegState, curSlot: b
       posPnl -= burned; m.totalPosPnl -= burned;
       p.capital -= freeDeb;
       leg.lockedMm -= lockDeb; p.totalLockedMm -= lockDeb;
-      // r4 (e3e534d writeOffShortfall): the bad debt is first written off against insFronted. v2 @ ba9b7d8 (:594-598): no
+      // r4 (e3e534d writeOffShortfall): the bad debt is first written off against insFronted. v2 @ 1ec11db (writeOffShortfall :602-606): no
       // write-off, the whole bad debt is the shortfall and latches deficitMode.
       const wo = r4Loss ? min(badDebt, m.insFronted) : 0n;
       m.insFronted -= wo;
@@ -265,7 +269,7 @@ export function simSettleLeg(m: MktState, p: PflState, leg: LegState, curSlot: b
       m.insFronted -= repay; m.insurance += repay; m.realizedPool += capDeb - repay;
       r.badDebt = badDebt; r.writtenOff = wo; r.shortfall = sf; r.repaid = repay;
       if (badDebt > 0n) r.frontUnpaid = m.insFronted;
-      // ramp stamp: r4 on a bankruptcy or any settlement that lowered insFronted; v2 @ ba9b7d8 (:675-676) only on sf > 0
+      // ramp stamp: r4 on a bankruptcy or any settlement that lowered insFronted; v2 @ 1ec11db (:683-684) only on sf > 0
       if (sf > 0n || (r4Loss && m.insFronted < prevFronted)) { m.lastRampSlot = curSlot; r.rampStamped = true; }
     }
     leg.entryK = k;
@@ -527,7 +531,7 @@ export interface LiquidatorPolicy {
   /** repay trigger (market has insFronted > 0 or realizedPool < totalPosPnl): unsettled loss >= this (must exceed the tx cost) */
   repayMinLoss: bigint;
   /** r4 only: a refresh that repays insFronted stamps lastRampSlot (AMM inventory-increasing fills pause 150 slots): on
-   *  such a market all selected losers go out in ONE burst, then nothing for this many slots. Not applied to v2 @ ba9b7d8
+   *  such a market all selected losers go out in ONE burst, then nothing for this many slots. Not applied to v2 @ 1ec11db
    *  markets (a repay does not stamp the ramp there). */
   repayCooldownSlots: bigint;
   maxLiquidationsPerTick: number;
@@ -658,7 +662,7 @@ export function planTick(
     const m = markets.get(e.market)!;
     const loss = -e.pnl;
     const fronted = m.insFronted > 0n;
-    // the cooldown exists because an r4 repay stamps lastRampSlot; a v2 @ ba9b7d8 repay does not (caps.frontLoss), so
+    // the cooldown exists because an r4 repay stamps lastRampSlot; a v2 @ 1ec11db repay does not (caps.frontLoss), so
     // there every loser of a fronted market is refreshed as soon as it qualifies
     if (fronted && LEAN_ABI[m.abi ?? "r4"].caps.frontLoss === "atBankruptcy") {
       const last = lastRepaySlot.get(e.market);

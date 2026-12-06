@@ -57,13 +57,28 @@ export function rewardQuotePaid(pot: bigint, totalBids: bigint, virtBids: bigint
 export function rewardPayout(pot: bigint, bid: bigint, totalBids: bigint, virtBids: bigint): bigint {
   return bid > 0n && totalBids > 0n ? (pot * bid) / (totalBids + virtBids) : 0n;
 }
-/** The reserve rate SettleEpoch stores for the next epoch (nextReserveRateU64). */
-export function rewardNextReserveRate(prevRateE6: bigint, pot: bigint, totalBids: bigint, virtBids: bigint): bigint {
+/** The reserve rate SettleEpoch stores for the next epoch (nextReserveRateU64).
+ *  `abi` "r4" (default; e3e534d ... ba9b7d8 reward module): healthy (B >= Bvirt) -> the cleared rate, any other
+ *    non-zero bid total -> unchanged, B == 0 -> halved.
+ *  `abi` "v2" (1ec11db RewardModule.lean:520-535): healthy -> the cleared rate but at most 2 x the previous rate
+ *    (MAX_RATE when prev >= MAX_RATE / 2); B >= ceil(Bvirt / 4) -> unchanged; an empty OR dust epoch
+ *    (B < ceil(Bvirt / 4)) -> halved. So one bidder can no longer freeze the decay with a 1-atom bid, and a large
+ *    bid can no longer ratchet the reserve to the cap in one epoch. */
+export function rewardNextReserveRate(prevRateE6: bigint, pot: bigint, totalBids: bigint, virtBids: bigint, abi: "r4" | "v2" = "r4"): bigint {
   const clamp = (x: bigint) => (x < REWARD_MIN_RATE_E6 ? REWARD_MIN_RATE_E6 : x > REWARD_MAX_RATE_E6 ? REWARD_MAX_RATE_E6 : x);
+  const half = prevRateE6 >> 1n, halved = half < REWARD_MIN_RATE_E6 ? REWARD_MIN_RATE_E6 : half;
+  if (abi === "v2") {
+    const upCap = prevRateE6 >= REWARD_MAX_RATE_E6 >> 1n ? REWARD_MAX_RATE_E6 : prevRateE6 << 1n;
+    if (totalBids >= virtBids && totalBids > 0n && pot > 0n) {
+      if (totalBids / pot >= E6) return upCap;
+      const cleared = (totalBids * E6) / pot, r1 = cleared < REWARD_MIN_RATE_E6 ? REWARD_MIN_RATE_E6 : cleared;
+      return r1 > upCap ? upCap : r1;
+    }
+    return totalBids > 0n && totalBids >= (virtBids + 3n) >> 2n ? clamp(prevRateE6) : halved;
+  }
   if (totalBids >= virtBids && totalBids > 0n && pot > 0n) return clamp((totalBids * E6) / pot);
   if (totalBids > 0n) return clamp(prevRateE6);
-  const half = prevRateE6 >> 1n;
-  return half < REWARD_MIN_RATE_E6 ? REWARD_MIN_RATE_E6 : half;
+  return halved;
 }
 
 // ---------------------------------------------------------------- valuation

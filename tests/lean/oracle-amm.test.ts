@@ -402,7 +402,7 @@ test("b8cca72: same ctx layout, revision selected by q.rev / setOracleAmmRev; co
     b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
     e3e534d: { len: 23_696, sha256: "acd044049f510320cf76ddc85710e2fc0c08cf4bcf9e7e9bbd88086551a0c689" },
     "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
-    "ba9b7d8": { len: 23_672, sha256: "6f82e04db47f3f98a6c2a8def70eef3efe1a3adccd1ffc3dfab77f106113ab4f" }, // v2 ABI matcher (same quoting as 217e27a)
+    "1ec11db": { len: 25_968, sha256: "68624c5d04f53fcd7c7ed2004f17a9c7320e02f5c9af5bf6e4d1814bb48efb7f" }, // v2 ABI matcher (same quoting as 217e27a)
   });
   assert.equal(getOracleAmmRev(), "b8208ca");                 // pinned at the top of this file
   assert.throws(() => setOracleAmmRev("nope" as any), RangeError);

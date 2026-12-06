@@ -40,7 +40,7 @@
  *       (OracleAmmMatcher.lean:908). So a winners-first bundle whose own action is a TradeWithMatcher on that market can
  *       revert, and any other action that lands leaves the market's AMM quoting paused for ~1 minute.
  *       Losers-first avoids both when `insFronted` was 0: the loser pays R_m first and the winner is paid from it, no front.
- *       (v2 @ ba9b7d8: a repay does NOT stamp `lastRampSlot` — only a bankruptcy does — so winners-first costs nothing
+ *       (v2 @ 1ec11db: a repay does NOT stamp `lastRampSlot` — only a bankruptcy does — so winners-first costs nothing
  *       there beyond the insurance being lent for the length of the transaction; the line numbers above are e3e534d's.)
  * Use `order: "losers-first"` for such same-market bundles on a market with `maxFrontBps > 0`. The default stays
  * winners-first because its failure mode (a 107 revert of a solvent cross-margined portfolio) has no workaround.

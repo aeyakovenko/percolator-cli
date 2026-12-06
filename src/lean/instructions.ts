@@ -145,7 +145,7 @@ export function createMarket(p: PublicKey, a: {
   ], d);
 }
 
-// ================================================================= v2 ABI (ba9b7d8) core builders
+// ================================================================= v2 ABI (1ec11db) core builders
 // Only InitDex and CreateMarket changed their accounts / data; every other core op (4..19, 21..23) and the satellite
 // Init / Crank / Quote instructions are byte-identical on both ABIs (the ACCOUNTS they are given differ in size, which
 // is the caller's createAccount). Ops 1, 3, 20 (core), 2..4 (adapter), 1 / 3 (OracleAmm) do not exist on v2: see
@@ -176,7 +176,7 @@ export function initDexV2(p: PublicKey, a: {
   return ix(p, [w(a.dex), w(a.admin, true), r(a.mint), w(vault), r(a.tokenProgram ?? TOKEN_PROGRAM_ID), r(a.systemProgram ?? SYSTEM_PROGRAM_ID)], d);
 }
 
-/** CreateMarket parameters of the v2 ABI (ba9b7d8). No rewardBps: 100% of every trade fee goes to the market's reward pot
+/** CreateMarket parameters of the v2 ABI (1ec11db). No rewardBps: 100% of every trade fee goes to the market's reward pot
  *  (Market.rewardAccrued, claimable only by rewardRecipient); insurance receives NO trade fee. ONE fronting knob,
  *  maxFrontBps (there is no maxInsDrawBps on v2). */
 export interface MarketParamsV2 {
@@ -194,11 +194,11 @@ export interface MarketParamsV2 {
    *  (insurance + insFronted) outstanding at any time; losers repay it ahead of R_m. 10000 = the WHOLE insurance of the
    *  market can be fronted — and is lost for good when the loser goes bankrupt before repaying. */
   maxFrontBps?: bigint;
-  /** ba9b7d8: the ONLY key that may ever withdraw this market's insurance (core op 9), frozen at birth. Zero / omitted =
+  /** 1ec11db: the ONLY key that may ever withdraw this market's insurance (core op 9), frozen at birth. Zero / omitted =
    *  nobody: every insurance deposit to the market is then a donation that never leaves (a RESOLVED market's orphan
-   *  insurance goes to the reward pot). Intended value: the InsuranceModule pool PDA (deriveInsPool) — but see
-   *  insurance-module.ts: at ba9b7d8 that pool cannot be created on a real cluster, and a market pointing at it is
-   *  donate-only in practice. A wallet key makes that wallet the sole owner of the market's insurance. */
+   *  insurance goes to the reward pot). Intended value: the InsuranceModule pool PDA (deriveInsPool); send the module's
+   *  InitPool in the SAME transaction (insurance-module.ts: InitPool is permissionless and its cooldown immutable; at
+   *  ba9b7d8 the pool could not be created at all). A wallet key makes that wallet the sole owner of the market's insurance. */
   insuranceAuth?: PublicKey;
 }
 const zeroKey = (k: PublicKey | undefined) => !k || k.equals(PublicKey.default);
@@ -220,7 +220,7 @@ export function marketParamsV2Problem(m: MarketParamsV2): string | null {
   if (m.tradeFeeBps > 1000n || m.maxOi <= 0n || m.maxOi > MAX_OI) return "tradeFeeBps > 1000 or maxOi out of range";
   return v2FundingCfgProblem({ fundingCfg: funding, tradeFeeBps: m.tradeFeeBps, maxMoveBps: m.maxMoveBps });
 }
-/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ ba9b7d8): `market` = fresh 400 B account owned by the program.
+/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ 1ec11db): `market` = fresh 400 B account owned by the program.
  *  No create fee, no market admin. Accounts (5): dex(W), market(W), mint, oracleAuth, creator(S).
  *  Data: [2, initPrice@1, imBps@9, mmBps@17, liqFeeBps@25, tradeFeeBps@33, maxMoveBps@41, maxOi@49, exitWindow@57,
  *  maxStaleness@65, minMm@73] = 81 B; + rewardRecipient@81 = 113 B; + fundingCfg@113 = 121 B (the 32-byte recipient must
@@ -295,9 +295,9 @@ export function withdrawCollateral(p: PublicKey, v: VaultAccounts, a: { portfoli
   return ix(p, [w(v.dex), w(a.portfolio), r(a.owner, true), w(a.destToken), r(v.mint), w(v.vault), r(tok(v))], d);
 }
 
-/** v2 @ ba9b7d8 op 8 DepositInsurance (Program.lean handleDepositInsurance): ANYONE adds `amount` to the market's
+/** v2 @ 1ec11db op 8 DepositInsurance (Program.lean handleDepositInsurance): ANYONE adds `amount` to the market's
  *  insurance I_m — no receipt, no shares (the LP share pool is the external InsuranceModule, which CPIs this op).
- *  Any status but TOMBSTONED (101). Accounts (7): dex(W), market(W), depositor(S), sourceToken(W), mint, vault(W),
+ *  Market ACTIVE or WINDDOWN only (106 invalidStatus on RESOLVED / TOMBSTONED; ba9b7d8 took RESOLVED). Accounts (7): dex(W), market(W), depositor(S), sourceToken(W), mint, vault(W),
  *  tokenProgram. Data [8, amount u64] = 9 B. A direct call is a gift to whoever can withdraw (Market.insuranceAuth). */
 export function depositInsuranceV2(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; depositor: PublicKey; sourceToken: PublicKey; amount: bigint }) {
   const fn = "depositInsuranceV2", amount = reqU64(fn, "amount", a.amount);
@@ -307,7 +307,7 @@ export function depositInsuranceV2(p: PublicKey, v: VaultAccounts, a: { market: 
   d.writeBigUInt64LE(amount, 1);
   return ix(p, [w(v.dex), w(a.market), r(a.depositor, true), w(a.sourceToken), r(v.mint), w(v.vault), r(tok(v))], d);
 }
-/** v2 @ ba9b7d8 op 9 WithdrawInsurance (Program.lean handleWithdrawInsurance): `insuranceAuth` (must equal the
+/** v2 @ 1ec11db op 9 WithdrawInsurance (Program.lean handleWithdrawInsurance): `insuranceAuth` (must equal the
  *  market's birth-frozen Market.insuranceAuth, else 102; a market whose insuranceAuth is zero fails 102 for everyone)
  *  takes `amount` <= I_m (else 108) out of the market's insurance. Any status but TOMBSTONED. There is NO other gate:
  *  open interest, ADL state, insFronted > 0 and deposit age do not matter. Accounts (7): dex(W), market(W),
@@ -322,7 +322,7 @@ export function withdrawInsuranceV2(p: PublicKey, v: VaultAccounts, a: { market:
   return ix(p, [w(v.dex), w(a.market), r(a.insuranceAuth, true), w(a.destToken), r(v.mint), w(v.vault), r(tok(v))], d);
 }
 
-/** r4 (e3e534d) op 8 — NOT v2 @ ba9b7d8 (use depositInsuranceV2 / insDeposit there: 7 accounts, no receipt).
+/** r4 (e3e534d) op 8 — NOT v2 @ 1ec11db (use depositInsuranceV2 / insDeposit there: 7 accounts, no receipt).
  *  `receipt` is a fresh INS_RECEIPT_SIZE account (or existing receipt of `lp`). donate=true mints no shares. */
 export function depositInsurance(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; receipt: PublicKey; lp: PublicKey; sourceToken: PublicKey; amount: bigint; donate?: boolean }) {
   const d = data(10, IX.DepositInsurance);
@@ -331,7 +331,7 @@ export function depositInsurance(p: PublicKey, v: VaultAccounts, a: { market: Pu
   return ix(p, [w(v.dex), w(a.market), w(a.receipt), r(a.lp, true), w(a.sourceToken), r(v.mint), w(v.vault), r(tok(v))], d);
 }
 
-/** r4 (e3e534d) op 9 — NOT v2 @ ba9b7d8 (use withdrawInsuranceV2 / insWithdraw there). Only when the market has zero OI. */
+/** r4 (e3e534d) op 9 — NOT v2 @ 1ec11db (use withdrawInsuranceV2 / insWithdraw there). Only when the market has zero OI. */
 export function withdrawInsurance(p: PublicKey, v: VaultAccounts, a: { market: PublicKey; receipt: PublicKey; lp: PublicKey; destToken: PublicKey; burnShares: bigint }) {
   const d = data(9, IX.WithdrawInsurance);
   d.writeBigUInt64LE(a.burnShares, 1);
@@ -640,6 +640,8 @@ export function propAmmUpdate(m: PublicKey, a: { ctx: PublicKey; owner: PublicKe
 export interface PropAmmOffer {
   mode: number; takerIsLong: boolean; marketId: bigint; maxQty: bigint; limitPrice?: bigint;
   markPrice: bigint; maxMoveBps: bigint; isRamping?: boolean;
+  /** v2 @ 1ec11db OracleAmm only: the market has an ADL haircut — the core then sends isRamping = 3 (bit 1). */
+  adlActive?: boolean;
 }
 /**
  * PropAMM op 2 PropAmmQuote (Matcher.lean:310-337) — the RAW 0-signer entrypoint core CPIs into. It is
@@ -668,7 +670,7 @@ export function propAmmQuoteIx(m: PublicKey, a: { ctx: PublicKey; offers: PropAm
     const b = 32 + 48 * i;
     d.writeUInt8(o.mode, b);
     d.writeUInt8(o.takerIsLong ? 1 : 0, b + 1);
-    d.writeUInt8(o.isRamping ? 1 : 0, b + 2);
+    d.writeUInt8(o.adlActive ? 3 : o.isRamping ? 1 : 0, b + 2);   // 1ec11db core: 3 = ADL active, 1 = ramp cooldown
     d.writeBigUInt64LE(reqU64(fn, `offers[${i}].marketId`, o.marketId), b + 8);
     d.writeBigUInt64LE(o.maxQty, b + 16);
     d.writeBigUInt64LE(reqU64(fn, `offers[${i}].limitPrice`, o.limitPrice ?? 0n), b + 24);
@@ -887,8 +889,10 @@ export function oracleAmmBurnOwner(m: PublicKey, a: { ctx: PublicKey; owner: Pub
  * OracleAmm op 2 OracleAmmQuote (OracleAmmMatcher.lean:714-981) — the RAW 0-signer entrypoint core CPIs into with
  * [ctx(W), feed(R), lpPortfolio(R)] and exactly ONE offer (k must be 1, else 103). Permissionless, so it can be
  * SIMULATED as a live quote: after simulation the ctx holds (execPrice, fillQty) in quote slot 0 (parseOracleAmmCtx).
- * NOTE: it is permissionless ON-CHAIN too — a direct call rewrites the quote slots AND (when ewmaDecaySlots > 0) the
- * market slot's adaptive vol / toxic-flow EWMA state, without any trade happening.
+ * NOTE: it is permissionless ON-CHAIN too — a direct call rewrites the quote slots AND (when ewmaDecaySlots > 0, up to
+ * the 217e27a / ba9b7d8 matchers) the market slot's adaptive vol / toxic-flow EWMA state, without any trade happening.
+ * v2 @ 1ec11db: the adaptive state is written only when the LP's real inventory changed since the last write, so a
+ * direct call can at most apply a fill that already happened (see oracleAmmQuote); offer.adlActive -> isRamping 3.
  * `feed` must be the ctx's pinned feed account for the offer's market (302) and `lpPortfolio` must be bound to `ctx` (605).
  * For an off-chain answer use `oracleAmmQuote` in parsers.ts. Data layout = PropAmmQuote's (32 + 48 B).
  */

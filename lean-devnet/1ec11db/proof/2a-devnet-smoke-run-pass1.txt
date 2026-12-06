@@ -1,0 +1,217 @@
+v2 (1ec11db) devnet smoke — RUN — program 2tv1CtoDvGk6cDNdopimZKkGtwwLsDN6vb8sZ1bat45o dex 5hwcJ7dxZhJNBNBCYvXvj82upSRAJPZtevP9aoUfgWWM manifest lean-devnet/1ec11db/manifest-v2-devnet.json
+
+[0 programs, dual-ABI read]
+  OK   percolator 2tv1CtoDvGk6cDNdopimZKkGtwwLsDN6vb8sZ1bat45o: on-chain sha256 ce6f23288ee31859… == 1ec11db build
+  OK   oracle_adapter 7Bd9d8ApLhH2zN4PiNkZ4GHPEeKBmELYHvkkKj6qRPUe: on-chain sha256 801830f6b451b4a1… == 1ec11db build
+  OK   reward_module AHVx625hNf3rRJZH1waGp6oY5qxiPTETb6REwWjoyxZS: on-chain sha256 be86c43e88dbfae2… == 1ec11db build
+  OK   insurance_module 5JFBduEuk7nHZLMvVxpJ7oS2UyzxevdbNHy2mXdcKawb: on-chain sha256 30bde70eede407fe… == 1ec11db build
+  OK   oracle_amm_matcher FvwyPDbiiAmbcCxQ7tZMKp1yKeDwXYkSSCogbZLgdTTm: on-chain sha256 68624c5d04f53fcd… == 1ec11db build
+  OK   client OracleAmm revision table knows the v2 matcher (1ec11db)
+  OK   r4 mirror manifest manifest-r5-devnet.json: no abi stamp -> "r4"
+  OK   r4 mirror DEX ATuCu2GujuZU7dVpPTZVVVwtFCPVEpRmsYwEPzNSgc33 (208 B, abi r4): V == SPL == C + I + R + S + F @slot 530031509 V=$4862.108290 SPL=$4862.108290 C=$3462.260111 I=$1392.840460 R=$6.748609 S=$0.067075 Rew=$0.192035
+  OK   r4 mirror BTC market (416 B): dex / oracleAuth == manifest, no insuranceAuth field, maxFrontBps 10000, insurance $100.031017 (100000000 core shares); adapter cfg 352 B bound to it
+  OK   r4 mirror ETH market (416 B): dex / oracleAuth == manifest, no insuranceAuth field, maxFrontBps 10000, insurance $100.031492 (100000000 core shares); adapter cfg 352 B bound to it
+  OK   r4 mirror OracleAmm ctx (1,744 B, b8208ca) parsed
+  OK   v2 DEX 5hwcJ7dxZhJNBNBCYvXvj82upSRAJPZtevP9aoUfgWWM (128 B, abi v2) parsed in the same process
+  OK   v2 BTC market (400 B): insuranceAuth FAmA5x9JonzKSL5Y8cCNQEUFzmH5eSyiUBuqpVMNRUuz @368 == its InsuranceModule pool PDA (cooldown 48 slots, totalShares 20000000, our receipt 19999000 shares), maxFrontBps 10000, insurance $20.000000
+  OK   v2 ETH market (400 B): insuranceAuth AbPiyZievqcEhrbZJhpGT9PiqwAyLXQyVoR8rWHyPeQz @368 == its InsuranceModule pool PDA (cooldown 48 slots, totalShares 20000000, our receipt 19999000 shares), maxFrontBps 10000, insurance $20.000000
+  OK   start: BTC I $20.000000 F $0.000000 | ETH I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530031511 V=$180.000000 SPL=$180.000000 C=$140.000000 I=$40.000000 R=$0.000000 S=$0.000000 Rew=$0.000000
+
+[1 real-Pyth cranks through the v2 adapter]
+  OK   BTC: adapter crank moved lastOracleSlot 530029809 -> 530031521, mark $43826.950000 (Pyth $43826.950000)
+  OK   ETH: adapter crank moved lastOracleSlot 530029847 -> 530031528, mark $1393.618262 (Pyth $1393.618262)
+
+[2 CROSS on the Pyth markets: BTC through the AMM (fee -> reward pot), ETH bilateral, one portfolio]
+    tx BTC.amm-buy: 2Eo2KqHk2jtYy6LD9DfpdWCjGtF8EB9Z3bJJpLwweKNXUteVf3Zn4rujo7nAVXjjpBw9Z3ChHNLUks77Qae1Bnw8
+  OK   BTC: userCross bought 200 from the AMM LP (oi 0 -> 200), 2Eo2KqHk2jtY…
+  OK   fee routing: trade fee 3508 atoms -> rewardAccrued (100%); insurance unchanged; Dex F +3508, C -3508, V unchanged
+    tx ETH.bilateral-open: ANJf6ZZzqe5MMHLQhaBkNFUMTDMex4ugdSiGsWbKop2TotBGx3Pb3j97m1HosZXZUEhcR22zLTghySWy8rCMdph
+  OK   userCross 51DPHvKZxhgFWZXXUbL8tTo2NqnKnJEyxMfcpE5TNFxe: legs on BTC (AMM, 200) AND ETH (bilateral, 5000) in ONE portfolio: totalMm $2.000000 = Σ leg MM (1.000000 + 1.000000), totalIm $2.000000 = Σ leg IM, locked $2.000000, free $17.985677
+  OK   withdraw limit on live Pyth marks (client: equity $19.989307 - totalIm $2.000000 = $17.989307, free capital $17.989307): 1 atom without refreshing the two legs simulates ix#1 122 stalePortfolioLeg; max - $1 with both refreshed simulates OK; max + $1 simulates ix#3 108 insufficientFunds (the $1 margins absorb mark moves between read and simulation)
+  OK   after the AMM + bilateral trades: BTC I $20.000000 F $0.000000 | ETH I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530031585 V=$180.000000 SPL=$180.000000 C=$139.993703 I=$40.000000 R=$0.000001 S=$0.000000 Rew=$0.006296
+    captured tests/lean/fixtures/v2-devnet.json
+
+[3 InsuranceModule on the BTC market WITH open interest: a second LP, the pool cooldown, who may withdraw]
+    tx fund.lp2.1796542933844: 8i5a19CMoawum79Byaa5DZ2EHNB98SGhYWnfRb1trAiiFKYzRGzKrXZWRaQsuap4a8CaCwPWvZkezPC6Nn1Lpxe
+    tx BTC.lp2-deposit: 5EDFhsdtdC1e7dhjXZ6fEqbVBhMsS33x9Q2nsS16mnYrEyfDcTmRaGN44BPy5XDtcHypBwjrQXjZPFdfGHmSzWLh
+  OK   BTC.lp2-deposit: lp2 deposited $5.000000 at NAV I + F = $20.000000 over 20000000 shares -> minted 5000000 (client predicted 5000000); totalShares 25000000 (predicted 25000000); insurance $20.000000 -> $25.000000
+  OK   BTC pool (cooldown 48 slots): LP2 withdrawing right after its deposit simulates ix#1 505 custom:505 cooldownActive (client: ready at slot 530031648, 27 slots left); another key on LP2's receipt simulates ix#1 111 ownerMismatch; core WithdrawInsurance by the funder wallet simulates ix#1 102 unauthorized; a core DepositInsurance by anyone (a donation to the share holders) simulates OK; a second InitPool simulates {"InstructionError":[1,"AccountAlreadyInitialized"]}
+    waiting 28 slots (the pool's withdraw cooldown)
+    tx BTC.lp2-withdraw-after-cooldown: 5HyQttwebL1VqM9PG52AGaUmKsNYnThvqbAcZkNX4GxtyGGVtj7JRDmABFx4U7x12tV1FqUxzJNopRm35DHNhTpj
+  OK   BTC.lp2-withdraw-after-cooldown: lp2 burned 5000000 of 25000000 shares for CASH floor(burn x I / total) = $5.000000 (client predicted $5.000000); insurance $25.000000 -> $20.000000, insFronted $0.000000 unchanged, totalShares 20000000
+  OK   LP2 deposited $5.000000 (5000000 shares) and withdrew it after the cooldown with open interest 200: paid $5.000000, LP2 net 0; the core holds no shares (totalInsShares 0)
+  OK   after the insurance-module round trip: BTC I $20.000000 F $0.000000 | ETH I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530031677 V=$180.000000 SPL=$180.000000 C=$139.993703 I=$40.000000 R=$0.000001 S=$0.000000 Rew=$0.006296
+
+[4 removed ops -> 123, CreateMarket parameter checks -> 103, a market without insuranceAuth]
+  OK   core 1 UpdateCreateFee: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   core 3 UpdateMarketAuth: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   core 20 SweepSurplus: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   adapter 2 InitEwma: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   oracleAmm 1 UpdateOracleAmm: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   CreateMarket (155 B form): minMm 0 simulates ix#2 103 invalidParams; zero rewardRecipient with tradeFeeBps 2 simulates ix#2 103 invalidParams; maxFrontBps 10001 simulates ix#2 103 invalidParams; the valid 155 B form simulates OK; the 123 B form (no insuranceAuth) simulates OK
+  OK   client builder createMarketV2 refuses minMm 0, maxFrontBps 10001 and a missing rewardRecipient before anything is sent
+
+[6 S1(a): solvent under-margined leg — mode 0 rejected (103), mode-1 takeover by the liquidator keeper]
+    tx TST.market: 3dUS553kCGLsPjS1U6hfqS5wwi7YSJVU3tG95TnNTPu5Nyw4nnBxuKhngExWSdx82weAMNnRDenxPMXQZfnDZQ7M
+  OK   TST (fundingCfg 0): UpdateOracle carrying fundE6 = 1 simulates ix#1 104 oracleClamp; the same push with fundE6 = 0 simulates OK (ba9b7d8 accepted external funding inside the clamp budget)
+  OK   TST market (created without insuranceAuth: zero key): WithdrawInsurance by its creator simulates ix#1 102 unauthorized; a deposit simulates OK — every deposit there is a donation
+    tx pfl.TST.victim: 2LTitSmDXrvTF4xnJmdtKqwvc7usyvU7yXKGvJyKJvQjF2JFsqYVy54czHJYbAtPvP9z2q2PcFN3ELetM1bPFBkB
+    tx pfl.TST.maker: 2GqjFVZt6u3HA5YH81r9szG2wp7UqSxyMmYxYzrMLkXobavG2PV4PcUH7Fq9VDs95nYJcvyh2ECd8REzs6DsS8FR
+    tx TST.open: 5md3patpQ8h4UhySDTMeFTJpCcLx5ZJqFvWFbsa1WSGVaYeBm1g3oNt8ewRzvPwLpLGL3qmrUT8JLK8HHst43g44
+  OK   client at $94.900000: leg SOLVENT and under-margined (eq $4.980000 < MM $5.694000, shortfall 0) -> liquidate mode 1 (without a takeover portfolio: skip [no-takeover])
+  OK   program: Liquidate mode 0 on the solvent leg simulates ix#1 103 invalidParams
+    keeper| 2026-12-06T07:43:09.501Z liquidator LIVE on devnet: program 2tv1CtoDvGk6cDNdopimZKkGtwwLsDN6vb8sZ1bat45o dex 5hwcJ7dxZhJNBNBCYvXvj82upSRAJPZtevP9aoUfgWWM markets TST=6eSYdxgW4f53mpMerhMk2LnriFT1gHjQ34CA6jW7Mcb9
+    keeper| 2026-12-06T07:43:09.502Z policy: solvent=above-dust dust<$1.000000 nearBankruptSteps=2 abi=v2 mode=1 (takeover into 3WCA7NmQoEG9N1zvRjE4Mpsxozobt3uUTGuKfTwTGcvt / VCqG2HGKZUF88f11yVbqjieQQjMukkGWKAYfKPn3HGN) for solvent legs, 0 for bankrupt refresh loss>=$1000000.000000 repay loss>=$0.010000 repayCooldown=750 slots | budget 0.10000 SOL/day (reserve 0.5 for liquidations, hard cap x3)
+    keeper| 2026-12-06T07:43:12.438Z LIQUIDATED mode 1 [under-margined] TST long 1000000 of 4oMPStbV2NDJaWqyA3uy36QwiAgvTcPLVdEUAAHNS1nT (notional $94.900000, eq $4.980000 vs MM $5.694000, deficit $0.714000, bad debt $0.000000); on-chain rawClose 1000000 liqFee $0.474500 shortfall $0.000000 | predicted rawClose 1000000 liqFee $0.474500 shortfall $0.000000 writtenOff $0.000000 repaid $0.000000 adl unchanged | prediction MATCH | t
+    keeper| 2026-12-06T07:43:12.446Z stats: 1 ticks (0 failed) | portfolios scanned 2 (2 open legs) | at-risk 1 (skipped by policy 0, blocked 0) | refreshes 0 legs in 0 txs (0 failed, insFronted repaid $0.000000) | liquidations 1 (0 failed) | fees earned $0.474500 | SOL spent 0.000005 (balance 0.19924) | deferred by budget 0 | budget 0.10000 SOL/day ($7.10) shared by 1 keeper(s): spent 24h 0.00001 SOL, last hour 0.00001 -> proje
+  OK   keeper exit 0: LIQUIDATED mode 1
+  OK   victim leg is flat; the liquidator's LONG-side portfolio now holds long 1000000 on TST
+  OK   TST market untouched by the takeover: adl 1000000000/1000000000, oi 1000000/1000000, deficitMode 0
+  OK   after the takeover: V == SPL == C + I + R + F @slot 530031855 V=$219.625500 SPL=$219.625500 C=$174.479203 I=$40.000000 R=$5.100001 S=$0.000000 Rew=$0.046296
+
+[7 FRONTING on FRT (maxFrontBps 10000, insuranceAuth = InsuranceModule pool, LP1 $12 + LP2 $8): front / LP leaves while fronted / repay | bankrupt loser -> unpaid front shared by the LPs | PIN REGRESSION]
+    tx FRT.market+pool: 5qLrPLzULZ9CdFcqNvMQAQYGC9FFsuTshYBqwWuqGimRFUKpAnB7kV7sYNUiJwHvGwCMuNM3iPkxWQwmJreNMEka
+    tx FRT.lp1-deposit: 3TpaXCFtX5TzFCNNToAmYYniW2q5z1QS2SXKHiDUE2HU53bne7arBwsqGXLVWCR2Ju1Jk4oLETAoHfgBJjpTaGu1
+  OK   FRT.lp1-deposit: lp1 deposited $12.000000 at NAV I + F = $0.000000 over 0 shares -> minted 11999000 (client predicted 11999000); totalShares 12000000 (predicted 12000000); insurance $0.000000 -> $12.000000
+    tx fund.lp2.1796542999521: 3Wf6YrNSZiWCr1arQKseX2WiBYyHF6WvCrarwFGHFyBQvTNLZVwCjZuuySTe54s23TPktK5voXQSFZLHdye9wUKX
+    tx FRT.lp2-deposit: 4Wwfyz22TxwHX7bKiX3GzBao494raH4Xxn5MuZuqqS2csoLmkj7hQFiP8BWEEFYSvLJXJv6rM1DVZiB3mQKZX82e
+  OK   FRT.lp2-deposit: lp2 deposited $8.000000 at NAV I + F = $12.000000 over 12000000 shares -> minted 8000000 (client predicted 8000000); totalShares 20000000 (predicted 20000000); insurance $12.000000 -> $20.000000
+  OK   FRT market 6Ro1PMxofk4DZevKawd283qM6gunDhtZzdmp1c6JG5C8: 400 B, maxFrontBps 10000, insuranceAuth = pool PDA 6D7LkugtsJbZFYHRaZz9eEHRVHrtrAubUszQJidAmwLy (152 B, owned by the module, created by InitPool in the market's transaction, cooldown 0); insurance $20.000000, insFronted $0.000000, totalShares 20000000 (LP1 11999000, LP2 8000000, dead 1000)
+    tx pfl.FRT.winner: 66LtnLQ6y1cs8bpZXCND818NekDNMWifgdooYLyPUPJpGXcTDyNvtEh1W4qm2yKkogLigXeYB5rbc7xPUzKCRyk2
+    tx pfl.FRT.loser: 4mJUrer49de5BgKPqEDYrJRVUtjMBtSZiJyS3KUtzRqAGqVm39mQziqjC6XMgNUz3s1f7hsAqn4KB2LY7MjvRpAC
+    tx FRT.open: 2nz5eDLkNgTV7auLQCo2cby8PuDQZwBsYT1KwGfDdXKQjCA2Qg4wadGnaYXaULWhydzPLxDSMW52cb4NK2oLNgr2
+  OK   FRT start: FRT I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530031932 V=$265.625500 SPL=$265.625500 C=$200.439203 I=$60.000000 R=$5.100001 S=$0.000000 Rew=$0.086296
+    tx FRT.A.refresh-winner: 2gDFf2PQtV1muFP1cMKGGbDneZ44d7enwJrjtX2v71um5Z2Z99VJ1nuss4EK8NRfmN4Xa7955ceqirRChNYttBuH
+  OK   A front: winner (long 1000000 from $100, mark $103.000000) refreshed BEFORE the loser: fronted $3.000000 (client predicted $3.000000); insurance $20.000000 -> $17.000000, winner capital +$3.000000
+  OK   A fronted: FRT I $17.000000 F $3.000000 | V == SPL == C + I + R + F @slot 530031987 V=$265.625500 SPL=$265.625500 C=$203.439203 I=$57.000000 R=$5.100001 S=$0.000000 Rew=$0.086296
+  OK   while insFronted $3.000000: core WithdrawInsurance signed by the market's creator simulates ix#1 102 unauthorized (only the pool PDA is insuranceAuth); module Withdraw of LP2's receipt signed by another key simulates ix#1 111 ownerMismatch; LP2 burning 1 share more than it has simulates ix#1 108 insufficientFunds; LP2 burning ALL its shares simulates OK (4fcb8ac: 119)
+    tx FRT.A.lp2-withdraw-all-while-fronted: 4Fh17qc9aPPWG6aNmEofae7tLhpdjzSj4RLPhc3ueYhaW8NgK8gTztyVGGpZE2RxfqhdwbqK2JKc7B2eifA4LnXb
+  OK   FRT.A.lp2-withdraw-all-while-fronted: lp2 burned 8000000 of 20000000 shares for CASH floor(burn x I / total) = $6.800000 (client predicted $6.800000; its part of the front, $1.200000, is forfeited); insurance $17.000000 -> $10.200000, insFronted $3.000000 unchanged, totalShares 12000000
+  OK   A LP2 leaves while fronted: its 8000000 shares had NAV $8.000000 = cash $6.800000 + $1.200000 of the front; Withdraw paid the cash only: $6.800000. The fronted part stays with the pool (LP1 + dead shares)
+  OK   A fronted, LP2 out: FRT I $10.200000 F $3.000000 | V == SPL == C + I + R + F @slot 530031999 V=$258.825500 SPL=$258.825500 C=$203.439203 I=$50.200000 R=$5.100001 S=$0.000000 Rew=$0.086296
+    tx FRT.A.refresh-loser: 2xdCynmThM1Dh8aaaFt6aWErABKqTURGmtjhK6HbujjAEiYe7sWQ42nFKkhiy9x36ts8wmzD5cFT37CqyEaqsQU6
+  OK   A repay: the loser's refresh repays $3.000000 (client predicted $3.000000) INTO I_m: insurance $10.200000 -> $13.200000, insFronted $0.000000; no ramp stamp
+  OK   A after the repay: LP1's 11999000 shares are worth $13.198900 (deposited $12.000000): it collected the $1.200000 LP2 gave up by leaving while fronted
+  OK   A repaid: FRT I $13.200000 F $0.000000 | V == SPL == C + I + R + F @slot 530032009 V=$258.825500 SPL=$258.825500 C=$200.439203 I=$53.200000 R=$5.100001 S=$0.000000 Rew=$0.086296
+    tx FRT.A.lp2-redeposit: 4oYK89vee1SePuCEahSGSXHBhTZyhZrrJnGj8oFb8NWGMsCnmKbZ6eFJHuNn2fmYKEY1XUXwwdDDHeK39zwCPSwm
+  OK   FRT.A.lp2-redeposit: lp2 deposited $6.800000 at NAV I + F = $13.200000 over 12000000 shares -> minted 6181818 (client predicted 6181818); totalShares 18181818 (predicted 18181818); insurance $13.200000 -> $20.000000
+  OK   A insurance back at $20: FRT I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530032020 V=$265.625500 SPL=$265.625500 C=$200.439203 I=$60.000000 R=$5.100001 S=$0.000000 Rew=$0.086296
+  OK   B: at $113.000000 the loser (capital $7.980000) is BANKRUPT: client bad debt $2.020000, RefreshLeg simulates ix#1 107 insufficientMargin
+    tx FRT.B.refresh-winner: v9kefXZEFMvHyffZKAkiLF7q38Q96R9BaKxyRFcQi4REkp9LKNrHXxevLmqTDFDHNhRQb3bCz9oS4yhPy3mtaVJ
+  OK   B front: winner refreshed first: fronted $10.000000 (client predicted $10.000000); insurance $20.000000 -> $10.000000
+  OK   B fronted: FRT I $10.000000 F $10.000000 | V == SPL == C + I + R + F @slot 530032195 V=$265.625500 SPL=$265.625500 C=$210.439203 I=$50.000000 R=$5.100001 S=$0.000000 Rew=$0.086296
+  OK   client: liquidate mode 0 [bankrupt] — bad debt $2.020000 = ADL shortfall, repays $7.980000, insFronted left unpaid $2.020000
+    tx FRT.B.liquidate-loser: 4Xpiq3tqaymb8vutTWkaz4FtD3bJkviauNt8EPbWbwV7nikina9FJYtmR899jw3MVrWNq5LVJu3rujQLZasAgbYL
+  OK   B bankruptcy: Liquidate mode 0 took the loser's last $7.980000: repaid $7.980000 into I_m (predicted $7.980000), liq fee $0.000000; insFronted $10.000000 -> $2.020000 UNPAID (predicted $2.020000); insurance $17.980000; deficitMode 1, oi 0/0
+  OK   StartWindDown with a FRESH oracle: before the bankruptcy (deficitMode 0) simulates ix#1 105 oracleNotStale; after it (deficitMode 1) signed by a stranger simulates OK (ba9b7d8: 105 — new at 1ec11db)
+    captured accounts.marketFronted / insPool / insReceipt into tests/lean/fixtures/v2-devnet.json
+  OK   B after the bankruptcy: FRT I $17.980000 F $2.020000 | V == SPL == C + I + R + F @slot 530032207 V=$265.625500 SPL=$265.625500 C=$202.459203 I=$57.980000 R=$5.100001 S=$0.000000 Rew=$0.086296
+    tx FRT.B.clear-dead-leg: c86vDAhULYrF7LriVdCW8XUydh4zWAibogtEoEzYMoZF7yXyjDkrfc7MffSQTSmsJ1bTQn1Dxm5VmYSXBUwKVaG
+  OK   ClearDeadLeg on the winner: market EMPTY and ACTIVE, deficitMode back to 0 (StartWindDown with the fresh oracle simulates ix#1 105 oracleNotStale again), insFronted still $2.020000 (the 4fcb8ac pin state)
+    tx FRT.B.PIN-lp1-withdraw-with-unpaid-front: 5sHVnPVkaFD5SAczQSyFQkwkXTQyXBk8NGwFVKKmacAHRd1E6Z4SRsoL1dwvuA2LfhxCcXMLy6KF4bvWWXFhwuqa
+  OK   FRT.B.PIN-lp1-withdraw-with-unpaid-front: lp1 burned 11999000 of 18181818 shares for CASH floor(burn x I / total) = $11.865811 (client predicted $11.865811; its part of the front, $1.333089, is forfeited); insurance $17.980000 -> $6.114189, insFronted $2.020000 unchanged, totalShares 6182818
+    tx FRT.B.PIN-lp2-withdraw-with-unpaid-front: 2EgEFziHXn14bkGxcUpMeFLhEFjrAXdXuadswe72w6dSKwd9GKt5xdTFXCsimQaBwmRiBrijaCrH2vw1VhBCuDKt
+  OK   FRT.B.PIN-lp2-withdraw-with-unpaid-front: lp2 burned 6181818 of 6182818 shares for CASH floor(burn x I / total) = $6.113200 (client predicted $6.113200; its part of the front, $2.019673, is forfeited); insurance $6.114189 -> $0.000989, insFronted $2.020000 unchanged, totalShares 1000
+  OK   PIN REGRESSION: with $2.020000 of UNPAID front on the empty ACTIVE market both LPs withdrew all their cash (4fcb8ac: 119 until resolve): LP1 $11.865811 for 11999000 shares, LP2 $6.113200 for 6181818 shares (of 18181818). Over both rounds LP1 is -$0.134189, LP2 is -$1.886800: together $2.020989 == the unpaid front $2.020000 + 989 atoms left to the 1000 dead shares (the winner kept +$10.000000 for a loser who could pay $7.980000)
+  OK   the unpaid front is shared pro rata by shares (client insShareValue before the withdrawals): LP1 11999000 shares = cash $11.865811 + $1.333089 of the front (lost), LP2 6181818 shares = cash $6.113199 + $0.686800 (lost); paid $11.865811 / $6.113200
+  OK   B pin regression: every LP out, front unpaid: FRT I $0.000989 F $2.020000 | V == SPL == C + I + R + F @slot 530032239 V=$247.646489 SPL=$247.646489 C=$202.459203 I=$40.000989 R=$5.100001 S=$0.000000 Rew=$0.086296
+    tx FRT.B.lp1-deposit-next-to-unpaid-front: 4WgoKy4jFEuJ1zvFJswp3iTRr8t3BLrK5JCBLen6JLhD48r8qq3kiFPDGRopXH6M8XQdNQ1oNMqTWcfyTJH7JMNg
+  OK   FRT.B.lp1-deposit-next-to-unpaid-front: lp1 deposited $5.000000 at NAV I + F = $2.020989 over 1000 shares -> minted 2474 (client predicted 2474); totalShares 3474 (predicted 3474); insurance $0.000989 -> $5.000989
+  OK   B deposit next to an unpaid front: $5.000000 bought 2474 shares at NAV $2.020989 (I 989 atoms + F $2.020000) over 1000 dead shares; they can be withdrawn for $3.561441 — $1.438559 of the deposit now belongs to the dead shares (nobody)
+  OK   B $5 deposited next to the unpaid front: FRT I $5.000989 F $2.020000 | V == SPL == C + I + R + F @slot 530032249 V=$252.646489 SPL=$252.646489 C=$202.459203 I=$45.000989 R=$5.100001 S=$0.000000 Rew=$0.086296
+
+[8 CROSS + FRONTING on XA / XB (operator oracles, maxFrontBps 10000, insuranceAuth = InsuranceModule pools, LP1 $20 each)]
+    tx XA.market+pool: 2WG5DqfErSqeZ5Sd81GexnXpWRMLyUbxL6K5DR8Bx4mejArP4Xu8H8S13UjGwkiYNLy53jo6pAfk1pb3qLbAWPgA
+    tx XB.market+pool: 4iTWisN3TYW2MLbW1iAiioHjXJqZcKD9MAdgcZD7XFLZi3UhY5AoTQo7ByWUAY4wptSDPW533LyM8DKkehPBRR9x
+    tx XA.lp1-deposit: 36K7EhaFYYhiRVjf7j6ihr244ovnKT5MhTq14DZzoXR4FKt5yzLPdfVVKDXx7w7swSnx7ZeZsMUbEeSxA39vh3FA
+  OK   XA.lp1-deposit: lp1 deposited $20.000000 at NAV I + F = $0.000000 over 0 shares -> minted 19999000 (client predicted 19999000); totalShares 20000000 (predicted 20000000); insurance $0.000000 -> $20.000000
+    tx XB.lp1-deposit: Yj8DSN7MR8ac8Y3u595tv5hJCJKnFBC6rTDNg5yoaL2gmKyPXTiWZ1Br7YheyLxMiaDm2xvtqn3kcsnwiDCk14v
+  OK   XB.lp1-deposit: lp1 deposited $20.000000 at NAV I + F = $0.000000 over 0 shares -> minted 19999000 (client predicted 19999000); totalShares 20000000 (predicted 20000000); insurance $0.000000 -> $20.000000
+    tx pfl.cross.X: 49ajEUwrUNa9tyJ4H5JkRUMFikaSiSvuBg57SYLbPTzt6Fi6iowTzBJno51RmD4SmkZDBTgdS9WkwB2x48gwPXLM
+    tx pfl.cross.CP: cZCxNSipsS2k5mFrKZhz4bGzNSndLrcvzgntiadRk4KPRqjXgndDXE83epysr89FGseyh9BmL3VZhE9KV25eoJ7
+    tx X.open-long-XA: 3as25Wno3c1EtEmYZr84GSaUa6xkPfHsHvunqze4Q3vxrSiEwNz44FnuE3q4NuyFi985zEQ55UgyFGQs1skeT7R4
+    tx X.open-short-XB: 7w6rm2M599X4d4or9A6J7gbJhv6j7Y5hQ6sxAeSbo8oUYLMeQ9ZsuC9YHfH1ahqCou3ZmaTZ4f3V5frsQpgUkhf
+  OK   X 4bkGv7mkUcSnFXxh7NPUFXAxVNLQ2ASPLdVxALyDHEwd: ONE portfolio, legs long XA 1000000 + short XB 1000000; totalMm $12.000000 = Σ leg MM, totalIm $20.000000 = Σ leg IM, locked $12.000000, free capital $12.960000
+  OK   withdraw limit (client: capital + lockedMm $24.960000 - totalIm $20.000000 = $4.960000): withdrawing 1 atom WITHOUT refreshing the legs simulates ix#1 122 stalePortfolioLeg; $4.960000 with both legs refreshed simulates OK; 1 atom more simulates ix#3 107 insufficientMargin
+  OK   8.1 cross portfolio opened: XA I $20.000000 F $0.000000 | XB I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530032375 V=$407.646489 SPL=$407.646489 C=$317.379203 I=$85.000989 R=$5.100001 S=$0.000000 Rew=$0.166296
+    tx X.refresh-winning-XA-leg: 5udsiWbAXZEiuNdUSQnpAPn2LNrEVtYbtuQuP1wcX4BMhrLQAYf5zBTZpMQsvPCf5tBgRFWXoMgCQJqk71xUBxjd
+  OK   8.2 cross winner fronted: X's XA leg (+$3.000000) refreshed while its loser CP is unrefreshed: XA insurance fronts $3.000000 (client predicted $3.000000): XA insurance $20.000000 -> $17.000000; X free capital $12.960000 -> $15.780000 (shared by BOTH legs)
+  OK   8.2 X fronted on XA: XA I $17.000000 F $3.000000 | XB I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530032447 V=$407.646489 SPL=$407.646489 C=$320.379203 I=$82.000989 R=$5.100001 S=$0.000000 Rew=$0.166296
+  OK   8.3 loser leg in the same portfolio: X's XB leg is at $-3.000000 unsettled, free capital $15.780000 includes the fronted $3.000000. Withdrawing the fronted $3.000000 WITHOUT refreshing simulates ix#1 122 stalePortfolioLeg (every open leg must be refreshed in the slot: the XB loss is settled first). With both legs refreshed the limit is the NET: client max $4.360000 (equity $24.960000 - totalIm $20.600000) simulates OK, 1 atom more simulates ix#3 107 insufficientMargin
+    tx X.withdraw-1usd-with-loser-leg-open: 5xJEEmp1FioNp4j869BzVLRsKD2RDjzRyxYSradYY4b8Boq5bqJcwQsouaWdU6NXD1QMwT8YKcVDcNgoRBD4o3Bb
+  OK   X withdrew $1.000000 with the loser leg open (its loss $3.000000 was settled in the same tx: XB R_m $3.000000); equity $23.960000 >= totalIm $20.600000
+  OK   8.3 X withdrew within net equity: XA I $17.000000 F $3.000000 | XB I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530032519 V=$406.646489 SPL=$406.646489 C=$316.379203 I=$82.000989 R=$8.100001 S=$0.000000 Rew=$0.166296
+    tx CP.refresh-XA-repay: 4cqCARpWQvC1ftNpENwiM6A6FFzYKYT6f7pQyjr7fXpHwBLxEccyur7kLgusTsT1FRWeqZFFcTxom6UbJTccBZ9X
+  OK   8.2 repay: CP (the XA loser) refreshed: repaid $3.000000 (client predicted $3.000000); XA insurance back at $20.000000, insFronted $0.000000
+    tx CP.refresh-XB: YZmU92PZkZVcXXkr54jnjxRL3WttRebXrY9nKz6CvtU9omiard97Z84yacHksSsDYkHvzpRPVum742G1HrRkpCM
+  OK   8.2 CP repaid XA: XA I $20.000000 F $0.000000 | XB I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530032539 V=$406.646489 SPL=$406.646489 C=$316.379203 I=$85.000989 R=$5.100001 S=$0.000000 Rew=$0.166296
+  OK   8.4 at XB $114.000000: X's short XB leg is SOLVENT and under-margined (client: eq $6.780000 < MM $6.840000, shortfall 0, 1 sibling step for its XA leg) -> decision liquidate mode 1; mode 0 simulates ix#1 122 stalePortfolioLeg
+    keeper| 2026-12-06T07:47:08.672Z liquidator LIVE on devnet: program 2tv1CtoDvGk6cDNdopimZKkGtwwLsDN6vb8sZ1bat45o dex 5hwcJ7dxZhJNBNBCYvXvj82upSRAJPZtevP9aoUfgWWM markets XA=5rYAo5vNABgNfpudkrCssmhX2unx9GZ5XYjRfheze8mH XB=G7qfD7bM3NLSL9uGJ3d7Kq8bFx5eJuhhri9yFmBHkTFR
+    keeper| 2026-12-06T07:47:08.672Z policy: solvent=above-dust dust<$1.000000 nearBankruptSteps=2 abi=v2 mode=1 (takeover into 3WCA7NmQoEG9N1zvRjE4Mpsxozobt3uUTGuKfTwTGcvt / VCqG2HGKZUF88f11yVbqjieQQjMukkGWKAYfKPn3HGN) for solvent legs, 0 for bankrupt refresh loss>=$1000000.000000 repay loss>=$0.010000 repayCooldown=750 slots | budget 0.10000 SOL/day (reserve 0.5 for liquidations, hard cap x3)
+    keeper| 2026-12-06T07:47:09.978Z LIQUIDATED mode 1 [under-margined] XB short 1000000 of 4bkGv7mkUcSnFXxh7NPUFXAxVNLQ2ASPLdVxALyDHEwd (notional $114.000000, eq $6.780000 vs MM $6.840000, deficit $0.060000, bad debt $0.000000); siblings refresh:XA; on-chain rawClose 1000000 liqFee $0.142500 shortfall $0.000000 | predicted rawClose 1000000 liqFee $0.142500 shortfall $0.000000 writtenOff $0.000000 repaid $0.000000 adl unchanged 
+    keeper| 2026-12-06T07:47:09.985Z stats: 1 ticks (0 failed) | portfolios scanned 2 (4 open legs) | at-risk 1 (skipped by policy 0, blocked 0) | refreshes 0 legs in 0 txs (0 failed, insFronted repaid $0.000000) | liquidations 1 (0 failed) | fees earned $0.142500 | SOL spent 0.000005 (balance 0.19923) | deferred by budget 0 | budget 0.10000 SOL/day ($7.10) shared by 1 keeper(s): spent 24h 0.00001 SOL, last hour 0.00001 -> proje
+  OK   keeper exit 0: LIQUIDATED mode 1 — liquidator portfolio 3WCA7NmQoEG9N1zvRjE4Mpsxozobt3uUTGuKfTwTGcvt now holds short 1000000 XB (client predicted rawClose 1000000); X keeps its long XA leg, equity $12.817500
+  OK   XB untouched by the takeover: adl 1000000000/1000000000, oi 1000000/1000000, deficitMode 0, insurance $20.000000
+  OK   8.4 cross takeover: XA I $20.000000 F $0.000000 | XB I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530032849 V=$406.503989 SPL=$406.503989 C=$305.236703 I=$85.000989 R=$16.100001 S=$0.000000 Rew=$0.166296
+    tx XB.close-liquidator-vs-CP: 28YHgttwi9nyFjnDeZZCqwhPDGkvyDJ3ecnY7BHPA7Eu1D1iXX7TpaYQNsKiNy4tVNmkQeSTzU2tjhimChogRqXK
+  OK   XB emptied: oi 0/0, insurance $20.000000, R_m 0, P+ 0
+  OK   8.5 XB emptied: XA I $20.000000 F $0.000000 | XB I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530032871 V=$406.503989 SPL=$406.503989 C=$316.236703 I=$85.000989 R=$5.100001 S=$0.000000 Rew=$0.166296
+    tx pfl.cross.Y: Yw9GqzDGH4ppHuKwB8aCzrJJcqzaTzCgt4dNiwdhAU5Gea5R3nPBir2Nd2CQmezTGQELmGBUncyXMGcW46NjD5n
+    tx Y.open-long-XA: 4GnXrm4jUhPvzmPo9hm4T8cBtGWkXDhZjiyMPuVPnF2Rwepkr6q52Pu5PhKzEJRoXV1n1JRRPD18PJXUF5WW5U8K
+    tx Y.open-long-XB: 5pPVMJPEh9uAQuvDBxgH9PbEtnw1GyV3QgEz1EifGcorZnEJS2AFt6EVn6euZqjJBxLoDeCGjeioqpssEB4bnmyg
+  OK   8.5 Y opened (long XA + long XB): XA I $20.000000 F $0.000000 | XB I $20.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530032931 V=$419.503989 SPL=$419.503989 C=$329.193303 I=$85.000989 R=$5.100001 S=$0.000000 Rew=$0.209696
+  OK   8.5 at XB $91.000000 (Y opened at $114.000000): Y (capital $6.468300, locked $6.510000 over 2 legs) is BANKRUPT on XB: client bad debt $1.611700 (its XA leg's locked margin is not available to XB), RefreshLeg simulates ix#1 107 insufficientMargin
+    tx CP.refresh-winning-XB-leg: 5azdN7jZc6dvLRjSpu6TeRsqmW7H3jRqyf25F1MmFZxvrBPm2iJfPBRe4AErHyptioW2dRfm99WyvzdThSR6wEKV
+  OK   8.5 front: CP (cross portfolio, winner on XB) refreshed first: XB insurance fronts $11.500000 (client predicted $11.500000): insurance $20.000000 -> $8.500000
+  OK   8.5 CP fronted on XB: XA I $20.000000 F $0.000000 | XB I $8.500000 F $11.500000 | V == SPL == C + I + R + F @slot 530033560 V=$419.503989 SPL=$419.503989 C=$340.693303 I=$73.500989 R=$5.100001 S=$0.000000 Rew=$0.209696
+    tx XB.lp1-withdraw-all-while-fronted: 2522jMpLsJJSgX1ztz3rH9qaG9aB7JDeA5nn1wpT7djD52hjehABktiRgFm41bWLsJwjZhgGyH2269VjEg3SPHKu
+  OK   XB.lp1-withdraw-all-while-fronted: lp1 burned 19999000 of 20000000 shares for CASH floor(burn x I / total) = $8.499575 (client predicted $8.499575; its part of the front, $11.499425, is forfeited); insurance $8.500000 -> $0.000425, insFronted $11.500000 unchanged, totalShares 1000
+  OK   8.5 XB: the LP left while fronted: XA I $20.000000 F $0.000000 | XB I $0.000425 F $11.500000 | V == SPL == C + I + R + F @slot 530033571 V=$411.004414 SPL=$411.004414 C=$340.693303 I=$65.001414 R=$5.100001 S=$0.000000 Rew=$0.209696
+  OK   client: liquidate mode 0 [bankrupt]: bad debt $1.611700, repays $9.888300, unpaid front $1.611700, 1 sibling step (Y's XA leg)
+    keeper| 2026-12-06T07:50:10.321Z liquidator LIVE on devnet: program 2tv1CtoDvGk6cDNdopimZKkGtwwLsDN6vb8sZ1bat45o dex 5hwcJ7dxZhJNBNBCYvXvj82upSRAJPZtevP9aoUfgWWM markets XA=5rYAo5vNABgNfpudkrCssmhX2unx9GZ5XYjRfheze8mH XB=G7qfD7bM3NLSL9uGJ3d7Kq8bFx5eJuhhri9yFmBHkTFR
+    keeper| 2026-12-06T07:50:10.321Z policy: solvent=above-dust dust<$1.000000 nearBankruptSteps=2 abi=v2 mode=1 (takeover into 3WCA7NmQoEG9N1zvRjE4Mpsxozobt3uUTGuKfTwTGcvt / VCqG2HGKZUF88f11yVbqjieQQjMukkGWKAYfKPn3HGN) for solvent legs, 0 for bankrupt refresh loss>=$1000000.000000 repay loss>=$0.010000 repayCooldown=750 slots | budget 0.10000 SOL/day (reserve 0.5 for liquidations, hard cap x3)
+    keeper| 2026-12-06T07:50:11.626Z LIQUIDATED mode 0 [bankrupt] XB long 500000 of 13nHJqafjox7S9Hwqbkz6U8NcCQtJxyLCZGM4qcCW2KH (notional $45.500000, eq $0.000000 vs MM $2.730000, deficit $2.730000, bad debt $1.611700); siblings refresh:XA; on-chain rawClose 500000 liqFee $0.000000 shortfall $1.611700 | predicted rawClose 500000 liqFee $0.000000 shortfall $1.611700 writtenOff $0.000000 repaid $9.888300 adl -> 1000000000/0 | pre
+    keeper| 2026-12-06T07:50:11.633Z stats: 1 ticks (0 failed) | portfolios scanned 3 (5 open legs) | at-risk 1 (skipped by policy 0, blocked 0) | refreshes 0 legs in 0 txs (0 failed, insFronted repaid $0.000000) | liquidations 1 (0 failed) | fees earned $0.000000 | SOL spent 0.000005 (balance 0.19923) | deferred by budget 0 | budget 0.10000 SOL/day ($7.10) shared by 1 keeper(s): spent 24h 0.00001 SOL, last hour 0.00001 -> proje
+  OK   keeper exit 0: LIQUIDATED mode 0 (bankrupt leg of a cross portfolio): repaid $9.888300 (predicted $9.888300), insFronted $11.500000 -> $1.611700 UNPAID (predicted $1.611700); deficitMode 1, oi 0/0; Y keeps its XA leg (locked $3.090000, capital $0.000000)
+  OK   8.5 Y liquidated: unpaid front on XB: XA I $20.000000 F $0.000000 | XB I $9.888725 F $1.611700 | V == SPL == C + I + R + F @slot 530033603 V=$411.004414 SPL=$411.004414 C=$330.805003 I=$74.889714 R=$5.100001 S=$0.000000 Rew=$0.209696
+  OK   XB insurance LP: deposited $20.000000, got $8.499575 back by leaving while $11.500000 was fronted: LOSS $11.500425 = the unpaid front $1.611700 + $9.888725 that the bankrupt loser repaid AFTER the LP left. That repay sits in I_m, owned by the 1000 dead shares: no receipt can claim it, core WithdrawInsurance by a wallet simulates ix#1 102 unauthorized
+    tx XB.start-wind-down-fresh-oracle-deficit: 4UKS7Jn7wzqsqZMzQ6wzgWfrL9SbBUaB7Wnxt6RvAaicH8u8T2BTXCRTY4YzTCLKCZNBFyU2UGq5doQ6VLTFVENx
+  OK   XB StartWindDown signed by a STRANGER (the liquidator key) with a FRESH oracle (age 3 slots, maxStaleness 9000) while deficitMode 1: status 1 (WINDDOWN) — ba9b7d8: 105 oracleNotStale
+    tx CP.clear-dead-XB-leg: 2HUa4T9d4tvHLQpMRy5wptoPABLD4og5YvK3NaRrmhoeVBJUmXyWcpfuEuGyeTdcxfPVBpqgH3Tz2saKBfh5cXCZ
+  OK   8.5 XB: all insurance withdrawn, front unpaid: XA I $20.000000 F $0.000000 | XB I $9.888725 F $1.611700 | V == SPL == C + I + R + F @slot 530033639 V=$411.004414 SPL=$411.004414 C=$330.805003 I=$74.889714 R=$5.100001 S=$0.000000 Rew=$0.209696
+
+[5 InsuranceModule InitPool probes: a market whose pool is NOT created in its own transaction (PM) | wallet-path regression (WAL)]
+    tx PM.market: pRsd5nsLdpJ5jGBv6FEDaDBTTfPQJKptc64dSZ7ZThju7dbLkgABiXUuGPeQ2kAJTQffyVEzU5RKAP3kWheANxg
+  OK   PM market DkDwFqF6QzVM74Lbhgra2mF9WiMMNHaWM76AD79YKrT2: insuranceAuth = pool PDA 44Quj7EWYeFKmxvub388fUza9Zfk9i11LeGj5EVe5KUW = PDA(["ins_pool", market], insurance_module 5JFBduEuk7nHZLMvVxpJ7oS2UyzxevdbNHy2mXdcKawb); created WITHOUT InitPool
+  OK   before InitPool (pool account does not exist): module Deposit simulates {"InstructionError":[2,"IllegalOwner"]}, core WithdrawInsurance by the creator ix#1 102 unauthorized; InitPool with cooldown 1512001 simulates ix#1 103 invalidParams, with rentLamports 2039279 ix#1 103 invalidParams, with a wrong bump {"InstructionError":[1,"ProgramFailedToComplete"]}; the valid form simulates OK
+    tx PM.prefund-pool-pda: ZS5Vzhxxx83rWE4zUPZz6EXpiPDZ7wcJMF7uXKKfaSrJhF3efPfK2j1cy6k2Y8oagpodEVCpFDJZVdSeafVGqxv
+    tx PM.init-pool-by-stranger-max-cooldown: 38gBMgmmMXMWQpLV8niM2BaecnydvbRXY6W6zpNvxSYvnCFYCAxPoBZ9sAqqD4k1go4sdSkskaR2LBEaa9B1yEte
+  OK   pre-funded PDA (329600 lamports, System-owned, 0 B) did NOT block InitPool: a stranger (VPytbZwxuuE4vkVKbUq3xvb7N9Yheov5pupfoDsfxpA) created the pool — 152 B, owner = module, 2039280 lamports (the payer topped up 1709680), bound to market / dex / program / mint — and froze cooldownSlots = 1512000 (~7 days): InitPool is permissionless, the FIRST caller decides
+  OK   PM pool: a second InitPool (the creator trying to fix the cooldown) simulates {"InstructionError":[1,"AccountAlreadyInitialized"]}; Deposit $2 + Withdraw in one transaction simulates ix#3 505 custom:505 cooldownActive at the Withdraw — every deposit to this market's insurance is locked for 1512000 slots, for good
+  OK   5 InitPool probes: PM I $0.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530033671 V=$411.004414 SPL=$411.004414 C=$330.805003 I=$74.889714 R=$5.100001 S=$0.000000 Rew=$0.209696
+    tx WAL.market: 3FyEwFqjxBDRFRqircnBBq52qL5JLahNCQAzsaSmczAmPH2Me3zTE1j2LTHVXHyQ5vhxfRHU44MuWiphDCjLijoc
+    tx WAL.ins-deposit: 5v6Edk7fCLocZ3tbS2H1kQXaqkcXogBaBb5CuTtr74Kf59edFrcsE9AQidEovpY755HpxS3kJqDBKRHveNBtQSyF
+    tx WAL.ins-withdraw: NfcDNEaHrDnYYYeiXaVuYP5gkS9k3Trx5FqwkymyK5Sw1WHuCNpyjA2nQrYZoCrb7ETKuabYZfqqxdr7JPRsWf4
+  OK   WAL market (insuranceAuth = the funder WALLET): core DepositInsurance $5.000000 and WithdrawInsurance $5.000000 in the next transaction (no shares, no cooldown), wallet net 0; another signer simulates ix#1 102 unauthorized, I + 1 atom simulates ix#1 108 insufficientFunds
+  OK   5 wallet-path regression: WAL I $0.000000 F $0.000000 | V == SPL == C + I + R + F @slot 530033701 V=$411.004414 SPL=$411.004414 C=$330.805003 I=$74.889714 R=$5.100001 S=$0.000000 Rew=$0.209696
+
+[9 RESOLVE: FRT (oracle left stale -> StartWindDown) and XB (wound down in deficit mode) -> ResolveMarket zeroes insFronted (the write-off)]
+  OK   FRT: empty (oi 0, raw basis 0/0, legs 0), status 0, insurance $5.000989, insFronted $2.020000
+    tx FRT.start-wind-down: 4KzYP2uziKDKvJetVY4zwTwLVHGxDp1KfWLLkPCJ2M95BEmBTJivcXiMUjLnUhUFM44vRP7JgzpoZoTVKhvkffun
+    tx FRT.resolve: 2K575NR4uDx9xMFETvhQf75rMyvjuUYgVQ4uYZYXNRFBUa86iZHaCy6HTZpZZjMjqmDrukeN1iYSFoomxY88VMtu
+  OK   FRT: RESOLVED: insFronted $2.020000 -> $0.000000 (written off; nobody is charged for it any more), insurance $5.000989 -> $5.000989 (the write-off takes NOTHING from what is in I_m)
+  OK   FRT RESOLVED: core DepositInsurance simulates ix#1 101 invalidStatus, module Deposit simulates ix#2 101 invalidStatus (1ec11db: ACTIVE / WINDDOWN only)
+    tx FRT.lp1-withdraw-after-resolve: PBkHUYsFES2XJQXaJE5Q8X4MV1LN5zUwcykq6FUT9HLGYshxut24r2H2jicaSNsedhgbaoJj7vRZ5U8diY1vgf5
+  OK   FRT.lp1-withdraw-after-resolve: lp1 burned 2474 of 3474 shares for CASH floor(burn x I / total) = $3.561441 (client predicted $3.561441); insurance $5.000989 -> $1.439548, insFronted $0.000000 unchanged, totalShares 1000
+  OK   FRT after every LP left: $1.439548 stays in I_m for the 1000 dead shares; a RESOLVED market with an insuranceAuth is not swept to the reward pot, so TombstoneMarket simulates ix#1 119 nonzeroState (needs insurance == 0) — the market account can never be closed
+  OK   9 FRT resolved: FRT I $1.439548 F $0.000000 | V == SPL == C + I + R + F @slot 530033735 V=$407.442973 SPL=$407.442973 C=$330.805003 I=$71.328273 R=$5.100001 S=$0.000000 Rew=$0.209696
+  OK   XB: empty (oi 0, raw basis 0/0, legs 0), status 1, insurance $9.888725, insFronted $1.611700
+    tx XB.resolve: 5YiA5Hx6aLYKgKV8VDDtDm538UTS1ZkgG9sBexBWKzrbbE864q5un6AhvNpG8h4By2CbEj6Y2swmZwp74cdbAzHc
+  OK   XB: RESOLVED: insFronted $1.611700 -> $0.000000 (written off; nobody is charged for it any more), insurance $9.888725 -> $9.888725 (the write-off takes NOTHING from what is in I_m)
+  OK   XB RESOLVED: core DepositInsurance simulates ix#1 101 invalidStatus, module Deposit simulates ix#2 101 invalidStatus (1ec11db: ACTIVE / WINDDOWN only)
+  OK   XB after every LP left: $9.888725 stays in I_m for the 1000 dead shares; a RESOLVED market with an insuranceAuth is not swept to the reward pot, so TombstoneMarket simulates ix#1 119 nonzeroState (needs insurance == 0) — the market account can never be closed
+  OK   9 XB resolved: XB I $9.888725 F $0.000000 | V == SPL == C + I + R + F @slot 530033745 V=$407.442973 SPL=$407.442973 C=$330.805003 I=$71.328273 R=$5.100001 S=$0.000000 Rew=$0.209696
+  OK   checkDexInvariants (v2: V = C + I + R + F, ΣI, ΣR, ΣF over all 8 markets)
+
+V2-SMOKE RUN: 122 ok, 0 failed
+exit=0

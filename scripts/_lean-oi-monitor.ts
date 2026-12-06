@@ -43,7 +43,7 @@ const t = () => new Date().toISOString().slice(11, 19);
 // multi-market mode: every market in manifest.markets (BTC first) + vault / user / AMM LP portfolios
 const MULTI = MANI.markets && Object.keys(MANI.markets).some((k) => k !== "BTC" && MANI.markets[k]?.market);
 const symbols: string[] = MULTI ? ["BTC", ...Object.keys(MANI.markets).filter((k) => k !== "BTC" && MANI.markets[k]?.market)] : [];
-// v2 @ ba9b7d8: the manifest records each market's birth-frozen insuranceAuth (null = zero key); a different on-chain value is an ALERT
+// v2 @ 1ec11db: the manifest records each market's birth-frozen insuranceAuth (null = zero key); a different on-chain value is an ALERT
 const M_SPECS: BountyMarketSpec[] = symbols.map((s) => { const ia = MANI.markets[s]?.insuranceAuth;
   return { symbol: s, marketSize: MKT_SIZE, ...(ABI.abi === "v2" && ia !== undefined ? { insuranceAuth: ia ? new PublicKey(ia) : null } : {}) }; });
 const M_KEYS = symbols.map((s) => new PublicKey(s === "BTC" ? (MANI.markets.BTC?.market ?? MANI.market) : MANI.markets[s].market));
@@ -66,6 +66,16 @@ if (EXTRAS_ON && MANI.rewardModule) {
   if (rew.length) {
     X_SPEC.rewards = rew.map((r) => ({ symbol: r.symbol, program: new PublicKey(MANI.rewardModule), market: r.market }));
     X_KEYS.push(...rew.map((r) => new PublicKey(r.cfg!)));
+  }
+}
+
+// v2 @ 1ec11db, INSURANCE_AUTH=module deployments: our insurance prize is a module receipt's shares (pool + receipt per market)
+if (EXTRAS_ON && ABI.abi === "v2" && MANI.insuranceModule) {
+  const pools = symbols.map((s, i) => ({ s, e: MANI.markets[s], market: M_KEYS[i] })).filter((x) => x.e?.insPool && x.e?.insReceipt);
+  if (pools.length) {
+    X_SPEC.insPools = pools.map((x) => ({ symbol: x.s, program: new PublicKey(MANI.insuranceModule), pool: new PublicKey(x.e.insPool), market: x.market,
+      ...(x.e.insCooldownSlots !== undefined ? { cooldownSlots: BigInt(x.e.insCooldownSlots) } : {}), ...(MANI.upgradeAuthority ? { owner: new PublicKey(MANI.upgradeAuthority) } : {}) }));
+    X_KEYS.push(...pools.flatMap((x) => [new PublicKey(x.e.insPool), new PublicKey(x.e.insReceipt)]));
   }
 }
 
