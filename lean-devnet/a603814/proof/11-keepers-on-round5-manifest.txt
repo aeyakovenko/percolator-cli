@@ -1,0 +1,30 @@
+manifest manifest-v2-devnet-r5.json abi=v2
+--- crank cron script (BTC, real Pyth push through the oracle adapter)
+cranked BTC via the Pyth adapter (posted + crank, 2 tx): mark $45699.94 -> $45685.73 (Pyth $45685.73, age 69) 3xK73fjUU5d1…
+--- crank cron script (ETH, real Pyth push through the oracle adapter)
+cranked ETH via the Pyth adapter (crank only, 1 tx): mark $1425.16 -> $1425.16 (Pyth $1425.16, age 60) 35PUZjdtW5fk…
+--- quote keeper (BTC, --dry, 25 s)
+2026-12-06T22:55:04.392Z ORACLE_SOURCE=pyth: feed e62df6c8b4a8… price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV adapter cfg E3EhDmjhJo6QiYQdxFTuYMEa2mv4BNw2QFJ4qgdtYFuu (maxFeedAge 60s, maxConf 50 bps) PDA GzcpaoAigFY8Ue4VUswHgJwMdeEMKQBqysfwgtnCphEz
+2026-12-06T22:55:04.393Z symbol BTC market DfHJgmyTLubRt6QVM6STUsAqKXafximnLxG1bNzp8EwS
+2026-12-06T22:55:04.394Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a46f90d420989bb9d/lean-devnet/a603814/manifest-v2-devnet-r5.json program B853WEn7ZifTX3ohBLAWZmPsUQqLGn7pQPjzwZ9tPHQ2 oracle GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i lock /tmp/lean-v2-keepers.JVMThS/qk.lock health /tmp/lean-v2-keepers.JVMThS/qk.health
+2026-12-06T22:55:04.394Z quote keeper started: market DfHJgmyTLubRt6QVM6STUsAqKXafximnLxG1bNzp8EwS threshold 10 bps, poll 2000 ms, min interval 10000 ms, heartbeat at 40% of maxStaleness, max 120 pushes/h, sources pyth, DRY RUN (no transactions)
+2026-12-06T22:55:04.441Z oracle authority is the adapter PDA GzcpaoAigFY8Ue4VUswHgJwMdeEMKQBqysfwgtnCphEz: pushes are [post Pyth update, adapter Crank]
+2026-12-06T22:55:28.815Z SIGTERM received: shutting down
+2026-12-06T22:55:28.815Z heartbeat: pushes today 0 (total 0 {}), price pushes last hour 0/120, max gap 9.65 bps (all-time 9.65), last push never ago, oracle age ?/? (max seen 1%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0 [DRY]
+2026-12-06T22:55:28.815Z quote keeper stopped
+2026-12-06T22:55:28.815Z final: pyth pushes 0 (posted 0, crank-only 0, failed 0) in 0 txs / 0 signatures = 0 lamports (0/push), 0 pushes/day = 0.00000 SOL/day at the observed rate; pyth source {"reads":13,"ok":13,"rejected":0,"hermesErrors":0,"maxDevBps":5.5365108820893685}
+--- liquidator (--dry --once)
+2026-12-06T22:55:29.623Z liquidator DRY (nothing is sent) on devnet: program B853WEn7ZifTX3ohBLAWZmPsUQqLGn7pQPjzwZ9tPHQ2 dex CKJR9RmuEabttBM1NL67QFwD5pmeqp5WFd7GMBZuNMNP markets BTC=DfHJgmyTLubRt6QVM6STUsAqKXafximnLxG1bNzp8EwS ETH=DntSjxyot215k36WCuoa7psJEJjmY6L22zwcBdbp1rtc
+2026-12-06T22:55:29.624Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a46f90d420989bb9d/lean-devnet/a603814/manifest-v2-devnet-r5.json | fee payer EZyCGzBygxhJu5CYXutu9Go7r8fGds1bqwHrFZTQ8R4j | fee ATA FEaKnDuPoZ81MMd2D1pTkZbiGhMaBVn15kYBj2Dsoog3 (missing) | lock /tmp/lean-v2-keepers.JVMThS/liq.lock health /tmp/lean-v2-keepers.JVMThS/liq.health
+2026-12-06T22:55:29.624Z policy: solvent=above-dust dust<$1.000000 nearBankruptSteps=2 abi=v2 mode=1 (takeover into EqQF6wMiCqyiFXWDy3jGbXjGviS6fmyLTc3aG1eD7aAo / 22RafLN8XXiki2biPpt9iQDQPXGSYWyqo11gNM6kbnJm) for solvent legs, 0 for bankrupt refresh loss>=$0.250000 repay loss>=$0.010000 repayCooldown=750 slots | budget 0.10000 SOL/day (reserve 0.5 for liquidations, hard cap x3)
+2026-12-06T22:55:29.755Z discovery (legs): 4 portfolio(s) with a leg slot on BTC/ETH
+2026-12-06T22:55:29.818Z stats: 1 ticks (0 failed) | portfolios scanned 4 (4 open legs) | at-risk 0 (skipped by policy 0, blocked 0) | refreshes 0 legs in 0 txs (0 failed, insFronted repaid $0.000000) | liquidations 0 (0 failed) | wind-down txs 0 | fees earned $0.000000 | SOL spent 0.000000 (balance 0.20000) | deferred by budget 0 | budget 0.10000 SOL/day ($7.10) shared by 1 keeper(s): spent 24h 0
+--- reward bidder (dry, --once)
+2026-12-06T22:55:30.581Z [reward-bidder] DRY (no transactions) on devnet: manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a46f90d420989bb9d/lean-devnet/a603814/manifest-v2-devnet-r5.json, reward module EhybTBo5xp1vZQsF3q2k9hrTPNUxAyLHRxFqdDagr8vp, bidder EZyCGzBygxhJu5CYXutu9Go7r8fGds1bqwHrFZTQ8R4j, cfgs BTC=HgLYmWN2Q2HSbET7J4uinWNcVbzkXaNPeBzUDJEgk132 (epoch 32 slots, minBatch 100000
+2026-12-06T22:55:30.581Z [reward-bidder] policy: total >= 0.9 x fair value (contest 0.9), max bid $25/epoch, start profit (min net $0), budget 0.050000 SOL/day, SOL reserve 0.030000, tick 2000 ms; lock - health /tmp/lean-v2-keepers.JVMThS/rb.health stats /home/ubuntu/.cache/lean-reward-bidder/devnet-EZyCGzBy.stats.json
+2026-12-06T22:55:30.692Z [reward-bidder] BTC: wait: pot below minBatchQuote | pot $0.025112 (accrued 25112 + rollover 0, minBatch 1000000) rate 1000000 SOL $60.502
+2026-12-06T22:55:30.692Z [reward-bidder] ETH: wait: pot below minBatchQuote | pot $0.023104 (accrued 23104 + rollover 0, minBatch 1000000) rate 1000000 SOL $60.502
+2026-12-06T22:55:30.692Z [reward-bidder] heartbeat [DRY]: since 2026-12-06T22:55:30.580Z: epochs started 0 settled 0, bids 0 (0.000000 wSOL, $0.0000 paid), claims 0 ($0.0000 received), SOL spent 0.000000 (fees 0.000000 + epoch rent 0.000000), net PnL $0.0000; tx failed 0 expired 0; inventory: SOL 0.200000 wSOL 0.000000 quote 0.000000; pending claims 0; health 0 (ok); ticks 1 errors 0
+2026-12-06T22:55:30.692Z [reward-bidder] heartbeat: budget 0.05000 SOL/day ($3.03) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $60.50176/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}
+--- oi monitor (--once)
+22:55:31 [baseline] BTC ins=$20 buf=$20 status=Active mark=$45685.725669 oi=875/875 | ETH ins=$20 buf=$20 status=Active mark=$1425.164293 oi=28076/28076 | btcLong=$19.992014 | btcShort=$19.992014 | ethLong=$19.992011 | ethShort=$19.992011 | ammLp=$40.066525 | amm=live spread=3/3bps | rewardPot=BTC:$0.025112,ETH:$0.023104 | insLp=BTC:$19.999 (19999000/20000000 shares),ETH:$19.999 (19999000/20000000 shares)

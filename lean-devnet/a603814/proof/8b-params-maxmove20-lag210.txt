@@ -1,0 +1,22 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+round-5 parameter experiments on devnet — program S7ckZwd8j7mjwbpZeJknSXRWfbEqzz8CYLAPAoDTJxX dex H8aKSq3znYzXZoqmdPWDDC25D7Tga6BRkNnSUFU7BJCu — IM 2000 / MM 1000 / liqFee 50 / maxMove 20; liquidator 74C1VSB3x8FW3iSTgznZ3AboboNgdrwBqBgAPoVYfUJj
+
+[C AMM HEADROOM at maxMove 20: a Pyth-adapter market whose mark starts 210 bps below the real BTC feed and catches up crank by crank]
+    crank  0: dt 87 step 19.99 bps, mark lags the feed by 204.02 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  1: dt 6 step 19.99 bps, mark lags the feed by 183.65 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  2: dt 7 step 19.99 bps, mark lags the feed by 163.32 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  3: dt 7 step 19.99 bps, mark lags the feed by 143.04 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  4: dt 11 step 19.99 bps, mark lags the feed by 126.13 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  5: dt 7 step 19.99 bps, mark lags the feed by 105.92 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  6: dt 7 step 20.00 bps, mark lags the feed by 85.75 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  7: dt 6 step 19.99 bps, mark lags the feed by 65.61 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  8: dt 7 step 19.99 bps, mark lags the feed by 45.52 bps | r4 buy 604 sell 604 | tight buy 604 sell 604 | LP-long: taker buy (REDUCING) 604, taker sell (increasing) 604
+    crank  9: dt 11 step 19.99 bps, mark lags the feed by 22.55 bps | r4 buy 604 sell 604 | tight buy 604 sell OK | LP-long: taker buy (REDUCING) 604, taker sell (increasing) OK
+    crank 10: dt 8 step 19.99 bps, mark lags the feed by 2.54 bps | r4 buy OK sell OK | tight buy OK sell OK | LP-long: taker buy (REDUCING) OK, taker sell (increasing) OK
+    crank 11: dt 7 step 2.54 bps, mark lags the feed by 0.00 bps | r4 buy OK sell OK | tight buy OK sell OK | LP-long: taker buy (REDUCING) OK, taker sell (increasing) OK
+    crank 12: dt 7 step 0.00 bps, mark lags the feed by 0.00 bps | r4 buy OK sell OK | tight buy OK sell OK | LP-long: taker buy (REDUCING) OK, taker sell (increasing) OK
+    crank 13: dt 11 step -3.67 bps, mark lags the feed by 0.00 bps | r4 buy OK sell OK | tight buy OK sell OK | LP-long: taker buy (REDUCING) OK, taker sell (increasing) OK
+    crank 14: dt 11 step 3.47 bps, mark lags the feed by 0.00 bps | r4 buy OK sell OK | tight buy OK sell OK | LP-long: taker buy (REDUCING) OK, taker sell (increasing) OK
+  RESULT C: largest mark-vs-feed lag at which the quote was still accepted: {"r4Buy":2.54,"r4Sell":2.54,"tightBuy":2.54,"tightSell":22.55,"invReduceBuy":2.54,"invIncreaseSell":22.55}; catch-up of 210 bps took 11 cranks; adapter-crank transaction fee [5000,5000,5000] lamports
+
+PARAMS-EXPERIMENTS done

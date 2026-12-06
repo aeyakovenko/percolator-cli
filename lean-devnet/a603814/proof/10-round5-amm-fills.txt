@@ -1,0 +1,8 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+round-5 parameter experiments on devnet — program B853WEn7ZifTX3ohBLAWZmPsUQqLGn7pQPjzwZ9tPHQ2 dex CKJR9RmuEabttBM1NL67QFwD5pmeqp5WFd7GMBZuNMNP — IM 2000 / MM 1000 / liqFee 50 / maxMove 20; liquidator EZyCGzBygxhJu5CYXutu9Go7r8fGds1bqwHrFZTQ8R4j
+
+[D real AMM fills through the deployment's shared ctx: open + close on BTC and ETH]
+  RESULT D BTC: taker bought 500 from the AMM (ok, oi 1375) and sold it back (ok, oi 875); maxMove 20 bps, AMM profile tight
+  RESULT D ETH: taker bought 12500 from the AMM (ok, oi 40576) and sold it back (ok, oi 28076); maxMove 20 bps, AMM profile tight
+
+PARAMS-EXPERIMENTS done

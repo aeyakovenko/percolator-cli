@@ -7,7 +7,10 @@ golden test passes).
 
 ## Verdict
 
-**READY to deploy on new program ids, with three things to decide first** (none is a client or build problem):
+**The a603814 port is READY** (build, hashes, client, keeper, full smoke on the r4 market parameters). **The round-5
+parameter set (maxMove 20 + the tight AMM profile) is NOT yet READY**: it was deployed on devnet, traded through the
+AMM and watched by the keepers, but the full smoke was not run on it and the AMM's headroom misses the "maxMove - 2
+bps" target in its worst case (see "Round-5 parameters"). Three things to decide for either:
 
 1. **How big the buffer is and who can withdraw it.** A bankruptcy whose bad debt reaches the market's buffer ends
    that market in the liquidation itself (also when the buffer covers it exactly, always on a market without a
@@ -185,7 +188,7 @@ against A and B short 1.0 each):
   StartWindDown, Liquidate 101; Op 24 still accepted (a refill does not revive the market). W closed by a stranger's
   Op 13 and paid 100%. Two bankruptcies ($1.02 + $1.02), insurance LP whole.
 
-**Clean exit**: all positions closed, every LP receipt at 0 shares, C == 0, both deploy buffers withdrawn by
+**Clean exit** (state right after the smoke; the later experiments left markets LQ2 and P20 with open positions on this deployment, and the round-5 deployment is still running): all positions closed, every LP receipt at 0 shares, C == 0, both deploy buffers withdrawn by
 bufferAuth, `Dex.totalBuffer` 0. Vault $10.747524 = insurance no receipt can claim ($10.740936: XB $9.888725, FRT
 $0.848210, dead shares) + reward pots 6,584 atoms + 4 atoms dust.
 
@@ -339,7 +342,7 @@ implemented.
 
 | target (per market, $694.20 each) | how |
 |---|---|
-| long portfolio, short portfolio | `btcLong` / `btcShort` / `ethLong` / `ethShort`, opened against each other right after a crank at `PRIZE_LEVERAGE` (default **2x**: notional ~$1,388, IM $278, liquidatable after a ~44% move against it, bankrupt after 50%; 0 = no positions) |
+| long portfolio, short portfolio | `btcLong` / `btcShort` / `ethLong` / `ethShort`, opened against each other right after a crank at `PRIZE_LEVERAGE` (default **2x**: notional ~$1,388, IM $278; the long is liquidatable after a ~44% fall and bankrupt at -50%, the short after a ~36% rise and bankrupt at +50%; 0 = no positions) |
 | AMM LP | half of the shared LP portfolio ($1,388.40) |
 | insurance | our module LP shares (pool created in the market's transaction, cooldown 0) |
 | buffer | Op 24 in the insurance transaction; `BUFFER_AUTH` wallet or none |
@@ -355,8 +358,11 @@ To settle before `--live`:
 - `LIQ_USD`: $100 per takeover portfolio covers a position of $500 notional. A 2x prize position is $1,388: taking
   one over needs **$278**. With $100 the keeper cannot take over our own prize positions; it can still liquidate
   them once bankrupt (mode 0), which at that size is exactly the case the buffer is for.
-- The legacy manifest names `userCross` / `vaultPortfolio` point at `btcLong` / `btcShort`; the oi monitor shows
-  those two and the AMM LP. `ethLong` / `ethShort` are in `prizes` but not yet in the monitor line.
+- The oi monitor reads the four prize portfolios of a round-5 manifest (valued with their stored PnL, keyed to whole
+  dollars) and the AMM LP (`proof/11-keepers-on-round5-manifest.txt`). The legacy names `userCross` /
+  `vaultPortfolio` point at `btcLong` / `btcShort`.
+- Keeper start-up, not changed here: the liquidator must be started with `WINDDOWN_CLOSE=on` (default off) and a
+  `BUFFER_MIN_USD`; the Pyth keepers' push threshold / interval are still the maxMove-100 values.
 
 ### Pyth keeper cost at maxMove 20
 
@@ -370,3 +376,19 @@ A posting push is two transactions, three signatures: ~15,000 lamports (`lean-de
   or ~5 h per market per day at 33 per minute. A day-long 1%/min trend is not a real case; the budget is enough if
   the keeper pushes on a lag threshold of 2-3 bps instead of on a timer. The threshold and minimum interval of the
   mainnet keeper were tuned for maxMove 100 and must be re-set (not changed here).
+
+### Round-5 deployment on devnet: what was and was not run
+
+- Executed: the runbook (`proof/9-…`, 33 ok), a real AMM open and close on BTC and on ETH through the shared tight ctx
+  at maxMove 20 (`proof/10-round5-amm-fills.txt`: both fills ok on both markets), the crank script, quote keeper,
+  liquidator, reward bidder (dry) and the oi monitor on its manifest (`proof/11-…`).
+- NOT run on it: the 330-check smoke (it ran on the r4-parameter deployment). Bankruptcy / takeover / wind-down at the
+  round-5 market parameters were run on operator-oracle markets of the first deployment (experiments A, B).
+- AMM headroom, second sweep (`proof/8b-…lag210.txt`): at a lag of 2.54 bps every quote was accepted; at 22.55 bps
+  only the sells of the tight profile. The threshold in between is not resolved on chain. Against the target "quote
+  offset <= maxMove - 2 = 18 bps": the tight profile's worst case is 15 bps of edge + the conf pad (2-6 bps, cannot be
+  scaled below 100%) = 17-21 bps before any lag — **the target is met only while the vol / toxic pads are not both
+  at their caps**. A lower per-slot `maxConfBps` would not help: a wider conf then fails the quote instead of
+  widening it. Not checked: who bears the 2 bps fee on a reducing fill (reduce 3 - skew 1 leaves 2 bps before it).
+- The requested "operator oracle stepping 10 bps per slot" could not be built: the v2 OracleAmm only attaches to a
+  market whose oracle is the adapter reading the same feed. The lag sweep above replaces it.

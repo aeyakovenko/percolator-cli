@@ -49,8 +49,12 @@ const M_SPECS: BountyMarketSpec[] = symbols.map((s) => { const e = MANI.markets[
   return { symbol: s, marketSize: MKT_SIZE, ...(ABI.abi === "v2" && ia !== undefined ? { insuranceAuth: ia ? new PublicKey(ia) : null } : {}),
     ...(ABI.abi === "v2" && ba !== undefined ? { bufferAuth: ba ? new PublicKey(ba) : null } : {}), ...(ABI.abi === "v2" && e.bufferDeposited === "0" ? { bufferFloor: 0n } : {}) }; });
 const M_KEYS = symbols.map((s) => new PublicKey(s === "BTC" ? (MANI.markets.BTC?.market ?? MANI.market) : MANI.markets[s].market));
-const P_SPECS: BountyPortfolioSpec[] = [{ name: "vaultPfl", mode: "collateral" }, { name: MANI.prizes.userCross ? "userCross" : "userLong", mode: "collateral" }];
-const P_KEYS = [VAULT_PFL, new PublicKey(MANI.prizes.userCross ?? MANI.prizes.userLong)];
+// round-5 manifests (scripts/lean-v2-deploy.ts): four prize portfolios that HOLD positions (long / short per market) — valued
+// with their stored posPnl and keyed to whole dollars ("amm" mode), like the AMM LP. Older manifests: the two loose-collateral prizes.
+const R5_PFLS = ["btcLong", "btcShort", "ethLong", "ethShort"].filter((n) => MANI.prizes[n]);
+const P_SPECS: BountyPortfolioSpec[] = R5_PFLS.length === 4 ? R5_PFLS.map((n) => ({ name: n, mode: "amm" as const }))
+  : [{ name: "vaultPfl", mode: "collateral" }, { name: MANI.prizes.userCross ? "userCross" : "userLong", mode: "collateral" }];
+const P_KEYS = R5_PFLS.length === 4 ? R5_PFLS.map((n) => new PublicKey(MANI.prizes[n])) : [VAULT_PFL, new PublicKey(MANI.prizes.userCross ?? MANI.prizes.userLong)];
 if (MULTI && (MANI.prizes.ammLp ?? MANI.ammVault?.lpPortfolio)) { P_SPECS.push({ name: "ammLp", mode: "amm" }); P_KEYS.push(new PublicKey(MANI.prizes.ammLp ?? MANI.ammVault.lpPortfolio)); }
 
 // extras (same single read): OracleAmm ctx + its pinned custom feeds, and the reward cfg of every watched market

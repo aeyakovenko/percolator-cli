@@ -33,7 +33,7 @@ const MAX_MOVE = BigInt(process.env.MAX_MOVE_BPS ?? "20"), LAG_BPS = BigInt(proc
 const ONLY = (process.env.ONLY ?? "A,B,C").split(",");
 const mani = readManifest(MANI_PATH);
 if (manifestAbi(mani) !== "v2" || !String(mani.cluster).startsWith("devnet")) throw new Error(`${MANI_PATH} is not a devnet v2 manifest`);
-const OUT = `${path.dirname(MANI_PATH)}/proof/params-${MAX_MOVE}.json`;
+const OUT = `${path.dirname(MANI_PATH)}/proof/params-${MAX_MOVE}${process.env.TAG ?? ""}.json`;
 const st: any = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : { maxMoveBps: Number(MAX_MOVE) };
 const save = () => fs.writeFileSync(OUT, JSON.stringify(st, null, 1) + "\n");
 const rpcUrl = process.env.SOLANA_RPC_URL ?? `https://devnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
@@ -283,5 +283,25 @@ async function ammHeadroom() {
   if (ONLY.includes("A")) await censorship();
   if (ONLY.includes("B")) await takeover();
   if (ONLY.includes("C")) await ammHeadroom();
+  if (ONLY.includes("D")) {
+    say("\n[D real AMM fills through the deployment's shared ctx: open + close on BTC and ETH]");
+    const d: any = (st.D ??= {}), CTX = new PublicKey(mani.ammVault.ctx), LPP = new PublicKey(mani.prizes.ammLp);
+    if (!d.taker) { d.taker = (await newPortfolio(funder, 20_000_000n)).toBase58(); save(); }
+    const T = new PublicKey(d.taker);
+    for (const sym of ["BTC", "ETH"]) {
+      if (d[sym]) continue;
+      const e = mani.markets[sym], M = new PublicKey(e.market), qty = BigInt(mani.ammVault.markets.find((x: any) => x.symbol === sym).maxFillQty) / 4n;
+      const cr = pythCranker(conn, funder, { adapter: ADP, adapterCfg: new PublicKey(e.adapterCfg), percolator: P, market: M, feedId: mani.pythOracle.markets[sym].feedId, symbol: sym, shardId: mani.pythOracle.shardId, treasuryId: mani.pythOracle.treasuryId, seedTag: "v2s", log: () => undefined });
+      const row: any = {};
+      for (const [what, long] of [["open", true], ["close", false]] as const) for (let i = 0; ; i++) {
+        try { const r = await cr.crank(); const m0 = r.market;
+          const sig = await send(`D.${sym}.${what}`, await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: T, taker: O, lpPortfolio: LPP, matcherProgram: AMM, matcherCtx: CTX, leg: { market: M, mode: TRADE_MODE.NETTED, takerIsLong: long, maxQty: qty } }));
+          const m1 = await market(M); row[what] = { sig, mark: m0.markPrice.toString(), feed: r.feedPrice.toString(), oiAfter: m1.oiLong.toString() }; break;
+        } catch (err) { if (i >= 5) { row[what] = { failed: maskSecrets(String((err as Error).message)).slice(0, 200) }; break; } await sleep(1500); }
+      }
+      d[sym] = { qty: qty.toString(), ...row }; save();
+      say(`  RESULT D ${sym}: taker bought ${qty} from the AMM (${row.open?.sig ? `ok, oi ${row.open.oiAfter}` : `FAILED ${row.open?.failed}`}) and sold it back (${row.close?.sig ? `ok, oi ${row.close.oiAfter}` : `FAILED ${row.close?.failed}`}); maxMove ${(await market(M)).maxMoveBps} bps, AMM profile ${mani.ammVault.profile}`);
+    }
+  }
   say("\nPARAMS-EXPERIMENTS done");
 })().catch((e) => { console.error("ERR", maskSecrets(String((e as Error)?.message ?? e)).slice(0, 900)); process.exit(1); });
