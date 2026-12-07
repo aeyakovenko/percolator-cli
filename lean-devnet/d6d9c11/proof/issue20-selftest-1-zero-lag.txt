@@ -1,0 +1,5 @@
+d6d9c11 gate on devnet — program 9dvApyRgw6LUbYyqWmzwU7erwNUVPv5sKku4YFgRMYD2 — IM 2000 / MM 1000; cases 5:0
+  5:0: market 8p43EBnNyYrYYTNMFXpgRhH5mraT7icmL8TcTULpNi1n ready (mark $47145.81)
+  5:0     lag    0.00 bps conf 3.75 | AMM band 5 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 40 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  5:0     lag    0.00 bps conf 4.17 | AMM band 5 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 40 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+GATE done

@@ -1,0 +1,67 @@
+{
+ "im": 2000,
+ "mm": 1000,
+ "cases": {
+  "5:0": {
+   "market": "8p43EBnNyYrYYTNMFXpgRhH5mraT7icmL8TcTULpNi1n",
+   "adapterCfg": "AfqTW5U15F7F7JvcNf7fkd7JYuTG3fMTUMaYUDx2WUPb",
+   "ctx": {
+    "tight": {
+     "ctx": "5FBZ2jGDECgSM8frzhaqPLbQ8HwDiA8TkyUc3sk55sMs",
+     "lp": "3gG8FSZj3871WpLjbDNKCQEHgnEPZmGQKAcNPGPt6JGT"
+    },
+    "min": {
+     "ctx": "C3Vcv2kkqkcnqDotw2HYWj3uMPxA8X5KuuLLU9mcg6ks",
+     "lp": "5GtNrmEsp63oYM4KDU29MZSLmNGEtjECCRgYyYFwK9gU"
+    },
+    "inv": {
+     "ctx": "2zKgbZUzLn9krZ1uQn9Yeq4VaTpdTWqU6r5HWpZRaor3",
+     "lp": "t2Yc2Yf22iX1m8X3QsbuoAFPSSXHYr8PxfsZ6TVUXGJ"
+    }
+   },
+   "cp": "CzpxUAj4LFwzmedanhCA3K6PNKiZpwyNeH6th4sSqvvq",
+   "inventory": "inv LP long 1000 (bilateral, at the mark)",
+   "rows": [
+    {
+     "round": 0,
+     "mark": "47145806296",
+     "feed": "47145806296",
+     "confBps": 3.75,
+     "lagBps": 0,
+     "tightBuy": "604",
+     "tightSell": "604",
+     "minBuy": "604",
+     "minSell": "604",
+     "invReduceBuy": "604",
+     "invIncreaseSell": "604",
+     "coreCapBps": 40,
+     "bilateralAtCapUp": "OK",
+     "bilateralOverCapUp": "130",
+     "bilateralAtCapDown": "OK",
+     "bilateralOverCapDown": "130",
+     "feedAfter": "47145806296"
+    },
+    {
+     "round": 0,
+     "mark": "47161425578",
+     "feed": "47161425578",
+     "confBps": 4.17,
+     "lagBps": 0,
+     "tightBuy": "604",
+     "tightSell": "604",
+     "minBuy": "604",
+     "minSell": "604",
+     "invReduceBuy": "604",
+     "invIncreaseSell": "604",
+     "coreCapBps": 40,
+     "bilateralAtCapUp": "OK",
+     "bilateralOverCapUp": "130",
+     "bilateralAtCapDown": "OK",
+     "bilateralOverCapDown": "130",
+     "feedAfter": "47161425578"
+    }
+   ]
+  }
+ },
+ "taker": "HCKuy6QZfbQ35oJrkKK22FbChxsDDtocwoJiWdCVHC22"
+}

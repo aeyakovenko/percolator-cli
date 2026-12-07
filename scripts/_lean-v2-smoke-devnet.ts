@@ -1595,7 +1595,9 @@ async function exit() {
     if (leg) { await walk(XA, (await market(XA)).markPrice); await bilateral(`exit.XA.close-${n}`, XA, [k, key], [CP, funder], TRADE_MODE.CLOSE, leg.rawBasis); }
   }
   // 3 realize flat legs, then withdraw every portfolio's capital
-  const owners: [string, PublicKey, Keypair][] = [["vaultPortfolio", vaultPfl, funder], ["userCross", taker, funder], ["ammLp", LP, funder], ["liquidator.long", LIQ_LONG, liqKey], ["liquidator.short", LIQ_SHORT, liqKey],
+  // a round-5 deployment has four prize portfolios (userCross / vaultPortfolio are aliases of btcLong / btcShort)
+  const r5Prizes: [string, PublicKey, Keypair][] = (["ethLong", "ethShort"] as const).filter((n) => mani.prizes[n]).map((n) => [n, new PublicKey(mani.prizes[n]), funder]);
+  const owners: [string, PublicKey, Keypair][] = [["vaultPortfolio", vaultPfl, funder], ["userCross", taker, funder], ...r5Prizes, ["ammLp", LP, funder], ["liquidator.long", LIQ_LONG, liqKey], ["liquidator.short", LIQ_SHORT, liqKey],
     ["TST.maker", new PublicKey(smoke.tst.maker), funder], ["TST.victim", new PublicKey(smoke.tst.victim), victimKey], ["FRT.winner", new PublicKey(smoke.frt.winner), funder], ["FRT.loser", new PublicKey(smoke.frt.loser), loserKey],
     ["cross.X", X, xKey], ["cross.Y", Y, yKey], ["cross.CP", CP, funder],
     ...Object.entries((smoke.xw?.pfls ?? {}) as Record<string, string>).map(([n, k]) => [`XW.${n}`, new PublicKey(k), n === "X" ? namedKey("smoke-xw") : funder] as [string, PublicKey, Keypair]),

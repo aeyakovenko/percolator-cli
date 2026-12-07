@@ -99,11 +99,8 @@
       "rewardCfgInitialized": true,
       "firstCrankAt": "2026-12-07T02:21:17.767Z"
     },
-    "XA": {
-      "market": "GZhVxEc6pJv2SizX58g1vQZCQTvTxhBXnU3E5Kzn6FSQ"
-    },
-    "XB": {
-      "market": "Dt7793asaXUrM3ErE8WT3a4Lq7xQnNnrrKsMi52pykFi"
+    "FCS": {
+      "market": "BfkmTWPcwd99W4Vsu1YXMkYEdk2DxguNWwdvz8KjR2BS"
     }
   },
   "pythOracle": {

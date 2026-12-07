@@ -1,0 +1,93 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+v2 (a603814) devnet smoke — EXIT — program 2w6DZk4ZdfQjj9siv8YMceq5GDhjtWkqEDL63Fx5GCi3 dex vQ9FV4hce2oPvPxfikLuchcMJDq6FwjMokrh1BqvHFZ manifest lean-devnet/d6d9c11/manifest-v2-devnet-smoke.json
+
+[EXIT: close every position, withdraw all insurance and collateral]
+    tx exit.BTC.amm-close: 5B1cN4UPKgPVhsAQFHNiY48ZXA2m5UAAa38Wun3hTGopRPqJUMub2CdwDidkapWjXa5nvg1rYMbxZctc2vnVe5EP
+    tx exit.ETH.close: 32TRBwVNjaVmsDzSUKnaCVZ7BaBCPPZ1pKEXZo6pBaqsJctbJTY4gE8BCkv9wt1pdQfrXRY4CSAEKrNFHs8mckyr
+    tx exit.TST.close: rQJ4ThttrekoFmHTB9WRy5YS2iTAJDzgRpssGwmTGyw4Udkcnvj2wqN2aCha9px3zNoTyr4J2dLGBw7jdHKeaa9
+    tx exit.XA.close-X: 5qaw98czF1UaUX6FPFxidK3fbtffj5Af5zbu2d12MqeRGPKSxZDWPSPZALrKKydDUaa5piNJk26qn6tNycp6tTgf
+    tx exit.XA.close-Y: 5YCV9mYapHJLaNWLJQsie1SNc55FM4qeqMbTqaigw7n6uhd3k7hU1U2yQkBXGFKg1PHi9qG34djs5eNeS9Vm83kr
+  OK   vaultPortfolio: no open leg, no locked margin, capital $20.007486
+    tx exit.withdraw.vaultPortfolio: 4yjsc7pLuCjWyM4Hirp4UGLukdPM9wWv8tBV55bqcediRKmkAyDHGzRgW1cSbWgErTMS6EB57vAPzV9qmLsvEnnj
+  OK   userCross: no open leg, no locked margin, capital $19.951481
+    tx exit.withdraw.userCross: 5A3YL3hfgWUocvwMMCmvwUijY8Z8LgtD8VCPBw1WQVVSehJRGExR5kyYFALF2oDSGtePYFkBFSKemqrrPDJHqTQB
+  OK   ammLp: no open leg, no locked margin, capital $40.034337
+    tx exit.withdraw.ammLp: 3kZprJQM7UTtVFZi7Rz1rHKARCqve9HiTaNDu5WmyisBYuVTDf7ufEXzUz6jdBf4zXxsf8Rf6H8VQZLpE1yU97yK
+  OK   liquidator.long: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.liquidator.long: qNsoC2b2gzTCqTd2NNpNnk3zre1kGFmtrYh2gSj6e5xXkJ4JxFLBebaNGS4pjtWkBzV8WSnUBodwUnx4n8mE2cG
+  OK   liquidator.short: no open leg, no locked margin, capital $20.000000
+    tx exit.withdraw.liquidator.short: c8vPxB1c5ACstHDFpb6LYH6TWoDfisLcex5KJdrRmLyFsopDBAhcD4VmymKgv5EKYuisEiCFqyUtHHUge6hQ7dJ
+  OK   TST.maker: no open leg, no locked margin, capital $35.080000
+    tx exit.withdraw.TST.maker: 3apdarcXpE9ZtDzTrbRuiGJuuBbZk9FkL2UXn1rbdgjr4K4G6FPW7ZS59Aoe1PmfbRwSF5k6U34DEd9sTedZgVhv
+  OK   TST.victim: no open leg, no locked margin, capital $4.505500
+    tx exit.withdraw.TST.victim: 3bqsj8hhEVPtLmHY5kvY2jbb7SddWJHDQ657wLTfkaBfToqrZdGcCskF7Tc8hMgS4ZBeMgm2d8XYcb4wqiosQ2mu
+  OK   FRT.winner: no open leg, no locked margin, capital $27.980000
+    tx exit.withdraw.FRT.winner: q9s8ykJJVgAxkoQXoMCv6Sr1Pvn1BB1RexdUrZjW7AfLRgkFDKHY8zGBR2xqmjdbwFsrqx9wr6M29zzAngSFDwv
+  OK   FRT.loser: no open leg, no locked margin, capital $0.000000
+  OK   cross.X: no open leg, no locked margin, capital $12.817500
+    tx exit.withdraw.cross.X: 27PwxHsRkQpiREBycAFj4CJutCee5nDe6pKV9SN8w3ejDC38JsrhNZm7wUvRkDUeVgMxZcsMiVp298YaGjSk39FQ
+  OK   cross.Y: no open leg, no locked margin, capital $3.090000
+    tx exit.withdraw.cross.Y: 245msAWe9jCjXsWZCVpUufahAphsrokGTo4fT493vXKtGHaw2pEAcHYibhuEntH58UbP8NxzLfioNBvhmZ6pdHAL
+  OK   cross.CP: no open leg, no locked margin, capital $112.438300
+    tx exit.withdraw.cross.CP: 342azjnqZWuh7MgCD3wKFTtZfskZ6jSSMTpHQeyypp5YWKfraDp3bFKkmi8Gz4EdQLBacRuBZh2q7gvFVJYxJLf7
+  OK   XW.W1: no open leg, no locked margin, capital $0.000000
+  OK   XW.W2: no open leg, no locked margin, capital $0.000000
+  OK   XW.LA: no open leg, no locked margin, capital $0.000000
+  OK   XW.X: no open leg, no locked margin, capital $0.000000
+  OK   XW.CPL: no open leg, no locked margin, capital $0.000000
+  OK   XV.W1: no open leg, no locked margin, capital $0.000000
+  OK   XV.W2: no open leg, no locked margin, capital $0.000000
+  OK   XV.LA: no open leg, no locked margin, capital $0.000000
+  OK   XV.X: no open leg, no locked margin, capital $0.000000
+  OK   XQ.W1: no open leg, no locked margin, capital $0.000000
+  OK   XQ.W2: no open leg, no locked margin, capital $0.000000
+  OK   XQ.LA: no open leg, no locked margin, capital $0.000000
+  OK   XQ.X: no open leg, no locked margin, capital $0.000000
+  OK   XU.W1: no open leg, no locked margin, capital $0.000000
+  OK   XU.W2: no open leg, no locked margin, capital $0.000000
+  OK   XU.LA: no open leg, no locked margin, capital $0.000000
+  OK   XU.X: no open leg, no locked margin, capital $0.000000
+  OK   BUF.W: no open leg, no locked margin, capital $0.000000
+  OK   BUF.A: no open leg, no locked margin, capital $0.000000
+  OK   BUF.B: no open leg, no locked margin, capital $0.000000
+  OK   FCP.long0: no open leg, no locked margin, capital $0.000000
+  OK   FCP.short1: no open leg, no locked margin, capital $0.000000
+  OK   FCP.short2: no open leg, no locked margin, capital $0.000000
+  OK   FCS.long0: no open leg, no locked margin, capital $0.000000
+  OK   FCS.long1: no open leg, no locked margin, capital $0.000000
+  OK   FCS.short1: no open leg, no locked margin, capital $0.000000
+  OK   FCS.short2: no open leg, no locked margin, capital $0.000000
+  OK   FCD.long0: no open leg, no locked margin, capital $0.000000
+  OK   FCD.long1: no open leg, no locked margin, capital $0.000000
+  OK   FCD.short1: no open leg, no locked margin, capital $0.000000
+  OK   FCD.short2: no open leg, no locked margin, capital $0.000000
+    tx exit.BTC.lp1-withdraw: 2nfTi8ETg9Lz1YZwJDTyDfkmz9Gj6epzbvtZ8us9Hmj56Jy3cxFv4ay18nz7ZbWApW4e7dTsNRxrvaMAMs6WzpYK
+  OK   exit.BTC.lp1-withdraw: lp1 burned 19999000 of 20000000 shares for CASH floor(burn x I / total) = $19.999000 (client predicted $19.999000); insurance $20.000000 -> $0.001000, insFronted $0.000000 unchanged, totalShares 1000
+    tx exit.ETH.lp1-withdraw: 5KAsZCumyTiG6ts8fBHuP7HDb7JpkfTMQAzFinfepTb47nUKRQWi95AfnKxo2XGTocPon7Fzc2evZbfU6gXWG4Lf
+  OK   exit.ETH.lp1-withdraw: lp1 burned 19999000 of 20000000 shares for CASH floor(burn x I / total) = $19.999000 (client predicted $19.999000); insurance $20.000000 -> $0.001000, insFronted $0.000000 unchanged, totalShares 1000
+    tx exit.TST.claim-reward: 5i6XwNHrhQZhrgtWxayLGHusFGjD4d9k14xgDhuhAEQFbXFJTcPWWj8oDQBgp5wptW4zzme1NPC9UnzsFSSZ9Fud
+    tx exit.FRT.claim-reward: 3Cvj9h47Wz17zXw9QcUmBbuk736KcPDqTeJGg84RRWWBNEAkN11FaFaKKPbPybqhhh9MLtuo8bYnMzRLNYSt3i9D
+    tx exit.XA.lp1-withdraw: 4PYHLqGnVFKGnM7DF7FRi6qY2gHFghVYZzULMe98K9EydD7Hto9vjfAwPs3MpAvGVaBBXE5aB54znGr53HyM7DU5
+  OK   exit.XA.lp1-withdraw: lp1 burned 19999000 of 20000000 shares for CASH floor(burn x I / total) = $19.999000 (client predicted $19.999000); insurance $20.000000 -> $0.001000, insFronted $0.000000 unchanged, totalShares 1000
+    tx exit.XA.claim-reward: 2nvpsY5fxdj7wS4vQx2wNwGwFwr34PTtkf23j3gYCsXgN59M7m7Dszz4muvXD9ykUj7Me1r7oCXczsFMbF9GVXPC
+    tx exit.XB.claim-reward: 5MbiTRprWxzFCHsTNVo4UeRVSyJ1Rw1KrZdFjuviaJFJ19j4KK1KJRPGdTcpr6xQ2moRewAqrymjUPkB3tPb8trD
+    tx exit.FCP.claim-reward: 5S7JzDzEaMrWZ9dkjbxVuDAaorPCs447ohzavJm4TPwDTijBqGaHNjbkhY2fCL1YDjZZ5tVYdULVXWprLJxegrxh
+    tx exit.FCS.claim-reward: 5NNDNS98RJJzBKxC2G5wp22xBrwHNA6YRNhzmwBhiF4Gihj9di7VMtF4kmaHvk1DcBoj7ptHScMgHogezEjvadGL
+    tx exit.FCD.claim-reward: 3cTCKnQGRnYobsT5AMAquWVWDXWaRxNJrqsKTcYL485py8aRwrYJqyL73i3vbY6eR6iXBQ8YXSziAwStnpSpgb6w
+    tx exit.XW.claim-reward: 3woG8CD4bHepGfjxy42wvrUtkjyjxz5Eqvm2mbbjfW4v7Vt7jVEYYtb3U1opSLfPSsoQ1TvHH9mdwmQf9445DRNb
+    tx exit.XL.claim-reward: 2DPEkqKWU8M2qEFtPu3AebGZmrnNUq225P2de9zcjeMJFyRMxsp7NgoW7URSA5CAuYbmHiZuLuYLnnvi7B4X78kR
+    tx exit.XV.claim-reward: 2hFf8wF6Aw4FkRHmgJCJ8EribYZqt2r9miJ2HxSPpRZ7W41EN5wkLJCsM28DVs82Fisczxxv3xiiNLHtjAgai9DP
+    tx exit.XQ.claim-reward: 5uHKfVDaYBAtbyqzJp6veqg4XoYULZQxjp1EzEAxyfvshv9RawzQ9SLHRFkP1wAUdUZFFxM8gBsHBZrRSntmxfHH
+    tx exit.XU.claim-reward: 25vLpDCMZ9EVhdfB2wKH88sXSfWT2LGkKWpBvZMemyGAj3guUuKaUrBjCW89KBdg3rG3PEgWnoPKTEYmLzQsWVQP
+    tx exit.BUF.claim-reward: 5wVnkgrnxbTo1hejXf3f2dj7f1cjvCWmeSZPMvbotKoaBTguaYcqhqkF6ss6q4DvTwzK1kyxZ39qVQqjT1oHJPGd
+    tx exit.BTC.withdraw-buffer: MzRaLgz7zYGXXJ29vMmfbdxV75t3QMVHW8DHJEsfSuwKtCRohNMGyrdTuwY9EKxbPoB9j2C7JkGhZEmpUajpGJw
+    BTC: bufferAuth withdrew the buffer $5.000000
+    tx exit.ETH.withdraw-buffer: 3EfXFumY1dFpygZNihJ9P57s7kA914qDC9XRsruEvvUJwBvFoY2tXBrv6RZv8seBd2osnnPQonGAoLYX9mT6ZUWU
+    ETH: bufferAuth withdrew the buffer $5.000000
+  OK   V == SPL == C + I + R + F + B @slot 530318915 V=$50.747631 SPL=$50.747631 C=$40.000000 I=$10.740935 R=$0.000004 S=$0.000000 Rew=$0.006692 B=$0.000000
+  FAIL C == 0: every portfolio's collateral is withdrawn
+  OK   no open interest on any market, insFronted == 0 everywhere
+  FAIL vault after the exit: $50.747631 = reward pots 6692 atoms (BTC / ETH: claimable only by the reward module) + insurance $10.740935 that no LP receipt can claim [BTC $0.001000 (pool totalShares 1000); ETH $0.001000 (pool totalShares 1000); FRT $0.848210 (pool totalShares 1000); XA $0.001000 (pool totalShares 1000); XB $9.888725 (pool totalShares 1000); BUF $0.001000 (pool totalShares 1000)] + residual dust 4 + buffers nobody can withdraw $0.000000; every LP receipt holds 0 shares, every used pool is down to its 1000 dead shares
+    funder USDC: 1757.497163 -> 2145.182169 (+$387.685006 returned by the exit; LP2 holds $3.453200 in its own account)
+
+V2-SMOKE EXIT: 48 ok, 2 failed

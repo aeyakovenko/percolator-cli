@@ -74,7 +74,7 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   // Dex: -32 after allowFreeze (admin removed), feeVault / createFee / totalSurplus gone
   assert.equal(LEAN_ABI.v2.dex.quoteMint, DexOff.quoteMint - 32); assert.equal(LEAN_ABI.v2.dex.vaultPda, DexOff.vaultPda - 32);
   assert.deepEqual(LEAN_ABI.v2.caps, { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: false, badDebt: "buffer", windDown: "singleLeg", openCap: "min8xImGap" });
-  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair" });
+  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair", openCap: "maxMove" });
   // 1ec11db: the OracleAmm ctx pins its Dex @112 (inside the old 8-slot quote region; only quote slot 0 is ever written)
   assert.equal(LEAN_ABI.v2.amm.dex, 112); assert.equal(LEAN_ABI.v2.amm.dex! + 32, LEAN_ABI.v2.amm.baseSpreadBps); assert.ok(LEAN_ABI.v2.amm.quotesBase + 16 <= LEAN_ABI.v2.amm.dex!); assert.equal((AmmOff as Record<string, number>).dex, undefined);
   assert.deepEqual(LEAN_ABI.v2.removedOps, { core: [1, 3, 15, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] });
@@ -117,7 +117,7 @@ test("v2 parsers on real devnet account bytes (a603814): every field checked aga
   const m = parseMarket(B("market"));
   assert.equal(m.abi, "v2"); assert.equal(m.statusName, "Active"); assert.equal(m.deficitMode, 0); assert.equal(m.marketId, BigInt(k.marketId));
   assert.equal(m.dex.toBase58(), k.dex); assert.equal(m.oracleAuth.toBase58(), k.oracleAuth); assert.equal(m.rewardRecipient.toBase58(), k.rewAuth);
-  assert.deepEqual([m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness], [1000n, 600n, 50n, 2n, 100n, 1_000_000n * E6, 10n, 9000n]);
+  assert.deepEqual([m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness], [2000n, 1000n, 50n, 2n, 12n, 1_000_000n * E6, 10n, 9000n]);   // the d6d9c11 smoke deployment: round-5 margins, maxMove 12
   assert.equal(m.minMm, BigInt(k.minMm)); assert.equal(m.rewardBps, 10_000n); /* synthesized: the layout has no rewardBps, 100% goes to the reward pot */ assert.equal(m.fundingCfg, BigInt(k.fundingCfg));
   assert.deepEqual(m.funding, { baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 1440 });
   assert.equal(m.insurance + m.insFronted, BigInt(k.insuranceDeposited)); assert.equal(m.rewardAccrued, BigInt(k.feeToReward));
@@ -133,11 +133,11 @@ test("v2 parsers on real devnet account bytes (a603814): every field checked aga
   assert.ok(m.markPrice > 30_000n * E6 && m.markPrice < 80_000n * E6 && m.lastOracleSlot > 529_000_000n && m.windDownSlot === 0n);
   assert.ok(m.kLong !== 0n && m.kShort !== 0n && m.resolvedNum === 0n);
   // 1ec11db fronting fields: the runbook's cap, nothing fronted on this market; fields the v2 layout does not have
-  assert.equal(m.maxFrontBps, BigInt(k.maxFrontBps)); assert.equal(m.maxFrontBps, 10_000n); assert.ok(m.insFronted < E6);
+  assert.equal(m.maxFrontBps, BigInt(k.maxFrontBps)); assert.equal(m.maxFrontBps, 5_000n); assert.ok(m.insFronted < E6);
   assert.equal(m.marketAdmin, null); assert.equal(m.maxInsDrawBps, 0n); assert.equal(m.warmupSlots, m.lastRampSlot);
   // a second REAL market captured with an UNPAID front (operator-oracle smoke market right after the bankrupt loser's liquidation)
   const mf = parseMarket(B("marketFronted")), kf = k.fronted;
-  assert.equal(B("marketFronted").length, 464); assert.equal(mf.insuranceAuth!.toBase58(), kf.insuranceAuth); assert.equal(mf.totalInsShares, 0n); assert.equal(mf.abi, "v2"); assert.equal(mf.maxFrontBps, 10_000n); assert.equal(mf.deficitMode, 0);
+  assert.equal(B("marketFronted").length, 464); assert.equal(mf.insuranceAuth!.toBase58(), kf.insuranceAuth); assert.equal(mf.totalInsShares, 0n); assert.equal(mf.abi, "v2"); assert.equal(mf.maxFrontBps, 5_000n); assert.equal(mf.deficitMode, 0);
   // a603814: its $1.00 buffer was smaller than the bad debt ($2.02): the charge emptied it and the SAME Liquidate wound the market down
   assert.equal(mf.status, STATUS.WINDDOWN); assert.equal(mf.windDownSlot, BigInt(kf.windDownSlot)); assert.equal(mf.buffer, 0n); assert.equal(mf.bufferAuth, null); assert.equal(mf.cumBadDebtPaid, 1_000_000n);
   assert.deepEqual([mf.cumFronted, mf.cumRepaid], [BigInt(kf.cumFronted), BigInt(kf.cumRepaid)]); assert.equal(mf.cumFronted! - mf.cumRepaid!, mf.insFronted); assert.equal(frontCounterProblem(mf), null);
@@ -165,7 +165,7 @@ test("v2 parsers on real devnet account bytes (a603814): every field checked aga
   const c = parseOracleAmmCtx(B("oracleAmmCtx"));
   assert.equal(c.layout, "1ec11db"); assert.equal(c.abi, "v2"); assert.equal(c.owner, null); assert.equal(c.percolatorProgram!.toBase58(), k.percolator); assert.equal(c.paused, false);
   assert.deepEqual([c.baseSpreadBps, c.reduceSpreadBps, c.maxSkewBps, c.impactBps, c.confMultBps, c.maxUtilBps, c.crossBetaBps, c.toxicFlowMaxBps, c.basisSurchargeBps, c.quadImpactBps, c.volMultBps, c.ewmaDecaySlots],
-    [5n, 5n, 1n, 5n, 10000n, 20000n, 1n, 20n, 10000n, 20n, 5000n, 150n]);                                     // == the r4 mainnet ctx WhYr5qxz
+    [2n, 2n, 0n, 1n, 10000n, 20000n, 0n, 1n, 2500n, 0n, 5000n, 150n]);                                        // the runbook's "narrow" profile (maxMove 12)
   assert.deepEqual(c.allowedMarkets, k.marketIds.map(BigInt));
   assert.deepEqual(c.slots.map((s) => [s.feedType, s.corrGroup, s.maxInvQty, s.maxFillQty, s.maxFeedAge, s.maxConfBps, s.tradeFeeBps]), [[1, 1, 13_700n, 2_000n, 60n, 50n, 2n], [1, 1, 492_000n, 50_000n, 60n, 50n, 2n]]);
   assert.equal(c.slots[0].feedAccount.toBase58(), k.pythFeed); assert.equal(c.slots[0].feedId.toString("hex"), k.pythFeedId);
@@ -357,7 +357,7 @@ test("createMarketV2 (a603814): 5 accounts, u64s from offset 1 in the v2 field o
   assert.equal(createMarketV2(P, { ...a, params: { ...MP, insuranceAuth: K(11), bufferAuth: PublicKey.default } }).data.length, 155);   // the zero key = no bufferAuth (donate-only)
   // == the bytes the devnet market was created with: the parsed market carries exactly these values
   const m = parseMarket(B("market"));
-  assert.equal(m.fundingCfg, f1440); assert.equal(m.minMm, MP.minMm); assert.equal(m.tradeFeeBps, MP.tradeFeeBps); assert.equal(m.maxFrontBps, 10_000n);
+  assert.equal(m.fundingCfg, f1440); assert.equal(m.minMm, MP.minMm); assert.equal(m.tradeFeeBps, MP.tradeFeeBps); assert.equal(m.maxFrontBps, 5_000n);   // FRT at the round-5 fronting cap
   // the 74d0e1b parameter is refused loudly instead of being dropped silently
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ d6d9c11/);
 });
@@ -516,7 +516,7 @@ test("S1(a) policy: solvent leg -> takeover only (no mode-0 fallback, no dust sk
 
 test("v2 fronting @ a603814: no ADL / ramp gate on the winner side; loser side — no write-off at bankruptcy, the buffer pays first (repaying the front), an emptied buffer winds the market down", () => {
   const ms = marketState("m", B("market"));
-  assert.equal(ms.abi, "v2"); assert.equal(ms.maxFrontBps, 10_000n); assert.ok(ms.insFronted < E6); assert.equal(ms.deficitMode, 0); assert.equal(ms.minMm, 1_000_000n);
+  assert.equal(ms.abi, "v2"); assert.equal(ms.maxFrontBps, 5_000n); assert.ok(ms.insFronted < E6); assert.equal(ms.deficitMode, 0); assert.equal(ms.minMm, 1_000_000n);
   const msf = marketState("m", B("marketFronted"));
   assert.equal(msf.abi, "v2"); assert.equal(msf.insFronted, BigInt(fx.known.fronted.insFronted)); assert.equal(msf.deficitMode, 0);
   assert.deepEqual([msf.status, msf.buffer, msf.cumBadDebtPaid, msf.windDownSlot], [STATUS.WINDDOWN, 0n, 1_000_000n, BigInt(fx.known.fronted.windDownSlot)]);   // marketState carries the a603814 fields on v2
@@ -916,9 +916,9 @@ test("a603814 flow counters WRAP at 2^64: wrapAdd64 / wrapSub64, the front ident
   assert.deepEqual([m4.cumFronted, m4.buffer, m4.insFronted], [undefined, undefined, $(3)]);
 });
 
-test("a603814 devnet smoke manifest: programs == the pinned build; buffer-covered bankruptcies keep the market ACTIVE (B1 105), the wind-down pays pro rata in every order, the pre-wind-down queue jump is recorded", () => {
-  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/a603814/manifest-v2-devnet.json", import.meta.url), "utf8")), sm = dev.smoke;
-  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.commit, "a603814"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "1ec11db");
+test("d6d9c11 devnet smoke manifest: programs == the pinned build; buffer-covered bankruptcies keep the market ACTIVE (B1 105), the wind-down pays pro rata in every order, the pre-wind-down queue jump is recorded", () => {
+  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/d6d9c11/manifest-v2-devnet-smoke.json", import.meta.url), "utf8")), sm = dev.smoke;
+  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.commit, "d6d9c11"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "1ec11db");
   for (const p of ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"] as const) assert.deepEqual({ len: dev.programs[p].len, sha256: dev.programs[p].sha256 }, V2_CODE[p]);
   for (const s of ["BTC", "ETH"]) { assert.equal(dev.markets[s].bufferDeposited, "5000000"); assert.equal(dev.markets[s].bufferAuthMode, "wallet"); }
   // 10: the bankruptcy ($1.04) is paid by the $2 buffer, StartWindDown with a fresh oracle is refused, the wind-down came through the stale oracle

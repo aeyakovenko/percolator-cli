@@ -278,8 +278,8 @@
   "conservation": "@slot 530310703 V=$210.000000 SPL=$210.000000 C=$160.000000 I=$40.000000 R=$0.000000 S=$0.000000 Rew=$0.000000 B=$10.000000",
   "smoke": {
     "signatures": {
-      "BTC.pyth-crank": "2PymAcegM3ftNnLrd8WUzZAU9Qy7xNW7WiN2Eh9EZHEsCuz2kfuNA6sAMJFjWkcYfsfPt62KcmXbSRWXHWLe51m1",
-      "ETH.pyth-crank": "2ukJzd6TwBqHkyCvRatJmqDY4BGmsF8yPhL5DXJVKkcJwnoDNBZgYPj8jRzMt4hdQnVZdkpfbWC2MgmYTEYEsfLa",
+      "BTC.pyth-crank": "58GpWLptEwnt1ZCJR2wvrWBJFVXD8U1dhGEZCYTkRU7Ahg2J94UxxrMEbb6psEywKYGovJacdEEXUx3mNqSzQz8b",
+      "ETH.pyth-crank": "3gbq94kPxwBviDzKaBdqFJW2rqcxHf5YE5UL2xJ2nf5Zqom7JHdUyDo8Naaq4Tv9ExWvpKFaBJkbggqxAFDHi9Xs",
       "BTC.amm-buy": "2GTLgaY4jvutFxDD5NKWTVK9HdG12TAufNkM4fLd1Rs4iurLDRTwtsgVi6fMX88PLpSqhMbyspdBQ2AEXAAd6eqF",
       "ETH.bilateral-open": "wMgN7ivyrUG1aCiCigQGZgGnfgBSEk5GpbYgqqiD8YBc4wcGoEAvFkwR2NydcWBJ9TS7Ti4aTXD7NgbTFKgGFLx",
       "fund.lp2.1796610118827": "5bro9AtCqXCcH5uaARpUssRMNFXjAsBGxR3CNnUiurNA9pHSBhJFU6QK9cPR37vnTPHdo4QyWKZQ1sCgyQ1dyKWr",
@@ -359,7 +359,172 @@
       "FCS.open-2": "5JgGfTkuZP37pK1EwQUDN2nBmMMndX6YAaV9KaUwTmhrcGFb37CdodNJcY2VJsQVGXWu2cd1DrAgVyyRQz1TUJJp",
       "FCS.open-3": "48Tti4J9UXLPz9WkYXanKRzTpQuqJvtpvVY7pK14doyWfT1vwwTdDGeTXjgxhGjheiiK8fCBzDTgYxdj635sgf9h",
       "FCS.deposit-buffer": "2kkzvDu97nAnxeN8KqLoPv5KJ2YiJPUJCynEQX7Gwk1Yvk5XdFnMYBvhaE6czMgBteABQrJES6mwtbWat2rKR2am",
-      "FCS.liquidate-bankrupt-short2": "2n3KopxskPUC9FygA1QhgJVkxvRUoQVNL4GYbXxjdY1YeUipPAUvL4sjcheNKgfNXJTeFoZhExtc6dSczCvutJcW"
+      "FCS.liquidate-bankrupt-short2": "2n3KopxskPUC9FygA1QhgJVkxvRUoQVNL4GYbXxjdY1YeUipPAUvL4sjcheNKgfNXJTeFoZhExtc6dSczCvutJcW",
+      "FCS.start-wind-down-stale": "67kW9Ad8dKg8YH2dTAqn1Loc1LssNuc4JrKiNEoFF9ATDpTabamWLxQjAjHp9a3CxnHM6DoQty8aedzWkj2QyGAC",
+      "FCS.withdraw-buffer": "4qwpBHs5Xg6CzESDFq9qzMghiwkkBmYVsRTHpA1Bbnh4eX9UDaVhiDeeyCRf9yx7AGLddmJP2HDeYw3eVF9cq3CQ",
+      "FCS.long0.withdraw-all": "4QoAp2sv99bGRVZhUGvrwCzRe18YVqAwnpyb5myQCPj7ndxZNv1suAirdKRdTgsK58yd7sTY5HNfs9izPXAm5udG",
+      "FCS.long1.withdraw-all": "DBbLVh8gG4G81X5Z9NfWFyWeYdrMMXr8UHUcGxogSDN2JULp3RRswz3JfeHPVnDyf3h787rrtjQqvwJ4ZQiEVjc",
+      "FCS.short1.withdraw-all": "U6Ez8x7poaj5g143PNV7aXJkQ9pDUK1QT6JYW75a75SuBqHrjX6rKXqp5upepJUBR7vb9ccNhsagXJfpNdi1Bu3",
+      "FCD.market": "2YperczbngoYNE1zUvCvpr3wVckogtJL5VCffTw5fXhpGjXHR5jVXcQwgKYV2vkRTrktU5AP1SfA61YU5fyosMJv",
+      "pfl.FCD.long0": "3vapYUzRzpv8jroyGWMvpcjBK8g4DVBLrdYpT1SSCGSvoVnWwuyhEfM3RXhtccMMJLtPqD9gAxMapreyL6QSDGdq",
+      "pfl.FCD.long1": "5LX6P7udJy1yHLa4XAu7CLAbWeKqkfytB1VZ3iAYW5NDJzucLZp5ppPunF8iQwe1iAAN5zd8kSTfA8ybjLQ4RJ83",
+      "pfl.FCD.short1": "48dfkcY495emnWLyKAhNDZ8GxHq1bs3V4k9mgWfjDTjK3pDwdjA2A6KnQj13BQZduadmm3Pm9SQ2YC75TDj5dfj9",
+      "pfl.FCD.short2": "23toht5YZjbPK2o8xWYab3m4XumFkVnfYUzZcSc1dHJRF5u22mZqizjyZcdJGie7YaAKnF4kdWurucisi2f2kWfQ",
+      "FCD.open-1": "4FutETax423F8HNhZqRPMUtot4yXuJZY2cz82x4gr7qfMguHCdUDbZcmgVeeJsb5wP8h8bYnSrjtThrNR6AmSUSF",
+      "FCD.open-2": "3SvkjnthDWshhypS8CA9ZFaFBZa3XmY6JoXgSUpNoEmRNA9xLyBNjmuSEunrsWPSWySxLVJkpfqghkykRb5x65Az",
+      "FCD.open-3": "365TjTJkRB47SqrEBgmV6NN86yGuM7mjNQrDhsJmLjthQWeXQi7bXhRPu1iLiBexoibwgW8GvwSPvmvEmC7sEyxJ",
+      "FCD.deposit-buffer": "5HqYeDGdwc1HW6m4w6E9YnPZtKPG7YokRZgLHRaop1E3RHy2dZcyriG7Cg6NUxZ4MX5ZfmQ3Ers2QMqBmdiFxyPD",
+      "FCD.liquidate-bankrupt-short2": "65P36uWJK8ZrPgwWY2jcSeJfbyFSiSGppaMh7oGdhKgXnRRm6Rct6JR856nKxeMdMAwZMFRJNUkSD3FzJRddTDgs",
+      "FCD.start-wind-down-stale": "5PX4JnqL8NnSs3t1H6TKYdr3qo9TPQqpqScsd2kqiWocJvvehe9ktBFDBb7EJq9igALQFjER2tuoA3k85zNgzFQa",
+      "FCD.wd-1-op13-long0": "2ox848Hc8S89KQR7Qd1PuJpsQ3gweWEPXb3UuQEGDof5JuVeW2MDgtXV3Z4JkfFDePzQghZDjNwTJvk45rvwgfyj",
+      "FCD.wd-2-op13-long1": "5iDH4ZEN9qbEa2rEpwKLSwXExSGcrN2xnq7Zup2FsRT43AycE2ydS9CiY3pYVVhGYGMuwX7CiQkubct2tUsQziBg",
+      "FCD.wd-3-op13-short1": "2TeedrPtPeNK4YJjeepy86WjUKwLzdb5z4iBj4gfMy9kVribUGHsum9sqvVrARRa56ArNu5F64ZZCAFsHxcG2jiU",
+      "FCD.realize-long0": "5t1UboVyaBjsBNaKTd9UFeNXUwCz9WMkMqEVVXkSGBkTPg9HYVuymLLwaZu7FEnwv6fWjTJFHVmB6mZ3vc22GLEe",
+      "FCD.realize-long1": "4B2R1TrHyYDw8xXELToauBxq2s9ogXsnHYWbXeZSHUjt6uFsCMmpQ9D8ruXCy7Egf9i9a87Pv9obwSjSxqBnS8tE",
+      "FCD.resolve": "5faSwDxEGspwef9KAadzd7Kyqjy3qD6CSY4gikHENsGGfLssH6XMRSYkhCjxojMxXABTj32qEka8iyAewGrjBBvE",
+      "FCD.withdraw-buffer": "3r7JuMv3Dk5V94nQgqaAuEKWzp9PBHwnJwbupW94qkWSxmixrBremU7B5ppMcuYdyThHbsQfgZ74BgGZkBpLutKU",
+      "FCD.long0.withdraw-all": "57pJpPgHFpxHYWjJ12VVi5R4z7aKEkRiFP72fhXwzWLX745Qbv4YBbWJXLRTmA4wxvVPDF7hMSREcuYQieLtq5vf",
+      "FCD.long1.withdraw-all": "62wBeL4RWM1rE2iaJe8DGV6TtHh9ukgb7sFf64KnEn6PYshTCsJUXEw8KUM69F34VLJwXJjcf8JGefnizxLfpBkC",
+      "FCD.short1.withdraw-all": "4QTDXGrmRteoqAFjRTHvgpAo2pnAAMQvDApvXTvJSwPYp41oDmhZEJbyhvFgZ3hUcnUFXfQZjrJU7NPZo9pjinBG",
+      "XW.market": "2cXbfq1DM6eoUVFXvq7RdRPvJ2tJWGoHczL8sn6iuVywUyj1tkZYpEo1E4cMsXxUWJV1YaeQHR1DXevfEUMhU5cC",
+      "XL.market": "4hZhuucuexV23PkNxJ9R47ndoJEySq7Czz52v8Fcd5N9gh9uJv4RkTVFx5rfJ5cGaVqEhQ85u5GATPBAYBLagpiZ",
+      "pfl.XW.W1": "3W7xRG6UsTz9KMJz1oYcoAYpa6Mq1vu2kAhvnc84gKHjVMJLPC4qSPL3CcY3aqaYVu6TmUypdcRe58Rny8sFtKp1",
+      "pfl.XW.W2": "5ejd8UACJhXyR1YBMeExuTotkhrEv4LKDiVcLCZUg5QeZxthh8h7tt1dooXC6tQMqavQzXu2JmV7CvSdbRDu574e",
+      "pfl.XW.LA": "4cdpAeqkb9XbwvkV6ar5SsPhFW7EB2ZBX1BWMwcRhTKNDDsYfdN2i5W5xvUM8m4VLDgz5zFTjBrs9ca5e6hBnYdY",
+      "pfl.XW.X": "5R8aXA84ZxDnTtaiVWFmarkWUuGFPXtuavvPmK7o3eV5QCdz1prMfHGcpWL7otK2vvtkJu1evRZR3QPuPx6mQRR4",
+      "pfl.XW.CPL": "4z2weUCJcteVRuRPVxjWSTwrkeMPgAsBqGZ6UpQVYBhtPhxqtFCg8JnHbcmWebgqJJjXFkSk1PirejuvW4wm2qsJ",
+      "XW.open-W1-LA": "4ELjeRfaJw46wTwSgBN3p9D4V5d3MvnzSLnxwedEuxTnLSK24HjyMGvDtj72TRV1Juw2X4Kx2sHoFYxzEeuW4Kgd",
+      "XW.open-W2-X": "vD66q5eHSUZUn9V2YmSJvhVCqCtF41gdQhTafhV7fJJqFDEsFnFh3VyEJvqgX9zWhDG78GSvLpkxc52a7qPkqUS",
+      "XL.open-X-CPL": "ZYRpAmMQwKRdE5x1hX2By6v3EWG51WJCAfw49uGAet7rf2kNcEvhDE1X8PZJ4UCSuzgFLWkW8eSnbo3Da1NpdvC",
+      "XW.start-wind-down-stale": "3rhDn5Z1nRQK41G9pjMfU7g8fJLFoZ4N6N9V1TuLtp3anoAhPoQ4KoLumn2unzpN7BZZ6bXmKQ2TSxvb8qpQ7ZFV",
+      "XW.wd-1-op13-LA": "3fMkSSHHDDUaA3AtPEvKuxoTBmRdnPcrjrwyV2KT5xk9Gb4HJbADyW1Da1fLWBuQmY7DMrVia8HrfWzKeih5jnvZ",
+      "XW.wd-2-op13-W1": "2qqpRqEWcJtTqQiN2dzVGoWW9LyL6Uf9RM4KWBifHyshUhMuVJWNUbyt8ibGjy3dDzpTzCYmkunfqkRSgL7sA2LH",
+      "XW.wd-3-op13-X": "2g4WcEdXF9JgJU88p6CDatsJtMBref1RJvwWoiFbRS8qwwsLU11d6Gc3t6Zt9UWPTRWDDFkEYK5mqGrtBdWMFfAQ",
+      "XW.wd-4-op13-W2": "fGbxaePz2wmj8HNRacxK49pNSEvFcfj5pYcqWDt1p7CNQyC6FkQK6BuKmQXTUyWcJzo3fZZVKQQkYLMqAWiVrNP",
+      "XW.realize-W2": "48Zb3LF28UzPzBGv6CQTCbh1ny48r2DgNvcj37A7udFf1kKX5iYrfZT9e6eyjyC3uqj4UgXRyH3m7JEc4b6wX1g7",
+      "XW.realize-W1": "23X7N3TfFiTPeDrF8m1rjoyxFBnnR9oRYW2PRqtYs3UMacv4PvDHVmzJASmrFiD9TgviaundQFqAfdqp1rAc9dWR",
+      "XW.resolve": "2tdUcmJDoS5LgkNp8aV1USHipnDgvouJNcCAH9yHVquEGksBT4MtDjkrDKQunaLMTEoRV9YPhXWJirEax59SeDiq",
+      "XW.X.deposit-for-the-close": "2BbpYtM2DTLrMyS9GZB4fcvYcdRmLL4hzQPpovzv9bdKAg7qkEfYvEyRdHV2G4sdcw3kuMa8fzKjNm9dJ2NCLomP",
+      "XL.close-X-CPL": "PMoEr5AWV8Bwy2SnNLGY9ZRBUHQLpDTVf1aNUzuB6CPMEarrdPWFjKKeQo7S3Wm7i9ofnZkK2wFcnJAAGqwLMai",
+      "XW.W1.withdraw-all": "4ghyqFjWzCQsfvSMLPn7rwmGw11xxJLCHWvXf8135eP8HXFc8kic6vC9zTUhp4abKjuGz1JPYDkmpegDF1G81ZyB",
+      "XW.W2.withdraw-all": "2RBDpmVYdFzAyR3VHqQFgs4Ugf91KJkKmgR7bxLmosxq2f6NtD7JDiMRqfjTmuUvLRy32vEx3ohgAzL7BBRvuCeb",
+      "XW.LA.withdraw-all": "3va6U34kT37zSQ7ThhVMXRJ5xMiMng2isu4Nb1LQpFdpoNp52dNwmZw6FLYd3ZwYojjvPJGGnP4Qui5k2GgoBfCX",
+      "XW.X.withdraw-all": "3FZZYnGka6K5sde4syFZd4XwGCFE9MK7mUgVK3NHMvca6521twN4cMKRxFhXFEKz7V6SiE1FzQ2hCQ4iYmtn8DmN",
+      "XW.CPL.withdraw-all": "ygadc2tkJvSfBw1df5KQFBehMsDMxrT4PiB9bgk5An9s1LMhr3wrNLJcBsWiKPkCUzbZWJCZeAiGTfuZSnPxWGz",
+      "XV.market": "5iFDu3U5MMwRSLpb7rS7ecRdwWuutrjW4PfUynP4mTaH4mhFQKtPEoJ5o6jLNF4gUwvYRvVsH1kJPF69vSefnxP6",
+      "pfl.XV.W1": "61MGRygRKfhGzta4PUQUcs79pVv88t35RrBuTMLHYf61VYMid79svNEgatd5JQDSePiiDNDL4vetap6XAWB6dNrB",
+      "pfl.XV.W2": "66pR7HSrBpS29zrNSXD3ZeLscFv6ABrt6Z62YfgibDy4dKi1PqaZ6ssUDB8AyPcvijph3Tdj7RSGveU7Cia7ogae",
+      "pfl.XV.LA": "yjZSdJE9xgu8xRjQysjmZK8WDZNTJ6EV1aSDobyN81sRyZ3H4E1J9VpHrH2ba54gYsS8GLVyGvtPdSgY8Lb61cM",
+      "pfl.XV.X": "2N1oD7phGBoRvF1T7Wdm4xbj3eJpa8AkR3nQLrHcrBghHXSM96jQ2QahqbWkipN9D3WfZpfEnqWGLW6q22qVQTdZ",
+      "XV.open-W1-LA": "5Mg7KbiAWNT247t1NMPiH4A3ay5ri2hZhg9o9Xcrk5AE6bdJMLGrkTDL9T51hfzH4MPEPALymgAFqC9tw9B2CDi8",
+      "XV.open-W2-X": "5h8uND1YZ6b8wVE6AzdRWhGi6qU7u5k9v6qNbQS3nQBouX1TJUrMBTytYUgMbSK8KxCJGtC357A8C7zn3MMXcQXj",
+      "XV.start-wind-down-stale": "4dzqQbtL53xDDpf1YwQG1QbotgSfHTJz8YqJoizvRoYZNEEJRyZGdyCUyuqUNGHS3Wp9bXULoLuQkH2e3i5NS7n6",
+      "XV.wd-1-op13-X": "3SbZWTDkrV1ZPtyvCu2BeFPV8sMWCAipkJGP6P2FhpVjuVi8j3CG3B1qVrK3qjGFyFw1nLw7g6CA2b3jnH5PxYMh",
+      "XV.wd-2-op13-W2": "DXLddCqXFqB1jbgdJ7i52v3ACqTFQKda5KV9viNqHKTXsD6V2oha1rqdb6FCji24pE7A1ioU4NAvjXt7ayWDz1Q",
+      "XV.wd-3-op13-W1": "kaBYTk45GAPd1NmYfXqVjzM3HXmhkKyAWdoWL6Dp5yZNggnzeweHcbqpUAf2oE81DVfuoWXthvKULEfxj6aecr8",
+      "XV.wd-4-op13-LA": "5pwUhT1wC2Gxb3gQhHrvuDiRzex2543B2rfWfyrdmwBmQC596xmbAXpDfigaEMtVdZjgTw1PihRHsTJMq6pKU9E3",
+      "XV.realize-W2": "2WJ2xVzXByNR1BCW82nmzhVvi2MTZdYs8AZrA1oo24AzH3KL5haNfRoXtLpvH11EHTpwgCfgVwZi6pRRr395ZprE",
+      "XV.realize-W1": "2VncWwtf2LUW1eMJw5nHYv5YWPKZe8bozhekxgVFBanezpCkerFrjKnQwKJ39aL5QFZJSeSknoyLrDGXr5vRbUDU",
+      "XV.resolve": "4P2tHXi9uG6JidF5v4Hcj7NPW9AFLLPSCHRQDLUZqVfRfp5VeKuQH3mdjNDiwJPKYChZGu7FtsZqVAqaMpcJCWM7",
+      "XV.W1.withdraw-all": "5MVpmErnEnKTH2VRqwVbifDwvJtkHFCWxmc4btsSDTursT57Z6YfAEbX6Q1RZFY5yEfe6WZUWGwvsQMqiQiVaVZA",
+      "XV.W2.withdraw-all": "PZXzonBgGx4mUCsYGPezuyVvSXrgSKzAseZ5ozw12bqw912HkDYqtcwTrGaLgTbm7GFZX9Yg7E8ZTsQLqnoLyfT",
+      "XV.LA.withdraw-all": "4oeCwY3YLB4c3xs7ZfXES7FKaGHehhRUerGxRWMM8uxTC9nTJaEvML9pCUx81C443AiVTxW7wYMSBoyDUcMQsE21",
+      "XQ.market": "5ua2DPXXN5N6fdoLa6RN9wVGEfSVUogQjHRCkEzQ98y4oE3zhoE6iCMyMuFbysWx8yGudtHcX6VYdd3mMWsyrTjq",
+      "pfl.XQ.W1": "3we3ZQfa4aKY8zBguJ8TNeMz4ZXGL7MisNP1wCXd5TVRJVBpCcTtAwt1yZhtifeXqtVSxWUUyq2JgGZLe5qfLrB4",
+      "pfl.XQ.W2": "E9EKTKaQeAiwAbfpYPjxdJkUCxcHyFVebGEa7Uw1doqgNhErmPRrv7RFKkVvPPPMCEKqaSSUqBjH4EQi5VBCykD",
+      "pfl.XQ.LA": "UmHKQJez2xuSgnL8VuLY6cWj3Vxu2eo71tMt2KYf5h1yeBJPeFCev3gYSDChir1sXyTuzDz2UHK8xMW5askLuGf",
+      "pfl.XQ.X": "5j5AKj6j2kGnFNge3bdW5LnH593N5ongTa5N6caHGYkVUjBBs3XQTMw5GubJ46H81xMPk6UGPsEDdjr9CH2htUCc",
+      "XQ.open-W1-LA": "2ns4unfoT4d2ieQmTUre4RBNQXvjSV59Yh96kSNUgJUtvX4gdaAnJuCkJiRrJcEwNugjwLTbtjQhBRbTSwwL82kc",
+      "XQ.open-W2-X": "4E3uC2tLj9kjXrV7JbNaA9Df59U1F4z9MKfzWm3dSqjahcrBWYjus3Bh1Vjns2j48UuKYGdbHg39V3dVnepxaUsk",
+      "XQ.pre-refresh-LA": "BXhAdH91GteejqzvnXbPRsbYnX6UAnnMV6zNn8byRXjXVS39voLz8hzpdENMXWz9vWjczm3XaXJPh9fpvedn8q5",
+      "XQ.pre-refresh-W1": "57rMoP94bqnspTtE1hBQL5h9EKUr8k4NAPE6k7ToYCVSGbjA5z4un8mkj9aJvJExhNDrDJA8fg17FKnjHarUogDE",
+      "XQ.start-wind-down-stale": "4r8L7huonszj2PZ2Q42jv86DX68zabQAZS77BHvJdJqwCBinGAtx5y5FzNRsazqdzmJ3eqksEY41Za5uRbWmdsJk",
+      "XQ.wd-1-op13-LA": "uw6YMgfYwV6GsFzyUsiUcsWa6YSZNCchBzXXpn6ryYVrJGa3CXZK88vM5DKTSSNo4L2XCW6LrNjZieeM58kngBm",
+      "XQ.wd-2-op13-W1": "2TWjCZXPd8CS6PZq4BS8KjuTzo2hppjD14FrZebxzEvsnJRb9ZyS9yQhnX9S5YfnKuDbFKug1RT6ewjDsK8WKGwh",
+      "XQ.wd-3-op13-X": "2xoMsgppTEBybqywYMJrh5usdPhR9QhXXsWdjPkTu5N393hTXLwjB1FKt2VThtVPkdyd3mRHRtao7dnDGmLrAPvW",
+      "XQ.wd-4-op13-W2": "4QqR3ZtRoorbhHkzqmr9VAS9oFbMrbi7zWZT9u6p5aT7SfF5xvMceqtRrBkYmX1DNNx74c3oN7XbRdQwge1hXUQQ",
+      "XQ.realize-W2": "2wFVzMRv16Hu3fRDaNt7dhF6hxrgj4YaEjNxdRVCyWwokRd73FcbxHFBMEWQW9bUqJLNLK1FQEC5iU1Aw3m84XgM",
+      "XQ.resolve": "4YcUzhD3myTFiSoAnMssh5fXEixwysBTqmhLw5nPZs3yn4SREDGU9HBMXw5RqohnH72Vkootub13CLaPGseywfaa",
+      "XQ.W1.withdraw-all": "2s9GPak9SBfMiCm3zbSe54qM79XRzbeCC9MnWbpti9Ese3vurQEV4jnGHjM2sFqQtRibkDC81JYN36MQ9GJk7jr6",
+      "XQ.W2.withdraw-all": "8pU9vcZQbYS1aCuicD3Pox6TGWFJztCRkrhBNn2uNMCpdmyDNLbzW4pN9nSAu6d3QVQNfxGaviYr6e5Ur2QvcmA",
+      "XQ.LA.withdraw-all": "p1XQQ32x8GdCxLTtEbtLxjTyipFj1i9KhT6CehtjPnQjFky4uGN2naqZnQnKYyu1q1gDNsTFyjFjKeVrd4oZNX5",
+      "XU.market": "3dM2Cyzxz9P3yCVsFqxUPSgTaKbCBgCFvuiUH4JaqqVeujydRBTWxBL3nQdfzpUXAAJu7et9cBqVnQiY3xB4PXAm",
+      "pfl.XU.W1": "4EzZFBRf8GFPm1NeXh7LEJaRAXV8HcKAHMA5zJpMJJkTgzFeGF8n8VBqkLyrojrDcoBssXrpTcjcdxgMfpZWWPuM",
+      "pfl.XU.W2": "4qHGADAzcjNbHG3EvC4hRozuXGMVunjEa43QDPF5vNms2PxWRp4EWbLUuVVX2E8Xrn2PEkTBAK6YH2SkAusbuFYC",
+      "pfl.XU.LA": "2mjXWTeqY7MsEH8jULaFE6mTv8VpLpSU89Sm4emW66vxfuWoF7y4mM4gogzsDNdvAYKX8zvcrq8NfugxVieWzDhn",
+      "pfl.XU.X": "5yKru93om37CvdXqgtH41woQxR5gzacTntzfddDC5pHMiqzKU2WuL9M6smTb174EW6rgH6cRWjqF7HbpKBQHtx7X",
+      "XU.open-W1-LA": "35Yf9LriTVwPegYMhQ5qsk8AYYDzu3cSeoGTykqESLKKh1pAzJ8gvYaR2G5eWMAcN3utobG3PfVvKeKH4vT3RwaH",
+      "XU.open-W2-X": "PaV9tktb3MtMu42Gcdr1YEPDHrNBmpPVQZZoSbN93aeLWRg9L3cCWe4Rh5SsuAagaeCm6SrZrHiYvsiy2Ltd2JT",
+      "XU.deposit-buffer": "3xoEFGR2obRLj6XPj9XrYjAHmEdtHiyQoNEiCUcPoUoTLisoq4weTsHifW63U8KL8u3GMXU3rkQztLg53X2d2NjF",
+      "XU.start-wind-down-stale": "sFXtqjehmkTVU8f1V6vtnGmXbiJ2RM3oumEtYZ3T6VPahFNUjLgFEebwSmDa4pXRBTiiSQ5zwr8bkSCJoXGfpDH",
+      "XU.wd-1-op13-LA": "5eSH5MsFhYqwU9oEgpm9HYGoPxNkUMhHNZg79bt3wXPCw2mreQHN5mt5nAE7MuZWEHCpFJqHV2D6pDvkgQorhqEA",
+      "XU.wd-2-op13-W1": "bYybdYZxrg1BiaXZFuUdxeY5EM3fab1TrLC5xhi7RkrgX7ZdtjsxTuVoXgMH7Q2WbGGAp6y5kkEu8YRhtCxWQvn",
+      "XU.wd-3-op13-X": "JLbhkVmmwazibg5F9JufvkdXa6TSwNPe13f5VkuTrLmUgNDHRXNEtDJ1BG2Y9dy8AjuMd1kHUUcK3jvuNAUaeqw",
+      "XU.wd-4-op13-W2": "4hbgzrFutzY3KXWBXc6qDv1B91Yr7DjcufYFPnKeGvkvp9bh8uahyP2DDZKizWpox1tnGnkdiE5KHUd9Hix4SCHi",
+      "XU.realize-W2": "4wo8RKbtLsgF439Hp5ChLcE1PA6ytezmHJWXvf4teAy6wwtEXFKVqxtBdHr3aWuvfLYpaQBWUYsrRcWrke69jDLT",
+      "XU.realize-W1": "5Z43PkuTEWNgZHZRWksZRfuByXzKX9z3TbK1V9UeiWo7mHU3pyFbraFJSt4FZWcFp7YaCiFG6kisjj8HBozdhmrQ",
+      "XU.resolve": "32HLczfqVEJAwun4tWrVYamVJHZM4nymgggAUrCTyEgkASnwKRW6MESrceFGyH1XMbQGna6XfYetNuRSSHSiSJEW",
+      "XU.withdraw-buffer": "2VC55WcvHe2XStn7xXYQaE6LeAhuQmL4wqJGwbrv1sFXGfx7fwrcHKXPYkxN57ngJ4Rosfm7HGn5FbNDBZLKV2Lv",
+      "XU.W1.withdraw-all": "5PPpcjqvZsrTp5YPhgZWek8pTso7LTV32VM231hGWkbAzvGnZxxfZeevaMivuYDGrMJM7kYawZMDkfimCeSJPi7B",
+      "XU.W2.withdraw-all": "5dD3fEDgFwD3iCwicSuLkZHWaRMH3dLUztCn9MnZrJUzeAU3BNsQJuvUGmjKas4UQbfz3ojLkFvjoWS9rf4F3pno",
+      "XU.LA.withdraw-all": "3Qhr3wYQUXpc1RtS4Zc3oAcaDuP2SsmNfshCPGoZgZwGUQBbZX95EDSnWD7kBYLF8nZsyXEfNKFMJqRwQkPvbddx",
+      "BUF.market+pool": "3CxzA5eKnEvNnSqaSMHLNiDRCvXpTXSVMwUD4TUSDmwDmAVJRdDiqrswYJcgZrp2WDkb24GThPDMuawyUvsnhZwz",
+      "BUF.lp1-deposit": "4oguW1BQh8sTcSJMH7aATsoABNGxp7XkexhSaNdmdRtF7HjXSwgaG8ZtXW7RfPkmBNFEUaB2NwhYv9USXjn9eqV7",
+      "pfl.BUF.W": "5QEq6syvN9j4WRnjT3eEBf9S7WTDd9bgeXEXK7kbiqnyednQCbDbBxSDMJdBWqVwFrSU9dG6uc1fK2ds4dAbUPBx",
+      "pfl.BUF.A": "2bnMcU36mHL9SJMbqhx4mqsE2iaBXufnZub7yLC7fmKkKVJSLHLQNEK6oejUWaQXM9PQ1LtQDB1X4uta7v1pEB7E",
+      "pfl.BUF.B": "5T6QqznnvkeWwwSHGUHmY8cWfQPWzraaZd9bH4QssHoZ5CHaQXbUMHiAukByUYEFWAsFvKccNjKj3KTjDF5jBkbK",
+      "BUF.open-W-A": "eTLxvPkteJ8Z5qinP6joSWCUi1D73ccSSjt44uSE759TiW4hzJXyctghcVDrQ3XmEfVkRDGK8Jc1XRdsDQZ1UXM",
+      "BUF.open-W-B": "3iaj1Pqksyu4iBS45vGMHL4ny6JX4r3smaf23jere5Dr8ZzaT9jF3SmPRww7XrqQH1ExVAi1Xo1tD64zGY7vg371",
+      "BUF.op24-deposit-by-a-non-creator": "3gJoXcZ3Z65hNrHBWLCU6Ky45afGhRTxrKtm6aU46WKw4X3veRXYdzkYzLUBMbiWSc5cyVXFPh5KXBT5EPvWHUu3",
+      "BUF.op24-deposit-by-the-creator": "3otByqQkNcScQYPto758wpQEwTydXVQBJxuq2Ay2Si1GzymDQhfWaKFNf4AoSDn1wLRZKcoWH2FKagvDiUGrLCHp",
+      "BUF.op25-withdraw-by-bufferAuth": "44W9xqE1xWBnr2xbxf6CYbi5N1VH35ASUAde5KwwYjxsPwZhkrex69iFTy1kP2PivEbgwNaxna6BdstgaKZfdDwR",
+      "BUF.refresh-winner": "5MmLknqXwLteN51kLPuS938em7ATTrG3aXma7hXcxM5ErHUq2KBMqaysbyYgxgXpwMyNppyWqRoLR6QskpEZNx8K",
+      "BUF.liquidate-A-covered-by-the-buffer": "4rxZENMGcVvLAG6NCpCDTiFvwCXHhn4brAFWR9nVgEnvhYMWiLhEyp7bxLYXfuh61mZBeV9bdewQFKd4NY67gSMj",
+      "BUF.refresh-winner-under-adl": "5CgcaDFkxJdDxX9Wc6qfscG5qHJZPyemdSbGj42KNkBHcJXyTxh7dt8PeZ6kao35bJrukvQoNk1aUPmoi36CKvXe",
+      "BUF.refresh-B-repays": "6BnonVyiQqRATgARaJNFoKidj83ge43APqDMB5JN6AeewdoZT2dAGc2xz4ThnRoK4751q9LvoafDRdMtiH2CYvW",
+      "BUF.op25-withdraw-down-to-the-bad-debt": "2g97JzoZw2ms1DvdoNCAsMmYWt5MA3E93WxJrWZtgxnSzeKwdHTo6cVJeW39kyCeWiQgU9BUgCHrJ4ScdzRghKt6",
+      "BUF.liquidate-B-exact-cover": "46YWYGjdifRFctQp8TudYEezU1zzGc1SFaDYhFRiEra9Mj38GkToUbRJhmYwjHbaVSASBqgLD1qnRgMFVWnwjRry",
+      "BUF.wd-op13-W": "5svoXw8HiwTHdWx3of3oC26HzkbM7MUyMb6hKPjUikc5QL71uWdMZspvNZsL5BDF71jVuaHyic79PJWd98vob2fv",
+      "BUF.realize-W": "2HtTAqFytfpXpjoWMRMoXxxBFpVx73ci3gcMGk43xi622fJMrsr3NmMpdF8tk6KqFRwLXtjRicuYNQei9JMSUJzj",
+      "BUF.resolve": "5rzbb9gBoB8oFai8downLRdr14fUacKiVQ3d9w3sXfPH4RPSaV79QW6av53ZXAu26KyCrvBKY9u4S3Sfv9k1QcU3",
+      "BUF.lp1-withdraw-after-resolve": "4CY5sXAaNY9Cj3Dhtkpj77oGX6jofXCZsKDLxQUWngp8tyVXVq6LBk5He6bL2d6zGnbFmArbKWzPytcLu7B6dUaH",
+      "BUF.W.withdraw-all": "5pxU6MnUQVHPmkxGoT271wdTasNCYuXVeBWHXHAinR2HsWrBzgT98qjN4JNmPzXxTSovQvwpHW85FL8KXGtU8YKs",
+      "exit.BTC.amm-close": "5B1cN4UPKgPVhsAQFHNiY48ZXA2m5UAAa38Wun3hTGopRPqJUMub2CdwDidkapWjXa5nvg1rYMbxZctc2vnVe5EP",
+      "exit.ETH.close": "32TRBwVNjaVmsDzSUKnaCVZ7BaBCPPZ1pKEXZo6pBaqsJctbJTY4gE8BCkv9wt1pdQfrXRY4CSAEKrNFHs8mckyr",
+      "exit.TST.close": "rQJ4ThttrekoFmHTB9WRy5YS2iTAJDzgRpssGwmTGyw4Udkcnvj2wqN2aCha9px3zNoTyr4J2dLGBw7jdHKeaa9",
+      "exit.XA.close-X": "5qaw98czF1UaUX6FPFxidK3fbtffj5Af5zbu2d12MqeRGPKSxZDWPSPZALrKKydDUaa5piNJk26qn6tNycp6tTgf",
+      "exit.XA.close-Y": "5YCV9mYapHJLaNWLJQsie1SNc55FM4qeqMbTqaigw7n6uhd3k7hU1U2yQkBXGFKg1PHi9qG34djs5eNeS9Vm83kr",
+      "exit.withdraw.vaultPortfolio": "4yjsc7pLuCjWyM4Hirp4UGLukdPM9wWv8tBV55bqcediRKmkAyDHGzRgW1cSbWgErTMS6EB57vAPzV9qmLsvEnnj",
+      "exit.withdraw.userCross": "5A3YL3hfgWUocvwMMCmvwUijY8Z8LgtD8VCPBw1WQVVSehJRGExR5kyYFALF2oDSGtePYFkBFSKemqrrPDJHqTQB",
+      "exit.withdraw.ammLp": "3kZprJQM7UTtVFZi7Rz1rHKARCqve9HiTaNDu5WmyisBYuVTDf7ufEXzUz6jdBf4zXxsf8Rf6H8VQZLpE1yU97yK",
+      "exit.withdraw.liquidator.long": "qNsoC2b2gzTCqTd2NNpNnk3zre1kGFmtrYh2gSj6e5xXkJ4JxFLBebaNGS4pjtWkBzV8WSnUBodwUnx4n8mE2cG",
+      "exit.withdraw.liquidator.short": "c8vPxB1c5ACstHDFpb6LYH6TWoDfisLcex5KJdrRmLyFsopDBAhcD4VmymKgv5EKYuisEiCFqyUtHHUge6hQ7dJ",
+      "exit.withdraw.TST.maker": "3apdarcXpE9ZtDzTrbRuiGJuuBbZk9FkL2UXn1rbdgjr4K4G6FPW7ZS59Aoe1PmfbRwSF5k6U34DEd9sTedZgVhv",
+      "exit.withdraw.TST.victim": "3bqsj8hhEVPtLmHY5kvY2jbb7SddWJHDQ657wLTfkaBfToqrZdGcCskF7Tc8hMgS4ZBeMgm2d8XYcb4wqiosQ2mu",
+      "exit.withdraw.FRT.winner": "q9s8ykJJVgAxkoQXoMCv6Sr1Pvn1BB1RexdUrZjW7AfLRgkFDKHY8zGBR2xqmjdbwFsrqx9wr6M29zzAngSFDwv",
+      "exit.withdraw.cross.X": "27PwxHsRkQpiREBycAFj4CJutCee5nDe6pKV9SN8w3ejDC38JsrhNZm7wUvRkDUeVgMxZcsMiVp298YaGjSk39FQ",
+      "exit.withdraw.cross.Y": "245msAWe9jCjXsWZCVpUufahAphsrokGTo4fT493vXKtGHaw2pEAcHYibhuEntH58UbP8NxzLfioNBvhmZ6pdHAL",
+      "exit.withdraw.cross.CP": "342azjnqZWuh7MgCD3wKFTtZfskZ6jSSMTpHQeyypp5YWKfraDp3bFKkmi8Gz4EdQLBacRuBZh2q7gvFVJYxJLf7",
+      "exit.BTC.lp1-withdraw": "2nfTi8ETg9Lz1YZwJDTyDfkmz9Gj6epzbvtZ8us9Hmj56Jy3cxFv4ay18nz7ZbWApW4e7dTsNRxrvaMAMs6WzpYK",
+      "exit.ETH.lp1-withdraw": "5KAsZCumyTiG6ts8fBHuP7HDb7JpkfTMQAzFinfepTb47nUKRQWi95AfnKxo2XGTocPon7Fzc2evZbfU6gXWG4Lf",
+      "exit.TST.claim-reward": "5i6XwNHrhQZhrgtWxayLGHusFGjD4d9k14xgDhuhAEQFbXFJTcPWWj8oDQBgp5wptW4zzme1NPC9UnzsFSSZ9Fud",
+      "exit.FRT.claim-reward": "3Cvj9h47Wz17zXw9QcUmBbuk736KcPDqTeJGg84RRWWBNEAkN11FaFaKKPbPybqhhh9MLtuo8bYnMzRLNYSt3i9D",
+      "exit.XA.lp1-withdraw": "4PYHLqGnVFKGnM7DF7FRi6qY2gHFghVYZzULMe98K9EydD7Hto9vjfAwPs3MpAvGVaBBXE5aB54znGr53HyM7DU5",
+      "exit.XA.claim-reward": "2nvpsY5fxdj7wS4vQx2wNwGwFwr34PTtkf23j3gYCsXgN59M7m7Dszz4muvXD9ykUj7Me1r7oCXczsFMbF9GVXPC",
+      "exit.XB.claim-reward": "5MbiTRprWxzFCHsTNVo4UeRVSyJ1Rw1KrZdFjuviaJFJ19j4KK1KJRPGdTcpr6xQ2moRewAqrymjUPkB3tPb8trD",
+      "exit.FCP.claim-reward": "5S7JzDzEaMrWZ9dkjbxVuDAaorPCs447ohzavJm4TPwDTijBqGaHNjbkhY2fCL1YDjZZ5tVYdULVXWprLJxegrxh",
+      "exit.FCS.claim-reward": "5NNDNS98RJJzBKxC2G5wp22xBrwHNA6YRNhzmwBhiF4Gihj9di7VMtF4kmaHvk1DcBoj7ptHScMgHogezEjvadGL",
+      "exit.FCD.claim-reward": "3cTCKnQGRnYobsT5AMAquWVWDXWaRxNJrqsKTcYL485py8aRwrYJqyL73i3vbY6eR6iXBQ8YXSziAwStnpSpgb6w",
+      "exit.XW.claim-reward": "3woG8CD4bHepGfjxy42wvrUtkjyjxz5Eqvm2mbbjfW4v7Vt7jVEYYtb3U1opSLfPSsoQ1TvHH9mdwmQf9445DRNb",
+      "exit.XL.claim-reward": "2DPEkqKWU8M2qEFtPu3AebGZmrnNUq225P2de9zcjeMJFyRMxsp7NgoW7URSA5CAuYbmHiZuLuYLnnvi7B4X78kR",
+      "exit.XV.claim-reward": "2hFf8wF6Aw4FkRHmgJCJ8EribYZqt2r9miJ2HxSPpRZ7W41EN5wkLJCsM28DVs82Fisczxxv3xiiNLHtjAgai9DP",
+      "exit.XQ.claim-reward": "5uHKfVDaYBAtbyqzJp6veqg4XoYULZQxjp1EzEAxyfvshv9RawzQ9SLHRFkP1wAUdUZFFxM8gBsHBZrRSntmxfHH",
+      "exit.XU.claim-reward": "25vLpDCMZ9EVhdfB2wKH88sXSfWT2LGkKWpBvZMemyGAj3guUuKaUrBjCW89KBdg3rG3PEgWnoPKTEYmLzQsWVQP",
+      "exit.BUF.claim-reward": "5wVnkgrnxbTo1hejXf3f2dj7f1cjvCWmeSZPMvbotKoaBTguaYcqhqkF6ss6q4DvTwzK1kyxZ39qVQqjT1oHJPGd",
+      "exit.BTC.withdraw-buffer": "MzRaLgz7zYGXXJ29vMmfbdxV75t3QMVHW8DHJEsfSuwKtCRohNMGyrdTuwY9EKxbPoB9j2C7JkGhZEmpUajpGJw",
+      "exit.ETH.withdraw-buffer": "3EfXFumY1dFpygZNihJ9P57s7kA914qDC9XRsruEvvUJwBvFoY2tXBrv6RZv8seBd2osnnPQonGAoLYX9mT6ZUWU",
+      "exit.withdraw.ethLong": "5rGN9xzA6pVdY1vHtPxUTotz2pB3kf7V5f6yS9z5AahQwagndQXFjqWqUKcvzNh36jhAh6sk3sEhwhccQKQCVx9A",
+      "exit.withdraw.ethShort": "35gSShXccua6fm3LQuXrKQUPFZyq7hX2owqpXvJH3ewgAPxkpRgz3QJwnP7YhJgWfN5xSDMg9bEGBbBnhwXzgrUc"
     },
     "receipts": {
       "qeYhQA3R8ekgQ16nDUbxBLJEwv5ADUCJ5BWZbQKtNhK:lp1": "E1H8AseMSqGt6WWDKgshVcuwNffwD2q5aahJZzvgnGRj",
@@ -368,7 +533,8 @@
       "HuvVsviVNzUuqDdCymqLr1F1mWbDvTGnGjWn3wvYxtJR:lp1": "9NbsosL5cY2M9yMkG3KLH5gHtye6CXmiujaqfhTpwTg",
       "HuvVsviVNzUuqDdCymqLr1F1mWbDvTGnGjWn3wvYxtJR:lp2": "Dtte6j5NjTWQVThWS8jk7mWFBi8ZofcMR5yw1YcS6TK1",
       "GZhVxEc6pJv2SizX58g1vQZCQTvTxhBXnU3E5Kzn6FSQ:lp1": "4BGAfoEYfcXpZRTFYkQmWcjbU9i4tT4bZgWWu2HL69Jq",
-      "Dt7793asaXUrM3ErE8WT3a4Lq7xQnNnrrKsMi52pykFi:lp1": "5oReYovB3x3f9QZoR8PZUGJEErwvFiZ78x3nJAK31XaT"
+      "Dt7793asaXUrM3ErE8WT3a4Lq7xQnNnrrKsMi52pykFi:lp1": "5oReYovB3x3f9QZoR8PZUGJEErwvFiZ78x3nJAK31XaT",
+      "67w8y4gi7PHM15wrKLhZ8EHScrLb4DsieyeFzrjKgBPu:lp1": "Hy55pmQJe4vdodhay3Mk5GBwAaZQ5gfW2yNEn8HxpRJz"
     },
     "ledger": [
       {
@@ -910,6 +1076,726 @@
         "cumFronted": "0",
         "cumRepaid": "0",
         "cumBadDebtPaid": "1040000"
+      },
+      {
+        "step": "10 FCS keeper wind-down",
+        "market": "FCS",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "960000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040000"
+      },
+      {
+        "step": "10 FCS buffer out",
+        "market": "FCS",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040000"
+      },
+      {
+        "step": "10 FCS all withdrawn",
+        "market": "FCS",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040000"
+      },
+      {
+        "step": "10 FCD opened",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "10 FCD buffer funded",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "2000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "10 FCD haircut",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "959999",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040001"
+      },
+      {
+        "step": "FCD.wd-1-op13-long0",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "959999",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040001"
+      },
+      {
+        "step": "FCD.wd-2-op13-long1",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "959999",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040001"
+      },
+      {
+        "step": "FCD.wd-3-op13-short1",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "959999",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040001"
+      },
+      {
+        "step": "FCD winners paid",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "959999",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040001"
+      },
+      {
+        "step": "10 FCD resolved",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "959999",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040001"
+      },
+      {
+        "step": "10 FCD buffer out",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040001"
+      },
+      {
+        "step": "10 FCD all withdrawn",
+        "market": "FCD",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1040001"
+      },
+      {
+        "step": "11 opened",
+        "market": "XW",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11 opened",
+        "market": "XL",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW.wd-1-op13-LA",
+        "market": "XW",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW.wd-1-op13-LA",
+        "market": "XL",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW.wd-2-op13-W1",
+        "market": "XW",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW.wd-2-op13-W1",
+        "market": "XL",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW.wd-3-op13-X",
+        "market": "XW",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW.wd-3-op13-X",
+        "market": "XL",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW.wd-4-op13-W2",
+        "market": "XW",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW.wd-4-op13-W2",
+        "market": "XL",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW winners paid",
+        "market": "XW",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XW winners paid",
+        "market": "XL",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11 XW resolved",
+        "market": "XW",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11 XW resolved",
+        "market": "XL",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11 all withdrawn",
+        "market": "XW",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11 all withdrawn",
+        "market": "XL",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11b XV opened",
+        "market": "XV",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XV.wd-1-op13-X",
+        "market": "XV",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XV.wd-2-op13-W2",
+        "market": "XV",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XV.wd-3-op13-W1",
+        "market": "XV",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XV.wd-4-op13-LA",
+        "market": "XV",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XV winners paid",
+        "market": "XV",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11b XV resolved",
+        "market": "XV",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11b XV all withdrawn",
+        "market": "XV",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11b XQ opened",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11b XQ pre-refresh",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XQ.wd-1-op13-LA",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XQ.wd-2-op13-W1",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XQ.wd-3-op13-X",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XQ.wd-4-op13-W2",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XQ winners paid",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11b XQ resolved",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11b XQ all withdrawn",
+        "market": "XQ",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "11b XU opened",
+        "market": "XU",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "2000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XU.wd-1-op13-LA",
+        "market": "XU",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "2000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XU.wd-2-op13-W1",
+        "market": "XU",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "2000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "XU.wd-3-op13-X",
+        "market": "XU",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "980000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1020000"
+      },
+      {
+        "step": "XU.wd-4-op13-W2",
+        "market": "XU",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "980000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1020000"
+      },
+      {
+        "step": "XU winners paid",
+        "market": "XU",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "980000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1020000"
+      },
+      {
+        "step": "11b XU resolved",
+        "market": "XU",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1020000"
+      },
+      {
+        "step": "11b XU all withdrawn",
+        "market": "XU",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "1020000"
+      },
+      {
+        "step": "12 opened",
+        "market": "BUF",
+        "insurance": "30000000",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "12 buffer ops",
+        "market": "BUF",
+        "insurance": "30000000",
+        "insFronted": "0",
+        "buffer": "5000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "12 fronted",
+        "market": "BUF",
+        "insurance": "6000000",
+        "insFronted": "24000000",
+        "buffer": "5000000",
+        "cumFronted": "24000000",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "12 covered bankruptcy",
+        "market": "BUF",
+        "insurance": "18000000",
+        "insFronted": "12000000",
+        "buffer": "3980000",
+        "cumFronted": "24000000",
+        "cumRepaid": "12000000",
+        "cumBadDebtPaid": "1020000"
+      },
+      {
+        "step": "12 fronted under ADL, repaid",
+        "market": "BUF",
+        "insurance": "30000000",
+        "insFronted": "0",
+        "buffer": "3980000",
+        "cumFronted": "25000000",
+        "cumRepaid": "25000000",
+        "cumBadDebtPaid": "1020000"
+      },
+      {
+        "step": "12 exact cover -> WINDDOWN",
+        "market": "BUF",
+        "insurance": "30000000",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "25000000",
+        "cumRepaid": "25000000",
+        "cumBadDebtPaid": "2040000"
+      },
+      {
+        "step": "BUF.wd-op13-W",
+        "market": "BUF",
+        "insurance": "30000000",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "25000000",
+        "cumRepaid": "25000000",
+        "cumBadDebtPaid": "2040000"
+      },
+      {
+        "step": "BUF winners paid",
+        "market": "BUF",
+        "insurance": "30000000",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "25000000",
+        "cumRepaid": "25000000",
+        "cumBadDebtPaid": "2040000"
+      },
+      {
+        "step": "12 resolved",
+        "market": "BUF",
+        "insurance": "1000",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "25000000",
+        "cumRepaid": "25000000",
+        "cumBadDebtPaid": "2040000"
+      },
+      {
+        "step": "12 all withdrawn",
+        "market": "BUF",
+        "insurance": "1000",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "25000000",
+        "cumRepaid": "25000000",
+        "cumBadDebtPaid": "2040000"
+      },
+      {
+        "step": "start",
+        "market": "BTC",
+        "insurance": "20000000",
+        "insFronted": "0",
+        "buffer": "5000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "start",
+        "market": "ETH",
+        "insurance": "20000000",
+        "insFronted": "0",
+        "buffer": "5000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "after the AMM + bilateral trades",
+        "market": "BTC",
+        "insurance": "20000000",
+        "insFronted": "0",
+        "buffer": "5000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "after the AMM + bilateral trades",
+        "market": "ETH",
+        "insurance": "20000000",
+        "insFronted": "0",
+        "buffer": "5000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "after the insurance-module round trip",
+        "market": "BTC",
+        "insurance": "20000000",
+        "insFronted": "0",
+        "buffer": "5000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "after the insurance-module round trip",
+        "market": "ETH",
+        "insurance": "20000000",
+        "insFronted": "0",
+        "buffer": "5000000",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
+      },
+      {
+        "step": "FRT start",
+        "market": "FRT",
+        "insurance": "848210",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "13000000",
+        "cumRepaid": "11980000",
+        "cumBadDebtPaid": "1000000"
+      },
+      {
+        "step": "5 InitPool probes",
+        "market": "PM",
+        "insurance": "0",
+        "insFronted": "0",
+        "buffer": "0",
+        "cumFronted": "0",
+        "cumRepaid": "0",
+        "cumBadDebtPaid": "0"
       }
     ],
     "ammTrade": {
@@ -945,11 +1831,23 @@
       },
       "GZhVxEc6pJv2SizX58g1vQZCQTvTxhBXnU3E5Kzn6FSQ:lp1": {
         "deposited": "20000000",
-        "withdrawn": "0"
+        "withdrawn": "19999000"
       },
       "Dt7793asaXUrM3ErE8WT3a4Lq7xQnNnrrKsMi52pykFi:lp1": {
         "deposited": "20000000",
         "withdrawn": "8499575"
+      },
+      "67w8y4gi7PHM15wrKLhZ8EHScrLb4DsieyeFzrjKgBPu:lp1": {
+        "deposited": "30000000",
+        "withdrawn": "29999000"
+      },
+      "qeYhQA3R8ekgQ16nDUbxBLJEwv5ADUCJ5BWZbQKtNhK:lp1": {
+        "deposited": "0",
+        "withdrawn": "19999000"
+      },
+      "BEYpLHHSGrXfPj7iiseqC9hrzrrRxuAyHo6pZCo7Yg6y:lp1": {
+        "deposited": "0",
+        "withdrawn": "19999000"
       }
     },
     "insRoundTrip": {
@@ -1268,8 +2166,435 @@
           "adlLong": "333333333",
           "liqFee": "0",
           "sig": "2n3KopxskPUC9FygA1QhgJVkxvRUoQVNL4GYbXxjdY1YeUipPAUvL4sjcheNKgfNXJTeFoZhExtc6dSczCvutJcW"
+        },
+        "windDown": {
+          "sig": "67kW9Ad8dKg8YH2dTAqn1Loc1LssNuc4JrKiNEoFF9ATDpTabamWLxQjAjHp9a3CxnHM6DoQty8aedzWkj2QyGAC",
+          "path": "stale oracle",
+          "oracleAgeSlots": "169",
+          "b1StartWindDownFreshAfterBankruptcy": "ix#1 105 oracleNotStale",
+          "openAfterBankruptcy": "OK",
+          "updateOracle": "ix#1 101 invalidStatus",
+          "signer": "N2SpUxV9Lg2HCu3uj65BF5tHmrnv4vRgQDAgBqZ2rA2",
+          "op13WhileActive": [
+            "long0 118",
+            "long1 118",
+            "short1 118"
+          ],
+          "op13InExitWindow": "ix#1 117 exitWindowActive",
+          "op15": "ix#1 123 invalidInstruction",
+          "sideSum": "legs 3000000/1000000 == market rawBasis 3000000/1000000"
+        },
+        "emptied": {
+          "by": "keeper",
+          "steps": [
+            "ClearDeadLeg(short1)",
+            "ClearDeadLeg(long1)",
+            "ClearDeadLeg(long0)"
+          ],
+          "sigs": [
+            "3wTJpg6o76DMEXnB5HbS3Zr1hCHWNAVXYeANW477H4T6E85CKCV7Vqcu8qyScNULTJgZfeLheJjTWPRQ9SDRePSz",
+            "4yEpG8vEBz5SFfDduCwUMN3Dz4qiDThCrVG4s9wxqG1cR83x4SGrC9abGtGqmya4iNtKBwSWmK3YWwV5Pix1aFrk",
+            "3UL5RTxNpaeU6pWN4eGc327GYyJzdsdbcLnT8sWVpmGqTUEhsbX4Y4n6BAzCVJR9y87tTXocCNyc6rXcFGgwhciQ",
+            "4MV87LCFKdTuyWxFLbdYtc73H1eSbZ6pKeYrcs6fARWdGWaM2hb3vHNFjSo95a83JK2E2aD1GY4FEgHvEZ7KPukf",
+            "4btcu6FaeKUTJztpMtwyTzUfvVdJTAGGrqy1wYsH6cckT8pP2eYNZWv2eGVzn1qaiTGxTjWtVcx5RUz6ppXphzX5",
+            "7kN9MEMXNxmAiCr9A9PFYMkr9ha1eUBXcZmAKNqJgDB7nv7pN3hTygTsPEnvtGzEvSnEMm1BZpLwVbW6GYBwYqM"
+          ]
+        },
+        "paid": {
+          "total": "33000000",
+          "rows": [
+            "long0: paid $22.000000",
+            "long1: paid $11.000000"
+          ]
+        },
+        "resolved": {
+          "sig": "7kN9MEMXNxmAiCr9A9PFYMkr9ha1eUBXcZmAKNqJgDB7nv7pN3hTygTsPEnvtGzEvSnEMm1BZpLwVbW6GYBwYqM",
+          "by": "keeper"
+        },
+        "bufferOut": {
+          "left": "960000",
+          "sweptToRewardPot": "0",
+          "withdrawn": "960000",
+          "sig": "4qwpBHs5Xg6CzESDFq9qzMghiwkkBmYVsRTHpA1Bbnh4eX9UDaVhiDeeyCRf9yx7AGLddmJP2HDeYw3eVF9cq3CQ"
+        },
+        "withdrawn": {
+          "deposits": "121000000",
+          "out": "121920000",
+          "rewardPot": "120000",
+          "dust": "0"
+        }
+      },
+      "FCD": {
+        "market": "H22DXhd99N73dS9aD5xcfKH9PkpQxC33q2yoXibLiZXU",
+        "longs": [
+          "6fitvDbyMC1j9coTFHPotdaJhYXpaFTLyrg4vwgboVkP",
+          "EVT2HqfYQTF6BV18MqGA2rYjrWQN95xx5TXQ1MpU5Rdq"
+        ],
+        "s1": "ACFoGYJeUBJ2QtqmsLfi93LtSPvAkNe1Qaw5N8gqDdHu",
+        "s2": "85SvBLFYQqhPMXN5irKu5BJyXL6TA3HUYvJZiKdrcs3W",
+        "opened": {
+          "windDownBefore": "ix#1 105 oracleNotStale"
+        },
+        "buffer": {
+          "amount": "2000000",
+          "by": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+          "auth": "wallet",
+          "sig": "5HqYeDGdwc1HW6m4w6E9YnPZtKPG7YokRZgLHRaop1E3RHy2dZcyriG7Cg6NUxZ4MX5ZfmQ3Ers2QMqBmdiFxyPD"
+        },
+        "haircut": {
+          "mark": "111000000",
+          "shortfall": "1040001",
+          "bufferPaid": "1040001",
+          "bufferLeft": "959999",
+          "adlLong": "333333333",
+          "liqFee": "0",
+          "sig": "65P36uWJK8ZrPgwWY2jcSeJfbyFSiSGppaMh7oGdhKgXnRRm6Rct6JR856nKxeMdMAwZMFRJNUkSD3FzJRddTDgs"
+        },
+        "windDown": {
+          "sig": "5PX4JnqL8NnSs3t1H6TKYdr3qo9TPQqpqScsd2kqiWocJvvehe9ktBFDBb7EJq9igALQFjER2tuoA3k85zNgzFQa",
+          "path": "stale oracle",
+          "oracleAgeSlots": "168",
+          "b1StartWindDownFreshAfterBankruptcy": "ix#1 105 oracleNotStale",
+          "openAfterBankruptcy": "OK",
+          "updateOracle": "ix#1 101 invalidStatus",
+          "signer": "N2SpUxV9Lg2HCu3uj65BF5tHmrnv4vRgQDAgBqZ2rA2",
+          "op13WhileActive": [
+            "long0 118",
+            "long1 118",
+            "short1 118"
+          ],
+          "op13InExitWindow": "ix#1 117 exitWindowActive",
+          "op15": "ix#1 123 invalidInstruction",
+          "sideSum": "legs 3000000/1000000 == market rawBasis 3000000/1000000"
+        },
+        "emptied": {
+          "by": "stranger",
+          "steps": [
+            "ClearDeadLeg(long0)",
+            "ClearDeadLeg(long1)",
+            "ClearDeadLeg(short1)"
+          ],
+          "sigs": [
+            "2ox848Hc8S89KQR7Qd1PuJpsQ3gweWEPXb3UuQEGDof5JuVeW2MDgtXV3Z4JkfFDePzQghZDjNwTJvk45rvwgfyj",
+            "5iDH4ZEN9qbEa2rEpwKLSwXExSGcrN2xnq7Zup2FsRT43AycE2ydS9CiY3pYVVhGYGMuwX7CiQkubct2tUsQziBg",
+            "2TeedrPtPeNK4YJjeepy86WjUKwLzdb5z4iBj4gfMy9kVribUGHsum9sqvVrARRa56ArNu5F64ZZCAFsHxcG2jiU"
+          ],
+          "oneSided": "oi 0/1000000 raw 0/1000000"
+        },
+        "paid": {
+          "total": "33000000",
+          "rows": [
+            "long0: pending $32.999978 -> paid $32.999978 (predicted $32.999978)",
+            "long1: pending $0.000022 -> paid $0.000022 (predicted $0.000022)"
+          ]
+        },
+        "resolved": {
+          "sig": "5faSwDxEGspwef9KAadzd7Kyqjy3qD6CSY4gikHENsGGfLssH6XMRSYkhCjxojMxXABTj32qEka8iyAewGrjBBvE",
+          "by": "stranger"
+        },
+        "bufferOut": {
+          "left": "959999",
+          "sweptToRewardPot": "0",
+          "withdrawn": "959999",
+          "sig": "3r7JuMv3Dk5V94nQgqaAuEKWzp9PBHwnJwbupW94qkWSxmixrBremU7B5ppMcuYdyThHbsQfgZ74BgGZkBpLutKU"
+        },
+        "withdrawn": {
+          "deposits": "116000000",
+          "out": "116919999",
+          "rewardPot": "120002",
+          "dust": "0"
         }
       }
+    },
+    "xw": {
+      "XW": "Afn3pWQjeQeaiCo8AXkNSaZ92XZmCQsdzGmWpJdM2Wqa",
+      "XL": "C5NWz46YSfbmDhYwRDvNEa5fwygYbz6Aagej97oHU1Kp",
+      "pfls": {
+        "W1": "wEMNCQQSNr5dk2DAwEpa1kuVDnme9GR1nhYuenLER5X",
+        "W2": "F5GGCFzZmsMypjNg3okDmEmfVcpXDu3Gjbrm7AG2KH5Z",
+        "LA": "12cBteWqGvXb9ZL23qJvVbyrMuM2XBUb8Hx8E9CE32Ko",
+        "X": "GJPKd2v5kGiptnHT4DDg7ow3Qf7LyUQAN6b63daM2rbA",
+        "CPL": "Aci4rZgVkoWU3cyqet8PtCNtRnr7unEKJ2A3iyLorcGk"
+      },
+      "opened": true,
+      "windDown": {
+        "sig": "3rhDn5Z1nRQK41G9pjMfU7g8fJLFoZ4N6N9V1TuLtp3anoAhPoQ4KoLumn2unzpN7BZZ6bXmKQ2TSxvb8qpQ7ZFV",
+        "mark": "117000000",
+        "badDebt": "1020000",
+        "liquidate": "ix#1 101 invalidStatus",
+        "op13InExitWindow": "ix#1 117 exitWindowActive",
+        "op15": "ix#1 123 invalidInstruction"
+      },
+      "closed": {
+        "order": [
+          "LA",
+          "W1",
+          "X",
+          "W2"
+        ],
+        "keeperOrder": [
+          "X",
+          "LA",
+          "W1",
+          "W2"
+        ],
+        "actual": {
+          "LA": "-8500000",
+          "W1": "7990000",
+          "X": "-7480000",
+          "W2": "7990000"
+        },
+        "keeperOrderWouldPay": {
+          "LA": "-8500000",
+          "W1": "7990000",
+          "X": "-7480000",
+          "W2": "7990000"
+        },
+        "writtenOff": "1020000",
+        "w2Paid": "15980000",
+        "sigs": [
+          "3fMkSSHHDDUaA3AtPEvKuxoTBmRdnPcrjrwyV2KT5xk9Gb4HJbADyW1Da1fLWBuQmY7DMrVia8HrfWzKeih5jnvZ",
+          "2qqpRqEWcJtTqQiN2dzVGoWW9LyL6Uf9RM4KWBifHyshUhMuVJWNUbyt8ibGjy3dDzpTzCYmkunfqkRSgL7sA2LH",
+          "2g4WcEdXF9JgJU88p6CDatsJtMBref1RJvwWoiFbRS8qwwsLU11d6Gc3t6Zt9UWPTRWDDFkEYK5mqGrtBdWMFfAQ",
+          "fGbxaePz2wmj8HNRacxK49pNSEvFcfj5pYcqWDt1p7CNQyC6FkQK6BuKmQXTUyWcJzo3fZZVKQQkYLMqAWiVrNP"
+        ]
+      },
+      "resolved": {
+        "sig": "2tdUcmJDoS5LgkNp8aV1USHipnDgvouJNcCAH9yHVquEGksBT4MtDjkrDKQunaLMTEoRV9YPhXWJirEax59SeDiq"
+      },
+      "extra": "1000000",
+      "withdrawn": {
+        "deposits": "101500000",
+        "out": "101440000"
+      }
+    },
+    "po": {
+      "XV": {
+        "market": "3Ysb1UbttUz8QfFr3JTLDvHcQhJYGe3tSjEi1RPb4Amb",
+        "pfls": {
+          "W1": "2pBG2siy3uUobQSHjFXUSdcZ6E3j8jDZbyv8hYvZG1x1",
+          "W2": "xkKDzvD3xZ6n2T2QrsvJoUkdHw1fNMBqsrRRaC9PVw6",
+          "LA": "D2Lyc47E7LCsCsGdurcnCRKEkQV6nGkRJXUwpbXHmBzA",
+          "X": "8waUpnFtrQBpsYwCtNPr3N4zjgqt7NEKHN7zEiZBTJ7z"
+        },
+        "opened": true,
+        "eq0": {
+          "W1": "19990000",
+          "W2": "19990000",
+          "LA": "29990000",
+          "X": "7480000"
+        },
+        "windDown": {
+          "sig": "4dzqQbtL53xDDpf1YwQG1QbotgSfHTJz8YqJoizvRoYZNEEJRyZGdyCUyuqUNGHS3Wp9bXULoLuQkH2e3i5NS7n6",
+          "mark": "117000000",
+          "badDebt": "1020000"
+        },
+        "closed": {
+          "order": [
+            "X",
+            "W2",
+            "W1",
+            "LA"
+          ],
+          "total": {
+            "W1": "7990000",
+            "W2": "7990000",
+            "LA": "-8500000",
+            "X": "-7480000"
+          },
+          "gain": "8500000",
+          "badDebt": "1020000",
+          "bufferPaid": "0",
+          "sigs": [
+            "3SbZWTDkrV1ZPtyvCu2BeFPV8sMWCAipkJGP6P2FhpVjuVi8j3CG3B1qVrK3qjGFyFw1nLw7g6CA2b3jnH5PxYMh",
+            "DXLddCqXFqB1jbgdJ7i52v3ACqTFQKda5KV9viNqHKTXsD6V2oha1rqdb6FCji24pE7A1ioU4NAvjXt7ayWDz1Q",
+            "kaBYTk45GAPd1NmYfXqVjzM3HXmhkKyAWdoWL6Dp5yZNggnzeweHcbqpUAf2oE81DVfuoWXthvKULEfxj6aecr8",
+            "5pwUhT1wC2Gxb3gQhHrvuDiRzex2543B2rfWfyrdmwBmQC596xmbAXpDfigaEMtVdZjgTw1PihRHsTJMq6pKU9E3"
+          ]
+        },
+        "resolved": {
+          "sig": "4P2tHXi9uG6JidF5v4Hcj7NPW9AFLLPSCHRQDLUZqVfRfp5VeKuQH3mdjNDiwJPKYChZGu7FtsZqVAqaMpcJCWM7",
+          "bufferWithdrawn": "0"
+        },
+        "withdrawn": {
+          "deposits": "77490000",
+          "out": "77450000"
+        }
+      },
+      "XQ": {
+        "market": "GvwdCe1yVFSxdUM5m9SfrsZdkP5pPsQpjAxBGRD5AQav",
+        "pfls": {
+          "W1": "FSyEEw7Nu8nHBSJVFnZcgPTZaFC7CwUbjRxsNKWKav2a",
+          "W2": "8XcrNujJdxGYCZnaa9TdwWo6to8ChyCyGB8EcvakeohU",
+          "LA": "7LRW2EWpags6Zdh51wBJbSPaQR8bDCCfvQXuhaKRUy7Q",
+          "X": "7nz1CA2HtuagjpPm5CWBDoXTfqxhQhYn2JCMgLgTbdZf"
+        },
+        "opened": true,
+        "eq0": {
+          "W1": "19990000",
+          "W2": "19990000",
+          "LA": "29990000",
+          "X": "7480000"
+        },
+        "pre": {
+          "LA": "-8500000",
+          "W1": "8500000"
+        },
+        "windDown": {
+          "sig": "4r8L7huonszj2PZ2Q42jv86DX68zabQAZS77BHvJdJqwCBinGAtx5y5FzNRsazqdzmJ3eqksEY41Za5uRbWmdsJk",
+          "mark": "117000000",
+          "badDebt": "1020000"
+        },
+        "closed": {
+          "order": [
+            "LA",
+            "W1",
+            "X",
+            "W2"
+          ],
+          "total": {
+            "W1": "8500000",
+            "W2": "7480000",
+            "LA": "-8500000",
+            "X": "-7480000"
+          },
+          "gain": "8500000",
+          "badDebt": "1020000",
+          "bufferPaid": "0",
+          "sigs": [
+            "uw6YMgfYwV6GsFzyUsiUcsWa6YSZNCchBzXXpn6ryYVrJGa3CXZK88vM5DKTSSNo4L2XCW6LrNjZieeM58kngBm",
+            "2TWjCZXPd8CS6PZq4BS8KjuTzo2hppjD14FrZebxzEvsnJRb9ZyS9yQhnX9S5YfnKuDbFKug1RT6ewjDsK8WKGwh",
+            "2xoMsgppTEBybqywYMJrh5usdPhR9QhXXsWdjPkTu5N393hTXLwjB1FKt2VThtVPkdyd3mRHRtao7dnDGmLrAPvW",
+            "4QqR3ZtRoorbhHkzqmr9VAS9oFbMrbi7zWZT9u6p5aT7SfF5xvMceqtRrBkYmX1DNNx74c3oN7XbRdQwge1hXUQQ"
+          ]
+        },
+        "resolved": {
+          "sig": "4YcUzhD3myTFiSoAnMssh5fXEixwysBTqmhLw5nPZs3yn4SREDGU9HBMXw5RqohnH72Vkootub13CLaPGseywfaa",
+          "bufferWithdrawn": "0"
+        },
+        "withdrawn": {
+          "deposits": "77490000",
+          "out": "77450000"
+        }
+      },
+      "XU": {
+        "market": "9J1rwUp3TKcCDQYUqeZfiqWug1HdEbCpwo4kmsGbr5ws",
+        "pfls": {
+          "W1": "F9NCKwAtxcifbuiG6Ju9uw7GnGSaQETdma6128H9uBmw",
+          "W2": "5QwKmQnWXQT89ksNdXKQqiRZumN76qRDpk7mBeZFPs1X",
+          "LA": "FBRawbYdKuwRuYQ3XuLYmRiuPT1kP9jt1iFZ78YB2WBy",
+          "X": "HnKyHvmx3mrgErK3mJjm7hM6mgxsSD52xYoYXr2mVZ3Z"
+        },
+        "opened": true,
+        "eq0": {
+          "W1": "19990000",
+          "W2": "19990000",
+          "LA": "29990000",
+          "X": "7480000"
+        },
+        "windDown": {
+          "sig": "sFXtqjehmkTVU8f1V6vtnGmXbiJ2RM3oumEtYZ3T6VPahFNUjLgFEebwSmDa4pXRBTiiSQ5zwr8bkSCJoXGfpDH",
+          "mark": "117000000",
+          "badDebt": "1020000"
+        },
+        "closed": {
+          "order": [
+            "LA",
+            "W1",
+            "X",
+            "W2"
+          ],
+          "total": {
+            "W1": "8500000",
+            "W2": "8500000",
+            "LA": "-8500000",
+            "X": "-7480000"
+          },
+          "gain": "8500000",
+          "badDebt": "1020000",
+          "bufferPaid": "1020000",
+          "sigs": [
+            "5eSH5MsFhYqwU9oEgpm9HYGoPxNkUMhHNZg79bt3wXPCw2mreQHN5mt5nAE7MuZWEHCpFJqHV2D6pDvkgQorhqEA",
+            "bYybdYZxrg1BiaXZFuUdxeY5EM3fab1TrLC5xhi7RkrgX7ZdtjsxTuVoXgMH7Q2WbGGAp6y5kkEu8YRhtCxWQvn",
+            "JLbhkVmmwazibg5F9JufvkdXa6TSwNPe13f5VkuTrLmUgNDHRXNEtDJ1BG2Y9dy8AjuMd1kHUUcK3jvuNAUaeqw",
+            "4hbgzrFutzY3KXWBXc6qDv1B91Yr7DjcufYFPnKeGvkvp9bh8uahyP2DDZKizWpox1tnGnkdiE5KHUd9Hix4SCHi"
+          ]
+        },
+        "resolved": {
+          "sig": "32HLczfqVEJAwun4tWrVYamVJHZM4nymgggAUrCTyEgkASnwKRW6MESrceFGyH1XMbQGna6XfYetNuRSSHSiSJEW",
+          "bufferWithdrawn": "980000"
+        },
+        "withdrawn": {
+          "deposits": "77490000",
+          "out": "78470000"
+        }
+      }
+    },
+    "buf": {
+      "market": "67w8y4gi7PHM15wrKLhZ8EHScrLb4DsieyeFzrjKgBPu",
+      "lpIn": true,
+      "W": "124p3LuBoteX5PxPNAQxhSWB6P7hrMznWFMNZCUT6Ee6",
+      "A": "7rHUnT9zLQhU1f2QCBcWLvdAyBdU4m67fVMF1iU1JZQH",
+      "B": "6EE1kwEJhP3ukNn5pBc4gGNYj84ua5Uv7Q9RrWV6SXFQ",
+      "opened": true,
+      "ops": {
+        "sig24": "3gJoXcZ3Z65hNrHBWLCU6Ky45afGhRTxrKtm6aU46WKw4X3veRXYdzkYzLUBMbiWSc5cyVXFPh5KXBT5EPvWHUu3",
+        "sig25": "44W9xqE1xWBnr2xbxf6CYbi5N1VH35ASUAde5KwwYjxsPwZhkrex69iFTy1kP2PivEbgwNaxna6BdstgaKZfdDwR",
+        "zeroAmount": "ix#1 103 invalidParams",
+        "strangerWithdraw": "ix#1 102 unauthorized",
+        "overWithdraw": "ix#1 108 insufficientFunds"
+      },
+      "covered": {
+        "mark": "112000000",
+        "fronted": "24000000",
+        "shortfall": "1020000",
+        "bufferPaid": "1020000",
+        "repaid": "12000000",
+        "adlLong": "500000000",
+        "liqFee": "0",
+        "startWindDown": "ix#1 105 oracleNotStale",
+        "pairNet": "1000000",
+        "sigWinner": "5MmLknqXwLteN51kLPuS938em7ATTrG3aXma7hXcxM5ErHUq2KBMqaysbyYgxgXpwMyNppyWqRoLR6QskpEZNx8K",
+        "sig": "4rxZENMGcVvLAG6NCpCDTiFvwCXHhn4brAFWR9nVgEnvhYMWiLhEyp7bxLYXfuh61mZBeV9bdewQFKd4NY67gSMj"
+      },
+      "frontAdl": {
+        "mark": "113000000",
+        "adlLong": "500000000",
+        "fronted": "1000000",
+        "sigWinner": "5CgcaDFkxJdDxX9Wc6qfscG5qHJZPyemdSbGj42KNkBHcJXyTxh7dt8PeZ6kao35bJrukvQoNk1aUPmoi36CKvXe",
+        "sigRepay": "6BnonVyiQqRATgARaJNFoKidj83ge43APqDMB5JN6AeewdoZT2dAGc2xz4ThnRoK4751q9LvoafDRdMtiH2CYvW"
+      },
+      "exact": {
+        "mark": "117000000",
+        "shortfall": "1020000",
+        "windDownSlot": "530317941",
+        "winnerPaid": "4000000",
+        "sims": {
+          "updateOracle": "ix#1 101 invalidStatus",
+          "startWindDown": "ix#1 101 invalidStatus",
+          "depositBuffer": "OK",
+          "liquidate": "ix#1 101 invalidStatus"
+        },
+        "sig": "46YWYGjdifRFctQp8TudYEezU1zzGc1SFaDYhFRiEra9Mj38GkToUbRJhmYwjHbaVSASBqgLD1qnRgMFVWnwjRry"
+      },
+      "resolved": {
+        "sig": "5rzbb9gBoB8oFai8downLRdr14fUacKiVQ3d9w3sXfPH4RPSaV79QW6av53ZXAu26KyCrvBKY9u4S3Sfv9k1QcU3",
+        "lpPaid": "29999000"
+      },
+      "withdrawn": {
+        "deposits": "67000000",
+        "out": "68960000",
+        "cumBadDebtPaid": "2040000"
+      }
+    },
+    "exit": {
+      "vaultLeft": "10747631",
+      "buffersLeft": "0",
+      "rewardPots": "6692",
+      "strandedInsurance": "10740935",
+      "residualDust": "4",
+      "at": "2026-12-07T02:54:54.134Z",
+      "conservation": "@slot 530319035 V=$10.747631 SPL=$10.747631 C=$0.000000 I=$10.740935 R=$0.000004 S=$0.000000 Rew=$0.006692 B=$0.000000"
     }
   }
 }
