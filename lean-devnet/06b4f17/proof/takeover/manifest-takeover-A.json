@@ -1,0 +1,34 @@
+{
+  "abi": "v2",
+  "commit": "06b4f17",
+  "cluster": "devnet",
+  "network": "devnet (v2 06b4f17 smoke)",
+  "percolator": "Es8QBuTQPZuL9TaMMCaVApdznirsETNiKAQpwqc5FBpk",
+  "dex": "7oXegP14AZXyJ4kcmi8QMHeDXaq63jdUxoJojCoxdo2N",
+  "usdc": "AbcvNycKPpcQBULTAB1Fj146Kyq1EAoSaVLo7oGwrxaX",
+  "oracleAdapter": "DL1w7Wp63kdH7btFuczaBfd27udNEGvqgCPpNFxr2t3y",
+  "oracleAmmMatcher": "4ktGjThqXcvjGPTs6zCn3mtxjm5CJVfwkNsXFKADrYkA",
+  "markets": {
+    "TKA": {
+      "market": "34yAM8rkPHW1xYMCgYQbWYX4aL9pLd2VcLw3nzHxhRzX",
+      "adapterCfg": "5xCETqRT41oRrsmJEy4tDbJgcPQP5Mn2imMGtedWYH7b",
+      "feed": "34rDHUFzSY5b4EYn1XUps5rz9Syzqzb2XVjThvHusdb5",
+      "amm": {
+        "ctx": "5FyoxreQrWFWHWoxuVUq8JRFKtwLXcDPviNnCrki2Zix",
+        "lpPortfolio": "HUWqZkhhHVcuUv8kCAPJkBSmppJwtNBWp8zkPQQYiVh5",
+        "matcherProgram": "4ktGjThqXcvjGPTs6zCn3mtxjm5CJVfwkNsXFKADrYkA"
+      }
+    }
+  },
+  "prizes": {
+    "ammLp": "HUWqZkhhHVcuUv8kCAPJkBSmppJwtNBWp8zkPQQYiVh5",
+    "long": "BAbNU9jUYkd36RWTz4E29PePqBg9ojf8bb97Mvt5RxCV",
+    "short": "D8CbKpB4ueA2d51QDnKRFTominpYKaJsFJpXTKPsiZn3"
+  },
+  "liquidator": {
+    "owner": "71GeX6j3c8E8Yos8dRtptEuYeJ1YfQT8gNr5pQEg4Pvd",
+    "portfolios": {
+      "shared": "8fcSN3utgNUWTpKRFNwsWWqS3cgdxHK8PT7zo9HHmS4Y"
+    }
+  }
+}

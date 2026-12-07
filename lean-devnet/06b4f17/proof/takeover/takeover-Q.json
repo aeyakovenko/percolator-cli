@@ -1,0 +1,169 @@
+{
+ "tag": "Q",
+ "p0": "1472346640",
+ "signatures": {
+  "feed.create": "3xGnDQhRJXSTPwqP9RU5xJBDE7v318TcNJdQk5GhZtQm9M3GPhuNeyZY8szegt5fxFNNJC6VMhjSwKz2aYfKdMR4",
+  "market.create": "2s6e7BR3VMXGRJcJJDoeyM2mJLfQL1bRu8E2ZA2TB8Xowi7rKWzw9BEFkdP1R4er8ReeowZsuT7kUe4V6CGYzcs",
+  "market.insurance+buffer": "M5tredpKhVyvZP2yJYX6xqUwj6jia4MPFoifVP3B1VruvTJotHW3ia16nPi3ep7yerYxXRk4DN8skCShixeNT63",
+  "pfl.prizeLong": "3aZkQNisyTLxWbQZCV6DzWzwPkNmvYKfTHJLQDtLcVQ1dphBXwxe3aZkRYfyBz6ABjF1qQWSu9BsaNeRShEDP1hn",
+  "pfl.prizeShort": "5Ek1DjzG1n8xEE8YoQVi8o8uhqgDdsmirv9po2KyVxbTYunvkREoBohMePuvf4XYRwMNqQZhmedxUjDvogBX89gZ",
+  "feed.crank0": "KwnUC3Q6W5BsikHCKkVsZMp7tCa7mZ9qg3aEm8RnAXwX56FKEPBRkyrrxYhvwiwjux6UWFc1Yaf8RgoVGMDXy7b",
+  "prize.open": "5NdgF8g4SUvLE9fJdrkD74gGeMmSCjCARejvM3csvVH1kfRP1Uphh7PZkGpj5MN666vfh2WQxtTJ2e2ix3Lk3BMr"
+ },
+ "feed": "V2VdRtqTqA8JezCC5AtW6GeTunBLigzpZBM7YEGYJ2x",
+ "market": "5gzStFxAVbZvYM5TEKzn1xcdEhTQZcz9PXgHVphnNJvT",
+ "adapterCfg": "9rAp6zkMZK3DthdyiVKsDZ8pS5ubZeGHwN4F8YTCqazP",
+ "funded": true,
+ "ammLp": "3SfQMxwnAcDC8b7u4zZpBVx6QYRQxY4UBwbuTuXn7aao",
+ "ctx": "EFQqAPQEjVdJv8rE85UgMjdCBCyfh2iorbajehPTQr5A",
+ "amm": {
+  "profile": "tight",
+  "maxInvQty": "471492",
+  "maxFillQty": "67356",
+  "capPctOfPosition": 50,
+  "lpCapital": "1388.400000",
+  "sharedCtxMarkets": 2
+ },
+ "prizeLong": "FGES3fcEwgDm2katUWCnH29xLXR79hoLAHHZpMD6kq8i",
+ "prizeShort": "AYBJFjUcuaAxwyNsmWC9NY3jVMa4DoE5ahSGcbZRAHDE",
+ "opened": {
+  "qty": "942984",
+  "leverage": 2
+ },
+ "takeover": "8TLQy85EhFHKBSTF1Pjxdvy4Emb8RfsxfQYLjmvhPuq6",
+ "sizing": {
+  "entry": "1472.346640",
+  "qty": "942984",
+  "notionalAtEntry": "1388.399323",
+  "liquidatableAtPct": 36.36,
+  "wholeLegTakeoverIm": "378.654362",
+  "takeoverCapital": "80.000000",
+  "takeoverCapitalPctOfIm": 21,
+  "sharedWith": "P"
+ },
+ "rowsFile": "/home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-devnet/06b4f17/proof/takeover/takeover-Q-rows.json",
+ "drive": {
+  "iterations": 1015,
+  "conservationOk": 1015,
+  "conservationBad": 0,
+  "sent": 1008,
+  "episodes": [
+   {
+    "fromPct": 36.3676,
+    "toPct": 36.504,
+    "slots": 9,
+    "seconds": 2.218,
+    "movedBps": 10
+   },
+   {
+    "fromPct": 39.4698,
+    "toPct": 39.9587,
+    "slots": 32,
+    "seconds": 7.762,
+    "movedBps": 35
+   },
+   {
+    "fromPct": 43.3,
+    "toPct": 43.7161,
+    "slots": 12,
+    "seconds": 2.855,
+    "movedBps": 29
+   }
+  ],
+  "events": [
+   "PHASE lag:40:270@400 done: +0.00% -> +30.50% in 270 s / 1136 slots = 2.69 bps per slot (11.29 bps/s, 6.77% per minute)",
+   "PHASE to:36.0@450 done: +30.50% -> +36.00% in 84 s / 354 slots = 1.19 bps per slot (5.02 bps/s, 3.01% per minute)",
+   "+36.37% mark $2007.803894 slot 530516242: victim BELOW MM (eq $188.994629 < MM $189.332695)",
+   "+36.50% mark $2009.812198 slot 530516251: VICTIM short 942984 -> 745853 (20.90% of the position taken; 79.1% left; eq $185.119850 vs MM $149.902446)",
+   "+36.50% mark $2009.812198 slot 530516251: TAKEOVER portfolio leg 0 -> 197131 (equity $80.000000)",
+   "+36.50% mark $2009.812198 slot 530516251: victim back ABOVE MM after 9 slots / 2.2 s (the mark moved 10 bps meanwhile; eq $185.119850 vs MM $149.902446)",
+   "+36.78% mark $2013.834837 slot 530516269: TAKEOVER portfolio leg 197131 -> 129775 (equity $79.283362)",
+   "+36.78% mark $2013.834837 slot 530516269: AMM leg flat 0 -> short 67356 (LP equity $1388.494930)",
+   "+36.85% mark $2014.841754 slot 530516273: TAKEOVER portfolio leg 129775 -> 62419 (equity $79.030647)",
+   "+36.85% mark $2014.841754 slot 530516273: AMM leg short 67356 -> short 134712 (LP equity $1388.522119)",
+   "+36.91% mark $2015.849174 slot 530516279: TAKEOVER portfolio leg 62419 -> 0 (equity $78.829420)",
+   "+36.91% mark $2015.849174 slot 530516279: AMM leg short 134712 -> short 197131 (LP equity $1388.499698)",
+   "+39.47% mark $2053.479971 slot 530516451: victim BELOW MM (eq $152.550104 < MM $153.159420)",
+   "+39.96% mark $2060.677937 slot 530516483: VICTIM short 745853 -> 562115 (19.48% of the position taken; 59.6% left; eq $145.478519 vs MM $115.833798)",
+   "+39.96% mark $2060.677937 slot 530516483: TAKEOVER portfolio leg 0 -> 183738 (equity $76.413494)",
+   "+39.96% mark $2060.677937 slot 530516483: victim back ABOVE MM after 32 slots / 7.8 s (the mark moved 35 bps meanwhile; eq $145.478519 vs MM $115.833798)",
+   "+40.17% mark $2063.770498 slot 530516499: TAKEOVER portfolio leg 183738 -> 116382 (equity $75.650987)",
+   "+40.17% mark $2063.770498 slot 530516499: AMM leg short 197131 -> short 264487 (LP equity $1370.869580)",
+   "+40.24% mark $2064.802383 slot 530516503: TAKEOVER portfolio leg 116382 -> 49026 (equity $75.336288)",
+   "+40.24% mark $2064.802383 slot 530516503: AMM leg short 264487 -> short 331843 (LP equity $1370.370833)",
+   "+40.31% mark $2065.834784 slot 530516507: TAKEOVER portfolio leg 49026 -> 0 (equity $75.133810)",
+   "+40.31% mark $2065.834784 slot 530516507: AMM leg short 331843 -> short 380869 (LP equity $1369.767028)",
+   "PHASE to:42.5@1100 done: +36.00% -> +42.50% in 104 s / 440 slots = 1.09 bps per slot (4.58 bps/s, 2.75% per minute)",
+   "+43.30% mark $2109.873477 slot 530516677: victim BELOW MM (eq $117.824963 < MM $118.599153)",
+   "+43.72% mark $2115.999581 slot 530516689: VICTIM short 562115 -> 386142 (18.66% of the position taken; 40.9% left; eq $112.594424 vs MM $81.707632)",
+   "+43.72% mark $2115.999581 slot 530516689: TAKEOVER portfolio leg 0 -> 175973 (equity $75.133810)",
+   "+43.72% mark $2115.999581 slot 530516689: victim back ABOVE MM after 12 slots / 2.9 s (the mark moved 29 bps meanwhile; eq $112.594424 vs MM $81.707632)",
+   "+44.38% mark $2125.753341 slot 530516708: TAKEOVER portfolio leg 175973 -> 108617 (equity $72.612190)",
+   "+44.38% mark $2125.753341 slot 530516708: AMM leg short 380869 -> short 448225 (LP equity $1325.414831)",
+   "+44.55% mark $2128.305200 slot 530516713: TAKEOVER portfolio leg 108617 -> 85350 (equity $72.123588)",
+   "+44.55% mark $2128.305200 slot 530516713: AMM leg short 448225 -> short 471492 (LP equity $1323.739227)",
+   "PHASE lag:40:20@400 done: +42.50% -> +45.39% in 20 s / 84 slots = 2.42 bps per slot (10.14 bps/s, 6.08% per minute)",
+   "PHASE hold:20 done: +45.39% -> +45.44% in 20 s / 84 slots = 0.04 bps per slot (0.15 bps/s, 0.09% per minute)",
+   "PHASE to:46.0@1100 done: +45.44% -> +46.00% in 9 s / 40 slots = 0.97 bps per slot (4.36 bps/s, 2.62% per minute)",
+   "PHASE hold:30 done: +46.00% -> +46.00% in 32 s / 134 slots = 0.00 bps per slot (0.00 bps/s, 0.00% per minute)"
+  ]
+ },
+ "phases": [
+  {
+   "phase": "lag:40:270@400",
+   "fromPct": 0,
+   "toPct": 30.5046,
+   "seconds": 270.16,
+   "slots": 1136,
+   "bpsPerSlot": 2.6852640845070423
+  },
+  {
+   "phase": "to:36.0@450",
+   "fromPct": 30.5046,
+   "toPct": 35.9999,
+   "seconds": 83.919,
+   "slots": 354,
+   "bpsPerSlot": 1.189494188533094
+  },
+  {
+   "phase": "to:42.5@1100",
+   "fromPct": 35.9999,
+   "toPct": 42.5,
+   "seconds": 104.253,
+   "slots": 440,
+   "bpsPerSlot": 1.0862474564653763
+  },
+  {
+   "phase": "lag:40:20@400",
+   "fromPct": 42.5,
+   "toPct": 45.3925,
+   "seconds": 20.021,
+   "slots": 84,
+   "bpsPerSlot": 2.4164578111946518
+  },
+  {
+   "phase": "hold:20",
+   "fromPct": 45.3925,
+   "toPct": 45.4361,
+   "seconds": 20.068,
+   "slots": 84,
+   "bpsPerSlot": 0.03569975198498397
+  },
+  {
+   "phase": "to:46.0@1100",
+   "fromPct": 45.4361,
+   "toPct": 45.9999,
+   "seconds": 8.882,
+   "slots": 40,
+   "bpsPerSlot": 0.9691541508607446
+  },
+  {
+   "phase": "hold:30",
+   "fromPct": 45.9999,
+   "toPct": 45.9999,
+   "seconds": 32.101,
+   "slots": 134,
+   "bpsPerSlot": 0
+  }
+ ]
+}

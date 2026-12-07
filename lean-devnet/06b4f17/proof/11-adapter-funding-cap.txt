@@ -1,0 +1,20 @@
+adapter funding at 06b4f17 — program Es8QBuTQPZuL9TaMMCaVApdznirsETNiKAQpwqc5FBpk adapter DL1w7Wp63kdH7btFuczaBfd27udNEGvqgCPpNFxr2t3y
+  CAP crank 0: dt 16 mark 47799690903 -> 47821283771 (d 21592868); K long 215928680000 K short -215928680000 == +/- dMark x 10000: true; the cap allowed a funding of up to 1062215 atoms per unit
+  CAP crank 1: dt 25 mark 47821283771 -> 47797373130 (d -23910641); K long -239106410000 K short 239106410000 == +/- dMark x 10000: true; the cap allowed a funding of up to 0 atoms per unit
+  CAP crank 2: dt 28 mark 47797373130 -> 47773474444 (d -23898686); K long -238986860000 K short 238986860000 == +/- dMark x 10000: true; the cap allowed a funding of up to 0 atoms per unit
+  CAP crank 3: dt 30 mark 47773474444 -> 47749587707 (d -23886737); K long -238867370000 K short 238867370000 == +/- dMark x 10000: true; the cap allowed a funding of up to 0 atoms per unit
+  CAP crank 4: dt 31 mark 47749587707 -> 47773462500 (d 23874793); K long 238747930000 K short -238747930000 == +/- dMark x 10000: true; the cap allowed a funding of up to 0 atoms per unit
+  CAP crank 5: dt 25 mark 47773462500 -> 47749575769 (d -23886731); K long -238867310000 K short 238867310000 == +/- dMark x 10000: true; the cap allowed a funding of up to 0 atoms per unit
+  CAP crank 6: dt 30 mark 47749575769 -> 47735598010 (d -13977759); K long -139777590000 K short 139777590000 == +/- dMark x 10000: true; the cap allowed a funding of up to 1989565 atoms per unit
+  CAP crank 7: dt 29 mark 47735598010 -> 47737532596 (d 1934586); K long 19345860000 K short -19345860000 == +/- dMark x 10000: true; the cap allowed a funding of up to 1922683 atoms per unit
+  CAP crank 8: dt 32 mark 47737532596 -> 47713663830 (d -23868766); K long -238687660000 K short 238687660000 == +/- dMark x 10000: true; the cap allowed a funding of up to 0 atoms per unit
+  CAP crank 9: dt 26 mark 47713663830 -> 47689806999 (d -23856831); K long -238568310000 K short 238568310000 == +/- dMark x 10000: true; the cap allowed a funding of up to 0 atoms per unit
+RESULT CAP: market BsJuDSYZGsgEeHjSLRJ59orrGLNWf9yfUczQMDiHcb2g fundingCfg 4294967296000 (cap 1000 bps / 8 h), oracleAuth = adapter PDA, adapter fundingBpsPerStep 0, oi 1000/1000: 10 cranks landed (10 moved the mark), K changed by the PRICE MOVE ALONE on 10 of them (3 had room for funding under the cap) -> the adapter passes NO funding
+  STEP probe 1: mark 47658109535 feed 47656858453: crank of the LOADED market simulates ix#1 104 oracleClamp; crank of the EMPTY twin simulates OK
+  STEP probe 2: mark 47658109535 feed 47656858453: crank of the LOADED market simulates ix#1 104 oracleClamp; crank of the EMPTY twin simulates OK
+  STEP probe 3: mark 47658109535 feed 47634125737: crank of the LOADED market simulates OK; crank of the EMPTY twin simulates OK
+  STEP probe 4: mark 47658109535 feed 47634125737: crank of the LOADED market simulates OK; crank of the EMPTY twin simulates OK
+  STEP probe 5: mark 47658109535 feed 47614971102: crank of the LOADED market simulates OK; crank of the EMPTY twin simulates OK
+  STEP probe 6: mark 47658109535 feed 47614971102: crank of the LOADED market simulates OK; crank of the EMPTY twin simulates OK
+RESULT STEP: market DwyRojfaokbJCGoiE3FBCzDcQgLVNKdKk2cQANMZGGZP fundingCfg 0, adapter fundingBpsPerStep 1, oi 1000: 2 of 6 cranks that had to move the mark simulate 104 oracleClamp (the feed may be too old for some: 300); the empty twin: 6 OK
+exit 0

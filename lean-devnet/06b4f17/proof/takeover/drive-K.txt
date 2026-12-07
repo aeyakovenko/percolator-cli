@@ -1,0 +1,97 @@
+15:14:11.125 PHASE to:36.0@450 from +0.00%
+15:14:22.177 +0.42% mark $47342.348039 (feed lead 3.0 bps) | victim 29450 eq $688.080238 / MM $139.423215 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 25 ok / 0 bad
+15:14:33.679 +0.92% mark $47579.593086 (feed lead 0.0 bps) | victim 29450 eq $681.093369 / MM $140.121902 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 50 ok / 0 bad
+15:14:45.183 +1.35% mark $47779.798894 (feed lead 0.0 bps) | victim 29450 eq $675.197308 / MM $140.711508 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 75 ok / 0 bad
+15:14:56.683 +1.90% mark $48038.445738 (feed lead 0.0 bps) | victim 29450 eq $667.580156 / MM $141.473223 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 100 ok / 0 bad
+15:15:08.184 +2.33% mark $48240.582310 (feed lead 0.0 bps) | victim 29450 eq $661.627230 / MM $142.068515 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 125 ok / 0 bad
+15:15:19.687 +2.76% mark $48443.569434 (feed lead 0.0 bps) | victim 29450 eq $655.649258 / MM $142.666312 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 150 ok / 0 bad
+15:15:31.189 +3.26% mark $48681.468739 (feed lead 0.0 bps) | victim 29450 eq $648.643120 / MM $143.366926 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 175 ok / 0 bad
+15:15:42.691 +3.76% mark $48915.641349 (feed lead 0.0 bps) | victim 29450 eq $641.746734 / MM $144.056564 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 200 ok / 0 bad
+15:15:55.310 +4.19% mark $49121.468992 (feed lead 0.0 bps) | victim 29450 eq $635.685108 / MM $144.662727 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 225 ok / 0 bad
+15:16:06.808 +4.76% mark $49387.378709 (feed lead 0.0 bps) | victim 29450 eq $627.854063 / MM $145.445831 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 250 ok / 0 bad
+15:16:18.310 +5.27% mark $49629.912924 (feed lead 0.0 bps) | victim 29450 eq $620.711427 / MM $146.160094 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 275 ok / 0 bad
+15:16:29.813 +5.77% mark $49863.665457 (feed lead 0.0 bps) | victim 29450 eq $613.827412 / MM $146.848495 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 300 ok / 0 bad
+15:16:41.311 +6.31% mark $50118.560354 (feed lead 0.0 bps) | victim 29450 eq $606.320756 / MM $147.599161 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 325 ok / 0 bad
+15:16:52.812 +6.68% mark $50294.238654 (feed lead 0.0 bps) | victim 29450 eq $601.147028 / MM $148.116533 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 350 ok / 0 bad
+15:17:04.316 +7.18% mark $50531.120103 (feed lead 0.0 bps) | victim 29450 eq $594.170866 / MM $148.814149 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 375 ok / 0 bad
+15:17:15.821 +7.64% mark $50743.745370 (feed lead 0.0 bps) | victim 29450 eq $587.909049 / MM $149.440331 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 400 ok / 0 bad
+15:17:27.326 +8.16% mark $50992.940504 (feed lead 0.0 bps) | victim 29450 eq $580.570251 / MM $150.174210 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 425 ok / 0 bad
+15:17:38.832 +8.76% mark $51274.103878 (feed lead 0.0 bps) | victim 29450 eq $572.289988 / MM $151.002236 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 450 ok / 0 bad
+15:17:50.333 +9.16% mark $51464.123417 (feed lead 3.0 bps) | victim 29450 eq $566.693910 / MM $151.561844 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 475 ok / 0 bad
+15:18:01.838 +9.63% mark $51685.838517 (feed lead 0.0 bps) | victim 29450 eq $560.164399 / MM $152.214795 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 500 ok / 0 bad
+15:18:13.345 +10.02% mark $51867.010525 (feed lead 0.0 bps) | victim 29450 eq $554.828881 / MM $152.748346 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 525 ok / 0 bad
+15:18:24.847 +10.40% mark $52048.817588 (feed lead 0.0 bps) | victim 29450 eq $549.474661 / MM $153.283768 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 550 ok / 0 bad
+15:18:36.355 +10.70% mark $52189.505629 (feed lead 0.0 bps) | victim 29450 eq $545.331397 / MM $153.698095 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 575 ok / 0 bad
+15:18:47.864 +11.15% mark $52398.629339 (feed lead 0.0 bps) | victim 29450 eq $539.172703 / MM $154.313964 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 600 ok / 0 bad
+15:18:59.370 +11.54% mark $52582.299860 (feed lead 0.0 bps) | victim 29450 eq $533.763604 / MM $154.854874 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 625 ok / 0 bad
+15:19:10.878 +11.97% mark $52787.722949 (feed lead 0.0 bps) | victim 29450 eq $527.713892 / MM $155.459845 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 650 ok / 0 bad
+15:19:22.376 +12.41% mark $52993.948563 (feed lead 0.0 bps) | victim 29450 eq $521.640545 / MM $156.067179 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 675 ok / 0 bad
+15:19:33.873 +12.94% mark $53243.545407 (feed lead 0.0 bps) | victim 29450 eq $514.289915 / MM $156.802242 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 700 ok / 0 bad
+15:19:45.375 +13.47% mark $53494.317832 (feed lead 0.0 bps) | victim 29450 eq $506.904663 / MM $157.540767 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 725 ok / 0 bad
+15:19:56.875 +13.97% mark $53730.155549 (feed lead 0.0 bps) | victim 29450 eq $499.959239 / MM $158.235309 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 750 ok / 0 bad
+15:20:08.378 +14.30% mark $53886.163327 (feed lead 3.0 bps) | victim 29450 eq $495.364808 / MM $158.694751 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 775 ok / 0 bad
+15:20:19.876 +14.76% mark $54102.085558 (feed lead 0.0 bps) | victim 29450 eq $489.005898 / MM $159.330642 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 800 ok / 0 bad
+15:20:31.377 +15.30% mark $54356.901631 (feed lead 0.0 bps) | victim 29450 eq $481.501564 / MM $160.081076 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 825 ok / 0 bad
+15:20:42.881 +15.68% mark $54536.526909 (feed lead 0.0 bps) | victim 29450 eq $476.211597 / MM $160.610072 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 850 ok / 0 bad
+15:20:54.396 +16.32% mark $54837.228804 (feed lead 0.0 bps) | victim 29450 eq $467.355924 / MM $161.495639 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 875 ok / 0 bad
+15:21:05.900 +16.75% mark $55040.453126 (feed lead 0.0 bps) | victim 29450 eq $461.370966 / MM $162.094135 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 900 ok / 0 bad
+15:21:17.400 +17.28% mark $55288.631102 (feed lead 0.0 bps) | victim 29450 eq $454.062123 / MM $162.825019 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 925 ok / 0 bad
+15:21:28.900 +17.84% mark $55554.594490 (feed lead 0.0 bps) | victim 29450 eq $446.229498 / MM $163.608281 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 950 ok / 0 bad
+15:21:40.404 +18.40% mark $55816.251752 (feed lead 0.0 bps) | victim 29450 eq $438.523690 / MM $164.378862 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 975 ok / 0 bad
+15:21:52.844 +18.81% mark $56011.901907 (feed lead 0.0 bps) | victim 29450 eq $432.761790 / MM $164.955052 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1000 ok / 0 bad
+15:22:04.338 +19.41% mark $56292.592383 (feed lead 0.0 bps) | victim 29450 eq $424.495452 / MM $165.781685 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1025 ok / 0 bad
+15:22:15.844 +19.88% mark $56518.157192 (feed lead 0.0 bps) | victim 29450 eq $417.852568 / MM $166.445973 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1050 ok / 0 bad
+15:22:27.349 +20.27% mark $56699.261329 (feed lead 0.0 bps) | victim 29450 eq $412.519050 / MM $166.979325 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1075 ok / 0 bad
+15:22:38.847 +20.53% mark $56824.093269 (feed lead 0.0 bps) | victim 29450 eq $408.842748 / MM $167.346955 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1100 ok / 0 bad
+15:22:50.348 +21.06% mark $57074.610800 (feed lead 3.0 bps) | victim 29450 eq $401.465004 / MM $168.084729 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1125 ok / 0 bad
+15:23:01.848 +21.54% mark $57297.583985 (feed lead 1.0 bps) | victim 29450 eq $394.898442 / MM $168.741385 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1150 ok / 0 bad
+15:23:13.348 +21.96% mark $57498.426586 (feed lead 0.0 bps) | victim 29450 eq $388.983626 / MM $169.332867 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1175 ok / 0 bad
+15:23:24.859 +22.54% mark $57769.239127 (feed lead 0.0 bps) | victim 29450 eq $381.008194 / MM $170.130410 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1200 ok / 0 bad
+15:23:36.365 +23.18% mark $58070.347836 (feed lead 0.0 bps) | victim 29450 eq $372.140541 / MM $171.017175 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1225 ok / 0 bad
+15:23:47.867 +23.48% mark $58215.668951 (feed lead 0.0 bps) | victim 29450 eq $367.860833 / MM $171.445146 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1250 ok / 0 bad
+15:23:59.366 +24.07% mark $58489.859642 (feed lead 0.0 bps) | victim 29450 eq $359.785914 / MM $172.252637 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1275 ok / 0 bad
+15:24:10.867 +24.46% mark $58677.281809 (feed lead 0.0 bps) | victim 29450 eq $354.266329 / MM $172.804595 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1300 ok / 0 bad
+15:24:22.367 +24.99% mark $58924.184563 (feed lead 0.0 bps) | victim 29450 eq $346.995041 / MM $173.531724 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1325 ok / 0 bad
+15:24:33.862 +25.38% mark $59107.081255 (feed lead 0.0 bps) | victim 29450 eq $341.608732 / MM $174.070355 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1350 ok / 0 bad
+15:24:45.359 +25.78% mark $59296.481219 (feed lead 0.0 bps) | victim 29450 eq $336.030901 / MM $174.628138 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1375 ok / 0 bad
+15:24:56.847 +26.24% mark $59516.231332 (feed lead 0.0 bps) | victim 29450 eq $329.559259 / MM $175.275302 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1400 ok / 0 bad
+15:25:08.338 +26.75% mark $59754.713284 (feed lead 0.0 bps) | victim 29450 eq $322.535963 / MM $175.977631 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1425 ok / 0 bad
+15:25:19.823 +27.41% mark $60066.170814 (feed lead 0.0 bps) | victim 29450 eq $313.363535 / MM $176.894874 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1450 ok / 0 bad
+15:25:31.319 +28.04% mark $60361.147021 (feed lead 0.0 bps) | victim 29450 eq $304.676481 / MM $177.763578 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1475 ok / 0 bad
+15:25:42.816 +28.61% mark $60633.313637 (feed lead 0.0 bps) | victim 29450 eq $296.661173 / MM $178.565109 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1500 ok / 0 bad
+15:25:54.312 +29.13% mark $60876.271746 (feed lead 0.0 bps) | victim 29450 eq $289.506055 / MM $179.280621 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1525 ok / 0 bad
+15:26:05.811 +29.70% mark $61144.653915 (feed lead 0.0 bps) | victim 29450 eq $281.602197 / MM $180.071006 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1550 ok / 0 bad
+15:26:17.312 +30.27% mark $61414.219286 (feed lead 3.0 bps) | victim 29450 eq $273.663495 / MM $180.864876 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1575 ok / 0 bad
+15:26:30.895 +30.73% mark $61629.489279 (feed lead 1.0 bps) | victim 29450 eq $267.323792 / MM $181.498846 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1600 ok / 0 bad
+15:26:42.398 +31.24% mark $61870.256992 (feed lead 0.0 bps) | victim 29450 eq $260.233179 / MM $182.207907 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1625 ok / 0 bad
+15:26:53.893 +31.89% mark $62180.305241 (feed lead 0.0 bps) | victim 29450 eq $251.102257 / MM $183.120999 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1650 ok / 0 bad
+15:27:05.385 +32.42% mark $62429.462155 (feed lead 0.0 bps) | victim 29450 eq $243.764584 / MM $183.854767 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1675 ok / 0 bad
+15:27:16.889 +32.91% mark $62660.807289 (feed lead 0.0 bps) | victim 29450 eq $236.951468 / MM $184.536078 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1700 ok / 0 bad
+15:27:28.391 +33.47% mark $62924.471956 (feed lead 0.0 bps) | victim 29450 eq $229.186542 / MM $185.312570 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1725 ok / 0 bad
+15:27:39.890 +34.03% mark $63189.227749 (feed lead 0.0 bps) | victim 29450 eq $221.389482 / MM $186.092276 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1750 ok / 0 bad
+15:27:51.394 +34.63% mark $63467.806930 (feed lead 0.0 bps) | victim 29450 eq $213.185323 / MM $186.912692 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1775 ok / 0 bad
+15:28:02.900 +35.10% mark $63690.261812 (feed lead -3.0 bps) | victim 29450 eq $206.634023 / MM $187.567822 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1800 ok / 0 bad
+15:28:14.402 +35.77% mark $64009.430586 (feed lead 0.0 bps) | victim 29450 eq $197.234501 / MM $188.507774 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1825 ok / 0 bad
+15:28:21.761 PHASE to:36.0@450 done: +0.00% -> +36.00% in 851 s / 3496 slots = 1.03 bps per slot (4.23 bps/s, 2.54% per minute)
+15:28:21.770 PHASE to:53.5@900 from +36.00%
+15:28:29.049 +36.27% mark $64244.134128 (feed lead 0.0 bps) | victim 29450 eq $190.322479 / MM $189.198976 | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1850 ok / 0 bad
+15:28:30.869 +36.41% mark $64308.394323 slot 530507233: victim BELOW MM (eq $188.430016 < MM $189.388222)
+15:28:51.798 +37.37% mark $64760.019023 (feed lead 0.0 bps) | victim 29450 eq $175.129668 / MM $190.718257 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1875 ok / 0 bad
+15:29:14.547 +38.15% mark $65130.114327 (feed lead 0.0 bps) | victim 29450 eq $164.230361 / MM $191.808187 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1900 ok / 0 bad
+15:29:37.301 +38.98% mark $65521.971448 (feed lead 0.0 bps) | victim 29450 eq $152.690169 / MM $192.962206 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1925 ok / 0 bad
+15:30:00.047 +39.96% mark $65982.118852 (feed lead 0.0 bps) | victim 29450 eq $139.138828 / MM $194.317341 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1950 ok / 0 bad
+15:30:22.796 +41.29% mark $66611.777714 (feed lead 0.0 bps) | victim 29450 eq $120.595375 / MM $196.171686 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 1975 ok / 0 bad
+15:30:45.548 +42.86% mark $67348.366940 (feed lead 0.0 bps) | victim 29450 eq $98.902822 / MM $198.340941 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 2000 ok / 0 bad
+15:31:08.298 +44.36% mark $68059.071795 (feed lead 0.0 bps) | victim 29450 eq $77.972564 / MM $200.433967 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 2025 ok / 0 bad
+15:31:31.049 +45.96% mark $68811.665116 (feed lead 0.0 bps) | victim 29450 eq $55.808691 / MM $202.650354 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 2050 ok / 0 bad
+15:31:53.796 +47.57% mark $69572.580571 (feed lead 0.0 bps) | victim 29450 eq $33.399730 / MM $204.891250 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 2075 ok / 0 bad
+15:32:16.549 +49.21% mark $70341.910189 (feed lead 0.0 bps) | victim 29450 eq $10.742973 / MM $207.156926 UNDER | takeover 0 eq $3.786518 | AMM 0 | buffer $694.200000 | conservation 2100 ok / 0 bad
+15:32:32.012 +50.25% mark $70835.907037 slot 530508278: VICTIM short 29450 -> 0 (100.00% of the position taken; 0.0% left; eq $0.000000 vs MM $0.000000)
+15:32:32.012 +50.25% mark $70835.907037 slot 530508278: BUFFER $694.200000 -> $691.437304, cumBadDebtPaid 0 -> 2762696
+15:32:32.013 +50.25% mark $70835.907037 slot 530508278: victim back ABOVE MM after 1045 slots / 241.1 s (the mark moved 1015 bps meanwhile; eq $0.000000 vs MM $0.000000)
+15:32:39.300 +50.78% mark $71084.204907 (feed lead 0.0 bps) | victim 0 eq $0.000000 / MM $0.000000 | takeover 0 eq $3.786518 | AMM 0 | buffer $691.437304 | conservation 2125 ok / 0 bad
+15:33:02.040 +52.30% mark $71798.433598 (feed lead 0.0 bps) | victim 0 eq $0.000000 / MM $0.000000 | takeover 0 eq $3.786518 | AMM 0 | buffer $691.437304 | conservation 2150 ok / 0 bad
+15:33:18.406 PHASE to:53.5@900 done: +36.00% -> +53.50% in 297 s / 1277 slots = 1.01 bps per slot (4.34 bps/s, 2.60% per minute)
+15:33:18.415 PHASE hold:40 from +53.50%
+15:33:42.492 +53.50% mark $72366.001974 (feed lead 0.0 bps) | victim 0 eq $0.000000 / MM $0.000000 | takeover 0 eq $3.786518 | AMM 0 | buffer $691.437304 | conservation 2175 ok / 0 bad
+15:33:58.543 PHASE hold:40 done: +53.50% -> +53.50% in 40 s / 171 slots = 0.00 bps per slot (0.00 bps/s, 0.00% per minute)

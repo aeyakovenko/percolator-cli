@@ -1,0 +1,12 @@
+adapter funding at 06b4f17 — program Es8QBuTQPZuL9TaMMCaVApdznirsETNiKAQpwqc5FBpk adapter DL1w7Wp63kdH7btFuczaBfd27udNEGvqgCPpNFxr2t3y
+RESULT CAP: market BsJuDSYZGsgEeHjSLRJ59orrGLNWf9yfUczQMDiHcb2g fundingCfg 4294967296000 (cap 1000 bps / 8 h), oracleAuth = adapter PDA, adapter fundingBpsPerStep 0, oi 1000/1000: 10 cranks landed (10 moved the mark), K changed by the PRICE MOVE ALONE on 10 of them (3 had room for funding under the cap) -> the adapter passes NO funding
+  STEP walk: gap 16.36 bps >= the full step: a real crank was sent (a full step leaves no clamp budget -> no funding)
+  STEP walk: gap 9.1 bps >= the full step: a real crank was sent (a full step leaves no clamp budget -> no funding)
+  STEP probe 1: mark 47610463341 feed 47590889801 (gap 4.11 bps, a PARTIAL step): crank of the LOADED market simulates ix#1 104 oracleClamp; crank of the EMPTY twin simulates OK
+  STEP probe 2: mark 47610463341 feed 47610232412 (gap 0.04 bps, a PARTIAL step): crank of the LOADED market simulates ix#1 104 oracleClamp; crank of the EMPTY twin simulates OK
+  STEP walk: gap 6.32 bps >= the full step: a real crank was sent (a full step leaves no clamp budget -> no funding)
+  STEP walk: gap 7.77 bps >= the full step: a real crank was sent (a full step leaves no clamp budget -> no funding)
+  STEP probe 3: mark 47562864781 feed 47549644342 (gap 2.77 bps, a PARTIAL step): crank of the LOADED market simulates ix#1 104 oracleClamp; crank of the EMPTY twin simulates OK
+  STEP probe 4: mark 47562864781 feed 47575464526 (gap 2.64 bps, a PARTIAL step): crank of the LOADED market simulates ix#1 104 oracleClamp; crank of the EMPTY twin simulates OK
+RESULT STEP: market DwyRojfaokbJCGoiE3FBCzDcQgLVNKdKk2cQANMZGGZP fundingCfg 0, adapter fundingBpsPerStep 1, oi 1000: 4 of 4 PARTIAL-step cranks simulate 104 oracleClamp (the adapter's own funding on a market without a cap); full-step cranks pass (no budget left, funding 0); the empty twin: 4 OK
+exit 0

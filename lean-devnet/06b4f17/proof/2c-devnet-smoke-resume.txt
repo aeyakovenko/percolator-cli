@@ -1,0 +1,475 @@
+v2 (06b4f17) devnet smoke — RUN — program 5dKRDsHtnCvCZtcjJ1Zhp5uf5o1Mczbhe2LPH54swocQ dex GHuFgxNL62bdsNCYR8rVRdGuDr3r35PgRZTPi9fbUWL5 manifest lean-devnet/06b4f17/manifest-v2-devnet-smoke.json
+
+[0 programs, dual-ABI read]
+  OK   percolator 5dKRDsHtnCvCZtcjJ1Zhp5uf5o1Mczbhe2LPH54swocQ: on-chain sha256 8526e42287f30d95… == 06b4f17 build
+  OK   oracle_adapter HrwvQzVirKxEUk2MAooHW1FNRoHuDhgETEbZ5vWr497N: on-chain sha256 aa40b29e832eca74… == 06b4f17 build
+  OK   reward_module 4CJdKQtWK7D7ZRHvcAdaFtvVvUKoV9vSbmWZArWQMc8r: on-chain sha256 7f067ab8dfc04e8c… == 06b4f17 build
+  OK   insurance_module RF7G6wxjg89DLMgA8hLwKi1oDpJ2pz1yA3ts1GQY5zf: on-chain sha256 f9114dfcbe44acd4… == 06b4f17 build
+  OK   oracle_amm_matcher 4636PfwvupsMwLoiya14gpyeHEh1soeKebVYXH6opNQ1: on-chain sha256 943a6756eb1386f7… == 06b4f17 build
+  OK   client OracleAmm revision table knows the v2 matcher (1ec11db)
+  OK   r4 mirror manifest manifest-r5-devnet.json: no abi stamp -> "r4"
+  OK   r4 mirror DEX ATuCu2GujuZU7dVpPTZVVVwtFCPVEpRmsYwEPzNSgc33 (208 B, abi r4): V == SPL == C + I + R + S + F @slot 530510227 V=$4862.108290 SPL=$4862.108290 C=$3462.260111 I=$1392.840460 R=$6.748609 S=$0.067075 Rew=$0.192035
+  OK   r4 mirror BTC market (416 B): dex / oracleAuth == manifest, no insuranceAuth field, maxFrontBps 10000, insurance $100.031017 (100000000 core shares); adapter cfg 352 B bound to it
+  OK   r4 mirror ETH market (416 B): dex / oracleAuth == manifest, no insuranceAuth field, maxFrontBps 10000, insurance $100.031492 (100000000 core shares); adapter cfg 352 B bound to it
+  OK   r4 mirror OracleAmm ctx (1,744 B, b8208ca) parsed
+  OK   v2 DEX GHuFgxNL62bdsNCYR8rVRdGuDr3r35PgRZTPi9fbUWL5 (136 B, abi v2, totalBuffer $10.000000) parsed in the same process
+  OK   v2 BTC market (464 B): buffer $5.000000 @400, bufferAuth A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK @408 (the deploy's BUFFER_USD / BUFFER_AUTH), counters 0/0/0; insuranceAuth 8N4fSNpi5STgFhMrCQuohUmGyZPS7Enar4Nip49ZfHcd @368 == its InsuranceModule pool PDA (cooldown 0 slots, totalShares 20000000, our receipt 19999000 shares), maxFrontBps 5000, insurance $20.000000
+  OK   v2 ETH market (464 B): buffer $5.000000 @400, bufferAuth A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK @408 (the deploy's BUFFER_USD / BUFFER_AUTH), counters 0/0/0; insuranceAuth 5nUS9WLM7hSjagtiaXuhhLDhCxvarFYarCv6xaQs5PJA @368 == its InsuranceModule pool PDA (cooldown 0 slots, totalShares 20000000, our receipt 19999000 shares), maxFrontBps 5000, insurance $20.000000
+  OK   start: BTC I $20.000000 F $0.000000 B $5.000000 | ETH I $20.000000 F $0.000000 B $5.000000 | V == SPL == C + I + R + F + B @slot 530510227 V=$549.424135 SPL=$549.424135 C=$462.297140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.290060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[1 real-Pyth cranks through the v2 adapter]
+  OK   BTC: adapter crank moved lastOracleSlot 530509988 -> 530510236, mark $46874.309420 (Pyth $47920.635980) [clamped]
+  OK   ETH: adapter crank moved lastOracleSlot 530509996 -> 530510245, mark $1456.774804 (Pyth $1479.517086) [clamped]
+
+[2 CROSS on the Pyth markets: BTC through the AMM (fee -> reward pot), ETH bilateral, one portfolio]
+  OK   after the AMM + bilateral trades: BTC I $20.000000 F $0.000000 B $5.000000 | ETH I $20.000000 F $0.000000 B $5.000000 | V == SPL == C + I + R + F + B @slot 530510245 V=$549.424135 SPL=$549.424135 C=$462.297140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.290060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[3 InsuranceModule on the BTC market WITH open interest: a second LP, the pool cooldown, who may withdraw]
+  OK   after the insurance-module round trip: BTC I $20.000000 F $0.000000 B $5.000000 | ETH I $20.000000 F $0.000000 B $5.000000 | V == SPL == C + I + R + F + B @slot 530510245 V=$549.424135 SPL=$549.424135 C=$462.297140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.290060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[4 removed ops -> 123, CreateMarket parameter checks -> 103, a market without insuranceAuth]
+  OK   core 1 UpdateCreateFee: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   core 3 UpdateMarketAuth: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   core 18 TombstoneMarket (removed at 06b4f17): simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   core 20 SweepSurplus: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   adapter 2 InitEwma: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   oracleAmm 1 UpdateOracleAmm: simulates ix#1 123 invalidInstruction (removed on v2)
+  OK   CreateMarket (155 B form): minMm 0 simulates ix#2 103 invalidParams; zero rewardRecipient with tradeFeeBps 2 simulates ix#2 103 invalidParams; maxFrontBps 10001 simulates ix#2 103 invalidParams; the valid 155 B form simulates OK; the 123 B form (no insuranceAuth) simulates OK
+  OK   client builder createMarketV2 refuses minMm 0, maxFrontBps 10001 and a missing rewardRecipient before anything is sent
+
+[6 S1(a): solvent under-margined leg — mode 0 rejected (103), mode-1 takeover by the liquidator keeper]
+  OK   after the takeover: V == SPL == C + I + R + F + B @slot 530510249 V=$549.424135 SPL=$549.424135 C=$462.297140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.290060 B=$10.000000
+
+[7 FRONTING on FRT (maxFrontBps 5000, insuranceAuth = InsuranceModule pool, LP1 $12 + LP2 $8): front / LP leaves while fronted / repay | bankrupt loser -> unpaid front shared by the LPs | PIN REGRESSION]
+  OK   FRT market 74TEq2cow5afGyGUrcnyVgr1wzV5P3eB59MJo4dRjKue: 464 B, maxFrontBps 5000, insuranceAuth = pool PDA 4sseBVWLYAZ4Dj3sAveyQRUmtjQaQnFxUTRHXe3QqTSc (152 B, owned by the module, created by InitPool in the market's transaction, cooldown 0); insurance $0.848210, insFronted $0.000000, totalShares 1000 (LP1 0, LP2 0, dead 1000)
+  OK   FRT start: FRT I $0.848210 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530510249 V=$549.424135 SPL=$549.424135 C=$462.297140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.290060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[8 CROSS + FRONTING on XA / XB (operator oracles, maxFrontBps 10000, insuranceAuth = InsuranceModule pools, LP1 $20 each)]
+
+[5 InsuranceModule InitPool probes: a market whose pool is NOT created in its own transaction (PM) | wallet-path regression (WAL)]
+  OK   PM market 7pCN5Vu2QzRaVmRWG6VV1DXWTnzRzPtkXKxZVDHr8jtu: insuranceAuth = pool PDA HZuujkPAA4wbLnUMHnBVUNwzZ973SdmbcBNaAshWehBi = PDA(["ins_pool", market], insurance_module RF7G6wxjg89DLMgA8hLwKi1oDpJ2pz1yA3ts1GQY5zf); created WITHOUT InitPool
+  OK   5 InitPool probes: PM I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530510249 V=$549.424135 SPL=$549.424135 C=$462.297140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.290060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[9 RESOLVE: FRT (buffer ran out) and XB (no buffer), both wound down by their bankruptcy -> ResolveMarket zeroes insFronted (the write-off)]
+
+[10 FCP: ONE long of 3.0 (the 1ec11db deadlock scenario) — buffer $2.000000 (bufferAuth none) covers the bankruptcy, the market stays ACTIVE with the 3:1 ADL; B1; stale-oracle wind-down by a stranger, emptied with single-leg Op 13]
+  OK   FCP.long0: no leg, no pending PnL, no locked margin; capital $92.940000
+    tx FCP.long0.withdraw-all: 3gc6S6g6b5FMF9Xid2XcbTAKSJKmSKL8JT5ncGE9qq4nXWQj9iWWabSfAAnT3xGYrfef9CRn46EHHiEr4xbTnUJu
+  OK   FCP.short1: no leg, no pending PnL, no locked margin; capital $18.980000
+    tx FCP.short1.withdraw-all: 2WaMaZCkqPxkAMKqMwqSdT5dJNCPVubYNLEn3iDZae7gR2R9RQ3T5KQWhWe9BTXZdUAquP3gK7vzrMTm6aqU4q7C
+  OK   FCP.short2: no leg, no pending PnL, no locked margin; capital $0.000000
+  OK   FCP ALL FUNDS WITHDRAWN: traders in $111.000000, out $111.920000 [long0 $92.940000, short1 $18.980000, short2 $0.000000] — $0.920000 MORE than they put in: the buffer's $1.040000 bad-debt payment minus the trade fees; buffer in $2.000000, back to its authority $0.000000; everything in - everything out == reward pot 1080000 atoms (recipient: the creator) + liquidation fee 0 + dust 0; nothing is locked in the market
+  OK   10 FCP all withdrawn: FCP I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530510269 V=$437.504135 SPL=$437.504135 C=$350.377140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.290060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[10 FCS: split long 2.0 + 1.0, emptied by the production keeper — buffer $2.000000 (bufferAuth wallet) covers the bankruptcy, the market stays ACTIVE with the 3:1 ADL; B1; stale-oracle wind-down by a stranger, emptied with single-leg Op 13]
+    tx FCS.market: 3MzrpoKbMHepBzLsxLM2FDwhHPNi51wtuB2bprjGyfW81wqctLxmYu1arhXj2itrDth2JftBwvJKXgr5gWHx7r5V
+    tx pfl.FCS.long0: 4BEhFHmD8Y844rAsDqGWW6FsTjKkErc8Mid4g8564J9vWkwLdSageptyexjhmErZqrNyRDsiTLoswKEK9f1TRjAy
+    tx pfl.FCS.long1: 2uY1hsgEoqy71DzPoyEUqY6UjCEFvAtGH8aM7AAc3QkS7T76f3XqSWBWbYeZhVR9XbRTq157Qmzb6Xi87oK76u4d
+    tx pfl.FCS.short1: 2R4JFYEYb8yVcas9yL6PmusLxe2rFbJAcQK9Lsmq8XLCvnwUMtUq222KGn7xYJxcvDQZF6GeeuEKNn1MgkztkDsw
+    tx pfl.FCS.short2: 4toTMPv46oBxs2ucRpb5Jo3q8WzbEA8w1Fpn8U2g8RH6929XZnwTuQKMauwWXsd6eEVhnAgeoVDjBamAWzm7Wxcu
+    tx FCS.open-1: 4f5coZr69gUquCMKbbz8ymqdZ6EZgAFeZW4xFhQqwfP18xMyk9VpKAvD6tYKSAGtSctHK476qra6F4EvyucxmMPJ
+    tx FCS.open-2: 4AZVRFtsT7Fh5Vg7pPo5fLWAwPynFyKmVR2DLGjPSgzdD7gaipX4q74uuXEsvbSpCykC5bomGzjP7punAXmykC4V
+    tx FCS.open-3: 5pxFrby8Zc6aHPRcWTCXPHdio3nkNuEPr3MXL159FTr4yyAv1EwpLkTF3L57727oHoJy7ykaLnMd6LJfCaqyzxYb
+  OK   FCS opened: longs 2000000 + 1000000 against short1 1,000,000 + short2 2,000,000 (oi 3000000/3000000 raw 3000000/3000000), fees in the reward pot 120000 atoms
+  OK   B1 baseline FCS: StartWindDown by a non-creator on the healthy market (fresh oracle) simulates ix#1 105 oracleNotStale
+  OK   10 FCS opened: FCS I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530510377 V=$558.504135 SPL=$558.504135 C=$471.257140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.410060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx FCS.deposit-buffer: 5AUSPG4Cz3Z9xmBd7g4e7uwoMcXe7qW4nVUQZto3TFdJLv8Xkh9D63vXdVXes2v8Mx7EuqBcdBmZjoVWn6899jQ5
+  OK   FCS buffer: op 24 DepositBuffer $2.000000 by the creator -> Market.buffer $2.000000; bufferAuth A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   10 FCS buffer funded: FCS I $0.000000 F $0.000000 B $2.000000 | V == SPL == C + I + R + F + B @slot 530510395 V=$560.504135 SPL=$560.504135 C=$471.257140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.410060 B=$12.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx FCS.liquidate-bankrupt-short2: 5ehoXDHDP9vGM5efX36GC84rKpuxCZLTMsc2MyEA3ziiGhqkVHTkEpQtEGVXZiS3fucgMi2qXcfDayTm7Dw7wvqb
+  OK   FCS at $111.000000: short2 (2.0) bankrupt by $1.040000 -> Liquidate mode 0: the BUFFER pays the bad debt (buffer $2.000000 -> $0.960000, cumBadDebtPaid $1.040000), the pot received the leg's WHOLE loss $22.000000; the market stays Active; ADL as before: oi 1000000/1000000 raw 3000000/1000000, adlLong 333333333 (client predicted 333333333) — the regression pre-state (haircut ratio 3, not exact in the 1e9 index)
+  OK   10 FCS haircut: FCS I $0.000000 F $0.000000 B $0.960000 | V == SPL == C + I + R + F + B @slot 530510581 V=$560.504135 SPL=$560.504135 C=$450.297140 I=$70.736935 R=$27.100000 S=$0.000000 Rew=$1.410060 B=$10.960000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   B1 FIXED FCS: after ONE bankruptcy (bad debt $1.040000, paid by the buffer) StartWindDown by a non-creator with an oracle 6 slots old (maxStaleness 150) simulates ix#1 105 oracleNotStale — d5d3ee7: it succeeded. The market is Active with 3 open legs; a new open (0.1 long0 / short1) simulates OK (d5d3ee7: 115 while the deficit was latched)
+    waiting 145 slots (FCS operator oracle going stale (maxStaleness 150))
+    tx FCS.start-wind-down-stale (signed by the stranger G6HkGYLd… only): 5JBd6vYuZ2TfPtuArw7r48wsTUAzbVhnx3SeHz3KGzEGvgjZiwscoMaWs83DrvfKizhgtYrFe1kVzDAySYaEz3ct
+  OK   FCS wound down by a non-creator (G6HkGYLd…) through the STALE-ORACLE path only (oracle 175 slots old > maxStaleness 150): status WINDDOWN (windDownSlot / exitWindow read 0 / 0: not written at 06b4f17); the mark is frozen at $111.000000 (UpdateOracle by the oracle authority simulates ix#1 101 invalidStatus); RefreshLeg simulates OK; buffer $0.960000 untouched
+  OK   FCS probes: legs 3000000/1000000 == market rawBasis 3000000/1000000; op 13 on the ACTIVE market (before the wind-down): long0 118, long1 118, short1 118 (nonzeroOi: a leg on a side with open interest, the dust leg included, cannot be removed while ACTIVE); op 13 at slot 530510760, right after StartWindDown: OK (no exit window); op 15 ForceClosePair (raw bytes): ix#1 123 invalidInstruction
+    client plan for the keeper: 3 open leg(s) to close with op 13; order short1 (PnL -$11.000000) -> long1 (PnL $11.000000) -> long0 (PnL $22.000000); predicted equity long0 $44.960000 -> $66.960000, long1 $24.980000 -> $35.980000, short1 $29.980000 -> $18.980000
+    keeper| 2026-12-07T15:42:19.379Z liquidator LIVE on devnet: program 5dKRDsHtnCvCZtcjJ1Zhp5uf5o1Mczbhe2LPH54swocQ dex GHuFgxNL62bdsNCYR8rVRdGuDr3r35PgRZTPi9fbUWL5 markets FCS=4SEQVYkFUdkjn3wWHvZmNzLnW3KyRpzoU38pYELEZaJo
+    keeper| 2026-12-07T15:42:19.380Z policy: solvent=above-dust dust<$1.000000 nearBankruptSteps=2 abi=v2 mode=1 (takeover into 2XBuJtzPM5zV5HCMHfzHJcWN8MXXEWAaa5yQcZiksm86 / BcZ3KHMPwEM9fK9xoEpF8bpzVJfKotzPCLsURgdHKPg7) for solvent legs, 0 for bankrupt refresh loss>=$1000000.000000 firewall>=2500 bps of posPnl+lockedMm repay loss>=$0.010000 repayCooldown=750 slots | budget 0.10000 SOL/day (reserve 0.5 for liquidations, hard cap
+    keeper| 2026-12-07T15:42:20.697Z ALARM FCS is in WINDDOWN (mark frozen at $111.000000, buffer $0.960000, oi 1000000/1000000 raw 3000000/1000000): 3 open leg(s) to close with op 13
+    keeper| 2026-12-07T15:42:21.912Z WIND-DOWN CLOSE FCS short 1000000 of GjPixp6oBWFtpNWghYY1Nd6RnY2gfS2oNNB82bMaHNbx (unsettled PnL -$11.000000) | predicted: side oi -1000000 -> oi 1000000/0 raw 3000000/0, portfolio equity $29.980000 -> $18.980000, bad debt $0.000000 (buffer pays $0.000000), pending PnL $0.000000 | tx fee 5000 lamports | 3e2mS3KCdLSXSPc2FuBfH8RK6iTQyNTpBAyX4i8vhtQxFhVPcQJWwf1X9g8MEHVXoH7r7F9zaeSJ6LihWoNSVU1p
+    keeper| 2026-12-07T15:42:23.010Z WIND-DOWN CLOSE FCS long 1000000 of DDGksKXDbUM2yXEGatgnrV5copTa6tmyYWiU8wdDDGzh (unsettled PnL $11.000000) | predicted: side oi -333333 -> oi 666667/0 raw 2000000/0, portfolio equity $24.980000 -> $24.980000, bad debt $0.000000 (buffer pays $0.000000), pending PnL $11.000000 | tx fee 5000 lamports | 2pdatv5nZBdFq1uEyVb8VXBxi7ugALHzaFJTQvsheVtnyS1VAZKdx9ub7uMgppf7GR91uqM5PafCkdAHfirMzyAG
+    keeper| 2026-12-07T15:42:24.228Z WIND-DOWN CLOSE FCS long 2000000 of A1rRoxdF3nPJK1RPS2BKqTyPMwxfD9wAzyvG895vJA3w (unsettled PnL $22.000000) | predicted: side oi -666667 -> oi 0/0 raw 0/0, portfolio equity $44.960000 -> $44.960000, bad debt $0.000000 (buffer pays $0.000000), pending PnL $22.000000 | tx fee 5000 lamports | rkG9fkJRAKAB5chbaC4TaNwPRPUfYkwg37rbTEbGnytfQuiEGQotFX8JLmBQyQu4rRySwbvXJ4hRCwbgvnUXcNR
+    keeper| 2026-12-07T15:42:25.841Z ALARM FCS is in WINDDOWN (mark frozen at $111.000000, buffer $0.960000, oi 0/0 raw 0/0): empty: ResolveMarket, then ClaimResolved for 2 flat leg(s) with pending PnL $-atoms 33000000 (paid at min(R_m 33000000, P+ 33000000) / P+)
+    keeper| 2026-12-07T15:42:27.047Z WIND-DOWN RESOLVE FCS | predicted: status RESOLVED, unpaid front $0.000000 written off, pending PnL $33.000000 claimable at 33000000 / 33000000 (2 known slot(s): ClaimResolved follows) | tx fee 5000 lamports | 4KXpdRA33opdTwVELstWN3TNBTqu9w4i3adWeaQmvUXPegoQanbjtLknGE6mQFdeTdxwhXPasWvTHuC25wJKPRJQ
+    keeper| 2026-12-07T15:42:29.842Z WIND-DOWN CLAIM FCS pending PnL $22.000000 of A1rRoxdF3nPJK1RPS2BKqTyPMwxfD9wAzyvG895vJA3w | predicted: paid $22.000000 (resolved ratio 33000000 / 33000000), slot freed | tx fee 5000 lamports | 9FQTqoFyqTe972ifP3Gyd2QBFRngaygPY8W36dE1AkinxJH9sxezeKLyaLVZLi4CqmLY2bTGL7JiMB1LmdsPSNj
+    keeper| 2026-12-07T15:42:31.049Z WIND-DOWN CLAIM FCS pending PnL $11.000000 of DDGksKXDbUM2yXEGatgnrV5copTa6tmyYWiU8wdDDGzh | predicted: paid $11.000000 (resolved ratio 33000000 / 33000000), slot freed | tx fee 5000 lamports | 2B8is4rf9Zq1VT4Qwb87b4AsXWpay3fVY3eVnoRwNcaGhznC42h9rLcfXUcwVYsaRrMMFRxJFtWod7QHLxn8bEEV
+    keeper| 2026-12-07T15:42:32.638Z stats: 1 ticks (0 failed) | portfolios scanned 3 (3 open legs) | at-risk 0 (skipped by policy 0, blocked 0) | refreshes 1 legs in 1 txs (0 failed, insFronted repaid $0.000000) | liquidations 0 (0 failed) | slices 0 (at-risk legs out of reach right now: 0), unload fills 0 (0 units, 0 failed), held legs 1 | wind-down txs 6 | fees earned $0.000000 | SOL spent 0.000035 (balance 0.19745) | deferre
+  OK   FCS emptied, paid and RESOLVED by the production keeper in one tick (exit 0): 3 Op 13 closes (== the 3 open legs, order short1 -> long1 -> long0), 1 ResolveMarket (predicted ratio 33000000 / 33000000), 2 ClaimResolved; equity long0 $44.960000 -> $66.960000, long1 $24.980000 -> $35.980000, short1 $29.980000 -> $18.980000 == predicted; oi 0/0 raw 0/0, R_m 0 atoms, P+ 0
+  OK   10 FCS keeper wind-down: FCS I $0.000000 F $0.000000 B $0.960000 | V == SPL == C + I + R + F + B @slot 530510832 V=$560.504135 SPL=$560.504135 C=$472.297140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.410060 B=$10.960000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   FCS: the winners were paid $33.000000 of their $33.000000 gain (3.0 x $11.000000) — IN FULL: the buffer paid the bankrupt short's $1.040000 (d5d3ee7, no buffer: $31.96 of $33.00)
+    tx FCS.withdraw-buffer: 3x9aDaerwkrwDNpJRPUrCFtEYury3xTYWT3bMvcSBeyRBUvV5QC76YjSx52w4EE6saYZFQAv3QrSjKbJXY6nnD83
+  OK   FCS leftover buffer $0.960000 (bufferAuth = the creator) stayed in Market.buffer through ResolveMarket: op 25 by a stranger simulates ix#1 102 unauthorized, $0.960001 simulates ix#1 108 insufficientFunds, op 24 on the RESOLVED market simulates ix#1 101 invalidStatus; bufferAuth withdrew $0.960000
+  OK   10 FCS buffer out: FCS I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530510841 V=$559.544135 SPL=$559.544135 C=$472.297140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.410060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   FCS.long0: no leg, no pending PnL, no locked margin; capital $66.960000
+    tx FCS.long0.withdraw-all: 3pyZQey1XgcEk1pbNyPL7Nya6SrtD8vgezp3EKo2PuYBWQbze8SHutokdoVC6TVUnmBpw6gs1rbsAUcyd8V1g8tf
+  OK   FCS.long1: no leg, no pending PnL, no locked margin; capital $35.980000
+    tx FCS.long1.withdraw-all: 4DLsW9bUkCmE2gCRAgZYaFFJKwiGtqSv8NZPyAwD8AwtGULxqVpHMUeaXwTZRKfig1vdYyhjS44fK1KFDHqW4ZUd
+  OK   FCS.short1: no leg, no pending PnL, no locked margin; capital $18.980000
+    tx FCS.short1.withdraw-all: 55SKxGi2QzSycr7RQBZFw9gYi8BX9MmAz52Jfur5PuhpSZrpeKTBgPADyvSQPnrH7MpUK14e2EUnCdT1RurCtkWe
+  OK   FCS.short2: no leg, no pending PnL, no locked margin; capital $0.000000
+  OK   FCS ALL FUNDS WITHDRAWN: traders in $121.000000, out $121.920000 [long0 $66.960000, long1 $35.980000, short1 $18.980000, short2 $0.000000] — $0.920000 MORE than they put in: the buffer's $1.040000 bad-debt payment minus the trade fees; buffer in $2.000000, back to its authority $0.960000; everything in - everything out == reward pot 120000 atoms (recipient: the creator) + liquidation fee 0 + dust 0; nothing is locked in the market
+  OK   10 FCS all withdrawn: FCS I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530510871 V=$437.624135 SPL=$437.624135 C=$350.377140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.410060 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[10 FCD: a dust long leg (raw 2) next to 2,999,998, the dust leg closed last on its side — buffer $2.000000 (bufferAuth wallet) covers the bankruptcy, the market stays ACTIVE with the 3:1 ADL; B1; stale-oracle wind-down by a stranger, emptied with single-leg Op 13]
+    tx FCD.market: 37Se4eFPDpmEnzCtJy6yU8c45puJWt6eqVbiDUyBfqzDqbWDM7xs72NToqXfnzRn6z4jFufHuXZR5XgUGppxdmvf
+    tx pfl.FCD.long0: x257Vs3A9gP37P4xTr9X8aYFcfqj13GP2umnGCSRokHmGQYYBDUuvxsknqdwcKnapwDXjA1tfpqRcMhU2whtMnH
+    tx pfl.FCD.long1: 4VR8SdHYw2vsuqgKGLZrXtuEcEdfXv3PMxMr561RFrbLV6kCnu13pKuEfvu2qCFHs9r4HDBjBWpbcSG1aCNevHuA
+    tx pfl.FCD.short1: Re8bhue2AqmZuHFALLZN1mmgYDSo2DGkLzCehZ9id57fk26hXfhaVvUD6tTFq9VyBPfv2DqJFFvTWKSjiyA3sbo
+    tx pfl.FCD.short2: 2pBrrHt1atbUMrVpi7uAptP6KBNvzav4xhjgeJHCShUFPdVzmN4Nne9XpuCUeeMCYuF7p31qrCnpZEQHfNqvVGXx
+    tx FCD.open-1: 5xxiGcRu2wmVBfezgBvGXjLAU3q7teFqhELcyLPNanqMB8ia6pzZSsAJmmQRJgzuWzXSdeUkcbbHTAB6nnGwZgh1
+    tx FCD.open-2: 56v2z2NfhHoeDi9AQqEkvUoZ8hY2k31xNcn9vjpAZqF3AE7vNezBmgfuUw1ZPAr4CouQUv4Naah6G224Lux83D47
+    tx FCD.open-3: 5ywNdEZVkqZXURF9BVZv2PqJsdFYJUVf2cH6MaZBVXiQbV6XrEcc3bAeKXjL1iNnuwDRq12WRSGrZ41JtcAfMaY4
+  OK   FCD opened: longs 2999998 + 2 against short1 1,000,000 + short2 2,000,000 (oi 3000000/3000000 raw 3000000/3000000), fees in the reward pot 120002 atoms
+  OK   B1 baseline FCD: StartWindDown by a non-creator on the healthy market (fresh oracle) simulates ix#1 105 oracleNotStale
+  OK   10 FCD opened: FCD I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530510983 V=$553.624135 SPL=$553.624135 C=$466.257138 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.530062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx FCD.deposit-buffer: 2GzeAEdFFcDepvkudU25pXpmoBDMAyEsjnQuWTp9otcpbJMXbfjvVp8ufV38ki3SBiHvsV3SUa7YsNNC2L26E1bY
+  OK   FCD buffer: op 24 DepositBuffer $2.000000 by the creator -> Market.buffer $2.000000; bufferAuth A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   10 FCD buffer funded: FCD I $0.000000 F $0.000000 B $2.000000 | V == SPL == C + I + R + F + B @slot 530511001 V=$555.624135 SPL=$555.624135 C=$466.257138 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.530062 B=$12.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx FCD.liquidate-bankrupt-short2: 5HXUBE8rPaBVGCGU52xLC17nQKrVYLhXvaoAu9GsnMnCJcHMxbhZCc6p39TGT6ZjLnPFibBg51SDki2HkQjQR16t
+  OK   FCD at $111.000000: short2 (2.0) bankrupt by $1.040001 -> Liquidate mode 0: the BUFFER pays the bad debt (buffer $2.000000 -> $0.959999, cumBadDebtPaid $1.040001), the pot received the leg's WHOLE loss $22.000000; the market stays Active; ADL as before: oi 1000000/1000000 raw 3000000/1000000, adlLong 333333333 (client predicted 333333333) — the regression pre-state (haircut ratio 3, not exact in the 1e9 index)
+  OK   10 FCD haircut: FCD I $0.000000 F $0.000000 B $0.959999 | V == SPL == C + I + R + F + B @slot 530511193 V=$555.624135 SPL=$555.624135 C=$445.297139 I=$70.736935 R=$27.100000 S=$0.000000 Rew=$1.530062 B=$10.959999 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   B1 FIXED FCD: after ONE bankruptcy (bad debt $1.040001, paid by the buffer) StartWindDown by a non-creator with an oracle 5 slots old (maxStaleness 150) simulates ix#1 105 oracleNotStale — d5d3ee7: it succeeded. The market is Active with 3 open legs; a new open (0.1 long0 / short1) simulates OK (d5d3ee7: 115 while the deficit was latched)
+    waiting 146 slots (FCD operator oracle going stale (maxStaleness 150))
+    tx FCD.start-wind-down-stale (signed by the stranger G6HkGYLd… only): 4GL3BmaDfmQiBcmPRxXs5d87Ui7hfuxCd7XfTphjCWvhcJf2MjoWuohHuSkjKnP7F8rL77o7d2AwXGpgSvPnLMkn
+  OK   FCD wound down by a non-creator (G6HkGYLd…) through the STALE-ORACLE path only (oracle 175 slots old > maxStaleness 150): status WINDDOWN (windDownSlot / exitWindow read 0 / 0: not written at 06b4f17); the mark is frozen at $111.000000 (UpdateOracle by the oracle authority simulates ix#1 101 invalidStatus); RefreshLeg simulates OK; buffer $0.959999 untouched
+  OK   FCD probes: legs 3000000/1000000 == market rawBasis 3000000/1000000; op 13 on the ACTIVE market (before the wind-down): long0 118, long1 118, short1 118 (nonzeroOi: a leg on a side with open interest, the dust leg included, cannot be removed while ACTIVE); op 13 at slot 530511373, right after StartWindDown: OK (no exit window); op 15 ForceClosePair (raw bytes): ix#1 123 invalidInstruction
+    client plan (single-leg kernel), order long0 -> long1 -> short1: Op13(long0 raw 2999998) closes oi 999999 -> Op13(long1 raw 2) closes oi 1 -> Op13(short1 raw 1000000) closes oi 1000000 -> EMPTY
+    tx FCD.wd-1-op13-long0 (signed by the stranger G6HkGYLd… only): 3RZNFdCS4BDZc1P56nQGqLZgdmRrVi74iUyURY5JTZ7trXYAbHtcg3pRGtJ7ssZXFhpFZHW9UySqQ3q8xGaDXZn3
+  OK   FCD.wd-1-op13-long0 Op 13 on FCD.long0 (long raw 2999998): oi 1000000/1000000 raw 3000000/1000000 -> oi 1/1000000 raw 2/1000000 (side oi -999999), adl 500000000/1000000000, active legs 3 -> 2; settled gain $32.999978, paid now $0.000000, pending PnL $32.999978; portfolio capital $41.940012 -> $59.940000, locked $17.999988 -> $0.000000; R_m $22.000000 -> $22.000000, P+ $32.999978, buffer $0.959999 -> $0.959999 — every number == the client's prediction
+  OK   FCD.wd-1-op13-long0: FCD I $0.000000 F $0.000000 B $0.959999 | V == SPL == C + I + R + F + B @slot 530511385 V=$555.624135 SPL=$555.624135 C=$445.297139 I=$70.736935 R=$27.100000 S=$0.000000 Rew=$1.530062 B=$10.959999 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   FCD step 1 == the plan's step (long0, raw 2999998, oi closed 999999)
+  OK   FCD one-sided state oi 1/1000000 raw 2/1000000: RefreshLeg on the still-open long1 simulates OK, ResolveMarket simulates ix#1 118 nonzeroOi
+    tx FCD.wd-2-op13-long1 (signed by the stranger G6HkGYLd… only): 5s13YuT9R9oZcSgg4ubghWnjMSbCWkMmu5zdux7ephEs3jhgMhxzszpRVcjuW3FegHo4EF1qtGoDAxxuRPddDYj5
+  OK   FCD.wd-2-op13-long1 Op 13 on FCD.long1 (long raw 2): oi 1/1000000 raw 2/1000000 -> oi 0/1000000 raw 0/1000000 (side oi -1), adl 1000000000/1000000000, active legs 2 -> 1; settled gain $0.000022, paid now $0.000000, pending PnL $0.000022; portfolio capital $3.999999 -> $4.999999, locked $1.000000 -> $0.000000; R_m $22.000000 -> $22.000000, P+ $33.000000, buffer $0.959999 -> $0.959999 — every number == the client's prediction
+  OK   FCD.wd-2-op13-long1: FCD I $0.000000 F $0.000000 B $0.959999 | V == SPL == C + I + R + F + B @slot 530511395 V=$555.624135 SPL=$555.624135 C=$445.297139 I=$70.736935 R=$27.100000 S=$0.000000 Rew=$1.530062 B=$10.959999 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   FCD step 2 == the plan's step (long1, raw 2, oi closed 1)
+  OK   FCD one-sided state oi 0/1000000 raw 0/1000000: RefreshLeg on the still-open short1 simulates OK, ResolveMarket simulates ix#1 118 nonzeroOi
+    tx FCD.wd-3-op13-short1 (signed by the stranger G6HkGYLd… only): 27fsujYX4KBXZqHndfwi95bCMcG66CWZ9kwXSuzVayMv5dAHtNiUR3E9JahaA8uCyZpJTbLVuKzDSiezJHQmXcfm
+  OK   FCD.wd-3-op13-short1 Op 13 on FCD.short1 (short raw 1000000): oi 0/1000000 raw 0/1000000 -> oi 0/0 raw 0/0 (side oi -1000000), adl 1000000000/1000000000, active legs 1 -> 0; settled loss $11.000000, paid now $0.000000, pending PnL $0.000000; portfolio capital $23.980000 -> $18.980000, locked $6.000000 -> $0.000000; R_m $22.000000 -> $33.000000, P+ $33.000000, buffer $0.959999 -> $0.959999 — every number == the client's prediction
+  OK   FCD.wd-3-op13-short1: FCD I $0.000000 F $0.000000 B $0.959999 | V == SPL == C + I + R + F + B @slot 530511407 V=$555.624135 SPL=$555.624135 C=$434.297139 I=$70.736935 R=$38.100000 S=$0.000000 Rew=$1.530062 B=$10.959999 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   FCD step 3 == the plan's step (short1, raw 1000000, oi closed 1000000)
+  OK   FCD: the wind-down is EMPTY after 3 single-leg Op 13 instruction(s) [ClearDeadLeg(long0), ClearDeadLeg(long1), ClearDeadLeg(short1)] == the 3 open legs; oi 0/0 raw 0/0, active legs 0, R_m $33.000000, P+ $33.000000
+    tx FCD.resolve (signed by the stranger G6HkGYLd… only): BFb7gc7Q3fyD2dFGtrWMcxPc5tXw91f4BoiVLwhQPGy9r8LevJWwXLnLnbddXkBbhrnVwCjJU1prX39iFFLyjGC
+  OK   FCD in WINDDOWN, empty, P+ $33.000000 pending (R_m $33.000000): RefreshLeg of long0's flat slot simulates OK and pays nothing; RefreshLeg optFlag 1 (the removed owner-signed haircut) simulates ix#1 103 invalidParams; ClaimResolved before the resolve simulates ix#1 101 invalidStatus. ResolveMarket by the stranger: RESOLVED at 33000000 / 33000000 (client: 33000000 / 33000000), insFronted $0.000000 -> $0.000000 with P+ still $33.000000 (#24)
+    tx FCD.claim-long0 (signed by the stranger G6HkGYLd… only): mhtM1kExKveL1mFYMp2BfMNLtxzXFFs4VREU9g3RRFMQeZ1U56VdgKKngKEyWkrBD15TaQ1sgoCQyjNZ3cxtaWE
+    tx FCD.claim-long1 (signed by the stranger G6HkGYLd… only): 5xWN5ky67Ab849c62JecMj712WMvbFAcbqsAgwj2dJ62Z1RChZKvut6v5W5Z42vhELpue6c7uy7pHKC17tQLiyo9
+  OK   FCD winners paid by permissionless ClaimResolved after the resolve: long0: pending $32.999978 -> paid $32.999978 (predicted $32.999978); long1: pending $0.000022 -> paid $0.000022 (predicted $0.000022); total $33.000000 of $33.000000 pending; the last claim swept the rest of R_m (0 atoms) — R_m 0, P+ 0
+  OK   FCD winners paid: FCD I $0.000000 F $0.000000 B $0.959999 | V == SPL == C + I + R + F + B @slot 530511435 V=$555.624135 SPL=$555.624135 C=$467.297139 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.530062 B=$10.959999 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   FCD RESOLVED by the stranger (resolved 33000000/33000000, R_m 0, P+ 0, reward pot 120002 atoms)
+  OK   10 FCD resolved: FCD I $0.000000 F $0.000000 B $0.959999 | V == SPL == C + I + R + F + B @slot 530511437 V=$555.624135 SPL=$555.624135 C=$467.297139 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.530062 B=$10.959999 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   FCD: the winners were paid $33.000000 of their $33.000000 gain (3.0 x $11.000000) — IN FULL: the buffer paid the bankrupt short's $1.040001 (d5d3ee7, no buffer: $31.96 of $33.00)
+    tx FCD.withdraw-buffer: 5BT5F1egCeZvUu27nSfu1rveGgf4xJHU7wS4zaPepPucVTfMJhNYVMuJpFLRbKX48iGRkWd7VvhENYQhuYyKX3vh
+  OK   FCD leftover buffer $0.959999 (bufferAuth = the creator) stayed in Market.buffer through ResolveMarket: op 25 by a stranger simulates ix#1 102 unauthorized, $0.960000 simulates ix#1 108 insufficientFunds, op 24 on the RESOLVED market simulates ix#1 101 invalidStatus; bufferAuth withdrew $0.959999
+  OK   10 FCD buffer out: FCD I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530511447 V=$554.664136 SPL=$554.664136 C=$467.297139 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.530062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   FCD.long0: no leg, no pending PnL, no locked margin; capital $92.939978
+    tx FCD.long0.withdraw-all: 3BAZRxhMNtoXjPs9vJxcJrkXYNYLmzZsi4XRfaNEuvbQugzrJYZBPcaXQbJ7UBHbdWU98ncTHdftwC782jAU6aB7
+  OK   FCD.long1: no leg, no pending PnL, no locked margin; capital $5.000021
+    tx FCD.long1.withdraw-all: JjyoURGUY8JjBKhBDpda5UHqAoz3nre6Sq7vs6g3T2orLeAZLWMvFYvNGuMZyGuc3kmpuc2R4mTRYmsfeLS6jaj
+  OK   FCD.short1: no leg, no pending PnL, no locked margin; capital $18.980000
+    tx FCD.short1.withdraw-all: ZsK6P6aG67nAoZRfW2caq8e9JbFvHPweBVcQt9AmvTw4WrwgrkAnHWSSwyjSfNoo9qTxUfCzm2YZ1vKL3jwayiW
+  OK   FCD.short2: no leg, no pending PnL, no locked margin; capital $0.000000
+  OK   FCD ALL FUNDS WITHDRAWN: traders in $116.000000, out $116.919999 [long0 $92.939978, long1 $5.000021, short1 $18.980000, short2 $0.000000] — $0.919999 MORE than they put in: the buffer's $1.040001 bad-debt payment minus the trade fees; buffer in $2.000000, back to its authority $0.959999; everything in - everything out == reward pot 120002 atoms (recipient: the creator) + liquidation fee 0 + dust 0; nothing is locked in the market
+  OK   10 FCD all withdrawn: FCD I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530511476 V=$437.744137 SPL=$437.744137 C=$350.377140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.530062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[11 CROSS portfolio in a stale-oracle WIND-DOWN (XW) with a live sibling market (XL): single-leg closes, payout order, the per-leg firewall]
+    tx XW.market: 3VpLDszpGvD6UNmu3EREjuPKvksfeeRzsQxdAqcEEwi9YuagA9d4GhNKhM1ErrSnP4dP5yFVFgYLqwmJaAdatuLe
+    tx XL.market: 4PAYuDbAq7FvkENk84YqkwmSjFEhtW7xFbctVtN1KNquNt7Z7kxV8mrXyPYSdaKE7qBdrTGtksCGPaEzhqy5tYR5
+    tx pfl.XW.W1: 62DGRPN7yvCgviq4AAUAAFDy5A6xrQgLBL9AeVNZJLRJrEpaxntVZxhz6X6JidNrUW5Mex7iSNLCk9XnuUVdiWqm
+    tx pfl.XW.W2: 3jPWk7xtsrrsnF6f2TtxmaoWPZuFsrUTgAacp7NVR2cgBw7B8sAFUj84pgAPkkygaqxh7A7dtrYVKy2xTTdukr1i
+    tx pfl.XW.LA: TjUm7NqUBc4hVSm2Kd84bGKGnogV9gXFXp29BrL539fXapG5dvmJNyKiEzKt3ZiLckGsvPYSB5TmzktdPxE3Jac
+    tx pfl.XW.X: 4k2d5wi26d6WPURDgZLK13ZL2ymBzJHc7fWE8eTgcGmDQiMr5NRkDLycSXCmaX5S3uErfn6Jyqavn5hBELLgAufW
+    tx pfl.XW.CPL: 45CvNpdg7mwkWw5s1Z2naQ9sq3DiGZURoDtyQndupDN7op3KVKxmZTsHhJrDdTJXQDT57Xe4a3zEkwQerTtn4iAB
+    tx XW.open-W1-LA: 2UrqvNbE2uJTvLvBxuLoySB7c1nGrQyfvizqywEaSGVCqvHuRP2UJdGvSrpfUBxJFu5A5GrF27wN11yCBK673gAt
+    tx XW.open-W2-X: 3kTpmMtu1X9rcwcSv5cfZVLC93zvR8MEVrk6vKNhVx2Krfpeb6tt5nvr2jd4rQwx8ruxQopJSyX4Z9KTMKr99MwM
+    tx XL.open-X-CPL: 61u2NUJVTShiWBhctNgH4zjaYmKHh4zZZxCFNEks5R3s6ekuZCQi8YvWsQ7Hy6FQHkUaJbS3hBbJh25HXYVrXyKQ
+  OK   opened at $100: XW longs W1 0.5 + W2 0.5 against shorts LA 0.5 + X 0.5; XL: X long 0.5 against CPL. X is ONE portfolio with two legs: capital $4.480000 free + $6.000000 locked (totalMm $6.000000, totalIm $10.000000)
+  OK   11 opened: XW I $0.000000 F $0.000000 B $0.000000 | XL I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530511622 V=$538.244137 SPL=$538.244137 C=$450.817140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.590062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   XW at $117.000000: X's short leg has an unsettled loss of $8.500000, more than X can pay from its free capital and that leg's margin: bad debt $1.020000 (RefreshLeg would revert). Nobody liquidates it. No buffer, oracle fresh: StartWindDown by a stranger simulates ix#1 105 oracleNotStale
+    waiting 109 slots (XW operator oracle going stale (maxStaleness 120))
+    tx XW.start-wind-down-stale (signed by the stranger G6HkGYLd… only): 5nmDr8dhQwzZTwddjw1FZLZTHUT6EHxDPz2mrFF1ryehZavzryJyqxmSYJ2xtjjyKGnJ6hWAynBubNwEH2973TZn
+  OK   XW wound down by a stranger through the STALE-ORACLE path (oracle 166 slots old > 120); mark frozen at $117.000000; legs 1000000/1000000 == market rawBasis 1000000/1000000; Liquidate on X's bankrupt leg now simulates ix#1 101 invalidStatus — only op 13 can close it; op 13 right after StartWindDown: OK (no exit window); op 15: ix#1 123 invalidInstruction
+    predicted equity change, order LA -> W1 -> X -> W2 (sent below): LA -$8.500000, W1 +$7.990000, X -$7.480000, W2 +$7.990000
+    predicted equity change, keeper order X -> LA -> W1 -> W2 (bankrupt first):   LA -$8.500000, W1 +$7.990000, X -$7.480000, W2 +$7.990000
+    tx XW.wd-1-op13-LA (signed by the stranger G6HkGYLd… only): 3rPEoiK1EezkkuxjKMdPLyVX1RmMWooSPcpvv94TCGjyvF4mcA4bVhPErZzZFffupeMfpUsDJbsL4f4KNwmpnQQR
+  OK   XW.wd-1-op13-LA Op 13 on XW.LA (short raw 500000): oi 1000000/1000000 raw 1000000/1000000 -> oi 1000000/500000 raw 1000000/500000 (side oi -500000), adl 1000000000/1000000000, active legs 4 -> 3; settled loss $8.500000, paid now $0.000000, pending PnL $0.000000; portfolio capital $26.990000 -> $21.490000, locked $3.000000 -> $0.000000; R_m $0.000000 -> $8.500000, P+ $0.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XW.wd-1-op13-LA: XW I $0.000000 F $0.000000 B $0.000000 | XL I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512052 V=$538.244137 SPL=$538.244137 C=$442.317140 I=$70.736935 R=$13.600000 S=$0.000000 Rew=$1.590062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XW.wd-2-op13-W1 (signed by the stranger G6HkGYLd… only): 3UTj9EbFtL5NackK38FqzY19HLb9wnZukvQkehdhCiCNyzYvgiqG7gkJytnXbrCyizkSQZ7MeE2mQ4ip6BvzAbYa
+  OK   XW.wd-2-op13-W1 Op 13 on XW.W1 (long raw 500000): oi 1000000/500000 raw 1000000/500000 -> oi 500000/500000 raw 500000/500000 (side oi -500000), adl 1000000000/1000000000, active legs 3 -> 2; settled gain $8.500000, paid now $0.000000, pending PnL $8.500000; portfolio capital $16.990000 -> $19.990000, locked $3.000000 -> $0.000000; R_m $8.500000 -> $8.500000, P+ $8.500000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XW.wd-2-op13-W1: XW I $0.000000 F $0.000000 B $0.000000 | XL I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512061 V=$538.244137 SPL=$538.244137 C=$442.317140 I=$70.736935 R=$13.600000 S=$0.000000 Rew=$1.590062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XW.wd-3-op13-X (signed by the stranger G6HkGYLd… only): 5w1e1E8TWuC821qVsnHjEez9Wt4WsFDSB332HjYaZxABJhS6EBi8JP8iHsnRDCjH4SRDs7FaRfnv2rPRgMd551d7
+  OK   XW.wd-3-op13-X Op 13 on XW.X (short raw 500000): oi 500000/500000 raw 500000/500000 -> oi 500000/0 raw 500000/0 (side oi -500000), adl 1000000000/1000000000, active legs 2 -> 1; settled loss $8.500000, BAD DEBT $1.020000 (buffer paid $0.000000, written off $1.020000), paid now $0.000000, pending PnL $0.000000; portfolio capital $4.480000 -> $0.000000, locked $6.000000 -> $3.000000; R_m $8.500000 -> $15.980000, P+ $8.500000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XW.wd-3-op13-X: XW I $0.000000 F $0.000000 B $0.000000 | XL I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512072 V=$538.244137 SPL=$538.244137 C=$434.837140 I=$70.736935 R=$21.080000 S=$0.000000 Rew=$1.590062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XW.wd-4-op13-W2 (signed by the stranger G6HkGYLd… only): 4aKWbehN4WE72k6CnRDLgbPbhmVv4L7Pijkq4Gr5LNjMgDHF8Yc29NLCxzJktGPAuSpKReqRMuJ3Fxwy1tFNwusi
+  OK   XW.wd-4-op13-W2 Op 13 on XW.W2 (long raw 500000): oi 500000/0 raw 500000/0 -> oi 0/0 raw 0/0 (side oi -500000), adl 1000000000/1000000000, active legs 1 -> 0; settled gain $8.500000, paid now $0.000000, pending PnL $8.500000; portfolio capital $16.990000 -> $19.990000, locked $3.000000 -> $0.000000; R_m $15.980000 -> $15.980000, P+ $17.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XW.wd-4-op13-W2: XW I $0.000000 F $0.000000 B $0.000000 | XL I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512083 V=$538.244137 SPL=$538.244137 C=$434.837140 I=$70.736935 R=$21.080000 S=$0.000000 Rew=$1.590062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   PO, the d5d3ee7 order again (solvent loser, W1, bankrupt X, W2): W1's close paid NOTHING at once (d5d3ee7: its whole $8.500000) — in a wind-down every winner waits until the market is flat: W1 pending $8.500000, W2 pending $8.500000; X's close wrote off $1.020000 (no buffer); R_m $15.980000 for P+ $17.000000
+  OK   per-leg firewall: the stranger's Op 13 on X's XW leg took X's free capital to $0.000000 and that leg's locked margin, and left X's XL leg exactly as it was (long 500000, locked $3.000000, not refreshed); the XL market is untouched (oi 500000/500000, Active)
+    tx XW.resolve (signed by the stranger G6HkGYLd… only): 5gs7UkTK6tpSkePrDqFSCzyVsW3FTGYyWJ2UdJcW5MaC4RDQZ84NbtghJc3HsNdUwrze9TMAPeDUF1XBzE5gSJh3
+  OK   XW in WINDDOWN, empty, P+ $17.000000 pending (R_m $15.980000): RefreshLeg of W2's flat slot simulates OK and pays nothing; RefreshLeg optFlag 1 (the removed owner-signed haircut) simulates ix#1 103 invalidParams; ClaimResolved before the resolve simulates ix#1 101 invalidStatus. ResolveMarket by the stranger: RESOLVED at 15980000 / 17000000 (client: 15980000 / 17000000), insFronted $0.000000 -> $0.000000 with P+ still $17.000000 (#24)
+    tx XW.claim-W2 (signed by the stranger G6HkGYLd… only): 2WzGigTYmBedR4WBzhsDpG9myMQi6Ax2Lopd69WQcB5w1b94MM3PCMmasxXGvnMHMMvXSP4V5otK6fuUJ27pjcPg
+    tx XW.claim-W1 (signed by the stranger G6HkGYLd… only): 2Tk66BiNL7EhTHVYdRBqCnP77dRejumQZrJuho73FAGsX5YLR6BtWPVy857E5v4GmE8Lug7wJYQnqbPBQxdJDpHV
+  OK   XW winners paid by permissionless ClaimResolved after the resolve: W2: pending $8.500000 -> paid $7.990000 (predicted $7.990000); W1: pending $8.500000 -> paid $7.990000 (predicted $7.990000); total $15.980000 of $17.000000 pending; the last claim swept the rest of R_m (0 atoms) — R_m 0, P+ 0
+  OK   XW winners paid: XW I $0.000000 F $0.000000 B $0.000000 | XL I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512112 V=$538.244137 SPL=$538.244137 C=$450.817140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.590062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   PO FIXED inside a wind-down: actual LA -$8.500000, W1 +$7.990000, X -$7.480000, W2 +$7.990000 == predicted. W1 and W2 each got 94.0% of their $8.500000 gain — the bad debt is shared pro rata although the closes were sent in the order that gave W1 100% and W2 88% at d5d3ee7; the bankrupt-first order (client simulation on the same pre-state) pays W1 +$7.990000 and W2 +$7.990000: the order no longer matters
+  OK   X after the close: capital $0.000000, equity $3.000000 vs totalIm $5.000000 (its XL leg): withdraw limit $0.000000; WithdrawCollateral of 1 atom simulates ix#2 108 insufficientFunds
+  OK   XW RESOLVED by the stranger (R_m 0, P+ 0, reward pot 40000 atoms)
+  OK   11 XW resolved: XW I $0.000000 F $0.000000 B $0.000000 | XL I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512121 V=$538.244137 SPL=$538.244137 C=$450.817140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.590062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XW.X.deposit-for-the-close: 4GRpdpTkViLy32inetiM7gVRgzk14NkLmEogbqcdca83zREcTxabKyQGd1ptQtyLCSmqCMB3tTc4A3Vrg4sRVzjf
+    tx XL.close-X-CPL: 37JdbfSYBWMdFwNhgPQkyVAtgbX7Q31PvUJ2d1XqDwZYy6n44wR6t9gxuXXZTw8ZrPGp5G1jPMKMzmuuiyAn6xes
+  OK   XW.W1: no leg, no pending PnL, no locked margin; capital $27.980000
+    tx XW.W1.withdraw-all: 3KhTLPBEeK3MDqxyxaQdhYqBezL9o3pboe5uCDZ6bUqw1uCdw7o2MrtzS6owXTNAgZM3CF8mh3chnj44MBL4w5GJ
+  OK   XW.W2: no leg, no pending PnL, no locked margin; capital $27.980000
+    tx XW.W2.withdraw-all: 5HEYHBTiM4aUVLmDoiS3h9aE2A7s57KftSDvungxE2XGE8jLGzVovyLtRtSQRUT5tKhrhY1DndYdruoSkny2B51K
+  OK   XW.LA: no leg, no pending PnL, no locked margin; capital $21.490000
+    tx XW.LA.withdraw-all: 5QPCuTkhPp3WoRduQj8Gecuv1qSTEKq8p2hQravoGgoNM6VDQoxCDHrs4VSrymAUKREpgQxuYViuTt3YrSdbJhBP
+  OK   XW.X: no leg, no pending PnL, no locked margin; capital $4.000000
+    tx XW.X.withdraw-all: 65V7cEFvHG3y28KcvYNHaSpD4VVRNBXBq46fbhBRyPqPpseQrSva6i5G5U3Smbt4DCsfKk7w7JpESLJRX7JLe6UP
+  OK   XW.CPL: no leg, no pending PnL, no locked margin; capital $19.990000
+    tx XW.CPL.withdraw-all: 4rDGr1Ba8vmAzyE7hpHsQUEkftokV8c3it5hDaf7qLbkrv8z7U8WPM7o3PAC9R6n56LgSXbD691WDFK5TA1odzAz
+  OK   XW / XL ALL FUNDS WITHDRAWN: in $101.500000, out $101.440000 [W1 $27.980000, W2 $27.980000, LA $21.490000, X $4.000000, CPL $19.990000]; the difference $0.060000 == trade fees in the two reward pots (40000 + 20000 atoms) + dust 0; the written-off bad debt was shared by W1 and W2, nothing is locked
+  OK   11 all withdrawn: XW I $0.000000 F $0.000000 B $0.000000 | XL I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512197 V=$437.804137 SPL=$437.804137 C=$350.377140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.590062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[11b XV: PO twin of XW — no buffer, closes sent BANKRUPT LEG FIRST (X, W2, W1, LA)]
+    tx XV.market: 2PZSNSeajjvGD4RbgYVxM99EwLeWp3PeCHokeYm2hsEtvNFsEZQKFkNGSe7FzXrDpLYjHHvYwhRjFpcTwmGC1dke
+    tx pfl.XV.W1: 4fG3c4TdGNbFrg8gsYUiMSpVi3tCvimnbDtZy7iY6hsg5fzosJjhNBJzYsbLJdAdfYpxLXZRTQQFfYZdJc22ysZ9
+    tx pfl.XV.W2: 4exQybenJ6L4VJDrHWdUrvD27YJPiyUCKitWrVgEMJrtih2D6uyZDs7rZerBShNYNvc7H5Y1HRGdw6UPo6bYjWm4
+    tx pfl.XV.LA: 4UG7gVCLA5wAETMfJUb3543rxBDx69tPjVpzcKNwbpzcMwdgGt1eEKUViaAFgDNoEHgEjwaksUEu5fDuVt7zjRY2
+    tx pfl.XV.X: 4uTWXci5MTrQubFapewtjJtnvv2KKLCJJfBwX2LGfAHwFafBSe1BzAxQ5ZVCHwH5nYXXPbUzzur1ZzSD3Q2CmKGp
+    tx XV.open-W1-LA: 3hy2cM25HpgJC8HW9rSXh1cYwvnhY4gt6YPVkh158kuh9me74XznFppERBqUAEjwSVqqko4nCYrUFu3C7rnWYy61
+    tx XV.open-W2-X: 5pZPMB8pmo1sBrweVjoVm1wwSNo79tEcajChembejgXtEXgvcvhgwxbf2bCAxgeQ2gtQPiNPEq9aDBoXn3QPs5T6
+  OK   11b XV opened: XV I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512291 V=$515.294137 SPL=$515.294137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.630062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   XV at $117.000000: X's short is bankrupt by $1.020000 and nobody liquidates it; buffer $0.000000
+    waiting 115 slots (XV operator oracle going stale (maxStaleness 120))
+    tx XV.start-wind-down-stale (signed by the stranger G6HkGYLd… only): 2fv1rV4XZ6Jfdc7jDF3WN1kfnvs8XU6N51BdfcqP1UwZZBEjjSGnqvqBFDfR1MTtwqSPZBqqkSb6CEczafzuY2hY
+  OK   XV wound down by a stranger (stale oracle, 140 slots old); mark frozen at $117.000000
+    tx XV.wd-1-op13-X (signed by the stranger G6HkGYLd… only): 3yP1vLtcV2UDSZjKx314j9uu2QrVGvPkq55KybgDkbVcCXY6wBsoa7sHh3D6K9xeESsQNPnMPBYHXkgwttQMT9JY
+  OK   XV.wd-1-op13-X Op 13 on XV.X (short raw 500000): oi 1000000/1000000 raw 1000000/1000000 -> oi 1000000/500000 raw 1000000/500000 (side oi -500000), adl 1000000000/1000000000, active legs 4 -> 3; settled loss $8.500000, BAD DEBT $1.020000 (buffer paid $0.000000, written off $1.020000), paid now $0.000000, pending PnL $0.000000; portfolio capital $4.480000 -> $0.000000, locked $3.000000 -> $0.000000; R_m $0.000000 -> $7.480000, P+ $0.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XV.wd-1-op13-X: XV I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512725 V=$515.294137 SPL=$515.294137 C=$420.347140 I=$70.736935 R=$12.580000 S=$0.000000 Rew=$1.630062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XV.wd-2-op13-W2 (signed by the stranger G6HkGYLd… only): 4bjtBvNdrSEEbQTpRnWrjsSaoow4SC75CFqGFmmXxmQiWrC6ZTyZY8fDoBR9eBHrcrXXTXgWwL5ZmcF62xgrFpjA
+  OK   XV.wd-2-op13-W2 Op 13 on XV.W2 (long raw 500000): oi 1000000/500000 raw 1000000/500000 -> oi 500000/500000 raw 500000/500000 (side oi -500000), adl 1000000000/1000000000, active legs 3 -> 2; settled gain $8.500000, paid now $0.000000, pending PnL $8.500000; portfolio capital $16.990000 -> $19.990000, locked $3.000000 -> $0.000000; R_m $7.480000 -> $7.480000, P+ $8.500000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XV.wd-2-op13-W2: XV I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512751 V=$515.294137 SPL=$515.294137 C=$420.347140 I=$70.736935 R=$12.580000 S=$0.000000 Rew=$1.630062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XV.wd-3-op13-W1 (signed by the stranger G6HkGYLd… only): 5kyhYVFCC8ahCMoVnDzMqHtBoP51fxzVXCUo1q3i26WF5J6e9wozMip9z1fV7ebDUwg2CJoJ8vAxYEVfQV7y4qzk
+  OK   XV.wd-3-op13-W1 Op 13 on XV.W1 (long raw 500000): oi 500000/500000 raw 500000/500000 -> oi 0/500000 raw 0/500000 (side oi -500000), adl 1000000000/1000000000, active legs 2 -> 1; settled gain $8.500000, paid now $0.000000, pending PnL $8.500000; portfolio capital $16.990000 -> $19.990000, locked $3.000000 -> $0.000000; R_m $7.480000 -> $7.480000, P+ $17.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XV.wd-3-op13-W1: XV I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512759 V=$515.294137 SPL=$515.294137 C=$420.347140 I=$70.736935 R=$12.580000 S=$0.000000 Rew=$1.630062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XV.wd-4-op13-LA (signed by the stranger G6HkGYLd… only): 2kWvxWyZJvPBD8u3R79p72N5WErwXeNKgTpaVsYznZjgeGvNJR3r8GebkKkQb1Dgj3HpqNC1sXwu9dWRcUPeyLFW
+  OK   XV.wd-4-op13-LA Op 13 on XV.LA (short raw 500000): oi 0/500000 raw 0/500000 -> oi 0/0 raw 0/0 (side oi -500000), adl 1000000000/1000000000, active legs 1 -> 0; settled loss $8.500000, paid now $0.000000, pending PnL $0.000000; portfolio capital $26.990000 -> $21.490000, locked $3.000000 -> $0.000000; R_m $7.480000 -> $15.980000, P+ $17.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XV.wd-4-op13-LA: XV I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512769 V=$515.294137 SPL=$515.294137 C=$411.847140 I=$70.736935 R=$21.080000 S=$0.000000 Rew=$1.630062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XV.resolve (signed by the stranger G6HkGYLd… only): GFHoHVi6oT4ENqBy8Wj41WmqqiyFCCo4GoHBegSy8SFv1j9h3dmwsm7NXVDc3mDk7GwYbfjq8uhmxJdmtwJcNY1
+  OK   XV in WINDDOWN, empty, P+ $17.000000 pending (R_m $15.980000): RefreshLeg of W2's flat slot simulates OK and pays nothing; RefreshLeg optFlag 1 (the removed owner-signed haircut) simulates ix#1 103 invalidParams; ClaimResolved before the resolve simulates ix#1 101 invalidStatus. ResolveMarket by the stranger: RESOLVED at 15980000 / 17000000 (client: 15980000 / 17000000), insFronted $0.000000 -> $0.000000 with P+ still $17.000000 (#24)
+    tx XV.claim-W2 (signed by the stranger G6HkGYLd… only): 4C68i2nTX5axBkZn74w3k2Jo8nnPpw1yYrTgVMNsPDFU22EATmgQ6kvTPHwe6gVB7bUrcLWT6kUzrbWF4gHxfWQP
+    tx XV.claim-W1 (signed by the stranger G6HkGYLd… only): 4fLExbipRnm3PW91hqURA5zVRj2tQYaabLNXJrvJQMShfKKvayLNfoN9vCFPnZYFdQX1MZELa1wFPsvc9UtGAGcE
+  OK   XV winners paid by permissionless ClaimResolved after the resolve: W2: pending $8.500000 -> paid $7.990000 (predicted $7.990000); W1: pending $8.500000 -> paid $7.990000 (predicted $7.990000); total $15.980000 of $17.000000 pending; the last claim swept the rest of R_m (0 atoms) — R_m 0, P+ 0
+  OK   XV winners paid: XV I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512815 V=$515.294137 SPL=$515.294137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.630062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   PO, BOTH ORDERS ON CHAIN: XV equity change since the bankrupt pre-state: W1 +$7.990000, W2 +$7.990000, LA -$8.500000, X -$7.480000 == predicted; each winner's gain $8.500000; bad debt $1.020000, buffer paid $0.000000, written off $1.020000. Closed bankrupt-first, W1 and W2 are paid +$7.990000 / +$7.990000 — XW, closed in the adversarial order, paid +$7.990000 / +$7.990000: the same to the atom
+  OK   XV RESOLVED by the stranger (R_m 0, P+ 0)
+  OK   11b XV resolved: XV I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512815 V=$515.294137 SPL=$515.294137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.630062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   XV.W1: no leg, no pending PnL, no locked margin; capital $27.980000
+    tx XV.W1.withdraw-all: 4Y9EvJxrWX2HehkuSyCWqHQXrsg9vqyUiJT4T66HRScQjqQL1ytgU7cnT9t7wNvs5CRzYSfjpAzsDMpEvapbg37K
+  OK   XV.W2: no leg, no pending PnL, no locked margin; capital $27.980000
+    tx XV.W2.withdraw-all: fNMG63wS6XEXbGuXgESr9kEfMHbbJYeYaABjgHpdSAjmKLsBRw4scNGvQwZN3qKD67tkzsBg9PLDCer4rejabMC
+  OK   XV.LA: no leg, no pending PnL, no locked margin; capital $21.490000
+    tx XV.LA.withdraw-all: 2YktfxGdhqrou1gK1BNntZzLkA4UkAJXvJWhsBxWptG5KNcpbj46jMU7udhCz4Fy7miUWmWyT88w1shzRoUfj8D6
+  OK   XV.X: no leg, no pending PnL, no locked margin; capital $0.000000
+  OK   XV ALL FUNDS WITHDRAWN: in $77.490000, out $77.450000 [W1 $27.980000, W2 $27.980000, LA $21.490000, X $0.000000]; the difference == trade fees in the reward pot 40000 atoms + dust 0
+  OK   11b XV all withdrawn: XV I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512857 V=$437.844137 SPL=$437.844137 C=$350.377140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.630062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[11b XQ: PO twin of XW — no buffer; BEFORE the wind-down a stranger refreshes LA and W1 on the ACTIVE market]
+    tx XQ.market: 4skZq4giPj69zRXApfu51c65wNt6ZB2UN1dHkokwwgyLEX4ebvAfY81LHWd4w9EtmJYGSzSHr2Q6ne42JGbRbxXu
+    tx pfl.XQ.W1: 2tGAz92wVRNrsm7aWYT7Mvvsba1WEZR3owanAoXjxMdAoMofraZgZEQuzLtwkY6P3dST1hYMocxCJ5pRVewbSYxi
+    tx pfl.XQ.W2: 2H8ZR99wtY9RrTsHFVSRDg3LoD9tLpAVCYf7Aq3rTAjS96JgEWcwP2S1oMgL3dgRX6NY97vFhsgftvv1B8A81Auj
+    tx pfl.XQ.LA: 3xY1yLUasCy4qJtNaU5bpoCccNyoJGMLjoGYG4f212XPiXYVufTaqwCHdgojFdzp151jQ1wtGqBiGukStz9HCG7S
+    tx pfl.XQ.X: zpzun9uD8tRULMAPupsRSKrAXnj8XpSzUsSHxqXryvmNS64Wz8eTZtkK9WbMTxRz9d6KMLc1HnhywjYfDTKZp1D
+    tx XQ.open-W1-LA: 2fpxGGPq9AeJtwTc7YZE5yuMwHJ2f4vhjvSTbbWFhW2Vr9dgan5uoiVAEBPxxJ9VwtUsSLwyaemQWu8U5oqs8uzU
+    tx XQ.open-W2-X: ykFNUU7iTYeS4B2E8mwiuZLpKEkBTEytjDyNaBLjD8udi7uCZjXJvN5UrFx1TNuHFBzsS2GFrfmQsSxVpUVLaPB
+  OK   11b XQ opened: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530512973 V=$515.334137 SPL=$515.334137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   XQ at $117.000000: X's short is bankrupt by $1.020000 and nobody liquidates it; buffer $0.000000
+    tx XQ.pre-refresh-LA (signed by the stranger G6HkGYLd… only): 3TtMy9hum3VyYtVAFXXaeABDdMP3vB4PpMqUCcQxxVLdCT1YLT1a4ApWAa8M3QWgn2v7e5GX5KYADhYggv43FaLi
+    tx XQ.pre-refresh-W1 (signed by the stranger G6HkGYLd… only): 3DYvtgSYbKZXtaeVBtt268gVo1GaSwJhX7Mrn9DWPZYgCWfsXtvVGBw3KEdzFryu1CVeERb6XFCASHXpLZ87aXiP
+  OK   XQ BEFORE the wind-down (market ACTIVE): a stranger's RefreshLeg on LA paid $8.500000 into the pot, its RefreshLeg on W1 paid W1 +$8.500000 = W1's WHOLE gain at once (R_m >= P+: only W1's claim was booked); the pot is empty again
+  OK   11b XQ pre-refresh: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530513420 V=$515.334137 SPL=$515.334137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    waiting 97 slots (XQ operator oracle going stale (maxStaleness 120))
+    tx XQ.start-wind-down-stale (signed by the stranger G6HkGYLd… only): f4r2fCtT27LjWvcw13He51A67F7Gzb8fuq6XcDXbQqMUVcFbDrTLp36trqAVRP8ye7EiBs2seA8PubRP5iDMoJr
+  OK   XQ wound down by a stranger (stale oracle, 145 slots old); mark frozen at $117.000000
+    tx XQ.wd-1-op13-LA (signed by the stranger G6HkGYLd… only): 5qwEpg3yeMpadyvRLsjYyQbkti7enYyqhBiwU1H92YgmM9B6WKXWV3ZSWHL3FrNoxr7zP8qvc6Uujy7kMcz8gDQv
+  OK   XQ.wd-1-op13-LA Op 13 on XQ.LA (short raw 500000): oi 1000000/1000000 raw 1000000/1000000 -> oi 1000000/500000 raw 1000000/500000 (side oi -500000), adl 1000000000/1000000000, active legs 4 -> 3; settled gain $0.000000, paid now $0.000000, pending PnL $0.000000; portfolio capital $17.980000 -> $21.490000, locked $3.510000 -> $0.000000; R_m $0.000000 -> $0.000000, P+ $0.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XQ.wd-1-op13-LA: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530513551 V=$515.334137 SPL=$515.334137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XQ.wd-2-op13-W1 (signed by the stranger G6HkGYLd… only): 42sTQHwYtmQnZnrxBQmc7PZCsaqHo6RzRpmZGuPX9yGndLvW5yeD3qcX7XDPNZSRhnE1SkjbiHgtpuyPc28cHDj6
+  OK   XQ.wd-2-op13-W1 Op 13 on XQ.W1 (long raw 500000): oi 1000000/500000 raw 1000000/500000 -> oi 500000/500000 raw 500000/500000 (side oi -500000), adl 1000000000/1000000000, active legs 3 -> 2; settled gain $0.000000, paid now $0.000000, pending PnL $0.000000; portfolio capital $24.980000 -> $28.490000, locked $3.510000 -> $0.000000; R_m $0.000000 -> $0.000000, P+ $0.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XQ.wd-2-op13-W1: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530513564 V=$515.334137 SPL=$515.334137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XQ.wd-3-op13-X (signed by the stranger G6HkGYLd… only): ukHD1D8WPbjzNF1gDZ9rNVSKph5CH7Paa9MQ3cD4tVPyZsU8QtbURjMkFE4zetdynnbFxJXao4AKo3iyAeRQb8o
+  OK   XQ.wd-3-op13-X Op 13 on XQ.X (short raw 500000): oi 500000/500000 raw 500000/500000 -> oi 500000/0 raw 500000/0 (side oi -500000), adl 1000000000/1000000000, active legs 2 -> 1; settled loss $8.500000, BAD DEBT $1.020000 (buffer paid $0.000000, written off $1.020000), paid now $0.000000, pending PnL $0.000000; portfolio capital $4.480000 -> $0.000000, locked $3.000000 -> $0.000000; R_m $0.000000 -> $7.480000, P+ $0.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XQ.wd-3-op13-X: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530513573 V=$515.334137 SPL=$515.334137 C=$420.347140 I=$70.736935 R=$12.580000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XQ.wd-4-op13-W2 (signed by the stranger G6HkGYLd… only): rF3sy2nd2CoWnpZUkJPycu4PTxytJiGPAH5en8zfyMm28pGxN2iBSWGemqaWGAxdW9cgN6YoSQuz4pt3A1y1ptW
+  OK   XQ.wd-4-op13-W2 Op 13 on XQ.W2 (long raw 500000): oi 500000/0 raw 500000/0 -> oi 0/0 raw 0/0 (side oi -500000), adl 1000000000/1000000000, active legs 1 -> 0; settled gain $8.500000, paid now $0.000000, pending PnL $8.500000; portfolio capital $16.990000 -> $19.990000, locked $3.000000 -> $0.000000; R_m $7.480000 -> $7.480000, P+ $8.500000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   XQ.wd-4-op13-W2: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530513585 V=$515.334137 SPL=$515.334137 C=$420.347140 I=$70.736935 R=$12.580000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XQ.resolve (signed by the stranger G6HkGYLd… only): 3f9AAim114oXD81k9Z7eXyveBbaGhKA4n1bGTGiGTQUDU5E35f93sfP5V7D8PFs6MeToLpcpZqES5ZbLwfzWRFiM
+  OK   XQ in WINDDOWN, empty, P+ $8.500000 pending (R_m $7.480000): RefreshLeg of W2's flat slot simulates OK and pays nothing; RefreshLeg optFlag 1 (the removed owner-signed haircut) simulates ix#1 103 invalidParams; ClaimResolved before the resolve simulates ix#1 101 invalidStatus. ResolveMarket by the stranger: RESOLVED at 7480000 / 8500000 (client: 7480000 / 8500000), insFronted $0.000000 -> $0.000000 with P+ still $8.500000 (#24)
+    tx XQ.claim-W2 (signed by the stranger G6HkGYLd… only): 55chyunk6Ltn8w7X2yCnH5GZVZR3bQmBpnaBnM3TEn1h6xBK4Dhi5A5goSRS7JsKHM8AdXxUEQyVve3zYrEgcXgu
+  OK   XQ winners paid by permissionless ClaimResolved after the resolve: W2: pending $8.500000 -> paid $7.480000 (predicted $7.480000); total $7.480000 of $8.500000 pending; the last claim swept the rest of R_m (0 atoms) — R_m 0, P+ 0
+  OK   XQ winners paid: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530513645 V=$515.334137 SPL=$515.334137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   PO SURVIVES BEFORE THE WIND-DOWN: XQ equity change since the bankrupt pre-state: W1 +$8.500000, W2 +$7.480000, LA -$8.500000, X -$7.480000 == predicted; each winner's gain $8.500000; bad debt $1.020000, buffer paid $0.000000, written off $1.020000. W1, refreshed while the market was still ACTIVE, kept 100% of its gain; W2 took the WHOLE bad debt (88.0%) — the d5d3ee7 outcome, reached with two permissionless RefreshLeg instructions sent before StartWindDown
+  OK   XQ RESOLVED by the stranger (R_m 0, P+ 0)
+  OK   11b XQ resolved: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530513645 V=$515.334137 SPL=$515.334137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   XQ.W1: no leg, no pending PnL, no locked margin; capital $28.490000
+    tx XQ.W1.withdraw-all: 28qUZm9cHu1kQSSasoTLmWCm2sX9mx3viSLtXsXgJKPHV634YSWfZzi1o4tNqnVCBjUAxHBFqXE5mYst1E15N3zF
+  OK   XQ.W2: no leg, no pending PnL, no locked margin; capital $27.470000
+    tx XQ.W2.withdraw-all: 4vKS84MCxPcKRDLEoBz19VvwLqnm42vp5ykY1YqykXJuBjoM9ht6TcZsm9pwSBmJFZ6aDz7ycFkz6qkRVCRNggJ
+  OK   XQ.LA: no leg, no pending PnL, no locked margin; capital $21.490000
+    tx XQ.LA.withdraw-all: 2w6xiYvaRCST6xUUwwKhVbmGxXVSwmo6ocwdpn513dcXDW7m3xyfpomB1vBiu4wQUK5xEWv7EkDCZYxJGukczXdo
+  OK   XQ.X: no leg, no pending PnL, no locked margin; capital $0.000000
+  OK   XQ ALL FUNDS WITHDRAWN: in $77.490000, out $77.450000 [W1 $28.490000, W2 $27.470000, LA $21.490000, X $0.000000]; the difference == trade fees in the reward pot 40000 atoms + dust 0
+  OK   11b XQ all withdrawn: XQ I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530513685 V=$437.884137 SPL=$437.884137 C=$350.377140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.670062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[11b XU: PO twin of XW — buffer $2.00 > the bad debt; adversarial order (LA, W1, X, W2)]
+    tx XU.market: 662fCebFrn1GfMxDS1KUuzNfmPqmiFsrxpNZcbjhJxrYrL4mdzveVgTdpBewgTwVGob9xmdf6pHhMeUP34NcfnS3
+    tx pfl.XU.W1: 2LA75FcWKDSBXeV3PKD7FwZv8ArBKxubyEkcgkYGkuMjRYmpjYYa4ToEFc3cWLxK9PeoCpYKyN7hKuHu8DGEPCnf
+    tx pfl.XU.W2: 44eC53aHtME6Bi9UPFgdcAyCV6hV9WoEGqD9gyRh3DVwDmfRQdLVyMJ5NJTqwjZjnWNUXQeYKoqr4p6vWvDn2HRb
+    tx pfl.XU.LA: 3UDGemyC3seRhWwa7z6iZLwUoCaRjgUpp6XNNUuD9QgUkbTBszndj4MMNw1DTMZfG7feXw6CCwA4pL218SgHKmv
+    tx pfl.XU.X: 5Vvzpm7w9q4XSTkg6ijCv7Mg1NMyFNPRyriCB4t5mAHADBpfLba99sJRB2dTaXSGKJ3WfyBYT1AFHjnjhpqjy1Dr
+    tx XU.open-W1-LA: 2bsT63yMkcw2gAmvdPyDP2WaKXXCEUX1HKuA9dFCjgqXGz5ADCfuEm1LKJAMzQhYgbCFaEF6CGdgXrvSovkGMqPc
+    tx XU.open-W2-X: 4zonUdnEJ5So1pXGgEmQoZ99Apg1HN6eTrFfRDGU6r2FKGinVgaBayXJC71o6A2eX7aRUQa4P5vPf2Yp4BcPQJ4R
+    tx XU.deposit-buffer: 2138bPmtKB61wt5CxAnssfRoYfxTzzrLJ8TjtPFRJUp9HBgD4JQWXXV27mW2Hn6eRXRdnGgGZaAdbtpLahgUzBhJ
+  OK   11b XU opened: XU I $0.000000 F $0.000000 B $2.000000 | V == SPL == C + I + R + F + B @slot 530513831 V=$517.374137 SPL=$517.374137 C=$427.827140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.710062 B=$12.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   XU at $117.000000: X's short is bankrupt by $1.020000 and nobody liquidates it; buffer $2.000000
+    waiting 117 slots (XU operator oracle going stale (maxStaleness 120))
+    tx XU.start-wind-down-stale (signed by the stranger G6HkGYLd… only): 3oDqMUm9K3KbWA6121TucibGjye4jYmwiPJd74E39cBoe7khvQ88Z9s8gHrRRTkQaN9nPT5mPsD7MEcwjTGLX6xS
+  OK   XU wound down by a stranger (stale oracle, 135 slots old); mark frozen at $117.000000
+    tx XU.wd-1-op13-LA (signed by the stranger G6HkGYLd… only): 3t2tVe5nE7RhhP5KcFhcouygKrY2Psej7iNj2n1nkFqt6SBJbAtjvTpn36ypnLkcoPUDfu3NZyZnoGYzwPR1yYeG
+  OK   XU.wd-1-op13-LA Op 13 on XU.LA (short raw 500000): oi 1000000/1000000 raw 1000000/1000000 -> oi 1000000/500000 raw 1000000/500000 (side oi -500000), adl 1000000000/1000000000, active legs 4 -> 3; settled loss $8.500000, paid now $0.000000, pending PnL $0.000000; portfolio capital $26.990000 -> $21.490000, locked $3.000000 -> $0.000000; R_m $0.000000 -> $8.500000, P+ $0.000000, buffer $2.000000 -> $2.000000 — every number == the client's prediction
+  OK   XU.wd-1-op13-LA: XU I $0.000000 F $0.000000 B $2.000000 | V == SPL == C + I + R + F + B @slot 530514349 V=$517.374137 SPL=$517.374137 C=$419.327140 I=$70.736935 R=$13.600000 S=$0.000000 Rew=$1.710062 B=$12.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XU.wd-2-op13-W1 (signed by the stranger G6HkGYLd… only): 3kfvmioiFH51bY8mHWPHKWBMEeEX85tR4Noz2wcLCGWVSFfyfoEzx1DUvf8gWcfRE1roGGpCwm2uZqXfjSC7P2TA
+  OK   XU.wd-2-op13-W1 Op 13 on XU.W1 (long raw 500000): oi 1000000/500000 raw 1000000/500000 -> oi 500000/500000 raw 500000/500000 (side oi -500000), adl 1000000000/1000000000, active legs 3 -> 2; settled gain $8.500000, paid now $0.000000, pending PnL $8.500000; portfolio capital $16.990000 -> $19.990000, locked $3.000000 -> $0.000000; R_m $8.500000 -> $8.500000, P+ $8.500000, buffer $2.000000 -> $2.000000 — every number == the client's prediction
+  OK   XU.wd-2-op13-W1: XU I $0.000000 F $0.000000 B $2.000000 | V == SPL == C + I + R + F + B @slot 530514355 V=$517.374137 SPL=$517.374137 C=$419.327140 I=$70.736935 R=$13.600000 S=$0.000000 Rew=$1.710062 B=$12.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XU.wd-3-op13-X (signed by the stranger G6HkGYLd… only): 31CZPyCxJhA91Ym9qBnEv3nppq69qYZHk4Yv9rRsxqQAm5fqmBT4ABNxRT2Futh19AhzxRmeP7XWuDU3sC9GKCED
+  OK   XU.wd-3-op13-X Op 13 on XU.X (short raw 500000): oi 500000/500000 raw 500000/500000 -> oi 500000/0 raw 500000/0 (side oi -500000), adl 1000000000/1000000000, active legs 2 -> 1; settled loss $8.500000, BAD DEBT $1.020000 (buffer paid $1.020000, written off $0.000000), paid now $0.000000, pending PnL $0.000000; portfolio capital $4.480000 -> $0.000000, locked $3.000000 -> $0.000000; R_m $8.500000 -> $17.000000, P+ $8.500000, buffer $2.000000 -> $0.980000 — every number == the client's prediction
+  OK   XU.wd-3-op13-X: XU I $0.000000 F $0.000000 B $0.980000 | V == SPL == C + I + R + F + B @slot 530514367 V=$517.374137 SPL=$517.374137 C=$411.847140 I=$70.736935 R=$22.100000 S=$0.000000 Rew=$1.710062 B=$10.980000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XU.wd-4-op13-W2 (signed by the stranger G6HkGYLd… only): 3rYmugmZeQrU24TjkTQct36XL7dQHZW6rCYek4TGgPscjMACH6ZKcKEVKquLd47fagJCpkwpyqYjS29N3zYLNGX5
+  OK   XU.wd-4-op13-W2 Op 13 on XU.W2 (long raw 500000): oi 500000/0 raw 500000/0 -> oi 0/0 raw 0/0 (side oi -500000), adl 1000000000/1000000000, active legs 1 -> 0; settled gain $8.500000, paid now $0.000000, pending PnL $8.500000; portfolio capital $16.990000 -> $19.990000, locked $3.000000 -> $0.000000; R_m $17.000000 -> $17.000000, P+ $17.000000, buffer $0.980000 -> $0.980000 — every number == the client's prediction
+  OK   XU.wd-4-op13-W2: XU I $0.000000 F $0.000000 B $0.980000 | V == SPL == C + I + R + F + B @slot 530514411 V=$517.374137 SPL=$517.374137 C=$411.847140 I=$70.736935 R=$22.100000 S=$0.000000 Rew=$1.710062 B=$10.980000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx XU.resolve (signed by the stranger G6HkGYLd… only): 5Yi1BzqRqqFECvwh9rAtphMf81YoHwuzjczyonYcaTvYnko6MphyZrc6ZPM7VA2Pp9aWCbuBLdA5EYFitv4zJ1Pn
+  OK   XU in WINDDOWN, empty, P+ $17.000000 pending (R_m $17.000000): RefreshLeg of W2's flat slot simulates OK and pays nothing; RefreshLeg optFlag 1 (the removed owner-signed haircut) simulates ix#1 103 invalidParams; ClaimResolved before the resolve simulates ix#1 101 invalidStatus. ResolveMarket by the stranger: RESOLVED at 17000000 / 17000000 (client: 17000000 / 17000000), insFronted $0.000000 -> $0.000000 with P+ still $17.000000 (#24)
+    tx XU.claim-W2 (signed by the stranger G6HkGYLd… only): rwH4uo8uNUdJefqvPu4ohKAAXTtnLdcRd1bdn4Yjt6QtnnHLrizT5sgT7AyCWf6aaAd1ydK6E68ebD6A4J1tCag
+    tx XU.claim-W1 (signed by the stranger G6HkGYLd… only): 5TwYDfpgyPx2zH4HCjd4cFDMvZ7wKFgf14e8aoTikA7ujJLQ8ehEfeEkYJVqhRmkWwBSYRdufJ4AASoEA3Ku9shr
+  OK   XU winners paid by permissionless ClaimResolved after the resolve: W2: pending $8.500000 -> paid $8.500000 (predicted $8.500000); W1: pending $8.500000 -> paid $8.500000 (predicted $8.500000); total $17.000000 of $17.000000 pending; the last claim swept the rest of R_m (0 atoms) — R_m 0, P+ 0
+  OK   XU winners paid: XU I $0.000000 F $0.000000 B $0.980000 | V == SPL == C + I + R + F + B @slot 530514445 V=$517.374137 SPL=$517.374137 C=$428.847140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.710062 B=$10.980000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   PO with a BUFFER: XU equity change since the bankrupt pre-state: W1 +$8.500000, W2 +$8.500000, LA -$8.500000, X -$7.480000 == predicted; each winner's gain $8.500000; bad debt $1.020000, buffer paid $1.020000, written off $0.000000. Both winners are paid in full; the buffer paid X's bad debt in the wind-down (Op 13 charges it too): $2.000000 -> $0.980000
+    tx XU.withdraw-buffer: 5BBihLeN6WXFYEtSSkpHQr3TEeFEWdcQDoyvxqdXn3XRS7KKzncJXssS719brzb7wWpxhtND9SpniSdLcmPVhZrg
+  OK   XU RESOLVED by the stranger (R_m 0, P+ 0); bufferAuth withdrew the leftover buffer $0.980000
+  OK   11b XU resolved: XU I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530514461 V=$516.394137 SPL=$516.394137 C=$428.847140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.710062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   XU.W1: no leg, no pending PnL, no locked margin; capital $28.490000
+    tx XU.W1.withdraw-all: 4FifjGiqn1GwvCn8L5qfCpXiBkJ48ynvSdPGdEda5k5RkC8Fu2rePs25awMr5vPT76qQThaYerBUvQNYDKJqJWmo
+  OK   XU.W2: no leg, no pending PnL, no locked margin; capital $28.490000
+    tx XU.W2.withdraw-all: 5GPKPP7fnaDdRCNJFLLqHoAg1BkWkbuEmbVekdr9vrUxyA4NQ26j4JwyhaU7dGXbGq54LQBnabNHtxDWAvn2PxgR
+  OK   XU.LA: no leg, no pending PnL, no locked margin; capital $21.490000
+    tx XU.LA.withdraw-all: 62MDwSqDT41sgxpPUbGVi9ZyM3FhwR8a1uabwqYz323Xy4xPi4CoTiQSeY2KjQRavcRcheHnPQ2ApZwsN59HzhY1
+  OK   XU.X: no leg, no pending PnL, no locked margin; capital $0.000000
+  OK   XU ALL FUNDS WITHDRAWN: in $77.490000 + buffer $2.000000, out $78.470000 [W1 $28.490000, W2 $28.490000, LA $21.490000, X $0.000000] + buffer back $0.980000; the difference == trade fees in the reward pot 40000 atoms + dust 0
+  OK   11b XU all withdrawn: XU I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530514532 V=$437.924137 SPL=$437.924137 C=$350.377140 I=$70.736935 R=$5.100000 S=$0.000000 Rew=$1.710062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[12 BUFFER on BUF (module insurance $30, fronting 100%, bufferAuth = creator): ops 24 / 25 | bankruptcy covered by the buffer repays the front | fronting under ADL | exact cover -> WINDDOWN]
+    tx BUF.market+pool: 5BdPk3h65MmKg72fgnGvBCRSYbPkkJnFUSeHexkbzpChMJ5TsKB62w5HytLeNgfHcpoSJm3J7Qm2gqM2jyLMrbLc
+    tx BUF.lp1-deposit: 66ZzLFa1Y82Vv9w2dYikkMju3p9qQUL8f9c4cSHUazcG9kfihg9DJwbsyUHykv3Lonknb62tvG1skE9SCoYw9wBm
+  OK   BUF.lp1-deposit: lp1 deposited $30.000000 at NAV I + F = $0.000000 over 0 shares -> minted 29999000 (client predicted 29999000); totalShares 30000000 (predicted 30000000); insurance $0.000000 -> $30.000000
+    tx pfl.BUF.W: 5MuZQTfMpJcDUNCxE7m3Ak7hRHegQLA5sLShyQjKWDNY6zN6SRn5YGUXdGdpkz5V4qDeQ5CLYAu59U8rApudgEK8
+    tx pfl.BUF.A: 66Xeen3P1EmmTEx9fhnE5QjvQczLsMpqcs9xvpKkyUWK5HeuV4LdqCcyKSwGJCi5LfmMknBaX6jABencGz5iAiTZ
+    tx pfl.BUF.B: 46StGSPUnNrnkTv1qUzyyspeXfHoDuKCWWWntuvUSxLEvGDBWpTuGzEW6CkTWcHyDs4fmNeduQu5G3s9nqtdMnJU
+    tx BUF.open-W-A: 4Sxf9YjBmWvLLrNf3FpncfcRtK8y6BtkgXNbvJ6h2yK8n6SdMbYv38ZRpMZZjyc5Qnq2KXwSfd8KU9fWMruSs1yz
+    tx BUF.open-W-B: 8sk4U31HQNbWiBfzLp69wauv1Gm7UsEnsAAUR4Cb8oujrGAeauuNZwEwKqUmMd7XNgLEgY9LMJ8pALmtkyh6ogs
+  OK   12 opened: BUF I $30.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530514661 V=$534.924137 SPL=$534.924137 C=$417.297140 I=$100.736935 R=$5.100000 S=$0.000000 Rew=$1.790062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx BUF.op24-deposit-by-a-non-creator: 27EpfW48WfuTP9LL41FCZiddAA3EpJjU1duMaGJvD2T4Z4dKZpj1fSAP9epqWbbNfT9zNH3xXZ5f6DHgaMiVQESF
+    tx BUF.op24-deposit-by-the-creator: 5b89pgeFkXpXZkgKm4kzkbDqcAXYdUSQuXnRoY1F5x9ALGavdmT5Qi56N49zwY6cWvSbcbvYQntDSJyGDtGS6XZY
+    tx BUF.op25-withdraw-by-bufferAuth: 3nmbnys7caM4yZWpCkw7VkSxJeSt2VR6rpqdgx8bv2G4oW1xfqBR8sj1DRyt3AwRC5b7gfhHBM2VioHa4qp37XDg
+  OK   BUF ops: op 24 amount 0 simulates ix#1 103 invalidParams; op 24 by 2r4iSXYg… (not the creator) $1.00 + by the creator $4.50 -> Market.buffer $5.500000, Dex.totalBuffer +$5.500000, V +$5.500000; op 25 signed by the depositor who is not bufferAuth simulates ix#1 102 unauthorized; $5.500001 simulates ix#1 108 insufficientFunds; bufferAuth withdrew $0.500000 -> buffer $5.000000; the market stays Active
+  OK   12 buffer ops: BUF I $30.000000 F $0.000000 B $5.000000 | V == SPL == C + I + R + F + B @slot 530514705 V=$539.924137 SPL=$539.924137 C=$417.297140 I=$100.736935 R=$5.100000 S=$0.000000 Rew=$1.790062 B=$15.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx BUF.refresh-winner: 7SGf8w4qaFfzUN4a5LgAvxdhC7GSsQV5FEV3rxMV6cH5gUGQKd1wxJpJeJFBK6BrtAyjQgkrACoq781ErEAY8N9
+  OK   BUF at $112.000000: W (long 2.0) refreshed before the losers: insurance fronts its whole gain $24.000000 (predicted $24.000000); insurance $30.000000 -> $6.000000; cumFronted $24.000000
+  OK   12 fronted: BUF I $6.000000 F $24.000000 B $5.000000 | V == SPL == C + I + R + F + B @slot 530514936 V=$539.924137 SPL=$539.924137 C=$441.297140 I=$76.736935 R=$5.100000 S=$0.000000 Rew=$1.790062 B=$15.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx BUF.liquidate-A-covered-by-the-buffer: 8cw7rrkN4S5CbNQ1wQxUmoysNfRrv4JNfGrk6Xm5y91We9DcAfwnwsr2WYyeqR9pzXT4kWeCtS86MeQsbLoqkYu
+  OK   BUF bankruptcy COVERED by the buffer: A (short 1.0, equity $10.980000) owes $12.000000: bad debt $1.020000 < buffer $5.000000 -> Liquidate mode 0: buffer $5.000000 -> $3.980000 (cumBadDebtPaid $1.020000); A's $10.980000 + the buffer's $1.020000 = $12.000000 repay the FRONT first: insFronted $24.000000 -> $12.000000, insurance $6.000000 -> $18.000000 — the insurance LPs lose nothing on this bankruptcy; market Active, adlLong 500000000 (ADL as before); StartWindDown by a stranger simulates ix#1 105 oracleNotStale (B1). BUFFER EXTRACTION: A put in $11.000000 and lost all of it; the long on the other side of A's contract was paid that contract's whole $12.000000 gain — whoever holds both sides nets +$1.000000 = the buffer charge $1.020000 minus A's opening fee
+  OK   12 covered bankruptcy: BUF I $18.000000 F $12.000000 B $3.980000 | V == SPL == C + I + R + F + B @slot 530514955 V=$539.924137 SPL=$539.924137 C=$430.317140 I=$88.736935 R=$5.100000 S=$0.000000 Rew=$1.790062 B=$13.980000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx BUF.refresh-winner-under-adl: 3G9AmKDLXvwhacPSHgBCvGrLKu5Q9NWDqtbeSS5ejzwTQR51HqnJYdwtZG7sNdYXhtZcvUv9toDT4sa2KFttdVNY
+  OK   FRONTING UNDER ADL (new at a603814): at $113.000000 with adlLong 500000000 W's refresh is fronted $1.000000 more (predicted $1.000000): insFronted $12.000000 -> $13.000000 — d5d3ee7 fronted nothing while an ADL haircut was active
+    tx BUF.refresh-B-repays: 5J8eTkoX4YHvyqNbKRTUVGBwgsx4cdqqXRbuhUHAwk92LDCkcMR1fQ86PLeXaoHBwkvvJMGHegAgAQZmoj3bJDWy
+  OK   B (solvent) refreshed: repays $13.000000: insFronted $0.000000, insurance back at $30.000000; counters cumFronted $25.000000 == cumRepaid $25.000000
+  OK   12 fronted under ADL, repaid: BUF I $30.000000 F $0.000000 B $3.980000 | V == SPL == C + I + R + F + B @slot 530514999 V=$539.924137 SPL=$539.924137 C=$418.317140 I=$100.736935 R=$5.100000 S=$0.000000 Rew=$1.790062 B=$13.980000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx BUF.op25-withdraw-down-to-the-bad-debt: 2enTXTeNV6Wt2UfNebzT1oz4Rn13yhrxGf4hKqkwz6g5pwiromVTxaSGwszJpbjnZdMgLkfCTePiY3mkqQT2Vocq
+    tx BUF.liquidate-B-exact-cover: 36rSE31HpNMtj63ECG1q3Wshwb7mpUALNCj2d9ddkGNM6NgsRnzvyAVXh9CoA68FVDwDhjgVwodnqQYULd8fztfR
+  OK   EXACT COVER: bufferAuth withdrew the buffer down to B's bad debt $1.020000 (market still Active: op 25 never winds down). B's Liquidate mode 0: the buffer pays the whole bad debt (pot +$4.000000 = B's whole loss) AND, being at 0 afterwards, the market is WindDown; the bankrupt short is closed without ADL (oi 1000000/0, raw 2000000/0, adlLong 500000000 unchanged). Afterwards: UpdateOracle ix#1 101 invalidStatus, StartWindDown ix#1 101 invalidStatus, Liquidate ix#1 101 invalidStatus; op 24 DepositBuffer of $1 still simulates OK (a refill does not revive the market)
+  OK   12 exact cover -> WINDDOWN: BUF I $30.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515096 V=$536.964137 SPL=$536.964137 C=$415.337140 I=$100.736935 R=$9.100000 S=$0.000000 Rew=$1.790062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx BUF.wd-op13-W (signed by the stranger G6HkGYLd… only): 3wUapYxKh739UM3G8DPQ4aoigNGbhcNdRsEeqePBr3PfbHQoDUdgBcrvZWuGZ9Ldhzmr63DaDy1ApXXDGjq4Ntwc
+  OK   BUF.wd-op13-W Op 13 on BUF.W (long raw 2000000): oi 1000000/0 raw 2000000/0 -> oi 0/0 raw 0/0 (side oi -1000000), adl 1000000000/1000000000, active legs 1 -> 0; settled gain $4.000000, paid now $0.000000, pending PnL $4.000000; portfolio capital $58.180000 -> $64.960000, locked $6.780000 -> $0.000000; R_m $4.000000 -> $4.000000, P+ $4.000000, buffer $0.000000 -> $0.000000 — every number == the client's prediction
+  OK   BUF.wd-op13-W: BUF I $30.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515107 V=$536.964137 SPL=$536.964137 C=$415.337140 I=$100.736935 R=$9.100000 S=$0.000000 Rew=$1.790062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx BUF.resolve (signed by the stranger G6HkGYLd… only): 2ektxccsuwJLhZJD5mkdZPucNJtW7TLkGQSca1xnDsmdhqWWtzYzgHiDe2jvvtCC55atDBvYj4tNQFxN2oirSijd
+  OK   BUF in WINDDOWN, empty, P+ $4.000000 pending (R_m $4.000000): RefreshLeg of W's flat slot simulates OK and pays nothing; RefreshLeg optFlag 1 (the removed owner-signed haircut) simulates ix#1 103 invalidParams; ClaimResolved before the resolve simulates ix#1 101 invalidStatus. ResolveMarket by the stranger: RESOLVED at 4000000 / 4000000 (client: 4000000 / 4000000), insFronted $0.000000 -> $0.000000 with P+ still $4.000000 (#24)
+    tx BUF.claim-W (signed by the stranger G6HkGYLd… only): cN2KbHugEXM4tim3w1Ai4Cnvz74zVEuupSVeV482GkSgjpXDnozA5B3sntcBzzss8oFPS5Jk3EgSo56m3hLFYyV
+  OK   BUF winners paid by permissionless ClaimResolved after the resolve: W: pending $4.000000 -> paid $4.000000 (predicted $4.000000); total $4.000000 of $4.000000 pending; the last claim swept the rest of R_m (0 atoms) — R_m 0, P+ 0
+  OK   BUF winners paid: BUF I $30.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515127 V=$536.964137 SPL=$536.964137 C=$419.337140 I=$100.736935 R=$5.100000 S=$0.000000 Rew=$1.790062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   BUF wind-down: a stranger's Op 13 closed W (gain $4.000000 pending), ResolveMarket + ClaimResolved paid it $4.000000 — 100%: the buffer covered the bad debt exactly, nobody is haircut
+    tx BUF.lp1-withdraw-after-resolve: vqYVMLrAQ8GPwFHe4Du7iHmwQ14i6fVioL9ptxo2Hx3nvyqKu5K2hKLeDcKQiu1VRHiW4kQSZ4Lh94tXwbH3VJv
+  OK   BUF.lp1-withdraw-after-resolve: lp1 burned 29999000 of 30000000 shares for CASH floor(burn x I / total) = $29.999000 (client predicted $29.999000); insurance $30.000000 -> $0.001000, insFronted $0.000000 unchanged, totalShares 1000
+  OK   BUF RESOLVED: op 24 simulates ix#1 101 invalidStatus, op 25 on the empty buffer simulates ix#1 108 insufficientFunds; the insurance LP withdrew $29.999000 of its $30.000000 (the 1000 dead shares' 1000 atoms stay): TWO bankruptcies (bad debt $1.020000 + $1.020000), both paid by the buffer, cost insurance nothing
+  OK   12 resolved: BUF I $0.001000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515137 V=$506.965137 SPL=$506.965137 C=$419.337140 I=$70.737935 R=$5.100000 S=$0.000000 Rew=$1.790062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   BUF.W: no leg, no pending PnL, no locked margin; capital $68.960000
+    tx BUF.W.withdraw-all: gx52Z8WmjE2BnpAaofBVCQg8MHxsp1qDx9fFgExBiCGnz8vSHBMy24KtBcp88WWY3pvY4WYwsBtvqtjQdF5JZG2
+  OK   BUF.A: no leg, no pending PnL, no locked margin; capital $0.000000
+  OK   BUF.B: no leg, no pending PnL, no locked margin; capital $0.000000
+  OK   BUF ALL FUNDS WITHDRAWN: traders in $67.000000, out $68.960000 [W $68.960000, A $0.000000, B $0.000000] = in + the buffer's bad-debt payments $2.040000 (cumBadDebtPaid) - trade fees 80000 atoms - 0 atoms of ADL rounding dust: the buffer money went to the winners
+  OK   12 all withdrawn: BUF I $0.001000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515148 V=$438.005137 SPL=$438.005137 C=$350.377140 I=$70.737935 R=$5.100000 S=$0.000000 Rew=$1.790062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   BUF final accounting: traders in $67.000000, out $68.960000 = in + $2.040000 paid by the buffer (cumBadDebtPaid = the two bad debts) - 80000 atoms of trade fees - 0 atoms; those 0 atoms are the winner's floored gain under the ADL haircut (pending $4.000000 of a $4 move), left in the pot and swept into INSURANCE by the last ClaimResolved: I_m 1000 + LP withdrawal 29999000 - deposit 30000000 = 0
+
+[13 FUNDING HOOK on FND (operator oracle, fundingCfg = cap 100 bps / 8 h): UpdateOracle carries (fundSign, fundE6); cap, sign, empty market]
+    tx FND.market: Wvah74q4VJfNTL6f7XLVRcAbBzEfKC6bMmHwQjq57CfadZ4scPfdFTvpFecrGxERwAHYSsm72Z717kNpfgCwLba
+  OK   FND created with fundingCfg 429496729600 = cap 100 bps / 8 h (premiumEwma 0, exitWindow 0: not written at 06b4f17). EMPTY market: UpdateOracle with fundE6 = 1 simulates ix#1 104 oracleClamp, with fundSign 1 alone ix#1 104 oracleClamp; a 2x price jump without funding simulates OK (the empty-market snap is still there)
+    tx pfl.FND.long: 5RBsupFdPngi5MKuaJGfj4Ad7ZwfZMWAEK1DVwXcZZh5yohvMLEmSPt2ZSBY7Xk4ip4yJJTdkZ3i5ejhNstufzqU
+    tx pfl.FND.short: 5bAyCAzS6HzuAv612bePa86DCDZ19KVGUc9eFwBNdwrf7A1zU3CAYR2NgMB36ixXJ9EWuoyL9qbuJkLRCHVAXKUg
+    tx FND.open: 2v88ehZkfUiRiiB87hBtiv9U5ujYGtr2NVVnb9RtBaLHU7p5UFYMVWkFHwnbbq5a7WmwdQij1P68hzcj2q3o5aAZ
+  OK   13 FND opened: FND I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515196 V=$478.005137 SPL=$478.005137 C=$390.337140 I=$70.737935 R=$5.100000 S=$0.000000 Rew=$1.830062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx FND.longsPay.pre-refresh (signed by the stranger G6HkGYLd… only): 3pjSQjmEhLG3afbuQxRuTojhhbj6o6138apFqNVQaffRBJ5sNdeRFbMWTPqK9xNhFyte1FNgrWpP6ZdAx7KK87Mm
+    waiting 13 slots (FND: 25 slots since the last oracle update)
+    tx FND.longsPay.update-oracle-with-funding: 4P4P49v5Km3gp1ehjsp6T4hXZjcuZwR3jtdbP3ojSZus6KkqyPoFG7yT1mxDYvmg3BA5F4NfDvHqi2CJPBUadcTd
+  OK   FND longsPay: UpdateOracle at the same price with fundSign 0, fundE6 500 (cap 500 at slot 530515236, 555 at the landing slot 530515240, dt 40; formula mark x 100 bps x dt / 72000) landed: K long -5000000, K short 5000000 (= -/+ fundE6 x 10000); unsettled PnL long -500 atoms, short 500 atoms on 1000000 units == predicted (the payer is charged ceil, the receiver floor). Simulated: fundE6 1056 (above the cap) ix#1 104 oracleClamp; fundSign 2 ix#1 104 oracleClamp; a full-clamp price step + fundE6 1 ix#1 104 oracleClamp (the funding shares the clamp budget), the same step without funding OK
+    tx FND.longsPay.settle (signed by the stranger G6HkGYLd… only): 4ptT6vNGeqVNG6DjY6be6i1KppbrHnuY2CN9zBJF3AcnYRGeQBtSbWDgkgsyRboACzwAj9knof6PdztUJhsoX1pK
+  OK   FND longsPay settled by a stranger's RefreshLeg: long equity -500 atoms, short equity 500 atoms; pot R_m 0 (the rounding atom), P+ 0 — funding moved 500 atoms from the long to the short
+  OK   13 FND longsPay: FND I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515255 V=$478.005137 SPL=$478.005137 C=$390.337140 I=$70.737935 R=$5.100000 S=$0.000000 Rew=$1.830062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx FND.shortsPay.pre-refresh (signed by the stranger G6HkGYLd… only): 5KcEHw9pp2gY4EZRpZRcZ2YaHezd9osGPcj2576WMQp4f36jmweXY4dzGNdBZQ3WhCkFvNQf1jZ1VQQdgxkzPGNB
+    waiting 13 slots (FND: 25 slots since the last oracle update)
+    tx FND.shortsPay.update-oracle-with-funding: i7Yvs6psXSCWXS8GuJLiTMAX2AtyRxdA9gy7E34XNSZhheXzjP5Jtc6CW5obzkMRLNLwMcNFgDHXpw4AAw9fVKN
+  OK   FND shortsPay: UpdateOracle at the same price with fundSign 1, fundE6 500 (cap 500 at slot 530515295, 569 at the landing slot 530515300, dt 41; formula mark x 100 bps x dt / 72000) landed: K long 5000000, K short -5000000 (= -/+ fundE6 x 10000); unsettled PnL long 500 atoms, short -500 atoms on 1000000 units == predicted (the payer is charged ceil, the receiver floor). Simulated: fundE6 1056 (above the cap) ix#1 104 oracleClamp; fundSign 2 ix#1 104 oracleClamp; a full-clamp price step + fundE6 1 ix#1 104 oracleClamp (the funding shares the clamp budget), the same step without funding OK
+    tx FND.shortsPay.settle (signed by the stranger G6HkGYLd… only): 3xf8h7vcoQocyYHFA82P5jTzZZguxvc8eatJqYiVv1G1NeoAWNSKzdocWVuyyhZbLBn83dS67sRuheB576Chrar4
+  OK   FND shortsPay settled by a stranger's RefreshLeg: long equity 500 atoms, short equity -500 atoms; pot R_m 0 (the rounding atom), P+ 0 — funding moved 500 atoms from the short to the long
+  OK   13 FND shortsPay: FND I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515315 V=$478.005137 SPL=$478.005137 C=$390.337140 I=$70.737935 R=$5.100000 S=$0.000000 Rew=$1.830062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+    tx FND.close: 6exkfHbaFvfC8ae3hmajaSsYPKgLYN6WtK8qpSabvwuVfo768KoUDmMMR4Lz6YA9pfHGKHiNqpVqESuWmb5BCJN
+    tx FND.long.withdraw-all: 4UbTyc3pYN44pHPjXUsBF2E1DKiGPz7qLfMxHmdnWQY9QacTCddVuqmsdi4jCA4WAweQBF7VdDaNsviekgcvfpJq
+    tx FND.short.withdraw-all: 3XKXkTf48emufM6X2mGSGYdunQxCwvnxWJfeK1hSwAu98C6sPiwjCKMgiLNsLWrHgKmU8Lct89w1JaaHLnyyjiR1
+  OK   FND closed and withdrawn: oi 0/0, R_m 0 atoms, reward pot 40000 atoms
+  OK   13 FND closed: FND I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515351 V=$438.045137 SPL=$438.045137 C=$350.377140 I=$70.737935 R=$5.100000 S=$0.000000 Rew=$1.830062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+
+[14 CLOSE on CLS: CloseAccount of a drained RESOLVED market (no TombstoneMarket) by a stranger; Portfolio CloseAccount; the shorter account lists]
+    tx CLS.market: 5jz6mJ4VT9ouP7Lfz2NEwt3DLykVnQtejizKf7JqHriQgLzavmcHVLM1BStNg3gtDQY5QbZeFegeyPhDo92eCv58
+    tx pfl.CLS.a: 5gZfUxgoiVdX2AMHLhJGC881dm7emf66yg4Bu7JUDLSG3aQ1iwM41CGJXwcGXSDKm8V6w53Q15H4QjaZRMb3RETj
+    tx pfl.CLS.b: 2SvP6QRD5b3dbcv1X5borXGNakkaxzSu5ECtpqLm2oLN5LVrz9kG819C8BFie1GtZramRHGcpfhENu4jCs3FwkG8
+    tx CLS.open: 3sK1ms5iucCS96MNVF3hDvZB3u7ETXZWWmsWXrTpKgTFBYsVaambU3MSEYGSyNy7W2UEUc7gAZkcvARDnAtFMxH7
+    tx CLS.close: 4rZ1mwntGPiwBb9sUpBib9BA1mo8YcMMrBxL4bvVFZbXGLjEBxjv4XvVh5oMNs7Rr37S2xgyPdqsnPaizg1XXpMD
+  OK   CLS: a 0.5 long / short opened at $100 and closed at $102 while ACTIVE, the winner realized by RefreshLeg (paid 1:1): market empty, both portfolios without a leg slot (Portfolio.legCount 0, portfolioId 0: not written at 06b4f17)
+  OK   14 CLS traded: CLS I $0.000000 F $0.000000 B $0.000000 | V == SPL == C + I + R + F + B @slot 530515445 V=$468.045137 SPL=$468.045137 C=$380.357140 I=$70.737935 R=$5.100000 S=$0.000000 Rew=$1.850062 B=$10.000000 | PotMutex ok | insFronted + cumRepaid == cumFronted
+  OK   CLS ACTIVE with a fresh oracle: StartWindDown in its 1-account form (no signer account) simulates ix#1 105 oracleNotStale; CloseAccount of the market simulates ix#1 101 invalidStatus
+    waiting 106 slots (CLS operator oracle going stale (maxStaleness 120))
+    tx CLS.start-wind-down (signed by the stranger G6HkGYLd… only): 2w52VWzPjqBJTFMU76yt9YkhKG93eSSyD3Vqoa5bFJUyMCTLXA3eA11ckhQWtJYKBLfvRBHFnThoQkYKzdp21ufi
+    tx CLS.resolve (signed by the stranger G6HkGYLd… only): pY2R1brJ5aQ9FLSbN7P91LhVha7ki1GoMLdCN1Pyk2YBC65r9VsANRJMnGygNrt8fL1McgY2eWKvvEYow1KgLS2
+  OK   CLS wound down (1-account StartWindDown, signed by the stranger as fee payer only) and RESOLVED; reward pot 20000 atoms (trade fees + swept dust) still inside: CloseAccount of the market simulates ix#1 119 nonzeroState
+    tx CLS.claim-reward: AN4xo9vGhSrxML4SbEXrAaE8m8DYYxjBz5XCxGR2PazEbUCaqkobUR4zqkrVZDMt2Kb4PAUMEMAGBzBTRUAH7wC
+    tx CLS.close-market-account (signed by the stranger G6HkGYLd… only): Ue5sa52NAMT5MzzBSQWqwiEMcNv5wtcQiWo3EfvdEi3UeaARwV2K26Q8b7NdPJ4vrCJR3CRXZYXASN2EzBM34ce
+  OK   CLS drained (reward pot claimed by its recipient, insurance / buffer / pot 0): CloseAccount of the MARKET account sent by the stranger G6HkGYLd… — not the creator, no role on the market — landed; the account is gone and its rent 1524400 lamports went to the stranger (balance +1519400 = rent - fee 5000). There is no TombstoneMarket step and no authority check on a market close
+    tx CLS.a.withdraw-all: 4n1wudXdoZasRZeMY6pjJ45B1eGn17VH18qdG7YFzhvJvWmcDDtRrPBHnGUQggTrXkJRzC8csEKLiYBAhmA46Zby
+    tx CLS.a.close-portfolio: HMzwz7AHz2bTfkKtYJGzhabtWUrvwWLZGuyu4omYhRB61a2uPhmcxGCas8fgDmHyBLL49JDk3CEffTYwdtVRi4t
+  FAIL Portfolio CloseAccount: B with $13.990000 of capital simulates "InvalidAccountForFee"; the emptied A closed by a non-owner simulates ix#1 111 ownerMismatch; closed by its owner: the account is gone (rent 2842800 lamports returned)
+    tx CLS.b.withdraw-all: 4Fw6JzJ486ksX13fkKni35HafxeCXqfEQbchcZtrQqrjFajCTqWrcN5CmJcznR3yiY6sVZbqfn1gBza1ZYFWxgor
+    tx CLS.b.close-portfolio: 4SCEZou6CW3dnzVARUwyCyp7UTRgytXiDd1xJdHkC5kk8ZTNYtmbtAYz4tcq2Zia34aEdpyt9w1tU96KyaWGK6dF
+  OK   14 CLS closed: V == SPL == C + I + R + F + B @slot 530515653 V=$438.045137 SPL=$438.045137 C=$350.377140 I=$70.737935 R=$5.100000 S=$0.000000 Rew=$1.830062 B=$10.000000
+  FAIL account lists at 06b4f17: CreateMarket with 4 accounts and no signer simulates OK; with a fifth, NON-signing account OK; in the dcf6996 form (creator = oracleAuth as a signing fifth account) OK. StartWindDown on the ACTIVE TST market with a fresh oracle: 1 account OK, the old 2-account form OK (both reach the staleness check)
+  OK   checkDexInvariants (v2: V = C + I + R + F + B, ΣI, ΣR, ΣF, ΣB, front counters over all 18 markets)
+
+V2-SMOKE RUN: 238 ok, 2 failed
+exit 1

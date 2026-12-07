@@ -1,0 +1,138 @@
+=== round-4 UNWIND on mainnet — DRY (nothing is sent) — phase all — program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB (e3e534d), DEX 6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn ===
+    RPC https://mainnet.helius-rpc.com/?api-key=*** prize owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK; proceeds -> 4snnzhe6XrsoZECrWerCa3SAsifFRcwEbBW8dXeAxG7H
+
+[state @slot 478641778] V=$7057.607610 SPL=$7057.607610 C=$4263.084583 I=$2782.800000 R=$11.411795 S=$0.000000 Rew=$0.311232
+  market BTC 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp (id 1): Active, mark $47686.508782, oi 3001/3001, rawBasis 3001/3001, adl ONE/ONE, activeLegs 7, insurance $1394.400000 (1394400000 shares, fronted 0, maxFrontBps 0), R $11.331439 P+ $1.102922, rewards $0.227995, admin NONE, winner payout ratio once settled 100%
+  market ETH 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16 (id 6): Active, mark $1474.486982, oi 0/0, rawBasis 0/0, adl ONE/ONE, activeLegs 0, insurance $1388.400000 (1388400000 shares, fronted 0, maxFrontBps 0), R $0.080356 P+ $0.079075, rewards $0.083237, admin NONE, winner payout ratio once settled 100%
+  OUR portfolios (owner on chain ∈ {funder A3Mu2nQd…, smoke taker mL4pU2gW…, oracle key GidoyxeA…}):
+    vault portfolio 4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7: capital $1388.400000 + locked $0.000000, IM $0.000000, legs [flat] -> expected $1388.400000
+    userCross 9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh: capital $1348.979365 + locked $8.130574, IM $13.550957, legs [long 3000@BTC], unsettled gain $7.370561 -> expected $1364.480500
+    smoke taker Dwin13XcZAT2weJ6weYFfWnmjCMnF1nr91bu8gyARX4E: capital $0.000000 + locked $0.000000, IM $0.000000, legs [flat] -> expected $0.000000
+    AMM LP FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ: capital $1429.639422 + locked $0.479988, IM $0.799979, legs [short 170@BTC], unsettled loss $0.104269 [matcher-bound] -> expected $1430.015141
+    insurance receipt 9LzCRhTBJX4dWydKXE9qiXPzn6W6Hu81X1nckj2nvmeJ on BTC: 1388400000 of 1394400000 shares = $1388.400000
+    insurance receipt H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF on ETH: 1388400000 of 1388400000 shares = $1388.400000
+  THIRD-PARTY portfolios: 25 (11 with collateral, 5 with open legs): collateral $87.455234, booked posPnl $1.181997
+    7uCHtLGW… owner ENmSgWCP…: capital $0.000000 + locked $0.000000, legs [flat], posPnl $1.102922
+    AAYR4C4n… owner D3rW1Q4X…: capital $0.936120 + locked $0.064115, legs [short 18@BTC], unsettled gain $0.210821
+    CeFaaCnz… owner D3rW1Q4X…: capital $0.996478 + locked $0.003561, legs [long 1@BTC], unsettled loss $0.011778
+    De8KkfGo… owner 52f51VSy…: capital $4.599388 + locked $5.380334, legs [short 2012@BTC], unsettled loss $5.648745
+    E6sNjqci… owner D3rW1Q4X…: capital $0.002510 + locked $0.000000, legs [short 1@BTC], unsettled gain $0.009182
+    FQMSsrTn… owner 5kHuDst9…: capital $0.000000 + locked $0.000000, legs [flat], posPnl $0.079075
+    GmC4tktq… owner FEJVyRrS…: capital $10.043352 + locked $2.787467, legs [short 800@BTC], unsettled gain $8.398170
+    third-party insurance receipt 8QPJ8nys… owner D3rW1Q4X… on BTC: 6000000 shares = $6.000000
+  OK   BTC: market admin is burned — every step below is owner-signed (our own accounts) or permissionless
+  OK   ETH: market admin is burned — every step below is owner-signed (our own accounts) or permissionless
+  OK   conservation before P1 @slot 478641779: V=$7057.607610 SPL=$7057.607610 C=$4263.084583 I=$2782.800000 R=$11.411795 S=$0.000000 Rew=$0.311232
+
+[P1: insurance receipts, flat portfolios, our own bilateral closes, residual collateral — no keeper stop needed]
+  AMM LP FZ2C2kHZ…: bound to OracleAmm ctx WhYr5qxz… (maxUtilBps 20000 over 2 markets); third-party open interest it can be asked to take over: $135.000509 -> keeps $148.500560 while a market is ACTIVE
+  OK   BTC: our receipt 9LzCRhTB… is withdrawable now (fronted 0 / adl ONE / cooldown over) — burn 1388400000 of 1394400000 shares -> $1388.400000; the other 6000000 shares ($6.000000) are THIRD-PARTY and stay
+  OK   ETH: our receipt H5pNGMeR… is withdrawable now (market empty: no gate) — burn 1388400000 of 1388400000 shares -> $1388.400000
+  vault portfolio 4oqFBi5V…: flat, capital $1388.400000 -> withdraw $1388.400000
+  OK   P1 tx 1 [withdraw-insurance.BTC, withdraw-insurance.ETH, withdraw.vault-portfolio] simulates OK against live mainnet (6594 CU, 585 B): wallet +$4165.200000 (planned $4165.200000), conservation on the post-state holds
+  BTC: our longs 3000 [userCross 3000], our shorts 170 [AMM LP 170]; third-party longs 1 (1 legs), shorts 2831 (4 legs)
+    close 170 bilaterally: userCross (long) x AMM LP (short) — Trade mode=1 at the mark, both signed by us
+  NOTE BTC: long 2830 (userCross) is the counterparty of THIRD-PARTY legs and CANNOT be closed before the wind-down (a bilateral close needs their signature; ForceClosePair needs WINDDOWN) — market oi after our closes 2831/2831
+  OK   P1 tx 2 [1 bilateral close(s) between our own portfolios, legs refreshed in the same tx] simulates OK (6096 CU, 377 B)
+  userCross 9vtoSvrh… after the closes: capital $1356.383330 + locked $8.097170, legs [long 2830@BTC] (notional $134.952820, IM $13.495282) -> keep $148.448102 (max of 3 x IM and 110% of the notional that faces third parties), withdraw $1216.032398
+  AMM LP FZ2C2kHZ… after the closes: capital $1430.015141 + locked $0.000000, legs [flat] (notional $0.000000, IM $0.000000) -> keep $148.500560 (the vault keeps quoting the hunters' exit), withdraw $1281.514581
+  OK   P1 tx 2+3 as ONE transaction [refresh legs, 1 close(s), 2 WithdrawCollateral] simulates OK (10988 CU, 545 B): wallet +$2497.546979 (planned $2497.546979), conservation on the post-state holds
+  OK   after P1 the vault still gives hunter De8KkfGo… (short 2012@BTC) an exit: [P1 tx 2+3, its TradeWithMatcher for 2000 (the ctx's maxFillQty is 2000)] simulates OK — hunter left [short 12@BTC], LP takes over [short 2000@BTC] with $148.772901
+  OK   after P1 the vault still gives hunter GmC4tktq… (short 800@BTC) an exit: [P1 tx 2+3, its TradeWithMatcher for 800 (the ctx's maxFillQty is 2000)] simulates OK — hunter left [flat], LP takes over [short 800@BTC] with $148.609497
+  P1 would recover: $6662.746979 into 4snnzhe6XrsoZECrWerCa3SAsifFRcwEbBW8dXeAxG7H
+  OK   conservation after P1 @slot 478641780: V=$7057.607610 SPL=$7057.607610 C=$4263.084583 I=$2782.800000 R=$11.411795 S=$0.000000 Rew=$0.311232
+  OK   conservation before P2 @slot 478641781: V=$7057.607610 SPL=$7057.607610 C=$4263.084583 I=$2782.800000 R=$11.411795 S=$0.000000 Rew=$0.311232
+
+[P2: wind-down — StartWindDown once the oracle is stale, ForceClosePair after the exit window, ResolveMarket, claim, sweep]
+  BTC quote keeper: RUNNING (pid 3270108) [/tmp/lean-quote-keeper-4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp.lock]
+  ETH quote keeper: RUNNING (pid 3269998) [/tmp/lean-quote-keeper-74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16.lock]
+  keeper pause file /home/ubuntu/.lean-r4-keepers.pause: ABSENT (cron relaunches the keepers every 5 min)
+  BTC: active-fresh; oracle age 12 of maxStaleness 9000 slots (lastOracleSlot 478641766), exitWindow 10 slots
+      StartWindDown is accepted from slot 478650767 = lastOracleSlot + 9000 + 1: 8989 slots from now (~31 min 57 s at 213 ms/slot) IF no adapter crank lands meanwhile; from a keeper stop it is 9001 slots (~31 min 59 s); ForceClosePair 10 slots (~2 s) after StartWindDown lands
+      exit plan (on the simulated post-P1 state): ForceClosePair(userCross long x hunter De8KkfGo… short) closes 2012; ForceClosePair(userCross long x hunter GmC4tktq… short) closes 800; ForceClosePair(userCross long x hunter AAYR4C4n… short) closes 18; ForceClosePair(hunter CeFaaCnz… long x hunter E6sNjqci… short) closes 1
+  OK   BTC: the planner replay of e3e534d ForceClosePair / ClearDeadLeg ends with oi 0/0, rawBasis 0/0, no open leg after 4 permissionless instruction(s)
+  OK   BTC: RefreshLeg of 1 flat leg(s) with booked posPnl simulates OK — permissionless, pays [hunter 7uCHtLGW… +$1.102922]
+  OK   BTC: StartWindDown right now simulates ix#1 105 oracleNotStale — no admin bypass at e3e534d, the oracle must be stale first
+  OK   BTC: op 15 ForceClosePair exists at e3e534d and is gated only by the market state — unsigned, it simulates ix#1 101 invalidStatus now (it would be 123 invalidInstruction if the opcode were gone, 102 if it needed an admin)
+  OK   BTC: ResolveMarket now simulates ix#1 101 invalidStatus (needs WINDDOWN and oi = rawBasis = activeLegs = 0)
+  -> TODO BTC: stop the keepers + the crank cron, wait 9001 slots, StartWindDown, wait 10 slots, 4 ForceClosePair, ResolveMarket, ClaimResolved x flat legs, SweepSurplus
+  ETH: active-fresh; oracle age 21 of maxStaleness 9000 slots (lastOracleSlot 478641757), exitWindow 10 slots
+      StartWindDown is accepted from slot 478650758 = lastOracleSlot + 9000 + 1: 8980 slots from now (~31 min 55 s at 213 ms/slot) IF no adapter crank lands meanwhile; from a keeper stop it is 9001 slots (~31 min 59 s); ForceClosePair 10 slots (~2 s) after StartWindDown lands
+      exit plan (on the simulated post-P1 state): no open leg — StartWindDown then ResolveMarket back to back (ResolveMarket has no exit window)
+  OK   ETH: the planner replay of e3e534d ForceClosePair / ClearDeadLeg ends with oi 0/0, rawBasis 0/0, no open leg after 0 permissionless instruction(s)
+  OK   ETH: RefreshLeg of 1 flat leg(s) with booked posPnl simulates OK — permissionless, pays [hunter FQMSsrTn… +$0.079075]
+  OK   ETH: StartWindDown right now simulates ix#1 105 oracleNotStale — no admin bypass at e3e534d, the oracle must be stale first
+  OK   ETH: ResolveMarket now simulates ix#1 101 invalidStatus (needs WINDDOWN and oi = rawBasis = activeLegs = 0)
+  -> TODO ETH: stop the keepers + the crank cron, wait 9001 slots, StartWindDown, wait 10 slots, 0 ForceClosePair, ResolveMarket, ClaimResolved x flat legs, SweepSurplus
+  OK   conservation after P2 @slot 478641782: V=$7057.607610 SPL=$7057.607610 C=$4263.084583 I=$2782.800000 R=$11.411795 S=$0.000000 Rew=$0.311232
+  OK   conservation before P3 @slot 478641782: V=$7057.607610 SPL=$7057.607610 C=$4263.084583 I=$2782.800000 R=$11.411795 S=$0.000000 Rew=$0.311232
+
+[P3: drain + close everything of ours that is flat; reclaim rent]
+  OK   BTC receipt 9LzCRhTB…: [WithdrawInsurance (P1), CloseAccount] simulates OK — rent 0.001097 SOL back to the funder
+  OK   ETH receipt H5pNGMeR…: [WithdrawInsurance (P1), CloseAccount] simulates OK — rent 0.001097 SOL back to the funder
+  OK   vault portfolio 4oqFBi5V…: [WithdrawCollateral $1388.400000, CloseAccount] simulates OK — rent 0.005608 SOL back to the funder
+  NOTE userCross 9vtoSvrh…: still holds [long 3000@BTC] against third parties — drained and closed after P2 (expected $1364.480500)
+  OK   smoke taker Dwin13Xc…: [CloseAccount] simulates OK — rent 0.005608 SOL back to the funder
+  NOTE AMM LP FZ2C2kHZ…: still holds [short 170@BTC] against third parties — drained and closed after P2 (expected $1430.015141)
+  NOTE oracle key GidoyxeA… holds 1.632906 SOL: swept to the funder by P3 once both markets are RESOLVED (it pays the keepers until they are stopped)
+  OK   conservation after P3 @slot 478641783: V=$7057.607610 SPL=$7057.607610 C=$4263.084583 I=$2782.800000 R=$11.411795 S=$0.000000 Rew=$0.311232
+
+[third parties: every portfolio / receipt is withdrawable by its own owner — simulated with THEIR key as the (unsigned) signer]
+  OK   hunter 4oq76oLs… (owner AL5dFKjW…): flat, ALL collateral $39.668865 — WithdrawCollateral simulates OK; left in the portfolio $0.000000
+  OK   hunter 7uCHtLGW… (owner ENmSgWCP…): flat, ALL collateral $1.102922 (incl. booked posPnl $1.102922, realized permissionlessly first) — 1 realize + WithdrawCollateral simulates OK; left in the portfolio $0.000000
+  OK   hunter AAYR4C4n… (owner D3rW1Q4X…): open [short 18@BTC], collateral above its initial margin $1.125220 — WithdrawCollateral simulates OK; left in the portfolio $0.085836 (margin of the open leg)
+  OK   hunter CeFaaCnz… (owner D3rW1Q4X…): open [long 1@BTC], collateral above its initial margin $0.983492 — WithdrawCollateral simulates OK; left in the portfolio $0.004769 (margin of the open leg)
+  NOTE hunter De8KkfGo…: $4.330977 is all initial margin of [short 2012@BTC] at the current mark — free once the leg is closed (by its owner now, by ForceClosePair in the wind-down)
+  OK   hunter E6sNjqci… (owner D3rW1Q4X…): open [short 1@BTC], collateral above its initial margin $0.006923 — WithdrawCollateral simulates OK; left in the portfolio $0.004769 (margin of the open leg)
+  OK   hunter FQMSsrTn… (owner 5kHuDst9…): flat, ALL collateral $0.079075 (incl. booked posPnl $0.079075, realized permissionlessly first) — 1 realize + WithdrawCollateral simulates OK; left in the portfolio $0.000000
+  OK   hunter GmC4tktq… (owner FEJVyRrS…): open [short 800@BTC], collateral above its initial margin $17.414068 — WithdrawCollateral simulates OK; left in the portfolio $3.814921 (margin of the open leg)
+  OK   hunter Gsy3cjzZ… (owner AG3Y3nwT…): flat, ALL collateral $0.951328 — WithdrawCollateral simulates OK; left in the portfolio $0.000000
+  OK   hunter HDrUv5Fc… (owner 2xmWCSAD…): flat, ALL collateral $13.000000 — WithdrawCollateral simulates OK; left in the portfolio $0.000000
+  OK   hunter HX3c7eZh… (owner J4JfpLsf…): flat, ALL collateral $0.168276 — WithdrawCollateral simulates OK; left in the portfolio $0.000000
+  OK   hunter HZ7eS14Y… (owner D3rW1Q4X…): flat, ALL collateral $0.059984 — WithdrawCollateral simulates OK; left in the portfolio $0.000000
+  OK   hunter J1T1FdgJ… (owner 12Nqk2jy…): flat, ALL collateral $8.793456 — WithdrawCollateral simulates OK; left in the portfolio $0.000000
+  OK   third-party insurance receipt 8QPJ8nys… on BTC (owner D3rW1Q4X…): WithdrawInsurance of its 6000000 shares ($6.000000) simulates OK; it stays withdrawable in WINDDOWN and RESOLVED (only TOMBSTONED with insurance > 0 blocks it, and TombstoneMarket itself requires insurance == 0)
+  12/12 third-party portfolios with something to take out simulate OK now ($87.263904 collateral in them)
+  argued from source + the planner replay (not simulable before the wind-down exists): legs still open at the wind-down are closed by ForceClosePair at the frozen mark with NO owner signature (settled first, margin released to free capital); after ResolveMarket every leg is FLAT, WithdrawCollateral checks only OPEN legs (Program.lean:1139-1151) and never a market status, and a flat leg's posPnl is paid by the permissionless ClaimResolved.
+
+[SOL / rent inventory]
+     15.248491 SOL  funder wallet                      A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK  OURS — wallet balance
+      0.000000 SOL  smoke taker wallet                 mL4pU2gWxuXBQVcwWL6Rdc5vSLbHFgdyjVYubYvAvAv  (account does not exist)
+      1.632906 SOL  oracle key wallet                  GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i  OURS — wallet balance
+      0.005608 SOL  vault portfolio                    4oqFBi5VnGrUiwPEC8SZ9kJXHQi2QSucCBQE3TtGMMj7  OURS — rent back via CloseAccount in P3
+      0.005608 SOL  userCross                          9vtoSvrhv5vw7qt6oUdBw835B4pejrmbjWmie3uz2RMh  OURS — rent back via CloseAccount in P3
+      0.005608 SOL  smoke taker                        Dwin13XcZAT2weJ6weYFfWnmjCMnF1nr91bu8gyARX4E  OURS — rent back via CloseAccount in P3
+      0.005608 SOL  AMM LP                             FZ2C2kHZAumbmW4fSTgPbFbYYsHEwGEoBNDzVSW5UUCQ  OURS — rent back via CloseAccount in P3
+      0.001097 SOL  insurance receipt BTC              9LzCRhTBJX4dWydKXE9qiXPzn6W6Hu81X1nckj2nvmeJ  OURS — rent back via CloseAccount in P3
+      0.001097 SOL  insurance receipt ETH              H5pNGMeRz4w6C2xPRUtbyqM7VYfvsakB65H6NQjUZCxF  OURS — rent back via CloseAccount in P3
+      0.002764 SOL  market BTC                         4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp  NOT reclaimed: third-party insurance stays in it (never tombstoned)
+      0.002764 SOL  market ETH                         74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16  reclaimable by ANYONE only after TombstoneMarket (needs insurance = R = rewardAccrued = 0); left alone
+      0.009510 SOL  OracleAmm ctx                      WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD  ownerless (owner burned 12-02): no close path
+      0.009510 SOL  OracleAmm ctx (previous)           9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ  retired ctx: no close instruction in the matcher
+      0.008697 SOL  OracleAmm ctx (ETH expansion)      FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36  retired ctx: no close instruction in the matcher
+      0.002032 SOL  PropAMM ctx                        6A7KGg4LgJhCr3qEGk6qNDPpEteTP3Svzovxa9pW6Te9  program closed 11-30: rent stays
+      0.002438 SOL  adapter cfg BTC                    4HR2xFz3Vwkn6dMgycw6bz3AcEqc5oYCBvoSRGssW1Ks  adminless: no close path
+      0.002438 SOL  adapter cfg ETH                    A1ToqVrH6XD7iosT64CjFRNuowuxfHhaToysa8m7vace  adminless: no close path
+      0.002682 SOL  reward cfg BTC                     5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx  reward module state: no close path
+      0.001488 SOL  reward quote vault BTC             EevSNcptzjhT7dxBgaLVTX4xFYzQn896aQApYkxMZwDL  token account of the reward PDA
+      0.001488 SOL  reward target escrow BTC           9jawqiCjVmtvyp3SM2QFwgfpYrRBewPuCt7YrbQWAXR  token account of the reward PDA
+      0.007385 SOL  reward burn sink BTC               4vHUQ56iuHCjYhcT99K6aU7MV6vtF8b8Bi3L2CoBJsE3  token account of the reward PDA
+      0.000975 SOL  retired custom feed BTC            C1XxHfxBp4szTSmoqm5FEggjj122fRCK8Bg2eQCNGzig  feed program account (authority = the oracle key); no close instruction
+      0.002682 SOL  reward cfg ETH                     2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM  reward module state: no close path
+      0.001488 SOL  reward quote vault ETH             oV788bVs2QTFNY9ej5CjiGtJFL5k7p4fgihxk2e2ee7  token account of the reward PDA
+      0.001488 SOL  reward target escrow ETH           8gvf4ibnkDRxsdWfXVubMGYSEHkGkyKHsrjSYEZxNwW1  token account of the reward PDA
+      0.001608 SOL  reward burn sink ETH               DWkSpSBKGbZv7qH5G3C5whW6tAr4taK5AMCDgAbzsP24  token account of the reward PDA
+      0.000975 SOL  retired custom feed ETH            8AgGz8bZUrNetkJcZajnBFLRvF8Ur2F2kbuYAhgPszzS  feed program account (authority = the oracle key); no close instruction
+  open reward BidReceipts of our keys: 0 (0.000000 SOL rent)
+  market reward pots: $0.311232 accrued — claimable only by each market's reward PDA (buy-and-burn auction); not ours to withdraw
+  ours in total (wallets + reclaimable rent): 16.906026 SOL
+
+[totals]
+  funder USDC now: $33.982102
+  ours still inside the DEX at the start of this run: insurance receipts $2776.800000 + portfolios $4182.895641 (capital + locked margin + booked posPnl + unsettled leg PnL at the current mark) = $6959.695641
+  P1 recovers $6662.746979; left for P2 + P3: ~$296.948662 (moves with the mark until the oracle stops)
+  expected funder USDC when everything is out: ~$6993.677743
+  DEX fee vault 2tsVGZWb8J3mZLHP9xHkcGoJyhy3Vu4fQVs7utQEGcu7: token-account owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (OURS: swept surplus is ours too)
+
+R4-UNWIND DRY: 41 ok, 0 failed, 5 notes
+exit 0

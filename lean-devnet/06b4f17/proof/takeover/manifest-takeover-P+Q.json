@@ -1,0 +1,46 @@
+{
+  "abi": "v2",
+  "commit": "06b4f17",
+  "cluster": "devnet",
+  "network": "devnet (v2 06b4f17 smoke)",
+  "percolator": "Es8QBuTQPZuL9TaMMCaVApdznirsETNiKAQpwqc5FBpk",
+  "dex": "7oXegP14AZXyJ4kcmi8QMHeDXaq63jdUxoJojCoxdo2N",
+  "usdc": "AbcvNycKPpcQBULTAB1Fj146Kyq1EAoSaVLo7oGwrxaX",
+  "oracleAdapter": "DL1w7Wp63kdH7btFuczaBfd27udNEGvqgCPpNFxr2t3y",
+  "oracleAmmMatcher": "4ktGjThqXcvjGPTs6zCn3mtxjm5CJVfwkNsXFKADrYkA",
+  "markets": {
+    "TKP": {
+      "market": "GwcMFjcG4BHKTitRpcNhwhJvuMQa8pjkebxhJoP6LURM",
+      "adapterCfg": "BtZyNifB4aHV57Sg8s2mDyJULmsz98V321M6g6z3fQZm",
+      "feed": "BPMhrgGQ3DyJDH9h5doXyog4rzHZjsdNEh7rtBoMVmkv",
+      "amm": {
+        "ctx": "EFQqAPQEjVdJv8rE85UgMjdCBCyfh2iorbajehPTQr5A",
+        "lpPortfolio": "3SfQMxwnAcDC8b7u4zZpBVx6QYRQxY4UBwbuTuXn7aao",
+        "matcherProgram": "4ktGjThqXcvjGPTs6zCn3mtxjm5CJVfwkNsXFKADrYkA"
+      }
+    },
+    "TKQ": {
+      "market": "5gzStFxAVbZvYM5TEKzn1xcdEhTQZcz9PXgHVphnNJvT",
+      "adapterCfg": "9rAp6zkMZK3DthdyiVKsDZ8pS5ubZeGHwN4F8YTCqazP",
+      "feed": "V2VdRtqTqA8JezCC5AtW6GeTunBLigzpZBM7YEGYJ2x",
+      "amm": {
+        "ctx": "EFQqAPQEjVdJv8rE85UgMjdCBCyfh2iorbajehPTQr5A",
+        "lpPortfolio": "3SfQMxwnAcDC8b7u4zZpBVx6QYRQxY4UBwbuTuXn7aao",
+        "matcherProgram": "4ktGjThqXcvjGPTs6zCn3mtxjm5CJVfwkNsXFKADrYkA"
+      }
+    }
+  },
+  "prizes": {
+    "ammLp": "3SfQMxwnAcDC8b7u4zZpBVx6QYRQxY4UBwbuTuXn7aao",
+    "long": "2G3saB96yjxRBWxYFqALtyTfFTEmpSKoQG3Eo1Xw8YvK",
+    "short": "7fsnzWQs4b4rVEzb96XhGSqzpBcaEGxfErPsvfyXWsZd",
+    "long2": "FGES3fcEwgDm2katUWCnH29xLXR79hoLAHHZpMD6kq8i",
+    "short2": "AYBJFjUcuaAxwyNsmWC9NY3jVMa4DoE5ahSGcbZRAHDE"
+  },
+  "liquidator": {
+    "owner": "71GeX6j3c8E8Yos8dRtptEuYeJ1YfQT8gNr5pQEg4Pvd",
+    "portfolios": {
+      "shared": "8TLQy85EhFHKBSTF1Pjxdvy4Emb8RfsxfQYLjmvhPuq6"
+    }
+  }
+}

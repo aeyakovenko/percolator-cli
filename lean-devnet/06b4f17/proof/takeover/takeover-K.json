@@ -1,0 +1,96 @@
+{
+ "tag": "K",
+ "p0": "47143975228",
+ "signatures": {
+  "feed.create": "VJ1ZV6mNSGnntqEwhhkKpxgp1pjxHEB9WqSfoMvmh94QDRGJmM7YwdK9anng2ryRzvmDX2iwtkBk9k6RQkwqHw5",
+  "market.create": "WzoXpzBx3FMgVGmwewmdjbdXPgVdpq7a4ApjXm3MdfCY8mpKUD6DY78n1Zk4L7cFpikqgHjYmTN1VbM5pSSmdmt",
+  "market.insurance+buffer": "45hUaivV5t8PFM4vtj9RxgkyXMJyYGV7uB2go7K8s6k7X6cUsBqiT926VAdcNitEz1j2iyDsnoiPQkSGkWiunC4b",
+  "pfl.ammLp": "3s5Hib5bZAXD2GWVqdeq3GJziCLeLL1mehsPyKnJAUuvpefSDfge9nS33iBbhFoRDpQAYP63MSFCJ3TtrH931uqq",
+  "amm.ctx": "5qPAmff599c9iYLXayovUdVmnJqUxAPEcKDPrWSuWkN2ksyT5oXxaivE7T9trhWv7VddYWPYFnbDQu6WQDg5wG2T",
+  "pfl.prizeLong": "5gJvPJ8jkKCgxvtDZQwdNMuzqSJCCSMMhzSQXM9pwnN7Sn4oGRRowsSzHUWxojJCmaBFWBYPMhyEeLPS5a32vTLs",
+  "pfl.prizeShort": "4hqMCTtCnV5HfHsio6LtpquvsbEX6GzdaNJAPepoGYdxuWM4ruKdHXciR7xcTRWkywaFsA6UM4n5sS1wVNBVwfmF",
+  "feed.crank0": "4xKLJiFZkGH4qnbvRVLMbSouXJjSL18ZmCaNhVqNL92Q87iEakBzkL2UJ5Tw7ARM4tLgT3tSeaZCGfxDTNVW9nuT",
+  "prize.open": "64F7arfppJmxZeTwm8gRxra3J5z4TwjwhPfLkbBq5UPdEYaREP699cvSY8xv2mGJzeHtvTezkVot7Pwxct7pEHfr",
+  "pfl.takeover": "2zSXRkWVadRgZ4csp7jnfdAvcscBJeKDaq5oVWLMi1FHzR7HGbX73zVxUQfzKbsEE5JWnqaixTAkpzcRqiomKzp"
+ },
+ "feed": "HxbsQJB5ncHeXqRJ9rkEk3Tn85i2VVCMKkeQ8jXU3id3",
+ "market": "8AJqi9yec6dwsdxxp9WJbPYr9qfcS1Vb5uFrV6mJMBJa",
+ "adapterCfg": "3z8uBuNxxpi5uKSgXeQxtzTVHZKGqeXatURyCXMTJAqj",
+ "funded": true,
+ "ammLp": "9EVp3YnLoxMrBvsaLpjmcoVr6pCM7RzwqzH1tyQd53sk",
+ "ctx": "3rFUtzQrqQceZcjbeuJ9Dn37EvJnwPyissPNTwrV5ssE",
+ "amm": {
+  "profile": "tight",
+  "maxInvQty": "14725",
+  "maxFillQty": "2103",
+  "capPctOfPosition": 50,
+  "lpCapital": "694.200000"
+ },
+ "prizeLong": "BJ9ynfBpnx8mYxRtxBcZrA7M7vWzeh83WH5Y9Fzq3fb",
+ "prizeShort": "9Dt6ANHpCGvBoqaN8GpfMjLtHvgwyYj5bzYSSwG6WyYV",
+ "opened": {
+  "qty": "29450",
+  "leverage": 2
+ },
+ "takeover": "DNL5cXrYFsGDFWYL9Xx3UZnCZBDxusLns1wTECyAKxMS",
+ "sizing": {
+  "entry": "47143.975228",
+  "qty": "29450",
+  "notionalAtEntry": "1388.390070",
+  "liquidatableAtPct": 36.36,
+  "wholeLegTakeoverIm": "378.651838",
+  "takeoverCapital": "3.786518",
+  "takeoverCapitalPctOfIm": 1
+ },
+ "rowsFile": "/home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-devnet/06b4f17/proof/takeover/takeover-K-rows.json",
+ "drive": {
+  "iterations": 2179,
+  "conservationOk": 2179,
+  "conservationBad": 0,
+  "sent": 2176,
+  "episodes": [
+   {
+    "fromPct": 36.4085,
+    "toPct": 50.2544,
+    "slots": 1045,
+    "seconds": 241.143,
+    "movedBps": 1015
+   }
+  ],
+  "events": [
+   "PHASE to:36.0@450 done: +0.00% -> +36.00% in 851 s / 3496 slots = 1.03 bps per slot (4.23 bps/s, 2.54% per minute)",
+   "+36.41% mark $64308.394323 slot 530507233: victim BELOW MM (eq $188.430016 < MM $189.388222)",
+   "+50.25% mark $70835.907037 slot 530508278: VICTIM short 29450 -> 0 (100.00% of the position taken; 0.0% left; eq $0.000000 vs MM $0.000000)",
+   "+50.25% mark $70835.907037 slot 530508278: BUFFER $694.200000 -> $691.437304, cumBadDebtPaid 0 -> 2762696",
+   "+50.25% mark $70835.907037 slot 530508278: victim back ABOVE MM after 1045 slots / 241.1 s (the mark moved 1015 bps meanwhile; eq $0.000000 vs MM $0.000000)",
+   "PHASE to:53.5@900 done: +36.00% -> +53.50% in 297 s / 1277 slots = 1.01 bps per slot (4.34 bps/s, 2.60% per minute)",
+   "PHASE hold:40 done: +53.50% -> +53.50% in 40 s / 171 slots = 0.00 bps per slot (0.00 bps/s, 0.00% per minute)"
+  ]
+ },
+ "phases": [
+  {
+   "phase": "to:36.0@450",
+   "fromPct": 0,
+   "toPct": 35.9999,
+   "seconds": 850.671,
+   "slots": 3496,
+   "bpsPerSlot": 1.029745423340961
+  },
+  {
+   "phase": "to:53.5@900",
+   "fromPct": 35.9999,
+   "toPct": 53.4999,
+   "seconds": 296.645,
+   "slots": 1277,
+   "bpsPerSlot": 1.0076473391022456
+  },
+  {
+   "phase": "hold:40",
+   "fromPct": 53.4999,
+   "toPct": 53.4999,
+   "seconds": 40.137,
+   "slots": 171,
+   "bpsPerSlot": 0
+  }
+ ]
+}
