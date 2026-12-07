@@ -1,0 +1,9 @@
+REPORT B @slot 530349196: market HcGKSXXsFe1crETHcaEWrYewD1HHCNn9DgYN5yhmuK8L Active, mark $75403.793890 = +58.96% from the entry $47434.897063
+  victim (2x short prize)  6qKoVzPoSsW9aq7YHPbrz9xDtZYzDx3KeFDjBg9yq9sU: short 5429 (18.5% of the prize position), eq $44.517167 vs MM $40.936720 — healthy, unsettled PnL $0.000086; capital + locked margin $44.517081
+  long prize               Bfih7i7jijXWXkyDMUMaaE8Z867FNVgjXnLN8HBGZEuW: long 29269 (100.0% of the prize position), eq $1512.537533 vs MM $220.699365 — healthy, unsettled PnL $818.615208; capital + locked margin $693.922325
+  takeover portfolio       DvW4HzwpH2BTVREscq4XeVGNho9pqJkheM8r9phKJaZR: FLAT; capital + locked margin $30.157697
+  AMM LP                   8fBgmGHnp7Zx8sPdqn1vjwN4ZuP3aeH5Buo4MmDft6wT: short 23840 (81.5% of the prize position), eq $1220.652041 vs MM $179.762645 — healthy, unsettled PnL $0.000331; capital + locked margin $1220.651710
+  liquidation fees in the liquidator's token account: $10.058746 (both runs of this deployment share the key)
+  market: buffer $694.200000 (deposited $694.200000), cumBadDebtPaid 0, insurance $694.200000 + fronted $0.000000, oi 29269/29269, adl 1000000000/1000000000
+  conservation now: V=$14681.871108 SPL=$14681.871108 sum=$14681.871108 -> OK; during the drive: 1982 reads OK, 0 deviations (1982 iterations, 1976 feed+crank transactions sent)
+  the victim was below MM 8 time(s): cured after median 8 slots, max 9 slots (2.4 s); the mark moved at most 25 bps during one episode

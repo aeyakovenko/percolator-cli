@@ -1,0 +1,32 @@
+{
+ "manifest": "/home/ubuntu/percolator-cli/.claude/worktrees/agent-a99dedacbfd65aa8d/lean-devnet/dcf6996-takeover/manifest-v2-devnet-takeover.json",
+ "sampleMs": 1000,
+ "minutes": 15,
+ "limitS": 30,
+ "symbols": {
+  "BTC": {
+   "samples": 900,
+   "failedReads": 0,
+   "posts": 43,
+   "clusterAgeMax": 26,
+   "clusterAgeP50": 12,
+   "clusterAgeP99": 22,
+   "wallAgeMax": 27.6,
+   "overLimit": 0,
+   "ageWhenReplacedMax": 26,
+   "ageWhenReplacedP50": 21
+  },
+  "ETH": {
+   "samples": 900,
+   "failedReads": 0,
+   "posts": 58,
+   "clusterAgeMax": 24,
+   "clusterAgeP50": 10,
+   "clusterAgeP99": 22,
+   "wallAgeMax": 25.7,
+   "overLimit": 0,
+   "ageWhenReplacedMax": 24,
+   "ageWhenReplacedP50": 20
+  }
+ }
+}

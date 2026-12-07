@@ -316,16 +316,18 @@ async function main() {
     said.set(key, { line: sig, atMs: now }); log(line);
   };
   const stats = { ticks: 0, tickErrors: 0, consecutiveErrors: 0, portfolios: 0, legs: 0, atRisk: 0, skipped: 0, liquidations: 0, liqFailed: 0, refreshTxs: 0, refreshLegs: 0, refreshFailed: 0,
-    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0, slices: 0, unloadFills: 0, unloadQty: 0n, unloadFailed: 0, held: 0 };
+    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0, slices: 0, unloadFills: 0, unloadQty: 0n, unloadFailed: 0, held: 0, unserved: 0 };
   /** takeover portfolio:market -> why its last unload did not complete (cleared when the leg is gone) */
   const stuck = new Map<string, string>();
   /** equity (capital + locked margin) of each takeover portfolio when first seen: the cost of the takeovers shows here */
   const liqEquity0 = new Map<string, bigint>();
-  let tookOver = false;
+  let tookOver = false, txNonce = 0;
   const isBlocked = (k: string) => { const b = backoff.get(k); return b !== undefined && b.untilMs > Date.now(); };
-  const fail = (k: string, why: string) => {
+  /** `baseMs` / `capMs`: a takeover is retried quickly (the state it was planned on moves every slot and the slice
+   *  loop has only a few seconds per slice); everything else keeps the slow 15 s .. 10 min backoff. */
+  const fail = (k: string, why: string, baseMs = 15_000, capMs = 600_000) => {
     const b = backoff.get(k) ?? { fails: 0, untilMs: 0, why };
-    b.fails++; b.why = why; b.untilMs = Date.now() + Math.min(600_000, 15_000 * 2 ** (b.fails - 1));
+    b.fails++; b.why = why; b.untilMs = Date.now() + Math.min(capMs, baseMs * 2 ** (b.fails - 1));
     backoff.set(k, b);
   };
 
@@ -385,7 +387,7 @@ async function main() {
   async function simulate(ixs: TransactionInstruction[], cu = cuLimit): Promise<{ err: string | null; logs: string[] }> {
     if (!payer) return { err: null, logs: [] };
     const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash })
-      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu }), ...ixs);
+      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu + (txNonce = (txNonce + 1) % 1000) }), ...ixs);   // the nonce keeps two identical instruction lists on one blockhash apart ("AlreadyProcessed")
     const r = await conn.simulateTransaction(tx);
     if (!r.value.err) return { err: null, logs: r.value.logs ?? [] };
     const c = customCode(new Error(JSON.stringify(r.value.err)));
@@ -397,7 +399,7 @@ async function main() {
     await assertCluster(conn, cluster);                       // before EVERY signature
     const atMs = Date.now();
     let sig: string;
-    try { sig = await sendTx(conn, payer, ixs, [], cu); }
+    try { sig = await sendTx(conn, payer, ixs, [], cu + (txNonce = (txNonce + 1) % 1000)); }
     catch (e) {
       if (/transaction failed/.test(errText(e))) { ledger.charge(`${kind}-failed`, txCost, 1, atMs); stats.lamports += txCost; }   // it landed and paid the fee
       throw e;
@@ -477,7 +479,7 @@ async function main() {
       if (pick.problem) {
         const prob = pick.problem;
         if (e.takeoverOnly) {   // S1(a): there is no mode 0 for a solvent leg — this needs an operator (fund / net the takeover portfolios)
-          fail(key, `takeover impossible: ${prob}`.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++;
+          stats.unserved++;   // no backoff: nothing was sent, planning is free, and the answer changes as soon as an unload frees the capital
           sayOnce(key, `ALARM UNSERVED at-risk leg ${what}: takeover impossible (${prob}) and this ABI has no mode-0 liquidation of a solvent leg — it will run on to bankruptcy (mode 0 then: the market's buffer pays the bad debt)`, 120_000, prob.replace(/\d+/g, "#"));
           return;
         }
@@ -505,7 +507,7 @@ async function main() {
         mode = 0; ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, 0, null)]; sim = await simulate(ixs);
       }
     }
-    if (sim.err) { fail(key, sim.err.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED (simulation) ${plan}: ${sim.err.slice(0, 200)} | ${sim.logs.slice(-3).join(" | ").slice(0, 300)}`); return; }
+    if (sim.err) { if (mode === 1) fail(key, sim.err.slice(0, 120), 1_000, 8_000); else fail(key, sim.err.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED (simulation) ${plan}: ${sim.err.slice(0, 200)} | ${sim.logs.slice(-3).join(" | ").slice(0, 300)}`); return; }
     if (!live) { log(`DRY would ${plan} (simulation OK, mode ${mode})`); return; }
     try {
       const r = await send("liquidate", ixs);
@@ -516,7 +518,7 @@ async function main() {
       const match = ev ? (ev.fields!.rawClose === pm.rawClose && fee === pm.liqFee && ev.fields!.shortfall === pm.settle.shortfall) : false;
       if (mode === 1) { tookOver = true; if (slice && !slice.full) stats.slices++; }
       log(`LIQUIDATED mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${ev ? `on-chain rawClose ${ev.fields!.rawClose} liqFee $${U(fee)} shortfall $${U(ev.fields!.shortfall)}` : "no liquidate event in the logs"} | ${predicted} | ${match ? "prediction MATCH" : "prediction differs (state moved between read and landing)"} | tx fee ${r.fee} lamports | ${r.sig}`);
-    } catch (err) { fail(key, errText(err).slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED ${plan}: ${errText(err).slice(0, 300)}`); }
+    } catch (err) { if (mode === 1) fail(key, errText(err).slice(0, 120), 1_000, 8_000); else fail(key, errText(err).slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED ${plan}: ${errText(err).slice(0, 300)}`); }
   }
 
   async function doRefreshes(list: PlannedRefresh[], snap: Snapshot): Promise<void> {
@@ -690,7 +692,7 @@ async function main() {
   function statsLine(): string {
     const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
     return `stats: ${stats.ticks} ticks (${stats.tickErrors} failed) | portfolios scanned ${stats.portfolios} (${stats.legs} open legs) | at-risk ${stats.atRisk} (skipped by policy ${stats.skipped}, blocked ${blocked}) | ` +
-      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | slices ${stats.slices}, unload fills ${stats.unloadFills} (${stats.unloadQty} units, ${stats.unloadFailed} failed), held legs ${stats.held} | wind-down txs ${stats.windDown} | fees earned $${U(stats.feesEarned)} | ` +
+      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | slices ${stats.slices} (at-risk legs out of reach right now: ${stats.unserved}), unload fills ${stats.unloadFills} (${stats.unloadQty} units, ${stats.unloadFailed} failed), held legs ${stats.held} | wind-down txs ${stats.windDown} | fees earned $${U(stats.feesEarned)} | ` +
       `SOL spent ${(stats.lamports / 1e9).toFixed(6)}${lastBalance === null ? "" : ` (balance ${(lastBalance / 1e9).toFixed(5)})`} | deferred by budget ${stats.deferredBudget} | ${ledger.line(solUsd)}`;
   }
 
@@ -700,7 +702,7 @@ async function main() {
     const evals: LegEval[] = [];
     for (const p of snap.pfls) evals.push(...evaluatePortfolio(p, snap.markets, curSlot, targetSet));
     const plan = planTick(evals, snap.markets, policy, curSlot, lastRepaySlot);
-    stats.portfolios = snap.pfls.length; stats.legs = plan.legs; stats.atRisk = plan.atRisk; stats.skipped = plan.skipped.length;
+    stats.portfolios = snap.pfls.length; stats.legs = plan.legs; stats.atRisk = plan.atRisk; stats.skipped = plan.skipped.length; stats.unserved = 0;
     for (const t of targets) {
       const m = snap.markets.get(t.key.toBase58())!;
       const age = snap.slot > m.lastOracleSlot ? snap.slot - m.lastOracleSlot : 0n;
@@ -741,7 +743,7 @@ async function main() {
       const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
       if (payer && (Date.now() - lastStatsMs >= statsMs || once || lastBalance === null)) lastBalance = await conn.getBalance(payer.publicKey, "confirmed").catch(() => lastBalance);
       const low = live && lastBalance !== null && lastBalance < minSol * 1e9;
-      const code = stats.consecutiveErrors >= 3 ? 2 : low || blocked > 0 || stats.deferredBudget > 0 && stats.atRisk > 0 ? 1 : 0;
+      const code = stats.consecutiveErrors >= 3 ? 2 : low || blocked > 0 || stats.unserved > 0 || stats.deferredBudget > 0 && stats.atRisk > 0 ? 1 : 0;
       writeHealth(code, { ticks: stats.ticks, portfolios: stats.portfolios, legs: stats.legs, atRisk: stats.atRisk, blocked, liquidations: stats.liquidations, refreshLegs: stats.refreshLegs,
         feesEarned: stats.feesEarned.toString(), lamportsSpent: stats.lamports, balanceLamports: lastBalance, consecutiveErrors: stats.consecutiveErrors });
       if (Date.now() - lastStatsMs >= statsMs || once) {

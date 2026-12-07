@@ -33,6 +33,7 @@ To know before `--live`:
    than 30 s on 22, than 40 s on 11, than 50 s on 5, than 60 s on **1** (BTC, 64 s -> 300). The keeper's own
    heartbeat reported "AMM unavailable 0s" throughout: it does not see this. Anyone can post the Pyth update
    themselves. Options: an age trigger in the keeper (~40 s; not implemented), or a longer `maxFeedAge`.
+   **Done since: both** — `../dcf6996-takeover/README.md` (FEED_MAX_AGE_S 30, ctx maxFeedAge 300; devnet max age 26 s).
 3. **The keepers must be started with settings for maxMove 5**; the defaults are the maxMove-100 values and would
    throttle. Rehearsal env per market: `ORACLE_SOURCE=pyth THRESHOLD_BPS=4 MIN_INTERVAL_MS=2000
    MAX_PUSHES_PER_HOUR=1800` (it sent ~280 price pushes per hour per market in a quiet market; the default brake is
@@ -45,6 +46,8 @@ To know before `--live`:
    stays unserved until it is bankrupt at +50% (mode 0, the buffer pays the shortfall). Computed from the margin
    rules and printed by the DRY; a takeover at these margins was not run on dcf6996 (the a603814 run showed the
    "capital < initial margin needed" refusal). $380 per side would close it ($760 instead of $556).
+   **Superseded: the keeper now takes legs over in slices** — `../dcf6996-takeover/README.md` ($38 shared walked the
+   short to +59% on devnet; the AMM inventory cap and the mark-vs-feed lag are what limit it, not the capital).
 
 ## What changed d6d9c11 -> dcf6996 (read from source)
 
