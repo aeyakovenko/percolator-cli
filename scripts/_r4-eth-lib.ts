@@ -95,7 +95,11 @@ export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionI
     } catch (e) {
       lastErr = e;
       const t = errText(e);
-      if (customCode(e) !== null || /transaction failed|Simulation failed|InstructionError/i.test(t)) throw new Error(mask(t + (((e as any)?.logs ?? []) as string[]).slice(-6).join(" | ")));
+      // "Transaction simulation failed: Blockhash not found" is the PREFLIGHT of an RPC node that has not seen the blockhash
+      // yet: nothing was forwarded, so a fresh blockhash and a new attempt are safe (it used to be thrown as a
+      // "Simulation failed" before the retry rule below was reached)
+      const preflightBlockhash = customCode(e) === null && /blockhash not found/i.test(t) && !/transaction failed/i.test(t);
+      if (!preflightBlockhash && (customCode(e) !== null || /transaction failed|Simulation failed|InstructionError/i.test(t))) throw new Error(mask(t + (((e as any)?.logs ?? []) as string[]).slice(-6).join(" | ")));
       if (!/block height exceeded|blockhash not found/i.test(t)) throw new Error(mask(t));
       await sleep(1500 * (attempt + 1));
     }

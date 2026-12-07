@@ -864,19 +864,21 @@ async function windDownRegression(c: WdCase) {
       d.resolved = { sig: /WIND-DOWN RESOLVE[^\n]*?([1-9A-HJ-NP-Za-km-z]{86,88})\s*$/m.exec(kp.log)?.[1] ?? null, by: "keeper" }; save();
       await cons(`10 ${c.tag} keeper wind-down`, mk);
     } else {
-      const plan0 = windDownPlanV2(adlSt(mW), raws0, [s0], c.order);
-      say(`    client plan (single-leg kernel), order ${c.order.map(([sd, i]) => who(sd, i)[0]).join(" -> ")}: ${plan0.steps.map((s) => `Op13(${who(s.side, s.leg)[0]} raw ${s.raw}) closes oi ${s.oiClosed}`).join(" -> ")} -> ${plan0.done ? "EMPTY" : "NOT EMPTY"}`);
+      // resumable: a leg an earlier pass already closed (its transaction landed before that pass died) is not in the order
+      const order = c.order.filter(([sd, i]) => (sd === "long" ? raws0[i] : s0) > 0n);
+      const plan0 = windDownPlanV2(adlSt(mW), raws0, [s0], order);
+      say(`    client plan (single-leg kernel), order ${order.map(([sd, i]) => who(sd, i)[0]).join(" -> ")}${order.length < c.order.length ? ` (resumed: ${c.order.length - order.length} leg(s) were closed by an earlier pass)` : ""}: ${plan0.steps.map((s) => `Op13(${who(s.side, s.leg)[0]} raw ${s.raw}) closes oi ${s.oiClosed}`).join(" -> ")} -> ${plan0.done ? "EMPTY" : "NOT EMPTY"}`);
       const done: string[] = [], sigs: string[] = []; let oneSided = "";
-      for (let n = 0; n < c.order.length; n++) {
-        const [nm, k] = who(c.order[n][0], c.order[n][1]);
+      for (let n = 0; n < order.length; n++) {
+        const [nm, k] = who(order[n][0], order[n][1]);
         const r = await windDownClose(`${c.tag}.wd-${n + 1}-op13-${nm}`, `${c.tag}.${nm}`, M, k, mk);
         if (!r) break;
         ck.ok(r.side === plan0.steps[n].side && r.raw === plan0.steps[n].raw && r.sim.oiClosed === plan0.steps[n].oiClosed, `${c.tag} step ${n + 1} == the plan's step (${nm}, raw ${r.raw}, oi closed ${r.sim.oiClosed})`);
         done.push(`ClearDeadLeg(${nm})`); sigs.push(r.sig);
         const m = await market(M);
-        if (m.oiLong !== m.oiShort && n + 1 < c.order.length) {
+        if (m.oiLong !== m.oiShort && n + 1 < order.length) {
           // one-sided state: the legs still open keep working (RefreshLeg), ResolveMarket is not possible yet
-          const [nn, nk] = who(c.order[n + 1][0], c.order[n + 1][1]);
+          const [nn, nk] = who(order[n + 1][0], order[n + 1][1]);
           const rf = await simulate(conn, liqKey.publicKey, [refreshLeg(P, { dex: DEX, market: M, portfolio: nk })]), rs = await simulate(conn, liqKey.publicKey, [resolveMarket(P, { dex: DEX, market: M })]);
           ck.ok(rf.ok && rs.code === 118, `${c.tag} one-sided state ${adlStr(adlSt(m))}: RefreshLeg on the still-open ${nn} simulates ${rf.name}, ResolveMarket simulates ${rs.name}`);
           oneSided = adlStr(adlSt(m));
@@ -1531,6 +1533,19 @@ async function run() {
   await bufferSection();
   await fundingHook();
   await closeSection();
+  if (!smoke.oldForms) {   // 06b4f17 reads fewer accounts; the dcf6996 account lists (a trailing signer) must still be accepted
+    const tst = new PublicKey(smoke.tst.market), mk0 = Keypair.generate();
+    const create = createMarketV2(P, { dex: DEX, market: mk0.publicKey, mint: MINT, oracleAuth: O, params: { ...OP_PARAMS } });
+    const mkAcc = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mk0.publicKey, lamports: await rentOf(V2.sizes.market), space: V2.sizes.market, programId: P });
+    const c4 = await simulate(conn, O, [mkAcc, create]);
+    const c5 = await simulate(conn, O, [mkAcc, new TxIx({ programId: P, keys: [...create.keys, { pubkey: liqKey.publicKey, isSigner: false, isWritable: false }], data: create.data })]);   // a fifth account that does NOT sign
+    const c5s = await simulate(conn, O, [mkAcc, new TxIx({ programId: P, keys: [...create.keys, { pubkey: O, isSigner: true, isWritable: false }], data: create.data })]);                   // the dcf6996 form: creator == oracleAuth, signer
+    const w1 = await simulate(conn, liqKey.publicKey, [startWindDown(P, { market: tst }, "v2")]);
+    const w2 = await simulate(conn, liqKey.publicKey, [startWindDown(P, { market: tst, caller: liqKey.publicKey })]);   // the r4 / dcf6996 form: market + signer
+    ck.ok(c4.ok && c5.ok && c5s.ok && w1.code === 105 && w2.code === 105,
+      `account lists at ${V2.commit}: CreateMarket with 4 accounts and no signer simulates ${c4.name}; with a fifth, NON-signing account ${c5.name}; in the dcf6996 form (creator = oracleAuth as a signing fifth account) ${c5s.name}. StartWindDown on the ACTIVE TST market with a fresh oracle: 1 account ${w1.name}, the old 2-account form ${w2.name} (both reach the staleness check)`);
+    smoke.oldForms = { create4: c4.name, create5NoSigner: c5.name, create5Signer: c5s.name, windDown1: w1.name, windDown2: w2.name }; save();
+  }
   { const d = parseDex((await acct(conn, DEX))!); const ms = await Promise.all(smokeMarkets().map(([, k]) => market(k)));
     const r = checkDexInvariants(d, await tokBal(V.vault), ms, []); const only = r.problems.filter((p) => !/Σ\(capital\+lockedMm\)/.test(p));
     ck.ok(only.length === 0, `checkDexInvariants (v2: V = C + I + R + F + B, ΣI, ΣR, ΣF, ΣB, front counters over all ${ms.length} markets)${only.length ? `: ${only.join("; ")}` : ""}`); }

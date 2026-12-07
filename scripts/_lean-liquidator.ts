@@ -416,11 +416,14 @@ async function main() {
     for (let i = 0; i < 8; i++) {
       const t = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }).catch(() => null);
       if (t?.meta) {
-        fee = t.meta.fee; logs = t.meta.logMessages ?? []; haveMeta = true;
-        const keys = t.transaction.message.getAccountKeys({ accountKeysFromLookups: t.meta.loadedAddresses }).keySegments().flat();
-        const amt = (rows: typeof t.meta.preTokenBalances) => new Map((rows ?? []).map((r) => [keys[r.accountIndex]?.toBase58() ?? "", BigInt(r.uiTokenAmount.amount)]));
-        const pre = amt(t.meta.preTokenBalances), post = amt(t.meta.postTokenBalances);
-        for (const k of new Set([...pre.keys(), ...post.keys()])) deltas.set(k, (post.get(k) ?? 0n) - (pre.get(k) ?? 0n));
+        fee = t.meta.fee; logs = t.meta.logMessages ?? [];
+        try {   // the transaction has LANDED: a metadata shape this code does not expect must never turn it into a "failed" send
+          const keys = t.transaction.message.getAccountKeys({ accountKeysFromLookups: t.meta.loadedAddresses }).keySegments().flat();
+          const amt = (rows: typeof t.meta.preTokenBalances) => new Map((rows ?? []).map((r) => [keys[r.accountIndex]?.toBase58() ?? "", BigInt(r.uiTokenAmount.amount)]));
+          const pre = amt(t.meta.preTokenBalances), post = amt(t.meta.postTokenBalances);
+          for (const k of new Set([...pre.keys(), ...post.keys()])) deltas.set(k, (post.get(k) ?? 0n) - (pre.get(k) ?? 0n));
+          haveMeta = true;
+        } catch { deltas.clear(); }
         break;
       }
       await sleep(500);
@@ -539,10 +542,12 @@ async function main() {
       } else {
         const td = r.tokenDelta(ata);
         fee = td ?? pm.liqFee;
-        const [va, ma] = await getMany([new PublicKey(e.portfolio), new PublicKey(e.market)]).catch(() => [null, null]);
-        const rawAfter = isPfl(va) ? portfolioState(e.portfolio, va!.data).legs.find((l) => l.index === e.legIndex && l.market === e.market && l.side !== SIDE.FLAT)?.rawBasis ?? 0n : null;
-        const closed = rawAfter === null ? null : e.rawBasis - rawAfter;
-        const bufPaid = isMkt(ma) ? ((marketState(e.market, ma!.data).cumBadDebtPaid ?? 0n) - (m.cumBadDebtPaid ?? 0n)) & ((1n << 64n) - 1n) : null;
+        let closed: bigint | null = null, bufPaid: bigint | null = null;
+        try {
+          const [va, ma] = await getMany([new PublicKey(e.portfolio), new PublicKey(e.market)]);
+          if (isPfl(va)) closed = e.rawBasis - (portfolioState(e.portfolio, va!.data).legs.find((l) => l.index === e.legIndex && l.market === e.market && l.side !== SIDE.FLAT)?.rawBasis ?? 0n);
+          if (isMkt(ma)) bufPaid = ((marketState(e.market, ma!.data).cumBadDebtPaid ?? 0n) - (m.cumBadDebtPaid ?? 0n)) & ((1n << 64n) - 1n);
+        } catch { /* the liquidation landed; only the comparison is lost */ }
         match = td !== null && closed !== null && closed === pm.rawClose && fee === pm.liqFee && (bufPaid === null || bufPaid === (pm.settle.bufferPaid ?? 0n));
         onChain = `on-chain (state read back, ${abiSpec.commit} has no events) rawClose ${closed ?? "?"} liqFee $${td === null ? "?" : U(fee)} to the liquidator token account, buffer paid $${bufPaid === null ? "?" : U(bufPaid)}`;
       }

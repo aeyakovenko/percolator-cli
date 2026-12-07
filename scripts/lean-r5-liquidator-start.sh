@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Start the ROUND-5 liquidator (scripts/_lean-liquidator.ts) on a v2 (06b4f17) manifest with the round-5 settings.
+# Nothing here touches a round-4 liquidator: other manifest, its own settings file, its own log, and the keeper's lock /
+# health / budget files are per DEX.
+#
+#   scripts/lean-r5-liquidator-start.sh            start --live in the background
+#   scripts/lean-r5-liquidator-start.sh --dry      ONE dry tick in the foreground (plans + simulations, nothing is sent)
+#   scripts/lean-r5-liquidator-start.sh --health   exit 0 ok / 1 degraded / 2 ticks failing / 3 not reporting
+#   scripts/lean-r5-liquidator-start.sh --print    print the effective settings and exit
+#
+# Idempotent and cron-safe (the keeper holds a lock file). Log: ~/lean-r5-liquidator.out (R5_LIQUIDATOR_LOG overrides).
+# PAUSE: while ~/.lean-r5-liquidator.pause exists nothing is started.
+#
+# Settings: plain KEY=VALUE lines in $LEAN_R5_LIQUIDATOR_ENV (default ~/.lean-r5-liquidator.env), sourced here; a value
+# set there or in the environment wins over the defaults below. ~/.lean-liquidator.env (round 4) is NOT read.
+#
+# ROUND-5 DEFAULTS (the keeper's own defaults are the round-4 ones):
+#   LEAN_MANIFEST=lean-mainnet-v2.json   the manifest scripts/lean-v2-deploy.ts writes; its liquidator.portfolios.shared
+#                                        is the ONE takeover portfolio (~$80) for both sides of both markets
+#   WINDDOWN_CLOSE=on                    06b4f17: a market in WINDDOWN is closed out at once (no exit window): Op 13 per
+#                                        open leg, ResolveMarket, then ClaimResolved for every pending gain — the ONLY
+#                                        way a wound-down market's winners are paid. All permissionless; this keeper
+#                                        sends them so nobody has to
+#   POLL_MS=2000                         a slice only cures the victim until the mark has moved ~100-200 bps further:
+#                                        the capital's reach ($80: ~170 bps, ~28 s at the mark's top speed) must not be
+#                                        spent waiting for the next poll
+#   BUFFER_MIN_USD=100                   ALARM floor of a market's bad-debt buffer ($694.20 at launch)
+#   BUDGET_SOL_PER_DAY=0.2
+#   TAKEOVER_SLICE=on  UNLOAD=on  TAKEOVER_WHEN_STUCK=stop   (the keeper's defaults, listed here because round 5 relies on
+#                                        them: slices sized to the takeover portfolio, each unloaded to the OracleAmm)
+# Not defaulted here: LIQUIDATOR_KEYPAIR (default ~/.config/solana/lean-mainnet-liquidator.json: fee payer, owner of the
+# takeover portfolio, receiver of the liquidation fees — fund it with SOL), PRIORITY_MICROLAMPORTS.
+set -u
+cd "$(dirname "$0")/.."
+ENV_FILE="${LEAN_R5_LIQUIDATOR_ENV:-$HOME/.lean-r5-liquidator.env}"
+if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
+export LEAN_MANIFEST="${LEAN_MANIFEST:-lean-mainnet-v2.json}"
+case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;; esac
+export WINDDOWN_CLOSE="${WINDDOWN_CLOSE:-on}" POLL_MS="${POLL_MS:-2000}" BUFFER_MIN_USD="${BUFFER_MIN_USD:-100}" BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-0.2}"
+export TAKEOVER_SLICE="${TAKEOVER_SLICE:-on}" UNLOAD="${UNLOAD:-on}" TAKEOVER_WHEN_STUCK="${TAKEOVER_WHEN_STUCK:-stop}"
+if [ "${1:-}" = "--print" ]; then
+  echo "LEAN_MANIFEST=$LEAN_MANIFEST WINDDOWN_CLOSE=$WINDDOWN_CLOSE POLL_MS=$POLL_MS BUFFER_MIN_USD=$BUFFER_MIN_USD BUDGET_SOL_PER_DAY=$BUDGET_SOL_PER_DAY TAKEOVER_SLICE=$TAKEOVER_SLICE UNLOAD=$UNLOAD TAKEOVER_WHEN_STUCK=$TAKEOVER_WHEN_STUCK"
+  exit 0
+fi
+[ -r "$LEAN_MANIFEST" ] || { echo "manifest $LEAN_MANIFEST does not exist (deploy round 5 first: scripts/lean-v2-deploy.ts)" >&2; exit 2; }
+ABI=$(node -e 'const m=require(process.argv[1]);process.stdout.write(String(m.abi??"r4"))' "$LEAN_MANIFEST" 2>/dev/null || echo "?")
+[ "$ABI" = "v2" ] || { echo "manifest $LEAN_MANIFEST is abi \"$ABI\", not a round-5 (v2) manifest: refusing (round 4: scripts/lean-liquidator-start.sh)" >&2; exit 2; }
+case "${1:-}" in
+  --health) exec npx -y tsx scripts/_lean-liquidator.ts --health 2> >(grep -v '^npm warn' >&2) ;;
+  --dry) exec npx -y tsx scripts/_lean-liquidator.ts --dry --once 2> >(grep -v '^npm warn' >&2) ;;
+  ""|--live) ;;
+  *) echo "usage: $0 [--live | --dry | --health | --print]" >&2; exit 64 ;;
+esac
+[ -e "$HOME/.lean-r5-liquidator.pause" ] && exit 0
+LOG="${R5_LIQUIDATOR_LOG:-$HOME/lean-r5-liquidator.out}"
+nohup npx -y tsx scripts/_lean-liquidator.ts --live >> "$LOG" 2>&1 &
+echo "round-5 liquidator started (pid $!), log $LOG"
