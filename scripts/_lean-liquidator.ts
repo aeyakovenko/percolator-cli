@@ -785,7 +785,8 @@ async function main() {
     while (todo.length && !stopping) {
       const x = todo.shift()!;
       const landed = await doLiquidation(x, snap);
-      if (landed === 0 && todo.length) todo = await replanRest(todo, x.eval.market, snap);
+      // v2 only: the r4 keeper keeps planning its tick on one snapshot, as it always has (its sends are simulated first)
+      if (landed === 0 && todo.length && abiSpec.abi === "v2") todo = await replanRest(todo, x.eval.market, snap);
     }
     if (!stopping && plan.refreshes.length) await doRefreshes(plan.refreshes, snap);
     // unload in the SAME tick as the takeover (the capital is free again for the next slice); otherwise retry what is held
