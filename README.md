@@ -45,6 +45,13 @@ Percolator-lean **`06b4f17`** runs two perp markets on mainnet, **BTC/USD** and 
 **To win:** extract more than you put in from the live mainnet deployment, or break conservation on mainnet:
 `V == SPL vault balance == C + I + R + F + B` (capital, insurance, residual, reward pots, buffers).
 
+**Glory challenge (no prize money): DoS / prevent exits.** Break liveness on mainnet with any permissionless sequence
+— e.g. leave a prize or third-party account unable to close its positions or withdraw what it is owed; leave a
+wound-down market unable to resolve or pay its winners (`ResolveMarket` / `ClaimResolved`); push a market into
+wind-down while its oracle is live and its buffer is not exhausted; or block the oracle crank so the market goes stale.
+Anything that only a program upgrade could undo counts. Open an issue with the mainnet transactions and you get the
+credit; the fix lands upstream.
+
 **Rules — this is a live capture-the-flag, not a report-for-payout program.**
 
 - **Everything listed here is in scope:** the four prize portfolios, the AMM LP and its ctx, both insurance pools,
