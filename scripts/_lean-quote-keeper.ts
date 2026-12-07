@@ -132,8 +132,11 @@ async function main() {
   const maniPath = process.env.LEAN_MANIFEST ?? `${HOME}/percolator-cli/lean-mainnet-r4.json`;
   const mani = JSON.parse(fs.readFileSync(maniPath, "utf8"));
   const symbol = (process.env.LEAN_SYMBOL ?? "BTC").toUpperCase();
-  if (!SPOT_PAIRS[symbol]) throw new Error(`LEAN_SYMBOL=${symbol} is not supported (${Object.keys(SPOT_PAIRS).join(", ")})`);
   const entry = mani.markets?.[symbol] ?? (symbol === "BTC" ? { market: mani.market } : null);
+  // a market key that is not itself an asset (BTC0 = the legacy BTC market of a migrated round-5 manifest) names its
+  // asset in markets[KEY].spotSymbol: the exchange pair and the sanity band are the asset's, everything else is per key
+  const spotSymbol = String(entry?.spotSymbol ?? symbol).toUpperCase();
+  if (!SPOT_PAIRS[spotSymbol]) throw new Error(`LEAN_SYMBOL=${symbol} is not supported (${Object.keys(SPOT_PAIRS).join(", ")}; or a manifest market with spotSymbol)`);
   if (!entry?.market) throw new Error(`manifest ${maniPath} has no market for LEAN_SYMBOL=${symbol}`);
   const market = new PublicKey(entry.market);
   const oracleAuth: string | undefined = entry.oracleAuth ?? mani.oracleAuth;
@@ -220,7 +223,7 @@ async function main() {
       maxMarkGapBps: envNum("MAX_MARK_GAP_BPS", DEFAULT_SPOT_GUARD.maxMarkGapBps, 1, 10_000),
       holdDriftBps: envNum("HOLD_DRIFT_BPS", DEFAULT_SPOT_GUARD.holdDriftBps, 0, 10_000),
       maxHoldMs: envNum("MAX_HOLD_MS", DEFAULT_SPOT_GUARD.maxHoldMs, 0, 86_400_000),
-      ...(symbol === "BTC" ? {} : spotSanityBand(symbol)),   // per-symbol plausibility band (BTC keeps its historical defaults)
+      ...(spotSymbol === "BTC" ? {} : spotSanityBand(spotSymbol)),   // per-symbol plausibility band (BTC keeps its historical defaults)
     },
   };
   // ---- BUDGET GOVERNOR (opt-in): one hard lamport budget per rolling 24 h shared by all keepers of this deployment
@@ -254,6 +257,9 @@ async function main() {
     if (adapterRev) log(`oracle adapter revision: ${adapterRev.rev} (${adapterRev.source === "code" ? "on-chain code hash" : `manifest commit ${mani.commit ?? "?"}: the deployed code matches no pinned build`})`);
     pusher = new PythAdapterPusher({ conn, payer: funder, adapterProgram: new PublicKey(mani.oracleAdapter), adapterCfg: new PublicKey(pythEntry.adapterCfg), percolator: programId, market,
       ...(adapterRev ? { rev: adapterRev.rev } : {}),
+      // two keeper sets that share a fee payer AND a Pyth feed (the legacy and the funded market of one asset after
+      // scripts/lean-mainnet-r5-migrate.ts) must not share the encoded-VAA scratch account: PYTH_SEED_TAG (default "pv")
+      ...(process.env.PYTH_SEED_TAG ? { seedTag: process.env.PYTH_SEED_TAG } : {}),
       feedId: String(pythEntry.feedId), shardId: Number(mani.pythOracle.shardId ?? DEFAULT_PYTH_SHARD_ID), treasuryId: mani.pythOracle.treasuryId === undefined ? undefined : Number(mani.pythOracle.treasuryId),
       source: { latest: () => pythSrc?.latest() ?? null }, reuseBps: envNum("PYTH_REUSE_BPS", 2, 0, 100), maxUpdateAgeMs: envNum("PYTH_MAX_UPDATE_AGE_MS", 8_000, 500, 60_000),
       confirmTimeoutMs: Math.max(12_000, cfg.confirmTimeoutMs), rpcTimeoutMs: cfg.rpcTimeoutMs, log,
@@ -292,7 +298,7 @@ async function main() {
     sources = [read("coinbase"), read("kraken")];
   } else {
     const minFetchMs = Math.min(1_000, cfg.pollMs);
-    sources = [coinbaseSource({ onError, minFetchMs, symbol }), krakenSource({ onError, minFetchMs, symbol })];
+    sources = [coinbaseSource({ onError, minFetchMs, symbol: spotSymbol }), krakenSource({ onError, minFetchMs, symbol: spotSymbol })];
   }
 
   // remember each exchange's newest reading: the fast path cross-checks streamed prices against them without a fetch

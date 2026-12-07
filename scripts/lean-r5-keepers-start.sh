@@ -58,7 +58,9 @@ ABI=$(node -e 'const m=require(process.argv[1]);process.stdout.write(String(m.ab
 # the cluster the manifest claims selects the RPC of the wrapper (which reads ~/.helius without printing it)
 export LEAN_CLUSTER=$(node -e 'const m=require(process.argv[1]);process.stdout.write(String(m.cluster??"mainnet").startsWith("devnet")?"devnet":"mainnet")' "$LEAN_MANIFEST")
 LOGDIR="${R5_KEEPER_LOG_DIR:-$HOME}"
-for sym in BTC ETH; do
+# R5_KEEPER_SYMBOLS (default "BTC ETH"): the manifest's market keys to serve — "BTC0 ETH0" are the legacy (06b4f17-born,
+# unfunded) markets of a manifest written by scripts/lean-mainnet-r5-migrate.ts
+for sym in ${R5_KEEPER_SYMBOLS:-BTC ETH}; do
   log="$LOGDIR/lean-r5-keeper-$(echo "$sym" | tr 'A-Z' 'a-z').out"
   LEAN_SYMBOL=$sym nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 &
   echo "round-5 $sym keeper started ($MODE, pid $!), log $log"

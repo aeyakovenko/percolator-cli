@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "noEmit": true, "rootDir": ".", "declaration": false },
-  "include": ["scripts/_lean-v2-smoke-devnet.ts", "scripts/lean-v2-deploy.ts", "scripts/_lean-liquidator.ts", "scripts/_lean-v2-params-devnet.ts", "scripts/_lean-oi-monitor.ts", "scripts/_lean-v2-takeover-devnet.ts", "scripts/_lean-v2-feed-age-devnet.ts", "scripts/_lean-takeover-model.ts", "scripts/_lean-quote-keeper.ts", "scripts/_lean-v2-adapter-funding-devnet.ts", "scripts/_lean-v2-issue24-devnet.ts", "scripts/_lean-d6d9c11-gate-devnet.ts", "scripts/lean-mainnet-r5-migrate.ts"]
+  "include": ["scripts/_lean-v2-smoke-devnet.ts", "scripts/lean-v2-deploy.ts", "scripts/_lean-liquidator.ts", "scripts/_lean-v2-params-devnet.ts", "scripts/_lean-oi-monitor.ts", "scripts/_lean-v2-takeover-devnet.ts", "scripts/_lean-v2-feed-age-devnet.ts", "scripts/_lean-takeover-model.ts", "scripts/_lean-quote-keeper.ts", "scripts/_lean-v2-adapter-funding-devnet.ts", "scripts/_lean-v2-issue24-devnet.ts", "scripts/_lean-d6d9c11-gate-devnet.ts", "scripts/lean-mainnet-r5-migrate.ts", "scripts/_lean-08abab6-probes-devnet.ts"]
 }

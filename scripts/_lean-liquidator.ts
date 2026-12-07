@@ -739,17 +739,22 @@ async function main() {
             const srcP = snap.pfls.find((p) => p.key === c.portfolio)!;
             const others = srcP.legs.filter((l) => l.index !== c.legIndex && l.side !== SIDE.FLAT && l.rawBasis > 0n);
             let pre: TransactionInstruction[] = [], trailing: PublicKey[] = [], form = "";
+            let bundle: ReturnType<typeof simWindDownCloseBundle> | null = null;
             if (others.length) {
               const b = simWindDownCloseBundle(srcP, c.legIndex, snap.markets, cur);
               if (!b.blocked) {
+                bundle = b;
                 const pk = new PublicKey(c.portfolio);
                 pre = b.siblings.map((s) => (s.kind === "probe" ? refreshLegProbe : refreshLeg)(P, { dex, market: new PublicKey(s.market), portfolio: pk }));
                 trailing = b.siblings.map((s) => new PublicKey(s.market));
                 form = `; with ${b.siblings.length} other leg(s) refreshed first${b.siblings.some((s) => s.kind === "probe") ? " (bankrupt probe)" : ""}${b.needsSiblings ? " — required: the close leaves a shortfall" : ""}`;
               } else form = `; other legs NOT refreshed (${b.blocked})${b.needsSiblings ? " — the close leaves a shortfall and will fail 122 on 08abab6" : ""}`;
             }
-            const r = simWindDownCloseLeg(sm, sp, leg, cur);
-            jobs.push({ what: `CLOSE ${t.symbol} ${sideName(c.side)} ${c.rawBasis} of ${c.portfolio} (unsettled PnL ${c.pnl < 0n ? "-" : ""}$${U(c.pnl < 0n ? -c.pnl : c.pnl)}${c.badDebt > 0n ? `, BANKRUPT by $${U(c.badDebt)}` : ""}${form})`,
+            // the shared clones follow the tick's closes (side totals); with other legs refreshed first the numbers of
+            // THIS close come from the bundle simulation (the siblings' settlements change what the portfolio can pay)
+            const r0 = simWindDownCloseLeg(sm, sp, leg, cur), r = bundle ? bundle.close : r0;
+            if (bundle) { sp.capital = bundle.portfolio.capital; sp.totalLockedMm = bundle.portfolio.totalLockedMm; }
+            jobs.push({ what: `CLOSE ${t.symbol} ${sideName(c.side)} ${c.rawBasis} of ${c.portfolio} (unsettled PnL ${c.pnl < 0n ? "-" : ""}$${U(c.pnl < 0n ? -c.pnl : c.pnl)}${c.badDebt > 0n ? `, BANKRUPT by $${U(c.badDebt)}${bundle && bundle.close.settle.shortfall !== c.badDebt ? ` alone, $${U(bundle.close.settle.shortfall)} after its other legs are settled` : ""}` : ""}${form})`,
               ixs: [...pre, clearDeadLeg(P, { dex, market, portfolio: new PublicKey(c.portfolio), otherMarkets: trailing })],
               predicted: r.ok ? `predicted: side oi -${r.oiClosed} -> oi ${sm.oiLong}/${sm.oiShort} raw ${sm.rawBasisLong}/${sm.rawBasisShort}, portfolio equity $${U(eq0)} -> $${U(sp.capital + sp.totalLockedMm)}, bad debt $${U(r.settle.shortfall)} (buffer pays $${U(r.settle.bufferPaid ?? 0n)}), pending PnL $${U(leg.posPnl)}` : `predicted FAILURE ${r.err}` });
           }

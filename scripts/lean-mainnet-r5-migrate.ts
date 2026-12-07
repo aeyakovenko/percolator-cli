@@ -86,6 +86,8 @@ type Sym = (typeof SYMS)[number];
 /** the matcher goes last: its upgrade is the moment the legacy ctx stops quoting */
 const UPGRADE_ORDER: V2Program[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"];
 const CENT = 10_000n;
+/** the loader refuses an ExtendProgram of less than 10,240 bytes (unless it reaches the maximum size) */
+const MIN_EXTEND = 10_240;
 
 const ck = new Checks();
 const say = (l: string) => console.log(maskSecrets(l));
@@ -138,10 +140,13 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     const id = new PublicKey(legacy.programs[p].id);
     const d = await detectV2Rev(conn, p, id, legacy), h = await programCodeHash(conn, id, NEW[p].len);
     if (!h) throw new Error(`${p} ${id.toBase58()} is not an upgradeable program`);
-    const done = h.sha256 === NEW[p].sha256 && h.restZero, extend = Math.max(0, NEW[p].len - h.codeLen);
+    const done = h.sha256 === NEW[p].sha256 && h.restZero, missing = Math.max(0, NEW[p].len - h.codeLen), extend = missing > 0 ? Math.max(missing, MIN_EXTEND) : 0;
     progs[p] = { id, rev: d.source === "code" ? d.rev : "unknown", capacity: h.codeLen, extend, done };
-    ck.ok(d.source === "code" && h.authority === O.toBase58(), `${p} ${id.toBase58()}: deployed code = ${d.source === "code" ? d.rev : `UNKNOWN (sha256 ${d.sha256?.slice(0, 16)}…)`}, upgrade authority ${h.authority ?? "NONE"}${h.authority === O.toBase58() ? " = funder" : " != funder"}; program data holds ${h.codeLen} B, the 08abab6 ELF is ${NEW[p].len} B${done ? " — ALREADY 08abab6" : extend > 0 ? ` -> ExtendProgram by ${extend} B first` : " (fits)"}`);
-    if (!done) { solExtend += extend > 0 ? (await rent(45 + h.codeLen + extend)) - (await rent(45 + h.codeLen)) : 0; solBuffers = Math.max(solBuffers, await rent(37 + NEW[p].len)); }
+    ck.ok(d.source === "code" && h.authority === O.toBase58(), `${p} ${id.toBase58()}: deployed code = ${d.source === "code" ? d.rev : `UNKNOWN (sha256 ${d.sha256?.slice(0, 16)}…)`}, upgrade authority ${h.authority ?? "NONE"}${h.authority === O.toBase58() ? " = funder" : " != funder"}; program data holds ${h.codeLen} B, the 08abab6 ELF is ${NEW[p].len} B${done ? " — ALREADY 08abab6" : extend > 0 ? ` -> ${missing} B short: ExtendProgram by ${extend} B first (the loader's minimum is ${MIN_EXTEND} B)` : " (fits)"}`);
+    if (!done) {
+      const rBuf = await rent(37 + NEW[p].len);
+      solExtend += extend * 6960; solBuffers = Math.max(solBuffers, rBuf);   // rent is 6,960 lamports per byte
+    }
   }
 
   say("\n[0c accounts of the Dex: layout]");
@@ -159,7 +164,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
   }
   const ctxInfo = await conn.getAccountInfo(new PublicKey(legacy.ammVault.ctx), "confirmed"), ctx = parseOracleAmmCtx(Buffer.from(ctxInfo!.data));
   ck.ok(ctxInfo!.data.length === V2.sizes.oracleAmmCtx, `legacy OracleAmm ctx ${legacy.ammVault.ctx}: ${ctxInfo!.data.length} B (unchanged size); LP pin @80 = ${ctx.lpPfl?.toBase58() ?? "ZERO"} — ${ctx.lpPfl === null ? "the 08abab6 matcher requires lpPfl == ctx.lpPfl: EVERY quote on this ctx fails 605 from the matcher upgrade on. A new ctx (pinned to the LP portfolio) + SetPortfolioMatcher replaces it; the legacy markets are not listed in it" : "already pinned"}`);
-  ck.ok(snap.portfolios.every((p) => (p as any).lamports === undefined || true) && (await conn.getAccountInfo(LP, "confirmed"))!.data.length === PORTFOLIO_SIZE, `portfolios: ${snap.portfolios.length} on the Dex, ${PORTFOLIO_SIZE} B each (layout unchanged)`);
+  ck.ok((await conn.getAccountInfo(LP, "confirmed"))!.data.length === PORTFOLIO_SIZE, `portfolios: ${snap.portfolios.length} on the Dex, ${PORTFOLIO_SIZE} B each (layout unchanged)`);
 
   say("\n[0d who is on the Dex]");
   const liqOwner = legacy.liquidator?.owner as string | undefined;
@@ -209,12 +214,16 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
   const lpCap = lp0.capital + lp0.totalLockedMm, funderUsdc = await tokenBal(fTok), funderSol = await conn.getBalance(O);
   // prize portfolios that are already flat (a resumed run) count with their capital
   const movable = st.steps.target ? BigInt(st.steps.target.movable) : pairTotal + insCash + lpCap;
-  const auto = ((movable + funderUsdc) / 10n / CENT) * CENT;
-  const TARGET = st.steps.target ? BigInt(st.steps.target.target) : process.env.TARGET_USD ? parseUsd(process.env.TARGET_USD) : auto;
+  // auto: everything movable + the funder's USDC, less a $1 cushion (the closing prices and fees are estimates until
+  // step 2 has run), split over the 10 funded targets, to the cent. Without TARGET_USD an executing run fixes it in
+  // step 4 from the amounts actually there.
+  const CUSHION = 1_000_000n;
+  const autoOf = (total: bigint) => (((total > CUSHION ? total - CUSHION : 0n) / 10n) / CENT) * CENT;
+  let TARGET = st.steps.target ? BigInt(st.steps.target.target) : process.env.TARGET_USD ? parseUsd(process.env.TARGET_USD) : autoOf(movable + funderUsdc);
   const need10 = 10n * TARGET, short = need10 > movable + funderUsdc ? need10 - (movable + funderUsdc) : 0n;
   say(`  movable: prize pairs $${U(pairTotal)} (after $${U(closeFees)} of closing fees) + insurance receipts $${U(insCash)} + AMM LP $${U(lpCap)} = $${U(movable)}; funder holds $${U(funderUsdc)} USDC, ${sol(funderSol)} SOL`);
   say(`  NOT movable: the two legacy buffers $${U(buffers)} (bufferAuth zero). They stay on the legacy markets, which stay ACTIVE and are kept cranked: 2 further targets of $${U(buffers / 2n)}. If a legacy market is ever resolved its buffer goes to its reward pot and is auctioned for burned wSOL — to us it is lost either way`);
-  say(`  TARGET per funded target: $${U(TARGET)}${process.env.TARGET_USD || st.steps.target ? "" : " (auto: no new USDC needed)"} x 10 = $${U(need10)}${short > 0n ? ` — SHORT by $${U(short)}: put that much USDC into ${fTok.toBase58()} first` : `; left with the funder afterwards: $${U(movable + funderUsdc - need10)}`}`);
+  say(`  TARGET per funded target: $${U(TARGET)}${process.env.TARGET_USD || st.steps.target ? "" : " (auto: no new USDC needed; an estimate until the pairs are closed — fixed in step 4)"} x 10 = $${U(need10)}${short > 0n ? ` — SHORT by $${U(short)}: put that much USDC into ${fTok.toBase58()} first` : `; left with the funder afterwards: $${U(movable + funderUsdc - need10)}`}`);
   say(`  the round-5 size $694.20 x 10 = $6,942.00 on the funded markets would need $${U(6_942_000_000n > movable + funderUsdc ? 6_942_000_000n - movable - funderUsdc : 0n)} of NEW USDC (the legacy buffers hold $${U(buffers)})`);
   say(`  bounty after the migration at TARGET $${U(TARGET)}: 10 funded targets $${U(need10)} + 2 legacy buffers $${U(buffers)} = $${U(need10 + buffers)} in 12 targets (now: $${U(movable + buffers)} in 10)`);
   ck.ok(short === 0n, `USDC: 10 x $${U(TARGET)} <= movable $${U(movable)} + funder $${U(funderUsdc)}`);
@@ -240,7 +249,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
 
   if (!EXEC) {
     say("\n[PLAN]");
-    say(`  1 upgrade in place, in this order: ${UPGRADE_ORDER.filter((p) => !progs[p].done).map((p) => `${p}${progs[p].extend ? ` (extend +${progs[p].extend} B)` : ""}`).join(", ") || "nothing (all five are 08abab6)"}. Byte-identical ELFs are still redeployed? NO — a program whose deployed sha256 already equals the 08abab6 build is skipped`);
+    say(`  1 upgrade in place, in this order: ${UPGRADE_ORDER.filter((p) => !progs[p].done).map((p) => `${p}${progs[p].extend ? ` (extend +${progs[p].extend} B)` : ""}`).join(", ") || "nothing (all five are 08abab6)"}; a program whose deployed sha256 already equals the 08abab6 build (reward_module, insurance_module: the same ELF in both revisions) is not touched`);
     say(`    the live keepers keep cranking the legacy markets through the upgrade (the client detects the adapter revision by code hash; the legacy markets carry no funding under either adapter). From the matcher upgrade on the legacy ctx ${legacy.ammVault.ctx} gives no quote`);
     say(`  2 close the BTC and the ETH prize pair bilaterally (Pyth crank + Trade mode 1), settle any pending gain`);
     say(`  3 withdraw the two insurance receipts: $${U(insCash)} to ${fTok.toBase58()}`);
@@ -248,8 +257,8 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     say(`  5 scripts/lean-v2-deploy.ts steps 3..7 on the same program ids / Dex / portfolios (V2_KEY_DIR=${KEY_DIR}): markets BTC, ETH with funding cap ${FUND_CAP} bps / 8 h + adapter fundingBpsPerStep ${FUND_STEP}, module insurance $${U(TARGET)} + buffer $${U(TARGET)} each (bufferAuth zero), tight OracleAmm ctx pinned to ${LP.toBase58()} + SetPortfolioMatcher, prize pairs at 2x ($${U(2n * TARGET)} notional per leg)`);
     say(`  6 new manifest ${path.basename(NEW_MANI_PATH)}: markets BTC / ETH (funded) + BTC0 / ETH0 (the legacy markets, legacy: true); the legacy manifest ${path.basename(MANI_PATH)} is not rewritten`);
     say(`  keepers (NOT touched by this script): the running round-5 keepers / liquidator keep serving the legacy markets from ${path.basename(MANI_PATH)}. After step 6: start the funded markets' keepers and move the liquidator + monitor to the new manifest:`);
-    say(`    LEAN_R5_KEEPERS_ENV=~/.lean-r5-funded-keepers.env (LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)}) scripts/lean-r5-keepers-start.sh`);
-    say(`    legacy markets: R5_KEEPER_SYMBOLS="BTC0 ETH0" with THRESHOLD_BPS=50 FEED_MAX_AGE_S=0 (no AMM reads their feed any more; the liveness push at 0.4 x maxStaleness keeps them out of StartWindDown)`);
+    say(`    LEAN_R5_KEEPERS_ENV=~/.lean-r5-funded-keepers.env (LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)} PYTH_SEED_TAG=fd — REQUIRED while the legacy keepers run with the same fee payer: both sets post the same Pyth feeds and would otherwise fight over one encoded-VAA scratch account; devnet: every post failed) scripts/lean-r5-keepers-start.sh`);
+    say(`    legacy markets, once the funded keepers run: the same start script with a second settings file — LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)} R5_KEEPER_SYMBOLS="BTC0 ETH0" PYTH_SEED_TAG=lg THRESHOLD_BPS=50 FEED_MAX_AGE_S=0 (PYTH_SEED_TAG: two keeper sets with one fee payer and one Pyth feed must not share the encoded-VAA scratch account; no AMM reads their feed any more; the liveness push at 0.4 x maxStaleness = every ~24 min keeps them out of StartWindDown, which anyone may call after 9000 slots without an oracle update)`);
     say(`\nR5-MIGRATE DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
     process.exit(ck.fails.length ? 1 : 0);
   }
@@ -268,7 +277,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     if (h && h.sha256 === NEW[p].sha256 && h.restZero) { say(`  ${p} ${id.toBase58()}: already 08abab6`); st.steps[`upgrade.${p}`] ??= { at: new Date().toISOString(), note: "found upgraded" }; saveState(); continue; }
     await assertCluster(conn, CLUSTER);
     if (h!.codeLen < NEW[p].len) {
-      const add = NEW[p].len - h!.codeLen;
+      const add = Math.max(NEW[p].len - h!.codeLen, MIN_EXTEND);
       say(`  ${p}: ExtendProgram ${id.toBase58()} by ${add} B …`);
       for (const l of cli(["program", "extend", id.toBase58(), String(add)])) say(`    ${l}`);
       for (let i = 0; i < 20; i++) { h = await programCodeHash(conn, id, NEW[p].len); if (h && h.codeLen >= NEW[p].len) break; await sleep(1500); }
@@ -346,6 +355,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     { const p = await pfl(LP); if (openLegsOf(p).length) throw new Error("the AMM LP holds inventory: cannot resize it"); caps.push(["ammLp", LP, p.capital, 2n * TARGET]); }
     if (!st.steps.target) {
       const total = caps.reduce((a, c) => a + c[2], 0n) + (await tokenBal(fTok));
+      if (!process.env.TARGET_USD) { TARGET = autoOf(total); say(`  TARGET fixed from what is there now ($${U(total)}): $${U(TARGET)} per funded target`); for (const c of caps) c[3] = c[0] === "ammLp" ? 2n * TARGET : TARGET; }
       const need = 10n * TARGET;
       // 6 x TARGET stay in the portfolios, 4 x TARGET (two insurance + two buffer deposits) come from the funder in step 5
       if (total < need) throw new Error(`after closing and withdrawing there is $${U(total)} for 10 x $${U(TARGET)} = $${U(need)}: SHORT by $${U(need - total)} — lower TARGET_USD or add USDC to ${fTok.toBase58()}`);
@@ -385,7 +395,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
   const nm = readManifest(NEW_MANI_PATH);
   for (const s of SYMS) {
     const k = `${s}0`;
-    nm.markets[k] ??= { ...legacy.markets[s], legacy: true, legacyNote: "06b4f17-born market without funding (fundingCfg 0, frozen): kept ACTIVE for its bad-debt buffer (bufferAuth zero). No OracleAmm slot, our insurance receipt withdrawn, our prize pair closed." };
+    nm.markets[k] ??= { ...legacy.markets[s], legacy: true, spotSymbol: s, legacyNote: "06b4f17-born market without funding (fundingCfg 0, frozen): kept ACTIVE for its bad-debt buffer (bufferAuth zero). No OracleAmm slot, our insurance receipt withdrawn, our prize pair closed." };
     nm.pythOracle.markets[k] ??= { ...legacy.pythOracle.markets[s] };
   }
   nm.legacy ??= { manifest: path.basename(MANI_PATH), ammCtx: legacy.ammVault.ctx, ammCtxNote: "dead under the 08abab6 matcher (no LP pin): no quote", buffers: Object.fromEntries(SYMS.map((s) => [`${s}0`, legacy.markets[s].bufferDeposited])) };

@@ -20,7 +20,7 @@ export MASK='s/api-key=[^ &"]+/api-key=***/g; s/Bearer [A-Za-z0-9._-]+/Bearer **
 pids=()
 run() { local out=$1; shift; setsid bash -c "$* 2>&1 | sed -u -E \"\$MASK\" | grep --line-buffered -v 'npm warn' > '$out'" & pids+=($!); }
 for S in BTC ETH; do
-  run "$OUT/keeper-$S.txt" "LEAN_SYMBOL=$S ORACLE_SOURCE=pyth ORACLE_KEYPAIR=$KEYS/liquidator.json THRESHOLD_BPS=${THRESHOLD_BPS:-4} MIN_INTERVAL_MS=${MIN_INTERVAL_MS:-2000} MAX_PUSHES_PER_HOUR=${MAX_PUSHES_PER_HOUR:-1800} BUDGET_SOL_PER_DAY=${KEEPER_BUDGET_SOL:-5} BUDGET_DIR=$T/qk-$S LOCK_FILE=$T/qk-$S.lock HEALTH_FILE=$T/qk-$S.health STATS_MS=120000 npx tsx scripts/_lean-quote-keeper.ts --live"
+  run "$OUT/keeper-$S.txt" "LEAN_SYMBOL=$S ORACLE_SOURCE=pyth ORACLE_KEYPAIR=$KEYS/liquidator.json PYTH_SEED_TAG=${PYTH_SEED_TAG:-pv} THRESHOLD_BPS=${THRESHOLD_BPS:-4} MIN_INTERVAL_MS=${MIN_INTERVAL_MS:-2000} MAX_PUSHES_PER_HOUR=${MAX_PUSHES_PER_HOUR:-1800} BUDGET_SOL_PER_DAY=${KEEPER_BUDGET_SOL:-5} BUDGET_DIR=$T/qk-$S LOCK_FILE=$T/qk-$S.lock HEALTH_FILE=$T/qk-$S.health STATS_MS=120000 npx tsx scripts/_lean-quote-keeper.ts --live"
 done
 run "$OUT/liquidator.txt" "LIQUIDATOR_KEYPAIR=$KEYS/liquidator.json WINDDOWN_CLOSE=on BUFFER_MIN_USD=${BUFFER_MIN_USD:-1} BUDGET_DIR=$T/liq LOCK_FILE=$T/liq.lock HEALTH_FILE=$T/liq.health npx tsx scripts/_lean-liquidator.ts --live"
 run "$OUT/monitor.txt" "LEAN_POLL_MS=30000 npx tsx scripts/_lean-oi-monitor.ts"

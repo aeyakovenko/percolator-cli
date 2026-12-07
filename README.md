@@ -5,6 +5,9 @@ Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.c
 
 - Client: [`src/lean/`](src/lean) (`import … from "percolator-cli/lean"`)
 - Live mainnet deployment (round 5, `06b4f17`): [`lean-mainnet-v2.json`](lean-mainnet-v2.json)
+- Next revision, NOT deployed: percolator-lean `08abab6` (funding on the Pyth-fed markets, OracleAmm LP pin, Op 13
+  freshness) — client port, devnet evidence and the round-5 migration plan (DRY only):
+  [`lean-devnet/08abab6/`](lean-devnet/08abab6/README.md). The client runs against both revisions.
 - Previous round (round 4, `e3e534d`, ended): [`lean-mainnet-r4.json`](lean-mainnet-r4.json) · program ids in [`src/lean/constants.ts`](src/lean/constants.ts)
 - Test harnesses: [`lean-devnet/`](lean-devnet/README.md), [`scripts/`](scripts)
 
