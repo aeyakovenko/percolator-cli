@@ -1,6 +1,6 @@
 <!-- DRAFT for the bounty README (round 5). Merge with the deploy: fill the program ids and the ProgramData addresses from
-     lean-mainnet-v2.json (`programs.<name>.id`, `.sha256`, `.upgradeAuthority`). The "Why it is kept" paragraph is a
-     proposal: the reason is the owner's to state. -->
+     lean-mainnet-v2.json (`programs.<name>.id`, `.sha256`, `.upgradeAuthority`).
+     -->
 
 ## Trust model
 
@@ -40,13 +40,6 @@ is the **upgrade authority of all five programs** (percolator,
 oracle_adapter, reward_module, insurance_module, oracle_amm_matcher). An upgrade replaces a program's code. Whoever
 holds this key can therefore, in principle, change any rule above and move any funds the programs hold — yours
 included. No rule inside the programs limits it, and an upgrade takes effect in the slot after it lands.
-
-### Why it is kept
-
-> _Proposed wording — to be confirmed:_ So that a bug found during the bounty can be fixed, and funds that a bug has
-> frozen can be released, without a migration. Round 4 ran the same way (every admin role burned, the upgrade key
-> kept). We will not use it to change the rules of a live round or to take a prize back; any upgrade is announced
-> here with the commit it was built from, proven on a devnet mirror first, and is visible on chain to everybody.
 
 ### Check it yourself
 
