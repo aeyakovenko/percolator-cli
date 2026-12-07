@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the ROUND-5 liquidator (scripts/_lean-liquidator.ts) on a v2 (06b4f17) manifest with the round-5 settings.
+# Start the ROUND-5 liquidator (scripts/_lean-liquidator.ts) on the v2 manifest (programs at 08abab6 since 2026-12-07) with the round-5 settings.
 # Nothing here touches a round-4 liquidator: other manifest, its own settings file, its own log, and the keeper's lock /
 # health / budget files are per DEX.
 #
@@ -15,9 +15,9 @@
 # set there or in the environment wins over the defaults below. ~/.lean-liquidator.env (round 4) is NOT read.
 #
 # ROUND-5 DEFAULTS (the keeper's own defaults are the round-4 ones):
-#   LEAN_MANIFEST=lean-mainnet-v2.json   the manifest scripts/lean-v2-deploy.ts writes; its liquidator.portfolios.shared
+#   LEAN_MANIFEST=lean-mainnet-v2-funded.json when complete, else lean-mainnet-v2.json; its liquidator.portfolios.shared
 #                                        is the ONE takeover portfolio (~$80) for both sides of both markets
-#   WINDDOWN_CLOSE=on                    06b4f17: a market in WINDDOWN is closed out at once (no exit window): Op 13 per
+#   WINDDOWN_CLOSE=on                    06b4f17+: a market in WINDDOWN is closed out at once (no exit window): Op 13 per
 #                                        open leg, ResolveMarket, then ClaimResolved for every pending gain — the ONLY
 #                                        way a wound-down market's winners are paid. All permissionless; this keeper
 #                                        sends them so nobody has to

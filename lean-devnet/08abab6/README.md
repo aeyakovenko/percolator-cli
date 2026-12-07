@@ -12,7 +12,7 @@ simulations).
 | programs | 08abab6 behaves as read from source on devnet: funding is paid by the adapter inside the core's cap, the foreign-portfolio quote is refused (605), the bankrupt wind-down close needs its sibling legs (122 without). |
 | funding parameters | **cap 5 bps / 8 h, adapter `fundingBpsPerStep` 1.** NOT r4's 100: the sign of each crank's funding is the direction of that crank's price step and the crank is permissionless — see "Funding". |
 | migration | **option (a): in-place upgrade + new funded markets on the same Dex**, rehearsed end to end on a devnet mirror of the live layout with the production keepers running through the upgrade (56 ok, 0 failed). Mainnet DRY: 34 ok, 0 failed. |
-| **mainnet** | **READY to run** `scripts/lean-mainnet-r5-migrate.ts --live` once this branch is on master (the cron start scripts and the running processes are master's), with the owner's decision below. |
+| **mainnet** | **DONE 2026-12-07 ~22:30 UTC:** `scripts/lean-mainnet-r5-migrate.ts --live` ran 62 ok / 0 failed (in-place upgrade of percolator / oracle_adapter / oracle_amm_matcher to 08abab6, funded BTC `4ENg346oJfpwqwDKEeFsoz4xaeMHdo1hjCTZz3YttGaf` and ETH `DUM3uwrc9fD6iPax5PjcnyZhBrvjPnNFxtwh7K528oiJ`, prizes moved at $555.73 per target; legacy buffers stay on BTC0/ETH0). Manifest `lean-mainnet-v2-funded.json`; log of the run `proof/8-mainnet-migrate-live.txt`. |
 
 Decided by the owner (2026-12-07): "pull the funds from the old one and open in the new one" — option (a) at the auto
 target, no new USDC; the legacy buffers stay on the legacy markets, which stay ACTIVE and cranked. That settles items

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Start the ROUND-5 Pyth oracle keepers (BTC and ETH) of a v2 (06b4f17) deployment: scripts/_lean-quote-keeper.ts with
+# Start the ROUND-5 Pyth oracle keepers of the v2 deployment (programs at 08abab6 since 2026-12-07; funded BTC/ETH +
+# legacy BTC0/ETH0 once lean-mainnet-v2-funded.json is complete, else BTC/ETH of lean-mainnet-v2.json): scripts/_lean-quote-keeper.ts with
 # ORACLE_SOURCE=pyth, one process per market. Nothing here touches the round-4 keepers: other manifest, other lock /
 # health files (per market account), other budget directory (per program id), other logs, its own settings file.
 #
@@ -16,9 +17,9 @@
 #
 # ROUND-5 DEFAULTS (markets at maxMove 5 bps: the mark moves at most 5 bps per push, 2.5 bps per slot at best; the
 # keeper's own defaults are the maxMove-100 values and would throttle — lean-devnet/dcf6996/README.md, verdict 3). FUNDING: no duty —
-# at 06b4f17 the oracle authority supplies funding, the markets' oracle authority is the adapter PDA, and its crank (the
-# only thing these keepers send besides the Pyth post) always passes fundE6 = 0; the round-5 markets carry no funding cap):
-#   LEAN_MANIFEST=lean-mainnet-v2.json   (relative to the repo or absolute; the manifest scripts/lean-v2-deploy.ts writes)
+# at 08abab6 the adapter crank (the only thing these keepers send besides the Pyth post) computes and pays funding itself
+# inside the market's frozen cap (funded markets: cap 5 bps / 8 h, fundingBpsPerStep 1); legacy BTC0/ETH0 carry none):
+#   LEAN_MANIFEST=lean-mainnet-v2-funded.json when complete (scripts/lean-mainnet-r5-migrate.ts), else lean-mainnet-v2.json
 #   ORACLE_SOURCE=pyth  FEED_ONLY=0      the markets are Pyth-fed from birth; the OracleAmm reads the same Pyth account
 #   THRESHOLD_BPS=4                      push on a 4 bps gap between the Pyth price and the mark
 #   MIN_INTERVAL_MS=2000                 small gaps are pushed at most every 2 s (a gap above 8 bps is never delayed)
