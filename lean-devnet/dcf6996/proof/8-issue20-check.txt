@@ -59,3 +59,8 @@ d6d9c11 gate on devnet — program G9BBntLRvBwJyCqLNwsbhUUC8eE88XnbMp3zrDgFjvgL 
   5:-300  lag -303.92 bps conf 5.54 | AMM band 40 bps: tight buy 604 sell 604 | min buy OK sell 604 | LP-long: mode-4 REDUCING buy OK, increasing sell 604 | mode-1 EXIT with a limit: vs the reducing LP OK, vs a flat LP 125; without a limit OK | core cap 40 bps: bilateral open at cap OK/OK, 1 atom over 130/130
 GATE done
 == 3 censorship at maxMove 5: MM 500 / IM 1000 and MM 1000 / IM 2000 (in parallel; ~10-20 min)
+  RESULT A: liquidatable at $94.647261, first bad debt ($0.024792) at $89.895208: the mark had to move 502.08 bps further = 103 updates (692 devnet slots at this script's pace).
+  RESULT A keeper (WINDDOWN_CLOSE=on): tick 1 exit 0, bankrupt leg liquidated mode 0: true, market WindDown; later tick(s): 1 close(s), 1 realize(s), 1 resolve(s); market Resolved; maker equity $70.060000 (deposited $60), victim $0.000000
+  RESULT A: liquidatable at $88.778246, first bad debt ($0.032730) at $79.887270: the mark had to move 1001.48 bps further = 211 updates (1395 devnet slots at this script's pace).
+  RESULT A keeper (WINDDOWN_CLOSE=on): tick 1 exit 0, bankrupt leg liquidated mode 0: true, market WindDown; later tick(s): 1 close(s), 1 realize(s), 1 resolve(s); market Resolved; maker equity $80.060000 (deposited $60), victim $0.000000
+ISSUE20-CHECK done -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-aff4d3f32568334c2/lean-devnet/dcf6996/proof

@@ -1,0 +1,3 @@
+SUMMARY BTC: 115 probes; open buy OK 114/115, open sell OK 114/115, mode-1 exit long OK 111/115, exit short OK 0/115; |lag| max 3.05 bps, median 0.00 bps; conf 2.55..7.79 bps; client model != simulation on 0 probe(s)
+SUMMARY ETH: 115 probes; open buy OK 115/115, open sell OK 115/115, mode-1 exit long OK 112/115, exit short OK 0/115; |lag| max 2.76 bps, median 0.00 bps; conf 3.87..8.17 bps; client model != simulation on 0 probe(s)
+REHEARSAL-RUN done -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-aff4d3f32568334c2/lean-devnet/dcf6996/proof/rehearsal

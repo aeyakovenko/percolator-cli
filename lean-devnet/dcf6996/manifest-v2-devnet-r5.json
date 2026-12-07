@@ -32,27 +32,32 @@
     "percolator": {
       "id": "A1KKcgeNiuiKUJhDKrhkqmPXKGauiWjiXPtnjfgUo9QP",
       "sha256": "395fdd2fce72761efe021f1badef6dfac6266c77842485c4d4584962c2df0e93",
-      "len": 103536
+      "len": 103536,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_adapter": {
       "id": "D4nuP8yMAC2jZrkJ3VueNmbBivLUhuJC6dKXTnhqH3eh",
       "sha256": "aa40b29e832eca748e04271ed3cd5b28551b21d65cb2ef78c533e589a0715cba",
-      "len": 20048
+      "len": 20048,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "reward_module": {
       "id": "3E6vbonWXWWdXM72NK8EjEgGHnzQACW9Ji4HzQcQJZPz",
       "sha256": "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c",
-      "len": 23560
+      "len": 23560,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {
       "id": "ArjXFWKvoVWsRvJV2gNk6L4R6x2boFQk1LhFn2QLaKAF",
       "sha256": "f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2",
-      "len": 15824
+      "len": 15824,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_amm_matcher": {
       "id": "53HTA9wU2Bgk6EfLvi4TqCZahXDGrFETnAdiN8PYZrLs",
       "sha256": "943a6756eb1386f7f65536186e83856a0eb2b815dc1edb3e72e8cab5ccc571e1",
-      "len": 25248
+      "len": 25248,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     }
   },
   "abi": "v2",
@@ -290,6 +295,7 @@
       "short": "J5LEkKt1SmzeAiuWXoTRUyNc6yBpsiEgfKCJYqo9dEFp"
     }
   },
-  "verifiedAt": "2026-12-07T03:11:12.434Z",
-  "conservation": "@slot 530323107 V=$74.980000 SPL=$74.980000 C=$47.200904 I=$13.884000 R=$0.000000 S=$0.000000 Rew=$0.011096 B=$13.884000"
+  "verifiedAt": "2026-12-07T03:33:00.597Z",
+  "conservation": "@slot 530328544 V=$74.980000 SPL=$74.980000 C=$47.189569 I=$13.872690 R=$0.021851 S=$0.000000 Rew=$0.011890 B=$13.884000",
+  "upgradeAuthorityNote": "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address."
 }

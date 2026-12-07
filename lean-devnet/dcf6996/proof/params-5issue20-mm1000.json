@@ -4,7 +4,59 @@
   "market": "BbCxrVv3pHMxX68nfFKbUketSEE5Rxdy6A8a9qX9MvF8",
   "victim": "sqfppUwZXTJT5J7JUR5uAKt9pxrrxSX4LsJ2ZkmguCZ",
   "maker": "ETX33zyWL8mARvGKS4iQs38bHoNpoCjCgQxUVagGeTdZ",
-  "opened": true
+  "opened": true,
+  "result": {
+   "liquidatableAt": "88778246",
+   "eqAtMm": "7988727",
+   "badDebtAt": "79887270",
+   "firstBadDebt": "32730",
+   "moveBps": 1001.48,
+   "updates": 211,
+   "slotsElapsedOnDevnet": "1395",
+   "samples": {
+    "n": 449,
+    "dt1": 0,
+    "maxMoveBpsAtDt1": 0,
+    "dtGe2": 449,
+    "maxMoveBpsAtDtGe2": 5,
+    "dtHistogram": {
+     "4": 1,
+     "5": 55,
+     "6": 155,
+     "7": 189,
+     "8": 38,
+     "9": 4,
+     "10": 2,
+     "11": 2,
+     "13": 1,
+     "17": 2
+    }
+   },
+   "afterGap": {
+    "dt": "76",
+    "moveBps": 4.99
+   },
+   "maxMarkSpeedBpsPerSlot": 2.5,
+   "slotsAtMaxSpeed": 401
+  },
+  "keeper": {
+   "tick1": {
+    "exit": 0,
+    "liquidatedMode0": true,
+    "statusAfter": "WindDown",
+    "windDownSlot": "530326770"
+   },
+   "tick2": {
+    "exit": 0,
+    "closes": 1,
+    "realizes": 1,
+    "resolves": 1
+   },
+   "statusFinal": "Resolved",
+   "victimEquity": "0",
+   "makerEquity": "80060000",
+   "makerDeposit": "60000000"
+  }
  },
  "signatures": {
   "CEN.market": "2CwArwYVsii3pjiJUrNwgojxkbm9wQkkK4x9SQxFFbmGJruTQxF7EJbuc7tocw8gqeCGzvRGub8Q56BJtCUzoxLT",

@@ -938,7 +938,9 @@ test("dcf6996 devnet smoke manifest: programs == the pinned build; buffer-covere
   assert.deepEqual([sm.xw.closed.actual.W1, sm.xw.closed.actual.W2], ["7990000", "7990000"]); assert.deepEqual(sm.xw.closed.order, ["LA", "W1", "X", "W2"]);
   assert.deepEqual([sm.po.XV.closed.order[0], sm.po.XV.closed.total.W1, sm.po.XV.closed.total.W2], ["X", "7990000", "7990000"]);
   assert.deepEqual([sm.po.XQ.closed.total.W1, sm.po.XQ.closed.total.W2, sm.po.XQ.closed.badDebt], ["8500000", "7480000", "1020000"]);
-  assert.deepEqual([sm.po.XU.closed.total.W1, sm.po.XU.closed.total.W2, sm.po.XU.closed.bufferPaid], ["8500000", "8500000", "1020000"]);
+  // XU on dcf6996: the smoke was resumed after an RPC error right after XU.open-W1-LA had landed and sent that open a second time,
+  // so W1 (and LA) carry 1.0 instead of 0.5: W1 is paid its whole $17.00, W2 its whole $8.50, the buffer pays X's bad debt
+  assert.deepEqual([sm.po.XU.closed.total.W1, sm.po.XU.closed.total.W2, sm.po.XU.closed.bufferPaid], ["17000000", "8500000", "1020000"]);
   // 12 BUF: covered bankruptcy (pair nets the buffer charge minus the fee), fronting under ADL, exact cover -> WINDDOWN, insurance whole
   assert.deepEqual([sm.buf.covered.shortfall, sm.buf.covered.bufferPaid, sm.buf.covered.pairNet, sm.buf.exact.shortfall], ["1020000", "1020000", "1000000", "1020000"]);
   assert.match(sm.buf.covered.startWindDown, /105 oracleNotStale/); assert.ok(BigInt(sm.buf.frontAdl.fronted) > 0n && BigInt(sm.buf.frontAdl.adlLong) < ADL_ONE);
