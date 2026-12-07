@@ -128,7 +128,7 @@ export interface BountyMarketState { symbol: string; ok: boolean; insurance: big
   /** v2 @ a603814 only (undefined on r4): Market.buffer (the bad-debt buffer; it pays a bankruptcy's shortfall, and a
    *  charge that leaves it at 0 winds the market down), Market.bufferAuth (null = zero key) and the wrapping counter
    *  cumBadDebtPaid (total the buffer has paid). A WINDDOWN market is an ALERT: every open leg is closed by anyone with
-   *  op 13 after windDownSlot + exitWindow. (Market.deficitMode no longer exists.) */
+   *  op 13 (up to dcf6996 after windDownSlot + exitWindow; 06b4f17: at once). (Market.deficitMode no longer exists.) */
   buffer?: bigint; bufferAuth?: PublicKey | null; cumBadDebtPaid?: bigint }
 export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number }
 export interface BountySnapshot {
@@ -235,7 +235,11 @@ export function decodeBountySnapshot(
       if (statusByte === 0 && bufAmt < floor) problems.push(bufAmt === 0n
         ? `${spec.symbol} market: buffer EMPTY while ACTIVE — the next bankruptcy, of any size, winds the market down in the liquidation itself`
         : `${spec.symbol} market: buffer $${usd(bufAmt)} below the floor $${usd(floor)} — a bankruptcy with bad debt >= the buffer winds the market down`);
-      if (statusByte === 1) problems.push(`${spec.symbol} market: WINDDOWN since slot ${b.readBigUInt64LE(O.windDownSlot)} — after slot ${b.readBigUInt64LE(O.windDownSlot) + b.readBigUInt64LE(O.exitWindow)} anyone closes every open leg at the frozen mark (op 13)`);
+      // 06b4f17 writes neither windDownSlot nor exitWindow (0 + 0): there is no exit window, op 13 works at once
+      const unlock = b.readBigUInt64LE(O.windDownSlot) + b.readBigUInt64LE(O.exitWindow);
+      if (statusByte === 1) problems.push(unlock === 0n
+        ? `${spec.symbol} market: WINDDOWN — anyone closes every open leg at the frozen mark now (op 13, no exit window); gains are paid after ResolveMarket by ClaimResolved`
+        : `${spec.symbol} market: WINDDOWN since slot ${b.readBigUInt64LE(O.windDownSlot)} — after slot ${unlock} anyone closes every open leg at the frozen mark (op 13)`);
     }
     return { symbol: spec.symbol, ok: true, ...insAuth, ...deficit, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
       status: STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`, oiLong: b.readBigUInt64LE(O.oiLong), oiShort: b.readBigUInt64LE(O.oiShort), rewardAccrued: b.readBigUInt64LE(O.rewardAccrued),

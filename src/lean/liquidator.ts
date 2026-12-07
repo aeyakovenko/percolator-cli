@@ -215,6 +215,9 @@ function simRealizeWinner(m: MktState, p: PflState, posPnl: bigint, curSlot: big
   if (posPnl === 0n) return 0n;
   const haircut = (x: bigint) => (m.totalPosPnl === 0n || x === 0n || m.realizedPool === 0n ? 0n : mulDiv(x, min(m.realizedPool, m.totalPosPnl), m.totalPosPnl));
   const buf = LEAN_ABI[m.abi ?? "r4"].caps.badDebt === "buffer";
+  // 06b4f17 realizeWinnerPnl :583-584 (caps.windDownPayout "claim"): off an ACTIVE market NOTHING is paid here, whatever
+  // is open — the gain stays pending until ResolveMarket + ClaimResolved (simClaimResolved)
+  if (LEAN_ABI[m.abi ?? "r4"].caps.windDownPayout === "claim" && m.status !== STATUS.ACTIVE) return posPnl;
   // a603814 realizeWinnerPnl :564-575: the escrow is keyed on status != ACTIVE (every wind-down), not on deficitMode
   if (buf ? m.status !== STATUS.ACTIVE : m.deficitMode !== 0) {
     if (m.rawBasisLong > 0n || m.rawBasisShort > 0n) return posPnl;
@@ -374,8 +377,9 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
   const base = { settle, eq, mm: legMm, deficit, liquidatable, rawClose, remRaw, notional, maxFee };
   if (!liquidatable) return fail("positionHealthy", base);
   if (mode === 0 && shortfall === 0n && mode0NeedsShortfall(m)) return fail("invalidParams", { ...base, mode0Solvent: true });   // v2 handleLiquidate: require (mode == 1 || shortfall > 0)
+  // r4 / v2 up to dcf6996: deficit-scaled with a quarter floor; 06b4f17 (:1739-1746, caps.liqFee "flat"): maxFee
   const feeFloor = maxFee >> 2n;
-  const targetFee = shortfall > 0n ? maxFee : min(max(deficit, feeFloor), maxFee);
+  const targetFee = shortfall > 0n || LEAN_ABI[m.abi ?? "r4"].caps.liqFee === "flat" ? maxFee : min(max(deficit, feeFloor), maxFee);
   const liqFee = min(targetFee, availCap);
 
   if (remRaw > 0n) {                                                                          // #107 partial-liquidation solvency
@@ -593,11 +597,13 @@ export interface WindDownCloseSim {
  * capital + this leg's locked margin is paid by the market's buffer as far as it reaches, the rest is written off — no
  * Liquidate, no fee; on an ACTIVE market a charge that empties the buffer winds the market down, a603814), then
  *   ACTIVE:   side oi must be 0 (118); rawBasis -= rawLeg
- *   WINDDOWN: slot >= windDownSlot + exitWindow (117); oi -= floor(rawLeg * oi / rawSide) (all of it on the side's last
+ *   WINDDOWN: slot >= windDownSlot + exitWindow (117) up to dcf6996 — 06b4f17 has no exit window (both fields read 0,
+ *             so the same test passes at once); oi -= floor(rawLeg * oi / rawSide) (all of it on the side's last
  *             leg); rawBasis -= rawLeg
  * the leg becomes FLAT (its margins are released by syncLegMargins; an unpaid posPnl stays on the slot), activeLegs - 1,
  * No sibling leg is read or refreshed. In WINDDOWN no winner is paid by its own close: every gain stays pending on the
- * flat slot until both raw bases are 0 (then RefreshLeg pays floor(p * min(R, P+) / P+)).
+ * flat slot — up to dcf6996 until both raw bases are 0 (then RefreshLeg pays floor(p * min(R, P+) / P+)); at 06b4f17
+ * until ResolveMarket, then ClaimResolved pays floor(p * resolvedNum / resolvedDen) (simClaimResolved).
  */
 export function simWindDownCloseLeg(m: MktState, p: PflState, leg: LegState, curSlot: bigint): WindDownCloseSim {
   const zero: SettleResult = { ok: true, gain: 0n, loss: 0n, badDebt: 0n, writtenOff: 0n, shortfall: 0n, repaid: 0n, fronted: 0n, realized: 0n, rampStamped: false, frontUnpaid: 0n };
@@ -625,6 +631,9 @@ export interface WindDownPlan {
   market: string;
   /** first slot at which op 13 closes a leg (windDownSlot + exitWindow) */
   unlockSlot: bigint;
+  /** "realize" exists only where RefreshLeg pays a wound-down market's gains (caps.windDownPayout "refresh": v2 up to
+   *  dcf6996). At 06b4f17 the plan goes close -> resolve; the pending gains are `realizes` and are paid AFTER the
+   *  resolve by ClaimResolved (planResolvedClaims). "exitWindow" cannot occur at 06b4f17 (unlockSlot is 0). */
   phase: "exitWindow" | "close" | "realize" | "resolve" | "incomplete";
   /** every open leg of the given portfolios, in sending order: bankrupt legs first, then losers (largest loss first),
    *  then winners. At a603814 the order does not change any payout (winners are escrowed in every wind-down until
@@ -660,14 +669,61 @@ export function planWindDown(m: MktState, pfls: readonly PflState[], curSlot: bi
   closes.sort((a, b) => (a.badDebt !== b.badDebt ? (b.badDebt > a.badDebt ? 1 : -1) : a.pnl < b.pnl ? -1 : a.pnl > b.pnl ? 1 : 0));
   const sideSumOk = sumL === m.rawBasisLong && sumS === m.rawBasisShort;
   const empty = m.oiLong === 0n && m.oiShort === 0n && m.rawBasisLong === 0n && m.rawBasisShort === 0n;
-  const phase: WindDownPlan["phase"] = curSlot < unlockSlot ? "exitWindow" : closes.length ? "close" : !empty || (m.activeLegs ?? 0n) !== 0n ? "incomplete" : realizes.length ? "realize" : "resolve";
+  const viaClaim = LEAN_ABI[m.abi ?? "r4"].caps.windDownPayout === "claim";
+  const phase: WindDownPlan["phase"] = curSlot < unlockSlot ? "exitWindow" : closes.length ? "close" : !empty || (m.activeLegs ?? 0n) !== 0n ? "incomplete" : realizes.length && !viaClaim ? "realize" : "resolve";
   const detail = phase === "exitWindow" ? `exit window: op 13 unlocks at slot ${unlockSlot} (in ${unlockSlot - curSlot} slots); ${closes.length} open leg(s)`
     : phase === "close" ? `${closes.length} open leg(s) to close with op 13${closes.some((c) => c.badDebt > 0n) ? ` (${closes.filter((c) => c.badDebt > 0n).length} bankrupt: bad debt ${closes.reduce((a, c) => a + c.badDebt, 0n)} atoms will be written off)` : ""}${sideSumOk ? "" : " — WARNING the known legs do not add up to the market's raw basis"}`
     : phase === "incomplete" ? `no known open leg, but the market still has oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort} activeLegs ${m.activeLegs ?? 0n}: a leg is missing from the scan`
     : phase === "realize" ? `${realizes.length} flat leg(s) with pending PnL to realize (RefreshLeg), then ResolveMarket`
+    : realizes.length ? `empty: ResolveMarket, then ClaimResolved for ${realizes.length} flat leg(s) with pending PnL $-atoms ${realizes.reduce((a, r) => a + r.posPnl, 0n)} (paid at min(R_m ${m.realizedPool}, P+ ${m.totalPosPnl}) / P+)`
     : "empty: ResolveMarket";
   return { market: m.key, unlockSlot, phase, closes, realizes, sideSumOk, detail };
 }
+
+export interface ResolvedClaim { portfolio: string; legIndex: number; posPnl: bigint; /** floor(posPnl * resolvedNum / resolvedDen) */ pay: bigint }
+/**
+ * ClaimResolved (op 17; 06b4f17 Program.lean:1922-1955) for every leg slot the given portfolios still hold on a RESOLVED
+ * market: FLAT slots with pending PnL only (an open leg cannot exist on a resolved market; a flat slot without PnL and
+ * without locked margin is freed by the program itself). Pure. The LAST claim of a market (totalPosPnl -> 0) runs the
+ * resolve sweep (dust, orphan insurance / buffer), which is what a later CloseAccount of the market waits for.
+ * `resolvedNum` / `resolvedDen` are Market.resolvedNum / resolvedDen (frozen by ResolveMarket: min(R_m, P+) / P+).
+ */
+export function planResolvedClaims(m: Pick<MktState, "key" | "status">, resolved: { resolvedNum: bigint; resolvedDen: bigint }, pfls: readonly PflState[]): ResolvedClaim[] {
+  if (m.status !== STATUS.RESOLVED) throw new Error(`planResolvedClaims: market ${m.key} is not RESOLVED`);
+  const out: ResolvedClaim[] = [];
+  for (const p of pfls) for (const l of p.legs) {
+    if (l.market !== m.key || l.side !== SIDE.FLAT || l.rawBasis !== 0n || l.posPnl === 0n) continue;
+    out.push({ portfolio: p.key, legIndex: l.index, posPnl: l.posPnl, pay: resolved.resolvedDen === 0n || l.posPnl === 0n ? 0n : mulDiv(l.posPnl, resolved.resolvedNum, resolved.resolvedDen) });
+  }
+  return out.sort((a, b) => (a.posPnl === b.posPnl ? 0 : a.posPnl > b.posPnl ? -1 : 1));
+}
+/**
+ * ResolveMarket (op 16) + ClaimResolved (op 17) for every flat slot the given portfolios hold on `m` — the payout of a
+ * wound-down market at 06b4f17 (caps.windDownPayout "claim"). MUTATES m and the portfolios. `m` must be WINDDOWN and
+ * empty (oi, raw basis, active legs 0). Each claim pays floor(posPnl * min(R, P+) / P+) at the ratio fixed by the
+ * resolve (the order of the claims does not matter). Returns what each portfolio was paid and `dust`: what the last
+ * claim's sweep moves out of R_m (to the market's insurance when it has an insuranceAuth, else to its reward pot when
+ * it has a rewardRecipient, else to insurance) — 0 while a claim of some OTHER portfolio is still open.
+ */
+export function simResolveAndClaim(m: MktState, pfls: readonly PflState[]): { resolvedNum: bigint; resolvedDen: bigint; frontWrittenOff: bigint; paid: Map<string, bigint>; dust: bigint } {
+  if (m.status !== STATUS.WINDDOWN) throw new Error(`simResolveAndClaim: market ${m.key} is not in WINDDOWN`);
+  if (m.oiLong !== 0n || m.oiShort !== 0n || m.rawBasisLong !== 0n || m.rawBasisShort !== 0n || (m.activeLegs ?? 0n) !== 0n) throw new Error(`simResolveAndClaim: market ${m.key} is not empty (ResolveMarket would fail 118)`);
+  const rr = resolveRatio(m), frontWrittenOff = m.insFronted, paid = new Map<string, bigint>();
+  m.status = STATUS.RESOLVED; m.insFronted = 0n;
+  for (const p of pfls) for (const l of p.legs) {
+    if (l.market !== m.key || l.side !== SIDE.FLAT || l.rawBasis !== 0n) continue;
+    const pay = rr.resolvedDen === 0n || l.posPnl === 0n ? 0n : mulDiv(l.posPnl, rr.resolvedNum, rr.resolvedDen);
+    m.realizedPool -= pay; p.capital += pay; m.totalPosPnl -= l.posPnl; l.posPnl = 0n;
+    paid.set(p.key, (paid.get(p.key) ?? 0n) + pay);
+  }
+  let dust = 0n;
+  if (m.totalPosPnl === 0n) { dust = m.realizedPool; m.realizedPool = 0n; }
+  return { ...rr, frontWrittenOff, paid, dust };
+}
+/** ResolveMarket's ratio from a WINDDOWN market that is ready to resolve (:1912-1919): resolvedNum = min(R_m, P+),
+ *  resolvedDen = P+; insFronted is zeroed (06b4f17, issue #24: always; before: only with P+ == 0). */
+export const resolveRatio = (m: Pick<MktState, "realizedPool" | "totalPosPnl">): { resolvedNum: bigint; resolvedDen: bigint } =>
+  ({ resolvedNum: m.realizedPool < m.totalPosPnl ? m.realizedPool : m.totalPosPnl, resolvedDen: m.totalPosPnl });
 
 // ---------------------------------------------------------------- policy
 export type SolventPolicy = "above-dust" | "near-bankrupt" | "never";

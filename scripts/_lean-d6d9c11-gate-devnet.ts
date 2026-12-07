@@ -31,7 +31,7 @@ import { HOME, loadKp, makeConn, sendTx, acct, readManifest, sleep } from "./_r4
 import { pythCranker, simulate } from "./_r5-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/dcf6996/manifest-v2-devnet.json`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/06b4f17/manifest-v2-devnet.json`;
 const TAG = process.env.TAG ?? "gate";
 const CASES = (process.env.CASES ?? "4:0,5:0,6:0,8:0,10:0,12:0,16:0,20:0").split(",").map((c) => { const [mv, lag] = c.split(":"); return { maxMove: BigInt(mv), lag: Number(lag ?? "0") }; });
 const IM = BigInt(process.env.IM_BPS ?? "2000"), MM = BigInt(process.env.MM_BPS ?? "1000");

@@ -109,7 +109,7 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import {
   maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, appendLegMarkets, clearDeadLeg, resolveMarket,
-  planWindDown, simWindDownCloseLeg, cloneMkt, clonePfl,
+  planWindDown, simWindDownCloseLeg, cloneMkt, clonePfl, planResolvedClaims, resolveRatio, claimResolved, parseMarket,
   decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
   planTakeoverSlice, planUnload, legEffQty, legClosableQty, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
@@ -398,7 +398,7 @@ async function main() {
     return { err: c === null ? JSON.stringify(r.value.err) : `${c} ${leanErrorName(c)} ${JSON.stringify(r.value.err)}`, logs: r.value.logs ?? [] };
   }
   /** Send + confirm + measure. Returns the logs and the measured fee. Charges the ledger. */
-  async function send(kind: string, ixs: TransactionInstruction[], cu = cuLimit): Promise<{ sig: string; logs: string[]; fee: number }> {
+  async function send(kind: string, ixs: TransactionInstruction[], cu = cuLimit): Promise<{ sig: string; logs: string[]; fee: number; tokenDelta: (acct: PublicKey) => bigint | null }> {
     if (!payer) throw new Error("no fee payer key");
     await assertCluster(conn, cluster);                       // before EVERY signature
     const atMs = Date.now();
@@ -410,14 +410,24 @@ async function main() {
     }
     lastSendMs = Date.now();
     let fee = txCost, logs: string[] = [];
+    // token-account balance changes of the landed transaction (06b4f17 emits no event: a liquidation's fee is read here)
+    const deltas = new Map<string, bigint>();
+    let haveMeta = false;
     for (let i = 0; i < 8; i++) {
       const t = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }).catch(() => null);
-      if (t?.meta) { fee = t.meta.fee; logs = t.meta.logMessages ?? []; break; }
+      if (t?.meta) {
+        fee = t.meta.fee; logs = t.meta.logMessages ?? []; haveMeta = true;
+        const keys = t.transaction.message.getAccountKeys({ accountKeysFromLookups: t.meta.loadedAddresses }).keySegments().flat();
+        const amt = (rows: typeof t.meta.preTokenBalances) => new Map((rows ?? []).map((r) => [keys[r.accountIndex]?.toBase58() ?? "", BigInt(r.uiTokenAmount.amount)]));
+        const pre = amt(t.meta.preTokenBalances), post = amt(t.meta.postTokenBalances);
+        for (const k of new Set([...pre.keys(), ...post.keys()])) deltas.set(k, (post.get(k) ?? 0n) - (pre.get(k) ?? 0n));
+        break;
+      }
       await sleep(500);
     }
     ledger.charge(kind, fee, 1, atMs);
     stats.lamports += fee;
-    return { sig, logs, fee };
+    return { sig, logs, fee, tokenDelta: (acct) => (haveMeta ? deltas.get(acct.toBase58()) ?? 0n : null) };
   }
 
   /** Budget gates. Refreshes stay inside the bucket minus the liquidation reserve; liquidations may overdraw (see header). */
@@ -516,17 +526,33 @@ async function main() {
     if (!live) { log(`DRY would ${plan} (simulation OK, mode ${mode})`); return null; }
     try {
       const r = await send("liquidate", ixs);
-      const ev = decodeSolLog64(r.logs, { program: P }).find((v) => Number(v.tag) === EvtTag.liquidate);
-      const fee = ev?.fields?.liqFee ?? 0n;
-      stats.liquidations++; stats.feesEarned += fee; backoff.delete(key);
       const pm = mode === 1 ? pl : e.liq;   // a fallback to mode 0 is the whole-leg evaluation again
-      const match = ev ? (ev.fields!.rawClose === pm.rawClose && fee === pm.liqFee && ev.fields!.shortfall === pm.settle.shortfall) : false;
+      // r4 / v2 up to dcf6996: the program's liquidate event. 06b4f17 (caps.coreEvents false) logs nothing: the fee is the
+      // liquidator token account's balance change in this transaction, the closed quantity the victim leg's rawBasis
+      // read back (confirmed; a later change of the leg would show as "differs"), the buffer charge cumBadDebtPaid.
+      let ev: { fields?: Record<string, bigint> | null } | undefined, fee = 0n, match = false, onChain = "no liquidate event in the logs";
+      if (abiSpec.caps.coreEvents) {
+        ev = decodeSolLog64(r.logs, { program: P }).find((v) => Number(v.tag) === EvtTag.liquidate);
+        fee = ev?.fields?.liqFee ?? 0n;
+        match = ev ? (ev.fields!.rawClose === pm.rawClose && fee === pm.liqFee && ev.fields!.shortfall === pm.settle.shortfall) : false;
+        if (ev) onChain = `on-chain rawClose ${ev.fields!.rawClose} liqFee $${U(fee)} shortfall $${U(ev.fields!.shortfall)}`;
+      } else {
+        const td = r.tokenDelta(ata);
+        fee = td ?? pm.liqFee;
+        const [va, ma] = await getMany([new PublicKey(e.portfolio), new PublicKey(e.market)]).catch(() => [null, null]);
+        const rawAfter = isPfl(va) ? portfolioState(e.portfolio, va!.data).legs.find((l) => l.index === e.legIndex && l.market === e.market && l.side !== SIDE.FLAT)?.rawBasis ?? 0n : null;
+        const closed = rawAfter === null ? null : e.rawBasis - rawAfter;
+        const bufPaid = isMkt(ma) ? ((marketState(e.market, ma!.data).cumBadDebtPaid ?? 0n) - (m.cumBadDebtPaid ?? 0n)) & ((1n << 64n) - 1n) : null;
+        match = td !== null && closed !== null && closed === pm.rawClose && fee === pm.liqFee && (bufPaid === null || bufPaid === (pm.settle.bufferPaid ?? 0n));
+        onChain = `on-chain (state read back, ${abiSpec.commit} has no events) rawClose ${closed ?? "?"} liqFee $${td === null ? "?" : U(fee)} to the liquidator token account, buffer paid $${bufPaid === null ? "?" : U(bufPaid)}`;
+      }
+      stats.liquidations++; stats.feesEarned += fee; backoff.delete(key);
       if (mode === 1) {
         tookOver = true; if (slice && !slice.full) stats.slices++;
         // a second victim planned in this tick must see what is LEFT of the takeover portfolio, not the snapshot
         if (slice && liqPfl) { const i = snap.liqPfls.findIndex((p) => p.key === liqPfl!.key); if (i >= 0) snap.liqPfls[i] = { ...slice.liqAfter, key: liqPfl.key, owner: liqPfl.owner, dex: liqPfl.dex }; }
       }
-      log(`LIQUIDATED mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${ev ? `on-chain rawClose ${ev.fields!.rawClose} liqFee $${U(fee)} shortfall $${U(ev.fields!.shortfall)}` : "no liquidate event in the logs"} | ${predicted} | ${match ? "prediction MATCH" : "prediction differs (state moved between read and landing)"} | tx fee ${r.fee} lamports | ${r.sig}`);
+      log(`LIQUIDATED mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${onChain} | ${predicted} | ${match ? "prediction MATCH" : "prediction differs (state moved between read and landing)"} | tx fee ${r.fee} lamports | ${r.sig}`);
       return mode;
     } catch (err) { if (mode === 1) fail(key, errText(err).slice(0, 120), 1_000, 8_000); else fail(key, errText(err).slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED ${plan}: ${errText(err).slice(0, 300)}`); }
     return null;
@@ -595,10 +621,40 @@ async function main() {
         const cur = snap.slot + 1n;
         if (abiSpec.caps.badDebt === "buffer" && m.status === STATUS.ACTIVE && (m.buffer ?? 0n) <= bufferMin)
           sayOnce(`buffer:${t.symbol}`, `ALARM ${t.symbol} is ACTIVE with a bad-debt buffer of $${U(m.buffer ?? 0n)}${(m.buffer ?? 0n) === 0n ? " (EMPTY)" : ` (<= BUFFER_MIN_USD $${U(bufferMin)})`}: a bankruptcy whose bad debt reaches the buffer puts the market into WINDDOWN in the liquidation itself; the market then stops for good (anyone can refill it: op 24 DepositBuffer)`, 300_000, `${m.buffer ?? 0n}`);
+        if (m.status === STATUS.RESOLVED && abiSpec.caps.windDownPayout === "claim") {
+          // 06b4f17: a wound-down market's pending gains are paid ONLY by ClaimResolved (permissionless); the last claim
+          // also runs the resolve sweep. Report the open claims; with WINDDOWN_CLOSE=on send them.
+          const claims = planResolvedClaims(m, { resolvedNum: 0n, resolvedDen: 0n }, snap.pfls);
+          if (!claims.length) break;
+          const ma = (await getMany([t.key]))[0];
+          if (!isMkt(ma)) break;
+          const pm = parseMarket(ma!.data), todo = planResolvedClaims(m, pm, snap.pfls);
+          sayOnce(`claims:${t.symbol}`, `${t.symbol} is RESOLVED at ${pm.resolvedNum} / ${pm.resolvedDen}: ${todo.length} leg slot(s) to claim, pending PnL $${U(todo.reduce((a, c) => a + c.posPnl, 0n))} -> pays $${U(todo.reduce((a, c) => a + c.pay, 0n))}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send ClaimResolved (anyone can)"}`, 300_000, `${todo.length}`);
+          if (windDownClose !== "on" || budget <= 0) break;
+          let claimed = false;
+          for (const c of todo) {
+            if (budget <= 0 || stopping) break;
+            const key = `claim:${t.symbol}:${c.portfolio}`, what = `CLAIM ${t.symbol} pending PnL $${U(c.posPnl)} of ${c.portfolio}`, predicted = `predicted: paid $${U(c.pay)} (resolved ratio ${pm.resolvedNum} / ${pm.resolvedDen}), slot freed`;
+            if (isBlocked(key)) continue;
+            const cix = claimResolved(P, { dex, market: t.key, portfolio: new PublicKey(c.portfolio) });
+            if (!payer) { log(`DRY would WIND-DOWN ${what} | ${predicted} (not simulated: no key)`); continue; }
+            const sim = await simulate([...header(), cix]);
+            if (sim.err) { fail(key, sim.err.slice(0, 120)); stats.wantedFailed++; log(`FAILED (simulation) WIND-DOWN ${what}: ${sim.err.slice(0, 200)}`); continue; }
+            if (!live) { log(`DRY would WIND-DOWN ${what} | ${predicted} (simulation OK)`); continue; }
+            try {
+              const r = await send("winddown", [...header(), cix]);
+              budget--; sentAny = true; claimed = true; stats.windDown++;
+              log(`WIND-DOWN ${what} | ${predicted} | tx fee ${r.fee} lamports | ${r.sig}`);
+            } catch (err) { fail(key, errText(err).slice(0, 120)); stats.wantedFailed++; log(`FAILED WIND-DOWN ${what}: ${errText(err).slice(0, 300)}`); }
+          }
+          if (!claimed) break;
+          lastDiscoverMs = 0; await sleep(1500); snap = await snapshot();
+          continue;
+        }
         if (m.status !== STATUS.WINDDOWN) break;
         if (abiSpec.caps.windDown !== "singleLeg") { sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN (since slot ${m.windDownSlot ?? 0n}): this keeper does not finish an ${abiSpec.abi} wind-down (ForceClosePair pairs)`, 600_000); break; }
         const plan = planWindDown(m, snap.pfls, cur);
-        sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN since slot ${m.windDownSlot ?? 0n} (mark frozen at $${U(m.markPrice)}, buffer $${U(m.buffer ?? 0n)}, oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort}): ${plan.detail}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send it"}`, 120_000, `${plan.phase}:${plan.closes.length}:${plan.realizes.length}`);
+        sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN${abiSpec.caps.exitWindow ? ` since slot ${m.windDownSlot ?? 0n}` : ""} (mark frozen at $${U(m.markPrice)}, buffer $${U(m.buffer ?? 0n)}, oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort}): ${plan.detail}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send it"}`, 120_000, `${plan.phase}:${plan.closes.length}:${plan.realizes.length}`);
         if (windDownClose !== "on" || plan.phase === "exitWindow" || plan.phase === "incomplete" || budget <= 0) break;
         const market = new PublicKey(mk);
         type Job = { what: string; ix: TransactionInstruction; predicted: string };
@@ -621,7 +677,7 @@ async function main() {
               predicted: `predicted: paid $${U(pay)} of it (R_m $${U(rp)}, P+ $${U(pp)})` });
             rp -= pay; pp = pp > r.posPnl ? pp - r.posPnl : 0n;
           }
-        } else jobs.push({ what: `RESOLVE ${t.symbol}`, ix: resolveMarket(P, { dex, market }), predicted: `predicted: status RESOLVED, unpaid front $${U(m.insFronted)} written off` });
+        } else { const rr = resolveRatio(m); jobs.push({ what: `RESOLVE ${t.symbol}`, ix: resolveMarket(P, { dex, market }), predicted: `predicted: status RESOLVED, unpaid front $${U(m.insFronted)} written off${abiSpec.caps.windDownPayout === "claim" ? `, pending PnL $${U(m.totalPosPnl)} claimable at ${rr.resolvedNum} / ${rr.resolvedDen} (${plan.realizes.length} known slot(s): ClaimResolved follows)` : ""}` }); }
         let progressed = false;
         for (const j of jobs) {
           if (budget <= 0 || stopping) break;

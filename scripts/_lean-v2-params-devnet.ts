@@ -27,8 +27,8 @@ import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, s
 import { pythCranker, simulate } from "./_r5-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/dcf6996/manifest-v2-devnet.json`;
-const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-dcf6996-devnet`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/06b4f17/manifest-v2-devnet.json`;
+const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-06b4f17-devnet`;
 const MAX_MOVE = BigInt(process.env.MAX_MOVE_BPS ?? "20"), LAG_BPS = BigInt(process.env.LAG_BPS ?? "250");
 const ONLY = (process.env.ONLY ?? "A,B,C").split(",");
 const IM = BigInt(process.env.IM_BPS ?? "2000"), MM = BigInt(process.env.MM_BPS ?? "1000");
@@ -145,17 +145,17 @@ async function censorship() {
     const k1 = keeper({ CEN: M }, `params-${MAX_MOVE}${process.env.TAG ?? ""}-keeper.txt`);
     await sleep(2500);
     const m1 = await market(M);
-    await sleep(6000);   // exit window 10 slots
+    await sleep(3000);   // 06b4f17: no exit window (the first tick may already have closed, resolved and claimed)
     const k2 = keeper({ CEN: M }, `params-${MAX_MOVE}${process.env.TAG ?? ""}-keeper.txt`);
     await sleep(2500);
     let m2 = await market(M);
     if (m2.status !== STATUS.RESOLVED) { keeper({ CEN: M }, `params-${MAX_MOVE}${process.env.TAG ?? ""}-keeper.txt`); await sleep(2500); m2 = await market(M); }
     const v = await pfl(VIC), mk = await pfl(MK);
     a.keeper = { tick1: { exit: k1.status, liquidatedMode0: /LIQUIDATED mode 0/.test(k1.log), statusAfter: m1.statusName, windDownSlot: m1.windDownSlot.toString() },
-      tick2: { exit: k2.status, closes: (k2.log.match(/ WIND-DOWN CLOSE /g) ?? []).length, realizes: (k2.log.match(/ WIND-DOWN REALIZE /g) ?? []).length, resolves: (k2.log.match(/ WIND-DOWN RESOLVE /g) ?? []).length },
+      tick2: { exit: k2.status, closes: ((k1.log + k2.log).match(/ WIND-DOWN CLOSE /g) ?? []).length, realizes: ((k1.log + k2.log).match(/ WIND-DOWN (?:REALIZE|CLAIM) /g) ?? []).length, resolves: ((k1.log + k2.log).match(/ WIND-DOWN RESOLVE /g) ?? []).length },
       statusFinal: m2.statusName, victimEquity: (v.capital + v.totalLockedMm).toString(), makerEquity: (mk.capital + mk.totalLockedMm).toString(), makerDeposit: "60000000" };
     save();
-    say(`  RESULT A keeper (WINDDOWN_CLOSE=on): tick 1 exit ${k1.status}, bankrupt leg liquidated mode 0: ${a.keeper.tick1.liquidatedMode0}, market ${m1.statusName}; later tick(s): ${a.keeper.tick2.closes} close(s), ${a.keeper.tick2.realizes} realize(s), ${a.keeper.tick2.resolves} resolve(s); market ${m2.statusName}; maker equity $${U(mk.capital + mk.totalLockedMm)} (deposited $60), victim $${U(v.capital + v.totalLockedMm)}`);
+    say(`  RESULT A keeper (WINDDOWN_CLOSE=on): tick 1 exit ${k1.status}, bankrupt leg liquidated mode 0: ${a.keeper.tick1.liquidatedMode0}, market ${m1.statusName}; later tick(s): ${a.keeper.tick2.closes} close(s), ${a.keeper.tick2.resolves} resolve(s), ${a.keeper.tick2.realizes} claim(s); market ${m2.statusName}; maker equity $${U(mk.capital + mk.totalLockedMm)} (deposited $60), victim $${U(v.capital + v.totalLockedMm)}`);
   }
 }
 

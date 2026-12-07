@@ -81,7 +81,7 @@ test("createMarketV2: insuranceAuth is the 155-byte form (@123); without it the 
   assert.equal(full.data.length, 155);
   assert.equal(full.data.readUInt16LE(121), 10_000);
   assert.ok(new PublicKey(full.data.subarray(123, 155)).equals(pool));
-  assert.equal(full.keys.length, 5);
+  assert.equal(full.keys.length, 4);   // 06b4f17: dex, market, mint, oracleAuth — the creator is not read any more
   const noFront = mk({ ...base, insuranceAuth: OWNER });
   assert.equal(noFront.data.length, 155, "insuranceAuth forces the long form even with maxFrontBps 0 / funding off");
   assert.equal(noFront.data.readUInt16LE(121), 0); assert.equal(noFront.data.readBigUInt64LE(113), 0n);

@@ -1,4 +1,6 @@
-/** DEVNET ONLY. percolator-lean issue #24 on a v2 (dcf6996) deployment made by scripts/lean-v2-deploy.ts --devnet:
+/** DEVNET ONLY. percolator-lean issue #24 on a v2 deployment made by scripts/lean-v2-deploy.ts --devnet. At dcf6996 it
+ *  REPRODUCED the issue (text below); 06b4f17 fixes it (handleResolveMarket zeroes insFronted itself): the same steps
+ *  must now end in "RESOLVED with insFronted $0 == 0 (FIXED)" while totalPosPnl is still > 0. dcf6996:
  *  ResolveMarket with totalPosPnl > 0 leaves Market.insFronted > 0 in STATUS_RESOLVED (sweepResolvedDust
  *  Program.lean :133-172 does everything, the `insFronted := 0` of :151 included, only when totalPosPnl == 0), until the
  *  last winner is claimed (ClaimResolved :2093-2126 ends with the same sweep).
@@ -21,7 +23,7 @@ import * as fs from "fs";
 import {
   LEAN_ABI, PORTFOLIO_SIZE, POS_SCALE, STATUS, assertDevnet, maskSecrets, manifestAbi, clampPush,
   createMarketV2, marketParamsV2Problem, updateOracle, initPortfolio, depositCollateral, depositInsuranceV2, withdrawInsuranceV2, trade, withLegRefresh, refreshLeg, liquidate,
-  clearDeadLeg, resolveMarket, claimResolved, tombstoneMarket, deriveDexVault, parseMarket, parsePortfolio, type MarketParamsV2, type VaultAccounts,
+  clearDeadLeg, resolveMarket, claimResolved, tombstoneMarket, closeAccount, deriveDexVault, parseMarket, parsePortfolio, type MarketParamsV2, type VaultAccounts,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, sleep, customCode, errName } from "./_r4-eth-lib.js";
 
@@ -116,8 +118,8 @@ async function main() {
   {
     const m = await mk();
     if (m.status === STATUS.RESOLVED && !st.done?.["7 ClaimResolved of the long (permissionless): the same sweep now runs"]) {
-      say(`ISSUE #24 STATE: status RESOLVED with insFronted $${U(m.insFronted)} ${m.insFronted > 0n ? "> 0" : "== 0 (NOT reproduced)"} and totalPosPnl $${U(m.totalPosPnl)}`);
-      say(`   TombstoneMarket now: ${(await wouldFail([tombstoneMarket(P, { market: M })])) ?? "would PASS"}`);
+      say(`ISSUE #24 STATE: status RESOLVED with insFronted $${U(m.insFronted)} ${m.insFronted > 0n ? "> 0 (the issue: dcf6996 behaviour)" : `== 0 (FIXED at ${LEAN_ABI.v2.commit}: ResolveMarket zeroes it with pending PnL)`} and totalPosPnl $${U(m.totalPosPnl)}`);
+      say(`   TombstoneMarket (op 18) now: ${(await wouldFail([tombstoneMarket(P, { market: M })])) ?? "would PASS"}; CloseAccount of the market now: ${(await wouldFail([closeAccount(P, { account: M, authority: O, destination: O })])) ?? "would PASS"}`);
       say(`   WithdrawInsurance of the whole cash $${U(m.insurance)} by insuranceAuth now: ${m.insurance === 0n ? "nothing to withdraw" : (await wouldFail([withdrawInsuranceV2(P, V, { market: M, insuranceAuth: O, destToken: fTok, amount: m.insurance })])) ?? "would PASS (the cash is not held back by the stale insFronted)"}`);
       say(`   DepositInsurance of $1 now: ${(await wouldFail([depositInsuranceV2(P, V, { market: M, depositor: O, sourceToken: fTok, amount: E6 })])) ?? "would PASS"} (so the InsuranceModule cannot mint shares at the stale I + F)`);
     }

@@ -133,7 +133,8 @@ export function parseMarket(b: Buffer): Market {
     adlLong: u64(b, O.adlLong), adlShort: u64(b, O.adlShort), kLong: u64(b, O.kLong), kShort: u64(b, O.kShort),
     resolvedNum: u64(b, O.resolvedNum), resolvedDen: u64(b, O.resolvedDen), activeLegs: u64(b, O.activeLegs),
     rewardBps: O.rewardBps === undefined ? 10_000n : u64(b, O.rewardBps), rewardAccrued: u64(b, O.rewardAccrued), rewardRecipient: pk(b, O.rewardRecipient),
-    fundingCfg: u64(b, O.fundingCfg), premiumEwma: u64(b, O.premiumEwma), premiumE6: u64(b, O.premiumEwma) - PREM_ZERO,
+    // v2 @ 06b4f17 (caps.deadFields false): premiumEwma is never written (0) — there is no premium, report 0 instead of -2^62
+    fundingCfg: u64(b, O.fundingCfg), premiumEwma: u64(b, O.premiumEwma), premiumE6: spec.caps.deadFields ? u64(b, O.premiumEwma) - PREM_ZERO : 0n,
     funding: fundingOf(u64(b, O.fundingCfg)),
     ...(O.insuranceAuth === undefined ? {} : { insuranceAuth: isZeroKey(b, O.insuranceAuth) ? null : pk(b, O.insuranceAuth) }),
     ...(O.buffer === undefined || O.bufferAuth === undefined ? {} : {
@@ -917,7 +918,8 @@ export function checkDexInvariants(
     need(mm === p.totalMm, `portfolio ${p.portfolioId}: Σmm ${mm} != totalMm ${p.totalMm}`);
     need(im === p.totalIm, `portfolio ${p.portfolioId}: Σim ${im} != totalIm ${p.totalIm}`);
     need(lck === p.totalLockedMm, `portfolio ${p.portfolioId}: ΣlockedMm ${lck} != totalLockedMm ${p.totalLockedMm}`);
-    need(p.legs.length === p.legCount, `portfolio ${p.portfolioId}: active legs ${p.legs.length} != legCount ${p.legCount}`);
+    // v2 @ 06b4f17 no longer maintains Portfolio.legCount / portfolioId (both read 0)
+    if (LEAN_ABI[dex.abi].caps.deadFields) need(p.legs.length === p.legCount, `portfolio ${p.portfolioId}: active legs ${p.legs.length} != legCount ${p.legCount}`);
   }
   return { ok: problems.length === 0, problems };
 }

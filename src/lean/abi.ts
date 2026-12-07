@@ -2,7 +2,9 @@
  * DUAL-ABI LAYOUT REGISTRY — the single place where the two live core ABIs differ.
  *
  *   "r4"  percolator-lean e3e534d (round-4 mainnet: Dex 208 B, Market 416 B, adapter cfg 352 B, OracleAmm ctx 1,744 B)
- *   "v2"  percolator-lean dcf6996 (= d6d9c11 + the matcher half of issue #20, see "dcf6996 vs d6d9c11"; d6d9c11 =
+ *   "v2"  percolator-lean 06b4f17 (= dcf6996 + the "slim core": see "06b4f17 vs dcf6996" — NO account size / offset /
+ *         opcode number / error number changed, but one opcode is gone, seven fields are no longer written and four
+ *         rules changed). dcf6996 = d6d9c11 + the matcher half of issue #20, see "dcf6996 vs d6d9c11"; d6d9c11 =
  *         a603814 + "Change 3" K_SCALE, the opening spread cap of issue #20 and the orphan buffer -> insurance sweep;
  *         see "d6d9c11 vs a603814": NO layout / opcode / error change in either).
  *         a603814 = d5d3ee7 + "Change 2": per-market bad-debt buffer, Ops 24 / 25, deficitMode and
@@ -18,6 +20,48 @@
  *         history. A ba9b7d8 Dex / Market / Portfolio / adapter cfg still parses (identical layout); a ba9b7d8 OracleAmm
  *         ctx parses too but its bytes 112..144 (now `dex`) are old quote padding — do not trade it with this client.
  *
+ * 06b4f17 vs dcf6996 ("Slim core (21 ops, external funding hook) ... fix #24"; outside the proofs, the docs and the
+ * LiteSVM runner ONLY Program.lean changed (Layout.lean lost three unused EvtTag constants); percolator.so has a new
+ * hash (97,032 B), the other eight ELFs are byte-identical — the oracle adapter and the OracleAmm included; upstream
+ * now pins lean-svm dd12ad9 in lakefile.toml):
+ *   - REMOVED Op 18 TombstoneMarket (123 like every dead opcode; removedOps.core). Op 19 CloseAccount now takes a
+ *     RESOLVED market that is fully drained (oi, rawBasis, insurance, insFronted, buffer, realizedPool, rewardAccrued,
+ *     activeLegs, totalPosPnl all 0; 119 otherwise) directly and stamps MAGIC_CLOSED. ANY signer may be the
+ *     `authority` of a market close and names the rent destination (there is no owner check on that branch). A
+ *     Portfolio close checks capital / margins == 0 and that all 8 leg slots are inactive + FLAT (checkAllLegsFlatLoop).
+ *   - NO LONGER WRITTEN (the offsets stay, the bytes read 0 on every account created at 06b4f17): Dex.version (was 2),
+ *     Dex.nextPortfolioId, Portfolio.legCount, Portfolio.portfolioId, Market.exitWindow (CreateMarket data @57 is
+ *     reserved / ignored), Market.windDownSlot, Market.premiumEwma (was PREM_ZERO). caps.deadFields.
+ *   - NO log64 event at all from the core (caps.coreEvents false): results must be read from account state / the
+ *     transaction's token balances. (The reward module still logs.)
+ *   - FUNDING (caps.funding "oracleSupplied"): the built-in formula and the premium EWMA are gone. checkFundingCfg
+ *     only requires maxFund8hBps = (fundingCfg >> 32) & 0xffff in 1..1000 when fundingCfg != 0 (the other 48 bits are
+ *     ignored; no fee / decay / maxMove guard). UpdateOracle [4, price u64 @1, fundSign u8 @9, fundE6 u64 @10] now
+ *     APPLIES the caller's funding: on a loaded market with fundingCfg != 0, fundSign <= 1 and
+ *       fundE6 <= min( floor(mark * maxFund8hBps * 100 * min(dt, 720000) / (1e6 * 72000)), maxAllowed - |move| )
+ *     (104 oracleClamp otherwise), dt = slot - lastOracleSlot, maxAllowed = floor(mark * effMaxMove / 1e4) with the
+ *     dt == 1 half step. fundSign 0: the LONG side pays fundE6 per unit (applySidePay false), 1: the SHORT side pays.
+ *     fundingCfg == 0 or an EMPTY market: fundSign and fundE6 must both be 0 (104). So the ORACLE AUTHORITY sets the
+ *     funding, inside a cap frozen at birth. The shipped oracle adapter (unchanged ELF) sends fundE6 = 0 whenever the
+ *     market's fundingCfg != 0 and its own fundingBpsPerStep otherwise (which the core then rejects unless it is 0):
+ *     an adapter-fed (Pyth) market can therefore NEVER carry funding at 06b4f17. oracleFundingCapE6 below.
+ *   - OPENING SPREAD CAP = imBps - mmBps (caps.openCap "imGap"; applyExecSpread :1225-1228) and the same value goes to
+ *     every matcher (offer u64 @40, :2161-2163): the 8 x maxMoveBps term is gone. At IM 2000 / MM 1000 the OracleAmm
+ *     band is 1000 bps instead of 40.
+ *   - LIQUIDATION FEE is flat (caps.liqFee "flat"; :1739-1746): min(floor(closedNotional * liqFeeBps / 1e4),
+ *     freeCap + legLock). The deficit-scaled fee with its quarter floor is gone: a solvent takeover pays the full
+ *     liqFeeBps of what it closes.
+ *   - WIND-DOWN: no exit window (Op 13 closes any open leg of a WINDDOWN market at once; 117 is never returned) and ONE
+ *     payout path (caps.windDownPayout "claim"): realizeWinnerPnl pays nothing while status != ACTIVE, a pending gain
+ *     stays on the (flat) leg slot until ResolveMarket fixed resolvedNum / resolvedDen, then ClaimResolved (op 17,
+ *     permissionless, per portfolio) pays floor(posPnl * resolvedNum / resolvedDen). RefreshLeg optFlag 1
+ *     (forceHaircut) is 103; optFlag must be 0 or 2. On an ACTIVE market a covered winner is paid posPnl exactly.
+ *   - #24: ResolveMarket zeroes insFronted itself (also with totalPosPnl > 0).
+ *   - ACCOUNT LISTS (shorter; trailing accounts are still tolerated, so the dcf6996 forms keep working): CreateMarket
+ *     4 accounts [dex(W), market(W), mint, oracleAuth] and NO signer; StartWindDown 1 account [market(W)] and no
+ *     signer; InitPortfolio no longer needs dex writable.
+ *   - KEPT (were on the cut list): the empty-market 1-slot price snap, k = 1..8 multi-market TradeWithMatcher, Op 11
+ *     Trade, sweepResolvedDust (orphan buffer / insurance / dust at Resolve and at every Claim), Op 19 CloseAccount.
  * dcf6996 vs d6d9c11 ("Pass openCapBps to matchers and unband reduce-only OracleAmm exits"; outside the proofs, the
  * docs and the LiteSVM runner Program.lean (7 lines) and OracleAmmMatcher.lean (4 sites) changed; no layout / opcode /
  * error change; percolator.so and oracle_amm_matcher.so have new hashes, the other seven ELFs are byte-identical):
@@ -306,13 +350,40 @@ export interface LeanAbiSpec {
     windDown: "pair" | "singleLeg";
     /** the band a CLAMPED fill's exec price must stay in around the mark (core 130 execPriceClamp):
      *  "maxMove" (r4 @ e3e534d, v2 up to a603814): maxMoveBps;
-     *  "min8xImGap" (v2 @ d6d9c11, issue #20): min(8 * maxMoveBps, imBps - mmBps). See openSpreadCapBps.
+     *  "min8xImGap" (v2 @ d6d9c11 / dcf6996, issue #20; HISTORY, no live table): min(8 * maxMoveBps, imBps - mmBps);
+     *  "imGap" (v2 @ 06b4f17): imBps - mmBps. See openSpreadCapBps.
      *  See matcherBand for what a matcher is handed. */
-    openCap: "maxMove" | "min8xImGap";
+    openCap: "maxMove" | "min8xImGap" | "imGap";
     /** the bps value TradeWithMatcher writes into each matcher offer (u64 @40; the OracleAmm builds its 604 band from
      *  it, PropAMM its clamp): "maxMove" (r4 @ e3e534d; v2 up to d6d9c11): Market.maxMoveBps;
      *  "openCap" (v2 @ dcf6996): the core's opening cap, openSpreadCapBps. See matcherBandBps. */
     matcherBand: "maxMove" | "openCap";
+    /** Liquidate's fee on the closed notional (maxFee = floor(notional * liqFeeBps / 1e4), always <= freeCap + legLock):
+     *  "deficitScaled" (r4 @ e3e534d; v2 up to dcf6996): maxFee on a bankrupt leg, else min(max(deficit, maxFee / 4), maxFee);
+     *  "flat" (v2 @ 06b4f17): maxFee. */
+    liqFee: "deficitScaled" | "flat";
+    /** who pays a winner's pending PnL once the market is not ACTIVE:
+     *  "refresh" (r4; v2 up to dcf6996): RefreshLeg, pro rata floor(p * min(R, P+) / P+), once no raw basis is open
+     *    (r4: also the owner-signed forceHaircut form);
+     *  "claim" (v2 @ 06b4f17): nothing until ResolveMarket, then ClaimResolved (op 17) only. RefreshLeg optFlag 1 is 103. */
+    windDownPayout: "refresh" | "claim";
+    /** Op 13 / ForceClosePair wait for windDownSlot + exitWindow (117 before). false (v2 @ 06b4f17): no wait, the
+     *  fields are not written. */
+    exitWindow: boolean;
+    /** where the funding of an UpdateOracle comes from:
+     *  "builtIn" (r4; v2 up to dcf6996): the core computes it from fundingCfg + premiumEwma and rejects a caller's fundE6
+     *    on a market with funding;
+     *  "oracleSupplied" (v2 @ 06b4f17): the oracle authority passes (fundSign, fundE6) with the price, capped by
+     *    oracleFundingCapE6; no premium tracking. */
+    funding: "builtIn" | "oracleSupplied";
+    /** the core emits log64 events (false: v2 @ 06b4f17 emits none) */
+    coreEvents: boolean;
+    /** Dex.version / nextPortfolioId, Portfolio.legCount / portfolioId, Market.exitWindow / windDownSlot / premiumEwma are
+     *  written by the program. false (v2 @ 06b4f17): they read 0 and mean nothing. */
+    deadFields: boolean;
+    /** CreateMarket needs the creator's signature (account 4) and StartWindDown a signer (account 1). false (v2 @
+     *  06b4f17): neither is read. */
+    idleSigners: boolean;
   };
   /** opcodes that no longer exist per program (they fail `caps.deadOpError`) */
   removedOps: { core: readonly number[]; adapter: readonly number[]; oracleAmm: readonly number[] };
@@ -322,11 +393,11 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
     abi: "r4", commit: "e3e534d", kScale: 1n,
     sizes: { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE },
     dex: DexOff, mkt: { ...MktOff, deficitMode: 5 }, adapter: AdapterOff, amm: AmmOff,
-    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair", openCap: "maxMove", matcherBand: "maxMove" },
+    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair", openCap: "maxMove", matcherBand: "maxMove", liqFee: "deficitScaled", windDownPayout: "refresh", exitWindow: true, funding: "builtIn", coreEvents: true, deadFields: true, idleSigners: true },
     removedOps: { core: [], adapter: [], oracleAmm: [] },
   },
   v2: {
-    abi: "v2", commit: "dcf6996", kScale: 10_000n,
+    abi: "v2", commit: "06b4f17", kScale: 10_000n,
     sizes: { dex: 136, market: 464, adapterCfg: 312, oracleAmmCtx: 1712 },
     dex: { // Layout.lean:104-121 @ a603814
       magic: 0, version: 4, vaultBump: 5, decimals: 6, allowFreeze: 7, quoteMint: 8, vaultPda: 40, nextMarketId: 72, nextPortfolioId: 80,
@@ -349,25 +420,28 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
       quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272, slotsBase: 304, slotStride: 176,
     },
-    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: false, badDebt: "buffer", windDown: "singleLeg", openCap: "min8xImGap", matcherBand: "openCap" },
-    removedOps: { core: [1, 3, 15, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] },   // 22 live core opcodes at a603814: 0, 2, 4..14, 16..19, 21..25 // UpdateCreateFee, UpdateMarketAuth, ForceClosePair (d5d3ee7), SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
+    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: false, badDebt: "buffer", windDown: "singleLeg", openCap: "imGap", matcherBand: "openCap", liqFee: "flat", windDownPayout: "claim", exitWindow: false, funding: "oracleSupplied", coreEvents: false, deadFields: false, idleSigners: false },
+    removedOps: { core: [1, 3, 15, 18, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] },   // 21 live core opcodes at 06b4f17: 0, 2, 4..14, 16, 17, 19, 21..25 // UpdateCreateFee, UpdateMarketAuth, ForceClosePair (d5d3ee7), TombstoneMarket (06b4f17), SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
   },
 };
 /** Market.kLong / kShort precision of an ABI (absent = r4, like every other abi default in this client). */
 export const kScaleOf = (abi?: LeanAbi): bigint => LEAN_ABI[abi ?? "r4"].kScale;
 /**
  * Core opening-spread cap in bps of the mark (applyExecSpread; error 130 beyond floor(mark * cap / 1e4)):
- *   r4 / v2 up to a603814: maxMoveBps;   v2 @ d6d9c11 (Program.lean:1377-1384): min(8 * maxMoveBps, imBps - mmBps).
+ *   r4 / v2 up to a603814: maxMoveBps;   v2 @ d6d9c11 / dcf6996: min(8 * maxMoveBps, imBps - mmBps);
+ *   v2 @ 06b4f17 (Program.lean:1225-1228): imBps - mmBps.
  * This is the CORE's clamp. What a matcher is handed (and builds its own band from) is matcherBandBps.
  */
 export function openSpreadCapBps(abi: LeanAbi, m: { maxMoveBps: bigint; imBps: bigint; mmBps: bigint }): bigint {
-  if (LEAN_ABI[abi].caps.openCap === "maxMove") return m.maxMoveBps;
+  const mode = LEAN_ABI[abi].caps.openCap;
+  if (mode === "maxMove") return m.maxMoveBps;
   const eight = m.maxMoveBps * 8n, gap = m.imBps - m.mmBps;
-  return eight < gap ? eight : gap;
+  return mode === "imGap" || gap < eight ? gap : eight;
 }
 /**
  * The bps value the core hands a matcher for this market (offer u64 @40) — pass it as `maxMoveBps` to oracleAmmQuote /
- * matcherQuote / oracleAmmQuoteIx: r4 and v2 up to d6d9c11: Market.maxMoveBps; v2 @ dcf6996: the opening cap.
+ * matcherQuote / oracleAmmQuoteIx: r4 and v2 up to d6d9c11: Market.maxMoveBps; v2 since dcf6996: the opening cap
+ * (06b4f17: imBps - mmBps).
  */
 export function matcherBandBps(abi: LeanAbi, m: { maxMoveBps: bigint; imBps: bigint; mmBps: bigint }): bigint {
   return LEAN_ABI[abi].caps.matcherBand === "openCap" ? openSpreadCapBps(abi, m) : m.maxMoveBps;
@@ -399,7 +473,10 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
   if (got !== want) throw new Error(`manifest says abi "${want}" but its dex account is ${dexSize} B (${got ? `abi "${got}"` : "no known ABI"})`);
   return LEAN_ABI[want];
 }
-/** v2 (dcf6996) ELFs: percolator and oracle_amm_matcher differ from d6d9c11 (103,480 B c24f57ab… / 24,976 B 60a6cb98…),
+/** v2 (06b4f17) ELFs: ONLY percolator differs from dcf6996 (103,536 B 395fdd2f… -> 97,032 B 8526e422…); built from
+ *  source with the lean-svm revision upstream now pins in lakefile.toml / lake-manifest.json, dd12ad9 (scripts/
+ *  build-and-test.sh as shipped): sha256 == the V2_*_ELF_SHA256 constants of Percolator/Verify/MainnetFacts.lean for all
+ *  9 production ELFs. HISTORY — dcf6996: percolator and oracle_amm_matcher differ from d6d9c11 (103,480 B c24f57ab… / 24,976 B 60a6cb98…),
  *  the other three are the d6d9c11 builds. d6d9c11: ALL five differ from a603814 although only Layout.lean / Program.lean changed: upstream's
  *  MainnetFacts.lean pins were produced with a NEWER lean-svm (percolator 128,912 B 54a6f00e… -> 103,480 B c24f57ab…).
  *  As built from source with lean-svm 2cf9ab1 (its head on 2026-12-07; the only revision that has
@@ -408,7 +485,7 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
  *  DIFFERENT ELFs for d6d9c11 (percolator 129,368 B 82fda8b5…) and cannot build the proofs; the docs still name 2d4ad2f.
  *  Never deploy an f0de151 / 2d4ad2f build against these pins. */
 export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher", { len: number; sha256: string }>> = {
-  percolator: { len: 103_536, sha256: "395fdd2fce72761efe021f1badef6dfac6266c77842485c4d4584962c2df0e93" },
+  percolator: { len: 97_032, sha256: "8526e42287f30d959d2fddbf64063954d096ba31ea37677427aa35f73291dafc" },
   oracle_adapter: { len: 20_048, sha256: "aa40b29e832eca748e04271ed3cd5b28551b21d65cb2ef78c533e589a0715cba" },
   reward_module: { len: 23_560, sha256: "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c" },
   insurance_module: { len: 15_824, sha256: "f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2" },
@@ -421,7 +498,10 @@ export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_
  *   r4 (e3e534d Program.lean:770-783): irrec = tradeFeeBps - floor(tradeFeeBps * rewardBps / 1e4)   (the NON-reward slice)
  *   v2 (1ec11db checkFundingCfg, unchanged since 4fcb8ac): irrec = tradeFeeBps   (the whole fee: all of it leaves to the reward pot; rewardBps
  *                                      does not exist and is ignored here)
- * Both: irrec > 0, 1 <= maxFund8hBps <= 1000, decaySlots >= 1, baseIntE6 <= maxFund8hBps * 100, deadbandE6 <= 50000,
+ * v2 @ 06b4f17 (caps.funding "oracleSupplied"; checkFundingCfg :771-776): ONLY 1 <= maxFund8hBps <= 1000 — the other
+ *   three fields are ignored by the program, no fee / decay / maxMove guard. (HISTORY: up to dcf6996 v2 budgeted the whole
+ *   fee, irrec = tradeFeeBps, and also required tradeFeeBps <= 1000 and maxMoveBps <= 1500.)
+ * r4: irrec > 0, 1 <= maxFund8hBps <= 1000, decaySlots >= 1, baseIntE6 <= maxFund8hBps * 100, deadbandE6 <= 50000,
  * max(maxFund8hBps, maxMoveBps) * decaySlots <= irrec * 72000. fundingCfg == 0 (off) always passes.
  * (So tradeFee 2 / maxMove 100 / decay 1440 — the live r4 markets' funding, grandfathered there from before the guard
  *  because their rewardBps is 10000 — is REJECTED by e3e534d and ACCEPTED by v2 exactly at the boundary: 100 * 1440 =
@@ -431,6 +511,7 @@ export function fundingCfgProblem(abi: LeanAbi, p: { fundingCfg: bigint; tradeFe
   const c = p.fundingCfg;
   if (c === 0n) return null;
   const baseInt = c & 0xffffn, deadband = (c >> 16n) & 0xffffn, maxFund = (c >> 32n) & 0xffffn, decay = (c >> 48n) & 0xffffn;
+  if (LEAN_ABI[abi].caps.funding === "oracleSupplied") return maxFund < 1n || maxFund > 1000n ? "maxFund8hBps must be 1..1000" : null;
   const v2 = LEAN_ABI[abi].caps.fundingBudget === "fullFee";
   const rewShare = (p.tradeFeeBps * (p.rewardBps ?? 0n)) / 10_000n;
   const irrec = v2 ? p.tradeFeeBps : p.tradeFeeBps > rewShare ? p.tradeFeeBps - rewShare : 0n;
@@ -447,6 +528,31 @@ export function fundingCfgProblem(abi: LeanAbi, p: { fundingCfg: bigint; tradeFe
   return null;
 }
 export const v2FundingCfgProblem = (p: { fundingCfg: bigint; tradeFeeBps: bigint; maxMoveBps: bigint }) => fundingCfgProblem("v2", p);
+
+/**
+ * v2 @ 06b4f17 UpdateOracle (:919-943): the largest fundE6 (quote atoms per unit of position, charged to the side
+ * `fundSign` names: 0 = longs pay, 1 = shorts pay) the oracle authority may pass together with `newPrice` at `curSlot`.
+ * 0 on an empty market or with fundingCfg == 0 (there any non-zero funding — or fundSign != 0 — is 104). Throws when
+ * the price move itself is outside the clamp (104 before the funding is looked at).
+ */
+export function oracleFundingCapE6(m: { markPrice: bigint; maxMoveBps: bigint; fundingCfg: bigint; lastOracleSlot: bigint; oiLong: bigint; oiShort: bigint; rawBasisLong: bigint; rawBasisShort: bigint }, newPrice: bigint, curSlot: bigint): bigint {
+  if (m.oiLong === 0n && m.oiShort === 0n && m.rawBasisLong === 0n && m.rawBasisShort === 0n) return 0n;
+  const dt = curSlot - m.lastOracleSlot;
+  const effMove = dt === 1n && m.maxMoveBps > 1n ? m.maxMoveBps >> 1n : m.maxMoveBps;
+  const maxAllowed = (m.markPrice * effMove) / 10_000n;
+  const diff = newPrice >= m.markPrice ? newPrice - m.markPrice : m.markPrice - newPrice;
+  if (diff > maxAllowed) throw new Error(`oracleFundingCapE6: the move ${diff} exceeds the clamp ${maxAllowed}`);
+  if (m.fundingCfg === 0n) return 0n;
+  const maxFundE6 = ((m.fundingCfg >> 32n) & 0xffffn) * 100n, rem = maxAllowed - diff;
+  const dtCap = dt < 720_000n ? dt : 720_000n;
+  const byRate = dtCap <= 0n || rem === 0n ? 0n : (m.markPrice * (maxFundE6 * dtCap)) / (1_000_000n * 72_000n);
+  return byRate < rem ? byRate : rem;
+}
+/** v2 @ 06b4f17 fundingCfg: only the cap is read (bits 32..47). */
+export function packFundingCapV2(maxFund8hBps: number): bigint {
+  if (!Number.isInteger(maxFund8hBps) || maxFund8hBps < 1 || maxFund8hBps > 1000) throw new RangeError("packFundingCapV2: maxFund8hBps must be 1..1000");
+  return BigInt(maxFund8hBps) << 32n;
+}
 
 /** a + b mod 2^64 — how the program advances Market.cumFronted / cumRepaid / cumBadDebtPaid (plain UInt64 addition:
  *  the counters WRAP, nothing reads them on chain). */

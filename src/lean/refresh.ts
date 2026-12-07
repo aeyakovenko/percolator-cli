@@ -30,7 +30,8 @@
 import { Connection, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { IX, MATCHER_IX, LEAN_DEVNET, LEAN_MAINNET, SIDE, STATUS } from "./constants.js";
 import { accountKind, parsePortfolio, parseMarket, openLegs, parseOracleAmmCtx, oracleAmmSlotFor } from "./parsers.js";
-import { refreshLeg, tradeWithMatcher } from "./instructions.js";
+import { refreshLeg, tradeWithMatcher, claimResolved } from "./instructions.js";
+import { LEAN_ABI } from "./abi.js";
 
 export interface RefreshOptions {
   percolator?: PublicKey;
@@ -182,6 +183,9 @@ export async function tradeWithMatcherFresh(
  * stays active, keeps `legCount > 0`, and blocks CloseAccount until a RefreshLeg pays it
  * out. This returns RefreshLeg ixs for every flat leg with posPnl > 0 whose market is
  * still Active/WindDown (RefreshLeg rejects Resolved/Tombstoned — use ClaimResolved there).
+ * v2 @ 06b4f17 (caps.windDownPayout "claim"): a RefreshLeg pays nothing off an ACTIVE market, so a WINDDOWN market's
+ * flat leg yields NO instruction (it has to wait for ResolveMarket) and a RESOLVED market's flat leg yields
+ * ClaimResolved (permissionless). r4 output is unchanged.
  */
 export async function realizeFlatLegs(
   conn: Connection, portfolio: PublicKey, opts: RefreshOptions = {},
@@ -197,7 +201,12 @@ export async function realizeFlatLegs(
   flat.forEach((leg, i) => {
     const m = mkts[i];
     if (!m) return;
-    const status = parseMarket(Buffer.from(m.data)).status;
+    const pm = parseMarket(Buffer.from(m.data)), status = pm.status;
+    if (LEAN_ABI[pm.abi].caps.windDownPayout === "claim") {
+      if (status === STATUS.ACTIVE) out.push(refreshLeg(perc, { dex: p.dex, market: leg.market, portfolio }));
+      else if (status === STATUS.RESOLVED) out.push(claimResolved(perc, { dex: p.dex, market: leg.market, portfolio }));
+      return;
+    }
     if (status === STATUS.ACTIVE || status === STATUS.WINDDOWN) {
       out.push(refreshLeg(perc, { dex: p.dex, market: leg.market, portfolio }));
     }

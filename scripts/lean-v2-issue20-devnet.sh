@@ -17,7 +17,7 @@
 # (every script asserts the devnet genesis hash before each signature). No secret is printed.
 set -euo pipefail
 MANI=${1:?usage: lean-v2-issue20-devnet.sh <manifest.json> [key-dir] [out-tag]}
-KEYS=${2:-$HOME/.config/solana/lean-dcf6996-devnet}
+KEYS=${2:-$HOME/.config/solana/lean-06b4f17-devnet}
 TAG=${3:-issue20}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$(dirname "$MANI")/proof

@@ -183,13 +183,19 @@ export function initDexV2(p: PublicKey, a: {
  *  maxFrontBps (there is no maxInsDrawBps on v2). */
 export interface MarketParamsV2 {
   initPrice: bigint; imBps: bigint; mmBps: bigint; liqFeeBps: bigint; tradeFeeBps: bigint; maxMoveBps: bigint; maxOi: bigint;
-  exitWindow: bigint; maxStaleness: bigint;
+  /** 06b4f17: IGNORED by the program (data @57 is reserved, Market.exitWindow stays 0; a wind-down has no exit
+   *  window). Optional; whatever is given is still written into the reserved slot. */
+  exitWindow?: bigint;
+  maxStaleness: bigint;
   /** MANDATORY > 0 on v2 (E6 quote atoms): the per-leg maintenance-margin floor. Use >= 1_000_000 ($1). */
   minMm: bigint;
   /** the only key that may claim this market's reward pot (the reward-module auth PDA). MANDATORY non-zero whenever
    *  tradeFeeBps > 0 (the fees would be stranded otherwise); optional at tradeFeeBps 0 (stored when given). Immutable. */
   rewardRecipient?: PublicKey;
-  /** packed built-in funding (0 / omitted = off); needs tradeFeeBps > 0; v2 guard: see v2FundingCfgProblem */
+  /** 06b4f17: 0 / omitted = the market can never carry funding; else ONLY bits 32..47 are read: maxFund8hBps (1..1000),
+   *  the cap on what the market's oracle authority may pass as funding with a price update (abi.ts oracleFundingCapE6;
+   *  build with packFundingCapV2). There is no built-in formula any more. An ADAPTER-fed market never gets funding
+   *  whatever this is (the shipped adapter sends 0). */
   fundingCfg?: bigint;
   /** BOUNDED INSURANCE FRONTING cap, 0..10000 bps (0 / omitted = off, the program default). Immutable. A winner whose
    *  market pool R_m does not cover the market's total posPnl is paid from the market's insurance, at most this share of
@@ -217,7 +223,7 @@ export function marketParamsV2Problem(m: MarketParamsV2): string | null {
   if ((m.maxFrontBps ?? 0n) < 0n || (m.maxFrontBps ?? 0n) > BPS_DEN) return "maxFrontBps must be in 0..10000";
   if (m.tradeFeeBps > 0n && zeroKey(m.rewardRecipient)) return "tradeFeeBps > 0 needs a non-zero rewardRecipient (100% of the trade fee goes to its reward pot)";
   if (m.initPrice <= 0n || m.initPrice > MAX_PRICE) return "initPrice out of range";
-  if (m.exitWindow < MIN_EXIT_WINDOW || m.exitWindow > 216_000n) return `exitWindow must be in ${MIN_EXIT_WINDOW}..216000`;
+  // 06b4f17: exitWindow is not read (it was MIN_EXIT_WINDOW..216000 up to dcf6996)
   if (m.maxStaleness < 1n || m.maxStaleness > 9_000n) return "maxStaleness must be in 1..9000";
   if (!(m.mmBps > 0n && m.mmBps < m.imBps && m.imBps <= BPS_DEN)) return "need 0 < mmBps < imBps <= 10000";
   if (m.liqFeeBps > m.mmBps || m.maxMoveBps > 1500n) return "liqFeeBps > mmBps or maxMoveBps > 1500";
@@ -228,9 +234,12 @@ export function marketParamsV2Problem(m: MarketParamsV2): string | null {
   if (m.tradeFeeBps > 1000n || m.maxOi <= 0n || m.maxOi > MAX_OI) return "tradeFeeBps > 1000 or maxOi out of range";
   return v2FundingCfgProblem({ fundingCfg: funding, tradeFeeBps: m.tradeFeeBps, maxMoveBps: m.maxMoveBps });
 }
-/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ a603814): `market` = fresh 464 B account owned by the program.
- *  No create fee, no market admin. Accounts (5): dex(W), market(W), mint, oracleAuth, creator(S).
- *  Data: [2, initPrice@1, imBps@9, mmBps@17, liqFeeBps@25, tradeFeeBps@33, maxMoveBps@41, maxOi@49, exitWindow@57,
+/** v2 op 2 CreateMarket (Program.lean handleCreateMarket @ 06b4f17): `market` = fresh 464 B account owned by the program.
+ *  No create fee, no market admin. Accounts (4): dex(W), market(W), mint, oracleAuth — NO signer is read (up to dcf6996
+ *  a fifth account, the creator, had to sign; a trailing account is still tolerated, `creator` is ignored here). Whoever
+ *  holds a fresh program-owned 464 B account can therefore turn it into a market: create the account and send
+ *  CreateMarket in ONE transaction.
+ *  Data: [2, initPrice@1, imBps@9, mmBps@17, liqFeeBps@25, tradeFeeBps@33, maxMoveBps@41, maxOi@49, (reserved, was exitWindow)@57,
  *  maxStaleness@65, minMm@73] = 81 B; + rewardRecipient@81 = 113 B; + fundingCfg@113 = 121 B (the 32-byte recipient must
  *  be present to set fundingCfg — and funding needs tradeFeeBps > 0, which needs a non-zero recipient anyway);
  *  + maxFrontBps@121 (u16) = 123 B, emitted ONLY when maxFrontBps > 0 (the recipient / fundingCfg slots are then present
@@ -240,12 +249,13 @@ export function marketParamsV2Problem(m: MarketParamsV2): string | null {
  *  + bufferAuth@155 (32 B) = 187 B (a603814), emitted ONLY when bufferAuth is a non-zero key (the insuranceAuth slot is
  *  then present and may be zero).
  *  Throws where the program would return 103 (marketParamsV2Problem). */
-export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: PublicKey; mint: PublicKey; oracleAuth: PublicKey; creator: PublicKey; params: MarketParamsV2 }) {
+export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: PublicKey; mint: PublicKey; oracleAuth: PublicKey; creator?: PublicKey; params: MarketParamsV2 }) {
   const m = a.params, fn = "createMarketV2";
   if ((m as { maxInsDrawBps?: unknown }).maxInsDrawBps !== undefined) throw new Error(`${fn}: maxInsDrawBps does not exist on v2 @ ${LEAN_ABI.v2.commit} (the only fronting knob is maxFrontBps) — remove it`);
   const front = reqU64(fn, "maxFrontBps", m.maxFrontBps ?? 0n);
   if ((m as { rewardBps?: unknown }).rewardBps !== undefined) throw new Error(`${fn}: rewardBps does not exist on v2 @ ${LEAN_ABI.v2.commit} (100% of the trade fee goes to the reward pot) — remove it`);
-  for (const k of ["initPrice", "imBps", "mmBps", "liqFeeBps", "tradeFeeBps", "maxMoveBps", "maxOi", "exitWindow", "maxStaleness", "minMm"] as const) reqU64(fn, k, m[k]);
+  for (const k of ["initPrice", "imBps", "mmBps", "liqFeeBps", "tradeFeeBps", "maxMoveBps", "maxOi", "maxStaleness", "minMm"] as const) reqU64(fn, k, m[k]);
+  const exitWindow = reqU64(fn, "exitWindow", m.exitWindow ?? 0n);
   const funding = reqU64(fn, "fundingCfg", m.fundingCfg ?? 0n);
   const prob = marketParamsV2Problem(m);
   if (prob) throw new RangeError(`${fn}: ${prob} (the program would fail 103 invalidParams)`);
@@ -254,14 +264,14 @@ export function createMarketV2(p: PublicKey, a: { dex: PublicKey; market: Public
   const hasInsAuth = !zeroKey(m.insuranceAuth);
   const hasBufAuth = !zeroKey(m.bufferAuth);
   const d = data(hasBufAuth ? 187 : hasInsAuth ? 155 : front !== 0n ? 123 : funding !== 0n ? 121 : hasRecipient ? 113 : 81, IX.CreateMarket);
-  [m.initPrice, m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness, m.minMm]
+  [m.initPrice, m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, exitWindow, m.maxStaleness, m.minMm]
     .forEach((v, i) => d.writeBigUInt64LE(v, 1 + 8 * i));
   if (hasRecipient) m.rewardRecipient!.toBuffer().copy(d, 81);
   if (d.length >= 121) d.writeBigUInt64LE(funding, 113);
   if (d.length >= 123) d.writeUInt16LE(Number(front), 121);
   if (hasInsAuth) m.insuranceAuth!.toBuffer().copy(d, 123);
   if (hasBufAuth) m.bufferAuth!.toBuffer().copy(d, 155);
-  return ix(p, [w(a.dex), w(a.market), r(a.mint), r(a.oracleAuth), r(a.creator, true)], d);
+  return ix(p, [w(a.dex), w(a.market), r(a.mint), r(a.oracleAuth)], d);
 }
 
 /** op 3 role 0 with a new key: transfer market admin.
@@ -279,7 +289,10 @@ export function rotateOracleAuth(p: PublicKey, a: { market: PublicKey; admin: Pu
   return ix(p, [w(a.market), r(a.admin, true), r(a.newOracle)], Buffer.from([IX.UpdateMarketAuth, MARKET_AUTH_ROLE.ORACLE]));
 }
 
-/** op 4. |newPrice - mark| + fundingE6 must be <= mark * maxMoveBps; one update per slot. fundingSign 0 = longs pay. */
+/** op 4. |newPrice - mark| + fundingE6 must be <= mark * maxMoveBps; one update per slot. fundingSign 0 = longs pay.
+ *  r4 (e3e534d) and v2 up to dcf6996: a market with built-in funding (fundingCfg != 0) rejects any fundingE6 != 0.
+ *  v2 @ 06b4f17: the caller's (fundingSign, fundingE6) IS the funding — fundingE6 per unit moves from the named side to
+ *  the other, at most oracleFundingCapE6 (abi.ts; 104 beyond; 0 only on an empty market or with fundingCfg == 0). */
 export function updateOracle(p: PublicKey, a: { market: PublicKey; oracleAuth: PublicKey; price: bigint; fundingSign?: 0 | 1; fundingE6?: bigint }) {
   const d = data(18, IX.UpdateOracle);
   d.writeBigUInt64LE(a.price, 1);
@@ -379,11 +392,14 @@ export function withdrawInsurance(p: PublicKey, v: VaultAccounts, a: { market: P
   return ix(p, [w(v.dex), w(a.market), w(a.receipt), r(a.lp, true), w(a.destToken), r(v.mint), w(v.vault), r(tok(v))], d);
 }
 
-/** op 10. Permissionless (or owner-signed when `forceHaircut = true`, realizing flat-leg posPnl pro-rata even when R_m < P+_m). */
+/** op 10. Permissionless (or owner-signed when `forceHaircut = true`, realizing flat-leg posPnl pro-rata even when R_m < P+_m).
+ *  v2 @ 06b4f17 has no forceHaircut (optFlag 1 is 103; a wind-down's gains are paid by ClaimResolved only): with `abi`
+ *  "v2" that form throws. */
 export function refreshLeg(p: PublicKey, a: {
   dex: PublicKey; market: PublicKey; portfolio: PublicKey; forceHaircut?: boolean; owner?: PublicKey;
-}) {
+}, abi: LeanAbi = "r4") {
   const keys = [w(a.dex), w(a.market), w(a.portfolio)];
+  if (a.forceHaircut && LEAN_ABI[abi].caps.windDownPayout === "claim") throw new Error(`refreshLeg: forceHaircut (optFlag 1) does not exist on ${abi} @ ${LEAN_ABI[abi].commit} (103) — pending PnL of a wound-down market is paid by claimResolved after resolveMarket`);
   if (a.forceHaircut) {
     if (!a.owner) {
       throw new Error("refreshLeg: forceHaircut=true requires portfolio owner signer");
@@ -444,8 +460,8 @@ export function liquidate(p: PublicKey, v: VaultAccounts, a: {
 
 /** op 13 ([13]; dex(W), market(W), portfolio(W); no signer) — the same bytes on both ABIs, two meanings:
  *  r4 (e3e534d) and v2 on an ACTIVE market: only when that side's OI is 0 (118 otherwise).
- *  v2 @ d5d3ee7 on a WINDDOWN market: the wind-down close. After windDownSlot + exitWindow (117 before) it closes ANY open
- *  leg alone at the frozen mark — the leg is settled (a loss it cannot pay is charged to the market's buffer, the rest written off), the side
+ *  v2 @ d5d3ee7 on a WINDDOWN market: the wind-down close. It closes ANY open leg alone (up to dcf6996 only after
+ *  windDownSlot + exitWindow, 117 before; 06b4f17 has no exit window: at once) at the frozen mark — the leg is settled (a loss it cannot pay is charged to the market's buffer, the rest written off), the side
  *  loses floor(rawLeg * oi / rawSide) of oi (all of it on the side's last leg). adl-heal.ts windDownCloseLegV2. */
 export function clearDeadLeg(p: PublicKey, a: { dex: PublicKey; market: PublicKey; portfolio: PublicKey }) {
   return ix(p, [w(a.dex), w(a.market), w(a.portfolio)], Buffer.from([IX.ClearDeadLeg]));
@@ -455,7 +471,10 @@ export const windDownCloseLeg = clearDeadLeg;
 
 /** op 14. Up to 9431d62: market admin anytime; anyone once oracle age > maxStaleness.
  *  e3e534d: ONLY when oracle age > maxStaleness (105 oracleNotStale otherwise) — nobody can wind a live market down early. */
-export function startWindDown(p: PublicKey, a: { market: PublicKey; caller: PublicKey }) {
+export function startWindDown(p: PublicKey, a: { market: PublicKey; caller?: PublicKey }, abi: LeanAbi = "r4") {
+  // v2 @ 06b4f17: 1 account, no signer is read (the fee payer is the only signature of the transaction)
+  if (!LEAN_ABI[abi].caps.idleSigners) return ix(p, [w(a.market)], Buffer.from([IX.StartWindDown]));
+  if (!a.caller) throw new Error(`startWindDown: ${abi} @ ${LEAN_ABI[abi].commit} needs the caller's signature`);
   return ix(p, [w(a.market), r(a.caller, true)], Buffer.from([IX.StartWindDown]));
 }
 
@@ -471,17 +490,26 @@ export function resolveMarket(p: PublicKey, a: { dex: PublicKey; market: PublicK
   return ix(p, [w(a.dex), w(a.market)], Buffer.from([IX.ResolveMarket]));
 }
 
-/** op 17. Permissionless; pays a flat leg's posPnl at the resolved ratio. */
+/** op 17. Permissionless; pays a flat leg's posPnl at the resolved ratio floor(posPnl * resolvedNum / resolvedDen) and
+ *  frees the slot. On v2 @ 06b4f17 this is the ONLY way a gain that was still pending when the market left ACTIVE is
+ *  ever paid; the last claim also runs the resolve sweep (orphan buffer / dust). 125 legNotFound when the portfolio has
+ *  no slot on the market, 118 when the leg is still open. */
 export function claimResolved(p: PublicKey, a: { dex: PublicKey; market: PublicKey; portfolio: PublicKey }) {
   return ix(p, [w(a.dex), w(a.market), w(a.portfolio)], Buffer.from([IX.ClaimResolved]));
 }
 
-/** op 18. Permissionless once resolved and fully drained. */
-export function tombstoneMarket(p: PublicKey, a: { market: PublicKey }) {
+/** op 18 — r4 (e3e534d) and v2 up to dcf6996. Permissionless once resolved and fully drained. v2 @ 06b4f17 DELETED it
+ *  (123): pass `abi` "v2" and this throws; there a drained RESOLVED market is closed directly with closeAccount. */
+export function tombstoneMarket(p: PublicKey, a: { market: PublicKey }, abi: LeanAbi = "r4") {
+  assertOpOnAbi(abi, "core", IX.TombstoneMarket, "TombstoneMarket");
   return ix(p, [w(a.market)], Buffer.from([IX.TombstoneMarket]));
 }
 
-/** op 19. Empty Portfolio (owner), empty InsReceipt (owner), or Tombstoned Market (admin, or anyone if burned). */
+/** op 19. Empty Portfolio (owner), empty InsReceipt (owner; r4), or Tombstoned Market (r4: admin, or anyone if burned).
+ *  v2 @ 06b4f17: an empty Portfolio (owner; capital, margins 0 and all 8 slots inactive + FLAT, 119 otherwise) or a
+ *  RESOLVED Market that is fully drained (oi, rawBasis, insurance, insFronted, buffer, realizedPool, rewardAccrued,
+ *  activeLegs, totalPosPnl all 0; 119 otherwise; 101 when not RESOLVED) — for a market ANY signer is accepted as
+ *  `authority` and the rent goes to `destination`. The account is zeroed and stamped MAGIC_CLOSED. */
 export function closeAccount(p: PublicKey, a: { account: PublicKey; authority: PublicKey; destination: PublicKey }) {
   return ix(p, [w(a.account), r(a.authority, true), w(a.destination)], Buffer.from([IX.CloseAccount]));
 }
