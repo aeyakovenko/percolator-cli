@@ -326,5 +326,5 @@ export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha25
   // lean-svm 35b7c3c (the revision the 217e27a proof modules need) compiles the identical ELF.
   "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
   // the v2 matcher as built at a603814 (the id keeps the name of the ctx layout's first revision; d5d3ee7: 25,968 B 68624c5d…)
-  "1ec11db": { len: 24_976, sha256: "60a6cb9842d293629fcb92e05dc33b1e03bad77f000deed79e026f3c347a4241" },
+  "1ec11db": { len: 25_248, sha256: "943a6756eb1386f7f65536186e83856a0eb2b815dc1edb3e72e8cab5ccc571e1" },
 };

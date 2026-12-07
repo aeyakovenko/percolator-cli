@@ -1,0 +1,2 @@
+BTC: open 21 units, long prize portfolio vs the AMM at mark $46918.39: 4PRLt8XhU5KiJde6yrFKjYoB3mYmoBGzMrXRVfcjzfnmUEwnZ994ZXoKrbnKksLAnMSBk4no75dZXCN4TsAQrr58 — AMM leg now short 21
+ETH: open 677 units, long prize portfolio vs the AMM at mark $1462.70: 5g3XC2TqgacsibM8DBrmcZa9tok67ttLoiYwEfwyg1SvF1TWyqGtAzqj5Y8fb3KadB3swDEFn8oNVMNvCyvmHyhw — AMM leg now short 677

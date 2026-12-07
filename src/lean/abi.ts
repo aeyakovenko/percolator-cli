@@ -2,8 +2,9 @@
  * DUAL-ABI LAYOUT REGISTRY — the single place where the two live core ABIs differ.
  *
  *   "r4"  percolator-lean e3e534d (round-4 mainnet: Dex 208 B, Market 416 B, adapter cfg 352 B, OracleAmm ctx 1,744 B)
- *   "v2"  percolator-lean d6d9c11 (= a603814 + "Change 3" K_SCALE, the opening spread cap of issue #20 and the
- *         orphan buffer -> insurance sweep; see "d6d9c11 vs a603814": NO layout / opcode / error change).
+ *   "v2"  percolator-lean dcf6996 (= d6d9c11 + the matcher half of issue #20, see "dcf6996 vs d6d9c11"; d6d9c11 =
+ *         a603814 + "Change 3" K_SCALE, the opening spread cap of issue #20 and the orphan buffer -> insurance sweep;
+ *         see "d6d9c11 vs a603814": NO layout / opcode / error change in either).
  *         a603814 = d5d3ee7 + "Change 2": per-market bad-debt buffer, Ops 24 / 25, deficitMode and
  *         the ramp cooldown removed; see "a603814 vs d5d3ee7". Dex 136 B, Market 464 B, 5 buckets
  *         V = C + I + R + F + B) (S1(a) bankruptcy-only ADL, 100% of every trade fee
@@ -17,6 +18,19 @@
  *         history. A ba9b7d8 Dex / Market / Portfolio / adapter cfg still parses (identical layout); a ba9b7d8 OracleAmm
  *         ctx parses too but its bytes 112..144 (now `dex`) are old quote padding — do not trade it with this client.
  *
+ * dcf6996 vs d6d9c11 ("Pass openCapBps to matchers and unband reduce-only OracleAmm exits"; outside the proofs, the
+ * docs and the LiteSVM runner Program.lean (7 lines) and OracleAmmMatcher.lean (4 sites) changed; no layout / opcode /
+ * error change; percolator.so and oracle_amm_matcher.so have new hashes, the other seven ELFs are byte-identical):
+ *   - TradeWithMatcher hands EVERY matcher min(8 * maxMoveBps, imBps - mmBps) in the offer's "maxMoveBps" slot (u64
+ *     @40 of each 48 B offer; prepMatcherOffersLoop :2342-2348) instead of the raw maxMoveBps (caps.matcherBand
+ *     "openCap"; matcherBandBps below). The OracleAmm band mark * (1 +- band) and the PropAMM clamp therefore follow the
+ *     core's opening cap.
+ *   - OracleAmmMatcher: a fill in mode 1 (the TAKER's reduce-only close) is NOT band-limited at all — neither when the
+ *     AMM reduces its own inventory (:926-930, :943-947: no 604, no clamp onto the band) nor when the AMM absorbs the
+ *     close as new inventory (:1041-1042, :1054-1055). It fills at the worst-of-two reference (max / min of mark and
+ *     feed, +- conf) +- edge whatever the mark's lag. Mode 0 / 4 fills keep the band (604), a reducing mode-4 fill
+ *     included. In the core a matcher close is exempt from the 130 clamp only with a non-zero limitPrice.
+ *     oracleAmmQuote models both (q.maxMoveBps = the value the core hands the matcher: pass matcherBandBps).
  * d6d9c11 vs a603814 ("Change 3", "Change 4", issue #20; outside the proofs, the docs and the LiteSVM runner ONLY
  * Layout.lean (one constant) and Program.lean (59 diff lines) changed; every account size / offset / opcode / error
  * number is identical; the other eight sources are byte-identical; ALL nine ELFs have new hashes because upstream built
@@ -293,8 +307,12 @@ export interface LeanAbiSpec {
     /** the band a CLAMPED fill's exec price must stay in around the mark (core 130 execPriceClamp):
      *  "maxMove" (r4 @ e3e534d, v2 up to a603814): maxMoveBps;
      *  "min8xImGap" (v2 @ d6d9c11, issue #20): min(8 * maxMoveBps, imBps - mmBps). See openSpreadCapBps.
-     *  The OracleAmm matcher's own band (604) is maxMoveBps on every revision. */
+     *  See matcherBand for what a matcher is handed. */
     openCap: "maxMove" | "min8xImGap";
+    /** the bps value TradeWithMatcher writes into each matcher offer (u64 @40; the OracleAmm builds its 604 band from
+     *  it, PropAMM its clamp): "maxMove" (r4 @ e3e534d; v2 up to d6d9c11): Market.maxMoveBps;
+     *  "openCap" (v2 @ dcf6996): the core's opening cap, openSpreadCapBps. See matcherBandBps. */
+    matcherBand: "maxMove" | "openCap";
   };
   /** opcodes that no longer exist per program (they fail `caps.deadOpError`) */
   removedOps: { core: readonly number[]; adapter: readonly number[]; oracleAmm: readonly number[] };
@@ -304,11 +322,11 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
     abi: "r4", commit: "e3e534d", kScale: 1n,
     sizes: { dex: DEX_SIZE, market: MARKET_SIZE, adapterCfg: ADAPTER_CFG_SIZE, oracleAmmCtx: ORACLE_AMM_CTX_SIZE },
     dex: DexOff, mkt: { ...MktOff, deficitMode: 5 }, adapter: AdapterOff, amm: AmmOff,
-    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair", openCap: "maxMove" },
+    caps: { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair", openCap: "maxMove", matcherBand: "maxMove" },
     removedOps: { core: [], adapter: [], oracleAmm: [] },
   },
   v2: {
-    abi: "v2", commit: "d6d9c11", kScale: 10_000n,
+    abi: "v2", commit: "dcf6996", kScale: 10_000n,
     sizes: { dex: 136, market: 464, adapterCfg: 312, oracleAmmCtx: 1712 },
     dex: { // Layout.lean:104-121 @ a603814
       magic: 0, version: 4, vaultBump: 5, decimals: 6, allowFreeze: 7, quoteMint: 8, vaultPda: 40, nextMarketId: 72, nextPortfolioId: 80,
@@ -331,7 +349,7 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
       quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272, slotsBase: 304, slotStride: 176,
     },
-    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: false, badDebt: "buffer", windDown: "singleLeg", openCap: "min8xImGap" },
+    caps: { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: false, badDebt: "buffer", windDown: "singleLeg", openCap: "min8xImGap", matcherBand: "openCap" },
     removedOps: { core: [1, 3, 15, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] },   // 22 live core opcodes at a603814: 0, 2, 4..14, 16..19, 21..25 // UpdateCreateFee, UpdateMarketAuth, ForceClosePair (d5d3ee7), SweepSurplus | InitEwma, PushEwmaMark, BurnAdmin | Update, BurnOwner
   },
 };
@@ -340,13 +358,19 @@ export const kScaleOf = (abi?: LeanAbi): bigint => LEAN_ABI[abi ?? "r4"].kScale;
 /**
  * Core opening-spread cap in bps of the mark (applyExecSpread; error 130 beyond floor(mark * cap / 1e4)):
  *   r4 / v2 up to a603814: maxMoveBps;   v2 @ d6d9c11 (Program.lean:1377-1384): min(8 * maxMoveBps, imBps - mmBps).
- * This is the CORE's clamp only. A fill through OracleAmmMatcher is additionally bounded by the matcher's own band
- * mark * (1 +- maxMoveBps) (604) on every revision.
+ * This is the CORE's clamp. What a matcher is handed (and builds its own band from) is matcherBandBps.
  */
 export function openSpreadCapBps(abi: LeanAbi, m: { maxMoveBps: bigint; imBps: bigint; mmBps: bigint }): bigint {
   if (LEAN_ABI[abi].caps.openCap === "maxMove") return m.maxMoveBps;
   const eight = m.maxMoveBps * 8n, gap = m.imBps - m.mmBps;
   return eight < gap ? eight : gap;
+}
+/**
+ * The bps value the core hands a matcher for this market (offer u64 @40) — pass it as `maxMoveBps` to oracleAmmQuote /
+ * matcherQuote / oracleAmmQuoteIx: r4 and v2 up to d6d9c11: Market.maxMoveBps; v2 @ dcf6996: the opening cap.
+ */
+export function matcherBandBps(abi: LeanAbi, m: { maxMoveBps: bigint; imBps: bigint; mmBps: bigint }): bigint {
+  return LEAN_ABI[abi].caps.matcherBand === "openCap" ? openSpreadCapBps(abi, m) : m.maxMoveBps;
 }
 export type LeanAccountClass = keyof LeanAbiSpec["sizes"];
 /** The ABI whose `kind` account has exactly `size` bytes, or null (sizes are disjoint between ABIs). */
@@ -375,7 +399,8 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
   if (got !== want) throw new Error(`manifest says abi "${want}" but its dex account is ${dexSize} B (${got ? `abi "${got}"` : "no known ABI"})`);
   return LEAN_ABI[want];
 }
-/** v2 (d6d9c11) ELFs. ALL five differ from a603814 although only Layout.lean / Program.lean changed: upstream's
+/** v2 (dcf6996) ELFs: percolator and oracle_amm_matcher differ from d6d9c11 (103,480 B c24f57ab… / 24,976 B 60a6cb98…),
+ *  the other three are the d6d9c11 builds. d6d9c11: ALL five differ from a603814 although only Layout.lean / Program.lean changed: upstream's
  *  MainnetFacts.lean pins were produced with a NEWER lean-svm (percolator 128,912 B 54a6f00e… -> 103,480 B c24f57ab…).
  *  As built from source with lean-svm 2cf9ab1 (its head on 2026-12-07; the only revision that has
  *  LeanSVM.Verify.ChainLegSum, which ProofC_WindDownLiveness imports): sha256 == the V2_*_ELF_SHA256 constants in
@@ -383,11 +408,11 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
  *  DIFFERENT ELFs for d6d9c11 (percolator 129,368 B 82fda8b5…) and cannot build the proofs; the docs still name 2d4ad2f.
  *  Never deploy an f0de151 / 2d4ad2f build against these pins. */
 export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher", { len: number; sha256: string }>> = {
-  percolator: { len: 103_480, sha256: "c24f57abd006a3c07380ae446dafa7ff89a9fa3039337136a943b6bed6525a0b" },
+  percolator: { len: 103_536, sha256: "395fdd2fce72761efe021f1badef6dfac6266c77842485c4d4584962c2df0e93" },
   oracle_adapter: { len: 20_048, sha256: "aa40b29e832eca748e04271ed3cd5b28551b21d65cb2ef78c533e589a0715cba" },
   reward_module: { len: 23_560, sha256: "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c" },
   insurance_module: { len: 15_824, sha256: "f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2" },
-  oracle_amm_matcher: { len: 24_976, sha256: "60a6cb9842d293629fcb92e05dc33b1e03bad77f000deed79e026f3c347a4241" },
+  oracle_amm_matcher: { len: 25_248, sha256: "943a6756eb1386f7f65536186e83856a0eb2b815dc1edb3e72e8cab5ccc571e1" },
 };
 
 /**

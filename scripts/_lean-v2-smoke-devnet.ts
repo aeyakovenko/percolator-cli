@@ -45,7 +45,7 @@
  *    npx tsx scripts/_lean-v2-smoke-devnet.ts --exit     phase EXIT: close every position, every LP burns its shares,
  *        all collateral is withdrawn
  *
- *  Env: V2_MANIFEST (default lean-devnet/d6d9c11/manifest-v2-devnet.json), R4_MIRROR_MANIFEST, CAPTURE_FIXTURE=1 writes
+ *  Env: V2_MANIFEST (default lean-devnet/dcf6996/manifest-v2-devnet.json), R4_MIRROR_MANIFEST, CAPTURE_FIXTURE=1 writes
  *  tests/lean/fixtures/v2-devnet.json (real v2 account bytes). */
 import { Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, createTransferInstruction } from "@solana/spl-token";
@@ -70,9 +70,9 @@ import { TransactionInstruction as TxIx } from "@solana/web3.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXIT = process.argv.includes("--exit");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/d6d9c11/manifest-v2-devnet.json`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/dcf6996/manifest-v2-devnet.json`;
 const R4_PATH = process.env.R4_MIRROR_MANIFEST ?? `${REPO}/lean-devnet/upgrade-proof/r5-fronting/manifest-r5-devnet.json`;
-const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-d6d9c11-devnet`;
+const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-dcf6996-devnet`;
 const mani = readManifest(MANI_PATH);
 if (manifestAbi(mani) !== "v2" || !String(mani.cluster).startsWith("devnet")) throw new Error(`${MANI_PATH} is not a devnet v2 manifest`);
 const rpcUrl = process.env.SOLANA_RPC_URL ?? `https://devnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;

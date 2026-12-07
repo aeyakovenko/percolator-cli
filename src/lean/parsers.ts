@@ -432,7 +432,8 @@ export function readOracleFeed(
 
 export interface OracleAmmQuoteInput {
   mode: number; takerIsLong: boolean; marketId: bigint; maxQty: bigint;
-  /** Market.markPrice / Market.maxMoveBps as they will be when the trade lands. */
+  /** Market.markPrice as it will be when the trade lands, and the band value the core hands the matcher for this
+   *  market: Market.maxMoveBps on r4, matcherBandBps("v2", market) (= the opening cap) on v2 @ dcf6996. */
   markPrice: bigint; maxMoveBps: bigint;
   /** r4: market is inside its ramp cooldown (lastRampSlot != 0 && slot - lastRampSlot <= 150) — or has an ADL haircut on
    *  either side (the r4 core folds both into isRamping = 1). IGNORED for a v2 @ a603814 ctx (no ramp cooldown there). */
@@ -570,6 +571,9 @@ export function oracleAmmQuote(
   // 1ec11db: ctx pinned to one Dex; state persisted only on an authenticated fill; reducing fills are mode 1, or mode 4
   // without an ADL haircut (OracleAmmMatcher.lean:910, :1053, :1104)
   const r1ec = v2 && revNow === "1ec11db";
+  // dcf6996 (the only matcher a 1,712 B ctx runs with): a mode-1 fill — the taker's reduce-only close — has NO band:
+  // no 604 and no clamp onto mark +- band, whether the AMM reduces or absorbs (OracleAmmMatcher.lean:926-947, :1041-1055)
+  const unbanded = r1ec && q.mode === TRADE_MODE.CLOSE;
   // a603814: the v2 core sends isRamping = 2 (ADL) or 0 and the matcher gates INCREASING fills on `paused` alone
   // (OracleAmmMatcher.lean:945); r4 keeps its ramp / ADL refusal
   const rampOrAdl = r1ec ? false : !!q.isRamping;
@@ -623,12 +627,18 @@ export function oracleAmmQuote(
     const red = ctx.reduceSpreadBps;
     if (isBuy) {
       const raw = skewBps >= red ? down(refBuy, skewBps - red) : up(refBuy, red - skewBps);
-      if (raw > markHi) throw new OracleAmmQuoteError(604, "reducing ask is above the mark's maxMove band (mark is stale vs the feed)");
-      execPrice = raw < markLo ? markLo : raw;
+      if (unbanded) execPrice = raw;
+      else {
+        if (raw > markHi) throw new OracleAmmQuoteError(604, "reducing ask is above the mark's band (mark is stale vs the feed)");
+        execPrice = raw < markLo ? markLo : raw;
+      }
     } else {
       const raw = skewBps >= red ? up(refSell, skewBps - red) : down(refSell, red - skewBps);
-      if (raw < markLo) throw new OracleAmmQuoteError(604, "reducing bid is below the mark's maxMove band (mark is stale vs the feed)");
-      execPrice = raw > markHi ? markHi : raw;
+      if (unbanded) execPrice = raw;
+      else {
+        if (raw < markLo) throw new OracleAmmQuoteError(604, "reducing bid is below the mark's band (mark is stale vs the feed)");
+        execPrice = raw > markHi ? markHi : raw;
+      }
     }
   } else {
     if (ctx.paused || rampOrAdl) throw new OracleAmmQuoteError(600, ctx.paused ? "OracleAmm is paused for inventory-increasing fills" : q.isRamping ? "market is in its ramp cooldown" : "market has an ADL haircut (isRamping = 3)");
@@ -669,14 +679,14 @@ export function oracleAmmQuote(
     if (failClosed) {
       if (isBuy) {
         const ask = up(refBuy, edgeBps);
-        if (ask > markHi) throw new OracleAmmQuoteError(604, "increasing ask (reference + edge) is above the mark's maxMove band — rejected, not clamped (217e27a)");
+        if (!unbanded && ask > markHi) throw new OracleAmmQuoteError(604, "increasing ask (reference + edge) is above the mark's maxMove band — rejected, not clamped (217e27a)");
         execPrice = ask;
       } else {
         if (lo <= confPad) throw new OracleAmmQuoteError(604, "confidence pad swallows the sell reference (217e27a)");
         const dlt = mulDiv(refSell, edgeBps, BPS_DEN);
         if (refSell <= dlt) throw new OracleAmmQuoteError(604, "edge swallows the sell reference (217e27a)");
         const bid = refSell - dlt;
-        if (bid < markLo) throw new OracleAmmQuoteError(604, "increasing bid (reference - edge) is below the mark's maxMove band — rejected, not clamped (217e27a)");
+        if (!unbanded && bid < markLo) throw new OracleAmmQuoteError(604, "increasing bid (reference - edge) is below the mark's maxMove band — rejected, not clamped (217e27a)");
         execPrice = bid;
       }
     } else if (isBuy) {

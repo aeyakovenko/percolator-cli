@@ -1,4 +1,4 @@
-/** percolator-lean v2 (d6d9c11) DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4
+/** percolator-lean v2 (dcf6996) DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4
  *  (e3e534d) one. In-place upgrade of the r4 ids is NOT possible (every account size differs and v2 checks sizes with ==;
  *  see lean-devnet/v2-74d0e1b/ASSESSMENT.md section 1, written for 74d0e1b; the later deltas are in
  *  lean-devnet/v2.2-4fcb8ac/README.md, lean-devnet/1ec11db/README.md, lean-devnet/a29033c/README.md, lean-devnet/d5d3ee7/README.md, lean-devnet/a603814/README.md and lean-devnet/d6d9c11/README.md). lean-mainnet-r4.json is only READ, never written.
@@ -7,15 +7,15 @@
  *                                                      rent), validates every v2 parameter client-side, prints the SOL /
  *                                                      USDC needs. Sends nothing, writes no file, persists no key.
  *    npx tsx scripts/lean-v2-deploy.ts --devnet        executes the same steps on DEVNET (genesis-hash asserted): keys in
- *                                                      ~/.config/solana/lean-d6d9c11-devnet/, a test USDC mint, manifest
- *                                                      lean-devnet/d6d9c11/manifest-v2-devnet.json
+ *                                                      ~/.config/solana/lean-dcf6996-devnet/, a test USDC mint, manifest
+ *                                                      lean-devnet/dcf6996/manifest-v2-devnet.json
  *    CONFIRM_MAINNET=yes npx tsx scripts/lean-v2-deploy.ts --live     MAINNET (assertMainnet before every signature):
  *                                                      keys in ~/.config/solana/lean-v2/, manifest lean-mainnet-v2.json
  *
  *  Steps (each one is skipped when the manifest already records it: a stopped run is resumed by running it again):
  *    1 programs       percolator, oracle_adapter, reward_module, insurance_module, oracle_amm_matcher -> NEW ids (fresh
  *                     program keypairs, 0600), upgrade authority = the funder (~/.config/solana/id.json); on-chain sha256
- *                     == the d6d9c11 build
+ *                     == the dcf6996 build
  *    2 DEX            InitDex (136 B, adminless, no fee vault / create fee)
  *    3 markets        BTC, ETH: CreateMarket (464 B, 187 B data: maxFrontBps + insuranceAuth + bufferAuth; 155 B
  *                     with BUFFER_AUTH=none) with oracleAuth = the Pyth
@@ -80,7 +80,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
-  LEAN_ABI, V2_CODE, openSpreadCapBps, slotsToMoveBps, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, REWARD_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
+  LEAN_ABI, V2_CODE, openSpreadCapBps, matcherBandBps, slotsToMoveBps, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, REWARD_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
   initDexV2, createMarketV2, marketParamsV2Problem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsuranceV2, depositBuffer, setPortfolioMatcher, trade, withLegRefresh, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCfg, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParamsV2, type VaultAccounts, type ClusterName,
@@ -97,9 +97,9 @@ const EXEC = MODE !== "dry";
 const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 const V2 = LEAN_ABI.v2;
-const BUILD = process.env.V2_BUILD_DIR ?? "/home/ubuntu/build-tree/d6d9c11/2cf9ab1/percolator-lean/build";   // d6d9c11 needs lean-svm 2cf9ab1 (ProofC imports ChainLegSum; the docs still name 2d4ad2f). NOT f0de151: different ELFs
-const KEY_DIR = DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-d6d9c11-devnet`) : `${HOME}/.config/solana/lean-v2`;   // ONE directory per deployment
-const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/d6d9c11/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2.json`);
+const BUILD = process.env.V2_BUILD_DIR ?? "/home/ubuntu/build-tree/dcf6996/2cf9ab1/percolator-lean/build";   // dcf6996 (like d6d9c11) needs lean-svm 2cf9ab1 (ProofC imports ChainLegSum; the docs still name 2d4ad2f). NOT f0de151: different ELFs
+const KEY_DIR = DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-dcf6996-devnet`) : `${HOME}/.config/solana/lean-v2`;   // ONE directory per deployment
+const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/dcf6996/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2.json`);
 if (path.basename(MANI_PATH) === "lean-mainnet-r4.json") throw new Error("refusing: the v2 manifest path is the r4 manifest");
 const R4 = readManifest(`${REPO}/lean-mainnet-r4.json`);                       // READ ONLY
 const SOLANA_CLI = process.env.SOLANA_CLI ?? `${HOME}/.local/agave-latest/bin/solana`;
@@ -144,18 +144,21 @@ if (LIVE && (process.env.BUFFER_USD === undefined || process.env.BUFFER_AUTH ===
 const BUFFER = process.env.BUFFER_USD !== undefined ? parseUsd(process.env.BUFFER_USD) : DEVNET ? parseUsd("5") : PRIZE;   // round-5 plan: the buffer is one of the five $694.20 targets of its market
 const BUF_AUTH_MODE = (process.env.BUFFER_AUTH ?? "wallet").toLowerCase() as "wallet" | "none";
 if (!["wallet", "none"].includes(BUF_AUTH_MODE)) throw new Error("BUFFER_AUTH must be wallet or none");
-// ROUND 5 market parameters: IM 20% / MM 10% / liqFee 50 bps / maxMove 12 bps (r4: 10% / 6% / 50 / 100). The mark moves at
-// most maxMove per update and maxMove / 2 when updated in consecutive slots (Program.lean:1045-1049), i.e. 6 bps per
-// slot: a position sitting AT maintenance margin (equity 10% of notional) needs ~167 slots (~67 s) of unanswered
-// maximum adverse moves before it has bad debt (20 -> ~100 slots, 10 -> ~200).
-// d6d9c11 (issue #20) widened the CORE's opening band to min(8 x maxMove, IM - MM) = 96 bps here — bilateral and limit
-// fills. It did NOT widen the OracleAmm's band: the matcher still gets the raw maxMoveBps and rejects (604) every quote,
-// REDUCING ones included, outside mark +- maxMove (devnet lean-devnet/d6d9c11/proof/8g2-*: at maxMove 4, 5, 6, 8 every
-// AMM fill fails at zero lag, because the Pyth conf pad alone is 4-7 bps). 12 is the smallest value at which the AMM
-// prize is tradeable most of the time; MAX_MOVE_BPS overrides (< 10 is refused unless ALLOW_DEAD_AMM=yes).
-const MAX_MOVE = BigInt(process.env.MAX_MOVE_BPS ?? "12");
-if (MAX_MOVE < 10n && process.env.ALLOW_DEAD_AMM !== "yes") throw new Error(`MAX_MOVE_BPS ${MAX_MOVE}: the OracleAmm band is mark +- maxMove and the conf pad alone is 4-7 bps — every AMM fill (also a reducing one) would fail 604. Set ALLOW_DEAD_AMM=yes to deploy an AMM nobody can trade.`);
-const BASE_PARAMS = { imBps: 2000n, mmBps: 1000n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: MAX_MOVE, maxOi: 1_000_000n * POS_SCALE, exitWindow: 10n, maxStaleness: 9000n };
+// ROUND 5 market parameters: IM 20% / MM 10% / liqFee 50 bps / maxMove 5 bps (r4: 10% / 6% / 50 / 100). The mark moves at
+// most maxMove per update and maxMove >> 1 when updated in consecutive slots (Program.lean:1045-1049): at 5 that is 2.5
+// bps per slot at best (a full step every second slot). A position sitting AT maintenance margin (equity 10% of
+// notional) needs ~420 slots (~170 s) of unanswered maximum adverse moves before it has bad debt (devnet: 421 at
+// maxMove 5, 211 at 10, 175 at 12, 103 at 20; MM 500 halves it).
+// Opening band (issue #20): the core accepts a clamped fill within min(8 x maxMove, IM - MM) = 40 bps of the mark, and
+// from dcf6996 the matchers are handed the SAME 40 bps (d6d9c11 still gave them the raw maxMove: every AMM fill failed
+// 604 below maxMove 10). A taker's reduce-only close through the OracleAmm (mode 1) has no band at all.
+// MAX_MOVE_BPS overrides; a matcher band below 10 bps is refused (the Pyth conf pad alone is 4-7 bps).
+const MAX_MOVE = BigInt(process.env.MAX_MOVE_BPS ?? "5");
+const IM_BPS = BigInt(process.env.IM_BPS ?? "2000"), MM_BPS = BigInt(process.env.MM_BPS ?? "1000");
+/** what TradeWithMatcher hands the OracleAmm as its band for these markets (dcf6996: the opening cap) */
+const AMM_BAND = matcherBandBps("v2", { maxMoveBps: MAX_MOVE, imBps: IM_BPS, mmBps: MM_BPS });
+if (AMM_BAND < 10n && process.env.ALLOW_DEAD_AMM !== "yes") throw new Error(`matcher band ${AMM_BAND} bps (maxMove ${MAX_MOVE}, IM ${IM_BPS}, MM ${MM_BPS}): the OracleAmm rejects (604) every open outside mark +- band and the conf pad alone is 4-7 bps. Set ALLOW_DEAD_AMM=yes to deploy an AMM nobody can open against.`);
+const BASE_PARAMS = { imBps: IM_BPS, mmBps: MM_BPS, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: MAX_MOVE, maxOi: 1_000_000n * POS_SCALE, exitWindow: 10n, maxStaleness: 9000n };
 const R4_SAME_KEYS = ["liqFeeBps", "tradeFeeBps", "maxOi", "exitWindow", "maxStaleness"] as const;
 const AV = R4.ammVault;
 const AMM_R4 = { baseSpreadBps: BigInt(AV.baseSpreadBps), reduceSpreadBps: BigInt(AV.reduceSpreadBps), maxSkewBps: BigInt(AV.maxSkewBps), impactBps: BigInt(AV.impactBps), confMultBps: BigInt(AV.confMultBps),
@@ -169,12 +172,12 @@ const AMM_R4 = { baseSpreadBps: BigInt(AV.baseSpreadBps), reduceSpreadBps: BigIn
 //   base 3 + crossBeta 1 + skew 1 + impact 2 + quad 0 + vol <= 3 + toxic <= 3 + fee 2, lag surcharge 25%; the conf pad cannot be
 //   reduced (the matcher requires confMultBps >= 10000): BTC / ETH Pyth conf is ~2-6 bps, so ~0-3 bps are left for mark lag
 const AMM_TIGHT = { ...AMM_R4, baseSpreadBps: 3n, reduceSpreadBps: 3n, maxSkewBps: 1n, impactBps: 2n, confMultBps: 10_000n, crossBetaBps: 1, toxicFlowMaxBps: 3, basisSurchargeBps: 2500, quadImpactBps: 0 };
-// "narrow" (default whenever maxMove < 16): the band is so small that every bp of edge is a bp of tolerated mark lag.
+// "narrow" (default whenever the matcher band is below 16 bps): the band is so small that every bp of edge is a bp of tolerated mark lag.
 //   base 2 + impact <= 1 + vol <= 1 + toxic <= 1 + fee 2 = 4 (quiet, small fill) .. 7 bps, lag surcharge 25%, no skew and
 //   no cross-market term; a reducing fill costs 2 bps (= the fee the LP pays on it). At maxMove 12 and a conf of 5 bps
 //   that leaves ~3 bps of mark lag for a buy at rest and ~5 bps for a reducing fill.
 const AMM_NARROW = { ...AMM_R4, baseSpreadBps: 2n, reduceSpreadBps: 2n, maxSkewBps: 0n, impactBps: 1n, confMultBps: 10_000n, crossBetaBps: 0, toxicFlowMaxBps: 1, basisSurchargeBps: 2500, quadImpactBps: 0 };
-const AMM_PROFILE = (process.env.AMM_PROFILE ?? (MAX_MOVE < 16n ? "narrow" : MAX_MOVE < 50n ? "tight" : "r4")).toLowerCase();
+const AMM_PROFILE = (process.env.AMM_PROFILE ?? (AMM_BAND < 16n ? "narrow" : AMM_BAND < 50n ? "tight" : "r4")).toLowerCase();
 if (!["narrow", "tight", "r4"].includes(AMM_PROFILE)) throw new Error("AMM_PROFILE must be narrow, tight or r4");
 const AMM_PARAMS = AMM_PROFILE === "narrow" ? AMM_NARROW : AMM_PROFILE === "tight" ? AMM_TIGHT : AMM_R4;
 /** worst-case inventory-increasing edge of the profile, bps (every pad at its cap, full inventory, fee on top; without the lag surcharge) */
@@ -223,11 +226,11 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   say(`funder / upgrade authority ${O.toBase58()} | keys ${KEY_DIR} | manifest ${MANI_PATH}${EXEC ? "" : " (not written in DRY)"}`);
   const need = { solRent: 0, solRentPrograms: 0, usdc: 0n };
 
-  // ------------------------------------------------------------------ 0 local build == pinned d6d9c11 ELFs
+  // ------------------------------------------------------------------ 0 local build == pinned dcf6996 ELFs
   say("\n[0 local v2 build]");
   for (const p of PROGRAMS) {
     const f = `${BUILD}/${p}.so`, st = fs.statSync(f);
-    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the d6d9c11 build (upstream MainnetFacts.lean constant)`);
+    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the dcf6996 build (upstream MainnetFacts.lean constant)`);
   }
   if (ck.fails.length) throw new Error("the local build is not the pinned v2 build");
 
@@ -255,7 +258,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   ck.ok(prob === null, `CreateMarket params pass the v2 checks: IM ${probe.imBps} MM ${probe.mmBps} liqFee ${probe.liqFeeBps} tradeFee ${probe.tradeFeeBps} maxMove ${probe.maxMoveBps} bps, minMm ${probe.minMm}, 100% of the trade fee -> the reward pot (rewardRecipient set), funding ${FUNDING_ON ? `${FUNDING.baseIntE6}/${FUNDING.deadbandE6}/${FUNDING.maxFund8hBps}/${FUNDING.decaySlots}` : "off"}${prob ? ` — ${prob}` : ""}`);
   {
     const coreCap = openSpreadCapBps("v2", probe), kMm = slotsToMoveBps(probe.mmBps, probe.maxMoveBps), k5 = slotsToMoveBps(5n * probe.maxMoveBps, probe.maxMoveBps);
-    ck.ok(AMM_WORST_EDGE < MAX_MOVE, `bands at maxMove ${MAX_MOVE}: CORE opening band min(8 x maxMove, IM - MM) = ${coreCap} bps (bilateral / limit fills, error 130 beyond); OracleAmm band = maxMove = ${MAX_MOVE} bps (604 beyond, reducing fills included — NOT widened by d6d9c11). AMM profile "${AMM_PROFILE}": quote offset = mark lag + Pyth conf + edge, edge ${AMM_REST_EDGE} bps at rest .. ${AMM_WORST_EDGE} bps worst case -> with a conf of 5 bps the AMM tolerates a mark lag of ${MAX_MOVE - 5n - AMM_REST_EDGE} bps at rest${AMM_WORST_EDGE + 5n > MAX_MOVE ? ` and NONE in its worst case (${AMM_WORST_EDGE} + 5 > ${MAX_MOVE})` : `, ${MAX_MOVE - 5n - AMM_WORST_EDGE} bps in its worst case`}`);
+    ck.ok(AMM_WORST_EDGE + 7n <= AMM_BAND, `bands at maxMove ${MAX_MOVE}: CORE opening band min(8 x maxMove, IM - MM) = ${coreCap} bps (bilateral / limit fills, error 130 beyond); OracleAmm band = ${AMM_BAND} bps (what the core hands the matcher at ${V2.commit}; 604 beyond for mode 0 / 4 fills; a taker's mode-1 close is unbanded). AMM profile "${AMM_PROFILE}": quote offset = mark lag + Pyth conf + edge, edge ${AMM_REST_EDGE} bps at rest .. ${AMM_WORST_EDGE} bps worst case -> with a conf of 5 bps opens tolerate a mark lag of ${AMM_BAND - 5n - AMM_REST_EDGE} bps at rest and ${AMM_BAND - 5n - AMM_WORST_EDGE} bps in the worst case (required: worst edge + 7 bps of conf inside the band)`);
     ck.note(`censorship / keeper windows at maxMove ${MAX_MOVE} (top mark speed ${MAX_MOVE > 1n ? MAX_MOVE >> 1n : MAX_MOVE} bps per slot): a leg AT maintenance margin (${probe.mmBps} bps of equity) needs >= ${kMm} slots (~${Math.round(Number(kMm) * 0.4)} s) of unanswered maximum adverse moves before bad debt; the program's creation rule guarantees only 5 moves (${k5} slots). The liquidator must RefreshLeg losing legs inside that window (FIREWALL_REFRESH_BPS, d6d9c11 "Change 4")`);
   }
   if (FUNDING_ON) ck.ok(marketParamsV2Problem({ ...probe, fundingCfg: packFundingCfg({ ...FUNDING, decaySlots: FUNDING.decaySlots + 1 }) }) !== null, `funding decay ${FUNDING.decaySlots} is the largest the v2 guard accepts (budget tradeFee ${probe.tradeFeeBps} x 72000 = ${probe.tradeFeeBps * 72_000n}; ${FUNDING.decaySlots + 1} is rejected)`);
@@ -283,13 +286,16 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       for (let i = 0; i < 20 && !(h = await programCodeHash(conn, kp.publicKey, V2_CODE[p].len)); i++) await sleep(1500);
       if (!h) throw new Error(`deploy of ${p} did not produce a program account`);
     }
-    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == d6d9c11 build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
-    (mani.programs ??= {})[p] = { id: kp.publicKey.toBase58(), sha256: h.sha256, len: V2_CODE[p].len };
+    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == dcf6996 build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
+    // round-5 decision: the upgrade authority is KEPT (the funder key) on every program — recorded per program, read from chain
+    (mani.programs ??= {})[p] = { id: kp.publicKey.toBase58(), sha256: h.sha256, len: V2_CODE[p].len, upgradeAuthority: h.authority };
   }
+  if (EXEC) { mani.upgradeAuthority = O.toBase58(); mani.upgradeAuthorityNote = "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address."; save(); }
+  ck.note(`TRUST: the program upgrade authority ${O.toBase58()} is KEPT on all ${PROGRAMS.length} programs (${PROGRAMS.join(", ")}) — one key that can replace program code. Check: \`solana program show <program id>\` (Authority = this key) and sha256 of the ProgramData code == the pinned ${V2.commit} hashes (MainnetFacts.lean). No other admin role exists: DEX adminless, market oracleAuth = adapter PDA, adapter cfg self-signed (no admin), insuranceAuth = module pool PDA, bufferAuth ${BUF_AUTH_MODE === "none" ? "zero" : "the funder wallet (BUFFER_AUTH=wallet!)"}, rewardRecipient = reward-module PDA, OracleAmm ctx ownerless`);
   if (ck.fails.length) throw new Error("program verification failed");
   const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module;
   const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? deriveInsPool(INSM, market)[0] : undefined;
-  Object.assign(mani, { abi: "v2", commit: V2.commit, round: 5, cluster: CLUSTER, network: DEVNET ? "devnet (v2 d6d9c11 smoke)" : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
+  Object.assign(mani, { abi: "v2", commit: V2.commit, round: 5, cluster: CLUSTER, network: DEVNET ? "devnet (v2 dcf6996 smoke)" : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
     rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
   save();
 
@@ -451,7 +457,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   // utilization split equally over the allowed markets). The two AMM targets ($PRIZE per market) are therefore ONE
   // portfolio holding 2 x PRIZE. Caps: mainnet = each market's inventory is capped at a notional of ONE target
   // (maxInvQty = PRIZE / mark, maxFillQty = maxInvQty / 7); devnet keeps the r4 caps (the smoke's quantities).
-  const capOf = (s: Sym) => (DEVNET ? AMM_CAPS[s] : { maxInvQty: (PRIZE * POS_SCALE) / mk[s].price, maxFillQty: (PRIZE * POS_SCALE) / mk[s].price / 7n });
+  const capOf = (s: Sym) => (DEVNET && process.env.AMM_CAPS !== "prize" ? AMM_CAPS[s] : { maxInvQty: (PRIZE * POS_SCALE) / mk[s].price, maxFillQty: (PRIZE * POS_SCALE) / mk[s].price / 7n });
   const lp = await portfolio("ammLp", funder, 2n * PRIZE, (k) => { mani.prizes.ammLp = k; }, mani.prizes.ammLp);
   if (!mani.ammVault?.ctx) {
     const ctxKp = Keypair.generate(), ctxRent = await rent(V2.sizes.oracleAmmCtx);

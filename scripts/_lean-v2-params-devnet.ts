@@ -27,8 +27,8 @@ import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, s
 import { pythCranker, simulate } from "./_r5-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/d6d9c11/manifest-v2-devnet.json`;
-const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-d6d9c11-devnet`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/dcf6996/manifest-v2-devnet.json`;
+const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-dcf6996-devnet`;
 const MAX_MOVE = BigInt(process.env.MAX_MOVE_BPS ?? "20"), LAG_BPS = BigInt(process.env.LAG_BPS ?? "250");
 const ONLY = (process.env.ONLY ?? "A,B,C").split(",");
 const IM = BigInt(process.env.IM_BPS ?? "2000"), MM = BigInt(process.env.MM_BPS ?? "1000");

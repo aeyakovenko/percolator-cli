@@ -1,4 +1,7 @@
-/** DEVNET ONLY. d6d9c11 "issue #20" gate: which band bounds a fill, per fill path, at a given maxMoveBps and mark-vs-feed lag.
+/** DEVNET ONLY. "issue #20" gate (written for d6d9c11, extended for dcf6996: the matcher band is the opening cap and
+ *  the taker's reduce-only close, mode 1, has no band — probed as "exit" columns: the case's counterparty portfolio,
+ *  SHORT 1,000 against the "inv" LP, buys to close with a limit price (a) from the inv LP, which reduces its long, and
+ *  (b) from the flat tight LP, which absorbs it; (c) the same without a limit price, which the core clamps): which band bounds a fill, per fill path, at a given maxMoveBps and mark-vs-feed lag.
  *
  *  For every CASE "<maxMove>:<lagBps>" (lag > 0 = the mark starts BELOW the on-chain Pyth BTC price) a Pyth-adapter
  *  market is created at feed x (1 - lag), with three OracleAmm ctxs on it:
@@ -20,7 +23,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
-  LEAN_ABI, assertDevnet, maskSecrets, manifestAbi, PORTFOLIO_SIZE, TRADE_MODE, FEED_TYPE, openSpreadCapBps,
+  LEAN_ABI, assertDevnet, maskSecrets, manifestAbi, PORTFOLIO_SIZE, TRADE_MODE, FEED_TYPE, openSpreadCapBps, matcherBandBps,
   createMarketV2, marketParamsV2Problem, initPortfolio, depositCollateral, trade, withLegRefresh, oracleAmmTradeFresh, oracleAmmInit, setPortfolioMatcher, adapterInit,
   deriveDexVault, deriveOracleAuth, parseMarket, parsePriceUpdateV2, type VaultAccounts, type MarketParamsV2,
 } from "../src/lean/index.js";
@@ -28,7 +31,7 @@ import { HOME, loadKp, makeConn, sendTx, acct, readManifest, sleep } from "./_r4
 import { pythCranker, simulate } from "./_r5-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/d6d9c11/manifest-v2-devnet.json`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/dcf6996/manifest-v2-devnet.json`;
 const TAG = process.env.TAG ?? "gate";
 const CASES = (process.env.CASES ?? "4:0,5:0,6:0,8:0,10:0,12:0,16:0,20:0").split(",").map((c) => { const [mv, lag] = c.split(":"); return { maxMove: BigInt(mv), lag: Number(lag ?? "0") }; });
 const IM = BigInt(process.env.IM_BPS ?? "2000"), MM = BigInt(process.env.MM_BPS ?? "1000");
@@ -114,8 +117,10 @@ const PROFILES = { tight: TIGHT, min: MIN, inv: TIGHT } as const;
       const M = new PublicKey(e.market);
       if (CATCHUP) await pythCranker(conn, funder, { adapter: ADP, adapterCfg: new PublicKey(e.adapterCfg), percolator: P, market: M, feedId, symbol: "BTC", shardId: mani.pythOracle.shardId, treasuryId: mani.pythOracle.treasuryId, seedTag: "v2s", log: () => undefined }).crank();
       const m = await market(M), f = await feedNow();
-      const quote = async (name: string, takerIsLong: boolean) => {
-        try { const r = await simulate(conn, O, await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: TAKER, taker: O, lpPortfolio: new PublicKey(e.ctx[name].lp), matcherProgram: AMM, matcherCtx: new PublicKey(e.ctx[name].ctx), leg: { market: M, mode: TRADE_MODE.NETTED, takerIsLong, maxQty: 500n } }));
+      const quote = async (name: string, takerIsLong: boolean, exit?: { limitPrice: bigint }) => {
+        // exit: the counterparty (short 1,000) closes 500 in mode 1 (takerIsLong false = it holds the short and buys)
+        const leg = exit ? { market: M, mode: TRADE_MODE.CLOSE, takerIsLong: false, maxQty: 500n, ...(exit.limitPrice > 0n ? { limitPrice: exit.limitPrice } : {}) } : { market: M, mode: TRADE_MODE.NETTED, takerIsLong, maxQty: 500n };
+        try { const r = await simulate(conn, O, await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: exit ? new PublicKey(e.cp ?? st.cp) : TAKER, taker: O, lpPortfolio: new PublicKey(e.ctx[name].lp), matcherProgram: AMM, matcherCtx: new PublicKey(e.ctx[name].ctx), leg: leg as any }));
           return r.ok ? "OK" : r.code !== null ? String(r.code) : r.name.slice(0, 60); } catch (err) { return `ERR ${String((err as Error).message).slice(0, 60)}`; }
       };
       const cap = openSpreadCapBps("v2", m), slip = (m.markPrice * cap) / 10_000n, CP = new PublicKey(e.cp ?? st.cp);
@@ -123,11 +128,13 @@ const PROFILES = { tight: TIGHT, min: MIN, inv: TIGHT } as const;
       const row = { round, mark: m.markPrice.toString(), feed: f.price.toString(), confBps: Number((f.conf * 1_000_000n) / f.price) / 100, lagBps: Number(((f.price - m.markPrice) * 1_000_000n) / m.markPrice) / 100,
         tightBuy: await quote("tight", true), tightSell: await quote("tight", false), minBuy: await quote("min", true), minSell: await quote("min", false),
         invReduceBuy: await quote("inv", true), invIncreaseSell: await quote("inv", false),
+        exitVsInv: await quote("inv", false, { limitPrice: f.price * 2n }), exitVsFlat: await quote("tight", false, { limitPrice: f.price * 2n }), exitNoLimit: await quote("inv", false, { limitPrice: 0n }),
+        matcherBandBps: Number(matcherBandBps("v2", m)),
         coreCapBps: Number(cap), bilateralAtCapUp: await bil(m.markPrice + slip), bilateralOverCapUp: await bil(m.markPrice + slip + 1n), bilateralAtCapDown: await bil(m.markPrice - slip), bilateralOverCapDown: await bil(m.markPrice - slip - 1n),
         feedAfter: (await feedNow()).price.toString() };
       (e.rows ??= []).push(row); save();
       if (Math.abs(row.lagBps) < 0.5) near++;
-      say(`  ${id.padEnd(7)} lag ${row.lagBps.toFixed(2).padStart(7)} bps conf ${row.confBps.toFixed(2)} | AMM band ${c.maxMove} bps: tight buy ${row.tightBuy} sell ${row.tightSell} | min buy ${row.minBuy} sell ${row.minSell} | LP-long: REDUCING buy ${row.invReduceBuy}, increasing sell ${row.invIncreaseSell} | core cap ${row.coreCapBps} bps: bilateral open at cap ${row.bilateralAtCapUp}/${row.bilateralAtCapDown}, 1 atom over ${row.bilateralOverCapUp}/${row.bilateralOverCapDown}${row.feedAfter !== row.feed ? " (feed account changed during the row)" : ""}`);
+      say(`  ${id.padEnd(7)} lag ${row.lagBps.toFixed(2).padStart(7)} bps conf ${row.confBps.toFixed(2)} | AMM band ${row.matcherBandBps} bps: tight buy ${row.tightBuy} sell ${row.tightSell} | min buy ${row.minBuy} sell ${row.minSell} | LP-long: mode-4 REDUCING buy ${row.invReduceBuy}, increasing sell ${row.invIncreaseSell} | mode-1 EXIT with a limit: vs the reducing LP ${row.exitVsInv}, vs a flat LP ${row.exitVsFlat}; without a limit ${row.exitNoLimit} | core cap ${row.coreCapBps} bps: bilateral open at cap ${row.bilateralAtCapUp}/${row.bilateralAtCapDown}, 1 atom over ${row.bilateralOverCapUp}/${row.bilateralOverCapDown}${row.feedAfter !== row.feed ? " (feed account changed during the row)" : ""}`);
     }
   }
   say("GATE done");

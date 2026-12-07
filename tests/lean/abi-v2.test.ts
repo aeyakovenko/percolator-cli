@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import * as fs from "fs";
 import { Keypair, PublicKey, type Connection, type GetProgramAccountsFilter } from "@solana/web3.js";
 import bs58 from "bs58";
-import { kScaleOf, openSpreadCapBps, slotsToMoveBps, firewallUsedBps, projectOracleK, classifyLeg, unsettledPnl, evaluatePortfolio,
+import { kScaleOf, matcherBandBps, openSpreadCapBps, slotsToMoveBps, firewallUsedBps, projectOracleK, classifyLeg, unsettledPnl, evaluatePortfolio,
   LEAN_ABI, LEAN_ABIS, abiOfSize, abiSpecForSize, manifestAbi, assertManifestAbi, fundingCfgProblem, v2FundingCfgProblem, V2_CODE,
   MAGIC, ADL_ONE, K_ZERO, SIDE, STATUS, IX, TRADE_MODE, DEX_SIZE, MARKET_SIZE, ADAPTER_CFG_SIZE, ORACLE_AMM_CTX_SIZE, ORACLE_AMM_CODE, MktOff, DexOff, AdapterOff, AmmOff, SPL_TOKEN_ACCOUNT_RENT,
   accountKind, parseDex, parseMarket, parsePortfolio, parseAdapterConfig, parseOracleAmmCtx, checkDexInvariants, oracleAmmQuote, oracleAmmRevIsE3,
@@ -58,7 +58,7 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   for (const f of ["rewardAccrued", "rewardRecipient", "fundingCfg", "premiumEwma"]) assert.equal(v2[f], r4[f] - 56, f);
   assert.deepEqual([v2.minMm, v2.rewardAccrued, v2.rewardRecipient, v2.fundingCfg, v2.premiumEwma], [296, 304, 312, 344, 352]);   // Layout.lean MktOff @ 1ec11db
   assert.equal(v2.rewardBps, undefined, "rewardBps does not exist on v2 @ 1ec11db"); assert.equal(r4.rewardBps, 352);
-  assert.equal(LEAN_ABI.v2.commit, "d6d9c11"); assert.equal(LEAN_ABI.v2.kScale, 10_000n); assert.equal(LEAN_ABI.r4.kScale, 1n); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
+  assert.equal(LEAN_ABI.v2.commit, "dcf6996"); assert.equal(LEAN_ABI.v2.kScale, 10_000n); assert.equal(LEAN_ABI.r4.kScale, 1n); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
   for (const f of ["magic", "status", "maxFrontBps", "marketId", "dex", "oracleAuth"]) assert.equal(v2[f], r4[f], f);
   // since 4fcb8ac: maxFrontBps u16 in bytes 6..7 (same place as r4), insFronted @360; no maxInsDrawBps. ba9b7d8: insuranceAuth (32 B) APPENDED @368 -> 400 B (unchanged at 1ec11db)
   assert.deepEqual([v2.maxFrontBps, v2.insFronted], [6, 360]); assert.equal(r4.insFronted, 232);
@@ -73,8 +73,8 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   assert.equal(LEAN_ABI.v2.amm.slotsBase + 8 * LEAN_ABI.v2.amm.slotStride, 1712);
   // Dex: -32 after allowFreeze (admin removed), feeVault / createFee / totalSurplus gone
   assert.equal(LEAN_ABI.v2.dex.quoteMint, DexOff.quoteMint - 32); assert.equal(LEAN_ABI.v2.dex.vaultPda, DexOff.vaultPda - 32);
-  assert.deepEqual(LEAN_ABI.v2.caps, { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: false, badDebt: "buffer", windDown: "singleLeg", openCap: "min8xImGap" });
-  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair", openCap: "maxMove" });
+  assert.deepEqual(LEAN_ABI.v2.caps, { fronting: true, frontLoss: "atResolve", insuranceLp: "authWithdraw", surplusBucket: false, mode0NeedsShortfall: true, minMmRequired: true, fundingBudget: "fullFee", feeRouting: "allToReward", deadOpError: 123, activeLegMinMargin: true, adlRounding: "floor", zeroFundingWhenOff: true, windDownOnDeficit: false, badDebt: "buffer", windDown: "singleLeg", openCap: "min8xImGap", matcherBand: "openCap" });
+  assert.deepEqual(LEAN_ABI.r4.caps, { fronting: true, frontLoss: "atBankruptcy", insuranceLp: "coreShares", surplusBucket: true, mode0NeedsShortfall: false, minMmRequired: false, fundingBudget: "nonRewardShare", feeRouting: "rewardBps", deadOpError: 102, activeLegMinMargin: false, adlRounding: "ceil", zeroFundingWhenOff: false, windDownOnDeficit: false, badDebt: "deficitLatch", windDown: "pair", openCap: "maxMove", matcherBand: "maxMove" });
   // 1ec11db: the OracleAmm ctx pins its Dex @112 (inside the old 8-slot quote region; only quote slot 0 is ever written)
   assert.equal(LEAN_ABI.v2.amm.dex, 112); assert.equal(LEAN_ABI.v2.amm.dex! + 32, LEAN_ABI.v2.amm.baseSpreadBps); assert.ok(LEAN_ABI.v2.amm.quotesBase + 16 <= LEAN_ABI.v2.amm.dex!); assert.equal((AmmOff as Record<string, number>).dex, undefined);
   assert.deepEqual(LEAN_ABI.v2.removedOps, { core: [1, 3, 15, 20], adapter: [2, 3, 4], oracleAmm: [1, 3] });
@@ -117,7 +117,7 @@ test("v2 parsers on real devnet account bytes (a603814): every field checked aga
   const m = parseMarket(B("market"));
   assert.equal(m.abi, "v2"); assert.equal(m.statusName, "Active"); assert.equal(m.deficitMode, 0); assert.equal(m.marketId, BigInt(k.marketId));
   assert.equal(m.dex.toBase58(), k.dex); assert.equal(m.oracleAuth.toBase58(), k.oracleAuth); assert.equal(m.rewardRecipient.toBase58(), k.rewAuth);
-  assert.deepEqual([m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness], [2000n, 1000n, 50n, 2n, 12n, 1_000_000n * E6, 10n, 9000n]);   // the d6d9c11 smoke deployment: round-5 margins, maxMove 12
+  assert.deepEqual([m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, m.exitWindow, m.maxStaleness], [2000n, 1000n, 50n, 2n, 5n, 1_000_000n * E6, 10n, 9000n]);   // the dcf6996 smoke deployment: the round-5 parameters
   assert.equal(m.minMm, BigInt(k.minMm)); assert.equal(m.rewardBps, 10_000n); /* synthesized: the layout has no rewardBps, 100% goes to the reward pot */ assert.equal(m.fundingCfg, BigInt(k.fundingCfg));
   assert.deepEqual(m.funding, { baseIntE6: 100, deadbandE6: 500, maxFund8hBps: 100, decaySlots: 1440 });
   assert.equal(m.insurance + m.insFronted, BigInt(k.insuranceDeposited)); assert.equal(m.rewardAccrued, BigInt(k.feeToReward));
@@ -165,7 +165,7 @@ test("v2 parsers on real devnet account bytes (a603814): every field checked aga
   const c = parseOracleAmmCtx(B("oracleAmmCtx"));
   assert.equal(c.layout, "1ec11db"); assert.equal(c.abi, "v2"); assert.equal(c.owner, null); assert.equal(c.percolatorProgram!.toBase58(), k.percolator); assert.equal(c.paused, false);
   assert.deepEqual([c.baseSpreadBps, c.reduceSpreadBps, c.maxSkewBps, c.impactBps, c.confMultBps, c.maxUtilBps, c.crossBetaBps, c.toxicFlowMaxBps, c.basisSurchargeBps, c.quadImpactBps, c.volMultBps, c.ewmaDecaySlots],
-    [2n, 2n, 0n, 1n, 10000n, 20000n, 0n, 1n, 2500n, 0n, 5000n, 150n]);                                        // the runbook's "narrow" profile (maxMove 12)
+    [3n, 3n, 1n, 2n, 10000n, 20000n, 1n, 3n, 2500n, 0n, 5000n, 150n]);                                        // the runbook's "tight" profile (band 40 bps at maxMove 5)
   assert.deepEqual(c.allowedMarkets, k.marketIds.map(BigInt));
   assert.deepEqual(c.slots.map((s) => [s.feedType, s.corrGroup, s.maxInvQty, s.maxFillQty, s.maxFeedAge, s.maxConfBps, s.tradeFeeBps]), [[1, 1, 13_700n, 2_000n, 60n, 50n, 2n], [1, 1, 492_000n, 50_000n, 60n, 50n, 2n]]);
   assert.equal(c.slots[0].feedAccount.toBase58(), k.pythFeed); assert.equal(c.slots[0].feedId.toString("hex"), k.pythFeedId);
@@ -205,7 +205,7 @@ test("conservation: v2 is V = C + I + R + F + B (no S; a603814 buffer bucket), r
 test("v2 OracleAmm ctx quotes with the 1ec11db revision whatever q.rev says: 217e27a prices, but state is persisted ONLY on an authenticated fill", () => {
   const c = parseOracleAmmCtx(B("oracleAmmCtx")), m = parseMarket(B("market"));
   const lp = { capital: 20_000_000n, totalLockedMm: 0n, legs: [] as never[] };
-  const q = { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: 1n, maxQty: 300n, markPrice: m.markPrice, maxMoveBps: m.maxMoveBps, feed: { price: m.markPrice, conf: m.markPrice / 10_000n }, slot: c.slots[0].lastQuoteSlot + 5n };
+  const q = { mode: TRADE_MODE.NETTED, takerIsLong: true, marketId: 1n, maxQty: 300n, markPrice: m.markPrice, maxMoveBps: matcherBandBps("v2", m), feed: { price: m.markPrice, conf: m.markPrice / 10_000n }, slot: c.slots[0].lastQuoteSlot + 5n };
   const v2 = oracleAmmQuote(c, lp, q), v2b = oracleAmmQuote(c, lp, { ...q, rev: "b8208ca" });
   const r4 = oracleAmmQuote({ ...c, layout: "b8208ca", abi: "r4" }, lp, { ...q, rev: "217e27a" });
   assert.deepEqual(v2b, v2);
@@ -229,7 +229,7 @@ test("v2 OracleAmm @ a603814: ctx pinned to its Dex (127), ADL haircut = isRampi
   const c = parseOracleAmmCtx(B("oracleAmmCtx")), m = parseMarket(B("market")), k = fx.known;
   assert.equal(c.dex!.toBase58(), k.dex, "ctx.dex @112 = the Dex of market 0 at InitOracleAmm");
   assert.equal(new PublicKey(B("oracleAmmCtx").subarray(112, 144)).toBase58(), k.dex);
-  const base = { marketId: 1n, maxQty: 100n, markPrice: m.markPrice, maxMoveBps: m.maxMoveBps, feed: { price: m.markPrice, conf: 0n }, slot: c.slots[0].lastQuoteSlot + 5n };
+  const base = { marketId: 1n, maxQty: 100n, markPrice: m.markPrice, maxMoveBps: matcherBandBps("v2", m), feed: { price: m.markPrice, conf: 0n }, slot: c.slots[0].lastQuoteSlot + 5n };
   const flat = { capital: 20_000_000n, totalLockedMm: 0n, legs: [] as never[] };
   const code = (f: () => unknown) => { try { f(); return 0; } catch (e) { return e instanceof OracleAmmQuoteError ? e.code : -1; } };
   // LP portfolio on another Dex -> 127 dexMismatch (only when the caller says which Dex the LP is on)
@@ -346,7 +346,7 @@ test("createMarketV2 (a603814): 5 accounts, u64s from offset 1 in the v2 field o
   // maxFrontBps 0 / omitted: byte-identical to the pre-fronting forms
   assert.ok(createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440, maxFrontBps: 0n } }).data.equals(i121.data));
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxFrontBps: 10_001n } }), /maxFrontBps must be in 0\.\.10000/);
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxInsDrawBps: 2500n } as MarketParamsV2 }), /maxInsDrawBps does not exist on v2 @ d6d9c11/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxInsDrawBps: 2500n } as MarketParamsV2 }), /maxInsDrawBps does not exist on v2 @ dcf6996/);
   // ba9b7d8: insuranceAuth @123 -> 155 B; a603814: bufferAuth @155 -> 187 B (each emitted only for a non-zero key; the slots before it are then present)
   const i155 = createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440, maxFrontBps: 10_000n, insuranceAuth: K(11) } });
   assert.equal(i155.data.length, 155); assert.ok(i155.data.subarray(123, 155).equals(K(11).toBuffer())); assert.ok(i155.data.subarray(0, 123).equals(i123.data));
@@ -359,7 +359,7 @@ test("createMarketV2 (a603814): 5 accounts, u64s from offset 1 in the v2 field o
   const m = parseMarket(B("market"));
   assert.equal(m.fundingCfg, f1440); assert.equal(m.minMm, MP.minMm); assert.equal(m.tradeFeeBps, MP.tradeFeeBps); assert.equal(m.maxFrontBps, 5_000n);   // FRT at the round-5 fronting cap
   // the 74d0e1b parameter is refused loudly instead of being dropped silently
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ d6d9c11/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ dcf6996/);
 });
 
 test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipient whenever tradeFeeBps > 0, margin ladder, v2 funding budget", () => {
@@ -401,7 +401,7 @@ test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipi
 });
 
 test("removed ops are refused per ABI (v2: core 1 / 3 / 15 / 20, adapter 2-4, OracleAmm 1 / 3 fail 123)", () => {
-  for (const op of [1, 3, 15, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(d6d9c11\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
+  for (const op of [1, 3, 15, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(dcf6996\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
   for (const op of [2, 3, 4]) assert.throws(() => assertOpOnAbi("v2", "adapter", op));
   for (const op of [1, 3]) assert.throws(() => assertOpOnAbi("v2", "oracleAmm", op));
   for (const op of [0, 2, 4, 12, 19, 21, 22, 23]) assert.doesNotThrow(() => assertOpOnAbi("v2", "core", op));
@@ -654,11 +654,11 @@ test("bounty monitor, module-pool insurance (1ec11db): the prize is OUR receipt'
 
 test("single-leg wind-down (d5d3ee7 Change 1, unchanged at a603814): op 13 closes ONE leg in WINDDOWN, any order empties the haircut pre-states in exactly (open legs) steps; op 15 is gone on v2", () => {
   assert.equal(LEAN_ABI.v2.caps.windDown, "singleLeg"); assert.equal(LEAN_ABI.r4.caps.windDown, "pair");
-  assert.deepEqual(V2_CODE.percolator, { len: 103_480, sha256: "c24f57abd006a3c07380ae446dafa7ff89a9fa3039337136a943b6bed6525a0b" });   // d6d9c11 built with lean-svm 2cf9ab1 (a603814: 128,912 B 54a6f00e…)
+  assert.deepEqual(V2_CODE.percolator, { len: 103_536, sha256: "395fdd2fce72761efe021f1badef6dfac6266c77842485c4d4584962c2df0e93" });   // dcf6996 built with lean-svm 2cf9ab1 (d6d9c11: 103,480 B c24f57ab…)
   assert.deepEqual(LEAN_ABI.v2.removedOps.core, [1, 3, 15, 20]); assert.deepEqual(LEAN_ABI.r4.removedOps.core, []);
   // builders: op 15 throws for v2 and is byte-identical for r4; op 13 is [13] + (dex, market, portfolio) writable, no signer
   const [P, D, M, A, B] = [1, 2, 3, 4, 5].map((n) => new PublicKey(Buffer.alloc(32, n)));
-  assert.throws(() => forceClosePair(P, { dex: D, market: M, longPortfolio: A, shortPortfolio: B }, "v2"), /ForceClosePair: core op 15 does not exist on the v2 ABI \(d6d9c11\): it fails 123/);
+  assert.throws(() => forceClosePair(P, { dex: D, market: M, longPortfolio: A, shortPortfolio: B }, "v2"), /ForceClosePair: core op 15 does not exist on the v2 ABI \(dcf6996\): it fails 123/);
   for (const ix of [forceClosePair(P, { dex: D, market: M, longPortfolio: A, shortPortfolio: B }), forceClosePair(P, { dex: D, market: M, longPortfolio: A, shortPortfolio: B }, "r4")]) {
     assert.deepEqual([...ix.data], [15]); assert.deepEqual(ix.keys.map((k) => [k.pubkey.toBase58(), k.isWritable, k.isSigner]), [D, M, A, B].map((k) => [k.toBase58(), true, false])); }
   const c13 = clearDeadLeg(P, { dex: D, market: M, portfolio: A });
@@ -916,9 +916,9 @@ test("a603814 flow counters WRAP at 2^64: wrapAdd64 / wrapSub64, the front ident
   assert.deepEqual([m4.cumFronted, m4.buffer, m4.insFronted], [undefined, undefined, $(3)]);
 });
 
-test("d6d9c11 devnet smoke manifest: programs == the pinned build; buffer-covered bankruptcies keep the market ACTIVE (B1 105), the wind-down pays pro rata in every order, the pre-wind-down queue jump is recorded", () => {
-  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/d6d9c11/manifest-v2-devnet-smoke.json", import.meta.url), "utf8")), sm = dev.smoke;
-  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.commit, "d6d9c11"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "1ec11db");
+test("dcf6996 devnet smoke manifest: programs == the pinned build; buffer-covered bankruptcies keep the market ACTIVE (B1 105), the wind-down pays pro rata in every order, the pre-wind-down queue jump is recorded", () => {
+  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/dcf6996/manifest-v2-devnet-smoke.json", import.meta.url), "utf8")), sm = dev.smoke;
+  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.commit, "dcf6996"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "1ec11db");
   for (const p of ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"] as const) assert.deepEqual({ len: dev.programs[p].len, sha256: dev.programs[p].sha256 }, V2_CODE[p]);
   for (const s of ["BTC", "ETH"]) { assert.equal(dev.markets[s].bufferDeposited, "5000000"); assert.equal(dev.markets[s].bufferAuthMode, "wallet"); }
   // 10: the bankruptcy ($1.04) is paid by the $2 buffer, StartWindDown with a fresh oracle is refused, the wind-down came through the stale oracle
@@ -998,4 +998,32 @@ test("d6d9c11 Change 4 (keeper): a loser is refreshed once its loss eats FIREWAL
   const e4 = [big, small].flatMap((p) => evaluatePortfolio(p, new Map([[m4.key, m4]]), SLOT));
   assert.ok(e4.every((x) => x.firewall === undefined && firewallUsedBps(x) === 0n));
   assert.equal(planTick(e4, new Map([[m4.key, m4]]), POL, SLOT).refreshes.length, 0);
+});
+
+// ------------------------------------------------------------------ dcf6996: matcher band = the opening cap, mode-1 closes unbanded
+test("dcf6996: matchers are handed min(8 x maxMove, IM - MM) (r4: maxMove); a v2 OracleAmm mode-1 close has no band, mode 0 / 4 fills keep it (604)", () => {
+  assert.equal(LEAN_ABI.v2.caps.matcherBand, "openCap"); assert.equal(LEAN_ABI.r4.caps.matcherBand, "maxMove");
+  assert.equal(matcherBandBps("v2", { maxMoveBps: 5n, imBps: 2000n, mmBps: 1000n }), 40n);
+  assert.equal(matcherBandBps("v2", { maxMoveBps: 4n, imBps: 1000n, mmBps: 500n }), 32n);       // boring_54
+  assert.equal(matcherBandBps("r4", { maxMoveBps: 100n, imBps: 1000n, mmBps: 600n }), 100n);
+  const c = parseOracleAmmCtx(B("oracleAmmCtx")), mark = 100_000_000n;
+  const code = (f: () => unknown) => { try { f(); return 0; } catch (e) { return e instanceof OracleAmmQuoteError ? e.code : -1; } };
+  const q = (mode: number, takerIsLong: boolean, feed: bigint, band = 40n) => ({ marketId: 1n, maxQty: 100n, markPrice: mark, maxMoveBps: band, feed: { price: feed, conf: 50_000n }, slot: c.slots[0].lastQuoteSlot + 5n, mode, takerIsLong });
+  const flat = { capital: 20_000_000n, totalLockedMm: 0n, legs: [] as never[] };
+  const lpLong = { capital: 20_000_000n, totalLockedMm: 1_000_000n, legs: [{ marketId: 1n, side: SIDE.LONG, rawBasis: 200n, lockedMm: 1_000_000n }] as never[] };
+  const lpShort = { capital: 20_000_000n, totalLockedMm: 1_000_000n, legs: [{ marketId: 1n, side: SIDE.SHORT, rawBasis: 200n, lockedMm: 1_000_000n }] as never[] };
+  // mark == feed, conf 5 bps: an open fits a 40 bps band (maxMove 5) and not the raw 5 bps one (d6d9c11)
+  assert.equal(code(() => oracleAmmQuote(c, flat, q(TRADE_MODE.NETTED, true, mark))), 0);
+  assert.equal(code(() => oracleAmmQuote(c, flat, q(TRADE_MODE.NETTED, true, mark, 5n))), 604);
+  // feed 5% above the mark: opens and a mode-4 reducing buy are rejected ...
+  const up = 105_000_000n, down = 95_000_000n;
+  assert.equal(code(() => oracleAmmQuote(c, flat, q(TRADE_MODE.NETTED, true, up))), 604);
+  assert.equal(code(() => oracleAmmQuote(c, lpLong, q(TRADE_MODE.NETTED, true, up))), 604);
+  // ... the taker's mode-1 close fills at the feed-side reference, far outside the band, in both directions
+  const exitBuy = oracleAmmQuote(c, lpLong, q(TRADE_MODE.CLOSE, false, up));     // a short taker buys back from the long AMM
+  assert.ok(exitBuy.execPrice > up && exitBuy.execPrice > (mark * 10_040n) / 10_000n);
+  const exitSell = oracleAmmQuote(c, lpShort, q(TRADE_MODE.CLOSE, true, down));  // a long taker sells to the short AMM
+  assert.ok(exitSell.execPrice < down && exitSell.execPrice < (mark * 9_960n) / 10_000n);
+  // inside the band the mode-1 price is the same formula as before (no clamp was active): equal to the mode-4 reducing price
+  assert.equal(oracleAmmQuote(c, lpLong, q(TRADE_MODE.CLOSE, false, mark)).execPrice, oracleAmmQuote(c, lpLong, q(TRADE_MODE.NETTED, true, mark)).execPrice);
 });

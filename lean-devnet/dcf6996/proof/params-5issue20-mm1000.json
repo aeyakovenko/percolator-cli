@@ -1,0 +1,15 @@
+{
+ "maxMoveBps": 5,
+ "A": {
+  "market": "BbCxrVv3pHMxX68nfFKbUketSEE5Rxdy6A8a9qX9MvF8",
+  "victim": "sqfppUwZXTJT5J7JUR5uAKt9pxrrxSX4LsJ2ZkmguCZ",
+  "maker": "ETX33zyWL8mARvGKS4iQs38bHoNpoCjCgQxUVagGeTdZ",
+  "opened": true
+ },
+ "signatures": {
+  "CEN.market": "2CwArwYVsii3pjiJUrNwgojxkbm9wQkkK4x9SQxFFbmGJruTQxF7EJbuc7tocw8gqeCGzvRGub8Q56BJtCUzoxLT",
+  "pfl.sqfppU": "4DcdgudRrE4A6d7NEyPq6USKcscUm9NoSbf3nUhgCSbY1CzAqbyP3Qhr5k5UJVgMo2nWRTsXbfYSUFiTezdtZctS",
+  "pfl.ETX33z": "46kDUrSGRqZkFiYqK9nsy1X3eLGkYKzieottJyzUdinD4sAb4kxdgALzbtxoHLYvkcKxduKdovn6CfFbntHHverq",
+  "CEN.open": "KmLkirAGUSbeYEtj4nougCHZxESGAwdVpQy7HU3yUxMbq9814VatzNF1e6V5BJoQTGDfx5WQTdEffFhANtTydJS"
+ }
+}
