@@ -857,6 +857,30 @@ export function planTick(
     atRisk, repayMarkets: [...repayMarkets], coolingDown: [...coolingDown].filter((k) => !repayMarkets.has(k)), legs: evals.length };
 }
 
+/**
+ * A liquidation that LANDED on `market` changed that Market (mode 0: oi, rawBasis, the opposite side's adl factor, the
+ * buffer, possibly the status), so what this tick still plans there was evaluated on a state that no longer exists.
+ * Re-evaluates the remaining liquidations that touch `market` (their own leg or a sibling refreshed by their bundle) on
+ * `markets` — the caller has re-read that Market — and keeps the ones still due, with the fresh evaluation and decision.
+ * The others are returned in `dropped` (healthy now, the market stopped, the policy says no). Order is kept. Pure.
+ */
+export function replanAfterLiquidation(
+  rest: readonly PlannedLiquidation[], market: string, markets: ReadonlyMap<string, MktState>, pfls: readonly PflState[], pol: LiquidatorPolicy, curSlot: bigint,
+): { keep: PlannedLiquidation[]; dropped: PlannedLiquidation[] } {
+  const keep: PlannedLiquidation[] = [], dropped: PlannedLiquidation[] = [];
+  for (const x of rest) {
+    const e = x.eval;
+    if (e.market !== market && !e.siblings.some((sb) => sb.market === market)) { keep.push(x); continue; }
+    const p = pfls.find((q) => q.key === e.portfolio), m = markets.get(e.market);
+    const ne = p && m ? evaluatePortfolio(p, markets, curSlot).find((v) => v.legIndex === e.legIndex && v.market === e.market) : undefined;
+    if (!ne || !m) { dropped.push({ ...x, decision: { ...x.decision, action: "skip", reason: "replanned", detail: "the leg is no longer in the snapshot" } }); continue; }
+    const decision = decideLiquidation(ne, m, pol);
+    const item = { eval: ne, decision, urgency: ne.liq.deficit + ne.liq.settle.badDebt };
+    if (decision.action === "liquidate") keep.push(item); else dropped.push(item);
+  }
+  return { keep, dropped };
+}
+
 // ---------------------------------------------------------------- mode-1 takeover: the liquidator's side, slices, unload
 // Source: percolator-lean dcf6996, Percolator/Program.lean handleLiquidate :1820-2012.
 //   :1867       rawClose = reqQty unless shortfall > 0, (freeCap == 0 && legLock == 0), reqQty == 0 or reqQty >= rawB
@@ -927,6 +951,9 @@ export interface TakeoverSlicePlan {
   qMax: bigint;
   /** smallest raw quantity that leaves the victim's remainder at maintenance margin (#107); rawBasis = only the whole leg */
   qMin: bigint;
+  /** largest PARTIAL quantity the victim's side accepts (#107): below rawBasis - 1 when the fee on a larger close would
+   *  leave a small remainder under its minMm floor; 0 = no partial quantity passes (rawBasis for a whole-leg plan) */
+  qTop: bigint;
   reason: "full" | "slice" | "not-liquidatable" | "slices-off" | "no-capital" | "deficit-too-large" | "dust" | "blocked" | "liquidator-leg";
   detail: string;
   /** the transaction on clones at the chosen quantity (at reqQty 0 when not feasible) */
@@ -953,8 +980,8 @@ export function planTakeoverSlice(victim: PflState, legIndex: number, markets: R
     const fits = credit.ok && mulDiv(credit.equity, BPS_DEN - safety, BPS_DEN) >= credit.totalIm;
     return { sim, credit, liq, fits };
   };
-  const done = (a: ReturnType<typeof attempt>, feasible: boolean, reqQty: bigint, qMax: bigint, qMin: bigint, reason: TakeoverSlicePlan["reason"], detail: string): TakeoverSlicePlan =>
-    ({ feasible, reqQty, rawClose: feasible ? a.sim.liq.rawClose : 0n, full: feasible && a.sim.liq.rawClose === rawB, qMax, qMin, reason, detail, sim: a.sim, credit: a.credit, liqAfter: a.liq });
+  const done = (a: ReturnType<typeof attempt>, feasible: boolean, reqQty: bigint, qMax: bigint, qMin: bigint, reason: TakeoverSlicePlan["reason"], detail: string, qTop: bigint = feasible && reqQty === 0n ? rawB : 0n): TakeoverSlicePlan =>
+    ({ feasible, reqQty, rawClose: feasible ? a.sim.liq.rawClose : 0n, full: feasible && a.sim.liq.rawClose === rawB, qMax, qMin, qTop, reason, detail, sim: a.sim, credit: a.credit, liqAfter: a.liq });
   const whole = attempt(0n);
   if (whole.sim.blocked) return done(whole, false, 0n, 0n, rawB, "blocked", whole.sim.blocked);
   if (!whole.sim.liq.ok) return done(whole, false, 0n, 0n, rawB, "not-liquidatable", `Liquidate mode 1 would fail: ${whole.sim.liq.err}`);
@@ -968,18 +995,31 @@ export function planTakeoverSlice(victim: PflState, legIndex: number, markets: R
   let lo = 0n, hi = rawB - 1n;
   while (lo < hi) { const mid = (lo + hi + 1n) / 2n; if (attempt(mid).fits) lo = mid; else hi = mid - 1n; }
   const qMax = lo;
-  // qMin: the smallest quantity after which the remainder is at maintenance margin again (#107; monotone up to the
-  // minMm floor of a tiny remainder, which the final simulation below catches)
-  const victimOk = (q: bigint) => { const a = attempt(q); return a.sim.liq.ok && a.sim.liq.rawClose === q; };
-  let qMin = rawB;
-  if (victimOk(rawB - 1n)) { let a = 1n, b = rawB - 1n; while (a < b) { const mid = (a + b) / 2n; if (victimOk(mid)) b = mid; else a = mid + 1n; } qMin = a; }
+  // The victim's side (#107): a partial close q passes while  postAvail(q) + posPnl >= remMm(q).  The fee grows with q
+  // and remMm falls with it only until the remainder's maintenance margin reaches the minMm floor (qPeak); from there on
+  // remMm is constant and only the fee grows. So the accepted quantities are ONE window [qMin, qTop] around qPeak, not
+  // "everything from qMin on" (issue #132.2): a slice larger than qTop fails although a smaller one passes.
+  const okMemo = new Map<bigint, boolean>();
+  const victimOk = (q: bigint) => { let r = okMemo.get(q); if (r === undefined) { const a = attempt(q); r = a.sim.liq.ok && a.sim.liq.rawClose === q; okMemo.set(q, r); } return r; };
+  const mV = markets.get(src.market)!, adlV = adlOf(mV, side);
+  const floored = (q: bigint) => marginWithFloor(mulDiv(rawB - q, adlV, ADL_ONE), mV.markPrice, mV.mmBps, mV.minMm) <= mV.minMm;
+  let qPeak = rawB - 1n;
+  if (floored(qPeak)) { let a = 1n, b = rawB - 1n; while (a < b) { const mid = (a + b) / 2n; if (floored(mid)) b = mid; else a = mid + 1n; } qPeak = a; }
+  // an accepted quantity to search from: the peak (rounding can move it by a unit), else the capital bound itself
+  const anchor = [qPeak, qPeak - 1n, qPeak + 1n, qMax].find((q) => q >= 1n && q <= rawB - 1n && victimOk(q));
+  let qMin = rawB, qTop = 0n;
+  if (anchor !== undefined) {
+    let a = 1n, b = anchor; while (a < b) { const mid = (a + b) / 2n; if (victimOk(mid)) b = mid; else a = mid + 1n; } qMin = a;
+    a = anchor; b = rawB - 1n; while (a < b) { const mid = (a + b + 1n) / 2n; if (victimOk(mid)) a = mid; else b = mid - 1n; } qTop = a;
+  }
   if (qMax === 0n) return done(whole, false, 0n, 0n, qMin, "no-capital", `the takeover portfolio cannot margin a single unit (equity ${liqPfl.capital + liqPfl.totalLockedMm} against total initial margin ${liqPfl.totalIm}; the market's minMm is the floor of any leg's initial margin)`);
-  const at = attempt(qMax);
-  if (!(at.sim.liq.ok && at.sim.liq.rawClose === qMax && at.fits))
-    return done(whole, false, 0n, qMax, qMin, "deficit-too-large", `the takeover portfolio can margin at most ${qMax} of ${rawB}, but the remainder is only back at maintenance margin from ${qMin === rawB ? "the whole leg" : qMin} on (deficit ${whole.sim.liq.deficit}): out of reach of this capital until the leg is bankrupt`);
+  const q = qMax < qTop ? qMax : qTop;
+  const at = attempt(q > 0n ? q : qMax);
+  if (!(q >= qMin && at.sim.liq.ok && at.sim.liq.rawClose === q && at.fits))
+    return done(whole, false, 0n, qMax, qMin, "deficit-too-large", `the takeover portfolio can margin at most ${qMax} of ${rawB}, but the remainder is only back at maintenance margin from ${qMin === rawB ? "the whole leg" : qMin} on (deficit ${whole.sim.liq.deficit}): out of reach of this capital until the leg is bankrupt`, qTop);
   if (opts.minNotional !== undefined && at.sim.liq.notional < opts.minNotional)
-    return done(whole, false, 0n, qMax, qMin, "dust", `the largest slice (${qMax}, notional ${at.sim.liq.notional}) is below the minimum ${opts.minNotional}`);
-  return done(at, true, qMax, qMax, qMin, "slice", `slice ${qMax} of ${rawB} (smallest that restores the victim: ${qMin}); total initial margin ${at.credit.totalIm} <= equity ${at.credit.equity} (safety ${safety} bps)`);
+    return done(whole, false, 0n, qMax, qMin, "dust", `the largest slice (${q}, notional ${at.sim.liq.notional}) is below the minimum ${opts.minNotional}`, qTop);
+  return done(at, true, q, qMax, qMin, "slice", `slice ${q} of ${rawB} (the victim's remainder is at maintenance margin for ${qMin}..${qTop}${q < qMax ? `; the capital would margin ${qMax}, but past ${qTop} the fee on the larger close leaves the small remainder below its minMm floor` : ""}); total initial margin ${at.credit.totalIm} <= equity ${at.credit.equity} (safety ${safety} bps)`, qTop);
 }
 
 export interface UnloadFill {
@@ -998,22 +1038,57 @@ export interface UnloadPlan {
   left: bigint;
   /** why something is left ("" when nothing is) */
   note: string;
+  /** which of the AMM's two limits on inventory-increasing fills is the smaller one here: its per-market inventory cap
+   *  (maxInvQty, 602) or its per-market share of the LP's equity (maxUtilBps, 603); "" when nothing was limited */
+  cappedBy: "" | "inventory" | "utilisation";
+  /** the largest inventory (matcher units = rawBasis) the AMM may hold on this market under both limits */
+  invLimit: bigint;
+}
+/** The OracleAmm's utilisation limit on one market as an inventory (OracleAmmMatcher.lean :954-960 @ dcf6996): an
+ *  inventory-increasing fill needs  ceil(postInv x max(mark, feed) / 1e6) <= floor(floor(equity x maxUtilBps / 1e4) / n),
+ *  which is  postInv <= floor(that x 1e6 / max(mark, feed)).  null = the ctx has no utilisation limit (maxUtilBps 0). */
+export function ammUtilMaxInv(u: { lpEquity: bigint; maxUtilBps: bigint; allowedCount: number | bigint; refPrice: bigint }): bigint | null {
+  if (u.maxUtilBps <= 0n) return null;
+  const n = BigInt(u.allowedCount);
+  if (n <= 0n || u.refPrice <= 0n) return 0n;
+  return mulDiv(mulDiv(u.lpEquity, u.maxUtilBps, BPS_DEN) / n, POS_SCALE, u.refPrice);
+}
+/** What a mode-1 (reduce-only) trade can close of a leg, in effective units: sideCapAndRedU64 :1432-1437 — the leg's
+ *  share of the side's open interest, floor(rawBasis x oi / rawBasisSide) (= rawBasis while the side has no ADL
+ *  haircut). Closing exactly this much flattens the leg. legEffQty goes through the stored adl factor instead and can be
+ *  one unit lower on a haircut side. */
+export function legClosableQty(m: Pick<MktState, "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort">, l: Pick<LegState, "side" | "rawBasis">): bigint {
+  if (l.side === SIDE.FLAT || l.rawBasis === 0n) return 0n;
+  const oi = l.side === SIDE.LONG ? m.oiLong : m.oiShort, rawSide = l.side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort;
+  if (rawSide === 0n) return 0n;
+  return min(oi === rawSide ? l.rawBasis : mulDiv(l.rawBasis, oi, rawSide), oi);
 }
 /**
  * Fills that hand a taken-over position to an OracleAmm LP, in sending order. Pure; quantities are EFFECTIVE units.
  *   1. while the LP holds inventory on the OTHER side (we are short, it is long): mode-1 closes of at most maxFillQty,
  *      up to that inventory — the unbanded path of dcf6996 (the core answers 125 / 121 against a flat / same-side LP);
- *   2. the rest as mode-4 fills of at most maxFillQty until the LP's inventory on OUR side reaches maxInvQty. These are
- *      banded: the matcher rejects them (604) while |feed - mark| + conf + edge exceeds min(8 x maxMove, IM - MM).
+ *   2. the rest as mode-4 fills of at most maxFillQty until the LP's inventory on OUR side reaches the smaller of
+ *      maxInvQty (602) and — when `util` is given — the ctx's utilisation limit (603, ammUtilMaxInv): the matcher does
+ *      not clamp an oversized fill, it rejects it, so the fill is cut to the room here. These fills are banded: the
+ *      matcher rejects them (604) while |feed - mark| + conf + edge exceeds min(8 x maxMove, IM - MM).
  * No fill is larger than what we hold (a mode-4 fill beyond it would flip the position).
+ * `lpQty` is what a mode-1 trade can close of the LP's leg (legClosableQty); `lpRawQty` (default lpQty) is the leg's
+ * rawBasis, which is what the matcher counts as its inventory — the two differ on a side with an ADL haircut.
  */
 export function planUnload(a: {
   side: number; qty: bigint; lpSide: number; lpQty: bigint; maxFillQty: bigint; maxInvQty: bigint; markPrice: bigint;
   /** limit = mark +- this (bps) */
   slippageBps: bigint; maxFills: number;
+  lpRawQty?: bigint;
+  /** the ctx's utilisation limit: the LP's equity (capital + totalLockedMm after its legs are settled), the ctx's
+   *  maxUtilBps and allowedCount, and max(mark, feed price). Omitted = only maxInvQty limits (as before). */
+  util?: { lpEquity: bigint; maxUtilBps: bigint; allowedCount: number | bigint; refPrice: bigint };
 }): UnloadPlan {
   const fills: UnloadFill[] = [];
-  if (a.side === SIDE.FLAT || a.qty <= 0n) return { fills, left: 0n, note: "" };
+  const utilInv = a.util ? ammUtilMaxInv(a.util) : null;
+  const invLimit = utilInv !== null && utilInv < a.maxInvQty ? utilInv : a.maxInvQty;
+  const byUtil = utilInv !== null && utilInv < a.maxInvQty;
+  if (a.side === SIDE.FLAT || a.qty <= 0n) return { fills, left: 0n, note: "", cappedBy: "", invLimit };
   const weAreLong = a.side === SIDE.LONG;
   const d = mulDiv(a.markPrice, a.slippageBps, BPS_DEN);
   const limitPrice = weAreLong ? max(1n, a.markPrice - d) : a.markPrice + d;     // we sell when long, buy when short
@@ -1027,15 +1102,18 @@ export function planUnload(a: {
     left -= q; reducible -= q;
   }
   // after the reducing part the LP is flat (or it was flat / on our side from the start): it now takes OUR side
-  let room = reducible > 0n ? 0n : a.maxInvQty - (!opposite && a.lpSide === a.side ? a.lpQty : 0n);
+  let room = reducible > 0n ? 0n : invLimit - (!opposite && a.lpSide === a.side ? a.lpRawQty ?? a.lpQty : 0n);
   if (room < 0n) room = 0n;
   while (left > 0n && room > 0n && fills.length < a.maxFills) {
     const q = min(min(left, room), cap);
     fills.push({ mode: 4, qty: q, takerIsLong: !weAreLong, limitPrice });
     left -= q; room -= q;
   }
-  const note = left === 0n ? "" : fills.length >= a.maxFills ? `${left} left for the next tick (at most ${a.maxFills} fills per tick)` : `${left} cannot be unloaded: the AMM's inventory cap (${a.maxInvQty}) is reached`;
-  return { fills, left, note };
+  const perTick = left > 0n && fills.length >= a.maxFills;
+  const note = left === 0n ? "" : perTick ? `${left} left for the next tick (at most ${a.maxFills} fills per tick)`
+    : byUtil ? `${left} cannot be unloaded: the AMM's utilisation limit is reached (inventory at most ${invLimit} = ${a.util!.maxUtilBps} bps of the LP's equity ${a.util!.lpEquity} over ${a.util!.allowedCount} market(s) at ${a.util!.refPrice}; its inventory cap is ${a.maxInvQty})`
+    : `${left} cannot be unloaded: the AMM's inventory cap (${a.maxInvQty}) is reached`;
+  return { fills, left, note, cappedBy: left === 0n || perTick ? "" : byUtil ? "utilisation" : "inventory", invLimit };
 }
 
 /**

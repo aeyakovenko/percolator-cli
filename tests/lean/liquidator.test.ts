@@ -626,3 +626,166 @@ test("unload plan: mode 1 against opposite AMM inventory first, mode 4 up to the
   assert.equal(planUnload({ ...base, side: SIDE.SHORT, qty: 100n, lpSide: SIDE.LONG, lpQty: 9_999n }).fills.reduce((a, f) => a + f.qty, 0n), 100n);
   assert.equal(planUnload({ ...base, side: SIDE.FLAT, qty: 100n, lpSide: SIDE.FLAT, lpQty: 0n }).fills.length, 0);
 });
+
+// ---------------------------------------------------------------- issue #132 (pre-launch audit of round 5)
+import { ammUtilMaxInv, legClosableQty, replanAfterLiquidation } from "../../src/lean/liquidator.js";
+import { BPS_DEN, POS_SCALE } from "../../src/lean/constants.js";
+
+/** The largest partial quantity both sides of a Liquidate mode 1 accept, by trying every one (the planner's oracle). */
+function bruteSlice(v: PflState, m: MktState, liq: PflState, safetyBps: bigint): bigint {
+  const rawB = v.legs[0].rawBasis;
+  for (let q = rawB - 1n; q >= 1n; q--) {
+    const sim = simLiquidationBundle(v, 0, mapOf(m), SLOT, 1, q);
+    if (!(sim.liq.ok && sim.liq.rawClose === q)) continue;
+    const lq = clonePfl(liq), mk = sim.markets.get(m.key)!;
+    const c = simTakeoverCredit(mk, lq, v.legs[0].side, q, SLOT, new Map([[m.key, mk]]));
+    if (c.ok && (c.equity * (BPS_DEN - safetyBps)) / BPS_DEN >= c.totalIm) return q;
+  }
+  return 0n;
+}
+/** A victim whose only leg has `raw` units and exactly `avail` behind it (all of it locked, no free capital). */
+const thinVictim = (m: MktState, raw: bigint, avail: bigint) => { const l = leg(m, SIDE.SHORT, raw); l.lockedMm = avail; return pfl(avail, [l]); };
+
+test("#132.2 slice window: the minMm floor makes the victim's side a WINDOW [qMin, qTop], not 'from qMin on' — the issue's $11 leg", () => {
+  // round-5 margins, minMm $1: a short of $11.00 notional (MM $1.10) with $1.04 behind it, takeover equity $2.10
+  const m = r5mkt(), raw = 110_000n, v = thinVictim(m, raw, $(1.04));
+  const at = (q: bigint) => simLiquidationBundle(v, 0, mapOf(m), SLOT, 1, q).liq;
+  assert.deepEqual([at(0n).liquidatable, at(0n).deficit, at(0n).settle.shortfall], [true, $(0.06), 0n]);
+  // 50% passes: fee $0.0275 (the deficit is above maxFee), $1.0125 left >= the $1.00 floor of the $5.50 remainder
+  assert.deepEqual([at(55_000n).ok, at(55_000n).liqFee], [true, 27_500n]);
+  // but the two quantities the planner used to look at both fail #107: the fee on the larger close eats the floor
+  assert.deepEqual([at(raw - 1n).ok, at(raw - 1n).err], [false, "invalidParams"]);
+  const p = planTakeoverSlice(v, 0, mapOf(m), liqPf(2.1), SLOT, SL);
+  assert.equal(at(p.qMax).ok, false, "the capital bound itself is past the window");
+  assert.ok(p.qMax > 100_000n && p.qMax < 105_000n, `qMax ${p.qMax} is about 95%`);
+  assert.deepEqual([p.feasible, p.reason, p.full], [true, "slice", false]);
+  assert.equal(p.reqQty, p.qTop); assert.ok(p.qTop < p.qMax && p.qMin <= 55_000n && p.qTop >= 55_000n, `window ${p.qMin}..${p.qTop}`);
+  // the window is exact: its ends pass, one unit outside fails; the chosen quantity is the largest that passes both sides
+  assert.deepEqual([at(p.qMin).ok, at(p.qTop).ok, at(p.qTop + 1n).ok, p.qMin > 1n ? at(p.qMin - 1n).ok : false], [true, true, false, false]);
+  assert.equal(p.reqQty, bruteSlice(v, m, liqPf(2.1), 100n));
+  assert.match(p.detail, /minMm floor/);
+  // $40.00 closed of... the remainder after the planned slice is healthy and the takeover portfolio holds initial margin
+  assert.equal(p.sim.liq.ok, true); assert.ok(p.credit.equity >= p.credit.totalIm);
+  // capital that ends INSIDE the window: the slice is the capital bound, as before
+  const mid = planTakeoverSlice(v, 0, mapOf(m), liqPf(1.05), SLOT, SL);
+  assert.deepEqual([mid.feasible, mid.reqQty, mid.qTop, mid.qMin], [true, mid.qMax, p.qTop, p.qMin]); assert.ok(mid.qMax < p.qTop);
+});
+
+test("#132.2 slice window: the planner's quantity == the largest quantity that passes both sides, tried one by one (small legs around the floor)", () => {
+  // mark $10,000: 1,100 units = $11.00, 2,500 units = $25.00 — every partial quantity is tried
+  let slices = 0, belowCapital = 0, refused = 0;
+  for (const [raw, avail] of [[1_100n, 1.04], [1_100n, 1.09], [1_100n, 1.0], [1_100n, 0.9], [2_500n, 2.3], [2_500n, 1.6], [2_500n, 1.02], [900n, 0.89], [4_000n, 3.7], [1_050n, 1.02], [1_200n, 1.05], [1_300n, 1.06], [1_150n, 1.03]] as [bigint, number][]) {
+    for (const cap of [0.6, 1.2, 2.1, 3.5, 4.6, 7.5]) {
+      const m = r5mkt({ markPrice: 10_000n * E6 }), v = thinVictim(m, raw, $(avail)), lq = liqPf(cap);
+      const p = planTakeoverSlice(v, 0, mapOf(m), lq, SLOT, SL);
+      if (p.reason === "full" || p.reason === "not-liquidatable") continue;
+      const best = bruteSlice(v, m, lq, 100n);
+      assert.equal(p.feasible ? p.reqQty : 0n, best, `raw ${raw} avail ${avail} capital ${cap}: planner ${p.reason} ${p.reqQty} (window ${p.qMin}..${p.qTop}, qMax ${p.qMax}) vs ${best}`);
+      if (p.feasible) { slices++; if (p.reqQty < p.qMax) belowCapital++; } else refused++;
+    }
+  }
+  assert.ok(slices >= 5 && belowCapital >= 2 && refused >= 2, `slices ${slices}, of them below the capital bound ${belowCapital}, refused ${refused}`);
+});
+
+test("#132.2 slice window: at the round-5 prize scale nothing changes (the floor is far away: qTop = rawBasis - 1, the slice is the capital bound)", () => {
+  const m = r5mkt(), v = r5victim(m);
+  r5move(m, 3650);
+  for (const usd of [38, 80, 278]) {
+    const p = planTakeoverSlice(v, 0, mapOf(m), liqPf(usd), SLOT, SL);
+    assert.deepEqual([p.feasible, p.reason, p.reqQty, p.qTop], [true, "slice", p.qMax, R5_QTY - 1n], `$${usd}`);
+    assert.doesNotMatch(p.detail, /minMm floor/);
+  }
+});
+
+test("#132.1 unload: the AMM's utilisation limit (603) as an inventory — exact against the on-chain inequality", () => {
+  // OracleAmmMatcher.lean :954-960: ceil(postInv * ref / 1e6) <= floor(floor(equity * maxUtil / 1e4) / n)
+  const onChainOk = (postInv: bigint, eq: bigint, util: bigint, n: bigint, ref: bigint) => (postInv * ref + POS_SCALE - 1n) / POS_SCALE <= ((eq * util) / BPS_DEN) / n;
+  for (const eq of [$(694.2), $(1388.4), $(623.48), 1n, 0n, 999_999n])
+    for (const util of [1n, 5_000n, 10_000n, 20_000n])
+      for (const n of [1n, 2n, 3n])
+        for (const ref of [47_400n * E6, 136n * E6, 99_999_999n, 1n]) {
+          const lim = ammUtilMaxInv({ lpEquity: eq, maxUtilBps: util, allowedCount: n, refPrice: ref })!;
+          assert.equal(onChainOk(lim, eq, util, n, ref), true, `at the limit ${lim}: eq ${eq} util ${util} n ${n} ref ${ref}`);
+          assert.equal(onChainOk(lim + 1n, eq, util, n, ref), false, `one past the limit ${lim}`);
+        }
+  assert.equal(ammUtilMaxInv({ lpEquity: $(694.2), maxUtilBps: 0n, allowedCount: 2, refPrice: E6 }), null);   // 0 = the ctx has no limit
+});
+
+test("#132.1 unload: the mode-4 fills are cut to the utilisation limit when it is below maxInvQty (no 603), and the limit is named", () => {
+  // the devnet finding: LP $694.20 shared by 2 markets at 100% -> $347.10 per market = 7,322 units at $47,400; maxInvQty 14,642
+  const mark = 47_400n * E6;
+  const base = { markPrice: mark, slippageBps: 100n, maxFills: 8, maxFillQty: 2_091n, maxInvQty: 14_642n, side: SIDE.SHORT };
+  const util = { lpEquity: $(694.2), maxUtilBps: 10_000n, allowedCount: 2, refPrice: mark };
+  const lim = ammUtilMaxInv(util)!;
+  assert.equal(lim, 7_322n);
+  // without the limit (the old plan): 2,091 + 809 against an AMM short 6,000 — the second fill ends at 8,900 > 7,322: 603
+  const old = planUnload({ ...base, qty: 2_900n, lpSide: SIDE.SHORT, lpQty: 6_000n });
+  assert.deepEqual([old.fills.map((f) => f.qty), old.cappedBy, old.invLimit], [[2_091n, 809n], "", 14_642n]);
+  // with it: ONE fill of the room that is left (1,322), the rest reported against the utilisation limit
+  let u = planUnload({ ...base, qty: 2_900n, lpSide: SIDE.SHORT, lpQty: 6_000n, util });
+  assert.deepEqual([u.fills.map((f) => [f.mode, f.qty]), u.left, u.cappedBy, u.invLimit], [[[4, 1_322n]], 1_578n, "utilisation", 7_322n]);
+  assert.match(u.note, /utilisation limit is reached \(inventory at most 7322 = 10000 bps of the LP's equity 694200000 over 2 market/);
+  // the feed above the mark is the price the matcher uses: less room
+  assert.equal(planUnload({ ...base, qty: 2_900n, lpSide: SIDE.SHORT, lpQty: 6_000n, util: { ...util, refPrice: mark + mark / 100n } }).fills[0].qty, 1_250n);
+  // a flat AMM: fills up to the limit, never past it, every one <= maxFillQty
+  u = planUnload({ ...base, qty: 9_000n, lpSide: SIDE.FLAT, lpQty: 0n, util });
+  assert.deepEqual([u.fills.map((f) => f.qty), u.left], [[2_091n, 2_091n, 2_091n, 1_049n], 1_678n]);
+  // at the limit already: nothing is sent (and nothing would be accepted)
+  u = planUnload({ ...base, qty: 500n, lpSide: SIDE.SHORT, lpQty: 7_322n, util });
+  assert.deepEqual([u.fills.length, u.left, u.cappedBy], [0, 500n, "utilisation"]);
+  // the limit is above the inventory cap (a rich LP): the cap binds and is named as before
+  u = planUnload({ ...base, qty: 5_000n, lpSide: SIDE.SHORT, lpQty: 14_000n, util: { ...util, lpEquity: $(5_000) } });
+  assert.deepEqual([u.fills.map((f) => f.qty), u.cappedBy, u.invLimit], [[642n], "inventory", 14_642n]); assert.match(u.note, /inventory cap \(14642\) is reached/);
+  // reducing fills (mode 1) are not limited by either: the AMM is long 3,000 and far over the utilisation limit of a poor LP
+  u = planUnload({ ...base, qty: 2_500n, lpSide: SIDE.LONG, lpQty: 3_000n, util: { ...util, lpEquity: $(1) } });
+  assert.deepEqual([u.fills.map((f) => [f.mode, f.qty]), u.left], [[[1, 2_091n], [1, 409n]], 0n]);
+  // maxUtilBps 0 (no limit in the ctx) == no `util` at all
+  assert.deepEqual(planUnload({ ...base, qty: 2_900n, lpSide: SIDE.SHORT, lpQty: 6_000n, util: { ...util, maxUtilBps: 0n } }).fills, old.fills);
+});
+
+test("#132.1 unload on a haircut side: the matcher's inventory is the LP leg's rawBasis, a mode-1 close can take floor(rawBasis x oi / rawSide)", () => {
+  // the short side lost 30% of its open interest to an ADL: the LP's short leg of raw 10,000 is 7,000 effective
+  const m = r5mkt({ oiShort: 7_000_001n, rawBasisShort: 10_000_000n, adlShort: deriveAdl(7_000_001n, 10_000_000n) });
+  const lpLeg = { side: SIDE.SHORT, rawBasis: 10_000n };
+  const eff = (lpLeg.rawBasis * m.adlShort) / ADL_ONE, closable = legClosableQty(m, lpLeg);
+  assert.deepEqual([eff, closable], [7_000n, 7_000n]);
+  // one unit apart when the adl factor's own floor bites (the case the issue names): the only short leg of a side at 2/3
+  const third = r5mkt({ oiShort: 2_000_000n, rawBasisShort: 3_000_000n, adlShort: deriveAdl(2_000_000n, 3_000_000n) }), big = { side: SIDE.SHORT, rawBasis: 3_000_000n };
+  assert.deepEqual([(big.rawBasis * third.adlShort) / ADL_ONE, legClosableQty(third, big)], [1_999_999n, 2_000_000n]);
+  assert.equal(legClosableQty(r5mkt(), { side: SIDE.LONG, rawBasis: 123n }), 123n);        // no haircut: the leg itself
+  assert.equal(legClosableQty(m, { side: SIDE.FLAT, rawBasis: 0n }), 0n);
+  const base = { markPrice: 100n * E6, slippageBps: 100n, maxFills: 8, maxFillQty: 5_000n, maxInvQty: 12_000n };
+  // we are SHORT like the LP: the room is maxInvQty - rawBasis = 2,000, not maxInvQty - effective = 5,000 (602)
+  assert.deepEqual(planUnload({ ...base, side: SIDE.SHORT, qty: 4_000n, lpSide: SIDE.SHORT, lpQty: closable, lpRawQty: lpLeg.rawBasis }).fills.map((f) => f.qty), [2_000n]);
+  assert.deepEqual(planUnload({ ...base, side: SIDE.SHORT, qty: 4_000n, lpSide: SIDE.SHORT, lpQty: eff }).fills.map((f) => f.qty), [4_000n]);   // what the keeper sent before
+  // we are LONG against it: mode-1 closes up to the closable quantity (that flattens the LP), only then mode 4
+  const u = planUnload({ ...base, side: SIDE.LONG, qty: 9_000n, lpSide: SIDE.SHORT, lpQty: closable, lpRawQty: lpLeg.rawBasis });
+  assert.deepEqual(u.fills.map((f) => [f.mode, f.qty]), [[1, 5_000n], [1, 2_000n], [4, 2_000n]]);
+});
+
+test("#132.4 a mode-0 liquidation that landed changes the market: what the tick still plans there is re-evaluated on the re-read Market", () => {
+  const m = r5mkt(), other = r5mkt({ marketId: 2n });
+  const a = r5victim(m), b = r5victim(other);
+  r5move(m, 3650); r5move(other, 3650);
+  const evals = [...evaluatePortfolio(a, mapOf(m, other), SLOT), ...evaluatePortfolio(b, mapOf(m, other), SLOT)];
+  const POL = { ...DEFAULT_LIQUIDATOR_POLICY, exclude: new Set<string>(), takeover: true };
+  const plan = planTick(evals, mapOf(m, other), POL, SLOT);
+  assert.equal(plan.liquidations.length, 2);
+  const onM = plan.liquidations.find((x) => x.eval.market === m.key)!, onOther = plan.liquidations.find((x) => x.eval.market === other.key)!;
+  // the bankruptcy that landed halved the short side's open interest on m (ADL): the same leg is now half the size
+  const m2 = cloneMkt(m); m2.oiShort /= 2n; m2.oiLong /= 2n; m2.adlShort = deriveAdl(m2.oiShort, m2.rawBasisShort);
+  let r = replanAfterLiquidation(plan.liquidations, m.key, mapOf(m2, other), [a, b], POL, SLOT);
+  assert.equal(r.keep.find((x) => x.eval.market === other.key), onOther, "a liquidation on another market is not touched");
+  const re = [...r.keep, ...r.dropped].find((x) => x.eval.market === m.key)!;
+  assert.notEqual(re, onM); assert.ok(re.eval.notional < onM.eval.notional, `notional ${onM.eval.notional} -> ${re.eval.notional}`);
+  assert.equal(re.eval.liq.mm < onM.eval.liq.mm, true);
+  // the liquidation emptied the buffer: the market is in WINDDOWN, nothing can be liquidated there any more
+  const m3 = cloneMkt(m); m3.status = STATUS.WINDDOWN;
+  r = replanAfterLiquidation(plan.liquidations, m.key, mapOf(m3, other), [a, b], POL, SLOT);
+  assert.deepEqual([r.keep.length, r.dropped.length, r.dropped[0].eval.market, r.dropped[0].decision.action === "liquidate"], [1, 1, m.key, false]);
+  // unchanged market: the same decision again; a portfolio that left the snapshot is dropped
+  r = replanAfterLiquidation(plan.liquidations, m.key, mapOf(m, other), [a, b], POL, SLOT);
+  assert.deepEqual([r.keep.length, r.dropped.length], [2, 0]);
+  r = replanAfterLiquidation(plan.liquidations, m.key, mapOf(m, other), [b], POL, SLOT);
+  assert.deepEqual([r.keep.length, r.dropped.map((x) => x.decision.reason)], [1, ["replanned"]]);
+});

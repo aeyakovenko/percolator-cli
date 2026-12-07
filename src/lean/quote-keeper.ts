@@ -184,6 +184,9 @@ export class QuoteKeeper {
   private budgetOff = false;
   private feedAgeStop = false;
   private lastFeedAgeS: number | null = null;
+  /** publish time of the price account at its last successful read (null = no account yet; undefined = never read) */
+  private lastFeedPubS: bigint | null | undefined = undefined;
+  private feedAgeBadLogged = false;
 
   constructor(o: QuoteKeeperOptions) {
     this.o = o;
@@ -197,11 +200,23 @@ export class QuoteKeeper {
   }
 
   /** current health code and the worst one seen since start */
-  health(): { code: HealthCode; worst: HealthCode; unavailableSec: number } {
+  health(): { code: HealthCode; worst: HealthCode; unavailableSec: number; feedAgeS?: number | null; feedAgeStop?: boolean } {
     const blind = this.now() - this.lastReadOkMs > this.cfg.blindMs;
+    // FEED-AGE trigger on (round-5 Pyth mode): the mark can be fresh while the price account the OracleAmm reads is
+    // not — the pushes fail, or the spend budget is empty. The age is taken NOW from the last publish time that was
+    // read, so it keeps growing when the reads themselves stop. Degraded (1), never better than the mark's own code.
+    let feed: { feedAgeS: number | null; feedAgeStop: boolean } | null = null, feedBad = false;
+    if (this.cfg.feedMaxAgeS > 0 && this.lastFeedPubS !== undefined) {
+      const ageS = this.lastFeedPubS === null ? Infinity : this.now() / 1000 - Number(this.lastFeedPubS);
+      feedBad = this.feedAgeStop || ageS > this.cfg.feedMaxAgeS;
+      feed = { feedAgeS: Number.isFinite(ageS) ? Math.round(ageS) : null, feedAgeStop: this.feedAgeStop };
+      if (feedBad && !this.feedAgeBadLogged) { this.feedAgeBadLogged = true; if (this.worstHealth < 1) this.worstHealth = 1; this.log(`ALARM the Pyth price account is ${feed.feedAgeS === null ? "missing" : `${feed.feedAgeS}s old`} (FEED_MAX_AGE_S ${this.cfg.feedMaxAgeS})${this.feedAgeStop ? " and the spend budget is used up" : ""}: health degraded — the OracleAmm rejects every fill (300) once the account is older than its maxFeedAge`); }
+      if (!feedBad && this.feedAgeBadLogged) { this.feedAgeBadLogged = false; this.log(`the Pyth price account is fresh again (${feed.feedAgeS}s)`); }
+    }
     if (blind && !this.blindLogged) { this.blindLogged = true; this.worstHealth = 3; this.log(`ALARM BLIND: no successful Market read for ${Math.round((this.now() - this.lastReadOkMs) / 1000)}s (RPC down?) — the oracle may be going stale unseen`); }
     if (!blind && this.blindLogged) { this.blindLogged = false; this.log("market reads are working again"); }
-    return { code: blind ? 3 : this.healthCode, worst: this.worstHealth, unavailableSec: Math.round(this.stats.unavailableMs / 1000) };
+    const base: HealthCode = blind ? 3 : this.healthCode;
+    return { code: feedBad && base < 1 ? 1 : base, worst: this.worstHealth, unavailableSec: Math.round(this.stats.unavailableMs / 1000), ...(feed ?? {}) };
   }
 
   private bump(rec: Record<string, number>, k: string) { rec[k] = (rec[k] ?? 0) + 1; }
@@ -406,6 +421,7 @@ export class QuoteKeeper {
       let pub: bigint | null | undefined;
       try { pub = await withTimeout(hook.feedPublishTime(), this.cfg.rpcTimeoutMs, "price account read"); } catch { pub = undefined; }
       if (pub !== undefined) {
+        this.lastFeedPubS = pub;
         const fa = feedAgeDue({ publishTimeS: pub, nowMs: this.now(), maxAgeS: this.cfg.feedMaxAgeS, leadS: this.cfg.feedAgeLeadS, budgetStop: !!gov.hardStop });
         if (Number.isFinite(fa.ageS)) { this.lastFeedAgeS = fa.ageS; if (fa.ageS > (s.maxFeedAgeS ?? 0)) s.maxFeedAgeS = fa.ageS; }
         ageDue = fa.due;

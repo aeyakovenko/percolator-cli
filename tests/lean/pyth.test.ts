@@ -524,6 +524,8 @@ test("QuoteKeeper feed-age trigger: a flat market still posts once the price acc
   // 20 s: the age push — a FORCED post although the price has not moved and the gap is 0
   let r = await step(1);
   assert.deepEqual([r.kind, r.reason, calls.length, calls[0].forcePost], ["push", "feed-age", 1, true]);
+  // #132.3: health carries the price account's age; inside FEED_MAX_AGE_S it is not degraded
+  assert.deepEqual([k.health().code, k.health().feedAgeS, k.health().feedAgeStop], [0, 20, false]);   // as read before the post
   assert.ok(lines.some((l) => /reason feed-age/.test(l)) && lines.some((l) => /via adapter: posted Pyth update \+ crank/.test(l)));
   // it repeats every 20 s and is neither counted by the hourly brake (1 / h here) nor held by the minimum interval (10 min)
   for (let i = 0; i < 5; i++) { for (const s of [10, 9]) assert.equal((await step(s)).kind, "skip"); r = await step(1); assert.equal(r.reason, "feed-age"); }
@@ -542,17 +544,26 @@ test("QuoteKeeper feed-age trigger: a flat market still posts once the price acc
   await step(25); await step(25);
   assert.equal(calls.length, 8);
   assert.equal(lines.filter((l) => /ALARM BUDGET: the Pyth price account is \d+s old \(limit 30s\) but the spend budget is used up: NOT posting/.test(l)).length, 1);
+  // #132.3: the mark is fresh (code would be 0) but the AMM's price account is not being posted: degraded, said once
+  assert.deepEqual([k.health().code, k.health().feedAgeStop, (k.health().feedAgeS ?? 0) > 30], [1, true, true]);
+  assert.equal(k.health().worst, 1);
+  assert.equal(lines.filter((l) => /ALARM the Pyth price account is \d+s old \(FEED_MAX_AGE_S 30\) and the spend budget is used up: health degraded/.test(l)).length, 1);
   w.hardStop = false; w.exhausted = false;
   r = await step(1);
   assert.equal(r.reason, "feed-age"); assert.ok(lines.some((l) => /feed-age pushes resume/.test(l)));
+  await step(1);   // the next read sees the posted account
+  assert.deepEqual([k.health().code, k.health().feedAgeS], [0, 1]); assert.ok(lines.some((l) => /price account is fresh again/.test(l)));
   // no trusted spot: no push of any kind (the pusher would refuse anyway)
   w.px = null; const n0 = calls.length;
   await step(40); assert.equal(calls.length, n0);
+  // #132.3: the account is not even read without a spot — its age is still counted from the last publish time seen
+  assert.deepEqual([k.health().code, k.health().feedAgeS, k.health().feedAgeStop], [1, 41, false]);
   w.px = 60_000;
   // default config (feedMaxAgeS 0) and a hook without a price account: the trigger is off
   const n1 = calls.length;
   const off = mk({}); w.pub = BigInt(Math.floor(w.now / 1000)) - 500n;
   assert.equal((await step(5, off)).kind, "skip");
+  assert.deepEqual([off.health().code, off.health().feedAgeS], [0, undefined]);   // FEED_MAX_AGE_S=0 (r4 setting): health as before
   const noAcct = mk({ feedMaxAgeS: 30 }, false);
   assert.equal((await step(5, noAcct)).kind, "skip");
   assert.equal(calls.length, n1);

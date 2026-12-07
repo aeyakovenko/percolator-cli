@@ -54,6 +54,9 @@
  *                                 until the AMM's maxInvQty is reached. A fill that fails in simulation is not sent: the
  *                                 slice is KEPT (ALARM with the reason and the kept leg's own margin), retried next tick.
  *    UNLOAD_SLIPPAGE_BPS=100      limit price of every unload fill: mark +- this
+ *    UNLOAD_UTIL_MARGIN_BPS=30    a fill that grows the AMM's inventory is sized to its utilisation limit (maxUtilBps of
+ *                                 the LP's equity per market, error 603) less this share; a fill the simulation still
+ *                                 rejects with 602 / 603 is halved (up to 4 times) instead of being given up
  *    UNLOAD_MAX_FILLS=8           fills per portfolio leg per tick (one transaction each)   UNLOAD_CU_LIMIT=800000
  *  ABI: the manifest's `abi` ("r4" default | "v2") is cross-checked against the on-chain Dex size. On v2 (S1(a)) mode 0
  *  only exists for BANKRUPT legs: a solvent under-margined leg can ONLY be taken over (no mode-0 fallback, no dust skip).
@@ -109,7 +112,7 @@ import {
   planWindDown, simWindDownCloseLeg, cloneMkt, clonePfl,
   decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
-  planTakeoverSlice, planUnload, legEffQty, oracleAmmTradeFresh, parseOracleAmmCtx,
+  planTakeoverSlice, planUnload, legEffQty, legClosableQty, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
   type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName, type TakeoverSlicePlan,
 } from "../src/lean/index.js";
 import { sendTx, customCode } from "./_r4-eth-lib.js";
@@ -248,6 +251,7 @@ async function main() {
   const unloadOn = onOff("UNLOAD", ammOf.size ? "on" : "off") && ammOf.size > 0;
   const unloadSlippageBps = BigInt(envNum("UNLOAD_SLIPPAGE_BPS", 100, 1, 5_000));
   const unloadMaxFills = envNum("UNLOAD_MAX_FILLS", 8, 1, 64);
+  const unloadUtilMarginBps = BigInt(envNum("UNLOAD_UTIL_MARGIN_BPS", 30, 0, 2_000));   // share of the LP's equity kept clear of the AMM's utilisation limit (the mark moves before the fill lands)
   const unloadCu = envNum("UNLOAD_CU_LIMIT", 800_000, 100_000, 1_400_000);
   const minIntervalMs = envNum("MIN_INTERVAL_MS", 2_000, 0, 3_600_000);
   const discoverMs = envNum("DISCOVER_MS", 60_000, 1_000, 86_400_000);
@@ -465,12 +469,13 @@ async function main() {
     return best ? { ...best, problem: null } : { pfl: null, plan: null, problem: probs.join("; ") };
   }
 
-  async function doLiquidation(x: PlannedLiquidation, snap: Snapshot): Promise<void> {
+  /** Returns the mode that LANDED (0 / 1), or null when nothing was sent. */
+  async function doLiquidation(x: PlannedLiquidation, snap: Snapshot): Promise<0 | 1 | null> {
     const e = x.eval, m = snap.markets.get(e.market)!;
     const key = `liq:${e.portfolio}:${e.legIndex}`;
     const what = `${sym(e.market)} ${sideName(e.side)} ${e.rawBasis} of ${e.portfolio} (notional $${U(e.notional)}, eq $${U(e.liq.eq)} vs MM $${U(e.liq.mm)}, deficit $${U(e.liq.deficit)}, bad debt $${U(e.liq.settle.badDebt)})`;
-    if (isBlocked(key)) { sayOnce(key, `BLOCKED liquidation of ${what}: backing off after ${backoff.get(key)!.fails} failure(s): ${backoff.get(key)!.why}`); return; }
-    if (!liquidationAllowed(x)) { stats.deferredBudget++; sayOnce(`${key}:budget`, `ALARM budget: liquidation of ${what} DEFERRED (24 h spend would exceed ${hardCapMult} x budget, or not fee-positive with an empty bucket)`); return; }
+    if (isBlocked(key)) { sayOnce(key, `BLOCKED liquidation of ${what}: backing off after ${backoff.get(key)!.fails} failure(s): ${backoff.get(key)!.why}`); return null; }
+    if (!liquidationAllowed(x)) { stats.deferredBudget++; sayOnce(`${key}:budget`, `ALARM budget: liquidation of ${what} DEFERRED (24 h spend would exceed ${hardCapMult} x budget, or not fee-positive with an empty bucket)`); return null; }
     let mode = x.decision.mode, note = "";
     let liqPfl: PflState | null = null, slice: TakeoverSlicePlan | null = null;
     if (mode === 1) {
@@ -481,10 +486,10 @@ async function main() {
         if (e.takeoverOnly) {   // S1(a): there is no mode 0 for a solvent leg — this needs an operator (fund / net the takeover portfolios)
           stats.unserved++;   // no backoff: nothing was sent, planning is free, and the answer changes as soon as an unload frees the capital
           sayOnce(key, `ALARM UNSERVED at-risk leg ${what}: takeover impossible (${prob}) and this ABI has no mode-0 liquidation of a solvent leg — it will run on to bankruptcy (mode 0 then: the market's buffer pays the bad debt)`, 120_000, prob.replace(/\d+/g, "#"));
-          return;
+          return null;
         }
         const alt = decideLiquidation(e, m, { ...policy, takeover: false });
-        if (alt.action !== "liquidate") { sayOnce(key, `SKIP ${what}: takeover impossible (${prob}) and mode 0 is not allowed here: ${alt.reason} — ${alt.detail}`); stats.skipped++; return; }
+        if (alt.action !== "liquidate") { sayOnce(key, `SKIP ${what}: takeover impossible (${prob}) and mode 0 is not allowed here: ${alt.reason} — ${alt.detail}`); stats.skipped++; return null; }
         mode = 0; note = ` [takeover impossible: ${prob}; falling back to mode 0]`;
       }
     }
@@ -493,11 +498,11 @@ async function main() {
     // a slice is a different instruction than the whole-leg evaluation of this tick: its own prediction
     const pl = mode === 1 && slice ? slice.sim.liq : e.liq;
     const reqQty = mode === 1 && slice ? slice.reqQty : 0n;
-    const sliceNote = mode === 1 && slice ? (slice.full ? " [whole leg]" : ` [SLICE ${slice.rawClose} of ${e.rawBasis} = ${(Number(slice.rawClose * 10_000n / e.rawBasis) / 100).toFixed(2)}% into ${short(liqPfl!.key)}: the most its equity $${U(liqPfl!.capital + liqPfl!.totalLockedMm)} can margin; the victim is back at MM from ${slice.qMin} on]`) : "";
+    const sliceNote = mode === 1 && slice ? (slice.full ? " [whole leg]" : ` [SLICE ${slice.rawClose} of ${e.rawBasis} = ${(Number(slice.rawClose * 10_000n / e.rawBasis) / 100).toFixed(2)}% into ${short(liqPfl!.key)}: ${slice.rawClose < slice.qMax ? `its equity $${U(liqPfl!.capital + liqPfl!.totalLockedMm)} could margin ${slice.qMax}, but the victim's remainder is only at MM for ${slice.qMin}..${slice.qTop} (minMm floor)` : `the most its equity $${U(liqPfl!.capital + liqPfl!.totalLockedMm)} can margin; the victim is back at MM from ${slice.qMin} on`}]`) : "";
     const predicted = `predicted rawClose ${pl.rawClose} liqFee $${U(pl.liqFee)} shortfall $${U(pl.settle.shortfall)} writtenOff $${U(pl.settle.writtenOff)} repaid $${U(pl.settle.repaid)}${bufNote}${mode === 0 ? ` adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter}` : " adl unchanged"}${sliceNote}`;
     const sibs = e.siblings.length ? `siblings ${e.siblings.map((s) => `${s.kind}:${sym(s.market)}`).join(",")}; ` : "";
     const plan = `LIQUIDATE mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${predicted}${note}`;
-    if (!payer || !ata) { log(`DRY would ${plan} (not simulated: no key)`); return; }
+    if (!payer || !ata) { log(`DRY would ${plan} (not simulated: no key)`); return null; }
     let ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, mode, liqPfl, reqQty)];
     let sim = await simulate(ixs);
     if (sim.err && mode === 1) {
@@ -507,8 +512,8 @@ async function main() {
         mode = 0; ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, 0, null)]; sim = await simulate(ixs);
       }
     }
-    if (sim.err) { if (mode === 1) fail(key, sim.err.slice(0, 120), 1_000, 8_000); else fail(key, sim.err.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED (simulation) ${plan}: ${sim.err.slice(0, 200)} | ${sim.logs.slice(-3).join(" | ").slice(0, 300)}`); return; }
-    if (!live) { log(`DRY would ${plan} (simulation OK, mode ${mode})`); return; }
+    if (sim.err) { if (mode === 1) fail(key, sim.err.slice(0, 120), 1_000, 8_000); else fail(key, sim.err.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED (simulation) ${plan}: ${sim.err.slice(0, 200)} | ${sim.logs.slice(-3).join(" | ").slice(0, 300)}`); return null; }
+    if (!live) { log(`DRY would ${plan} (simulation OK, mode ${mode})`); return null; }
     try {
       const r = await send("liquidate", ixs);
       const ev = decodeSolLog64(r.logs, { program: P }).find((v) => Number(v.tag) === EvtTag.liquidate);
@@ -522,7 +527,27 @@ async function main() {
         if (slice && liqPfl) { const i = snap.liqPfls.findIndex((p) => p.key === liqPfl!.key); if (i >= 0) snap.liqPfls[i] = { ...slice.liqAfter, key: liqPfl.key, owner: liqPfl.owner, dex: liqPfl.dex }; }
       }
       log(`LIQUIDATED mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${ev ? `on-chain rawClose ${ev.fields!.rawClose} liqFee $${U(fee)} shortfall $${U(ev.fields!.shortfall)}` : "no liquidate event in the logs"} | ${predicted} | ${match ? "prediction MATCH" : "prediction differs (state moved between read and landing)"} | tx fee ${r.fee} lamports | ${r.sig}`);
+      return mode;
     } catch (err) { if (mode === 1) fail(key, errText(err).slice(0, 120), 1_000, 8_000); else fail(key, errText(err).slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED ${plan}: ${errText(err).slice(0, 300)}`); }
+    return null;
+  }
+  /** After a mode-0 liquidation landed on `mk`: re-read that Market (the liquidation changed its oi / rawBasis / adl /
+   *  buffer / status) and re-plan what this tick still wants to liquidate there (src/lean/liquidator.ts
+   *  replanAfterLiquidation). Without it a second victim on the same market is planned — a slice is SIZED — on the
+   *  market as it was before the bankruptcy; the simulation then rejects it and the leg waits out a backoff. */
+  async function replanRest(rest: PlannedLiquidation[], mk: string, snap: Snapshot): Promise<PlannedLiquidation[]> {
+    if (!rest.some((y) => y.eval.market === mk || y.eval.siblings.some((sb) => sb.market === mk))) return rest;
+    let fresh: MktState | null = null;
+    for (let i = 0; i < 6 && !fresh; i++) {   // the RPC must have seen the liquidation: its slot is past the snapshot's
+      const r = await conn.getAccountInfoAndContext(new PublicKey(mk), "confirmed").catch(() => null);
+      if (r?.value && BigInt(r.context.slot) > snap.slot && isMkt({ data: Buffer.from(r.value.data), owner: r.value.owner })) { fresh = marketState(new PublicKey(mk), Buffer.from(r.value.data)); snap.slot = BigInt(r.context.slot); }
+      else await sleep(400);
+    }
+    if (!fresh) { log(`WARNING could not re-read ${sym(mk)} after the mode-0 liquidation: its other liquidations wait for the next tick`); return rest.filter((y) => y.eval.market !== mk && !y.eval.siblings.some((sb) => sb.market === mk)); }
+    snap.markets.set(mk, fresh);
+    const { keep, dropped } = replanAfterLiquidation(rest, mk, snap.markets, snap.pfls, policy, snap.slot + 1n);
+    for (const d of dropped) log(`REPLAN after the mode-0 liquidation on ${sym(mk)}: ${sideName(d.eval.side)} ${d.eval.rawBasis} of ${d.eval.portfolio} is not liquidated in this tick (${d.decision.reason}${d.decision.detail ? `: ${d.decision.detail}` : ""})`);
+    return keep;
   }
 
   async function doRefreshes(list: PlannedRefresh[], snap: Snapshot): Promise<void> {
@@ -645,34 +670,66 @@ async function main() {
         if (!payer) { log(`DRY would UNLOAD ${what} (not simulated: no key)`); continue; }
         const [cInfo, lInfo] = await conn.getMultipleAccountsInfo([amm.ctx, amm.lp], "confirmed");
         if (!cInfo || !lInfo) { stuck.set(sk, "ctx / LP not found"); sayOnce(`held:${sk}`, `ALARM HOLDING ${what}: the OracleAmm ctx or its LP portfolio does not exist`, 300_000); continue; }
-        const slotCfg = parseOracleAmmCtx(Buffer.from(cInfo.data)).slots.find((x) => x.marketId === m.marketId);
+        const ammCtx = parseOracleAmmCtx(Buffer.from(cInfo.data));
+        const slotCfg = ammCtx.slots.find((x) => x.marketId === m.marketId);
         if (!slotCfg) { stuck.set(sk, "market not in the ctx"); sayOnce(`held:${sk}`, `ALARM HOLDING ${what}: the market is not in the OracleAmm ctx's allowlist`, 300_000); continue; }
         const lpS = portfolioState(amm.lp, Buffer.from(lInfo.data)), lpLeg = lpS.legs.find((l) => l.marketId === m.marketId && l.side !== SIDE.FLAT);
-        const plan = planUnload({ side: leg.side, qty: legEffQty(m, leg), lpSide: lpLeg?.side ?? SIDE.FLAT, lpQty: lpLeg ? legEffQty(m, lpLeg) : 0n, maxFillQty: slotCfg.maxFillQty, maxInvQty: slotCfg.maxInvQty,
-          markPrice: m.markPrice, slippageBps: unloadSlippageBps, maxFills: unloadMaxFills });
+        // The matcher's two limits on a fill that grows its inventory (OracleAmmMatcher.lean :950-960): maxInvQty (602) and
+        // the market's share of the LP's equity (603). It REJECTS a fill over either one, so the fill is cut to the room.
+        // Its inputs, as it will see them: inventory = the LP leg's rawBasis, equity = capital + totalLockedMm after the
+        // RefreshLeg that precedes the trade, price = max(mark, feed).
+        const cur = snap.slot + 1n;
+        const lpC = clonePfl(lpS);
+        for (const l of lpC.legs) { const om = l.side === SIDE.FLAT ? undefined : snap.markets.get(l.market); if (om) simSettleLeg(cloneMkt(om), lpC, l, cur, false); }
+        let feedP = 0n;
+        try {
+          const fInfo = await conn.getAccountInfo(slotCfg.feedAccount, "confirmed");
+          if (fInfo) feedP = readOracleFeed(slotCfg.feedType, Buffer.from(fInfo.data), slotCfg.maxFeedAge, { slot: cur, unixTs: BigInt(Math.floor(Date.now() / 1000)) }, slotCfg.pinFeedId ? { feedId: slotCfg.feedId } : undefined).price;
+        } catch { /* a stale or unreadable feed: the simulation below names it (300 / 304) */ }
+        const refPrice = feedP > m.markPrice ? feedP : m.markPrice;
+        const lpEq = lpC.capital + lpC.totalLockedMm;
+        const util = { lpEquity: (lpEq * (10_000n - unloadUtilMarginBps)) / 10_000n, maxUtilBps: ammCtx.maxUtilBps, allowedCount: ammCtx.allowedCount, refPrice };
+        const plan = planUnload({ side: leg.side, qty: legEffQty(m, leg), lpSide: lpLeg?.side ?? SIDE.FLAT, lpQty: lpLeg ? legClosableQty(m, lpLeg) : 0n, lpRawQty: lpLeg?.rawBasis ?? 0n,
+          maxFillQty: slotCfg.maxFillQty, maxInvQty: slotCfg.maxInvQty, markPrice: m.markPrice, slippageBps: unloadSlippageBps, maxFills: unloadMaxFills, util });
+        const limits = `cap ${slotCfg.maxInvQty}, utilisation limit ${plan.invLimit < slotCfg.maxInvQty ? plan.invLimit : "above the cap"} (${ammCtx.maxUtilBps} bps of LP equity $${U(lpEq)} over ${ammCtx.allowedCount} market(s) at $${U(refPrice)})`;
         let done = 0n, why = plan.fills.length ? "" : plan.note;
         const others = lp0.legs.filter((l) => l.side !== SIDE.FLAT && l.market !== leg.market).map((l) => new PublicKey(l.market));
         for (const f of plan.fills) {
           if (stopping) break;
-          const desc = `mode ${f.mode} ${f.takerIsLong === (f.mode === 1) ? "sell" : "buy"} ${f.qty} of ${sym(leg.market)} (limit $${U(f.limitPrice)}, mark $${U(m.markPrice)}; AMM ${lpLeg ? `${sideName(lpLeg.side)} ${lpLeg.rawBasis}` : "flat"} at the start, cap ${slotCfg.maxInvQty}, fill cap ${slotCfg.maxFillQty})`;
-          let ixs: TransactionInstruction[];
-          try {
-            ixs = [...header(), ...await oracleAmmTradeFresh(conn, P, { dex, takerPortfolio: new PublicKey(lp0.key), taker: payer.publicKey, lpPortfolio: amm.lp, matcherProgram: amm.matcher, matcherCtx: amm.ctx,
-              leg: { market: new PublicKey(leg.market), mode: f.mode, takerIsLong: f.takerIsLong, maxQty: f.qty, limitPrice: f.limitPrice }, otherLegMarkets: others })];
-          } catch (err) { why = errText(err).slice(0, 120); break; }
-          const sim = await simulate(ixs, unloadCu);
+          let q = f.qty, cut = false;
+          const descOf = (n: bigint) => `mode ${f.mode} ${f.takerIsLong === (f.mode === 1) ? "sell" : "buy"} ${n} of ${sym(leg.market)} (limit $${U(f.limitPrice)}, mark $${U(m.markPrice)}; AMM ${lpLeg ? `${sideName(lpLeg.side)} ${lpLeg.rawBasis}` : "flat"} at the start, ${limits}, fill cap ${slotCfg.maxFillQty})`;
+          let ixs: TransactionInstruction[] = [], sim: { err: string | null; logs: string[] } = { err: null, logs: [] }, buildErr = "";
+          for (let tries = 0; ; tries++) {
+            try {
+              ixs = [...header(), ...await oracleAmmTradeFresh(conn, P, { dex, takerPortfolio: new PublicKey(lp0.key), taker: payer.publicKey, lpPortfolio: amm.lp, matcherProgram: amm.matcher, matcherCtx: amm.ctx,
+                leg: { market: new PublicKey(leg.market), mode: f.mode, takerIsLong: f.takerIsLong, maxQty: q, limitPrice: f.limitPrice }, otherLegMarkets: others })];
+            } catch (err) { buildErr = errText(err).slice(0, 120); break; }
+            sim = await simulate(ixs, unloadCu);
+            const c = sim.err ? customCode(new Error(sim.err)) : null;
+            // the limit moved between the read and this simulation (the mark, the LP's equity): a smaller fill still fits
+            if ((c === 602 || c === 603) && f.mode === 4 && tries < 4 && q > 1n) {
+              log(`UNLOAD ${descOf(q)} is over the AMM's ${c === 603 ? "utilisation limit (603)" : "inventory cap (602)"} at the state it would land on: trying ${q / 2n}`);
+              q /= 2n; cut = true; continue;
+            }
+            break;
+          }
+          if (buildErr) { why = buildErr; break; }
+          const desc = descOf(q);
           if (sim.err) {
             const c = customCode(new Error(sim.err));
-            why = c === 604 ? "604: outside the matcher band (the mark lags the feed)" : c === 300 ? "300: the AMM's price account is older than its maxFeedAge" : c === 130 ? "130: the fill price is beyond the limit" : c === 125 || c === 121 ? `${c}: no opposite AMM inventory to close against` : sim.err.slice(0, 100);
+            why = c === 604 ? "604: outside the matcher band (the mark lags the feed)" : c === 300 ? "300: the AMM's price account is older than its maxFeedAge" : c === 130 ? "130: the fill price is beyond the limit"
+              : c === 603 ? "603: the AMM's utilisation limit (its share of the LP's equity) is reached" : c === 602 ? "602: the AMM's inventory cap is reached" : c === 600 ? "600: the AMM is paused (or holds opposite inventory on a market with an ADL haircut)"
+              : c === 125 || c === 121 ? `${c}: no opposite AMM inventory to close against` : sim.err.slice(0, 100);
             log(`UNLOAD not possible now: ${desc}: ${sim.err.slice(0, 160)}`);
             break;
           }
-          if (!live) { log(`DRY would UNLOAD ${desc} (simulation OK)`); done += f.qty; continue; }
+          if (!live) { log(`DRY would UNLOAD ${desc} (simulation OK)`); done += q; if (cut) break; continue; }
           try {
             const r = await send("unload", ixs, unloadCu);
-            sent = true; done += f.qty; stats.unloadFills++; stats.unloadQty += f.qty;
-            log(`UNLOADED ${desc} | tx fee ${r.fee} lamports | ${r.sig}`);
+            sent = true; done += q; stats.unloadFills++; stats.unloadQty += q;
+            log(`UNLOADED ${desc}${cut ? ` [fill cut from ${f.qty} to the AMM's limit]` : ""} | tx fee ${r.fee} lamports | ${r.sig}`);
           } catch (err) { why = errText(err).slice(0, 120); stats.unloadFailed++; log(`FAILED UNLOAD ${desc}: ${errText(err).slice(0, 240)}`); break; }
+          if (cut) { why = "the AMM's limit was reached at the landing state (the fill was cut)"; break; }   // the later fills were planned on the room that is gone
         }
         const rest = legEffQty(m, leg) - done;
         if (rest <= 0n) { stuck.delete(sk); continue; }
@@ -724,7 +781,12 @@ async function main() {
     tookOver = false;
     // a "stuck" mark must not outlive its leg (it may have left some other way: taken over by somebody, closed by hand)
     for (const k of [...stuck.keys()]) { const [pk, mk] = k.split(":"); const lp = snap.liqPfls.find((p) => p.key === pk); if (!lp || !lp.legs.some((l) => l.market === mk && l.side !== SIDE.FLAT && l.rawBasis > 0n)) stuck.delete(k); }
-    for (const x of plan.liquidations) { if (stopping) break; await doLiquidation(x, snap); }
+    let todo = plan.liquidations.slice();
+    while (todo.length && !stopping) {
+      const x = todo.shift()!;
+      const landed = await doLiquidation(x, snap);
+      if (landed === 0 && todo.length) todo = await replanRest(todo, x.eval.market, snap);
+    }
     if (!stopping && plan.refreshes.length) await doRefreshes(plan.refreshes, snap);
     // unload in the SAME tick as the takeover (the capital is free again for the next slice); otherwise retry what is held
     if (!stopping && (tookOver || snap.liqPfls.some((p) => p.legs.some((l) => l.side !== SIDE.FLAT)))) {

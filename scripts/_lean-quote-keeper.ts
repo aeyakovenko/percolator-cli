@@ -82,6 +82,7 @@ import {
   pythCheckedSource, PythAdapterPusher, DEFAULT_PYTH_DISAGREE_BPS, DEFAULT_PYTH_SHARD_ID, type PythCheckedSource,
   HermesStream, streamOrRestLatest, pythCrossCheck, SpendLedger, FeeSettler, DEFAULT_BUDGET_CONFIG, flatMarketWritesPerDay, LAMPORTS_PER_SIGNATURE, parseMarket,
   type TickSource, type PythTick, type SourceReading, parsePortfolio, openLegs, oracleAmmRevIsE3,
+  assertCluster, manifestCluster, assertManifestAbi, manifestAbi, abiOfSize,
 } from "../src/lean/index.js";
 import { Replay } from "./_r4-replay-lib.js";
 import { detectOracleAmmRev } from "./_r4-eth-lib.js";
@@ -161,6 +162,19 @@ async function main() {
   if (live && flag("--dry")) throw new Error("pass either --dry or --live");
   const rpc = process.env.LEAN_RPC_URL ?? `https://mainnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
   const conn = new Connection(rpc, "confirmed");
+  // A manifest must never be run against the other cluster or the other ABI's accounts (as in _lean-liquidator.ts):
+  // checked by genesis hash and account size before any key is loaded, in --dry too. A manifest without a cluster
+  // stamp is a mainnet one (every devnet manifest is stamped by its setup script).
+  const cluster = manifestCluster(mani) ?? "mainnet";
+  await assertCluster(conn, cluster);
+  {
+    const keys = [market, ...(mani.dex ? [new PublicKey(mani.dex)] : [])];
+    const [mInfo, dInfo] = await conn.getMultipleAccountsInfo(keys, "confirmed");
+    if (!mInfo) throw new Error(`market ${market.toBase58()} (${symbol}) does not exist on ${cluster}`);
+    if (!mInfo.owner.equals(programId)) throw new Error(`market ${market.toBase58()} is owned by ${mInfo.owner.toBase58()}, not by the manifest's percolator ${programId.toBase58()}`);
+    if (abiOfSize("market", mInfo.data.length) !== manifestAbi(mani)) throw new Error(`manifest says abi "${manifestAbi(mani)}" but its ${symbol} market account is ${mInfo.data.length} B (${abiOfSize("market", mInfo.data.length) ?? "no known ABI"})`);
+    if (mani.dex) { if (!dInfo) throw new Error(`dex ${mani.dex} does not exist on ${cluster}`); assertManifestAbi(mani, dInfo.data.length); }
+  }
 
   const oraclePath = process.env.ORACLE_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-r4-oracle.json`;
   const funderPath = process.env.FUNDER_KEYPAIR ?? `${HOME}/.config/solana/id.json`;
