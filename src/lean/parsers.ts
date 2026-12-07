@@ -900,8 +900,13 @@ export function checkDexInvariants(
   // a056eee: per-market feeSurplus(232) became insFronted (F_m); S_tot is swept separately, no per-market sum to assert.
   for (const m of markets) {
     const id = `market ${m.marketId}`;
-    need(m.oiLong === m.oiShort, `${id}: oiLong ${m.oiLong} != oiShort ${m.oiShort}`);
+    // v2 (caps.windDown "singleLeg"): a WINDDOWN market is closed out one leg, one side at a time (Op 13 and the
+    // bankrupt Liquidate that winds it down, closeSingleLegSide :1637-1654 @ 06b4f17), so the two sides differ until
+    // the last close; ResolveMarket needs both at 0. Everywhere else every OI write moves both sides by the same amount.
+    const oneSided = LEAN_ABI[m.abi].caps.windDown === "singleLeg" && m.status === STATUS.WINDDOWN;
+    if (!oneSided) need(m.oiLong === m.oiShort, `${id}: oiLong ${m.oiLong} != oiShort ${m.oiShort}`);
     need(m.oiLong <= m.maxOi, `${id}: oi ${m.oiLong} > maxOi ${m.maxOi}`);
+    if (oneSided) need(m.oiShort <= m.maxOi, `${id}: oiShort ${m.oiShort} > maxOi ${m.maxOi}`);
     need(m.oiLong <= m.rawBasisLong, `${id}: oiLong ${m.oiLong} > rawBasisLong ${m.rawBasisLong}`);
     need(m.oiShort <= m.rawBasisShort, `${id}: oiShort ${m.oiShort} > rawBasisShort ${m.rawBasisShort}`);
     need(m.adlLong <= ADL_ONE && m.adlShort <= ADL_ONE, `${id}: adl > ADL_ONE`);

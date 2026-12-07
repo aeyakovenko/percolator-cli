@@ -789,3 +789,114 @@ test("#132.4 a mode-0 liquidation that landed changes the market: what the tick 
   r = replanAfterLiquidation(plan.liquidations, m.key, mapOf(m, other), [b], POL, SLOT);
   assert.deepEqual([r.keep.length, r.dropped.map((x) => x.decision.reason)], [1, ["replanned"]]);
 });
+
+// ---------------------------------------------------------------- issue #133 (audit of the 06b4f17 port)
+import { unloadOwnQty, unloadFillsPerTick, sideHasHaircut, legEffQty } from "../../src/lean/liquidator.js";
+
+/** Program.lean @ 06b4f17, ported line by line for these tests only (NOT the client's own helpers):
+ *  mulDiv64 floor / ceil, deriveAdlU64 :439-441, proportionalRawRedU64 :443-449, sideCapAndRedU64 :1276-1286. */
+const c133 = {
+  adl: (oi: bigint, raw: bigint) => (raw === 0n || oi >= raw ? ADL_ONE : (ADL_ONE * oi) / raw),
+  cap: (oi: bigint, rMkt: bigint, rLeg: bigint) => { const q = oi === rMkt ? rLeg : (rLeg * oi) / rMkt; return q < oi ? q : oi; },
+  /** raw reduction of a close of `qty`, or 103 */
+  red(oi: bigint, rMkt: bigint, rLeg: bigint, qty: bigint): bigint | 103 {
+    if (!(qty <= oi && rLeg > 0n && rMkt > 0n)) return 103;
+    const cap = c133.cap(oi, rMkt, rLeg);
+    if (qty > cap) return 103;
+    let red0: bigint;
+    if (oi === 0n || rMkt === 0n) red0 = rLeg;
+    else if (oi === rMkt) red0 = qty < rLeg ? qty : rLeg;
+    else { const ce = (qty * rMkt + oi - 1n) / oi, r1 = ce === 0n ? 1n : ce; red0 = r1 < rLeg ? r1 : rLeg; }
+    const red = qty === cap ? rLeg : red0;
+    return red > 0n && rLeg >= red && rMkt >= red ? red : 103;
+  },
+  /** tradeCore mode 2 / 3 (:1453-1481): the seller hands `qty` of its leg over; oi / rawBasis / adl of the side stay.
+   *  Returns the seller's raw basis afterwards, or 103. */
+  handOff(oi: bigint, rMkt: bigint, rSell: bigint, qty: bigint): bigint | 103 {
+    if (!(oi > 0n && qty <= oi)) return 103;
+    const red = c133.red(oi, rMkt, rSell, qty);
+    if (red === 103) return 103;
+    const rest = rSell - red;
+    if (rest > 0n && (rest * c133.adl(oi, rMkt)) / ADL_ONE === 0n) return 103;
+    return rest;
+  },
+  /** tradeNettedCore (:1538-1576) for a seller holding the leg against a buyer that is flat or on the same side: the
+   *  hand-off takes min(qty, the seller's close cap), THE REST IS OPENED (mode 0) — the seller ends up on the other side. */
+  mode4(oi: bigint, rMkt: bigint, rSell: bigint, qty: bigint): { rest: bigint; opened: bigint } | 103 {
+    const cap = oi === 0n || rMkt === 0n ? 0n : c133.cap(oi, rMkt, rSell), ho = qty < cap ? qty : cap;
+    const rest = ho > 0n ? c133.handOff(oi, rMkt, rSell, ho) : rSell;
+    return rest === 103 ? 103 : { rest, opened: qty - ho };
+  },
+  /** tradeCore mode 1 (:1404-1432, bilateralReduceCore :1288-1321) for OUR leg on side (oi, rMkt) against a counter
+   *  leg on a side without a haircut that is larger than the fill: our raw basis afterwards, or 103. */
+  mode1(oi: bigint, rMkt: bigint, rLeg: bigint, qty: bigint): bigint | 103 {
+    const red = c133.red(oi, rMkt, rLeg, qty);
+    if (red === 103) return 103;
+    const oi2 = oi - qty, rMkt2 = rMkt - red, rest = rLeg - red;
+    if (oi2 > rMkt2) return 103;
+    if (rest > 0n && (rest * c133.adl(oi2, rMkt2)) / ADL_ONE === 0n) return 103;
+    return rest;
+  },
+};
+/** a v2 market whose LONG side is (oi, raw) */
+const m133 = (oi: bigint, raw: bigint, abi: "v2" | "r4" = "v2") => r5mkt({ abi, oiLong: oi, rawBasisLong: raw, adlLong: c133.adl(oi, raw), oiShort: oi, rawBasisShort: oi });
+
+test("#133.1 unload sizing on a v2 haircut side: the leg's close cap flattens it (mode 1 and the mode-4 hand-off); the effective quantity through the adl factor is refused with 103 or plans nothing; r4 unchanged", () => {
+  // the issue's example: the only long leg (raw 300) of a side at oi 100 / raw 300
+  const m = m133(100n, 300n), l = { side: SIDE.LONG, rawBasis: 300n };
+  assert.deepEqual([legEffQty(m, l), legClosableQty(m, l), unloadOwnQty(m, l)], [99n, 100n, 100n]);
+  assert.equal(c133.mode1(100n, 300n, 300n, 99n), 103); assert.equal(c133.handOff(100n, 300n, 300n, 99n), 103);     // what the keeper sent before
+  assert.equal(c133.mode1(100n, 300n, 300n, 100n), 0n); assert.deepEqual(c133.mode4(100n, 300n, 300n, 100n), { rest: 0n, opened: 0n });
+  // a leg whose effective quantity is 0 while one unit can be closed: nothing was planned (and nothing reported) before
+  const dust = { side: SIDE.LONG, rawBasis: 3n }, md = m133(1n, 3n);
+  assert.deepEqual([legEffQty(md, dust), unloadOwnQty(md, dust)], [0n, 1n]);
+  const base = { side: SIDE.LONG, lpSide: SIDE.FLAT, lpQty: 0n, maxFillQty: 1_000n, maxInvQty: 1_000n, markPrice: 100n * E6, slippageBps: 100n, maxFills: 8 };
+  assert.deepEqual(planUnload({ ...base, qty: legEffQty(md, dust) }).fills, []);
+  assert.deepEqual(planUnload({ ...base, qty: unloadOwnQty(md, dust) }).fills.map((f) => [f.mode, f.qty]), [[4, 1n]]);
+  assert.deepEqual(c133.mode4(1n, 3n, 3n, 1n), { rest: 0n, opened: 0n });
+  // r4 (and a market without an abi tag) keeps the effective quantity and every planned fill; no haircut: nothing changes on v2 either
+  assert.equal(unloadOwnQty(m133(100n, 300n, "r4"), l), 99n); assert.equal(unloadOwnQty({ ...m, abi: undefined }, l), 99n);
+  assert.equal(unloadFillsPerTick(m133(100n, 300n, "r4"), SIDE.LONG, SIDE.FLAT, 8), 8);
+  const flat = r5mkt(), fl = { side: SIDE.SHORT, rawBasis: 12_345n };
+  assert.deepEqual([unloadOwnQty(flat, fl), legEffQty(flat, fl), unloadFillsPerTick(flat, SIDE.SHORT, SIDE.LONG, 8), sideHasHaircut(flat, SIDE.SHORT)], [12_345n, 12_345n, 8, false]);
+  // one fill per tick when OUR side has a haircut, or the LP's side when it holds the opposite leg (a mode-1 close burns its raw basis too)
+  assert.deepEqual([unloadFillsPerTick(m, SIDE.LONG, SIDE.FLAT, 8), unloadFillsPerTick(m, SIDE.LONG, SIDE.SHORT, 8), unloadFillsPerTick(m, SIDE.SHORT, SIDE.FLAT, 8), unloadFillsPerTick(m, SIDE.SHORT, SIDE.SHORT, 8), unloadFillsPerTick(m, SIDE.SHORT, SIDE.LONG, 8)], [1, 1, 8, 8, 1]);
+
+  // every haircut side up to raw 40, every leg on it: against the port of the program
+  let effRefused = 0, effNothing = 0, staleFlips = 0, cases = 0;
+  for (let raw = 2n; raw <= 40n; raw++) for (let oi = 1n; oi < raw; oi++) for (let rLeg = 1n; rLeg <= raw; rLeg++) {
+    const mk = m133(oi, raw), lg = { side: SIDE.LONG, rawBasis: rLeg }, cap = c133.cap(oi, raw, rLeg), own = unloadOwnQty(mk, lg), eff = legEffQty(mk, lg);
+    assert.equal(own, cap); assert.ok(eff <= cap);
+    if (cap === 0n) continue;                                  // a leg without a share of the open interest: nothing to trade (ClearDeadLeg territory)
+    cases++;
+    // the keeper's fill of the whole leg: accepted, the leg is flat, nothing is opened on the other side
+    assert.deepEqual(c133.mode4(oi, raw, rLeg, own), { rest: 0n, opened: 0n }, `mode 4 ${oi}/${raw} leg ${rLeg}`);
+    assert.equal(c133.mode1(oi, raw, rLeg, own), 0n, `mode 1 ${oi}/${raw} leg ${rLeg}`);
+    // the old size
+    if (eff === 0n) effNothing++;
+    else if (eff < cap && c133.handOff(oi, raw, rLeg, eff) === 103) effRefused++;
+    // why one fill per tick: a plan of two mode-4 fills sized on the first snapshot (q, then cap - q) — after the first the
+    // cap left can be cap - q - 1, and the second then OPENS one unit on the other side
+    for (let q = 1n; q < cap; q++) {
+      const a = c133.handOff(oi, raw, rLeg, q);
+      if (a === 103 || a === 0n) continue;
+      const left = c133.cap(oi, raw, a);
+      assert.ok(left === cap - q || left === cap - q - 1n, `cap after a fill ${oi}/${raw} leg ${rLeg} q ${q}: ${left}`);
+      const b = c133.mode4(oi, raw, a, cap - q);
+      if (b !== 103 && b.opened > 0n) staleFlips++;
+      // the keeper: the next tick plans on the state the fill left — the whole remaining cap, never past it
+      const again = unloadOwnQty(mk, { side: SIDE.LONG, rawBasis: a });
+      assert.equal(again, left);
+      if (left > 0n) assert.deepEqual(c133.mode4(oi, raw, a, again), { rest: 0n, opened: 0n });
+    }
+  }
+  assert.ok(cases > 5_000 && effRefused > 0 && effNothing > 0 && staleFlips > 0, `cases ${cases} refused ${effRefused} nothing ${effNothing} stale flips ${staleFlips}`);
+});
+
+test("#133.4 simSettleLeg: a bankruptcy that winds a v2 market down sets the status only — Market.windDownSlot is not written at 06b4f17", () => {
+  const m = r5mkt({ buffer: 0n, windDownSlot: 0n, exitWindow: 0n }), p = r5victim(m), l = p.legs[0];
+  r5move(m, 6_000);                                            // +60%: the short loses more than its deposit
+  const r = simSettleLeg(m, p, l, 777n, true);
+  assert.ok(r.shortfall > 0n); assert.equal(r.windDownTriggered, true);
+  assert.deepEqual([m.status, m.windDownSlot], [STATUS.WINDDOWN, 0n]);
+});

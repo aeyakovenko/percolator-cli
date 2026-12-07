@@ -87,10 +87,12 @@ export async function snapshotDex(conn: Connection, programId: PublicKey, dexAdd
   const info = await conn.getAccountInfo(dexAddress, "confirmed");
   if (!info) throw new Error(`dex ${dexAddress.toBase58()} not found`);
   const dex = parseDex(Buffer.from(info.data));
+  // the Dex account's size names the ABI: the market scan needs it (size 464 and the dex key at 16 on v2, #133.2), and
+  // only an ABI with core insurance shares (r4) has INSR receipts in this program
   const [markets, portfolios, allReceipts, vaultBal] = await Promise.all([
-    discoverMarkets(conn, programId, { dex: dexAddress }),
+    discoverMarkets(conn, programId, { dex: dexAddress, abi: dex.abi }),
     discoverPortfolios(conn, programId, { dex: dexAddress }),
-    discoverInsReceipts(conn, programId),
+    LEAN_ABI[dex.abi].caps.insuranceLp === "coreShares" ? discoverInsReceipts(conn, programId) : Promise.resolve([] as Row<InsReceipt>[]),
     conn.getTokenAccountBalance(dex.vault, "confirmed"),
   ]);
   const marketSet = new Set(markets.map((m) => m.address.toBase58()));

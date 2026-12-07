@@ -300,7 +300,11 @@ export function simSettleLeg(m: MktState, p: PflState, leg: LegState, curSlot: b
       if (buf) {
         // settleAndRefreshLeg :697-703: a bad-debt charge that leaves the buffer at 0 on an ACTIVE market (ALSO an exact
         // cover, ALSO a market without a buffer) winds it down in this instruction — before the winner branch below
-        if (sf > 0n && m.status === STATUS.ACTIVE && (m.buffer ?? 0n) === 0n) { m.status = STATUS.WINDDOWN; m.windDownSlot = curSlot; r.windDownTriggered = true; }
+        if (sf > 0n && m.status === STATUS.ACTIVE && (m.buffer ?? 0n) === 0n) {
+          m.status = STATUS.WINDDOWN; r.windDownTriggered = true;
+          // 06b4f17 :706-709 stores the status only: Market.windDownSlot is a dead field there (caps.exitWindow false, #133.4)
+          if (LEAN_ABI[m.abi ?? "r4"].caps.exitWindow) m.windDownSlot = curSlot;
+        }
       }
       // ramp stamp: r4 on a bankruptcy or any settlement that lowered insFronted; none on v2 @ a603814 (no lastRampSlot)
       else if (sf > 0n || (r4Loss && m.insFronted < prevFronted)) { m.lastRampSlot = curSlot; r.rampStamped = true; }
@@ -1118,6 +1122,28 @@ export function legClosableQty(m: Pick<MktState, "oiLong" | "oiShort" | "rawBasi
   const oi = l.side === SIDE.LONG ? m.oiLong : m.oiShort, rawSide = l.side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort;
   if (rawSide === 0n) return 0n;
   return min(oi === rawSide ? l.rawBasis : mulDiv(l.rawBasis, oi, rawSide), oi);
+}
+/** What the keeper asks an OracleAmm to take of a leg it holds (#133.1). v2: the on-chain close cap (legClosableQty) —
+ *  a fill of exactly the cap snaps the raw reduction to the whole leg (sideCapAndRedU64 :1276-1286 @ 06b4f17). The
+ *  effective quantity through the stored adl factor (legEffQty) can be one unit lower on a side with an ADL haircut:
+ *  the fill then leaves raw basis whose effective size is 0, which mode 1 (:1308-1314) and the hand-off (:1478-1481)
+ *  both refuse with 103 — and a leg of effective size 0 with a cap of 1 would never be unloaded at all.
+ *  r4 is unchanged (the effective quantity, as before). */
+export function unloadOwnQty(m: MktState, l: Pick<LegState, "side" | "rawBasis">): bigint {
+  return (m.abi ?? "r4") === "v2" ? legClosableQty(m, l) : legEffQty(m, l);
+}
+/** A side whose open interest is below its raw basis (an ADL haircut): closes burn raw basis with rounding. */
+export const sideHasHaircut = (m: Pick<MktState, "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort">, side: number) =>
+  side === SIDE.LONG ? m.oiLong !== m.rawBasisLong : side === SIDE.SHORT ? m.oiShort !== m.rawBasisShort : false;
+/** Fills of one unload plan the keeper may send before it reads the state again (#133.1). A plan is sized on ONE
+ *  snapshot. On a v2 side with an ADL haircut each fill burns ceil(q x rawSide / oi) raw basis, so the close cap left
+ *  after a fill of q can be cap - q - 1: a second mode-4 fill sized cap - q would hand off cap - q - 1 and OPEN the
+ *  last unit on the other side (tradeNettedCore :1556-1576 — the simulation passes). One fill per tick there: the
+ *  next tick plans the rest on the state the fill left. Without a haircut the cap is the raw basis and fills add up. */
+export function unloadFillsPerTick(m: MktState, side: number, lpSide: number, maxFills: number): number {
+  if ((m.abi ?? "r4") !== "v2") return maxFills;
+  const lpOpposite = lpSide !== SIDE.FLAT && lpSide !== side;
+  return sideHasHaircut(m, side) || (lpOpposite && sideHasHaircut(m, lpSide)) ? 1 : maxFills;
 }
 /**
  * Fills that hand a taken-over position to an OracleAmm LP, in sending order. Pure; quantities are EFFECTIVE units.

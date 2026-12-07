@@ -112,7 +112,7 @@ import {
   planWindDown, simWindDownCloseLeg, cloneMkt, clonePfl, planResolvedClaims, resolveRatio, claimResolved, parseMarket,
   decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
-  planTakeoverSlice, planUnload, legEffQty, legClosableQty, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
+  planTakeoverSlice, planUnload, legClosableQty, unloadOwnQty, unloadFillsPerTick, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
   type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName, type TakeoverSlicePlan,
 } from "../src/lean/index.js";
 import { sendTx, customCode } from "./_r4-eth-lib.js";
@@ -750,8 +750,11 @@ async function main() {
         const refPrice = feedP > m.markPrice ? feedP : m.markPrice;
         const lpEq = lpC.capital + lpC.totalLockedMm;
         const util = { lpEquity: (lpEq * (10_000n - unloadUtilMarginBps)) / 10_000n, maxUtilBps: ammCtx.maxUtilBps, allowedCount: ammCtx.allowedCount, refPrice };
-        const plan = planUnload({ side: leg.side, qty: legEffQty(m, leg), lpSide: lpLeg?.side ?? SIDE.FLAT, lpQty: lpLeg ? legClosableQty(m, lpLeg) : 0n, lpRawQty: lpLeg?.rawBasis ?? 0n,
-          maxFillQty: slotCfg.maxFillQty, maxInvQty: slotCfg.maxInvQty, markPrice: m.markPrice, slippageBps: unloadSlippageBps, maxFills: unloadMaxFills, util });
+        // #133.1: the leg's on-chain close cap on v2 (not the effective quantity through the stored adl factor), and one
+        // fill per tick on a side with an ADL haircut (the cap left after a fill is not cap - fill there)
+        const ownQty = unloadOwnQty(m, leg), fillsMax = unloadFillsPerTick(m, leg.side, lpLeg?.side ?? SIDE.FLAT, unloadMaxFills);
+        const plan = planUnload({ side: leg.side, qty: ownQty, lpSide: lpLeg?.side ?? SIDE.FLAT, lpQty: lpLeg ? legClosableQty(m, lpLeg) : 0n, lpRawQty: lpLeg?.rawBasis ?? 0n,
+          maxFillQty: slotCfg.maxFillQty, maxInvQty: slotCfg.maxInvQty, markPrice: m.markPrice, slippageBps: unloadSlippageBps, maxFills: fillsMax, util });
         const limits = `cap ${slotCfg.maxInvQty}, utilisation limit ${plan.invLimit < slotCfg.maxInvQty ? plan.invLimit : "above the cap"} (${ammCtx.maxUtilBps} bps of LP equity $${U(lpEq)} over ${ammCtx.allowedCount} market(s) at $${U(refPrice)})`;
         let done = 0n, why = plan.fills.length ? "" : plan.note;
         const others = lp0.legs.filter((l) => l.side !== SIDE.FLAT && l.market !== leg.market).map((l) => new PublicKey(l.market));
@@ -792,10 +795,10 @@ async function main() {
           } catch (err) { why = errText(err).slice(0, 120); stats.unloadFailed++; log(`FAILED UNLOAD ${desc}: ${errText(err).slice(0, 240)}`); break; }
           if (cut) { why = "the AMM's limit was reached at the landing state (the fill was cut)"; break; }   // the later fills were planned on the room that is gone
         }
-        const rest = legEffQty(m, leg) - done;
+        const rest = ownQty - done;
         if (rest <= 0n) { stuck.delete(sk); continue; }
         const reason = why || plan.note;
-        if (plan.left === rest && plan.fills.length >= unloadMaxFills && !why) { stuck.delete(sk); continue; }   // only the per-tick cap: goes on next tick
+        if (plan.left === rest && plan.fills.length >= fillsMax && !why) { stuck.delete(sk); continue; }   // only the per-tick cap: goes on next tick
         stuck.set(sk, reason.slice(0, 80));
         sayOnce(`held:${sk}`, `ALARM HOLDING ${rest} of ${what}: ${reason}${whenStuck === "stop" ? " — no further slice on this market into this portfolio until it is unloaded" : ""}`, 120_000, reason.replace(/\d+/g, "#"));
       }
