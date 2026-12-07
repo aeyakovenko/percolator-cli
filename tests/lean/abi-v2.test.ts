@@ -1019,9 +1019,9 @@ test("a603814 flow counters WRAP at 2^64: wrapAdd64 / wrapSub64, the front ident
   assert.deepEqual([m4.cumFronted, m4.buffer, m4.insFronted], [undefined, undefined, $(3)]);
 });
 
-test("dcf6996 devnet smoke manifest: programs == the pinned build; buffer-covered bankruptcies keep the market ACTIVE (B1 105), the wind-down pays pro rata in every order, the pre-wind-down queue jump is recorded", () => {
-  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/dcf6996/manifest-v2-devnet-smoke.json", import.meta.url), "utf8")), sm = dev.smoke;
-  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.commit, "dcf6996"); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "1ec11db");
+test("06b4f17 devnet smoke manifest: programs == the pinned build; buffer-covered bankruptcies keep the market ACTIVE (B1 105), the wind-down pays pro rata in every order by resolve + claim, the pre-wind-down queue jump, the funding hook, CloseAccount of a market", () => {
+  const dev = JSON.parse(fs.readFileSync(new URL("../../lean-devnet/06b4f17/manifest-v2-devnet-smoke.json", import.meta.url), "utf8")), sm = dev.smoke;
+  assert.equal(manifestAbi(dev), "v2"); assert.equal(dev.commit, "06b4f17"); assert.equal(dev.fundingCfg, null); assert.equal(dev.cluster, "devnet"); assert.equal(dev.ammVault.layout, "1ec11db");
   for (const p of ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"] as const) assert.deepEqual({ len: dev.programs[p].len, sha256: dev.programs[p].sha256 }, V2_CODE[p]);
   for (const s of ["BTC", "ETH"]) { assert.equal(dev.markets[s].bufferDeposited, "5000000"); assert.equal(dev.markets[s].bufferAuthMode, "wallet"); }
   // 10: the bankruptcy ($1.04) is paid by the $2 buffer, StartWindDown with a fresh oracle is refused, the wind-down came through the stale oracle
@@ -1029,25 +1029,37 @@ test("dcf6996 devnet smoke manifest: programs == the pinned build; buffer-covere
   for (const t of ["FCP", "FCS", "FCD"]) { const w = sm.wd[t];
     assert.equal(w.haircut.adlLong, "333333333"); assert.equal(w.haircut.bufferPaid, w.haircut.shortfall); assert.equal(BigInt(w.haircut.bufferLeft), 2_000_000n - BigInt(w.haircut.shortfall));
     assert.match(w.windDown.b1StartWindDownFreshAfterBankruptcy, /105 oracleNotStale/); assert.equal(w.windDown.path, "stale oracle"); assert.ok(BigInt(w.windDown.oracleAgeSlots) > 150n);
+    assert.equal(w.windDown.op13InExitWindow, "OK");   // 06b4f17: no exit window — op 13 right after StartWindDown (dcf6996: 117)
     assert.match(w.windDown.op15, /123 invalidInstruction/); assert.ok((w.windDown.op13WhileActive as string[]).every((x) => x.endsWith(" 118")));
     assert.ok(BigInt(w.paid.total) >= 32_999_990n && BigInt(w.paid.total) <= 33_000_000n, "winners paid in full (d5d3ee7: $31.96)");
     assert.equal(BigInt(w.bufferOut.sweptToRewardPot) + BigInt(w.bufferOut.withdrawn), BigInt(w.bufferOut.left)); }
   assert.deepEqual([sm.wd.FCP.emptied.by, sm.wd.FCS.emptied.by, sm.wd.FCP.bufferOut.withdrawn, sm.wd.FCS.bufferOut.sweptToRewardPot], ["stranger", "keeper", "0", "0"]);
   // 7 / 8: buffer $1 < bad debt $2.02 -> $1.02 of front unpaid, WINDDOWN by the liquidation; XB without a buffer
   assert.deepEqual([sm.frt.roundB.badDebt, sm.frt.roundB.bufferPaid, sm.frt.roundB.unpaid], ["2020000", "1000000", "1020000"]); assert.match(sm.frt.roundB.sims.windDownAfter, /101 invalidStatus/);
+  assert.equal(sm.frt.roundB.sims.op13InExitWindow, "OK"); assert.equal(sm.frt.roundB.windDownSlot, "0");   // 06b4f17: op 13 at once; windDownSlot is not written
   assert.equal(BigInt(sm.frt.roundB.lp1Loss) + BigInt(sm.frt.roundB.lp2Loss), 1_020_000n + BigInt(sm.frt.roundB.deadShareCash));
   assert.match(sm.cross.bankrupt.windDownBy, /Liquidate/);
   // 11 / 11b PO: inside the wind-down both orders pay $7.99 / $7.99 on chain; refreshed BEFORE the wind-down W1 keeps $8.50 and W2 gets $7.48
   assert.deepEqual([sm.xw.closed.actual.W1, sm.xw.closed.actual.W2], ["7990000", "7990000"]); assert.deepEqual(sm.xw.closed.order, ["LA", "W1", "X", "W2"]);
   assert.deepEqual([sm.po.XV.closed.order[0], sm.po.XV.closed.total.W1, sm.po.XV.closed.total.W2], ["X", "7990000", "7990000"]);
   assert.deepEqual([sm.po.XQ.closed.total.W1, sm.po.XQ.closed.total.W2, sm.po.XQ.closed.badDebt], ["8500000", "7480000", "1020000"]);
-  // XU on dcf6996: the smoke was resumed after an RPC error right after XU.open-W1-LA had landed and sent that open a second time,
-  // so W1 (and LA) carry 1.0 instead of 0.5: W1 is paid its whole $17.00, W2 its whole $8.50, the buffer pays X's bad debt
-  assert.deepEqual([sm.po.XU.closed.total.W1, sm.po.XU.closed.total.W2, sm.po.XU.closed.bufferPaid], ["17000000", "8500000", "1020000"]);
+  // XU: a buffer larger than the bad debt — both winners whole, the buffer pays X's bad debt in the wind-down (Op 13 charges it too)
+  assert.deepEqual([sm.po.XU.closed.total.W1, sm.po.XU.closed.total.W2, sm.po.XU.closed.bufferPaid], ["8500000", "8500000", "1020000"]);
   // 12 BUF: covered bankruptcy (pair nets the buffer charge minus the fee), fronting under ADL, exact cover -> WINDDOWN, insurance whole
   assert.deepEqual([sm.buf.covered.shortfall, sm.buf.covered.bufferPaid, sm.buf.covered.pairNet, sm.buf.exact.shortfall], ["1020000", "1020000", "1000000", "1020000"]);
   assert.match(sm.buf.covered.startWindDown, /105 oracleNotStale/); assert.ok(BigInt(sm.buf.frontAdl.fronted) > 0n && BigInt(sm.buf.frontAdl.adlLong) < ADL_ONE);
   assert.equal(sm.buf.withdrawn.cumBadDebtPaid, "2040000"); assert.equal(sm.exit.buffersLeft, "0");
+  // 13 funding hook (06b4f17): fundE6 inside the cap moves exactly that much per unit from the named side to the other
+  for (const k of ["longsPay", "shortsPay"]) { const f = sm.fnd[k];
+    assert.ok(BigInt(f.fundE6) > 0n && BigInt(f.fundE6) <= BigInt(f.capAtLanding)); assert.equal(BigInt(f.payer), -BigInt(f.fundE6)); assert.equal(f.receiver, f.fundE6);   // 1.0 unit: fundE6 atoms
+    for (const s of ["overCap", "sign2", "fullStepPlusFunding"]) assert.match(f.sims[s], /104 oracleClamp/); }
+  assert.match(sm.fnd.empty.withFunding, /104 oracleClamp/); assert.match(sm.fnd.empty.signOnly, /104 oracleClamp/); assert.equal(sm.fnd.empty.snap, "OK");
+  // the cap at the recorded dt: $100 x 100 bps x dt / 72000
+  assert.equal(oracleFundingCapE6({ markPrice: 100_000_000n, maxMoveBps: 100n, fundingCfg: packFundingCapV2(100), lastOracleSlot: 0n, oiLong: 1n, oiShort: 1n, rawBasisLong: 1n, rawBasisShort: 1n }, 100_000_000n, BigInt(sm.fnd.longsPay.dt)), BigInt(sm.fnd.longsPay.capAtLanding));
+  // 14 CloseAccount (06b4f17): a drained RESOLVED market closed by a stranger who got its rent; portfolio rules; old account lists accepted
+  assert.ok(sm.cls.marketClosed.rentLamports > 0 && sm.cls.marketClosed.to === sm.wd.FCP.windDown.signer && sm.cls.marketClosed.to !== dev.upgradeAuthority); assert.match(sm.cls.portfolioProbe.withCapital, /119 nonzeroState/); assert.match(sm.cls.portfolioProbe.nonOwner, /111 ownerMismatch/);
+  assert.deepEqual([sm.oldForms.create4, sm.oldForms.create5NoSigner, sm.oldForms.create5Signer], ["OK", "OK", "OK"]); assert.match(sm.oldForms.windDown1, /105 oracleNotStale/); assert.match(sm.oldForms.windDown2, /105 oracleNotStale/);
+  for (const n of ["FRT", "XB"]) { const r = n === "FRT" ? sm.frt.resolved : sm.cross.resolved; assert.match(r.tombstone, /123 invalidInstruction/); }   // op 18 is gone
 });
 
 // ------------------------------------------------------------------ d6d9c11: K_SCALE, opening spread cap, keeper firewall

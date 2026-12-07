@@ -1,4 +1,4 @@
-/** DEVNET ONLY. Proof bed for the liquidator's PARTIAL ("slow") takeovers on a v2 (dcf6996) deployment made by
+/** DEVNET ONLY. Proof bed for the liquidator's PARTIAL ("slow") takeovers on a v2 deployment made by
  *  scripts/lean-v2-deploy.ts --devnet: a market at the ROUND-5 parameters (IM 2000 / MM 1000 / liqFee 50 / maxMove 5,
  *  minMm $1, maxFrontBps 5000, buffer = one prize target, bufferAuth zero) whose price WE drive.
  *
@@ -23,6 +23,12 @@
  *            V == SPL == C + I + R + S + Rew + B and records one row; it logs every change of the victim's, the takeover
  *            portfolio's and the AMM's leg, of the buffer and of cumBadDebtPaid, and how long the victim stayed below MM.
  *    report  the end state.
+ *    setup-pair  THE LAUNCH LAYOUT: TWO such markets (TAG at the deployment's BTC price, PAIR_TAG at its ETH price), each
+ *            with its own feed, insurance, buffer and 2x prize long / short, on ONE OracleAmm ctx with ONE LP
+ *            (2 x PRIZE) and ONE shared takeover portfolio of LIQ_USD (default 80). The ctx's utilisation limit is
+ *            then split over two markets and both shorts draw on the same takeover capital. Writes a state file per
+ *            tag (drive / report run per tag, concurrently) and ONE liquidator manifest
+ *            <OUT>/manifest-takeover-<TAG>+<PAIR_TAG>.json.
  *  The liquidator itself is the production keeper (scripts/_lean-liquidator.ts --live) started next to it by
  *  scripts/lean-v2-takeover-devnet.sh. Env: V2_MANIFEST, V2_DEVNET_KEY_DIR, OUT, TAG (A), PRIZE_USD (694.20),
  *  AMM_CAP_PCT (50 = the mainnet formula PRIZE / mark), LP_USD (the LP's capital; default 2 x cap notional), LIQ_PCT (10), LEAD_BPS (5), CONF_BPS (4). No secret is printed. */
@@ -63,6 +69,87 @@ async function newPortfolio(label: string, owner: Keypair, amount: bigint): Prom
     initPortfolio(P, { dex: DEX, portfolio: kp.publicKey, owner: owner.publicKey }), depositCollateral(P, V, { portfolio: kp.publicKey, depositor: O, sourceToken: fTok, amount })], [kp, owner]);
   st[label] = kp.publicKey.toBase58(); save();
   return st[label];
+}
+
+/** setup-pair: see the header. Everything is resumable (each created account is recorded before the next step). */
+async function setupPair() {
+  await assertDevnet(conn);
+  const TAG2 = process.env.PAIR_TAG; if (!TAG2 || TAG2 === TAG) throw new Error("setup-pair needs PAIR_TAG (a second tag)");
+  const ST2 = `${OUT}/takeover-${TAG2}.json`, st2: any = fs.existsSync(ST2) ? JSON.parse(fs.readFileSync(ST2, "utf8")) : { tag: TAG2 };
+  const saveAll = () => { save(); fs.writeFileSync(ST2, JSON.stringify(st2, null, 1) + "\n"); };
+  const liqUsd = parseUsd(process.env.LIQ_USD ?? "80");
+  const legs: { s: any; sym: "BTC" | "ETH" }[] = [{ s: st, sym: "BTC" }, { s: st2, sym: "ETH" }];
+  const sendS = async (s: any, label: string, ixs: TransactionInstruction[], signers: Keypair[] = []) => { await assertDevnet(conn); const sig = await sendTx(conn, funder, ixs, signers, 800_000); (s.signatures ??= {})[label] = sig; saveAll(); await sleep(900); return sig; };
+  const pflS = async (s: any, label: string, owner: Keypair, amount: bigint): Promise<string> => {
+    if (s[label]) return s[label];
+    const kp = Keypair.generate();
+    await sendS(s, `pfl.${label}`, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: kp.publicKey, lamports: await rentOf(PORTFOLIO_SIZE), space: PORTFOLIO_SIZE, programId: P }),
+      initPortfolio(P, { dex: DEX, portfolio: kp.publicKey, owner: owner.publicKey }), depositCollateral(P, V, { portfolio: kp.publicKey, depositor: O, sourceToken: fTok, amount })], [kp, owner]);
+    s[label] = kp.publicKey.toBase58(); saveAll();
+    return s[label];
+  };
+  for (const { s, sym } of legs) {
+    if (!s.p0) { s.p0 = parseMarket((await acct(conn, new PublicKey(mani.markets[sym].market)))!).markPrice.toString(); saveAll(); }
+    const P0 = BigInt(s.p0);
+    if (!s.feed) {
+      const kp = Keypair.generate();
+      await sendS(s, "feed.create", [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: kp.publicKey, lamports: await rentOf(CUSTOM_FEED_ACCOUNT_SIZE), space: CUSTOM_FEED_ACCOUNT_SIZE, programId: MOCK }),
+        customFeedWrite(MOCK, { feed: kp.publicKey, authority: O, price: P0, conf: (P0 * CONF) / 10_000n, publishSlot: BigInt(await conn.getSlot("confirmed")) })], [kp]);
+      s.feed = kp.publicKey.toBase58(); saveAll();
+    }
+    if (!s.market) {
+      const params: MarketParamsV2 = { initPrice: P0, imBps: 2000n, mmBps: 1000n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 5n, maxOi: 1_000_000n * POS_SCALE, maxStaleness: 9000n, minMm: 1_000_000n,
+        rewardRecipient: O, fundingCfg: BigInt(mani.fundingCfg?.packed ?? 0), maxFrontBps: 5000n, insuranceAuth: O, bufferAuth: undefined };
+      const prob = marketParamsV2Problem(params); if (prob) throw new Error(prob);
+      const mKp = Keypair.generate(), aKp = Keypair.generate(), [oracleAuth] = deriveOracleAuth(ADP, aKp.publicKey);
+      await sendS(s, "market.create", [
+        SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mKp.publicKey, lamports: await rentOf(V2.sizes.market), space: V2.sizes.market, programId: P }),
+        createMarketV2(P, { dex: DEX, market: mKp.publicKey, mint: MINT, oracleAuth, params }),
+        SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: aKp.publicKey, lamports: await rentOf(V2.sizes.adapterCfg), space: V2.sizes.adapterCfg, programId: ADP }),
+        adapterInit(ADP, { cfg: aKp.publicKey, admin: O, percolator: P, market: mKp.publicKey, feed: new PublicKey(s.feed), feedType: FEED_TYPE.CUSTOM, maxFeedAge: 150n, maxConfBps: 50n, fundingBpsPerStep: 0n, cfgSigns: true })], [mKp, aKp]);
+      s.market = mKp.publicKey.toBase58(); s.adapterCfg = aKp.publicKey.toBase58(); saveAll();
+    }
+    if (!s.funded) {
+      await sendS(s, "market.insurance+buffer", [depositInsuranceV2(P, V, { market: new PublicKey(s.market), depositor: O, sourceToken: fTok, amount: PRIZE }), depositBuffer(P, V, { market: new PublicKey(s.market), depositor: O, sourceToken: fTok, amount: PRIZE })]);
+      s.funded = true; saveAll();
+    }
+  }
+  // ONE LP with both markets' AMM targets, ONE ctx with two slots (caps by the mainnet formula: PRIZE / mark per market)
+  const lp = await pflS(st, "ammLp", funder, 2n * PRIZE); st2.ammLp = lp;
+  const slots = await Promise.all(legs.map(async ({ s }) => { const P0 = BigInt(s.p0), QTY = (2n * PRIZE * POS_SCALE) / P0, maxInv = (QTY * CAP_PCT) / 100n; const m = parseMarket((await acct(conn, new PublicKey(s.market)))!);
+    return { s, QTY, maxInv, maxFill: maxInv / 7n, marketId: m.marketId }; }));
+  if (!st.ctx) {
+    const a = mani.ammVault, ctxKp = Keypair.generate();
+    const params = { baseSpreadBps: BigInt(a.baseSpreadBps), reduceSpreadBps: BigInt(a.reduceSpreadBps), maxSkewBps: BigInt(a.maxSkewBps), impactBps: BigInt(a.impactBps), confMultBps: BigInt(a.confMultBps), maxUtilBps: BigInt(a.maxUtilBps),
+      crossBetaBps: Number(a.crossBetaBps), toxicFlowMaxBps: Number(a.toxicFlowMaxBps), basisSurchargeBps: Number(a.basisSurchargeBps), quadImpactBps: Number(a.quadImpactBps), volMultBps: Number(a.volMultBps), ewmaDecaySlots: Number(a.ewmaDecaySlots) };
+    await sendS(st, "amm.ctx", [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: ctxKp.publicKey, lamports: await rentOf(V2.sizes.oracleAmmCtx), space: V2.sizes.oracleAmmCtx, programId: AMM }),
+      oracleAmmInit(AMM, { ctx: ctxKp.publicKey, owner: O, percolator: P, ...params, paused: false,
+        markets: slots.map((x) => ({ marketId: x.marketId, feed: new PublicKey(x.s.feed), feedType: FEED_TYPE.CUSTOM, corrGroup: 1, market: new PublicKey(x.s.market), adapterCfg: new PublicKey(x.s.adapterCfg), maxInvQty: x.maxInv, maxFillQty: x.maxFill, maxFeedAge: 300n, maxConfBps: 50n })) }),
+      setPortfolioMatcher(P, { portfolio: new PublicKey(lp), owner: O, matcherCtx: ctxKp.publicKey })], [ctxKp]);
+    st.ctx = ctxKp.publicKey.toBase58(); saveAll();
+  }
+  st2.ctx = st.ctx;
+  for (const x of slots) x.s.amm = { profile: mani.ammVault.profile, maxInvQty: x.maxInv.toString(), maxFillQty: x.maxFill.toString(), capPctOfPosition: Number(CAP_PCT), lpCapital: U(2n * PRIZE), sharedCtxMarkets: 2 };
+  saveAll();
+  for (const { s } of legs) {
+    const P0 = BigInt(s.p0), QTY = (2n * PRIZE * POS_SCALE) / P0, M = new PublicKey(s.market), FEED = new PublicKey(s.feed), CFG = new PublicKey(s.adapterCfg);
+    const long = await pflS(s, "prizeLong", funder, PRIZE), short = await pflS(s, "prizeShort", funder, PRIZE);
+    if (!s.opened) {
+      await sendS(s, "feed.crank0", [customFeedWrite(MOCK, { feed: FEED, authority: O, price: P0, conf: (P0 * CONF) / 10_000n, publishSlot: BigInt(await conn.getSlot("confirmed")) }), adapterCrank(ADP, { cfg: CFG, market: M, feed: FEED, percolator: P })]);
+      await sendS(s, "prize.open", (await withLegRefresh(conn, [trade(P, { dex: DEX, market: M, longPortfolio: new PublicKey(long), longOwner: O, shortPortfolio: new PublicKey(short), shortOwner: O, mode: 0, qty: QTY })], { percolator: P })).instructions);
+      s.opened = { qty: QTY.toString(), leverage: 2 }; saveAll();
+    }
+  }
+  const shared = await pflS(st, "takeover", liqKey, liqUsd); st2.takeover = shared;
+  for (const { s } of legs) { const P0 = BigInt(s.p0), QTY = (2n * PRIZE * POS_SCALE) / P0, liqMark = (P0 * 15_000n) / 11_000n, imWhole = marginWithFloor(QTY, liqMark, 2000n, 1_000_000n);
+    s.sizing = { entry: U(P0), qty: QTY.toString(), notionalAtEntry: U((QTY * P0) / POS_SCALE), liquidatableAtPct: 36.36, wholeLegTakeoverIm: U(imWhole), takeoverCapital: U(liqUsd), takeoverCapitalPctOfIm: Number((liqUsd * 100n) / imWhole), sharedWith: s === st ? TAG2 : TAG }; }
+  saveAll();
+  const LM2 = `${OUT}/manifest-takeover-${TAG}+${TAG2}.json`;
+  writeManifest(LM2, { abi: "v2", commit: mani.commit, cluster: mani.cluster, network: mani.network, percolator: mani.percolator, dex: mani.dex, usdc: mani.usdc, oracleAdapter: mani.oracleAdapter, oracleAmmMatcher: mani.oracleAmmMatcher,
+    markets: Object.fromEntries(legs.map(({ s }, i) => [`TK${i === 0 ? TAG : TAG2}`, { market: s.market, adapterCfg: s.adapterCfg, feed: s.feed, amm: { ctx: st.ctx, lpPortfolio: lp, matcherProgram: mani.oracleAmmMatcher } }])),
+    prizes: { ammLp: lp, long: st.prizeLong, short: st.prizeShort, long2: st2.prizeLong, short2: st2.prizeShort }, liquidator: { owner: liqKey.publicKey.toBase58(), portfolios: { shared } } });
+  say(`setup-pair ${TAG}+${TAG2}: markets ${st.market} ($${U(BigInt(st.p0))}, ${st.opened.qty} units) and ${st2.market} ($${U(BigInt(st2.p0))}, ${st2.opened.qty} units), each with insurance $${U(PRIZE)}, buffer $${U(PRIZE)} and 2x prize long / short of $${U(PRIZE)}; ` +
+    `ONE OracleAmm ctx ${st.ctx} (maxInv ${slots.map((x) => x.maxInv).join(" / ")}, maxFill ${slots.map((x) => x.maxFill).join(" / ")}) with ONE LP ${lp} $${U(2n * PRIZE)}; ONE shared takeover portfolio ${shared} $${U(liqUsd)}; liquidator manifest ${LM2}`);
 }
 
 async function setup() {
@@ -233,6 +320,6 @@ async function report() {
 
 (async () => {
   const cmd = process.argv[2];
-  if (cmd === "setup") await setup(); else if (cmd === "drive") await drive(); else if (cmd === "report") await report(); else throw new Error("usage: _lean-v2-takeover-devnet.ts setup | drive | report");
+  if (cmd === "setup") await setup(); else if (cmd === "setup-pair") await setupPair(); else if (cmd === "drive") await drive(); else if (cmd === "report") await report(); else throw new Error("usage: _lean-v2-takeover-devnet.ts setup | setup-pair | drive | report");
   process.exit(0);
 })().catch((e) => { console.error("ERR", maskSecrets(String((e as Error)?.stack ?? e)).slice(0, 900)); process.exit(1); });

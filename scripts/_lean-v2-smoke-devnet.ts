@@ -1533,8 +1533,9 @@ async function run() {
   await bufferSection();
   await fundingHook();
   await closeSection();
-  if (!smoke.oldForms) {   // 06b4f17 reads fewer accounts; the dcf6996 account lists (a trailing signer) must still be accepted
+  if (!smoke.oldForms?.freshOracle) {   // 06b4f17 reads fewer accounts; the dcf6996 account lists (a trailing signer) must still be accepted
     const tst = new PublicKey(smoke.tst.market), mk0 = Keypair.generate();
+    await touch(tst);   // a FRESH oracle: StartWindDown must stop at the staleness check (105) in both forms
     const create = createMarketV2(P, { dex: DEX, market: mk0.publicKey, mint: MINT, oracleAuth: O, params: { ...OP_PARAMS } });
     const mkAcc = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mk0.publicKey, lamports: await rentOf(V2.sizes.market), space: V2.sizes.market, programId: P });
     const c4 = await simulate(conn, O, [mkAcc, create]);
@@ -1544,7 +1545,7 @@ async function run() {
     const w2 = await simulate(conn, liqKey.publicKey, [startWindDown(P, { market: tst, caller: liqKey.publicKey })]);   // the r4 / dcf6996 form: market + signer
     ck.ok(c4.ok && c5.ok && c5s.ok && w1.code === 105 && w2.code === 105,
       `account lists at ${V2.commit}: CreateMarket with 4 accounts and no signer simulates ${c4.name}; with a fifth, NON-signing account ${c5.name}; in the dcf6996 form (creator = oracleAuth as a signing fifth account) ${c5s.name}. StartWindDown on the ACTIVE TST market with a fresh oracle: 1 account ${w1.name}, the old 2-account form ${w2.name} (both reach the staleness check)`);
-    smoke.oldForms = { create4: c4.name, create5NoSigner: c5.name, create5Signer: c5s.name, windDown1: w1.name, windDown2: w2.name }; save();
+    smoke.oldForms = { freshOracle: true, create4: c4.name, create5NoSigner: c5.name, create5Signer: c5s.name, windDown1: w1.name, windDown2: w2.name }; save();
   }
   { const d = parseDex((await acct(conn, DEX))!); const ms = await Promise.all(smokeMarkets().map(([, k]) => market(k)));
     const r = checkDexInvariants(d, await tokBal(V.vault), ms, []); const only = r.problems.filter((p) => !/Σ\(capital\+lockedMm\)/.test(p));
@@ -1670,7 +1671,7 @@ async function closeSection() {
   }
   if (!d.portfolioClosed) {
     const b0 = await pfl(B);
-    const notEmpty = await simulate(conn, bKey.publicKey, [closeAccount(P, { account: B, authority: bKey.publicKey, destination: bKey.publicKey })]);
+    const notEmpty = await simulate(conn, O, [closeAccount(P, { account: B, authority: bKey.publicKey, destination: O })]);   // fee payer = the funder: the owner key holds no SOL (InvalidAccountForFee otherwise)
     const a0 = await pfl(A);
     if (a0.capital > 0n) await send("CLS.a.withdraw-all", [withdrawCollateral(P, V, { portfolio: A, owner: O, destToken: fTok, amount: a0.capital })]);
     const wrong = await simulate(conn, liqKey.publicKey, [closeAccount(P, { account: A, authority: liqKey.publicKey, destination: liqKey.publicKey })]);
@@ -1683,6 +1684,24 @@ async function closeSection() {
     await send("CLS.b.close-portfolio", [closeAccount(P, { account: B, authority: bKey.publicKey, destination: O })], [bKey]);
     d.portfolioClosed = { sig }; save();
     await cons("14 CLS closed");
+  }
+  if (!d.portfolioProbe) {
+    // the Portfolio rules once more on a fresh account (also re-run after a pass whose simulation had no fee payer):
+    // capital > 0 -> 119, emptied -> closed by its owner, rent to the named destination
+    if (!d.c || !(await acct(conn, new PublicKey(d.c)))) { d.c = (await newPortfolio("CLS.c", bKey, 1_000_000n)).toBase58(); save(); }
+    const C = new PublicKey(d.c), close = closeAccount(P, { account: C, authority: bKey.publicKey, destination: O });
+    const c0 = await pfl(C);
+    const notEmpty = c0.capital > 0n ? await simulate(conn, O, [close]) : null;
+    if (c0.capital > 0n) await send("CLS.c.withdraw-all", [withdrawCollateral(P, V, { portfolio: C, owner: bKey.publicKey, destToken: fTok, amount: c0.capital })], [bKey]);
+    const stranger = await simulate(conn, O, [closeAccount(P, { account: C, authority: liqKey.publicKey, destination: liqKey.publicKey })]);
+    const lam0 = await conn.getBalance(C);
+    const sig = await send("CLS.c.close-portfolio", [close], [bKey]);
+    // the funder is fee payer AND destination: its balance change INSIDE this transaction (other runs spend from the same wallet)
+    const meta = (await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }))?.meta, fee = meta?.fee ?? 0;
+    const after = await conn.getAccountInfo(C, "confirmed"), gained = meta ? meta.postBalances[0] - meta.preBalances[0] : NaN;
+    ck.ok((notEmpty === null || notEmpty.code === 119) && stranger.code === 111 && after === null && gained === lam0 - fee,
+      `Portfolio CloseAccount (fresh portfolio C of another owner): with $${U(c0.capital)} of capital it simulates ${notEmpty?.name ?? "(not probed: already withdrawn)"}; emptied, a non-owner simulates ${stranger.name}; its owner closed it: the account is gone and its rent ${lam0} lamports went to the destination the owner named (the funder's balance in that transaction: +${gained} = rent - fee ${fee})`);
+    d.portfolioProbe = { sig, withCapital: notEmpty?.name ?? null, nonOwner: stranger.name, rentLamports: lam0 }; save();
   }
 }
 

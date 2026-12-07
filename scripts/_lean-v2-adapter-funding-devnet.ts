@@ -97,17 +97,25 @@ async function open(tag: string, m: PublicKey, cfg: PublicKey) {
   const step = await newAdapterMarket("STEP", 0n, 1n);
   await open("STEP", step.market, step.cfg);
   const twin = await newAdapterMarket("STEPEMPTY", 0n, 1n);
-  const probes: any[] = (st.STEP.probes ??= []);
-  for (let i = 0; probes.length < 6 && i < 30; i++) {
+  const probes: any[] = (st.STEP.probes = []);
+  for (let i = 0; probes.filter((p: any) => p.gapBps < 5).length < 4 && i < 60; i++) {
     const ms = await market(step.market), feed = await feedNow();
     if (feed === ms.markPrice) { await sleep(3000); continue; }   // the adapter adds funding only when it moves the mark
+    // A FULL clamp step leaves no budget, so the adapter's funding is 0 and the crank passes: walk the mark to within one
+    // step of the feed with real cranks first; the probe that matters is the PARTIAL step (gap below maxMove)
+    const gap = feed > ms.markPrice ? feed - ms.markPrice : ms.markPrice - feed, fullStep = (ms.markPrice * ms.maxMoveBps) / 10_000n;
+    if (gap >= fullStep) {
+      try { await cranker(step.market, step.cfg).crank(); say(`  STEP walk: gap ${Number((gap * 1_000_000n) / ms.markPrice) / 100} bps >= the full step: a real crank was sent (a full step leaves no clamp budget -> no funding)`); }
+      catch (err) { const t = String((err as Error).message); probes.push({ mark: ms.markPrice.toString(), feed: feed.toString(), gapBps: Number((gap * 1_000_000n) / ms.markPrice) / 100, loaded: `SENT and failed: ${/"Custom":104| 0x68\b/.test(t) ? "104 oracleClamp" : t.slice(0, 80)}`, empty: "-" }); save(); say(`  STEP walk crank failed: ${t.slice(0, 160)}`); }
+      await sleep(2500); continue;
+    }
     const ix = adapterCrank(ADP, { cfg: step.cfg, market: step.market, feed: FEED, percolator: P });
     const ixE = adapterCrank(ADP, { cfg: twin.cfg, market: twin.market, feed: FEED, percolator: P });
     const r = await simulate(conn, O, [ix]), rE = await simulate(conn, O, [ixE]);
-    probes.push({ mark: ms.markPrice.toString(), feed: feed.toString(), loaded: r.name, empty: rE.name }); save();
-    say(`  STEP probe ${probes.length}: mark ${ms.markPrice} feed ${feed}: crank of the LOADED market simulates ${r.name}; crank of the EMPTY twin simulates ${rE.name}`);
+    probes.push({ mark: ms.markPrice.toString(), feed: feed.toString(), gapBps: Number((gap * 1_000_000n) / ms.markPrice) / 100, loaded: r.name, empty: rE.name }); save();
+    say(`  STEP probe ${probes.length}: mark ${ms.markPrice} feed ${feed} (gap ${Number((gap * 1_000_000n) / ms.markPrice) / 100} bps, a PARTIAL step): crank of the LOADED market simulates ${r.name}; crank of the EMPTY twin simulates ${rE.name}`);
     await sleep(4000);
   }
-  say(`RESULT STEP: market ${step.market.toBase58()} fundingCfg 0, adapter fundingBpsPerStep 1, oi ${(await market(step.market)).oiLong}: ${probes.filter((p) => / 104 /.test(` ${p.loaded} `)).length} of ${probes.length} cranks that had to move the mark simulate 104 oracleClamp (the feed may be too old for some: 300); the empty twin: ${probes.filter((p) => p.empty === "OK").length} OK`);
+  say(`RESULT STEP: market ${step.market.toBase58()} fundingCfg 0, adapter fundingBpsPerStep 1, oi ${(await market(step.market)).oiLong}: ${probes.filter((p: any) => p.gapBps < 5 && / 104 /.test(` ${p.loaded} `)).length} of ${probes.filter((p: any) => p.gapBps < 5).length} PARTIAL-step cranks simulate 104 oracleClamp (the adapter's own funding on a market without a cap); full-step cranks pass (no budget left, funding 0); the empty twin: ${probes.filter((p: any) => p.empty === "OK").length} OK`);
   process.exit(0);
 })().catch((e) => { console.error("ERR", maskSecrets(String((e as Error)?.message ?? e)).slice(0, 900)); process.exit(1); });
