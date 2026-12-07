@@ -48,8 +48,8 @@ Percolator-lean **`06b4f17`** runs two perp markets on mainnet, **BTC/USD** and 
 **Rules — this is a live capture-the-flag, not a report-for-payout program.**
 
 - **Everything listed here is in scope:** the four prize portfolios, the AMM LP and its ctx, both insurance pools,
-  both buffers, both reward modules, the Pyth price accounts the programs read, and the liquidator's takeover
-  portfolio.
+  both buffers, both reward modules, and the Pyth price accounts the programs read. **Out of scope:** the liquidator's
+  takeover portfolio — it is our keeper's working capital, not a prize, and no proof covers it.
 - **You must execute the attack on mainnet** against the addresses here. The prize is only what your attack captures
   on-chain. Nothing is paid for reports, write-ups, PoCs or devnet/localnet reproductions.
 - Fixes can land at any time. A bug patched before you execute it has nothing left to capture.
@@ -67,7 +67,7 @@ Percolator-lean **`06b4f17`** runs two perp markets on mainnet, **BTC/USD** and 
 | Market BTC/USD (id 1) | `J8tfNV5PyKv1ocbueNYfRUPJ2ceV18AGAG9oLKgmgwPr` — adapter cfg `9DmTbQNfm1Zp4jL7zheeNrPyc7EEVZbDdKNCVtPuniM5`, reward cfg `36CUPEKxpSyTRUmAoGoc564MUdjLK3nGQ89HvywJAx46` |
 | Market ETH/USD (id 2) | `2chdwNm8bxtRRiRDbB9HkNKYDpPyovvgkYwTTsVzNF6F` — adapter cfg `6DP2smoLJo2NJ6E9NW8yyQ6LZJmHMdUeEULBg3XAER7A`, reward cfg `Ea2cAUy6vbZfjzDP3WJiDKaw3uYhXQDBimiWTTfkrUsF` |
 | OracleAmm ctx (ownerless) | `4WkxizaAsa4tM9SN5jCCQSBp8mxHMFJPyfSQTWiYejbR` |
-| Liquidator takeover portfolio ($45, ours, not part of the $6,942) | `8HF8rgRmBZAUZXL4EyL75D2DoXYANon6WBkDa7WXfSTX` — owner `DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa` |
+| Liquidator takeover portfolio ($45, our keeper's working capital — not a prize, out of scope) | `8HF8rgRmBZAUZXL4EyL75D2DoXYANon6WBkDa7WXfSTX` — owner `DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa` |
 
 All ids, deploy and setup signatures: [`lean-mainnet-v2.json`](lean-mainnet-v2.json).
 
@@ -178,7 +178,7 @@ changed afterwards.
 | reward recipient | the reward-module PDA of that market (BTC `BpufhtnUnrDMYrgWdT3GiqiKGsNkQ9DcejYHiTQfkB6N`, ETH `65rF3zfXzSCfgWHR3r1KC6iY2NHvMP4LG9wshLqbNV92`) | trade fees can only be claimed through the reward module's auction; it has no admin |
 | OracleAmm ctx owner | none (ownerless from creation) | spreads, caps and the feed of the AMM are fixed; the ctx has no pause instruction |
 | closing a market account | anybody, but only a market that is resolved and holds nothing (no positions, insurance, buffer, pot or reward balance) | `CloseAccount` returns the account's rent (~0.003 SOL) to whoever sends it. No funds can be inside; the two round-5 markets cannot reach that state while an insurance LP's dead shares remain |
-| AMM LP portfolio, the four prize portfolios, our insurance receipts (owner: the funder wallet); the liquidator's takeover portfolio (owner: the liquidator wallet) | ordinary user accounts | these are the prizes. Their owner can do what any user can do with their own account, within the same margin rules: withdraw free collateral, close positions, withdraw insurance shares — and, for the LP portfolio, unbind it from the AMM (SetPortfolioMatcher), which stops the AMM from quoting |
+| AMM LP portfolio, the four prize portfolios, our insurance receipts (owner: the funder wallet) | ordinary user accounts | these are the prizes (the liquidator's takeover portfolio, owner the liquidator wallet, is an ordinary account too but is not a prize). Their owner can do what any user can do with their own account, within the same margin rules: withdraw free collateral, close positions, withdraw insurance shares — and, for the LP portfolio, unbind it from the AMM (SetPortfolioMatcher), which stops the AMM from quoting |
 
 Outside the programs: the quote token is USDC; its issuer can freeze token accounts.
 
