@@ -33,10 +33,27 @@
 #                                        posts too (ALARM).
 # Not defaulted here (set them in the settings file): ORACLE_KEYPAIR / FUNDER_KEYPAIR / FEE_PAYER (who pays the fees —
 # a v2 market has no operator oracle key), PRIORITY_MICROLAMPORTS, PYTH_KEY_FILE.
+#
+# AFTER scripts/lean-mainnet-r5-migrate.ts (it writes lean-mainnet-v2-funded.json; nothing else has to be configured):
+# as soon as that manifest exists and LEAN_MANIFEST is not set explicitly, this script serves FOUR markets from it —
+#   BTC, ETH      the funded markets: the settings above, PYTH_SEED_TAG=fd (R5_FUNDED_SEED_TAG)
+#   BTC0, ETH0    the legacy (06b4f17-born, unfunded) markets, CRANK ONLY: same gap trigger (R5_LEGACY_THRESHOLD_BPS,
+#                 default = THRESHOLD_BPS), FEED_MAX_AGE_S=0 (no OracleAmm reads their feed any more; the liveness push
+#                 at 0.4 x maxStaleness keeps them out of StartWindDown, which anyone may call after 9000 slots without
+#                 an oracle update — their buffers would then go to the reward pot), PYTH_SEED_TAG=pv
+# The two sets post the SAME two Pyth feeds with the same fee payer: they must not share the encoded-VAA scratch
+# account, hence the two seed tags. "pv" is the legacy set's on purpose: a keeper that was started before the migration
+# (from lean-mainnet-v2.json, where the legacy markets are called BTC / ETH) holds the lock of its market account and
+# uses "pv"; it keeps serving that market until it is restarted, and the BTC0 / ETH0 instance started here exits at
+# once on the lock. Logs of the legacy set: lean-r5-keeper-btc0.out / -eth0.out.
 set -u
 cd "$(dirname "$0")/.."
 ENV_FILE="${LEAN_R5_KEEPERS_ENV:-$HOME/.lean-r5-keepers.env}"
 if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
+# the funded manifest counts only once the migration has FINISHED it (step 6 adds the legacy markets BTC0 / ETH0 last)
+funded_ready() { [ -r "$PWD/lean-mainnet-v2-funded.json" ] && node -e 'const m=require(process.argv[1]);process.exit(m.verifiedAt&&m.markets&&m.markets.BTC&&m.markets.ETH&&m.markets.BTC0&&m.markets.ETH0?0:1)' "$PWD/lean-mainnet-v2-funded.json" 2>/dev/null; }
+MIGRATED=0
+if [ -z "${LEAN_MANIFEST:-}" ] && funded_ready; then MIGRATED=1; LEAN_MANIFEST=lean-mainnet-v2-funded.json; fi
 export LEAN_MANIFEST="${LEAN_MANIFEST:-lean-mainnet-v2.json}"
 case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;; esac
 export ORACLE_SOURCE="${ORACLE_SOURCE:-pyth}" FEED_ONLY="${FEED_ONLY:-0}"
@@ -47,6 +64,7 @@ case "${1:-}" in
   ""|--live) ;;
   --dry) MODE="--dry" ;;
   --print)
+    [ "$MIGRATED" = 1 ] && echo "MIGRATED layout: BTC ETH (funded, PYTH_SEED_TAG=${R5_FUNDED_SEED_TAG:-fd}) + BTC0 ETH0 (legacy, crank only: THRESHOLD_BPS=${R5_LEGACY_THRESHOLD_BPS:-$THRESHOLD_BPS} FEED_MAX_AGE_S=0 PYTH_SEED_TAG=pv)"
     echo "LEAN_MANIFEST=$LEAN_MANIFEST ORACLE_SOURCE=$ORACLE_SOURCE FEED_ONLY=$FEED_ONLY THRESHOLD_BPS=$THRESHOLD_BPS MIN_INTERVAL_MS=$MIN_INTERVAL_MS MAX_PUSHES_PER_HOUR=$MAX_PUSHES_PER_HOUR FEED_MAX_AGE_S=$FEED_MAX_AGE_S FEED_AGE_LEAD_S=$FEED_AGE_LEAD_S BUDGET_SOL_PER_DAY=$BUDGET_SOL_PER_DAY (settings file: $ENV_FILE$([ -r "$ENV_FILE" ] || echo ' — not present'))"
     exit 0 ;;
   *) echo "usage: $0 [--live | --dry | --print]" >&2; exit 64 ;;
@@ -58,10 +76,18 @@ ABI=$(node -e 'const m=require(process.argv[1]);process.stdout.write(String(m.ab
 # the cluster the manifest claims selects the RPC of the wrapper (which reads ~/.helius without printing it)
 export LEAN_CLUSTER=$(node -e 'const m=require(process.argv[1]);process.stdout.write(String(m.cluster??"mainnet").startsWith("devnet")?"devnet":"mainnet")' "$LEAN_MANIFEST")
 LOGDIR="${R5_KEEPER_LOG_DIR:-$HOME}"
-# R5_KEEPER_SYMBOLS (default "BTC ETH"): the manifest's market keys to serve — "BTC0 ETH0" are the legacy (06b4f17-born,
-# unfunded) markets of a manifest written by scripts/lean-mainnet-r5-migrate.ts
-for sym in ${R5_KEEPER_SYMBOLS:-BTC ETH}; do
+# R5_KEEPER_SYMBOLS (default "BTC ETH"; in the migrated layout "BTC ETH BTC0 ETH0"): the manifest's market keys to serve
+if [ "$MIGRATED" = 1 ]; then SYMBOLS="${R5_KEEPER_SYMBOLS:-BTC ETH BTC0 ETH0}"; else SYMBOLS="${R5_KEEPER_SYMBOLS:-BTC ETH}"; fi
+for sym in $SYMBOLS; do
   log="$LOGDIR/lean-r5-keeper-$(echo "$sym" | tr 'A-Z' 'a-z').out"
-  LEAN_SYMBOL=$sym nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 &
+  case "$sym" in
+    *0) # a legacy market: crank only
+      LEAN_SYMBOL=$sym THRESHOLD_BPS="${R5_LEGACY_THRESHOLD_BPS:-$THRESHOLD_BPS}" FEED_MAX_AGE_S=0 PYTH_SEED_TAG=pv nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 & ;;
+    *) if [ "$MIGRATED" = 1 ]; then
+         LEAN_SYMBOL=$sym PYTH_SEED_TAG="${R5_FUNDED_SEED_TAG:-fd}" nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 &
+       else
+         LEAN_SYMBOL=$sym nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 &
+       fi ;;
+  esac
   echo "round-5 $sym keeper started ($MODE, pid $!), log $log"
 done

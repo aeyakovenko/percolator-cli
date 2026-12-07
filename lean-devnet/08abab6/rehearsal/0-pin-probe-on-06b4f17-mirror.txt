@@ -1,0 +1,14 @@
+08abab6 probes on /home/ubuntu/percolator-cli/.claude/worktrees/agent-a0dab2f19bf0263ab/lean-devnet/08abab6/rehearsal/manifest-r5-mirror.json (manifest commit 06b4f17) — program 5HMQpJ84turK1F7h8WzhdjMHetayh48b2vmyqdtUH8QJ
+
+[pin] matcher 888JsZ4DihMdyhFEKpajAsjPDt2BYaqbvq2nRvBbezrV = 06b4f17; ctx 3SsvEXmyS9LNKAMzvQ2DxjbV9zBHFFyc9amhazdDncEG LP pin @80 = ZERO; our LP EWLZw9Tz3WhyLYnk1VcJDjqLC536HNwTRN9CAF9CDDQi
+  OK   06b4f17 ctx: no pin
+  OK   a foreign portfolio HM3fGVeLygs63j97RC3tGCfLhfsHcBpFcMnrjz5uqDFE bound itself to our ctx (SetPortfolioMatcher, Op 22: accepted by the core on every revision)
+  OK   TradeWithMatcher against the FOREIGN portfolio through our ctx simulates OK — ACCEPTED on 06b4f17: the foreign portfolio is quoted with our ctx's parameters and moves its adaptive state (upstream #30)
+  OK   the same fill against OUR LP portfolio simulates OK (8658 CU)
+  OK   direct OracleAmmQuote: for the foreign portfolio OK, for our LP OK
+  OK   REAL fill: a third portfolio bought 520 BTC units from the AMM (vZmVTW2JmTvtgGxb…); LP leg short 520
+  OK   conservation after the AMM open: @slot 530599801 V=$7122.000000 SPL=$7122.000000 C=$4344.079762 I=$1388.400000 R=$0.000000 S=$0.000000 Rew=$1.120238 B=$1388.400000
+  OK   REAL mode-1 close of it (4pib95CUeRTboBiH…): the AMM is flat on BTC again
+  OK   conservation after the AMM close: @slot 530599813 V=$7122.000000 SPL=$7122.000000 C=$4344.079761 I=$1388.400000 R=$0.000001 S=$0.000000 Rew=$1.120238 B=$1388.400000
+
+PROBES (pin): 9 ok, 0 failed

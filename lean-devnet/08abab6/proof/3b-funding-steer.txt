@@ -1,0 +1,7 @@
+08abab6 probes on /home/ubuntu/percolator-cli/.claude/worktrees/agent-a0dab2f19bf0263ab/lean-devnet/08abab6/manifest-v2-devnet-r5.json (manifest commit 08abab6) — program DHzXoAtjPckyz8t5HvdkESdPerGR7TUPeD1MHCKnj2Cw
+
+[steer] ETH: for 150 s a crank is sent ONLY while the Pyth price is above the mark (what a holder of the long side would do)
+  OK   ETH: 2 cranks sent, 93 polls skipped (feed not above the mark); over 22 slots the LONGS received 171 atoms per unit of the 221 the cap allows = 77.4% of the cap rate (0.0011 bps of the mark; mark 1450317172 -> 1450788763, feed now 1450788763)
+  OK   conservation after the one-sided cranks: @slot 530601347 V=$7766.000000 SPL=$7766.000000 C=$4977.235523 I=$1388.400000 R=$0.000005 S=$0.000000 Rew=$1.208472 B=$1399.156000
+
+PROBES (steer): 2 ok, 0 failed

@@ -1,0 +1,314 @@
+{
+ "pin": {
+  "hijacker": "B2kiYXv2fX3TvQ9mKBX835r2PaphWAVytxFHWrC4D6pE",
+  "taker": "4xjdZh5535GL81UA6mfzn1aiUsCsJtvwshw57qr37LXT",
+  "fill": {
+   "open": "2uN1ZUAHdDYqRr4vKeYjDVVSUVkH9ktKaA3evuKDbXbYDDjHk2kWit9JPQPMzvbmjscAQz8HPfJPqRmZ6Xb1wz6n",
+   "close": "5wtgbrwxhGxPAh7HSBtqsC81gSrPmZgRA2j8s3rmDs7oiDWNr3yNkyn6cEHCaG1ynpftyKU1ZqNhHjYBUuXwG2JM"
+  },
+  "result": {
+   "rev": "08abab6",
+   "hijackTrade": "ix#1 605 oracleAmm.badPortfolio",
+   "hijackQuote": "ix#1 605 oracleAmm.badPortfolio",
+   "ownQuote": "OK"
+  }
+ },
+ "funding.BTC": [
+  {
+   "slot": "530599887",
+   "dt": "11",
+   "mark0": "47531140199",
+   "dMark": "-14078618",
+   "dKLong": "-140822480000",
+   "fundE6": "-3630",
+   "predicted": "-3630",
+   "coreCapE6": "3630",
+   "ok": true
+  },
+  {
+   "slot": "530599917",
+   "dt": "30",
+   "mark0": "47517061581",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "9899",
+   "ok": true
+  },
+  {
+   "slot": "530599951",
+   "dt": "34",
+   "mark0": "47517061581",
+   "dMark": "19051409",
+   "dKLong": "190626280000",
+   "fundE6": "11219",
+   "predicted": "11219",
+   "coreCapE6": "11219",
+   "ok": true
+  },
+  {
+   "slot": "530599981",
+   "dt": "30",
+   "mark0": "47536112990",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "9903",
+   "ok": true
+  },
+  {
+   "slot": "530600016",
+   "dt": "35",
+   "mark0": "47536112990",
+   "dMark": "-17621849",
+   "dKLong": "-176334020000",
+   "fundE6": "-11553",
+   "predicted": "-11553",
+   "coreCapE6": "11553",
+   "ok": true
+  },
+  {
+   "slot": "530600050",
+   "dt": "34",
+   "mark0": "47518491141",
+   "dMark": "9807055",
+   "dKLong": "98182740000",
+   "fundE6": "11219",
+   "predicted": "11219",
+   "coreCapE6": "11219",
+   "ok": true
+  },
+  {
+   "slot": "530600080",
+   "dt": "30",
+   "mark0": "47528298196",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "9901",
+   "ok": true
+  },
+  {
+   "slot": "530600111",
+   "dt": "31",
+   "mark0": "47528298196",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "10231",
+   "ok": true
+  },
+  {
+   "slot": "530600145",
+   "dt": "34",
+   "mark0": "47528298196",
+   "dMark": "23142755",
+   "dKLong": "231539760000",
+   "fundE6": "11221",
+   "predicted": "11221",
+   "coreCapE6": "11221",
+   "ok": true
+  },
+  {
+   "slot": "530600180",
+   "dt": "35",
+   "mark0": "47551440951",
+   "dMark": "19072906",
+   "dKLong": "190844630000",
+   "fundE6": "11557",
+   "predicted": "11557",
+   "coreCapE6": "11557",
+   "ok": true
+  },
+  {
+   "slot": "530600211",
+   "dt": "31",
+   "mark0": "47570513857",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "10240",
+   "ok": true
+  },
+  {
+   "slot": "530600240",
+   "dt": "29",
+   "mark0": "47570513857",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "9580",
+   "ok": true
+  }
+ ],
+ "funding.BTC.summary": {
+  "qty": "29164",
+  "slots": "398",
+  "dMark": "55583953",
+  "netFundingE6": "41264",
+  "longEquityChange": "1622253",
+  "shortEquityChange": "-1622254",
+  "fundingUsd": "1203",
+  "capWindowE6": "131370"
+ },
+ "funding.ETH": [
+  {
+   "slot": "530600304",
+   "dt": "12",
+   "mark0": "1450887910",
+   "dMark": "-330040",
+   "dKLong": "-3301600000",
+   "fundE6": "-120",
+   "predicted": "-120",
+   "coreCapE6": "120",
+   "ok": true
+  },
+  {
+   "slot": "530600340",
+   "dt": "36",
+   "mark0": "1450557870",
+   "dMark": "414718",
+   "dKLong": "4150800000",
+   "fundE6": "362",
+   "predicted": "362",
+   "coreCapE6": "362",
+   "ok": true
+  },
+  {
+   "slot": "530600372",
+   "dt": "32",
+   "mark0": "1450972588",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "322",
+   "ok": true
+  },
+  {
+   "slot": "530600407",
+   "dt": "35",
+   "mark0": "1450972588",
+   "dMark": "-637588",
+   "dKLong": "-6379400000",
+   "fundE6": "-352",
+   "predicted": "-352",
+   "coreCapE6": "352",
+   "ok": true
+  },
+  {
+   "slot": "530600442",
+   "dt": "35",
+   "mark0": "1450335000",
+   "dMark": "-314074",
+   "dKLong": "-3144260000",
+   "fundE6": "-352",
+   "predicted": "-352",
+   "coreCapE6": "352",
+   "ok": true
+  },
+  {
+   "slot": "530600472",
+   "dt": "30",
+   "mark0": "1450020926",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "302",
+   "ok": true
+  },
+  {
+   "slot": "530600501",
+   "dt": "29",
+   "mark0": "1450020926",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "292",
+   "ok": true
+  },
+  {
+   "slot": "530600532",
+   "dt": "31",
+   "mark0": "1450020926",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "312",
+   "ok": true
+  },
+  {
+   "slot": "530600568",
+   "dt": "36",
+   "mark0": "1450020926",
+   "dMark": "574074",
+   "dKLong": "5744360000",
+   "fundE6": "362",
+   "predicted": "362",
+   "coreCapE6": "362",
+   "ok": true
+  },
+  {
+   "slot": "530600603",
+   "dt": "35",
+   "mark0": "1450595000",
+   "dMark": "312796",
+   "dKLong": "3131480000",
+   "fundE6": "352",
+   "predicted": "352",
+   "coreCapE6": "352",
+   "ok": true
+  },
+  {
+   "slot": "530600638",
+   "dt": "35",
+   "mark0": "1450907796",
+   "dMark": "-292992",
+   "dKLong": "-2933440000",
+   "fundE6": "-352",
+   "predicted": "-352",
+   "coreCapE6": "352",
+   "ok": true
+  },
+  {
+   "slot": "530600668",
+   "dt": "30",
+   "mark0": "1450614804",
+   "dMark": "0",
+   "dKLong": "0",
+   "fundE6": "0",
+   "predicted": "0",
+   "coreCapE6": "302",
+   "ok": true
+  }
+ ],
+ "funding.ETH.summary": {
+  "qty": "956281",
+  "slots": "411",
+  "dMark": "-570738",
+  "netFundingE6": "-452",
+  "longEquityChange": "-546219",
+  "shortEquityChange": "546218",
+  "fundingUsd": "-432",
+  "capWindowE6": "4141"
+ },
+ "steer": {
+  "symbol": "ETH",
+  "seconds": 150,
+  "cranks": 2,
+  "skipped": 93,
+  "slots": "22",
+  "netToLongsE6": "171",
+  "capE6": "221",
+  "share": 0.7737
+ }
+}

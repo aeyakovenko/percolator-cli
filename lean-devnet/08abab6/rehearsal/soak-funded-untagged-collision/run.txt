@@ -1,0 +1,2 @@
+scripts/lean-v2-rehearsal-devnet.sh: line 29: npm warn: command not found
+REHEARSAL-RUN done -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a0dab2f19bf0263ab/lean-devnet/08abab6/rehearsal/soak-funded

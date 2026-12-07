@@ -1,0 +1,104 @@
+2026-12-07T21:45:38.451Z oracle adapter revision: 06b4f17 (on-chain code hash)
+2026-12-07T21:45:38.463Z FEED-AGE trigger ON: a Pyth update is posted once the price account is 20s old (FEED_MAX_AGE_S 30 - FEED_AGE_LEAD_S 10), whatever the mark gap; stopped only by an EMPTY spend budget
+2026-12-07T21:45:38.464Z ORACLE_SOURCE=pyth: feed ff61491a9311… price-feed account 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 adapter cfg DFF1tyRihNBEWc2LfzSTiKdaexFQaie5JWqXfaJvPdG3 (maxFeedAge 60s, maxConf 50 bps) PDA 5mZuMVZHYuVWGajMeAj1Wo9ivzm5SB7TX72hWsyNA5VK
+2026-12-07T21:45:38.472Z budget governor ON (Pyth-only, no Custom feed): budget 5.00000 SOL/day ($355.00) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}; mandatory (liveness pushes 0.00090 + feed-age posts of a flat market 0.04320) 0.04410 SOL/day for this keeper
+2026-12-07T21:45:38.483Z symbol ETH market FXHSS4PbKddWzoZEjtM37kWPB9oARtsnPLUwfaZsSrYi
+2026-12-07T21:45:38.483Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a0dab2f19bf0263ab/lean-devnet/08abab6/rehearsal/manifest-r5-mirror.json program 5HMQpJ84turK1F7h8WzhdjMHetayh48b2vmyqdtUH8QJ oracle 5axfJTSvCsEZec5Jbx76yKGPUqUyjWCLsyhfMyNX31Pw lock /tmp/tmp.RJwfUIAgYF/qk-ETH.lock health /tmp/tmp.RJwfUIAgYF/qk-ETH.health
+2026-12-07T21:45:38.483Z quote keeper started: market FXHSS4PbKddWzoZEjtM37kWPB9oARtsnPLUwfaZsSrYi threshold 4 bps, poll 2000 ms, min interval 2000 ms, heartbeat at 40% of maxStaleness, max 1800 pushes/h, sources pyth, LIVE
+2026-12-07T21:45:38.525Z oracle authority is the adapter PDA 5mZuMVZHYuVWGajMeAj1Wo9ivzm5SB7TX72hWsyNA5VK: pushes are [post Pyth update, adapter Crank]
+2026-12-07T21:45:40.530Z push 1451.61->1450.89 gap 32.43 bps reason gap-urgent age 2759 step 725806/725806 RAMP (capped, more to come) 2H5nRmt8YuhL…
+2026-12-07T21:45:40.530Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:45:40.530Z ALARM the Pyth price account is 261s old (FEED_MAX_AGE_S 30): health degraded — the OracleAmm rejects every fill (300) once the account is older than its maxFeedAge
+2026-12-07T21:45:41.988Z push 1450.89->1450.16 gap 27.65 bps reason catch-up age 2 step 725443/725443 RAMP (capped, more to come) 67GGRpcojJL4…
+2026-12-07T21:45:41.988Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-07T21:45:41.988Z the Pyth price account is fresh again (4s)
+2026-12-07T21:45:43.449Z push 1450.16->1449.44 gap 21.05 bps reason catch-up age 2 step 725081/725081 RAMP (capped, more to come) 4in4RjRGvWPh…
+2026-12-07T21:45:43.449Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-07T21:45:45.943Z push 1449.44->1448.71 gap 13.59 bps reason catch-up age 3 step 724718/724718 RAMP (capped, more to come) 4euh2M1NW6tN…
+2026-12-07T21:45:45.943Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:45:47.137Z push 1448.71->1447.99 gap 7.36 bps reason catch-up age 2 step 724356/724356 RAMP (capped, more to come) pY5mVMipxXH1…
+2026-12-07T21:45:47.137Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-07T21:45:49.349Z push 1447.99->1447.64 gap 2.53 bps reason catch-up age 3 step 343443/723994 42mfXPwaEXuq…
+2026-12-07T21:45:49.349Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-07T21:46:07.815Z push 1447.64->1448.31 gap 4.56 bps reason gap age 72 step 660732/723822 RAMP 5ABXw87FV82R…
+2026-12-07T21:46:07.815Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:46:28.216Z push 1448.31->1448.20 gap 0.73 bps reason feed-age age 78 step 106052/724152 2Ciz2NM6E9Ww…
+2026-12-07T21:46:28.216Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:46:48.723Z push 1448.20->1447.92 gap 1.94 bps reason feed-age age 75 step 281188/724099 5dA72a3WaHKW…
+2026-12-07T21:46:48.723Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:47:09.143Z push 1447.92->1448.64 gap 5.33 bps reason gap age 77 step 723959/723959 RAMP (capped, more to come) 2yqjgmgTDBMH…
+2026-12-07T21:47:09.143Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:47:28.450Z push 1448.64->1448.76 gap 0.78 bps reason feed-age age 70 step 113472/724321 2kiiqqLTQXqQ…
+2026-12-07T21:47:28.450Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:47:38.681Z heartbeat: pushes today 11 (total 11 {"gap-urgent":1,"catch-up":5,"gap":2,"feed-age":3}), price pushes last hour 8/1800, max gap 32.43 bps (all-time 32.43), last push 10s ago, oracle age 45/9000 (max seen 31%), AMM unavailable 0s, price account age 12s (max seen 259s, pushed from 20s), send failures 0, spot ok rejects {}, health 0
+2026-12-07T21:47:38.709Z heartbeat: pyth pushes 11 (posted 7, crank-only 4, failed 0) in 18 txs / 18 signatures = 90000 lamports (8182/push), 7903 pushes/day = 0.06466 SOL/day at the observed rate; pyth source {"reads":55,"ok":55,"rejected":0,"hermesErrors":0,"maxDevBps":2.4167181657809036}
+2026-12-07T21:47:38.710Z heartbeat: budget 5.00000 SOL/day ($355.00) shared by 1 keeper(s): spent 24h 0.00009 SOL, last hour 0.00009 -> projected 0.04900 SOL/day ($3.48/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 18 txs 0.00009 SOL {"mark-pyth":"18tx/90000"}; fees measured from 18 landed txs: 90000 lamports actual vs 90000 estimated; 0 never landed (refunded), 0 pending
+2026-12-07T21:47:38.732Z heartbeat: fee payer A3Mu2nQd… balance 529.98627 SOL = 106.0 days of the 5.00 SOL/day budget
+2026-12-07T21:47:49.238Z push 1448.76->1448.32 gap 2.98 bps reason feed-age age 77 step 432121/724377 RAMP 2Dfo9e82z9M9…
+2026-12-07T21:47:49.239Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:48:09.454Z push 1448.32->1448.38 gap 0.35 bps reason feed-age age 76 step 51329/724161 4QNuqcF7s6jY…
+2026-12-07T21:48:09.454Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:48:29.848Z push 1448.38->1448.48 gap 0.73 bps reason feed-age age 75 step 107145/724187 cFM97DS5sJi8…
+2026-12-07T21:48:29.848Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:48:50.244Z push 1448.48->1448.67 gap 1.31 bps reason feed-age age 47 step 190505/724241 5UDgNVFECopr…
+2026-12-07T21:48:50.244Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:49:04.569Z push 1448.67->1449.26 gap 4.07 bps reason gap age 52 step 589850/724336 RAMP 28S4zTudeLPw…
+2026-12-07T21:49:04.569Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:49:31.163Z push 1449.26->1449.98 gap 4.97 bps reason gap age 103 step 721710/724631 RAMP 4ujBiFMx1Hs5…
+2026-12-07T21:49:31.163Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:49:39.322Z heartbeat: pushes today 17 (total 17 {"gap-urgent":1,"catch-up":5,"gap":4,"feed-age":7}), price pushes last hour 10/1800, max gap 4.97 bps (all-time 32.43), last push 8s ago, oracle age 34/9000 (max seen 31%), AMM unavailable 0s, price account age 9s (max seen 259s, pushed from 20s), send failures 0, spot ok rejects {}, health 0
+2026-12-07T21:49:39.344Z heartbeat: pyth pushes 17 (posted 13, crank-only 4, failed 0) in 30 txs / 30 signatures = 150000 lamports (8824/push), 6097 pushes/day = 0.05380 SOL/day at the observed rate; pyth source {"reads":108,"ok":108,"rejected":0,"hermesErrors":0,"maxDevBps":3.0491249012425006}
+2026-12-07T21:49:39.345Z heartbeat: budget 5.00000 SOL/day ($355.00) shared by 1 keeper(s): spent 24h 0.00015 SOL, last hour 0.00015 -> projected 0.04639 SOL/day ($3.29/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 30 txs 0.00015 SOL {"mark-pyth":"30tx/150000"}; fees measured from 30 landed txs: 150000 lamports actual vs 150000 estimated; 0 never landed (refunded), 0 pending
+2026-12-07T21:49:39.393Z heartbeat: fee payer A3Mu2nQd… balance 529.95977 SOL = 106.0 days of the 5.00 SOL/day budget
+2026-12-07T21:49:51.564Z push 1449.98->1449.88 gap 0.69 bps reason feed-age age 78 step 101346/724992 32VTU4XMu5Me…
+2026-12-07T21:49:51.564Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:50:11.053Z ERROR pyth push (feed-age) failed: transaction failed: {"InstructionError":[1,{"Custom":0}]} (G9WzshLiEEv1…)
+2026-12-07T21:50:32.619Z push 1449.88->1449.76 gap 0.83 bps reason feed-age age 162 step 121340/724941 2tmWKSQJKqv8…
+2026-12-07T21:50:32.619Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:50:53.025Z ERROR pyth push (feed-age) failed: transaction failed: {"InstructionError":[1,{"Custom":6002}]} (4R9DFnXnoguf…)
+2026-12-07T21:51:12.205Z push 1449.76->1449.07 gap 4.73 bps reason gap age 159 step 686600/724880 RAMP Jbr7DTaS3uxM…
+2026-12-07T21:51:12.205Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:51:24.432Z push 1449.07->1449.80 gap 5.02 bps reason gap age 42 step 727789/724537 RAMP 51PKjAfC8JbN…
+2026-12-07T21:51:24.432Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:51:40.835Z heartbeat: pushes today 21 (total 21 {"gap-urgent":1,"catch-up":5,"gap":6,"feed-age":9}), price pushes last hour 12/1800, max gap 5.02 bps (all-time 32.43), last push 16s ago, oracle age 69/9000 (max seen 31%), AMM unavailable 0s, price account age 17s (max seen 259s, pushed from 20s), send failures 2, spot ok rejects {}, health 0
+2026-12-07T21:51:40.843Z heartbeat: pyth pushes 21 (posted 17, crank-only 4, failed 2) in 41 txs / 41 signatures = 205000 lamports (9762/push), 5007 pushes/day = 0.04888 SOL/day at the observed rate; pyth source {"reads":161,"ok":161,"rejected":0,"hermesErrors":0,"maxDevBps":3.0491249012425006}
+2026-12-07T21:51:40.843Z heartbeat: budget 5.00000 SOL/day ($355.00) shared by 1 keeper(s): spent 24h 0.00020 SOL, last hour 0.00020 -> projected 0.04419 SOL/day ($3.14/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 41 txs 0.00020 SOL {"mark-pyth":"41tx/205000"}; fees measured from 41 landed txs: 205000 lamports actual vs 205000 estimated; 0 never landed (refunded), 0 pending
+2026-12-07T21:51:40.887Z heartbeat: fee payer A3Mu2nQd… balance 529.95957 SOL = 106.0 days of the 5.00 SOL/day budget
+2026-12-07T21:51:44.941Z push 1449.80->1450.39 gap 4.07 bps reason gap age 77 step 591256/724901 RAMP 4nA49YeCCSaR…
+2026-12-07T21:51:44.941Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:52:03.376Z closing the stranded encoded-VAA scratch account Dkx9xZbVrzopwQRQN5HWjP7Ea5SMrQGXUmeZPCsMe495 (left by a failed push) in this push
+2026-12-07T21:52:04.088Z ERROR pyth push (feed-age) failed: transaction failed: {"InstructionError":[1,{"Custom":2004}]} (4dpsCsSccrd9…)
+2026-12-07T21:52:07.148Z closing the stranded encoded-VAA scratch account Dkx9xZbVrzopwQRQN5HWjP7Ea5SMrQGXUmeZPCsMe495 (left by a failed push) in this push
+2026-12-07T21:52:08.110Z ERROR pyth push (gap) failed: transaction failed: {"InstructionError":[1,{"Custom":2004}]} (2xrgGCRJEQCK…)
+2026-12-07T21:52:15.188Z push 1450.39->1451.09 gap 4.34 bps reason gap age 122 step 698705/725196 RAMP 3AmFzFLERC6X…
+2026-12-07T21:52:15.188Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-07T21:52:28.177Z ERROR pyth push (gap) failed: transaction failed: {"InstructionError":[1,{"Custom":6002}]} (4kosEcQGa3Vs…)
+2026-12-07T21:52:32.218Z push 1451.09->1452.02 gap 8.22 bps reason gap-urgent age 68 step 924529/725546 RAMP jsaHjigje6Lc…
+2026-12-07T21:52:32.218Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-07T21:52:35.235Z ERROR pyth push (gap) failed: transaction failed: {"InstructionError":[1,{"Custom":0}]} (5z8aD6NUyKBp…)
+2026-12-07T21:52:38.950Z ERROR pyth push (gap-urgent) failed: transaction failed: {"InstructionError":[1,{"Custom":0}]} (3Krc5gSCk5E1…)
+2026-12-07T21:52:44.034Z push 1452.02->1453.63 gap 12.06 bps reason gap-urgent age 42 step 1610692/726008 RAMP 636CeWzJyFtE…
+2026-12-07T21:52:44.034Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-07T21:52:50.175Z closing the stranded encoded-VAA scratch account Dkx9xZbVrzopwQRQN5HWjP7Ea5SMrQGXUmeZPCsMe495 (left by a failed push) in this push
+2026-12-07T21:52:51.494Z ERROR pyth push (gap) failed: transaction failed: {"InstructionError":[1,{"Custom":2004}]} (SVSo6Hp58g4V…)
+2026-12-07T21:52:56.798Z push 1453.63->1452.70 gap 6.38 bps reason gap age 43 step 927726/726813 RAMP B3Z6opaMaiMY…
+2026-12-07T21:52:56.798Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:53:16.251Z ERROR pyth push (feed-age) failed: transaction failed: {"InstructionError":[1,{"Custom":0}]} (3ddc7dhv5mqi…)
+2026-12-07T21:53:36.684Z ERROR pyth push (feed-age) failed: transaction failed: {"InstructionError":[1,{"Custom":0}]} (Tpq6zA5AFCHn…)
+2026-12-07T21:53:41.783Z heartbeat: pushes today 26 (total 26 {"gap-urgent":3,"catch-up":5,"gap":9,"feed-age":9}), price pushes last hour 17/1800, max gap 12.06 bps (all-time 32.43), last push 45s ago, oracle age 187/9000 (max seen 31%), AMM unavailable 0s, price account age 5s (max seen 259s, pushed from 20s), send failures 10, spot ok rejects {}, health 0
+2026-12-07T21:53:41.791Z heartbeat: pyth pushes 26 (posted 19, crank-only 7, failed 10) in 57 txs / 57 signatures = 285000 lamports (10962/push), 4648 pushes/day = 0.05095 SOL/day at the observed rate; pyth source {"reads":207,"ok":207,"rejected":0,"hermesErrors":0,"maxDevBps":4.721962479974348}
+2026-12-07T21:53:41.791Z heartbeat: budget 5.00000 SOL/day ($355.00) shared by 1 keeper(s): spent 24h 0.00028 SOL, last hour 0.00028 -> projected 0.04719 SOL/day ($3.35/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 57 txs 0.00028 SOL {"mark-pyth":"57tx/285000"}; fees measured from 57 landed txs: 285000 lamports actual vs 285000 estimated; 0 never landed (refunded), 0 pending
+2026-12-07T21:53:41.833Z heartbeat: fee payer A3Mu2nQd… balance 529.95924 SOL = 106.0 days of the 5.00 SOL/day budget
+2026-12-07T21:53:57.133Z ERROR pyth push (feed-age) failed: transaction failed: {"InstructionError":[1,{"Custom":0}]} (52hYN3PxYsma…)
+2026-12-07T21:54:27.834Z ERROR pyth push (feed-age) failed: transaction failed: {"InstructionError":[1,{"Custom":0}]} (4tducF8Xq3Xk…)
+2026-12-07T21:54:34.979Z push 1452.70->1453.32 gap 4.29 bps reason gap age 399 step 624167/726350 RAMP 3hQeeXGxzaJ6…
+2026-12-07T21:54:34.979Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-07T21:54:45.172Z closing the stranded encoded-VAA scratch account Dkx9xZbVrzopwQRQN5HWjP7Ea5SMrQGXUmeZPCsMe495 (left by a failed push) in this push
+2026-12-07T21:54:46.193Z ERROR pyth push (gap) failed: transaction failed: {"InstructionError":[1,{"Custom":2004}]} (38VSD2GETWSW…)
+2026-12-07T21:54:58.441Z push 1453.32->1453.01 gap 4.07 bps reason gap age 89 step 314466/726662 5RCUL4yBRbp1…
+2026-12-07T21:54:58.441Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-07T21:54:59.584Z SIGINT received: shutting down
+2026-12-07T21:54:59.584Z heartbeat: pushes today 28 (total 28 {"gap-urgent":3,"catch-up":5,"gap":11,"feed-age":9}), price pushes last hour 19/1800, max gap 5.79 bps (all-time 32.43), last push 1s ago, oracle age ?/? (max seen 31%), AMM unavailable 0s, price account age 5s (max seen 259s, pushed from 20s), send failures 13, spot ok rejects {}, health 0
+2026-12-07T21:54:59.584Z quote keeper stopped
+2026-12-07T21:54:59.584Z final: budget 5.00000 SOL/day ($355.00) shared by 1 keeper(s): spent 24h 0.00032 SOL, last hour 0.00032 -> projected 0.04539 SOL/day ($3.22/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 63 txs 0.00032 SOL {"mark-pyth":"63tx/315000"}; fees measured from 63 landed txs: 315000 lamports actual vs 315000 estimated; 0 never landed (refunded), 0 pending
+2026-12-07T21:54:59.585Z final: pyth pushes 28 (posted 20, crank-only 8, failed 13) in 63 txs / 63 signatures = 315000 lamports (11250/push), 4311 pushes/day = 0.04850 SOL/day at the observed rate; pyth source {"reads":240,"ok":240,"rejected":0,"hermesErrors":0,"maxDevBps":4.721962479974348}

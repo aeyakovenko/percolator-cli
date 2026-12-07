@@ -143,6 +143,10 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     const done = h.sha256 === NEW[p].sha256 && h.restZero, missing = Math.max(0, NEW[p].len - h.codeLen), extend = missing > 0 ? Math.max(missing, MIN_EXTEND) : 0;
     progs[p] = { id, rev: d.source === "code" ? d.rev : "unknown", capacity: h.codeLen, extend, done };
     ck.ok(d.source === "code" && h.authority === O.toBase58(), `${p} ${id.toBase58()}: deployed code = ${d.source === "code" ? d.rev : `UNKNOWN (sha256 ${d.sha256?.slice(0, 16)}…)`}, upgrade authority ${h.authority ?? "NONE"}${h.authority === O.toBase58() ? " = funder" : " != funder"}; program data holds ${h.codeLen} B, the 08abab6 ELF is ${NEW[p].len} B${done ? " — ALREADY 08abab6" : extend > 0 ? ` -> ${missing} B short: ExtendProgram by ${extend} B first (the loader's minimum is ${MIN_EXTEND} B)` : " (fits)"}`);
+    // step 5 runs the deploy runbook with V2_KEY_DIR = this directory: it takes each program id from <program>-keypair.json
+    // there. A missing or different key would make it deploy a NEW program instead of using the upgraded one.
+    const kf = `${KEY_DIR}/${p}-keypair.json`;
+    ck.ok(fs.existsSync(kf) && loadKp(kf).publicKey.equals(id), `${p}: ${KEY_DIR}/${p}-keypair.json is the key of ${id.toBase58()} (the runbook of step 5 finds the existing program, it does not deploy)`);
     if (!done) {
       const rBuf = await rent(37 + NEW[p].len);
       solExtend += extend * 6960; solBuffers = Math.max(solBuffers, rBuf);   // rent is 6,960 lamports per byte
@@ -181,9 +185,14 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     if (!ours) { thirdCapital += p.capital + p.totalLockedMm; thirdLegs += legs.filter((l) => legacyMarketKeys.has(l.market.toBase58())).length; }
     say(`  ${ours ? "ours       " : "THIRD PARTY"} ${a} ${name ?? (ours ? "(unnamed)" : "")} owner ${p.owner.toBase58()}: capital $${U(p.capital)} + locked $${U(p.totalLockedMm)}; ${legTxt}`);
   }
-  ck.ok(thirdLegs === 0, `third-party open legs on the legacy markets: ${thirdLegs}${thirdLegs ? " — REFUSING: their AMM exit ends at the matcher upgrade (wait until they are closed, or migrate with a ctx that lists the legacy markets)" : " (third-party collateral on the Dex: $" + U(thirdCapital) + " — WithdrawCollateral is untouched by the upgrade)"}`);
+  // START CONDITIONS are enforced only while the step they protect is still ahead: a resumed run finds the LP re-bound
+  // (and possibly holding inventory), the money moved, and may find new bilateral legs on the legacy markets
+  const matcherDone = !!st.steps["upgrade.oracle_amm_matcher"];
+  if (matcherDone) say(`  (resumed after the matcher upgrade: third-party legs on the legacy markets now ${thirdLegs}, not a start condition any more)`);
+  else ck.ok(thirdLegs === 0, `third-party open legs on the legacy markets: ${thirdLegs}${thirdLegs ? " — REFUSING: their AMM exit ends at the matcher upgrade (wait until they are closed, or migrate with a ctx that lists the legacy markets)" : " (third-party collateral on the Dex: $" + U(thirdCapital) + " — WithdrawCollateral is untouched by the upgrade)"}`);
   const lp0 = await pfl(LP);
-  ck.ok(openLegsOf(lp0).length === 0 && lp0.matcherCtx.toBase58() === legacy.ammVault.ctx, `AMM LP ${LP.toBase58()}: ${openLegsOf(lp0).length} open legs (must be 0: the legacy ctx cannot unwind inventory after the matcher upgrade), capital $${U(lp0.capital)}, bound to the legacy ctx`);
+  if (st.steps.rebalanced) say(`  (resumed after the rebalance: AMM LP ${LP.toBase58()} capital $${U(lp0.capital)} + locked $${U(lp0.totalLockedMm)}, ${openLegsOf(lp0).length} open legs, bound to ${lp0.matcherCtx.toBase58()})`);
+  else ck.ok(openLegsOf(lp0).length === 0 && (matcherDone || lp0.matcherCtx.toBase58() === legacy.ammVault.ctx), `AMM LP ${LP.toBase58()}: ${openLegsOf(lp0).length} open legs (must be 0: the legacy ctx cannot unwind inventory after the matcher upgrade), capital $${U(lp0.capital)}, bound to the legacy ctx`);
 
   say("\n[0e the money]");
   const slot = BigInt(await conn.getSlot("confirmed"));
@@ -226,7 +235,8 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
   say(`  TARGET per funded target: $${U(TARGET)}${process.env.TARGET_USD || st.steps.target ? "" : " (auto: no new USDC needed; an estimate until the pairs are closed — fixed in step 4)"} x 10 = $${U(need10)}${short > 0n ? ` — SHORT by $${U(short)}: put that much USDC into ${fTok.toBase58()} first` : `; left with the funder afterwards: $${U(movable + funderUsdc - need10)}`}`);
   say(`  the round-5 size $694.20 x 10 = $6,942.00 on the funded markets would need $${U(6_942_000_000n > movable + funderUsdc ? 6_942_000_000n - movable - funderUsdc : 0n)} of NEW USDC (the legacy buffers hold $${U(buffers)})`);
   say(`  bounty after the migration at TARGET $${U(TARGET)}: 10 funded targets $${U(need10)} + 2 legacy buffers $${U(buffers)} = $${U(need10 + buffers)} in 12 targets (now: $${U(movable + buffers)} in 10)`);
-  ck.ok(short === 0n, `USDC: 10 x $${U(TARGET)} <= movable $${U(movable)} + funder $${U(funderUsdc)}`);
+  if (st.steps.target) say(`  (resumed: TARGET $${U(TARGET)} was fixed at the rebalance from $${U(BigInt(st.steps.target.totalAtRebalance))})`);
+  else ck.ok(short === 0n, `USDC: 10 x $${U(TARGET)} <= movable $${U(movable)} + funder $${U(funderUsdc)}`);
   // SOL: extends + the largest transient deploy buffer + the new accounts of step 5
   const newRent = 2 * ((await rent(V2.sizes.market)) + (await rent(V2.sizes.adapterCfg)) + (await rent(REWARD_CFG_SIZE)) + 3 * (await rent(165)) + Number(INS_POOL_MIN_RENT_LAMPORTS) + (await rent(MODULE_INS_RECEIPT_SIZE))) + (await rent(V2.sizes.oracleAmmCtx));
   const fees = 0.02e9;
@@ -245,7 +255,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
       ck.ok(ri.ok, `${s}: InsuranceModule Withdraw of all ${ins[s].shares} shares simulates ${ri.name} (${ri.cu} CU)`);
     }
   }
-  if (lpCap > 2n * TARGET) { const r = await simulate(conn, O, [withdrawCollateral(P, VA, { portfolio: LP, owner: O, destToken: fTok, amount: lpCap - 2n * TARGET })]); ck.ok(r.ok, `AMM LP: WithdrawCollateral of the excess $${U(lpCap - 2n * TARGET)} (down to 2 x TARGET) simulates ${r.name}`); }
+  if (!st.steps.rebalanced && lpCap > 2n * TARGET) { const r = await simulate(conn, O, [withdrawCollateral(P, VA, { portfolio: LP, owner: O, destToken: fTok, amount: lpCap - 2n * TARGET })]); ck.ok(r.ok, `AMM LP: WithdrawCollateral of the excess $${U(lpCap - 2n * TARGET)} (down to 2 x TARGET) simulates ${r.name}`); }
 
   if (!EXEC) {
     say("\n[PLAN]");
@@ -256,7 +266,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     say(`  4 rebalance: each of the 4 prize portfolios to $${U(TARGET)}, the LP to $${U(2n * TARGET)}`);
     say(`  5 scripts/lean-v2-deploy.ts steps 3..7 on the same program ids / Dex / portfolios (V2_KEY_DIR=${KEY_DIR}): markets BTC, ETH with funding cap ${FUND_CAP} bps / 8 h + adapter fundingBpsPerStep ${FUND_STEP}, module insurance $${U(TARGET)} + buffer $${U(TARGET)} each (bufferAuth zero), tight OracleAmm ctx pinned to ${LP.toBase58()} + SetPortfolioMatcher, prize pairs at 2x ($${U(2n * TARGET)} notional per leg)`);
     say(`  6 new manifest ${path.basename(NEW_MANI_PATH)}: markets BTC / ETH (funded) + BTC0 / ETH0 (the legacy markets, legacy: true); the legacy manifest ${path.basename(MANI_PATH)} is not rewritten`);
-    say(`  keepers (NOT touched by this script): the running round-5 keepers / liquidator keep serving the legacy markets from ${path.basename(MANI_PATH)}. After step 6: start the funded markets' keepers and move the liquidator + monitor to the new manifest:`);
+    say(`  keepers / liquidator (NOT touched by this script; lean-devnet/08abab6/README.md "Keepers and liquidator"): the running keepers keep cranking the legacy markets. Once ${path.basename(NEW_MANI_PATH)} is complete the cron start scripts (this client on master) start the funded markets' keepers by themselves; the running LIQUIDATOR must be stopped once so that the next cron run starts it on the new manifest. By hand, the same thing is:`);
     say(`    LEAN_R5_KEEPERS_ENV=~/.lean-r5-funded-keepers.env (LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)} PYTH_SEED_TAG=fd — REQUIRED while the legacy keepers run with the same fee payer: both sets post the same Pyth feeds and would otherwise fight over one encoded-VAA scratch account; devnet: every post failed) scripts/lean-r5-keepers-start.sh`);
     say(`    legacy markets, once the funded keepers run: the same start script with a second settings file — LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)} R5_KEEPER_SYMBOLS="BTC0 ETH0" PYTH_SEED_TAG=lg THRESHOLD_BPS=50 FEED_MAX_AGE_S=0 (PYTH_SEED_TAG: two keeper sets with one fee payer and one Pyth feed must not share the encoded-VAA scratch account; no AMM reads their feed any more; the liveness push at 0.4 x maxStaleness = every ~24 min keeps them out of StartWindDown, which anyone may call after 9000 slots without an oracle update)`);
     say(`\nR5-MIGRATE DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
@@ -276,6 +286,15 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     let h = await programCodeHash(conn, id, NEW[p].len);
     if (h && h.sha256 === NEW[p].sha256 && h.restZero) { say(`  ${p} ${id.toBase58()}: already 08abab6`); st.steps[`upgrade.${p}`] ??= { at: new Date().toISOString(), note: "found upgraded" }; saveState(); continue; }
     await assertCluster(conn, CLUSTER);
+    if (p === "oracle_amm_matcher") {
+      // the preflight is minutes old by now, and this upgrade ends every exit through the legacy ctx: look again
+      const now = await snapshotDex(conn, P, DEX);
+      const strangers = now.portfolios.filter((r) => !(r.data.owner.equals(O) || r.data.owner.toBase58() === liqOwner) && openLegsOf(r.data).some((l) => legacyMarketKeys.has(l.market.toBase58())));
+      const lpNow = now.portfolios.find((r) => r.address.equals(LP));
+      const lpLegs = lpNow ? openLegsOf(lpNow.data).length : 0;
+      ck.ok(strangers.length === 0 && lpLegs === 0, `re-check before the matcher upgrade: third-party portfolios with an open leg on a legacy market ${strangers.length}${strangers.length ? ` (${strangers.map((r) => r.address.toBase58()).join(", ")})` : ""}, LP open legs ${lpLegs}`);
+      if (ck.fails.length) throw new Error("somebody holds a position that needs the legacy AMM: STOPPING before the matcher upgrade (core and adapter are upgraded, which changes nothing for the legacy markets; run again once the legs are closed)");
+    }
     if (h!.codeLen < NEW[p].len) {
       const add = Math.max(NEW[p].len - h!.codeLen, MIN_EXTEND);
       say(`  ${p}: ExtendProgram ${id.toBase58()} by ${add} B …`);
@@ -306,6 +325,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
   say("\n[2 close the legacy prize pairs]");
   for (const s of SYMS) {
     const { L, S } = pairs[s];
+    if (st.steps[`close.${s}`]) { say(`  ${s}: already closed`); continue; }
     for (let i = 0; i < 6; i++) {
       const pl = await pfl(L), ps = await pfl(S);
       const ll = openLegsOf(pl).find((l) => l.market.equals(mkt[s].key)), ls = openLegsOf(ps).find((l) => l.market.equals(mkt[s].key));
@@ -325,9 +345,10 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
       await send(`${s}.realize.${k.toBase58().slice(0, 6)}.${i}`, [refreshLeg(P, { dex: DEX, market: mkt[s].key, portfolio: k })]);
     }
     const pl = await pfl(L), ps = await pfl(S), m = parseMarket((await acct(conn, mkt[s].key))!);
-    ck.ok(openLegsOf(pl).length === 0 && openLegsOf(ps).length === 0 && pl.totalLockedMm === 0n && ps.totalLockedMm === 0n,
+    ck.ok(!openLegsOf(pl).some((l) => l.market.equals(mkt[s].key)) && !openLegsOf(ps).some((l) => l.market.equals(mkt[s].key)),
       `${s}: prize pair closed — long $${U(pl.capital)}, short $${U(ps.capital)} (sum $${U(pl.capital + ps.capital)}); legacy market oi ${m.oiLong}/${m.oiShort}, R_m $${U(m.realizedPool)}, P+ $${U(m.totalPosPnl)}`);
-    st.steps[`close.${s}`] ??= { at: new Date().toISOString() }; saveState();
+    if (ck.fails.length) throw new Error(`${s}: the legacy prize pair is not closed: stopping`);
+    st.steps[`close.${s}`] = { at: new Date().toISOString() }; saveState();
   }
   await conserve("closing the legacy pairs");
 
@@ -349,7 +370,8 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
 
   // ------------------------------------------------------------------ 4 rebalance to TARGET
   say("\n[4 rebalance the prize portfolios and the LP]");
-  {
+  if (st.steps.rebalanced) say(`  already done (TARGET $${U(TARGET)})`);
+  else {
     const caps: [string, PublicKey, bigint, bigint][] = [];
     for (const n of PRIZE_NAMES) { const p = await pfl(prizeKey(n)); caps.push([n, prizeKey(n), p.capital, TARGET]); }
     { const p = await pfl(LP); if (openLegsOf(p).length) throw new Error("the AMM LP holds inventory: cannot resize it"); caps.push(["ammLp", LP, p.capital, 2n * TARGET]); }
@@ -367,6 +389,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
     const fb = await tokenBal(fTok);
     ck.ok(fb >= 4n * TARGET, `funder token account: $${U(fb)} >= 4 x TARGET $${U(4n * TARGET)} (two insurance + two buffer deposits of step 5)`);
     if (ck.fails.length) throw new Error("rebalance failed: stopping");
+    st.steps.rebalanced = { at: new Date().toISOString() }; saveState();
   }
   await conserve("the rebalance");
 
@@ -413,6 +436,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
   const c = await conserve("the migration");
   st.steps.done = { at: new Date().toISOString(), conservation: c.line }; saveState();
   say(`\nR5-MIGRATE ${MODE.toUpperCase()}: ${ck.pass} ok, ${ck.fails.length} failed -> ${NEW_MANI_PATH} (state ${STATE_PATH})`);
-  say(`keepers: nothing was stopped or started. Start the funded markets' keepers / move the liquidator and the monitor to LEAN_MANIFEST=${NEW_MANI_PATH}; the legacy keepers keep running on ${MANI_PATH}.`);
+  say(`keepers: nothing was stopped or started. scripts/lean-r5-keepers-start.sh now starts the funded BTC / ETH keepers from ${path.basename(NEW_MANI_PATH)} (PYTH_SEED_TAG=fd) next to the running legacy ones (cron does it within 5 minutes).`);
+  say(`LIQUIDATOR: STOP the running one NOW (it is bound to ${path.basename(MANI_PATH)} and does not see the funded markets), then scripts/lean-r5-liquidator-start.sh — it picks ${path.basename(NEW_MANI_PATH)} and serves all four markets.`);
   process.exit(ck.fails.length ? 1 : 0);
 })().catch((e) => { console.error("ERR", maskSecrets(String((e as Error)?.message ?? e)).slice(0, 900)); process.exit(1); });

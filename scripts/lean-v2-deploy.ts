@@ -651,7 +651,15 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const e = mani.markets[s], m = parseMarket((await acct(conn, new PublicKey(e.market)))!), a = parseAdapterConfig((await acct(conn, new PublicKey(e.adapterCfg)))!);
     ck.ok(m.fundingCfg === FUNDING_CFG && a.fundingBpsPerStep === FUND_STEP, `${s} funding: Market.fundingCfg ${m.fundingCfg} (cap ${m.funding?.maxFund8hBps ?? 0} bps / 8 h), adapter fundingBpsPerStep ${a.fundingBpsPerStep} — ${FUNDING_TEXT.split(":")[0]}`);
   }
-  for (const [n, k, min] of [...Object.entries(pos).map(([n, k]) => [n, k, PRIZE - PRIZE / 1000n] as const), ["ammLp", lp, 2n * PRIZE] as const]) { const p = parsePortfolio((await acct(conn, k))!); ck.ok(p.owner.equals(O) && p.capital + p.totalLockedMm >= min, `prize ${n} ${k.toBase58()}: $${U(p.capital + p.totalLockedMm)}`); }
+  // A prize PAIR is zero-sum: once the mark has moved, the loser's equity is below PRIZE and the winner's gain may still
+  // sit in the market's pot. The pair is checked as a whole (both equities + R_m), so a run resumed minutes after the
+  // positions were opened verifies too; without positions each portfolio is checked alone, as before.
+  if (LEVERAGE > 0n) for (const s of SYMS) {
+    const L = parsePortfolio((await acct(conn, pos[`${s.toLowerCase()}Long`]))!), S = parsePortfolio((await acct(conn, pos[`${s.toLowerCase()}Short`]))!), m = parseMarket((await acct(conn, new PublicKey(mani.markets[s].market)))!);
+    const sum = L.capital + L.totalLockedMm + S.capital + S.totalLockedMm;
+    ck.ok(L.owner.equals(O) && S.owner.equals(O) && sum + m.realizedPool >= 2n * (PRIZE - PRIZE / 1000n), `prize pair ${s}: long $${U(L.capital + L.totalLockedMm)} + short $${U(S.capital + S.totalLockedMm)} (+ the market's pot $${U(m.realizedPool)}) >= 2 x $${U(PRIZE)} less fees`);
+  } else for (const [n, k] of Object.entries(pos)) { const p = parsePortfolio((await acct(conn, k))!); ck.ok(p.owner.equals(O) && p.capital + p.totalLockedMm >= PRIZE - PRIZE / 1000n, `prize ${n} ${k.toBase58()}: $${U(p.capital + p.totalLockedMm)}`); }
+  { const p = parsePortfolio((await acct(conn, lp))!); const eq = p.capital + p.totalLockedMm + p.legs.reduce((a, l) => a + l.posPnl, 0n); ck.ok(p.owner.equals(O) && eq >= 2n * PRIZE - (2n * PRIZE) / 100n, `prize ammLp ${lp.toBase58()}: $${U(eq)} (>= 2 x $${U(PRIZE)} less 1%: the LP may already hold inventory)`); }
   const c = await conservation(conn, P, DEX);
   ck.ok(c.ok, `V == SPL == C + I + R + F + B ${c.line}`);
   mani.verifiedAt = new Date().toISOString(); mani.conservation = c.line; save();

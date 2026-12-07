@@ -43,6 +43,14 @@ set -u
 cd "$(dirname "$0")/.."
 ENV_FILE="${LEAN_R5_LIQUIDATOR_ENV:-$HOME/.lean-r5-liquidator.env}"
 if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
+# AFTER scripts/lean-mainnet-r5-migrate.ts: lean-mainnet-v2-funded.json lists all FOUR markets of the Dex (BTC / ETH
+# funded, BTC0 / ETH0 legacy) with the same takeover portfolio and the new OracleAmm ctx. ONE liquidator serves them
+# all; it is the default as soon as the file exists. A liquidator that was started before the migration holds the
+# per-Dex lock on the old manifest (it does not know the funded markets, sends the 3-account Op 13 and unloads to the
+# dead ctx): STOP IT ONCE after the migration — the next run of this script starts the new one.
+# the funded manifest counts only once the migration has FINISHED it (step 6 adds the legacy markets BTC0 / ETH0 last)
+funded_ready() { [ -r "$PWD/lean-mainnet-v2-funded.json" ] && node -e 'const m=require(process.argv[1]);process.exit(m.verifiedAt&&m.markets&&m.markets.BTC&&m.markets.ETH&&m.markets.BTC0&&m.markets.ETH0?0:1)' "$PWD/lean-mainnet-v2-funded.json" 2>/dev/null; }
+if [ -z "${LEAN_MANIFEST:-}" ] && funded_ready; then LEAN_MANIFEST=lean-mainnet-v2-funded.json; fi
 export LEAN_MANIFEST="${LEAN_MANIFEST:-lean-mainnet-v2.json}"
 case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;; esac
 export WINDDOWN_CLOSE="${WINDDOWN_CLOSE:-on}" POLL_MS="${POLL_MS:-2000}" BUFFER_MIN_USD="${BUFFER_MIN_USD:-100}" BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-0.2}"

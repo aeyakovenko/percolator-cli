@@ -1,0 +1,82 @@
+{
+  "steps": {
+    "upgrade.percolator": {
+      "at": "2026-12-07T21:48:12.958Z",
+      "sig": "4yLYSyFVJGj5gL4pPYp4CB9YwWWBHtTFd4WFYmTW1PdQ51qLMowGMzcW4TjfrYdbUZBw8eb1AtortqZiLb6qewRK",
+      "slot": 530602447
+    },
+    "upgrade.oracle_adapter": {
+      "at": "2026-12-07T21:48:21.533Z",
+      "sig": "39v3XJXGYLo3oGx2CqzJn2qh95PiQeWaiCqFcCpTreyj1qXYaobJipM78hoTxtguh6rb3mUidNsAjWgee5miUZ4F",
+      "slot": 530602483
+    },
+    "upgrade.reward_module": {
+      "at": "2026-12-07T21:48:21.561Z",
+      "note": "found upgraded"
+    },
+    "upgrade.insurance_module": {
+      "at": "2026-12-07T21:48:21.576Z",
+      "note": "found upgraded"
+    },
+    "upgrade.oracle_amm_matcher": {
+      "at": "2026-12-07T21:48:29.967Z",
+      "sig": "HvYATHZJf1jCPz1WEp43YxQvq3K8gcVbkA5edKXgooiCkN6nLxXmJYeMktFQv3m1NfGP7YfezpsN9STiUEtCtjK",
+      "slot": 530602519
+    },
+    "postUpgradeCrank.BTC": {
+      "at": "2026-12-07T21:48:32.248Z",
+      "sig": "3xrfN4t7g7B3bDmWx6f7GKp4z8hVZEzGRMNdApCW9UgdK5eFCFTiau7esQiUHfwbnPFvYV1HerWjNPozKFDV7TMi"
+    },
+    "postUpgradeCrank.ETH": {
+      "at": "2026-12-07T21:48:33.300Z",
+      "sig": "4r2JebLVuAv4VgHWSSmansAkjK2yhRvAe3TGxBbU4rFBwmxeCresApdsEpBRAs1XyWL5STAKKWJWDWJ9P3srGVXd"
+    },
+    "close.BTC": {
+      "at": "2026-12-07T21:48:36.333Z"
+    },
+    "close.ETH": {
+      "at": "2026-12-07T21:48:39.920Z"
+    },
+    "insurance.BTC": {
+      "at": "2026-12-07T21:48:41.942Z",
+      "shares": "694199000",
+      "cash": "694199000"
+    },
+    "insurance.ETH": {
+      "at": "2026-12-07T21:48:44.340Z",
+      "shares": "694199000",
+      "cash": "694199000"
+    },
+    "target": {
+      "target": "555710000",
+      "movable": "5551442408",
+      "totalAtRebalance": "5558174435",
+      "at": "2026-12-07T21:48:44.463Z"
+    },
+    "seed": {
+      "at": "2026-12-07T21:48:55.799Z"
+    },
+    "rebalanced": {
+      "at": "2026-12-07T21:48:44.463Z",
+      "note": "recorded after the fact: the first rehearsal ran before the script wrote this marker"
+    },
+    "funded": {
+      "at": "2026-12-07T22:25:57.754Z"
+    },
+    "done": {
+      "at": "2026-12-07T22:25:57.888Z",
+      "conservation": "@slot 530611900 V=$7126.549194 SPL=$7126.549194 C=$3505.103287 I=$1111.422000 R=$8.130573 S=$0.000000 Rew=$2.073334 B=$2499.820000"
+    }
+  },
+  "signatures": {
+    "BTC.close-legacy-pair": "5dmsKLj2T3TdquNUd9h3PkddNa2hF3R18RKVxtMQij8WyTAeRwLP6vqvVxAwedEz6uS4AHb4gQu7qfQvQTAHvVF8",
+    "ETH.close-legacy-pair": "25uxEYZM3rFSarJK3exAomugcnZZcgfKCmWwk96zMNFkw4cSq1z26SdK1rwJdmXibWqyFndKPZ8RrM9tNzppkU2w",
+    "BTC.withdraw-legacy-insurance": "4hQ4r3Q1C4rbwfJkEj1h2T5iqmxH5F8J1rYNNduTNiinpzSDrgWMBQ4MWzSGdUfLknEpu8BKnszrX7KXbAngT95T",
+    "ETH.withdraw-legacy-insurance": "58JTxae4gMwmTKHnrZ9jorv6Wse6aKCxyKgJsrabYbTMWCCZe26vEwRRVmZKqbVjvRfXvh6RX4THpinVaEdSaR44",
+    "rebalance.withdraw.btcLong": "4jBPSpo9mEMWVs9shvEspdacxco9VjwoWRaYDxybBYpGWywmrgvv39XgGi91bPzJaWxptrXSrK77daL5e2isGsmv",
+    "rebalance.withdraw.btcShort": "2QrmnRaVLS4jduErQEGLvVK6bNuBsim8ScsM2b1SyTmb1y8N97j5Cm2szYQ24gtq4M8d6tAuPKApwXbvAUSBZag9",
+    "rebalance.withdraw.ethLong": "chGiCJN8zyWc4axaN9oBEQmc2YTwAj4BXrTJKrvodLoKXSzv3CR4uLZsaeexn9iVnyKaC5DFKV1Tis7bpgJbuhk",
+    "rebalance.withdraw.ethShort": "2zAFZMSsdffvCbgtGqfDYkX86ESh4CpidXWNz281ZV2M41jGZJUTyFiUwen2qawF1pqTg6jSUtBi7Zz6M3Rt6jCc",
+    "rebalance.withdraw.ammLp": "3bska1is5MZFmUwdESgNW53jr6XjR1oadacFUE68DSQEgoNNHjqjvisJ35oZTSSj7tuaWRhoHJHMPRvKEJLWCH3m"
+  }
+}

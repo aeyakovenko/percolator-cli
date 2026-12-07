@@ -494,7 +494,7 @@ export class QuoteKeeper {
       };
       if (!live) this.shadow = { mark: r.price, slot: c.slot, baseMark: m.markPrice, baseSlot: m.lastOracleSlot };
       this.recordPush(ev, d.reason === "feed-age" ? this.catchUp : r.capped);
-      const fund = ev.fundE6 ? `; funding (predicted) ${ev.fundSign === 1 ? "shorts" : "longs"} pay ${ev.fundE6} atoms per unit = ${(Number(ev.fundE6 * 1_000_000n / (c.mark > 0n ? c.mark : 1n)) / 100).toFixed(4)} bps over ${dt} slots` : "";
+      const fund = ev.fundE6 ? `; funding (predicted) ${ev.fundSign === 1 ? "shorts" : "longs"} pay ${ev.fundE6} atoms per unit = ${(Number((ev.fundE6 * 10_000_000_000n) / (c.mark > 0n ? c.mark : 1n)) / 1e6).toFixed(4)} bps over ${dt} slots` : "";
       this.log(`  via adapter: ${r.posted ? "posted Pyth update + crank" : "crank only (on-chain Pyth feed still fresh)"}${live ? `, ${r.txs} tx${r.txs === 1 ? "" : "s"}` : ""}${fund}`);
       return { kind: "push", reason: d.reason, soon: r.capped, event: ev, ageSlots: c.age, spotStatus: v.status };
     } catch (e) {

@@ -1,0 +1,39 @@
+08abab6 probes on /home/ubuntu/percolator-cli/.claude/worktrees/agent-a0dab2f19bf0263ab/lean-devnet/08abab6/manifest-v2-devnet-r5.json (manifest commit 08abab6) — program DHzXoAtjPckyz8t5HvdkESdPerGR7TUPeD1MHCKnj2Cw
+
+[funding] cap and adapter step per market; 12 real Pyth cranks each
+  BTC crank 1: dt 11 slots, mark 47531140199 -14078618; K long -140822480000 = (-14078618 price -3630 funding) x 10000; funding longs -> shorts 0.0007 bps == kernel -3630 (core cap 3630): true
+  BTC crank 2: dt 30 slots, mark 47517061581 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 9899): true
+  BTC crank 3: dt 34 slots, mark 47517061581 +19051409; K long +190626280000 = (19051409 price +11219 funding) x 10000; funding shorts -> longs 0.0023 bps == kernel 11219 (core cap 11219): true
+  BTC crank 4: dt 30 slots, mark 47536112990 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 9903): true
+  BTC crank 5: dt 35 slots, mark 47536112990 -17621849; K long -176334020000 = (-17621849 price -11553 funding) x 10000; funding longs -> shorts 0.0024 bps == kernel -11553 (core cap 11553): true
+  BTC crank 6: dt 34 slots, mark 47518491141 +9807055; K long +98182740000 = (9807055 price +11219 funding) x 10000; funding shorts -> longs 0.0023 bps == kernel 11219 (core cap 11219): true
+  BTC crank 7: dt 30 slots, mark 47528298196 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 9901): true
+  BTC crank 8: dt 31 slots, mark 47528298196 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 10231): true
+  BTC crank 9: dt 34 slots, mark 47528298196 +23142755; K long +231539760000 = (23142755 price +11221 funding) x 10000; funding shorts -> longs 0.0023 bps == kernel 11221 (core cap 11221): true
+  BTC crank 10: dt 35 slots, mark 47551440951 +19072906; K long +190844630000 = (19072906 price +11557 funding) x 10000; funding shorts -> longs 0.0024 bps == kernel 11557 (core cap 11557): true
+  BTC crank 11: dt 31 slots, mark 47570513857 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 10240): true
+  BTC crank 12: dt 29 slots, mark 47570513857 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 9580): true
+  OK   BTC: 12 cranks landed, 6 carried funding; every K change == price move + funding with the funding == the client kernel and <= the core cap (12 of 12)
+  FAIL BTC: the funding of every crank was exactly the core's cap for it (sum |funding| 60399 == sum of caps 120153 atoms per unit): with fundingBpsPerStep 1 the rate term binds
+  OK   BTC: prize pair of 29164 units over 398 slots — mark +55583953, net funding +41264 atoms per unit (to the longs); long equity +$1.622253, short -$1.622254; of that the FUNDING moved $0.001203 short -> long (predicted long change $1.622253; zero-sum within 2 atoms)
+  OK   BTC: |net funding| 41264 <= the cap for the window 131370 atoms per unit (5 bps / 8 h x 398 slots) = 0.0086 of 0.0276 bps
+  OK   conservation after BTC funding cranks: @slot 530600283 V=$7444.000000 SPL=$7444.000000 C=$4660.657525 I=$1388.400000 R=$0.000003 S=$0.000000 Rew=$1.164472 B=$1393.778000
+  ETH crank 1: dt 12 slots, mark 1450887910 -330040; K long -3301600000 = (-330040 price -120 funding) x 10000; funding longs -> shorts 0.0008 bps == kernel -120 (core cap 120): true
+  ETH crank 2: dt 36 slots, mark 1450557870 +414718; K long +4150800000 = (414718 price +362 funding) x 10000; funding shorts -> longs 0.0024 bps == kernel 362 (core cap 362): true
+  ETH crank 3: dt 32 slots, mark 1450972588 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 322): true
+  ETH crank 4: dt 35 slots, mark 1450972588 -637588; K long -6379400000 = (-637588 price -352 funding) x 10000; funding longs -> shorts 0.0024 bps == kernel -352 (core cap 352): true
+  ETH crank 5: dt 35 slots, mark 1450335000 -314074; K long -3144260000 = (-314074 price -352 funding) x 10000; funding longs -> shorts 0.0024 bps == kernel -352 (core cap 352): true
+  ETH crank 6: dt 30 slots, mark 1450020926 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 302): true
+  ETH crank 7: dt 29 slots, mark 1450020926 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 292): true
+  ETH crank 8: dt 31 slots, mark 1450020926 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 312): true
+  ETH crank 9: dt 36 slots, mark 1450020926 +574074; K long +5744360000 = (574074 price +362 funding) x 10000; funding shorts -> longs 0.0024 bps == kernel 362 (core cap 362): true
+  ETH crank 10: dt 35 slots, mark 1450595000 +312796; K long +3131480000 = (312796 price +352 funding) x 10000; funding shorts -> longs 0.0024 bps == kernel 352 (core cap 352): true
+  ETH crank 11: dt 35 slots, mark 1450907796 -292992; K long -2933440000 = (-292992 price -352 funding) x 10000; funding longs -> shorts 0.0024 bps == kernel -352 (core cap 352): true
+  ETH crank 12: dt 30 slots, mark 1450614804 +0; K long +0 = (0 price +0 funding) x 10000; funding 0 == kernel 0 (core cap 302): true
+  OK   ETH: 12 cranks landed, 7 carried funding; every K change == price move + funding with the funding == the client kernel and <= the core cap (12 of 12)
+  FAIL ETH: the funding of every crank was exactly the core's cap for it (sum |funding| 2252 == sum of caps 3782 atoms per unit): with fundingBpsPerStep 1 the rate term binds
+  OK   ETH: prize pair of 956281 units over 411 slots — mark -570738, net funding -452 atoms per unit (to the shorts); long equity -$0.546219, short +$0.546218; of that the FUNDING moved $0.000432 long -> short (predicted long change $0.546218; zero-sum within 2 atoms)
+  OK   ETH: |net funding| 452 <= the cap for the window 4141 atoms per unit (5 bps / 8 h x 411 slots) = 0.0031 of 0.0285 bps
+  OK   conservation after ETH funding cranks: @slot 530600709 V=$7766.000000 SPL=$7766.000000 C=$4972.613523 I=$1388.400000 R=$0.000005 S=$0.000000 Rew=$1.208472 B=$1403.778000
+
+PROBES (funding): 8 ok, 2 failed

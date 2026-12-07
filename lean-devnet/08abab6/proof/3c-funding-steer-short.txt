@@ -1,0 +1,7 @@
+08abab6 probes on /home/ubuntu/percolator-cli/.claude/worktrees/agent-a0dab2f19bf0263ab/lean-devnet/08abab6/manifest-v2-devnet-r5.json (manifest commit 08abab6) — program DHzXoAtjPckyz8t5HvdkESdPerGR7TUPeD1MHCKnj2Cw
+
+[steer] ETH: for 75 s a crank is sent ONLY while the Pyth price is below the mark (what a holder of the short side would do); nobody else cranks this market meanwhile
+  OK   ETH: 5 cranks sent, 39 polls skipped with the feed on the other side of the mark, 0 without a price; up to its last crank (74 slots) the SHORTS received 100 atoms per unit of the 745 the cap allows = 13.4% of the cap rate, and NOTHING went the other way (0.0006 bps of the mark; mark 1450063369 -> 1447644869, feed now 1447918361). The 243 slots since are still unclaimed: the next crank decides who gets them
+  OK   conservation after the one-sided cranks: @slot 530602139 V=$7766.000000 SPL=$7766.000000 C=$4977.235523 I=$1388.400000 R=$0.000005 S=$0.000000 Rew=$1.208472 B=$1399.156000
+
+PROBES (steer): 2 ok, 0 failed
