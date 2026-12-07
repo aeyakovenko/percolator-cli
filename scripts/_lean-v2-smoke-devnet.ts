@@ -45,7 +45,7 @@
  *    npx tsx scripts/_lean-v2-smoke-devnet.ts --exit     phase EXIT: close every position, every LP burns its shares,
  *        all collateral is withdrawn
  *
- *  Env: V2_MANIFEST (default lean-devnet/a603814/manifest-v2-devnet.json), R4_MIRROR_MANIFEST, CAPTURE_FIXTURE=1 writes
+ *  Env: V2_MANIFEST (default lean-devnet/d6d9c11/manifest-v2-devnet.json), R4_MIRROR_MANIFEST, CAPTURE_FIXTURE=1 writes
  *  tests/lean/fixtures/v2-devnet.json (real v2 account bytes). */
 import { Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, createTransferInstruction } from "@solana/spl-token";
@@ -70,9 +70,9 @@ import { TransactionInstruction as TxIx } from "@solana/web3.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXIT = process.argv.includes("--exit");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/a603814/manifest-v2-devnet.json`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/d6d9c11/manifest-v2-devnet.json`;
 const R4_PATH = process.env.R4_MIRROR_MANIFEST ?? `${REPO}/lean-devnet/upgrade-proof/r5-fronting/manifest-r5-devnet.json`;
-const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-a603814-devnet`;
+const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-d6d9c11-devnet`;
 const mani = readManifest(MANI_PATH);
 if (manifestAbi(mani) !== "v2" || !String(mani.cluster).startsWith("devnet")) throw new Error(`${MANI_PATH} is not a devnet v2 manifest`);
 const rpcUrl = process.env.SOLANA_RPC_URL ?? `https://devnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
@@ -126,6 +126,8 @@ async function newPortfolio(label: string, owner: Keypair, amount: bigint): Prom
     initPortfolio(P, { dex: DEX, portfolio: kp.publicKey, owner: owner.publicKey }), depositCollateral(P, V, { portfolio: kp.publicKey, depositor: O, sourceToken: fTok, amount })], [kp, owner]);
   return kp.publicKey;
 }
+/** round 5: the fronting cap of the FRT scenario market (the cap the mainnet markets get) */
+const FRT_FRONT = BigInt(process.env.SMOKE_FRT_FRONT_BPS ?? "5000");
 const OP_PARAMS: MarketParamsV2 = { initPrice: 100_000_000n, imBps: 1000n, mmBps: 600n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 100n, maxOi: 1_000_000_000_000n, exitWindow: 10n, maxStaleness: 400n, minMm: 1_000_000n, rewardRecipient: O };
 /** an operator-oracle market (oracleAuth = rewardRecipient = funder) */
 async function newMarket(label: string, params: MarketParamsV2): Promise<PublicKey> {
@@ -264,10 +266,10 @@ const bilateral = async (label: string, mkt: PublicKey, long: [PublicKey, Keypai
 
 // ============================================================================ 7 fronting (single market, module pool with two LPs)
 async function fronting() {
-  say("\n[7 FRONTING on FRT (maxFrontBps 10000, insuranceAuth = InsuranceModule pool, LP1 $12 + LP2 $8): front / LP leaves while fronted / repay | bankrupt loser -> unpaid front shared by the LPs | PIN REGRESSION]");
+  say(`\n[7 FRONTING on FRT (maxFrontBps ${FRT_FRONT}, insuranceAuth = InsuranceModule pool, LP1 $12 + LP2 $8): front / LP leaves while fronted / repay | bankrupt loser -> unpaid front shared by the LPs | PIN REGRESSION]`);
   const f: any = (smoke.frt ??= {});
   const D1 = 12_000_000n, D2 = 8_000_000n, INS = D1 + D2, Q = 1_000_000n;
-  if (!f.market) { f.market = (await newModuleMarket("FRT", { ...OP_PARAMS, maxFrontBps: 10_000n }, 0n)).toBase58(); save(); }
+  if (!f.market) { f.market = (await newModuleMarket("FRT", { ...OP_PARAMS, maxFrontBps: FRT_FRONT }, 0n)).toBase58(); save(); }
   const FRT = new PublicKey(f.market), loserKey = namedKey("smoke-loser"), M = { FRT };
   if (!f.lpIn) {
     await lpDeposit("FRT.lp1-deposit", FRT, LP1, D1);
@@ -275,7 +277,7 @@ async function fronting() {
     f.lpIn = true; save();
   }
   { const m = await market(FRT), pl = await poolSt(FRT), pa = await conn.getAccountInfo(poolOf(FRT), "confirmed");
-    ck.ok(m.abi === "v2" && m.maxFrontBps === 10_000n && m.insuranceAuth?.equals(poolOf(FRT)) === true && pa!.owner.equals(INSM) && pa!.data.length === INS_POOL_SIZE && pl.market.equals(FRT) && pl.cooldownSlots === 0n,
+    ck.ok(m.abi === "v2" && m.maxFrontBps === FRT_FRONT && m.insuranceAuth?.equals(poolOf(FRT)) === true && pa!.owner.equals(INSM) && pa!.data.length === INS_POOL_SIZE && pl.market.equals(FRT) && pl.cooldownSlots === 0n,
       `FRT market ${FRT.toBase58()}: ${V2.sizes.market} B, maxFrontBps ${m.maxFrontBps}, insuranceAuth = pool PDA ${poolOf(FRT).toBase58()} (152 B, owned by the module, created by InitPool in the market's transaction, cooldown 0); insurance $${U(m.insurance)}, insFronted $${U(m.insFronted)}, totalShares ${pl.totalShares} (LP1 ${await lpShares(FRT, LP1)}, LP2 ${await lpShares(FRT, LP2)}, dead ${DEAD_INS_SHARES})`); }
   if (!f.winner) { f.winner = (await newPortfolio("FRT.winner", funder, 15_000_000n)).toBase58(); save(); }
   if (!f.loser) { f.loser = (await newPortfolio("FRT.loser", loserKey, 11_000_000n)).toBase58(); save(); }
@@ -1410,7 +1412,7 @@ async function run() {
     const donate = await simulate(conn, O, [depositInsuranceV2(P, V, { market: BTC, depositor: O, sourceToken: fTok, amount: 1n })]);
     const again = await simulate(conn, O, [insInitPool(INSM, { payer: O, market: BTC, dex: DEX, quoteMint: MINT, percolatorProgram: P, cooldownSlots: 0n })]);
     const rdy = insModuleWithdrawReadyAt(pl, rcSt, BigInt(await conn.getSlot("confirmed")));
-    ck.ok(early.code === 505 && foreign.code === 111 && core.code === 102 && donate.ok && !again.ok,
+    ck.ok((pl.cooldownSlots === 0n ? early.ok : early.code === 505) && foreign.code === 111 && core.code === 102 && donate.ok && !again.ok,
       `BTC pool (cooldown ${pl.cooldownSlots} slots): LP2 withdrawing right after its deposit simulates ${mname(early)} (client: ready at slot ${rdy.readySlot}, ${rdy.slotsLeft} slots left); another key on LP2's receipt simulates ${mname(foreign)}; core WithdrawInsurance by the funder wallet simulates ${core.name}; a core DepositInsurance by anyone (a donation to the share holders) simulates ${donate.name}; a second InitPool simulates ${again.name}`);
     await waitSlotPast(rdy.readySlot, "the pool's withdraw cooldown");
     const wd = await lpWithdraw("BTC.lp2-withdraw-after-cooldown", BTC, LP2);

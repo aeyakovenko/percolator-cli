@@ -59,6 +59,7 @@
  */
 import { Connection, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { IX, SIDE, POS_SCALE, ADL_ONE, MAX_PRICE } from "./constants.js";
+import { kScaleOf, type LeanAbi } from "./abi.js";
 import { parsePortfolio, parseMarket, type Market, type Leg } from "./parsers.js";
 import { adapterCrank } from "./instructions.js";
 import { withLegRefresh } from "./refresh.js";
@@ -109,27 +110,30 @@ const ceilDiv = (a: bigint, b: bigint) => (a + b - 1n) / b;
  * K of both sides after an UpdateOracle that moves the mark to `newPrice` — the price-move part of `handleUpdateOracle`
  * (Program.lean:1067-1076): the winning side gains floor(adl * diff / ADL_ONE), the losing side pays
  * ceil(oi * diff / rawBasis) (or `diff` when its rawBasis is 0). Funding and the clamp are NOT modelled.
+ * d6d9c11 (abi "v2"): `diff` is the price delta x K_SCALE (applyKDelta :1003); `abi` absent = r4 (scale 1).
  */
-export function projectOracleK(m: Pick<Market, "markPrice" | "kLong" | "kShort" | "adlLong" | "adlShort" | "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort">, newPrice: bigint): { kLong: bigint; kShort: bigint } {
+export function projectOracleK(m: Pick<Market, "markPrice" | "kLong" | "kShort" | "adlLong" | "adlShort" | "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort"> & { abi?: LeanAbi }, newPrice: bigint): { kLong: bigint; kShort: bigint; abi?: LeanAbi } {
   if (newPrice <= 0n || newPrice > MAX_PRICE) throw new RangeError(`projectOracleK: newPrice ${newPrice} out of range`);
-  const old = m.markPrice;
+  const old = m.markPrice, ks = kScaleOf(m.abi);
+  const tag = m.abi === undefined ? {} : { abi: m.abi };
   if (newPrice > old) {
-    const diff = newPrice - old;
-    return { kLong: m.kLong + (m.adlLong * diff) / ADL_ONE, kShort: m.kShort - (m.rawBasisShort === 0n ? diff : ceilDiv(m.oiShort * diff, m.rawBasisShort)) };
+    const diff = (newPrice - old) * ks;
+    return { kLong: m.kLong + (m.adlLong * diff) / ADL_ONE, kShort: m.kShort - (m.rawBasisShort === 0n ? diff : ceilDiv(m.oiShort * diff, m.rawBasisShort)), ...tag };
   }
   if (old > newPrice) {
-    const diff = old - newPrice;
-    return { kLong: m.kLong - (m.rawBasisLong === 0n ? diff : ceilDiv(m.oiLong * diff, m.rawBasisLong)), kShort: m.kShort + (m.adlShort * diff) / ADL_ONE };
+    const diff = (old - newPrice) * ks;
+    return { kLong: m.kLong - (m.rawBasisLong === 0n ? diff : ceilDiv(m.oiLong * diff, m.rawBasisLong)), kShort: m.kShort + (m.adlShort * diff) / ADL_ONE, ...tag };
   }
-  return { kLong: m.kLong, kShort: m.kShort };
+  return { kLong: m.kLong, kShort: m.kShort, ...tag };
 }
 
 /** Classify one leg against its Market's K exactly as `settleAndRefreshLeg` branches (Program.lean:670-684). */
-export function classifyLeg(leg: Pick<Leg, "side" | "rawBasis" | "entryK">, k: { kLong: bigint; kShort: bigint }): { class: Exclude<LegPnlClass, "probe">; pnl: bigint } {
+export function classifyLeg(leg: Pick<Leg, "side" | "rawBasis" | "entryK">, k: { kLong: bigint; kShort: bigint; abi?: LeanAbi }): { class: Exclude<LegPnlClass, "probe">; pnl: bigint } {
   if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) return { class: "neutral", pnl: 0n };
   const kSide = leg.side === SIDE.LONG ? k.kLong : k.kShort;
-  if (kSide > leg.entryK) return { class: "winner", pnl: (leg.rawBasis * (kSide - leg.entryK)) / POS_SCALE };
-  if (leg.entryK > kSide) return { class: "loser", pnl: -ceilDiv(leg.rawBasis * (leg.entryK - kSide), POS_SCALE) };
+  const d = POS_SCALE * kScaleOf(k.abi);   // d6d9c11: POS_SCALE * K_SCALE
+  if (kSide > leg.entryK) return { class: "winner", pnl: (leg.rawBasis * (kSide - leg.entryK)) / d };
+  if (leg.entryK > kSide) return { class: "loser", pnl: -ceilDiv(leg.rawBasis * (leg.entryK - kSide), d) };
   return { class: "neutral", pnl: 0n };
 }
 

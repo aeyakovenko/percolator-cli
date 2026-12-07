@@ -45,6 +45,12 @@
  *    DUST_NOTIONAL_USD=1          solvent legs below this notional are logged and skipped (unless near-bankrupt)
  *    NEAR_BANKRUPT_STEPS=2        near-bankrupt = equity within this many max oracle moves of zero
  *    REFRESH_MIN_LOSS_USD=0.25    refresh a loser whose unsettled loss is at least this
+ *    FIREWALL_REFRESH_BPS=2500    v2 (d6d9c11 "Change 4", the keeper hypothesis): refresh a loser, whatever its size, once
+ *                                 its unsettled loss has consumed this share of the leg's OWN cushion posPnl + lockedMm
+ *                                 (most consumed first, ahead of every other refresh, and NOT held back by the
+ *                                 liquidation reserve of the refresh budget). Past 100% the owner can strip the shared
+ *                                 free capital through another market and default: this market's buffer then pays.
+ *                                 0 = off
  *    REPAY_MIN_LOSS_USD=0.01      ... or at least this when its market needs a repay (insFronted > 0 / R < P)
  *    REPAY_COOLDOWN_SLOTS=750     a refresh that repays insFronted stamps lastRampSlot (AMM inventory-increasing fills and
  *                                 fronting pause for 150 slots): one burst per market, then this many slots of silence
@@ -191,6 +197,7 @@ async function main() {
     nearBankruptSteps: BigInt(envNum("NEAR_BANKRUPT_STEPS", 2, 0, 1000)),
     takeover: false,
     refreshMinLoss: usdToAtoms(envNum("REFRESH_MIN_LOSS_USD", 0.25, 0.000001, 1e9)),
+    firewallBps: BigInt(envNum("FIREWALL_REFRESH_BPS", 2500, 0, 10_000)),
     repayMinLoss: usdToAtoms(envNum("REPAY_MIN_LOSS_USD", 0.01, 0.000001, 1e9)),
     repayCooldownSlots: BigInt(envNum("REPAY_COOLDOWN_SLOTS", 750, 0, 10_000_000)),
     maxLiquidationsPerTick: envNum("MAX_LIQ_PER_TICK", 4, 0, 100),
@@ -247,7 +254,7 @@ async function main() {
   log(`liquidator ${live ? "LIVE" : "DRY (nothing is sent)"} on ${cluster}: program ${P.toBase58()} dex ${dex.toBase58()} markets ${targets.map((m) => `${m.symbol}=${m.key.toBase58()}`).join(" ")}`);
   log(`manifest ${maniPath} | fee payer ${payer ? payer.publicKey.toBase58() : `(no key at ${keyPath}: plans are printed, not simulated)`} | fee ATA ${ata ? `${ata.toBase58()}${ataExists ? "" : " (missing)"}` : "-"} | lock ${lockFile} health ${healthFile}`);
   log(`policy: solvent=${policy.solventPolicy} dust<$${U(policy.dustNotional)} nearBankruptSteps=${policy.nearBankruptSteps} abi=${abiSpec.abi} mode=${liqPortfolios.length ? `1 (takeover into ${liqPortfolios.map((k) => k.toBase58()).join(" / ")}) for solvent legs, 0 for bankrupt` : abiSpec.caps.mode0NeedsShortfall ? "0 for BANKRUPT legs only — NO takeover portfolio: solvent under-margined legs CANNOT be liquidated on this ABI" : "0 (ADL close)"} ` +
-    `refresh loss>=$${U(policy.refreshMinLoss)} repay loss>=$${U(policy.repayMinLoss)} repayCooldown=${policy.repayCooldownSlots} slots | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
+    `refresh loss>=$${U(policy.refreshMinLoss)} firewall>=${policy.firewallBps ?? 0n} bps of posPnl+lockedMm repay loss>=$${U(policy.repayMinLoss)} repayCooldown=${policy.repayCooldownSlots} slots | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
   if (live && payer && ata && ataIx && !ataExists) {
     await assertCluster(conn, cluster);
     const sig = await sendTx(conn, payer, [ataIx], [], 60_000);
@@ -469,7 +476,8 @@ async function main() {
       for (let i = 0; i < rs.length; i += refreshBatch) {
         let batch = rs.slice(i, i + refreshBatch);
         const desc = (b: PlannedRefresh[]) => `${sym(mk)} ${b.map((r) => `${short(r.eval.portfolio)} ${sideName(r.eval.side)} loss $${U(r.loss)} [${r.trigger}] last refreshed ${snap.slot - r.eval.lastRefreshSlot} slots ago`).join("; ")}${fronted ? ` | market insFronted $${U(m.insFronted)} (repay stamps the ramp: ${policy.repayCooldownSlots}-slot cooldown afterwards)` : ""}`;
-        if (!refreshAllowed(1)) { stats.deferredBudget += batch.length; sayOnce(`budget:${mk}`, `budget: REFRESH DEFERRED (${batch.length} leg(s) on ${sym(mk)}): the refresh budget is used up (bucket below the ${reserveFrac} liquidation reserve) — ${ledger.line(solUsd)}`, 60_000); return; }
+        const firewall = batch.some((r) => r.trigger === "firewall");   // Change 4 refreshes are as urgent as a liquidation: only the hard budget stops them
+        if (!firewall && !refreshAllowed(1)) { stats.deferredBudget += batch.length; sayOnce(`budget:${mk}`, `budget: REFRESH DEFERRED (${batch.length} leg(s) on ${sym(mk)}): the refresh budget is used up (bucket below the ${reserveFrac} liquidation reserve) — ${ledger.line(solUsd)}`, 60_000); return; }
         const build = (b: PlannedRefresh[]) => [...header(), ...b.map((r) => refreshLeg(P, { dex, market: new PublicKey(mk), portfolio: new PublicKey(r.eval.portfolio) }))];
         if (!payer) { log(`DRY would REFRESH ${desc(batch)} (not simulated: no key)`); continue; }
         let sim = await simulate(build(batch));

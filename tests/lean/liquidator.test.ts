@@ -373,7 +373,7 @@ test("planTick repay trigger: insFronted > 0 lowers the threshold, stops once th
   plan = planTick(evals, mapOf(m), POL, SLOT + 750n, new Map([[m.key, SLOT]]));
   assert.equal(plan.refreshes.length, 2);
   // v2 @ 1ec11db: a repay does not stamp the ramp there (caps.frontLoss "atResolve") -> no cooldown, the losers go out at once
-  const mv: MktState = { ...m, abi: "v2" };
+  const mv: MktState = { ...m, abi: "v2", kLong: K_ZERO + (m.kLong - K_ZERO) * 10_000n, kShort: K_ZERO - (K_ZERO - m.kShort) * 10_000n };   // d6d9c11: the same price move is 10,000x in K
   plan = planTick([...ls, dust].flatMap((p) => evaluatePortfolio(p, mapOf(mv), SLOT)), mapOf(mv), POL, SLOT + 10n, new Map([[mv.key, SLOT]]));
   assert.equal(plan.refreshes.length, 2); assert.deepEqual(plan.coolingDown, []); assert.equal(plan.refreshes[0].eval.refresh.rampStamped, false);
   // realizedPool < totalPosPnl without a front: repay trigger, but no ramp stamp -> not a "repay market", no cooldown

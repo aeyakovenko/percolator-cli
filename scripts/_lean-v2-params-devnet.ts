@@ -21,16 +21,19 @@ import { fileURLToPath } from "url";
 import {
   LEAN_ABI, assertDevnet, maskSecrets, manifestAbi, PORTFOLIO_SIZE, SIDE, TRADE_MODE, FEED_TYPE, STATUS, POS_SCALE,
   createMarketV2, marketParamsV2Problem, updateOracle, initPortfolio, depositCollateral, depositBuffer, trade, withLegRefresh, oracleAmmTradeFresh, oracleAmmInit, setPortfolioMatcher, adapterInit,
-  deriveDexVault, deriveOracleAuth, parseMarket, parsePortfolio, marketState, portfolioState, evaluatePortfolio, type VaultAccounts, type MarketParamsV2,
+  slotsToMoveBps, deriveDexVault, deriveOracleAuth, parseMarket, parsePortfolio, marketState, portfolioState, evaluatePortfolio, type VaultAccounts, type MarketParamsV2,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, sleep } from "./_r4-eth-lib.js";
 import { pythCranker, simulate } from "./_r5-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/a603814/manifest-v2-devnet.json`;
-const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-a603814-devnet`;
+const MANI_PATH = process.env.V2_MANIFEST ?? `${REPO}/lean-devnet/d6d9c11/manifest-v2-devnet.json`;
+const KEY_DIR = process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-d6d9c11-devnet`;
 const MAX_MOVE = BigInt(process.env.MAX_MOVE_BPS ?? "20"), LAG_BPS = BigInt(process.env.LAG_BPS ?? "250");
 const ONLY = (process.env.ONLY ?? "A,B,C").split(",");
+const IM = BigInt(process.env.IM_BPS ?? "2000"), MM = BigInt(process.env.MM_BPS ?? "1000");
+/** collateral of the 1.0-unit test position opened at $100: its initial margin + $0.10 */
+const VICTIM_USD = IM * 10_000n + 100_000n;
 const mani = readManifest(MANI_PATH);
 if (manifestAbi(mani) !== "v2" || !String(mani.cluster).startsWith("devnet")) throw new Error(`${MANI_PATH} is not a devnet v2 manifest`);
 const OUT = `${path.dirname(MANI_PATH)}/proof/params-${MAX_MOVE}${process.env.TAG ?? ""}.json`;
@@ -44,7 +47,7 @@ const P = new PublicKey(mani.percolator), ADP = new PublicKey(mani.oracleAdapter
 const V: VaultAccounts = { dex: DEX, mint: MINT, vault: deriveDexVault(P, DEX)[0] };
 const fTok = getAssociatedTokenAddressSync(MINT, O);
 const say = (l: string) => console.log(maskSecrets(l));
-const PARAMS: MarketParamsV2 = { initPrice: 100_000_000n, imBps: 2000n, mmBps: 1000n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: MAX_MOVE, maxOi: 1_000_000_000_000n, exitWindow: 10n, maxStaleness: 9000n, minMm: 1_000_000n, rewardRecipient: O, maxFrontBps: 5000n };
+const PARAMS: MarketParamsV2 = { initPrice: 100_000_000n, imBps: IM, mmBps: MM, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: MAX_MOVE, maxOi: 1_000_000_000_000n, exitWindow: 10n, maxStaleness: 9000n, minMm: 1_000_000n, rewardRecipient: O, maxFrontBps: 5000n };
 const send = async (label: string, ixs: TransactionInstruction[], signers: Keypair[] = []) => { await assertDevnet(conn); const s = await sendTx(conn, funder, ixs, signers, 800_000); (st.signatures ??= {})[label] = s; save(); await sleep(900); return s; };
 const market = async (k: PublicKey) => parseMarket((await acct(conn, k))!);
 const pfl = async (k: PublicKey) => parsePortfolio((await acct(conn, k))!);
@@ -88,7 +91,7 @@ async function evalLeg(mkt: PublicKey, k: PublicKey) {
 const bilateral = async (label: string, mkt: PublicKey, long: [PublicKey, Keypair], short: [PublicKey, Keypair], mode: number, qty: bigint) =>
   send(label, (await withLegRefresh(conn, [trade(P, { dex: DEX, market: mkt, longPortfolio: long[0], longOwner: long[1].publicKey, shortPortfolio: short[0], shortOwner: short[1].publicKey, mode: mode as any, qty })], { percolator: P })).instructions, [long[1], short[1]].filter((k) => !k.publicKey.equals(O)));
 function keeper(symbols: Record<string, PublicKey>, outFile: string) {
-  const km = `${path.dirname(MANI_PATH)}/proof/manifest-params-keeper.json`;
+  const km = `${path.dirname(MANI_PATH)}/proof/manifest-params-keeper-${MAX_MOVE}${process.env.TAG ?? ""}.json`;
   writeManifest(km, { ...mani, markets: { ...mani.markets, ...Object.fromEntries(Object.entries(symbols).map(([n, k]) => [n, { market: k.toBase58() }])) }, smoke: undefined, signatures: undefined });
   const tmp = fs.mkdtempSync("/tmp/lean-v2-params-");
   const out = spawnSync("npx", ["tsx", `${REPO}/scripts/_lean-liquidator.ts`, "--live", "--once"], { encoding: "utf8", cwd: REPO, maxBuffer: 1 << 24,
@@ -101,12 +104,12 @@ function keeper(symbols: Record<string, PublicKey>, outFile: string) {
 
 // ============================================================================ A censorship
 async function censorship() {
-  say(`\n[A CENSORSHIP at IM 2000 / MM 1000 / liqFee 50 / maxMove ${MAX_MOVE}: how long can a liquidation be withheld before bad debt appears]`);
+  say(`\n[A CENSORSHIP at IM ${IM} / MM ${MM} / liqFee 50 / maxMove ${MAX_MOVE}: how long can a liquidation be withheld before bad debt appears]`);
   const a: any = (st.A ??= {});
   const vKey = funder;
   if (!a.market) { a.market = (await newMarket("CEN", PARAMS)).toBase58(); save(); }
   const M = new PublicKey(a.market);
-  if (!a.victim) { a.victim = (await newPortfolio(vKey, 20_100_000n)).toBase58(); a.maker = (await newPortfolio(funder, 60_000_000n)).toBase58(); save(); }
+  if (!a.victim) { a.victim = (await newPortfolio(vKey, VICTIM_USD)).toBase58(); a.maker = (await newPortfolio(funder, 60_000_000n)).toBase58(); save(); }
   const VIC = new PublicKey(a.victim), MK = new PublicKey(a.maker);
   if (!a.opened) { await push(M, 100_000_000n); await bilateral("CEN.open", M, [VIC, vKey], [MK, funder], TRADE_MODE.OPEN, 1_000_000n); a.opened = true; save(); }
   if (!a.result) {
@@ -127,26 +130,26 @@ async function censorship() {
     // one update after a deliberate gap of ~40 slots
     await sleep(17_000);
     const gap = await push(M, target);
-    const perSlot = Number(MAX_MOVE >> 1n), kTheory = Math.ceil(Number(moved) / 100 / perSlot);
+    const perSlot = Number(MAX_MOVE) / 2, kTheory = Number(slotsToMoveBps(BigInt(Math.ceil(Number(moved) / 100)), MAX_MOVE));   // odd maxMove: a full step every second slot beats the truncated half step
     a.result = { liquidatableAt: m0.markPrice.toString(), eqAtMm: ev.liq.mm.toString(), badDebtAt: m1.markPrice.toString(), firstBadDebt: ev.liq.settle.badDebt.toString(), moveBps: Number(moved) / 100, updates: pushes, slotsElapsedOnDevnet: (s1 - s0).toString(),
       samples: { n: samples.length, dt1: half.length, maxMoveBpsAtDt1: maxHalf, dtGe2: full.length, maxMoveBpsAtDtGe2: maxFull, dtHistogram: Object.fromEntries([...new Set(samples.map((x) => x.dt))].map((d) => [d, samples.filter((x) => x.dt === d).length])) },
       afterGap: { dt: gap.dt.toString(), moveBps: Number(gap.moveBpsE2) / 100 }, maxMarkSpeedBpsPerSlot: perSlot, slotsAtMaxSpeed: kTheory };
     save();
     say(`  RESULT A: liquidatable at $${U(m0.markPrice)}, first bad debt ($${U(ev.liq.settle.badDebt)}) at $${U(m1.markPrice)}: the mark had to move ${Number(moved) / 100} bps further = ${pushes} updates (${s1 - s0} devnet slots at this script's pace).`);
     say(`           per update: dt == 1 -> max ${maxHalf} bps (${half.length} samples), dt >= 2 -> max ${maxFull} bps (${full.length} samples; dt histogram ${JSON.stringify(a.result.samples.dtHistogram)}); after a ${gap.dt}-slot gap ONE update moved ${Number(gap.moveBpsE2) / 100} bps (no catch-up for the missed slots)`);
-    say(`           => the mark's top speed is ${perSlot} bps per slot (maxMove ${MAX_MOVE} >> 1 every slot, or ${MAX_MOVE} every second slot): ${Number(moved) / 100} bps take >= ${kTheory} slots (~${Math.round(kTheory * 0.4)} s) of withheld liquidation before the first atom of bad debt`);
+    say(`           => the mark's top speed is ${perSlot} bps per slot (${MAX_MOVE} every second slot; ${MAX_MOVE >> 1n} in consecutive slots): ${Number(moved) / 100} bps take >= ${kTheory} slots (~${Math.round(kTheory * 0.4)} s) of withheld liquidation before the first atom of bad debt`);
   }
   if (!a.keeper) {
     // the production keeper, WINDDOWN_CLOSE=on from its first tick: bankrupt leg -> mode 0 (no buffer -> WINDDOWN), then it finishes the wind-down
     await push(M, (await market(M)).markPrice);
-    const k1 = keeper({ CEN: M }, `params-${MAX_MOVE}-keeper.txt`);
+    const k1 = keeper({ CEN: M }, `params-${MAX_MOVE}${process.env.TAG ?? ""}-keeper.txt`);
     await sleep(2500);
     const m1 = await market(M);
     await sleep(6000);   // exit window 10 slots
-    const k2 = keeper({ CEN: M }, `params-${MAX_MOVE}-keeper.txt`);
+    const k2 = keeper({ CEN: M }, `params-${MAX_MOVE}${process.env.TAG ?? ""}-keeper.txt`);
     await sleep(2500);
     let m2 = await market(M);
-    if (m2.status !== STATUS.RESOLVED) { keeper({ CEN: M }, `params-${MAX_MOVE}-keeper.txt`); await sleep(2500); m2 = await market(M); }
+    if (m2.status !== STATUS.RESOLVED) { keeper({ CEN: M }, `params-${MAX_MOVE}${process.env.TAG ?? ""}-keeper.txt`); await sleep(2500); m2 = await market(M); }
     const v = await pfl(VIC), mk = await pfl(MK);
     a.keeper = { tick1: { exit: k1.status, liquidatedMode0: /LIQUIDATED mode 0/.test(k1.log), statusAfter: m1.statusName, windDownSlot: m1.windDownSlot.toString() },
       tick2: { exit: k2.status, closes: (k2.log.match(/ WIND-DOWN CLOSE /g) ?? []).length, realizes: (k2.log.match(/ WIND-DOWN REALIZE /g) ?? []).length, resolves: (k2.log.match(/ WIND-DOWN RESOLVE /g) ?? []).length },
@@ -194,7 +197,7 @@ async function takeover() {
     let ev = await evalLeg(M, VIC);
     while (!ev.liq.liquidatable) { await push(M, 50_000_000n); ev = await evalLeg(M, VIC); }
     const m0 = await market(M);
-    const k = keeper({ LQ2: M }, `params-${MAX_MOVE}-keeper.txt`);
+    const k = keeper({ LQ2: M }, `params-${MAX_MOVE}${process.env.TAG ?? ""}-keeper.txt`);
     await sleep(2500);
     const m1 = await market(M), v = await pfl(VIC);
     const holder = (await pfl(new PublicKey(mani.liquidator.portfolios.long))).legs.find((l) => l.market.equals(M) && l.side === SIDE.LONG);
@@ -278,7 +281,7 @@ async function ammHeadroom() {
 
 (async () => {
   await assertDevnet(conn);
-  say(`round-5 parameter experiments on devnet — program ${P.toBase58()} dex ${DEX.toBase58()} — IM 2000 / MM 1000 / liqFee 50 / maxMove ${MAX_MOVE}; liquidator ${liqKey.publicKey.toBase58()}`);
+  say(`round-5 parameter experiments on devnet — program ${P.toBase58()} dex ${DEX.toBase58()} — IM ${IM} / MM ${MM} / liqFee 50 / maxMove ${MAX_MOVE}; liquidator ${liqKey.publicKey.toBase58()}`);
   void AV; void POS_SCALE;
   if (ONLY.includes("A")) await censorship();
   if (ONLY.includes("B")) await takeover();

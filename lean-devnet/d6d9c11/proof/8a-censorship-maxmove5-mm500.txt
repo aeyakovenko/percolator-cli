@@ -1,0 +1,19 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+round-5 parameter experiments on devnet — program 9dvApyRgw6LUbYyqWmzwU7erwNUVPv5sKku4YFgRMYD2 dex 8q6U18t4rkViuvFLu8xmHo9txBBNvgXFQUvXpMrbfJv9 — IM 1000 / MM 500 / liqFee 50 / maxMove 5; liquidator dywSWKYpnU7STmnNnGrCoYVUL56T2X1AEZCZeCM62Kb
+
+[A CENSORSHIP at IM 1000 / MM 500 / liqFee 50 / maxMove 5: how long can a liquidation be withheld before bad debt appears]
+    at $94.647261 the long is LIQUIDATABLE: eq $4.727261 < MM $4.732364 (slot 530311435) — nobody liquidates from here on
+  RESULT A: liquidatable at $94.647261, first bad debt ($0.024792) at $89.895208: the mark had to move 502.08 bps further = 103 updates (680 devnet slots at this script's pace).
+           per update: dt == 1 -> max 0 bps (0 samples), dt >= 2 -> max 5 bps (213 samples; dt histogram {"4":1,"5":30,"6":77,"7":86,"8":14,"9":1,"15":1,"17":2,"18":1}); after a 77-slot gap ONE update moved 4.99 bps (no catch-up for the missed slots)
+           => the mark's top speed is 2.5 bps per slot (5 every second slot; 2 in consecutive slots): 502.08 bps take >= 201 slots (~80 s) of withheld liquidation before the first atom of bad debt
+    keeper| 2026-12-07T02:27:29.214Z LIQUIDATED mode 0 [bankrupt] CEN long 1000000 of 7b397EW2sis5rTaFuJ5U1G7ixKLUTUMRd7nYQLoSFHrK (notional $89.850261, eq $0.000000 vs MM $4.492514, deficit $4.492514, bad debt $0.069739); on-chain rawClose 1000000 liqFee $0.000000 shortfall $0.069739 | predicted rawClose 1000000 liqFee $0.000000 shortfall $0.069739 writtenOff $0.000000 repaid $0.000000 bufferPaid $0.000000 -> buffer EMPTY: this liquidation puts the market into WINDDOWN adl -> 1000000000/1000000000 | prediction MATCH | tx fee 
+    keeper| 2026-12-07T02:27:29.215Z ALARM CEN is ACTIVE with a bad-debt buffer of $0.000000 (EMPTY): a bankruptcy whose bad debt reaches the buffer puts the market into WINDDOWN in the liquidation itself; the market then stops for good (anyone can refill it: op 24 DepositBuffer)
+    keeper| 2026-12-07T02:27:38.707Z ALARM CEN is in WINDDOWN since slot 530312205 (mark frozen at $89.850261, buffer $0.000000, oi 0/1000000 raw 0/1000000): 1 open leg(s) to close with op 13
+    keeper| 2026-12-07T02:27:39.880Z WIND-DOWN CLOSE CEN short 1000000 of 38eF7YnF3XRAuwn38kB3oWvR8vUDjjy54qnY3ZYFpwWn (unsettled PnL $10.149739) | predicted: side oi -1000000 -> oi 0/0 raw 0/0, portfolio equity $59.980000 -> $59.980000, bad debt $0.000000 (buffer pays $0.000000), pending PnL $10.149739 | tx fee 5000 lamports | gxkqMx2PmyJyiFDsqZrrg2qqUARuZFKN3AxKAKSgfNWNKPRhj4gHvAU3M6mKVkMFWsfFRA7rB42tqxd1KL6zMRt
+    keeper| 2026-12-07T02:27:41.481Z ALARM CEN is in WINDDOWN since slot 530312205 (mark frozen at $89.850261, buffer $0.000000, oi 0/0 raw 0/0): 1 flat leg(s) with pending PnL to realize (RefreshLeg), then ResolveMarket
+    keeper| 2026-12-07T02:27:42.636Z WIND-DOWN REALIZE CEN pending PnL $10.149739 of 38eF7YnF3XRAuwn38kB3oWvR8vUDjjy54qnY3ZYFpwWn | predicted: paid $10.080000 of it (R_m $10.080000, P+ $10.149739) | tx fee 5000 lamports | 42kdcRmsEPL8UPRKVegbCJaU1XnMiCUNXEfb7B7rcTdxUo1v7mmYCpGYWE1oxJifitjd932Td2GUCT7Sm7LQy3KN
+    keeper| 2026-12-07T02:27:44.239Z ALARM CEN is in WINDDOWN since slot 530312205 (mark frozen at $89.850261, buffer $0.000000, oi 0/0 raw 0/0): empty: ResolveMarket
+    keeper| 2026-12-07T02:27:45.390Z WIND-DOWN RESOLVE CEN | predicted: status RESOLVED, unpaid front $0.000000 written off | tx fee 5000 lamports | 38CbyLiKAFowUcfzBmDW9t5uTzXKRL2fbiqG5WV11wKqTCEU5owuHadLVYTaDfRT5zDM23QENYDBCwFPY8ZsQxrv
+  RESULT A keeper (WINDDOWN_CLOSE=on): tick 1 exit 0, bankrupt leg liquidated mode 0: true, market WindDown; later tick(s): 1 close(s), 1 realize(s), 1 resolve(s); market Resolved; maker equity $70.060000 (deposited $60), victim $0.000000
+
+PARAMS-EXPERIMENTS done

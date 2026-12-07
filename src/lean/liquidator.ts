@@ -36,7 +36,7 @@ import { ADL_ONE, BPS_DEN, POS_SCALE, SIDE, STATUS, MktOff, PflOff, LegOff, MAX_
 import { parseMarket, parsePortfolio } from "./parsers.js";
 import { RAMP_FRONT_COOLDOWN } from "./oracle-clamp.js";
 import { deriveAdl } from "./adl-heal.js";
-import { LEAN_ABI, wrapAdd64, type LeanAbi } from "./abi.js";
+import { LEAN_ABI, kScaleOf, wrapAdd64, type LeanAbi } from "./abi.js";
 
 export const U64_MAX = (1n << 64n) - 1n;
 /** Byte offsets the shared parsers do not expose (Layout.lean:137, :203). */
@@ -151,8 +151,9 @@ export const legNotional = (m: MktState, l: Pick<LegState, "side" | "rawBasis">)
 export function unsettledPnl(m: MktState, l: Pick<LegState, "side" | "rawBasis" | "entryK">): bigint {
   if (l.side === SIDE.FLAT || l.rawBasis === 0n) return 0n;
   const k = kOf(m, l.side);
-  if (k > l.entryK) return sat(mulDiv(l.rawBasis, k - l.entryK, POS_SCALE));
-  if (l.entryK > k) return -sat(mulDivCeil(l.rawBasis, l.entryK - k, POS_SCALE));
+  const d = POS_SCALE * kScaleOf(m.abi);   // d6d9c11: K carries K_SCALE extra digits
+  if (k > l.entryK) return sat(mulDiv(l.rawBasis, k - l.entryK, d));
+  if (l.entryK > k) return -sat(mulDivCeil(l.rawBasis, l.entryK - k, d));
   return 0n;
 }
 
@@ -259,11 +260,11 @@ export function simSettleLeg(m: MktState, p: PflState, leg: LegState, curSlot: b
   if (leg.side !== SIDE.FLAT && leg.rawBasis > 0n) {
     const k = kOf(m, leg.side);
     if (k > leg.entryK) {
-      const rawGain = sat(mulDiv(leg.rawBasis, k - leg.entryK, POS_SCALE));
+      const rawGain = sat(mulDiv(leg.rawBasis, k - leg.entryK, POS_SCALE * kScaleOf(m.abi)));
       const gain = min(rawGain, min(U64_MAX - posPnl, U64_MAX - m.totalPosPnl));          // satAddGain :609-613
       m.totalPosPnl += gain; posPnl += gain; r.gain = gain;
     } else if (leg.entryK > k) {
-      const loss = sat(mulDivCeil(leg.rawBasis, leg.entryK - k, POS_SCALE));
+      const loss = sat(mulDivCeil(leg.rawBasis, leg.entryK - k, POS_SCALE * kScaleOf(m.abi)));
       r.loss = loss;
       const burned = min(loss, posPnl);
       const rem1 = loss - burned;
@@ -313,7 +314,7 @@ export function probeWouldPass(m: MktState, p: PflState, leg: LegState): boolean
   if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) return false;
   const k = kOf(m, leg.side);
   if (!(leg.entryK > k)) return false;
-  return sat(mulDivCeil(leg.rawBasis, leg.entryK - k, POS_SCALE)) > leg.posPnl + p.capital + leg.lockedMm;
+  return sat(mulDivCeil(leg.rawBasis, leg.entryK - k, POS_SCALE * kScaleOf(m.abi))) > leg.posPnl + p.capital + leg.lockedMm;
 }
 
 // ---------------------------------------------------------------- liquidation (mutating simulation)
@@ -446,6 +447,33 @@ export interface LegEval {
   /** v2 S1(a): the leg is solvent and liquidatable, so mode 0 is rejected by the program (103): `liq` is the MODE-1
    *  (takeover) simulation and there is NO mode-0 fallback */
   takeoverOnly?: boolean;
+  /** v2 only (caps.badDebt "buffer"; absent on r4): the leg's OWN cushion posPnl + lockedMm before any refresh. An
+   *  unsettled loss above it is paid from the portfolio's shared free capital — or, once another market has taken
+   *  that capital first, by this market's buffer (d6d9c11 "Change 4", upstream boring_50 / 51). See keeperRefreshDue. */
+  firewall?: bigint;
+}
+/**
+ * d6d9c11 "Change 4" keeper duty. The program settles a leg's loss against (1) its posPnl, (2) the portfolio's SHARED
+ * free capital, (3) the leg's own lockedMm; what is left is bad debt, paid by THIS market's buffer. Free capital can be
+ * taken by another market first (an owner who runs that market's oracle does it at will), so the only cushion a market
+ * can count on is posPnl + lockedMm of the leg itself. While the unsettled loss is below that cushion a RefreshLeg
+ * books it against the free capital (when there is any) and re-locks MM at the new mark: the door is closed again.
+ * Returns the fraction of the cushion already consumed, in bps (0 for a winner / flat leg; 10_000+ = the cushion is
+ * gone: a default now charges the buffer unless free capital still covers it).
+ */
+export function firewallUsedBps(e: Pick<LegEval, "pnl" | "firewall">): bigint {
+  if (e.pnl >= 0n || e.firewall === undefined) return 0n;
+  if (e.firewall === 0n) return 1_000_000n;
+  const u = (-e.pnl * 10_000n) / e.firewall;
+  return u > 1_000_000n ? 1_000_000n : u;
+}
+/** Slots the mark needs, at its top speed (maxMove >> 1 every slot, or maxMove every second slot, whichever is faster),
+ *  to move `bps` against a position: the keeper's window for a cushion of `bps` of notional. */
+export function slotsToMoveBps(bps: bigint, maxMoveBps: bigint): bigint {
+  if (maxMoveBps <= 0n) return 0n;
+  const half = maxMoveBps > 1n ? maxMoveBps >> 1n : maxMoveBps;
+  const everySlot = (bps + half - 1n) / half, everyOther = 2n * ((bps + maxMoveBps - 1n) / maxMoveBps) - 1n;
+  return everySlot < everyOther ? everySlot : everyOther;
 }
 
 export interface BundleSim {
@@ -533,6 +561,7 @@ export function evaluateLeg(pfl: PflState, legIndex: number, markets: ReadonlyMa
     portfolio: pfl.key, owner: pfl.owner, legIndex, market: src.market, marketId: src.marketId, side: src.side, rawBasis: src.rawBasis,
     notional: legNotional(m0, src), pnl: unsettledPnl(m0, src), lastRefreshSlot: src.lastRefreshSlot,
     refreshOk: refresh.ok, refresh, siblings, blocked, liq, breaksAdl, takeoverOnly,
+    ...(LEAN_ABI[m0.abi ?? "r4"].caps.badDebt === "buffer" ? { firewall: src.posPnl + src.lockedMm } : {}),
   };
 }
 
@@ -662,6 +691,10 @@ export interface LiquidatorPolicy {
   takeover: boolean;
   /** plain refresh trigger: unsettled loss >= this (quote atoms) */
   refreshMinLoss: bigint;
+  /** v2 only, d6d9c11 "Change 4": refresh a loser as soon as its unsettled loss has consumed this many bps of the leg's
+   *  own cushion posPnl + lockedMm (firewallUsedBps), whatever its dollar size; these go out FIRST, most consumed
+   *  first. 0 / absent = off. */
+  firewallBps?: bigint;
   /** repay trigger (market has insFronted > 0 or realizedPool < totalPosPnl): unsettled loss >= this (must exceed the tx cost) */
   repayMinLoss: bigint;
   /** r4 only: a refresh that repays insFronted stamps lastRampSlot (AMM inventory-increasing fills pause 150 slots): on
@@ -730,7 +763,7 @@ export function decideLiquidation(e: LegEval, m: MktState, pol: LiquidatorPolicy
 
 // ---------------------------------------------------------------- per-tick selection
 export interface PlannedLiquidation { eval: LegEval; decision: LiqDecision; /** sort key: deficit + bad debt */ urgency: bigint }
-export interface PlannedRefresh { eval: LegEval; trigger: "loss" | "repay"; loss: bigint }
+export interface PlannedRefresh { eval: LegEval; trigger: "loss" | "repay" | "firewall"; loss: bigint }
 export interface TickPlan {
   /** largest deficit first; bankrupt legs lead */
   liquidations: PlannedLiquidation[];
@@ -789,10 +822,20 @@ export function planTick(
   const cand = evals.filter((e) => e.pnl < 0n && e.refreshOk && refreshable(e.market) && !liqKeys.has(`${e.portfolio}:${e.legIndex}`) && !liqPfls.has(e.portfolio) && !pol.exclude.has(e.portfolio))
     .slice().sort((a, b) => (a.lastRefreshSlot < b.lastRefreshSlot ? -1 : a.lastRefreshSlot > b.lastRefreshSlot ? 1 : 0));
   const refreshes: PlannedRefresh[] = [];
+  // d6d9c11 "Change 4": legs whose own cushion is being eaten go first (most consumed first), ahead of the age order
+  const fwBps = pol.firewallBps ?? 0n, fwKeys = new Set<string>();
+  if (fwBps > 0n) {
+    const due = cand.map((e) => ({ e, used: firewallUsedBps(e) })).filter((x) => x.used >= fwBps).sort((a, b) => (b.used > a.used ? 1 : b.used < a.used ? -1 : 0));
+    for (const { e } of due) {
+      if (refreshes.length >= pol.maxRefreshesPerTick) break;
+      refreshes.push({ eval: e, trigger: "firewall", loss: -e.pnl }); fwKeys.add(`${e.portfolio}:${e.legIndex}`);
+    }
+  }
   const need = new Map<string, bigint>(), repayMarkets = new Set<string>(), coolingDown = new Set<string>();
   for (const [k, m] of markets) need.set(k, m.insFronted + (m.totalPosPnl > m.realizedPool ? m.totalPosPnl - m.realizedPool : 0n));
   for (const e of cand) {
     if (refreshes.length >= pol.maxRefreshesPerTick) break;
+    if (fwKeys.has(`${e.portfolio}:${e.legIndex}`)) continue;
     const m = markets.get(e.market)!;
     const loss = -e.pnl;
     const fronted = m.insFronted > 0n;

@@ -1,0 +1,27 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+d6d9c11 gate on devnet — program 9dvApyRgw6LUbYyqWmzwU7erwNUVPv5sKku4YFgRMYD2 — IM 2000 / MM 1000; cases 4:0 5:0 6:0 8:0 10:0 12:0 16:0 20:0
+  4:0: market 984syPX1YG4fULkYteg6a7gqg94XhTY8yQKhek7CsZ9 ready (mark $46723.22)
+  5:0: market Gc8H69VEd5gzoco1p2qmMxGdTJSKbMNU1Fz7hgNvMy2Q ready (mark $46723.22)
+  6:0: market 2q2iwkUfU7DBJppvctPBPS4EMeWwNNzCHcoXyx4xHzCQ ready (mark $46723.22)
+  8:0: market 9nMNfHXuMiD2aDxpeF7yHPzEbby1UiKqA8CwDKr7ksHA ready (mark $46723.22)
+  10:0: market 21TpC2CJX8uydx2UjKWCGquC8QpBqrD5WhR7XieZqcaz ready (mark $46723.22)
+  12:0: market 23LxoUxDFP565HMui4dScMN4AHdJKRoyF8XS1zcYuXN9 ready (mark $46723.22)
+  16:0: market BJavoz4xnyWKcoT77M9GZE5TKdgG1yvbx7tkT8iy1nBL ready (mark $46723.22)
+  20:0: market 2wZFHCikEjh3KKyUdTPQKBfMLqfuSK7AVDLUpAsGsbLm ready (mark $46723.22)
+  4:0     lag   37.79 bps conf 4.97 | AMM band 4 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 32 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  5:0     lag   37.79 bps conf 4.97 | AMM band 5 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 40 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  6:0     lag   37.79 bps conf 4.97 | AMM band 6 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 48 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  8:0     lag   37.79 bps conf 4.97 | AMM band 8 bps: tight buy 604 sell 604 | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell 604 | core cap 64 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  10:0    lag   37.79 bps conf 4.97 | AMM band 10 bps: tight buy 604 sell 604 | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell 604 | core cap 80 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  12:0    lag   37.79 bps conf 4.97 | AMM band 12 bps: tight buy 604 sell 604 | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell 604 | core cap 96 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  16:0    lag   37.79 bps conf 4.97 | AMM band 16 bps: tight buy 604 sell 604 | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell 604 | core cap 128 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  20:0    lag   37.79 bps conf 4.97 | AMM band 20 bps: tight buy 604 sell OK | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell OK | core cap 160 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  4:0     lag   46.86 bps conf 5.41 | AMM band 4 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 32 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  5:0     lag   46.86 bps conf 5.41 | AMM band 5 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 40 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  6:0     lag   46.86 bps conf 5.41 | AMM band 6 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 48 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  8:0     lag   46.86 bps conf 5.41 | AMM band 8 bps: tight buy 604 sell 604 | min buy 604 sell 604 | LP-long: REDUCING buy 604, increasing sell 604 | core cap 64 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  10:0    lag   46.86 bps conf 5.41 | AMM band 10 bps: tight buy 604 sell 604 | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell 604 | core cap 80 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  12:0    lag   46.86 bps conf 5.41 | AMM band 12 bps: tight buy 604 sell 604 | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell 604 | core cap 96 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  16:0    lag   46.86 bps conf 5.41 | AMM band 16 bps: tight buy 604 sell 604 | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell 604 | core cap 128 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+  20:0    lag   46.86 bps conf 5.41 | AMM band 20 bps: tight buy 604 sell 604 | min buy 604 sell OK | LP-long: REDUCING buy 604, increasing sell 604 | core cap 160 bps: bilateral open at cap OK/OK, 1 atom over 130/130
+GATE done
