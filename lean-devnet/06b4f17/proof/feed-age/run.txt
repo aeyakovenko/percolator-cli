@@ -1,0 +1,6 @@
+SUMMARY BTC: 420 samples (0 failed reads), 20 posts seen; price-account age by the CLUSTER clock: max 22s, median 11s, p99 22s; by this host's clock: max 23.2s; samples older than 30s: 0; age when replaced: median 21s, max 22s
+SUMMARY ETH: 420 samples (0 failed reads), 43 posts seen; price-account age by the CLUSTER clock: max 22s, median 7s, p99 21s; by this host's clock: max 23.2s; samples older than 30s: 0; age when replaced: median 9s, max 22s
+SUMMARY BTC: 48 probes; open buy OK 48/48, open sell OK 47/48, mode-1 exit long OK 0/48, exit short OK 0/48; |lag| max 53.57 bps, median 1.65 bps; conf 2.33..3.75 bps; client model != simulation on 1 probe(s)
+SUMMARY ETH: 48 probes; open buy OK 48/48, open sell OK 48/48, mode-1 exit long OK 0/48, exit short OK 0/48; |lag| max 18.43 bps, median 0.00 bps; conf 2.47..5.21 bps; client model != simulation on 0 probe(s)
+probe results with 300: 0
+FEED-AGE-RUN done -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-devnet/06b4f17/proof/feed-age

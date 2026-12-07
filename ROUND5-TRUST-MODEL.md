@@ -31,7 +31,7 @@ changed afterwards.
 | reward recipient | the reward-module PDA of that market | trade fees can only be claimed through the reward module's auction; it has no admin |
 | OracleAmm ctx owner | none (ownerless from creation) | spreads, caps and the feed of the AMM are fixed; the ctx has no pause instruction |
 | closing a market account | anybody, but only a market that is resolved and holds nothing (no positions, insurance, buffer, pot or reward balance) | `CloseAccount` returns the account's rent (~0.003 SOL) to whoever sends it. No funds can be inside; the two round-5 markets cannot reach that state while an insurance LP's dead shares remain |
-| AMM LP portfolio, the four prize portfolios, our insurance receipt (owner: the funder wallet); the two liquidator portfolios (owner: the liquidator wallet) | ordinary user accounts | these are the prizes. Their owner can do what any user can do with their own account, within the same margin rules: withdraw free collateral, close positions, withdraw insurance shares — and, for the LP portfolio, unbind it from the AMM (SetPortfolioMatcher), which stops the AMM from quoting |
+| AMM LP portfolio, the four prize portfolios, our insurance receipt (owner: the funder wallet); the liquidator's takeover portfolio (owner: the liquidator wallet) | ordinary user accounts | these are the prizes. Their owner can do what any user can do with their own account, within the same margin rules: withdraw free collateral, close positions, withdraw insurance shares — and, for the LP portfolio, unbind it from the AMM (SetPortfolioMatcher), which stops the AMM from quoting |
 
 Outside the programs: the quote token is USDC; its issuer can freeze token accounts.
 

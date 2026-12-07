@@ -275,11 +275,15 @@ keeper, `--live`, `WINDDOWN_CLOSE=on`.
 | slices | **3**: 20.8% at +36.4%, 20.1% at +39.7%, 19.2% at +43.7% (in the lag phase); each put the victim back above MM (after 4 / 31 / 5 slots) | none: the first deficit ($3.04) was already beyond the capital's reach (`ALARM UNSERVED`, re-planned every tick) |
 | unload | 8 mode-4 fills, 14,725 units, **0 rejected** — the two fills under the 40 bps lag landed 3.4 and 5.1 s after the takeover (dcf6996: 604 for 26 s) | — |
 | what stopped it | the AMM's inventory cap (50% of the position) at +44.4%: 2,978 units kept, `TAKEOVER_WHEN_STUCK=stop` | bankrupt at +50.25%, 1,045 slots (241 s) after it fell below MM |
-| end state | +47.5%: victim short 11,747 (39.9%), eq $93.01 vs MM $81.69 — **healthy**; takeover portfolio short 2,978 (eq $70.46 vs MM $20.71) | victim FLAT: **Liquidate mode 0 by the keeper ~15 s after the bankruptcy**, bad debt **$2.76 paid by the buffer** ($694.20 -> $691.44), market ACTIVE, the long keeps its $696.68 gain |
+| end state | +47.5%: victim short 11,747 (39.9%), eq $93.01 vs MM $81.69 — **healthy**; takeover portfolio short 2,978 (eq $70.46 vs MM $20.71) | victim FLAT: **Liquidate mode 0 by the keeper within 15 s of the first bad debt**, bad debt **$2.76 paid by the buffer** ($694.20 -> $691.44), market ACTIVE. The long keeps its $696.68 gain but is **deleveraged to zero** by the ADL (oi 0 / 0, adlLong 0: its 29,450 raw units have no effective size left) |
 | takeover capital | $79.52 -> $74.90 realised (−$0.91, −$1.15, −$2.57 per slice = 23 / 29 / 140 bps of what was unloaded) and −$4.43 unrealised on the kept slice | untouched |
 | liquidation fees earned (token account) | **$5.83** (3 x 50 bps of ~$390) | $0 (a bankrupt leg has nothing left) |
 | bad debt / buffer | 0 / $694.20 | $2.76 / $691.44 |
 | conservation, every iteration | 2,117 ok, 0 deviations | 2,179 ok, 0 deviations |
+
+Run K is what a bankruptcy looks like in the launch layout, where the two prize legs of a market face each other: the
+bankrupt short is closed, the buffer pays its bad debt, and the ADL closes the long's whole position with it (the long
+is paid its gain; the market is empty and ACTIVE afterwards).
 
 **The launch layout: two markets at once** (`setup-pair`, `scripts/lean-v2-takeover-pair-devnet.sh`; `drive-P.txt`,
 `drive-Q.txt`, `liquidator-P+Q.txt`, `report-P.txt`, `report-Q.txt`) — the case the dcf6996 work left unexercised. Two
@@ -301,7 +305,12 @@ with the feed 40 bps ahead (2.4 bps/slot), -> +46%.
 - **What sharing costs**: both shorts fall below MM within seconds of each other; the portfolio serves one, unloads,
   then serves the other. The second victim waited 32–34 slots twice (once `ALARM UNSERVED … no-capital` while the other
   market's slice was still in the portfolio, re-planned every tick) and got a smaller slice (8.7% / 7.9% instead of
-  ~20%) when part of the capital was tied up in a kept slice. Every episode was cured inside the capital's reach.
+  ~20%) when part of the capital was tied up in a kept slice. **The tightest point**: P's third slice, in the lag phase —
+  below MM for 34 slots (8.2 s) while the mark ran 80 bps, with part of the $80 sitting in Q's kept slice; the slice
+  that then fit was 8.7% of the position and it did put P back above MM (eq $107.86 vs MM $101.98). With part
+  of its capital stuck the portfolio could margin 8.7% where the free $80 margins ~19%: under half its reach (~180 bps
+  when free), against a mark that had already run 80 bps. This is the number behind "$80 is the minimum": it held,
+  without much to spare, and only while the AMM still had room.
 - **Shared LP**: $1,388.40 -> $1,303.45 with both slots full; the utilisation limit (20000 bps of the LP's equity over
   2 markets = ~$1,300 per market) was NOT what stopped it — each slot's `maxInvQty` (50% of a position, ~$1,013 of
   notional at +45%) was. No 603.
@@ -338,9 +347,19 @@ flat again).
   probes, beyond the 17–26 bps limit of the 40 bps band, would have been 604).
 - Before and after the long's AMM position the mode-1 exit is 125 / 121, as before (a mode-1 close needs opposite AMM
   inventory).
-- Keepers: 0 send failures. Three times the RPC answered nothing for 12–13 s (`ALARM BLIND`; my other devnet runs
-  shared the endpoint); twice the price account reached 32–33 s before the next post (`ALARM … health degraded`,
-  recovered). No fill was rejected for feed age (ctx maxFeedAge 300 s).
+- Keepers: 0 send failures. Three times a keeper got no RPC answer for 12–13 s (`ALARM BLIND`), and the price account
+  passed the 30 s target three times (31 s at a probe, 32–33 s in the keepers' own alarms; `health degraded`,
+  recovered with the next post). My other devnet runs shared the endpoint at the time; that this was the cause is
+  not isolated by this run — see the quiet sample below. No fill was rejected for feed age (ctx maxFeedAge 300 s).
+- **Quiet sample** (`proof/feed-age/`, `scripts/lean-v2-feed-age-devnet.sh`, 7 minutes with nothing else of mine on
+  the endpoint; one-second samples against the cluster clock): BTC keeper with `THRESHOLD_BPS=500` (age posts only):
+  420 samples, **max 22 s**, median 11 s; ETH keeper with the round-5 settings: 420 samples, **max 22 s**, median 7 s;
+  0 samples older than 30 s; 0 of 96 AMM probes returned 300 (one probe's simulation came back `BlockhashNotFound`
+  from the RPC). The 31–33 s of the rehearsal carry the same timestamps as the keepers' 12–13 s RPC gaps there.
+- Seen at the start of that sample: the keepers had been stopped for 44 minutes after the rehearsal and both markets'
+  oracles were **stale** (11,350 slots > maxStaleness 9,000) — the state in which anyone can StartWindDown, for good.
+  Nobody did on devnet; on mainnet a keeper outage of an hour lets anyone end the market (unchanged rule; the adapter
+  crank is permissionless, so anybody can also keep it alive).
 - Liquidator: 488 ticks, 0 failed; **54 RefreshLeg** of losing prize legs (plain refresh, loss >= $0.25; 0.00027 SOL,
   projected 0.023 SOL/day), no leg at risk. Monitor: baseline + 13 change lines with both insurances, both buffers, the
   four prize portfolios, the LP and our insurance receipts; no alert.
@@ -357,8 +376,13 @@ flat again).
 
 ## Mainnet DRY (`proof/6-mainnet-dry.txt`, reads only, nothing sent)
 
-`BUFFER_AUTH=none`, defaults otherwise (the runbook's mainnet defaults are now the decided ones: `LIQ_USD=80`,
-`LIQ_LAYOUT=shared`, fundingCfg 0, AMM profile tight): 12 ok, 0 failed.
+`BUFFER_AUTH=none`, defaults otherwise (the runbook's mainnet defaults are now the decided ones: `PRIZE_USD=694.20`,
+`PRIZE_LEVERAGE=2`, `LIQ_USD=80`, `LIQ_LAYOUT=shared`, `MAX_FRONT_BPS=5000`, `INSURANCE_AUTH=module`, fundingCfg 0, AMM
+profile tight with the prize caps, `AMM_MAX_FEED_AGE=300`): 12 ok, 0 failed. The command it stands for (the script
+refuses `--live` without the three explicit settings):
+
+    CONFIRM_MAINNET=yes BUFFER_USD=694.20 BUFFER_AUTH=none INS_COOLDOWN_SLOTS=0 npx tsx scripts/lean-v2-deploy.ts --live
+
 
 - Transactions, in order: 5 program deploys to NEW ids (upgrade authority = the funder, kept); InitDex; per market
   [create account + CreateMarket (155 B data, **4 accounts**) + InitAdapter + InsuranceModule InitPool] in ONE

@@ -1,0 +1,32 @@
+{
+ "manifest": "/home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-devnet/06b4f17/manifest-v2-devnet-r5.json",
+ "sampleMs": 1000,
+ "minutes": 7,
+ "limitS": 30,
+ "symbols": {
+  "BTC": {
+   "samples": 420,
+   "failedReads": 0,
+   "posts": 20,
+   "clusterAgeMax": 22,
+   "clusterAgeP50": 11,
+   "clusterAgeP99": 22,
+   "wallAgeMax": 23.2,
+   "overLimit": 0,
+   "ageWhenReplacedMax": 22,
+   "ageWhenReplacedP50": 21
+  },
+  "ETH": {
+   "samples": 420,
+   "failedReads": 0,
+   "posts": 43,
+   "clusterAgeMax": 22,
+   "clusterAgeP50": 7,
+   "clusterAgeP99": 21,
+   "wallAgeMax": 23.2,
+   "overLimit": 0,
+   "ageWhenReplacedMax": 22,
+   "ageWhenReplacedP50": 9
+  }
+ }
+}

@@ -1,83 +1,61 @@
 --- oi monitor (--once) on lean-mainnet-r4.json
-15:15:23 [baseline] BTC ins=$1394.4 status=Active mark=$47248.366804 oi=3001/3001 | ETH ins=$1388.4 status=Active mark=$1459.352463 oi=0/0 | vaultPfl=$1388.4 | userCross=$1357.109939 | ammLp=$1430.11941 | amm=live spread=5/5bps | rewardPot=BTC:$0.56348,ETH:$0.091563
+16:42:55 [baseline] BTC ins=$1394.4 status=Active mark=$47411.239693 oi=3001/3001 | ETH ins=$1388.4 status=Active mark=$1453.871352 oi=0/0 | vaultPfl=$1388.4 | userCross=$1357.109939 | ammLp=$1430.11941 | amm=live spread=5/5bps | rewardPot=BTC:$0.56348,ETH:$0.091563
 --- liquidator (--dry --once) on lean-mainnet-r4.json
-2026-12-07T15:15:24.062Z liquidator DRY (nothing is sent) on mainnet: program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB dex 6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn markets BTC=4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp ETH=74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16
-2026-12-07T15:15:24.063Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-mainnet-r4.json | fee payer DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa | fee ATA GVvAuZv9Cn8gxV9xUuTrGTYDJNV29mcJNogfeBrtyaCD (missing) | lock /tmp/lean-r4-readcheck.I0yQWW/liq.lock health /tmp/lean-r4-readcheck.I0yQWW/liq.health
-2026-12-07T15:15:24.063Z policy: solvent=above-dust dust<$1.000000 nearBankruptSteps=2 abi=r4 mode=0 (ADL close) refresh loss>=$0.250000 firewall>=2500 bps of posPnl+lockedMm repay loss>=$0.010000 repayCooldown=750 slots | budget 0.10000 SOL/day (reserve 0.5 for liquidations, hard cap x3)
-2026-12-07T15:15:24.190Z discovery (legs): 9 portfolio(s) with a leg slot on BTC/ETH
-2026-12-07T15:15:24.288Z FAILED (simulation) LIQUIDATE mode 0 [under-margined] BTC short 2012 of De8KkfGoezjFETdQNYBXkrEkKywakXtrMpnqPr5cRFii (notional $95.063715, eq $5.211475 vs MM $5.703823, deficit $0.492348, bad debt $0.000000); predicted rawClose 2012 liqFee $0.475318 shortfall $0.000000 writtenOff $0.000000 repaid $0.000000 adl -> 329556814/1000000000: "InvalidAccountForFee" | 
-2026-12-07T15:15:24.307Z stats: 1 ticks (0 failed) | portfolios scanned 9 (7 open legs) | at-risk 1 (skipped by policy 0, blocked 1) | refreshes 0 legs in 0 txs (0 failed, insFronted repaid $0.000000) | liquidations 0 (1 failed) | slices 0 (at-risk legs out of reach right now: 0), unload fills 0 (0 units, 0 failed), held legs 0 | wind-down txs 0 | fees earned $0.000000 | SOL spent 0.000000 (balance 0.00000) | deferre
+2026-12-07T16:42:56.107Z liquidator DRY (nothing is sent) on mainnet: program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB dex 6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn markets BTC=4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp ETH=74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16
+2026-12-07T16:42:56.107Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-mainnet-r4.json | fee payer DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa | fee ATA GVvAuZv9Cn8gxV9xUuTrGTYDJNV29mcJNogfeBrtyaCD (missing) | lock /tmp/lean-r4-readcheck.EM0hAj/liq.lock health /tmp/lean-r4-readcheck.EM0hAj/liq.health
+2026-12-07T16:42:56.108Z policy: solvent=above-dust dust<$1.000000 nearBankruptSteps=2 abi=r4 mode=0 (ADL close) refresh loss>=$0.250000 firewall>=2500 bps of posPnl+lockedMm repay loss>=$0.010000 repayCooldown=750 slots | budget 0.10000 SOL/day (reserve 0.5 for liquidations, hard cap x3)
+2026-12-07T16:42:56.227Z discovery (legs): 9 portfolio(s) with a leg slot on BTC/ETH
+2026-12-07T16:42:56.324Z FAILED (simulation) LIQUIDATE mode 0 [under-margined] BTC short 2012 of De8KkfGoezjFETdQNYBXkrEkKywakXtrMpnqPr5cRFii (notional $95.391415, eq $4.887045 vs MM $5.723485, deficit $0.836440, bad debt $0.000000); predicted rawClose 2012 liqFee $0.476957 shortfall $0.000000 writtenOff $0.000000 repaid $0.000000 adl -> 329556814/1000000000: "InvalidAccountForFee" | 
+2026-12-07T16:42:56.344Z stats: 1 ticks (0 failed) | portfolios scanned 9 (7 open legs) | at-risk 1 (skipped by policy 0, blocked 1) | refreshes 0 legs in 0 txs (0 failed, insFronted repaid $0.000000) | liquidations 0 (1 failed) | slices 0 (at-risk legs out of reach right now: 0), unload fills 0 (0 units, 0 failed), held legs 0 | wind-down txs 0 | fees earned $0.000000 | SOL spent 0.000000 (balance 0.00000) | deferre
 --- quote keeper BTC (--dry, 40 s, scratch lock / health / budget) on lean-mainnet-r4.json
-2026-12-07T15:15:24.969Z FEED-AGE trigger OFF (FEED_MAX_AGE_S=0): in a flat market the price account ages until the next gap push
-2026-12-07T15:15:24.969Z ORACLE_SOURCE=pyth: feed e62df6c8b4a8… price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV adapter cfg 4HR2xFz3Vwkn6dMgycw6bz3AcEqc5oYCBvoSRGssW1Ks (maxFeedAge 60s, maxConf 50 bps) PDA CB8HJt554EkZyqnVi86dj32uX75DScTYF2gJDmZuSAZD
-2026-12-07T15:15:24.971Z FEED_STREAM=1: Hermes price stream is the primary source (REST fallback when it is silent)
-2026-12-07T15:15:24.990Z budget governor ON (Pyth-only, no Custom feed): budget 0.35000 SOL/day ($24.85) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}; mandatory (liveness pushes 0.03273 + feed-age posts of a flat market 0.00000) 0.03273 SOL/day for this keeper
-2026-12-07T15:15:24.991Z symbol BTC market 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp
-2026-12-07T15:15:24.991Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-mainnet-r4.json program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB oracle GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i lock /tmp/lean-r4-readcheck.I0yQWW/qk-BTC.lock health /tmp/lean-r4-readcheck.I0yQWW/qk-BTC.health
-2026-12-07T15:15:24.991Z quote keeper started: market 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp threshold 2 bps, poll 2000 ms, min interval 1000 ms, heartbeat at 1% of maxStaleness, max 1800 pushes/h, sources pyth, DRY RUN (no transactions)
-2026-12-07T15:15:25.100Z oracle authority is the adapter PDA CB8HJt554EkZyqnVi86dj32uX75DScTYF2gJDmZuSAZD: pushes are [post Pyth update, adapter Crank]
-2026-12-07T15:15:35.219Z DRY push 47212.21->47228.21 gap 3.38 bps reason gap age 52 step 16000272/472122051
-2026-12-07T15:15:35.219Z   via adapter: posted Pyth update + crank
-2026-12-07T15:15:37.259Z DRY push 47222.28->47233.92 gap 2.46 bps reason gap age 2 step 11642305/472222792
-2026-12-07T15:15:37.259Z   via adapter: posted Pyth update + crank
-2026-12-07T15:15:41.316Z DRY push 47240.79->47229.25 gap 2.44 bps reason gap age 6 step 11537181/472407905
-2026-12-07T15:15:41.316Z   via adapter: posted Pyth update + crank
-2026-12-07T15:15:45.373Z DRY push 47229.25->47254.57 gap 5.36 bps reason gap-urgent age 17 step 25319942/472292533
-2026-12-07T15:15:45.373Z   via adapter: posted Pyth update + crank
-2026-12-07T15:15:47.409Z DRY push 47254.57->47240.79 gap 2.70 bps reason gap age 9 step 13782761/472545733
-2026-12-07T15:15:47.409Z   via adapter: crank only (on-chain Pyth feed still fresh)
-2026-12-07T15:15:49.445Z DRY push 47240.79->47214.61 gap 5.54 bps reason gap-urgent age 10 step 26176794/472407905
-2026-12-07T15:15:49.445Z   via adapter: posted Pyth update + crank
-2026-12-07T15:15:51.510Z DRY push 47214.61->47240.79 gap 3.97 bps reason gap age 10 step 26176794/472146137
-2026-12-07T15:15:51.510Z   via adapter: crank only (on-chain Pyth feed still fresh)
-2026-12-07T15:15:53.576Z DRY push 47220.19->47249.45 gap 6.19 bps reason gap-urgent age 9 step 29254873/472201942
-2026-12-07T15:15:53.576Z   via adapter: posted Pyth update + crank
-2026-12-07T15:15:57.638Z DRY push 47249.45->47235.48 gap 2.95 bps reason gap age 12 step 13972942/472494490
-2026-12-07T15:15:57.638Z   via adapter: posted Pyth update + crank
-2026-12-07T15:15:59.676Z DRY push 47235.48->47246.30 gap 2.29 bps reason gap age 4 step 10826312/472354761
-2026-12-07T15:15:59.676Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:01.713Z DRY push 47246.30->47177.12 gap 14.64 bps reason gap-urgent age 10 step 69181334/472463024
-2026-12-07T15:16:01.713Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:04.337Z SIGINT received: shutting down
-2026-12-07T15:16:04.337Z heartbeat: pushes today 11 (total 11 {"gap":7,"gap-urgent":4}), price pushes last hour 11/1800, max gap 14.64 bps (all-time 14.64), last push 3s ago, oracle age ?/? (max seen 1%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0 [DRY]
-2026-12-07T15:16:04.337Z quote keeper stopped
-2026-12-07T15:16:04.341Z final: budget 0.35000 SOL/day ($24.85) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}
-2026-12-07T15:16:04.341Z final: price stream {"messages":40,"ticks":40,"connects":1,"drops":0,"parseErrors":0,"lastRecvMs":1796656564110,"maxGapMs":1025} served stream 19 / REST fallback 1; fast path {"ticks":0,"rejected":0,"jumpHeld":0}
-2026-12-07T15:16:04.341Z final: pyth pushes 0 (posted 0, crank-only 0, failed 0) in 0 txs / 0 signatures = 0 lamports (0/push), 0 pushes/day = 0.00000 SOL/day at the observed rate; pyth source {"reads":20,"ok":20,"rejected":0,"hermesErrors":0,"maxDevBps":4.826974292032384}
+2026-12-07T16:42:56.995Z FEED-AGE trigger OFF (FEED_MAX_AGE_S=0): in a flat market the price account ages until the next gap push
+2026-12-07T16:42:56.996Z ORACLE_SOURCE=pyth: feed e62df6c8b4a8… price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV adapter cfg 4HR2xFz3Vwkn6dMgycw6bz3AcEqc5oYCBvoSRGssW1Ks (maxFeedAge 60s, maxConf 50 bps) PDA CB8HJt554EkZyqnVi86dj32uX75DScTYF2gJDmZuSAZD
+2026-12-07T16:42:56.998Z FEED_STREAM=1: Hermes price stream is the primary source (REST fallback when it is silent)
+2026-12-07T16:42:57.017Z budget governor ON (Pyth-only, no Custom feed): budget 0.35000 SOL/day ($24.85) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}; mandatory (liveness pushes 0.03273 + feed-age posts of a flat market 0.00000) 0.03273 SOL/day for this keeper
+2026-12-07T16:42:57.017Z symbol BTC market 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp
+2026-12-07T16:42:57.017Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-mainnet-r4.json program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB oracle GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i lock /tmp/lean-r4-readcheck.EM0hAj/qk-BTC.lock health /tmp/lean-r4-readcheck.EM0hAj/qk-BTC.health
+2026-12-07T16:42:57.017Z quote keeper started: market 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp threshold 2 bps, poll 2000 ms, min interval 1000 ms, heartbeat at 1% of maxStaleness, max 1800 pushes/h, sources pyth, DRY RUN (no transactions)
+2026-12-07T16:42:57.078Z oracle authority is the adapter PDA CB8HJt554EkZyqnVi86dj32uX75DScTYF2gJDmZuSAZD: pushes are [post Pyth update, adapter Crank]
+2026-12-07T16:43:11.348Z DRY push 47392.09->47410.61 gap 3.90 bps reason gap age 15 step 18518061/473920949
+2026-12-07T16:43:11.349Z   via adapter: posted Pyth update + crank
+2026-12-07T16:43:13.393Z DRY push 47410.61->47392.09 gap 2.21 bps reason gap age 9 step 18518061/474106130
+2026-12-07T16:43:13.393Z   via adapter: crank only (on-chain Pyth feed still fresh)
+2026-12-07T16:43:15.425Z DRY push 47410.61->47392.39 gap 3.84 bps reason gap age 9 step 18219850/474106130
+2026-12-07T16:43:15.425Z   via adapter: posted Pyth update + crank
+2026-12-07T16:43:27.578Z DRY push 47392.39->47371.33 gap 4.44 bps reason gap-urgent age 51 step 21066658/473923931
+2026-12-07T16:43:27.578Z   via adapter: posted Pyth update + crank
+2026-12-07T16:43:36.373Z SIGINT received: shutting down
+2026-12-07T16:43:36.373Z heartbeat: pushes today 4 (total 4 {"gap":3,"gap-urgent":1}), price pushes last hour 4/1800, max gap 4.44 bps (all-time 4.44), last push 9s ago, oracle age ?/? (max seen 1%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0 [DRY]
+2026-12-07T16:43:36.374Z quote keeper stopped
+2026-12-07T16:43:36.378Z final: budget 0.35000 SOL/day ($24.85) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}
+2026-12-07T16:43:36.378Z final: price stream {"messages":40,"ticks":40,"connects":1,"drops":0,"parseErrors":0,"lastRecvMs":1796661816115,"maxGapMs":1043} served stream 19 / REST fallback 1; fast path {"ticks":0,"rejected":0,"jumpHeld":0}
+2026-12-07T16:43:36.378Z final: pyth pushes 0 (posted 0, crank-only 0, failed 0) in 0 txs / 0 signatures = 0 lamports (0/push), 0 pushes/day = 0.00000 SOL/day at the observed rate; pyth source {"reads":20,"ok":20,"rejected":0,"hermesErrors":0,"maxDevBps":5.606700903180735}
 --- quote keeper ETH (--dry, 40 s, scratch lock / health / budget) on lean-mainnet-r4.json
-2026-12-07T15:16:04.999Z FEED-AGE trigger OFF (FEED_MAX_AGE_S=0): in a flat market the price account ages until the next gap push
-2026-12-07T15:16:05.000Z ORACLE_SOURCE=pyth: feed ff61491a9311… price-feed account 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 adapter cfg A1ToqVrH6XD7iosT64CjFRNuowuxfHhaToysa8m7vace (maxFeedAge 60s, maxConf 50 bps) PDA FFNcaoKdB68cGVPZo5WFzTY4S64dYH9KwTR6PxzZu5QY
-2026-12-07T15:16:05.002Z FEED_STREAM=1: Hermes price stream is the primary source (REST fallback when it is silent)
-2026-12-07T15:16:05.026Z budget governor ON (Pyth-only, no Custom feed): budget 0.35000 SOL/day ($24.85) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}; mandatory (liveness pushes 0.03273 + feed-age posts of a flat market 0.00000) 0.03273 SOL/day for this keeper
-2026-12-07T15:16:05.027Z symbol ETH market 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16
-2026-12-07T15:16:05.027Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-mainnet-r4.json program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB oracle GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i lock /tmp/lean-r4-readcheck.I0yQWW/qk-ETH.lock health /tmp/lean-r4-readcheck.I0yQWW/qk-ETH.health
-2026-12-07T15:16:05.027Z quote keeper started: market 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16 threshold 2 bps, poll 2000 ms, min interval 1000 ms, heartbeat at 1% of maxStaleness, max 1800 pushes/h, sources pyth, DRY RUN (no transactions)
-2026-12-07T15:16:05.077Z oracle authority is the adapter PDA FFNcaoKdB68cGVPZo5WFzTY4S64dYH9KwTR6PxzZu5QY: pushes are [post Pyth update, adapter Crank]
-2026-12-07T15:16:05.098Z DRY push 1457.63->1456.99 gap 4.36 bps reason gap-urgent age 5 step 635858/14576293
-2026-12-07T15:16:05.098Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:07.141Z DRY push 1456.99->1457.63 gap 3.63 bps reason gap age 10 step 635858/14569934
-2026-12-07T15:16:07.141Z   via adapter: crank only (on-chain Pyth feed still fresh)
-2026-12-07T15:16:13.226Z DRY push 1457.63->1456.93 gap 4.80 bps reason gap-urgent age 27 step 700226/14576293
-2026-12-07T15:16:13.226Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:15.268Z DRY push 1456.93->1456.50 gap 2.93 bps reason gap age 10 step 427071/14569291
-2026-12-07T15:16:15.268Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:23.393Z DRY push 1456.56->1456.08 gap 3.24 bps reason gap age 35 step 472117/14565571
-2026-12-07T15:16:23.393Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:25.451Z DRY push 1456.08->1455.22 gap 5.96 bps reason gap-urgent age 10 step 869085/14560849
-2026-12-07T15:16:25.451Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:27.492Z DRY push 1455.60->1455.28 gap 2.18 bps reason gap age 8 step 318320/14556021
-2026-12-07T15:16:27.492Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:31.549Z DRY push 1455.28->1455.59 gap 2.10 bps reason gap age 12 step 306174/14552838
-2026-12-07T15:16:31.549Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:35.603Z DRY push 1455.84->1456.20 gap 2.50 bps reason gap age 7 step 364142/14558373
-2026-12-07T15:16:35.603Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:37.643Z DRY push 1456.20->1456.54 gap 2.32 bps reason gap age 10 step 338410/14562015
-2026-12-07T15:16:37.643Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:43.716Z DRY push 1456.32->1454.11 gap 15.18 bps reason gap-urgent age 28 step 2211609/14563166
-2026-12-07T15:16:43.716Z   via adapter: posted Pyth update + crank
-2026-12-07T15:16:44.352Z SIGINT received: shutting down
-2026-12-07T15:16:44.352Z heartbeat: pushes today 11 (total 11 {"gap-urgent":4,"gap":7}), price pushes last hour 11/1800, max gap 15.18 bps (all-time 15.18), last push 1s ago, oracle age ?/? (max seen 1%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0 [DRY]
-2026-12-07T15:16:44.352Z quote keeper stopped
-2026-12-07T15:16:44.356Z final: budget 0.35000 SOL/day ($24.85) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}
-2026-12-07T15:16:44.356Z final: price stream {"messages":40,"ticks":40,"connects":1,"drops":0,"parseErrors":0,"lastRecvMs":1796656604115,"maxGapMs":1013} served stream 19 / REST fallback 1; fast path {"ticks":0,"rejected":0,"jumpHeld":0}
-2026-12-07T15:16:44.356Z final: pyth pushes 0 (posted 0, crank-only 0, failed 0) in 0 txs / 0 signatures = 0 lamports (0/push), 0 pushes/day = 0.00000 SOL/day at the observed rate; pyth source {"reads":20,"ok":20,"rejected":0,"hermesErrors":0,"maxDevBps":12.775032366850352}
+2026-12-07T16:43:36.996Z FEED-AGE trigger OFF (FEED_MAX_AGE_S=0): in a flat market the price account ages until the next gap push
+2026-12-07T16:43:36.996Z ORACLE_SOURCE=pyth: feed ff61491a9311… price-feed account 6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9 adapter cfg A1ToqVrH6XD7iosT64CjFRNuowuxfHhaToysa8m7vace (maxFeedAge 60s, maxConf 50 bps) PDA FFNcaoKdB68cGVPZo5WFzTY4S64dYH9KwTR6PxzZu5QY
+2026-12-07T16:43:36.999Z FEED_STREAM=1: Hermes price stream is the primary source (REST fallback when it is silent)
+2026-12-07T16:43:37.022Z budget governor ON (Pyth-only, no Custom feed): budget 0.35000 SOL/day ($24.85) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}; mandatory (liveness pushes 0.03273 + feed-age posts of a flat market 0.00000) 0.03273 SOL/day for this keeper
+2026-12-07T16:43:37.022Z symbol ETH market 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16
+2026-12-07T16:43:37.022Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a1591bda4c2d07204/lean-mainnet-r4.json program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB oracle GidoyxeAwxEJNFf35QXosmQq8ZPm13csVBRmciAxGw7i lock /tmp/lean-r4-readcheck.EM0hAj/qk-ETH.lock health /tmp/lean-r4-readcheck.EM0hAj/qk-ETH.health
+2026-12-07T16:43:37.022Z quote keeper started: market 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16 threshold 2 bps, poll 2000 ms, min interval 1000 ms, heartbeat at 1% of maxStaleness, max 1800 pushes/h, sources pyth, DRY RUN (no transactions)
+2026-12-07T16:43:37.069Z oracle authority is the adapter PDA FFNcaoKdB68cGVPZo5WFzTY4S64dYH9KwTR6PxzZu5QY: pushes are [post Pyth update, adapter Crank]
+2026-12-07T16:43:41.133Z DRY push 1452.37->1452.84 gap 3.23 bps reason gap age 59 step 470445/14523694
+2026-12-07T16:43:41.133Z   via adapter: posted Pyth update + crank
+2026-12-07T16:43:43.171Z DRY push 1452.84->1452.51 gap 2.23 bps reason gap age 5 step 324934/14528399
+2026-12-07T16:43:43.171Z   via adapter: posted Pyth update + crank
+2026-12-07T16:43:45.625Z DRY push 1452.51->1453.03 gap 3.56 bps reason gap age 2 step 517889/14525149
+2026-12-07T16:43:45.625Z   via adapter: posted Pyth update + crank
+2026-12-07T16:43:47.664Z DRY push 1453.03->1452.51 gap 2.17 bps reason gap age 9 step 517889/14530328
+2026-12-07T16:43:47.664Z   via adapter: crank only (on-chain Pyth feed still fresh)
+2026-12-07T16:44:01.822Z DRY push 1452.51->1453.07 gap 3.80 bps reason gap age 68 step 552922/14525149
+2026-12-07T16:44:01.822Z   via adapter: posted Pyth update + crank
+2026-12-07T16:44:11.946Z DRY push 1453.07->1453.57 gap 3.47 bps reason gap age 42 step 505296/14530679
+2026-12-07T16:44:11.946Z   via adapter: posted Pyth update + crank
+2026-12-07T16:44:16.010Z DRY push 1453.57->1453.96 gap 2.65 bps reason gap age 17 step 386547/14535732
+2026-12-07T16:44:16.010Z   via adapter: posted Pyth update + crank
+2026-12-07T16:44:16.388Z SIGINT received: shutting down
+2026-12-07T16:44:16.389Z heartbeat: pushes today 7 (total 7 {"gap":7}), price pushes last hour 7/1800, max gap 3.80 bps (all-time 3.80), last push 0s ago, oracle age ?/? (max seen 1%), AMM unavailable 0s, send failures 0, spot ok rejects {}, health 0 [DRY]
+2026-12-07T16:44:16.389Z quote keeper stopped
+2026-12-07T16:44:16.393Z final: budget 0.35000 SOL/day ($24.85) shared by 1 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}
+2026-12-07T16:44:16.393Z final: price stream {"messages":40,"ticks":40,"connects":1,"drops":0,"parseErrors":0,"lastRecvMs":1796661856154,"maxGapMs":1045} served stream 19 / REST fallback 1; fast path {"ticks":0,"rejected":0,"jumpHeld":0}
+2026-12-07T16:44:16.393Z final: pyth pushes 0 (posted 0, crank-only 0, failed 0) in 0 txs / 0 signatures = 0 lamports (0/push), 0 pushes/day = 0.00000 SOL/day at the observed rate; pyth source {"reads":20,"ok":20,"rejected":0,"hermesErrors":0,"maxDevBps":3.462152244703961}
