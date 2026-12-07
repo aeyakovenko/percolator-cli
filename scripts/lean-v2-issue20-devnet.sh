@@ -12,7 +12,7 @@
 # What to read in the output: with the OracleAmm still on the raw maxMove band every AMM column of step 1 is 604;
 # with the fix (matcher gets the opening cap) step 1 is all OK and step 2 turns 604 only beyond the cap.
 # Results: <manifest dir>/proof/gate-<tag>-*.json, params-5<tag>-mm*.json and the .txt logs next to them.
-# Env: MOVES (default "4 5 6"), LAG_MOVE (5), CEN_MOVE (5), SKIP_CENSORSHIP=1. Sends devnet transactions only
+# Env: MOVES (default "4 5 6"), LAG_MOVE (5), CEN_MOVE (5), SKIP_CENSORSHIP=1, SKIP_PROBES=1. Sends devnet transactions only
 # (every script asserts the devnet genesis hash before each signature). No secret is printed.
 set -euo pipefail
 MANI=${1:?usage: lean-v2-issue20-devnet.sh <manifest.json> [key-dir] [out-tag]}
@@ -25,6 +25,9 @@ MOVES=${MOVES:-"4 5 6"}; LAG_MOVE=${LAG_MOVE:-5}; CEN_MOVE=${CEN_MOVE:-5}
 export V2_MANIFEST=$MANI V2_DEVNET_KEY_DIR=$KEYS
 cd "$REPO"
 
+npx tsx scripts/_lean-devnet-mint.ts 20000 2>&1 | grep -v 'npm warn'   # the probes create ~15 markets with three funded LPs each
+
+if [ "${SKIP_PROBES:-0}" != 1 ]; then
 zero=$(for m in $MOVES; do printf '%s:0,' "$m"; done); zero=${zero%,}
 echo "== 1 zero lag: $zero"
 TAG=$TAG-zero CASES=$zero CATCHUP=25 ROUNDS=1 npx tsx scripts/_lean-d6d9c11-gate-devnet.ts 2>&1 | grep -v 'npm warn' | tee "$OUT/issue20-$TAG-1-zero-lag.txt"
@@ -32,6 +35,8 @@ TAG=$TAG-zero CASES=$zero CATCHUP=25 ROUNDS=1 npx tsx scripts/_lean-d6d9c11-gate
 lag=$(for l in 3 6 10 16 24 40 -6 -16 -40; do printf '%s:%s,' "$LAG_MOVE" "$l"; done); lag=${lag%,}
 echo "== 2 lag: $lag"
 TAG=$TAG-lag CASES=$lag ROUNDS=3 npx tsx scripts/_lean-d6d9c11-gate-devnet.ts 2>&1 | grep -v 'npm warn' | tee "$OUT/issue20-$TAG-2-lag.txt"
+
+fi
 
 if [ "${SKIP_CENSORSHIP:-0}" != 1 ]; then
   echo "== 3 censorship at maxMove $CEN_MOVE: MM 500 / IM 1000 and MM 1000 / IM 2000 (in parallel; ~10-20 min)"

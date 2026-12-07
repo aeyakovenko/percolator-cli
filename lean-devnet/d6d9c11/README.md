@@ -91,7 +91,7 @@ and four bilateral opens through `Trade`. Pyth conf during the run: 3.4–7.3 bp
 | 20 | 160 | OK / 130 | OK / OK | OK / OK | OK |
 
 At maxMove 4–8 the conf pad alone (4.5–5.3 bps in those rows) plus the 2 bps fee-on-top exceeds the band: no
-profile can quote. Every row with a larger lag (up to 47 bps) was 604 on the feed's side for every maxMove.
+profile can quote. Rows with a lag of 5 bps or more (up to 47 bps) were 604 on the feed's side for every maxMove; the thresholds are in the next table.
 
 ### AMM fills while the mark lags the feed (`proof/8b-amm-lag-sweep.txt`, `gate-lag.json`)
 
