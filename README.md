@@ -4,10 +4,12 @@ TypeScript client for **[percolator-lean](https://github.com/aeyakovenko/percola
 Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.com/aeyakovenko/lean-svm).
 
 - Client: [`src/lean/`](src/lean) (`import … from "percolator-cli/lean"`)
-- Live mainnet deployment (round 5, `06b4f17`): [`lean-mainnet-v2.json`](lean-mainnet-v2.json)
-- Next revision, NOT deployed: percolator-lean `08abab6` (funding on the Pyth-fed markets, OracleAmm LP pin, Op 13
-  freshness) — client port, devnet evidence and the round-5 migration plan (DRY only):
-  [`lean-devnet/08abab6/`](lean-devnet/08abab6/README.md). The client runs against both revisions.
+- Live mainnet deployment (round 5, `08abab6`, funded markets + the two legacy markets):
+  [`lean-mainnet-v2-funded.json`](lean-mainnet-v2-funded.json)
+- How round 5 got there (launched on `06b4f17`, upgraded in place to `08abab6` on 2026-12-07): devnet evidence, funding
+  analysis and the migration rehearsal in [`lean-devnet/08abab6/`](lean-devnet/08abab6/README.md); the script is
+  [`scripts/lean-mainnet-r5-migrate.ts`](scripts/lean-mainnet-r5-migrate.ts); the pre-migration manifest is
+  [`lean-mainnet-v2.json`](lean-mainnet-v2.json). The client runs against both revisions.
 - Previous round (round 4, `e3e534d`, ended): [`lean-mainnet-r4.json`](lean-mainnet-r4.json) · program ids in [`src/lean/constants.ts`](src/lean/constants.ts)
 - Test harnesses: [`lean-devnet/`](lean-devnet/README.md), [`scripts/`](scripts)
 
@@ -15,35 +17,53 @@ Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.c
 > Experimental software; use at your own risk. Third-party repositories and PRs are community contributions:
 > review the code yourself before running anything.
 
-## Bug bounty — round 5 LIVE: $6,942 on mainnet
+## Bug bounty — round 5 LIVE: $6,945.70 on mainnet, now with funding
 
-Percolator-lean **`06b4f17`** runs two perp markets on mainnet, **BTC/USD** and **ETH/USD**, on **new program ids**
-(deployed 2026-12-07). Round 4 has ended; see [Round 4](#round-4-e3e534d--ended-2026-12-07-historical).
+Percolator-lean **`08abab6`** runs four perp markets on one mainnet DEX: two **funded** markets, **BTC/USD** (id 3) and
+**ETH/USD** (id 4), and the two **legacy** round-5 markets (ids 1 and 2, no funding). Round 4 has ended; see
+[Round 4](#round-4-e3e534d--ended-2026-12-07-historical).
 
-**$6,942 is split evenly across ten prize targets** ($694.20 each), five per market:
+**What happened on 2026-12-07 (the funding migration).** Round 5 launched that day on `06b4f17` with $6,942 in ten
+targets of $694.20 on markets 1 and 2, which carry no funding (a market's funding cap is fixed at creation). At
+22:31 UTC we used the program upgrade key to **upgrade the five round-5 programs in place to `08abab6`** — same program
+ids; `percolator`, `oracle_adapter` and `oracle_amm_matcher` changed, `reward_module` and `insurance_module` are
+byte-identical — and created **two new markets with funding** on the same DEX. Our prize pairs on the legacy markets
+were closed, our insurance receipts withdrawn, and that money was moved to the new markets with no new USDC, which is
+why a funded target is $555.73 and not $694.20. The two legacy bad-debt buffers cannot be withdrawn by anyone, so
+they stayed where they are and remain prizes. Migration run: 62 checks ok, 0 failed; conservation held after every
+step.
+
+**$6,945.70 in twelve prize targets:** ten of $555.73 on the funded markets and the two legacy buffers of $694.20.
 
 | # | Target | Value at funding | Account |
 |---|---|---|---|
-| 1 | BTC 2x long portfolio | $694.20 | `3rc8snivQWvESxrA8fjN5jfN85U8oMrwooEL26LK2UZ7` |
-| 2 | BTC 2x short portfolio | $694.20 | `F7tFGVvW8cZwsMu1G7YyoxCsojJFeC3kiFvku22ULyHZ` |
-| 3 | BTC half of the shared AMM LP | $694.20 | LP portfolio `7Ed15rDCK8j9Sxcn4Rotdog1Twt99qcpCykLwb6d8dLt` ($1,388.40 for both markets) |
-| 4 | BTC insurance | $694.20 | our LP shares in the BTC InsuranceModule pool `FbLUnpPp2JBpRZZztyFTEUh9JnhVe4YzwZH7JDMCTFpK` — receipt `GMHQafgm3WSaNhW9QNtwfLyW8yUCBAQ9b7b7cbkK16R7` |
-| 5 | BTC bad-debt buffer | $694.20 | the `buffer` of the BTC market account `J8tfNV5PyKv1ocbueNYfRUPJ2ceV18AGAG9oLKgmgwPr` |
-| 6 | ETH 2x long portfolio | $694.20 | `H7jLD1fTGQv4qBHzErBJYKaQ9NHzWqfUsTGHwRdrhhyZ` |
-| 7 | ETH 2x short portfolio | $694.20 | `CtMQDoCwr45J53aJD7EDu7b8jgwrVhJGcm55H2t9sAmx` |
-| 8 | ETH half of the shared AMM LP | $694.20 | the same LP portfolio `7Ed15rDCK8j9Sxcn4Rotdog1Twt99qcpCykLwb6d8dLt` |
-| 9 | ETH insurance | $694.20 | our LP shares in the ETH InsuranceModule pool `hGKcnTN6DYVgvwpzpy7oGmRMRgb9vLRWbbqQpBgfxNa` — receipt `8RKvVfJNSuZQy3BAZrd7B7sJzfUAJ4qscPh1hBuiAmXr` |
-| 10 | ETH bad-debt buffer | $694.20 | the `buffer` of the ETH market account `2chdwNm8bxtRRiRDbB9HkNKYDpPyovvgkYwTTsVzNF6F` |
+| 1 | BTC 2x long portfolio | $555.73 | `3rc8snivQWvESxrA8fjN5jfN85U8oMrwooEL26LK2UZ7` |
+| 2 | BTC 2x short portfolio | $555.73 | `F7tFGVvW8cZwsMu1G7YyoxCsojJFeC3kiFvku22ULyHZ` |
+| 3 | BTC half of the shared AMM LP | $555.73 | LP portfolio `7Ed15rDCK8j9Sxcn4Rotdog1Twt99qcpCykLwb6d8dLt` ($1,111.46 for both funded markets) |
+| 4 | BTC insurance | $555.73 | our LP shares in the BTC InsuranceModule pool `RiAinCBCoR9vX9axovDxui99BYRmqsvV1opcWKuC5C3` — receipt `8TYRCY5v6fRFGXzWK1pXJw3y6Km239uLCt7LJPeKhHX3` |
+| 5 | BTC bad-debt buffer | $555.73 | the `buffer` of the funded BTC market account `4ENg346oJfpwqwDKEeFsoz4xaeMHdo1hjCTZz3YttGaf` |
+| 6 | ETH 2x long portfolio | $555.73 | `H7jLD1fTGQv4qBHzErBJYKaQ9NHzWqfUsTGHwRdrhhyZ` |
+| 7 | ETH 2x short portfolio | $555.73 | `CtMQDoCwr45J53aJD7EDu7b8jgwrVhJGcm55H2t9sAmx` |
+| 8 | ETH half of the shared AMM LP | $555.73 | the same LP portfolio `7Ed15rDCK8j9Sxcn4Rotdog1Twt99qcpCykLwb6d8dLt` |
+| 9 | ETH insurance | $555.73 | our LP shares in the ETH InsuranceModule pool `D756VWqcHjM1y4YoucxT9V3zhd5NN25oRj2jGjGhksye` — receipt `HduCSEF6v72uWhksrs66w51BRNbkcRSnExVBHv25sehE` |
+| 10 | ETH bad-debt buffer | $555.73 | the `buffer` of the funded ETH market account `DUM3uwrc9fD6iPax5PjcnyZhBrvjPnNFxtwh7K528oiJ` |
+| 11 | LEGACY BTC bad-debt buffer | $694.20 | the `buffer` of the legacy BTC market account `J8tfNV5PyKv1ocbueNYfRUPJ2ceV18AGAG9oLKgmgwPr` |
+| 12 | LEGACY ETH bad-debt buffer | $694.20 | the `buffer` of the legacy ETH market account `2chdwNm8bxtRRiRDbB9HkNKYDpPyovvgkYwTTsVzNF6F` |
 
-- **Long and short.** In each market the long and the short portfolio were opened against each other at 2x: BTC
-  0.029152, ETH 0.951013 (position units are 10⁻⁶). They move with the mark; if one goes bankrupt the other keeps its gain and is
-  deleveraged (ADL).
-- **AMM LP.** One portfolio quotes both markets through one ownerless OracleAmm ctx. It moves with its inventory and
-  spread income.
+- **Long and short.** In each funded market the long and the short portfolio were opened against each other at 2x:
+  BTC 0.023251, ETH 0.763801 (position units are 10⁻⁶). Each was funded with $555.73 and read $555.51 after the 2 bps
+  opening fee (the fee is in the market's reward pot). They move with the mark and with funding; if one goes bankrupt
+  the other keeps its gain and is deleveraged (ADL).
+- **AMM LP.** One portfolio quotes both funded markets through one ownerless OracleAmm ctx. It moves with its
+  inventory, its spread income and the funding on its inventory.
 - **Insurance.** Insurance is LP shares in the market's InsuranceModule pool. Anyone can deposit and withdraw
   (cooldown 0); a withdrawal pays `floor(shares × I / totalShares)`.
-- **Buffer.** `bufferAuth` is zero: nobody can withdraw it. It only leaves by paying real bad debt; what is left when
-  a market resolves goes to that market's reward pot.
+- **Buffers.** `bufferAuth` is zero on all four markets: nobody can withdraw a buffer, us included. It only leaves by
+  paying real bad debt; what is left when a market resolves goes to that market's reward pot.
+- **Legacy markets (targets 11 and 12).** Still ACTIVE and cranked by our keepers. They hold only their buffer: no
+  prize pair, no open interest at the migration, $0.001 of insurance (the pool's dead shares), no funding
+  (`fundingCfg` 0, frozen), and **no AMM** — the legacy OracleAmm ctx gives no quotes since the matcher upgrade (see
+  [The AMM vault](#the-amm-vault)). Bilateral trading, liquidations and the buffer work there as before.
 
 **To win:** extract more than you put in from the live mainnet deployment, or break conservation on mainnet:
 `V == SPL vault balance == C + I + R + F + B` (capital, insurance, residual, reward pots, buffers).
@@ -57,9 +77,10 @@ credit; the fix lands upstream.
 
 **Rules — this is a live capture-the-flag, not a report-for-payout program.**
 
-- **Everything listed here is in scope:** the four prize portfolios, the AMM LP and its ctx, both insurance pools,
-  both buffers, both reward modules, and the Pyth price accounts the programs read. **Out of scope:** the liquidator's
-  takeover portfolio — it is our keeper's working capital, not a prize, and no proof covers it.
+- **Everything listed here is in scope:** the four prize portfolios, the AMM LP and its ctx, the insurance pools,
+  the four buffers (funded and legacy), the reward modules, and the Pyth price accounts the programs read. **Out of
+  scope:** the liquidator's takeover portfolio — it is our keeper's working capital, not a prize, and no proof covers
+  it.
 - **You must execute the attack on mainnet** against the addresses here. The prize is only what your attack captures
   on-chain. Nothing is paid for reports, write-ups, PoCs or devnet/localnet reproductions.
 - Fixes can land at any time. A bug patched before you execute it has nothing left to capture.
@@ -74,124 +95,178 @@ credit; the fix lands upstream.
 | oracle_amm_matcher | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` |
 | DEX | `7cBysoTzDtFJjkPqnkwVXQ1ud1ZRrFbzw1uBdXwpoR2p` |
 | Collateral | USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
-| Market BTC/USD (id 1) | `J8tfNV5PyKv1ocbueNYfRUPJ2ceV18AGAG9oLKgmgwPr` — adapter cfg `9DmTbQNfm1Zp4jL7zheeNrPyc7EEVZbDdKNCVtPuniM5`, reward cfg `36CUPEKxpSyTRUmAoGoc564MUdjLK3nGQ89HvywJAx46` |
-| Market ETH/USD (id 2) | `2chdwNm8bxtRRiRDbB9HkNKYDpPyovvgkYwTTsVzNF6F` — adapter cfg `6DP2smoLJo2NJ6E9NW8yyQ6LZJmHMdUeEULBg3XAER7A`, reward cfg `Ea2cAUy6vbZfjzDP3WJiDKaw3uYhXQDBimiWTTfkrUsF` |
-| OracleAmm ctx (ownerless) | `4WkxizaAsa4tM9SN5jCCQSBp8mxHMFJPyfSQTWiYejbR` |
+| Market BTC/USD, funded (id 3) | `4ENg346oJfpwqwDKEeFsoz4xaeMHdo1hjCTZz3YttGaf` — adapter cfg `EgtwY3k1jNVCxUysKyWAorcxrp9Ftn7gC6dvPxyv53tx`, reward cfg `BVwNdVyna8BTwLN4TyUHvetBidDkTQvXKkdA3BZvEkS5` |
+| Market ETH/USD, funded (id 4) | `DUM3uwrc9fD6iPax5PjcnyZhBrvjPnNFxtwh7K528oiJ` — adapter cfg `9XU8qZtLKGJ822DKA2BVWVtudXQeiRvUJbJxMRpdr86t`, reward cfg `DzLXvVfFMZBM9dzxL8YgSiLJtARo8Qx4NbxoNMXFngc4` |
+| OracleAmm ctx (ownerless, funded markets 3 and 4, pinned to the LP portfolio) | `FgGaMqX2B4Vzj1dzg5SzTxVvaPoz3VphC6XBS86Fbi48` |
+| LEGACY market BTC/USD (id 1; `BTC0` in the manifest) | `J8tfNV5PyKv1ocbueNYfRUPJ2ceV18AGAG9oLKgmgwPr` — adapter cfg `9DmTbQNfm1Zp4jL7zheeNrPyc7EEVZbDdKNCVtPuniM5`, reward cfg `36CUPEKxpSyTRUmAoGoc564MUdjLK3nGQ89HvywJAx46` |
+| LEGACY market ETH/USD (id 2; `ETH0` in the manifest) | `2chdwNm8bxtRRiRDbB9HkNKYDpPyovvgkYwTTsVzNF6F` — adapter cfg `6DP2smoLJo2NJ6E9NW8yyQ6LZJmHMdUeEULBg3XAER7A`, reward cfg `Ea2cAUy6vbZfjzDP3WJiDKaw3uYhXQDBimiWTTfkrUsF` |
+| LEGACY OracleAmm ctx (dead: no quotes) | `4WkxizaAsa4tM9SN5jCCQSBp8mxHMFJPyfSQTWiYejbR` |
 | Liquidator takeover portfolio ($45, our keeper's working capital — not a prize, out of scope) | `8HF8rgRmBZAUZXL4EyL75D2DoXYANon6WBkDa7WXfSTX` — owner `DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa` |
 
-All ids, deploy and setup signatures: [`lean-mainnet-v2.json`](lean-mainnet-v2.json).
+All ids and the setup signatures of the funded markets: [`lean-mainnet-v2-funded.json`](lean-mainnet-v2-funded.json).
 
 ### Market parameters
 
-Both markets, written once by `CreateMarket`; no instruction changes them.
+All four markets, written once by `CreateMarket`; no instruction changes them. Only the funding and buffer rows differ
+between the funded and the legacy markets.
 
 | Parameter | Value | Meaning |
 |---|---|---|
 | Initial / maintenance margin | 20% / 10% | max leverage 5x |
 | Liquidation fee | 50 bps, flat | a liquidation pays 50 bps of the notional it closes |
 | Trade fee | 2 bps | 100% goes to the market's reward pot, claimable only through the reward module's auction |
-| `maxMove` | 5 bps per oracle update | half of that when updates land in consecutive slots. A leg at maintenance margin needs about 400 slots (≈ 160 s) of censored liquidations before it reaches bad debt (devnet: 421 slots, 168 s) |
+| `maxMove` | 5 bps per oracle update | half of that when updates land in consecutive slots. A leg at maintenance margin needs about 400 slots (≈ 160 s) of censored liquidations before it reaches bad debt (devnet: 421 slots, 168 s). Price step plus funding of one update stay inside this clamp |
 | Opening band | IM − MM = 10% | a bilateral or matcher open may be priced up to 10% from the mark; both sides must still hold IM |
 | `maxFrontBps` | 5000 | insurance can front up to 50% to winners. A front that is never repaid is a real loss to the insurance LPs, shared pro rata by shares |
-| Funding | none (`fundingCfg` 0) | positions pay and receive no funding |
+| Funding, funded markets (ids 3, 4) | cap 5 bps / 8 h (`fundingCfg` 21474836480), adapter `fundingBpsPerStep` 1 | see [Funding](#funding) |
+| Funding, legacy markets (ids 1, 2) | none (`fundingCfg` 0, adapter `fundingBpsPerStep` 0) | positions pay and receive no funding, under the upgraded adapter as before |
 | `maxStaleness` | 9000 slots | once a market's oracle is older than that, anyone can start its wind-down (`StartWindDown`, irreversible) |
-| Bad-debt buffer | $694.20 per market | pays bad debt; a bankruptcy whose bad debt reaches the buffer winds the market down |
+| Bad-debt buffer | $555.73 per funded market, $694.20 per legacy market | pays bad debt; a bankruptcy whose bad debt reaches the buffer winds the market down |
 
 **Wind-down.** There is no exit window. Once a market is in wind-down anyone closes every open position at the frozen
-mark; gains are paid only by `ClaimResolved` after `ResolveMarket`. All three steps are permissionless.
+mark; gains are paid only by `ClaimResolved` after `ResolveMarket`. All three steps are permissionless. At `08abab6` a
+wind-down close that leaves a shortfall needs the portfolio's other open legs refreshed in the same slot and their
+Market accounts passed as trailing accounts (122 otherwise).
 
 **Fees.** Each market's reward pot is sold through its reward module's auction, run permissionlessly with
 `StartEpoch` / `SubmitBid` / `SettleEpoch` / `ClaimQuote`. The auction settings were copied from the round-4 reward
 cfgs at deploy.
 
+### Funding
+
+Read this before you take a side: the funding on markets 3 and 4 is **not** a premium or open-interest-imbalance
+formula.
+
+- **The core has no formula.** `UpdateOracle` applies the funding amount and sign its oracle authority passes with a
+  price update, up to the market's cap: 5 bps of notional per 8 h (15 bps a day), pro rata to the slots since the last
+  oracle update. Price step plus funding of one update stay inside the `maxMove` clamp.
+- **The oracle authority is the adapter PDA, and at `08abab6` the adapter pays the cap rate in the direction of each
+  crank's price step.** A crank that moves the mark toward the Pyth price by less than the clamp passes
+  `min(mark × 1 bp, the cap for the elapsed slots, the clamp budget left)`; between ordinary cranks the cap term is
+  the smallest, so the amount is the cap rate × the slots since the last update. Longs pay when the mark was above the
+  feed, shorts pay when it was below.
+- **Cranks that pay nothing:** a crank that finds feed == mark (it also restarts the clock, so the funding of that
+  interval is gone), a crank whose price step uses the whole clamp, and any crank on an empty market.
+- **The cranker can steer it.** The crank is permissionless and the sign is decided at the crank, so whoever cranks
+  only while the feed is on their side of the mark decides which side collects the accumulated slots. On devnet,
+  cranking only while the feed was above the mark gave the longs 77% of the cap rate and the shorts nothing
+  ([`lean-devnet/08abab6/`](lean-devnet/08abab6/README.md), "Funding").
+- **What bounds it is the small cap, nothing else.** No rule in the program makes steering unprofitable. At 5 bps / 8 h
+  the AMM LP at its inventory caps (about $1,111 of notional over both markets) pays or receives at most **$1.67 a
+  day**, and at most $1.67 a day moves between the long and the short prize portfolio of a market ($1,111.46 of
+  notional per leg). A third-party position pays or receives at most 15 bps of its notional a day. With our keepers'
+  gap and feed-age triggers the sign follows the price path and alternates.
+
+This is how the `08abab6` adapter is written (a design property, not a deviation from its source). The legacy
+markets have no funding at all.
+
 ### The AMM vault
 
-`OracleAmmMatcher` quotes both markets from the shared LP portfolio. The taker needs one signature. The ctx is
-**ownerless** from creation: its parameters and feeds are fixed and it has no pause instruction.
+`OracleAmmMatcher` quotes the two funded markets (ids 3 and 4) from the shared LP portfolio through the ctx
+`FgGaMqX2B4Vzj1dzg5SzTxVvaPoz3VphC6XBS86Fbi48`. The taker needs one signature. The ctx is **ownerless** from creation:
+its parameters and feeds are fixed and it has no pause instruction. At `08abab6` a ctx also stores its LP portfolio
+(immutable) and the matcher quotes for that portfolio only (`605` otherwise).
 
 - **Price.** Each quote starts from the worse of the market mark and the market's Pyth price account (the one the
   oracle adapter reads), plus a spread: base 3 bps, inventory skew up to 1 bp, size impact (`impactBps` 2), toxic-flow
   surcharge up to 3 bps, a 25% surcharge on the mark-vs-feed gap, a volatility surcharge (0.5× multiplier), the Pyth
   confidence, and the 2 bps trade fee on top. Devnet: an edge of 5 bps at rest, 15 bps worst case.
-- **Caps.** Per fill: 0.002098 BTC / 0.068414 ETH. Inventory: 0.014692 BTC / 0.478902 ETH. Utilisation limit: 20000 bps of the LP's
-  equity.
+- **Caps.** Per fill: 0.001660 BTC / 0.054557 ETH. Inventory: 0.011625 BTC / 0.381900 ETH. Utilisation limit: 20000
+  bps of the LP's equity.
 - **Fails closed.** A fill is rejected (`300`) if the Pyth account is older than 300 s or its confidence is wider
   than 50 bps, and (`604`) if an inventory-increasing price would leave the opening band.
 - **Exits.** A mode-1 close against the AMM exists only while the AMM holds the opposite inventory.
+- **The legacy ctx is dead.** `4WkxizaAsa4tM9SN5jCCQSBp8mxHMFJPyfSQTWiYejbR` was created before `08abab6` and has no
+  LP stored, so the upgraded matcher refuses every quote on it (`605`), for good. The legacy markets (ids 1 and 2) are
+  not listed in the new ctx: there is no AMM on them. The migration refused to run unless no third party held an open
+  leg on a legacy market and the LP held no inventory (both were 0 at the upgrade).
 
 ### Oracles and keepers
 
-**Mark price.** Each market's oracle authority is an `oracle_adapter` PDA from creation (BTC
-`Gn7LkN2cE1Nkt3Xt8jQDQN9izTMGHPD5tKmKxBkvJdBq`, ETH `2C4UkNCmZpvwB5UtSdBH7frvQVwwU7t71iLtuYZ19C1V`). The mark moves
-only through the adapter's permissionless `Crank`, which reads the pinned Pyth `PriceUpdateV2` account (max age 60 s,
-confidence ≤ 50 bps) and steps the mark toward it within `maxMove`. Pyth price accounts (push-oracle shard 7): BTC
-`GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV`, ETH `6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9`. Anyone can post
-a newer Pyth update to them and crank.
+**Mark price.** Each market's oracle authority is an `oracle_adapter` PDA from creation (funded BTC
+`BEETj1SGrV3ZrE3wnaZCrimW1bzRAHLStd1ZLN3CHiTB`, funded ETH `DYrHaWvXTFr2HvZ3YAfQARvBrUQDpG4JPDSGf43N6C4K`; legacy BTC
+`Gn7LkN2cE1Nkt3Xt8jQDQN9izTMGHPD5tKmKxBkvJdBq`, legacy ETH `2C4UkNCmZpvwB5UtSdBH7frvQVwwU7t71iLtuYZ19C1V`). The mark
+moves only through the adapter's permissionless `Crank`, which reads the pinned Pyth `PriceUpdateV2` account (max age
+60 s, confidence ≤ 50 bps) and steps the mark toward it within `maxMove`; on the funded markets the same crank passes
+the funding described above. Pyth price accounts (push-oracle shard 7, shared by the funded and the legacy market of
+an asset): BTC `GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV`, ETH `6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9`.
+Anyone can post a newer Pyth update to them and crank.
 
 **Keepers we run.** None holds a privileged key; every instruction they send is permissionless, and anyone may run
-their own.
+their own. Both start scripts read [`lean-mainnet-v2-funded.json`](lean-mainnet-v2-funded.json).
 
-- **Pyth oracle keepers**, one per market ([`scripts/lean-r5-keepers-start.sh`](scripts/lean-r5-keepers-start.sh)):
-  post a Pyth update and crank on a gap between the Pyth price and the mark (script default: 4 bps), and post whenever the price account gets
-  old (feed-age trigger), so that the account stays younger than 30 s.
-- **The liquidator** ([`scripts/lean-r5-liquidator-start.sh`](scripts/lean-r5-liquidator-start.sh)):
+- **Four Pyth oracle keepers**, one per market — `BTC`, `ETH` (funded), `BTC0`, `ETH0` (legacy)
+  ([`scripts/lean-r5-keepers-start.sh`](scripts/lean-r5-keepers-start.sh)):
+  - funded markets: post a Pyth update and crank on a gap between the Pyth price and the mark (script default: 4 bps),
+    and post whenever the price account gets old (feed-age trigger), so that the account stays younger than 30 s.
+    They have no funding duty: the adapter computes the funding itself, and every push cranks;
+  - legacy markets: crank on the same gap trigger, plus a liveness push that keeps them from going stale (after 9000
+    slots without an oracle update anyone can wind a market down, and its buffer would then go to its reward pot). No
+    feed-age posts: no AMM reads their feed.
+- **One liquidator over all four markets** ([`scripts/lean-r5-liquidator-start.sh`](scripts/lean-r5-liquidator-start.sh)):
   - takes over a leg below maintenance margin in slices (`Liquidate` mode 1) into one small shared portfolio ($45
-    for both sides of both markets) and unloads each slice to the AMM;
+    for both sides of all four markets) and unloads each slice to the AMM — on the funded markets only; the legacy
+    markets have no AMM to unload to;
   - liquidates bankrupt legs (mode 0); the buffer pays the bad debt;
   - refreshes losing legs (`RefreshLeg`);
-  - closes the positions of a wound-down market, resolves it, and cranks `ClaimResolved` for every pending gain;
+  - closes the positions of a wound-down market (with the sibling legs refreshed, as `08abab6` requires), resolves
+    it, and cranks `ClaimResolved` for every pending gain;
   - keeps itself funded: the liquidation fees (paid to its token account) are deposited back into the takeover
     portfolio on the next quiet tick, and it alarms (`--health` degraded) when that portfolio's free capital is below
     $30 or its key's SOL below 0.05 ([devnet proof](lean-devnet/06b4f17/liquidator-recycle/README.md)). A refill from
     a funder wallet exists (`TOPUP_FROM_FUNDER`) and is off.
 
-What the keepers do not guarantee: the takeover portfolio is small, and the unload stops at the AMM's inventory cap;
-beyond that a leg runs to bankruptcy and the buffer pays. If no oracle update lands for 9000 slots, anyone can end
-the market.
+What the keepers do not guarantee: the takeover portfolio is small, and the unload stops at the AMM's inventory cap
+(and does not exist on the legacy markets); beyond that a leg runs to bankruptcy and the buffer pays. If no oracle
+update lands for 9000 slots, anyone can end the market.
 
-Devnet evidence at these parameters (smoke, takeovers at mainnet scale, a 17.5-minute rehearsal with keepers):
-[`lean-devnet/06b4f17/`](lean-devnet/06b4f17/README.md), [`lean-devnet/dcf6996-takeover/`](lean-devnet/dcf6996-takeover/README.md).
+Devnet evidence: funding, the LP pin, the wind-down close and the migration rehearsed on a mirror with keepers running
+through the upgrade — [`lean-devnet/08abab6/`](lean-devnet/08abab6/README.md); smoke, takeovers at mainnet scale and a
+17.5-minute rehearsal with keepers at these market parameters — [`lean-devnet/06b4f17/`](lean-devnet/06b4f17/README.md),
+[`lean-devnet/dcf6996-takeover/`](lean-devnet/dcf6996-takeover/README.md).
 
 ### How to play
 
-1. Read the ids from [`lean-mainnet-v2.json`](lean-mainnet-v2.json) (`LEAN_MAINNET` in `constants.ts` still holds the
-   round-4 ids).
+1. Read the ids from [`lean-mainnet-v2-funded.json`](lean-mainnet-v2-funded.json) (`LEAN_MAINNET` in `constants.ts`
+   still holds the round-4 ids). `markets.BTC` / `markets.ETH` are the funded markets, `markets.BTC0` / `markets.ETH0`
+   the legacy ones; `ammVault.ctx` is the live OracleAmm ctx.
 2. Create a portfolio on the round-5 DEX and deposit USDC.
-3. Trade bilaterally, or against the AMM vault with `oracleAmmTradeFresh`.
+3. Trade bilaterally (any of the four markets), or against the AMM vault with `oracleAmmTradeFresh` (funded markets).
 
 The client's parsers detect the ABI from the account; builders that differ between the two ABIs take an `abi`
 argument (most default to `"r4"`; pass `"v2"` for round 5; `manifestAbi(manifest)` returns it). Read-only snapshot of the round:
-`LEAN_MANIFEST=lean-mainnet-v2.json LEAN_RPC_URL=<rpc> npx tsx scripts/_lean-oi-monitor.ts --once`.
+`LEAN_MANIFEST=lean-mainnet-v2-funded.json LEAN_RPC_URL=<rpc> npx tsx scripts/_lean-oi-monitor.ts --once`.
 
 ## Trust model
 
-**There is one key: the program upgrade authority. Everything else is keyless.**
+**There is one key: the program upgrade authority. Everything else is keyless.** That key is not theoretical: we used
+it on 2026-12-07, during the live round, for the in-place upgrade to `08abab6` (see [The one key](#the-one-key)).
 
 ### What has no key
 
 Nothing in the first ten rows below can be changed, paused, re-pointed or withdrawn by us or anybody else. These are
-not burned keys: the round-5 programs (percolator-lean `06b4f17`) have no admin instruction at all — the complete
-instruction lists are: core (21 instructions) InitDex, CreateMarket, UpdateOracle, InitPortfolio, Deposit /
-WithdrawCollateral, Deposit / WithdrawInsurance, Deposit / WithdrawBuffer, RefreshLeg, Trade, TradeWithMatcher,
-Liquidate, ClearDeadLeg, StartWindDown, ResolveMarket, ClaimResolved, CloseAccount, ClaimReward, SetPortfolioMatcher;
-adapter InitAdapter, Crank; AMM InitOracleAmm, OracleAmmQuote; insurance module InitPool, Deposit, Withdraw,
-CloseReceipt; reward module InitReward, StartEpoch, SubmitBid, SettleEpoch, ClaimQuote — and every role an
-instruction checks is set to zero or to a program-derived address when the account is created and can never be
-changed afterwards.
+not burned keys: the round-5 programs (percolator-lean `08abab6`, as `06b4f17` before) have no admin instruction at
+all — the complete instruction lists are: core (21 instructions) InitDex, CreateMarket, UpdateOracle, InitPortfolio,
+Deposit / WithdrawCollateral, Deposit / WithdrawInsurance, Deposit / WithdrawBuffer, RefreshLeg, Trade,
+TradeWithMatcher, Liquidate, ClearDeadLeg, StartWindDown, ResolveMarket, ClaimResolved, CloseAccount, ClaimReward,
+SetPortfolioMatcher; adapter InitAdapter, Crank; AMM InitOracleAmm, OracleAmmQuote; insurance module InitPool,
+Deposit, Withdraw, CloseReceipt; reward module InitReward, StartEpoch, SubmitBid, SettleEpoch, ClaimQuote — and every
+role an instruction checks is set to zero or to a program-derived address when the account is created and can never
+be changed afterwards.
 
 | role | value | what that means |
 |---|---|---|
 | DEX admin | does not exist (the Dex account has no admin field; no create fee, no fee vault) | nobody can list, delist, pause or charge |
 | market parameters (IM, MM, fees, maxMove, funding cap, maxFrontBps, staleness) | written once by CreateMarket | no instruction changes them. There is no exit window: once a market is in wind-down anyone closes every open position at the frozen mark at once, and gains are paid by `ClaimResolved` after `ResolveMarket` (both permissionless) |
-| funding | **none** (`fundingCfg` 0) | `06b4f17` has no built-in funding: the oracle authority may pass a funding amount with a price update, inside a cap fixed at creation. The cap of these markets is 0 and their oracle authority is the adapter PDA, which never passes funding — positions pay and receive no funding |
-| market oracle authority | the oracle-adapter PDA of that market (BTC `Gn7LkN2cE1Nkt3Xt8jQDQN9izTMGHPD5tKmKxBkvJdBq`, ETH `2C4UkNCmZpvwB5UtSdBH7frvQVwwU7t71iLtuYZ19C1V`) | the mark moves only through the adapter's permissionless crank, from the pinned Pyth feed id, clamped by maxMove |
-| oracle adapter config (feed, max age, max conf) | written once, no admin field | nobody can re-point the feed |
-| insurance authority | the InsuranceModule pool PDA of that market (BTC `FbLUnpPp2JBpRZZztyFTEUh9JnhVe4YzwZH7JDMCTFpK`, ETH `hGKcnTN6DYVgvwpzpy7oGmRMRgb9vLRWbbqQpBgfxNa`) | insurance leaves only as LP withdrawals of share holders (ours is one receipt among any others) and as fronts the program itself makes |
+| funding | funded markets: cap 5 bps / 8 h in the Market, `fundingBpsPerStep` 1 in the adapter cfg, both written once. Legacy markets: **none** (`fundingCfg` 0) | nobody can change a cap or a step. Inside the cap the amount and sign are set by the adapter at each permissionless crank, in the direction of that crank's price step — whoever cranks chooses the moment, see [Funding](#funding) |
+| market oracle authority | the oracle-adapter PDA of that market (funded BTC `BEETj1SGrV3ZrE3wnaZCrimW1bzRAHLStd1ZLN3CHiTB`, ETH `DYrHaWvXTFr2HvZ3YAfQARvBrUQDpG4JPDSGf43N6C4K`; legacy BTC `Gn7LkN2cE1Nkt3Xt8jQDQN9izTMGHPD5tKmKxBkvJdBq`, ETH `2C4UkNCmZpvwB5UtSdBH7frvQVwwU7t71iLtuYZ19C1V`) | the mark moves only through the adapter's permissionless crank, from the pinned Pyth feed id, clamped by maxMove |
+| oracle adapter config (feed, max age, max conf, funding step) | written once, no admin field | nobody can re-point the feed |
+| insurance authority | the InsuranceModule pool PDA of that market (funded BTC `RiAinCBCoR9vX9axovDxui99BYRmqsvV1opcWKuC5C3`, ETH `D756VWqcHjM1y4YoucxT9V3zhd5NN25oRj2jGjGhksye`; legacy BTC `FbLUnpPp2JBpRZZztyFTEUh9JnhVe4YzwZH7JDMCTFpK`, ETH `hGKcnTN6DYVgvwpzpy7oGmRMRgb9vLRWbbqQpBgfxNa`) | insurance leaves only as LP withdrawals of share holders (ours is one receipt among any others) and as fronts the program itself makes |
 | InsuranceModule pool (cooldown) | written once by InitPool, in the market's own transaction | no admin |
-| bad-debt buffer authority | **zero** | the buffer leaves only as bad-debt payments; what is left at resolve goes to the reward pot |
-| reward recipient | the reward-module PDA of that market (BTC `BpufhtnUnrDMYrgWdT3GiqiKGsNkQ9DcejYHiTQfkB6N`, ETH `65rF3zfXzSCfgWHR3r1KC6iY2NHvMP4LG9wshLqbNV92`) | trade fees can only be claimed through the reward module's auction; it has no admin |
-| OracleAmm ctx owner | none (ownerless from creation) | spreads, caps and the feed of the AMM are fixed; the ctx has no pause instruction |
-| closing a market account | anybody, but only a market that is resolved and holds nothing (no positions, insurance, buffer, pot or reward balance) | `CloseAccount` returns the account's rent (~0.003 SOL) to whoever sends it. No funds can be inside; the two round-5 markets cannot reach that state while an insurance LP's dead shares remain |
+| bad-debt buffer authority | **zero** on all four markets | the buffer leaves only as bad-debt payments; what is left at resolve goes to the reward pot. This is why the legacy buffers could not be moved in the migration |
+| reward recipient | the reward-module PDA of that market (funded BTC `8Fa25BXqVbJnxZMJzS1b2M2F8iXuYvRskzBP3mxLBLLP`, ETH `5m3qBQzZgc9eu4t7at5RgVLgMoft5ThkURJP9n9f9i2o`; legacy BTC `BpufhtnUnrDMYrgWdT3GiqiKGsNkQ9DcejYHiTQfkB6N`, ETH `65rF3zfXzSCfgWHR3r1KC6iY2NHvMP4LG9wshLqbNV92`) | trade fees can only be claimed through the reward module's auction; it has no admin |
+| OracleAmm ctx owner | none (ownerless from creation); the ctx's LP portfolio is stored at creation and cannot be changed | spreads, caps and the feed of the AMM are fixed; the ctx has no pause instruction |
+| closing a market account | anybody, but only a market that is resolved and holds nothing (no positions, insurance, buffer, pot or reward balance) | `CloseAccount` returns the account's rent (~0.003 SOL) to whoever sends it. No funds can be inside; the four round-5 markets cannot reach that state while an insurance LP's dead shares remain |
 | AMM LP portfolio, the four prize portfolios, our insurance receipts (owner: the funder wallet) | ordinary user accounts | these are the prizes (the liquidator's takeover portfolio, owner the liquidator wallet, is an ordinary account too but is not a prize). Their owner can do what any user can do with their own account, within the same margin rules: withdraw free collateral, close positions, withdraw insurance shares — and, for the LP portfolio, unbind it from the AMM (SetPortfolioMatcher), which stops the AMM from quoting |
 
 Outside the programs: the quote token is USDC; its issuer can freeze token accounts.
@@ -204,6 +279,21 @@ oracle_amm_matcher). An upgrade replaces a program's code. Whoever holds this ke
 any rule above and move any funds the programs hold — yours included. No rule inside the programs limits it, and an
 upgrade takes effect in the slot after it lands.
 
+**It has been used.** On 2026-12-07, while round 5 was live, this key replaced the code of `percolator`,
+`oracle_adapter` and `oracle_amm_matcher` in place (`06b4f17` → `08abab6`, slots 478756521 – 478756617). What that
+upgrade changed for accounts that already existed:
+
+- the legacy OracleAmm ctx stopped quoting, for good (the new matcher requires an LP stored in the ctx);
+- a wind-down close (`ClearDeadLeg`) that leaves a shortfall now needs the portfolio's other open legs refreshed and
+  passed (122 otherwise), on the legacy markets too;
+- no account size, offset, opcode or error number changed; the legacy markets, their adapters (no funding: cap 0,
+  step 0), pools and reward cfgs otherwise behave as before, and conservation was checked after every step of the
+  migration.
+
+No third party held an open leg on the legacy markets at that moment (the script checks this and refuses otherwise),
+and third-party collateral on the DEX stayed withdrawable throughout. The key is still there and can be used again
+at any time.
+
 ### Check it yourself
 
 1. Who can upgrade, and since when: `solana program show <program id>` prints, for percolator,
@@ -213,28 +303,35 @@ upgrade takes effect in the slot after it lands.
    Owner: BPFLoaderUpgradeab1e11111111111111111111111
    ProgramData Address: GiNdsCPtmjk2uURZSR3yREXZ6oaPEEJF7ZcuU7rngPCQ
    Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK      <- the upgrade key (none = burned)
-   Last Deployed In Slot: 478674086                               <- changes with every upgrade
-   Data Length: 97032 (0x17b08) bytes                             <- the size in the table below
+   Last Deployed In Slot: 478756521                               <- changes with every upgrade
+   Data Length: 107272 (0x1a308) bytes                            <- the program-data capacity, see below
    ```
-2. What code is running: `solana program dump <program id> out.so && sha256sum out.so`. The dump is exactly `Data
-   Length` bytes and its sha256 must equal the constant upstream pins in
-   [`Percolator/Verify/MainnetFacts.lean`](https://github.com/aeyakovenko/percolator-lean/blob/06b4f17/Percolator/Verify/MainnetFacts.lean)
-   and proves its theorems about. Read from mainnet this way on 2026-12-07 (all five dumps matched):
+2. What code is running: `solana program dump <program id> out.so`, then hash the **first `ELF size` bytes**:
+   `head -c <ELF size> out.so | sha256sum`. The three upgraded programs were extended before the upgrade
+   (`ExtendProgram`, the loader's minimum of 10,240 B), so their dump is `Data Length` bytes — the ELF followed by
+   zero bytes — and the hash of the whole dump is not the ELF hash. For `reward_module` and `insurance_module` (not
+   redeployed: their `08abab6` ELFs are byte-identical to the `06b4f17` ones) the dump is the ELF. The hashes must
+   equal the ELF table in upstream
+   [`PROOFS.md`](https://github.com/aeyakovenko/percolator-lean/blob/08abab6/PROOFS.md). Read from mainnet this way
+   on 2026-12-07 after the upgrade (all five matched; the bytes after the ELF were all zero):
 
-   | program | id | ProgramData | deployed in slot | size | sha256 |
-   |---|---|---|---|---|---|
-   | `percolator` | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` | `GiNdsCPtmjk2uURZSR3yREXZ6oaPEEJF7ZcuU7rngPCQ` | 478674086 | 97032 | `8526e42287f30d959d2fddbf64063954d096ba31ea37677427aa35f73291dafc` |
-   | `oracle_adapter` | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` | `9YakmauD1WVJYvWPnXmX94sBEhjC8JDauEcvTTbj2bP8` | 478674137 | 20048 | `aa40b29e832eca748e04271ed3cd5b28551b21d65cb2ef78c533e589a0715cba` |
-   | `reward_module` | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` | `EMNcT65XQvjjq3dUbvF1dLnh4Qqcdv6KEJuC441eYPnG` | 478674171 | 23560 | `7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c` |
-   | `insurance_module` | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` | `CcyLNm9N7pNYdpguscbrZCkzzmDRRF36Bs6Wuj4zxMqn` | 478674206 | 15824 | `f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2` |
-   | `oracle_amm_matcher` | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` | `9nBTuPjkZ8JroDNdqLSeD6Q5bJBFVsC3fy6rkTmm1bqt` | 478674230 | 25248 | `943a6756eb1386f7f65536186e83856a0eb2b815dc1edb3e72e8cab5ccc571e1` |
+   | program | id | ProgramData | deployed in slot | ELF size | Data Length | sha256 of the ELF |
+   |---|---|---|---|---|---|---|
+   | `percolator` | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` | `GiNdsCPtmjk2uURZSR3yREXZ6oaPEEJF7ZcuU7rngPCQ` | 478756521 | 97416 | 107272 | `b5c6ff8bd87d29e3cb9e96205111a5640760aa0d5afeb3c98cb89f48dc7ad14f` |
+   | `oracle_adapter` | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` | `9YakmauD1WVJYvWPnXmX94sBEhjC8JDauEcvTTbj2bP8` | 478756547 | 20368 | 30288 | `2f060ed911f41335a72591ab2e8aaad83202739fa59a0310ebe4b27b2221a9ef` |
+   | `reward_module` | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` | `EMNcT65XQvjjq3dUbvF1dLnh4Qqcdv6KEJuC441eYPnG` | 478674171 (unchanged) | 23560 | 23560 | `7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c` |
+   | `insurance_module` | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` | `CcyLNm9N7pNYdpguscbrZCkzzmDRRF36Bs6Wuj4zxMqn` | 478674206 (unchanged) | 15824 | 15824 | `f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2` |
+   | `oracle_amm_matcher` | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` | `9nBTuPjkZ8JroDNdqLSeD6Q5bJBFVsC3fy6rkTmm1bqt` | 478756617 | 25656 | 35488 | `1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f` |
 
-   You can rebuild them from source: percolator-lean `06b4f17` (it pins lean-svm `dd12ad9` in `lakefile.toml`),
-   `scripts/build-and-test.sh`. (As shipped the script builds and certifies all ELFs and then stops in its LiteSVM
-   step, which reads `../lean-svm/build/noop.so` from a sibling lean-svm checkout: build `Examples.Noop` there first.)
+   Before the upgrade (`06b4f17`, slots 478674086 – 478674230): `percolator` 97032 B `8526e422…`, `oracle_adapter`
+   20048 B `aa40b29e…`, `oracle_amm_matcher` 25248 B `943a6756…`.
+
+   You can rebuild them from source: percolator-lean `08abab6` with the lean-svm revision its `lakefile.toml` pins
+   (`0bf0352`), `scripts/build-and-test.sh`. Our build of that source gave these five hashes.
 3. The keyless roles: read the accounts. `Market.oracleAuth`, `Market.insuranceAuth`, `Market.bufferAuth` (32 zero
-   bytes) and `Market.rewardRecipient` are in every Market account; `npx tsx scripts/lean-v2-deploy.ts` (DRY, sends
-   nothing) and the bounty monitor print them, and the monitor raises an alert if a `bufferAuth` is not zero.
+   bytes), `Market.rewardRecipient` and `Market.fundingCfg` are in every Market account; the bounty monitor (the
+   read-only snapshot command in [How to play](#how-to-play)) prints the state of all four markets, and raises an
+   alert if a `bufferAuth` is not zero.
 
 ## Round 4 (e3e534d) — ended 2026-12-07 (historical)
 
@@ -387,7 +484,7 @@ ahead of the mark, or ~10 bps with every surcharge at its cap. Evidence:
 ## What the program does
 
 Permissionless multi-market, cross-margined perps. The list describes `e3e534d` (round 4); what differs at `06b4f17`
-(round 5) follows it.
+/ `08abab6` (round 5) follows it.
 
 - **Markets and insurance.** Anyone can create a market and provide insurance.
 - **Matchers.** Anyone can build a matcher; the AMM vault above is one.
@@ -404,10 +501,16 @@ Permissionless multi-market, cross-margined perps. The list describes `e3e534d` 
 - **Insurance withdrawals.** An insurance LP can withdraw while open interest is open, 160 slots after its last deposit
   (see `insWithdrawReadyAt`). This needs no fronted debt or ADL deficit on the market.
 
-At `06b4f17` (round 5):
+At `06b4f17` and `08abab6` (round 5; the lines marked `08abab6` are what the in-place upgrade changed):
 
-- **Funding.** No built-in funding. The market's oracle authority may pass a funding amount with a price update,
-  inside a cap fixed at creation; the shipped oracle adapter never passes any.
+- **Funding.** No built-in funding formula. The market's oracle authority may pass a funding amount with a price
+  update, inside a cap fixed at creation. The `06b4f17` oracle adapter never passed any. `08abab6`: on a market with
+  a cap and an adapter `fundingBpsPerStep` > 0, the adapter's crank passes funding at the cap rate in the direction of
+  that crank's price step ([Funding](#funding)).
+- **OracleAmm LP pin (`08abab6`).** `InitOracleAmm` stores the LP portfolio in the ctx and `OracleAmmQuote` serves
+  that portfolio only (605); a ctx created before `08abab6` gets no quote.
+- **Wind-down close freshness (`08abab6`).** `ClearDeadLeg` on a close that leaves a shortfall requires the
+  portfolio's other open legs refreshed in the same slot, their Markets as trailing accounts (122).
 - **Insurance.** A market's insurance authority can be an InsuranceModule pool: insurance is LP shares, withdrawable
   per the pool's cooldown.
 - **Bad-debt buffer.** A per-market buffer pays bad debt; a bankruptcy that exhausts it winds the market down.
@@ -425,7 +528,7 @@ Round-4 fund-safety invariant: `V == SPL vault balance == C + I + R + S + totalR
 
 ## Deployments
 
-| Program | Mainnet round 5 (`06b4f17`, live) | Mainnet round 4 (`e3e534d`, ended) | Devnet (`LEAN_DEVNET`) |
+| Program | Mainnet round 5 (`08abab6` since 2026-12-07, live; same ids as at `06b4f17`) | Mainnet round 4 (`e3e534d`, ended) | Devnet (`LEAN_DEVNET`) |
 |---|---|---|---|
 | `percolator` | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` | `EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB` | `4xw3wdbqbTXWKdxYkSYgfsk3GX2YTbKsiefKwFr9Q6TM` |
 | `reward_module` | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` | `CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv` | `4vj8wK4HBsyxi5xMz7UXVpkKw1CqMBkrvRBmuM8YvHAi` |
@@ -434,7 +537,8 @@ Round-4 fund-safety invariant: `V == SPL vault balance == C + I + R + S + totalR
 | `oracle_amm_matcher` | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` | `D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7` | — |
 
 - **Upgrade authority.** `A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK` on every program of both rounds. Round 5:
-  see [Trust model](#trust-model) for the sizes and hashes. Round-4 upgrades were proven on a devnet mirror first
+  used on 2026-12-07 for the in-place upgrade `06b4f17` → `08abab6` (rehearsed on a devnet mirror first:
+  [`lean-devnet/08abab6/`](lean-devnet/08abab6/README.md)); see [Trust model](#trust-model) for the sizes and hashes. Round-4 upgrades were proven on a devnet mirror first
   (evidence: `lean-devnet/upgrade-proof/`).
 - **Round-4 binary hashes.** The `e3e534d` binaries were built with lean-svm `8abb4ca`:
   - core: `0cd5124b…`
@@ -468,7 +572,7 @@ the program returns **122** (`stalePortfolioLeg`).
 import { Connection } from "@solana/web3.js";
 import { LEAN_MAINNET, POS_SCALE, TRADE_MODE, trade, withLegRefresh, oracleAmmTradeFresh } from "percolator-cli/lean";
 
-const P = LEAN_MAINNET.percolator; // round-4 ids; round 5: new PublicKey(manifest.percolator) from lean-mainnet-v2.json
+const P = LEAN_MAINNET.percolator; // round-4 ids; round 5: new PublicKey(manifest.percolator) from lean-mainnet-v2-funded.json
 const conn = new Connection("https://api.mainnet-beta.solana.com", "confirmed");
 // mint = a 6-decimal USDC-style collateral; vault = deriveDexVault(P, dex)[0]
 
@@ -479,7 +583,7 @@ const ix = trade(P, { dex, market, longPortfolio: pA, longOwner: ownerA.publicKe
 const { instructions } = await withLegRefresh(conn, [ix], { percolator: P }); // refreshes every open leg in the same tx
 
 // --- trade against the AMM vault with ONE signature ---
-// addresses: lean-mainnet-v2.json (round 5) or lean-mainnet-r4.json -> ammVault.{matcherProgram, ctx, lpPortfolio}, markets.{BTC,ETH}.market
+// addresses: lean-mainnet-v2-funded.json (round 5) or lean-mainnet-r4.json -> ammVault.{matcherProgram, ctx, lpPortfolio}, markets.{BTC,ETH}.market
 const ixs = await oracleAmmTradeFresh(conn, P, {
   dex, takerPortfolio, taker: taker.publicKey, lpPortfolio, matcherProgram: oracleAmm, matcherCtx: ammCtx,
   leg: { market: ethMarket, mode: TRADE_MODE.NETTED, takerIsLong: false, maxQty: 3_000n, limitPrice },
@@ -493,8 +597,9 @@ Runnable end-to-end flows:
 
 - market → positions → cross-margin (round 4): [`scripts/lean-mainnet-verify.ts`](scripts/lean-mainnet-verify.ts)
 - the AMM vault (round 4): [`scripts/lean-mainnet-r4-eth.ts`](scripts/lean-mainnet-r4-eth.ts)
-- the round-5 deployment, DRY by default: [`scripts/lean-v2-deploy.ts`](scripts/lean-v2-deploy.ts); devnet smoke of the
-  v2 ABI: [`scripts/_lean-v2-smoke-devnet.ts`](scripts/_lean-v2-smoke-devnet.ts)
+- the round-5 deployment, DRY by default: [`scripts/lean-v2-deploy.ts`](scripts/lean-v2-deploy.ts); the funding
+  migration, DRY by default: [`scripts/lean-mainnet-r5-migrate.ts`](scripts/lean-mainnet-r5-migrate.ts); devnet smoke
+  of the v2 ABI: [`scripts/_lean-v2-smoke-devnet.ts`](scripts/_lean-v2-smoke-devnet.ts)
 - devnet feature smoke: `pnpm test`
 - read-only invariant survey of every DEX: `pnpm lean:survey` (add `--json` for machine output)
 
@@ -544,7 +649,7 @@ Unrelated or malformed lines are skipped.
 | 43 | `EVT_SETTLE_EPOCH` | epochId, quotePaid, totalBids, nextRateE6 |
 | 44 | `EVT_CLAIM_QUOTE` | epochId, bidAmount, payout, claimedQuote |
 
-Tags 1–9 come from percolator, 41–44 from the reward module. The `06b4f17` core (round 5) emits none of tags 1–9.
+Tags 1–9 come from percolator, 41–44 from the reward module. The round-5 core (`06b4f17`, `08abab6`) emits none of tags 1–9.
 
 **Discovery.** These use `getProgramAccounts` with size and magic filters. Pass the program that owns the account type:
 
