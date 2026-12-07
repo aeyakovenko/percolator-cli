@@ -217,3 +217,69 @@ only the two `bs58` declaration errors it reported before.
 4. `TAKEOVER_WHEN_STUCK=continue` and "keep if profitable / hedged" were not exercised on chain.
 5. Netting the AMM's inherited short against our own long prize portfolio (a mode-1 close by the prize owner) would
    free the cap; it needs the prize key and changes the prize layout — not done, not automated.
+
+## D. External reports before launch: percolator-cli #132 and percolator-lean #24 (2026-12-07)
+
+Both were read as untrusted text; every claim was checked against our code at `3a47aeb` and the dcf6996 source, the
+fixes are our own code. Nothing was sent to mainnet, the r4 keepers were not touched.
+
+### percolator-cli #132
+
+| # | claim | verdict | source | fix |
+|---|---|---|---|---|
+| 1a | the unload ignores the OracleAmm's utilisation limit (603) | **REAL** | `OracleAmmMatcher.lean:950-960`: an inventory-increasing fill needs `ceil(postInv x max(mark, feed) / 1e6) <= floor(floor(lpEquity x maxUtilBps / 1e4) / nAllowed)` and is rejected, not clamped. `planUnload` (`src/lean/liquidator.ts:1010-1039` at 3a47aeb) knew `maxInvQty` only; a 603 marked the whole slice stuck (`_lean-liquidator.ts:666-681`) | `ammUtilMaxInv`, `planUnload({ util })`: mode-4 fills are cut to `min(maxInvQty, utilisation limit)`; `doUnload` feeds it the LP's equity after settling its legs, `max(mark, feed)`, `UNLOAD_UTIL_MARGIN_BPS` (30), and halves a fill the simulation still rejects with 602 / 603 (up to 4 times) |
+| 1b | `legEffQty` instead of `rawBasis` for the AMM's inventory | **REAL, only on a side with an ADL haircut** (after a buffer-covered bankruptcy, `Program.lean:1980-2007`) | the matcher's inventory is `LegOff.rawBasis` (`:808-812`), a mode-1 close is capped at `floor(rawBasis x oi / rawSide)` (`Program.lean:1432-1437`), a mode-4 fill against opposite inventory under ADL is 600 (`:906-910`) | `lpRawQty` for the caps, `legClosableQty` for the mode-1 part; 600 / 602 / 603 are named in the log |
+| 2 | `planTakeoverSlice` assumes the victim's side is monotone | **REAL** (the counterexample checks out) | `Program.lean:1914-1923`: `remMm = max(ceil(remNotional x mm), minMm)`; once the remainder's MM is at the floor only the fee grows. $11 leg, $1.04 behind it: 50% passes, 95% and `rawBasis - 1` fail | the accepted quantities are a window `[qMin, qTop]` around the point where the floor starts; the slice is `min(qMax, qTop)`. Identical plans wherever the old one was feasible (prize scale: `qTop = rawBasis - 1`) |
+| 3a | the quote keeper has no cluster / ABI assert | **REAL as a missing guard** (a manifest of the other cluster normally fails at the first Market read; it would matter with the same keys on both clusters) | `scripts/_lean-quote-keeper.ts:160-187` at 3a47aeb | `assertCluster` (genesis hash), market owner + size, `assertManifestAbi`, before any key is loaded, in `--dry` too. `proof/issue132/quote-keeper-asserts.txt`: r4 manifest on mainnet starts as before; devnet manifest on the default RPC and r4 manifest on a devnet RPC are refused |
+| 3b | `--health` ignores the price account's age in round-5 mode | **REAL** | `QuoteKeeper.health()` looked at the mark's age only; `feedWriter` is null in Pyth mode | degraded (1) while the price account is older than `FEED_MAX_AGE_S` or the feed-age push is stopped by the budget; the age is counted from the last publish time read, so it grows when the reads stop. Off with `FEED_MAX_AGE_S=0` |
+| 4 | `snap.markets` is not refreshed after a mode-0 liquidation | **PARTLY** (LOW) | true (`_lean-liquidator.ts:519-523`), but every send is simulated first: a slice sized on the old market is rejected and waits out a 1–8 s backoff — nothing wrong can land. A mode-0 liquidation carries no quantity | the Market is re-read after a landed mode 0 and the tick's remaining liquidations on it are re-evaluated (`replanAfterLiquidation`) |
+
+Unit tests: +7 in `tests/lean/liquidator.test.ts` (the issue's $11 counterexample; the planner against trying every
+quantity on 60 small legs; unchanged plans at prize scale; the utilisation limit against the on-chain inequality at the
+limit and one past it; the clamp; the haircut side; the re-plan), the health code in `tests/lean/pyth.test.ts`. 299 / 299.
+
+**Devnet** (`proof/issue132/`, the dcf6996 deployment above, a fresh market + ctx `TAG=U`: `AMM_CAP_PCT=100 LP_USD=150` —
+maxInvQty 29,313, maxFillQty 4,187, LP $150 at `maxUtilBps` 20000 over one market: the utilisation limit, ~4,600 units,
+is far below the inventory cap; takeover portfolio $37.86; `to:36.0@450,to:41.5@1100,hold:25`):
+
+| | |
+|---|---|
+| slice 1, +36.6% | 2,899 units taken, unloaded whole (limit 4,622) |
+| slice 2, +37.8% | 2,847 units taken; the plan sent **one fill of 1,642 = the room left** (limit 4,541 − inventory 2,899), it landed (`2NsheYfo…`); 1,205 kept: `ALARM HOLDING … the AMM's utilisation limit is reached (inventory at most 4541 = 20000 bps of the LP's equity … its inventory cap is 29313)` |
+| before the fix | the plan was `min(held, maxFillQty)` against a maxInvQty room of 26,414: one fill of 2,847 -> 603, the whole slice kept. `old-plan-603.txt`: that fill simulated against the end state: `Custom 603` |
+| end, +41.5% | AMM short 4,541 (at its limit), takeover portfolio short 1,205 (eq $35.14 vs MM $8.08), victim short 23,567 below MM and solvent, no bad debt, buffer $694.20, 1,518 conservation reads OK |
+
+The loop still ends when the AMM is really full (`TAKEOVER_WHEN_STUCK=stop`): that is the AMM's capacity (section C,
+"Capital"), not the bug. The bug was that a fill larger than the room was rejected whole while room was left.
+
+### percolator-lean #24 — **REAL** (proof-assumption gap + a stale field), no funds at risk
+
+- `sweepResolvedDust` (`Program.lean:133-172`) does everything under `if totalPosPnl == 0` (`:134`), the
+  `insFronted := 0` of `:151` included. `handleResolveMarket` (`:2071-2091`) sets RESOLVED (`:2089`) and calls it
+  (`:2090`): with pending winner PnL the front stays. `handleClaimResolved` (`:2093-2126`, no signer: permissionless)
+  ends with the same sweep, so the last claim clears it.
+- `hResZeroF : status m2 = RESOLVED -> insFronted m2 = 0` is a **hypothesis** of
+  `core_mktInsStepLaw_refines_insPoolTrace` (`Verify/T11InsuranceModule.lean:3106`), of the `coreMktStep` constructor
+  (`:3294`) and of `CoreMktStep.step` (`Verify/ProofD_CalleeLinkedModules.lean:2223`); nothing discharges it from the
+  program. A Resolve (or a non-final Claim) step with `totalPosPnl > 0` and an unpaid front is outside what T11 covers.
+- Reachable only after bad debt the buffer did not cover: every loser payment and every buffer charge repays the front
+  first (`creditMarketFromLoser :522-533`), so a front that survives to Resolve means the buffer ($694.20 per market in
+  round 5) was exhausted. That unpaid front is lost to the insurance LPs by design (it was paid to winners); #24 does not
+  change the amount.
+- What the stale field does: nothing to funds. InsuranceModule Withdraw pays `shares x I / totalShares` from the cash
+  `I` (`InsuranceModule.lean:544-545`), core WithdrawInsurance checks `amount <= insurance` only (`:1222-1229`), Deposit
+  (the only place that prices at `I + F`, `:424-427`) cannot run: core DepositInsurance rejects a RESOLVED market
+  (`:1193-1194`). TombstoneMarket needs `insFronted == 0` — and `totalPosPnl == 0` (`:2134-2139`), which already
+  requires the same claims. The orphan-buffer sweep (bufferAuth zero -> rewards / insurance, `:159-172`) sits in the
+  same `totalPosPnl == 0` block and waits for the last claim with or without the proposed fix.
+- Fix (one line): `storeU64 mData MktOff.insFronted 0` in `handleResolveMarket` right after `STATUS_RESOLVED` (or move
+  the line out of the `totalPosPnl == 0` block of `sweepResolvedDust`); then `hResZeroF` holds for every step.
+- Devnet (`scripts/_lean-v2-issue24-devnet.ts`, `proof/issue24/run.txt`, market `st.market` in `issue24.json`): insurance
+  $0.50 at maxFrontBps 5000, no buffer; the long's $0.20 gain is fronted, $0.30 more stays pending, the bankrupt short
+  repays $0.05 -> WINDDOWN; ClearDeadLeg, ResolveMarket: **RESOLVED with insFronted $0.15, totalPosPnl $0.30**.
+  There: TombstoneMarket 119, WithdrawInsurance of the whole cash $0.35 would pass, DepositInsurance 101. After
+  ClaimResolved of the long: insFronted $0, totalPosPnl $0.
+- Round 5: not a launch blocker. Our keeper realizes pending PnL before it resolves (`planWindDown`: realize, then
+  resolve), but ResolveMarket is permissionless; if somebody resolves early, the winners' ClaimResolved (anyone can send
+  it; `scripts/lean-mainnet-r4-unwind.ts` does for our portfolios) clears the field. The liquidator does not crank
+  ClaimResolved on a RESOLVED market.

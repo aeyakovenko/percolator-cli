@@ -25,7 +25,7 @@
  *    report  the end state.
  *  The liquidator itself is the production keeper (scripts/_lean-liquidator.ts --live) started next to it by
  *  scripts/lean-v2-takeover-devnet.sh. Env: V2_MANIFEST, V2_DEVNET_KEY_DIR, OUT, TAG (A), PRIZE_USD (694.20),
- *  AMM_CAP_PCT (50 = the mainnet formula PRIZE / mark), LIQ_PCT (10), LEAD_BPS (5), CONF_BPS (4). No secret is printed. */
+ *  AMM_CAP_PCT (50 = the mainnet formula PRIZE / mark), LP_USD (the LP's capital; default 2 x cap notional), LIQ_PCT (10), LEAD_BPS (5), CONF_BPS (4). No secret is printed. */
 import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import * as fs from "fs";
@@ -94,7 +94,9 @@ async function setup() {
     st.funded = true; save();
   }
   const m0 = parseMarket((await acct(conn, M))!);
-  const maxInv = (QTY * CAP_PCT) / 100n, maxFill = maxInv / 7n, lpCap = (PRIZE * CAP_PCT) / 50n;
+  // LP_USD: a smaller LP than the cap's own notional, so that the ctx's utilisation limit (maxUtilBps of the LP's equity)
+  // binds BEFORE maxInvQty — the situation of a shared mainnet LP (issue #132.1)
+  const maxInv = (QTY * CAP_PCT) / 100n, maxFill = maxInv / 7n, lpCap = process.env.LP_USD ? parseUsd(process.env.LP_USD) : (PRIZE * CAP_PCT) / 50n;
   const lp = await newPortfolio("ammLp", funder, lpCap);
   if (!st.ctx) {
     const a = mani.ammVault, ctxKp = Keypair.generate();
