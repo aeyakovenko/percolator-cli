@@ -77,7 +77,8 @@
  *    TOPUP_FROM_FUNDER=off|on     (default OFF) on: when free capital (after the recycle) is below TAKEOVER_MIN_USD,
  *                                 DepositCollateral from the FUNDER's USDC ATA (FUNDER_KEYPAIR, default
  *                                 ~/.config/solana/id.json — read only when this is on; it co-signs, the liquidator
- *                                 key pays the fee) up to TOPUP_TARGET_USD=80, leaving FUNDER_KEEP_USD=0 there, at
+ *                                 key pays the fee) until the portfolio's EQUITY (not its free capital: a stuck
+ *                                 slice must not pull money past the target) is TOPUP_TARGET_USD=80, leaving FUNDER_KEEP_USD=0 there, at
  *                                 most TOPUP_MAX_USD_PER_DAY=50 per 24 h (kept in BUDGET_DIR/topup-<id>.json across
  *                                 restarts). The cap is the point: unload slippage is a loss somebody can provoke
  *                                 again and again, and an uncapped top-up would pass it on to the funder. A top-up
@@ -469,7 +470,9 @@ async function main() {
       if (/transaction failed/.test(errText(e))) { ledger.charge(`${kind}-failed`, txCost, 1, atMs); stats.lamports += txCost; }   // it landed and paid the fee
       throw e;
     }
-    lastSendMs = Date.now();
+    // MIN_INTERVAL_MS spaces the liquidation / refresh ticks; the keeper's own deposits must never hold one back
+    // (anyone can make it recycle by sending a few cents to its fee token account)
+    if (kind !== "recycle" && kind !== "topup") lastSendMs = Date.now();
     let fee = txCost, logs: string[] = [];
     // token-account balance changes of the landed transaction (06b4f17 emits no event: a liquidation's fee is read here)
     const deltas = new Map<string, bigint>();

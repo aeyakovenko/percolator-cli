@@ -1232,8 +1232,10 @@ export interface CapitalPolicy {
   solMin: bigint;
   /** false = never plan a recycle (RECYCLE=off, or a tick that must not spend time on it): the alarms still count */
   recycle: boolean;
-  /** TOPUP_FROM_FUNDER: fill the neediest portfolio up to `target` from the funder, leaving `funderKeep` in its token
-   *  account and never more than `room` (what is left of the per-24 h cap). null = off (the default) */
+  /** TOPUP_FROM_FUNDER: when the neediest portfolio's free capital is below `takeoverMin`, bring its EQUITY up to
+   *  `target` from the funder (equity, not free capital: with a slice stuck the free capital stays low whatever is
+   *  deposited, and the top-up would go on to the daily cap), leaving `funderKeep` in the funder's token account and
+   *  never more than `room` (what is left of the per-24 h cap). null = off (the default) */
   topup: { target: bigint; funderKeep: bigint; room: bigint } | null;
 }
 export interface CapitalInput {
@@ -1295,12 +1297,12 @@ export function planCapital(a: CapitalInput, pol: CapitalPolicy): CapitalPlan {
   }
   const incoming = (r: CapitalRow) => (recycle && recycle.portfolio === r.portfolio ? recycle.amount : 0n);
   if (needy && pol.topup && needy.free + incoming(needy) < pol.takeoverMin) {
-    const want = pol.topup.target - needy.free - incoming(needy);
+    const want = pol.topup.target - needy.equity - incoming(needy);
     const have = a.funderBalance === null ? 0n : max(0n, a.funderBalance - pol.topup.funderKeep);
     const room = max(0n, pol.topup.room);
     const amount = min(min(want, have), room);
     if (amount > 0n && amount >= pol.recycleMin) topup = { portfolio: needy.portfolio, amount };
-    else alarms.push({ kind: "funder", portfolio: needy.portfolio, detail: `TOPUP_FROM_FUNDER cannot refill the takeover portfolio ${needy.portfolio}: ${want <= 0n ? `TOPUP_TARGET_USD ${usd6(pol.topup.target)} is not above its free capital`
+    else alarms.push({ kind: "funder", portfolio: needy.portfolio, detail: `TOPUP_FROM_FUNDER cannot refill the takeover portfolio ${needy.portfolio}: ${want <= 0n ? `its equity ${usd6(needy.equity + incoming(needy))} is already at TOPUP_TARGET_USD ${usd6(pol.topup.target)} (the capital is tied up in a held slice)`
       : a.funderBalance === null ? "the funder's token account was not found"
       : have <= room ? `the funder's token account holds ${usd6(a.funderBalance)} (FUNDER_KEEP_USD ${usd6(pol.topup.funderKeep)} stays there)`
       : `the 24 h cap is used up (${usd6(room)} left of TOPUP_MAX_USD_PER_DAY)`}` });

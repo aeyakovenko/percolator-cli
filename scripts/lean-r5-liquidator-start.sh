@@ -35,7 +35,8 @@
 #   TAKEOVER_MIN_USD=30                  ALARM + --health 1 while the takeover portfolio's free capital is below this
 #   LIQ_SOL_MIN=0.05                     ALARM + --health 1 while the liquidator key holds less SOL
 #   TOPUP_FROM_FUNDER=off                on: refill from FUNDER_KEYPAIR's USDC ATA (default ~/.config/solana/id.json)
-#                                        up to TOPUP_TARGET_USD (80), at most TOPUP_MAX_USD_PER_DAY (50). OFF by default
+#                                        to an equity of TOPUP_TARGET_USD (80; the live portfolio was launched with
+#                                        45), at most TOPUP_MAX_USD_PER_DAY (50). OFF by default
 # Not defaulted here: LIQUIDATOR_KEYPAIR (default ~/.config/solana/lean-mainnet-liquidator.json: fee payer, owner of the
 # takeover portfolio, receiver of the liquidation fees — fund it with SOL), PRIORITY_MICROLAMPORTS.
 set -u

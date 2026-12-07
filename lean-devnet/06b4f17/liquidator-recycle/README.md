@@ -11,7 +11,7 @@ fees had to be redeposited by hand. The keeper (`scripts/_lean-liquidator.ts`, p
 | `RECYCLE_KEEP_USD` / `RECYCLE_MIN_USD` | 0 / 0.05 | what stays in the token account / the smallest deposit worth a transaction |
 | `TAKEOVER_MIN_USD` | 30 | ALARM and `--health` 1 while a takeover portfolio's free capital (equity less the initial margin of what it holds: what the next slice is sized from) is below this |
 | `LIQ_SOL_MIN` | 0.05 | ALARM and `--health` 1 while the liquidator key holds less SOL (without a takeover portfolio — round 4 — the floor stays `MIN_SOL` 0.02) |
-| `TOPUP_FROM_FUNDER` | `off` | on: when free capital is below the floor, deposit from `FUNDER_KEYPAIR`'s USDC ATA (default `~/.config/solana/id.json`) up to `TOPUP_TARGET_USD` (80), at most `TOPUP_MAX_USD_PER_DAY` (50), leaving `FUNDER_KEEP_USD` (0). **Not exercised on chain here** (unit-tested plan only) |
+| `TOPUP_FROM_FUNDER` | `off` | on: when free capital is below the floor, deposit from `FUNDER_KEYPAIR`'s USDC ATA (default `~/.config/solana/id.json`) until the portfolio's equity is `TOPUP_TARGET_USD` (80), at most `TOPUP_MAX_USD_PER_DAY` (50), leaving `FUNDER_KEEP_USD` (0). **Never sent on chain here**: unit-tested plan, and one `--dry` tick on the devnet end state with `TOPUP_FROM_FUNDER=on TOPUP_TARGET_USD=100` (`7-topup-dry.txt`: equity $85.77 -> `DRY would TOP UP … with $14.227186 … (simulation OK)`, funder co-signing) |
 
 The health file has a `capital` object: `alarms` (`sol` / `capital` / `portfolio` / `funder`; non-empty = code 1),
 the fee token balance, per takeover portfolio `equity` / `free` / `held`, and the totals recycled / topped up.

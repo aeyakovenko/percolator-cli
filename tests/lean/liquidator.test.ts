@@ -1031,7 +1031,12 @@ test("capital: TOPUP_FROM_FUNDER is off by default; on, it refills a low portfol
   const capped = planCapital(capIn([p], { funderBalance: $(500) }), tp({ room: 0n }));
   assert.equal(capped.topup, null); assert.match(capped.alarms[0].detail, /the 24 h cap is used up/);
   assert.match(planCapital(capIn([p], { funderBalance: null }), tp()).alarms[0].detail, /token account was not found/);
-  assert.match(planCapital(capIn([p], { funderBalance: $(500) }), tp({ target: $(10) })).alarms[0].detail, /TOPUP_TARGET_USD \$10\.000000 is not above/);
+  assert.match(planCapital(capIn([p], { funderBalance: $(500) }), tp({ target: $(10) })).alarms[0].detail, /its equity \$12\.000000 is already at TOPUP_TARGET_USD \$10\.000000/);
+  // the target is an EQUITY target: a stuck slice (free $20 of equity $80) pulls nothing; one that also lost money is refilled by the loss only
+  const m = r5mkt(), stuck = capPf(80, [leg(m, SIDE.SHORT, 3_000_000n)]), lost = capPf(72, [leg(m, SIDE.SHORT, 3_000_000n)]);
+  const s1 = planCapital(capIn([stuck], { funderBalance: $(500) }), tp());
+  assert.equal(s1.topup, null); assert.deepEqual(s1.alarms.map((a) => a.kind), ["funder", "capital"]);
+  assert.deepEqual(planCapital(capIn([lost], { funderBalance: $(500) }), tp()).topup, { portfolio: lost.key, amount: $(8) });
 });
 
 test("capital: topupRoom counts only the top-ups of the last 24 h", () => {
