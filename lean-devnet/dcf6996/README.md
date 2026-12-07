@@ -26,11 +26,25 @@ To know before `--live`:
    reduce; against a flat AMM the core answers 125 legNotFound, against an AMM on the same side 121 invalidSide. A
    position opened against the AMM can always be closed against it; a position opened bilaterally (our four prize
    portfolios against each other) can leave through the AMM only as a mode-4 fill, inside the 40 bps band.
-2. **The Pyth keeper has no heartbeat for the AMM's feed age.** The OracleAmm rejects (300) a price account older
-   than its `maxFeedAge` (60 s). The keeper pushes on a mark gap, so in a flat minute nothing is posted: 1 of 230
-   rehearsal probes found the BTC account 64 s old. Anyone can post the Pyth update themselves; to close the gap
-   either give the keeper an age trigger (~40 s) or raise the ctx's `maxFeedAge` (frozen at ctx creation, max 300).
-   Not changed here.
+2. **The Pyth keeper has no heartbeat for the AMM's feed age — decide `maxFeedAge` before the ctx is created.** The
+   OracleAmm rejects (300) every fill, mode-1 exits included, when the price account is older than its `maxFeedAge`
+   (60 s in the runbook; frozen at ctx creation, the program allows up to 300). The keeper pushes on a mark gap, so
+   in a flat minute nothing is posted. Rehearsal, age of the price account at the 230 probes: median 10–11 s; older
+   than 30 s on 22, than 40 s on 11, than 50 s on 5, than 60 s on **1** (BTC, 64 s -> 300). The keeper's own
+   heartbeat reported "AMM unavailable 0s" throughout: it does not see this. Anyone can post the Pyth update
+   themselves. Options: an age trigger in the keeper (~40 s; not implemented), or a longer `maxFeedAge`.
+3. **The keepers must be started with settings for maxMove 5**; the defaults are the maxMove-100 values and would
+   throttle. Rehearsal env per market: `ORACLE_SOURCE=pyth THRESHOLD_BPS=4 MIN_INTERVAL_MS=2000
+   MAX_PUSHES_PER_HOUR=1800` (it sent ~280 price pushes per hour per market in a quiet market; the default brake is
+   120 per hour, the default threshold 10 bps, the default minimum interval 10 s). Do not raise the threshold
+   without an age trigger: fewer pushes mean an older price account (point 2). Liquidator: `WINDDOWN_CLOSE=on
+   BUFFER_MIN_USD=<alarm floor>`, `FIREWALL_REFRESH_BPS` default 2500.
+4. **$278 does not cover a takeover of our own short prize position.** A takeover needs IM at the mark where the leg
+   becomes liquidatable: the 2x long is liquidatable ~44% below entry (notional $771, IM $154 — covered); the 2x short
+   ~36% above entry (notional $1,893, **IM $379**). With $278 the short-side portfolio cannot take that leg over; it
+   stays unserved until it is bankrupt at +50% (mode 0, the buffer pays the shortfall). Computed from the margin
+   rules and printed by the DRY; a takeover at these margins was not run on dcf6996 (the a603814 run showed the
+   "capital < initial margin needed" refusal). $380 per side would close it ($760 instead of $556).
 
 ## What changed d6d9c11 -> dcf6996 (read from source)
 
@@ -128,7 +142,7 @@ closed the maker after the exit window and resolved.
   most 5 bps, so a given move needs ~4x the pushes of maxMove 20. Rehearsal, THRESHOLD_BPS 4: 81 (BTC) and 74 (ETH)
   pushes in 17 minutes, ~6,700 per day per market, **~0.066 SOL per day per market at devnet fees** (9,877 lamports
   per push; with `PRIORITY_MICROLAMPORTS=2000` on mainnet somewhat more) — inside the 0.35 SOL/day budget for both.
-  With a 40 bps band the threshold can be raised (8–10 bps) to roughly halve that.
+  The default hourly brake (120) would have throttled this run: see the verdict, point 3.
 - **Keeper window (Change 4)**: a leg's own cushion is 1000 bps of its notional at the last refresh; the liquidator
   refreshes at 25% of it (`FIREWALL_REFRESH_BPS`), i.e. after a 250 bps move — the mark needs 99 slots for that and
   399 for the whole cushion.

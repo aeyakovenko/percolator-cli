@@ -521,6 +521,15 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       const lb = await conn.getBalance(liqKey.publicKey);
       const maxNotional = (LIQ * 10_000n) / BASE_PARAMS.imBps;
       ck.note(`liquidator key holds ${sol(lb)} SOL${lb < 300_000_000 ? " — FUND IT (~0.3 SOL: fees, its USDC ATA, the alarm floor) before the v2 markets open: on v2 this keeper is the only defence against a solvent under-margined leg running into a bankruptcy / ADL / an unpaid insurance front" : ""}`);
+      if (LEVERAGE > 0n) {
+        // a takeover needs IM at the mark where the leg becomes liquidatable, not at entry. For a prize position of
+        // notional N = leverage x PRIZE: the long is liquidatable after a fall x_l = (1/lev - mm) / (1 - mm), the short
+        // after a rise x_s = (1/lev - mm) / (1 + mm); the notional then is N (1 - x_l) / N (1 + x_s).
+        const E4 = 10_000n, N = LEVERAGE * PRIZE, num = E4 * E4 / LEVERAGE - BASE_PARAMS.mmBps * E4;   // (1/lev - mm) in 1e-8
+        const xl = num / (E4 - BASE_PARAMS.mmBps), xs = num / (E4 + BASE_PARAMS.mmBps);                  // bps
+        const imLong = (((N * (E4 - xl)) / E4) * BASE_PARAMS.imBps) / E4, imShort = (((N * (E4 + xs)) / E4) * BASE_PARAMS.imBps) / E4;
+        ck.note(`takeover of OUR prize positions (${LEVERAGE}x, notional $${U(N)}): the long becomes liquidatable ~${Number(xl) / 100}% below entry -> the long-side portfolio needs IM $${U(imLong)} (${LIQ >= imLong ? "covered" : "NOT covered"} by $${U(LIQ)}); the short ~${Number(xs) / 100}% above entry -> the short-side portfolio needs IM $${U(imShort)} (${LIQ >= imShort ? "covered" : `NOT covered by $${U(LIQ)}: that leg stays unserved until it is bankrupt (mode 0, the buffer pays the shortfall) — LIQ_USD >= ${U(imShort)} closes the gap`})`);
+      }
       ck.note(`sizing: $${U(LIQ)} per takeover portfolio covers the initial margin of ~$${U(maxNotional)} of taken-over notional per side (IM ${BASE_PARAMS.imBps} bps); a larger leg is reported as ALARM and stays unserved; taken-over inventory is NOT unwound automatically (close it against the AMM / net the two portfolios by hand)`);
     }
     if (DEVNET && (await conn.getBalance(liqKey.publicKey)) < 50_000_000) await send("liquidator.fund-sol", [SystemProgram.transfer({ fromPubkey: O, toPubkey: liqKey.publicKey, lamports: 200_000_000 })]);
