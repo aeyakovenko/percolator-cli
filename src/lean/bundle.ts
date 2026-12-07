@@ -54,7 +54,8 @@
  *
  * SNAPSHOT CAVEATS: the classification uses the Market K values read now. The adapter crank at the head of the bundle
  * moves K before the refreshes execute (`handleUpdateOracle` :988-1090); pass `adapter.expectedMark` to classify the
- * cranked market's legs at the projected post-crank K (price move only — funding is not projected). Build the bundle
+ * cranked market's legs at the projected post-crank K (the price move, plus `adapter.expectedFunding` when given —
+ * an 08abab6 adapter crank on a market with a funding cap pays funding with the step, adapterCrankStep). Build the bundle
  * right before sending, and rebuild on retry.
  */
 import { Connection, PublicKey, TransactionInstruction } from "@solana/web3.js";
@@ -73,6 +74,9 @@ export interface AtomicBundleAdapter {
   cfg: PublicKey; market: PublicKey; feed: PublicKey; quoteFeed?: PublicKey;
   /** Optional: the mark (E6) the crank is expected to set; legs on `market` are then classified at the projected K. */
   expectedMark?: bigint;
+  /** Optional, with expectedMark: the funding the crank is expected to pass with it (adapterCrankStep's fundSign /
+   *  fundE6 — non-zero only for an 08abab6 adapter on a market with a funding cap). */
+  expectedFunding?: { sign: 0 | 1; e6: bigint };
 }
 export interface AtomicBundleArgs {
   percolator: PublicKey;
@@ -109,22 +113,33 @@ const ceilDiv = (a: bigint, b: bigint) => (a + b - 1n) / b;
 /**
  * K of both sides after an UpdateOracle that moves the mark to `newPrice` — the price-move part of `handleUpdateOracle`
  * (Program.lean:1067-1076): the winning side gains floor(adl * diff / ADL_ONE), the losing side pays
- * ceil(oi * diff / rawBasis) (or `diff` when its rawBasis is 0). Funding and the clamp are NOT modelled.
+ * ceil(oi * diff / rawBasis) (or `diff` when its rawBasis is 0). The clamp is NOT modelled.
  * d6d9c11 (abi "v2"): `diff` is the price delta x K_SCALE (applyKDelta :1003); `abi` absent = r4 (scale 1).
+ * `funding` (v2 @ 06b4f17 / 08abab6, handleUpdateOracle :953-954): the oracle-supplied funding of the same update, a
+ * SECOND side payment of `e6` per unit after the price move — sign 0: the long side pays (K as for a price fall), 1: the
+ * short side pays. Pass adapterCrankStep's (fundSign, fundE6) to project an 08abab6 adapter crank on a market with a
+ * funding cap. Omitted / e6 0: price move only.
  */
-export function projectOracleK(m: Pick<Market, "markPrice" | "kLong" | "kShort" | "adlLong" | "adlShort" | "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort"> & { abi?: LeanAbi }, newPrice: bigint): { kLong: bigint; kShort: bigint; abi?: LeanAbi } {
+export function projectOracleK(m: Pick<Market, "markPrice" | "kLong" | "kShort" | "adlLong" | "adlShort" | "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort"> & { abi?: LeanAbi }, newPrice: bigint, funding?: { sign: 0 | 1; e6: bigint }): { kLong: bigint; kShort: bigint; abi?: LeanAbi } {
   if (newPrice <= 0n || newPrice > MAX_PRICE) throw new RangeError(`projectOracleK: newPrice ${newPrice} out of range`);
   const old = m.markPrice, ks = kScaleOf(m.abi);
   const tag = m.abi === undefined ? {} : { abi: m.abi };
-  if (newPrice > old) {
-    const diff = (newPrice - old) * ks;
-    return { kLong: m.kLong + (m.adlLong * diff) / ADL_ONE, kShort: m.kShort - (m.rawBasisShort === 0n ? diff : ceilDiv(m.oiShort * diff, m.rawBasisShort)), ...tag };
+  // applySidePay (:879-892): the winning side gains floor(adl * deltaK / ADL_ONE), the losing side pays ceil(oi * deltaK / rawBasis)
+  const pay = (k: { kLong: bigint; kShort: bigint }, winLong: boolean, delta: bigint) => {
+    if (delta === 0n) return k;
+    const dk = delta * ks;
+    return winLong
+      ? { kLong: k.kLong + (m.adlLong * dk) / ADL_ONE, kShort: k.kShort - (m.rawBasisShort === 0n ? dk : ceilDiv(m.oiShort * dk, m.rawBasisShort)) }
+      : { kLong: k.kLong - (m.rawBasisLong === 0n ? dk : ceilDiv(m.oiLong * dk, m.rawBasisLong)), kShort: k.kShort + (m.adlShort * dk) / ADL_ONE };
+  };
+  let k = { kLong: m.kLong, kShort: m.kShort };
+  if (newPrice > old) k = pay(k, true, newPrice - old);
+  else if (old > newPrice) k = pay(k, false, old - newPrice);
+  if (funding && funding.e6 > 0n) {
+    if (funding.sign !== 0 && funding.sign !== 1) throw new RangeError(`projectOracleK: funding.sign must be 0 or 1`);
+    k = pay(k, funding.sign === 1, funding.e6);
   }
-  if (old > newPrice) {
-    const diff = (old - newPrice) * ks;
-    return { kLong: m.kLong - (m.rawBasisLong === 0n ? diff : ceilDiv(m.oiLong * diff, m.rawBasisLong)), kShort: m.kShort + (m.adlShort * diff) / ADL_ONE, ...tag };
-  }
-  return { kLong: m.kLong, kShort: m.kShort, ...tag };
+  return { ...k, ...tag };
 }
 
 /** Classify one leg against its Market's K exactly as `settleAndRefreshLeg` branches (Program.lean:670-684). */
@@ -163,6 +178,7 @@ export async function buildAtomicBundle(conn: Connection, args: AtomicBundleArgs
   const data = new Map<string, Buffer>();
   infos.forEach((info, i) => { if (info && info.owner.equals(percolator)) data.set(keyList[i].toBase58(), Buffer.from(info.data)); });
   const expected = new Map(adapters.filter((a) => a.expectedMark !== undefined).map((a) => [a.market.toBase58(), a.expectedMark as bigint]));
+  const expectedFund = new Map(adapters.filter((a) => a.expectedMark !== undefined && a.expectedFunding).map((a) => [a.market.toBase58(), a.expectedFunding!]));
 
   const classified = refreshes.map((ix, index) => {
     const market = ix.keys[1].pubkey, portfolio = ix.keys[2].pubkey;
@@ -174,7 +190,7 @@ export async function buildAtomicBundle(conn: Connection, args: AtomicBundleArgs
         const m = parseMarket(mb);
         const leg = parsePortfolio(pb).legs.find((l) => l.market.equals(market));
         const exp = expected.get(market.toBase58());
-        if (leg) c = classifyLeg(leg, exp !== undefined ? projectOracleK(m, exp) : m);
+        if (leg) c = classifyLeg(leg, exp !== undefined ? projectOracleK(m, exp, expectedFund.get(market.toBase58())) : m);
       }
     } catch { /* neutral */ }
     return { ix, index, leg: { market, portfolio, ...c } as BundleLeg };

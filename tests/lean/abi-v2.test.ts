@@ -7,7 +7,7 @@ import * as fs from "fs";
 import { Keypair, PublicKey, type Connection, type GetProgramAccountsFilter } from "@solana/web3.js";
 import bs58 from "bs58";
 import { kScaleOf, matcherBandBps, openSpreadCapBps, slotsToMoveBps, firewallUsedBps, projectOracleK, classifyLeg, unsettledPnl, evaluatePortfolio,
-  LEAN_ABI, LEAN_ABIS, abiOfSize, abiSpecForSize, manifestAbi, assertManifestAbi, fundingCfgProblem, v2FundingCfgProblem, V2_CODE,
+  LEAN_ABI, LEAN_ABIS, abiOfSize, abiSpecForSize, manifestAbi, assertManifestAbi, fundingCfgProblem, v2FundingCfgProblem, V2_CODE_BY_REV, V2_REVS, V2_REV_LATEST, V2_REV_CAPS, manifestV2Rev, v2RevOfCode, oracleFundingNetE6,
   MAGIC, ADL_ONE, K_ZERO, SIDE, STATUS, IX, TRADE_MODE, DEX_SIZE, MARKET_SIZE, ADAPTER_CFG_SIZE, ORACLE_AMM_CTX_SIZE, ORACLE_AMM_CODE, MktOff, DexOff, AdapterOff, AmmOff, SPL_TOKEN_ACCOUNT_RENT,
   accountKind, parseDex, parseMarket, parsePortfolio, parseAdapterConfig, parseOracleAmmCtx, checkDexInvariants, oracleAmmQuote, oracleAmmRevIsE3,
   initDexV2, createMarketV2, marketParamsV2Problem, assertOpOnAbi, packFundingCfg, deriveDexVault, discoverMarkets, discoverDexes, discoverAdapterCfgs, discoverOracleAmmCtxs,
@@ -18,6 +18,8 @@ import { kScaleOf, matcherBandBps, openSpreadCapBps, slotsToMoveBps, firewallUse
   decodeBountySnapshot, depositBuffer, withdrawBuffer, wrapAdd64, wrapSub64, frontCounterProblem, U64_MAX,
   tombstoneMarket, simResolveAndClaim, resolveRatio, planResolvedClaims, oracleFundingCapE6, packFundingCapV2, startWindDown, refreshLeg, closeAccount, updateOracle,
 } from "../../src/lean/index.js";
+/** the ELFs of the 06b4f17 deployments this file pins (the live round 5); the 08abab6 table is tested in v2-08abab6.test.ts */
+const V2_CODE = V2_CODE_BY_REV["06b4f17"];
 import { golden } from "./fixtures/_gen-r4-golden.js";
 
 const FIX = new URL("./fixtures/", import.meta.url);
@@ -59,7 +61,7 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   for (const f of ["rewardAccrued", "rewardRecipient", "fundingCfg", "premiumEwma"]) assert.equal(v2[f], r4[f] - 56, f);
   assert.deepEqual([v2.minMm, v2.rewardAccrued, v2.rewardRecipient, v2.fundingCfg, v2.premiumEwma], [296, 304, 312, 344, 352]);   // Layout.lean MktOff @ 1ec11db
   assert.equal(v2.rewardBps, undefined, "rewardBps does not exist on v2 @ 1ec11db"); assert.equal(r4.rewardBps, 352);
-  assert.equal(LEAN_ABI.v2.commit, "06b4f17"); assert.equal(LEAN_ABI.v2.kScale, 10_000n); assert.equal(LEAN_ABI.r4.kScale, 1n); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
+  assert.equal(LEAN_ABI.v2.commit, "08abab6"); assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6"]); assert.equal(V2_REV_LATEST, "08abab6"); assert.equal(LEAN_ABI.v2.kScale, 10_000n); assert.equal(LEAN_ABI.r4.kScale, 1n); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
   for (const f of ["magic", "status", "maxFrontBps", "marketId", "dex", "oracleAuth"]) assert.equal(v2[f], r4[f], f);
   // since 4fcb8ac: maxFrontBps u16 in bytes 6..7 (same place as r4), insFronted @360; no maxInsDrawBps. ba9b7d8: insuranceAuth (32 B) APPENDED @368 -> 400 B (unchanged at 1ec11db)
   assert.deepEqual([v2.maxFrontBps, v2.insFronted], [6, 360]); assert.equal(r4.insFronted, 232);
@@ -352,7 +354,7 @@ test("createMarketV2 (06b4f17): 4 accounts and no signer, u64s from offset 1 in 
   // maxFrontBps 0 / omitted: byte-identical to the pre-fronting forms
   assert.ok(createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440, maxFrontBps: 0n } }).data.equals(i121.data));
   assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxFrontBps: 10_001n } }), /maxFrontBps must be in 0\.\.10000/);
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxInsDrawBps: 2500n } as MarketParamsV2 }), /maxInsDrawBps does not exist on v2 @ 06b4f17/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, maxInsDrawBps: 2500n } as MarketParamsV2 }), /maxInsDrawBps does not exist on v2 @ 08abab6/);
   // ba9b7d8: insuranceAuth @123 -> 155 B; a603814: bufferAuth @155 -> 187 B (each emitted only for a non-zero key; the slots before it are then present)
   const i155 = createMarketV2(P, { ...a, params: { ...MP, fundingCfg: f1440, maxFrontBps: 10_000n, insuranceAuth: K(11) } });
   assert.equal(i155.data.length, 155); assert.ok(i155.data.subarray(123, 155).equals(K(11).toBuffer())); assert.ok(i155.data.subarray(0, 123).equals(i123.data));
@@ -365,7 +367,7 @@ test("createMarketV2 (06b4f17): 4 accounts and no signer, u64s from offset 1 in 
   const m = parseMarket(B("market"));
   assert.equal(m.fundingCfg, 0n); assert.equal(m.funding, null); assert.equal(m.minMm, MP.minMm);   // 06b4f17 deployment: no funding cap on an adapter-fed market assert.equal(m.tradeFeeBps, MP.tradeFeeBps); assert.equal(m.maxFrontBps, 5_000n);   // FRT at the round-5 fronting cap
   // the 74d0e1b parameter is refused loudly instead of being dropped silently
-  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ 06b4f17/);
+  assert.throws(() => createMarketV2(P, { ...a, params: { ...MP, rewardBps: 5000n } as MarketParamsV2 }), /rewardBps does not exist on v2 @ 08abab6/);
 });
 
 test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipient whenever tradeFeeBps > 0, margin ladder; 06b4f17: no exit window, fundingCfg = a cap only", () => {
@@ -408,7 +410,7 @@ test("createMarketV2 guards = the program's 103 checks: minMm > 0, reward recipi
 });
 
 test("removed ops are refused per ABI (v2: core 1 / 3 / 15 / 18 / 20, adapter 2-4, OracleAmm 1 / 3 fail 123)", () => {
-  for (const op of [1, 3, 15, 18, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(06b4f17\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
+  for (const op of [1, 3, 15, 18, 20]) { assert.throws(() => assertOpOnAbi("v2", "core", op), /does not exist on the v2 ABI \(08abab6\): it fails 123/); assert.doesNotThrow(() => assertOpOnAbi("r4", "core", op)); }
   // 06b4f17: TombstoneMarket is gone — the builder keeps the r4 bytes by default and refuses v2
   assert.deepEqual([...tombstoneMarket(P, { market: K(7) }).data], [IX.TombstoneMarket]); assert.throws(() => tombstoneMarket(P, { market: K(7) }, "v2"), /TombstoneMarket: core op 18 does not exist on the v2 ABI/);
   for (const op of [2, 3, 4]) assert.throws(() => assertOpOnAbi("v2", "adapter", op));
@@ -747,7 +749,7 @@ test("single-leg wind-down (d5d3ee7 Change 1, unchanged at a603814): op 13 close
   assert.deepEqual(LEAN_ABI.v2.removedOps.core, [1, 3, 15, 18, 20]); assert.deepEqual(LEAN_ABI.r4.removedOps.core, []);
   // builders: op 15 throws for v2 and is byte-identical for r4; op 13 is [13] + (dex, market, portfolio) writable, no signer
   const [P, D, M, A, B] = [1, 2, 3, 4, 5].map((n) => new PublicKey(Buffer.alloc(32, n)));
-  assert.throws(() => forceClosePair(P, { dex: D, market: M, longPortfolio: A, shortPortfolio: B }, "v2"), /ForceClosePair: core op 15 does not exist on the v2 ABI \(06b4f17\): it fails 123/);
+  assert.throws(() => forceClosePair(P, { dex: D, market: M, longPortfolio: A, shortPortfolio: B }, "v2"), /ForceClosePair: core op 15 does not exist on the v2 ABI \(08abab6\): it fails 123/);
   for (const ix of [forceClosePair(P, { dex: D, market: M, longPortfolio: A, shortPortfolio: B }), forceClosePair(P, { dex: D, market: M, longPortfolio: A, shortPortfolio: B }, "r4")]) {
     assert.deepEqual([...ix.data], [15]); assert.deepEqual(ix.keys.map((k) => [k.pubkey.toBase58(), k.isWritable, k.isSigner]), [D, M, A, B].map((k) => [k.toBase58(), true, false])); }
   const c13 = clearDeadLeg(P, { dex: D, market: M, portfolio: A });

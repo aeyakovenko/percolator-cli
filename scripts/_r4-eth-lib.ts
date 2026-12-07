@@ -8,6 +8,7 @@ import * as crypto from "crypto";
 import * as fs from "fs";
 import {
   parseDex, parseMarket, parsePortfolio, parseInsReceipt, deriveDexVault, leanErrorName, ORACLE_AMM_CODE, setOracleAmmRev, type OracleAmmRev,
+  V2_REVS, V2_CODE_BY_REV, manifestV2Rev, type V2Rev, type V2Program,
   type Market, type Portfolio, type VaultAccounts,
 } from "../src/lean/index.js";
 
@@ -185,6 +186,20 @@ export async function detectOracleAmmRev(conn: Connection, programId: PublicKey)
     if (h.sha256 === ORACLE_AMM_CODE[rev].sha256 && h.restZero) { setOracleAmmRev(rev); return { rev, sha256: h.sha256, codeLen }; }
   }
   return { rev: null, sha256: sha, codeLen };
+}
+
+/** Which v2 revision (abi.ts V2Rev) the deployed `which` program is: by its on-chain code hash; when the code matches no
+ *  pinned build (an older devnet deployment) the manifest's `commit` decides. Reads only. */
+export async function detectV2Rev(conn: Connection, which: V2Program, programId: PublicKey, mani?: { abi?: unknown; commit?: unknown }): Promise<{ rev: V2Rev; source: "code" | "manifest"; sha256: string | null }> {
+  let sha: string | null = null;
+  for (const rev of [...V2_REVS].reverse()) {
+    const want = V2_CODE_BY_REV[rev][which];
+    const h = await programCodeHash(conn, programId, want.len);
+    if (!h) break;
+    sha = h.sha256;
+    if (h.sha256 === want.sha256 && h.restZero) return { rev, source: "code", sha256: h.sha256 };
+  }
+  return { rev: manifestV2Rev(mani ?? { abi: "v2" }), source: "manifest", sha256: sha };
 }
 
 export { parseDex, parseMarket, parsePortfolio, parseInsReceipt, deriveDexVault };

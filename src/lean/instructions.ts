@@ -462,9 +462,15 @@ export function liquidate(p: PublicKey, v: VaultAccounts, a: {
  *  r4 (e3e534d) and v2 on an ACTIVE market: only when that side's OI is 0 (118 otherwise).
  *  v2 @ d5d3ee7 on a WINDDOWN market: the wind-down close. It closes ANY open leg alone (up to dcf6996 only after
  *  windDownSlot + exitWindow, 117 before; 06b4f17 has no exit window: at once) at the frozen mark — the leg is settled (a loss it cannot pay is charged to the market's buffer, the rest written off), the side
- *  loses floor(rawLeg * oi / rawSide) of oi (all of it on the side's last leg). adl-heal.ts windDownCloseLegV2. */
-export function clearDeadLeg(p: PublicKey, a: { dex: PublicKey; market: PublicKey; portfolio: PublicKey }) {
-  return ix(p, [w(a.dex), w(a.market), w(a.portfolio)], Buffer.from([IX.ClearDeadLeg]));
+ *  loses floor(rawLeg * oi / rawSide) of oi (all of it on the side's last leg). adl-heal.ts windDownCloseLegV2.
+ *  v2 @ 08abab6 (#25.2): when the settlement leaves a shortfall, every OTHER open leg of the portfolio must have been
+ *  refreshed in this slot (RefreshLeg earlier in the transaction; the bankrupt probe for a leg that is itself
+ *  bankrupt) and its Market must trail the instruction: `otherMarkets` (read-only, de-duplicated against `market`;
+ *  122 without them). 06b4f17 and r4 ignore trailing accounts, so the long form is valid everywhere. */
+export function clearDeadLeg(p: PublicKey, a: { dex: PublicKey; market: PublicKey; portfolio: PublicKey; otherMarkets?: PublicKey[] }) {
+  const seen = new Set<string>([a.dex.toBase58(), a.market.toBase58(), a.portfolio.toBase58()]);
+  const trail = (a.otherMarkets ?? []).filter((k) => { const s = k.toBase58(); if (seen.has(s)) return false; seen.add(s); return true; });
+  return ix(p, [w(a.dex), w(a.market), w(a.portfolio), ...trail.map((k) => r(k))], Buffer.from([IX.ClearDeadLeg]));
 }
 /** v2 @ d5d3ee7: the permissionless single-leg wind-down close — op 13 under the name of what it does there. */
 export const windDownCloseLeg = clearDeadLeg;
@@ -874,6 +880,11 @@ export function oracleAmmInit(m: PublicKey, a: {
    *  to authenticate each market account. Accounts become ctx(W), owner(S), percolator, then (feed_i, market_i) pairs.
    *  Omit ONLY for a 3faf5b3 program (1,584 B ctx; accounts ctx, owner, feed_i). */
   percolator?: PublicKey;
+  /** v2 @ 08abab6 (#30): the LP portfolio the ctx will quote for, account 1 of the e3e534d-form InitOracleAmm (where
+   *  earlier matchers read an unused "payer"). Its KEY is pinned at ctx @80 (non-zero, 103) — the account need not
+   *  exist yet. REQUIRED for an 08abab6 matcher: without it account 1 is `owner` and the ctx is pinned to that wallet,
+   *  i.e. dead. Leave unset for 06b4f17 and r4. */
+  lpPortfolio?: PublicKey;
 } & OracleAmmParams) {
   const fn = "oracleAmmInit";
   if (a.percolator) {
@@ -923,7 +934,8 @@ export function oracleAmmInit(m: PublicKey, a: {
         if (s.maxConfBps > 500n) throw new RangeError(`${fn}: e3e534d needs markets[${i}].maxConfBps <= 500`);
       });
       reqDistinct(fn, [["ctx", a.ctx], ...a.markets.map((s, i): [string, PublicKey] => [`markets[${i}].adapterCfg`, s.adapterCfg!])]);
-      return ix(m, [w(a.ctx, true), r(a.owner), r(a.percolator), ...a.markets.flatMap((s) => [r(s.feed), r(s.market!), r(s.adapterCfg!)])], d);
+      if (a.lpPortfolio) reqDistinct(fn, [["ctx", a.ctx], ["lpPortfolio", a.lpPortfolio], ["percolator", a.percolator]]);
+      return ix(m, [w(a.ctx, true), r(a.lpPortfolio ?? a.owner), r(a.percolator), ...a.markets.flatMap((s) => [r(s.feed), r(s.market!), r(s.adapterCfg!)])], d);
     }
     return ix(m, [w(a.ctx), r(a.owner, true), r(a.percolator), ...a.markets.flatMap((s) => [r(s.feed), r(s.market!)])], d);
   }

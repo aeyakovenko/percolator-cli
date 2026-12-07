@@ -402,6 +402,7 @@ test("b8cca72: same ctx layout, revision selected by q.rev / setOracleAmmRev; co
     b8cca72: { len: 24_392, sha256: "79726732fc255636fb5f525a13cb02589f88d25e3f7cdb4749f9935b6bf3d81f" },
     e3e534d: { len: 23_696, sha256: "acd044049f510320cf76ddc85710e2fc0c08cf4bcf9e7e9bbd88086551a0c689" },
     "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
+    "08abab6": { len: 25_656, sha256: "1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f" }, // 1ec11db quoting + the LP pin (#30), built with lean-svm 0bf0352
     "1ec11db": { len: 25_248, sha256: "943a6756eb1386f7f65536186e83856a0eb2b815dc1edb3e72e8cab5ccc571e1" }, // v2 ABI matcher as built at dcf6996 with lean-svm 2cf9ab1 (opening-cap band, unbanded mode-1 closes; 217e27a quoting; no ramp / ADL refusal of increasing fills)
   });
   assert.equal(getOracleAmmRev(), "b8208ca");                 // pinned at the top of this file

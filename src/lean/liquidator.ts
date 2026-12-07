@@ -630,6 +630,64 @@ export function simWindDownCloseLeg(m: MktState, p: PflState, leg: LegState, cur
   return { ok: true, settle, oiClosed: oiRed };
 }
 
+export interface WindDownCloseBundleSim {
+  /** RefreshLeg (or the bankrupt probe) of the portfolio's OTHER open legs, in sending order, before the Op 13 */
+  siblings: SiblingStep[];
+  /** why the siblings cannot all be refreshed / probed (the close is then only valid without a shortfall) */
+  blocked?: string;
+  close: WindDownCloseSim;
+  /** 08abab6 (#25.2): the close leaves a shortfall, so the program checks the siblings — without them in the same
+   *  transaction and their markets trailing the Op 13 it fails 122 */
+  needsSiblings: boolean;
+}
+/**
+ * The whole wind-down close transaction of ONE leg on clones — the form that is valid on 08abab6 AND on 06b4f17:
+ * RefreshLeg of the portfolio's other open legs (winners, neutral, losers; a loser that cannot pay is PROBED, last),
+ * then Op 13 with those legs' markets as trailing accounts (instructions.ts clearDeadLeg `otherMarkets`).
+ * 08abab6 handleClearDeadLeg :1875-1887 checks the siblings (checkAllLegsFreshLoop) only when the target's settlement
+ * left a shortfall; settling the siblings first is the order the fix enforces (a bankrupt portfolio can no longer
+ * leave a winning sibling unsettled while its losing leg is written off). MUTATES nothing: `pfl` / `markets` are cloned.
+ */
+export function simWindDownCloseBundle(pfl: PflState, legIndex: number, markets: ReadonlyMap<string, MktState>, curSlot: bigint): WindDownCloseBundleSim & { portfolio: PflState; market: MktState } {
+  const p = clonePfl(pfl);
+  const mk = new Map<string, MktState>();
+  const mktOf = (key: string) => { let x = mk.get(key); if (!x) { const s = markets.get(key); if (!s) return null; x = cloneMkt(s); mk.set(key, x); } return x; };
+  const target = p.legs.find((l) => l.index === legIndex);
+  if (!target) throw new Error(`simWindDownCloseBundle: no leg slot ${legIndex}`);
+  const tm = mktOf(target.market);
+  if (!tm) throw new Error(`simWindDownCloseBundle: market ${target.market} not loaded`);
+  const siblings: SiblingStep[] = [];
+  let blocked: string | undefined;
+  const sib = openLegStates(p).filter((l) => l.index !== legIndex);
+  const rank = (l: LegState) => { const sm = markets.get(l.market); if (!sm) return 1; const u = unsettledPnl(sm, l); return u > 0n ? 0 : u < 0n ? 2 : 1; };
+  const ordered = sib.map((l, i) => ({ l, i, r: rank(l) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.l);
+  const deferred: LegState[] = [];
+  for (const l of ordered) {
+    const sm = mktOf(l.market);
+    if (!sm) { blocked = `sibling leg ${l.index} is on a market that is not loaded (${l.market})`; continue; }
+    if (sm.status !== STATUS.ACTIVE && sm.status !== STATUS.WINDDOWN) { blocked = `sibling leg ${l.index} is on a ${sm.status === STATUS.RESOLVED ? "resolved" : "tombstoned"} market: RefreshLeg is not possible`; continue; }
+    const res = simSettleLeg(sm, p, l, curSlot, false);
+    if (res.ok) siblings.push({ legIndex: l.index, market: l.market, kind: "refresh" }); else deferred.push(l);
+  }
+  for (const l of deferred) {
+    const sm = mktOf(l.market)!;
+    if (probeWouldPass(sm, p, l)) { siblings.push({ legIndex: l.index, market: l.market, kind: "probe" }); l.lastRefreshSlot = curSlot; l.bankruptMark = 1; }
+    else {
+      const res = simSettleLeg(sm, p, l, curSlot, false);
+      if (res.ok) siblings.push({ legIndex: l.index, market: l.market, kind: "refresh" });
+      else blocked = `sibling leg ${l.index} can be neither refreshed nor probed`;
+    }
+  }
+  const close = simWindDownCloseLeg(tm, p, target, curSlot);
+  const needsSiblings = close.ok && close.settle.shortfall > 0n && sib.length > 0;
+  // a probed sibling is re-verified AFTER the target's settlement (bankrupt close: the target adds nothing, but check)
+  if (needsSiblings && !blocked) for (const s of siblings.filter((x) => x.kind === "probe")) {
+    const l = p.legs.find((x) => x.index === s.legIndex)!;
+    if (!probeWouldPass(mktOf(l.market)!, p, l)) blocked = `sibling leg ${l.index} stops being bankrupt once the target is settled (its probe would fail the live check)`;
+  }
+  return { portfolio: p, market: tm, siblings, blocked, close, needsSiblings };
+}
+
 export interface WindDownClose { portfolio: string; legIndex: number; side: number; rawBasis: bigint; /** unsettled PnL at the frozen K (< 0 = loss) */ pnl: bigint; /** the close writes bad debt off */ badDebt: bigint }
 export interface WindDownPlan {
   market: string;

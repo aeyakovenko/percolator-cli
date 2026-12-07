@@ -315,7 +315,10 @@ export function leanErrorName(code: number): string {
  *  (4) a603814: the core's isRamping byte is 2 under an ADL haircut, else 0 (no ramp cooldown); the matcher reads only
  *      bit 1 (rule 3) — INCREASING fills are gated on `paused` alone (1ec11db..d5d3ee7: byte 3 / 1, bit 0 refused them).
  *  The retired ba9b7d8 / 4fcb8ac / 74d0e1b v2 matchers (same ctx size, no dex pin, 217e27a state rule) are not modelled. */
-export type OracleAmmRev = "b8208ca" | "b8cca72" | "e3e534d" | "217e27a" | "1ec11db";
+/** "08abab6" (upstream #30): the "1ec11db" quoting with ONE added check — the ctx pins its LP portfolio (Pubkey @80,
+ *  InitOracleAmm account 1) and OracleAmmQuote serves that portfolio only (605 otherwise; a ctx created before 08abab6
+ *  has zero there and gets no quote at all from this matcher). Same ctx size and offsets, same instruction data. */
+export type OracleAmmRev = "b8208ca" | "b8cca72" | "e3e534d" | "217e27a" | "1ec11db" | "08abab6";
 /** deployed code (percolator-lean build) per revision: exact ELF length + sha256, for on-chain verification */
 export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha256: string }>> = {
   b8208ca: { len: 24_416, sha256: "b5c3b57a70890a511c06ac21286118ece6fc356efb20da0a38923413848fc80d" },
@@ -327,4 +330,6 @@ export const ORACLE_AMM_CODE: Readonly<Record<OracleAmmRev, { len: number; sha25
   "217e27a": { len: 23_608, sha256: "a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3" },
   // the v2 matcher as built at a603814 (the id keeps the name of the ctx layout's first revision; d5d3ee7: 25,968 B 68624c5d…)
   "1ec11db": { len: 25_248, sha256: "943a6756eb1386f7f65536186e83856a0eb2b815dc1edb3e72e8cab5ccc571e1" },
+  // the v2 matcher as built at 08abab6 with lean-svm 0bf0352 (abi.ts V2_CODE_BY_REV["08abab6"].oracle_amm_matcher)
+  "08abab6": { len: 25_656, sha256: "1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f" },
 };

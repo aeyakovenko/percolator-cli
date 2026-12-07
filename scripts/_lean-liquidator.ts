@@ -135,7 +135,7 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import {
   maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, depositCollateral, planCapital, topupRoom, appendLegMarkets, clearDeadLeg, resolveMarket,
-  planWindDown, simWindDownCloseLeg, cloneMkt, clonePfl, planResolvedClaims, resolveRatio, claimResolved, parseMarket,
+  planWindDown, simWindDownCloseLeg, simWindDownCloseBundle, cloneMkt, clonePfl, planResolvedClaims, resolveRatio, claimResolved, parseMarket,
   decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
   planTakeoverSlice, planUnload, legClosableQty, unloadOwnQty, unloadFillsPerTick, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
@@ -726,38 +726,53 @@ async function main() {
         sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN${abiSpec.caps.exitWindow ? ` since slot ${m.windDownSlot ?? 0n}` : ""} (mark frozen at $${U(m.markPrice)}, buffer $${U(m.buffer ?? 0n)}, oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort}): ${plan.detail}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send it"}`, 120_000, `${plan.phase}:${plan.closes.length}:${plan.realizes.length}`);
         if (windDownClose !== "on" || plan.phase === "exitWindow" || plan.phase === "incomplete" || budget <= 0) break;
         const market = new PublicKey(mk);
-        type Job = { what: string; ix: TransactionInstruction; predicted: string };
+        type Job = { what: string; ixs: TransactionInstruction[]; predicted: string };
         const jobs: Job[] = [];
         if (plan.phase === "close") {
           const sm = cloneMkt(m), pmap = new Map(snap.pfls.map((p) => [p.key, clonePfl(p)]));
           for (const c of plan.closes) {
             const sp = pmap.get(c.portfolio)!, leg = sp.legs.find((l) => l.index === c.legIndex)!;
             const eq0 = sp.capital + sp.totalLockedMm;
+            // 08abab6 (#25.2): a close that leaves a shortfall needs the portfolio's OTHER open legs refreshed in the
+            // same transaction and their markets trailing the Op 13 (122 otherwise). The long form is sent whenever
+            // there are such legs and they can be refreshed — 06b4f17 ignores the trailing accounts.
+            const srcP = snap.pfls.find((p) => p.key === c.portfolio)!;
+            const others = srcP.legs.filter((l) => l.index !== c.legIndex && l.side !== SIDE.FLAT && l.rawBasis > 0n);
+            let pre: TransactionInstruction[] = [], trailing: PublicKey[] = [], form = "";
+            if (others.length) {
+              const b = simWindDownCloseBundle(srcP, c.legIndex, snap.markets, cur);
+              if (!b.blocked) {
+                const pk = new PublicKey(c.portfolio);
+                pre = b.siblings.map((s) => (s.kind === "probe" ? refreshLegProbe : refreshLeg)(P, { dex, market: new PublicKey(s.market), portfolio: pk }));
+                trailing = b.siblings.map((s) => new PublicKey(s.market));
+                form = `; with ${b.siblings.length} other leg(s) refreshed first${b.siblings.some((s) => s.kind === "probe") ? " (bankrupt probe)" : ""}${b.needsSiblings ? " — required: the close leaves a shortfall" : ""}`;
+              } else form = `; other legs NOT refreshed (${b.blocked})${b.needsSiblings ? " — the close leaves a shortfall and will fail 122 on 08abab6" : ""}`;
+            }
             const r = simWindDownCloseLeg(sm, sp, leg, cur);
-            jobs.push({ what: `CLOSE ${t.symbol} ${sideName(c.side)} ${c.rawBasis} of ${c.portfolio} (unsettled PnL ${c.pnl < 0n ? "-" : ""}$${U(c.pnl < 0n ? -c.pnl : c.pnl)}${c.badDebt > 0n ? `, BANKRUPT by $${U(c.badDebt)}` : ""})`,
-              ix: clearDeadLeg(P, { dex, market, portfolio: new PublicKey(c.portfolio) }),
+            jobs.push({ what: `CLOSE ${t.symbol} ${sideName(c.side)} ${c.rawBasis} of ${c.portfolio} (unsettled PnL ${c.pnl < 0n ? "-" : ""}$${U(c.pnl < 0n ? -c.pnl : c.pnl)}${c.badDebt > 0n ? `, BANKRUPT by $${U(c.badDebt)}` : ""}${form})`,
+              ixs: [...pre, clearDeadLeg(P, { dex, market, portfolio: new PublicKey(c.portfolio), otherMarkets: trailing })],
               predicted: r.ok ? `predicted: side oi -${r.oiClosed} -> oi ${sm.oiLong}/${sm.oiShort} raw ${sm.rawBasisLong}/${sm.rawBasisShort}, portfolio equity $${U(eq0)} -> $${U(sp.capital + sp.totalLockedMm)}, bad debt $${U(r.settle.shortfall)} (buffer pays $${U(r.settle.bufferPaid ?? 0n)}), pending PnL $${U(leg.posPnl)}` : `predicted FAILURE ${r.err}` });
           }
         } else if (plan.phase === "realize") {
           let rp = m.realizedPool, pp = m.totalPosPnl;   // each payout lowers both: the prediction follows the sending order
           for (const r of plan.realizes) {
             const pay = pp === 0n || rp === 0n ? 0n : (r.posPnl * (rp < pp ? rp : pp)) / pp;
-            jobs.push({ what: `REALIZE ${t.symbol} pending PnL $${U(r.posPnl)} of ${r.portfolio}`, ix: refreshLeg(P, { dex, market, portfolio: new PublicKey(r.portfolio) }),
+            jobs.push({ what: `REALIZE ${t.symbol} pending PnL $${U(r.posPnl)} of ${r.portfolio}`, ixs: [refreshLeg(P, { dex, market, portfolio: new PublicKey(r.portfolio) })],
               predicted: `predicted: paid $${U(pay)} of it (R_m $${U(rp)}, P+ $${U(pp)})` });
             rp -= pay; pp = pp > r.posPnl ? pp - r.posPnl : 0n;
           }
-        } else { const rr = resolveRatio(m); jobs.push({ what: `RESOLVE ${t.symbol}`, ix: resolveMarket(P, { dex, market }), predicted: `predicted: status RESOLVED, unpaid front $${U(m.insFronted)} written off${abiSpec.caps.windDownPayout === "claim" ? `, pending PnL $${U(m.totalPosPnl)} claimable at ${rr.resolvedNum} / ${rr.resolvedDen} (${plan.realizes.length} known slot(s): ClaimResolved follows)` : ""}` }); }
+        } else { const rr = resolveRatio(m); jobs.push({ what: `RESOLVE ${t.symbol}`, ixs: [resolveMarket(P, { dex, market })], predicted: `predicted: status RESOLVED, unpaid front $${U(m.insFronted)} written off${abiSpec.caps.windDownPayout === "claim" ? `, pending PnL $${U(m.totalPosPnl)} claimable at ${rr.resolvedNum} / ${rr.resolvedDen} (${plan.realizes.length} known slot(s): ClaimResolved follows)` : ""}` }); }
         let progressed = false;
         for (const j of jobs) {
           if (budget <= 0 || stopping) break;
           const key = `wd:${j.what}`;
           if (isBlocked(key)) continue;
           if (!payer) { log(`DRY would WIND-DOWN ${j.what} | ${j.predicted} (not simulated: no key)`); continue; }
-          const sim = await simulate([...header(), j.ix]);
+          const sim = await simulate([...header(), ...j.ixs]);
           if (sim.err) { fail(key, sim.err.slice(0, 120)); stats.wantedFailed++; log(`FAILED (simulation) WIND-DOWN ${j.what}: ${sim.err.slice(0, 200)}`); continue; }
           if (!live) { log(`DRY would WIND-DOWN ${j.what} | ${j.predicted} (simulation OK)`); continue; }
           try {
-            const r = await send("winddown", [...header(), j.ix]);
+            const r = await send("winddown", [...header(), ...j.ixs]);
             budget--; sentAny = true; progressed = true; stats.windDown++;
             log(`WIND-DOWN ${j.what} | ${j.predicted} | tx fee ${r.fee} lamports | ${r.sig}`);
           } catch (err) { fail(key, errText(err).slice(0, 120)); stats.wantedFailed++; log(`FAILED WIND-DOWN ${j.what}: ${errText(err).slice(0, 300)}`); }

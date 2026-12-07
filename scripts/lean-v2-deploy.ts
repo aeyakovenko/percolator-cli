@@ -1,5 +1,6 @@
-/** percolator-lean v2 (06b4f17) DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4
- *  (e3e534d) one. In-place upgrade of the r4 ids is NOT possible (every account size differs and v2 checks sizes with ==;
+/** percolator-lean v2 (08abab6; V2_REV=06b4f17 deploys the previous revision, e.g. a devnet mirror of the live round 5)
+ *  DEPLOY RUNBOOK: a complete v2 deployment on NEW program ids, next to the untouched round-4 (e3e534d) one and the
+ *  untouched round-5 one (06b4f17: lean-mainnet-v2.json / ~/.config/solana/lean-v2 are only used with V2_REV=06b4f17). In-place upgrade of the r4 ids is NOT possible (every account size differs and v2 checks sizes with ==;
  *  see lean-devnet/v2-74d0e1b/ASSESSMENT.md section 1, written for 74d0e1b; the later deltas are in
  *  lean-devnet/v2.2-4fcb8ac/README.md, lean-devnet/1ec11db/README.md, lean-devnet/a29033c/README.md, lean-devnet/d5d3ee7/README.md, lean-devnet/a603814/README.md and lean-devnet/d6d9c11/README.md). lean-mainnet-r4.json is only READ, never written.
  *
@@ -68,14 +69,25 @@
  *                  none              zero key: the buffer leaves only as bad-debt payments; at ResolveMarket what is
  *                                    left goes to the market's reward pot (never back to us)
  *                REQUIRED for --live. Anybody can add to a buffer at any time (op 24), also in a wind-down.
- *    funding     NONE (fundingCfg 0). 06b4f17 removed the built-in funding: the market's ORACLE AUTHORITY supplies
- *                (fundSign, fundE6) with each price update, capped by fundingCfg's maxFund8hBps. The oracle authority
- *                of these markets is the Pyth adapter PDA, and the shipped adapter (unchanged ELF) passes fundE6 = 0
- *                whenever fundingCfg != 0 — so a non-zero cap would promise a funding nobody can deliver. With
- *                fundingCfg 0 the core rejects any funding (104) and the adapter's own fundingBpsPerStep is 0.
- *                FUND_CAP_8H_BPS=<1..1000> stores a cap anyway (for a market with a wallet / custom oracle).
+ *    funding     08abab6: ON. FUND_CAP_8H_BPS (default 5; 0 = off) is Market.fundingCfg's cap, frozen at birth;
+ *                FUND_BPS_PER_STEP (default 1) is the adapter's fundingBpsPerStep, frozen at InitAdapter. There is no
+ *                built-in formula: the market's ORACLE AUTHORITY — the Pyth adapter PDA — passes (fundSign, fundE6)
+ *                with each price update, and the 08abab6 adapter computes, on every crank that moves the mark by less
+ *                than the clamp: fundE6 = min(mark x FUND_BPS_PER_STEP / 1e4, mark x cap x dt / 72000 [cap in bps / 8 h,
+ *                dt = slots since the last oracle update], clamp budget left), paid BY the longs when the mark was
+ *                above the feed, BY the shorts when below — i.e. in the direction of that crank's price step. With
+ *                FUND_BPS_PER_STEP >= 1 the cap term binds on every crank closer than 72000 / cap slots to the last
+ *                one: the funding is the CAP RATE, signed by the direction of each crank. Honest keepers crank on a
+ *                gap / feed-age trigger: the sign follows the price path and averages out. But the crank is
+ *                permissionless, so whoever holds one side can crank only when the feed is on its side of the mark and
+ *                collect up to the cap rate from the other side. That is why the cap is 5 and not r4's 100: at 5 bps /
+ *                8 h the most a steerer can take from the OracleAmm LP at its inventory caps (~$700 notional per
+ *                market) is ~$2 a day, less than the cranks cost; at 100 it is ~$42 a day against ~$3-6 of cranks
+ *                (lean-devnet/08abab6/README.md "Funding"). Price move + funding of one update stay inside the maxMove
+ *                clamp, so every liquidation / censorship window derived from maxMove holds unchanged.
+ *                V2_REV=06b4f17: NONE (default cap 0) — that adapter passes fundE6 = 0 whenever fundingCfg != 0.
  *  Env: PRIZE_USD (694.20 mainnet / 20 devnet), LIQ_USD per takeover portfolio (80 / 20), LIQ_LAYOUT=sides|shared (shared / sides),
- *  AMM_MAX_FEED_AGE (seconds, default 300: the OracleAmm ctx's maxFeedAge; the adapter keeps 60), FUND_CAP_8H_BPS, MAX_FRONT_BPS,
+ *  AMM_MAX_FEED_AGE (seconds, default 300: the OracleAmm ctx's maxFeedAge; the adapter keeps 60), FUND_CAP_8H_BPS, FUND_BPS_PER_STEP, V2_REV, MAX_FRONT_BPS,
  *  INSURANCE_AUTH=module|wallet|none (default module), INS_COOLDOWN_SLOTS, BUFFER_USD, BUFFER_AUTH=wallet|none, V2_BUILD_DIR.
  *  No secret is printed: keypairs are only loaded / written 0600 (writeSecretFile), RPC keys are masked. */
 import { Keypair, PublicKey, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
@@ -86,7 +98,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
-  LEAN_ABI, V2_CODE, openSpreadCapBps, matcherBandBps, slotsToMoveBps, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, REWARD_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
+  LEAN_ABI, V2_CODE_BY_REV, V2_REVS, V2_REV_LATEST, V2_REV_CAPS, type V2Rev, openSpreadCapBps, matcherBandBps, slotsToMoveBps, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, REWARD_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
   initDexV2, createMarketV2, marketParamsV2Problem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsuranceV2, depositBuffer, setPortfolioMatcher, trade, withLegRefresh, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCapV2, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParamsV2, type VaultAccounts, type ClusterName,
@@ -103,9 +115,23 @@ const EXEC = MODE !== "dry";
 const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 const V2 = LEAN_ABI.v2;
-const BUILD = process.env.V2_BUILD_DIR ?? "/home/ubuntu/build-tree/06b4f17/dd12ad9/percolator-lean/build";   // 06b4f17 with the lean-svm revision its lakefile pins (dd12ad9), scripts/build-and-test.sh as shipped
-const KEY_DIR = DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-06b4f17-devnet`) : `${HOME}/.config/solana/lean-v2`;   // ONE directory per deployment
-const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/06b4f17/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2.json`);
+/** the v2 revision to deploy: 08abab6 (default) or 06b4f17 (the live round-5 code: for a devnet mirror of it) */
+const REV = (process.env.V2_REV ?? V2_REV_LATEST) as V2Rev;
+if (!V2_REVS.includes(REV)) throw new Error(`V2_REV must be one of ${V2_REVS.join(", ")}`);
+const V2_CODE = V2_CODE_BY_REV[REV], REV_CAPS = V2_REV_CAPS[REV];
+// each revision as built with the lean-svm revision its lakefile pins (06b4f17: dd12ad9, 08abab6: 0bf0352), scripts/build-and-test.sh as shipped
+const BUILD = process.env.V2_BUILD_DIR ?? (REV === "06b4f17" ? "/home/ubuntu/build-tree/06b4f17/dd12ad9/percolator-lean/build" : "/home/ubuntu/build-tree/08abab6/0bf0352/percolator-lean/build");
+// ONE key directory and ONE manifest per deployment. The live round 5 (06b4f17) owns ~/.config/solana/lean-v2 and
+// lean-mainnet-v2.json: an 08abab6 deployment on new ids never reads or writes either.
+// V2_KEY_DIR (any mode) names the directory explicitly — scripts/lean-mainnet-r5-migrate.ts uses it to run steps 3..7 of
+// this runbook on the EXISTING round-5 program ids after their in-place upgrade (the manifest it passes already
+// records the programs, the DEX and the portfolios to reuse; nothing recorded is created twice).
+const KEY_DIR = process.env.V2_KEY_DIR ?? (DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-${REV}-devnet`) : REV === "06b4f17" ? `${HOME}/.config/solana/lean-v2` : `${HOME}/.config/solana/lean-v2-${REV}`);
+/** V2_STOP_AFTER=markets: stop (exit 0) once step 3 is complete — the markets, their insurance / buffers / reward cfgs
+ *  and first cranks exist, nothing of steps 4..7 was touched. Run again without it to continue. */
+const STOP_AFTER = process.env.V2_STOP_AFTER ?? "";
+if (STOP_AFTER !== "" && STOP_AFTER !== "markets") throw new Error("V2_STOP_AFTER must be markets");
+const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/${REV}/manifest-v2-devnet.json` : REV === "06b4f17" ? `${REPO}/lean-mainnet-v2.json` : `${REPO}/lean-mainnet-v2-${REV}.json`);
 if (path.basename(MANI_PATH) === "lean-mainnet-r4.json") throw new Error("refusing: the v2 manifest path is the r4 manifest");
 const R4 = readManifest(`${REPO}/lean-mainnet-r4.json`);                       // READ ONLY
 const SOLANA_CLI = process.env.SOLANA_CLI ?? `${HOME}/.local/agave-latest/bin/solana`;
@@ -121,12 +147,21 @@ const PRIZE = parseUsd(process.env.PRIZE_USD ?? (DEVNET ? "20" : "694.20"));
 const LEVERAGE = BigInt(process.env.PRIZE_LEVERAGE ?? (DEVNET ? "0" : "2"));
 if (LEVERAGE < 0n || LEVERAGE > 4n) throw new Error("PRIZE_LEVERAGE must be 0..4 (IM 20%: 5x is the limit at the opening mark)");
 const LIQ = parseUsd(process.env.LIQ_USD ?? (DEVNET ? "20" : "80"));   // round 5: ONE shared takeover portfolio of ~$80 (lean-devnet/dcf6996-takeover: "Capital")
-if (process.env.FUNDING !== undefined) throw new Error("FUNDING=on|off is gone with the built-in funding (06b4f17): the markets are created with fundingCfg 0; FUND_CAP_8H_BPS=<1..1000> stores an oracle-funding cap");
-/** 06b4f17: cap (bps per 8 h) on the funding the market's oracle authority may pass; 0 = fundingCfg 0, no funding ever (see the header) */
-const FUND_CAP = Number(process.env.FUND_CAP_8H_BPS ?? "0");
+if (process.env.FUNDING !== undefined) throw new Error("FUNDING=on|off is gone with the built-in funding (06b4f17): FUND_CAP_8H_BPS=<0..1000> is the oracle-funding cap (0 = off), FUND_BPS_PER_STEP the adapter's per-crank bound");
+/** cap (bps per 8 h) on the funding the market's oracle authority may pass; 0 = fundingCfg 0, no funding ever (see the
+ *  header). 08abab6 default 5: the adapter delivers it. 06b4f17 default 0: its adapter never passes funding on a market with a cap. */
+const FUND_CAP = Number(process.env.FUND_CAP_8H_BPS ?? (REV_CAPS.adapterFunding === "capped" ? "5" : "0"));
 if (!Number.isInteger(FUND_CAP) || FUND_CAP < 0 || FUND_CAP > 1000) throw new Error("FUND_CAP_8H_BPS must be 0..1000");
 const FUNDING_CFG = FUND_CAP > 0 ? packFundingCapV2(FUND_CAP) : 0n;
-const FUNDING_TEXT = FUND_CAP > 0 ? `oracle-supplied, capped at ${FUND_CAP} bps / 8 h (the Pyth adapter passes 0)` : "none (fundingCfg 0)";
+/** the adapter's fundingBpsPerStep (bps of the mark per crank; frozen at InitAdapter): the funding of ONE crank is at most
+ *  this, and at most the cap rate x the slots since the last update. 0 on a market without a cap and on 06b4f17 (there a
+ *  non-zero value makes the adapter pass funding on a market WITHOUT a cap, which the core rejects: every crank 104). */
+const FUND_STEP = FUND_CAP > 0 && REV_CAPS.adapterFunding === "capped" ? BigInt(process.env.FUND_BPS_PER_STEP ?? "1") : 0n;
+if (FUND_STEP < 0n || FUND_STEP > 10_000n) throw new Error("FUND_BPS_PER_STEP must be 0..10000");
+if (process.env.FUND_BPS_PER_STEP !== undefined && FUND_STEP === 0n && process.env.FUND_BPS_PER_STEP !== "0") throw new Error("FUND_BPS_PER_STEP needs FUND_CAP_8H_BPS > 0 and V2_REV=08abab6");
+const FUNDING_TEXT = FUND_CAP === 0 ? "none (fundingCfg 0)"
+  : FUND_STEP > 0n ? `ON: cap ${FUND_CAP} bps / 8 h (Market.fundingCfg), adapter fundingBpsPerStep ${FUND_STEP} — each crank that moves the mark inside the clamp pays min(mark x ${FUND_STEP} bps, cap rate x slots since the last update, clamp budget left) in the direction of its price step`
+  : `a cap of ${FUND_CAP} bps / 8 h that nobody delivers (${REV_CAPS.adapterFunding === "capped" ? "adapter fundingBpsPerStep 0" : "the 06b4f17 Pyth adapter passes 0"})`;
 const MAINNET_USDC = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 const SYMS = ["BTC", "ETH"] as const;
 type Sym = (typeof SYMS)[number];
@@ -248,15 +283,15 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
 
 (async () => {
   await assertCluster(conn, CLUSTER);
-  say(`percolator-lean v2 (${V2.commit}) deploy — ${MODE === "dry" ? "DRY RUN (mainnet plan; nothing is sent, nothing is written)" : MODE === "devnet" ? "DEVNET (executing)" : "MAINNET LIVE"}`);
+  say(`percolator-lean v2 (${REV}) deploy — ${MODE === "dry" ? "DRY RUN (mainnet plan; nothing is sent, nothing is written)" : MODE === "devnet" ? "DEVNET (executing)" : "MAINNET LIVE"}`);
   say(`funder / upgrade authority ${O.toBase58()} | keys ${KEY_DIR} | manifest ${MANI_PATH}${EXEC ? "" : " (not written in DRY)"}`);
   const need = { solRent: 0, solRentPrograms: 0, usdc: 0n };
 
-  // ------------------------------------------------------------------ 0 local build == pinned 06b4f17 ELFs
+  // ------------------------------------------------------------------ 0 local build == pinned ELFs of the revision
   say("\n[0 local v2 build]");
   for (const p of PROGRAMS) {
     const f = `${BUILD}/${p}.so`, st = fs.statSync(f);
-    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the 06b4f17 build (upstream MainnetFacts.lean constant)`);
+    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the pinned ${REV} build (${REV === "06b4f17" ? "upstream MainnetFacts.lean constant" : "== upstream PROOFS.md ELF table"})`);
   }
   if (ck.fails.length) throw new Error("the local build is not the pinned v2 build");
 
@@ -287,7 +322,12 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     ck.ok(AMM_WORST_EDGE + 7n <= AMM_BAND, `bands at maxMove ${MAX_MOVE}: CORE opening band IM - MM = ${coreCap} bps (bilateral / limit fills, error 130 beyond); OracleAmm band = ${AMM_BAND} bps (what the core hands the matcher at ${V2.commit}; 604 beyond for mode 0 / 4 fills; a taker's mode-1 close is unbanded). AMM profile "${AMM_PROFILE}": quote offset = mark lag + Pyth conf + edge, edge ${AMM_REST_EDGE} bps at rest .. ${AMM_WORST_EDGE} bps worst case -> with a conf of 5 bps opens tolerate a mark lag of ${AMM_BAND - 5n - AMM_REST_EDGE} bps at rest and ${AMM_BAND - 5n - AMM_WORST_EDGE} bps in the worst case (required: worst edge + 7 bps of conf inside the band)`);
     ck.note(`censorship / keeper windows at maxMove ${MAX_MOVE} (top mark speed ${MAX_MOVE > 1n ? MAX_MOVE >> 1n : MAX_MOVE} bps per slot): a leg AT maintenance margin (${probe.mmBps} bps of equity) needs >= ${kMm} slots (~${Math.round(Number(kMm) * 0.4)} s) of unanswered maximum adverse moves before bad debt; the program's creation rule guarantees only 5 moves (${k5} slots). The liquidator must RefreshLeg losing legs inside that window (FIREWALL_REFRESH_BPS, d6d9c11 "Change 4")`);
   }
-  ck.note(`funding: ${FUNDING_TEXT}. ${V2.commit} has no built-in funding; the oracle authority of these markets is the Pyth adapter PDA, whose crank passes fundE6 = 0 on a market with a cap and its own fundingBpsPerStep (0 here) on a market without one — the long / short prize positions pay and receive NO funding`);
+  if (FUND_STEP > 0n) {
+    // what the cap means in money, and what a crank-timing holder of one side could take (see the header)
+    const capDayBps = FUND_CAP * 3, lpNotional = 2n * PRIZE, prizeNotional = LEVERAGE * PRIZE;
+    ck.note(`funding: ${FUNDING_TEXT}. Cap in money: at most ${capDayBps} bps of notional per day between the sides — the long / short prize pair of a market ($${U(prizeNotional)} notional per leg) moves at most $${U((prizeNotional * BigInt(capDayBps)) / 10_000n)} a day between OUR two portfolios; the OracleAmm LP at its inventory caps (~$${U(lpNotional)} notional over both markets) pays or receives at most $${U((lpNotional * BigInt(capDayBps)) / 10_000n)} a day. The sign of each crank's funding is the direction of its price step, and the crank is permissionless: a holder of one side that cranks only when the feed is on its side of the mark collects up to that rate. Price move + funding of one update stay inside the maxMove clamp`);
+    ck.ok(FUND_CAP <= 10 || process.env.ALLOW_HIGH_FUNDING === "yes", `funding cap ${FUND_CAP} bps / 8 h <= 10: steering the sign by crank timing against the OracleAmm LP at its caps yields at most $${U((lpNotional * BigInt(capDayBps)) / 10_000n)} a day${FUND_CAP > 10 ? " — ABOVE the cost of the cranks (a few $ a day): a paying drain of the LP; ALLOW_HIGH_FUNDING=yes overrides" : ""}`);
+  } else ck.note(`funding: ${FUNDING_TEXT}. ${REV} has no built-in funding; the oracle authority of these markets is the Pyth adapter PDA${REV_CAPS.adapterFunding === "capped" ? "" : ", whose crank passes fundE6 = 0 on a market with a cap and its own fundingBpsPerStep (0 here) on a market without one"} — the long / short prize positions pay and receive NO funding`);
   ck.ok(marketParamsV2Problem({ ...probe, fundingCfg: 1001n << 32n }) !== null && marketParamsV2Problem({ ...probe, fundingCfg: 1000n << 32n }) === null, "a funding cap above 1000 bps / 8 h would be rejected (the only fundingCfg rule left)");
   ck.ok(marketParamsV2Problem({ ...probe, rewardRecipient: undefined }) !== null, "CreateMarket WITHOUT a rewardRecipient would be rejected (tradeFeeBps > 0): the reward cfg is wired at birth");
   if (ck.fails.length) throw new Error("parameter validation failed");
@@ -313,7 +353,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       for (let i = 0; i < 20 && !(h = await programCodeHash(conn, kp.publicKey, V2_CODE[p].len)); i++) await sleep(1500);
       if (!h) throw new Error(`deploy of ${p} did not produce a program account`);
     }
-    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == ${V2.commit} build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
+    ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == ${REV} build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
     // round-5 decision: the upgrade authority is KEPT (the funder key) on every program — recorded per program, read from chain
     (mani.programs ??= {})[p] = { id: kp.publicKey.toBase58(), sha256: h.sha256, len: V2_CODE[p].len, upgradeAuthority: h.authority };
   }
@@ -322,7 +362,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   if (ck.fails.length) throw new Error("program verification failed");
   const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module;
   const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? deriveInsPool(INSM, market)[0] : undefined;
-  Object.assign(mani, { abi: "v2", commit: V2.commit, round: 5, cluster: CLUSTER, network: DEVNET ? `devnet (v2 ${V2.commit} smoke)` : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
+  Object.assign(mani, { abi: "v2", commit: REV, round: 5, cluster: CLUSTER, network: DEVNET ? `devnet (v2 ${REV} smoke)` : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
     rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
   save();
 
@@ -334,7 +374,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   else { await assertCluster(conn, "devnet"); mint = await createMint(conn, funder, O, null, 6); mani.usdc = mint.toBase58(); save(); say(`  devnet test USDC mint ${mint.toBase58()} (6 decimals, no freeze authority)`); }
   mani.usdc = mint.toBase58();
   const fTok = getAssociatedTokenAddressSync(mint, O);
-  if (DEVNET) { await getOrCreateAssociatedTokenAccount(conn, funder, mint, O); const bal = await conn.getTokenAccountBalance(fTok).then((b) => BigInt(b.value.amount)).catch(() => 0n); if (bal < 10n * PRIZE) await mintTo(conn, funder, mint, fTok, funder, 100n * PRIZE + 10n * LIQ); }
+  if (DEVNET) { await getOrCreateAssociatedTokenAccount(conn, funder, mint, O); const bal = await conn.getTokenAccountBalance(fTok).then((b) => BigInt(b.value.amount)).catch(() => 0n); if (bal < 10n * PRIZE && process.env.V2_NO_MINT !== "1") await mintTo(conn, funder, mint, fTok, funder, 100n * PRIZE + 10n * LIQ); }
   const vaultRent = await rent(TOKEN_ACCOUNT_SIZE);
   let DEX: PublicKey;
   if (mani.dex) DEX = new PublicKey(mani.dex);
@@ -380,7 +420,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mKp.publicKey, lamports: rents.market, space: V2.sizes.market, programId: P }),
       createMarketV2(P, { dex: DEX, market: mKp.publicKey, mint, oracleAuth, params }),
       SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: aKp.publicKey, lamports: rents.cfg, space: V2.sizes.adapterCfg, programId: ADP }),
-      adapterInit(ADP, { cfg: aKp.publicKey, admin: O, percolator: P, market: mKp.publicKey, feed, feedType: FEED_TYPE.PYTH_V2, maxFeedAge: MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS, fundingBpsPerStep: 0n, feedId: Buffer.from(feedId, "hex"), cfgSigns: true }),
+      adapterInit(ADP, { cfg: aKp.publicKey, admin: O, percolator: P, market: mKp.publicKey, feed, feedType: FEED_TYPE.PYTH_V2, maxFeedAge: MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS, fundingBpsPerStep: FUND_STEP, feedId: Buffer.from(feedId, "hex"), cfgSigns: true }),
       // module mode: the pool PDA is created in the SAME transaction as its market, so nobody else can call the
       // permissionless InitPool first and choose the immutable cooldown
       ...(INS_AUTH_MODE === "module" ? [insInitPool(INSM, { payer: O, market: mKp.publicKey, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN })] : []),
@@ -455,7 +495,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   }
   if (EXEC) {
     Object.assign(mani, { market: mani.markets.BTC.market, oracleAuth: mani.markets.BTC.oracleAuth, rewardCfg: mani.markets.BTC.rewardCfg, rewAuth: mani.markets.BTC.rewAuth, quoteVault: mani.markets.BTC.quoteVault,
-      targetEscrow: mani.markets.BTC.targetEscrow, burnSink: mani.markets.BTC.burnSink, fundingCfg: FUND_CAP > 0 ? { maxFund8hBps: FUND_CAP, packed: FUNDING_CFG.toString() } : null,
+      targetEscrow: mani.markets.BTC.targetEscrow, burnSink: mani.markets.BTC.burnSink, fundingCfg: FUND_CAP > 0 ? { maxFund8hBps: FUND_CAP, packed: FUNDING_CFG.toString(), adapterFundingBpsPerStep: Number(FUND_STEP) } : null,
       feeModel: { tradeFeeTo: "rewardAccrued (100%, per market)", insuranceShare: 0, note: "v2 (1ec11db): no rewardBps, no DEX surplus bucket, V = C + I + R + F" },
       fronting: { maxFrontBps: Number(MAX_FRONT_BPS), note: "bounded insurance fronting; insFronted is zeroed only at resolve" },
       insurance: { authMode: INS_AUTH_MODE, ...(INS_AUTH_MODE === "module" ? { cooldownSlots: INS_COOLDOWN.toString() } : {}),
@@ -477,6 +517,8 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     return kp.publicKey;
   }
 
+  if (STOP_AFTER === "markets" && EXEC) { say(`\nV2-DEPLOY ${MODE.toUpperCase()}: stopped after step 3 (V2_STOP_AFTER=markets): ${ck.pass} ok, ${ck.fails.length} failed -> ${MANI_PATH}`); process.exit(ck.fails.length ? 1 : 0); }
+
   // ------------------------------------------------------------------ 4 AMM ctx + LP, 5 prizes
   say("\n[4 ownerless Pyth-fed OracleAmm ctx + LP | 5 prize portfolios and insurance]");
   mani.prizes ??= {};
@@ -490,7 +532,8 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const ctxKp = Keypair.generate(), ctxRent = await rent(V2.sizes.oracleAmmCtx);
     need.solRent += ctxRent;
     const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: ctxKp.publicKey, lamports: ctxRent, space: V2.sizes.oracleAmmCtx, programId: AMM }),
-      oracleAmmInit(AMM, { ctx: ctxKp.publicKey, owner: O, percolator: P, ...AMM_PARAMS, paused: false,
+      // 08abab6 (#30): account 1 of InitOracleAmm is the LP portfolio the ctx is pinned to (06b4f17: an unused payer)
+      oracleAmmInit(AMM, { ctx: ctxKp.publicKey, owner: O, percolator: P, ...(REV_CAPS.ammLpPin ? { lpPortfolio: lp } : {}), ...AMM_PARAMS, paused: false,
         markets: SYMS.map((s) => ({ marketId: mk[s].marketId, feed: mk[s].feed, feedType: FEED_TYPE.PYTH_V2, feedId: Buffer.from(mk[s].feedId, "hex"), corrGroup: 1, market: mk[s].market, adapterCfg: mk[s].adapterCfg,
           maxInvQty: capOf(s).maxInvQty, maxFillQty: capOf(s).maxFillQty, maxFeedAge: AMM_MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS })) }),
       setPortfolioMatcher(P, { portfolio: lp, owner: O, matcherCtx: ctxKp.publicKey })];
@@ -504,7 +547,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
         allowedMarketIds: SYMS.map((s) => mk[s].marketId.toString()),
         markets: SYMS.map((s) => ({ symbol: s, marketId: mk[s].marketId.toString(), market: mk[s].market.toBase58(), feedType: 1, feedAccount: mk[s].feed.toBase58(), feedProgram: ctx.slots.find((x) => x.marketId === mk[s].marketId)!.feedOwner.toBase58(),
           corrGroup: 1, tradeFeeBps: 2, maxInvQty: capOf(s).maxInvQty.toString(), maxFillQty: capOf(s).maxFillQty.toString(), maxFeedAge: AMM_MAX_FEED_AGE.toString(), maxFeedAgeUnit: "seconds", maxConfBps: MAX_CONF_BPS.toString() })),
-        oracleAmm: true, profile: AMM_PROFILE, createdAt: new Date().toISOString(), matcherRev: "1ec11db", feed: "pyth", matcherSha256: V2_CODE.oracle_amm_matcher.sha256 };
+        oracleAmm: true, profile: AMM_PROFILE, createdAt: new Date().toISOString(), matcherRev: REV_CAPS.ammLpPin ? "08abab6" : "1ec11db", ...(REV_CAPS.ammLpPin ? { pinnedLpPortfolio: ctx.lpPfl?.toBase58() ?? null } : {}), feed: "pyth", matcherSha256: V2_CODE.oracle_amm_matcher.sha256 };
       save();
     }
   }
@@ -602,6 +645,12 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   const ctx = parseOracleAmmCtx((await acct(conn, new PublicKey(mani.ammVault.ctx)))!);
   ck.ok(ctx.abi === "v2" && ctx.layout === "1ec11db" && ctx.owner === null && ctx.percolatorProgram!.equals(P) && ctx.slots.length === 2 && ctx.slots.every((x) => x.feedType === 1 && x.tradeFeeBps === 2n)
     && (await acct(conn, lp).then((b) => parsePortfolio(b!).matcherCtx.toBase58())) === mani.ammVault.ctx, `OracleAmm ctx ${mani.ammVault.ctx}: 1,712 B (1ec11db), ownerless, Pyth-fed, pinned to the v2 program, LP bound`);
+  if (REV_CAPS.ammLpPin) ck.ok(ctx.lpPfl?.equals(lp) === true, `OracleAmm ctx: LP portfolio pinned at @80 = ${ctx.lpPfl?.toBase58() ?? "ZERO"} == our LP ${lp.toBase58()} (08abab6: the matcher quotes for this portfolio only)`);
+  else ck.ok(ctx.lpPfl === null, "OracleAmm ctx: no LP pin (06b4f17; bytes 80..112 zero)");
+  for (const s of SYMS) {
+    const e = mani.markets[s], m = parseMarket((await acct(conn, new PublicKey(e.market)))!), a = parseAdapterConfig((await acct(conn, new PublicKey(e.adapterCfg)))!);
+    ck.ok(m.fundingCfg === FUNDING_CFG && a.fundingBpsPerStep === FUND_STEP, `${s} funding: Market.fundingCfg ${m.fundingCfg} (cap ${m.funding?.maxFund8hBps ?? 0} bps / 8 h), adapter fundingBpsPerStep ${a.fundingBpsPerStep} — ${FUNDING_TEXT.split(":")[0]}`);
+  }
   for (const [n, k, min] of [...Object.entries(pos).map(([n, k]) => [n, k, PRIZE - PRIZE / 1000n] as const), ["ammLp", lp, 2n * PRIZE] as const]) { const p = parsePortfolio((await acct(conn, k))!); ck.ok(p.owner.equals(O) && p.capital + p.totalLockedMm >= min, `prize ${n} ${k.toBase58()}: $${U(p.capital + p.totalLockedMm)}`); }
   const c = await conservation(conn, P, DEX);
   ck.ok(c.ok, `V == SPL == C + I + R + F + B ${c.line}`);

@@ -32,7 +32,7 @@ export interface AdapterPushHook {
   authority: PublicKey;
   /** [post the Pyth update, adapter Crank, extra(predicted mark)]; `dry` = predict only. Throws to refuse. */
   push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean; forcePost?: boolean }):
-    Promise<{ sig: string | null; slot: number | null; price: bigint; capped: boolean; posted: boolean; txs: number }>;
+    Promise<{ sig: string | null; slot: number | null; price: bigint; capped: boolean; posted: boolean; txs: number; fundSign?: 0 | 1; fundE6?: bigint }>;
   /** FEED-AGE trigger: publish time (unix s) of the on-chain price account the adapter AND the OracleAmm read; null =
    *  no such account yet. Absent = the hook has no price account (the trigger stays off). */
   feedPublishTime?(): Promise<bigint | null>;
@@ -81,6 +81,9 @@ export const DEFAULT_KEEPER_CONFIG: QuoteKeeperConfig = {
 export interface PushEvent {
   atMs: number; reason: string; mark: bigint; price: bigint; spot: bigint | null; gapBps: number;
   ageSlots: bigint; maxAllowed: bigint; diff: bigint; stampsRamp: boolean; sig: string | null; slot: number | null; dry: boolean;
+  /** adapter path, 08abab6 on a market with a funding cap: the PREDICTED funding of the crank (quote atoms per unit;
+   *  fundSign 0 = longs pay, 1 = shorts pay). Absent / 0 otherwise. */
+  fundSign?: 0 | 1; fundE6?: bigint;
 }
 /** 0 = ok, 1 = oracle age above 0.8 x maxStaleness (AMM about to be unavailable), 2 = oracle stale (AMM unavailable),
  *  3 = blind: the keeper has not managed to read the Market for `blindMs` (RPC down) and cannot know or fix the age */
@@ -487,10 +490,12 @@ export class QuoteKeeper {
       const ev: PushEvent = {
         atMs: this.now(), reason: d.reason, mark: c.mark, price: r.price, spot: v.spot, gapBps: d.gapBps, ageSlots: c.age,
         maxAllowed, diff, stampsRamp: stampsRampPending(maxAllowed, diff), sig: r.sig, slot: r.slot, dry: !live,
+        ...(r.fundE6 !== undefined && r.fundE6 > 0n ? { fundSign: r.fundSign ?? 0, fundE6: r.fundE6 } : {}),
       };
       if (!live) this.shadow = { mark: r.price, slot: c.slot, baseMark: m.markPrice, baseSlot: m.lastOracleSlot };
       this.recordPush(ev, d.reason === "feed-age" ? this.catchUp : r.capped);
-      this.log(`  via adapter: ${r.posted ? "posted Pyth update + crank" : "crank only (on-chain Pyth feed still fresh)"}${live ? `, ${r.txs} tx${r.txs === 1 ? "" : "s"}` : ""}`);
+      const fund = ev.fundE6 ? `; funding (predicted) ${ev.fundSign === 1 ? "shorts" : "longs"} pay ${ev.fundE6} atoms per unit = ${(Number(ev.fundE6 * 1_000_000n / (c.mark > 0n ? c.mark : 1n)) / 100).toFixed(4)} bps over ${dt} slots` : "";
+      this.log(`  via adapter: ${r.posted ? "posted Pyth update + crank" : "crank only (on-chain Pyth feed still fresh)"}${live ? `, ${r.txs} tx${r.txs === 1 ? "" : "s"}` : ""}${fund}`);
       return { kind: "push", reason: d.reason, soon: r.capped, event: ev, ageSlots: c.age, spotStatus: v.status };
     } catch (e) {
       s.sendFailures++;

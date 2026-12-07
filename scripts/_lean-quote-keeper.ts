@@ -85,7 +85,7 @@ import {
   assertCluster, manifestCluster, assertManifestAbi, manifestAbi, abiOfSize,
 } from "../src/lean/index.js";
 import { Replay } from "./_r4-replay-lib.js";
-import { detectOracleAmmRev } from "./_r4-eth-lib.js";
+import { detectOracleAmmRev, detectV2Rev } from "./_r4-eth-lib.js";
 
 const HOME = process.env.HOME ?? os.homedir();
 const argv = process.argv.slice(2);
@@ -248,7 +248,12 @@ async function main() {
   let pusher: PythAdapterPusher | null = null;
   if (usePyth) {
     if (!pythEntry?.adapterCfg || !pythEntry?.feedId || !mani.oracleAdapter) throw new Error(`ORACLE_SOURCE=pyth: manifest ${maniPath} has no pythOracle.markets.${symbol} (run scripts/lean-mainnet-r4-pyth.ts first)`);
+    // v2: which adapter revision is deployed decides only the PREDICTED funding of a crank (08abab6 pays funding on a
+    // market with a cap; the adapter computes it itself). By code hash, so an in-place upgrade needs no manifest edit.
+    const adapterRev = manifestAbi(mani) === "v2" ? await detectV2Rev(conn, "oracle_adapter", new PublicKey(mani.oracleAdapter), mani) : null;
+    if (adapterRev) log(`oracle adapter revision: ${adapterRev.rev} (${adapterRev.source === "code" ? "on-chain code hash" : `manifest commit ${mani.commit ?? "?"}: the deployed code matches no pinned build`})`);
     pusher = new PythAdapterPusher({ conn, payer: funder, adapterProgram: new PublicKey(mani.oracleAdapter), adapterCfg: new PublicKey(pythEntry.adapterCfg), percolator: programId, market,
+      ...(adapterRev ? { rev: adapterRev.rev } : {}),
       feedId: String(pythEntry.feedId), shardId: Number(mani.pythOracle.shardId ?? DEFAULT_PYTH_SHARD_ID), treasuryId: mani.pythOracle.treasuryId === undefined ? undefined : Number(mani.pythOracle.treasuryId),
       source: { latest: () => pythSrc?.latest() ?? null }, reuseBps: envNum("PYTH_REUSE_BPS", 2, 0, 100), maxUpdateAgeMs: envNum("PYTH_MAX_UPDATE_AGE_MS", 8_000, 500, 60_000),
       confirmTimeoutMs: Math.max(12_000, cfg.confirmTimeoutMs), rpcTimeoutMs: cfg.rpcTimeoutMs, log,

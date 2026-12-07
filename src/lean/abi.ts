@@ -2,7 +2,11 @@
  * DUAL-ABI LAYOUT REGISTRY — the single place where the two live core ABIs differ.
  *
  *   "r4"  percolator-lean e3e534d (round-4 mainnet: Dex 208 B, Market 416 B, adapter cfg 352 B, OracleAmm ctx 1,744 B)
- *   "v2"  percolator-lean 06b4f17 (= dcf6996 + the "slim core": see "06b4f17 vs dcf6996" — NO account size / offset /
+ *   "v2"  percolator-lean 08abab6 AND 06b4f17 — two revisions of ONE layout table (V2Rev below): 08abab6 = 06b4f17 +
+ *         the fixes of upstream #25 / #30, see "08abab6 vs 06b4f17": no account size / offset / opcode / error number
+ *         changed, three rules did (V2_REV_CAPS). 06b4f17 is the round-5 mainnet deployment (lean-mainnet-v2.json),
+ *         08abab6 the next one; a manifest's `commit` names its revision (manifestV2Rev).
+ *         06b4f17 (= dcf6996 + the "slim core": see "06b4f17 vs dcf6996" — NO account size / offset /
  *         opcode number / error number changed, but one opcode is gone, seven fields are no longer written and four
  *         rules changed). dcf6996 = d6d9c11 + the matcher half of issue #20, see "dcf6996 vs d6d9c11"; d6d9c11 =
  *         a603814 + "Change 3" K_SCALE, the opening spread cap of issue #20 and the orphan buffer -> insurance sweep;
@@ -20,6 +24,38 @@
  *         history. A ba9b7d8 Dex / Market / Portfolio / adapter cfg still parses (identical layout); a ba9b7d8 OracleAmm
  *         ctx parses too but its bytes 112..144 (now `dex`) are old quote padding — do not trade it with this client.
  *
+ * 08abab6 vs 06b4f17 ("Fix #25 (OracleAdapter funding gate/clamp, Op 13 freshness), #30 (OracleAmm lpPfl pinning), #32
+ * hygiene pin, and remove MainnetFacts"; outside the proofs, the docs and the LiteSVM runner OracleAdapter.lean (one
+ * function), OracleAmmMatcher.lean (Ops 0 / 2) and Program.lean (Op 13) changed; Layout.lean lost the dead opcode
+ * constant 18; upstream pins lean-svm 0bf0352; percolator.so, oracle_adapter.so and oracle_amm_matcher.so have new
+ * hashes, the other six ELFs are byte-identical, V2_CODE_BY_REV; MainnetFacts.lean is deleted, the ELF hashes are now
+ * in PROOFS.md). V2_REV_CAPS:
+ *   - ADAPTER FUNDING (#25.1; OracleAdapter.computeCrankStep :605-638; caps "capped"). The crank now passes funding
+ *     exactly when the market HAS a cap: fundingCfg != 0, the adapter's fundingBpsPerStep > 0, feed != mark and the
+ *     price step left clamp budget. fundE6 = min(floor(mark * fundingBpsPerStep / 1e4),
+ *     floor(mark * maxFund8hBps * 100 * min(dt, 720000) / (1e6 * 72000)), maxAllowed - step) — the core's own cap
+ *     (oracleFundingCapE6), so the crank can no longer fail 104 on it; fundSign = 0 (longs pay) when mark > feed, else
+ *     1 (shorts pay); a funding of 0 is sent with sign 0. On a market with fundingCfg == 0 the adapter passes no
+ *     funding whatever its fundingBpsPerStep (06b4f17: the gate was inverted — funding only on fundingCfg == 0
+ *     markets, where the core rejects it, and never on a market with a cap). adapterCrankStep (pyth.ts) has both.
+ *     The funding is NOT a premium / imbalance formula: per crank that moves the mark by less than the clamp it is a
+ *     payment in the direction of that move, at most the cap rate x the slots since the last oracle update;
+ *     fundingBpsPerStep (integer bps of the mark per crank) only bounds one crank.
+ *   - OP 13 FRESHNESS (#25.2; handleClearDeadLeg :1847-1887; caps.op13Fresh). When the settlement of the closed leg
+ *     leaves a shortfall (the portfolio is bankrupt on it), EVERY other open leg of the portfolio must have been
+ *     refreshed in the same slot and its Market must be among the instruction's TRAILING accounts (accounts 3..;
+ *     122 stalePortfolioLeg otherwise; a leg that is itself bankrupt passes with its live-verified bankrupt probe,
+ *     RefreshLeg optFlag 2). A solvent close, and the close of a portfolio's only leg, are unchanged. 06b4f17 reads
+ *     three accounts and ignores the rest, so the long form (clearDeadLeg `otherMarkets`) is valid on both.
+ *   - ORACLE AMM LP PIN (#30; OracleAmmMatcher :69-80, :732-792, :1124-1127; caps.ammLpPin). InitOracleAmm account 1
+ *     (06b4f17: "payer", unused) is the LP PORTFOLIO: its key must be non-zero (103) and is stored at ctx @80 (32 B,
+ *     immutable; the ctx stays 1,712 B — bytes 80..112 were unused quote slots 4..5). OracleAmmQuote (Op 2) requires
+ *     lpPfl key == ctx.lpPfl (605 badPortfolio): a ctx serves exactly one portfolio, another portfolio that binds
+ *     itself to the ctx (Op 22) gets no quote. A ctx created at 06b4f17 has zero bytes there: under the 08abab6
+ *     matcher EVERY quote on it fails 605 (an in-place upgrade of the matcher kills the existing ctx; a new ctx +
+ *     SetPortfolioMatcher is needed). The quote arithmetic is unchanged ("1ec11db" revision).
+ *   - Core: nothing else. UpdateOracle (the funding cap), CreateMarket, settlement, fees are byte-for-byte the 06b4f17
+ *     source. Op 18 was already dead.
  * 06b4f17 vs dcf6996 ("Slim core (21 ops, external funding hook) ... fix #24"; outside the proofs, the docs and the
  * LiteSVM runner ONLY Program.lean changed (Layout.lean lost three unused EvtTag constants); percolator.so has a new
  * hash (97,032 B), the other eight ELFs are byte-identical — the oracle adapter and the OracleAmm included; upstream
@@ -281,6 +317,9 @@ export interface OracleAmmLayout {
   owner?: number;
   /** v2 @ 1ec11db only: the Dex the ctx is pinned to (Pubkey @112, written by InitOracleAmm from market 0) */
   dex?: number;
+  /** v2 @ 08abab6: the LP portfolio the ctx is pinned to (Pubkey @80, InitOracleAmm account 1). Zero on a ctx created
+   *  by an earlier matcher (the bytes were unused quote slots). */
+  lpPfl?: number;
 }
 export interface LeanAbiSpec {
   abi: LeanAbi;
@@ -397,7 +436,7 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
     removedOps: { core: [], adapter: [], oracleAmm: [] },
   },
   v2: {
-    abi: "v2", commit: "06b4f17", kScale: 10_000n,
+    abi: "v2", commit: "08abab6", kScale: 10_000n,
     sizes: { dex: 136, market: 464, adapterCfg: 312, oracleAmmCtx: 1712 },
     dex: { // Layout.lean:104-121 @ a603814
       magic: 0, version: 4, vaultBump: 5, decimals: 6, allowFreeze: 7, quoteMint: 8, vaultPda: 40, nextMarketId: 72, nextPortfolioId: 80,
@@ -416,7 +455,7 @@ export const LEAN_ABI: Readonly<Record<LeanAbi, LeanAbiSpec>> = {
       fundingBpsPerStep: 120, feedOwner: 128, feedId: 160, quoteFeed: 192, quoteFeedOwner: 224, quoteFeedId: 256, ewmaAlphaBps: 288, ewmaPrice: 296, ewmaMaxDevBps: 304,
     },
     amm: { // OracleAmmMatcher.lean:67-92 @ 1ec11db (the per-slot layout AmmSlotOff is unchanged); dex @112 is new (was unused quote slots 6..7)
-      magic: 0, status: 4, seq: 8, quotesBase: 16, quoteStride: 16, dex: 112, baseSpreadBps: 144, reduceSpreadBps: 152, maxSkewBps: 160, paused: 168, allowedCount: 169,
+      magic: 0, status: 4, seq: 8, quotesBase: 16, quoteStride: 16, lpPfl: 80, dex: 112, baseSpreadBps: 144, reduceSpreadBps: 152, maxSkewBps: 160, paused: 168, allowedCount: 169,
       crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
       quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272, slotsBase: 304, slotStride: 176,
     },
@@ -473,7 +512,7 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
   if (got !== want) throw new Error(`manifest says abi "${want}" but its dex account is ${dexSize} B (${got ? `abi "${got}"` : "no known ABI"})`);
   return LEAN_ABI[want];
 }
-/** v2 (06b4f17) ELFs: ONLY percolator differs from dcf6996 (103,536 B 395fdd2f… -> 97,032 B 8526e422…); built from
+/** v2 ELFs per revision (V2_CODE_BY_REV). 06b4f17: ONLY percolator differs from dcf6996 (103,536 B 395fdd2f… -> 97,032 B 8526e422…); built from
  *  source with the lean-svm revision upstream now pins in lakefile.toml / lake-manifest.json, dd12ad9 (scripts/
  *  build-and-test.sh as shipped): sha256 == the V2_*_ELF_SHA256 constants of Percolator/Verify/MainnetFacts.lean for all
  *  9 production ELFs. HISTORY — dcf6996: percolator and oracle_amm_matcher differ from d6d9c11 (103,480 B c24f57ab… / 24,976 B 60a6cb98…),
@@ -484,13 +523,61 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
  *  Percolator/Verify/MainnetFacts.lean for all 9 production ELFs. lean-svm f0de151 (the a603814 build's revision) compiles
  *  DIFFERENT ELFs for d6d9c11 (percolator 129,368 B 82fda8b5…) and cannot build the proofs; the docs still name 2d4ad2f.
  *  Never deploy an f0de151 / 2d4ad2f build against these pins. */
-export const V2_CODE: Readonly<Record<"percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher", { len: number; sha256: string }>> = {
-  percolator: { len: 97_032, sha256: "8526e42287f30d959d2fddbf64063954d096ba31ea37677427aa35f73291dafc" },
-  oracle_adapter: { len: 20_048, sha256: "aa40b29e832eca748e04271ed3cd5b28551b21d65cb2ef78c533e589a0715cba" },
-  reward_module: { len: 23_560, sha256: "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c" },
-  insurance_module: { len: 15_824, sha256: "f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2" },
-  oracle_amm_matcher: { len: 25_248, sha256: "943a6756eb1386f7f65536186e83856a0eb2b815dc1edb3e72e8cab5ccc571e1" },
+export type V2Program = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher";
+export const V2_PROGRAMS: readonly V2Program[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"];
+/** The two v2 revisions this client runs against: "06b4f17" (round 5 as deployed on mainnet 2026-12-07) and "08abab6"
+ *  (06b4f17 + upstream #25 / #30). ONE layout table (LEAN_ABI.v2); what differs is V2_REV_CAPS and the ELFs. */
+export type V2Rev = "06b4f17" | "08abab6";
+export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6"];
+export const V2_REV_LATEST: V2Rev = "08abab6";
+/** 08abab6: built from the tarball of 08abab6 with the lean-svm revision its lakefile.toml / lake-manifest.json pin
+ *  (0bf0352), scripts/build-and-test.sh as shipped. Upstream deleted Percolator/Verify/MainnetFacts.lean at this commit;
+ *  the reference is now the ELF table of PROOFS.md (:88-99): our build equals it for all nine production ELFs.
+ *  reward_module and insurance_module are BYTE-IDENTICAL to the 06b4f17 ELFs; percolator (+384 B), oracle_adapter
+ *  (+320 B) and oracle_amm_matcher (+408 B) are new. */
+export const V2_CODE_BY_REV: Readonly<Record<V2Rev, Readonly<Record<V2Program, { len: number; sha256: string }>>>> = {
+  "06b4f17": {
+    percolator: { len: 97_032, sha256: "8526e42287f30d959d2fddbf64063954d096ba31ea37677427aa35f73291dafc" },
+    oracle_adapter: { len: 20_048, sha256: "aa40b29e832eca748e04271ed3cd5b28551b21d65cb2ef78c533e589a0715cba" },
+    reward_module: { len: 23_560, sha256: "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c" },
+    insurance_module: { len: 15_824, sha256: "f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2" },
+    oracle_amm_matcher: { len: 25_248, sha256: "943a6756eb1386f7f65536186e83856a0eb2b815dc1edb3e72e8cab5ccc571e1" },
+  },
+  "08abab6": {
+    percolator: { len: 97_416, sha256: "b5c6ff8bd87d29e3cb9e96205111a5640760aa0d5afeb3c98cb89f48dc7ad14f" },
+    oracle_adapter: { len: 20_368, sha256: "2f060ed911f41335a72591ab2e8aaad83202739fa59a0310ebe4b27b2221a9ef" },
+    reward_module: { len: 23_560, sha256: "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c" },
+    insurance_module: { len: 15_824, sha256: "f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2" },
+    oracle_amm_matcher: { len: 25_656, sha256: "1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f" },
+  },
 };
+/** The ELFs of the LATEST revision (what scripts/lean-v2-deploy.ts deploys). */
+export const V2_CODE = V2_CODE_BY_REV[V2_REV_LATEST];
+/** The three rules that differ between the v2 revisions (see "08abab6 vs 06b4f17"). */
+export const V2_REV_CAPS: Readonly<Record<V2Rev, {
+  /** when the oracle adapter's crank passes funding: "inverted" (06b4f17: only on a market WITHOUT a cap, where the
+   *  core rejects it — so never in practice) or "capped" (08abab6: on a market with a cap, clamped to the core's cap) */
+  adapterFunding: "inverted" | "capped";
+  /** Op 13 of a leg whose settlement leaves a shortfall needs every other open leg fresh + its Market trailing */
+  op13Fresh: boolean;
+  /** the OracleAmm ctx pins its LP portfolio (@80) and Op 2 quotes for that portfolio only */
+  ammLpPin: boolean;
+}>> = {
+  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false },
+  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true },
+};
+/** The v2 revision a manifest's deployment runs: `commit` "08abab6" -> "08abab6"; every earlier v2 commit -> "06b4f17"
+ *  (the predecessors share its three rules). Throws on an r4 manifest. After an in-place program upgrade the manifest's
+ *  `commit` must be rewritten — or use v2RevOfCode on the deployed program. */
+export function manifestV2Rev(m: { abi?: unknown; commit?: unknown } | null | undefined): V2Rev {
+  if (manifestAbi(m) !== "v2") throw new Error("manifestV2Rev: not a v2 manifest");
+  return m?.commit === "08abab6" ? "08abab6" : "06b4f17";
+}
+/** The revision whose `program` ELF has this sha256 (of exactly `len` code bytes), or null. */
+export function v2RevOfCode(program: V2Program, sha256: string): V2Rev | null {
+  for (const r of V2_REVS) if (V2_CODE_BY_REV[r][program].sha256 === sha256) return r;
+  return null;
+}
 
 /**
  * The on-chain funding guard (checkFundingCfg) as a client check; returns null when the program would accept, else why not.
@@ -547,6 +634,22 @@ export function oracleFundingCapE6(m: { markPrice: bigint; maxMoveBps: bigint; f
   const dtCap = dt < 720_000n ? dt : 720_000n;
   const byRate = dtCap <= 0n || rem === 0n ? 0n : (m.markPrice * (maxFundE6 * dtCap)) / (1_000_000n * 72_000n);
   return byRate < rem ? byRate : rem;
+}
+/**
+ * Net funding a v2 market has paid since its creation, read from its K indices: quote atoms (E6) per 1.0 unit of
+ * position, > 0 = the LONG side received it (the shorts paid), < 0 = the longs paid.
+ *   kLong - K_ZERO = +(mark - initPrice + F) x K_SCALE,  kShort - K_ZERO = -(mark - initPrice + F) x K_SCALE
+ * holds exactly while neither side was ever ADL-reduced (every UpdateOracle then moves both K by the same deltaK:
+ * applySidePay with adl == ADL_ONE, oi == rawBasis), so F = (kLong - kShort) / (2 x K_SCALE) - (mark - initPrice).
+ * `initPrice` = the CreateMarket price (manifest markets[sym].initPrice). null when an ADL haircut is or was active
+ * (adl != ADL_ONE now, or the two K are no longer mirror images): the identity does not hold then.
+ */
+export function oracleFundingNetE6(m: { markPrice: bigint; kLong: bigint; kShort: bigint; adlLong: bigint; adlShort: bigint }, initPrice: bigint, kScale: bigint = LEAN_ABI.v2.kScale): bigint | null {
+  const K0 = 1n << 62n, ADL1 = 1_000_000_000n;
+  if (m.adlLong !== ADL1 || m.adlShort !== ADL1 || m.kLong - K0 !== K0 - m.kShort) return null;
+  const d = m.kLong - K0;
+  if (d % kScale !== 0n) return null;
+  return d / kScale - (m.markPrice - initPrice);
 }
 /** v2 @ 06b4f17 fundingCfg: only the cap is read (bits 32..47). */
 export function packFundingCapV2(maxFund8hBps: number): bigint {

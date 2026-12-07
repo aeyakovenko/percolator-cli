@@ -13,7 +13,7 @@ import {
   MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, MktOff, PflOff, LegOff, MAX_LEGS,
   ORACLE_AMM_CTX_SIZE, CUSTOM_FEED_ACCOUNT_SIZE, FEED_SIZE, REWARD_CFG_SIZE, MAGIC_REWARD,
 } from "./constants.js";
-import { LEAN_ABI, abiOfSize, type LeanAbi, type MarketLayout } from "./abi.js";
+import { LEAN_ABI, abiOfSize, oracleFundingNetE6, type LeanAbi, type MarketLayout } from "./abi.js";
 import { parseOracleAmmCtx, parseFeed, parseRewardCfg } from "./parsers.js";
 
 export interface RawAccount { owner: PublicKey; data: Uint8Array }
@@ -108,7 +108,10 @@ export interface BountyMarketSpec { symbol: string; marketSize?: number;
   /** v2 @ a603814 only: ALERT while the market is ACTIVE and its buffer is BELOW this many atoms. Default 1: an ACTIVE
    *  market with an EMPTY buffer is reported (the next bankruptcy, of any size, winds it down in the liquidation
    *  itself). Pass 0n for a market that is run without a buffer on purpose. */
-  bufferFloor?: bigint }
+  bufferFloor?: bigint;
+  /** v2 market with a funding cap only: the CreateMarket price (manifest markets[sym].initPrice). With it the line
+   *  shows the net funding paid since birth, read from the K indices (abi.ts oracleFundingNetE6). */
+  initPrice?: bigint }
 export interface BountyPortfolioSpec {
   name: string;
   /** "collateral": value = capital + totalLockedMm, keyed to 0.01 USDC (a loose-collateral / position prize: any move is news).
@@ -129,7 +132,11 @@ export interface BountyMarketState { symbol: string; ok: boolean; insurance: big
    *  charge that leaves it at 0 winds the market down), Market.bufferAuth (null = zero key) and the wrapping counter
    *  cumBadDebtPaid (total the buffer has paid). A WINDDOWN market is an ALERT: every open leg is closed by anyone with
    *  op 13 (up to dcf6996 after windDownSlot + exitWindow; 06b4f17: at once). (Market.deficitMode no longer exists.) */
-  buffer?: bigint; bufferAuth?: PublicKey | null; cumBadDebtPaid?: bigint }
+  buffer?: bigint; bufferAuth?: PublicKey | null; cumBadDebtPaid?: bigint;
+  /** v2 market with an oracle-funding cap (Market.fundingCfg != 0; absent otherwise — r4 and the 06b4f17 round-5
+   *  markets): the cap in bps per 8 h and the net funding since birth in quote atoms per 1.0 unit (> 0 = the longs
+   *  received it); netLongE6 null = not derivable (no initPrice in the spec, or an ADL haircut). Shown, never keyed. */
+  funding?: { capBps: number; netLongE6: bigint | null } }
 export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number }
 export interface BountySnapshot {
   markets: BountyMarketState[]; portfolios: BountyPortfolioState[]; problems: string[]; key: string; line: string;
@@ -202,6 +209,16 @@ export interface BountyRewardState {
  * Key additions: AMM paused / owner-burned / every parameter and cap + each feed's stale flag, and each reward cfg's
  * active epoch id. Feed ages and the accrued pot are shown but NOT keyed (they change every slot / every fee).
  */
+/** ` fund=cap5bps/8h net=+0.0421bps(longs)` for a v2 market with a funding cap, "" otherwise (r4 and the 06b4f17
+ *  round-5 markets keep their line byte for byte). net = funding since the market's birth as bps of the mark, with the
+ *  side that RECEIVED it; `net=?` without an initPrice or after an ADL haircut. */
+function fundTxt(st: BountyMarketState): string {
+  if (!st.funding) return "";
+  const n = st.funding.netLongE6;
+  if (n === null || st.mark === 0n) return ` fund=cap${st.funding.capBps}bps/8h net=?`;
+  const a = n < 0n ? -n : n, e4 = (a * 100_000_000n) / st.mark;   // 1e-4 bps
+  return ` fund=cap${st.funding.capBps}bps/8h net=${n === 0n ? "0" : `${n > 0n ? "+" : "-"}${e4 / 10_000n}.${(e4 % 10_000n).toString().padStart(4, "0")}bps(${n > 0n ? "longs" : "shorts"})`}`;
+}
 export function decodeBountySnapshot(
   programId: PublicKey, markets: readonly BountyMarketSpec[], portfolios: readonly BountyPortfolioSpec[], accounts: readonly (RawAccount | null)[],
   extras: BountyExtras = {},
@@ -241,7 +258,15 @@ export function decodeBountySnapshot(
         ? `${spec.symbol} market: WINDDOWN — anyone closes every open leg at the frozen mark now (op 13, no exit window); gains are paid after ResolveMarket by ClaimResolved`
         : `${spec.symbol} market: WINDDOWN since slot ${b.readBigUInt64LE(O.windDownSlot)} — after slot ${unlock} anyone closes every open leg at the frozen mark (op 13)`);
     }
-    return { symbol: spec.symbol, ok: true, ...insAuth, ...deficit, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
+    let funding: { funding?: { capBps: number; netLongE6: bigint | null } } = {};
+    const mAbi = LEAN_ABI[abiOfSize("market", spec.marketSize ?? MARKET_SIZE) ?? "r4"];
+    if (mAbi.caps.funding === "oracleSupplied" && b.readBigUInt64LE(O.fundingCfg) !== 0n) {
+      const cfg = b.readBigUInt64LE(O.fundingCfg);
+      const net = spec.initPrice === undefined ? null : oracleFundingNetE6({ markPrice: b.readBigUInt64LE(O.markPrice), kLong: b.readBigUInt64LE(O.kLong), kShort: b.readBigUInt64LE(O.kShort),
+        adlLong: b.readBigUInt64LE(O.adlLong), adlShort: b.readBigUInt64LE(O.adlShort) }, spec.initPrice, mAbi.kScale);
+      funding = { funding: { capBps: Number((cfg >> 32n) & 0xffffn), netLongE6: net } };
+    }
+    return { symbol: spec.symbol, ok: true, ...insAuth, ...deficit, ...funding, insurance: b.readBigUInt64LE(O.insurance), mark: b.readBigUInt64LE(O.markPrice),
       status: STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`, oiLong: b.readBigUInt64LE(O.oiLong), oiShort: b.readBigUInt64LE(O.oiShort), rewardAccrued: b.readBigUInt64LE(O.rewardAccrued),
       insFronted: O.insFronted === undefined ? 0n : b.readBigUInt64LE(O.insFronted) };
   });
@@ -266,7 +291,7 @@ export function decodeBountySnapshot(
   const pKey = (st: BountyPortfolioState, mode: string) => (st.state !== "ok" ? st.state : mode === "amm" ? (st.value / 1_000_000n).toString() : cents(st.value));
   const key = [...ms.map(mKey), ...ps.map((st, i) => pKey(st, portfolios[i].mode)), problems.join(";")].join("|");
   const line = [
-    ...ms.map((st) => (st.ok ? `${st.symbol} ins=$${usd(st.insurance)}${st.insFronted > 0n ? ` fronted=$${usd(st.insFronted)}` : ""}${st.buffer !== undefined ? ` buf=$${usd(st.buffer)}` : ""} status=${st.status} mark=$${usd(st.mark)} oi=${st.oiLong}/${st.oiShort}` : `${st.symbol} ${st.status}`)),
+    ...ms.map((st) => (st.ok ? `${st.symbol} ins=$${usd(st.insurance)}${st.insFronted > 0n ? ` fronted=$${usd(st.insFronted)}` : ""}${st.buffer !== undefined ? ` buf=$${usd(st.buffer)}` : ""} status=${st.status} mark=$${usd(st.mark)} oi=${st.oiLong}/${st.oiShort}${fundTxt(st)}` : `${st.symbol} ${st.status}`)),
     ...ps.map((st) => `${st.name}=$${st.state === "ok" ? usd(st.value) : st.state.toUpperCase()}`),
   ].join(" | ");
   if (!nExtra) return { markets: ms, portfolios: ps, problems, key, line: line + alertSuffix(problems) };

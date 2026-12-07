@@ -320,6 +320,10 @@ export interface OracleAmmCtx {
   /** v2 @ 1ec11db ONLY (the key is ABSENT on the other layouts): the Dex the ctx is pinned to (@112, copied from market 0
    *  by InitOracleAmm). The LP portfolio and every allowed market must be on it (127 dexMismatch). */
   dex?: PublicKey;
+  /** v2 ctx ONLY (the key is ABSENT on the other layouts): the LP portfolio pinned at @80 by an 08abab6 InitOracleAmm
+   *  (account 1), null on a ctx created by an earlier matcher (zero bytes). The 08abab6 matcher quotes for this
+   *  portfolio only (605) — and not at all on a ctx with null here. */
+  lpPfl?: PublicKey | null;
   status: number; seq: bigint;
   /** quote slot 0 as last written (the OracleAmm only ever quotes one leg) */
   lastQuote: PropAmmQuoteSlot;
@@ -346,6 +350,7 @@ export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
   return {
     layout: abi === "v2" ? "1ec11db" : v2 ? "b8208ca" : "3faf5b3", abi: abi ?? "r4", percolatorProgram: v2 ? pk(b, O.percolatorProg) : null,
     ...(O.dex !== undefined ? { dex: pk(b, O.dex) } : {}),
+    ...(O.lpPfl !== undefined ? { lpPfl: isZeroKey(b, O.lpPfl) ? null : pk(b, O.lpPfl) } : {}),
     status: u32(b, O.status), seq: u64(b, O.seq),
     lastQuote: { execPrice: u64(b, O.quotesBase), fillQty: u64(b, O.quotesBase + 8) },
     owner: O.owner === undefined || isZeroKey(b, O.owner) ? null : pk(b, O.owner),
@@ -445,6 +450,9 @@ export interface OracleAmmQuoteInput {
   adlActive?: boolean;
   /** v2 @ 1ec11db: the LP portfolio's Dex (Portfolio.dex). When given and different from ctx.dex the quote fails 127. */
   lpDex?: PublicKey;
+  /** v2 @ 08abab6: the address of the LP portfolio the quote is made for. When given: a ctx with a pinned lpPfl quotes
+   *  only for that address (605); with `rev: "08abab6"` a ctx WITHOUT a pin (created before 08abab6) fails 605 too. */
+  lpPortfolio?: PublicKey;
   /** Live feed reading for this market's pinned feed (see readOracleFeed). */
   feed: OracleFeedReading;
   /** Slot the trade lands in. Only matters when ctx.ewmaDecaySlots > 0 (the vol / toxic-flow EWMAs decay per slot);
@@ -461,7 +469,7 @@ export interface OracleAmmQuoteInput {
    *  withLegRefresh / oracleAmmTradeFresh carries the RefreshLeg. Pass false to model a bare direct OracleAmmQuote. */
   lpLegFresh?: boolean;
 }
-const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a", "1ec11db"];
+const ORACLE_AMM_REVS: readonly OracleAmmRev[] = ["b8208ca", "b8cca72", "e3e534d", "217e27a", "1ec11db", "08abab6"];
 /** The revision deployed on the live round-4 mainnet matcher (D9P5Aej…): the default when nothing else is said. */
 export const ORACLE_AMM_REV_LATEST: OracleAmmRev = "217e27a";
 let oracleAmmRev: OracleAmmRev = (() => {
@@ -479,7 +487,7 @@ export function setOracleAmmRev(rev: OracleAmmRev): void {
   oracleAmmRev = rev;
 }
 /** e3e534d rules (ceiling decay, 606 LP-leg freshness, ownerless frozen ctx) apply: e3e534d and every later revision. */
-export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a" || rev === "1ec11db";
+export const oracleAmmRevIsE3 = (rev: OracleAmmRev | null | undefined): boolean => rev === "e3e534d" || rev === "217e27a" || rev === "1ec11db" || rev === "08abab6";
 export interface OracleAmmQuote {
   isBuy: boolean;
   /** true = the fill reduces the AMM's inventory (always-on, tighter spread, capped at the inventory so it never flips) */
@@ -579,6 +587,10 @@ export function oracleAmmQuote(
   // (OracleAmmMatcher.lean:945); r4 keeps its ramp / ADL refusal
   const rampOrAdl = r1ec ? false : !!q.isRamping;
   if (r1ec && ctx.dex && q.lpDex && !ctx.dex.equals(q.lpDex)) throw new OracleAmmQuoteError(127, "LP portfolio is on another Dex than the ctx (dexMismatch)");
+  // 08abab6 (#30; OracleAmmMatcher.lean:1127): the quote is for the ctx's pinned LP portfolio only. The quoting itself
+  // is the "1ec11db" arithmetic; q.rev / the module default "08abab6" only says that an UNPINNED ctx is dead.
+  if (r1ec && ctx.lpPfl && q.lpPortfolio && !ctx.lpPfl.equals(q.lpPortfolio)) throw new OracleAmmQuoteError(605, "the ctx is pinned to another LP portfolio (badPortfolio)");
+  if (r1ec && ctx.lpPfl === null && (q.rev ?? oracleAmmRev) === "08abab6") throw new OracleAmmQuoteError(605, "the ctx has no pinned LP portfolio (created before 08abab6): the 08abab6 matcher gives it no quote");
   const dec = e3 ? mulDivCeil : mulDiv;
   // e3e534d: LP-leg freshness (606), checked before any state is touched
   if (e3 && leg && ammSide !== SIDE.FLAT && q.lpLegFresh === false

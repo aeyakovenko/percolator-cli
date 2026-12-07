@@ -47,7 +47,9 @@ const symbols: string[] = MULTI ? ["BTC", ...Object.keys(MANI.markets).filter((k
 // v2 @ a603814: the same for bufferAuth; a market deployed WITHOUT a buffer (bufferDeposited "0") is not reported as "buffer EMPTY"
 const M_SPECS: BountyMarketSpec[] = symbols.map((s) => { const e = MANI.markets[s] ?? {}, ia = e.insuranceAuth, ba = e.bufferAuth;
   return { symbol: s, marketSize: MKT_SIZE, ...(ABI.abi === "v2" && ia !== undefined ? { insuranceAuth: ia ? new PublicKey(ia) : null } : {}),
-    ...(ABI.abi === "v2" && ba !== undefined ? { bufferAuth: ba ? new PublicKey(ba) : null } : {}), ...(ABI.abi === "v2" && e.bufferDeposited === "0" ? { bufferFloor: 0n } : {}) }; });
+    ...(ABI.abi === "v2" && ba !== undefined ? { bufferAuth: ba ? new PublicKey(ba) : null } : {}), ...(ABI.abi === "v2" && e.bufferDeposited === "0" ? { bufferFloor: 0n } : {}),
+    // 08abab6: a market with a funding cap shows its net funding since birth (needs the CreateMarket price)
+    ...(ABI.abi === "v2" && e.initPrice !== undefined ? { initPrice: BigInt(e.initPrice) } : {}) }; });
 const M_KEYS = symbols.map((s) => new PublicKey(s === "BTC" ? (MANI.markets.BTC?.market ?? MANI.market) : MANI.markets[s].market));
 // round-5 manifests (scripts/lean-v2-deploy.ts): four prize portfolios that HOLD positions (long / short per market) — valued
 // with their stored posPnl and keyed to whole dollars ("amm" mode), like the AMM LP. Older manifests: the two loose-collateral prizes.
