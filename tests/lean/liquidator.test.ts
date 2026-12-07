@@ -900,3 +900,144 @@ test("#133.4 simSettleLeg: a bankruptcy that winds a v2 market down sets the sta
   assert.ok(r.shortfall > 0n); assert.equal(r.windDownTriggered, true);
   assert.deepEqual([m.status, m.windDownSlot], [STATUS.WINDDOWN, 0n]);
 });
+
+// ---------------------------------------------------------------- the keeper's own capital: fee recycling, alarms, top-up
+import { planCapital, topupRoom, takeoverFreeCapital, type CapitalPolicy, type CapitalInput } from "../../src/lean/liquidator.js";
+const CAP_OWNER = key(), CAP_DEX = key();
+const capPol = (o: Partial<CapitalPolicy> = {}): CapitalPolicy => ({ recycleKeep: 0n, recycleMin: $(0.05), takeoverMin: $(30), solMin: 50_000_000n, recycle: true, topup: null, ...o });
+/** a takeover portfolio of the liquidator key on the keeper's dex */
+const capPf = (usd: number, legs: LegState[] = [], o: Partial<PflState> = {}): PflState => ({ ...pfl($(usd), legs), owner: CAP_OWNER, dex: CAP_DEX, ...o });
+const capIn = (pfs: PflState[], o: Partial<CapitalInput> = {}): CapitalInput =>
+  ({ owner: CAP_OWNER, dex: CAP_DEX, feeBalance: 0n, solLamports: 300_000_000n, configured: pfs.map((p) => p.key), portfolios: pfs, funderBalance: null, ...o });
+
+test("capital: round 4 (no takeover portfolio) — no recycle, no top-up, no capital alarm; only the SOL floor", () => {
+  const fees = capIn([], { feeBalance: $(12.5) });
+  assert.deepEqual(planCapital(fees, capPol()), { rows: [], recycle: null, topup: null, alarms: [] });
+  // even with the top-up switched on there is nothing to fund
+  assert.deepEqual(planCapital({ ...fees, funderBalance: $(500) }, capPol({ topup: { target: $(80), funderKeep: 0n, room: $(50) } })), { rows: [], recycle: null, topup: null, alarms: [] });
+  const low = planCapital({ ...fees, solLamports: 19_999_999n }, capPol({ solMin: 20_000_000n }));
+  assert.deepEqual(low.alarms.map((a) => a.kind), ["sol"]);
+  assert.match(low.alarms[0].detail, /0\.02000 SOL < 0\.02000/);
+  assert.deepEqual(planCapital({ ...fees, solLamports: 20_000_000n }, capPol({ solMin: 20_000_000n })).alarms, []);   // at the floor: no alarm
+  assert.deepEqual(planCapital({ ...fees, solLamports: null }, capPol()).alarms, []);                                    // not read (a dry run without the key)
+});
+
+test("capital: the fee token account's balance above RECYCLE_KEEP_USD goes into the takeover portfolio", () => {
+  const p = capPf(80);
+  const r = planCapital(capIn([p], { feeBalance: $(1.97) }), capPol());
+  assert.deepEqual(r.recycle, { portfolio: p.key, amount: $(1.97) });
+  assert.deepEqual(r.alarms, []); assert.equal(r.topup, null);
+  assert.deepEqual(r.rows, [{ portfolio: p.key, equity: $(80), free: $(80), held: 0, usable: true }]);
+  // a reserve stays in the token account
+  assert.deepEqual(planCapital(capIn([p], { feeBalance: $(1.97) }), capPol({ recycleKeep: $(1) })).recycle, { portfolio: p.key, amount: $(0.97) });
+  assert.equal(planCapital(capIn([p], { feeBalance: $(1) }), capPol({ recycleKeep: $(1) })).recycle, null);
+  assert.equal(planCapital(capIn([p], { feeBalance: $(0.5) }), capPol({ recycleKeep: $(1) })).recycle, null);
+  // dust is not worth a transaction (anyone can send dust to the account), the minimum itself is
+  assert.equal(planCapital(capIn([p], { feeBalance: $(0.049999) }), capPol()).recycle, null);
+  assert.deepEqual(planCapital(capIn([p], { feeBalance: $(0.05) }), capPol()).recycle, { portfolio: p.key, amount: $(0.05) });
+  // no token account, RECYCLE=off, or no known liquidator key: nothing is planned
+  assert.equal(planCapital(capIn([p], { feeBalance: null }), capPol()).recycle, null);
+  assert.equal(planCapital(capIn([p], { feeBalance: $(5) }), capPol({ recycle: false })).recycle, null);
+  assert.equal(planCapital(capIn([p], { feeBalance: $(5), owner: null }), capPol()).recycle, null);
+});
+
+test("capital: free capital is equity less the held legs' initial margin; it is recycled into while a slice is held", () => {
+  const m = r5mkt();
+  const held = leg(m, SIDE.SHORT, 2_000_000n);                       // 2 units at $100: MM $20 locked, IM $40
+  const p = capPf(70, [held]);
+  assert.equal(p.capital, $(50)); assert.equal(p.totalLockedMm, $(20)); assert.equal(p.totalIm, $(40));
+  assert.equal(takeoverFreeCapital(p), $(30));
+  assert.equal(takeoverFreeCapital({ capital: $(5), totalLockedMm: $(20), totalIm: $(40) }), 0n);   // under water: 0, not negative
+  const r = planCapital(capIn([p], { feeBalance: $(0.4) }), capPol());
+  assert.deepEqual(r.rows, [{ portfolio: p.key, equity: $(70), free: $(30), held: 1, usable: true }]);
+  assert.deepEqual(r.recycle, { portfolio: p.key, amount: $(0.4) });
+  assert.deepEqual(r.alarms, []);
+});
+
+test("capital: ALARM when free takeover capital is below TAKEOVER_MIN_USD — a fee being recycled counts, a held slice is named", () => {
+  const p = capPf(29.5);
+  const low = planCapital(capIn([p]), capPol());
+  assert.deepEqual(low.alarms.map((a) => [a.kind, a.portfolio]), [["capital", p.key]]);
+  assert.match(low.alarms[0].detail, /\$29\.500000 of free capital .* < TAKEOVER_MIN_USD \$30\.000000/);
+  assert.match(low.alarms[0].detail, /deposit USDC into it/);
+  // the waiting fee lifts it over the floor: recycled, no alarm in between
+  const cured = planCapital(capIn([p], { feeBalance: $(0.5) }), capPol());
+  assert.deepEqual(cured.recycle, { portfolio: p.key, amount: $(0.5) }); assert.deepEqual(cured.alarms, []);
+  // ... not enough of it: recycled AND alarmed, with the amount it will have
+  const still = planCapital(capIn([p], { feeBalance: $(0.3) }), capPol());
+  assert.deepEqual(still.recycle, { portfolio: p.key, amount: $(0.3) });
+  assert.match(still.alarms[0].detail, /\$29\.800000 of free capital .*plus \$0\.300000 of fees being recycled/);
+  // with RECYCLE=off the fee does not count
+  assert.equal(planCapital(capIn([p], { feeBalance: $(0.5) }), capPol({ recycle: false })).alarms.length, 1);
+  // exactly at the floor: no alarm; TAKEOVER_MIN_USD=0 never alarms
+  assert.deepEqual(planCapital(capIn([capPf(30)]), capPol()).alarms, []);
+  assert.deepEqual(planCapital(capIn([capPf(0)]), capPol({ takeoverMin: 0n })).alarms, []);
+  // a held slice ties the capital up: the alarm says so
+  const m = r5mkt(), holding = capPf(80, [leg(m, SIDE.SHORT, 3_000_000n)]);   // IM $60 of $80
+  const h = planCapital(capIn([holding]), capPol());
+  assert.equal(h.rows[0].free, $(20));
+  assert.match(h.alarms[0].detail, /it holds a slice \(the unload frees its margin\)/);
+  // low SOL and low capital are separate alarms
+  assert.deepEqual(planCapital(capIn([p], { solLamports: 49_999_999n }), capPol()).alarms.map((a) => a.kind), ["sol", "capital"]);
+});
+
+test("capital: per-side portfolios — the fees go to the one with the least free capital, each has its own alarm", () => {
+  const long = capPf(80), short = capPf(25);
+  const r = planCapital(capIn([long, short], { feeBalance: $(2) }), capPol());
+  assert.deepEqual(r.recycle, { portfolio: short.key, amount: $(2) });
+  assert.deepEqual(r.alarms.map((a) => [a.kind, a.portfolio]), [["capital", short.key]]);
+  assert.match(r.alarms[0].detail, /\$27\.000000 of free capital/);
+  // a tie: the first one configured
+  const a = capPf(80), b = capPf(80);
+  assert.equal(planCapital(capIn([a, b], { feeBalance: $(2) }), capPol()).recycle!.portfolio, a.key);
+});
+
+test("capital: a takeover portfolio that is missing, on another dex or not the liquidator's is alarmed and never funded", () => {
+  const good = capPf(80), foreign = capPf(10, [], { owner: key() }), otherDex = capPf(10, [], { dex: key() }), gone = key();
+  const r = planCapital(capIn([foreign, otherDex, good], { feeBalance: $(3), configured: [foreign.key, otherDex.key, gone, good.key] }), capPol());
+  assert.deepEqual(r.recycle, { portfolio: good.key, amount: $(3) });
+  assert.deepEqual(r.alarms.map((x) => [x.kind, x.portfolio]), [["portfolio", foreign.key], ["portfolio", otherDex.key], ["portfolio", gone]]);
+  assert.match(r.alarms[0].detail, /not by the liquidator key/); assert.match(r.alarms[1].detail, /on another dex/); assert.match(r.alarms[2].detail, /not a Portfolio account/);
+  assert.deepEqual(r.rows.map((x) => x.usable), [false, false, true]);
+  // only unusable ones: nothing is deposited anywhere, and no capital alarm about a portfolio that is not ours
+  const none = planCapital(capIn([foreign], { feeBalance: $(3) }), capPol());
+  assert.equal(none.recycle, null); assert.deepEqual(none.alarms.map((x) => x.kind), ["portfolio"]);
+});
+
+test("capital: TOPUP_FROM_FUNDER is off by default; on, it refills a low portfolio to the target within the funder's balance and the 24 h cap", () => {
+  const p = capPf(12);
+  const tp = (o: Partial<{ target: bigint; funderKeep: bigint; room: bigint }> = {}) => capPol({ topup: { target: $(80), funderKeep: 0n, room: $(100), ...o } });
+  // off: alarm only, whatever the funder holds
+  const off = planCapital(capIn([p], { funderBalance: $(500) }), capPol());
+  assert.equal(off.topup, null); assert.deepEqual(off.alarms.map((a) => a.kind), ["capital"]);
+  // on: to the target; the alarm still fires once (capital had to be pulled) and names the top-up
+  const on = planCapital(capIn([p], { funderBalance: $(500) }), tp());
+  assert.deepEqual(on.topup, { portfolio: p.key, amount: $(68) });
+  assert.deepEqual(on.alarms.map((a) => a.kind), ["capital"]);
+  assert.match(on.alarms[0].detail, /TOPUP_FROM_FUNDER deposits \$68\.000000 from the funder/);
+  // the fee being recycled is counted first
+  const both = planCapital(capIn([p], { funderBalance: $(500), feeBalance: $(3) }), tp());
+  assert.deepEqual([both.recycle!.amount, both.topup!.amount], [$(3), $(65)]);
+  // not below the floor: no top-up (the target is not chased while the capital is sufficient)
+  assert.equal(planCapital(capIn([capPf(30)], { funderBalance: $(500) }), tp()).topup, null);
+  assert.equal(planCapital(capIn([capPf(29)], { funderBalance: $(500), feeBalance: $(1) }), tp()).topup, null);
+  // bounded by the funder's balance less FUNDER_KEEP_USD, and by what is left of the cap
+  assert.equal(planCapital(capIn([p], { funderBalance: $(40) }), tp({ funderKeep: $(10) })).topup!.amount, $(30));
+  assert.equal(planCapital(capIn([p], { funderBalance: $(500) }), tp({ room: $(20) })).topup!.amount, $(20));
+  // nothing to give: a "funder" alarm next to the capital alarm, no top-up
+  const broke = planCapital(capIn([p], { funderBalance: $(10) }), tp({ funderKeep: $(10) }));
+  assert.equal(broke.topup, null); assert.deepEqual(broke.alarms.map((a) => a.kind), ["funder", "capital"]);
+  assert.match(broke.alarms[0].detail, /the funder's token account holds \$10\.000000/);
+  const capped = planCapital(capIn([p], { funderBalance: $(500) }), tp({ room: 0n }));
+  assert.equal(capped.topup, null); assert.match(capped.alarms[0].detail, /the 24 h cap is used up/);
+  assert.match(planCapital(capIn([p], { funderBalance: null }), tp()).alarms[0].detail, /token account was not found/);
+  assert.match(planCapital(capIn([p], { funderBalance: $(500) }), tp({ target: $(10) })).alarms[0].detail, /TOPUP_TARGET_USD \$10\.000000 is not above/);
+});
+
+test("capital: topupRoom counts only the top-ups of the last 24 h", () => {
+  const now = 1_800_000_000_000, h = 3_600_000;
+  assert.equal(topupRoom($(50), [], now), $(50));
+  assert.equal(topupRoom($(50), [{ ms: now - 25 * h, amount: $(40) }, { ms: now - 23 * h, amount: $(20) }, { ms: now - h, amount: $(5) }], now), $(25));
+  assert.equal(topupRoom($(50), [{ ms: now - h, amount: $(60) }], now), 0n);
+  assert.equal(topupRoom($(50), [{ ms: now - 24 * h, amount: $(50) }], now), $(50));   // exactly 24 h old: out of the window
+});

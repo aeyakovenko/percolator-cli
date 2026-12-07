@@ -136,7 +136,11 @@ their own.
     for both sides of both markets) and unloads each slice to the AMM;
   - liquidates bankrupt legs (mode 0); the buffer pays the bad debt;
   - refreshes losing legs (`RefreshLeg`);
-  - closes the positions of a wound-down market, resolves it, and cranks `ClaimResolved` for every pending gain.
+  - closes the positions of a wound-down market, resolves it, and cranks `ClaimResolved` for every pending gain;
+  - keeps itself funded: the liquidation fees (paid to its token account) are deposited back into the takeover
+    portfolio on the next quiet tick, and it alarms (`--health` degraded) when that portfolio's free capital is below
+    $30 or its key's SOL below 0.05 ([devnet proof](lean-devnet/06b4f17/liquidator-recycle/README.md)). A refill from
+    a funder wallet exists (`TOPUP_FROM_FUNDER`) and is off.
 
 What the keepers do not guarantee: the takeover portfolio is small, and the unload stops at the AMM's inventory cap;
 beyond that a leg runs to bankruptcy and the buffer pays. If no oracle update lands for 9000 slots, anyone can end

@@ -28,6 +28,14 @@
 #   BUDGET_SOL_PER_DAY=0.2
 #   TAKEOVER_SLICE=on  UNLOAD=on  TAKEOVER_WHEN_STUCK=stop   (the keeper's defaults, listed here because round 5 relies on
 #                                        them: slices sized to the takeover portfolio, each unloaded to the OracleAmm)
+# The keeper's own capital (defaults of scripts/_lean-liquidator.ts whenever a takeover portfolio is configured; set
+# them in the settings file to change them):
+#   RECYCLE=on  RECYCLE_KEEP_USD=0       liquidation fees (paid to the liquidator's USDC ATA) are deposited back into
+#                                        the takeover portfolio on the next quiet tick
+#   TAKEOVER_MIN_USD=30                  ALARM + --health 1 while the takeover portfolio's free capital is below this
+#   LIQ_SOL_MIN=0.05                     ALARM + --health 1 while the liquidator key holds less SOL
+#   TOPUP_FROM_FUNDER=off                on: refill from FUNDER_KEYPAIR's USDC ATA (default ~/.config/solana/id.json)
+#                                        up to TOPUP_TARGET_USD (80), at most TOPUP_MAX_USD_PER_DAY (50). OFF by default
 # Not defaulted here: LIQUIDATOR_KEYPAIR (default ~/.config/solana/lean-mainnet-liquidator.json: fee payer, owner of the
 # takeover portfolio, receiver of the liquidation fees — fund it with SOL), PRIORITY_MICROLAMPORTS.
 set -u
@@ -39,7 +47,7 @@ case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;;
 export WINDDOWN_CLOSE="${WINDDOWN_CLOSE:-on}" POLL_MS="${POLL_MS:-2000}" BUFFER_MIN_USD="${BUFFER_MIN_USD:-100}" BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-0.2}"
 export TAKEOVER_SLICE="${TAKEOVER_SLICE:-on}" UNLOAD="${UNLOAD:-on}" TAKEOVER_WHEN_STUCK="${TAKEOVER_WHEN_STUCK:-stop}"
 if [ "${1:-}" = "--print" ]; then
-  echo "LEAN_MANIFEST=$LEAN_MANIFEST WINDDOWN_CLOSE=$WINDDOWN_CLOSE POLL_MS=$POLL_MS BUFFER_MIN_USD=$BUFFER_MIN_USD BUDGET_SOL_PER_DAY=$BUDGET_SOL_PER_DAY TAKEOVER_SLICE=$TAKEOVER_SLICE UNLOAD=$UNLOAD TAKEOVER_WHEN_STUCK=$TAKEOVER_WHEN_STUCK"
+  echo "LEAN_MANIFEST=$LEAN_MANIFEST WINDDOWN_CLOSE=$WINDDOWN_CLOSE POLL_MS=$POLL_MS BUFFER_MIN_USD=$BUFFER_MIN_USD BUDGET_SOL_PER_DAY=$BUDGET_SOL_PER_DAY TAKEOVER_SLICE=$TAKEOVER_SLICE UNLOAD=$UNLOAD TAKEOVER_WHEN_STUCK=$TAKEOVER_WHEN_STUCK RECYCLE=${RECYCLE:-on} RECYCLE_KEEP_USD=${RECYCLE_KEEP_USD:-0} TAKEOVER_MIN_USD=${TAKEOVER_MIN_USD:-30} LIQ_SOL_MIN=${LIQ_SOL_MIN:-${MIN_SOL:-0.05}} TOPUP_FROM_FUNDER=${TOPUP_FROM_FUNDER:-off}"
   exit 0
 fi
 [ -r "$LEAN_MANIFEST" ] || { echo "manifest $LEAN_MANIFEST does not exist (deploy round 5 first: scripts/lean-v2-deploy.ts)" >&2; exit 2; }

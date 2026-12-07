@@ -48,7 +48,9 @@ To know before `--live`:
 6. **The liquidation fee of our own positions is higher**: a slice pays the full 50 bps of what it closes (run A:
    $1.97 per ~$394 slice, $5.83 over three). It lands in the liquidator's token account, not in the takeover portfolio —
    the portfolio itself lost $0.91 / $1.15 per unloaded slice (23 / 29 bps of the slice) and $2.57 on the slice unloaded
-   under a 40 bps lag. Redeposit by hand.
+   under a 40 bps lag. ~~Redeposit by hand.~~ The keeper now deposits the fees back itself on the next quiet tick
+   (`RECYCLE=on`, the default) and alarms / degrades `--health` when the portfolio's free capital is below
+   `TAKEOVER_MIN_USD` (30) or its key's SOL below `LIQ_SOL_MIN` (0.05): `liquidator-recycle/README.md`.
 7. **Anyone can close a drained, resolved market account and take its rent** (~0.003 SOL; smoke section 14: a
    stranger did). No funds can be inside. Our two markets cannot reach that state while the insurance pool's 1,000 dead
    shares hold a remainder.

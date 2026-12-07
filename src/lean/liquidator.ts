@@ -1214,3 +1214,111 @@ export function sliceReachBps(a: { capital: bigint; notional: bigint; imBps: big
   const cure = mulDiv(c, a.mmBps - a.liqFeeBps, a.imBps);
   return mulDiv(cure * BPS_DEN, BPS_DEN, a.notional * (BPS_DEN + a.mmBps));
 }
+
+// ---------------------------------------------------------------- the keeper's own capital: fee recycling, alarms, top-up
+// Liquidate pays the liquidation fee (mode 0 and mode 1) to the LIQUIDATOR'S TOKEN ACCOUNT, while every unload of a
+// taken-over slice costs the TAKEOVER PORTFOLIO its slippage: left alone, the portfolio that sizes the slices shrinks
+// and the fees pile up beside it. planCapital is the keeper's answer, pure: what to deposit back (DepositCollateral is
+// permissionless and needs no leg refresh), what to alarm on, and — only when the operator switched it on — what to
+// pull from a funder wallet. A deployment without a takeover portfolio (round 4) gets no action and no capital alarm.
+export interface CapitalPolicy {
+  /** quote atoms left in the liquidator's fee token account (RECYCLE_KEEP_USD) */
+  recycleKeep: bigint;
+  /** smallest deposit worth a transaction: anyone can send dust to the token account (RECYCLE_MIN_USD) */
+  recycleMin: bigint;
+  /** ALARM floor of a takeover portfolio's FREE capital (TAKEOVER_MIN_USD) */
+  takeoverMin: bigint;
+  /** ALARM floor of the liquidator key's SOL, lamports (LIQ_SOL_MIN) */
+  solMin: bigint;
+  /** false = never plan a recycle (RECYCLE=off, or a tick that must not spend time on it): the alarms still count */
+  recycle: boolean;
+  /** TOPUP_FROM_FUNDER: fill the neediest portfolio up to `target` from the funder, leaving `funderKeep` in its token
+   *  account and never more than `room` (what is left of the per-24 h cap). null = off (the default) */
+  topup: { target: bigint; funderKeep: bigint; room: bigint } | null;
+}
+export interface CapitalInput {
+  /** the liquidator key (owner of the fee token account and of the takeover portfolios); null = unknown */
+  owner: string | null;
+  dex: string;
+  /** balance of the liquidator's fee token account; null = the account does not exist / was not read */
+  feeBalance: bigint | null;
+  /** lamports of the liquidator key; null = not read */
+  solLamports: bigint | null;
+  /** the configured takeover portfolios (keys) and those of them found on chain as Portfolio accounts */
+  configured: readonly string[];
+  portfolios: readonly PflState[];
+  /** balance of the funder's token account; null = not read (top-up off) or missing */
+  funderBalance: bigint | null;
+}
+export interface CapitalRow {
+  portfolio: string;
+  /** capital + totalLockedMm: what requirePortfolioIm compares with totalIm */
+  equity: bigint;
+  /** equity - totalIm (>= 0): the initial margin of the NEXT slice has to fit into this — what planTakeoverSlice sizes from */
+  free: bigint;
+  /** open legs (slices not unloaded yet) */
+  held: number;
+  /** a portfolio of this dex owned by the liquidator key (only such a one is funded or counted on) */
+  usable: boolean;
+}
+export interface CapitalAlarm { kind: "capital" | "sol" | "portfolio" | "funder"; portfolio?: string; detail: string }
+export interface CapitalPlan {
+  rows: CapitalRow[];
+  /** DepositCollateral from the liquidator's fee token account */
+  recycle: { portfolio: string; amount: bigint } | null;
+  /** DepositCollateral from the funder's token account (TOPUP_FROM_FUNDER only) */
+  topup: { portfolio: string; amount: bigint } | null;
+  alarms: CapitalAlarm[];
+}
+/** Free takeover capital: the room for the next slice's initial margin (equity - totalIm, floored at 0). Flat = capital. */
+export const takeoverFreeCapital = (p: Pick<PflState, "capital" | "totalLockedMm" | "totalIm">): bigint => max(0n, p.capital + p.totalLockedMm - p.totalIm);
+const usd6 = (x: bigint) => `$${x / 1_000_000n}.${(x % 1_000_000n).toString().padStart(6, "0")}`;
+export function planCapital(a: CapitalInput, pol: CapitalPolicy): CapitalPlan {
+  const alarms: CapitalAlarm[] = [];
+  if (a.solLamports !== null && a.solLamports < pol.solMin)
+    alarms.push({ kind: "sol", detail: `the liquidator key holds ${(Number(a.solLamports) / 1e9).toFixed(5)} SOL < ${(Number(pol.solMin) / 1e9).toFixed(5)} (LIQ_SOL_MIN): top it up or it stops being able to liquidate` });
+  const rows: CapitalRow[] = [];
+  for (const k of a.configured) {
+    const p = a.portfolios.find((x) => x.key === k);
+    if (!p) { alarms.push({ kind: "portfolio", portfolio: k, detail: `the configured takeover portfolio ${k} is not a Portfolio account of the program` }); continue; }
+    const usable = p.dex === a.dex && (a.owner === null || p.owner === a.owner);
+    rows.push({ portfolio: k, equity: p.capital + p.totalLockedMm, free: takeoverFreeCapital(p), held: p.legs.filter((l) => l.side !== SIDE.FLAT && l.rawBasis > 0n).length, usable });
+    if (!usable) alarms.push({ kind: "portfolio", portfolio: k, detail: `the configured takeover portfolio ${k} is ${p.dex !== a.dex ? "on another dex" : `owned by ${p.owner}, not by the liquidator key`}: it cannot take over and is not funded` });
+  }
+  // the neediest usable portfolio (least free capital; the first one configured on a tie) receives the money
+  const usable = rows.filter((r) => r.usable);
+  const needy = usable.reduce<CapitalRow | null>((b, r) => (b === null || r.free < b.free ? r : b), null);
+  let recycle: CapitalPlan["recycle"] = null, topup: CapitalPlan["topup"] = null;
+  if (needy && pol.recycle && a.owner !== null && a.feeBalance !== null) {
+    const amount = a.feeBalance - pol.recycleKeep;
+    if (amount > 0n && amount >= pol.recycleMin) recycle = { portfolio: needy.portfolio, amount };
+  }
+  const incoming = (r: CapitalRow) => (recycle && recycle.portfolio === r.portfolio ? recycle.amount : 0n);
+  if (needy && pol.topup && needy.free + incoming(needy) < pol.takeoverMin) {
+    const want = pol.topup.target - needy.free - incoming(needy);
+    const have = a.funderBalance === null ? 0n : max(0n, a.funderBalance - pol.topup.funderKeep);
+    const room = max(0n, pol.topup.room);
+    const amount = min(min(want, have), room);
+    if (amount > 0n && amount >= pol.recycleMin) topup = { portfolio: needy.portfolio, amount };
+    else alarms.push({ kind: "funder", portfolio: needy.portfolio, detail: `TOPUP_FROM_FUNDER cannot refill the takeover portfolio ${needy.portfolio}: ${want <= 0n ? `TOPUP_TARGET_USD ${usd6(pol.topup.target)} is not above its free capital`
+      : a.funderBalance === null ? "the funder's token account was not found"
+      : have <= room ? `the funder's token account holds ${usd6(a.funderBalance)} (FUNDER_KEEP_USD ${usd6(pol.topup.funderKeep)} stays there)`
+      : `the 24 h cap is used up (${usd6(room)} left of TOPUP_MAX_USD_PER_DAY)`}` });
+  }
+  // the alarm counts what this very plan deposits from the fee account (a fee waiting one tick for its recycle is not
+  // a shortage); a top-up is NOT counted: capital that had to be pulled from the funder is worth the operator's look
+  for (const r of usable) {
+    const after = r.free + incoming(r);
+    if (after >= pol.takeoverMin) continue;
+    const tp = topup && topup.portfolio === r.portfolio ? topup.amount : 0n;
+    alarms.push({ kind: "capital", portfolio: r.portfolio, detail: `takeover portfolio ${r.portfolio} has ${usd6(after)} of free capital (equity ${usd6(r.equity)} less the initial margin of ${r.held} held leg(s)${incoming(r) > 0n ? `, plus ${usd6(incoming(r))} of fees being recycled` : ""}) < TAKEOVER_MIN_USD ${usd6(pol.takeoverMin)}: ` +
+      `${r.held > 0 ? "it holds a slice (the unload frees its margin); beyond that, " : ""}${tp > 0n ? `TOPUP_FROM_FUNDER deposits ${usd6(tp)} from the funder` : "deposit USDC into it (DepositCollateral is open to anyone) — the slices it can take shrink with it and a victim's deficit outgrows them sooner"}` });
+  }
+  return { rows, recycle, topup, alarms };
+}
+
+/** TOPUP_MAX_USD_PER_DAY: what is left of the cap, given the top-ups sent ({ ms, amount }) in the 24 h before `nowMs`. */
+export function topupRoom(maxPerDay: bigint, sent: readonly { ms: number; amount: bigint }[], nowMs: number): bigint {
+  const used = sent.reduce((s, x) => (x.ms > nowMs - 86_400_000 && x.ms <= nowMs ? s + x.amount : s), 0n);
+  return max(0n, maxPerDay - used);
+}

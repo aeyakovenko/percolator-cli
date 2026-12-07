@@ -11,7 +11,8 @@
  *  replayed against devnet transactions). This file is config, discovery, simulate-then-send, budget, lock, health.
  *
  *  Usage:  npx tsx scripts/_lean-liquidator.ts [--dry | --live] [--once]        (default --dry: NOTHING is sent)
- *          npx tsx scripts/_lean-liquidator.ts --health    exit 0 ok / 1 degraded (low SOL, blocked or unserved at-risk legs)
+ *          npx tsx scripts/_lean-liquidator.ts --health    exit 0 ok / 1 degraded (low SOL, low takeover capital, blocked or
+ *                                                          unserved at-risk legs)
  *                                                          / 2 ticks failing (RPC) / 3 not reporting
  *  --once  one tick, then exit (exit code 0; 4 if a transaction it wanted to send failed).
  *
@@ -58,6 +59,30 @@
  *                                 the LP's equity per market, error 603) less this share; a fill the simulation still
  *                                 rejects with 602 / 603 is halved (up to 4 times) instead of being given up
  *    UNLOAD_MAX_FILLS=8           fills per portfolio leg per tick (one transaction each)   UNLOAD_CU_LIMIT=800000
+ *  THE KEEPER'S OWN CAPITAL (only with a takeover portfolio; round 4 has none and nothing below applies to it except
+ *  the SOL floor at its old MIN_SOL). Liquidate pays the liquidation fee (mode 0 and mode 1) to the liquidator's USDC
+ *  ATA, while every unload costs the takeover portfolio its slippage: on every tick that sent no liquidation and no
+ *  unload, the keeper puts the fees back and checks what it has left (src/lean/liquidator.ts planCapital):
+ *    RECYCLE=on|off               (default on) DepositCollateral of the fee ATA's balance into the takeover portfolio
+ *                                 (the one with the least free capital when there are per-side ones; only a portfolio
+ *                                 of this dex owned by the liquidator key). Also while a slice is held: the deposit
+ *                                 needs no leg refresh and adds to the held leg's margin.
+ *    RECYCLE_KEEP_USD=0           what stays in the fee ATA      RECYCLE_MIN_USD=0.05  smallest deposit worth a transaction
+ *    TAKEOVER_MIN_USD=30          ALARM (health degraded) while a takeover portfolio's FREE capital — equity (capital +
+ *                                 locked margin) less the initial margin of what it holds, i.e. what the next slice is
+ *                                 sized from — is below this. A slice that is unloaded in its own tick never shows; a
+ *                                 slice that is STUCK does (next to its HOLDING alarm). 0 = off
+ *    LIQ_SOL_MIN=0.05             ALARM (health degraded) while the liquidator key holds less SOL (MIN_SOL, when set,
+ *                                 is the default; without a takeover portfolio the default stays MIN_SOL's 0.02)
+ *    TOPUP_FROM_FUNDER=off|on     (default OFF) on: when free capital (after the recycle) is below TAKEOVER_MIN_USD,
+ *                                 DepositCollateral from the FUNDER's USDC ATA (FUNDER_KEYPAIR, default
+ *                                 ~/.config/solana/id.json — read only when this is on; it co-signs, the liquidator
+ *                                 key pays the fee) up to TOPUP_TARGET_USD=80, leaving FUNDER_KEEP_USD=0 there, at
+ *                                 most TOPUP_MAX_USD_PER_DAY=50 per 24 h (kept in BUDGET_DIR/topup-<id>.json across
+ *                                 restarts). The cap is the point: unload slippage is a loss somebody can provoke
+ *                                 again and again, and an uncapped top-up would pass it on to the funder. A top-up
+ *                                 that cannot be made is its own ALARM. Leave it off unless the funder's balance is
+ *                                 money you would put into the takeover portfolio anyway.
  *  ABI: the manifest's `abi` ("r4" default | "v2") is cross-checked against the on-chain Dex size. On v2 (S1(a)) mode 0
  *  only exists for BANKRUPT legs: a solvent under-margined leg can ONLY be taken over (no mode-0 fallback, no dust skip).
  *  Without a usable takeover portfolio such a leg is reported as ALARM and the health goes degraded.
@@ -97,7 +122,7 @@
  *                                 liquidation itself). A mode-0 liquidation whose bad debt would empty the buffer is
  *                                 still sent (anyone can send it; waiting only grows the bad debt) and logged as such.
  *                                 MAX_WINDDOWN_PER_TICK=8 instructions (one per transaction).
- *    MIN_SOL=0.02 (low-balance ALARM)  PRIORITY_MICROLAMPORTS=0  CU_LIMIT=400000  SOL_USD=71 (display / profitability)
+ *    MIN_SOL=0.02 (low-balance ALARM; see LIQ_SOL_MIN)  PRIORITY_MICROLAMPORTS=0  CU_LIMIT=400000  SOL_USD=71 (display / profitability)
  *    EXCLUDE_PORTFOLIOS=a,b       never touched
  *    STATS_MS=60000  LOCK_FILE  HEALTH_FILE */
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
@@ -108,12 +133,12 @@ import * as os from "os";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
-  maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, appendLegMarkets, clearDeadLeg, resolveMarket,
+  maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, depositCollateral, planCapital, topupRoom, appendLegMarkets, clearDeadLeg, resolveMarket,
   planWindDown, simWindDownCloseLeg, cloneMkt, clonePfl, planResolvedClaims, resolveRatio, claimResolved, parseMarket,
   decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
   planTakeoverSlice, planUnload, legClosableQty, unloadOwnQty, unloadFillsPerTick, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
-  type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName, type TakeoverSlicePlan,
+  type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName, type TakeoverSlicePlan, type CapitalRow,
 } from "../src/lean/index.js";
 import { sendTx, customCode } from "./_r4-eth-lib.js";
 
@@ -264,6 +289,20 @@ async function main() {
   const maxWindDown = envNum("MAX_WINDDOWN_PER_TICK", 8, 1, 64);
   const bufferMin = BigInt(Math.round(envNum("BUFFER_MIN_USD", 0, 0, 1e9) * 1e6));
   const minSol = envNum("MIN_SOL", 0.02, 0, 1_000);
+  // the keeper's own capital (src/lean/liquidator.ts planCapital). Without a takeover portfolio (round 4) only the SOL
+  // floor exists, at its old value.
+  const liqSolMin = envNum("LIQ_SOL_MIN", (process.env.MIN_SOL ?? "") !== "" || !liqPortfolios.length ? minSol : 0.05, 0, 1_000);
+  const recycleOn = onOff("RECYCLE", "on") && liqPortfolios.length > 0;
+  const recycleKeep = usdToAtoms(envNum("RECYCLE_KEEP_USD", 0, 0, 1e9)), recycleMin = usdToAtoms(envNum("RECYCLE_MIN_USD", 0.05, 0.000001, 1e9));
+  const takeoverMin = usdToAtoms(envNum("TAKEOVER_MIN_USD", 30, 0, 1e9));
+  const topupOn = onOff("TOPUP_FROM_FUNDER", "off") && liqPortfolios.length > 0;
+  const topupTarget = usdToAtoms(envNum("TOPUP_TARGET_USD", 80, 0, 1e9)), topupMaxDay = usdToAtoms(envNum("TOPUP_MAX_USD_PER_DAY", 50, 0, 1e9)), funderKeep = usdToAtoms(envNum("FUNDER_KEEP_USD", 0, 0, 1e9));
+  let funder: Keypair | null = null;
+  if (topupOn) {   // the funder key is read ONLY when the operator switched the top-up on
+    const fp = process.env.FUNDER_KEYPAIR ?? `${HOME}/.config/solana/id.json`;
+    if (!fs.existsSync(fp)) throw new Error(`TOPUP_FROM_FUNDER=on but FUNDER_KEYPAIR ${fp} does not exist`);
+    funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(fp, "utf8"))));
+  }
   const solUsd = envNum("SOL_USD", 71, 0.01, 1e6);
   const cuLimit = envNum("CU_LIMIT", 400_000, 50_000, 1_400_000);
   const prio = envNum("PRIORITY_MICROLAMPORTS", 0, 0, 10_000_000);
@@ -271,7 +310,8 @@ async function main() {
   const budgetLamports = Math.round(envNum("BUDGET_SOL_PER_DAY", 0.1, 0.000001, 1_000) * 1e9);
   const reserveFrac = envNum("LIQ_RESERVE_FRAC", 0.5, 0, 0.95);
   const hardCapMult = envNum("LIQ_HARD_CAP_MULT", 3, 1, 100);
-  const ledger = new SpendLedger({ dir: process.env.BUDGET_DIR ?? `${HOME}/.cache/lean-liquidator-budget/${P.toBase58()}`, id: `liquidator-${ident}`, memoryOnly: !live,
+  const budgetDir = process.env.BUDGET_DIR ?? `${HOME}/.cache/lean-liquidator-budget/${P.toBase58()}`;
+  const ledger = new SpendLedger({ dir: budgetDir, id: `liquidator-${ident}`, memoryOnly: !live,
     config: { budgetLamports, burstFrac: envNum("BUDGET_BURST_FRAC", 0.15, 0.01, 0.9) } });
 
   // ---- chain constants
@@ -283,7 +323,17 @@ async function main() {
   const mintInfo = await conn.getAccountInfo(dexState.quoteMint, "confirmed");
   if (!mintInfo) throw new Error(`quote mint ${dexState.quoteMint.toBase58()} not found`);
   const V: VaultAccounts = { dex, mint: dexState.quoteMint, vault: deriveDexVault(P, dex)[0], tokenProgram: mintInfo.owner };
-  const ata = payer ? getAssociatedTokenAddressSync(dexState.quoteMint, payer.publicKey, false, mintInfo.owner) : null;
+  // the liquidator key: the loaded keypair, else (a --dry without the key) the owner the manifest names — read-only use
+  const ownerPk = payer ? payer.publicKey : typeof mani.liquidator?.owner === "string" && mani.liquidator.owner ? new PublicKey(mani.liquidator.owner) : null;
+  const ata = ownerPk ? getAssociatedTokenAddressSync(dexState.quoteMint, ownerPk, false, mintInfo.owner) : null;
+  const funderAta = funder ? getAssociatedTokenAddressSync(dexState.quoteMint, funder.publicKey, false, mintInfo.owner) : null;
+  // read with every snapshot (same RPC call as the portfolios): fee token account, the key's SOL, the funder's token account
+  const capKeys: PublicKey[] = [];
+  const iAta = ata ? capKeys.push(ata) - 1 : -1, iOwner = ownerPk ? capKeys.push(ownerPk) - 1 : -1, iFunder = funderAta ? capKeys.push(funderAta) - 1 : -1;
+  // top-ups of the last 24 h (TOPUP_MAX_USD_PER_DAY survives a restart: cron restarts this process)
+  const topupFile = path.join(budgetDir, `topup-${ident}.json`);
+  let topups: { ms: number; amount: bigint }[] = [];
+  if (topupOn && live) try { topups = (JSON.parse(fs.readFileSync(topupFile, "utf8")) as { ms: number; amount: string }[]).map((x) => ({ ms: Number(x.ms), amount: BigInt(x.amount) })); } catch { /* none yet */ }
   const ataIx = payer && ata ? createAssociatedTokenAccountIdempotentInstruction(payer.publicKey, ata, payer.publicKey, dexState.quoteMint, mintInfo.owner) : null;
   let ataExists = ata ? (await conn.getAccountInfo(ata, "confirmed")) !== null : false;
 
@@ -298,6 +348,8 @@ async function main() {
   log(`manifest ${maniPath} | fee payer ${payer ? payer.publicKey.toBase58() : `(no key at ${keyPath}: plans are printed, not simulated)`} | fee ATA ${ata ? `${ata.toBase58()}${ataExists ? "" : " (missing)"}` : "-"} | lock ${lockFile} health ${healthFile}`);
   log(`policy: solvent=${policy.solventPolicy} dust<$${U(policy.dustNotional)} nearBankruptSteps=${policy.nearBankruptSteps} abi=${abiSpec.abi} mode=${liqPortfolios.length ? `1 (takeover into ${liqPortfolios.map((k) => k.toBase58()).join(" / ")}) for solvent legs, 0 for bankrupt` : abiSpec.caps.mode0NeedsShortfall ? "0 for BANKRUPT legs only — NO takeover portfolio: solvent under-margined legs CANNOT be liquidated on this ABI" : "0 (ADL close)"} ` +
     `refresh loss>=$${U(policy.refreshMinLoss)} firewall>=${policy.firewallBps ?? 0n} bps of posPnl+lockedMm repay loss>=$${U(policy.repayMinLoss)} repayCooldown=${policy.repayCooldownSlots} slots | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
+  if (liqPortfolios.length) log(`capital: liquidation fees ${recycleOn ? `are RECYCLED from the fee ATA into the takeover portfolio (above RECYCLE_KEEP_USD $${U(recycleKeep)}, from $${U(recycleMin)} on)` : "are NOT recycled (RECYCLE=off)"} | ALARM when a takeover portfolio's free capital < $${U(takeoverMin)} (TAKEOVER_MIN_USD) or the key's SOL < ${liqSolMin} (LIQ_SOL_MIN) | ` +
+    `top-up from the funder ${topupOn ? `ON: ${funder!.publicKey.toBase58()} (ATA ${funderAta!.toBase58()}) refills to $${U(topupTarget)}, at most $${U(topupMaxDay)} per 24 h ($${U(topupRoom(topupMaxDay, topups, Date.now()))} left), keeping $${U(funderKeep)} there` : "OFF (TOPUP_FROM_FUNDER)"}`);
   if (liqPortfolios.length) log(`takeover: slices ${sliceOn ? `ON (largest that fits, safety ${safetyBps} bps; ${whenStuck === "stop" ? "no further slice on a market while one is stuck" : "keeps taking while a slice is stuck"})` : "OFF (whole legs only)"} | unload ${unloadOn ? `ON through the OracleAmm of ${[...ammOf.keys()].map((k) => sym(k)).join("/")} (limit mark +- ${unloadSlippageBps} bps, <= ${unloadMaxFills} fills per leg per tick)` : "OFF (taken-over positions are kept)"}`);
   if (live && payer && ata && ataIx && !ataExists) {
     await assertCluster(conn, cluster);
@@ -320,7 +372,11 @@ async function main() {
     said.set(key, { line: sig, atMs: now }); log(line);
   };
   const stats = { ticks: 0, tickErrors: 0, consecutiveErrors: 0, portfolios: 0, legs: 0, atRisk: 0, skipped: 0, liquidations: 0, liqFailed: 0, refreshTxs: 0, refreshLegs: 0, refreshFailed: 0,
-    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0, slices: 0, unloadFills: 0, unloadQty: 0n, unloadFailed: 0, held: 0, unserved: 0 };
+    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0, slices: 0, unloadFills: 0, unloadQty: 0n, unloadFailed: 0, held: 0, unserved: 0, recycleTxs: 0, recycled: 0n, topupTxs: 0, toppedUp: 0n };
+  /** the last capital evaluation (doCapital): what the health file reports */
+  const capState: { alarms: string[]; rows: CapitalRow[]; feeBalance: bigint | null } = { alarms: [], rows: [], feeBalance: null };
+  /** no capital evaluation before this slot / time: the balances of a snapshot may predate a deposit that just landed */
+  let capHoldSlot = 0n, capHoldMs = 0;
   /** takeover portfolio:market -> why its last unload did not complete (cleared when the leg is gone) */
   const stuck = new Map<string, string>();
   /** equity (capital + locked margin) of each takeover portfolio when first seen: the cost of the takeovers shows here */
@@ -355,22 +411,27 @@ async function main() {
     if (known.size !== before) log(`discovery (${how}): ${known.size} portfolio(s) with a leg slot on ${targets.map((t) => t.symbol).join("/")}`);
   }
   async function getMany(keys: PublicKey[]) {
-    const out: ({ data: Buffer; owner: PublicKey } | null)[] = [];
+    const out: ({ data: Buffer; owner: PublicKey; lamports: number } | null)[] = [];
     for (let i = 0; i < keys.length; i += 100) {
       const part = await conn.getMultipleAccountsInfo(keys.slice(i, i + 100), "confirmed");
-      for (const a of part) out.push(a ? { data: Buffer.from(a.data), owner: a.owner } : null);
+      for (const a of part) out.push(a ? { data: Buffer.from(a.data), owner: a.owner, lamports: a.lamports } : null);
     }
     return out;
   }
   const isPfl = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === PORTFOLIO_SIZE && a.data.readUInt32LE(0) === MAGIC.PORTFOLIO;
   const isMkt = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === abiSpec.sizes.market && a.data.readUInt32LE(0) === MAGIC.MARKET;
 
-  interface Snapshot { slot: bigint; pfls: PflState[]; markets: Map<string, MktState>; liqPfls: PflState[] }
+  /** feeBalance / funderBalance: null = no such token account of the quote mint; solLamports: null = no liquidator key known */
+  interface Snapshot { slot: bigint; pfls: PflState[]; markets: Map<string, MktState>; liqPfls: PflState[]; feeBalance: bigint | null; solLamports: bigint | null; funderBalance: bigint | null }
+  /** amount of an SPL token account (Token and Token-2022 share the layout: mint 0..32, owner 32..64, amount u64 at 64) */
+  const tokenAmount = (a: { data: Buffer; owner: PublicKey } | null | undefined): bigint | null =>
+    a && a.owner.equals(mintInfo.owner) && a.data.length >= 72 && a.data.subarray(0, 32).equals(dexState.quoteMint.toBuffer()) ? a.data.readBigUInt64LE(64) : null;
   async function snapshot(): Promise<Snapshot> {
     if (Date.now() - lastDiscoverMs >= discoverMs) await discover();
     const slot = BigInt(await conn.getSlot("confirmed"));
     const keys = [...known.values()];
-    const accts = await getMany([...keys, ...liqPortfolios]);
+    const accts = await getMany([...keys, ...liqPortfolios, ...capKeys]);
+    const cap = (i: number) => (i < 0 ? null : accts[keys.length + liqPortfolios.length + i]);
     const pfls: PflState[] = [];
     keys.forEach((k, i) => { const a = accts[i]; if (isPfl(a)) { const p = portfolioState(k, a!.data); if (p.dex === dex.toBase58()) pfls.push(p); } });
     const liqPfls: PflState[] = [];
@@ -383,7 +444,7 @@ async function main() {
     const markets = new Map<string, MktState>();
     mlist.forEach((k, i) => { if (isMkt(maccts[i])) markets.set(k.toBase58(), marketState(k, maccts[i]!.data)); });
     for (const t of targets) if (!markets.has(t.key.toBase58())) throw new Error(`market ${t.symbol} ${t.key.toBase58()} is not a Market account of the program`);
-    return { slot, pfls, markets, liqPfls };
+    return { slot, pfls, markets, liqPfls, feeBalance: tokenAmount(cap(iAta)), solLamports: iOwner < 0 ? null : BigInt(cap(iOwner)?.lamports ?? 0), funderBalance: tokenAmount(cap(iFunder)) };
   }
 
   const header = (): TransactionInstruction[] => (prio > 0 ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: prio })] : []);
@@ -398,12 +459,12 @@ async function main() {
     return { err: c === null ? JSON.stringify(r.value.err) : `${c} ${leanErrorName(c)} ${JSON.stringify(r.value.err)}`, logs: r.value.logs ?? [] };
   }
   /** Send + confirm + measure. Returns the logs and the measured fee. Charges the ledger. */
-  async function send(kind: string, ixs: TransactionInstruction[], cu = cuLimit): Promise<{ sig: string; logs: string[]; fee: number; tokenDelta: (acct: PublicKey) => bigint | null }> {
+  async function send(kind: string, ixs: TransactionInstruction[], cu = cuLimit, signers: Keypair[] = []): Promise<{ sig: string; logs: string[]; fee: number; tokenDelta: (acct: PublicKey) => bigint | null }> {
     if (!payer) throw new Error("no fee payer key");
     await assertCluster(conn, cluster);                       // before EVERY signature
     const atMs = Date.now();
     let sig: string;
-    try { sig = await sendTx(conn, payer, ixs, [], cu + (txNonce = (txNonce + 1) % 1000)); }
+    try { sig = await sendTx(conn, payer, ixs, signers, cu + (txNonce = (txNonce + 1) % 1000)); }
     catch (e) {
       if (/transaction failed/.test(errText(e))) { ledger.charge(`${kind}-failed`, txCost, 1, atMs); stats.lamports += txCost; }   // it landed and paid the fee
       throw e;
@@ -807,6 +868,59 @@ async function main() {
     return sent;
   }
 
+  /** The keeper's own capital, on a tick that sent no liquidation and no unload (the balances are then at rest and the
+   *  slice loop is not held up): ALARMs (low free takeover capital, low SOL, an unusable takeover portfolio), the
+   *  liquidation fees back from the fee token account into the takeover portfolio, and — TOPUP_FROM_FUNDER only — a
+   *  refill from the funder. The plan is src/lean/liquidator.ts planCapital. */
+  async function doCapital(snap: Snapshot): Promise<void> {
+    if (snap.slot <= capHoldSlot || Date.now() < capHoldMs) return;
+    const plan = planCapital(
+      { owner: ownerPk ? ownerPk.toBase58() : null, dex: dex.toBase58(), feeBalance: snap.feeBalance, solLamports: live || liqPortfolios.length ? snap.solLamports : null,
+        configured: liqPortfolios.map((k) => k.toBase58()), portfolios: snap.liqPfls, funderBalance: snap.funderBalance },
+      { recycleKeep, recycleMin, takeoverMin, solMin: BigInt(Math.round(liqSolMin * 1e9)), recycle: recycleOn, topup: topupOn ? { target: topupTarget, funderKeep, room: topupRoom(topupMaxDay, topups, Date.now()) } : null });
+    capState.alarms = plan.alarms.map((x) => x.kind); capState.rows = plan.rows; capState.feeBalance = snap.feeBalance;
+    const title = { sol: "LOW SOL", capital: "LOW TAKEOVER CAPITAL", portfolio: "TAKEOVER PORTFOLIO UNUSABLE", funder: "TOP-UP IMPOSSIBLE" } as const;
+    for (const x of plan.alarms) sayOnce(`cap:${x.kind}:${x.portfolio ?? ""}`, `ALARM ${title[x.kind]}: ${x.detail}`, 300_000, x.detail.replace(/\d+/g, "#"));
+    const jobs: { kind: "recycle" | "topup"; portfolio: string; amount: bigint }[] = [];
+    if (plan.recycle) jobs.push({ kind: "recycle", ...plan.recycle });
+    if (plan.topup) jobs.push({ kind: "topup", ...plan.topup });
+    for (const j of jobs) {
+      if (stopping) break;
+      const src = j.kind === "recycle" ? ata : funderAta, srcBal = j.kind === "recycle" ? snap.feeBalance : snap.funderBalance, signer = j.kind === "recycle" ? payer : funder;
+      const row = plan.rows.find((r) => r.portfolio === j.portfolio)!, before = snap.liqPfls.find((p) => p.key === j.portfolio)!;
+      const what = j.kind === "recycle"
+        ? `RECYCLE $${U(j.amount)} of liquidation fees from the liquidator's token account ${src} (balance $${U(srcBal ?? 0n)}, RECYCLE_KEEP_USD $${U(recycleKeep)}) into takeover portfolio ${j.portfolio} (capital $${U(before.capital)}, free $${U(row.free)}, ${row.held} held leg(s))`
+        : `TOP UP takeover portfolio ${j.portfolio} (free capital $${U(row.free)} < TAKEOVER_MIN_USD $${U(takeoverMin)}) with $${U(j.amount)} from the funder's token account ${src} (balance $${U(srcBal ?? 0n)}; target $${U(topupTarget)}, $${U(topupRoom(topupMaxDay, topups, Date.now()))} left of today's cap)`;
+      if (isBlocked(j.kind)) { sayOnce(j.kind, `BLOCKED ${what}: backing off after ${backoff.get(j.kind)!.fails} failure(s): ${backoff.get(j.kind)!.why}`); continue; }
+      if (!payer || !signer || !src) { sayOnce(`${j.kind}:dry`, `DRY would ${what} (not simulated: no key)`, 60_000, `${j.amount}`); continue; }
+      const ixs = [...header(), depositCollateral(P, V, { portfolio: new PublicKey(j.portfolio), depositor: signer.publicKey, sourceToken: src, amount: j.amount })];
+      const sim = await simulate(ixs);
+      if (sim.err) { fail(j.kind, sim.err.slice(0, 120)); stats.wantedFailed++; log(`FAILED (simulation) ${what}: ${sim.err.slice(0, 200)} | ${sim.logs.slice(-3).join(" | ").slice(0, 300)}`); continue; }
+      if (!live) { sayOnce(`${j.kind}:dry`, `DRY would ${what} (simulation OK)`, 60_000, `${j.amount}`); continue; }
+      try {
+        const r = await send(j.kind, ixs, cuLimit, j.kind === "topup" ? [funder!] : []);
+        backoff.delete(j.kind);
+        if (j.kind === "recycle") { stats.recycleTxs++; stats.recycled += j.amount; }
+        else {
+          stats.topupTxs++; stats.toppedUp += j.amount;
+          topups = [...topups.filter((x) => x.ms > Date.now() - 86_400_000), { ms: Date.now(), amount: j.amount }];
+          try { fs.mkdirSync(budgetDir, { recursive: true }); fs.writeFileSync(topupFile, JSON.stringify(topups.map((x) => ({ ms: x.ms, amount: x.amount.toString() })))); }
+          catch (err) { log(`WARNING could not write ${topupFile} (${errText(err).slice(0, 100)}): the 24 h top-up cap is in memory only`); }
+        }
+        // read back what the deposit did (the transaction's own token delta, the portfolio and the token account as they are now)
+        let after = "";
+        try {
+          const [pa, ta] = await getMany([new PublicKey(j.portfolio), src]);
+          const p2 = isPfl(pa) ? portfolioState(j.portfolio, pa!.data) : null, t2 = tokenAmount(ta);
+          after = ` | token account $${U(srcBal ?? 0n)} -> $${t2 === null ? "?" : U(t2)}, takeover portfolio capital $${U(before.capital)} -> $${p2 ? U(p2.capital) : "?"} (equity $${U(before.capital + before.totalLockedMm)} -> $${p2 ? U(p2.capital + p2.totalLockedMm) : "?"})`;
+        } catch { /* the deposit landed; only the read-back is lost */ }
+        const td = r.tokenDelta(src);
+        log(`${j.kind === "recycle" ? "RECYCLED" : "TOPPED UP"}: ${what} | on-chain token delta ${td === null ? "?" : `${td < 0n ? "-" : ""}$${U(td < 0n ? -td : td)}`}${after} | tx fee ${r.fee} lamports | ${r.sig}`);
+        capHoldSlot = BigInt(await conn.getSlot("confirmed").catch(() => Number(snap.slot))); capHoldMs = Date.now() + 1_500;
+      } catch (err) { fail(j.kind, errText(err).slice(0, 120)); stats.wantedFailed++; log(`FAILED ${what}: ${errText(err).slice(0, 300)}`); }
+    }
+  }
+
   function writeHealth(code: number, extra: Record<string, unknown>) {
     try {
       const tmp = `${healthFile}.${process.pid}.tmp`;
@@ -817,7 +931,7 @@ async function main() {
   function statsLine(): string {
     const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
     return `stats: ${stats.ticks} ticks (${stats.tickErrors} failed) | portfolios scanned ${stats.portfolios} (${stats.legs} open legs) | at-risk ${stats.atRisk} (skipped by policy ${stats.skipped}, blocked ${blocked}) | ` +
-      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | slices ${stats.slices} (at-risk legs out of reach right now: ${stats.unserved}), unload fills ${stats.unloadFills} (${stats.unloadQty} units, ${stats.unloadFailed} failed), held legs ${stats.held} | wind-down txs ${stats.windDown} | fees earned $${U(stats.feesEarned)} | ` +
+      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | slices ${stats.slices} (at-risk legs out of reach right now: ${stats.unserved}), unload fills ${stats.unloadFills} (${stats.unloadQty} units, ${stats.unloadFailed} failed), held legs ${stats.held}${liqPortfolios.length ? ` | takeover capital ${capState.rows.map((r) => `${short(r.portfolio)} free $${U(r.free)} of equity $${U(r.equity)}`).join(", ") || "?"}, fee ATA $${capState.feeBalance === null ? "?" : U(capState.feeBalance)}, recycled $${U(stats.recycled)} in ${stats.recycleTxs} txs${topupOn ? `, topped up $${U(stats.toppedUp)} in ${stats.topupTxs} txs` : ""}` : ""} | wind-down txs ${stats.windDown} | fees earned $${U(stats.feesEarned)} | ` +
       `SOL spent ${(stats.lamports / 1e9).toFixed(6)}${lastBalance === null ? "" : ` (balance ${(lastBalance / 1e9).toFixed(5)})`} | deferred by budget ${stats.deferredBudget} | ${ledger.line(solUsd)}`;
   }
 
@@ -845,10 +959,11 @@ async function main() {
     tookOver = false;
     // a "stuck" mark must not outlive its leg (it may have left some other way: taken over by somebody, closed by hand)
     for (const k of [...stuck.keys()]) { const [pk, mk] = k.split(":"); const lp = snap.liqPfls.find((p) => p.key === pk); if (!lp || !lp.legs.some((l) => l.market === mk && l.side !== SIDE.FLAT && l.rawBasis > 0n)) stuck.delete(k); }
-    let todo = plan.liquidations.slice();
+    let todo = plan.liquidations.slice(), liqLanded = false, unloadSent = false;
     while (todo.length && !stopping) {
       const x = todo.shift()!;
       const landed = await doLiquidation(x, snap);
+      if (landed !== null) liqLanded = true;
       // v2 only: the r4 keeper keeps planning its tick on one snapshot, as it always has (its sends are simulated first)
       if (landed === 0 && todo.length && abiSpec.abi === "v2") todo = await replanRest(todo, x.eval.market, snap);
     }
@@ -857,8 +972,12 @@ async function main() {
     if (!stopping && (tookOver || snap.liqPfls.some((p) => p.legs.some((l) => l.side !== SIDE.FLAT)))) {
       let s2 = snap;
       if (tookOver) { await sleep(1200); s2 = await snapshot(); }
-      await doUnload(s2);
+      unloadSent = await doUnload(s2);
     } else for (const p of snap.liqPfls) if (!liqEquity0.has(p.key)) liqEquity0.set(p.key, p.capital + p.totalLockedMm);
+    if (snap.solLamports !== null) lastBalance = Number(snap.solLamports);
+    // fees back into the takeover portfolio + the capital alarms — on a tick that moved nothing (a landed slice is
+    // recycled by the NEXT quiet tick; a victim that stays unserved does not hold this back: nothing landed)
+    if (!stopping && !liqLanded && !unloadSent) await doCapital(snap);
     if (!stopping) await doWindDown(snap);
   }
 
@@ -875,13 +994,14 @@ async function main() {
       }
       const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
       if (payer && (Date.now() - lastStatsMs >= statsMs || once || lastBalance === null)) lastBalance = await conn.getBalance(payer.publicKey, "confirmed").catch(() => lastBalance);
-      const low = live && lastBalance !== null && lastBalance < minSol * 1e9;
-      const code = stats.consecutiveErrors >= 3 ? 2 : low || blocked > 0 || stats.unserved > 0 || stats.deferredBudget > 0 && stats.atRisk > 0 ? 1 : 0;
+      const code = stats.consecutiveErrors >= 3 ? 2 : capState.alarms.length > 0 || blocked > 0 || stats.unserved > 0 || stats.deferredBudget > 0 && stats.atRisk > 0 ? 1 : 0;
       writeHealth(code, { ticks: stats.ticks, portfolios: stats.portfolios, legs: stats.legs, atRisk: stats.atRisk, blocked, liquidations: stats.liquidations, refreshLegs: stats.refreshLegs,
-        feesEarned: stats.feesEarned.toString(), lamportsSpent: stats.lamports, balanceLamports: lastBalance, consecutiveErrors: stats.consecutiveErrors });
+        feesEarned: stats.feesEarned.toString(), lamportsSpent: stats.lamports, balanceLamports: lastBalance, consecutiveErrors: stats.consecutiveErrors,
+        // the keeper's own capital (quote atoms as strings): `alarms` non-empty = degraded (sol / capital / portfolio / funder)
+        capital: { alarms: capState.alarms, solMinLamports: Math.round(liqSolMin * 1e9), feeToken: capState.feeBalance === null ? null : capState.feeBalance.toString(), takeoverMin: takeoverMin.toString(),
+          takeover: capState.rows.map((r) => ({ portfolio: r.portfolio, equity: r.equity.toString(), free: r.free.toString(), held: r.held, usable: r.usable })), recycled: stats.recycled.toString(), toppedUp: stats.toppedUp.toString() } });
       if (Date.now() - lastStatsMs >= statsMs || once) {
         lastStatsMs = Date.now();
-        if (low) log(`ALARM LOW SOL: the liquidator ${payer!.publicKey.toBase58()} holds ${(lastBalance! / 1e9).toFixed(5)} SOL < ${minSol}: top it up or it stops being able to liquidate`);
         log(statsLine());
       }
       if (once || stopping) break;
