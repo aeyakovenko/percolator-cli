@@ -55,8 +55,15 @@ export const DEFAULT_MAX_PUSHES_PER_HOUR = 120;
 /** Thresholds are compared in 1/100 bps so fractional bps configs are exact. */
 const E2 = 100n;
 
+/** FEED-AGE trigger (Pyth-fed OracleAmm): post a fresh Pyth update once the on-chain price account is this old (seconds),
+ *  whatever the mark gap. The OracleAmm rejects every fill (300) while the account is older than its ctx's maxFeedAge. */
+export const DEFAULT_FEED_MAX_AGE_S = 30;
+/** ... and start that push this many seconds EARLIER: a posted update is already ~1-2 s old when it is published and a
+ *  post takes two transactions to land, so a push started at the limit would let the account overshoot it. */
+export const DEFAULT_FEED_AGE_LEAD_S = 10;
+
 export type PushReason =
-  | "gap" | "gap-urgent" | "catch-up" | "liveness" | "liveness-hold";
+  | "gap" | "gap-urgent" | "catch-up" | "liveness" | "liveness-hold" | "feed-age";
 export type SkipReason =
   | "bad-mark" | "same-slot" | "no-spot" | "within-threshold" | "min-interval" | "brake" | "wait-dt" | "no-ramp-free-step";
 
@@ -141,6 +148,33 @@ export function rampFreeStep(maxAllowed: bigint): bigint {
 export function gapBpsOf(a: bigint, b: bigint, base: bigint): number {
   if (base <= 0n) return NaN;
   return Number((abs(a - b) * 1_000_000n) / base) / 100;
+}
+
+export interface FeedAgeState {
+  /** publish time of the on-chain price account (unix seconds); null = the account does not exist / cannot be parsed */
+  publishTimeS: bigint | number | null;
+  nowMs: number;
+  /** keep the account younger than this (seconds); <= 0 turns the trigger off */
+  maxAgeS: number;
+  /** start the push this many seconds before maxAgeS (default DEFAULT_FEED_AGE_LEAD_S; capped at maxAgeS - 1) */
+  leadS?: number;
+  /** the hard budget is used up: no age push (the caller raises the ALARM) */
+  budgetStop?: boolean;
+}
+export interface FeedAgeDecision { due: boolean; reason: "off" | "fresh" | "due" | "budget" | "no-account"; ageS: number; triggerAtS: number }
+/**
+ * FEED-AGE trigger — pure. Independent of the move threshold, the minimum interval and the hourly brake (it is a
+ * liveness write of the AMM's price account, like the mark's heartbeat); the only thing that stops it is the hard spend
+ * budget. A missing / unparsable account is due at once (the first post creates it).
+ */
+export function feedAgeDue(s: FeedAgeState): FeedAgeDecision {
+  if (!(s.maxAgeS > 0)) return { due: false, reason: "off", ageS: NaN, triggerAtS: NaN };
+  const lead = Math.min(Math.max(0, s.leadS ?? DEFAULT_FEED_AGE_LEAD_S), Math.max(0, s.maxAgeS - 1));
+  const triggerAtS = s.maxAgeS - lead;
+  if (s.publishTimeS === null) return { due: !s.budgetStop, reason: s.budgetStop ? "budget" : "no-account", ageS: Infinity, triggerAtS };
+  const ageS = s.nowMs / 1000 - Number(s.publishTimeS);
+  if (ageS < triggerAtS) return { due: false, reason: "fresh", ageS, triggerAtS };
+  return s.budgetStop ? { due: false, reason: "budget", ageS, triggerAtS } : { due: true, reason: "due", ageS, triggerAtS };
 }
 
 export function decidePush(s: TriggerState): Decision {

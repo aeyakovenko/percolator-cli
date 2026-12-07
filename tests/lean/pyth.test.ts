@@ -498,3 +498,90 @@ test("PythAdapterPusher (live, mocked RPC): a pre-funded scratch address is take
   }
   assert.equal(p.stats.failures, 0);
 });
+
+test("QuoteKeeper feed-age trigger: a flat market still posts once the price account is FEED_MAX_AGE_S - lead old; budget hard stop; off by default", async () => {
+  const oracle = Keypair.generate(), pda = Keypair.generate().publicKey;
+  const T0 = 1_800_000_000_000;
+  const w = { slot: 10_000, now: T0, mark: 60_000_000_000n, lastOracleSlot: 9_990n, oracleAuth: pda, px: 60_000 as number | null, pub: BigInt(T0 / 1000) as bigint | null, hardStop: false, exhausted: false };
+  const lines: string[] = [], calls: { forcePost: boolean }[] = [];
+  const conn = { getAccountInfoAndContext: async () => ({ context: { slot: w.slot }, value: { data: fakeMarket(w) } }) } as unknown as Connection;
+  const src: SpotSource = { name: "pyth", read: async (now) => (w.px === null ? null : { price: w.px, tsMs: now, fetchedMs: now }) };
+  const mk = (config: Record<string, unknown>, withAge = true) => new QuoteKeeper({ conn, programId: PublicKey.default, market: PublicKey.default, oracle, funder: null, sources: [src], now: () => w.now, log: (l) => lines.push(l),
+    governor: () => ({ multiplier: 1, exhausted: w.exhausted, hardStop: w.hardStop }),
+    adapter: { authority: pda, push: async (a) => {
+      calls.push({ forcePost: !!a.forcePost });
+      const feedPrice = BigInt(Math.round(w.px! * 1e6));
+      const s = adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty: false });
+      if (a.forcePost) w.pub = BigInt(Math.floor(w.now / 1000));           // a forced post refreshes the account
+      return { sig: null, slot: null, price: s.price, capped: s.price !== feedPrice, posted: !!a.forcePost, txs: 0 };
+    }, ...(withAge ? { feedPublishTime: async () => w.pub } : {}) },
+    config: { live: false, minIntervalMs: 600_000, thresholdBps: 20, maxPushesPerHour: 1, guard: { singleSourceMaxGapBps: 1_500 }, ...config } });
+  const k = mk({ feedMaxAgeS: 30, feedAgeLeadS: 10 });
+  const step = async (sec: number, kk = k) => { w.slot += Math.round(sec * 2.5); w.now += sec * 1000; return kk.tick(); };
+  // flat market, account 5 s .. 19 s old: nothing
+  for (const s of [5, 5, 5, 4]) { const r = await step(s); assert.equal(r.kind, "skip"); assert.equal(r.reason, "within-threshold"); }
+  assert.equal(calls.length, 0);
+  // 20 s: the age push — a FORCED post although the price has not moved and the gap is 0
+  let r = await step(1);
+  assert.deepEqual([r.kind, r.reason, calls.length, calls[0].forcePost], ["push", "feed-age", 1, true]);
+  assert.ok(lines.some((l) => /reason feed-age/.test(l)) && lines.some((l) => /via adapter: posted Pyth update \+ crank/.test(l)));
+  // it repeats every 20 s and is neither counted by the hourly brake (1 / h here) nor held by the minimum interval (10 min)
+  for (let i = 0; i < 5; i++) { for (const s of [10, 9]) assert.equal((await step(s)).kind, "skip"); r = await step(1); assert.equal(r.reason, "feed-age"); }
+  assert.equal(calls.length, 6); assert.equal(k.stats.byReason["feed-age"], 6);
+  assert.ok((k.stats.maxFeedAgeS ?? 0) >= 20 && (k.stats.maxFeedAgeS ?? 0) < 30, `max age ${k.stats.maxFeedAgeS}`);
+  // a gap push that is going out anyway becomes a posting one when the account is due
+  w.px = 60_250; await step(21);
+  assert.deepEqual([calls.length, calls[6].forcePost], [7, true]);
+  w.px = 60_000; w.mark = 60_000_000_000n; w.lastOracleSlot = BigInt(w.slot);
+  // move budget exhausted: the age push still goes out (it is reserved like liveness) ...
+  w.exhausted = true; w.pub = BigInt(Math.floor(w.now / 1000));
+  await step(19); r = await step(2);
+  assert.equal(r.reason, "feed-age"); assert.equal(calls.length, 8);
+  // ... the EMPTY bucket stops it, with one ALARM; it resumes when the budget is back
+  w.hardStop = true;
+  await step(25); await step(25);
+  assert.equal(calls.length, 8);
+  assert.equal(lines.filter((l) => /ALARM BUDGET: the Pyth price account is \d+s old \(limit 30s\) but the spend budget is used up: NOT posting/.test(l)).length, 1);
+  w.hardStop = false; w.exhausted = false;
+  r = await step(1);
+  assert.equal(r.reason, "feed-age"); assert.ok(lines.some((l) => /feed-age pushes resume/.test(l)));
+  // no trusted spot: no push of any kind (the pusher would refuse anyway)
+  w.px = null; const n0 = calls.length;
+  await step(40); assert.equal(calls.length, n0);
+  w.px = 60_000;
+  // default config (feedMaxAgeS 0) and a hook without a price account: the trigger is off
+  const n1 = calls.length;
+  const off = mk({}); w.pub = BigInt(Math.floor(w.now / 1000)) - 500n;
+  assert.equal((await step(5, off)).kind, "skip");
+  const noAcct = mk({ feedMaxAgeS: 30 }, false);
+  assert.equal((await step(5, noAcct)).kind, "skip");
+  assert.equal(calls.length, n1);
+});
+
+test("PythAdapterPusher forcePost: posts although the on-chain price is within reuseBps; never when Hermes has nothing newer; feedPublishTime", async () => {
+  const upd = parsePythAccumulatorUpdate(BIN);
+  const btcU = upd.updates.find((u) => u.feedId.toString("hex") === BTC)!;
+  const adapter = Keypair.generate().publicKey, cfgKey = Keypair.generate().publicKey, market = Keypair.generate().publicKey, perc = Keypair.generate().publicKey;
+  const nowMs = Number(btcU.publishTime) * 1000 + 2_000;
+  const w = { feed: null as Buffer | null };
+  const conn = {
+    getAccountInfo: async (k: PublicKey) => (k.equals(cfgKey) ? { owner: adapter, data: fakeCfg(adapter, cfgKey, market, perc) } : w.feed ? { data: w.feed, owner: PYTH_RECEIVER_PROGRAM_ID } : null),
+    getMultipleAccountsInfo: async () => [w.feed ? { data: w.feed, owner: PYTH_RECEIVER_PROGRAM_ID } : null],
+  } as unknown as Connection;
+  const reading = { update: upd, feed: btcU, priceE6: btcU.priceE6!, confE6: btcU.confE6!, fetchedMs: nowMs, check: { ok: true, reason: "", maxDevBps: 1, used: ["coinbase"] } };
+  const p = new PythAdapterPusher({ conn, payer: null, adapterProgram: adapter, adapterCfg: cfgKey, percolator: perc, market, feedId: BTC, source: { latest: () => reading }, now: () => nowMs });
+  await p.init();
+  assert.equal(await p.feedPublishTime(), null);
+  const { parseMarket } = await import("../../src/lean/parsers.js");
+  const m = parseMarket(fakeMarket({ mark: btcU.priceE6!, lastOracleSlot: 100n, oracleAuth: p.authority }));
+  // on-chain: the SAME price, published 25 s earlier (still usable by the adapter): a normal push is crank-only ...
+  const onchain = Buffer.from(FULL); onchain.writeBigInt64LE(btcU.price, 73); onchain.writeBigUInt64LE(btcU.conf, 81); onchain.writeBigInt64LE(btcU.publishTime - 25n, 93); onchain.writeBigUInt64LE(150n, 125);
+  w.feed = onchain;
+  assert.equal(await p.feedPublishTime(), btcU.publishTime - 25n);
+  assert.equal((await p.push({ m, slot: 200n, dry: true })).posted, false);
+  // ... the feed-age push posts
+  assert.equal((await p.push({ m, slot: 200n, dry: true, forcePost: true })).posted, true);
+  // the account already holds this very update: nothing newer to post, even when forced
+  const same = Buffer.from(onchain); same.writeBigInt64LE(btcU.publishTime, 93); w.feed = same;
+  assert.equal((await p.push({ m, slot: 200n, dry: true, forcePost: true })).posted, false);
+});

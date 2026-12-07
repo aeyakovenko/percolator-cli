@@ -566,3 +566,26 @@ test("REPLAY: ~25 h of real BTC 1-min closes; pushes/day match the measured tabl
     }
   }
 });
+
+// ---------------------------------------------------------------- FEED-AGE trigger (Pyth price account of a Pyth-fed OracleAmm)
+import { feedAgeDue, DEFAULT_FEED_MAX_AGE_S, DEFAULT_FEED_AGE_LEAD_S } from "../../src/lean/quote-trigger.js";
+test("feed-age trigger: due from maxAge - lead on, whatever the gap; off at 0; stopped only by the hard budget", () => {
+  const T = 1_800_000_000;
+  const at = (ageS: number, o: Partial<Parameters<typeof feedAgeDue>[0]> = {}) => feedAgeDue({ publishTimeS: BigInt(T), nowMs: (T + ageS) * 1000, maxAgeS: 30, ...o });
+  assert.equal(DEFAULT_FEED_MAX_AGE_S, 30); assert.equal(DEFAULT_FEED_AGE_LEAD_S, 10);
+  assert.deepEqual([at(19.9).due, at(19.9).reason, at(19.9).triggerAtS], [false, "fresh", 20]);
+  assert.deepEqual([at(20).due, at(20).reason], [true, "due"]);
+  assert.equal(at(31).due, true); assert.equal(at(31).ageS, 31);
+  // lead: explicit, and never past maxAge - 1
+  assert.equal(at(24.9, { leadS: 5 }).due, false); assert.equal(at(25, { leadS: 5 }).due, true);
+  assert.equal(at(0.9, { leadS: 500 }).due, false); assert.equal(at(1, { leadS: 500 }).due, true);
+  // off
+  assert.deepEqual([at(1e6, { maxAgeS: 0 }).due, at(1e6, { maxAgeS: 0 }).reason], [false, "off"]);
+  // no account yet: due at once (the first post creates it)
+  assert.deepEqual([at(0, { publishTimeS: null }).due, at(0, { publishTimeS: null }).reason], [true, "no-account"]);
+  // the hard budget is the only brake
+  assert.deepEqual([at(45, { budgetStop: true }).due, at(45, { budgetStop: true }).reason], [false, "budget"]);
+  assert.deepEqual([at(5, { budgetStop: true }).due, at(5, { budgetStop: true }).reason], [false, "fresh"]);
+  // a publish time in the future (cluster clock ahead of ours) is simply fresh
+  assert.equal(at(-3).due, false);
+});

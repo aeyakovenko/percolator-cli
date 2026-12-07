@@ -40,6 +40,12 @@
  *          key (before the rotation / after a rollback) the same Pyth-sourced price is pushed with UpdateOracle: the keeper
  *          follows the rotation without a restart. The AMM Custom feed writes continue either way (signed by ORACLE_KEYPAIR).
  *          PYTH_REUSE_BPS=2 PYTH_MAX_UPDATE_AGE_MS=8000 HERMES_URL
+ *          FEED_MAX_AGE_S=30 FEED_AGE_LEAD_S=10: the FEED-AGE trigger. The Pyth price-feed account is also what a Pyth-fed
+ *          OracleAmm reads, and the matcher rejects every fill (300) once it is older than the ctx's maxFeedAge. In a flat
+ *          market no gap push posts, so the keeper posts (forced post + crank, 2 transactions) as soon as the account is
+ *          FEED_MAX_AGE_S - FEED_AGE_LEAD_S seconds old — regardless of THRESHOLD_BPS, MIN_INTERVAL_MS and the hourly
+ *          brake. With the budget governor these posts are reserved like the liveness pushes and are sent while the move
+ *          pushes are already off; they stop (ALARM) only when the bucket is EMPTY. FEED_MAX_AGE_S=0 turns it off.
  *  FEED_STREAM=1 (needs ORACLE_SOURCE=pyth): the AMM feed's FAST PATH. The price comes from the Hermes STREAM
  *          (src/lean/pyth-stream.ts, ~1 update/s, sub-second) instead of the REST poll, and every streamed price that passes
  *          the cross-check (|pyth - Coinbase/Kraken| <= FEED_DISAGREE_BPS, default = PYTH_DISAGREE_BPS; exchange readings at
@@ -72,7 +78,7 @@ import * as os from "os";
 import * as path from "path";
 import {
   QuoteKeeper, FeedWriter, DEFAULT_FEED_MOVE_BPS, DEFAULT_FEED_HEARTBEAT_FRACTION, DEFAULT_FEED_MAX_MOVES_PER_HOUR, maskSecrets, clampFeedToMark, coinbaseSource, krakenSource, backoffSource, assertDevnet, customFeedWrite, spotSanityBand, SPOT_PAIRS,
-  DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, type SpotSource,
+  DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, DEFAULT_FEED_MAX_AGE_S, DEFAULT_FEED_AGE_LEAD_S, type SpotSource,
   pythCheckedSource, PythAdapterPusher, DEFAULT_PYTH_DISAGREE_BPS, DEFAULT_PYTH_SHARD_ID, type PythCheckedSource,
   HermesStream, streamOrRestLatest, pythCrossCheck, SpendLedger, FeeSettler, DEFAULT_BUDGET_CONFIG, flatMarketWritesPerDay, LAMPORTS_PER_SIGNATURE, parseMarket,
   type TickSource, type PythTick, type SourceReading, parsePortfolio, openLegs, oracleAmmRevIsE3,
@@ -191,6 +197,8 @@ async function main() {
     statsMs: envNum("STATS_MS", DEFAULT_KEEPER_CONFIG.statsMs, 1_000, 86_400_000),
     confirmTimeoutMs: envNum("CONFIRM_TIMEOUT_MS", DEFAULT_KEEPER_CONFIG.confirmTimeoutMs, 1_000, 60_000),
     rpcTimeoutMs: envNum("RPC_TIMEOUT_MS", DEFAULT_KEEPER_CONFIG.rpcTimeoutMs, 500, 30_000),
+    feedMaxAgeS: envNum("FEED_MAX_AGE_S", DEFAULT_FEED_MAX_AGE_S, 0, 300),
+    feedAgeLeadS: envNum("FEED_AGE_LEAD_S", DEFAULT_FEED_AGE_LEAD_S, 0, 120),
     guard: {
       agreeBps: envNum("AGREE_BPS", DEFAULT_SPOT_GUARD.agreeBps, 1, 1_000),
       singleSourceMaxGapBps: envNum("SINGLE_SOURCE_MAX_GAP_BPS", DEFAULT_SPOT_GUARD.singleSourceMaxGapBps, 0, 1_000),
@@ -209,7 +217,8 @@ async function main() {
       config: { budgetLamports: Math.round(envNum("BUDGET_SOL_PER_DAY", 0.14, 0.0001, 1_000) * 1e9), burstFrac: envNum("BUDGET_BURST_FRAC", DEFAULT_BUDGET_CONFIG.burstFrac, 0.01, 0.9), maxMult: envNum("BUDGET_MAX_MULT", DEFAULT_BUDGET_CONFIG.maxMult, 1, 100) } });
     if (live) settler = new FeeSettler({ conn, ledger });
   }
-  const governor = ledger ? () => { const b = ledger!.snapshot(); return { multiplier: b.multiplier, exhausted: b.exhausted }; } : undefined;
+  // hardStop = the bucket is EMPTY (the 24 h budget itself is used up, not just the move share): the feed-age pushes stop too
+  const governor = ledger ? () => { const b = ledger!.snapshot(); return { multiplier: b.multiplier, exhausted: b.exhausted, hardStop: b.tokens <= 0 }; } : undefined;
   /** charge one SENT transaction (estimate now, measured fee once it is confirmed) */
   const spent = (kind: string, sig: string, signatures: number, atMs: number) => {
     if (!ledger) return;
@@ -233,6 +242,7 @@ async function main() {
       onTx: (t) => spent("mark-pyth", t.sig, t.signatures, t.atMs) });
     const ac = await pusher.init();
     if (pythEntry.oracleAuthPda && pythEntry.oracleAuthPda !== pusher.authority.toBase58()) throw new Error(`manifest pythOracle.markets.${symbol}.oracleAuthPda ${pythEntry.oracleAuthPda} != derived ${pusher.authority.toBase58()}`);
+    log(cfg.feedMaxAgeS > 0 ? `FEED-AGE trigger ON: a Pyth update is posted once the price account is ${Math.max(1, cfg.feedMaxAgeS - cfg.feedAgeLeadS)}s old (FEED_MAX_AGE_S ${cfg.feedMaxAgeS} - FEED_AGE_LEAD_S ${cfg.feedAgeLeadS}), whatever the mark gap; stopped only by an EMPTY spend budget` : "FEED-AGE trigger OFF (FEED_MAX_AGE_S=0): in a flat market the price account ages until the next gap push");
     log(`ORACLE_SOURCE=pyth: feed ${String(pythEntry.feedId).slice(0, 12)}… price-feed account ${pusher.feedAccount.toBase58()} adapter cfg ${pythEntry.adapterCfg} (maxFeedAge ${ac.maxFeedAge}s, maxConf ${ac.maxConfBps} bps) PDA ${pusher.authority.toBase58()}`);
     // the cross-check against the exchanges happens INSIDE the pyth source, so the guard's single-source gap rule is lifted
     cfg.guard.singleSourceMaxGapBps = cfg.guard.maxMarkGapBps;
@@ -357,8 +367,10 @@ async function main() {
     // Pyth-only mode (no Custom AMM feed): reserve the liveness pushes before any move push, as the feed path does
     let liveness = 0;
     try { const mk = parseMarket(Buffer.from((await conn.getAccountInfo(market, "confirmed"))!.data)); liveness = (86_400_000 / (Math.max(1, Number(mk.maxStaleness) * cfg.heartbeatFraction) * 400)) * 3 * LAMPORTS_PER_SIGNATURE; } catch { /* no reserve if the market cannot be read */ }
-    ledger.setMandatory(Math.round(liveness));
-    log(`budget governor ON (Pyth-only, no Custom feed): ${ledger.line(solUsd)}; mandatory (liveness pushes) ${(liveness / 1e9).toFixed(5)} SOL/day for this keeper`);
+    // FEED-AGE posts of a flat market are reserved too (one post = 2 transactions, 1 signature each when the payer is the only signer)
+    const agePerDay = usePyth && cfg.feedMaxAgeS > 0 ? (86_400 / Math.max(1, cfg.feedMaxAgeS - cfg.feedAgeLeadS)) * 2 * (LAMPORTS_PER_SIGNATURE + Math.ceil(envNum("PRIORITY_MICROLAMPORTS", 0, 0, 2_000_000) * 0.2)) : 0;
+    ledger.setMandatory(Math.round(liveness + agePerDay));
+    log(`budget governor ON (Pyth-only, no Custom feed): ${ledger.line(solUsd)}; mandatory (liveness pushes ${(liveness / 1e9).toFixed(5)} + feed-age posts of a flat market ${(agePerDay / 1e9).toFixed(5)}) ${((liveness + agePerDay) / 1e9).toFixed(5)} SOL/day for this keeper`);
   }
   // ---- FAST PATH: every streamed Pyth price is cross-checked against the exchanges' newest readings and evaluated at once
   const fastStats = { ticks: 0, rejected: 0, jumpHeld: 0 };

@@ -33,6 +33,28 @@
  *                                 the liquidator's leg on the market to be flat or on the VICTIM'S side, so one
  *                                 portfolio cannot serve both sides: keep one that only takes longs and one that only
  *                                 takes shorts, and net them afterwards.
+ *    TAKEOVER_SLICE=on|off        (default on) PARTIAL takeovers. When the whole leg's initial margin does not fit a
+ *                                 takeover portfolio, the keeper takes the LARGEST slice that fits (Liquidate mode 1 with
+ *                                 reqQty) — provided that slice brings the victim's remainder back to maintenance margin,
+ *                                 which the program requires of every partial close (#107, Program.lean:1916-1923). The
+ *                                 victim is healthy after each slice; the next slice follows when the mark has moved
+ *                                 further against it. A leg whose deficit has outgrown what the free capital can cure
+ *                                 (about capital x (MM - liqFee) / IM) is out of reach until it is bankrupt: ALARM.
+ *    TAKEOVER_SAFETY_BPS=100      share of a takeover portfolio's equity left unused when sizing (the mark moves between
+ *                                 the read and the landing slot)
+ *    TAKEOVER_WHEN_STUCK=stop|continue   (default stop) a takeover portfolio that holds a slice it could not unload on
+ *                                 a market takes no further slice on that market until the unload works again
+ *    One portfolio (LIQ_PORTFOLIO, or the manifest's `liquidator.portfolios.shared`) can serve BOTH sides as long as it
+ *    is unloaded between takeovers: its leg on a market must be flat or on the victim's side.
+ *    UNLOAD=on|off                (default on when the manifest names an OracleAmm: `markets.{SYM}.amm` or `ammVault`
+ *                                 with ctx / lpPortfolio / matcherProgram) every tick, each position a takeover portfolio
+ *                                 holds is handed to the AMM: mode-1 closes (no band at dcf6996, sent with a limit)
+ *                                 against inventory the AMM holds on the other side, the rest as mode-4 fills (inside the
+ *                                 matcher band: rejected 604 while the mark lags the feed) of at most the ctx's maxFillQty
+ *                                 until the AMM's maxInvQty is reached. A fill that fails in simulation is not sent: the
+ *                                 slice is KEPT (ALARM with the reason and the kept leg's own margin), retried next tick.
+ *    UNLOAD_SLIPPAGE_BPS=100      limit price of every unload fill: mark +- this
+ *    UNLOAD_MAX_FILLS=8           fills per portfolio leg per tick (one transaction each)   UNLOAD_CU_LIMIT=800000
  *  ABI: the manifest's `abi` ("r4" default | "v2") is cross-checked against the on-chain Dex size. On v2 (S1(a)) mode 0
  *  only exists for BANKRUPT legs: a solvent under-margined leg can ONLY be taken over (no mode-0 fallback, no dust skip).
  *  Without a usable takeover portfolio such a leg is reported as ALARM and the health goes degraded.
@@ -86,8 +108,9 @@ import {
   maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, appendLegMarkets, clearDeadLeg, resolveMarket,
   planWindDown, simWindDownCloseLeg, cloneMkt, clonePfl,
   decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
-  marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY, marginWithFloor,
-  type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName,
+  marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
+  planTakeoverSlice, planUnload, legEffQty, oracleAmmTradeFresh, parseOracleAmmCtx,
+  type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName, type TakeoverSlicePlan,
 } from "../src/lean/index.js";
 import { sendTx, customCode } from "./_r4-eth-lib.js";
 
@@ -207,9 +230,25 @@ async function main() {
   if (!["above-dust", "near-bankrupt", "never"].includes(policy.solventPolicy)) throw new Error(`SOLVENT_POLICY must be above-dust | near-bankrupt | never, got "${policy.solventPolicy}"`);
   // takeover portfolios: env first (LIQ_PORTFOLIO = the legacy single one), else the manifest's per-side pair
   const liqEnv = [process.env.LIQ_PORTFOLIO, process.env.LIQ_PORTFOLIO_LONG, process.env.LIQ_PORTFOLIO_SHORT].filter((x): x is string => !!x);
-  const liqMani = [mani.liquidator?.portfolios?.long, mani.liquidator?.portfolios?.short].filter((x): x is string => typeof x === "string" && x.length > 0);
+  const liqMani = [mani.liquidator?.portfolios?.shared, mani.liquidator?.portfolios?.long, mani.liquidator?.portfolios?.short].filter((x): x is string => typeof x === "string" && x.length > 0);
   const liqPortfolios = [...new Set(liqEnv.length ? liqEnv : liqMani)].map((k) => new PublicKey(k));
   if (liqPortfolios.length) { policy.takeover = true; for (const k of liqPortfolios) (policy.exclude as Set<string>).add(k.toBase58()); }
+  const onOff = (name: string, def: "on" | "off") => { const v = (process.env[name] ?? def).toLowerCase(); if (v !== "on" && v !== "off") throw new Error(`${name} must be on | off, got "${v}"`); return v === "on"; };
+  const sliceOn = onOff("TAKEOVER_SLICE", "on");
+  const safetyBps = BigInt(envNum("TAKEOVER_SAFETY_BPS", 100, 0, 5_000));
+  const whenStuck = (process.env.TAKEOVER_WHEN_STUCK ?? "stop").toLowerCase();
+  if (whenStuck !== "stop" && whenStuck !== "continue") throw new Error(`TAKEOVER_WHEN_STUCK must be stop | continue, got "${whenStuck}"`);
+  // the OracleAmm a taken-over position is unloaded to, per market: markets.{SYM}.amm, else the deployment's ammVault
+  const ammOf = new Map<string, { ctx: PublicKey; lp: PublicKey; matcher: PublicKey }>();
+  for (const [, v] of Object.entries<any>(mani.markets ?? {})) {
+    const a = v?.amm ?? mani.ammVault, lp = a?.lpPortfolio ?? mani.prizes?.ammLp, mp = a?.matcherProgram ?? mani.oracleAmmMatcher;
+    const listed = v?.amm ? true : (mani.ammVault?.markets ?? []).some((x: any) => x.market === v?.market);
+    if (v?.market && a?.ctx && lp && mp && listed) ammOf.set(v.market, { ctx: new PublicKey(a.ctx), lp: new PublicKey(lp), matcher: new PublicKey(mp) });
+  }
+  const unloadOn = onOff("UNLOAD", ammOf.size ? "on" : "off") && ammOf.size > 0;
+  const unloadSlippageBps = BigInt(envNum("UNLOAD_SLIPPAGE_BPS", 100, 1, 5_000));
+  const unloadMaxFills = envNum("UNLOAD_MAX_FILLS", 8, 1, 64);
+  const unloadCu = envNum("UNLOAD_CU_LIMIT", 800_000, 100_000, 1_400_000);
   const minIntervalMs = envNum("MIN_INTERVAL_MS", 2_000, 0, 3_600_000);
   const discoverMs = envNum("DISCOVER_MS", 60_000, 1_000, 86_400_000);
   const discovery = (process.env.DISCOVERY ?? "legs").toLowerCase();
@@ -255,6 +294,7 @@ async function main() {
   log(`manifest ${maniPath} | fee payer ${payer ? payer.publicKey.toBase58() : `(no key at ${keyPath}: plans are printed, not simulated)`} | fee ATA ${ata ? `${ata.toBase58()}${ataExists ? "" : " (missing)"}` : "-"} | lock ${lockFile} health ${healthFile}`);
   log(`policy: solvent=${policy.solventPolicy} dust<$${U(policy.dustNotional)} nearBankruptSteps=${policy.nearBankruptSteps} abi=${abiSpec.abi} mode=${liqPortfolios.length ? `1 (takeover into ${liqPortfolios.map((k) => k.toBase58()).join(" / ")}) for solvent legs, 0 for bankrupt` : abiSpec.caps.mode0NeedsShortfall ? "0 for BANKRUPT legs only — NO takeover portfolio: solvent under-margined legs CANNOT be liquidated on this ABI" : "0 (ADL close)"} ` +
     `refresh loss>=$${U(policy.refreshMinLoss)} firewall>=${policy.firewallBps ?? 0n} bps of posPnl+lockedMm repay loss>=$${U(policy.repayMinLoss)} repayCooldown=${policy.repayCooldownSlots} slots | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
+  if (liqPortfolios.length) log(`takeover: slices ${sliceOn ? `ON (largest that fits, safety ${safetyBps} bps; ${whenStuck === "stop" ? "no further slice on a market while one is stuck" : "keeps taking while a slice is stuck"})` : "OFF (whole legs only)"} | unload ${unloadOn ? `ON through the OracleAmm of ${[...ammOf.keys()].map((k) => sym(k)).join("/")} (limit mark +- ${unloadSlippageBps} bps, <= ${unloadMaxFills} fills per leg per tick)` : "OFF (taken-over positions are kept)"}`);
   if (live && payer && ata && ataIx && !ataExists) {
     await assertCluster(conn, cluster);
     const sig = await sendTx(conn, payer, [ataIx], [], 60_000);
@@ -276,7 +316,12 @@ async function main() {
     said.set(key, { line: sig, atMs: now }); log(line);
   };
   const stats = { ticks: 0, tickErrors: 0, consecutiveErrors: 0, portfolios: 0, legs: 0, atRisk: 0, skipped: 0, liquidations: 0, liqFailed: 0, refreshTxs: 0, refreshLegs: 0, refreshFailed: 0,
-    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0 };
+    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0, slices: 0, unloadFills: 0, unloadQty: 0n, unloadFailed: 0, held: 0 };
+  /** takeover portfolio:market -> why its last unload did not complete (cleared when the leg is gone) */
+  const stuck = new Map<string, string>();
+  /** equity (capital + locked margin) of each takeover portfolio when first seen: the cost of the takeovers shows here */
+  const liqEquity0 = new Map<string, bigint>();
+  let tookOver = false;
   const isBlocked = (k: string) => { const b = backoff.get(k); return b !== undefined && b.untilMs > Date.now(); };
   const fail = (k: string, why: string) => {
     const b = backoff.get(k) ?? { fails: 0, untilMs: 0, why };
@@ -337,22 +382,22 @@ async function main() {
 
   const header = (): TransactionInstruction[] => (prio > 0 ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: prio })] : []);
   /** RPC simulation of exactly what would be sent (no signature needed). null = ok, else the program error. */
-  async function simulate(ixs: TransactionInstruction[]): Promise<{ err: string | null; logs: string[] }> {
+  async function simulate(ixs: TransactionInstruction[], cu = cuLimit): Promise<{ err: string | null; logs: string[] }> {
     if (!payer) return { err: null, logs: [] };
     const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash })
-      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: cuLimit }), ...ixs);
+      .add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu }), ...ixs);
     const r = await conn.simulateTransaction(tx);
     if (!r.value.err) return { err: null, logs: r.value.logs ?? [] };
     const c = customCode(new Error(JSON.stringify(r.value.err)));
     return { err: c === null ? JSON.stringify(r.value.err) : `${c} ${leanErrorName(c)} ${JSON.stringify(r.value.err)}`, logs: r.value.logs ?? [] };
   }
   /** Send + confirm + measure. Returns the logs and the measured fee. Charges the ledger. */
-  async function send(kind: string, ixs: TransactionInstruction[]): Promise<{ sig: string; logs: string[]; fee: number }> {
+  async function send(kind: string, ixs: TransactionInstruction[], cu = cuLimit): Promise<{ sig: string; logs: string[]; fee: number }> {
     if (!payer) throw new Error("no fee payer key");
     await assertCluster(conn, cluster);                       // before EVERY signature
     const atMs = Date.now();
     let sig: string;
-    try { sig = await sendTx(conn, payer, ixs, [], cuLimit); }
+    try { sig = await sendTx(conn, payer, ixs, [], cu); }
     catch (e) {
       if (/transaction failed/.test(errText(e))) { ledger.charge(`${kind}-failed`, txCost, 1, atMs); stats.lamports += txCost; }   // it landed and paid the fee
       throw e;
@@ -378,7 +423,7 @@ async function main() {
     return s.tokens >= txCost || x.decision.bankrupt || feeUsd >= costUsd;
   };
 
-  function liquidationIxs(e: LegEval, mode: 0 | 1, liqPfl: PflState | null): TransactionInstruction[] {
+  function liquidationIxs(e: LegEval, mode: 0 | 1, liqPfl: PflState | null, reqQty: bigint = 0n): TransactionInstruction[] {
     const market = new PublicKey(e.market), portfolio = new PublicKey(e.portfolio);
     const ixs: TransactionInstruction[] = [];
     const trailing: PublicKey[] = [];
@@ -394,27 +439,28 @@ async function main() {
         trailing.push(new PublicKey(l.market));
       }
     }
-    const liq = liquidate(P, V, { market, portfolio, liquidatorToken: ata!, mode, reqQty: 0n, ...(mode === 1 ? { liqPortfolio: new PublicKey(liqPfl!.key), liqOwner: payer!.publicKey } : {}) });
+    const liq = liquidate(P, V, { market, portfolio, liquidatorToken: ata!, mode, reqQty, ...(mode === 1 ? { liqPortfolio: new PublicKey(liqPfl!.key), liqOwner: payer!.publicKey } : {}) });
     ixs.push(appendLegMarkets(liq, trailing));
     return ixs;
   }
-  /** The first configured takeover portfolio that can take this leg over, or why none can. */
-  function pickTakeover(e: LegEval, m: MktState, liqPfls: PflState[]): { pfl: PflState | null; problem: string | null } {
-    if (!liqPfls.length) return { pfl: null, problem: liqPortfolios.length ? "no configured takeover portfolio is a Portfolio of this dex" : "no takeover portfolio is configured" };
+  /** The configured takeover portfolio that can take the most of this leg in one Liquidate (the whole leg, else the
+   *  largest slice — src/lean/liquidator.ts planTakeoverSlice), or why none can. */
+  function pickTakeover(e: LegEval, snap: Snapshot): { pfl: PflState | null; plan: TakeoverSlicePlan | null; problem: string | null } {
+    const liqPfls = snap.liqPfls;
+    if (!liqPfls.length) return { pfl: null, plan: null, problem: liqPortfolios.length ? "no configured takeover portfolio is a Portfolio of this dex" : "no takeover portfolio is configured" };
+    const victim = snap.pfls.find((p) => p.key === e.portfolio);
+    if (!victim) return { pfl: null, plan: null, problem: "the victim portfolio is not in this tick's snapshot" };
     const probs: string[] = [];
-    for (const p of liqPfls) { const pr = takeoverProblem(e, m, p); if (pr === null) return { pfl: p, problem: null }; probs.push(`${short(p.key)}: ${pr}`); }
-    return { pfl: null, problem: probs.join("; ") };
-  }
-  /** Can this takeover portfolio take the leg over? (owner, side, initial margin of the position at the mark) */
-  function takeoverProblem(e: LegEval, m: MktState, liqPfl: PflState | null): string | null {
-    if (!liqPfl) return "LIQ_PORTFOLIO is not a Portfolio of this dex";
-    if (!payer || liqPfl.owner !== payer.publicKey.toBase58()) return "LIQ_PORTFOLIO is not owned by the liquidator key";
-    const mine = liqPfl.legs.find((l) => l.market === e.market && l.side !== SIDE.FLAT);
-    if (mine && mine.side !== e.side) return `LIQ_PORTFOLIO holds the opposite side on ${sym(e.market)}`;
-    if (!mine && liqPfl.legs.length >= MAX_LEGS) return "LIQ_PORTFOLIO has no free leg slot";
-    const im = marginWithFloor(e.rawBasis, m.markPrice, m.imBps, m.minMm);
-    if (liqPfl.capital + liqPfl.totalLockedMm < liqPfl.totalIm + im) return `LIQ_PORTFOLIO capital ${U(liqPfl.capital + liqPfl.totalLockedMm)} < initial margin needed ${U(liqPfl.totalIm + im)}`;
-    return null;
+    let best: { pfl: PflState; plan: TakeoverSlicePlan } | null = null;
+    for (const p of liqPfls) {
+      if (!payer || p.owner !== payer.publicKey.toBase58()) { probs.push(`${short(p.key)}: not owned by the liquidator key`); continue; }
+      const st = stuck.get(`${p.key}:${e.market}`);
+      if (st && whenStuck === "stop") { probs.push(`${short(p.key)}: holds a slice on ${sym(e.market)} it could not unload (${st}) — TAKEOVER_WHEN_STUCK=stop`); continue; }
+      const plan = planTakeoverSlice(victim, e.legIndex, snap.markets, p, snap.slot + 1n, { slice: sliceOn, safetyBps });
+      if (!plan.feasible) { probs.push(`${short(p.key)}: ${plan.reason} — ${plan.detail}`); continue; }
+      if (!best || plan.rawClose > best.plan.rawClose) best = { pfl: p, plan };
+    }
+    return best ? { ...best, problem: null } : { pfl: null, plan: null, problem: probs.join("; ") };
   }
 
   async function doLiquidation(x: PlannedLiquidation, snap: Snapshot): Promise<void> {
@@ -424,15 +470,15 @@ async function main() {
     if (isBlocked(key)) { sayOnce(key, `BLOCKED liquidation of ${what}: backing off after ${backoff.get(key)!.fails} failure(s): ${backoff.get(key)!.why}`); return; }
     if (!liquidationAllowed(x)) { stats.deferredBudget++; sayOnce(`${key}:budget`, `ALARM budget: liquidation of ${what} DEFERRED (24 h spend would exceed ${hardCapMult} x budget, or not fee-positive with an empty bucket)`); return; }
     let mode = x.decision.mode, note = "";
-    let liqPfl: PflState | null = null;
+    let liqPfl: PflState | null = null, slice: TakeoverSlicePlan | null = null;
     if (mode === 1) {
-      const pick = pickTakeover(e, m, snap.liqPfls);
-      liqPfl = pick.pfl;
+      const pick = pickTakeover(e, snap);
+      liqPfl = pick.pfl; slice = pick.plan;
       if (pick.problem) {
         const prob = pick.problem;
         if (e.takeoverOnly) {   // S1(a): there is no mode 0 for a solvent leg — this needs an operator (fund / net the takeover portfolios)
           fail(key, `takeover impossible: ${prob}`.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++;
-          sayOnce(key, `ALARM UNSERVED at-risk leg ${what}: takeover impossible (${prob}) and this ABI has no mode-0 liquidation of a solvent leg — it will run on to bankruptcy (mode-0 ADL then pins insurance withdrawals)`, 120_000);
+          sayOnce(key, `ALARM UNSERVED at-risk leg ${what}: takeover impossible (${prob}) and this ABI has no mode-0 liquidation of a solvent leg — it will run on to bankruptcy (mode 0 then: the market's buffer pays the bad debt)`, 120_000, prob.replace(/\d+/g, "#"));
           return;
         }
         const alt = decideLiquidation(e, m, { ...policy, takeover: false });
@@ -442,11 +488,15 @@ async function main() {
     }
     // v2 @ a603814: the market's buffer pays min(shortfall, buffer); a charge that empties it ENDS the market in this instruction
     const bufNote = e.liq.settle.bufferPaid === undefined ? "" : ` bufferPaid $${U(e.liq.settle.bufferPaid)}${e.liq.settle.windDownTriggered ? " -> buffer EMPTY: this liquidation puts the market into WINDDOWN" : ""}`;
-    const predicted = `predicted rawClose ${e.liq.rawClose} liqFee $${U(e.liq.liqFee)} shortfall $${U(e.liq.settle.shortfall)} writtenOff $${U(e.liq.settle.writtenOff)} repaid $${U(e.liq.settle.repaid)}${bufNote}${mode === 0 ? ` adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter}` : " adl unchanged"}`;
+    // a slice is a different instruction than the whole-leg evaluation of this tick: its own prediction
+    const pl = mode === 1 && slice ? slice.sim.liq : e.liq;
+    const reqQty = mode === 1 && slice ? slice.reqQty : 0n;
+    const sliceNote = mode === 1 && slice ? (slice.full ? " [whole leg]" : ` [SLICE ${slice.rawClose} of ${e.rawBasis} = ${(Number(slice.rawClose * 10_000n / e.rawBasis) / 100).toFixed(2)}% into ${short(liqPfl!.key)}: the most its equity $${U(liqPfl!.capital + liqPfl!.totalLockedMm)} can margin; the victim is back at MM from ${slice.qMin} on]`) : "";
+    const predicted = `predicted rawClose ${pl.rawClose} liqFee $${U(pl.liqFee)} shortfall $${U(pl.settle.shortfall)} writtenOff $${U(pl.settle.writtenOff)} repaid $${U(pl.settle.repaid)}${bufNote}${mode === 0 ? ` adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter}` : " adl unchanged"}${sliceNote}`;
     const sibs = e.siblings.length ? `siblings ${e.siblings.map((s) => `${s.kind}:${sym(s.market)}`).join(",")}; ` : "";
     const plan = `LIQUIDATE mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${predicted}${note}`;
     if (!payer || !ata) { log(`DRY would ${plan} (not simulated: no key)`); return; }
-    let ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, mode, liqPfl)];
+    let ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, mode, liqPfl, reqQty)];
     let sim = await simulate(ixs);
     if (sim.err && mode === 1) {
       const alt = decideLiquidation(e, m, { ...policy, takeover: false });
@@ -462,7 +512,9 @@ async function main() {
       const ev = decodeSolLog64(r.logs, { program: P }).find((v) => Number(v.tag) === EvtTag.liquidate);
       const fee = ev?.fields?.liqFee ?? 0n;
       stats.liquidations++; stats.feesEarned += fee; backoff.delete(key);
-      const match = ev ? (ev.fields!.rawClose === e.liq.rawClose && fee === e.liq.liqFee && ev.fields!.shortfall === e.liq.settle.shortfall) : false;
+      const pm = mode === 1 ? pl : e.liq;   // a fallback to mode 0 is the whole-leg evaluation again
+      const match = ev ? (ev.fields!.rawClose === pm.rawClose && fee === pm.liqFee && ev.fields!.shortfall === pm.settle.shortfall) : false;
+      if (mode === 1) { tookOver = true; if (slice && !slice.full) stats.slices++; }
       log(`LIQUIDATED mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${ev ? `on-chain rawClose ${ev.fields!.rawClose} liqFee $${U(fee)} shortfall $${U(ev.fields!.shortfall)}` : "no liquidate event in the logs"} | ${predicted} | ${match ? "prediction MATCH" : "prediction differs (state moved between read and landing)"} | tx fee ${r.fee} lamports | ${r.sig}`);
     } catch (err) { fail(key, errText(err).slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED ${plan}: ${errText(err).slice(0, 300)}`); }
   }
@@ -563,6 +615,71 @@ async function main() {
     return sentAny;
   }
 
+  /** What the takeover portfolios hold: report it (they are on the exclude list, so nothing else looks at them) and,
+   *  with UNLOAD=on, hand it to the market's OracleAmm. Returns true when it sent something. */
+  async function doUnload(snap: Snapshot): Promise<boolean> {
+    let sent = false, held = 0;
+    for (const lp0 of snap.liqPfls) {
+      const eq = lp0.capital + lp0.totalLockedMm;
+      if (!liqEquity0.has(lp0.key)) liqEquity0.set(lp0.key, eq);
+      const evals = evaluatePortfolio(lp0, snap.markets, snap.slot + 1n);
+      for (const leg of lp0.legs) {
+        const sk = `${lp0.key}:${leg.market}`;
+        if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) { stuck.delete(sk); continue; }
+        const m = snap.markets.get(leg.market);
+        if (!m) continue;
+        held++;
+        const ev = evals.find((x) => x.legIndex === leg.index);
+        const own = ev ? `eq $${U(ev.liq.eq)} vs MM $${U(ev.liq.mm)}${ev.liq.liquidatable ? " — BELOW maintenance margin: anybody can take it over, and past its margin the market's buffer pays" : ""}` : "";
+        const what = `${sym(leg.market)} ${sideName(leg.side)} ${leg.rawBasis} in takeover portfolio ${short(lp0.key)} (notional $${U(ev?.notional ?? 0n)}, unsettled PnL $${U(ev?.pnl ?? 0n)}, ${own}; portfolio equity $${U(eq)}, $${U(liqEquity0.get(lp0.key)!)} at start)`;
+        if (ev?.liq.liquidatable) sayOnce(`heldrisk:${sk}`, `ALARM the takeover portfolio's own leg is at risk: ${what}`, 60_000, "risk");
+        const amm = ammOf.get(leg.market);
+        if (!unloadOn || !amm) { sayOnce(`held:${sk}`, `HOLDING ${what}: ${unloadOn ? "no OracleAmm is configured for this market" : "UNLOAD=off"}`, 300_000, `${leg.rawBasis}`); continue; }
+        if (m.status !== STATUS.ACTIVE) { stuck.set(sk, "market not ACTIVE"); sayOnce(`held:${sk}`, `ALARM HOLDING ${what}: the market is not ACTIVE, nothing can be traded`, 300_000, `${leg.rawBasis}`); continue; }
+        if (!payer) { log(`DRY would UNLOAD ${what} (not simulated: no key)`); continue; }
+        const [cInfo, lInfo] = await conn.getMultipleAccountsInfo([amm.ctx, amm.lp], "confirmed");
+        if (!cInfo || !lInfo) { stuck.set(sk, "ctx / LP not found"); sayOnce(`held:${sk}`, `ALARM HOLDING ${what}: the OracleAmm ctx or its LP portfolio does not exist`, 300_000); continue; }
+        const slotCfg = parseOracleAmmCtx(Buffer.from(cInfo.data)).slots.find((x) => x.marketId === m.marketId);
+        if (!slotCfg) { stuck.set(sk, "market not in the ctx"); sayOnce(`held:${sk}`, `ALARM HOLDING ${what}: the market is not in the OracleAmm ctx's allowlist`, 300_000); continue; }
+        const lpS = portfolioState(amm.lp, Buffer.from(lInfo.data)), lpLeg = lpS.legs.find((l) => l.marketId === m.marketId && l.side !== SIDE.FLAT);
+        const plan = planUnload({ side: leg.side, qty: legEffQty(m, leg), lpSide: lpLeg?.side ?? SIDE.FLAT, lpQty: lpLeg ? legEffQty(m, lpLeg) : 0n, maxFillQty: slotCfg.maxFillQty, maxInvQty: slotCfg.maxInvQty,
+          markPrice: m.markPrice, slippageBps: unloadSlippageBps, maxFills: unloadMaxFills });
+        let done = 0n, why = plan.fills.length ? "" : plan.note;
+        const others = lp0.legs.filter((l) => l.side !== SIDE.FLAT && l.market !== leg.market).map((l) => new PublicKey(l.market));
+        for (const f of plan.fills) {
+          if (stopping) break;
+          const desc = `mode ${f.mode} ${f.takerIsLong === (f.mode === 1) ? "sell" : "buy"} ${f.qty} of ${sym(leg.market)} (limit $${U(f.limitPrice)}, mark $${U(m.markPrice)}; AMM ${lpLeg ? `${sideName(lpLeg.side)} ${lpLeg.rawBasis}` : "flat"} at the start, cap ${slotCfg.maxInvQty}, fill cap ${slotCfg.maxFillQty})`;
+          let ixs: TransactionInstruction[];
+          try {
+            ixs = [...header(), ...await oracleAmmTradeFresh(conn, P, { dex, takerPortfolio: new PublicKey(lp0.key), taker: payer.publicKey, lpPortfolio: amm.lp, matcherProgram: amm.matcher, matcherCtx: amm.ctx,
+              leg: { market: new PublicKey(leg.market), mode: f.mode, takerIsLong: f.takerIsLong, maxQty: f.qty, limitPrice: f.limitPrice }, otherLegMarkets: others })];
+          } catch (err) { why = errText(err).slice(0, 120); break; }
+          const sim = await simulate(ixs, unloadCu);
+          if (sim.err) {
+            const c = customCode(new Error(sim.err));
+            why = c === 604 ? "604: outside the matcher band (the mark lags the feed)" : c === 300 ? "300: the AMM's price account is older than its maxFeedAge" : c === 130 ? "130: the fill price is beyond the limit" : c === 125 || c === 121 ? `${c}: no opposite AMM inventory to close against` : sim.err.slice(0, 100);
+            log(`UNLOAD not possible now: ${desc}: ${sim.err.slice(0, 160)}`);
+            break;
+          }
+          if (!live) { log(`DRY would UNLOAD ${desc} (simulation OK)`); done += f.qty; continue; }
+          try {
+            const r = await send("unload", ixs, unloadCu);
+            sent = true; done += f.qty; stats.unloadFills++; stats.unloadQty += f.qty;
+            log(`UNLOADED ${desc} | tx fee ${r.fee} lamports | ${r.sig}`);
+          } catch (err) { why = errText(err).slice(0, 120); stats.unloadFailed++; log(`FAILED UNLOAD ${desc}: ${errText(err).slice(0, 240)}`); break; }
+        }
+        const rest = legEffQty(m, leg) - done;
+        if (rest <= 0n) { stuck.delete(sk); continue; }
+        const reason = why || plan.note;
+        if (plan.left === rest && plan.fills.length >= unloadMaxFills && !why) { stuck.delete(sk); continue; }   // only the per-tick cap: goes on next tick
+        stuck.set(sk, reason.slice(0, 80));
+        sayOnce(`held:${sk}`, `ALARM HOLDING ${rest} of ${what}: ${reason}${whenStuck === "stop" ? " — no further slice on this market into this portfolio until it is unloaded" : ""}`, 120_000, reason.replace(/\d+/g, "#"));
+      }
+    }
+    stats.held = held;
+    return sent;
+  }
+
   function writeHealth(code: number, extra: Record<string, unknown>) {
     try {
       const tmp = `${healthFile}.${process.pid}.tmp`;
@@ -573,7 +690,7 @@ async function main() {
   function statsLine(): string {
     const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
     return `stats: ${stats.ticks} ticks (${stats.tickErrors} failed) | portfolios scanned ${stats.portfolios} (${stats.legs} open legs) | at-risk ${stats.atRisk} (skipped by policy ${stats.skipped}, blocked ${blocked}) | ` +
-      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | wind-down txs ${stats.windDown} | fees earned $${U(stats.feesEarned)} | ` +
+      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | slices ${stats.slices}, unload fills ${stats.unloadFills} (${stats.unloadQty} units, ${stats.unloadFailed} failed), held legs ${stats.held} | wind-down txs ${stats.windDown} | fees earned $${U(stats.feesEarned)} | ` +
       `SOL spent ${(stats.lamports / 1e9).toFixed(6)}${lastBalance === null ? "" : ` (balance ${(lastBalance / 1e9).toFixed(5)})`} | deferred by budget ${stats.deferredBudget} | ${ledger.line(solUsd)}`;
   }
 
@@ -596,9 +713,17 @@ async function main() {
     }
     for (const k of plan.coolingDown) sayOnce(`cool:${k}`, `${sym(k)}: losers wait for the repay cooldown (${policy.repayCooldownSlots} slots since the last repaying burst at slot ${lastRepaySlot.get(k)})`, 300_000);
     const wantSend = plan.liquidations.length + plan.refreshes.length > 0;
-    if (wantSend && live && Date.now() - lastSendMs < minIntervalMs) { await doWindDown(snap); return; }   // MIN_INTERVAL between two sending ticks (the wind-down report is not held back)
+    if (wantSend && live && Date.now() - lastSendMs < minIntervalMs) { await doWindDown(snap); return; }
+    // MIN_INTERVAL between two sending ticks (the wind-down report is not held back)
+    tookOver = false;
     for (const x of plan.liquidations) { if (stopping) break; await doLiquidation(x, snap); }
     if (!stopping && plan.refreshes.length) await doRefreshes(plan.refreshes, snap);
+    // unload in the SAME tick as the takeover (the capital is free again for the next slice); otherwise retry what is held
+    if (!stopping && (tookOver || snap.liqPfls.some((p) => p.legs.some((l) => l.side !== SIDE.FLAT)))) {
+      let s2 = snap;
+      if (tookOver) { await sleep(1200); s2 = await snapshot(); }
+      await doUnload(s2);
+    } else for (const p of snap.liqPfls) if (!liqEquity0.has(p.key)) liqEquity0.set(p.key, p.capital + p.totalLockedMm);
     if (!stopping) await doWindDown(snap);
   }
 

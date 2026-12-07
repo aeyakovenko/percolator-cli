@@ -285,7 +285,7 @@ export class PythAdapterPusher {
    * Custom feed write), given the predicted new mark. `dry` = decide and predict only.
    * Throws (and sends nothing) when there is no fresh cross-checked Pyth update: the keeper must not crank blind.
    */
-  async push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean }): Promise<PythPushResult> {
+  async push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean; forcePost?: boolean }): Promise<PythPushResult> {
     const cfg = this.cfg ?? await this.init();
     const { conn, adapterProgram, adapterCfg, percolator, market } = this.o;
     const reading = this.o.source.latest();
@@ -302,7 +302,9 @@ export class PythAdapterPusher {
     const near = usable && (() => { const d = onchain!.priceE6! > reading.priceE6 ? onchain!.priceE6! - reading.priceE6 : reading.priceE6 - onchain!.priceE6!; return d * 10_000n <= reading.priceE6 * BigInt(this.o.reuseBps ?? 2); })();
     const notNewer = onchain !== null && onchain.publishTime >= reading.feed.publishTime;   // update_price_feed would be a no-op / UpdatesNotMonotonic
     if (notNewer && !usable) throw new Error("REFUSING to push: the on-chain Pyth feed is newer than Hermes' answer but not usable by the adapter");
-    const post = !(near || notNewer);
+    // forcePost (the keeper's FEED-AGE trigger): post even though the on-chain price is still close enough for a crank —
+    // the point is the account's publish time. Nothing to post when Hermes has nothing newer than the account.
+    const post = a.forcePost ? !notNewer : !(near || notNewer);
     const feedPrice = post ? reading.priceE6 : onchain!.priceE6!;
     const isEmpty = a.m.oiLong === 0n && a.m.oiShort === 0n && a.m.rawBasisLong === 0n && a.m.rawBasisShort === 0n;
     const step = adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty });
@@ -334,6 +336,14 @@ export class PythAdapterPusher {
       this.stats.pushes++; if (post) this.stats.posts++; else this.stats.crankOnly++;
       return { ...res, sig: last!.sig, slot: last!.slot, txs: this.stats.txs - t0txs, signatures: this.stats.signatures - t0sigs };
     } catch (e) { this.stats.failures++; throw e; }
+  }
+
+  /** Publish time (unix s) of the on-chain price-feed account (the account the adapter and a Pyth-fed OracleAmm read);
+   *  null when it does not exist or is not a PriceUpdateV2. One account read. */
+  async feedPublishTime(): Promise<bigint | null> {
+    const i = await withTimeout(this.o.conn.getAccountInfo(this.feedAccount, "confirmed"), this.rt, "getAccountInfo");
+    if (!i) return null;
+    try { return parsePriceUpdateV2(Buffer.from(i.data)).publishTime; } catch { return null; }
   }
 
   /** Close a scratch encoded-VAA account left behind by a failed push (returns its rent to the payer). An address that

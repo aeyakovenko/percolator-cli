@@ -485,7 +485,7 @@ export interface BundleSim {
  * The whole Liquidate transaction on clones: RefreshLeg of the victim's other open legs (winners, neutral, losers — a
  * loser that cannot pay is PROBED instead, last), then Liquidate(target, mode). Returns the post-state.
  */
-export function simLiquidationBundle(pfl: PflState, legIndex: number, markets: ReadonlyMap<string, MktState>, curSlot: bigint, mode: 0 | 1 = 0): BundleSim {
+export function simLiquidationBundle(pfl: PflState, legIndex: number, markets: ReadonlyMap<string, MktState>, curSlot: bigint, mode: 0 | 1 = 0, reqQty: bigint = 0n): BundleSim {
   const p = clonePfl(pfl);
   const mk = new Map<string, MktState>();
   const mktOf = (key: string) => { let x = mk.get(key); if (!x) { const s = markets.get(key); if (!s) return null; x = cloneMkt(s); mk.set(key, x); } return x; };
@@ -529,7 +529,7 @@ export function simLiquidationBundle(pfl: PflState, legIndex: number, markets: R
       if (!probeWouldPass(sm, sp, l)) blocked = `sibling leg ${l.index} stops being bankrupt once the target is settled (its probe would fail the live check)`;
     }
   }
-  const liq = simLiquidate(tm, p, target, curSlot, { mode });
+  const liq = simLiquidate(tm, p, target, curSlot, { mode, reqQty });
   // POST-state test, whatever the adl was before: a market that is already off ADL_ONE (r4 mainnet since the 2026-12-03
   // dust liquidations) must not slip through the guard — a further mode-0 close moves it further from healing.
   const breaksAdl = liq.ok && (liq.adlLongAfter !== ADL_ONE || liq.adlShortAfter !== ADL_ONE);
@@ -855,4 +855,202 @@ export function planTick(
   }
   return { liquidations: liqNow, refreshes, skipped: [...skipped, ...deferredLiq.map((x) => ({ ...x, decision: { ...x.decision, action: "skip" as const, reason: "per-tick cap", detail: "deferred to the next tick" } }))],
     atRisk, repayMarkets: [...repayMarkets], coolingDown: [...coolingDown].filter((k) => !repayMarkets.has(k)), legs: evals.length };
+}
+
+// ---------------------------------------------------------------- mode-1 takeover: the liquidator's side, slices, unload
+// Source: percolator-lean dcf6996, Percolator/Program.lean handleLiquidate :1820-2012.
+//   :1867       rawClose = reqQty unless shortfall > 0, (freeCap == 0 && legLock == 0), reqQty == 0 or reqQty >= rawB
+//   :1895       the WHOLE leg must be liquidatable (eq < cachedMm) — also for a partial close
+//   :1900-1912  the fee is computed on the CLOSED notional: min(max(deficit, maxFee / 4), maxFee), maxFee = liqFeeBps of it,
+//               paid from the victim to the liquidator's TOKEN account (not into the takeover portfolio)
+//   :1916-1923  #107: a partial close must leave the remainder AT OR ABOVE maintenance margin after the fee
+//               (postAvail > 0, postAvail + posPnl >= remMm >= minMm), else 103. So every accepted slice makes the victim
+//               healthy again: a second slice is only possible after the mark has moved further against it (116 before).
+//   :1964-1970  the liquidator's portfolio: its leg on the market must be FLAT or on the victim's side (121), it is
+//               settled (allowBankrupt = false), credited rawClose AT THE CURRENT K (no discount, no equity comes with the
+//               position), then requirePortfolioIm (:374-377): every open leg refreshed in this slot and fully locked,
+//               capital + totalLockedMm >= totalIm.
+// Hence the two bounds of a slice: qMin from #107 (it grows with the victim's deficit) and qMax from the liquidator's
+// free capital. A slice exists while qMin <= qMax.
+export interface TakeoverCreditSim {
+  ok: boolean;
+  err?: "invalidSide" | "portfolioFull" | "insufficientMargin" | "stalePortfolioLeg";
+  /** leg slot of the takeover portfolio that received the position (-1: none) */
+  legIndex: number;
+  /** capital + totalLockedMm and totalIm of the takeover portfolio after the credit (what requirePortfolioIm compares) */
+  equity: bigint; totalIm: bigint;
+}
+/**
+ * The liquidator's half of Liquidate mode 1 (:1964-1970) on (market AFTER the victim's settlement, takeover portfolio) —
+ * MUTATES both. The takeover portfolio's legs on OTHER markets are settled first when their market is in `others` (the
+ * transaction carries a RefreshLeg for each of them); a leg whose market is not given fails stalePortfolioLeg.
+ */
+export function simTakeoverCredit(m: MktState, liq: PflState, side: number, rawAdd: bigint, curSlot: bigint, others: ReadonlyMap<string, MktState> = new Map()): TakeoverCreditSim {
+  const out = (err: TakeoverCreditSim["err"] | null, legIndex: number): TakeoverCreditSim => ({ ok: err === null, ...(err ? { err } : {}), legIndex, equity: liq.capital + liq.totalLockedMm, totalIm: liq.totalIm });
+  for (const l of liq.legs) {
+    if (l.side === SIDE.FLAT || l.market === m.key) continue;
+    const om = others.get(l.market);
+    if (!om) return out("stalePortfolioLeg", l.index);
+    if (!simSettleLeg(om, liq, l, curSlot, false).ok) return out("insufficientMargin", l.index);
+  }
+  let leg = liq.legs.find((l) => l.marketId === m.marketId);
+  if (!leg) {
+    if (liq.legs.length >= MAX_LEGS) return out("portfolioFull", -1);
+    let idx = 0; while (liq.legs.some((l) => l.index === idx)) idx++;
+    leg = { index: idx, side: SIDE.FLAT, market: m.key, marketId: m.marketId, rawBasis: 0n, entryK: 0n, posPnl: 0n, cachedMm: 0n, cachedIm: 0n, lastRefreshSlot: 0n, lockedMm: 0n, bankruptMark: 0 };
+    liq.legs.push(leg);
+  }
+  if (leg.side !== SIDE.FLAT && leg.side !== side) return out("invalidSide", leg.index);
+  if (!simSettleLeg(m, liq, leg, curSlot, false).ok) return out("insufficientMargin", leg.index);
+  if (leg.side === SIDE.FLAT) { leg.side = side; leg.entryK = kOf(m, side); if (m.activeLegs !== undefined) m.activeLegs += 1n; }   // creditLegRaw :1408-1418
+  leg.rawBasis += rawAdd;
+  simSyncLegMargins(m, liq, leg, curSlot);
+  for (const l of liq.legs) if (l.side !== SIDE.FLAT && (l.bankruptMark !== 0 || l.lockedMm < l.cachedMm)) return out("insufficientMargin", l.index);
+  return out(liq.capital + liq.totalLockedMm >= liq.totalIm ? null : "insufficientMargin", leg.index);
+}
+
+export interface TakeoverSliceOpts {
+  /** false = whole legs only (the behaviour before slices) */
+  slice: boolean;
+  /** share of the takeover portfolio's equity that is NOT used (bps): the mark moves between the read and the landing
+   *  slot, and the position's initial margin moves with it */
+  safetyBps: bigint;
+  /** a slice below this notional (quote atoms) is not worth a transaction */
+  minNotional?: bigint;
+}
+export interface TakeoverSlicePlan {
+  /** a Liquidate mode 1 with `reqQty` passes on both sides */
+  feasible: boolean;
+  /** what to put into the instruction (0 = the whole leg) and what the program will close */
+  reqQty: bigint; rawClose: bigint; full: boolean;
+  /** largest raw quantity whose initial margin the takeover portfolio can lock (after the safety margin); 0 = none */
+  qMax: bigint;
+  /** smallest raw quantity that leaves the victim's remainder at maintenance margin (#107); rawBasis = only the whole leg */
+  qMin: bigint;
+  reason: "full" | "slice" | "not-liquidatable" | "slices-off" | "no-capital" | "deficit-too-large" | "dust" | "blocked" | "liquidator-leg";
+  detail: string;
+  /** the transaction on clones at the chosen quantity (at reqQty 0 when not feasible) */
+  sim: BundleSim; credit: TakeoverCreditSim;
+  /** the takeover portfolio after the transaction */
+  liqAfter: PflState;
+}
+/**
+ * How much of a solvent under-margined leg one takeover portfolio can take in ONE Liquidate mode 1, on the exact
+ * simulation of both sides: the whole leg when its initial margin fits, else (opts.slice) the LARGEST quantity that fits
+ * — provided that quantity is enough to bring the victim's remainder back to maintenance margin (#107). Pure.
+ */
+export function planTakeoverSlice(victim: PflState, legIndex: number, markets: ReadonlyMap<string, MktState>, liqPfl: PflState, curSlot: bigint, opts: TakeoverSliceOpts): TakeoverSlicePlan {
+  const src = victim.legs.find((l) => l.index === legIndex);
+  if (!src) throw new Error(`planTakeoverSlice: no leg slot ${legIndex}`);
+  const rawB = src.rawBasis, side = src.side;
+  const safety = opts.safetyBps < 0n ? 0n : opts.safetyBps > 9_999n ? 9_999n : opts.safetyBps;
+  const attempt = (q: bigint) => {
+    const sim = simLiquidationBundle(victim, legIndex, markets, curSlot, 1, q);
+    const liq = clonePfl(liqPfl);
+    const mk = new Map<string, MktState>();
+    for (const [k, v] of markets) mk.set(k, sim.markets.get(k) ?? cloneMkt(v));
+    const credit = simTakeoverCredit(mk.get(src.market)!, liq, side, q === 0n || q >= rawB ? rawB : q, curSlot, mk);
+    const fits = credit.ok && mulDiv(credit.equity, BPS_DEN - safety, BPS_DEN) >= credit.totalIm;
+    return { sim, credit, liq, fits };
+  };
+  const done = (a: ReturnType<typeof attempt>, feasible: boolean, reqQty: bigint, qMax: bigint, qMin: bigint, reason: TakeoverSlicePlan["reason"], detail: string): TakeoverSlicePlan =>
+    ({ feasible, reqQty, rawClose: feasible ? a.sim.liq.rawClose : 0n, full: feasible && a.sim.liq.rawClose === rawB, qMax, qMin, reason, detail, sim: a.sim, credit: a.credit, liqAfter: a.liq });
+  const whole = attempt(0n);
+  if (whole.sim.blocked) return done(whole, false, 0n, 0n, rawB, "blocked", whole.sim.blocked);
+  if (!whole.sim.liq.ok) return done(whole, false, 0n, 0n, rawB, "not-liquidatable", `Liquidate mode 1 would fail: ${whole.sim.liq.err}`);
+  if (whole.credit.err === "invalidSide" || whole.credit.err === "portfolioFull" || whole.credit.err === "stalePortfolioLeg")
+    return done(whole, false, 0n, 0n, rawB, "liquidator-leg", whole.credit.err === "invalidSide" ? "the takeover portfolio holds the opposite side on this market" : whole.credit.err === "portfolioFull" ? "the takeover portfolio has no free leg slot" : "a leg of the takeover portfolio is on a market that is not loaded");
+  if (whole.fits) return done(whole, true, 0n, rawB, rawB, "full", `the whole leg: total initial margin ${whole.credit.totalIm} <= equity ${whole.credit.equity} (safety ${safety} bps)`);
+  const short = `the takeover portfolio's equity ${whole.credit.equity} < total initial margin ${whole.credit.totalIm} with the whole leg`;
+  if (!opts.slice) return done(whole, false, 0n, 0n, rawB, "slices-off", `${short}, and slices are off`);
+  if (rawB < 2n) return done(whole, false, 0n, 0n, rawB, "no-capital", short);
+  // qMax: the largest quantity the takeover portfolio can margin (monotone: more quantity, more initial margin)
+  let lo = 0n, hi = rawB - 1n;
+  while (lo < hi) { const mid = (lo + hi + 1n) / 2n; if (attempt(mid).fits) lo = mid; else hi = mid - 1n; }
+  const qMax = lo;
+  // qMin: the smallest quantity after which the remainder is at maintenance margin again (#107; monotone up to the
+  // minMm floor of a tiny remainder, which the final simulation below catches)
+  const victimOk = (q: bigint) => { const a = attempt(q); return a.sim.liq.ok && a.sim.liq.rawClose === q; };
+  let qMin = rawB;
+  if (victimOk(rawB - 1n)) { let a = 1n, b = rawB - 1n; while (a < b) { const mid = (a + b) / 2n; if (victimOk(mid)) b = mid; else a = mid + 1n; } qMin = a; }
+  if (qMax === 0n) return done(whole, false, 0n, 0n, qMin, "no-capital", `the takeover portfolio cannot margin a single unit (equity ${liqPfl.capital + liqPfl.totalLockedMm} against total initial margin ${liqPfl.totalIm}; the market's minMm is the floor of any leg's initial margin)`);
+  const at = attempt(qMax);
+  if (!(at.sim.liq.ok && at.sim.liq.rawClose === qMax && at.fits))
+    return done(whole, false, 0n, qMax, qMin, "deficit-too-large", `the takeover portfolio can margin at most ${qMax} of ${rawB}, but the remainder is only back at maintenance margin from ${qMin === rawB ? "the whole leg" : qMin} on (deficit ${whole.sim.liq.deficit}): out of reach of this capital until the leg is bankrupt`);
+  if (opts.minNotional !== undefined && at.sim.liq.notional < opts.minNotional)
+    return done(whole, false, 0n, qMax, qMin, "dust", `the largest slice (${qMax}, notional ${at.sim.liq.notional}) is below the minimum ${opts.minNotional}`);
+  return done(at, true, qMax, qMax, qMin, "slice", `slice ${qMax} of ${rawB} (smallest that restores the victim: ${qMin}); total initial margin ${at.credit.totalIm} <= equity ${at.credit.equity} (safety ${safety} bps)`);
+}
+
+export interface UnloadFill {
+  /** TradeWithMatcher mode: 1 = reduce-only close against inventory the AMM holds on the other side (dcf6996: no band,
+   *  always sent with a limit price), 4 = netted fill (the AMM takes the position: inside the matcher band only) */
+  mode: 1 | 4;
+  qty: bigint;
+  /** MatcherLeg.takerIsLong for that mode (mode 1: the side we HOLD; mode 4: the direction we trade) */
+  takerIsLong: boolean;
+  /** worst acceptable price (E6) */
+  limitPrice: bigint;
+}
+export interface UnloadPlan {
+  fills: UnloadFill[];
+  /** quantity no fill covers (the AMM's inventory cap is reached, or maxFills) */
+  left: bigint;
+  /** why something is left ("" when nothing is) */
+  note: string;
+}
+/**
+ * Fills that hand a taken-over position to an OracleAmm LP, in sending order. Pure; quantities are EFFECTIVE units.
+ *   1. while the LP holds inventory on the OTHER side (we are short, it is long): mode-1 closes of at most maxFillQty,
+ *      up to that inventory — the unbanded path of dcf6996 (the core answers 125 / 121 against a flat / same-side LP);
+ *   2. the rest as mode-4 fills of at most maxFillQty until the LP's inventory on OUR side reaches maxInvQty. These are
+ *      banded: the matcher rejects them (604) while |feed - mark| + conf + edge exceeds min(8 x maxMove, IM - MM).
+ * No fill is larger than what we hold (a mode-4 fill beyond it would flip the position).
+ */
+export function planUnload(a: {
+  side: number; qty: bigint; lpSide: number; lpQty: bigint; maxFillQty: bigint; maxInvQty: bigint; markPrice: bigint;
+  /** limit = mark +- this (bps) */
+  slippageBps: bigint; maxFills: number;
+}): UnloadPlan {
+  const fills: UnloadFill[] = [];
+  if (a.side === SIDE.FLAT || a.qty <= 0n) return { fills, left: 0n, note: "" };
+  const weAreLong = a.side === SIDE.LONG;
+  const d = mulDiv(a.markPrice, a.slippageBps, BPS_DEN);
+  const limitPrice = weAreLong ? max(1n, a.markPrice - d) : a.markPrice + d;     // we sell when long, buy when short
+  const cap = a.maxFillQty > 0n ? a.maxFillQty : a.qty;
+  let left = a.qty;
+  const opposite = a.lpSide !== SIDE.FLAT && a.lpSide !== a.side && a.lpQty > 0n;
+  let reducible = opposite ? a.lpQty : 0n;
+  while (left > 0n && reducible > 0n && fills.length < a.maxFills) {
+    const q = min(min(left, reducible), cap);
+    fills.push({ mode: 1, qty: q, takerIsLong: weAreLong, limitPrice });
+    left -= q; reducible -= q;
+  }
+  // after the reducing part the LP is flat (or it was flat / on our side from the start): it now takes OUR side
+  let room = reducible > 0n ? 0n : a.maxInvQty - (!opposite && a.lpSide === a.side ? a.lpQty : 0n);
+  if (room < 0n) room = 0n;
+  while (left > 0n && room > 0n && fills.length < a.maxFills) {
+    const q = min(min(left, room), cap);
+    fills.push({ mode: 4, qty: q, takerIsLong: !weAreLong, limitPrice });
+    left -= q; room -= q;
+  }
+  const note = left === 0n ? "" : fills.length >= a.maxFills ? `${left} left for the next tick (at most ${a.maxFills} fills per tick)` : `${left} cannot be unloaded: the AMM's inventory cap (${a.maxInvQty}) is reached`;
+  return { fills, left, note };
+}
+
+/**
+ * Closed-form bound behind the slice loop (for sizing capital; the keeper itself uses the exact simulation). For a leg
+ * of notional N with maintenance margin mm, initial margin im and liquidation fee f (bps):
+ *   - a takeover portfolio with free equity C margins a slice of notional  S = C x 10^4 / im;
+ *   - a slice of notional S cures a deficit of at most  S x (mm - f) / 10^4  (the fee can reach f of S);
+ *   - so the leg is servable while  deficit <= C x (mm - f) / im, and the deficit grows by (1 + mm / 10^4) x N per unit
+ *     of adverse move (a short; a long: 1 - mm / 10^4, which is the easier side).
+ * Returns the move (bps of the mark, floor) the mark may run past the liquidation point — between two keeper cycles, or
+ * while the capital is tied up — before the leg is out of reach until it is bankrupt.
+ */
+export function sliceReachBps(a: { capital: bigint; notional: bigint; imBps: bigint; mmBps: bigint; liqFeeBps: bigint; safetyBps?: bigint }): bigint {
+  if (a.notional <= 0n || a.imBps <= 0n || a.mmBps <= a.liqFeeBps) return 0n;
+  const c = mulDiv(a.capital, BPS_DEN - (a.safetyBps ?? 0n), BPS_DEN);
+  const cure = mulDiv(c, a.mmBps - a.liqFeeBps, a.imBps);
+  return mulDiv(cure * BPS_DEN, BPS_DEN, a.notional * (BPS_DEN + a.mmBps));
 }

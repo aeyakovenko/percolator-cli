@@ -28,7 +28,8 @@
  *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,712 B) + its LP portfolio, bound
  *    5 prizes         vault portfolio, userCross portfolio, AMM LP capital (PRIZE_USD each; the two insurance prizes are
  *                     deposited in step 3)
- *    6 liquidator     TWO takeover portfolios (long side / short side) owned by the liquidator key: on v2 a SOLVENT
+ *    6 liquidator     takeover portfolios owned by the liquidator key (LIQ_LAYOUT=sides: one per side, the default;
+ *                     LIQ_LAYOUT=shared: ONE small portfolio for both sides, used in slices): on v2 a SOLVENT
  *                     under-margined leg can only be liquidated by a mode-1 takeover (S1(a))
  *    7 verify         every account re-read and checked, V == SPL == C + I + R + F + B
  *
@@ -69,7 +70,8 @@
  *    funding     100 / 500 / 100 / 1440 (the r4 value): the guard budgets the WHOLE fee, 2 bps x 72000 = 144000, and
  *                max(maxFund 100, maxMove 100) x 1440 = 144000 passes exactly at the boundary (1441 is rejected).
  *                FUNDING=off disables it.
- *  Env: PRIZE_USD (1388.40 mainnet / 20 devnet), LIQ_USD per takeover portfolio (100 / 20), FUNDING=on|off, MAX_FRONT_BPS,
+ *  Env: PRIZE_USD (1388.40 mainnet / 20 devnet), LIQ_USD per takeover portfolio (100 / 20), LIQ_LAYOUT=sides|shared,
+ *  AMM_MAX_FEED_AGE (seconds, default 300: the OracleAmm ctx's maxFeedAge; the adapter keeps 60), FUNDING=on|off, MAX_FRONT_BPS,
  *  INSURANCE_AUTH=module|wallet|none (default module), INS_COOLDOWN_SLOTS, BUFFER_USD, BUFFER_AUTH=wallet|none, V2_BUILD_DIR.
  *  No secret is printed: keypairs are only loaded / written 0600 (writeSecretFile), RPC keys are masked. */
 import { Keypair, PublicKey, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
@@ -185,6 +187,18 @@ const AMM_WORST_EDGE = AMM_PARAMS.baseSpreadBps + BigInt(AMM_PARAMS.crossBetaBps
 const AMM_REST_EDGE = AMM_PARAMS.baseSpreadBps + 2n;
 const AMM_CAPS: Record<Sym, { maxInvQty: bigint; maxFillQty: bigint }> = Object.fromEntries(SYMS.map((s) => { const m = AV.markets.find((x: any) => x.symbol === s); return [s, { maxInvQty: BigInt(m.maxInvQty), maxFillQty: BigInt(m.maxFillQty) }]; })) as any;
 const MAX_FEED_AGE = 60n, MAX_CONF_BPS = 50n;
+/** the OracleAmm ctx's own maxFeedAge (seconds for a Pyth slot; frozen at ctx creation, the matcher allows 1..300): the AMM
+ *  rejects EVERY fill, mode-1 exits included, with 300 while the Pyth price account is older. Round 5: the maximum — the
+ *  keeper's feed-age trigger (FEED_MAX_AGE_S, default 30 s) keeps the account far younger, and anyone can post the update.
+ *  The oracle ADAPTER keeps its own 60 s (MAX_FEED_AGE): that one bounds the price a crank may move the mark to. */
+const AMM_MAX_FEED_AGE = BigInt(process.env.AMM_MAX_FEED_AGE ?? "300");
+if (AMM_MAX_FEED_AGE < 1n || AMM_MAX_FEED_AGE > 300n) throw new Error("AMM_MAX_FEED_AGE must be in 1..300 (seconds)");
+/** takeover portfolios of the liquidator key: "sides" = one per side with LIQ_USD each (the layout before slices);
+ *  "shared" = ONE portfolio with LIQ_USD that serves both sides and both markets — the keeper takes legs over in slices
+ *  sized to its free capital and unloads each slice to the OracleAmm (scripts/_lean-liquidator.ts TAKEOVER_SLICE / UNLOAD) */
+const LIQ_LAYOUT = (process.env.LIQ_LAYOUT ?? "sides").toLowerCase();
+if (LIQ_LAYOUT !== "sides" && LIQ_LAYOUT !== "shared") throw new Error("LIQ_LAYOUT must be sides or shared");
+const LIQ_SIDES = LIQ_LAYOUT === "shared" ? (["shared"] as const) : (["long", "short"] as const);
 /** reward module: same target mint / burn mode / epoch params as the r4 cfgs (read on-chain on mainnet; these are the devnet values) */
 const REWARD_DEVNET = { targetMint: new PublicKey("So11111111111111111111111111111111111111112"), burnMode: 1, epochSlots: 32n, minBatchQuote: 1_000_000n, reserveRateE6: 1_000_000n };
 
@@ -465,9 +479,9 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: ctxKp.publicKey, lamports: ctxRent, space: V2.sizes.oracleAmmCtx, programId: AMM }),
       oracleAmmInit(AMM, { ctx: ctxKp.publicKey, owner: O, percolator: P, ...AMM_PARAMS, paused: false,
         markets: SYMS.map((s) => ({ marketId: mk[s].marketId, feed: mk[s].feed, feedType: FEED_TYPE.PYTH_V2, feedId: Buffer.from(mk[s].feedId, "hex"), corrGroup: 1, market: mk[s].market, adapterCfg: mk[s].adapterCfg,
-          maxInvQty: capOf(s).maxInvQty, maxFillQty: capOf(s).maxFillQty, maxFeedAge: MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS })) }),
+          maxInvQty: capOf(s).maxInvQty, maxFillQty: capOf(s).maxFillQty, maxFeedAge: AMM_MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS })) }),
       setPortfolioMatcher(P, { portfolio: lp, owner: O, matcherCtx: ctxKp.publicKey })];
-    if (!EXEC) say(`  PLAN OracleAmm ctx ${V2.sizes.oracleAmmCtx} B (rent ${sol(ctxRent)} SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets, AMM profile "${AMM_PROFILE}", caps ${SYMS.map((s) => `${s} maxInv ${capOf(s).maxInvQty} (~$${U((capOf(s).maxInvQty * mk[s].price) / POS_SCALE)}) / maxFill ${capOf(s).maxFillQty}`).join(", ")}; ONE LP portfolio ($${U(2n * PRIZE)} = both markets' AMM targets) bound`);
+    if (!EXEC) say(`  PLAN OracleAmm ctx ${V2.sizes.oracleAmmCtx} B (rent ${sol(ctxRent)} SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets (maxFeedAge ${AMM_MAX_FEED_AGE} s: every fill is rejected 300 while the price account is older; the adapter's own limit stays ${MAX_FEED_AGE} s), AMM profile "${AMM_PROFILE}", caps ${SYMS.map((s) => `${s} maxInv ${capOf(s).maxInvQty} (~$${U((capOf(s).maxInvQty * mk[s].price) / POS_SCALE)}) / maxFill ${capOf(s).maxFillQty}`).join(", ")}; ONE LP portfolio ($${U(2n * PRIZE)} = both markets' AMM targets) bound`);
     else {
       await send("amm.ctx+bind", ixs, [ctxKp]);
       const ctx = parseOracleAmmCtx((await acct(conn, ctxKp.publicKey))!);
@@ -476,7 +490,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
         ...Object.fromEntries(Object.entries(AMM_PARAMS).map(([k, v]) => [k, Number(v)])), halfSpreadBps: Number(ctx.baseSpreadBps), minHalfSpreadBps: Number(floor), feeOnTop: true,
         allowedMarketIds: SYMS.map((s) => mk[s].marketId.toString()),
         markets: SYMS.map((s) => ({ symbol: s, marketId: mk[s].marketId.toString(), market: mk[s].market.toBase58(), feedType: 1, feedAccount: mk[s].feed.toBase58(), feedProgram: ctx.slots.find((x) => x.marketId === mk[s].marketId)!.feedOwner.toBase58(),
-          corrGroup: 1, tradeFeeBps: 2, maxInvQty: capOf(s).maxInvQty.toString(), maxFillQty: capOf(s).maxFillQty.toString(), maxFeedAge: MAX_FEED_AGE.toString(), maxFeedAgeUnit: "seconds", maxConfBps: MAX_CONF_BPS.toString() })),
+          corrGroup: 1, tradeFeeBps: 2, maxInvQty: capOf(s).maxInvQty.toString(), maxFillQty: capOf(s).maxFillQty.toString(), maxFeedAge: AMM_MAX_FEED_AGE.toString(), maxFeedAgeUnit: "seconds", maxConfBps: MAX_CONF_BPS.toString() })),
         oracleAmm: true, profile: AMM_PROFILE, createdAt: new Date().toISOString(), matcherRev: "1ec11db", feed: "pyth", matcherSha256: V2_CODE.oracle_amm_matcher.sha256 };
       save();
     }
@@ -514,10 +528,10 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   if (!liqKey) ck.ok(false, `liquidator key ${liqKeyPath} is missing`);
   else {
     mani.liquidator ??= { owner: liqKey.publicKey.toBase58(), portfolios: {} };
-    for (const side of ["long", "short"] as const)
+    for (const side of LIQ_SIDES)
       await portfolio(`liquidator.${side}`, liqKey, LIQ, (k) => { mani.liquidator.portfolios[side] = k; }, mani.liquidator.portfolios[side]);
     if (!EXEC) {
-      say(`  liquidator key ${liqKey.publicKey.toBase58()}: LIQUIDATOR_KEYPAIR=${liqKeyPath}; start scripts/_lean-liquidator.ts with LEAN_MANIFEST=<the v2 manifest> (it reads liquidator.portfolios.{long,short})`);
+      say(`  liquidator key ${liqKey.publicKey.toBase58()}: LIQUIDATOR_KEYPAIR=${liqKeyPath}; start scripts/_lean-liquidator.ts with LEAN_MANIFEST=<the v2 manifest> (it reads liquidator.portfolios.{shared,long,short}); layout ${LIQ_LAYOUT} = ${LIQ_SIDES.length} takeover portfolio(s) x $${U(LIQ)}`);
       const lb = await conn.getBalance(liqKey.publicKey);
       const maxNotional = (LIQ * 10_000n) / BASE_PARAMS.imBps;
       ck.note(`liquidator key holds ${sol(lb)} SOL${lb < 300_000_000 ? " — FUND IT (~0.3 SOL: fees, its USDC ATA, the alarm floor) before the v2 markets open: on v2 this keeper is the only defence against a solvent under-margined leg running into a bankruptcy / ADL / an unpaid insurance front" : ""}`);
@@ -528,9 +542,14 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
         const E4 = 10_000n, N = LEVERAGE * PRIZE, num = E4 * E4 / LEVERAGE - BASE_PARAMS.mmBps * E4;   // (1/lev - mm) in 1e-8
         const xl = num / (E4 - BASE_PARAMS.mmBps), xs = num / (E4 + BASE_PARAMS.mmBps);                  // bps
         const imLong = (((N * (E4 - xl)) / E4) * BASE_PARAMS.imBps) / E4, imShort = (((N * (E4 + xs)) / E4) * BASE_PARAMS.imBps) / E4;
-        ck.note(`takeover of OUR prize positions (${LEVERAGE}x, notional $${U(N)}): the long becomes liquidatable ~${Number(xl) / 100}% below entry -> the long-side portfolio needs IM $${U(imLong)} (${LIQ >= imLong ? "covered" : "NOT covered"} by $${U(LIQ)}); the short ~${Number(xs) / 100}% above entry -> the short-side portfolio needs IM $${U(imShort)} (${LIQ >= imShort ? "covered" : `NOT covered by $${U(LIQ)}: that leg stays unserved until it is bankrupt (mode 0, the buffer pays the shortfall) — LIQ_USD >= ${U(imShort)} closes the gap`})`);
+        ck.note(`takeover of OUR prize positions (${LEVERAGE}x, notional $${U(N)}): the long becomes liquidatable ~${Number(xl) / 100}% below entry -> the long-side portfolio needs IM $${U(imLong)} (${LIQ >= imLong ? "covered" : "NOT covered"} by $${U(LIQ)}); the short ~${Number(xs) / 100}% above entry -> the short-side portfolio needs IM $${U(imShort)} (${LIQ >= imShort ? "covered" : `NOT covered by $${U(LIQ)} in one piece`})`);
+        // slices (TAKEOVER_SLICE, on by default): what $LIQ takes per Liquidate, and how far past the liquidation point it still reaches
+        const nShort = (N * (E4 + xs)) / E4, nLong = (N * (E4 - xl)) / E4;
+        const reach = (n: bigint, sign: bigint) => (((LIQ * 99n) / 100n) * (BASE_PARAMS.mmBps - BASE_PARAMS.liqFeeBps) / BASE_PARAMS.imBps) * E4 * E4 / (n * (E4 + sign * BASE_PARAMS.mmBps));
+        const pct = (n: bigint) => { const x = (((LIQ * 99n) / 100n) * E4 * 100n) / ((n * BASE_PARAMS.imBps) / E4) ; return x > 1_000_000n ? "100" : (Number(x) / 10_000).toFixed(1); };
+        ck.note(`SLICES: the keeper takes the largest slice its free capital can margin — $${U(LIQ)} takes ${pct(nShort)}% of the short / ${pct(nLong)}% of the long per Liquidate — and unloads it to the OracleAmm (mode 4, inside the ${AMM_BAND} bps band, <= maxFillQty per fill, the AMM's inventory cap is ~${(Number(PRIZE * E4 / N) / 100).toFixed(0)}% of one position at the opening mark). Every slice must put the remainder back at maintenance margin (Program.lean:1916-1923), so the leg is only servable while its deficit is below ~capital x (MM - liqFee) / IM: the mark may be ~${reach(nShort, 1n)} bps (short) / ~${reach(nLong, -1n)} bps (long) past the liquidation point when the keeper acts — at the mark's top speed (${MAX_MOVE > 1n ? Number(MAX_MOVE) / 2 : Number(MAX_MOVE)} bps per slot) that is ~${slotsToMoveBps(reach(nShort, 1n), MAX_MOVE)} slots for the short. Beyond it the leg is out of reach until it is bankrupt (mode 0: the buffer pays).`);
       }
-      ck.note(`sizing: $${U(LIQ)} per takeover portfolio covers the initial margin of ~$${U(maxNotional)} of taken-over notional per side (IM ${BASE_PARAMS.imBps} bps); a larger leg is reported as ALARM and stays unserved; taken-over inventory is NOT unwound automatically (close it against the AMM / net the two portfolios by hand)`);
+      ck.note(`sizing: $${U(LIQ)} per takeover portfolio covers the initial margin of ~$${U(maxNotional)} of taken-over notional per side (IM ${BASE_PARAMS.imBps} bps); a larger leg is taken in slices (see above); taken-over inventory is unloaded to the OracleAmm by the keeper (UNLOAD=on) as far as the band and the AMM's inventory cap allow, the rest is kept and reported as ALARM`);
     }
     if (DEVNET && (await conn.getBalance(liqKey.publicKey)) < 50_000_000) await send("liquidator.fund-sol", [SystemProgram.transfer({ fromPubkey: O, toPubkey: liqKey.publicKey, lamports: 200_000_000 })]);
   }
@@ -542,7 +561,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     say("\n[DRY totals — mainnet]");
     say(`  SOL: program rent ${sol(need.solRentPrograms)} (kept while deployed) + transient deploy buffers up to ${sol(need.solRentPrograms)} (refunded) + account rent ${sol(need.solRent)} + fees ~${sol(fees)}`);
     say(`       => needs ~${sol(2 * need.solRentPrograms + need.solRent + fees)} SOL available, ~${sol(need.solRentPrograms + need.solRent + fees)} SOL spent/locked; funder holds ${sol(bal)} SOL`);
-    say(`  USDC (insuranceAuth mode ${INS_AUTH_MODE}): 8 targets x $${U(PRIZE)} (per market: long + short portfolio, half of the shared AMM LP, insurance) = $${U(8n * PRIZE)} + 2 liquidator takeover portfolios x $${U(LIQ)} = $${U(2n * LIQ)} + 2 market buffers x $${U(BUFFER)} = $${U(2n * BUFFER)} => $${U(need.usdc)}; funder holds $${U(usdcBal)}${usdcBal < need.usdc ? ` (SHORT by $${U(need.usdc - usdcBal)}: the round-4 prizes are still on the old DEX — fund from the wallet first or move prize by prize)` : ""}`);
+    say(`  USDC (insuranceAuth mode ${INS_AUTH_MODE}): 8 targets x $${U(PRIZE)} (per market: long + short portfolio, half of the shared AMM LP, insurance) = $${U(8n * PRIZE)} + ${LIQ_SIDES.length} liquidator takeover portfolio(s) x $${U(LIQ)} = $${U(BigInt(LIQ_SIDES.length) * LIQ)} + 2 market buffers x $${U(BUFFER)} = $${U(2n * BUFFER)} => $${U(need.usdc)}; funder holds $${U(usdcBal)}${usdcBal < need.usdc ? ` (SHORT by $${U(need.usdc - usdcBal)}: the round-4 prizes are still on the old DEX — fund from the wallet first or move prize by prize)` : ""}`);
     say(`  INSURANCE: mode ${INS_AUTH_MODE}. ${INS_AUTH_MODE === "wallet" ? `Market.insuranceAuth = the funder ${O.toBase58()}: that key can withdraw both insurance prizes at any time (core op 9, no gate); nobody else can.` : INS_AUTH_MODE === "none" ? "insuranceAuth zero: the insurance prizes can never be withdrawn by anybody (donations)." : `Market.insuranceAuth = the InsuranceModule pool PDA of each market (created in the market's own transaction, cooldown ${INS_COOLDOWN} slots, immutable). The prizes are LP shares on receipts owned by the funder ${O.toBase58()}: the funder can withdraw them (cash only) after the cooldown; no key can withdraw OTHER LPs' shares. insuranceAuth is frozen at CreateMarket.`}`);
     say(`  BUFFER: $${U(BUFFER)} per market, bufferAuth ${BUF_AUTH_MODE}. ${BUFFER === 0n ? "No buffer: ONE bankruptcy of any size ends that market." : `A bankruptcy whose bad debt is below $${U(BUFFER)} is paid by the buffer and the market lives on; bad debt >= the buffer (also exactly equal) ends the market.`} The buffer is paid out to the winners of the bankrupt position — whoever can make a position go bankrupt against an own counter-position collects up to the buffer.`);
     say(`  keepers after the deploy (all take LEAN_MANIFEST=lean-mainnet-v2.json): Pyth pusher / crank cron per market, liquidator (mode-1 takeover), reward bidder, oi monitor`);

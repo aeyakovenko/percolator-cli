@@ -465,3 +465,164 @@ test("devnet replay: the simulation reproduces the on-chain post-state of every 
     if (c.pre.sibling) assert.deepEqual(pick(s.markets.get(c.pre.sibling.key)!), pick(marketState(new PublicKey(c.post.sibling.key), buf(c.post.sibling))), `${c.name}: sibling market`);
   }
 });
+
+// ---------------------------------------------------------------- partial ("slow") takeovers: slices + unload (dcf6996)
+// Round-5 layout: IM 2000 / MM 1000 / liqFee 50 / maxMove 5, minMm $1; a 2x short of a $694.20 portfolio opened at $100.
+import { simTakeoverCredit, planTakeoverSlice, planUnload, sliceReachBps } from "../../src/lean/liquidator.js";
+const K5 = 10_000n;   // K_SCALE of v2 @ d6d9c11+
+const R5_QTY = 13_884_000n;   // 13.884 units at $100 = $1,388.40 notional = 2 x $694.20
+function r5mkt(o: Partial<MktState> = {}): MktState {
+  return mkt({ abi: "v2", imBps: 2000n, mmBps: 1000n, liqFeeBps: 50n, maxMoveBps: 5n, minMm: E6, maxFrontBps: 5000n, insurance: $(694.2), buffer: $(694.2), cumFronted: 0n, cumRepaid: 0n, cumBadDebtPaid: 0n,
+    oiLong: R5_QTY, oiShort: R5_QTY, rawBasisLong: R5_QTY, rawBasisShort: R5_QTY, activeLegs: 2n, windDownSlot: 0n, exitWindow: 10n, ...o });
+}
+/** mark += bps of the CURRENT mark (v2: K moves by the price delta x K_SCALE) */
+function r5move(m: MktState, bps: number): MktState { const d = (m.markPrice * BigInt(Math.round(bps * 100))) / 1_000_000n; m.markPrice += d; m.kLong += d * K5; m.kShort -= d * K5; return m; }
+const r5victim = (m: MktState) => pfl($(694.2), [leg(m, SIDE.SHORT, R5_QTY)]);
+const liqPf = (usd: number) => pfl($(usd), []);
+const SL = { slice: true, safetyBps: 100n };
+
+test("slice sizing: $278 cannot take the 2x short whole ($379 IM at +36.5%) but takes the largest slice that fits; the victim is healthy afterwards", () => {
+  const m = r5mkt(), v = r5victim(m);
+  r5move(m, 3650);                                                            // liquidatable from +36.36%
+  const e = evaluateLeg(v, 0, mapOf(m), SLOT);
+  assert.equal(e.takeoverOnly, true); assert.equal(e.liq.ok, true); assert.equal(e.liq.settle.shortfall, 0n);
+  const im = marginWithFloor(R5_QTY, m.markPrice, 2000n, E6);
+  assert.ok(im > $(378) && im < $(380), `whole-leg IM ${im}`);
+  const off = planTakeoverSlice(v, 0, mapOf(m), liqPf(278), SLOT, { slice: false, safetyBps: 100n });
+  assert.deepEqual([off.feasible, off.reason], [false, "slices-off"]);
+  const p = planTakeoverSlice(v, 0, mapOf(m), liqPf(278), SLOT, SL);
+  assert.deepEqual([p.feasible, p.reason, p.full], [true, "slice", false]);
+  assert.equal(p.reqQty, p.rawClose); assert.equal(p.qMax, p.rawClose);
+  // the slice's IM is the most that fits 99% of $278, and a little more does not fit
+  const imOf = (q: bigint) => marginWithFloor(q, m.markPrice, 2000n, E6);
+  assert.ok(imOf(p.rawClose) <= ($(278) * 99n) / 100n && imOf(p.rawClose + 1_000n) > ($(278) * 99n) / 100n);
+  assert.equal((p.rawClose * 100n) / R5_QTY, 72n, `slice ${p.rawClose} of ${R5_QTY}`);
+  assert.ok(p.qMin < p.qMax && p.qMin > 0n);
+  // both sides of the instruction
+  assert.equal(p.sim.liq.ok, true); assert.equal(p.sim.liq.remRaw, R5_QTY - p.rawClose);
+  assert.equal(p.credit.ok, true); assert.ok(p.credit.equity >= p.credit.totalIm);
+  assert.equal(p.liqAfter.legs[0].side, SIDE.SHORT); assert.equal(p.liqAfter.legs[0].rawBasis, p.rawClose);
+  assert.equal(p.liqAfter.capital + p.liqAfter.totalLockedMm, $(278));       // a takeover brings no equity: the fee goes to the token account
+  // fee: on the CLOSED notional only, between a quarter of and the full liqFee
+  const maxFee = (p.sim.liq.notional * 50n) / 10_000n;
+  assert.ok(p.sim.liq.liqFee >= maxFee / 4n && p.sim.liq.liqFee <= maxFee);
+  // #107: the remainder is at or above MM -> a second slice in the same state is refused (positionHealthy)
+  const m2 = p.sim.markets.get(m.key)!;
+  const again = evaluateLeg(p.sim.portfolio, 0, mapOf(m2), SLOT);
+  assert.equal(again.liq.err, "positionHealthy");
+  assert.equal(planTakeoverSlice(p.sim.portfolio, 0, mapOf(m2), liqPf(278), SLOT, SL).reason, "not-liquidatable");
+  // enough capital: the whole leg, reqQty 0
+  const whole = planTakeoverSlice(v, 0, mapOf(m), liqPf(400), SLOT, SL);
+  assert.deepEqual([whole.feasible, whole.reason, whole.reqQty, whole.rawClose, whole.full], [true, "full", 0n, R5_QTY, true]);
+});
+
+test("slice sizing: a slice exists only while the deficit is below what the free capital can cure (qMin <= qMax)", () => {
+  const m = r5mkt(), v = r5victim(m);
+  r5move(m, 3650);
+  // $38 = ~10% of the whole-leg IM: a ~9.9% slice, enough right at the liquidation point
+  const p = planTakeoverSlice(v, 0, mapOf(m), liqPf(38), SLOT, SL);
+  assert.deepEqual([p.feasible, p.reason], [true, "slice"]);
+  assert.equal((p.rawClose * 1000n) / R5_QTY, 99n);
+  // closed form: $38 reaches ~85 bps past the liquidation point (deficit <= C x (MM - fee) / IM)
+  const reach = sliceReachBps({ capital: $(38), notional: legNotional(m, v.legs[0]), imBps: 2000n, mmBps: 1000n, liqFeeBps: 50n, safetyBps: 100n });
+  assert.ok(reach >= 84n && reach <= 87n, `reach ${reach}`);
+  // +120 bps further: the deficit has outgrown it — out of reach until bankrupt, and the plan says so
+  const mFar = cloneMkt(m); r5move(mFar, 120);
+  const far = planTakeoverSlice(v, 0, mapOf(mFar), liqPf(38), SLOT, SL);
+  assert.deepEqual([far.feasible, far.reason], [false, "deficit-too-large"]);
+  assert.ok(far.qMin > far.qMax && far.qMax > 0n);
+  assert.match(far.detail, /out of reach of this capital until the leg is bankrupt/);
+  // the same state IS servable with the capital the closed form asks for (+6% for the safety margin and rounding)
+  const need = (far.sim.liq.deficit * 2000n) / 950n;
+  assert.equal(planTakeoverSlice(v, 0, mapOf(mFar), liqPf((Number(need) / 1e6) * 1.06), SLOT, SL).feasible, true);
+  // +60 bps: still inside the reach
+  const mNear = cloneMkt(m); r5move(mNear, 60);
+  assert.equal(planTakeoverSlice(v, 0, mapOf(mNear), liqPf(38), SLOT, SL).feasible, true);
+  // below the minMm floor of any leg ($1 IM): not a single unit
+  assert.equal(planTakeoverSlice(v, 0, mapOf(m), liqPf(0.5), SLOT, SL).reason, "no-capital");
+  // a bankrupt leg is not a takeover at all (mode 1 settles without allowBankrupt: 107)
+  const mB = cloneMkt(m); r5move(mB, 1100);
+  assert.equal(planTakeoverSlice(v, 0, mapOf(mB), liqPf(278), SLOT, SL).reason, "not-liquidatable");
+  // minimum notional
+  assert.equal(planTakeoverSlice(v, 0, mapOf(m), liqPf(38), SLOT, { ...SL, minNotional: $(500) }).reason, "dust");
+});
+
+test("slice sizing: the takeover portfolio's own leg (same side adds up, opposite side refuses, other markets must be loaded)", () => {
+  const m = r5mkt(), v = r5victim(m);
+  r5move(m, 3650);
+  // it already holds a short on the market (a slice it could not unload): only the remaining equity is available
+  const holding = pfl($(278), [leg(m, SIDE.SHORT, 5_000_000n)]);
+  const p = planTakeoverSlice(v, 0, mapOf(m), holding, SLOT, SL), free = planTakeoverSlice(v, 0, mapOf(m), liqPf(278), SLOT, SL);
+  assert.equal(p.feasible, true);
+  assert.ok(free.rawClose - p.rawClose >= 4_990_000n && free.rawClose - p.rawClose <= 5_010_000n, `${free.rawClose} vs ${p.rawClose}`);
+  assert.equal(p.liqAfter.legs[0].rawBasis, 5_000_000n + p.rawClose);
+  // opposite side: the program refuses (121)
+  const opp = planTakeoverSlice(v, 0, mapOf(m), pfl($(278), [leg(m, SIDE.LONG, 1_000_000n)]), SLOT, SL);
+  assert.deepEqual([opp.feasible, opp.reason], [false, "liquidator-leg"]);
+  // simTakeoverCredit directly: a losing leg on ANOTHER market is settled first and its loss comes out of the free capital
+  const o = r5mkt({ marketId: 2n });
+  const lp = pfl($(100), [leg(o, SIDE.LONG, 1_000_000n)]);
+  r5move(o, -500);                                                            // -5% on 1.0 x $100: -$5
+  const c = simTakeoverCredit(cloneMkt(m), clonePfl(lp), SIDE.SHORT, 1_000_000n, SLOT, mapOf(cloneMkt(o)));
+  assert.equal(c.ok, true); assert.equal(c.equity, $(95));
+  assert.equal(simTakeoverCredit(cloneMkt(m), clonePfl(lp), SIDE.SHORT, 1_000_000n, SLOT).err, "stalePortfolioLeg");
+  assert.equal(simTakeoverCredit(cloneMkt(m), clonePfl(lp), SIDE.SHORT, R5_QTY, SLOT, mapOf(cloneMkt(o))).err, "insufficientMargin");
+});
+
+test("slice loop: with the slice unloaded every cycle, $38 walks the 2x short down as the mark runs on to +50% — no bad debt, buffer untouched", () => {
+  const m = r5mkt();
+  let v = r5victim(m);
+  r5move(m, 3636);
+  let slices = 0, steps = 0, fees = 0n;
+  const first: bigint[] = [];
+  while (m.markPrice < 150n * E6 && v.legs[0].side !== SIDE.FLAT) {
+    r5move(m, 25); steps++;                                                   // 25 bps per keeper cycle
+    const e = evaluateLeg(v, 0, mapOf(m), SLOT + BigInt(steps));
+    if (!e.liq.liquidatable) continue;
+    assert.equal(e.liq.settle.shortfall, 0n, `bad debt at step ${steps}`);
+    const p = planTakeoverSlice(v, 0, mapOf(m), liqPf(38), SLOT + BigInt(steps), SL);   // flat again: the previous slice was unloaded
+    assert.equal(p.feasible, true, `step ${steps}: ${p.reason} ${p.detail}`);
+    slices++; fees += p.sim.liq.liqFee; if (first.length < 3) first.push(p.rawClose);
+    v = p.sim.portfolio; Object.assign(m, p.sim.markets.get(m.key)!);
+  }
+  assert.equal(m.buffer, $(694.2)); assert.equal(m.cumBadDebtPaid, 0n);
+  assert.ok(slices >= 5 && slices <= 60, `slices ${slices}`);
+  assert.ok(first[0] > first[1] && first[1] > first[2], "the mark rises, so the same capital margins fewer units each time");
+  assert.ok(fees > 0n);
+  // at +50% an untouched 2x short is bankrupt; this one is solvent (flat, or a healthy remainder)
+  const mU = r5mkt(), vU = r5victim(mU); r5move(mU, 5100);
+  assert.ok(evaluateLeg(vU, 0, mapOf(mU), SLOT).liq.settle.badDebt > 0n, "untouched, the short has bad debt at +51%");
+  if (v.legs[0].side !== SIDE.FLAT) assert.equal(evaluateLeg(v, 0, mapOf(m), SLOT + BigInt(steps)).liq.settle.shortfall, 0n);
+  // WITHOUT the unload the same capital is used up by the first slice: the second one finds nothing free
+  const m2 = r5mkt(), v2 = r5victim(m2); r5move(m2, 3650);
+  const s1 = planTakeoverSlice(v2, 0, mapOf(m2), liqPf(38), SLOT, SL);
+  const mk2 = s1.sim.markets.get(m2.key)!; r5move(mk2, 100);
+  const s2 = planTakeoverSlice(s1.sim.portfolio, 0, mapOf(mk2), s1.liqAfter, SLOT + 1n, SL);
+  assert.equal(s2.feasible, false); assert.ok(s2.reason === "no-capital" || s2.reason === "deficit-too-large", s2.reason);
+});
+
+test("unload plan: mode 1 against opposite AMM inventory first, mode 4 up to the inventory cap, fills capped, never a flip", () => {
+  const base = { markPrice: 136n * E6, slippageBps: 100n, maxFills: 8, maxFillQty: 2_113n, maxInvQty: 14_790n };
+  // flat AMM, we hold a short of 2,900: two mode-4 BUYS (2,113 + 787), limit above the mark
+  let u = planUnload({ ...base, side: SIDE.SHORT, qty: 2_900n, lpSide: SIDE.FLAT, lpQty: 0n });
+  assert.deepEqual(u.fills.map((f) => [f.mode, f.qty, f.takerIsLong]), [[4, 2_113n, true], [4, 787n, true]]);
+  assert.equal(u.fills[0].limitPrice, 136n * E6 + (136n * E6) / 100n); assert.equal(u.left, 0n);
+  // the AMM is LONG 3,000 (opposite to our short): mode-1 closes up to it (takerIsLong = the side we hold), then mode 4
+  u = planUnload({ ...base, side: SIDE.SHORT, qty: 5_000n, lpSide: SIDE.LONG, lpQty: 3_000n });
+  assert.deepEqual(u.fills.map((f) => [f.mode, f.qty, f.takerIsLong]), [[1, 2_113n, false], [1, 887n, false], [4, 2_000n, true]]);
+  // the AMM is SHORT like us and near its cap: only the room that is left
+  u = planUnload({ ...base, side: SIDE.SHORT, qty: 5_000n, lpSide: SIDE.SHORT, lpQty: 14_000n });
+  assert.deepEqual(u.fills.map((f) => [f.mode, f.qty]), [[4, 790n]]); assert.equal(u.left, 4_210n); assert.match(u.note, /inventory cap \(14790\) is reached/);
+  u = planUnload({ ...base, side: SIDE.SHORT, qty: 5_000n, lpSide: SIDE.SHORT, lpQty: 14_790n });
+  assert.equal(u.fills.length, 0); assert.equal(u.left, 5_000n);
+  // a long is SOLD: mode 1 with takerIsLong true, mode 4 with false; limit below the mark
+  u = planUnload({ ...base, side: SIDE.LONG, qty: 3_000n, lpSide: SIDE.SHORT, lpQty: 1_000n });
+  assert.deepEqual(u.fills.map((f) => [f.mode, f.qty, f.takerIsLong]), [[1, 1_000n, true], [4, 2_000n, false]]);
+  assert.equal(u.fills[0].limitPrice, 136n * E6 - (136n * E6) / 100n);
+  // per-tick cap
+  u = planUnload({ ...base, side: SIDE.SHORT, qty: 14_000n, lpSide: SIDE.FLAT, lpQty: 0n, maxFills: 3 });
+  assert.equal(u.fills.length, 3); assert.equal(u.left, 14_000n - 3n * 2_113n); assert.match(u.note, /next tick/);
+  // the sum never exceeds what we hold
+  assert.equal(planUnload({ ...base, side: SIDE.SHORT, qty: 100n, lpSide: SIDE.LONG, lpQty: 9_999n }).fills.reduce((a, f) => a + f.qty, 0n), 100n);
+  assert.equal(planUnload({ ...base, side: SIDE.FLAT, qty: 100n, lpSide: SIDE.FLAT, lpQty: 0n }).fills.length, 0);
+});

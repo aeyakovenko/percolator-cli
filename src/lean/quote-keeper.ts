@@ -17,6 +17,7 @@ import { maxAllowedMove, stampsRampPending } from "./oracle-clamp.js";
 import {
   decidePush, gapBpsOf, alarmAgeSlots, type Decision,
   DEFAULT_THRESHOLD_BPS, DEFAULT_MIN_INTERVAL_MS, DEFAULT_POLL_MS, DEFAULT_MAX_PUSHES_PER_HOUR, DEFAULT_HEARTBEAT_FRACTION,
+  feedAgeDue, DEFAULT_FEED_AGE_LEAD_S,
 } from "./quote-trigger.js";
 import { SpotGuard, type SpotGuardConfig, type SpotSource, type SourceReading, type SpotVerdict } from "./spot-source.js";
 
@@ -30,8 +31,11 @@ export interface AdapterPushHook {
   /** the adapter PDA ["orac", adapterCfg] — the path is taken only while Market.oracleAuth equals it */
   authority: PublicKey;
   /** [post the Pyth update, adapter Crank, extra(predicted mark)]; `dry` = predict only. Throws to refuse. */
-  push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean }):
+  push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean; forcePost?: boolean }):
     Promise<{ sig: string | null; slot: number | null; price: bigint; capped: boolean; posted: boolean; txs: number }>;
+  /** FEED-AGE trigger: publish time (unix s) of the on-chain price account the adapter AND the OracleAmm read; null =
+   *  no such account yet. Absent = the hook has no price account (the trigger stays off). */
+  feedPublishTime?(): Promise<bigint | null>;
 }
 
 export interface QuoteKeeperConfig {
@@ -50,6 +54,10 @@ export interface QuoteKeeperConfig {
   rpcTimeoutMs: number;
   /** health code 3 ("blind") when the Market has not been read successfully for this long */
   blindMs: number;
+  /** FEED-AGE trigger (adapter path only): push — with a forced Pyth post — once the on-chain price account is older than
+   *  feedMaxAgeS - feedAgeLeadS seconds, whatever the mark gap, the minimum interval and the hourly brake. 0 = off. */
+  feedMaxAgeS: number;
+  feedAgeLeadS: number;
   live: boolean;
   guard: Partial<SpotGuardConfig>;
 }
@@ -64,6 +72,8 @@ export const DEFAULT_KEEPER_CONFIG: QuoteKeeperConfig = {
   confirmTimeoutMs: 8_000,
   rpcTimeoutMs: 4_000,
   blindMs: 10_000,
+  feedMaxAgeS: 0,
+  feedAgeLeadS: DEFAULT_FEED_AGE_LEAD_S,
   live: false,
   guard: {},
 };
@@ -88,6 +98,8 @@ export interface KeeperStats {
   pushesTotal: number; pushesToday: number; byReason: Record<string, number>; sendFailures: number;
   maxGapBps: number; maxAgeSlots: bigint; maxAgeFraction: number; unavailableMs: number; alarmTicks: number;
   spotRejects: Record<string, number>; lastPushMs: number | null; brakeHits: number; ticks: number;
+  /** FEED-AGE trigger: oldest price account seen at a tick (seconds, wall clock - publishTime; 0 while the trigger is off) */
+  maxFeedAgeS?: number;
 }
 
 export interface QuoteKeeperOptions {
@@ -114,7 +126,7 @@ export interface QuoteKeeperOptions {
   adapter?: AdapterPushHook;
   /** BUDGET GOVERNOR hook (src/lean/spend-budget.ts): `multiplier` (>= 1) scales thresholdBps for this decision;
    *  `exhausted` acts like the hourly brake (liveness pushes only). Must be cheap and must not throw. */
-  governor?: () => { multiplier: number; exhausted: boolean };
+  governor?: () => { multiplier: number; exhausted: boolean; hardStop?: boolean };
   /** called once per UpdateOracle transaction SENT by this class (operator path), with its signature count */
   onTx?: (i: { sig: string; signatures: number; atMs: number }) => void;
   config?: Partial<QuoteKeeperConfig>;
@@ -170,6 +182,8 @@ export class QuoteKeeper {
   private viaAdapter: boolean | null = null;
   private lastAdapterErr = { msg: "", atMs: 0 };
   private budgetOff = false;
+  private feedAgeStop = false;
+  private lastFeedAgeS: number | null = null;
 
   constructor(o: QuoteKeeperOptions) {
     this.o = o;
@@ -199,7 +213,7 @@ export class QuoteKeeper {
     s.lastPushMs = ev.atMs;
     // the hourly brake budgets PRICE pushes only: liveness heartbeats are mandatory and, on a short-staleness market,
     // far more frequent than any sane brake (0.4 x 150 slots = one every ~13 s)
-    if (ev.reason !== "liveness" && ev.reason !== "liveness-hold") this.pushTimes.push(ev.atMs);
+    if (ev.reason !== "liveness" && ev.reason !== "liveness-hold" && ev.reason !== "feed-age") this.pushTimes.push(ev.atMs);
     this.catchUp = capped;
     const g = Number.isNaN(ev.gapBps) ? "n/a" : ev.gapBps.toFixed(2);
     this.log(`${ev.dry ? "DRY " : ""}push ${usd(ev.mark)}->${usd(ev.price)} gap ${g} bps reason ${ev.reason} age ${ev.ageSlots} step ${ev.diff}/${ev.maxAllowed}${ev.stampsRamp ? " RAMP" : ""}${capped ? " (capped, more to come)" : ""}${ev.sig ? ` ${ev.sig.slice(0, 12)}…` : ""}`);
@@ -244,7 +258,7 @@ export class QuoteKeeper {
     this.log(`heartbeat: pushes today ${s.pushesToday} (total ${s.pushesTotal} ${JSON.stringify(s.byReason)}), price pushes last hour ${this.pushTimes.length}/${this.cfg.maxPushesPerHour}, ` +
       `max gap ${this.periodMaxGap.toFixed(2)} bps (all-time ${s.maxGapBps.toFixed(2)}), last push ${since} ago, ` +
       `oracle age ${age ?? "?"}/${m?.maxStaleness ?? "?"} (max seen ${(s.maxAgeFraction * 100).toFixed(0)}%), AMM unavailable ${Math.round(s.unavailableMs / 1000)}s, ` +
-      `send failures ${s.sendFailures}, spot ${this.lastSpotStatus || "?"} rejects ${JSON.stringify(s.spotRejects)}, health ${this.healthCode}${this.cfg.live ? "" : " [DRY]"}`);
+      `${this.cfg.feedMaxAgeS > 0 && this.lastFeedAgeS !== null ? `price account age ${this.lastFeedAgeS.toFixed(0)}s (max seen ${(s.maxFeedAgeS ?? 0).toFixed(0)}s, pushed from ${Math.max(1, this.cfg.feedMaxAgeS - this.cfg.feedAgeLeadS)}s), ` : ""}send failures ${s.sendFailures}, spot ${this.lastSpotStatus || "?"} rejects ${JSON.stringify(s.spotRejects)}, health ${this.healthCode}${this.cfg.live ? "" : " [DRY]"}`);
     this.periodMaxGap = 0;
   }
 
@@ -366,7 +380,7 @@ export class QuoteKeeper {
     }
 
     // ---- brake
-    let gov = { multiplier: 1, exhausted: false };
+    let gov: { multiplier: number; exhausted: boolean; hardStop?: boolean } = { multiplier: 1, exhausted: false };
     try { if (this.o.governor) gov = this.o.governor(); } catch { /* a broken governor never stops the oracle */ }
     const govMult = Number.isFinite(gov.multiplier) && gov.multiplier >= 1 ? gov.multiplier : 1;
     if (gov.exhausted !== this.budgetOff) { this.budgetOff = gov.exhausted; this.log(gov.exhausted ? "ALARM BUDGET: exhausted -> only liveness pushes of the mark until the budget refills" : "budget is back: price pushes resume"); }
@@ -383,12 +397,30 @@ export class QuoteKeeper {
       catchUp: this.catchUp, brake, holdTarget: v.hold,
     });
     if (nowMs - this.lastStatsMs >= this.cfg.statsMs) { this.lastStatsMs = nowMs; this.statsLine(nowMs, m, realAge); }
+    // ---- FEED-AGE trigger (adapter path): the price account the OracleAmm reads must not age past the ctx's maxFeedAge
+    //      in a flat market, where no gap push ever posts. Checked every tick (one account read); a push that is going
+    //      out anyway is turned into a posting one once the account is due.
+    let ageDue = false;
+    const hook = this.o.adapter;
+    if (viaAdapter && hook?.feedPublishTime && this.cfg.feedMaxAgeS > 0 && v.spot !== null) {
+      let pub: bigint | null | undefined;
+      try { pub = await withTimeout(hook.feedPublishTime(), this.cfg.rpcTimeoutMs, "price account read"); } catch { pub = undefined; }
+      if (pub !== undefined) {
+        const fa = feedAgeDue({ publishTimeS: pub, nowMs: this.now(), maxAgeS: this.cfg.feedMaxAgeS, leadS: this.cfg.feedAgeLeadS, budgetStop: !!gov.hardStop });
+        if (Number.isFinite(fa.ageS)) { this.lastFeedAgeS = fa.ageS; if (fa.ageS > (s.maxFeedAgeS ?? 0)) s.maxFeedAgeS = fa.ageS; }
+        ageDue = fa.due;
+        const stop = fa.reason === "budget";
+        if (stop !== this.feedAgeStop) { this.feedAgeStop = stop; this.log(stop ? `ALARM BUDGET: the Pyth price account is ${fa.ageS.toFixed(0)}s old (limit ${this.cfg.feedMaxAgeS}s) but the spend budget is used up: NOT posting — the OracleAmm rejects every fill (300) once the account is older than its maxFeedAge` : "feed-age pushes resume (budget is back)"); }
+      }
+    }
     if (d.push === null) {
       if (d.reason === "within-threshold" || d.reason === "no-spot") this.catchUp = false;
+      if (ageDue && d.reason !== "bad-mark" && d.reason !== "no-spot" && d.reason !== "same-slot")
+        return this.pushViaAdapter(m, { ...d, reason: "feed-age" }, v, { mark, age, slot, nowMs }, true);
       return { kind: "skip", reason: d.reason, soon: d.soon, ageSlots: age, spotStatus: v.status };
     }
 
-    if (viaAdapter) return this.pushViaAdapter(m, d, v, { mark, age, slot, nowMs });
+    if (viaAdapter) return this.pushViaAdapter(m, d, v, { mark, age, slot, nowMs }, ageDue);
 
     const dt = age < 2n ? 1n : age;
     const maxAllowed = maxAllowedMove(mark, m.maxMoveBps, dt);
@@ -425,14 +457,14 @@ export class QuoteKeeper {
 
   /** ORACLE_SOURCE=pyth push: the price is whatever the adapter derives from the posted Pyth update (the trigger policy
    *  above only decided THAT a push is due). Dry mode predicts the crank on a shadow mark. */
-  private async pushViaAdapter(m: Market, d: Decision, v: SpotVerdict, c: { mark: bigint; age: bigint; slot: bigint; nowMs: number }): Promise<TickResult> {
+  private async pushViaAdapter(m: Market, d: Decision, v: SpotVerdict, c: { mark: bigint; age: bigint; slot: bigint; nowMs: number }, forcePost = false): Promise<TickResult> {
     const s = this.stats, hook = this.o.adapter!, live = this.cfg.live;
     const oracle = this.o.oracle;
     const extraFn = this.o.extraInstructions;
     const extra = extraFn ? (price: bigint) => extraFn({ price, spot: v.spot ?? v.hold ?? price, slot: c.slot }) : undefined;
     const mShadow: Market = live ? m : { ...m, markPrice: c.mark };
     try {
-      const r = await hook.push({ m: mShadow, slot: c.slot, extra, extraSigners: oracle ? [oracle] : [], dry: !live });
+      const r = await hook.push({ m: mShadow, slot: c.slot, extra, extraSigners: oracle ? [oracle] : [], dry: !live, ...(forcePost ? { forcePost: true } : {}) });
       const dt = c.age < 2n ? 1n : c.age;
       const maxAllowed = maxAllowedMove(c.mark, m.maxMoveBps, dt);
       const diff = r.price >= c.mark ? r.price - c.mark : c.mark - r.price;
@@ -441,7 +473,7 @@ export class QuoteKeeper {
         maxAllowed, diff, stampsRamp: stampsRampPending(maxAllowed, diff), sig: r.sig, slot: r.slot, dry: !live,
       };
       if (!live) this.shadow = { mark: r.price, slot: c.slot, baseMark: m.markPrice, baseSlot: m.lastOracleSlot };
-      this.recordPush(ev, r.capped);
+      this.recordPush(ev, d.reason === "feed-age" ? this.catchUp : r.capped);
       this.log(`  via adapter: ${r.posted ? "posted Pyth update + crank" : "crank only (on-chain Pyth feed still fresh)"}${live ? `, ${r.txs} tx${r.txs === 1 ? "" : "s"}` : ""}`);
       return { kind: "push", reason: d.reason, soon: r.capped, event: ev, ageSlots: c.age, spotStatus: v.status };
     } catch (e) {
