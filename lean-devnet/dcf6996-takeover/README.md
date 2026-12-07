@@ -11,8 +11,8 @@ r4 keepers were not touched. Program source read: `/home/ubuntu/build-tree/dcf69
 | Does Liquidate mode 1 take a partial quantity? | Yes (`reqQty`). But every accepted partial close must leave the victim's remainder **at or above maintenance margin** — so one slice always "cures" the leg, and the next slice is only possible after the mark has moved further against it. |
 | Does a small shared takeover portfolio work? | Yes. On devnet at mainnet scale (2x short of $694.20), a shared portfolio of **$37.86 = 10% of the short's whole-leg takeover IM ($378.65)** walked the short from +36.4% through +50% (where an untouched 2x short is bankrupt) to **+58.96%**: 9 slices of 8–10% of the position, each unloaded to the OracleAmm, victim healthy at the end with 18.5% left, **no bad debt, buffer $694.20 untouched, 0 conservation deviations**. |
 | Is $278 per portfolio (or one shared $556) enough? | More than enough as capital: $278 takes 72.7% of the short in one Liquidate and reaches 627 bps past the liquidation point. **Capital is not the binding constraint — the AMM is** (next two rows). |
-| What stops the loop? (1) the AMM's inventory cap | With the runbook's cap (`maxInvQty = PRIZE / mark` = **50% of one prize position**) the loop stalled at **+45.0%**: AMM full, the last slice partly kept, the remaining 43.6% of the short unserved and below MM from +47.3% on (run A; still solvent at +50%, model: bad debt from ~+57%). To carry a 2x short through +50% the AMM had to absorb 73.5% of the position, through +59% 81.5% (run B, cap = 100%). |
-| What stops the loop? (2) a mark that lags its feed | A taken-over slice can only leave as a banded mode-4 fill (the AMM is flat or on our side). With the feed held 40 bps ahead of a mark running at 2.4 bps per slot, every unload was rejected **604** until the feed stopped leading (18 attempts, 26 s); the keeper kept the slice and took no further one. The kept slice lost $4.53 (13% of the takeover capital) over a 390 bps run before it could be unloaded. |
+| What stops the loop? (1) the AMM's inventory cap | With the runbook's cap (`maxInvQty = PRIZE / mark` = **50% of one prize position**) the loop stalled at **+45.0%**: AMM full, the last slice partly kept, the remaining 43.6% of the short unserved and below MM from +47.3% on (run A; still solvent at +50%; from its equity there, $72.60 on 12,781 units, bad debt starts near +62% instead of +50%). To carry a 2x short through +50% the AMM had to absorb 73.5% of the position, through +59% 81.5% (run B, cap = 100%). |
+| What stops the loop? (2) a mark that lags its feed | A taken-over slice can only leave as a banded mode-4 fill (the AMM is flat or on our side). With the feed held 40 bps ahead of a mark running at 2.4 bps per slot, every unload was rejected **604** until the feed stopped leading (18 attempts, 26 s); the keeper kept the slice and took no further one. The kept slice lost $4.53 (13% of the takeover capital) while the mark ran 250 bps before it could be unloaded. |
 | Minimum capital I would launch with | **$80 shared** (about 20% of the short's takeover IM; both markets' shorts become liquidatable together), $40 is the floor that worked here with a keeper that reacted within 2.4 s. See "Capital". |
 | Feed-age trigger | Works: 15 minutes, 900 one-second samples per market, price account **never older than 26 s** (cluster clock) on the market whose keeper could only push on age; 0 of 202 AMM probes returned 300. |
 
@@ -78,7 +78,11 @@ with an ALARM, only when the bucket is **empty** (the 24 h budget itself is spen
   The deployment below was created with it (`ammVault.markets[].maxFeedAge: 300`).
 - `scripts/lean-r5-keepers-start.sh` (new; settings file `~/.lean-r5-keepers.env`, never the r4 one): `THRESHOLD_BPS=4
   MIN_INTERVAL_MS=2000 MAX_PUSHES_PER_HOUR=1800 BUDGET_SOL_PER_DAY=0.5 FEED_MAX_AGE_S=30`, v2 manifests only.
-- **Side effect to know**: the default is in the keeper itself, so the r4 keepers (Pyth-fed too) will also post on age
+- **Side effect to know** (liquidator): `TAKEOVER_SLICE` and `UNLOAD` default to on for every manifest that names an
+  AMM, `lean-mainnet-r4.json` included. The r4 manifest has no takeover portfolio, so nothing changes there unless the
+  r4 liquidator is started with `LIQ_PORTFOLIO*`; then set `TAKEOVER_SLICE=off UNLOAD=off` to keep its old behaviour.
+  `proof/2-r4-mainnet-readonly-check.txt`: both changed keepers still read the r4 deployment (dry, nothing sent).
+- **Side effect to know** (keeper): the default is in the keeper itself, so the r4 keepers (Pyth-fed too) will also post on age
   after their next restart from this code — about 4,200 posts per day per market, ~0.043 SOL/day each at 5,000
   lamports per signature (more with the priority fee), against their 0.35 SOL/day budget. Put `FEED_MAX_AGE_S=0` into
   `~/.lean-r4-keepers.env` to keep them as they are.
@@ -116,14 +120,15 @@ $37.86. The liquidator is the production keeper, `--live`, defaults, `POLL_MS=15
 | bad debt / buffer / `cumBadDebtPaid` | 0 / $694.20 / 0 | 0 / $694.20 / 0 |
 | conservation `V == SPL == C+I+R+S+Rew+B`, every iteration | 1,618 ok, 0 deviations | 1,982 ok (lag phase included), 0 deviations |
 
-Files: `setup-*.txt`, `drive-*.txt` (every event with mark, slot, time), `liquidator-*.txt` (the keeper's log, every
+Files: `../takeover-setup-*.txt` (in `proof/`), `drive-*.txt` (every event with mark, slot, time), `liquidator-*.txt` (the keeper's log, every
 transaction signature), `report-*.txt`, `takeover-*.json` (state, phases, episodes), `takeover-*-rows.json` (one row
 per iteration), `manifest-takeover-*.json`. `report-B.txt` is the state after the lag phase; the +52% state is in
 `drive-B.txt` (04:52:28).
 
 What the runs do **not** show: a mode-1 unload against opposite AMM inventory (the AMM was flat or short like us —
 the round-5 layout; the path is unit-tested and was probed in `../dcf6996`), a bankruptcy (neither victim got there),
-both markets liquidating at once out of one shared portfolio, and the true top speed in the "unload works" regime (my
+both markets liquidating at once out of one shared portfolio (the launch layout: the second plan of a tick now uses
+what the first takeover left of the portfolio — coded after the runs, not exercised on chain), and the true top speed in the "unload works" regime (my
 driver reached 1.3 bps/slot with the feed <= 5 bps ahead; 2.4 bps/slot only with the feed 40 bps ahead).
 
 ### The race: unwind rate vs how fast the price can run
@@ -161,15 +166,21 @@ driver reached 1.3 bps/slot with the feed <= 5 bps ahead; 2.4 bps/slot only with
 - $38 worked on devnet because the keeper cured every episode within 2.4 s. $19 leaves 7 s of slack on mainnet for
   detect + land — too thin for a 5 s poll.
 - Erosion: ~$0.40 per slice (1% of $38); the liquidation fee ($0.3–0.9 per slice) more than pays for it but lands in
-  the liquidator's token account — it has to be redeposited by hand. One kept slice through a 390 bps run cost $4.53.
+  the liquidator's token account — it has to be redeposited by hand. One kept slice through a 250 bps run of the mark cost $4.53.
 - BTC and ETH shorts sit at the same leverage: in a market-wide move both become liquidatable together and share the
   portfolio (its free equity is used by whichever is planned first).
 - Recommendation: **$80 shared as the minimum** ($40 per market if both go together; 28 s of reach for a single one),
   `POLL_MS` 2000 or lower for the liquidator, and redeposit fees. $150 if it is affordable. More than ~$380 buys
   nothing for one leg.
-- The decision that matters more than the dollars: **the AMM cap**. With `maxInvQty = PRIZE / mark` the slow unwind
-  ends at +45%; `2 x PRIZE / mark` (the position size) carried it to +59% here. The price is that the LP inherits the
-  short: run B's LP is short 81.5% of the position and $168 down at +59%.
+- The decision that matters more than the dollars: **the AMM's capacity**. With `maxInvQty = PRIZE / mark` the slow
+  unwind ends at +45%; `2 x PRIZE / mark` (the position size) carried it to +59% here. The price is that the LP
+  inherits the short: run B's LP is short 81.5% of the position and $168 down at +59%.
+- **Run B's AMM is more than a doubled `maxInvQty`.** The matcher also caps each market's inventory notional at
+  `LP equity x maxUtilBps / 10^4 / nAllowed` (`OracleAmmMatcher.lean:31`, 603 beyond). Run B: one market, $1,388.40 ->
+  $2,777 of room (it used $1,550 at +52%, $1,797 at +59%). The mainnet ctx has TWO markets on the same $1,388.40 LP:
+  **$1,388 per market, shrinking with the LP's losses** — about 63% of one position near +48%. So on the mainnet
+  layout a doubled `maxInvQty` alone would stall there (not run on chain); reaching run B's result also needs about
+  $1,000 more LP capital (or a one-market ctx per market). Run A's cap ($1,388 on $694.20, one market) did not bind.
 
 ### Feed-age run (`scripts/lean-v2-feed-age-devnet.sh`; `proof/feed-age/`)
 

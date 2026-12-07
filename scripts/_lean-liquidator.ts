@@ -516,7 +516,11 @@ async function main() {
       stats.liquidations++; stats.feesEarned += fee; backoff.delete(key);
       const pm = mode === 1 ? pl : e.liq;   // a fallback to mode 0 is the whole-leg evaluation again
       const match = ev ? (ev.fields!.rawClose === pm.rawClose && fee === pm.liqFee && ev.fields!.shortfall === pm.settle.shortfall) : false;
-      if (mode === 1) { tookOver = true; if (slice && !slice.full) stats.slices++; }
+      if (mode === 1) {
+        tookOver = true; if (slice && !slice.full) stats.slices++;
+        // a second victim planned in this tick must see what is LEFT of the takeover portfolio, not the snapshot
+        if (slice && liqPfl) { const i = snap.liqPfls.findIndex((p) => p.key === liqPfl!.key); if (i >= 0) snap.liqPfls[i] = { ...slice.liqAfter, key: liqPfl.key, owner: liqPfl.owner, dex: liqPfl.dex }; }
+      }
       log(`LIQUIDATED mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${ev ? `on-chain rawClose ${ev.fields!.rawClose} liqFee $${U(fee)} shortfall $${U(ev.fields!.shortfall)}` : "no liquidate event in the logs"} | ${predicted} | ${match ? "prediction MATCH" : "prediction differs (state moved between read and landing)"} | tx fee ${r.fee} lamports | ${r.sig}`);
     } catch (err) { if (mode === 1) fail(key, errText(err).slice(0, 120), 1_000, 8_000); else fail(key, errText(err).slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED ${plan}: ${errText(err).slice(0, 300)}`); }
   }
@@ -718,6 +722,8 @@ async function main() {
     if (wantSend && live && Date.now() - lastSendMs < minIntervalMs) { await doWindDown(snap); return; }
     // MIN_INTERVAL between two sending ticks (the wind-down report is not held back)
     tookOver = false;
+    // a "stuck" mark must not outlive its leg (it may have left some other way: taken over by somebody, closed by hand)
+    for (const k of [...stuck.keys()]) { const [pk, mk] = k.split(":"); const lp = snap.liqPfls.find((p) => p.key === pk); if (!lp || !lp.legs.some((l) => l.market === mk && l.side !== SIDE.FLAT && l.rawBasis > 0n)) stuck.delete(k); }
     for (const x of plan.liquidations) { if (stopping) break; await doLiquidation(x, snap); }
     if (!stopping && plan.refreshes.length) await doRefreshes(plan.refreshes, snap);
     // unload in the SAME tick as the takeover (the capital is free again for the next slice); otherwise retry what is held
