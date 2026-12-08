@@ -8,7 +8,7 @@ one mainnet item is a read of accounts (`proof/mainnet-pools-readonly.json`).
 
 | | |
 |---|---|
-| **in-place upgrade of the live module** | **NO. It strands every existing pool.** Rehearsed on a devnet mirror of the live layout: after upgrading only the insurance module to 8dc1bbe, every Withdraw from a pool created by 08abab6 fails on chain, deposits into the same pool still succeed, and nothing can re-create the pool. Rolling the module back to the 08abab6 ELF restores every withdraw. |
+| **in-place upgrade of the live module** | **NO. It strands every existing pool.** Rehearsed on a devnet mirror of the live layout: after upgrading only the insurance module to 8dc1bbe, every Withdraw that pays anything from a pool created by 08abab6 fails on chain, deposits into the same pool still succeed, and nothing can re-create the pool. Rolling the module back to the 08abab6 ELF restores every withdraw. |
 | on mainnet that would be | **$1,111.46 of insurance** in the BTC and ETH funded pools, all of it on our two receipts ($555.729 each; no third-party receipt exists today), plus anything deposited afterwards. |
 | client | ported next to 08abab6. Every default is still the 08abab6 behaviour (the live code); 8dc1bbe is selected per call / with `V2_REV=8dc1bbe`. `V2_REV_LATEST` stays `08abab6`. |
 | 8dc1bbe on a fresh deployment | works as read from source: 46 checks ok, 0 failed. |
@@ -104,6 +104,11 @@ evidence `inplace/rehearsal.json`, logs `logs/inplace-*.log`):
   window — ours BTC $560.729 (`3K1opq7S…o1xoxRu`), second LP $20 and $5 (`3kUV6Ui9…8AqkwQ`, `2gcVUDVf…Z78JT2`), ours ETH
   $555.729 (`3WHZ2RPY…Ju3oJ8`). Pools end at the 1,000 dead shares, conservation holds.
 
+One exception, read from the source and not exercised: Withdraw burns the shares BEFORE the CPI and skips the CPI
+when the payout rounds to 0 (`if payout > 0`). On an old pool under 8dc1bbe a burn that small therefore succeeds and
+destroys the shares for nothing; with insurance ≈ totalShares, as in the live pools, that is a burn of 0 or 1 share.
+Every burn that pays anything fails as above.
+
 So the stranding lasts exactly as long as the module runs 8dc1bbe, and undoing it needs the upgrade key. While it
 lasts the pool is a one-way door: money goes in and cannot come out.
 
@@ -162,6 +167,8 @@ still derives 2-seed pools and is not ported; it does not run against an 8dc1bbe
   rehearsal needs an old pool under new code.
 - `src/lean/pyth.ts`, `pyth-keeper.ts`: the adapter funding rule is read from `V2_REV_CAPS` instead of comparing the
   revision to the literal `"08abab6"` (an adapter reported as 8dc1bbe is the same ELF and now predicts the same funding).
+- `scripts/_r4-eth-lib.ts` `detectV2Rev`: names the earliest revision that has the deployed ELF, so the live adapter /
+  core / matcher are still reported as 08abab6.
 - `scripts/lean-v2-deploy.ts`: `V2_REV=8dc1bbe` builds from `/home/ubuntu/build-tree/8dc1bbe/0bf0352`, pins the
   3-seed pool as `insuranceAuth`, and marks the receipt as signer of the first deposit.
 - Tests: `tests/lean/v2-8dc1bbe.test.ts` (5 tests: revision table, rules, seed derivation, builders incl. the signer

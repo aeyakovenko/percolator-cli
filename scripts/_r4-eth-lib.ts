@@ -8,7 +8,7 @@ import * as crypto from "crypto";
 import * as fs from "fs";
 import {
   parseDex, parseMarket, parsePortfolio, parseInsReceipt, deriveDexVault, leanErrorName, ORACLE_AMM_CODE, setOracleAmmRev, type OracleAmmRev,
-  V2_REVS, V2_CODE_BY_REV, manifestV2Rev, type V2Rev, type V2Program,
+  V2_REVS, V2_CODE_BY_REV, manifestV2Rev, v2RevOfCode, type V2Rev, type V2Program,
   type Market, type Portfolio, type VaultAccounts,
 } from "../src/lean/index.js";
 
@@ -188,7 +188,8 @@ export async function detectOracleAmmRev(conn: Connection, programId: PublicKey)
   return { rev: null, sha256: sha, codeLen };
 }
 
-/** Which v2 revision (abi.ts V2Rev) the deployed `which` program is: by its on-chain code hash; when the code matches no
+/** Which v2 revision (abi.ts V2Rev) the deployed `which` program is: by its on-chain code hash (the earliest revision
+ *  with that ELF); when the code matches no
  *  pinned build (an older devnet deployment) the manifest's `commit` decides. Reads only. */
 export async function detectV2Rev(conn: Connection, which: V2Program, programId: PublicKey, mani?: { abi?: unknown; commit?: unknown }): Promise<{ rev: V2Rev; source: "code" | "manifest"; sha256: string | null }> {
   let sha: string | null = null;
@@ -197,7 +198,9 @@ export async function detectV2Rev(conn: Connection, which: V2Program, programId:
     const h = await programCodeHash(conn, programId, want.len);
     if (!h) break;
     sha = h.sha256;
-    if (h.sha256 === want.sha256 && h.restZero) return { rev, source: "code", sha256: h.sha256 };
+    // several revisions can share a program's ELF (8dc1bbe changed only the insurance module): name the EARLIEST one,
+    // as v2RevOfCode does — the live 08abab6 adapter is reported as 08abab6, not as 8dc1bbe
+    if (h.sha256 === want.sha256 && h.restZero) return { rev: v2RevOfCode(which, h.sha256) ?? rev, source: "code", sha256: h.sha256 };
   }
   return { rev: manifestV2Rev(mani ?? { abi: "v2" }), source: "manifest", sha256: sha };
 }
