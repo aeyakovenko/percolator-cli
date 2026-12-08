@@ -9,7 +9,7 @@
 #   scripts/lean-r5-liquidator-start.sh --print    print the effective settings and exit
 #
 # Idempotent and cron-safe (the keeper holds a lock file). Log: ~/lean-r5-liquidator.out (R5_LIQUIDATOR_LOG overrides).
-# PAUSE: while ~/.lean-r5-liquidator.pause exists nothing is started.
+# PAUSE: while ~/.lean-r5-liquidator.pause (R5_LIQUIDATOR_PAUSE overrides the path) exists nothing is started.
 #
 # Settings: plain KEY=VALUE lines in $LEAN_R5_LIQUIDATOR_ENV (default ~/.lean-r5-liquidator.env), sourced here; a value
 # set there or in the environment wins over the defaults below. ~/.lean-liquidator.env (round 4) is NOT read.
@@ -50,7 +50,13 @@ if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
 # dead ctx): STOP IT ONCE after the migration — the next run of this script starts the new one.
 # the funded manifest counts only once the migration has FINISHED it (step 6 adds the legacy markets BTC0 / ETH0 last)
 funded_ready() { [ -r "$PWD/lean-mainnet-v2-funded.json" ] && node -e 'const m=require(process.argv[1]);process.exit(m.verifiedAt&&m.markets&&m.markets.BTC&&m.markets.ETH&&m.markets.BTC0&&m.markets.ETH0?0:1)' "$PWD/lean-mainnet-v2-funded.json" 2>/dev/null; }
-if [ -z "${LEAN_MANIFEST:-}" ] && funded_ready; then LEAN_MANIFEST=lean-mainnet-v2-funded.json; fi
+# ROUND 6: lean-mainnet-v3.json, once scripts/lean-mainnet-r6-migrate.ts has stamped it complete, wins: its `markets` are the
+# two round-6 markets only (the resolved round-5 ones are under `resolvedMarkets`, which no keeper reads). A liquidator
+# started before holds the per-Dex lock on the old manifest: STOP IT ONCE after the migration.
+v3_ready() { [ -r "$PWD/lean-mainnet-v3.json" ] && node -e 'const m=require(process.argv[1]);process.exit(m.round6CompleteAt&&m.verifiedAt&&m.markets&&m.markets.BTC&&m.markets.ETH?0:1)' "$PWD/lean-mainnet-v3.json" 2>/dev/null; }
+if [ -z "${LEAN_MANIFEST:-}" ]; then
+  if v3_ready; then LEAN_MANIFEST=lean-mainnet-v3.json; elif funded_ready; then LEAN_MANIFEST=lean-mainnet-v2-funded.json; fi
+fi
 export LEAN_MANIFEST="${LEAN_MANIFEST:-lean-mainnet-v2.json}"
 case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;; esac
 export WINDDOWN_CLOSE="${WINDDOWN_CLOSE:-on}" POLL_MS="${POLL_MS:-2000}" BUFFER_MIN_USD="${BUFFER_MIN_USD:-100}" BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-0.2}"
@@ -68,7 +74,7 @@ case "${1:-}" in
   ""|--live) ;;
   *) echo "usage: $0 [--live | --dry | --health | --print]" >&2; exit 64 ;;
 esac
-[ -e "$HOME/.lean-r5-liquidator.pause" ] && exit 0
+[ -e "${R5_LIQUIDATOR_PAUSE:-$HOME/.lean-r5-liquidator.pause}" ] && exit 0
 LOG="${R5_LIQUIDATOR_LOG:-$HOME/lean-r5-liquidator.out}"
 nohup npx -y tsx scripts/_lean-liquidator.ts --live >> "$LOG" 2>&1 &
 echo "round-5 liquidator started (pid $!), log $LOG"

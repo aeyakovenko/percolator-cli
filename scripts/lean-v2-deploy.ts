@@ -367,7 +367,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   // 8dc1bbe: the pool PDA carries the cooldown in its seeds (the address CreateMarket pins decides the cooldown)
   const poolOf = (market: PublicKey): PublicKey => deriveInsPool(INSM, market, REV_CAPS.insPoolSeedsCooldown ? INS_COOLDOWN : undefined)[0];
   const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? poolOf(market) : undefined;
-  Object.assign(mani, { abi: "v2", commit: REV, round: 5, cluster: CLUSTER, network: DEVNET ? `devnet (v2 ${REV} smoke)` : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
+  Object.assign(mani, { abi: "v2", commit: REV, round: Number(process.env.V2_ROUND ?? "5"), cluster: CLUSTER, network: DEVNET ? `devnet (v2 ${REV} smoke)` : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
     rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
   save();
 
