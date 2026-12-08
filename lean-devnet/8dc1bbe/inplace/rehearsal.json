@@ -1,0 +1,269 @@
+{
+  "cluster": "devnet",
+  "manifest": "manifest-08abab6-mirror.json",
+  "insuranceModule": "CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn",
+  "percolator": "w7pprGXvXraJKcAD1nEzGtijm9xE9nwK6f15CXcfz3k",
+  "dex": "2itCpMRpkXzTf8yiDH1HFCqQbAoxizysQ47rDosnjoMi",
+  "state": {
+    "lp2Receipt": "2MiusmtZbyqVZ4vs8SpV9LCSbAWsybYTrmzKmxZnbTJ8",
+    "preWithdraw": "2JEDoAqAjYsbksH68NkL98dzuSLtiDLYvViVtdUe57L6SpKrFng6et99NcZQricGQu7EVnY2RvNDgxZ71XMZdhWs",
+    "postDepOurs": "2CFSDtmybbpAwcUXkwFZdM1VCCQFbQiwei551NLXzCcvJQs3Rk2XigrDmFT2vxP3G51WL8fCrR9d33tPW4WANqcU",
+    "postDepLp2": "vyEcHDcDUDeLqGar4DU5mzCiU4eMhrzSW3ymUcxgfBhxZBQsVzoE1MHBA4ng6AAt2ZFoBdffW4nfan7A1SbNLSo",
+    "rc3Created": true,
+    "lp2Receipt2": "BKTfRo7fSLnnZTPyKR1NB3TFqWZmjg3toHyQvoCdKgH8",
+    "postDepFresh": "oouM25nJ5tqHfqfuRwRaPv6cGCUqFFBbJsFEACGiB9LpmuG5WMLsV2hWmuWoBrsvVuTAb7j66BSrQFw6ghVNCYv"
+  },
+  "txs": {
+    "fund.pre.9ghreo.1796752094196": {
+      "sig": "24Vs5qHPPHrQuaCeJjwriU8ZVUFivzNDf5BA57xHGyUZJAjAhDhq4dhSbnpnym6o6FEUpxytcptPeDoDLzWNqTp3",
+      "slot": 530902617,
+      "result": "OK"
+    },
+    "pre.BTC.lp2-deposit-fresh-receipt": {
+      "sig": "3ZwSheKyqDPrpwH9uzJGx3VfJUG11S3NXeupKCTzspgiAx6GccFNZjwjD8ufqcpVqV3gjo1d1rXsvs24ZbmErsj8",
+      "slot": 530902627,
+      "result": "OK"
+    },
+    "pre.BTC.lp2-withdraw-part": {
+      "sig": "2JEDoAqAjYsbksH68NkL98dzuSLtiDLYvViVtdUe57L6SpKrFng6et99NcZQricGQu7EVnY2RvNDgxZ71XMZdhWs",
+      "slot": 530902636,
+      "result": "OK"
+    },
+    "post.BTC.deposit-our-existing-receipt": {
+      "sig": "2CFSDtmybbpAwcUXkwFZdM1VCCQFbQiwei551NLXzCcvJQs3Rk2XigrDmFT2vxP3G51WL8fCrR9d33tPW4WANqcU",
+      "slot": 530908767,
+      "result": "OK"
+    },
+    "post.BTC.deposit-lp2-existing-receipt": {
+      "sig": "vyEcHDcDUDeLqGar4DU5mzCiU4eMhrzSW3ymUcxgfBhxZBQsVzoE1MHBA4ng6AAt2ZFoBdffW4nfan7A1SbNLSo",
+      "slot": 530908776,
+      "result": "OK"
+    },
+    "post.BTC.create-empty-receipt": {
+      "sig": "5RAAAquQWWuvWQcGCfxQzrZhrtNe5qqxz2hobr9mGTciDzXGEQM5mZkZLeggtF2FLmQ3GFYg6JbVmYAzUNh5Y5ac",
+      "slot": 530908786,
+      "result": "OK"
+    },
+    "fund.post.9ghreo.1796753571891": {
+      "sig": "5hseo2mv9DVHwbPcZ5PFWw7J6fuTSSpfGbw2drxgVq1Q7vunEg6fUDhGTTCR3RnxvgDwSFpmx47D3BR1928BFHLH",
+      "slot": 530908795,
+      "result": "OK"
+    },
+    "post.BTC.deposit-fresh-receipt-UNSIGNED": {
+      "sig": "3KkPi9tWVECCkiJSiBnExci5WaogBq3vFsYnob9brXCb7754BKbYxhz1WfXdJsU3u5CSwnb6awiJyWjvHxNmxKKo",
+      "slot": 530908803,
+      "result": "ix#1 MissingRequiredSignature",
+      "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+      "logs": [
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn invoke [1]",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn consumed 773 of 599850 compute units",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn failed: missing required signature for instruction"
+      ]
+    },
+    "post.BTC.deposit-fresh-receipt-signed": {
+      "sig": "oouM25nJ5tqHfqfuRwRaPv6cGCUqFFBbJsFEACGiB9LpmuG5WMLsV2hWmuWoBrsvVuTAb7j66BSrQFw6ghVNCYv",
+      "slot": 530908812,
+      "result": "OK"
+    },
+    "post.BTC.withdraw-ours-all": {
+      "sig": "3V7qzLd4Ak9SbHz7xC9KsEZZUB6sEe5pA9n5bLfpLKS3rnm1BonzxwvdsBZd23PAgwzBgidbiS9MUnkVW6UHGXuH",
+      "slot": 530908928,
+      "result": "ix#1 ProgramFailedToComplete",
+      "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+      "logs": [
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn invoke [1]",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn consumed 2085 of 599850 compute units",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address"
+      ]
+    },
+    "post.BTC.withdraw-ours-1usd": {
+      "sig": "3TiDm8kq4bjYkhRJjYDzcvKFkxuqnMKZwZhXizBwzCnwVKPD5RxKj2gvsfxsuq8K3P285HzEmun6mZFZApPZR4yk",
+      "slot": 530908937,
+      "result": "ix#1 ProgramFailedToComplete",
+      "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+      "logs": [
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn invoke [1]",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn consumed 2085 of 599850 compute units",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address"
+      ]
+    },
+    "post.BTC.withdraw-lp2-all": {
+      "sig": "4Cc5NMtXbfvfLUDuijmFMikRqvgWUrrxcrYhr99QyhDeF5soUgVvRnG8SQNEb2cpXn4Trjbu6QJFhLPgU1Fr6TnN",
+      "slot": 530908946,
+      "result": "ix#1 ProgramFailedToComplete",
+      "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+      "logs": [
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn invoke [1]",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn consumed 2085 of 599850 compute units",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address"
+      ]
+    },
+    "post.BTC.withdraw-lp2-receipt2": {
+      "sig": "2Ki4DJoBV1T6gf53VStxtXLwF1UpUhywvWpEQCkm7Q8UdqSiA6Uj8Xm1m66qnq9XfNze8H5zd4vSUWFcKL2gEdEj",
+      "slot": 530908956,
+      "result": "ix#1 ProgramFailedToComplete",
+      "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+      "logs": [
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn invoke [1]",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn consumed 2085 of 599850 compute units",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address"
+      ]
+    },
+    "post.ETH.withdraw-ours-all": {
+      "sig": "62qLUkbaDS81BwxbiUgJmoe7ek4tLVMkxrAmXau4oetpbFSfv8yprZqvPwPh5SgqR9Qd5AMcSmLnLChyibXoeMDN",
+      "slot": 530908965,
+      "result": "ix#1 PrivilegeEscalation",
+      "err": "{\"InstructionError\":[1,\"PrivilegeEscalation\"]}",
+      "logs": [
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn invoke [1]",
+        "95BGcLt6WsxSxdKJqbMUGqtGsqYTWoXXVd78Yt3eGqPW's signer privilege escalated",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn consumed 2085 of 599850 compute units",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn failed: Cross-program invocation with unauthorized signer or writable account"
+      ]
+    },
+    "post.ETH.withdraw-ours-1usd": {
+      "sig": "57Aj18Ng18Hj623VLRQNWKoXzXgcVhPnVNDmxgc49AQRPD2J7tuydV5oTEgqRKfscuXwNhTApL5JATtjwGqqGHWP",
+      "slot": 530908975,
+      "result": "ix#1 PrivilegeEscalation",
+      "err": "{\"InstructionError\":[1,\"PrivilegeEscalation\"]}",
+      "logs": [
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn invoke [1]",
+        "95BGcLt6WsxSxdKJqbMUGqtGsqYTWoXXVd78Yt3eGqPW's signer privilege escalated",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn consumed 2085 of 599850 compute units",
+        "Program CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn failed: Cross-program invocation with unauthorized signer or writable account"
+      ]
+    },
+    "after.BTC.withdraw-ours-all": {
+      "sig": "3K1opq7SVrB2uKSTEzWvMwq5PejKehAaJHjTFHy2dQqNHLaTZDTXEiMjERvvoJHjiZ2K6sKyyPFKo1xoCo1xoxRu",
+      "slot": 530909066,
+      "result": "OK"
+    },
+    "after.BTC.withdraw-lp2-all": {
+      "sig": "3kUV6Ui9tYFdo51FowpRCTfZJnwWkhFQ4haHTBXoRgASkzj3M91k2Ywf2eprzXrvQQg1m5VfG6mCHkdpdn8AqkwQ",
+      "slot": 530909078,
+      "result": "OK"
+    },
+    "after.BTC.withdraw-lp2-receipt2": {
+      "sig": "2gcVUDVfELEX6rZTSarc92ghM86NBvv9eZGSFy1NZXmBFuheGiA3TZcSaKMMhXvD2HDLGv8ZiURR441wLpZ78JT2",
+      "slot": 530909088,
+      "result": "OK"
+    },
+    "after.ETH.withdraw-ours-all": {
+      "sig": "3WHZ2RPYYuoZsZD3RaXg17RkrYM5vgBtVUniZE1hLhEDB8VhJ4N1NGqkNAQmYwR1F88bNYs5hMp1yws7JeYu3oJ8",
+      "slot": 530909097,
+      "result": "OK"
+    }
+  },
+  "phases": {
+    "upgrade": {
+      "to": "8dc1bbe",
+      "at": "2026-12-08T18:12:31.098Z",
+      "codeSpaceBefore": 15824,
+      "extend": [
+        "Extended Program Id CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn by 10240 bytes"
+      ],
+      "deploy": [
+        "Program Id: CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn",
+        "Signature: CAPpUR4arLZM1T4noSVJJMAGLS8nVG8e8sbQeXEijnTRpcMD2oLVA5WnSYF9qyKZPBbiZZMds1sgy83mymTSiKZ"
+      ],
+      "sha256": "013d3dac31acab3f83adebb193c05a2058e91ec89b1feccf7f848de933e0ff2c",
+      "codeSpaceAfter": 16256,
+      "slot": 530908739
+    },
+    "post": {
+      "simulations": {
+        "withdrawNamingThe3SeedAddress": "{\"InstructionError\":[1,\"IllegalOwner\"]}",
+        "initPool3SeedForTheOldMarket": "ix#1 506 custom:506 authMismatch",
+        "initPoolAgainOldAddress": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+        "coreWithdrawByWallet": "ix#1 102 unauthorized"
+      },
+      "stranded": {
+        "BTC": {
+          "pool": "35SeDCCkJAPcteCSePqMFSqEi7aJEjy6LUrkWe2rgniF",
+          "insurance": "585730000",
+          "totalShares": "585730000",
+          "receipts": [
+            {
+              "receipt": "2MiusmtZbyqVZ4vs8SpV9LCSbAWsybYTrmzKmxZnbTJ8",
+              "owner": "9ghreoTB3ZsNH1pyfhFXNQA4nHrQtjLLY92k96m5Geex",
+              "shares": "20000000",
+              "cash": "20000000"
+            },
+            {
+              "receipt": "35jPFGnK8q57yrKmEvXoW7FZj79TuDTkMeLdMHzYqQSF",
+              "owner": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+              "shares": "560729000",
+              "cash": "560729000"
+            },
+            {
+              "receipt": "BKTfRo7fSLnnZTPyKR1NB3TFqWZmjg3toHyQvoCdKgH8",
+              "owner": "9ghreoTB3ZsNH1pyfhFXNQA4nHrQtjLLY92k96m5Geex",
+              "shares": "5000000",
+              "cash": "5000000"
+            }
+          ]
+        },
+        "ETH": {
+          "pool": "95BGcLt6WsxSxdKJqbMUGqtGsqYTWoXXVd78Yt3eGqPW",
+          "insurance": "555730000",
+          "totalShares": "555730000",
+          "receipts": [
+            {
+              "receipt": "AF9fciqBFmZE5xuuuBf8nqzhkyn4ffZmQpP8zQe1zsLf",
+              "owner": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+              "shares": "555729000",
+              "cash": "555729000"
+            }
+          ]
+        }
+      }
+    },
+    "rollback": {
+      "to": "08abab6",
+      "at": "2026-12-08T18:13:44.887Z",
+      "codeSpaceBefore": 16256,
+      "deploy": [
+        "Program Id: CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn",
+        "Signature: z8TPwGGs7yjXFB9PGhPf2BdLY4UnWbjKxkxtqB6t767zZWDVqGNLuZRMQttkg7JuaJQNMbzcLZ3wPE8H4w6ekG1"
+      ],
+      "sha256": "f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2",
+      "codeSpaceAfter": 15824,
+      "slot": 530909039
+    },
+    "after": {
+      "paid": {}
+    }
+  },
+  "conservation": {
+    "pre": "@slot 530902641 V=$2237.920000 SPL=$2237.920000 C=$0.000000 I=$1126.460000 R=$0.000000 S=$0.000000 Rew=$0.000000 B=$1111.460000",
+    "post": "@slot 530908983 V=$2252.920000 SPL=$2252.920000 C=$0.000000 I=$1141.460000 R=$0.000000 S=$0.000000 Rew=$0.000000 B=$1111.460000",
+    "after": "@slot 530909217 V=$1111.462000 SPL=$1111.462000 C=$0.000000 I=$0.002000 R=$0.000000 S=$0.000000 Rew=$0.000000 B=$1111.460000"
+  },
+  "results": {
+    "pre": {
+      "at": "2026-12-08T17:48:20.762Z",
+      "ok": 6,
+      "failed": []
+    },
+    "upgrade": {
+      "at": "2026-12-08T18:12:43.826Z",
+      "ok": 1,
+      "failed": []
+    },
+    "post": {
+      "at": "2026-12-08T18:13:37.911Z",
+      "ok": 12,
+      "failed": []
+    },
+    "rollback": {
+      "at": "2026-12-08T18:13:55.391Z",
+      "ok": 1,
+      "failed": []
+    },
+    "after": {
+      "at": "2026-12-08T18:14:33.315Z",
+      "ok": 4,
+      "failed": []
+    }
+  }
+}

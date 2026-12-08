@@ -10,6 +10,9 @@ Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.c
   analysis and the migration rehearsal in [`lean-devnet/08abab6/`](lean-devnet/08abab6/README.md); the script is
   [`scripts/lean-mainnet-r5-migrate.ts`](scripts/lean-mainnet-r5-migrate.ts); the pre-migration manifest is
   [`lean-mainnet-v2.json`](lean-mainnet-v2.json). The client runs against both revisions.
+- `8dc1bbe` (a new `insurance_module`: pool seeds with the cooldown, receipt signer, late-deposit guards) is ported
+  next to `08abab6` but NOT deployed: an in-place upgrade of the live module would strand the existing pools
+  (shown on devnet) — [`lean-devnet/8dc1bbe/`](lean-devnet/8dc1bbe/README.md).
 - Previous round (round 4, `e3e534d`, ended): [`lean-mainnet-r4.json`](lean-mainnet-r4.json) · program ids in [`src/lean/constants.ts`](src/lean/constants.ts)
 - Test harnesses: [`lean-devnet/`](lean-devnet/README.md), [`scripts/`](scripts)
 
