@@ -76,7 +76,9 @@ import {
   type ClusterName, type VaultAccounts, type Portfolio, type Market, type MktState, type PflState, type OldPoolView, type ReceiptView,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, detectV2Rev, errName } from "./_r4-eth-lib.js";
-import { pythCranker, simulate } from "./_r5-lib.js";
+import { pythCranker, simulate as simulateOnce } from "./_r5-lib.js";
+/** a simulation whose blockhash the RPC node does not know yet says nothing about the program: ask again */
+const simulate: typeof simulateOnce = async (...a) => { let r = await simulateOnce(...a); for (let i = 0; i < 4 && /BlockhashNotFound/.test(r.name); i++) { await new Promise((res) => setTimeout(res, 800)); r = await simulateOnce(...a); } return r; };
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -187,7 +189,9 @@ async function pools(w: World): Promise<{ rows: PoolRow[]; views: OldPoolView[];
     views.push({ symbol: s, marketStatus: mk.m.status, poolTotalShares: pl.totalShares, insFronted: mk.m.insFronted });
   }
   const poolSym = new Map(rows.map((r) => [r.pool.toBase58(), r.sym]));
-  const receipts = (await discoverModuleInsReceipts(conn, INSM)).map((r) => ({ key: r.address, address: r.address.toBase58(), pool: r.data.pool.toBase58(), owner: r.data.owner.toBase58(), shares: r.data.shares, ours: OURS.has(r.data.owner.toBase58()), sym: poolSym.get(r.data.pool.toBase58()) ?? "?" }));
+  const receipts = (await discoverModuleInsReceipts(conn, INSM)).map((r) => ({ key: r.address, address: r.address.toBase58(), pool: r.data.pool.toBase58(), owner: r.data.owner.toBase58(), shares: r.data.shares, ours: OURS.has(r.data.owner.toBase58()), sym: poolSym.get(r.data.pool.toBase58()) ?? "?" }))
+    // receipts of the OLD pools only: a round-6 (3-seed) pool of a resumed run is payable and none of this script's business
+    .filter((r) => poolSym.has(r.pool));
   return { rows, views, receipts };
 }
 
@@ -589,8 +593,9 @@ async function assertBufferAuth(when: string): Promise<void> {
       catch (e) { if (!open.length) throw e; say(`  ${row.name} ${short(row.key)}: the partial withdrawal was refused (${errName(e)}): it keeps everything until the wind-down`); }
     }
   };
-  await emptyOurs("s2");
-  st.steps.emptied ??= { at: new Date().toISOString() }; saveState();
+  // NEVER after step 5 has funded the new round: from then on our portfolios hold the NEW prizes
+  if (st.steps.funded) say("  (resumed after step 5: our portfolios hold the round-6 prizes — nothing is withdrawn)");
+  else { await emptyOurs("s2"); st.steps.emptied ??= { at: new Date().toISOString() }; saveState(); }
   await conserve("closing our pairs and emptying our flat portfolios");
   stopAfter(2);
 
@@ -687,6 +692,7 @@ async function assertBufferAuth(when: string): Promise<void> {
     if (p.capital + p.totalLockedMm === 0n && !b?.legs) continue;
     const exp = b ? BigInt(b.eq) + BigInt(b.pend) : null;
     say(`    ${row.key.toBase58()} owner ${p.owner.toBase58()}: $${U(p.capital)} free, ${openLegsOf(p).length} open legs${b ? ` (before: $${U(BigInt(b.eq))} with [${b.legs}], unsettled ${BigInt(b.pend) < 0n ? "-" : "+"}$${U(BigInt(b.pend) < 0n ? -BigInt(b.pend) : BigInt(b.pend))} at the then mark -> expected ~$${U(exp! > 0n ? exp! : 0n)})` : " (new since the start of step 3)"}`);
+    if (st.steps.newMarkets && openLegsOf(p).length) continue;   // a resumed run after step 5: a position on a NEW market is not this step's business
     ck.ok(openLegsOf(p).length === 0 && p.totalLockedMm === 0n, `third party ${short(row.key)}: flat, no margin locked`);
     if (p.capital > 0n) {
       const dest = getAssociatedTokenAddressSync(MINT, p.owner, true), ata = (await conn.getAccountInfo(dest, "confirmed")) ? [] : [createAssociatedTokenAccountIdempotentInstruction(O, dest, p.owner, MINT)];
@@ -694,9 +700,12 @@ async function assertBufferAuth(when: string): Promise<void> {
       ck.ok(r.ok, `third party ${short(row.key)}: WithdrawCollateral of ALL its $${U(p.capital)} with ITS owner as the (unsigned) signer simulates ${r.name} on the RESOLVED markets`);
     }
   }
-  await emptyOurs("s3");
-  w = await world();
-  for (const row of w.pfls.filter((r) => r.signable)) ck.ok(row.p.capital === 0n && row.p.totalLockedMm === 0n && openLegsOf(row.p).length === 0, `${row.name} ${short(row.key)}: empty and flat`);
+  if (st.steps.funded) say("  (resumed after step 5: our portfolios hold the round-6 prizes — nothing is withdrawn)");
+  else {
+    await emptyOurs("s3");
+    w = await world();
+    for (const row of w.pfls.filter((r) => r.signable)) ck.ok(row.p.capital === 0n && row.p.totalLockedMm === 0n && openLegsOf(row.p).length === 0, `${row.name} ${short(row.key)}: empty and flat`);
+  }
   await conserve("taking our collateral out");
   if (NO_POTS) say("\n[3b reward pots: SKIPPED (--no-pots); later: --pots-only]"); else if (!st.steps.pots) { await sweepPots(); if (!ck.fails.length) { st.steps.pots = { at: new Date().toISOString() }; saveState(); } }
   if (ck.fails.length) throw new Error("step 3b did not finish: run again to resume (or --no-pots to go on without the pots)");

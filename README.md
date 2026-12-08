@@ -13,6 +13,9 @@ Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.c
 - `8dc1bbe` (a new `insurance_module`: pool seeds with the cooldown, receipt signer, late-deposit guards) is ported
   next to `08abab6` but NOT deployed: an in-place upgrade of the live module would strand the existing pools
   (shown on devnet) — [`lean-devnet/8dc1bbe/`](lean-devnet/8dc1bbe/README.md).
+- PREPARED, not run: round 6 — the round-5 markets wound down, `insurance_module` upgraded in place to `8dc1bbe`, new
+  markets on the same DEX. Script, devnet rehearsal, mainnet dry run and the README it will generate:
+  [`lean-devnet/r6/`](lean-devnet/r6/README.md).
 - Previous round (round 4, `e3e534d`, ended): [`lean-mainnet-r4.json`](lean-mainnet-r4.json) · program ids in [`src/lean/constants.ts`](src/lean/constants.ts)
 - Test harnesses: [`lean-devnet/`](lean-devnet/README.md), [`scripts/`](scripts)
 

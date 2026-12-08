@@ -1,0 +1,29 @@
+  hunterLong: portfolio DutxmEdpUTZU68ot38KaV4r4LXgAhPwZWepnQoSHuBgR owner HF2eHqNHpSde2FUX18njAYmkksqT1fj7a9Pv9TYaQL2W with $67.430000 (7ho4Tz7sJFCpHfLp7LR1MdVKethX6UhW9knrkBev5jA8sGM5KsTYH5EPAv43PA38FppajV4tj4iArY1kTiYaZNA)
+  hunterShort: portfolio 5a6VDDirJUaQWLBndPCkNBT9rF9FLco2g8fSdwy1AQYg owner HF2eHqNHpSde2FUX18njAYmkksqT1fj7a9Pv9TYaQL2W with $62.810000 (3UrF5KSy7ca6DPZpk5kmbG6RgGLToqQY9soFaFwFXFPcRxBiEj4QpU8HLSPHhP94uoMWnzXUd4xHgR4iVt4FF21q)
+  ammTaker: portfolio iX8vcWWNNZWaraEE8WsWa1nYni5wsBWTH8kAL5kbfTv owner 9FpUxaM36CoswwAmnRPJQGnhBkfik3mHNjh4EV1Cors8 with $30.000000 (4ptCsGqQ3XTqYYrYbyjefeFAK5k2ehkiBPTvWhUBpRPU1e7PsJE6hqhKg1LLYjcXFg1dQ13rkuD32UeFpK6hbgxh)
+  idle: portfolio AXjUbzEEeLXSvSEFM1zGJBmAhSPAaZ4ZYtAxYgdbusBz owner 6LYtNhDKHR9bKAbxz6rByo4wmFtLyGBYiHwt1wuwBTRz with $44.710000 (mJ8RtaMvpYvnGz6fKPc5J8wGMpefiXUFcRoC8yZbcW9xzq3mS5nyFLmspDU6y6aR445oC8aAbzyeuvc6icEdEPe)
+  empty: portfolio 4TxpbeTVXPWh1fi5TVryx9ZgLDmqvQnhiavRCi2FA43H owner 6LYtNhDKHR9bKAbxz6rByo4wmFtLyGBYiHwt1wuwBTRz with $0.000000 (5q8MC55wYdkanwMGteGh4heYn5DdGsyRQrTTvgGRLU1aXKmXbPVvCtrZpTdy769RDG4m5GTTAheJ9bNeQZAdW7rr)
+    retry hunter pair (107 insufficientMargin)
+    retry hunter pair (107 insufficientMargin)
+    retry hunter pair (107 insufficientMargin)
+    retry hunter pair (107 insufficientMargin)
+    retry hunter pair (107 insufficientMargin)
+ERR Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x6b. 
+Logs: 
+[
+  "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program Ey4EzZkXKGDXvFGnSzuuMTQLnZsweozB46HfJz13AbF3 invoke [1]",
+  "Program Ey4EzZkXKGDXvFGnSzuuMTQLnZsweozB46HfJz13AbF3 consumed 3311 of 599850 compute units",
+  "Program Ey4EzZkXKGDXvFGnSzuuMTQLnZsweozB46HfJz13AbF3 failed: custom program error: 0x6b"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details
+  hunter: ETH long 249195 on DutxmEdpUTZU68ot38KaV4r4LXgAhPwZWepnQoSHuBgR vs its own short on 5a6VDDirJUaQWLBndPCkNBT9rF9FLco2g8fSdwy1AQYg (rEVJtQ6iQ7LTWFPiFQmS88sSFHRYuuKNPHsSs8UYMHLzh1ZH1ckpjPKWvPeXQsRYvyGkjHFiHbxoPWF3czZRWfx)
+  amm taker: BTC long 835 through the OracleAmm — the LP HuWiGrD462b8mhTgn3oNwdfx53dd8cov6BfvapzumDyT now holds the short (46deTALs11DpiqC3jDgwhHRo7f78JaJXjVpuWkachVjnZgwduZdkwD5VFfaydnNRfvGmn8iMTuPBPXDsG9Cb3Gzm)
+  hunterLong DutxmEdpUTZU68ot38KaV4r4LXgAhPwZWepnQoSHuBgR: capital $43.697683 + locked $35.660995, long 249195@m4
+  hunterShort 5a6VDDirJUaQWLBndPCkNBT9rF9FLco2g8fSdwy1AQYg: capital $39.077683 + locked $35.660995, short 249195@m4
+  ammTaker iX8vcWWNNZWaraEE8WsWa1nYni5wsBWTH8kAL5kbfTv: capital $25.986555 + locked $3.957466, long 835@m3
+  idle AXjUbzEEeLXSvSEFM1zGJBmAhSPAaZ4ZYtAxYgdbusBz: capital $44.710000 + locked $0.000000, flat
+  empty 4TxpbeTVXPWh1fi5TVryx9ZgLDmqvQnhiavRCi2FA43H: capital $0.000000 + locked $0.000000, flat
+R6-THIRD setup done

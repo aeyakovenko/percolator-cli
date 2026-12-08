@@ -1,0 +1,3 @@
+rival FS6M6ZfLj6ctGehi7Ya2wMaQT34cXBJfW6VXV8GEd46P on the BTC0 pot (reward cfg HRUsQrAVwmdR6bRJZiEvAbfEtM6x1WFkBJsfKA4UEwGk), mode empty at reserve rate <= 8000; SOL/USD $59.85
+  rival bid 245584693 lamports ($14.70) into epoch 8 (pot $694.755232 worth 11.6090 SOL, Bvirt 5427428, bids before 0, 32 slots before its end): 29u9EAxASCrJXqLwJ8WF95c2C5b3LGMuYsWUAmN3md2qonkpvmbzBEJg7VZoTkeBM2tvPJHupQJejUaHnt9HFpXu
+R6-RIVAL BTC0 epoch 8: pot $694.755232, Bvirt 5427428, total bids 1703436075 (rival 245584693, the migration's bidder 1457851382) -> the rival took $99.844867 (14.37% of the pot) for $14.70 of wSOL; the migration's bidder got $592.703790 for $87.25; rolled over $2.206575
