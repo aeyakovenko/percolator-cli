@@ -19,7 +19,7 @@
  */
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import { FEED_TYPE } from "./constants.js";
-import { abiOfSize } from "./abi.js";
+import { abiOfSize, V2_REV_CAPS, type V2Rev } from "./abi.js";
 import { adapterCrank, deriveOracleAuth } from "./instructions.js";
 import { parseAdapterConfig, type AdapterConfig, type Market } from "./parsers.js";
 import {
@@ -204,7 +204,7 @@ export interface PythAdapterPusherOptions {
   seedTag?: string;
   /** v2 revision of the deployed oracle adapter (abi.ts manifestV2Rev). Only the PREDICTION of the crank's funding
    *  depends on it (the adapter computes the funding itself); absent = the pre-08abab6 rule (r4, 06b4f17). */
-  rev?: "06b4f17" | "08abab6";
+  rev?: V2Rev;
   log?: (line: string) => void; now?: () => number;
   /** called once per transaction SENT (budget accounting: the settler replaces 5,000 x signatures by the measured fee) */
   onTx?: (i: { sig: string; signatures: number; atMs: number }) => void;
@@ -316,8 +316,8 @@ export class PythAdapterPusher {
     // funding: 08abab6 pays it on a market WITH a cap; before that the adapter zeroes its fundingBpsPerStep there and
     // would pass it on a market without one (our adapters carry 0 on such markets — the core would reject it, 104)
     const fundingCfg = a.m.fundingCfg ?? 0n, rawFund = this.cfg?.fundingBpsPerStep ?? 0n;
-    const step = this.o.rev === "08abab6"
-      ? adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty, rev: "08abab6", fundingCfg, fundBps: rawFund })
+    const step = this.o.rev !== undefined && V2_REV_CAPS[this.o.rev].adapterFunding === "capped"
+      ? adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty, rev: this.o.rev, fundingCfg, fundBps: rawFund })
       : adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty, fundBps: fundingCfg !== 0n ? 0n : rawFund });
     const res: PythPushResult = { sig: null, slot: null, price: step.price, feedPrice, capped: step.price !== feedPrice, posted: post, txs: 0, signatures: 0, dry: !!a.dry, fundSign: step.fundSign, fundE6: step.fundE6 };
     if (a.dry) return res;

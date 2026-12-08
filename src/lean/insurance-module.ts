@@ -4,7 +4,8 @@
  * scan. Mirrors the `ix_ins_*` builders of svm-runner/src/main.rs:1492-1581 @ 1ec11db byte for byte.
  *
  * MODEL
- *   - CreateMarket (core) freezes Market.insuranceAuth = pool, pool = PDA(["ins_pool", market], moduleProgram).
+ *   - CreateMarket (core) freezes Market.insuranceAuth = pool, pool = PDA(["ins_pool", market], moduleProgram)
+ *     (8dc1bbe: PDA(["ins_pool", market, cooldownSlots u64 LE]) — see "8dc1bbe" below).
  *   - InitPool (op 0, permissionless, one-shot): CREATES the pool PDA, binds it to (percolator program, dex, market,
  *     quote mint) and stores `cooldownSlots` (caller-chosen, immutable, <= 7 days).
  *   - Deposit (op 1): mints shares at NAV = I + F (Market.insurance + Market.insFronted), then CPIs core op 8 with the
@@ -25,6 +26,16 @@
  *   of 152 B), `cooldownSlots` <= MAX_COOLDOWN_SLOTS = 1,512,000 (~7 days). InitPool is still PERMISSIONLESS: whoever
  *   calls it first for a market picks the immutable cooldown (0..7 days) — create the market and its pool in ONE
  *   transaction (the deploy runbook does).
+ *
+ * 8dc1bbe (upstream #35 / #36; abi.ts "8dc1bbe vs 08abab6") — a NEW module ELF, selected per call (every default below is
+ *   the <= 08abab6 behaviour, which is what the live mainnet module runs):
+ *   - pool = PDA(["ins_pool", market, cooldownSlots u64 LE]): deriveInsPool's third argument / `poolSeeds: "cooldown"`
+ *     (InitPool) / `poolCooldownSlots` (Deposit, Withdraw). The seed scheme is a property of the POOL (fixed when it was
+ *     created); an 8dc1bbe module creates only 3-seed pools and its Withdraw can sign only for a 3-seed pool. A 2-seed
+ *     pool under 8dc1bbe code still takes deposits but cannot pay out (insPoolPayable).
+ *   - Deposit into a fresh receipt needs the receipt's signature: `receiptSigner: true` (the receipt keypair signs the
+ *     transaction that creates the receipt account anyway).
+ *   - Deposit needs an ACTIVE market and insFronted <= floor(NAV * maxFrontBps / 10000): insLateDepositProblem.
  *
  * NOT the r4 core receipt: a module InsReceipt is 88 B with magic "INSR" like the r4 one (constants.ts InsOff) but has
  * other offsets. The owner program tells them apart; parseModuleInsReceipt / parseInsReceipt do not check the owner.
@@ -76,9 +87,39 @@ function distinct(fn: string, named: [string, PublicKey][]) {
   }
 }
 
-/** pool = PDA(["ins_pool", market], moduleProgram) — the value to pass as CreateMarket's insuranceAuth. */
-export function deriveInsPool(moduleProgram: PublicKey, market: PublicKey): [PublicKey, number] {
-  return PublicKey.findProgramAddressSync([INS_POOL_SEED, market.toBuffer()], moduleProgram);
+/** How a pool's address was derived: "legacy" = ["ins_pool", market] (module code <= 08abab6), "cooldown" =
+ *  ["ins_pool", market, cooldownSlots u64 LE] (8dc1bbe). Fixed for the life of the pool. */
+export type InsPoolSeeds = "legacy" | "cooldown";
+/** The pool PDA — the value to pass as CreateMarket's insuranceAuth.
+ *  Two arguments: ["ins_pool", market] (module code <= 08abab6 — the live mainnet pools).
+ *  With `cooldownSlots`: ["ins_pool", market, cooldownSlots u64 LE] (8dc1bbe, svm-runner derive_ins_pool): the cooldown
+ *  the pool will be / was created with; another cooldown is another address. */
+export function deriveInsPool(moduleProgram: PublicKey, market: PublicKey, cooldownSlots?: bigint): [PublicKey, number] {
+  if (cooldownSlots === undefined) return PublicKey.findProgramAddressSync([INS_POOL_SEED, market.toBuffer()], moduleProgram);
+  const cd = Buffer.alloc(8); cd.writeBigUInt64LE(u64Arg("deriveInsPool", "cooldownSlots", cooldownSlots), 0);
+  return PublicKey.findProgramAddressSync([INS_POOL_SEED, market.toBuffer(), cd], moduleProgram);
+}
+/** Which derivation gives `pool` for (module, market, the pool's stored cooldownSlots); null = neither (not this
+ *  market's pool of this module). */
+export function insPoolSeedsOf(moduleProgram: PublicKey, market: PublicKey, pool: PublicKey, cooldownSlots: bigint): InsPoolSeeds | null {
+  if (deriveInsPool(moduleProgram, market)[0].equals(pool)) return "legacy";
+  if (deriveInsPool(moduleProgram, market, cooldownSlots)[0].equals(pool)) return "cooldown";
+  return null;
+}
+/** Can the module code PAY OUT of a pool with these seeds? Withdraw's CPI into core op 9 is signed with the derivation
+ *  of the CODE (`moduleSeeds`: "legacy" for <= 08abab6, "cooldown" for 8dc1bbe — abi.ts V2_REV_CAPS.insPoolSeedsCooldown
+ *  / insModuleRevOfCode); when the pool sits at the other derivation the CPI fails for every payout > 0 (the runtime
+ *  refuses the pool's signature) and the pool's insurance is stranded until the module code changes back. Deposit needs
+ *  no PDA signature and keeps working either way. */
+export const insPoolPayable = (poolSeeds: InsPoolSeeds, moduleSeeds: InsPoolSeeds): boolean => poolSeeds === moduleSeeds;
+/** 8dc1bbe Deposit guard (handleDeposit :422-430), null when the deposit passes it: the market must be ACTIVE (101
+ *  invalidStatus) and insFronted <= floor((insurance + insFronted) * maxFrontBps / 10000) (103 invalidParams).
+ *  `status`: Market.status (0 = ACTIVE). The <= 08abab6 module has neither check. */
+export function insLateDepositProblem(m: InsMarketView & { status: number; maxFrontBps: bigint }): { code: number; why: string } | null {
+  if (m.status !== 0) return { code: 101, why: `market status ${m.status} is not ACTIVE` };
+  const nav = m.insurance + m.insFronted, cap = (nav * m.maxFrontBps) / 10_000n;
+  if (m.insFronted > cap) return { code: 103, why: `insFronted ${m.insFronted} > floor(NAV ${nav} * maxFrontBps ${m.maxFrontBps} / 10000) = ${cap}` };
+  return null;
 }
 
 // ---------------------------------------------------------------- instruction builders
@@ -88,34 +129,43 @@ export const INS_MAX_SANE_COOLDOWN_SLOTS = INS_MAX_COOLDOWN_SLOTS;
  *  percolatorProgram, System program. Data [0, bump, cooldownSlots u64, rentLamports u64] = 18 B.
  *  `cooldownSlots`: a withdraw needs slot >= (receipt.lastDepositBucket << 4) + cooldownSlots (0 = none). Immutable and
  *  chosen by WHOEVER calls InitPool first; the program rejects > INS_MAX_COOLDOWN_SLOTS (103).
- *  `rentLamports`: the pool PDA is topped up to this balance from `payer` (default / minimum INS_POOL_MIN_RENT_LAMPORTS). */
-export function insInitPool(moduleProgram: PublicKey, a: { payer: PublicKey; market: PublicKey; dex: PublicKey; quoteMint: PublicKey; percolatorProgram: PublicKey; cooldownSlots: bigint; rentLamports?: bigint }) {
+ *  `rentLamports`: the pool PDA is topped up to this balance from `payer` (default / minimum INS_POOL_MIN_RENT_LAMPORTS).
+ *  `poolSeeds`: "legacy" (default; module code <= 08abab6) or "cooldown" (8dc1bbe: the pool is the 3-seed PDA of
+ *  `cooldownSlots`, which is then no longer the first caller's choice — any other cooldown is another address, which the
+ *  market's insuranceAuth does not name: 506). Must be the derivation of the deployed module code (its Allocate signs). */
+export function insInitPool(moduleProgram: PublicKey, a: { payer: PublicKey; market: PublicKey; dex: PublicKey; quoteMint: PublicKey; percolatorProgram: PublicKey; cooldownSlots: bigint; rentLamports?: bigint; poolSeeds?: InsPoolSeeds }) {
   const fn = "insInitPool", cd = u64Arg(fn, "cooldownSlots", a.cooldownSlots), rentLamports = u64Arg(fn, "rentLamports", a.rentLamports ?? INS_POOL_MIN_RENT_LAMPORTS);
   if (cd > INS_MAX_COOLDOWN_SLOTS) throw new RangeError(`${fn}: cooldownSlots ${cd} > MAX_COOLDOWN_SLOTS ${INS_MAX_COOLDOWN_SLOTS} (the program rejects it, 103)`);
   if (rentLamports < INS_POOL_MIN_RENT_LAMPORTS) throw new RangeError(`${fn}: rentLamports ${rentLamports} < ${INS_POOL_MIN_RENT_LAMPORTS} (the program rejects it, 103)`);
-  const [pool, bump] = deriveInsPool(moduleProgram, a.market);
+  const [pool, bump] = deriveInsPool(moduleProgram, a.market, a.poolSeeds === "cooldown" ? cd : undefined);
   distinct(fn, [["pool", pool], ["payer", a.payer], ["market", a.market], ["dex", a.dex], ["quoteMint", a.quoteMint], ["percolatorProgram", a.percolatorProgram], ["systemProgram", SystemProgram.programId]]);
   const d = Buffer.alloc(18);
   d.writeUInt8(INS_MODULE_IX.InitPool, 0); d.writeUInt8(bump, 1); d.writeBigUInt64LE(cd, 2); d.writeBigUInt64LE(rentLamports, 10);
   return new TransactionInstruction({ programId: moduleProgram,
     keys: [w(pool), w(a.payer, true), r(a.market), r(a.dex), r(a.quoteMint), r(a.percolatorProgram), r(SystemProgram.programId)], data: d });
 }
-interface InsMoveArgs { market: PublicKey; receipt: PublicKey; owner: PublicKey; percolatorProgram: PublicKey }
-function moveKeys(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs, token: PublicKey, fn: string): AccountMeta[] {
-  const [pool] = deriveInsPool(moduleProgram, a.market);
+interface InsMoveArgs { market: PublicKey; receipt: PublicKey; owner: PublicKey; percolatorProgram: PublicKey;
+  /** the pool is an 8dc1bbe pool: its address is the 3-seed PDA of this cooldown (InsPool.cooldownSlots). Absent = the
+   *  2-seed pool of module code <= 08abab6. */
+  poolCooldownSlots?: bigint }
+function moveKeys(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs, token: PublicKey, fn: string, receiptSigner = false): AccountMeta[] {
+  const [pool] = deriveInsPool(moduleProgram, a.market, a.poolCooldownSlots);
   distinct(fn, [["pool", pool], ["receipt", a.receipt], ["owner", a.owner], ["dex", v.dex], ["market", a.market], ["token", token], ["mint", v.mint], ["vault", v.vault],
     ["tokenProgram", v.tokenProgram ?? TOKEN_PROGRAM_ID], ["percolatorProgram", a.percolatorProgram]]);
-  return [w(pool), w(a.receipt), r(a.owner, true), w(v.dex), w(a.market), w(token), r(v.mint), w(v.vault), r(v.tokenProgram ?? TOKEN_PROGRAM_ID), r(a.percolatorProgram)];
+  return [w(pool), w(a.receipt, receiptSigner), r(a.owner, true), w(v.dex), w(a.market), w(token), r(v.mint), w(v.vault), r(v.tokenProgram ?? TOKEN_PROGRAM_ID), r(a.percolatorProgram)];
 }
 /** op 1 Deposit. `receipt`: a fresh 88 B account owned by the module (zeroed) or the owner's existing receipt of this
  *  pool. Accounts (10): pool(W), receipt(W), owner(S), dex(W), market(W), sourceToken(W), mint, vault(W), tokenProgram,
- *  percolatorProgram. Data [1, amount u64] = 9 B. */
-export function insDeposit(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs & { sourceToken: PublicKey; amount: bigint }) {
+ *  percolatorProgram. Data [1, amount u64] = 9 B.
+ *  `receiptSigner` (8dc1bbe, svm-runner ix_ins_deposit_signed): mark the receipt as a signer — REQUIRED by an 8dc1bbe
+ *  module for a FRESH receipt (magic == 0; MissingRequiredSignature otherwise), not needed for a receipt that already
+ *  holds this owner's shares (its key is not needed again). The receipt keypair must then sign the transaction. */
+export function insDeposit(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs & { sourceToken: PublicKey; amount: bigint; receiptSigner?: boolean }) {
   const fn = "insDeposit", amount = u64Arg(fn, "amount", a.amount);
   if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0`);
   const d = Buffer.alloc(9);
   d.writeUInt8(INS_MODULE_IX.Deposit, 0); d.writeBigUInt64LE(amount, 1);
-  return new TransactionInstruction({ programId: moduleProgram, keys: moveKeys(moduleProgram, v, a, a.sourceToken, fn), data: d });
+  return new TransactionInstruction({ programId: moduleProgram, keys: moveKeys(moduleProgram, v, a, a.sourceToken, fn, a.receiptSigner === true), data: d });
 }
 /** op 2 Withdraw: burn `burnShares` of the owner's receipt for floor(burnShares * I / totalShares) of CASH (see
  *  insWithdrawPayout). Same 10 accounts with destToken in place of sourceToken. Data [2, burnShares u64] = 9 B. */

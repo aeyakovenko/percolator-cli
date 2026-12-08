@@ -525,10 +525,31 @@ export function assertManifestAbi(m: { abi?: unknown } | null | undefined, dexSi
  *  Never deploy an f0de151 / 2d4ad2f build against these pins. */
 export type V2Program = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher";
 export const V2_PROGRAMS: readonly V2Program[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"];
-/** The two v2 revisions this client runs against: "06b4f17" (round 5 as deployed on mainnet 2026-12-07) and "08abab6"
- *  (06b4f17 + upstream #25 / #30). ONE layout table (LEAN_ABI.v2); what differs is V2_REV_CAPS and the ELFs. */
-export type V2Rev = "06b4f17" | "08abab6";
-export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6"];
+/** The v2 revisions this client runs against: "06b4f17" (round 5 as first deployed on mainnet), "08abab6" (06b4f17 +
+ *  upstream #25 / #30; the LIVE mainnet round 5 since the in-place upgrade of 2026-12-07) and "8dc1bbe" (08abab6 with a
+ *  new insurance_module, upstream #35 / #36 — see "8dc1bbe vs 08abab6" below). ONE layout table (LEAN_ABI.v2); what
+ *  differs is V2_REV_CAPS and the ELFs.
+ *
+ *  8dc1bbe vs 08abab6 — ONLY insurance_module.so changes (15,824 B f9114dfc… -> 16,256 B 013d3dac…); percolator,
+ *  oracle_adapter, reward_module and oracle_amm_matcher are BYTE-IDENTICAL. No account layout, opcode or error number
+ *  changes. The module's rule changes (Percolator/InsuranceModule.lean):
+ *    1. pool PDA seeds ["ins_pool", market, cooldownSlots u64 LE] (was ["ins_pool", market]): the cooldown InitPool
+ *       stores is bound into the address CreateMarket pins as insuranceAuth, so a stranger who front-runs InitPool can no
+ *       longer pick another cooldown (#36). InitPool's Allocate / Assign and Withdraw's CPI into core op 9 sign with these
+ *       seeds, the cooldown read from the instruction data (InitPool) / from the pool account @8 (Withdraw).
+ *    2. Deposit into a FRESH receipt (magic == 0) needs the receipt account's signature (MissingRequiredSignature
+ *       otherwise): nobody can initialize somebody else's pre-allocated receipt (#35).
+ *    3. Deposit needs Market.status == ACTIVE (101 invalidStatus; was: any status but TOMBSTONED) and
+ *       insFronted <= floor((insurance + insFronted) * maxFrontBps / 10000) (103 invalidParams) — no late deposit under
+ *       an over-cap front.
+ *  NOT upgrade-compatible for an EXISTING pool: a pool created by <= 08abab6 code sits at the 2-seed address, the
+ *  8dc1bbe Withdraw signs with the 3-seed derivation, so its CPI into core op 9 fails for every payout > 0 — the pool's
+ *  cash is stranded for as long as the module runs 8dc1bbe, while Deposit (no PDA signature) still takes money. Shown
+ *  on devnet: lean-devnet/8dc1bbe/README.md. NEVER upgrade a module in place that serves pools holding insurance;
+ *  V2_REV_LATEST therefore stays "08abab6" (the live code) and 8dc1bbe is selected explicitly (V2_REV=8dc1bbe, new
+ *  program ids). */
+export type V2Rev = "06b4f17" | "08abab6" | "8dc1bbe";
+export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6", "8dc1bbe"];
 export const V2_REV_LATEST: V2Rev = "08abab6";
 /** 08abab6: built from the tarball of 08abab6 with the lean-svm revision its lakefile.toml / lake-manifest.json pin
  *  (0bf0352), scripts/build-and-test.sh as shipped. Upstream deleted Percolator/Verify/MainnetFacts.lean at this commit;
@@ -550,10 +571,22 @@ export const V2_CODE_BY_REV: Readonly<Record<V2Rev, Readonly<Record<V2Program, {
     insurance_module: { len: 15_824, sha256: "f9114dfcbe44acd451ae105ea9688d7fdd0b53f0252109cd6cff110d6a8071c2" },
     oracle_amm_matcher: { len: 25_656, sha256: "1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f" },
   },
+  // built from the tarball of 8dc1bbe with its pinned lean-svm 0bf0352 (/home/ubuntu/build-tree/8dc1bbe/0bf0352),
+  // scripts/build-and-test.sh as shipped: == the ELF table of PROOFS.md at 8dc1bbe. Only insurance_module is new (+432 B).
+  "8dc1bbe": {
+    percolator: { len: 97_416, sha256: "b5c6ff8bd87d29e3cb9e96205111a5640760aa0d5afeb3c98cb89f48dc7ad14f" },
+    oracle_adapter: { len: 20_368, sha256: "2f060ed911f41335a72591ab2e8aaad83202739fa59a0310ebe4b27b2221a9ef" },
+    reward_module: { len: 23_560, sha256: "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c" },
+    insurance_module: { len: 16_256, sha256: "013d3dac31acab3f83adebb193c05a2058e91ec89b1feccf7f848de933e0ff2c" },
+    oracle_amm_matcher: { len: 25_656, sha256: "1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f" },
+  },
 };
 /** The ELFs of the LATEST revision (what scripts/lean-v2-deploy.ts deploys). */
 export const V2_CODE = V2_CODE_BY_REV[V2_REV_LATEST];
-/** The three rules that differ between the v2 revisions (see "08abab6 vs 06b4f17"). */
+/** The rules that differ between the v2 revisions (see "08abab6 vs 06b4f17" and "8dc1bbe vs 08abab6"). The first three
+ *  belong to percolator / oracle_adapter / oracle_amm_matcher (8dc1bbe == 08abab6 there: the same ELFs); the `ins*`
+ *  ones belong to the insurance_module ALONE — read them for the revision of the deployed MODULE (its code hash,
+ *  insModuleRevOfCode), never for the revision of another program. */
 export const V2_REV_CAPS: Readonly<Record<V2Rev, {
   /** when the oracle adapter's crank passes funding: "inverted" (06b4f17: only on a market WITHOUT a cap, where the
    *  core rejects it — so never in practice) or "capped" (08abab6: on a market with a cap, clamped to the core's cap) */
@@ -562,21 +595,37 @@ export const V2_REV_CAPS: Readonly<Record<V2Rev, {
   op13Fresh: boolean;
   /** the OracleAmm ctx pins its LP portfolio (@80) and Op 2 quotes for that portfolio only */
   ammLpPin: boolean;
+  /** insurance_module: the pool PDA seeds carry cooldownSlots (["ins_pool", market, cooldownSlots u64 LE]); InitPool
+   *  creates and Withdraw signs for THAT address only — a pool at the other derivation cannot pay out under this code */
+  insPoolSeedsCooldown: boolean;
+  /** insurance_module: Deposit into a fresh receipt (magic == 0) needs the receipt's signature */
+  insReceiptSigner: boolean;
+  /** insurance_module: Deposit needs status ACTIVE (101) and insFronted <= NAV * maxFrontBps / 10000 (103) */
+  insLateDepositGuard: boolean;
 }>> = {
-  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false },
-  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true },
+  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false },
+  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false },
+  "8dc1bbe": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true },
 };
-/** The v2 revision a manifest's deployment runs: `commit` "08abab6" -> "08abab6"; every earlier v2 commit -> "06b4f17"
- *  (the predecessors share its three rules). Throws on an r4 manifest. After an in-place program upgrade the manifest's
- *  `commit` must be rewritten — or use v2RevOfCode on the deployed program. */
+/** The v2 revision a manifest's deployment runs: `commit` "08abab6" / "8dc1bbe" -> itself; every earlier v2 commit ->
+ *  "06b4f17" (the predecessors share its rules). Throws on an r4 manifest. After an in-place program upgrade the
+ *  manifest's `commit` must be rewritten — or use v2RevOfCode on the deployed program. */
 export function manifestV2Rev(m: { abi?: unknown; commit?: unknown } | null | undefined): V2Rev {
   if (manifestAbi(m) !== "v2") throw new Error("manifestV2Rev: not a v2 manifest");
-  return m?.commit === "08abab6" ? "08abab6" : "06b4f17";
+  return m?.commit === "08abab6" || m?.commit === "8dc1bbe" ? m.commit : "06b4f17";
 }
-/** The revision whose `program` ELF has this sha256 (of exactly `len` code bytes), or null. */
+/** The revision whose `program` ELF has this sha256 (of exactly `len` code bytes), or null. Several revisions share an
+ *  ELF (reward_module: all three; percolator / oracle_adapter / oracle_amm_matcher: 08abab6 == 8dc1bbe): the EARLIEST one
+ *  is returned — the revisions that share a program's ELF share every rule of that program. */
 export function v2RevOfCode(program: V2Program, sha256: string): V2Rev | null {
   for (const r of V2_REVS) if (V2_CODE_BY_REV[r][program].sha256 === sha256) return r;
   return null;
+}
+/** The insurance_module rules (V2_REV_CAPS ins*) of the module ELF with this sha256: "legacy" = the 06b4f17 / 08abab6
+ *  module (2-seed pools, no receipt signer, no late-deposit guard), "8dc1bbe" = the #35 / #36 module; null = unknown code. */
+export function insModuleRevOfCode(sha256: string): "legacy" | "8dc1bbe" | null {
+  const r = v2RevOfCode("insurance_module", sha256);
+  return r === null ? null : V2_REV_CAPS[r].insPoolSeedsCooldown ? "8dc1bbe" : "legacy";
 }
 
 /**

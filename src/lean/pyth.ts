@@ -20,6 +20,7 @@
 import { createHash } from "crypto";
 import { AccountMeta, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import { BPS_DEN, MAX_PRICE, PythOff } from "./constants.js";
+import { V2_REV_CAPS, type V2Rev } from "./abi.js";
 
 export const PYTH_RECEIVER_PROGRAM_ID = new PublicKey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
 export const PYTH_PUSH_ORACLE_PROGRAM_ID = new PublicKey("pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT");
@@ -316,8 +317,8 @@ export function parsePriceUpdateV2(d: Buffer): PriceUpdateV2 {
  */
 export function adapterCrankStep(a: {
   mark: bigint; feedPrice: bigint; maxMoveBps: bigint; landingSlot: bigint; lastOracleSlot: bigint; isEmpty: boolean; fundBps?: bigint;
-  /** v2 revision of the adapter (abi.ts V2Rev); absent = the pre-08abab6 rule */
-  rev?: "06b4f17" | "08abab6";
+  /** v2 revision of the adapter (abi.ts V2Rev; 8dc1bbe runs the 08abab6 adapter ELF); absent = the pre-08abab6 rule */
+  rev?: V2Rev;
   /** Market.fundingCfg — read only with rev "08abab6" (default 0 = the market has no cap: no funding) */
   fundingCfg?: bigint;
 }): { price: bigint; step: bigint; maxAllowed: bigint; fundSign: 0 | 1; fundE6: bigint } {
@@ -328,7 +329,7 @@ export function adapterCrankStep(a: {
   if (a.feedPrice >= a.mark) { const raw = a.feedPrice - a.mark; step = raw < maxAllowed ? raw : maxAllowed; price = a.mark + step; }
   else { const raw = a.mark - a.feedPrice; step = raw < maxAllowed ? raw : maxAllowed; if (a.mark > step) price = a.mark - step; else { price = 1n; step = a.mark - 1n; } }
   const rem = maxAllowed >= step ? maxAllowed - step : 0n, fundBps = a.fundBps ?? 0n;
-  if (a.rev === "08abab6") {
+  if (a.rev !== undefined && V2_REV_CAPS[a.rev].adapterFunding === "capped") {
     const cfg = a.fundingCfg ?? 0n;
     if (cfg !== 0n && fundBps > 0n && a.feedPrice !== a.mark && rem > 0n) {
       const maxFundE6 = ((cfg >> 32n) & 0xffffn) * 100n;

@@ -115,12 +115,15 @@ const EXEC = MODE !== "dry";
 const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 const V2 = LEAN_ABI.v2;
-/** the v2 revision to deploy: 08abab6 (default) or 06b4f17 (the live round-5 code: for a devnet mirror of it) */
+/** the v2 revision to deploy: 08abab6 (default: the live round-5 code), 06b4f17 (round 5 before its in-place upgrade:
+ *  for a devnet mirror) or 8dc1bbe (08abab6 with the #35 / #36 insurance_module: 3-seed pools, receipt signer, late-deposit
+ *  guard — NEW program ids only, never an in-place upgrade of a module with funded pools: lean-devnet/8dc1bbe/README.md) */
 const REV = (process.env.V2_REV ?? V2_REV_LATEST) as V2Rev;
 if (!V2_REVS.includes(REV)) throw new Error(`V2_REV must be one of ${V2_REVS.join(", ")}`);
 const V2_CODE = V2_CODE_BY_REV[REV], REV_CAPS = V2_REV_CAPS[REV];
-// each revision as built with the lean-svm revision its lakefile pins (06b4f17: dd12ad9, 08abab6: 0bf0352), scripts/build-and-test.sh as shipped
-const BUILD = process.env.V2_BUILD_DIR ?? (REV === "06b4f17" ? "/home/ubuntu/build-tree/06b4f17/dd12ad9/percolator-lean/build" : "/home/ubuntu/build-tree/08abab6/0bf0352/percolator-lean/build");
+// each revision as built with the lean-svm revision its lakefile pins (06b4f17: dd12ad9, 08abab6 / 8dc1bbe: 0bf0352), scripts/build-and-test.sh as shipped
+const BUILD = process.env.V2_BUILD_DIR ?? ({ "06b4f17": "/home/ubuntu/build-tree/06b4f17/dd12ad9/percolator-lean/build", "08abab6": "/home/ubuntu/build-tree/08abab6/0bf0352/percolator-lean/build",
+  "8dc1bbe": "/home/ubuntu/build-tree/8dc1bbe/0bf0352/percolator-lean/build" } satisfies Record<V2Rev, string>)[REV];
 // ONE key directory and ONE manifest per deployment. The live round 5 (06b4f17) owns ~/.config/solana/lean-v2 and
 // lean-mainnet-v2.json: an 08abab6 deployment on new ids never reads or writes either.
 // V2_KEY_DIR (any mode) names the directory explicitly — scripts/lean-mainnet-r5-migrate.ts uses it to run steps 3..7 of
@@ -291,7 +294,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   say("\n[0 local v2 build]");
   for (const p of PROGRAMS) {
     const f = `${BUILD}/${p}.so`, st = fs.statSync(f);
-    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the pinned ${REV} build (${REV === "06b4f17" ? "upstream MainnetFacts.lean constant" : "== upstream PROOFS.md ELF table"})`);
+    ck.ok(st.size === V2_CODE[p].len && sha256File(f) === V2_CODE[p].sha256, `${p}.so: ${st.size} B sha256 ${V2_CODE[p].sha256.slice(0, 16)}… == the pinned ${REV} build (${REV === "06b4f17" ? "upstream MainnetFacts.lean constant" : `== upstream PROOFS.md ELF table at ${REV}`})`);
   }
   if (ck.fails.length) throw new Error("the local build is not the pinned v2 build");
 
@@ -361,7 +364,9 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   ck.note(`TRUST: the program upgrade authority ${O.toBase58()} is KEPT on all ${PROGRAMS.length} programs (${PROGRAMS.join(", ")}) — one key that can replace program code. Check: \`solana program show <program id>\` (Authority = this key) and sha256 of the ProgramData code == the pinned ${V2.commit} hashes (MainnetFacts.lean). No other admin role exists: DEX adminless, market oracleAuth = adapter PDA, adapter cfg self-signed (no admin), insuranceAuth = module pool PDA, bufferAuth ${BUF_AUTH_MODE === "none" ? "zero" : "the funder wallet (BUFFER_AUTH=wallet!)"}, rewardRecipient = reward-module PDA, OracleAmm ctx ownerless`);
   if (ck.fails.length) throw new Error("program verification failed");
   const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module;
-  const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? deriveInsPool(INSM, market)[0] : undefined;
+  // 8dc1bbe: the pool PDA carries the cooldown in its seeds (the address CreateMarket pins decides the cooldown)
+  const poolOf = (market: PublicKey): PublicKey => deriveInsPool(INSM, market, REV_CAPS.insPoolSeedsCooldown ? INS_COOLDOWN : undefined)[0];
+  const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? poolOf(market) : undefined;
   Object.assign(mani, { abi: "v2", commit: REV, round: 5, cluster: CLUSTER, network: DEVNET ? `devnet (v2 ${REV} smoke)` : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
     rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
   save();
@@ -423,7 +428,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       adapterInit(ADP, { cfg: aKp.publicKey, admin: O, percolator: P, market: mKp.publicKey, feed, feedType: FEED_TYPE.PYTH_V2, maxFeedAge: MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS, fundingBpsPerStep: FUND_STEP, feedId: Buffer.from(feedId, "hex"), cfgSigns: true }),
       // module mode: the pool PDA is created in the SAME transaction as its market, so nobody else can call the
       // permissionless InitPool first and choose the immutable cooldown
-      ...(INS_AUTH_MODE === "module" ? [insInitPool(INSM, { payer: O, market: mKp.publicKey, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN })] : []),
+      ...(INS_AUTH_MODE === "module" ? [insInitPool(INSM, { payer: O, market: mKp.publicKey, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN, poolSeeds: REV_CAPS.insPoolSeedsCooldown ? "cooldown" : "legacy" })] : []),
     ];
     { // the whole birth must fit one transaction (1232 B)
       const t = new Transaction({ feePayer: O, recentBlockhash: "11111111111111111111111111111111" }).add(...tx1);
@@ -458,7 +463,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     if (!m0.rewardRecipient.equals(rewAuth) || !m0.oracleAuth.equals(oracleAuth)) throw new Error(`${s}: market ${mPub.toBase58()} does not carry the recorded reward recipient / oracle authority`);
     e.marketId = m0.marketId.toString(); save();
     if (INS_AUTH_MODE === "module") {
-      const pool = deriveInsPool(INSM, mPub)[0], pb = await acct(conn, pool);
+      const pool = poolOf(mPub), pb = await acct(conn, pool);
       if (!pb) throw new Error(`${s}: the InsuranceModule pool ${pool.toBase58()} was not created with the market`);
       const pl = parseInsPool(pb);
       if (!pl.market.equals(mPub) || !pl.dex.equals(DEX) || !pl.percolatorProgram.equals(P) || pl.cooldownSlots !== INS_COOLDOWN) throw new Error(`${s}: pool ${pool.toBase58()} is not bound to this market / cooldown ${INS_COOLDOWN}`);
@@ -472,7 +477,9 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
         const rc = Keypair.generate();
         e.insReceipt = rc.publicKey.toBase58(); save();   // recorded before it is sent (a receipt key is only needed once, to create the account)
         await send(`${s}.insurance`, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rc.publicKey, lamports: await rent(MODULE_INS_RECEIPT_SIZE), space: MODULE_INS_RECEIPT_SIZE, programId: INSM }),
-          insDeposit(INSM, VA, { market: mPub, receipt: rc.publicKey, owner: O, percolatorProgram: P, sourceToken: fTok, amount: PRIZE }), ...bufIx], [rc]);
+          insDeposit(INSM, VA, { market: mPub, receipt: rc.publicKey, owner: O, percolatorProgram: P, sourceToken: fTok, amount: PRIZE,
+            // 8dc1bbe: a fresh receipt must sign its first deposit (rc signs this transaction for the createAccount anyway)
+            ...(REV_CAPS.insPoolSeedsCooldown ? { poolCooldownSlots: INS_COOLDOWN } : {}), ...(REV_CAPS.insReceiptSigner ? { receiptSigner: true } : {}) }), ...bufIx], [rc]);
       } else   // core op 8: no receipt, no shares — it belongs to whoever holds insuranceAuth
         await send(`${s}.insurance`, [depositInsuranceV2(P, VA, { market: mPub, depositor: O, sourceToken: fTok, amount: PRIZE }), ...bufIx]);
       e.insuranceDepositedAt = new Date().toISOString(); e.insuranceDeposited = PRIZE.toString(); e.bufferDeposited = BUFFER.toString(); save();
@@ -636,7 +643,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     ck.ok(m.buffer !== undefined && m.buffer >= BUFFER && (m.bufferAuth?.toBase58() ?? null) === (BUF_AUTH_MODE === "wallet" ? O.toBase58() : null) && m.cumFronted === 0n && m.cumRepaid === 0n && m.cumBadDebtPaid === 0n,
       `${s} buffer $${U(m.buffer ?? 0n)} (bufferAuth ${m.bufferAuth?.toBase58() ?? "zero"} [${BUF_AUTH_MODE}]; counters cumFronted / cumRepaid / cumBadDebtPaid 0)`);
     if (INS_AUTH_MODE === "module") {
-      const pool = deriveInsPool(INSM, new PublicKey(e.market))[0], pa = await conn.getAccountInfo(pool, "confirmed"), pl = parseInsPool(Buffer.from(pa!.data)), rc = parseModuleInsReceipt((await acct(conn, new PublicKey(e.insReceipt)))!);
+      const pool = poolOf(new PublicKey(e.market)), pa = await conn.getAccountInfo(pool, "confirmed"), pl = parseInsPool(Buffer.from(pa!.data)), rc = parseModuleInsReceipt((await acct(conn, new PublicKey(e.insReceipt)))!);
       ck.ok(pa!.owner.equals(INSM) && pa!.data.length === INS_POOL_SIZE && m.insuranceAuth?.equals(pool) === true && pl.market.toBase58() === e.market && pl.dex.equals(DEX) && pl.percolatorProgram.equals(P) && pl.quoteMint.equals(mint) && pl.cooldownSlots === INS_COOLDOWN
         && rc.pool.equals(pool) && rc.owner.equals(O) && rc.shares + DEAD_INS_SHARES <= pl.totalShares,
         `${s} InsuranceModule pool ${pool.toBase58()}: ${INS_POOL_SIZE} B owned by the module (${pa!.lamports} lamports), == Market.insuranceAuth, bound to the market / dex / program / mint, cooldown ${pl.cooldownSlots} slots; totalShares ${pl.totalShares}, our receipt ${e.insReceipt} holds ${rc.shares} (dead shares ${DEAD_INS_SHARES})`);

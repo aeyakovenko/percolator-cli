@@ -32,7 +32,8 @@ test("revisions: one layout table, two ELF sets; manifest commit and code hash s
   assert.equal(v2RevOfCode("percolator", V2_CODE_BY_REV["06b4f17"].percolator.sha256), "06b4f17");
   assert.equal(v2RevOfCode("oracle_adapter", V2_CODE_BY_REV["08abab6"].oracle_adapter.sha256), "08abab6");
   assert.equal(v2RevOfCode("oracle_adapter", "00"), null);
-  assert.deepEqual(V2_REV_CAPS, { "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false }, "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true } });
+  const core = (r: "06b4f17" | "08abab6") => { const { adapterFunding, op13Fresh, ammLpPin } = V2_REV_CAPS[r]; return { adapterFunding, op13Fresh, ammLpPin }; };
+  assert.deepEqual([core("06b4f17"), core("08abab6")], [{ adapterFunding: "inverted", op13Fresh: false, ammLpPin: false }, { adapterFunding: "capped", op13Fresh: true, ammLpPin: true }]);
   assert.equal(LEAN_ABI.v2.amm.lpPfl, 80); assert.equal(LEAN_ABI.r4.amm.lpPfl, undefined);
 });
 
