@@ -113,7 +113,7 @@ between the funded and the legacy markets.
 | Parameter | Value | Meaning |
 |---|---|---|
 | Initial / maintenance margin | 20% / 10% | max leverage 5x |
-| Liquidation fee | 50 bps, flat | a liquidation pays 50 bps of the notional it closes |
+| Liquidation fee | 50 bps of the closed notional, capped by the liquidated account | the fee is `min(50 bps x notional closed, the account's free capital + that leg's lockedMm)` (percolator-lean `Program.lean`, `liqFee := min maxFee availCap`): a full 50 bps unless the account is nearly wiped out; zero on a fully drawn-down leg |
 | Trade fee | 2 bps | 100% goes to the market's reward pot, claimable only through the reward module's auction |
 | `maxMove` | 5 bps per oracle update | half of that when updates land in consecutive slots. A leg at maintenance margin needs about 400 slots (≈ 160 s) of censored liquidations before it reaches bad debt (devnet: 421 slots, 168 s). Price step plus funding of one update stay inside this clamp |
 | Opening band | IM − MM = 10% | a bilateral or matcher open may be priced up to 10% from the mark; both sides must still hold IM |
