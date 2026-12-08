@@ -1,0 +1,264 @@
+{
+  "steps": {
+    "insurance.BTC": {
+      "at": "2026-12-08T21:56:46.282Z",
+      "receipt": "8TYRCY5v6fRFGXzWK1pXJw3y6Km239uLCt7LJPeKhHX3",
+      "shares": "555729000",
+      "cash": "555729000"
+    },
+    "insurance.ETH": {
+      "at": "2026-12-08T21:56:48.081Z",
+      "receipt": "HduCSEF6v72uWhksrs66w51BRNbkcRSnExVBHv25sehE",
+      "shares": "555729000",
+      "cash": "555729000"
+    },
+    "close.BTC": {
+      "at": "2026-12-08T21:56:51.026Z",
+      "left": []
+    },
+    "close.ETH": {
+      "at": "2026-12-08T21:56:54.510Z",
+      "left": []
+    },
+    "close.BTC0": {
+      "at": "2026-12-08T21:56:54.841Z",
+      "left": []
+    },
+    "close.ETH0": {
+      "at": "2026-12-08T21:56:55.148Z",
+      "left": []
+    },
+    "emptied": {
+      "at": "2026-12-08T21:57:02.442Z"
+    },
+    "windDown": {
+      "at": "2026-12-08T22:29:07.834Z",
+      "slot": 479160580
+    },
+    "resolved": {
+      "at": "2026-12-08T22:29:19.289Z",
+      "slot": 479160633
+    },
+    "pots": {
+      "at": "2026-12-08T22:31:36.978Z"
+    },
+    "upgrade": {
+      "at": "2026-12-08T22:31:43.791Z",
+      "sig": "4WnzU8zaiCNco1HUtbH4yDatUXqvJG9xrhnsrxKu3mn8pJ6Nocrt5mpS1Wr59oL7BEYjogyUbHEtcemN7AeJioWX",
+      "slot": 479161308,
+      "sha256": "013d3dac31acab3f83adebb193c05a2058e91ec89b1feccf7f848de933e0ff2c"
+    },
+    "target": {
+      "target": "694740000",
+      "recovered": "6947434025",
+      "funderUsdc0": "1022862",
+      "at": "2026-12-08T22:31:44.215Z"
+    },
+    "funded": {
+      "at": "2026-12-08T22:31:50.483Z"
+    },
+    "seed": {
+      "at": "2026-12-08T22:31:50.486Z"
+    },
+    "newMarkets": {
+      "at": "2026-12-08T22:32:07.915Z"
+    },
+    "done": {
+      "at": "2026-12-08T22:32:08.296Z",
+      "conservation": "@slot 479161423 V=$7137.012639 SPL=$7137.012639 C=$4356.936927 I=$1389.484148 R=$0.000000 S=$0.000000 Rew=$1.111564 B=$1389.480000"
+    }
+  },
+  "signatures": {
+    "BTC.withdraw-insurance": "5KAMnkNJoABk4hWFf6BZBuKJ3fxQMbFgfjutHUGNeQ4HEx9SqdyakQ33vB8oNjVbbvUpGL7xCw7y6tfGNVG1er7V",
+    "ETH.withdraw-insurance": "p7KNGadWg3TS131BkcMEH2dQhv8wdTHDoT4GHbtvjVSo3LynjGKtDuKa3xz95DXz13AGggXD5BmjZLMh58hkdni",
+    "BTC.close-pair.0": "5wB5mVwfSiy4791Lj4k2koyNaxTTBrmVVxYa1KQgo9GYnz4skL972uLdsR9mxwxPPJtfkVADzWtLuq4naPw2u6wp",
+    "ETH.close-pair.0": "5B4HyYQZsPCsCS5iiLoWsaTXDpukmQkyYaYtetyvbJy4k2gXHPJ7q84miVHQiSNq3G81EmL1xai8CyToEbjHmJGa",
+    "s2.withdraw.btcLong": "2PUFng5pJeQ2ZaDC3i9XSri5Twfe6khufSJ54HmeCi5vj8sVZTFfoGNZnjHE5CRhPTd6ATrCMBCcnoBbn7MTQjLX",
+    "s2.withdraw.ammLp": "2wQVTAXrD8hW6pRA9zCZhpYvi8MvtsarztmzyJzdhEvtvW86xeU4od2b4wPVdkyEb3BizgRGh8rimAWKLDesBTYG",
+    "s2.withdraw.ethShort": "3mio1eEaXyLuc1xAU2c7LELnYJD9ojT7E6BRnyJuKrHpVkT4G3pazwWFe6LqmnVxvMe1dPV7YUzq6xbj5gYQj3oo",
+    "s2.withdraw.btcShort": "5AXPYNJFEBKrw2mjtR4f75ry9DKqCmZr6kLb7FjqBJ9BRgfmWYZnVKrDK6xn1eGWr1kdKsQL7sN9JUfXKnFjrNNJ",
+    "s2.withdraw.ethLong": "mnGXwGnwU53798334kJhcVizN23BvZ5cBFKYJ8nBqsqpfref57463P4ygwJJ9QcQjoq3DD4Br2LhR5cUccYcuYi",
+    "start-wind-down.64": "3uhnyHoc5qEdAgLta3tMB7cSNPfez6YArJVMtuK4AttFyvTKLMDHQhfYahY75rPWmHiD1EHhWtmt2X5eLGhWvNpF",
+    "BTC.resolve": "wnj3SmnK46nB92CxKf8jrUFnkeFbriPnSTQrWH4X2MYKMoDyaq8qRxQcXp4SJr2qXVWekfm2c5v7NEeCHy6dXwf",
+    "BTC0.resolve": "2dUztNvEKpwTJ9424qbX1Kk4XmpoTYj4Bzk3ZtVmFEa1cyQVfvWePDbMy7KDxt9t7scuNnr8ek3LD24CpHjHac6C",
+    "ETH0.resolve": "4US2n6jraXEMwvfhFbnLL4KmDsSi1P2vSk3p8Zg34PKrvhu8MTVWdrRtJy4DTDJ4f2JC88w2Ly5uNp6q5pVZCCeh",
+    "BTC.pot.empty.0": "nDoGzef3zmBZtPDK7BJA6uTL4pXz17j7QBgnSdWpQXCooeK3T1oxJMvXBGSEF5LgHB4FogjNfmmWJ7gmNdpma8x",
+    "ETH.pot.empty.0": "43f88D22uzobh9iCqECf78zaQ1j1DHKUnH6Y4WNicWczDqWoVHinhHFg23nvDmxwAvmDkHbzT3dCiojD6WYuVDxg",
+    "BTC0.pot.empty.0": "5YPfRLVzk89oMJw29SJBWPCWoRV7ekx32E8J8Jh4yJSQHBJwpjX78BYk52tesjbpNNphapir3Ly1wwGbYu2VeDp3",
+    "ETH0.pot.empty.0": "4Qodq6FCtddA65M7Na1eMYCcG6yGqERzPbQEjpKN8nfSp21W3f9zsvqTL2ETtwZUM2kiSnSzhU119GtfXhq3rgjy",
+    "BTC0.pot.settle.1": "5UCbQK1GuQ1ntGrwpzFA5Xxx5JoabqyF8dQv3FV9PCs7mCHnh99WARYG5iBkxEdSVqjf1KqEQfCuBd63ZqwR7o6x",
+    "ETH.pot.settle.1": "56mUHrKC99KqDhbRWsamNBgcHjfvukeABxc7Mej4Vw5bn2oT3PRhyqTUTkxkz8hf5FnQdpjyAHgLN5xEnt73MoFe",
+    "BTC.pot.settle.1": "2dsiVoJujwMbdj8ujPasthCKotazi7t8PNKUodBFTaorsD2i2wY3BVD8KYQ7iFdithXugPYYQtis25tQYyXTxXBG",
+    "ETH0.pot.settle.1": "2egWXoh2rJndxCCXHWYF5HJGg2dXQ5sN6S9ZRw4WeYBNnHmn49FBC3A3fNKh5rauYU1zCq3tgHMSBruBGCMe9TY6",
+    "ETH.pot.empty.1": "mSc6jjp71Jn7biKPE9q1dEuUvYXYLGxcidLNUg1XJP1kvqWB66JrZNBBMBpRNGdfJsSd1AuFhjo6qfVryaReuB8",
+    "BTC0.pot.empty.1": "4EvriZN7tKHuDnnoj5VtEBQww5KDTCgV59FY45vHYT8BZ2gDEGNsUBQwArVeSyUxxTymB62oYFkh96BPLL3dVbEf",
+    "BTC.pot.empty.1": "2Qx5QEVCTNydyD1V8MzgeYTqDpv4TKQTCk4uSkr8aXBTweCEXZMwjQtgysjzR3pmCLVege2GzYfchE3C9me3FGoM",
+    "ETH0.pot.empty.1": "wDEBzDRpqouac1UittcPuSH6YaTx68tSFJBnVKboB4Xs7SihucFULw8GiH3geZdMzis2au47VaGzWT7WBZV3duW",
+    "ETH.pot.settle.2": "42NFJTKRZxoSeKVA9ztcmigCqVLFewENbLacmh6ht5SWPUcdyoCaY3dRdh9MLHXE3AScupphQzrAn3xXbKMsCEBK",
+    "BTC0.pot.settle.2": "TSpKwN1JCdwbLWVVoaHwz7bZ7racoXrmuDdgdbnKkVJHjHx5PN9ycv3xccsAUqufV32xaWRGfoaHsTpauUV47t5",
+    "BTC.pot.settle.2": "kpWmzjmG8hMhdAWuMfg3Wdq2iKWj2qmnYpKFo82dS6svi8UrCk41kzCJL378aAK2UefWScFGg7hBvuoou9vPkAt",
+    "ETH.pot.empty.2": "3X9iRGpGxqKgzrkzemKqyN7c6V3kZAL3un6p1sqK1xNiZmTyDSWsWLpEC3LkvepJ6zDEjtXX3joZPaYuKem1QSrC",
+    "BTC0.pot.empty.2": "65uQMBUNJoMFsa6GC1xVdmKDwsbjLQJvNbeWuxG3cLHYzYihRDe1VxoBdSJPXyzAwjQXuAvWedAb7vC56ncc9oio",
+    "ETH0.pot.settle.2": "5qz8Gw2JLnGy7oZ7oUqVybWDPkJDJdQLfd5Q7587UdsTw7cFWBTQGXmQYoP4xB2swMJTNpWuWz5an8Jixf9NggKL",
+    "BTC.pot.empty.2": "xqi7o4J3Whdxi3gtpRk5dnYcb41rLeBRaEhcGCvddbYEDDdcNSxRK8YimePtS7GjyZqBUoNhJaUZJ9ovL9AgUdk",
+    "ETH0.pot.empty.2": "3DHDckss42RTXPm431xYR4B5tW2Uf5ibqpZnpP8Qebbk44trr8nQ6oWcab1p6suvD9GD7jcci9sm1CY1Bnc3AcVS",
+    "BTC.pot.settle.3": "3Tm755xc2Y13ZXEuk4pwFuEUACpaMq9M68AB6jnpt8NrfkFccDUX7H1tUFB3wzDqxYcmuwGjKBv7cd9yfAwpkevm",
+    "BTC0.pot.settle.3": "5PSY8gAE9h9uBzxA46o5MgVXWHuVL3Qa8UFKvo4KnowCJBBfApeiEdwHefdFVR38FBRQcT5NxW85PddZY3AHd9jZ",
+    "ETH.pot.settle.3": "2PPWquXCHXuSjf1x9kEW9XGjQLnL3jLr7HqKDUq5SmvWitmAsbLpUtWwP8xeXozjK2toVqndosz1gpreoU6Bd9yQ",
+    "BTC.pot.empty.3": "3GoiPb2UooJ3xx7oBboY7zVWGxB6yXwYtoEaPjj3QJoL9CGdkGefZ98XHVw6ESA31zZWuVQqzPxJVtw1Bi5vg9jx",
+    "ETH0.pot.settle.3": "4BMddioaiX2eE7rnKLN4xZvHUQiFsCvxwZ6uW3LKuGLxp6LBZXozbprrqsYrNdTZF2Qex9ydhkDHDyep3Po6BJss",
+    "ETH.pot.empty.3": "2PRXE2bYhpXQs8munJzmCDgMvbxFpHeoVkFJ7cm1vCruETPJc6S7CuJh91JNJMguNLyyyn6UMizXk1srLoT6p166",
+    "BTC0.pot.empty.3": "4VHxqUXyC9xGMUScSwhFKHJbMYrenUKqpso1nwBKeMggHPMEn9cXZAKSe2ffHPHoLCSNpiYCsYJb3EsfSrAPikDP",
+    "ETH0.pot.empty.3": "5WwotgegyGWwpAE5AJaxXtiXV3mj4xw9voLzDJTfugeKMoZnbf6kBxtBc1HwX4eEHEPYa99ftxcBmsnb8Wr71KWk",
+    "BTC.pot.settle.4": "4q8Y5mXteT3ZkuGihtRduA7EXqBHmANGUmmdNu49rAj1qMu7gwqno86bDBzAARe8PBG2nxWg34VZH56SAn2RTjms",
+    "ETH.pot.settle.4": "5wFAYv9V4LhvNkg1SvS3HUBRmzSp2ySkc37uMYZ3oHCSmiG44n8M2CdK7e5iA9gpGt1VZdo4yVYUKhr1U8CLvbX",
+    "BTC0.pot.settle.4": "26JNybSiFpk3ymXiYduA31rrWEHsfmVVEQCKzLLG1cNmAZWK8QhVkvxVaauMf6TVYpd1Jwsz1P9jpKma5yXPL61w",
+    "BTC.pot.empty.4": "2NYPzK8RL9MsrUECQC2Te6VdwyjPqEDLU9pyAyqJNYCVu9HmRVcJBnDqbt667mSaZDJtUmkKRCQi34kBZJnsfp9f",
+    "ETH0.pot.settle.4": "3Ehw7jVVP8gahmiygLwrF4m2awhrKnfBhAeayHgBP3wypGANkezaVzscTVHfRresyReoqULLKXxeLgHvjn9HtFuE",
+    "ETH.pot.empty.4": "2JGE8wqXZhgeTRmAx2e6oAWCMrVGNZTRxDcHESzYWKktuPhgh9ErCJaEcsDUZgvCcD5TWfiAz8uUcRDMJLZdoVQn",
+    "BTC0.pot.empty.4": "3dePZjezewY7eLQjt2fRYe1R44wPwkj3obcp8bkYnieTN1bTKjr3WoNAFHhwjBNapZsUuqShPzS2Uq7VzURRuxeB",
+    "ETH0.pot.empty.4": "hf52b81xtyfvCHedoEapK5B4ZN3Ho8pNAgTWRjZkqzKHN9vd8ERtXemPWoh3QRw13weLvZp53b4HzpDP6oUNdP8",
+    "BTC.pot.settle.5": "3RARTE3jUPcu6uYp22GwimSxcoqbfkSHoKNhH3ny2MTX288Jqh2frxjZFjaS2FuwCqMr47E3gd9CVnyoBQ7gRPYv",
+    "BTC.pot.empty.5": "CfbPGyEEtA9iV7ZFCB9m9BQiijrZqMivXDGG8tcgFwjK7ffv9gjsYEQWkBK29c2P6JFmszy5g6dGVDtiwJQcPLR",
+    "ETH.pot.settle.5": "3Pt32idvZMRQL4xnM4GM1MhYwfEBKKcdqiMAFqHMGHxkU4Gzo2pD31rgmvj6vBHyo5weDwakM2qwAJVdxSH52f3E",
+    "BTC0.pot.settle.5": "3QHR6q3fQW2L45sCCtyWTMqsxArWfoBgN1p5LfAE4b1scTU8EvPPxtjo7aRJxfAXAyFv474cvQCPn1tzk4BMU1zZ",
+    "ETH0.pot.settle.5": "We6Q7SRwaZtVvvV2gXNtdbwUoFQh3iuEVdp4eJUrmpBQgpzKTd2FNa9PvdDHkrXW9x4tYAqfZjbWaH37xaJEcf8",
+    "ETH0.pot.empty.5": "5xHXUUYdnafh6vHtqgDoZodbPqmg8WZrRRDQmS4Y3QLFSTKLqpgnZKU5W5fDTQDFNjjQiNJxu9fwufvkSrcZU95p",
+    "ETH.pot.empty.5": "4Au38683vJYTutVEQFNoC2zkTkaUG7WEryVS72b9ihduM6bUxoT2rL1fQ3UPU36aZfUnTd14ymJDCt96NZyFhL8a",
+    "BTC0.pot.empty.5": "2r59uzoHWm9zNUYMvximts2oLJ8J4mLENWWsXgtYAL85CxgVTG9L67p1qcXChcwp35eCiioGqptbNpQ1aCvqD28F",
+    "BTC.pot.settle.6": "23UZcWhH6vcbTcXmSTV9wERobWnFd53ahmmsSV32ynAwWNMh4DRrRqfwFXJuoRLhb6e5QApvjWfdTHY2kTGxbx68",
+    "BTC.pot.empty.6": "4XGfAs11HVjPH82dHXx382RSmHbyd5T19abbmpBJwCzfwTaDDT7Fv1wmTGRQ8rFwGKTU9NgRRAZDVtYh8Wa8qNbH",
+    "ETH0.pot.settle.6": "6Q8eYMe2YwXZTKKGm1meuFu2bQZagWpfowKBoFU1HcSWWWuwWeo572VixDQ8rJBR5KP6db7pzQDdSc6XnAsAUyk",
+    "ETH.pot.settle.6": "3wu6NTnMbyT9piX5KcfNEXFYnhkHcmx53NaqPTu9gFaCjh47uV8obM6cQxkE86Dh4XeJgv8Dms8Qx9ixzF3u1cRm",
+    "BTC0.pot.settle.6": "29nfiRYhQWYcefgSWpRzkAUFEfvradU5UyPKshBW2iDvTbLjFe2p2NF4aCZnBijpAdyJGCNMZSzehBCWY18SBMQ8",
+    "ETH0.pot.empty.6": "2iDcoohfv2aQFzDfBA3GSFNXZZDoLMycf1XAREVDTZtp64baJKuqzbPjwbXxaHPBVQ1GFwxw3U5JVSDufehP1aHd",
+    "ETH.pot.empty.6": "23X87Dq83f1vv4Z75stCZzs69VnjTWu8im4CuWvBkHjVPwb7BbBGu3gU6zfXz8uofzHnNM1LrHLJssH1BnFHgmbE",
+    "BTC0.pot.empty.6": "2RTR4AHw2pp7vfWp9XSLrySA4zwnDNZCegAffW5jMe53e84Pyxbr23ejJYr8Rqdp7QMmqXaqa37GVqY68Gbh8RMA",
+    "BTC.pot.settle.7": "3eEUC6TMBBTDU8jNGBmULu4c2vULu3bAPMtyVgQCegLJafkNdYfs7xDSdaSSxTLBxBybSZz9JDdYVSWRN89D3nLK",
+    "BTC.pot.empty.7": "criVauS75rByZ85NYhQXYrFfjeYUKK8BwZiVDHAW2DjpVGThtBnFutcmuCsrMMHaCsjwpdGjDwnXERaXLfCThYd",
+    "ETH0.pot.settle.7": "2xtqZMY4nMnwKi6oekHiQ2Mtjddk4RwxmwwjJLUYvDbWBRcwjC1UkCoi1p22brazMbfLdYjhcktQbsdpPZeESoMj",
+    "ETH.pot.settle.7": "2hjxP8mxbLhuUTK4XoauoEETSqPcQZJSU5jRgyZSBZLiULomFrdD4ZZZ6AeDBQoAPbs3E1RLu5eqPsCyQMDa9Ys5",
+    "BTC0.pot.settle.7": "5FwvWg5HnVdf27xxTuWSxqNYAmo3tQosdiacmo9HUim48cb7rnuNqXu5U7xStz8ekE1zP3FU62PnXDYcavx9iqUb",
+    "ETH0.pot.bid.7": "3u9zErYCr4E8BftkeiAxVRzHaCeJmGpTkZzpUrFxX8oBejF2LK86DNLARhk54xkaFrAuUJgBSGrnCyRS9X4Cca9H",
+    "ETH.pot.bid.7": "5rG21AwPhKgjERpw1qxJmVUkP7TFKNiyMYJJ6PUKkGmmNXt5SeVE3JeM8dVPdDQNu9yEeBtW5kKFFCWpLZo9xkRx",
+    "BTC0.pot.empty.7": "4uBB32U3DTRHL6PQZiavmMPsbq5Wz7cWmB483cTUiUwGgi85ftSey7Yqn5oMerDNfMacrZFZy2JxttXEkuyWGkrz",
+    "BTC.pot.settle.8": "CwHg66qgdPxWgyfinwHjU7WqZ36qP6usv3ckcjCSHtGT68CospxuR917MaPzBnkfqDiP1KncpeGKjLN6eDwsmwf",
+    "BTC.pot.empty.8": "vFxZTakwBNupzkXKWH5zR7CgeK6p2tivu3gpmJNVGiGhQUyGrsmcp3o5d5Q6J4cpsLUb5FR6wYYWNvBLeJFtspW",
+    "ETH0.pot.settle.8": "5a4pcZ2LJmubWcDfpzY5e1pTTX4qU5LneLe1fBjckgWvtE7mheLuUqCpNiuQGABTozTgEuuvqs37xfcQA6Wy1Ug6",
+    "ETH.pot.settle.8": "63aVbr7p21a5yGLjALVztK1M8atAM2HjN3ywtm5CHQs4AGYtQU1gUY1vTihhHasdgy8ta3zvz6vUUiu63phUU77h",
+    "BTC0.pot.settle.8": "jv2Pjm1LCznbpvrQNT3oLSpoFMgkryySX72z8EVh3vR9zQaPJw6YixJGPwvUBdQuqgj9bNNMbJ21iBHjWp7YsAT",
+    "ETH0.pot.claim.8.6mTwXb": "2JajVfFTyShC5LTHNWHM8HfaubHo8xk1qoPuGJCmMHvoCD6EnJyMewMa4Ay1yn2b6UWA943xdEv5qsRB9qKYRF1e",
+    "ETH.pot.claim.8.A44TJN": "29CD47RHbKWonog1qnyNYMTdKqGb1uhiTgt8Bktk2ruVnEG6tfGt484JT4ZstwsoLDZ5M2YEyieCitCB5LPGaUHC",
+    "BTC0.pot.empty.8": "96n5NhhawFDUv8kTUdFzfe9BeXHnh2NbYZH7oeRhWyYB7VjZkDnEhcvHw3bA7mGbCDYD2mrK43XuhjiahkRAYiU",
+    "ETH0.pot.bid.8": "2dfgGNPKSL7zAKSfyurLatuU5n7SU2vbNR3Lq2sP6AGnye1wK4KJSbthLNVuQAbwsgKVSZAu7dcSUjp3AfgnJ4k4",
+    "ETH.pot.bid.8": "34PyBJR7fxqxr5zX2NNr5tUfzS1gCjBUqRfNowMSiYgPBoAfWoGPgUqoRnZSSbRBvihAyLwWspcrKHh16h68ARvp",
+    "BTC.pot.settle.9": "3XHUaym9TWwAAKhGMr5rr9UJTPBQYoGgMgq4MuNNT5jHfXCQLuU6Gao8TyytT17k7GefDy2Qu5ogc6dbQtWtp7FP",
+    "BTC.pot.empty.9": "43zv2i91WPoo6LujZXyPdqNoUG2SSZfR6AcRHmLho97NuUyrpRGDLtShEZ5SdKKmznmxu9MStPEj8dpDkxEHfaEi",
+    "BTC0.pot.settle.9": "3YPic2Gdp97RopBsWQdhCqevNZZekamStwQNnFVMdJNxJC5VVKhmUM8zjcNM8DnoFAR1RwsYN2swGxWithKVv4fz",
+    "ETH0.pot.settle.9": "C5CqtWKqTk5YhhspRPyjhNPah4Kjqa2YVoTkuYHNdJFKEVqXHjbWeTngb6wx7C27i6CvxgXypfhkSESxF72xwgm",
+    "BTC0.pot.empty.9": "2yF28SgCE9EVLBkv2XHGSuc1uXPKfQRadXcMn159gVaP1rbHvSaEmSFYskKJsyKhyjMs7XvSMgrEXCBWSqEmwecF",
+    "ETH.pot.settle.9": "3jtjPETSyZYUNgjLiKh6Lms9p4dXLxzQVcHRoyLc7PgMMSjxusRsp736E4nRkiMa3zxc4yt9p5X4nQLNcmmkLnEM",
+    "ETH0.pot.claim.9.3fuJC8": "3keVfj8QDmnWJpniKUcLMheatSJcB4vZ53An7n7MWmf9fCoNY7DDkh14bHH1geLhHxQgREYg6Y1bN3SNgUAyi9KJ",
+    "ETH.pot.claim.9.5VwEU5": "2Hk5MM8FS3bEuzB1v5i833hLqvuUHPUczQwbBtwNzt7mRx5x1LaerCKTgvGsuwkv5rWa9x75rcZKAFLkyivRJDyT",
+    "BTC.pot.settle.10": "2VkR6f2q31FhojrgnQnGC3jKwcWZpd2LjPKB17cXwqDczqTJbtCoA6YSqu7UiAh36iVZ1nNgfbCEFBoMqByA3h1A",
+    "BTC.pot.empty.10": "2TmioedpsF6YSjDW1hr7yZBjZfr5soQ6h6ngxjr8jKCKZWdWcNY8wUK2VYVhAkFkJJFbKuSs6vbxKL22Kd1DSqxq",
+    "BTC0.pot.settle.10": "4ssYB68m5GYa2mk4mEimXs99E6fSAAwG4PJpK8gwxWpiqhxJpffziqWP6UiEbRBjkSaCtjAAS5LbgGQ6L4e4Vxwb",
+    "BTC0.pot.empty.10": "4kxDsKCtbTvhbUcs3cuxnrMASqJzJdGs1vkKLovXcMgjio6movndboVTUYhB7zqUN16YY9RpbNcescX1jyn5FWZY",
+    "BTC.pot.settle.11": "orNhaqAT5j6kph7SaWsTxsz7KYj8xViPDZf89S74kBBoR84sXhHt8p8NA8hGQrsSV2HaT3Qkxb8wdKFRrWNrAQy",
+    "BTC.pot.empty.11": "4ocufn57vNY52JEvCtXD8jFi51ieAuwQzNNKUUdtQ3z5oAkDMmyX4d4ffDtK7S5hMGkdQMsH6v7MVCVv3SdD2qWK",
+    "BTC0.pot.settle.11": "5WT1L7k9uBiGUScawSqgnk56KNrypU5ciZus4iF8PnpxBLbLWakpV2oaJMC7xrL1qPkbDTCeRnybFY16ymUGYyeR",
+    "BTC0.pot.empty.11": "2R3s8VuwmTZdw7JwpoTPHfzJG5tGW9rBHa1XbUpbsZUN3Uy76yar6rrczg3KoWHzuLoMpPWUcHnxazkz9EMjdQ4Y",
+    "BTC.pot.settle.12": "2v7ZMMR2dYXWxo1nCDqWMhBcmVpFjQMwsVZWoTh7Q1kag4nAn1fraxp6PnJrg5Ykxv8T7hrxcJUkgmkrUqombo1y",
+    "BTC0.pot.settle.12": "3zrhT8VcgjVCYtXCBnckkRobMXrgxQpWQ7PZ5cSJVyWXWirnUQJDgvxReL8kTa96YuQzWRLhs1yGJR6mQcwgEuUe",
+    "BTC.pot.bid.12": "28qLB4KQRVuFGagZ7Ms51cFbf7HdaHiTnze4vwdH4RXo6EwT5CsbZ4JR1EMia4jD7gZug9nzjp4jLzHrGrMKiJXB",
+    "BTC0.pot.bid.12": "2UDNZNRoskc2TggmY2gzqKYuxAohTTFy1RRyKDs4sVnQEKfDSqdrh5g1ZmY2QEyszAT45wPf7pNRLchq2oX9ZDJx",
+    "BTC.pot.settle.13": "2k3PXmLLt7qcPVn6KZdKLdwtJgndMqgSprfHeemcxjqU14vaQefqJZ5bvKc6xmzMvR8Xgp5GPg5QdzAuBhi8k1hs",
+    "BTC.pot.claim.13.GRyDZP": "3WHZ1nKe2uhR6kypTtH36CsKUCpnxEvdS36Xx3nR64bqB9diygKoQYSKsYJGWJy3vG1pt8rb5PGuGt79CvPdLysc",
+    "BTC0.pot.settle.13": "5FVyXnvdSoav883CsXHX7VpREK6tn1oWJTi3q2qbxvSvRE19no61RSKRRDTK2Ct9MHhrRhHU4811wxaany8VssRT",
+    "BTC0.pot.claim.13.EYodoF": "21N3PGnQAWcffVVzgdzvYoK4HqwbV2gHVwe5Wnk78HNuVdUbFxqQX5n1mo8Sni3fn9HbvAexUCPEmsFPzXFC6Nba",
+    "BTC.pot.bid.13": "2A62kdoS3XhR47DigY6VSU4FU9xyakkbe6tCqK5MJgpWbJhCC9WysboTKGpwg3QVr7FooAzfLbGkmjChAp7nRwpw",
+    "BTC0.pot.bid.13": "DaVF6oHa9Bj2fssN5FQ73Lq3HVQjx7aQXGVva28iT49ZY9bHMvNPEjEpgwTCWFt9uGwnw1Xx4q431aPxS8r6Vzo",
+    "BTC.pot.settle.14": "578ccYr82qcuyBMqYFBiAAu7pobphmVPGMsew2ASob9rXqUuFZNU6fKRQfZTXX2wituar4Jko92VuPS5j31p1gW",
+    "BTC0.pot.settle.14": "tt8ePyd6iBrtTaq6fPcX6cS52xHwCmL9k5Pw6dj2TdKC6EXvCJNtpGhWy36EwUsdyz66WdUSEEHehBp52tZKRpM",
+    "BTC.pot.claim.14.4C49vQ": "32LPsWSEyFWzG4j6CJbtYr8sSzY7ewC2rmnz4iD1n8qgwGfSMf61o3kYrHHqQhGdYBjpH16fC3u1LG6jZ2RXzxhm",
+    "BTC0.pot.claim.14.EEEKgj": "FmSLHdHTXe5EZN3yCqrGTkJeh9A5v4ULY2v1FQFMTP15tfyCSDDbJpPWQ4W3wtZdxYTqStJ6AhpWV1txSZcxJvZ",
+    "fund.btcLong": "3eW3rGGG9L6CqzaNxyo2aM9EsF4Lboi25H1nvEN49bj2poB4awqVrFa3239xuEHnVVcjzrFr1AGnPxKc9Jbnn8te",
+    "fund.btcShort": "4Nft8ktBjyRuUX6xjDDvd59efXhhG9G1mcpgdxQXCyt9Ag7xuY1VrX2aRq3BJbVPoJbaWa4vpouavkHC7NijqpZj",
+    "fund.ethLong": "M3QZZC47oeimbLW9c8ei4h7KfUqSdedHbWSrBhrp8HtviiMWKLnbhdkbUbv3sysWrSMcjLBGZmYccTYEr76BQig",
+    "fund.ethShort": "46S99i529dWFLxkqj8hZNuYTkj6Krpew4KMujz3mEZPwrptS9QWcAaFfR1Z1EA5CCvM99bUr2BmrhHEn8R6fgv7X",
+    "fund.ammLp": "4kFkGCwW9pbNBFV4EUD4D1JR8qgffzKCdLFTrmyedxmSL1DNJJgrLYTTLwkkMWUbufuHLj9jZ3kLByETMDfhnMqQ"
+  },
+  "funderUsdc0": "1022862",
+  "startedAt": "2026-12-08T21:56:44.419Z",
+  "thirdBefore": {
+    "4NkhxTrxRtXtyteMXV3kzwyZAkfd9YvqwLhPrtopDSPR": {
+      "eq": "62809411",
+      "legs": "SHORT 249195@ETH",
+      "pend": "8053641"
+    },
+    "5mEDPFzp1eamav5VKCBWcNpCpEHCxu2HpfX4JnsXcG9m": {
+      "eq": "0",
+      "legs": "flat",
+      "pend": "0"
+    },
+    "6m85DiMAxe6xh25pizfoCtjRNtFZgi2afdwqcP4EgwHw": {
+      "eq": "67425744",
+      "legs": "LONG 249195@ETH",
+      "pend": "6319694"
+    },
+    "GHWC9q5eQeCKT9JZBpADhoyxWyYQAc6darCeLKCZzKuU": {
+      "eq": "0",
+      "legs": "flat",
+      "pend": "0"
+    },
+    "GXrujmYatugvpsctAzCqGEH6Lb8wb2dRN7F2pgdy234b": {
+      "eq": "0",
+      "legs": "flat",
+      "pend": "0"
+    }
+  },
+  "lastOracle": {
+    "BTC": "479151568",
+    "ETH": "479151549",
+    "BTC0": "479151001",
+    "ETH0": "479151074"
+  },
+  "pots": {
+    "BTC": {
+      "pot0": "556268068",
+      "recovered": "556221096",
+      "burned": "72212852",
+      "epochs": 14,
+      "left": "46972",
+      "solUsd": 59.678115,
+      "at": "2026-12-08T22:31:36.919Z"
+    },
+    "ETH": {
+      "pot0": "556416890",
+      "recovered": "556369926",
+      "burned": "72248389",
+      "epochs": 9,
+      "left": "46964",
+      "solUsd": 59.678115,
+      "at": "2026-12-08T22:31:36.921Z"
+    },
+    "BTC0": {
+      "pot0": "694834918",
+      "recovered": "694776248",
+      "burned": "90201050",
+      "epochs": 14,
+      "left": "58670",
+      "solUsd": 59.678115,
+      "at": "2026-12-08T22:31:36.923Z"
+    },
+    "ETH0": {
+      "pot0": "694755360",
+      "recovered": "694696719",
+      "burned": "90211162",
+      "epochs": 9,
+      "left": "58641",
+      "solUsd": 59.678115,
+      "at": "2026-12-08T22:31:36.924Z"
+    }
+  }
+}
