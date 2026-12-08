@@ -555,10 +555,14 @@ Round-4 fund-safety invariant: `V == SPL vault balance == C + I + R + S + totalR
 
 ## Installation
 
+Node.js 20 or newer (`engines` in `package.json`) and pnpm.
+
 ```bash
 pnpm install
 pnpm build
 ```
+
+Local checks, no network: `pnpm typecheck` (tsc) and `pnpm test:unit` (the unit suites). `pnpm test` is the devnet smoke test (`tests/lean/devnet-smoke.ts`): it sends devnet transactions and needs a funded devnet key.
 
 ## Client usage (`percolator-cli/lean`)
 
