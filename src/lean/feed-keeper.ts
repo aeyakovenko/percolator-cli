@@ -263,12 +263,16 @@ export class FeedWriter {
       if (!acc.value || acc.value.data.length < 32 || Buffer.from(acc.value.data).readUInt32LE(0) !== MAGIC.FEED) { this.log(`ERROR feed account ${this.o.feed.toBase58()} missing / not a FEED`); return null; }
       const b = Buffer.from(acc.value.data);
       let feedPrice = b.readBigUInt64LE(FeedOff.price), pub = b.readBigUInt64LE(FeedOff.publishSlot);
+      const feedConf = b.readBigUInt64LE(FeedOff.conf);
       const slot = BigInt(acc.context.slot);
       // Our own newer write wins over the read: one that happened while we were reading, one that is visible at `processed`
       // but not yet at `confirmed` (trusted for 10 s; after that the chain is right and the write was lost), or a dry-run shadow.
       const fs0 = this.feedState;
       if (fs0 && (this.seq !== seq0 || (fs0.pubSlot > pub && (!this.o.live || this.now() - fs0.wroteMs < 10_000)))) { feedPrice = fs0.price; pub = fs0.pubSlot; }
-      else this.feedState = { price: feedPrice, pubSlot: pub, seq: this.seq, wroteMs: 0 };
+      else if (fs0 && fs0.pubSlot === pub && fs0.price === feedPrice && (fs0.conf ?? 0n) === feedConf) {
+        // the confirmed read IS our own last write: keep its write time and confidence band, or a just-confirmed GUARD
+        // would lose its GUARD_HOLD_MS protection and its GUARD_REFRESH_MS throttle
+      } else this.feedState = { price: feedPrice, pubSlot: pub, seq: this.seq, wroteMs: 0, ...(feedConf > 0n ? { conf: feedConf } : {}) };
       if (slot > this.mkt.slot) this.mkt = { ...this.mkt, slot, atMs: this.now() };
       const age = slot > pub ? slot - pub : 0n;
       if (age > this.stats.maxAgeSeen) this.stats.maxAgeSeen = age;

@@ -268,3 +268,41 @@ test("FeedWriter logs go through the shared mask: no RPC api key and no Bearer t
   assert.ok(logs.some((l) => /ERROR feed write failed/.test(l)));
   assert.ok(!logs.some((l) => /SECRETKEY|SECRETTOKEN/.test(l)), logs.join("\n"));
 });
+
+test("FeedWriter live: a confirmed GUARD write keeps its band and hold time when afterTick reads it back (no conf-0 overwrite)", async () => {
+  const logs: string[] = [];
+  const feedProgram = Keypair.generate().publicKey;
+  const acct = Buffer.alloc(64);
+  acct.writeUInt32LE(MAGIC.FEED, 0); acct.writeBigUInt64LE(P, 8); acct.writeBigUInt64LE(995n, 24);
+  let nowMs = 5_000_000, slotNow = 1_000, sends = 0;
+  const conn = {
+    getAccountInfoAndContext: async () => ({ context: { slot: slotNow }, value: { data: Buffer.from(acct) } }),
+    getLatestBlockhash: async () => ({ blockhash: Keypair.generate().publicKey.toBase58(), lastValidBlockHeight: 1 }),
+    // the chain applies the feed write: its 32-byte instruction data is the account's first 32 bytes
+    sendRawTransaction: async (raw: Buffer) => {
+      sends++;
+      const ixFeed = Transaction.from(raw).instructions.find((x) => x.programId.equals(feedProgram))!;
+      ixFeed.data.copy(acct, 0, 0, 32);
+      return `sig${sends}`;
+    },
+    getSignatureStatuses: async () => ({ value: [{ confirmationStatus: "confirmed", err: null }] }),
+  } as any;
+  const w = mkWriter(conn, logs, { live: true, feedProgram, now: () => nowMs, slotMs: 450 });
+  await w.afterTick(tick({ slot: BigInt(slotNow) }));                 // seeds market + feed state, nothing to write
+  assert.equal(sends, 0);
+  const band = 400_000n;
+  const g = await w.onPrice({ price: P + (P * 5n) / 10_000n, recvMs: nowMs, conf: band });
+  assert.equal(g?.write, true);
+  assert.equal(sends, 1);
+  assert.equal(acct.readBigUInt64LE(16), band);                       // the guard is on chain with its band
+  nowMs += 1_000; slotNow += 2;                                       // well inside GUARD_HOLD_MS
+  const d = await w.afterTick(tick({ spot: P, slot: BigInt(slotNow) }));
+  assert.equal(d?.write ?? false, false, "the slow path must not overwrite a fresh guard");
+  assert.equal(sends, 1);
+  assert.equal(acct.readBigUInt64LE(16), band, "the band is still on chain");
+  // the same guard again 1 s later is throttled (GUARD_REFRESH_MS), because the write time survived the read-back
+  nowMs += 1_000;
+  const again = await w.onPrice({ price: P + (P * 5n) / 10_000n, recvMs: nowMs, conf: band });
+  assert.equal(again?.write ?? false, false);
+  assert.equal(sends, 1);
+});
