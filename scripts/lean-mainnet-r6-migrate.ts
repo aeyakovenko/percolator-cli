@@ -224,7 +224,7 @@ const RM = new PublicKey(old.rewardModule);
 const WSOL_ATA = getAssociatedTokenAddressSync(NATIVE_MINT, O);
 const EPOCH_COST = BigInt(EPOCH_RENT_LAMPORTS) + 20_000n;   // the EpochState rent (never refunded) + the start / settle / claim fees
 async function solUsd(): Promise<number> {
-  if (process.env.SOL_PRICE_USD) return Number(process.env.SOL_PRICE_USD);
+  if (process.env.SOL_PRICE_USD && DEVNET) return Number(process.env.SOL_PRICE_USD);   // a fixed price is a devnet test aid: never on mainnet
   let key: string | undefined;
   try { key = fs.readFileSync(process.env.PYTH_KEY_FILE ?? `${HOME}/.pyth`, "utf8").replace(/\s/g, "") || undefined; } catch { key = undefined; }
   const { update } = await fetchHermesLatest([PYTH_SOL_USD_FEED_ID], { apiKey: key, timeoutMs: 5_000 });
@@ -244,8 +244,13 @@ async function sweepPot(s: string): Promise<PotResult> {
     SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rk.publicKey, lamports: BID_RECEIPT_RENT_LAMPORTS, space: BIDDER_SIZE, programId: RM }),
     rewardSubmitBid(RM, { cfg: cfgPk, epochAcc, bidReceipt: rk.publicKey, bidder: O, bidderTargetTok: WSOL_ATA, targetEscrow: cfg.targetEscrow, targetMint: cfg.targetMint, amount, targetTokProg: cfg.targetTokProg })];
   /** watch an active epoch to its end (answering other people's bids), settle it, claim what is ours */
-  const runEpoch = async (epochAcc: PublicKey) => {
-    let ours = (await discoverBidReceipts(conn, RM, { bidder: O, epochAcc })).reduce((a, r) => a + r.data.amount, 0n);
+  const ourReceipts = async (epochAcc: PublicKey, atLeast: bigint) => {
+    // the receipt scan is an index query: it can lag the transaction that created the receipt
+    for (let i = 0; ; i++) { const rs = await discoverBidReceipts(conn, RM, { bidder: O, epochAcc }); if (rs.reduce((a, r) => a + r.data.amount, 0n) >= atLeast || i >= 12) return rs; await sleep(1500); }
+  };
+  /** `sent`: what THIS run just bid into the epoch (known from its own transaction); undefined on a resumed epoch (then scanned) */
+  const runEpoch = async (epochAcc: PublicKey, sent?: bigint) => {
+    let ours = sent ?? (await ourReceipts(epochAcc, 1n)).reduce((a, r) => a + r.data.amount, 0n);
     for (;;) {
       const ep = parseEpochState((await acct(conn, epochAcc))!), slot = BigInt(await conn.getSlot("confirmed"));
       if (ep.settled || slot >= ep.endSlot) break;
@@ -272,11 +277,11 @@ async function sweepPot(s: string): Promise<PotResult> {
     const rivals = ep.totalBids - ours;
     if (rivals > 0n) res.rivalBids += rivals;
     let got = 0n;
-    for (const r of await discoverBidReceipts(conn, RM, { bidder: O, epochAcc })) {
-      const before = await tokenBal(fTok);
+    const mine = await ourReceipts(epochAcc, ours);
+    if (mine.reduce((a, r) => a + r.data.amount, 0n) < ours) say(`    ${s} epoch ${ep.epochId}: the receipt scan shows less than the ${ours} lamports we bid — the final pass claims what is missing`);
+    for (const r of mine) {
       await send(`${s}.pot.claim.${ep.epochId}.${r.address.toBase58().slice(0, 6)}`, [rewardClaimQuote(RM, { cfg: cfgPk, epochAcc, bidReceipt: r.address, bidder: O, quoteVault: cfg.quoteVault, bidderQuoteTok: fTok, quoteMint: cfg.quoteMint })]);
       got += rewardPayout(ep.quotePot, r.data.amount, ep.totalBids, ep.virtBids);
-      void before;
     }
     res.recovered += got;
     say(`  ${s} epoch ${ep.epochId}: pot $${U(ep.quotePot)}, Bvirt ${ep.virtBids}, bids ${ep.totalBids} lamports (ours ${ours}${rivals > 0n ? `, OTHERS ${rivals}: they take $${U(rewardPayout(ep.quotePot, rivals, ep.totalBids, ep.virtBids))}` : ""}) -> paid $${U(ep.quotePaid)}, to us $${U(got)}; rolls over $${U(ep.quotePot - ep.quotePaid)}; reserve rate now ${cfg.reserveRateE6}`);
@@ -298,7 +303,7 @@ async function sweepPot(s: string): Promise<PotResult> {
     say(`  ${s}: pot $${U(pot)} (worth ${(Number(quoteValueInTarget(pot, 6, 9, px)) / 1e9).toFixed(5)} SOL at $${px.toFixed(2)}), reserve rate ${cfg.reserveRateE6} -> ${step.action === "bid" ? `BID ${step.bid} lamports ($${targetValueUsd(step.bid, 9, px).toFixed(4)}) against Bvirt ${step.virtBids}: expects $${U(step.payout)}` : `EMPTY epoch (${step.why})`}`);
     await send(`${s}.pot.${step.action}.${guard}`, ixs, step.action === "bid" ? [epochKp, rk] : [epochKp], 400_000);
     res.epochs++; if (step.action === "bid") res.burned += step.bid;
-    await runEpoch(epochKp.publicKey);
+    await runEpoch(epochKp.publicKey, step.action === "bid" ? step.bid : 0n);
   }
   return res;
 }
@@ -316,9 +321,38 @@ async function sweepPots(): Promise<void> {
     const prev = st.pots?.[r.sym];
     st.pots = { ...(st.pots ?? {}), [r.sym]: { pot0: (prev?.pot0 ?? r.pot0).toString(), recovered: (BigInt(prev?.recovered ?? 0) + r.recovered).toString(), burned: (BigInt(prev?.burned ?? 0) + r.burned).toString(), epochs: (prev?.epochs ?? 0) + r.epochs, left: r.left.toString(), solUsd: px, at: new Date().toISOString() } }; saveState();
   }
+  // final pass: every BidReceipt of ours on the old markets' reward cfgs must be claimed before step 5 fixes TARGET
+  const cfgSet = new Map(OLD_SYMS.map((s) => [old.markets[s].rewardCfg as string, s]));
+  let unclaimed = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    unclaimed = 0;
+    for (const r of await discoverBidReceipts(conn, RM, { bidder: O })) {
+      const s = cfgSet.get(r.data.cfg.toBase58()); if (!s || r.data.amount === 0n) continue;
+      const ep = parseEpochState((await acct(conn, r.data.epochAcc))!), cfg = parseRewardCfg((await acct(conn, r.data.cfg))!);
+      if (!ep.settled) { unclaimed++; continue; }
+      try { await send(`${s}.pot.claim-late.${r.address.toBase58().slice(0, 6)}`, [rewardClaimQuote(RM, { cfg: r.data.cfg, epochAcc: r.data.epochAcc, bidReceipt: r.address, bidder: O, quoteVault: cfg.quoteVault, bidderQuoteTok: fTok, quoteMint: cfg.quoteMint })]); const pay = rewardPayout(ep.quotePot, r.data.amount, ep.totalBids, ep.virtBids); rec += pay; say(`  ${s}: late claim of receipt ${r.address.toBase58()}: $${U(pay)}`); }
+      catch (e) { unclaimed++; say(`  ${s}: claim of ${r.address.toBase58()} failed (${errName(e)})`); }
+    }
+    if (!unclaimed) break; await sleep(3000);
+  }
+  ck.ok(unclaimed === 0, `every bid receipt of ours on the old reward cfgs is claimed (${unclaimed} left)`);
   const sol1 = await conn.getBalance(O);
   say(`  pots in total: recovered $${U(rec)} for ${(Number(burn) / 1e9).toFixed(6)} wSOL burned ($${targetValueUsd(burn, 9, px).toFixed(2)}) and ${ep} epochs; the funder's SOL went ${sol(sol0)} -> ${sol(sol1)} (SOL/USD $${px.toFixed(2)})`);
   await conserve("the reward-pot auctions");
+}
+
+/** STANDING RULE (owner, 2026-12-08): Market.bufferAuth of every round-6 market is the funder key and stays a key we
+ *  hold — so the buffers can be withdrawn at the next migration. bufferAuth is frozen at CreateMarket (no instruction
+ *  changes it), so the only place it can go wrong is the creation: checked on chain right after it and on every run. */
+async function assertBufferAuth(when: string): Promise<void> {
+  if (!fs.existsSync(NEW_MANI_PATH)) return;
+  const nm = readManifest(NEW_MANI_PATH);
+  for (const [s, e] of Object.entries<any>(nm.markets ?? {})) {
+    const b = e?.market ? await acct(conn, new PublicKey(e.market)) : null; if (!b) continue;
+    const m = parseMarket(b);
+    ck.ok(m.bufferAuth?.equals(O) === true && funder.publicKey.equals(O), `bufferAuth ${when}: new ${s} ${e.market} bufferAuth = ${m.bufferAuth?.toBase58() ?? "ZERO"} ${m.bufferAuth?.equals(O) ? `== the funder (the key in ${FUNDER_KEY}, loaded by this run): the buffer stays withdrawable by us` : "!= the funder — THIS BUFFER IS NOT OURS TO WITHDRAW"}`);
+    if (!m.bufferAuth?.equals(O)) throw new Error(`new market ${s} ${e.market} was created with bufferAuth ${m.bufferAuth?.toBase58() ?? "zero"}: STOP — do not fund it further`);
+  }
 }
 
 (async () => {
@@ -365,6 +399,7 @@ async function sweepPots(): Promise<void> {
     buffersLost += m.status === STATUS.RESOLVED ? BigInt(old.markets[r.sym].bufferDeposited ?? 0) : m.buffer ?? 0n;
     ck.ok(r.twoSeed && m.marketAdmin === null && m.bufferAuth === null, `${r.sym} ${r.market.toBase58()} (id ${m.marketId}): ${m.statusName}, mark $${U(m.markPrice)}, oi ${m.oiLong}/${m.oiShort}, oracle age ${t.age} of maxStaleness ${m.maxStaleness} slots; insurance $${U(m.insurance)} (fronted $${U(m.insFronted)}), buffer $${U(m.buffer ?? 0n)} bufferAuth ${m.bufferAuth ? m.bufferAuth.toBase58() : "ZERO"}, reward pot $${U(m.rewardAccrued)}; pool ${r.pool.toBase58()} = ${r.twoSeed ? "2-seed PDA (08abab6): UNPAYABLE under 8dc1bbe" : "NOT the 2-seed PDA"}, cooldown ${r.cooldown}, totalShares ${r.totalShares}; no market admin`);
   }
+  if (EXEC) await assertBufferAuth("(resumed run: markets of the new manifest)");
   say("\n[0d every receipt of the insurance module (full scan)]");
   let ourShares = 0n, insCash = 0n;
   for (const r of pl.receipts) {
@@ -394,10 +429,22 @@ async function sweepPots(): Promise<void> {
     ck.ok(r.ok, `third party ${short(row.key)} (flat): WithdrawCollateral of ALL its $${U(row.p.capital)} with ITS owner ${short(row.p.owner)} as the (unsigned) signer simulates ${r.name}`);
   }
 
+  for (const row of w.pfls.filter((r) => !r.ours && openLegsOf(r.p).length > 0)) {
+    const p = row.p, free = withdrawable(p.capital, p.totalLockedMm, p.totalIm), dest = getAssociatedTokenAddressSync(MINT, p.owner, true);
+    if (free === 0n) { say(`  third party ${short(row.key)}: all of its $${U(p.capital + p.totalLockedMm)} is initial margin of [${legsStr(w, p)}] right now — free once the leg is closed (by its owner, or by the wind-down)`); continue; }
+    const ata = (await conn.getAccountInfo(dest, "confirmed")) ? [] : [createAssociatedTokenAccountIdempotentInstruction(O, dest, p.owner, MINT)];
+    const amt = free > 1_000_000n ? free - 1_000_000n : free;   // $1 under the margin line: the mark moves between the read and the simulation
+    const r = await simulate(conn, O, [...ata, ...(await withLegRefresh(conn, [withdrawCollateral(P, VA, { portfolio: row.key, owner: p.owner, destToken: dest, amount: amt })], { percolator: P })).instructions]);
+    ck.ok(r.ok || EXEC, `third party ${short(row.key)} (open [${legsStr(w, p)}]): WithdrawCollateral of $${U(amt)} of its collateral above the initial margin, with ITS owner as the (unsigned) signer, simulates ${r.name}; the rest ($${U(p.capital + p.totalLockedMm - amt)}) is margin until the leg is closed`);
+  }
+
   say("\n[0f the keepers of the old markets (this machine)]");
   { const k = keepersNow();
     for (const r of k.rows) say(`  ${r.symbol} ${short(r.market)}: ${r.lockAlive ? `quote keeper RUNNING (pid ${r.lockPid})` : r.lockPid ? `stale lock (pid ${r.lockPid} is gone)` : "no keeper lock"}`);
     say(`  pause file ${KEEPERS_PAUSE}: ${k.pause ? "present (cron does not restart the keepers)" : "ABSENT (cron restarts them every 5 minutes)"}; liquidator pause file ${LIQ_PAUSE}: ${fs.existsSync(LIQ_PAUSE) ? "present" : "absent"}`);
+    const bidDir = `${HOME}/.cache/lean-reward-bidder`, bidLocks = fs.existsSync(bidDir) ? fs.readdirSync(bidDir).filter((f) => f.startsWith(`${CLUSTER}-`) && f.endsWith(".lock")) : [];
+    const bidAlive = bidLocks.filter((f) => { const pid = Number(fs.readFileSync(`${bidDir}/${f}`, "utf8").trim().split(/\s+/)[0]); try { return pid > 0 && (process.kill(pid, 0), true); } catch { return false; } });
+    ck.ok(bidAlive.length === 0, `reward bidder (scripts/_lean-reward-bidder.ts) on ${CLUSTER}: ${bidAlive.length ? `RUNNING (${bidAlive.join(", ")} in ${bidDir}) — its defend rule would bid into the epochs step 3b leaves empty and take the pots to ITS key: stop it first` : "not running"}`);
     say(`  ${k.problems.length ? `step 3 will REFUSE until: ${k.problems.join(" | ")}` : "nothing local refreshes the old oracles"}`); }
 
   say("\n[0g the money]");
@@ -411,7 +458,7 @@ async function sweepPots(): Promise<void> {
   }
   const recoveredSoFar = funderUsdc - funder0, estRecovered = recoveredSoFar + insCash + inPortfolios - fees, est = r6Target(estRecovered > 0n ? estRecovered : 0n);
   say(`  comes back: insurance receipts $${U(insCash)} + our portfolios $${U(inPortfolios)} (capital + locked margin + settled and unsettled PnL at the present mark) - closing fees ~$${U(fees)}${recoveredSoFar !== 0n ? ` + already in the wallet $${U(recoveredSoFar)}` : ""} = ~$${U(estRecovered)}`);
-  say(`  LOST: the old markets' buffers $${U(buffersLost)} (${pl.rows.map((r) => `${r.sym} $${U(w.markets.get(r.market.toBase58())!.m.buffer ?? 0n)}`).join(", ")}). bufferAuth is ZERO on all four: op 25 fails for everybody, and ResolveMarket moves what is left into the market's reward pot, which the reward module auctions for wSOL that is burned. Also left behind: $0.001 of dead shares per pool`);
+  say(`  NOT withdrawable: the old markets' buffers $${U(buffersLost)} (${pl.rows.map((r) => `${r.sym} $${U(w.markets.get(r.market.toBase58())!.m.buffer ?? 0n)}`).join(", ")}). bufferAuth is ZERO on all four: op 25 fails for everybody, and ResolveMarket moves what is left into the market's reward pot, which the reward module auctions for wSOL that is burned — step 3b bids for them (section 0i: what comes back, and what it costs). Also left behind: $0.001 of dead shares per pool`);
   say(`  the liquidator's takeover portfolio (owner ${LIQ_OWNER ?? "?"}) is not touched: the same portfolio serves the new markets`);
   say(`  NEW per-target size: floor($${U(estRecovered)} / 10) to the cent = $${U(est.target)} x 10 = $${U(est.used)} (per market: long, short, insurance receipt, buffer, half of the AMM LP); $${U(est.left)} stays in the wallet. The funder's own $${U(funder0)} USDC is NOT used${process.env.TARGET_USD ? `; TARGET_USD=${process.env.TARGET_USD} overrides` : ""}. An estimate until step 3 has closed everything: fixed in step 5 from what is actually back`);
   const newRent = 2 * ((await rent(V2.sizes.market)) + (await rent(V2.sizes.adapterCfg)) + (await rent(REWARD_CFG_SIZE)) + 3 * (await rent(165)) + Number(INS_POOL_MIN_RENT_LAMPORTS) + (await rent(MODULE_INS_RECEIPT_SIZE))) + (await rent(V2.sizes.oracleAmmCtx));
@@ -474,10 +521,11 @@ async function sweepPots(): Promise<void> {
     say("\n[PLAN]");
     say(`  1 withdraw our ${pl.receipts.filter((x) => x.ours && x.shares > 0n).length} insurance receipt(s): $${U(insCash)} -> ${fTok.toBase58()}`);
     say(`  2 close our prize pairs bilaterally (${ourPairs(w).filter((x) => x.qty > 0n).map((x) => `${x.sym} ${x.qty}`).join(", ") || "none open"}), settle, and empty every flat portfolio of ours (AMM LP ${LP.toBase58()} included)`);
-    say(`  3 OPERATOR FIRST: touch ${KEEPERS_PAUSE}; stop the quote keepers of the old markets (pids above). Then the wait: ${maxStale + 1n} slots after the LAST oracle update of each market = ~${fmtDur(slotsToSeconds(maxStale + 1n, ms))} at ${ms.toFixed(0)} ms/slot (step 2's own crank restarts it for the two markets it closes on). StartWindDown x ${OLD_SYMS.length} in one transaction, Op 13 per open leg (${thirdLegs} third-party leg(s) today), ResolveMarket x ${OLD_SYMS.length}, ClaimResolved, our collateral out`);
+    say(`  3 OPERATOR FIRST: touch ${KEEPERS_PAUSE} ${LIQ_PAUSE} (the liquidator's too: cron must not start a second liquidator on the new manifest next to the running one — it may keep running through the wind-down); stop the quote keepers of the old markets (pids above). Then the wait: ${maxStale + 1n} slots after the LAST oracle update of each market = ~${fmtDur(slotsToSeconds(maxStale + 1n, ms))} at ${ms.toFixed(0)} ms/slot (step 2's own crank restarts it for the two markets it closes on). StartWindDown x ${OLD_SYMS.length} in one transaction, Op 13 per open leg (${thirdLegs} third-party leg(s) today), ResolveMarket x ${OLD_SYMS.length}, ClaimResolved, our collateral out`);
+    say(`  3b the four reward pots (~$${U(potRec)} uncontested, for ${(Number(potWsol + potRent) / 1e9).toFixed(4)} SOL): empty epochs down the reserve rate, then the max-net bid, settle, claim (--no-pots skips it; --pots-only runs it later)`);
     say(`  4 gate (no ACTIVE old market, no foreign share), ExtendProgram ${progId("insurance_module").toBase58()} by ${MIN_EXTEND} B, deploy the 8dc1bbe insurance_module (${NEW.insurance_module.len} B, sha256 ${NEW.insurance_module.sha256}), scan again, seal check (Deposit into an old pool = 101)`);
-    say(`  5 TARGET ~$${U(est.target)}: 4 prize portfolios + LP 2 x TARGET, then lean-v2-deploy.ts (V2_REV=8dc1bbe): BTC + ETH with funding cap ${FUND_CAP} bps / 8 h + fundingBpsPerStep ${FUND_STEP}, maxFrontBps 5000, maxMove 5, IM 2000 / MM 1000, liqFee 50, insurance $TARGET in a 3-seed pool (cooldown 0), buffer $TARGET with bufferAuth = the funder ${O.toBase58()} (op 25: ours to withdraw), new pinned OracleAmm ctx, prize pairs at 2x`);
-    say(`  6 ${path.basename(NEW_MANI_PATH)} (round 6; the old markets under resolvedMarkets). Then the OPERATOR: stop the running liquidator once, rm ${KEEPERS_PAUSE} — cron starts the two new keepers and the liquidator from ${path.basename(NEW_MANI_PATH)}; monitor: LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)}`);
+    say(`  5 TARGET ~$${U(r6Target((estRecovered > 0n ? estRecovered : 0n) + potRec).target)} (with the pots; ~$${U(est.target)} without): 4 prize portfolios + LP 2 x TARGET, then lean-v2-deploy.ts (V2_REV=8dc1bbe): BTC + ETH with funding cap ${FUND_CAP} bps / 8 h + fundingBpsPerStep ${FUND_STEP}, maxFrontBps 5000, maxMove 5, IM 2000 / MM 1000, liqFee 50, insurance $TARGET in a 3-seed pool (cooldown 0), buffer $TARGET with bufferAuth = the funder ${O.toBase58()} (op 25: ours to withdraw), new pinned OracleAmm ctx, prize pairs at 2x`);
+    say(`  6 ${path.basename(NEW_MANI_PATH)} (round 6; the old markets under resolvedMarkets). Then the OPERATOR, at once: kill the old liquidator, rm ${KEEPERS_PAUSE} ${LIQ_PAUSE} — cron starts the two new keepers and the liquidator from ${path.basename(NEW_MANI_PATH)}; monitor: LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)}`);
     say(`\nR6-MIGRATE DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
     process.exit(ck.fails.length ? 1 : 0);
   }
@@ -744,6 +792,7 @@ async function sweepPots(): Promise<void> {
     if (r.status !== 0) throw new Error("step 5 failed: run again to resume (the runbook skips what its manifest records)");
     st.steps.newMarkets = { at: new Date().toISOString() }; saveState();
   }
+  await assertBufferAuth("after the deploy runbook");
   await conserve("the new markets");
   stopAfter(5);
 
@@ -783,6 +832,6 @@ async function sweepPots(): Promise<void> {
   const nm2 = readManifest(NEW_MANI_PATH); nm2.verifiedAt = new Date().toISOString(); nm2.conservation = c.line; nm2.round6CompleteAt = new Date().toISOString(); writeManifest(NEW_MANI_PATH, nm2);
   st.steps.done = { at: new Date().toISOString(), conservation: c.line }; saveState();
   say(`\nR6-MIGRATE ${MODE.toUpperCase()}: ${ck.pass} ok, ${ck.fails.length} failed -> ${NEW_MANI_PATH} (state ${STATE_PATH})`);
-  say(`OPERATOR NOW: (1) stop the running liquidator once (it holds the per-Dex lock on ${path.basename(MANI_PATH)}); (2) rm ${KEEPERS_PAUSE} — scripts/lean-r5-keepers-start.sh and scripts/lean-r5-liquidator-start.sh (cron, every 5 minutes; or by hand) pick ${path.basename(NEW_MANI_PATH)}: keepers for the two new markets only, one liquidator over them; (3) monitor: LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)}; (4) README: npx tsx scripts/lean-r6-readme.ts`);
+  say(`OPERATOR NOW — the new markets have NO keeper and NO liquidator until you do this, and a market whose oracle is not updated for 9,000 slots (~30 min) can be wound down by anybody: (1) kill the running liquidator (it serves ${path.basename(MANI_PATH)}; its lock is per market set, so it would NOT stop a second one from starting); (2) rm ${KEEPERS_PAUSE} ${LIQ_PAUSE} — scripts/lean-r5-keepers-start.sh and scripts/lean-r5-liquidator-start.sh (cron, every 5 minutes; or by hand) pick ${path.basename(NEW_MANI_PATH)}: keepers for the two new markets only, one liquidator over them; (3) monitor: LEAN_MANIFEST=${path.basename(NEW_MANI_PATH)}; (4) README: npx tsx scripts/lean-r6-readme.ts`);
   process.exit(ck.fails.length ? 1 : 0);
 })().catch((e) => { console.error("ERR", maskSecrets(String((e as Error)?.message ?? e)).slice(0, 1200)); process.exit(1); });
