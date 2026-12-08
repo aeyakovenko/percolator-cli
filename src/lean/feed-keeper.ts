@@ -160,7 +160,7 @@ export class FeedWriter {
   private nonce = 0;
   private noTargetLogged = false;
   private busy = false;
-  private queued: { price: bigint; recvMs: number } | null = null;
+  private queued: { price: bigint; recvMs: number; conf?: bigint } | null = null;
   /** last known market state (from the keeper tick) and feed state (from a read or our own write) */
   private mkt: { mark: bigint; maxMoveBps: bigint; slot: bigint; atMs: number } | null = null;
   private feedState: { price: bigint; pubSlot: bigint; seq: number; wroteMs: number; conf?: bigint } | null = null;
@@ -263,12 +263,16 @@ export class FeedWriter {
       if (!acc.value || acc.value.data.length < 32 || Buffer.from(acc.value.data).readUInt32LE(0) !== MAGIC.FEED) { this.log(`ERROR feed account ${this.o.feed.toBase58()} missing / not a FEED`); return null; }
       const b = Buffer.from(acc.value.data);
       let feedPrice = b.readBigUInt64LE(FeedOff.price), pub = b.readBigUInt64LE(FeedOff.publishSlot);
+      const feedConf = b.readBigUInt64LE(FeedOff.conf);
       const slot = BigInt(acc.context.slot);
       // Our own newer write wins over the read: one that happened while we were reading, one that is visible at `processed`
       // but not yet at `confirmed` (trusted for 10 s; after that the chain is right and the write was lost), or a dry-run shadow.
       const fs0 = this.feedState;
       if (fs0 && (this.seq !== seq0 || (fs0.pubSlot > pub && (!this.o.live || this.now() - fs0.wroteMs < 10_000)))) { feedPrice = fs0.price; pub = fs0.pubSlot; }
-      else this.feedState = { price: feedPrice, pubSlot: pub, seq: this.seq, wroteMs: 0 };
+      else {
+        const sameWrite = !!fs0 && fs0.pubSlot === pub && fs0.price === feedPrice && (fs0.conf ?? 0n) === feedConf;
+        this.feedState = { price: feedPrice, pubSlot: pub, seq: this.seq, wroteMs: sameWrite ? fs0.wroteMs : 0, conf: feedConf };
+      }
       if (slot > this.mkt.slot) this.mkt = { ...this.mkt, slot, atMs: this.now() };
       const age = slot > pub ? slot - pub : 0n;
       if (age > this.stats.maxAgeSeen) this.stats.maxAgeSeen = age;

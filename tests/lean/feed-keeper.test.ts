@@ -268,3 +268,93 @@ test("FeedWriter logs go through the shared mask: no RPC api key and no Bearer t
   assert.ok(logs.some((l) => /ERROR feed write failed/.test(l)));
   assert.ok(!logs.some((l) => /SECRETKEY|SECRETTOKEN/.test(l)), logs.join("\n"));
 });
+
+test("FeedWriter live GUARD: afterTick after confirmation preserves conf & wroteMs (holds slow-path, throttles re-guards, and clears on confirmed price)", async () => {
+  const logs: string[] = [];
+  const writes: { price: bigint; conf: bigint; pubSlot: bigint }[] = [];
+  const data = Buffer.alloc(64);
+  data.writeUInt32LE(MAGIC.FEED, 0); data.writeBigUInt64LE(P, 8); data.writeBigUInt64LE(0n, 16); data.writeBigUInt64LE(995n, 24);
+  let nowMs = 1_000_000, slotNow = 1_000;
+  const conn = {
+    getAccountInfoAndContext: async () => ({ context: { slot: slotNow }, value: { data: Buffer.from(data) } }),
+    getLatestBlockhash: async () => ({ blockhash: Keypair.generate().publicKey.toBase58(), lastValidBlockHeight: 1 }),
+    sendRawTransaction: async (raw: Buffer) => {
+      const tx = Transaction.from(raw);
+      const feedIx = tx.instructions[1];
+      feedIx.data.copy(data, 0, 0, 32);
+      writes.push({ price: data.readBigUInt64LE(8), conf: data.readBigUInt64LE(16), pubSlot: data.readBigUInt64LE(24) });
+      return `sig${writes.length}`;
+    },
+    getSignatureStatuses: async () => ({ value: [{ confirmationStatus: "confirmed", err: null }] }),
+  } as any;
+  const w = mkWriter(conn, logs, { live: true, now: () => nowMs, slotMs: 450 });
+
+  // 1. Seed mkt + feedState
+  assert.equal((await w.afterTick(tick({ slot: BigInt(slotNow) })))!.reason, "fresh");
+  assert.equal(writes.length, 0);
+
+  // 2. Fast-path GUARD write (Pyth/exchange disagreement) confirms on-chain at slot 1_000
+  const guardPrice = P + (P * 5n) / 10_000n;
+  const guardConf = 500_000n;
+  const g1 = await w.onPrice({ price: guardPrice, recvMs: nowMs, conf: guardConf });
+  assert.deepEqual([g1!.write, g1!.reason], [true, "move"]);
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0], { price: guardPrice, conf: guardConf, pubSlot: 1_000n });
+
+  // 3. 1s later (< GUARD_HOLD_MS = 15s), slow-path afterTick sees the confirmed GUARD (pubSlot === fs0.pubSlot):
+  //    must NOT strip the confidence band with a slow-path conf=0 write even though spot is back at P (5 bps gap)
+  nowMs += 1_000; slotNow += 2;
+  const held = await w.afterTick(tick({ spot: P, slot: BigInt(slotNow) }));
+  assert.equal(held!.write, false);
+  assert.equal(writes.length, 1);
+  assert.equal(data.readBigUInt64LE(16), guardConf);
+
+  // 4. 1s later (< GUARD_REFRESH_MS = 8s), the same unconfirmed price does NOT trigger a redundant guard write
+  nowMs += 1_000;
+  const throttled = await w.onPrice({ price: guardPrice, recvMs: nowMs, conf: guardConf });
+  assert.equal(throttled!.write, false);
+  assert.equal(writes.length, 1);
+
+  // 5. Disagreement resolves at the SAME price (0 bps move, conf: 0n): guard is immediately cleared
+  nowMs += 1_000;
+  const cleared = await w.onPrice({ price: guardPrice, recvMs: nowMs, conf: 0n });
+  assert.deepEqual([cleared!.write, cleared!.reason], [true, "move"]);
+  assert.equal(writes.length, 2);
+  assert.equal(writes[1].conf, 0n);
+
+  // 6. After GUARD_HOLD_MS elapses without fast-path refresh, slow-path afterTick is allowed to take over
+  nowMs += 1_000;
+  await w.onPrice({ price: guardPrice, recvMs: nowMs, conf: guardConf });
+  assert.equal(writes.length, 3);
+  nowMs += 16_000; slotNow += 35;
+  const takeover = await w.afterTick(tick({ spot: P, slot: BigInt(slotNow) }));
+  assert.equal(takeover!.write, true);
+  assert.equal(writes.length, 4);
+  assert.equal(writes[3].conf, 0n);
+});
+
+test("FeedWriter live GUARD: afterTick reads a pre-existing on-chain conf (e.g. after restart) so confirmed onPrice clears it", async () => {
+  const logs: string[] = [];
+  const writes: { price: bigint; conf: bigint }[] = [];
+  const data = Buffer.alloc(64);
+  const guardConf = 500_000n;
+  data.writeUInt32LE(MAGIC.FEED, 0); data.writeBigUInt64LE(P, 8); data.writeBigUInt64LE(guardConf, 16); data.writeBigUInt64LE(995n, 24);
+  const nowMs = 2_000_000;
+  const conn = {
+    getAccountInfoAndContext: async () => ({ context: { slot: 1_000 }, value: { data: Buffer.from(data) } }),
+    getLatestBlockhash: async () => ({ blockhash: Keypair.generate().publicKey.toBase58(), lastValidBlockHeight: 1 }),
+    sendRawTransaction: async (raw: Buffer) => {
+      const feedIx = Transaction.from(raw).instructions[1];
+      feedIx.data.copy(data, 0, 0, 32);
+      writes.push({ price: data.readBigUInt64LE(8), conf: data.readBigUInt64LE(16) });
+      return `sig${writes.length}`;
+    },
+    getSignatureStatuses: async () => ({ value: [{ confirmationStatus: "confirmed", err: null }] }),
+  } as any;
+  const w = mkWriter(conn, logs, { live: true, now: () => nowMs });
+  assert.equal((await w.afterTick(tick({ spot: P, slot: 1_000n })))!.reason, "fresh");
+  const cleared = await w.onPrice({ price: P, recvMs: nowMs, conf: 0n });
+  assert.deepEqual([cleared!.write, cleared!.reason], [true, "move"]);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].conf, 0n);
+});
