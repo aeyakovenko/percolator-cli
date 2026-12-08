@@ -555,10 +555,21 @@ Round-4 fund-safety invariant: `V == SPL vault balance == C + I + R + S + totalR
 
 ## Installation
 
+Requires Node.js 20 or newer and pnpm.
+
 ```bash
 pnpm install
 pnpm build
 ```
+
+To check the client locally without running the devnet smoke test:
+
+```bash
+pnpm typecheck
+pnpm test:unit
+```
+
+`pnpm test` runs the devnet smoke test, not the unit tests.
 
 ## Client usage (`percolator-cli/lean`)
 
