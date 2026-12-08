@@ -113,10 +113,22 @@ The devnet reward cfgs start at reserve rate 1,000,000 (mainnet: 3,527,696 BTC /
 
 - Uncontested the plan and the chain agree to the atom (`rateAfter` 2,000 after a healthy epoch: the v2 reward module
   lets the rate at most double; the remainder below the $1 minimum batch cannot be auctioned by anybody).
-- Contested: whoever bids `r` in the same epoch takes `pot × r / (ours + r + Bvirt)`. Answering is still right — not
-  answering the ETH0 rival would have left us $173 for our $5.33 — but it costs: ~72 % net instead of ~99 %. A bid in an
+- Contested: whoever bids `r` in the same epoch takes `pot × r / (ours + r + Bvirt)`. In these two cases answering
+  was right — not answering the ETH0 rival would have left us $173 for our $5.33 — but it costs: ~72 % net instead
+  of ~99 %. A bid in an
   epoch's last slots cannot be answered at all (the script needs 3 slots). The empty epochs are the exposed ones: the
   pot gets cheaper for an entrant with every halving, and anybody can start epochs too.
+- **The answer rule was tightened AFTER this rehearsal** (review finding): the rehearsed code answered ANY foreign bid
+  with `b*`. At mainnet's starting rates that would have been wrong — one lamport from a stranger in the first
+  "empty" BTC0 epoch (rate 3,527,696, Bvirt 2.45 SOL) makes `b*` ≈ 2.9 SOL for about half the pot. Now
+  `potAnswer` (`src/lean/r6-plan.ts`) answers only when that nets more than letting the epoch settle and sweeping the
+  rollover at the rate the settlement leaves (on the v2 module a bid below `ceil(Bvirt/4)` still halves the rate, so
+  a dust bid costs nothing). Unit-tested on exactly these cases (the dust bid and a quarter-Bvirt bid at the mainnet
+  rate: not answered; the rehearsed sniper and the 3x rival: answered); on chain only the unchanged send path was
+  rehearsed, plus a no-op `--pots-only` run of the new code (`7-*`).
+- **Budget.** Step 3b burns at most `R6_POTS_MAX_SOL` (default 5 SOL) per run and never takes the funder below
+  `R6_POTS_SOL_FLOOR` (default 1 SOL; steps 4–5 need ~0.25). Uncontested it needs 0.40 SOL. A pot it cannot finish
+  inside the cap stays in its reward cfg (`--pots-only` later); step 5 goes on with what is back.
 - The bid never exceeds the pot's value: `b* + Bvirt + others <= V` at the Pyth SOL/USD price (checked in the DRY and
   in `tests/lean/r6-plan.test.ts`). A fixed `SOL_PRICE_USD` is accepted on devnet only.
 
@@ -144,6 +156,7 @@ wind-down at the frozen mark.
 | receipts on the module | 4, all ours; BTC and ETH hold 555,729,000 shares each ($1,111.458); no third-party share |
 | comes back by itself | receipts $1,111.46 + our portfolios $3,333.9 (incl. the unsettled gains in R) − closing fees $0.88 = **$4,444.49** |
 | buffers | BTC $555.73, ETH $555.73, BTC0 $694.20, ETH0 $694.20 = **$2,499.86**, `bufferAuth` zero: op 25 simulates 102 for everybody → reward pots at resolve |
+| reward pots, contested | bounded by the cap above: at most 5 SOL burned (the four pots are worth 41.7 SOL at $59.95, so "never more than the pot is worth" alone would not protect a 14-SOL wallet) |
 | reward pots, uncontested, SOL $59.9 | BTC / BTC0 (rate 3,527,696): 12 empty epochs each; ETH / ETH0 (rate 119,228): 7 each; then bids of 0.0713 / 0.0890 / 0.0713 / 0.0890 wSOL and a second sweep of ~0.0008–0.0010 wSOL. **Recovered $2,502.06 (99.99 %; includes the $2.4 of fees already in the pots), burned 0.3240 wSOL ($19.4), 46 epochs = 0.0752 SOL ($4.5), NET $2,478.11.** The funder needs 0.40 SOL for it and holds 14.17 |
 | new per-target size | **$444.44** without the pots, **~$694.65** with them (uncontested); fixed in step 5 from what is actually back. The funder's own $1.02 USDC is not used |
 | SOL | ExtendProgram rent 0.0713 + new accounts 0.0404 + fees ~0.02 = 0.132 SOL, a transient deploy buffer of 0.083 (refunded), + 0.40 for the pots |
@@ -163,6 +176,8 @@ other key, in the script's step 6, which runs the same check live).
    insurance; the prizes are in the wallet.
 2. `touch ~/.lean-r5-keepers.pause ~/.lean-r5-liquidator.pause`, then `kill` the four quote-keeper pids it printed
    (BTC, ETH, BTC0, ETH0). Leave the running liquidator alone: it helps the wind-down. Do not start a reward bidder.
+   (`~/.lean-r5-keepers.env` and `~/.lean-r5-liquidator.env` set no `LEAN_MANIFEST` today — checked — so the start
+   scripts will pick the new manifest by themselves in step 4.)
 3. `CONFIRM_MAINNET=yes npx tsx scripts/lean-mainnet-r6-migrate.ts --live --wait` — waits **~32 minutes** (9,001 slots
    from the last crank of each market; step 2's own crank on BTC and ETH is the latest). If anybody cranks a market
    meanwhile its wait starts again and the script names the fee payer. Then, without further input: wind-down and
@@ -176,8 +191,15 @@ other key, in the script's step 6, which runs the same check live).
 5. `npx tsx scripts/lean-r6-readme.ts --write`, look at the diff, commit `lean-mainnet-v3.json`, its state file and
    `README.md`.
 
+**No way back.** After step 1–2 the round-5 prizes are in the wallet. If somebody keeps cranking an old market (one
+Pyth post + crank every < 32 min, a few cents) step 3 waits for as long as they do; the script names the fee payer
+each time but cannot stop it, and it has no path that re-creates round 5. The choices then are to wait it out, or to
+re-fund the old markets by hand. On mainnet our own keepers pay with their own fee-payer key, which the script
+reports as "a keeper fee payer of ours, or a third party": check the keeper pids first.
+
 Why the liquidator's pause file too: its lock is per market set, so a liquidator on the new manifest would start next
-to the old one (same key, same takeover portfolio) as soon as the manifest is complete.
+to the old one (same key, same takeover portfolio) as soon as the manifest is complete. Two liquidators on one Dex were
+NOT rehearsed (the devnet run pins one lock file): the pause file is the only guard.
 
 ## README
 
@@ -191,13 +213,14 @@ branch (round 5 is still what is live).
 
 ## Client changes
 
-- `src/lean/r6-plan.ts` (pure, `tests/lean/r6-plan.test.ts`, 8 tests): `upgradeGate`, `sealBroken`, `r6Target`,
-  `keeperGate`, `lpKeepWhileOpen`, `maxNetBid`, `potNextStep`, `potPlan`.
-- `scripts/lean-v2-deploy.ts`: `V2_ROUND` (the manifest's round number; default 5).
+- `src/lean/r6-plan.ts` (pure, `tests/lean/r6-plan.test.ts`, 9 tests): `upgradeGate`, `sealBroken`, `r6Target`,
+  `keeperGate`, `lpKeepWhileOpen`, `maxNetBid`, `potNextStep`, `potPlan`, `potAnswer`.
+- `scripts/lean-v2-deploy.ts`: `V2_ROUND` (the manifest's round number; default 5); from round 6 on it refuses
+  `BUFFER_AUTH` other than `wallet` (standing rule: `bufferAuth` is the funder key and stays a key we hold).
 - `scripts/lean-r5-keepers-start.sh`, `lean-r5-liquidator-start.sh`: `lean-mainnet-v3.json` wins once complete; the
   layout is read from the manifest served (round 6: BTC ETH only); the pause files' paths can be overridden
   (`R5_KEEPERS_PAUSE`, `R5_LIQUIDATOR_PAUSE`) so that a devnet rehearsal never touches the mainnet ones.
-- `npm run -s test:unit`: 336 pass, 0 fail. `npm run -s typecheck`: clean.
+- `npm run -s test:unit`: 337 pass, 0 fail. `npm run -s typecheck`: clean.
 
 ## Findings
 

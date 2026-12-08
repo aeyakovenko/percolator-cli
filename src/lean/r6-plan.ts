@@ -150,3 +150,31 @@ export function potPlan(i: PotStepInput, maxSweeps = 6): PotPlan {
   out.net = quoteValueInTarget(out.recovered, qd, td, i.targetUsd) - out.burned - out.rent;
   return out;
 }
+
+export interface PotAnswerInput extends Omit<PotStepInput, "pot"> {
+  /** the ACTIVE epoch: its pot, its Bvirt (fixed at StartEpoch), what we have in it and what everybody else has */
+  quotePot: bigint; virtBids: bigint; ours: bigint; rivals: bigint;
+}
+export interface PotAnswer { add: bigint; why: string; netAnswer: bigint; netWait: bigint }
+/** Somebody else bid into an epoch of ours. Answer (top our bid up to b* against Bvirt + theirs) or let it settle?
+ *  Both futures are valued in target atoms: what this epoch pays us, less what we burn in it, plus the uncontested
+ *  `potPlan` of what rolls over at the reserve rate the settlement leaves behind. A dust bid in an early "empty" epoch
+ *  (below ceil(Bvirt / 4) the v2 module still halves the rate) is NOT answered: at a high rate b* is a large share of
+ *  the pot's value, and the rollover is worth almost all of it. A real bid at a low rate is: it takes the pot. */
+export function potAnswer(i: PotAnswerInput): PotAnswer {
+  const qd = i.quoteDecimals ?? 6, td = i.targetDecimals ?? 9;
+  const val = (q: bigint) => quoteValueInTarget(q, qd, td, i.targetUsd);
+  const V = val(i.quotePot);
+  const future = (ourBid: bigint) => {
+    const B = ourBid + i.rivals, paid = B > 0n ? (i.quotePot * B) / (B + i.virtBids) : 0n, rollover = i.quotePot - paid;
+    const rate = rewardNextReserveRate(i.rateE6, i.quotePot, B, i.virtBids, "v2");
+    const mine = rewardPayout(i.quotePot, ourBid, B, i.virtBids);
+    const next = potPlan({ pot: rollover, rateE6: rate, minBatchQuote: i.minBatchQuote, targetUsd: i.targetUsd, quoteDecimals: qd, targetDecimals: td, epochCost: i.epochCost });
+    return val(mine) - ourBid + (next.net > 0n ? next.net : 0n);
+  };
+  const want = maxNetBid(V, i.virtBids + i.rivals), netWait = future(i.ours);
+  if (i.rivals <= 0n || want <= i.ours) return { add: 0n, why: "nothing to answer", netAnswer: netWait, netWait };
+  const netAnswer = future(want);
+  if (netAnswer > netWait) return { add: want - i.ours, why: `answering nets ${netAnswer} against ${netWait} for letting it settle`, netAnswer, netWait };
+  return { add: 0n, why: `letting the epoch settle nets ${netWait}, answering ${netAnswer}: not answered`, netAnswer, netWait };
+}

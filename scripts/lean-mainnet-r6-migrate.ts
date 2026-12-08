@@ -70,7 +70,7 @@ import {
   trade, withLegRefresh, refreshLeg, refreshLegProbe, withdrawCollateral, depositCollateral, withdrawBuffer, snapshotDex, deriveDexVault, deriveInsPool, insWithdraw, insDeposit, parseInsPool,
   insModuleWithdrawReadyAt, insShareValue, discoverModuleInsReceipts, MODULE_INS_RECEIPT_SIZE, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES, parseMarket, parsePortfolio, parseAdapterConfig, parseOracleAmmCtx, parseDex,
   startWindDown, clearDeadLeg, resolveMarket, claimResolved, marketState, portfolioState, planWindDown, simWindDownCloseBundle, planResolvedClaims, windDownTiming, slotsToSeconds, notionalAtMark, withdrawable, unsettledPnl,
-  upgradeGate, sealBroken, r6Target, keeperGate, lpKeepWhileOpen, potNextStep, potPlan, maxNetBid,
+  upgradeGate, sealBroken, r6Target, keeperGate, lpKeepWhileOpen, potNextStep, potPlan, potAnswer,
   rewardStartEpoch, rewardSubmitBid, rewardSettleEpoch, rewardClaimQuote, parseRewardCfg, parseEpochState, discoverBidReceipts, EPOCH_SIZE, BIDDER_SIZE, EPOCH_RENT_LAMPORTS, BID_RECEIPT_RENT_LAMPORTS,
   rewardPayout, quoteValueInTarget, targetValueUsd, fetchHermesLatest, PYTH_SOL_USD_FEED_ID,
   type ClusterName, type VaultAccounts, type Portfolio, type Market, type MktState, type PflState, type OldPoolView, type ReceiptView,
@@ -226,6 +226,18 @@ async function lastToucher(market: PublicKey): Promise<string> {
  *  Resumable from chain state alone (cfg.activeEpochAcc, our BidReceipts). The bidder is the funder key. */
 const RM = new PublicKey(old.rewardModule);
 const WSOL_ATA = getAssociatedTokenAddressSync(NATIVE_MINT, O);
+/** step 3b never takes the funder below this (steps 4-5 need ~0.25 SOL: extend rent, a transient deploy buffer, new accounts) … */
+const POTS_SOL_FLOOR = BigInt(Math.round(Number(process.env.R6_POTS_SOL_FLOOR ?? "1") * 1e9));
+/** … and never burns more wSOL than this in one run, however contested the auctions get (uncontested: ~0.33 SOL for all four pots) */
+const POTS_MAX_BURN = BigInt(Math.round(Number(process.env.R6_POTS_MAX_SOL ?? "5") * 1e9));
+let potsBurned = 0n;
+/** may `amount` lamports be bid now? (the wallet's floor and the run's burn cap) */
+async function potBudget(amount: bigint): Promise<string | null> {
+  if (potsBurned + amount > POTS_MAX_BURN) return `the run's burn cap R6_POTS_MAX_SOL ${(Number(POTS_MAX_BURN) / 1e9).toFixed(2)} SOL (burned so far ${(Number(potsBurned) / 1e9).toFixed(4)})`;
+  const bal = BigInt(await conn.getBalance(O));
+  if (bal < amount + POTS_SOL_FLOOR + 10_000_000n) return `the funder's SOL floor R6_POTS_SOL_FLOOR ${(Number(POTS_SOL_FLOOR) / 1e9).toFixed(2)} (balance ${(Number(bal) / 1e9).toFixed(4)})`;
+  return null;
+}
 const EPOCH_COST = BigInt(EPOCH_RENT_LAMPORTS) + 20_000n;   // the EpochState rent (never refunded) + the start / settle / claim fees
 async function solUsd(): Promise<number> {
   if (process.env.SOL_PRICE_USD && DEVNET) return Number(process.env.SOL_PRICE_USD);   // a fixed price is a devnet test aid: never on mainnet
@@ -254,18 +266,23 @@ async function sweepPot(s: string): Promise<PotResult> {
   };
   /** `sent`: what THIS run just bid into the epoch (known from its own transaction); undefined on a resumed epoch (then scanned) */
   const runEpoch = async (epochAcc: PublicKey, sent?: bigint) => {
-    let ours = sent ?? (await ourReceipts(epochAcc, 1n)).reduce((a, r) => a + r.data.amount, 0n);
+    let ours = sent ?? (await ourReceipts(epochAcc, 1n)).reduce((a, r) => a + r.data.amount, 0n), seenRivals = -1n;
     for (;;) {
       const ep = parseEpochState((await acct(conn, epochAcc))!), slot = BigInt(await conn.getSlot("confirmed"));
       if (ep.settled || slot >= ep.endSlot) break;
       const rivals = ep.totalBids - ours;
-      if (rivals > 0n && ep.endSlot - slot >= 3n) {
-        const V = quoteValueInTarget(ep.quotePot, 6, 9, await solUsd()), want = maxNetBid(V, ep.virtBids + rivals);
-        if (want > ours && want - ours >= 10_000n) {
-          const add = want - ours, rk = Keypair.generate();
+      if (rivals > 0n && rivals !== seenRivals && ep.endSlot - slot >= 3n) {
+        seenRivals = rivals;
+        const cfgNow = await readCfg();
+        // answer only when that nets more than letting the epoch settle and sweeping the rollover (src/lean/r6-plan.ts potAnswer)
+        const a = potAnswer({ quotePot: ep.quotePot, virtBids: ep.virtBids, ours, rivals, rateE6: cfgNow.reserveRateE6, minBatchQuote: cfgNow.minBatchQuote, targetUsd: await solUsd(), epochCost: EPOCH_COST });
+        const no = a.add >= 10_000n ? await potBudget(a.add) : null;
+        if (a.add < 10_000n || no) say(`    ${s} epoch ${ep.epochId}: SOMEBODY ELSE bid ${rivals} lamports (Bvirt ${ep.virtBids}, ours ${ours}) — NOT answered: ${no ?? a.why}`);
+        else {
+          const rk = Keypair.generate();
           try {
-            await send(`${s}.pot.answer.${ep.epochId}.${ours}`, bidIxs(await readCfg(), epochAcc, add, rk), [rk]); ours += add; res.burned += add;
-            say(`    ${s} epoch ${ep.epochId}: SOMEBODY ELSE bid ${rivals} lamports — answered with +${add} (ours ${ours}; b* against Bvirt ${ep.virtBids} + theirs)`);
+            await send(`${s}.pot.answer.${ep.epochId}.${ours}`, bidIxs(cfgNow, epochAcc, a.add, rk), [rk]); ours += a.add; res.burned += a.add; potsBurned += a.add;
+            say(`    ${s} epoch ${ep.epochId}: SOMEBODY ELSE bid ${rivals} lamports — answered with +${a.add} (ours ${ours}; b* against Bvirt ${ep.virtBids} + theirs; ${a.why})`);
           } catch (err) { say(`    ${s} epoch ${ep.epochId}: the answering bid failed (${errName(err)})`); }
         }
       }
@@ -299,6 +316,7 @@ async function sweepPot(s: string): Promise<PotResult> {
     res.left = pot;
     const px = await solUsd(), step = potNextStep({ pot, rateE6: cfg.reserveRateE6, minBatchQuote: cfg.minBatchQuote, targetUsd: px, epochCost: EPOCH_COST });
     if (step.action === "stop") { say(`  ${s}: pot $${U(pot)} at reserve rate ${cfg.reserveRateE6}: STOP — ${step.why}`); break; }
+    { const no = await potBudget(step.action === "bid" ? step.bid : 0n); if (no) { say(`  ${s}: pot $${U(pot)} at reserve rate ${cfg.reserveRateE6}: STOP — ${no}; the pot stays where it is (--pots-only later)`); break; } }
     const epochKp = Keypair.generate(), rk = Keypair.generate();
     const ixs: TransactionInstruction[] = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: epochKp.publicKey, lamports: EPOCH_RENT_LAMPORTS, space: EPOCH_SIZE, programId: RM }),
       rewardStartEpoch(RM, { cfg: cfgPk, epochAcc: epochKp.publicKey, dex: DEX, market, quoteMint: cfg.quoteMint, dexVault: VA.vault, quoteVault: cfg.quoteVault, percolator: P })];
@@ -306,7 +324,7 @@ async function sweepPot(s: string): Promise<PotResult> {
     if (step.action === "bid") ixs.push(...bidIxs(cfg, epochKp.publicKey, step.bid, rk));
     say(`  ${s}: pot $${U(pot)} (worth ${(Number(quoteValueInTarget(pot, 6, 9, px)) / 1e9).toFixed(5)} SOL at $${px.toFixed(2)}), reserve rate ${cfg.reserveRateE6} -> ${step.action === "bid" ? `BID ${step.bid} lamports ($${targetValueUsd(step.bid, 9, px).toFixed(4)}) against Bvirt ${step.virtBids}: expects $${U(step.payout)}` : `EMPTY epoch (${step.why})`}`);
     await send(`${s}.pot.${step.action}.${guard}`, ixs, step.action === "bid" ? [epochKp, rk] : [epochKp], 400_000);
-    res.epochs++; if (step.action === "bid") res.burned += step.bid;
+    res.epochs++; if (step.action === "bid") { res.burned += step.bid; potsBurned += step.bid; }
     await runEpoch(epochKp.publicKey, step.action === "bid" ? step.bid : 0n);
   }
   return res;
@@ -511,7 +529,8 @@ async function assertBufferAuth(when: string): Promise<void> {
       ck.ok(p.sweeps.every((x) => x.bid + x.virtBids <= quoteValueInTarget(x.pot, 6, 9, px)), `${s} pot ${mk.status === STATUS.RESOLVED ? "" : "after ResolveMarket "}$${U(pot)} (reward cfg ${old.markets[s].rewardCfg}, reserve rate ${cfg.reserveRateE6}, epoch ${cfg.epochSlots} slots, min batch $${U(cfg.minBatchQuote)}): ${p.sweeps.map((x, i) => `sweep ${i + 1}: ${x.emptyEpochs} empty epoch(s) to rate ${x.rateAtBid}, bid ${(Number(x.bid) / 1e9).toFixed(6)} wSOL against Bvirt ${x.virtBids} -> $${U(x.payout)}`).join("; ") || "nothing worth an epoch"} | recovered $${U(p.recovered)} (${pot > 0n ? (Number((p.recovered * 10_000n) / pot) / 100).toFixed(2) : "0"}%), burned ${(Number(p.burned) / 1e9).toFixed(6)} wSOL ($${targetValueUsd(p.burned, 9, px).toFixed(2)}), ${p.epochs} epochs = ${(Number(p.rent) / 1e9).toFixed(5)} SOL rent + fees ($${targetValueUsd(p.rent, 9, px).toFixed(2)}), NET $${net.toFixed(2)}; left $${U(p.left)}; no bid + Bvirt exceeds the pot's value at $${px.toFixed(2)} / SOL`);
     }
     say(`  pots in total (UNCONTESTED): $${U(potRec)} back for ${(Number(potWsol) / 1e9).toFixed(6)} wSOL burned + ${(Number(potRent) / 1e9).toFixed(5)} SOL of epoch rent and fees = NET $${potNetUsd.toFixed(2)}. The funder needs ${(Number(potWsol + potRent) / 1e9).toFixed(4)} SOL for it (wrapped inside the bid transactions) and holds ${sol(funderSol)}. The USDC lands in the funder's token account before step 5 and is split with the rest: TARGET ~$${U(r6Target((estRecovered > 0n ? estRecovered : 0n) + potRec).target)} instead of ~$${U(est.target)}`);
-    say(`  CONTESTED: every epoch is public for its 32 slots. Somebody who bids r lamports in the same epoch takes pot x r / (ours + r + Bvirt); the script answers a bid it sees with b* against Bvirt + r, but cannot answer one that lands in the epoch's last slots. The empty epochs are the exposed ones (the pot is worth more to an entrant with every halving): see the devnet rehearsal`); }
+    say(`  CONTESTED, worst case: step 3b burns at most R6_POTS_MAX_SOL = ${(Number(POTS_MAX_BURN) / 1e9).toFixed(2)} SOL in a run and never takes the funder below R6_POTS_SOL_FLOOR = ${(Number(POTS_SOL_FLOOR) / 1e9).toFixed(2)} SOL (steps 4-5 need ~0.25); every lamport of it is bid only while bid + Bvirt + the others' bids <= the pot's value at Pyth SOL/USD (${(Number(quoteValueInTarget(potRec, 6, 9, px)) / 1e9).toFixed(2)} SOL for all four pots at $${px.toFixed(2)}). A pot it could not finish inside the cap stays in its reward cfg: --pots-only later`);
+    say(`  CONTESTED: every epoch is public for its 32 slots. Somebody who bids r lamports in the same epoch takes pot x r / (ours + r + Bvirt); the script answers a bid it sees with b* against Bvirt + r ONLY when that nets more than letting the epoch settle and sweeping the rollover (a dust bid at a high reserve rate is left alone: answering it would cost SOL worth a large part of the pot), and it cannot answer one that lands in the epoch's last slots. The empty epochs are the exposed ones (the pot is worth more to an entrant with every halving): see the devnet rehearsal`); }
   if (!EXEC) {
     const ms = await msPerSlot(), maxStale = [...w.markets.values()].reduce((a, x) => (x.m.maxStaleness > a ? x.m.maxStaleness : a), 0n);
     say("\n[0j the deploy runbook's own DRY with the environment of step 5 (its mainnet-only reads: the r4 reference markets, reward cfgs, AMM ctx)]");

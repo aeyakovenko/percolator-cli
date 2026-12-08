@@ -99,3 +99,27 @@ test("potPlan: the uncontested drain — a second sweep of the remainder only wh
   // with an epoch that costs more than the remainder is worth, there is no second sweep
   assert.equal(potPlan({ ...i, rateE6: 1_000n, epochCost: 200_000_000n }).sweeps.length, 1);
 });
+
+test("potAnswer: a dust bid at a high reserve rate is not answered; a real bid at a low rate is", async () => {
+  const { potAnswer } = await import("../../src/lean/index.js");
+  const base = { minBatchQuote: 1_000_000n, targetUsd: 59.95, epochCost: BigInt(EPOCH_RENT_LAMPORTS) + 20_000n };
+  const pot = 694_834_918n, V = quoteValueInTarget(pot, 6, 9, 59.95);
+  // mainnet BTC0 at its starting rate: 1 lamport from a stranger in our first "empty" epoch
+  const hi = { ...base, quotePot: pot, rateE6: 3_527_696n, virtBids: rewardVirtBids(pot, 3_527_696n), ours: 0n };
+  assert.ok(maxNetBid(V, hi.virtBids + 1n) > 2_000_000_000n, "b* there would be more than 2 SOL");
+  const dust = potAnswer({ ...hi, rivals: 1n });
+  assert.equal(dust.add, 0n); assert.ok(dust.netWait > dust.netAnswer);
+  // a quarter of Bvirt keeps the rate where it is and takes ~20 % of the pot: still better left alone than answered with ~3 SOL
+  assert.equal(potAnswer({ ...hi, rivals: hi.virtBids / 4n + 1n }).add, 0n);
+  // the rehearsed sniper: its best response into an empty epoch at rate 7,812 — unanswered it takes ~98 % of the pot
+  const lo = { ...base, quotePot: pot, rateE6: 7_812n, virtBids: rewardVirtBids(pot, 7_812n), ours: 0n };
+  const snipe = potAnswer({ ...lo, rivals: maxNetBid(V, lo.virtBids) });
+  assert.ok(snipe.add > 0n && snipe.netAnswer > snipe.netWait);
+  assert.ok(snipe.add + lo.virtBids + maxNetBid(V, lo.virtBids) <= V, "never past the pot's value");
+  // a rival that tripled our bid at the floor: answered
+  const fl = { ...base, quotePot: pot, rateE6: 1_000n, virtBids: rewardVirtBids(pot, 1_000n) };
+  const ours = maxNetBid(V, fl.virtBids);
+  assert.ok(potAnswer({ ...fl, ours, rivals: 3n * ours }).add > 0n);
+  // nobody else: nothing to do
+  assert.equal(potAnswer({ ...fl, ours, rivals: 0n }).add, 0n);
+});

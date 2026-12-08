@@ -1,0 +1,15 @@
+
+[3b the old markets' reward pots: empty epochs down the reserve rate, then the max-net bid]
+  BTC: pot $0.046995 at reserve rate 4000: STOP — the pot 46995 is below minBatchQuote 1000000: StartEpoch would fail
+  ETH: pot $0.047005 at reserve rate 4000: STOP — the pot 47005 is below minBatchQuote 1000000: StartEpoch would fail
+  ETH0: pot $0.273290 at reserve rate 2000: STOP — the pot 273290 is below minBatchQuote 1000000: StartEpoch would fail
+  BTC0: pot $0.067411 at reserve rate 31248: STOP — the pot 67411 is below minBatchQuote 1000000: StartEpoch would fail
+  OK   BTC pot $0.046995: recovered $0.000000 (0.00%), burned 0.000000 wSOL ($0.00), 0 epoch(s) = 0.00000 SOL of rent + fees ($0.00), NET $0.00; left in the pot $0.046995 (reserve rate 4000)
+  OK   ETH pot $0.047005: recovered $0.000000 (0.00%), burned 0.000000 wSOL ($0.00), 0 epoch(s) = 0.00000 SOL of rent + fees ($0.00), NET $0.00; left in the pot $0.047005 (reserve rate 4000)
+  OK   BTC0 pot $0.067411: recovered $0.000000 (0.00%), burned 0.000000 wSOL ($0.00), 0 epoch(s) = 0.00000 SOL of rent + fees ($0.00), NET $0.00; left in the pot $0.067411 (reserve rate 31248)
+  OK   ETH0 pot $0.273290: recovered $0.000000 (0.00%), burned 0.000000 wSOL ($0.00), 0 epoch(s) = 0.00000 SOL of rent + fees ($0.00), NET $0.00; left in the pot $0.273290 (reserve rate 2000)
+  OK   every bid receipt of ours on the old reward cfgs is claimed (0 left)
+  pots in total: recovered $0.000000 for 0.000000 wSOL burned ($0.00) and 0 epochs; the funder's SOL went 513.50269 -> 513.50269 (SOL/USD $59.95)
+  OK   conservation after the reward-pot auctions: V == SPL == C + I + R + F + B @slot 530964497 V=$6821.404009 SPL=$6821.404009 C=$4120.451288 I=$1348.284009 R=$3.233154 S=$0.000000 Rew=$1.155558 B=$1348.280000
+
+R6-MIGRATE DEVNET --pots-only: 6 ok, 0 failed

@@ -192,6 +192,9 @@ if (LIVE && (process.env.BUFFER_USD === undefined || process.env.BUFFER_AUTH ===
 const BUFFER = process.env.BUFFER_USD !== undefined ? parseUsd(process.env.BUFFER_USD) : DEVNET ? parseUsd("5") : PRIZE;   // round-5 plan: the buffer is one of the five $694.20 targets of its market
 const BUF_AUTH_MODE = (process.env.BUFFER_AUTH ?? "wallet").toLowerCase() as "wallet" | "none";
 if (!["wallet", "none"].includes(BUF_AUTH_MODE)) throw new Error("BUFFER_AUTH must be wallet or none");
+// STANDING RULE from round 6 on (owner, 2026-12-08): a market's bufferAuth is the funder key and stays a key we hold, so
+// the buffer can be withdrawn before the next migration (round 5's zero bufferAuth sent $2,499.86 to the reward pots).
+if (Number(process.env.V2_ROUND ?? "5") >= 6 && BUF_AUTH_MODE !== "wallet") throw new Error("round 6 and later: BUFFER_AUTH must be wallet (Market.bufferAuth = the funder key, immutable) — a buffer with a zero bufferAuth cannot be withdrawn by anybody");
 // ROUND 5 market parameters: IM 20% / MM 10% / liqFee 50 bps / maxMove 5 bps (r4: 10% / 6% / 50 / 100). The mark moves at
 // most maxMove per update and maxMove >> 1 when updated in consecutive slots (Program.lean:1045-1049): at 5 that is 2.5
 // bps per slot at best (a full step every second slot). A position sitting AT maintenance margin (equity 10% of
