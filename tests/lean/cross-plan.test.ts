@@ -1,7 +1,7 @@
 /** Round-6 re-layout (one cross-margined prize against the OracleAmm): the pure sizes of src/lean/relayout-plan.ts. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planCross, adverseMoves, takeoverSliceBps, fmtX, fmtPct, fmtMove } from "../../src/lean/index.js";
+import { planCross, adverseMoves, fmtX, fmtPct, fmtMove } from "../../src/lean/index.js";
 
 const $ = (n: number) => BigInt(Math.round(n * 1e6));
 // the live round-6 ctx: one target ($694.74) of inventory per market, 7 fills, maxUtil 200 % over 2 markets
@@ -69,9 +69,7 @@ test("adverseMoves: the 0.5x cross of the live caps is out of reach (the long ca
   assert.deepEqual(adverseMoves({ equity: $(50), longNotional: $(500), shortNotional: $(500) }, 1_000n), { longOnlyBps: 0n, shortOnlyBps: 0n, bothBps: 0n });
   assert.equal(adverseMoves({ equity: $(50), longNotional: $(500), shortNotional: 0n }, 1_000n).shortOnlyBps, null);
 });
-test("takeoverSliceBps and the formatters", () => {
-  assert.equal(takeoverSliceBps($(45), $(694), 2_000n), 3_242n);       // $45 margins $225 of a $694 leg
-  assert.equal(takeoverSliceBps($(500), $(694), 2_000n), 10_000n);
+test("the formatters", () => {
   assert.equal(fmtX(40_000n), "4.00x"); assert.equal(fmtX(5_012n), "0.50x");
   assert.equal(fmtPct(1_500n), "15.00%"); assert.equal(fmtPct(null), "never");
   assert.equal(fmtMove("BTC", "-", null), "BTC never (not even at -100%)"); assert.equal(fmtMove("ETH", "+", 2_728n), "ETH +27.28%");

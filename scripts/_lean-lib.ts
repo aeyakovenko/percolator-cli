@@ -1,15 +1,14 @@
-/** Shared helpers for the round-4 ETH expansion (scripts/lean-mainnet-r4-eth.ts and its devnet rehearsal setup).
- *  No secrets are ever printed: keypairs are only loaded, RPC api keys are masked in every error path. */
+/** Shared helpers of the scripts in this directory (the deploy runbook, the canary, the keepers).
+ *  No secrets are ever printed: keypairs are only loaded / written 0600, RPC api keys are masked in every error path. */
 import { errText, maskSecrets } from "../src/lean/mask.js";
 import {
-  ComputeBudgetProgram, Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction,
+  ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, TransactionInstruction,
 } from "@solana/web3.js";
 import * as crypto from "crypto";
 import * as fs from "fs";
 import {
-  parseDex, parseMarket, parsePortfolio, parseInsReceipt, deriveDexVault, leanErrorName, ORACLE_AMM_CODE, setOracleAmmRev, type OracleAmmRev,
-  V2_REVS, V2_CODE_BY_REV, manifestV2Rev, v2RevOfCode, type V2Rev, type V2Program,
-  type Market, type Portfolio, type VaultAccounts,
+  parseDex, parseMarket, deriveDexVault, leanErrorName, writeSecretFile, LEAN_CODE, LEAN_REV, type LeanProgram,
+  pythCheckedSource, PythAdapterPusher, coinbaseV2Source, krakenSource, type Market, type Portfolio,
 } from "../src/lean/index.js";
 
 export const HOME = process.env.HOME!;
@@ -43,6 +42,14 @@ export function writeManifest(path: string, m: any) {
   const tmp = `${path}.tmp-${process.pid}`;
   fs.writeFileSync(tmp, JSON.stringify(m, null, 2) + "\n");
   fs.renameSync(tmp, path);
+}
+/** Load a keypair file, or create it 0600 when `create` (never in a DRY run: the caller passes create=false and gets an
+ *  in-memory key that is NOT persisted, good only for simulation). */
+export function keypairFile(path: string, create: boolean): { kp: Keypair; persisted: boolean } {
+  if (fs.existsSync(path)) return { kp: loadKp(path), persisted: true };
+  const kp = Keypair.generate();
+  if (create) writeSecretFile(path, JSON.stringify(Array.from(kp.secretKey)));
+  return { kp, persisted: create };
 }
 
 // ------------------------------------------------------------------ checks
@@ -107,58 +114,39 @@ export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionI
   }
   throw new Error(mask(String((lastErr as Error)?.message ?? lastErr)));
 }
-/** A fresh keypair + the createAccount instruction for it (rent-exempt, owned by `owner`). */
-export async function newAccountIx(conn: Connection, payer: PublicKey, space: number, owner: PublicKey) {
-  const kp = Keypair.generate();
-  const lamports = await conn.getMinimumBalanceForRentExemption(space);
-  return { kp, ix: SystemProgram.createAccount({ fromPubkey: payer, newAccountPubkey: kp.publicKey, lamports, space, programId: owner }) };
-}
 export async function acct(conn: Connection, k: PublicKey): Promise<Buffer | null> {
   const a = await conn.getAccountInfo(k, "confirmed");
   return a ? Buffer.from(a.data) : null;
 }
-/** Poll until `pred(account data)` holds at "confirmed" (RPC read lag after a confirmed write). */
-export async function waitFor(conn: Connection, k: PublicKey, pred: (b: Buffer) => boolean, what: string, tries = 20): Promise<Buffer> {
-  for (let i = 0; i < tries; i++) {
-    const b = await acct(conn, k);
-    if (b && pred(b)) return b;
-    await sleep(700);
-  }
-  throw new Error(`timed out waiting for ${what} (${k.toBase58()})`);
+
+export interface SimResult { ok: boolean; code: number | null; name: string; cu: number; logs: string[] }
+/** simulateTransaction without signatures (sigVerify off): what the DEPLOYED program would do right now. Sends nothing. */
+export async function simulate(conn: Connection, payer: PublicKey, ixs: TransactionInstruction[], cu = 1_400_000): Promise<SimResult> {
+  const tx = new Transaction({ feePayer: payer, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: cu }), ...ixs);
+  let r;
+  try { r = (await conn.simulateTransaction(tx)).value; }
+  catch (e) { return { ok: false, code: null, name: maskSecrets(String((e as Error)?.message ?? e)).replace(/\s+/g, " ").slice(0, 200), cu: 0, logs: [] }; }
+  const used = r.unitsConsumed ?? 0, logs = r.logs ?? [];
+  if (!r.err) return { ok: true, code: null, name: "OK", cu: used, logs };
+  const ie = (r.err as any).InstructionError;
+  if (ie && typeof ie[1] === "object" && "Custom" in ie[1]) return { ok: false, code: ie[1].Custom, name: `ix#${ie[0]} ${ie[1].Custom} ${leanErrorName(ie[1].Custom)}`, cu: used, logs };
+  return { ok: false, code: null, name: JSON.stringify(r.err), cu: used, logs };
 }
 
 // ------------------------------------------------------------------ values
-/** A portfolio's value as the bounty counts it: free capital + locked margin + unrealized positive PnL (stored at the last refresh). */
-export const pflValue = (p: Portfolio) => p.capital + p.totalLockedMm + p.legs.reduce((a, l) => a + l.posPnl, 0n);
-/** The quote value of an insurance receipt's shares (floor). */
-export const insValue = (shares: bigint, mk: Pick<Market, "insurance" | "totalInsShares">) => mk.totalInsShares === 0n ? 0n : (shares * mk.insurance) / mk.totalInsShares;
-export const legOf = (p: Portfolio, marketId: bigint) => { const l = p.legs.find((x) => x.marketId === marketId && x.rawBasis > 0n); return l ? (l.side === 1 ? 1n : -1n) * l.rawBasis : 0n; };
+/** raw basis of a portfolio's leg in `marketId` on `side` (0 when flat / absent) */
+export const legRaw = (p: Portfolio, marketId: bigint, side: number) => p.legs.find((l) => l.marketId === marketId && l.side === side && l.rawBasis > 0n)?.rawBasis ?? 0n;
 
 export interface Conservation { slot: number; ok: boolean; V: bigint; spl: bigint; sum: bigint; line: string }
-/** V == SPL == C + I + R + S + Rew from ONE getMultipleAccountsInfoAndContext (same slot). */
+/** V == SPL == C + I + R + Rew + B from ONE getMultipleAccountsInfoAndContext (same slot). */
 export async function conservation(conn: Connection, program: PublicKey, dex: PublicKey): Promise<Conservation> {
   const vault = deriveDexVault(program, dex)[0];
   const r = await conn.getMultipleAccountsInfoAndContext([dex, vault], "confirmed");
   const d = parseDex(Buffer.from(r.value[0]!.data)), spl = Buffer.from(r.value[1]!.data).readBigUInt64LE(64);
-  // v2 @ a603814: + B (Dex.totalBuffer, the sum of the markets' bad-debt buffers); absent on r4
-  const sum = d.totalCapital + d.totalInsurance + d.totalResidual + d.totalSurplus + d.totalRewards + (d.totalBuffer ?? 0n);
+  const sum = d.totalCapital + d.totalInsurance + d.totalResidual + d.totalRewards + d.totalBuffer;
   const ok = d.vaultBalance === spl && spl === sum;
   return { slot: r.context.slot, ok, V: d.vaultBalance, spl, sum,
-    line: `@slot ${r.context.slot} V=$${U(d.vaultBalance)} SPL=$${U(spl)} C=$${U(d.totalCapital)} I=$${U(d.totalInsurance)} R=$${U(d.totalResidual)} S=$${U(d.totalSurplus)} Rew=$${U(d.totalRewards)}${d.totalBuffer !== undefined ? ` B=$${U(d.totalBuffer)}` : ""}` };
-}
-
-// ------------------------------------------------------------------ spot
-/** Coinbase spot cross-checked with Kraken (must agree within `agreeBps`); returns the midpoint in E6. */
-export async function crossCheckedSpot(symbol: "BTC" | "ETH", agreeBps = 50): Promise<{ px: bigint; coinbase: number; kraken: number }> {
-  const get = async (url: string) => { const r = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json", "User-Agent": "lean-r4/1.0" } }); if (!r.ok) throw new Error(`HTTP ${r.status} ${url}`); return r.json() as Promise<any>; };
-  const cb = Number((await get(`https://api.coinbase.com/v2/prices/${symbol}-USD/spot`))?.data?.amount);
-  const kj = await get(`https://api.kraken.com/0/public/Ticker?pair=${symbol === "BTC" ? "XBTUSD" : "ETHUSD"}`);
-  const t: any = kj?.result ? Object.values(kj.result)[0] : undefined;
-  const kr = (Number(t?.b?.[0]) + Number(t?.a?.[0])) / 2;
-  if (!(cb > 0) || !(kr > 0)) throw new Error(`${symbol} spot: bad reading coinbase=${cb} kraken=${kr}`);
-  const gap = (Math.abs(cb - kr) / kr) * 1e4;
-  if (gap > agreeBps) throw new Error(`${symbol} spot: Coinbase ${cb} and Kraken ${kr} differ ${gap.toFixed(1)} bps > ${agreeBps}`);
-  return { px: BigInt(Math.round(((cb + kr) / 2) * 1e6)), coinbase: cb, kraken: kr };
+    line: `@slot ${r.context.slot} V=$${U(d.vaultBalance)} SPL=$${U(spl)} C=$${U(d.totalCapital)} I=$${U(d.totalInsurance)} R=$${U(d.totalResidual)} Rew=$${U(d.totalRewards)} B=$${U(d.totalBuffer)}` };
 }
 
 // ------------------------------------------------------------------ deployed-program verification
@@ -175,35 +163,40 @@ export async function programCodeHash(conn: Connection, programId: PublicKey, le
     authority: d[12] === 1 ? new PublicKey(d.subarray(13, 45)).toBase58() : null, codeLen: code.length,
   };
 }
-
-/** Which OracleAmmMatcher revision is deployed at `programId` (by code hash), and make the client predictor use it. */
-export async function detectOracleAmmRev(conn: Connection, programId: PublicKey): Promise<{ rev: OracleAmmRev | null; sha256: string | null; codeLen: number }> {
-  let sha: string | null = null, codeLen = 0;
-  for (const rev of Object.keys(ORACLE_AMM_CODE) as OracleAmmRev[]) {
-    const h = await programCodeHash(conn, programId, ORACLE_AMM_CODE[rev].len);
-    if (!h) return { rev: null, sha256: null, codeLen: 0 };
-    sha = h.sha256; codeLen = h.codeLen;
-    if (h.sha256 === ORACLE_AMM_CODE[rev].sha256 && h.restZero) { setOracleAmmRev(rev); return { rev, sha256: h.sha256, codeLen }; }
-  }
-  return { rev: null, sha256: sha, codeLen };
+/** Is the deployed `which` program the pinned build (abi.ts LEAN_CODE)? Reads only. `pinned: false` = the program was
+ *  upgraded (or is another build): this client still speaks the one ABI it knows — the caller logs it loudly. */
+export async function detectLeanCode(conn: Connection, which: LeanProgram, programId: PublicKey): Promise<{ pinned: boolean; sha256: string | null; label: string }> {
+  const want = LEAN_CODE[which], h = await programCodeHash(conn, programId, want.len);
+  const pinned = !!h && h.sha256 === want.sha256 && h.restZero;
+  return { pinned, sha256: h?.sha256 ?? null,
+    label: pinned ? `the pinned ${LEAN_REV} build (${which} as first built at ${want.since}, on-chain code hash)`
+      : `NOT the pinned ${LEAN_REV} build (code ${h ? `${h.sha256.slice(0, 16)}…, ${h.codeLen} B` : "unreadable"}): this client assumes the ${LEAN_REV} rules` };
 }
 
-/** Which v2 revision (abi.ts V2Rev) the deployed `which` program is: by its on-chain code hash (the earliest revision
- *  with that ELF); when the code matches no
- *  pinned build (an older devnet deployment) the manifest's `commit` decides. Reads only. */
-export async function detectV2Rev(conn: Connection, which: V2Program, programId: PublicKey, mani?: { abi?: unknown; commit?: unknown }): Promise<{ rev: V2Rev; source: "code" | "manifest"; sha256: string | null }> {
-  let sha: string | null = null;
-  for (const rev of [...V2_REVS].reverse()) {
-    const want = V2_CODE_BY_REV[rev][which];
-    const h = await programCodeHash(conn, programId, want.len);
-    if (!h) break;
-    sha = h.sha256;
-    // several revisions can share a program's ELF (8dc1bbe changed only the insurance module): name the EARLIEST one,
-    // as v2RevOfCode does — the live 08abab6 adapter is reported as 08abab6, not as 8dc1bbe
-    if (h.sha256 === want.sha256 && h.restZero) return { rev: v2RevOfCode(which, h.sha256) ?? rev, source: "code", sha256: h.sha256 };
-  }
-  return { rev: manifestV2Rev(mani ?? { abi: "v2" }), source: "manifest", sha256: sha };
+// ------------------------------------------------------------------ one Pyth push (keeper-less contexts)
+/** One cross-checked REAL Pyth push through a market's oracle adapter (post with full verification when needed, then
+ *  the permissionless adapter crank). `seedTag` keeps our scratch account apart from the keepers'. */
+export function pythCranker(conn: Connection, payer: Keypair, a: { adapter: PublicKey; adapterCfg: PublicKey; percolator: PublicKey; market: PublicKey; feedId: string; symbol: string; shardId?: number; treasuryId?: number; seedTag?: string; log?: (l: string) => void }) {
+  let key: string | undefined;
+  try { key = fs.readFileSync(process.env.PYTH_KEY_FILE ?? `${HOME}/.pyth`, "utf8").replace(/\s/g, "") || undefined; } catch { key = undefined; }
+  const log = (l: string) => (a.log ?? (() => undefined))(maskSecrets(l));
+  const src = pythCheckedSource({ feedId: a.feedId, hermes: { apiKey: key, timeoutMs: 8_000 }, exchanges: [coinbaseV2Source({ symbol: a.symbol }), krakenSource({ symbol: a.symbol })], maxDisagreeBps: 50, minExchanges: 1, log });
+  const pusher = new PythAdapterPusher({ conn, payer, adapterProgram: a.adapter, adapterCfg: a.adapterCfg, percolator: a.percolator, market: a.market, feedId: a.feedId,
+    shardId: a.shardId, treasuryId: a.treasuryId, source: { latest: () => src.latest() }, seedTag: a.seedTag ?? "r5", confirmTimeoutMs: 30_000, log });
+  return {
+    /** one push; returns the result and the market after it */
+    async crank(): Promise<{ sig: string | null; capped: boolean; price: bigint; feedPrice: bigint; market: Market }> {
+      for (let i = 0; ; i++) {
+        try {
+          if ((await src.read(Date.now())) === null || !src.latest()) throw new Error("no cross-checked Pyth price");
+          const m0 = parseMarket((await acct(conn, a.market))!), slot = BigInt(await conn.getSlot("confirmed"));
+          const r = await pusher.push({ m: m0, slot });
+          for (let k = 0; k < 20; k++) { const m1 = parseMarket((await acct(conn, a.market))!); if (m1.lastOracleSlot > m0.lastOracleSlot) return { sig: r.sig, capped: r.capped, price: r.price, feedPrice: r.feedPrice, market: m1 }; await sleep(500); }
+          throw new Error("the crank did not move lastOracleSlot");
+        } catch (e) { if (i >= 3) throw new Error(maskSecrets(String((e as Error)?.message ?? e)).slice(0, 300)); await sleep(1500); }
+      }
+    },
+    feedPrice: () => src.latest()?.priceE6 ?? null,
+    async read() { await src.read(Date.now()); return src.latest(); },
+  };
 }
-
-export { parseDex, parseMarket, parsePortfolio, parseInsReceipt, deriveDexVault };
-export type { VaultAccounts };

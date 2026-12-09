@@ -1,75 +1,51 @@
 /**
  * LIQUIDATOR + REFRESHER keeper — the pure part: an exact port of the program's settlement / liquidation arithmetic on
  * parsed account state, the per-leg health evaluation, the liquidation policy and the per-tick selection. No RPC, no
- * signing (scripts/_lean-liquidator.ts does the I/O). Everything here is unit-tested (tests/lean/liquidator.test.ts),
- * including a replay of real devnet transactions (tests/lean/fixtures/liquidator-devnet.json).
- *
- * Source: percolator-lean e3e534d (core binary identical at 217e27a), Percolator/Program.lean:
- *   settleAndRefreshLeg :662-691   settleFirewallLoss :625-651   writeOffShortfall :593-602   creditMarketFromLoser :489-501
- *   realizeWinnerPnl :535-580      realizeFrontedPnl :502-520    syncLegMargins :446-483      handleLiquidate :1793-1990
- *   handleRefreshLeg :1310-1375 (optFlag 2 = bankrupt probe)     verifyLegFreshAgainstMkt :236-262
+ * signing (scripts/_lean-liquidator.ts does the I/O). Everything here is unit-tested (tests/lean/liquidator.test.ts).
  *
  * WHY THIS KEEPER EXISTS (markets with maxFrontBps > 0): a winner's RefreshLeg is paid from the market's realizedPool R_m
  * and, when R_m < totalPosPnl, FRONTED from the market's insurance (insFronted grows). The front is repaid when the
- * losers settle (creditMarketFromLoser repays insFronted first). A loser that goes bankrupt before it settles makes the
- * program write the fronted amount off against insurance (writeOffShortfall). Defences, both permissionless:
+ * losers settle (a loser's payment repays insFronted first). A loser that goes bankrupt before it settles leaves the
+ * front unpaid: it stays owed until later losers repay it or the market is resolved (then it is gone for good).
+ * Defences, both permissionless:
  *   1. RefreshLeg the LOSING legs so the front is repaid while the loser can still pay;
  *   2. Liquidate a leg as soon as equity < maintenance margin, i.e. before its loss exceeds what it can pay.
  *
- * WHAT A LEG'S EQUITY IS (handleLiquidate :1841-1868): after settling the leg at the live K,
+ * WHAT A LEG'S EQUITY IS: after settling the leg at the live K,
  *     eq = portfolio.capital (shared free capital) + leg.lockedMm + leg.posPnl      liquidatable iff shortfall > 0 || eq < cachedMm
  * Other legs' lockedMm is NOT counted (per-leg firewall). Every OTHER open leg of the victim must be refreshed in the same
  * slot (or carry a live bankrupt probe), and those refreshes move the shared capital first — so the evaluation simulates
  * the siblings in the order the transaction will run them, then the target.
  *
- * MODE 0 ALWAYS BREAKS ADL (Tier 3, :1949-1978): it removes the closed quantity from BOTH sides' open interest but the
- * raw basis only from the victim's side, so the OPPOSITE side is left with oi < rawBasis, i.e. adl < ADL_ONE — for every
- * mode-0 close, solvent or not (unit-tested). While adl != ADL_ONE the market's insurance cannot be withdrawn
- * (WithdrawInsurance 118) and no winner is fronted. Mode 1 (takeover into the liquidator's own portfolio) keeps oi,
- * rawBasis and adl bit-for-bit but needs shortfall == 0 and enough capital in the liquidator's portfolio (IM of the
- * position). Hence the policy: bankrupt legs -> mode 0 (the only way); solvent legs -> mode 1 when a liquidator
- * portfolio is configured, else mode 0 subject to `solventPolicy` and the dust threshold (see `decideLiquidation`).
+ * MODES. Mode 0 needs a shortfall (bad debt): it removes the closed quantity from BOTH sides' open interest but the raw
+ * basis only from the victim's side, so the OPPOSITE side is left with oi < rawBasis, i.e. adl < ADL_ONE — unless the
+ * cut would leave a side under ADL_MIN, or takes the whole remaining OI while the leg's own side keeps other legs:
+ * then the market winds down and only the bankrupt leg is closed. The bad debt is paid by the market's buffer; a
+ * charge that leaves the buffer at 0 winds the market down too. Mode 1 (takeover into the liquidator's own portfolio)
+ * keeps oi, rawBasis and adl bit-for-bit but needs shortfall == 0 and enough capital in the liquidator's portfolio
+ * (IM of the position). Hence the policy: bankrupt legs -> mode 0 (the only way); solvent legs -> mode 1 (the only
+ * way: a keeper without a takeover portfolio cannot liquidate them). See `decideLiquidation`.
  */
 import { PublicKey } from "@solana/web3.js";
 import bs58 from "bs58";
-import { ADL_ONE, BPS_DEN, POS_SCALE, SIDE, STATUS, MktOff, PflOff, LegOff, MAX_LEGS, MAGIC, PORTFOLIO_SIZE } from "./constants.js";
-import { ADL_MIN, effQtyCeil, legCloseCapExact, marginWithAdlFloor, type CoreMath } from "./core-42efdfa.js";
+import { ADL_ONE, BPS_DEN, POS_SCALE, K_SCALE, SIDE, STATUS, PflOff, LegOff, MAX_LEGS, MAGIC, PORTFOLIO_SIZE } from "./constants.js";
+import { ADL_MIN, deriveAdl, effQtyCeil, legCloseCapExact, marginWithAdlFloor } from "./core-math.js";
 import { parseMarket, parsePortfolio } from "./parsers.js";
-import { RAMP_FRONT_COOLDOWN } from "./oracle-clamp.js";
-import { deriveAdl } from "./adl-heal.js";
-import { LEAN_ABI, kScaleOf, wrapAdd64, type LeanAbi } from "./abi.js";
+import { wrapAdd64 } from "./abi.js";
 
 export const U64_MAX = (1n << 64n) - 1n;
-/** Byte offsets the shared parsers do not expose (Layout.lean:137, :203). */
-export const MKT_DEFICIT_MODE_OFF = 5;
-export const LEG_BANKRUPT_MARK_OFF = 2;
 
 // ---------------------------------------------------------------- state
 export interface MktState {
-  /** core ABI of the market (absent = "r4"). Drives S1(a): on an ABI with caps.mode0NeedsShortfall (v2) Liquidate mode 0
-   *  fails 103 on a solvent leg. The WINNER side of fronting is not keyed on the ABI (maxFrontBps / insFronted below,
-   *  same realizeWinnerPnl on r4 and v2 @ 1ec11db); the LOSER side is (caps.frontLoss): r4 writes an unpaid front off
-   *  in the bankrupt settlement and stamps the ramp on every repay, v2 @ 1ec11db does neither (see simSettleLeg). */
-  abi?: LeanAbi;
-  /** the arithmetic of the core that owns the market (absent = "adlFloor": every core up to 08abab6 / 8dc1bbe).
-   *  "exactCeil" = percolator-lean 42efdfa (core-42efdfa.ts): margins from ceil(rawB * oi / raw) + the ADL dust margin,
-   *  the partial-liquidation remainder gated on floor(rawB * oi / raw) > 0, and a mode-0 close that would leave a side
-   *  under adl 1e6 winds the market down instead of ADL-ing it. Identical on a side that was never ADL-reduced. */
-  coreMath?: CoreMath;
-  /** 55c7815 (V2_REV_CAPS.liqSameSideGuard): a mode-0 close that takes the whole remaining OI while its own side keeps
-   *  other legs winds the market down instead of zeroing both sides' OI. Absent = false. */
-  liqSameSideGuard?: boolean;
   key: string; marketId: bigint; status: number;
-  markPrice: bigint; lastOracleSlot: bigint; maxStaleness: bigint; lastRampSlot: bigint;
+  markPrice: bigint; lastOracleSlot: bigint; maxStaleness: bigint;
   imBps: bigint; mmBps: bigint; liqFeeBps: bigint; maxMoveBps: bigint; minMm: bigint; maxFrontBps: bigint;
   realizedPool: bigint; insurance: bigint; insFronted: bigint; totalPosPnl: bigint;
   oiLong: bigint; oiShort: bigint; rawBasisLong: bigint; rawBasisShort: bigint;
-  adlLong: bigint; adlShort: bigint; kLong: bigint; kShort: bigint; deficitMode: number;
-  /** wind-down bookkeeping (optional: only the wind-down simulation / planner read them; absent = 0) */
-  windDownSlot?: bigint; exitWindow?: bigint; activeLegs?: bigint;
-  /** v2 @ a603814 only (caps.badDebt "buffer"; absent = 0): the market's bad-debt buffer and its three WRAPPING flow
-   *  counters (cumFronted / cumRepaid / cumBadDebtPaid, mod 2^64) */
-  buffer?: bigint; cumFronted?: bigint; cumRepaid?: bigint; cumBadDebtPaid?: bigint;
+  adlLong: bigint; adlShort: bigint; kLong: bigint; kShort: bigint;
+  activeLegs: bigint;
+  /** the market's bad-debt buffer and its three WRAPPING flow counters (mod 2^64) */
+  buffer: bigint; cumFronted: bigint; cumRepaid: bigint; cumBadDebtPaid: bigint;
 }
 export interface LegState {
   index: number; side: number; market: string; marketId: bigint;
@@ -82,19 +58,16 @@ export interface PflState {
   legs: LegState[];
 }
 
-export function marketState(key: PublicKey | string, b: Buffer, coreMath?: CoreMath, liqSameSideGuard?: boolean): MktState {
+export function marketState(key: PublicKey | string, b: Buffer): MktState {
   const m = parseMarket(b);
   return {
-    abi: m.abi, ...(coreMath === undefined ? {} : { coreMath }), ...(liqSameSideGuard ? { liqSameSideGuard } : {}),
     key: typeof key === "string" ? key : key.toBase58(), marketId: m.marketId, status: m.status,
-    markPrice: m.markPrice, lastOracleSlot: m.lastOracleSlot, maxStaleness: m.maxStaleness, lastRampSlot: m.lastRampSlot,
+    markPrice: m.markPrice, lastOracleSlot: m.lastOracleSlot, maxStaleness: m.maxStaleness,
     imBps: m.imBps, mmBps: m.mmBps, liqFeeBps: m.liqFeeBps, maxMoveBps: m.maxMoveBps, minMm: m.minMm, maxFrontBps: m.maxFrontBps,
     realizedPool: m.realizedPool, insurance: m.insurance, insFronted: m.insFronted, totalPosPnl: m.totalPosPnl,
     oiLong: m.oiLong, oiShort: m.oiShort, rawBasisLong: m.rawBasisLong, rawBasisShort: m.rawBasisShort,
-    adlLong: m.adlLong, adlShort: m.adlShort, kLong: m.kLong, kShort: m.kShort, deficitMode: m.deficitMode,
-    // v2 only: the r4 MktState is frozen by the golden fixture (tests/lean/fixtures/r4-golden.json)
-    ...(m.abi === "v2" ? { windDownSlot: m.windDownSlot, exitWindow: m.exitWindow, activeLegs: m.activeLegs,
-      buffer: m.buffer ?? 0n, cumFronted: m.cumFronted ?? 0n, cumRepaid: m.cumRepaid ?? 0n, cumBadDebtPaid: m.cumBadDebtPaid ?? 0n } : {}),
+    adlLong: m.adlLong, adlShort: m.adlShort, kLong: m.kLong, kShort: m.kShort,
+    activeLegs: m.activeLegs, buffer: m.buffer, cumFronted: m.cumFronted, cumRepaid: m.cumRepaid, cumBadDebtPaid: m.cumBadDebtPaid,
   };
 }
 export function portfolioState(key: PublicKey | string, b: Buffer): PflState {
@@ -105,13 +78,13 @@ export function portfolioState(key: PublicKey | string, b: Buffer): PflState {
     legs: p.legs.map((l) => ({
       index: l.index, side: l.side, market: l.market.toBase58(), marketId: l.marketId, rawBasis: l.rawBasis, entryK: l.entryK,
       posPnl: l.posPnl, cachedMm: l.cachedMm, cachedIm: l.cachedIm, lastRefreshSlot: l.lastRefreshSlot, lockedMm: l.lockedMm,
-      bankruptMark: b.readUInt8(PflOff.headerSize + l.index * PflOff.legStride + LEG_BANKRUPT_MARK_OFF),
+      bankruptMark: b.readUInt8(PflOff.headerSize + l.index * PflOff.legStride + LegOff.bankruptMark),
     })),
   };
 }
 export const cloneMkt = (m: MktState): MktState => ({ ...m });
 export const clonePfl = (p: PflState): PflState => ({ ...p, legs: p.legs.map((l) => ({ ...l })) });
-/** Legs the program's freshness loop covers (active, side != FLAT) — checkAllLegsFreshLoop :316-333. */
+/** Legs the program's freshness loop covers (active, side != FLAT). */
 export const openLegStates = (p: PflState) => p.legs.filter((l) => l.side !== SIDE.FLAT);
 
 const magicBytes = () => { const b = Buffer.alloc(4); b.writeUInt32LE(MAGIC.PORTFOLIO, 0); return bs58.encode(b); };
@@ -135,15 +108,8 @@ const max = (a: bigint, b: bigint) => (a > b ? a : b);
 const mulDiv = (a: bigint, b: bigint, d: bigint) => (a * b) / d;
 const mulDivCeil = (a: bigint, b: bigint, d: bigint) => (a * b + d - 1n) / d;
 const sat = (x: bigint) => (x > U64_MAX ? U64_MAX : x);
-/** computeMarginWithFloor :223-226 */
-export function marginWithFloor(effQty: bigint, mark: bigint, bps: bigint, floor: bigint): bigint {
-  if (effQty === 0n) return 0n;
-  const r = mulDivCeil(mulDivCeil(effQty, mark, POS_SCALE), bps, BPS_DEN);
-  return r < floor ? floor : r;
-}
-/** deriveAdlU64 :397-399 */
-export { deriveAdl } from "./adl-heal.js"; // single source (identical to Program.lean deriveAdlU64)
-/** proportionalOiForRawU64 :426-432 */
+const K_DEN = POS_SCALE * K_SCALE;
+/** proportionalOiForRawU64 */
 export function proportionalOiForRaw(rawClose: bigint, oiSide: bigint, rawSide: bigint): bigint {
   if (oiSide === 0n || rawSide === 0n) return 0n;
   if (oiSide === rawSide) return min(rawClose, oiSide);
@@ -151,26 +117,22 @@ export function proportionalOiForRaw(rawClose: bigint, oiSide: bigint, rawSide: 
   return min(c === 0n ? 1n : c, oiSide);
 }
 const kOf = (m: MktState, side: number) => (side === SIDE.LONG ? m.kLong : m.kShort);
-const adlOf = (m: MktState, side: number) => (side === SIDE.LONG ? m.adlLong : m.adlShort);
-/** Effective (post-ADL) quantity of a leg: legEffectiveQty :434-439 */
-const oiOf = (m: MktState, side: number) => (side === SIDE.LONG ? m.oiLong : m.oiShort);
-const rawOf = (m: MktState, side: number) => (side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort);
-const exact = (m: MktState) => m.coreMath === "exactCeil";
-/** effective quantity of `rawB` on `side` as the market's core measures it (08abab6: floor(rawB * adl / 1e9); 42efdfa: effQtyCeil) */
-const effOfRaw = (m: MktState, side: number, rawB: bigint) => (exact(m) ? effQtyCeil(rawB, oiOf(m, side), rawOf(m, side)) : mulDiv(rawB, adlOf(m, side), ADL_ONE));
-/** maintenance / initial margin of an effective quantity on `side` (42efdfa adds the ADL dust margin on a reduced side) */
-const marginOfEff = (m: MktState, side: number, eff: bigint, bps: bigint) => (exact(m) ? marginWithAdlFloor(eff, oiOf(m, side), rawOf(m, side), m.markPrice, bps, m.minMm) : marginWithFloor(eff, m.markPrice, bps, m.minMm));
-/** Effective (post-ADL) quantity of a leg: legEffectiveQty :434-439 (42efdfa: Kernels.sideEffQty) */
+const oiOf = (m: Pick<MktState, "oiLong" | "oiShort">, side: number) => (side === SIDE.LONG ? m.oiLong : m.oiShort);
+const rawOf = (m: Pick<MktState, "rawBasisLong" | "rawBasisShort">, side: number) => (side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort);
+/** effective quantity of `rawB` on `side` as the core measures it: ceil(rawB * oi / raw) (core-math.ts effQtyCeil) */
+const effOfRaw = (m: MktState, side: number, rawB: bigint) => effQtyCeil(rawB, oiOf(m, side), rawOf(m, side));
+/** maintenance / initial margin of an effective quantity on `side` (with the ADL dust margin on a reduced side) */
+const marginOfEff = (m: MktState, side: number, eff: bigint, bps: bigint) => marginWithAdlFloor(eff, oiOf(m, side), rawOf(m, side), m.markPrice, bps, m.minMm);
+/** Effective (post-ADL) quantity of a leg. */
 export const legEffQty = (m: MktState, l: Pick<LegState, "side" | "rawBasis">) => (l.side === SIDE.FLAT || l.rawBasis === 0n ? 0n : effOfRaw(m, l.side, l.rawBasis));
 /** Notional of a leg at the mark, quote atoms (ceil, as the liquidation fee base). */
 export const legNotional = (m: MktState, l: Pick<LegState, "side" | "rawBasis">) => mulDivCeil(legEffQty(m, l), m.markPrice, POS_SCALE);
-/** Unsettled PnL of a leg at the market's current K: > 0 gain (floor), < 0 loss (ceil) — settleAndRefreshLeg :670-677. */
+/** Unsettled PnL of a leg at the market's current K: > 0 gain (floor), < 0 loss (ceil). */
 export function unsettledPnl(m: MktState, l: Pick<LegState, "side" | "rawBasis" | "entryK">): bigint {
   if (l.side === SIDE.FLAT || l.rawBasis === 0n) return 0n;
   const k = kOf(m, l.side);
-  const d = POS_SCALE * kScaleOf(m.abi);   // d6d9c11: K carries K_SCALE extra digits
-  if (k > l.entryK) return sat(mulDiv(l.rawBasis, k - l.entryK, d));
-  if (l.entryK > k) return -sat(mulDivCeil(l.rawBasis, l.entryK - k, d));
+  if (k > l.entryK) return sat(mulDiv(l.rawBasis, k - l.entryK, K_DEN));
+  if (l.entryK > k) return -sat(mulDivCeil(l.rawBasis, l.entryK - k, K_DEN));
   return 0n;
 }
 
@@ -179,12 +141,9 @@ export interface SettleResult {
   /** false = RefreshLeg would REVERT with insufficientMargin 107 (bad debt and allowBankrupt = false); state is then untouched */
   ok: boolean;
   gain: bigint; loss: bigint;
-  /** uncollectible part of the loss BEFORE the fronted write-off (loss - posPnl - capital - lockedMm, floored at 0) */
+  /** uncollectible part of the loss (loss - posPnl - capital - lockedMm, floored at 0) */
   badDebt: bigint;
-  /** part of badDebt written off against insFronted (= insurance that is gone for good). ALWAYS 0 on v2 @ 1ec11db: the
-   *  unpaid front stays in insFronted there (see `frontUnpaid`). */
-  writtenOff: bigint;
-  /** what the program returns as `shortfall` (r4: badDebt - writtenOff; v2: badDebt): bad debt -> ADL / deficitMode */
+  /** what the program returns as `shortfall`: the whole bad debt (nothing is written off against the front) */
   shortfall: bigint;
   /** insFronted repaid into insurance by this settlement */
   repaid: bigint;
@@ -192,26 +151,24 @@ export interface SettleResult {
   fronted: bigint;
   /** paid into capital from realizedPool / insurance */
   realized: bigint;
-  /** the settlement stamped lastRampSlot (r4: repay or bankruptcy; v2 @ 1ec11db: bankruptcy only) */
-  rampStamped: boolean;
-  /** v2 @ a603814 only (undefined on r4): what the market's buffer paid of `badDebt` (min(badDebt, buffer)); it repays
-   *  insFronted first, the rest goes to R_m. `shortfall` stays the GROSS bad debt (what the program returns / logs). */
-  bufferPaid?: bigint;
-  /** v2 @ a603814 only: this settlement left the buffer at 0 on an ACTIVE market, which put the market into WINDDOWN
-   *  (status and windDownSlot are already updated on the simulated market) */
-  windDownTriggered?: boolean;
-  /** insFronted still outstanding after a BANKRUPT settlement (0 otherwise). On v2 @ 1ec11db this is the insurance the
-   *  market's insurance is out of until later losers repay it or the market is resolved (then it is gone for good). At
-   *  1ec11db it no longer blocks anything: the rest of the insurance stays withdrawable. On r4 the same loss is `writtenOff`. */
+  /** what the market's buffer paid of `badDebt` (min(badDebt, buffer)); it repays insFronted first, the rest goes to
+   *  R_m. `shortfall` stays the GROSS bad debt. */
+  bufferPaid: bigint;
+  /** this settlement left the buffer at 0 on an ACTIVE market, which put the market into WINDDOWN (the status is
+   *  already updated on the simulated market) */
+  windDownTriggered: boolean;
+  /** insFronted still outstanding after a BANKRUPT settlement (0 otherwise): the insurance the market is out of until
+   *  later losers repay it or the market is resolved (then it is gone for good). It blocks nothing: the rest of the
+   *  insurance stays withdrawable. */
   frontUnpaid: bigint;
 }
+const noSettle = (): SettleResult => ({ ok: true, gain: 0n, loss: 0n, badDebt: 0n, shortfall: 0n, repaid: 0n, fronted: 0n, realized: 0n, bufferPaid: 0n, windDownTriggered: false, frontUnpaid: 0n });
 
-/** syncLegMargins :446-483 (cachedMm/Im at the mark, lockedMm rebalanced against the shared free capital). */
+/** syncLegMargins (cachedMm/Im at the mark, lockedMm rebalanced against the shared free capital). An open leg (side
+ *  != FLAT, rawBasis > 0) carries at least minMm of MM and IM even when its effective quantity is 0. */
 export function simSyncLegMargins(m: MktState, p: PflState, leg: LegState, curSlot: bigint): void {
   const eff = legEffQty(m, leg);
-  // v2 @ 1ec11db (caps.activeLegMinMargin, syncLegMargins :464-467): an open leg (side != FLAT, rawBasis > 0) carries at
-  // least minMm of MM and IM even when its effective quantity floors to 0 (r4: 0 there)
-  const floorActive = LEAN_ABI[m.abi ?? "r4"].caps.activeLegMinMargin && leg.side !== SIDE.FLAT && leg.rawBasis > 0n;
+  const floorActive = leg.side !== SIDE.FLAT && leg.rawBasis > 0n;
   const fl = (x: bigint) => (floorActive && x < m.minMm ? m.minMm : x);
   const newMm = fl(marginOfEff(m, leg.side, eff, m.mmBps));
   const newIm = fl(marginOfEff(m, leg.side, eff, m.imBps));
@@ -227,39 +184,27 @@ export function simSyncLegMargins(m: MktState, p: PflState, leg: LegState, curSl
   }
 }
 
-/** realizeWinnerPnl :535-580 with forceHaircut = false. Returns the posPnl left on the leg; `out` collects what moved. */
-function simRealizeWinner(m: MktState, p: PflState, posPnl: bigint, curSlot: bigint, out: { fronted: bigint; realized: bigint }): bigint {
+/** realizeWinnerPnl. Returns the posPnl left on the leg; `out` collects what moved. */
+function simRealizeWinner(m: MktState, p: PflState, posPnl: bigint, out: { fronted: bigint; realized: bigint }): bigint {
   if (posPnl === 0n) return 0n;
-  const haircut = (x: bigint) => (m.totalPosPnl === 0n || x === 0n || m.realizedPool === 0n ? 0n : mulDiv(x, min(m.realizedPool, m.totalPosPnl), m.totalPosPnl));
-  const buf = LEAN_ABI[m.abi ?? "r4"].caps.badDebt === "buffer";
-  // 06b4f17 realizeWinnerPnl :583-584 (caps.windDownPayout "claim"): off an ACTIVE market NOTHING is paid here, whatever
-  // is open — the gain stays pending until ResolveMarket + ClaimResolved (simClaimResolved)
-  if (LEAN_ABI[m.abi ?? "r4"].caps.windDownPayout === "claim" && m.status !== STATUS.ACTIVE) return posPnl;
-  // a603814 realizeWinnerPnl :564-575: the escrow is keyed on status != ACTIVE (every wind-down), not on deficitMode
-  if (buf ? m.status !== STATUS.ACTIVE : m.deficitMode !== 0) {
-    if (m.rawBasisLong > 0n || m.rawBasisShort > 0n) return posPnl;
-    const pay = haircut(posPnl);
-    if (pay > 0n) { m.realizedPool -= pay; p.capital += pay; out.realized += pay; }
-    m.totalPosPnl -= posPnl;
-    if (!buf && m.totalPosPnl === 0n) m.deficitMode = 0;
-    return 0n;
-  }
+  // off an ACTIVE market NOTHING is paid here, whatever is open — the gain stays pending until ResolveMarket +
+  // ClaimResolved (simResolveAndClaim)
+  if (m.status !== STATUS.ACTIVE) return posPnl;
   if (m.realizedPool >= m.totalPosPnl && m.totalPosPnl > 0n) {
-    const pay = haircut(posPnl);
+    const pay = m.realizedPool === 0n ? 0n : mulDiv(posPnl, min(m.realizedPool, m.totalPosPnl), m.totalPosPnl);
     if (pay > 0n) { m.realizedPool -= pay; p.capital += pay; out.realized += pay; }
     m.totalPosPnl -= posPnl;
     return 0n;
   }
-  const notRamping = m.lastRampSlot === 0n || curSlot < m.lastRampSlot || curSlot - m.lastRampSlot > RAMP_FRONT_COOLDOWN;
-  // a603814 :585-599: no ramp cooldown and no ADL gate (the market is ACTIVE here: the escrow branch took every other status)
-  if (m.maxFrontBps > 0n && m.totalPosPnl > 0n && (buf || (notRamping && m.status === STATUS.ACTIVE && m.adlLong === ADL_ONE && m.adlShort === ADL_ONE))) {
+  // fronting: no ramp cooldown and no ADL gate (the market is ACTIVE here)
+  if (m.maxFrontBps > 0n && m.totalPosPnl > 0n) {
     const nav = m.insurance + m.insFronted;
     const capIns = m.maxFrontBps === BPS_DEN ? nav : mulDiv(nav, m.maxFrontBps, BPS_DEN);
     const availIns = capIns > m.insFronted ? min(capIns - m.insFronted, m.insurance) : 0n;
     if (m.realizedPool + availIns >= m.totalPosPnl && posPnl <= m.totalPosPnl) {
       const fromR = min(posPnl, m.realizedPool), fromIns = posPnl - fromR;
       m.realizedPool -= fromR;
-      if (fromIns > 0n) { m.insurance -= fromIns; m.insFronted += fromIns; out.fronted += fromIns; if (buf) m.cumFronted = wrapAdd64(m.cumFronted ?? 0n, fromIns); }
+      if (fromIns > 0n) { m.insurance -= fromIns; m.insFronted += fromIns; out.fronted += fromIns; m.cumFronted = wrapAdd64(m.cumFronted, fromIns); }
       p.capital += posPnl; out.realized += posPnl;
       m.totalPosPnl -= posPnl;
       return 0n;
@@ -269,22 +214,21 @@ function simRealizeWinner(m: MktState, p: PflState, posPnl: bigint, curSlot: big
 }
 
 /**
- * settleAndRefreshLeg :662-691 on (market, portfolio, leg) — MUTATES all three unless it returns ok = false.
- * `allowBankrupt = false` is RefreshLeg / Trade (bad debt reverts), `true` is Liquidate.
+ * settleAndRefreshLeg on (market, portfolio, leg) — MUTATES all three unless it returns ok = false.
+ * `allowBankrupt = false` is RefreshLeg / Trade / a mode-1 Liquidate (bad debt reverts), `true` is a mode-0 Liquidate
+ * and the wind-down close.
  */
 export function simSettleLeg(m: MktState, p: PflState, leg: LegState, curSlot: bigint, allowBankrupt: boolean): SettleResult {
-  const r: SettleResult = { ok: true, gain: 0n, loss: 0n, badDebt: 0n, writtenOff: 0n, shortfall: 0n, repaid: 0n, fronted: 0n, realized: 0n, rampStamped: false, frontUnpaid: 0n };
-  const r4Loss = LEAN_ABI[m.abi ?? "r4"].caps.frontLoss === "atBankruptcy";
-  const buf = LEAN_ABI[m.abi ?? "r4"].caps.badDebt === "buffer";
+  const r = noSettle();
   let posPnl = leg.posPnl;
   if (leg.side !== SIDE.FLAT && leg.rawBasis > 0n) {
     const k = kOf(m, leg.side);
     if (k > leg.entryK) {
-      const rawGain = sat(mulDiv(leg.rawBasis, k - leg.entryK, POS_SCALE * kScaleOf(m.abi)));
-      const gain = min(rawGain, min(U64_MAX - posPnl, U64_MAX - m.totalPosPnl));          // satAddGain :609-613
+      const rawGain = sat(mulDiv(leg.rawBasis, k - leg.entryK, K_DEN));
+      const gain = min(rawGain, min(U64_MAX - posPnl, U64_MAX - m.totalPosPnl));          // satAddGain
       m.totalPosPnl += gain; posPnl += gain; r.gain = gain;
     } else if (leg.entryK > k) {
-      const loss = sat(mulDivCeil(leg.rawBasis, leg.entryK - k, POS_SCALE * kScaleOf(m.abi)));
+      const loss = sat(mulDivCeil(leg.rawBasis, leg.entryK - k, K_DEN));
       r.loss = loss;
       const burned = min(loss, posPnl);
       const rem1 = loss - burned;
@@ -292,53 +236,37 @@ export function simSettleLeg(m: MktState, p: PflState, leg: LegState, curSlot: b
       const rem2 = rem1 - freeDeb;
       const lockDeb = min(rem2, leg.lockedMm);
       const badDebt = rem2 - lockDeb;
-      if (badDebt > 0n && !allowBankrupt) return { ...r, ok: false, badDebt };               // writeOffShortfall :595 -> 107
-      const prevFronted = m.insFronted;
+      if (badDebt > 0n && !allowBankrupt) return { ...r, ok: false, badDebt };               // -> 107
       posPnl -= burned; m.totalPosPnl -= burned;
       p.capital -= freeDeb;
       leg.lockedMm -= lockDeb; p.totalLockedMm -= lockDeb;
-      // r4 (e3e534d writeOffShortfall): the bad debt is first written off against insFronted. v2 @ 1ec11db (writeOffShortfall :602-606): no
-      // write-off, the whole bad debt is the shortfall and latches deficitMode.
-      const wo = r4Loss ? min(badDebt, m.insFronted) : 0n;
-      m.insFronted -= wo;
-      const sf = badDebt - wo;
-      if (sf > 0n && !buf) m.deficitMode = 1;
-      // a603814 writeOffShortfall :613-623: the market's buffer pays min(sf, buffer), credited like a loser's payment
-      // (BEFORE the loser's own capDeb, same creditMarketFromLoser: insFronted first, then R_m)
-      const bufPaid = buf ? min(sf, m.buffer ?? 0n) : 0n;
-      if (buf) { r.bufferPaid = bufPaid; r.windDownTriggered = false; }
-      if (bufPaid > 0n) { m.buffer = (m.buffer ?? 0n) - bufPaid; m.cumBadDebtPaid = wrapAdd64(m.cumBadDebtPaid ?? 0n, bufPaid); }
-      const capDeb = freeDeb + lockDeb + bufPaid;                                            // creditMarketFromLoser :515-526
+      // the market's buffer pays min(badDebt, buffer), credited like a loser's payment (BEFORE the loser's own
+      // payment, same order: insFronted first, then R_m)
+      const bufPaid = min(badDebt, m.buffer);
+      if (bufPaid > 0n) { m.buffer -= bufPaid; m.cumBadDebtPaid = wrapAdd64(m.cumBadDebtPaid, bufPaid); }
+      const capDeb = freeDeb + lockDeb + bufPaid;
       const repay = min(capDeb, m.insFronted);
       m.insFronted -= repay; m.insurance += repay; m.realizedPool += capDeb - repay;
-      if (buf && repay > 0n) m.cumRepaid = wrapAdd64(m.cumRepaid ?? 0n, repay);
-      r.badDebt = badDebt; r.writtenOff = wo; r.shortfall = sf; r.repaid = repay;
+      if (repay > 0n) m.cumRepaid = wrapAdd64(m.cumRepaid, repay);
+      r.badDebt = badDebt; r.shortfall = badDebt; r.repaid = repay; r.bufferPaid = bufPaid;
       if (badDebt > 0n) r.frontUnpaid = m.insFronted;
-      if (buf) {
-        // settleAndRefreshLeg :697-703: a bad-debt charge that leaves the buffer at 0 on an ACTIVE market (ALSO an exact
-        // cover, ALSO a market without a buffer) winds it down in this instruction — before the winner branch below
-        if (sf > 0n && m.status === STATUS.ACTIVE && (m.buffer ?? 0n) === 0n) {
-          m.status = STATUS.WINDDOWN; r.windDownTriggered = true;
-          // 06b4f17 :706-709 stores the status only: Market.windDownSlot is a dead field there (caps.exitWindow false, #133.4)
-          if (LEAN_ABI[m.abi ?? "r4"].caps.exitWindow) m.windDownSlot = curSlot;
-        }
-      }
-      // ramp stamp: r4 on a bankruptcy or any settlement that lowered insFronted; none on v2 @ a603814 (no lastRampSlot)
-      else if (sf > 0n || (r4Loss && m.insFronted < prevFronted)) { m.lastRampSlot = curSlot; r.rampStamped = true; }
+      // a bad-debt charge that leaves the buffer at 0 on an ACTIVE market (ALSO an exact cover, ALSO a market without
+      // a buffer) winds it down in this instruction — before the winner branch below
+      if (badDebt > 0n && m.status === STATUS.ACTIVE && m.buffer === 0n) { m.status = STATUS.WINDDOWN; r.windDownTriggered = true; }
     }
     leg.entryK = k;
   }
-  leg.posPnl = simRealizeWinner(m, p, posPnl, curSlot, r);
+  leg.posPnl = simRealizeWinner(m, p, posPnl, r);
   simSyncLegMargins(m, p, leg, curSlot);
   return r;
 }
 
-/** RefreshLeg optFlag 2 (:1352-1367): would the bankrupt probe pass against the current state? (no balances move) */
+/** RefreshLeg optFlag 2: would the bankrupt probe pass against the current state? (no balances move) */
 export function probeWouldPass(m: MktState, p: PflState, leg: LegState): boolean {
   if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) return false;
   const k = kOf(m, leg.side);
   if (!(leg.entryK > k)) return false;
-  return sat(mulDivCeil(leg.rawBasis, leg.entryK - k, POS_SCALE * kScaleOf(m.abi))) > leg.posPnl + p.capital + leg.lockedMm;
+  return sat(mulDivCeil(leg.rawBasis, leg.entryK - k, K_DEN)) > leg.posPnl + p.capital + leg.lockedMm;
 }
 
 // ---------------------------------------------------------------- liquidation (mutating simulation)
@@ -348,29 +276,35 @@ export interface LiqSim {
   /** program error it would fail with (name from LEAN_ERRORS) */
   err?: "invalidStatus" | "oracleStale" | "invalidSide" | "positionHealthy" | "invalidParams" | "insufficientMargin" | "adlHaircutActive";
   settle: SettleResult;
-  /** equity / maintenance margin of the leg right after the settle (what :1868 compares) */
+  /** equity / maintenance margin of the leg right after the settle */
   eq: bigint; mm: bigint; deficit: bigint;
   /** eq < mm || shortfall > 0 */
   liquidatable: boolean;
   rawClose: bigint; remRaw: bigint; notional: bigint; maxFee: bigint; liqFee: bigint;
   /** market adl after the instruction (mode 1 leaves them unchanged) */
   adlLongAfter: bigint; adlShortAfter: bigint;
-  /** v2 S1(a): the failure is "mode 0 on a SOLVENT liquidatable leg" (invalidParams 103) — the leg can only be taken over (mode 1) */
+  /** the failure is "mode 0 on a SOLVENT liquidatable leg" (invalidParams 103) — the leg can only be taken over (mode 1) */
   mode0Solvent?: boolean;
 }
-/** S1(a) applies to this market: Liquidate mode 0 needs shortfall > 0. */
-export const mode0NeedsShortfall = (m: Pick<MktState, "abi">): boolean => LEAN_ABI[m.abi ?? "r4"].caps.mode0NeedsShortfall;
+
+/** the wind-down close of a leg's side (closeSingleLegSide): the side loses floor(rawClose * oi / raw) of oi (all of it
+ *  when the leg is the whole side); the OTHER side keeps its oi and adl */
+function closeSingleLegSide(m: MktState, side: number, rawClose: bigint): void {
+  const long = side === SIDE.LONG, oi = oiOf(m, side), raw = rawOf(m, side);
+  const oiRed = oi === 0n || raw === 0n ? 0n : rawClose === raw ? oi : mulDiv(rawClose, oi, raw);
+  if (long) { m.oiLong = oi - oiRed; m.rawBasisLong = raw - rawClose; m.adlLong = deriveAdl(m.oiLong, m.rawBasisLong); }
+  else { m.oiShort = oi - oiRed; m.rawBasisShort = raw - rawClose; m.adlShort = deriveAdl(m.oiShort, m.rawBasisShort); }
+}
 
 /**
- * handleLiquidate :1793-1990 for the VICTIM side (the takeover liquidator's own portfolio in mode 1 is not modelled —
- * the script checks its capital separately and always simulates the transaction on the RPC before sending).
+ * handleLiquidate for the VICTIM side (the takeover liquidator's own portfolio in mode 1 is not modelled — see
+ * simTakeoverCredit; the script always simulates the transaction on the RPC before sending).
  * The victim's other legs must already have been simulated (`evaluateLeg` does that). MUTATES m / p / leg.
  */
 export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: bigint, opts: { mode?: 0 | 1; reqQty?: bigint } = {}): LiqSim {
   const mode = opts.mode ?? 0, reqQty = opts.reqQty ?? 0n;
-  const zero: SettleResult = { ok: true, gain: 0n, loss: 0n, badDebt: 0n, writtenOff: 0n, shortfall: 0n, repaid: 0n, fronted: 0n, realized: 0n, rampStamped: false, frontUnpaid: 0n };
   const fail = (err: LiqSim["err"], partial: Partial<LiqSim> = {}): LiqSim => ({
-    ok: false, err, settle: zero, eq: 0n, mm: 0n, deficit: 0n, liquidatable: false, rawClose: 0n, remRaw: leg.rawBasis, notional: 0n, maxFee: 0n, liqFee: 0n,
+    ok: false, err, settle: noSettle(), eq: 0n, mm: 0n, deficit: 0n, liquidatable: false, rawClose: 0n, remRaw: leg.rawBasis, notional: 0n, maxFee: 0n, liqFee: 0n,
     adlLongAfter: m.adlLong, adlShortAfter: m.adlShort, ...partial,
   });
   if (m.status !== STATUS.ACTIVE) return fail("invalidStatus");
@@ -378,10 +312,8 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
   if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) return fail("invalidSide");
   const side = leg.side, rawB = leg.rawBasis;
 
-  // a603814 handleLiquidate :1846: mode 1 settles with allowBankrupt = false — a bankrupt leg fails 107 there before
-  // anything moves (r4 settles it and fails 107 at the takeover check: the same error, the same rollback)
-  const bufAbi = LEAN_ABI[m.abi ?? "r4"].caps.badDebt === "buffer";
-  const settle = simSettleLeg(m, p, leg, curSlot, !(bufAbi && mode === 1));
+  // mode 1 settles with allowBankrupt = false — a bankrupt leg fails 107 there before anything moves
+  const settle = simSettleLeg(m, p, leg, curSlot, mode !== 1);
   if (!settle.ok) return fail("insufficientMargin", { settle });
   const shortfall = settle.shortfall;
   const freeCap = p.capital, legLock = leg.lockedMm, legMm = leg.cachedMm, posPnl = leg.posPnl;
@@ -396,17 +328,14 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
   const maxFee = mulDiv(notional, m.liqFeeBps, BPS_DEN);
   const base = { settle, eq, mm: legMm, deficit, liquidatable, rawClose, remRaw, notional, maxFee };
   if (!liquidatable) return fail("positionHealthy", base);
-  if (mode === 0 && shortfall === 0n && mode0NeedsShortfall(m)) return fail("invalidParams", { ...base, mode0Solvent: true });   // v2 handleLiquidate: require (mode == 1 || shortfall > 0)
-  // r4 / v2 up to dcf6996: deficit-scaled with a quarter floor; 06b4f17 (:1739-1746, caps.liqFee "flat"): maxFee
-  const feeFloor = maxFee >> 2n;
-  const targetFee = shortfall > 0n || LEAN_ABI[m.abi ?? "r4"].caps.liqFee === "flat" ? maxFee : min(max(deficit, feeFloor), maxFee);
-  const liqFee = min(targetFee, availCap);
+  if (mode === 0 && shortfall === 0n) return fail("invalidParams", { ...base, mode0Solvent: true });   // require (mode == 1 || shortfall > 0)
+  const liqFee = min(maxFee, availCap);                                                      // the fee is flat
 
-  if (remRaw > 0n) {                                                                          // #107 partial-liquidation solvency
+  if (remRaw > 0n) {                                                                          // partial-liquidation solvency
     const remEff = effOfRaw(m, side, remRaw);
     const remMm = marginOfEff(m, side, remEff, m.mmBps);
-    // 42efdfa (7f402de): the remainder must also be closeable through Trade — floor(remRaw * oi / raw) > 0
-    const remCapOk = !exact(m) || legCloseCapExact(remRaw, oiOf(m, side), rawOf(m, side)) > 0n;
+    // the remainder must also be closeable through Trade — floor(remRaw * oi / raw) > 0
+    const remCapOk = legCloseCapExact(remRaw, oiOf(m, side), rawOf(m, side)) > 0n;
     const postAvail = availCap - liqFee;
     if (!(remCapOk && remEff > 0n && postAvail > 0n && postAvail + posPnl >= remMm && remMm >= m.minMm)) return fail("invalidParams", { ...base, liqFee });
   }
@@ -417,47 +346,37 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
   }
   if (mode === 1) {
     if (shortfall !== 0n) return fail("insufficientMargin", { ...base, liqFee });
-    if ((side === SIDE.LONG ? m.oiLong : m.oiShort) === 0n) return fail("adlHaircutActive", { ...base, liqFee });
-  } else if (bufAbi && (m.status as number) === STATUS.WINDDOWN) {
-    // a603814 :1957-1963: the settle emptied the buffer and wound the market down — the bankrupt leg is closed like an
-    // Op 13 wind-down close (closeSingleLegSide, no exit-window wait): its side loses floor(rawLeg * oi / rawSide) of
-    // oi (all of it when the leg is the whole side); the OTHER side keeps its oi and adl (no ADL)
-    const long = side === SIDE.LONG, oi = long ? m.oiLong : m.oiShort, raw = long ? m.rawBasisLong : m.rawBasisShort;
-    if (rawClose > raw) return fail("invalidParams", { ...base, liqFee });
-    const oiRed = oi === 0n || raw === 0n ? 0n : rawClose === raw ? oi : mulDiv(rawClose, oi, raw);
-    if (long) { m.oiLong = oi - oiRed; m.rawBasisLong = raw - rawClose; m.adlLong = deriveAdl(m.oiLong, m.rawBasisLong); }
-    else { m.oiShort = oi - oiRed; m.rawBasisShort = raw - rawClose; m.adlShort = deriveAdl(m.oiShort, m.rawBasisShort); }
+    if (oiOf(m, side) === 0n) return fail("adlHaircutActive", { ...base, liqFee });
+  } else if ((m.status as number) === STATUS.WINDDOWN) {
+    // the settle emptied the buffer and wound the market down — the bankrupt leg is closed like an op 13 wind-down
+    // close; the OTHER side keeps its oi and adl (no ADL)
+    if (rawClose > rawOf(m, side)) return fail("invalidParams", { ...base, liqFee });
+    closeSingleLegSide(m, side, rawClose);
   } else {
     const minOi = min(m.oiLong, m.oiShort);
-    const oiSide = side === SIDE.LONG ? m.oiLong : m.oiShort, rawSide = side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort;
-    let eff = min(proportionalOiForRaw(rawClose, oiSide, rawSide), minOi);
+    const eff = min(proportionalOiForRaw(rawClose, oiOf(m, side), rawOf(m, side)), minOi);
     const rL = m.rawBasisLong - (side === SIDE.LONG ? rawClose : 0n), rS = m.rawBasisShort - (side === SIDE.SHORT ? rawClose : 0n);
     if (rL < 0n || rS < 0n) return fail("invalidParams", { ...base, liqFee });
-    let adlMinWindDown = !!m.liqSameSideGuard && eff === minOi && (side === SIDE.LONG ? rL : rS) > 0n;   // 55c7815
+    // WINDDOWN instead of an ADL when the cut takes the whole remaining OI while the leg's own side keeps other raw
+    // basis, or when it would leave a side that still has raw basis under ADL_MIN: ONLY the bankrupt leg is closed
+    // then — nobody else's OI moves
+    let windDown = eff === minOi && (side === SIDE.LONG ? rL : rS) > 0n;
     if (eff < minOi) {
       const remOi = minOi - eff;
-      if (exact(m)) {
-        // 42efdfa D3 (TradeAndLiqOps :346-360): a wipe that would leave a side under ADL_MIN winds the market down and
-        // closes ONLY the bankrupt leg (closeSingleLegSide) — nobody else's OI moves
-        adlMinWindDown = (rL > 0n && deriveAdl(remOi, rL) < ADL_MIN) || (rS > 0n && deriveAdl(remOi, rS) < ADL_MIN);
-      } else if ((rL > 0n && deriveAdl(remOi, rL) === 0n) || (rS > 0n && deriveAdl(remOi, rS) === 0n)) eff = minOi;
+      windDown = (rL > 0n && deriveAdl(remOi, rL) < ADL_MIN) || (rS > 0n && deriveAdl(remOi, rS) < ADL_MIN);
     }
-    if (adlMinWindDown) {
+    if (windDown) {
       m.status = STATUS.WINDDOWN;
-      const long = side === SIDE.LONG, oi = long ? m.oiLong : m.oiShort, raw = long ? m.rawBasisLong : m.rawBasisShort;
-      const oiRed = oi === 0n || raw === 0n ? 0n : rawClose === raw ? oi : mulDiv(rawClose, oi, raw);
-      if (long) { m.oiLong = oi - oiRed; m.rawBasisLong = raw - rawClose; m.adlLong = deriveAdl(m.oiLong, m.rawBasisLong); }
-      else { m.oiShort = oi - oiRed; m.rawBasisShort = raw - rawClose; m.adlShort = deriveAdl(m.oiShort, m.rawBasisShort); }
+      closeSingleLegSide(m, side, rawClose);
     } else {
       const oiL = m.oiLong - eff, oiS = m.oiShort - eff;
       if (!(oiL <= rL && oiS <= rS)) return fail("invalidParams", { ...base, liqFee });
       m.oiLong = oiL; m.oiShort = oiS; m.rawBasisLong = rL; m.rawBasisShort = rS;
       m.adlLong = deriveAdl(oiL, rL); m.adlShort = deriveAdl(oiS, rS);
-      if (!bufAbi && rL === 0n && rS === 0n && m.totalPosPnl === 0n) m.deficitMode = 0;
     }
   }
   leg.rawBasis = remRaw;
-  if (remRaw === 0n) { leg.side = SIDE.FLAT; if (m.activeLegs !== undefined && m.activeLegs > 0n) m.activeLegs -= 1n; }   // debitLegRaw
+  if (remRaw === 0n) { leg.side = SIDE.FLAT; if (m.activeLegs > 0n) m.activeLegs -= 1n; }   // debitLegRaw
   simSyncLegMargins(m, p, leg, curSlot);
   return { ok: true, ...base, liqFee, adlLongAfter: m.adlLong, adlShortAfter: m.adlShort };
 }
@@ -481,23 +400,23 @@ export interface LegEval {
   blocked?: string;
   /** mode-0 liquidation of this leg after the sibling steps */
   liq: LiqSim;
-  /** a mode-0 close would LEAVE adlLong or adlShort != ADL_ONE (true as well when the market is already off ADL_ONE) */
+  /** the instruction leaves adlLong or adlShort != ADL_ONE (true as well when the market is already off ADL_ONE) */
   breaksAdl: boolean;
-  /** v2 S1(a): the leg is solvent and liquidatable, so mode 0 is rejected by the program (103): `liq` is the MODE-1
-   *  (takeover) simulation and there is NO mode-0 fallback */
+  /** the leg is solvent and liquidatable, so mode 0 is rejected by the program (103): `liq` is the MODE-1 (takeover)
+   *  simulation — the only liquidation there is for it */
   takeoverOnly?: boolean;
-  /** v2 only (caps.badDebt "buffer"; absent on r4): the leg's OWN cushion posPnl + lockedMm before any refresh. An
-   *  unsettled loss above it is paid from the portfolio's shared free capital — or, once another market has taken
-   *  that capital first, by this market's buffer (d6d9c11 "Change 4", upstream boring_50 / 51). See keeperRefreshDue. */
-  firewall?: bigint;
+  /** the leg's OWN cushion posPnl + lockedMm before any refresh. An unsettled loss above it is paid from the
+   *  portfolio's shared free capital — or, once another market has taken that capital first, by this market's buffer.
+   *  See firewallUsedBps. */
+  firewall: bigint;
   /** the leg right after a STAND-ALONE RefreshLeg (no sibling is touched): eq = shared free capital + its lockedMm +
    *  its posPnl, mm = its MM at the mark — what a Liquidate compares when no sibling has a gain to bring. eq 0 when the
    *  leg cannot be refreshed alone (bankrupt on its own). Used by the own-portfolio winner refresh (planTick). */
   alone?: { eq: bigint; mm: bigint };
 }
 /**
- * d6d9c11 "Change 4" keeper duty. The program settles a leg's loss against (1) its posPnl, (2) the portfolio's SHARED
- * free capital, (3) the leg's own lockedMm; what is left is bad debt, paid by THIS market's buffer. Free capital can be
+ * The firewall keeper duty. The program settles a leg's loss against (1) its posPnl, (2) the portfolio's SHARED free
+ * capital, (3) the leg's own lockedMm; what is left is bad debt, paid by THIS market's buffer. Free capital can be
  * taken by another market first (an owner who runs that market's oracle does it at will), so the only cushion a market
  * can count on is posPnl + lockedMm of the leg itself. While the unsettled loss is below that cushion a RefreshLeg
  * books it against the free capital (when there is any) and re-locks MM at the new mark: the door is closed again.
@@ -505,7 +424,7 @@ export interface LegEval {
  * gone: a default now charges the buffer unless free capital still covers it).
  */
 export function firewallUsedBps(e: Pick<LegEval, "pnl" | "firewall">): bigint {
-  if (e.pnl >= 0n || e.firewall === undefined) return 0n;
+  if (e.pnl >= 0n) return 0n;
   if (e.firewall === 0n) return 1_000_000n;
   const u = (-e.pnl * 10_000n) / e.firewall;
   return u > 1_000_000n ? 1_000_000n : u;
@@ -559,8 +478,8 @@ export function simLiquidationBundle(pfl: PflState, legIndex: number, markets: R
     }
   }
   const adlBefore = [tm.adlLong, tm.adlShort];
-  // the probed siblings are re-verified by Liquidate right AFTER it settled the target (:1841, then :1871): a target
-  // whose settlement adds capital can un-bankrupt them. Check that on a scratch copy of the pre-liquidation state.
+  // the probed siblings are re-verified by Liquidate right AFTER it settled the target: a target whose settlement adds
+  // capital can un-bankrupt them. Check that on a scratch copy of the pre-liquidation state.
   const probes = siblings.filter((s) => s.kind === "probe");
   if (probes.length && !blocked) {
     const sp = clonePfl(p), stm = cloneMkt(tm);
@@ -573,8 +492,7 @@ export function simLiquidationBundle(pfl: PflState, legIndex: number, markets: R
     }
   }
   const liq = simLiquidate(tm, p, target, curSlot, { mode, reqQty });
-  // POST-state test, whatever the adl was before: a market that is already off ADL_ONE (r4 mainnet since the 2026-12-03
-  // dust liquidations) must not slip through the guard — a further mode-0 close moves it further from healing.
+  // POST-state test, whatever the adl was before
   const breaksAdl = liq.ok && (liq.adlLongAfter !== ADL_ONE || liq.adlShortAfter !== ADL_ONE);
   return { portfolio: p, markets: mk, siblings, blocked, liq, breaksAdl, adlBefore: [adlBefore[0], adlBefore[1]] };
 }
@@ -606,7 +524,7 @@ export function evaluateLeg(pfl: PflState, legIndex: number, markets: ReadonlyMa
     portfolio: pfl.key, owner: pfl.owner, legIndex, market: src.market, marketId: src.marketId, side: src.side, rawBasis: src.rawBasis,
     notional: legNotional(m0, src), pnl: unsettledPnl(m0, src), lastRefreshSlot: src.lastRefreshSlot,
     refreshOk: refresh.ok, refresh, siblings, blocked, liq, breaksAdl, takeoverOnly, alone,
-    ...(LEAN_ABI[m0.abi ?? "r4"].caps.badDebt === "buffer" ? { firewall: src.posPnl + src.lockedMm } : {}),
+    firewall: src.posPnl + src.lockedMm,
   };
 }
 
@@ -622,37 +540,32 @@ export function evaluatePortfolio(pfl: PflState, markets: ReadonlyMap<string, Mk
   return out;
 }
 
-// ---------------------------------------------------------------- v2 wind-down (op 13 single-leg close, since d5d3ee7)
+// ---------------------------------------------------------------- wind-down (op 13 single-leg close)
 export interface WindDownCloseSim {
   ok: boolean;
-  /** program error when !ok: 101 invalidStatus (market RESOLVED / TOMBSTONED), 117 exitWindowActive, 121 invalidSide
-   *  (no open leg), 118 nonzeroOi (ACTIVE market and the side still has open interest), 103 an arithmetic guard */
-  err?: "invalidStatus" | "exitWindowActive" | "invalidSide" | "nonzeroOi" | "invalidParams";
+  /** program error when !ok: 101 invalidStatus (market RESOLVED), 121 invalidSide (no open leg), 118 nonzeroOi (ACTIVE
+   *  market and the side still has open interest), 103 an arithmetic guard */
+  err?: "invalidStatus" | "invalidSide" | "nonzeroOi" | "invalidParams";
   settle: SettleResult;
   /** open interest the leg's side lost */
   oiClosed: bigint;
 }
 /**
- * handleClearDeadLeg @ d5d3ee7 (Program.lean:1918-1959) on (market, portfolio, leg) — MUTATES all three when ok.
- * v2 only (caps.windDown "singleLeg"). The leg is settled with allowBankrupt = TRUE (a loss beyond the portfolio's free
- * capital + this leg's locked margin is paid by the market's buffer as far as it reaches, the rest is written off — no
- * Liquidate, no fee; on an ACTIVE market a charge that empties the buffer winds the market down, a603814), then
+ * handleClearDeadLeg on (market, portfolio, leg) — MUTATES all three when ok. The leg is settled with allowBankrupt =
+ * TRUE (a loss beyond the portfolio's free capital + this leg's locked margin is paid by the market's buffer as far as
+ * it reaches, the rest is written off — no Liquidate, no fee; on an ACTIVE market a charge that empties the buffer
+ * winds the market down), then
  *   ACTIVE:   side oi must be 0 (118); rawBasis -= rawLeg
- *   WINDDOWN: slot >= windDownSlot + exitWindow (117) up to dcf6996 — 06b4f17 has no exit window (both fields read 0,
- *             so the same test passes at once); oi -= floor(rawLeg * oi / rawSide) (all of it on the side's last
- *             leg); rawBasis -= rawLeg
- * the leg becomes FLAT (its margins are released by syncLegMargins; an unpaid posPnl stays on the slot), activeLegs - 1,
- * No sibling leg is read or refreshed. In WINDDOWN no winner is paid by its own close: every gain stays pending on the
- * flat slot — up to dcf6996 until both raw bases are 0 (then RefreshLeg pays floor(p * min(R, P+) / P+)); at 06b4f17
- * until ResolveMarket, then ClaimResolved pays floor(p * resolvedNum / resolvedDen) (simClaimResolved).
+ *   WINDDOWN: at once (no exit window); oi -= floor(rawLeg * oi / rawSide) (all of it on the side's last leg);
+ *             rawBasis -= rawLeg
+ * the leg becomes FLAT (its margins are released by syncLegMargins; an unpaid posPnl stays on the slot), activeLegs - 1.
+ * In WINDDOWN no winner is paid by its own close: every gain stays pending on the flat slot until ResolveMarket, then
+ * ClaimResolved pays floor(p * resolvedNum / resolvedDen) (simResolveAndClaim).
  */
 export function simWindDownCloseLeg(m: MktState, p: PflState, leg: LegState, curSlot: bigint): WindDownCloseSim {
-  const zero: SettleResult = { ok: true, gain: 0n, loss: 0n, badDebt: 0n, writtenOff: 0n, shortfall: 0n, repaid: 0n, fronted: 0n, realized: 0n, rampStamped: false, frontUnpaid: 0n };
-  const fail = (err: WindDownCloseSim["err"]): WindDownCloseSim => ({ ok: false, err, settle: zero, oiClosed: 0n });
-  if (LEAN_ABI[m.abi ?? "r4"].caps.windDown !== "singleLeg") throw new Error("simWindDownCloseLeg: the single-leg wind-down close exists on v2 @ d5d3ee7 only");
+  const fail = (err: WindDownCloseSim["err"]): WindDownCloseSim => ({ ok: false, err, settle: noSettle(), oiClosed: 0n });
   if (m.status !== STATUS.ACTIVE && m.status !== STATUS.WINDDOWN) return fail("invalidStatus");
   const wd = m.status === STATUS.WINDDOWN;
-  if (wd && curSlot < (m.windDownSlot ?? 0n) + (m.exitWindow ?? 0n)) return fail("exitWindowActive");
   if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) return fail("invalidSide");
   const long = leg.side === SIDE.LONG, oi = long ? m.oiLong : m.oiShort, raw = long ? m.rawBasisLong : m.rawBasisShort, rawB = leg.rawBasis;
   if (!wd && oi !== 0n) return fail("nonzeroOi");          // checked after the settle on chain; the settle is rolled back with it
@@ -662,7 +575,7 @@ export function simWindDownCloseLeg(m: MktState, p: PflState, leg: LegState, cur
   if (long) { m.oiLong = oi - oiRed; m.rawBasisLong = raw - rawB; m.adlLong = deriveAdl(m.oiLong, m.rawBasisLong); }
   else { m.oiShort = oi - oiRed; m.rawBasisShort = raw - rawB; m.adlShort = deriveAdl(m.oiShort, m.rawBasisShort); }
   leg.side = SIDE.FLAT; leg.rawBasis = 0n;
-  if (m.activeLegs !== undefined && m.activeLegs > 0n) m.activeLegs -= 1n;
+  if (m.activeLegs > 0n) m.activeLegs -= 1n;
   simSyncLegMargins(m, p, leg, curSlot);
   return { ok: true, settle, oiClosed: oiRed };
 }
@@ -673,17 +586,16 @@ export interface WindDownCloseBundleSim {
   /** why the siblings cannot all be refreshed / probed (the close is then only valid without a shortfall) */
   blocked?: string;
   close: WindDownCloseSim;
-  /** 08abab6 (#25.2): the close leaves a shortfall, so the program checks the siblings — without them in the same
-   *  transaction and their markets trailing the Op 13 it fails 122 */
+  /** the close leaves a shortfall, so the program checks the siblings — without them in the same transaction and
+   *  their markets trailing the op 13 it fails 122 */
   needsSiblings: boolean;
 }
 /**
- * The whole wind-down close transaction of ONE leg on clones — the form that is valid on 08abab6 AND on 06b4f17:
- * RefreshLeg of the portfolio's other open legs (winners, neutral, losers; a loser that cannot pay is PROBED, last),
- * then Op 13 with those legs' markets as trailing accounts (instructions.ts clearDeadLeg `otherMarkets`).
- * 08abab6 handleClearDeadLeg :1875-1887 checks the siblings (checkAllLegsFreshLoop) only when the target's settlement
- * left a shortfall; settling the siblings first is the order the fix enforces (a bankrupt portfolio can no longer
- * leave a winning sibling unsettled while its losing leg is written off). MUTATES nothing: `pfl` / `markets` are cloned.
+ * The whole wind-down close transaction of ONE leg on clones: RefreshLeg of the portfolio's other open legs (winners,
+ * neutral, losers; a loser that cannot pay is PROBED, last), then op 13 with those legs' markets as trailing accounts
+ * (instructions.ts clearDeadLeg `otherMarkets`). The program checks the siblings only when the target's settlement
+ * left a shortfall; settling the siblings first is the order that check enforces (a bankrupt portfolio cannot leave a
+ * winning sibling unsettled while its losing leg is written off). MUTATES nothing: `pfl` / `markets` are cloned.
  */
 export function simWindDownCloseBundle(pfl: PflState, legIndex: number, markets: ReadonlyMap<string, MktState>, curSlot: bigint): WindDownCloseBundleSim & { portfolio: PflState; market: MktState } {
   const p = clonePfl(pfl);
@@ -728,17 +640,14 @@ export function simWindDownCloseBundle(pfl: PflState, legIndex: number, markets:
 export interface WindDownClose { portfolio: string; legIndex: number; side: number; rawBasis: bigint; /** unsettled PnL at the frozen K (< 0 = loss) */ pnl: bigint; /** the close writes bad debt off */ badDebt: bigint }
 export interface WindDownPlan {
   market: string;
-  /** first slot at which op 13 closes a leg (windDownSlot + exitWindow) */
-  unlockSlot: bigint;
-  /** "realize" exists only where RefreshLeg pays a wound-down market's gains (caps.windDownPayout "refresh": v2 up to
-   *  dcf6996). At 06b4f17 the plan goes close -> resolve; the pending gains are `realizes` and are paid AFTER the
-   *  resolve by ClaimResolved (planResolvedClaims). "exitWindow" cannot occur at 06b4f17 (unlockSlot is 0). */
-  phase: "exitWindow" | "close" | "realize" | "resolve" | "incomplete";
+  /** close (op 13 per open leg) -> resolve; the pending gains are `realizes` and are paid AFTER the resolve by
+   *  ClaimResolved (planResolvedClaims) */
+  phase: "close" | "resolve" | "incomplete";
   /** every open leg of the given portfolios, in sending order: bankrupt legs first, then losers (largest loss first),
-   *  then winners. At a603814 the order does not change any payout (winners are escrowed in every wind-down until
-   *  the market is flat); it is kept so that the bad debt is known first. */
+   *  then winners. The order does not change any payout (winners are escrowed in every wind-down until the market is
+   *  resolved); it is kept so that the bad debt is known first. */
   closes: WindDownClose[];
-  /** FLAT leg slots still holding posPnl (paid by a permissionless RefreshLeg once no raw basis is open) */
+  /** FLAT leg slots still holding posPnl (paid by ClaimResolved after ResolveMarket) */
   realizes: { portfolio: string; legIndex: number; posPnl: bigint }[];
   /** sum of the known open legs' rawBasis == the market's rawBasis on both sides. false = a leg is missing from the
    *  portfolio set (re-discover), or the chain has raw basis no leg holds — then the last close cannot snap oi to 0 */
@@ -746,14 +655,12 @@ export interface WindDownPlan {
   detail: string;
 }
 /**
- * What is left to do on a v2 @ d5d3ee7 market in WINDDOWN, from the portfolios that hold a leg slot on it. Pure.
- * Everything in the plan is permissionless: Op 13 per open leg (`closes`), RefreshLeg per flat leg with pending PnL
- * (`realizes`), then ResolveMarket (`phase` "resolve": oi, rawBasis and activeLegs all 0 and nothing left to realize).
+ * What is left to do on a market in WINDDOWN, from the portfolios that hold a leg slot on it. Pure. Everything in the
+ * plan is permissionless: op 13 per open leg (`closes`), then ResolveMarket (`phase` "resolve": oi, rawBasis and
+ * activeLegs all 0), then ClaimResolved per flat leg with pending PnL (`realizes`).
  */
-export function planWindDown(m: MktState, pfls: readonly PflState[], curSlot: bigint): WindDownPlan {
-  if (LEAN_ABI[m.abi ?? "r4"].caps.windDown !== "singleLeg") throw new Error("planWindDown: v2 @ d5d3ee7 markets only (r4 winds down with ForceClosePair)");
+export function planWindDown(m: MktState, pfls: readonly PflState[]): WindDownPlan {
   if (m.status !== STATUS.WINDDOWN) throw new Error(`planWindDown: market ${m.key} is not in WINDDOWN`);
-  const unlockSlot = (m.windDownSlot ?? 0n) + (m.exitWindow ?? 0n);
   const closes: WindDownClose[] = [], realizes: WindDownPlan["realizes"] = [];
   let sumL = 0n, sumS = 0n;
   for (const p of pfls) for (const l of p.legs) {
@@ -768,15 +675,12 @@ export function planWindDown(m: MktState, pfls: readonly PflState[], curSlot: bi
   closes.sort((a, b) => (a.badDebt !== b.badDebt ? (b.badDebt > a.badDebt ? 1 : -1) : a.pnl < b.pnl ? -1 : a.pnl > b.pnl ? 1 : 0));
   const sideSumOk = sumL === m.rawBasisLong && sumS === m.rawBasisShort;
   const empty = m.oiLong === 0n && m.oiShort === 0n && m.rawBasisLong === 0n && m.rawBasisShort === 0n;
-  const viaClaim = LEAN_ABI[m.abi ?? "r4"].caps.windDownPayout === "claim";
-  const phase: WindDownPlan["phase"] = curSlot < unlockSlot ? "exitWindow" : closes.length ? "close" : !empty || (m.activeLegs ?? 0n) !== 0n ? "incomplete" : realizes.length && !viaClaim ? "realize" : "resolve";
-  const detail = phase === "exitWindow" ? `exit window: op 13 unlocks at slot ${unlockSlot} (in ${unlockSlot - curSlot} slots); ${closes.length} open leg(s)`
-    : phase === "close" ? `${closes.length} open leg(s) to close with op 13${closes.some((c) => c.badDebt > 0n) ? ` (${closes.filter((c) => c.badDebt > 0n).length} bankrupt: bad debt ${closes.reduce((a, c) => a + c.badDebt, 0n)} atoms will be written off)` : ""}${sideSumOk ? "" : " — WARNING the known legs do not add up to the market's raw basis"}`
-    : phase === "incomplete" ? `no known open leg, but the market still has oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort} activeLegs ${m.activeLegs ?? 0n}: a leg is missing from the scan`
-    : phase === "realize" ? `${realizes.length} flat leg(s) with pending PnL to realize (RefreshLeg), then ResolveMarket`
+  const phase: WindDownPlan["phase"] = closes.length ? "close" : !empty || m.activeLegs !== 0n ? "incomplete" : "resolve";
+  const detail = phase === "close" ? `${closes.length} open leg(s) to close with op 13${closes.some((c) => c.badDebt > 0n) ? ` (${closes.filter((c) => c.badDebt > 0n).length} bankrupt: bad debt ${closes.reduce((a, c) => a + c.badDebt, 0n)} atoms will be written off)` : ""}${sideSumOk ? "" : " — WARNING the known legs do not add up to the market's raw basis"}`
+    : phase === "incomplete" ? `no known open leg, but the market still has oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort} activeLegs ${m.activeLegs}: a leg is missing from the scan`
     : realizes.length ? `empty: ResolveMarket, then ClaimResolved for ${realizes.length} flat leg(s) with pending PnL $-atoms ${realizes.reduce((a, r) => a + r.posPnl, 0n)} (paid at min(R_m ${m.realizedPool}, P+ ${m.totalPosPnl}) / P+)`
     : "empty: ResolveMarket";
-  return { market: m.key, unlockSlot, phase, closes, realizes, sideSumOk, detail };
+  return { market: m.key, phase, closes, realizes, sideSumOk, detail };
 }
 
 export interface ResolvedClaim { portfolio: string; legIndex: number; posPnl: bigint; /** floor(posPnl * resolvedNum / resolvedDen) */ pay: bigint }
@@ -806,7 +710,7 @@ export function planResolvedClaims(m: Pick<MktState, "key" | "status">, resolved
  */
 export function simResolveAndClaim(m: MktState, pfls: readonly PflState[]): { resolvedNum: bigint; resolvedDen: bigint; frontWrittenOff: bigint; paid: Map<string, bigint>; dust: bigint } {
   if (m.status !== STATUS.WINDDOWN) throw new Error(`simResolveAndClaim: market ${m.key} is not in WINDDOWN`);
-  if (m.oiLong !== 0n || m.oiShort !== 0n || m.rawBasisLong !== 0n || m.rawBasisShort !== 0n || (m.activeLegs ?? 0n) !== 0n) throw new Error(`simResolveAndClaim: market ${m.key} is not empty (ResolveMarket would fail 118)`);
+  if (m.oiLong !== 0n || m.oiShort !== 0n || m.rawBasisLong !== 0n || m.rawBasisShort !== 0n || m.activeLegs !== 0n) throw new Error(`simResolveAndClaim: market ${m.key} is not empty (ResolveMarket would fail 118)`);
   const rr = resolveRatio(m), frontWrittenOff = m.insFronted, paid = new Map<string, bigint>();
   m.status = STATUS.RESOLVED; m.insFronted = 0n;
   for (const p of pfls) for (const l of p.legs) {
@@ -819,43 +723,25 @@ export function simResolveAndClaim(m: MktState, pfls: readonly PflState[]): { re
   if (m.totalPosPnl === 0n) { dust = m.realizedPool; m.realizedPool = 0n; }
   return { ...rr, frontWrittenOff, paid, dust };
 }
-/** ResolveMarket's ratio from a WINDDOWN market that is ready to resolve (:1912-1919): resolvedNum = min(R_m, P+),
- *  resolvedDen = P+; insFronted is zeroed (06b4f17, issue #24: always; before: only with P+ == 0). */
+/** ResolveMarket's ratio from a WINDDOWN market that is ready to resolve: resolvedNum = min(R_m, P+), resolvedDen = P+
+ *  (insFronted is zeroed: an unpaid front is written off). */
 export const resolveRatio = (m: Pick<MktState, "realizedPool" | "totalPosPnl">): { resolvedNum: bigint; resolvedDen: bigint } =>
   ({ resolvedNum: m.realizedPool < m.totalPosPnl ? m.realizedPool : m.totalPosPnl, resolvedDen: m.totalPosPnl });
 
 // ---------------------------------------------------------------- policy
-export type SolventPolicy = "above-dust" | "near-bankrupt" | "never";
 export interface LiquidatorPolicy {
-  /**
-   * What to do with a SOLVENT under-margined leg (eq < MM, no bad debt) when only mode 0 is available on a market that
-   * holds insurance (mode 0 leaves adl != ADL_ONE there: insurance withdrawals pinned, fronting off):
-   *   "above-dust"    liquidate when the notional is >= dustNotional, or when near-bankrupt whatever the size
-   *                   (DEFAULT — protects against bankruptcy first)
-   *   "near-bankrupt" wait until the remaining equity is within `nearBankruptSteps` max oracle steps of zero
-   *   "never"         never close a solvent leg in mode 0 there, not even a near-bankrupt one: bankrupt legs only
-   * Bankrupt legs (bad debt > 0) are ALWAYS liquidated (mode 0): nothing else can settle them and the debt only grows.
-   * With `takeover` (mode 1 leaves adl alone) the policy does not apply; on a market without insurance it does not either.
-   */
-  solventPolicy: SolventPolicy;
-  /** legs with a notional below this (quote atoms) are dust: never liquidated while solvent and not near-bankrupt */
-  dustNotional: bigint;
   /** near-bankrupt: eq <= nearBankruptSteps x maxMoveBps x notional (the oracle can take that much in so many updates) */
   nearBankruptSteps: bigint;
-  /** a liquidator portfolio is configured: solvent legs are taken over (mode 1, adl untouched) */
+  /** a liquidator (takeover) portfolio is configured: solvent under-margined legs are taken over (mode 1, adl
+   *  untouched). Without one they cannot be liquidated at all until they are bankrupt. */
   takeover: boolean;
   /** plain refresh trigger: unsettled loss >= this (quote atoms) */
   refreshMinLoss: bigint;
-  /** v2 only, d6d9c11 "Change 4": refresh a loser as soon as its unsettled loss has consumed this many bps of the leg's
-   *  own cushion posPnl + lockedMm (firewallUsedBps), whatever its dollar size; these go out FIRST, most consumed
-   *  first. 0 / absent = off. */
+  /** refresh a loser as soon as its unsettled loss has consumed this many bps of the leg's own cushion posPnl +
+   *  lockedMm (firewallUsedBps), whatever its dollar size; these go out FIRST, most consumed first. 0 / absent = off. */
   firewallBps?: bigint;
   /** repay trigger (market has insFronted > 0 or realizedPool < totalPosPnl): unsettled loss >= this (must exceed the tx cost) */
   repayMinLoss: bigint;
-  /** r4 only: a refresh that repays insFronted stamps lastRampSlot (AMM inventory-increasing fills pause 150 slots): on
-   *  such a market all selected losers go out in ONE burst, then nothing for this many slots. Not applied to v2 @ 1ec11db
-   *  markets (a repay does not stamp the ramp there). */
-  repayCooldownSlots: bigint;
   maxLiquidationsPerTick: number;
   maxRefreshesPerTick: number;
   /** portfolios never touched (base58) */
@@ -877,18 +763,18 @@ export interface LiquidatorPolicy {
   ownMinGain?: bigint;
 }
 export const DEFAULT_LIQUIDATOR_POLICY: LiquidatorPolicy = {
-  solventPolicy: "above-dust", dustNotional: 1_000_000n, nearBankruptSteps: 2n, takeover: false,
-  refreshMinLoss: 250_000n, repayMinLoss: 10_000n, repayCooldownSlots: 750n,
+  nearBankruptSteps: 2n, takeover: false,
+  refreshMinLoss: 250_000n, repayMinLoss: 10_000n,
   maxLiquidationsPerTick: 4, maxRefreshesPerTick: 12, exclude: new Set(),
 };
 
 export interface LiqDecision {
   action: "liquidate" | "skip" | "none";
   mode: 0 | 1;
-  /** bankrupt | near-bankrupt | under-margined | dust | policy | blocked | oracle-stale | healthy */
+  /** bankrupt | near-bankrupt | under-margined | no-takeover | blocked | excluded | oracle-stale | healthy */
   reason: string;
   detail: string;
-  bankrupt: boolean; nearBankrupt: boolean; dust: boolean;
+  bankrupt: boolean; nearBankrupt: boolean;
 }
 /** Remaining equity within `steps` maximum oracle moves on the leg's notional. */
 export const isNearBankrupt = (e: Pick<LegEval, "liq" | "notional">, m: Pick<MktState, "maxMoveBps">, steps: bigint) =>
@@ -897,8 +783,7 @@ export const isNearBankrupt = (e: Pick<LegEval, "liq" | "notional">, m: Pick<Mkt
 export function decideLiquidation(e: LegEval, m: MktState, pol: LiquidatorPolicy): LiqDecision {
   const bankrupt = e.liq.settle.badDebt > 0n || e.liq.settle.shortfall > 0n;
   const nearBankrupt = e.liq.liquidatable && isNearBankrupt(e, m, pol.nearBankruptSteps);
-  const dust = e.notional < pol.dustNotional;
-  const d = (action: LiqDecision["action"], mode: 0 | 1, reason: string, detail: string): LiqDecision => ({ action, mode, reason, detail, bankrupt, nearBankrupt, dust });
+  const d = (action: LiqDecision["action"], mode: 0 | 1, reason: string, detail: string): LiqDecision => ({ action, mode, reason, detail, bankrupt, nearBankrupt });
   if (!e.liq.ok) {
     if (e.liq.err === "positionHealthy") return d("none", 0, "healthy", "");
     if (e.liq.err === "oracleStale" && !e.refreshOk) return d("skip", 0, "oracle-stale", "leg is BANKRUPT at the current K but the market's oracle is stale: Liquidate is impossible until it is pushed");
@@ -906,29 +791,13 @@ export function decideLiquidation(e: LegEval, m: MktState, pol: LiquidatorPolicy
   }
   if (pol.exclude.has(e.portfolio)) return d("skip", 0, "excluded", "portfolio is in the exclude list");
   if (e.blocked) return d("skip", 0, "blocked", e.blocked);
-  if (bankrupt) return d("liquidate", 0, "bankrupt", `bad debt ${e.liq.settle.badDebt} (written off against insFronted ${e.liq.settle.writtenOff}, ADL shortfall ${e.liq.settle.shortfall}${e.liq.settle.frontUnpaid > 0n ? `, insFronted left unpaid ${e.liq.settle.frontUnpaid}` : ""})`);
-  if (e.takeoverOnly) {
-    // v2 S1(a): a solvent under-margined leg can ONLY be taken over. No dust skip: with minMm > 0 a dust leg still
-    // carries >= minMm of margin (the takeover is paid), and a skipped dust leg is exactly what bleeds on into a real
-    // bankruptcy -> mode-0 ADL -> insurance withdrawals pinned (118). No solventPolicy either: mode 1 leaves adl alone.
-    const why = `eq ${e.liq.eq} < MM ${e.liq.mm}: takeover (mode 1 is the only liquidation of a solvent leg on this ABI; adl untouched)`;
-    if (!pol.takeover) return d("skip", 1, "no-takeover", `${why} — but NO liquidator portfolio is configured: the leg cannot be liquidated until it is bankrupt (then mode-0 ADL pins insurance withdrawals)`);
-    return d("liquidate", 1, nearBankrupt ? "near-bankrupt" : "under-margined", why);
-  }
-  const mode: 0 | 1 = pol.takeover ? 1 : 0;
-  const near = `eq ${e.liq.eq} is within ${pol.nearBankruptSteps} max oracle steps of zero`;
-  const dusty = `notional ${e.notional} < dust threshold ${pol.dustNotional} and the leg is solvent (eq ${e.liq.eq} < MM ${e.liq.mm})`;
-  if (mode === 1) {
-    if (nearBankrupt) return d("liquidate", 1, "near-bankrupt", `${near}: takeover (adl untouched)`);
-    if (dust) return d("skip", 1, "dust", dusty);
-    return d("liquidate", 1, "under-margined", `eq ${e.liq.eq} < MM ${e.liq.mm}: takeover (adl untouched)`);
-  }
-  const guarded = m.insurance + m.insFronted > 0n && e.breaksAdl;
-  const held = (): LiqDecision => d("skip", 0, "policy", `solvent (eq ${e.liq.eq} < MM ${e.liq.mm}); a mode-0 close would leave adl ${e.liq.adlLongAfter}/${e.liq.adlShortAfter} on a market with insurance and solventPolicy=${pol.solventPolicy}`);
-  if (nearBankrupt) return guarded && pol.solventPolicy === "never" ? held() : d("liquidate", 0, "near-bankrupt", near);
-  if (dust) return d("skip", 0, "dust", dusty);
-  if (guarded && pol.solventPolicy !== "above-dust") return held();
-  return d("liquidate", 0, "under-margined", `eq ${e.liq.eq} < MM ${e.liq.mm}${e.breaksAdl ? ` (mode 0: adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter})` : ""}`);
+  if (bankrupt) return d("liquidate", 0, "bankrupt", `bad debt ${e.liq.settle.badDebt} (the buffer pays ${e.liq.settle.bufferPaid}${e.liq.settle.frontUnpaid > 0n ? `, insFronted left unpaid ${e.liq.settle.frontUnpaid}` : ""})`);
+  // A solvent under-margined leg can ONLY be taken over. No dust skip: with minMm > 0 a dust leg still carries >= minMm
+  // of margin (the takeover is paid), and a skipped dust leg is exactly what bleeds on into a real bankruptcy -> a
+  // mode-0 ADL or a wind-down.
+  const why = `eq ${e.liq.eq} < MM ${e.liq.mm}: takeover (mode 1 is the only liquidation of a solvent leg; adl untouched)`;
+  if (!pol.takeover) return d("skip", 1, "no-takeover", `${why} — but NO liquidator portfolio is configured: the leg cannot be liquidated until it is bankrupt`);
+  return d("liquidate", 1, nearBankrupt ? "near-bankrupt" : "under-margined", why);
 }
 
 // ---------------------------------------------------------------- per-tick selection
@@ -944,10 +813,8 @@ export interface TickPlan {
   skipped: PlannedLiquidation[];
   /** legs with eq < MM or bad debt (whatever the decision) */
   atRisk: number;
-  /** markets whose refresh burst this tick repays insFronted (the caller records the slot for the cooldown) */
+  /** markets whose refreshes this tick repay insFronted */
   repayMarkets: string[];
-  /** markets that need a repay but are inside the cooldown */
-  coolingDown: string[];
   legs: number;
 }
 export function marketNeedsRepay(m: Pick<MktState, "insFronted" | "realizedPool" | "totalPosPnl">): boolean {
@@ -962,12 +829,8 @@ export function marketNeedsRepay(m: Pick<MktState, "insFronted" | "realizedPool"
  *        - the unsettled loss >= refreshMinLoss, or
  *        - the market needs a repay (insFronted > 0 || realizedPool < totalPosPnl) and the loss >= repayMinLoss; for
  *          this trigger selection stops once the selected losses cover insFronted + (totalPosPnl - realizedPool);
- *      a market with insFronted > 0 gets ONE burst and then `repayCooldownSlots` of silence (`lastRepaySlot`).
  */
-export function planTick(
-  evals: readonly LegEval[], markets: ReadonlyMap<string, MktState>, pol: LiquidatorPolicy, curSlot: bigint,
-  lastRepaySlot: ReadonlyMap<string, bigint> = new Map(),
-): TickPlan {
+export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string, MktState>, pol: LiquidatorPolicy): TickPlan {
   const liquidations: PlannedLiquidation[] = [], skipped: PlannedLiquidation[] = [];
   let atRisk = 0;
   for (const e of evals) {
@@ -1003,7 +866,7 @@ export function planTick(
       refreshes.push({ eval: e, trigger: "firewall", loss: -e.pnl }); fwKeys.add(`${e.portfolio}:${e.legIndex}`);
     }
   }
-  const need = new Map<string, bigint>(), repayMarkets = new Set<string>(), coolingDown = new Set<string>();
+  const need = new Map<string, bigint>(), repayMarkets = new Set<string>();
   for (const [k, m] of markets) need.set(k, m.insFronted + (m.totalPosPnl > m.realizedPool ? m.totalPosPnl - m.realizedPool : 0n));
   for (const e of cand) {
     if (refreshes.length >= pol.maxRefreshesPerTick) break;
@@ -1011,12 +874,6 @@ export function planTick(
     const m = markets.get(e.market)!;
     const loss = -e.pnl;
     const fronted = m.insFronted > 0n;
-    // the cooldown exists because an r4 repay stamps lastRampSlot; a v2 @ 1ec11db repay does not (caps.frontLoss), so
-    // there every loser of a fronted market is refreshed as soon as it qualifies
-    if (fronted && LEAN_ABI[m.abi ?? "r4"].caps.frontLoss === "atBankruptcy") {
-      const last = lastRepaySlot.get(e.market);
-      if (last !== undefined && curSlot >= last && curSlot - last < pol.repayCooldownSlots) { if (loss >= pol.repayMinLoss) coolingDown.add(e.market); continue; }
-    }
     let trigger: PlannedRefresh["trigger"] | null = null;
     if (marketNeedsRepay(m) && loss >= pol.repayMinLoss && (need.get(e.market) ?? 0n) > 0n) trigger = "repay";
     else if (loss >= pol.refreshMinLoss) trigger = "loss";
@@ -1042,7 +899,7 @@ export function planTick(
     refreshes.unshift(...urgent);
   }
   return { liquidations: liqNow, refreshes, skipped: [...skipped, ...deferredLiq.map((x) => ({ ...x, decision: { ...x.decision, action: "skip" as const, reason: "per-tick cap", detail: "deferred to the next tick" } }))],
-    atRisk, repayMarkets: [...repayMarkets], coolingDown: [...coolingDown].filter((k) => !repayMarkets.has(k)), legs: evals.length };
+    atRisk, repayMarkets: [...repayMarkets], legs: evals.length };
 }
 
 /**
@@ -1070,20 +927,16 @@ export function replanAfterLiquidation(
 }
 
 // ---------------------------------------------------------------- mode-1 takeover: the liquidator's side, slices, unload
-// Source: percolator-lean dcf6996, Percolator/Program.lean handleLiquidate :1820-2012.
-//   :1867       rawClose = reqQty unless shortfall > 0, (freeCap == 0 && legLock == 0), reqQty == 0 or reqQty >= rawB
-//   :1895       the WHOLE leg must be liquidatable (eq < cachedMm) — also for a partial close
-//   :1900-1912  the fee is computed on the CLOSED notional: min(max(deficit, maxFee / 4), maxFee), maxFee = liqFeeBps of it,
-//               paid from the victim to the liquidator's TOKEN account (not into the takeover portfolio)
-//   :1916-1923  #107: a partial close must leave the remainder AT OR ABOVE maintenance margin after the fee
-//               (postAvail > 0, postAvail + posPnl >= remMm >= minMm), else 103. So every accepted slice makes the victim
-//               healthy again: a second slice is only possible after the mark has moved further against it (116 before).
-//   :1964-1970  the liquidator's portfolio: its leg on the market must be FLAT or on the victim's side (121), it is
-//               settled (allowBankrupt = false), credited rawClose AT THE CURRENT K (no discount, no equity comes with the
-//               position), then requirePortfolioIm (:374-377): every open leg refreshed in this slot and fully locked,
-//               capital + totalLockedMm >= totalIm.
-// Hence the two bounds of a slice: qMin from #107 (it grows with the victim's deficit) and qMax from the liquidator's
-// free capital. A slice exists while qMin <= qMax.
+// The victim's side is simLiquidate (rawClose = reqQty unless shortfall > 0, (freeCap == 0 && legLock == 0), reqQty == 0
+// or reqQty >= rawB; the WHOLE leg must be liquidatable — also for a partial close; the fee is liqFeeBps of the CLOSED
+// notional, paid from the victim to the liquidator's TOKEN account (not into the takeover portfolio); a partial close
+// must leave the remainder AT OR ABOVE maintenance margin after the fee, else 103 — so every accepted slice makes the
+// victim healthy again: a second slice is only possible after the mark has moved further against it, 116 before).
+// The liquidator's portfolio: its leg on the market must be FLAT or on the victim's side (121), it is settled
+// (allowBankrupt = false), credited rawClose AT THE CURRENT K (no discount, no equity comes with the position), then
+// requirePortfolioIm: every open leg refreshed in this slot and fully locked, capital + totalLockedMm >= totalIm.
+// Hence the two bounds of a slice: qMin from the remainder rule (it grows with the victim's deficit) and qMax from the
+// liquidator's free capital. A slice exists while qMin <= qMax.
 export interface TakeoverCreditSim {
   ok: boolean;
   err?: "invalidSide" | "portfolioFull" | "insufficientMargin" | "stalePortfolioLeg";
@@ -1093,7 +946,7 @@ export interface TakeoverCreditSim {
   equity: bigint; totalIm: bigint;
 }
 /**
- * The liquidator's half of Liquidate mode 1 (:1964-1970) on (market AFTER the victim's settlement, takeover portfolio) —
+ * The liquidator's half of Liquidate mode 1 on (market AFTER the victim's settlement, takeover portfolio) —
  * MUTATES both. The takeover portfolio's legs on OTHER markets are settled first when their market is in `others` (the
  * transaction carries a RefreshLeg for each of them); a leg whose market is not given fails stalePortfolioLeg.
  */
@@ -1114,7 +967,7 @@ export function simTakeoverCredit(m: MktState, liq: PflState, side: number, rawA
   }
   if (leg.side !== SIDE.FLAT && leg.side !== side) return out("invalidSide", leg.index);
   if (!simSettleLeg(m, liq, leg, curSlot, false).ok) return out("insufficientMargin", leg.index);
-  if (leg.side === SIDE.FLAT) { leg.side = side; leg.entryK = kOf(m, side); if (m.activeLegs !== undefined) m.activeLegs += 1n; }   // creditLegRaw :1408-1418
+  if (leg.side === SIDE.FLAT) { leg.side = side; leg.entryK = kOf(m, side); m.activeLegs += 1n; }   // creditLegRaw
   leg.rawBasis += rawAdd;
   simSyncLegMargins(m, liq, leg, curSlot);
   for (const l of liq.legs) if (l.side !== SIDE.FLAT && (l.bankruptMark !== 0 || l.lockedMm < l.cachedMm)) return out("insufficientMargin", l.index);
@@ -1211,8 +1064,8 @@ export function planTakeoverSlice(victim: PflState, legIndex: number, markets: R
 }
 
 export interface UnloadFill {
-  /** TradeWithMatcher mode: 1 = reduce-only close against inventory the AMM holds on the other side (dcf6996: no band,
-   *  always sent with a limit price), 4 = netted fill (the AMM takes the position: inside the matcher band only) */
+  /** TradeWithMatcher mode: 1 = reduce-only close against inventory the AMM holds on the other side (no band, always
+   *  sent with a limit price), 4 = netted fill (the AMM takes the position: inside the matcher band only) */
   mode: 1 | 4;
   qty: bigint;
   /** MatcherLeg.takerIsLong for that mode (mode 1: the side we HOLD; mode 4: the direction we trade) */
@@ -1232,7 +1085,7 @@ export interface UnloadPlan {
   /** the largest inventory (matcher units = rawBasis) the AMM may hold on this market under both limits */
   invLimit: bigint;
 }
-/** The OracleAmm's utilisation limit on one market as an inventory (OracleAmmMatcher.lean :954-960 @ dcf6996): an
+/** The OracleAmm's utilisation limit on one market as an inventory: an
  *  inventory-increasing fill needs  ceil(postInv x max(mark, feed) / 1e6) <= floor(floor(equity x maxUtilBps / 1e4) / n),
  *  which is  postInv <= floor(that x 1e6 / max(mark, feed)).  null = the ctx has no utilisation limit (maxUtilBps 0). */
 export function ammUtilMaxInv(u: { lpEquity: bigint; maxUtilBps: bigint; allowedCount: number | bigint; refPrice: bigint }): bigint | null {
@@ -1241,35 +1094,28 @@ export function ammUtilMaxInv(u: { lpEquity: bigint; maxUtilBps: bigint; allowed
   if (n <= 0n || u.refPrice <= 0n) return 0n;
   return mulDiv(mulDiv(u.lpEquity, u.maxUtilBps, BPS_DEN) / n, POS_SCALE, u.refPrice);
 }
-/** What a mode-1 (reduce-only) trade can close of a leg, in effective units: sideCapAndRedU64 :1432-1437 — the leg's
- *  share of the side's open interest, floor(rawBasis x oi / rawBasisSide) (= rawBasis while the side has no ADL
- *  haircut). Closing exactly this much flattens the leg. legEffQty goes through the stored adl factor instead and can be
- *  one unit lower on a haircut side. */
+/** What a mode-1 (reduce-only) trade can close of a leg, in effective units: the leg's share of the side's open
+ *  interest, floor(rawBasis x oi / rawBasisSide) (= rawBasis while the side has no ADL haircut). Closing exactly this
+ *  much flattens the leg. */
 export function legClosableQty(m: Pick<MktState, "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort">, l: Pick<LegState, "side" | "rawBasis">): bigint {
   if (l.side === SIDE.FLAT || l.rawBasis === 0n) return 0n;
   const oi = l.side === SIDE.LONG ? m.oiLong : m.oiShort, rawSide = l.side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort;
   if (rawSide === 0n) return 0n;
   return min(oi === rawSide ? l.rawBasis : mulDiv(l.rawBasis, oi, rawSide), oi);
 }
-/** What the keeper asks an OracleAmm to take of a leg it holds (#133.1). v2: the on-chain close cap (legClosableQty) —
- *  a fill of exactly the cap snaps the raw reduction to the whole leg (sideCapAndRedU64 :1276-1286 @ 06b4f17). The
- *  effective quantity through the stored adl factor (legEffQty) can be one unit lower on a side with an ADL haircut:
- *  the fill then leaves raw basis whose effective size is 0, which mode 1 (:1308-1314) and the hand-off (:1478-1481)
- *  both refuse with 103 — and a leg of effective size 0 with a cap of 1 would never be unloaded at all.
- *  r4 is unchanged (the effective quantity, as before). */
-export function unloadOwnQty(m: MktState, l: Pick<LegState, "side" | "rawBasis">): bigint {
-  return (m.abi ?? "r4") === "v2" ? legClosableQty(m, l) : legEffQty(m, l);
-}
+/** What the keeper asks an OracleAmm to take of a leg it holds: the on-chain close cap (legClosableQty) — a fill of
+ *  exactly the cap snaps the raw reduction to the whole leg. (The margin quantity legEffQty rounds UP on a side with
+ *  an ADL haircut; a fill of that size would open the last unit on the other side.) */
+export const unloadOwnQty = (m: MktState, l: Pick<LegState, "side" | "rawBasis">): bigint => legClosableQty(m, l);
 /** A side whose open interest is below its raw basis (an ADL haircut): closes burn raw basis with rounding. */
 export const sideHasHaircut = (m: Pick<MktState, "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort">, side: number) =>
   side === SIDE.LONG ? m.oiLong !== m.rawBasisLong : side === SIDE.SHORT ? m.oiShort !== m.rawBasisShort : false;
-/** Fills of one unload plan the keeper may send before it reads the state again (#133.1). A plan is sized on ONE
- *  snapshot. On a v2 side with an ADL haircut each fill burns ceil(q x rawSide / oi) raw basis, so the close cap left
- *  after a fill of q can be cap - q - 1: a second mode-4 fill sized cap - q would hand off cap - q - 1 and OPEN the
- *  last unit on the other side (tradeNettedCore :1556-1576 — the simulation passes). One fill per tick there: the
- *  next tick plans the rest on the state the fill left. Without a haircut the cap is the raw basis and fills add up. */
+/** Fills of one unload plan the keeper may send before it reads the state again. A plan is sized on ONE snapshot. On
+ *  a side with an ADL haircut each fill burns ceil(q x rawSide / oi) raw basis, so the close cap left after a fill of
+ *  q can be cap - q - 1: a second mode-4 fill sized cap - q would hand off cap - q - 1 and OPEN the last unit on the
+ *  other side (the simulation passes). One fill per tick there: the next tick plans the rest on the state the fill
+ *  left. Without a haircut the cap is the raw basis and fills add up. */
 export function unloadFillsPerTick(m: MktState, side: number, lpSide: number, maxFills: number): number {
-  if ((m.abi ?? "r4") !== "v2") return maxFills;
   const lpOpposite = lpSide !== SIDE.FLAT && lpSide !== side;
   return sideHasHaircut(m, side) || (lpOpposite && sideHasHaircut(m, lpSide)) ? 1 : maxFills;
 }

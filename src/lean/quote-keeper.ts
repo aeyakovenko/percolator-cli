@@ -81,7 +81,7 @@ export const DEFAULT_KEEPER_CONFIG: QuoteKeeperConfig = {
 export interface PushEvent {
   atMs: number; reason: string; mark: bigint; price: bigint; spot: bigint | null; gapBps: number;
   ageSlots: bigint; maxAllowed: bigint; diff: bigint; stampsRamp: boolean; sig: string | null; slot: number | null; dry: boolean;
-  /** adapter path, 08abab6 on a market with a funding cap: the PREDICTED funding of the crank (quote atoms per unit;
+  /** adapter path on a market with a funding cap: the PREDICTED funding of the crank (quote atoms per unit;
    *  fundSign 0 = longs pay, 1 = shorts pay). Absent / 0 otherwise. */
   fundSign?: 0 | 1; fundE6?: bigint;
 }

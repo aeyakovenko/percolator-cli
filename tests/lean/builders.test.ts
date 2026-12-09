@@ -1,0 +1,132 @@
+/**
+ * Client-side guards of the instruction builders (they throw where the program would reject, or where the encoding
+ * would be ambiguous), the core arithmetic on an ADL-reduced side, the event decoder and the invariant checker.
+ * The exact bytes of every builder are pinned by live-golden.test.ts.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as fs from "fs";
+import * as path from "path";
+import { fileURLToPath } from "url";
+import { PublicKey } from "@solana/web3.js";
+import {
+  createMarket, marketParamsProblem, packFundingCap, fundingCfgProblem, liquidate, setPortfolioMatcher, tradeWithMatcher, oracleAmmInit, oracleAmmQuoteIx, adapterInit, rewardInit, rewardSettleEpoch,
+  depositBuffer, withdrawInsurance, insInitPool, insDeposit, deriveInsPool, INS_MAX_COOLDOWN_SLOTS, initDex, clearDeadLeg, IX, TRADE_MODE, type MarketParams, type OracleAmmMarketSpec,
+  effQtyCeil, legCloseCapExact, adlDustMargin, marginWithAdlFloor, netOraclePay, projectOracleK, deriveAdl, K_ZERO, K_SCALE, ADL_ONE,
+  decodeSolLog64, EVT_SETTLE_EPOCH, checkDexInvariants, parseDex, parseMarket, parsePortfolio, DEX_SIZE, MARKET_SIZE, PORTFOLIO_SIZE, wrapSub64,
+} from "../../src/lean/index.js";
+
+const K = (i: number) => new PublicKey(Buffer.alloc(32, i + 1));
+const P = K(100), V = { dex: K(1), mint: K(2), vault: K(3) };
+const params: MarketParams = { initPrice: 50_000_000_000n, imBps: 500n, mmBps: 250n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 5n, maxOi: 1_000_000_000_000n, maxStaleness: 9000n, minMm: 1_000_000n, rewardRecipient: K(7) };
+
+test("CreateMarket: the program's 103 checks are refused client-side; the shortest form that carries every field is emitted", () => {
+  const mk = (p: MarketParams) => createMarket(P, { dex: K(1), market: K(5), mint: K(2), oracleAuth: K(6), params: p });
+  assert.equal(marketParamsProblem(params), null);
+  assert.equal(mk(params).data.length, 113);
+  assert.equal(mk({ ...params, fundingCfg: packFundingCap(5) }).data.length, 121);
+  assert.equal(mk({ ...params, maxFrontBps: 5000n }).data.length, 123);
+  assert.equal(mk({ ...params, insuranceAuth: K(8) }).data.length, 155);
+  assert.equal(mk({ ...params, bufferAuth: K(9) }).data.length, 187);
+  assert.equal(mk({ ...params, tradeFeeBps: 0n, rewardRecipient: undefined }).data.length, 81);
+  assert.equal(mk(params).keys.length, 4);
+  assert.ok(mk(params).keys.every((k) => !k.isSigner), "no signer is read");
+  for (const bad of [{ minMm: 0n }, { rewardRecipient: undefined }, { maxStaleness: 9001n }, { mmBps: 500n }, { maxMoveBps: 1501n }, { maxFrontBps: 10_001n }, { tradeFeeBps: 1001n }, { fundingCfg: 1001n << 32n }, { mmBps: 20n, liqFeeBps: 10n }] as Partial<MarketParams>[])
+    assert.throws(() => mk({ ...params, ...bad }), RangeError, JSON.stringify(bad, (_, v) => (typeof v === "bigint" ? `${v}` : v)));
+  assert.throws(() => createMarket(P, { dex: K(1), market: K(1), mint: K(2), oracleAuth: K(6), params }), /distinct/);
+  assert.equal(fundingCfgProblem({ fundingCfg: 0n }), null);
+  assert.throws(() => packFundingCap(0), RangeError);
+  assert.throws(() => initDex(P, { dex: K(1), admin: K(4), mint: K(2), decimals: 9 }), /6-decimal/);
+});
+
+test("Liquidate / matcher / buffer builders: modes, signers, aliasing", () => {
+  assert.throws(() => liquidate(P, V, { market: K(5), portfolio: K(10), liquidatorToken: K(12), mode: 2 }), RangeError);
+  assert.throws(() => liquidate(P, V, { market: K(5), portfolio: K(10), liquidatorToken: K(12), mode: 1 }), /liqPortfolio/);
+  const t = liquidate(P, V, { market: K(5), portfolio: K(10), liquidatorToken: K(12), mode: 1, reqQty: 5n, liqPortfolio: K(13), liqOwner: K(14) });
+  assert.equal(t.keys.length, 9); assert.ok(t.keys[8].isSigner);
+  assert.throws(() => setPortfolioMatcher(P, { portfolio: K(10), owner: K(11), matcherCtx: PublicKey.default }), /zero key/);
+  const leg = { market: K(5), mode: TRADE_MODE.NETTED, takerIsLong: true, maxQty: 1n };
+  const base = { dex: K(1), takerPortfolio: K(10), taker: K(11), lpPortfolio: K(13), matcherProgram: K(18), matcherCtx: K(17) };
+  assert.throws(() => tradeWithMatcher(P, { ...base, legs: [] }), RangeError);
+  assert.throws(() => tradeWithMatcher(P, { ...base, legs: [{ ...leg, mode: 2 }] }), RangeError);
+  assert.throws(() => tradeWithMatcher(P, { ...base, legs: [leg], extraAccounts: [K(5)] }), /distinct/);
+  assert.throws(() => tradeWithMatcher(P, { ...base, matcherProgram: P, legs: [leg] }), /percolator program itself/);
+  assert.throws(() => depositBuffer(P, V, { market: K(5), depositor: K(11), sourceToken: K(12), amount: 0n }), RangeError);
+  assert.throws(() => withdrawInsurance(P, V, { market: K(5), insuranceAuth: K(5), destToken: K(12), amount: 1n }), /distinct/);
+  const op13 = clearDeadLeg(P, { dex: K(1), market: K(5), portfolio: K(10), otherMarkets: [K(5), K(15), K(15), K(16)] });
+  assert.deepEqual([...op13.data], [IX.ClearDeadLeg]);
+  assert.deepEqual(op13.keys.slice(3).map((k) => [k.pubkey.toBase58(), k.isWritable]), [[K(15).toBase58(), false], [K(16).toBase58(), false]], "the long form: the other legs' markets, read-only, de-duplicated");
+});
+
+test("InitOracleAmm / InitAdapter / InitReward / InsuranceModule: the frozen-at-birth bounds", () => {
+  const slot: OracleAmmMarketSpec = { marketId: 3n, feed: K(21), feedType: 1, feedId: Buffer.alloc(32, 9), market: K(5), adapterCfg: K(22), maxInvQty: 100n, maxFillQty: 10n, maxFeedAge: 300n, maxConfBps: 50n };
+  const amm = { ctx: K(17), percolator: P, lpPortfolio: K(13), baseSpreadBps: 3n, reduceSpreadBps: 3n, maxSkewBps: 1n, impactBps: 2n, confMultBps: 10_000n, maxUtilBps: 20_000n };
+  const ok = oracleAmmInit(K(18), { ...amm, markets: [slot] });
+  assert.ok(ok.keys[0].isSigner && ok.keys[0].pubkey.equals(K(17)), "the ctx signs");
+  assert.ok(ok.keys[1].pubkey.equals(K(13)) && ok.keys[2].pubkey.equals(P), "account 1 = the pinned LP portfolio, account 2 = the percolator program");
+  assert.equal(ok.keys.length, 3 + 3); assert.equal(ok.data.length, 64 + 80);
+  for (const bad of [{ maxUtilBps: 20_001n }, { maxUtilBps: 0n }, { confMultBps: 9_999n }, { baseSpreadBps: 0n, reduceSpreadBps: 0n, maxSkewBps: 0n }, { reduceSpreadBps: 4n }, { maxSkewBps: 7n }])
+    assert.throws(() => oracleAmmInit(K(18), { ...amm, ...bad, markets: [slot] }), RangeError, JSON.stringify(bad, (_, v) => (typeof v === "bigint" ? `${v}` : v)));
+  assert.throws(() => oracleAmmInit(K(18), { ...amm, markets: [{ ...slot, maxFeedAge: 301n }] }), RangeError);
+  assert.throws(() => oracleAmmInit(K(18), { ...amm, markets: [{ ...slot, maxConfBps: 501n }] }), RangeError);
+  assert.throws(() => oracleAmmInit(K(18), { ...amm, markets: [slot, { ...slot, feed: K(23), market: K(15), adapterCfg: K(24) }] }), /duplicate market id/);
+  assert.throws(() => oracleAmmQuoteIx(K(18), { ctx: K(17), feed: K(21), lpPortfolio: K(13), offer: { mode: 2, takerIsLong: true, marketId: 3n, maxQty: 1n, markPrice: 1n, maxMoveBps: 250n }, seq: 1n }), RangeError);
+  const ad = { cfg: K(22), payer: K(4), percolator: P, market: K(5), feed: K(21), feedType: 1, maxConfBps: 50n, fundingBpsPerStep: 1n };
+  assert.ok(adapterInit(K(25), { ...ad, maxFeedAge: 9000n }).keys[0].isSigner, "the cfg signs");
+  assert.throws(() => adapterInit(K(25), { ...ad, maxFeedAge: 9001n }), RangeError);
+  assert.throws(() => adapterInit(K(25), { ...ad, maxFeedAge: 60n, quoteFeedId: Buffer.alloc(32) }), /requires feedId/);
+  const rw = { cfg: K(27), payer: K(4), percolator: P, dex: K(1), market: K(5), quoteMint: K(2), quoteVault: K(28), targetMint: K(29), targetEscrow: K(30), epochSlots: 32n, minBatchQuote: 1n, reserveRateE6: 1n };
+  assert.ok(rewardInit(K(26), { ...rw, burnMode: 0 }).keys[0].isSigner, "the cfg signs");
+  assert.throws(() => rewardInit(K(26), { ...rw, burnMode: 1 }), /burnSink/);
+  assert.throws(() => rewardInit(K(26), { ...rw, burnMode: 1, burnSink: K(28) }), /distinct from quoteVault/);
+  assert.throws(() => rewardInit(K(26), { ...rw, burnMode: 0, targetEscrow: K(28) }), /distinct/);
+  assert.throws(() => rewardSettleEpoch(K(26), { cfg: K(27), epochAcc: K(32), targetEscrow: K(30), targetMint: K(29), burnMode: 1 }), /burnSink/);
+  // the pool's address carries its cooldown: another cooldown is another pool
+  assert.ok(!deriveInsPool(K(35), K(5), 0n)[0].equals(deriveInsPool(K(35), K(5), 160n)[0]));
+  assert.throws(() => insInitPool(K(35), { payer: K(4), market: K(5), dex: K(1), quoteMint: K(2), percolatorProgram: P, cooldownSlots: INS_MAX_COOLDOWN_SLOTS + 1n }), RangeError);
+  const dep = insDeposit(K(35), V, { market: K(5), receipt: K(36), owner: K(11), percolatorProgram: P, poolCooldownSlots: 160n, sourceToken: K(12), amount: 5n, receiptSigner: true });
+  assert.ok(dep.keys[0].pubkey.equals(deriveInsPool(K(35), K(5), 160n)[0]) && dep.keys[1].isSigner && dep.keys[2].isSigner);
+});
+
+test("core arithmetic on an ADL-reduced side: ceil quantity, dust margin, remainder gate, one net oracle payment", () => {
+  assert.equal(effQtyCeil(10n, 100n, 100n), 10n); assert.equal(effQtyCeil(10n, 33n, 100n), 4n); assert.equal(effQtyCeil(10n, 0n, 0n), 0n);
+  assert.equal(legCloseCapExact(10n, 33n, 100n), 3n); assert.equal(legCloseCapExact(1n, 33n, 100n), 0n, "a 1-unit remainder on a reduced side cannot be closed through Trade");
+  assert.equal(adlDustMargin(5n, 100n, 100n), 0n); assert.equal(adlDustMargin(5n, 50n, 100n), 1n); assert.equal(adlDustMargin(4_000_001n, 50n, 100n), 3n);
+  assert.equal(marginWithAdlFloor(0n, 50n, 100n, 1_000_000n, 250n, 7n), 0n);
+  assert.equal(marginWithAdlFloor(1_000_000n, 100n, 100n, 50_000_000_000n, 250n, 7n), 1_250_000_000n);
+  assert.equal(marginWithAdlFloor(1n, 50n, 100n, 1_000_000n, 250n, 7n), 7n, "the minMm floor");
+  assert.equal(deriveAdl(50n, 100n), ADL_ONE / 2n); assert.equal(deriveAdl(0n, 0n), ADL_ONE);
+  assert.deepEqual(netOraclePay(100n, 110n, 0, 3n), { winLong: true, delta: 7n }, "the longs pay funding against an up move");
+  assert.deepEqual(netOraclePay(100n, 110n, 0, 30n), { winLong: false, delta: 20n });
+  assert.deepEqual(netOraclePay(100n, 100n, 1, 5n), { winLong: true, delta: 5n });
+  const m = { markPrice: 100n, kLong: K_ZERO, kShort: K_ZERO, oiLong: 50n, oiShort: 50n, rawBasisLong: 100n, rawBasisShort: 50n };
+  assert.deepEqual(projectOracleK(m, 110n), { kLong: K_ZERO + (50n * 10n * K_SCALE) / 100n, kShort: K_ZERO - 10n * K_SCALE }, "the reduced winner side gains oi / raw of the move");
+  assert.deepEqual(projectOracleK(m, 100n), { kLong: K_ZERO, kShort: K_ZERO });
+  assert.throws(() => projectOracleK(m, 0n), RangeError);
+});
+
+test("events: the satellite modules' sol_log_64 lines are decoded per emitting program; the core emits none", () => {
+  const RM = K(26).toBase58(), other = K(1).toBase58();
+  const logs = [`Program ${other} invoke [1]`, "Program log: 0x2b, 0x1, 0x2, 0x3, 0x4", `Program ${RM} invoke [2]`, "Program log: 0x2b, 0x7, 0x64, 0xc8, 0xf4240", "Program log: not an event", `Program ${RM} success`, "Program log: 0x63, 0x1, 0x2, 0x3, 0x4", `Program ${other} success`];
+  const all = decodeSolLog64(logs);
+  assert.equal(all.length, 3);
+  const mine = decodeSolLog64(logs, { program: RM });
+  assert.equal(mine.length, 1);
+  assert.equal(Number(mine[0].tag), EVT_SETTLE_EPOCH);
+  assert.deepEqual(mine[0].fields, { epochId: 7n, quotePaid: 100n, totalBids: 200n, nextRateE6: 1_000_000n });
+  assert.equal(all[2].name, null, "an unknown tag is kept raw");
+  assert.deepEqual(decodeSolLog64(null), []);
+});
+
+test("checkDexInvariants on the live mainnet state: V = C + I + R + F + B and every per-market / per-portfolio sum", () => {
+  const st = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures/mainnet-r7-state.json"), "utf8"));
+  const of = (size: number) => Object.values<{ owner: string; data: string }>(st.accounts).filter((a) => a.owner === st.ids.percolator).map((a) => Buffer.from(a.data, "base64")).filter((b) => b.length === size);
+  const dex = parseDex(of(DEX_SIZE)[0]), markets = of(MARKET_SIZE).map(parseMarket), pfls = of(PORTFOLIO_SIZE).map(parsePortfolio);
+  // the fixture holds the manifest's markets and portfolios, not every one of the DEX (earlier rounds' resolved markets keep dust): those two sums are bounds
+  const r = checkDexInvariants(dex, dex.vaultBalance, markets, pfls);
+  assert.deepEqual(r.problems.filter((p) => !p.startsWith("Σ(capital+lockedMm)") && !p.startsWith("Σinsurance")), []); assert.ok(markets.reduce((a, m) => a + m.insurance, 0n) <= dex.totalInsurance);
+  assert.ok(pfls.reduce((a, p) => a + p.capital + p.totalLockedMm, 0n) <= dex.totalCapital);
+  assert.equal(checkDexInvariants(dex, dex.vaultBalance + 1n, markets, pfls).ok, false);
+  assert.equal(checkDexInvariants({ ...dex, totalBuffer: dex.totalBuffer + 1n }, dex.vaultBalance, markets, pfls).problems.some((p) => p.startsWith("C+I+R+F+B")), true);
+  assert.equal(wrapSub64(5n, (1n << 64n) - 3n), 8n);
+});

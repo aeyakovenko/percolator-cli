@@ -1,7 +1,7 @@
 /**
- * PURE sizes of the "one cross-margined prize against the OracleAmm" layout (scripts/lean-mainnet-r6-relayout.ts and
+ * PURE sizes of the "one cross-margined prize against the OracleAmm" layout (scripts/lean-r7-canary.ts and
  * the PRIZE_LAYOUT=cross default of scripts/lean-v2-deploy.ts): no RPC, no keys. Unit-tested in
- * tests/lean/relayout-plan.test.ts.
+ * tests/lean/cross-plan.test.ts.
  *
  * The layout: ONE user portfolio holds a long on one market and a short on the other, both opened against the
  * OracleAmm, so the AMM's LP portfolio carries the opposite inventory on both markets. What limits the size, in the
@@ -13,8 +13,9 @@
  */
 const BPS = 10_000n;
 const POS = 1_000_000n;
-const min = (a: bigint, b: bigint) => (a < b ? a : b);
 const ceilDiv = (a: bigint, b: bigint) => (a + b - 1n) / b;
+/** notional of `raw` units at `mark` (ceil), quote atoms */
+export const notionalAtMark = (raw: bigint, mark: bigint) => ceilDiv(raw * mark, POS);
 
 export type CrossLimit = "target" | "maxInvQty" | "utilization" | "lpMargin" | "ownMargin";
 export interface CrossLegInput {
@@ -150,10 +151,3 @@ export function adverseMoves(p: SpreadPosition, marginBps: bigint): AdverseMoves
 export const fmtPct = (bps: bigint | null) => (bps === null ? "never" : `${bps / 100n}.${(bps % 100n).toString().padStart(2, "0")}%`);
 /** "BTC -12.50%" / "BTC never (not even at -100%)" */
 export const fmtMove = (sym: string, sign: "+" | "-", bps: bigint | null) => (bps === null ? `${sym} never${sign === "-" ? " (not even at -100%)" : ""}` : `${sym} ${sign}${fmtPct(bps)}`);
-
-/** The share of a leg (bps) one Liquidate by a takeover portfolio with `free` capital can take over at the mark:
- *  the taken-over quantity needs initial margin in the liquidator's portfolio. */
-export function takeoverSliceBps(free: bigint, legNotional: bigint, imBps: bigint): bigint {
-  if (legNotional <= 0n) return BPS;
-  return min(BPS, (free * BPS * BPS) / (legNotional * imBps));
-}

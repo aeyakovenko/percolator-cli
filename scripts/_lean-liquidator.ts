@@ -1,7 +1,7 @@
 /** Permissionless LIQUIDATOR + REFRESHER keeper (long-running). For every market of a manifest it
- *    (a) liquidates legs whose equity is below maintenance margin — bankrupt legs first, then largest deficit first;
- *        mode 0 (ADL close, fee to the liquidator's USDC ATA) by default, mode 1 (takeover into LIQ_PORTFOLIO, adl
- *        untouched) for SOLVENT legs when LIQ_PORTFOLIO is set; bankrupt legs always go through mode 0;
+ *    (a) liquidates legs whose equity is below maintenance margin — bankrupt legs first, then largest deficit first:
+ *        a BANKRUPT leg in mode 0 (the fee goes to the liquidator's USDC ATA, the market's buffer pays the bad debt), a
+ *        SOLVENT leg in mode 1 (takeover into the takeover portfolio, adl untouched — the only liquidation it has);
  *    (b) refreshes LOSING legs (RefreshLeg is permissionless) whose unsettled loss is >= REFRESH_MIN_LOSS_USD, or whose
  *        market has insFronted > 0 / realizedPool < totalPosPnl (so fronted insurance is repaid while the loser can pay),
  *        oldest refresh first;
@@ -13,8 +13,8 @@
  *        same portfolio is within REFRESH_OWN_NEAR_MM_BPS of its maintenance margin (the gain is what keeps our cross
  *        position from being liquidated; as urgent as a firewall refresh); in both cases only a gain of at least
  *        REFRESH_OWN_MIN_GAIN_USD. Third-party winners: never.
- *  The arithmetic, the policy and the selection are in src/lean/liquidator.ts (exact port of the program; unit-tested and
- *  replayed against devnet transactions). This file is config, discovery, simulate-then-send, budget, lock, health.
+ *  The arithmetic, the policy and the selection are in src/lean/liquidator.ts (exact port of the program; unit-tested).
+ *  This file is config, discovery, simulate-then-send, budget, lock, health.
  *
  *  Usage:  npx tsx scripts/_lean-liquidator.ts [--dry | --live] [--once]        (default --dry: NOTHING is sent)
  *          npx tsx scripts/_lean-liquidator.ts --health    exit 0 ok / 1 degraded (low SOL, low takeover capital, blocked or
@@ -23,9 +23,8 @@
  *  --once  one tick, then exit (exit code 0; 4 if a transaction it wanted to send failed).
  *
  *  ONE PROCESS FOR ALL MARKETS of the manifest (LEAN_SYMBOLS=BTC,ETH restricts it). Manifest = LEAN_MANIFEST (default
- *  lean-mainnet-r4.json in the repo; any manifest with `percolator`, `dex`, `markets.{SYM}.market` and/or `market`
- *  works, e.g. a future lean-mainnet-r5.json). The cluster the manifest claims (network/cluster stamp, mainnet when
- *  absent) is asserted by GENESIS HASH before anything is signed.
+ *  lean-mainnet-v4.json in the repo). The cluster the manifest claims (network/cluster stamp, mainnet when absent) is
+ *  asserted by GENESIS HASH before anything is signed.
  *
  *  Keys: LIQUIDATOR_KEYPAIR (default ~/.config/solana/lean-mainnet-liquidator.json) pays the fees and receives the
  *  liquidation fee in its USDC ATA (created idempotently on first --live start). Missing key + --live = instructions on
@@ -90,16 +89,9 @@
  *                                 again and again, and an uncapped top-up would pass it on to the funder. A top-up
  *                                 that cannot be made is its own ALARM. Leave it off unless the funder's balance is
  *                                 money you would put into the takeover portfolio anyway.
- *  ABI: the manifest's `abi` ("r4" default | "v2") is cross-checked against the on-chain Dex size. On v2 (S1(a)) mode 0
- *  only exists for BANKRUPT legs: a solvent under-margined leg can ONLY be taken over (no mode-0 fallback, no dust skip).
- *  Without a usable takeover portfolio such a leg is reported as ALARM and the health goes degraded.
- *    SOLVENT_POLICY               above-dust (default) | near-bankrupt | never — what to do with a SOLVENT under-margined
- *                                 leg when only mode 0 is available on a market holding insurance: EVERY mode-0 close
- *                                 leaves adl != ADL_ONE on the opposite side (insurance withdrawals pinned with 118 and
- *                                 fronting off until healed — /tmp/bugs.md 2026-12-04). above-dust: liquidate legs above
- *                                 the dust threshold (and near-bankrupt ones of any size); near-bankrupt: only those;
- *                                 never: no solvent leg at all. Bankrupt legs are always liquidated.
- *    DUST_NOTIONAL_USD=1          solvent legs below this notional are logged and skipped (unless near-bankrupt)
+ *  ABI: the manifest's `abi` tag and the on-chain Dex size are checked at start. Mode 0 only exists for BANKRUPT legs: a
+ *  solvent under-margined leg can ONLY be taken over (no dust skip). Without a usable takeover portfolio such a leg
+ *  is reported as ALARM and the health goes degraded.
  *    NEAR_BANKRUPT_STEPS=2        near-bankrupt = equity within this many max oracle moves of zero
  *    REFRESH_MIN_LOSS_USD=0.25    refresh a loser whose unsettled loss is at least this
  *    FIREWALL_REFRESH_BPS=2500    v2 (d6d9c11 "Change 4", the keeper hypothesis): refresh a loser, whatever its size, once
@@ -109,8 +101,6 @@
  *                                 free capital through another market and default: this market's buffer then pays.
  *                                 0 = off
  *    REPAY_MIN_LOSS_USD=0.01      ... or at least this when its market needs a repay (insFronted > 0 / R < P)
- *    REPAY_COOLDOWN_SLOTS=750     a refresh that repays insFronted stamps lastRampSlot (AMM inventory-increasing fills and
- *                                 fronting pause for 150 slots): one burst per market, then this many slots of silence
  *    POLL_MS=5000  MIN_INTERVAL_MS=2000 (between two sending ticks)  DISCOVER_MS=60000  DISCOVERY=legs|dex
  *    MAX_LIQ_PER_TICK=4  MAX_REFRESH_PER_TICK=12  REFRESH_BATCH=4 (RefreshLeg per transaction)
  *    BUDGET_SOL_PER_DAY=0.1       hard budget for REFRESHES (token bucket, src/lean/spend-budget.ts) in its OWN directory
@@ -146,13 +136,13 @@ import { fileURLToPath } from "url";
 import {
   maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, depositCollateral, planCapital, topupRoom, appendLegMarkets, clearDeadLeg, resolveMarket,
   planWindDown, simWindDownCloseLeg, simWindDownCloseBundle, cloneMkt, clonePfl, planResolvedClaims, resolveRatio, claimResolved, parseMarket,
-  decodeSolLog64, EvtTag, leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
+  leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
   planTakeoverSlice, planUnload, legClosableQty, unloadOwnQty, unloadFillsPerTick, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
-  type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName, type TakeoverSlicePlan, type CapitalRow,
+  type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type VaultAccounts, type ClusterName, type TakeoverSlicePlan, type CapitalRow,
 } from "../src/lean/index.js";
-import { sendTx, customCode, detectV2Rev } from "./_r4-eth-lib.js";
-import { manifestAbi, V2_REV_CAPS, type CoreMath } from "../src/lean/index.js";
+import { sendTx, customCode, detectLeanCode } from "./_lean-lib.js";
+import { MARKET_SIZE } from "../src/lean/index.js";
 
 const HOME = process.env.HOME ?? os.homedir();
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -199,7 +189,7 @@ function acquireLock(file: string): () => void {
 }
 
 async function main() {
-  const maniPath = path.resolve(process.env.LEAN_MANIFEST ?? path.join(REPO, "lean-mainnet-r4.json"));
+  const maniPath = path.resolve(process.env.LEAN_MANIFEST ?? path.join(REPO, "lean-mainnet-v4.json"));
   const mani = JSON.parse(fs.readFileSync(maniPath, "utf8"));
   const cluster: ClusterName = manifestCluster(mani) ?? "mainnet";
   if (!mani.percolator || !mani.dex) throw new Error(`manifest ${maniPath} needs "percolator" and "dex"`);
@@ -237,15 +227,9 @@ async function main() {
   const rpc = process.env.LEAN_RPC_URL ?? `https://${cluster === "mainnet" ? "mainnet" : cluster}.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
   const conn = new Connection(rpc, "confirmed");
   await assertCluster(conn, cluster);   // also in --dry: a manifest must never be evaluated against the wrong cluster
-  // which arithmetic the deployed core runs (by its code hash): 42efdfa measures a leg on an ADL-reduced side with
-  // ceil(rawB * oi / raw) + a dust margin and winds a market down at adl < 1e6 (src/lean/core-42efdfa.ts). Read once at
-  // start: an in-place upgrade of the core needs a restart of this keeper (the two agree while no side is ADL-reduced).
-  let coreMath: CoreMath | undefined, sameSideGuard = false;
-  if (manifestAbi(mani) === "v2") {
-    const d = await detectV2Rev(conn, "percolator", P, mani);
-    coreMath = V2_REV_CAPS[d.rev].coreMath; sameSideGuard = V2_REV_CAPS[d.rev].liqSameSideGuard;
-    log(`core ${P.toBase58()}: revision ${d.rev} (from its ${d.source}), arithmetic ${coreMath}${sameSideGuard ? ", same-side wind-down guard" : ""}`);
-  }
+  // which core build is deployed (by its code hash). Read once at start: after an in-place upgrade of the core restart
+  // this keeper — and check that its arithmetic (src/lean/core-math.ts, liquidator.ts) still is the program's.
+  { const d = await detectLeanCode(conn, "percolator", P); log(`${d.pinned ? "" : "ALARM "}core ${P.toBase58()}: ${d.label}`); }
 
   // ---- keys
   const keyPath = process.env.LIQUIDATOR_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-liquidator.json`;
@@ -264,14 +248,11 @@ async function main() {
   // ---- config
   const policy: LiquidatorPolicy = {
     ...DEFAULT_LIQUIDATOR_POLICY,
-    solventPolicy: (process.env.SOLVENT_POLICY ?? DEFAULT_LIQUIDATOR_POLICY.solventPolicy) as SolventPolicy,
-    dustNotional: usdToAtoms(envNum("DUST_NOTIONAL_USD", 1, 0, 1e9)),
     nearBankruptSteps: BigInt(envNum("NEAR_BANKRUPT_STEPS", 2, 0, 1000)),
     takeover: false,
     refreshMinLoss: usdToAtoms(envNum("REFRESH_MIN_LOSS_USD", 0.25, 0.000001, 1e9)),
     firewallBps: BigInt(envNum("FIREWALL_REFRESH_BPS", 2500, 0, 10_000)),
     repayMinLoss: usdToAtoms(envNum("REPAY_MIN_LOSS_USD", 0.01, 0.000001, 1e9)),
-    repayCooldownSlots: BigInt(envNum("REPAY_COOLDOWN_SLOTS", 750, 0, 10_000_000)),
     maxLiquidationsPerTick: envNum("MAX_LIQ_PER_TICK", 4, 0, 100),
     maxRefreshesPerTick: envNum("MAX_REFRESH_PER_TICK", 12, 0, 500),
     exclude: new Set((process.env.EXCLUDE_PORTFOLIOS ?? "").split(",").map((s) => s.trim()).filter(Boolean)),
@@ -284,7 +265,6 @@ async function main() {
     const isKey = (x: unknown): x is string => typeof x === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x);
     const fromMani = [...Object.values(pz), pz.cross?.portfolio, mani.ammVault?.lpPortfolio].filter(isKey).filter((k) => !Object.values<any>(mani.markets ?? {}).some((m) => m?.market === k) && k !== mani.market);
     policy.ownPortfolios = new Set(v.toLowerCase() === "off" ? [] : v ? v.split(",").map((s) => s.trim()).filter(Boolean) : fromMani); }
-  if (!["above-dust", "near-bankrupt", "never"].includes(policy.solventPolicy)) throw new Error(`SOLVENT_POLICY must be above-dust | near-bankrupt | never, got "${policy.solventPolicy}"`);
   // takeover portfolios: env first (LIQ_PORTFOLIO = the legacy single one), else the manifest's per-side pair
   const liqEnv = [process.env.LIQ_PORTFOLIO, process.env.LIQ_PORTFOLIO_LONG, process.env.LIQ_PORTFOLIO_SHORT].filter((x): x is string => !!x);
   const liqMani = [mani.liquidator?.portfolios?.shared, mani.liquidator?.portfolios?.long, mani.liquidator?.portfolios?.short].filter((x): x is string => typeof x === "string" && x.length > 0);
@@ -346,7 +326,7 @@ async function main() {
   // ---- chain constants
   const dexInfo = await conn.getAccountInfo(dex, "confirmed");
   if (!dexInfo || !dexInfo.owner.equals(P)) throw new Error(`dex ${dex.toBase58()} is not an account of program ${P.toBase58()} on ${cluster}`);
-  const abiSpec = assertManifestAbi(mani, dexInfo.data.length);   // a manifest must never be run against the other ABI's accounts
+  assertManifestAbi(mani, dexInfo.data.length);   // a manifest must never be run against another ABI's accounts
   const dexState = parseDex(Buffer.from(dexInfo.data));
   if (mani.usdc && dexState.quoteMint.toBase58() !== mani.usdc) throw new Error(`manifest usdc ${mani.usdc} != the dex's quote mint ${dexState.quoteMint.toBase58()}`);
   const mintInfo = await conn.getAccountInfo(dexState.quoteMint, "confirmed");
@@ -375,9 +355,9 @@ async function main() {
 
   log(`liquidator ${live ? "LIVE" : "DRY (nothing is sent)"} on ${cluster}: program ${P.toBase58()} dex ${dex.toBase58()} markets ${targets.map((m) => `${m.symbol}=${m.key.toBase58()}`).join(" ")}`);
   log(`manifest ${maniPath} | fee payer ${payer ? payer.publicKey.toBase58() : `(no key at ${keyPath}: plans are printed, not simulated)`} | fee ATA ${ata ? `${ata.toBase58()}${ataExists ? "" : " (missing)"}` : "-"} | lock ${lockFile} health ${healthFile}`);
-  log(`policy: solvent=${policy.solventPolicy} dust<$${U(policy.dustNotional)} nearBankruptSteps=${policy.nearBankruptSteps} abi=${abiSpec.abi} mode=${liqPortfolios.length ? `1 (takeover into ${liqPortfolios.map((k) => k.toBase58()).join(" / ")}) for solvent legs, 0 for bankrupt` : abiSpec.caps.mode0NeedsShortfall ? "0 for BANKRUPT legs only — NO takeover portfolio: solvent under-margined legs CANNOT be liquidated on this ABI" : "0 (ADL close)"} ` +
+  log(`policy: nearBankruptSteps=${policy.nearBankruptSteps} mode=${liqPortfolios.length ? `1 (takeover into ${liqPortfolios.map((k) => k.toBase58()).join(" / ")}) for solvent legs, 0 for bankrupt` : "0 for BANKRUPT legs only — NO takeover portfolio: solvent under-margined legs CANNOT be liquidated"} ` +
     `own winners refreshed for ${policy.ownPortfolios?.size ?? 0} portfolio(s) (backed gain>=$${U(policy.ownMinGain ?? 0n)}; fronted when a sibling leg is within ${policy.ownNearMmBps} bps of MM) | ` +
-    `refresh loss>=$${U(policy.refreshMinLoss)} firewall>=${policy.firewallBps ?? 0n} bps of posPnl+lockedMm repay loss>=$${U(policy.repayMinLoss)} repayCooldown=${policy.repayCooldownSlots} slots | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
+    `refresh loss>=$${U(policy.refreshMinLoss)} firewall>=${policy.firewallBps ?? 0n} bps of posPnl+lockedMm repay loss>=$${U(policy.repayMinLoss)} | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
   if (liqPortfolios.length) log(`capital: liquidation fees ${recycleOn ? `are RECYCLED from the fee ATA into the takeover portfolio (above RECYCLE_KEEP_USD $${U(recycleKeep)}, from $${U(recycleMin)} on)` : "are NOT recycled (RECYCLE=off)"} | ALARM when a takeover portfolio's free capital < $${U(takeoverMin)} (TAKEOVER_MIN_USD) or the key's SOL < ${liqSolMin} (LIQ_SOL_MIN) | ` +
     `top-up from the funder ${topupOn ? `ON: ${funder!.publicKey.toBase58()} (ATA ${funderAta!.toBase58()}) refills to $${U(topupTarget)}, at most $${U(topupMaxDay)} per 24 h ($${U(topupRoom(topupMaxDay, topups, Date.now()))} left), keeping $${U(funderKeep)} there` : "OFF (TOPUP_FROM_FUNDER)"}`);
   if (liqPortfolios.length) log(`takeover: slices ${sliceOn ? `ON (largest that fits, safety ${safetyBps} bps; ${whenStuck === "stop" ? "no further slice on a market while one is stuck" : "keeps taking while a slice is stuck"})` : "OFF (whole legs only)"} | unload ${unloadOn ? `ON through the OracleAmm of ${[...ammOf.keys()].map((k) => sym(k)).join("/")} (limit mark +- ${unloadSlippageBps} bps, <= ${unloadMaxFills} fills per leg per tick)` : "OFF (taken-over positions are kept)"}`);
@@ -392,7 +372,6 @@ async function main() {
   // ---- state
   const known = new Map<string, PublicKey>();
   let lastDiscoverMs = 0, lastSendMs = 0, lastStatsMs = Date.now(), lastBalance: number | null = null;
-  const lastRepaySlot = new Map<string, bigint>();
   const backoff = new Map<string, { fails: number; untilMs: number; why: string }>();
   const said = new Map<string, { line: string; atMs: number }>();
   /** Log `line` unless the same `sig` (default: the line itself) was already logged for `key` in the last `everyMs`. */
@@ -449,7 +428,7 @@ async function main() {
     return out;
   }
   const isPfl = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === PORTFOLIO_SIZE && a.data.readUInt32LE(0) === MAGIC.PORTFOLIO;
-  const isMkt = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === abiSpec.sizes.market && a.data.readUInt32LE(0) === MAGIC.MARKET;
+  const isMkt = (a: { data: Buffer; owner: PublicKey } | null) => !!a && a.owner.equals(P) && a.data.length === MARKET_SIZE && a.data.readUInt32LE(0) === MAGIC.MARKET;
 
   /** feeBalance / funderBalance: null = no such token account of the quote mint; solLamports: null = no liquidator key known */
   interface Snapshot { slot: bigint; pfls: PflState[]; markets: Map<string, MktState>; liqPfls: PflState[]; feeBalance: bigint | null; solLamports: bigint | null; funderBalance: bigint | null }
@@ -472,7 +451,7 @@ async function main() {
     const mlist = [...mkeys.values()];
     const maccts = await getMany(mlist);
     const markets = new Map<string, MktState>();
-    mlist.forEach((k, i) => { if (isMkt(maccts[i])) markets.set(k.toBase58(), marketState(k, maccts[i]!.data, coreMath, sameSideGuard)); });
+    mlist.forEach((k, i) => { if (isMkt(maccts[i])) markets.set(k.toBase58(), marketState(k, maccts[i]!.data)); });
     for (const t of targets) if (!markets.has(t.key.toBase58())) throw new Error(`market ${t.symbol} ${t.key.toBase58()} is not a Market account of the program`);
     return { slot, pfls, markets, liqPfls, feeBalance: tokenAmount(cap(iAta)), solLamports: iOwner < 0 ? null : BigInt(cap(iOwner)?.lamports ?? 0), funderBalance: tokenAmount(cap(iFunder)) };
   }
@@ -587,63 +566,43 @@ async function main() {
     if (mode === 1) {
       const pick = pickTakeover(e, snap);
       liqPfl = pick.pfl; slice = pick.plan;
-      if (pick.problem) {
+      if (pick.problem) {   // there is no mode 0 for a solvent leg — this needs an operator (fund / net the takeover portfolios)
         const prob = pick.problem;
-        if (e.takeoverOnly) {   // S1(a): there is no mode 0 for a solvent leg — this needs an operator (fund / net the takeover portfolios)
-          stats.unserved++;   // no backoff: nothing was sent, planning is free, and the answer changes as soon as an unload frees the capital
-          sayOnce(key, `ALARM UNSERVED at-risk leg ${what}: takeover impossible (${prob}) and this ABI has no mode-0 liquidation of a solvent leg — it will run on to bankruptcy (mode 0 then: the market's buffer pays the bad debt)`, 120_000, prob.replace(/\d+/g, "#"));
-          return null;
-        }
-        const alt = decideLiquidation(e, m, { ...policy, takeover: false });
-        if (alt.action !== "liquidate") { sayOnce(key, `SKIP ${what}: takeover impossible (${prob}) and mode 0 is not allowed here: ${alt.reason} — ${alt.detail}`); stats.skipped++; return null; }
-        mode = 0; note = ` [takeover impossible: ${prob}; falling back to mode 0]`;
+        stats.unserved++;   // no backoff: nothing was sent, planning is free, and the answer changes as soon as an unload frees the capital
+        sayOnce(key, `ALARM UNSERVED at-risk leg ${what}: takeover impossible (${prob}) and there is no mode-0 liquidation of a solvent leg — it will run on to bankruptcy (mode 0 then: the market's buffer pays the bad debt)`, 120_000, prob.replace(/\d+/g, "#"));
+        return null;
       }
     }
-    // v2 @ a603814: the market's buffer pays min(shortfall, buffer); a charge that empties it ENDS the market in this instruction
-    const bufNote = e.liq.settle.bufferPaid === undefined ? "" : ` bufferPaid $${U(e.liq.settle.bufferPaid)}${e.liq.settle.windDownTriggered ? " -> buffer EMPTY: this liquidation puts the market into WINDDOWN" : ""}`;
+    // the market's buffer pays min(shortfall, buffer); a charge that empties it ENDS the market in this instruction
+    const bufNote = ` bufferPaid $${U(e.liq.settle.bufferPaid)}${e.liq.settle.windDownTriggered ? " -> buffer EMPTY: this liquidation puts the market into WINDDOWN" : ""}`;
     // a slice is a different instruction than the whole-leg evaluation of this tick: its own prediction
     const pl = mode === 1 && slice ? slice.sim.liq : e.liq;
     const reqQty = mode === 1 && slice ? slice.reqQty : 0n;
     const sliceNote = mode === 1 && slice ? (slice.full ? " [whole leg]" : ` [SLICE ${slice.rawClose} of ${e.rawBasis} = ${(Number(slice.rawClose * 10_000n / e.rawBasis) / 100).toFixed(2)}% into ${short(liqPfl!.key)}: ${slice.rawClose < slice.qMax ? `its equity $${U(liqPfl!.capital + liqPfl!.totalLockedMm)} could margin ${slice.qMax}, but the victim's remainder is only at MM for ${slice.qMin}..${slice.qTop} (minMm floor)` : `the most its equity $${U(liqPfl!.capital + liqPfl!.totalLockedMm)} can margin; the victim is back at MM from ${slice.qMin} on`}]`) : "";
-    const predicted = `predicted rawClose ${pl.rawClose} liqFee $${U(pl.liqFee)} shortfall $${U(pl.settle.shortfall)} writtenOff $${U(pl.settle.writtenOff)} repaid $${U(pl.settle.repaid)}${bufNote}${mode === 0 ? ` adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter}` : " adl unchanged"}${sliceNote}`;
+    const predicted = `predicted rawClose ${pl.rawClose} liqFee $${U(pl.liqFee)} shortfall $${U(pl.settle.shortfall)} repaid $${U(pl.settle.repaid)}${bufNote}${mode === 0 ? ` adl -> ${e.liq.adlLongAfter}/${e.liq.adlShortAfter}` : " adl unchanged"}${sliceNote}`;
     const sibs = e.siblings.length ? `siblings ${e.siblings.map((s) => `${s.kind}:${sym(s.market)}`).join(",")}; ` : "";
     const plan = `LIQUIDATE mode ${mode} [${x.decision.reason}] ${what}; ${sibs}${predicted}${note}`;
     if (!payer || !ata) { log(`DRY would ${plan} (not simulated: no key)`); return null; }
     let ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, mode, liqPfl, reqQty)];
     let sim = await simulate(ixs);
-    if (sim.err && mode === 1) {
-      const alt = decideLiquidation(e, m, { ...policy, takeover: false });
-      if (alt.action === "liquidate" && !e.takeoverOnly) {
-        log(`takeover of ${e.portfolio} failed in simulation (${sim.err.slice(0, 80)}): trying mode 0`);
-        mode = 0; ixs = [...header(), ...(ataExists || !ataIx ? [] : [ataIx]), ...liquidationIxs(e, 0, null)]; sim = await simulate(ixs);
-      }
-    }
     if (sim.err) { if (mode === 1) fail(key, sim.err.slice(0, 120), 1_000, 8_000); else fail(key, sim.err.slice(0, 120)); stats.liqFailed++; stats.wantedFailed++; log(`FAILED (simulation) ${plan}: ${sim.err.slice(0, 200)} | ${sim.logs.slice(-3).join(" | ").slice(0, 300)}`); return null; }
     if (!live) { log(`DRY would ${plan} (simulation OK, mode ${mode})`); return null; }
     try {
       const r = await send("liquidate", ixs);
-      const pm = mode === 1 ? pl : e.liq;   // a fallback to mode 0 is the whole-leg evaluation again
-      // r4 / v2 up to dcf6996: the program's liquidate event. 06b4f17 (caps.coreEvents false) logs nothing: the fee is the
-      // liquidator token account's balance change in this transaction, the closed quantity the victim leg's rawBasis
-      // read back (confirmed; a later change of the leg would show as "differs"), the buffer charge cumBadDebtPaid.
-      let ev: { fields?: Record<string, bigint> | null } | undefined, fee = 0n, match = false, onChain = "no liquidate event in the logs";
-      if (abiSpec.caps.coreEvents) {
-        ev = decodeSolLog64(r.logs, { program: P }).find((v) => Number(v.tag) === EvtTag.liquidate);
-        fee = ev?.fields?.liqFee ?? 0n;
-        match = ev ? (ev.fields!.rawClose === pm.rawClose && fee === pm.liqFee && ev.fields!.shortfall === pm.settle.shortfall) : false;
-        if (ev) onChain = `on-chain rawClose ${ev.fields!.rawClose} liqFee $${U(fee)} shortfall $${U(ev.fields!.shortfall)}`;
-      } else {
-        const td = r.tokenDelta(ata);
-        fee = td ?? pm.liqFee;
-        let closed: bigint | null = null, bufPaid: bigint | null = null;
-        try {
-          const [va, ma] = await getMany([new PublicKey(e.portfolio), new PublicKey(e.market)]);
-          if (isPfl(va)) closed = e.rawBasis - (portfolioState(e.portfolio, va!.data).legs.find((l) => l.index === e.legIndex && l.market === e.market && l.side !== SIDE.FLAT)?.rawBasis ?? 0n);
-          if (isMkt(ma)) bufPaid = ((marketState(e.market, ma!.data).cumBadDebtPaid ?? 0n) - (m.cumBadDebtPaid ?? 0n)) & ((1n << 64n) - 1n);
-        } catch { /* the liquidation landed; only the comparison is lost */ }
-        match = td !== null && closed !== null && closed === pm.rawClose && fee === pm.liqFee && (bufPaid === null || bufPaid === (pm.settle.bufferPaid ?? 0n));
-        onChain = `on-chain (state read back, ${abiSpec.commit} has no events) rawClose ${closed ?? "?"} liqFee $${td === null ? "?" : U(fee)} to the liquidator token account, buffer paid $${bufPaid === null ? "?" : U(bufPaid)}`;
-      }
+      const pm = pl;
+      // the core logs no events: the fee is the liquidator token account's balance change in this transaction, the
+      // closed quantity the victim leg's rawBasis read back (confirmed; a later change of the leg would show as
+      // "differs"), the buffer charge cumBadDebtPaid.
+      const td = r.tokenDelta(ata);
+      const fee = td ?? pm.liqFee;
+      let closed: bigint | null = null, bufPaid: bigint | null = null;
+      try {
+        const [va, ma] = await getMany([new PublicKey(e.portfolio), new PublicKey(e.market)]);
+        if (isPfl(va)) closed = e.rawBasis - (portfolioState(e.portfolio, va!.data).legs.find((l) => l.index === e.legIndex && l.market === e.market && l.side !== SIDE.FLAT)?.rawBasis ?? 0n);
+        if (isMkt(ma)) bufPaid = (marketState(e.market, ma!.data).cumBadDebtPaid - m.cumBadDebtPaid) & ((1n << 64n) - 1n);
+      } catch { /* the liquidation landed; only the comparison is lost */ }
+      const match = td !== null && closed !== null && closed === pm.rawClose && fee === pm.liqFee && (bufPaid === null || bufPaid === pm.settle.bufferPaid);
+      const onChain = `on-chain (state read back) rawClose ${closed ?? "?"} liqFee $${td === null ? "?" : U(fee)} to the liquidator token account, buffer paid $${bufPaid === null ? "?" : U(bufPaid)}`;
       stats.liquidations++; stats.feesEarned += fee; backoff.delete(key);
       if (mode === 1) {
         tookOver = true; if (slice && !slice.full) stats.slices++;
@@ -664,7 +623,7 @@ async function main() {
     let fresh: MktState | null = null;
     for (let i = 0; i < 6 && !fresh; i++) {   // the RPC must have seen the liquidation: its slot is past the snapshot's
       const r = await conn.getAccountInfoAndContext(new PublicKey(mk), "confirmed").catch(() => null);
-      if (r?.value && BigInt(r.context.slot) > snap.slot && isMkt({ data: Buffer.from(r.value.data), owner: r.value.owner })) { fresh = marketState(new PublicKey(mk), Buffer.from(r.value.data), coreMath, sameSideGuard); snap.slot = BigInt(r.context.slot); }
+      if (r?.value && BigInt(r.context.slot) > snap.slot && isMkt({ data: Buffer.from(r.value.data), owner: r.value.owner })) { fresh = marketState(new PublicKey(mk), Buffer.from(r.value.data)); snap.slot = BigInt(r.context.slot); }
       else await sleep(400);
     }
     if (!fresh) { log(`WARNING could not re-read ${sym(mk)} after the mode-0 liquidation: its other liquidations wait for the next tick`); return rest.filter((y) => y.eval.market !== mk && !y.eval.siblings.some((sb) => sb.market === mk)); }
@@ -682,7 +641,7 @@ async function main() {
       const fronted = m.insFronted > 0n;
       for (let i = 0; i < rs.length; i += refreshBatch) {
         let batch = rs.slice(i, i + refreshBatch);
-        const desc = (b: PlannedRefresh[]) => `${sym(mk)} ${b.map((r) => `${short(r.eval.portfolio)} ${sideName(r.eval.side)} loss $${U(r.loss)} [${r.trigger}] last refreshed ${snap.slot - r.eval.lastRefreshSlot} slots ago${r.gain !== undefined ? ` — OUR OWN winner: gain $${U(r.gain)} to its capital${r.fronted ? `, $${U(r.fronted)} of it FRONTED by insurance (a sibling leg is near maintenance)` : " from the realized pool (nothing fronted)"}` : ""}`).join("; ")}${fronted ? ` | market insFronted $${U(m.insFronted)} (repay stamps the ramp: ${policy.repayCooldownSlots}-slot cooldown afterwards)` : ""}`;
+        const desc = (b: PlannedRefresh[]) => `${sym(mk)} ${b.map((r) => `${short(r.eval.portfolio)} ${sideName(r.eval.side)} loss $${U(r.loss)} [${r.trigger}] last refreshed ${snap.slot - r.eval.lastRefreshSlot} slots ago${r.gain !== undefined ? ` — OUR OWN winner: gain $${U(r.gain)} to its capital${r.fronted ? `, $${U(r.fronted)} of it FRONTED by insurance (a sibling leg is near maintenance)` : " from the realized pool (nothing fronted)"}` : ""}`).join("; ")}${fronted ? ` | market insFronted $${U(m.insFronted)}` : ""}`;
         const firewall = batch.some((r) => r.trigger === "firewall" || r.trigger === "own-near-mm");   // Change 4 refreshes (and a gain that keeps OUR OWN portfolio above maintenance) are as urgent as a liquidation: only the hard budget stops them
         if (!firewall && !refreshAllowed(1)) { stats.deferredBudget += batch.length; sayOnce(`budget:${mk}`, `budget: REFRESH DEFERRED (${batch.length} leg(s) on ${sym(mk)}): the refresh budget is used up (bucket below the ${reserveFrac} liquidation reserve) — ${ledger.line(solUsd)}`, 60_000); return; }
         const build = (b: PlannedRefresh[]) => [...header(), ...b.map((r) => refreshLeg(P, { dex, market: new PublicKey(mk), portfolio: new PublicKey(r.eval.portfolio) }))];
@@ -702,7 +661,6 @@ async function main() {
           const repaid = batch.reduce((a, b) => a + b.eval.refresh.repaid, 0n);
           stats.repaid += repaid;
           for (const b of batch) backoff.delete(`ref:${b.eval.portfolio}:${b.eval.legIndex}`);
-          if (fronted) lastRepaySlot.set(mk, snap.slot);
           log(`REFRESHED ${desc(batch)} | settled loss $${U(batch.reduce((a, b) => a + b.loss, 0n))}, insFronted repaid (predicted) $${U(repaid)} | tx fee ${r.fee} lamports | ${r.sig}`);
         } catch (err) { for (const b of batch) fail(`ref:${b.eval.portfolio}:${b.eval.legIndex}`, errText(err).slice(0, 120)); stats.refreshFailed += batch.length; stats.wantedFailed++; log(`FAILED REFRESH ${desc(batch)}: ${errText(err).slice(0, 300)}`); }
       }
@@ -717,11 +675,11 @@ async function main() {
       for (let round = 0; round < 4 && !stopping; round++) {
         const m = snap.markets.get(mk)!;
         const cur = snap.slot + 1n;
-        if (abiSpec.caps.badDebt === "buffer" && m.status === STATUS.ACTIVE && (m.buffer ?? 0n) <= bufferMin)
-          sayOnce(`buffer:${t.symbol}`, `ALARM ${t.symbol} is ACTIVE with a bad-debt buffer of $${U(m.buffer ?? 0n)}${(m.buffer ?? 0n) === 0n ? " (EMPTY)" : ` (<= BUFFER_MIN_USD $${U(bufferMin)})`}: a bankruptcy whose bad debt reaches the buffer puts the market into WINDDOWN in the liquidation itself; the market then stops for good (anyone can refill it: op 24 DepositBuffer)`, 300_000, `${m.buffer ?? 0n}`);
-        if (m.status === STATUS.RESOLVED && abiSpec.caps.windDownPayout === "claim") {
-          // 06b4f17: a wound-down market's pending gains are paid ONLY by ClaimResolved (permissionless); the last claim
-          // also runs the resolve sweep. Report the open claims; with WINDDOWN_CLOSE=on send them.
+        if (m.status === STATUS.ACTIVE && m.buffer <= bufferMin)
+          sayOnce(`buffer:${t.symbol}`, `ALARM ${t.symbol} is ACTIVE with a bad-debt buffer of $${U(m.buffer)}${m.buffer === 0n ? " (EMPTY)" : ` (<= BUFFER_MIN_USD $${U(bufferMin)})`}: a bankruptcy whose bad debt reaches the buffer puts the market into WINDDOWN in the liquidation itself; the market then stops for good (anyone can refill it: op 24 DepositBuffer)`, 300_000, `${m.buffer}`);
+        if (m.status === STATUS.RESOLVED) {
+          // a wound-down market's pending gains are paid ONLY by ClaimResolved (permissionless); the last claim also
+          // runs the resolve sweep. Report the open claims; with WINDDOWN_CLOSE=on send them.
           const claims = planResolvedClaims(m, { resolvedNum: 0n, resolvedDen: 0n }, snap.pfls);
           if (!claims.length) break;
           const ma = (await getMany([t.key]))[0];
@@ -750,10 +708,9 @@ async function main() {
           continue;
         }
         if (m.status !== STATUS.WINDDOWN) break;
-        if (abiSpec.caps.windDown !== "singleLeg") { sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN (since slot ${m.windDownSlot ?? 0n}): this keeper does not finish an ${abiSpec.abi} wind-down (ForceClosePair pairs)`, 600_000); break; }
-        const plan = planWindDown(m, snap.pfls, cur);
-        sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN${abiSpec.caps.exitWindow ? ` since slot ${m.windDownSlot ?? 0n}` : ""} (mark frozen at $${U(m.markPrice)}, buffer $${U(m.buffer ?? 0n)}, oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort}): ${plan.detail}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send it"}`, 120_000, `${plan.phase}:${plan.closes.length}:${plan.realizes.length}`);
-        if (windDownClose !== "on" || plan.phase === "exitWindow" || plan.phase === "incomplete" || budget <= 0) break;
+        const plan = planWindDown(m, snap.pfls);
+        sayOnce(`wd:${t.symbol}`, `ALARM ${t.symbol} is in WINDDOWN (mark frozen at $${U(m.markPrice)}, buffer $${U(m.buffer)}, oi ${m.oiLong}/${m.oiShort} raw ${m.rawBasisLong}/${m.rawBasisShort}): ${plan.detail}${windDownClose === "on" ? "" : " — WINDDOWN_CLOSE=on lets this keeper send it"}`, 120_000, `${plan.phase}:${plan.closes.length}:${plan.realizes.length}`);
+        if (windDownClose !== "on" || plan.phase === "incomplete" || budget <= 0) break;
         const market = new PublicKey(mk);
         type Job = { what: string; ixs: TransactionInstruction[]; predicted: string };
         const jobs: Job[] = [];
@@ -785,17 +742,9 @@ async function main() {
             if (bundle) { sp.capital = bundle.portfolio.capital; sp.totalLockedMm = bundle.portfolio.totalLockedMm; }
             jobs.push({ what: `CLOSE ${t.symbol} ${sideName(c.side)} ${c.rawBasis} of ${c.portfolio} (unsettled PnL ${c.pnl < 0n ? "-" : ""}$${U(c.pnl < 0n ? -c.pnl : c.pnl)}${c.badDebt > 0n ? `, BANKRUPT by $${U(c.badDebt)}${bundle && bundle.close.settle.shortfall !== c.badDebt ? ` alone, $${U(bundle.close.settle.shortfall)} after its other legs are settled` : ""}` : ""}${form})`,
               ixs: [...pre, clearDeadLeg(P, { dex, market, portfolio: new PublicKey(c.portfolio), otherMarkets: trailing })],
-              predicted: r.ok ? `predicted: side oi -${r.oiClosed} -> oi ${sm.oiLong}/${sm.oiShort} raw ${sm.rawBasisLong}/${sm.rawBasisShort}, portfolio equity $${U(eq0)} -> $${U(sp.capital + sp.totalLockedMm)}, bad debt $${U(r.settle.shortfall)} (buffer pays $${U(r.settle.bufferPaid ?? 0n)}), pending PnL $${U(leg.posPnl)}` : `predicted FAILURE ${r.err}` });
+              predicted: r.ok ? `predicted: side oi -${r.oiClosed} -> oi ${sm.oiLong}/${sm.oiShort} raw ${sm.rawBasisLong}/${sm.rawBasisShort}, portfolio equity $${U(eq0)} -> $${U(sp.capital + sp.totalLockedMm)}, bad debt $${U(r.settle.shortfall)} (buffer pays $${U(r.settle.bufferPaid)}), pending PnL $${U(leg.posPnl)}` : `predicted FAILURE ${r.err}` });
           }
-        } else if (plan.phase === "realize") {
-          let rp = m.realizedPool, pp = m.totalPosPnl;   // each payout lowers both: the prediction follows the sending order
-          for (const r of plan.realizes) {
-            const pay = pp === 0n || rp === 0n ? 0n : (r.posPnl * (rp < pp ? rp : pp)) / pp;
-            jobs.push({ what: `REALIZE ${t.symbol} pending PnL $${U(r.posPnl)} of ${r.portfolio}`, ixs: [refreshLeg(P, { dex, market, portfolio: new PublicKey(r.portfolio) })],
-              predicted: `predicted: paid $${U(pay)} of it (R_m $${U(rp)}, P+ $${U(pp)})` });
-            rp -= pay; pp = pp > r.posPnl ? pp - r.posPnl : 0n;
-          }
-        } else { const rr = resolveRatio(m); jobs.push({ what: `RESOLVE ${t.symbol}`, ixs: [resolveMarket(P, { dex, market })], predicted: `predicted: status RESOLVED, unpaid front $${U(m.insFronted)} written off${abiSpec.caps.windDownPayout === "claim" ? `, pending PnL $${U(m.totalPosPnl)} claimable at ${rr.resolvedNum} / ${rr.resolvedDen} (${plan.realizes.length} known slot(s): ClaimResolved follows)` : ""}` }); }
+        } else { const rr = resolveRatio(m); jobs.push({ what: `RESOLVE ${t.symbol}`, ixs: [resolveMarket(P, { dex, market })], predicted: `predicted: status RESOLVED, unpaid front $${U(m.insFronted)} written off, pending PnL $${U(m.totalPosPnl)} claimable at ${rr.resolvedNum} / ${rr.resolvedDen} (${plan.realizes.length} known slot(s): ClaimResolved follows)` }); }
         let progressed = false;
         for (const j of jobs) {
           if (budget <= 0 || stopping) break;
@@ -992,7 +941,7 @@ async function main() {
     const curSlot = snap.slot + 1n;   // the transaction lands in a later slot than the one we read
     const evals: LegEval[] = [];
     for (const p of snap.pfls) evals.push(...evaluatePortfolio(p, snap.markets, curSlot, targetSet));
-    const plan = planTick(evals, snap.markets, policy, curSlot, lastRepaySlot);
+    const plan = planTick(evals, snap.markets, policy);
     stats.portfolios = snap.pfls.length; stats.legs = plan.legs; stats.atRisk = plan.atRisk; stats.skipped = plan.skipped.length; stats.unserved = 0;
     for (const t of targets) {
       const m = snap.markets.get(t.key.toBase58())!;
@@ -1004,7 +953,6 @@ async function main() {
       const e = s.eval;
       sayOnce(`skip:${e.portfolio}:${e.legIndex}`, `SKIP [${s.decision.reason}] ${sym(e.market)} ${sideName(e.side)} ${e.rawBasis} of ${e.portfolio} (notional $${U(e.notional)}, eq $${U(e.liq.eq)} vs MM $${U(e.liq.mm)}): ${s.decision.detail}`, 600_000, s.decision.reason);
     }
-    for (const k of plan.coolingDown) sayOnce(`cool:${k}`, `${sym(k)}: losers wait for the repay cooldown (${policy.repayCooldownSlots} slots since the last repaying burst at slot ${lastRepaySlot.get(k)})`, 300_000);
     const wantSend = plan.liquidations.length + plan.refreshes.length > 0;
     if (wantSend && live && Date.now() - lastSendMs < minIntervalMs) { await doWindDown(snap); return; }
     // MIN_INTERVAL between two sending ticks (the wind-down report is not held back)
@@ -1016,8 +964,7 @@ async function main() {
       const x = todo.shift()!;
       const landed = await doLiquidation(x, snap);
       if (landed !== null) liqLanded = true;
-      // v2 only: the r4 keeper keeps planning its tick on one snapshot, as it always has (its sends are simulated first)
-      if (landed === 0 && todo.length && abiSpec.abi === "v2") todo = await replanRest(todo, x.eval.market, snap);
+      if (landed === 0 && todo.length) todo = await replanRest(todo, x.eval.market, snap);
     }
     if (!stopping && plan.refreshes.length) await doRefreshes(plan.refreshes, snap);
     // unload in the SAME tick as the takeover (the capital is free again for the next slice); otherwise retry what is held

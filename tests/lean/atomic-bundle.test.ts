@@ -4,9 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Connection, Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { withdrawCollateral, trade, liquidate, tradeWithMatcher, depositCollateral, adapterCrank, deriveOracleAuth, refreshLeg } from "../../src/lean/instructions.js";
-import { buildAtomicBundle, classifyLeg, projectOracleK } from "../../src/lean/bundle.js";
+import { buildAtomicBundle, classifyLeg } from "../../src/lean/bundle.js";
+import { projectOracleK } from "../../src/lean/core-math.js";
 import { withLegRefresh } from "../../src/lean/refresh.js";
-import { IX, ADAPTER_IX, MAGIC, PORTFOLIO_SIZE, MARKET_SIZE, PflOff, LegOff, MktOff, SIDE, TRADE_MODE, K_ZERO, ADL_ONE } from "../../src/lean/constants.js";
+import { IX, ADAPTER_IX, MAGIC, PORTFOLIO_SIZE, MARKET_SIZE, PflOff, LegOff, MktOff, SIDE, TRADE_MODE, K_ZERO, K_SCALE as KS, ADL_ONE } from "../../src/lean/constants.js";
 
 const pk = () => Keypair.generate().publicKey;
 const P = pk(), ADAPTER = pk(), MATCHER = pk(), dex = pk(), mint = pk(), vault = pk(), tok = pk();
@@ -17,7 +18,7 @@ const E6 = 1_000_000n;
 interface LegSpec { market: PublicKey; side: number; entryK?: bigint; rawBasis?: bigint }
 function pflBuf(legs: LegSpec[]): Buffer {
   const b = Buffer.alloc(PORTFOLIO_SIZE);
-  b.writeUInt32LE(MAGIC.PORTFOLIO, 0); b.writeUInt8(legs.length, PflOff.legCount); dex.toBuffer().copy(b, PflOff.dex);
+  b.writeUInt32LE(MAGIC.PORTFOLIO, 0); dex.toBuffer().copy(b, PflOff.dex);
   legs.forEach((l, i) => {
     const o = PflOff.headerSize + i * PflOff.legStride;
     b.writeUInt8(1, o + LegOff.active); b.writeUInt8(l.side, o + LegOff.side); l.market.toBuffer().copy(b, o + LegOff.market);
@@ -53,16 +54,16 @@ const ro = (k: PublicKey) => `${b58(k)}:--`;
 //   mLose: long, entryK above kLong  -> loser      mFlat: short, entryK == kShort -> neutral      mWin: short, kShort above entryK -> winner
 const mLose = pk(), mFlat = pk(), mWin = pk(), pfl = pk(), owner = pk(), cfg = pk(), feed = pk();
 const images = () => new Map<string, Buffer>([
-  [b58(pfl), pflBuf([{ market: mLose, side: SIDE.LONG, entryK: K_ZERO + 500n }, { market: mFlat, side: SIDE.SHORT }, { market: mWin, side: SIDE.SHORT, entryK: K_ZERO - 300n }])],
-  [b58(mLose), mktBuf({ kLong: K_ZERO + 100n })], [b58(mFlat), mktBuf()], [b58(mWin), mktBuf({ kShort: K_ZERO + 50n })],
+  [b58(pfl), pflBuf([{ market: mLose, side: SIDE.LONG, entryK: K_ZERO + 500n * KS }, { market: mFlat, side: SIDE.SHORT }, { market: mWin, side: SIDE.SHORT, entryK: K_ZERO - 300n * KS }])],
+  [b58(mLose), mktBuf({ kLong: K_ZERO + 100n * KS })], [b58(mFlat), mktBuf()], [b58(mWin), mktBuf({ kShort: K_ZERO + 50n * KS })],
 ]);
 const withdraw = () => withdrawCollateral(P, V, { portfolio: pfl, owner, destToken: tok, amount: 5n });
 
 test("classifyLeg mirrors settleAndRefreshLeg: kSide > entryK winner (floor gain), entryK > kSide loser (ceil loss), flat / equal neutral", () => {
-  const k = { kLong: K_ZERO + 10n, kShort: K_ZERO - 10n };
-  assert.deepEqual(classifyLeg({ side: SIDE.LONG, rawBasis: 1_500_000n, entryK: K_ZERO + 7n }, k), { class: "winner", pnl: 4n });   // floor(1.5e6 * 3 / 1e6)
-  assert.deepEqual(classifyLeg({ side: SIDE.SHORT, rawBasis: 1_500_000n, entryK: K_ZERO - 7n }, k), { class: "loser", pnl: -5n });  // ceil(1.5e6 * 3 / 1e6)
-  assert.deepEqual(classifyLeg({ side: SIDE.LONG, rawBasis: 9n, entryK: K_ZERO + 10n }, k), { class: "neutral", pnl: 0n });
+  const k = { kLong: K_ZERO + 10n * KS, kShort: K_ZERO - 10n * KS };
+  assert.deepEqual(classifyLeg({ side: SIDE.LONG, rawBasis: 1_500_000n, entryK: K_ZERO + 7n * KS }, k), { class: "winner", pnl: 4n });   // floor(1.5e6 * 3 / 1e6)
+  assert.deepEqual(classifyLeg({ side: SIDE.SHORT, rawBasis: 1_500_000n, entryK: K_ZERO - 7n * KS }, k), { class: "loser", pnl: -5n });  // ceil(1.5e6 * 3 / 1e6)
+  assert.deepEqual(classifyLeg({ side: SIDE.LONG, rawBasis: 9n, entryK: K_ZERO + 10n * KS }, k), { class: "neutral", pnl: 0n });
   assert.deepEqual(classifyLeg({ side: SIDE.FLAT, rawBasis: 0n, entryK: 0n }, k), { class: "neutral", pnl: 0n });
   assert.deepEqual(classifyLeg({ side: SIDE.LONG, rawBasis: 0n, entryK: 0n }, k), { class: "neutral", pnl: 0n }, "rawBasis 0 settles nothing (Program.lean:670)");
 });
@@ -116,9 +117,9 @@ test("adapter.expectedMark: the cranked market's legs are classified at the proj
   const out = await buildAtomicBundle(mockConn(images()).conn, { percolator: P, action: withdraw(), adapter: { program: ADAPTER, cfg, market: mLose, feed, expectedMark: 100n * E6 + 500n } });
   assert.deepEqual(out.legs.map((l) => [b58(l.market), l.class, l.pnl]), [[b58(mLose), "winner", 100n], [b58(mWin), "winner", 350n], [b58(mFlat), "neutral", 0n]]);
   // and a crank DOWN makes the neutral short on mFlat a winner, the long on mLose a deeper loser
-  const down = projectOracleK({ markPrice: 100n * E6, kLong: K_ZERO, kShort: K_ZERO, adlLong: ADL_ONE, adlShort: ADL_ONE, oiLong: 10n, oiShort: 10n, rawBasisLong: 4n, rawBasisShort: 10n }, 100n * E6 - 3n);
-  assert.deepEqual(down, { kLong: K_ZERO - 8n, kShort: K_ZERO + 3n }, "loser side pays ceil(oi * diff / rawBasis) = ceil(30/4), winner side gains floor(adl * diff / ADL_ONE)");
-  assert.throws(() => projectOracleK({ markPrice: 1n, kLong: 0n, kShort: 0n, adlLong: 0n, adlShort: 0n, oiLong: 0n, oiShort: 0n, rawBasisLong: 0n, rawBasisShort: 0n }, 0n), RangeError);
+  const down = projectOracleK({ markPrice: 100n * E6, kLong: K_ZERO, kShort: K_ZERO, oiLong: 10n, oiShort: 10n, rawBasisLong: 4n, rawBasisShort: 10n }, 100n * E6 - 3n);
+  assert.deepEqual(down, { kLong: K_ZERO - 75_000n, kShort: K_ZERO + 30_000n }, "ONE net payment of diff x K_SCALE: the loser side pays ceil(oi * dK / rawBasis) = 10 * 30000 / 4, the winner side gains floor(oi * dK / rawBasis) = dK on an unreduced side");
+  assert.throws(() => projectOracleK({ markPrice: 1n, kLong: 0n, kShort: 0n, oiLong: 0n, oiShort: 0n, rawBasisLong: 0n, rawBasisShort: 0n }, 0n), RangeError);
 });
 
 test("order: 'losers-first' reverses the classes (same-market bundles), stable within a class", async () => {

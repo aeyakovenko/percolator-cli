@@ -29,6 +29,9 @@ import * as fs from "fs";
 import * as path from "path";
 import type { Connection } from "@solana/web3.js";
 
+/** the base fee of one transaction signature */
+export const LAMPORTS_PER_SIGNATURE = 5_000;
+
 export const DEFAULT_BUDGET_SOL_PER_DAY = 0.14;
 export const DEFAULT_BURST_FRAC = 0.15;
 export const MINUTE_MS = 60_000, DAY_MS = 86_400_000;

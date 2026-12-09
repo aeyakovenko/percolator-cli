@@ -144,16 +144,16 @@ test("adapterCrankStep mirrors OracleAdapter.computeCrankStep (clamp, dt==1 half
   assert.equal(s({ feedPrice: M * 2n, isEmpty: true }).price, M * 2n, "an empty market snaps");
   assert.equal(s({ feedPrice: M }).price, M, "heartbeat: same price");
   assert.deepEqual(s({ mark: 5n, feedPrice: 1n, maxMoveBps: 2500n }), { price: 4n, step: 1n, maxAllowed: 1n, fundSign: 0, fundE6: 0n });
-  // adapter-side funding (only when the market has NO built-in funding): inside the remaining budget, sign = direction
-  const f = s({ feedPrice: M + 500_000_000n, fundBps: 50n });
-  assert.equal(f.fundSign, 1); assert.equal(f.fundE6, 100_000_000n, "capped by maxAllowed - step");
-  assert.equal(s({ feedPrice: M - 1n, fundBps: 5n }).fundSign, 0);
+  // adapter funding: only on a market with a cap (fundingCfg), clamped to the cap rate and to the remaining budget; sign = direction
+  assert.equal(s({ feedPrice: M + 500_000_000n, fundBps: 50n }).fundE6, 0n, "no cap, no funding"); const f = s({ feedPrice: M + 500_000_000n, fundBps: 50n, fundingCfg: 1000n << 32n });
+  assert.equal(f.fundSign, 1); assert.equal(f.fundE6, 833_333n, "capped by the cap rate: mark x 1000 bps x 10 slots / 72000"); assert.equal(s({ feedPrice: M + 599_999_999n, fundBps: 50n, fundingCfg: 1000n << 32n }).fundE6, 1n, "capped by maxAllowed - step");
+  assert.equal(s({ feedPrice: M - 1n, fundBps: 5n, fundingCfg: 1000n << 32n }).fundSign, 0);
   // property (Formal Proof #1): |newP - oldP| + fundE6 <= floor(oldP * effMaxMove / 10000)
   let x = 123456789n;
   const rnd = (n: bigint) => { x = (x * 6364136223846793005n + 1442695040888963407n) & ((1n << 64n) - 1n); return x % n; };
   for (let i = 0; i < 2000; i++) {
     const mark = 1n + rnd(10n ** 12n), feedPrice = 1n + rnd(10n ** 12n), maxMoveBps = rnd(2501n), fundBps = rnd(200n), half = rnd(2n) === 0n;
-    const r = adapterCrankStep({ mark, feedPrice, maxMoveBps, landingSlot: half ? 101n : 150n, lastOracleSlot: 100n, isEmpty: false, fundBps });
+    const r = adapterCrankStep({ mark, feedPrice, maxMoveBps, landingSlot: half ? 101n : 150n, lastOracleSlot: 100n, isEmpty: false, fundBps, fundingCfg: (1n + rnd(1000n)) << 32n });
     const eff = half && maxMoveBps > 1n ? maxMoveBps >> 1n : maxMoveBps, diff = r.price > mark ? r.price - mark : mark - r.price;
     assert.ok(diff + r.fundE6 <= (mark * eff) / 10_000n && r.price >= 1n);
     const dist = (a: bigint) => (a > feedPrice ? a - feedPrice : feedPrice - a);
@@ -214,7 +214,7 @@ function fakeMarket(o: { mark: bigint; lastOracleSlot: bigint; oracleAuth: Publi
 }
 function fakeCfg(adapter: PublicKey, cfgKey: PublicKey, market: PublicKey, perc: PublicKey, o: { feedId?: string; feed?: PublicKey; feedType?: number } = {}): Buffer {
   // exactly what InitAdapter writes for adapterInit(...) below
-  const ix = adapterInit(adapter, { cfg: cfgKey, admin: PublicKey.default, percolator: perc, market, feed: o.feed ?? derivePythPriceFeedAccount(7, BTC), feedType: o.feedType ?? FEED_TYPE.PYTH_V2,
+  const ix = adapterInit(adapter, { cfg: cfgKey, payer: PublicKey.default, percolator: perc, market, feed: o.feed ?? derivePythPriceFeedAccount(7, BTC), feedType: o.feedType ?? FEED_TYPE.PYTH_V2,
     maxFeedAge: 60n, maxConfBps: 50n, fundingBpsPerStep: 0n, feedId: Buffer.from(o.feedId ?? BTC, "hex") });
   const b = Buffer.alloc(ADAPTER_CFG_SIZE), A = AdapterOff;
   b.writeUInt32LE(MAGIC.ADAPTER, A.magic); b[A.pdaBump] = ix.data[1]; b[A.feedType] = ix.data[2]; b[A.flags] = 2;

@@ -20,7 +20,6 @@
 import { createHash } from "crypto";
 import { AccountMeta, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import { BPS_DEN, MAX_PRICE, PythOff } from "./constants.js";
-import { V2_REV_CAPS, type V2Rev } from "./abi.js";
 
 export const PYTH_RECEIVER_PROGRAM_ID = new PublicKey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
 export const PYTH_PUSH_ORACLE_PROGRAM_ID = new PublicKey("pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT");
@@ -302,24 +301,19 @@ export function parsePriceUpdateV2(d: Buffer): PriceUpdateV2 {
 
 // ---------------------------------------------------------------- adapter crank predictor
 /**
- * Pure mirror of OracleAdapter.lean `computeCrankStep` (9431d62): the mark an adapter Crank will push.
+ * Pure mirror of the adapter's `computeCrankStep`: the mark an adapter Crank will push, and the funding it passes.
  *   empty market (no OI, no raw basis)  -> snaps to the feed price
  *   otherwise                           -> moves toward it by at most floor(mark * effMaxMove / 10000), where effMaxMove is
  *                                          HALVED when the crank lands exactly one slot after the previous oracle update
- * `fundBps` = the adapter's fundingBpsPerStep. What becomes of it depends on the revision:
- *   `rev` absent / "06b4f17" (r4 and v2 up to 06b4f17; handleCrank zeroes fundBps when Market.fundingCfg != 0 — pass
- *      fundBps 0 for such a market, as before): fundE6 = min(floor(mark * fundBps / 1e4), maxAllowed - step);
- *   `rev` "08abab6" (computeCrankStep :605-638): funding ONLY with `fundingCfg` != 0, and
- *      fundE6 = min(floor(mark * fundBps / 1e4), floor(mark * maxFund8hBps * 100 * min(dt, 720000) / (1e6 * 72000)),
- *      maxAllowed - step), dt = landingSlot - lastOracleSlot; a funding of 0 carries sign 0.
+ * Funding (`fundBps` = the adapter's fundingBpsPerStep): ONLY on a market with a cap (`fundingCfg` != 0), and
+ *   fundE6 = min(floor(mark * fundBps / 1e4), floor(mark * maxFund8hBps * 100 * min(dt, 720000) / (1e6 * 72000)),
+ *   maxAllowed - step), dt = landingSlot - lastOracleSlot; a funding of 0 carries sign 0.
  * fundSign 0 = the LONG side pays (mark above the feed), 1 = the SHORT side pays: always the direction of this crank's
  * price step. No funding on an empty market, at mark == feed, or when the step used the whole clamp.
  */
 export function adapterCrankStep(a: {
   mark: bigint; feedPrice: bigint; maxMoveBps: bigint; landingSlot: bigint; lastOracleSlot: bigint; isEmpty: boolean; fundBps?: bigint;
-  /** v2 revision of the adapter (abi.ts V2Rev; 8dc1bbe runs the 08abab6 adapter ELF); absent = the pre-08abab6 rule */
-  rev?: V2Rev;
-  /** Market.fundingCfg — read only with rev "08abab6" (default 0 = the market has no cap: no funding) */
+  /** Market.fundingCfg (default 0 = the market has no cap: no funding) */
   fundingCfg?: bigint;
 }): { price: bigint; step: bigint; maxAllowed: bigint; fundSign: 0 | 1; fundE6: bigint } {
   if (a.isEmpty) return { price: a.feedPrice, step: 0n, maxAllowed: 0n, fundSign: 0, fundE6: 0n };
@@ -329,20 +323,13 @@ export function adapterCrankStep(a: {
   if (a.feedPrice >= a.mark) { const raw = a.feedPrice - a.mark; step = raw < maxAllowed ? raw : maxAllowed; price = a.mark + step; }
   else { const raw = a.mark - a.feedPrice; step = raw < maxAllowed ? raw : maxAllowed; if (a.mark > step) price = a.mark - step; else { price = 1n; step = a.mark - 1n; } }
   const rem = maxAllowed >= step ? maxAllowed - step : 0n, fundBps = a.fundBps ?? 0n;
-  if (a.rev !== undefined && V2_REV_CAPS[a.rev].adapterFunding === "capped") {
-    const cfg = a.fundingCfg ?? 0n;
-    if (cfg !== 0n && fundBps > 0n && a.feedPrice !== a.mark && rem > 0n) {
-      const maxFundE6 = ((cfg >> 32n) & 0xffffn) * 100n;
-      const dt = a.landingSlot > a.lastOracleSlot ? a.landingSlot - a.lastOracleSlot : 0n, dtCap = dt < 720_000n ? dt : 720_000n;
-      const byRate = dtCap === 0n ? 0n : (a.mark * (maxFundE6 * dtCap)) / (1_000_000n * 72_000n);
-      const cap = byRate < rem ? byRate : rem, rawF = (a.mark * fundBps) / BPS_DEN, f = rawF < cap ? rawF : cap;
-      if (f > 0n) return { price, step, maxAllowed, fundSign: a.mark > a.feedPrice ? 0 : 1, fundE6: f };
-    }
-    return { price, step, maxAllowed, fundSign: 0, fundE6: 0n };
-  }
-  if (a.feedPrice !== a.mark && rem > 0n && fundBps > 0n) {
-    const rawF = (a.mark * fundBps) / BPS_DEN;
-    return { price, step, maxAllowed, fundSign: a.mark > a.feedPrice ? 0 : 1, fundE6: rawF < rem ? rawF : rem };
+  const cfg = a.fundingCfg ?? 0n;
+  if (cfg !== 0n && fundBps > 0n && a.feedPrice !== a.mark && rem > 0n) {
+    const maxFundE6 = ((cfg >> 32n) & 0xffffn) * 100n;
+    const dt = a.landingSlot > a.lastOracleSlot ? a.landingSlot - a.lastOracleSlot : 0n, dtCap = dt < 720_000n ? dt : 720_000n;
+    const byRate = dtCap === 0n ? 0n : (a.mark * (maxFundE6 * dtCap)) / (1_000_000n * 72_000n);
+    const cap = byRate < rem ? byRate : rem, rawF = (a.mark * fundBps) / BPS_DEN, f = rawF < cap ? rawF : cap;
+    if (f > 0n) return { price, step, maxAllowed, fundSign: a.mark > a.feedPrice ? 0 : 1, fundE6: f };
   }
   return { price, step, maxAllowed, fundSign: 0, fundE6: 0n };
 }

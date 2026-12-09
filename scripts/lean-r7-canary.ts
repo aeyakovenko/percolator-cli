@@ -40,8 +40,8 @@ import {
   marketState, portfolioState, unsettledPnl, notionalAtMark, adverseMoves, fmtX, fmtPct, fmtMove,
   type ClusterName, type VaultAccounts, type Portfolio,
 } from "../src/lean/index.js";
-import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, parseUsd, sleep, errName, customCode } from "./_r4-eth-lib.js";
-import { pythCranker, keypairFile, simulate as simulateOnce } from "./_r5-lib.js";
+import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, parseUsd, sleep, errName, customCode } from "./_lean-lib.js";
+import { pythCranker, keypairFile, simulate as simulateOnce } from "./_lean-lib.js";
 const simulate: typeof simulateOnce = async (...a) => { let r = await simulateOnce(...a); for (let i = 0; i < 4 && /BlockhashNotFound/.test(r.name); i++) { await sleep(800); r = await simulateOnce(...a); } return r; };
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -185,7 +185,7 @@ const j = (x: any) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigi
     const utilInv = ctx.maxUtilBps > 0n ? (((lpEq * ctx.maxUtilBps) / 10_000n / BigInt(ctx.allowedCount)) * POS_SCALE) / m.markPrice : slot.maxInvQty;
     const cap = utilInv < slot.maxInvQty ? utilInv : slot.maxInvQty;
     room[l.sym] = cap > inv ? cap - inv : 0n;
-    ck.ok(m.status === STATUS.ACTIVE && m.marketAdmin === null, `${l.sym} ${mKey(l.sym).toBase58()} (id ${m.marketId}): ${m.statusName}, mark $${U(m.markPrice)}, oracle age ${slotNow - m.lastOracleSlot} slots, IM ${m.imBps} / MM ${m.mmBps} / liqFee ${m.liqFeeBps} bps, buffer $${U(m.buffer ?? 0n)}; the LP's inventory ${inv} of maxInvQty ${slot.maxInvQty} (utilisation allows ${utilInv}): room for ${room[l.sym]} units = $${U(notionalAtMark(room[l.sym], m.markPrice))}; maxFillQty ${slot.maxFillQty}`);
+    ck.ok(m.status === STATUS.ACTIVE, `${l.sym} ${mKey(l.sym).toBase58()} (id ${m.marketId}): ${m.statusName}, mark $${U(m.markPrice)}, oracle age ${slotNow - m.lastOracleSlot} slots, IM ${m.imBps} / MM ${m.mmBps} / liqFee ${m.liqFeeBps} bps, buffer $${U(m.buffer)}; the LP's inventory ${inv} of maxInvQty ${slot.maxInvQty} (utilisation allows ${utilInv}): room for ${room[l.sym]} units = $${U(notionalAtMark(room[l.sym], m.markPrice))}; maxFillQty ${slot.maxFillQty}`);
   }
   const imBps = mk.BTC.imBps as bigint;
   const wallet = BigInt((await conn.getTokenAccountBalance(fTok).catch(() => ({ value: { amount: "0" } }))).value.amount);

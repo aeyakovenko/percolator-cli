@@ -15,7 +15,7 @@ const b58 = (k: PublicKey) => k.toBase58();
 
 function pflBuf(legs: [PublicKey, number][]): Buffer {
   const b = Buffer.alloc(PORTFOLIO_SIZE);
-  b.writeUInt32LE(MAGIC.PORTFOLIO, 0); b.writeUInt8(legs.length, PflOff.legCount); dex.toBuffer().copy(b, PflOff.dex);
+  b.writeUInt32LE(MAGIC.PORTFOLIO, 0); dex.toBuffer().copy(b, PflOff.dex);
   legs.forEach(([mkt, side], i) => {
     const o = PflOff.headerSize + i * PflOff.legStride;
     b.writeUInt8(1, o + LegOff.active); b.writeUInt8(side, o + LegOff.side); mkt.toBuffer().copy(b, o + LegOff.market);

@@ -32,7 +32,7 @@
  */
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, VersionedTransaction, type TransactionInstruction } from "@solana/web3.js";
 import { FEED_TYPE } from "./constants.js";
-import { abiOfSize, V2_REV_CAPS, type V2Rev } from "./abi.js";
+import { ADAPTER_CFG_SIZE } from "./constants.js";
 import { adapterCrank, deriveOracleAuth } from "./instructions.js";
 import { parseAdapterConfig, type AdapterConfig, type Market } from "./parsers.js";
 import {
@@ -203,8 +203,8 @@ export interface PythPushResult {
   /** the crank was clamped short of the feed price: crank again (no re-post needed while the feed is fresh) */
   capped: boolean;
   posted: boolean; txs: number; signatures: number; dry: boolean;
-  /** predicted funding of the crank (adapterCrankStep): 0 unless the adapter is 08abab6, the market has a funding cap
-   *  and the adapter a fundingBpsPerStep. fundSign 0 = longs pay, 1 = shorts pay; fundE6 = quote atoms per unit. */
+  /** predicted funding of the crank (adapterCrankStep): 0 unless the market has a funding cap and the adapter a
+   *  fundingBpsPerStep. fundSign 0 = longs pay, 1 = shorts pay; fundE6 = quote atoms per unit. */
   fundSign: 0 | 1; fundE6: bigint;
 }
 export interface PythAdapterPusherOptions {
@@ -230,9 +230,6 @@ export interface PythAdapterPusherOptions {
   priorityMicroLamports?: number;
   /** prefix of the scratch-account seed: two processes sharing a payer (keeper + backup crank) must use different tags (default "pv") */
   seedTag?: string;
-  /** v2 revision of the deployed oracle adapter (abi.ts manifestV2Rev). Only the PREDICTION of the crank's funding
-   *  depends on it (the adapter computes the funding itself); absent = the pre-08abab6 rule (r4, 06b4f17). */
-  rev?: V2Rev;
   log?: (line: string) => void; now?: () => number;
   /** called once per transaction SENT (budget accounting: the settler replaces 5,000 x signatures by the measured fee) */
   onTx?: (i: { sig: string; signatures: number; atMs: number }) => void;
@@ -324,7 +321,7 @@ export class PythAdapterPusher {
   async init(): Promise<AdapterConfig> {
     const { conn, adapterProgram, adapterCfg, percolator, market } = this.o;
     const a = await conn.getAccountInfo(adapterCfg, "confirmed");
-    if (!a || !a.owner.equals(adapterProgram) || abiOfSize("adapterCfg", a.data.length) === null) throw new Error(`adapter cfg ${adapterCfg.toBase58()} is not an initialized config of ${adapterProgram.toBase58()}`);
+    if (!a || !a.owner.equals(adapterProgram) || a.data.length !== ADAPTER_CFG_SIZE) throw new Error(`adapter cfg ${adapterCfg.toBase58()} is not an initialized config of ${adapterProgram.toBase58()}`);
     const c = parseAdapterConfig(Buffer.from(a.data));
     const [, bump] = deriveOracleAuth(adapterProgram, adapterCfg);
     const problems: string[] = [];
@@ -396,12 +393,9 @@ export class PythAdapterPusher {
     const post = a.forcePost ? !notNewer : !(near || notNewer);
     const feedPrice = post ? reading.priceE6 : onchain!.priceE6!;
     const isEmpty = a.m.oiLong === 0n && a.m.oiShort === 0n && a.m.rawBasisLong === 0n && a.m.rawBasisShort === 0n;
-    // funding: 08abab6 pays it on a market WITH a cap; before that the adapter zeroes its fundingBpsPerStep there and
-    // would pass it on a market without one (our adapters carry 0 on such markets — the core would reject it, 104)
-    const fundingCfg = a.m.fundingCfg ?? 0n, rawFund = this.cfg?.fundingBpsPerStep ?? 0n;
-    const step = this.o.rev !== undefined && V2_REV_CAPS[this.o.rev].adapterFunding === "capped"
-      ? adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty, rev: this.o.rev, fundingCfg, fundBps: rawFund })
-      : adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty, fundBps: fundingCfg !== 0n ? 0n : rawFund });
+    // funding: the adapter pays it only on a market WITH a cap, clamped to the core's cap
+    const step = adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty,
+      fundingCfg: a.m.fundingCfg ?? 0n, fundBps: this.cfg?.fundingBpsPerStep ?? 0n });
     const res: PythPushResult = { sig: null, slot: null, price: step.price, feedPrice, capped: step.price !== feedPrice, posted: post, txs: 0, signatures: 0, dry: !!a.dry, fundSign: step.fundSign, fundE6: step.fundE6 };
     if (a.dry) return res;
     if (!this.o.payer) throw new Error("PythAdapterPusher: live push needs the payer keypair");
