@@ -1,0 +1,8 @@
+== percolator DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd -> 27bc839 (87552 B, sha256 1bf384fd0f1d045b9d1d6664c795b4bc481a8061eace8e49f8f83cd0f64566e7) at 2026-12-09T22:45:18Z
+code space now: 86944 B
+extend by 10240 B (needed 608)
+Extended Program Id DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd by 10240 bytes
+Buffer: 4nfFsMZgiFFWecZj9qnFZgRZXd7eaSpGVePeuypJ8JWM
+Program Id: DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd
+Signature: om8zKGTUzf4BJMMNC4qpRBeuZF7itWxT3dHkYhY9TQEMEdrXE8XxqpVJa3SVv4q6gr8xjhU5XqaG3ugciqHfLtc
+on chain now: first 87552 B sha256 1bf384fd0f1d045b9d1d6664c795b4bc481a8061eace8e49f8f83cd0f64566e7; non-zero bytes after the ELF: 0

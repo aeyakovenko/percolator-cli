@@ -143,7 +143,7 @@ const expect = (what: string, s: SimResult, want: number | "OK") => ok(want === 
   }
   // ================================================================ the matcher's postOracle rule (issue #56 finding 2, second half)
   if (cmd === "post-oracle") {
-    const t = ts[1];
+    const t = ts[1], flagsSmoke = process.argv[3] === "smoke";
     if (!open(await pfl(t.lpKp.publicKey)).length) await fill("fill.open", t, TRADE_MODE.OPEN, true, 20n);
     // the last fill's inventory change is still unseen by the ctx: the first quote after it prices the whole drift since
     // its last state write as a jump (x 5 here, uncapped). A direct quote with a wide caller-chosen band stores the state;
@@ -158,6 +158,26 @@ const expect = (what: string, s: SimResult, want: number | "OK") => ok(want === 
     say(`  efb matcher ${await which(t.s.AMM)}, LP holds inventory. [RefreshLeg taker, RefreshLeg LP, oracle update, fill] in ONE transaction: ${verdict(before)} ${failed(before)}`);
     say(`  [oracle update, RefreshLeg taker, RefreshLeg LP, fill]: ${verdict(after)} ${failed(after)}`);
     say(`  inner failures of the first: ${before.logs.filter((l) => / failed: /.test(l)).join(" | ")}`);
+    // the same slot seen from a LATER transaction: the LP's leg was refreshed before the oracle update of the slot
+    const isLp = (ix: TransactionInstruction) => ix.keys.length >= 3 && ix.keys[2].pubkey.equals(t.lpKp.publicKey), lpRef = refreshLeg(P, { dex: DEX, market: MKT, portfolio: t.lpKp.publicKey });
+    const stale = await simRaw([lpRef, tick, ...ixs.filter((ix, i) => i === ixs.length - 1 || !isLp(ix))]), again = await simRaw([lpRef, tick, ...ixs]);
+    say(`  [RefreshLeg LP, oracle update, RefreshLeg taker, fill] (the LP's leg is fresh for the slot, but from BEFORE the update): ${verdict(stale)} ${stale.logs.filter((l) => / failed: /.test(l)).join(" | ")}`);
+    say(`  [RefreshLeg LP, oracle update, RefreshLeg taker, RefreshLeg LP AGAIN, fill] (what oracleAmmTradeFresh sends in such a slot): ${verdict(again)} ${failed(again)}`);
+    const core = await programCodeHash(conn, P, 87552);
+    say(`  core ${P.toBase58()} sha256 ${core?.sha256.slice(0, 16)}… (${core?.codeLen} B)`);
+    if (flagsSmoke) {
+      // smoke on this core with the efb6525 matcher / vault: an opening fill, a deposit, a withdraw one slot later, a reduce-only close
+      await fill("smoke.fill.open", t, TRADE_MODE.OPEN, true, 200n);
+      let f = await fresh(t); const a = await view(t);
+      await send("efb.smoke.deposit", [...f.ixs, pvDeposit(t.s.PV, VA, { ...base(t), openLegMarkets: f.markets, sourceToken: fTok, amount: 3_000_000n })]);
+      const b = await view(t); await waitSlot(b.rc.lastDepositSlot + 2n); f = await fresh(t);
+      const b0 = await bal(); await send("efb.smoke.withdraw", [...f.ixs, pvWithdraw(t.s.PV, VA, { ...base(t), openLegMarkets: f.markets, destToken: fTok, burnShares: 2_000_000n })]);
+      const c = await view(t);
+      ok(b.rc.shares > a.rc.shares && c.rc.shares === b.rc.shares - 2_000_000n, `smoke: DepositVault $3 (${a.rc.shares} -> ${b.rc.shares} shares), WithdrawVault of 2,000,000 shares paid $${U((await bal()) - b0)} (-> ${c.rc.shares}); vaultMaxBurn now ${vaultMaxBurn(c.v, c.lp, c.rc).burn} shares`);
+      const tk = open(await pfl(t.tkKp.publicKey))[0]; await crank(); await fill("smoke.fill.close", t, TRADE_MODE.CLOSE, tk.side === SIDE.LONG, tk.rawBasis);
+      ok(open(await pfl(t.lpKp.publicKey)).length === 0 && open(await pfl(t.tkKp.publicKey)).length === 0, "smoke: the reduce-only close went through; taker and LP are flat");
+      say(`conservation: ${(await conservation(conn, P, DEX)).line}`); say(bad ? `${bad} CHECK(S) FAILED` : "all checks passed");
+    }
     return;
   }
   if (cmd !== "run") throw new Error("usage: keys | run | after-upgrade | post-oracle");

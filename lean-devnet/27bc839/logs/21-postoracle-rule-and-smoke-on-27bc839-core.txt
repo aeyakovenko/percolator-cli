@@ -1,0 +1,20 @@
+side f09: vault program 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV = efb6525, matcher program BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD = efb6525
+side efb: vault program HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = efb6525, matcher program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = efb6525
+[post-oracle] slot 531337525; percolator DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd, adapter 6qWagz7YWkxg6w2mL8dTbgBurH84gX8qCaQsfNR4iqJy (efb6525), dex 3JnebEkYZCx8kgWqTocmNxUrQCuqMLz7uGR25RYWJLzw, market 43xcDJZmgsqfzeCVZY3s35RZwHZ7htwhkY1UE2bNP8Lg
+market: id 1, IM 500 / MM 470 bps, the band the core hands the matcher 30 bps, mark 50255867735
+    tx efb.direct-quote-flush: 4wE5icJvqNdaTGqrfu12ErE7oWt4t6S5CyYd5NGxL3SHY6dqMDtfWABLXpnWPphN1uw3Zb5T7NQot4nip9tJUggH
+    ctx slot after the flush: lastFeedPrice 50255867735, lastQuoteSlot 531337540, vol u32 0 (= 0 bps as efb6525 reads it), flow 1000000, lastAmmInv 20
+  efb matcher efb6525, LP holds inventory. [RefreshLeg taker, RefreshLeg LP, oracle update, fill] in ONE transaction: error 606 DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program error: 0x25e
+  [oracle update, RefreshLeg taker, RefreshLeg LP, fill]: OK 
+  inner failures of the first: Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: custom program error: 0x25e | Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program error: 0x25e
+  [RefreshLeg LP, oracle update, RefreshLeg taker, fill] (the LP's leg is fresh for the slot, but from BEFORE the update): error 606 Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: custom program error: 0x25e | Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program error: 0x25e
+  [RefreshLeg LP, oracle update, RefreshLeg taker, RefreshLeg LP AGAIN, fill] (what oracleAmmTradeFresh sends in such a slot): OK 
+  core DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd sha256 1bf384fd0f1d045b… (87552 B)
+    tx efb.smoke.fill.open: 44DShtu9vRENbA3ZCWdSEKoJzcfipX3gzFSaPKqyV444aZoJWmBivYetxRLdLVp4mnQ5PCuKBz3yoThU8BD4wpdh
+    tx efb.smoke.deposit: 38xtxtrq5RQGHY5qk7cDxP9JVXsCqWb1tQ4nKm8sXTX8jvVD2oCBiEKDjKTnvnMxnowd42yRQbJkMPShLmUdA4t3
+    tx efb.smoke.withdraw: 2AA5E7QZ5kZa8NCGqAfPg1SvqZU12dXfjaJiLP9E5qe1AxTeoTn75arxfdPpaZLdXS17LXbS8X3nP24Duu3yxVD6
+  OK   smoke: DepositVault $3 (63089330 -> 66085161 shares), WithdrawVault of 2,000,000 shares paid $2.002782 (-> 64085161); vaultMaxBurn now 61325927 shares
+    tx efb.smoke.fill.close: 5cVd5DWtbbFmqQPhcfcGpFTnyico2FfNxiJtBd7LQ25CtRyGmMR1F5sjgQBKdmWgLUXzbwSE9w3jL8we7kkhefts
+  OK   smoke: the reduce-only close went through; taker and LP are flat
+conservation: @slot 531337619 V=$222.234255 SPL=$222.234255 C=$222.234251 I=$0.000000 R=$0.000004 Rew=$0.000000 B=$0.000000
+all checks passed
