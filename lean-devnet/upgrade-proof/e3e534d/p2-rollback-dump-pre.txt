@@ -1,8 +1,0 @@
-  percolator BBkSDLAhGNcCBcWG4i8cJriHbeUonLsF4cJheppS1dMa: 16 accounts
-  oracle_adapter 4iM57M14DLWAKeVzaRiYvhoUSFG7C9LhJpW9JLcbQrCM: 2 accounts
-  reward_module CFhv76tPXJkcpAeRerWeyupRGoSqrbBGZWgMgaAkidvJ: 3 accounts
-  oracle_amm_matcher AAArKq4vH1iYZ3gCym688Ag2pZ1tmhg6dzpKaE4GhNEB: 3 accounts
-dump p2-rollback-pre: 24 accounts, sha256 over (key, data) 49cb5c07578fc9e7dbc2cc08237c6cafa36d82b53a35afccbb828d8acc320d3e
-conservation @p2-rollback-pre: @slot 528505409 V=$537.952802 SPL=$537.952802 C=$369.539011 I=$168.276000 R=$0.002017 S=$0.000000 Rew=$0.135774
-  OK   V == SPL == C+I+R+S+Rew @p2-rollback-pre
-E3E-PROBE dump: 1 ok, 0 failed

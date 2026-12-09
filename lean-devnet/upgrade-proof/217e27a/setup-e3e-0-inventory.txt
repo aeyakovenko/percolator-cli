@@ -1,6 +1,0 @@
-  LP already holds -100 on BTC
-  taker sold 3000 ETH vs the AMM 2nP5BZWzaAh7…
-  OK   LP holds inventory on BTC: -100
-  OK   LP holds inventory on ETH: 3000
-conservation: @slot 528762279 V=$519.635255 SPL=$519.635255 C=$351.137739 I=$168.276000 R=$0.031206 S=$0.000000 Rew=$0.190310
-E3E-PROBE inventory: 2 ok, 0 failed

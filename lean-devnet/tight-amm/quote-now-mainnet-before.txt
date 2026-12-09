@@ -1,9 +1,0 @@
-ctx 9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ @slot 475903460: base 13 reduce 13 maxSkew 3 crossBeta 3 | impact 5 quad 20 toxicFlowMax 20 volMult 10000 ewmaDecay 150 => LP net floor 10 bps; LP value $842.123946
-BTC (market id 1): mark $58283.144419 feed $58297.114695 (age 42/150 slots, feed-mark 2.40 bps) | caps maxInv 13700 maxFill 2000 fee 2 bps | LP inventory -4200
-   vol state: feed at the last state write $58300.151365 (1620 slots ago) -> UNBOOKED drift 0.52 bps; stored Hawkes vol 36 bps (decays over 150 slots)
-   taker BUY  2000: $58442.857481 = 25.00 bps above the feed; edge 25 bps [base 13+impact 2+quad 4+toxic 2+basis 2+fee 2]
-   taker SELL 2000: $58207.376332 = 15.39 bps below the feed; edge 0 bps [reducing fill] (reduces LP inventory)
-ETH (market id 6): mark $1629.952467 feed $1630.918406 (age 42/150 slots, feed-mark 5.93 bps) | caps maxInv 492000 maxFill 50000 fee 2 bps | LP inventory 100000
-   vol state: feed at the last state write $1623.644217 (17009 slots ago) -> UNBOOKED drift 44.80 bps; stored Hawkes vol 150 bps (decays over 150 slots)
-   taker BUY  50000: $1633.038599 = 13.00 bps above the feed; edge 0 bps [reducing fill] (reduces LP inventory)
-   taker SELL 50000: $1623.269662 = 46.90 bps below the feed; edge 41 bps [base 12+impact 1+quad 1+vol 20+basis 5+fee 2]

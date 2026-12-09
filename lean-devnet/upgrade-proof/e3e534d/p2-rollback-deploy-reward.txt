@@ -1,3 +1,0 @@
-deploy reward_module <- /home/ubuntu/build-tree/staging/9431d62/reward_module.so (sha256 2d91c613f5f8642a…, 20728 B)
-Program Id: CFhv76tPXJkcpAeRerWeyupRGoSqrbBGZWgMgaAkidvJ
-Signature: WpeqwScWALKDwUWRuivShqNiu6TsBD73XQ3h5cyMbxhDABsKNKvWkMDM5TFRdPQuycbRWEqDCGUQzyx5S8tpjEE

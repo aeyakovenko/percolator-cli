@@ -1,3 +1,0 @@
-matcher CGuURzujwDTyeRm7CN99NuxZxdR5u1fJpXW8JRgvF9hw: 217e27a (sha256 a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3)
-  OK   conservation with the oracle stale: @slot 528772039 V=$547.542893 SPL=$547.542893 C=$378.877066 I=$168.276000 R=$0.127200 S=$0.000000 Rew=$0.262627
-X217-PROBE cons: 1 ok, 0 failed

@@ -1,6 +1,0 @@
-  OK   LONG form (RefreshLeg of the Y leg, then Op 13 with Y trailing) simulates OK (5211 CU)
-  OK   Op 13 SHORT form on the SOLVENT counter-leg (a winner, with its own Y leg unrefreshed) simulates OK: the freshness rule applies to a close with a shortfall only
-  liquidator manifest written: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a0dab2f19bf0263ab/lean-devnet/08abab6/proof/op13-liquidator.json — now run the production keeper on it (--live --once, WINDDOWN_CLOSE=on), then this section again
-  OK   conservation after the op13 section: @slot 530600615 V=$7766.000000 SPL=$7766.000000 C=$4972.613524 I=$1388.400000 R=$0.000004 S=$0.000000 Rew=$1.208472 B=$1403.778000
-
-PROBES (op13): 8 ok, 0 failed

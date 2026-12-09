@@ -1,3 +1,0 @@
-== 3. --health while the keeper runs (the same HEALTH_FILE)
-health 1: {"updatedMs":1796668536051,"code":1,"pid":864881,"live":true,"cluster":"devnet","ticks":54,"portfolios":4,"legs":4,"atRisk":0,"blocked":0,"liquidations":1,"refreshLegs":30,"feesEarned":"1050747","lamportsSpent":105000,"balanceLamports":193260525,"consecutiveErrors":0,"capital":{"alarms":["capital"],"solMinLamports":50000000,"feeToken":"0","takeoverMin":"30000000","takeover":[{"portfolio":"8fcSN3utgNUWTpKRFNwsWWqS3cgdxHK8PT7zo9HHmS4Y","equity":"85772814","free":"1755273","held":1,"usable":true}],"recycled":"18164302","toppedUp":"0"}}
-exit code 1

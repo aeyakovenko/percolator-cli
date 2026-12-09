@@ -1,3 +1,0 @@
-rival F3g7WPw5TYhSrWSn2k3BnjUVtsNYMkHTPQdEpdrGAwVj on the ETH0 pot (reward cfg 94QMhz5X5kvqBLtbZ522y3G9bx7UtWCjL9o7dwFwva6W), mode after-us x 3; SOL/USD $59.85
-  rival bid 267567051 lamports ($16.01) into epoch 11 (pot $694.755292 worth 11.6090 SOL, Bvirt 694756, bids before 89189017, 32 slots before its end): 2mnLozUCfPTNPVDpsrxnpaUfHf3EkzDTt4U6D4GkntfSU6e9Cr4EqcAYe7pmXrzDaSqUtXwqPhANHVX4zFPGfhHp
-R6-RIVAL ETH0 epoch 11: pot $694.755292, Bvirt 694756, total bids 1765508300 (rival 267567051, the migration's bidder 1497941249) -> the rival took $105.250426 (15.15% of the pot) for $16.01 of wSOL; the migration's bidder got $589.231575 for $89.65; rolled over $0.273290

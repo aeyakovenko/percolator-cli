@@ -1,2 +1,0 @@
-AMM ctx: maxInvQty 29313, maxFillQty 4187, maxUtilBps 20000 over 1 market(s); LP equity $140.888500 (unsettled), mark $67019.381264 -> utilisation limit 4204 units; AMM inventory side 2 raw 4541; takeover portfolio holds side 2 raw 1205
-the fill the plan WITHOUT the utilisation limit sends (min(held, maxFillQty) = 1205; maxInvQty room 24772): {"InstructionError":[3,{"Custom":603}]}

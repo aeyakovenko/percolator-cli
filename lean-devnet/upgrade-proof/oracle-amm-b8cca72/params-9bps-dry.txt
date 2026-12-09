@@ -1,6 +1,0 @@
-DRY: OracleAmm params on the EXISTING ctx 7kqfqusRAw9MNJXrAsWLex6iwYTMeEXj6Xgts4ciyVFQ (matcher 2JEXbxdkWQZBz2Qi7ngTVT5oNk8dWiEXADwLAam7fZQ4 = b8cca72)
-  now : base 25 reduce 25 maxSkew 5 crossBeta 5 | impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150  => LP net floor 20 bps
-  next: base 12 reduce 12 maxSkew 3 crossBeta 3 | impact 5 quad 20 toxicFlowMax 20 volMult 10000 basis 10000 conf 10000 maxUtil 20000 ewmaDecay 150  => LP net floor 9 bps, taker-facing 9 bps (opens carry the 2/2 bps fee on top)
-  feed band floor (keepers' FEED_BAND_FLOOR_BPS) 22 -> 11: feed confined to mark +/- 87 bps (maxMove 100)
-
-  (DRY) --live would send ONE UpdateOracleAmm (ctx owner signs) and write the manifest. Floor goes DOWN: update the ctx first, then restart the keepers with FEED_BAND_FLOOR_BPS=11.

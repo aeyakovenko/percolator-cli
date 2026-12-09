@@ -1,3 +1,0 @@
-  OK   conservation (@slot 527703824 V=$479.909620 SPL=$479.909620 C=$311.467596 I=$168.276000 R=$0.023540 S=$0.000000 Rew=$0.142484)
-  OK   snapshot: LP capital $85.748835 value $86.110996 inventory [BTC -100, ETH 0] bound to the 1584 B ctx; reference quotes {"BTC:buy":{"exec":"60510975187","mark":"60360075000"},"BTC:sell":{"exec":"60209174813","mark":"60360075000"},"ETH:buy":{"exec":"1669839187","mark":"1665675000"},"ETH:sell":{"exec":"1661177678","mark"
-PROBE snapshot: 2 ok, 0 failed

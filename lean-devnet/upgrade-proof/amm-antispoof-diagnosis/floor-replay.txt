@@ -1,5 +1,0 @@
-ctx layout 3faf5b3; ETH mark 1656715000; LP ETH leg forced to SHORT 43200 (maxInv 48189); toxic/vol EWMA state = the mirror's current one (not the original run's)
-  feed = mark (the PREVIOUS feed write): ask qty 1 -> exec 1664832903 = 49.00 bps vs mark; half-spread vs its OWN ref 49.00 bps; vs the TEST's ref (mark + 78 bps) -28.78 bps
-  feed = mark (the PREVIOUS feed write): bid qty 1 -> exec 1653235899 = -21.00 bps vs mark; half-spread vs its OWN ref 21.04 bps; vs the TEST's ref (mark) 21.04 bps
-  feed = mark + 78 bps (the feed the test had just written): ask qty 1 -> exec 1673282150 = 100.00 bps vs mark; half-spread vs its OWN ref 21.83 bps; vs the TEST's ref (mark + 78 bps) 21.83 bps
-  feed = mark + 78 bps (the feed the test had just written): bid qty 1 -> exec 1653235899 = -21.00 bps vs mark; half-spread vs its OWN ref 21.04 bps; vs the TEST's ref (mark) 21.04 bps

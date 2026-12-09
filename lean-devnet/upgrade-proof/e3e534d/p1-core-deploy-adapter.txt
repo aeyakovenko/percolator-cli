@@ -1,3 +1,0 @@
-deploy oracle_adapter <- /home/ubuntu/build-tree/staging/e3e534d/oracle_adapter.so (sha256 819948679688d31f…, 18616 B)
-Program Id: 4iM57M14DLWAKeVzaRiYvhoUSFG7C9LhJpW9JLcbQrCM
-Signature: TrDjus82bJGQsshRSPAtugh3GhxCFng7LGwyagGRpAiic35GDxEaD115kqpwucF98R7tTE5T33491ArA2sw68yn

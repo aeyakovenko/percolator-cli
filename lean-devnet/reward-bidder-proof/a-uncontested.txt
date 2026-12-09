@@ -1,9 +1,0 @@
-# (a) uncontested, 32-slot epoch: the keeper starts, bids, settles, claims — 2026-12-04T15:22:27.678Z
-  epoch 1: pot $6.000000 Bvirt 6000 bids 83806115 quotePaid $5.999570 claimed $5.999570 slots 529427292..529427324; reserve rate 1000 -> 13967685; SOL/USD $64.441
-  StartEpoch+SubmitBid 5XE8yVRDNWfrZbPqLyWRk7B7ZioBAxQDHNFoVZ8xdHcRCo9ngi5xYqxgi1zkBQqWJ9sNuhtX5qHP5BGfSY3sVWNn | top-ups - | SettleEpoch 4i9QQbi8x9KhkZNvLi558wqtY3TXqv6EcTbWZy9PLAA42XSeM91CpdVawRRanVeitWWVQ2EMY2a6u7QDviQ4k5VJ | ClaimQuote 4cg6xYdje5M2s6YPcxB8HhirHvJ5VeAiHcDceKjmiiQChmPAkD4MFaF7Ux6Kwx7NsTh4FHZ1iFozKj4aJoF9oDDn
-  PASS a1 the keeper started the epoch and bid in ONE transaction, then settled and claimed: start 1 settle 1 claim 1
-  PASS a2 the bid is ~0.9 x the pot's value: bid 83806115 lamports = $5.4005 = 90.01% of the $6.0000 pot (Bvirt 6000)
-  PASS a3 the keeper won ~all of the pot and was paid exactly the on-chain formula: received $5.999570 = 99.99% of the pot
-  PASS a4 PnL ~ +10% of the pot: paid $5.4005 received $5.9996 -> PnL $0.5991 = 9.98% of the pot (before 0.003149 SOL = $0.2029 of fees + epoch rent)
-  PASS a5 the wSOL went to the dead sink: burn sink +83806115 lamports
-  PASS a6 the reserve re-calibrated to the cleared rate: rate 1000 -> 13967685 (next Bvirt ~ 90.01% of fair value)

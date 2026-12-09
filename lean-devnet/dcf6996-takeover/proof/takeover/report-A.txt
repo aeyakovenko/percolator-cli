@@ -1,9 +1,0 @@
-REPORT A @slot 530348599: market EGpgX9eCV4LL9zsmHWKE7oDsVyfQ2u4xT3YGA8dZzFt5 Active, mark $71116.787202 = +50.00% from the entry $47411.191468
-  victim (2x short prize)  3BmzEHHfKEJABbK6PQnEEp29JNFu51nMjc8ozN4GR7mM: short 12781 (43.6% of the prize position), eq $72.604420 vs MM $90.894366 — BELOW maintenance margin, unsettled PnL $-22.605141; capital + locked margin $95.209561
-  long prize               DUWkCqjLXi1bqu5b8armPKexydLNWDTPeY25zJS34Kqq: long 29284 (100.0% of the prize position), eq $1388.111531 vs MM $208.258400 — healthy, unsettled PnL $694.189209; capital + locked margin $693.922322
-  takeover portfolio       A9Nq2Vqb9Q4LF3XrYCSvWZWBVB7dYe7XocaGKAXuoxTA: short 1861 (6.3% of the prize position), eq $31.377517 vs MM $13.234835 — healthy, unsettled PnL $-4.447475; capital + locked margin $35.824992
-  AMM LP                   6cDpVRvBfHA3HSKHpMkaLqjQp1meBT4CM2ysSvfJN8Sa: short 14642 (50.0% of the prize position), eq $623.482717 vs MM $104.129200 — healthy, unsettled PnL $0.000195; capital + locked margin $623.482522
-  liquidation fees in the liquidator's token account: $9.199144 (both runs of this deployment share the key)
-  market: buffer $694.200000 (deposited $694.200000), cumBadDebtPaid 0, insurance $694.200000 + fronted $0.000000, oi 29284/29284, adl 1000000000/1000000000
-  conservation now: V=$14682.730710 SPL=$14682.730710 sum=$14682.730710 -> OK; during the drive: 1618 reads OK, 0 deviations (1618 iterations, 1611 feed+crank transactions sent)
-  the victim was below MM 5 time(s): cured after median 8 slots, max 8 slots (1.8 s); the mark moved at most 5 bps during one episode

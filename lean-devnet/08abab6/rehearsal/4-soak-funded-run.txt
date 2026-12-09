@@ -1,3 +1,0 @@
-SUMMARY BTC: 41 probes; open buy OK 41/41, open sell OK 41/41, mode-1 exit long OK 41/41, exit short OK 0/41; |lag| max 4.90 bps, median 1.04 bps; conf 1.86..4.30 bps; client model != simulation on 0 probe(s)
-SUMMARY ETH: 41 probes; open buy OK 41/41, open sell OK 41/41, mode-1 exit long OK 41/41, exit short OK 0/41; |lag| max 1.92 bps, median 0.00 bps; conf 2.94..4.09 bps; client model != simulation on 0 probe(s)
-REHEARSAL-RUN done -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a0dab2f19bf0263ab/lean-devnet/08abab6/rehearsal/soak-funded

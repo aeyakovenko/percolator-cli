@@ -1,9 +1,0 @@
-  OK   conservation (@slot 527704201 V=$500.192834 SPL=$500.192834 C=$331.728730 I=$168.276000 R=$0.023540 S=$0.000000 Rew=$0.164564)
-    round 1/6: fills ok, feed ages BTC 14 ETH 40 / 150 slots
-    round 2/6: fills ok, feed ages BTC 35 ETH 96 / 150 slots
-    round 3/6: fills ok, feed ages BTC 91 ETH 46 / 150 slots
-    round 4/6: fills ok, feed ages BTC 42 ETH 102 / 150 slots
-    round 5/6: fills ok, feed ages BTC 6 ETH 12 / 150 slots
-    round 6/6: fills ok, feed ages BTC 63 ETH 68 / 150 slots
-  OK   feed-only keepers running: 24 taker fills over 6 rounds all succeeded; the feeds were never older than 98 slots (maxFeedAge 150)
-PROBE live: 2 ok, 0 failed

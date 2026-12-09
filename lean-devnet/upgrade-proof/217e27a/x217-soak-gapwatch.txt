@@ -1,3 +1,0 @@
-gapwatch pyth BTC: n 554 |Hermes latest - on-chain AMM reference| bps: mean 0.92 p50 0.71 p90 1.88 p99 3.76 max 6.20; share of samples > 2 bps 8.1% > 4 bps 0.5% > 6 bps 0.2%; reference age s p50 19.0 p90 38.0 max 70.0
-gapwatch pyth ETH: n 554 |Hermes latest - on-chain AMM reference| bps: mean 0.93 p50 0.75 p90 1.94 p99 3.71 max 5.86; share of samples > 2 bps 8.8% > 4 bps 0.9% > 6 bps 0.0%; reference age s p50 17.0 p90 39.0 max 53.0
-E3E-PROBE gapwatch: 0 ok, 0 failed

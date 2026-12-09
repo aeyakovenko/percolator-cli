@@ -1,1 +1,0 @@
-14:43:52 [CHANGE] BTC ins=$84.138 status=Active mark=$59962.595 oi=3100/3100 | ETH ins=$84.138 status=Active mark=$1659.685 oi=100000/100000 | vaultPfl=$84.138 | userCross=$84.056799 | ammLp=$86.089732 | amm=INVALID feedAge=BTC:398/?,ETH:132/? | rewardPot=BTC:$0.14141,ETH:$1.104037 | ALERT=ammCtx: size 1584 != 1744

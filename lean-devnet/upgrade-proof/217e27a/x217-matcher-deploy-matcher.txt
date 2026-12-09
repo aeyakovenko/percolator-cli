@@ -1,4 +1,0 @@
-deploy oracle_amm_matcher CGuURzujwDTyeRm7CN99NuxZxdR5u1fJpXW8JRgvF9hw <- /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/oracle_amm_matcher.so (sha256 a1e48a5bdc92563d36bd7312f4adabe5620b3341a70a3f753299fb6924a4c2f3, 23608 B)
-$ ~/.local/agave-latest/bin/solana program deploy /home/ubuntu/build-tree/staging/217e27a-lsvm8abb4ca/oracle_amm_matcher.so --program-id CGuURzujwDTyeRm7CN99NuxZxdR5u1fJpXW8JRgvF9hw --upgrade-authority ~/.config/solana/id.json -k ~/.config/solana/id.json -u <devnet RPC> --use-rpc
-Program Id: CGuURzujwDTyeRm7CN99NuxZxdR5u1fJpXW8JRgvF9hw
-Signature: 5CSRRPgwbFibFJwa8Ahx2mTF4h42bFvNRZkTj9qcxggigLaQqU2a2Z8173hb8RhkBVg86NYwGBnqdTjefEq6BLKh

@@ -1,5 +1,0 @@
-  OK   BTC: Pyth account 166 s old (maxFeedAge 60 s) — taker buy (increasing for the LP at inventory -100) is rejected: 300 adapter.feedStale
-  OK   BTC: Pyth account 166 s old (maxFeedAge 60 s) — taker sell (REDUCING for the LP at inventory -100) is rejected: 300 adapter.feedStale
-  OK   ETH: Pyth account 166 s old (maxFeedAge 60 s) — taker buy (increasing for the LP at inventory 0) is rejected: 300 adapter.feedStale
-  OK   ETH: Pyth account 166 s old (maxFeedAge 60 s) — taker sell (increasing for the LP at inventory 0) is rejected: 300 adapter.feedStale
-E3E-PROBE pythstale: 4 ok, 0 failed

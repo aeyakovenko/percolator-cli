@@ -1,9 +1,0 @@
-=== upgrade-proof UNWIND stage "takerk" on HjErDHH8gau2Mn2DvNFQCAe4c2KkxtW7wwSE4spaLW3R ===
-    takerK: capital $4.662772 locked $0.360605 legs [long 100@m1 pnl 0]
-    AMM LP: capital $9.818750 locked $0.360605 legs [short 100@m1 pnl 0]
-  OK   pre-upgrade taker K closed its long against the AMM vault -> taker AND vault flat [7789 CU]
-  OK   takerK: withdrew ALL free capital $5.011356 to the owner's token account
-  OK   takerK: portfolio closed (CloseAccount, rent returned)
-  OK   after takerK close-out: conservation @slot 527620959 V=$637.443546 C=$600.144074 I=$35.070000 R=$1.095622 S=$0.000000 Rew=$1.133850 
-
-UNWIND takerk: 4 ok, 0 failed

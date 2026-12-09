@@ -1,2 +1,0 @@
-BTC: mode-1 close (limit $0.000001) 21 units, long prize portfolio vs the AMM at mark $46891.43: 5T76D32XY5W6rd8EHMRV9PzxdRfmBchdG3WaLWsTXMfgVzAwoWiURHrQTaubYuJ7XRA4Xr6ppJvcCCJPTqyGkoJH — AMM leg now flat
-ETH: mode-1 close (limit $0.000001) 677 units, long prize portfolio vs the AMM at mark $1465.01: 5tC2VJYD4MbpZq99Z1z4WvyHtghDVzc1NF2ynuMjsnfkgeQjByj82vP2MMPdkoHK7pe3nmcsEsc9QuuJvs79x4D9 — AMM leg now flat

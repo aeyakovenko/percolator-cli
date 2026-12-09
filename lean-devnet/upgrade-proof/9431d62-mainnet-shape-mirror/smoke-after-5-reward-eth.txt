@@ -1,6 +1,0 @@
-[reward-bid] LIVE cfg=BtYgfJpmfJNoV6KUbAgVowgfNmdwVrUfsuJ2ZXkiD1iT bidder=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
-[reward-bid] our epoch #1 (HhhyVVwiMFCwXRxrdpFyCE7bKXxngiaLGL2mNBYLBhan) ended at slot 527703847 (now 527708896), unsettled, totalBids=0.011253 wSOL -> SettleEpoch
-[reward-bid] settled epoch #1: m3sasMaTAwkUCKhPhJiULPjkEavAPAhyBzNXMgoS5h117CUz6KrDqyUNjAWsJbZFJb9TBNyXb7WR45Vjrw5yAbP
-[reward-bid] DONE: claimed $3.021100 USDC (receipt E7zxwMvEgXtFYRMgHXpZxJ7dAigrLjbQNFbP482hjR5z closed, rent refunded) — buy-and-burn complete: 9LdMcduBqQX3Sf9q1P3VRFer5wGCWUeS9cqZx5PbWYqxvUYd79zB9pH7sjM94S7Qhb8RyNp5xfg3RCqRNKYyqTx
-[reward-bid] journal cleared: epoch #1 complete (claimed)
-[reward-bid] epoch cycle complete for this run.

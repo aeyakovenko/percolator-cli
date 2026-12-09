@@ -1,9 +1,0 @@
-=== upgrade-proof UNWIND stage "lp" on 5g14jyWTTJF6SVKUtvAinZvHNTvmKDRmLmgbcWvHysF7 ===
-    AMM LP: capital $10.233254 locked $0.000000 legs []
-  OK   AMM LP unbound from its matcher ctx (SetPortfolioMatcher null)
-  OK   AMM LP portfolio: withdrew ALL free capital $10.233254 to the owner's token account
-  OK   AMM LP portfolio: portfolio closed (CloseAccount, rent returned)
-    AMM LP got back $10.233254 of $10 deposited
-  OK   after AMM LP withdraw: conservation @slot 527382545 V=$32.123375 C=$0.000000 I=$31.070000 R=$0.000005 S=$0.006076 Rew=$1.047294 
-
-UNWIND lp: 4 ok, 0 failed

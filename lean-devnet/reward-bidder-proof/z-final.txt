@@ -1,4 +1,0 @@
-  PASS z1 no unclaimed keeper receipt is left on chain: 0 live receipt(s) of the bidder
-  keeper stats file: {"since":"2026-12-04T15:22:28.491Z","epochsStarted":4,"epochsSettled":6,"bids":5,"bidAtoms":"313709037","claims":5,"usdPaid":20.203506268941723,"usdReceived":22.139795000000003,"feeLamports":125000,"rentLamports":6458880,"txFailed":0,"txExpired":0}
-
-29/29 checks pass

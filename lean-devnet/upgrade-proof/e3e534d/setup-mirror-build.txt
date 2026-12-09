@@ -1,7 +1,0 @@
-mirror ready: <mirror>/manifest.json (core = 3faf5b3)
-3
-deploy percolator <- /home/ubuntu/build-tree/staging/9431d62/percolator.so (sha256 61760d52a284e087…, 91872 B)
-Program Id: BBkSDLAhGNcCBcWG4i8cJriHbeUonLsF4cJheppS1dMa
-deploy oracle_amm_matcher <- /home/ubuntu/build-tree/staging/b8cca72/oracle_amm_matcher.so (sha256 79726732fc255636…, 24392 B)
-Program Id: AAArKq4vH1iYZ3gCym688Ag2pZ1tmhg6dzpKaE4GhNEB
-mirror ready: <mirror>/manifest.json

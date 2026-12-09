@@ -1,5 +1,0 @@
-[reward-bid] LIVE cfg=BtYgfJpmfJNoV6KUbAgVowgfNmdwVrUfsuJ2ZXkiD1iT bidder=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
-[reward-bid] accrued=$4.129826 rollover=$0.000000 -> Q=$4.129826 | reserveRateE6=1000000 Bvirt=4129826 | SOL=$72.08 activeEpoch=false (lastEpochId=0)
-[reward-bid] optimal bid b*=0.011253 SOL -> claim $3.0211 | burn $0.8111 | net(after epoch rent) $2.0947
-[reward-bid] started epoch HhhyVVwiMFCwXRxrdpFyCE7bKXxngiaLGL2mNBYLBhan: 4evofNhcm1BCgDiCEdkv3kBFFniP5sRbBNZaVMuJnkmhP4zRpMFzko6aaTtYnW7wXTEHCYkQi8VAcFUArZWvFt4B
-[reward-bid] our epoch #1: Q=$4.129826 Bvirt=4129826 -> bid 0.011253 wSOL, expect claim $3.0211 burn $0.8111 (32 slots left)

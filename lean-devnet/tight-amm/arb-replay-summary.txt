@@ -1,4 +1,0 @@
-arb-3bps-arb.log fills 8 missed 2 notional 595.43 LP markout(decision) -1.7923 = -30.1 bps
-arb-4bps-arb.log fills 7 missed 2 notional 478.76 LP markout(decision) -1.3098 = -27.4 bps
-arb-6bps-arb.log fills 6 missed 1 notional 478.76 LP markout(decision) -1.3001 = -27.2 bps
-arb-8bps-arb.log fills 7 missed 1 notional 700.94 LP markout(decision) -2.5180 = -35.9 bps
