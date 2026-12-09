@@ -1,0 +1,48 @@
+== oracle_adapter E8W6MHuj2oeDPBtebwRNawEzBWrFjESDTwfLhpqt3qBC -> efb6525 (23848 B, sha256 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18)
+code space now: 22240 B
+extend by 10240 B (needed 1608)
+Extended Program Id E8W6MHuj2oeDPBtebwRNawEzBWrFjESDTwfLhpqt3qBC by 10240 bytes
+Buffer: 4DfakmzePgYMsWb4UPtfjkab41wjNG7FxciD73EN73Vk
+buffer 4DfakmzePgYMsWb4UPtfjkab41wjNG7FxciD73EN73Vk: first 23848 B sha256 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18 (local ELF 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18)
+Program Id: E8W6MHuj2oeDPBtebwRNawEzBWrFjESDTwfLhpqt3qBC
+Signature: 5gMGKN8LdvrwSWBkvuZyDHUFYG2kdX1dKbvZgdaXYLPmAFdXj9LMbPHDRWTihdoV6TxptrptRuPgDuzPEgZnCVQT
+on chain now: first 23848 B sha256 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531331649
+Data Length: 23848 (0x5d28) bytes
+== reward_module 9EZuXjMiEzUpAA4bkE3N5bNKbtTNMFXy7ZybALBgSttj -> efb6525 (27112 B, sha256 c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89)
+code space now: 26096 B
+extend by 10240 B (needed 1016)
+Extended Program Id 9EZuXjMiEzUpAA4bkE3N5bNKbtTNMFXy7ZybALBgSttj by 10240 bytes
+Buffer: HF1nDsHtbmJHpsn4YNs89YbgZgjB6d8mGKrzgcuq18Zd
+buffer HF1nDsHtbmJHpsn4YNs89YbgZgjB6d8mGKrzgcuq18Zd: first 27112 B sha256 c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89 (local ELF c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89)
+Program Id: 9EZuXjMiEzUpAA4bkE3N5bNKbtTNMFXy7ZybALBgSttj
+Signature: 3dmho39VbtozeW8Tt8q5ZB4GRMJWZCLWpgrN2phK2rHEgaSw8HJahGBsmdQ4jQ4fuFtw69XeprSvmBvwTAV99FMC
+on chain now: first 27112 B sha256 c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531331697
+Data Length: 27112 (0x69e8) bytes
+== oracle_amm_matcher G5wQBWCdEN91FCZaWV8ipjmamnfgH8hhpwK3ZSXmvN2u -> efb6525 (30200 B, sha256 a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2)
+code space now: 29504 B
+extend by 10240 B (needed 696)
+Extended Program Id G5wQBWCdEN91FCZaWV8ipjmamnfgH8hhpwK3ZSXmvN2u by 10240 bytes
+Buffer: 634pVoSTf9b4JJiVSfioaRCGFwVCiJWQPJzLg9LoDUgS
+buffer 634pVoSTf9b4JJiVSfioaRCGFwVCiJWQPJzLg9LoDUgS: first 30200 B sha256 a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2 (local ELF a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2)
+Program Id: G5wQBWCdEN91FCZaWV8ipjmamnfgH8hhpwK3ZSXmvN2u
+Signature: 3i7PSJ2L6ASvCkzBs9XZfxo9Ekb6BbS9agzQgG4zr7r4qTEnBB49WiKQ5TEx8rsxmFyGQge78GALHyrhGYiLbYFV
+on chain now: first 30200 B sha256 a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531331735
+Data Length: 30200 (0x75f8) bytes
+== percolator_vault 7p3YP4qWvqYhycqvzm2YFpreboRwQk5u9ojk5wKD2tD9 -> efb6525 (38280 B, sha256 d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2)
+code space now: 37480 B
+extend by 10240 B (needed 800)
+Extended Program Id 7p3YP4qWvqYhycqvzm2YFpreboRwQk5u9ojk5wKD2tD9 by 10240 bytes
+Buffer: 9RMhitn9Be5bYA8XMLckri3JsMgLwrypQWp5NAEif37d
+buffer 9RMhitn9Be5bYA8XMLckri3JsMgLwrypQWp5NAEif37d: first 38280 B sha256 d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2 (local ELF d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2)
+Program Id: 7p3YP4qWvqYhycqvzm2YFpreboRwQk5u9ojk5wKD2tD9
+Signature: 5HhZnhx1LRjne3gyU5zAsi461AaKZLBj5d7RE7qxPVuBSumKt6SxVpHUrHUZJWG413A19E4PdGbaN6uiy5ncvuTx
+on chain now: first 38280 B sha256 d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531331769
+Data Length: 38280 (0x9588) bytes

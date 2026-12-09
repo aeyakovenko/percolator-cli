@@ -51,14 +51,14 @@
     },
     "oracle_adapter": {
       "id": "E8W6MHuj2oeDPBtebwRNawEzBWrFjESDTwfLhpqt3qBC",
-      "sha256": "7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf",
-      "len": 22240,
+      "sha256": "61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18",
+      "len": 23848,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "reward_module": {
       "id": "9EZuXjMiEzUpAA4bkE3N5bNKbtTNMFXy7ZybALBgSttj",
-      "sha256": "a97a8d6716261026131b7a86ccd99ec4a970b7ab8bbb148f0f9612f544cce9a6",
-      "len": 26096,
+      "sha256": "c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89",
+      "len": 27112,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {
@@ -69,21 +69,21 @@
     },
     "oracle_amm_matcher": {
       "id": "G5wQBWCdEN91FCZaWV8ipjmamnfgH8hhpwK3ZSXmvN2u",
-      "sha256": "5c501caef9abbefd5b49c814d9b11f4bf018b5ceddf2463601afc9bead4436a5",
-      "len": 29504,
+      "sha256": "a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2",
+      "len": 30200,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "percolator_vault": {
       "id": "7p3YP4qWvqYhycqvzm2YFpreboRwQk5u9ojk5wKD2tD9",
-      "sha256": "47c9049b841610534cd3aa4792c261c4b29d6200922bbf072b522a3e4cfba4a7",
-      "len": 37480,
+      "sha256": "d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2",
+      "len": 38280,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     }
   },
   "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
   "upgradeAuthorityNote": "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address.",
   "abi": "v2",
-  "commit": "f09ce3f",
+  "commit": "efb6525",
   "round": 9,
   "cluster": "devnet",
   "network": "devnet (f09ce3f)",
@@ -451,5 +451,17 @@
     }
   },
   "verifiedAt": "2026-12-09T21:49:39.089Z",
-  "conservation": "@slot 531323613 V=$220.000000 SPL=$220.000000 C=$139.924081 I=$40.000000 R=$0.000001 Rew=$0.075918 B=$40.000000"
+  "conservation": "@slot 531323613 V=$220.000000 SPL=$220.000000 C=$139.924081 I=$40.000000 R=$0.000001 Rew=$0.075918 B=$40.000000",
+  "upgradedInPlace": {
+    "from": "f09ce3f",
+    "to": "efb6525",
+    "programs": [
+      "oracle_adapter",
+      "reward_module",
+      "oracle_amm_matcher",
+      "percolator_vault"
+    ],
+    "log": "lean-devnet/efb6525/logs/01-fresh-deployment-upgrade-f09ce3f-to-efb6525.txt",
+    "note": "deployed with the f09ce3f ELFs, then upgraded in place (keepers running); the hashes were verified on chain by scripts/lean-r9-devnet.sh upgrade"
+  }
 }
