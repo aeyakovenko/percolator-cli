@@ -15,7 +15,7 @@ import fs from "fs";
 import crypto from "crypto";
 import { PublicKey } from "@solana/web3.js";
 import {
-  maskSecrets, accountKind, parseDex, parseMarket, parsePortfolio, parseAdapterConfig, parseRewardCfg, parseInsPool, parseModuleInsReceipt,
+  maskSecrets, accountKind, parseDex, parseMarket, parsePortfolio, parseAdapterConfig, parseRewardCfg, parseOracleAmmCtx, parseInsPool, parseModuleInsReceipt,
   insPoolSeedsOf, V2_CODE_BY_REV, V2_PROGRAMS, SIDE, STATUS, MAGIC_INS_POOL, MAGIC_INS_RECEIPT, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE,
   legMarginBy, legEffQtyBy, liquidationHitsAdlMin, V2_REV_CAPS, type V2Program, type V2Rev, type Market,
 } from "../src/lean/index.js";
@@ -26,8 +26,9 @@ const mani = readManifest(MANI);
 const conn = makeConn(process.env.MAINNET_RPC_URL ?? `https://mainnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`);
 const say = (l: string) => console.log(maskSecrets(l));
 const IDS: Record<V2Program, string> = { percolator: mani.percolator, oracle_adapter: mani.oracleAdapter, reward_module: mani.rewardModule, insurance_module: mani.insuranceModule, oracle_amm_matcher: mani.oracleAmmMatcher };
-/** the candidate revision (default 55c7815: 42efdfa / b81cc58 + the same-side liquidation guard + the InitReward rules) */
-const CAND = (process.env.X42_CANDIDATE ?? "55c7815") as V2Rev;
+/** the candidate revision (default c1edaff: 42efdfa / b81cc58 + the same-side liquidation guard + the InitReward rules
+ *  of 55c7815 + the c1edaff OracleAmm matcher) */
+const CAND = (process.env.X42_CANDIDATE ?? "c1edaff") as V2Rev;
 const NEW = V2_CODE_BY_REV[CAND], GUARD = V2_REV_CAPS[CAND].liqSameSideGuard;
 const sideOf = (m: Market, side: number) => side === SIDE.LONG ? { oi: m.oiLong, raw: m.rawBasisLong, adl: m.adlLong } : { oi: m.oiShort, raw: m.rawBasisShort, adl: m.adlShort };
 const label = (k: string): string => {
@@ -40,7 +41,7 @@ const label = (k: string): string => {
 (async () => {
   if ((await conn.getGenesisHash()) !== "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d") throw new Error("not mainnet-beta");
   const slot = await conn.getSlot("confirmed");
-  say(`mainnet (READ-ONLY) @slot ${slot}, manifest ${MANI} (round ${mani.round}, commit ${mani.commit}); candidate ${CAND} ("42efdfa" below = the exact-ceil arithmetic that 42efdfa, b81cc58 and 55c7815 share)`);
+  say(`mainnet (READ-ONLY) @slot ${slot}, manifest ${MANI} (round ${mani.round}, commit ${mani.commit}); candidate ${CAND} ("42efdfa" below = the exact-ceil arithmetic that 42efdfa, b81cc58, 55c7815 and c1edaff share)`);
   const out: any = { readAt: new Date().toISOString(), slot, cluster: "mainnet-beta", readOnly: true, manifest: MANI, candidate: CAND, programs: {}, accounts: {}, markets: {}, portfolios: {}, adapters: {}, rewardCfgs: {}, insPools: {}, insReceipts: {}, problems: [] as string[] };
   const problem = (s: string) => { out.problems.push(s); say(`  PROBLEM ${s}`); };
 
@@ -125,6 +126,17 @@ const label = (k: string): string => {
     out.adapters[k] = { label: label(k), size: a.data.length, feedType: c.feedType, flags: c.flags, hybrid: c.hybridAfterHours, ewmaAlphaBps: c.ewmaAlphaBps.toString(), market: c.market.toBase58(), cranksUnder42efdfa: ok };
     say(`  ADAPTER ${k} (${label(k)}): ${a.data.length} B, feedType ${c.feedType}, flags 0b${c.flags.toString(2)}, hybrid ${c.hybridAfterHours}, ewmaAlpha ${c.ewmaAlphaBps}, market ${c.market.toBase58()} -> 42efdfa crank ${ok ? "accepts it (312 B, not hybrid)" : "REFUSES it (hybrid needs 328 B)"}`);
     if (!ok) problem(`adapter cfg ${k} is hybrid at ${a.data.length} B: every 42efdfa crank fails InvalidAccountData`);
+  }
+
+  // ---- OracleAmm ctxs: the c1edaff matcher changes (a) what a slot does BEFORE its first authenticated fill
+  // (lastQuoteSlot == 0) and (b) the inventory-skew rebate of a REDUCING fill while the market is ADL-reduced
+  out.ammCtxs = {};
+  for (const a of owned.oracle_amm_matcher) {
+    if (accountKind(a.data) !== "oracleAmmCtx") continue;
+    const c = parseOracleAmmCtx(a.data), k = a.pubkey.toBase58();
+    const slots = c.slots.filter((x) => x.marketId !== 0n || x.maxInvQty !== 0n).map((x) => ({ marketId: x.marketId.toString(), maxInvQty: x.maxInvQty.toString(), maxFillQty: x.maxFillQty.toString(), lastQuoteSlot: x.lastQuoteSlot.toString(), lastFeedPrice: x.lastFeedPrice.toString(), volEwmaBps: x.volEwmaBps.toString(), hadAFill: x.lastQuoteSlot !== 0n }));
+    out.ammCtxs[k] = { label: label(k), size: a.data.length, lpPfl: c.lpPfl?.toBase58() ?? null, paused: (c as any).paused ?? null, baseSpreadBps: c.baseSpreadBps.toString(), reduceSpreadBps: c.reduceSpreadBps.toString(), maxSkewBps: c.maxSkewBps.toString(), ewmaDecaySlots: c.ewmaDecaySlots.toString(), slots };
+    say(`  AMM CTX ${k} (${label(k)}): LP ${c.lpPfl?.toBase58() ?? "unpinned"}, base ${c.baseSpreadBps} / reduce ${c.reduceSpreadBps} / maxSkew ${c.maxSkewBps} bps, ewmaDecaySlots ${c.ewmaDecaySlots}; ${slots.map((x) => `market ${x.marketId}: lastQuoteSlot ${x.lastQuoteSlot}${x.hadAFill ? "" : " (NO FILL YET: the c1edaff first-fill rule applies)"} lastFeedPrice ${x.lastFeedPrice} vol ${x.volEwmaBps}`).join("; ")}`);
   }
 
   // ---- reward cfgs

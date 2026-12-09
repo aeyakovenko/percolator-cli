@@ -581,9 +581,18 @@ export const V2_PROGRAMS: readonly V2Program[] = ["percolator", "oracle_adapter"
  *    reward_module, InitReward ONLY: the target mint must have no freeze authority in EITHER burn mode (42efdfa:
  *      burnMode 0 only), and Token-2022 mints with the Pausable (26) or PermissionedBurn (28) extension are refused next
  *      to 6 / 12 / 14. Initialized reward cfgs are never re-checked: StartEpoch / SubmitBid / SettleEpoch / ClaimQuote
- *      are unchanged. */
-export type V2Rev = "06b4f17" | "08abab6" | "8dc1bbe" | "42efdfa" | "55c7815";
-export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815"];
+ *      are unchanged.
+ *
+ *  c1edaff vs 55c7815 (= e95f56f = 84f5c80, which only add proofs and move the lean-svm pin to b37b7af: same five ELFs)
+ *  — ONE of the five deployed ELFs changes, oracle_amm_matcher (EwmaOracle changes too; we do not deploy it). No ctx
+ *  layout, opcode or error change. The matcher's rule changes (OracleAmmMatcher.lean):
+ *    - ammAdlNoSkew: a REDUCING fill on a market with an ADL haircut (the core passes isRamping bit 2) gets NO
+ *      inventory-skew rebate (skew = 0; the taker pays the full reduceSpread). Without ADL: unchanged.
+ *    - before a slot's FIRST authenticated fill (lastQuoteSlot == 0): InitOracleAmm seeds lastFeedPrice from the
+ *      market's mark; a quote that is not an authenticated fill takes no vol jump from it and only re-syncs
+ *      lastFeedPrice. A slot that has had a fill is quoted exactly as before. */
+export type V2Rev = "06b4f17" | "08abab6" | "8dc1bbe" | "42efdfa" | "55c7815" | "c1edaff";
+export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff"];
 export const V2_REV_LATEST: V2Rev = "08abab6";
 /** 08abab6: built from the tarball of 08abab6 with the lean-svm revision its lakefile.toml / lake-manifest.json pin
  *  (0bf0352), scripts/build-and-test.sh as shipped. Upstream deleted Percolator/Verify/MainnetFacts.lean at this commit;
@@ -632,6 +641,14 @@ export const V2_CODE_BY_REV: Readonly<Record<V2Rev, Readonly<Record<V2Program, {
     insurance_module: { len: 16_264, sha256: "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667" },
     oracle_amm_matcher: { len: 25_752, sha256: "f0c785d27c8a18936d78c70b46f6acc90d49224d470035cc08e03ba0aef8ca18" },
   },
+  // built from the tarball of c1edaff with its pinned lean-svm b37b7af (/home/ubuntu/build-tree/c1edaff/b37b7af)
+  "c1edaff": {
+    percolator: { len: 86_944, sha256: "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650" },
+    oracle_adapter: { len: 22_224, sha256: "2b94c0adf61de778e4ed596f401df5a9d114329bdf39da2dac293a87ae32d5a0" },
+    reward_module: { len: 24_040, sha256: "f30c0f6695b210072bee05fcb94ff51664050398f6318da6f2df913c403e9608" },
+    insurance_module: { len: 16_264, sha256: "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667" },
+    oracle_amm_matcher: { len: 25_912, sha256: "f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f" },
+  },
 };
 /** The ELFs of the LATEST revision (what scripts/lean-v2-deploy.ts deploys). */
 export const V2_CODE = V2_CODE_BY_REV[V2_REV_LATEST];
@@ -671,20 +688,25 @@ export const V2_REV_CAPS: Readonly<Record<V2Rev, {
   /** core: a mode-0 liquidation that takes the whole remaining OI while its own side keeps other legs winds the market
    *  down instead of zeroing both sides' OI (55c7815) */
   liqSameSideGuard: boolean;
+  /** oracle_amm_matcher: no inventory-skew rebate on a REDUCING fill while the market has an ADL haircut, and the
+   *  first-fill rules of a fresh slot (c1edaff) */
+  ammAdlNoSkew: boolean;
 }>> = {
-  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false },
-  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false },
-  "8dc1bbe": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false },
-  "42efdfa": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: false },
-  "55c7815": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true },
+  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false },
+  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false },
+  "8dc1bbe": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false },
+  "42efdfa": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: false, ammAdlNoSkew: false },
+  "55c7815": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: false },
+  "c1edaff": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: true },
 };
 /** The v2 revision a manifest's deployment runs: `commit` "08abab6" / "8dc1bbe" -> itself; every earlier v2 commit ->
  *  "06b4f17" (the predecessors share its rules). Throws on an r4 manifest. After an in-place program upgrade the
  *  manifest's `commit` must be rewritten — or use v2RevOfCode on the deployed program. */
 export function manifestV2Rev(m: { abi?: unknown; commit?: unknown } | null | undefined): V2Rev {
   if (manifestAbi(m) !== "v2") throw new Error("manifestV2Rev: not a v2 manifest");
+  if (m?.commit === "e95f56f" || m?.commit === "84f5c80") return "55c7815";   // proofs only / lean-svm b37b7af: the same five deployed ELFs (84f5c80 built)
   if (m?.commit === "b81cc58") return "42efdfa";   // upstream's next head: Program.lean deleted, proofs only — the same eleven ELFs
-  return m?.commit === "08abab6" || m?.commit === "8dc1bbe" || m?.commit === "42efdfa" || m?.commit === "55c7815" ? m.commit : "06b4f17";
+  return m?.commit === "08abab6" || m?.commit === "8dc1bbe" || m?.commit === "42efdfa" || m?.commit === "55c7815" || m?.commit === "c1edaff" ? m.commit : "06b4f17";
 }
 /** The revision whose `program` ELF has this sha256 (of exactly `len` code bytes), or null. Several revisions share an
  *  ELF (reward_module: all three; percolator / oracle_adapter / oracle_amm_matcher: 08abab6 == 8dc1bbe): the EARLIEST one

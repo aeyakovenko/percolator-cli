@@ -390,5 +390,54 @@
   "sha256": "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650",
   "codeSpaceAfter": 86944,
   "slot": 531176721
+ },
+ {
+  "program": "oracle_amm_matcher",
+  "id": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX",
+  "to": "c1edaff",
+  "codeSpaceBefore": 25752,
+  "at": "2026-12-09T12:34:32.244Z",
+  "extend": [
+   "Extended Program Id 12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX by 10240 bytes"
+  ],
+  "deploy": [
+   "Program Id: 12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX",
+   "Signature: 589y8SPsdBy6z4EUffDyqWa7urqE3MeZF6EDwAttwj14EyuePHs4o6waVFh6DTurh9BLwVJMb4nysDgQcqskwEV4"
+  ],
+  "sha256": "f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f",
+  "codeSpaceAfter": 25912,
+  "slot": 531184995
+ },
+ {
+  "program": "oracle_adapter",
+  "id": "6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc",
+  "to": "c1edaff",
+  "codeSpaceBefore": 22224,
+  "at": "2026-12-09T12:34:47.900Z",
+  "skipped": true
+ },
+ {
+  "program": "reward_module",
+  "id": "B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+  "to": "c1edaff",
+  "codeSpaceBefore": 24040,
+  "at": "2026-12-09T12:34:47.929Z",
+  "skipped": true
+ },
+ {
+  "program": "insurance_module",
+  "id": "3wnuRbdsJWnGzTtrm1KDoaHBHfEDoQyUonppEzi9NQVo",
+  "to": "c1edaff",
+  "codeSpaceBefore": 16264,
+  "at": "2026-12-09T12:34:47.961Z",
+  "skipped": true
+ },
+ {
+  "program": "percolator",
+  "id": "9kDsKCn9NSE3EFnd5sfTWHpU5jQ9qxHwZdb2mpVPBpU8",
+  "to": "c1edaff",
+  "codeSpaceBefore": 86944,
+  "at": "2026-12-09T12:34:47.988Z",
+  "skipped": true
  }
 ]

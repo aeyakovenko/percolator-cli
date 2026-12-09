@@ -1,0 +1,79 @@
+12:38:33.683 PHASE A:-8;B:0 from BTC +0.00% ETH +0.00% slot 531185973
+12:38:34.162 BTC +0.00% ETH +0.00% slot 531185975 | cross [BTC 48276 pnl $0.000000, ETH 2285191 pnl $0.000000] capital $137.139740 + locked $140.997584 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 960 ok / 0 bad
+12:38:43.533 BTC -0.47% ETH +0.00% slot 531186013 | cross [BTC 48276 pnl $-4.676155, ETH 2285191 pnl $0.000000] capital $130.970334 + locked $140.839394 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 980 ok / 0 bad
+12:38:52.909 BTC -0.84% ETH +0.00% slot 531186053 | cross [BTC 48276 pnl $-1.163847, ETH 2285191 pnl $0.000000] capital $119.135295 + locked $140.535931 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1000 ok / 0 bad
+12:39:02.233 BTC -1.27% ETH +0.00% slot 531186092 | cross [BTC 48276 pnl $-3.477946, ETH 2285191 pnl $0.000000] capital $111.430308 + locked $140.338367 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1020 ok / 0 bad
+12:39:11.599 BTC -1.69% ETH +0.00% slot 531186131 | cross [BTC 48276 pnl $-4.618977, ETH 2285191 pnl $0.000000] capital $103.075108 + locked $140.124132 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1040 ok / 0 bad
+12:39:20.929 BTC -2.12% ETH +0.00% slot 531186169 | cross [BTC 48276 pnl $-0.459387, ETH 2285191 pnl $0.000000] capital $89.143593 + locked $139.766913 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1060 ok / 0 bad
+12:39:30.270 BTC -2.56% ETH +0.00% slot 531186208 | cross [BTC 48276 pnl $-3.432672, ETH 2285191 pnl $0.000000] capital $81.986899 + locked $139.583408 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1080 ok / 0 bad
+12:39:39.647 BTC -2.99% ETH +0.00% slot 531186247 | cross [BTC 48276 pnl $-3.417255, ETH 2285191 pnl $0.000000] capital $71.961381 + locked $139.326344 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1100 ok / 0 bad
+12:39:49.008 BTC -3.45% ETH +0.00% slot 531186285 | cross [BTC 48276 pnl $-1.133176, ETH 2285191 pnl $0.000000] capital $59.327068 + locked $139.002387 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1120 ok / 0 bad
+12:39:58.317 BTC -3.80% ETH +0.00% slot 531186325 | cross [BTC 48276 pnl $-2.258770, ETH 2285191 pnl $0.000000] capital $52.486118 + locked $138.826978 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1140 ok / 0 bad
+12:40:07.837 BTC -4.25% ETH +0.00% slot 531186365 | cross [BTC 48276 pnl $0.000000, ETH 2285191 pnl $0.000000] capital $39.962525 + locked $138.505860 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1160 ok / 0 bad
+12:40:17.280 BTC -4.73% ETH +0.00% slot 531186404 | cross [BTC 48276 pnl $-1.565571, ETH 2285191 pnl $0.000000] capital $30.561924 + locked $138.264819 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1180 ok / 0 bad
+12:40:26.703 BTC -5.11% ETH +0.00% slot 531186443 | cross [BTC 48276 pnl $-2.228029, ETH 2285191 pnl $0.000000] capital $22.505457 + locked $138.058243 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1200 ok / 0 bad
+12:40:36.062 BTC -5.46% ETH +0.00% slot 531186483 | cross [BTC 48276 pnl $0.000000, ETH 2285191 pnl $0.000000] capital $12.314448 + locked $137.796935 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1220 ok / 0 bad
+12:40:45.498 BTC -5.90% ETH +0.00% slot 531186523 | cross [BTC 48276 pnl $-2.209387, ETH 2285191 pnl $0.000000] capital $4.325387 + locked $137.592088 | takeover [0, 0] $50.647513 | LP [48802, 2285191] $3876.470103 | buffers $693.035631 / $693.420000 | conservation 1240 ok / 0 bad
+12:40:48.380 BTC -6.01% ETH +0.00% slot 531186536: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $54.716198 vs MM $55.127039; unsettled $-0.441105
+12:40:48.380 BTC -6.01% ETH +0.00% slot 531186536: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $54.716198 vs MM $55.127039
+12:40:52.179 BTC -6.20% ETH +0.00% slot 531186553: CROSS BTC leg 48276 -> 26300 (capital $16.411502 + locked $112.330919)
+12:40:52.179 BTC -6.20% ETH +0.00% slot 531186553: TAKEOVER portfolio BTC leg 0 -> 21976 (equity $50.647513)
+12:40:52.179 BTC -6.20% ETH +0.00% slot 531186553: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $45.799067 vs MM $29.972318; unsettled $-0.599747
+12:40:52.179 BTC -6.20% ETH +0.00% slot 531186553: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $45.799067 vs MM $29.972318
+12:40:54.539 BTC -6.29% ETH +0.00% slot 531186563: TAKEOVER portfolio BTC leg 21976 -> 11326 (equity $48.805398)
+12:40:54.539 BTC -6.29% ETH +0.00% slot 531186563: AMM LP BTC leg 48802 -> 38035 (LP equity $4024.494028)
+12:40:54.539 BTC -6.29% ETH +0.00% slot 531186563: BTC insFronted $0.000000 -> $1.798285
+12:40:55.020 BTC -6.31% ETH +0.00% slot 531186564 | cross [BTC 26300 pnl $-2.037878, ETH 2285191 pnl $0.000000] capital $16.411502 + locked $112.330919 | takeover [11326, 0] $48.805398 | LP [38035, 2285191] $4024.494028 | buffers $693.035631 / $693.420000 | conservation 1260 ok / 0 bad
+12:40:58.320 BTC -6.48% ETH +0.00% slot 531186579: BTC insFronted $1.798285 -> $0.000000
+12:40:59.261 BTC -6.53% ETH +0.00% slot 531186583: TAKEOVER portfolio BTC leg 11326 -> 676 (equity $47.178637)
+12:40:59.261 BTC -6.53% ETH +0.00% slot 531186583: AMM LP BTC leg 38035 -> 27269 (LP equity $4029.112031)
+12:40:59.261 BTC -6.53% ETH +0.00% slot 531186583: BTC insFronted $0.000000 -> $0.956365
+12:41:03.036 BTC -6.69% ETH +0.00% slot 531186599: BTC insFronted $0.956365 -> $0.000000
+12:41:04.451 BTC -6.69% ETH +0.00% slot 531186604: TAKEOVER portfolio BTC leg 676 -> 0 (equity $47.105002)
+12:41:04.451 BTC -6.69% ETH +0.00% slot 531186604: AMM LP BTC leg 27269 -> 26585 (LP equity $4031.215704)
+12:41:04.451 BTC -6.69% ETH +0.00% slot 531186604: BTC insFronted $0.000000 -> $0.596877
+12:41:04.452 BTC -6.69% ETH +0.00% slot 531186604 | cross [BTC 26300 pnl $-0.596934, ETH 2285191 pnl $0.000000] capital $10.344381 + locked $112.175352 | takeover [0, 0] $47.105002 | LP [26585, 2285191] $4031.215704 | buffers $693.035631 / $693.420000 | conservation 1280 ok / 0 bad
+12:41:08.237 BTC -6.87% ETH +0.00% slot 531186620: BTC insFronted $0.596877 -> $0.000000
+12:41:13.885 BTC -7.11% ETH +0.00% slot 531186644 | cross [BTC 26300 pnl $-1.188208, ETH 2285191 pnl $0.000000] capital $5.698475 + locked $112.056226 | takeover [0, 0] $47.105002 | LP [26585, 2285191] $4031.215704 | buffers $693.035631 / $693.420000 | conservation 1300 ok / 0 bad
+12:41:21.473 BTC -7.48% ETH +0.00% slot 531186676: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $29.481921 vs MM $29.564390; unsettled $-1.183464
+12:41:21.473 BTC -7.48% ETH +0.00% slot 531186676: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $29.481921 vs MM $29.564390
+12:41:23.343 BTC -7.54% ETH +0.00% slot 531186684 | cross [BTC 26300 pnl $-2.011148, ETH 2285191 pnl $0.000000] capital $1.071409 + locked $111.937583 | takeover [0, 0] $47.105002 | LP [26585, 2285191] $4031.215704 | buffers $693.035631 / $693.420000 | conservation 1320 ok / 0 bad
+12:41:23.809 BTC -7.57% ETH +0.00% slot 531186687: CROSS BTC leg 26300 -> 5548 (capital $17.408364 + locked $88.573997)
+12:41:23.809 BTC -7.57% ETH +0.00% slot 531186687: TAKEOVER portfolio BTC leg 0 -> 20752 (equity $47.105002)
+12:41:23.809 BTC -7.57% ETH +0.00% slot 531186687: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $23.638754 vs MM $6.230390; unsettled $0.000000
+12:41:23.809 BTC -7.57% ETH +0.00% slot 531186687: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $23.638754 vs MM $6.230390
+12:41:26.635 BTC -7.71% ETH +0.00% slot 531186699: TAKEOVER portfolio BTC leg 20752 -> 10102 (equity $45.373115)
+12:41:26.636 BTC -7.71% ETH +0.00% slot 531186699: AMM LP BTC leg 26585 -> 15819 (LP equity $4044.600776)
+12:41:26.636 BTC -7.71% ETH +0.00% slot 531186699: BTC insFronted $0.000000 -> $0.373578
+12:41:30.398 BTC -7.87% ETH +0.00% slot 531186713: BTC insFronted $0.373578 -> $0.000000
+12:41:31.808 BTC -7.91% ETH +0.00% slot 531186720: TAKEOVER portfolio BTC leg 10102 -> 0 (equity $44.060734)
+12:41:31.809 BTC -7.91% ETH +0.00% slot 531186720: AMM LP BTC leg 15819 -> 5607 (LP equity $4046.385610)
+12:41:31.809 BTC -7.91% ETH +0.00% slot 531186720: BTC insFronted $0.000000 -> $0.173896
+12:41:32.756 BTC -7.96% ETH +0.00% slot 531186724 | cross [BTC 5548 pnl $-0.372629, ETH 2285191 pnl $0.000000] capital $16.753032 + locked $88.557194 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4046.385610 | buffers $693.035631 / $693.420000 | conservation 1340 ok / 0 bad
+12:41:34.166 PHASE A:-8;B:0 done at BTC -8.00% ETH +0.00% slot 531186729 after 181 s
+12:41:34.194 PHASE hold:50 from BTC -8.00% ETH +0.00% slot 531186729
+12:41:37.214 BTC -8.00% ETH +0.00% slot 531186743: BTC insFronted $0.173896 -> $0.000000
+12:42:22.553 BTC -8.00% ETH +0.00% slot 531186933 | cross [BTC 5548 pnl $0.000000, ETH 2285191 pnl $0.000000] capital $16.278164 + locked $88.545018 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4046.698698 | buffers $693.035631 / $693.420000 | conservation 1360 ok / 0 bad
+12:42:25.567 PHASE hold:50 done at BTC -8.00% ETH +0.00% slot 531186945 after 51 s
+12:42:25.591 PHASE A:0;B:0 from BTC -8.00% ETH +0.00% slot 531186945
+12:42:34.085 BTC -7.68% ETH +0.00% slot 531186982 | cross [BTC 5548 pnl $0.248739, ETH 2285191 pnl $0.000000] capital $16.883406 + locked $88.560537 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4046.077936 | buffers $693.035631 / $693.420000 | conservation 1380 ok / 0 bad
+12:42:43.542 BTC -7.27% ETH +0.00% slot 531187021 | cross [BTC 5548 pnl $0.174918, ETH 2285191 pnl $0.000000] capital $18.025371 + locked $88.589818 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4044.906688 | buffers $693.035631 / $693.420000 | conservation 1400 ok / 0 bad
+12:42:53.020 BTC -6.92% ETH +0.00% slot 531187061 | cross [BTC 5548 pnl $0.125424, ETH 2285191 pnl $0.000000] capital $19.001485 + locked $88.614847 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4043.905543 | buffers $693.035631 / $693.420000 | conservation 1420 ok / 0 bad
+12:43:02.450 BTC -6.50% ETH +0.00% slot 531187103 | cross [BTC 5548 pnl $0.125990, ETH 2285191 pnl $0.000000] capital $20.104290 + locked $88.643124 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4042.774459 | buffers $693.035631 / $693.420000 | conservation 1440 ok / 0 bad
+12:43:11.882 BTC -6.12% ETH +0.00% slot 531187141 | cross [BTC 5548 pnl $0.303489, ETH 2285191 pnl $0.000000] capital $20.916155 + locked $88.663941 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4041.941775 | buffers $693.035631 / $693.420000 | conservation 1460 ok / 0 bad
+12:43:21.323 BTC -5.65% ETH +0.00% slot 531187181 | cross [BTC 5548 pnl $0.050866, ETH 2285191 pnl $0.000000] capital $22.399186 + locked $88.701967 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4040.420715 | buffers $693.035631 / $693.420000 | conservation 1480 ok / 0 bad
+12:43:30.767 BTC -5.18% ETH +0.00% slot 531187221 | cross [BTC 5548 pnl $0.255468, ETH 2285191 pnl $0.000000] capital $23.442621 + locked $88.728722 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4039.350523 | buffers $693.035631 / $693.420000 | conservation 1500 ok / 0 bad
+12:43:40.157 BTC -4.70% ETH +0.00% slot 531187260 | cross [BTC 5548 pnl $0.436327, ETH 2285191 pnl $0.000000] capital $24.515433 + locked $88.756230 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4038.250201 | buffers $693.035631 / $693.420000 | conservation 1520 ok / 0 bad
+12:43:49.529 BTC -4.28% ETH +0.00% slot 531187299 | cross [BTC 5548 pnl $1.081483, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4036.784307 | buffers $693.035631 / $693.420000 | conservation 1540 ok / 0 bad
+12:43:58.969 BTC -3.80% ETH +0.00% slot 531187339 | cross [BTC 5548 pnl $2.374890, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4035.698814 | buffers $693.035631 / $693.420000 | conservation 1560 ok / 0 bad
+12:44:09.644 BTC -3.47% ETH +0.00% slot 531187383 | cross [BTC 5548 pnl $3.258057, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4034.790819 | buffers $693.035631 / $693.420000 | conservation 1580 ok / 0 bad
+12:44:19.064 BTC -2.98% ETH +0.00% slot 531187423 | cross [BTC 5548 pnl $4.562370, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4033.252864 | buffers $693.035631 / $693.420000 | conservation 1600 ok / 0 bad
+12:44:28.484 BTC -2.50% ETH +0.00% slot 531187463 | cross [BTC 5548 pnl $5.873220, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4032.073747 | buffers $693.035631 / $693.420000 | conservation 1620 ok / 0 bad
+12:44:37.889 BTC -2.07% ETH +0.00% slot 531187501 | cross [BTC 5548 pnl $7.032217, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4031.021180 | buffers $693.035631 / $693.420000 | conservation 1640 ok / 0 bad
+12:44:47.370 BTC -1.69% ETH +0.00% slot 531187541 | cross [BTC 5548 pnl $8.063782, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4029.911438 | buffers $693.035631 / $693.420000 | conservation 1660 ok / 0 bad
+12:44:56.781 BTC -1.21% ETH +0.00% slot 531187581 | cross [BTC 5548 pnl $9.338907, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4028.929938 | buffers $693.035631 / $693.420000 | conservation 1680 ok / 0 bad
+12:45:06.219 BTC -0.72% ETH +0.00% slot 531187621 | cross [BTC 5548 pnl $10.673694, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4027.250380 | buffers $693.035631 / $693.420000 | conservation 1700 ok / 0 bad
+12:45:15.642 BTC -0.27% ETH +0.00% slot 531187661 | cross [BTC 5548 pnl $11.880720, ETH 2285191 pnl $0.000000] capital $25.015992 + locked $88.769065 | takeover [0, 0] $44.060734 | LP [5607, 2285191] $4026.178486 | buffers $693.035631 / $693.420000 | conservation 1720 ok / 0 bad
+12:45:21.752 PHASE A:0;B:0 done at BTC +0.00% ETH +0.00% slot 531187688 after 176 s
+12:45:21.781 PHASE hold:15 from BTC +0.00% ETH +0.00% slot 531187688
+12:45:36.915 PHASE hold:15 done at BTC +0.00% ETH +0.00% slot 531187749 after 15 s

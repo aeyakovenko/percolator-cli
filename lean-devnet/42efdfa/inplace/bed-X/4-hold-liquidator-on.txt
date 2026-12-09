@@ -1,0 +1,3 @@
+12:23:55.128 PHASE hold:80 from BTC -6.50% ETH +0.00% slot 531182296
+12:24:40.465 BTC -6.50% ETH +0.00% slot 531182488 | cross [BTC 67774 pnl $-214.093088, ETH 2285191 pnl $0.000000] capital $174.080256 + locked $164.687103 | takeover [0, 0] $45.000000 | LP [68514, 2285191] $3819.150012 | buffers $693.035631 / $693.420000 | conservation 320 ok / 0 bad
+12:25:16.747 PHASE hold:80 done at BTC -6.50% ETH +0.00% slot 531182637 after 82 s

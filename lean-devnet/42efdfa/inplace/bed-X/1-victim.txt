@@ -1,0 +1,1 @@
+12:21:22.097 victim 5o2ZwZ8QEWeTfrXs81oXdZ2Mus9igWzQ3edz46x8x7Rp: $2.000000 deposited, long 740 BTC against the AMM (~$35.963163 notional), capital $0.953237 + locked $1.000000: bankrupt after a BTC fall of ~5.43 %

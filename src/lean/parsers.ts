@@ -448,6 +448,9 @@ export interface OracleAmmQuoteInput {
    *  isRamping = 2: a REDUCING fill in mode 4 (netted) is refused (600) — only a mode-1 close may reduce the AMM.
    *  INCREASING fills are NOT refused under ADL any more (1ec11db..d5d3ee7 sent 3 and refused them). Ignored on r4. */
   adlActive?: boolean;
+  /** the matcher is c1edaff or later (V2_REV_CAPS.ammAdlNoSkew): with `adlActive` a REDUCING fill gets no
+   *  inventory-skew rebate (skew 0). Absent = the 08abab6 .. 55c7815 rule (the rebate also under ADL). */
+  adlNoSkew?: boolean;
   /** v2 @ 1ec11db: the LP portfolio's Dex (Portfolio.dex). When given and different from ctx.dex the quote fails 127. */
   lpDex?: PublicKey;
   /** v2 @ 08abab6: the address of the LP portfolio the quote is made for. When given: a ctx with a pinned lpPfl quotes
@@ -625,7 +628,7 @@ export function oracleAmmQuote(
   }
 
   const rawSkew = mulDiv(ammInv, ctx.maxSkewBps, slot.maxInvQty);
-  const skewBps = min(rawSkew, ctx.maxSkewBps);
+  const skewAll = min(rawSkew, ctx.maxSkewBps), skewBps = skewAll;
   const up = (ref: bigint, bps: bigint) => ref + mulDiv(ref, bps, BPS_DEN);
   const down = (ref: bigint, bps: bigint) => { const d = mulDiv(ref, bps, BPS_DEN); return ref > d ? ref - d : 1n; };
   const rawFill = min(q.maxQty, slot.maxFillQty);
@@ -638,6 +641,7 @@ export function oracleAmmQuote(
       throw new OracleAmmQuoteError(600, q.mode === TRADE_MODE.NETTED ? "reducing fill in mode 4 while an ADL haircut is active (1ec11db: close with mode 1)" : "reducing fill must be mode 1 or 4 (1ec11db)");
     if (fillQty <= 0n) throw new OracleAmmQuoteError(103, "empty reducing fill");
     const red = ctx.reduceSpreadBps;
+    const skewBps = q.adlNoSkew && q.adlActive ? 0n : skewAll;   // c1edaff C-3: no raw-inflated rebate under ADL
     if (isBuy) {
       const raw = skewBps >= red ? down(refBuy, skewBps - red) : up(refBuy, red - skewBps);
       if (unbanded) execPrice = raw;

@@ -1,0 +1,52 @@
+{
+  "abi": "v2",
+  "commit": "8dc1bbe",
+  "round": 7,
+  "cluster": "devnet",
+  "network": "devnet (v2 8dc1bbe smoke)",
+  "percolator": "9kDsKCn9NSE3EFnd5sfTWHpU5jQ9qxHwZdb2mpVPBpU8",
+  "dex": "3LJ9Kj8zYviotTQzePqC26B7XX43h59bgs1XSmCNiZ8g",
+  "usdc": "9JRHnzK6LyH22b7RqpnBuE5yfcRuFoGDkYuMChE2mmJZ",
+  "oracleAdapter": "6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc",
+  "oracleAmmMatcher": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX",
+  "markets": {
+    "BTC": {
+      "market": "6RHrs1nfy9mXaM6YWqmWdM3XEJGnkjP9aUqx9vNYKXxV",
+      "adapterCfg": "BipAB7Di9TYkRi4HXR98uUKGqxZnr57R8dyjDviPnKQ2",
+      "feed": "E5v2NDRA9z1PQ6HCk4vmQnoGmazjux3VqeXcju7crqJE",
+      "initPrice": "49413878499",
+      "amm": {
+        "ctx": "7kNqJnbV6FveM68aHEkEC2J4UQVHocUsud5t8dLEPMFy",
+        "lpPortfolio": "G9gXfMaMyLBH2YWK7jhTopekNSoYM1iuyJHDve8xC5MP",
+        "matcherProgram": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX"
+      }
+    },
+    "ETH": {
+      "market": "GUAKxcidkyK2Tmww6M1FYGKyMzYJaN6JD8kFX5ot5VWU",
+      "adapterCfg": "Ce1ccXv4jfJezQZd4etBSfuQZjAmJ3BC5ZHaJLfi125F",
+      "feed": "97jav87VEAZe4HsbpSVNBuTBdemk1PczfsmuL2imt6ar",
+      "initPrice": "1464442724",
+      "amm": {
+        "ctx": "7kNqJnbV6FveM68aHEkEC2J4UQVHocUsud5t8dLEPMFy",
+        "lpPortfolio": "G9gXfMaMyLBH2YWK7jhTopekNSoYM1iuyJHDve8xC5MP",
+        "matcherProgram": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX"
+      }
+    }
+  },
+  "prizes": {
+    "layout": "cross-amm",
+    "userCross": "BUn8Vc2fNL9HeczTmsBYKLaoq7P5ebvi2HZ8UtZXVR4w",
+    "ammLp": "G9gXfMaMyLBH2YWK7jhTopekNSoYM1iuyJHDve8xC5MP",
+    "cross": {
+      "portfolio": "BUn8Vc2fNL9HeczTmsBYKLaoq7P5ebvi2HZ8UtZXVR4w",
+      "lpPortfolio": "G9gXfMaMyLBH2YWK7jhTopekNSoYM1iuyJHDve8xC5MP",
+      "ctx": "7kNqJnbV6FveM68aHEkEC2J4UQVHocUsud5t8dLEPMFy"
+    }
+  },
+  "liquidator": {
+    "owner": "Gk9A9cC9KUjbPS3uS8B3BfELfjhMtnGrvLegE72qpNTA",
+    "portfolios": {
+      "shared": "HH1EuppiSFPfVH4GQwh4q2dei1e92TXUtvJL1A1XhAfE"
+    }
+  }
+}

@@ -14,7 +14,7 @@ import {
 } from "../../src/lean/index.js";
 
 test("revision table: 42efdfa has five NEW ELFs; the default revision and every older pin stay as they are", () => {
-  assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815"]);
+  assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff"]);
   assert.equal(V2_REV_LATEST, "08abab6"); assert.equal(V2_CODE, V2_CODE_BY_REV["08abab6"]);
   // /home/ubuntu/build-tree/42efdfa/f9d2737 (b81cc58 builds the same five)
   assert.deepEqual(V2_CODE_BY_REV["42efdfa"], {
@@ -39,9 +39,15 @@ test("55c7815 = 42efdfa with a new percolator and reward_module; the same-side g
   assert.deepEqual(V2_CODE_BY_REV["55c7815"].reward_module, { len: 24_040, sha256: "f30c0f6695b210072bee05fcb94ff51664050398f6318da6f2df913c403e9608" });
   for (const p of ["oracle_adapter", "insurance_module", "oracle_amm_matcher"] as const) assert.deepEqual(V2_CODE_BY_REV["55c7815"][p], V2_CODE_BY_REV["42efdfa"][p], p);
   assert.equal(v2RevOfCode("percolator", V2_CODE_BY_REV["55c7815"].percolator.sha256), "55c7815"); assert.equal(v2RevOfCode("oracle_adapter", V2_CODE_BY_REV["55c7815"].oracle_adapter.sha256), "42efdfa");
-  assert.equal(manifestV2Rev({ abi: "v2", commit: "55c7815" }), "55c7815");
+  assert.equal(manifestV2Rev({ abi: "v2", commit: "55c7815" }), "55c7815"); assert.equal(manifestV2Rev({ abi: "v2", commit: "84f5c80" }), "55c7815");
   const { liqSameSideGuard: g, ...rest } = V2_REV_CAPS["55c7815"], { liqSameSideGuard: g0, ...rest0 } = V2_REV_CAPS["42efdfa"];
   assert.deepEqual(rest, rest0); assert.deepEqual([g, g0], [true, false]);
+  // c1edaff = 55c7815 with a new oracle_amm_matcher only
+  for (const p of ["percolator", "oracle_adapter", "reward_module", "insurance_module"] as const) assert.deepEqual(V2_CODE_BY_REV["c1edaff"][p], V2_CODE_BY_REV["55c7815"][p], p);
+  assert.deepEqual(V2_CODE_BY_REV["c1edaff"].oracle_amm_matcher, { len: 25_912, sha256: "f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f" });
+  const { ammAdlNoSkew: s1, ...c1 } = V2_REV_CAPS["c1edaff"], { ammAdlNoSkew: s0, ...c0 } = V2_REV_CAPS["55c7815"];
+  assert.deepEqual(c1, c0); assert.deepEqual([s1, s0], [true, false]);
+  assert.equal(manifestV2Rev({ abi: "v2", commit: "c1edaff" }), "c1edaff"); assert.equal(v2RevOfCode("oracle_amm_matcher", V2_CODE_BY_REV["c1edaff"].oracle_amm_matcher.sha256), "c1edaff"); assert.equal(v2RevOfCode("percolator", V2_CODE_BY_REV["c1edaff"].percolator.sha256), "55c7815");
   // lean-devnet/42efdfa issue scenario g3: short side oi 1 / raw 1000 after a 1000 : 1 ADL; a 1-raw short goes bankrupt
   const m = { oiLong: 1n, oiShort: 1n, rawBasisLong: 1n, rawBasisShort: 1000n };
   assert.equal(liquidationHitsAdlMin(m, "short", 1n), false);         // 42efdfa: no wind-down -> both sides' OI go to 0
@@ -165,7 +171,7 @@ test("liquidator simulation: margins and the effective quantity follow the core'
   assert.equal(legEffQty(a, u), legEffQty(b, u));
   const x1 = { ...u }, x2 = { ...u }, mk = (x: LegState): PflState => ({ key: "P", owner: "O", dex: "D", capital: 1_000_000_000n, totalLockedMm: 0n, totalMm: 0n, totalIm: 0n, legs: [x] });
   simSyncLegMargins(a, mk(x1), x1, 11n); simSyncLegMargins(b, mk(x2), x2, 11n);
-  assert.deepEqual([x1.cachedMm, x1.cachedIm], [x2.cachedMm, x2.cachedIm]); assert.equal(x1.cachedMm, 84_280_222n);   // the live cross BTC leg at this mark (proof/mainnet-readonly.json)
+  assert.deepEqual([x1.cachedMm, x1.cachedIm], [x2.cachedMm, x2.cachedIm]); assert.equal(x1.cachedMm, 84_280_222n);   // the live cross BTC leg at mark 48,538,030,065 (mainnet read of slot 479,379,259)
 });
 
 test("insurance module: the 42efdfa receipt carries the exact deposit slot @80; an older receipt reads 0 there", () => {

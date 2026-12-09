@@ -1,0 +1,115 @@
+{
+ "tag": "W",
+ "legs": {
+  "BTC": {
+   "p0": "48598869920",
+   "feed": "BcmWVmKy8PNVf5ADcopZb8Awj2Nrxm1nhkh15gaNaAMQ",
+   "market": "vKZg63E3Z4aSWwt49MWNmX8k8GS4HCENwusK65e9WyZ",
+   "adapterCfg": "CE65VHvd7AswTzRvcKWRf5TExgzYghmnZ1U9fTvfEnYB",
+   "funded": true
+  },
+  "ETH": {
+   "p0": "1441343084",
+   "feed": "83ie88hKs9mzmqd52Mp3hiUX8DSkhDbCkvEGkJ6urXBL",
+   "market": "7Q7aXpqgWyWLWsTNCZb9evEgHbYbhxvLJiPtXA681rAN",
+   "adapterCfg": "4ipQ5HfZppujbDGXzjvarGAZik4nYTD8fwMFz3dihvSL",
+   "funded": true
+  }
+ },
+ "signatures": {
+  "BTC.feed.create": "4QX5rKHWar74U3gn37S15bawhDgh4AtmpJayrcVkqGKUQuocKqhZoSFvedRNL41Ke8Dh5J3ZBYrNTxGx3yQVQpWc",
+  "BTC.market.create": "3zBZJ9Not8CWg7Kzn7XCSkH6ykFirBCJFte7mAMxCyjMQ5JsA2PHhqcSQuAaYkKz8wPuUt4bHTgvBdGWpTD9BMRq",
+  "BTC.insurance+buffer": "5fmA87Y5Jgmy1p1rzZcpEqJtFJAz7QME4nDXX33ikBKZjEso4V7dzKkMkrEMfA89UuBr4kSrTcANuPPxKk7YDi5C",
+  "ETH.feed.create": "2s24qs1FrL129HuChZivUb9Hi3P9DAYBwNp6rk8UStp6HR715whZtBp6K9dZyygswhRaYeUT6weot89TU2G1rdmy",
+  "ETH.market.create": "4JygYKMudDuU3ExLLpRbjKLxPDNtNVxrFRrVsoNnGETDkJN4juWM6XsqsjNxrXQxe2rx1QKNYNC65aMVqC4F2hHg",
+  "ETH.insurance+buffer": "4uLqZAfxFocBgyiAJJCPZAdbYjiRAgfsMuXHzhTR8QX668sTBo4vd1mfoteMUykLdsp6JJvEFDENLaJQV4gstees",
+  "pfl.ammLp": "4FvLXx16BA9ivJaMdpQJiR8m3DEHrAZccZT1e2EEpPX7WmdwBnPKn3orJrwYHtAZvbDfgx3XHxqwrVfWGYYUYhAo",
+  "amm.ctx": "5nhoZHCAGA4Q5nmBqCeyb4PuWmCEYfduXY5Wk6ZC3yK5eMSwHswMzuHatJh1GHBX7thrruHXsd7yF2E4r9jtReU9",
+  "pfl.userCross": "66qhVFUcLzkySTgfyRenwUiQViXmnqNAhH32aSqJekLgMdExeDdArnj4P3P7Msg58fbe6UjEtdfk8j3Cc6C4dHwP",
+  "crank.0.BTC": "4wG4XAm9f1yX63PQVc3jRYHG2T8HZnGMaRK3mucDLRSqooncjmxs671PiMnLCgzhq9dvKHXYvbzHcrPR42wA5a43",
+  "BTC.open-cross.0": "5KNv9hf5WN5THF69vsqYTie2M5Uoj8N3d1rK6CxddYg7pLhVCUWFu1gneeAmEBW2kEAyncwb1MktxUZ5NLgmrAfc",
+  "crank.0.ETH": "5ZqToi7aBiRASdiLovFH6AY9qJD4P4M1hvAR36QfRzjp3WrdUCYFtraKJKsCdGujDAeSRtyUey6iaTCy6F9Le8cY",
+  "ETH.open-cross.0": "4jFtsrCKQZcohbea3jfov93xvnsaBfvCn9TpfFHpSsW3ovaxt1UEo9tJcjRuJc6jRTQfD3vrJKGkQgW6Dg6C7BKD",
+  "crank.1.BTC": "2JLTucy99xktSn23ftB7rUXS835snC2QAtN1WqKwD7SjQRh8sYCVREYAs7aZn9cuUwWu2epTSmPgHEdYWyq4ZXhJ",
+  "BTC.open-cross.10650": "Bto7KJSLA88hqVxgNiQEPe2G2NXksVnwe65aSPMpnkFqHAz1SFs1CBkMqhdLpC6sY2FpDjShxj2HPx1PP55YfMP",
+  "crank.1.ETH": "4mp5gXcbBwWjtmdxi22nfFHSMW121ijMdMoa1zTri1jo6bEf5Wwk3QyvZyiLLujB5vQPiH7TPRnvT1GpdMn1MqvE",
+  "ETH.open-cross.359101": "3ezx3XWTLCAs1GLipcnH5HUhWxpJdiedcYoQkfwBCTwtMdt9Dg4UQ7FgKCPoFXD63gXS5muehXDHDb2wuHBMNXqm",
+  "crank.2.BTC": "64fV3h3J2eATt4NSpH5PeXjf45hKUvuaKXCDb9WjrdLTsqXcpeXiobSsViuJrNUQdomGNBKiDy47xiizBngbw6KH",
+  "BTC.open-cross.21300": "2XN72fEN5myeF3qbh6LzER9LQBkrtuCWFeCQZ4FAJfFjpxxhR5kw5FyHkFpoamtmajk7PLQ9kwYSLnkewQQUAoL9",
+  "crank.2.ETH": "4YjNpinKjU9Ab2v5HHTzZ5gEAEpqGhXk7jMFvXufCZ7CyrgsqD4tjeJYk1wRwNGKwU1kpFNc7qgXVkEc81MqUZZH",
+  "ETH.open-cross.718202": "3m5vxdDGuD1n7epgfsoT4yn4pjSZpZSnbxrQzWZ7UcJ9NtCji7VXd4rEMTjaQHpHGPEFPiAXQZ5MyktLYj96MGeU",
+  "crank.3.BTC": "THKF2ptrgHfgeWbYyKBNac68z3DCRDmEKo6d89ijsFyBGhPdYJ8fLZhwCZ5tWguFy8Ayh6YdJmz8YR7HMohTj8z",
+  "BTC.open-cross.31950": "5Pyjjm7mthyw52Axi8QGPBoABdk2MnoMP154VG5WfVshczmCzpNv7XRoMEzEi6bbHwVMrXmQuGpaqe2tUTn7xNm9",
+  "crank.3.ETH": "29EtAhbisvVWAQBPtmjDcV1vNX9iRBRb7SuSKoSKUhgAULjYJY67CqAD5NjPi2MNHxzrk1eCJUyHwSmqbNMo5JiS",
+  "ETH.open-cross.1077303": "3fUjxY2LvA85K8rzVSBiG5NfVPEw4ZUfVVcMxhsd7bwbMe5SJtDe3hDhgHejrchn6cUFy7Ft5UJXfRcS4XGsYdWL",
+  "crank.4.BTC": "5kNYb6BsKYpYUjJVtwGVSgXTrrmcFaucT5zBbWGNpX4Le3SwarJMUiGtdG8RWeLKrm2P8Ez33B5mYBZVcMErmnU5",
+  "BTC.open-cross.42600": "5fGT7aGYitjNfzwZMLpLWuvDsGH6XGS9xvq6pYSvwAvjzqYTtF3NLEo4tzU7XGvMfMXCKaDU1Y4G8echRU4NC3K6",
+  "crank.4.ETH": "28bfcTEFfU3P6NxyEk7uLy1H91ctz1K4rRdMSax5ywMR79waQ8eU5F83Hqy9AhXT9E4pS3Yf7PfCiYzJG9SANWXq",
+  "ETH.open-cross.1436404": "3zbPuF6fNNBdXvFeyxub7X4bE7WcKJTeV4Hko6vU16Hkq6tjLo8iA8VhBAt6ejDPsraNPvcWVfb9EZ1aSYa4TAxo",
+  "crank.5.BTC": "5G8CFk1vxiqs32pkaB5SpzJUDn9DHDuBqtQ6bXsAde4FTTQijRKoH6PDpBAwtwvmkWtcGmXa2pdpSnJZ7JSYdXdv",
+  "BTC.open-cross.53250": "46qJbBcQAU47MhkC7Gp6g8cUCBDaLzNB4Udws2KrWfYzXKMDfWKWRf7oJagJWPur3tcqyb1P5HkKEYAYTXqGfikX",
+  "crank.5.ETH": "3FJeuy8kEqXCLqP5ntoqvJdxDoXPRJfwpRcPwDxCn44AKywfEXkdUJbN8xiwgGN9w9mMaJPCFhgGaaXgQwjN2JJK",
+  "ETH.open-cross.1795505": "5q3Avo44JE41TvWUgKCgBX3aEKewuXQfbSEVHDEVjRyK86xAfDgzcNgXXw7dJCZVDvx7Cq5CnmPJ6Gqsr6hFf1a1",
+  "crank.6.BTC": "48MqgxrQZjimACFsn9vwPoXBAdKW9UAaGPAQ5F8FaCt39pVbzr3fzG8ESXTiKmp3piU6ZvrRwuJYchJ4k1bjyQHD",
+  "BTC.open-cross.63900": "4gswWCcVXCjtVPpVrLpvYWBh8W6YiMkKSqLeiZWBRHmuFN1oYFpJCdfqXdj8mpd7wK7s4qFfkXmCMjpfQ9RXfzy2",
+  "crank.6.ETH": "pjXqXoMBFGJNNQm7SYK8Ce9Ef57xejy3bihj3qPUmYyq9gwMGVWuJx35PuSoNN34NoLHEnTuUAXgo7jjFZnMhTG",
+  "ETH.open-cross.2154606": "SNfim8f4Xts5WE2oRjSKXZx9RpJVEn1YuJexupBC145YBffwFvseJDGtVTsX7jGucYh3xV6DwLhCmhb5XaG729L",
+  "pfl.takeover": "4Z3aJthikMSofGWSb3yp2j23JSb1YAGbbra3W68yhAc5Li2p1wRDcW5kznVW2G8swRtqCkEQoDvh21aEvydCfH1p",
+  "pfl.victim": "5g7thCGBpkZyLegRXx5L16CFV9Qs2N4DqTor3Bwd8X9ieYt9hyaNRHUCfwRw6t2vGEqPioC6tBWxAW6exvE1F3jr",
+  "victim.crank": "64oQjAtEc7Rb2WUBqFQXxzBnYpN3VwpQ2KSgs9gAAhKeHHVP3pe3nBZ4fsmuK6FNL7dJ5XStMPEPwnDKGaXtUQJJ",
+  "victim.open": "3DE6JrTsdYAMK2t25y6Y2RYp3W4NnVNDwTkNe7kEnUYB4gEwr8tnEzJ7XiYU3yAwaQZFhNHvwZk6EBkc5hLCZxts",
+  "BTC.withdraw-buffer": "5Nv9oRRuXztUNsKeWBbMKEETAYvstkUNpkVTcpdRq81G2D759UYHE4nRw3jxngkUCHin89HQ25ppvfZPf8ptyTi5",
+  "probe.crank": "CTG4D4N8Car6YtjMo55H6BrFmSsaDwZr3PyNsCZNKPPU3B1LVuRTmqDJMpzgjRXSN3pnbKijPp3JVKcbwWzXwxa"
+ },
+ "ammLp": "3NEpNn8kq6vVXa1Bi9G8YiBZmCP8AKxtZSuExJ9dpW1F",
+ "ctx": "Dpk56ZqXN8AuEB8GfY4yxAzGpMZi2NBZMZMFHW1tQJHm",
+ "caps": {
+  "BTC": {
+   "maxInvQty": "74551",
+   "maxFillQty": "10650"
+  },
+  "ETH": {
+   "maxInvQty": "2513710",
+   "maxFillQty": "359101"
+  }
+ },
+ "userCross": "7DKzokYReF9MpU5wX2zqt8ZoMEMsQ8wzPyht1x28dVNU",
+ "opened": {
+  "BTC": {
+   "side": "long",
+   "qty": "67774",
+   "notional": "3293739810"
+  },
+  "ETH": {
+   "side": "short",
+   "qty": "2285191",
+   "notional": "3293744244"
+  }
+ },
+ "takeover": "2zKaTDTJFZzZgpQ8eNVDmajS2mRhtnPnRzW6yc4Skkxe",
+ "sizing": {
+  "crossCollateral": "346.710000",
+  "crossEquityAfterOpening": "338.767359",
+  "notional": "6587.484054",
+  "leverage": "19.44x",
+  "lpCapital": "3813.810000",
+  "liquidatableBothBps": "265",
+  "bankruptBothBps": "515",
+  "takeover": "45.000000"
+ },
+ "victim": "6u6gnJjeumhcB2yKsszvM3PzT4R1jfarEhAp11vurmeC",
+ "victimOpened": {
+  "qty": "740"
+ },
+ "drive": {
+  "iterations": 307,
+  "conservationOk": 307,
+  "conservationBad": 0,
+  "sent": 306,
+  "events": [
+   "BTC -5.43% ETH +0.00% slot 531180775: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $77.624147 vs MM $77.873506; unsettled $-178.799605",
+   "BTC -5.43% ETH +0.00% slot 531180775: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $77.624147 vs MM $77.873506",
+   "PHASE A:-6.5;B:0 done at BTC -6.50% ETH +0.00% slot 531180877 after 145 s"
+  ]
+ }
+}

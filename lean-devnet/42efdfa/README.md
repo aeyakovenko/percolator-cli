@@ -1,8 +1,13 @@
-# percolator-lean 42efdfa → b81cc58 → 55c7815 — Typed-DSL core + #42 / #45 / #46: build, ABI diff, client port, in-place-upgrade rehearsal (devnet, 2026-12-09)
+# percolator-lean 42efdfa → b81cc58 → 55c7815 (= e95f56f = 84f5c80) → c1edaff — Typed-DSL core + #42 / #45 / #46: build, ABI diff, client port, in-place-upgrade rehearsal (devnet, 2026-12-09)
 
 Upstream moved three times while this was being done. `42efdfa` (the Typed-DSL core merge) and `b81cc58` (Program.lean
 deleted, proofs only) compile the **same eleven ELFs**; `55c7815` changes two of the five deployed programs again
-(`percolator`, `reward_module`). **The candidate assessed here is 55c7815**; everything was run on 42efdfa first and
+(`percolator`, `reward_module`). Two later commits change no program source: `e95f56f` (proof files only, not
+rebuilt) and `84f5c80`, upstream's head when this was finished, which also moves the lean-svm pin `f9d2737` →
+`b37b7af` — built here: **the five deployed ELFs of 84f5c80 are byte-identical to 55c7815's**. Then `c1edaff` changed `OracleAmmMatcher.lean` (and `EwmaOracle.lean`, which we do not deploy): ONE more
+of the five ELFs moves. **The candidate is c1edaff = the 55c7815 core / adapter / reward / insurance ELFs + the c1edaff
+matcher** (section 7 has what the matcher change means and its devnet run; sections 1–6 were written for 55c7815 and
+hold unchanged for the four other programs); everything was run on 42efdfa first and
 the parts 55c7815 touches were run again. Nothing in this directory was sent to mainnet; the one mainnet item is a
 read of accounts (`proof/mainnet-readonly.json`).
 
@@ -14,21 +19,31 @@ read of accounts (`proof/mainnet-readonly.json`).
 | in-place upgrade of the live round 7 | **compatible; no live account is stranded, mis-read or frozen.** Rehearsed twice on a devnet mirror of the round-7 layout with the production keepers and liquidator running: 8dc1bbe → 42efdfa → back to 8dc1bbe → 42efdfa, then 8dc1bbe → 55c7815. |
 | does anything behave differently for the live accounts | **no, today**: every side of every live market has `oi == rawBasis` (never ADL-reduced), and on such a side all the new arithmetic equals the old. Read from mainnet: the stored margins of the cross, the LP and the canary are what both formulas compute. What changes is what happens AFTER a future bankruptcy (see "What changes for the live markets"). |
 | #42 / #45 / #46 | reproduced with real transactions on the live core; on 42efdfa the three states are **unreachable** (the liquidation that would create them winds the market down instead). A dust variant of #46 survives 42efdfa / b81cc58 and is closed by **55c7815** — reproduced on all three. |
-| client | ported next to 08abab6 / 8dc1bbe as `V2Rev` `"42efdfa"` and `"55c7815"`; `V2_REV_LATEST` stays `"08abab6"`. `test:unit` 358 pass, `typecheck` clean. |
-| recommendation | **upgrade the five live programs in place to 55c7815** (see "Recommended mainnet action"); do not deploy 42efdfa / b81cc58. Needs the owner's go: it is a program change on live markets. |
+| client | ported next to 08abab6 / 8dc1bbe as `V2Rev` `"42efdfa"`, `"55c7815"` and `"c1edaff"`; `V2_REV_LATEST` stays `"08abab6"`. `test:unit` 358 pass, `typecheck` clean. |
+| recommendation | **upgrade the five live programs in place to c1edaff** (see "Recommended mainnet action"); do not deploy 42efdfa / b81cc58. Needs the owner's go: it is a program change on live markets. |
 
 ## 1. Build
 
 `/home/ubuntu/build-tree/<commit>/f9d2737/`: the GitHub tarball of the commit, built with the lean-svm revision its
 `lakefile.toml` pins (`f9d2737…`, the same pin at all three commits), `scripts/build-and-test.sh` as shipped, no source
-modified. All three: exit 0, the 17 LiteSVM suites pass, `cargo test` 66 passed.
+modified. All three: exit 0, the 17 LiteSVM suites pass, `cargo test` 66 passed (the first 55c7815 run was killed
+from outside during step 1 and was simply started again; `build-percolator.log` is the complete second run).
+`/home/ubuntu/build-tree/84f5c80/b37b7af/` and `/home/ubuntu/build-tree/c1edaff/b37b7af/`: the same for 84f5c80 and
+c1edaff with THEIR pin (lean-svm `b37b7af`): exit 0, 17 suites, `cargo test` 66 / 67 passed. 84f5c80's five deployed
+ELFs equal 55c7815's; c1edaff's equal them except the matcher. (`quick/` in both trees is an earlier ELF-only pass —
+same lake targets and `lean-svm build … --certify` lines, no proofs — that gave the same hashes as the full builds.)
+Upstream's head when this was finished, `f706a32`, changes only files under `Percolator/Verify/` on top of c1edaff
+(no program source, no pin): not rebuilt.
 
 `percolator.so` is compiled from **`Percolator.Core.Dispatch` (entrypoint `Percolator.Core.entrypoint`)** at 42efdfa,
 b81cc58 and 55c7815 (`scripts/build-and-test.sh:23`; `Percolator.lean` imports `Percolator.Core.Dispatch`).
 `Percolator/Program.lean` is still in the 42efdfa tree, byte-identical to 8dc1bbe, but nothing compiles it; b81cc58
 deletes it. So the fixes exist only in `Percolator/Core/*.lean`, and that is what every devnet run below executed.
 
-| ELF | live (mainnet round 7) | 42efdfa = b81cc58 | 55c7815 |
+The c1edaff matcher: **`oracle_amm_matcher.so` 25,912 B `f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f`**
+(the other four deployed ELFs of c1edaff are the 55c7815 ones, byte for byte).
+
+| ELF | live (mainnet round 7) | 42efdfa = b81cc58 | 55c7815 = e95f56f = 84f5c80 |
 |---|---|---|---|
 | `percolator.so` | 97,416 B `b5c6ff8b…7ad14f` | **86,872 B `60758b03a94858d2444a11398bc04cf3a28d28c70c9e012432a76d1baccf526e`** | **86,944 B `723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650`** |
 | `oracle_adapter.so` | 20,368 B `2f060ed9…21a9ef` | **22,224 B `2b94c0adf61de778e4ed596f401df5a9d114329bdf39da2dac293a87ae32d5a0`** | same as 42efdfa |
@@ -38,8 +53,10 @@ deletes it. So the fixes exist only in `Percolator/Core/*.lean`, and that is wha
 | `limit_matcher.so`, `ewma_oracle.so` (source unchanged) | `42a92ca7…`, `daf3f3c4…` | identical to 8dc1bbe | identical |
 | `matcher.so`, `percolator_vault.so`, `evil_matcher.so` (not deployed) | | new (`09cc29b5…`, `73565ac7…`, `28065314…`) | same as 42efdfa |
 
-All five deployed programs differ from the live ELFs. The two modules whose source did not change reproduce their old
-hashes, so the new lean-svm pin is not what moved the others: their sources did.
+All five deployed programs differ from the live ELFs, and all five sources changed. Of the three modules whose own
+file did not change, `limit_matcher` and `ewma_oracle` reproduce their 8dc1bbe hashes; `evil_matcher` (a test
+fixture, imports `Layout.lean`, which changed) is 8 B larger — so a codegen difference from the new lean-svm pin is
+not excluded, only not needed to explain the five.
 
 **Upstream publishes no hash for any of these.** `PROOFS.md` at all three commits still carries the 8dc1bbe table
 (`percolator.so` → `Percolator.Program`, 97,416 B, `b5c6ff8b…`; `insurance_module.so` `013d3dac…`), so our build
@@ -84,7 +101,7 @@ Rules that changed (all in `src/lean/abi.ts` `V2_REV_CAPS` and `src/lean/core-42
 On a side with `oi == rawBasis` D1, D2 and the gates return exactly the old numbers (unit-tested and read from
 mainnet below); the net oracle payment equals the two separate ones there as well.
 
-## 3. What changes for the live round-7 accounts (mainnet, read-only, slot 479,379,259)
+## 3. What changes for the live round-7 accounts (mainnet, read-only, slot 479,403,558)
 
 `scripts/_lean-42efdfa-mainnet-readonly.ts` → `proof/mainnet-readonly.{txt,json}`: every account the five live
 programs own (23 core, 8 adapter cfgs, 54 reward, 18 insurance, 4 OracleAmm ctx), not only the manifest's.
@@ -92,13 +109,13 @@ programs own (23 core, 8 adapter cfgs, 54 reward, 18 insurance, 4 OracleAmm ctx)
 | question | answer from chain |
 |---|---|
 | is any side of any market ADL-reduced? | **no.** Markets 7 (BTC) and 8 (ETH): long oi 71,483 = raw, short 71,483 = raw; ETH 2,373,912 both. `adl` 1e9 everywhere. The six older markets are empty. |
-| margins of the open legs under the new formula | cross `BeHkvUQN…`, LP `ConjRXr1…`, canary `2fGgBryf…`: effective quantity, MM and IM are **the same number** under both formulas at the current mark (e.g. cross BTC long 69,455: MM 84,280,222 both). The freshness check `cachedMm == expected` therefore keeps passing after a refresh exactly as today. |
+| margins of the open legs under the new formula | cross `BeHkvUQN…`, LP `ConjRXr1…`, canary `2fGgBryf…`: effective quantity, MM and IM are **the same number** under both formulas at the current mark (6 of 6 open legs `(SAME)` in `proof/mainnet-readonly.txt`). The freshness check `cachedMm == expected` therefore keeps passing after a refresh exactly as today. |
 | adapters | 8 cfgs, all 312 B, Pyth, **not hybrid** → cranks unchanged. |
 | reward cfgs | 8, all burnMode 1 on wSOL (no freeze authority), vault / escrow / sink without delegate or close authority. All the reward changes are inside `handleInitReward`; an initialized cfg is never re-checked. StartEpoch → SubmitBid → SettleEpoch (dead sink) → ClaimQuote ran on the upgraded mirror on cfgs created by the old code. |
 | insurance | the round-7 pools `H5Fa1SwX…` / `ELjXKYsM…` are 3-seed, cooldown 0: Withdraw and Deposit unchanged (cooldown 0 never reads the new field). Our receipts have bytes 80..87 = 0. |
 | buffers | op 24 / 25 unchanged (`bufferAuth` = the funder). |
 | OracleAmm ctx `BS2XRpCH…` | layout unchanged; the matcher's only change widens what it accepts. |
-| code space | `reward_module` has 23,560 B and needs 24,040: **ExtendProgram first** (Agave's minimum, 10,240 B ≈ 0.071 SOL). The other four fit (percolator 107,272 for 86,944; adapter 30,288 / 22,224; insurance 26,064 / 16,264; matcher 35,488 / 25,752). |
+| code space | `reward_module` has 23,560 B and needs 24,040: **ExtendProgram first** (Agave's minimum, 10,240 B ≈ 0.071 SOL). The other four fit (percolator 107,272 for 86,944; adapter 30,288 / 22,224; insurance 26,064 / 16,264; matcher 35,488 / 25,912). |
 
 Behaviour that does change on the live markets, all of it only after a bankruptcy that the buffer covers:
 
@@ -107,10 +124,10 @@ Behaviour that does change on the live markets, all of it only after a bankruptc
   bankrupt alone the canary's 2,028 (2.8 %) stay → ADL as today. Without the canary (or with a remainder under
   0.1 %) the same event would put the market into WINDDOWN: every leg is then closed by anyone at the frozen mark
   (Op 13), gains paid by ClaimResolved. That is the end of that market, not a loss of funds; the production
-  liquidator already drives that path (`WINDDOWN_CLOSE=on`, rehearsed for round 7).
+  liquidator drives that path (`WINDDOWN_CLOSE=on`; run on the upgraded programs in 5c, bed W).
 - After any ADL the legs on the reduced side carry slightly MORE margin (exact ceiling + dust margin). A leg that
   was exactly at its limit may need a top-up before it can withdraw or trade; nothing is taken from it.
-- Insurance withdrawals are still pinned while a side is ADL-reduced exactly as today (core op 9 is unchanged).
+- Core op 9 / op 25 (insurance / buffer withdrawal) are unchanged: authority, amount <= balance, nothing else.
 
 Nothing is frozen or stranded by the upgrade itself: the rehearsal's first transactions after each program switch
 are withdrawals from accounts written by the old code.
@@ -131,8 +148,11 @@ are withdrawals from accounts written by the old code.
   upgrade** (the two arithmetics agree while no side is reduced, so nothing breaks in between).
 - `bundle.ts` `projectOracleK(…, coreMath)`; `insurance-module.ts`: `ModuleInsReceipt.lastDepositSlot`,
   `insModuleWithdrawReadyAt(…, exactSlot)`.
-- `scripts/lean-v2-deploy.ts`: `V2_REV=42efdfa` / `55c7815`.
-- Not ported: the 328 B hybrid adapter form (we have no hybrid adapter; `parseAdapterConfig` rejects 328 B).
+- `scripts/lean-v2-deploy.ts`: `V2_REV=42efdfa` / `55c7815` / `c1edaff`.
+- Not ported: the 328 B hybrid adapter form (we have no hybrid adapter; `parseAdapterConfig` rejects 328 B);
+  `adl-heal.ts` (`planAdlHeal`, the dust-leg gates at :168-169 / :276) and `unwind-plan.ts` (:120), which still
+  measure a leg on a REDUCED side with `floor(raw × adl / 1e9)` — on a 42efdfa / 55c7815 core use them only while
+  no side is reduced, or expect the chain to gate on `floor(raw × oi / rawSide)` instead.
 - Tests: `tests/lean/v2-42efdfa.test.ts` (revision table, rules, D1 / D2 / D3 against the issue numbers, the same-side
   guard, the liquidator simulation on both arithmetics, the receipt slot). `npm run -s test:unit`: 358 pass, 0 fail;
   `npm run -s typecheck`: clean.
@@ -167,9 +187,10 @@ Two things the rehearsal showed about the switch itself:
 - **In the slot a program is deployed, a transaction that calls it fails** (`UnsupportedProgramId`; one liquidator
   refresh hit it in the third switch and went through on the next tick). Expect a failed crank or refresh per
   program; nothing to do.
-- **The CLI leaves the program-data account at the size of the new ELF** (core: 97,416 → 86,872 B of code space on
-  devnet). A rollback to the 97,416 B ELF then needs `solana program extend` first (done by the script: +10,544 B).
-  On mainnet the core has 107,272 B today; check the code space after the upgrade before assuming a rollback fits.
+- **On devnet the program-data account ended at the size of the new ELF** (core: 97,416 → 86,872 B of code space),
+  so the rollback to the 97,416 B ELF needed `solana program extend` first (done by the script: +10,544 B). Mainnet
+  did not behave like that at the 12-07 upgrade (the core holds 107,272 B under a 97,416 B ELF today), so this is a
+  devnet observation — but read the code space after the upgrade before assuming a rollback fits.
 
 ### 5b. 8dc1bbe → 55c7815 (`inplace/logs/20..`, `inplace/bed-V/`)
 
@@ -184,7 +205,21 @@ long 67,751 BTC + short 2,278,155 ETH, its own canary) and the keepers were star
 | liquidation under a driven price (`bed-V/`): the same script as 5a. Probes: `116 positionHealthy` in the long form (both legs), `122 stalePortfolioLeg` without the sibling's refresh. The liquidator logs `revision 55c7815 (from its code), arithmetic exactCeil, same-side wind-down guard`; first tick: own winner refreshed, **$181.16 FRONTED by insurance**, repaid | **10 mode-1 takeovers** (8 slices of the cross, both canary legs), 18 unload fills, **0 failed, bad debt $0, buffers $693.42 / $693.42, conservation 688 of 688 snapshots**; the cross walked down to 4,900 / 396,710 units |
 | end snapshot (`27-`) | nothing resized, nothing gone; untouched accounts byte-identical |
 
-### 5c. A fresh deployment on the new code
+### 5c. Mode 0 on the round-7 layout under 55c7815 (`inplace/bed-W/`, `inplace/bed-X/`)
+
+5a / 5b end with bad debt $0: only mode-1 takeovers ran there. The path 55c7815 changes is the bankrupt one, so two
+more beds on the upgraded programs, each with a small 18x victim next to the cross (`bed victim`), BTC walked −6.5 %
+without a liquidator, then the production liquidator:
+
+| bed | what happened |
+|---|---|
+| **X — buffer in place** | `LIQUIDATED mode 0 [bankrupt]` of the victim: bad debt $0.384369, **the buffer paid $0.384369, `prediction MATCH`** (the liquidator's simulation with the 55c7815 arithmetic against the state read back). The market stays ACTIVE with the SHORT side ADL-reduced: oi 67,774 / raw 68,514, adl 989,199,287 — the regime where the new arithmetic differs from the live one. On that market, liquidator on, BTC walked back to 0 %: a mode-1 takeover slice of the cross (19,498 of 67,774), 2 unload fills against the LP's short on the reduced side (68,514 → 48,802), 30 refreshes, **0 failed**, conservation 654 of 654 snapshots. (The −6.5 % jump without a liquidator leaves the cross too deep for the $45 takeover portfolio at first — "UNSERVED … deficit-too-large", as designed in the round-7 rehearsal; it was served as soon as the mark came back.) |
+| **W — buffer withdrawn (op 25)** (`scripts/lean-r7-cross-liq-devnet.sh MODE=winddown`) | mode 0 on the victim with an empty buffer → **the BTC market is WINDDOWN in that liquidation** → Op 13 of the cross's BTC leg and of the LP's in the LONG form (the ETH sibling refreshed first, its market trailing) → ResolveMarket → ClaimResolved: the LP's $216.430693 of pending gain paid $216.046325 (the bad debt of $0.384369 is the haircut). ETH untouched and ACTIVE; conservation 307 of 307. One planned transaction failed in simulation and was not sent: an Op 13 for the victim's leg, which the mode-0 liquidation had already closed (`125 legNotFound`) — a stale line in the liquidator's wind-down plan, not a program difference. |
+
+Not run on the round-7 layout: D3 itself (a covered bankruptcy of more than 99.9 % of a side) and the same-side
+guard. Both need the dust-sized or whale-sized states of section 6, where they were run on single-leg portfolios.
+
+### 5d. A fresh deployment on the new code
 
 `scripts/lean-42efdfa-devnet.sh fresh` (`V2_REV=42efdfa`, the round-7 runbook end to end on new ids, manifest
 `manifest-v2-devnet.json`): **35 ok, 0 failed** — InitDex, CreateMarket + InitAdapter + InitPool, InitReward under
@@ -217,22 +252,64 @@ update. **The dust variant (g3) is fixed only by 55c7815.**
 
 Conservation (`V == SPL == C + I + R + F + B`) held on every bed at the end of every run.
 
+## 7. c1edaff: the OracleAmm matcher change
+
+`Percolator/OracleAmmMatcher.lean` +13 −2 against 55c7815; no ctx field, size, opcode or error number changes (the
+1,712 B ctx and its 16 slots are read at the same offsets; no `AErr` is added).
+
+| | 08abab6 … 55c7815 | c1edaff |
+|---|---|---|
+| **C-3** REDUCING fill (the taker shrinks the AMM's inventory: every liquidator unload, every close against the AMM) while the market has an ADL haircut (the core passes `isRamping` bit 2) | inventory-skew rebate `min(maxSkew, inv × maxSkew / maxInv)` as always | **skew = 0**: the taker pays the full `reduceSpread` |
+| the same without an ADL haircut; every INCREASING fill | | unchanged |
+| **F-05** InitOracleAmm | `lastFeedPrice` 0 | seeded from the market's mark |
+| a slot BEFORE its first authenticated fill (`lastQuoteSlot == 0`) | a quote with `lastFeedPrice > 0` takes the vol jump from it; nothing is stored without a fill | a quote that is not an authenticated fill takes no vol jump and stores only `lastFeedPrice`; the first real fill is measured against the quote before it |
+| a slot that has had a fill | | unchanged |
+
+For the live ctx `BS2XRpCH…` (read from mainnet, `proof/mainnet-readonly.txt`): both slots have had fills
+(`lastQuoteSlot` 479,219,680 / 479,219,778), so the first-fill rules never apply to it; **it keeps quoting exactly as
+today**. Its `maxSkewBps` is **1** and `reduceSpreadBps` 3: under an ADL haircut a reducing fill gets at most 1 bp
+worse for the taker (3 bps of spread instead of 2–3). The liquidator unloads with a limit of mark ∓ 100 bps and the
+canary / cross close with their own limits: nothing of ours is priced out by 1 bp. With no ADL haircut on any live
+market today, **no fill changes price at the switch**. (The older ctxs `5ckgRVcL…`, `4WkxizaA…`, `FgGaMqX2…` have
+slots without a fill; their LPs hold nothing.) `EwmaOracle` is not deployed by us: the live markets are fed by
+`oracle_adapter` from Pyth (8 adapter cfgs, all `feedType` 1).
+
+Client: `V2_REV_CAPS.ammAdlNoSkew`; `oracleAmmQuote({ adlNoSkew: true, adlActive: true })` prices a reducing fill
+without the rebate (the default stays the live rule). The liquidator does not need it: it sends limit orders, it does
+not predict the AMM's price. No unit test was added for this one flag.
+
+Devnet, on the mirror upgraded 55c7815 → c1edaff in place (only the matcher differs: `589y8SPs…`, slot 531184995;
+`inplace/logs/40-`), keepers running:
+
+| | result |
+|---|---|
+| **liquidator unloads on an ADL-reduced market** (bed X: BTC short side oi < raw since the covered bankruptcy of 5c; ctx created by the OLD matcher). BTC walked to −8 % and back with the production liquidator | 2 takeover slices of the cross, **5 unload fills into the AMM — reducing fills under an ADL haircut, the case C-3 changes — 0 failed**, 101 refreshes, the LP's short 48,802 → 5,607; conservation 1,739 of 1,739 snapshots (`bed-X/10-`, `11-`, `liquidator-bed-4-c1edaff.txt`) |
+| **a ctx created by the new matcher** (bed Y: InitOracleAmm with the mark seed, then the 14 opening fills of the cross — the first-fill path — then the liquidation drive) | setup ok (ctx, 14 opening fills: long 66,656 BTC + short 2,249,145 ETH); drive: **7 takeover slices, 14 unload fills, 0 failed liquidations / fills / refreshes (66)**, bad debt $0, buffers intact, conservation 557 of 557 (`bed-Y/`). Two `FAILED (simulation) RECYCLE` lines there are the fee recycling of two liquidators sharing one devnet key and one fee account (the mirror's and the bed's ran at once): SPL `insufficient funds`, nothing to do with the programs |
+
+Not rehearsed for c1edaff separately: the rollback of the matcher (the same mechanism as 5a) and a Pyth-fed AMM fill
+after the switch on the mirror (the beds use the same matcher program and the same Dex).
+
 ## Recommended mainnet action
 
-**In-place upgrade of the five live programs to 55c7815; not 42efdfa / b81cc58.** Reasons: the wire ABI is unchanged,
+**In-place upgrade of the five live programs to c1edaff (four of them = the 55c7815 ELFs); not 42efdfa / b81cc58.** Reasons: the wire ABI is unchanged,
 no live account is read differently today, the rehearsal including the rollback is clean, 55c7815 closes the g3 wipe
-that 42efdfa leaves, and its two extra changes do not touch an initialized reward cfg or an unreduced market.
+that 42efdfa leaves, its two extra changes do not touch an initialized reward cfg or an unreduced market, and the
+c1edaff matcher quotes the live ctx as before (1 bp less rebate on reducing fills, only under an ADL haircut).
 
 This is not an ABI break, but it replaces the code under funded live markets and upstream pins no hash for it, so it
 is the owner's call. If yes:
 
-1. Build check: the ELFs in `/home/ubuntu/build-tree/55c7815/f9d2737/percolator-lean/build` against the hashes above
-   (they are in `V2_CODE_BY_REV["55c7815"]`; `scripts/_lean-42efdfa-devnet.ts set` refuses any other file).
+0. Look at upstream's head first: it moved six times while this was written. A commit that touches
+   `Percolator/Core/*`, `Layout.lean` or one of the four modules, or moves the lean-svm pin, needs its ELFs compared
+   with the five hashes above (84f5c80 passed that check with identical ELFs; c1edaff moved the matcher).
+1. Build check: the ELFs in `/home/ubuntu/build-tree/c1edaff/b37b7af/percolator-lean/build` against the hashes above
+   (they are in `V2_CODE_BY_REV["c1edaff"]`; `scripts/_lean-42efdfa-devnet.ts set` refuses any other file).
 2. `scripts/_lean-42efdfa-mainnet-readonly.ts` again immediately before: stop if any side shows `REDUCED` (then the
    margins of its legs change at the switch and want a look first) or any adapter is hybrid.
 3. `solana program extend FZvzefaX… 10240` (reward module; ~0.071 SOL). The other four fit.
-4. Deploy in this order, a few slots apart, keepers running: matcher, adapter, reward, insurance, core (the order
-   rehearsed; any mix of old and new programs worked for the 15–20 s between switches). Each needs a transient
+4. Deploy in this order, a few slots apart, keepers running: matcher, adapter, reward, insurance, core (the ONE order
+   rehearsed, three times; in the 15–20 s between switches the keepers' cranks and refreshes went through — no
+   trade, liquidation or module call was sent inside a mixed window). Each needs a transient
    buffer (core ~0.61 SOL, refunded). Expect one failed keeper transaction per switch.
 5. Verify the five on-chain hashes; rewrite the manifest's `commit` and `programs.*.sha256` / `len`; restart the
    liquidator (it reads the core's arithmetic at start) and the keepers; run the round-7 smoke.
@@ -248,5 +325,5 @@ position holding ~97 % of a side that is one more reason to keep the canary (or 
 - `scripts/lean-42efdfa-devnet.sh` — `mirror`, `bed`, `canary`, `start` / `stop`, `liq-bed`, `inplace <phase>`, `fresh`, `issues`
 - `scripts/_lean-42efdfa-devnet.ts` — `programs`, `snapshot`, `diff`, `set <rev> <program|all>`, `money`
 - `scripts/_lean-42efdfa-issues-devnet.ts` — the issue scenarios; `scripts/_lean-42efdfa-mainnet-readonly.ts` — the mainnet read
-- `inplace/` (mirror manifest, snapshots, `upgrades.json`, `money-*.json`, logs, keeper logs, `bed/`, `bed-V/`),
+- `inplace/` (mirror manifest, snapshots, `upgrades.json`, `money-*.json`, logs, keeper logs, `bed/`, `bed-V/`, `bed-W/`, `bed-X/`, `bed-Y/`),
   `issues/`, `proof/`, `manifest-v2-devnet.json`, `logs/`
