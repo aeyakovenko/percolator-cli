@@ -1,0 +1,7 @@
+[f3 2-rolled-back ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 42efdfa = 55c7815 = c1edaff; reward_module 55c7815 = c1edaff
+  OK   InitAdapter(maxFeedAge 60) on a fresh 312 B cfg, SIMULATED under 42efdfa = 55c7815 = c1edaff: accepted (expected accepted)
+  OK   InitAdapter(maxFeedAge 9000) on a fresh 312 B cfg, SIMULATED under 42efdfa = 55c7815 = c1edaff: accepted (expected accepted)
+  OK   InitAdapter(maxFeedAge 9001) on a fresh 312 B cfg, SIMULATED under 42efdfa = 55c7815 = c1edaff: accepted (expected accepted)
+  OK   InitAdapter(maxFeedAge 1000000) on a fresh 312 B cfg, SIMULATED under 42efdfa = 55c7815 = c1edaff: accepted (expected accepted)
+f3: 4 ok, 0 failed

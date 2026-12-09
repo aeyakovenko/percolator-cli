@@ -1,0 +1,9 @@
+[watch 1-c1edaff-keepers-on 150] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 42efdfa = 55c7815 = c1edaff; reward_module 55c7815 = c1edaff
+  code: oracle_adapter 42efdfa = 55c7815 = c1edaff; reward_module 55c7815 = c1edaff
+  OK   BTC: lastOracleSlot advanced 20 times in 37 samples over 150 s (21 distinct marks), largest age seen 84 slots; K indices moved, net funding -340994 -> -324169
+  OK   BTC: the mark was never older than 84 slots (limit used here: 150 = 60 s)
+  OK   ETH: lastOracleSlot advanced 32 times in 37 samples over 150 s (33 distinct marks), largest age seen 63 slots; K indices moved, net funding -5354 -> -4676
+  OK   ETH: the mark was never older than 63 slots (limit used here: 150 = 60 s)
+  OK   conservation 37 of 37 samples
+watch: 5 ok, 0 failed

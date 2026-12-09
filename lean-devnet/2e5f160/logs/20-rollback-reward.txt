@@ -1,0 +1,7 @@
+[set c1edaff reward_module] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  reward_module: the c1edaff ELF (24040 B) is larger than the code space (23752 B): ExtendProgram by 10240 B
+    Extended Program Id B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ by 10240 bytes
+    Program Id: B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ
+    Signature: 3TG2Lf9KnHTLADNRQkwNQhng2xYWaTQkoMbZNyuwCWPXJCKw4iAHCQhMUpxJ7qGKjWDwzchgezVSWg6sTWqRanfw
+  OK   reward_module B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ: on-chain code sha256 f30c0f6695b21007… == the c1edaff build (24040 B in 24040 B of code space, the rest zero) @slot 531238085
+set: 1 ok, 0 failed

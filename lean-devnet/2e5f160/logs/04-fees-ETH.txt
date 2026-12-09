@@ -1,0 +1,7 @@
+[fees ETH 1.2] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 42efdfa = 55c7815 = c1edaff; reward_module 55c7815 = c1edaff
+  ETH: round 1: OPEN + CLOSE of 3278796 units (~$5,000) -> pot $0.091745 -> $2.091745
+  OK   ETH: open interest back at 2285203 / 2285203 after 1 OPEN + CLOSE rounds (tradeFee 2 bps)
+  OK   ETH: reward pot $0.091745 -> $2.091745 from trade fees; $800.000000 deposited, $798.000000 withdrawn (the difference is the fees); 6 transactions, last 3q6YK1SbJYtiERYg4kpX9BejF6dEX4Ykj3efqoQU7MzoBjeDuHTDqo4PuV2npcJjRfYXwAnvKctEALasysY7hhgR
+  OK   conservation after ETH fee trades: @slot 531237054 V=$41209.880895 SPL=$41209.880895 C=$25231.451503 I=$8321.040000 R=$12.795235 S=$0.000000 Rew=$17.358526 B=$7627.235631
+fees: 3 ok, 0 failed

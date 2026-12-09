@@ -1,0 +1,7 @@
+[fees BTC 1.2] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 42efdfa = 55c7815 = c1edaff; reward_module 55c7815 = c1edaff
+  BTC: round 1: OPEN + CLOSE of 98898 units (~$5,000) -> pot $0.091725 -> $2.091721
+  OK   BTC: open interest back at 68006 / 68006 after 1 OPEN + CLOSE rounds (tradeFee 2 bps)
+  OK   BTC: reward pot $0.091725 -> $2.091721 from trade fees; $800.000000 deposited, $798.000004 withdrawn (the difference is the fees); 6 transactions, last 2HSQvduDwHkdMJmV42zDzG1x7ueaMahsnfu6iu415fGVYnfVRWMyhjGvnqkpj9zfPb37zJUdyVYXsqdRpihhgDgp
+  OK   conservation after BTC fee trades: @slot 531236997 V=$41207.880895 SPL=$41207.880895 C=$25231.451505 I=$8321.040000 R=$12.795233 S=$0.000000 Rew=$15.358526 B=$7627.235631
+fees: 3 ok, 0 failed

@@ -1,0 +1,39 @@
+{
+ "label": "4-through-the-rollback",
+ "seconds": 180,
+ "samples": 44,
+ "codeAtStart": {
+  "oracle_adapter": "2e5f160",
+  "reward_module": "2e5f160"
+ },
+ "codeAtEnd": {
+  "oracle_adapter": "42efdfa = 55c7815 = c1edaff",
+  "reward_module": "55c7815 = c1edaff"
+ },
+ "markets": {
+  "BTC": {
+   "oracleSlotsSeen": 14,
+   "marksSeen": 14,
+   "maxAgeSlots": "82",
+   "kChanged": true,
+   "fundingNetE6": [
+    "-277164",
+    "-264831"
+   ]
+  },
+  "ETH": {
+   "oracleSlotsSeen": 13,
+   "marksSeen": 13,
+   "maxAgeSlots": "88",
+   "kChanged": true,
+   "fundingNetE6": [
+    "-4663",
+    "-2387"
+   ]
+  }
+ },
+ "conservation": {
+  "ok": 44,
+  "bad": 0
+ }
+}

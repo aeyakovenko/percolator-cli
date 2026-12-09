@@ -1,0 +1,25 @@
+{
+ "label": "1-2e5f160",
+ "code": {
+  "oracle_adapter": "2e5f160",
+  "reward_module": "2e5f160"
+ },
+ "cases": {
+  "60": {
+   "ok": true,
+   "name": "OK"
+  },
+  "9000": {
+   "ok": true,
+   "name": "OK"
+  },
+  "9001": {
+   "ok": false,
+   "name": "ix#2 103 invalidParams"
+  },
+  "1000000": {
+   "ok": false,
+   "name": "ix#2 103 invalidParams"
+  }
+ }
+}

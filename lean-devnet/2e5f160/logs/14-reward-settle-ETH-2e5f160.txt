@@ -1,0 +1,8 @@
+[reward-settle ETH ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160; reward_module 2e5f160
+  ETH: slot 531237271, the epoch ends at 531237294
+  OK   ETH SettleEpoch #2 under reward_module 2e5f160 (started under 2e5f160, bid under 2e5f160): quotePaid $1.045872 == floor(Q*B/(B+Bvirt)) (client) of the $2.091745 pot, rollover $1.045873 [4a6ArTMiZcudCN8f5anGcoyTdCt6tnCfivv71W8v7BYYkAgki1ChPeRkDXgUPM2oTmGXRVMeMo5CRopGVeJPuyDK]
+  OK   ETH: reserve rate 2000000 -> 2000000 (client's nextReserveRate: 2000000)
+  OK   ETH ClaimQuote under reward_module 2e5f160: paid $1.045872 == floor(Q*b/(B+Bvirt)) (client: $1.045872) [5a9RdZMMjNQNcUQ2gsirMmzda58rPqSgm79VutpBPe5jNqhPSy9EJJxjPwQdDkTMcEj9RFsenBunQeKBz4bMyytT]
+  OK   conservation after ETH SettleEpoch + ClaimQuote: @slot 531237323 V=$41205.880899 SPL=$41205.880899 C=$25230.221660 I=$8321.040000 R=$14.025078 S=$0.000000 Rew=$13.358530 B=$7627.235631
+reward-settle: 4 ok, 0 failed

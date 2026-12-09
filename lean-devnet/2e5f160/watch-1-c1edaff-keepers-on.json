@@ -1,0 +1,39 @@
+{
+ "label": "1-c1edaff-keepers-on",
+ "seconds": 150,
+ "samples": 37,
+ "codeAtStart": {
+  "oracle_adapter": "42efdfa = 55c7815 = c1edaff",
+  "reward_module": "55c7815 = c1edaff"
+ },
+ "codeAtEnd": {
+  "oracle_adapter": "42efdfa = 55c7815 = c1edaff",
+  "reward_module": "55c7815 = c1edaff"
+ },
+ "markets": {
+  "BTC": {
+   "oracleSlotsSeen": 21,
+   "marksSeen": 21,
+   "maxAgeSlots": "84",
+   "kChanged": true,
+   "fundingNetE6": [
+    "-340994",
+    "-324169"
+   ]
+  },
+  "ETH": {
+   "oracleSlotsSeen": 33,
+   "marksSeen": 33,
+   "maxAgeSlots": "63",
+   "kChanged": true,
+   "fundingNetE6": [
+    "-5354",
+    "-4676"
+   ]
+  }
+ },
+ "conservation": {
+  "ok": 37,
+  "bad": 0
+ }
+}

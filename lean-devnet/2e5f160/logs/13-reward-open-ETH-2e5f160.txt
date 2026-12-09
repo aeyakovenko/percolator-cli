@@ -1,0 +1,7 @@
+[reward-open ETH ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160; reward_module 2e5f160
+  OK   ETH StartEpoch #2 under reward_module 2e5f160: pot $2.091745 (read before: $2.091745), virtBids 4183490 == ceil(Q * 2000000 / 1e6) (client), slots 531237262..531237294 [4R2ttzPsxucet1rby49aHxPWRjk5SSaEPGScJs3PEjJUtZdr35JqVdC32tyTLrbVYTz7m9tzFg5qjujmtnQkNrTh]
+  OK   ETH: cfg.activeQuote $2.091745, rollover 0, the market's rewardAccrued pulled by core op 21 (now 0)
+  OK   ETH SubmitBid in the same transaction: 4183490 wSOL atoms, totalBids 4183490, receipt 4AtYFChuGrZGGfu1chn2pDGp7BAEKMemYf7ZU8ezzrEs
+  OK   conservation after ETH StartEpoch + SubmitBid: @slot 531237263 V=$41205.880899 SPL=$41205.880899 C=$25231.451497 I=$8321.040000 R=$12.795241 S=$0.000000 Rew=$13.358530 B=$7627.235631
+reward-open: 4 ok, 0 failed

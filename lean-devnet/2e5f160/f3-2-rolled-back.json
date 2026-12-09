@@ -1,0 +1,25 @@
+{
+ "label": "2-rolled-back",
+ "code": {
+  "oracle_adapter": "42efdfa = 55c7815 = c1edaff",
+  "reward_module": "55c7815 = c1edaff"
+ },
+ "cases": {
+  "60": {
+   "ok": true,
+   "name": "OK"
+  },
+  "9000": {
+   "ok": true,
+   "name": "OK"
+  },
+  "9001": {
+   "ok": true,
+   "name": "OK"
+  },
+  "1000000": {
+   "ok": true,
+   "name": "OK"
+  }
+ }
+}

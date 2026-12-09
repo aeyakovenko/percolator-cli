@@ -596,8 +596,8 @@ export const V2_PROGRAMS: readonly V2Program[] = ["percolator", "oracle_adapter"
  *  byte) — TWO of the five deployed ELFs change, oracle_adapter and reward_module; percolator, insurance_module and
  *  oracle_amm_matcher are byte-identical. No layout, opcode, account list or error number changes. The two rules:
  *    - adapterFeedAgeCap (F3): InitAdapter refuses maxFeedAge > 9000 (MAX_ORACLE_STALENESS = the core's MAX_STALENESS)
- *      with 100 invalidParams. Init only: an initialized cfg is never re-checked and Crank reads the stored value.
- *    - rewardVirtBidsReject (F7): StartEpoch fails with 100 invalidParams when ceil(pot * reserveRateE6 / 1e6) >
+ *      with 103 invalidParams. Init only: an initialized cfg is never re-checked and Crank reads the stored value.
+ *    - rewardVirtBidsReject (F7): StartEpoch fails with 103 invalidParams when ceil(pot * reserveRateE6 / 1e6) >
  *      2^62 - 1 instead of storing the saturated value. Below that bound (every pot under 4.6e12 quote atoms at the
  *      maximum rate 1e12) virtBids is the same number as before; SubmitBid / SettleEpoch / ClaimQuote are untouched. */
 export type V2Rev = "06b4f17" | "08abab6" | "8dc1bbe" | "42efdfa" | "55c7815" | "c1edaff" | "2e5f160";
@@ -711,7 +711,7 @@ export const V2_REV_CAPS: Readonly<Record<V2Rev, {
   ammAdlNoSkew: boolean;
   /** oracle_adapter: InitAdapter refuses maxFeedAge > 9000 (2e5f160 F3; init only) */
   adapterFeedAgeCap: boolean;
-  /** reward_module: StartEpoch REJECTS (100) a pot whose ceil(pot * reserveRateE6 / 1e6) exceeds 2^62 - 1 instead of
+  /** reward_module: StartEpoch REJECTS (103) a pot whose ceil(pot * reserveRateE6 / 1e6) exceeds 2^62 - 1 instead of
    *  saturating virtBids there (2e5f160 F7; rewardVirtBidsRejected) */
   rewardVirtBidsReject: boolean;
 }>> = {

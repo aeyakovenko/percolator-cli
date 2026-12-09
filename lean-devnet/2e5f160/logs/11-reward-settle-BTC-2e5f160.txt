@@ -1,0 +1,7 @@
+[reward-settle BTC ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160; reward_module 2e5f160
+  OK   BTC SettleEpoch #2 under reward_module 2e5f160 (started under 55c7815 = c1edaff, bid under 55c7815 = c1edaff): quotePaid $1.045860 == floor(Q*B/(B+Bvirt)) (client) of the $2.091721 pot, rollover $1.045861 [4tH6XWz2wvFoyyKncwbSWsBLw7GiDACqtnYaX5U8GnmxTTTjmYx1hjtCmZXhJ5qp6owdQzN5Li1B128esoV91XQU]
+  OK   BTC: reserve rate 2000000 -> 2000000 (client's nextReserveRate: 2000000)
+  OK   BTC ClaimQuote under reward_module 2e5f160: paid $1.045860 == floor(Q*b/(B+Bvirt)) (client: $1.045860) [2eRT64WhFxg2E7DKVPfyQtdmzYZmbG75AwXJhaatuMYqAoSURyEWuKV459JqniDEAepi7DNmkbBrzKNQB3ioMETu]
+  OK   conservation after BTC SettleEpoch + ClaimQuote: @slot 531237221 V=$41207.880899 SPL=$41207.880899 C=$25229.192967 I=$8321.040000 R=$15.053771 S=$0.000000 Rew=$15.358530 B=$7627.235631
+reward-settle: 4 ok, 0 failed

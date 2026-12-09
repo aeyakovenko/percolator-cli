@@ -1,0 +1,39 @@
+{
+ "label": "3-after-the-upgrade",
+ "seconds": 120,
+ "samples": 30,
+ "codeAtStart": {
+  "oracle_adapter": "2e5f160",
+  "reward_module": "2e5f160"
+ },
+ "codeAtEnd": {
+  "oracle_adapter": "2e5f160",
+  "reward_module": "2e5f160"
+ },
+ "markets": {
+  "BTC": {
+   "oracleSlotsSeen": 12,
+   "marksSeen": 12,
+   "maxAgeSlots": "85",
+   "kChanged": true,
+   "fundingNetE6": [
+    "-317523",
+    "-300708"
+   ]
+  },
+  "ETH": {
+   "oracleSlotsSeen": 12,
+   "marksSeen": 12,
+   "maxAgeSlots": "81",
+   "kChanged": true,
+   "fundingNetE6": [
+    "-4244",
+    "-5563"
+   ]
+  }
+ },
+ "conservation": {
+  "ok": 30,
+  "bad": 0
+ }
+}

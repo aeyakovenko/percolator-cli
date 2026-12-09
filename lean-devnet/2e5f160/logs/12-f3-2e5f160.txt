@@ -1,0 +1,7 @@
+[f3 1-2e5f160 ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160; reward_module 2e5f160
+  OK   InitAdapter(maxFeedAge 60) on a fresh 312 B cfg, SIMULATED under 2e5f160: accepted (expected accepted)
+  OK   InitAdapter(maxFeedAge 9000) on a fresh 312 B cfg, SIMULATED under 2e5f160: accepted (expected accepted)
+  OK   InitAdapter(maxFeedAge 9001) on a fresh 312 B cfg, SIMULATED under 2e5f160: ix#2 103 invalidParams (expected 103 invalidParams)
+  OK   InitAdapter(maxFeedAge 1000000) on a fresh 312 B cfg, SIMULATED under 2e5f160: ix#2 103 invalidParams (expected 103 invalidParams)
+f3: 4 ok, 0 failed

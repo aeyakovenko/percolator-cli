@@ -1,0 +1,10 @@
+[snapshot 0-before ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  percolator         9kDsKCn9NSE3EFnd5sfTWHpU5jQ9qxHwZdb2mpVPBpU8: 55c7815 = c1edaff = 2e5f160 (sha256 723105606b8e6028…, code space 86944 B, upgrade authority the funder)
+  oracle_adapter     6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc: 42efdfa = 55c7815 = c1edaff (sha256 2b94c0adf61de778…, code space 22224 B, upgrade authority the funder)
+  reward_module      B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ: 55c7815 = c1edaff (sha256 f30c0f6695b21007…, code space 24040 B, upgrade authority the funder)
+  insurance_module   3wnuRbdsJWnGzTtrm1KDoaHBHfEDoQyUonppEzi9NQVo: 42efdfa = 55c7815 = c1edaff = 2e5f160 (sha256 59514756634c1b57…, code space 16264 B, upgrade authority the funder)
+  oracle_amm_matcher 12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX: c1edaff = 2e5f160 (sha256 f162e6926b2292fb…, code space 25912 B, upgrade authority the funder)
+  OK   Dex 3LJ9Kj8zYviotTQzePqC26B7XX43h59bgs1XSmCNiZ8g conservation @slot 531237067 V=$41209.880895 SPL=$41209.880895 C=$25229.370023 I=$8321.040000 R=$14.876715 S=$0.000000 Rew=$17.358526 B=$7627.235631
+  snapshot 0-before @slot 531237061: 78 accounts — 12 percolator:market, 27 percolator:portfolio, 1 percolator:dex, 12 oracle_adapter:adapterCfg, 2 reward_module:rewardCfg, 2 reward_module:epochState, 14 insurance_module:insReceipt, 2 insurance_module:insPool, 6 oracle_amm_matcher:oracleAmmCtx
+  OK   every account of the five programs is of a kind and size the client knows
+snapshot: 2 ok, 0 failed

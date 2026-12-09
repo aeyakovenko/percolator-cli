@@ -1,0 +1,25 @@
+{
+ "epochs": [
+  {
+   "epoch": "ErxHfWLv6duEm2DN5dNru5VYqz7W5u1bKwqefyr3cGN1",
+   "epochId": "2",
+   "startedUnder": "2e5f160",
+   "bidUnder": "2e5f160",
+   "startSig": "4R2ttzPsxucet1rby49aHxPWRjk5SSaEPGScJs3PEjJUtZdr35JqVdC32tyTLrbVYTz7m9tzFg5qjujmtnQkNrTh",
+   "bidSig": "4R2ttzPsxucet1rby49aHxPWRjk5SSaEPGScJs3PEjJUtZdr35JqVdC32tyTLrbVYTz7m9tzFg5qjujmtnQkNrTh",
+   "receipt": "4AtYFChuGrZGGfu1chn2pDGp7BAEKMemYf7ZU8ezzrEs",
+   "bid": "4183490",
+   "quotePot": "2091745",
+   "virtBids": "4183490",
+   "rateAtStart": "2000000",
+   "startSlot": "531237262",
+   "endSlot": "531237294",
+   "settledUnder": "2e5f160",
+   "settleSig": "4a6ArTMiZcudCN8f5anGcoyTdCt6tnCfivv71W8v7BYYkAgki1ChPeRkDXgUPM2oTmGXRVMeMo5CRopGVeJPuyDK",
+   "claimSig": "5a9RdZMMjNQNcUQ2gsirMmzda58rPqSgm79VutpBPe5jNqhPSy9EJJxjPwQdDkTMcEj9RFsenBunQeKBz4bMyytT",
+   "quotePaid": "1045872",
+   "claimed": "1045872",
+   "rateAfter": "2000000"
+  }
+ ]
+}

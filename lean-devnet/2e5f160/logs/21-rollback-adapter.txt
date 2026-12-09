@@ -1,0 +1,5 @@
+[set c1edaff oracle_adapter] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+    Program Id: 6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc
+    Signature: 5Yv3LDCd5vRK5F2Zcy1RriZ966LvZj4C111uwgW2TxCN8YPS21LWYADFjd3MqJhejYQsLfrSyyKoW5QhVF34vsbM
+  OK   oracle_adapter 6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc: on-chain code sha256 2b94c0adf61de778… == the c1edaff build (22224 B in 22224 B of code space, the rest zero) @slot 531238129
+set: 1 ok, 0 failed
