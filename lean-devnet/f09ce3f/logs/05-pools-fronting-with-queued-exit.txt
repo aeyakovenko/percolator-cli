@@ -1,0 +1,15 @@
+  before: BTC I $20.000000 F $0.000000 R $0.000001 | ETH I $20.000000 F $0.000000 R $0.000000
+  RefreshLeg of the CROSS portfolio's legs (the winner is paid before its loser settled): 33cGnHk9t3nL8QMgAp8k2vac75UsgH52LB29t5uKSCbPDHc7Y45oV3YRoXXP2jd4zWpR4Fp1VTLBUJE2GuNNUgVG
+  after:  BTC I $19.941417 F $0.058583 R $0.000000 | ETH I $20.000000 F $0.000000 R $0.020497
+  fresh 136 B receipt CbGvG7YJHw952HG6UApfpq3tSiP1aASyCuwjZL2jh1tC: Deposit $2.000000 59T43bbwMQzC4XtDdpLQYrQVB9v8hvEmf9xQ7id9GRj9xTrjtiYR2UrkRb9wrAmCS9cfRd7BUE6bssaL3GywbxSu
+  BTC INSURANCE pool: totalShares 22000000, cash $21.941417 + fronted $0.058583 | receipt: shares 2000000 (worth $1.994674 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531326094 requestSlot 0 minShares 2000000 @531326095  <- bought at NAV = I + F: fewer shares than atoms only if NAV per share > 1
+  RequestWithdraw ALL while F > 0: 33qLfivHKt93Wusphxp9g4ggvSig2kSg6AAYJpQBd9BVfPBE3v7pLdQjktudGuRgAPRTFHt9XVxBzay6EGHivqi
+  BTC INSURANCE pool: totalShares 22000000, cash $22.000000 | receipt: shares 2000000 (worth $2.000000 cash) pending 2000000 unlock 531326399 exitCapPayout 2000000 startSlot 531326094 requestSlot 531326099 minShares 2000000 @531326100  <- exitCapPayout = the shares' NAV incl. the front
+  now:    BTC I $22.000000 F $0.000000 R $0.000002 | ETH I $20.000000 F $0.000000 R $0.020497
+  BTC INSURANCE pool: totalShares 22000000, cash $22.000000 | receipt: shares 2000000 (worth $2.000000 cash) pending 2000000 unlock 531326399 exitCapPayout 2000000 startSlot 531326094 requestSlot 531326099 minShares 2000000 @531326419
+  with F = $0.000000 outstanding: Withdraw 2000000 shares 5afejk3xHUNfDe1vswXqWJLkLfMt3PmRTARstkDt3SyekC2Kz7x6t5omV1ce8USqq1KPgNFd5RUXEeQZhPYXtqt3 -> PAID $2.000000 (client predicted $2.000000; live value $2.000000; the cap left $0.000000 in the pool)
+  => paid $2.000000 for shares bought with $2.000000: cash value $2.000000, its part of the front $0.000000 is NOT paid and not owed to the leaver any more (it stays with the remaining shares when the loser repays)
+  CloseReceipt 38T7nHDEEMd65EKX9KBJqX87KiDgX9PXyp6tJbNxVnv39qJNM3RZg6wsxzhrbHYBuvQ3Ng2GW4zHMm6wBQxguguN
+  RefreshLeg of the LP's legs: 2Tcq6T9Q37mid8xo61mDG93DDo59gNL2zVQvhrvLmrgqvRXz1L6VbDBCnY5tph2qgC6FHBMwu4uJEaBopa9h1aYU
+  end:    BTC I $20.000000 F $0.000000 R $0.030912 | ETH I $20.000000 F $0.000000 R $0.018634
+conservation: @slot 531326435 V=$230.476191 SPL=$230.476191 C=$139.874536 I=$40.000000 R=$0.049546 Rew=$0.075918 B=$50.476191

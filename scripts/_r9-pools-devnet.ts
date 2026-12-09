@@ -7,12 +7,17 @@
  *                the rest at the live value
  *    reversible  OUR buffer receipt and OUR insurance receipt of one market (BTC): RequestWithdraw all, wait, Withdraw all
  *                (what comes back, what stays with the dead shares), then the same receipts are funded again
+ *    front       insurance FRONTING with a queued exit: RefreshLeg of the cross portfolio's legs first (a winner refreshed
+ *                before the loser is paid from the market's insurance: insFronted > 0), then on that market's insurance
+ *                pool a fresh receipt bought at NAV = I + F, RequestWithdraw (cap = its NAV incl. the front), wait,
+ *                Withdraw while F > 0 (cash only: the front's share is forfeited) or after the LP's refresh repaid it
+ *                (FRONT_REPAY=1: RefreshLeg of the LP's legs before the Withdraw)
  *    auth        the funder's core WithdrawBuffer (op 25) / WithdrawInsurance on a pool-owned market: refused
  *  Env: R9_MANIFEST (the round-9 devnet manifest), SOLANA_RPC_URL. */
 import { Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { assertCluster, deriveDexVault, maskSecrets, parseMarket, parseInsPool, parseModuleInsReceipt, insDeposit, insWithdraw, insRequestWithdraw, insCancelWithdraw, insCloseReceipt, insPoolView, insQueuedWithdrawPayout, insShareValue,
-  depositBuffer, withdrawBuffer, withdrawInsurance, MODULE_INS_RECEIPT_SIZE, type InsPoolKind, type VaultAccounts } from "../src/lean/index.js";
+  depositBuffer, withdrawBuffer, withdrawInsurance, refreshLeg, MODULE_INS_RECEIPT_SIZE, type InsPoolKind, type VaultAccounts } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, conservation, simulate, sleep } from "./_lean-lib.js";
 
 const cmd = process.argv[2];
@@ -103,6 +108,28 @@ const withdraw = async (p: Pl, receipt: PublicKey, burn: bigint, what: string) =
       say(`  funding the SAME receipt again with $${U(got)}: ${await sendTx(conn, funder, [insDeposit(INSM, VA, { ...p.base, receipt: p.ours, sourceToken: fTok, amount: got })])}`);
       s = await state(p, p.ours); say(`  ${line(p, s)}`);
     }
+  } else if (cmd === "front") {
+    const syms = Object.keys(mani.markets), cross = new PublicKey(mani.prizes.userCross), lp = new PublicKey(mani.prizes.ammLp);
+    const F = async () => Object.fromEntries(await Promise.all(syms.map(async (x) => { const m = parseMarket((await acct(conn, new PublicKey(mani.markets[x].market)))!); return [x, { I: m.insurance, F: m.insFronted, R: m.realizedPool }] as const; })));
+    const show = (f: Awaited<ReturnType<typeof F>>) => syms.map((x) => `${x} I $${U(f[x].I)} F $${U(f[x].F)} R $${U(f[x].R)}`).join(" | ");
+    say(`  before: ${show(await F())}`);
+    say(`  RefreshLeg of the CROSS portfolio's legs (the winner is paid before its loser settled): ${await sendTx(conn, funder, syms.map((x) => refreshLeg(P, { dex: DEX, market: new PublicKey(mani.markets[x].market), portfolio: cross })))}`);
+    const f1 = await F(); say(`  after:  ${show(f1)}`);
+    const sym = syms.find((x) => f1[x].F > 0n);
+    if (!sym) { say("  no market fronted anything right now (no leg of the cross is ahead by more than its market's pot): run again after the mark moved"); return; }
+    const p = pl(sym, 0);
+    const r = await fresh(p, 2_000_000n); let s = await state(p, r); say(`  ${line(p, s)}  <- bought at NAV = I + F: fewer shares than atoms only if NAV per share > 1`);
+    say(`  RequestWithdraw ALL while F > 0: ${await sendTx(conn, funder, [insRequestWithdraw(INSM, { ...p.base, receipt: r, shares: s.rc!.shares })])}`);
+    s = await state(p, r); say(`  ${line(p, s)}  <- exitCapPayout = the shares' NAV incl. the front`);
+    await waitSlot(s.rc!.withdrawUnlockSlot + 2n);
+    if (process.env.FRONT_REPAY === "1") { say(`  RefreshLeg of the LP's legs (the loser settles: the front is repaid): ${await sendTx(conn, funder, syms.map((x) => refreshLeg(P, { dex: DEX, market: new PublicKey(mani.markets[x].market), portfolio: lp })))}`); say(`  now:    ${show(await F())}`); }
+    else say(`  now:    ${show(await F())}`);
+    s = await state(p, r); say(`  ${line(p, s)}`);
+    const v = insShareValue(s.rc!.shares, s.pool.totalShares, s.view);
+    const got = await withdraw(p, r, s.rc!.shares, `with F = $${U(s.view.insFronted)} outstanding`);
+    say(`  => paid $${U(got)} for shares bought with $2.000000: cash value $${U(v.cash)}, its part of the front $${U(v.fronted)} is NOT paid and not owed to the leaver any more (it stays with the remaining shares when the loser repays)`);
+    say(`  CloseReceipt ${await sendTx(conn, funder, [insCloseReceipt(INSM, { receipt: r, owner: O })])}`);
+    say(`  RefreshLeg of the LP's legs: ${await sendTx(conn, funder, syms.map((x) => refreshLeg(P, { dex: DEX, market: new PublicKey(mani.markets[x].market), portfolio: lp })))}`); say(`  end:    ${show(await F())}`);
   } else if (cmd === "auth") {
     for (const sym of Object.keys(mani.markets)) {
       const m = new PublicKey(mani.markets[sym].market);
