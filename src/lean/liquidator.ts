@@ -459,6 +459,10 @@ export interface LegEval {
    *  unsettled loss above it is paid from the portfolio's shared free capital — or, once another market has taken
    *  that capital first, by this market's buffer (d6d9c11 "Change 4", upstream boring_50 / 51). See keeperRefreshDue. */
   firewall?: bigint;
+  /** the leg right after a STAND-ALONE RefreshLeg (no sibling is touched): eq = shared free capital + its lockedMm +
+   *  its posPnl, mm = its MM at the mark — what a Liquidate compares when no sibling has a gain to bring. eq 0 when the
+   *  leg cannot be refreshed alone (bankrupt on its own). Used by the own-portfolio winner refresh (planTick). */
+  alone?: { eq: bigint; mm: bigint };
 }
 /**
  * d6d9c11 "Change 4" keeper duty. The program settles a leg's loss against (1) its posPnl, (2) the portfolio's SHARED
@@ -556,7 +560,9 @@ export function evaluateLeg(pfl: PflState, legIndex: number, markets: ReadonlyMa
 
   // (1) stand-alone RefreshLeg
   const rm = cloneMkt(m0), rp = clonePfl(pfl);
-  const refresh = simSettleLeg(rm, rp, rp.legs.find((l) => l.index === legIndex)!, curSlot, false);
+  const rl = rp.legs.find((l) => l.index === legIndex)!;
+  const refresh = simSettleLeg(rm, rp, rl, curSlot, false);
+  const alone = refresh.ok ? { eq: rp.capital + rl.lockedMm + rl.posPnl, mm: rl.cachedMm } : { eq: 0n, mm: src.cachedMm };
 
   // (2) Liquidate bundle: siblings first (winners, neutral, losers; bankrupt losers are probed last), then the target.
   //     v2 S1(a): mode 0 is only possible on a bankrupt leg — a solvent liquidatable leg is evaluated as the mode-1
@@ -568,7 +574,7 @@ export function evaluateLeg(pfl: PflState, legIndex: number, markets: ReadonlyMa
   return {
     portfolio: pfl.key, owner: pfl.owner, legIndex, market: src.market, marketId: src.marketId, side: src.side, rawBasis: src.rawBasis,
     notional: legNotional(m0, src), pnl: unsettledPnl(m0, src), lastRefreshSlot: src.lastRefreshSlot,
-    refreshOk: refresh.ok, refresh, siblings, blocked, liq, breaksAdl, takeoverOnly,
+    refreshOk: refresh.ok, refresh, siblings, blocked, liq, breaksAdl, takeoverOnly, alone,
     ...(LEAN_ABI[m0.abi ?? "r4"].caps.badDebt === "buffer" ? { firewall: src.posPnl + src.lockedMm } : {}),
   };
 }
@@ -823,6 +829,21 @@ export interface LiquidatorPolicy {
   maxRefreshesPerTick: number;
   /** portfolios never touched (base58) */
   exclude: ReadonlySet<string>;
+  /**
+   * OUR OWN portfolios (base58; absent / empty = off). Rule (c) — "never refresh a winner on its own: a winner refresh
+   * is what fronts insurance" — stays for everybody else. A WINNING leg of one of these is refreshed, so that its
+   * gain reaches the portfolio's shared capital (where it backs the portfolio's other legs):
+   *   "own-backed"   whenever the RefreshLeg pays the gain from the market's realizedPool alone (the simulation fronts
+   *                  nothing) and realizes at least `ownMinGain`;
+   *   "own-near-mm"  whatever it fronts, when another leg of the SAME portfolio is within `ownNearMmBps` of its
+   *                  maintenance margin (stand-alone eq < mm x (1 + ownNearMmBps / 1e4)): the gain is what keeps that
+   *                  leg from being liquidated. These go out first and are not held back by maxRefreshesPerTick.
+   */
+  ownPortfolios?: ReadonlySet<string>;
+  /** default 3000 */
+  ownNearMmBps?: bigint;
+  /** smallest realized gain worth an "own-backed" refresh (default: refreshMinLoss) */
+  ownMinGain?: bigint;
 }
 export const DEFAULT_LIQUIDATOR_POLICY: LiquidatorPolicy = {
   solventPolicy: "above-dust", dustNotional: 1_000_000n, nearBankruptSteps: 2n, takeover: false,
@@ -881,7 +902,9 @@ export function decideLiquidation(e: LegEval, m: MktState, pol: LiquidatorPolicy
 
 // ---------------------------------------------------------------- per-tick selection
 export interface PlannedLiquidation { eval: LegEval; decision: LiqDecision; /** sort key: deficit + bad debt */ urgency: bigint }
-export interface PlannedRefresh { eval: LegEval; trigger: "loss" | "repay" | "firewall"; loss: bigint }
+export interface PlannedRefresh { eval: LegEval; trigger: "loss" | "repay" | "firewall" | "own-backed" | "own-near-mm"; loss: bigint;
+  /** own-portfolio winner refreshes only: what the RefreshLeg pays into the portfolio's capital, and how much of it is fronted by insurance */
+  gain?: bigint; fronted?: bigint }
 export interface TickPlan {
   /** largest deficit first; bankrupt legs lead */
   liquidations: PlannedLiquidation[];
@@ -970,6 +993,20 @@ export function planTick(
     refreshes.push({ eval: e, trigger, loss });
     need.set(e.market, max(0n, (need.get(e.market) ?? 0n) - loss));
     if (fronted) repayMarkets.add(e.market);
+  }
+  // OUR OWN winners (policy.ownPortfolios): the only winners ever refreshed on their own
+  const own = pol.ownPortfolios;
+  if (own && own.size) {
+    const nearBps = pol.ownNearMmBps ?? 3_000n, minGain = pol.ownMinGain ?? pol.refreshMinLoss;
+    const winners = evals.filter((e) => own.has(e.portfolio) && e.pnl >= 0n && e.refreshOk && e.refresh.realized > 0n && refreshable(e.market) && !liqPfls.has(e.portfolio) && !pol.exclude.has(e.portfolio));
+    const siblingNearMm = (e: LegEval) => evals.some((s) => s.portfolio === e.portfolio && s.legIndex !== e.legIndex && s.alone !== undefined && s.alone.eq < s.alone.mm + mulDiv(s.alone.mm, nearBps, BPS_DEN));
+    const urgent: PlannedRefresh[] = [];
+    for (const e of winners) {
+      const item = { eval: e, loss: 0n, gain: e.refresh.realized, fronted: e.refresh.fronted };
+      if (siblingNearMm(e)) urgent.push({ ...item, trigger: "own-near-mm" });
+      else if (e.refresh.fronted === 0n && e.refresh.realized >= minGain && refreshes.length < pol.maxRefreshesPerTick) refreshes.push({ ...item, trigger: "own-backed" });
+    }
+    refreshes.unshift(...urgent);
   }
   return { liquidations: liqNow, refreshes, skipped: [...skipped, ...deferredLiq.map((x) => ({ ...x, decision: { ...x.decision, action: "skip" as const, reason: "per-tick cap", detail: "deferred to the next tick" } }))],
     atRisk, repayMarkets: [...repayMarkets], coolingDown: [...coolingDown].filter((k) => !repayMarkets.has(k)), legs: evals.length };

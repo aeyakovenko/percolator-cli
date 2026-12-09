@@ -21,7 +21,7 @@ mask() { sed -u -E 's/api-key=[^ &"]+/api-key=***/g; s/Bearer [A-Za-z0-9._-]+/Be
 KEYS="$HOME/.config/solana/lean-r6-mirror-devnet"
 SCRATCH="${R6_SCRATCH:-${TMPDIR:-/tmp}/lean-r6-rehearsal}"; PAUSE_K="$REPO/$D/rehearsal/keepers.pause"; PAUSE_L="$REPO/$D/rehearsal/liquidator.pause"
 MIRROR="$REPO/$D/mirror/manifest-r5-mirror.json"; FUNDED="$REPO/$D/mirror/manifest-r5-mirror.funded.json"
-LAYOUT=(PRIZE_USD=694.20 LIQ_USD=80 LIQ_LAYOUT=shared BUFFER_USD=694.20 BUFFER_AUTH=none PRIZE_LEVERAGE=2 AMM_CAPS=prize INS_COOLDOWN_SLOTS=0)
+LAYOUT=(PRIZE_USD=694.20 LIQ_USD=80 LIQ_LAYOUT=shared BUFFER_USD=694.20 BUFFER_AUTH=none PRIZE_LAYOUT=pairs PRIZE_LEVERAGE=2 AMM_CAPS=prize INS_COOLDOWN_SLOTS=0)
 case "${1:-}" in
   mirror)
     mkdir -p "$D/mirror"

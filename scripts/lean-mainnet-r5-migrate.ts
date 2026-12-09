@@ -404,7 +404,7 @@ const conserve = async (what: string) => { const c = await conservation(conn, P,
   }
   if (!st.steps.funded) {
     const env = { ...process.env, V2_REV: "08abab6", V2_MANIFEST: NEW_MANI_PATH, V2_KEY_DIR: KEY_DIR, V2_BUILD_DIR: BUILD, V2_NO_MINT: "1", PRIZE_USD: U(TARGET), BUFFER_USD: U(TARGET), BUFFER_AUTH: "none", INSURANCE_AUTH: "module",
-      INS_COOLDOWN_SLOTS: "0", LIQ_LAYOUT: "shared", PRIZE_LEVERAGE: "2", AMM_CAPS: "prize", FUND_CAP_8H_BPS: FUND_CAP, FUND_BPS_PER_STEP: FUND_STEP, SOLANA_RPC_URL: rpcUrl };
+      INS_COOLDOWN_SLOTS: "0", LIQ_LAYOUT: "shared", PRIZE_LAYOUT: "pairs", PRIZE_LEVERAGE: "2", AMM_CAPS: "prize", FUND_CAP_8H_BPS: FUND_CAP, FUND_BPS_PER_STEP: FUND_STEP, SOLANA_RPC_URL: rpcUrl };
     await assertCluster(conn, CLUSTER);
     const r = spawnSync("npx", ["tsx", `${REPO}/scripts/lean-v2-deploy.ts`, DEVNET ? "--devnet" : "--live"], { encoding: "utf8", env, maxBuffer: 1 << 26, cwd: REPO });
     for (const l of `${r.stdout ?? ""}${r.stderr ?? ""}`.split("\n")) if (l.trim() && !/npm warn/.test(l)) say(`  | ${l}`);

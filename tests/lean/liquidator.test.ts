@@ -1046,3 +1046,54 @@ test("capital: topupRoom counts only the top-ups of the last 24 h", () => {
   assert.equal(topupRoom($(50), [{ ms: now - h, amount: $(60) }], now), 0n);
   assert.equal(topupRoom($(50), [{ ms: now - 24 * h, amount: $(50) }], now), $(50));   // exactly 24 h old: out of the window
 });
+
+// ---------------------------------------------------------------- OUR OWN winners (policy.ownPortfolios)
+test("own winners: a backed gain of OUR portfolio is refreshed (nothing fronted); a third party's winner never is", () => {
+  const b = mkt({ marketId: 2n, realizedPool: $(50) });
+  const ours = pfl($(20), [leg(b, SIDE.LONG, E6 / 10n)]), theirs = pfl($(20), [leg(b, SIDE.LONG, E6 / 10n)]);
+  move(b, $(10));                                                             // each 0.1 long gains $1
+  const evals = [ours, theirs].flatMap((p) => evaluatePortfolio(p, mapOf(b), SLOT));
+  assert.deepEqual(planTick(evals, mapOf(b), POL, SLOT).refreshes, []);        // rule (c): no winner on its own
+  const plan = planTick(evals, mapOf(b), { ...POL, ownPortfolios: new Set([ours.key]) }, SLOT);
+  assert.deepEqual(plan.refreshes.map((r) => [r.eval.portfolio, r.trigger, r.gain, r.fronted, r.loss]), [[ours.key, "own-backed", $(1), 0n, 0n]]);
+  // below the minimum gain: not worth a transaction; excluded portfolios stay untouched
+  assert.deepEqual(planTick(evals, mapOf(b), { ...POL, ownPortfolios: new Set([ours.key]), ownMinGain: $(2) }, SLOT).refreshes, []);
+  assert.deepEqual(planTick(evals, mapOf(b), { ...POL, ownPortfolios: new Set([ours.key]), exclude: new Set([ours.key]) }, SLOT).refreshes, []);
+});
+test("own winners: an UNBACKED gain (insurance would front it) is refreshed only when a sibling leg of the same portfolio is near maintenance — then first", () => {
+  const a = mkt({ marketId: 1n }), b = mkt({ marketId: 2n, realizedPool: 0n });  // B has nothing realized: a winner refresh fronts
+  const p = pfl($(11.278), [leg(b, SIDE.LONG, E6 / 10n), leg(a, SIDE.SHORT)]);    // free 4.678; A short 1.0 (lock 6)
+  const other = pfl($(50), [leg(a, SIDE.SHORT)]);                                 // a third-party loser on A
+  move(b, $(10));                                                                 // our B long gains $1 (unbacked)
+  const own = { ...POL, ownPortfolios: new Set([p.key]) };
+  let evals = [p, other].flatMap((q) => evaluatePortfolio(q, mapOf(a, b), SLOT));
+  const w = evals.find((e) => e.portfolio === p.key && e.market === b.key)!;
+  assert.equal(w.refresh.fronted, $(1)); assert.equal(w.refresh.realized, $(1));
+  // the A leg alone (no sibling touched): eq = free 4.678 + its lock 6 vs MM 6 — far above 1.3 x MM
+  assert.deepEqual(evals.find((e) => e.portfolio === p.key && e.market === a.key)!.alone, { eq: $(10.678), mm: $(6) });
+  assert.deepEqual(planTick(evals, mapOf(a, b), own, SLOT).refreshes, []);       // healthy sibling: do not front
+  move(a, $(4));                                                                  // the A short loses $4: eq 6.678 vs MM 6.24 (x 1.3 = 8.112)
+  evals = [p, other].flatMap((q) => evaluatePortfolio(q, mapOf(a, b), SLOT));
+  assert.deepEqual(evals.find((e) => e.portfolio === p.key && e.market === a.key)!.alone, { eq: $(6.678), mm: $(6.24) });
+  const plan = planTick(evals, mapOf(a, b), own, SLOT);
+  assert.deepEqual(plan.refreshes.map((r) => [r.eval.portfolio, r.eval.market, r.trigger]), [[p.key, b.key, "own-near-mm"], [p.key, a.key, "loss"], [other.key, a.key, "loss"]]);
+  assert.equal(plan.refreshes[0].fronted, $(1)); assert.equal(plan.liquidations.length, 0);
+  // not held back by the per-tick cap, and a narrower band moves the trigger
+  assert.equal(planTick(evals, mapOf(a, b), { ...own, maxRefreshesPerTick: 0 }, SLOT).refreshes[0]?.trigger, "own-near-mm");
+  assert.equal(planTick(evals, mapOf(a, b), { ...own, ownNearMmBps: 500n }, SLOT).refreshes.some((r) => r.trigger === "own-near-mm"), false);
+  // without the policy the same state leaves the winner alone (the existing behaviour)
+  assert.deepEqual(planTick(evals, mapOf(a, b), POL, SLOT).refreshes.map((r) => r.trigger), ["loss", "loss"]);
+});
+test("own winners: the sibling's gain is swept into the shared capital by the Liquidate bundle itself — a cross portfolio whose winner covers the loser is NOT liquidatable", () => {
+  const a = mkt({ marketId: 1n }), b = mkt({ marketId: 2n, realizedPool: $(50) });
+  const p = pfl($(13.2), [leg(b, SIDE.LONG), leg(a, SIDE.SHORT)]);               // free 1.2; both 1.0 (lock 6 each)
+  move(a, $(5)); move(b, $(5));                                                   // both markets up 5 %: the short loses 5, the long gains 5
+  const e = evaluateLeg(p, 1, mapOf(a, b), SLOT);
+  // alone the A short is under water: 1.2 + 6 - 5 = 2.2 < MM 6.3 …
+  assert.deepEqual(e.alone, { eq: $(2.2), mm: $(6.3) });
+  // … but the bundle refreshes the B long first (its market trails the Liquidate): +5 of capital, 0.3 of it into B's
+  // higher MM lock -> the A short has 1.2 + 5 - 0.3 - 5 + 6 = 6.9 >= MM 6.3: positionHealthy
+  assert.deepEqual(e.siblings, [{ legIndex: 0, market: b.key, kind: "refresh" }]);
+  assert.equal(e.liq.ok, false); assert.equal(e.liq.err, "positionHealthy");
+  assert.equal(planTick([e], mapOf(a, b), { ...POL, takeover: true }, SLOT).liquidations.length, 0);
+});

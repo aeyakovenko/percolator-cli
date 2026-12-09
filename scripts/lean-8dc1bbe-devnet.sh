@@ -18,7 +18,7 @@ export SOLANA_RPC_URL="https://devnet.helius-rpc.com/?api-key=$(tr -d '[:space:]
 export LEAN_RPC_URL="$SOLANA_RPC_URL"
 mask() { sed -u -E 's/api-key=[^ &"]+/api-key=***/g; s/Bearer [A-Za-z0-9._-]+/Bearer ***/g' | grep --line-buffered -v 'npm warn'; }
 # the funded round-5 markets: $555.73 of insurance through the module (cooldown 0) + a $555.73 donate-only buffer, front cap 5000
-LAYOUT=(PRIZE_USD=555.73 LIQ_USD=80 LIQ_LAYOUT=shared BUFFER_USD=555.73 BUFFER_AUTH=none PRIZE_LEVERAGE=2 AMM_CAPS=prize INS_COOLDOWN_SLOTS=0 V2_STOP_AFTER=markets)
+LAYOUT=(PRIZE_USD=555.73 LIQ_USD=80 LIQ_LAYOUT=shared BUFFER_USD=555.73 BUFFER_AUTH=none PRIZE_LAYOUT=pairs PRIZE_LEVERAGE=2 AMM_CAPS=prize INS_COOLDOWN_SLOTS=0 V2_STOP_AFTER=markets)
 MIRROR_KEYS="$HOME/.config/solana/lean-8dc1bbe-inplace-devnet"; MIRROR_MANI="$REPO/$D/inplace/manifest-08abab6-mirror.json"
 FRESH_KEYS="$HOME/.config/solana/lean-8dc1bbe-devnet"; FRESH_MANI="$REPO/$D/manifest-v2-devnet.json"
 case "${1:-}" in

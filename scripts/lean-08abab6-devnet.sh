@@ -15,7 +15,7 @@ D=lean-devnet/08abab6
 export SOLANA_RPC_URL="https://devnet.helius-rpc.com/?api-key=$(tr -d '[:space:]' < "$HOME/.helius")"
 export LEAN_RPC_URL="$SOLANA_RPC_URL"
 mask() { sed -u -E 's/api-key=[^ &"]+/api-key=***/g; s/Bearer [A-Za-z0-9._-]+/Bearer ***/g' | grep --line-buffered -v 'npm warn'; }
-LAYOUT=(PRIZE_USD=694.20 LIQ_USD=80 LIQ_LAYOUT=shared BUFFER_USD=694.20 BUFFER_AUTH=none PRIZE_LEVERAGE=2 AMM_CAPS=prize INS_COOLDOWN_SLOTS=0)
+LAYOUT=(PRIZE_USD=694.20 LIQ_USD=80 LIQ_LAYOUT=shared BUFFER_USD=694.20 BUFFER_AUTH=none PRIZE_LAYOUT=pairs PRIZE_LEVERAGE=2 AMM_CAPS=prize INS_COOLDOWN_SLOTS=0)
 case "${1:-}" in
   fresh)
     env "${LAYOUT[@]}" V2_REV=08abab6 V2_DEVNET_KEY_DIR="$HOME/.config/solana/lean-08abab6-r5-devnet" V2_MANIFEST="$REPO/$D/manifest-v2-devnet-r5.json" \

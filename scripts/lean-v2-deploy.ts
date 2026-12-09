@@ -27,8 +27,11 @@
  *                     reward-cfg key (the market's immutable rewardRecipient derives from it) is persisted 0600 BEFORE
  *                     CreateMarket is sent
  *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,712 B) + its LP portfolio, bound
- *    5 prizes         vault portfolio, userCross portfolio, AMM LP capital (PRIZE_USD each; the two insurance prizes are
- *                     deposited in step 3)
+ *    5 prizes         PRIZE_LAYOUT=cross (the default of a mainnet round since round 7): ONE cross-margined user
+ *                     portfolio, long BTC + short ETH opened AGAINST THE OracleAmm at PRIZE_LEVERAGE (default "max"),
+ *                     so the LP carries the opposite inventory; the ctx's caps are sized for it. PRIZE_LAYOUT=pairs
+ *                     (rounds 5 / 6; the devnet default): per market a long and a short portfolio opened against each
+ *                     other. See PRIZE_LAYOUT below. (The two insurance prizes are deposited in step 3.)
  *    6 liquidator     takeover portfolios owned by the liquidator key (LIQ_LAYOUT=sides: one per side, the default;
  *                     LIQ_LAYOUT=shared: ONE small portfolio for both sides, used in slices): on v2 a SOLVENT
  *                     under-margined leg can only be liquidated by a mode-1 takeover (S1(a))
@@ -102,9 +105,10 @@ import {
   initDexV2, createMarketV2, marketParamsV2Problem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsuranceV2, depositBuffer, setPortfolioMatcher, trade, withLegRefresh, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCapV2, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParamsV2, type VaultAccounts, type ClusterName,
+  planCross, adverseMoves, fmtX, fmtPct, fmtMove, oracleAmmTradeFresh, TRADE_MODE, SIDE, type CrossPlan,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep } from "./_r4-eth-lib.js";
-import { pythCranker } from "./_r5-lib.js";
+import { pythCranker, legRaw } from "./_r5-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -147,7 +151,27 @@ const PRIZE = parseUsd(process.env.PRIZE_USD ?? (DEVNET ? "20" : "694.20"));
 /** the long / short prize portfolios of a market are opened against each other at this leverage (notional = leverage x
  *  PRIZE each; 0 = no positions, the devnet default: the smoke opens its own). IM is 20% (max 5x); at 2x a position is
  *  liquidatable after a ~44% move against it and bankrupt after 50% */
-const LEVERAGE = BigInt(process.env.PRIZE_LEVERAGE ?? (DEVNET ? "0" : "2"));
+/** PRIZE_LAYOUT — how the position prizes are laid out:
+ *    cross  (DEFAULT for a mainnet round) ONE user portfolio holds long BTC + short ETH, every unit opened AGAINST THE
+ *           OracleAmm; the AMM LP carries the opposite inventory on both markets. Money at risk on: cross-margin
+ *           isolation, the LP pin, spread, toxic flow, the liquidator's unload. The cross portfolio and the LP share SIX
+ *           targets (6 x PRIZE). PRIZE_LEVERAGE = total notional / the cross portfolio's collateral: a number, or "max"
+ *           (default) = 95 % of the initial-margin limit (4.75x at IM 2000, 9.5x at IM 1000, 19x at IM 500).
+ *           THE LIMIT THAT DECIDES THE SPLIT: InitOracleAmm accepts maxUtilBps 1..20000 only, and every
+ *           inventory-increasing fill needs notional <= lpEquity x maxUtil / nMarkets — the LP never carries more than
+ *           2 x its equity, so cross notional <= 2 x LP equity whatever IM is. Hence the cross collateral is
+ *             CROSS_USD=<usd> | CROSS_TARGETS=<n> | default AUTO = the largest collateral (in quarter targets, at most
+ *             2 targets) that still reaches the leverage asked for at 95 % of that limit: 6 x PRIZE x 1.9 / (lev + 1.9)
+ *             — 0.5 target at 19x, 1 target at 9.5x, 1.5 targets at 4.75x; 2 targets hold the cross at 3.8x;
+ *           the LP gets the rest of the six targets. The ctx's caps are SIZED FOR THAT POSITION (maxInvQty = 110 % of
+ *           a cross leg, maxFillQty = maxInvQty / 7, maxUtilBps 20000): caps of "one target per market" (round 5 / 6)
+ *           hold a 4-target cross at 0.5x.
+ *    pairs  (round 5 / 6 as born; the devnet default — the smoke opens its own positions) per market a long and a short
+ *           portfolio of PRIZE each, opened against each other at PRIZE_LEVERAGE (0..4); the LP stays flat. */
+const PRIZE_LAYOUT = (process.env.PRIZE_LAYOUT ?? (DEVNET ? "pairs" : "cross")).toLowerCase();
+if (PRIZE_LAYOUT !== "cross" && PRIZE_LAYOUT !== "pairs") throw new Error("PRIZE_LAYOUT must be cross or pairs");
+const CROSS_LAYOUT = PRIZE_LAYOUT === "cross";
+const LEVERAGE = CROSS_LAYOUT ? 0n : BigInt(process.env.PRIZE_LEVERAGE ?? (DEVNET ? "0" : "2"));
 if (LEVERAGE < 0n || LEVERAGE > 4n) throw new Error("PRIZE_LEVERAGE must be 0..4 (IM 20%: 5x is the limit at the opening mark)");
 const LIQ = parseUsd(process.env.LIQ_USD ?? (DEVNET ? "20" : "80"));   // round 5: ONE shared takeover portfolio of ~$80 (lean-devnet/dcf6996-takeover: "Capital")
 if (process.env.FUNDING !== undefined) throw new Error("FUNDING=on|off is gone with the built-in funding (06b4f17): FUND_CAP_8H_BPS=<0..1000> is the oracle-funding cap (0 = off), FUND_BPS_PER_STEP the adapter's per-crank bound");
@@ -207,6 +231,17 @@ if (Number(process.env.V2_ROUND ?? "5") >= 6 && BUF_AUTH_MODE !== "wallet") thro
 // MAX_MOVE_BPS overrides; a matcher band below 10 bps is refused (the Pyth conf pad alone is 4-7 bps).
 const MAX_MOVE = BigInt(process.env.MAX_MOVE_BPS ?? "5");
 const IM_BPS = BigInt(process.env.IM_BPS ?? "2000"), MM_BPS = BigInt(process.env.MM_BPS ?? "1000");
+/** cross layout: the leverage asked for, bps of the cross portfolio's collateral ("max" = 95 % of the IM limit; 0 = none) */
+const CROSS_LEV_MAX = (10_000n * 10_000n * 95n) / (IM_BPS * 100n);
+const CROSS_LEV_BPS = !CROSS_LAYOUT ? 0n : (process.env.PRIZE_LEVERAGE ?? "max").toLowerCase() === "max" ? CROSS_LEV_MAX : BigInt(Math.round(Number(process.env.PRIZE_LEVERAGE) * 10_000));
+if (CROSS_LAYOUT && !(CROSS_LEV_BPS >= 0n && CROSS_LEV_BPS <= (10_000n * 10_000n) / IM_BPS)) throw new Error(`PRIZE_LEVERAGE must be "max" or 0..${Number((10_000n * 10_000n) / IM_BPS) / 1e4} (IM ${IM_BPS} bps)`);
+/** the matcher's utilisation ceiling (InitOracleAmm: maxUtilBps 1..20000) and the share of it the plan uses (the mark moves) */
+const AMM_UTIL_MAX = 20_000n, AMM_UTIL_PLAN = 19_000n;
+/** cross layout: the cross portfolio's collateral and the LP's (together six targets); see PRIZE_LAYOUT */
+const CROSS_EQ = !CROSS_LAYOUT ? 0n : process.env.CROSS_USD ? parseUsd(process.env.CROSS_USD) : process.env.CROSS_TARGETS ? BigInt(Math.round(Number(process.env.CROSS_TARGETS) * 1e6)) * PRIZE / 1_000_000n
+  : (() => { const q = PRIZE / 4n, auto = (6n * PRIZE * AMM_UTIL_PLAN) / ((CROSS_LEV_BPS > 0n ? CROSS_LEV_BPS : 1n) + AMM_UTIL_PLAN), r = (auto / q) * q; return r > 2n * PRIZE ? 2n * PRIZE : r < q ? q : r; })();
+const LP_EQ = CROSS_LAYOUT ? 6n * PRIZE - CROSS_EQ : 2n * PRIZE;
+if (CROSS_LAYOUT && !(CROSS_EQ > 0n && CROSS_EQ < 6n * PRIZE)) throw new Error("the cross collateral (CROSS_USD / CROSS_TARGETS) must be above 0 and below 6 x PRIZE_USD");
 /** what TradeWithMatcher hands the OracleAmm as its band for these markets (the opening cap; 06b4f17: IM - MM) */
 const AMM_BAND = matcherBandBps("v2", { maxMoveBps: MAX_MOVE, imBps: IM_BPS, mmBps: MM_BPS });
 if (AMM_BAND < 10n && process.env.ALLOW_DEAD_AMM !== "yes") throw new Error(`matcher band ${AMM_BAND} bps (maxMove ${MAX_MOVE}, IM ${IM_BPS}, MM ${MM_BPS}): the OracleAmm rejects (604) every open outside mark +- band and the conf pad alone is 4-7 bps. Set ALLOW_DEAD_AMM=yes to deploy an AMM nobody can open against.`);
@@ -536,24 +571,35 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   // utilization split equally over the allowed markets). The two AMM targets ($PRIZE per market) are therefore ONE
   // portfolio holding 2 x PRIZE. Caps: mainnet = each market's inventory is capped at a notional of ONE target
   // (maxInvQty = PRIZE / mark, maxFillQty = maxInvQty / 7); devnet keeps the r4 caps (the smoke's quantities).
-  const capOf = (s: Sym) => (DEVNET && process.env.AMM_CAPS !== "prize" ? AMM_CAPS[s] : { maxInvQty: (PRIZE * POS_SCALE) / mk[s].price, maxFillQty: (PRIZE * POS_SCALE) / mk[s].price / 7n });
-  const lp = await portfolio("ammLp", funder, 2n * PRIZE, (k) => { mani.prizes.ammLp = k; }, mani.prizes.ammLp);
+  // CROSS layout: the caps follow the position instead. The cross legs are sized against the margins and 95 % of the
+  // matcher's utilisation ceiling (5 % is left for the mark to move between here and the fills), then maxInvQty = 110 %
+  // of a leg, maxFillQty = maxInvQty / 7, maxUtilBps = the ceiling (20000).
+  const HUGE = 1n << 60n;
+  const crossSize: CrossPlan | null = CROSS_LAYOUT && CROSS_LEV_BPS > 0n ? planCross({ equity: CROSS_EQ, leverageBps: CROSS_LEV_BPS, imBps: IM_BPS, lp: { equity: LP_EQ, maxUtilBps: AMM_UTIL_PLAN, allowedCount: 2n },
+    legs: SYMS.map((s, i) => ({ symbol: s, takerIsLong: i === 0, mark: mk[s].price, maxInvQty: HUGE, maxFillQty: HUGE, lpInvSameSide: 0n, held: 0n })) }) : null;
+  if (crossSize && crossSize.leverageBps * 100n < CROSS_LEV_BPS * 97n) ck.note(`CROSS LEVERAGE ${fmtX(crossSize.leverageBps)}, not the ${fmtX(CROSS_LEV_BPS)} asked for: limited by ${[...new Set(crossSize.legs.map((l) => l.limit))].join(" / ")} — the LP ($${U(LP_EQ)}) may carry at most ${Number(AMM_UTIL_MAX) / 1e4} x its equity (InitOracleAmm: maxUtilBps <= ${AMM_UTIL_MAX}). A smaller cross collateral (CROSS_USD; AUTO when neither CROSS_USD nor CROSS_TARGETS is set) reaches it`);
+  const crossLeg = (s: Sym) => crossSize!.legs.find((l) => l.symbol === s)!;
+  const crossUtil = crossSize ? AMM_UTIL_MAX : AMM_PARAMS.maxUtilBps;
+  const AMM_PARAMS_EFF = { ...AMM_PARAMS, maxUtilBps: crossUtil };
+  const capOf = (s: Sym) => (crossSize ? { maxInvQty: (crossLeg(s).qty * 110n) / 100n, maxFillQty: (crossLeg(s).qty * 110n) / 100n / 7n }
+    : DEVNET && process.env.AMM_CAPS !== "prize" ? AMM_CAPS[s] : { maxInvQty: (PRIZE * POS_SCALE) / mk[s].price, maxFillQty: (PRIZE * POS_SCALE) / mk[s].price / 7n });
+  const lp = await portfolio("ammLp", funder, LP_EQ, (k) => { mani.prizes.ammLp = k; }, mani.prizes.ammLp);
   if (!mani.ammVault?.ctx) {
     const ctxKp = Keypair.generate(), ctxRent = await rent(V2.sizes.oracleAmmCtx);
     need.solRent += ctxRent;
     const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: ctxKp.publicKey, lamports: ctxRent, space: V2.sizes.oracleAmmCtx, programId: AMM }),
       // 08abab6 (#30): account 1 of InitOracleAmm is the LP portfolio the ctx is pinned to (06b4f17: an unused payer)
-      oracleAmmInit(AMM, { ctx: ctxKp.publicKey, owner: O, percolator: P, ...(REV_CAPS.ammLpPin ? { lpPortfolio: lp } : {}), ...AMM_PARAMS, paused: false,
+      oracleAmmInit(AMM, { ctx: ctxKp.publicKey, owner: O, percolator: P, ...(REV_CAPS.ammLpPin ? { lpPortfolio: lp } : {}), ...AMM_PARAMS_EFF, paused: false,
         markets: SYMS.map((s) => ({ marketId: mk[s].marketId, feed: mk[s].feed, feedType: FEED_TYPE.PYTH_V2, feedId: Buffer.from(mk[s].feedId, "hex"), corrGroup: 1, market: mk[s].market, adapterCfg: mk[s].adapterCfg,
           maxInvQty: capOf(s).maxInvQty, maxFillQty: capOf(s).maxFillQty, maxFeedAge: AMM_MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS })) }),
       setPortfolioMatcher(P, { portfolio: lp, owner: O, matcherCtx: ctxKp.publicKey })];
-    if (!EXEC) say(`  PLAN OracleAmm ctx ${V2.sizes.oracleAmmCtx} B (rent ${sol(ctxRent)} SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets (maxFeedAge ${AMM_MAX_FEED_AGE} s: every fill is rejected 300 while the price account is older; the adapter's own limit stays ${MAX_FEED_AGE} s), AMM profile "${AMM_PROFILE}", caps ${SYMS.map((s) => `${s} maxInv ${capOf(s).maxInvQty} (~$${U((capOf(s).maxInvQty * mk[s].price) / POS_SCALE)}) / maxFill ${capOf(s).maxFillQty}`).join(", ")}; ONE LP portfolio ($${U(2n * PRIZE)} = both markets' AMM targets) bound`);
+    if (!EXEC) say(`  PLAN OracleAmm ctx ${V2.sizes.oracleAmmCtx} B (rent ${sol(ctxRent)} SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets (maxFeedAge ${AMM_MAX_FEED_AGE} s: every fill is rejected 300 while the price account is older; the adapter's own limit stays ${MAX_FEED_AGE} s), AMM profile "${AMM_PROFILE}", caps ${SYMS.map((s) => `${s} maxInv ${capOf(s).maxInvQty} (~$${U((capOf(s).maxInvQty * mk[s].price) / POS_SCALE)}) / maxFill ${capOf(s).maxFillQty}`).join(", ")}; maxUtil ${AMM_PARAMS_EFF.maxUtilBps} bps; ONE LP portfolio ($${U(LP_EQ)}) bound`);
     else {
       await send("amm.ctx+bind", ixs, [ctxKp]);
       const ctx = parseOracleAmmCtx((await acct(conn, ctxKp.publicKey))!);
       const floor = oracleAmmMinHalfSpreadBps({ baseSpreadBps: ctx.baseSpreadBps, reduceSpreadBps: ctx.reduceSpreadBps, maxSkewBps: ctx.maxSkewBps, crossBetaBps: ctx.crossBetaBps } as any);
       mani.ammVault = { kind: "OracleAmm", layout: ctx.layout, matcherProgram: AMM.toBase58(), ctx: ctxKp.publicKey.toBase58(), lpPortfolio: lp.toBase58(), ownerKey: null,
-        ...Object.fromEntries(Object.entries(AMM_PARAMS).map(([k, v]) => [k, Number(v)])), halfSpreadBps: Number(ctx.baseSpreadBps), minHalfSpreadBps: Number(floor), feeOnTop: true,
+        ...Object.fromEntries(Object.entries(AMM_PARAMS_EFF).map(([k, v]) => [k, Number(v)])), halfSpreadBps: Number(ctx.baseSpreadBps), minHalfSpreadBps: Number(floor), feeOnTop: true,
         allowedMarketIds: SYMS.map((s) => mk[s].marketId.toString()),
         markets: SYMS.map((s) => ({ symbol: s, marketId: mk[s].marketId.toString(), market: mk[s].market.toBase58(), feedType: 1, feedAccount: mk[s].feed.toBase58(), feedProgram: ctx.slots.find((x) => x.marketId === mk[s].marketId)!.feedOwner.toBase58(),
           corrGroup: 1, tradeFeeBps: 2, maxInvQty: capOf(s).maxInvQty.toString(), maxFillQty: capOf(s).maxFillQty.toString(), maxFeedAge: AMM_MAX_FEED_AGE.toString(), maxFeedAgeUnit: "seconds", maxConfBps: MAX_CONF_BPS.toString() })),
@@ -563,11 +609,58 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   }
   // per market: a long and a short prize portfolio (PRIZE each), opened against each other at LEVERAGE (bilateral, at the mark)
   const pos: Record<string, PublicKey> = {};
+  let crossPfl: PublicKey | null = null;
+  if (CROSS_LAYOUT) {
+    // ONE cross-margined user portfolio: long BTC + short ETH, opened against the OracleAmm (the LP takes the other side)
+    crossPfl = await portfolio("userCross", funder, CROSS_EQ, (k) => { mani.prizes.layout = "cross-amm"; mani.prizes.userCross = k; }, mani.prizes.layout === "cross-amm" ? mani.prizes.userCross : undefined);
+    // legacy names the monitors / smoke read
+    if (EXEC) { Object.assign(mani.prizes, { layout: "cross-amm", userCross: crossPfl.toBase58(), userLong: crossPfl.toBase58(), vaultPortfolio: crossPfl.toBase58() }); save(); }
+    if (!crossSize) { if (!EXEC) say("  PLAN cross position: none (PRIZE_LEVERAGE=0)"); }
+    else {
+      const N = crossSize.notional, [la, lb] = crossSize.legs;
+      const liq = adverseMoves({ equity: CROSS_EQ, longNotional: la.notional, shortNotional: lb.notional }, MM_BPS), bk = adverseMoves({ equity: CROSS_EQ, longNotional: la.notional, shortNotional: lb.notional }, 0n);
+      const lpLiq = adverseMoves({ equity: LP_EQ, longNotional: lb.notional, shortNotional: la.notional }, MM_BPS), lpBk = adverseMoves({ equity: LP_EQ, longNotional: lb.notional, shortNotional: la.notional }, 0n);
+      const txt = `cross portfolio $${U(CROSS_EQ)}: ${crossSize.legs.map((l) => `${l.takerIsLong ? "LONG" : "SHORT"} ${l.qty} ${l.symbol} = $${U(l.notional)} [${l.limit}]`).join(" + ")} against the OracleAmm = ${fmtX(crossSize.leverageBps)} (asked ${fmtX(CROSS_LEV_BPS)}; IM ${IM_BPS} / MM ${MM_BPS}); caps ${SYMS.map((s) => `${s} maxInv ${capOf(s).maxInvQty} / maxFill ${capOf(s).maxFillQty}`).join(", ")}, maxUtil ${crossUtil} bps. ` +
+        `LIQUIDATABLE after ${fmtMove(la.symbol, "-", liq.longOnlyBps)} alone | ${fmtMove(lb.symbol, "+", liq.shortOnlyBps)} alone | both ${fmtPct(liq.bothBps)} each; BANKRUPT after ${fmtMove(la.symbol, "-", bk.longOnlyBps)} | ${fmtMove(lb.symbol, "+", bk.shortOnlyBps)} | both ${fmtPct(bk.bothBps)}. ` +
+        `AMM LP $${U(LP_EQ)} short ${la.symbol} + long ${lb.symbol} at ${fmtX(crossSize.lpLeverageBps)}: liquidatable after ${fmtMove(lb.symbol, "-", lpLiq.longOnlyBps)} | ${fmtMove(la.symbol, "+", lpLiq.shortOnlyBps)} | both ${fmtPct(lpLiq.bothBps)}; bankrupt after ${fmtMove(lb.symbol, "-", lpBk.longOnlyBps)} | ${fmtMove(la.symbol, "+", lpBk.shortOnlyBps)} | both ${fmtPct(lpBk.bothBps)}`;
+      for (const n of crossSize.notes) ck.note(n);
+      if (!EXEC) say(`  PLAN ${txt}; opened in fills of <= maxFillQty (TradeWithMatcher mode 4, the two markets alternating); taker cost ~${AMM_REST_EDGE}..${AMM_WORST_EDGE} bps of $${U(N)}`);
+      else if (!mani.prizes.cross) {
+        const CTXK = new PublicKey(mani.ammVault.ctx), fills: Record<string, { sig: string; qty: string }[]> = (mani.prizes.crossFills ??= {});
+        const held = async (l: { symbol: string; takerIsLong: boolean }) => legRaw(parsePortfolio((await acct(conn, crossPfl!))!), mk[l.symbol as Sym].marketId, l.takerIsLong ? SIDE.LONG : SIDE.SHORT);
+        let stuck = 0;
+        for (let round = 0; round < 80 && stuck < 10; round++) {
+          let open = 0;
+          for (const l of crossSize.legs) {
+            const s = l.symbol as Sym, h = await held(l);
+            if (h >= l.qty) continue;
+            open++;
+            const q = l.qty - h < capOf(s).maxFillQty ? l.qty - h : capOf(s).maxFillQty;
+            try {
+              if (stuck > 0 || round === 0) await pythCranker(conn, funder, { adapter: ADP, adapterCfg: mk[s].adapterCfg, percolator: P, market: mk[s].market, feedId: mk[s].feedId, symbol: s, shardId: DEFAULT_PYTH_SHARD_ID, treasuryId: 7, seedTag: "v2d", log: () => undefined }).crank();
+              const m = parseMarket((await acct(conn, mk[s].market))!), limitPrice = l.takerIsLong ? m.markPrice + (m.markPrice * 30n) / 10_000n : m.markPrice - (m.markPrice * 30n) / 10_000n;
+              const sig = await send(`${s}.open-cross.${h}`, await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: crossPfl!, taker: O, lpPortfolio: lp, matcherProgram: AMM, matcherCtx: CTXK, leg: { market: mk[s].market, mode: TRADE_MODE.NETTED, takerIsLong: l.takerIsLong, maxQty: q, limitPrice } }), [], 900_000);
+              (fills[s] ??= []).push({ sig, qty: ((await held(l)) - h).toString() }); save(); stuck = 0;
+            } catch (e) { stuck++; say(`    retry ${s} cross fill (${maskSecrets(String((e as Error).message)).slice(0, 120)})`); await sleep(1500); }
+          }
+          if (open === 0) break;
+        }
+        const now = await Promise.all(crossSize.legs.map(held));
+        if (!crossSize.legs.every((l, i) => now[i] >= l.qty)) throw new Error("the cross legs are not fully open: run again (the open resumes from the chain)");
+        mani.prizes.cross = JSON.parse(JSON.stringify({ name: "userCross", portfolio: crossPfl.toBase58(), counterparty: "OracleAmm", lpPortfolio: lp.toBase58(), ctx: mani.ammVault.ctx, collateral: CROSS_EQ, notional: N, leverageBps: crossSize.leverageBps, lpLeverageBps: crossSize.lpLeverageBps,
+          leverageAskedBps: CROSS_LEV_BPS, legs: Object.fromEntries(crossSize.legs.map((l, i) => [l.symbol, { side: l.takerIsLong ? "long" : "short", qty: now[i], notional: l.notional, mark: mk[l.symbol as Sym].price, limit: l.limit, fills: fills[l.symbol] ?? [] }])),
+          liquidatable: liq, bankrupt: bk, lpLiquidatable: lpLiq, lpBankrupt: lpBk, at: new Date().toISOString() }, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
+        delete mani.prizes.crossFills; save();
+        say(`    ${txt}`);
+      }
+    }
+  } else {
   for (const s of SYMS) for (const side of ["Long", "Short"] as const) { const n = `${s.toLowerCase()}${side}`; pos[n] = await portfolio(n, funder, PRIZE, (k) => { mani.prizes[n] = k; }, mani.prizes[n]); }
   // legacy names the keepers / monitors / smoke read: userCross = BTC long, vaultPortfolio = BTC short
   const vaultPfl = pos.btcShort, userCross = pos.btcLong;
   if (EXEC) { Object.assign(mani.prizes, { vaultPortfolio: vaultPfl.toBase58(), userCross: userCross.toBase58(), userLong: userCross.toBase58() }); save(); }
-  for (const s of SYMS) {
+  }
+  for (const s of CROSS_LAYOUT ? [] : SYMS) {
     if (LEVERAGE === 0n) { if (!EXEC) say(`  PLAN ${s} positions: none (PRIZE_LEVERAGE=0)`); continue; }
     const qty = (LEVERAGE * PRIZE * POS_SCALE) / mk[s].price, L = pos[`${s.toLowerCase()}Long`], S = pos[`${s.toLowerCase()}Short`];
     if (!EXEC) { say(`  PLAN ${s} positions: ${s.toLowerCase()}Long buys ${qty} units from ${s.toLowerCase()}Short at the mark (bilateral Trade mode 0 right after a Pyth crank): notional ~$${U((qty * mk[s].price) / POS_SCALE)} each = ${LEVERAGE}x of $${U(PRIZE)}; IM 20% = $${U((qty * mk[s].price) / POS_SCALE / 5n)}, MM 10%; each side pays the 2 bps trade fee ($${U((qty * mk[s].price) / POS_SCALE / 5000n)}) into the reward pot`); continue; }
@@ -627,7 +720,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     say("\n[DRY totals — mainnet]");
     say(`  SOL: program rent ${sol(need.solRentPrograms)} (kept while deployed) + transient deploy buffers up to ${sol(need.solRentPrograms)} (refunded) + account rent ${sol(need.solRent)} + fees ~${sol(fees)}`);
     say(`       => needs ~${sol(2 * need.solRentPrograms + need.solRent + fees)} SOL available, ~${sol(need.solRentPrograms + need.solRent + fees)} SOL spent/locked; funder holds ${sol(bal)} SOL`);
-    say(`  USDC (insuranceAuth mode ${INS_AUTH_MODE}): 8 targets x $${U(PRIZE)} (per market: long + short portfolio, half of the shared AMM LP, insurance) = $${U(8n * PRIZE)} + ${LIQ_SIDES.length} liquidator takeover portfolio(s) x $${U(LIQ)} = $${U(BigInt(LIQ_SIDES.length) * LIQ)} + 2 market buffers x $${U(BUFFER)} = $${U(2n * BUFFER)} => $${U(need.usdc)}; funder holds $${U(usdcBal)}${usdcBal < need.usdc ? ` (SHORT by $${U(need.usdc - usdcBal)}: the round-4 prizes are still on the old DEX — fund from the wallet first or move prize by prize)` : ""}`);
+    say(`  USDC (insuranceAuth mode ${INS_AUTH_MODE}): 8 targets x $${U(PRIZE)} (${CROSS_LAYOUT ? `cross portfolio $${U(CROSS_EQ)} + AMM LP $${U(LP_EQ)} = 6, insurance 2` : "per market: long + short portfolio, half of the shared AMM LP, insurance"}) = $${U(8n * PRIZE)} + ${LIQ_SIDES.length} liquidator takeover portfolio(s) x $${U(LIQ)} = $${U(BigInt(LIQ_SIDES.length) * LIQ)} + 2 market buffers x $${U(BUFFER)} = $${U(2n * BUFFER)} => $${U(need.usdc)}; funder holds $${U(usdcBal)}${usdcBal < need.usdc ? ` (SHORT by $${U(need.usdc - usdcBal)}: the round-4 prizes are still on the old DEX — fund from the wallet first or move prize by prize)` : ""}`);
     say(`  INSURANCE: mode ${INS_AUTH_MODE}. ${INS_AUTH_MODE === "wallet" ? `Market.insuranceAuth = the funder ${O.toBase58()}: that key can withdraw both insurance prizes at any time (core op 9, no gate); nobody else can.` : INS_AUTH_MODE === "none" ? "insuranceAuth zero: the insurance prizes can never be withdrawn by anybody (donations)." : `Market.insuranceAuth = the InsuranceModule pool PDA of each market (created in the market's own transaction, cooldown ${INS_COOLDOWN} slots, immutable). The prizes are LP shares on receipts owned by the funder ${O.toBase58()}: the funder can withdraw them (cash only) after the cooldown; no key can withdraw OTHER LPs' shares. insuranceAuth is frozen at CreateMarket.`}`);
     say(`  BUFFER: $${U(BUFFER)} per market, bufferAuth ${BUF_AUTH_MODE}. ${BUFFER === 0n ? "No buffer: ONE bankruptcy of any size ends that market." : `A bankruptcy whose bad debt is below $${U(BUFFER)} is paid by the buffer and the market lives on; bad debt >= the buffer (also exactly equal) ends the market.`} The buffer is paid out to the winners of the bankrupt position — whoever can make a position go bankrupt against an own counter-position collects up to the buffer.`);
     say(`  keepers after the deploy (all take LEAN_MANIFEST=lean-mainnet-v2.json): Pyth pusher / crank cron per market, liquidator (mode-1 takeover), reward bidder, oi monitor`);
@@ -669,7 +762,15 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const sum = L.capital + L.totalLockedMm + S.capital + S.totalLockedMm;
     ck.ok(L.owner.equals(O) && S.owner.equals(O) && sum + m.realizedPool >= 2n * (PRIZE - PRIZE / 1000n), `prize pair ${s}: long $${U(L.capital + L.totalLockedMm)} + short $${U(S.capital + S.totalLockedMm)} (+ the market's pot $${U(m.realizedPool)}) >= 2 x $${U(PRIZE)} less fees`);
   } else for (const [n, k] of Object.entries(pos)) { const p = parsePortfolio((await acct(conn, k))!); ck.ok(p.owner.equals(O) && p.capital + p.totalLockedMm >= PRIZE - PRIZE / 1000n, `prize ${n} ${k.toBase58()}: $${U(p.capital + p.totalLockedMm)}`); }
-  { const p = parsePortfolio((await acct(conn, lp))!); const eq = p.capital + p.totalLockedMm + p.legs.reduce((a, l) => a + l.posPnl, 0n); ck.ok(p.owner.equals(O) && eq >= 2n * PRIZE - (2n * PRIZE) / 100n, `prize ammLp ${lp.toBase58()}: $${U(eq)} (>= 2 x $${U(PRIZE)} less 1%: the LP may already hold inventory)`); }
+  if (CROSS_LAYOUT && crossPfl) {
+    // the cross and the LP are each other's counterparty: checked as a whole (both equities + the markets' pots), like a pair
+    const c = parsePortfolio((await acct(conn, crossPfl))!), l = parsePortfolio((await acct(conn, lp))!);
+    let pots = 0n; for (const s of SYMS) pots += parseMarket((await acct(conn, new PublicKey(mani.markets[s].market)))!).realizedPool;
+    const sum = c.capital + c.totalLockedMm + l.capital + l.totalLockedMm + [...c.legs, ...l.legs].reduce((a, x) => a + x.posPnl, 0n);
+    ck.ok(c.owner.equals(O) && l.owner.equals(O) && sum + pots >= 6n * PRIZE - (6n * PRIZE) / 100n, `prize cross ${crossPfl.toBase58()} $${U(c.capital + c.totalLockedMm)} [${c.legs.filter((x) => x.rawBasis > 0n).map((x) => `${x.sideName} ${x.rawBasis} m${x.marketId}`).join(", ") || "flat"}] + AMM LP ${lp.toBase58()} $${U(l.capital + l.totalLockedMm)} [${l.legs.filter((x) => x.rawBasis > 0n).map((x) => `${x.sideName} ${x.rawBasis} m${x.marketId}`).join(", ") || "flat"}] (+ the markets' pots $${U(pots)}) >= 6 x $${U(PRIZE)} less 1%`);
+    if (crossSize) ck.ok(crossSize.legs.every((x) => c.legs.some((y) => y.marketId === mk[x.symbol as Sym].marketId && y.side === (x.takerIsLong ? SIDE.LONG : SIDE.SHORT) && y.rawBasis >= x.qty) && l.legs.some((y) => y.marketId === mk[x.symbol as Sym].marketId && y.side === (x.takerIsLong ? SIDE.SHORT : SIDE.LONG) && y.rawBasis >= x.qty)),
+      `cross layout: the cross portfolio holds ${crossSize.legs.map((x) => `${x.takerIsLong ? "long" : "short"} ${x.qty} ${x.symbol}`).join(" + ")} in ONE portfolio and the AMM LP the opposite inventory on both markets (${fmtX(crossSize.leverageBps)})`);
+  } else { const p = parsePortfolio((await acct(conn, lp))!); const eq = p.capital + p.totalLockedMm + p.legs.reduce((a, l) => a + l.posPnl, 0n); ck.ok(p.owner.equals(O) && eq >= 2n * PRIZE - (2n * PRIZE) / 100n, `prize ammLp ${lp.toBase58()}: $${U(eq)} (>= 2 x $${U(PRIZE)} less 1%: the LP may already hold inventory)`); }
   const c = await conservation(conn, P, DEX);
   ck.ok(c.ok, `V == SPL == C + I + R + F + B ${c.line}`);
   mani.verifiedAt = new Date().toISOString(); mani.conservation = c.line; save();

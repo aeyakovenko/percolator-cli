@@ -6,7 +6,12 @@
  *        market has insFronted > 0 / realizedPool < totalPosPnl (so fronted insurance is repaid while the loser can pay),
  *        oldest refresh first;
  *    (c) never refreshes a winner on its own (a winner refresh is what FRONTS insurance); winners are only refreshed as
- *        the sibling legs of a liquidation victim, which the program requires.
+ *        the sibling legs of a liquidation victim, which the program requires — EXCEPT the winning legs of OUR OWN
+ *        portfolios (OWN_PORTFOLIOS; default: every prize / LP portfolio of the manifest), so that their gains reach the
+ *        portfolio's shared capital: (i) whenever the RefreshLeg pays the gain from the market's realizedPool alone
+ *        (nothing fronted; at least REFRESH_OWN_MIN_GAIN_USD), and (ii) whatever it fronts, when another leg of the
+ *        same portfolio is within REFRESH_OWN_NEAR_MM_BPS of its maintenance margin (the gain is what keeps our cross
+ *        position from being liquidated; as urgent as a firewall refresh). Third-party winners: never.
  *  The arithmetic, the policy and the selection are in src/lean/liquidator.ts (exact port of the program; unit-tested and
  *  replayed against devnet transactions). This file is config, discovery, simulate-then-send, budget, lock, health.
  *
@@ -125,6 +130,10 @@
  *                                 MAX_WINDDOWN_PER_TICK=8 instructions (one per transaction).
  *    MIN_SOL=0.02 (low-balance ALARM; see LIQ_SOL_MIN)  PRIORITY_MICROLAMPORTS=0  CU_LIMIT=400000  SOL_USD=71 (display / profitability)
  *    EXCLUDE_PORTFOLIOS=a,b       never touched
+ *    OWN_PORTFOLIOS=a,b | off     our own portfolios whose WINNING legs are refreshed (default: the manifest's prize
+ *                                 and LP portfolios); REFRESH_OWN_NEAR_MM_BPS=3000 (a sibling leg's equity within 30 %
+ *                                 above its maintenance margin: refresh the winner even if insurance fronts the gain),
+ *                                 REFRESH_OWN_MIN_GAIN_USD=0.25 (smallest backed gain worth a refresh)
  *    STATS_MS=60000  LOCK_FILE  HEALTH_FILE */
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
@@ -255,7 +264,15 @@ async function main() {
     maxLiquidationsPerTick: envNum("MAX_LIQ_PER_TICK", 4, 0, 100),
     maxRefreshesPerTick: envNum("MAX_REFRESH_PER_TICK", 12, 0, 500),
     exclude: new Set((process.env.EXCLUDE_PORTFOLIOS ?? "").split(",").map((s) => s.trim()).filter(Boolean)),
+    ownNearMmBps: BigInt(envNum("REFRESH_OWN_NEAR_MM_BPS", 3000, 0, 1_000_000)),
+    ownMinGain: usdToAtoms(envNum("REFRESH_OWN_MIN_GAIN_USD", 0.25, 0.000001, 1e9)),
   };
+  // OUR OWN portfolios (winners among them are refreshed, see LiquidatorPolicy.ownPortfolios): OWN_PORTFOLIOS=a,b |
+  // off; default = every prize / LP portfolio the manifest names (the takeover portfolios are on the exclude list)
+  { const v = (process.env.OWN_PORTFOLIOS ?? "").trim(), pz = mani.prizes ?? {};
+    const isKey = (x: unknown): x is string => typeof x === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x);
+    const fromMani = [...Object.values(pz), pz.cross?.portfolio, mani.ammVault?.lpPortfolio].filter(isKey).filter((k) => !Object.values<any>(mani.markets ?? {}).some((m) => m?.market === k) && k !== mani.market);
+    policy.ownPortfolios = new Set(v.toLowerCase() === "off" ? [] : v ? v.split(",").map((s) => s.trim()).filter(Boolean) : fromMani); }
   if (!["above-dust", "near-bankrupt", "never"].includes(policy.solventPolicy)) throw new Error(`SOLVENT_POLICY must be above-dust | near-bankrupt | never, got "${policy.solventPolicy}"`);
   // takeover portfolios: env first (LIQ_PORTFOLIO = the legacy single one), else the manifest's per-side pair
   const liqEnv = [process.env.LIQ_PORTFOLIO, process.env.LIQ_PORTFOLIO_LONG, process.env.LIQ_PORTFOLIO_SHORT].filter((x): x is string => !!x);
@@ -348,6 +365,7 @@ async function main() {
   log(`liquidator ${live ? "LIVE" : "DRY (nothing is sent)"} on ${cluster}: program ${P.toBase58()} dex ${dex.toBase58()} markets ${targets.map((m) => `${m.symbol}=${m.key.toBase58()}`).join(" ")}`);
   log(`manifest ${maniPath} | fee payer ${payer ? payer.publicKey.toBase58() : `(no key at ${keyPath}: plans are printed, not simulated)`} | fee ATA ${ata ? `${ata.toBase58()}${ataExists ? "" : " (missing)"}` : "-"} | lock ${lockFile} health ${healthFile}`);
   log(`policy: solvent=${policy.solventPolicy} dust<$${U(policy.dustNotional)} nearBankruptSteps=${policy.nearBankruptSteps} abi=${abiSpec.abi} mode=${liqPortfolios.length ? `1 (takeover into ${liqPortfolios.map((k) => k.toBase58()).join(" / ")}) for solvent legs, 0 for bankrupt` : abiSpec.caps.mode0NeedsShortfall ? "0 for BANKRUPT legs only — NO takeover portfolio: solvent under-margined legs CANNOT be liquidated on this ABI" : "0 (ADL close)"} ` +
+    `own winners refreshed for ${policy.ownPortfolios?.size ?? 0} portfolio(s) (backed gain>=$${U(policy.ownMinGain ?? 0n)}; fronted when a sibling leg is within ${policy.ownNearMmBps} bps of MM) | ` +
     `refresh loss>=$${U(policy.refreshMinLoss)} firewall>=${policy.firewallBps ?? 0n} bps of posPnl+lockedMm repay loss>=$${U(policy.repayMinLoss)} repayCooldown=${policy.repayCooldownSlots} slots | budget ${(budgetLamports / 1e9).toFixed(5)} SOL/day (reserve ${reserveFrac} for liquidations, hard cap x${hardCapMult})`);
   if (liqPortfolios.length) log(`capital: liquidation fees ${recycleOn ? `are RECYCLED from the fee ATA into the takeover portfolio (above RECYCLE_KEEP_USD $${U(recycleKeep)}, from $${U(recycleMin)} on)` : "are NOT recycled (RECYCLE=off)"} | ALARM when a takeover portfolio's free capital < $${U(takeoverMin)} (TAKEOVER_MIN_USD) or the key's SOL < ${liqSolMin} (LIQ_SOL_MIN) | ` +
     `top-up from the funder ${topupOn ? `ON: ${funder!.publicKey.toBase58()} (ATA ${funderAta!.toBase58()}) refills to $${U(topupTarget)}, at most $${U(topupMaxDay)} per 24 h ($${U(topupRoom(topupMaxDay, topups, Date.now()))} left), keeping $${U(funderKeep)} there` : "OFF (TOPUP_FROM_FUNDER)"}`);
@@ -653,8 +671,8 @@ async function main() {
       const fronted = m.insFronted > 0n;
       for (let i = 0; i < rs.length; i += refreshBatch) {
         let batch = rs.slice(i, i + refreshBatch);
-        const desc = (b: PlannedRefresh[]) => `${sym(mk)} ${b.map((r) => `${short(r.eval.portfolio)} ${sideName(r.eval.side)} loss $${U(r.loss)} [${r.trigger}] last refreshed ${snap.slot - r.eval.lastRefreshSlot} slots ago`).join("; ")}${fronted ? ` | market insFronted $${U(m.insFronted)} (repay stamps the ramp: ${policy.repayCooldownSlots}-slot cooldown afterwards)` : ""}`;
-        const firewall = batch.some((r) => r.trigger === "firewall");   // Change 4 refreshes are as urgent as a liquidation: only the hard budget stops them
+        const desc = (b: PlannedRefresh[]) => `${sym(mk)} ${b.map((r) => `${short(r.eval.portfolio)} ${sideName(r.eval.side)} loss $${U(r.loss)} [${r.trigger}] last refreshed ${snap.slot - r.eval.lastRefreshSlot} slots ago${r.gain !== undefined ? ` — OUR OWN winner: gain $${U(r.gain)} to its capital${r.fronted ? `, $${U(r.fronted)} of it FRONTED by insurance (a sibling leg is near maintenance)` : " from the realized pool (nothing fronted)"}` : ""}`).join("; ")}${fronted ? ` | market insFronted $${U(m.insFronted)} (repay stamps the ramp: ${policy.repayCooldownSlots}-slot cooldown afterwards)` : ""}`;
+        const firewall = batch.some((r) => r.trigger === "firewall" || r.trigger === "own-near-mm");   // Change 4 refreshes (and a gain that keeps OUR OWN portfolio above maintenance) are as urgent as a liquidation: only the hard budget stops them
         if (!firewall && !refreshAllowed(1)) { stats.deferredBudget += batch.length; sayOnce(`budget:${mk}`, `budget: REFRESH DEFERRED (${batch.length} leg(s) on ${sym(mk)}): the refresh budget is used up (bucket below the ${reserveFrac} liquidation reserve) — ${ledger.line(solUsd)}`, 60_000); return; }
         const build = (b: PlannedRefresh[]) => [...header(), ...b.map((r) => refreshLeg(P, { dex, market: new PublicKey(mk), portfolio: new PublicKey(r.eval.portfolio) }))];
         if (!payer) { log(`DRY would REFRESH ${desc(batch)} (not simulated: no key)`); continue; }

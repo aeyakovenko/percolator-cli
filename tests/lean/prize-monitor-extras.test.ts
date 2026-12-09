@@ -155,3 +155,44 @@ test("amm only / rewards only (partial manifests) and a ctx with no declared fee
   assert.equal(rewOnly.amm, undefined);
   assert.deepEqual(rewOnly.problems, []);
 });
+
+// ---------------------------------------------------------------- "position" portfolios (the cross-amm layout)
+test("position mode: equity = capital + locked + posPnl + UNSETTLED PnL at the present K; legs and leverage in the line; keyed on the legs and coarse equity", async () => {
+  const { LegOff, ADL_ONE, K_ZERO } = await import("../../src/lean/constants.js");
+  const mk = (mark: bigint, kLong: bigint): RawAccount => {
+    const a = market({ insurance: 693n * USDC }), b = a.data as Buffer;
+    b.writeBigUInt64LE(mark, MktOff.markPrice); b.writeBigUInt64LE(ADL_ONE, MktOff.adlLong); b.writeBigUInt64LE(ADL_ONE, MktOff.adlShort);
+    b.writeBigUInt64LE(kLong, MktOff.kLong); b.writeBigUInt64LE(2n * K_ZERO - kLong, MktOff.kShort);
+    return a;
+  };
+  const leg = (b: Buffer, slot: number, market: PublicKey, side: number, raw: bigint, lockedMm: bigint, posPnl = 0n) => {
+    const o = PflOff.headerSize + slot * PflOff.legStride;
+    b.writeUInt8(1, o + LegOff.active); b.writeUInt8(side, o + LegOff.side); market.toBuffer().copy(b, o + LegOff.market);
+    b.writeBigUInt64LE(raw, o + LegOff.rawBasis); b.writeBigUInt64LE(K_ZERO, o + LegOff.entryK); b.writeBigUInt64LE(posPnl, o + LegOff.posPnl); b.writeBigUInt64LE(lockedMm, o + LegOff.lockedMm);
+  };
+  // cross: long 0.07 BTC at $47,000 (K_ZERO) + short 2.3 ETH at $1,430; capital 180 + locks 82 + 82
+  const cross = pfl(180n * USDC), cb = cross.data as Buffer;
+  cb.writeBigUInt64LE(164n * USDC, PflOff.totalLockedMm);
+  leg(cb, 0, MKT_B, 1, 70_000n, 82n * USDC); leg(cb, 1, MKT_E, 2, 2_300_000n, 82n * USDC);
+  const spec = [{ symbol: "BTC", key: MKT_B }, { symbol: "ETH", key: MKT_E }], P1 = [{ name: "userCross", mode: "position" as const }];
+  // marks unchanged: equity = the collateral, notional 3290 + 3289 = 6579 -> 19.12x
+  let s = decodeBountySnapshot(PROG, spec, P1, [mk(47_000n * USDC, K_ZERO), mk(1_430n * USDC, K_ZERO), cross]);
+  assert.equal(s.portfolios[0].value, 344n * USDC); assert.equal(s.portfolios[0].unsettled, 0n); assert.equal(s.portfolios[0].legs, 2);
+  assert.match(s.line, /userCross=\$344 \[BTC L 70000 \+ ETH S 2300000 19\.12x; collateral \$344\]/);
+  const k0 = s.key;
+  // BTC +$100: the long has an unsettled gain of 0.07 x 100 = $7 — in the value, but below the 2 % step of the key
+  s = decodeBountySnapshot(PROG, spec, P1, [mk(47_100n * USDC, K_ZERO + 100n * USDC), mk(1_430n * USDC, K_ZERO), cross]);
+  assert.equal(s.portfolios[0].unsettled, 7n * USDC); assert.equal(s.portfolios[0].value, 351n * USDC); assert.equal(s.key, k0);
+  // BTC -$3,000: an unsettled loss of $210 — a move of more than 2 % of the notional: a new key
+  s = decodeBountySnapshot(PROG, spec, P1, [mk(44_000n * USDC, K_ZERO - 3_000n * USDC), mk(1_430n * USDC, K_ZERO), cross]);
+  assert.equal(s.portfolios[0].value, 134n * USDC); assert.notEqual(s.key, k0); assert.match(s.line, /userCross=\$134 \[BTC L 70000 \+ ETH S 2300000 47\.5\dx/);
+  // a leg quantity changes (a takeover slice): a new key whatever the equity
+  const cut = pfl(180n * USDC), xb = cut.data as Buffer; xb.writeBigUInt64LE(164n * USDC, PflOff.totalLockedMm);
+  leg(xb, 0, MKT_B, 1, 60_000n, 82n * USDC); leg(xb, 1, MKT_E, 2, 2_300_000n, 82n * USDC);
+  assert.notEqual(decodeBountySnapshot(PROG, spec, P1, [mk(47_000n * USDC, K_ZERO), mk(1_430n * USDC, K_ZERO), cut]).key, k0);
+  // under water: the equity is shown negative, the leverage as UNDERWATER; a leg on an unwatched market is a problem
+  s = decodeBountySnapshot(PROG, spec, P1, [mk(41_000n * USDC, K_ZERO - 6_000n * USDC), mk(1_430n * USDC, K_ZERO), cross]);
+  assert.match(s.line, /userCross=\$-76 \[BTC L 70000 \+ ETH S 2300000 UNDERWATER/);
+  s = decodeBountySnapshot(PROG, [{ symbol: "BTC", key: MKT_B }, { symbol: "ETH" }], P1, [mk(47_000n * USDC, K_ZERO), mk(1_430n * USDC, K_ZERO), cross]);
+  assert.match(s.problems.join(";"), /userCross: a leg on a market that is not watched/);
+});

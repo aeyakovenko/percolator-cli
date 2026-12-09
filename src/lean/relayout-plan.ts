@@ -1,0 +1,159 @@
+/**
+ * PURE sizes of the "one cross-margined prize against the OracleAmm" layout (scripts/lean-mainnet-r6-relayout.ts and
+ * the PRIZE_LAYOUT=cross default of scripts/lean-v2-deploy.ts): no RPC, no keys. Unit-tested in
+ * tests/lean/relayout-plan.test.ts.
+ *
+ * The layout: ONE user portfolio holds a long on one market and a short on the other, both opened against the
+ * OracleAmm, so the AMM's LP portfolio carries the opposite inventory on both markets. What limits the size, in the
+ * order the chain checks it:
+ *   - the taker's own initial margin: notional <= equity x 1e4 / imBps;
+ *   - the matcher's per-market inventory cap `maxInvQty` (602) — a parameter of the ctx, frozen (no owner);
+ *   - the matcher's utilisation cap (603): ceil(inv x price / 1e6) <= floor(floor(lpEquity x maxUtilBps / 1e4) / n);
+ *   - the LP's own initial margin over ALL its legs: sum(notional) x imBps / 1e4 <= lpEquity.
+ */
+const BPS = 10_000n;
+const POS = 1_000_000n;
+const min = (a: bigint, b: bigint) => (a < b ? a : b);
+const ceilDiv = (a: bigint, b: bigint) => (a + b - 1n) / b;
+
+export type CrossLimit = "target" | "maxInvQty" | "utilization" | "lpMargin" | "ownMargin";
+export interface CrossLegInput {
+  symbol: string;
+  /** true = the cross portfolio BUYS this market (the LP ends short) */
+  takerIsLong: boolean;
+  /** Market.markPrice (E6) */
+  mark: bigint;
+  /** the ctx slot's caps (position units) */
+  maxInvQty: bigint; maxFillQty: bigint;
+  /** the LP's inventory on this market NOW, as the matcher counts it: units on the side this leg's fills ADD to
+   *  (a cross that buys adds to an LP short). Includes what the cross itself already opened (a resumed run). */
+  lpInvSameSide: bigint;
+  /** units the cross portfolio already holds on this leg's side (a resumed run) */
+  held: bigint;
+}
+export interface CrossPlanInput {
+  /** the cross portfolio's collateral (capital + locked margin), micro-USD */
+  equity: bigint;
+  /** wanted total notional / equity, in bps (40000 = 4x) */
+  leverageBps: bigint;
+  imBps: bigint;
+  /** share of the taker's / the LP's initial-margin limit that may be used, in bps (default 9500: the mark moves
+   *  between the plan and the fill, and a portfolio born AT its limit can do nothing afterwards) */
+  marginUseBps?: bigint;
+  legs: readonly CrossLegInput[];
+  lp: { equity: bigint; maxUtilBps: bigint; allowedCount: bigint;
+    /** initial margin the LP already carries for legs that are NOT the opposite of this cross (third-party inventory) */
+    otherIm?: bigint };
+}
+export interface CrossLegPlan {
+  symbol: string; takerIsLong: boolean;
+  /** units the leg ends at (held + toOpen) and what is still to open */
+  qty: bigint; toOpen: bigint;
+  /** ceil(qty x mark / 1e6) */
+  notional: bigint;
+  /** fills of at most maxFillQty that open `toOpen` */
+  fills: bigint;
+  /** what stopped the leg below the target ("target" = nothing did) */
+  limit: CrossLimit;
+  /** the largest quantity each limit alone allows */
+  caps: { target: bigint; maxInvQty: bigint; utilization: bigint | null };
+}
+export interface CrossPlan {
+  legs: CrossLegPlan[];
+  notional: bigint;
+  /** achieved total notional / equity, bps */
+  leverageBps: bigint;
+  /** the LP's leverage after it: (its opposite legs' notional) / its equity, bps */
+  lpLeverageBps: bigint;
+  /** the leverage asked for, after the taker's own initial-margin limit */
+  askedBps: bigint;
+  notes: string[];
+}
+
+/** Size the cross portfolio's legs: an equal notional per leg, each cut to what the AMM and both margins allow. */
+export function planCross(i: CrossPlanInput): CrossPlan {
+  if (i.equity <= 0n || i.legs.length === 0 || i.imBps <= 0n) throw new RangeError("planCross: equity, legs and imBps must be positive");
+  const use = i.marginUseBps ?? 9_500n, notes: string[] = [];
+  const ownMax = (BPS * BPS * use) / (i.imBps * BPS);                 // leverage bps at `use` of the IM limit
+  let asked = i.leverageBps, ownLimited = false;
+  if (asked > ownMax) { asked = ownMax; ownLimited = true; notes.push(`the portfolio's own initial margin (${i.imBps} bps) allows ${fmtX(ownMax)} at ${use / 100n}% of its limit: the ${fmtX(i.leverageBps)} asked for is cut to that`); }
+  const n = BigInt(i.legs.length), perLeg = (i.equity * asked) / BPS / n;
+  const utilNot = i.lp.maxUtilBps > 0n && i.lp.allowedCount > 0n ? (i.lp.equity * i.lp.maxUtilBps) / BPS / i.lp.allowedCount : null;
+  let legs: CrossLegPlan[] = i.legs.map((l) => {
+    if (l.mark <= 0n || l.maxFillQty <= 0n) throw new RangeError(`planCross: ${l.symbol} needs a mark and a maxFillQty`);
+    const target = (perLeg * POS) / l.mark;
+    // the LP's inventory that is NOT this cross's (somebody else's fills) uses the cap too
+    const foreign = l.lpInvSameSide > l.held ? l.lpInvSameSide - l.held : 0n;
+    const invCap = l.maxInvQty > foreign ? l.maxInvQty - foreign : 0n;
+    const utilInv = utilNot === null ? null : (utilNot * POS) / l.mark;
+    const utilCap = utilInv === null ? null : utilInv > foreign ? utilInv - foreign : 0n;
+    let qty = target, limit: CrossLimit = ownLimited ? "ownMargin" : "target";
+    if (invCap < qty) { qty = invCap; limit = "maxInvQty"; }
+    if (utilCap !== null && utilCap < qty) { qty = utilCap; limit = "utilization"; }
+    if (qty < l.held) qty = l.held;                                  // never plans a reduction: what is open stays
+    return mkLeg(l, qty, limit, { target, maxInvQty: invCap, utilization: utilCap });
+  });
+  // the LP's own initial margin over all its legs (the opposite of ours + whatever else it carries)
+  const lpRoom = (i.lp.equity * use) / BPS - (i.lp.otherIm ?? 0n);
+  const lpIm = (ls: CrossLegPlan[]) => ls.reduce((a, l) => a + ceilDiv(l.notional * i.imBps, BPS), 0n);
+  if (lpIm(legs) > (lpRoom > 0n ? lpRoom : 0n)) {
+    const maxNot = lpRoom > 0n ? (lpRoom * BPS) / i.imBps : 0n, tot = legs.reduce((a, l) => a + l.notional, 0n);
+    legs = legs.map((l, k) => { const q = (l.qty * maxNot) / tot, src = i.legs[k]; return mkLeg(src, q < src.held ? src.held : q, "lpMargin", l.caps); });
+    notes.push(`the LP's own initial margin (${i.imBps} bps of everything it carries, on $${usd(i.lp.equity)}) allows $${usd(maxNot)} of opposite notional at ${use / 100n}% of its limit`);
+  }
+  const notional = legs.reduce((a, l) => a + l.notional, 0n);
+  return { legs, notional, leverageBps: (notional * BPS) / i.equity, lpLeverageBps: i.lp.equity > 0n ? (notional * BPS) / i.lp.equity : 0n, askedBps: asked, notes };
+}
+function mkLeg(l: CrossLegInput, qty: bigint, limit: CrossLimit, caps: CrossLegPlan["caps"]): CrossLegPlan {
+  let toOpen = qty > l.held ? qty - l.held : 0n;
+  // a last fill of less than 1 % of maxFillQty is not worth a transaction (and a dust fill can round to nothing)
+  if (toOpen > l.maxFillQty && toOpen % l.maxFillQty < l.maxFillQty / 100n) { toOpen -= toOpen % l.maxFillQty; qty = l.held + toOpen; }
+  return { symbol: l.symbol, takerIsLong: l.takerIsLong, qty, toOpen, notional: ceilDiv(qty * l.mark, POS), fills: toOpen === 0n ? 0n : ceilDiv(toOpen, l.maxFillQty), limit, caps };
+}
+const usd = (x: bigint) => `${x / POS}.${(x % POS).toString().padStart(6, "0").slice(0, 2)}`;
+export const fmtX = (bps: bigint) => `${bps / BPS}.${((bps % BPS) / 100n).toString().padStart(2, "0")}x`;
+
+export interface SpreadPosition {
+  /** capital + locked margin + settled and unsettled PnL, micro-USD */
+  equity: bigint;
+  /** notional of the long leg(s) and of the short leg(s) at the present mark */
+  longNotional: bigint; shortNotional: bigint;
+}
+export interface AdverseMoves {
+  /** the long market alone FALLS by this many bps (null: even a fall to zero does not get there) */
+  longOnlyBps: bigint | null;
+  /** the short market alone RISES by this many bps (null: no short leg) */
+  shortOnlyBps: bigint | null;
+  /** both at once: the long market falls AND the short market rises by this many bps each (null: unreachable below a
+   *  100 % fall of the long market) */
+  bothBps: bigint | null;
+}
+/** How far the marks must move against a long/short portfolio until its equity is `marginBps` of its notional
+ *  (marginBps = mmBps: liquidatable; 0: bankrupt). Equity after a fall x of the long market and a rise y of the short
+ *  one is E - L x - S y; the notional then is L (1 - x) + S (1 + y). A move of BOTH markets in the same direction
+ *  cancels to the difference of the two notionals: this is a spread position. Already there = 0. */
+export function adverseMoves(p: SpreadPosition, marginBps: bigint): AdverseMoves {
+  const L = p.longNotional, S = p.shortNotional;
+  const num = p.equity * BPS - marginBps * (L + S);                   // (E - m (L + S)) in 1e-4 micro-USD
+  const solve = (den: bigint, cap: boolean): bigint | null => {
+    if (den <= 0n) return null;
+    if (num <= 0n) return 0n;
+    const x = ceilDiv(num * BPS, den);
+    return cap && x > BPS ? null : x;
+  };
+  return {
+    longOnlyBps: solve(L * (BPS - marginBps), true),
+    shortOnlyBps: solve(S * (BPS + marginBps), false),
+    bothBps: solve(L * (BPS - marginBps) + S * (BPS + marginBps), L > 0n),
+  };
+}
+export const fmtPct = (bps: bigint | null) => (bps === null ? "never" : `${bps / 100n}.${(bps % 100n).toString().padStart(2, "0")}%`);
+/** "BTC -12.50%" / "BTC never (not even at -100%)" */
+export const fmtMove = (sym: string, sign: "+" | "-", bps: bigint | null) => (bps === null ? `${sym} never${sign === "-" ? " (not even at -100%)" : ""}` : `${sym} ${sign}${fmtPct(bps)}`);
+
+/** The share of a leg (bps) one Liquidate by a takeover portfolio with `free` capital can take over at the mark:
+ *  the taken-over quantity needs initial margin in the liquidator's portfolio. */
+export function takeoverSliceBps(free: bigint, legNotional: bigint, imBps: bigint): bigint {
+  if (legNotional <= 0n) return BPS;
+  return min(BPS, (free * BPS * BPS) / (legNotional * imBps));
+}

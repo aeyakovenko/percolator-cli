@@ -54,8 +54,12 @@ funded_ready() { [ -r "$PWD/lean-mainnet-v2-funded.json" ] && node -e 'const m=r
 # two round-6 markets only (the resolved round-5 ones are under `resolvedMarkets`, which no keeper reads). A liquidator
 # started before holds the per-Dex lock on the old manifest: STOP IT ONCE after the migration.
 v3_ready() { [ -r "$PWD/lean-mainnet-v3.json" ] && node -e 'const m=require(process.argv[1]);process.exit(m.round6CompleteAt&&m.verifiedAt&&m.markets&&m.markets.BTC&&m.markets.ETH?0:1)' "$PWD/lean-mainnet-v3.json" 2>/dev/null; }
+# ROUND 7 (scripts/lean-mainnet-r7-migrate.ts): lean-mainnet-v4.json counts once its step 4 has stamped it complete; it
+# then wins over lean-mainnet-v3.json. The round-6 markets get no NEW keeper from here (a running one keeps its lock
+# and keeps serving until it is stopped — required while a third party still holds something there).
+v4_ready() { [ -r "$PWD/lean-mainnet-v4.json" ] && node -e 'const m=require(process.argv[1]);process.exit(m.round7CompleteAt&&m.verifiedAt&&m.markets&&m.markets.BTC&&m.markets.ETH?0:1)' "$PWD/lean-mainnet-v4.json" 2>/dev/null; }
 if [ -z "${LEAN_MANIFEST:-}" ]; then
-  if v3_ready; then LEAN_MANIFEST=lean-mainnet-v3.json; elif funded_ready; then LEAN_MANIFEST=lean-mainnet-v2-funded.json; fi
+  if v4_ready; then LEAN_MANIFEST=lean-mainnet-v4.json; elif v3_ready; then LEAN_MANIFEST=lean-mainnet-v3.json; elif funded_ready; then LEAN_MANIFEST=lean-mainnet-v2-funded.json; fi
 fi
 export LEAN_MANIFEST="${LEAN_MANIFEST:-lean-mainnet-v2.json}"
 case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;; esac

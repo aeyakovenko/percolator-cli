@@ -15,6 +15,7 @@ import {
 } from "./constants.js";
 import { LEAN_ABI, abiOfSize, oracleFundingNetE6, type LeanAbi, type MarketLayout } from "./abi.js";
 import { parseOracleAmmCtx, parseFeed, parseRewardCfg } from "./parsers.js";
+import { marketState, portfolioState, unsettledPnl, legNotional, type MktState } from "./liquidator.js";
 
 export interface RawAccount { owner: PublicKey; data: Uint8Array }
 export interface PrizePortfolio { state: "ok" | "closed" | "invalid"; capital: bigint; lockedMm: bigint; value: bigint }
@@ -98,6 +99,8 @@ export function decodePrizeSnapshot(
 
 // ---------------------------------------------------------------- multi-market bounty snapshot (round-4 ETH expansion)
 export interface BountyMarketSpec { symbol: string; marketSize?: number;
+  /** the market's address: needed to value a "position" portfolio (its legs name their market by address) */
+  key?: PublicKey;
   /** v2 @ 1ec11db only: the key the manifest records as the market's insuranceAuth (the ONLY key that can withdraw its
    *  insurance — a wallet, the InsuranceModule pool PDA, or null for the zero key). When given it is compared with the
    *  on-chain field: a mismatch is an ALERT (the insurance prize would belong to somebody else). */
@@ -116,8 +119,13 @@ export interface BountyPortfolioSpec {
   name: string;
   /** "collateral": value = capital + totalLockedMm, keyed to 0.01 USDC (a loose-collateral / position prize: any move is news).
    *  "amm": value additionally includes the legs' stored posPnl and is keyed to whole dollars — an AMM LP's capital moves
-   *  by cents with every hunter fill, which is not news; a >= $1 move is. */
-  mode: "collateral" | "amm";
+   *  by cents with every hunter fill, which is not news; a >= $1 move is.
+   *  "position" (the cross-amm layout: the cross portfolio and the LP that carries its opposite inventory): value =
+   *  EQUITY = capital + totalLockedMm + stored posPnl + the legs' UNSETTLED PnL at the markets' present K (the markets
+   *  must carry `key`). The line shows the legs and the leverage; the key is the legs (any change of a quantity is
+   *  news) plus the equity in steps of max($1, 2 % of the open notional) — a leveraged position's equity moves with
+   *  every tick of the mark, which is not news; a move of 2 % of its notional is. */
+  mode: "collateral" | "amm" | "position";
 }
 export interface BountyMarketState { symbol: string; ok: boolean; insurance: bigint; status: string; mark: bigint; oiLong: bigint; oiShort: bigint; /** Market.rewardAccrued */ rewardAccrued: bigint;
   /** Market.insFronted (0 on a layout without it): insurance currently lent to winners — `insurance` is lower by this much until the
@@ -137,7 +145,9 @@ export interface BountyMarketState { symbol: string; ok: boolean; insurance: big
    *  markets): the cap in bps per 8 h and the net funding since birth in quote atoms per 1.0 unit (> 0 = the longs
    *  received it); netLongE6 null = not derivable (no initPrice in the spec, or an ADL haircut). Shown, never keyed. */
   funding?: { capBps: number; netLongE6: bigint | null } }
-export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number }
+export interface BountyPortfolioState extends PrizePortfolio { name: string; posPnl: bigint; legs: number;
+  /** "position" mode only: unsettled PnL at the present K, open notional at the marks, the legs as text ("BTC L 69353 + ETH S 2298698") */
+  unsettled?: bigint; notional?: bigint; legsText?: string }
 export interface BountySnapshot {
   markets: BountyMarketState[]; portfolios: BountyPortfolioState[]; problems: string[]; key: string; line: string;
   /** present only when `extras.amm` was passed */
@@ -270,10 +280,27 @@ export function decodeBountySnapshot(
       status: STATUS_NAMES[b.readUInt8(O.status)] ?? `?${b.readUInt8(O.status)}`, oiLong: b.readBigUInt64LE(O.oiLong), oiShort: b.readBigUInt64LE(O.oiShort), rewardAccrued: b.readBigUInt64LE(O.rewardAccrued),
       insFronted: O.insFronted === undefined ? 0n : b.readBigUInt64LE(O.insFronted) };
   });
+  // markets by address, for "position" portfolios
+  const mkByKey = new Map<string, { st: MktState; symbol: string }>();
+  markets.forEach((spec, i) => { const a = accounts[i]; if (spec.key && a && ms[i].ok) { try { mkByKey.set(spec.key.toBase58(), { st: marketState(spec.key, buf(a)), symbol: spec.symbol }); } catch { /* reported above */ } } });
   const ps: BountyPortfolioState[] = portfolios.map((spec, i) => {
     const a = accounts[markets.length + i];
     const base = portfolio(spec.name, a, programId, problems);
     let posPnl = 0n, legs = 0;
+    if (spec.mode === "position" && a && base.state === "ok") {
+      const p = portfolioState(spec.name, buf(a));
+      let unsettled = 0n, notional = 0n; const txt: string[] = [];
+      for (const l of p.legs) {
+        posPnl += l.posPnl;
+        if (l.side === 0 || l.rawBasis === 0n) continue;
+        legs++;
+        const m = mkByKey.get(l.market);
+        if (!m) { txt.push(`? ${l.side === 1 ? "L" : "S"} ${l.rawBasis}`); problems.push(`${spec.name}: a leg on a market that is not watched (${l.market})`); continue; }
+        unsettled += unsettledPnl(m.st, l); notional += legNotional(m.st, l);
+        txt.push(`${m.symbol} ${l.side === 1 ? "L" : "S"} ${l.rawBasis}`);
+      }
+      return { ...base, name: spec.name, posPnl, legs, unsettled, notional, legsText: txt.join(" + ") || "flat", value: base.value + posPnl + unsettled };
+    }
     if (a && base.state === "ok") {
       const b = buf(a);
       for (let l = 0; l < MAX_LEGS; l++) {
@@ -288,11 +315,13 @@ export function decodeBountySnapshot(
   // a front (insFronted > 0) is part of the key and of the line, so a drop of `ins` can be told from a theft; nothing is added while it is 0
   // v2 @ a603814: the buffer is part of the key and of the line (a bad-debt payment or a bufferAuth withdrawal is news)
   const mKey = (st: BountyMarketState) => (st.ok ? `${cents(st.insurance)}${st.insFronted > 0n ? `+f${cents(st.insFronted)}` : ""}${st.buffer !== undefined ? `+b${cents(st.buffer)}` : ""}/${st.status}` : st.status);
-  const pKey = (st: BountyPortfolioState, mode: string) => (st.state !== "ok" ? st.state : mode === "amm" ? (st.value / 1_000_000n).toString() : cents(st.value));
+  const posStep = (st: BountyPortfolioState) => { const s = (st.notional ?? 0n) / 50n; return s > 1_000_000n ? s : 1_000_000n; };
+  const pKey = (st: BountyPortfolioState, mode: string) => (st.state !== "ok" ? st.state : mode === "position" ? `${st.legsText}@${(st.value < 0n ? 0n : st.value) / posStep(st)}` : mode === "amm" ? (st.value / 1_000_000n).toString() : cents(st.value));
+  const levTxt = (st: BountyPortfolioState) => (st.notional && st.value > 0n ? ` ${(Number((st.notional * 100n) / st.value) / 100).toFixed(2)}x` : st.notional ? " UNDERWATER" : "");
   const key = [...ms.map(mKey), ...ps.map((st, i) => pKey(st, portfolios[i].mode)), problems.join(";")].join("|");
   const line = [
     ...ms.map((st) => (st.ok ? `${st.symbol} ins=$${usd(st.insurance)}${st.insFronted > 0n ? ` fronted=$${usd(st.insFronted)}` : ""}${st.buffer !== undefined ? ` buf=$${usd(st.buffer)}` : ""} status=${st.status} mark=$${usd(st.mark)} oi=${st.oiLong}/${st.oiShort}${fundTxt(st)}` : `${st.symbol} ${st.status}`)),
-    ...ps.map((st) => `${st.name}=$${st.state === "ok" ? usd(st.value) : st.state.toUpperCase()}`),
+    ...ps.map((st, i) => `${st.name}=$${st.state === "ok" ? (st.value < 0n ? `-${usd(-st.value)}` : usd(st.value)) : st.state.toUpperCase()}${st.state === "ok" && portfolios[i].mode === "position" ? ` [${st.legsText}${levTxt(st)}; collateral $${usd(st.capital + st.lockedMm)}]` : ""}`),
   ].join(" | ");
   if (!nExtra) return { markets: ms, portfolios: ps, problems, key, line: line + alertSuffix(problems) };
 

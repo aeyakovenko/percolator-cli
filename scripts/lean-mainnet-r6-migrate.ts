@@ -535,7 +535,7 @@ async function assertBufferAuth(when: string): Promise<void> {
     const ms = await msPerSlot(), maxStale = [...w.markets.values()].reduce((a, x) => (x.m.maxStaleness > a ? x.m.maxStaleness : a), 0n);
     say("\n[0j the deploy runbook's own DRY with the environment of step 5 (its mainnet-only reads: the r4 reference markets, reward cfgs, AMM ctx)]");
     const env = { ...process.env, V2_REV: "8dc1bbe", V2_KEY_DIR: KEY_DIR, V2_BUILD_DIR: BUILD, V2_NO_MINT: "1", V2_ROUND: "6", PRIZE_USD: U(est.target), BUFFER_USD: U(est.target), BUFFER_AUTH: "wallet", INSURANCE_AUTH: "module",
-      INS_COOLDOWN_SLOTS: "0", LIQ_LAYOUT: "shared", PRIZE_LEVERAGE: "2", AMM_CAPS: "prize", FUND_CAP_8H_BPS: FUND_CAP, FUND_BPS_PER_STEP: FUND_STEP, SOLANA_RPC_URL: rpcUrl };
+      INS_COOLDOWN_SLOTS: "0", LIQ_LAYOUT: "shared", PRIZE_LAYOUT: "pairs", PRIZE_LEVERAGE: "2", AMM_CAPS: "prize", FUND_CAP_8H_BPS: FUND_CAP, FUND_BPS_PER_STEP: FUND_STEP, SOLANA_RPC_URL: rpcUrl };
     const r = spawnSync("npx", ["tsx", `${REPO}/scripts/lean-v2-deploy.ts`], { encoding: "utf8", env, maxBuffer: 1 << 26, cwd: REPO });
     const lines = `${r.stdout ?? ""}${r.stderr ?? ""}`.split("\n").filter((l) => l.trim() && !/npm warn/.test(l));
     for (const l of lines.filter((l) => /^\s*(OK|FAIL)|PLAN (BTC|ETH)|V2-DEPLOY|ERR|BUFFER:/.test(l))) say(`  | ${l.slice(0, 420)}`);
@@ -812,7 +812,7 @@ async function assertBufferAuth(when: string): Promise<void> {
   }
   if (!st.steps.newMarkets) {
     const env = { ...process.env, V2_REV: "8dc1bbe", V2_MANIFEST: NEW_MANI_PATH, V2_KEY_DIR: KEY_DIR, V2_BUILD_DIR: BUILD, V2_NO_MINT: "1", V2_ROUND: "6", PRIZE_USD: U(TARGET), BUFFER_USD: U(TARGET), BUFFER_AUTH: "wallet", INSURANCE_AUTH: "module",
-      INS_COOLDOWN_SLOTS: "0", MAX_FRONT_BPS: "5000", MAX_MOVE_BPS: "5", IM_BPS: "2000", MM_BPS: "1000", LIQ_LAYOUT: "shared", PRIZE_LEVERAGE: "2", AMM_CAPS: "prize", FUND_CAP_8H_BPS: FUND_CAP, FUND_BPS_PER_STEP: FUND_STEP, SOLANA_RPC_URL: rpcUrl };
+      INS_COOLDOWN_SLOTS: "0", MAX_FRONT_BPS: "5000", MAX_MOVE_BPS: "5", IM_BPS: "2000", MM_BPS: "1000", LIQ_LAYOUT: "shared", PRIZE_LAYOUT: "pairs", PRIZE_LEVERAGE: "2", AMM_CAPS: "prize", FUND_CAP_8H_BPS: FUND_CAP, FUND_BPS_PER_STEP: FUND_STEP, SOLANA_RPC_URL: rpcUrl };
     await assertCluster(conn, CLUSTER);
     const r = spawnSync("npx", ["tsx", `${REPO}/scripts/lean-v2-deploy.ts`, DEVNET ? "--devnet" : "--live"], { encoding: "utf8", env, maxBuffer: 1 << 26, cwd: REPO });
     for (const l of `${r.stdout ?? ""}${r.stderr ?? ""}`.split("\n")) if (l.trim() && !/npm warn/.test(l)) say(`  | ${l}`);

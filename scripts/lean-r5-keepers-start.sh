@@ -58,8 +58,12 @@ funded_ready() { [ -r "$PWD/lean-mainnet-v2-funded.json" ] && node -e 'const m=r
 # ROUND 6 (scripts/lean-mainnet-r6-migrate.ts): lean-mainnet-v3.json counts once its step 6 has stamped it complete. It
 # then wins over every round-5 manifest: the round-5 markets are RESOLVED (a keeper on one of them can only fail).
 v3_ready() { [ -r "$PWD/lean-mainnet-v3.json" ] && node -e 'const m=require(process.argv[1]);process.exit(m.round6CompleteAt&&m.verifiedAt&&m.markets&&m.markets.BTC&&m.markets.ETH?0:1)' "$PWD/lean-mainnet-v3.json" 2>/dev/null; }
+# ROUND 7 (scripts/lean-mainnet-r7-migrate.ts): lean-mainnet-v4.json counts once its step 4 has stamped it complete; it
+# then wins over lean-mainnet-v3.json. The round-6 markets get no NEW keeper from here (a running one keeps its lock
+# and keeps serving until it is stopped — required while a third party still holds something there).
+v4_ready() { [ -r "$PWD/lean-mainnet-v4.json" ] && node -e 'const m=require(process.argv[1]);process.exit(m.round7CompleteAt&&m.verifiedAt&&m.markets&&m.markets.BTC&&m.markets.ETH?0:1)' "$PWD/lean-mainnet-v4.json" 2>/dev/null; }
 if [ -z "${LEAN_MANIFEST:-}" ]; then
-  if v3_ready; then LEAN_MANIFEST=lean-mainnet-v3.json; elif funded_ready; then LEAN_MANIFEST=lean-mainnet-v2-funded.json; fi
+  if v4_ready; then LEAN_MANIFEST=lean-mainnet-v4.json; elif v3_ready; then LEAN_MANIFEST=lean-mainnet-v3.json; elif funded_ready; then LEAN_MANIFEST=lean-mainnet-v2-funded.json; fi
 fi
 export LEAN_MANIFEST="${LEAN_MANIFEST:-lean-mainnet-v2.json}"
 case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;; esac
@@ -67,6 +71,9 @@ case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;;
 #   2 = round 6 (round >= 6): BTC ETH only, PYTH_SEED_TAG=r6; nothing is started for its resolvedMarkets
 #   1 = round 5 after the 08abab6 migration (it lists BTC0 / ETH0): BTC ETH (funded) + BTC0 ETH0 (legacy, crank only)
 #   0 = round 5 as deployed: BTC ETH
+# the Pyth scratch-account tag of a round >= 6 manifest is r<round>: a round-6 keeper that keeps running next to the
+# round-7 ones posts the same feeds with the same fee payer and must not share their encoded-VAA account
+ROUND_TAG=r$(node -e 'const m=require(process.argv[1]);process.stdout.write(String(Number(m.round)||6))' "$LEAN_MANIFEST" 2>/dev/null || echo 6)
 MIGRATED=$(node -e 'const m=require(process.argv[1]);process.stdout.write(Number(m.round)>=6?"2":m.markets&&m.markets.BTC0&&m.markets.ETH0?"1":"0")' "$LEAN_MANIFEST" 2>/dev/null || echo 0)
 export ORACLE_SOURCE="${ORACLE_SOURCE:-pyth}" FEED_ONLY="${FEED_ONLY:-0}"
 export THRESHOLD_BPS="${THRESHOLD_BPS:-4}" MIN_INTERVAL_MS="${MIN_INTERVAL_MS:-2000}" MAX_PUSHES_PER_HOUR="${MAX_PUSHES_PER_HOUR:-1800}"
@@ -76,7 +83,7 @@ case "${1:-}" in
   ""|--live) ;;
   --dry) MODE="--dry" ;;
   --print)
-    [ "$MIGRATED" = 2 ] && echo "ROUND-6 layout: BTC ETH (PYTH_SEED_TAG=${R6_SEED_TAG:-r6}); the round-5 markets are resolved, no keeper"
+    [ "$MIGRATED" = 2 ] && echo "ROUND-6+ layout: BTC ETH (PYTH_SEED_TAG=${R6_SEED_TAG:-$ROUND_TAG}); the round-5 markets are resolved, no keeper"
     [ "$MIGRATED" = 1 ] && echo "MIGRATED layout: BTC ETH (funded, PYTH_SEED_TAG=${R5_FUNDED_SEED_TAG:-fd}) + BTC0 ETH0 (legacy, crank only: THRESHOLD_BPS=${R5_LEGACY_THRESHOLD_BPS:-$THRESHOLD_BPS} FEED_MAX_AGE_S=0 PYTH_SEED_TAG=pv)"
     echo "LEAN_MANIFEST=$LEAN_MANIFEST ORACLE_SOURCE=$ORACLE_SOURCE FEED_ONLY=$FEED_ONLY THRESHOLD_BPS=$THRESHOLD_BPS MIN_INTERVAL_MS=$MIN_INTERVAL_MS MAX_PUSHES_PER_HOUR=$MAX_PUSHES_PER_HOUR FEED_MAX_AGE_S=$FEED_MAX_AGE_S FEED_AGE_LEAD_S=$FEED_AGE_LEAD_S BUDGET_SOL_PER_DAY=$BUDGET_SOL_PER_DAY (settings file: $ENV_FILE$([ -r "$ENV_FILE" ] || echo ' — not present'))"
     exit 0 ;;
@@ -97,7 +104,7 @@ for sym in $SYMBOLS; do
     *0) # a legacy market: crank only
       LEAN_SYMBOL=$sym THRESHOLD_BPS="${R5_LEGACY_THRESHOLD_BPS:-$THRESHOLD_BPS}" FEED_MAX_AGE_S=0 PYTH_SEED_TAG=pv nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 & ;;
     *) if [ "$MIGRATED" = 2 ]; then
-         LEAN_SYMBOL=$sym PYTH_SEED_TAG="${R6_SEED_TAG:-r6}" nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 &
+         LEAN_SYMBOL=$sym PYTH_SEED_TAG="${R6_SEED_TAG:-$ROUND_TAG}" nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 &
        elif [ "$MIGRATED" = 1 ]; then
          LEAN_SYMBOL=$sym PYTH_SEED_TAG="${R5_FUNDED_SEED_TAG:-fd}" nohup scripts/lean-quote-keeper-run.sh "$MODE" >> "$log" 2>&1 &
        else
