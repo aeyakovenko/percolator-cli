@@ -1,0 +1,8 @@
+### 2026-12-09T21:20:58Z x check
+[check] 2026-12-09T21:21:00.091Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs cac0572 (live) 2adc3842; code space 25320 B, last deploy slot 531315012, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   BTC check: quote vault $0.000000 == active $0.000000 + rollover $0.000000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 0 == totalTargetBurned 0; rate 1000000, epoch #0 closed, market rewardAccrued $0.000000
+  OK   ETH check: quote vault $0.000000 == active $0.000000 + rollover $0.000000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 0 == totalTargetBurned 0; rate 1000000, epoch #0 closed, market rewardAccrued $0.000000
+  OK   core conservation after check: @slot 531316463 V=$50.000000 SPL=$50.000000 C=$0.000000 I=$40.000000 R=$0.000000 Rew=$0.000000 B=$10.000000
+  => 3 ok, 0 failed
+### exit 0

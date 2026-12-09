@@ -1,0 +1,11 @@
+### 2026-12-09T21:21:04Z sol program extend GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j 8480
+$ solana program extend GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j 8480 -u <devnet> -k ~/.config/solana/id.json
+Error: ExtendProgram requires a minimum of 10240 additional bytes or to extend to maximum size, but only 8480 were requested
+### exit 1
+### 2026-12-09T21:24:17Z sol program extend GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j 10240
+$ solana program extend GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j 10240 -u <devnet> -k ~/.config/solana/id.json
+
+Extended Program Id GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j by 10240 bytes
+
+### exit 0
+NOTE: this extend turned out to be unnecessary: on devnet every upgrade resizes ProgramData to the ELF length (35,560 -> 26,096 B at the upgrade; 25,320 -> 26,096 B at the re-upgrade in log 18 without any extend). Agave 4.4.1 refuses an extend below 10,240 B.

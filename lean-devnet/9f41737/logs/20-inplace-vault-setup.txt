@@ -1,0 +1,5 @@
+[setup ] slot 531317891; DEPLOYED percolator_vault 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn = 2bb0aa2 (live), sha256 2aa0f108032003e0…; oracle_amm_matcher BMnCyNgsQXH7B67KqWjiGru9QhzobQV5mCKd2YV6rG12 = 2bb0aa2 (live), sha256 f162e6926b2292fb…
+      sent setup.receipt-P: 2sT9unL6XSKdwxxHHSCFw3sGLuayt3qNyySdamn9TZkRoZcJktxNhrXsrpDMqckDb2hwYBNVRYizzDFvp2e6d63E
+  probe receipt P 5W5KbnRF6Gy2gbmcydqDdPGMjvaMxhmxp8HrhV6iXZL5 (88 B): 3995026 shares, withdrawable from slot 531318046
+  probe taker = the liquidator's takeover portfolio HfMoXVe11Bnu7fw7hiBNKoPGiJqwQHLX3n2VUN9iv7Y7 (owner 6ixr6WSu2cqRF7xH3PJpqjudjZooMZwuxP11KuvYJXzC): capital $20.000000, legs 0
+conservation: @slot 531317896 V=$232.000000 SPL=$232.000000 C=$143.923962 I=$48.000000 R=$0.000000 Rew=$0.076038 B=$40.000000

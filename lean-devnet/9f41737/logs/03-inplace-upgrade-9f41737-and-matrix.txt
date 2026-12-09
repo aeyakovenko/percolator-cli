@@ -1,0 +1,58 @@
+== insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W -> 9f41737 (21704 B, sha256 26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136)
+code space now: 19120 B
+extend by 10240 B (needed 2584)
+Extended Program Id CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W by 10240 bytes
+Buffer: 7sJaEC7B2ehS51su9EQXv6DxsJ72NAhy4KcscPnUhiiu
+buffer 7sJaEC7B2ehS51su9EQXv6DxsJ72NAhy4KcscPnUhiiu: first 21704 B sha256 26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136 (local ELF 26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136)
+Program Id: CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W
+Signature: 3k35d3KmbJJPUrhcNPB3VTB3sumGZmtCan8v6YvPPCjRyFLUyzMLJPRAfCJTTeCCfrXTJetkGqTYGegFeWTyZ7p5
+on chain now: first 21704 B sha256 26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531321739
+Data Length: 21704 (0x54c8) bytes
+[matrix] insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W runs the 9f41737 build (21704 B, sha256 26fc99c8d17939ee…); slot 531321745
+BTC pool 3C8r8GW3chtQ6pqTvsgzSkhM6JEpGvf692qiLs6hXXwV: 160 B, byte 5 0, totalShares 28000000, delay 250; I $28.000000
+  receipt 3XsXtFGbDwXsAn7EZ7Kx6zXDZGpaBgzhREJXWdnTUocE 104 B magic 0x52534e49 owner funder shares 3000000 pending 3000000 unlock 531315582 (MATURED)
+      Deposit $1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CancelWithdraw                           FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      Withdraw 3000000                         FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CloseReceipt                             FAIL {"InstructionError":[1,"InvalidAccountData"]}
+  receipt 6zfcVKnjCQRYNHvCJNgg1raCiTbU9RNHmeq5MQVzqPNL 104 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0
+      Deposit $1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CancelWithdraw                           FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      Withdraw 19999000                        FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CloseReceipt                             FAIL {"InstructionError":[1,"InvalidAccountData"]}
+  receipt ACFhqjjvuYL649e7Zi1nXwR36g3KuYMtfaPtEHEkC6eM 104 B magic 0x52534e49 owner funder shares 0 pending 0 unlock 0
+      Deposit $1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CancelWithdraw                           FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      Withdraw 1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CloseReceipt                             FAIL {"InstructionError":[1,"InvalidAccountData"]}
+  receipt BxrgmcJtNPBDAbSwvUoxckVNSu8wxUu2t5hJceU4K1J6 104 B magic 0x52534e49 owner funder shares 3000000 pending 0 unlock 0
+      Deposit $1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CancelWithdraw                           FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      Withdraw 3000000                         FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CloseReceipt                             FAIL {"InstructionError":[1,"InvalidAccountData"]}
+  receipt GZ8jZFKTux3617rspERnjj3deg8XwKT8MfJsYAD1N73E 104 B magic 0x52534e49 owner THIRD PARTY shares 2000000 pending 2000000 unlock 531315608 (MATURED)
+      Deposit $1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CancelWithdraw                           FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      Withdraw 2000000                         FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CloseReceipt                             FAIL {"InstructionError":[1,"InvalidAccountData"]}
+ETH pool 8kt3uDiacwctKmgXK566CGUA3PmGUhd1kNs22jDL1MrF: 160 B, byte 5 0, totalShares 20000000, delay 250; I $20.000000
+  receipt AtFF1t4e4xUNY1v78nc5SZKo2noPDu5AYLxS55Luh7iQ 104 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0
+      Deposit $1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CancelWithdraw                           FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      Withdraw 19999000                        FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CloseReceipt                             FAIL {"InstructionError":[1,"InvalidAccountData"]}
+conservation: @slot 531321764 V=$248.003361 SPL=$248.003361 C=$159.924900 I=$48.000000 R=$0.000009 Rew=$0.078452 B=$40.000000

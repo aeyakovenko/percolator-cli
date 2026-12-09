@@ -1,0 +1,26 @@
+### 2026-12-09T21:29:01Z x open BTC healthy
+[open BTC healthy] 2026-12-09T21:29:02.077Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs 96d7760 (new) a97a8d67; code space 26096 B, last deploy slot 531318430, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   BTC StartEpoch #5 under 96d7760 (new) a97a8d67: pot $4.396668 = rollover $0.396692 + pulled $3.999976 (read before: $4.396668), virtBids 6732394 == ceil(Q * 1531249 / 1e6) (client), slots 531318475..531318507 [5txyjPLxN5UQtgsH4YxFVPC31zCgdS5GkQuWjJkjfjER5FbKRwzhokWNFHhDQRQ36YERrYMkYU7cv8HCEJDu4RMp]
+  OK   BTC: cfg.activeQuote $4.396668, rollover $0.000000 (0: the pot is under the cap), activeEpochAcc = the new epoch; market.rewardAccrued pulled by core op 21 (now 0)
+  OK   BTC SubmitBid in the same transaction under 96d7760 (new) a97a8d67: 6732394 wSOL atoms, totalBids 6732394, receipt 9F5RHKRCfUtexVzUo6tUigoAxvgcMNgH4NrNYK9t1q19
+  OK   BTC after StartEpoch #5: quote vault $4.396669 == active $4.396668 + rollover $0.000000 + pendingClaims $0.000001; escrow 6732394 == open bids 6732394; dead sink 7295397 == totalTargetBurned 7295397; rate 1531249, epoch #5 OPEN until slot 531318507, market rewardAccrued $0.000000
+  OK   ETH after StartEpoch #5: quote vault $0.500000 == active $0.000000 + rollover $0.500000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 5500000 == totalTargetBurned 5500000; rate 500000, epoch #4 closed, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T21:29:03Z x settle BTC
+[settle BTC] 2026-12-09T21:29:04.735Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  OK   BTC burn path (burnMode 1, wSOL) under 96d7760 (new) a97a8d67: escrow 6732394 -> 0, dead sink +6732394 wSOL atoms == totalBids 6732394; cfg.totalTargetBurned 7295397 -> 14027791
+  OK   BTC SettleEpoch #5 under 96d7760 (new) a97a8d67 (started under 96d7760 (new) a97a8d67; bids under 96d7760 (new) a97a8d67): quotePaid $2.198334 == floor(Q*B/(B+Bvirt)) (client) of the $4.396668 pot, rollover $0.000000 -> $2.198334, pendingClaims $0.000001 -> $2.198335 [5HNUQkoBHgGY2ZDwXUVBoWNg717ZFrqLBfYXD9ck43CCD8YAUf3ecxq66i3DNiEQkZnbLwEDMu22TqHtURE1XVWp]
+  OK   BTC: reserve rate 1531249 -> 1531249 (client's rewardNextReserveRate: 1531249)
+  OK   BTC after SettleEpoch #5: quote vault $4.396669 == active $0.000000 + rollover $2.198334 + pendingClaims $2.198335; escrow 0 == open bids 0; dead sink 14027791 == totalTargetBurned 14027791; rate 1531249, epoch #5 closed, market rewardAccrued $0.000000
+  OK   ETH after SettleEpoch #5: quote vault $0.500000 == active $0.000000 + rollover $0.500000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 5500000 == totalTargetBurned 5500000; rate 500000, epoch #4 closed, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T21:29:17Z x claim BTC 5
+[claim BTC 5] 2026-12-09T21:29:18.506Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  OK   BTC ClaimQuote under 96d7760 (new) a97a8d67 for epoch #5 (started under 96d7760 (new) a97a8d67, settled under 96d7760 (new) a97a8d67; receipt 9F5RHKRC… bid under 96d7760 (new) a97a8d67): paid $2.198334 == floor(Q*b/(B+Bvirt)) (client $2.198334), pendingClaims $2.198335 -> $0.000001, epoch.claimedQuote $2.198334 of quotePaid $2.198334, receipt closed (rent 638600 lamports back) [p3srNpsgLfVwkr2wEyMeMiCH4N2XzNTqsLmYEwVPp9cKNT1bEwDPwLhY4rkq56PkshGRPdKqfq6fuSf1yhtH4ub]
+  OK   BTC after ClaimQuote #5: quote vault $2.198335 == active $0.000000 + rollover $2.198334 + pendingClaims $0.000001; escrow 0 == open bids 0; dead sink 14027791 == totalTargetBurned 14027791; rate 1531249, epoch #5 closed, market rewardAccrued $0.000000
+  OK   ETH after ClaimQuote #5: quote vault $0.500000 == active $0.000000 + rollover $0.500000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 5500000 == totalTargetBurned 5500000; rate 500000, epoch #4 closed, market rewardAccrued $0.000000
+  => 3 ok, 0 failed
+### exit 0

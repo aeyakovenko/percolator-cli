@@ -1,0 +1,59 @@
+== insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W -> 2bb0aa2 (19120 B, sha256 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3)
+code space now: 21704 B
+Buffer: 9BvWRg56Nvuopit3saqfYvGTZzkBFq4UQmAg4op5ASbH
+buffer 9BvWRg56Nvuopit3saqfYvGTZzkBFq4UQmAg4op5ASbH: first 19120 B sha256 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3 (local ELF 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3)
+Program Id: CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W
+Signature: 2wJtWdxiGQiyd9VYahhN32m9imjwzdQ6pfKXSvvWXnnMsPPGYqiWW1e3e1oTcoqGgJ7oAiP4cfZKtjLaoTuS2h42
+on chain now: first 19120 B sha256 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531322085
+Data Length: 19120 (0x4ab0) bytes
+[matrix] insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W runs the 2bb0aa2 build (19120 B, sha256 0eb4e2422a8e90fa…); slot 531322089
+BTC pool 3C8r8GW3chtQ6pqTvsgzSkhM6JEpGvf692qiLs6hXXwV: 160 B, byte 5 0, totalShares 28000000, delay 250; I $28.000000
+  receipt 3XsXtFGbDwXsAn7EZ7Kx6zXDZGpaBgzhREJXWdnTUocE 104 B magic 0x52534e49 owner funder shares 3000000 pending 3000000 unlock 531315582 (MATURED)
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL ix#1 514 ins.withdrawAlreadyPending
+      RequestWithdraw (4 accounts, 9f41737)    FAIL ix#1 514 ins.withdrawAlreadyPending
+      CancelWithdraw                           OK
+      Withdraw 3000000                         OK
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+  receipt 6zfcVKnjCQRYNHvCJNgg1raCiTbU9RNHmeq5MQVzqPNL 104 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    OK
+      RequestWithdraw (4 accounts, 9f41737)    OK
+      CancelWithdraw                           OK
+      Withdraw 19999000                        FAIL ix#1 511 ins.withdrawNotRequested
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+  receipt ACFhqjjvuYL649e7Zi1nXwR36g3KuYMtfaPtEHEkC6eM 104 B magic 0x52534e49 owner funder shares 0 pending 0 unlock 0
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL ix#1 108 insufficientFunds
+      RequestWithdraw (4 accounts, 9f41737)    FAIL ix#1 108 insufficientFunds
+      CancelWithdraw                           OK
+      Withdraw 1                               FAIL ix#1 108 insufficientFunds
+      CloseReceipt                             OK
+  receipt BxrgmcJtNPBDAbSwvUoxckVNSu8wxUu2t5hJceU4K1J6 104 B magic 0x52534e49 owner funder shares 3000000 pending 0 unlock 0
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    OK
+      RequestWithdraw (4 accounts, 9f41737)    OK
+      CancelWithdraw                           OK
+      Withdraw 3000000                         FAIL ix#1 511 ins.withdrawNotRequested
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+  receipt GZ8jZFKTux3617rspERnjj3deg8XwKT8MfJsYAD1N73E 104 B magic 0x52534e49 owner THIRD PARTY shares 2000000 pending 2000000 unlock 531315608 (MATURED)
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL ix#1 514 ins.withdrawAlreadyPending
+      RequestWithdraw (4 accounts, 9f41737)    FAIL ix#1 514 ins.withdrawAlreadyPending
+      CancelWithdraw                           OK
+      Withdraw 2000000                         OK
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+ETH pool 8kt3uDiacwctKmgXK566CGUA3PmGUhd1kNs22jDL1MrF: 160 B, byte 5 0, totalShares 20000000, delay 250; I $20.000000
+  receipt AtFF1t4e4xUNY1v78nc5SZKo2noPDu5AYLxS55Luh7iQ 104 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    OK
+      RequestWithdraw (4 accounts, 9f41737)    OK
+      CancelWithdraw                           OK
+      Withdraw 19999000                        FAIL ix#1 511 ins.withdrawNotRequested
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+conservation: @slot 531322105 V=$248.003361 SPL=$248.003361 C=$159.924900 I=$48.000000 R=$0.000009 Rew=$0.078452 B=$40.000000
+[rescue] insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W runs the 2bb0aa2 build (19120 B, sha256 0eb4e2422a8e90fa…); slot 531322111
+  receipt A 3XsXtFGbDwXsAn7EZ7Kx6zXDZGpaBgzhREJXWdnTUocE (104 B, 3000000 shares, pending 3000000): Withdraw + CloseReceipt 2mnNuVc6io9H92mghxTckSXqueHAsVdxMoFfxN8cUZbD5KacJmCXa36y2gK85kpf9dTLohTa2UiPx53aoAWiSLoV -> paid $3.000000
+conservation: @slot 531322115 V=$245.003361 SPL=$245.003361 C=$159.924900 I=$45.000000 R=$0.000009 Rew=$0.078452 B=$40.000000

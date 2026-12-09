@@ -1,0 +1,25 @@
+### 2026-12-09T21:33:09Z sol program write-buffer /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so --buffer /home/ubuntu/.config/solana/lean-96d7760-reward-devnet/reward-buffer-new.json --buffer-authority /home/ubuntu/.config/solana/id.json
+$ solana program write-buffer /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so --buffer /home/ubuntu/.config/solana/lean-96d7760-reward-devnet/reward-buffer-new.json --buffer-authority /home/ubuntu/.config/solana/id.json -u <devnet> -k ~/.config/solana/id.json
+Buffer: 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p
+
+### exit 0
+### 2026-12-09T21:33:17Z sol program show --buffers
+$ solana program show --buffers -u <devnet> -k ~/.config/solana/id.json
+
+Buffer Address                               | Authority                                    | Balance
+9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p | A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK | 0.067622075 SOL
+
+### exit 0
+### 2026-12-09T21:33:17Z sol program close 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p --authority /home/ubuntu/.config/solana/id.json --recipient A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+$ solana program close 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p --authority /home/ubuntu/.config/solana/id.json --recipient A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK -u <devnet> -k ~/.config/solana/id.json
+
+Buffer Address                               | Authority                                    | Balance
+9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p | A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK | 0.067622075 SOL
+
+### exit 0
+### 2026-12-09T21:33:18Z sol program show --buffers
+$ solana program show --buffers -u <devnet> -k ~/.config/solana/id.json
+
+Buffer Address                               | Authority                                    | Balance
+
+### exit 0

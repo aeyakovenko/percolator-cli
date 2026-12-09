@@ -1,0 +1,25 @@
+== percolator_vault 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn -> f09ce3f (37480 B, sha256 47c9049b841610534cd3aa4792c261c4b29d6200922bbf072b522a3e4cfba4a7)
+code space now: 31248 B
+extend by 6232 B
+Error: ExtendProgram requires a minimum of 10240 additional bytes or to extend to maximum size, but only 6232 were requested
+error: Invalid value for '--buffer <BUFFER_SIGNER>': No such file or directory (os error 2)
+Error: No default signer found, run "solana-keygen new -o /home/ubuntu/.config/solana/lean-9f41737-inplace-devnet/r9-buffer-percolator_vault-f09ce3f-1796851679.json" to create a new one
+head: cannot open '/tmp/r9-buffer-percolator_vault.bin' for reading: No such file or directory
+buffer : first 37480 B sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 (local ELF 47c9049b841610534cd3aa4792c261c4b29d6200922bbf072b522a3e4cfba4a7)
+error: Invalid value for '<BUFFER_PUBKEY>': No such file or directory (os error 2)
+on chain now: first 37480 B sha256 2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531314848
+Data Length: 31248 (0x7a10) bytes
+== percolator_vault 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn -> f09ce3f (37480 B, sha256 47c9049b841610534cd3aa4792c261c4b29d6200922bbf072b522a3e4cfba4a7) at 2026-12-09T21:28:22Z
+code space now: 31248 B
+extend by 10240 B (needed 6232; ExtendProgram takes >= 10240)
+Extended Program Id 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn by 10240 bytes
+Buffer: 3XV4DXemfozpM1fDty4h3LMqGFbBPaHdhjCbr8gvSnW2
+buffer 3XV4DXemfozpM1fDty4h3LMqGFbBPaHdhjCbr8gvSnW2: first 37480 B sha256 47c9049b841610534cd3aa4792c261c4b29d6200922bbf072b522a3e4cfba4a7 (local ELF 47c9049b841610534cd3aa4792c261c4b29d6200922bbf072b522a3e4cfba4a7)
+Program Id: 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn
+Signature: WeveCm4FyxNHmkLraVtSm2ZmiyXSPdAN12hrSdTSCJnoxuWpzFfbVsbvbzqk6nFnGNGiVbBmqY15erGkX6WgWJP
+on chain now: first 37480 B sha256 47c9049b841610534cd3aa4792c261c4b29d6200922bbf072b522a3e4cfba4a7; non-zero bytes after the ELF: 0
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531318341
+Data Length: 37480 (0x9268) bytes

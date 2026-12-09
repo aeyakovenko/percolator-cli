@@ -1,0 +1,12 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+percolator HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn: sha256 723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650 (86944 B) code space 107272 B, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+oracle_adapter DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU: sha256 7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf (22240 B) code space 30288 B, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+reward_module FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV: sha256 2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd (25320 B) code space 33800 B, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+insurance_module 8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB: sha256 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3 (19120 B) code space 26064 B, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+oracle_amm_matcher C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB: sha256 f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f (25912 B) code space 35488 B, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+percolator_vault Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe: sha256 2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb (31248 B) code space 31248 B, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+slot 479543679; accounts of the insurance module by size: {"104":2,"152":8,"160":2}
+BTC pool 867W6LFQzxKVubZRo1Bn3zXyWporQ4rX5H4fp1erk3wX: 160 B, bytes 5..7 = [0,0,0] (byte 5 = poolKind under 9f41737), totalShares 691850000, cooldown 0, delay 2800; market Gof1SUeKsvm9U7bRgE4T3kznSbHZNzHtb8ajFKfb2msQ status 0 I $691.850000 F $0.000000 B $691.850000
+   receipt 2XArHcGcDxY2AcBJwF63kWST1Vp31seVjjSDrg6oCXi2 104 B owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (funder) shares 691849000 pending 0 unlock 0
+ETH pool GBGzGoX7sQEzJ52vDtcxcMsD4dtudQFjB9MbwdJzhL5g: 160 B, bytes 5..7 = [0,0,0] (byte 5 = poolKind under 9f41737), totalShares 691850000, cooldown 0, delay 2800; market 3pVabaRLU5SRRZubE19sd5atUrnMZcZ18RchfTwA6Lbs status 0 I $691.850000 F $0.000000 B $691.850000
+   receipt 6S3bysTxsezgQQCexokAKAS3fckTksyzYFdTfM5L75Uz 104 B owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (funder) shares 691849000 pending 0 unlock 0

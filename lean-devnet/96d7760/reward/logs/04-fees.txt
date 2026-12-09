@@ -1,0 +1,21 @@
+### 2026-12-09T21:21:04Z x fees BTC 4
+[fees BTC 4] 2026-12-09T21:21:05.766Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  BTC: Pyth crank 128EuPXk3xYdhtZEJYCqFRBLo2oehT7vBPeaNMr6NzvuejhLKknFuNtHFJYNpRzZ8fx1GcWV3iNrr5yn71hHUQxV mark 50205931669
+  BTC: round 1: OPEN + CLOSE of 99589 units (~$5,000) -> pot $0.000000 -> $1.999984
+  BTC: round 2: OPEN + CLOSE of 99589 units (~$5,000) -> pot $1.999984 -> $3.999968
+  BTC: round 3: OPEN + CLOSE of 99589 units (~$5,000) -> pot $3.999968 -> $5.999952
+  OK   BTC: reward pot $0.000000 -> $5.999952 from trade fees (3 OPEN + CLOSE rounds, tradeFee 2 bps); $3000.000000 deposited, $2994.000048 withdrawn; 10 transactions, last 24TFLJNNz3gFr7FUMwoT9ekf2pTWk3ovMFFQUGRkCjGDGsuZkbt3hhpprAU7rN5WPnT5dmBTQwS2vbC3mHbnUy4s
+  OK   core conservation after BTC fee trades: @slot 531316549 V=$55.999952 SPL=$55.999952 C=$0.000000 I=$40.000000 R=$0.000000 Rew=$5.999952 B=$10.000000
+  => 2 ok, 0 failed
+Terminated
+### exit 143
+### 2026-12-09T21:24:32Z x fees ETH 2.5
+[fees ETH 2.5] 2026-12-09T21:24:33.061Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  ETH: Pyth crank fGwcZznG4nndYyWU69M4UnXnsj5Nao5Y6Ji2hy8yBdkZod4pJ6cSptr4enumMbxGsgRgqrmQzAx23ZxtG65UY9C mark 1506087231
+  ETH: round 1: OPEN + CLOSE of 3319860 units (~$5,000) -> pot $0.000000 -> $2.000000
+  ETH: round 2: OPEN + CLOSE of 3319860 units (~$5,000) -> pot $2.000000 -> $4.000000
+  OK   ETH: reward pot $0.000000 -> $4.000000 from trade fees (2 OPEN + CLOSE rounds, tradeFee 2 bps); $3000.000000 deposited, $2996.000000 withdrawn; 8 transactions, last 3EDoCm4EH3TbEgbQKEjyVghTLWrT6BhKR5RYEKqGhRWoGXA47ouU3J48oGtTa55Es9ZM9Vh5babFJptj6yf65g6t
+  OK   core conservation after ETH fee trades: @slot 531317397 V=$59.999952 SPL=$59.999952 C=$0.000000 I=$40.000000 R=$0.000000 Rew=$9.999952 B=$10.000000
+  => 2 ok, 0 failed
+### exit 0
+NOTE (not a failure): the first 'fees BTC 4' run above printed '=> 2 ok, 0 failed' and then did not exit (open handles of the Pyth source); it was terminated by hand (exit 143). The script now calls process.exit.

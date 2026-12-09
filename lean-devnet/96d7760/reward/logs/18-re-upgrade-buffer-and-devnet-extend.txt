@@ -1,0 +1,24 @@
+### 2026-12-09T21:28:46Z sol program write-buffer /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so --buffer /home/ubuntu/.config/solana/lean-96d7760-reward-devnet/reward-buffer-new.json --buffer-authority /home/ubuntu/.config/solana/id.json
+$ solana program write-buffer /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so --buffer /home/ubuntu/.config/solana/lean-96d7760-reward-devnet/reward-buffer-new.json --buffer-authority /home/ubuntu/.config/solana/id.json -u <devnet> -k ~/.config/solana/id.json
+Buffer: 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p
+
+### exit 0
+### 2026-12-09T21:28:51Z sol program upgrade 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j --upgrade-authority /home/ubuntu/.config/solana/id.json
+$ solana program upgrade 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j --upgrade-authority /home/ubuntu/.config/solana/id.json -u <devnet> -k ~/.config/solana/id.json
+Program Id: GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j
+
+Signature: 2LC2N9ttgDLDctyfVu8vZJbrJnxs3KUudb8nM1afFmeY1ChZwznGL5AU4XfJsGwVZMnvpRnRaByiNYCP8DfSwS6T
+
+### exit 0
+### 2026-12-09T21:28:52Z sol program show GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j
+$ solana program show GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j -u <devnet> -k ~/.config/solana/id.json
+
+Program Id: GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j
+Owner: BPFLoaderUpgradeab1e11111111111111111111111
+ProgramData Address: EmpnTs4KrRW8MDEcsvTzTgJ6bMK8XiS7QtYzZRfzuG7S
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531318430
+Data Length: 26096 (0x65f0) bytes
+Balance: 0.067642675 SOL
+
+### exit 0

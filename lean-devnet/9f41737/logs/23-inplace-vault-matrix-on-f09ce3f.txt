@@ -1,0 +1,37 @@
+[matrix vault=f09ce3f,matcher=2bb0aa2] slot 531318383; DEPLOYED percolator_vault 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn = f09ce3f (NEW), sha256 47c9049b84161053…; oracle_amm_matcher BMnCyNgsQXH7B67KqWjiGru9QhzobQV5mCKd2YV6rG12 = 2bb0aa2 (live), sha256 f162e6926b2292fb…
+  before: vault        264 B c8a900a2e920fd18
+  before: our receipt  88 B 1ec5e9470a9fbc55
+  before: receipt P    88 B e818da1adc1dafbc
+  before: ctx          1712 B f08e2bc78e16b68f
+  vault: totalShares 112972515, lockup 150; our receipt 109975245 shares (unlock slot 531315121); P 2996270 shares (unlock slot 531318046); now 531318399
+ -- PercolatorVault ops
+  FAIL DepositVault $1 on the existing 88 B receipt P (9 B data)        {"InstructionError":[5,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL DepositVault $1 on P with 17 B data [.., minSharesOut = 2^63]    {"InstructionError":[5,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL DepositVault $1 on a FRESH 88 B receipt                          {"InstructionError":[6,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL DepositVault $1 on a FRESH 152 B receipt                         {"InstructionError":[6,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL WithdrawVault partial (749067 of 2996270 shares) of P            {"InstructionError":[5,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL WithdrawVault FULL (2996270 shares) of P                         {"InstructionError":[5,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL RequestWithdrawVault (op 5, new in f09ce3f) all of P             {"InstructionError":[5,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL CancelWithdrawVault (op 6, new in f09ce3f) on P                  {"InstructionError":[1,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL WithdrawVault of our receipt: 99 % of vaultMaxBurn (~$102.516345) [never sent] {"InstructionError":[5,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL WithdrawVault of ALL our shares, inventory open (to be refused: 107/108) [never sent] {"InstructionError":[5,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+  FAIL DepositVault $1 on our receipt [never sent: it would re-lock it] {"InstructionError":[5,"InvalidAccountData"]}  | 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn failed: invalid account data for instruction
+ -- OracleAmmMatcher (ctx Atgw3uCgqtqMCmVQKP63v4hTjYssarKAZM4oN1KtVqM8, 1712 B)
+  LP legs [short 1894 BTC, long 63039 ETH], cross legs [long 1894 BTC, short 63039 ETH]
+  PASS cross closes 297 of its long 1894 BTC against the ctx (reduce-only) [never sent] OK (13034 CU)
+  PASS cross closes 9906 of its short 63039 ETH against the ctx (reduce-only) [never sent] OK (12512 CU)
+  PASS probe OPENS long 20 BTC against the ctx (the AMM's inventory grows) OK (11621 CU)
+      sent fill.open: 5PsPSx1e2axCbT6VuYhsqaLaASF8iEbK1MrxPLRk7yP9BPsQt8HeANvai3TzR6sbErtGb9CZe9ioH7hKvsr6fvpE
+      -> probe legs [long 20] (5PsPSx1e2axCbT6VuYhsqaLaASF8iEbK1MrxPLRk7yP9BPsQt8HeANvai3TzR6sbErtGb9CZe9ioH7hKvsr6fvpE)
+  PASS probe UNLOADS its long 20 BTC to the ctx (the liquidator's unload, reduce-only) OK (10111 CU)
+      sent fill.unload: 2jvxqxifCJsSdjoyfyPUL41ZdEcp17HDscUY3LHHkM4Cg2DwDMDPCGdbzZRMEYk7PM3sUPZdz18C6oVhfKp7YAan
+      -> probe legs [flat] (2jvxqxifCJsSdjoyfyPUL41ZdEcp17HDscUY3LHHkM4Cg2DwDMDPCGdbzZRMEYk7PM3sUPZdz18C6oVhfKp7YAan)
+  PASS raw OracleAmmQuote (op 2), an opening BTC buy, called directly   OK (2230 CU)
+  FAIL RequestAmmExit (op 3, new), the vault PDA FLAGGED as signer (simulation only: a PDA cannot sign) ix#1 123 invalidInstruction  | BMnCyNgsQXH7B67KqWjiGru9QhzobQV5mCKd2YV6rG12 failed: custom program error: 0x7b
+  FAIL RequestAmmExit (op 3, new) without the LP owner's signature      ix#1 123 invalidInstruction  | BMnCyNgsQXH7B67KqWjiGru9QhzobQV5mCKd2YV6rG12 failed: custom program error: 0x7b
+  FAIL CancelAmmExit (op 4, new), the vault PDA flagged as signer       ix#1 123 invalidInstruction  | BMnCyNgsQXH7B67KqWjiGru9QhzobQV5mCKd2YV6rG12 failed: custom program error: 0x7b
+  after:  vault        264 B c8a900a2e920fd18  (unchanged)
+  after:  our receipt  88 B 1ec5e9470a9fbc55  (unchanged)
+  after:  receipt P    88 B e818da1adc1dafbc  (unchanged)
+  after:  ctx          1712 B 733aae9102e09de0  CHANGED
+conservation: @slot 531318419 V=$231.000544 SPL=$231.000544 C=$142.923681 I=$47.952505 R=$0.047516 Rew=$0.076842 B=$40.000000

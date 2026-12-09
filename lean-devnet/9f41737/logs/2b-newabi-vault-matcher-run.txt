@@ -1,0 +1,62 @@
+[run a] slot 531320928; vault program 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV, matcher program BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD (f09ce3f) on percolator DqVJ79cmtHnZjpUfzLTrwHp91CkGZRJ255fEeJeKNTBs / dex ALUyNWdXLpW7RJrULDm2oreDLW4MZg6yCtnGnbpAUVa1
+    tx pfl.a-taker: 2d5MPouCj6Jmn3UH2GtYGZaWSPpVq56f7BxKJEQ78Cd5HbPjhsaLZfxE33q7ejQqKBeH6mqRYyPXjUmvXEY3HiTW
+    tx ctx.init: 4KaanMueyCDkgBHdsqcoKeSWb92DkDU7pkqQRodt9M6cWkVSV9HXXnvVw8u4J49QMqjjEgec8XjnXHEgpHaE5u1p
+  OK   InitOracleAmm with the trailing cooldownSlots: 1792 B ctx yXcMntGp8k8fe5VG1NT2Ga36qFoAUodse6eXNqq5nwZ, cooldown 300, startSlot 531320937, minEquity 0 (the LP portfolio did not exist yet), slots parsed at the new base
+  OK   the ctx is pinned to the vault's future portfolio
+    tx vault.init+bind: 61ZMCdEZesfSCJzZRVHvzFeWToXxK5ALwRVfqwnVu8v6f3peSoq9D1DHpsSvYA5axQ3eCeQarV6eVzg3U7uT8PyB
+  OK   InitVault with the trailing withdrawDelaySlots + SetVaultMatcher: 296 B vault EHR65gt367kin2LXGLfzVh15vMdwTinyBdhJ4xAj6c5Y, lockup 20, withdraw delay 40; its PDA D5BN5K64JzTRCc9HqUy6tkJFDogtSzMZW3Aa2NrsgCyu owns the LP portfolio, bound to the ctx
+  OK   first DepositVault $20 with minSharesOut = 20,000,000 (it mints 19,999,000): simulates ix#2 511 ins.withdrawNotRequested (expected 511)
+    tx vault.deposit: 2ipx5XmfQjnVkDyk26rrE6CbYuTzmHmUERDkdXheksW6oej2tbgRAFj5YpGDKU5AYRcnyyRrhxHr6rDUjoph8VtG
+  OK   DepositVault on a fresh 152 B receipt HGed3eiigYKu85wTFjVDpKexsNVn2hM9GwLn9WGgKEQ5: 19999000 shares, minShares 19999000, startSlot 531320949; vault totalDeposited $20.000000
+    tx fill.open: evmou6VVhVCPNivE2EdhzxbmpJWWrME4NqkXVd2rasYwVyMbMBz1fZFTfvfQ7MxuLkYo5Tu7z4oUnez56A4SVcp
+  OK   a taker bought 20 BTC units from the vault's ctx: LP legs [short 20], ctx minEquity $20.000000, fills counted so far 0 (a fill is counted by the NEXT quote that sees the inventory change)
+  OK   client: a withdraw needs a request first (pvWithdrawProblem 512, pvWithdrawReadySlot null)
+  OK   WithdrawVault with nothing queued: simulates ix#3 512 ins.withdrawExceedsRequest (expected 512)
+    tx vault.request-half: gGML5JVquNxchqRmcq7Nhom2RBEWfz1YCgYmSL5bXeqdQPgQiowd5LP6eGCHRvB73wRD2yJwHrTURxUn872xdwK
+  OK   RequestWithdrawVault(9999500): queued 9999500, requested at 531320979, unlocks at 531321019, exitCapPayout $10.000327 (NAV share now $10.000327); shares unchanged 19999000
+  OK   client: pvRequestProblem 515 while a request is queued
+  OK   a second RequestWithdrawVault: simulates ix#3 515 custom:515 (expected 515)
+  OK   WithdrawVault before the request's timer: simulates ix#3 514 ins.withdrawAlreadyPending (expected 514)
+  OK   client: pvWithdrawProblem 514, ready at slot 531321019
+    tx vault.topup: 3i9feSkhQiFAFLUqiXWBFHp2GAfzxjkxr5VS5AwUL2nwhxxysQG3r9E1Tf4cKRURupbqwdDypawVjUYyYe2jiy8d
+  OK   a top-up of $1: shares 19999000 -> 20998917, the queued request is untouched, lastDepositSlot = startSlot = 531320985 (the lockup restarts), minShares stays 19999000, cumShareSlots 659967000 (only the 9999500 unqueued shares earn)
+  fixture written: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/tests/lean/fixtures/devnet-r9-vault-accounts.json (slot 531320987)
+  waiting for slot 531321019 (the request's timer and the restarted lockup) …
+  OK   WithdrawVault of more than the queued shares: simulates ix#3 513 ins.withdrawTimerActive (expected 513)
+    tx vault.withdraw-queued-part: 5UMYWbTXhPCJU8Wv3rDPjJMBSV298YVMrUjgpcN3ZkU97TFqsxiX3wUp16zD2Mt4J596XmLqkQSmZSFYntEq9Avh
+  OK   matured: WithdrawVault of 4999750 queued shares paid $5.000163 (pvQueuedPayout at the read before: $5.000163; live $5.000164); queued 9999500 -> 4999750, cap $10.000327 -> $5.000164; vaultMaxBurn offered 9999500 (5UMYWbTXhPCJU8Wv3rDPjJMBSV298YVMrUjgpcN3ZkU97TFqsxiX3wUp16zD2Mt4J596XmLqkQSmZSFYntEq9Avh)
+    tx vault.cancel: hrJVuJFf3AK1xhneZfTT7Toeha3qmccio8c6aPgsPygaAsGujnXXWYahQ25kXKNZ7qUSWuRWepMnhn2UKeiEGF9
+  OK   CancelWithdrawVault: the queue is empty, startSlot 531320985 -> 531321048
+  OK   WithdrawVault after the cancel: simulates ix#3 512 ins.withdrawExceedsRequest (expected 512)
+    tx vault.request-all: 3iA2m75d87R1JS29gEZ7KEWHYDRu5Etp27QdaGonS7E7AtHQYcvkzXJrkPeHcULB7yn5ex34tEEZ8mthHTotBEvu
+  RequestWithdrawVault of ALL 15999167 shares with the inventory still OPEN: exitCapPayout $16.000492, unlocks at 531321094
+    tx fill.close: 4ypEWNYTxLVdx7ca2hiPni2HX24XDYpLCGPgPFjHFUJ7ESgiMxodVSAnSo7RX1obv56vQv8tWbDSSneyWHxvoPeg
+    tx ctx.direct-quote: 53SYCUUX39DaiMno3xkR7Y8QRhiJvKC3SAGykznnDQrhAzzkWh65X2Y4GnTJ5EUQKxmnh4CSax5xyjmNBoyCmnMZ
+  OK   the taker closed against the ctx; reward counters: 2 fills, 40 qty, $2.008380 notional, 161 active slots, minEquity $16.000991; slot state: lastAmmInv 0, lastFeedPrice 50209505751, lastQuoteSlot 531321098
+  #56-1: the LP is flat; waiting for slot 531321418 (2 x ewmaDecaySlots after the last state write) …
+  OK   #56-1 state reproduced: 363 slots later lastFeedPrice is still 50209505751 (mark now 50187328840: 4.41 bps away) and no quote can update it; an opening quote inside the core's band of 250 bps simulates OK: ask 50250348162 = mark + 12.55 bps (worst case with these parameters: base 3 + cross 1 + impact 2 + vol pad <= toxicFlowMaxBps 3 + toxic 3 + fee 2 = 14 bps + conf + basis)
+    tx fill.open-after-calm: 47o4dibGonNr5nzmc6VCCzDQHtxN3GEM1qA8xQaseq8tWkR71KbL6x8WWunWGpDZ6RYpVMnu2tMkyFLSN6UiCK85
+    tx fill.close-after-calm: ypgdVHDXVocXMTCq8p9mXmBd4T1oMKeUvnLmhhzLhZBQtXf8bh2SddNnFU91awhBBFAbaw5QH43VEdQfdHNSYGG
+  OK   a real opening fill + its close went through after the calm period: the vault's ctx is not bricked with these parameters; the LP is flat again
+  OK   client: the full burn passes every gate now (vaultMaxBurn = all 15999167 shares)
+    tx vault.withdraw-all: 48Bus4gpd941xhZHTuhyJBTYz99afQfQPzrKxMyRibf4dHKRJ45RaJWyP3R1nHXhZRjWyJEoSB3nQk3ZpuDP3BgS
+  OK   WithdrawVault of ALL 15999167 shares paid $16.000492 = min(live $16.001294, the request's cap $16.000492); the receipt is closed (rent back); the vault keeps $0.001803 for 1000 dead shares — $0.000802 of it is OURS, left behind because the request was made before the inventory was closed (48Bus4gpd941xhZHTuhyJBTYz99afQfQPzrKxMyRibf4dHKRJ45RaJWyP3R1nHXhZRjWyJEoSB3nQk3ZpuDP3BgS)
+  OK   vault ctx: RequestAmmExit signed by our wallet: simulates ix#1 111 ownerMismatch (expected 111)
+  OK   vault ctx: RequestAmmExit naming the vault's PDA without its signature: simulates {"InstructionError":[1,"MissingRequiredSignature"]} (expected MissingRequiredSignature)
+  NOTE vault ctx: RequestAmmExit with the PDA FLAGGED as signer simulates OK (signature checks are off in a simulation) — it can never be SENT: only the vault program can sign for its PDA and it has no instruction that calls the matcher. exitRequestSlot stays 0: the cooldown of a vault's ctx is inert
+    tx pfl.a-wallet-lp: k6VdhDhuLu9MXhfpHLXUAurtywmXk2oZZu9kfo8WTUTajGzyf3HfzEpHeJ5xZZVirtrQzANykG2dRKjtk4SctCy
+    tx ctx2.init+bind: 39tXmsoQngP1x2UY7zS5nDK66Ys397uZWQScYKZanoQPyYjXsRrACTxrbte7tyz8oz9BTNX8PiEWgTEycQdfSdDz
+  OK   ctx2 EuZioJ3idwY1Gs7eGsk9qw73oiG4syYh9GtJSavKWydg for a wallet-owned LP portfolio that existed at init: minEquity seeded $10.000000, cooldown 12
+    tx ctx2.fill.open: o2PrEkbnBs4qKw7wM4Lod8gMHPtfUqSV7hRz3nwavVcXDThmFWhExVSLR4w4FPyQNGckvnjPMgKvfBkD2jLxoKs
+    tx ctx2.request-exit: 2B54mLiAP1TXDxYtZR9P7WWASBFBZuiovPfygCBd9AkAmwNukYD28of2hm2LsANbV3P3qhqVJozEuxFrkqQPxYbY
+  OK   RequestAmmExit by the LP owner: exitRequestSlot 531321523, exitUnlockSlot 531321535
+  OK   a second RequestAmmExit: simulates ix#1 607 oracleAmm.exitAlreadyPending (expected 607)
+  OK   after the cooldown: an inventory-INCREASING fill: simulates ix#3 600 oracleAmm.paused (expected 600)
+    tx ctx2.fill.close-after-exit: 5L3TRxXGG6YiQt33J6Lowx3R7Jy2SH2dQZvEhBi2wFsei4AcYPcao6zpWMDW4pGnTtCUS17Tvg6q3KYCxdLcehza
+  OK   after the cooldown a REDUCING fill still goes through: the wallet LP is flat
+    tx ctx2.cancel-exit: 4fyUdwK9pJ7HvGinbGhBvzk4zYnaC64ZEhpAB2DJD3tRrtyMtBUJh8GYP6fVnbkJ6e6JasgVqSnJiXcLJVtTJEW1
+  OK   CancelAmmExit: exit cleared, startSlot 531321489 -> 531321572
+  OK   a second CancelAmmExit: simulates ix#1 608 oracleAmm.exitNotPending (expected 608)
+  OK   after the cancel: an inventory-increasing fill: simulates OK (expected OK)
+conservation: @slot 531321599 V=$248.003361 SPL=$248.003361 C=$159.924900 I=$48.000000 R=$0.000009 Rew=$0.078452 B=$40.000000
+all checks passed

@@ -1,0 +1,24 @@
+### build evidence: /home/ubuntu/build-tree/96d7760/elf-only.log
+104:  output       : build/reward_module.so
+146:a97a8d6716261026131b7a86ccd99ec4a970b7ab8bbb148f0f9612f544cce9a6  build/reward_module.so
+152:-rw-rw-r-- 1 ubuntu ubuntu 26096 Dec  9 21:12 build/reward_module.so
+153:ELF-EXIT=0
+  .rodata size : 0 bytes
+  stack frame  : 704 bytes (spills: 128)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 26096 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 358 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 26096 B, 0 unverified peephole rewrites)
+  output       : build/reward_module.so
+26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136  /home/ubuntu/build-tree/96d7760/percolator-lean/build/insurance_module.so
+7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf  /home/ubuntu/build-tree/96d7760/percolator-lean/build/oracle_adapter.so
+f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f  /home/ubuntu/build-tree/96d7760/percolator-lean/build/oracle_amm_matcher.so
+723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650  /home/ubuntu/build-tree/96d7760/percolator-lean/build/percolator.so
+2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb  /home/ubuntu/build-tree/96d7760/percolator-lean/build/percolator_vault.so
+a97a8d6716261026131b7a86ccd99ec4a970b7ab8bbb148f0f9612f544cce9a6  /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so
+2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd  /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/reward_module.so
+26096 B /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so
+lean-svm pin at 96d7760:
+8:rev = "c6833b50c5a52efc1bc314729c516917a0b631bd"

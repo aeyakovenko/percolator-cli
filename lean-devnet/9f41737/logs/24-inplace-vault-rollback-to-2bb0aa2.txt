@@ -1,0 +1,10 @@
+== percolator_vault 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn -> 2bb0aa2 (31248 B, sha256 2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb) at 2026-12-09T21:28:53Z
+code space now: 37480 B
+Buffer: GwpKBPqoDnw9viqfTVYtN6NDueXkfm2tMxrdLnVLnJur
+buffer GwpKBPqoDnw9viqfTVYtN6NDueXkfm2tMxrdLnVLnJur: first 31248 B sha256 2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb (local ELF 2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb)
+Program Id: 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn
+Signature: 4Yy6TkHNE11DcohDuHrijFnQD8uEgmabC5NMgDLVd4sznbHXCFJBGzAQxSw3pABSDie4dbgX63hRUh1r634YUjvG
+on chain now: first 31248 B sha256 2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb; non-zero bytes after the ELF: 0
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531318458
+Data Length: 31248 (0x7a10) bytes

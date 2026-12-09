@@ -1,0 +1,44 @@
+### 2026-12-09T21:29:20Z sol program show --buffers
+$ solana program show --buffers -u <devnet> -k ~/.config/solana/id.json
+
+Buffer Address                               | Authority                                    | Balance
+
+### exit 0
+### 2026-12-09T21:29:20Z x check
+[check] 2026-12-09T21:29:21.279Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs 96d7760 (new) a97a8d67; code space 26096 B, last deploy slot 531318430, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   BTC check: quote vault $2.198335 == active $0.000000 + rollover $2.198334 + pendingClaims $0.000001; escrow 0 == open bids 0; dead sink 14027791 == totalTargetBurned 14027791; rate 1531249, epoch #5 closed, market rewardAccrued $0.000000
+  OK   ETH check: quote vault $0.500000 == active $0.000000 + rollover $0.500000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 5500000 == totalTargetBurned 5500000; rate 500000, epoch #4 closed, market rewardAccrued $0.000000
+  OK   core conservation after check: @slot 531318550 V=$50.000000 SPL=$50.000000 C=$0.000000 I=$40.000000 R=$0.000000 Rew=$0.000000 B=$10.000000
+  => 3 ok, 0 failed
+### exit 0
+### 2026-12-09T21:29:21Z x snap final
+[snap final] 2026-12-09T21:29:22.654Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs 96d7760 (new) a97a8d67; code space 26096 B, last deploy slot 531318430, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  snapshot final @slot 531318556 under 96d7760 (new) a97a8d67: 19 accounts {"epochState":9,"rewardCfg":2,"quoteVault":2,"targetEscrow":2,"burnSink":2,"market":2} -> snap-final.json
+  => 0 ok, 0 failed
+### exit 0
+### 2026-12-09T21:29:23Z x diff upgrade-before final
+[diff upgrade-before final] 2026-12-09T21:29:24.070Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+    39CCtPYw73YvY48pPjwsvmpbG98B1yLEuCFb1LyBy1AT (rewardCfg): fields changed: activeEpochAcc, reserveRateE6, activeEpochId, rolloverQuote, totalQuoteSpent, totalTargetBurned
+    6MTjL7BQV7ytTB9nK4eputgjA4Jx3bC6trsXpkFeQ6dK (bidReceipt): GONE in final
+    98haiqVyn5MYTezW839wYYiZh9Wm2qpKbJUtWw7JEYJ1 (epochState): fields changed: settled, totalBids, quotePaid, claimedQuote
+    DHXxXDwBUSCvNgomz4cvupYE4S2ErdgVvD1mUr5Moxtm (epochState): fields changed: claimedQuote
+    DwvoTtZyBAW1epoP6yx7FCXAuvDWSDHqY4McGTNHbjS6 (rewardCfg): fields changed: activeEpochAcc, reserveRateE6, activeEpochId, activeQuote, rolloverQuote, pendingClaims, totalQuoteSpent, totalTargetBurned
+    H3tKUHcZ97kSxb5V5q4aJnEJauDM7q8r3eEi6ShfUuCu (bidReceipt): GONE in final
+    8QbUdh4M2ZZ5sPmLQythoNbmQymcUBMarQuPravk7VBG (quoteVault of 39CCtPYw): fields changed: token amount
+    BQZ99wdwwHbzjYp7Piaex32MHAbYKVMeW4w8GhM5bVxV (burnSink of 39CCtPYw): lamports 754475 -> 6254475; fields changed: token amount
+    6wjG3CiUNDJjaJ76SzLEVB2jE6aED8BLFAEjp1YKMqpV (market of 39CCtPYw): fields changed: market@305, market@306
+    Cqz1k1nc8pAq5ZXc8zKCAsESyVcAZq6YnRUx9S8Fgxcy (quoteVault of DwvoTtZy): fields changed: token amount
+    CCkFWfTe52mNXhCMqzNToPPSwchrX1VfgjgBeWd9bgSo (targetEscrow of DwvoTtZy): lamports 2254463 -> 754475; fields changed: token amount
+    76NTe1m2sfdcaLPTvCwBpihoeXNztydbgDVkjwvEKjYt (burnSink of DwvoTtZy): lamports 3754451 -> 14782266; fields changed: token amount
+    AabtEXV9iofcxZEk53Vism9xukS8c8FUNF7uuMXLF5P3 (market of DwvoTtZy): fields changed: market@80, market@81, market@82, market@83, market@88, market@89, market@256, market@257, market@258, market@259, market@260, market@261, market@264, market@265, market@266, market@267, market@268, market@269
+    tATstW9ffu4EPB2gzsvJ6vn3BGvUck6aK69mguicvJC (epochState): NEW in final
+    tZSTjKoTpJoTie1AJs9pyow93Zo33wum2ZgQTvnSfEU (epochState): NEW in final
+    7yBkdDcezNk27JPrfoPFuboWD1SEMeL6EVAZTFLWTGte (epochState): NEW in final
+    87DBah4apTUTk6vjGQ5pGav2fq6qHwcbh5wMtkDV43QT (epochState): NEW in final
+    HEqZGaPLEQpA4vJyvmzrZ4nrptg9qnjFDvAZ75dfVvLq (epochState): NEW in final
+    JB7SDeu3MQkPtK3WfGEZjUACxzCAKcJH2b1ngqETimhc (epochState): NEW in final
+  diff upgrade-before (slot 531317742, cac0572 (live) 2adc3842) vs final (slot 531318556, 96d7760 (new) a97a8d67): 21 accounts, 19 differ
+  => 0 ok, 0 failed
+### exit 0

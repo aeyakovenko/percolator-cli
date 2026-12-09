@@ -1,0 +1,43 @@
+### 2026-12-09T21:26:21Z x settle BTC
+[settle BTC] 2026-12-09T21:26:22.821Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  OK   BTC burn path (burnMode 1, wSOL) under 96d7760 (new) a97a8d67: escrow 2624979 -> 0, dead sink +2624979 wSOL atoms == totalBids 2624979; cfg.totalTargetBurned 2999976 -> 5624955
+  OK   BTC SettleEpoch #3 under 96d7760 (new) a97a8d67 (started under cac0572 (live) 2adc3842; bids under cac0572 (live) 2adc3842 | 96d7760 (new) a97a8d67 | 96d7760 (new) a97a8d67): quotePaid $1.909075 == floor(Q*B/(B+Bvirt)) (client) of the $2.999976 pot, rollover $0.000000 -> $1.090901, pendingClaims $2.999976 -> $4.909051 [2u7NoFUQbBTLVenj2DMUUoWgx8pJekmJ3PEtTpYagWtmaMMmWWzfur4Z7ZVtFAcuCZk3L2P4aa8HxtZACbZ1SNPm]
+  OK   BTC: reserve rate 500000 -> 875000 (client's rewardNextReserveRate: 875000)
+  OK   BTC after SettleEpoch #3: quote vault $5.999952 == active $0.000000 + rollover $1.090901 + pendingClaims $4.909051; escrow 0 == open bids 0; dead sink 5624955 == totalTargetBurned 5624955; rate 875000, epoch #3 closed, market rewardAccrued $0.000000
+  OK   ETH after SettleEpoch #3: quote vault $0.000000 == active $0.000000 + rollover $0.000000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 0 == totalTargetBurned 0; rate 1000000, epoch #0 closed, market rewardAccrued $4.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T21:26:24Z x claim BTC 2
+[claim BTC 2] 2026-12-09T21:26:25.414Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  OK   BTC ClaimQuote under 96d7760 (new) a97a8d67 for epoch #2 (started under cac0572 (live) 2adc3842, settled under cac0572 (live) 2adc3842; receipt H3tKUHcZ… bid under cac0572 (live) 2adc3842): paid $2.999976 == floor(Q*b/(B+Bvirt)) (client $2.999976), pendingClaims $4.909051 -> $1.909075, epoch.claimedQuote $2.999976 of quotePaid $2.999976, receipt closed (rent 638600 lamports back) [64nGFTxDCqdixJP9gV4EBh6sangmSZBGhL8kd1Gh9MW3p9YKqBZQdzRuSKny4xb1zNXjhHRjcfTFqTnu4Y8Xp7du]
+  OK   BTC after ClaimQuote #2: quote vault $2.999976 == active $0.000000 + rollover $1.090901 + pendingClaims $1.909075; escrow 0 == open bids 0; dead sink 5624955 == totalTargetBurned 5624955; rate 875000, epoch #3 closed, market rewardAccrued $0.000000
+  OK   ETH after ClaimQuote #2: quote vault $0.000000 == active $0.000000 + rollover $0.000000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 0 == totalTargetBurned 0; rate 1000000, epoch #0 closed, market rewardAccrued $4.000000
+  => 3 ok, 0 failed
+### exit 0
+### 2026-12-09T21:26:26Z x claim BTC 3
+[claim BTC 3] 2026-12-09T21:26:27.840Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  OK   BTC ClaimQuote under 96d7760 (new) a97a8d67 for epoch #3 (started under cac0572 (live) 2adc3842, settled under 96d7760 (new) a97a8d67; receipt 6MTjL7BQ… bid under cac0572 (live) 2adc3842 + 96d7760 (new) a97a8d67): paid $1.636350 == floor(Q*b/(B+Bvirt)) (client $1.636350), pendingClaims $1.909075 -> $0.272725, epoch.claimedQuote $1.636350 of quotePaid $1.909075, receipt closed (rent 638600 lamports back) [TLopGcvs9YNzSeHXpXCedQZuAeLDTsVhNnyJqN6FaLqDv3f5GRdMWUjbWzH87drvbiM2Q73b1TCjhX2ihzgFq3L]
+  OK   BTC ClaimQuote under 96d7760 (new) a97a8d67 for epoch #3 (started under cac0572 (live) 2adc3842, settled under 96d7760 (new) a97a8d67; receipt J9Q6v63p… bid under 96d7760 (new) a97a8d67): paid $0.272725 == floor(Q*b/(B+Bvirt)) (client $0.272725), pendingClaims $0.272725 -> $0.000000, epoch.claimedQuote $1.909075 of quotePaid $1.909075, receipt closed (rent 638600 lamports back) [39v4Lqg3DKetfpijRQyfPJefQ8YYzgi6iag4pWa5BjVVP8hBA9j3DZ1JEumh3M1te5eYDzty7KUs7BVfjdp1aqfd]
+  OK   BTC after ClaimQuote #3: quote vault $1.090901 == active $0.000000 + rollover $1.090901 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 5624955 == totalTargetBurned 5624955; rate 875000, epoch #3 closed, market rewardAccrued $0.000000
+  OK   ETH after ClaimQuote #3: quote vault $0.000000 == active $0.000000 + rollover $0.000000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 0 == totalTargetBurned 0; rate 1000000, epoch #0 closed, market rewardAccrued $4.000000
+  => 4 ok, 0 failed
+### exit 0
+### 2026-12-09T21:26:30Z x snap after-carried-state-finished
+[snap after-carried-state-finished] 2026-12-09T21:26:31.584Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs 96d7760 (new) a97a8d67; code space 26096 B, last deploy slot 531317747, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  snapshot after-carried-state-finished @slot 531317847 under 96d7760 (new) a97a8d67: 13 accounts {"epochState":3,"rewardCfg":2,"quoteVault":2,"targetEscrow":2,"burnSink":2,"market":2} -> snap-after-carried-state-finished.json
+  => 0 ok, 0 failed
+### exit 0
+### 2026-12-09T21:26:31Z x diff upgrade-before after-carried-state-finished
+[diff upgrade-before after-carried-state-finished] 2026-12-09T21:26:32.792Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+    6MTjL7BQV7ytTB9nK4eputgjA4Jx3bC6trsXpkFeQ6dK (bidReceipt): GONE in after-carried-state-finished
+    98haiqVyn5MYTezW839wYYiZh9Wm2qpKbJUtWw7JEYJ1 (epochState): fields changed: settled, totalBids, quotePaid, claimedQuote
+    DHXxXDwBUSCvNgomz4cvupYE4S2ErdgVvD1mUr5Moxtm (epochState): fields changed: claimedQuote
+    DwvoTtZyBAW1epoP6yx7FCXAuvDWSDHqY4McGTNHbjS6 (rewardCfg): fields changed: reserveRateE6, activeQuote, rolloverQuote, pendingClaims, totalQuoteSpent, totalTargetBurned
+    H3tKUHcZ97kSxb5V5q4aJnEJauDM7q8r3eEi6ShfUuCu (bidReceipt): GONE in after-carried-state-finished
+    Cqz1k1nc8pAq5ZXc8zKCAsESyVcAZq6YnRUx9S8Fgxcy (quoteVault of DwvoTtZy): fields changed: token amount
+    CCkFWfTe52mNXhCMqzNToPPSwchrX1VfgjgBeWd9bgSo (targetEscrow of DwvoTtZy): lamports 2254463 -> 754475; fields changed: token amount
+    76NTe1m2sfdcaLPTvCwBpihoeXNztydbgDVkjwvEKjYt (burnSink of DwvoTtZy): lamports 3754451 -> 6379430; fields changed: token amount
+  diff upgrade-before (slot 531317742, cac0572 (live) 2adc3842) vs after-carried-state-finished (slot 531317847, 96d7760 (new) a97a8d67): 15 accounts, 8 differ
+  => 0 ok, 0 failed
+### exit 0

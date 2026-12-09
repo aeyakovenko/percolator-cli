@@ -1,0 +1,22 @@
+### 2026-12-09T21:25:56Z sha /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so
+a97a8d6716261026131b7a86ccd99ec4a970b7ab8bbb148f0f9612f544cce9a6  /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so  26096 B
+### exit 0
+### 2026-12-09T21:25:56Z sol program write-buffer /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so --buffer /home/ubuntu/.config/solana/lean-96d7760-reward-devnet/reward-buffer-new.json --buffer-authority /home/ubuntu/.config/solana/id.json
+$ solana program write-buffer /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so --buffer /home/ubuntu/.config/solana/lean-96d7760-reward-devnet/reward-buffer-new.json --buffer-authority /home/ubuntu/.config/solana/id.json -u <devnet> -k ~/.config/solana/id.json
+Buffer: 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p
+
+### exit 0
+### 2026-12-09T21:26:00Z sol program dump 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/buffer-new.dump
+$ solana program dump 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/buffer-new.dump -u <devnet> -k ~/.config/solana/id.json
+Wrote program to /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/buffer-new.dump
+### exit 0
+### 2026-12-09T21:26:00Z sol program show 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p
+$ solana program show 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p -u <devnet> -k ~/.config/solana/id.json
+
+Buffer Address: 9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Balance: 0.067622075 SOL
+Data Length: 26096 (0x65f0) bytes
+
+### exit 0
+dump: 26096 B; sha256(first 26096 B) a97a8d6716261026131b7a86ccd99ec4a970b7ab8bbb148f0f9612f544cce9a6; non-zero bytes after 26096: 0

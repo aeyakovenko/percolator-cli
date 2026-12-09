@@ -1,0 +1,23 @@
+### 2026-12-09T21:28:08Z x switch BTC 4zm3mp9rA8JKx7MjdYqsVYz8FVfGykh4eshnqRodhpwi /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/reward_module.so rollback
+[switch BTC 4zm3mp9rA8JKx7MjdYqsVYz8FVfGykh4eshnqRodhpwi /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/reward_module.so rollback] 2026-12-09T21:28:09.263Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs 96d7760 (new) a97a8d67; code space 26096 B, last deploy slot 531317747, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   BTC StartEpoch #4 under 96d7760 (new) a97a8d67: pot $1.090901 = rollover $1.090901 + pulled $0.000000 (read before: $1.090901), virtBids 954539 == ceil(Q * 875000 / 1e6) (client), slots 531318255..531318287 [3UXuVjWP6NTKgZAYzKs1wLaDPayXKZjEqXrTkhM6ux2tXdTiN6se9b9Z8fZvqX6czzYyENegqcbqqsA51T21rNi6]
+  OK   BTC: cfg.activeQuote $1.090901, rollover $0.000000 (0: the pot is under the cap), activeEpochAcc = the new epoch; market.rewardAccrued pulled by core op 21 (now 0)
+  OK   BTC SubmitBid in the same transaction under 96d7760 (new) a97a8d67: 954539 wSOL atoms, totalBids 954539, receipt CWu5ERgWnZoWTWLuPVtRY7ZY5MDYJnnEsGtokAHRgajB
+  OK   BTC after StartEpoch #4: quote vault $1.090901 == active $1.090901 + rollover $0.000000 + pendingClaims $0.000000; escrow 954539 == open bids 954539; dead sink 5624955 == totalTargetBurned 5624955; rate 875000, epoch #4 OPEN until slot 531318287, market rewardAccrued $0.000000
+  OK   ETH after StartEpoch #4: quote vault $1.000000 == active $0.000000 + rollover $0.500000 + pendingClaims $0.500000; escrow 0 == open bids 0; dead sink 5500000 == totalTargetBurned 5500000; rate 500000, epoch #4 closed, market rewardAccrued $0.000000
+  snapshot rollback-before @slot 531318255 under 96d7760 (new) a97a8d67: 20 accounts {"epochState":8,"rewardCfg":2,"bidReceipt":2,"quoteVault":2,"targetEscrow":2,"burnSink":2,"market":2} -> snap-rollback-before.json
+  $ solana program upgrade 4zm3mp9rA8JKx7MjdYqsVYz8FVfGykh4eshnqRodhpwi GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j --upgrade-authority ~/.config/solana/id.json -u https://devnet.helius-rpc.com/?api-key=*** -k ~/.config/solana/id.json --commitment confirmed
+    Program Id: GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j
+    Signature: 2yuPCuhGwhVLM5XfF99XrMyrP4aAp4rE3vCUkNs1PWA3Udt2E9Yb1pKdyYQGkjKUDzQVUcLR417i2EjnrJKWKSJ8
+    (exit 0, 1575 ms)
+  OK   reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j upgraded IN PLACE at slot 531318265 (epoch #4 of BTC open: slots 531318255..531318287): on-chain sha256 2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd == 2bb0aa2/percolator-lean/build/reward_module.so (25320 B), the rest of the 25320 B code space is zero, upgrade authority unchanged
+  snapshot rollback-after @slot 531318267 under cac0572 (live) 2adc3842: 20 accounts {"epochState":8,"rewardCfg":2,"bidReceipt":2,"quoteVault":2,"targetEscrow":2,"burnSink":2,"market":2} -> snap-rollback-after.json
+  OK   BYTE-IDENTICAL across the program switch (data, lamports, owner of every reward-module account, token account and market): rollback-before (slot 531318255, 96d7760 (new) a97a8d67) vs rollback-after (slot 531318267, cac0572 (live) 2adc3842): 20 accounts, 0 differ
+  OK   BTC SubmitBid (TOP-UP of receipt CWu5ERgW… created under 96d7760 (new) a97a8d67) into epoch #4 (started under 96d7760 (new) a97a8d67) under cac0572 (live) 2adc3842: +477269 wSOL atoms at slot 531318272 (epoch 531318255..531318287), receipt 954539 -> 1431808, totalBids 954539 -> 1431808, 1 attempt(s) [2iGvKYh9T2FcgYBJGu619LQvQQmbJC3dnu9LAw89nkCVruqp4by7Vm4mjAiPAp4Qi4Uw7MpFgL7qTcbySKuyJM3a]
+  OK   BTC: the topped-up receipt's bytes 0..112 (magic, cfg, epochAcc, bidder, epochId) are untouched; only amount@112 moved
+  OK   BTC SubmitBid (FRESH receipt) into epoch #4 (started under 96d7760 (new) a97a8d67) under cac0572 (live) 2adc3842: +238634 wSOL atoms at slot 531318278 (epoch 531318255..531318287), receipt 0 -> 238634, totalBids 1431808 -> 1670442, 1 attempt(s) [4tQzsj2umPk2PDKRcVUzfLuGa3MUxDdLqah9KCsfbb1fbm2ZDebtN8GYykCqewV5Dnx6C86pUWK2i33u2zJqAhf2]
+  OK   BTC after the post-switch bids: quote vault $1.090901 == active $1.090901 + rollover $0.000000 + pendingClaims $0.000000; escrow 1670442 == open bids 1670442; dead sink 5624955 == totalTargetBurned 5624955; rate 875000, epoch #4 OPEN until slot 531318287, market rewardAccrued $0.000000
+  OK   ETH after the post-switch bids: quote vault $1.000000 == active $0.000000 + rollover $0.500000 + pendingClaims $0.500000; escrow 0 == open bids 0; dead sink 5500000 == totalTargetBurned 5500000; rate 500000, epoch #4 closed, market rewardAccrued $0.000000
+  => 12 ok, 0 failed
+### exit 0

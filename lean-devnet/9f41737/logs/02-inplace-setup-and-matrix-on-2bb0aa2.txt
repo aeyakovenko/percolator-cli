@@ -1,0 +1,54 @@
+[setup] insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W on-chain sha256 e3b0c44298fc1c14…; slot 531315311
+  A 3XsXtFGbDwXsAn7EZ7Kx6zXDZGpaBgzhREJXWdnTUocE (104 B, owner funder): $3.000000 -> 3000000 shares (5CG4NXdCQMEdyM8iwSV5exG281unMgPN6JMuZJ8JUwZE1f7kiPoPYman8sGgtqPsUJZdwGvSPhMbmDg12wvGqsBd); request arr77rNPAhXCsFfxy9MKfyZA77DTGVkX5zK1cqBTLn6pEYDUeDrdJqTgAMDqna9e5P4FA8mE5eBwEjbQhFsmU5F: pending 3000000 unlock 531315582
+  B BxrgmcJtNPBDAbSwvUoxckVNSu8wxUu2t5hJceU4K1J6 (104 B, owner funder): $3.000000 -> 3000000 shares (4ockQaDnqJpRvD8rH1FeCR94jkFdLU2EeWht9mLBgKtfd4rkKH9wmM8NHpvyfHKXjkLBibczQ6KFSfMfG7HM4hCq); request -: pending 0 unlock 0
+  E ACFhqjjvuYL649e7Zi1nXwR36g3KuYMtfaPtEHEkC6eM (104 B, owner funder): $2.000000 -> 2000000 shares (2e7NoUWCZGbeZmyyPcGFs51HcRn7ENDvGq4aZ8tUh28GSiMZb8U3nUNSN8KbvRqcJH6choGk8F15tmdR2ehgupT); request g56nCpBA6ZaUnkn8VaQbHjj9v2FTqF29yZW7LiHK7gMgqsbQTr6kFB9ALeRNRmjaYrkJHoVf35NXBg6Gpo7J7YY: pending 2000000 unlock 531315598
+  T GZ8jZFKTux3617rspERnjj3deg8XwKT8MfJsYAD1N73E (104 B, owner THIRD PARTY): $2.000000 -> 2000000 shares (2HqfCzziTqx5saCkuKhtQixepCGDm5hLtj4yNc8Y5u7DM5kwJA721PBSQH9hYyCRymq3vkrEDADPxA97mSPDj42B); request bhvSwJfHy42u16fDgez5uV8iR3yfyGbZrRUP3fLpqzUZwUyG47WNVBFKVF1oUSyn23NEnNM4fJ1id5nfRKmwda8: pending 2000000 unlock 531315608
+  waiting for slot 531315608 (the delay is 250 slots) …
+  E: Withdraw 2000000 shares under the matured request: SR6fi6MnWojvnoJvLzQFuATSPeFZvjqQdL5MgVHqRwHKrWj6uCaSTfdE9xGBwweg4qtRguUbSJc4A8YxaeViYH9 -> shares 0 (EMPTY, not closed)
+conservation: @slot 531315615 V=$228.000000 SPL=$228.000000 C=$139.923962 I=$48.000000 R=$0.000000 Rew=$0.076038 B=$40.000000
+[matrix] insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W runs the 2bb0aa2 build (19120 B, sha256 0eb4e2422a8e90fa…); slot 531321651
+BTC pool 3C8r8GW3chtQ6pqTvsgzSkhM6JEpGvf692qiLs6hXXwV: 160 B, byte 5 0, totalShares 28000000, delay 250; I $28.000000
+  receipt 3XsXtFGbDwXsAn7EZ7Kx6zXDZGpaBgzhREJXWdnTUocE 104 B magic 0x52534e49 owner funder shares 3000000 pending 3000000 unlock 531315582 (MATURED)
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL ix#1 514 ins.withdrawAlreadyPending
+      RequestWithdraw (4 accounts, 9f41737)    FAIL ix#1 514 ins.withdrawAlreadyPending
+      CancelWithdraw                           OK
+      Withdraw 3000000                         OK
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+  receipt 6zfcVKnjCQRYNHvCJNgg1raCiTbU9RNHmeq5MQVzqPNL 104 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    OK
+      RequestWithdraw (4 accounts, 9f41737)    OK
+      CancelWithdraw                           OK
+      Withdraw 19999000                        FAIL ix#1 511 ins.withdrawNotRequested
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+  receipt ACFhqjjvuYL649e7Zi1nXwR36g3KuYMtfaPtEHEkC6eM 104 B magic 0x52534e49 owner funder shares 0 pending 0 unlock 0
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL ix#1 108 insufficientFunds
+      RequestWithdraw (4 accounts, 9f41737)    FAIL ix#1 108 insufficientFunds
+      CancelWithdraw                           OK
+      Withdraw 1                               FAIL ix#1 108 insufficientFunds
+      CloseReceipt                             OK
+  receipt BxrgmcJtNPBDAbSwvUoxckVNSu8wxUu2t5hJceU4K1J6 104 B magic 0x52534e49 owner funder shares 3000000 pending 0 unlock 0
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    OK
+      RequestWithdraw (4 accounts, 9f41737)    OK
+      CancelWithdraw                           OK
+      Withdraw 3000000                         FAIL ix#1 511 ins.withdrawNotRequested
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+  receipt GZ8jZFKTux3617rspERnjj3deg8XwKT8MfJsYAD1N73E 104 B magic 0x52534e49 owner THIRD PARTY shares 2000000 pending 2000000 unlock 531315608 (MATURED)
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL ix#1 514 ins.withdrawAlreadyPending
+      RequestWithdraw (4 accounts, 9f41737)    FAIL ix#1 514 ins.withdrawAlreadyPending
+      CancelWithdraw                           OK
+      Withdraw 2000000                         OK
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+ETH pool 8kt3uDiacwctKmgXK566CGUA3PmGUhd1kNs22jDL1MrF: 160 B, byte 5 0, totalShares 20000000, delay 250; I $20.000000
+  receipt AtFF1t4e4xUNY1v78nc5SZKo2noPDu5AYLxS55Luh7iQ 104 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    OK
+      RequestWithdraw (4 accounts, 9f41737)    OK
+      CancelWithdraw                           OK
+      Withdraw 19999000                        FAIL ix#1 511 ins.withdrawNotRequested
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+conservation: @slot 531321665 V=$248.003361 SPL=$248.003361 C=$159.924900 I=$48.000000 R=$0.000009 Rew=$0.078452 B=$40.000000

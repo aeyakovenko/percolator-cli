@@ -1,0 +1,9 @@
+### 2026-12-09T21:28:34Z x fees BTC 3
+[fees BTC 3] 2026-12-09T21:28:35.402Z mirror lean-devnet/96d7760/reward/manifest-devnet.json
+  BTC: Pyth crank 58Vx8tEUiGkWqeKWiYUqVJwmZjWew8zNG2jkUKeokahHj751kBVQLfWXB7US9o5htLshktATQPM3iB6hGqyjZWXC mark 50116950279
+  BTC: round 1: OPEN + CLOSE of 99766 units (~$5,000) -> pot $0.396692 -> $2.396680
+  BTC: round 2: OPEN + CLOSE of 99766 units (~$5,000) -> pot $2.396680 -> $4.396668
+  OK   BTC: reward pot $0.396692 -> $4.396668 from trade fees (2 OPEN + CLOSE rounds, tradeFee 2 bps); $3000.000000 deposited, $2996.000024 withdrawn; 8 transactions, last 2ww3mfqgsJGBidxnLeZpeYLmnNNT4kWLggRomoUgxbMDkEWMngf4BUPTMTz93NH7Zj75UNRwHLLa4UPhzjvauoUW
+  OK   core conservation after BTC fee trades: @slot 531318407 V=$53.999976 SPL=$53.999976 C=$0.000000 I=$40.000000 R=$0.000000 Rew=$3.999976 B=$10.000000
+  => 2 ok, 0 failed
+### exit 0

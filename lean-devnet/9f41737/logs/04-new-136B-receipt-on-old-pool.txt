@@ -1,0 +1,13 @@
+[new136] insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W runs the 9f41737 build (21704 B, sha256 26fc99c8d17939ee…); slot 531321768
+  a fresh 136 B receipt 4Buo6DRkzCxpgU6fymAnB4JD7EBNnj6MkGPyn4myvj1p on the OLD 160 B BTC pool 3C8r8GW3chtQ6pqTvsgzSkhM6JEpGvf692qiLs6hXXwV
+  Deposit $2 (fresh receipt signs): 13iMPw6ogYHPQoBCxvgS6jx668E3rNX8s6tm8vkWc2CUgfMjsTqtqqVTjmhdQpfQebh1o6UFiKX9MsjLfYfC5Xn
+    shares 2000000 start 531321772 minShares 2000000
+  RequestWithdraw with 3 accounts (the 2bb0aa2 client): {"InstructionError":[1,"NotEnoughAccountKeys"]}
+  RequestWithdraw (4 accounts): 4CeSb19viNjAgR3Cmn86MCLAx7urubBKcsLr7h8fsgr9JGBBuzPHkPfj63KykG1ym9xH8azoajNjRHg5bjBbN9HZ
+    pending 2000000 unlock 531322028 exitCapPayout 2000000
+  Withdraw before the unlock slot: ix#1 513 ins.withdrawTimerActive
+  CancelWithdraw: NhTbgzMcPm2Aii2yUQw8ndxFh2U8QqGmLoLXTur3C2uNQdhDwGSU6pcnV65se686KJmgoXSaBELwBJLXRoV8vqY
+  RequestWithdraw again: 2f14xR4uHvUP9UugW27ewxgiFcdyx5HPeVPxAvPsByQn6tTEnAaDtDFkYa4J5Y31E46XM5Xx5DfYvBaMQn48KBR
+    pending 2000000 unlock 531322038 start 531321783; waiting …
+  Withdraw + CloseReceipt: B9Hbv42bjgP2MVNwsNDnDup1g5MGqJgNcGsCJR2E5182YcY1SKj1ELUYbbVwmPzc8a4HF4X3EeKoDJ8iBimrH8q -> paid $2.000000
+conservation: @slot 531322059 V=$248.003361 SPL=$248.003361 C=$159.924900 I=$48.000000 R=$0.000009 Rew=$0.078452 B=$40.000000

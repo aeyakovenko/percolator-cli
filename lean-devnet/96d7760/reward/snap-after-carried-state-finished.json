@@ -1,0 +1,195 @@
+{
+ "label": "after-carried-state-finished",
+ "slot": 531317847,
+ "code": "96d7760 (new) a97a8d67",
+ "accounts": {
+  "rd6VvT3ohpNeBGBgFGpwXFAgTpRJKsboHiiaYEWGF2S": {
+   "role": "epochState",
+   "owner": "GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j",
+   "lamports": 597400,
+   "data": "RVBDSAEAAADAXnCdTJg8rk7BBoK1aL3Oilj1GneIiOoGc+XCT71NBwEAAAAAAAAAUI1bAAAAAABQjVsAAAAAAAAAAAAAAAAAAAAAAAAAAADNQqsfAAAAAO1Cqx8AAAAAAAAAAAAAAAA=",
+   "parsed": {
+    "settled": true,
+    "cfg": "DwvoTtZyBAW1epoP6yx7FCXAuvDWSDHqY4McGTNHbjS6",
+    "epochId": "1",
+    "quotePot": "5999952",
+    "virtBids": "5999952",
+    "totalBids": "0",
+    "quotePaid": "0",
+    "startSlot": "531317453",
+    "endSlot": "531317485",
+    "claimedQuote": "0"
+   }
+  },
+  "39CCtPYw73YvY48pPjwsvmpbG98B1yLEuCFb1LyBy1AT": {
+   "role": "rewardCfg",
+   "owner": "GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j",
+   "lamports": 1359600,
+   "data": "UkVXTf4BBgmqH0G/EYlNxD12MyKue6VgcIX6M6ZKCSjWzhKi0GGeDR4vOxFfqEcdPgs7SRQZisvZmNX5IFgIMdPkLXvr6en4WE+UvtIBnNbpVEkgHcYSnRZL4qo5BNxjwVxNUOrpw6IzpYNlbRrmV0LjfXsFoVDg8cUr0LlKWZiNcse7qeQQim4NJlNoQIjZFkLujHfz3gX1rgcrpajWs6TuthPPtZ3DBpuIV/6rgYT7aH9jRhjANdrEOdwa6ztVmKDwAAAAAAElh+ab0ZtCwe8Js29cO+q1tTx8uxRDwEg8PvQlFHu6Lwbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCpmp2RwRKCGPfV/LRA3BIG4wtwFewwUvKLH4v7VATk+RIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAQEIPAAAAAABAQg8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "parsed": {
+    "pdaBump": 254,
+    "burnMode": 1,
+    "quoteDecimals": 6,
+    "targetDecimals": 9,
+    "percolator": "CT5xEaJbVpgcUfjJe9881YC43j8Sn62628ovwtW86bF2",
+    "dex": "32q17qifvHo52ccFGt37AmmSb88vq8Dw5tyQyt4zhu6P",
+    "market": "6wjG3CiUNDJjaJ76SzLEVB2jE6aED8BLFAEjp1YKMqpV",
+    "quoteMint": "4UcB4BANa74i9i4pxUuNwoN9qM4rKWkUum1nzMf5sPhK",
+    "quoteVault": "8QbUdh4M2ZZ5sPmLQythoNbmQymcUBMarQuPravk7VBG",
+    "targetMint": "So11111111111111111111111111111111111111112",
+    "targetEscrow": "3XWH26PqfFbVb7QZv4hn5WiwkGWMZvsrFPSMoP18WUDt",
+    "targetTokProg": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "burnSinkTok": "BQZ99wdwwHbzjYp7Piaex32MHAbYKVMeW4w8GhM5bVxV",
+    "activeEpochAcc": null,
+    "epochSlots": "32",
+    "minBatchQuote": "1000000",
+    "reserveRateE6": "1000000",
+    "activeEpochId": "0",
+    "activeQuote": "0",
+    "rolloverQuote": "0",
+    "pendingClaims": "0",
+    "totalQuoteSpent": "0",
+    "totalTargetBurned": "0"
+   }
+  },
+  "98haiqVyn5MYTezW839wYYiZh9Wm2qpKbJUtWw7JEYJ1": {
+   "role": "epochState",
+   "owner": "GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j",
+   "lamports": 597400,
+   "data": "RVBDSAEAAADAXnCdTJg8rk7BBoK1aL3Oilj1GneIiOoGc+XCT71NBwMAAAAAAAAAqMYtAAAAAABU4xYAAAAAANMNKAAAAAAAUyEdAAAAAADsQ6sfAAAAAAxEqx8AAAAAUyEdAAAAAAA=",
+   "parsed": {
+    "settled": true,
+    "cfg": "DwvoTtZyBAW1epoP6yx7FCXAuvDWSDHqY4McGTNHbjS6",
+    "epochId": "3",
+    "quotePot": "2999976",
+    "virtBids": "1499988",
+    "totalBids": "2624979",
+    "quotePaid": "1909075",
+    "startSlot": "531317740",
+    "endSlot": "531317772",
+    "claimedQuote": "1909075"
+   }
+  },
+  "DHXxXDwBUSCvNgomz4cvupYE4S2ErdgVvD1mUr5Moxtm": {
+   "role": "epochState",
+   "owner": "GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j",
+   "lamports": 597400,
+   "data": "RVBDSAEAAADAXnCdTJg8rk7BBoK1aL3Oilj1GneIiOoGc+XCT71NBwIAAAAAAAAAUI1bAAAAAACoxi0AAAAAAKjGLQAAAAAAqMYtAAAAAAAUQ6sfAAAAADRDqx8AAAAAqMYtAAAAAAA=",
+   "parsed": {
+    "settled": true,
+    "cfg": "DwvoTtZyBAW1epoP6yx7FCXAuvDWSDHqY4McGTNHbjS6",
+    "epochId": "2",
+    "quotePot": "5999952",
+    "virtBids": "2999976",
+    "totalBids": "2999976",
+    "quotePaid": "2999976",
+    "startSlot": "531317524",
+    "endSlot": "531317556",
+    "claimedQuote": "2999976"
+   }
+  },
+  "DwvoTtZyBAW1epoP6yx7FCXAuvDWSDHqY4McGTNHbjS6": {
+   "role": "rewardCfg",
+   "owner": "GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j",
+   "lamports": 1359600,
+   "data": "UkVXTf8BBgmqH0G/EYlNxD12MyKue6VgcIX6M6ZKCSjWzhKi0GGeDR4vOxFfqEcdPgs7SRQZisvZmNX5IFgIMdPkLXvr6en4jlTKr8l6BRhpDUfFKTUzawiSHWzs2kWz6Guzk8UnJ64zpYNlbRrmV0LjfXsFoVDg8cUr0LlKWZiNcse7qeQQiq/85ktweQFL5TVjg9zw95+d/Uqr76PVoe6AXZhPAuJ6BpuIV/6rgYT7aH9jRhjANdrEOdwa6ztVmKDwAAAAAAGmctkmfCdc2gKTsQ16Z3KmXC/gWUK1Pj2VdEtAa/3sZAbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCpWoZKKO9VSm7Wo8DQK5+p42vBjtTy0vzokrQriCle/2F41nJVJxzbUtLzZjA9M5K1Waw8+1YBndguFbHtMf6WDiAAAAAAAAAAQEIPAAAAAAD4WQ0AAAAAAAMAAAAAAAAAAAAAAAAAAABVpRAAAAAAAAAAAAAAAAAA++dKAAAAAAB71FUAAAAAAA==",
+   "parsed": {
+    "pdaBump": 255,
+    "burnMode": 1,
+    "quoteDecimals": 6,
+    "targetDecimals": 9,
+    "percolator": "CT5xEaJbVpgcUfjJe9881YC43j8Sn62628ovwtW86bF2",
+    "dex": "32q17qifvHo52ccFGt37AmmSb88vq8Dw5tyQyt4zhu6P",
+    "market": "AabtEXV9iofcxZEk53Vism9xukS8c8FUNF7uuMXLF5P3",
+    "quoteMint": "4UcB4BANa74i9i4pxUuNwoN9qM4rKWkUum1nzMf5sPhK",
+    "quoteVault": "Cqz1k1nc8pAq5ZXc8zKCAsESyVcAZq6YnRUx9S8Fgxcy",
+    "targetMint": "So11111111111111111111111111111111111111112",
+    "targetEscrow": "CCkFWfTe52mNXhCMqzNToPPSwchrX1VfgjgBeWd9bgSo",
+    "targetTokProg": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "burnSinkTok": "76NTe1m2sfdcaLPTvCwBpihoeXNztydbgDVkjwvEKjYt",
+    "activeEpochAcc": "98haiqVyn5MYTezW839wYYiZh9Wm2qpKbJUtWw7JEYJ1",
+    "epochSlots": "32",
+    "minBatchQuote": "1000000",
+    "reserveRateE6": "875000",
+    "activeEpochId": "3",
+    "activeQuote": "0",
+    "rolloverQuote": "1090901",
+    "pendingClaims": "0",
+    "totalQuoteSpent": "4909051",
+    "totalTargetBurned": "5624955"
+   }
+  },
+  "8QbUdh4M2ZZ5sPmLQythoNbmQymcUBMarQuPravk7VBG": {
+   "role": "quoteVault of 39CCtPYw",
+   "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "lamports": 754475,
+   "data": "M6WDZW0a5ldC4317BaFQ4PHFK9C5SlmYjXLHu6nkEIoeqwMaqLvHnq5TYzQtJuPY9dX88Lbvi4S1rlrkZYOWgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "parsed": {
+    "amount": "0"
+   }
+  },
+  "3XWH26PqfFbVb7QZv4hn5WiwkGWMZvsrFPSMoP18WUDt": {
+   "role": "targetEscrow of 39CCtPYw",
+   "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "lamports": 754475,
+   "data": "BpuIV/6rgYT7aH9jRhjANdrEOdwa6ztVmKDwAAAAAAEeqwMaqLvHnq5TYzQtJuPY9dX88Lbvi4S1rlrkZYOWgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAArgwsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "parsed": {
+    "amount": "0"
+   }
+  },
+  "BQZ99wdwwHbzjYp7Piaex32MHAbYKVMeW4w8GhM5bVxV": {
+   "role": "burnSink of 39CCtPYw",
+   "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "lamports": 754475,
+   "data": "BpuIV/6rgYT7aH9jRhjANdrEOdwa6ztVmKDwAAAAAAEeqwMaqLvHnq5TYzQtJuPY9dX88Lbvi4S1rlrkZYOWgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAArgwsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "parsed": {
+    "amount": "0"
+   }
+  },
+  "6wjG3CiUNDJjaJ76SzLEVB2jE6aED8BLFAEjp1YKMqpV": {
+   "role": "market of 39CCtPYw",
+   "owner": "CT5xEaJbVpgcUfjJe9881YC43j8Sn62628ovwtW86bF2",
+   "lamports": 1524400,
+   "data": "TUtUUAAAiBMCAAAAAAAAAB4vOxFfqEcdPgs7SRQZisvZmNX5IFgIMdPkLXvr6en410jGqYa2F4HKst3CUmK13970kS9wZ4QTzu5kSoLbWrg/EcVZAAAAAG9Cqx8AAAAAAAAAAAAAAAAAAAAAAAAAACgjAAAAAAAAAAAAAAAAAADQBwAAAAAAAOgDAAAAAAAAMgAAAAAAAAACAAAAAAAAAAUAAAAAAAAAABCl1OgAAAAAAAAAAAAAAAAtMQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMqaOwAAAAAAypo7AAAAAFB/IJby//8/sIDfaQ0AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQg8AAAAAAAAJPQAAAAAAHqsDGqi7x56uU2M0LSbj2PXV/PC274uEta5a5GWDloAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAB0nSeg+YZrc+vl+dtY25xz/MsEpVNT3MGLy87kboRQ60BLTAAAAAAAhlP47KWY5zrN2uPtK0LWFnS+MOfHt39LOapmYBH+BeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+   "parsed": {
+    "rewardAccrued": "4000000"
+   }
+  },
+  "Cqz1k1nc8pAq5ZXc8zKCAsESyVcAZq6YnRUx9S8Fgxcy": {
+   "role": "quoteVault of DwvoTtZy",
+   "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "lamports": 754475,
+   "data": "M6WDZW0a5ldC4317BaFQ4PHFK9C5SlmYjXLHu6nkEIpE+afOnu2XEa6r59ds9qgvEDNiqpNI67EPHSXPjk/3u1WlEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "parsed": {
+    "amount": "1090901"
+   }
+  },
+  "CCkFWfTe52mNXhCMqzNToPPSwchrX1VfgjgBeWd9bgSo": {
+   "role": "targetEscrow of DwvoTtZy",
+   "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "lamports": 754475,
+   "data": "BpuIV/6rgYT7aH9jRhjANdrEOdwa6ztVmKDwAAAAAAFE+afOnu2XEa6r59ds9qgvEDNiqpNI67EPHSXPjk/3uwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAArgwsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "parsed": {
+    "amount": "0"
+   }
+  },
+  "76NTe1m2sfdcaLPTvCwBpihoeXNztydbgDVkjwvEKjYt": {
+   "role": "burnSink of DwvoTtZy",
+   "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "lamports": 6379430,
+   "data": "BpuIV/6rgYT7aH9jRhjANdrEOdwa6ztVmKDwAAAAAAFE+afOnu2XEa6r59ds9qgvEDNiqpNI67EPHSXPjk/3u3vUVQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAArgwsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "parsed": {
+    "amount": "5624955"
+   }
+  },
+  "AabtEXV9iofcxZEk53Vism9xukS8c8FUNF7uuMXLF5P3": {
+   "role": "market of DwvoTtZy",
+   "owner": "CT5xEaJbVpgcUfjJe9881YC43j8Sn62628ovwtW86bF2",
+   "lamports": 1524400,
+   "data": "TUtUUAAAiBMBAAAAAAAAAB4vOxFfqEcdPgs7SRQZisvZmNX5IFgIMdPkLXvr6en4Oegpvah3Y+Fk4xB5dnxtITYvnuc4Z3CkQJXTu1KGaIaVuIGwCwAAABA/qx8AAAAAAAAAAAAAAAAAAAAAAAAAACgjAAAAAAAAAAAAAAAAAADQBwAAAAAAAOgDAAAAAAAAMgAAAAAAAAACAAAAAAAAAAUAAAAAAAAAABCl1OgAAAAAAAAAAAAAAAAtMQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMqaOwAAAAAAypo7AAAAAGAYFhJv//8/oOfp7ZAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQg8AAAAAAAAAAAAAAAAARPmnzp7tlxGuq+fXbPaoLxAzYqqTSOuxDx0lz45P97sAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAYu0VuAr2+D1X9ad/0qzT28XyG3PPJbnZfE/5AHMRA9UBLTAAAAAAAhlP47KWY5zrN2uPtK0LWFnS+MOfHt39LOapmYBH+BeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+   "parsed": {
+    "rewardAccrued": "0"
+   }
+  }
+ }
+}
