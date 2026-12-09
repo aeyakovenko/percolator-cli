@@ -417,7 +417,7 @@ test("PythAdapterPusher (live, mocked RPC): a pre-funded scratch address is take
     getAccountInfo: async (k: PublicKey) => (k.equals(cfgKey) ? { owner: adapter, data: fakeCfg(adapter, cfgKey, market, perc) } : k.equals(scratch) ? w.scratch : null),
     getMultipleAccountsInfo: async (ks: PublicKey[]) => ks.map((k) => (k.equals(scratch) ? w.scratch : w.feed ? { data: w.feed, owner: PYTH_RECEIVER_PROGRAM_ID, lamports: 1 } : null)),
     getMinimumBalanceForRentExemption: async () => RENT,
-    getLatestBlockhash: async () => ({ blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 1 }),
+    getLatestBlockhashAndContext: async () => ({ context: { slot: 200 }, value: { blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 1 } }),
     simulateTransaction: async () => ({ context: { slot: 201 }, value: { err: null, logs: [] } }),
     sendRawTransaction: async (raw: Buffer) => { w.sent.push(Transaction.from(raw)); return `sig${w.sent.length}`.padEnd(20, "x"); },
     getSignatureStatuses: async () => ({ value: [{ err: null, confirmationStatus: "confirmed", slot: 201 }] }),
@@ -508,7 +508,7 @@ test("PythAdapterPusher read-your-writes: tx 2 is preflighted at minContextSlot 
   const BEHIND = () => new Error("failed to simulate transaction: Minimum context slot has not been reached");
   const isUpd = (ix: TransactionInstruction) => ix.programId.equals(PYTH_PUSH_ORACLE_PROGRAM_ID);
   const w = {
-    scratch: null as Info, slot: 500, logs: [] as string[],
+    scratch: null as Info, slot: 500, bhAhead: 0, logs: [] as string[],
     sent: [] as { raw: Buffer; opts: any }[], sims: [] as { raw: Buffer; cfg: any }[], reads: [] as any[],
     /** what the "RPC pool" answers to the n-th simulation of a transaction that contains update_price_feed (tx 2) */
     sim2: (_n: number): "behind" | "ok" | "rpc-down" | { err: unknown; logs: string[] } => "ok",
@@ -523,7 +523,8 @@ test("PythAdapterPusher read-your-writes: tx 2 is preflighted at minContextSlot 
       return ks.map((k) => (k.equals(scratch) ? w.scratch : null));
     },
     getMinimumBalanceForRentExemption: async () => RENT,
-    getLatestBlockhash: async () => ({ blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 1 }),
+    // the node that serves the blockhash is `bhAhead` slots past the last confirmation we saw
+    getLatestBlockhashAndContext: async () => ({ context: { slot: w.slot + w.bhAhead }, value: { blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 1 } }),
     simulateTransaction: async (vt: VersionedTransaction, cfg: any) => {
       const raw = Buffer.from(vt.serialize()); w.sims.push({ raw, cfg });
       if (Transaction.from(raw).instructions.some(isUpd)) {
@@ -555,7 +556,7 @@ test("PythAdapterPusher read-your-writes: tx 2 is preflighted at minContextSlot 
   assert.ok(w.sent.every((x) => x.opts.skipPreflight === true && x.opts.maxRetries === 0), "the RPC's own preflight (which ignores our slot) is off");
   assert.ok(!hasUpd(w.sent[0].raw) && hasUpd(w.sent[1].raw));
   assert.equal(w.sims.length, 4, "tx 1 once, tx 2 three times");
-  assert.equal(w.sims[0].cfg.minContextSlot, undefined, "nothing of ours is on chain before tx 1");
+  assert.equal(w.sims[0].cfg.minContextSlot, 500, "tx 1: nothing of ours is on chain yet, the floor is the slot of the node that served the blockhash");
   assert.deepEqual(w.sims.slice(1).map((x) => x.cfg.minContextSlot), [503, 503, 503], "tx 2 is simulated on a bank that contains tx 1 (confirmed in slot 503)");
   assert.ok(w.sims.every((x) => x.cfg.commitment === "confirmed" && x.cfg.sigVerify === true));
   assert.ok(w.sims.slice(1).every((x) => x.raw.equals(w.sent[1].raw)), "no re-sign: the simulated transaction is the one that is sent");
@@ -569,6 +570,13 @@ test("PythAdapterPusher read-your-writes: tx 2 is preflighted at minContextSlot 
   assert.deepEqual(w.reads, [{ commitment: "confirmed", minContextSlot: 506 }, { commitment: "confirmed", minContextSlot: 506 }]);
   assert.deepEqual(w.sims.map((x) => x.cfg.minContextSlot), [506, 509]);
   assert.equal(w.sent.length, 2); assert.equal(p.stats.behindRetries, 3);
+
+  // (2b) the blockhash came from a node AHEAD of our last transaction: its slot is the floor (a node before it does not
+  //      know the blockhash and would report BlockhashNotFound for a good transaction)
+  reset(); w.bhAhead = 2;
+  r = await p.push({ m, slot: 200n });
+  assert.deepEqual(w.sims.map((x) => x.cfg.minContextSlot), [514, 517]); assert.equal(w.sent.length, 2);
+  w.bhAhead = 0;
 
   // (3) no node reaches the slot within preflightWaitMs: tx 2 is sent WITHOUT preflight (the leader has tx 1) and the
   //     push succeeds; the read falls back to a plain one
