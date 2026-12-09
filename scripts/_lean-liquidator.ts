@@ -54,7 +54,7 @@
  *    is unloaded between takeovers: its leg on a market must be flat or on the victim's side.
  *    UNLOAD=on|off                (default on when the manifest names an OracleAmm: `markets.{SYM}.amm` or `ammVault`
  *                                 with ctx / lpPortfolio / matcherProgram) every tick, each position a takeover portfolio
- *                                 holds is handed to the AMM: mode-1 closes (no band at dcf6996, sent with a limit)
+ *                                 holds is handed to the AMM: mode-1 closes (no band, sent with a limit)
  *                                 against inventory the AMM holds on the other side, the rest as mode-4 fills (inside the
  *                                 matcher band: rejected 604 while the mark lags the feed) of at most the ctx's maxFillQty
  *                                 until the AMM's maxInvQty is reached. A fill that fails in simulation is not sent: the
@@ -64,8 +64,8 @@
  *                                 the LP's equity per market, error 603) less this share; a fill the simulation still
  *                                 rejects with 602 / 603 is halved (up to 4 times) instead of being given up
  *    UNLOAD_MAX_FILLS=8           fills per portfolio leg per tick (one transaction each)   UNLOAD_CU_LIMIT=800000
- *  THE KEEPER'S OWN CAPITAL (only with a takeover portfolio; round 4 has none and nothing below applies to it except
- *  the SOL floor at its old MIN_SOL). Liquidate pays the liquidation fee (mode 0 and mode 1) to the liquidator's USDC
+ *  THE KEEPER'S OWN CAPITAL (only with a takeover portfolio; without one nothing below applies except
+ *  the SOL floor at MIN_SOL). Liquidate pays the liquidation fee (mode 0 and mode 1) to the liquidator's USDC
  *  ATA, while every unload costs the takeover portfolio its slippage: on every tick that sent no liquidation and no
  *  unload, the keeper puts the fees back and checks what it has left (src/lean/liquidator.ts planCapital):
  *    RECYCLE=on|off               (default on) DepositCollateral of the fee ATA's balance into the takeover portfolio
@@ -298,8 +298,8 @@ async function main() {
   const maxWindDown = envNum("MAX_WINDDOWN_PER_TICK", 8, 1, 64);
   const bufferMin = BigInt(Math.round(envNum("BUFFER_MIN_USD", 0, 0, 1e9) * 1e6));
   const minSol = envNum("MIN_SOL", 0.02, 0, 1_000);
-  // the keeper's own capital (src/lean/liquidator.ts planCapital). Without a takeover portfolio (round 4) only the SOL
-  // floor exists, at its old value.
+  // the keeper's own capital (src/lean/liquidator.ts planCapital). Without a takeover portfolio only the SOL
+  // floor exists (MIN_SOL).
   const liqSolMin = envNum("LIQ_SOL_MIN", (process.env.MIN_SOL ?? "") !== "" || !liqPortfolios.length ? minSol : 0.05, 0, 1_000);
   const recycleOn = onOff("RECYCLE", "on") && liqPortfolios.length > 0;
   const recycleKeep = usdToAtoms(envNum("RECYCLE_KEEP_USD", 0, 0, 1e9)), recycleMin = usdToAtoms(envNum("RECYCLE_MIN_USD", 0.05, 0.000001, 1e9));
@@ -482,7 +482,7 @@ async function main() {
     // (anyone can make it recycle by sending a few cents to its fee token account)
     if (kind !== "recycle" && kind !== "topup") lastSendMs = Date.now();
     let fee = txCost, logs: string[] = [];
-    // token-account balance changes of the landed transaction (06b4f17 emits no event: a liquidation's fee is read here)
+    // token-account balance changes of the landed transaction (the core emits no event: a liquidation's fee is read here)
     const deltas = new Map<string, bigint>();
     let haveMeta = false;
     for (let i = 0; i < 8; i++) {
@@ -719,9 +719,9 @@ async function main() {
           for (const c of plan.closes) {
             const sp = pmap.get(c.portfolio)!, leg = sp.legs.find((l) => l.index === c.legIndex)!;
             const eq0 = sp.capital + sp.totalLockedMm;
-            // 08abab6 (#25.2): a close that leaves a shortfall needs the portfolio's OTHER open legs refreshed in the
+            // a close that leaves a shortfall needs the portfolio's OTHER open legs refreshed in the
             // same transaction and their markets trailing the Op 13 (122 otherwise). The long form is sent whenever
-            // there are such legs and they can be refreshed — 06b4f17 ignores the trailing accounts.
+            // there are such legs and they can be refreshed.
             const srcP = snap.pfls.find((p) => p.key === c.portfolio)!;
             const others = srcP.legs.filter((l) => l.index !== c.legIndex && l.side !== SIDE.FLAT && l.rawBasis > 0n);
             let pre: TransactionInstruction[] = [], trailing: PublicKey[] = [], form = "";
@@ -734,7 +734,7 @@ async function main() {
                 pre = b.siblings.map((s) => (s.kind === "probe" ? refreshLegProbe : refreshLeg)(P, { dex, market: new PublicKey(s.market), portfolio: pk }));
                 trailing = b.siblings.map((s) => new PublicKey(s.market));
                 form = `; with ${b.siblings.length} other leg(s) refreshed first${b.siblings.some((s) => s.kind === "probe") ? " (bankrupt probe)" : ""}${b.needsSiblings ? " — required: the close leaves a shortfall" : ""}`;
-              } else form = `; other legs NOT refreshed (${b.blocked})${b.needsSiblings ? " — the close leaves a shortfall and will fail 122 on 08abab6" : ""}`;
+              } else form = `; other legs NOT refreshed (${b.blocked})${b.needsSiblings ? " — the close leaves a shortfall and will fail 122" : ""}`;
             }
             // the shared clones follow the tick's closes (side totals); with other legs refreshed first the numbers of
             // THIS close come from the bundle simulation (the siblings' settlements change what the portfolio can pay)

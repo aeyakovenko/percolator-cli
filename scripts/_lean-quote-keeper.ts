@@ -113,7 +113,7 @@ async function main() {
   const mani = JSON.parse(fs.readFileSync(maniPath, "utf8"));
   const symbol = (process.env.LEAN_SYMBOL ?? "BTC").toUpperCase();
   const entry = mani.markets?.[symbol] ?? null;
-  // a market key that is not itself an asset (BTC0 = the legacy BTC market of a migrated round-5 manifest) names its
+  // a market key that is not itself an asset names its
   // asset in markets[KEY].spotSymbol: the exchange pair and the sanity band are the asset's, everything else is per key
   const spotSymbol = String(entry?.spotSymbol ?? symbol).toUpperCase();
   if (!SPOT_PAIRS[spotSymbol]) throw new Error(`LEAN_SYMBOL=${symbol} is not supported (${Object.keys(SPOT_PAIRS).join(", ")}; or a manifest market with spotSymbol)`);
@@ -230,8 +230,8 @@ async function main() {
     // funding of a crank depends on the code — the adapter computes the funding itself
     log(`oracle adapter: ${(await detectLeanCode(conn, "oracle_adapter", new PublicKey(mani.oracleAdapter))).label}`);
     pusher = new PythAdapterPusher({ conn, payer: funder, adapterProgram: new PublicKey(mani.oracleAdapter), adapterCfg: new PublicKey(pythEntry.adapterCfg), percolator: programId, market,
-      // two keeper sets that share a fee payer AND a Pyth feed (the legacy and the funded market of one asset after
-      // scripts/lean-mainnet-r5-migrate.ts) must not share the encoded-VAA scratch account: PYTH_SEED_TAG (default "pv")
+      // two keeper sets that share a fee payer AND a Pyth feed (two markets of one asset) must not share the
+      // encoded-VAA scratch account: PYTH_SEED_TAG (default "pv")
       ...(process.env.PYTH_SEED_TAG ? { seedTag: process.env.PYTH_SEED_TAG } : {}),
       feedId: String(pythEntry.feedId), shardId: Number(mani.pythOracle.shardId ?? DEFAULT_PYTH_SHARD_ID), treasuryId: mani.pythOracle.treasuryId === undefined ? undefined : Number(mani.pythOracle.treasuryId),
       source: { latest: () => pythSrc?.latest() ?? null }, reuseBps: envNum("PYTH_REUSE_BPS", 2, 0, 100), maxUpdateAgeMs: envNum("PYTH_MAX_UPDATE_AGE_MS", 8_000, 500, 60_000),

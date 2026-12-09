@@ -148,10 +148,10 @@ const PROGRAMS = ["percolator", "oracle_adapter", "reward_module", "insurance_mo
 type Prog = (typeof PROGRAMS)[number];
 const TOKEN_ACCOUNT_SIZE = 165;
 
-// ---- v2 parameters (see the header). r4 values are cross-checked against the live r4 markets in DRY / --live.
+// ---- market parameters (see the header)
 const MIN_MM = 1_000_000n;
 /** bounded insurance fronting cap of every market: 10000 = the program's maximum (all of a market's insurance frontable) */
-const MAX_FRONT_BPS = BigInt(process.env.MAX_FRONT_BPS ?? "5000");   // round-5 plan: at most HALF of a market's insurance outstanding as fronts
+const MAX_FRONT_BPS = BigInt(process.env.MAX_FRONT_BPS ?? "5000");   // at most HALF of a market's insurance outstanding as fronts
 if (MAX_FRONT_BPS < 0n || MAX_FRONT_BPS > 10_000n) throw new Error("MAX_FRONT_BPS must be in 0..10000");
 /** who may withdraw a market's insurance (Market.insuranceAuth, frozen at birth) — see the header */
 const INS_AUTH_MODE = (process.env.INSURANCE_AUTH ?? "module").toLowerCase() as "wallet" | "module" | "none";
@@ -165,19 +165,19 @@ const INS_COOLDOWN = BigInt(process.env.INS_COOLDOWN_SLOTS ?? "0");
 if (INS_COOLDOWN < 0n || INS_COOLDOWN > INS_MAX_COOLDOWN_SLOTS) throw new Error(`INS_COOLDOWN_SLOTS must be in 0..${INS_MAX_COOLDOWN_SLOTS}`);
 /** a603814 bad-debt buffer (see the header): per-market amount and who may withdraw it (Market.bufferAuth, frozen at birth) */
 if (LIVE && (process.env.BUFFER_USD === undefined || process.env.BUFFER_AUTH === undefined)) throw new Error("--live needs an explicit BUFFER_USD (per market; 0 = none) and BUFFER_AUTH (wallet | none): Market.bufferAuth is immutable and a market without a buffer is wound down by its first bankruptcy");
-const BUFFER = process.env.BUFFER_USD !== undefined ? parseUsd(process.env.BUFFER_USD) : DEVNET ? parseUsd("5") : PRIZE;   // round-5 plan: the buffer is one of the five $694.20 targets of its market
+const BUFFER = process.env.BUFFER_USD !== undefined ? parseUsd(process.env.BUFFER_USD) : DEVNET ? parseUsd("5") : PRIZE;   // the buffer is one of the prize targets of its market
 const BUF_AUTH_MODE = (process.env.BUFFER_AUTH ?? "wallet").toLowerCase() as "wallet" | "none";
 if (!["wallet", "none"].includes(BUF_AUTH_MODE)) throw new Error("BUFFER_AUTH must be wallet or none");
 // STANDING RULE from round 6 on (owner, 2026-12-08): a market's bufferAuth is the funder key and stays a key we hold, so
 // the buffer can be withdrawn before the next migration (round 5's zero bufferAuth sent $2,499.86 to the reward pots).
 if (Number(process.env.V2_ROUND ?? "8") >= 6 && BUF_AUTH_MODE !== "wallet") throw new Error("round 6 and later: BUFFER_AUTH must be wallet (Market.bufferAuth = the funder key, immutable) — a buffer with a zero bufferAuth cannot be withdrawn by anybody");
-// ROUND 5 market parameters: IM 20% / MM 10% / liqFee 50 bps / maxMove 5 bps (r4: 10% / 6% / 50 / 100). The mark moves at
+// Market parameters: liqFee 50 bps / maxMove 5 bps; IM / MM from IM_BPS / MM_BPS (default 2000 / 1000). The mark moves at
 // most maxMove per update and maxMove >> 1 when updated in consecutive slots (Program.lean:1045-1049): at 5 that is 2.5
 // bps per slot at best (a full step every second slot). A position sitting AT maintenance margin (equity 10% of
 // notional) needs ~420 slots (~170 s) of unanswered maximum adverse moves before it has bad debt (devnet: 421 at
 // maxMove 5, 211 at 10, 175 at 12, 103 at 20; MM 500 halves it).
-// Opening band: 06b4f17 accepts a clamped fill within IM - MM = 1000 bps of the mark and hands the matchers the same
-// 1000 bps (dcf6996: min(8 x maxMove, IM - MM) = 40). The band no longer depends on maxMove at all: the OracleAmm's 604
+// Opening band: the core accepts a clamped fill within IM - MM of the mark and hands the matchers the same band. The
+// band does not depend on maxMove: at the default margins (1000 bps) the OracleAmm's 604
 // is out of reach for any realistic mark lag, so maxMove is chosen on the censorship window and the keeper's push
 // cost alone. A taker's reduce-only close through the OracleAmm (mode 1) has no band.
 // MAX_MOVE_BPS overrides; a matcher band below 10 bps is refused (the Pyth conf pad alone is 4-7 bps).
@@ -194,7 +194,7 @@ const CROSS_EQ = process.env.CROSS_USD ? parseUsd(process.env.CROSS_USD) : proce
   : (() => { const q = PRIZE / 4n, auto = (6n * PRIZE * AMM_UTIL_PLAN) / ((CROSS_LEV_BPS > 0n ? CROSS_LEV_BPS : 1n) + AMM_UTIL_PLAN), r = (auto / q) * q; return r > 2n * PRIZE ? 2n * PRIZE : r < q ? q : r; })();
 const LP_EQ = 6n * PRIZE - CROSS_EQ;
 if (!(CROSS_EQ > 0n && CROSS_EQ < 6n * PRIZE)) throw new Error("the cross collateral (CROSS_USD / CROSS_TARGETS) must be above 0 and below 6 x PRIZE_USD");
-/** what TradeWithMatcher hands the OracleAmm as its band for these markets (the opening cap; 06b4f17: IM - MM) */
+/** what TradeWithMatcher hands the OracleAmm as its band for these markets (the opening cap: IM - MM) */
 const AMM_BAND = matcherBandBps({ imBps: IM_BPS, mmBps: MM_BPS });
 if (AMM_BAND < 10n && process.env.ALLOW_DEAD_AMM !== "yes") throw new Error(`matcher band ${AMM_BAND} bps (maxMove ${MAX_MOVE}, IM ${IM_BPS}, MM ${MM_BPS}): the OracleAmm rejects (604) every open outside mark +- band and the conf pad alone is 4-7 bps. Set ALLOW_DEAD_AMM=yes to deploy an AMM nobody can open against.`);
 const BASE_PARAMS = { imBps: IM_BPS, mmBps: MM_BPS, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: MAX_MOVE, maxOi: 1_000_000n * POS_SCALE, maxStaleness: 9000n };   // no exitWindow: 06b4f17 ignores it
@@ -228,10 +228,10 @@ if (AMM_MAX_FEED_AGE < 1n || AMM_MAX_FEED_AGE > 300n) throw new Error("AMM_MAX_F
 /** takeover portfolios of the liquidator key: "sides" = one per side with LIQ_USD each (the layout before slices);
  *  "shared" = ONE portfolio with LIQ_USD that serves both sides and both markets — the keeper takes legs over in slices
  *  sized to its free capital and unloads each slice to the OracleAmm (scripts/_lean-liquidator.ts TAKEOVER_SLICE / UNLOAD) */
-const LIQ_LAYOUT = (process.env.LIQ_LAYOUT ?? (DEVNET ? "sides" : "shared")).toLowerCase();   // round 5 (mainnet DRY / --live): shared; the devnet smoke uses the two side portfolios
+const LIQ_LAYOUT = (process.env.LIQ_LAYOUT ?? (DEVNET ? "sides" : "shared")).toLowerCase();   // mainnet DRY / --live: shared; devnet: the two side portfolios
 if (LIQ_LAYOUT !== "sides" && LIQ_LAYOUT !== "shared") throw new Error("LIQ_LAYOUT must be sides or shared");
 const LIQ_SIDES = LIQ_LAYOUT === "shared" ? (["shared"] as const) : (["long", "short"] as const);
-/** reward module: same target mint / burn mode / epoch params as the r4 cfgs (read on-chain on mainnet; these are the devnet values) */
+/** reward module: same target mint / burn mode / epoch params as the live round's cfgs (read on-chain on mainnet; these are the devnet values) */
 const REWARD_DEVNET = { targetMint: new PublicKey("So11111111111111111111111111111111111111112"), burnMode: 1, epochSlots: 32n, minBatchQuote: 1_000_000n, reserveRateE6: 1_000_000n };
 
 function marketParams(initPrice: bigint, rewardRecipient: PublicKey, insuranceAuth: PublicKey | undefined, bufferAuth: PublicKey | undefined): MarketParams {
@@ -339,7 +339,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       if (!h) throw new Error(`deploy of ${p} did not produce a program account`);
     }
     ck.ok(h.sha256 === V2_CODE[p].sha256 && h.restZero && h.authority === O.toBase58(), `${p} ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256.slice(0, 16)}… == ${REV} build (${V2_CODE[p].len} B; program data holds ${h.codeLen} B of code space), upgrade authority = funder`);
-    // round-5 decision: the upgrade authority is KEPT (the funder key) on every program — recorded per program, read from chain
+    // the upgrade authority is KEPT (the funder key) on every program — recorded per program, read from chain
     (mani.programs ??= {})[p] = { id: kp.publicKey.toBase58(), sha256: h.sha256, len: V2_CODE[p].len, upgradeAuthority: h.authority };
   }
   if (EXEC) { mani.upgradeAuthority = O.toBase58(); mani.upgradeAuthorityNote = "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address."; save(); }
@@ -514,7 +514,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   // ONE OracleAmm ctx serves both markets (the a603814 matcher is multi-market: one LP portfolio, per-market inventory caps,
   // utilization split equally over the allowed markets). The two AMM targets ($PRIZE per market) are therefore ONE
   // portfolio holding 2 x PRIZE. Caps: mainnet = each market's inventory is capped at a notional of ONE target
-  // (maxInvQty = PRIZE / mark, maxFillQty = maxInvQty / 7); devnet keeps the r4 caps (the smoke's quantities).
+  // (maxInvQty = PRIZE / mark, maxFillQty = maxInvQty / 7); devnet keeps fixed caps.
   // CROSS layout: the caps follow the position instead. The cross legs are sized against the margins and 95 % of the
   // matcher's utilisation ceiling (5 % is left for the mark to move between here and the fills), then maxInvQty = 110 %
   // of a leg, maxFillQty = maxInvQty / 7, maxUtilBps = the ceiling (20000).
@@ -641,7 +641,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     say(`  USDC (insuranceAuth mode ${INS_AUTH_MODE}): 8 targets x $${U(PRIZE)} (cross portfolio $${U(CROSS_EQ)} + AMM LP $${U(LP_EQ)} = 6, insurance 2) = $${U(8n * PRIZE)} + ${LIQ_SIDES.length} liquidator takeover portfolio(s) x $${U(LIQ)} = $${U(BigInt(LIQ_SIDES.length) * LIQ)} + 2 market buffers x $${U(BUFFER)} = $${U(2n * BUFFER)} => $${U(need.usdc)}; funder holds $${U(usdcBal)}${usdcBal < need.usdc ? ` (SHORT by $${U(need.usdc - usdcBal)}: the round-4 prizes are still on the old DEX — fund from the wallet first or move prize by prize)` : ""}`);
     say(`  INSURANCE: mode ${INS_AUTH_MODE}. ${INS_AUTH_MODE === "wallet" ? `Market.insuranceAuth = the funder ${O.toBase58()}: that key can withdraw both insurance prizes at any time (core op 9, no gate); nobody else can.` : INS_AUTH_MODE === "none" ? "insuranceAuth zero: the insurance prizes can never be withdrawn by anybody (donations)." : `Market.insuranceAuth = the InsuranceModule pool PDA of each market (created in the market's own transaction, cooldown ${INS_COOLDOWN} slots, immutable). The prizes are LP shares on receipts owned by the funder ${O.toBase58()}: the funder can withdraw them (cash only) after the cooldown; no key can withdraw OTHER LPs' shares. insuranceAuth is frozen at CreateMarket.`}`);
     say(`  BUFFER: $${U(BUFFER)} per market, bufferAuth ${BUF_AUTH_MODE}. ${BUFFER === 0n ? "No buffer: ONE bankruptcy of any size ends that market." : `A bankruptcy whose bad debt is below $${U(BUFFER)} is paid by the buffer and the market lives on; bad debt >= the buffer (also exactly equal) ends the market.`} The buffer is paid out to the winners of the bankrupt position — whoever can make a position go bankrupt against an own counter-position collects up to the buffer.`);
-    say(`  keepers after the deploy (all take LEAN_MANIFEST=lean-mainnet-v2.json): Pyth pusher / crank cron per market, liquidator (mode-1 takeover), reward bidder, oi monitor`);
+    say(`  keepers after the deploy (all take LEAN_MANIFEST=<the manifest written here>): Pyth keepers (scripts/lean-r5-keepers-start.sh), liquidator (scripts/lean-r5-liquidator-start.sh), oi monitor (scripts/_lean-oi-monitor.ts)`);
     say(`\nV2-DEPLOY DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
     process.exit(ck.fails.length ? 1 : 0);
   }

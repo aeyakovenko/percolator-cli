@@ -685,7 +685,7 @@ export function planWindDown(m: MktState, pfls: readonly PflState[]): WindDownPl
 
 export interface ResolvedClaim { portfolio: string; legIndex: number; posPnl: bigint; /** floor(posPnl * resolvedNum / resolvedDen) */ pay: bigint }
 /**
- * ClaimResolved (op 17; 06b4f17 Program.lean:1922-1955) for every leg slot the given portfolios still hold on a RESOLVED
+ * ClaimResolved (op 17) for every leg slot the given portfolios still hold on a RESOLVED
  * market: FLAT slots with pending PnL only (an open leg cannot exist on a resolved market; a flat slot without PnL and
  * without locked margin is freed by the program itself). Pure. The LAST claim of a market (totalPosPnl -> 0) runs the
  * resolve sweep (dust, orphan insurance / buffer), which is what a later CloseAccount of the market waits for.
@@ -702,7 +702,7 @@ export function planResolvedClaims(m: Pick<MktState, "key" | "status">, resolved
 }
 /**
  * ResolveMarket (op 16) + ClaimResolved (op 17) for every flat slot the given portfolios hold on `m` — the payout of a
- * wound-down market at 06b4f17 (caps.windDownPayout "claim"). MUTATES m and the portfolios. `m` must be WINDDOWN and
+ * wound-down market. MUTATES m and the portfolios. `m` must be WINDDOWN and
  * empty (oi, raw basis, active legs 0). Each claim pays floor(posPnl * min(R, P+) / P+) at the ratio fixed by the
  * resolve (the order of the claims does not matter). Returns what each portfolio was paid and `dust`: what the last
  * claim's sweep moves out of R_m (to the market's insurance when it has an insuranceAuth, else to its reward pot when
@@ -1122,7 +1122,7 @@ export function unloadFillsPerTick(m: MktState, side: number, lpSide: number, ma
 /**
  * Fills that hand a taken-over position to an OracleAmm LP, in sending order. Pure; quantities are EFFECTIVE units.
  *   1. while the LP holds inventory on the OTHER side (we are short, it is long): mode-1 closes of at most maxFillQty,
- *      up to that inventory — the unbanded path of dcf6996 (the core answers 125 / 121 against a flat / same-side LP);
+ *      up to that inventory — the unbanded path (the core answers 125 / 121 against a flat / same-side LP);
  *   2. the rest as mode-4 fills of at most maxFillQty until the LP's inventory on OUR side reaches the smaller of
  *      maxInvQty (602) and — when `util` is given — the ctx's utilisation limit (603, ammUtilMaxInv): the matcher does
  *      not clamp an oversized fill, it rejects it, so the fill is cut to the room here. These fills are banded: the
@@ -1194,7 +1194,7 @@ export function sliceReachBps(a: { capital: bigint; notional: bigint; imBps: big
 // taken-over slice costs the TAKEOVER PORTFOLIO its slippage: left alone, the portfolio that sizes the slices shrinks
 // and the fees pile up beside it. planCapital is the keeper's answer, pure: what to deposit back (DepositCollateral is
 // permissionless and needs no leg refresh), what to alarm on, and — only when the operator switched it on — what to
-// pull from a funder wallet. A deployment without a takeover portfolio (round 4) gets no action and no capital alarm.
+// pull from a funder wallet. A deployment without a takeover portfolio gets no action and no capital alarm.
 export interface CapitalPolicy {
   /** quote atoms left in the liquidator's fee token account (RECYCLE_KEEP_USD) */
   recycleKeep: bigint;

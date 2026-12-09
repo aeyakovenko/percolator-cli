@@ -92,7 +92,7 @@ test("slice sizing: $278 cannot take the 2x short whole ($379 IM at +36.5%) but 
   assert.equal(p.credit.ok, true); assert.ok(p.credit.equity >= p.credit.totalIm);
   assert.equal(p.liqAfter.legs[0].side, SIDE.SHORT); assert.equal(p.liqAfter.legs[0].rawBasis, p.rawClose);
   assert.equal(p.liqAfter.capital + p.liqAfter.totalLockedMm, $(278));       // a takeover brings no equity: the fee goes to the token account
-  // fee: on the CLOSED notional only. 06b4f17: FLAT, the full liqFeeBps of it (dcf6996: between a quarter and all of it)
+  // fee: on the CLOSED notional only. FLAT, the full liqFeeBps of it
   const maxFee = (p.sim.liq.notional * 50n) / 10_000n;
   assert.equal(p.sim.liq.liqFee, maxFee); assert.ok(maxFee > $(6.8) && maxFee < $(6.9));   // 72.7% of a $1,893 notional: $6.88
   // #107: the remainder is at or above MM -> a second slice in the same state is refused (positionHealthy)
@@ -499,7 +499,7 @@ const capPf = (usd: number, legs: LegState[] = [], o: Partial<PflState> = {}): P
 const capIn = (pfs: PflState[], o: Partial<CapitalInput> = {}): CapitalInput =>
   ({ owner: CAP_OWNER, dex: CAP_DEX, feeBalance: 0n, solLamports: 300_000_000n, configured: pfs.map((p) => p.key), portfolios: pfs, funderBalance: null, ...o });
 
-test("capital: round 4 (no takeover portfolio) — no recycle, no top-up, no capital alarm; only the SOL floor", () => {
+test("capital: no takeover portfolio — no recycle, no top-up, no capital alarm; only the SOL floor", () => {
   const fees = capIn([], { feeBalance: $(12.5) });
   assert.deepEqual(planCapital(fees, capPol()), { rows: [], recycle: null, topup: null, alarms: [] });
   // even with the top-up switched on there is nothing to fund

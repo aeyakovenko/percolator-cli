@@ -1,16 +1,16 @@
 /**
- * Oracle-keeper price clamp — a pure mirror of `handleUpdateOracle` (percolator-lean 9b45ad1,
+ * Oracle-keeper price clamp — a pure mirror of `handleUpdateOracle` (percolator-lean,
  * Percolator/Program.lean) for a LOADED market (any OI / raw basis):
  *
  *   effMaxMove = (curSlot == lastSlot + 1 && maxMoveBps > 1) ? maxMoveBps >> 1 : maxMoveBps
  *   maxAllowed = floor(oldPrice * effMaxMove / BPS_DEN)            (mulDiv64)
  *   require |newPrice - oldPrice| <= maxAllowed                    (else oracleClamp, 0x68)
- *   built-in funding is then charged strictly inside remBudget = maxAllowed - diff
- *   a "saturated ramp" stamps lastRampSlot = curSlot and pauses new I_m fronting for RAMP_FRONT_COOLDOWN slots:
- *     - percolator-lean <= 9b45ad1: diff >= maxAllowed - (maxAllowed >> 2)  (>= 75%), cooldown 2 slots   -> stampsRamp()
- *     - percolator-lean >= 887ba02: diff >= (maxAllowed >> 1)               (>= 50%, inclusive), cooldown 150 slots
- *                                                                           -> stampsRampPending()  (the rule live on mainnet round 4)
- * The keeper step below stays strictly under the 50% line, so it is ramp-free under BOTH rules.
+ *   funding passed with the update is then charged strictly inside remBudget = maxAllowed - diff
+ *
+ * stampsRamp() / stampsRampPending() are the "saturated ramp" lines of earlier cores (>= 75% / >= 50% of maxAllowed
+ * paused insurance fronting there). The live core has no such stamp; the keeper's step policy (quote-trigger.ts) still
+ * keeps an operator-key push strictly under the 50% line and reports "RAMP" for a step at or above it — kept as it is
+ * so that the keeper's decisions and log lines do not change.
  *
  * (An EMPTY market — OI == 0 and rawBasis == 0 on both sides — skips the clamp entirely; the
  * keeper still uses the clamped step there because a trade can land between read and push.)
@@ -19,8 +19,6 @@
  */
 import { BPS_DEN, MAX_PRICE } from "./constants.js";
 
-/** Slots of paused I_m fronting after a saturated ramp tick (Layout.lean RAMP_FRONT_COOLDOWN): 2 on <= 9b45ad1, 150 on >= 887ba02. */
-export const RAMP_FRONT_COOLDOWN = 150n;
 
 /** The bps the program actually applies: halved (floor) when the push lands exactly 1 slot after the last one.
  *  `dtSlots` = landingSlot - lastOracleSlot; anything <= 1 is treated as the half-step case (conservative). */

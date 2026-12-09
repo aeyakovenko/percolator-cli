@@ -205,7 +205,7 @@ export class QuoteKeeper {
   /** current health code and the worst one seen since start */
   health(): { code: HealthCode; worst: HealthCode; unavailableSec: number; feedAgeS?: number | null; feedAgeStop?: boolean } {
     const blind = this.now() - this.lastReadOkMs > this.cfg.blindMs;
-    // FEED-AGE trigger on (round-5 Pyth mode): the mark can be fresh while the price account the OracleAmm reads is
+    // FEED-AGE trigger on (Pyth mode): the mark can be fresh while the price account the OracleAmm reads is
     // not — the pushes fail, or the spend budget is empty. The age is taken NOW from the last publish time that was
     // read, so it keeps growing when the reads themselves stop. Degraded (1), never better than the mark's own code.
     let feed: { feedAgeS: number | null; feedAgeStop: boolean } | null = null, feedBad = false;
