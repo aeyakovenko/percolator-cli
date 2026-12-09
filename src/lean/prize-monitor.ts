@@ -94,8 +94,10 @@ export interface BountyExtras {
  *  withdraw next to it: `ins=` then moves without anything being stolen). */
 export interface BountyInsPoolSpec { /** symbol of the market in `markets` */ symbol: string; /** InsuranceModule program (owner of pool + receipt) */ program: PublicKey;
   /** the pool PDA (== the market's insuranceAuth) */ pool: PublicKey; /** the market's address (cross-checked against pool.market) */ market?: PublicKey;
-  /** owner the receipt must have */ owner?: PublicKey; /** the cooldown the pool was created with (a different value is an ALERT) */ cooldownSlots?: bigint }
-export interface BountyInsPoolState { symbol: string; ok: boolean; totalShares: bigint; cooldownSlots: bigint;
+  /** owner the receipt must have */ owner?: PublicKey; /** the cooldown / withdraw delay the pool was created with (a different value is an ALERT) */ cooldownSlots?: bigint; withdrawDelaySlots?: bigint }
+export interface BountyInsPoolState { symbol: string; ok: boolean; totalShares: bigint; cooldownSlots: bigint; withdrawDelaySlots: bigint;
+  /** OUR receipt's queued withdrawal (RequestWithdraw): shares and unlock slot; 0 = none */
+  pendingWithdrawShares: bigint; withdrawUnlockSlot: bigint;
   /** shares on OUR receipt; they only ever drop by a Withdraw signed by the receipt's owner */
   shares: bigint;
   /** what a Withdraw of all our shares pays now: floor(shares * I / totalShares) */
@@ -230,8 +232,8 @@ export function decodeBountySnapshot(
   if (extras.insPools?.length) {
     insPools = extras.insPools.map((spec, i) => decodeInsPool(spec, accounts[cursor + 2 * i], accounts[cursor + 2 * i + 1], markets, ms, problems));
     // keyed on OUR shares (any drop = the prize was withdrawn) and our cash value to the cent (drops with a front, a loss)
-    lineParts.push(`insLp=${insPools.map((r) => `${r.symbol}:${r.ok ? `$${usd(r.cash)}${r.fronted > 0n ? `+$${usd(r.fronted)} fronted` : ""} (${r.shares}/${r.totalShares} shares)` : "INVALID"}`).join(",")}`);
-    keyParts.push(`insLp,${insPools.map((r) => `${r.symbol}:${r.ok ? `${r.shares}/${cents(r.cash)}` : "invalid"}`).join(",")}`);
+    lineParts.push(`insLp=${insPools.map((r) => `${r.symbol}:${r.ok ? `$${usd(r.cash)}${r.fronted > 0n ? `+$${usd(r.fronted)} fronted` : ""} (${r.shares}/${r.totalShares} shares${r.pendingWithdrawShares > 0n ? `, ${r.pendingWithdrawShares} queued from slot ${r.withdrawUnlockSlot}` : ""})` : "INVALID"}`).join(",")}`);
+    keyParts.push(`insLp,${insPools.map((r) => `${r.symbol}:${r.ok ? `${r.shares}/${cents(r.cash)}/${r.pendingWithdrawShares}` : "invalid"}`).join(",")}`);
   }
   return {
     markets: ms, portfolios: ps, problems, amm, rewards, insPools,
@@ -259,13 +261,14 @@ function decodeAmm(spec: BountyAmmSpec, ctxAcc: RawAccount | null, problems: str
 }
 
 function decodeInsPool(spec: BountyInsPoolSpec, poolAcc: RawAccount | null, rcAcc: RawAccount | null, markets: readonly BountyMarketSpec[], ms: BountyMarketState[], problems: string[]): BountyInsPoolState {
-  const st: BountyInsPoolState = { symbol: spec.symbol, ok: false, totalShares: 0n, cooldownSlots: 0n, shares: 0n, cash: 0n, fronted: 0n };
+  const st: BountyInsPoolState = { symbol: spec.symbol, ok: false, totalShares: 0n, cooldownSlots: 0n, withdrawDelaySlots: 0n, pendingWithdrawShares: 0n, withdrawUnlockSlot: 0n, shares: 0n, cash: 0n, fronted: 0n };
   if (!poolAcc) { problems.push(`${spec.symbol} insPool: account not found`); return st; }
   const bad = validateAccount(poolAcc, spec.program, INS_POOL_SIZE, MAGIC_INS_POOL);
   if (bad) { problems.push(`${spec.symbol} insPool: ${bad}`); return st; }
   const pool = parseInsPool(buf(poolAcc));
   if (spec.market && !pool.market.equals(spec.market)) problems.push(`${spec.symbol} insPool: pool.market ${pool.market.toBase58()} != ${spec.market.toBase58()}`);
   if (spec.cooldownSlots !== undefined && pool.cooldownSlots !== spec.cooldownSlots) problems.push(`${spec.symbol} insPool: cooldownSlots ${pool.cooldownSlots} != expected ${spec.cooldownSlots}`);
+  if (spec.withdrawDelaySlots !== undefined && pool.withdrawDelaySlots !== spec.withdrawDelaySlots) problems.push(`${spec.symbol} insPool: withdrawDelaySlots ${pool.withdrawDelaySlots} != expected ${spec.withdrawDelaySlots}`);
   const mi = markets.findIndex((m) => m.symbol === spec.symbol), mkt = mi >= 0 && ms[mi].ok ? ms[mi] : null;
   if (mkt && keyStr(mkt.insuranceAuth) !== spec.pool.toBase58()) problems.push(`${spec.symbol} insPool: the market's insuranceAuth is not this pool`);
   if (!rcAcc) { problems.push(`${spec.symbol} insReceipt: account not found`); return st; }
@@ -276,7 +279,8 @@ function decodeInsPool(spec: BountyInsPoolSpec, poolAcc: RawAccount | null, rcAc
   if (spec.owner && !rc.owner.equals(spec.owner)) problems.push(`${spec.symbol} insReceipt: owner ${rc.owner.toBase58()} != expected ${spec.owner.toBase58()}`);
   if (rc.shares > pool.totalShares) problems.push(`${spec.symbol} insReceipt: shares ${rc.shares} > pool.totalShares ${pool.totalShares}`);
   const v = mkt ? insShareValue(rc.shares, pool.totalShares, { insurance: mkt.insurance, insFronted: mkt.insFronted }) : { cash: 0n, fronted: 0n };
-  return { symbol: spec.symbol, ok: true, totalShares: pool.totalShares, cooldownSlots: pool.cooldownSlots, shares: rc.shares, cash: v.cash, fronted: v.fronted };
+  return { symbol: spec.symbol, ok: true, totalShares: pool.totalShares, cooldownSlots: pool.cooldownSlots, withdrawDelaySlots: pool.withdrawDelaySlots, pendingWithdrawShares: rc.pendingWithdrawShares, withdrawUnlockSlot: rc.withdrawUnlockSlot,
+    shares: rc.shares, cash: v.cash, fronted: v.fronted };
 }
 
 function decodeReward(spec: BountyRewardSpec, a: RawAccount | null, markets: readonly BountyMarketSpec[], ms: BountyMarketState[], problems: string[]): BountyRewardState {

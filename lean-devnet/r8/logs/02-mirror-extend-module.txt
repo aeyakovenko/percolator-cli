@@ -1,0 +1,12 @@
+
+Extended Program Id 5MpC2hP2SscDKi3Q49uACw323xBorQqgS3CimtvGFzZA by 10240 bytes
+
+
+Program Id: 5MpC2hP2SscDKi3Q49uACw323xBorQqgS3CimtvGFzZA
+Owner: BPFLoaderUpgradeab1e11111111111111111111111
+ProgramData Address: H5ixwf3k34bNZLo8Y6PJgsR7JkTWFsrbpTQF3etZcZKK
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531275356
+Data Length: 26504 (0x6788) bytes
+Balance: 0.068693275 SOL
+

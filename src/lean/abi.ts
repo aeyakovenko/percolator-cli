@@ -1,10 +1,11 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * Live code = lean-mainnet-v4.json `programs` (round 7): the five ELFs of percolator-lean cac0572 — percolator,
- * insurance_module and oracle_amm_matcher are the c1edaff builds, oracle_adapter the 2e5f160 build, reward_module the
- * cac0572 build (LEAN_CODE). Every earlier ABI / revision this client used to carry (r4 e3e534d, v2 06b4f17 … 55c7815)
- * is in git history only.
+ * Live code = lean-mainnet-v5.json `programs` (round 8): the five ELFs of percolator-lean 2bb0aa2 — percolator and
+ * oracle_amm_matcher are the c1edaff builds, oracle_adapter the 2e5f160 build, reward_module the cac0572 build and
+ * insurance_module the 1bcb95f build, upgraded IN PLACE by the round-8 migration (LEAN_CODE). Every earlier ABI /
+ * revision this client used to carry (r4 e3e534d, v2 06b4f17 … 55c7815, the 152 B / 88 B insurance accounts of the
+ * module before 1bcb95f) is in git history only.
  *
  * What the programs do (each line was a per-revision switch once; all of them are now simply true):
  *   core        V == SPL == C + I + R + F + B (Dex.totalBuffer). No admin key, no create fee, no surplus bucket.
@@ -26,8 +27,11 @@
  *               InitAdapter refuses maxFeedAge > 9000.
  *   matcher     the ctx pins its Dex and its LP portfolio and quotes for that portfolio only; every parameter is
  *               frozen at init; no inventory-skew rebate on a reducing fill while the market has an ADL haircut.
- *   insurance   pool PDA seeds ["ins_pool", market, cooldownSlots u64 LE]; a fresh receipt signs its first deposit;
- *               deposits need an ACTIVE market under its front cap; the cooldown counts from the exact deposit slot.
+ *   insurance   pool PDA seeds ["ins_pool", market, cooldownSlots u64 LE (, withdrawDelaySlots u64 LE when > 0)];
+ *               pools are 160 B, receipts 104 B (smaller ones of earlier builds are refused); a fresh receipt signs
+ *               its first deposit; deposits need an ACTIVE market under its front cap and may carry minShares; the
+ *               cooldown counts from the exact deposit slot; a pool with a withdraw delay pays only a matured
+ *               RequestWithdraw (which never expires).
  *   reward      InitReward refuses delegated / closable token accounts and the wider Token-2022 extension set;
  *               StartEpoch rejects a pot whose virtual bids would exceed 2^62 - 1.
  */
@@ -36,14 +40,14 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
-export const LEAN_REV = "cac0572";
-/** The deployed ELFs: exact length + sha256 (== lean-mainnet-v4.json programs.*), and the first commit that built each
- *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572}/README.md). */
+export const LEAN_REV = "2bb0aa2";
+/** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
+ *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
   percolator: { len: 86_944, sha256: "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650", since: "55c7815" },
   oracle_adapter: { len: 22_240, sha256: "7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf", since: "2e5f160" },
   reward_module: { len: 25_320, sha256: "2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd", since: "cac0572" },
-  insurance_module: { len: 16_264, sha256: "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667", since: "42efdfa" },
+  insurance_module: { len: 19_120, sha256: "0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3", since: "1bcb95f" },
   oracle_amm_matcher: { len: 25_912, sha256: "f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f", since: "c1edaff" },
 };
 

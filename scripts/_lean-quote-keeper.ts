@@ -10,7 +10,7 @@
  *  Started by scripts/lean-r5-keepers-start.sh (cron) through scripts/lean-quote-keeper-run.sh.
  *  ONE INSTANCE PER MARKET: LEAN_SYMBOL (default BTC) selects manifest.markets[SYMBOL] and the matching Coinbase /
  *  Kraken pair; lock + health files are per market, so a BTC and an ETH keeper run side by side.
- *  Env:    LEAN_SYMBOL (default BTC), LEAN_MANIFEST (default lean-mainnet-v4.json of this checkout)
+ *  Env:    LEAN_SYMBOL (default BTC), LEAN_MANIFEST (default: the live round's manifest of this checkout)
  *          ORACLE_KEYPAIR (default ~/.config/solana/lean-mainnet-r4-oracle.json), FUNDER_KEYPAIR (default ~/.config/solana/id.json)
  *          FEE_PAYER=oracle  -> the ORACLE_KEYPAIR key pays the fees (fund it first; below FEE_PAYER_MIN_SOL, default
  *                              0.03, the keeper falls back to the funder with an ALARM). With ORACLE_SOURCE=pyth it pays
@@ -63,7 +63,7 @@ import {
   SpendLedger, FeeSettler, DEFAULT_BUDGET_CONFIG, LAMPORTS_PER_SIGNATURE, parseMarket, MARKET_SIZE,
   assertCluster, manifestCluster, assertManifestAbi,
 } from "../src/lean/index.js";
-import { detectLeanCode } from "./_lean-lib.js";
+import { detectLeanCode, liveManifestPath } from "./_lean-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -109,7 +109,7 @@ export function acquireLock(file: string): () => void {
 }
 
 async function main() {
-  const maniPath = process.env.LEAN_MANIFEST ?? `${REPO}/lean-mainnet-v4.json`;
+  const maniPath = process.env.LEAN_MANIFEST ?? liveManifestPath(REPO);
   const mani = JSON.parse(fs.readFileSync(maniPath, "utf8"));
   const symbol = (process.env.LEAN_SYMBOL ?? "BTC").toUpperCase();
   const entry = mani.markets?.[symbol] ?? null;

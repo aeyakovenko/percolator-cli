@@ -23,7 +23,7 @@
  *  --once  one tick, then exit (exit code 0; 4 if a transaction it wanted to send failed).
  *
  *  ONE PROCESS FOR ALL MARKETS of the manifest (LEAN_SYMBOLS=BTC,ETH restricts it). Manifest = LEAN_MANIFEST (default
- *  lean-mainnet-v4.json in the repo). The cluster the manifest claims (network/cluster stamp, mainnet when absent) is
+ *  the live round's manifest in the repo). The cluster the manifest claims (network/cluster stamp, mainnet when absent) is
  *  asserted by GENESIS HASH before anything is signed.
  *
  *  Keys: LIQUIDATOR_KEYPAIR (default ~/.config/solana/lean-mainnet-liquidator.json) pays the fees and receives the
@@ -141,7 +141,7 @@ import {
   planTakeoverSlice, planUnload, legClosableQty, unloadOwnQty, unloadFillsPerTick, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
   type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type VaultAccounts, type ClusterName, type TakeoverSlicePlan, type CapitalRow,
 } from "../src/lean/index.js";
-import { sendTx, customCode, detectLeanCode } from "./_lean-lib.js";
+import { sendTx, customCode, detectLeanCode, liveManifestPath } from "./_lean-lib.js";
 import { MARKET_SIZE } from "../src/lean/index.js";
 
 const HOME = process.env.HOME ?? os.homedir();
@@ -189,7 +189,7 @@ function acquireLock(file: string): () => void {
 }
 
 async function main() {
-  const maniPath = path.resolve(process.env.LEAN_MANIFEST ?? path.join(REPO, "lean-mainnet-v4.json"));
+  const maniPath = path.resolve(process.env.LEAN_MANIFEST ?? liveManifestPath(REPO));
   const mani = JSON.parse(fs.readFileSync(maniPath, "utf8"));
   const cluster: ClusterName = manifestCluster(mani) ?? "mainnet";
   if (!mani.percolator || !mani.dex) throw new Error(`manifest ${maniPath} needs "percolator" and "dex"`);

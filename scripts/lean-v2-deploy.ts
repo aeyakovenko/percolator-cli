@@ -1,6 +1,8 @@
 /** percolator-lean DEPLOY RUNBOOK for the build this client speaks (abi.ts LEAN_REV / LEAN_CODE): a complete
- *  deployment on NEW program ids, next to the untouched live round (lean-mainnet-v4.json is only READ, as the
- *  reference of the reward and fee parameters). An in-place upgrade is a different procedure (solana program deploy
+ *  deployment on NEW program ids, next to the untouched live round (the live manifest is only READ, as the
+ *  reference of the reward and fee parameters). With V2_KEY_DIR / V2_MANIFEST naming an EXISTING deployment (its
+ *  program key files, a manifest that records its `dex`) the same steps add new markets to it: that is how the round
+ *  migrations (scripts/lean-mainnet-r8-migrate.ts) use it. An in-place upgrade is a different procedure (solana program deploy
  *  onto the existing ids, after a devnet rehearsal: lean-devnet/{2e5f160,cac0572}/README.md).
  *
  *    npx tsx scripts/lean-v2-deploy.ts                 DRY (default): the MAINNET plan. Reads mainnet (the live round's
@@ -50,7 +52,10 @@
  *                                    pool's cooldown: cash only, floor(shares * I / totalShares)); anybody else can
  *                                    deposit next to it. 1000 dead shares of the first deposit are locked for good.
  *                                    INS_COOLDOWN_SLOTS (0..1,512,000; default 0 in DRY / --devnet, REQUIRED for
- *                                    --live) is part of the pool's address.
+ *                                    --live) is part of the pool's address. INS_WITHDRAW_DELAY_SLOTS (same range and
+ *                                    rule; > 0 is a further seed of the address): a Withdraw then needs a
+ *                                    RequestWithdraw that is at least that many slots old. A matured request never
+ *                                    expires, so the delay binds only LPs who did not queue in advance.
  *                  wallet            the funder key: an operator key over that prize.
  *                  none              zero key: donate-only market; a RESOLVED market's insurance goes to its reward pot.
  *    buffer      every market has a bad-debt buffer B_m. A bankruptcy's shortfall is paid from it (insFronted is
@@ -77,7 +82,7 @@
  *                maxUtilBps 20000.
  *  Env: PRIZE_USD (694.20 mainnet / 20 devnet), LIQ_USD per takeover portfolio (80 / 20), LIQ_LAYOUT=sides|shared,
  *  AMM_MAX_FEED_AGE (seconds, default 300: the OracleAmm ctx's maxFeedAge; the adapter keeps 60), AMM_PROFILE=tight|narrow,
- *  FUND_CAP_8H_BPS, FUND_BPS_PER_STEP, MAX_FRONT_BPS, INSURANCE_AUTH, INS_COOLDOWN_SLOTS, BUFFER_USD, BUFFER_AUTH,
+ *  FUND_CAP_8H_BPS, FUND_BPS_PER_STEP, MAX_FRONT_BPS, INSURANCE_AUTH, INS_COOLDOWN_SLOTS, INS_WITHDRAW_DELAY_SLOTS, BUFFER_USD, BUFFER_AUTH,
  *  V2_BUILD_DIR, V2_KEY_DIR, V2_MANIFEST, V2_REF_MANIFEST, V2_ROUND, V2_STOP_AFTER=markets.
  *  No secret is printed: keypairs are only loaded / written 0600 (writeSecretFile), RPC keys are masked. */
 import { Keypair, PublicKey, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
@@ -89,12 +94,12 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import {
   LEAN_REV, LEAN_CODE, DEX_SIZE, MARKET_SIZE, ADAPTER_CFG_SIZE, ORACLE_AMM_CTX_SIZE, openSpreadCapBps, matcherBandBps, slotsToMoveBps, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, REWARD_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
-  initDex, createMarket, marketParamsProblem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, depositBuffer, setPortfolioMatcher, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
+  initDex, createMarket, marketParamsProblem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, depositBuffer, setPortfolioMatcher, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_MAX_WITHDRAW_DELAY_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCap, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParams, type VaultAccounts, type ClusterName,
   planCross, adverseMoves, fmtX, fmtPct, fmtMove, oracleAmmTradeFresh, TRADE_MODE, SIDE, type CrossPlan,
 } from "../src/lean/index.js";
-import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, pythCranker, legRaw } from "./_lean-lib.js";
+import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, pythCranker, legRaw, liveManifestPath } from "./_lean-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -106,7 +111,7 @@ const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 /** the build this runbook deploys: the five ELFs of the live round (abi.ts) */
 const REV = LEAN_REV, V2_CODE = LEAN_CODE;
-// ELF-only build of the tarball with its pinned lean-svm (lean-devnet/cac0572/README.md)
+// ELF-only build of the commit with its pinned lean-svm (/home/ubuntu/build-tree/<rev>/elf-only.sh)
 const BUILD = process.env.V2_BUILD_DIR ?? `/home/ubuntu/build-tree/${REV}/percolator-lean/build`;
 // ONE key directory and ONE manifest per deployment; V2_KEY_DIR / V2_MANIFEST name them explicitly.
 const KEY_DIR = process.env.V2_KEY_DIR ?? (DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-${REV}-devnet`) : `${HOME}/.config/solana/lean-v2-${REV}`);
@@ -117,7 +122,7 @@ if (STOP_AFTER !== "" && STOP_AFTER !== "markets") throw new Error("V2_STOP_AFTE
 const MANI_PATH = process.env.V2_MANIFEST ?? (DEVNET ? `${REPO}/lean-devnet/${REV}/manifest-v2-devnet.json` : `${REPO}/lean-mainnet-v2-${REV}.json`);
 /** the LIVE round (READ ONLY, mainnet plans): its reward cfgs give the reward parameters of the new markets, its
  *  markets are the reference of the fee / OI / staleness parameters */
-const REF_PATH = process.env.V2_REF_MANIFEST ?? `${REPO}/lean-mainnet-v4.json`;
+const REF_PATH = process.env.V2_REF_MANIFEST ?? liveManifestPath(REPO);
 if (path.resolve(MANI_PATH) === path.resolve(REF_PATH)) throw new Error("refusing: the manifest to write is the live reference manifest");
 const LIVE_REF = readManifest(REF_PATH);
 const SOLANA_CLI = process.env.SOLANA_CLI ?? `${HOME}/.local/agave-latest/bin/solana`;
@@ -163,6 +168,11 @@ if (!["wallet", "module", "none"].includes(INS_AUTH_MODE)) throw new Error("INSU
 if (LIVE && INS_AUTH_MODE === "module" && process.env.INS_COOLDOWN_SLOTS === undefined) throw new Error("--live with INSURANCE_AUTH=module needs an explicit INS_COOLDOWN_SLOTS (0..1512000; immutable per pool)");
 const INS_COOLDOWN = BigInt(process.env.INS_COOLDOWN_SLOTS ?? "0");
 if (INS_COOLDOWN < 0n || INS_COOLDOWN > INS_MAX_COOLDOWN_SLOTS) throw new Error(`INS_COOLDOWN_SLOTS must be in 0..${INS_MAX_COOLDOWN_SLOTS}`);
+/** module mode: the pool's immutable withdraw delay (slots between RequestWithdraw and the Withdraw it allows; 0 = no
+ *  queue), frozen by InitPool and part of the pool's address */
+if (LIVE && INS_AUTH_MODE === "module" && process.env.INS_WITHDRAW_DELAY_SLOTS === undefined) throw new Error("--live with INSURANCE_AUTH=module needs an explicit INS_WITHDRAW_DELAY_SLOTS (0..1512000; immutable per pool)");
+const INS_DELAY = BigInt(process.env.INS_WITHDRAW_DELAY_SLOTS ?? "0");
+if (INS_DELAY < 0n || INS_DELAY > INS_MAX_WITHDRAW_DELAY_SLOTS) throw new Error(`INS_WITHDRAW_DELAY_SLOTS must be in 0..${INS_MAX_WITHDRAW_DELAY_SLOTS}`);
 /** a603814 bad-debt buffer (see the header): per-market amount and who may withdraw it (Market.bufferAuth, frozen at birth) */
 if (LIVE && (process.env.BUFFER_USD === undefined || process.env.BUFFER_AUTH === undefined)) throw new Error("--live needs an explicit BUFFER_USD (per market; 0 = none) and BUFFER_AUTH (wallet | none): Market.bufferAuth is immutable and a market without a buffer is wound down by its first bankruptcy");
 const BUFFER = process.env.BUFFER_USD !== undefined ? parseUsd(process.env.BUFFER_USD) : DEVNET ? parseUsd("5") : PRIZE;   // the buffer is one of the prize targets of its market
@@ -346,8 +356,8 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   ck.note(`TRUST: the program upgrade authority ${O.toBase58()} is KEPT on all ${PROGRAMS.length} programs (${PROGRAMS.join(", ")}) — one key that can replace program code. Check: \`solana program show <program id>\` (Authority = this key) and sha256 of the ProgramData code == the pinned ${REV} hashes (abi.ts LEAN_CODE). No other admin role exists: DEX adminless, market oracleAuth = adapter PDA, adapter cfg self-signed (no admin), insuranceAuth = module pool PDA, bufferAuth ${BUF_AUTH_MODE === "none" ? "zero" : "the funder wallet (BUFFER_AUTH=wallet!)"}, rewardRecipient = reward-module PDA, OracleAmm ctx ownerless`);
   if (ck.fails.length) throw new Error("program verification failed");
   const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module;
-  // the pool PDA carries the cooldown in its seeds (the address CreateMarket pins decides the cooldown)
-  const poolOf = (market: PublicKey): PublicKey => deriveInsPool(INSM, market, INS_COOLDOWN)[0];
+  // the pool PDA carries the cooldown and the withdraw delay in its seeds (the address CreateMarket pins decides both)
+  const poolOf = (market: PublicKey): PublicKey => deriveInsPool(INSM, market, INS_COOLDOWN, INS_DELAY)[0];
   const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? poolOf(market) : undefined;
   Object.assign(mani, { abi: "v2", commit: REV, round: Number(process.env.V2_ROUND ?? "8"), cluster: CLUSTER, network: DEVNET ? `devnet (${REV})` : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
     rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
@@ -409,8 +419,8 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: aKp.publicKey, lamports: rents.cfg, space: ADAPTER_CFG_SIZE, programId: ADP }),
       adapterInit(ADP, { cfg: aKp.publicKey, payer: O, percolator: P, market: mKp.publicKey, feed, feedType: FEED_TYPE.PYTH_V2, maxFeedAge: MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS, fundingBpsPerStep: FUND_STEP, feedId: Buffer.from(feedId, "hex") }),
       // module mode: the pool PDA is created in the SAME transaction as its market, so nobody else can call the
-      // permissionless InitPool first and choose the immutable cooldown
-      ...(INS_AUTH_MODE === "module" ? [insInitPool(INSM, { payer: O, market: mKp.publicKey, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN })] : []),
+      // permissionless InitPool first (it could not choose another cooldown / delay: both are in the pinned address)
+      ...(INS_AUTH_MODE === "module" ? [insInitPool(INSM, { payer: O, market: mKp.publicKey, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN, withdrawDelaySlots: INS_DELAY })] : []),
     ];
     { // the whole birth must fit one transaction (1232 B)
       const t = new Transaction({ feePayer: O, recentBlockhash: "11111111111111111111111111111111" }).add(...tx1);
@@ -425,7 +435,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       rewardInit(RM, { cfg: rKp.publicKey, payer: O, percolator: P, dex: DEX, market: mKp.publicKey, quoteMint: mint, quoteVault: qv.publicKey, targetMint: like.targetMint, targetEscrow: te.publicKey,
         burnSink: like.burnMode === 1 ? bs.publicKey : undefined, burnMode: like.burnMode as 0 | 1, epochSlots: like.epochSlots, minBatchQuote: like.minBatchQuote, reserveRateE6: like.reserveRateE6 })];
     if (!EXEC) {
-      say(`  PLAN ${s}: CreateMarket (${tx1[1].data.length} B data, ${tx1[1].keys.length} accounts) + InitAdapter${INS_AUTH_MODE === "module" ? ` + InsuranceModule InitPool (18 B data, 7 accounts, cooldown ${INS_COOLDOWN} slots, pool rent ${sol(INS_POOL_MIN_RENT_LAMPORTS)} SOL)` : ""} in ONE tx — insuranceAuth ${insAuth ? `${insAuth.toBase58()} (${INS_AUTH_MODE})` : "ZERO (donate-only)"}; Market ${MARKET_SIZE} B (${sol(rents.market)} SOL), adapter cfg ${ADAPTER_CFG_SIZE} B (${sol(rents.cfg)} SOL), Pyth feed ${feed.toBase58()} (shard ${DEFAULT_PYTH_SHARD_ID}), initPrice = cross-checked Pyth at send time (now $${U(rd.priceE6)})`);
+      say(`  PLAN ${s}: CreateMarket (${tx1[1].data.length} B data, ${tx1[1].keys.length} accounts) + InitAdapter${INS_AUTH_MODE === "module" ? ` + InsuranceModule InitPool (${INS_DELAY > 0n ? 26 : 18} B data, 7 accounts, cooldown ${INS_COOLDOWN} slots, withdraw delay ${INS_DELAY} slots, ${INS_POOL_SIZE} B pool, rent ${sol(INS_POOL_MIN_RENT_LAMPORTS)} SOL)` : ""} in ONE tx — insuranceAuth ${insAuth ? `${insAuth.toBase58()} (${INS_AUTH_MODE})` : "ZERO (donate-only)"}; Market ${MARKET_SIZE} B (${sol(rents.market)} SOL), adapter cfg ${ADAPTER_CFG_SIZE} B (${sol(rents.cfg)} SOL), Pyth feed ${feed.toBase58()} (shard ${DEFAULT_PYTH_SHARD_ID}), initPrice = cross-checked Pyth at send time (now $${U(rd.priceE6)})`);
       say(`       reward cfg ${REWARD_CFG_SIZE} B (${sol(rents.rew)} SOL) + ${tokAccts.length} token accounts (${sol(tokAccts.length * rents.tok)} SOL): target mint ${like.targetMint.toBase58()}, burnMode ${like.burnMode}, epochSlots ${like.epochSlots}, minBatchQuote ${like.minBatchQuote}, reserveRateE6 ${like.reserveRateE6}; then the first real-Pyth crank`);
       mk[s] = { market: mKp.publicKey, marketId: BigInt(SYMS.indexOf(s) + 1), adapterCfg: aKp.publicKey, feed, feedId, price: rd.priceE6 };
       continue;
@@ -448,8 +458,8 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       const pool = poolOf(mPub), pb = await acct(conn, pool);
       if (!pb) throw new Error(`${s}: the InsuranceModule pool ${pool.toBase58()} was not created with the market`);
       const pl = parseInsPool(pb);
-      if (!pl.market.equals(mPub) || !pl.dex.equals(DEX) || !pl.percolatorProgram.equals(P) || pl.cooldownSlots !== INS_COOLDOWN) throw new Error(`${s}: pool ${pool.toBase58()} is not bound to this market / cooldown ${INS_COOLDOWN}`);
-      e.insPool = pool.toBase58(); e.insCooldownSlots = INS_COOLDOWN.toString(); save();
+      if (!pl.market.equals(mPub) || !pl.dex.equals(DEX) || !pl.percolatorProgram.equals(P) || pl.cooldownSlots !== INS_COOLDOWN || pl.withdrawDelaySlots !== INS_DELAY) throw new Error(`${s}: pool ${pool.toBase58()} is not bound to this market / cooldown ${INS_COOLDOWN} / withdraw delay ${INS_DELAY}`);
+      e.insPool = pool.toBase58(); e.insCooldownSlots = INS_COOLDOWN.toString(); e.insWithdrawDelaySlots = INS_DELAY.toString(); save();
     }
     if (!e.insuranceDepositedAt) {
       const VA = { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] };
@@ -460,8 +470,10 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
         e.insReceipt = rc.publicKey.toBase58(); save();   // recorded before it is sent (a receipt key is only needed once, to create the account)
         await send(`${s}.insurance`, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rc.publicKey, lamports: await rent(MODULE_INS_RECEIPT_SIZE), space: MODULE_INS_RECEIPT_SIZE, programId: INSM }),
           insDeposit(INSM, VA, { market: mPub, receipt: rc.publicKey, owner: O, percolatorProgram: P, sourceToken: fTok, amount: PRIZE,
-            // a fresh receipt must sign its first deposit (rc signs this transaction for the createAccount anyway)
-            poolCooldownSlots: INS_COOLDOWN, receiptSigner: true }), ...bufIx], [rc]);
+            // a fresh receipt must sign its first deposit (rc signs this transaction for the createAccount anyway);
+            // minShares: the pool is empty (created with the market), so exactly PRIZE - the dead shares are minted — a
+            // deposit somebody slipped in before ours would change that and fails this one (510) instead of diluting it
+            poolCooldownSlots: INS_COOLDOWN, poolWithdrawDelaySlots: INS_DELAY, minShares: PRIZE - DEAD_INS_SHARES, receiptSigner: true }), ...bufIx], [rc]);
       } else   // core op 8: no receipt, no shares — it belongs to whoever holds insuranceAuth
         await send(`${s}.insurance`, [depositInsurance(P, VA, { market: mPub, depositor: O, sourceToken: fTok, amount: PRIZE }), ...bufIx]);
       e.insuranceDepositedAt = new Date().toISOString(); e.insuranceDeposited = PRIZE.toString(); e.bufferDeposited = BUFFER.toString(); save();
@@ -487,8 +499,8 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       targetEscrow: mani.markets.BTC.targetEscrow, burnSink: mani.markets.BTC.burnSink, fundingCfg: FUND_CAP > 0 ? { maxFund8hBps: FUND_CAP, packed: FUNDING_CFG.toString(), adapterFundingBpsPerStep: Number(FUND_STEP) } : null,
       feeModel: { tradeFeeTo: "rewardAccrued (100%, per market)", insuranceShare: 0, note: "v2 (1ec11db): no rewardBps, no DEX surplus bucket, V = C + I + R + F" },
       fronting: { maxFrontBps: Number(MAX_FRONT_BPS), note: "bounded insurance fronting; insFronted is zeroed only at resolve" },
-      insurance: { authMode: INS_AUTH_MODE, ...(INS_AUTH_MODE === "module" ? { cooldownSlots: INS_COOLDOWN.toString() } : {}),
-        note: INS_AUTH_MODE === "module" ? "1ec11db: Market.insuranceAuth = the InsuranceModule pool PDA; insurance is LP shares (module receipts); Withdraw pays cash only floor(shares * I / totalShares), also while insFronted > 0"
+      insurance: { authMode: INS_AUTH_MODE, ...(INS_AUTH_MODE === "module" ? { cooldownSlots: INS_COOLDOWN.toString(), withdrawDelaySlots: INS_DELAY.toString() } : {}),
+        note: INS_AUTH_MODE === "module" ? `Market.insuranceAuth = the InsuranceModule pool PDA (160 B, 1bcb95f); insurance is LP shares (104 B module receipts); Withdraw pays cash only floor(shares * I / totalShares), also while insFronted > 0${INS_DELAY > 0n ? `, and only under a RequestWithdraw that is ${INS_DELAY} slots old (a matured request never expires)` : ""}`
           : "1ec11db: core op 9 WithdrawInsurance is signed by Market.insuranceAuth, amount <= I_m, no gate (also while insFronted > 0); no receipts" } });
     save();
   }
@@ -608,7 +620,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   if (!EXEC) for (const s of SYMS) {
     need.usdc += PRIZE + BUFFER;
     say(`  PLAN ${s} buffer: ${BUFFER > 0n ? `DepositBuffer $${U(BUFFER)} (op 24, 9 B data, 7 accounts) in the insurance transaction` : "NO buffer (BUFFER_USD=0): the first bankruptcy on this market, of any size, winds it down"}; bufferAuth ${BUF_AUTH_MODE === "wallet" ? `${O.toBase58()} (the funder: can withdraw it at any time, op 25)` : "ZERO (donate-only: it leaves only as bad-debt payments; swept to the reward pot at resolve)"}. A bankruptcy with bad debt >= the buffer ends the market (WINDDOWN in the liquidation itself)`);
-    say(`  PLAN ${s} insurance: ${INS_AUTH_MODE === "module" ? `InsuranceModule Deposit $${U(PRIZE)} into the market's pool (a module receipt of the funder: ${PRIZE - DEAD_INS_SHARES} shares, ${DEAD_INS_SHARES} dead shares locked for good; Withdraw = cash only, after the ${INS_COOLDOWN}-slot cooldown; anybody may deposit next to it` : `core DepositInsurance $${U(PRIZE)} (no receipt account; withdrawable only by insuranceAuth [${INS_AUTH_MODE}], at any time, up to I_m`}; earns NO trade fees; FRONTABLE up to maxFrontBps ${MAX_FRONT_BPS} — lost when a fronted winner's loser goes bankrupt before repaying and the market resolves)`);
+    say(`  PLAN ${s} insurance: ${INS_AUTH_MODE === "module" ? `InsuranceModule Deposit $${U(PRIZE)} into the market's pool (a module receipt of the funder: ${PRIZE - DEAD_INS_SHARES} shares, ${DEAD_INS_SHARES} dead shares locked for good; Withdraw = cash only, after the ${INS_COOLDOWN}-slot cooldown${INS_DELAY > 0n ? ` and ${INS_DELAY} slots after a RequestWithdraw` : ""}; anybody may deposit next to it` : `core DepositInsurance $${U(PRIZE)} (no receipt account; withdrawable only by insuranceAuth [${INS_AUTH_MODE}], at any time, up to I_m`}; earns NO trade fees; FRONTABLE up to maxFrontBps ${MAX_FRONT_BPS} — lost when a fronted winner's loser goes bankrupt before repaying and the market resolves)`);
   }
   if (EXEC) { Object.assign(mani.prizes, { insurance: mani.markets.BTC.market, ethInsurance: mani.markets.ETH.market }); mani.topup = { perTarget: U(PRIZE), targets: 10, totalUsd: U(PRIZE * 8n + 2n * BUFFER) }; save(); }
 
@@ -639,7 +651,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     say(`  SOL: program rent ${sol(need.solRentPrograms)} (kept while deployed) + transient deploy buffers up to ${sol(need.solRentPrograms)} (refunded) + account rent ${sol(need.solRent)} + fees ~${sol(fees)}`);
     say(`       => needs ~${sol(2 * need.solRentPrograms + need.solRent + fees)} SOL available, ~${sol(need.solRentPrograms + need.solRent + fees)} SOL spent/locked; funder holds ${sol(bal)} SOL`);
     say(`  USDC (insuranceAuth mode ${INS_AUTH_MODE}): 8 targets x $${U(PRIZE)} (cross portfolio $${U(CROSS_EQ)} + AMM LP $${U(LP_EQ)} = 6, insurance 2) = $${U(8n * PRIZE)} + ${LIQ_SIDES.length} liquidator takeover portfolio(s) x $${U(LIQ)} = $${U(BigInt(LIQ_SIDES.length) * LIQ)} + 2 market buffers x $${U(BUFFER)} = $${U(2n * BUFFER)} => $${U(need.usdc)}; funder holds $${U(usdcBal)}${usdcBal < need.usdc ? ` (SHORT by $${U(need.usdc - usdcBal)}: the round-4 prizes are still on the old DEX — fund from the wallet first or move prize by prize)` : ""}`);
-    say(`  INSURANCE: mode ${INS_AUTH_MODE}. ${INS_AUTH_MODE === "wallet" ? `Market.insuranceAuth = the funder ${O.toBase58()}: that key can withdraw both insurance prizes at any time (core op 9, no gate); nobody else can.` : INS_AUTH_MODE === "none" ? "insuranceAuth zero: the insurance prizes can never be withdrawn by anybody (donations)." : `Market.insuranceAuth = the InsuranceModule pool PDA of each market (created in the market's own transaction, cooldown ${INS_COOLDOWN} slots, immutable). The prizes are LP shares on receipts owned by the funder ${O.toBase58()}: the funder can withdraw them (cash only) after the cooldown; no key can withdraw OTHER LPs' shares. insuranceAuth is frozen at CreateMarket.`}`);
+    say(`  INSURANCE: mode ${INS_AUTH_MODE}. ${INS_AUTH_MODE === "wallet" ? `Market.insuranceAuth = the funder ${O.toBase58()}: that key can withdraw both insurance prizes at any time (core op 9, no gate); nobody else can.` : INS_AUTH_MODE === "none" ? "insuranceAuth zero: the insurance prizes can never be withdrawn by anybody (donations)." : `Market.insuranceAuth = the InsuranceModule pool PDA of each market (created in the market's own transaction, cooldown ${INS_COOLDOWN} slots, withdraw delay ${INS_DELAY} slots, immutable). The prizes are LP shares on receipts owned by the funder ${O.toBase58()}: the funder can withdraw them (cash only) after the cooldown${INS_DELAY > 0n ? ` and ${INS_DELAY} slots after a RequestWithdraw (queued, not burned, until then)` : ""}; no key can withdraw OTHER LPs' shares. insuranceAuth is frozen at CreateMarket.`}`);
     say(`  BUFFER: $${U(BUFFER)} per market, bufferAuth ${BUF_AUTH_MODE}. ${BUFFER === 0n ? "No buffer: ONE bankruptcy of any size ends that market." : `A bankruptcy whose bad debt is below $${U(BUFFER)} is paid by the buffer and the market lives on; bad debt >= the buffer (also exactly equal) ends the market.`} The buffer is paid out to the winners of the bankrupt position — whoever can make a position go bankrupt against an own counter-position collects up to the buffer.`);
     say(`  keepers after the deploy (all take LEAN_MANIFEST=<the manifest written here>): Pyth keepers (scripts/lean-r5-keepers-start.sh), liquidator (scripts/lean-r5-liquidator-start.sh), oi monitor (scripts/_lean-oi-monitor.ts)`);
     say(`\nV2-DEPLOY DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
@@ -658,9 +670,9 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       `${s} buffer $${U(m.buffer ?? 0n)} (bufferAuth ${m.bufferAuth?.toBase58() ?? "zero"} [${BUF_AUTH_MODE}]; counters cumFronted / cumRepaid / cumBadDebtPaid 0)`);
     if (INS_AUTH_MODE === "module") {
       const pool = poolOf(new PublicKey(e.market)), pa = await conn.getAccountInfo(pool, "confirmed"), pl = parseInsPool(Buffer.from(pa!.data)), rc = parseModuleInsReceipt((await acct(conn, new PublicKey(e.insReceipt)))!);
-      ck.ok(pa!.owner.equals(INSM) && pa!.data.length === INS_POOL_SIZE && m.insuranceAuth?.equals(pool) === true && pl.market.toBase58() === e.market && pl.dex.equals(DEX) && pl.percolatorProgram.equals(P) && pl.quoteMint.equals(mint) && pl.cooldownSlots === INS_COOLDOWN
-        && rc.pool.equals(pool) && rc.owner.equals(O) && rc.shares + DEAD_INS_SHARES <= pl.totalShares,
-        `${s} InsuranceModule pool ${pool.toBase58()}: ${INS_POOL_SIZE} B owned by the module (${pa!.lamports} lamports), == Market.insuranceAuth, bound to the market / dex / program / mint, cooldown ${pl.cooldownSlots} slots; totalShares ${pl.totalShares}, our receipt ${e.insReceipt} holds ${rc.shares} (dead shares ${DEAD_INS_SHARES})`);
+      ck.ok(pa!.owner.equals(INSM) && pa!.data.length === INS_POOL_SIZE && m.insuranceAuth?.equals(pool) === true && pl.market.toBase58() === e.market && pl.dex.equals(DEX) && pl.percolatorProgram.equals(P) && pl.quoteMint.equals(mint) && pl.cooldownSlots === INS_COOLDOWN && pl.withdrawDelaySlots === INS_DELAY
+        && rc.pool.equals(pool) && rc.pendingWithdrawShares === 0n && rc.owner.equals(O) && rc.shares + DEAD_INS_SHARES <= pl.totalShares,
+        `${s} InsuranceModule pool ${pool.toBase58()}: ${INS_POOL_SIZE} B owned by the module (${pa!.lamports} lamports), == Market.insuranceAuth, bound to the market / dex / program / mint, cooldown ${pl.cooldownSlots} slots, withdraw delay ${pl.withdrawDelaySlots} slots; totalShares ${pl.totalShares}, our ${MODULE_INS_RECEIPT_SIZE} B receipt ${e.insReceipt} holds ${rc.shares}, nothing queued (dead shares ${DEAD_INS_SHARES})`);
     }
   }
   const ctx = parseOracleAmmCtx((await acct(conn, new PublicKey(mani.ammVault.ctx)))!);

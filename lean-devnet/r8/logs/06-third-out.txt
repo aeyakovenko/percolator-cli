@@ -1,0 +1,2 @@
+third party 5dqviAeg7eWt3nN6ijHMTtbB2gHYWGvL74ZVRrjEHuiZ: withdrew its 5000000 shares and closed its receipt EGen1qsaVS4Ep9vDfYjZQDEYLVPFt4ogrmcQoYm3jsEq (222mqLB74oympbdeP44S3RPfWuYTmzCKBPacJaJGsSh7MfoXPDqLNTMv1iShsKShfwwWFTSJU32wkwdw7CS2cVF9); it holds $20.000000
+conservation: @slot 531279715 V=$7024.200000 SPL=$7024.200000 C=$4247.496893 I=$1386.840000 R=$0.311419 Rew=$2.711688 B=$1386.840000

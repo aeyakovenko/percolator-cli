@@ -11,7 +11,8 @@ import { fileURLToPath } from "url";
 import { PublicKey } from "@solana/web3.js";
 import {
   createMarket, marketParamsProblem, packFundingCap, fundingCfgProblem, liquidate, setPortfolioMatcher, tradeWithMatcher, oracleAmmInit, oracleAmmQuoteIx, adapterInit, rewardInit, rewardSettleEpoch,
-  depositBuffer, withdrawInsurance, insInitPool, insDeposit, deriveInsPool, INS_MAX_COOLDOWN_SLOTS, initDex, clearDeadLeg, IX, TRADE_MODE, type MarketParams, type OracleAmmMarketSpec,
+  depositBuffer, withdrawInsurance, insInitPool, insDeposit, insWithdraw, insRequestWithdraw, insCancelWithdraw, insQueuedWithdrawProblem, parseInsPool, parseModuleInsReceipt, deriveInsPool, INS_MAX_COOLDOWN_SLOTS, INS_MAX_WITHDRAW_DELAY_SLOTS,
+  INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT, LEAN_ERRORS, initDex, clearDeadLeg, IX, TRADE_MODE, type MarketParams, type OracleAmmMarketSpec,
   effQtyCeil, legCloseCapExact, adlDustMargin, marginWithAdlFloor, netOraclePay, projectOracleK, deriveAdl, K_ZERO, K_SCALE, ADL_ONE,
   decodeSolLog64, EVT_SETTLE_EPOCH, checkDexInvariants, parseDex, parseMarket, parsePortfolio, DEX_SIZE, MARKET_SIZE, PORTFOLIO_SIZE, wrapSub64,
 } from "../../src/lean/index.js";
@@ -86,6 +87,39 @@ test("InitOracleAmm / InitAdapter / InitReward / InsuranceModule: the frozen-at-
   assert.throws(() => insInitPool(K(35), { payer: K(4), market: K(5), dex: K(1), quoteMint: K(2), percolatorProgram: P, cooldownSlots: INS_MAX_COOLDOWN_SLOTS + 1n }), RangeError);
   const dep = insDeposit(K(35), V, { market: K(5), receipt: K(36), owner: K(11), percolatorProgram: P, poolCooldownSlots: 160n, sourceToken: K(12), amount: 5n, receiptSigner: true });
   assert.ok(dep.keys[0].pubkey.equals(deriveInsPool(K(35), K(5), 160n)[0]) && dep.keys[1].isSigner && dep.keys[2].isSigner);
+});
+
+test("InsuranceModule at 1bcb95f: the withdraw delay in the address, minShares, the queue, 160 B / 104 B accounts only", () => {
+  const M = K(35), mk = K(5), a = { market: mk, receipt: K(36), owner: K(11), percolatorProgram: P, poolCooldownSlots: 0n };
+  // delay 0 keeps the 4-seed address of the older builds; a delay is a fifth seed
+  const p0 = deriveInsPool(M, mk, 0n)[0], pd = deriveInsPool(M, mk, 0n, 1500n)[0];
+  assert.ok(p0.equals(deriveInsPool(M, mk, 0n, 0n)[0]) && !p0.equals(pd) && !pd.equals(deriveInsPool(M, mk, 0n, 1501n)[0]) && !pd.equals(deriveInsPool(M, mk, 1500n)[0]));
+  const init = { payer: K(4), market: mk, dex: K(1), quoteMint: K(2), percolatorProgram: P, cooldownSlots: 0n };
+  assert.equal(insInitPool(M, init).data.length, 18);
+  const i26 = insInitPool(M, { ...init, withdrawDelaySlots: 1500n });
+  assert.ok(i26.data.length === 26 && i26.data.readBigUInt64LE(18) === 1500n && i26.keys[0].pubkey.equals(pd));
+  assert.throws(() => insInitPool(M, { ...init, withdrawDelaySlots: INS_MAX_WITHDRAW_DELAY_SLOTS + 1n }), RangeError);
+  // Deposit: 9 B, or 17 B with minShares; every pool-naming instruction follows the delay
+  const d9 = insDeposit(M, V, { ...a, sourceToken: K(12), amount: 5n }), d17 = insDeposit(M, V, { ...a, poolWithdrawDelaySlots: 1500n, sourceToken: K(12), amount: 5n, minShares: 4n, receiptSigner: true });
+  assert.ok(d9.data.length === 9 && d9.keys[0].pubkey.equals(p0) && d17.data.length === 17 && d17.data.readBigUInt64LE(9) === 4n && d17.keys[0].pubkey.equals(pd));
+  assert.ok(insWithdraw(M, V, { ...a, poolWithdrawDelaySlots: 1500n, destToken: K(12), burnShares: 5n }).keys[0].pubkey.equals(pd));
+  const rq = insRequestWithdraw(M, { ...a, poolWithdrawDelaySlots: 1500n, shares: 7n });
+  assert.deepEqual([rq.data.length, rq.data[0], rq.data.readBigUInt64LE(1), rq.keys.length], [9, 4, 7n, 3]);
+  assert.ok(rq.keys[0].pubkey.equals(pd) && !rq.keys[0].isWritable && rq.keys[1].isWritable && rq.keys[2].isSigner);
+  assert.throws(() => insRequestWithdraw(M, { ...a, shares: 0n }), RangeError);
+  const cn = insCancelWithdraw(M, { receipt: K(36), owner: K(11) });
+  assert.deepEqual([Buffer.from(cn.data).toString("hex"), cn.keys.length, cn.keys[1].isSigner], ["05", 2, true]);
+  // the queue check of Withdraw
+  const q = (pending: bigint, unlock: bigint, burn: bigint, slot: bigint, delay = 1500n) => insQueuedWithdrawProblem({ withdrawDelaySlots: delay }, { pendingWithdrawShares: pending, withdrawUnlockSlot: unlock }, burn, slot)?.code ?? null;
+  assert.deepEqual([q(0n, 0n, 1n, 9n), q(5n, 100n, 6n, 200n), q(5n, 100n, 5n, 99n), q(5n, 100n, 5n, 100n), q(0n, 0n, 1n, 9n, 0n)], [511, 512, 513, null, null]);
+  assert.equal(LEAN_ERRORS[513], "ins.withdrawTimerActive");
+  // accounts: 160 B pools / 104 B receipts; the 152 B / 88 B accounts of the module before 1bcb95f are refused
+  const pool = Buffer.alloc(INS_POOL_SIZE); pool.writeUInt32LE(MAGIC_INS_POOL, 0); pool.writeBigUInt64LE(1500n, 152);
+  const rc = Buffer.alloc(MODULE_INS_RECEIPT_SIZE); rc.writeUInt32LE(MAGIC_INS_RECEIPT, 0); rc.writeBigUInt64LE(9n, 8); rc.writeBigUInt64LE(4n, 88); rc.writeBigUInt64LE(77n, 96);
+  assert.equal(parseInsPool(pool).withdrawDelaySlots, 1500n);
+  assert.deepEqual([parseModuleInsReceipt(rc).shares, parseModuleInsReceipt(rc).pendingWithdrawShares, parseModuleInsReceipt(rc).withdrawUnlockSlot], [9n, 4n, 77n]);
+  assert.throws(() => parseInsPool(pool.subarray(0, 152)), /bad size/);
+  assert.throws(() => parseModuleInsReceipt(rc.subarray(0, 88)), /bad size/);
 });
 
 test("core arithmetic on an ADL-reduced side: ceil quantity, dust margin, remainder gate, one net oracle payment", () => {

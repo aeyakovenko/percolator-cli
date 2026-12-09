@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the liquidator (scripts/_lean-liquidator.ts) of the live deployment (lean-mainnet-v4.json: round 7). Called by
+# Start the liquidator (scripts/_lean-liquidator.ts) of the live deployment (scripts/lean-live-manifest.sh: lean-mainnet-v5.json, round 8). Called by
 # cron every 5 minutes. (The file, log and settings names keep their "r5" from the round the keeper was introduced in.)
 #
 #   scripts/lean-r5-liquidator-start.sh            start --live in the background
@@ -14,7 +14,7 @@
 # set there or in the environment wins over the defaults below.
 #
 # DEFAULTS:
-#   LEAN_MANIFEST=lean-mainnet-v4.json   its liquidator.portfolios.shared is the ONE takeover portfolio for both sides
+#   LEAN_MANIFEST=<the live manifest>    its liquidator.portfolios.shared is the ONE takeover portfolio for both sides
 #                                        of both markets (a manifest named explicitly is served as it is)
 #   WINDDOWN_CLOSE=on                    a market in WINDDOWN is closed out at once (no exit window): op 13 per open
 #                                        leg, ResolveMarket, then ClaimResolved for every pending gain — the ONLY way
@@ -40,7 +40,7 @@ set -u
 cd "$(dirname "$0")/.."
 ENV_FILE="${LEAN_R5_LIQUIDATOR_ENV:-$HOME/.lean-r5-liquidator.env}"
 if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
-export LEAN_MANIFEST="${LEAN_MANIFEST:-lean-mainnet-v4.json}"
+export LEAN_MANIFEST="${LEAN_MANIFEST:-$(scripts/lean-live-manifest.sh)}"
 case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;; esac
 export WINDDOWN_CLOSE="${WINDDOWN_CLOSE:-on}" POLL_MS="${POLL_MS:-2000}" BUFFER_MIN_USD="${BUFFER_MIN_USD:-100}" BUDGET_SOL_PER_DAY="${BUDGET_SOL_PER_DAY:-0.2}"
 export TAKEOVER_SLICE="${TAKEOVER_SLICE:-on}" UNLOAD="${UNLOAD:-on}" TAKEOVER_WHEN_STUCK="${TAKEOVER_WHEN_STUCK:-stop}"

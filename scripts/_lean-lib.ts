@@ -12,6 +12,14 @@ import {
 } from "../src/lean/index.js";
 
 export const HOME = process.env.HOME!;
+/** The manifest of the LIVE mainnet round, for every script's default: lean-mainnet-v5.json (round 8) once the round-8
+ *  migration has completed it (`round8CompleteAt`), lean-mainnet-v4.json (round 7) until then. The fallback (and v4)
+ *  can be deleted once round 8 is live. scripts/lean-live-manifest.sh is the same rule for the shell start scripts. */
+export function liveManifestPath(repo: string): string {
+  const v5 = `${repo}/lean-mainnet-v5.json`;
+  try { if (JSON.parse(fs.readFileSync(v5, "utf8")).round8CompleteAt) return v5; } catch { /* not there yet */ }
+  return `${repo}/lean-mainnet-v4.json`;
+}
 export const mask = maskSecrets;
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const loadKp = (p: string) => Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(p, "utf8"))));

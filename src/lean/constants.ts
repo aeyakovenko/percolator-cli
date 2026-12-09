@@ -1,11 +1,11 @@
 /**
  * percolator-lean constants, account layouts, opcodes and error codes of the ONE ABI this client speaks: the live
- * mainnet deployment (round 7, lean-mainnet-v4.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
+ * mainnet deployment (round 8, lean-mainnet-v5.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
  * revisions are in git history only.
  */
 import { PublicKey } from "@solana/web3.js";
 
-// ---------- deployed programs (mainnet-beta, round 7; ids, hashes and accounts: lean-mainnet-v4.json) ----------
+// ---------- deployed programs (mainnet-beta, round 8; ids, hashes and accounts: lean-mainnet-v5.json) ----------
 export const LEAN_MAINNET = {
   percolator: new PublicKey("HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn"),
   oracleAdapter: new PublicKey("DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU"),
@@ -188,6 +188,11 @@ export const LEAN_ERRORS: Record<number, string> = {
   404: "reward.sinkMismatch", 405: "reward.epochActive", 406: "reward.badBurnMode", 407: "reward.recipientBad",
   408: "reward.belowMinBatch", 409: "reward.epochClosed", 410: "reward.epochNotEnded", 411: "reward.epochMismatch",
   413: "reward.vaultMismatch",
+  // insurance module (insurance-module.ts INS_MODULE_ERRORS)
+  500: "ins.progMismatch", 501: "ins.dexMismatch", 502: "ins.mktMismatch", 503: "ins.mintMismatch", 504: "ins.poolMismatch",
+  505: "ins.cooldownActive", 506: "ins.authMismatch", 507: "ins.pdaMismatch", 508: "ins.poolWipedOut", 509: "ins.sharesNonzero",
+  510: "ins.minSharesNotMet", 511: "ins.withdrawNotRequested", 512: "ins.withdrawExceedsRequest", 513: "ins.withdrawTimerActive",
+  514: "ins.withdrawAlreadyPending",
 };
 
 /** Map a custom program error number to its name ("custom:<n>" if unknown). */

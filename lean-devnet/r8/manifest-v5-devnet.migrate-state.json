@@ -1,0 +1,36 @@
+{
+  "steps": {
+    "closed": {
+      "at": "2026-12-09T18:53:59.016Z",
+      "route": "bilateral"
+    },
+    "withdrawn": {
+      "at": "2026-12-09T18:54:13.736Z"
+    },
+    "upgraded": {
+      "at": "2026-12-09T18:54:21.480Z",
+      "sig": "CK4mKntpSmnvHFALMTrJzypWmy3jbZxPzD931pbw353JzcqpoVvHxMb3qRtddmic22AgGDF3gf6Prhf8cBoZmBz",
+      "from": "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667",
+      "to": "0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3",
+      "buffer": "DUgv8e3xd7wCn27Rmo5vX2GXe5EJnzchYT7mzYm6HmsU"
+    }
+  },
+  "signatures": {
+    "close.userCross.BTC.64752": "3XcauSSUQCbcLMRfPAk1cUfVAJesrLRT4t5Agx5XRwPV69pZsaKYt5Ud3ymKLqXYL8rxRJtzHswBoLLftK4LgdNE",
+    "close.userCross.ETH.2180663": "3E5mAwgtr9yPTYp1NTwdSjWnjHhb5sDbJWMtpmK3JubL5mQXfi2tYZm9hWuhdiFTkBeFMXKSUEF9RHKeyrYe3ETJ",
+    "close.canary.BTC.1901": "5m352mzb7q4Pm42WJKGNeZjXcbxMj6GGGrR3a43wLqWY8ioKaf3zY5P965co7BYFUzmUbrbb2trqDwcDR4Wn4Vkx",
+    "close.canary.ETH.64059": "5WtirvnDetZwV69j8moopfhRSdcqby6y6z3RfLDGx2mPnxdsWhPtW2JhQjUwufjwFSLvP9S6NKPZh3i7dxYWnPzA",
+    "withdraw-insurance.6Ficus5r": "2YgDiLbY5oAVHfTaspBvmZioAhTLp3CUWyXB8V5B54s7KbEUpHNLZ397aNzNWubS6qfwuCZu5VfNCyugrGmCnKuy",
+    "withdraw-insurance.J9Btmmpd": "4qn8n4HC6PXYDXu5jTV4U6CHmPojUdM4oMLC9jcDmkfYLQQJyEeBtMdyrJw1UkHDA5jXxssjUxnvTEexAyyzBAPk",
+    "close-receipts.0": "UYF6CmspvK5BXyjezcKFNw1bGaajg1CSmFQi5Y3bmtyTo1XnhVxBNUCKLpHDacTze69m5U3ctkcmzCj3MqD9jhA",
+    "BTC.withdraw-buffer": "9txV7UrvVj6vgMAxRRKmvGjkjMbpUZe5wtKZhoGz8nsyE6pxXtBYeLLMPQDUMoBTXd7UV16Qxa3M3e81pue9UBZ",
+    "ETH.withdraw-buffer": "5bb4RLNnRp4C67qVNhs3oqnXpvX1LUXgMLxnDRacYKdcYuncEFYFDAhUphwG5HiqXeZSfRfuP66FiVEHardkFDUW",
+    "withdraw.userCross": "3Qx9YsHc9SzBN5FoPFM8twg7JHHH464Draz3w4bumDdLGviRio5FC2LffQie8G9ZkkV9uiKidoNjdmHmQDQLXJSz",
+    "withdraw.ammLp": "58nPuBfdPjaaFDihcbk282sYnqsMNSTpMnkYPB4owMq8fUeVJ1ARt36tfYTECP1kGQHtUrPUNk8pztZszCtkvbU8",
+    "withdraw.canary": "2vQJEWmsvS7a2ogGinzpa77nHLFKFyc7hAWUBEt196WHRxeyboKGr9Y2APEGYNxZNWz65TFJPxAA53Nd6nBYrbMa",
+    "upgrade.insurance_module": "CK4mKntpSmnvHFALMTrJzypWmy3jbZxPzD931pbw353JzcqpoVvHxMb3qRtddmic22AgGDF3gf6Prhf8cBoZmBz"
+  },
+  "smoke": {},
+  "funderUsdc0": "63117800000",
+  "startedAt": "2026-12-09T18:53:36.522Z"
+}

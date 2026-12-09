@@ -13,8 +13,9 @@
  *  - the OracleAmm ctx (pause, every frozen parameter), each market's reward pot (Market.rewardAccrued +
  *    cfg.rolloverQuote; a [CHANGE] on a new epoch) and OUR insurance LP shares per pool. LEAN_MONITOR_EXTRAS=0 turns
  *    these three off.
- *  Env: LEAN_MANIFEST (default lean-mainnet-v4.json next to this checkout), LEAN_RPC_URL (default mainnet Helius, key
+ *  Env: LEAN_MANIFEST (default: the live round's manifest of this checkout, _lean-lib.ts liveManifestPath), LEAN_RPC_URL (default mainnet Helius, key
  *  from ~/.helius, never printed), LEAN_POLL_MS (30000). `--once` prints one snapshot line and exits. */
+import { liveManifestPath } from "./_lean-lib.js";
 import { errText } from "../src/lean/mask.js";
 import { Connection, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
@@ -26,7 +27,7 @@ import { decodeBountySnapshot, type BountyMarketSpec, type BountyPortfolioSpec, 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rpc = process.env.LEAN_RPC_URL ?? `https://mainnet.helius-rpc.com/?api-key=${fs.readFileSync(`${process.env.HOME}/.helius`, "utf8").trim()}`;
 const conn = new Connection(rpc, "confirmed");
-const MANI = JSON.parse(fs.readFileSync(process.env.LEAN_MANIFEST ?? `${REPO}/lean-mainnet-v4.json`, "utf8"));
+const MANI = JSON.parse(fs.readFileSync(process.env.LEAN_MANIFEST ?? liveManifestPath(REPO), "utf8"));
 manifestAbi(MANI);   // throws on a manifest of another ABI (the round-3 monitor runs from its own old-ABI checkout)
 if (MANI.prizes?.layout !== "cross-amm" || !MANI.prizes.userCross || !MANI.prizes.ammLp) throw new Error("manifest prizes.layout is not \"cross-amm\" (userCross + ammLp)");
 const PROGRAM = new PublicKey(MANI.percolator);
@@ -66,7 +67,7 @@ if (EXTRAS_ON && MANI.insuranceModule) {
   const pools = symbols.map((s, i) => ({ s, e: MANI.markets[s], market: M_KEYS[i] })).filter((x) => x.e?.insPool && x.e?.insReceipt);
   if (pools.length) {
     X_SPEC.insPools = pools.map((x) => ({ symbol: x.s, program: new PublicKey(MANI.insuranceModule), pool: new PublicKey(x.e.insPool), market: x.market,
-      ...(x.e.insCooldownSlots !== undefined ? { cooldownSlots: BigInt(x.e.insCooldownSlots) } : {}), ...(MANI.upgradeAuthority ? { owner: new PublicKey(MANI.upgradeAuthority) } : {}) }));
+      ...(x.e.insCooldownSlots !== undefined ? { cooldownSlots: BigInt(x.e.insCooldownSlots) } : {}), ...(x.e.insWithdrawDelaySlots !== undefined ? { withdrawDelaySlots: BigInt(x.e.insWithdrawDelaySlots) } : {}), ...(MANI.upgradeAuthority ? { owner: new PublicKey(MANI.upgradeAuthority) } : {}) }));
     X_KEYS.push(...pools.flatMap((x) => [new PublicKey(x.e.insPool), new PublicKey(x.e.insReceipt)]));
   }
 }

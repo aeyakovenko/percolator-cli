@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the Pyth oracle keepers of the live deployment (lean-mainnet-v4.json: round 7, BTC and ETH):
+# Start the Pyth oracle keepers of the live deployment (scripts/lean-live-manifest.sh: lean-mainnet-v5.json, round 8, BTC and ETH):
 # scripts/_lean-quote-keeper.ts with ORACLE_SOURCE=pyth, one process per market. Called by cron every 5 minutes.
 # (The file, log and settings names keep their "r5" from the round the keepers were introduced in: cron, the
 # settings files and the watchers refer to them.)
@@ -18,7 +18,7 @@
 # DEFAULTS (markets at maxMove 5 bps: the mark moves at most 5 bps per push, 2.5 bps per slot at best; the keeper's own
 # defaults would throttle). FUNDING: no duty — the adapter crank (the only thing these keepers send besides the Pyth
 # post) computes and pays funding itself inside the market's frozen cap (5 bps / 8 h, fundingBpsPerStep 1):
-#   LEAN_MANIFEST=lean-mainnet-v4.json   (a manifest named explicitly, e.g. a devnet mirror, is served as it is)
+#   LEAN_MANIFEST=<the live manifest>    (a manifest named explicitly, e.g. a devnet mirror, is served as it is)
 #   ORACLE_SOURCE=pyth                   the markets are Pyth-fed from birth; the OracleAmm reads the same Pyth account
 #   THRESHOLD_BPS=4                      push on a 4 bps gap between the Pyth price and the mark
 #   MIN_INTERVAL_MS=2000                 small gaps are pushed at most every 2 s (a gap above 8 bps is never delayed)
@@ -38,9 +38,9 @@ set -u
 cd "$(dirname "$0")/.."
 ENV_FILE="${LEAN_R5_KEEPERS_ENV:-$HOME/.lean-r5-keepers.env}"
 if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
-export LEAN_MANIFEST="${LEAN_MANIFEST:-lean-mainnet-v4.json}"
+export LEAN_MANIFEST="${LEAN_MANIFEST:-$(scripts/lean-live-manifest.sh)}"
 case "$LEAN_MANIFEST" in /*) ;; *) export LEAN_MANIFEST="$PWD/$LEAN_MANIFEST" ;; esac
-ROUND_TAG=r$(node -e 'const m=require(process.argv[1]);process.stdout.write(String(Number(m.round)||7))' "$LEAN_MANIFEST" 2>/dev/null || echo 7)
+ROUND_TAG=r$(node -e 'const m=require(process.argv[1]);process.stdout.write(String(Number(m.round)||8))' "$LEAN_MANIFEST" 2>/dev/null || echo 8)
 SEED_TAG="${R6_SEED_TAG:-$ROUND_TAG}"
 export ORACLE_SOURCE="${ORACLE_SOURCE:-pyth}"
 export THRESHOLD_BPS="${THRESHOLD_BPS:-4}" MIN_INTERVAL_MS="${MIN_INTERVAL_MS:-2000}" MAX_PUSHES_PER_HOUR="${MAX_PUSHES_PER_HOUR:-1800}"

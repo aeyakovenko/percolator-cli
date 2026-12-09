@@ -1,6 +1,6 @@
-/** ROUND 7 LIQUIDATION CANARY: a small cross position of OUR OWN that is meant to be liquidated, to prove a real
+/** LIQUIDATION CANARY of the live round: a small cross position of OUR OWN that is meant to be liquidated, to prove a real
  *  mainnet liquidation of a cross-margined portfolio soon. A NEW portfolio owned by the funder holds long BTC + short ETH
- *  against the round-7 OracleAmm at the highest leverage the initial margin allows AFTER the opening spread (IM 500:
+ *  against the round's OracleAmm at the highest leverage the initial margin allows AFTER the opening spread (IM 500:
  *  ~19.8x), so a move of ~2.5 % against both legs (about 5 % on one) puts it below maintenance.
  *
  *  It is NOT a prize and NOT one of "our own portfolios" for the liquidator: it is recorded under the manifest's top
@@ -8,10 +8,10 @@
  *  it as any third party's portfolio — no own-winner refresh — and liquidates it normally. The monitor shows it as a
  *  separate position.
  *
- *    npx tsx scripts/lean-r7-canary.ts                  DRY (default): the MAINNET plan on the live state
- *                                                       (lean-mainnet-v4.json). Reads and simulates only.
- *    CANARY_MANIFEST=<devnet manifest> CANARY_KEY_DIR=<dir> npx tsx scripts/lean-r7-canary.ts --devnet
- *    CONFIRM_MAINNET=yes npx tsx scripts/lean-r7-canary.ts --live                           MAINNET
+ *    npx tsx scripts/lean-canary.ts                  DRY (default): the MAINNET plan on the live state
+ *                                                       (the live manifest). Reads and simulates only.
+ *    CANARY_MANIFEST=<devnet manifest> CANARY_KEY_DIR=<dir> npx tsx scripts/lean-canary.ts --devnet
+ *    CONFIRM_MAINNET=yes npx tsx scripts/lean-canary.ts --live                           MAINNET
  *    --close       take what is left of it home: close its legs against the AMM (mode 1) and withdraw the collateral
  *    --status      print the canary as it is now (read only, any mode)
  *
@@ -41,7 +41,7 @@ import {
   type ClusterName, type VaultAccounts, type Portfolio,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, parseUsd, sleep, errName, customCode } from "./_lean-lib.js";
-import { pythCranker, keypairFile, simulate as simulateOnce } from "./_lean-lib.js";
+import { pythCranker, keypairFile, liveManifestPath, simulate as simulateOnce } from "./_lean-lib.js";
 const simulate: typeof simulateOnce = async (...a) => { let r = await simulateOnce(...a); for (let i = 0; i < 4 && /BlockhashNotFound/.test(r.name); i++) { await sleep(800); r = await simulateOnce(...a); } return r; };
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,7 +54,7 @@ const EXEC = MODE !== "dry" && !STATUS_ONLY;
 const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 if (DEVNET && (!process.env.CANARY_MANIFEST || !process.env.CANARY_KEY_DIR)) throw new Error("--devnet needs CANARY_MANIFEST (a devnet round-7 manifest) and CANARY_KEY_DIR");
-const MANI_PATH = path.resolve(process.env.CANARY_MANIFEST ?? `${REPO}/lean-mainnet-v4.json`);
+const MANI_PATH = path.resolve(process.env.CANARY_MANIFEST ?? liveManifestPath(REPO));
 const KEY_DIR = process.env.CANARY_KEY_DIR ?? `${HOME}/.config/solana/lean-v2`;
 const STATE_PATH = process.env.CANARY_STATE ?? MANI_PATH.replace(/\.json$/, ".canary-state.json");
 const rpcUrl = process.env.SOLANA_RPC_URL ?? `https://${CLUSTER}.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
@@ -81,7 +81,7 @@ const fTok = getAssociatedTokenAddressSync(MINT, O);
 /** long the first, short the second — the same direction as the cross prize */
 const LEGS = [{ sym: "BTC", takerIsLong: true }, { sym: "ETH", takerIsLong: false }] as const;
 const mKey = (s: string) => new PublicKey(mani.markets[s].market);
-const KEY_FILE = `${KEY_DIR}/r7-canary-portfolio.json`;
+const KEY_FILE = `${KEY_DIR}/r${Number(mani.round) || 7}-canary-portfolio.json`;   // one canary (and key file) per round
 /** the portfolio ACCOUNT's key (its owner is the funder): persisted 0600 before the first transaction of an executing run */
 const pflKp = (() => { if (mani.canary?.portfolio && !fs.existsSync(KEY_FILE)) return null; return keypairFile(KEY_FILE, EXEC && !CLOSE).kp; })();
 const CANARY = mani.canary?.portfolio ? new PublicKey(mani.canary.portfolio) : pflKp!.publicKey;
@@ -140,7 +140,7 @@ const targetNotional = (equity: bigint, open: bigint, imBps: bigint, costBps: bi
 const j = (x: any) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
 
 (async () => {
-  say(`R7-CANARY ${STATUS_ONLY ? "STATUS" : MODE.toUpperCase()}${CLOSE ? " (--close)" : ""} on ${CLUSTER}: manifest ${path.relative(REPO, MANI_PATH)}, portfolio ${CANARY.toBase58()}${EXEC ? `, state ${path.relative(REPO, STATE_PATH)}` : ""}`);
+  say(`CANARY ${STATUS_ONLY ? "STATUS" : MODE.toUpperCase()}${CLOSE ? " (--close)" : ""} on ${CLUSTER}: manifest ${path.relative(REPO, MANI_PATH)}, portfolio ${CANARY.toBase58()}${EXEC ? `, state ${path.relative(REPO, STATE_PATH)}` : ""}`);
   await assertCluster(conn, CLUSTER);
   let v = await view();
   if (STATUS_ONLY) { say(`  ${describe(v)}`); process.exit(0); }
@@ -166,7 +166,7 @@ const j = (x: any) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigi
       const fresh = readManifest(MANI_PATH); if (fresh.canary) { fresh.canary.closedAt = new Date().toISOString(); fresh.canary.back = v.p!.capital.toString(); writeManifest(MANI_PATH, fresh); }
       await conserve("closing the canary");
     }
-    say(`\nR7-CANARY ${MODE.toUpperCase()} --close: ${ck.pass} ok, ${ck.fails.length} failed${EXEC ? "" : " — nothing was sent"}`);
+    say(`\nCANARY ${MODE.toUpperCase()} --close: ${ck.pass} ok, ${ck.fails.length} failed${EXEC ? "" : " — nothing was sent"}`);
     process.exit(ck.fails.length ? 1 : 0);
   }
 
@@ -212,7 +212,7 @@ const j = (x: any) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigi
     say(`  1 portfolio ${CANARY.toBase58()} (this address is of an in-memory key: the --live run creates its own and saves it 0600 as ${KEY_FILE}), owner = the funder ${O.toBase58()}, DepositCollateral $${U(USD)}`);
     say(`  2 open long BTC + short ETH against ctx ${CTX.toBase58()} in alternating fills, re-sized from the equity that is left after each pair, to ~$${U(N0)} of notional`);
     say(`  3 ${path.basename(MANI_PATH)}: top-level \`canary\` (not a prize). Then: the monitor shows it once restarted; the production liquidator needs nothing (it scans every portfolio with a leg on the round-7 markets)`);
-    say(`\nR7-CANARY DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
+    say(`\nCANARY DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
     process.exit(ck.fails.length ? 1 : 0);
   }
   if (ck.fails.length) throw new Error(`preflight failed (${ck.fails.length}): nothing was sent`);
@@ -282,7 +282,7 @@ const j = (x: any) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigi
       ck.ok(true, `${path.relative(REPO, MANI_PATH)}: \`canary\` recorded (top level, not under prizes)`);
     } else say(`  ${fresh.canary?.opened ? "already recorded" : "nothing to record (no position)"}`);
     st.steps.manifest ??= { at: new Date().toISOString() }; saveState(); }
-  say(`\n  NEXT: restart the monitor (it shows \`canary=…\` as a separate position); nothing to do for the liquidator. Watch: npx tsx scripts/lean-r7-canary.ts --status. To take it home instead: --close`);
-  say(`\nR7-CANARY ${MODE.toUpperCase()}: ${ck.pass} ok, ${ck.fails.length} failed (state ${STATE_PATH})`);
+  say(`\n  NEXT: restart the monitor (it shows \`canary=…\` as a separate position); nothing to do for the liquidator. Watch: npx tsx scripts/lean-canary.ts --status. To take it home instead: --close`);
+  say(`\nCANARY ${MODE.toUpperCase()}: ${ck.pass} ok, ${ck.fails.length} failed (state ${STATE_PATH})`);
   process.exit(ck.fails.length ? 1 : 0);
-})().catch((e) => { console.error(maskSecrets(`R7-CANARY ERR ${String((e as Error)?.stack ?? e)}`).slice(0, 1600)); process.exit(1); });
+})().catch((e) => { console.error(maskSecrets(`CANARY ERR ${String((e as Error)?.stack ?? e)}`).slice(0, 1600)); process.exit(1); });
