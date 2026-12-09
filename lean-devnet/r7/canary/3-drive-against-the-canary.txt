@@ -1,0 +1,16 @@
+01:55:50.759 PHASE A:-2.62;B:2.62 from BTC +0.00% ETH +0.00% slot 531024901
+01:55:54.682 BTC -0.17% ETH +0.17% slot 531024917 | cross [BTC 69451 pnl $-0.657654, ETH 2307082 pnl $-5.601930] capital $169.239046 + locked $164.537231 | takeover [0, 0] $45.000000 | LP [71490, 2374833] $3818.666514 | buffers $693.310000 / $693.310000 | conservation 60 ok / 0 bad
+01:56:04.281 BTC -0.56% ETH +0.56% slot 531024957 | cross [BTC 69451 pnl $0.000000, ETH 2307082 pnl $-5.623815] capital $142.930870 + locked $164.522438 | takeover [0, 0] $45.000000 | LP [71490, 2374833] $3818.666514 | buffers $693.310000 / $693.310000 | conservation 80 ok / 0 bad
+01:56:13.765 BTC -1.05% ETH +1.07% slot 531024999 | cross [BTC 69451 pnl $-1.630052, ETH 2307082 pnl $-6.648296] capital $112.630687 + locked $164.544042 | takeover [0, 0] $45.000000 | LP [71490, 2374833] $3818.666514 | buffers $693.310000 / $693.310000 | conservation 100 ok / 0 bad
+01:56:23.306 BTC -1.50% ETH +1.52% slot 531025037 | cross [BTC 69451 pnl $0.000000, ETH 2307082 pnl $-6.678274] capital $81.421577 + locked $164.511879 | takeover [0, 0] $45.000000 | LP [71490, 2374833] $3818.666514 | buffers $693.310000 / $693.310000 | conservation 120 ok / 0 bad
+01:56:32.865 BTC -1.87% ETH +1.91% slot 531025077 | cross [BTC 69451 pnl $-1.616576, ETH 2307082 pnl $-6.369026] capital $57.638406 + locked $164.570527 | takeover [0, 0] $45.000000 | LP [71490, 2374833] $3818.666514 | buffers $693.310000 / $693.310000 | conservation 140 ok / 0 bad
+01:56:42.366 BTC -2.33% ETH +2.39% slot 531025116 | cross [BTC 69451 pnl $-1.608994, ETH 2307082 pnl $-7.408154] capital $27.716966 + locked $164.560618 | takeover [0, 0] $45.000000 | LP [71490, 2374833] $3818.666514 | buffers $693.310000 / $693.310000 | conservation 160 ok / 0 bad
+01:56:50.063 PHASE A:-2.62;B:2.62 done at BTC -2.62% ETH +2.62% slot 531025148 after 59 s
+01:56:50.082 PHASE hold:45 from BTC -2.62% ETH +2.62% slot 531025148
+01:56:53.118 BTC -2.62% ETH +2.62% slot 531025160: TAKEOVER portfolio BTC leg 0 -> 2039 (equity $45.000000)
+01:56:56.146 BTC -2.62% ETH +2.62% slot 531025171: TAKEOVER portfolio BTC leg 2039 -> 0 (equity $44.934105)
+01:56:56.147 BTC -2.62% ETH +2.62% slot 531025171: AMM LP BTC leg 71490 -> 69451 (LP equity $3996.363736)
+01:56:56.147 BTC -2.62% ETH +2.62% slot 531025171: ETH insFronted $0.000000 -> $0.232688
+01:56:59.185 BTC -2.62% ETH +2.62% slot 531025184: ETH insFronted $0.232688 -> $0.000000
+01:56:59.187 BTC -2.62% ETH +2.62% slot 531025184 | cross [BTC 69451 pnl $0.000000, ETH 2307082 pnl $0.000000] capital $1.488551 + locked $164.660675 | takeover [0, 0] $44.934105 | LP [69451, 2374833] $3996.363736 | buffers $693.310000 / $693.310000 | conservation 180 ok / 0 bad
+01:57:35.577 PHASE hold:45 done at BTC -2.62% ETH +2.62% slot 531025337 after 46 s

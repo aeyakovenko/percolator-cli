@@ -70,6 +70,7 @@ L.push(`| OracleAmm ctx (ownerless, markets ${m.ammVault.allowedMarketIds.join("
 L.push(`| AMM LP portfolio | \`${m.prizes.ammLp}\` |`);
 L.push(`| Cross portfolio | \`${m.prizes.userCross}\` |`);
 L.push(`| Liquidator takeover portfolio (our keeper's working capital — not a prize, out of scope) | \`${Object.values<string>(m.liquidator.portfolios)[0]}\` — owner \`${m.liquidator.owner}\` |`);
+if (m.canary?.portfolio && !m.canary.closedAt) L.push(`| Liquidation canary (OURS, **not a prize**, not in the totals: a ${usd(m.canary.deposited)} cross position at ${x(m.canary.opened.leverageBps)} that our liquidator treats like anybody's and is meant to be liquidated) | \`${m.canary.portfolio}\` — long ${m.canary.legs.BTC.qty} BTC + short ${m.canary.legs.ETH.qty} ETH; liquidatable after both markets move ${pct(m.canary.opened.liquidatable.bothBps)} against it |`);
 for (const s of oldSyms) L.push(`| Round-6 market ${s} (id ${old[s].marketId}; ${old[s].status}, not a prize) | \`${old[s].market}\` — our legs closed, our insurance receipt and the buffer withdrawn; it holds $0.001 of dead insurance shares and its reward pot |`);
 if (m.previous?.ammCtx) L.push(`| Round-6 OracleAmm ctx and LP (emptied) | ctx \`${m.previous.ammCtx}\`, LP \`${m.previous.ammLp}\` |`);
 if (m.prizes.retired) L.push(`| Round-6 prize portfolios (emptied, not prizes) | ${Object.entries<string>(m.prizes.retired).filter(([k]) => k !== "ammLpRound6").map(([k, v]) => `${k} \`${v}\``).join(", ")} |`);

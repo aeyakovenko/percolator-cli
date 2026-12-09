@@ -63,6 +63,9 @@ const P_SPECS: BountyPortfolioSpec[] = CROSS_LAYOUT ? [{ name: "userCross", mode
   : [{ name: "vaultPfl", mode: "collateral" }, { name: MANI.prizes.userCross ? "userCross" : "userLong", mode: "collateral" }];
 const P_KEYS = CROSS_LAYOUT ? [new PublicKey(MANI.prizes.userCross), new PublicKey(MANI.prizes.ammLp)]
   : R5_PFLS.length === 4 ? R5_PFLS.map((n) => new PublicKey(MANI.prizes[n])) : [VAULT_PFL, new PublicKey(MANI.prizes.userCross ?? MANI.prizes.userLong)];
+// the liquidation canary (scripts/lean-r7-canary.ts; manifest top level, NOT a prize): shown as its own position,
+// after the prizes. A [CHANGE] when a leg of it changes — i.e. when it is liquidated.
+if (MULTI && typeof MANI.canary?.portfolio === "string" && !MANI.canary.closedAt) { P_SPECS.push({ name: "canary", mode: "position" }); P_KEYS.push(new PublicKey(MANI.canary.portfolio)); }
 if (!CROSS_LAYOUT && MULTI && (MANI.prizes.ammLp ?? MANI.ammVault?.lpPortfolio)) { P_SPECS.push({ name: "ammLp", mode: "amm" }); P_KEYS.push(new PublicKey(MANI.prizes.ammLp ?? MANI.ammVault.lpPortfolio)); }
 
 // extras (same single read): OracleAmm ctx + its pinned custom feeds, and the reward cfg of every watched market

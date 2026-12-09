@@ -1,0 +1,113 @@
+{
+ "tag": "C",
+ "legs": {
+  "BTC": {
+   "p0": "47417680461",
+   "feed": "5D7F7Kob3J14tzjrnRtKszo2dQ6LrC3xkG3b5XutKDCb",
+   "market": "6SFrzqXST4TpoTnmYPpKLorQAyzqx2K3Eo6jahZhpZ94",
+   "adapterCfg": "BTR58jbo8tmLhckj7wH4erswpj7byaE56Tio3R3YG3Fc",
+   "funded": true
+  },
+  "ETH": {
+   "p0": "1427440046",
+   "feed": "yJzaJ6oH8FWRqdhgwAucoQ2Kiy7VdwT9h43v6FxbKKE",
+   "market": "CzuBoz96Zz2k7C99ofrUwcJFt94yyS6NHdAG7DouDert",
+   "adapterCfg": "Db4CNeR8euBR8hrga9K7ZvLGoc53w8hnjZ8qfqj7QLR4",
+   "funded": true
+  }
+ },
+ "signatures": {
+  "BTC.feed.create": "4BSVpkF54LCwmfA12RKActh7VnYMpvvxhtoc2q4dUYtXSV9pch1cayMpYtYKgigLZ6piTyv3qWhWLvB4x1g2eAPD",
+  "BTC.market.create": "3tLtkGaw6gvhRKBzHF4CrAipt3JVhJzZioKg2F9PpWyykxiqmsdGxD2Qh6rpgCBQsC3VCgfZPRmLjwwPosg847nv",
+  "BTC.insurance+buffer": "5HzXPcUWeXjLCNzbmiUtVkiBDGWWofVskeVVcJ5ECoegBZLECJkJkwgUR95kye2Jj4ty3nwQwUiyp5USQE4KMink",
+  "ETH.feed.create": "ghSc5qqKpRSCzmTiuLjsVQ1hU6VuNJkArGbStEbEZ76RxaJBrbjZ3jziMnpzqQ8a7qgZv6Mmu8f54Dgx9Z1sLA6",
+  "ETH.market.create": "jdn4hRWxDqbADfSSSXGZ8HVpFfyn2eKRdwetqTjHydgnpuxcTxQY9CfL5QQKE33TiQyTLdb1k3CfTBFc8LgTQrM",
+  "ETH.insurance+buffer": "4h7pxUev2zVhA1JLuMm1Ee5zu7atud4iPkLRWjzPfnEDeYzhxDNCAwLUexSxFzhjQFuZwfiU7oPsJuY4x23AZnYZ",
+  "pfl.ammLp": "fkrEBUTNwfhvNmCVfFS6zcs7fbGRbeBBGEwEUEkuwd1rdtAC4znvJeATMPwpgMCdnZ5WkZw3J8ZrbAxLRuuHM7U",
+  "amm.ctx": "q4tDhTcKjMpyLJJZXiTAvAjmpcs75rat9LFyZo4nkfp2TX6EYwTBF6qoBGmqe4kikF9sF3YS6ivWCMmpSGzSSTC",
+  "pfl.userCross": "3ehDRjc1MSbJ6gMQiFDur3jWzFnWFHgMnCCRNVpLXS5rTg9zb5oEqLdC39ZhktzD8LDSvQwNdyn55Lz4mHUeSNJd",
+  "crank.0.BTC": "3vtNh1LgH85X5CkVWYwAsgnW4nEp7oNeZsz2U7NH8LfuxAzmVCJvBJ9Y9SGqWN2FxzH7dP68s6AV5Jv2Y6dg9Xkf",
+  "BTC.open-cross.0": "roiu5gkysBj2Wwh5dyiLCQR5yZy4vYADoqtcRgsAJNZtV2TQsiQVKxf2aYNeez9N7RCYDWpiVKgB2aRPRZ7BGky",
+  "crank.0.ETH": "3HbwYdwU3Ubp2FhcaPeYtpckuMhxovEWVBKLqrxiW9vXb85PgTMmrPh9YzEJ74bcJ25umDsictXzqFckzA7B6Xyr",
+  "ETH.open-cross.0": "3J8CxC2D5fZa4iUmjqmCEXLLacJN3FqiuqEauWULHjpfJSuNgesg52S8wAffbC6AjuJvmtsMTxHq1ERDAViZ1R3N",
+  "crank.1.BTC": "2yAy7x6ufDf72cawZR6ceFkW3kLgTMse2eLtq1JVRcE5dg5MdZx1GKM61zE4N2UTjgqGZe97Mo4yDCMisedUzXxA",
+  "BTC.open-cross.10913": "5hyC5eNU5y3woQFjvqgU5vFqktLwXVuxg1BgoMVHQ2X225GweFSJ88e6wS2zba46x4GHqFABnpXoboX92MLNZkdk",
+  "crank.1.ETH": "4YHJkuk7Kv5WNMw18Jz8uzk4MUSHgZ4P41QRnm3RXriwgnWVy2NkqFJvZM6BdYtqahmjnH6Sz7AU4PSszv5rfhAd",
+  "ETH.open-cross.362541": "9nBVdDH31YNGg8svAoLn38ppUU57MzDoVMHX2nCbP5wRpRovnGXQ6XShDjn6aNxuziqGJ1bmFmoznbYnVej3o9h",
+  "crank.2.BTC": "29fC2cTNNGtALMbvs7rKALeZsyxhpkgre2XASWARyg3hkYmCQNvx2PcCHy4cMXxX7Cg4uc3ALcdoKfVsn9nBPqac",
+  "BTC.open-cross.21826": "M8z7TnhbkKWKxYgYzwqvQydj4L4kszBmh8EabaDdr2resvzosxktpW8Y6CR1wumEQmt14WPkztAJJhiza1CWJH5",
+  "crank.2.ETH": "5o5cJnJxYBPj1PFEDLTvfvtpoBhfViaVDbX6Q9CmdPbirbx1y6u2Bqh1ECs1oDziCEJSLJeb1bKefwTTUWKMDduP",
+  "ETH.open-cross.725082": "z7w3fTE3JeaTrhWutik3Uc8NirNMayG2JWtZhuvGrpe2Sb61mJRAeAyhX5NjfrN6APUYwvisskNRki27Um5jy5q",
+  "crank.3.BTC": "t28PemoebXkZq5vHxGx3G2v93Vs1PNRoRC29WCphhuV7M2JC6jBkCQQpKyeCFMvTuEv78Q44StjMmGi16ARMpgW",
+  "BTC.open-cross.32739": "4sE9iUGRPJ2E2hsZftRcfvnwhHkWFCeddvjNTMwrSbuGLEAogYoWtxbeXt3Lw99jn4MwEPU1K8fxXi6ntcxvxKqQ",
+  "crank.3.ETH": "45fxPi221kq8GnrZaGcDfE3L8y9HUay1m4JJcMnNAiKupF4hHEgjebrHLBpd6RPafNKjr8tXzXJaECJB1Z9e5HDa",
+  "ETH.open-cross.1087623": "36ghCQP6XuEXESYeVa6CzKRfyVyJcL7cT9xbsjGQnznWBfk9EYta1qnVH5HcqQGG5KCz1fq1RA6HQ6hJzL4gYHZR",
+  "crank.4.BTC": "3HyKcp9agWYjHioNaAFzf4dwdHMqFN4b3Bk4fE6LmFu5b1kUkvPMcxtSGX1aw3UsFNXATtFQAzC6bFWyerk9Bpjv",
+  "BTC.open-cross.43652": "66QB5uVgqAtikmMctUbSwdp2UAGEibHruJiWmBwEnEJhL2ha7yzRanUAc5rV44TxQ8U9AeSEeLx43AfZcgBLZioe",
+  "crank.4.ETH": "3oBYjiWJYHGB6z7ihptfpQSV2qDw5MbLCNMkuDSu4Dzr7DDBTej65WqfPj59Dzz2fx3DPbQinw3Laa6sTA5gM8b2",
+  "ETH.open-cross.1450164": "5654pZMZnZ3g2TuwSA16e8phExevC2ov36vtJq9WHEG8mbvyajpz9CrCsT7YmP3EDhW92Y2WtB2XJPRMbeCm1StG",
+  "crank.5.BTC": "sXhkuj14hBfRLACGzLXC2CVDA7kMySMaLM1mBFAarNfcHwh2g3q8YDftDaujPje7jbDrcVrhBJaSwJ4psc83VVf",
+  "BTC.open-cross.54565": "2vdmLNpcSZAVeRHRSoSq9W7JFYjY2NPpK1RcicPMxSSzLa1jD3JwT4JYbhjhnY2uA4UtimwFaTQjoT8MFH4j5XpE",
+  "crank.5.ETH": "CYBagiYnGXi3mC23qCU3KqxSus3wNak4ZDWru7TsbDm35A9sgXC7GEVesCKK2zUuWrtVYPPBNhWqkSMuUcXThkV",
+  "ETH.open-cross.1812705": "3SCn3wJc38sCuRjQdBQWqKdv8Cg5ERG5c7ogGVe1VLFVCm7tvLDHUQb2s8u5HLRH2NbPCaS1P3Nu26uJhTzCYcR6",
+  "crank.6.BTC": "3p6UkVKNnafCckdUYrsQ4f3bqHF2F72rQSzinAasrYaRv7EDuLLXrFnSHLCgMwYWTmHThHryRtC2VSbXvJ6EzCJA",
+  "BTC.open-cross.65478": "625AxbsAEWDrHdDrmjHCsMo7XEw3AzGSidyxyjJpMXHhBR9RpsPRtGUp4ZdNM9bCsjro6TykgDdVpJcCMtmri1QY",
+  "crank.6.ETH": "4zMZe5bmJFKURaSGBKj1eazpRDpzfi3uJ6myUx3rLc8C4G4CUD4Ki1UqxR8rfSCXYxL76TgzSF3kAyStVVbZisQT",
+  "ETH.open-cross.2175246": "21UFL7rRrskjrJQxyNsgkwSJ2TKCADgr1HEpv2ZARtFXvnZrR26CKjvqd9u5AN35RvfHMiWaf4jm9yfVXfSQJfBs",
+  "pfl.takeover": "5LgGxcnhKbZBh2hQWx8ZmP455rguaErXCNfw7kear5ebpu9TAuB8TCCJ1jZibr5dUbsXNu2wrH8x1jPNnUgEwTix"
+ },
+ "ammLp": "HEbN6mHhsrNavvQVosLJkkVtWxhRnT4xsh8HXhftXN49",
+ "ctx": "FF5P81veXM4gmoER3id9pbhJk7oGrBTaiDn7icQjzYyn",
+ "caps": {
+  "BTC": {
+   "maxInvQty": "76396",
+   "maxFillQty": "10913"
+  },
+  "ETH": {
+   "maxInvQty": "2537790",
+   "maxFillQty": "362541"
+  }
+ },
+ "userCross": "25BCvXauNrjSFie53o6LvQbmtNRhhANvNRoGewt3bnE6",
+ "opened": {
+  "BTC": {
+   "side": "long",
+   "qty": "69451",
+   "notional": "3293205326"
+  },
+  "ETH": {
+   "side": "short",
+   "qty": "2307082",
+   "notional": "3293221237"
+  }
+ },
+ "takeover": "9rB8uFGecLK5p6UXYMLhTcdAeZdQF6PTcRs3V4eXmYqf",
+ "sizing": {
+  "crossCollateral": "346.655000",
+  "crossEquityAfterOpening": "338.713616",
+  "notional": "6586.426563",
+  "leverage": "19.44x",
+  "lpCapital": "3813.205000",
+  "liquidatableBothBps": "265",
+  "bankruptBothBps": "515",
+  "takeover": "45.000000"
+ },
+ "drive": {
+  "iterations": 192,
+  "conservationOk": 192,
+  "conservationBad": 0,
+  "sent": 189,
+  "events": [
+   "BTC +0.00% ETH +0.00% slot 531024245: AMM LP BTC leg 69451 -> 71490 (LP equity $3818.589169)",
+   "BTC +0.00% ETH +0.00% slot 531024257: AMM LP ETH leg 2307082 -> 2374833 (LP equity $3818.666514)",
+   "PHASE hold:150 done at BTC +0.00% ETH +0.00% slot 531024829 after 152 s",
+   "PHASE A:-2.62;B:2.62 done at BTC -2.62% ETH +2.62% slot 531025148 after 59 s",
+   "BTC -2.62% ETH +2.62% slot 531025160: TAKEOVER portfolio BTC leg 0 -> 2039 (equity $45.000000)",
+   "BTC -2.62% ETH +2.62% slot 531025171: TAKEOVER portfolio BTC leg 2039 -> 0 (equity $44.934105)",
+   "BTC -2.62% ETH +2.62% slot 531025171: AMM LP BTC leg 71490 -> 69451 (LP equity $3996.363736)",
+   "BTC -2.62% ETH +2.62% slot 531025171: ETH insFronted $0.000000 -> $0.232688",
+   "BTC -2.62% ETH +2.62% slot 531025184: ETH insFronted $0.232688 -> $0.000000",
+   "PHASE hold:45 done at BTC -2.62% ETH +2.62% slot 531025337 after 46 s"
+  ]
+ }
+}
