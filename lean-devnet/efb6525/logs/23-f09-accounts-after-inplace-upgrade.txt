@@ -1,0 +1,19 @@
+side f09: vault program 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV = efb6525, matcher program BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD = efb6525
+side efb: vault program HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = efb6525, matcher program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = efb6525
+[after-upgrade] slot 531333567; percolator DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd, adapter 6qWagz7YWkxg6w2mL8dTbgBurH84gX8qCaQsfNR4iqJy (efb6525), dex 3JnebEkYZCx8kgWqTocmNxUrQCuqMLz7uGR25RYWJLzw, market 43xcDJZmgsqfzeCVZY3s35RZwHZ7htwhkY1UE2bNP8Lg
+market: id 1, IM 500 / MM 470 bps, the band the core hands the matcher 30 bps, mark 50118310129
+  OK   the f09 side's programs now carry efb6525 / efb6525
+  OK   the accounts f09ce3f wrote still parse: vault 296 B totalShares 100997781, receipt 152 B shares 100996781, ctx 1792 B; ctx slot: lastFeedPrice 50149330355, lastQuoteSlot 531333201, vol u32 1 (= 0.00001 bps as efb6525 reads it), flow 665833, lastAmmInv 0
+  OK   the ctx f09ce3f left flat and stale (mark 6.18 bps from its lastFeedPrice, 378 slots ago): an opening fill under efb6525: OK (expected OK)
+    tx f09.fill.open-after-upgrade: 5DipUfhfMCmYMjAf83NcLxLZSmkRwLg8zYySo4QLQuZWJ4cimDKzcGrxE5s8N7TfnnAeprXyF3hUzueNHL597Bc6
+    ctx slot after it: lastFeedPrice 50118310129, lastQuoteSlot 531333583, vol u32 0 (= 0 bps as efb6525 reads it), flow 1000000, lastAmmInv 0
+  OK   DepositVault $2 on the f09-born receipt: OK (expected OK)
+  OK   the same deposit + a WithdrawVault in ONE transaction, position open (issue #52 #1): error 501 (expected error 501)
+  OK   WithdrawVault of 85985192 shares (it would leave ~3 x the initial margin $5.011832): error 510 (expected error 510)
+  OK   WithdrawVault of 99.8 % of vaultMaxBurn (75824846 shares, ~$75.940543 of NAV $101.151889): OK (expected OK)
+    tx f09.withdraw-after-upgrade: 4hkBKCUZeHbP8gmRZHNBtghtHMLAB4Jbqh61b1mJZaQonbRf6wvV1ZwZrfSDvYYLYJsgh34KCZgEVwC8mTuTskCK
+  OK   a real WithdrawVault of 22793040 shares paid $22.827818: receipt 100996781 -> 78203741, totalShares 100997781 -> 78204741
+    tx f09.fill.close-after-upgrade: VLf317PDZc5JhoUBBb3eXHi7jy2qg3Jfd3Qqev2SJgDmG9vfqSCkfMMxnVLFEiegJx26qBrBr9Vh5RLNoiaGNgt
+  OK   the taker closed against the upgraded ctx (reduce-only): the LP is flat
+conservation: @slot 531333599 V=$221.237037 SPL=$221.237037 C=$221.237035 I=$0.000000 R=$0.000002 Rew=$0.000000 B=$0.000000
+all checks passed

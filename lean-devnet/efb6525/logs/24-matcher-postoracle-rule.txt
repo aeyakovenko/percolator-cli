@@ -1,0 +1,16 @@
+side f09: vault program 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV = efb6525, matcher program BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD = efb6525
+side efb: vault program HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = efb6525, matcher program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = efb6525
+[post-oracle] slot 531334795; percolator DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd, adapter 6qWagz7YWkxg6w2mL8dTbgBurH84gX8qCaQsfNR4iqJy (efb6525), dex 3JnebEkYZCx8kgWqTocmNxUrQCuqMLz7uGR25RYWJLzw, market 43xcDJZmgsqfzeCVZY3s35RZwHZ7htwhkY1UE2bNP8Lg
+market: id 1, IM 500 / MM 470 bps, the band the core hands the matcher 30 bps, mark 50232385678
+  efb matcher efb6525, LP holds inventory. [RefreshLeg taker, RefreshLeg LP, oracle update, fill] in ONE transaction: error 604 DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program error: 0x25c
+  [oracle update, RefreshLeg taker, RefreshLeg LP, fill]: error 604 DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program error: 0x25c
+  inner failures of the first: Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: custom program error: 0x25c | Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program error: 0x25c
+side f09: vault program 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV = efb6525, matcher program BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD = efb6525
+side efb: vault program HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = efb6525, matcher program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = efb6525
+[post-oracle] slot 531334952; percolator DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd, adapter 6qWagz7YWkxg6w2mL8dTbgBurH84gX8qCaQsfNR4iqJy (efb6525), dex 3JnebEkYZCx8kgWqTocmNxUrQCuqMLz7uGR25RYWJLzw, market 43xcDJZmgsqfzeCVZY3s35RZwHZ7htwhkY1UE2bNP8Lg
+market: id 1, IM 500 / MM 470 bps, the band the core hands the matcher 30 bps, mark 50276587788
+    tx efb.direct-quote-flush: qW5w9LZVYiKinzmDpVjkx3ZGc58a4PRrzaXmfSVmmpvy9x66LSNfUmv8uNeyyLsbLBZiCqjvLHtBapJREPgPUBN
+    ctx slot after the flush: lastFeedPrice 50276587788, lastQuoteSlot 531334983, vol u32 3247251 (= 32.47251 bps as efb6525 reads it), flow 1003333, lastAmmInv 20
+  efb matcher efb6525, LP holds inventory. [RefreshLeg taker, RefreshLeg LP, oracle update, fill] in ONE transaction: OK 
+  [oracle update, RefreshLeg taker, RefreshLeg LP, fill]: OK 
+  inner failures of the first: 

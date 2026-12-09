@@ -93,6 +93,12 @@ export function pythScaleE6(v: bigint, expo: number): bigint {
   if (expo > 6) throw new RangeError(`pyth exponent ${expo} is not supported by the adapter`);
   return v * 10n ** BigInt(expo + 6);
 }
+/** The CONFIDENCE of a Pyth price in E6 as the on-chain feed parser scales it since efb6525: rounded UP (a non-zero
+ *  confidence never becomes 0), where the price is rounded down. */
+export function pythScaleConfE6(v: bigint, expo: number): bigint {
+  const f = pythScaleE6(v, expo);
+  return expo < -6 && v % 10n ** BigInt(-expo - 6) !== 0n ? f + 1n : f;
+}
 /** Parse a Hermes binary update (accumulator format v1, WormholeMerkle proof). Throws on anything else. */
 export function parsePythAccumulatorUpdate(b: Buffer): PythAccumulatorUpdate {
   if (b.length < 12 || b.subarray(0, 4).toString("latin1") !== "PNAU") throw new Error("not a Pyth accumulator update (PNAU)");
@@ -115,7 +121,7 @@ export function parsePythAccumulatorUpdate(b: Buffer): PythAccumulatorUpdate {
     if (message[0] !== 0 || message.length < 85) continue; // not a PriceFeedMessage (e.g. TWAP): ignore
     const price = message.readBigInt64BE(33), conf = message.readBigUInt64BE(41), expo = message.readInt32BE(49);
     let priceE6: bigint | null = null, confE6: bigint | null = null;
-    try { if (price > 0n) { const p = pythScaleE6(price, expo); if (p > 0n && p <= MAX_PRICE) { priceE6 = p; confE6 = pythScaleE6(conf, expo); } } } catch { /* adapter would reject */ }
+    try { if (price > 0n) { const p = pythScaleE6(price, expo); if (p > 0n && p <= MAX_PRICE) { priceE6 = p; confE6 = pythScaleConfE6(conf, expo); } } } catch { /* adapter would reject */ }
     updates.push({ feedId: Buffer.from(message.subarray(1, 33)), message, proof, price, conf, expo,
       publishTime: message.readBigInt64BE(53), prevPublishTime: message.readBigInt64BE(61), priceE6, confE6 });
   }
@@ -293,7 +299,7 @@ export function parsePriceUpdateV2(d: Buffer): PriceUpdateV2 {
   const full = tag === 1, o = full ? 41 : 42;
   const price = d.readBigInt64LE(o + 32), conf = d.readBigUInt64LE(o + 40), expo = d.readInt32LE(o + 48);
   let priceE6: bigint | null = null, confE6: bigint | null = null;
-  try { if (price > 0n) { const p = pythScaleE6(price, expo); if (p > 0n && p <= MAX_PRICE) { priceE6 = p; confE6 = pythScaleE6(conf, expo); } } } catch { /* adapter would reject */ }
+  try { if (price > 0n) { const p = pythScaleE6(price, expo); if (p > 0n && p <= MAX_PRICE) { priceE6 = p; confE6 = pythScaleConfE6(conf, expo); } } } catch { /* adapter would reject */ }
   return { writeAuthority: new PublicKey(d.subarray(8, 40)), full, numSignatures: full ? null : d[41], feedId: Buffer.from(d.subarray(o, o + 32)),
     price, conf, expo, publishTime: d.readBigInt64LE(o + 52), prevPublishTime: d.readBigInt64LE(o + 60), emaPrice: d.readBigInt64LE(o + 68), emaConf: d.readBigUInt64LE(o + 76),
     postedSlot: d.readBigUInt64LE(o + 84), priceE6, confE6 };

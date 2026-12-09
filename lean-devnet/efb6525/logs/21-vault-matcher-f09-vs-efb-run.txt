@@ -1,0 +1,72 @@
+side f09: vault program 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV = f09ce3f, matcher program BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD = f09ce3f
+side efb: vault program HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = efb6525, matcher program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = efb6525
+[run] slot 531332978; percolator DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd, adapter 6qWagz7YWkxg6w2mL8dTbgBurH84gX8qCaQsfNR4iqJy (efb6525), dex 3JnebEkYZCx8kgWqTocmNxUrQCuqMLz7uGR25RYWJLzw, market 43xcDJZmgsqfzeCVZY3s35RZwHZ7htwhkY1UE2bNP8Lg
+    tx initDex: 2N2hyq5hiK5AuSuzxgNhfHgUWJQBkU7VtEoQRSBhjS7PLswkMY3SzWWY6fQnY8Tvxi2UZ37zogPXCF5aEF7wPpSs
+    tx market+adapter: 2QFyS8qqPV2JX1XN2gz7ajaKr4Ve1sekV7iypsKVHy5podZej5bGPcSihXfq51fJVSjJwFVGTorQoqS6tvmcwk5z
+market: id 1, IM 500 / MM 470 bps, the band the core hands the matcher 30 bps, mark 50179381841
+    tx f09.ctx: 3Jypp6Yaw33Kx8KxqJCwYZ1jpXeweuA2pYHsN5KVUfEM1jRvNm1ohu7GUKkYZs69pc7aDzz6wUn6H6EidSU29P39
+    tx f09.vault.init+bind: Dry3cXrF7mNQ6QGDfwacwnT3Z2rVCht95jgtrp7XWPK5mSBhwJonfJPncqT8Ga9Efh8nehrn7tX4HC6NA6T6TvV
+    tx f09.vault.deposit: 3rUsVs9hNfbFSu53RgegjLKg5REMp7bHU6Xdmas9dtq2jhd6VMSzYmAWRbgDVH9z1wnD4AUeN4GfAcikTH8jEcJv
+    tx f09.taker: 48Lc54JHao9eZxrs5rmJBBiKVpr7s6jsmARScbkz1sRHmYh6SjYJVw1CepbCEJwi12kjQRKRxkQz1889qZNem84N
+    tx efb.ctx: 2h7gFgSdeSg1RanXnQ8Sn55JrfLC38CoHkAiRok7pUCpK4KxHaikaQT4XbhyYFxKfVdwtamPevBzF1QZMhkgqf9D
+    tx efb.vault.init+bind: 58YMygJricKSs4Kew7offp6WitexZQusKy9eHeqpwtv5Nx5MdLFb6nQNHLVqGUoBDrA4TfHhESBcypJGYGGTcit4
+    tx efb.vault.deposit: 3Q6GdMDXPpLVzVoT4KhvKjnHNCNSqiWsFQ4EsNzUhendamYnwd2oegKTRVQyof1d25Kexpm4VMurrCxqpCZkBiyJ
+    tx efb.taker: 3YZVdRj2WpCVcj6MNrfqHz5UHjZKheNnzhZCRBgUoHSrUw6XufVyTa9L4TcvEUyj3QYwPi9AUv6giGsNBwicrUFM
+side f09: vault 7PziBgSybPz6dECcgxAixfRyJXYg76VnqEHStBmcwDAy (lockup 0, delay 0), LP Haox4KQrLqcV5oJ72ovMnbwRykZGUFJapVjmTpEecFsK NAV $100.000000, ctx HMfeuSxMhU4r7SpreWnqZK9c3sWP5wVRGjdBUroR71fe, receipt 99999000 shares
+side efb: vault BgiPiXG1hKdJdZDRGVmTf7RpD37VDjt8MJ6T1b4nVFJf (lockup 0, delay 0), LP 3MUMpSZyTJZgWpqfqPyo5DNG6f9HCgBETb4U8wqvF1FA NAV $100.000000, ctx 94izyMzVCshGyfbUdY7i9NzSxdh1YocKH67kPrXBkufx, receipt 99999000 shares
+
+[1] the LP's traded leg: calm same-price skip (f09ce3f) vs ALWAYS refreshed in the slot (efb6525)
+    tx f09.fill.open-1: 3upHKVFjp3448vgKPcpT4kfMB2wGNu8jRyHKqun2GetY6iw4AqxejruDNmtVdCABqXtqJSbUzALB5QWnTpL8EFgZ
+    tx f09.fill.open-2: 46bhGTTB8UNuCPkkNhGiKkhFKxcNmxU3LTUVcdZeXQrspaJLD74ww9TdcJ9GFuoXbx7HcYDPHooKzkeq2qDPbhHH
+    tx f09.fill.open-3: 5FjtwBwBYBzY8cmPTCmAmizXWAKyYFUMepErfPJHZdbpgZqBurhCHzrHgUS14WZUtX4EV2x4kjae99dMMXppoaQn
+  f09: calm state true (ctx lastFeedPrice 50159195064, mark 50159195064, feed 50159195064); a fill WITHOUT a RefreshLeg of the LP's leg: OK; with it: OK
+  OK   f09: with the LP's leg refreshed the fill simulates OK (without it: OK — the calm skip)
+    tx efb.fill.open-1: 4i7BHCx4yv293i1n3bMTfrbdKx2nDLa6VzWnQMffUr8VTk3KNQXqhDYrsmyDHp8XiN1XSt6ySHsNYiZFpsBNp5sy
+    tx efb.fill.open-2: QHJxPXWhoxRiE3NcnuFCiH3NVvU8ZD7r373hDn9ApKmdnUW4FHTHPttvHTt2Um6JeQmcvNVqJMxyBGvAQ9bHjFR
+    tx efb.fill.open-3: 1nNem3Qi7dGpLXzSg6cGivXLW5Fa8CwxCTdPzjmXnb4SFqWze7oxUq34EapQ1QgR2yB396cXd8Fuj8EUPB8Bbv5
+  efb: calm state true (ctx lastFeedPrice 50159195064, mark 50159195064, feed 50159195064); a fill WITHOUT a RefreshLeg of the LP's leg: error 606; with it: OK
+  OK   efb: a fill whose transaction does not refresh the LP's traded leg: error 606 (expected error 606)
+  OK   efb: the same fill with the LP's leg refreshed first (what oracleAmmTradeFresh always builds): OK (expected OK)
+
+[2] issue #52 with a position open (LP short ~2,010 units)
+  f09: NAV $100.044385 (capital $95.305845), initial margin of the inventory $5.041000, receipt 99999000 of 100000000 shares
+  OK   f09: the same one-transaction deposit + withdraw simulates OK (the sandwich f09ce3f still allows)
+  f09: DepositVault with the legs refreshed BEFORE an oracle update of the same transaction: error 122; refreshed AFTER it: OK; a deposit just before a tick (no update in its transaction): OK
+    tx f09.deposit-5: HEXJ789eoxRzSCo863BETetg14EfSstSYFRzuUVQzEywwqYPdYiHb4vf5QgBjHHHVrQ44uojwAB6mReCozoZrMX
+    tx f09.withdraw-next-slot: 5813TNmVBJBi7XxrDeLAnQGdsjtDM5DyFryDYxQDsoZ5icE6n1DsLiYBkD4LtQgfZEKWLEzWPvreB1AyqeipYTaz
+  OK   f09: a WithdrawVault in a LATER slot goes through (receipt 104996781 -> 100996781)
+  f09: NAV $101.042610, IM $5.041000; the client's vaultMaxBurn 75803964 shares = $75.837610 (free excess $75.837610 = NAV - 5 x IM); 99.8 % of it: OK; a burn that leaves 3 x IM: OK; one that leaves 0.5 x IM: error 108
+  OK   f09: leaving 3 x IM is ALLOWED (OK): f09ce3f only keeps 1 x IM (0.5 x: error 108)
+  efb: NAV $100.044385 (capital $95.305845), initial margin of the inventory $5.041000, receipt 99999000 of 100000000 shares
+  OK   efb: DepositVault $5 + WithdrawVault in ONE transaction (lockupSlots 0): error 501 (expected error 501)
+  OK   client: pvWithdrawProblem(…, f) says 501 in the deposit's slot and null one slot later
+  efb: DepositVault with the legs refreshed BEFORE an oracle update of the same transaction: error 122; refreshed AFTER it: OK; a deposit just before a tick (no update in its transaction): OK
+  OK   efb: deposit priced on legs refreshed BEFORE a same-slot oracle update: error 122 (expected error 122)
+  OK   efb: the same deposit with the legs refreshed after the update: OK (expected OK)
+  OK   efb: a deposit in a transaction without an oracle update (i.e. just before the next tick): OK (expected OK)
+    tx efb.deposit-5: 5tKA9fuJimYaiKE6BhFS9UoykwZx4sHLaQ1mH1TDQJoxojatuokrfdccMmunKy2c8WBp5zH9JuL35wdUNt1pSWbc
+    tx efb.withdraw-next-slot: 5rm6wHihsCEa1bH2wNRWSsrpNxQ2wNsrvNQAdBPZvg2czTXBioma7mf8PAiVS3NzkqPFXk84ct54Ps1DygJ6ryfw
+  OK   efb: a WithdrawVault in a LATER slot goes through (receipt 104995791 -> 100995791)
+  efb: NAV $101.061645, IM $5.040008; the client's vaultMaxBurn 75812923 shares = $75.861605 (free excess $75.861605 = NAV - 5 x IM); 99.8 % of it: OK; a burn that leaves 3 x IM: error 510; one that leaves 0.5 x IM: error 108
+  OK   efb: WithdrawVault at 99.8 % of the client's vaultMaxBurn: OK (expected OK)
+  OK   efb: WithdrawVault that would leave 3 x the initial margin: error 510 (expected error 510)
+  OK   efb: leaving 0.5 x IM is refused (error 108)
+    tx efb.withdraw-half-of-max: 3w1QKnc2aLfq9bz4m4sxqGAJmqjFYNsRYHFLHkTV6zAzvKXpZwFYiJhuBShFd7TggKWBQrdcHQHui39R7jg5Qu9u
+    paid $37.930802 for 37906461 shares
+
+[3] issue #56 finding 1: flat LP, > ewmaDecaySlots (20) without a fill, the price drifts; band 30 bps, volMultBps 50,000, toxicFlowMaxBps 0
+    tx f09.fill.close: 4y1y4jNgKvhZ1NU4g3NPDWnxRYLbN9R434yJqDkPHCuqSJ6XiP28ove2z44HaQ9JE44MMnRXk6YgmH5pybPsA25z
+    tx f09.direct-quote: 4uMYdYTKKgLGx9ZVDTPPTNJ3eA67KPP5iLijVyQm1wKRz8NpftpBNq5fizbdK6FxhvtQ6D5XKVSuzG2yWVeKHgro
+  OK   f09: the LP is flat; ctx slot: lastFeedPrice 50149330355, lastQuoteSlot 531333201, vol u32 1 (= 0.00001 bps as efb6525 reads it), flow 665833, lastAmmInv 0
+    tx efb.fill.close: 5u8MuQHkgA14XhZ42MvKZRvYcZ5u1N9FqZhRh26LYbB8K6BstAsRtcVkanHKGCBbnW8SRkCVVJJ41b75x3k9SnBb
+    tx efb.direct-quote: 4bEU9VNXApXC7kv2fmkBkKLhpAs23ir7LBsvmkjkqSVVo8xXaZWNvGghAufcE3iFPXMwuUpP1WbpFx1RUxBBDycu
+  OK   efb: the LP is flat; ctx slot: lastFeedPrice 50150554884, lastQuoteSlot 531333221, vol u32 122751 (= 1.22751 bps as efb6525 reads it), flow 665833, lastAmmInv 0
+  waiting until the mark is >= 6.2 bps away from BOTH ctxs' lastFeedPrice (50149330355 / 50150554884) and 40 slots have passed (at most 1500 s) …
+  f09: 240 slots after the last state write; lastFeedPrice 50149330355, mark 50113855493 (7.07 bps away), feed 50113855493 conf 2.18 bps; a direct opening quote: {"InstructionError":[1,{"Custom":604}]}; an opening fill of 20 units through the core: error 604
+  OK   f09: the opening fill fails 604 oracleDiverged (the stale reference counts as a 7 bps jump x 5 = 35 bps of vol pad on top of base 2 + conf, against a 30 bps band); nothing can update lastFeedPrice while the LP is flat: BRICKED until the price comes back
+  efb: 226 slots after the last state write; lastFeedPrice 50150554884, mark 50113855493 (7.31 bps away), feed 50113855493 conf 2.18 bps; a direct opening quote: ask = mark + 4.18 bps; an opening fill of 20 units through the core: OK
+  OK   efb: the same opening fill: OK (expected OK)
+    tx efb.fill.open-after-drift: 4rBb4RwduPjviSDSpvdfgwj86QUdsC4RZquD7hkebRHyKUVq2QVSY9pC7jCvpd9Fb4BMcZx7GbNwT893DZNsJb73
+  OK   efb: the fill landed and the quote re-synced the reference: lastFeedPrice 50113855493, lastQuoteSlot 531333452, vol u32 0 (= 0 bps as efb6525 reads it), flow 1000000, lastAmmInv 0
+conservation: @slot 531333453 V=$244.064855 SPL=$244.064855 C=$244.064853 I=$0.000000 R=$0.000002 Rew=$0.000000 B=$0.000000
+all checks passed

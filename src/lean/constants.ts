@@ -110,6 +110,8 @@ export const AmmOff = {
   cooldownSlots: 304, startSlot: 312, exitRequestSlot: 320, exitUnlockSlot: 328, totalFillCount: 336, totalVolumeQty: 344, totalVolumeNotional: 352, cumActiveSlots: 360,
   lastRewardSlot: 368, minEquity: 376, slotsBase: 384, slotStride: 176,
 } as const;
+/** AmmSlot.volEwmaBps (u32 @152) holds the realized-vol EWMA in bps x this (efb6525; whole bps before) */
+export const VOL_SUB_SCALE = 100_000n;
 /** InitOracleAmm fails 103 with cooldownSlots above this (~7 days) */
 export const MAX_AMM_COOLDOWN_SLOTS = 1_512_000n;
 export const AmmSlotOff = {
@@ -184,7 +186,7 @@ export const LEAN_ERRORS: Record<number, string> = {
   128: "invalidVaultState", 129: "invalidSysProg", 130: "execPriceClamp", 131: "invalidMatcher",
   // OracleAmmMatcher. 600 = inventory-INCREASING fills paused, or the LP owner's exit cooldown ran out (reducing fills
   // stay on); 604 = feed / mark too far apart, or an increasing quote whose price leaves the band; 606 = the LP holds
-  // inventory on the market and its leg was not refreshed in this slot.
+  // inventory on the market and its leg was not refreshed in THIS slot (always, since efb6525: no calm-price skip).
   600: "oracleAmm.paused", 601: "oracleAmm.marketMismatch", 602: "oracleAmm.invCapExceeded",
   603: "oracleAmm.utilCapExceeded", 604: "oracleAmm.oracleDiverged", 605: "oracleAmm.badPortfolio",
   606: "oracleAmm.stalePortfolio", 607: "oracleAmm.exitAlreadyPending", 608: "oracleAmm.exitNotPending",

@@ -1,5 +1,5 @@
 /**
- * PercolatorVault client (`percolator_vault.so`, percolator-lean f09ce3f, Percolator/PercolatorVault.lean): the
+ * PercolatorVault client (`percolator_vault.so`, percolator-lean efb6525, Percolator/PercolatorVault.lean): the
  * keyless share vault whose PDA owns a percolator Portfolio — the OracleAmm's LP. Builders, parsers, the exact share
  * math and a discovery scan. Op 4 VaultTakeoverLiquidate (liquidation vaults: a ctx with paused == 1) has no builder
  * here: we run no liquidation vault.
@@ -29,7 +29,10 @@
  *     pays min(live, floor(burn * exitCapPayout / queued)): the request's snapshot CAPS the payout — what the shares
  *     gained after the request stays in the vault for the other shares (the 1,000 dead ones included) — while a loss
  *     still comes through. A matured request never expires. Then the PDA signs core op 7, which rejects the WHOLE
- *     instruction unless payout <= capital and capital + totalLockedMm - payout >= totalIm: size the burn with
+ *     instruction unless payout <= capital and capital + totalLockedMm - payout >= totalIm. Since efb6525, while the
+ *     vault's portfolio holds a position (totalIm > 0): a withdraw in the SLOT of the receipt's last deposit is
+ *     refused (501, also with lockupSlots == 0) and AFTER the withdraw totalIm <= (capital + totalLockedMm) / 5
+ *     must hold (510): the vault keeps FIVE times the inventory's initial margin, not one. Size the burn with
  *     vaultMaxBurn. posPnl is NOT in the payout (burning forfeits the burner's part of it). A full burn closes the
  *     receipt and returns its rent to the owner. No fee, no pause.
  *   - RequestWithdrawVault (op 5): the receipt's owner queues shares (one request per receipt: 515; the lockup is not
@@ -42,7 +45,7 @@
  *   - startSlot, minShares, cumShareSlots / lastAccrualSlot (receipt) and totalDeposited, totalTakeoverFees,
  *     totalTakeoverCount (vault) are counters for an external reward: the program writes them and no gate reads them.
  *   - VaultTakeoverLiquidate (op 4): anyone, no signer; only when the bound ctx has paused == 1 (507 otherwise).
- *     Gates: mark updated this slot (106), |feed - mark| <= mark * (liqFeeBps >> 1) / 10000 (509), the realised fee
+ *     Gates: mark updated this slot (106), |feed - mark| + conf pad <= mark * (liqFeeBps >> 1) / 10000 (509), the realised fee
  *     covers the gap (516), and after the takeover totalIm <= (capital + totalLockedMm) / 5 (510). The fee lands in
  *     vaultFeeTok and is deposited into the portfolio in the same instruction.
  *   - The program logs no events. Its error numbers 501..516 overlap the InsuranceModule's: decode by program id.
@@ -310,11 +313,15 @@ export function pvDepositMint(vault: Pick<PvVault, "totalShares" | "depositCap" 
  *  to be worth one atom) the program STILL burns the shares and pays nothing: never send such a burn. */
 export const pvWithdrawPayout = (burnShares: bigint, totalShares: bigint, f: Pick<PvPortfolioView, "capital" | "totalLockedMm">): bigint =>
   totalShares === 0n ? 0n : (burnShares * pvNav(f)) / totalShares;
-/** The most core op 7 lets out of the portfolio right now: min(capital, capital + totalLockedMm - totalIm), never < 0.
- *  With no open leg this is the whole NAV. (It also needs lockedMm >= cachedMm on every open leg, else nothing: 107.) */
+/** Equity a vault must keep per unit of its inventory's initial margin after a WithdrawVault (510 below it). */
+export const PV_WITHDRAW_IM_MULT = 5n;
+/** The most a WithdrawVault can pay right now: min(capital, capital + totalLockedMm - 5 x totalIm), never < 0 — the
+ *  core lets out min(capital, NAV - totalIm) and the vault then requires totalIm <= floor(NAV after / 5) (510).
+ *  With no open leg (totalIm 0) this is the whole NAV. (The core also needs lockedMm >= cachedMm on every open leg,
+ *  else nothing: 107.) */
 export function pvFreeExcess(f: Pick<PvPortfolioView, "capital" | "totalLockedMm" | "totalIm">): bigint {
-  const nav = pvNav(f), overIm = nav > f.totalIm ? nav - f.totalIm : 0n;
-  return f.capital < overIm ? f.capital : overIm;
+  const nav = pvNav(f), keep = PV_WITHDRAW_IM_MULT * f.totalIm, over = nav > keep ? nav - keep : 0n;
+  return f.capital < over ? f.capital : over;
 }
 type PvQueue = Pick<PvReceipt, "pendingWithdrawShares" | "exitCapPayout">;
 /** What WithdrawVault(burn) really pays (pvQueuedPayout / pvExitCapLimit): the live pro-rata payout, capped — only
@@ -327,7 +334,7 @@ export function pvQueuedPayout(vault: Pick<PvVault, "totalShares" | "withdrawDel
 }
 /** The largest burn of the receipt WithdrawVault accepts now, and what it pays: bounded by the receipt, by
  *  totalShares - 1000, by the queued shares (a vault with a withdraw delay) and by the free excess (largest B whose
- *  payout is <= freeExcess). Slot gates (lockup, the request's timer) are pvWithdrawProblem's. */
+ *  payout is <= freeExcess = what leaves 5 x the open inventory's initial margin behind). Slot gates (lockup, the request's timer) are pvWithdrawProblem's. */
 export function vaultMaxBurn(vault: Pick<PvVault, "totalShares" | "withdrawDelaySlots">, f: Pick<PvPortfolioView, "capital" | "totalLockedMm" | "totalIm">, receipt: Pick<PvReceipt, "shares"> & PvQueue): { burn: bigint; payout: bigint; freeExcess: bigint } {
   const nav = pvNav(f), T = vault.totalShares, free = pvFreeExcess(f), queued = vault.withdrawDelaySlots > 0n;
   let burn = receipt.shares;
@@ -344,11 +351,16 @@ export function vaultMaxBurn(vault: Pick<PvVault, "totalShares" | "withdrawDelay
   const payout = pvQueuedPayout(vault, receipt, burn, f);
   return payout === 0n ? { burn: 0n, payout: 0n, freeExcess: free } : { burn, payout, freeExcess: free };
 }
-/** WithdrawVault's own checks before the core CPI, null when `burn` passes: 501 lockup, 108 share bounds and, in a
- *  vault with a withdraw delay, 512 nothing queued / 513 burn above the queued shares / 514 the request's timer. */
-export function pvWithdrawProblem(vault: Pick<PvVault, "totalShares" | "lockupSlots" | "withdrawDelaySlots">, receipt: Pick<PvReceipt, "shares" | "lastDepositSlot" | "pendingWithdrawShares" | "withdrawUnlockSlot">, burn: bigint, curSlot: bigint | number): { code: number; why: string } | null {
+/** WithdrawVault's own checks before the core CPI, null when `burn` passes: 501 lockup, 501 again for a withdraw in
+ *  the slot of the receipt's last deposit while the vault holds a position (pass `f`: without it that rule is not
+ *  looked at — it only matters with lockupSlots == 0), 108 share bounds and, in a vault with a withdraw delay, 512
+ *  nothing queued / 513 burn above the queued shares / 514 the request's timer. The 5 x IM rule (510) is checked
+ *  AFTER the payout: vaultMaxBurn sizes for it. */
+export function pvWithdrawProblem(vault: Pick<PvVault, "totalShares" | "lockupSlots" | "withdrawDelaySlots">, receipt: Pick<PvReceipt, "shares" | "lastDepositSlot" | "pendingWithdrawShares" | "withdrawUnlockSlot">, burn: bigint, curSlot: bigint | number,
+  f?: Pick<PvPortfolioView, "totalIm">): { code: number; why: string } | null {
   const ready = receipt.lastDepositSlot + vault.lockupSlots;
   if (BigInt(curSlot) < ready) return { code: 501, why: `slot ${curSlot} < unlock ${ready}` };
+  if (f && f.totalIm > 0n && BigInt(curSlot) <= receipt.lastDepositSlot) return { code: 501, why: `the vault holds a position: no withdraw in the slot of the receipt's last deposit (${receipt.lastDepositSlot})` };
   if (burn <= 0n || burn > receipt.shares || receipt.shares > vault.totalShares) return { code: 108, why: `burn ${burn} outside 1..${receipt.shares}` };
   if (vault.totalShares - burn < DEAD_PV_SHARES) return { code: 108, why: `burn would leave fewer than ${DEAD_PV_SHARES} total shares` };
   if (vault.withdrawDelaySlots === 0n) return null;

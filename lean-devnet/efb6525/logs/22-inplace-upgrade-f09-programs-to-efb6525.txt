@@ -1,0 +1,16 @@
+== percolator_vault 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV -> efb6525 (38280 B, sha256 d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2) at 2026-12-09T22:29:15Z
+code space now: 37480 B
+extend by 10240 B (needed 800)
+Extended Program Id 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV by 10240 bytes
+Buffer: 81Qin27HTugaSexWFfnUcpYKP2xKoyzCvFU4GghVhAUm
+Program Id: 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV
+Signature: 57EWEE6a7e32KKdfQKSwxU84DMiYpvmVZy6dhnX9LcQ5WJSpLDHNYcD3c6SUNdp8b6czC4MPJhviwoQnChGsoKrv
+on chain now: first 38280 B sha256 d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2; non-zero bytes after the ELF: 0
+== oracle_amm_matcher BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD -> efb6525 (30200 B, sha256 a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2) at 2026-12-09T22:29:26Z
+code space now: 29504 B
+extend by 10240 B (needed 696)
+Extended Program Id BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD by 10240 bytes
+Buffer: EvqqiV6vQxLeuNSAKVTKfpoEJjrX9wWhR3PGLLa7YKAC
+Program Id: BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD
+Signature: 3thJkei1JL9WMXRWKJzynyC4WhuCQpJXMjzKyJTJJz7Q18ZGxmour3cChkUSv2NyXmE2STM7urxXsrxS4qbnJfZr
+on chain now: first 30200 B sha256 a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2; non-zero bytes after the ELF: 0

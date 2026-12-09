@@ -8,7 +8,7 @@ import {
   FEED_SIZE, MAX_LEGS, SIDE, STATUS, ADL_ONE,
   RewOff, EpochOff, BidOff, REWARD_CFG_SIZE, EPOCH_SIZE, BIDDER_SIZE,
   MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID,
-  ORACLE_AMM_CTX_SIZE, AmmOff, AmmSlotOff, PythOff, ChainlinkOff, FEED_TYPE, MAX_PRICE,
+  ORACLE_AMM_CTX_SIZE, AmmOff, AmmSlotOff, VOL_SUB_SCALE, PythOff, ChainlinkOff, FEED_TYPE, MAX_PRICE,
 } from "./constants.js";
 import { frontCounterProblem } from "./abi.js";
 
@@ -160,8 +160,12 @@ export interface OracleAmmSlot {
   tradeFeeBps: bigint;
   /** adaptive state, written only when the LP's authenticated inventory changed since the last write. flowEwmaBiased
    *  is biased by 1e6 (= neutral, above = takers have been buying); lastAmmInv / lastAmmSide = the LP's (rawBasis,
-   *  side) on this market as of that write. */
-  lastFeedPrice: bigint; lastQuoteSlot: bigint; volEwmaBps: bigint; flowEwmaBiased: bigint;
+   *  side) on this market as of that write. After ewmaDecaySlots without an authenticated fill ANY quote (also a
+   *  direct, unauthenticated one) re-syncs lastFeedPrice / lastQuoteSlot and zeroes the vol / flow state (efb6525).
+   *  volEwmaSubBps = the u32 as stored: realized-vol EWMA in 1e-5 bps (VOL_SUB_SCALE, <= 1e9); volEwmaBps = that in
+   *  bps. (f09ce3f stored whole bps in the same u32: a slot last written by f09ce3f code reads 100,000x too small
+   *  here — i.e. as ~0 — until its next state write.) */
+  lastFeedPrice: bigint; lastQuoteSlot: bigint; volEwmaSubBps: bigint; volEwmaBps: number; flowEwmaBiased: bigint;
   lastAmmInv: bigint; lastAmmSide: number;
 }
 export interface OracleAmmCtx {
@@ -217,7 +221,7 @@ export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
         maxConfBps: u64(b, s + S.maxConfBps), feedAccount: pk(b, s + S.feedAccount), feedOwner: pk(b, s + S.feedOwner),
         feedId: Buffer.from(b.subarray(s + S.feedId, s + S.feedId + 32)),
         lastFeedPrice: u64(b, s + S.lastFeedPrice), lastQuoteSlot: u64(b, s + S.lastQuoteSlot),
-        volEwmaBps: BigInt(u32(b, s + S.volEwmaBps)), flowEwmaBiased: BigInt(u32(b, s + S.flowEwmaBiased)),
+        volEwmaSubBps: BigInt(u32(b, s + S.volEwmaBps)), volEwmaBps: u32(b, s + S.volEwmaBps) / Number(VOL_SUB_SCALE), flowEwmaBiased: BigInt(u32(b, s + S.flowEwmaBiased)),
         tradeFeeBps: BigInt(b.readUInt16LE(s + S.tradeFeeBps)),
         lastAmmInv: u64(b, s + S.lastAmmInv), lastAmmSide: u8(b, s + S.lastAmmSide),
       };
@@ -267,7 +271,9 @@ export function readOracleFeed(
       if (expo > 6) throw bad("exponent");
       return v * 10n ** BigInt(expo + 6);
     };
-    return { price: range(scale(raw)), conf: scale(conf) };
+    // the confidence is rounded UP since efb6525 (scaleU64ToE6Ceil); the price is floored
+    const confUp = expo < -6 && conf % 10n ** BigInt(-expo - 6) !== 0n ? scale(conf) + 1n : scale(conf);
+    return { price: range(scale(raw)), conf: confUp };
   }
   if (feedType === FEED_TYPE.CHAINLINK) {
     const C = ChainlinkOff;

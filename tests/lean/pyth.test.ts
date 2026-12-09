@@ -45,7 +45,7 @@ test("accumulator update: real Hermes blob parses to one 3-signature VAA + one m
     assert.equal(u.publishTime, BigInt(p.publishTime)); assert.equal(u.prevPublishTime, BigInt(p.prevPublishTime));
     assert.equal(u.message.length, 85); assert.equal(u.proof.length, 12); assert.ok(u.proof.every((n) => n.length === 20));
     assert.equal(u.priceE6, BigInt(p.price) / 100n, "expo -8 -> E6 by floor division, like the adapter");
-    assert.equal(u.confE6, BigInt(p.conf) / 100n);
+    assert.equal(u.confE6, (BigInt(p.conf) + 99n) / 100n, "the confidence is rounded UP (efb6525)");
   }
   assert.throws(() => parsePythAccumulatorUpdate(Buffer.from("nope")), /PNAU/);
   assert.throws(() => parsePythAccumulatorUpdate(BIN.subarray(0, 400)), /truncated/);

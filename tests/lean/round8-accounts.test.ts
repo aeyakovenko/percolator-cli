@@ -93,11 +93,11 @@ test("PercolatorVault f09ce3f on chain: 296 B vault with a withdraw delay, 152 B
   assert.equal(pvRequestProblem(v, { ...rc, pendingWithdrawShares: 0n }, rc.shares), null);
   // what can leave: the queued shares, at no more than the request's snapshot; without the queue, all but the inventory's initial margin
   const open = lp.legs.filter((l) => l.rawBasis > 0n).length, nav = lp.capital + lp.totalLockedMm, mb = vaultMaxBurn(v, lp, rc), live = pvWithdrawPayout(q, v.totalShares, lp);
-  assert.ok(open === 1 && lp.totalIm > 0n && pvFreeExcess(lp) === (lp.capital < nav - lp.totalIm ? lp.capital : nav - lp.totalIm));
+  assert.ok(open === 1 && lp.totalIm > 0n && pvFreeExcess(lp) === (lp.capital < nav - 5n * lp.totalIm ? lp.capital : nav - 5n * lp.totalIm), "5 x the inventory's initial margin stays (efb6525)");
   assert.deepEqual([mb.burn, mb.payout], [q, live < rc.exitCapPayout ? live : rc.exitCapPayout]);
   assert.equal(pvQueuedPayout(v, rc, q, lp), mb.payout);
   const noQueue = vaultMaxBurn({ ...v, withdrawDelaySlots: 0n }, lp, rc);
-  assert.ok(noQueue.burn > q && noQueue.burn < rc.shares && noQueue.payout <= noQueue.freeExcess && pvWithdrawPayout(noQueue.burn + 1n, v.totalShares, lp) > noQueue.freeExcess, "without a delay: the largest burn the core lets through");
+  assert.ok(noQueue.burn > q && noQueue.burn < rc.shares && noQueue.payout <= noQueue.freeExcess && pvWithdrawPayout(noQueue.burn + 1n, v.totalShares, lp) > noQueue.freeExcess, "without a delay: the largest burn that leaves 5 x the initial margin");
   // the 2bb0aa2 layouts are another ABI: rejected, never misread
   assert.throws(() => parsePvVault(vacc("vault").subarray(0, 264)), /bad size/);
   assert.throws(() => parsePvReceipt(vacc("vaultReceipt").subarray(0, 88)), /bad size/);
@@ -130,19 +130,23 @@ test("PercolatorVault / OracleAmm exit builders and the share math with a queue"
   const f0 = { capital: 0n, totalLockedMm: 0n, totalIm: 0n, posPnlSum: 0n }, v0 = { totalShares: 0n, depositCap: 0n, minDeposit: 1_000_000n };
   assert.deepEqual(pvDepositMint(v0, f0, 10_000_000n), { ok: true, minted: 10_000_000n - DEAD_PV_SHARES, newTotalShares: 10_000_000n, nav: 0n });
   assert.equal((pvDepositMint(v0, f0, 999_999n) as { code: number }).code, 103);
-  const f1 = { capital: 900n, totalLockedMm: 300n, totalIm: 400n, posPnlSum: 0n }, v1 = { totalShares: 2_400n, depositCap: 0n, minDeposit: 1_000_000n, withdrawDelaySlots: 0n, lockupSlots: 5n };
+  const f1 = { capital: 900n, totalLockedMm: 300n, totalIm: 80n, posPnlSum: 0n }, v1 = { totalShares: 2_400n, depositCap: 0n, minDeposit: 1_000_000n, withdrawDelaySlots: 0n, lockupSlots: 5n };
   assert.equal((pvDepositMint(v1, f1, 600n) as { minted: bigint }).minted, 1_200n);
   assert.equal((pvDepositMint(v1, { ...f1, posPnlSum: 5n }, 600n) as { code: number }).code, 119);
   assert.equal(pvWithdrawPayout(1_200n, 2_400n, f1), 600n);
-  assert.equal(pvFreeExcess(f1), 800n);   // min(capital 900, 900 + 300 - 400)
+  assert.equal(pvFreeExcess(f1), 800n);   // min(capital 900, 900 + 300 - 5 x 80)
+  assert.deepEqual([pvFreeExcess({ ...f1, totalIm: 240n }), pvFreeExcess({ ...f1, totalIm: 241n }), pvFreeExcess({ ...f1, totalIm: 0n })], [0n, 0n, 900n], "NAV <= 5 x IM: nothing can leave while the position is open");
   const r0 = { shares: 2_400n, pendingWithdrawShares: 0n, exitCapPayout: 0n, lastDepositSlot: 100n, withdrawUnlockSlot: 0n };
   assert.deepEqual(vaultMaxBurn(v1, f1, r0), { burn: 1_400n, payout: 700n, freeExcess: 800n });   // also totalShares - burn >= the 1,000 dead shares
   assert.equal(pvWithdrawProblem(v1, r0, 1_400n, 105n), null, "no delay: no request needed");
+  // efb6525: no withdraw in the slot of the last deposit while a position is open, even without a lockup
+  const v00 = { ...v1, lockupSlots: 0n };
+  assert.deepEqual([pvWithdrawProblem(v00, r0, 1n, 100n, f1)?.code, pvWithdrawProblem(v00, r0, 1n, 101n, f1), pvWithdrawProblem(v00, r0, 1n, 100n, { totalIm: 0n }), pvWithdrawProblem(v00, r0, 1n, 100n)], [501, null, null, null]);
   // a vault with a withdraw delay: only queued shares leave, at most at the request's snapshot (here below the live NAV share)
   const vq = { ...v1, withdrawDelaySlots: 10n }, rq = { ...r0, shares: 1_400n, pendingWithdrawShares: 1_000n, exitCapPayout: 400n, withdrawUnlockSlot: 120n };
   assert.deepEqual([pvQueuedPayout(vq, rq, 1_000n, f1), pvQueuedPayout(vq, rq, 500n, f1), pvQueuedPayout(v1, rq, 1_000n, f1)], [400n, 200n, 500n]);
   assert.deepEqual(vaultMaxBurn(vq, f1, rq), { burn: 1_000n, payout: 400n, freeExcess: 800n });
-  assert.deepEqual(vaultMaxBurn(vq, { ...f1, totalIm: 1_000n }, rq), { burn: 502n, payout: 200n, freeExcess: 200n }, "free excess 200: the cap (0.4 per share) lets 502 shares out where the live price (0.5) would let 401");
+  assert.deepEqual(vaultMaxBurn(vq, { ...f1, totalIm: 200n }, rq), { burn: 502n, payout: 200n, freeExcess: 200n }, "free excess 200: the cap (0.4 per share) lets 502 shares out where the live price (0.5) would let 401");
   assert.deepEqual(vaultMaxBurn(vq, f1, { ...rq, pendingWithdrawShares: 0n, exitCapPayout: 0n }), { burn: 0n, payout: 0n, freeExcess: 800n });
   assert.deepEqual([pvWithdrawProblem(vq, rq, 1_000n, 104n)?.code, pvWithdrawProblem(vq, rq, 1_000n, 119n)?.code, pvWithdrawProblem(vq, rq, 1_001n, 120n)?.code, pvWithdrawProblem(vq, rq, 1_000n, 120n), pvWithdrawProblem(vq, { ...rq, pendingWithdrawShares: 0n }, 1n, 120n)?.code],
     [501, 514, 513, null, 512]);

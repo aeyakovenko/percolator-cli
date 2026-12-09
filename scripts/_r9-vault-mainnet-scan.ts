@@ -1,8 +1,8 @@
 /** READ ONLY (no keypair is loaded, nothing is sent). The gate before percolator_vault / oracle_amm_matcher are
- *  upgraded IN PLACE to f09ce3f: every account the two programs own in the layouts of the 2bb0aa2 build (264 B vaults,
- *  88 B receipts, 1,712 B ctxs — f09ce3f rejects each of them with InvalidAccountData: money in them is frozen until a
+ *  upgraded IN PLACE to efb6525: every account the two programs own in the layouts of the 2bb0aa2 build (264 B vaults,
+ *  88 B receipts, 1,712 B ctxs — efb6525 rejects each of them with InvalidAccountData: money in them is frozen until a
  *  rollback), who is bound to them, and what the ExtendProgram of each program costs. The LEGACY sizes are local
- *  constants here on purpose: src/lean speaks f09ce3f and its discovery filters no longer match these accounts.
+ *  constants here on purpose: src/lean speaks the f09ce3f / efb6525 layouts and its discovery filters no longer match these accounts.
  *  Usage: npx tsx scripts/_r9-vault-mainnet-scan.ts <manifest.json>      (exit 1 while the upgrade is NOT safe) */
 import * as fs from "fs";
 import { PublicKey, type GetProgramAccountsFilter } from "@solana/web3.js";
@@ -15,7 +15,7 @@ const say = (l: string) => console.log(maskSecrets(l));
 const P = new PublicKey(mani.percolator), PV = new PublicKey(mani.percolatorVault), AMM = new PublicKey(mani.oracleAmmMatcher), DEX = new PublicKey(mani.dex);
 const OLD = { vault: 264, receipt: 88, ctx: 1712 }, NEW = { vault: 296, receipt: 152, ctx: 1792 };
 const MAGIC = { PVLT: 0x544c5650, PVLR: 0x524c5650, MRET: 0x5445524d, DEAD: 0x44414544 };
-const NEW_ELF: Record<string, number> = { percolator_vault: 37480, oracle_amm_matcher: 29504, insurance_module: 21704, reward_module: 26096, percolator: 86944, oracle_adapter: 22240 };
+const NEW_ELF: Record<string, number> = { percolator_vault: 38280, oracle_amm_matcher: 30200, insurance_module: 21704, reward_module: 27112, percolator: 86944, oracle_adapter: 23848 };
 const magicName = (m: number) => Object.entries(MAGIC).find(([, v]) => v === m)?.[0] ?? (m === 0 ? "ZERO" : `0x${m.toString(16)}`);
 const pk = (b: Buffer, o: number) => new PublicKey(b.subarray(o, o + 32)).toBase58();
 const memcmp = (offset: number, k: PublicKey): GetProgramAccountsFilter => ({ memcmp: { offset, bytes: k.toBase58() } });
@@ -35,7 +35,7 @@ const block = (l: string) => { blockers++; say(`  BLOCKER ${l}`); };
       const lp = pk(d, 72), ts = d.readBigUInt64LE(152), lpAcc = await conn.getAccountInfo(new PublicKey(lp), "confirmed"), f = lpAcc ? parsePortfolio(Buffer.from(lpAcc.data)) : null;
       const nav = f ? f.capital + f.totalLockedMm : 0n, legs = f ? f.legs.filter((l) => l.side !== SIDE.FLAT && l.rawBasis > 0n) : [];
       say(`  vault ${k} (${d.length} B${k === ours.vault ? ", OURS" : ", NOT in the manifest"}): totalShares ${ts}, lockup ${d.readBigUInt64LE(136)}, portfolio ${lp} NAV $${U(nav)}, legs [${legs.map((l) => `${l.sideName} ${l.rawBasis} m${l.marketId}`).join(", ") || "flat"}], pending gains $${U(f ? f.legs.reduce((a, l) => a + l.posPnl, 0n) : 0n)}`);
-      if (d.length === OLD.vault && ts > 1000n) block(`vault ${k}: ${ts - 1000n} shares above the 1,000 dead ones are still out (NAV $${U(nav)}): they could not be withdrawn under f09ce3f`);
+      if (d.length === OLD.vault && ts > 1000n) block(`vault ${k}: ${ts - 1000n} shares above the 1,000 dead ones are still out (NAV $${U(nav)}): they could not be withdrawn under efb6525`);
       if (d.length === OLD.vault && legs.length) block(`vault ${k}: its portfolio still holds inventory`);
     } else if (m === MAGIC.PVLR && (d.length === OLD.receipt || d.length === NEW.receipt)) {
       const sh = d.readBigUInt64LE(72), owner = pk(d, 40), vault = pk(d, 8);
@@ -55,19 +55,19 @@ const block = (l: string) => { blockers++; say(`  BLOCKER ${l}`); };
     const legs = lpP ? lpP.f.legs.filter((l) => l.side !== SIDE.FLAT && l.rawBasis > 0n) : [];
     say(`  ctx ${k} (${size} B${k === ours.ctx ? ", OURS" : ", NOT in the manifest"}): pinned LP ${lp}${lpP ? ` (equity $${U(lpP.f.capital + lpP.f.totalLockedMm)}, legs [${legs.map((l) => `${l.sideName} ${l.rawBasis} m${l.marketId}`).join(", ") || "flat"}])` : " (not a portfolio of this dex)"}; portfolios whose matcherCtx is this ctx: [${bound.map((p) => p.key).join(", ") || "none"}]`);
     if (!lpP && lp !== PublicKey.default.toBase58()) say(`  WARNING ctx ${k}: its pinned LP ${lp} is not a portfolio of this dex (another dex, or not created yet): look at it by hand`);
-    if (size === OLD.ctx && legs.length) block(`ctx ${k}: its LP ${lp} still holds inventory — under f09ce3f no fill against it can ever reduce it`);
+    if (size === OLD.ctx && legs.length) block(`ctx ${k}: its LP ${lp} still holds inventory — under efb6525 no fill against it can ever reduce it`);
     if (size === OLD.ctx && lpP && lpP.f.capital + lpP.f.totalLockedMm > 10_000n && bound.length) say(`  NOTE ctx ${k}: the LP still has $${U(lpP.f.capital + lpP.f.totalLockedMm)} and stays bound to a ctx that will never quote again`);
   }
   // ---- 3. who still holds a position on this dex (the LP's inventory is the mirror of these)
   say(`portfolios of the dex with an open leg (${pfls.length} portfolios in all):`);
   for (const p of pfls) { const legs = p.f.legs.filter((l) => l.side !== SIDE.FLAT && l.rawBasis > 0n); if (legs.length) say(`  ${p.key} owner ${p.f.owner.toBase58()}${p.key === ours.lp ? " (the vault's LP)" : ""}: [${legs.map((l) => `${l.sideName} ${l.rawBasis} m${l.marketId}`).join(", ")}], capital $${U(p.f.capital)}, matcherCtx ${p.f.matcherCtx.equals(PublicKey.default) ? "-" : p.f.matcherCtx.toBase58()}`); }
-  // ---- 4. the code space of every program vs the f09ce3f ELF, and what ExtendProgram costs (>= 10,240 B per call)
+  // ---- 4. the code space of every program vs the efb6525 ELF, and what ExtendProgram costs (>= 10,240 B per call)
   const perByte = (await conn.getMinimumBalanceForRentExemption(10_240)) - (await conn.getMinimumBalanceForRentExemption(0));
   let total = 0;
   for (const [name, e] of Object.entries(mani.programs as Record<string, { id: string }>)) {
     const prog = await conn.getAccountInfo(new PublicKey(e.id), "confirmed"), pd = await conn.getAccountInfo(new PublicKey(prog!.data.subarray(4, 36)), "confirmed");
     const space = pd!.data.length - 45, need = NEW_ELF[name] ?? 0, add = need > space ? Math.max(10_240, need - space) : 0, cost = add ? (perByte * add) / 10_240 : 0; total += cost;
-    say(`  ${name.padEnd(20)} ${e.id}: code space ${space} B, f09ce3f ELF ${need} B -> ${add ? `ExtendProgram by ${add} B (needed ${need - space}; minimum 10,240): ${(cost / 1e9).toFixed(6)} SOL of rent` : "fits, no extend"}`);
+    say(`  ${name.padEnd(20)} ${e.id}: code space ${space} B, efb6525 ELF ${need} B -> ${add ? `ExtendProgram by ${add} B (needed ${need - space}; minimum 10,240): ${(cost / 1e9).toFixed(6)} SOL of rent` : "fits, no extend"}`);
   }
   say(`  ExtendProgram rent in all: ${(total / 1e9).toFixed(6)} SOL (plus the write-buffer rent of each ELF, returned when the buffer is consumed by the upgrade)`);
   say(blockers ? `NOT SAFE to upgrade percolator_vault / oracle_amm_matcher in place: ${blockers} blocker(s)` : "no old-layout account holds money or inventory: the in-place upgrade of percolator_vault / oracle_amm_matcher strands nothing");
