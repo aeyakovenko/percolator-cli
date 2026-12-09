@@ -239,8 +239,8 @@
     },
     "reward_module": {
       "id": "FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV",
-      "sha256": "c43da364ec6a78144d2327883983e2b5ab6a455e91036197d10ea6ac233dabfe",
-      "len": 23752,
+      "sha256": "2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd",
+      "len": 25320,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {
@@ -259,7 +259,7 @@
   "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
   "upgradeAuthorityNote": "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address.",
   "abi": "v2",
-  "commit": "2e5f160",
+  "commit": "cac0572",
   "round": 7,
   "network": "mainnet-beta",
   "percolator": "HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn",

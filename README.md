@@ -4,7 +4,7 @@ TypeScript client for **[percolator-lean](https://github.com/aeyakovenko/percola
 Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.com/aeyakovenko/lean-svm).
 
 - Client: [`src/lean/`](src/lean) (`import … from "percolator-cli/lean"`)
-- Live mainnet deployment (round 7, `c1edaff` since 2026-12-09 13:10 UTC (was `8dc1bbe`); oracle_adapter + reward_module at `2e5f160` since 16:15 UTC, two markets at IM 500 / MM 250, one cross position against the AMM): [`lean-mainnet-v4.json`](lean-mainnet-v4.json)
+- Live mainnet deployment (round 7, `c1edaff` since 2026-12-09 13:10 UTC (was `8dc1bbe`); oracle_adapter at `2e5f160` since 16:15 UTC, reward_module at `cac0572` since 16:38 UTC, two markets at IM 500 / MM 250, one cross position against the AMM): [`lean-mainnet-v4.json`](lean-mainnet-v4.json)
 - Round 6 (`8dc1bbe`, prize pairs; ended 2026-12-09): [`lean-mainnet-v3.json`](lean-mainnet-v3.json)
 - Round 5 (`08abab6`, ended 2026-12-08; its four markets are resolved): [`lean-mainnet-v2-funded.json`](lean-mainnet-v2-funded.json)
 - How round 5 got there (launched on `06b4f17`, upgraded in place to `08abab6` on 2026-12-07): devnet evidence, funding
@@ -52,7 +52,7 @@ Percolator-lean **`8dc1bbe`** — the same five programs and the same mainnet DE
 |---|---|
 | percolator (core DEX) | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` — sha256 `723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650` |
 | oracle_adapter | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` — sha256 `7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf` |
-| reward_module | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `c43da364ec6a78144d2327883983e2b5ab6a455e91036197d10ea6ac233dabfe` |
+| reward_module | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd` |
 | insurance_module | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` — sha256 `59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667` |
 | oracle_amm_matcher | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` — sha256 `f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f` |
 | DEX | `7cBysoTzDtFJjkPqnkwVXQ1ud1ZRrFbzw1uBdXwpoR2p` |
