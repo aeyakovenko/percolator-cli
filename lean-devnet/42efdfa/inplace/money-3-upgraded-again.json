@@ -1,0 +1,111 @@
+{
+ "label": "3-upgraded-again",
+ "at": "2026-12-09T11:41:27.570Z",
+ "programs": {
+  "percolator": {
+   "id": "9kDsKCn9NSE3EFnd5sfTWHpU5jQ9qxHwZdb2mpVPBpU8",
+   "revs": [
+    "42efdfa"
+   ],
+   "sha256": "60758b03a94858d2444a11398bc04cf3a28d28c70c9e012432a76d1baccf526e",
+   "codeLen": 86872,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  },
+  "oracle_adapter": {
+   "id": "6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc",
+   "revs": [
+    "42efdfa"
+   ],
+   "sha256": "2b94c0adf61de778e4ed596f401df5a9d114329bdf39da2dac293a87ae32d5a0",
+   "codeLen": 22224,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  },
+  "reward_module": {
+   "id": "B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+   "revs": [
+    "42efdfa"
+   ],
+   "sha256": "8d12d590bf36f14d6a8b237fe518b302ed14199ab65ff421b0f5ea3f63659d93",
+   "codeLen": 24024,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  },
+  "insurance_module": {
+   "id": "3wnuRbdsJWnGzTtrm1KDoaHBHfEDoQyUonppEzi9NQVo",
+   "revs": [
+    "42efdfa"
+   ],
+   "sha256": "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667",
+   "codeLen": 16264,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  },
+  "oracle_amm_matcher": {
+   "id": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX",
+   "revs": [
+    "42efdfa"
+   ],
+   "sha256": "f0c785d27c8a18936d78c70b46f6acc90d49224d470035cc08e03ba0aef8ca18",
+   "codeLen": 25752,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  }
+ },
+ "markets": {
+  "BTC": {
+   "withdrawExisting": {
+    "sig": "22F1hm1J7w2DkXuGLM1ZxSVbSmYo1K4KH5RyvtdgFge9xRTAHxcTmWiC6tt1yh76haaUC9pdCRsXjBoftYqAGt8U",
+    "paid": "1000000"
+   },
+   "depositExisting": {
+    "sig": "4DgsY6svu6ZrJcmubkR1yqAKYAspLcnFRmNH6qLfxbvmhwkexfV3RVSZ3B6c25ExrnmQEVUvrzAdsY5FHe4SjRFy",
+    "bytes80": "531171672"
+   },
+   "fresh": {
+    "receipt": "8GcyDpwuwA7NfZwhey1VhcrDQfwALXeJGLy7ZUNqo4hL",
+    "create": "3gaVE8cmJzSwi92PFwsCERaAEWvAnqsQLHKFHZdhh6G9dU6KkbvwAnezCpuXkwTtoNqsoYeE2PNS93j2rK5JZ3An",
+    "deposit": "2tEMTf7ha5rmSALcYbtAy2sWnw7EKD5a5b6tyBafxC2EPk6zt6m6dHoCVso9HVxofsaUtyZ2mAWBZKf5iw2Fr1XJ",
+    "withdraw": "Dvz9nWsez8nUHoKdq9vAAQbotVdbMNEMktvAHxdxKH4QAQ1XB2QPDfXfZFaRiajFBSVysA53rTy6NJSTpkpAinZ"
+   },
+   "buffer": {
+    "withdraw": "5PHV9EahWxyDrvZUphisk1FxNk7LxHyqTFttgfAJmC39fBjZUcuNHTnhLW2V5oZbRTQY6HRHq2DPovzESmemwGK3",
+    "deposit": "4apbSC4YAAEQWjYJxBwHgXEpkGYutQFf13NuxZyE9FqzUemWHQvtynG465LFe67XbZ3TN1Kvq9h7VF7F8iZbjFRn"
+   },
+   "funding": {
+    "netE6": "-50355",
+    "mark": "48617193442",
+    "lastOracleSlot": "531171684",
+    "rewardAccrued": "1356676",
+    "insFronted": "0",
+    "cumFronted": "8090877",
+    "cumRepaid": "8090877"
+   }
+  },
+  "ETH": {
+   "withdrawExisting": {
+    "sig": "5nE13qnSXzAkTEJzGfoYnvnsaxTepdmdNZ5FRQ8i7eJ4eCFp2TBc916vFWbWsGzJoyBFBzZxFWi5aC3BeyLZFCNn",
+    "paid": "1000000"
+   },
+   "depositExisting": {
+    "sig": "2XqE9h2PoJ5MXvCwTj2FT3dzB37wobtfVnuM5QeAsMEXt2vRWXESFdM6kvpU3yFLs4n2E1oThtofTc7zGePv3t49",
+    "bytes80": "531171708"
+   },
+   "fresh": {
+    "receipt": "9Z2nTXWC8gbjxKTdQRvWTDbcSP1H7dfWMEJG3vYTxmGT",
+    "create": "wAKNybrmuR75cr6dRi6HHAgrT7BCgFC8pNf54xpF6UhXJti6pFghokAA3f2BnMWkZhbJXXWxyrKaTNnGoatvkqA",
+    "deposit": "3iAjkuxBMZn91g31j3QzgQTSKhwCuR4Mvk6vaBYXWgwA6cNKWwtx25sZX2em2vdVGkbwPeiJJPVVctqDXrYKFgjQ",
+    "withdraw": "5eZ8pimDngVfcQaUaiWKYaMEH1ZUaNKgmGf8kyL2yAT4u8rziwZ3EcRrcA8DsA2HYCxrLsQrRETGhRzAbUYfRZde"
+   },
+   "buffer": {
+    "withdraw": "5XKReJDTWemQGsVK7diNubhJZcP8zuC6PeEyyRjc66kUrM8wkGTNc4N3N1bC4PPgNMA6MxHYhzA5rRcLvbTA1ULT",
+    "deposit": "4Bentu61csM9z1o6gWhMqFkV9eXmbub89PdAjNqVH9bznW1tsTmKgvLgnN3aA7iBDkMGSD1zM2N2uMthWvBrjZDp"
+   },
+   "funding": {
+    "netE6": "3153",
+    "mark": "1445182476",
+    "lastOracleSlot": "531171697",
+    "rewardAccrued": "1356978",
+    "insFronted": "0",
+    "cumFronted": "232248",
+    "cumRepaid": "232248"
+   }
+  }
+ }
+}

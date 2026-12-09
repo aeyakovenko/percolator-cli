@@ -1,0 +1,12 @@
+11:26:24.782 PHASE A:1;B:1 from BTC +0.00% ETH +0.00% slot 531167881
+11:26:33.837 BTC +0.45% ETH +0.45% slot 531167919 | cross [BTC 67981 pnl $14.851393, ETH 2283845 pnl $-14.851383] capital $174.131863 + locked $164.687210 | takeover [0, 0] $45.000000 | LP [67981, 2283845] $3819.065917 | buffers $693.420000 / $693.420000 | conservation 20 ok / 0 bad
+11:26:43.242 BTC +0.87% ETH +0.87% slot 531167957 | cross [BTC 67981 pnl $28.773329, ETH 2283845 pnl $-28.773309] capital $174.131863 + locked $164.687210 | takeover [0, 0] $45.000000 | LP [67981, 2283845] $3819.065917 | buffers $693.420000 / $693.420000 | conservation 40 ok / 0 bad
+11:26:45.605 PHASE A:1;B:1 done at BTC +1.00% ETH +1.00% slot 531167967 after 21 s
+11:26:45.619 PHASE hold:170 from BTC +1.00% ETH +1.00% slot 531167967
+11:26:54.697 BTC +1.00% ETH +1.00% slot 531168004: AMM LP BTC leg 67981 -> 69957 (LP equity $3819.172318)
+11:26:54.698 BTC +1.00% ETH +1.00% slot 531168004: ETH insFronted $0.000000 -> $32.937441
+11:26:57.733 BTC +1.00% ETH +1.00% slot 531168017: AMM LP ETH leg 2283845 -> 2350239 (LP equity $3819.278664)
+11:27:28.010 BTC +1.00% ETH +1.00% slot 531168144 | cross [BTC 67981 pnl $32.937440, ETH 2283845 pnl $-32.937442] capital $174.131863 + locked $164.687210 | takeover [0, 0] $45.000000 | LP [69957, 2350239] $3819.278664 | buffers $693.420000 / $693.420000 | conservation 60 ok / 0 bad
+11:28:28.484 BTC +1.00% ETH +1.00% slot 531168395 | cross [BTC 67981 pnl $32.937440, ETH 2283845 pnl $-32.937442] capital $174.131863 + locked $164.687210 | takeover [0, 0] $45.000000 | LP [69957, 2350239] $3819.278664 | buffers $693.420000 / $693.420000 | conservation 80 ok / 0 bad
+11:29:28.965 BTC +1.00% ETH +1.00% slot 531168647 | cross [BTC 67981 pnl $32.937440, ETH 2283845 pnl $-32.937442] capital $174.131863 + locked $164.687210 | takeover [0, 0] $45.000000 | LP [69957, 2350239] $3819.278664 | buffers $693.420000 / $693.420000 | conservation 100 ok / 0 bad
+11:29:38.063 PHASE hold:170 done at BTC +1.00% ETH +1.00% slot 531168683 after 172 s

@@ -60,6 +60,7 @@
  */
 import { Connection, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { IX, SIDE, POS_SCALE, ADL_ONE, MAX_PRICE } from "./constants.js";
+import { projectOracleK42, type CoreMath } from "./core-42efdfa.js";
 import { kScaleOf, type LeanAbi } from "./abi.js";
 import { parsePortfolio, parseMarket, type Market, type Leg } from "./parsers.js";
 import { adapterCrank } from "./instructions.js";
@@ -120,10 +121,13 @@ const ceilDiv = (a: bigint, b: bigint) => (a + b - 1n) / b;
  * short side pays. Pass adapterCrankStep's (fundSign, fundE6) to project an 08abab6 adapter crank on a market with a
  * funding cap. Omitted / e6 0: price move only.
  */
-export function projectOracleK(m: Pick<Market, "markPrice" | "kLong" | "kShort" | "adlLong" | "adlShort" | "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort"> & { abi?: LeanAbi }, newPrice: bigint, funding?: { sign: 0 | 1; e6: bigint }): { kLong: bigint; kShort: bigint; abi?: LeanAbi } {
+export function projectOracleK(m: Pick<Market, "markPrice" | "kLong" | "kShort" | "adlLong" | "adlShort" | "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort"> & { abi?: LeanAbi }, newPrice: bigint, funding?: { sign: 0 | 1; e6: bigint }, coreMath: CoreMath = "adlFloor"): { kLong: bigint; kShort: bigint; abi?: LeanAbi } {
   if (newPrice <= 0n || newPrice > MAX_PRICE) throw new RangeError(`projectOracleK: newPrice ${newPrice} out of range`);
   const old = m.markPrice, ks = kScaleOf(m.abi);
   const tag = m.abi === undefined ? {} : { abi: m.abi };
+  if (funding && funding.e6 > 0n && funding.sign !== 0 && funding.sign !== 1) throw new RangeError(`projectOracleK: funding.sign must be 0 or 1`);
+  // 42efdfa (coreMath "exactCeil"): ONE net side payment, the winner gains floor(oi * dK / raw) — core-42efdfa.ts
+  if (coreMath === "exactCeil") return { ...projectOracleK42(m, newPrice, ks, funding), ...tag };
   // applySidePay (:879-892): the winning side gains floor(adl * deltaK / ADL_ONE), the losing side pays ceil(oi * deltaK / rawBasis)
   const pay = (k: { kLong: bigint; kShort: bigint }, winLong: boolean, delta: bigint) => {
     if (delta === 0n) return k;

@@ -1,0 +1,12 @@
+11:47:43.500 PHASE A:1;B:1 from BTC +0.00% ETH +0.00% slot 531173232
+11:47:52.538 BTC +0.45% ETH +0.45% slot 531173269 | cross [BTC 67751 pnl $14.851509, ETH 2278155 pnl $-14.851518] capital $174.080248 + locked $164.687102 | takeover [0, 0] $45.000000 | LP [67751, 2278155] $3819.117646 | buffers $693.420000 / $693.420000 | conservation 20 ok / 0 bad
+11:48:01.992 BTC +0.81% ETH +0.81% slot 531173307 | cross [BTC 67751 pnl $26.781215, ETH 2278155 pnl $-26.781225] capital $174.080248 + locked $164.687102 | takeover [0, 0] $45.000000 | LP [67751, 2278155] $3819.117646 | buffers $693.420000 / $693.420000 | conservation 40 ok / 0 bad
+11:48:06.279 PHASE A:1;B:1 done at BTC +1.00% ETH +1.00% slot 531173325 after 23 s
+11:48:06.302 PHASE hold:150 from BTC +1.00% ETH +1.00% slot 531173325
+11:48:18.422 BTC +1.00% ETH +1.00% slot 531173376: AMM LP BTC leg 67751 -> 69720 (LP equity $3819.330410)
+11:48:18.422 BTC +1.00% ETH +1.00% slot 531173376: AMM LP ETH leg 2278155 -> 2344384 (LP equity $3819.330410)
+11:48:18.422 BTC +1.00% ETH +1.00% slot 531173376: ETH insFronted $0.000000 -> $32.937437
+11:48:36.530 BTC +1.00% ETH +1.00% slot 531173452 | cross [BTC 67751 pnl $32.937402, ETH 2278155 pnl $-32.937438] capital $174.080248 + locked $164.687102 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3819.330410 | buffers $693.420000 / $693.420000 | conservation 60 ok / 0 bad
+11:49:37.066 BTC +1.00% ETH +1.00% slot 531173703 | cross [BTC 67751 pnl $32.937402, ETH 2278155 pnl $-32.937438] capital $174.080248 + locked $164.687102 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3819.330410 | buffers $693.420000 / $693.420000 | conservation 80 ok / 0 bad
+11:50:37.587 BTC +1.00% ETH +1.00% slot 531173955 | cross [BTC 67751 pnl $32.937402, ETH 2278155 pnl $-32.937438] capital $174.080248 + locked $164.687102 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3819.330410 | buffers $693.420000 / $693.420000 | conservation 100 ok / 0 bad
+11:50:37.587 PHASE hold:150 done at BTC +1.00% ETH +1.00% slot 531173955 after 151 s

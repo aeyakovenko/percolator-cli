@@ -4,6 +4,7 @@
  */
 export * from "./constants.js";
 export * from "./abi.js";
+export * from "./core-42efdfa.js";
 export * from "./parsers.js";
 export * from "./instructions.js";
 export * from "./discover.js";

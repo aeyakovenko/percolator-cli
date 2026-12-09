@@ -1,0 +1,3037 @@
+{
+ "rev": "8dc1bbe",
+ "cluster": "devnet",
+ "scenarios": {
+  "i45-control": {
+   "ranAt": "2026-12-09T11:31:08.316Z",
+   "steps": [
+    {
+     "step": "CreateMarket",
+     "ok": true,
+     "err": null,
+     "sig": "nHCh3T3NaWD9FSninDaPVoGX96J9ugtXbYtFo8pwXe3UM7ZFawNRq83A54DSbCZDwT4DrpoVX1uPALcgLnFwQcs",
+     "slot": 531169064
+    },
+    {
+     "step": "DepositBuffer $20.000000",
+     "ok": true,
+     "err": null,
+     "sig": "3AAcaeLeCMWeXowZ3JbeuDoknoZc5v3GAuysJb277zrNNvFnKd1NkSTQWTkafsLGtxKCUqUWCCevfMAE5osM4AdX",
+     "slot": 531169068
+    },
+    {
+     "step": "portfolio Carol + deposit $10000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "5es1MoQFuyeikMFewNF1XAMZypxd9xG9HrXMrrQhPH8oxnMA6t8UV5GVZDG3rvYaNqrf7inuAQLBzNsXNCxHU25e",
+     "slot": 531169073
+    },
+    {
+     "step": "portfolio Bob + deposit $1.500000",
+     "ok": true,
+     "err": null,
+     "sig": "2KZpYvNuQGveDhEYAHydPC83dg4ArLvF4pBbwyoKDKay3tsueTybpknVodhjbPgUeDF4F9Amkwji2viRjdSSfqPr",
+     "slot": 531169079
+    },
+    {
+     "step": "Trade open: Carol long 9999999 vs Bob",
+     "ok": true,
+     "err": null,
+     "sig": "224PhDoCy2UMhiyR3KWhj1SDEcuL4TiTgaKoFhvV7EVpWWZoJE3kGq9xsSZJ2WSttnxju1otuZ7t6BDn6kxzKrAW",
+     "slot": 531169082
+    },
+    {
+     "at": "after Bob opens short 9,999,999",
+     "market": {
+      "status": "Active",
+      "mark": "1000000",
+      "oiLong": "9999999",
+      "rawLong": "9999999",
+      "adlLong": "1000000000",
+      "oiShort": "9999999",
+      "rawShort": "9999999",
+      "adlShort": "1000000000",
+      "kLong": "0",
+      "kShort": "0",
+      "buffer": "20000000",
+      "cumBadDebtPaid": "0",
+      "realizedPool": "0",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "300000",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "1500000",
+       "side": "short",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      },
+      "Carol": {
+       "capital": "9998800000",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 1000000 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "2vJisvdu8RFYYNnmUZ6oeFSdRV8W6RNuMsTndEBJgurKHWp34seKZGbTR7tGvVkZRNFXQtNuUUuikcnvKjS7xA44",
+     "slot": 531169091
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": true,
+     "err": null,
+     "sig": "vH9UEpbshFzW4r55YJKXJ7HiNF29AYyhRtbRXvSSMQaNN6dcevoAC6HZsxtdZTQQhuyfzPsomvZFF5VxYD8W6f6",
+     "slot": 531169096
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "MpkBatPiq1jHGF4JmxxYoZqTZPYNSbpdUU75LnQVmUbFkM2F9r9XobhEF2KVNvCazNqxen5VuzJ67ieoQ44UiKb",
+     "slot": 531169101
+    },
+    {
+     "at": "after funding update 1 (0 price move, 1 micro-USD per unit, shorts pay) + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "1000000",
+      "oiLong": "9999999",
+      "rawLong": "9999999",
+      "adlLong": "1000000000",
+      "oiShort": "9999999",
+      "rawShort": "9999999",
+      "adlShort": "1000000000",
+      "kLong": "10000",
+      "kShort": "-10000",
+      "buffer": "20000000",
+      "cumBadDebtPaid": "0",
+      "realizedPool": "1",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "299990",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "1499990",
+       "side": "short",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      },
+      "Carol": {
+       "capital": "9998800009",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "10000000009",
+       "side": "long",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 1000000 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "25FB2ABeeWaDVP6F9HdDMgQt671mvt3ZskbL9Z3CDm5REwRkEXsf29bGLPonB36rF6K68f8ZpTvwXzM7TcYfHUAr",
+     "slot": 531169107
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": true,
+     "err": null,
+     "sig": "5immScrm7D4FEa5yM2xiY1AEx9rxVyX3ZtDX1EoLnU4S4RH8rQoX3NvNchNV4gjAHG7Ba5BCof2tbHVwMgVfj6YY",
+     "slot": 531169112
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "KrjjiPoja3sf79sSPxevaupQBPQ7b7qEyZuvLAsLTF2CUC7YtMPKGbPLumHJ48jZaLC4UUNFhdka7dxVnXaDfpZ",
+     "slot": 531169116
+    },
+    {
+     "at": "after funding update 2 (0 price move, 1 micro-USD per unit, shorts pay) + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "1000000",
+      "oiLong": "9999999",
+      "rawLong": "9999999",
+      "adlLong": "1000000000",
+      "oiShort": "9999999",
+      "rawShort": "9999999",
+      "adlShort": "1000000000",
+      "kLong": "20000",
+      "kShort": "-20000",
+      "buffer": "20000000",
+      "cumBadDebtPaid": "0",
+      "realizedPool": "2",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "299980",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "1499980",
+       "side": "short",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      },
+      "Carol": {
+       "capital": "9998800018",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "10000000018",
+       "side": "long",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 1000000 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "f3iDhLL8tZMSApxL8zgdHhhgmKEyooW7QBphY8kS4YNXqgSfWcfQKPCgEzMrMNn9do4egEac196NMotS21PHV3C",
+     "slot": 531169122
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": true,
+     "err": null,
+     "sig": "3J488v64N7RoSfeJR3Pb258dLTFnpLHEnsHP8j4JpqcGMKM27K8AnJvARxcPwE4ssnZxAXidJGBWVkfJ6erNdNjz",
+     "slot": 531169128
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "3tr8pseKW8vXDioY8cQBvY4Kfriu7K5HRGpC2wAeB78wMhALymMPn3T6ScYWzu7oYgmN4RRtSKYmedGGw4efAwSV",
+     "slot": 531169132
+    },
+    {
+     "at": "after funding update 3 (0 price move, 1 micro-USD per unit, shorts pay) + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "1000000",
+      "oiLong": "9999999",
+      "rawLong": "9999999",
+      "adlLong": "1000000000",
+      "oiShort": "9999999",
+      "rawShort": "9999999",
+      "adlShort": "1000000000",
+      "kLong": "30000",
+      "kShort": "-30000",
+      "buffer": "20000000",
+      "cumBadDebtPaid": "0",
+      "realizedPool": "3",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "299970",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "1499970",
+       "side": "short",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      },
+      "Carol": {
+       "capital": "9998800027",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "10000000027",
+       "side": "long",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      }
+     }
+    },
+    {
+     "step": "Liquidate mode 0 Bob",
+     "ok": false,
+     "err": "116 positionHealthy",
+     "sig": "4pFqMkUw49pnyRzsePyY3Ju3sscjVZ7iW8fsm2iRJDDMup4ceNR4MxaR2Cr2KVexvV8Pqw7qLJSNbvxR4XAdF5Qx",
+     "slot": 531169138
+    },
+    {
+     "at": "after Liquidate mode 0 of Bob",
+     "market": {
+      "status": "Active",
+      "mark": "1000000",
+      "oiLong": "9999999",
+      "rawLong": "9999999",
+      "adlLong": "1000000000",
+      "oiShort": "9999999",
+      "rawShort": "9999999",
+      "adlShort": "1000000000",
+      "kLong": "30000",
+      "kShort": "-30000",
+      "buffer": "20000000",
+      "cumBadDebtPaid": "0",
+      "realizedPool": "3",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "299970",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "1499970",
+       "side": "short",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      },
+      "Carol": {
+       "capital": "9998800027",
+       "lockedMm": "1200000",
+       "totalMm": "1200000",
+       "totalIm": "1500000",
+       "equity": "10000000027",
+       "side": "long",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "1200000",
+       "cachedIm": "1500000",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1500000",
+       "im42efdfa": "1500000"
+      }
+     }
+    }
+   ],
+   "market": "D4WQxErfh3mCEZPowQdg6JDBtTmVbH158QRUpdX28kTE",
+   "verdict": {
+    "reachable": true,
+    "adlShortAfterAlice": null,
+    "bobChargePerUpdateMicroUsd": [
+     "10",
+     "10",
+     "10"
+    ],
+    "honestChargeMicroUsd": "9",
+    "overchargeFactor": 1.1111111111111112,
+    "bobLiquidation": "116 positionHealthy",
+    "bufferPaidMicroUsd": "0",
+    "marketEnd": "Active"
+   }
+  },
+  "i45": {
+   "ranAt": "2026-12-09T11:31:27.633Z",
+   "steps": [
+    {
+     "step": "CreateMarket",
+     "ok": true,
+     "err": null,
+     "sig": "3FmuzAMsJUTpRE14SAhCSW7keXEhZwgpAmZMJ6BrpJaf1NgHChYpsdMRHmk9GeUPwU1Zhie8FakvmjDbo66djYC2",
+     "slot": 531169144
+    },
+    {
+     "step": "DepositBuffer $20.000000",
+     "ok": true,
+     "err": null,
+     "sig": "27gmYpxucJLH49diHqqnyhghwQgWB1cWn5h7rQazr16Ze7EpvEPf53kh6aV3oJ42vYMg29KF37Ye5oHgbk4TPiCT",
+     "slot": 531169149
+    },
+    {
+     "step": "portfolio Alice + deposit $150.000000",
+     "ok": true,
+     "err": null,
+     "sig": "5STTgJJ5ZeYYZwAGcB7FDLdEhp4uy3JQ6EqzYYoeWgE5XtEmuz4cky5pXcDJWJSyEbHf2x4jDtxRLcTcbLCvbRia",
+     "slot": 531169154
+    },
+    {
+     "step": "portfolio Carol + deposit $10000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "2XvcoDjRHBMbifNQ63KQorhu2D52JWMLSMGgTeHE45rrE3G3kQnrF9nJZc3oRXKArdKPCPW8MKvQkpotC7bbSXRN",
+     "slot": 531169159
+    },
+    {
+     "step": "portfolio Sam + deposit $1000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "MfQH43bHqBBDW2MPGu4finSjmhZU9bJpBG8s1wCZFp3sBXZNHveRnb8LicdTMcUoNKXAuLgbk1oiTjYBiRKjuHd",
+     "slot": 531169164
+    },
+    {
+     "step": "Trade open: Alice long 999999999 vs Sam",
+     "ok": true,
+     "err": null,
+     "sig": "2vftUSvYCxJLCHkuvZfEcKuF6dMuX4fq3Ee85QW7WTKXyD78pqhyK9fkxe1PMDHvE515qLcdvMXmbUXBZKkWRGm1",
+     "slot": 531169169
+    },
+    {
+     "step": "Trade open: Carol long 1 vs Sam",
+     "ok": true,
+     "err": null,
+     "sig": "MebQ7q32kTXtXLBL2EnxuvtuKj8a83BvfyWoPAXiaADwAeTjmeNoKQbRqPbW3DzNS5yKMiCZCWvhcyQ2RZYygBU",
+     "slot": 531169176
+    },
+    {
+     "step": "UpdateOracle 980000",
+     "ok": true,
+     "err": null,
+     "sig": "4Vbx25bvBi6gsZHj4y33DZCRP7oorSrHBQc9QTBsw5imrt3heAHmo3cdRqkr6W2ZvMLuWUFUvHEUd1B1jnhU3FWy",
+     "slot": 531169181
+    },
+    {
+     "step": "UpdateOracle 960400",
+     "ok": true,
+     "err": null,
+     "sig": "3Hiyc8BBLtyYra4eCLBWBhCMNkqzXbZS4QTrDBrF1DiVFo1N4i6tuNGdFDerSseMJ3QR6mJnBseN99jQ1iEvEZHk",
+     "slot": 531169190
+    },
+    {
+     "step": "UpdateOracle 941192",
+     "ok": true,
+     "err": null,
+     "sig": "5yioDq78ff3seJ9ouRcmNMiXwBDqPR3J9ououTKdFQjMkMvmWRWKSJpipsYrESEPP89s363Rdy2pgvwu556bEnQv",
+     "slot": 531169196
+    },
+    {
+     "step": "UpdateOracle 922369",
+     "ok": true,
+     "err": null,
+     "sig": "3woq3Sbr9yyDxcYSQG1UUAT7auFM84K4XVV2FUdtjuHXuJ4nghEtndrT9kofVLgeyFwbNuQVZ92xX6zWvDcJfGem",
+     "slot": 531169202
+    },
+    {
+     "step": "UpdateOracle 903922",
+     "ok": true,
+     "err": null,
+     "sig": "4V4919nYUwJVw3FBEtHMMysVyDr4uNiE3fosvdW2QGRxPEH92U9qrzdh6o1DPgXRqePuJan5iNno2Z5vyK1eoLs4",
+     "slot": 531169209
+    },
+    {
+     "step": "UpdateOracle 885844",
+     "ok": true,
+     "err": null,
+     "sig": "5zp5PFs31huKcQBuhuuDEKvxdSezac9TJhLr2gW4cKKDGqDPYRV15bZY6yKW1DRtjsy1b24X4DxdjmMngKTNxF4t",
+     "slot": 531169214
+    },
+    {
+     "step": "UpdateOracle 868128",
+     "ok": true,
+     "err": null,
+     "sig": "5YPpCFQeeoVEGJHr6L7HMFP2dCq4LyLAeLmUiXv1qk44nsufaPpaCtRKXbqRWDbtfgT7GWHAs2Heuc9tjajA4Eaw",
+     "slot": 531169226
+    },
+    {
+     "step": "UpdateOracle 850766",
+     "ok": true,
+     "err": null,
+     "sig": "39CZVXV3qYid1mfPkF6xYxsw84iSdXuPGPrES4kLiT9g1Fh8LTD5a9KnvUAkmfQ1hL4V9uFmpGBXFYr1xf2AmMmj",
+     "slot": 531169232
+    },
+    {
+     "step": "UpdateOracle 833751",
+     "ok": true,
+     "err": null,
+     "sig": "5qLWPVZscQAJsEwzBYczRnWmZ1eF55h1gF9xQTNEqaJcGgY4N1zw65GKbG5m88nxiRQkTwrygM8dRberbgRRziYF",
+     "slot": 531169238
+    },
+    {
+     "at": "before Alice's liquidation",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "1000000000",
+      "rawLong": "1000000000",
+      "adlLong": "1000000000",
+      "oiShort": "1000000000",
+      "rawShort": "1000000000",
+      "adlShort": "1000000000",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "20000000",
+      "cumBadDebtPaid": "0",
+      "realizedPool": "0",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "30000000",
+       "lockedMm": "120000000",
+       "totalMm": "120000000",
+       "totalIm": "150000000",
+       "equity": "150000000",
+       "side": "long",
+       "rawBasis": "999999999",
+       "posPnl": "0",
+       "cachedMm": "120000000",
+       "cachedIm": "150000000",
+       "eff08abab6": "999999999",
+       "eff42efdfa": "999999999",
+       "trueEff": "999999999",
+       "im08abab6": "125062650",
+       "im42efdfa": "125062650"
+      },
+      "Carol": {
+       "capital": "9999999999",
+       "lockedMm": "1",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Sam": {
+       "capital": "880000000",
+       "lockedMm": "120000000",
+       "totalMm": "120000000",
+       "totalIm": "150000000",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "1000000000",
+       "posPnl": "0",
+       "cachedMm": "120000000",
+       "cachedIm": "150000000",
+       "eff08abab6": "1000000000",
+       "eff42efdfa": "1000000000",
+       "trueEff": "1000000000",
+       "im08abab6": "125062650",
+       "im42efdfa": "125062650"
+      }
+     }
+    },
+    {
+     "step": "Liquidate mode 0 Alice",
+     "ok": true,
+     "err": null,
+     "sig": "qimypmtrHtu1EXQpmrF1C8GWtjwdUMUUpRzQ5jw7jzer9g6RBAFEYgPuhHvYBetVoBmkMBdHKj2bQR3jy7VAd5Z",
+     "slot": 531169243
+    },
+    {
+     "at": "after Alice's liquidation (mode 0, the buffer pays)",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "1",
+      "rawLong": "1",
+      "adlLong": "1000000000",
+      "oiShort": "1",
+      "rawShort": "1000000000",
+      "adlShort": "1",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "3751000",
+      "cumBadDebtPaid": "16249000",
+      "realizedPool": "166249000",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "0"
+      },
+      "Carol": {
+       "capital": "9999999999",
+       "lockedMm": "1",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Sam": {
+       "capital": "880000000",
+       "lockedMm": "120000000",
+       "totalMm": "120000000",
+       "totalIm": "150000000",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "1000000000",
+       "posPnl": "0",
+       "cachedMm": "120000000",
+       "cachedIm": "150000000",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "1",
+       "im42efdfa": "2"
+      }
+     }
+    },
+    {
+     "step": "portfolio Bob + deposit $1.250627",
+     "ok": true,
+     "err": null,
+     "sig": "2nvEzJqesRc7ccTV7wDmVcDDyZckVGiA4EWfUbnhsfSETtZZehJEouhSkbkWP1Nxv8Yb9kSmjLJDgiwPp2HHdHZb",
+     "slot": 531169249
+    },
+    {
+     "step": "Trade open: Carol long 9999999 vs Bob",
+     "ok": true,
+     "err": null,
+     "sig": "5aAcj3QamJifDGh8r2S9ZtZo9jwhbSwRdLEf2TsevgcBG7iCgGzAbeUoTZ1NKYfX8YkaBD4KrPcpiaj9ewkKUUJo",
+     "slot": 531169254
+    },
+    {
+     "at": "after Bob opens short 9,999,999",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "10000000",
+      "rawLong": "10000000",
+      "adlLong": "1000000000",
+      "oiShort": "10000000",
+      "rawShort": "10000000000000000",
+      "adlShort": "1",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "3751000",
+      "cumBadDebtPaid": "16249000",
+      "realizedPool": "166249001",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "250125",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "1250627",
+       "side": "short",
+       "rawBasis": "9999999000000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998999497",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "9999999999",
+       "side": "long",
+       "rawBasis": "10000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "10000000",
+       "eff42efdfa": "10000000",
+       "trueEff": "10000000",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250627"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 833751 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "3X8KbciuJLZyUcsLbgeuNMiwGZkU2WuWp7yUnJbvXpfzEbELLDs2WztoELAQsj4xiacKTRX1ZyrQumk21REqKsTo",
+     "slot": 531169264
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": true,
+     "err": null,
+     "sig": "DFuwA9PK7xiCEN5wZLN5wq5tzoEtTzfSvLFWujwRxsyMKehALc7ugHUm1qHtmEgNzRjRoZm8v76WcSRbvUYqYU5",
+     "slot": 531169271
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "41hxknTBHqupsSaAgPHPuPWxEj7VaY2gEYr1h7GWRtgC1cnvRuV3k7CnRWedKms11z5vXFfiYiR6WcBNK4bcB4g6",
+     "slot": 531169276
+    },
+    {
+     "at": "after funding update 1 (0 price move, 1 micro-USD per unit, shorts pay) + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "10000000",
+      "rawLong": "10000000",
+      "adlLong": "1000000000",
+      "oiShort": "10000000",
+      "rawShort": "10000000000000000",
+      "adlShort": "1",
+      "kLong": "-1662480000",
+      "kShort": "1662489999",
+      "buffer": "3751000",
+      "cumBadDebtPaid": "16249000",
+      "realizedPool": "167248991",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "0",
+       "lockedMm": "250627",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "250627",
+       "side": "short",
+       "rawBasis": "9999999000000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998999507",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "10000000009",
+       "side": "long",
+       "rawBasis": "10000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "10000000",
+       "eff42efdfa": "10000000",
+       "trueEff": "10000000",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250627"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 833751 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "5au9Lvvhkz1SN3gWMXarwtKuG6QhCMHaiDoHrieZ945V6KGkrnTzL7RGJRaHKWK8ircnevuh6io8vAkfpgyq4GKU",
+     "slot": 531169282
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": false,
+     "err": "107 insufficientMargin",
+     "sig": "5rrECRakHcsUnkJRvYx91EpbUXA3YHsjVw94CUXAkvutzMUZnxntrGY4SUqmRWEbDSqZDixMw1oKx42mPq4KU4J",
+     "slot": 531169287
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "5n9PpGkk89f9JQRuC1wqpKVj7NHE3B1hgGHcRuSKQEZnQ85FZDnYP4hZFk6f7QJ8cTrhk996ib5jt6h8mYEh8coz",
+     "slot": 531169292
+    },
+    {
+     "at": "after funding update 2 (0 price move, 1 micro-USD per unit, shorts pay) + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "10000000",
+      "rawLong": "10000000",
+      "adlLong": "1000000000",
+      "oiShort": "10000000",
+      "rawShort": "10000000000000000",
+      "adlShort": "1",
+      "kLong": "-1662470000",
+      "kShort": "1662489998",
+      "buffer": "3751000",
+      "cumBadDebtPaid": "16249000",
+      "realizedPool": "167248981",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "0",
+       "lockedMm": "250627",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "250627",
+       "side": "short",
+       "rawBasis": "9999999000000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998999517",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "10000000019",
+       "side": "long",
+       "rawBasis": "10000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "10000000",
+       "eff42efdfa": "10000000",
+       "trueEff": "10000000",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250627"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 833751 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "3sYqB2aiXKd8Kyzxt3bWfzV7iisSGkHkZpLmUb3C57SzNcgxs1qgAmYTgDYnGBZqpXCCoyEHoGzdbnrezckMJEPi",
+     "slot": 531169297
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": false,
+     "err": "107 insufficientMargin",
+     "sig": "67hqcGDknuLCCiqhjiksxJ2foJKZBQm9mgyhBmxZphKRzPHnZaEZmkC7oXyMAJSj3iobT72kjDCcKfRdWqpnTByk",
+     "slot": 531169302
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "2N3wxVNQx2XcTcuBvhuTxojpveuyjWRcTXYQuKvVUJJbtgPycpTiXCRjHL3L3XHcswEcc92uixh3N1zjJ3F9RUw5",
+     "slot": 531169312
+    },
+    {
+     "at": "after funding update 3 (0 price move, 1 micro-USD per unit, shorts pay) + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "10000000",
+      "rawLong": "10000000",
+      "adlLong": "1000000000",
+      "oiShort": "10000000",
+      "rawShort": "10000000000000000",
+      "adlShort": "1",
+      "kLong": "-1662460000",
+      "kShort": "1662489997",
+      "buffer": "3751000",
+      "cumBadDebtPaid": "16249000",
+      "realizedPool": "167248971",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "0",
+       "lockedMm": "250627",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "250627",
+       "side": "short",
+       "rawBasis": "9999999000000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998999527",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "10000000029",
+       "side": "long",
+       "rawBasis": "10000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "10000000",
+       "eff42efdfa": "10000000",
+       "trueEff": "10000000",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250627"
+      }
+     }
+    },
+    {
+     "step": "Liquidate mode 0 Bob",
+     "ok": true,
+     "err": null,
+     "sig": "3cRV8cM9tCT5J3vYQonoscinqVzNLh8FQgRQmwwCMjFuJi2Z9FxHJKdpynB1cbP9RSvNUrwrBWa81YAXZxTivdU9",
+     "slot": 531169316
+    },
+    {
+     "at": "after Liquidate mode 0 of Bob",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "1",
+      "rawLong": "10000000",
+      "adlLong": "100",
+      "oiShort": "1",
+      "rawShort": "1000000000",
+      "adlShort": "1",
+      "kLong": "-1662460000",
+      "kShort": "1662489997",
+      "buffer": "2001627",
+      "cumBadDebtPaid": "17998373",
+      "realizedPool": "169248971",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "0"
+      },
+      "Carol": {
+       "capital": "9998999527",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "10000000029",
+       "side": "long",
+       "rawBasis": "10000000",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "1",
+       "im42efdfa": "2"
+      }
+     }
+    }
+   ],
+   "market": "D4DvdDrtcLtgvfAjgmPe1e7A7znCm6UonsfmHvkbG4Nj",
+   "verdict": {
+    "reachable": true,
+    "adlShortAfterAlice": "1",
+    "bobChargePerUpdateMicroUsd": [
+     "1000000",
+     "-1",
+     "-1"
+    ],
+    "honestChargeMicroUsd": "9",
+    "overchargeFactor": 111111.11111111111,
+    "bobLiquidation": "OK",
+    "bufferPaidMicroUsd": "17998373",
+    "marketEnd": "Active"
+   }
+  },
+  "i42": {
+   "ranAt": "2026-12-09T11:32:09.679Z",
+   "steps": [
+    {
+     "step": "CreateMarket",
+     "ok": true,
+     "err": null,
+     "sig": "3rJLxqNaq4QHs9LLzvGTpDMEEKWoqoWs8SmSvofW13N4esTtaBH6Bjv35WTteeedSXM9Hyr6xbmG7Wp2QVJBchKc",
+     "slot": 531169323
+    },
+    {
+     "step": "DepositBuffer $20.000000",
+     "ok": true,
+     "err": null,
+     "sig": "5nY6SF83TPSspXW1Z68518i1YNBQLYuqtZcsqjc8ic4n5zDDs4F7NcBpzpBbXKMT6sNxRkJNjV8Ly72Azg7jQnGT",
+     "slot": 531169328
+    },
+    {
+     "step": "portfolio Alice + deposit $150.000000",
+     "ok": true,
+     "err": null,
+     "sig": "47gqFtCbrCUq1Vfpf2m44XzYf5yXs3vAmBAy4CJQus2NaE2Y21mT91k4JygHwgW7PfTToQWVJiVmej64Ss9GMwZS",
+     "slot": 531169333
+    },
+    {
+     "step": "portfolio Carol + deposit $10000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "34XavAzgnJyJAibz14P922zUhnBTN3mbL8ERagNhG1bQXQxdo8kZ8Bam1Str4jSAoLkj2HDu1Qa8EiRqDsbDbzYq",
+     "slot": 531169339
+    },
+    {
+     "step": "portfolio Sam + deposit $1000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "jshU86xozBJCidNiFxCdx7wJQgHpb663FWYWXxkHgcNdhgUKvq4DTPT6x8oXyVAFhME1nJU8gkSnF6E2pvTJ17B",
+     "slot": 531169345
+    },
+    {
+     "step": "Trade open: Alice long 999999999 vs Sam",
+     "ok": true,
+     "err": null,
+     "sig": "3BJxMpXSMHkz9Zd8J4nYu9QRKvkAHUVoymMhxK4co5CULC6ShwmAbZ8eefsE5UGBLi42mp9wQCT49cpLmhwaQWxS",
+     "slot": 531169351
+    },
+    {
+     "step": "Trade open: Carol long 2 vs Sam",
+     "ok": true,
+     "err": null,
+     "sig": "3W5LhJcUknHN4gveu9DJWky56nKqXUvxjmisLQ8Mmptbojbq9NT4HtTmqNBPa6CZk8yZX6XYsQXmrM5Lzt1Upb5F",
+     "slot": 531169356
+    },
+    {
+     "step": "UpdateOracle 980000",
+     "ok": true,
+     "err": null,
+     "sig": "4piAvQEQA7SMQrfXt3UtTNtuHGVRtfMHsHUBQ45HBpfVp6SKBQ28JKgGMcwAKTYiq1jj8QPv2DKeVLAUPyxE5Q9g",
+     "slot": 531169361
+    },
+    {
+     "step": "UpdateOracle 960400",
+     "ok": true,
+     "err": null,
+     "sig": "58D5g7QkqS4Wwb3dxJagx43aFTfGafgoDtn1mhbvPFy8BiV8CW12J3Qkxk9B5B7NKd8awA32HVb7cxpenYX4sxB5",
+     "slot": 531169367
+    },
+    {
+     "step": "UpdateOracle 941192",
+     "ok": true,
+     "err": null,
+     "sig": "2PysRA5Mf4aEZcK3b3s8Q7tUETDsDW7doacm76RVqAHcr1NvoVH9bW9wBVkrF4M7wcmUGqKUbFNKXmJkE7Sb6itt",
+     "slot": 531169373
+    },
+    {
+     "step": "UpdateOracle 922369",
+     "ok": true,
+     "err": null,
+     "sig": "2QCQ9k7zLFrrhAenR4HLuZczQcbuNy5VyY8p4iGCxnWcfRpTWNLR81Eg8fJLjSmjMBagQ6FByXM9MdKyLkyLq3Wx",
+     "slot": 531169382
+    },
+    {
+     "step": "UpdateOracle 903922",
+     "ok": true,
+     "err": null,
+     "sig": "U9uz8JQxH18mp7fvQEbQV2nP9X9mtAv35MKz3x4niswunQLS5HxQeYxGRLYD89p8Fyxf4pURo5vFVevBAsE7ejQ",
+     "slot": 531169388
+    },
+    {
+     "step": "UpdateOracle 885844",
+     "ok": true,
+     "err": null,
+     "sig": "47mxT6erTyHaBB53TP7zAGLrtC6LXcvndB6zzi1jsDHTjN6SbQo65ueu6ijAsFs79ANf5vAWKcyQsq5avxG15E9g",
+     "slot": 531169398
+    },
+    {
+     "step": "UpdateOracle 868128",
+     "ok": true,
+     "err": null,
+     "sig": "2nvxh5KzSHBZF2XiEXS1z4vrsY2kErFsS7FhnQch3K8GLVhh5NKvMdByRFmpJf8wVZKUgVreLBTBYtCztDb4PZ1d",
+     "slot": 531169404
+    },
+    {
+     "step": "UpdateOracle 850766",
+     "ok": true,
+     "err": null,
+     "sig": "3CgrTEr7EwWjHHBiZpRN5jsSM9poyveG4Fv4FmzKr2k11eHnfSY4QPZs9izN8nce5RvofYtS3GGU6nurw42JW2Nn",
+     "slot": 531169411
+    },
+    {
+     "step": "UpdateOracle 833751",
+     "ok": true,
+     "err": null,
+     "sig": "iJp1DeeULjY29wNqq9QXf1BmYjjC99Xj3wF62ZeBNWDr3c44vbn7UUkR4muY7sjp5oFZUgMCdpknwotXZcJvSKz",
+     "slot": 531169418
+    },
+    {
+     "at": "before Alice's liquidation",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "1000000001",
+      "rawLong": "1000000001",
+      "adlLong": "1000000000",
+      "oiShort": "1000000001",
+      "rawShort": "1000000001",
+      "adlShort": "1000000000",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "20000000",
+      "cumBadDebtPaid": "0",
+      "realizedPool": "0",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "30000000",
+       "lockedMm": "120000000",
+       "totalMm": "120000000",
+       "totalIm": "150000000",
+       "equity": "150000000",
+       "side": "long",
+       "rawBasis": "999999999",
+       "posPnl": "0",
+       "cachedMm": "120000000",
+       "cachedIm": "150000000",
+       "eff08abab6": "999999999",
+       "eff42efdfa": "999999999",
+       "trueEff": "999999999",
+       "im08abab6": "125062650",
+       "im42efdfa": "125062650"
+      },
+      "Carol": {
+       "capital": "9999999999",
+       "lockedMm": "1",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "2",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "2",
+       "eff42efdfa": "2",
+       "trueEff": "2",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Sam": {
+       "capital": "879999999",
+       "lockedMm": "120000001",
+       "totalMm": "120000001",
+       "totalIm": "150000001",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "1000000001",
+       "posPnl": "0",
+       "cachedMm": "120000001",
+       "cachedIm": "150000001",
+       "eff08abab6": "1000000001",
+       "eff42efdfa": "1000000001",
+       "trueEff": "1000000001",
+       "im08abab6": "125062651",
+       "im42efdfa": "125062651"
+      }
+     }
+    },
+    {
+     "step": "Liquidate mode 0 Alice",
+     "ok": true,
+     "err": null,
+     "sig": "4i1646kaQogCbniBXwDNJHkJ2AhFP2UuVRpp9EgE7qMBUjzCb7YFVBHUMWKD4BqBsQvQ8PsN7wCjkkaxMaLNmDY5",
+     "slot": 531169424
+    },
+    {
+     "at": "after Alice's liquidation (mode 0, the buffer pays)",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "2",
+      "rawLong": "2",
+      "adlLong": "1000000000",
+      "oiShort": "2",
+      "rawShort": "1000000001",
+      "adlShort": "1",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "3751000",
+      "cumBadDebtPaid": "16249000",
+      "realizedPool": "166249000",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "0"
+      },
+      "Carol": {
+       "capital": "9999999999",
+       "lockedMm": "1",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "2",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "2",
+       "eff42efdfa": "2",
+       "trueEff": "2",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Sam": {
+       "capital": "879999999",
+       "lockedMm": "120000001",
+       "totalMm": "120000001",
+       "totalIm": "150000001",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "1000000001",
+       "posPnl": "0",
+       "cachedMm": "120000001",
+       "cachedIm": "150000001",
+       "eff08abab6": "1",
+       "eff42efdfa": "2",
+       "trueEff": "2",
+       "im08abab6": "1",
+       "im42efdfa": "2"
+      }
+     }
+    },
+    {
+     "step": "portfolio Bob + deposit $0.625314",
+     "ok": true,
+     "err": null,
+     "sig": "SjgAWhqm4a7t1yih2Yoh7zvWsmNoAFrCBvc8crFrnTHtZf8eAYGF6yPTK9cZJFo1oNJApVUGEVnPFuFtR3q4igr",
+     "slot": 531169429
+    },
+    {
+     "step": "Trade open: Carol long 10000000 vs Bob",
+     "ok": true,
+     "err": null,
+     "sig": "2HHm3Yy3E18s1oRNTk3cZB5Y756wur8hZ816jGWBuiUmiLtNuyga8gsjKCP4mrFVQNuKwr9nmLbYigx1BqoENnuG",
+     "slot": 531169435
+    },
+    {
+     "at": "after Bob's open with $0.625314 of collateral",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "10000002",
+      "rawLong": "10000002",
+      "adlLong": "1000000000",
+      "oiShort": "10000002",
+      "rawShort": "5000001005000001",
+      "adlShort": "1",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "3751000",
+      "cumBadDebtPaid": "16249000",
+      "realizedPool": "166249001",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "125063",
+       "lockedMm": "500251",
+       "totalMm": "500251",
+       "totalIm": "625314",
+       "equity": "625314",
+       "side": "short",
+       "rawBasis": "5000000005000000",
+       "posPnl": "0",
+       "cachedMm": "500251",
+       "cachedIm": "625314",
+       "eff08abab6": "5000000",
+       "eff42efdfa": "10000000",
+       "trueEff": "10000000",
+       "im08abab6": "625314",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998999497",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "9999999999",
+       "side": "long",
+       "rawBasis": "10000002",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "10000002",
+       "eff42efdfa": "10000002",
+       "trueEff": "10000002",
+       "im08abab6": "1250627",
+       "im42efdfa": "1250627"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 850426",
+     "ok": true,
+     "err": null,
+     "sig": "2YiH6bnfFNE53G94CvK6takGmCqPQF8zhdt7Y2CwTQiia156TfymUHYQBG2MGrUANAPpxh7xoaERF8mvNFt8NQFC",
+     "slot": 531169440
+    },
+    {
+     "step": "UpdateOracle 867434",
+     "ok": true,
+     "err": null,
+     "sig": "3PLAx4X9DhmYa81vWJLwJkLh8M5RExCr8SfUA6hXCPRZkKh9yG1zYRqE69h11Q7y2ncVChicC8EXYLp4TQwK9M6p",
+     "slot": 531169446
+    },
+    {
+     "step": "UpdateOracle 884782",
+     "ok": true,
+     "err": null,
+     "sig": "3QbEjtejaiYq19ZNRr2E8GogSyTMre9wy89YaQwrFWifWC6q5jtKcdCpRHUJbLUj1wTvPHNbwP5JVp1wCEP3HWX6",
+     "slot": 531169452
+    },
+    {
+     "step": "UpdateOracle 902477",
+     "ok": true,
+     "err": null,
+     "sig": "2HCzFvfQZ9ejq5KuPMQx4WawqqTRt9mQJDZ6hP4FyyrhV2Cj7YC17jfYUYY7iGPKnm2rwzQbV2hidLYxbzfiPHDH",
+     "slot": 531169459
+    },
+    {
+     "at": "after four +2 % moves",
+     "market": {
+      "status": "Active",
+      "mark": "902477",
+      "oiLong": "10000002",
+      "rawLong": "10000002",
+      "adlLong": "1000000000",
+      "oiShort": "10000002",
+      "rawShort": "5000001005000001",
+      "adlShort": "1",
+      "kLong": "-975230000",
+      "kShort": "1662489996",
+      "buffer": "3751000",
+      "cumBadDebtPaid": "16249000",
+      "realizedPool": "166249001",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "125063",
+       "lockedMm": "500251",
+       "totalMm": "500251",
+       "totalIm": "625314",
+       "equity": "625314",
+       "side": "short",
+       "rawBasis": "5000000005000000",
+       "posPnl": "0",
+       "cachedMm": "500251",
+       "cachedIm": "625314",
+       "eff08abab6": "5000000",
+       "eff42efdfa": "10000000",
+       "trueEff": "10000000",
+       "im08abab6": "676858",
+       "im42efdfa": "1353721"
+      },
+      "Carol": {
+       "capital": "9998999497",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "9999999999",
+       "side": "long",
+       "rawBasis": "10000002",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "10000002",
+       "eff42efdfa": "10000002",
+       "trueEff": "10000002",
+       "im08abab6": "1353716",
+       "im42efdfa": "1353716"
+      }
+     }
+    },
+    {
+     "step": "Liquidate mode 0 Bob",
+     "ok": true,
+     "err": null,
+     "sig": "3DdFxz6DSrKuif1VYepCAmzGr6gBnYagfAmhc9RBdYhA2NQ5bLKHaF1HuVxjmpetfH4gpUhpz6w3b7F7cddX2dqG",
+     "slot": 531169464
+    },
+    {
+     "at": "after Liquidate mode 0 of Bob",
+     "market": {
+      "status": "Active",
+      "mark": "902477",
+      "oiLong": "2",
+      "rawLong": "10000002",
+      "adlLong": "199",
+      "oiShort": "2",
+      "rawShort": "1000000001",
+      "adlShort": "1",
+      "kLong": "-975230000",
+      "kShort": "1662489996",
+      "buffer": "2376313",
+      "cumBadDebtPaid": "17623687",
+      "realizedPool": "168249002",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "0"
+      },
+      "Carol": {
+       "capital": "9998999497",
+       "lockedMm": "1000502",
+       "totalMm": "1000502",
+       "totalIm": "1250627",
+       "equity": "9999999999",
+       "side": "long",
+       "rawBasis": "10000002",
+       "posPnl": "0",
+       "cachedMm": "1000502",
+       "cachedIm": "1250627",
+       "eff08abab6": "1",
+       "eff42efdfa": "2",
+       "trueEff": "2",
+       "im08abab6": "1",
+       "im42efdfa": "2"
+      }
+     }
+    }
+   ],
+   "market": "2VwGnfevWzjqp1UH1eJoUguXE8nVGyU5w1tiKBveoi2K",
+   "verdict": {
+    "reachable": true,
+    "bobOpenWithHalfIm": "OK",
+    "imStored": "625314",
+    "imTrue": "1250627",
+    "im08abab6Formula": "625314",
+    "bobLiquidation": "OK",
+    "badDebtPaidByBufferMicroUsd": "1374687",
+    "bufferEnd": "2376313",
+    "marketEnd": "Active"
+   }
+  },
+  "i46": {
+   "ranAt": "2026-12-09T11:32:44.253Z",
+   "steps": [
+    {
+     "step": "CreateMarket",
+     "ok": true,
+     "err": null,
+     "sig": "NZrtteVEwJHQy7NAoyyR6LGtSDEySsDQ8cQbHDmw6EAAMi8PEU36MbdLPik5E4Hh4qr9jdJJU6DbVmjfcmzQYnE",
+     "slot": 531169470
+    },
+    {
+     "step": "DepositBuffer $1000000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "2pHusyxXwgiuyGyUPk5FvLT6L3YURjrvQRoEKJ4CZwNadmoe8r3eywvZgnVticGtTPBALdzBkgFHX55ZnY1eWiF5",
+     "slot": 531169476
+    },
+    {
+     "step": "portfolio Whale + deposit $12999999.987000",
+     "ok": true,
+     "err": null,
+     "sig": "4yDkQXSvp5oHttCP1EEtez5hk6aVeu3HmNditrT9zuCMMAR2X3zXWHvHSK1pcdJUahbS4FdY7hX1Hj3akVQEPXWV",
+     "slot": 531169481
+    },
+    {
+     "step": "portfolio Eve + deposit $0.013000",
+     "ok": true,
+     "err": null,
+     "sig": "3U8djSPK7hS6eEcH57JXnGC5J1KKWwdAoYuSHAKneGmyczjmq8QVGKobfLURoCTaVK7YVaCGRurZrN5rdTKQQ9zt",
+     "slot": 531169486
+    },
+    {
+     "step": "portfolio Bob + deposit $20000000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "2c9xpYNdt4Tzs2aHSFYphRDMcMz7cNhSu9sq7GyNrfus5L6PCjeeB1THyhi5fRVDAE2eSCsNbVZdJdZsDqKbPBNJ",
+     "slot": 531169492
+    },
+    {
+     "step": "portfolio Alice + deposit $500000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "37F6Nrw4uCb4j6bPYQAUN5d8vnQzXr5hBiSWqDVtiWvFijfAd7Yf9dbz9ubnPFi3Lbx2f1sskzbkeH5KsRYUbeBo",
+     "slot": 531169497
+    },
+    {
+     "step": "Trade open: Whale long 999999999 vs Bob",
+     "ok": true,
+     "err": null,
+     "sig": "4q7WgJCLXg88BpbruYNSpfzbYqLyPVFbMNfcjojr3ZzkiXpwMaT2wSNGYYdPqNMDADihrF1SNBXVBbWhs7UMdmMN",
+     "slot": 531169502
+    },
+    {
+     "step": "Trade open: Eve long 1 vs Bob",
+     "ok": true,
+     "err": null,
+     "sig": "4DuojBZFFRQc7XWKLXKCxgEw5qPFP649LU1CVvHgDFvkMP1hVBYnBiT1U5WkWSYVE2xhHs7aPApqFit7NezBP5gy",
+     "slot": 531169508
+    },
+    {
+     "step": "UpdateOracle 98000000000",
+     "ok": true,
+     "err": null,
+     "sig": "qKXxLqjNcav9NUgLM4Ujqh8hHrkBM3ioRGfzmHNFLwmFyw2E1dUdvXabs6EtTo3mF4eXi3shXZDDWU5W27cQZYs",
+     "slot": 531169512
+    },
+    {
+     "step": "UpdateOracle 96040000000",
+     "ok": true,
+     "err": null,
+     "sig": "5Sfz8owz2ehF9dfbFKU38nmiSokHrhPdm5BAuBnSLfDNV3iURQA5Nkexc1rwCksukRWV5Pk8fxHQTqPRXap7tmgC",
+     "slot": 531169519
+    },
+    {
+     "step": "UpdateOracle 94119200000",
+     "ok": true,
+     "err": null,
+     "sig": "fmpE5x9WHh6FLvERizk5PTU2hX9Ki3b1eXVASxQQoWaWStuucBcu1fgYeVi34J6PgxY9wohQjLE1PTQ1PB5isGk",
+     "slot": 531169525
+    },
+    {
+     "step": "UpdateOracle 92236816000",
+     "ok": true,
+     "err": null,
+     "sig": "61jouhUSRKnveaYUR4Zu6pDaqfXzkdp3N3a9htkxyLKCmaZZ8m89wmHryJfk7j9gL7XHCU9V26rNiazH5ipByWTK",
+     "slot": 531169531
+    },
+    {
+     "step": "UpdateOracle 90392079680",
+     "ok": true,
+     "err": null,
+     "sig": "4TBDZmxvTptFeZy5NSH8HyQc6YvBLHq2zQMBA1Fonv2q29vDMAHNytg72bX7AQBMBrnyEvqaXjKwJwXWJcSibnz7",
+     "slot": 531169538
+    },
+    {
+     "step": "UpdateOracle 88584238087",
+     "ok": true,
+     "err": null,
+     "sig": "3oLnTdYbXPfB5mUsh6XFKHL9ZZxSGpxRm7sWyFfwn2Z2DtDvEWhSgADdxZvENoEuk9anfesuYqtH23qbvhTnkh61",
+     "slot": 531169544
+    },
+    {
+     "step": "UpdateOracle 86812553326",
+     "ok": true,
+     "err": null,
+     "sig": "3VKeRWUEKSjncdsQyjZP7x2TEnTvyGhhaoyp8KhZMSWrhtvzwv1exaeLde2vtV7rRn3QQ6tcNWgS2BGTCsSwV32c",
+     "slot": 531169551
+    },
+    {
+     "step": "Liquidate mode 0 Whale",
+     "ok": true,
+     "err": null,
+     "sig": "3Rd2yJu3YR4wQ91znrCgexjmRLGry96qYc7LgXTFoebiSLriBJiJvmm8RQZMgXCkKx64KUT2cXVCy3e9vVyyHK5R",
+     "slot": 531169556
+    },
+    {
+     "at": "after the whale's liquidation (mode 0)",
+     "market": {
+      "status": "Active",
+      "mark": "86812553326",
+      "oiLong": "1",
+      "rawLong": "1",
+      "adlLong": "1000000000",
+      "oiShort": "1",
+      "rawShort": "1000000000",
+      "adlShort": "1",
+      "kLong": "-131874466740000",
+      "kShort": "131874466740000",
+      "buffer": "812553326187",
+      "cumBadDebtPaid": "187446673813",
+      "realizedPool": "13187446660813",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Whale": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "0"
+      },
+      "Eve": {
+       "capital": "2000",
+       "lockedMm": "11000",
+       "totalMm": "11000",
+       "totalIm": "13000",
+       "equity": "13000",
+       "side": "long",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "11000",
+       "cachedIm": "13000",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "11286",
+       "im42efdfa": "11286"
+      },
+      "Bob": {
+       "capital": "9000000000000",
+       "lockedMm": "11000000000000",
+       "totalMm": "11000000000000",
+       "totalIm": "13000000000000",
+       "equity": "20000000000000",
+       "side": "short",
+       "rawBasis": "1000000000",
+       "posPnl": "0",
+       "cachedMm": "11000000000000",
+       "cachedIm": "13000000000000",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "11286",
+       "im42efdfa": "11287"
+      }
+     }
+    },
+    {
+     "step": "Trade open: Alice long 9999999 vs Bob",
+     "ok": true,
+     "err": null,
+     "sig": "2fCVncmQV6M3UvVA1jfBeLrQc12YYfPZj6ufqSqPRvJN4uXDNFCEsnPbzgw25PfwDKNcdAccUoeyAZ3ZuzvZVeTt",
+     "slot": 531169561
+    },
+    {
+     "at": "after Alice opens long 9,999,999 with $500,000",
+     "market": {
+      "status": "Active",
+      "mark": "86812553326",
+      "oiLong": "10000000",
+      "rawLong": "10000000",
+      "adlLong": "1000000000",
+      "oiShort": "10000000",
+      "rawShort": "10000000000000000",
+      "adlShort": "1",
+      "kLong": "-131874466740000",
+      "kShort": "131874466740000",
+      "buffer": "812553326187",
+      "cumBadDebtPaid": "187446673813",
+      "realizedPool": "13187446660813",
+      "totalPosPnl": "13187446674000",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "404506200890",
+       "lockedMm": "95493799110",
+       "totalMm": "95493799110",
+       "totalIm": "112856308039",
+       "equity": "500000000000",
+       "side": "long",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "95493799110",
+       "cachedIm": "112856308039",
+       "eff08abab6": "9999999",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999999",
+       "im08abab6": "112856308039",
+       "im42efdfa": "112856308039"
+      },
+      "Bob": {
+       "capital": "19904506191341",
+       "lockedMm": "95493808659",
+       "totalMm": "95493808659",
+       "totalIm": "112856319324",
+       "equity": "33187446674000",
+       "side": "short",
+       "rawBasis": "10000000000000000",
+       "posPnl": "13187446674000",
+       "cachedMm": "95493808659",
+       "cachedIm": "112856319324",
+       "eff08abab6": "10000000",
+       "eff42efdfa": "10000000",
+       "trueEff": "10000000",
+       "im08abab6": "112856319324",
+       "im42efdfa": "112856319329"
+      },
+      "Eve": {
+       "capital": "2000",
+       "lockedMm": "11000",
+       "totalMm": "11000",
+       "totalIm": "13000",
+       "equity": "13000",
+       "side": "long",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "11000",
+       "cachedIm": "13000",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "11286",
+       "im42efdfa": "11286"
+      }
+     }
+    },
+    {
+     "step": "Liquidate mode 0 Eve",
+     "ok": true,
+     "err": null,
+     "sig": "2m2hV2WjWKH4ktGVa8DrNzyRkHJVuqWFcz5wpehKFsp3wGD2JuLbbyZLbHeag7NkmH7q88C4uxP4cJTbBSNfhCeZ",
+     "slot": 531169564
+    },
+    {
+     "at": "after Liquidate mode 0 of Eve's $0.10 long",
+     "market": {
+      "status": "Active",
+      "mark": "86812553326",
+      "oiLong": "0",
+      "rawLong": "9999999",
+      "adlLong": "0",
+      "oiShort": "0",
+      "rawShort": "10000000000000000",
+      "adlShort": "0",
+      "kLong": "-131874466740000",
+      "kShort": "131874466740000",
+      "buffer": "812553325999",
+      "cumBadDebtPaid": "187446674001",
+      "realizedPool": "13187446674001",
+      "totalPosPnl": "13187446674000",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "404506200890",
+       "lockedMm": "95493799110",
+       "totalMm": "95493799110",
+       "totalIm": "112856308039",
+       "equity": "500000000000",
+       "side": "long",
+       "rawBasis": "9999999",
+       "posPnl": "0",
+       "cachedMm": "95493799110",
+       "cachedIm": "112856308039",
+       "eff08abab6": "0",
+       "eff42efdfa": "0",
+       "trueEff": "0",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Bob": {
+       "capital": "19904506191341",
+       "lockedMm": "95493808659",
+       "totalMm": "95493808659",
+       "totalIm": "112856319324",
+       "equity": "33187446674000",
+       "side": "short",
+       "rawBasis": "10000000000000000",
+       "posPnl": "13187446674000",
+       "cachedMm": "95493808659",
+       "cachedIm": "112856319324",
+       "eff08abab6": "0",
+       "eff42efdfa": "0",
+       "trueEff": "0",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Eve": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "0"
+      }
+     }
+    },
+    {
+     "step": "ClearDeadLeg Alice (no signature of its owner)",
+     "ok": true,
+     "err": null,
+     "sig": "5po4PpR6T44WjvsUoRzm4Vbk3vUYfunxoJC26cHrsnjT7WSW6fUB5ELkT3PFd9o5PtMSFhVUGyJWHYe3AMMR41PG",
+     "slot": 531169570
+    },
+    {
+     "step": "ClearDeadLeg Bob (no signature of its owner)",
+     "ok": true,
+     "err": null,
+     "sig": "4S1WKyWseLXU1GrA5aN2ex7jm2Pbm7QJxnTgohBnj4YfJRA2kAUj6iRE24si1EYR3yp7XBwoP5rycRE8YyXT2h7B",
+     "slot": 531169575
+    },
+    {
+     "at": "after ClearDeadLeg of Alice and of Bob by a stranger",
+     "market": {
+      "status": "Active",
+      "mark": "86812553326",
+      "oiLong": "0",
+      "rawLong": "0",
+      "adlLong": "1000000000",
+      "oiShort": "0",
+      "rawShort": "0",
+      "adlShort": "1000000000",
+      "kLong": "-131874466740000",
+      "kShort": "131874466740000",
+      "buffer": "812553325999",
+      "cumBadDebtPaid": "187446674001",
+      "realizedPool": "1",
+      "totalPosPnl": "0",
+      "activeLegs": "0"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "500000000000",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "500000000000"
+      },
+      "Bob": {
+       "capital": "33187446674000",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "33187446674000"
+      }
+     }
+    }
+   ],
+   "market": "Eqq6JjAqxzTaTgqNG8VTRka46jwwwVx6yKfZ4CiWxEZX",
+   "verdict": {
+    "whaleLiquidation": "OK",
+    "marketAfterWhale": "Active",
+    "adlShortAfterWhale": "1",
+    "aliceOpen": "OK",
+    "eveLiquidation": "OK",
+    "oiAfterEve": {
+     "long": "0",
+     "short": "0"
+    },
+    "aliceLegAfterEve": "9999999",
+    "aliceEffAfterEve": "0",
+    "clearAlice": "OK",
+    "clearBob": "OK",
+    "aliceLegAtEnd": null,
+    "bothSidesWiped": true
+   }
+  },
+  "floor": {
+   "ranAt": "2026-12-09T11:33:10.777Z",
+   "steps": [
+    {
+     "step": "CreateMarket",
+     "ok": true,
+     "err": null,
+     "sig": "54fx3Rf36KfdytKhEDpy4BzG63P9tJwNcr95gZRemVy8spaF14W6THQwQDeGL7ucyHqchpoKHWbvTFQESDVyYvdH",
+     "slot": 531169580
+    },
+    {
+     "step": "DepositBuffer $20.000000",
+     "ok": true,
+     "err": null,
+     "sig": "5dEt6rwQnePVZgsNdPMoBUjUkJvZYY9aR9RPHk6mZCEiiRKNL1CW4N8H6NzSmMdYW8WhFzzVr4FLBRVKef73ddLj",
+     "slot": 531169585
+    },
+    {
+     "step": "portfolio Alice + deposit $149.850000",
+     "ok": true,
+     "err": null,
+     "sig": "MXQBbBFVWLPUpDknHRnaBSgxYv9RsT2njEtrX7Gd1dBybPyNkvSHWujQM1gb151GeVeZ6o4Poczk9kMdKDeovAG",
+     "slot": 531169589
+    },
+    {
+     "step": "portfolio Carol + deposit $10000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "4QczvL9jnCrsKFMK9ZzmSSwBTjf43qRK7w3kHGxF5CzEL9TpsRG4xyJPAgz9RtYQRH8xYKq3JU6pJvnnwGdsryAP",
+     "slot": 531169595
+    },
+    {
+     "step": "portfolio Sam + deposit $1000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "4Ndv5e6xGo33r9emdarXrEHsayo56vUgpYxMHzwVe3vMP6Y4XV2TtE7YMGjYAQQqexxwHDb88eoBCLMQANQ2qAcf",
+     "slot": 531169600
+    },
+    {
+     "step": "Trade open: Alice long 999000000 vs Sam",
+     "ok": true,
+     "err": null,
+     "sig": "ZRPpC9noZVRh1wYWV9yNcnGsXkXfzUnmkC2feNSLQHKjekUtuUGTuidEEGznBUu4fC8w438BhpM4yXEYfzAzEzm",
+     "slot": 531169605
+    },
+    {
+     "step": "Trade open: Carol long 1000001 vs Sam",
+     "ok": true,
+     "err": null,
+     "sig": "3q4imyXSiHskkTBvhsM53q5HnXfdDmzig9CXVaaaqq6spLtVQvWusEjmWY12a14X8sdEn2VYm2cou6qyb56poo2T",
+     "slot": 531169611
+    },
+    {
+     "step": "UpdateOracle 980000",
+     "ok": true,
+     "err": null,
+     "sig": "5VMbydHSmZWvRaYXC7Zs6bsTZhBdMiMT7spoegZyYfjXizmq2Jx89C2ob4KmgcRg5mstmRGW7wNBAKfQkWLNLCxc",
+     "slot": 531169616
+    },
+    {
+     "step": "UpdateOracle 960400",
+     "ok": true,
+     "err": null,
+     "sig": "2zoqjqGVV9N8qK3cav6ihwWUkMCfvyqo96dNcKVPMeFmMBT4iQCXKRREyGBvxCxcxwDsvyGkBwsEjibdzkZbrn3w",
+     "slot": 531169623
+    },
+    {
+     "step": "UpdateOracle 941192",
+     "ok": true,
+     "err": null,
+     "sig": "3aRKsLLpSVAjhBxyJzdmwdqwkbnzFLhKYYeWpCZcNUWLTtomAjTWt5JvyikXAHUBtWeVPYdf1tSvwgJ4uXezaHLX",
+     "slot": 531169629
+    },
+    {
+     "step": "UpdateOracle 922369",
+     "ok": true,
+     "err": null,
+     "sig": "3PWuwzh4ScY9p7HAdA5n1bGBsyefGpdTCzBurWGZjdGCyG9svmBZ6WN68KQdhejA9pYPgU3bDhctbibTkTQyKyLc",
+     "slot": 531169634
+    },
+    {
+     "step": "UpdateOracle 903922",
+     "ok": true,
+     "err": null,
+     "sig": "2FfwExCw2QtNHqv3GVog3GYU7cDfoDh44WjNHmgibJSScR9N5VZkjsv7kCHmNpg8AwGfocGU8scR7XMxaW6cuoZW",
+     "slot": 531169641
+    },
+    {
+     "step": "UpdateOracle 885844",
+     "ok": true,
+     "err": null,
+     "sig": "3PASdTtpan61dMtjh5Hj2ipq8yyiGkR9b3dqwMFNys32KSGsjMphYBRV3umwUEcM8pCQYQmgQtHf9Eksod5k1W8s",
+     "slot": 531169646
+    },
+    {
+     "step": "UpdateOracle 868128",
+     "ok": true,
+     "err": null,
+     "sig": "61kG7SmAjpCWoDSUsuSEw9K7tReCV7GzaqnrErT8XMU9dyqsCXzmdxzhqSgM7FFD84xe7rqTru2Emehp6F9Msv3C",
+     "slot": 531169652
+    },
+    {
+     "step": "UpdateOracle 850766",
+     "ok": true,
+     "err": null,
+     "sig": "2gLobHim7C9WLfMJXAS3dAobx4PBt5dXAhR58Qo1kEDSgoG6Fm73EMVELYgvXRp64LQw97LQe911uiwMMoeu4pqq",
+     "slot": 531169658
+    },
+    {
+     "step": "UpdateOracle 833751",
+     "ok": true,
+     "err": null,
+     "sig": "4wiDqsMCYaiCUYJJxRXDEhjvVRVB3uGk6g3UTARjvZUqJRmdVKXHF5oH9wTi2eRYmUtpCF5AXt1fTfu157rx3f97",
+     "slot": 531169664
+    },
+    {
+     "at": "before Alice's liquidation",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "1000000001",
+      "rawLong": "1000000001",
+      "adlLong": "1000000000",
+      "oiShort": "1000000001",
+      "rawShort": "1000000001",
+      "adlShort": "1000000000",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "20000000",
+      "cumBadDebtPaid": "0",
+      "realizedPool": "0",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "29970000",
+       "lockedMm": "119880000",
+       "totalMm": "119880000",
+       "totalIm": "149850000",
+       "equity": "149850000",
+       "side": "long",
+       "rawBasis": "999000000",
+       "posPnl": "0",
+       "cachedMm": "119880000",
+       "cachedIm": "149850000",
+       "eff08abab6": "999000000",
+       "eff42efdfa": "999000000",
+       "trueEff": "999000000",
+       "im08abab6": "124937588",
+       "im42efdfa": "124937588"
+      },
+      "Carol": {
+       "capital": "9999879999",
+       "lockedMm": "120001",
+       "totalMm": "120001",
+       "totalIm": "150001",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "1000001",
+       "posPnl": "0",
+       "cachedMm": "120001",
+       "cachedIm": "150001",
+       "eff08abab6": "1000001",
+       "eff42efdfa": "1000001",
+       "trueEff": "1000001",
+       "im08abab6": "125063",
+       "im42efdfa": "125063"
+      },
+      "Sam": {
+       "capital": "879999999",
+       "lockedMm": "120000001",
+       "totalMm": "120000001",
+       "totalIm": "150000001",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "1000000001",
+       "posPnl": "0",
+       "cachedMm": "120000001",
+       "cachedIm": "150000001",
+       "eff08abab6": "1000000001",
+       "eff42efdfa": "1000000001",
+       "trueEff": "1000000001",
+       "im08abab6": "125062651",
+       "im42efdfa": "125062651"
+      }
+     }
+    },
+    {
+     "step": "Liquidate mode 0 Alice",
+     "ok": true,
+     "err": null,
+     "sig": "29WN88dZgtpm4yrxffoLTy5qTa8KiBtUQwEExzq5aRW1QPW1tQmQEjythvXTavqjuthYYBa4CZSW2xgkGVoybdgH",
+     "slot": 531169670
+    },
+    {
+     "at": "after Alice's liquidation (mode 0, the buffer pays)",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "1000001",
+      "rawLong": "1000001",
+      "adlLong": "1000000000",
+      "oiShort": "1000001",
+      "rawShort": "1000000001",
+      "adlShort": "1000000",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "3767249",
+      "cumBadDebtPaid": "16232751",
+      "realizedPool": "166082751",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Alice": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "0"
+      },
+      "Carol": {
+       "capital": "9999879999",
+       "lockedMm": "120001",
+       "totalMm": "120001",
+       "totalIm": "150001",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "1000001",
+       "posPnl": "0",
+       "cachedMm": "120001",
+       "cachedIm": "150001",
+       "eff08abab6": "1000001",
+       "eff42efdfa": "1000001",
+       "trueEff": "1000001",
+       "im08abab6": "125063",
+       "im42efdfa": "125063"
+      },
+      "Sam": {
+       "capital": "879999999",
+       "lockedMm": "120000001",
+       "totalMm": "120000001",
+       "totalIm": "150000001",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "1000000001",
+       "posPnl": "0",
+       "cachedMm": "120000001",
+       "cachedIm": "150000001",
+       "eff08abab6": "1000000",
+       "eff42efdfa": "1000001",
+       "trueEff": "1000001",
+       "im08abab6": "125063",
+       "im42efdfa": "125064"
+      }
+     }
+    },
+    {
+     "step": "portfolio Bob + deposit $1.250637",
+     "ok": true,
+     "err": null,
+     "sig": "3i62fGxHtXStgg5PN8Fm5RRZWQquQn7jXniZ7fLJrpLznA8KfJr7fLBSGJtzCLCN4ao9Dw9r2shEMZtrCmaiW1pj",
+     "slot": 531169676
+    },
+    {
+     "step": "Trade open: Carol long 9999999 vs Bob",
+     "ok": true,
+     "err": null,
+     "sig": "5RdzLKk6KNrfK6w9yLwEDhJ8Tvx5mTP9hy3G5ryYgtQRoZx3fSbzfdy6Zwi6pVDhhzXqNWTWbvmMXnFqoW835Xwo",
+     "slot": 531169681
+    },
+    {
+     "at": "after Bob opens short 9,999,999",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "11000000",
+      "rawLong": "11000000",
+      "adlLong": "1000000000",
+      "oiShort": "11000000",
+      "rawShort": "10999989011",
+      "adlShort": "1000000",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "3767249",
+      "cumBadDebtPaid": "16232751",
+      "realizedPool": "166249001",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "250136",
+       "lockedMm": "1000501",
+       "totalMm": "1000501",
+       "totalIm": "1250626",
+       "equity": "1250637",
+       "side": "short",
+       "rawBasis": "9999989010",
+       "posPnl": "0",
+       "cachedMm": "1000501",
+       "cachedIm": "1250626",
+       "eff08abab6": "9999989",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999998",
+       "im08abab6": "1250626",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998733198",
+       "lockedMm": "1100552",
+       "totalMm": "1100552",
+       "totalIm": "1375690",
+       "equity": "9999833750",
+       "side": "long",
+       "rawBasis": "11000000",
+       "posPnl": "0",
+       "cachedMm": "1100552",
+       "cachedIm": "1375690",
+       "eff08abab6": "11000000",
+       "eff42efdfa": "11000000",
+       "trueEff": "11000000",
+       "im08abab6": "1375690",
+       "im42efdfa": "1375690"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 833751 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "2zwxs9stYBsupojHrTNheAj8B4Be2BQemWk8LfiyWFLLquNhQAe7LuyJEMXWcSfYrdzKtUBCnocXUKjpijTjvM1C",
+     "slot": 531169687
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": true,
+     "err": null,
+     "sig": "21Y6wXUEDajyMzeGfsi1vgwj9HvPa6RYJ5o62rhzA5xYUM6XyKtzXrzbCsvUSQn9nxHggTF5bpUp2Nxte3pj1k9e",
+     "slot": 531169690
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "5VoyExcixUAKZj93Aaks4vDuuwgU6gdpVpBVofPhZyQuqfsWcZPB5bD1aHgixUnMSVwfuHbr4t1Lop1pCroGP7BB",
+     "slot": 531169696
+    },
+    {
+     "at": "after funding update 1 + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "11000000",
+      "rawLong": "11000000",
+      "adlLong": "1000000000",
+      "oiShort": "11000000",
+      "rawShort": "10999989011",
+      "adlShort": "1000000",
+      "kLong": "-1662480000",
+      "kShort": "1662489989",
+      "buffer": "3767249",
+      "cumBadDebtPaid": "16232751",
+      "realizedPool": "166249001",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "250125",
+       "lockedMm": "1000501",
+       "totalMm": "1000501",
+       "totalIm": "1250626",
+       "equity": "1250626",
+       "side": "short",
+       "rawBasis": "9999989010",
+       "posPnl": "0",
+       "cachedMm": "1000501",
+       "cachedIm": "1250626",
+       "eff08abab6": "9999989",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999998",
+       "im08abab6": "1250626",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998733209",
+       "lockedMm": "1100552",
+       "totalMm": "1100552",
+       "totalIm": "1375690",
+       "equity": "9999833761",
+       "side": "long",
+       "rawBasis": "11000000",
+       "posPnl": "0",
+       "cachedMm": "1100552",
+       "cachedIm": "1375690",
+       "eff08abab6": "11000000",
+       "eff42efdfa": "11000000",
+       "trueEff": "11000000",
+       "im08abab6": "1375690",
+       "im42efdfa": "1375690"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 833751 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "4zoTQMqUYViZ9R2bWQRrz6xqtTKp4hgP8tpi5XMW11umVDKi4uqbL6PJJ45zHkoVMB8T9zKdBxfXTRSBRd6VuFmH",
+     "slot": 531169701
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": true,
+     "err": null,
+     "sig": "2gmBazKsBYzqGPpQ7Gnyo6tMGzL37B5aiC2TWa58JxSMVcR5SURFSV83CHTdu52vddGrer9pJNTnG8J75BSTbJtB",
+     "slot": 531169706
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "3aWTScrXUVzYuM52EAoJMBEo5HLryqhkjY924E9EEbyNLgfur7nNHNUrXSLPfXDLrjX5znrQ21PtURWr34i2AsKJ",
+     "slot": 531169712
+    },
+    {
+     "at": "after funding update 2 + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "11000000",
+      "rawLong": "11000000",
+      "adlLong": "1000000000",
+      "oiShort": "11000000",
+      "rawShort": "10999989011",
+      "adlShort": "1000000",
+      "kLong": "-1662470000",
+      "kShort": "1662489978",
+      "buffer": "3767249",
+      "cumBadDebtPaid": "16232751",
+      "realizedPool": "166249001",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "250114",
+       "lockedMm": "1000501",
+       "totalMm": "1000501",
+       "totalIm": "1250626",
+       "equity": "1250615",
+       "side": "short",
+       "rawBasis": "9999989010",
+       "posPnl": "0",
+       "cachedMm": "1000501",
+       "cachedIm": "1250626",
+       "eff08abab6": "9999989",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999998",
+       "im08abab6": "1250626",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998733220",
+       "lockedMm": "1100552",
+       "totalMm": "1100552",
+       "totalIm": "1375690",
+       "equity": "9999833772",
+       "side": "long",
+       "rawBasis": "11000000",
+       "posPnl": "0",
+       "cachedMm": "1100552",
+       "cachedIm": "1375690",
+       "eff08abab6": "11000000",
+       "eff42efdfa": "11000000",
+       "trueEff": "11000000",
+       "im08abab6": "1375690",
+       "im42efdfa": "1375690"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 833751 funding sign 1 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "5h11Ke26YBMCagvECDMg32eow76QQgqS3HDQ9fALjt5xmuY5WbinWKrP3wLAp4Bc6YEHh38LrAu8RVBtNeKyUJNc",
+     "slot": 531169716
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": true,
+     "err": null,
+     "sig": "4Z1emX23g515ZEqjJyqyiXySzRK3b6JwUgPzdiMf55hHm4GLtHkg6yyT9BSGeiFDyC8EcaVfL8bAb9tm4WbRH5Lm",
+     "slot": 531169720
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "mZui1ftqUe6RfdEzNzGJCJcdgghbxe6kq4ARdgtfxi2UPFTnhZayy77u1UHh21Eg4FmkTWfUBS1iS94TuvcsrcW",
+     "slot": 531169725
+    },
+    {
+     "at": "after funding update 3 + keeper refresh",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "11000000",
+      "rawLong": "11000000",
+      "adlLong": "1000000000",
+      "oiShort": "11000000",
+      "rawShort": "10999989011",
+      "adlShort": "1000000",
+      "kLong": "-1662460000",
+      "kShort": "1662489967",
+      "buffer": "3767249",
+      "cumBadDebtPaid": "16232751",
+      "realizedPool": "166249001",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "250103",
+       "lockedMm": "1000501",
+       "totalMm": "1000501",
+       "totalIm": "1250626",
+       "equity": "1250604",
+       "side": "short",
+       "rawBasis": "9999989010",
+       "posPnl": "0",
+       "cachedMm": "1000501",
+       "cachedIm": "1250626",
+       "eff08abab6": "9999989",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999998",
+       "im08abab6": "1250626",
+       "im42efdfa": "1250632"
+      },
+      "Carol": {
+       "capital": "9998733231",
+       "lockedMm": "1100552",
+       "totalMm": "1100552",
+       "totalIm": "1375690",
+       "equity": "9999833783",
+       "side": "long",
+       "rawBasis": "11000000",
+       "posPnl": "0",
+       "cachedMm": "1100552",
+       "cachedIm": "1375690",
+       "eff08abab6": "11000000",
+       "eff42efdfa": "11000000",
+       "trueEff": "11000000",
+       "im08abab6": "1375690",
+       "im42efdfa": "1375690"
+      }
+     }
+    },
+    {
+     "step": "UpdateOracle 833753 funding sign 0 e6 1",
+     "ok": true,
+     "err": null,
+     "sig": "35xp4H1M8BNr6foAyvtdcbfQSgXLMuicAt5KHRDnJ72NutYJYuJpfWgat2cdpRnCcc4wQBMpP53Xdc8L5yJi6QuK",
+     "slot": 531169731
+    },
+    {
+     "step": "RefreshLeg Bob",
+     "ok": true,
+     "err": null,
+     "sig": "5Xqyt2KktmVec48Ch8wwpQURWtbcYQUpbB7wCj4VrZFeWfEoDwsdfxdodg3QCzE4HsrZCkk2EHAW5sj29ycyuHhw",
+     "slot": 531169739
+    },
+    {
+     "step": "RefreshLeg Carol",
+     "ok": true,
+     "err": null,
+     "sig": "Yrp6YYN3K8kiTNBXcPHpd2P28bUChqBXuH1cRnjxCs6w1Un9rXXMaEoc843rrw8Cqha4DGvKMCN3UKGNqXHEFDN",
+     "slot": 531169744
+    },
+    {
+     "at": "after +2 of price with funding 1 the other way (longs pay)",
+     "market": {
+      "status": "Active",
+      "mark": "833753",
+      "oiLong": "11000000",
+      "rawLong": "11000000",
+      "adlLong": "1000000000",
+      "oiShort": "11000000",
+      "rawShort": "10999989011",
+      "adlShort": "1000000",
+      "kLong": "-1662450000",
+      "kShort": "1662489956",
+      "buffer": "3767249",
+      "cumBadDebtPaid": "16232751",
+      "realizedPool": "166249001",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Bob": {
+       "capital": "250090",
+       "lockedMm": "1000503",
+       "totalMm": "1000503",
+       "totalIm": "1250629",
+       "equity": "1250593",
+       "side": "short",
+       "rawBasis": "9999989010",
+       "posPnl": "0",
+       "cachedMm": "1000503",
+       "cachedIm": "1250629",
+       "eff08abab6": "9999989",
+       "eff42efdfa": "9999999",
+       "trueEff": "9999998",
+       "im08abab6": "1250629",
+       "im42efdfa": "1250635"
+      },
+      "Carol": {
+       "capital": "9998733240",
+       "lockedMm": "1100554",
+       "totalMm": "1100554",
+       "totalIm": "1375693",
+       "equity": "9999833794",
+       "side": "long",
+       "rawBasis": "11000000",
+       "posPnl": "0",
+       "cachedMm": "1100554",
+       "cachedIm": "1375693",
+       "eff08abab6": "11000000",
+       "eff42efdfa": "11000000",
+       "trueEff": "11000000",
+       "im08abab6": "1375693",
+       "im42efdfa": "1375693"
+      }
+     }
+    }
+   ],
+   "market": "2D12Wr4bxJop8o9AZkuQ2gJNqom3fiJ64qpe5TQYQvT2",
+   "verdict": {
+    "reachable": true,
+    "marketAfterAliceLiquidation": "Active",
+    "adlShort": "1000000",
+    "bobImStored": "1250626",
+    "bobIm08abab6Formula": "1250626",
+    "bobIm42efdfaFormula": "1250632",
+    "bobChargePerUpdateMicroUsd": [
+     "11",
+     "11",
+     "11"
+    ],
+    "honestChargeMicroUsd": "9",
+    "opposingUpdate": "OK",
+    "opposingUpdateKLongDelta": "10000",
+    "opposingUpdateKShortDelta": "-11"
+   }
+  },
+  "g3": {
+   "ranAt": "2026-12-09T11:47:20.428Z",
+   "steps": [
+    {
+     "step": "CreateMarket",
+     "ok": true,
+     "err": null,
+     "sig": "32uKsH3oiz1Xbp9Ff3rmvr3zZ8UTL5H1D9d5G65fF6V5o5yiu7FGP2ei1gmn7SrSeDGQtPpgrCZZP9SSJxCeTrf5",
+     "slot": 531173140
+    },
+    {
+     "step": "DepositBuffer $20.000000",
+     "ok": true,
+     "err": null,
+     "sig": "fykJvogd2F6Ngua1W7m3mcQ1hjRYUe8edg43VEC821KxHvGAFn66hGoEpxTGJWXSvUCydAcRdkLprFWFjUY7VSh",
+     "slot": 531173146
+    },
+    {
+     "step": "portfolio Alice + deposit $0.000150",
+     "ok": true,
+     "err": null,
+     "sig": "4qQtDd5ZQja3JKtSKpGNoVFNkG2jPts1FrEAvhZcqyhkFFgd83t1HoPovP9U3eJ647tu51ueBf2zehxFinFwbMv5",
+     "slot": 531173151
+    },
+    {
+     "step": "portfolio Carol + deposit $10000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "2bnJMz4AVbA29NohASWGF6e12NA4KkTvBdjN3FpyKfFBLPEJGMv5sPPC6EuvY3ZDWRZcfc36ds7xdTGyiawp2vED",
+     "slot": 531173156
+    },
+    {
+     "step": "portfolio Sam + deposit $1000.000000",
+     "ok": true,
+     "err": null,
+     "sig": "5S5dZqhDZHqJcE274K3EQHCRyeKyooqMDdTYtshNgNFEW4ZPENBamZpErXWsEungMUKSa53vtzR91AFWdq2h2sMs",
+     "slot": 531173162
+    },
+    {
+     "step": "portfolio Sue + deposit $0.000001",
+     "ok": true,
+     "err": null,
+     "sig": "2iHvpnatqRSvfUEvwyouyzHSLx4TQAGBz7KHyptHG5HkyrDLBKcFJpZUuLsKK223qKPoCPGqN3SJ49yWeh4MiRaf",
+     "slot": 531173167
+    },
+    {
+     "step": "Trade open: Alice long 999 vs Sam",
+     "ok": true,
+     "err": null,
+     "sig": "4VtnxzwzSm5t8cuXz7VFguKgKFYQgjJxCAiMvMT4Rj7mc4i4mhtSh8ekv3CXk7SGxhhu7wnz1vVRR2CkgA65zWue",
+     "slot": 531173172
+    },
+    {
+     "step": "Trade open: Carol long 1 vs Sue",
+     "ok": true,
+     "err": null,
+     "sig": "4n9tnwUa7DPTHd2dEMrq69oiMpBDmzBwW2EKJZK68G8ZZPqiSC4BHWzFBUYV95R5Bh312UN6NbRFcbMh7iC895WQ",
+     "slot": 531173177
+    },
+    {
+     "step": "UpdateOracle 980000",
+     "ok": true,
+     "err": null,
+     "sig": "5BS3gdDtdNJfvjcyqVdgB2LcPCngiy9cqsbD3MHCSygd9rVHEL5bguR8dGTb2thn41NmfhnmXTa2EHpQN48P3Sd7",
+     "slot": 531173183
+    },
+    {
+     "step": "UpdateOracle 960400",
+     "ok": true,
+     "err": null,
+     "sig": "QWto9N7semXUFtVWyUD1VbY5c6Ez19zRDY9pRzgJdf5U8w1SGonWF1fuJ3BQiwi6x9JniWWvdiv2Z2Ue7WhcHHC",
+     "slot": 531173189
+    },
+    {
+     "step": "UpdateOracle 941192",
+     "ok": true,
+     "err": null,
+     "sig": "3NMwBpaQursDnz7hvJqJoRvpc2PeaeCavvLNnbyMgVYhLwRtDiPFChT2dRSkR13piTjRGk5v823Qg1CRyhhd7C6n",
+     "slot": 531173194
+    },
+    {
+     "step": "UpdateOracle 922369",
+     "ok": true,
+     "err": null,
+     "sig": "388dbe7Vx7YSUMJV21rKHquxgVbHB8EtjWKxrZc9NGkgUFRv6LRPnB1SN2HjUsv3t4FH9ry8VwS2CrjwRE2UgK4d",
+     "slot": 531173200
+    },
+    {
+     "step": "UpdateOracle 903922",
+     "ok": true,
+     "err": null,
+     "sig": "4zwFnuxze6FR94hTZzcdUN1KLgemgmGmWZapi23Bcx5yR5ZFDmAWVsywNUKDkvLita8wQpCgxZhEXuphxSzJWGz4",
+     "slot": 531173207
+    },
+    {
+     "step": "UpdateOracle 885844",
+     "ok": true,
+     "err": null,
+     "sig": "5TBq5KkmdX8hVcfGZYk5VMLv9VjeoKrVN3Vztkj2F5Xr2nXvhdRfG8KQTE1Y2S761CwSzFuJaEDhUAUkS1XzvxAe",
+     "slot": 531173212
+    },
+    {
+     "step": "UpdateOracle 868128",
+     "ok": true,
+     "err": null,
+     "sig": "43t8aiBEWK2caps8PQ9ysENVbrvL7HbyjBYarzLgUMp5WQfqqzPeQRmTnSZxf5wHZzijcM5YDCHJUom6RZDPfStm",
+     "slot": 531173219
+    },
+    {
+     "step": "UpdateOracle 850766",
+     "ok": true,
+     "err": null,
+     "sig": "5JSktd6WHrAK6KM7DUQELqkTvFLhCxqeyz61wyYZ8AZBR7wagVP8CQthT237ZyCrtqnB7GMdRumiEgQd9txXGnFp",
+     "slot": 531173224
+    },
+    {
+     "step": "UpdateOracle 833751",
+     "ok": true,
+     "err": null,
+     "sig": "4FAZL9ATxJaQ66RgcyQvPpxdRFsUg313FbiAjoiPb1zkAieAo73ns4YsBCh36csJVLX8JbdXS4YNB5s8Fhi9qNeL",
+     "slot": 531173230
+    },
+    {
+     "step": "Liquidate mode 0 Alice",
+     "ok": true,
+     "err": null,
+     "sig": "2U1yR9mmqpRap5Cvp8isbLqno2gnnsSU16Ks1TmFTL6sE6drkByzju47v64CCxoKySEo2ZcZ76godRAFcdmGRtEv",
+     "slot": 531173236
+    },
+    {
+     "at": "after Alice's liquidation (1000 : 1 ADL of the short side)",
+     "market": {
+      "status": "Active",
+      "mark": "833751",
+      "oiLong": "1",
+      "rawLong": "1",
+      "adlLong": "1000000000",
+      "oiShort": "1",
+      "rawShort": "1000",
+      "adlShort": "1000000",
+      "kLong": "-1662490000",
+      "kShort": "1662490000",
+      "buffer": "19999983",
+      "cumBadDebtPaid": "17",
+      "realizedPool": "167",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Carol": {
+       "capital": "9999999999",
+       "lockedMm": "1",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Sam": {
+       "capital": "999999880",
+       "lockedMm": "120",
+       "totalMm": "120",
+       "totalIm": "150",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "999",
+       "posPnl": "0",
+       "cachedMm": "120",
+       "cachedIm": "150",
+       "eff08abab6": "0",
+       "eff42efdfa": "1",
+       "trueEff": "0",
+       "im08abab6": "1",
+       "im42efdfa": "2"
+      },
+      "Sue": {
+       "capital": "0",
+       "lockedMm": "1",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "1",
+       "side": "short",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "0",
+       "eff42efdfa": "1",
+       "trueEff": "0",
+       "im08abab6": "1",
+       "im42efdfa": "2"
+      }
+     }
+    },
+    {
+     "step": "RefreshLeg Sue",
+     "ok": true,
+     "err": null,
+     "sig": "2jAdBr7nfCryjN3hCvEYj3JqwWVQtLbC4nmEv1zEnm1kFPyau49v6kZMUotoPPqS3JAiwed2jy4nx25mfsosWCok",
+     "slot": 531173241
+    },
+    {
+     "step": "UpdateOracle 850426",
+     "ok": true,
+     "err": null,
+     "sig": "4boUerobvAiFmX4Bkw5Y8NKH1F5W7U8n74zh3mFWzxmNuZVSf2csA52acQSF68G9yLoCxfmMqW7uHn3WDEsY5PuM",
+     "slot": 531173247
+    },
+    {
+     "step": "RefreshLeg Sue",
+     "ok": true,
+     "err": null,
+     "sig": "3EXSVqzuCWqX6tQKSnBY7WjHtaKUQZxQeJPEvV8JMoaVuaWfqr63jCRUwYzH6WCuxenNQjWtWTBxZR2QaF7uoMcU",
+     "slot": 531173252
+    },
+    {
+     "step": "UpdateOracle 867434",
+     "ok": true,
+     "err": null,
+     "sig": "2AmFqtYER4526Ae4JJo2bZYryqbS4F7v6vgUNJCdM17QV6C4jm8cqoRwzp36VguDFi5gD1WcMcCCDAvkzn9GnFwR",
+     "slot": 531173258
+    },
+    {
+     "at": "after two +2 % moves (Sue refreshed after the first)",
+     "market": {
+      "status": "Active",
+      "mark": "867434",
+      "oiLong": "1",
+      "rawLong": "1",
+      "adlLong": "1000000000",
+      "oiShort": "1",
+      "rawShort": "1000",
+      "adlShort": "1000000",
+      "kLong": "-1325660000",
+      "kShort": "1662153170",
+      "buffer": "19999983",
+      "cumBadDebtPaid": "17",
+      "realizedPool": "168",
+      "totalPosPnl": "0",
+      "activeLegs": "3"
+     },
+     "portfolios": {
+      "Carol": {
+       "capital": "9999999999",
+       "lockedMm": "1",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "1",
+       "eff42efdfa": "1",
+       "trueEff": "1",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Sam": {
+       "capital": "999999880",
+       "lockedMm": "120",
+       "totalMm": "120",
+       "totalIm": "150",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "999",
+       "posPnl": "0",
+       "cachedMm": "120",
+       "cachedIm": "150",
+       "eff08abab6": "0",
+       "eff42efdfa": "1",
+       "trueEff": "0",
+       "im08abab6": "1",
+       "im42efdfa": "2"
+      },
+      "Sue": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "0",
+       "side": "short",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "0",
+       "eff42efdfa": "1",
+       "trueEff": "0",
+       "im08abab6": "1",
+       "im42efdfa": "2"
+      }
+     }
+    },
+    {
+     "step": "Liquidate mode 0 Sue",
+     "ok": true,
+     "err": null,
+     "sig": "4acNCrX41PiNq5koLCoCofimpkg7hBW8bWjEScXGCCrb2byqJAQLfP8JchwGGPLRkzThVMjPV3VhcUUwPXi7wQuT",
+     "slot": 531173263
+    },
+    {
+     "at": "after Liquidate mode 0 of Sue's 1-unit short",
+     "market": {
+      "status": "Active",
+      "mark": "867434",
+      "oiLong": "0",
+      "rawLong": "1",
+      "adlLong": "0",
+      "oiShort": "0",
+      "rawShort": "999",
+      "adlShort": "0",
+      "kLong": "-1325660000",
+      "kShort": "1662153170",
+      "buffer": "19999982",
+      "cumBadDebtPaid": "18",
+      "realizedPool": "169",
+      "totalPosPnl": "0",
+      "activeLegs": "2"
+     },
+     "portfolios": {
+      "Carol": {
+       "capital": "9999999999",
+       "lockedMm": "1",
+       "totalMm": "1",
+       "totalIm": "1",
+       "equity": "10000000000",
+       "side": "long",
+       "rawBasis": "1",
+       "posPnl": "0",
+       "cachedMm": "1",
+       "cachedIm": "1",
+       "eff08abab6": "0",
+       "eff42efdfa": "0",
+       "trueEff": "0",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Sam": {
+       "capital": "999999880",
+       "lockedMm": "120",
+       "totalMm": "120",
+       "totalIm": "150",
+       "equity": "1000000000",
+       "side": "short",
+       "rawBasis": "999",
+       "posPnl": "0",
+       "cachedMm": "120",
+       "cachedIm": "150",
+       "eff08abab6": "0",
+       "eff42efdfa": "0",
+       "trueEff": "0",
+       "im08abab6": "1",
+       "im42efdfa": "1"
+      },
+      "Sue": {
+       "capital": "0",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "0"
+      }
+     }
+    },
+    {
+     "step": "ClearDeadLeg Carol (no signature of its owner)",
+     "ok": true,
+     "err": null,
+     "sig": "3fFhFAxRCPhL7VezMyNcEUHXgkf2UdtLX1NZyoQAMc1Ys2QCWe7ZPFoXs9qBahKBsvzNmnt52ADiXbBA6SewqYTG",
+     "slot": 531173266
+    },
+    {
+     "step": "ClearDeadLeg Sam (no signature of its owner)",
+     "ok": true,
+     "err": null,
+     "sig": "3mwKof5MaYJtkNNAShUvEWouiEtk2Y68EN49qinQyeCVng2omp5rUU9rVLJ29n2iX8KBoKRAUTK9au27EvuyeVaH",
+     "slot": 531173271
+    },
+    {
+     "at": "after ClearDeadLeg of Carol and of Sam by a stranger",
+     "market": {
+      "status": "Active",
+      "mark": "867434",
+      "oiLong": "0",
+      "rawLong": "0",
+      "adlLong": "1000000000",
+      "oiShort": "0",
+      "rawShort": "0",
+      "adlShort": "1000000000",
+      "kLong": "-1325660000",
+      "kShort": "1662153170",
+      "buffer": "19999982",
+      "cumBadDebtPaid": "18",
+      "realizedPool": "4",
+      "totalPosPnl": "0",
+      "activeLegs": "0"
+     },
+     "portfolios": {
+      "Carol": {
+       "capital": "9999999999",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "9999999999"
+      },
+      "Sam": {
+       "capital": "1000000166",
+       "lockedMm": "0",
+       "totalMm": "0",
+       "totalIm": "0",
+       "equity": "1000000166"
+      }
+     }
+    }
+   ],
+   "market": "GNnkieHCD29sEq8LiyjHCaiAQ6Z6wq15AkRnQwQCmEP1",
+   "verdict": {
+    "aliceLiquidation": "OK",
+    "marketAfterAlice": "Active",
+    "shortSideAfterAlice": {
+     "oi": "1",
+     "raw": "1000",
+     "adl": "1000000"
+    },
+    "sueRefresh": "OK",
+    "sueLiquidation": "OK",
+    "marketAfterSue": "Active",
+    "oiBeforeSue": {
+     "long": "1",
+     "short": "1"
+    },
+    "oiAfterSue": {
+     "long": "0",
+     "short": "0"
+    },
+    "rawAfterSue": {
+     "long": "1",
+     "short": "999"
+    },
+    "badDebtPaidMicroUsd": "1",
+    "clearCarol": "OK",
+    "clearSam": "OK",
+    "marketEnd": "Active",
+    "bothSidesWipedOnAnActiveMarket": true
+   }
+  }
+ },
+ "percolator": "DVbqcGrcnQ3DHg9snxfJiZZtLWjvCYSWXSZ5evz1NQ3D",
+ "sha256": "b5c6ff8bd87d29e3cb9e96205111a5640760aa0d5afeb3c98cb89f48dc7ad14f",
+ "coreMath": "adlFloor",
+ "conservation": {
+  "ok": true,
+  "V": "34565574476880",
+  "spl": "34565574476880",
+  "sum": "34565574476880"
+ }
+}

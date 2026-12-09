@@ -1,0 +1,12 @@
+11:33:00.548 PHASE hold:45 from BTC +6.50% ETH +6.50% slot 531169533
+11:33:12.691 BTC +6.50% ETH +6.50% slot 531169584 | cross [BTC 67981 pnl $0.000000, ETH 2283845 pnl $0.000000] capital $163.427172 + locked $175.391879 | takeover [0, 0] $45.000000 | LP [69957, 2350239] $3819.279445 | buffers $693.420000 / $693.420000 | conservation 360 ok / 0 bad
+11:33:45.967 PHASE hold:45 done at BTC +6.50% ETH +6.50% slot 531169724 after 45 s
+11:33:46.940 PROBE at BTC 6.50% / ETH 6.50% (slot 531169728); cross capital $163.427172 + locked $175.391879
+11:33:51.367 PROBE BTC leg (unsettled $0.000000; ALONE eq $251.123107 vs MM $87.695935 = above maintenance; with the sibling ETH refreshed (its unsettled $0.000000 swept into the shared capital) eq $251.123107 vs MM $87.695935):
+11:33:51.368    Liquidate mode 1, LONG form [RefreshLeg ETH sibling, Liquidate + trailing ETH market] simulates ix#2 116 positionHealthy
+11:33:51.368    Liquidate mode 1 with the trailing market but WITHOUT the sibling's RefreshLeg simulates ix#1 122 stalePortfolioLeg
+11:33:51.368    Liquidate mode 1, short form (no sibling refresh, no trailing market) simulates ix#1 122 stalePortfolioLeg
+11:33:51.609 PROBE ETH leg (unsettled $0.000000; ALONE eq $251.123116 vs MM $87.695944 = above maintenance; with the sibling BTC refreshed (its unsettled $0.000000 swept into the shared capital) eq $251.123116 vs MM $87.695944):
+11:33:51.610    Liquidate mode 1, LONG form [RefreshLeg BTC sibling, Liquidate + trailing BTC market] simulates ix#2 116 positionHealthy
+11:33:51.610    Liquidate mode 1 with the trailing market but WITHOUT the sibling's RefreshLeg simulates ix#1 122 stalePortfolioLeg
+11:33:51.610    Liquidate mode 1, short form (no sibling refresh, no trailing market) simulates ix#1 122 stalePortfolioLeg

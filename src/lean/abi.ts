@@ -547,9 +547,43 @@ export const V2_PROGRAMS: readonly V2Program[] = ["percolator", "oracle_adapter"
  *  cash is stranded for as long as the module runs 8dc1bbe, while Deposit (no PDA signature) still takes money. Shown
  *  on devnet: lean-devnet/8dc1bbe/README.md. NEVER upgrade a module in place that serves pools holding insurance;
  *  V2_REV_LATEST therefore stays "08abab6" (the live code) and 8dc1bbe is selected explicitly (V2_REV=8dc1bbe, new
- *  program ids). */
-export type V2Rev = "06b4f17" | "08abab6" | "8dc1bbe";
-export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6", "8dc1bbe"];
+ *  program ids).
+ *
+ *  42efdfa vs 8dc1bbe — the "Typed-DSL Core" (Percolator/Core/*.lean replaces Program.lean as the entrypoint) plus the
+ *  fixes of upstream #42 / #45 / #46. ALL FIVE deployed ELFs are new because all five sources changed (the lean-svm pin
+ *  moved 0bf0352 -> f9d2737, but the two modules whose source did not change, limit_matcher and ewma_oracle, still
+ *  compile to their 8dc1bbe hashes). b81cc58 (the next upstream head: Program.lean deleted, proofs only) compiles the
+ *  SAME ELFs. NO account layout, size, opcode, account list,
+ *  instruction-data, error-number or PDA-seed change in the five deployed programs (lean-devnet/42efdfa/README.md has
+ *  the diff); the rule changes are (V2_REV_CAPS):
+ *    core (core-42efdfa.ts): coreMath "exactCeil" — D1 margins from ceil(rawB * oi / raw) + an ADL dust margin on an
+ *      ADL-reduced side, remainder gates on floor(rawB * oi / raw); D2 the winner's K gains floor(oi * dK / raw);
+ *      UpdateOracle nets price move and funding into ONE side payment (oracleNetPay); D3 a mode-0 liquidation that would
+ *      leave a side under adl 1e6 winds the market down and closes only the bankrupt leg (adlMinWindDown). On a side
+ *      that was never ADL-reduced (oi == rawBasis) all of it equals 08abab6.
+ *    oracle_adapter: a HYBRID (after-hours) adapter needs the 328 B cfg (lastValidBaseSlot @312, lastBaseId @320); a
+ *      312 B hybrid cfg fails every crank (adapterHybrid328). Non-hybrid 312 B cfgs are unchanged. InitAdapter refuses
+ *      an all-zero pinned Pyth feed id (305).
+ *    insurance_module: the receipt stores the exact deposit slot @80 (was padding) and the cooldown reads THAT
+ *      (insReceiptSlot); a receipt written by older code reads 0 there, i.e. no cooldown left. Seeds as at 8dc1bbe.
+ *    reward_module: InitReward only — quoteVault / targetEscrow / burnSink must have no delegate and no close
+ *      authority, burnMode 0 refuses the native mint and a target mint with a freeze authority (rewardInitStrict).
+ *    oracle_amm_matcher: accepts a 312 B or 328 B adapter cfg (was 312 B only).
+ *  V2_REV_LATEST stays "08abab6"; 42efdfa is selected explicitly (V2_REV=42efdfa) or by the deployed code hash.
+ *
+ *  55c7815 vs 42efdfa (= b81cc58) — two source changes, two new ELFs (percolator, reward_module); oracle_adapter,
+ *  insurance_module and oracle_amm_matcher are BYTE-IDENTICAL to 42efdfa. Nothing of the wire changes.
+ *    core (liqSameSideGuard): a mode-0 liquidation on an ACTIVE market whose proportional OI cut takes the WHOLE
+ *      remaining open interest (eff == minOi) while other legs of the liquidated leg's own side still hold raw basis
+ *      winds the market down and closes only the bankrupt leg. 42efdfa (and 08abab6) zero both sides' OI there — every
+ *      other position on both sides becomes a dead leg (the dust variant of upstream #46 that survives 42efdfa: it needs
+ *      an ADL-reduced side whose OI is so small that the leg's ceiling is all of it).
+ *    reward_module, InitReward ONLY: the target mint must have no freeze authority in EITHER burn mode (42efdfa:
+ *      burnMode 0 only), and Token-2022 mints with the Pausable (26) or PermissionedBurn (28) extension are refused next
+ *      to 6 / 12 / 14. Initialized reward cfgs are never re-checked: StartEpoch / SubmitBid / SettleEpoch / ClaimQuote
+ *      are unchanged. */
+export type V2Rev = "06b4f17" | "08abab6" | "8dc1bbe" | "42efdfa" | "55c7815";
+export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815"];
 export const V2_REV_LATEST: V2Rev = "08abab6";
 /** 08abab6: built from the tarball of 08abab6 with the lean-svm revision its lakefile.toml / lake-manifest.json pin
  *  (0bf0352), scripts/build-and-test.sh as shipped. Upstream deleted Percolator/Verify/MainnetFacts.lean at this commit;
@@ -580,6 +614,24 @@ export const V2_CODE_BY_REV: Readonly<Record<V2Rev, Readonly<Record<V2Program, {
     insurance_module: { len: 16_256, sha256: "013d3dac31acab3f83adebb193c05a2058e91ec89b1feccf7f848de933e0ff2c" },
     oracle_amm_matcher: { len: 25_656, sha256: "1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f" },
   },
+  // built from the tarball of 42efdfa with its pinned lean-svm f9d2737 (/home/ubuntu/build-tree/42efdfa/f9d2737),
+  // scripts/build-and-test.sh as shipped. PROOFS.md at 42efdfa still carries the 8dc1bbe table (percolator.so ->
+  // Percolator.Program, 97,416 B): upstream publishes NO hash for these ELFs, the only reference is this build.
+  "42efdfa": {
+    percolator: { len: 86_872, sha256: "60758b03a94858d2444a11398bc04cf3a28d28c70c9e012432a76d1baccf526e" },
+    oracle_adapter: { len: 22_224, sha256: "2b94c0adf61de778e4ed596f401df5a9d114329bdf39da2dac293a87ae32d5a0" },
+    reward_module: { len: 24_024, sha256: "8d12d590bf36f14d6a8b237fe518b302ed14199ab65ff421b0f5ea3f63659d93" },
+    insurance_module: { len: 16_264, sha256: "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667" },
+    oracle_amm_matcher: { len: 25_752, sha256: "f0c785d27c8a18936d78c70b46f6acc90d49224d470035cc08e03ba0aef8ca18" },
+  },
+  // built from the tarball of 55c7815 with its pinned lean-svm f9d2737 (/home/ubuntu/build-tree/55c7815/f9d2737)
+  "55c7815": {
+    percolator: { len: 86_944, sha256: "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650" },
+    oracle_adapter: { len: 22_224, sha256: "2b94c0adf61de778e4ed596f401df5a9d114329bdf39da2dac293a87ae32d5a0" },
+    reward_module: { len: 24_040, sha256: "f30c0f6695b210072bee05fcb94ff51664050398f6318da6f2df913c403e9608" },
+    insurance_module: { len: 16_264, sha256: "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667" },
+    oracle_amm_matcher: { len: 25_752, sha256: "f0c785d27c8a18936d78c70b46f6acc90d49224d470035cc08e03ba0aef8ca18" },
+  },
 };
 /** The ELFs of the LATEST revision (what scripts/lean-v2-deploy.ts deploys). */
 export const V2_CODE = V2_CODE_BY_REV[V2_REV_LATEST];
@@ -602,17 +654,37 @@ export const V2_REV_CAPS: Readonly<Record<V2Rev, {
   insReceiptSigner: boolean;
   /** insurance_module: Deposit needs status ACTIVE (101) and insFronted <= NAV * maxFrontBps / 10000 (103) */
   insLateDepositGuard: boolean;
+  /** core: how a leg on an ADL-reduced side is measured (core-42efdfa.ts CoreMath): "adlFloor" up to 8dc1bbe,
+   *  "exactCeil" at 42efdfa (D1 margins / remainder gates, D2 winner credit) */
+  coreMath: "adlFloor" | "exactCeil";
+  /** core: UpdateOracle nets the price move and the funding into ONE side payment (42efdfa; two payments before) */
+  oracleNetPay: boolean;
+  /** core: a mode-0 liquidation that would leave a side with 0 < adl < 1e6 winds the market down (42efdfa D3) */
+  adlMinWindDown: boolean;
+  /** oracle_adapter: a hybrid (after-hours) cfg must be 328 B; a 312 B hybrid cfg cannot crank */
+  adapterHybrid328: boolean;
+  /** insurance_module: the receipt stores the exact deposit slot @80 and the withdraw cooldown reads it */
+  insReceiptSlot: boolean;
+  /** reward_module: InitReward refuses token accounts with a delegate / close authority, and burnMode 0 on the native
+   *  mint or on a mint with a freeze authority */
+  rewardInitStrict: boolean;
+  /** core: a mode-0 liquidation that takes the whole remaining OI while its own side keeps other legs winds the market
+   *  down instead of zeroing both sides' OI (55c7815) */
+  liqSameSideGuard: boolean;
 }>> = {
-  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false },
-  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false },
-  "8dc1bbe": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true },
+  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false },
+  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false },
+  "8dc1bbe": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false },
+  "42efdfa": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: false },
+  "55c7815": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true },
 };
 /** The v2 revision a manifest's deployment runs: `commit` "08abab6" / "8dc1bbe" -> itself; every earlier v2 commit ->
  *  "06b4f17" (the predecessors share its rules). Throws on an r4 manifest. After an in-place program upgrade the
  *  manifest's `commit` must be rewritten — or use v2RevOfCode on the deployed program. */
 export function manifestV2Rev(m: { abi?: unknown; commit?: unknown } | null | undefined): V2Rev {
   if (manifestAbi(m) !== "v2") throw new Error("manifestV2Rev: not a v2 manifest");
-  return m?.commit === "08abab6" || m?.commit === "8dc1bbe" ? m.commit : "06b4f17";
+  if (m?.commit === "b81cc58") return "42efdfa";   // upstream's next head: Program.lean deleted, proofs only — the same eleven ELFs
+  return m?.commit === "08abab6" || m?.commit === "8dc1bbe" || m?.commit === "42efdfa" || m?.commit === "55c7815" ? m.commit : "06b4f17";
 }
 /** The revision whose `program` ELF has this sha256 (of exactly `len` code bytes), or null. Several revisions share an
  *  ELF (reward_module: all three; percolator / oracle_adapter / oracle_amm_matcher: 08abab6 == 8dc1bbe): the EARLIEST one
@@ -624,6 +696,7 @@ export function v2RevOfCode(program: V2Program, sha256: string): V2Rev | null {
 /** The insurance_module rules (V2_REV_CAPS ins*) of the module ELF with this sha256: "legacy" = the 06b4f17 / 08abab6
  *  module (2-seed pools, no receipt signer, no late-deposit guard), "8dc1bbe" = the #35 / #36 module; null = unknown code. */
 export function insModuleRevOfCode(sha256: string): "legacy" | "8dc1bbe" | null {
+  // 42efdfa: the 8dc1bbe rules (3-seed pools, receipt signer, late-deposit guard) + the exact deposit slot (insReceiptSlot)
   const r = v2RevOfCode("insurance_module", sha256);
   return r === null ? null : V2_REV_CAPS[r].insPoolSeedsCooldown ? "8dc1bbe" : "legacy";
 }

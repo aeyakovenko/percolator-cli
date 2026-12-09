@@ -151,7 +151,8 @@ import {
   planTakeoverSlice, planUnload, legClosableQty, unloadOwnQty, unloadFillsPerTick, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
   type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type SolventPolicy, type VaultAccounts, type ClusterName, type TakeoverSlicePlan, type CapitalRow,
 } from "../src/lean/index.js";
-import { sendTx, customCode } from "./_r4-eth-lib.js";
+import { sendTx, customCode, detectV2Rev } from "./_r4-eth-lib.js";
+import { manifestAbi, V2_REV_CAPS, type CoreMath } from "../src/lean/index.js";
 
 const HOME = process.env.HOME ?? os.homedir();
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -236,6 +237,15 @@ async function main() {
   const rpc = process.env.LEAN_RPC_URL ?? `https://${cluster === "mainnet" ? "mainnet" : cluster}.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`;
   const conn = new Connection(rpc, "confirmed");
   await assertCluster(conn, cluster);   // also in --dry: a manifest must never be evaluated against the wrong cluster
+  // which arithmetic the deployed core runs (by its code hash): 42efdfa measures a leg on an ADL-reduced side with
+  // ceil(rawB * oi / raw) + a dust margin and winds a market down at adl < 1e6 (src/lean/core-42efdfa.ts). Read once at
+  // start: an in-place upgrade of the core needs a restart of this keeper (the two agree while no side is ADL-reduced).
+  let coreMath: CoreMath | undefined, sameSideGuard = false;
+  if (manifestAbi(mani) === "v2") {
+    const d = await detectV2Rev(conn, "percolator", P, mani);
+    coreMath = V2_REV_CAPS[d.rev].coreMath; sameSideGuard = V2_REV_CAPS[d.rev].liqSameSideGuard;
+    log(`core ${P.toBase58()}: revision ${d.rev} (from its ${d.source}), arithmetic ${coreMath}${sameSideGuard ? ", same-side wind-down guard" : ""}`);
+  }
 
   // ---- keys
   const keyPath = process.env.LIQUIDATOR_KEYPAIR ?? `${HOME}/.config/solana/lean-mainnet-liquidator.json`;
@@ -462,7 +472,7 @@ async function main() {
     const mlist = [...mkeys.values()];
     const maccts = await getMany(mlist);
     const markets = new Map<string, MktState>();
-    mlist.forEach((k, i) => { if (isMkt(maccts[i])) markets.set(k.toBase58(), marketState(k, maccts[i]!.data)); });
+    mlist.forEach((k, i) => { if (isMkt(maccts[i])) markets.set(k.toBase58(), marketState(k, maccts[i]!.data, coreMath, sameSideGuard)); });
     for (const t of targets) if (!markets.has(t.key.toBase58())) throw new Error(`market ${t.symbol} ${t.key.toBase58()} is not a Market account of the program`);
     return { slot, pfls, markets, liqPfls, feeBalance: tokenAmount(cap(iAta)), solLamports: iOwner < 0 ? null : BigInt(cap(iOwner)?.lamports ?? 0), funderBalance: tokenAmount(cap(iFunder)) };
   }
@@ -654,7 +664,7 @@ async function main() {
     let fresh: MktState | null = null;
     for (let i = 0; i < 6 && !fresh; i++) {   // the RPC must have seen the liquidation: its slot is past the snapshot's
       const r = await conn.getAccountInfoAndContext(new PublicKey(mk), "confirmed").catch(() => null);
-      if (r?.value && BigInt(r.context.slot) > snap.slot && isMkt({ data: Buffer.from(r.value.data), owner: r.value.owner })) { fresh = marketState(new PublicKey(mk), Buffer.from(r.value.data)); snap.slot = BigInt(r.context.slot); }
+      if (r?.value && BigInt(r.context.slot) > snap.slot && isMkt({ data: Buffer.from(r.value.data), owner: r.value.owner })) { fresh = marketState(new PublicKey(mk), Buffer.from(r.value.data), coreMath, sameSideGuard); snap.slot = BigInt(r.context.slot); }
       else await sleep(400);
     }
     if (!fresh) { log(`WARNING could not re-read ${sym(mk)} after the mode-0 liquidation: its other liquidations wait for the next tick`); return rest.filter((y) => y.eval.market !== mk && !y.eval.siblings.some((sb) => sb.market === mk)); }

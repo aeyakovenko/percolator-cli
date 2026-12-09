@@ -33,6 +33,7 @@
 import { PublicKey } from "@solana/web3.js";
 import bs58 from "bs58";
 import { ADL_ONE, BPS_DEN, POS_SCALE, SIDE, STATUS, MktOff, PflOff, LegOff, MAX_LEGS, MAGIC, PORTFOLIO_SIZE } from "./constants.js";
+import { ADL_MIN, effQtyCeil, legCloseCapExact, marginWithAdlFloor, type CoreMath } from "./core-42efdfa.js";
 import { parseMarket, parsePortfolio } from "./parsers.js";
 import { RAMP_FRONT_COOLDOWN } from "./oracle-clamp.js";
 import { deriveAdl } from "./adl-heal.js";
@@ -50,6 +51,14 @@ export interface MktState {
    *  same realizeWinnerPnl on r4 and v2 @ 1ec11db); the LOSER side is (caps.frontLoss): r4 writes an unpaid front off
    *  in the bankrupt settlement and stamps the ramp on every repay, v2 @ 1ec11db does neither (see simSettleLeg). */
   abi?: LeanAbi;
+  /** the arithmetic of the core that owns the market (absent = "adlFloor": every core up to 08abab6 / 8dc1bbe).
+   *  "exactCeil" = percolator-lean 42efdfa (core-42efdfa.ts): margins from ceil(rawB * oi / raw) + the ADL dust margin,
+   *  the partial-liquidation remainder gated on floor(rawB * oi / raw) > 0, and a mode-0 close that would leave a side
+   *  under adl 1e6 winds the market down instead of ADL-ing it. Identical on a side that was never ADL-reduced. */
+  coreMath?: CoreMath;
+  /** 55c7815 (V2_REV_CAPS.liqSameSideGuard): a mode-0 close that takes the whole remaining OI while its own side keeps
+   *  other legs winds the market down instead of zeroing both sides' OI. Absent = false. */
+  liqSameSideGuard?: boolean;
   key: string; marketId: bigint; status: number;
   markPrice: bigint; lastOracleSlot: bigint; maxStaleness: bigint; lastRampSlot: bigint;
   imBps: bigint; mmBps: bigint; liqFeeBps: bigint; maxMoveBps: bigint; minMm: bigint; maxFrontBps: bigint;
@@ -73,10 +82,10 @@ export interface PflState {
   legs: LegState[];
 }
 
-export function marketState(key: PublicKey | string, b: Buffer): MktState {
+export function marketState(key: PublicKey | string, b: Buffer, coreMath?: CoreMath, liqSameSideGuard?: boolean): MktState {
   const m = parseMarket(b);
   return {
-    abi: m.abi,
+    abi: m.abi, ...(coreMath === undefined ? {} : { coreMath }), ...(liqSameSideGuard ? { liqSameSideGuard } : {}),
     key: typeof key === "string" ? key : key.toBase58(), marketId: m.marketId, status: m.status,
     markPrice: m.markPrice, lastOracleSlot: m.lastOracleSlot, maxStaleness: m.maxStaleness, lastRampSlot: m.lastRampSlot,
     imBps: m.imBps, mmBps: m.mmBps, liqFeeBps: m.liqFeeBps, maxMoveBps: m.maxMoveBps, minMm: m.minMm, maxFrontBps: m.maxFrontBps,
@@ -144,7 +153,15 @@ export function proportionalOiForRaw(rawClose: bigint, oiSide: bigint, rawSide: 
 const kOf = (m: MktState, side: number) => (side === SIDE.LONG ? m.kLong : m.kShort);
 const adlOf = (m: MktState, side: number) => (side === SIDE.LONG ? m.adlLong : m.adlShort);
 /** Effective (post-ADL) quantity of a leg: legEffectiveQty :434-439 */
-export const legEffQty = (m: MktState, l: Pick<LegState, "side" | "rawBasis">) => (l.side === SIDE.FLAT || l.rawBasis === 0n ? 0n : mulDiv(l.rawBasis, adlOf(m, l.side), ADL_ONE));
+const oiOf = (m: MktState, side: number) => (side === SIDE.LONG ? m.oiLong : m.oiShort);
+const rawOf = (m: MktState, side: number) => (side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort);
+const exact = (m: MktState) => m.coreMath === "exactCeil";
+/** effective quantity of `rawB` on `side` as the market's core measures it (08abab6: floor(rawB * adl / 1e9); 42efdfa: effQtyCeil) */
+const effOfRaw = (m: MktState, side: number, rawB: bigint) => (exact(m) ? effQtyCeil(rawB, oiOf(m, side), rawOf(m, side)) : mulDiv(rawB, adlOf(m, side), ADL_ONE));
+/** maintenance / initial margin of an effective quantity on `side` (42efdfa adds the ADL dust margin on a reduced side) */
+const marginOfEff = (m: MktState, side: number, eff: bigint, bps: bigint) => (exact(m) ? marginWithAdlFloor(eff, oiOf(m, side), rawOf(m, side), m.markPrice, bps, m.minMm) : marginWithFloor(eff, m.markPrice, bps, m.minMm));
+/** Effective (post-ADL) quantity of a leg: legEffectiveQty :434-439 (42efdfa: Kernels.sideEffQty) */
+export const legEffQty = (m: MktState, l: Pick<LegState, "side" | "rawBasis">) => (l.side === SIDE.FLAT || l.rawBasis === 0n ? 0n : effOfRaw(m, l.side, l.rawBasis));
 /** Notional of a leg at the mark, quote atoms (ceil, as the liquidation fee base). */
 export const legNotional = (m: MktState, l: Pick<LegState, "side" | "rawBasis">) => mulDivCeil(legEffQty(m, l), m.markPrice, POS_SCALE);
 /** Unsettled PnL of a leg at the market's current K: > 0 gain (floor), < 0 loss (ceil) — settleAndRefreshLeg :670-677. */
@@ -196,8 +213,8 @@ export function simSyncLegMargins(m: MktState, p: PflState, leg: LegState, curSl
   // least minMm of MM and IM even when its effective quantity floors to 0 (r4: 0 there)
   const floorActive = LEAN_ABI[m.abi ?? "r4"].caps.activeLegMinMargin && leg.side !== SIDE.FLAT && leg.rawBasis > 0n;
   const fl = (x: bigint) => (floorActive && x < m.minMm ? m.minMm : x);
-  const newMm = fl(marginWithFloor(eff, m.markPrice, m.mmBps, m.minMm));
-  const newIm = fl(marginWithFloor(eff, m.markPrice, m.imBps, m.minMm));
+  const newMm = fl(marginOfEff(m, leg.side, eff, m.mmBps));
+  const newIm = fl(marginOfEff(m, leg.side, eff, m.imBps));
   p.totalMm = (p.totalMm >= leg.cachedMm ? p.totalMm - leg.cachedMm : 0n) + newMm;
   p.totalIm = (p.totalIm >= leg.cachedIm ? p.totalIm - leg.cachedIm : 0n) + newIm;
   leg.cachedMm = newMm; leg.cachedIm = newIm; leg.lastRefreshSlot = curSlot; leg.bankruptMark = 0;
@@ -374,8 +391,7 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
   const eq = availCap + posPnl;
   const liquidatable = shortfall > 0n || eq < legMm;
   const deficit = legMm > eq ? legMm - eq : 0n;
-  const adlSide = adlOf(m, side);
-  const closeEff = mulDiv(rawClose, adlSide, ADL_ONE);
+  const closeEff = effOfRaw(m, side, rawClose);
   const notional = mulDivCeil(closeEff, m.markPrice, POS_SCALE);
   const maxFee = mulDiv(notional, m.liqFeeBps, BPS_DEN);
   const base = { settle, eq, mm: legMm, deficit, liquidatable, rawClose, remRaw, notional, maxFee };
@@ -387,10 +403,12 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
   const liqFee = min(targetFee, availCap);
 
   if (remRaw > 0n) {                                                                          // #107 partial-liquidation solvency
-    const remEff = mulDiv(remRaw, adlSide, ADL_ONE);
-    const remMm = marginWithFloor(remEff, m.markPrice, m.mmBps, m.minMm);
+    const remEff = effOfRaw(m, side, remRaw);
+    const remMm = marginOfEff(m, side, remEff, m.mmBps);
+    // 42efdfa (7f402de): the remainder must also be closeable through Trade — floor(remRaw * oi / raw) > 0
+    const remCapOk = !exact(m) || legCloseCapExact(remRaw, oiOf(m, side), rawOf(m, side)) > 0n;
     const postAvail = availCap - liqFee;
-    if (!(remEff > 0n && postAvail > 0n && postAvail + posPnl >= remMm && remMm >= m.minMm)) return fail("invalidParams", { ...base, liqFee });
+    if (!(remCapOk && remEff > 0n && postAvail > 0n && postAvail + posPnl >= remMm && remMm >= m.minMm)) return fail("invalidParams", { ...base, liqFee });
   }
   if (liqFee > 0n) {
     const feeFree = min(liqFee, freeCap), feeLock = liqFee - feeFree;
@@ -415,15 +433,28 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
     let eff = min(proportionalOiForRaw(rawClose, oiSide, rawSide), minOi);
     const rL = m.rawBasisLong - (side === SIDE.LONG ? rawClose : 0n), rS = m.rawBasisShort - (side === SIDE.SHORT ? rawClose : 0n);
     if (rL < 0n || rS < 0n) return fail("invalidParams", { ...base, liqFee });
+    let adlMinWindDown = !!m.liqSameSideGuard && eff === minOi && (side === SIDE.LONG ? rL : rS) > 0n;   // 55c7815
     if (eff < minOi) {
       const remOi = minOi - eff;
-      if ((rL > 0n && deriveAdl(remOi, rL) === 0n) || (rS > 0n && deriveAdl(remOi, rS) === 0n)) eff = minOi;
+      if (exact(m)) {
+        // 42efdfa D3 (TradeAndLiqOps :346-360): a wipe that would leave a side under ADL_MIN winds the market down and
+        // closes ONLY the bankrupt leg (closeSingleLegSide) — nobody else's OI moves
+        adlMinWindDown = (rL > 0n && deriveAdl(remOi, rL) < ADL_MIN) || (rS > 0n && deriveAdl(remOi, rS) < ADL_MIN);
+      } else if ((rL > 0n && deriveAdl(remOi, rL) === 0n) || (rS > 0n && deriveAdl(remOi, rS) === 0n)) eff = minOi;
     }
-    const oiL = m.oiLong - eff, oiS = m.oiShort - eff;
-    if (!(oiL <= rL && oiS <= rS)) return fail("invalidParams", { ...base, liqFee });
-    m.oiLong = oiL; m.oiShort = oiS; m.rawBasisLong = rL; m.rawBasisShort = rS;
-    m.adlLong = deriveAdl(oiL, rL); m.adlShort = deriveAdl(oiS, rS);
-    if (!bufAbi && rL === 0n && rS === 0n && m.totalPosPnl === 0n) m.deficitMode = 0;
+    if (adlMinWindDown) {
+      m.status = STATUS.WINDDOWN;
+      const long = side === SIDE.LONG, oi = long ? m.oiLong : m.oiShort, raw = long ? m.rawBasisLong : m.rawBasisShort;
+      const oiRed = oi === 0n || raw === 0n ? 0n : rawClose === raw ? oi : mulDiv(rawClose, oi, raw);
+      if (long) { m.oiLong = oi - oiRed; m.rawBasisLong = raw - rawClose; m.adlLong = deriveAdl(m.oiLong, m.rawBasisLong); }
+      else { m.oiShort = oi - oiRed; m.rawBasisShort = raw - rawClose; m.adlShort = deriveAdl(m.oiShort, m.rawBasisShort); }
+    } else {
+      const oiL = m.oiLong - eff, oiS = m.oiShort - eff;
+      if (!(oiL <= rL && oiS <= rS)) return fail("invalidParams", { ...base, liqFee });
+      m.oiLong = oiL; m.oiShort = oiS; m.rawBasisLong = rL; m.rawBasisShort = rS;
+      m.adlLong = deriveAdl(oiL, rL); m.adlShort = deriveAdl(oiS, rS);
+      if (!bufAbi && rL === 0n && rS === 0n && m.totalPosPnl === 0n) m.deficitMode = 0;
+    }
   }
   leg.rawBasis = remRaw;
   if (remRaw === 0n) { leg.side = SIDE.FLAT; if (m.activeLegs !== undefined && m.activeLegs > 0n) m.activeLegs -= 1n; }   // debitLegRaw
@@ -1158,8 +1189,8 @@ export function planTakeoverSlice(victim: PflState, legIndex: number, markets: R
   // "everything from qMin on" (issue #132.2): a slice larger than qTop fails although a smaller one passes.
   const okMemo = new Map<bigint, boolean>();
   const victimOk = (q: bigint) => { let r = okMemo.get(q); if (r === undefined) { const a = attempt(q); r = a.sim.liq.ok && a.sim.liq.rawClose === q; okMemo.set(q, r); } return r; };
-  const mV = markets.get(src.market)!, adlV = adlOf(mV, side);
-  const floored = (q: bigint) => marginWithFloor(mulDiv(rawB - q, adlV, ADL_ONE), mV.markPrice, mV.mmBps, mV.minMm) <= mV.minMm;
+  const mV = markets.get(src.market)!;
+  const floored = (q: bigint) => marginOfEff(mV, side, effOfRaw(mV, side, rawB - q), mV.mmBps) <= mV.minMm;
   let qPeak = rawB - 1n;
   if (floored(qPeak)) { let a = 1n, b = rawB - 1n; while (a < b) { const mid = (a + b) / 2n; if (floored(mid)) b = mid; else a = mid + 1n; } qPeak = a; }
   // an accepted quantity to search from: the peak (rounding can move it by a unit), else the capital bound itself

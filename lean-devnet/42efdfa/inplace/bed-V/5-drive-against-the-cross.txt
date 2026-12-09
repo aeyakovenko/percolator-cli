@@ -1,0 +1,191 @@
+12:05:16.355 BTC +6.50% ETH +6.50% slot 531177621 | cross [BTC 67751 pnl $0.000000, ETH 2278155 pnl $0.000000] capital $163.375356 + locked $175.391764 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3819.332245 | buffers $693.420000 / $693.420000 | conservation 360 ok / 0 bad
+12:05:16.356 PHASE A:3;B:9 from BTC +6.50% ETH +6.50% slot 531177621
+12:05:25.879 BTC +6.13% ETH +6.87% slot 531177661 | cross [BTC 67751 pnl $-3.498197, ETH 2278155 pnl $0.000000] capital $142.230360 + locked $175.480095 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3828.348572 | buffers $693.420000 / $693.420000 | conservation 380 ok / 0 bad
+12:05:35.354 BTC +5.63% ETH +7.38% slot 531177700 | cross [BTC 67751 pnl $-9.408727, ETH 2278155 pnl $-1.767471] capital $116.826024 + locked $175.588294 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3828.348572 | buffers $693.420000 / $693.420000 | conservation 400 ok / 0 bad
+12:05:44.849 BTC +5.21% ETH +7.81% slot 531177740 | cross [BTC 67751 pnl $-5.203132, ETH 2278155 pnl $0.000000] capital $82.842926 + locked $175.534321 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3828.348572 | buffers $693.420000 / $693.420000 | conservation 420 ok / 0 bad
+12:05:54.331 BTC +4.77% ETH +8.26% slot 531177779 | cross [BTC 67751 pnl $-6.910154, ETH 2278155 pnl $-1.782019] capital $56.854856 + locked $175.542802 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3870.954078 | buffers $693.420000 / $693.420000 | conservation 440 ok / 0 bad
+12:06:03.794 BTC +4.30% ETH +8.75% slot 531177819 | cross [BTC 67751 pnl $-8.601052, ETH 2278155 pnl $-1.790056] capital $26.921467 + locked $175.599397 | takeover [0, 0] $45.000000 | LP [69720, 2344384] $3885.161823 | buffers $693.420000 / $693.420000 | conservation 460 ok / 0 bad
+12:06:08.529 BTC +4.04% ETH +9.00% slot 531177839: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $85.517921 vs MM $85.667058
+12:06:08.529 BTC +4.04% ETH +9.00% slot 531177839: cross ETH leg is LIQUIDATABLE after the sibling's refresh: eq $89.605382 vs MM $89.754519
+12:06:08.995 BTC +4.04% ETH +9.00% slot 531177841: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $85.667058 vs MM $85.667058
+12:06:08.995 BTC +4.04% ETH +9.00% slot 531177841: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $89.605382 vs MM $89.754519; unsettled $-1.108569
+12:06:09.473 BTC +3.98% ETH +9.00% slot 531177843: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $84.940862 vs MM $85.624224; unsettled $-1.713342
+12:06:09.473 BTC +3.98% ETH +9.00% slot 531177843: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $83.953716 vs MM $85.624224
+12:06:12.724 BTC +3.83% ETH +9.00% slot 531177857: CROSS BTC leg 67751 -> 50109 (capital $11.133111 + locked $152.838569)
+12:06:12.724 BTC +3.83% ETH +9.00% slot 531177857: TAKEOVER portfolio BTC leg 0 -> 17642 (equity $45.000000)
+12:06:12.724 BTC +3.83% ETH +9.00% slot 531177857: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $74.366298 vs MM $63.233187; unsettled $0.000000
+12:06:12.724 BTC +3.83% ETH +9.00% slot 531177857: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $74.217161 vs MM $63.233187
+12:06:12.724 BTC +3.83% ETH +9.00% slot 531177857: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $100.738493 vs MM $89.754519; unsettled $0.000000
+12:06:12.724 BTC +3.83% ETH +9.00% slot 531177857: cross ETH leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $100.738493 vs MM $89.754519
+12:06:13.184 BTC +3.78% ETH +9.00% slot 531177859 | cross [BTC 50109 pnl $-1.264664, ETH 2278155 pnl $0.000000] capital $11.133111 + locked $152.838569 | takeover [17642, 0] $45.000000 | LP [69720, 2344384] $3885.161823 | buffers $693.420000 / $693.420000 | conservation 480 ok / 0 bad
+12:06:15.047 BTC +3.67% ETH +9.00% slot 531177867: TAKEOVER portfolio BTC leg 17642 -> 6996 (equity $43.289374)
+12:06:15.047 BTC +3.67% ETH +9.00% slot 531177867: AMM LP BTC leg 69720 -> 59074 (LP equity $4000.278163)
+12:06:15.047 BTC +3.67% ETH +9.00% slot 531177867: BTC insFronted $0.000000 -> $1.233749
+12:06:15.047 BTC +3.67% ETH +9.00% slot 531177867: ETH insFronted $0.000000 -> $0.552481
+12:06:16.473 BTC +3.62% ETH +9.00% slot 531177872: TAKEOVER portfolio BTC leg 6996 -> 0 (equity $42.866413)
+12:06:16.473 BTC +3.62% ETH +9.00% slot 531177872: AMM LP BTC leg 59074 -> 52078 (LP equity $4002.013510)
+12:06:16.473 BTC +3.62% ETH +9.00% slot 531177872: BTC insFronted $1.233749 -> $2.546135
+12:06:19.775 BTC +3.41% ETH +9.00% slot 531177887: BTC insFronted $2.546135 -> $4.856616
+12:06:19.775 BTC +3.41% ETH +9.00% slot 531177887: TAKEOVER portfolio ETH leg 0 -> 66229 (equity $42.866413)
+12:06:19.775 BTC +3.41% ETH +9.00% slot 531177887: ETH insFronted $0.552481 -> $0.000000
+12:06:20.711 BTC +3.36% ETH +9.00% slot 531177891: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $62.857925 vs MM $62.949206
+12:06:20.711 BTC +3.36% ETH +9.00% slot 531177891: cross ETH leg is LIQUIDATABLE after the sibling's refresh: eq $89.663238 vs MM $89.754519
+12:06:21.188 BTC +3.36% ETH +9.00% slot 531177892: BTC insFronted $4.856616 -> $0.000000
+12:06:21.188 BTC +3.36% ETH +9.00% slot 531177892: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $62.949206 vs MM $62.949206
+12:06:21.188 BTC +3.36% ETH +9.00% slot 531177892: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $89.663238 vs MM $89.754519; unsettled $0.000000
+12:06:22.139 BTC +3.31% ETH +9.00% slot 531177896: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $61.748077 vs MM $62.917732; unsettled $-1.258985
+12:06:22.139 BTC +3.31% ETH +9.00% slot 531177896: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $61.690221 vs MM $62.917732
+12:06:22.619 BTC +3.31% ETH +9.00% slot 531177899 | cross [BTC 50109 pnl $-1.258985, ETH 2278155 pnl $0.000000] capital $0.057856 + locked $152.554588 | takeover [0, 66229] $42.866413 | LP [52078, 2344384] $4002.013510 | buffers $693.420000 / $693.420000 | conservation 500 ok / 0 bad
+12:06:24.052 BTC +3.21% ETH +9.00% slot 531177904: BTC insFronted $0.000000 -> $3.972882
+12:06:24.052 BTC +3.21% ETH +9.00% slot 531177904: TAKEOVER portfolio ETH leg 66229 -> 0 (equity $42.793340)
+12:06:24.052 BTC +3.21% ETH +9.00% slot 531177904: AMM LP ETH leg 2344384 -> 2278155 (LP equity $4012.562085)
+12:06:27.820 BTC +3.00% ETH +9.00% slot 531177920: CROSS BTC leg 50109 -> 33205 (capital $9.581700 + locked $131.251886)
+12:06:27.822 BTC +3.00% ETH +9.00% slot 531177920: TAKEOVER portfolio BTC leg 0 -> 16904 (equity $42.793340)
+12:06:27.822 BTC +3.00% ETH +9.00% slot 531177920: BTC insFronted $3.972882 -> $0.000000
+12:06:27.822 BTC +3.00% ETH +9.00% slot 531177920: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $50.338575 vs MM $41.567853; unsettled $-0.831773
+12:06:27.822 BTC +3.00% ETH +9.00% slot 531177920: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $50.247294 vs MM $41.567853
+12:06:27.822 BTC +3.00% ETH +9.00% slot 531177920: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $99.244938 vs MM $89.754519; unsettled $0.000000
+12:06:27.822 BTC +3.00% ETH +9.00% slot 531177920: cross ETH leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $98.433960 vs MM $89.754519
+12:06:28.752 PHASE A:3;B:9 done at BTC +3.00% ETH +9.00% slot 531177924 after 72 s
+12:06:28.763 PHASE hold:60 from BTC +3.00% ETH +9.00% slot 531177924
+12:06:31.787 BTC +3.00% ETH +9.00% slot 531177937: TAKEOVER portfolio BTC leg 16904 -> 6258 (equity $41.990493)
+12:06:31.788 BTC +3.00% ETH +9.00% slot 531177937: AMM LP BTC leg 52078 -> 41432 (LP equity $4018.176677)
+12:06:31.788 BTC +3.00% ETH +9.00% slot 531177937: BTC insFronted $0.000000 -> $0.844149
+12:06:34.807 BTC +3.00% ETH +9.00% slot 531177949: TAKEOVER portfolio BTC leg 6258 -> 0 (equity $41.771177)
+12:06:34.807 BTC +3.00% ETH +9.00% slot 531177949: AMM LP BTC leg 41432 -> 35174 (LP equity $4018.395993)
+12:06:37.832 BTC +3.00% ETH +9.00% slot 531177963: BTC insFronted $0.844149 -> $0.000000
+12:06:46.902 BTC +3.00% ETH +9.00% slot 531178001 | cross [BTC 33205 pnl $0.000000, ETH 2278155 pnl $0.000000] capital $8.758635 + locked $131.230782 | takeover [0, 0] $41.771177 | LP [35174, 2278155] $4018.395993 | buffers $693.420000 / $693.420000 | conservation 520 ok / 0 bad
+12:07:29.260 PHASE hold:60 done at BTC +3.00% ETH +9.00% slot 531178179 after 61 s
+12:07:29.274 PHASE A:0;B:12 from BTC +3.00% ETH +9.00% slot 531178179
+12:07:31.622 BTC +2.90% ETH +9.11% slot 531178189 | cross [BTC 33205 pnl $-1.662286, ETH 2278155 pnl $-3.591074] capital $8.758635 + locked $131.230782 | takeover [0, 0] $41.771177 | LP [35174, 2278155] $4018.395993 | buffers $693.420000 / $693.420000 | conservation 540 ok / 0 bad
+12:07:33.997 BTC +2.83% ETH +9.19% slot 531178201: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $41.150300 vs MM $41.496922
+12:07:33.997 BTC +2.83% ETH +9.19% slot 531178201: cross ETH leg is LIQUIDATABLE after the sibling's refresh: eq $89.560574 vs MM $89.907196
+12:07:34.470 BTC +2.79% ETH +9.22% slot 531178203: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $40.652237 vs MM $41.484471; unsettled $-3.322911
+12:07:35.443 BTC +2.74% ETH +9.27% slot 531178207: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $87.029842 vs MM $89.979129; unsettled $-2.877354
+12:07:39.227 BTC +2.57% ETH +9.46% slot 531178221: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $45.068617 vs MM $41.393284; unsettled $-0.331213
+12:07:39.228 BTC +2.57% ETH +9.46% slot 531178221: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $44.499315 vs MM $41.393284
+12:07:39.228 BTC +2.57% ETH +9.46% slot 531178221: CROSS ETH leg 2278155 -> 1755171 (capital $8.063862 + locked $106.763101)
+12:07:39.228 BTC +2.57% ETH +9.46% slot 531178221: TAKEOVER portfolio ETH leg 0 -> 522984 (equity $41.771177)
+12:07:39.228 BTC +2.57% ETH +9.46% slot 531178221: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $76.935578 vs MM $69.441018; unsettled $-0.555417
+12:07:39.228 BTC +2.57% ETH +9.46% slot 531178221: cross ETH leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $72.547049 vs MM $69.441018
+12:07:40.671 BTC +2.49% ETH +9.55% slot 531178227: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $40.896959 vs MM $41.360173
+12:07:40.672 BTC +2.49% ETH +9.55% slot 531178227: cross ETH leg is LIQUIDATABLE after the sibling's refresh: eq $69.033363 vs MM $69.496577
+12:07:41.152 BTC +2.47% ETH +9.57% slot 531178229 | cross [BTC 33205 pnl $-1.986530, ETH 1755171 pnl $-3.333751] capital $8.063862 + locked $106.763101 | takeover [0, 522984] $41.771177 | LP [35174, 2278155] $4018.395993 | buffers $693.420000 / $693.420000 | conservation 560 ok / 0 bad
+12:07:43.017 BTC +2.36% ETH +9.68% slot 531178237: BTC insFronted $0.000000 -> $3.437145
+12:07:43.017 BTC +2.36% ETH +9.68% slot 531178237: TAKEOVER portfolio ETH leg 522984 -> 164989 (equity $39.717611)
+12:07:43.017 BTC +2.36% ETH +9.68% slot 531178237: AMM LP ETH leg 2278155 -> 1920160 (LP equity $4050.932529)
+12:07:43.017 BTC +2.36% ETH +9.68% slot 531178237: ETH insFronted $0.000000 -> $5.558323
+12:07:43.961 BTC +2.31% ETH +9.73% slot 531178240: BTC insFronted $3.437145 -> $4.662500
+12:07:43.961 BTC +2.31% ETH +9.73% slot 531178240: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $40.933426 vs MM $41.289904; unsettled $-4.466404
+12:07:43.961 BTC +2.31% ETH +9.73% slot 531178240: TAKEOVER portfolio ETH leg 164989 -> 0 (equity $39.351222)
+12:07:43.961 BTC +2.31% ETH +9.73% slot 531178240: AMM LP ETH leg 1920160 -> 1755171 (LP equity $4054.472399)
+12:07:43.961 BTC +2.31% ETH +9.73% slot 531178240: ETH insFronted $5.558323 -> $7.506449
+12:07:45.365 BTC +2.26% ETH +9.79% slot 531178245: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $68.592235 vs MM $69.649602; unsettled $-8.898760
+12:07:47.729 BTC +2.19% ETH +9.86% slot 531178257: BTC insFronted $4.662500 -> $0.000000
+12:07:47.729 BTC +2.19% ETH +9.86% slot 531178257: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $43.990958 vs MM $41.240375; unsettled $-0.329989
+12:07:47.729 BTC +2.19% ETH +9.86% slot 531178257: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $43.579320 vs MM $41.240375
+12:07:47.729 BTC +2.19% ETH +9.86% slot 531178257: CROSS ETH leg 1755171 -> 1264402 (capital $5.038704 + locked $89.481984)
+12:07:47.729 BTC +2.19% ETH +9.86% slot 531178257: TAKEOVER portfolio ETH leg 0 -> 490769 (equity $39.351222)
+12:07:47.729 BTC +2.19% ETH +9.86% slot 531178257: ETH insFronted $7.506449 -> $0.000000
+12:07:47.729 BTC +2.19% ETH +9.86% slot 531178257: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $54.836846 vs MM $50.209780; unsettled $-0.401599
+12:07:47.729 BTC +2.19% ETH +9.86% slot 531178257: cross ETH leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $52.548725 vs MM $50.209780
+12:07:49.624 BTC +2.12% ETH +9.94% slot 531178265: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $40.983529 vs MM $41.211511
+12:07:49.624 BTC +2.12% ETH +9.94% slot 531178265: cross ETH leg is LIQUIDATABLE after the sibling's refresh: eq $50.016950 vs MM $50.244932
+12:07:50.568 BTC +2.07% ETH +10.00% slot 531178269 | cross [BTC 33205 pnl $-2.308785, ETH 1264402 pnl $-2.812569] capital $5.038704 + locked $89.481984 | takeover [0, 490769] $39.351222 | LP [35174, 1755171] $4054.472399 | buffers $693.420000 / $693.420000 | conservation 580 ok / 0 bad
+12:07:51.531 BTC +2.02% ETH +10.05% slot 531178273: BTC insFronted $0.000000 -> $2.930243
+12:07:51.531 BTC +2.02% ETH +10.05% slot 531178273: TAKEOVER portfolio ETH leg 490769 -> 132774 (equity $37.626729)
+12:07:51.531 BTC +2.02% ETH +10.05% slot 531178273: AMM LP ETH leg 1755171 -> 1397176 (LP equity $4067.116363)
+12:07:51.531 BTC +2.02% ETH +10.05% slot 531178273: ETH insFronted $0.000000 -> $3.415676
+12:07:52.006 BTC +1.99% ETH +10.08% slot 531178275: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $40.694201 vs MM $41.157956; unsettled $-3.626746
+12:07:52.933 BTC +1.93% ETH +10.14% slot 531178279: BTC insFronted $2.930243 -> $4.151438
+12:07:52.933 BTC +1.93% ETH +10.14% slot 531178279: TAKEOVER portfolio ETH leg 132774 -> 0 (equity $37.330875)
+12:07:52.933 BTC +1.93% ETH +10.14% slot 531178279: AMM LP ETH leg 1397176 -> 1264402 (LP equity $4070.041593)
+12:07:52.933 BTC +1.93% ETH +10.14% slot 531178279: ETH insFronted $3.415676 -> $4.823857
+12:07:52.933 BTC +1.93% ETH +10.14% slot 531178279: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $49.810848 vs MM $50.335430; unsettled $-5.427597
+12:07:56.252 BTC +1.78% ETH +10.30% slot 531178292: CROSS BTC leg 33205 -> 18275 (capital $6.064758 + locked $69.396005)
+12:07:56.252 BTC +1.78% ETH +10.30% slot 531178292: TAKEOVER portfolio BTC leg 0 -> 14930 (equity $37.330875)
+12:07:56.252 BTC +1.78% ETH +10.30% slot 531178292: BTC insFronted $4.151438 -> $0.000000
+12:07:56.252 BTC +1.78% ETH +10.30% slot 531178292: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $28.671548 vs MM $22.606790; unsettled $0.000000
+12:07:56.252 BTC +1.78% ETH +10.30% slot 531178292: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $25.049792 vs MM $22.606790
+12:07:56.252 BTC +1.78% ETH +10.30% slot 531178292: ETH insFronted $4.823857 -> $0.000000
+12:07:56.252 BTC +1.78% ETH +10.30% slot 531178292: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $52.853973 vs MM $50.410971; unsettled $0.000000
+12:07:56.252 BTC +1.78% ETH +10.30% slot 531178292: cross ETH leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $52.853973 vs MM $50.410971
+12:07:58.138 BTC +1.68% ETH +10.41% slot 531178300: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $22.078379 vs MM $22.584189
+12:07:58.138 BTC +1.68% ETH +10.41% slot 531178300: cross ETH leg is LIQUIDATABLE after the sibling's refresh: eq $49.955585 vs MM $50.461395
+12:07:59.086 BTC +1.68% ETH +10.41% slot 531178303: TAKEOVER portfolio BTC leg 14930 -> 4284 (equity $36.223989)
+12:07:59.089 BTC +1.68% ETH +10.41% slot 531178303: AMM LP BTC leg 35174 -> 24528 (LP equity $4080.928709)
+12:07:59.089 BTC +1.68% ETH +10.41% slot 531178303: BTC insFronted $0.000000 -> $1.372455
+12:07:59.089 BTC +1.68% ETH +10.41% slot 531178303: ETH insFronted $0.000000 -> $2.016927
+12:07:59.556 BTC +1.63% ETH +10.47% slot 531178305: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $49.827803 vs MM $50.486626; unsettled $-3.026170
+12:08:00.022 BTC +1.63% ETH +10.47% slot 531178308: TAKEOVER portfolio BTC leg 4284 -> 0 (equity $35.969968)
+12:08:00.023 BTC +1.63% ETH +10.47% slot 531178308: AMM LP BTC leg 24528 -> 20244 (LP equity $4082.692304)
+12:08:00.023 BTC +1.63% ETH +10.47% slot 531178308: BTC insFronted $1.372455 -> $1.872803
+12:08:00.023 BTC +1.63% ETH +10.47% slot 531178308: ETH insFronted $2.016927 -> $3.026153
+12:08:00.024 BTC +1.63% ETH +10.47% slot 531178308 | cross [BTC 18275 pnl $-1.355730, ETH 1264402 pnl $-3.026170] capital $6.064758 + locked $69.396005 | takeover [0, 0] $35.969968 | LP [20244, 1264402] $4082.692304 | buffers $693.420000 / $693.420000 | conservation 600 ok / 0 bad
+12:08:03.834 BTC +1.48% ETH +10.64% slot 531178323: BTC insFronted $1.872803 -> $0.000000
+12:08:03.834 BTC +1.48% ETH +10.64% slot 531178323: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $30.383277 vs MM $22.539054
+12:08:03.834 BTC +1.48% ETH +10.64% slot 531178323: CROSS ETH leg 1264402 -> 818931 (capital $7.844223 + locked $55.287430)
+12:08:03.834 BTC +1.48% ETH +10.64% slot 531178323: TAKEOVER portfolio ETH leg 0 -> 445471 (equity $35.969968)
+12:08:03.834 BTC +1.48% ETH +10.64% slot 531178323: ETH insFronted $3.026153 -> $0.000000
+12:08:03.834 BTC +1.48% ETH +10.64% slot 531178323: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $40.592599 vs MM $32.748376; unsettled $0.000000
+12:08:03.834 BTC +1.48% ETH +10.64% slot 531178323: cross ETH leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $40.592599 vs MM $32.748376
+12:08:06.188 BTC +1.37% ETH +10.75% slot 531178333: BTC insFronted $0.000000 -> $1.661374
+12:08:06.188 BTC +1.37% ETH +10.75% slot 531178333: TAKEOVER portfolio ETH leg 445471 -> 87476 (equity $34.855913)
+12:08:06.188 BTC +1.37% ETH +10.75% slot 531178333: AMM LP ETH leg 1264402 -> 906407 (LP equity $4090.645328)
+12:08:06.188 BTC +1.37% ETH +10.75% slot 531178333: ETH insFronted $0.000000 -> $1.310244
+12:08:07.587 BTC +1.32% ETH +10.80% slot 531178340: BTC insFronted $1.661374 -> $2.160224
+12:08:07.587 BTC +1.32% ETH +10.80% slot 531178340: TAKEOVER portfolio ETH leg 87476 -> 0 (equity $34.687770)
+12:08:07.588 BTC +1.32% ETH +10.80% slot 531178340: AMM LP ETH leg 906407 -> 818931 (LP equity $4091.967943)
+12:08:07.588 BTC +1.32% ETH +10.80% slot 531178340: ETH insFronted $1.310244 -> $1.965866
+12:08:09.441 BTC +1.27% ETH +10.86% slot 531178347 | cross [BTC 18275 pnl $-1.801773, ETH 818931 pnl $-2.621834] capital $7.844223 + locked $55.287430 | takeover [0, 0] $34.687770 | LP [20244, 818931] $4091.967943 | buffers $693.420000 / $693.420000 | conservation 620 ok / 0 bad
+12:08:11.332 BTC +1.17% ETH +10.97% slot 531178355: TAKEOVER portfolio BTC leg 0 -> 1969 (equity $34.687770)
+12:08:11.332 BTC +1.17% ETH +10.97% slot 531178355: BTC insFronted $2.160224 -> $1.235295
+12:08:12.756 BTC +1.10% ETH +11.05% slot 531178361: BTC insFronted $1.235295 -> $0.000000
+12:08:12.756 BTC +1.10% ETH +11.05% slot 531178361: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $22.280603 vs MM $22.455794
+12:08:12.756 BTC +1.10% ETH +11.05% slot 531178361: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $32.666070 vs MM $32.869739; unsettled $-4.854558
+12:08:12.756 BTC +1.10% ETH +11.05% slot 531178361: cross ETH leg is LIQUIDATABLE after the sibling's refresh: eq $32.490879 vs MM $32.869739
+12:08:13.693 BTC +1.05% ETH +11.10% slot 531178365: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is BELOW maintenance: eq $21.831487 vs MM $22.444566; unsettled $-0.628799
+12:08:13.693 BTC +1.05% ETH +11.10% slot 531178365: ETH insFronted $1.965866 -> $0.000000
+12:08:16.516 BTC +0.90% ETH +11.27% slot 531178376: TAKEOVER portfolio BTC leg 1969 -> 0 (equity $34.349217)
+12:08:16.516 BTC +0.90% ETH +11.27% slot 531178376: AMM LP BTC leg 20244 -> 18275 (LP equity $4101.274179)
+12:08:16.516 BTC +0.90% ETH +11.27% slot 531178376: BTC insFronted $0.000000 -> $1.795448
+12:08:16.516 BTC +0.90% ETH +11.27% slot 531178376: ETH insFronted $0.000000 -> $1.710705
+12:08:18.900 BTC +0.77% ETH +11.41% slot 531178387 | cross [BTC 18275 pnl $-3.139728, ETH 818931 pnl $-3.687449] capital $0.000000 + locked $54.468962 | takeover [0, 0] $34.349217 | LP [18275, 818931] $4101.274179 | buffers $693.420000 / $693.420000 | conservation 640 ok / 0 bad
+12:08:20.314 BTC +0.70% ETH +11.49% slot 531178393: BTC insFronted $1.795448 -> $0.000000
+12:08:20.314 BTC +0.70% ETH +11.49% slot 531178393: cross BTC leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $26.969845 vs MM $22.366127; unsettled $-0.178965
+12:08:20.314 BTC +0.70% ETH +11.49% slot 531178393: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $26.838780 vs MM $22.366127
+12:08:20.314 BTC +0.70% ETH +11.49% slot 531178393: CROSS ETH leg 818931 -> 396710 (capital $8.275887 + locked $34.856427)
+12:08:20.314 BTC +0.70% ETH +11.49% slot 531178393: TAKEOVER portfolio ETH leg 0 -> 422221 (equity $34.349217)
+12:08:20.314 BTC +0.70% ETH +11.49% slot 531178393: ETH insFronted $1.710705 -> $0.000000
+12:08:20.314 BTC +0.70% ETH +11.49% slot 531178393: cross ETH leg ALONE (shared capital + its own lock, sibling untouched) is back above maintenance: eq $24.131523 vs MM $15.986701; unsettled $-0.127868
+12:08:20.314 BTC +0.70% ETH +11.49% slot 531178393: cross ETH leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $20.459354 vs MM $15.986701
+12:08:22.690 BTC +0.57% ETH +11.64% slot 531178403: BTC insFronted $0.000000 -> $1.073358
+12:08:22.690 BTC +0.57% ETH +11.64% slot 531178403: TAKEOVER portfolio ETH leg 422221 -> 64226 (equity $33.127949)
+12:08:22.690 BTC +0.57% ETH +11.64% slot 531178403: AMM LP ETH leg 818931 -> 460936 (LP equity $4108.764505)
+12:08:22.690 BTC +0.57% ETH +11.64% slot 531178403: ETH insFronted $0.000000 -> $0.767474
+12:08:23.636 BTC +0.52% ETH +11.69% slot 531178407: BTC insFronted $1.073358 -> $1.788278
+12:08:23.637 BTC +0.52% ETH +11.69% slot 531178407: TAKEOVER portfolio ETH leg 64226 -> 0 (equity $32.972421)
+12:08:23.637 BTC +0.52% ETH +11.69% slot 531178407: AMM LP ETH leg 460936 -> 396710 (LP equity $4110.147094)
+12:08:23.637 BTC +0.52% ETH +11.69% slot 531178407: ETH insFronted $0.767474 -> $1.279615
+12:08:26.009 BTC +0.40% ETH +11.83% slot 531178417: cross BTC leg is LIQUIDATABLE after the sibling's refresh: eq $22.189375 vs MM $22.299113
+12:08:26.009 BTC +0.40% ETH +11.83% slot 531178417: cross ETH leg is LIQUIDATABLE after the sibling's refresh: eq $15.924983 vs MM $16.034721
+12:08:27.438 BTC +0.32% ETH +11.92% slot 531178423: CROSS BTC leg 18275 -> 4900 (capital $12.176306 + locked $22.018718)
+12:08:27.438 BTC +0.32% ETH +11.92% slot 531178423: TAKEOVER portfolio BTC leg 0 -> 13375 (equity $32.972421)
+12:08:27.438 BTC +0.32% ETH +11.92% slot 531178423: BTC insFronted $1.788278 -> $0.000000
+12:08:27.438 BTC +0.32% ETH +11.92% slot 531178423: cross BTC leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $17.883272 vs MM $5.974186
+12:08:27.438 BTC +0.32% ETH +11.92% slot 531178423: ETH insFronted $1.279615 -> $0.000000
+12:08:27.438 BTC +0.32% ETH +11.92% slot 531178423: cross ETH leg is NOT liquidatable (positionHealthy) after the sibling's refresh: eq $27.956636 vs MM $16.047550
+12:08:28.398 BTC +0.27% ETH +11.97% slot 531178427 | cross [BTC 4900 pnl $-0.191210, ETH 396710 pnl $-0.513426] capital $12.176306 + locked $22.018718 | takeover [13375, 0] $32.972421 | LP [18275, 396710] $4110.147094 | buffers $693.420000 / $693.420000 | conservation 660 ok / 0 bad
+12:08:29.813 BTC +0.20% ETH +12.00% slot 531178432: TAKEOVER portfolio BTC leg 13375 -> 2729 (equity $31.631253)
+12:08:29.814 BTC +0.20% ETH +12.00% slot 531178432: AMM LP BTC leg 18275 -> 7629 (LP equity $4115.132517)
+12:08:29.814 BTC +0.20% ETH +12.00% slot 531178432: BTC insFronted $0.000000 -> $0.358350
+12:08:29.814 BTC +0.20% ETH +12.00% slot 531178432: ETH insFronted $0.000000 -> $0.678904
+12:08:31.229 BTC +0.12% ETH +12.00% slot 531178439: TAKEOVER portfolio BTC leg 2729 -> 0 (equity $31.471798)
+12:08:31.229 BTC +0.12% ETH +12.00% slot 531178439: AMM LP BTC leg 7629 -> 4900 (LP equity $4115.411311)
+12:08:31.229 BTC +0.12% ETH +12.00% slot 531178439: BTC insFronted $0.358350 -> $0.477689
+12:08:34.056 PHASE A:0;B:12 done at BTC +0.00% ETH +12.00% slot 531178449 after 65 s
+12:08:34.074 PHASE hold:45 from BTC +0.00% ETH +12.00% slot 531178449
+12:08:37.092 BTC +0.00% ETH +12.00% slot 531178463: BTC insFronted $0.477689 -> $0.000000
+12:08:37.092 BTC +0.00% ETH +12.00% slot 531178463: ETH insFronted $0.678904 -> $0.000000
+12:08:55.244 BTC +0.00% ETH +12.00% slot 531178539 | cross [BTC 4900 pnl $0.000000, ETH 396710 pnl $0.000000] capital $10.677172 + locked $22.015095 | takeover [0, 0] $31.471798 | LP [4900, 396710] $4115.757418 | buffers $693.420000 / $693.420000 | conservation 680 ok / 0 bad
+12:09:19.466 PHASE hold:45 done at BTC +0.00% ETH +12.00% slot 531178641 after 45 s

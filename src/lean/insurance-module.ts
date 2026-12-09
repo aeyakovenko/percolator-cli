@@ -54,7 +54,8 @@ export const INS_POOL_SEED = Buffer.from("ins_pool");
 export const INS_MODULE_IX = { InitPool: 0, Deposit: 1, Withdraw: 2, CloseReceipt: 3 } as const;
 /** InsuranceModule.lean InsPoolOff / InsRecOff */
 export const InsPoolOff = { magic: 0, bump: 4, cooldownSlots: 8, totalShares: 16, percolatorProg: 24, dex: 56, market: 88, quoteMint: 120 } as const;
-export const InsRecOff = { magic: 0, lastDepositBucket: 4, shares: 8, pool: 16, owner: 48 } as const;
+/** lastDepositSlot @80: written by the 42efdfa module only (exact deposit slot; padding = 0 before). */
+export const InsRecOff = { magic: 0, lastDepositBucket: 4, shares: 8, pool: 16, owner: 48, lastDepositSlot: 80 } as const;
 /** module error codes (namespace IErr); it also returns core PErr codes (103 invalidParams, 108 insufficientFunds, ...) */
 export const INS_MODULE_ERRORS: Readonly<Record<number, string>> = {
   500: "progMismatch", 501: "dexMismatch", 502: "mktMismatch", 503: "mintMismatch", 504: "poolMismatch",
@@ -184,7 +185,10 @@ export function insCloseReceipt(moduleProgram: PublicKey, a: { receipt: PublicKe
 
 // ---------------------------------------------------------------- parsers
 export interface InsPool { bump: number; cooldownSlots: bigint; totalShares: bigint; percolatorProgram: PublicKey; dex: PublicKey; market: PublicKey; quoteMint: PublicKey }
-export interface ModuleInsReceipt { lastDepositBucket: number; shares: bigint; pool: PublicKey; owner: PublicKey }
+export interface ModuleInsReceipt { lastDepositBucket: number; shares: bigint; pool: PublicKey; owner: PublicKey;
+  /** bytes 80..87: the exact slot of the last deposit as the 42efdfa module stores it; 0 on a receipt last written by
+   *  older module code (8dc1bbe and before leave the padding zero) */
+  lastDepositSlot: bigint }
 const pk = (b: Buffer, o: number) => new PublicKey(b.subarray(o, o + 32));
 function expectAcc(b: Buffer, magic: number, size: number, what: string) {
   if (b.length !== size) throw new Error(`${what}: bad size (${b.length} != ${size})`);
@@ -200,7 +204,7 @@ export function parseInsPool(b: Buffer): InsPool {
 /** A receipt of the InsuranceModule (owner program = the module). Do NOT feed it an r4 core receipt. */
 export function parseModuleInsReceipt(b: Buffer): ModuleInsReceipt {
   expectAcc(b, MAGIC_INS_RECEIPT, MODULE_INS_RECEIPT_SIZE, "module InsReceipt");
-  return { lastDepositBucket: b.readUInt32LE(InsRecOff.lastDepositBucket), shares: b.readBigUInt64LE(InsRecOff.shares), pool: pk(b, InsRecOff.pool), owner: pk(b, InsRecOff.owner) };
+  return { lastDepositBucket: b.readUInt32LE(InsRecOff.lastDepositBucket), shares: b.readBigUInt64LE(InsRecOff.shares), pool: pk(b, InsRecOff.pool), owner: pk(b, InsRecOff.owner), lastDepositSlot: b.readBigUInt64LE(InsRecOff.lastDepositSlot) };
 }
 
 // ---------------------------------------------------------------- exact share math (handleDeposit / handleWithdraw)
@@ -233,10 +237,12 @@ export function insShareValue(shares: bigint, totalShares: bigint, m: InsMarketV
 /** First slot at which Withdraw passes the pool's cooldown: (lastDepositBucket << 4) + cooldownSlots (0 = no cooldown).
  *  `bricked`: the sum overflows u64 (impossible since 1ec11db bounds cooldownSlots at InitPool; kept for a pool parsed
  *  from foreign bytes). */
-export function insModuleWithdrawReadyAt(pool: Pick<InsPool, "cooldownSlots">, receipt: Pick<ModuleInsReceipt, "lastDepositBucket">, curSlot: bigint | number): { ready: boolean; readySlot: bigint; slotsLeft: bigint; bricked: boolean } {
+export function insModuleWithdrawReadyAt(pool: Pick<InsPool, "cooldownSlots">, receipt: Pick<ModuleInsReceipt, "lastDepositBucket"> & { lastDepositSlot?: bigint }, curSlot: bigint | number, exactSlot = false): { ready: boolean; readySlot: bigint; slotsLeft: bigint; bricked: boolean } {
   const now = BigInt(curSlot);
   if (pool.cooldownSlots === 0n) return { ready: true, readySlot: 0n, slotsLeft: 0n, bricked: false };
-  const readySlot = (BigInt(receipt.lastDepositBucket) << 4n) + pool.cooldownSlots;
+  // exactSlot (the 42efdfa module, V2_REV_CAPS.insReceiptSlot): the cooldown counts from lastDepositSlot @80 — which is
+  // 0 on a receipt last written by older code, so such a receipt has no cooldown left after an in-place upgrade
+  const readySlot = (exactSlot ? receipt.lastDepositSlot ?? 0n : BigInt(receipt.lastDepositBucket) << 4n) + pool.cooldownSlots;
   if (readySlot > U64_MAX) return { ready: false, readySlot, slotsLeft: readySlot - now, bricked: true };
   return { ready: now >= readySlot, readySlot, slotsLeft: now >= readySlot ? 0n : readySlot - now, bricked: false };
 }

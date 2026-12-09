@@ -1,0 +1,384 @@
+{
+ "label": "10-before-55c7815",
+ "at": "2026-12-09T11:48:19.851Z",
+ "slot": 531173381,
+ "programs": {
+  "percolator": {
+   "id": "9kDsKCn9NSE3EFnd5sfTWHpU5jQ9qxHwZdb2mpVPBpU8",
+   "revs": [
+    "08abab6",
+    "8dc1bbe"
+   ],
+   "sha256": "b5c6ff8bd87d29e3cb9e96205111a5640760aa0d5afeb3c98cb89f48dc7ad14f",
+   "codeLen": 97416,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  },
+  "oracle_adapter": {
+   "id": "6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc",
+   "revs": [
+    "08abab6",
+    "8dc1bbe"
+   ],
+   "sha256": "2f060ed911f41335a72591ab2e8aaad83202739fa59a0310ebe4b27b2221a9ef",
+   "codeLen": 20368,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  },
+  "reward_module": {
+   "id": "B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+   "revs": [
+    "06b4f17",
+    "08abab6",
+    "8dc1bbe"
+   ],
+   "sha256": "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c",
+   "codeLen": 23560,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  },
+  "insurance_module": {
+   "id": "3wnuRbdsJWnGzTtrm1KDoaHBHfEDoQyUonppEzi9NQVo",
+   "revs": [
+    "8dc1bbe"
+   ],
+   "sha256": "013d3dac31acab3f83adebb193c05a2058e91ec89b1feccf7f848de933e0ff2c",
+   "codeLen": 16256,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  },
+  "oracle_amm_matcher": {
+   "id": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX",
+   "revs": [
+    "08abab6",
+    "8dc1bbe"
+   ],
+   "sha256": "1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f",
+   "codeLen": 25656,
+   "authority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+  }
+ },
+ "accounts": {
+  "ow6uhfgsdXHJH9gGhukDhV8pic5tm99xH2i5T2acFjm": {
+   "program": "percolator",
+   "kind": "market",
+   "size": 464,
+   "sha256": "e3ae8c4279985d4312ffccf69de57022d6b630223b691c9fc9fa019ab1e4fb8d",
+   "lamports": 1524400
+  },
+  "34FeGZXZiMbik43J9BWa8MTZhj2PDonQeNbA4xhgB6Fz": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "d12961f0b442d843daf9a0e2f018273179c010230216a858e374d54a6b697cc1",
+   "lamports": 2842800
+  },
+  "3LJ9Kj8zYviotTQzePqC26B7XX43h59bgs1XSmCNiZ8g": {
+   "program": "percolator",
+   "kind": "dex",
+   "size": 136,
+   "sha256": "f8851f93c42cbd4018f42fbdacf7fc5a4f4224389fbd3571047ca1bd912d34e5",
+   "lamports": 679800
+  },
+  "5Ujfue2DaNSa7piBfSQwFRPLZGqmfNv1YjViJMP3xzDE": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "f8bce17c5c4992ef48bb834812a6ce0e5cdb8685a84664076f8c8200ca71c206",
+   "lamports": 2842800
+  },
+  "6hhfcc76qsibpCKb9dA9ErFRx7UAY9LC39NVeAZD3FEh": {
+   "program": "percolator",
+   "kind": "market",
+   "size": 464,
+   "sha256": "c3e48b5326bb9731c400631afe2792aa983ae961ef1917dabab90d4af58d382c",
+   "lamports": 1524400
+  },
+  "93YK2c2REQ2U4pQGdFHiYW3PVvLJziHaVfkXQfNN4joC": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "f98149a2614ed0447f9a0d3fc5847d72e1c0544496b720968c725c5e983343f4",
+   "lamports": 2842800
+  },
+  "9NsZMp7UqQ8bmMBu1kaT57J9c2fowa4gimR4ndMxjUz2": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "a79560884b5907c40aa5d42668fd4d9e2ec568f1188e7788b28af24ba6e442c6",
+   "lamports": 2842800
+  },
+  "9bSoRLvtzrdwNVcJTPCBt2TfKjVBDsDL3GkWsKGuUXhc": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "eb9dc00f811ba4e7c8e8c7ab0389ad573a88e8e049653b467b29c3c2fbab8e6c",
+   "lamports": 2842800
+  },
+  "AW6RFHqt6TpVdVSX3dsishxJ5TKb7MxJibbfM3jovbqE": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "29b874685925f761b3056c29ee06663357c470976d50c3208b386a6fc994f6d3",
+   "lamports": 2842800
+  },
+  "By5BhtSoB4VxvXHQSEsocjsJxa2JmMVV3u2AezgBirA7": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "91b31545d38e45cfa45e61892eb4a9eb6d220abec820edecd6440e5c8b28b07f",
+   "lamports": 2842800
+  },
+  "C9yKLJGFYvRoWts5N9DZS3JJdrFhr9AqTRA24JHtAR7V": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "68731b0a3c932cece588c1ffe9ab35c3f70fda2133091c95ee4f5cbe4c6f779c",
+   "lamports": 2842800
+  },
+  "CKLY7Pu9Z6b5aek9ZXyTxkh7sxyJNE1oZL1MeYGUCuxK": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "d77e3d59365d9fd70fe6e08ecc5b79a883177e5d3f7767e7ada07a4988f532bd",
+   "lamports": 2842800
+  },
+  "CS39Cgyn53QtiqVWsJRXLAkj4tg4t9bz7AWg7Naj1QAi": {
+   "program": "percolator",
+   "kind": "market",
+   "size": 464,
+   "sha256": "2b315ceaada77b083ea5e4295bca2633df1c37150a88b4bfcbade18b0063f0ca",
+   "lamports": 1524400
+  },
+  "CxVa6fA63CRTn2yNcG7GWcTHAhQRrKHByV7S8G8vDh2G": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "ebbc6f9494b46cedea4c90e79cdf58aec7481e6ace37c845104125862c273df5",
+   "lamports": 2842800
+  },
+  "DiTgX9Pvb3ctMTDkbTiMVrMPQYq2NvKwXtCUNFy8Gfuz": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "571a351e49867ae5a4473191bf0deb1341d2549f5e10be2bb939facb5b14a795",
+   "lamports": 2842800
+  },
+  "GZJGjBiFLGq3Wti4HoAE6AujDza34vqs2cRbHFQwcToG": {
+   "program": "percolator",
+   "kind": "market",
+   "size": 464,
+   "sha256": "c5c62837922e92f8bcb139fb917f15cf63557d29241a7b95249923b491b79299",
+   "lamports": 1524400
+  },
+  "Gkdw4j3ryjeeEuBXGUGQXpVyrkYMwFZrBpfavpW6cFzn": {
+   "program": "percolator",
+   "kind": "market",
+   "size": 464,
+   "sha256": "fba7a94581ea2f0e25e98f1249987b0f3d3bbb738859de8d15729fb78df03d33",
+   "lamports": 1524400
+  },
+  "HMibKtVSPdAyphdF75DzaxEEvvAMZbwk7wodwXwq4cZ1": {
+   "program": "percolator",
+   "kind": "portfolio",
+   "size": 976,
+   "sha256": "ab610dd95a1a597ae53d8f5b16e96c0e4592512b29696b717b989f5670ea324e",
+   "lamports": 2842800
+  },
+  "JBcancZ2LMBamTVzHnnfsW9FRGp1hffvSGEdEmMaCG9s": {
+   "program": "percolator",
+   "kind": "market",
+   "size": 464,
+   "sha256": "83c576e3deb491dd06fb28b2299358a12ea4de5cd474108216045b7f5d2032b4",
+   "lamports": 1524400
+  },
+  "YSHNXgm7NXJcRnipEQJtZVw2ehA8BZyqsfFABx7Ti2s": {
+   "program": "oracle_adapter",
+   "kind": "adapterCfg",
+   "size": 312,
+   "sha256": "03ecf7de00b44d30fac941cf0ddfe7aa41759e388d6c4b23f7a380e6a6112e44",
+   "lamports": 1133000
+  },
+  "3PxCVhdHwh6mz5SYG8xqRFVr4BThkdBkyyCDYCJHkbwd": {
+   "program": "oracle_adapter",
+   "kind": "adapterCfg",
+   "size": 312,
+   "sha256": "bb7ba36d955c42ed73b26591e5d5f134afedcb2b42e899ee1e5493745b1a49d2",
+   "lamports": 1133000
+  },
+  "5ZGUyFyYcbtmLH8qn7Y5pxJCATNjGLE9gTCTcSZjdfi7": {
+   "program": "oracle_adapter",
+   "kind": "adapterCfg",
+   "size": 312,
+   "sha256": "24d0eb963a4091592cf8ec23b85f71969f531713a19c3d23fcdf2470100a1d25",
+   "lamports": 1133000
+  },
+  "9S5hesF7pnCtMu256Bo7hHhgwEYBJVQ75ifbm9QKNjGg": {
+   "program": "oracle_adapter",
+   "kind": "adapterCfg",
+   "size": 312,
+   "sha256": "e8f3299c70d663db50a7a3a33a7c8561d2c4f476c479a81e4d8736dd741172ab",
+   "lamports": 1133000
+  },
+  "FW1B4j6zL7SyGBbpX3g76eUsCBgRTwpdnso38g5b8xkV": {
+   "program": "oracle_adapter",
+   "kind": "adapterCfg",
+   "size": 312,
+   "sha256": "e5f2ecc21c53af8398e384f2a69611fe19767fed436888dc075198ab0b309fae",
+   "lamports": 1133000
+  },
+  "G4vyveAJjs3gggRYaUxUJm5mYP1CkhqDYKRsoGp3NccR": {
+   "program": "oracle_adapter",
+   "kind": "adapterCfg",
+   "size": 312,
+   "sha256": "f5e0ea0015a853e35bfe7ccd5130fbfd17eee440af2b0e9f486fbe682f1d336c",
+   "lamports": 1133000
+  },
+  "6pYihmL4kpuyGgwVkUZmQpGSiwUaaYTd8Uyt5Ws4XRmM": {
+   "program": "reward_module",
+   "kind": "rewardCfg",
+   "size": 400,
+   "sha256": "0b1fa891a64e4bd158cd20e66a039341ed1733f1d7e410440f2135f110f9d147",
+   "lamports": 1359600
+  },
+  "AdmkhfGjRSDDK2EgmfCXsofHpS4AsCuzUNVPGSUCLXSr": {
+   "program": "reward_module",
+   "kind": "rewardCfg",
+   "size": 400,
+   "sha256": "a52e5fa8e0409adf879d1d4bb0136a84eff99339f7112e63fa49ffe87c4d66a2",
+   "lamports": 1359600
+  },
+  "D1nRhJJqZiPdwR7U5gg2v54fvLUATJY8u6fDynceRyHo": {
+   "program": "reward_module",
+   "kind": "epochState",
+   "size": 104,
+   "sha256": "e307070a2e657a24a4ccfb6cdf2f2f0aa6bbcb5d6d1dcd45935bcb14da162460",
+   "lamports": 1614720
+  },
+  "H6QDgQWp43WL66XHW5sAvcRvX46PhRXCrTfXiUxJGVEt": {
+   "program": "reward_module",
+   "kind": "epochState",
+   "size": 104,
+   "sha256": "15bb7ad2a1d7ab21c08cf878b690b0e0018bb2027d4cecf838cc39c947edcd7b",
+   "lamports": 1614720
+  },
+  "QELxSDE6343cThRxvHSqSAY6PVSpccfwDsKALyYhaxe": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "2ca476a14ee81ce82577aa43506ec13a87af6815965813d93ac165f95ea66440",
+   "lamports": 556200
+  },
+  "4XAUBoz9VdZMp5jk8YSGLmFRzcitM3CAsN2eercE2BSs": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "b3e224215357d13ab014c6220b170ff66d0cccc2b74d58b7f6f22eea38835ea5",
+   "lamports": 556200
+  },
+  "5pT5V48sF2kV25Hxw6tYqbCRQDMXvGox7sPu6tTRjNG9": {
+   "program": "insurance_module",
+   "kind": "insPool",
+   "size": 152,
+   "sha256": "a061d3f6ac3dafc471d7b3abb474da905846d11ff13e5978fa3b96cd2c53e479",
+   "lamports": 2039280
+  },
+  "8GcyDpwuwA7NfZwhey1VhcrDQfwALXeJGLy7ZUNqo4hL": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "8973086747c72f527815e9168b60bddf70a691ed63385157f3dc245f96d38ab9",
+   "lamports": 556200
+  },
+  "8fe8njWReKf4Zgh6AyESTAfca3Uk5sdqyLCjRTNU2x8h": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "107d07db67a0d7d64992a37a024b402386ba16a9d2e5c4e33a2fce3b4408fa3c",
+   "lamports": 556200
+  },
+  "8sGHPngkyyvmYr9VfC9zxyxo4yzbTbFVHBTiCWqkuTBo": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "b1681ff65cf9ade52fed5e0f905a1ff486e4e75444a83ff0875561fda461bcd5",
+   "lamports": 556200
+  },
+  "8zMLQHHNsDt38VEFUiyvht6G4nfBG2VKG9z7cM4h19sq": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "b2a0ed99df4be9e1e9d476ce0246d2168b22e6aff49c807335f41b55e48d8d28",
+   "lamports": 556200
+  },
+  "9Z2nTXWC8gbjxKTdQRvWTDbcSP1H7dfWMEJG3vYTxmGT": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "1289f0393836b3adf86d27b88b7f248b4b9726d66a2fe9f0457329df02715f3b",
+   "lamports": 556200
+  },
+  "AYuYoMgq5K1E1akCRaX6zLqqWRHjCtLg5K1vGuU86P3K": {
+   "program": "insurance_module",
+   "kind": "insPool",
+   "size": 152,
+   "sha256": "b29c8ae1e9b0b26cb5407651c4664425841c78910a6fe1d4f32135a40b1eb041",
+   "lamports": 2039280
+  },
+  "AiQiSUoUATBAJDaaHuww2fbVyfwHk7rWPXURjqsyewvk": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "e035c4d5135ce969a8cd448180f50b839ad83e419b25f7ec23e152e471070c8d",
+   "lamports": 556200
+  },
+  "DdaDTAhMgp4JDPHH2qFte72fXtMqw4kXQJevMDtEmd49": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "5abc9ddbb5e542882ac204682b5a55106b657ef5519531ac4ab4d482788e6092",
+   "lamports": 556200
+  },
+  "EHp1QPDxQ22Yxqxj6RJmHtRWsgvFqRdvJkAP1v6qrups": {
+   "program": "insurance_module",
+   "kind": "insReceipt",
+   "size": 88,
+   "sha256": "2998cf1dad297995843a3d417b48b02921cdb51c56a77beb4a9ef5b6ad44c575",
+   "lamports": 556200
+  },
+  "4fM74HADnMCHknR4qRPtD1ybWeeNoGqqPKT4RK5Wux7x": {
+   "program": "oracle_amm_matcher",
+   "kind": "oracleAmmCtx",
+   "size": 1712,
+   "sha256": "dad333ea2e955d9b9be131afef53bd46e856c969771008cd7c0f973fa647e52e",
+   "lamports": 4738000
+  },
+  "6Fqbgxf5heuzeCeJfgwWPrjWQWkVnkfZjAzqo9aVZuAN": {
+   "program": "oracle_amm_matcher",
+   "kind": "oracleAmmCtx",
+   "size": 1712,
+   "sha256": "96eb045cc10bdc6c3ff32ce826d854d5b6e3b4f309be7caad01eebce3c4398e0",
+   "lamports": 4738000
+  },
+  "HYZefobu6inyQxCfGZywkADCV7W7hSTWrTctM9zaDEW2": {
+   "program": "oracle_amm_matcher",
+   "kind": "oracleAmmCtx",
+   "size": 1712,
+   "sha256": "5586bc31c84614fce9c0b79e811f9145c37cbd1f8874cbc4e9b07df8844f1b90",
+   "lamports": 4738000
+  }
+ },
+ "dexes": {
+  "3LJ9Kj8zYviotTQzePqC26B7XX43h59bgs1XSmCNiZ8g": {
+   "ok": true,
+   "line": "@slot 531173385 V=$20955.170715 SPL=$20955.170715 C=$12628.464947 I=$4127.582563 R=$33.178465 S=$0.000000 Rew=$5.424740 B=$4160.520000"
+  }
+ },
+ "kinds": {
+  "percolator:market": 6,
+  "percolator:portfolio": 12,
+  "percolator:dex": 1,
+  "oracle_adapter:adapterCfg": 6,
+  "reward_module:rewardCfg": 2,
+  "reward_module:epochState": 2,
+  "insurance_module:insReceipt": 10,
+  "insurance_module:insPool": 2,
+  "oracle_amm_matcher:oracleAmmCtx": 3
+ }
+}

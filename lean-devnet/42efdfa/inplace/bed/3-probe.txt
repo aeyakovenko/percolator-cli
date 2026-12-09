@@ -1,0 +1,9 @@
+11:32:46.527 PROBE at BTC 6.50% / ETH 6.50% (slot 531169475); cross capital $174.131863 + locked $164.687210
+11:32:48.723 PROBE BTC leg (unsettled $214.093360; ALONE eq $470.568824 vs MM $87.695935 = above maintenance; with the sibling ETH refreshed (its unsettled $-214.093382 swept into the shared capital) eq $296.436961 vs MM $87.695935):
+11:32:48.723    Liquidate mode 1, LONG form [RefreshLeg ETH sibling, Liquidate + trailing ETH market] simulates ix#2 116 positionHealthy
+11:32:48.723    Liquidate mode 1 with the trailing market but WITHOUT the sibling's RefreshLeg simulates ix#1 122 stalePortfolioLeg
+11:32:48.723    Liquidate mode 1, short form (no sibling refresh, no trailing market) simulates ix#1 122 stalePortfolioLeg
+11:32:48.994 PROBE ETH leg (unsettled $-214.093382; ALONE eq $42.382090 vs MM $87.695944 = BELOW maintenance; with the sibling BTC refreshed (its unsettled $214.093360 swept into the shared capital) eq $251.123116 vs MM $87.695944):
+11:32:48.994    Liquidate mode 1, LONG form [RefreshLeg BTC sibling, Liquidate + trailing BTC market] simulates ix#2 116 positionHealthy
+11:32:48.994    Liquidate mode 1 with the trailing market but WITHOUT the sibling's RefreshLeg simulates ix#1 122 stalePortfolioLeg
+11:32:48.994    Liquidate mode 1, short form (no sibling refresh, no trailing market) simulates ix#1 122 stalePortfolioLeg

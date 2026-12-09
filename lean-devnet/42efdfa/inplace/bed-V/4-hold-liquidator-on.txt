@@ -1,0 +1,2 @@
+12:04:29.521 PHASE hold:45 from BTC +6.50% ETH +6.50% slot 531177423
+12:05:14.901 PHASE hold:45 done at BTC +6.50% ETH +6.50% slot 531177615 after 45 s

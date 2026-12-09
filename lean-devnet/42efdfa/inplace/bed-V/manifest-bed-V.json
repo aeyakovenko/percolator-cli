@@ -1,0 +1,113 @@
+{
+  "abi": "v2",
+  "commit": "8dc1bbe",
+  "round": 7,
+  "cluster": "devnet",
+  "network": "devnet (v2 8dc1bbe smoke)",
+  "percolator": "9kDsKCn9NSE3EFnd5sfTWHpU5jQ9qxHwZdb2mpVPBpU8",
+  "dex": "3LJ9Kj8zYviotTQzePqC26B7XX43h59bgs1XSmCNiZ8g",
+  "usdc": "9JRHnzK6LyH22b7RqpnBuE5yfcRuFoGDkYuMChE2mmJZ",
+  "oracleAdapter": "6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc",
+  "oracleAmmMatcher": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX",
+  "markets": {
+    "BTC": {
+      "market": "6hhfcc76qsibpCKb9dA9ErFRx7UAY9LC39NVeAZD3FEh",
+      "adapterCfg": "YSHNXgm7NXJcRnipEQJtZVw2ehA8BZyqsfFABx7Ti2s",
+      "feed": "HV5X9ZM7zpnA37p6qZjtjLCTWaKAbAYbNt3GoAkDVUWe",
+      "initPrice": "48615374728",
+      "amm": {
+        "ctx": "4fM74HADnMCHknR4qRPtD1ybWeeNoGqqPKT4RK5Wux7x",
+        "lpPortfolio": "C9yKLJGFYvRoWts5N9DZS3JJdrFhr9AqTRA24JHtAR7V",
+        "matcherProgram": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX"
+      }
+    },
+    "ETH": {
+      "market": "Gkdw4j3ryjeeEuBXGUGQXpVyrkYMwFZrBpfavpW6cFzn",
+      "adapterCfg": "FW1B4j6zL7SyGBbpX3g76eUsCBgRTwpdnso38g5b8xkV",
+      "feed": "AGwtGeY3jtjicHJ6KS5QNMzKcLHaKdPqNEy5KsinfSf2",
+      "initPrice": "1445794422",
+      "amm": {
+        "ctx": "4fM74HADnMCHknR4qRPtD1ybWeeNoGqqPKT4RK5Wux7x",
+        "lpPortfolio": "C9yKLJGFYvRoWts5N9DZS3JJdrFhr9AqTRA24JHtAR7V",
+        "matcherProgram": "12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX"
+      }
+    }
+  },
+  "prizes": {
+    "layout": "cross-amm",
+    "userCross": "93YK2c2REQ2U4pQGdFHiYW3PVvLJziHaVfkXQfNN4joC",
+    "ammLp": "C9yKLJGFYvRoWts5N9DZS3JJdrFhr9AqTRA24JHtAR7V",
+    "cross": {
+      "portfolio": "93YK2c2REQ2U4pQGdFHiYW3PVvLJziHaVfkXQfNN4joC",
+      "lpPortfolio": "C9yKLJGFYvRoWts5N9DZS3JJdrFhr9AqTRA24JHtAR7V",
+      "ctx": "4fM74HADnMCHknR4qRPtD1ybWeeNoGqqPKT4RK5Wux7x"
+    }
+  },
+  "liquidator": {
+    "owner": "Gk9A9cC9KUjbPS3uS8B3BfELfjhMtnGrvLegE72qpNTA",
+    "portfolios": {
+      "shared": "9bSoRLvtzrdwNVcJTPCBt2TfKjVBDsDL3GkWsKGuUXhc"
+    }
+  },
+  "canary": {
+    "portfolio": "CxVa6fA63CRTn2yNcG7GWcTHAhQRrKHByV7S8G8vDh2G",
+    "owner": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+    "keyFile": "r7-canary-portfolio.json",
+    "purpose": "LIQUIDATION CANARY — not a prize, out of scope of the bounty totals: a small cross position of ours that is meant to be liquidated by the production liquidator (it is treated as any third party's portfolio: no own-winner refresh)",
+    "counterparty": "OracleAmm",
+    "ctx": "4fM74HADnMCHknR4qRPtD1ybWeeNoGqqPKT4RK5Wux7x",
+    "lpPortfolio": "C9yKLJGFYvRoWts5N9DZS3JJdrFhr9AqTRA24JHtAR7V",
+    "deposited": "10000000",
+    "imBps": "500",
+    "mmBps": "250",
+    "legs": {
+      "BTC": {
+        "side": "long",
+        "qty": "1969",
+        "notional": "96680910",
+        "mark": "49101528475"
+      },
+      "ETH": {
+        "side": "short",
+        "qty": "66229",
+        "notional": "96711054",
+        "mark": "1460252366"
+      }
+    },
+    "opened": {
+      "equity": "9709910",
+      "notional": "193391964",
+      "leverageBps": "199169",
+      "liquidatable": {
+        "longOnlyBps": "518",
+        "shortOnlyBps": "492",
+        "bothBps": "253"
+      },
+      "bankrupt": {
+        "longOnlyBps": "1005",
+        "shortOnlyBps": "1005",
+        "bothBps": "503"
+      },
+      "at": "2026-12-09T11:48:18.288Z"
+    },
+    "fills": [
+      {
+        "sym": "BTC",
+        "qty": "1969",
+        "sig": "5f6EVYxTMc5YHxTAxdY314x9znkJXoVNc3TtQvCWCZPdrEiHcfxrwa6yECEUnqXuRdHnqwA1vNABB4cjvCvRXRvT",
+        "at": "2026-12-09T11:48:16.370Z"
+      },
+      {
+        "sym": "ETH",
+        "qty": "66229",
+        "sig": "z4YW1zGB2a9LnFiMUyBKnQpnoKxYorkadi4cP2iQg1MFeU1XLEhZexQCHzkXhG8daTQ6A2oi3oJTLreRUshwkvB",
+        "at": "2026-12-09T11:48:18.165Z"
+      }
+    ],
+    "signatures": {
+      "portfolio": "35YGaka8i1Rxz3V7w5xvmvyHAAsHwJE1VnVWUPW5DCvrJCUntRCpzb3SWNJTdJ9pScZCni4TfYBFCdUCUQBxv2Co",
+      "BTC.fill.0": "5f6EVYxTMc5YHxTAxdY314x9znkJXoVNc3TtQvCWCZPdrEiHcfxrwa6yECEUnqXuRdHnqwA1vNABB4cjvCvRXRvT",
+      "ETH.fill.0": "z4YW1zGB2a9LnFiMUyBKnQpnoKxYorkadi4cP2iQg1MFeU1XLEhZexQCHzkXhG8daTQ6A2oi3oJTLreRUshwkvB"
+    }
+  }
+}
