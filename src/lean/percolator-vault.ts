@@ -1,0 +1,287 @@
+/**
+ * PercolatorVault client (`percolator_vault.so`, percolator-lean 2bb0aa2, Percolator/PercolatorVault.lean): the
+ * keyless share vault whose PDA owns a percolator Portfolio — in round 8 the OracleAmm's LP. Builders, parsers, the
+ * exact share math and a discovery scan (InitVault, SetVaultMatcher, DepositVault and WithdrawVault as rehearsed on
+ * devnet: lean-devnet/r8/README.md). Op 4 VaultTakeoverLiquidate (liquidation vaults: a ctx with paused == 1) has no
+ * builder here: we run no liquidation vault.
+ *
+ * MODEL
+ *   - authority = PDA(["pvlt", vault], vaultProgram). It owns the vault's Portfolio (core InitPortfolio by CPI) and is
+ *     the SPL owner of `vaultFeeTok`. Nothing else is a PDA: vault state (264 B), portfolio (976 B, core-owned), fee
+ *     token account and every receipt (88 B) are keypair accounts the deployer / depositor creates and pays for.
+ *   - InitVault (op 0): the VAULT KEYPAIR signs. Freezes percProg, dex, portfolio, fee token account, the matcher
+ *     PROGRAM, 1..8 market ids, lockupSlots (<= 216,000), depositCap (0 = none), minDeposit (>= 1,000,000).
+ *   - SetVaultMatcher (op 1): the vault keypair signs, ONCE (102 afterwards), no unbind. Binds a 1,712 B OracleAmm ctx
+ *     of the frozen matcher program. It does NOT check ctx.lpPfl == the vault's portfolio and does not read
+ *     ctx.paused: a ctx pinned to another portfolio is accepted and the vault can then never trade (605 on every
+ *     quote). Check both client-side (setVaultMatcherProblems). Send InitVault + SetVaultMatcher in ONE transaction
+ *     and create the portfolio account in that same transaction.
+ *   - DepositVault (op 2): anyone. Needs every open vault leg refreshed THIS slot (core op 10 first, markets as
+ *     trailing accounts; 122) and no leg with posPnl > 0 (119). Mints at NAV = capital + totalLockedMm. First
+ *     deposit: amount >= minDeposit, minted = amount - 1000, totalShares = NAV + amount. A FRESH receipt must sign.
+ *     Sets receipt.lastDepositSlot = slot (a top-up re-locks the whole receipt). Only the receipt's owner can deposit
+ *     into it (111).
+ *   - WithdrawVault (op 3): the receipt's owner, after lastDepositSlot + lockupSlots (501). Same freshness rule.
+ *     payout = floor(burn * (capital + totalLockedMm) / totalShares); then the PDA signs core op 7, which rejects the
+ *     WHOLE instruction unless payout <= capital and capital + totalLockedMm - payout >= totalIm: size the burn with
+ *     vaultMaxBurn. posPnl is NOT in the payout (burning forfeits the burner's part of it). A full burn closes the
+ *     receipt and returns its rent to the owner. No fee, no pause.
+ *   - VaultTakeoverLiquidate (op 4): anyone, no signer; only when the bound ctx has paused == 1 (507 otherwise).
+ *     Gates: mark updated this slot (106), |feed - mark| <= mark * (liqFeeBps >> 1) / 10000 (509), and after the
+ *     takeover totalIm <= (capital + totalLockedMm) / 5 (510). The fee lands in vaultFeeTok and is deposited into the
+ *     portfolio in the same instruction.
+ *   - The program logs no events. Its error numbers 501..510 overlap the InsuranceModule's: decode by program id.
+ */
+import { Connection, PublicKey, TransactionInstruction, type AccountMeta, type GetProgramAccountsFilter } from "@solana/web3.js";
+import { TOKEN_PROGRAM_ID, MAGIC_CLOSED } from "./constants.js";
+import type { VaultAccounts } from "./instructions.js";
+
+export const PV_VAULT_SIZE = 264;
+export const PV_RECEIPT_SIZE = 88;
+/** the core Portfolio the vault owns (PflOff.size) and the only ctx kind SetVaultMatcher accepts (AmmOff.size) */
+export const PV_PORTFOLIO_SIZE = 976;
+export const PV_MATCHER_CTX_SIZE = 1712;
+export const PV_FEE_TOKEN_SIZE = 165;
+export const MAGIC_PVAULT = 0x544c5650; // "PVLT"
+export const MAGIC_PVREC = 0x524c5650;  // "PVLR"
+export const PV_AUTH_SEED = Buffer.from("pvlt");
+/** shares locked forever by the first deposit; a burn must leave totalShares >= this (108) */
+export const DEAD_PV_SHARES = 1_000n;
+/** InitVault fails 103 with minDeposit below this / lockupSlots above this */
+export const MIN_FIRST_PV_DEPOSIT = 1_000_000n;
+export const MAX_PV_LOCKUP_SLOTS = 216_000n;
+export const PV_MAX_MARKETS = 8;
+/** trailing Market accounts: WithdrawVault forwards at most 8 to core op 7 (103 above) */
+export const PV_MAX_WITHDRAW_TRAIL = 8;
+export const PV_IX = { InitVault: 0, SetVaultMatcher: 1, DepositVault: 2, WithdrawVault: 3, VaultTakeoverLiquidate: 4 } as const;
+export const PvOff = { magic: 0, pdaBump: 4, allowedCount: 5, percProg: 8, dex: 40, vaultPortfolio: 72, vaultFeeTok: 104, lockupSlots: 136, depositCap: 144,
+  totalShares: 152, minDeposit: 160, allowedMatcherProg: 168, allowedMarkets: 200 } as const;
+export const PvRecOff = { magic: 0, vault: 8, owner: 40, shares: 72, lastDepositSlot: 80 } as const;
+/** vault error codes (namespace VErr); it also returns core PErr codes (102 second SetVaultMatcher, 103, 106, 107, 108,
+ *  111, 119 deposit with posPnl > 0, 122 stale leg, ...) and, in the takeover, oracle-adapter codes 300..305 */
+export const PV_ERRORS: Readonly<Record<number, string>> = {
+  501: "lockupActive", 502: "capExceeded", 503: "progMismatch", 504: "pflMismatch", 505: "feeTokBad",
+  506: "vaultMismatch", 507: "matcherNotAllowed", 508: "marketNotAllowed", 509: "spotDiverged", 510: "imCapExceeded",
+};
+
+const U64_MAX = (1n << 64n) - 1n;
+const w = (pubkey: PublicKey, isSigner = false): AccountMeta => ({ pubkey, isSigner, isWritable: true });
+const r = (pubkey: PublicKey, isSigner = false): AccountMeta => ({ pubkey, isSigner, isWritable: false });
+function u64Arg(fn: string, name: string, v: bigint): bigint {
+  if (typeof v !== "bigint" || v < 0n || v > U64_MAX) throw new RangeError(`${fn}: ${name} must be a u64 bigint, got ${String(v)}`);
+  return v;
+}
+function distinct(fn: string, named: [string, PublicKey][]) {
+  const seen = new Map<string, string>();
+  for (const [name, key] of named) {
+    const prev = seen.get(key.toBase58());
+    if (prev !== undefined) throw new Error(`${fn}: ${name} must be distinct from ${prev} (${key.toBase58()})`);
+    seen.set(key.toBase58(), name);
+  }
+}
+const tok = (v: VaultAccounts) => v.tokenProgram ?? TOKEN_PROGRAM_ID;
+function classicToken(fn: string, v: VaultAccounts) {
+  if (!tok(v).equals(TOKEN_PROGRAM_ID)) throw new Error(`${fn}: the vault accepts the classic SPL Token program only (120 otherwise)`);
+}
+const trail = (fn: string, markets: PublicKey[] | undefined, max: number): AccountMeta[] => {
+  const m = markets ?? [];
+  if (m.length > max) throw new RangeError(`${fn}: ${m.length} trailing markets > ${max}`);
+  return m.map((k) => r(k));
+};
+
+/** The vault's authority PDA ["pvlt", vault]: owner of the vault's Portfolio and SPL owner of vaultFeeTok. */
+export function deriveVaultAuthority(vaultProgram: PublicKey, vault: PublicKey): [PublicKey, number] {
+  return PublicKey.findProgramAddressSync([PV_AUTH_SEED, vault.toBuffer()], vaultProgram);
+}
+
+// ---------------------------------------------------------------- instruction builders
+/** op 0 InitVault. Accounts (8, all distinct): vault(W, S) = fresh 264 B account owned by the vault program,
+ *  payer (unused, no flags), dex(W), vaultPortfolio(W) = fresh 976 B account owned by the percolator program (the CPI
+ *  initialises it with owner = authority), authority (must NOT sign), vaultFeeTok, percolatorProgram,
+ *  matcherProgram (executable, != percolator).
+ *  Data (28 + 8n B): [0, bump, n, pad, lockupSlots u64 @4, depositCap u64 @12, minDeposit u64 @20, n x marketId u64 @28].
+ *  `vaultFeeTok`: classic SPL token account, 165 B, mint = the dex's quote mint, SPL owner = authority, amount 0,
+ *  initialised; the program does not check its delegate / close authority (vaultFeeTokProblems does). */
+export function pvInitVault(vaultProgram: PublicKey, a: { vault: PublicKey; payer: PublicKey; dex: PublicKey; vaultPortfolio: PublicKey; vaultFeeTok: PublicKey;
+  percolatorProgram: PublicKey; matcherProgram: PublicKey; lockupSlots: bigint; depositCap: bigint; minDeposit: bigint; allowedMarketIds: bigint[] }) {
+  const fn = "pvInitVault", lockup = u64Arg(fn, "lockupSlots", a.lockupSlots), cap = u64Arg(fn, "depositCap", a.depositCap), minDep = u64Arg(fn, "minDeposit", a.minDeposit);
+  const n = a.allowedMarketIds.length;
+  if (n < 1 || n > PV_MAX_MARKETS) throw new RangeError(`${fn}: 1..${PV_MAX_MARKETS} market ids, got ${n} (103)`);
+  if (lockup > MAX_PV_LOCKUP_SLOTS) throw new RangeError(`${fn}: lockupSlots ${lockup} > ${MAX_PV_LOCKUP_SLOTS} (103)`);
+  if (minDep < MIN_FIRST_PV_DEPOSIT) throw new RangeError(`${fn}: minDeposit ${minDep} < ${MIN_FIRST_PV_DEPOSIT} (103)`);
+  if (a.matcherProgram.equals(a.percolatorProgram)) throw new Error(`${fn}: matcherProgram must differ from the percolator program (507)`);
+  const [authority, bump] = deriveVaultAuthority(vaultProgram, a.vault);
+  distinct(fn, [["vault", a.vault], ["payer", a.payer], ["dex", a.dex], ["vaultPortfolio", a.vaultPortfolio], ["authority", authority], ["vaultFeeTok", a.vaultFeeTok],
+    ["percolatorProgram", a.percolatorProgram], ["matcherProgram", a.matcherProgram]]);
+  const d = Buffer.alloc(28 + 8 * n);
+  d.writeUInt8(PV_IX.InitVault, 0); d.writeUInt8(bump, 1); d.writeUInt8(n, 2);
+  d.writeBigUInt64LE(lockup, 4); d.writeBigUInt64LE(cap, 12); d.writeBigUInt64LE(minDep, 20);
+  a.allowedMarketIds.forEach((mid, i) => {
+    if (u64Arg(fn, `allowedMarketIds[${i}]`, mid) === 0n) throw new RangeError(`${fn}: market id 0 (103)`);
+    d.writeBigUInt64LE(mid, 28 + 8 * i);
+  });
+  return new TransactionInstruction({ programId: vaultProgram,
+    keys: [w(a.vault, true), r(a.payer), w(a.dex), w(a.vaultPortfolio), r(authority), r(a.vaultFeeTok), r(a.percolatorProgram), r(a.matcherProgram)], data: d });
+}
+/** op 1 SetVaultMatcher (one-shot). Accounts (6, all distinct): vault(W, S), payer (unused), vaultPortfolio(W),
+ *  authority, percolatorProgram, matcherCtx. Data [1]. CPI: core op 22 signed by the authority. */
+export function pvSetVaultMatcher(vaultProgram: PublicKey, a: { vault: PublicKey; payer: PublicKey; vaultPortfolio: PublicKey; percolatorProgram: PublicKey; matcherCtx: PublicKey }) {
+  const fn = "pvSetVaultMatcher", [authority] = deriveVaultAuthority(vaultProgram, a.vault);
+  distinct(fn, [["vault", a.vault], ["payer", a.payer], ["vaultPortfolio", a.vaultPortfolio], ["authority", authority], ["percolatorProgram", a.percolatorProgram], ["matcherCtx", a.matcherCtx]]);
+  return new TransactionInstruction({ programId: vaultProgram,
+    keys: [w(a.vault, true), r(a.payer), w(a.vaultPortfolio), r(authority), r(a.percolatorProgram), r(a.matcherCtx)], data: Buffer.from([PV_IX.SetVaultMatcher]) });
+}
+interface PvMoveArgs { vault: PublicKey; receipt: PublicKey; owner: PublicKey; vaultPortfolio: PublicKey; percolatorProgram: PublicKey;
+  /** the Market account of EVERY open (non-flat) leg of the vault's portfolio; each must have been refreshed by core
+   *  op 10 earlier in the same slot (put the RefreshLeg instructions before this one, after any oracle update) */
+  openLegMarkets?: PublicKey[] }
+/** op 2 DepositVault. Accounts (10 + trailing): vault(W), receipt(W, S when fresh), depositor(S), sourceToken(W),
+ *  dex(W), vaultPortfolio(W), mint, dexVault(W), tokenProgram, percolatorProgram, then the open legs' markets (read-only).
+ *  Data [2, amount u64] = 9 B. `receipt`: a fresh 88 B account owned by the vault program (zeroed; `receiptSigner`
+ *  REQUIRED, the receipt keypair signs) or a receipt this owner already holds in this vault (its lockup restarts). */
+export function pvDeposit(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveArgs & { sourceToken: PublicKey; amount: bigint; receiptSigner?: boolean }) {
+  const fn = "pvDeposit", amount = u64Arg(fn, "amount", a.amount);
+  if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0`);
+  classicToken(fn, v);
+  distinct(fn, [["vault", a.vault], ["receipt", a.receipt], ["depositor", a.owner], ["sourceToken", a.sourceToken], ["dex", v.dex], ["vaultPortfolio", a.vaultPortfolio],
+    ["mint", v.mint], ["dexVault", v.vault], ["tokenProgram", tok(v)], ["percolatorProgram", a.percolatorProgram]]);
+  const d = Buffer.alloc(9);
+  d.writeUInt8(PV_IX.DepositVault, 0); d.writeBigUInt64LE(amount, 1);
+  return new TransactionInstruction({ programId: vaultProgram, data: d,
+    keys: [w(a.vault), w(a.receipt, a.receiptSigner === true), r(a.owner, true), w(a.sourceToken), w(v.dex), w(a.vaultPortfolio), r(v.mint), w(v.vault), r(tok(v)), r(a.percolatorProgram),
+      ...trail(fn, a.openLegMarkets, PV_MAX_MARKETS)] });
+}
+/** op 3 WithdrawVault: burn `burnShares` of the owner's receipt for floor(burn * (capital + totalLockedMm) / totalShares)
+ *  (pvWithdrawPayout). Accounts (11 + trailing <= 8): vault(W), receipt(W), owner(W, S), destToken(W), dex(W),
+ *  vaultPortfolio(W), authority, mint, dexVault(W), tokenProgram, percolatorProgram, then the open legs' markets.
+ *  Data [3, burnShares u64] = 9 B. All-or-nothing: a burn above vaultMaxBurn fails in the core (108 / 107). */
+export function pvWithdraw(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveArgs & { destToken: PublicKey; burnShares: bigint }) {
+  const fn = "pvWithdraw", burn = u64Arg(fn, "burnShares", a.burnShares);
+  if (burn === 0n) throw new RangeError(`${fn}: burnShares must be > 0`);
+  classicToken(fn, v);
+  const [authority] = deriveVaultAuthority(vaultProgram, a.vault);
+  distinct(fn, [["vault", a.vault], ["receipt", a.receipt], ["owner", a.owner], ["destToken", a.destToken], ["dex", v.dex], ["vaultPortfolio", a.vaultPortfolio], ["authority", authority],
+    ["mint", v.mint], ["dexVault", v.vault], ["tokenProgram", tok(v)], ["percolatorProgram", a.percolatorProgram]]);
+  const d = Buffer.alloc(9);
+  d.writeUInt8(PV_IX.WithdrawVault, 0); d.writeBigUInt64LE(burn, 1);
+  return new TransactionInstruction({ programId: vaultProgram, data: d,
+    keys: [w(a.vault), w(a.receipt), w(a.owner, true), w(a.destToken), w(v.dex), w(a.vaultPortfolio), r(authority), r(v.mint), w(v.vault), r(tok(v)), r(a.percolatorProgram),
+      ...trail(fn, a.openLegMarkets, PV_MAX_WITHDRAW_TRAIL)] });
+}
+// ---------------------------------------------------------------- parsers
+export interface PvVault { pdaBump: number; percolatorProgram: PublicKey; dex: PublicKey; vaultPortfolio: PublicKey; vaultFeeTok: PublicKey;
+  /** a withdraw needs slot >= receipt.lastDepositSlot + lockupSlots; immutable */ lockupSlots: bigint;
+  /** NAV + amount must stay <= this on a deposit (0 = no cap); immutable */ depositCap: bigint;
+  totalShares: bigint;
+  /** floor of the FIRST deposit only */ minDeposit: bigint;
+  matcherProgram: PublicKey; allowedMarketIds: bigint[] }
+export interface PvReceipt { vault: PublicKey; owner: PublicKey; shares: bigint; lastDepositSlot: bigint }
+const pk = (b: Buffer, o: number) => new PublicKey(b.subarray(o, o + 32));
+function expectAcc(b: Buffer, magic: number, size: number, what: string) {
+  if (b.length !== size) throw new Error(`${what}: bad size (${b.length} != ${size})`);
+  const m = b.readUInt32LE(0);
+  if (m === MAGIC_CLOSED) throw new Error(`${what}: closed ("DEAD")`);
+  if (m !== magic) throw new Error(`${what}: bad magic 0x${m.toString(16)}`);
+}
+export function parsePvVault(b: Buffer): PvVault {
+  expectAcc(b, MAGIC_PVAULT, PV_VAULT_SIZE, "PercolatorVault");
+  const n = b.readUInt8(PvOff.allowedCount);
+  if (n < 1 || n > PV_MAX_MARKETS) throw new Error(`PercolatorVault: allowedCount ${n}`);
+  return { pdaBump: b.readUInt8(PvOff.pdaBump), percolatorProgram: pk(b, PvOff.percProg), dex: pk(b, PvOff.dex), vaultPortfolio: pk(b, PvOff.vaultPortfolio), vaultFeeTok: pk(b, PvOff.vaultFeeTok),
+    lockupSlots: b.readBigUInt64LE(PvOff.lockupSlots), depositCap: b.readBigUInt64LE(PvOff.depositCap), totalShares: b.readBigUInt64LE(PvOff.totalShares), minDeposit: b.readBigUInt64LE(PvOff.minDeposit),
+    matcherProgram: pk(b, PvOff.allowedMatcherProg), allowedMarketIds: Array.from({ length: n }, (_, i) => b.readBigUInt64LE(PvOff.allowedMarkets + 8 * i)) };
+}
+export function parsePvReceipt(b: Buffer): PvReceipt {
+  expectAcc(b, MAGIC_PVREC, PV_RECEIPT_SIZE, "VaultReceipt");
+  return { vault: pk(b, PvRecOff.vault), owner: pk(b, PvRecOff.owner), shares: b.readBigUInt64LE(PvRecOff.shares), lastDepositSlot: b.readBigUInt64LE(PvRecOff.lastDepositSlot) };
+}
+
+// ---------------------------------------------------------------- client-side checks the program does not make
+/** SPL token account fields InitVault leaves unchecked on `vaultFeeTok` (issue #50 finding 3), plus the ones it does
+ *  check, so the runbook fails before sending. `data`: the raw 165 B token account. Empty = fine. */
+export function vaultFeeTokProblems(data: Buffer, expect: { mint: PublicKey; authority: PublicKey }): string[] {
+  const p: string[] = [];
+  if (data.length !== PV_FEE_TOKEN_SIZE) return [`size ${data.length} != ${PV_FEE_TOKEN_SIZE} (505)`];
+  if (!pk(data, 0).equals(expect.mint)) p.push("mint != the dex quote mint (112)");
+  if (!pk(data, 32).equals(expect.authority)) p.push("SPL owner != the vault authority PDA (505)");
+  if (data.readBigUInt64LE(64) !== 0n) p.push("amount != 0 (505)");
+  if (data.readUInt8(108) !== 1) p.push("state != Initialized (505)");
+  if (data.readUInt32LE(72) !== 0) p.push("a delegate is set (NOT checked by InitVault)");
+  if (data.readUInt32LE(109) !== 0) p.push("is_native is set (NOT checked by InitVault)");
+  if (data.readBigUInt64LE(121) !== 0n) p.push("delegated_amount != 0 (NOT checked by InitVault)");
+  if (data.readUInt32LE(129) !== 0) p.push("a close authority is set (NOT checked by InitVault): it can close the account and block every takeover");
+  return p;
+}
+/** What SetVaultMatcher does NOT check about the ctx. `ctx`: the parsed OracleAmm ctx (parseOracleAmmCtx).
+ *  `wantPaused`: false for an AMM vault, true for a liquidation vault (paused is fixed at InitOracleAmm). */
+export function setVaultMatcherProblems(ctx: { lpPfl?: PublicKey | null; paused: boolean | number }, vaultPortfolio: PublicKey, wantPaused: boolean): string[] {
+  const p: string[] = [];
+  if (!ctx.lpPfl || !ctx.lpPfl.equals(vaultPortfolio)) p.push("ctx.lpPfl != the vault's portfolio: every quote would fail 605, permanently (the bind is one-shot)");
+  if (Boolean(ctx.paused) !== wantPaused) p.push(`ctx.paused is ${Boolean(ctx.paused)}, wanted ${wantPaused} (immutable)`);
+  return p;
+}
+
+// ---------------------------------------------------------------- exact share math (handleDepositVault / handleWithdrawVault)
+/** The vault portfolio's header fields the math needs, read AFTER every open leg was refreshed in the slot.
+ *  `posPnlSum`: the sum of leg.posPnl over all ACTIVE leg slots, flat ones included. */
+export interface PvPortfolioView { capital: bigint; totalLockedMm: bigint; totalIm: bigint; posPnlSum: bigint }
+/** NAV both deposits and withdrawals are priced at: free capital + locked maintenance margin (no posPnl). */
+export const pvNav = (f: Pick<PvPortfolioView, "capital" | "totalLockedMm">): bigint => f.capital + f.totalLockedMm;
+/** What DepositVault(amount) mints, or the code it fails with: 119 a leg has posPnl > 0 / NAV 0 with shares out,
+ *  502 deposit cap, 103 first deposit below minDeposit or 0 shares. (Stale legs fail 122 before any of this.) */
+export function pvDepositMint(vault: Pick<PvVault, "totalShares" | "depositCap" | "minDeposit">, f: PvPortfolioView, amount: bigint):
+  { ok: true; minted: bigint; newTotalShares: bigint; nav: bigint } | { ok: false; code: number; why: string } {
+  const nav = pvNav(f);
+  if (amount <= 0n) return { ok: false, code: 103, why: "amount must be > 0" };
+  if (f.posPnlSum !== 0n) return { ok: false, code: 119, why: `vault legs hold ${f.posPnlSum} of unrealised posPnl: refresh the losers, then the vault legs` };
+  if (vault.depositCap > 0n && nav + amount > vault.depositCap) return { ok: false, code: 502, why: `NAV ${nav} + ${amount} > depositCap ${vault.depositCap}` };
+  if (vault.totalShares === 0n) {
+    if (amount < vault.minDeposit || amount <= DEAD_PV_SHARES) return { ok: false, code: 103, why: `first deposit must be >= minDeposit ${vault.minDeposit}` };
+    return { ok: true, minted: amount - DEAD_PV_SHARES, newTotalShares: nav + amount, nav };
+  }
+  if (nav === 0n) return { ok: false, code: 119, why: "vault wiped out (NAV 0 with shares outstanding)" };
+  const minted = (amount * vault.totalShares) / nav;
+  if (minted === 0n) return { ok: false, code: 103, why: "amount mints 0 shares" };
+  return { ok: true, minted, newTotalShares: vault.totalShares + minted, nav };
+}
+/** Quote paid for burning `burnShares`: floor(burn * NAV / totalShares). When this is 0 (NAV 0, or a burn too small
+ *  to be worth one atom) the program STILL burns the shares and pays nothing: never send such a burn. */
+export const pvWithdrawPayout = (burnShares: bigint, totalShares: bigint, f: Pick<PvPortfolioView, "capital" | "totalLockedMm">): bigint =>
+  totalShares === 0n ? 0n : (burnShares * pvNav(f)) / totalShares;
+/** The most core op 7 lets out of the portfolio right now: min(capital, capital + totalLockedMm - totalIm), never < 0.
+ *  With no open leg this is the whole NAV. (It also needs lockedMm >= cachedMm on every open leg, else nothing: 107.) */
+export function pvFreeExcess(f: Pick<PvPortfolioView, "capital" | "totalLockedMm" | "totalIm">): bigint {
+  const nav = pvNav(f), overIm = nav > f.totalIm ? nav - f.totalIm : 0n;
+  return f.capital < overIm ? f.capital : overIm;
+}
+/** The largest burn of `receiptShares` WithdrawVault accepts now, and what it pays: bounded by the receipt, by
+ *  totalShares - 1000 and by the free excess (largest B with floor(B * NAV / totalShares) <= freeExcess). */
+export function vaultMaxBurn(vault: Pick<PvVault, "totalShares">, f: Pick<PvPortfolioView, "capital" | "totalLockedMm" | "totalIm">, receiptShares: bigint): { burn: bigint; payout: bigint; freeExcess: bigint } {
+  const nav = pvNav(f), T = vault.totalShares, free = pvFreeExcess(f);
+  let burn = receiptShares;
+  const floorCap = T > DEAD_PV_SHARES ? T - DEAD_PV_SHARES : 0n;
+  if (burn > floorCap) burn = floorCap;
+  if (nav > 0n) { const byFree = ((free + 1n) * T - 1n) / nav; if (burn > byFree) burn = byFree; }
+  // a burn whose payout floors to 0 is ACCEPTED by the program and pays nothing (the core CPI is skipped): never offer it
+  const payout = pvWithdrawPayout(burn, T, f);
+  return payout === 0n ? { burn: 0n, payout: 0n, freeExcess: free } : { burn, payout, freeExcess: free };
+}
+/** WithdrawVault's own checks before the core CPI, null when `burn` passes: 501 lockup, 108 share bounds. */
+export function pvWithdrawProblem(vault: Pick<PvVault, "totalShares" | "lockupSlots">, receipt: Pick<PvReceipt, "shares" | "lastDepositSlot">, burn: bigint, curSlot: bigint | number): { code: number; why: string } | null {
+  const ready = receipt.lastDepositSlot + vault.lockupSlots;
+  if (BigInt(curSlot) < ready) return { code: 501, why: `slot ${curSlot} < unlock ${ready}` };
+  if (burn <= 0n || burn > receipt.shares || receipt.shares > vault.totalShares) return { code: 108, why: `burn ${burn} outside 1..${receipt.shares}` };
+  if (vault.totalShares - burn < DEAD_PV_SHARES) return { code: 108, why: `burn would leave fewer than ${DEAD_PV_SHARES} total shares` };
+  return null;
+}
+// ---------------------------------------------------------------- discovery
+/** Live receipts (88 B "PVLR") of the vault program, optionally of one vault / owner. */
+export async function discoverVaultReceipts(conn: Connection, vaultProgram: PublicKey, opts: { vault?: PublicKey; owner?: PublicKey } = {}) {
+  const magic = Buffer.alloc(4); magic.writeUInt32LE(MAGIC_PVREC, 0);
+  const filters: GetProgramAccountsFilter[] = [{ dataSize: PV_RECEIPT_SIZE }, { memcmp: { offset: 0, bytes: magic.toString("base64"), encoding: "base64" } },
+    ...(opts.vault ? [{ memcmp: { offset: PvRecOff.vault, bytes: opts.vault.toBase58() } }] : []),
+    ...(opts.owner ? [{ memcmp: { offset: PvRecOff.owner, bytes: opts.owner.toBase58() } }] : [])];
+  const res = await conn.getProgramAccounts(vaultProgram, { commitment: "confirmed", filters });
+  return res.map(({ pubkey, account }) => ({ address: pubkey, lamports: account.lamports, data: parsePvReceipt(Buffer.from(account.data)) }));
+}
+

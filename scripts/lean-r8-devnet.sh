@@ -7,6 +7,7 @@
 #                                                  the new manifest
 #   scripts/lean-r8-devnet.sh migrate [args]       scripts/lean-mainnet-r8-migrate.ts --devnet [args] (env passes through)
 #   scripts/lean-r8-devnet.sh third setup|out      scripts/_r8-devnet-third.ts: a third party with its own key
+#   scripts/lean-r8-devnet.sh vault partial|unwind scripts/_r8-devnet-vault.ts: the LP vault with inventory open / unwound
 #   scripts/lean-r8-devnet.sh monitor old|new      one line of scripts/_lean-oi-monitor.ts --once
 #   scripts/lean-r8-devnet.sh stop old|new         SIGTERM that manifest's keepers / liquidator by the pid in THEIR lock files
 #   scripts/lean-r8-devnet.sh run <script.ts> [args]
@@ -34,6 +35,9 @@ case "${1:-}" in
   migrate)
     devnet_only "$OLD"; shift
     R8_MANIFEST="$OLD" R8_NEW_MANIFEST="$NEW" R8_KEY_DIR="$KEYS" R8_LIQ_HEALTH="$SCRATCH/liquidator-new.health.json" SOLANA_RPC_URL="$RPC" npx tsx scripts/lean-mainnet-r8-migrate.ts --devnet "$@" 2>&1 | mask ;;
+  vault)
+    devnet_only "$NEW"; shift
+    R8_NEW_MANIFEST="$NEW" SOLANA_RPC_URL="$RPC" npx tsx scripts/_r8-devnet-vault.ts "$@" 2>&1 | mask ;;
   third)
     devnet_only "$OLD"; shift
     R8_MANIFEST="$OLD" R8_KEY_DIR="$KEYS" SOLANA_RPC_URL="$RPC" npx tsx scripts/_r8-devnet-third.ts "$@" 2>&1 | mask ;;

@@ -33,8 +33,10 @@
  *                  the same program ids and Dex: BTC + ETH, IM 500 / MM 250, maxMove 5, liqFee 50, funding cap 5 bps /
  *                  8 h + adapter step 1, maxFrontBps 5000, insurance pools with cooldown 0 and the withdraw hold
  *                  ($TARGET each on 104 B receipts, nothing queued), buffers $TARGET each (bufferAuth = THE FUNDER), a NEW
- *                  ownerless OracleAmm ctx pinned to a NEW LP, a NEW cross portfolio at the IM limit (cross + LP = 6 x
- *                  TARGET), then scripts/lean-canary.ts: a NEW liquidation canary of R8_CANARY_USD.
+ *                  PercolatorVault program (NEW id, deployed here) whose adminless vault owns the LP portfolio of a NEW
+ *                  ownerless OracleAmm ctx — our LP money is our SHARES in that vault (lockup R8_VAULT_LOCKUP_SLOTS after
+ *                  the last deposit), funded only after one tiny fill proved the bind — a NEW cross portfolio at the IM
+ *                  limit (cross + LP = 6 x TARGET), then scripts/lean-canary.ts: a NEW liquidation canary of R8_CANARY_USD.
  *                  ONE-WAY DOOR: from the first deposit under the new module a rollback to the old ELF would strand it.
  *    5 manifest    R8_NEW_MANIFEST (lean-mainnet-v5.json): round 8, the round-7 markets under `retiredMarkets`.
  *                  Verification incl. the standing rule on the new state (no authority that is not a PDA or the funder,
@@ -43,13 +45,15 @@
  *                  cross legs in one transaction, per pool $1 on a fresh SIGNED 104 B receipt with minShares (one share
  *                  more: 510; unsigned receipt: refused) -> Withdraw without a request 511 -> RequestWithdraw ->
  *                  Withdraw before the unlock slot 513 -> second request 514 -> after the hold: Withdraw + CloseReceipt
- *                  (waits R8_QUEUE_WAIT_S for it, else --finish-smoke); a Deposit into an OLD 152 B pool is refused;
+ *                  (waits R8_QUEUE_WAIT_S for it, else --finish-smoke); $1 into the LP vault on a fresh receipt ->
+ *                  WithdrawVault inside the lockup 501 -> after it: WithdrawVault of all shares (the receipt closes);
+ *                  a Deposit into an OLD 152 B pool is refused;
  *                  op 25 simulated for the funder (OK) and another key (102); keepers and liquidator seen on the new
  *                  manifest; funding moving.
  *  NOT done here: no keeper, liquidator or monitor is stopped or started (the commands are printed).
  *
  *  Env: R8_MANIFEST, R8_NEW_MANIFEST, R8_KEY_DIR, R8_STATE, R8_IM_BPS (500), R8_MM_BPS (250), R8_LEVERAGE (max),
- *  R8_INS_DELAY_SLOTS (1500), R8_SMOKE_USD (12), R8_CANARY_USD (10), R8_SMOKE_WAIT_S (420), R8_QUEUE_WAIT_S (900),
+ *  R8_INS_DELAY_SLOTS (1500), R8_VAULT_LOCKUP_SLOTS (= R8_INS_DELAY_SLOTS), R8_SMOKE_USD (13), R8_CANARY_USD (10), R8_SMOKE_WAIT_S (420), R8_QUEUE_WAIT_S (900),
  *  R8_CLOSE_ROUTE (auto | bilateral | amm), R8_LIQ_HEALTH, TARGET_USD, FUND_CAP_8H_BPS, FUND_BPS_PER_STEP, V2_BUILD_DIR,
  *  SOLANA_CLI, SOLANA_RPC_URL. No secret is printed. */
 import { Keypair, PublicKey, SystemProgram, SYSVAR_CLOCK_PUBKEY, SYSVAR_RENT_PUBKEY, TransactionInstruction } from "@solana/web3.js";
@@ -65,6 +69,7 @@ import {
   INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT, DEAD_INS_SHARES, INS_POOL_MIN_RENT_LAMPORTS,
   trade, withLegRefresh, refreshLeg, withdrawCollateral, depositCollateral, withdrawBuffer, snapshotDex, deriveDexVault, deriveOracleAuth, deriveRewAuth,
   deriveInsPool, insWithdraw, insDeposit, insRequestWithdraw, insCloseReceipt, parseInsPool, parseModuleInsReceipt, insShareValue, insDepositMint, insQueuedWithdrawProblem,
+  PV_RECEIPT_SIZE, DEAD_PV_SHARES, deriveVaultAuthority, pvDeposit, pvWithdraw, parsePvVault, parsePvReceipt, pvWithdrawProblem, vaultMaxBurn,
   parseMarket, parsePortfolio, parseOracleAmmCtx, parseAdapterConfig, oracleAmmTradeFresh, marketState, portfolioState, unsettledPnl, notionalAtMark, oracleFundingNetE6, adverseMoves, fmtX, fmtPct, fmtMove,
   type ClusterName, type VaultAccounts, type Portfolio, type Market, type MktState,
 } from "../src/lean/index.js";
@@ -99,7 +104,8 @@ const funder = loadKp(FUNDER_KEY), O = funder.publicKey;
 const IM_BPS = process.env.R8_IM_BPS ?? "500", MM_BPS = process.env.R8_MM_BPS ?? "250", LEVERAGE = process.env.R8_LEVERAGE ?? "max";
 const FUND_CAP = process.env.FUND_CAP_8H_BPS ?? "5", FUND_STEP = process.env.FUND_BPS_PER_STEP ?? "1";
 const INS_DELAY = BigInt(process.env.R8_INS_DELAY_SLOTS ?? "1500");
-const SMOKE_USD = parseUsd(process.env.R8_SMOKE_USD ?? "12"), CANARY_USD = parseUsd(process.env.R8_CANARY_USD ?? "10"), RESERVE = SMOKE_USD + CANARY_USD;
+const VAULT_LOCKUP = BigInt(process.env.R8_VAULT_LOCKUP_SLOTS ?? INS_DELAY.toString());
+const SMOKE_USD = parseUsd(process.env.R8_SMOKE_USD ?? "13"), CANARY_USD = parseUsd(process.env.R8_CANARY_USD ?? "10"), RESERVE = SMOKE_USD + CANARY_USD;
 const SMOKE_WAIT_S = Number(process.env.R8_SMOKE_WAIT_S ?? "420"), QUEUE_WAIT_S = Number(process.env.R8_QUEUE_WAIT_S ?? "900");
 const CLOSE_ROUTE = (process.env.R8_CLOSE_ROUTE ?? "auto").toLowerCase();
 if (!["auto", "bilateral", "amm"].includes(CLOSE_ROUTE)) throw new Error("R8_CLOSE_ROUTE must be auto, bilateral or amm");
@@ -143,10 +149,13 @@ const LIQ = new Set<string>(Object.values<string>(old.liquidator?.portfolios ?? 
 const LIQ_OWNER: string | undefined = old.liquidator?.owner;
 const tokenBal = (k: PublicKey) => conn.getTokenAccountBalance(k).then((b) => BigInt(b.value.amount)).catch(() => 0n);
 const j = (x: any) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
+/** the new LP portfolio: owned by the PercolatorVault's PDA, not by the funder — nobody signs for it; our fills name it */
+const VAULT_LP = new Map<string, string>();
 function adoptNew() {
   if (!fs.existsSync(NEW_MANI_PATH)) return null;
   const nm = readManifest(NEW_MANI_PATH);
   for (const [n, k] of [["new userCross", nm.prizes?.userCross], ["new ammLp", nm.prizes?.ammLp], ["new canary", nm.canary?.portfolio]] as const) if (typeof k === "string") OURS.set(k, n);
+  if (nm.ammVault?.vault?.portfolio && nm.ammVault.vault.authority) VAULT_LP.set(nm.ammVault.vault.portfolio, nm.ammVault.vault.authority);
   for (const s of Object.keys(nm.markets ?? {})) if (nm.markets[s]?.market) symOf.set(nm.markets[s].market, s);
   return nm;
 }
@@ -197,7 +206,7 @@ const stopAfter = (n: number) => { if (EXEC && UNTIL === n) { say(`\nR8-MIGRATE 
  *  leg on the liquidator's takeover portfolio (the LP would face it), a portfolio we sign for that is not the funder's. */
 function others(w: World) {
   const blockers: string[] = [], third = w.pfls.filter((r) => !r.ours && r.name !== "liquidator"), liq = w.pfls.filter((r) => r.name === "liquidator");
-  for (const [k, n] of OURS) { const r = w.pfls.find((x) => x.key.toBase58() === k); if (!r) blockers.push(`${n} ${k} is not on the Dex`); else if (!r.p.owner.equals(O)) blockers.push(`${n} ${k} is owned by ${r.p.owner.toBase58()}, not by the funder`); }
+  for (const [k, n] of OURS) { const r = w.pfls.find((x) => x.key.toBase58() === k); if (!r) { if (!n.startsWith("new ")) blockers.push(`${n} ${k} is not on the Dex`); } else if (r.p.owner.toBase58() !== (VAULT_LP.get(k) ?? O.toBase58())) blockers.push(`${n} ${k} is owned by ${r.p.owner.toBase58()}, not by the funder`); }
   for (const r of third) { const eq = r.p.capital + r.p.totalLockedMm; if (eq > 0n || openLegs(r.p).length) blockers.push(`THIRD PARTY ${r.key.toBase58()} (owner ${r.p.owner.toBase58()}) holds $${U(eq)} of collateral, [${legsStr(w, r.p)}]`); }
   for (const r of liq) if (openLegs(r.p).length) blockers.push(`the liquidator's takeover portfolio ${r.key.toBase58()} holds [${legsStr(w, r.p)}] (it unloads to the AMM by itself: wait for it, or close it with the liquidator key)`);
   return { blockers, third, liq };
@@ -312,6 +321,33 @@ async function finishQueue(mani: any, syms: readonly string[], waitS: number): P
   }
   return all;
 }
+/** RefreshLeg of every open leg of the vault's counterparties (losers first: their payment is what backs the vault's
+ *  gain), then of the vault's own legs — what DepositVault / WithdrawVault need in the same transaction */
+async function vaultRefresh(mani: any) {
+  const vi = mani.ammVault.vault, pf = new PublicKey(vi.portfolio), ixs: TransactionInstruction[] = [];
+  const legsOf = async (k: PublicKey) => { const b = await acct(conn, k); return b ? openLegs(parsePortfolio(b)).map((l) => l.market) : []; };
+  for (const k of [mani.prizes?.userCross, mani.canary?.portfolio].filter((x) => typeof x === "string")) for (const m of await legsOf(new PublicKey(k))) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: new PublicKey(k) }));
+  const markets = await legsOf(pf);
+  for (const m of markets) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: pf }));
+  return { ixs, markets, base: { vault: new PublicKey(vi.state), owner: O, vaultPortfolio: pf, percolatorProgram: P, openLegMarkets: markets }, program: new PublicKey(vi.program) };
+}
+/** the end of the vault test: WithdrawVault of the $1 receipt's shares once its lockup has passed (a full burn closes it) */
+async function finishVault(mani: any, waitS: number): Promise<boolean> {
+  const q = st.smoke["vault.queue"]; if (!mani.ammVault?.vault) return true;
+  if (!q) { ck.ok(false, "smoke vault: no deposit recorded (step 6 has not reached it)"); return false; }
+  if (st.smoke.vault) { ck.ok(true, `smoke vault: $1 in, locked, out after the lockup and the receipt closed (${q.sigDeposit} / ${st.smoke.vault.sigWithdraw})`); return true; }
+  const unlock = BigInt(q.unlockSlot), rcKey = new PublicKey(q.receipt), t0 = Date.now(); let slot = BigInt(await conn.getSlot("confirmed"));
+  if (slot < unlock) say(`    vault: the $1 receipt unlocks at slot ${unlock}, now ${slot}: ~${Math.round((Number(unlock - slot) * (await slotMs())) / 1000)} s; waiting up to ${waitS} s`);
+  while (slot < unlock && (Date.now() - t0) / 1000 < waitS) { await sleep(Math.min(15_000, Math.max(1_000, Number(unlock - slot) * 300))); slot = BigInt(await conn.getSlot("confirmed")); }
+  if (slot < unlock) { ck.note(`smoke vault: receipt ${q.receipt} is still locked (${unlock - slot} slots to go): its $1 stays in the vault — run this script again with --finish-smoke after slot ${unlock}`); return false; }
+  const rb = await acct(conn, rcKey), before = await tokenBal(fTok); let sigW: string | null = st.signatures["smoke.vault.withdraw"] ?? null;
+  if (rb) { const rc = parsePvReceipt(rb), vr = await vaultRefresh(mani); sigW = await send("smoke.vault.withdraw", [...vr.ixs, pvWithdraw(vr.program, VA, { ...vr.base, receipt: rcKey, destToken: fTok, burnShares: rc.shares })], [], 900_000); }
+  const got = (await tokenBal(fTok)) - before;
+  st.smoke.vault = j({ at: new Date().toISOString(), receipt: q.receipt, sigDeposit: q.sigDeposit, sigWithdraw: sigW, shares: q.shares, unlockSlot: q.unlockSlot, withdrawnAtSlot: slot, back: got }); saveState();
+  await conserve("the smoke's vault withdrawal");
+  ck.ok((!rb || (got >= 990_000n && got <= 1_010_000n)) && (await acct(conn, rcKey)) === null, `smoke vault: after the lockup (unlock slot ${unlock}, now ${slot}) WithdrawVault of all ${q.shares} shares paid $${U(got)} (${sigW}); the full burn closed the receipt and returned its rent`);
+  return true;
+}
 async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   const mK = (s: string) => mKof(bed.mani, s);
   const ctx = parseOracleAmmCtx((await acct(conn, bed.ctx))!);
@@ -321,7 +357,7 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   };
   const done = (k: string) => real && !!st.smoke[k];
   const mark = (k: string, v: any) => { if (real) { st.smoke[k] = j({ at: new Date().toISOString(), ...v }); saveState(); } };
-  const TAKER_USD = SMOKE_USD - 2_500_000n;   // $2.50 stays in the wallet for the two $1 insurance round trips
+  const TAKER_USD = SMOKE_USD - 3_500_000n;   // $3.50 stays in the wallet for the three $1 round trips (two insurance pools, the vault)
 
   // (a) the taker's collateral: from the smoke reserve in the wallet
   if (real && !done("funded")) {
@@ -406,6 +442,17 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
       }
     }
   }
+  // (e2) the LP vault: $1 on a fresh receipt of ours; inside the lockup WithdrawVault is refused (501)
+  if (bed.mani.ammVault?.vault && !done("vault.queue") && !done("vault")) {
+    const vi = bed.mani.ammVault.vault, rk = Keypair.generate(), vr = await vaultRefresh(bed.mani), rent = await conn.getMinimumBalanceForRentExemption(PV_RECEIPT_SIZE);
+    const sigD = await send("smoke.vault.deposit", [...vr.ixs, SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rk.publicKey, lamports: rent, space: PV_RECEIPT_SIZE, programId: vr.program }),
+      pvDeposit(vr.program, VA, { ...vr.base, receipt: rk.publicKey, sourceToken: fTok, amount: 1_000_000n, receiptSigner: true })], [rk], 900_000);
+    const rc = parsePvReceipt((await acct(conn, rk.publicKey))!), v = parsePvVault((await acct(conn, vr.base.vault))!), slotNow = BigInt(await conn.getSlot("confirmed")), ms = await slotMs();
+    mark("vault.queue", { receipt: rk.publicKey.toBase58(), sigDeposit: sigD, shares: rc.shares, unlockSlot: rc.lastDepositSlot + v.lockupSlots, slotMs: Math.round(ms) }); await conserve("the smoke's vault deposit");
+    const vr2 = await vaultRefresh(bed.mani), early = await simulate(conn, O, [...vr2.ixs, pvWithdraw(vr2.program, VA, { ...vr2.base, receipt: rk.publicKey, destToken: fTok, burnShares: rc.shares })]);
+    const locked = pvWithdrawProblem(v, rc, rc.shares, slotNow)?.code === 501;
+    ck.ok(rc.owner.equals(O) && rc.shares > 0n && (v.lockupSlots === 0n || (early.code === 501 && locked)), `smoke vault: $1 into the PercolatorVault ${vi.state} on the fresh ${PV_RECEIPT_SIZE} B receipt ${rk.publicKey.toBase58()} of the funder (${sigD}, ${vr.ixs.length} RefreshLeg first) = ${rc.shares} of ${v.totalShares} shares; WithdrawVault inside the lockup simulates ${early.name} (lockup ${v.lockupSlots} slots after the last deposit = ~${Math.round((Number(v.lockupSlots) * ms) / 1000)} s; unlock slot ${rc.lastDepositSlot + v.lockupSlots})`);
+  }
   // the old pools are shut for good: a Deposit into a 152 B pool is refused by the new module
   for (const s of OLD_SYMS.slice(0, 1)) {
     const probe = Keypair.generate(), rent = await conn.getMinimumBalanceForRentExemption(MODULE_INS_RECEIPT_SIZE), opool = parseMarket((await acct(conn, oldKey(s)))!).insuranceAuth!;
@@ -454,7 +501,7 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   await assertCluster(conn, CLUSTER);
   if (FINISH) {
     const nm = adoptNew(); if (!nm) throw new Error(`${NEW_MANI_PATH} does not exist`);
-    const all = await finishQueue(nm, NEW_SYMS, QUEUE_WAIT_S);
+    const all = (await finishQueue(nm, NEW_SYMS, QUEUE_WAIT_S)) && (await finishVault(nm, QUEUE_WAIT_S));
     const c = await conserve("--finish-smoke");
     if (all && !ck.fails.length) { const m2 = readManifest(NEW_MANI_PATH); m2.smoke = { ...(m2.smoke ?? {}), queueFinishedAt: new Date().toISOString(), conservation: c.line, checks: st.smoke }; m2.signatures = { ...(m2.signatures ?? {}), ...Object.fromEntries(Object.entries(st.signatures).filter(([k]) => k.startsWith("smoke.")).map(([k, v]) => [`r8.${k}`, v])) }; writeManifest(NEW_MANI_PATH, m2); st.steps.queueFinished = { at: new Date().toISOString() }; saveState(); }
     say(`\nR8-MIGRATE ${MODE.toUpperCase()} --finish-smoke: ${ck.pass} ok, ${ck.fails.length} failed${all ? "" : " — a request is still locked: run it again later"}`);
@@ -465,6 +512,13 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   say("\n[0 preflight]");
   const code0 = await moduleCode(), upgraded = code0 === "new";
   for (const p of LEAN_PROGRAMS) {
+    if (p === "percolator_vault") {   // NEW in round 8: deployed by step 4's runbook to a NEW id (its key file is created there)
+      const kf = `${KEY_DIR}/${p}-keypair.json`, id = fs.existsSync(kf) ? loadKp(kf).publicKey : null, h = id ? await programCodeHash(conn, id, LEAN_CODE[p].len) : null, f = `${BUILD}/${p}.so`;
+      const local = fs.existsSync(f) && fs.statSync(f).size === LEAN_CODE[p].len && crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex") === LEAN_CODE[p].sha256;
+      const progRent = (await conn.getMinimumBalanceForRentExemption(36)) + (await conn.getMinimumBalanceForRentExemption(45 + LEAN_CODE[p].len));
+      ck.ok(local && (!h || (h.sha256 === LEAN_CODE[p].sha256 && h.restZero && h.authority === O.toBase58())), `${p}: ${h ? `deployed at ${id!.toBase58()}, code == the pinned ${LEAN_REV} ELF, upgrade authority = the funder` : `NOT DEPLOYED YET — step 4 deploys ${f} (${LEAN_CODE[p].len} B, sha256 ${LEAN_CODE[p].sha256.slice(0, 16)}…${local ? ", local file matches" : ", LOCAL FILE MISSING OR DIFFERENT"}) to a NEW program id, upgrade authority = the funder: rent ${sol(progRent)} SOL + the same again for the transient deploy buffer`}`);
+      continue;
+    }
     const id = new PublicKey(old.programs[p].id), want = p === "insurance_module" && !upgraded ? OLD_INS : LEAN_CODE[p], h = await programCodeHash(conn, id, want.len), kf = `${KEY_DIR}/${p}-keypair.json`;
     if (!h) throw new Error(`${p} ${id.toBase58()} is not an upgradeable program`);
     ck.ok(h.sha256 === want.sha256 && h.restZero && h.authority === O.toBase58() && fs.existsSync(kf) && loadKp(kf).publicKey.equals(id), `${p} ${id.toBase58()}: deployed code ${h.sha256 === want.sha256 && h.restZero ? (p === "insurance_module" ? (upgraded ? `== the pinned ${LEAN_REV} ELF (ALREADY UPGRADED)` : `== the ${OLD_INS.rev} ELF of round 7 (${OLD_INS.len} B; to be upgraded in step 3)`) : `== the pinned ${LEAN_REV} ELF (unchanged since round 7)`) : `UNKNOWN (${h.sha256.slice(0, 16)}…)`}, upgrade authority ${h.authority === O.toBase58() ? "= the funder (kept, disclosed: our recovery lever)" : `${h.authority ?? "NONE"} != funder`}; code space ${h.codeLen} B; key file ${fs.existsSync(kf) ? "present" : `${kf} MISSING`}`);
@@ -536,7 +590,7 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
     say("\n[0e the deploy runbook's own DRY with the environment of step 4 (in ITS dry mode it plans new program ids: ignore its SOL / USDC totals — step 4 runs it on the existing ids and Dex)]");
     const r = spawnSync("npx", ["tsx", `${REPO}/scripts/lean-v2-deploy.ts`], { encoding: "utf8", env: { ...deployEnv(estTarget), V2_REF_MANIFEST: DEVNET ? `${REPO}/lean-mainnet-v4.json` : MANI_PATH, ...(DEVNET ? { SOLANA_RPC_URL: `https://mainnet.helius-rpc.com/?api-key=${fs.readFileSync(`${HOME}/.helius`, "utf8").trim()}`, V2_KEY_DIR: `${HOME}/.config/solana/lean-v2` } : {}) }, maxBuffer: 1 << 26, cwd: REPO });
     const lines = `${r.stdout ?? ""}${r.stderr ?? ""}`.split("\n").filter((l) => l.trim() && !/npm warn/.test(l));
-    for (const l of lines.filter((l) => /^\s*FAIL|PLAN (cross|OracleAmm|portfolio (ammLp|userCross)|BTC: CreateMarket|BTC insurance)|NOTE (CROSS|censorship)|V2-DEPLOY|ERR|bands at|market-birth/.test(l))) say(`  | ${l.slice(0, 1500)}`);
+    for (const l of lines.filter((l) => /^\s*FAIL|PLAN (cross|OracleAmm|PercolatorVault|portfolio (ammLp|userCross)|BTC: CreateMarket|BTC insurance)|NOTE (CROSS|censorship)|V2-DEPLOY|ERR|bands at|market-birth/.test(l))) say(`  | ${l.slice(0, 1500)}`);
     ck.ok(r.status === 0, `lean-v2-deploy.ts DRY (${LEAN_REV}; IM_BPS=${IM_BPS} MM_BPS=${MM_BPS} PRIZE_LEVERAGE=${LEVERAGE} BUFFER_AUTH=wallet INS_WITHDRAW_DELAY_SLOTS=${INS_DELAY} PRIZE_USD=${U(estTarget)}${DEVNET ? "; its DRY always reads mainnet" : ""}) exited ${r.status}`);
     const lv = /against the OracleAmm = (\d+)\.(\d\d)x/.exec(lines.find((l) => /PLAN cross portfolio/.test(l)) ?? "");
     planLev = lv ? BigInt(lv[1]) * 10_000n + BigInt(lv[2]) * 100n : null;
@@ -575,9 +629,9 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
     say(`  1 close (${route}): ${legs0.map((l) => `${l.r.name} ${l.takerIsLong ? "LONG" : "SHORT"} ${l.qty} ${l.sym}`).join(", ") || "nothing open"} against the old LP; the LP ends flat`);
     say(`  2 withdraw: ${oldRc.filter((x) => x.ours && x.shares > 0n).length} insurance receipt(s) $${U(insCash)}; CloseReceipt x ${oldRc.filter((x) => x.ours).length} (${sol(receiptRent)} SOL); ${OLD_SYMS.length} buffers $${U(buffers)} (op 25); the cross${OLD_CANARY ? ", the canary" : ""} and the LP collateral -> ${fTok.toBase58()}`);
     say(`  3 upgrade ${INSM.toBase58()} in place: write the ${NEW_INS.len} B ELF (sha256 ${NEW_INS.sha256}) to a buffer (${sol(bufRent)} SOL, refunded), re-check that no ${OLD_INS.receiptSize} B receipt and no third party is left, ONE Upgrade transaction; verify the on-chain hash. ROLLBACK (only before step 4's first deposit): solana program deploy the ${OLD_INS.rev} insurance_module.so onto the same id`);
-    say(`  4 TARGET ~$${U(estTarget)}: lean-v2-deploy.ts on the same program ids / Dex: NEW BTC + ETH markets IM ${IM_BPS} / MM ${MM_BPS}, funding cap ${FUND_CAP} bps / 8 h + step ${FUND_STEP}, maxFrontBps 5000, maxMove 5, liqFee 50, ${INS_POOL_SIZE} B pools (cooldown 0, withdraw delay ${INS_DELAY}) $TARGET each on ${MODULE_INS_RECEIPT_SIZE} B receipts, buffers $TARGET each (bufferAuth = the funder), a NEW ctx + NEW LP + NEW cross portfolio as planned in 0e; then a NEW canary of $${U(CANARY_USD)}`);
+    say(`  4 TARGET ~$${U(estTarget)}: lean-v2-deploy.ts on the same program ids / Dex: NEW BTC + ETH markets IM ${IM_BPS} / MM ${MM_BPS}, funding cap ${FUND_CAP} bps / 8 h + step ${FUND_STEP}, maxFrontBps 5000, maxMove 5, liqFee 50, ${INS_POOL_SIZE} B pools (cooldown 0, withdraw delay ${INS_DELAY}) $TARGET each on ${MODULE_INS_RECEIPT_SIZE} B receipts, buffers $TARGET each (bufferAuth = the funder), percolator_vault deployed to a NEW program id, a NEW ctx whose LP is a NEW PercolatorVault (lockup ${VAULT_LOCKUP} slots; funded after a probe fill) + NEW cross portfolio as planned in 0e; then a NEW canary of $${U(CANARY_USD)}`);
     say(`  5 ${path.basename(NEW_MANI_PATH)} (round 8; the round-7 markets under retiredMarkets, left ACTIVE and empty). OPERATOR then: keepers + liquidator + monitor on the new manifest (the start scripts pick it once it is complete)`);
-    say(`  6 smoke on the new markets with $${U(SMOKE_USD)} of the recovered money (returned to the wallet at the end; $2 of it waits ${INS_DELAY} slots in the withdraw queue)`);
+    say(`  6 smoke on the new markets with $${U(SMOKE_USD)} of the recovered money (returned to the wallet at the end; $2 of it waits ${INS_DELAY} slots in the insurance withdraw queues and $1 ${VAULT_LOCKUP} slots in the vault)`);
     say(`\nR8-MIGRATE DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
     process.exit(ck.fails.length ? 1 : 0);
   }
@@ -749,9 +803,9 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   nm.prizes.retiredNote ??= "round-7 portfolios, emptied by the round-8 migration (accounts still exist, owner = the funder): not prizes any more";
   nm.buffer = { authMode: "wallet", bufferAuth: O.toBase58(), note: "Market.bufferAuth of the round-8 markets is the funder key (standing rule: never burned): it can withdraw a market's buffer at any time (core op 25, NO delay — the withdraw hold is on insurance LP shares only; a hold on the buffer needs a program change). The buffer still pays bad debt while it is there." };
   nm.topup = { perTarget: U(TARGET), targets: 10, totalUsd: U(10n * TARGET), layout: `cross portfolio $${U(BigInt(nm.prizes.cross?.collateral ?? 0))} + AMM LP = 6 targets; insurance x 2; buffers x 2` };
-  nm.standingRule = "admin free but reversible, and max risk positions: no admin key over market rules or users' funds (oracleAuth / insuranceAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, insurance LP is permissionless); our two recovery levers are disclosed and kept — the program upgrade authority and bufferAuth = the funder";
+  nm.standingRule = "admin free but reversible, and max risk positions: no admin key over market rules or users' funds (oracleAuth / insuranceAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault, insurance LP and vault LP are permissionless); our two recovery levers are disclosed and kept — the program upgrade authority (six programs) and bufferAuth = the funder";
   writeManifest(NEW_MANI_PATH, nm);
-  for (const p of LEAN_PROGRAMS) { const h = (await programCodeHash(conn, new PublicKey(nm.programs[p].id), LEAN_CODE[p].len))!; ck.ok(h.sha256 === LEAN_CODE[p].sha256 && h.restZero && h.authority === O.toBase58() && nm.programs[p].id === old.programs[p].id, `${p} ${nm.programs[p].id}: the same program id as round 7, code == the pinned ${LEAN_REV} ELF, upgrade authority = the funder (kept, disclosed)`); }
+  for (const p of LEAN_PROGRAMS) { const h = (await programCodeHash(conn, new PublicKey(nm.programs[p].id), LEAN_CODE[p].len))!, isNew = p === "percolator_vault"; ck.ok(h.sha256 === LEAN_CODE[p].sha256 && h.restZero && h.authority === O.toBase58() && (isNew || nm.programs[p].id === old.programs[p].id), `${p} ${nm.programs[p].id}: ${isNew ? "a NEW program in round 8" : "the same program id as round 7"}, code == the pinned ${LEAN_REV} ELF, upgrade authority = the funder (kept, disclosed)`); }
   for (const s of NEW_SYMS) {
     const e = nm.markets[s], mk = new PublicKey(e.market), m = parseMarket((await acct(conn, mk))!), a = parseAdapterConfig((await acct(conn, new PublicKey(e.adapterCfg)))!);
     const pool = deriveInsPool(INSM, mk, 0n, INS_DELAY)[0], pa = await conn.getAccountInfo(pool, "confirmed"), pl = pa ? parseInsPool(Buffer.from(pa.data)) : null, rb = await acct(conn, new PublicKey(e.insReceipt)), rc = rb ? parseModuleInsReceipt(rb) : null;
@@ -768,8 +822,12 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   { const nctx = parseOracleAmmCtx((await acct(conn, CTX))!), c = row(w, CROSS), l = row(w, LP), octx = parseOracleAmmCtx((await acct(conn, OLD_CTX))!), olp = row(w, OLD_LP);
     const m0 = w.markets.get(nm.markets.BTC.market)!.m, legs = NEW_SYMS.map((s, i) => { const mk = new PublicKey(nm.markets[s].market), q = legQty(c.p, mk, i === 0 ? SIDE.LONG : SIDE.SHORT), lq = legQty(l.p, mk, i === 0 ? SIDE.SHORT : SIDE.LONG); return { s, q, lq, n: notionalAtMark(q, w.markets.get(mk.toBase58())!.m.markPrice) }; });
     const N = legs.reduce((a, x) => a + x.n, 0n), eq = equityOf(c), lpEq = equityOf(l), lev = eq > 0n ? (N * 10_000n) / eq : 0n;
-    ck.ok(nctx.lpPfl?.equals(LP) === true && l.p.matcherCtx.equals(CTX) && nctx.slots.length === 2 && !CTX.equals(OLD_CTX) && !LP.equals(OLD_LP) && c.p.owner.equals(O) && l.p.owner.equals(O), `new OracleAmm ctx ${CTX.toBase58()}: ownerless (the matcher has no owner role), pinned to the NEW LP ${LP.toBase58()} (bound to it), market ids ${nctx.allowedMarkets.join(", ")}, maxUtil ${nctx.maxUtilBps} bps, caps ${nctx.slots.map((x) => `${x.maxInvQty}/${x.maxFillQty}`).join(", ")}`);
+    ck.ok(nctx.lpPfl?.equals(LP) === true && l.p.matcherCtx.equals(CTX) && nctx.slots.length === 2 && !CTX.equals(OLD_CTX) && !LP.equals(OLD_LP) && c.p.owner.equals(O), `new OracleAmm ctx ${CTX.toBase58()}: ownerless (the matcher has no owner role), pinned to the NEW LP portfolio ${LP.toBase58()} (bound to it), market ids ${nctx.allowedMarkets.join(", ")}, maxUtil ${nctx.maxUtilBps} bps, caps ${nctx.slots.map((x) => `${x.maxInvQty}/${x.maxFillQty}`).join(", ")}`);
     ck.ok(legs.every((x) => x.q > 0n && x.lq >= x.q) && c.p.matcherCtx.equals(PublicKey.default), `CROSS portfolio ${CROSS.toBase58()}: [${legsStr(w, c.p)}] in ONE portfolio, equity $${U(eq)}, notional $${U(N)} = ${fmtX(lev)}; the LP ${short(LP)} holds [${legsStr(w, l.p)}], equity $${U(lpEq)} = ${fmtX((N * 10_000n) / lpEq)}`);
+    { const vi = nm.ammVault.vault, PVP = new PublicKey(vi.program), vState = new PublicKey(vi.state), v = parsePvVault((await acct(conn, vState))!), rcA = await conn.getAccountInfo(new PublicKey(vi.receipt), "confirmed"), rc = parsePvReceipt(Buffer.from(rcA!.data));
+      const mb = vaultMaxBurn(v, { capital: l.p.capital, totalLockedMm: l.p.totalLockedMm, totalIm: l.p.totalIm }, rc.shares);
+      ck.ok(PVP.toBase58() === nm.programs.percolator_vault.id && l.p.owner.equals(deriveVaultAuthority(PVP, vState)[0]) && v.vaultPortfolio.equals(LP) && v.lockupSlots === VAULT_LOCKUP && v.depositCap === 0n && rcA!.owner.equals(PVP) && rc.owner.equals(O) && rc.vault.equals(vState) && rc.shares + DEAD_PV_SHARES === v.totalShares && !!vi.probe,
+        `the LP is a PercolatorVault ${vi.state}: no admin, no pause; its PDA ${vi.authority} owns the LP portfolio; lockup ${v.lockupSlots} slots after a receipt's last deposit, no deposit cap; our receipt ${vi.receipt} (owner = the funder) holds ${rc.shares} of ${v.totalShares} shares (${DEAD_PV_SHARES} dead) = the whole LP prize; funded after the probe fill ${vi.probe?.sig}; anybody may deposit next to it. Withdrawable NOW with the inventory open: $${U(mb.payout)} of $${U(l.p.capital + l.p.totalLockedMm)} (free excess over the initial margin); 100 % once the inventory is closed`); }
     // the leverage of the position as it was OPENED (recorded once; later runs see a mark that has moved)
     const liq = adverseMoves({ equity: eq, longNotional: legs[0].n, shortNotional: legs[1].n }, m0.mmBps), bk = adverseMoves({ equity: eq, longNotional: legs[0].n, shortNotional: legs[1].n }, 0n);
     const lpLiq = adverseMoves({ equity: lpEq, longNotional: legs[1].n, shortNotional: legs[0].n }, m0.mmBps), lpBk = adverseMoves({ equity: lpEq, longNotional: legs[1].n, shortNotional: legs[0].n }, 0n);
@@ -780,7 +838,7 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
     say(`  LP:    LIQUIDATABLE after ${fmtMove("ETH", "-", lpLiq.longOnlyBps)} alone | ${fmtMove("BTC", "+", lpLiq.shortOnlyBps)} alone | both at once ${fmtPct(lpLiq.bothBps)} each; BANKRUPT after ${fmtMove("ETH", "-", lpBk.longOnlyBps)} | ${fmtMove("BTC", "+", lpBk.shortOnlyBps)} | both ${fmtPct(lpBk.bothBps)}`);
     if (CANARY_USD > 0n) { const cn = nm.canary?.portfolio ? w.pfls.find((x) => x.key.toBase58() === nm.canary.portfolio) : undefined;
       ck.ok(!!cn && cn.p.owner.equals(O) && !!nm.canary.opened && BigInt(nm.canary.opened.leverageBps) >= MIN_CROSS_LEV_BPS && !Object.values<any>(nm.prizes).includes(nm.canary.portfolio), `new liquidation canary ${nm.canary?.portfolio}: opened at ${nm.canary?.opened ? fmtX(BigInt(nm.canary.opened.leverageBps)) : "?"} with $${U(CANARY_USD)}, now [${cn ? legsStr(w, cn.p) : "?"}]; not a prize (the liquidator treats it as anybody's)`); }
-    ck.ok(olp.p.matcherCtx.equals(OLD_CTX) && octx.lpPfl?.equals(OLD_LP) === true && olp.p.capital + olp.p.totalLockedMm === 0n, `old OracleAmm ctx ${OLD_CTX.toBase58()}: still pinned to the old LP ${OLD_LP.toBase58()}, which holds $${U(olp.p.capital + olp.p.totalLockedMm)} — an AMM without equity: every opening fill fails its utilisation limit`);
+    ck.ok(octx.lpPfl?.equals(OLD_LP) === true && olp.p.capital + olp.p.totalLockedMm === 0n, `old OracleAmm ctx ${OLD_CTX.toBase58()}: still pinned to the old LP ${OLD_LP.toBase58()}, which holds $${U(olp.p.capital + olp.p.totalLockedMm)} — an AMM without equity: every opening fill fails its utilisation limit`);
     for (const s of OLD_SYMS) { const m = w.markets.get(old.markets[s].market)!.m; ck.ok(m.buffer === 0n && m.oiLong === 0n && m.oiShort === 0n, `old ${s} ${old.markets[s].market}: ${m.statusName}, buffer $${U(m.buffer)}, insurance $${U(m.insurance)} (dead shares), oi ${m.oiLong}/${m.oiShort}`); }
     const o = others(w); ck.ok(o.third.every((r) => r.p.capital + r.p.totalLockedMm === 0n && !openLegs(r.p).length) || !!nm.round8CompleteAt, `third parties: ${o.third.length} portfolio(s) of other owners, none of them was named in any transaction of this migration${o.blockers.length ? ` (now: ${o.blockers.join("; ")})` : ""}`);
   }
@@ -797,16 +855,16 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   say("\n[6 smoke on the new markets (tiny, our own money, everything closed again)]");
   w = await gate("step 6", false);
   await smoke({ mani: nm, syms: NEW_SYMS, ctx: CTX, lp: LP, cross: CROSS, taker: OLD_CROSS, takerName: "userCross (round 7, retired)" }, true);
-  const queueDone = await finishQueue(nm, NEW_SYMS, QUEUE_WAIT_S);
+  const queueDone = (await finishQueue(nm, NEW_SYMS, QUEUE_WAIT_S)) && (await finishVault(nm, QUEUE_WAIT_S));
   { const c = await conserve("the smoke (end)"); nm = readManifest(NEW_MANI_PATH);
     if (!ck.fails.length) { nm.smoke = { at: new Date().toISOString(), conservation: c.line, queueFinished: queueDone, checks: st.smoke }; nm.signatures = { ...(nm.signatures ?? {}), ...Object.fromEntries(Object.entries(st.signatures).filter(([k]) => k.startsWith("smoke.")).map(([k, v]) => [`r8.${k}`, v])) }; writeManifest(NEW_MANI_PATH, nm); st.steps.smoke = { at: new Date().toISOString(), queueFinished: queueDone }; saveState(); } }
   say(`\nR8-MIGRATE ${MODE.toUpperCase()}: ${ck.pass} ok, ${ck.fails.length} failed -> ${NEW_MANI_PATH} (state ${STATE_PATH})`);
-  say(`OPERATOR: (1) ${queueDone ? "the two $1 smoke receipts are withdrawn and closed" : `the two $1 smoke receipts are still in the withdraw queue: run this script again with --finish-smoke after their unlock slots (${NEW_SYMS.map((s) => st.smoke[`${s}.ins.queue`]?.unlockSlot ?? "?").join(", ")})`}; (2) the OLD round-7 keepers and the old liquidator can be stopped now (kill their pids: locks in $TMPDIR/lean-quote-keeper-<old market>.lock; nobody holds anything on the old markets, which stay ACTIVE and empty until somebody winds them down); (3) restart the monitor (scripts/_lean-oi-monitor.ts picks ${path.basename(NEW_MANI_PATH)}); (4) README: npx tsx scripts/lean-round-readme.ts --write`);
+  say(`OPERATOR: (1) ${queueDone ? "the three $1 smoke receipts (two insurance pools, the vault) are withdrawn and closed" : `$1 smoke receipts are still locked: run this script again with --finish-smoke after their unlock slots (insurance ${NEW_SYMS.map((s) => st.smoke[`${s}.ins.queue`]?.unlockSlot ?? "?").join(", ")}; vault ${st.smoke["vault.queue"]?.unlockSlot ?? "?"})`}; (2) the OLD round-7 keepers and the old liquidator can be stopped now (kill their pids: locks in $TMPDIR/lean-quote-keeper-<old market>.lock; nobody holds anything on the old markets, which stay ACTIVE and empty until somebody winds them down); (3) restart the monitor (scripts/_lean-oi-monitor.ts picks ${path.basename(NEW_MANI_PATH)}); (4) README: npx tsx scripts/lean-round-readme.ts --write`);
   process.exit(ck.fails.length ? 1 : 0);
 })().catch((e) => { console.error(maskSecrets(`R8-MIGRATE ERR ${String((e as Error)?.stack ?? e)}`).slice(0, 1800)); process.exit(1); });
 
 /** the environment of the deploy runbook for the new round (also used for its DRY) */
 function deployEnv(target: bigint, extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   return { ...process.env, V2_KEY_DIR: KEY_DIR, V2_BUILD_DIR: BUILD, V2_NO_MINT: "1", V2_ROUND: "8", PRIZE_USD: U(target), BUFFER_USD: U(target), BUFFER_AUTH: "wallet", INSURANCE_AUTH: "module",
-    INS_COOLDOWN_SLOTS: "0", INS_WITHDRAW_DELAY_SLOTS: INS_DELAY.toString(), MAX_FRONT_BPS: "5000", MAX_MOVE_BPS: "5", IM_BPS, MM_BPS, LIQ_LAYOUT: "shared", PRIZE_LEVERAGE: LEVERAGE, FUND_CAP_8H_BPS: FUND_CAP, FUND_BPS_PER_STEP: FUND_STEP, SOLANA_RPC_URL: rpcUrl, ...extra };
+    INS_COOLDOWN_SLOTS: "0", INS_WITHDRAW_DELAY_SLOTS: INS_DELAY.toString(), VAULT_LOCKUP_SLOTS: VAULT_LOCKUP.toString(), MAX_FRONT_BPS: "5000", MAX_MOVE_BPS: "5", IM_BPS, MM_BPS, LIQ_LAYOUT: "shared", PRIZE_LEVERAGE: LEVERAGE, FUND_CAP_8H_BPS: FUND_CAP, FUND_BPS_PER_STEP: FUND_STEP, SOLANA_RPC_URL: rpcUrl, ...extra };
 }

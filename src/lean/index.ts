@@ -25,3 +25,4 @@ export * from "./cross-plan.js";
 export * from "./liquidator.js";
 export * from "./reward-module.js";
 export * from "./insurance-module.js";
+export * from "./percolator-vault.js";

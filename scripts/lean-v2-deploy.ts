@@ -28,7 +28,15 @@
  *                     buffer (op 24 DepositBuffer, BUFFER_USD); reward token accounts; InitReward; first real-Pyth
  *                     crank. Resume: the reward-cfg key (the market's immutable rewardRecipient derives from it) is
  *                     persisted 0600 BEFORE CreateMarket is sent
- *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,712 B) pinned to its LP portfolio, bound
+ *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,712 B) pinned to the portfolio of a NEW PercolatorVault
+ *                     (adminless share vault; its PDA owns the LP portfolio): tx 1 the ctx, pinned to the address the
+ *                     vault's portfolio will have; tx 2 the vault state + its portfolio + its fee token account +
+ *                     InitVault + SetVaultMatcher (REFUSED client-side unless the ctx on chain is pinned to exactly that
+ *                     portfolio: the bind is one-shot and the program does not check it). Then a first deposit of
+ *                     VAULT_PROBE_USD and ONE tiny fill of the cross portfolio against the vault — the proof that the
+ *                     bind quotes — BEFORE the LP money goes in (DepositVault onto our receipt = our vault shares).
+ *                     VAULT_LOCKUP_SLOTS (REQUIRED for --live): a receipt can withdraw that many slots after its last
+ *                     deposit. Withdrawals are pro rata at NAV and must leave the open inventory's initial margin.
  *    5 prizes         ONE cross-margined user portfolio, long BTC + short ETH opened AGAINST THE OracleAmm at
  *                     PRIZE_LEVERAGE (default "max"), so the LP carries the opposite inventory; the ctx's caps are
  *                     sized for it (see CROSS below). The two insurance prizes are deposited in step 3.
@@ -96,7 +104,8 @@ import {
   LEAN_REV, LEAN_CODE, DEX_SIZE, MARKET_SIZE, ADAPTER_CFG_SIZE, ORACLE_AMM_CTX_SIZE, openSpreadCapBps, matcherBandBps, slotsToMoveBps, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, REWARD_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
   initDex, createMarket, marketParamsProblem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, depositBuffer, setPortfolioMatcher, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_MAX_WITHDRAW_DELAY_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCap, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
-  oracleAmmMinHalfSpreadBps, type MarketParams, type VaultAccounts, type ClusterName,
+  oracleAmmMinHalfSpreadBps, type MarketParams, type VaultAccounts, type ClusterName, refreshLeg,
+  PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES,
   planCross, adverseMoves, fmtX, fmtPct, fmtMove, oracleAmmTradeFresh, TRADE_MODE, SIDE, type CrossPlan,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, pythCranker, legRaw, liveManifestPath } from "./_lean-lib.js";
@@ -149,7 +158,12 @@ const FUNDING_TEXT = FUND_CAP === 0 ? "none (fundingCfg 0)"
 const MAINNET_USDC = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 const SYMS = ["BTC", "ETH"] as const;
 type Sym = (typeof SYMS)[number];
-const PROGRAMS = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"] as const;
+const PROGRAMS = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"] as const;
+/** the AMM LP vault's lockup (slots after a receipt's last deposit; immutable) and the first deposit that proves the bind */
+if (LIVE && process.env.VAULT_LOCKUP_SLOTS === undefined) throw new Error("--live needs an explicit VAULT_LOCKUP_SLOTS (0..216000; immutable per vault)");
+const VAULT_LOCKUP = BigInt(process.env.VAULT_LOCKUP_SLOTS ?? "0");
+if (VAULT_LOCKUP < 0n || VAULT_LOCKUP > MAX_PV_LOCKUP_SLOTS) throw new Error(`VAULT_LOCKUP_SLOTS must be in 0..${MAX_PV_LOCKUP_SLOTS}`);
+const VAULT_PROBE = parseUsd(process.env.VAULT_PROBE_USD ?? "10");
 type Prog = (typeof PROGRAMS)[number];
 const TOKEN_ACCOUNT_SIZE = 165;
 
@@ -355,12 +369,12 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   if (EXEC) { mani.upgradeAuthority = O.toBase58(); mani.upgradeAuthorityNote = "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address."; save(); }
   ck.note(`TRUST: the program upgrade authority ${O.toBase58()} is KEPT on all ${PROGRAMS.length} programs (${PROGRAMS.join(", ")}) — one key that can replace program code. Check: \`solana program show <program id>\` (Authority = this key) and sha256 of the ProgramData code == the pinned ${REV} hashes (abi.ts LEAN_CODE). No other admin role exists: DEX adminless, market oracleAuth = adapter PDA, adapter cfg self-signed (no admin), insuranceAuth = module pool PDA, bufferAuth ${BUF_AUTH_MODE === "none" ? "zero" : "the funder wallet (BUFFER_AUTH=wallet!)"}, rewardRecipient = reward-module PDA, OracleAmm ctx ownerless`);
   if (ck.fails.length) throw new Error("program verification failed");
-  const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module;
+  const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module, PV = ids.percolator_vault;
   // the pool PDA carries the cooldown and the withdraw delay in its seeds (the address CreateMarket pins decides both)
   const poolOf = (market: PublicKey): PublicKey => deriveInsPool(INSM, market, INS_COOLDOWN, INS_DELAY)[0];
   const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? poolOf(market) : undefined;
   Object.assign(mani, { abi: "v2", commit: REV, round: Number(process.env.V2_ROUND ?? "8"), cluster: CLUSTER, network: DEVNET ? `devnet (${REV})` : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
-    rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
+    rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), percolatorVault: PV.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
   save();
 
   // ------------------------------------------------------------------ 2 quote mint + DEX
@@ -539,7 +553,15 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   const AMM_PARAMS_EFF = { ...AMM_PARAMS, maxUtilBps: crossUtil };
   const capOf = (s: Sym) => (crossSize ? { maxInvQty: (crossLeg(s).qty * 110n) / 100n, maxFillQty: (crossLeg(s).qty * 110n) / 100n / 7n }
     : { maxInvQty: (PRIZE * POS_SCALE) / mk[s].price, maxFillQty: (PRIZE * POS_SCALE) / mk[s].price / 7n });
-  const lp = await portfolio("ammLp", funder, LP_EQ, (k) => { mani.prizes.ammLp = k; }, mani.prizes.ammLp);
+  // THE LP IS A PercolatorVault: its state, its portfolio and its fee token account are keypair accounts (the keys are
+  // persisted 0600 BEFORE anything is sent, for the resume; once InitVault + SetVaultMatcher have landed none of them can
+  // do anything any more: the portfolio's owner is the vault's PDA, the bind is one-shot)
+  const ROUND = Number(process.env.V2_ROUND ?? "8");
+  const vKp = namedKey(`r${ROUND}-amm-vault-state`), vPflKp = namedKey(`r${ROUND}-amm-vault-portfolio`), vFeeKp = namedKey(`r${ROUND}-amm-vault-feetok`);
+  const lp = vPflKp.publicKey, [vAuth] = deriveVaultAuthority(PV, vKp.publicKey);
+  need.solRent += pflRent + (await rent(PV_VAULT_SIZE)) + vaultRent + (await rent(PV_RECEIPT_SIZE)); need.usdc += LP_EQ;
+  if (EXEC) { mani.prizes.ammLp = lp.toBase58(); save(); }
+  else say(`  PLAN PercolatorVault (program ${PV.toBase58()}): state ${PV_VAULT_SIZE} B + its portfolio ${PORTFOLIO_SIZE} B (owner = the vault's PDA ["pvlt", vault]) + fee token account (SPL owner = that PDA, no close authority, no delegate) + InitVault (lockup ${VAULT_LOCKUP} slots, no deposit cap, market ids of BTC / ETH) + SetVaultMatcher in ONE tx, AFTER the ctx exists and is read back pinned to that portfolio; first DepositVault $${U(VAULT_PROBE)} + one tiny fill of the cross against it, then DepositVault $${U(LP_EQ - VAULT_PROBE)}: our LP prize = our shares on ONE ${PV_RECEIPT_SIZE} B receipt of the funder; anybody may deposit next to it`);
   if (!mani.ammVault?.ctx) {
     const ctxKp = Keypair.generate(), ctxRent = await rent(ORACLE_AMM_CTX_SIZE);
     need.solRent += ctxRent;
@@ -547,11 +569,10 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       // account 1 of InitOracleAmm is the LP portfolio the ctx is pinned to
       oracleAmmInit(AMM, { ctx: ctxKp.publicKey, percolator: P, lpPortfolio: lp, ...AMM_PARAMS_EFF, paused: false,
         markets: SYMS.map((s) => ({ marketId: mk[s].marketId, feed: mk[s].feed, feedType: FEED_TYPE.PYTH_V2, feedId: Buffer.from(mk[s].feedId, "hex"), corrGroup: 1, market: mk[s].market, adapterCfg: mk[s].adapterCfg,
-          maxInvQty: capOf(s).maxInvQty, maxFillQty: capOf(s).maxFillQty, maxFeedAge: AMM_MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS })) }),
-      setPortfolioMatcher(P, { portfolio: lp, owner: O, matcherCtx: ctxKp.publicKey })];
-    if (!EXEC) say(`  PLAN OracleAmm ctx ${ORACLE_AMM_CTX_SIZE} B (rent ${sol(ctxRent)} SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets (maxFeedAge ${AMM_MAX_FEED_AGE} s: every fill is rejected 300 while the price account is older; the adapter's own limit stays ${MAX_FEED_AGE} s), AMM profile "${AMM_PROFILE}", caps ${SYMS.map((s) => `${s} maxInv ${capOf(s).maxInvQty} (~$${U((capOf(s).maxInvQty * mk[s].price) / POS_SCALE)}) / maxFill ${capOf(s).maxFillQty}`).join(", ")}; maxUtil ${AMM_PARAMS_EFF.maxUtilBps} bps; ONE LP portfolio ($${U(LP_EQ)}) bound`);
+          maxInvQty: capOf(s).maxInvQty, maxFillQty: capOf(s).maxFillQty, maxFeedAge: AMM_MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS })) })];
+    if (!EXEC) say(`  PLAN OracleAmm ctx ${ORACLE_AMM_CTX_SIZE} B (rent ${sol(ctxRent)} SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets (maxFeedAge ${AMM_MAX_FEED_AGE} s: every fill is rejected 300 while the price account is older; the adapter's own limit stays ${MAX_FEED_AGE} s), AMM profile "${AMM_PROFILE}", caps ${SYMS.map((s) => `${s} maxInv ${capOf(s).maxInvQty} (~$${U((capOf(s).maxInvQty * mk[s].price) / POS_SCALE)}) / maxFill ${capOf(s).maxFillQty}`).join(", ")}; maxUtil ${AMM_PARAMS_EFF.maxUtilBps} bps; pinned to the vault's portfolio ($${U(LP_EQ)})`);
     else {
-      await send("amm.ctx+bind", ixs, [ctxKp]);
+      await send("amm.ctx", ixs, [ctxKp]);
       const ctx = parseOracleAmmCtx((await acct(conn, ctxKp.publicKey))!);
       const floor = oracleAmmMinHalfSpreadBps({ baseSpreadBps: ctx.baseSpreadBps, reduceSpreadBps: ctx.reduceSpreadBps, maxSkewBps: ctx.maxSkewBps, crossBetaBps: ctx.crossBetaBps } as any);
       mani.ammVault = { kind: "OracleAmm", matcherProgram: AMM.toBase58(), ctx: ctxKp.publicKey.toBase58(), lpPortfolio: lp.toBase58(), ownerKey: null,
@@ -563,12 +584,74 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       save();
     }
   }
+  // the vault: created, initialised and bound in ONE transaction — and only against a ctx that is pinned to its portfolio
+  const VAc = { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] };
+  if (EXEC && !mani.ammVault.vault?.boundAt) {
+    const ctxK = new PublicKey(mani.ammVault.ctx), ctx = parseOracleAmmCtx((await acct(conn, ctxK))!);
+    const probs = setVaultMatcherProblems(ctx, lp, false);
+    if (probs.length || !ctx.percolatorProgram.equals(P) || !ctx.dex.equals(DEX)) throw new Error(`REFUSING InitVault + SetVaultMatcher: ctx ${ctxK.toBase58()} is not a live ctx pinned to the vault's portfolio ${lp.toBase58()} (${probs.join("; ") || "program / dex mismatch"}) — the bind is one-shot`);
+    if (!(await acct(conn, vKp.publicKey))) {
+      await send("vault.init+bind", [
+        SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: vKp.publicKey, lamports: await rent(PV_VAULT_SIZE), space: PV_VAULT_SIZE, programId: PV }),
+        SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: lp, lamports: pflRent, space: PORTFOLIO_SIZE, programId: P }),
+        SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: vFeeKp.publicKey, lamports: vaultRent, space: TOKEN_ACCOUNT_SIZE, programId: TOKEN_PROGRAM_ID }),
+        createInitializeAccount3Instruction(vFeeKp.publicKey, mint, vAuth),
+        pvInitVault(PV, { vault: vKp.publicKey, payer: O, dex: DEX, vaultPortfolio: lp, vaultFeeTok: vFeeKp.publicKey, percolatorProgram: P, matcherProgram: AMM, lockupSlots: VAULT_LOCKUP, depositCap: 0n, minDeposit: 1_000_000n, allowedMarketIds: SYMS.map((s) => mk[s].marketId) }),
+        pvSetVaultMatcher(PV, { vault: vKp.publicKey, payer: O, vaultPortfolio: lp, percolatorProgram: P, matcherCtx: ctxK })], [vKp, vPflKp, vFeeKp], 600_000);
+    }
+    const v = parsePvVault((await acct(conn, vKp.publicKey))!), pf = parsePortfolio((await acct(conn, lp))!), feeProbs = vaultFeeTokProblems((await acct(conn, vFeeKp.publicKey))!, { mint, authority: vAuth });
+    if (!pf.owner.equals(vAuth) || !pf.matcherCtx.equals(ctxK) || !v.vaultPortfolio.equals(lp) || feeProbs.length) throw new Error(`the vault is not bound as planned (portfolio owner ${pf.owner.toBase58()}, matcherCtx ${pf.matcherCtx.toBase58()}; ${feeProbs.join("; ")})`);
+    mani.ammVault.vault = { program: PV.toBase58(), state: vKp.publicKey.toBase58(), authority: vAuth.toBase58(), portfolio: lp.toBase58(), feeTok: vFeeKp.publicKey.toBase58(), lockupSlots: VAULT_LOCKUP.toString(), depositCap: "0", minDeposit: "1000000",
+      allowedMarketIds: SYMS.map((s) => mk[s].marketId.toString()), boundAt: new Date().toISOString(), note: "PercolatorVault: no admin, no pause; the state / portfolio / fee-token keypairs have no power after this transaction" };
+    mani.ammVault.lpPortfolio = lp.toBase58(); mani.ammVault.pinnedLpPortfolio = ctx.lpPfl!.toBase58(); save();
+  }
+  /** DepositVault onto OUR receipt: every counterparty leg, then every open vault leg, refreshed in the same transaction */
+  const receiptOnChain = async () => !!mani.ammVault.vault.receipt && !!(await acct(conn, new PublicKey(mani.ammVault.vault.receipt)));
+  const vaultDeposit = async (label: string, amount: bigint, others: PublicKey[]) => {
+    // a recorded receipt that is not on chain = its transaction never landed (its key is gone): a new one
+    const vault = new PublicKey(mani.ammVault.vault.state), fresh = !(await receiptOnChain());
+    const rcKp = fresh ? Keypair.generate() : null, rc = fresh ? rcKp!.publicKey : new PublicKey(mani.ammVault.vault.receipt);
+    const openOf = async (k: PublicKey) => { const b = await acct(conn, k); return b ? parsePortfolio(b).legs.filter((l) => l.side !== SIDE.FLAT && l.rawBasis > 0n).map((l) => l.market) : []; };
+    const vLegs = await openOf(lp), ixs: TransactionInstruction[] = [];
+    for (const o of others) for (const m of await openOf(o)) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: o }));
+    for (const m of vLegs) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: lp }));
+    if (fresh) { ixs.push(SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rc, lamports: await rent(PV_RECEIPT_SIZE), space: PV_RECEIPT_SIZE, programId: PV })); mani.ammVault.vault.receipt = rc.toBase58(); save(); }
+    ixs.push(pvDeposit(PV, VAc, { vault, receipt: rc, owner: O, vaultPortfolio: lp, percolatorProgram: P, sourceToken: fTok, amount, receiptSigner: fresh, openLegMarkets: vLegs }));
+    await send(label, ixs, fresh ? [rcKp!] : [], 900_000);
+  };
   let crossPfl: PublicKey | null = null;
   {
     // ONE cross-margined user portfolio: long BTC + short ETH, opened against the OracleAmm (the LP takes the other side)
     crossPfl = await portfolio("userCross", funder, CROSS_EQ, (k) => { mani.prizes.layout = "cross-amm"; mani.prizes.userCross = k; }, mani.prizes.layout === "cross-amm" ? mani.prizes.userCross : undefined);
     // legacy names the monitors / smoke read
     if (EXEC) { Object.assign(mani.prizes, { layout: "cross-amm", userCross: crossPfl.toBase58(), userLong: crossPfl.toBase58(), vaultPortfolio: crossPfl.toBase58() }); save(); }
+    // FIRST a small deposit and ONE tiny fill against the vault: the bind quotes (a ctx pinned elsewhere would fail 605
+    // for ever) — only then the LP money
+    if (EXEC && !mani.ammVault.vault.probe) {
+      if (!(await receiptOnChain())) await vaultDeposit("vault.deposit-probe", VAULT_PROBE, []);
+      const s = SYMS[0], m = parseMarket((await acct(conn, mk[s].market))!), q = (VAULT_PROBE * POS_SCALE) / 2n / m.markPrice;
+      let sig = "";
+      for (let i = 0; ; i++) {
+        try {
+          await pythCranker(conn, funder, { adapter: ADP, adapterCfg: mk[s].adapterCfg, percolator: P, market: mk[s].market, feedId: mk[s].feedId, symbol: s, shardId: DEFAULT_PYTH_SHARD_ID, treasuryId: 7, seedTag: "v2d", log: () => undefined }).crank();
+          const m1 = parseMarket((await acct(conn, mk[s].market))!);
+          sig = await send(`vault.probe-fill.${i}`, await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: crossPfl, taker: O, lpPortfolio: lp, matcherProgram: AMM, matcherCtx: new PublicKey(mani.ammVault.ctx), leg: { market: mk[s].market, mode: TRADE_MODE.NETTED, takerIsLong: true, maxQty: q, limitPrice: m1.markPrice + (m1.markPrice * 30n) / 10_000n } }), [], 900_000);
+          break;
+        } catch (e) { if (i >= 5) throw new Error(`the probe fill against the vault failed (${maskSecrets(String((e as Error).message)).slice(0, 200)}): the vault holds only the $${U(VAULT_PROBE)} probe deposit — NOT funding it`); await sleep(1500); }
+      }
+      const got = legRaw(parsePortfolio((await acct(conn, lp))!), mk[s].marketId, SIDE.SHORT);
+      if (got === 0n) throw new Error("the probe fill left no inventory on the vault's portfolio: NOT funding it");
+      mani.ammVault.vault.probe = { usd: U(VAULT_PROBE), sig, qty: got.toString(), at: new Date().toISOString() }; save();
+      say(`    vault probe: $${U(VAULT_PROBE)} deposited, the cross bought ${got} ${s} units from the vault's ctx (${sig}): the bind quotes`);
+    }
+    if (EXEC && !mani.ammVault.vault.fundedAt) {
+      const rcB = await acct(conn, new PublicKey(mani.ammVault.vault.receipt)), have = rcB ? parsePvReceipt(rcB).shares : 0n;
+      // resume: the receipt holds more than the probe's shares = the main deposit has landed already
+      if (have <= VAULT_PROBE) await vaultDeposit("vault.deposit", LP_EQ - VAULT_PROBE, [crossPfl]);
+      const rc = parsePvReceipt((await acct(conn, new PublicKey(mani.ammVault.vault.receipt)))!), v = parsePvVault((await acct(conn, new PublicKey(mani.ammVault.vault.state)))!);
+      Object.assign(mani.ammVault.vault, { deposited: LP_EQ.toString(), shares: rc.shares.toString(), totalShares: v.totalShares.toString(), fundedAt: new Date().toISOString() }); save();
+      say(`    vault funded: $${U(LP_EQ)} in all on receipt ${mani.ammVault.vault.receipt} = ${rc.shares} of ${v.totalShares} shares (${DEAD_PV_SHARES} dead)`);
+    }
     if (!crossSize) { if (!EXEC) say("  PLAN cross position: none (PRIZE_LEVERAGE=0)"); }
     else {
       const N = crossSize.notional, [la, lb] = crossSize.legs;
@@ -677,7 +760,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   }
   const ctx = parseOracleAmmCtx((await acct(conn, new PublicKey(mani.ammVault.ctx)))!);
   ck.ok(ctx.percolatorProgram.equals(P) && ctx.dex.equals(DEX) && ctx.slots.length === 2 && ctx.slots.every((x) => x.feedType === 1 && x.tradeFeeBps === 2n)
-    && (await acct(conn, lp).then((b) => parsePortfolio(b!).matcherCtx.toBase58())) === mani.ammVault.ctx, `OracleAmm ctx ${mani.ammVault.ctx}: 1,712 B, ownerless, Pyth-fed, pinned to the program and the Dex, LP bound`);
+    && (await acct(conn, lp).then((b) => parsePortfolio(b!).matcherCtx.toBase58())) === mani.ammVault.ctx, `OracleAmm ctx ${mani.ammVault.ctx}: 1,712 B, ownerless, Pyth-fed, pinned to the program and the Dex, the vault's portfolio bound`);
   ck.ok(ctx.lpPfl?.equals(lp) === true, `OracleAmm ctx: LP portfolio pinned at @80 = ${ctx.lpPfl?.toBase58() ?? "ZERO"} == our LP ${lp.toBase58()} (the matcher quotes for this portfolio only)`);
   for (const s of SYMS) {
     const e = mani.markets[s], m = parseMarket((await acct(conn, new PublicKey(e.market)))!), a = parseAdapterConfig((await acct(conn, new PublicKey(e.adapterCfg)))!);
@@ -688,7 +771,10 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const c = parsePortfolio((await acct(conn, crossPfl))!), l = parsePortfolio((await acct(conn, lp))!);
     let pots = 0n; for (const s of SYMS) pots += parseMarket((await acct(conn, new PublicKey(mani.markets[s].market)))!).realizedPool;
     const sum = c.capital + c.totalLockedMm + l.capital + l.totalLockedMm + [...c.legs, ...l.legs].reduce((a, x) => a + x.posPnl, 0n);
-    ck.ok(c.owner.equals(O) && l.owner.equals(O) && sum + pots >= 6n * PRIZE - (6n * PRIZE) / 100n, `prize cross ${crossPfl.toBase58()} $${U(c.capital + c.totalLockedMm)} [${c.legs.filter((x) => x.rawBasis > 0n).map((x) => `${x.sideName} ${x.rawBasis} m${x.marketId}`).join(", ") || "flat"}] + AMM LP ${lp.toBase58()} $${U(l.capital + l.totalLockedMm)} [${l.legs.filter((x) => x.rawBasis > 0n).map((x) => `${x.sideName} ${x.rawBasis} m${x.marketId}`).join(", ") || "flat"}] (+ the markets' pots $${U(pots)}) >= 6 x $${U(PRIZE)} less 1%`);
+    { const vi = mani.ammVault.vault, v = parsePvVault((await acct(conn, new PublicKey(vi.state)))!), rc = parsePvReceipt((await acct(conn, new PublicKey(vi.receipt)))!);
+      ck.ok(l.owner.equals(vAuth) && v.vaultPortfolio.equals(lp) && v.percolatorProgram.equals(P) && v.dex.equals(DEX) && v.lockupSlots === VAULT_LOCKUP && v.depositCap === 0n && rc.owner.equals(O) && rc.vault.equals(new PublicKey(vi.state)) && rc.shares + DEAD_PV_SHARES <= v.totalShares,
+        `PercolatorVault ${vi.state}: adminless, its PDA ${vAuth.toBase58()} owns the LP portfolio ${lp.toBase58()}, lockup ${v.lockupSlots} slots, no deposit cap; totalShares ${v.totalShares}, our receipt ${vi.receipt} holds ${rc.shares} (dead shares ${DEAD_PV_SHARES})`); }
+    ck.ok(c.owner.equals(O) && sum + pots >= 6n * PRIZE - (6n * PRIZE) / 100n, `prize cross ${crossPfl.toBase58()} $${U(c.capital + c.totalLockedMm)} [${c.legs.filter((x) => x.rawBasis > 0n).map((x) => `${x.sideName} ${x.rawBasis} m${x.marketId}`).join(", ") || "flat"}] + AMM LP ${lp.toBase58()} $${U(l.capital + l.totalLockedMm)} [${l.legs.filter((x) => x.rawBasis > 0n).map((x) => `${x.sideName} ${x.rawBasis} m${x.marketId}`).join(", ") || "flat"}] (+ the markets' pots $${U(pots)}) >= 6 x $${U(PRIZE)} less 1%`);
     if (crossSize) ck.ok(crossSize.legs.every((x) => c.legs.some((y) => y.marketId === mk[x.symbol as Sym].marketId && y.side === (x.takerIsLong ? SIDE.LONG : SIDE.SHORT) && y.rawBasis * 10n >= x.qty * 8n && l.legs.some((z) => z.marketId === y.marketId && z.side === (x.takerIsLong ? SIDE.SHORT : SIDE.LONG) && z.rawBasis >= y.rawBasis))),
       `cross layout: the cross portfolio holds ${crossSize.legs.map((x) => `${x.takerIsLong ? "long" : "short"} ${x.qty} ${x.symbol}`).join(" + ")} in ONE portfolio and the AMM LP the opposite inventory on both markets (${fmtX(crossSize.leverageBps)})`);
   }

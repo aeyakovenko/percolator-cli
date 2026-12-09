@@ -1,9 +1,10 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * Live code = lean-mainnet-v5.json `programs` (round 8): the five ELFs of percolator-lean 2bb0aa2 — percolator and
- * oracle_amm_matcher are the c1edaff builds, oracle_adapter the 2e5f160 build, reward_module the cac0572 build and
- * insurance_module the 1bcb95f build, upgraded IN PLACE by the round-8 migration (LEAN_CODE). Every earlier ABI /
+ * Live code = lean-mainnet-v5.json `programs` (round 8): six ELFs of percolator-lean 2bb0aa2 — percolator and
+ * oracle_amm_matcher are the c1edaff builds, oracle_adapter the 2e5f160 build, reward_module the cac0572 build,
+ * insurance_module the 1bcb95f build, upgraded IN PLACE by the round-8 migration, and percolator_vault, deployed new
+ * in round 8 (LEAN_CODE). Every earlier ABI /
  * revision this client used to carry (r4 e3e534d, v2 06b4f17 … 55c7815, the 152 B / 88 B insurance accounts of the
  * module before 1bcb95f) is in git history only.
  *
@@ -32,13 +33,16 @@
  *               its first deposit; deposits need an ACTIVE market under its front cap and may carry minShares; the
  *               cooldown counts from the exact deposit slot; a pool with a withdraw delay pays only a matured
  *               RequestWithdraw (which never expires).
+ *   vault       an adminless share vault whose PDA owns a percolator Portfolio (the OracleAmm's LP): anybody deposits
+ *               and withdraws pro rata at NAV = capital + locked margin, after the vault's lockup since the receipt's
+ *               last deposit; a withdrawal must leave the initial margin of the open inventory (percolator-vault.ts).
  *   reward      InitReward refuses delegated / closable token accounts and the wider Token-2022 extension set;
  *               StartEpoch rejects a pot whose virtual bids would exceed 2^62 - 1.
  */
 import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 
-export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher";
-export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher"];
+export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
+export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
 export const LEAN_REV = "2bb0aa2";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
@@ -49,6 +53,8 @@ export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: stri
   reward_module: { len: 25_320, sha256: "2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd", since: "cac0572" },
   insurance_module: { len: 19_120, sha256: "0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3", since: "1bcb95f" },
   oracle_amm_matcher: { len: 25_912, sha256: "f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f", since: "c1edaff" },
+  // NEW in round 8 (a new program id): the LP vault. Built at 2bb0aa2 and, byte-identical, at upstream 19fb739.
+  percolator_vault: { len: 31_248, sha256: "2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb", since: "2bb0aa2" },
 };
 
 /** The ABI tag a manifest must carry ("v2": the name the live manifests were written with). Throws on anything else —

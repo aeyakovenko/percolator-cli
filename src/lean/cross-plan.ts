@@ -1,5 +1,5 @@
 /**
- * PURE sizes of the "one cross-margined prize against the OracleAmm" layout (scripts/lean-r7-canary.ts and
+ * PURE sizes of the "one cross-margined prize against the OracleAmm" layout (scripts/lean-canary.ts and
  * the PRIZE_LAYOUT=cross default of scripts/lean-v2-deploy.ts): no RPC, no keys. Unit-tested in
  * tests/lean/cross-plan.test.ts.
  *

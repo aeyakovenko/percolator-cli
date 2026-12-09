@@ -8,7 +8,7 @@
  *  - per market: insurance, front, bad-debt buffer and status (mark / OI / funding are printed but never trigger a
  *    line); the cross-margined user portfolio and the AMM LP that carries its opposite inventory as POSITIONS (equity
  *    incl. the unsettled PnL at the present K, the legs, the leverage; a [CHANGE] when a leg changes or the equity
- *    moves by max($1, 2 % of the notional)); the liquidation canary (scripts/lean-r7-canary.ts; NOT a prize) the same
+ *    moves by max($1, 2 % of the notional)); the liquidation canary (scripts/lean-canary.ts; NOT a prize) the same
  *    way — a [CHANGE] when it is liquidated;
  *  - the OracleAmm ctx (pause, every frozen parameter), each market's reward pot (Market.rewardAccrued +
  *    cfg.rolloverQuote; a [CHANGE] on a new epoch) and OUR insurance LP shares per pool. LEAN_MONITOR_EXTRAS=0 turns
