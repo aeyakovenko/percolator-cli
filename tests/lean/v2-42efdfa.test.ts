@@ -200,7 +200,7 @@ test("2e5f160 = c1edaff with a new oracle_adapter and reward_module only (F3 Ini
   const { adapterFeedAgeCap: a1, rewardVirtBidsReject: r1, ...n } = V2_REV_CAPS["2e5f160"], { adapterFeedAgeCap: a0, rewardVirtBidsReject: r0, ...o } = V2_REV_CAPS["c1edaff"];
   assert.deepEqual(n, o); assert.deepEqual([a0, r0, a1, r1], [false, false, true, true]);
   for (const r of V2_REVS) if (r !== "2e5f160") assert.deepEqual([V2_REV_CAPS[r].adapterFeedAgeCap, V2_REV_CAPS[r].rewardVirtBidsReject], [false, false], r);
-  assert.equal(manifestV2Rev({ abi: "v2", commit: "2e5f160" }), "2e5f160");
+  assert.equal(manifestV2Rev({ abi: "v2", commit: "2e5f160" }), "2e5f160"); assert.equal(manifestV2Rev({ abi: "v2", commit: "220c05d" }), "2e5f160");
   assert.equal(v2RevOfCode("oracle_adapter", V2_CODE_BY_REV["2e5f160"].oracle_adapter.sha256), "2e5f160");
   assert.equal(v2RevOfCode("reward_module", V2_CODE_BY_REV["2e5f160"].reward_module.sha256), "2e5f160");
   assert.equal(v2RevOfCode("percolator", V2_CODE_BY_REV["2e5f160"].percolator.sha256), "55c7815");   // shared ELFs resolve to the earliest revision

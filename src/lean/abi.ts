@@ -729,6 +729,7 @@ export const V2_REV_CAPS: Readonly<Record<V2Rev, {
 export function manifestV2Rev(m: { abi?: unknown; commit?: unknown } | null | undefined): V2Rev {
   if (manifestAbi(m) !== "v2") throw new Error("manifestV2Rev: not a v2 manifest");
   if (m?.commit === "e95f56f" || m?.commit === "84f5c80") return "55c7815";   // proofs only / lean-svm b37b7af: the same five deployed ELFs (84f5c80 built)
+  if (m?.commit === "220c05d") return "2e5f160";   // lean-svm pin 4effbd6 -> 9d624a2 + proofs: the same five deployed ELFs (built)
   if (m?.commit === "b81cc58") return "42efdfa";   // upstream's next head: Program.lean deleted, proofs only — the same eleven ELFs
   return m?.commit === "08abab6" || m?.commit === "8dc1bbe" || m?.commit === "42efdfa" || m?.commit === "55c7815" || m?.commit === "c1edaff" || m?.commit === "2e5f160" ? m.commit : "06b4f17";
 }
