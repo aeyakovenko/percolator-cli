@@ -14,7 +14,7 @@ import {
 } from "../../src/lean/index.js";
 
 test("revision table: 42efdfa has five NEW ELFs; the default revision and every older pin stay as they are", () => {
-  assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff", "2e5f160"]);
+  assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff", "2e5f160", "cac0572"]);
   assert.equal(V2_REV_LATEST, "08abab6"); assert.equal(V2_CODE, V2_CODE_BY_REV["08abab6"]);
   // /home/ubuntu/build-tree/42efdfa/f9d2737 (b81cc58 builds the same five)
   assert.deepEqual(V2_CODE_BY_REV["42efdfa"], {
@@ -199,7 +199,7 @@ test("2e5f160 = c1edaff with a new oracle_adapter and reward_module only (F3 Ini
   assert.deepEqual(V2_CODE_BY_REV["2e5f160"].reward_module, { len: 23_752, sha256: "c43da364ec6a78144d2327883983e2b5ab6a455e91036197d10ea6ac233dabfe" });
   const { adapterFeedAgeCap: a1, rewardVirtBidsReject: r1, ...n } = V2_REV_CAPS["2e5f160"], { adapterFeedAgeCap: a0, rewardVirtBidsReject: r0, ...o } = V2_REV_CAPS["c1edaff"];
   assert.deepEqual(n, o); assert.deepEqual([a0, r0, a1, r1], [false, false, true, true]);
-  for (const r of V2_REVS) if (r !== "2e5f160") assert.deepEqual([V2_REV_CAPS[r].adapterFeedAgeCap, V2_REV_CAPS[r].rewardVirtBidsReject], [false, false], r);
+  for (const r of V2_REVS) if (r !== "2e5f160" && r !== "cac0572") assert.deepEqual([V2_REV_CAPS[r].adapterFeedAgeCap, V2_REV_CAPS[r].rewardVirtBidsReject], [false, false], r);
   assert.equal(manifestV2Rev({ abi: "v2", commit: "2e5f160" }), "2e5f160"); assert.equal(manifestV2Rev({ abi: "v2", commit: "220c05d" }), "2e5f160");
   assert.equal(v2RevOfCode("oracle_adapter", V2_CODE_BY_REV["2e5f160"].oracle_adapter.sha256), "2e5f160");
   assert.equal(v2RevOfCode("reward_module", V2_CODE_BY_REV["2e5f160"].reward_module.sha256), "2e5f160");
@@ -214,4 +214,16 @@ test("2e5f160 = c1edaff with a new oracle_adapter and reward_module only (F3 Ini
   assert.equal(edge, 4_611_686_018_427n);
   assert.equal(rewardVirtBidsRejected((1n << 64n) - 1n, 1_000n), false);   // at the minimum rate no u64 pot is rejected
   assert.equal(rewardVirtBidsRejected((1n << 64n) - 1n, 249_999n), false); assert.equal(rewardVirtBidsRejected((1n << 64n) - 1n, 250_000n), true);   // 2^64 / 4 = 2^62
+});
+
+test("cac0572 = 2e5f160 with a new reward_module only (R6 F3: InitReward's Token-2022 TLV check; no other rule moves)", () => {
+  for (const p of ["percolator", "oracle_adapter", "insurance_module", "oracle_amm_matcher"] as const) assert.deepEqual(V2_CODE_BY_REV["cac0572"][p], V2_CODE_BY_REV["2e5f160"][p], p);
+  assert.deepEqual(V2_CODE_BY_REV["cac0572"].reward_module, { len: 25_320, sha256: "2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd" });
+  const { rewardInitTlvStrict: t1, ...n } = V2_REV_CAPS["cac0572"], { rewardInitTlvStrict: t0, ...o } = V2_REV_CAPS["2e5f160"];
+  assert.deepEqual(n, o); assert.deepEqual([t0, t1], [false, true]);
+  for (const r of V2_REVS) if (r !== "cac0572") assert.equal(V2_REV_CAPS[r].rewardInitTlvStrict, false, r);
+  assert.equal(manifestV2Rev({ abi: "v2", commit: "cac0572" }), "cac0572");
+  assert.equal(v2RevOfCode("reward_module", V2_CODE_BY_REV["cac0572"].reward_module.sha256), "cac0572");
+  assert.equal(v2RevOfCode("oracle_adapter", V2_CODE_BY_REV["cac0572"].oracle_adapter.sha256), "2e5f160");
+  assert.equal(V2_REV_LATEST, "08abab6");
 });

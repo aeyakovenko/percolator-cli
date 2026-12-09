@@ -1,0 +1,6 @@
+[state 0-before ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160; reward_module 2e5f160
+  BTC: Active, mark 50703177474, last oracle slot 531243956 (23 slots ago), net funding -217393; adapter maxFeedAge 60 s, fundingBpsPerStep 1; reward: rate 2000000, epoch 32 slots, minBatch $1.000000, pot $2.523639 (rollover 522931 + accrued 2000708), no open epoch (last #3)
+  ETH: Active, mark 1513754629, last oracle slot 531243986 (-7 slots ago), net funding -1856; adapter maxFeedAge 60 s, fundingBpsPerStep 1; reward: rate 2000000, epoch 32 slots, minBatch $1.000000, pot $1.045873 (rollover 1045873 + accrued 0), no open epoch (last #2)
+  OK   conservation after state 0-before: @slot 531243987 V=$41207.881607 SPL=$41207.881607 C=$25231.451446 I=$8321.040000 R=$12.795292 S=$0.000000 Rew=$15.359238 B=$7627.235631
+state: 1 ok, 0 failed

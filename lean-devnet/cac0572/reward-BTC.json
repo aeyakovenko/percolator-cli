@@ -1,0 +1,46 @@
+{
+ "epochs": [
+  {
+   "epoch": "GAKVafQX5Xdz8F4REzdDV96z8pcWTMr6eWB1tuVTqSFJ",
+   "epochId": "4",
+   "startedUnder": "cac0572",
+   "bidUnder": "cac0572",
+   "startSig": "61X2xbsJUrEZ4tP33ybji94LvvcA93Q1uYqVXUdbfxJtev8UcyhL2aVJS79fAo5p4XoVxm64HJZcdsfPQGrLBKgF",
+   "bidSig": "61X2xbsJUrEZ4tP33ybji94LvvcA93Q1uYqVXUdbfxJtev8UcyhL2aVJS79fAo5p4XoVxm64HJZcdsfPQGrLBKgF",
+   "receipt": "FYX2RoKagkqwhGtsBMuZ4sAcsYF3JD3dBCYYXgqXwmpF",
+   "bid": "5047278",
+   "quotePot": "2523639",
+   "virtBids": "5047278",
+   "rateAtStart": "2000000",
+   "startSlot": "531244361",
+   "endSlot": "531244393",
+   "settledUnder": "cac0572",
+   "settleSig": "3s5xzHZ9e4a6GmRQFcm9qnBw5i9G7DxhtdZQT9xqmULZoduEomJY5DwWG8gYzX2bj1cDmLweQ7aifJAEkDJiV8kz",
+   "claimSig": "5ssFoBv5WyHxhWgARpXbyrZnL2SBy6sGHxSwAQMGmrsNCxLRfsyNgSAVKandoe3gVRDTGe6roJ8yRKsD6jJD4GmQ",
+   "quotePaid": "1261819",
+   "claimed": "1261819",
+   "rateAfter": "2000000"
+  },
+  {
+   "epoch": "DMcNjQdyHoDFDSey5184U9zKZVh2WcCjXzS5dk7xZuhg",
+   "epochId": "5",
+   "startedUnder": "cac0572",
+   "bidUnder": "cac0572",
+   "startSig": "5kXjeu1Lkk8t2YvP53Ff9DDv1NjSBFo57hwnKd8tXzeFUmb63nkDvmcFXrNpSmkk8ddaPmu9s65WkohGjJr4x4E7",
+   "bidSig": "5kXjeu1Lkk8t2YvP53Ff9DDv1NjSBFo57hwnKd8tXzeFUmb63nkDvmcFXrNpSmkk8ddaPmu9s65WkohGjJr4x4E7",
+   "receipt": "CPvQM6KDzKA2977vYPFw1LaHVcLw8K56iQoH2XgZzuM2",
+   "bid": "2523640",
+   "quotePot": "1261820",
+   "virtBids": "2523640",
+   "rateAtStart": "2000000",
+   "startSlot": "531244470",
+   "endSlot": "531244502",
+   "settledUnder": "2e5f160",
+   "settleSig": "4JE6t6e3wvqZh4LRHEHEbHFN6La8DvQWZkapp7dy5NtPgqGPtbHLHCTSLnX6XupN8tHaMSupaN2BWjCq2N6WDZqN",
+   "claimSig": "3zZh3ekJfeWHaP2fCRGd26hYd1Ds9eRQaMYeNGdpyGFVhM4hbuCXHfJPPfyNaSYkVs9qEw5JZhSTgeJrXqbYJhVy",
+   "quotePaid": "630910",
+   "claimed": "630910",
+   "rateAfter": "2000000"
+  }
+ ]
+}

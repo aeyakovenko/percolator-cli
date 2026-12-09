@@ -1,0 +1,9 @@
+[watch 1-through-the-upgrade 200] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160 = cac0572; reward_module 2e5f160
+  code: oracle_adapter 2e5f160 = cac0572; reward_module 2e5f160
+  OK   BTC: lastOracleSlot advanced 14 times in 49 samples over 200 s (15 distinct marks), largest age seen 76 slots; K indices moved, net funding -212095 -> -120819
+  OK   BTC: the mark was never older than 76 slots (limit used here: 150 = 60 s)
+  OK   ETH: lastOracleSlot advanced 16 times in 49 samples over 200 s (17 distinct marks), largest age seen 85 slots; K indices moved, net funding -490 -> -2068
+  OK   ETH: the mark was never older than 85 slots (limit used here: 150 = 60 s)
+  OK   conservation 49 of 49 samples
+watch: 5 ok, 0 failed

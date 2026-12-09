@@ -169,8 +169,14 @@ async function rewardSettle(sym: string) {
   let es = parseEpochState((await acct(conn, ep))!);
   for (;;) { const s = BigInt(await conn.getSlot("confirmed")); if (s > es.endSlot) break; say(`  ${sym}: slot ${s}, the epoch ends at ${es.endSlot}`); await sleep(Math.min(20_000, Number(es.endSlot - s + 2n) * 400)); }
   const c = parseRewardCfg((await acct(conn, cfgK))!), fTok = getAssociatedTokenAddressSync(MINT, O);
+  const tokBal = async (k: PublicKey) => BigInt((await conn.getTokenAccountBalance(k, "confirmed")).value.amount);
+  const esc0 = await tokBal(c.targetEscrow), sink0 = c.burnMode === 1 ? await tokBal(c.burnSinkTok) : 0n;
   const sigS = await sendTx(conn, funder, [rewardSettleEpoch(RM, { cfg: cfgK, epochAcc: ep, targetEscrow: c.targetEscrow, targetMint: c.targetMint, burnSink: c.burnSinkTok, burnMode: c.burnMode as 0 | 1 })], [], 400_000);
   es = parseEpochState((await acct(conn, ep))!);
+  if (c.burnMode === 1) {
+    const esc1 = await tokBal(c.targetEscrow), sink1 = await tokBal(c.burnSinkTok), cB = parseRewardCfg((await acct(conn, cfgK))!);
+    ck.ok(esc0 - esc1 === es.totalBids && sink1 - sink0 === es.totalBids && cB.totalTargetBurned === c.totalTargetBurned + es.totalBids, `${sym} burn path (burnMode 1) under reward_module ${code.reward_module}: the escrow ${esc0} -> ${esc1}, the dead sink ${c.burnSinkTok.toBase58().slice(0, 8)}… +${sink1 - sink0} wSOL atoms == totalBids ${es.totalBids}; cfg.totalTargetBurned ${c.totalTargetBurned} -> ${cB.totalTargetBurned}`);
+  }
   const c1 = parseRewardCfg((await acct(conn, cfgK))!), paid = rewardQuotePaid(es.quotePot, es.totalBids, es.virtBids), next = rewardNextReserveRate(c.reserveRateE6, es.quotePot, es.totalBids, es.virtBids, "v2");
   ck.ok(es.settled && es.quotePaid === paid && c1.activeQuote === 0n && c1.rolloverQuote === c.rolloverQuote + es.quotePot - paid, `${sym} SettleEpoch #${es.epochId} under reward_module ${code.reward_module} (started under ${cur.startedUnder}, bid under ${cur.bidUnder}): quotePaid $${U(es.quotePaid)} == floor(Q*B/(B+Bvirt)) (client) of the $${U(es.quotePot)} pot, rollover $${U(c1.rolloverQuote)} [${sigS}]`);
   ck.ok(c1.reserveRateE6 === next, `${sym}: reserve rate ${c.reserveRateE6} -> ${c1.reserveRateE6} (client's nextReserveRate: ${next})`);

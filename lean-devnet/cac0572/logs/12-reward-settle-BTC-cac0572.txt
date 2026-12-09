@@ -1,0 +1,9 @@
+[reward-settle BTC ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160 = cac0572; reward_module cac0572
+  BTC: slot 531244373, the epoch ends at 531244393
+  OK   BTC burn path (burnMode 1) under reward_module cac0572: the escrow 5047278 -> 0, the dead sink 5JBGsvuw… +5047278 wSOL atoms == totalBids 5047278; cfg.totalTargetBurned 24984854 -> 30032132
+  OK   BTC SettleEpoch #4 under reward_module cac0572 (started under cac0572, bid under cac0572): quotePaid $1.261819 == floor(Q*B/(B+Bvirt)) (client) of the $2.523639 pot, rollover $1.261820 [3s5xzHZ9e4a6GmRQFcm9qnBw5i9G7DxhtdZQT9xqmULZoduEomJY5DwWG8gYzX2bj1cDmLweQ7aifJAEkDJiV8kz]
+  OK   BTC: reserve rate 2000000 -> 2000000 (client's nextReserveRate: 2000000)
+  OK   BTC ClaimQuote under reward_module cac0572: paid $1.261819 == floor(Q*b/(B+Bvirt)) (client: $1.261819) [5ssFoBv5WyHxhWgARpXbyrZnL2SBy6sGHxSwAQMGmrsNCxLRfsyNgSAVKandoe3gVRDTGe6roJ8yRKsD6jJD4GmQ]
+  OK   conservation after BTC SettleEpoch + ClaimQuote: @slot 531244423 V=$41205.880899 SPL=$41205.880899 C=$25225.476001 I=$8321.040000 R=$18.770737 S=$0.000000 Rew=$13.358530 B=$7627.235631
+reward-settle: 5 ok, 0 failed

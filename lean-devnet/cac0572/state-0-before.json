@@ -1,0 +1,75 @@
+{
+ "label": "0-before",
+ "at": "2026-12-09T16:30:24.986Z",
+ "slot": "531243979",
+ "code": {
+  "oracle_adapter": "2e5f160",
+  "reward_module": "2e5f160"
+ },
+ "programs": {
+  "percolator": "55c7815 = c1edaff = 2e5f160",
+  "oracle_adapter": "2e5f160",
+  "reward_module": "2e5f160",
+  "insurance_module": "42efdfa = 55c7815 = c1edaff = 2e5f160",
+  "oracle_amm_matcher": "c1edaff = 2e5f160"
+ },
+ "markets": {
+  "BTC": {
+   "status": "Active",
+   "mark": "50703177474",
+   "lastOracleSlot": "531243956",
+   "age": "23",
+   "fundingNetE6": "-217393",
+   "adapter": {
+    "size": 312,
+    "feedType": 1,
+    "maxFeedAge": "60",
+    "maxConfBps": "50",
+    "fundingBpsPerStep": "1"
+   },
+   "reward": {
+    "reserveRateE6": "2000000",
+    "minBatchQuote": "1000000",
+    "epochSlots": "32",
+    "activeEpochId": "3",
+    "activeQuote": "0",
+    "rolloverQuote": "522931",
+    "rewardAccrued": "2000708",
+    "pot": "2523639",
+    "virtBids": "5047278",
+    "rejected2e5f160": false,
+    "targetMint": "So11111111111111111111111111111111111111112",
+    "burnMode": 1
+   }
+  },
+  "ETH": {
+   "status": "Active",
+   "mark": "1513754629",
+   "lastOracleSlot": "531243986",
+   "age": "-7",
+   "fundingNetE6": "-1856",
+   "adapter": {
+    "size": 312,
+    "feedType": 1,
+    "maxFeedAge": "60",
+    "maxConfBps": "50",
+    "fundingBpsPerStep": "1"
+   },
+   "reward": {
+    "reserveRateE6": "2000000",
+    "minBatchQuote": "1000000",
+    "epochSlots": "32",
+    "activeEpochId": "2",
+    "activeQuote": "0",
+    "rolloverQuote": "1045873",
+    "rewardAccrued": "0",
+    "pot": "1045873",
+    "virtBids": "2091746",
+    "rejected2e5f160": false,
+    "targetMint": "So11111111111111111111111111111111111111112",
+    "burnMode": 1
+   }
+  }
+ },
+ "conservation": "@slot 531243987 V=$41207.881607 SPL=$41207.881607 C=$25231.451446 I=$8321.040000 R=$12.795292 S=$0.000000 Rew=$15.359238 B=$7627.235631"
+}

@@ -1,0 +1,7 @@
+[set cac0572 reward_module] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  reward_module: the cac0572 ELF (25320 B) is larger than the code space (23752 B): ExtendProgram by 10240 B
+    Extended Program Id B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ by 10240 bytes
+    Program Id: B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ
+    Signature: 5WuG4gnh4mqBomB2L5Jj83qztJd9eUm8BMspGivSbNcUJdUQdGqUmuP5Rts9h2NRBnSUoX1E1nQe1gj9rf7LKhWH
+  OK   reward_module B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ: on-chain code sha256 2adc384279c38235… == the cac0572 build (25320 B in 25320 B of code space, the rest zero) @slot 531244324
+set: 1 ok, 0 failed

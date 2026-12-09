@@ -1,0 +1,5 @@
+[set 2e5f160 reward_module] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+    Program Id: B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ
+    Signature: 2Z3a98oSLDCiHaVJF4KmqRkHLPr8QVySbbFGG4K3iN4xfkf3ygeWujxLsT6fZTEAMir1dCrSTEou7dmVMx6U8DHQ
+  OK   reward_module B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ: on-chain code sha256 c43da364ec6a7814… == the 2e5f160 build (23752 B in 23752 B of code space, the rest zero) @slot 531243935
+set: 1 ok, 0 failed

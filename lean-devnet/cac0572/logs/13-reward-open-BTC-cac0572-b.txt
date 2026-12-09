@@ -1,0 +1,7 @@
+[reward-open BTC ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160 = cac0572; reward_module cac0572
+  OK   BTC StartEpoch #5 under reward_module cac0572: pot $1.261820 (read before: $1.261820), virtBids 2523640 == ceil(Q * 2000000 / 1e6) (client), slots 531244470..531244502 [5kXjeu1Lkk8t2YvP53Ff9DDv1NjSBFo57hwnKd8tXzeFUmb63nkDvmcFXrNpSmkk8ddaPmu9s65WkohGjJr4x4E7]
+  OK   BTC: cfg.activeQuote $1.261820, rollover 0, the market's rewardAccrued pulled by core op 21 (now 0)
+  OK   BTC SubmitBid in the same transaction: 2523640 wSOL atoms, totalBids 2523640, receipt CPvQM6KDzKA2977vYPFw1LaHVcLw8K56iQoH2XgZzuM2
+  OK   conservation after BTC StartEpoch + SubmitBid: @slot 531244471 V=$41205.880899 SPL=$41205.880899 C=$25231.451429 I=$8321.040000 R=$12.795309 S=$0.000000 Rew=$13.358530 B=$7627.235631
+reward-open: 4 ok, 0 failed

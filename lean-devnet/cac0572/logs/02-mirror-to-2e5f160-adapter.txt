@@ -1,0 +1,7 @@
+[set 2e5f160 oracle_adapter] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  oracle_adapter: the 2e5f160 ELF (22240 B) is larger than the code space (22224 B): ExtendProgram by 10240 B
+    Extended Program Id 6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc by 10240 bytes
+    Program Id: 6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc
+    Signature: 5cHRCuwdPiVaZnpQzrmL3Xwt1BopDkQ7mdzA57qXY7LdgsMQRMDED2VZDi32cfzyaLTmDChkq4R7SP1mvSXjE9SM
+  OK   oracle_adapter 6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc: on-chain code sha256 7efbdbb49b3b5ab1… == the 2e5f160 build (22240 B in 22240 B of code space, the rest zero) @slot 531243896
+set: 1 ok, 0 failed

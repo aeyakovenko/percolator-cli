@@ -1,0 +1,64 @@
+[
+ {
+  "program": "oracle_adapter",
+  "id": "6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc",
+  "to": "2e5f160",
+  "codeSpaceBefore": 22224,
+  "at": "2026-12-09T16:29:55.992Z",
+  "extend": [
+   "Extended Program Id 6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc by 10240 bytes"
+  ],
+  "deploy": [
+   "Program Id: 6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc",
+   "Signature: 5cHRCuwdPiVaZnpQzrmL3Xwt1BopDkQ7mdzA57qXY7LdgsMQRMDED2VZDi32cfzyaLTmDChkq4R7SP1mvSXjE9SM"
+  ],
+  "sha256": "7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf",
+  "codeSpaceAfter": 22240,
+  "slot": 531243896
+ },
+ {
+  "program": "reward_module",
+  "id": "B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+  "to": "2e5f160",
+  "codeSpaceBefore": 24040,
+  "at": "2026-12-09T16:30:06.809Z",
+  "deploy": [
+   "Program Id: B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+   "Signature: 2Z3a98oSLDCiHaVJF4KmqRkHLPr8QVySbbFGG4K3iN4xfkf3ygeWujxLsT6fZTEAMir1dCrSTEou7dmVMx6U8DHQ"
+  ],
+  "sha256": "c43da364ec6a78144d2327883983e2b5ab6a455e91036197d10ea6ac233dabfe",
+  "codeSpaceAfter": 23752,
+  "slot": 531243935
+ },
+ {
+  "program": "reward_module",
+  "id": "B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+  "to": "cac0572",
+  "codeSpaceBefore": 23752,
+  "at": "2026-12-09T16:31:37.554Z",
+  "extend": [
+   "Extended Program Id B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ by 10240 bytes"
+  ],
+  "deploy": [
+   "Program Id: B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+   "Signature: 5WuG4gnh4mqBomB2L5Jj83qztJd9eUm8BMspGivSbNcUJdUQdGqUmuP5Rts9h2NRBnSUoX1E1nQe1gj9rf7LKhWH"
+  ],
+  "sha256": "2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd",
+  "codeSpaceAfter": 25320,
+  "slot": 531244324
+ },
+ {
+  "program": "reward_module",
+  "id": "B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+  "to": "2e5f160",
+  "codeSpaceBefore": 25320,
+  "at": "2026-12-09T16:32:24.418Z",
+  "deploy": [
+   "Program Id: B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ",
+   "Signature: 2bH8ijN1aoqEJWCbHWzJEtbcBsfKjH6XQiiPqSfzrVpvNQXiA71ac6EFtJRAVcv2X3m5AA2udK8QVdR6q9JsStF6"
+  ],
+  "sha256": "c43da364ec6a78144d2327883983e2b5ab6a455e91036197d10ea6ac233dabfe",
+  "codeSpaceAfter": 23752,
+  "slot": 531244503
+ }
+]

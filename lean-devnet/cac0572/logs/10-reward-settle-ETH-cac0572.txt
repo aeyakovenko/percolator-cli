@@ -1,0 +1,8 @@
+[reward-settle ETH ] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  code: oracle_adapter 2e5f160 = cac0572; reward_module cac0572
+  OK   ETH burn path (burnMode 1) under reward_module cac0572: the escrow 2091746 -> 0, the dead sink F86f54tu… +2091746 wSOL atoms == totalBids 2091746; cfg.totalTargetBurned 22897345 -> 24989091
+  OK   ETH SettleEpoch #3 under reward_module cac0572 (started under 2e5f160, bid under 2e5f160): quotePaid $0.522936 == floor(Q*B/(B+Bvirt)) (client) of the $1.045873 pot, rollover $0.522937 [4Kh5A14iceC5Rf8WX8QGmntV7ePz9aKijTUnBdacFoSPbQ6PrEpReD6xNa1Wo1AUJbeVMjc5ASc9zvYAmSr2RC8t]
+  OK   ETH: reserve rate 2000000 -> 2000000 (client's nextReserveRate: 2000000)
+  OK   ETH ClaimQuote under reward_module cac0572: paid $0.522936 == floor(Q*b/(B+Bvirt)) (client: $0.522936) [knXc26HY3RcvAFzjoWcbNor2PCD11zFhcpWecd2C3gqVL12P4TntbLU2ozp9LACqhPV9gdhjGgg4GUiizvZbpQ3]
+  OK   conservation after ETH SettleEpoch + ClaimQuote: @slot 531244345 V=$41207.881607 SPL=$41207.881607 C=$25231.451435 I=$8321.040000 R=$12.795303 S=$0.000000 Rew=$15.359238 B=$7627.235631
+reward-settle: 5 ok, 0 failed

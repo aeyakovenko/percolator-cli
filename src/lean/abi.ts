@@ -599,9 +599,18 @@ export const V2_PROGRAMS: readonly V2Program[] = ["percolator", "oracle_adapter"
  *      with 103 invalidParams. Init only: an initialized cfg is never re-checked and Crank reads the stored value.
  *    - rewardVirtBidsReject (F7): StartEpoch fails with 103 invalidParams when ceil(pot * reserveRateE6 / 1e6) >
  *      2^62 - 1 instead of storing the saturated value. Below that bound (every pot under 4.6e12 quote atoms at the
- *      maximum rate 1e12) virtBids is the same number as before; SubmitBid / SettleEpoch / ClaimQuote are untouched. */
-export type V2Rev = "06b4f17" | "08abab6" | "8dc1bbe" | "42efdfa" | "55c7815" | "c1edaff" | "2e5f160";
-export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff", "2e5f160"];
+ *      maximum rate 1e12) virtBids is the same number as before; SubmitBid / SettleEpoch / ClaimQuote are untouched.
+ *
+ *  cac0572 vs 2e5f160 (= 220c05d; lean-svm pin 9d624a2, unchanged) — ONE of the five deployed ELFs changes,
+ *  reward_module (EwmaOracle changes too; we do not deploy it). No layout, opcode or error number changes. The rule:
+ *    - rewardInitTlvStrict (R6 F3), InitReward ONLY and only for a Token-2022 TARGET mint with extensions (mint data
+ *      > 82 B): the TLV is walked by LeanSVM.Token2022; refused next to 6 / 12 / 14 / 26 / 28 are now also
+ *      MintCloseAuthority 3, ConfidentialTransferMint 4, NonTransferable 9, InterestBearingConfig 10,
+ *      ConfidentialTransferFeeConfig 16, ConfidentialMintBurn 24, ScaledUiAmount 25, every unknown type > 28, a bad
+ *      TLV tail, and a 355 B mint. TransferFeeConfig 1 stays allowed. A classic SPL mint (82 B: wSOL) never enters
+ *      the check. StartEpoch (the F7 rejection included) / SubmitBid / SettleEpoch / ClaimQuote have no diff. */
+export type V2Rev = "06b4f17" | "08abab6" | "8dc1bbe" | "42efdfa" | "55c7815" | "c1edaff" | "2e5f160" | "cac0572";
+export const V2_REVS: readonly V2Rev[] = ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff", "2e5f160", "cac0572"];
 export const V2_REV_LATEST: V2Rev = "08abab6";
 /** 08abab6: built from the tarball of 08abab6 with the lean-svm revision its lakefile.toml / lake-manifest.json pin
  *  (0bf0352), scripts/build-and-test.sh as shipped. Upstream deleted Percolator/Verify/MainnetFacts.lean at this commit;
@@ -667,6 +676,15 @@ export const V2_CODE_BY_REV: Readonly<Record<V2Rev, Readonly<Record<V2Program, {
     insurance_module: { len: 16_264, sha256: "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667" },
     oracle_amm_matcher: { len: 25_912, sha256: "f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f" },
   },
+  // ELF-only build of cac0572 with its pinned lean-svm 9d624a2 (/home/ubuntu/build-tree/cac0572): reward_module
+  // (+1,568 B) is new; the other four are the 2e5f160 ELFs byte for byte
+  "cac0572": {
+    percolator: { len: 86_944, sha256: "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650" },
+    oracle_adapter: { len: 22_240, sha256: "7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf" },
+    reward_module: { len: 25_320, sha256: "2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd" },
+    insurance_module: { len: 16_264, sha256: "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667" },
+    oracle_amm_matcher: { len: 25_912, sha256: "f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f" },
+  },
 };
 /** The ELFs of the LATEST revision (what scripts/lean-v2-deploy.ts deploys). */
 export const V2_CODE = V2_CODE_BY_REV[V2_REV_LATEST];
@@ -714,14 +732,18 @@ export const V2_REV_CAPS: Readonly<Record<V2Rev, {
   /** reward_module: StartEpoch REJECTS (103) a pot whose ceil(pot * reserveRateE6 / 1e6) exceeds 2^62 - 1 instead of
    *  saturating virtBids there (2e5f160 F7; rewardVirtBidsRejected) */
   rewardVirtBidsReject: boolean;
+  /** reward_module: InitReward walks a Token-2022 target mint's TLV with LeanSVM.Token2022 and refuses the wider set
+   *  of extensions (3, 4, 6, 9, 10, 12, 14, 16, 24, 25, 26, 28, unknown types, a 355 B mint) (cac0572 R6 F3; init only) */
+  rewardInitTlvStrict: boolean;
 }>> = {
-  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false },
-  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false },
-  "8dc1bbe": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false },
-  "42efdfa": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false },
-  "55c7815": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false },
-  "c1edaff": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: true, adapterFeedAgeCap: false, rewardVirtBidsReject: false },
-  "2e5f160": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: true, adapterFeedAgeCap: true, rewardVirtBidsReject: true },
+  "06b4f17": { adapterFunding: "inverted", op13Fresh: false, ammLpPin: false, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false, rewardInitTlvStrict: false },
+  "08abab6": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: false, insReceiptSigner: false, insLateDepositGuard: false, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false, rewardInitTlvStrict: false },
+  "8dc1bbe": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false, rewardInitTlvStrict: false },
+  "42efdfa": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false, rewardInitTlvStrict: false },
+  "55c7815": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false, rewardInitTlvStrict: false },
+  "c1edaff": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: true, adapterFeedAgeCap: false, rewardVirtBidsReject: false, rewardInitTlvStrict: false },
+  "2e5f160": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: true, adapterFeedAgeCap: true, rewardVirtBidsReject: true, rewardInitTlvStrict: false },
+  "cac0572": { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, insPoolSeedsCooldown: true, insReceiptSigner: true, insLateDepositGuard: true, coreMath: "exactCeil", oracleNetPay: true, adlMinWindDown: true, adapterHybrid328: true, insReceiptSlot: true, rewardInitStrict: true, liqSameSideGuard: true, ammAdlNoSkew: true, adapterFeedAgeCap: true, rewardVirtBidsReject: true, rewardInitTlvStrict: true },
 };
 /** The v2 revision a manifest's deployment runs: `commit` "08abab6" / "8dc1bbe" -> itself; every earlier v2 commit ->
  *  "06b4f17" (the predecessors share its rules). Throws on an r4 manifest. After an in-place program upgrade the
@@ -731,7 +753,7 @@ export function manifestV2Rev(m: { abi?: unknown; commit?: unknown } | null | un
   if (m?.commit === "e95f56f" || m?.commit === "84f5c80") return "55c7815";   // proofs only / lean-svm b37b7af: the same five deployed ELFs (84f5c80 built)
   if (m?.commit === "220c05d") return "2e5f160";   // lean-svm pin 4effbd6 -> 9d624a2 + proofs: the same five deployed ELFs (built)
   if (m?.commit === "b81cc58") return "42efdfa";   // upstream's next head: Program.lean deleted, proofs only — the same eleven ELFs
-  return m?.commit === "08abab6" || m?.commit === "8dc1bbe" || m?.commit === "42efdfa" || m?.commit === "55c7815" || m?.commit === "c1edaff" || m?.commit === "2e5f160" ? m.commit : "06b4f17";
+  return m?.commit === "08abab6" || m?.commit === "8dc1bbe" || m?.commit === "42efdfa" || m?.commit === "55c7815" || m?.commit === "c1edaff" || m?.commit === "2e5f160" || m?.commit === "cac0572" ? m.commit : "06b4f17";
 }
 /** The revision whose `program` ELF has this sha256 (of exactly `len` code bytes), or null. Several revisions share an
  *  ELF (reward_module: all three; percolator / oracle_adapter / oracle_amm_matcher: 08abab6 == 8dc1bbe): the EARLIEST one

@@ -18,7 +18,7 @@ const m = (k: PublicKey, f: string) => `${k.toBase58()}:${f}`;
 const le8 = (v: bigint) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(v, 0); return b; };
 
 test("revision table: 8dc1bbe = the 08abab6 ELFs with a new insurance_module; the default revision stays 08abab6 (the live code)", () => {
-  assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff", "2e5f160"]);
+  assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff", "2e5f160", "cac0572"]);
   assert.equal(V2_REV_LATEST, "08abab6"); assert.equal(V2_CODE, V2_CODE_BY_REV["08abab6"]);
   // upstream PROOFS.md ELF table @ 8dc1bbe (our build with lean-svm 0bf0352 equals it)
   assert.deepEqual(V2_CODE_BY_REV["8dc1bbe"].insurance_module, { len: 16_256, sha256: "013d3dac31acab3f83adebb193c05a2058e91ec89b1feccf7f848de933e0ff2c" });
@@ -33,7 +33,7 @@ test("revision table: 8dc1bbe = the 08abab6 ELFs with a new insurance_module; th
 test("rules: the three core / adapter / matcher rules of 8dc1bbe ARE the 08abab6 ones; the ins* rules belong to the new module only", () => {
   const { insPoolSeedsCooldown: a, insReceiptSigner: b, insLateDepositGuard: c, ...core } = V2_REV_CAPS["8dc1bbe"];
   const { insPoolSeedsCooldown: a0, insReceiptSigner: b0, insLateDepositGuard: c0, ...core0 } = V2_REV_CAPS["08abab6"];
-  assert.deepEqual(core, core0); assert.deepEqual(core, { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false });
+  assert.deepEqual(core, core0); assert.deepEqual(core, { adapterFunding: "capped", op13Fresh: true, ammLpPin: true, coreMath: "adlFloor", oracleNetPay: false, adlMinWindDown: false, adapterHybrid328: false, insReceiptSlot: false, rewardInitStrict: false, liqSameSideGuard: false, ammAdlNoSkew: false, adapterFeedAgeCap: false, rewardVirtBidsReject: false, rewardInitTlvStrict: false });
   assert.deepEqual([a, b, c], [true, true, true]); assert.deepEqual([a0, b0, c0], [false, false, false]);
   assert.deepEqual([V2_REV_CAPS["06b4f17"].insPoolSeedsCooldown, V2_REV_CAPS["06b4f17"].insReceiptSigner, V2_REV_CAPS["06b4f17"].insLateDepositGuard], [false, false, false]);
   // code hash -> rules. Shared ELFs resolve to the earliest revision; the insurance rules come from the MODULE's hash

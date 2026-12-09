@@ -1,0 +1,4 @@
+[diff 0-before 1-rolled-back] mirror lean-devnet/42efdfa/inplace/manifest-mirror.json
+  0-before (slot 531244249) -> 1-rolled-back (slot 531244527): 83 accounts before; byte-identical {"percolator:market":10,"percolator:portfolio":27,"oracle_adapter:adapterCfg":12,"reward_module:epochState":5,"insurance_module:insReceipt":14,"insurance_module:insPool":2,"oracle_amm_matcher:oracleAmmCtx":6}; changed (by the keepers / the smoke) {"percolator:dex":1,"percolator:portfolio":2,"percolator:market":2,"reward_module:rewardCfg":2}; 3 new, 0 gone, 0 changed size or owner
+  OK   no account changed size or owner, none disappeared between 0-before and 1-rolled-back
+diff: 1 ok, 0 failed
