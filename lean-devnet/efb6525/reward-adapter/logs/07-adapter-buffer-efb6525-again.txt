@@ -1,0 +1,10 @@
+### 2026-12-09T22:31:59Z sol program write-buffer /home/ubuntu/build-tree/efb6525/percolator-lean/build/oracle_adapter.so --buffer /home/ubuntu/.config/solana/lean-96d7760-reward-devnet/adapter-buffer.json --buffer-authority /home/ubuntu/.config/solana/id.json
+$ solana program write-buffer /home/ubuntu/build-tree/efb6525/percolator-lean/build/oracle_adapter.so --buffer /home/ubuntu/.config/solana/lean-96d7760-reward-devnet/adapter-buffer.json --buffer-authority /home/ubuntu/.config/solana/id.json -u <devnet> -k ~/.config/solana/id.json
+Buffer: 3s8LJX9UwqieTqvL2A74yBdKkR7Z1ZgePjebBXPNMN9p
+
+### exit 0
+### 2026-12-09T22:32:06Z sol program dump 3s8LJX9UwqieTqvL2A74yBdKkR7Z1ZgePjebBXPNMN9p /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/efb/adp2.dump
+$ solana program dump 3s8LJX9UwqieTqvL2A74yBdKkR7Z1ZgePjebBXPNMN9p /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/efb/adp2.dump -u <devnet> -k ~/.config/solana/id.json
+Wrote program to /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/efb/adp2.dump
+### exit 0
+dump: 23848 B; sha256(first 23848 B) 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18; non-zero bytes after 23848: 0

@@ -1,0 +1,78 @@
+### 2026-12-09T22:32:27Z reward-module compute units by build (distinct values)
+  StartEpoch | cac0572 (live) 2adc3842 | reward-module invocations consumed 4324 CU (tx total 4624) | ok | 7ZFp7XGnTv8D4TUJ7hGbgciZthAm93MuLykQ7kacgSipSb2pF3cCJCCZuqzEYDgME1mPZ9NDti1iGB4CV4RZHT3
+  SettleEpoch (empty epoch) | cac0572 (live) 2adc3842 | reward-module invocations consumed 881 CU (tx total 1031) | ok | 2vFmvtcf176yMdekT8m81cHFYTwh6HGvyg97GeyeJ1XnpD9kW79VTqU3EqPDJDiV5qZCSMMQoCPfjbXyEc9Mk4nw
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | cac0572 (live) 2adc3842 | reward-module invocations consumed 1226 + 2356 CU (tx total 8722) | ok | 2i9v5pg5UJutdUs7pxwGfdjicRD4YVFchuedW63nezuj4Nkw5SXbD94uMFV63RPDYk6MPBvA9TJYDExFFUYipsgc
+  ClaimQuote | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 64nGFTxDCqdixJP9gV4EBh6sangmSZBGhL8kd1Gh9MW3p9YKqBZQdzRuSKny4xb1zNXjhHRjcfTFqTnu4Y8Xp7du
+  SettleEpoch (burn to the dead sink) | cac0572 (live) 2adc3842 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | 3PRBnZupq9nHv9EWsXapR3sP5SRYNvNnRdwwVWyPtoh96BafouNDDTXYfW7aVHmsmWXoPujxymLRXR7273Tpu5Ce
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | cac0572 (live) 2adc3842 | reward-module invocations consumed 1226 + 2356 CU (tx total 8722) | ok | dDByFQDcbCwATuZgZkAuZRtUhoNrWXehpWPeHgBuAyhPP6cukKBSusSqSjrn95ga2Uicb2ZCPFTsANmaU5R7MmH
+  SubmitBid top-up | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2273 CU (tx total 7113) | ok | 3MjHuSLVGBpAdZ6HLLJooFyPYZBVj78nDpPAvSdoN6VYngvdZEjfnBNJk1mXTtPzAk4xkUfapPYqZzVkZ97YYnYZ
+  ClaimQuote | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | TLopGcvs9YNzSeHXpXCedQZuAeLDTsVhNnyJqN6FaLqDv3f5GRdMWUjbWzH87drvbiM2Q73b1TCjhX2ihzgFq3L
+  SubmitBid fresh receipt | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2356 CU (tx total 7346) | ok | 5jWj66BB1sidnYvEQjNo6P4iNf1Et6Gt6ut2zzmjU5fPZcVhUE9Lse6pGyMzevZy5oX8WXVwTTEkRethMyxXUGVQ
+  ClaimQuote | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 39v4Lqg3DKetfpijRQyfPJefQ8YYzgi6iag4pWa5BjVVP8hBA9j3DZ1JEumh3M1te5eYDzty7KUs7BVfjdp1aqfd
+  SettleEpoch (burn to the dead sink) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | 2u7NoFUQbBTLVenj2DMUUoWgx8pJekmJ3PEtTpYagWtmaMMmWWzfur4Z7ZVtFAcuCZk3L2P4aa8HxtZACbZ1SNPm
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 1288 + 2356 CU (tx total 8784) | ok | 3UXuVjWP6NTKgZAYzKs1wLaDPayXKZjEqXrTkhM6ux2tXdTiN6se9b9Z8fZvqX6czzYyENegqcbqqsA51T21rNi6
+  SubmitBid top-up | cac0572 (live) 2adc3842 | reward-module invocations consumed 2273 CU (tx total 7113) | ok | 2iGvKYh9T2FcgYBJGu619LQvQQmbJC3dnu9LAw89nkCVruqp4by7Vm4mjAiPAp4Qi4Uw7MpFgL7qTcbySKuyJM3a
+  ClaimQuote | cac0572 (live) 2adc3842 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 3kMhxDXbrstyUQvaNZyZpfFsZ7bkVbnJtCcQC4Y82gBLJbpRP21Zw1DGgo9vPBm9Y4aU1Mt7BkBaD8z4VbiJRPXn
+  SubmitBid fresh receipt | cac0572 (live) 2adc3842 | reward-module invocations consumed 2356 CU (tx total 7346) | ok | 4tQzsj2umPk2PDKRcVUzfLuGa3MUxDdLqah9KCsfbb1fbm2ZDebtN8GYykCqewV5Dnx6C86pUWK2i33u2zJqAhf2
+  ClaimQuote | cac0572 (live) 2adc3842 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 2tdW1L6Bb6k2Z91sVB5EvywPy1dzjGPK8Cd8qyfDVZTeEmjzS7Z7ye15ac74jAB3fxE6WqPry5Fz5wD2yjU8BXww
+  SettleEpoch (burn to the dead sink) | cac0572 (live) 2adc3842 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | 4snufZQ6dGdtGnkatx5jPZM5tV7mzSAAzU4iNYGDKK6PsXCqiTtQvgztX5znLg8NcMQWwY6U1nES9Any3D7oZf5d
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 4393 + 2356 CU (tx total 11889) | ok | 5txyjPLxN5UQtgsH4YxFVPC31zCgdS5GkQuWjJkjfjER5FbKRwzhokWNFHhDQRQ36YERrYMkYU7cv8HCEJDu4RMp
+  ClaimQuote | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | p3srNpsgLfVwkr2wEyMeMiCH4N2XzNTqsLmYEwVPp9cKNT1bEwDPwLhY4rkq56PkshGRPdKqfq6fuSf1yhtH4ub
+  SettleEpoch (burn to the dead sink) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | 5HNUQkoBHgGY2ZDwXUVBoWNg717ZFrqLBfYXD9ck43CCD8YAUf3ecxq66i3DNiEQkZnbLwEDMu22TqHtURE1XVWp
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 4393 + 2356 CU (tx total 11889) | ok | yfy6fNdpbNQLgEh7GFskKcvMP9QbiZdkzmgkoRQxjy6QwwJYzJn4MxhKaYhbAQeEdNmW7mkg9RhqMSuBBk8sGQL
+  ClaimQuote | efb6525 (new2) c6350f52 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 3hUgxpLp9T412LkJfqXgLWDTejG86xAr41xdHQfygNzmrLijYbFzwxsFSwsuzemM1bnYsE9BktH6zKJeUSmheo5U
+  SettleEpoch (burn to the dead sink) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | UkUFQmP3KFC5vpDhYDcH2F71JkXibNN3LLRHGzNwMN7xnGEabVXwYuZuJoQVwEYTZK6AfDYwdT2Bg2muK1n1p62
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 1295 + 2356 CU (tx total 8791) | ok | 2c6gjaicrvJsFkmRJzWeFCMo3s3syVjvGmvUzmYzCy4mKRKibcUVM6HXssdkVBwfPYjZRBadcdmsbAojd1j3Luwh
+  SubmitBid top-up | efb6525 (new2) c6350f52 | reward-module invocations consumed 2273 CU (tx total 7113) | ok | PDjaPJyka6ASABYE8DpiBzjBpSNqSgfJ6f7cfhBg1m2SDcpjLpgMbin3Xd5RX33kg5oHpJrByA8QWhFLbRjrZdU
+  ClaimQuote | efb6525 (new2) c6350f52 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 5eHPgzZAKzDBShcwyrU8dp8o6nZrZVpFzy6RNLsJVF7dRdDyLyU9A1xTSDYxJ2xEZhddcQPf2N8bpziMqhUutDQG
+  SubmitBid fresh receipt | efb6525 (new2) c6350f52 | reward-module invocations consumed 2356 CU (tx total 7346) | ok | Uifp78yfTb48sokCTWNwky2wHKSE42m1EbYh1NVJA6qWvVGYyVzPGNNc3X4qJxRvUue5igin7VYgMPp1xMVJYqi
+  ClaimQuote | efb6525 (new2) c6350f52 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 4AarVakg3rTd92aimrzNoJZRv48DWuEjej3SHKUwTb18VMmSGv2AvFtn1PExS1kXSpKqX9e7UYF18QbieaF72YMa
+  SettleEpoch (burn to the dead sink) | efb6525 (new2) c6350f52 | reward-module invocations consumed 2293 CU (tx total 2443) | ok | 4K2HT1787LG7g2yDgZ8rNTnxoYgiZz3xRBF28n4EvKTbfQAPTWZv39qCHAbHJZ2R4b5ShoyzmSPWUkfyzxXYcP7m
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | efb6525 (new2) c6350f52 | reward-module invocations consumed 1295 + 2356 CU (tx total 8791) | ok | 4XNQhNgc56GpoUtj8zhDQB9DCBTEW5HtKFFHtPXiEAJYP9r4NteFRAqxtRc72sEMu3WrGoKAg4qNWnxRNvnHzhML
+  SubmitBid top-up | cac0572 (live) 2adc3842 | reward-module invocations consumed 2273 CU (tx total 7113) | ok | 2sJ5LS1Ljs3o3DC5KVN6snNCnsDS5HYwGPZxaekASKnvcWYUaXqco1PRuvwedVyfWYLLzTZA6N7PSqfegs8P9k9o
+  ClaimQuote | cac0572 (live) 2adc3842 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 4V1nYLsucN4UW2iriYmKcG5SSDA6B7Qv3aVoKa3qwM47naRQGn113oiZKh9WtNsESzQXtHc1AXnnk9oTUU6RgpQz
+  SubmitBid fresh receipt | cac0572 (live) 2adc3842 | reward-module invocations consumed 2356 CU (tx total 7346) | ok | zoMNjKGez5YHUiXRY28MGYXLHY4yeM3toD14qa1kkcQkXN1sytbVhJDEvvSrWdu5jWjExsgAXg5D4ZtbPHkrgfU
+  ClaimQuote | cac0572 (live) 2adc3842 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 568oyRDaaAoqUUC1FeLWy9Dwa1RioXZmWmf1g483HHcLmqyr4yyVkEdg4iFF1EGsxbSgVfKGAscvoTBmATkSMqWe
+  SettleEpoch (burn to the dead sink) | cac0572 (live) 2adc3842 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | 4JzVmCvwHdCcH6Cw49tgRhdQzQ4g3d6M1Nuq9ie9yodxeAUt12rD8oBtit6FwBjkppoWLgSDfM46gPu7gGpwLb2E
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | cac0572 (live) 2adc3842 | reward-module invocations consumed 4333 + 2356 CU (tx total 11829) | ok | 3Y4PL8uKQNPVn4PKwasJKozqxRBTfsw9wP3J68Uw2NQTXLTeSbP6CxYf6NP5tK3eQHzZrPWmbLp1PACc7tskCKmX
+  ClaimQuote | efb6525 (new2) c6350f52 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 4NGjPUXEE1hAJXCv4h4HhDeBEe9eztqmWzEFZhjhJiMMNm7vizgUW4W8z52TMPaVjDeyKcXJvYLXpbbqM4X3hzKM
+  SettleEpoch (burn to the dead sink) | cac0572 (live) 2adc3842 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | 3ccUkBrkGgR7A9bVgpoFtJGKFwUcR3A3SiSGft2dSeFdY31whL4TBz2cMKh7otdPBCM14UzEa6ogsty1M3sq8JkD
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | cac0572 (live) 2adc3842 | reward-module invocations consumed 1235 + 2356 CU (tx total 8731) | ok | 3La2kJaLe4wUo5U1hv5eZRLFBqUFLEHKp3a7BUdbsWDRaTd5qoQCb2eyFBrGNcKnVjcDjBE6jFgRrFQa3jhKs7fh
+  SubmitBid top-up | efb6525 (new2) c6350f52 | reward-module invocations consumed 2273 CU (tx total 7113) | ok | 3u86LdqHEoD7Wsh4PPtbM2w7pMzCERcXoDWRfDg8dpmnoyixDnE5mGfmV3q1b6ejE5XhKvPXbuHdEaqELYV3sp8d
+  ClaimQuote | efb6525 (new2) c6350f52 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | ndtUkW91fCfLiE99TcSmNq942YZ3NaDpumdx2D6MPmouWf293uXnNhyFjEWXEqrJF3pFERGZqDV1FVrZLMpXcKg
+  SubmitBid fresh receipt | efb6525 (new2) c6350f52 | reward-module invocations consumed 2356 CU (tx total 7346) | ok | 3cm3aGJTc1LvsNwvVZC3L9HC2fA5br8HarLuEmk5dAaYbhy2Pw7mSKb3iiuuKNtGuGkw2ibRdkuNjQhZuGmcLW3W
+  ClaimQuote | efb6525 (new2) c6350f52 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 3Cu4RvcGnBfMSze6bs1qmTXcuJvr4PZ7VXsM6ZMek1xQyTKux6T37uSdmaSGRXnsnoUxi1gdtHkUAYRqKXrGbw19
+  SettleEpoch (burn to the dead sink) | efb6525 (new2) c6350f52 | reward-module invocations consumed 2293 CU (tx total 2443) | ok | 3ZCVzVUPccW2DtamLEakjgYJCYcvViFxbRPBHbEPpmM6Pv9sEHDYL9Nxw22XGDUkccb1cGNKeGSSLo8YPcsjNiQb
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 4384 + 2356 CU (tx total 11880) | ok | 57jUjazGtaKnTawqQPcWZL48qjnRMMmgRNDgtC4aatkpzCJybL4rs9WRsZmcu3AYCduCNRu8aHDkmZtsXkNa7isM
+  ClaimQuote | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | Gqv5eXZd4yjgWf5jP8x6AYAN7tRjivyW3kZHTTRfFkbSBGxTVFyBkCZLCwiF3TR6Zr7B6MwSCxFnyZ9Wj5T9tx1
+  SettleEpoch (burn to the dead sink) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | 2qzxZhxnGRsRA4YJ9uaEuEMR9rQvWM3Ypjgt2NacCb8zJiLNK3qS7CejoB5cmDpTKL2JE7C8QuF76B7vH7yjfjvK
+  StartEpoch | 96d7760 (new) a97a8d67 | reward-module invocations consumed 1286 CU (tx total 1586) | ok | 39evbvkuComBNYLTn95UsERNB1E1jEfebWWMaoiv7TVF3rTFkdbtGAvMXKtWBpbNdVwP7i5AkgGkiyevmaf4Qo8t
+  SettleEpoch (empty epoch) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 881 CU (tx total 1031) | ok | 2pBuqJZmEzQbJ1nfETYXsKebPpZYwkYwcYVy2LS4zLNyJFBPVBep8AX56rnQbvPwNQ7Mmtvoij5L4YjCrEu8qvLQ
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 1286 + 2356 CU (tx total 8782) | ok | 3uJZ6cwW1qD34ZUGeMMKRNySs1bXBbfxoAjqTuJ1RiZszS3dE8wCtfup1CXTeEFc1ve42GRtsUQHn6NTrPc4VCPF
+  ClaimQuote | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | GTV4qKhA7d8HqCEpv7TQbc5fGSaqy7sP4RSaU7CWJmuaSPntgnCxdgZQ7GFwjPMJeGm2yYzhRjXP6AmAtfMaBmy
+  SettleEpoch (burn to the dead sink) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | 5UJDbyXjjAhZ2cmcqK7FFEfSK3Yf8zhKv3Mz3hze2CEawwCsFBZfpBMfoBwH22SkSZ3z1fUgxgf5S11SyZCQwuTJ
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 1286 + 2356 CU (tx total 8782) | ok | 3nXiHC8c6iYF8iEszUsvHNKddEqgXVdCnB6P5a7ZWixWMxGtW1wJMhXEESntzDGgJ1mouo2idiExzrDX9BuX8GXb
+  ClaimQuote | cac0572 (live) 2adc3842 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | SnRxHgHYweDiCQ2JTzt22Ms5GHu4b31qTakPqJxPNP28jjGNNmX94LTow4MQuHJqu8RLZdVfgcGHuGuJNZH26Ze
+  SettleEpoch (burn to the dead sink) | 96d7760 (new) a97a8d67 | reward-module invocations consumed 2273 CU (tx total 2423) | ok | jdDjVHM3byQu5zx57LPSufyBqifFZL6seW8b1geq12x56GFUow8JVpVGEr1eY57jKE2YaHhmC2Vi9N276845RrW
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | efb6525 (new2) c6350f52 | reward-module invocations consumed 4384 + 2356 CU (tx total 11880) | ok | 4pBW4oYkwuNmeguzx6FPC85QirtjskoMcBa5wPsQVJbqRxBNXSkFxDC6rwdX7DCddivnq82FaKFVDU9qLQS3SLLi
+  ClaimQuote | efb6525 (new2) c6350f52 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 3hApsFoq4CZDKGGUXYPPAoEVmaoPTVZWGyNySbthoJtSPbwMd4rK22rkkPu4kkr4vjQohMFBESR2AyymfQ1JAHaG
+  SettleEpoch (burn to the dead sink) | efb6525 (new2) c6350f52 | reward-module invocations consumed 2293 CU (tx total 2443) | ok | RTpuTTVVaAmARi7VHwg8n4ChNFpCVDtAjebTBF4ySG6ujTUnfVKzJe7AQQhZUvaVdc9UswzP6CwMTJqQ55JayTC
+  StartEpoch | efb6525 (new2) c6350f52 | reward-module invocations consumed 1286 CU (tx total 1586) | ok | 2hXnWVhQcQgButxyDjKXf4tRogPmzNZQiVNFesiTuNVStXkej17NUEq4yWSjjmWShNdBxCrAx1AJg1Kdmf9V5VUS
+  SettleEpoch (empty epoch) | efb6525 (new2) c6350f52 | reward-module invocations consumed 901 CU (tx total 1051) | ok | 5qaMtGJ6X8wwxeAyHMwt7tMZtD3NKRZJpFEeXvhJGzcYeczsf4BLaQg22rW65Nuj7wPrzNPgGRweE57cbLwaQ6Yh
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | efb6525 (new2) c6350f52 | reward-module invocations consumed 1286 + 2356 CU (tx total 8782) | ok | 37yNd4WCVD3DQqPCsiRNdNDMe8MecMLJjMKmEjVrP9AF8sCixaUQPtJkXNWjTrWfXj6dpqdmc64su6Em85oWEmMy
+  ClaimQuote | cac0572 (live) 2adc3842 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 5DYiGAZx11Mir5YnsNkyh9Ec7e3Gepq6RML7thsPX1LSwka5m9gFPqa1ygNh8Xbzq2eivL7qXjFbgyJN92kL8f2D
+  SettleEpoch (burn to the dead sink) | efb6525 (new2) c6350f52 | reward-module invocations consumed 2293 CU (tx total 2443) | ok | 4pCXRmC5XqJeRFMxM6koztX6ntBGigN589nAEJVZHCSKwSxiqidwSVFQNZibrysgqjVSa6PAQxFNZw7yKxUxDmuV
+  StartEpoch | cac0572 (live) 2adc3842 | reward-module invocations consumed 1226 CU (tx total 1526) | ok | 3PRLUpqg9uqVij54P8kE8NTCethUodyN7YuqG8gWc8qVxQUF8psm4hX2r5BximckUgiNhE1eBp1bGvTdiLixWNw2
+  SettleEpoch (empty epoch) | cac0572 (live) 2adc3842 | reward-module invocations consumed 881 CU (tx total 1031) | ok | 3rJHxDnQzpHbPzpzHYdQSaQwJqvrgSmD3EUHFoamNwL4iLXHiNbL1rfszuhjN2n3i6GgfJJhV4nykUa2vfk9waaY
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | efb6525 (new2) c6350f52 | reward-module invocations consumed 1252 + 2356 CU (tx total 8748) | ok | BUJZJkcgLvkvP8kcLQwKoykzpASjdTgePAN9zEM3KdkvyKiY7AjgR8YYPKnE1SY1ZWhQKdQ6LmmjXkDGbHyYZPn
+  ClaimQuote | efb6525 (new2) c6350f52 | reward-module invocations consumed 2311 CU (tx total 2461) | ok | 2sFEGwCGyqgVfBDkEoRg8Etaqk8GJimtSgYEzMcTVeRf9W8WexnDXLT4wCiwcGzDQxrfsYdzxsu3xuoxAFa3GnjP
+  SettleEpoch (burn to the dead sink) | efb6525 (new2) c6350f52 | reward-module invocations consumed 2293 CU (tx total 2443) | ok | 5rLDz8q32ZZHzzTZmvj4nFqEVLFbffPamUMMZiWYVBWhaxqrycKSjpBj4URqhxDZ9svdhYW2pfVNL3mFXJ9jGuVj
+
+  first reward-module invocation of each transaction, CU (includes its CPIs): instruction | 96d7760 | cac0572 | efb6525
+  StartEpoch | 1286 | 1226, 4324 | 1286
+  SettleEpoch (empty epoch) | 881 | 881 | 901
+  StartEpoch (+ SubmitBid fresh receipt, same tx) | 1286, 1288, 1295, 4384, 4393 | 1226, 1235, 4333 | 1252, 1286, 1295, 4384
+  ClaimQuote | 2311 | 2311 | 2311
+  SettleEpoch (burn to the dead sink) | 2273 | 2273 | 2293
+  SubmitBid top-up | 2273 | 2273 | 2273
+  SubmitBid fresh receipt | 2356 | 2356 | 2356

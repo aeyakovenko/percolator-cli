@@ -1,0 +1,18 @@
+### 2026-12-09T22:25:04Z xr fees BTC 8
+[fees BTC 8] 2026-12-09T22:25:05.252Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  BTC: round 1: OPEN + CLOSE of 99462 units (~$5,000) -> pot $2.318318 -> $4.318314
+  BTC: round 2: OPEN + CLOSE of 99462 units (~$5,000) -> pot $4.318314 -> $6.318310
+  BTC: round 3: OPEN + CLOSE of 99462 units (~$5,000) -> pot $6.318310 -> $8.318306
+  OK   BTC: reward pot $2.318318 -> $8.318306 from trade fees (3 OPEN + CLOSE rounds, tradeFee 2 bps); $3000.000000 deposited, $2994.000012 withdrawn; 10 transactions, last 27h9K1BSSeQMAgjgSnbyYt9AR8fcCQQpgUfFDFM8FLEU7KP6N3ZzycTMxE5hUNeDHeCfP2ynMBeCkA7DRySmQBWP
+  OK   core conservation after BTC fee trades: @slot 531332479 V=$1255.999988 SPL=$1255.999988 C=$1199.760016 I=$40.000000 R=$0.000000 Rew=$6.239972 B=$10.000000
+  => 2 ok, 0 failed
+### exit 0
+### 2026-12-09T22:25:16Z xr fees ETH 6
+[fees ETH 6] 2026-12-09T22:25:17.828Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  ETH: round 1: OPEN + CLOSE of 3315407 units (~$5,000) -> pot $0.620000 -> $2.620000
+  ETH: round 2: OPEN + CLOSE of 3315407 units (~$5,000) -> pot $2.620000 -> $4.620000
+  ETH: round 3: OPEN + CLOSE of 3315407 units (~$5,000) -> pot $4.620000 -> $6.620768
+  OK   ETH: reward pot $0.620000 -> $6.620768 from trade fees (3 OPEN + CLOSE rounds, tradeFee 2 bps); $3000.000000 deposited, $2993.999232 withdrawn; 10 transactions, last 3XP5LSPzuWyJmfr7rQca3dKz6RE6RYuATYa8srAAzRgyZ1PAnr6EBmxes6TgLQdmR7r1cE4ef3YoHNE2vXsEKGPA
+  OK   core conservation after ETH fee trades: @slot 531332551 V=$1262.000756 SPL=$1262.000756 C=$1199.760016 I=$40.000000 R=$0.000000 Rew=$12.240740 B=$10.000000
+  => 2 ok, 0 failed
+### exit 0

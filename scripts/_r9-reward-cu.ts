@@ -22,7 +22,8 @@ for (const sym of Object.keys(st)) for (const e of st[sym].epochs) {
     console.log(maskSecrets(`  ${r.what} | ${r.under} | reward-module invocations consumed ${cu.join(" + ")} CU (tx total ${tx?.meta?.computeUnitsConsumed}) | ${tx?.meta?.err ? "FAILED" : "ok"} | ${r.sig}`));
     ((agg[r.what] ??= {})[r.under.split(" ")[0]] ??= []).push(...cu.slice(0, 1));
   }
-  console.log("\n  first reward-module invocation of each transaction, CU (includes its CPIs): instruction | old cac0572 | new 96d7760");
-  for (const [w, by] of Object.entries(agg)) console.log(`  ${w} | ${(by["cac0572"] ?? []).join(", ") || "-"} | ${(by["96d7760"] ?? []).join(", ") || "-"}`);
+  const builds = [...new Set(Object.values(agg).flatMap((by) => Object.keys(by)))].sort();
+  console.log(`\n  first reward-module invocation of each transaction, CU (includes its CPIs): instruction | ${builds.join(" | ")}`);
+  for (const [w, by] of Object.entries(agg)) console.log(`  ${w} | ${builds.map((b) => [...new Set(by[b] ?? [])].sort((x, y) => x - y).join(", ") || "-").join(" | ")}`);
   process.exit(0);
 })().catch((e) => { console.error(maskSecrets(String(e?.stack ?? e))); process.exit(1); });

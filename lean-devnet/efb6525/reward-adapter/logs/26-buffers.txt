@@ -1,0 +1,6 @@
+### 2026-12-09T22:35:08Z sol program show --buffers
+$ solana program show --buffers -u <devnet> -k ~/.config/solana/id.json
+
+Buffer Address                               | Authority                                    | Balance
+
+### exit 0

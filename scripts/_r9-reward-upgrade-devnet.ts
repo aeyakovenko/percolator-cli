@@ -49,7 +49,8 @@ const ck = new Checks();
 fs.mkdirSync(OUT, { recursive: true });
 const j = (x: unknown) => JSON.stringify(x, (_, v) => (typeof v === "bigint" ? v.toString() : v instanceof PublicKey ? v.toBase58() : v), 1) + "\n";
 const sha = (b: Buffer) => crypto.createHash("sha256").update(b).digest("hex");
-const ELFS = [{ name: "cac0572 (live)", file: OLD_ELF }, { name: "96d7760 (new)", file: NEW_ELF }].map((e) => { const b = fs.readFileSync(e.file); return { ...e, len: b.length, sha256: sha(b) }; });
+/** R9_ELFS="name=path,name=path" names further builds (e.g. efb6525) */
+const ELFS = [{ name: "cac0572 (live)", file: OLD_ELF }, { name: "96d7760 (new)", file: NEW_ELF }, ...(process.env.R9_ELFS ?? "").split(",").filter(Boolean).map((x) => ({ name: x.slice(0, x.indexOf("=")), file: x.slice(x.indexOf("=") + 1) }))].map((e) => { const b = fs.readFileSync(e.file); return { ...e, len: b.length, sha256: sha(b) }; });
 const mkOf = (sym: string) => { const e = mani.markets[sym]; if (!e) throw new Error(`no market ${sym}`); return e; };
 const cons = async (what: string) => { const c = await conservation(conn, P, DEX); ck.ok(c.ok, `core conservation after ${what}: ${c.line}`); };
 const tokAmt = (d: Buffer) => d.readBigUInt64LE(64);
@@ -132,7 +133,8 @@ async function fees(sym: string, targetUsd: number) {
   const target = BigInt(Math.round(targetUsd * 1e6)), pot = async () => parseRewardCfg((await acct(conn, cfgK))!).rolloverQuote + parseMarket((await acct(conn, mk))!).rewardAccrued;
   const p0 = await pot(); if (p0 >= target) { say(`  ${sym}: pot $${U(p0)} already >= $${U(target)}`); return; }
   const pe = mani.pythOracle.markets[sym];
-  await pythCranker(conn, funder, { adapter: ADP, adapterCfg: new PublicKey(e.adapterCfg), percolator: P, market: mk, feedId: pe.feedId, symbol: sym, shardId: mani.pythOracle.shardId, treasuryId: mani.pythOracle.treasuryId, seedTag: "r9r", log: () => undefined }).crank().then((r) => say(`  ${sym}: Pyth crank ${r.sig ?? "(fresh)"} mark ${r.market.markPrice}`)).catch((err) => say(`  ${sym}: Pyth crank failed (${maskSecrets(String(err?.message ?? err)).slice(0, 120)}); trading at the stored mark`));
+  // R9_NO_CRANK=1: production keepers are cranking this mirror (a second cranker would only add same-slot races)
+  if (process.env.R9_NO_CRANK !== "1") await pythCranker(conn, funder, { adapter: ADP, adapterCfg: new PublicKey(e.adapterCfg), percolator: P, market: mk, feedId: pe.feedId, symbol: sym, shardId: mani.pythOracle.shardId, treasuryId: mani.pythOracle.treasuryId, seedTag: "r9r", log: () => undefined }).crank().then((r) => say(`  ${sym}: Pyth crank ${r.sig ?? "(fresh)"} mark ${r.market.markPrice}`)).catch((err) => say(`  ${sym}: Pyth crank failed (${maskSecrets(String(err?.message ?? err)).slice(0, 120)}); trading at the stored mark`));
   const dep = 1_500_000_000n;
   if ((await tokBal(fTok)) < 2n * dep) await mintTo(conn, funder, MINT, fTok, funder, 4n * dep);
   const rent = await conn.getMinimumBalanceForRentExemption(PORTFOLIO_SIZE), L = Keypair.generate(), S = Keypair.generate(), sigs: string[] = [];

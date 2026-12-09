@@ -1,0 +1,24 @@
+### 2026-12-09T22:27:38Z xr settle BTC
+[settle BTC] 2026-12-09T22:27:39.271Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  OK   BTC burn path (burnMode 1, wSOL) under cac0572 (live) 2adc3842: escrow 7092417 -> 0, dead sink +7092417 wSOL atoms == totalBids 7092417; cfg.totalTargetBurned 37910411 -> 45002828
+  OK   BTC SettleEpoch #8 under cac0572 (live) 2adc3842 (started under efb6525 (new2) c6350f52; bids under efb6525 (new2) c6350f52 | cac0572 (live) 2adc3842 | cac0572 (live) 2adc3842): quotePaid $0.962449 == floor(Q*B/(B+Bvirt)) (client) of the $1.512420 pot, rollover $0.000000 -> $0.549971, pendingClaims $0.000002 -> $0.962451 [4JzVmCvwHdCcH6Cw49tgRhdQzQ4g3d6M1Nuq9ie9yodxeAUt12rD8oBtit6FwBjkppoWLgSDfM46gPu7gGpwLb2E]
+  OK   BTC: reserve rate 2679685 -> 4689449 (client's rewardNextReserveRate: 4689449)
+  OK   BTC after SettleEpoch #8: quote vault $1.512422 == active $0.000000 + rollover $0.549971 + pendingClaims $0.962451; escrow 0 == open bids 0; dead sink 45002828 == totalTargetBurned 45002828; rate 4689449, epoch #8 closed, market rewardAccrued $0.000000
+  OK   ETH after SettleEpoch #8: quote vault $3.310384 == active $0.000000 + rollover $1.655192 + pendingClaims $1.655192; escrow 0 == open bids 0; dead sink 9637980 == totalTargetBurned 9637980; rate 250000, epoch #7 closed, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T22:27:44Z xr claim BTC 8
+[claim BTC 8] 2026-12-09T22:27:45.238Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  OK   BTC ClaimQuote under cac0572 (live) 2adc3842 for epoch #8 (started under efb6525 (new2) c6350f52, settled under cac0572 (live) 2adc3842; receipt 5hBKwhNR… bid under efb6525 (new2) c6350f52 + cac0572 (live) 2adc3842): paid $0.824956 == floor(Q*b/(B+Bvirt)) (client $0.824956), pendingClaims $0.962451 -> $0.137495, epoch.claimedQuote $0.824956 of quotePaid $0.962449, receipt closed (rent 638600 lamports back) [4V1nYLsucN4UW2iriYmKcG5SSDA6B7Qv3aVoKa3qwM47naRQGn113oiZKh9WtNsESzQXtHc1AXnnk9oTUU6RgpQz]
+  OK   BTC ClaimQuote under cac0572 (live) 2adc3842 for epoch #8 (started under efb6525 (new2) c6350f52, settled under cac0572 (live) 2adc3842; receipt W1Fma6Z3… bid under cac0572 (live) 2adc3842): paid $0.137492 == floor(Q*b/(B+Bvirt)) (client $0.137492), pendingClaims $0.137495 -> $0.000003, epoch.claimedQuote $0.962448 of quotePaid $0.962449, receipt closed (rent 638600 lamports back) [568oyRDaaAoqUUC1FeLWy9Dwa1RioXZmWmf1g483HHcLmqyr4yyVkEdg4iFF1EGsxbSgVfKGAscvoTBmATkSMqWe]
+  OK   BTC after ClaimQuote #8: quote vault $0.549974 == active $0.000000 + rollover $0.549971 + pendingClaims $0.000003; escrow 0 == open bids 0; dead sink 45002828 == totalTargetBurned 45002828; rate 4689449, epoch #8 closed, market rewardAccrued $0.000000
+  OK   ETH after ClaimQuote #8: quote vault $3.310384 == active $0.000000 + rollover $1.655192 + pendingClaims $1.655192; escrow 0 == open bids 0; dead sink 9637980 == totalTargetBurned 9637980; rate 250000, epoch #7 closed, market rewardAccrued $0.000000
+  => 4 ok, 0 failed
+### exit 0
+### 2026-12-09T22:27:48Z xr claim ETH 7
+[claim ETH 7] 2026-12-09T22:27:49.144Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  OK   ETH ClaimQuote under cac0572 (live) 2adc3842 for epoch #7 (started under efb6525 (new2) c6350f52, settled under efb6525 (new2) c6350f52; receipt FnhRbbnR… bid under efb6525 (new2) c6350f52): paid $1.655192 == floor(Q*b/(B+Bvirt)) (client $1.655192), pendingClaims $1.655192 -> $0.000000, epoch.claimedQuote $1.655192 of quotePaid $1.655192, receipt closed (rent 638600 lamports back) [5DYiGAZx11Mir5YnsNkyh9Ec7e3Gepq6RML7thsPX1LSwka5m9gFPqa1ygNh8Xbzq2eivL7qXjFbgyJN92kL8f2D]
+  OK   BTC after ClaimQuote #7: quote vault $0.549974 == active $0.000000 + rollover $0.549971 + pendingClaims $0.000003; escrow 0 == open bids 0; dead sink 45002828 == totalTargetBurned 45002828; rate 4689449, epoch #8 closed, market rewardAccrued $0.000000
+  OK   ETH after ClaimQuote #7: quote vault $1.655192 == active $0.000000 + rollover $1.655192 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 9637980 == totalTargetBurned 9637980; rate 250000, epoch #7 closed, market rewardAccrued $0.000000
+  => 3 ok, 0 failed
+### exit 0

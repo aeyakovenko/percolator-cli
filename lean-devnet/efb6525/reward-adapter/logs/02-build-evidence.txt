@@ -1,0 +1,50 @@
+### build evidence /home/ubuntu/build-tree/efb6525/elf-only.log
+127:  output       : build/oracle_adapter.so
+139:  output       : build/reward_module.so
+177:61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18  build/oracle_adapter.so
+181:c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89  build/reward_module.so
+183:-rw-rw-r-- 1 ubuntu ubuntu 23848 Dec  9 22:18 build/oracle_adapter.so
+187:-rw-rw-r-- 1 ubuntu ubuntu 27112 Dec  9 22:18 build/reward_module.so
+188:ELF-EXIT=0
+  .text size   : 23512 bytes
+  .rodata size : 0 bytes
+  stack frame  : 352 bytes (spills: 103)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 23848 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 191 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 23848 B, 0 unverified peephole rewrites)
+  output       : build/oracle_adapter.so
+[lean-svm] Compiled Percolator.RewardModule.entrypoint (sBPF v3)
+  instructions : 3347 (helpers: 32)
+  .text size   : 26776 bytes
+  .rodata size : 0 bytes
+  stack frame  : 704 bytes (spills: 134)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 27112 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 325 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 27112 B, 0 unverified peephole rewrites)
+  output       : build/reward_module.so
+26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136  /home/ubuntu/build-tree/efb6525/percolator-lean/build/insurance_module.so
+61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18  /home/ubuntu/build-tree/efb6525/percolator-lean/build/oracle_adapter.so
+a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2  /home/ubuntu/build-tree/efb6525/percolator-lean/build/oracle_amm_matcher.so
+723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650  /home/ubuntu/build-tree/efb6525/percolator-lean/build/percolator.so
+d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2  /home/ubuntu/build-tree/efb6525/percolator-lean/build/percolator_vault.so
+c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89  /home/ubuntu/build-tree/efb6525/percolator-lean/build/reward_module.so
+0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3  /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/insurance_module.so
+7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf  /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/oracle_adapter.so
+f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f  /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/oracle_amm_matcher.so
+723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650  /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/percolator.so
+2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb  /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/percolator_vault.so
+2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd  /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/reward_module.so
+a97a8d6716261026131b7a86ccd99ec4a970b7ab8bbb148f0f9612f544cce9a6  /home/ubuntu/build-tree/96d7760/percolator-lean/build/reward_module.so
+21704 B /home/ubuntu/build-tree/efb6525/percolator-lean/build/insurance_module.so
+23848 B /home/ubuntu/build-tree/efb6525/percolator-lean/build/oracle_adapter.so
+30200 B /home/ubuntu/build-tree/efb6525/percolator-lean/build/oracle_amm_matcher.so
+86944 B /home/ubuntu/build-tree/efb6525/percolator-lean/build/percolator.so
+38280 B /home/ubuntu/build-tree/efb6525/percolator-lean/build/percolator_vault.so
+27112 B /home/ubuntu/build-tree/efb6525/percolator-lean/build/reward_module.so
+8:rev = "ce2df0f128dcf1a414a52e9c037134c15b7483b4"

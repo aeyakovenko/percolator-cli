@@ -1,14 +1,16 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * The code = six ELFs of percolator-lean efb6525, the build round 9 runs: percolator is still the c1edaff build (the
- * only program round 9 does not replace); insurance_module is the 9f41737 build (dual-mode insurance / buffer pools,
- * 136 B receipts); oracle_adapter (confidence rounded up, ceiling-step EWMA), reward_module (over-cap pots roll over,
- * saturating counters), oracle_amm_matcher (1,792 B ctx with an exit cooldown; the LP leg refreshed in the slot of
- * every fill; no calm-drift brick) and percolator_vault (296 B vault / 152 B receipts with a withdraw queue; 5x initial
- * margin stays behind) are the efb6525 builds (LEAN_CODE). Round 8 (lean-mainnet-v5.json, 2bb0aa2) is NOT spoken by
- * this client: its 104 B insurance receipts, 264 B vault / 88 B vault receipts and 1,712 B ctx are handled only by the
- * raw legacy builders inside scripts/lean-mainnet-r9-migrate.ts. Every earlier ABI is in git history only.
+ * The code = six ELFs of percolator-lean 27bc839, the build round 9 runs — ALL SIX differ from round 8: percolator
+ * (27bc839: the matcher is handed a flags byte — bit 0 stale / not ACTIVE, bit 1 ADL, bit 2 oracle updated this slot;
+ * exact cachedIm on IM paths; no mode-0 bankruptcy on a dead leg), oracle_adapter (efb6525: confidence rounded up),
+ * reward_module (efb6525: over-cap pots roll over, saturating counters), insurance_module (9f41737: dual-mode
+ * insurance / buffer pools, 136 B receipts), oracle_amm_matcher (efb6525: 1,792 B ctx with an exit cooldown; the LP
+ * leg refreshed in the slot of every fill and after a same-slot oracle update; no calm-drift brick) and
+ * percolator_vault (efb6525: 296 B vault / 152 B receipts with a withdraw queue; 5x initial margin stays behind)
+ * (LEAN_CODE). Round 8 (lean-mainnet-v5.json, 2bb0aa2) is NOT spoken by this client: its 104 B insurance receipts,
+ * 264 B vault / 88 B vault receipts and 1,712 B ctx are handled only by the raw legacy builders inside
+ * scripts/lean-mainnet-r9-migrate.ts. Every earlier ABI is in git history only.
  *
  * What the programs do (each line was a per-revision switch once; all of them are now simply true):
  *   core        V == SPL == C + I + R + F + B (Dex.totalBuffer). No admin key, no create fee, no surplus bucket.
@@ -47,11 +49,11 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
-export const LEAN_REV = "efb6525";
+export const LEAN_REV = "27bc839";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
  *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
-  percolator: { len: 86_944, sha256: "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650", since: "55c7815" },
+  percolator: { len: 87_552, sha256: "1bf384fd0f1d045b9d1d6664c795b4bc481a8061eace8e49f8f83cd0f64566e7", since: "27bc839" },
   oracle_adapter: { len: 23_848, sha256: "61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18", since: "efb6525" },
   reward_module: { len: 27_112, sha256: "c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89", since: "efb6525" },
   insurance_module: { len: 21_704, sha256: "26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136", since: "9f41737" },

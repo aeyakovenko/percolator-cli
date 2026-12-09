@@ -1,0 +1,42 @@
+{
+ "switches": [
+  {
+   "label": "upgrade1",
+   "slot": "531332383",
+   "from": "2e5f160 (live) 7efbdbb4",
+   "to": "efb6525 (new) 61f1be99",
+   "sig": "2f6JXy53c1r1FaBhiWB4M35aQga4txLUV7AnpozrzQttJnkKYAtGpghBeGkFLBnJQd6wGVhM54h65CpR8JPjddQ9",
+   "at": "2026-12-09T22:24:54.591Z"
+  },
+  {
+   "label": "rollback1",
+   "slot": "531333206",
+   "from": "efb6525 (new) 61f1be99",
+   "to": "2e5f160 (live) 7efbdbb4",
+   "sig": "3G3SrrcfDygnQBDiM8qTzBtVZSkZoHTKGuBykLySTNqkztnM1yQZ52zhyj5vcY3WQMNVgLnXQN9BvYeZDdth7FMy",
+   "at": "2026-12-09T22:28:09.959Z"
+  },
+  {
+   "label": "upgrade2",
+   "slot": "531334202",
+   "from": "2e5f160 (live) 7efbdbb4",
+   "to": "efb6525 (new) 61f1be99",
+   "sig": "2c61CnerzZ2oEQQ1phbyQMsmf6gXfw8WeAzBtLFxdUfCgrnibndzMtgXo3s3Fa9waVN5WncB9uyN5DeZQdU4MC8o",
+   "at": "2026-12-09T22:32:09.572Z"
+  }
+ ],
+ "oi": {
+  "BTC": {
+   "long": "HPHPBxJVBw1QPNxjMX3katTdZaYbWhtjztZNLYjHRFNS",
+   "short": "FCsb14XtA31BCaynFaTtsyq8wmRNcMCjeG5jjXaRwLvR",
+   "qty": "5977",
+   "sig": "5bB3tRkfu4g6iLiHTqSVmQmcF3xkK1NacDjABFhoEPuuLbxfFFgYgbRHDLDG8eoPMTpqb4QdXWHHFGwwAJU8Sp2x"
+  },
+  "ETH": {
+   "long": "7u4FyPfp62DzURwcX1MEQiQPV36U2CN2ey6Tws33t33k",
+   "short": "8T3AaRnfJdakG9Pa7qCZKjfGZX6iJ4aarYUe5QUJpR7P",
+   "qty": "199130",
+   "sig": "4FwvMjeRPkE9qDdVEk3voGfqQqwBKKrZRomXTbroonFbrkpV9so4xYhdKNyHrzFKyXfnbyhee3Ej3F7q7dmY2yW4"
+  }
+ }
+}

@@ -1,0 +1,7 @@
+### 2026-12-09T22:22:27Z xa oi 300
+[oi 300] 2026-12-09T22:22:28.619Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  OK   BTC: bilateral OPEN of 5977 units (~$300.000000) at the mark -> oiLong 5977 == oiShort 5977; fundingCfg 21474836480 (cap 5 bps / 8 h) [5bB3tRkfu4g6iLiHTqSVmQmcF3xkK1NacDjABFhoEPuuLbxfFFgYgbRHDLDG8eoPMTpqb4QdXWHHFGwwAJU8Sp2x]
+  OK   ETH: bilateral OPEN of 199130 units (~$300.000000) at the mark -> oiLong 199130 == oiShort 199130; fundingCfg 21474836480 (cap 5 bps / 8 h) [4FwvMjeRPkE9qDdVEk3voGfqQqwBKKrZRomXTbroonFbrkpV9so4xYhdKNyHrzFKyXfnbyhee3Ej3F7q7dmY2yW4]
+  OK   core conservation: @slot 531331812 V=$1250.000000 SPL=$1250.000000 C=$1199.760016 I=$40.000000 R=$0.000000 Rew=$0.239984 B=$10.000000
+  => 3 ok, 0 failed
+### exit 0

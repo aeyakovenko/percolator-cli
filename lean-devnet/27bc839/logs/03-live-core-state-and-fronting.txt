@@ -1,0 +1,13 @@
+[state] percolator 4CwspWWV8cLYMp48k65fGCg4ZrbeAePJGMHrpQ7dnKPb runs c1edaff (live), sha256 723105606b8e6028…; slot 531336405
+  BTC status 0 mark $50287.568649 I $20.000000 F $0.000000 R $0.028389 B $20.000000 oi 1890/1890 lastOracleSlot 531336378 | ETH status 0 mark $1508.942874 I $20.000000 F $0.000000 R $0.000001 B $20.000000 oi 62975/62975 lastOracleSlot 531336327
+  cross 6NGkc6uv…: capital $5.017350 lockedMm $4.749195 legs [m1 long 1890 posPnl $0.000000, m2 short 62975 posPnl $0.000000]
+  LP HEWmCrFk…: capital $109.380651 lockedMm $4.749902 legs [m1 short 1890 posPnl $0.000000, m2 long 62975 posPnl $0.000000]
+  takeover B7Su3WSB…: capital $19.998124 lockedMm $0.000000 legs [flat]
+conservation: @slot 531336407 V=$224.000000 SPL=$224.000000 C=$143.895222 I=$40.000000 R=$0.028390 Rew=$0.076388 B=$40.000000
+[front] percolator 4CwspWWV8cLYMp48k65fGCg4ZrbeAePJGMHrpQ7dnKPb runs c1edaff (live), sha256 723105606b8e6028…; slot 531336411
+  before: BTC status 0 mark $50287.568649 I $20.000000 F $0.000000 R $0.028389 B $20.000000 oi 1890/1890 lastOracleSlot 531336378 | ETH status 0 mark $1508.953585 I $20.000000 F $0.000000 R $0.000001 B $20.000000 oi 62975/62975 lastOracleSlot 531336411
+  RefreshLeg x2 of the cross portfolio: yPUxjAbTjYJhVUPZrrYDzmHRXdf11Res6Pk8SuVBNh6VvdJAXWHRd9gD3EE3UELzevToMA2XBkspLUHhjxGDxtA
+  after:  BTC status 0 mark $50287.568649 I $19.958029 F $0.041971 R $0.000000 B $20.000000 oi 1890/1890 lastOracleSlot 531336378 | ETH status 0 mark $1508.953585 I $20.000000 F $0.000000 R $0.031985 B $20.000000 oi 62975/62975 lastOracleSlot 531336411
+  cross 6NGkc6uv…: capital $5.053174 lockedMm $4.751747 legs [m1 long 1890 posPnl $0.000000, m2 short 62975 posPnl $0.000000]
+  +20 s:  BTC status 0 mark $50284.534911 I $20.000000 F $0.000000 R $0.000003 B $20.000000 oi 1890/1890 lastOracleSlot 531336464 | ETH status 0 mark $1508.594346 I $20.000000 F $0.000000 R $0.031985 B $20.000000 oi 62975/62975 lastOracleSlot 531336495
+conservation: @slot 531336500 V=$224.000000 SPL=$224.000000 C=$143.891624 I=$40.000000 R=$0.031988 Rew=$0.076388 B=$40.000000

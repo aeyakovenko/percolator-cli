@@ -1,0 +1,9 @@
+### 2026-12-09T22:28:10Z xr fees BTC 6
+[fees BTC 6] 2026-12-09T22:28:10.986Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  BTC: round 1: OPEN + CLOSE of 99699 units (~$5,000) -> pot $0.549971 -> $2.549957
+  BTC: round 2: OPEN + CLOSE of 99699 units (~$5,000) -> pot $2.549957 -> $4.549943
+  BTC: round 3: OPEN + CLOSE of 99699 units (~$5,000) -> pot $4.549943 -> $6.549929
+  OK   BTC: reward pot $0.549971 -> $6.549929 from trade fees (3 OPEN + CLOSE rounds, tradeFee 2 bps); $3000.000000 deposited, $2994.000042 withdrawn; 10 transactions, last 5G5uNTmcYEXLHNZhUWKWGstev222BBPLSuv7vApLkRWzsb896rqtK3d8d3T9xjeLizo7VhaM8DRgt41iCZ8KYn4k
+  OK   core conservation after BTC fee trades: @slot 531333261 V=$1255.759974 SPL=$1255.759974 C=$1199.760016 I=$40.000000 R=$0.000000 Rew=$5.999958 B=$10.000000
+  => 2 ok, 0 failed
+### exit 0

@@ -1,0 +1,13 @@
+### 2026-12-09T22:28:06Z xa upgrade 3s8LJX9UwqieTqvL2A74yBdKkR7Z1ZgePjebBXPNMN9p /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/oracle_adapter.so rollback1
+[upgrade 3s8LJX9UwqieTqvL2A74yBdKkR7Z1ZgePjebBXPNMN9p /home/ubuntu/build-tree/2bb0aa2/percolator-lean/build/oracle_adapter.so rollback1] 2026-12-09T22:28:07.947Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  oracle_adapter E8eJDXQ4YSU4EYbLb4yML2ZTZdj12WoSye3ajZP6B76y runs efb6525 (new) 61f1be99; code space 23848 B, last deploy slot 531332383, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  snapshot rollback1-before @slot 531333200 under efb6525 (new) 61f1be99: 2 adapter-owned accounts (3LLGgjXA… 312 B sha256 06db21ffe87b, 6DSy9GDz… 312 B sha256 edc881989cf0) -> snap-adapter-rollback1-before.json
+  $ solana program upgrade 3s8LJX9UwqieTqvL2A74yBdKkR7Z1ZgePjebBXPNMN9p E8eJDXQ4YSU4EYbLb4yML2ZTZdj12WoSye3ajZP6B76y --upgrade-authority ~/.config/solana/id.json -u https://devnet.helius-rpc.com/?api-key=*** -k ~/.config/solana/id.json --commitment confirmed
+    Program Id: E8eJDXQ4YSU4EYbLb4yML2ZTZdj12WoSye3ajZP6B76y
+    Signature: 3G3SrrcfDygnQBDiM8qTzBtVZSkZoHTKGuBykLySTNqkztnM1yQZ52zhyj5vcY3WQMNVgLnXQN9BvYeZDdth7FMy
+    (exit 0, 1478 ms)
+  OK   oracle_adapter E8eJDXQ4YSU4EYbLb4yML2ZTZdj12WoSye3ajZP6B76y upgraded IN PLACE at slot 531333206 (keepers running): on-chain sha256 7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf == 2bb0aa2/percolator-lean/build/oracle_adapter.so (22240 B), the rest of the 22240 B code space is zero, upgrade authority unchanged
+  snapshot rollback1-after @slot 531333207 under 2e5f160 (live) 7efbdbb4: 2 adapter-owned accounts (3LLGgjXA… 312 B sha256 06db21ffe87b, 6DSy9GDz… 312 B sha256 edc881989cf0) -> snap-adapter-rollback1-after.json
+  OK   adapter cfgs BYTE-IDENTICAL (data, lamports, owner): rollback1-before (slot 531333200, efb6525 (new) 61f1be99) vs rollback1-after (slot 531333207, 2e5f160 (live) 7efbdbb4): 2 adapter-owned accounts, 0 differ
+  => 2 ok, 0 failed
+### exit 0

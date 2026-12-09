@@ -1,0 +1,37 @@
+[matrix core=27bc839,matcher+vault=live] slot 531336537; DEPLOYED percolator_vault GqmsfCMgzGHzZWA9BG9ATdpz1CBwvR5Jpa9Vcoovvmrr = 2bb0aa2 (live), sha256 2aa0f108032003e0…; oracle_amm_matcher Gnm5LBMkbKbcWqAQoRzHWUNsg8b6pnqFxMSGKG1Vd6JM = 2bb0aa2 (live), sha256 f162e6926b2292fb…
+  before: vault        264 B 2deb2698c6a80534
+  before: our receipt  88 B e65aaedfe0669234
+  before: receipt P    88 B 3b39950aaccae0f6
+  before: ctx          1712 B 020ee87718f2e93c
+  vault: totalShares 113967527, lockup 150; our receipt 109972167 shares (unlock slot 531336174); P 3994360 shares (unlock slot 531336320); now 531336548
+ -- PercolatorVault ops
+  PASS DepositVault $1 on the existing 88 B receipt P (9 B data)        OK (9818 CU)
+  PASS DepositVault $1 on P with 17 B data [.., minSharesOut = 2^63]    OK (9820 CU)
+  PASS DepositVault $1 on a FRESH 88 B receipt                          OK (10036 CU)
+  FAIL DepositVault $1 on a FRESH 152 B receipt                         {"InstructionError":[6,"InvalidAccountData"]}  | GqmsfCMgzGHzZWA9BG9ATdpz1CBwvR5Jpa9Vcoovvmrr failed: invalid account data for instruction
+  PASS WithdrawVault partial (998590 of 3994360 shares) of P            OK (11657 CU)
+  PASS WithdrawVault FULL (3994360 shares) of P                         OK (11746 CU)
+  FAIL RequestWithdrawVault (op 5, new in f09ce3f) all of P             ix#5 123 invalidInstruction  | GqmsfCMgzGHzZWA9BG9ATdpz1CBwvR5Jpa9Vcoovvmrr failed: custom program error: 0x7b
+  FAIL CancelWithdrawVault (op 6, new in f09ce3f) on P                  ix#1 123 invalidInstruction  | GqmsfCMgzGHzZWA9BG9ATdpz1CBwvR5Jpa9Vcoovvmrr failed: custom program error: 0x7b
+  PASS WithdrawVault of our receipt: 99 % of vaultMaxBurn (~$103.540810) [never sent] OK (11657 CU)
+  FAIL WithdrawVault of ALL our shares, inventory open (to be refused: 107/108) [never sent] ix#5 108 insufficientFunds  | GqmsfCMgzGHzZWA9BG9ATdpz1CBwvR5Jpa9Vcoovvmrr failed: custom program error: 0x6c
+  PASS DepositVault $1 on our receipt [never sent: it would re-lock it] OK (9820 CU)
+ -- OracleAmmMatcher (ctx 2d3qei9gtzyJVy4UubXA3fY8JqHHK5NAFKZSDUeUPWcN, 1712 B)
+  LP legs [short 1890 BTC, long 62975 ETH], cross legs [long 1890 BTC, short 62975 ETH]
+  PASS cross closes 297 of its long 1890 BTC against the ctx (reduce-only) [never sent] OK (13199 CU)
+  PASS cross closes 9896 of its short 62975 ETH against the ctx (reduce-only) [never sent] OK (12666 CU)
+  PASS probe OPENS long 20 BTC against the ctx (the AMM's inventory grows) OK (12163 CU)
+      sent fill.open: 3HcmnT8Y3hmko2XbT7VfGeDSNpzLJFTadqKWk7uvoWGJ7geRsSP9vP3nBqdJXU9tEdrrpK5roc8sMsVCjwRR31Mp
+      -> probe legs [long 20] (3HcmnT8Y3hmko2XbT7VfGeDSNpzLJFTadqKWk7uvoWGJ7geRsSP9vP3nBqdJXU9tEdrrpK5roc8sMsVCjwRR31Mp)
+  PASS probe UNLOADS its long 20 BTC to the ctx (the liquidator's unload, reduce-only) OK (10154 CU)
+      sent fill.unload: 4wRd1XfCWLunAsbTGqhzAqbXqcCjJG3gVWLZnPQ3C9LfUBx1LjcG8ppfeigZeLm1mLNoBriBPZNZHyP6DWAVRo67
+      -> probe legs [flat] (4wRd1XfCWLunAsbTGqhzAqbXqcCjJG3gVWLZnPQ3C9LfUBx1LjcG8ppfeigZeLm1mLNoBriBPZNZHyP6DWAVRo67)
+  PASS raw OracleAmmQuote (op 2), an opening BTC buy, called directly   OK (2229 CU)
+  FAIL RequestAmmExit (op 3, new), the vault PDA FLAGGED as signer (simulation only: a PDA cannot sign) ix#1 123 invalidInstruction  | Gnm5LBMkbKbcWqAQoRzHWUNsg8b6pnqFxMSGKG1Vd6JM failed: custom program error: 0x7b
+  FAIL RequestAmmExit (op 3, new) without the LP owner's signature      ix#1 123 invalidInstruction  | Gnm5LBMkbKbcWqAQoRzHWUNsg8b6pnqFxMSGKG1Vd6JM failed: custom program error: 0x7b
+  FAIL CancelAmmExit (op 4, new), the vault PDA flagged as signer       ix#1 123 invalidInstruction  | Gnm5LBMkbKbcWqAQoRzHWUNsg8b6pnqFxMSGKG1Vd6JM failed: custom program error: 0x7b
+  after:  vault        264 B 2deb2698c6a80534  (unchanged)
+  after:  our receipt  88 B e65aaedfe0669234  (unchanged)
+  after:  receipt P    88 B 3b39950aaccae0f6  (unchanged)
+  after:  ctx          1712 B 3f92de5d732f400b  CHANGED
+conservation: @slot 531336580 V=$224.000000 SPL=$224.000000 C=$143.900523 I=$40.000000 R=$0.022685 Rew=$0.076792 B=$40.000000

@@ -1,0 +1,17 @@
+[front] percolator 4CwspWWV8cLYMp48k65fGCg4ZrbeAePJGMHrpQ7dnKPb runs 27bc839, sha256 1bf384fd0f1d045b…; slot 531336584
+  before: BTC status 0 mark $50275.848115 I $20.000000 F $0.000000 R $0.000004 B $20.000000 oi 1890/1890 lastOracleSlot 531336548 | ETH status 0 mark $1508.262837 I $20.000000 F $0.000000 R $0.022681 B $20.000000 oi 62975/62975 lastOracleSlot 531336583
+  RefreshLeg x2 of the cross portfolio: 4mFcVPLAjoawfUm45EzEv8F6Tvu7LCAeJCZF1Uckuw3WFNzwg32SL8idyNYX9hwatwVJZtDXiUNvZg32i85gTjgA
+  after:  BTC status 0 mark $50275.848115 I $20.000000 F $0.000000 R $0.000004 B $20.000000 oi 1890/1890 lastOracleSlot 531336548 | ETH status 0 mark $1508.262837 I $19.979103 F $0.020897 R $0.000000 B $20.000000 oi 62975/62975 lastOracleSlot 531336583
+  cross 6NGkc6uv…: capital $5.076181 lockedMm $4.750106 legs [m1 long 1890 posPnl $0.000000, m2 short 62975 posPnl $0.000000]
+  +20 s:  BTC status 0 mark $50266.530466 I $20.000000 F $0.000000 R $0.000004 B $20.000000 oi 1890/1890 lastOracleSlot 531336635 | ETH status 0 mark $1508.262837 I $20.000000 F $0.000000 R $0.000003 B $20.000000 oi 62975/62975 lastOracleSlot 531336583
+conservation: @slot 531336669 V=$224.000000 SPL=$224.000000 C=$143.923201 I=$40.000000 R=$0.000007 Rew=$0.076792 B=$40.000000
+[moves] percolator 4CwspWWV8cLYMp48k65fGCg4ZrbeAePJGMHrpQ7dnKPb runs 27bc839, sha256 1bf384fd0f1d045b…; slot 531336677
+  DepositCollateral $1 into the cross portfolio: 52VXefNiqbQz2YtmrtFx5nL4YVTWjqTqV1ozzi4mkTqvyPtdBAKsvdBkX9745u59WrJWf2vVZ8QfJJRW52biiAFS
+  cross 6NGkc6uv…: capital $6.076181 lockedMm $4.750106 legs [m1 long 1890 posPnl $0.000000, m2 short 62975 posPnl $0.000000]
+conservation: @slot 531336682 V=$225.000000 SPL=$225.000000 C=$144.923201 I=$40.000000 R=$0.000007 Rew=$0.076792 B=$40.000000
+[state] percolator 4CwspWWV8cLYMp48k65fGCg4ZrbeAePJGMHrpQ7dnKPb runs 27bc839, sha256 1bf384fd0f1d045b…; slot 531336685
+  BTC status 0 mark $50266.530466 I $20.000000 F $0.000000 R $0.000004 B $20.000000 oi 1890/1890 lastOracleSlot 531336635 | ETH status 0 mark $1508.262837 I $20.000000 F $0.000000 R $0.000003 B $20.000000 oi 62975/62975 lastOracleSlot 531336583
+  cross 6NGkc6uv…: capital $6.076181 lockedMm $4.750106 legs [m1 long 1890 posPnl $0.000000, m2 short 62975 posPnl $0.000000]
+  LP HEWmCrFk…: capital $109.350393 lockedMm $4.750106 legs [m1 short 1890 posPnl $0.000000, m2 long 62975 posPnl $0.000000]
+  takeover B7Su3WSB…: capital $19.996415 lockedMm $0.000000 legs [flat]
+conservation: @slot 531336687 V=$225.000000 SPL=$225.000000 C=$144.923201 I=$40.000000 R=$0.000007 Rew=$0.076792 B=$40.000000

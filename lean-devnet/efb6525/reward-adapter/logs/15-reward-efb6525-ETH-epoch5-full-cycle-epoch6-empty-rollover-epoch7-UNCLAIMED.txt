@@ -1,0 +1,64 @@
+### 2026-12-09T22:26:21Z xr open ETH healthy
+[open ETH healthy] 2026-12-09T22:26:22.700Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs efb6525 (new2) c6350f52; code space 27112 B, last deploy slot 531332668, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   ETH StartEpoch #5 under efb6525 (new2) c6350f52: pot $6.620768 = rollover $0.500000 + pulled $6.120768 (read before: $6.620768), virtBids 3310384 == ceil(Q * 500000 / 1e6) (client), slots 531332764..531332796 [4pBW4oYkwuNmeguzx6FPC85QirtjskoMcBa5wPsQVJbqRxBNXSkFxDC6rwdX7DCddivnq82FaKFVDU9qLQS3SLLi]
+  OK   ETH: cfg.activeQuote $6.620768, rollover $0.000000 (0: the pot is under the cap), activeEpochAcc = the new epoch; market.rewardAccrued pulled by core op 21 (now 0)
+  OK   ETH SubmitBid in the same transaction under efb6525 (new2) c6350f52: 3310384 wSOL atoms, totalBids 3310384, receipt 55Dk3moWd25YwvUJZfTixXqt6Euh1Lqfq2KBGhampc3S
+  OK   BTC after StartEpoch #5: quote vault $1.512422 == active $0.000000 + rollover $1.512420 + pendingClaims $0.000002; escrow 0 == open bids 0; dead sink 37910411 == totalTargetBurned 37910411; rate 2679685, epoch #7 closed, market rewardAccrued $0.000000
+  OK   ETH after StartEpoch #5: quote vault $6.620768 == active $6.620768 + rollover $0.000000 + pendingClaims $0.000000; escrow 3310384 == open bids 3310384; dead sink 5500000 == totalTargetBurned 5500000; rate 500000, epoch #5 OPEN until slot 531332796, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T22:26:24Z xr settle ETH
+[settle ETH] 2026-12-09T22:26:25.574Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  OK   ETH burn path (burnMode 1, wSOL) under efb6525 (new2) c6350f52: escrow 3310384 -> 0, dead sink +3310384 wSOL atoms == totalBids 3310384; cfg.totalTargetBurned 5500000 -> 8810384
+  OK   ETH SettleEpoch #5 under efb6525 (new2) c6350f52 (started under efb6525 (new2) c6350f52; bids under efb6525 (new2) c6350f52): quotePaid $3.310384 == floor(Q*B/(B+Bvirt)) (client) of the $6.620768 pot, rollover $0.000000 -> $3.310384, pendingClaims $0.000000 -> $3.310384 [RTpuTTVVaAmARi7VHwg8n4ChNFpCVDtAjebTBF4ySG6ujTUnfVKzJe7AQQhZUvaVdc9UswzP6CwMTJqQ55JayTC]
+  OK   ETH: reserve rate 500000 -> 500000 (client's rewardNextReserveRate: 500000)
+  OK   BTC after SettleEpoch #5: quote vault $1.512422 == active $0.000000 + rollover $1.512420 + pendingClaims $0.000002; escrow 0 == open bids 0; dead sink 37910411 == totalTargetBurned 37910411; rate 2679685, epoch #7 closed, market rewardAccrued $0.000000
+  OK   ETH after SettleEpoch #5: quote vault $6.620768 == active $0.000000 + rollover $3.310384 + pendingClaims $3.310384; escrow 0 == open bids 0; dead sink 8810384 == totalTargetBurned 8810384; rate 500000, epoch #5 closed, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T22:26:38Z xr claim ETH 5
+[claim ETH 5] 2026-12-09T22:26:38.904Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  OK   ETH ClaimQuote under efb6525 (new2) c6350f52 for epoch #5 (started under efb6525 (new2) c6350f52, settled under efb6525 (new2) c6350f52; receipt 55Dk3moW… bid under efb6525 (new2) c6350f52): paid $3.310384 == floor(Q*b/(B+Bvirt)) (client $3.310384), pendingClaims $3.310384 -> $0.000000, epoch.claimedQuote $3.310384 of quotePaid $3.310384, receipt closed (rent 638600 lamports back) [3hApsFoq4CZDKGGUXYPPAoEVmaoPTVZWGyNySbthoJtSPbwMd4rK22rkkPu4kkr4vjQohMFBESR2AyymfQ1JAHaG]
+  OK   BTC after ClaimQuote #5: quote vault $1.512422 == active $0.000000 + rollover $1.512420 + pendingClaims $0.000002; escrow 0 == open bids 0; dead sink 37910411 == totalTargetBurned 37910411; rate 2679685, epoch #7 closed, market rewardAccrued $0.000000
+  OK   ETH after ClaimQuote #5: quote vault $3.310384 == active $0.000000 + rollover $3.310384 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 8810384 == totalTargetBurned 8810384; rate 500000, epoch #5 closed, market rewardAccrued $0.000000
+  => 3 ok, 0 failed
+### exit 0
+### 2026-12-09T22:26:40Z xr open ETH none
+[open ETH none] 2026-12-09T22:26:41.416Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs efb6525 (new2) c6350f52; code space 27112 B, last deploy slot 531332668, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   ETH StartEpoch #6 under efb6525 (new2) c6350f52: pot $3.310384 = rollover $3.310384 + pulled $0.000000 (read before: $3.310384), virtBids 1655192 == ceil(Q * 500000 / 1e6) (client), slots 531332844..531332876 [2hXnWVhQcQgButxyDjKXf4tRogPmzNZQiVNFesiTuNVStXkej17NUEq4yWSjjmWShNdBxCrAx1AJg1Kdmf9V5VUS]
+  OK   ETH: cfg.activeQuote $3.310384, rollover $0.000000 (0: the pot is under the cap), activeEpochAcc = the new epoch; market.rewardAccrued pulled by core op 21 (now 0)
+  OK   ETH: no bid (this epoch is meant to roll its whole pot over)
+  OK   BTC after StartEpoch #6: quote vault $1.512422 == active $0.000000 + rollover $1.512420 + pendingClaims $0.000002; escrow 0 == open bids 0; dead sink 37910411 == totalTargetBurned 37910411; rate 2679685, epoch #7 closed, market rewardAccrued $0.000000
+  OK   ETH after StartEpoch #6: quote vault $3.310384 == active $3.310384 + rollover $0.000000 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 8810384 == totalTargetBurned 8810384; rate 500000, epoch #6 OPEN until slot 531332876, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T22:26:43Z xr settle ETH
+[settle ETH] 2026-12-09T22:26:44.181Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  OK   ETH burn path (burnMode 1, wSOL) under efb6525 (new2) c6350f52: escrow 0 -> 0, dead sink +0 wSOL atoms == totalBids 0; cfg.totalTargetBurned 8810384 -> 8810384
+  OK   ETH SettleEpoch #6 under efb6525 (new2) c6350f52 (started under efb6525 (new2) c6350f52; bids under none): quotePaid $0.000000 == floor(Q*B/(B+Bvirt)) (client) of the $3.310384 pot, rollover $0.000000 -> $3.310384 (EMPTY epoch: the whole pot rolled over), pendingClaims $0.000000 -> $0.000000 [5qaMtGJ6X8wwxeAyHMwt7tMZtD3NKRZJpFEeXvhJGzcYeczsf4BLaQg22rW65Nuj7wPrzNPgGRweE57cbLwaQ6Yh]
+  OK   ETH: reserve rate 500000 -> 250000 (client's rewardNextReserveRate: 250000)
+  OK   BTC after SettleEpoch #6: quote vault $1.512422 == active $0.000000 + rollover $1.512420 + pendingClaims $0.000002; escrow 0 == open bids 0; dead sink 37910411 == totalTargetBurned 37910411; rate 2679685, epoch #7 closed, market rewardAccrued $0.000000
+  OK   ETH after SettleEpoch #6: quote vault $3.310384 == active $0.000000 + rollover $3.310384 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 8810384 == totalTargetBurned 8810384; rate 250000, epoch #6 closed, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T22:26:56Z xr open ETH healthy
+[open ETH healthy] 2026-12-09T22:26:57.731Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs efb6525 (new2) c6350f52; code space 27112 B, last deploy slot 531332668, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   ETH StartEpoch #7 under efb6525 (new2) c6350f52: pot $3.310384 = rollover $3.310384 + pulled $0.000000 (read before: $3.310384), virtBids 827596 == ceil(Q * 250000 / 1e6) (client), slots 531332913..531332945 [37yNd4WCVD3DQqPCsiRNdNDMe8MecMLJjMKmEjVrP9AF8sCixaUQPtJkXNWjTrWfXj6dpqdmc64su6Em85oWEmMy]
+  OK   ETH: cfg.activeQuote $3.310384, rollover $0.000000 (0: the pot is under the cap), activeEpochAcc = the new epoch; market.rewardAccrued pulled by core op 21 (now 0)
+  OK   ETH SubmitBid in the same transaction under efb6525 (new2) c6350f52: 827596 wSOL atoms, totalBids 827596, receipt FnhRbbnRn5sUXJS1hjz9h2zVvgR524sFEYa11fRk9AaQ
+  OK   BTC after StartEpoch #7: quote vault $1.512422 == active $0.000000 + rollover $1.512420 + pendingClaims $0.000002; escrow 0 == open bids 0; dead sink 37910411 == totalTargetBurned 37910411; rate 2679685, epoch #7 closed, market rewardAccrued $0.000000
+  OK   ETH after StartEpoch #7: quote vault $3.310384 == active $3.310384 + rollover $0.000000 + pendingClaims $0.000000; escrow 827596 == open bids 827596; dead sink 8810384 == totalTargetBurned 8810384; rate 250000, epoch #7 OPEN until slot 531332945, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0
+### 2026-12-09T22:26:59Z xr settle ETH
+[settle ETH] 2026-12-09T22:27:00.703Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  OK   ETH burn path (burnMode 1, wSOL) under efb6525 (new2) c6350f52: escrow 827596 -> 0, dead sink +827596 wSOL atoms == totalBids 827596; cfg.totalTargetBurned 8810384 -> 9637980
+  OK   ETH SettleEpoch #7 under efb6525 (new2) c6350f52 (started under efb6525 (new2) c6350f52; bids under efb6525 (new2) c6350f52): quotePaid $1.655192 == floor(Q*B/(B+Bvirt)) (client) of the $3.310384 pot, rollover $0.000000 -> $1.655192, pendingClaims $0.000000 -> $1.655192 [4pCXRmC5XqJeRFMxM6koztX6ntBGigN589nAEJVZHCSKwSxiqidwSVFQNZibrysgqjVSa6PAQxFNZw7yKxUxDmuV]
+  OK   ETH: reserve rate 250000 -> 250000 (client's rewardNextReserveRate: 250000)
+  OK   BTC after SettleEpoch #7: quote vault $1.512422 == active $0.000000 + rollover $1.512420 + pendingClaims $0.000002; escrow 0 == open bids 0; dead sink 37910411 == totalTargetBurned 37910411; rate 2679685, epoch #7 closed, market rewardAccrued $0.000000
+  OK   ETH after SettleEpoch #7: quote vault $3.310384 == active $0.000000 + rollover $1.655192 + pendingClaims $1.655192; escrow 0 == open bids 0; dead sink 9637980 == totalTargetBurned 9637980; rate 250000, epoch #7 closed, market rewardAccrued $0.000000
+  => 5 ok, 0 failed
+### exit 0

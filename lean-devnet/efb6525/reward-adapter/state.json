@@ -1,0 +1,683 @@
+{
+ "BTC": {
+  "epochs": [
+   {
+    "epoch": "rd6VvT3ohpNeBGBgFGpwXFAgTpRJKsboHiiaYEWGF2S",
+    "epochId": "1",
+    "startedUnder": "cac0572 (live) 2adc3842",
+    "startSig": "7ZFp7XGnTv8D4TUJ7hGbgciZthAm93MuLykQ7kacgSipSb2pF3cCJCCZuqzEYDgME1mPZ9NDti1iGB4CV4RZHT3",
+    "quotePot": "5999952",
+    "virtBids": "5999952",
+    "rateAtStart": "1000000",
+    "startSlot": "531317453",
+    "endSlot": "531317485",
+    "receipts": [],
+    "settledUnder": "cac0572 (live) 2adc3842",
+    "settleSig": "2vFmvtcf176yMdekT8m81cHFYTwh6HGvyg97GeyeJ1XnpD9kW79VTqU3EqPDJDiV5qZCSMMQoCPfjbXyEc9Mk4nw",
+    "quotePaid": "0",
+    "totalBids": "0",
+    "rateAfter": "500000"
+   },
+   {
+    "epoch": "DHXxXDwBUSCvNgomz4cvupYE4S2ErdgVvD1mUr5Moxtm",
+    "epochId": "2",
+    "startedUnder": "cac0572 (live) 2adc3842",
+    "startSig": "2i9v5pg5UJutdUs7pxwGfdjicRD4YVFchuedW63nezuj4Nkw5SXbD94uMFV63RPDYk6MPBvA9TJYDExFFUYipsgc",
+    "quotePot": "5999952",
+    "virtBids": "2999976",
+    "rateAtStart": "500000",
+    "startSlot": "531317524",
+    "endSlot": "531317556",
+    "receipts": [
+     {
+      "receipt": "H3tKUHcZ97kSxb5V5q4aJnEJauDM7q8r3eEi6ShfUuCu",
+      "amount": "2999976",
+      "bids": [
+       {
+        "under": "cac0572 (live) 2adc3842",
+        "sig": "2i9v5pg5UJutdUs7pxwGfdjicRD4YVFchuedW63nezuj4Nkw5SXbD94uMFV63RPDYk6MPBvA9TJYDExFFUYipsgc",
+        "amount": "2999976"
+       }
+      ],
+      "claimSig": "64nGFTxDCqdixJP9gV4EBh6sangmSZBGhL8kd1Gh9MW3p9YKqBZQdzRuSKny4xb1zNXjhHRjcfTFqTnu4Y8Xp7du",
+      "claimedUnder": "96d7760 (new) a97a8d67",
+      "paid": "2999976"
+     }
+    ],
+    "settledUnder": "cac0572 (live) 2adc3842",
+    "settleSig": "3PRBnZupq9nHv9EWsXapR3sP5SRYNvNnRdwwVWyPtoh96BafouNDDTXYfW7aVHmsmWXoPujxymLRXR7273Tpu5Ce",
+    "quotePaid": "2999976",
+    "totalBids": "2999976",
+    "rateAfter": "500000"
+   },
+   {
+    "epoch": "98haiqVyn5MYTezW839wYYiZh9Wm2qpKbJUtWw7JEYJ1",
+    "epochId": "3",
+    "startedUnder": "cac0572 (live) 2adc3842",
+    "startSig": "dDByFQDcbCwATuZgZkAuZRtUhoNrWXehpWPeHgBuAyhPP6cukKBSusSqSjrn95ga2Uicb2ZCPFTsANmaU5R7MmH",
+    "quotePot": "2999976",
+    "virtBids": "1499988",
+    "rateAtStart": "500000",
+    "startSlot": "531317740",
+    "endSlot": "531317772",
+    "receipts": [
+     {
+      "receipt": "6MTjL7BQV7ytTB9nK4eputgjA4Jx3bC6trsXpkFeQ6dK",
+      "amount": "2249982",
+      "bids": [
+       {
+        "under": "cac0572 (live) 2adc3842",
+        "sig": "dDByFQDcbCwATuZgZkAuZRtUhoNrWXehpWPeHgBuAyhPP6cukKBSusSqSjrn95ga2Uicb2ZCPFTsANmaU5R7MmH",
+        "amount": "1499988"
+       },
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "3MjHuSLVGBpAdZ6HLLJooFyPYZBVj78nDpPAvSdoN6VYngvdZEjfnBNJk1mXTtPzAk4xkUfapPYqZzVkZ97YYnYZ",
+        "amount": "749994"
+       }
+      ],
+      "claimSig": "TLopGcvs9YNzSeHXpXCedQZuAeLDTsVhNnyJqN6FaLqDv3f5GRdMWUjbWzH87drvbiM2Q73b1TCjhX2ihzgFq3L",
+      "claimedUnder": "96d7760 (new) a97a8d67",
+      "paid": "1636350"
+     },
+     {
+      "receipt": "J9Q6v63p4mtSNuHdF9NA9nezxU6nyEDAEe1HHNGj4JaJ",
+      "amount": "374997",
+      "bids": [
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "5jWj66BB1sidnYvEQjNo6P4iNf1Et6Gt6ut2zzmjU5fPZcVhUE9Lse6pGyMzevZy5oX8WXVwTTEkRethMyxXUGVQ",
+        "amount": "374997"
+       }
+      ],
+      "claimSig": "39v4Lqg3DKetfpijRQyfPJefQ8YYzgi6iag4pWa5BjVVP8hBA9j3DZ1JEumh3M1te5eYDzty7KUs7BVfjdp1aqfd",
+      "claimedUnder": "96d7760 (new) a97a8d67",
+      "paid": "272725"
+     }
+    ],
+    "switch": {
+     "label": "upgrade",
+     "buffer": "9j68zthbEB1t9DxiHRk866VM4jH8cToTPWJCFk4R1j7p",
+     "deploySlot": "531317747",
+     "to": "96d7760 (new) a97a8d67"
+    },
+    "settledUnder": "96d7760 (new) a97a8d67",
+    "settleSig": "2u7NoFUQbBTLVenj2DMUUoWgx8pJekmJ3PEtTpYagWtmaMMmWWzfur4Z7ZVtFAcuCZk3L2P4aa8HxtZACbZ1SNPm",
+    "quotePaid": "1909075",
+    "totalBids": "2624979",
+    "rateAfter": "875000"
+   },
+   {
+    "epoch": "HEqZGaPLEQpA4vJyvmzrZ4nrptg9qnjFDvAZ75dfVvLq",
+    "epochId": "4",
+    "startedUnder": "96d7760 (new) a97a8d67",
+    "startSig": "3UXuVjWP6NTKgZAYzKs1wLaDPayXKZjEqXrTkhM6ux2tXdTiN6se9b9Z8fZvqX6czzYyENegqcbqqsA51T21rNi6",
+    "quotePot": "1090901",
+    "virtBids": "954539",
+    "rateAtStart": "875000",
+    "startSlot": "531318255",
+    "endSlot": "531318287",
+    "receipts": [
+     {
+      "receipt": "CWu5ERgWnZoWTWLuPVtRY7ZY5MDYJnnEsGtokAHRgajB",
+      "amount": "1431808",
+      "bids": [
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "3UXuVjWP6NTKgZAYzKs1wLaDPayXKZjEqXrTkhM6ux2tXdTiN6se9b9Z8fZvqX6czzYyENegqcbqqsA51T21rNi6",
+        "amount": "954539"
+       },
+       {
+        "under": "cac0572 (live) 2adc3842",
+        "sig": "2iGvKYh9T2FcgYBJGu619LQvQQmbJC3dnu9LAw89nkCVruqp4by7Vm4mjAiPAp4Qi4Uw7MpFgL7qTcbySKuyJM3a",
+        "amount": "477269"
+       }
+      ],
+      "claimSig": "3kMhxDXbrstyUQvaNZyZpfFsZ7bkVbnJtCcQC4Y82gBLJbpRP21Zw1DGgo9vPBm9Y4aU1Mt7BkBaD8z4VbiJRPXn",
+      "claimedUnder": "cac0572 (live) 2adc3842",
+      "paid": "595036"
+     },
+     {
+      "receipt": "5rW88K9NFwZNazVP42LkQpeWJJws7zc6g4Ty2q9X46EY",
+      "amount": "238634",
+      "bids": [
+       {
+        "under": "cac0572 (live) 2adc3842",
+        "sig": "4tQzsj2umPk2PDKRcVUzfLuGa3MUxDdLqah9KCsfbb1fbm2ZDebtN8GYykCqewV5Dnx6C86pUWK2i33u2zJqAhf2",
+        "amount": "238634"
+       }
+      ],
+      "claimSig": "2tdW1L6Bb6k2Z91sVB5EvywPy1dzjGPK8Cd8qyfDVZTeEmjzS7Z7ye15ac74jAB3fxE6WqPry5Fz5wD2yjU8BXww",
+      "claimedUnder": "cac0572 (live) 2adc3842",
+      "paid": "99172"
+     }
+    ],
+    "switch": {
+     "label": "rollback",
+     "buffer": "4zm3mp9rA8JKx7MjdYqsVYz8FVfGykh4eshnqRodhpwi",
+     "deploySlot": "531318265",
+     "to": "cac0572 (live) 2adc3842"
+    },
+    "settledUnder": "cac0572 (live) 2adc3842",
+    "settleSig": "4snufZQ6dGdtGnkatx5jPZM5tV7mzSAAzU4iNYGDKK6PsXCqiTtQvgztX5znLg8NcMQWwY6U1nES9Any3D7oZf5d",
+    "quotePaid": "694209",
+    "totalBids": "1670442",
+    "rateAfter": "1531249"
+   },
+   {
+    "epoch": "tATstW9ffu4EPB2gzsvJ6vn3BGvUck6aK69mguicvJC",
+    "epochId": "5",
+    "startedUnder": "96d7760 (new) a97a8d67",
+    "startSig": "5txyjPLxN5UQtgsH4YxFVPC31zCgdS5GkQuWjJkjfjER5FbKRwzhokWNFHhDQRQ36YERrYMkYU7cv8HCEJDu4RMp",
+    "quotePot": "4396668",
+    "virtBids": "6732394",
+    "rateAtStart": "1531249",
+    "startSlot": "531318475",
+    "endSlot": "531318507",
+    "receipts": [
+     {
+      "receipt": "9F5RHKRCfUtexVzUo6tUigoAxvgcMNgH4NrNYK9t1q19",
+      "amount": "6732394",
+      "bids": [
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "5txyjPLxN5UQtgsH4YxFVPC31zCgdS5GkQuWjJkjfjER5FbKRwzhokWNFHhDQRQ36YERrYMkYU7cv8HCEJDu4RMp",
+        "amount": "6732394"
+       }
+      ],
+      "claimSig": "p3srNpsgLfVwkr2wEyMeMiCH4N2XzNTqsLmYEwVPp9cKNT1bEwDPwLhY4rkq56PkshGRPdKqfq6fuSf1yhtH4ub",
+      "claimedUnder": "96d7760 (new) a97a8d67",
+      "paid": "2198334"
+     }
+    ],
+    "settledUnder": "96d7760 (new) a97a8d67",
+    "settleSig": "5HNUQkoBHgGY2ZDwXUVBoWNg717ZFrqLBfYXD9ck43CCD8YAUf3ecxq66i3DNiEQkZnbLwEDMu22TqHtURE1XVWp",
+    "quotePaid": "2198334",
+    "totalBids": "6732394",
+    "rateAfter": "1531249"
+   },
+   {
+    "epoch": "Fgdx62ARw4TJkWpWazTADfctXXa5qtzn9nmp1WSKLQLP",
+    "epochId": "6",
+    "startedUnder": "96d7760 (new) a97a8d67",
+    "startSig": "yfy6fNdpbNQLgEh7GFskKcvMP9QbiZdkzmgkoRQxjy6QwwJYzJn4MxhKaYhbAQeEdNmW7mkg9RhqMSuBBk8sGQL",
+    "quotePot": "8318306",
+    "virtBids": "12737398",
+    "rateAtStart": "1531249",
+    "startSlot": "531332562",
+    "endSlot": "531332594",
+    "receipts": [
+     {
+      "receipt": "C6u9DqtbUfvpmVhcWXdS18SDszSfi7vqruXpeztU2j8E",
+      "amount": "12737398",
+      "bids": [
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "yfy6fNdpbNQLgEh7GFskKcvMP9QbiZdkzmgkoRQxjy6QwwJYzJn4MxhKaYhbAQeEdNmW7mkg9RhqMSuBBk8sGQL",
+        "amount": "12737398"
+       }
+      ],
+      "claimSig": "3hUgxpLp9T412LkJfqXgLWDTejG86xAr41xdHQfygNzmrLijYbFzwxsFSwsuzemM1bnYsE9BktH6zKJeUSmheo5U",
+      "claimedUnder": "efb6525 (new2) c6350f52",
+      "paid": "4159153"
+     }
+    ],
+    "settledUnder": "96d7760 (new) a97a8d67",
+    "settleSig": "UkUFQmP3KFC5vpDhYDcH2F71JkXibNN3LLRHGzNwMN7xnGEabVXwYuZuJoQVwEYTZK6AfDYwdT2Bg2muK1n1p62",
+    "quotePaid": "4159153",
+    "totalBids": "12737398",
+    "rateAfter": "1531249"
+   },
+   {
+    "epoch": "GChf7RhPDNNbx1PmUYqriP7vgr5EBZ1Pnb5P4gD624Zr",
+    "epochId": "7",
+    "startedUnder": "96d7760 (new) a97a8d67",
+    "startSig": "2c6gjaicrvJsFkmRJzWeFCMo3s3syVjvGmvUzmYzCy4mKRKibcUVM6HXssdkVBwfPYjZRBadcdmsbAojd1j3Luwh",
+    "quotePot": "4159153",
+    "virtBids": "6368699",
+    "rateAtStart": "1531249",
+    "startSlot": "531332660",
+    "endSlot": "531332692",
+    "receipts": [
+     {
+      "receipt": "4V3qPyNSjkwDhAGb1g9yAJTTZ5RErT5pcZBqAgAJB216",
+      "amount": "9553048",
+      "bids": [
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "2c6gjaicrvJsFkmRJzWeFCMo3s3syVjvGmvUzmYzCy4mKRKibcUVM6HXssdkVBwfPYjZRBadcdmsbAojd1j3Luwh",
+        "amount": "6368699"
+       },
+       {
+        "under": "efb6525 (new2) c6350f52",
+        "sig": "PDjaPJyka6ASABYE8DpiBzjBpSNqSgfJ6f7cfhBg1m2SDcpjLpgMbin3Xd5RX33kg5oHpJrByA8QWhFLbRjrZdU",
+        "amount": "3184349"
+       }
+      ],
+      "claimSig": "5eHPgzZAKzDBShcwyrU8dp8o6nZrZVpFzy6RNLsJVF7dRdDyLyU9A1xTSDYxJ2xEZhddcQPf2N8bpziMqhUutDQG",
+      "claimedUnder": "efb6525 (new2) c6350f52",
+      "paid": "2268628"
+     },
+     {
+      "receipt": "CD3BqLnLAFj4ZcDRqTrwahhZTV3PFj37fm5PnctWESM2",
+      "amount": "1592174",
+      "bids": [
+       {
+        "under": "efb6525 (new2) c6350f52",
+        "sig": "Uifp78yfTb48sokCTWNwky2wHKSE42m1EbYh1NVJA6qWvVGYyVzPGNNc3X4qJxRvUue5igin7VYgMPp1xMVJYqi",
+        "amount": "1592174"
+       }
+      ],
+      "claimSig": "4AarVakg3rTd92aimrzNoJZRv48DWuEjej3SHKUwTb18VMmSGv2AvFtn1PExS1kXSpKqX9e7UYF18QbieaF72YMa",
+      "claimedUnder": "efb6525 (new2) c6350f52",
+      "paid": "378104"
+     }
+    ],
+    "switch": {
+     "label": "up-96d-efb",
+     "buffer": "8Fowa2a6z6BDAHGancyLpV6yUHbJUFx1oV5ykcZBXQSM",
+     "deploySlot": "531332668",
+     "to": "efb6525 (new2) c6350f52"
+    },
+    "settledUnder": "efb6525 (new2) c6350f52",
+    "settleSig": "4K2HT1787LG7g2yDgZ8rNTnxoYgiZz3xRBF28n4EvKTbfQAPTWZv39qCHAbHJZ2R4b5ShoyzmSPWUkfyzxXYcP7m",
+    "quotePaid": "2646733",
+    "totalBids": "11145222",
+    "rateAfter": "2679685"
+   },
+   {
+    "epoch": "F9BTPfhuvQAvuzMWubWtaKxhG5FApxQAUuJZUq1uyq2P",
+    "epochId": "8",
+    "startedUnder": "efb6525 (new2) c6350f52",
+    "startSig": "4XNQhNgc56GpoUtj8zhDQB9DCBTEW5HtKFFHtPXiEAJYP9r4NteFRAqxtRc72sEMu3WrGoKAg4qNWnxRNvnHzhML",
+    "quotePot": "1512420",
+    "virtBids": "4052810",
+    "rateAtStart": "2679685",
+    "startSlot": "531333055",
+    "endSlot": "531333087",
+    "receipts": [
+     {
+      "receipt": "5hBKwhNRJW2a7ZiEi9YS24T8yneBkKkXrHbDN7uCkPj",
+      "amount": "6079215",
+      "bids": [
+       {
+        "under": "efb6525 (new2) c6350f52",
+        "sig": "4XNQhNgc56GpoUtj8zhDQB9DCBTEW5HtKFFHtPXiEAJYP9r4NteFRAqxtRc72sEMu3WrGoKAg4qNWnxRNvnHzhML",
+        "amount": "4052810"
+       },
+       {
+        "under": "cac0572 (live) 2adc3842",
+        "sig": "2sJ5LS1Ljs3o3DC5KVN6snNCnsDS5HYwGPZxaekASKnvcWYUaXqco1PRuvwedVyfWYLLzTZA6N7PSqfegs8P9k9o",
+        "amount": "2026405"
+       }
+      ],
+      "claimSig": "4V1nYLsucN4UW2iriYmKcG5SSDA6B7Qv3aVoKa3qwM47naRQGn113oiZKh9WtNsESzQXtHc1AXnnk9oTUU6RgpQz",
+      "claimedUnder": "cac0572 (live) 2adc3842",
+      "paid": "824956"
+     },
+     {
+      "receipt": "W1Fma6Z3C65QZL257diMt1U7UiX6pkqaJ8Xh1NdmpRr",
+      "amount": "1013202",
+      "bids": [
+       {
+        "under": "cac0572 (live) 2adc3842",
+        "sig": "zoMNjKGez5YHUiXRY28MGYXLHY4yeM3toD14qa1kkcQkXN1sytbVhJDEvvSrWdu5jWjExsgAXg5D4ZtbPHkrgfU",
+        "amount": "1013202"
+       }
+      ],
+      "claimSig": "568oyRDaaAoqUUC1FeLWy9Dwa1RioXZmWmf1g483HHcLmqyr4yyVkEdg4iFF1EGsxbSgVfKGAscvoTBmATkSMqWe",
+      "claimedUnder": "cac0572 (live) 2adc3842",
+      "paid": "137492"
+     }
+    ],
+    "switch": {
+     "label": "rollback-efb-live",
+     "buffer": "4zm3mp9rA8JKx7MjdYqsVYz8FVfGykh4eshnqRodhpwi",
+     "deploySlot": "531333062",
+     "to": "cac0572 (live) 2adc3842"
+    },
+    "settledUnder": "cac0572 (live) 2adc3842",
+    "settleSig": "4JzVmCvwHdCcH6Cw49tgRhdQzQ4g3d6M1Nuq9ie9yodxeAUt12rD8oBtit6FwBjkppoWLgSDfM46gPu7gGpwLb2E",
+    "quotePaid": "962449",
+    "totalBids": "7092417",
+    "rateAfter": "4689449"
+   },
+   {
+    "epoch": "3XUSCsoAyT8yaYVFt8bZJSdC8PkfjA9WQn6MAVoPQXvN",
+    "epochId": "9",
+    "startedUnder": "cac0572 (live) 2adc3842",
+    "startSig": "3Y4PL8uKQNPVn4PKwasJKozqxRBTfsw9wP3J68Uw2NQTXLTeSbP6CxYf6NP5tK3eQHzZrPWmbLp1PACc7tskCKmX",
+    "quotePot": "6549929",
+    "virtBids": "30715558",
+    "rateAtStart": "4689449",
+    "startSlot": "531333272",
+    "endSlot": "531333304",
+    "receipts": [
+     {
+      "receipt": "5b6cwXTwjpbmxQndvb5KfERCVsY2Emsye8pUVSSTrJS3",
+      "amount": "30715558",
+      "bids": [
+       {
+        "under": "cac0572 (live) 2adc3842",
+        "sig": "3Y4PL8uKQNPVn4PKwasJKozqxRBTfsw9wP3J68Uw2NQTXLTeSbP6CxYf6NP5tK3eQHzZrPWmbLp1PACc7tskCKmX",
+        "amount": "30715558"
+       }
+      ],
+      "claimSig": "4NGjPUXEE1hAJXCv4h4HhDeBEe9eztqmWzEFZhjhJiMMNm7vizgUW4W8z52TMPaVjDeyKcXJvYLXpbbqM4X3hzKM",
+      "claimedUnder": "efb6525 (new2) c6350f52",
+      "paid": "3274964"
+     }
+    ],
+    "settledUnder": "cac0572 (live) 2adc3842",
+    "settleSig": "3ccUkBrkGgR7A9bVgpoFtJGKFwUcR3A3SiSGft2dSeFdY31whL4TBz2cMKh7otdPBCM14UzEa6ogsty1M3sq8JkD",
+    "quotePaid": "3274964",
+    "totalBids": "30715558",
+    "rateAfter": "4689449"
+   },
+   {
+    "epoch": "G9j5LeTCcVLrjye51q4oAirakQhT31MXNjHRNa8J9mkh",
+    "epochId": "10",
+    "startedUnder": "cac0572 (live) 2adc3842",
+    "startSig": "3La2kJaLe4wUo5U1hv5eZRLFBqUFLEHKp3a7BUdbsWDRaTd5qoQCb2eyFBrGNcKnVjcDjBE6jFgRrFQa3jhKs7fh",
+    "quotePot": "3274965",
+    "virtBids": "15357782",
+    "rateAtStart": "4689449",
+    "startSlot": "531333471",
+    "endSlot": "531333503",
+    "receipts": [
+     {
+      "receipt": "2GAM83EKc78MLY7KAtTBSo8QQrFUYk6U2foR7hDbEgeG",
+      "amount": "23036673",
+      "bids": [
+       {
+        "under": "cac0572 (live) 2adc3842",
+        "sig": "3La2kJaLe4wUo5U1hv5eZRLFBqUFLEHKp3a7BUdbsWDRaTd5qoQCb2eyFBrGNcKnVjcDjBE6jFgRrFQa3jhKs7fh",
+        "amount": "15357782"
+       },
+       {
+        "under": "efb6525 (new2) c6350f52",
+        "sig": "3u86LdqHEoD7Wsh4PPtbM2w7pMzCERcXoDWRfDg8dpmnoyixDnE5mGfmV3q1b6ejE5XhKvPXbuHdEaqELYV3sp8d",
+        "amount": "7678891"
+       }
+      ],
+      "claimSig": "ndtUkW91fCfLiE99TcSmNq942YZ3NaDpumdx2D6MPmouWf293uXnNhyFjEWXEqrJF3pFERGZqDV1FVrZLMpXcKg",
+      "claimedUnder": "efb6525 (new2) c6350f52",
+      "paid": "1786344"
+     },
+     {
+      "receipt": "DsqgSxsau5awcYr8SwQ3p8j9mUo4EahKny8j6mNE5Zs5",
+      "amount": "3839445",
+      "bids": [
+       {
+        "under": "efb6525 (new2) c6350f52",
+        "sig": "3cm3aGJTc1LvsNwvVZC3L9HC2fA5br8HarLuEmk5dAaYbhy2Pw7mSKb3iiuuKNtGuGkw2ibRdkuNjQhZuGmcLW3W",
+        "amount": "3839445"
+       }
+      ],
+      "claimSig": "3Cu4RvcGnBfMSze6bs1qmTXcuJvr4PZ7VXsM6ZMek1xQyTKux6T37uSdmaSGRXnsnoUxi1gdtHkUAYRqKXrGbw19",
+      "claimedUnder": "efb6525 (new2) c6350f52",
+      "paid": "297724"
+     }
+    ],
+    "switch": {
+     "label": "up-live-efb",
+     "buffer": "8Fowa2a6z6BDAHGancyLpV6yUHbJUFx1oV5ykcZBXQSM",
+     "deploySlot": "531333477",
+     "to": "efb6525 (new2) c6350f52"
+    },
+    "settledUnder": "efb6525 (new2) c6350f52",
+    "settleSig": "3ZCVzVUPccW2DtamLEakjgYJCYcvViFxbRPBHbEPpmM6Pv9sEHDYL9Nxw22XGDUkccb1cGNKeGSSLo8YPcsjNiQb",
+    "quotePaid": "2084068",
+    "totalBids": "26876118",
+    "rateAfter": "8206535"
+   }
+  ]
+ },
+ "ETH": {
+  "epochs": [
+   {
+    "epoch": "87DBah4apTUTk6vjGQ5pGav2fq6qHwcbh5wMtkDV43QT",
+    "epochId": "1",
+    "startedUnder": "96d7760 (new) a97a8d67",
+    "startSig": "57jUjazGtaKnTawqQPcWZL48qjnRMMmgRNDgtC4aatkpzCJybL4rs9WRsZmcu3AYCduCNRu8aHDkmZtsXkNa7isM",
+    "quotePot": "4000000",
+    "virtBids": "4000000",
+    "rateAtStart": "1000000",
+    "startSlot": "531317896",
+    "endSlot": "531317928",
+    "receipts": [
+     {
+      "receipt": "3kEXJ4zJDbU7E4xqKBixSQSLfM11ResWAtawa44xDDYf",
+      "amount": "4000000",
+      "bids": [
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "57jUjazGtaKnTawqQPcWZL48qjnRMMmgRNDgtC4aatkpzCJybL4rs9WRsZmcu3AYCduCNRu8aHDkmZtsXkNa7isM",
+        "amount": "4000000"
+       }
+      ],
+      "claimSig": "Gqv5eXZd4yjgWf5jP8x6AYAN7tRjivyW3kZHTTRfFkbSBGxTVFyBkCZLCwiF3TR6Zr7B6MwSCxFnyZ9Wj5T9tx1",
+      "claimedUnder": "96d7760 (new) a97a8d67",
+      "paid": "2000000"
+     }
+    ],
+    "settledUnder": "96d7760 (new) a97a8d67",
+    "settleSig": "2qzxZhxnGRsRA4YJ9uaEuEMR9rQvWM3Ypjgt2NacCb8zJiLNK3qS7CejoB5cmDpTKL2JE7C8QuF76B7vH7yjfjvK",
+    "quotePaid": "2000000",
+    "totalBids": "4000000",
+    "rateAfter": "1000000"
+   },
+   {
+    "epoch": "JB7SDeu3MQkPtK3WfGEZjUACxzCAKcJH2b1ngqETimhc",
+    "epochId": "2",
+    "startedUnder": "96d7760 (new) a97a8d67",
+    "startSig": "39evbvkuComBNYLTn95UsERNB1E1jEfebWWMaoiv7TVF3rTFkdbtGAvMXKtWBpbNdVwP7i5AkgGkiyevmaf4Qo8t",
+    "quotePot": "2000000",
+    "virtBids": "2000000",
+    "rateAtStart": "1000000",
+    "startSlot": "531317974",
+    "endSlot": "531318006",
+    "receipts": [],
+    "settledUnder": "96d7760 (new) a97a8d67",
+    "settleSig": "2pBuqJZmEzQbJ1nfETYXsKebPpZYwkYwcYVy2LS4zLNyJFBPVBep8AX56rnQbvPwNQ7Mmtvoij5L4YjCrEu8qvLQ",
+    "quotePaid": "0",
+    "totalBids": "0",
+    "rateAfter": "500000"
+   },
+   {
+    "epoch": "tZSTjKoTpJoTie1AJs9pyow93Zo33wum2ZgQTvnSfEU",
+    "epochId": "3",
+    "startedUnder": "96d7760 (new) a97a8d67",
+    "startSig": "3uJZ6cwW1qD34ZUGeMMKRNySs1bXBbfxoAjqTuJ1RiZszS3dE8wCtfup1CXTeEFc1ve42GRtsUQHn6NTrPc4VCPF",
+    "quotePot": "2000000",
+    "virtBids": "1000000",
+    "rateAtStart": "500000",
+    "startSlot": "531318041",
+    "endSlot": "531318073",
+    "receipts": [
+     {
+      "receipt": "EEQwhwDiJPUpQQ5cdUmmwAESzKqYkwmFuXB87zwcZXCn",
+      "amount": "1000000",
+      "bids": [
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "3uJZ6cwW1qD34ZUGeMMKRNySs1bXBbfxoAjqTuJ1RiZszS3dE8wCtfup1CXTeEFc1ve42GRtsUQHn6NTrPc4VCPF",
+        "amount": "1000000"
+       }
+      ],
+      "claimSig": "GTV4qKhA7d8HqCEpv7TQbc5fGSaqy7sP4RSaU7CWJmuaSPntgnCxdgZQ7GFwjPMJeGm2yYzhRjXP6AmAtfMaBmy",
+      "claimedUnder": "96d7760 (new) a97a8d67",
+      "paid": "1000000"
+     }
+    ],
+    "settledUnder": "96d7760 (new) a97a8d67",
+    "settleSig": "5UJDbyXjjAhZ2cmcqK7FFEfSK3Yf8zhKv3Mz3hze2CEawwCsFBZfpBMfoBwH22SkSZ3z1fUgxgf5S11SyZCQwuTJ",
+    "quotePaid": "1000000",
+    "totalBids": "1000000",
+    "rateAfter": "500000"
+   },
+   {
+    "epoch": "7yBkdDcezNk27JPrfoPFuboWD1SEMeL6EVAZTFLWTGte",
+    "epochId": "4",
+    "startedUnder": "96d7760 (new) a97a8d67",
+    "startSig": "3nXiHC8c6iYF8iEszUsvHNKddEqgXVdCnB6P5a7ZWixWMxGtW1wJMhXEESntzDGgJ1mouo2idiExzrDX9BuX8GXb",
+    "quotePot": "1000000",
+    "virtBids": "500000",
+    "rateAtStart": "500000",
+    "startSlot": "531318166",
+    "endSlot": "531318198",
+    "receipts": [
+     {
+      "receipt": "7WbBpRiH1jwU8XMJDbTj7JqVaLhZ5cV8qgbHDZxwrfsY",
+      "amount": "500000",
+      "bids": [
+       {
+        "under": "96d7760 (new) a97a8d67",
+        "sig": "3nXiHC8c6iYF8iEszUsvHNKddEqgXVdCnB6P5a7ZWixWMxGtW1wJMhXEESntzDGgJ1mouo2idiExzrDX9BuX8GXb",
+        "amount": "500000"
+       }
+      ],
+      "claimSig": "SnRxHgHYweDiCQ2JTzt22Ms5GHu4b31qTakPqJxPNP28jjGNNmX94LTow4MQuHJqu8RLZdVfgcGHuGuJNZH26Ze",
+      "claimedUnder": "cac0572 (live) 2adc3842",
+      "paid": "500000"
+     }
+    ],
+    "settledUnder": "96d7760 (new) a97a8d67",
+    "settleSig": "jdDjVHM3byQu5zx57LPSufyBqifFZL6seW8b1geq12x56GFUow8JVpVGEr1eY57jKE2YaHhmC2Vi9N276845RrW",
+    "quotePaid": "500000",
+    "totalBids": "500000",
+    "rateAfter": "500000"
+   },
+   {
+    "epoch": "Dc7KxTixG4WfDn9gwozSJaxwiy7HoSdtXDt5b5eDj3kZ",
+    "epochId": "5",
+    "startedUnder": "efb6525 (new2) c6350f52",
+    "startSig": "4pBW4oYkwuNmeguzx6FPC85QirtjskoMcBa5wPsQVJbqRxBNXSkFxDC6rwdX7DCddivnq82FaKFVDU9qLQS3SLLi",
+    "quotePot": "6620768",
+    "virtBids": "3310384",
+    "rateAtStart": "500000",
+    "startSlot": "531332764",
+    "endSlot": "531332796",
+    "receipts": [
+     {
+      "receipt": "55Dk3moWd25YwvUJZfTixXqt6Euh1Lqfq2KBGhampc3S",
+      "amount": "3310384",
+      "bids": [
+       {
+        "under": "efb6525 (new2) c6350f52",
+        "sig": "4pBW4oYkwuNmeguzx6FPC85QirtjskoMcBa5wPsQVJbqRxBNXSkFxDC6rwdX7DCddivnq82FaKFVDU9qLQS3SLLi",
+        "amount": "3310384"
+       }
+      ],
+      "claimSig": "3hApsFoq4CZDKGGUXYPPAoEVmaoPTVZWGyNySbthoJtSPbwMd4rK22rkkPu4kkr4vjQohMFBESR2AyymfQ1JAHaG",
+      "claimedUnder": "efb6525 (new2) c6350f52",
+      "paid": "3310384"
+     }
+    ],
+    "settledUnder": "efb6525 (new2) c6350f52",
+    "settleSig": "RTpuTTVVaAmARi7VHwg8n4ChNFpCVDtAjebTBF4ySG6ujTUnfVKzJe7AQQhZUvaVdc9UswzP6CwMTJqQ55JayTC",
+    "quotePaid": "3310384",
+    "totalBids": "3310384",
+    "rateAfter": "500000"
+   },
+   {
+    "epoch": "9mAPsT5cTcRg7vRjJDYhVSkGzEoBmTHSJQzhju5xFCSC",
+    "epochId": "6",
+    "startedUnder": "efb6525 (new2) c6350f52",
+    "startSig": "2hXnWVhQcQgButxyDjKXf4tRogPmzNZQiVNFesiTuNVStXkej17NUEq4yWSjjmWShNdBxCrAx1AJg1Kdmf9V5VUS",
+    "quotePot": "3310384",
+    "virtBids": "1655192",
+    "rateAtStart": "500000",
+    "startSlot": "531332844",
+    "endSlot": "531332876",
+    "receipts": [],
+    "settledUnder": "efb6525 (new2) c6350f52",
+    "settleSig": "5qaMtGJ6X8wwxeAyHMwt7tMZtD3NKRZJpFEeXvhJGzcYeczsf4BLaQg22rW65Nuj7wPrzNPgGRweE57cbLwaQ6Yh",
+    "quotePaid": "0",
+    "totalBids": "0",
+    "rateAfter": "250000"
+   },
+   {
+    "epoch": "GuU8nVnyQgdv9kvJHYqZhDvnKjKcLHbKjhzHWSEZXta6",
+    "epochId": "7",
+    "startedUnder": "efb6525 (new2) c6350f52",
+    "startSig": "37yNd4WCVD3DQqPCsiRNdNDMe8MecMLJjMKmEjVrP9AF8sCixaUQPtJkXNWjTrWfXj6dpqdmc64su6Em85oWEmMy",
+    "quotePot": "3310384",
+    "virtBids": "827596",
+    "rateAtStart": "250000",
+    "startSlot": "531332913",
+    "endSlot": "531332945",
+    "receipts": [
+     {
+      "receipt": "FnhRbbnRn5sUXJS1hjz9h2zVvgR524sFEYa11fRk9AaQ",
+      "amount": "827596",
+      "bids": [
+       {
+        "under": "efb6525 (new2) c6350f52",
+        "sig": "37yNd4WCVD3DQqPCsiRNdNDMe8MecMLJjMKmEjVrP9AF8sCixaUQPtJkXNWjTrWfXj6dpqdmc64su6Em85oWEmMy",
+        "amount": "827596"
+       }
+      ],
+      "claimSig": "5DYiGAZx11Mir5YnsNkyh9Ec7e3Gepq6RML7thsPX1LSwka5m9gFPqa1ygNh8Xbzq2eivL7qXjFbgyJN92kL8f2D",
+      "claimedUnder": "cac0572 (live) 2adc3842",
+      "paid": "1655192"
+     }
+    ],
+    "settledUnder": "efb6525 (new2) c6350f52",
+    "settleSig": "4pCXRmC5XqJeRFMxM6koztX6ntBGigN589nAEJVZHCSKwSxiqidwSVFQNZibrysgqjVSa6PAQxFNZw7yKxUxDmuV",
+    "quotePaid": "1655192",
+    "totalBids": "827596",
+    "rateAfter": "250000"
+   },
+   {
+    "epoch": "8Lz44f8G7wH5bzgVfmW1tqtZy6z1M4Mzzc25okqbxAMR",
+    "epochId": "8",
+    "startedUnder": "cac0572 (live) 2adc3842",
+    "startSig": "3PRLUpqg9uqVij54P8kE8NTCethUodyN7YuqG8gWc8qVxQUF8psm4hX2r5BximckUgiNhE1eBp1bGvTdiLixWNw2",
+    "quotePot": "1655192",
+    "virtBids": "413798",
+    "rateAtStart": "250000",
+    "startSlot": "531333340",
+    "endSlot": "531333372",
+    "receipts": [],
+    "settledUnder": "cac0572 (live) 2adc3842",
+    "settleSig": "3rJHxDnQzpHbPzpzHYdQSaQwJqvrgSmD3EUHFoamNwL4iLXHiNbL1rfszuhjN2n3i6GgfJJhV4nykUa2vfk9waaY",
+    "quotePaid": "0",
+    "totalBids": "0",
+    "rateAfter": "125000"
+   },
+   {
+    "epoch": "Ga2D5pweh7CFGJu6Y7RoECqbtNN9K5JA2b3He96gPLRd",
+    "epochId": "9",
+    "startedUnder": "efb6525 (new2) c6350f52",
+    "startSig": "BUJZJkcgLvkvP8kcLQwKoykzpASjdTgePAN9zEM3KdkvyKiY7AjgR8YYPKnE1SY1ZWhQKdQ6LmmjXkDGbHyYZPn",
+    "quotePot": "1655192",
+    "virtBids": "206899",
+    "rateAtStart": "125000",
+    "startSlot": "531333549",
+    "endSlot": "531333581",
+    "receipts": [
+     {
+      "receipt": "34y8tzU4B2jhY5yNU39WJDQnRKdfpTSDvaBE9MUtnRSb",
+      "amount": "206899",
+      "bids": [
+       {
+        "under": "efb6525 (new2) c6350f52",
+        "sig": "BUJZJkcgLvkvP8kcLQwKoykzpASjdTgePAN9zEM3KdkvyKiY7AjgR8YYPKnE1SY1ZWhQKdQ6LmmjXkDGbHyYZPn",
+        "amount": "206899"
+       }
+      ],
+      "claimSig": "2sFEGwCGyqgVfBDkEoRg8Etaqk8GJimtSgYEzMcTVeRf9W8WexnDXLT4wCiwcGzDQxrfsYdzxsu3xuoxAFa3GnjP",
+      "claimedUnder": "efb6525 (new2) c6350f52",
+      "paid": "827596"
+     }
+    ],
+    "settledUnder": "efb6525 (new2) c6350f52",
+    "settleSig": "5rLDz8q32ZZHzzTZmvj4nFqEVLFbffPamUMMZiWYVBWhaxqrycKSjpBj4URqhxDZ9svdhYW2pfVNL3mFXJ9jGuVj",
+    "quotePaid": "827596",
+    "totalBids": "206899",
+    "rateAfter": "125000"
+   }
+  ]
+ }
+}

@@ -45,8 +45,8 @@
   "programs": {
     "percolator": {
       "id": "HxWNFUvBUqRf7WsCiFVroSfiZFyWM4XBRUkhYTwAoeHb",
-      "sha256": "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650",
-      "len": 86944,
+      "sha256": "1bf384fd0f1d045b9d1d6664c795b4bc481a8061eace8e49f8f83cd0f64566e7",
+      "len": 87552,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_adapter": {
@@ -83,7 +83,7 @@
   "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
   "upgradeAuthorityNote": "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address.",
   "abi": "v2",
-  "commit": "efb6525",
+  "commit": "27bc839",
   "round": 9,
   "cluster": "devnet",
   "network": "devnet (f09ce3f)",
@@ -454,7 +454,7 @@
   "conservation": "@slot 531323613 V=$220.000000 SPL=$220.000000 C=$139.924081 I=$40.000000 R=$0.000001 Rew=$0.075918 B=$40.000000",
   "upgradedInPlace": {
     "from": "f09ce3f",
-    "to": "efb6525",
+    "to": "27bc839",
     "programs": [
       "oracle_adapter",
       "reward_module",

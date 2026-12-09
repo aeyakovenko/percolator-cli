@@ -1,0 +1,14 @@
+### 2026-12-09T22:32:33Z xr check
+[check] 2026-12-09T22:32:34.716Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs efb6525 (new2) c6350f52; code space 27112 B, last deploy slot 531333477, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   BTC check: quote vault $1.190900 == active $0.000000 + rollover $1.190897 + pendingClaims $0.000003; escrow 0 == open bids 0; dead sink 102594504 == totalTargetBurned 102594504; rate 8206535, epoch #10 closed, market rewardAccrued $0.000000
+  OK   ETH check: quote vault $0.827596 == active $0.000000 + rollover $0.827596 + pendingClaims $0.000000; escrow 0 == open bids 0; dead sink 9844879 == totalTargetBurned 9844879; rate 125000, epoch #9 closed, market rewardAccrued $0.000000
+  OK   core conservation after check: @slot 531334310 V=$1249.760016 SPL=$1249.760016 C=$1199.760016 I=$40.000000 R=$0.000000 Rew=$0.000000 B=$10.000000
+  => 3 ok, 0 failed
+### exit 0
+### 2026-12-09T22:32:35Z xr snap final
+[snap final] 2026-12-09T22:32:36.119Z mirror lean-devnet/efb6525/reward-adapter/manifest-devnet.json
+  reward_module GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j runs efb6525 (new2) c6350f52; code space 27112 B, last deploy slot 531333477, upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  snapshot final @slot 531334316 under efb6525 (new2) c6350f52: 29 accounts {"epochState":19,"rewardCfg":2,"quoteVault":2,"targetEscrow":2,"burnSink":2,"market":2} -> snap-final.json
+  => 0 ok, 0 failed
+### exit 0
