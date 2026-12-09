@@ -1,0 +1,25 @@
+vault 3ndSV62R3hgSsdeMpso9B5zoRoURbgeWEzxvGuowZfgA: NAV $3712.400323 (capital $3543.499950 + locked $168.900373), initial margin of the open inventory $337.800745, totalShares 3704272007; our receipt 5dkZUKcQ3mdzN8hWqvveUBHJYEhVRTN7D8bXuJtZanCe holds 3704271007 (= $3712.399320); legs [short 68062 BTC, long 2287283 ETH]
+    tx unwind.canary.BTC.1946: 2DqGGWZ37SzLiddfdfTTRUG2BrciLn5oQ5BCRnsSTa2w5uF5aNL6YPx4kntVZ1ieGwaRd6KjMZnnPFyr8pQsGXWh
+    tx unwind.canary.ETH.64674: 5Qo3RqJg7hsCApm4R7QojvVMRKkSMFvu2XucFqZaXYDRwEJtsgozhthCEqhSqfh8i941JiCkBXtLZM6QinZjzdWX
+    tx unwind.userCross.BTC.66116: 69Ck98kmasvDTi4qmAeyp9mbyBPNJdRNmqrqsuEgWf4qLgC7qXneqVdLdbprZEhvviWjpm3K5VuG8v7PmkacWt4
+    tx unwind.userCross.BTC.55727: 4o6WfAZ2JqVXCgV65Rv6kcCqW6Ta2eUAvbFUFJw2XqSijp8LeFBFwG31uxtHd8WNMaaEm9KFSxN166thaEnFM2uw
+    tx unwind.userCross.BTC.45338: dym5cS8hsFKqBE6CfiDiPv9ACT68AWoE7UpSt3yJFpnVY1BdFJvCbk3u3YcRwLvsRNAc3yLTN8a7zhYTssq7CHe
+    tx unwind.userCross.BTC.34949: 5crk27LsxWjz5jFYupWczhEhMuaU71hj7Yp3cnsir3T3HxfuiQsHMJXZhCD2FCmJznFhaG3Tj3JSzzmTp7fBG3Ji
+    tx unwind.userCross.BTC.24560: 42yEaMCk2NhdoZQ4fMeNT5FVanbc1p2z7v8NrpztB5xyBLtnGgLT3pBja6WkTUJjT6sk2XN3rmGPPx4B6FXZYvgb
+    tx unwind.userCross.BTC.14171: 2YSHb5x1knZAZDitHVATqfobRBuobGYcnhL9YzUFgh7nHsJxscXNtUr8eHKM9TN4idjGDpgKi9N7XVHxFDowBAPY
+    tx unwind.userCross.BTC.3782: 5BXYB1kUVfanr9X7RYM4gn2XEiB5ki5Qzk6bs5P5FzKzaaS44ZSwi5p9zyoUf9orgfxoiePYFuWhbi9rnXDu2iLK
+    tx unwind.userCross.ETH.2222609: 4EcBtay1RJvYVM1CtHVjn3xDbwXu2wKhzNjxF9YmnFyx5Xzq5mRN5csUhrfD2dQjEGkV1PbMAqYh25GkNhw3p54B
+    tx unwind.userCross.ETH.1873342: 8FsHWaVz7j5PQGoo2s9jg8bgwa83XVGM6xheEZuRSSMaZjg8F2aJnbRew86Yzu8znrQqdqdi4fuNrUgTAQFKBs1
+    tx unwind.userCross.ETH.1524075: 3KSo15LQgnmYStNcvP8TGxRCHsoQejRfoko4WKqei7GwwvJrmEcnBBq1K3JQgNz1uxTuC4iN7HUs5dkzJkJPnbqH
+    tx unwind.userCross.ETH.1174808: jo6rQMP3haJ8xJbjJQnrUrgV7FYjNF3VfbxYgm1r9mn17H3AJvSkZiF1MdUjBkn9ameoNVNWrxYvH33edUCCXzX
+    tx unwind.userCross.ETH.825541: WV1EWzrwUv7Z2dfizt1Mex41aqFfBBj82ZDZiuqSLHHupVHx9vEbopJeo3xp2kNgUUowzHHLSrAJnrhYu2kT4Mo
+    tx unwind.userCross.ETH.476274: 2zRjAYpWmye8UizfuGBRjsVWSRTwpfoLyFGfG6NRnKEUR4oAyqFgdCLvtqS98fguu8HK53uniNuST1wUe88Q8giS
+    tx unwind.userCross.ETH.127007: 5P9PA7GjNF5LGsQt94ASqzJWuEAAPMUT21GhTecjqyyGaYVcDNy7KVNGDhSLyrEPf277dfJbgdFZVvC8jSG9VJU8
+  OK   canary and cross closed against the vault's ctx: the vault's portfolio is flat, capital $3717.707955, locked $0.000000, no pending gain
+    tx unwind.vault-withdraw-all: 2Yj3iWgDhUPkbHejqv6i7SNhrNxqaHetn8yFdZqCEnUib71Wq7Y3goxqznwozsm6TAt1ntXe5q9hcUS2xgWH2r85
+  OK   WithdrawVault of ALL 3704271007 shares paid $3717.706951 (= floor(shares x NAV / totalShares) $3717.706951; 2Yj3iWgDhUPkbHejqv6i7SNhrNxqaHetn8yFdZqCEnUib71Wq7Y3goxqznwozsm6TAt1ntXe5q9hcUS2xgWH2r85); the receipt is closed (rent back); the vault keeps $0.001004 for its 1000 dead shares
+    tx unwind.withdraw.canary: 4kDzZGHqEr9T7vSkofHmbSULFU44pqhdhkRaFSaCGM11z57WCWpnoxS4k5P5s2ETRqZQxW5UV7qmwCCzrHCePprm
+  canary: $9.474630 back to the wallet
+    tx unwind.withdraw.userCross: 4ai7U4nHy6Rki4uPsKknzMpyQZc4NLd313FYpuqCBfZLMMsr9ft87XTmKceNqJfVUFQdZt34bqMqrCjoiWXfAnwm
+  userCross: $331.152963 back to the wallet
+conservation: @slot 531288095 V=$2852.798967 SPL=$2852.798967 C=$80.001004 I=$1383.682000 R=$0.000131 Rew=$5.435832 B=$1383.680000

@@ -181,7 +181,7 @@ their own. Both start scripts read [`lean-mainnet-v4.json`](lean-mainnet-v4.json
   - keeps itself funded: the liquidation fees (paid to its token account) are deposited back into the takeover
     portfolio on the next quiet tick, and it alarms (`--health` degraded) when that portfolio's free capital is below
     $30 or its key's SOL below 0.05. A refill from a funder wallet exists (`TOPUP_FROM_FUNDER`) and is off.
-- **A liquidation canary** ([`scripts/lean-r7-canary.ts`](scripts/lean-r7-canary.ts), `--status` is read-only): a
+- **A liquidation canary** ([`scripts/lean-canary.ts`](scripts/lean-canary.ts), `--status` is read-only): a
   small cross position of ours that the liquidator treats like anybody's.
 
 What the keepers do not guarantee: the takeover portfolio is small, and the unload stops at the AMM's inventory cap;
@@ -395,7 +395,7 @@ Scripts (each reads `LEAN_MANIFEST`, default [`lean-mainnet-v4.json`](lean-mainn
 - the oracle keeper and the liquidator, `--dry` sends nothing:
   [`scripts/_lean-quote-keeper.ts`](scripts/_lean-quote-keeper.ts),
   [`scripts/_lean-liquidator.ts`](scripts/_lean-liquidator.ts)
-- the liquidation canary, `--status` is read-only: [`scripts/lean-r7-canary.ts`](scripts/lean-r7-canary.ts)
+- the liquidation canary, `--status` is read-only: [`scripts/lean-canary.ts`](scripts/lean-canary.ts)
 - a fresh deployment, DRY by default: [`scripts/lean-v2-deploy.ts`](scripts/lean-v2-deploy.ts)
 
 ### Read-only helpers

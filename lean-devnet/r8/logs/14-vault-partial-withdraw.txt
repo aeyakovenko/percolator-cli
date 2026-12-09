@@ -1,0 +1,6 @@
+vault 3ndSV62R3hgSsdeMpso9B5zoRoURbgeWEzxvGuowZfgA: NAV $3812.130167 (capital $3643.237812 + locked $168.892355), initial margin of the open inventory $337.784709, totalShares 3804060318; our receipt 5dkZUKcQ3mdzN8hWqvveUBHJYEhVRTN7D8bXuJtZanCe holds 3804059318 (= $3812.129164); legs [short 68062 BTC, long 2287283 ETH]
+  OK   WithdrawVault of ALL 3804059318 shares with the inventory open simulates ix#7 108 insufficientFunds (refused: the initial margin must stay)
+  OK   the largest burn the client computes (vaultMaxBurn 3466990662 shares = $3474.345458 of the $3812.130167 NAV, free excess $3474.345458; sent at 99.5 % of it for the mark's drift) simulates OK
+    tx vault.partial-withdraw: 5j44LaoMnqBs1Yekrp1n9DgasE7uK42aTbdfmHs1Ce3w8kAHThxUvCZdHpHa5R4iMoi7BbfSLVoe9QQvGAdLFyaH
+  OK   WithdrawVault of 99788311 shares with the cross position open paid $100.052844 (5j44LaoMnqBs1Yekrp1n9DgasE7uK42aTbdfmHs1Ce3w8kAHThxUvCZdHpHa5R4iMoi7BbfSLVoe9QQvGAdLFyaH); the receipt keeps 3704271007 shares, NAV $3714.091824
+conservation: @slot 531287979 V=$6911.133511 SPL=$6911.133511 C=$4138.335556 I=$1383.682000 R=$0.000123 Rew=$5.435832 B=$1383.680000

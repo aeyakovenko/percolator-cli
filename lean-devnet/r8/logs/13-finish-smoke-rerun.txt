@@ -1,0 +1,7 @@
+R8-MIGRATE DEVNET (--finish-smoke) on devnet: lean-devnet/r8/manifest-r7-mirror.json (round 7) -> lean-devnet/r8/manifest-v5-devnet.json, state lean-devnet/r8/manifest-v5-devnet.migrate-state.json; insurance module 5MpC2hP2SscDKi3Q49uACw323xBorQqgS3CimtvGFzZA c1edaff -> 2bb0aa2 in place; new pools: withdraw delay 1500 slots
+  OK   smoke BTC insurance queue: $1 in, queued, out after the hold and the receipt closed (57NogCYheCZipvuhnAhnekLiJNM8MHA7awAnyUcQKewqtQWJcWKzC46rDKFyT9HLnYbt6Gb9SZ5cv6earnPE174o / 5gqdt77UN1rWhJJAyELqZZrWEVhXhwnk5LqvUgvwrg5j42KaEFtSEehoszXySwoJnDG1gcnStT5frdvUiGnPUjrB / eyiXKVEoFfk4WUuJZTADTH64i2ArVbHhdcEt6TYNDBYzD251hC1pspcxY1WD7e7Kq4uTUL5X3KdNWQvgEy93ERz)
+  OK   smoke ETH insurance queue: $1 in, queued, out after the hold and the receipt closed (3JNEKRA42RVZ1osR75z2Agwpp2ApDbqAucritmSCx6W5bWvy2oEAEqJPHo71LZ1kF5EMzUtHE82tJ8gqjMDndgGy / 4CqU7WYxyW5ZkmPMWYG7uCzvNr8imLCeRhfnaBhUnm4HkYGMxRMzNhD9GKZN75Y5wSjA3k1kQBpAyoJszbKmm5xU / 5WJ2mcPgUi4HpDNvWs8XXGjN8w12spCutEVb1D7PRJAgpozMnaXZfbxCd5PszjYEsxSndxNoVUxfYtUdZUmVdy3E)
+  OK   smoke vault: $1 in, locked, out after the lockup and the receipt closed (3NNMs33Hb4hp9hiBNzVo9wrXfcPGUaKAzn9jAAvnyhaHdJV6oH311Ux7yXiF67v5B2vYUbC4neDDL6ndSMvfGS1i / 2AgE47kyzreLWtCwzoeDWsDNgVmZRKdv3YcPFGJ2dUgaoKD6oDyiqLKcmqwsdibDVknb4pCgGrmdLTwT4qQVZy3U)
+  OK   conservation after --finish-smoke: V == SPL == C + I + R + F + B @slot 531287952 V=$7011.186355 SPL=$7011.186355 C=$4238.359704 I=$1383.682000 R=$0.028819 Rew=$5.435832 B=$1383.680000
+
+R8-MIGRATE DEVNET --finish-smoke: 4 ok, 0 failed
