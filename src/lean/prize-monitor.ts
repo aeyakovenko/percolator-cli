@@ -6,7 +6,7 @@
  * Every account is validated (owner == ITS program, exact size, magic); a mismatch is surfaced as an explicit
  * problem (and is part of the change key) instead of decoding garbage.
  */
-import { parseInsPool, parseModuleInsReceipt, insShareValue, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT } from "./insurance-module.js";
+import { parseInsPool, parseModuleInsReceipt, insShareValue, insPoolView, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT } from "./insurance-module.js";
 import { PublicKey } from "@solana/web3.js";
 import { MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE, REWARD_CFG_SIZE, MAGIC_REWARD, STATUS } from "./constants.js";
 import { oracleFundingNetE6 } from "./abi.js";
@@ -93,7 +93,7 @@ export interface BountyExtras {
 /** The insurance PRIZE of a module-pool market is a receipt's LP shares, not Market.insurance (other LPs may deposit /
  *  withdraw next to it: `ins=` then moves without anything being stolen). */
 export interface BountyInsPoolSpec { /** symbol of the market in `markets` */ symbol: string; /** InsuranceModule program (owner of pool + receipt) */ program: PublicKey;
-  /** the pool PDA (== the market's insuranceAuth) */ pool: PublicKey; /** the market's address (cross-checked against pool.market) */ market?: PublicKey;
+  /** the pool PDA (== the market's insuranceAuth, or its bufferAuth for a buffer pool: the pool account says which) */ pool: PublicKey; /** the market's address (cross-checked against pool.market) */ market?: PublicKey;
   /** owner the receipt must have */ owner?: PublicKey; /** the cooldown / withdraw delay the pool was created with (a different value is an ALERT) */ cooldownSlots?: bigint; withdrawDelaySlots?: bigint }
 export interface BountyInsPoolState { symbol: string; ok: boolean; totalShares: bigint; cooldownSlots: bigint; withdrawDelaySlots: bigint;
   /** OUR receipt's queued withdrawal (RequestWithdraw): shares and unlock slot; 0 = none */
@@ -110,6 +110,8 @@ export interface BountyAmmState {
   crossBetaBps: bigint; toxicFlowMaxBps: bigint; basisSurchargeBps: bigint; quadImpactBps: bigint; volMultBps: bigint; ewmaDecaySlots: bigint;
   /** per allow-listed market: `marketId:maxInvQty/maxFillQty/maxFeedAge/tradeFeeBps` */
   slots: string[];
+  /** the ctx's frozen exit cooldown and the LP owner's exit request (0 = none; non-zero is reported as a problem) */
+  cooldownSlots: bigint; exitRequestSlot: bigint; exitUnlockSlot: bigint;
 }
 export interface BountyRewardState {
   symbol: string; ok: boolean;
@@ -220,7 +222,7 @@ export function decodeBountySnapshot(
     keyParts.push(amm.ok
       ? ["amm", amm.paused ? "paused" : "live", amm.baseSpreadBps, amm.reduceSpreadBps, amm.maxSkewBps, amm.impactBps,
         amm.confMultBps, amm.maxUtilBps, amm.crossBetaBps, amm.toxicFlowMaxBps, amm.basisSurchargeBps, amm.quadImpactBps, amm.volMultBps, amm.ewmaDecaySlots,
-        ...amm.slots].join(",")
+        amm.cooldownSlots, amm.exitRequestSlot, ...amm.slots].join(",")
       : "amm,invalid");
   }
   if (extras.rewards?.length) {
@@ -246,13 +248,17 @@ function decodeAmm(spec: BountyAmmSpec, ctxAcc: RawAccount | null, problems: str
   const st: BountyAmmState = {
     ok: false, paused: false, baseSpreadBps: 0n, reduceSpreadBps: 0n, maxSkewBps: 0n, impactBps: 0n, confMultBps: 0n, maxUtilBps: 0n,
     crossBetaBps: 0n, toxicFlowMaxBps: 0n, basisSurchargeBps: 0n, quadImpactBps: 0n, volMultBps: 0n, ewmaDecaySlots: 0n, slots: [],
+    cooldownSlots: 0n, exitRequestSlot: 0n, exitUnlockSlot: 0n,
   };
   if (!ctxAcc) { problems.push("ammCtx: account not found"); return st; }
   const bad = validateAccount(ctxAcc, spec.program, ORACLE_AMM_CTX_SIZE, MAGIC.MRET);
   if (bad) { problems.push(`ammCtx: ${bad}`); return st; }
   let ctx: ReturnType<typeof parseOracleAmmCtx>;
   try { ctx = parseOracleAmmCtx(buf(ctxAcc)); } catch (e) { problems.push(`ammCtx: ${(e as Error).message}`); return st; }
+  // only the LP portfolio's owner can request an exit (a vault's PDA never can): on our ctx it is never expected
+  if (ctx.exitRequestSlot !== 0n) problems.push(`ammCtx: an exit was requested at slot ${ctx.exitRequestSlot}: inventory-increasing quotes stop at slot ${ctx.exitUnlockSlot}`);
   return {
+    cooldownSlots: ctx.cooldownSlots, exitRequestSlot: ctx.exitRequestSlot, exitUnlockSlot: ctx.exitUnlockSlot,
     ok: true, paused: ctx.paused, baseSpreadBps: ctx.baseSpreadBps, reduceSpreadBps: ctx.reduceSpreadBps,
     maxSkewBps: ctx.maxSkewBps, impactBps: ctx.impactBps, confMultBps: ctx.confMultBps, maxUtilBps: ctx.maxUtilBps, crossBetaBps: ctx.crossBetaBps,
     toxicFlowMaxBps: ctx.toxicFlowMaxBps, basisSurchargeBps: ctx.basisSurchargeBps, quadImpactBps: ctx.quadImpactBps, volMultBps: ctx.volMultBps,
@@ -270,7 +276,10 @@ function decodeInsPool(spec: BountyInsPoolSpec, poolAcc: RawAccount | null, rcAc
   if (spec.cooldownSlots !== undefined && pool.cooldownSlots !== spec.cooldownSlots) problems.push(`${spec.symbol} insPool: cooldownSlots ${pool.cooldownSlots} != expected ${spec.cooldownSlots}`);
   if (spec.withdrawDelaySlots !== undefined && pool.withdrawDelaySlots !== spec.withdrawDelaySlots) problems.push(`${spec.symbol} insPool: withdrawDelaySlots ${pool.withdrawDelaySlots} != expected ${spec.withdrawDelaySlots}`);
   const mi = markets.findIndex((m) => m.symbol === spec.symbol), mkt = mi >= 0 && ms[mi].ok ? ms[mi] : null;
-  if (mkt && keyStr(mkt.insuranceAuth) !== spec.pool.toBase58()) problems.push(`${spec.symbol} insPool: the market's insuranceAuth is not this pool`);
+  // a buffer pool (kind 1) holds shares of Market.buffer and must be the market's bufferAuth
+  const what = pool.poolKind === 1 ? "bufferAuth" : "insuranceAuth";
+  st.symbol = pool.poolKind === 1 ? `${spec.symbol}.buf` : spec.symbol;
+  if (mkt && keyStr(pool.poolKind === 1 ? mkt.bufferAuth : mkt.insuranceAuth) !== spec.pool.toBase58()) problems.push(`${spec.symbol} insPool: the market's ${what} is not this pool`);
   if (!rcAcc) { problems.push(`${spec.symbol} insReceipt: account not found`); return st; }
   const badR = validateAccount(rcAcc, spec.program, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_RECEIPT);
   if (badR) { problems.push(`${spec.symbol} insReceipt: ${badR}`); return st; }
@@ -278,8 +287,8 @@ function decodeInsPool(spec: BountyInsPoolSpec, poolAcc: RawAccount | null, rcAc
   if (!rc.pool.equals(spec.pool)) problems.push(`${spec.symbol} insReceipt: receipt.pool ${rc.pool.toBase58()} != ${spec.pool.toBase58()}`);
   if (spec.owner && !rc.owner.equals(spec.owner)) problems.push(`${spec.symbol} insReceipt: owner ${rc.owner.toBase58()} != expected ${spec.owner.toBase58()}`);
   if (rc.shares > pool.totalShares) problems.push(`${spec.symbol} insReceipt: shares ${rc.shares} > pool.totalShares ${pool.totalShares}`);
-  const v = mkt ? insShareValue(rc.shares, pool.totalShares, { insurance: mkt.insurance, insFronted: mkt.insFronted }) : { cash: 0n, fronted: 0n };
-  return { symbol: spec.symbol, ok: true, totalShares: pool.totalShares, cooldownSlots: pool.cooldownSlots, withdrawDelaySlots: pool.withdrawDelaySlots, pendingWithdrawShares: rc.pendingWithdrawShares, withdrawUnlockSlot: rc.withdrawUnlockSlot,
+  const v = mkt ? insShareValue(rc.shares, pool.totalShares, insPoolView(pool.poolKind, mkt)) : { cash: 0n, fronted: 0n };
+  return { symbol: st.symbol, ok: true, totalShares: pool.totalShares, cooldownSlots: pool.cooldownSlots, withdrawDelaySlots: pool.withdrawDelaySlots, pendingWithdrawShares: rc.pendingWithdrawShares, withdrawUnlockSlot: rc.withdrawUnlockSlot,
     shares: rc.shares, cash: v.cash, fronted: v.fronted };
 }
 

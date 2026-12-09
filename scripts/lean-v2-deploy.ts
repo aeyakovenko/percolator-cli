@@ -28,15 +28,20 @@
  *                     buffer (op 24 DepositBuffer, BUFFER_USD); reward token accounts; InitReward; first real-Pyth
  *                     crank. Resume: the reward-cfg key (the market's immutable rewardRecipient derives from it) is
  *                     persisted 0600 BEFORE CreateMarket is sent
- *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,712 B) pinned to the portfolio of a NEW PercolatorVault
+ *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,792 B) pinned to the portfolio of a NEW PercolatorVault
  *                     (adminless share vault; its PDA owns the LP portfolio): tx 1 the ctx, pinned to the address the
  *                     vault's portfolio will have; tx 2 the vault state + its portfolio + its fee token account +
  *                     InitVault + SetVaultMatcher (REFUSED client-side unless the ctx on chain is pinned to exactly that
- *                     portfolio: the bind is one-shot and the program does not check it). Then a first deposit of
+ *                     portfolio — the bind is one-shot; since f09ce3f the program rejects it too, 504). Then a first deposit of
  *                     VAULT_PROBE_USD and ONE tiny fill of the cross portfolio against the vault — the proof that the
  *                     bind quotes — BEFORE the LP money goes in (DepositVault onto our receipt = our vault shares).
  *                     VAULT_LOCKUP_SLOTS (REQUIRED for --live): a receipt can withdraw that many slots after its last
  *                     deposit. Withdrawals are pro rata at NAV and must leave the open inventory's initial margin.
+ *                     VAULT_WITHDRAW_DELAY_SLOTS (REQUIRED for --live; 0 = none): > 0 turns the vault's withdraw queue
+ *                     on — RequestWithdrawVault, that many slots, then WithdrawVault, paid at most the queued shares'
+ *                     NAV at the request (request AFTER the inventory is unwound). AMM_COOLDOWN_SLOTS (REQUIRED for
+ *                     --live; 0 = none): the ctx's exit cooldown — only the LP portfolio's owner can start it, a
+ *                     vault's PDA never does, so with the vault as LP it is inert whatever the value.
  *    5 prizes         ONE cross-margined user portfolio, long BTC + short ETH opened AGAINST THE OracleAmm at
  *                     PRIZE_LEVERAGE (default "max"), so the LP carries the opposite inventory; the ctx's caps are
  *                     sized for it (see CROSS below). The two insurance prizes are deposited in step 3.
@@ -105,7 +110,7 @@ import {
   initDex, createMarket, marketParamsProblem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, depositBuffer, setPortfolioMatcher, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_MAX_WITHDRAW_DELAY_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCap, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParams, type VaultAccounts, type ClusterName, refreshLeg,
-  PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES,
+  PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, MAX_PV_WITHDRAW_DELAY_SLOTS, MAX_AMM_COOLDOWN_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES,
   planCross, adverseMoves, fmtX, fmtPct, fmtMove, oracleAmmTradeFresh, TRADE_MODE, SIDE, type CrossPlan,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, pythCranker, legRaw, liveManifestPath } from "./_lean-lib.js";
@@ -163,6 +168,11 @@ const PROGRAMS = ["percolator", "oracle_adapter", "reward_module", "insurance_mo
 if (LIVE && process.env.VAULT_LOCKUP_SLOTS === undefined) throw new Error("--live needs an explicit VAULT_LOCKUP_SLOTS (0..216000; immutable per vault)");
 const VAULT_LOCKUP = BigInt(process.env.VAULT_LOCKUP_SLOTS ?? "0");
 if (VAULT_LOCKUP < 0n || VAULT_LOCKUP > MAX_PV_LOCKUP_SLOTS) throw new Error(`VAULT_LOCKUP_SLOTS must be in 0..${MAX_PV_LOCKUP_SLOTS}`);
+/** the vault's withdraw queue (0 = off) and the ctx's exit cooldown (inert with a vault as LP); both immutable */
+for (const k of ["VAULT_WITHDRAW_DELAY_SLOTS", "AMM_COOLDOWN_SLOTS"]) if (LIVE && process.env[k] === undefined) throw new Error(`--live needs an explicit ${k} (0 = none; immutable)`);
+const VAULT_WITHDRAW_DELAY = BigInt(process.env.VAULT_WITHDRAW_DELAY_SLOTS ?? "0"), AMM_COOLDOWN = BigInt(process.env.AMM_COOLDOWN_SLOTS ?? "0");
+if (VAULT_WITHDRAW_DELAY < 0n || VAULT_WITHDRAW_DELAY > MAX_PV_WITHDRAW_DELAY_SLOTS) throw new Error(`VAULT_WITHDRAW_DELAY_SLOTS must be in 0..${MAX_PV_WITHDRAW_DELAY_SLOTS}`);
+if (AMM_COOLDOWN < 0n || AMM_COOLDOWN > MAX_AMM_COOLDOWN_SLOTS) throw new Error(`AMM_COOLDOWN_SLOTS must be in 0..${MAX_AMM_COOLDOWN_SLOTS}`);
 const VAULT_PROBE = parseUsd(process.env.VAULT_PROBE_USD ?? "10");
 type Prog = (typeof PROGRAMS)[number];
 const TOKEN_ACCOUNT_SIZE = 165;
@@ -190,11 +200,19 @@ if (INS_DELAY < 0n || INS_DELAY > INS_MAX_WITHDRAW_DELAY_SLOTS) throw new Error(
 /** a603814 bad-debt buffer (see the header): per-market amount and who may withdraw it (Market.bufferAuth, frozen at birth) */
 if (LIVE && (process.env.BUFFER_USD === undefined || process.env.BUFFER_AUTH === undefined)) throw new Error("--live needs an explicit BUFFER_USD (per market; 0 = none) and BUFFER_AUTH (wallet | none): Market.bufferAuth is immutable and a market without a buffer is wound down by its first bankruptcy");
 const BUFFER = process.env.BUFFER_USD !== undefined ? parseUsd(process.env.BUFFER_USD) : DEVNET ? parseUsd("5") : PRIZE;   // the buffer is one of the prize targets of its market
-const BUF_AUTH_MODE = (process.env.BUFFER_AUTH ?? "wallet").toLowerCase() as "wallet" | "none";
-if (!["wallet", "none"].includes(BUF_AUTH_MODE)) throw new Error("BUFFER_AUTH must be wallet or none");
+const BUF_AUTH_MODE = (process.env.BUFFER_AUTH ?? "wallet").toLowerCase() as "wallet" | "module" | "none";
+if (!["wallet", "module", "none"].includes(BUF_AUTH_MODE)) throw new Error("BUFFER_AUTH must be wallet, module or none");
+/** BUFFER_AUTH=module (9f41737): Market.bufferAuth = the InsuranceModule BUFFER pool PDA ["buf_pool", market, cooldown
+ *  (, delay)]; the buffer is LP shares on a module receipt of the funder (ours to withdraw through the pool's queue,
+ *  BUFFER_WITHDRAW_DELAY_SLOTS after a RequestWithdraw; anybody may deposit next to it). The buffer is funded ONLY
+ *  through the module: a core op-24 deposit before the pool's first deposit would belong to the dead shares. */
+if (LIVE && BUF_AUTH_MODE === "module" && process.env.BUFFER_WITHDRAW_DELAY_SLOTS === undefined) throw new Error("--live with BUFFER_AUTH=module needs an explicit BUFFER_WITHDRAW_DELAY_SLOTS (0..1512000; immutable per pool)");
+const BUF_DELAY = BigInt(process.env.BUFFER_WITHDRAW_DELAY_SLOTS ?? "0");
+if (BUF_DELAY < 0n || BUF_DELAY > INS_MAX_WITHDRAW_DELAY_SLOTS) throw new Error(`BUFFER_WITHDRAW_DELAY_SLOTS must be in 0..${INS_MAX_WITHDRAW_DELAY_SLOTS}`);
+if (BUF_AUTH_MODE === "module" && BUFFER > 0n && BUFFER <= DEAD_INS_SHARES) throw new Error("BUFFER_AUTH=module: BUFFER_USD must be above the 1000 dead atoms (or 0)");
 // STANDING RULE from round 6 on (owner, 2026-12-08): a market's bufferAuth is the funder key and stays a key we hold, so
 // the buffer can be withdrawn before the next migration (round 5's zero bufferAuth sent $2,499.86 to the reward pots).
-if (Number(process.env.V2_ROUND ?? "8") >= 6 && BUF_AUTH_MODE !== "wallet") throw new Error("round 6 and later: BUFFER_AUTH must be wallet (Market.bufferAuth = the funder key, immutable) — a buffer with a zero bufferAuth cannot be withdrawn by anybody");
+if (Number(process.env.V2_ROUND ?? "8") >= 6 && BUF_AUTH_MODE === "none") throw new Error("round 6 and later: BUFFER_AUTH must be wallet (Market.bufferAuth = the funder key) or module (the buffer pool PDA: our buffer is a module receipt), both immutable — a buffer with a zero bufferAuth cannot be withdrawn by anybody");
 // Market parameters: liqFee 50 bps / maxMove 5 bps; IM / MM from IM_BPS / MM_BPS (default 2000 / 1000). The mark moves at
 // most maxMove per update and maxMove >> 1 when updated in consecutive slots (Program.lean:1045-1049): at 5 that is 2.5
 // bps per slot at best (a full step every second slot). A position sitting AT maintenance margin (equity 10% of
@@ -321,7 +339,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
 
   // ------------------------------------------------------------------ client-side parameter validation (the program's own 103 checks)
   say("\n[parameters]");
-  const probe = marketParams(1_000_000n, Keypair.generate().publicKey, O, BUF_AUTH_MODE === "wallet" ? O : undefined);
+  const probe = marketParams(1_000_000n, Keypair.generate().publicKey, O, BUF_AUTH_MODE === "none" ? undefined : O);
   const prob = marketParamsProblem(probe);
   ck.ok(prob === null, `CreateMarket params pass the v2 checks: IM ${probe.imBps} MM ${probe.mmBps} liqFee ${probe.liqFeeBps} tradeFee ${probe.tradeFeeBps} maxMove ${probe.maxMoveBps} bps, minMm ${probe.minMm}, 100% of the trade fee -> the reward pot (rewardRecipient set), funding ${FUNDING_TEXT}${prob ? ` — ${prob}` : ""}`);
   {
@@ -372,6 +390,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module, PV = ids.percolator_vault;
   // the pool PDA carries the cooldown and the withdraw delay in its seeds (the address CreateMarket pins decides both)
   const poolOf = (market: PublicKey): PublicKey => deriveInsPool(INSM, market, INS_COOLDOWN, INS_DELAY)[0];
+  const bufPoolOf = (market: PublicKey): PublicKey => deriveInsPool(INSM, market, INS_COOLDOWN, BUF_DELAY, 1)[0];
   const insAuthFor = (market: PublicKey): PublicKey | undefined => INS_AUTH_MODE === "wallet" ? O : INS_AUTH_MODE === "module" ? poolOf(market) : undefined;
   Object.assign(mani, { abi: "v2", commit: REV, round: Number(process.env.V2_ROUND ?? "8"), cluster: CLUSTER, network: DEVNET ? `devnet (${REV})` : "mainnet-beta", percolator: P.toBase58(), oracleAdapter: ADP.toBase58(),
     rewardModule: RM.toBase58(), insuranceModule: INSM.toBase58(), oracleAmmMatcher: AMM.toBase58(), percolatorVault: PV.toBase58(), upgradeAuthority: O.toBase58(), ownersKey: "funder/id.json" });
@@ -423,7 +442,8 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const rd = await cr.read();
     if (!rd) throw new Error(`${s}: no cross-checked Pyth price`);
     const insAuth = insAuthFor(mPub);
-    const bufAuth = BUF_AUTH_MODE === "wallet" ? O : undefined;
+    const bufAuth = BUF_AUTH_MODE === "wallet" ? O : BUF_AUTH_MODE === "module" ? bufPoolOf(mPub) : undefined;
+    const bufInit = BUF_AUTH_MODE === "module" ? [insInitPool(INSM, { payer: O, market: mKp.publicKey, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN, withdrawDelaySlots: BUF_DELAY, poolKind: 1 })] : [];
     const params = marketParams(rd.priceE6, rewAuth, insAuth, bufAuth), like = rewardLike[s];
     const rents = { market: await rent(MARKET_SIZE), cfg: await rent(ADAPTER_CFG_SIZE), rew: await rent(REWARD_CFG_SIZE), tok: vaultRent };
     need.solRent += rents.market + rents.cfg + rents.rew + 3 * rents.tok;
@@ -436,13 +456,18 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       // permissionless InitPool first (it could not choose another cooldown / delay: both are in the pinned address)
       ...(INS_AUTH_MODE === "module" ? [insInitPool(INSM, { payer: O, market: mKp.publicKey, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN, withdrawDelaySlots: INS_DELAY })] : []),
     ];
+    // BUFFER_AUTH=module: the buffer pool is created with the market too when the transaction has room for it; otherwise
+    // in the next one (anybody may send InitPool, but the kind, cooldown and delay are in the address the market pins)
+    const txSize = (ixs: TransactionInstruction[]) => new Transaction({ feePayer: O, recentBlockhash: "11111111111111111111111111111111" }).add(...ixs).serializeMessage().length + 1 + 64 * 3;
+    const bufInitOwnTx = bufInit.length > 0 && txSize([...tx1, ...bufInit]) > 1232;
+    if (!bufInitOwnTx) tx1.push(...bufInit);
     { // the whole birth must fit one transaction (1232 B)
-      const t = new Transaction({ feePayer: O, recentBlockhash: "11111111111111111111111111111111" }).add(...tx1);
-      const size = t.serializeMessage().length + 1 + 64 * 3;
+      const size = txSize(tx1);
       if (size > 1232) throw new Error(`${s}: the market-birth transaction is ${size} B > 1232 B`);
       if (!EXEC) say(`  ${s}: market-birth transaction ${size} B (limit 1232)`);
     }
     if (INS_AUTH_MODE === "module") need.solRent += Number(INS_POOL_MIN_RENT_LAMPORTS) + (await rent(MODULE_INS_RECEIPT_SIZE));
+    if (BUF_AUTH_MODE === "module") { need.solRent += Number(INS_POOL_MIN_RENT_LAMPORTS) + (BUFFER > 0n ? await rent(MODULE_INS_RECEIPT_SIZE) : 0); if (!EXEC) say(`  PLAN ${s}: InsuranceModule InitPool kind 1 (buffer pool, 27 B data, withdraw delay ${BUF_DELAY} slots) ${bufInitOwnTx ? "in its OWN transaction right after the market's" : "in the market-birth transaction"} — bufferAuth ${bufAuth!.toBase58()}; our buffer $${U(BUFFER)} goes in through the pool (a ${MODULE_INS_RECEIPT_SIZE} B module receipt of the funder), never with core op 24`); }
     const tokAccts = [{ key: qv.publicKey, mint }, { key: te.publicKey, mint: like.targetMint }, ...(like.burnMode === 1 ? [{ key: bs.publicKey, mint: like.targetMint }] : [])];
     const tx2 = tokAccts.flatMap((t) => [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: t.key, lamports: rents.tok, space: TOKEN_ACCOUNT_SIZE, programId: TOKEN_PROGRAM_ID }), createInitializeAccount3Instruction(t.key, t.mint, rewAuth)]);
     const tx3 = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rKp.publicKey, lamports: rents.rew, space: REWARD_CFG_SIZE, programId: RM }),
@@ -463,6 +488,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       save();
       await send(`${s}.market+adapter`, tx1, [mKp, aKp]);
     }
+    if (BUF_AUTH_MODE === "module" && !(await acct(conn, bufPoolOf(mPub)))) await send(`${s}.buffer-pool`, [insInitPool(INSM, { payer: O, market: mPub, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN, withdrawDelaySlots: BUF_DELAY, poolKind: 1 })]);
     const m0 = parseMarket((await acct(conn, mPub))!);
     if ((m0.bufferAuth?.toBase58() ?? null) !== (e.bufferAuth ?? null)) throw new Error(`${s}: market ${mPub.toBase58()} bufferAuth ${m0.bufferAuth?.toBase58() ?? "zero"} != recorded ${e.bufferAuth}`);
     if ((m0.insuranceAuth?.toBase58() ?? null) !== (e.insuranceAuth ?? null)) throw new Error(`${s}: market ${mPub.toBase58()} insuranceAuth ${m0.insuranceAuth?.toBase58() ?? "zero"} != recorded ${e.insuranceAuth}`);
@@ -475,10 +501,16 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       if (!pl.market.equals(mPub) || !pl.dex.equals(DEX) || !pl.percolatorProgram.equals(P) || pl.cooldownSlots !== INS_COOLDOWN || pl.withdrawDelaySlots !== INS_DELAY) throw new Error(`${s}: pool ${pool.toBase58()} is not bound to this market / cooldown ${INS_COOLDOWN} / withdraw delay ${INS_DELAY}`);
       e.insPool = pool.toBase58(); e.insCooldownSlots = INS_COOLDOWN.toString(); e.insWithdrawDelaySlots = INS_DELAY.toString(); save();
     }
+    if (BUF_AUTH_MODE === "module") {
+      const pool = bufPoolOf(mPub), pl = parseInsPool((await acct(conn, pool))!);
+      if (pl.poolKind !== 1 || !pl.market.equals(mPub) || !pl.dex.equals(DEX) || !pl.percolatorProgram.equals(P) || pl.cooldownSlots !== INS_COOLDOWN || pl.withdrawDelaySlots !== BUF_DELAY) throw new Error(`${s}: buffer pool ${pool.toBase58()} is not a kind-1 pool of this market / cooldown ${INS_COOLDOWN} / withdraw delay ${BUF_DELAY}`);
+      e.bufPool = pool.toBase58(); e.bufCooldownSlots = INS_COOLDOWN.toString(); e.bufWithdrawDelaySlots = BUF_DELAY.toString(); save();
+    }
     if (!e.insuranceDepositedAt) {
       const VA = { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] };
       // the market's bad-debt buffer goes in with the insurance, in the same transaction (op 24; nothing when BUFFER_USD is 0)
-      const bufIx = BUFFER > 0n ? [depositBuffer(P, VA, { market: mPub, depositor: O, sourceToken: fTok, amount: BUFFER })] : [];
+      // BUFFER_AUTH=module: NOT here — the buffer is deposited through its pool (below), never with core op 24
+      const bufIx = BUFFER > 0n && BUF_AUTH_MODE !== "module" ? [depositBuffer(P, VA, { market: mPub, depositor: O, sourceToken: fTok, amount: BUFFER })] : [];
       if (INS_AUTH_MODE === "module") {   // our insurance prize = LP shares of the market's pool, held by a module receipt of the funder
         const rc = Keypair.generate();
         e.insReceipt = rc.publicKey.toBase58(); save();   // recorded before it is sent (a receipt key is only needed once, to create the account)
@@ -491,6 +523,21 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       } else   // core op 8: no receipt, no shares — it belongs to whoever holds insuranceAuth
         await send(`${s}.insurance`, [depositInsurance(P, VA, { market: mPub, depositor: O, sourceToken: fTok, amount: PRIZE }), ...bufIx]);
       e.insuranceDepositedAt = new Date().toISOString(); e.insuranceDeposited = PRIZE.toString(); e.bufferDeposited = BUFFER.toString(); save();
+    }
+    if (BUF_AUTH_MODE === "module" && BUFFER > 0n && !e.bufferDepositedAt) {   // our buffer = LP shares of the market's BUFFER pool on a module receipt of the funder
+      const VA = { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] };
+      const pre = parseMarket((await acct(conn, mPub))!).buffer ?? 0n, had = e.bufReceipt ? await acct(conn, new PublicKey(e.bufReceipt)) : null;
+      if (had && parseModuleInsReceipt(had).shares > 0n) { e.bufferDepositedAt = new Date().toISOString(); save(); }   // RESUME: the deposit landed, only the record is missing
+      else {
+        // an op-24 deposit somebody made before ours would go to the dead shares with our first deposit: the market's
+        // buffer must be empty (minShares cannot see it: a first deposit always mints amount - 1000)
+        if (pre !== 0n) throw new Error(`${s}: the market's buffer already holds $${U(pre)} before the pool's first deposit — it would be locked with the dead shares; not depositing`);
+        const rc = Keypair.generate();
+        e.bufReceipt = rc.publicKey.toBase58(); save();
+        await send(`${s}.buffer`, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rc.publicKey, lamports: await rent(MODULE_INS_RECEIPT_SIZE), space: MODULE_INS_RECEIPT_SIZE, programId: INSM }),
+          insDeposit(INSM, VA, { market: mPub, receipt: rc.publicKey, owner: O, percolatorProgram: P, sourceToken: fTok, amount: BUFFER, poolCooldownSlots: INS_COOLDOWN, poolWithdrawDelaySlots: BUF_DELAY, poolKind: 1, minShares: BUFFER - DEAD_INS_SHARES, receiptSigner: true })], [rc]);
+        e.bufferDepositedAt = new Date().toISOString(); save();
+      }
     }
     if (!e.quoteVault) {
       await send(`${s}.reward-token-accounts`, tx2, [qv, te, ...(like.burnMode === 1 ? [bs] : [])]);
@@ -561,13 +608,13 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   const lp = vPflKp.publicKey, [vAuth] = deriveVaultAuthority(PV, vKp.publicKey);
   need.solRent += pflRent + (await rent(PV_VAULT_SIZE)) + vaultRent + (await rent(PV_RECEIPT_SIZE)); need.usdc += LP_EQ;
   if (EXEC) { mani.prizes.ammLp = lp.toBase58(); save(); }
-  else say(`  PLAN PercolatorVault (program ${PV.toBase58()}): state ${PV_VAULT_SIZE} B + its portfolio ${PORTFOLIO_SIZE} B (owner = the vault's PDA ["pvlt", vault]) + fee token account (SPL owner = that PDA, no close authority, no delegate) + InitVault (lockup ${VAULT_LOCKUP} slots, no deposit cap, market ids of BTC / ETH) + SetVaultMatcher in ONE tx, AFTER the ctx exists and is read back pinned to that portfolio; first DepositVault $${U(VAULT_PROBE)} + one tiny fill of the cross against it, then DepositVault $${U(LP_EQ - VAULT_PROBE)}: our LP prize = our shares on ONE ${PV_RECEIPT_SIZE} B receipt of the funder; anybody may deposit next to it`);
+  else say(`  PLAN PercolatorVault (program ${PV.toBase58()}): state ${PV_VAULT_SIZE} B + its portfolio ${PORTFOLIO_SIZE} B (owner = the vault's PDA ["pvlt", vault]) + fee token account (SPL owner = that PDA, no close authority, no delegate) + InitVault (lockup ${VAULT_LOCKUP} slots, withdraw delay ${VAULT_WITHDRAW_DELAY} slots, no deposit cap, market ids of BTC / ETH) + SetVaultMatcher in ONE tx, AFTER the ctx exists and is read back pinned to that portfolio; first DepositVault $${U(VAULT_PROBE)} + one tiny fill of the cross against it, then DepositVault $${U(LP_EQ - VAULT_PROBE)}: our LP prize = our shares on ONE ${PV_RECEIPT_SIZE} B receipt of the funder; anybody may deposit next to it`);
   if (!mani.ammVault?.ctx) {
     const ctxKp = Keypair.generate(), ctxRent = await rent(ORACLE_AMM_CTX_SIZE);
     need.solRent += ctxRent;
     const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: ctxKp.publicKey, lamports: ctxRent, space: ORACLE_AMM_CTX_SIZE, programId: AMM }),
       // account 1 of InitOracleAmm is the LP portfolio the ctx is pinned to
-      oracleAmmInit(AMM, { ctx: ctxKp.publicKey, percolator: P, lpPortfolio: lp, ...AMM_PARAMS_EFF, paused: false,
+      oracleAmmInit(AMM, { ctx: ctxKp.publicKey, percolator: P, lpPortfolio: lp, ...AMM_PARAMS_EFF, paused: false, cooldownSlots: AMM_COOLDOWN,
         markets: SYMS.map((s) => ({ marketId: mk[s].marketId, feed: mk[s].feed, feedType: FEED_TYPE.PYTH_V2, feedId: Buffer.from(mk[s].feedId, "hex"), corrGroup: 1, market: mk[s].market, adapterCfg: mk[s].adapterCfg,
           maxInvQty: capOf(s).maxInvQty, maxFillQty: capOf(s).maxFillQty, maxFeedAge: AMM_MAX_FEED_AGE, maxConfBps: MAX_CONF_BPS })) })];
     if (!EXEC) say(`  PLAN OracleAmm ctx ${ORACLE_AMM_CTX_SIZE} B (rent ${sol(ctxRent)} SOL): ctx signs (ownerless from birth), slots BTC/ETH read the SAME Pyth accounts as the markets (maxFeedAge ${AMM_MAX_FEED_AGE} s: every fill is rejected 300 while the price account is older; the adapter's own limit stays ${MAX_FEED_AGE} s), AMM profile "${AMM_PROFILE}", caps ${SYMS.map((s) => `${s} maxInv ${capOf(s).maxInvQty} (~$${U((capOf(s).maxInvQty * mk[s].price) / POS_SCALE)}) / maxFill ${capOf(s).maxFillQty}`).join(", ")}; maxUtil ${AMM_PARAMS_EFF.maxUtilBps} bps; pinned to the vault's portfolio ($${U(LP_EQ)})`);
@@ -576,7 +623,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       const ctx = parseOracleAmmCtx((await acct(conn, ctxKp.publicKey))!);
       const floor = oracleAmmMinHalfSpreadBps({ baseSpreadBps: ctx.baseSpreadBps, reduceSpreadBps: ctx.reduceSpreadBps, maxSkewBps: ctx.maxSkewBps, crossBetaBps: ctx.crossBetaBps } as any);
       mani.ammVault = { kind: "OracleAmm", matcherProgram: AMM.toBase58(), ctx: ctxKp.publicKey.toBase58(), lpPortfolio: lp.toBase58(), ownerKey: null,
-        ...Object.fromEntries(Object.entries(AMM_PARAMS_EFF).map(([k, v]) => [k, Number(v)])), halfSpreadBps: Number(ctx.baseSpreadBps), minHalfSpreadBps: Number(floor), feeOnTop: true,
+        ...Object.fromEntries(Object.entries(AMM_PARAMS_EFF).map(([k, v]) => [k, Number(v)])), halfSpreadBps: Number(ctx.baseSpreadBps), minHalfSpreadBps: Number(floor), feeOnTop: true, cooldownSlots: ctx.cooldownSlots.toString(),
         allowedMarketIds: SYMS.map((s) => mk[s].marketId.toString()),
         markets: SYMS.map((s) => ({ symbol: s, marketId: mk[s].marketId.toString(), market: mk[s].market.toBase58(), feedType: 1, feedAccount: mk[s].feed.toBase58(), feedProgram: ctx.slots.find((x) => x.marketId === mk[s].marketId)!.feedOwner.toBase58(),
           corrGroup: 1, tradeFeeBps: 2, maxInvQty: capOf(s).maxInvQty.toString(), maxFillQty: capOf(s).maxFillQty.toString(), maxFeedAge: AMM_MAX_FEED_AGE.toString(), maxFeedAgeUnit: "seconds", maxConfBps: MAX_CONF_BPS.toString() })),
@@ -596,12 +643,12 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
         SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: lp, lamports: pflRent, space: PORTFOLIO_SIZE, programId: P }),
         SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: vFeeKp.publicKey, lamports: vaultRent, space: TOKEN_ACCOUNT_SIZE, programId: TOKEN_PROGRAM_ID }),
         createInitializeAccount3Instruction(vFeeKp.publicKey, mint, vAuth),
-        pvInitVault(PV, { vault: vKp.publicKey, payer: O, dex: DEX, vaultPortfolio: lp, vaultFeeTok: vFeeKp.publicKey, percolatorProgram: P, matcherProgram: AMM, lockupSlots: VAULT_LOCKUP, depositCap: 0n, minDeposit: 1_000_000n, allowedMarketIds: SYMS.map((s) => mk[s].marketId) }),
+        pvInitVault(PV, { vault: vKp.publicKey, payer: O, dex: DEX, vaultPortfolio: lp, vaultFeeTok: vFeeKp.publicKey, percolatorProgram: P, matcherProgram: AMM, lockupSlots: VAULT_LOCKUP, depositCap: 0n, minDeposit: 1_000_000n, allowedMarketIds: SYMS.map((s) => mk[s].marketId), withdrawDelaySlots: VAULT_WITHDRAW_DELAY }),
         pvSetVaultMatcher(PV, { vault: vKp.publicKey, payer: O, vaultPortfolio: lp, percolatorProgram: P, matcherCtx: ctxK })], [vKp, vPflKp, vFeeKp], 600_000);
     }
     const v = parsePvVault((await acct(conn, vKp.publicKey))!), pf = parsePortfolio((await acct(conn, lp))!), feeProbs = vaultFeeTokProblems((await acct(conn, vFeeKp.publicKey))!, { mint, authority: vAuth });
     if (!pf.owner.equals(vAuth) || !pf.matcherCtx.equals(ctxK) || !v.vaultPortfolio.equals(lp) || feeProbs.length) throw new Error(`the vault is not bound as planned (portfolio owner ${pf.owner.toBase58()}, matcherCtx ${pf.matcherCtx.toBase58()}; ${feeProbs.join("; ")})`);
-    mani.ammVault.vault = { program: PV.toBase58(), state: vKp.publicKey.toBase58(), authority: vAuth.toBase58(), portfolio: lp.toBase58(), feeTok: vFeeKp.publicKey.toBase58(), lockupSlots: VAULT_LOCKUP.toString(), depositCap: "0", minDeposit: "1000000",
+    mani.ammVault.vault = { program: PV.toBase58(), state: vKp.publicKey.toBase58(), authority: vAuth.toBase58(), portfolio: lp.toBase58(), feeTok: vFeeKp.publicKey.toBase58(), lockupSlots: VAULT_LOCKUP.toString(), withdrawDelaySlots: VAULT_WITHDRAW_DELAY.toString(), depositCap: "0", minDeposit: "1000000",
       allowedMarketIds: SYMS.map((s) => mk[s].marketId.toString()), boundAt: new Date().toISOString(), note: "PercolatorVault: no admin, no pause; the state / portfolio / fee-token keypairs have no power after this transaction" };
     mani.ammVault.lpPortfolio = lp.toBase58(); mani.ammVault.pinnedLpPortfolio = ctx.lpPfl!.toBase58(); save();
   }
@@ -702,7 +749,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   }
   if (!EXEC) for (const s of SYMS) {
     need.usdc += PRIZE + BUFFER;
-    say(`  PLAN ${s} buffer: ${BUFFER > 0n ? `DepositBuffer $${U(BUFFER)} (op 24, 9 B data, 7 accounts) in the insurance transaction` : "NO buffer (BUFFER_USD=0): the first bankruptcy on this market, of any size, winds it down"}; bufferAuth ${BUF_AUTH_MODE === "wallet" ? `${O.toBase58()} (the funder: can withdraw it at any time, op 25)` : "ZERO (donate-only: it leaves only as bad-debt payments; swept to the reward pot at resolve)"}. A bankruptcy with bad debt >= the buffer ends the market (WINDDOWN in the liquidation itself)`);
+    say(`  PLAN ${s} buffer: ${BUFFER > 0n ? `DepositBuffer $${U(BUFFER)} (op 24, 9 B data, 7 accounts) in the insurance transaction` : "NO buffer (BUFFER_USD=0): the first bankruptcy on this market, of any size, winds it down"}; bufferAuth ${BUF_AUTH_MODE === "module" ? `the module's buffer pool PDA (our buffer = shares on a module receipt; out through the pool's queue, ${BUF_DELAY} slots after RequestWithdraw; deposited through the pool, NOT op 24)` : BUF_AUTH_MODE === "wallet" ? `${O.toBase58()} (the funder: can withdraw it at any time, op 25)` : "ZERO (donate-only: it leaves only as bad-debt payments; swept to the reward pot at resolve)"}. A bankruptcy with bad debt >= the buffer ends the market (WINDDOWN in the liquidation itself)`);
     say(`  PLAN ${s} insurance: ${INS_AUTH_MODE === "module" ? `InsuranceModule Deposit $${U(PRIZE)} into the market's pool (a module receipt of the funder: ${PRIZE - DEAD_INS_SHARES} shares, ${DEAD_INS_SHARES} dead shares locked for good; Withdraw = cash only, after the ${INS_COOLDOWN}-slot cooldown${INS_DELAY > 0n ? ` and ${INS_DELAY} slots after a RequestWithdraw` : ""}; anybody may deposit next to it` : `core DepositInsurance $${U(PRIZE)} (no receipt account; withdrawable only by insuranceAuth [${INS_AUTH_MODE}], at any time, up to I_m`}; earns NO trade fees; FRONTABLE up to maxFrontBps ${MAX_FRONT_BPS} — lost when a fronted winner's loser goes bankrupt before repaying and the market resolves)`);
   }
   if (EXEC) { Object.assign(mani.prizes, { insurance: mani.markets.BTC.market, ethInsurance: mani.markets.ETH.market }); mani.topup = { perTarget: U(PRIZE), targets: 10, totalUsd: U(PRIZE * 8n + 2n * BUFFER) }; save(); }
@@ -749,7 +796,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     ck.ok(a.market.toBase58() === e.market && a.percolator.equals(P) && a.feedType === FEED_TYPE.PYTH_V2 && a.feedId.toString("hex") === PYTH_FEED_IDS[s], `${s} adapter cfg ${e.adapterCfg}: 312 B, Pyth feed id pinned, bound to the market`);
     ck.ok(rc.market.toBase58() === e.market && rc.dex.equals(DEX) && rc.percolator.equals(P), `${s} reward cfg ${e.rewardCfg}: bound to the v2 market / dex / program`);
     ck.ok(m.insurance + m.insFronted >= PRIZE && m.cumBadDebtPaid === 0n, `${s} insurance $${U(m.insurance)} + fronted $${U(m.insFronted)} (no bad debt paid; no core shares; withdrawable by insuranceAuth only)`);
-    ck.ok(m.buffer !== undefined && m.buffer >= BUFFER && (m.bufferAuth?.toBase58() ?? null) === (BUF_AUTH_MODE === "wallet" ? O.toBase58() : null) && m.cumBadDebtPaid === 0n && m.cumRepaid <= m.cumFronted,
+    ck.ok(m.buffer !== undefined && m.buffer >= BUFFER && (m.bufferAuth?.toBase58() ?? null) === (BUF_AUTH_MODE === "wallet" ? O.toBase58() : BUF_AUTH_MODE === "module" ? bufPoolOf(mk[s].market).toBase58() : null) && m.cumBadDebtPaid === 0n && m.cumRepaid <= m.cumFronted,
       `${s} buffer $${U(m.buffer ?? 0n)} (bufferAuth ${m.bufferAuth?.toBase58() ?? "zero"} [${BUF_AUTH_MODE}]; no bad debt paid; fronted $${U(m.cumFronted)} / repaid $${U(m.cumRepaid)}: fronting a backed gain once positions exist is the feature)`);
     if (INS_AUTH_MODE === "module") {
       const pool = poolOf(new PublicKey(e.market)), pa = await conn.getAccountInfo(pool, "confirmed"), pl = parseInsPool(Buffer.from(pa!.data)), rc = parseModuleInsReceipt((await acct(conn, new PublicKey(e.insReceipt)))!);
@@ -772,8 +819,8 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     let pots = 0n; for (const s of SYMS) pots += parseMarket((await acct(conn, new PublicKey(mani.markets[s].market)))!).realizedPool;
     const sum = c.capital + c.totalLockedMm + l.capital + l.totalLockedMm + [...c.legs, ...l.legs].reduce((a, x) => a + x.posPnl, 0n);
     { const vi = mani.ammVault.vault, v = parsePvVault((await acct(conn, new PublicKey(vi.state)))!), rc = parsePvReceipt((await acct(conn, new PublicKey(vi.receipt)))!);
-      ck.ok(l.owner.equals(vAuth) && v.vaultPortfolio.equals(lp) && v.percolatorProgram.equals(P) && v.dex.equals(DEX) && v.lockupSlots === VAULT_LOCKUP && v.depositCap === 0n && rc.owner.equals(O) && rc.vault.equals(new PublicKey(vi.state)) && rc.shares + DEAD_PV_SHARES <= v.totalShares,
-        `PercolatorVault ${vi.state}: adminless, its PDA ${vAuth.toBase58()} owns the LP portfolio ${lp.toBase58()}, lockup ${v.lockupSlots} slots, no deposit cap; totalShares ${v.totalShares}, our receipt ${vi.receipt} holds ${rc.shares} (dead shares ${DEAD_PV_SHARES})`); }
+      ck.ok(l.owner.equals(vAuth) && v.vaultPortfolio.equals(lp) && v.percolatorProgram.equals(P) && v.dex.equals(DEX) && v.lockupSlots === VAULT_LOCKUP && v.withdrawDelaySlots === VAULT_WITHDRAW_DELAY && v.depositCap === 0n && rc.owner.equals(O) && rc.vault.equals(new PublicKey(vi.state)) && rc.shares + DEAD_PV_SHARES <= v.totalShares,
+        `PercolatorVault ${vi.state}: adminless, its PDA ${vAuth.toBase58()} owns the LP portfolio ${lp.toBase58()}, lockup ${v.lockupSlots} slots, withdraw delay ${v.withdrawDelaySlots} slots, no deposit cap; totalShares ${v.totalShares}, our receipt ${vi.receipt} holds ${rc.shares} (dead shares ${DEAD_PV_SHARES})`); }
     ck.ok(c.owner.equals(O) && sum + pots >= 6n * PRIZE - (6n * PRIZE) / 100n, `prize cross ${crossPfl.toBase58()} $${U(c.capital + c.totalLockedMm)} [${c.legs.filter((x) => x.rawBasis > 0n).map((x) => `${x.sideName} ${x.rawBasis} m${x.marketId}`).join(", ") || "flat"}] + AMM LP ${lp.toBase58()} $${U(l.capital + l.totalLockedMm)} [${l.legs.filter((x) => x.rawBasis > 0n).map((x) => `${x.sideName} ${x.rawBasis} m${x.marketId}`).join(", ") || "flat"}] (+ the markets' pots $${U(pots)}) >= 6 x $${U(PRIZE)} less 1%`);
     if (crossSize) ck.ok(crossSize.legs.every((x) => c.legs.some((y) => y.marketId === mk[x.symbol as Sym].marketId && y.side === (x.takerIsLong ? SIDE.LONG : SIDE.SHORT) && y.rawBasis * 10n >= x.qty * 8n && l.legs.some((z) => z.marketId === y.marketId && z.side === (x.takerIsLong ? SIDE.SHORT : SIDE.LONG) && z.rawBasis >= y.rawBasis))),
       `cross layout: the cross portfolio holds ${crossSize.legs.map((x) => `${x.takerIsLong ? "long" : "short"} ${x.qty} ${x.symbol}`).join(" + ")} in ONE portfolio and the AMM LP the opposite inventory on both markets (${fmtX(crossSize.leverageBps)})`);

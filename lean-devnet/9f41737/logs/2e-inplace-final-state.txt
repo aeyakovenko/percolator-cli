@@ -1,0 +1,2 @@
+percolator_vault 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn: on-chain code 31248 B; first 31248 B sha256 2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb; 2bb0aa2 ELF 2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb; non-zero bytes after it: 0
+oracle_amm_matcher BMnCyNgsQXH7B67KqWjiGru9QhzobQV5mCKd2YV6rG12: on-chain code 25912 B; first 25912 B sha256 f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f; 2bb0aa2 ELF f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f; non-zero bytes after it: 0

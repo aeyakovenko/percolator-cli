@@ -48,7 +48,7 @@ const view = async () => { const v = parsePvVault((await acct(conn, VAULT))!), r
   const lock = pvWithdrawProblem(a.v, a.rc, 1n, slot);
   if (lock) throw new Error(`the receipt is still locked (${lock.why}): wait`);
   if (cmd === "partial") {
-    const r = await refreshed(), mb = vaultMaxBurn(a.v, r.lp, a.rc.shares);
+    const r = await refreshed(), mb = vaultMaxBurn(a.v, r.lp, a.rc);
     const all = await simulate(conn, O, [...r.ixs, pvWithdraw(PV, VA, { ...r.base, burnShares: a.rc.shares })]);
     const max = await simulate(conn, O, [...r.ixs, pvWithdraw(PV, VA, { ...r.base, burnShares: (mb.burn * 995n) / 1000n })]);
     say(`  ${!all.ok ? "OK  " : "FAIL"} WithdrawVault of ALL ${a.rc.shares} shares with the inventory open simulates ${all.name} (refused: the initial margin must stay)`);

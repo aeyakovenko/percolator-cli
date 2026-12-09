@@ -51,18 +51,19 @@ test("live golden: the snapshot exercises the paths that matter (not a golden of
   assert.ok(bundles.some((b) => !b.liq.ok && b.liq.err === "invalidParams"), "mode 0 on a solvent leg is refused");
 });
 
-test("abi: LEAN_CODE is the code the live manifest records, the manifest is of this ABI", () => {
-  // lean-mainnet-v5.json (round 8) once the migration has written it; until then the round-7 manifest, whose
-  // insurance_module entry is the ELF the migration replaces in place (every other program is unchanged)
-  const v5 = path.join(HERE, "../../lean-mainnet-v5.json"), round8 = fs.existsSync(v5) && !!JSON.parse(fs.readFileSync(v5, "utf8")).round8CompleteAt;
-  const mani = JSON.parse(fs.readFileSync(round8 ? v5 : path.join(HERE, "../../lean-mainnet-v4.json"), "utf8"));
-  if (round8) assert.equal(mani.commit, LEAN_REV);
+test("abi: LEAN_CODE is the round-9 code (f09ce3f) as the devnet rehearsal deployed it; the program ids are the live ones; the manifest is of this ABI", () => {
+  // The client speaks the round-9 build. Until the round-9 migration has written lean-mainnet-v6.json the pins are
+  // checked against the devnet rehearsal's manifest (deployed from the pinned ELFs, hashes read back from chain); the
+  // live round-8 manifest (2bb0aa2) still names the same program ids, and its unchanged programs the same code.
+  const v6 = path.join(HERE, "../../lean-mainnet-v6.json"), mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v5.json"), "utf8"));
+  const r9 = JSON.parse(fs.readFileSync(fs.existsSync(v6) ? v6 : path.join(HERE, "../../lean-devnet/f09ce3f/manifest-r9-devnet.json"), "utf8"));
+  assert.equal(r9.commit, LEAN_REV);
   for (const p of LEAN_PROGRAMS) {
-    if (!mani.programs[p] || (!round8 && p === "insurance_module")) continue;
-    assert.equal(mani.programs[p].sha256, LEAN_CODE[p].sha256, `${p} sha256`);
-    assert.equal(mani.programs[p].len, LEAN_CODE[p].len, `${p} length`);
+    assert.equal(r9.programs[p].sha256, LEAN_CODE[p].sha256, `${p} sha256`);
+    assert.equal(r9.programs[p].len, LEAN_CODE[p].len, `${p} length`);
   }
-  assert.deepEqual([LEAN_REV, LEAN_CODE.insurance_module.len, LEAN_CODE.insurance_module.sha256], ["2bb0aa2", 19_120, "0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3"]);
+  for (const p of ["percolator", "oracle_adapter"] as const) assert.equal(mani.programs[p].sha256, LEAN_CODE[p].sha256, `${p}: unchanged since round 8`);
+  assert.deepEqual([LEAN_REV, LEAN_CODE.insurance_module.len, LEAN_CODE.insurance_module.sha256], ["f09ce3f", 21_704, "26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136"]);
   assert.equal(mani.percolator, LEAN_MAINNET.percolator.toBase58());
   assert.equal(mani.oracleAdapter, LEAN_MAINNET.oracleAdapter.toBase58());
   assert.equal(mani.rewardModule, LEAN_MAINNET.rewardModule.toBase58());
@@ -84,13 +85,25 @@ test("monitor: the line of the live deployment (decodeBountySnapshot on the fixt
   const s = decodeBountySnapshot(new PublicKey(ids.percolator),
     syms.map((sym, i) => ({ symbol: sym, key: new PublicKey(mk[i].market), insuranceAuth: new PublicKey(mk[i].insuranceAuth), bufferAuth: new PublicKey(mk[i].bufferAuth), initPrice: BigInt(mk[i].initPrice) })),
     [{ name: "userCross" }, { name: "ammLp" }],
-    [...mk.map((e) => raw(e.market)), raw(ids.userCross), raw(ids.ammLp), raw(mani.ammVault.ctx), ...mk.map((e) => raw(e.rewardCfg))],
-    { amm: { program: new PublicKey(ids.oracleAmmMatcher) }, rewards: syms.map((sym, i) => ({ symbol: sym, program: new PublicKey(ids.rewardModule), market: new PublicKey(mk[i].market) })) });
+    [...mk.map((e) => raw(e.market)), raw(ids.userCross), raw(ids.ammLp), ...mk.map((e) => raw(e.rewardCfg))],
+    { rewards: syms.map((sym, i) => ({ symbol: sym, program: new PublicKey(ids.rewardModule), market: new PublicKey(mk[i].market) })) });
   assert.deepEqual(s.problems, []);
   const btc = parseMarket(raw(mk[0].market).data);
   assert.match(s.line, /^BTC ins=\$693\.42 buf=\$693\.42 status=Active mark=\$[0-9.]+ oi=\d+\/\d+ fund=cap5bps\/8h net=[+-][0-9.]+bps\((longs|shorts)\) \| ETH ins=\$693\.42 buf=\$693\.42 status=Active /);
-  assert.match(s.line, / \| userCross=\$[0-9.]+ \[BTC L 69455 \+ ETH S 2307369 [0-9.]+x; collateral \$[0-9.]+\] \| ammLp=\$[0-9.]+ \[BTC S \d+ \+ ETH L \d+ [0-9.]+x; collateral \$[0-9.]+\] \| amm=live spread=3\/3bps \| rewardPot=BTC:\$[0-9.]+,ETH:\$[0-9.]+$/);
+  assert.match(s.line, / \| userCross=\$[0-9.]+ \[BTC L 69455 \+ ETH S 2307369 [0-9.]+x; collateral \$[0-9.]+\] \| ammLp=\$[0-9.]+ \[BTC S \d+ \+ ETH L \d+ [0-9.]+x; collateral \$[0-9.]+\] \| rewardPot=BTC:\$[0-9.]+,ETH:\$[0-9.]+$/);
   assert.equal(s.markets[0].mark, btc.markPrice);
+  // the OracleAmm ctx is a 1,792 B account since f09ce3f: decoded on the devnet f09ce3f deployment (fixtures/
+  // devnet-r9-vault-accounts.json); the 1,712 B ctx of the r7 state is another ABI and is reported, never decoded
+  const vx = JSON.parse(fs.readFileSync(path.join(HERE, "fixtures/devnet-r9-vault-accounts.json"), "utf8"));
+  const vraw = (n: string) => ({ owner: new PublicKey(vx.accounts[n].owner), data: Buffer.from(vx.accounts[n].data, "base64") });
+  const a = decodeBountySnapshot(new PublicKey(vx.ids.percolator), [{ symbol: "BTC", key: new PublicKey(vx.keys.btcMarket) }], [{ name: "ammLp" }], [vraw("btcMarket"), vraw("vaultPortfolio"), vraw("ctx")], { amm: { program: new PublicKey(vx.ids.oracleAmmMatcher) } });
+  assert.deepEqual(a.problems, []);
+  assert.match(a.line, / \| ammLp=\$[0-9.]+ \[BTC S 20 [0-9.]+x; collateral \$[0-9.]+\] \| amm=live spread=3\/3bps$/);
+  assert.deepEqual([a.amm!.cooldownSlots, a.amm!.exitRequestSlot], [BigInt(vx.ids.ammCooldownSlots), 0n]);
+  const exiting = Buffer.from(vraw("ctx").data); exiting.writeBigUInt64LE(77n, 320); exiting.writeBigUInt64LE(377n, 328);
+  assert.match(decodeBountySnapshot(new PublicKey(vx.ids.percolator), [], [], [{ owner: vraw("ctx").owner, data: exiting }], { amm: { program: new PublicKey(vx.ids.oracleAmmMatcher) } }).line, /ALERT=ammCtx: an exit was requested at slot 77: inventory-increasing quotes stop at slot 377/);
+  const old = decodeBountySnapshot(new PublicKey(ids.percolator), [], [], [raw(mani.ammVault.ctx)], { amm: { program: new PublicKey(ids.oracleAmmMatcher) } });
+  assert.match(old.line, /amm=INVALID \| ALERT=ammCtx: size 1712 != 1792/);
   // a wrong expected key is an ALERT and a new change key
   const bad = decodeBountySnapshot(new PublicKey(ids.percolator), [{ symbol: "BTC", key: new PublicKey(mk[0].market), bufferAuth: null }], [], [raw(mk[0].market)]);
   assert.match(bad.line, /ALERT=BTC market: bufferAuth .* != expected ZERO/);

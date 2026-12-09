@@ -8,7 +8,7 @@ import {
   IX, ADAPTER_IX, REWARD_IX, SEED, TOKEN_PROGRAM_ID, SYSTEM_PROGRAM_ID,
   SPL_TOKEN_ACCOUNT_RENT, TRADE_MODE, COLLATERAL_DECIMALS,
   MAX_LEGS, BPS_DEN, ORACLE_AMM_IX, FEED_TYPE,
-  ORACLE_AMM_HEADER_LEN, ORACLE_AMM_DESC_LEN,
+  ORACLE_AMM_HEADER_LEN, ORACLE_AMM_DESC_LEN, MAX_AMM_COOLDOWN_SLOTS,
   MAX_PRICE, MAX_OI,
 } from "./constants.js";
 import { fundingCfgProblem } from "./abi.js";
@@ -460,6 +460,9 @@ export interface OracleAmmParams {
   maxUtilBps: bigint;
   /** true = inventory-increasing fills fail with oracleAmm.paused (600); reducing fills still quote. */
   paused?: boolean;
+  /** Slots (<= 1,512,000; default 0) between the LP owner's RequestAmmExit and the end of inventory-increasing quotes.
+   *  Only the LP portfolio's OWNER can request the exit: with a PercolatorVault as LP nobody can, and this is inert. */
+  cooldownSlots?: bigint;
   // ---- EV+ extras (3faf5b3); every one defaults to 0 = off and only ever WIDENS inventory-increasing quotes
   //      (crossBeta can also tighten a cross-hedging fill by up to crossBetaBps).
   /** Max cross-asset skew (bps, u16): markets sharing a non-zero `corrGroup` pay up to +crossBeta for adding same-direction
@@ -538,15 +541,15 @@ function oracleAmmHeader(fn: string, len: number, a: OracleAmmParams): Buffer {
 }
 
 /**
- * OracleAmm op 0 InitOracleAmm. `ctx` = fresh zeroed ORACLE_AMM_CTX_SIZE (1,712 B) account owned by the
+ * OracleAmm op 0 InitOracleAmm. `ctx` = fresh zeroed ORACLE_AMM_CTX_SIZE (1,792 B) account owned by the
  * OracleAmmMatcher program; it SIGNS (create it in the same transaction). No owner is stored: the ctx is immutable
  * from birth. `markets` = 1..8 slots. `lpPortfolio` is the ONLY portfolio the ctx will ever quote for (its key is
  * pinned at ctx @80 — the account need not exist yet); the Dex of market 0 is pinned at @112.
  * Accounts: ctx(W,S), lpPortfolio, percolator program, then per market (feed_i, market_i, adapterCfg_i).
- * Data (64 + 80n B): [0, paused, n, pad, baseSpreadBps@4, reduceSpreadBps@12, maxSkewBps@20, impactBps@28, confMultBps@36,
+ * Data (64 + 80n + 8 B): [0, paused, n, pad, baseSpreadBps@4, reduceSpreadBps@12, maxSkewBps@20, impactBps@28, confMultBps@36,
  *   maxUtilBps@44, crossBetaBps:u16@52, toxicFlowMaxBps:u16@54, basisSurchargeBps:u16@56, quadImpactBps:u16@58, volMultBps:u16@60,
  *   ewmaDecaySlots:u16@62, then per market @64+80i: feedType:u8, flags:u8, corrGroup:u8, pad5, marketId, maxInvQty, maxFillQty,
- *   maxFeedAge, maxConfBps, feedId:32].
+ *   maxFeedAge, maxConfBps, feedId:32; then cooldownSlots:u64 @64+80n (read as 0 when the data ends before it)].
  */
 export function oracleAmmInit(m: PublicKey, a: { ctx: PublicKey; percolator: PublicKey; lpPortfolio: PublicKey; markets: OracleAmmMarketSpec[] } & OracleAmmParams) {
   const fn = "oracleAmmInit";
@@ -554,8 +557,11 @@ export function oracleAmmInit(m: PublicKey, a: { ctx: PublicKey; percolator: Pub
   const n = a.markets?.length ?? 0;
   if (n < 1 || n > MAX_LEGS) throw new RangeError(`${fn}: needs 1..${MAX_LEGS} markets, got ${n}`);
   a.markets.forEach((s, i) => { if (!s.market || !s.adapterCfg) throw new Error(`${fn}: markets[${i}] needs market (the Market account) and adapterCfg`); });
-  const d = oracleAmmHeader(fn, ORACLE_AMM_HEADER_LEN + ORACLE_AMM_DESC_LEN * n, a);
+  const cooldown = reqU64(fn, "cooldownSlots", a.cooldownSlots ?? 0n);
+  if (cooldown > MAX_AMM_COOLDOWN_SLOTS) throw new RangeError(`${fn}: cooldownSlots must be <= ${MAX_AMM_COOLDOWN_SLOTS}`);
+  const d = oracleAmmHeader(fn, ORACLE_AMM_HEADER_LEN + ORACLE_AMM_DESC_LEN * n + 8, a);
   d.writeUInt8(n, 2);
+  d.writeBigUInt64LE(cooldown, ORACLE_AMM_HEADER_LEN + ORACLE_AMM_DESC_LEN * n);
   const seen = new Set<bigint>();
   a.markets.forEach((s, i) => {
     const o = ORACLE_AMM_HEADER_LEN + ORACLE_AMM_DESC_LEN * i, what = `markets[${i}]`;
@@ -586,6 +592,19 @@ export function oracleAmmInit(m: PublicKey, a: { ctx: PublicKey; percolator: Pub
     ...a.markets.flatMap((s, i): [string, PublicKey][] => [[`markets[${i}].feed`, s.feed], [`markets[${i}].market`, s.market]])]);
   reqDistinct(fn, [["ctx", a.ctx], ...a.markets.map((s, i): [string, PublicKey] => [`markets[${i}].adapterCfg`, s.adapterCfg])]);
   return ix(m, [w(a.ctx, true), r(a.lpPortfolio), r(a.percolator), ...a.markets.flatMap((s) => [r(s.feed), r(s.market), r(s.adapterCfg)])], d);
+}
+/** OracleAmm op 3 RequestAmmExit / op 4 CancelAmmExit. Accounts (exactly 3): ctx(W), lpPortfolio, lpOwner(S) = the
+ *  OWNER of the ctx's LP portfolio (111 otherwise). Request (not while paused: 600; one at a time: 607) freezes the
+ *  reward counters and sets exitUnlockSlot = slot + cooldownSlots, from which inventory-increasing quotes fail 600
+ *  (reducing ones never stop); Cancel (608 when none) clears it and restarts startSlot. A PercolatorVault never
+ *  signs these for its portfolio: for a vault LP neither can be sent. */
+export function oracleAmmRequestExit(m: PublicKey, a: { ctx: PublicKey; lpPortfolio: PublicKey; lpOwner: PublicKey }) {
+  reqDistinct("oracleAmmRequestExit", [["ctx", a.ctx], ["lpPortfolio", a.lpPortfolio], ["lpOwner", a.lpOwner]]);
+  return ix(m, [w(a.ctx), r(a.lpPortfolio), r(a.lpOwner, true)], Buffer.from([ORACLE_AMM_IX.RequestExit]));
+}
+export function oracleAmmCancelExit(m: PublicKey, a: { ctx: PublicKey; lpPortfolio: PublicKey; lpOwner: PublicKey }) {
+  reqDistinct("oracleAmmCancelExit", [["ctx", a.ctx], ["lpPortfolio", a.lpPortfolio], ["lpOwner", a.lpOwner]]);
+  return ix(m, [w(a.ctx), r(a.lpPortfolio), r(a.lpOwner, true)], Buffer.from([ORACLE_AMM_IX.CancelExit]));
 }
 
 /** The one offer of a raw OracleAmmQuote request (what core serializes per leg). */

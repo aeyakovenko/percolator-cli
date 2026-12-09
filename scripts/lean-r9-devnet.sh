@@ -17,7 +17,24 @@ RPC="https://devnet.helius-rpc.com/?api-key=$(tr -d '[:space:]' < "$HOME/.helius
 SOLANA="${SOLANA_CLI:-$HOME/.local/agave-latest/bin/solana}"
 mask() { sed -u -E 's/api-key=[^ &"]+/api-key=***/g; s/Bearer [A-Za-z0-9._-]+/Bearer ***/g' | grep --line-buffered -v 'npm warn'; }
 grep -q '"cluster": "devnet' "$MANI" || { echo "$MANI is not a devnet manifest" >&2; exit 2; }
+SCRATCH="${R9_SCRATCH:-${TMPDIR:-/tmp}/lean-r9-rehearsal}"; TAG=$(basename "$MANI" .json)
 case "${1:-}" in
+  start)   # the PRODUCTION start scripts (2 keepers + liquidator) on $MANI; logs under ${2:-<manifest dir>/keepers}
+    L="${2:-$(dirname "$MANI")/keepers-$TAG}"; mkdir -p "$L" "$SCRATCH"
+    printf 'ORACLE_KEYPAIR=%s\nFEE_PAYER=oracle\nBUDGET_SOL_PER_DAY=5\n' "$KEYS/liquidator.json" > "$SCRATCH/keepers-$TAG.env"
+    printf 'LIQUIDATOR_KEYPAIR=%s\nBUFFER_MIN_USD=1\nBUDGET_SOL_PER_DAY=5\nLOCK_FILE=%s\nHEALTH_FILE=%s\nBUDGET_DIR=%s\n' "$KEYS/liquidator.json" "$SCRATCH/liquidator-$TAG.lock" "$SCRATCH/liquidator-$TAG.health.json" "$SCRATCH/liq-budget-$TAG" > "$SCRATCH/liquidator-$TAG.env"
+    unset LEAN_RPC_URL SOLANA_RPC_URL
+    LEAN_MANIFEST="$MANI" LEAN_R5_KEEPERS_ENV="$SCRATCH/keepers-$TAG.env" R5_KEEPERS_PAUSE="$SCRATCH/keepers.pause" R5_KEEPER_LOG_DIR="$L" scripts/lean-r5-keepers-start.sh --live
+    LEAN_MANIFEST="$MANI" LEAN_R5_LIQUIDATOR_ENV="$SCRATCH/liquidator-$TAG.env" R5_LIQUIDATOR_PAUSE="$SCRATCH/liquidator.pause" R5_LIQUIDATOR_LOG="$L/liquidator.out" scripts/lean-r5-liquidator-start.sh --live ;;
+  stop)
+    for mk in $(node -e 'const m=require(process.argv[1]);console.log(Object.values(m.markets).map(x=>x.market).join(" "))' "$MANI"); do
+      f="${TMPDIR:-/tmp}/lean-quote-keeper-$mk.lock"; [ -r "$f" ] || { echo "$mk: no keeper lock"; continue; }
+      pid=$(awk '{print $1; exit}' "$f"); kill -TERM "$pid" 2>/dev/null && echo "$mk: keeper pid $pid stopped" || echo "$mk: pid $pid already gone"
+    done
+    f="$SCRATCH/liquidator-$TAG.lock"
+    if [ -r "$f" ]; then pid=$(awk '{print $1; exit}' "$f"); kill -TERM "$pid" 2>/dev/null && echo "liquidator pid $pid stopped" || echo "liquidator pid $pid already gone"; else echo "no liquidator lock $f"; fi ;;
+  monitor)
+    LEAN_MANIFEST="$MANI" LEAN_RPC_URL="$RPC" npx tsx scripts/_lean-oi-monitor.ts --once 2>&1 | mask ;;
   run)
     shift; R9_MANIFEST="$MANI" R9_KEY_DIR="$KEYS" SOLANA_RPC_URL="$RPC" LEAN_RPC_URL="$RPC" npx tsx "$@" 2>&1 | mask ;;
   upgrade)

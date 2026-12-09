@@ -1,0 +1,55 @@
+== auth
+  BTC: the funder's core WithdrawBuffer $1 (op 25) -> ix#1 102 unauthorized; core WithdrawInsurance $1 (op 9) -> ix#1 102 unauthorized
+  ETH: the funder's core WithdrawBuffer $1 (op 25) -> ix#1 102 unauthorized; core WithdrawInsurance $1 (op 9) -> ix#1 102 unauthorized
+conservation: @slot 531323665 V=$220.000000 SPL=$220.000000 C=$139.924081 I=$40.000000 R=$0.000001 Rew=$0.075918 B=$40.000000
+== hole
+  fresh 136 B receipt G2ZEc7u6oqFQTPbN2DYXDFDRPg6gUPyKb27RCsz7JS4S: Deposit $2.000000 5D8SiEHCkbqHZYWwucAr4PkXPG7oL3aVBrYkxiFUx2vsozMFqfd69hUSDcDuNvtBRpz6VddrbGwf6o2p7iVBsMmG
+  BTC INSURANCE pool: totalShares 22000000, cash $22.000000 | receipt: shares 2000000 (worth $2.000000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531323674 requestSlot 0 minShares 2000000 @531323675
+  RequestWithdraw ALL right after the deposit: 246CSJR6g2yM8pQSNyzo9kPcjwcBPVdfPLJZtbLXCHo5f2Gc3hrBwuhYrtL3oTTGoZz1wW2EvS1m2RzTwvGk85vN
+  BTC INSURANCE pool: totalShares 22000000, cash $22.000000 | receipt: shares 2000000 (worth $2.000000 cash) pending 2000000 unlock 531323980 exitCapPayout 2000000 startSlot 531323674 requestSlot 531323680 minShares 2000000 @531323683
+  waiting for the unlock slot 531323980 (delay 300) — from here on the request stays matured for good …
+  a LATER Deposit of $1 on the same receipt (sets startSlot = now): mgYnT43Zg3T6UoJM4En7inZcFaUVgTANkakK95kmuAHQpvGUZRsWrBxceeai3vNwfMwrYMzzmXab1bgptzMw4zc
+  BTC INSURANCE pool: totalShares 23000000, cash $23.000000 | receipt: shares 3000000 (worth $3.000000 cash) pending 2000000 unlock 531323980 exitCapPayout 2000000 startSlot 531324001 requestSlot 531323680 minShares 2000000 @531324003
+  => startSlot moved to the deposit slot, the request (pending 2000000, unlock 531323980) is untouched
+  IMMEDIATELY after that deposit, no new wait: Withdraw 2000000 shares exRzVSJHQZbta711d3CFd8MB7xTEB6Ctz63tmR2vMh6FmXkqNL7HVRKbJ96je2mPK6iewK6eccS1UyfHLTmEtcd -> PAID $2.000000 (client predicted $2.000000; live value $2.000000; the cap left $0.000000 in the pool)
+  BTC INSURANCE pool: totalShares 21000000, cash $21.000000 | receipt: shares 1000000 (worth $1.000000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531324001 requestSlot 0 minShares 1000000 @531324009
+  the shares of the later deposit are NOT covered: Withdraw 1000000 now -> ix#1 511 ins.withdrawNotRequested
+  cleanup: RequestWithdraw the rest xnnK9zMfSVBiXo9M7k2HzT9tLGpjuZd7t6cFsnUNUBy16zL4KeD4Uvem81zFvikDza5y74VSUY7Saoq7sRhh9Rq
+  after its own delay: Withdraw 1000000 shares kox9DRaxWgMhmJ9QRuBi1yskZp7NLtxUNTErTmn2mtho3P4UXUUBaJHssZke5DCWfvdzUDvdBEUYk5q9cECTyGd -> PAID $1.000000 (client predicted $1.000000; live value $1.000000; the cap left $0.000000 in the pool)
+  CloseReceipt 42v9msKjecYRNeXZEJC3qC6ZFTt6Xz1fPZP6nZbsfLdBysHoz2nhTZDJhSE8xjWANBm23JR4WhiBxK2vbjvLomNN
+conservation: @slot 531324341 V=$220.000000 SPL=$220.000000 C=$139.924081 I=$40.000000 R=$0.000001 Rew=$0.075918 B=$40.000000
+== cap
+  fresh 136 B receipt 6D9Q6qxbkM1ts39CooRuBjmVHomkGTDERokupgA5xoVn: Deposit $2.000000 QzfiPto9JnBRy12SEoRiigZqBgyu4ee8GMaUhqUABL7mcumwrwv87BbuJDR1Mh6JhAcCnhn6azPrqvyYVLLcjEm
+  ETH BUFFER pool: totalShares 22000000, cash $22.000000 | receipt: shares 2000000 (worth $2.000000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531324352 requestSlot 0 minShares 2000000 @531324355
+  RequestWithdraw ALL: 55QSNH3R2ChDWCxkEhPzBbXkXZMhv4NfsbuJQn5FXtH6wCWz7Tw5orFYBqP2b4XYpEEXjr6dLtmTpXJRLqqgFzbp
+  ETH BUFFER pool: totalShares 22000000, cash $22.000000 | receipt: shares 2000000 (worth $2.000000 cash) pending 2000000 unlock 531324658 exitCapPayout 2000000 startSlot 531324352 requestSlot 531324358 minShares 2000000 @531324359
+  somebody DONATES $11.000000 to the market's buffer with core op 24 (NAV per share x 1.5): 5oY5fomx5PcBZmND3rAACic3eCXz6UEvFk41Hvq9o7dot9z1BiD2jjsdPFwWupeP1AA1BcnpE1Sn3LDuFggxRXxF
+  ETH BUFFER pool: totalShares 22000000, cash $33.000000 | receipt: shares 2000000 (worth $3.000000 cash) pending 2000000 unlock 531324658 exitCapPayout 2000000 startSlot 531324352 requestSlot 531324358 minShares 2000000 @531324364
+  half of the queued shares under the matured request: Withdraw 1000000 shares 2tcP5yeusZtdFmKhDVFeApGqH5Kiuz1uPQPq9QduFW7kLqY7bZs3SLZGsSsL64Ve19xQBHZubVM5gGcppcBY6dto -> PAID $1.000000 (client predicted $1.000000; live value $1.500000; the cap left $0.500000 in the pool)
+  ETH BUFFER pool: totalShares 21000000, cash $32.000000 | receipt: shares 1000000 (worth $1.523809 cash) pending 1000000 unlock 531324658 exitCapPayout 1000000 startSlot 531324352 requestSlot 531324358 minShares 1000000 @531324679
+  CancelWithdraw 2oczAvoyKSrKoUEwcAR37Pzd1a7oW3Ha34QfnkeZfXFWsW4goPMrASkxWi9a3wfKf6RcRT28wuD6aWB3dktAxJ4j + RequestWithdraw the rest again 4HhUUWfoVBunko8bsRGBjNmg94f8ggec3hFBD8t6xH7NJY6m5PcAizaZTpGXotgJUWbtzPxTSr8E3hqaBpseoMb9
+  ETH BUFFER pool: totalShares 21000000, cash $32.000000 | receipt: shares 1000000 (worth $1.523809 cash) pending 1000000 unlock 531324991 exitCapPayout 1523809 startSlot 531324686 requestSlot 531324691 minShares 1000000 @531324692
+  the rest under the NEW request (cap = the live value at the new request): Withdraw 1000000 shares 3NRpvFC1vHpbhah65LnFochYCkczwWuVhSQdKvsX98mYoNPJ5ErF9aa76ss32eCKTDtgXyUCD4nZm37ZeReMcm3H -> PAID $1.523809 (client predicted $1.523809; live value $1.523809; the cap left $0.000000 in the pool)
+  CloseReceipt 4RhNG76bDd4YNRxMxc7Vxz4P5X5MMLNDYsYJQAQwedCuvidC4JrVqoKhC4ndwZ1AVNQhLuSLMqEPr7MsuKGNRTeA
+  ETH BUFFER pool: totalShares 20000000, cash $30.476191 | receipt: shares 19999000 (worth $30.474667 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531323446 requestSlot 0 minShares 19999000 @531325019  <- what the first, capped withdrawal left behind now belongs to the remaining shares (ours and the dead ones)
+conservation: @slot 531325019 V=$230.476191 SPL=$230.476191 C=$139.924081 I=$40.000000 R=$0.000001 Rew=$0.075918 B=$50.476191
+== reversible
+  BTC BUFFER pool: totalShares 20000000, cash $20.000000 | receipt: shares 19999000 (worth $19.999000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531323411 requestSlot 0 minShares 19999000 @531325023
+  RequestWithdraw ALL 19999000 shares of OUR receipt 5q2DHYfygZUmrwCCpfDLNbtT7yNJW4c43drQmsfT73rN: 5kkKEYwW9zGoze92gbgtZo56HJAMX1ZVMyrLFRfy9fFN2mdTyJSNyyE4ydffSX1syuNax7CUJsRCKuVoA2N9g27H
+  BTC BUFFER pool: totalShares 20000000, cash $20.000000 | receipt: shares 19999000 (worth $19.999000 cash) pending 19999000 unlock 531325328 exitCapPayout 19999000 startSlot 531323411 requestSlot 531325028 minShares 19999000 @531325029
+  before the unlock slot: Withdraw -> ix#1 513 ins.withdrawTimerActive
+  OUR buffer money: Withdraw 19999000 shares 216FRZpuhSvw7UjxrXRoAvjANu1TzkR49k1ab6xiGbY5DprfpkibV55xBeFhPZE6CxK9cRJVEMBxfwMGrNmxWdk8 -> PAID $19.999000 (client predicted $19.999000; live value $19.999000; the cap left $0.000000 in the pool)
+  BTC BUFFER pool: totalShares 1000, cash $0.001000 | receipt: shares 0 (worth $0.000000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531323411 requestSlot 0 minShares 0 @531325351
+  => $19.999000 of $19.999000 cash value came back; $0.001000 stays in the market for the 1000 remaining shares
+  funding the SAME receipt again with $19.999000: 3n2FZ9QKn9hmEmbL4HbxVTUALSvJ28MdG5aZCuDQ9yQ8E2yQfGnMdXzm5g5mQT1BEafbYeGA17Fn8WE6WTcpJ2e4
+  BTC BUFFER pool: totalShares 20000000, cash $20.000000 | receipt: shares 19999000 (worth $19.999000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531325355 requestSlot 0 minShares 19999000 @531325356
+  BTC INSURANCE pool: totalShares 20000000, cash $20.000000 | receipt: shares 19999000 (worth $19.999000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531323405 requestSlot 0 minShares 19999000 @531325356
+  RequestWithdraw ALL 19999000 shares of OUR receipt 2RRqoZEHzpyNxAfq2kh4XQL2e4n2UGfSmWaCwQy6C2MH: 5Cbh6D3iDg1wcesCSjmsgGbca6xMkjZteXQQV2kprNUVKe6Qgz1vK4yUVcHaY12mxtUU7Ug4vUC2YrQtzTDsqB7h
+  BTC INSURANCE pool: totalShares 20000000, cash $20.000000 | receipt: shares 19999000 (worth $19.999000 cash) pending 19999000 unlock 531325660 exitCapPayout 19999000 startSlot 531323405 requestSlot 531325360 minShares 19999000 @531325361
+  before the unlock slot: Withdraw -> ix#1 513 ins.withdrawTimerActive
+  OUR insurance money: Withdraw 19999000 shares 4Sn8P1Ru3SAvbqeXFEutuc6AnMzfu9WXc9XmRcrCSrLEFUZhGZVaTHzzyCudW1zqyJxpvLQCXfoZz6XzftFJPDwZ -> PAID $19.999000 (client predicted $19.999000; live value $19.999000; the cap left $0.000000 in the pool)
+  BTC INSURANCE pool: totalShares 1000, cash $0.001000 | receipt: shares 0 (worth $0.000000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531323405 requestSlot 0 minShares 0 @531325683
+  => $19.999000 of $19.999000 cash value came back; $0.001000 stays in the market for the 1000 remaining shares
+  funding the SAME receipt again with $19.999000: 61PsyrG7MB6JkKy1MwAzbjVF2AoWa7wDRt2e9B3QoW15CCTu5KhgfrdXLRqudQC7A4ATBqS6ZT2eujTiRy94fpdf
+  BTC INSURANCE pool: totalShares 20000000, cash $20.000000 | receipt: shares 19999000 (worth $19.999000 cash) pending 0 unlock 0 exitCapPayout 0 startSlot 531325687 requestSlot 0 minShares 19999000 @531325688
+conservation: @slot 531325688 V=$230.476191 SPL=$230.476191 C=$139.924081 I=$40.000000 R=$0.000001 Rew=$0.075918 B=$50.476191

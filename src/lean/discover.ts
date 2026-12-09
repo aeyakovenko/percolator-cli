@@ -68,7 +68,7 @@ export async function snapshotDex(conn: Connection, programId: PublicKey, dexAdd
 }
 
 // ---------------------------------------------------------------- satellite programs
-/** OracleAmm ctxs (1,712 B "MRET") of an OracleAmmMatcher program; `lpPortfolio` / `dex` match the ctx's pins. */
+/** OracleAmm ctxs (1,792 B "MRET") of an OracleAmmMatcher program; `lpPortfolio` / `dex` match the ctx's pins. */
 export const discoverOracleAmmCtxs = (conn: Connection, oracleAmmProgram: PublicKey, opts: { lpPortfolio?: PublicKey; dex?: PublicKey } = {}) =>
   scan<OracleAmmCtx>(conn, oracleAmmProgram, ORACLE_AMM_CTX_SIZE, MAGIC.MRET, keyFilters([[AmmOff.lpPfl, opts.lpPortfolio], [AmmOff.dex, opts.dex]]), parseOracleAmmCtx);
 

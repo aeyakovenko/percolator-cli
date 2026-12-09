@@ -64,11 +64,14 @@ if (EXTRAS_ON && MANI.rewardModule) {
   }
 }
 if (EXTRAS_ON && MANI.insuranceModule) {
-  const pools = symbols.map((s, i) => ({ s, e: MANI.markets[s], market: M_KEYS[i] })).filter((x) => x.e?.insPool && x.e?.insReceipt);
+  // per market: its insurance pool and (from round 9 on) its buffer pool, each with OUR receipt
+  const pools = symbols.flatMap((s, i) => { const e = MANI.markets[s] ?? {}; return [
+    { s, market: M_KEYS[i], pool: e.insPool, receipt: e.insReceipt, cd: e.insCooldownSlots, delay: e.insWithdrawDelaySlots },
+    { s, market: M_KEYS[i], pool: e.bufPool, receipt: e.bufReceipt, cd: e.bufCooldownSlots, delay: e.bufWithdrawDelaySlots }]; }).filter((x) => x.pool && x.receipt);
   if (pools.length) {
-    X_SPEC.insPools = pools.map((x) => ({ symbol: x.s, program: new PublicKey(MANI.insuranceModule), pool: new PublicKey(x.e.insPool), market: x.market,
-      ...(x.e.insCooldownSlots !== undefined ? { cooldownSlots: BigInt(x.e.insCooldownSlots) } : {}), ...(x.e.insWithdrawDelaySlots !== undefined ? { withdrawDelaySlots: BigInt(x.e.insWithdrawDelaySlots) } : {}), ...(MANI.upgradeAuthority ? { owner: new PublicKey(MANI.upgradeAuthority) } : {}) }));
-    X_KEYS.push(...pools.flatMap((x) => [new PublicKey(x.e.insPool), new PublicKey(x.e.insReceipt)]));
+    X_SPEC.insPools = pools.map((x) => ({ symbol: x.s, program: new PublicKey(MANI.insuranceModule), pool: new PublicKey(x.pool), market: x.market,
+      ...(x.cd !== undefined ? { cooldownSlots: BigInt(x.cd) } : {}), ...(x.delay !== undefined ? { withdrawDelaySlots: BigInt(x.delay) } : {}), ...(MANI.upgradeAuthority ? { owner: new PublicKey(MANI.upgradeAuthority) } : {}) }));
+    X_KEYS.push(...pools.flatMap((x) => [new PublicKey(x.pool), new PublicKey(x.receipt)]));
   }
 }
 

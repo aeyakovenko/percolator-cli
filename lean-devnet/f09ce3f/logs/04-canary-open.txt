@@ -1,0 +1,16 @@
+CANARY DEVNET on devnet: manifest lean-devnet/f09ce3f/manifest-r9-devnet.json, portfolio AQ8NddLayFFcdhE9dAVcyNeyQDaVewTe4GxotxubVZzk, state lean-devnet/f09ce3f/manifest-r9-devnet.canary-state.json
+
+[0 preflight]
+  OK   manifest round 9, layout cross-amm; OracleAmm ctx FNkprJRsjLbRyv6Z8rD1qLFu2Khn6vLF2oYb6WLLpixj live and pinned to the LP 7N664HYCLHFDFkKPRNnKeP5PRFhsjVvtbFwKuPqPYsev ($110.163241)
+  OK   BTC 34WmKTTw4qHjXAHTmoaFHhriW73xov85TsVpSUJineEH (id 1): Active, mark $49923.421265, oracle age 62 slots, IM 500 / MM 250 / liqFee 50 bps, buffer $20.000000; the LP's inventory 1900 of maxInvQty 2090 (utilisation allows 2206): room for 190 units = $9.485451; maxFillQty 298
+  OK   ETH 8FYRtj1QhdzUv1vWnZn8e4FjkZjbKXjrApGzM1ssxnVT (id 2): Active, mark $1501.694785, oracle age 55 slots, IM 500 / MM 250 / liqFee 50 bps, buffer $20.000000; the LP's inventory 63116 of maxInvQty 69427 (utilisation allows 73359): room for 6311 units = $9.477196; maxFillQty 9918
+  OK   the funder's token account holds $1978.000000: CANARY_USD $2.000000 leaves $1976.000000 (at least $0.000000 must stay)
+  FAIL plan: $2.000000 of collateral, opening cost ~12 bps of the notional, equity 40 % above the initial margin -> notional ~$28.089887 ($14.044943 per leg — MORE than the AMM's room: lower CANARY_USD) = ~14.28x of the equity that is left (IM limit 20.00x)
+  at that leverage it is LIQUIDATABLE after ~4.50 % against both legs at once (BTC down AND ETH up; about twice that on one leg alone) and BANKRUPT after ~7.00 %. The exact figures are printed from the chain once it is open
+  liquidator takeover portfolio 9BusKBeR21v2xUziaPh2tGsNLFrSBbdoc4cNh7MkQ9nr: free $20.000000 -> one Liquidate (mode 1) can take over $400.000000 of notional: a whole canary leg
+  OK   the canary is NOT among the manifest's prize / LP portfolios (the liquidator's OWN_PORTFOLIOS default): it is liquidated like anybody's, without own-winner refreshes
+  OK   ONE simulated transaction [create the portfolio (976 B, rent 0.00284 SOL), InitPortfolio owner = the funder, DepositCollateral $2.000000, OracleAmm fill buy 140 BTC]: OK (15091 CU)
+  OK   conservation after the preflight (nothing sent): V == SPL == C + I + R + F + B @slot 531323936 V=$222.000000 SPL=$222.000000 C=$139.924081 I=$42.000000 R=$0.000001 Rew=$0.075918 B=$40.000000
+CANARY ERR Error: preflight failed (1): nothing was sent
+    at <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/lean-canary.ts:218:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)

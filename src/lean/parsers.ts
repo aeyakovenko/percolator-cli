@@ -148,7 +148,7 @@ export function parsePortfolio(b: Buffer): Portfolio {
 /** Legs the program's same-slot freshness check covers (active and not flat). */
 export const openLegs = (p: Portfolio) => p.legs.filter((l) => l.side !== SIDE.FLAT);
 
-// ---------------------------------------------------------------- OracleAmm ctx (1,712 B)
+// ---------------------------------------------------------------- OracleAmm ctx (1,792 B)
 export interface OracleAmmSlot {
   marketId: bigint; feedType: number; pinFeedId: boolean;
   /** correlation group (0 = independent) */
@@ -178,6 +178,15 @@ export interface OracleAmmCtx {
   baseSpreadBps: bigint; reduceSpreadBps: bigint; maxSkewBps: bigint; impactBps: bigint; confMultBps: bigint; maxUtilBps: bigint;
   crossBetaBps: bigint; toxicFlowMaxBps: bigint; basisSurchargeBps: bigint; quadImpactBps: bigint; volMultBps: bigint; ewmaDecaySlots: bigint;
   paused: boolean;
+  /** frozen at init: slots between the LP owner's RequestAmmExit and the end of inventory-increasing quotes (600) */
+  cooldownSlots: bigint;
+  /** the LP owner's exit request: its slot (0 = none) and the slot from which increasing quotes fail. Only the LP
+   *  portfolio's owner can set them — never a PercolatorVault's PDA — so with a vault LP both stay 0. */
+  exitRequestSlot: bigint; exitUnlockSlot: bigint;
+  /** reward counters, read by no gate: slot of init / the last CancelAmmExit; fills, quantity, notional and slots
+   *  counted while no exit is pending; the slot they were last brought up to; the SMALLEST LP equity (capital +
+   *  totalLockedMm) any quote ever saw (0 = none yet) */
+  startSlot: bigint; totalFillCount: bigint; totalVolumeQty: bigint; totalVolumeNotional: bigint; cumActiveSlots: bigint; lastRewardSlot: bigint; minEquity: bigint;
   /** allowlist + per-market feed/cap slots, index-aligned */
   allowedCount: number; allowedMarkets: bigint[]; slots: OracleAmmSlot[];
 }
@@ -196,7 +205,10 @@ export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
     impactBps: u64(b, O.impactBps), confMultBps: u64(b, O.confMultBps), maxUtilBps: u64(b, O.maxUtilBps),
     crossBetaBps: u16(O.crossBetaBps), toxicFlowMaxBps: u16(O.toxicFlowMaxBps), basisSurchargeBps: u16(O.basisSurchargeBps),
     quadImpactBps: u16(O.quadImpactBps), volMultBps: u16(O.volMultBps), ewmaDecaySlots: u16(O.ewmaDecaySlots),
-    paused: u8(b, O.paused) !== 0, allowedCount, allowedMarkets,
+    paused: u8(b, O.paused) !== 0, cooldownSlots: u64(b, O.cooldownSlots), exitRequestSlot: u64(b, O.exitRequestSlot), exitUnlockSlot: u64(b, O.exitUnlockSlot),
+    startSlot: u64(b, O.startSlot), totalFillCount: u64(b, O.totalFillCount), totalVolumeQty: u64(b, O.totalVolumeQty), totalVolumeNotional: u64(b, O.totalVolumeNotional),
+    cumActiveSlots: u64(b, O.cumActiveSlots), lastRewardSlot: u64(b, O.lastRewardSlot), minEquity: u64(b, O.minEquity),
+    allowedCount, allowedMarkets,
     slots: allowedMarkets.map((marketId, i) => {
       const s = O.slotsBase + i * O.slotStride;
       return {
