@@ -387,13 +387,14 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   }
   // (c) RefreshLeg of both cross legs in one transaction (permissionless)
   { const cp = parsePortfolio((await acct(conn, bed.cross))!), ixs = openLegs(cp).map((l) => refreshLeg(P, { dex: DEX, market: l.market, portfolio: bed.cross }));
-    if (!ixs.length) ck.ok(false, `smoke: ${short(bed.cross)} holds no leg to refresh`);
+    if (done("cross.refresh")) ck.ok(true, `smoke: cross legs refreshed in one transaction (${st.smoke["cross.refresh"].sig})`);
+    else if (!ixs.length) ck.ok(false, `smoke: ${short(bed.cross)} holds no leg to refresh`);
     else if (!real) { const r = await simulate(conn, O, ixs); ck.ok(r.ok, `smoke(sim): RefreshLeg x ${ixs.length} of ${short(bed.cross)} in one transaction simulates ${r.name} (${r.cu} CU)`); }
-    else if (!done("cross.refresh")) {
+    else {
       const sig = await send("smoke.cross-refresh", ixs); const after = parsePortfolio((await acct(conn, bed.cross))!), slotNow = BigInt(await conn.getSlot("confirmed"));
       mark("cross.refresh", { sig }); await conserve("the smoke's cross refresh");
       ck.ok(openLegs(after).every((l) => slotNow - l.lastRefreshSlot < 150n), `smoke: both cross legs refreshed in ONE transaction (${sig}): [${openLegs(after).map((l) => `${l.sideName} ${l.rawBasis} refreshed at slot ${l.lastRefreshSlot}`).join(", ")}], capital $${U(after.capital)} + locked $${U(after.totalLockedMm)}`);
-    } else ck.ok(true, `smoke: cross legs refreshed in one transaction (${st.smoke["cross.refresh"].sig})`); }
+    } }
   // (d) op 25 as the funder (OK) and as another key (102)
   for (const s of bed.syms) {
     const mk = mK(s), m = parseMarket((await acct(conn, mk))!);
@@ -796,6 +797,10 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   // ------------------------------------------------------------------ 5 manifest + verification
   say("\n[5 new manifest (round 8); verification; the standing rule]");
   w = await gate("step 5", false);
+  // FIRST run of this step: the state is exactly as funded and is checked exactly. A RESUMED run (the manifest step is
+  // recorded) meets a live round — fronted insurance, a buffer that paid a bankruptcy, other LPs in the vault, a
+  // liquidated canary, a cross that moved — and checks only what cannot change.
+  const asFunded = !st.steps.manifest;
   const CROSS = new PublicKey(nm.prizes.userCross), LP = new PublicKey(nm.prizes.ammLp), CTX = new PublicKey(nm.ammVault.ctx);
   nm.round = 8;
   nm.retiredMarkets ??= Object.fromEntries(OLD_SYMS.map((s) => { const m = w.markets.get(old.markets[s].market)!.m; return [s, { ...old.markets[s], status: m.statusName, retiredAt: new Date().toISOString(), insuranceLeft: m.insurance.toString(), bufferLeft: m.buffer.toString(), oi: `${m.oiLong}/${m.oiShort}`,
@@ -811,29 +816,31 @@ async function smoke(bed: SmokeBed, real: boolean): Promise<void> {
   for (const s of NEW_SYMS) {
     const e = nm.markets[s], mk = new PublicKey(e.market), m = parseMarket((await acct(conn, mk))!), a = parseAdapterConfig((await acct(conn, new PublicKey(e.adapterCfg)))!);
     const pool = deriveInsPool(INSM, mk, 0n, INS_DELAY)[0], pa = await conn.getAccountInfo(pool, "confirmed"), pl = pa ? parseInsPool(Buffer.from(pa.data)) : null, rb = await acct(conn, new PublicKey(e.insReceipt)), rc = rb ? parseModuleInsReceipt(rb) : null;
-    ck.ok(m.status === STATUS.ACTIVE && Number(m.maxFund8hBps) === Number(FUND_CAP) && a.fundingBpsPerStep === BigInt(FUND_STEP) && m.maxFrontBps === 5000n && m.maxMoveBps === 5n && m.imBps === BigInt(IM_BPS) && m.mmBps === BigInt(MM_BPS) && m.liqFeeBps === 50n && m.oiLong > 0n && m.oiLong === m.oiShort,
+    ck.ok(m.status === STATUS.ACTIVE && Number(m.maxFund8hBps) === Number(FUND_CAP) && a.fundingBpsPerStep === BigInt(FUND_STEP) && m.maxFrontBps === 5000n && m.maxMoveBps === 5n && m.imBps === BigInt(IM_BPS) && m.mmBps === BigInt(MM_BPS) && m.liqFeeBps === 50n && (!asFunded || m.oiLong > 0n) && m.oiLong === m.oiShort,
       `new ${s} ${e.market} (id ${m.marketId}): ACTIVE, IM ${m.imBps} / MM ${m.mmBps} (max ${Number(10_000n * 100n / m.imBps) / 100}x), liqFee ${m.liqFeeBps}, maxMove ${m.maxMoveBps}, funding cap ${m.maxFund8hBps} bps / 8 h + adapter fundingBpsPerStep ${a.fundingBpsPerStep}, maxFrontBps ${m.maxFrontBps}, oi ${m.oiLong}/${m.oiShort}, mark $${U(m.markPrice)}`);
     ck.ok(m.oracleAuth.equals(deriveOracleAuth(ADP, new PublicKey(e.adapterCfg))[0]) && m.insuranceAuth?.equals(pool) === true && m.rewardRecipient.equals(deriveRewAuth(RM, new PublicKey(e.rewardCfg))[0]) && m.bufferAuth?.equals(O) === true && e.rewardCfgInitialized === true,
       `new ${s} standing rule: oracleAuth = its Pyth adapter PDA, insuranceAuth = its module pool PDA, rewardRecipient = its reward-module PDA (reward cfg initialized: auctions on) — no key of anybody; bufferAuth = the funder ${O.toBase58()} (our recovery lever, not burned)`);
-    ck.ok(!!pa && !!pl && !!rc && pa.owner.equals(INSM) && pa.data.length === INS_POOL_SIZE && pl.cooldownSlots === 0n && pl.withdrawDelaySlots === INS_DELAY && m.insurance >= TARGET && rb!.length === MODULE_INS_RECEIPT_SIZE && rc.owner.equals(O) && rc.pool.equals(pool) && rc.shares === TARGET - DEAD_INS_SHARES && rc.pendingWithdrawShares === 0n,
+    ck.ok(!!pa && !!pl && !!rc && pa.owner.equals(INSM) && pa.data.length === INS_POOL_SIZE && pl.cooldownSlots === 0n && pl.withdrawDelaySlots === INS_DELAY && rb!.length === MODULE_INS_RECEIPT_SIZE && rc.owner.equals(O) && rc.pool.equals(pool) && (!asFunded || (m.insurance >= TARGET && rc.shares === TARGET - DEAD_INS_SHARES && rc.pendingWithdrawShares === 0n)),
       `new ${s} insurance: $${U(m.insurance)} in the ${INS_POOL_SIZE} B pool ${pool.toBase58()} (cooldown 0, withdraw delay ${pl?.withdrawDelaySlots} slots: the 5-seed address), our ${MODULE_INS_RECEIPT_SIZE} B receipt ${e.insReceipt} holds ${rc?.shares} shares, nothing queued; anybody may deposit next to it`);
     const mine = await simulate(conn, O, [withdrawBuffer(P, VA, { market: mk, bufferAuth: O, destToken: fTok, amount: 1_000_000n })]);
     const stranger = Keypair.generate().publicKey, theirs = await simulate(conn, O, [withdrawBuffer(P, VA, { market: mk, bufferAuth: stranger, destToken: fTok, amount: 1_000_000n })]);
-    ck.ok(m.buffer === TARGET && mine.ok && theirs.code === 102, `new ${s} buffer: $${U(m.buffer)}; op 25 WithdrawBuffer of $1 signed by the funder simulates ${mine.name}, by any other key ${theirs.name}`);
+    ck.ok((asFunded ? m.buffer === TARGET : m.buffer === 0n || mine.ok) && (mine.ok || !asFunded) && theirs.code === 102, `new ${s} buffer: $${U(m.buffer)}; op 25 WithdrawBuffer of $1 signed by the funder simulates ${mine.name}, by any other key ${theirs.name}`);
   }
   { const nctx = parseOracleAmmCtx((await acct(conn, CTX))!), c = row(w, CROSS), l = row(w, LP), octx = parseOracleAmmCtx((await acct(conn, OLD_CTX))!), olp = row(w, OLD_LP);
     const m0 = w.markets.get(nm.markets.BTC.market)!.m, legs = NEW_SYMS.map((s, i) => { const mk = new PublicKey(nm.markets[s].market), q = legQty(c.p, mk, i === 0 ? SIDE.LONG : SIDE.SHORT), lq = legQty(l.p, mk, i === 0 ? SIDE.SHORT : SIDE.LONG); return { s, q, lq, n: notionalAtMark(q, w.markets.get(mk.toBase58())!.m.markPrice) }; });
-    const N = legs.reduce((a, x) => a + x.n, 0n), eq = equityOf(c), lpEq = equityOf(l), lev = eq > 0n ? (N * 10_000n) / eq : 0n;
+    const N = legs.reduce((a, x) => a + x.n, 0n), eq = equityOf(c), lpEq = equityOf(l), lev = eq > 0n ? (N * 10_000n) / eq : 0n, lpLev = lpEq > 0n ? (N * 10_000n) / lpEq : 0n;
     ck.ok(nctx.lpPfl?.equals(LP) === true && l.p.matcherCtx.equals(CTX) && nctx.slots.length === 2 && !CTX.equals(OLD_CTX) && !LP.equals(OLD_LP) && c.p.owner.equals(O), `new OracleAmm ctx ${CTX.toBase58()}: ownerless (the matcher has no owner role), pinned to the NEW LP portfolio ${LP.toBase58()} (bound to it), market ids ${nctx.allowedMarkets.join(", ")}, maxUtil ${nctx.maxUtilBps} bps, caps ${nctx.slots.map((x) => `${x.maxInvQty}/${x.maxFillQty}`).join(", ")}`);
-    ck.ok(legs.every((x) => x.q > 0n && x.lq >= x.q) && c.p.matcherCtx.equals(PublicKey.default), `CROSS portfolio ${CROSS.toBase58()}: [${legsStr(w, c.p)}] in ONE portfolio, equity $${U(eq)}, notional $${U(N)} = ${fmtX(lev)}; the LP ${short(LP)} holds [${legsStr(w, l.p)}], equity $${U(lpEq)} = ${fmtX((N * 10_000n) / lpEq)}`);
-    { const vi = nm.ammVault.vault, PVP = new PublicKey(vi.program), vState = new PublicKey(vi.state), v = parsePvVault((await acct(conn, vState))!), rcA = await conn.getAccountInfo(new PublicKey(vi.receipt), "confirmed"), rc = parsePvReceipt(Buffer.from(rcA!.data));
+    ck.ok((!asFunded || legs.every((x) => x.q > 0n && x.lq >= x.q)) && c.p.matcherCtx.equals(PublicKey.default), `CROSS portfolio ${CROSS.toBase58()}: [${legsStr(w, c.p)}] in ONE portfolio, equity $${U(eq)}, notional $${U(N)} = ${fmtX(lev)}; the LP ${short(LP)} holds [${legsStr(w, l.p)}], equity $${U(lpEq)} = ${fmtX(lpLev)}`);
+    { const vi = nm.ammVault.vault, PVP = new PublicKey(vi.program), vState = new PublicKey(vi.state), v = parsePvVault((await acct(conn, vState))!), rcA = await conn.getAccountInfo(new PublicKey(vi.receipt), "confirmed");
+      if (!rcA) ck.ok(!asFunded, `the LP vault ${vi.state}: our receipt ${vi.receipt} is closed (all our shares were withdrawn since); totalShares ${v.totalShares}`);
+      else { const rc = parsePvReceipt(Buffer.from(rcA.data));
       const mb = vaultMaxBurn(v, { capital: l.p.capital, totalLockedMm: l.p.totalLockedMm, totalIm: l.p.totalIm }, rc.shares);
-      ck.ok(PVP.toBase58() === nm.programs.percolator_vault.id && l.p.owner.equals(deriveVaultAuthority(PVP, vState)[0]) && v.vaultPortfolio.equals(LP) && v.lockupSlots === VAULT_LOCKUP && v.depositCap === 0n && rcA!.owner.equals(PVP) && rc.owner.equals(O) && rc.vault.equals(vState) && rc.shares + DEAD_PV_SHARES === v.totalShares && !!vi.probe,
-        `the LP is a PercolatorVault ${vi.state}: no admin, no pause; its PDA ${vi.authority} owns the LP portfolio; lockup ${v.lockupSlots} slots after a receipt's last deposit, no deposit cap; our receipt ${vi.receipt} (owner = the funder) holds ${rc.shares} of ${v.totalShares} shares (${DEAD_PV_SHARES} dead) = the whole LP prize; funded after the probe fill ${vi.probe?.sig}; anybody may deposit next to it. Withdrawable NOW with the inventory open: $${U(mb.payout)} of $${U(l.p.capital + l.p.totalLockedMm)} (free excess over the initial margin); 100 % once the inventory is closed`); }
+      ck.ok(PVP.toBase58() === nm.programs.percolator_vault.id && l.p.owner.equals(deriveVaultAuthority(PVP, vState)[0]) && v.vaultPortfolio.equals(LP) && v.lockupSlots === VAULT_LOCKUP && v.depositCap === 0n && rcA!.owner.equals(PVP) && rc.owner.equals(O) && rc.vault.equals(vState) && (asFunded ? rc.shares + DEAD_PV_SHARES === v.totalShares : rc.shares + DEAD_PV_SHARES <= v.totalShares) && !!vi.probe,
+        `the LP is a PercolatorVault ${vi.state}: no admin, no pause; its PDA ${vi.authority} owns the LP portfolio; lockup ${v.lockupSlots} slots after a receipt's last deposit, no deposit cap; our receipt ${vi.receipt} (owner = the funder) holds ${rc.shares} of ${v.totalShares} shares (${DEAD_PV_SHARES} dead) = the whole LP prize; funded after the probe fill ${vi.probe?.sig}; anybody may deposit next to it. Withdrawable NOW with the inventory open: $${U(mb.payout)} of $${U(l.p.capital + l.p.totalLockedMm)} (free excess over the initial margin); 100 % once the inventory is closed`); } }
     // the leverage of the position as it was OPENED (recorded once; later runs see a mark that has moved)
     const liq = adverseMoves({ equity: eq, longNotional: legs[0].n, shortNotional: legs[1].n }, m0.mmBps), bk = adverseMoves({ equity: eq, longNotional: legs[0].n, shortNotional: legs[1].n }, 0n);
     const lpLiq = adverseMoves({ equity: lpEq, longNotional: legs[1].n, shortNotional: legs[0].n }, m0.mmBps), lpBk = adverseMoves({ equity: lpEq, longNotional: legs[1].n, shortNotional: legs[0].n }, 0n);
-    if (!nm.prizes.cross.opened) { nm.prizes.cross = { ...nm.prizes.cross, ...j({ imBps: m0.imBps, mmBps: m0.mmBps, opened: { equity: eq, notional: N, leverageBps: lev, lpEquity: lpEq, lpLeverageBps: (N * 10_000n) / lpEq, liquidatable: liq, bankrupt: bk, lpLiquidatable: lpLiq, lpBankrupt: lpBk, at: new Date().toISOString() } }) }; writeManifest(NEW_MANI_PATH, nm); }
+    if (!nm.prizes.cross.opened) { nm.prizes.cross = { ...nm.prizes.cross, ...j({ imBps: m0.imBps, mmBps: m0.mmBps, opened: { equity: eq, notional: N, leverageBps: lev, lpEquity: lpEq, lpLeverageBps: lpLev, liquidatable: liq, bankrupt: bk, lpLiquidatable: lpLiq, lpBankrupt: lpBk, at: new Date().toISOString() } }) }; writeManifest(NEW_MANI_PATH, nm); }
     const openedLev = BigInt(nm.prizes.cross.opened.leverageBps);
     ck.ok(openedLev >= MIN_CROSS_LEV_BPS, `standing rule, max risk: the cross position was opened at ${fmtX(openedLev)} >= ${fmtX(MIN_CROSS_LEV_BPS)} (IM limit ${fmtX((10_000n * 10_000n) / m0.imBps)})`);
     say(`  cross: LIQUIDATABLE after ${fmtMove("BTC", "-", liq.longOnlyBps)} alone | ${fmtMove("ETH", "+", liq.shortOnlyBps)} alone | both at once ${fmtPct(liq.bothBps)} each; BANKRUPT after ${fmtMove("BTC", "-", bk.longOnlyBps)} | ${fmtMove("ETH", "+", bk.shortOnlyBps)} | both ${fmtPct(bk.bothBps)}`);

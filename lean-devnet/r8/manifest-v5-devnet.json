@@ -502,8 +502,8 @@
     "totalUsd": "6918.400000",
     "layout": "cross portfolio $345.920000 + AMM LP = 6 targets; insurance x 2; buffers x 2"
   },
-  "verifiedAt": "2026-12-09T19:19:49.326Z",
-  "conservation": "@slot 531286220 V=$7011.113720 SPL=$7011.113720 C=$4233.846536 I=$1383.682000 R=$4.485352 Rew=$5.419832 B=$1383.680000",
+  "verifiedAt": "2026-12-09T19:34:28.321Z",
+  "conservation": "@slot 531289885 V=$2852.798967 SPL=$2852.798967 C=$80.001004 I=$1383.682000 R=$0.000131 Rew=$5.435832 B=$1383.680000",
   "canary": {
     "portfolio": "2AXDnqypNGg3Feci6b75dJXwpBRpnFvorEeLgyMu3fYz",
     "owner": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
@@ -701,8 +701,8 @@
   "standingRule": "admin free but reversible, and max risk positions: no admin key over market rules or users' funds (oracleAuth / insuranceAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault, insurance LP and vault LP are permissionless); our two recovery levers are disclosed and kept — the program upgrade authority (six programs) and bufferAuth = the funder",
   "round8CompleteAt": "2026-12-09T19:19:19.425Z",
   "smoke": {
-    "at": "2026-12-09T19:26:17.277Z",
-    "conservation": "@slot 531287952 V=$7011.186355 SPL=$7011.186355 C=$4238.359704 I=$1383.682000 R=$0.028819 Rew=$5.435832 B=$1383.680000",
+    "at": "2026-12-09T19:35:10.428Z",
+    "conservation": "@slot 531290059 V=$2852.798967 SPL=$2852.798967 C=$80.001004 I=$1383.682000 R=$0.000131 Rew=$5.435832 B=$1383.680000",
     "queueFinished": true,
     "checks": {
       "funded": {
@@ -814,7 +814,6 @@
         "withdrawnAtSlot": "531287832",
         "back": "1000961"
       }
-    },
-    "queueFinishedAt": "2026-12-09T19:26:44.410Z"
+    }
   }
 }

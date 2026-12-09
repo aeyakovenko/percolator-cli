@@ -50,6 +50,7 @@ party with $5 in the BTC pool.
 | 6 smoke | AMM fills opened and closed on both markets; both cross legs refreshed in one transaction; per pool: unsigned fresh receipt refused, 88 B receipt `InvalidAccountData`, `minShares` + 1 -> 510, $1 deposit, Withdraw without request 511, RequestWithdraw, early Withdraw 513, second request 514, after 1500 slots Withdraw $1.000000 + CloseReceipt; vault: $1, WithdrawVault inside the lockup 501, after it $1.000961 and the receipt closed; a deposit into an old 152 B pool `InvalidAccountData`; op 25 funder OK / other key 102; both keepers and the liquidator seen; funding moved | `10` |
 | `--finish-smoke` | a second run finds everything done | `13` |
 | vault, inventory open | a burn of all shares 108; the client's `vaultMaxBurn` (91 % of NAV) simulates OK; $100 withdrawn | `14` |
+| plain re-run on a changed state | after the unwind (cross, canary and vault empty) a run without arguments goes through steps 0–6 again: 64 checks, 0 failed — a resumed run checks only what cannot change | `17` |
 | vault, unwind | canary and cross closed against the vault's ctx in reduce-only slices (19 transactions with the realizations), then all shares burned for $3,717.71 | `15` |
 
 Observed slot time: devnet 240 ms, mainnet 215 ms. **1500 slots is 10 min only at the nominal 400 ms: about 5.4 min
@@ -58,9 +59,11 @@ on mainnet today** (6 min on devnet). 10 min of wall clock at today's pace would
 
 ## What was NOT rehearsed
 
-- A liquidation while the vault is the LP, and the liquidator's unload into the vault's ctx. The LP side of a
-  matcher fill signs nothing whoever owns the portfolio, and reduce-only fills of other takers against the vault
-  were made (smoke, unwind), but no leg was driven under maintenance here.
+- **A liquidation while the vault is the LP, and the liquidator's unload into the vault's ctx.** The first one will
+  happen on mainnet (the canary is there for it). What was proven is the half without a takeover: reduce-only and
+  opening fills of other takers against the vault (smoke, unwind) — the LP side of a matcher fill signs nothing
+  whoever owns the portfolio — and the production liquidator refreshing legs next to the vault. No leg was driven
+  under maintenance here.
 - A Liquidation Vault (PercolatorVault with a paused ctx, `VaultTakeoverLiquidate`): not deployed, see below.
 - A rollback of the module. `lean-devnet/1bcb95f` (another branch) rehearsed it: clean only before the first
   deposit under the new code.
@@ -133,7 +136,11 @@ configuration that pays fees to LPs is a wallet recipient that donates by hand, 
 1. Merge this branch. Running keepers, liquidator and monitor keep their loaded code and the round-7 manifest (do not
    restart the monitor before the migration: the new client reports the old 152 B pools as invalid); the
    start scripts keep picking `lean-mainnet-v4.json`. **Do not stop the round-7 keepers.**
-2. `npx tsx scripts/lean-mainnet-r8-migrate.ts` (dry) once more; read 0b / 0c: no third party.
+2. Work in the checkout cron's start scripts run from: `lean-mainnet-v5.json` is written next to the script, and
+   the start scripts look for it there (a run from another worktree would leave the new markets without keepers).
+   `scripts/lean-r5-keepers-start.sh --print` and `scripts/lean-r5-liquidator-start.sh --print` must show
+   `lean-mainnet-v4.json` now (no settings file may pin `LEAN_MANIFEST`).
+   `npx tsx scripts/lean-mainnet-r8-migrate.ts` (dry) once more; read 0b / 0c: no third party.
 3. `CONFIRM_MAINNET=yes npx tsx scripts/lean-mainnet-r8-migrate.ts --live --until=3` — close, withdraw, upgrade. It
    stops by itself if a third party appears. Until step 4 deposits, the upgrade can be rolled back with one deploy
    of the c1edaff `insurance_module.so`.
@@ -144,7 +151,9 @@ configuration that pays fees to LPs is a wallet recipient that donates by hand, 
    minutes for the queue and the lockup; if a wait runs out, run it again or `--finish-smoke`.
 5. After the smoke: stop the round-7 keepers and liquidator (pids in their lock files), restart the monitor,
    `npx tsx scripts/lean-round-readme.ts --write`, commit `lean-mainnet-v5.json` and its state files.
-6. Later: our own insurance exit now needs RequestWithdraw and the wait; the vault receipt can leave 1500 slots
+6. The monitor's `ammLp=` is the whole vault's portfolio, not our receipt: other depositors move it. The History
+   and canary paragraphs of the repository README are hand-written and still describe round 7 after `--write`.
+7. Later: our own insurance exit now needs RequestWithdraw and the wait; the vault receipt can leave 1500 slots
    after its last deposit, fully only after the cross is closed (`scripts/_r8-devnet-vault.ts unwind` is the order).
 
 A preview of the README section, rendered from the devnet manifest: `README-round8-preview.md`.
