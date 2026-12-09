@@ -113,9 +113,14 @@ Keepers over the whole run (`keepers/*.out`, final lines): BTC 81 pushes (53 wit
 ETH 118 (57 / 61), **0 failed**; the markets' funding indices kept moving in every watch window. Liquidator: 284 ticks,
 166 refresh transactions, **0 failed**. No position was at risk during the run, so no liquidation happened.
 
-The mirror is left at c1edaff with the keepers stopped, as it was found.
+The mirror's programs are back at c1edaff and its keepers are stopped, as found. What the run left behind: epoch
+ids BTC #3 / ETH #2, pots $0.52 / $1.05, five epoch accounts and four empty fee-trade portfolios.
 
 Not run:
+- StartEpoch under 2e5f160 at a rate of 1e6 or less. Both mirror cfgs sit at 2,000,000 (the branch with the extra
+  pre-check); live ETH (119,228) and the four resolved cfgs take the other branch, which is the unchanged
+  `mulDiv64Ceil` followed by the bound check, by reading the source.
+- A keeper or liquidator restart while the two programs run 2e5f160.
 - The F7 rejection itself. It needs a pot above $4.61 million at the maximum rate; only the unchanged side of the
   boundary ran on chain. The boundary is unit-tested against the Lean formula.
 - A liquidation after the switch (the core and the matcher are the same ELFs as before).
@@ -134,7 +139,7 @@ Two programs: `oracle_adapter` `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` an
 module 33,800 B for 23,752 B.
 
 0. Look at upstream's head again. A commit that touches `OracleAdapter.lean`, `RewardModule.lean`, `Layout.lean`,
-   `Core/*` or the lean-svm pin needs its ELFs compared with the table above (220c05d passed).
+   `Core/*` or the lean-svm pin needs its ELFs compared with the table above (220c05d, upstream main when this was written, passed).
 1. `sha256sum /home/ubuntu/build-tree/2e5f160/percolator-lean/build/{oracle_adapter,reward_module}.so` against the
    table (also pinned in `V2_CODE_BY_REV["2e5f160"]`).
 2. `npx tsx scripts/_lean-2e5f160-mainnet-readonly.ts`: stop on any problem, on a program that is not c1edaff, or on
@@ -143,8 +148,13 @@ module 33,800 B for 23,752 B.
 3. Keepers running, the order rehearsed: `solana program deploy <oracle_adapter.so> --program-id DDBZ… --upgrade-authority <key>`,
    then the same for `reward_module.so` and `FZvz…`. Each uses a transient buffer (about 0.16 SOL, refunded). A
    crank that lands in the deploy slot can fail once; none did on devnet.
-4. Verify both on-chain hashes; in `lean-mainnet-v4.json` rewrite `commit` and `programs.oracle_adapter` /
-   `programs.reward_module` `sha256` + `len`. No keeper or liquidator restart is needed: the core is the same ELF.
+4. Verify both on-chain hashes; in `lean-mainnet-v4.json` rewrite `programs.oracle_adapter` /
+   `programs.reward_module` `sha256` + `len`. **Rewrite `commit` to `2e5f160` only once the client commit of this
+   branch is on the checkout the production keepers run from** — a client that does not know the revision reads an
+   unknown `commit` as `06b4f17` (`manifestV2Rev`), and the Pyth keeper falls back to the manifest when the adapter's
+   code hash matches no pinned build (`detectV2Rev`): its funding PREDICTION in the log would then be the 06b4f17
+   one. Until then leave `commit` at `c1edaff`; the adapter rules a keeper uses are the same. Running keepers and the
+   liquidator went through both switches without a restart; a restart under the new ELFs was not rehearsed.
 5. Watch a few cranks and the next reward epoch.
 6. Rollback: the c1edaff ELFs back, reward module first, then the adapter. Read each program's code space first
    (the reward module needs 24,040 B).
