@@ -61,7 +61,7 @@ test("layout registry: sizes are disjoint, r4 entry IS the legacy tables, v2 off
   for (const f of ["rewardAccrued", "rewardRecipient", "fundingCfg", "premiumEwma"]) assert.equal(v2[f], r4[f] - 56, f);
   assert.deepEqual([v2.minMm, v2.rewardAccrued, v2.rewardRecipient, v2.fundingCfg, v2.premiumEwma], [296, 304, 312, 344, 352]);   // Layout.lean MktOff @ 1ec11db
   assert.equal(v2.rewardBps, undefined, "rewardBps does not exist on v2 @ 1ec11db"); assert.equal(r4.rewardBps, 352);
-  assert.equal(LEAN_ABI.v2.commit, "08abab6"); assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff"]); assert.equal(V2_REV_LATEST, "08abab6"); assert.equal(LEAN_ABI.v2.kScale, 10_000n); assert.equal(LEAN_ABI.r4.kScale, 1n); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
+  assert.equal(LEAN_ABI.v2.commit, "08abab6"); assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff", "2e5f160"]); assert.equal(V2_REV_LATEST, "08abab6"); assert.equal(LEAN_ABI.v2.kScale, 10_000n); assert.equal(LEAN_ABI.r4.kScale, 1n); assert.equal(LEAN_ABI.r4.commit, "e3e534d");
   for (const f of ["magic", "status", "maxFrontBps", "marketId", "dex", "oracleAuth"]) assert.equal(v2[f], r4[f], f);
   // since 4fcb8ac: maxFrontBps u16 in bytes 6..7 (same place as r4), insFronted @360; no maxInsDrawBps. ba9b7d8: insuranceAuth (32 B) APPENDED @368 -> 400 B (unchanged at 1ec11db)
   assert.deepEqual([v2.maxFrontBps, v2.insFronted], [6, 360]); assert.equal(r4.insFronted, 232);

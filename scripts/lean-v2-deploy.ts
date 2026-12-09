@@ -127,7 +127,7 @@ if (!V2_REVS.includes(REV)) throw new Error(`V2_REV must be one of ${V2_REVS.joi
 const V2_CODE = V2_CODE_BY_REV[REV], REV_CAPS = V2_REV_CAPS[REV];
 // each revision as built with the lean-svm revision its lakefile pins (06b4f17: dd12ad9, 08abab6 / 8dc1bbe: 0bf0352), scripts/build-and-test.sh as shipped
 const BUILD = process.env.V2_BUILD_DIR ?? ({ "06b4f17": "/home/ubuntu/build-tree/06b4f17/dd12ad9/percolator-lean/build", "08abab6": "/home/ubuntu/build-tree/08abab6/0bf0352/percolator-lean/build",
-  "8dc1bbe": "/home/ubuntu/build-tree/8dc1bbe/0bf0352/percolator-lean/build", "42efdfa": "/home/ubuntu/build-tree/42efdfa/f9d2737/percolator-lean/build", "55c7815": "/home/ubuntu/build-tree/55c7815/f9d2737/percolator-lean/build", "c1edaff": "/home/ubuntu/build-tree/c1edaff/b37b7af/percolator-lean/build" } satisfies Record<V2Rev, string>)[REV];
+  "8dc1bbe": "/home/ubuntu/build-tree/8dc1bbe/0bf0352/percolator-lean/build", "42efdfa": "/home/ubuntu/build-tree/42efdfa/f9d2737/percolator-lean/build", "55c7815": "/home/ubuntu/build-tree/55c7815/f9d2737/percolator-lean/build", "c1edaff": "/home/ubuntu/build-tree/c1edaff/b37b7af/percolator-lean/build", "2e5f160": "/home/ubuntu/build-tree/2e5f160/percolator-lean/build" } satisfies Record<V2Rev, string>)[REV];
 // ONE key directory and ONE manifest per deployment. The live round 5 (06b4f17) owns ~/.config/solana/lean-v2 and
 // lean-mainnet-v2.json: an 08abab6 deployment on new ids never reads or writes either.
 // V2_KEY_DIR (any mode) names the directory explicitly — scripts/lean-mainnet-r5-migrate.ts uses it to run steps 3..7 of

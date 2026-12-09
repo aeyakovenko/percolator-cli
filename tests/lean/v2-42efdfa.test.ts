@@ -14,7 +14,7 @@ import {
 } from "../../src/lean/index.js";
 
 test("revision table: 42efdfa has five NEW ELFs; the default revision and every older pin stay as they are", () => {
-  assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff"]);
+  assert.deepEqual([...V2_REVS], ["06b4f17", "08abab6", "8dc1bbe", "42efdfa", "55c7815", "c1edaff", "2e5f160"]);
   assert.equal(V2_REV_LATEST, "08abab6"); assert.equal(V2_CODE, V2_CODE_BY_REV["08abab6"]);
   // /home/ubuntu/build-tree/42efdfa/f9d2737 (b81cc58 builds the same five)
   assert.deepEqual(V2_CODE_BY_REV["42efdfa"], {
@@ -190,4 +190,28 @@ test("insurance module: the 42efdfa receipt carries the exact deposit slot @80; 
   assert.equal(insModuleWithdrawReadyAt(pool, old, 479_210_990n, true).ready, true); assert.equal(insModuleWithdrawReadyAt(pool, old, 479_210_990n).ready, false);
   // cooldown 0 (every live pool): no difference
   assert.equal(insModuleWithdrawReadyAt({ cooldownSlots: 0n }, old, 1n, true).ready, true);
+});
+
+test("2e5f160 = c1edaff with a new oracle_adapter and reward_module only (F3 InitAdapter maxFeedAge cap, F7 StartEpoch rejects an over-range virtual reserve)", async () => {
+  const { rewardVirtBids, rewardVirtBidsRejected, REWARD_MAX_VIRT_BIDS } = await import("../../src/lean/reward-module.js");
+  for (const p of ["percolator", "insurance_module", "oracle_amm_matcher"] as const) assert.deepEqual(V2_CODE_BY_REV["2e5f160"][p], V2_CODE_BY_REV["c1edaff"][p], p);
+  assert.deepEqual(V2_CODE_BY_REV["2e5f160"].oracle_adapter, { len: 22_240, sha256: "7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf" });
+  assert.deepEqual(V2_CODE_BY_REV["2e5f160"].reward_module, { len: 23_752, sha256: "c43da364ec6a78144d2327883983e2b5ab6a455e91036197d10ea6ac233dabfe" });
+  const { adapterFeedAgeCap: a1, rewardVirtBidsReject: r1, ...n } = V2_REV_CAPS["2e5f160"], { adapterFeedAgeCap: a0, rewardVirtBidsReject: r0, ...o } = V2_REV_CAPS["c1edaff"];
+  assert.deepEqual(n, o); assert.deepEqual([a0, r0, a1, r1], [false, false, true, true]);
+  for (const r of V2_REVS) if (r !== "2e5f160") assert.deepEqual([V2_REV_CAPS[r].adapterFeedAgeCap, V2_REV_CAPS[r].rewardVirtBidsReject], [false, false], r);
+  assert.equal(manifestV2Rev({ abi: "v2", commit: "2e5f160" }), "2e5f160");
+  assert.equal(v2RevOfCode("oracle_adapter", V2_CODE_BY_REV["2e5f160"].oracle_adapter.sha256), "2e5f160");
+  assert.equal(v2RevOfCode("reward_module", V2_CODE_BY_REV["2e5f160"].reward_module.sha256), "2e5f160");
+  assert.equal(v2RevOfCode("percolator", V2_CODE_BY_REV["2e5f160"].percolator.sha256), "55c7815");   // shared ELFs resolve to the earliest revision
+  assert.equal(v2RevOfCode("oracle_amm_matcher", V2_CODE_BY_REV["2e5f160"].oracle_amm_matcher.sha256), "c1edaff");
+  assert.equal(V2_REV_LATEST, "08abab6"); assert.equal(V2_CODE, V2_CODE_BY_REV["08abab6"]);
+  // F7: below the bound both modules store the same virtBids; above it the old one saturates and the new one rejects
+  const MAX_RATE = 1_000_000_000_000n, edge = REWARD_MAX_VIRT_BIDS / 1_000_000n;   // the largest pot the maximum rate still accepts
+  assert.equal(rewardVirtBidsRejected(1_356_676n, 1_000n), false); assert.equal(rewardVirtBids(1_356_676n, 1_000n), 1_357n);
+  assert.equal(rewardVirtBidsRejected(edge, MAX_RATE), false); assert.equal(rewardVirtBids(edge, MAX_RATE), edge * 1_000_000n);
+  assert.equal(rewardVirtBidsRejected(edge + 1n, MAX_RATE), true); assert.equal(rewardVirtBids(edge + 1n, MAX_RATE), REWARD_MAX_VIRT_BIDS);
+  assert.equal(edge, 4_611_686_018_427n);
+  assert.equal(rewardVirtBidsRejected((1n << 64n) - 1n, 1_000n), false);   // at the minimum rate no u64 pot is rejected
+  assert.equal(rewardVirtBidsRejected((1n << 64n) - 1n, 249_999n), false); assert.equal(rewardVirtBidsRejected((1n << 64n) - 1n, 250_000n), true);   // 2^64 / 4 = 2^62
 });

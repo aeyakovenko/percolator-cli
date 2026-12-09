@@ -49,6 +49,13 @@ export function rewardVirtBids(pot: bigint, reserveRateE6: bigint): bigint {
   const v = (pot * reserveRateE6 + E6 - 1n) / E6;
   return v > REWARD_MAX_VIRT_BIDS ? REWARD_MAX_VIRT_BIDS : v;
 }
+/** 2e5f160 (V2_REV_CAPS.rewardVirtBidsReject): StartEpoch fails with 100 invalidParams for this pot and rate — the
+ *  exact virtual reserve ceil(pot * rate / 1e6) is above 2^62 - 1. Earlier modules store the saturated value instead
+ *  (rewardVirtBids). At the maximum rate 1e12 that takes a pot above 4,611,686,018,427 quote atoms. */
+export function rewardVirtBidsRejected(pot: bigint, reserveRateE6: bigint): boolean {
+  if (pot < 0n || reserveRateE6 < 0n) throw new RangeError("rewardVirtBidsRejected: negative input");
+  return (pot * reserveRateE6 + E6 - 1n) / E6 > REWARD_MAX_VIRT_BIDS;
+}
 /** quotePaid = floor(Q * B / (B + Bvirt)); 0 for an empty epoch. */
 export function rewardQuotePaid(pot: bigint, totalBids: bigint, virtBids: bigint): bigint {
   return totalBids > 0n ? (pot * totalBids) / (totalBids + virtBids) : 0n;
