@@ -16,8 +16,20 @@
  * The scratch address is public (payer + seed): if a third party sends lamports to it, the next post takes the account
  * over ([top-up transfer] + System AllocateWithSeed instead of createAccountWithSeed) and the close returns those
  * lamports to the payer too. See PythScratchState in pyth.ts.
+ *
+ * READ-YOUR-WRITES (the 2026-12-09 mainnet failures): tx 2 only works on a bank that contains tx 1. The RPC endpoint is a
+ * pool of nodes: the node that answers getSignatureStatuses ("tx 1 confirmed in slot S") is not always the node that
+ * preflights tx 2 a few ms later, and a node still before slot S simulates tx 2 without tx 1 -> the Pyth receiver's
+ * WrongVaaOwner 6013 (0x177d: no scratch account yet) or, when an older stranded scratch is being replaced,
+ * InvalidPriceUpdate 6002 (0x1772: the new merkle proof against the OLD VAA). The transaction was never broadcast, the
+ * verified scratch stayed behind and the price account aged. So the pusher does its own preflight: simulateTransaction
+ * with minContextSlot = the highest slot one of its own transactions was confirmed in (the node answers -32016 "Minimum
+ * context slot has not been reached" instead of simulating on an old bank; retried for `preflightWaitMs`, then the
+ * transaction is sent WITHOUT preflight: the leader always has tx 1), then sendRawTransaction with skipPreflight. A
+ * program error of that simulation is real and is thrown with nothing sent. The account read of a push uses the same
+ * minContextSlot, so a push never plans on a state older than its own last transaction.
  */
-import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, VersionedTransaction, type TransactionInstruction } from "@solana/web3.js";
 import { FEED_TYPE } from "./constants.js";
 import { abiOfSize, V2_REV_CAPS, type V2Rev } from "./abi.js";
 import { adapterCrank, deriveOracleAuth } from "./instructions.js";
@@ -33,6 +45,16 @@ export const DEFAULT_PYTH_DISAGREE_BPS = 50;
 /** a Hermes update older than this (publish_time vs wall clock) is not used */
 export const DEFAULT_PYTH_MAX_PUBLISH_AGE_SEC = 15;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** JSON-RPC -32016: the node's bank at the requested commitment is older than `minContextSlot` (web3.js keeps only the text) */
+export const isMinContextSlotError = (e: unknown): boolean => /minimum context slot/i.test(String((e as Error)?.message ?? e)) || (e as { code?: number } | null)?.code === -32016;
+/** A preflight (simulateTransaction) that failed IN A PROGRAM: nothing was sent. `logs` = the complete simulation logs. */
+export class PythPreflightError extends Error {
+  constructor(readonly err: unknown, readonly logs: string[]) {
+    const custom = /"Custom":(\d+)/.exec(JSON.stringify(err))?.[1];
+    super(`Simulation failed: ${JSON.stringify(err)}${custom ? ` (custom program error: 0x${Number(custom).toString(16)})` : ""}; logs: ${JSON.stringify(logs.filter((l) => !/ComputeBudget1{31}/.test(l)).slice(-8))}`);
+    this.name = "PythPreflightError";
+  }
+}
 /** Bound an RPC call: keeper ticks are sequential, so one hung request must never outlast the staleness window. */
 function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
   let t: ReturnType<typeof setTimeout>;
@@ -198,6 +220,11 @@ export interface PythAdapterPusherOptions {
   /** seconds of maxFeedAge that must remain for a crank-only push (default 15) */
   reuseMarginSec?: number;
   confirmTimeoutMs?: number; rpcTimeoutMs?: number;
+  /** how long a read / preflight waits for an RPC node that has reached the slot of the pusher's own last confirmed
+   *  transaction (minContextSlot) before it falls back: plain read / send without preflight (default 2000 ms) */
+  preflightWaitMs?: number;
+  /** log the COMPLETE simulation logs of a failed preflight (the thrown message carries only the last lines) */
+  fullLogs?: boolean;
   /** optional priority fee (micro-lamports per CU) added to every keeper transaction; 0/undefined = none */
   priorityMicroLamports?: number;
   /** prefix of the scratch-account seed: two processes sharing a payer (keeper + backup crank) must use different tags (default "pv") */
@@ -213,12 +240,65 @@ export class PythAdapterPusher {
   readonly authority: PublicKey;
   readonly feedAccount: PublicKey;
   readonly feedId: Buffer;
-  readonly stats = { pushes: 0, posts: 0, crankOnly: 0, txs: 0, signatures: 0, failures: 0, strandedClosed: 0, prefundedAdopted: 0, startedMs: 0 };
+  readonly stats = { pushes: 0, posts: 0, crankOnly: 0, txs: 0, signatures: 0, failures: 0, strandedClosed: 0, prefundedAdopted: 0,
+    /** -32016 answers waited out (a node behind our own last transaction) / sends without preflight after `preflightWaitMs` */
+    behindRetries: 0, preflightSkipped: 0, startedMs: 0 };
   cfg: AdapterConfig | null = null;
   private readonly o: PythAdapterPusherOptions;
   private readonly log: (l: string) => void;
   private readonly now: () => number;
   private nonce = Math.floor(Math.random() * 1000);
+  /** highest slot one of OUR transactions was confirmed in: no read and no preflight may run on an older bank */
+  private minSlot = 0;
+  private get minCtx() { return this.minSlot > 0 ? { minContextSlot: this.minSlot } : {}; }
+  /** Run `f` (an RPC call carrying minContextSlot); a -32016 answer is retried every 120 ms for `preflightWaitMs`.
+   *  Returns { behind: true } when no node reached the slot in time; any other error is thrown. */
+  private async atMinSlot<T>(f: () => Promise<T>): Promise<{ v: T; behind: false } | { behind: true }> {
+    const wait = this.o.preflightWaitMs ?? 2_000, t0 = this.now(), maxTries = Math.ceil(wait / 120) + 1;
+    for (let i = 0; ; i++) {
+      try { return { v: await f(), behind: false }; }
+      catch (e) {
+        if (!isMinContextSlotError(e)) throw e;
+        if (this.minSlot === 0 || this.now() - t0 >= wait || i + 1 >= maxTries) return { behind: true };
+        this.stats.behindRetries++;
+        await sleep(120);
+      }
+    }
+  }
+  /** getMultipleAccountsInfo on a bank that contains our own last transaction (falls back to a plain read, loudly) */
+  private async readAccounts(keys: PublicKey[]) {
+    const r = await this.atMinSlot(() => withTimeout(this.o.conn.getMultipleAccountsInfo(keys, { commitment: "confirmed", ...this.minCtx }), this.rt, "getMultipleAccountsInfo"));
+    if (!r.behind) return r.v;
+    this.log(`note: no RPC node reached slot ${this.minSlot} (our last transaction) within ${this.o.preflightWaitMs ?? 2_000} ms: reading without minContextSlot`);
+    return withTimeout(this.o.conn.getMultipleAccountsInfo(keys, "confirmed"), this.rt, "getMultipleAccountsInfo");
+  }
+  /** Our own preflight of a SIGNED transaction (see READ-YOUR-WRITES in the header). Throws PythPreflightError on a
+   *  program error; returns false when no node reached minSlot in time (the caller sends without preflight).
+   *  `dependent` = a later transaction of a push whose earlier ones are confirmed: not sending it strands the scratch
+   *  account and leaves the price account old, so an RPC failure of the simulation itself (timeout, 5xx) does not stop
+   *  it either. For the first transaction such a failure is thrown: nothing is on chain yet. */
+  private async preflight(raw: Buffer | Uint8Array, dependent = false): Promise<boolean> {
+    const vt = VersionedTransaction.deserialize(raw);
+    let r: Awaited<ReturnType<typeof this.atMinSlot<Awaited<ReturnType<Connection["simulateTransaction"]>>>>>;
+    try { r = await this.atMinSlot(() => withTimeout(this.o.conn.simulateTransaction(vt, { commitment: "confirmed", sigVerify: true, ...this.minCtx }), this.rt, "simulateTransaction")); }
+    catch (e) {
+      if (!dependent) throw e;
+      this.stats.preflightSkipped++;
+      this.log(`note: the preflight of a follow-up transaction could not run (${String((e as Error)?.message ?? e).slice(0, 120)}): sending without preflight`);
+      return false;
+    }
+    if (r.behind) {
+      this.stats.preflightSkipped++;
+      this.log(`note: no RPC node reached slot ${this.minSlot} (our last transaction) within ${this.o.preflightWaitMs ?? 2_000} ms: sending without preflight`);
+      return false;
+    }
+    if (r.v.value.err) {
+      const logs = r.v.value.logs ?? [];
+      if (this.o.fullLogs) this.log(`preflight failed at slot ${r.v.context.slot} (minContextSlot ${this.minSlot || "none"}): ${JSON.stringify(r.v.value.err)}; full simulation logs:\n${logs.join("\n")}`);
+      throw new PythPreflightError(r.v.value.err, logs);
+    }
+    return true;
+  }
   private get rt() { return this.o.rpcTimeoutMs ?? 4_000; }
   private rent = new Map<number, number>();
   private async rentFor(space: number): Promise<number> {
@@ -259,7 +339,7 @@ export class PythAdapterPusher {
     return c;
   }
 
-  private async sendTx(ixs: TransactionInstruction[], signers: Keypair[], cu: number): Promise<{ sig: string; slot: number }> {
+  private async sendTx(ixs: TransactionInstruction[], signers: Keypair[], cu: number, dependent = false): Promise<{ sig: string; slot: number }> {
     const { conn } = this.o, payer = this.o.payer!;
     const timeout = this.o.confirmTimeoutMs ?? 12_000, t0 = this.now(), rt = this.rt;
     const { blockhash } = await withTimeout(conn.getLatestBlockhash("confirmed"), rt, "getLatestBlockhash");
@@ -271,16 +351,17 @@ export class PythAdapterPusher {
     const by = new Map<string, Keypair>([[payer.publicKey.toBase58(), payer], ...signers.map((s) => [s.publicKey.toBase58(), s] as [string, Keypair])]);
     const use = [...need].map((k) => { const s = by.get(k); if (!s) throw new Error(`missing signer ${k}`); return s; });
     tx.sign(...use);
-    this.stats.txs++; this.stats.signatures += use.length;
     const raw = tx.serialize();
-    const sig = await withTimeout(conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 }), rt, "sendTransaction");
+    await this.preflight(raw, dependent);   // throws on a program error: nothing sent, nothing counted
+    this.stats.txs++; this.stats.signatures += use.length;
+    const sig = await withTimeout(conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }), rt, "sendTransaction");
     try { this.o.onTx?.({ sig, signatures: use.length, atMs: this.now() }); } catch { /* accounting never blocks a push */ }
     let lastResend = this.now();
     while (this.now() - t0 < timeout) {
       await sleep(300);
       const st = (await withTimeout(conn.getSignatureStatuses([sig]), rt, "getSignatureStatuses").catch(() => null))?.value[0];
       if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)} (${sig.slice(0, 12)}…)`);
-      if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return { sig, slot: st.slot };
+      if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) { this.minSlot = Math.max(this.minSlot, st.slot); return { sig, slot: st.slot }; }
       if (this.now() - lastResend > 2_000) { lastResend = this.now(); await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined); }
     }
     throw new Error(`transaction ${sig.slice(0, 12)}… not confirmed within ${timeout} ms`);
@@ -300,7 +381,7 @@ export class PythAdapterPusher {
 
     // what is on-chain right now? (the persistent price-feed account, and a scratch account stranded by a failed push)
     const scratch = this.o.payer ? await this.scratch() : null;
-    const infos = await withTimeout(conn.getMultipleAccountsInfo(scratch ? [this.feedAccount, scratch] : [this.feedAccount], "confirmed"), this.rt, "getMultipleAccountsInfo");
+    const infos = await this.readAccounts(scratch ? [this.feedAccount, scratch] : [this.feedAccount]);
     let onchain: PriceUpdateV2 | null = null;
     try { if (infos[0]) onchain = parsePriceUpdateV2(Buffer.from(infos[0].data)); } catch { onchain = null; }
     const nowSec = BigInt(Math.floor(this.now() / 1000)), margin = BigInt(this.o.reuseMarginSec ?? 15);
@@ -343,7 +424,7 @@ export class PythAdapterPusher {
     const t0txs = this.stats.txs, t0sigs = this.stats.signatures;
     try {
       let last: { sig: string; slot: number } | null = null;
-      for (const group of groups) last = await this.sendTx(group, a.extraSigners ?? [], cu);
+      for (const [i, group] of groups.entries()) last = await this.sendTx(group, a.extraSigners ?? [], cu, i > 0);
       this.stats.pushes++; if (post) this.stats.posts++; else this.stats.crankOnly++;
       return { ...res, sig: last!.sig, slot: last!.slot, txs: this.stats.txs - t0txs, signatures: this.stats.signatures - t0sigs };
     } catch (e) { this.stats.failures++; throw e; }
@@ -362,7 +443,7 @@ export class PythAdapterPusher {
   async sweep(): Promise<boolean> {
     if (!this.o.payer) return false;
     const scratch = await this.scratch();
-    const st = classifyPythScratch(await withTimeout(this.o.conn.getAccountInfo(scratch, "confirmed"), this.rt, "getAccountInfo"));
+    const st = classifyPythScratch((await this.readAccounts([scratch]))[0]);
     if (st.kind === "empty") return false;
     if (st.kind === "prefunded") { this.log(`encoded-VAA scratch address ${scratch.toBase58()} is pre-funded by a third party (${st.lamports} lamports, System-owned): nothing to close, the next post takes it over`); return false; }
     if (st.kind === "foreign") { this.log(`WARNING encoded-VAA scratch account ${scratch.toBase58()} is owned by ${st.owner.toBase58()} with ${st.dataLen} bytes of data: not touching it`); return false; }
@@ -374,7 +455,7 @@ export class PythAdapterPusher {
 
   costLine(): string {
     const s = this.stats, days = Math.max(1e-9, (this.now() - s.startedMs) / 86_400_000), lamports = s.signatures * 5_000;
-    return `pyth pushes ${s.pushes} (posted ${s.posts}, crank-only ${s.crankOnly}, failed ${s.failures}) in ${s.txs} txs / ${s.signatures} signatures = ${lamports} lamports ` +
+    return `pyth pushes ${s.pushes} (posted ${s.posts}, crank-only ${s.crankOnly}, failed ${s.failures}${s.behindRetries || s.preflightSkipped ? `, RPC behind our last tx: ${s.behindRetries} retries / ${s.preflightSkipped} sent without preflight` : ""}) in ${s.txs} txs / ${s.signatures} signatures = ${lamports} lamports ` +
       `(${s.pushes ? Math.round(lamports / s.pushes) : 0}/push), ${(s.pushes / days).toFixed(0)} pushes/day = ${(lamports / days / 1e9).toFixed(5)} SOL/day at the observed rate`;
   }
 }

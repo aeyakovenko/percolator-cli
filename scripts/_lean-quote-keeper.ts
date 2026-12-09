@@ -40,6 +40,11 @@
  *          key (before the rotation / after a rollback) the same Pyth-sourced price is pushed with UpdateOracle: the keeper
  *          follows the rotation without a restart. The AMM Custom feed writes continue either way (signed by ORACLE_KEYPAIR).
  *          PYTH_REUSE_BPS=2 PYTH_MAX_UPDATE_AGE_MS=8000 HERMES_URL
+ *          PYTH_PREFLIGHT_WAIT_MS=2000: the pusher preflights every transaction itself with minContextSlot = the slot of its
+ *          own last confirmed transaction (an RPC node that has not seen tx 1 yet must not simulate tx 2: Pyth receiver
+ *          6013 WrongVaaOwner / 6002 InvalidPriceUpdate, see src/lean/pyth-keeper.ts); after this long without a node at
+ *          that slot the transaction is sent without preflight. PYTH_FULL_LOGS=1 logs the COMPLETE simulation logs of a
+ *          failed preflight (the ERROR line keeps the first 240 characters).
  *          FEED_MAX_AGE_S=30 FEED_AGE_LEAD_S=10: the FEED-AGE trigger. The Pyth price-feed account is also what a Pyth-fed
  *          OracleAmm reads, and the matcher rejects every fill (300) once it is older than the ctx's maxFeedAge. In a flat
  *          market no gap push posts, so the keeper posts (forced post + crank, 2 transactions) as soon as the account is
@@ -264,6 +269,7 @@ async function main() {
       source: { latest: () => pythSrc?.latest() ?? null }, reuseBps: envNum("PYTH_REUSE_BPS", 2, 0, 100), maxUpdateAgeMs: envNum("PYTH_MAX_UPDATE_AGE_MS", 8_000, 500, 60_000),
       confirmTimeoutMs: Math.max(12_000, cfg.confirmTimeoutMs), rpcTimeoutMs: cfg.rpcTimeoutMs, log,
       priorityMicroLamports: envNum("PRIORITY_MICROLAMPORTS", 0, 0, 2_000_000),
+      preflightWaitMs: envNum("PYTH_PREFLIGHT_WAIT_MS", 2_000, 0, 10_000), fullLogs: process.env.PYTH_FULL_LOGS === "1",
       onTx: (t) => spent("mark-pyth", t.sig, t.signatures, t.atMs) });
     const ac = await pusher.init();
     if (pythEntry.oracleAuthPda && pythEntry.oracleAuthPda !== pusher.authority.toBase58()) throw new Error(`manifest pythOracle.markets.${symbol}.oracleAuthPda ${pythEntry.oracleAuthPda} != derived ${pusher.authority.toBase58()}`);

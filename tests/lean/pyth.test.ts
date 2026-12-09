@@ -7,13 +7,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as fs from "fs";
-import { ComputeBudgetProgram, Connection, Keypair, PublicKey, SystemInstruction, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Connection, Keypair, PublicKey, SystemInstruction, SystemProgram, Transaction, TransactionInstruction, VersionedTransaction } from "@solana/web3.js";
 import {
   PYTH_FEED_IDS, PYTH_RECEIVER_PROGRAM_ID, PYTH_PUSH_ORACLE_PROGRAM_ID, PYTH_WORMHOLE_PROGRAM_ID, DEFAULT_PYTH_SHARD_ID,
   derivePythPriceFeedAccount, derivePythGuardianSet, derivePythConfig, derivePythTreasury, parsePythAccumulatorUpdate, pythScaleE6, trimVaaSignatures,
   planPythPost, pythUpdatePriceFeed, pythPostUpdateAtomic, parsePriceUpdateV2, adapterCrankStep, adapterPythReject, maskPythSecrets, encodedVaaAddress, classifyPythScratch, ENCODED_VAA_HEADER, type PythScratchState,
 } from "../../src/lean/pyth.js";
-import { pythCrossCheck, pythCheckedSource, packInOrder, legacyTxSize, pythPostGroups, PythAdapterPusher } from "../../src/lean/pyth-keeper.js";
+import { pythCrossCheck, pythCheckedSource, packInOrder, legacyTxSize, pythPostGroups, PythAdapterPusher, PythPreflightError, isMinContextSlotError } from "../../src/lean/pyth-keeper.js";
 import { readOracleFeed } from "../../src/lean/parsers.js";
 import { adapterCrank, adapterInit, deriveOracleAuth } from "../../src/lean/instructions.js";
 import { ADAPTER_CFG_SIZE, FEED_TYPE, MAGIC, MARKET_SIZE, MktOff, AdapterOff } from "../../src/lean/constants.js";
@@ -418,6 +418,7 @@ test("PythAdapterPusher (live, mocked RPC): a pre-funded scratch address is take
     getMultipleAccountsInfo: async (ks: PublicKey[]) => ks.map((k) => (k.equals(scratch) ? w.scratch : w.feed ? { data: w.feed, owner: PYTH_RECEIVER_PROGRAM_ID, lamports: 1 } : null)),
     getMinimumBalanceForRentExemption: async () => RENT,
     getLatestBlockhash: async () => ({ blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 1 }),
+    simulateTransaction: async () => ({ context: { slot: 201 }, value: { err: null, logs: [] } }),
     sendRawTransaction: async (raw: Buffer) => { w.sent.push(Transaction.from(raw)); return `sig${w.sent.length}`.padEnd(20, "x"); },
     getSignatureStatuses: async () => ({ value: [{ err: null, confirmationStatus: "confirmed", slot: 201 }] }),
   } as unknown as Connection;
@@ -497,6 +498,120 @@ test("PythAdapterPusher (live, mocked RPC): a pre-funded scratch address is take
     if (s) assert.equal(w.logs.length, 1);
   }
   assert.equal(p.stats.failures, 0);
+});
+
+test("PythAdapterPusher read-your-writes: tx 2 is preflighted at minContextSlot = tx 1's slot (a node behind is waited out, never simulated on), then sent without preflight; a program error is real and not retried", async () => {
+  const adapter = Keypair.generate().publicKey, cfgKey = Keypair.generate().publicKey, market = Keypair.generate().publicKey, perc = Keypair.generate().publicKey, payer = Keypair.generate();
+  const nowMs0 = Number(btcU.publishTime) * 1000 + 2_000, RENT = 3_243_360;
+  type Info = { owner: PublicKey; lamports: number; data: Buffer } | null;
+  const scratch = await encodedVaaAddress(payer.publicKey, `pv-${BTC.slice(0, 12)}`);
+  const BEHIND = () => new Error("failed to simulate transaction: Minimum context slot has not been reached");
+  const isUpd = (ix: TransactionInstruction) => ix.programId.equals(PYTH_PUSH_ORACLE_PROGRAM_ID);
+  const w = {
+    scratch: null as Info, slot: 500, logs: [] as string[],
+    sent: [] as { raw: Buffer; opts: any }[], sims: [] as { raw: Buffer; cfg: any }[], reads: [] as any[],
+    /** what the "RPC pool" answers to the n-th simulation of a transaction that contains update_price_feed (tx 2) */
+    sim2: (_n: number): "behind" | "ok" | "rpc-down" | { err: unknown; logs: string[] } => "ok",
+    readBehind: 0,
+  };
+  let n2 = 0;
+  const conn = {
+    getAccountInfo: async (k: PublicKey) => (k.equals(cfgKey) ? { owner: adapter, data: fakeCfg(adapter, cfgKey, market, perc) } : null),
+    getMultipleAccountsInfo: async (ks: PublicKey[], cfg: any) => {
+      w.reads.push(cfg);
+      if (typeof cfg === "object" && cfg.minContextSlot !== undefined && w.readBehind > 0) { w.readBehind--; throw Object.assign(new Error("Minimum context slot has not been reached"), { code: -32016 }); }
+      return ks.map((k) => (k.equals(scratch) ? w.scratch : null));
+    },
+    getMinimumBalanceForRentExemption: async () => RENT,
+    getLatestBlockhash: async () => ({ blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 1 }),
+    simulateTransaction: async (vt: VersionedTransaction, cfg: any) => {
+      const raw = Buffer.from(vt.serialize()); w.sims.push({ raw, cfg });
+      if (Transaction.from(raw).instructions.some(isUpd)) {
+        const a = w.sim2(n2++);
+        if (a === "behind") throw BEHIND();
+        if (a === "rpc-down") throw new Error("simulateTransaction timed out after 4000 ms");
+        if (a !== "ok") return { context: { slot: w.slot }, value: a };
+      }
+      return { context: { slot: w.slot }, value: { err: null, logs: [] } };
+    },
+    sendRawTransaction: async (raw: Buffer, opts: any) => { w.sent.push({ raw: Buffer.from(raw), opts }); return `sig${w.sent.length}`.padEnd(20, "x"); },
+    // every transaction is confirmed 3 slots after the previous one
+    getSignatureStatuses: async () => ({ value: [{ err: null, confirmationStatus: "confirmed", slot: (w.slot += 3) }] }),
+  } as unknown as Connection;
+  const reading = () => ({ update: upd, feed: btcU, priceE6: btcU.priceE6!, confE6: btcU.confE6!, fetchedMs: nowMs0, check: { ok: true, reason: "", maxDevBps: 1, used: ["coinbase"] } });
+  const mk = (o: { preflightWaitMs?: number; fullLogs?: boolean } = {}) => new PythAdapterPusher({ conn, payer, adapterProgram: adapter, adapterCfg: cfgKey, percolator: perc, market, feedId: BTC, source: { latest: reading }, now: () => nowMs0, log: (l) => w.logs.push(l), ...o });
+  const { parseMarket } = await import("../../src/lean/parsers.js");
+  const reset = () => { w.sent = []; w.sims = []; w.reads = []; w.logs = []; n2 = 0; w.scratch = null; };
+  const hasUpd = (raw: Buffer) => Transaction.from(raw).instructions.some(isUpd);
+
+  // (1) the pool is behind tx 1 for two answers: tx 2 is NOT simulated on the old bank (no 6013), the SAME signed
+  //     transaction is preflighted again and sent once
+  let p = mk();
+  const m = parseMarket(fakeMarket({ mark: btcU.priceE6! - 59_000_000n, lastOracleSlot: 100n, oracleAuth: p.authority }));
+  reset(); w.sim2 = (n) => (n < 2 ? "behind" : "ok");
+  let r = await p.push({ m, slot: 200n });
+  assert.deepEqual([r.posted, r.txs, r.signatures], [true, 2, 2]);
+  assert.equal(w.sent.length, 2, "each transaction is broadcast once");
+  assert.ok(w.sent.every((x) => x.opts.skipPreflight === true && x.opts.maxRetries === 0), "the RPC's own preflight (which ignores our slot) is off");
+  assert.ok(!hasUpd(w.sent[0].raw) && hasUpd(w.sent[1].raw));
+  assert.equal(w.sims.length, 4, "tx 1 once, tx 2 three times");
+  assert.equal(w.sims[0].cfg.minContextSlot, undefined, "nothing of ours is on chain before tx 1");
+  assert.deepEqual(w.sims.slice(1).map((x) => x.cfg.minContextSlot), [503, 503, 503], "tx 2 is simulated on a bank that contains tx 1 (confirmed in slot 503)");
+  assert.ok(w.sims.every((x) => x.cfg.commitment === "confirmed" && x.cfg.sigVerify === true));
+  assert.ok(w.sims.slice(1).every((x) => x.raw.equals(w.sent[1].raw)), "no re-sign: the simulated transaction is the one that is sent");
+  assert.deepEqual([p.stats.behindRetries, p.stats.preflightSkipped, p.stats.failures, p.stats.txs], [2, 0, 0, 2]);
+  assert.match(p.costLine(), /RPC behind our last tx: 2 retries \/ 0 sent without preflight/);
+
+  // (2) the NEXT push reads the accounts at minContextSlot = our last transaction (tx 2, slot 506): a node that still
+  //     shows the scratch account of the push before is not believed
+  reset(); w.sim2 = () => "ok"; w.readBehind = 1;
+  r = await p.push({ m, slot: 200n });
+  assert.deepEqual(w.reads, [{ commitment: "confirmed", minContextSlot: 506 }, { commitment: "confirmed", minContextSlot: 506 }]);
+  assert.deepEqual(w.sims.map((x) => x.cfg.minContextSlot), [506, 509]);
+  assert.equal(w.sent.length, 2); assert.equal(p.stats.behindRetries, 3);
+
+  // (3) no node reaches the slot within preflightWaitMs: tx 2 is sent WITHOUT preflight (the leader has tx 1) and the
+  //     push succeeds; the read falls back to a plain one
+  p = mk({ preflightWaitMs: 240 });
+  reset(); w.sim2 = () => "behind";
+  r = await p.push({ m, slot: 200n });
+  assert.deepEqual([r.posted, r.txs], [true, 2]); assert.equal(w.sent.length, 2); assert.ok(hasUpd(w.sent[1].raw));
+  assert.deepEqual([p.stats.behindRetries, p.stats.preflightSkipped, p.stats.failures], [2, 1, 0]);
+  assert.ok(w.logs.some((l) => /no RPC node reached slot \d+ .* sending without preflight/.test(l)));
+  reset(); w.sim2 = () => "ok"; w.readBehind = 99;
+  r = await p.push({ m, slot: 200n });
+  assert.equal(w.reads[w.reads.length - 1], "confirmed", "plain read after the wait"); assert.equal(w.reads.length, 4);
+  assert.ok(w.logs.some((l) => /reading without minContextSlot/.test(l))); assert.equal(r.txs, 2);
+  w.readBehind = 0;
+
+  // (3b) the simulation of tx 2 itself fails in the RPC (timeout): tx 1 is on chain, tx 2 is sent anyway
+  p = mk();
+  reset(); w.sim2 = () => "rpc-down";
+  r = await p.push({ m, slot: 200n });
+  assert.deepEqual([r.posted, r.txs, w.sent.length, n2], [true, 2, 2, 1]); assert.ok(hasUpd(w.sent[1].raw));
+  assert.deepEqual([p.stats.preflightSkipped, p.stats.failures], [1, 0]);
+  assert.ok(w.logs.some((l) => /preflight of a follow-up transaction could not run \(simulateTransaction timed out/.test(l)));
+
+  // (4) a PROGRAM error of the preflight at the right slot is real: thrown at once (no retry), tx 2 not sent, the
+  //     complete logs are available (error object, and the log with fullLogs)
+  const LOGS = ["Program ComputeBudget111111111111111111111111111111 invoke [1]", "Program ComputeBudget111111111111111111111111111111 success",
+    "Program pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT invoke [1]", "Program log: Instruction: UpdatePriceFeed", "Program rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ invoke [2]", "Program log: Instruction: PostUpdate",
+    "Program log: AnchorError caused by account: encoded_vaa. Error Code: WrongVaaOwner. Error Number: 6013. Error Message: The posted VAA account has the wrong owner..",
+    "Program rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ failed: custom program error: 0x177d", "Program pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT failed: custom program error: 0x177d"];
+  for (const fullLogs of [false, true]) {
+    p = mk({ fullLogs });
+    reset(); w.sim2 = () => ({ err: { InstructionError: [2, { Custom: 6013 }] }, logs: LOGS });
+    const e: any = await p.push({ m, slot: 200n }).then(() => null, (x) => x);
+    assert.ok(e instanceof PythPreflightError);
+    assert.match(e.message, /^Simulation failed: \{"InstructionError":\[2,\{"Custom":6013\}\]\} \(custom program error: 0x177d\); logs: /);
+    assert.match(e.message, /Error Code: WrongVaaOwner/); assert.deepEqual(e.logs, LOGS);
+    assert.equal(w.sent.length, 1, "tx 1 went out, tx 2 did not"); assert.equal(n2, 1, "not retried");
+    assert.deepEqual([p.stats.failures, p.stats.txs, p.stats.behindRetries], [1, 1, 0]);
+    assert.equal(w.logs.some((l) => /full simulation logs:\n/.test(l) && l.includes(LOGS[0]) && l.includes(LOGS[8])), fullLogs);
+  }
+  // the keeper's benign-race patterns still see the code of a failed preflight (126 = oracleSameSlot)
+  assert.match(new PythPreflightError({ InstructionError: [4, { Custom: 126 }] }, []).message, /0x7e\b|"Custom":126\b/);
+  assert.ok(isMinContextSlotError(BEHIND()) && isMinContextSlotError({ code: -32016 }) && !isMinContextSlotError(new Error("Simulation failed")));
 });
 
 test("QuoteKeeper feed-age trigger: a flat market still posts once the price account is FEED_MAX_AGE_S - lead old; budget hard stop; off by default", async () => {
