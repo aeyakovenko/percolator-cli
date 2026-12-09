@@ -1081,6 +1081,8 @@ test("own winners: an UNBACKED gain (insurance would front it) is refreshed only
   // not held back by the per-tick cap, and a narrower band moves the trigger
   assert.equal(planTick(evals, mapOf(a, b), { ...own, maxRefreshesPerTick: 0 }, SLOT).refreshes[0]?.trigger, "own-near-mm");
   assert.equal(planTick(evals, mapOf(a, b), { ...own, ownNearMmBps: 500n }, SLOT).refreshes.some((r) => r.trigger === "own-near-mm"), false);
+  // a gain below the minimum is not worth the (budget-exempt) transaction, however close the sibling is
+  assert.equal(planTick(evals, mapOf(a, b), { ...own, ownMinGain: $(2) }, SLOT).refreshes.some((r) => r.trigger === "own-near-mm"), false);
   // without the policy the same state leaves the winner alone (the existing behaviour)
   assert.deepEqual(planTick(evals, mapOf(a, b), POL, SLOT).refreshes.map((r) => r.trigger), ["loss", "loss"]);
 });

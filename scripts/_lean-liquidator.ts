@@ -9,9 +9,10 @@
  *        the sibling legs of a liquidation victim, which the program requires — EXCEPT the winning legs of OUR OWN
  *        portfolios (OWN_PORTFOLIOS; default: every prize / LP portfolio of the manifest), so that their gains reach the
  *        portfolio's shared capital: (i) whenever the RefreshLeg pays the gain from the market's realizedPool alone
- *        (nothing fronted; at least REFRESH_OWN_MIN_GAIN_USD), and (ii) whatever it fronts, when another leg of the
+ *        (nothing fronted), and (ii) whatever it fronts, when another leg of the
  *        same portfolio is within REFRESH_OWN_NEAR_MM_BPS of its maintenance margin (the gain is what keeps our cross
- *        position from being liquidated; as urgent as a firewall refresh). Third-party winners: never.
+ *        position from being liquidated; as urgent as a firewall refresh); in both cases only a gain of at least
+ *        REFRESH_OWN_MIN_GAIN_USD. Third-party winners: never.
  *  The arithmetic, the policy and the selection are in src/lean/liquidator.ts (exact port of the program; unit-tested and
  *  replayed against devnet transactions). This file is config, discovery, simulate-then-send, budget, lock, health.
  *

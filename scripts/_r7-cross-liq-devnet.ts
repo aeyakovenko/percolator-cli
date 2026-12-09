@@ -15,6 +15,10 @@
  *             (shared capital + its own lock, no sibling gain) and when it is LIQUIDATABLE (after the sibling's refresh).
  *    probe    simulations on the present state (nothing is sent): Liquidate of each cross leg in the long form (sibling
  *             leg refreshed first, its market trailing) and in the short form (no sibling refresh).
+ *    victim   a small portfolio of the funder's (VICTIM_USD, default 2) that buys BTC from the AMM at ~18x: it goes
+ *             bankrupt on a BTC fall while the cross is still solvent
+ *    unbuffer <SYM>   op 25 WithdrawBuffer of that market's whole buffer (bufferAuth = the funder): the next bankruptcy
+ *             there, of any size, winds the market down in the liquidation itself
  *    report   the end state.
  *  The liquidator is the production keeper, started next to it (scripts/lean-r7-cross-liq-devnet.sh).
  *  Env: V2_MANIFEST (a devnet deployment made by lean-v2-deploy.ts: program ids, Dex, mint, AMM parameters), V2_DEVNET_KEY_DIR,
@@ -25,7 +29,7 @@ import * as fs from "fs";
 import {
   LEAN_ABI, LEAN_DEVNET, CUSTOM_FEED_ACCOUNT_SIZE, FEED_TYPE, PORTFOLIO_SIZE, POS_SCALE, SIDE, TRADE_MODE, assertDevnet, maskSecrets, manifestAbi,
   createMarketV2, marketParamsV2Problem, adapterInit, adapterCrank, customFeedWrite, initPortfolio, depositCollateral, depositInsuranceV2, depositBuffer, oracleAmmInit, setPortfolioMatcher, oracleAmmTradeFresh,
-  refreshLeg, liquidate, appendLegMarkets, deriveDexVault, deriveOracleAuth, parseDex, parseMarket, parsePortfolio, marketState, portfolioState, evaluatePortfolio, planCross, adverseMoves, fmtX, fmtPct, fmtMove,
+  refreshLeg, liquidate, appendLegMarkets, withdrawBuffer, deriveDexVault, deriveOracleAuth, parseDex, parseMarket, parsePortfolio, marketState, portfolioState, evaluatePortfolio, planCross, adverseMoves, fmtX, fmtPct, fmtMove,
   type MarketParamsV2, type VaultAccounts, type MktState,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, parseUsd, sleep, errName } from "./_r4-eth-lib.js";
@@ -237,12 +241,31 @@ async function probe() {
     say(`   Liquidate mode 1, short form (no sibling refresh, no trailing market) simulates ${shortForm.name}`);
   }
 }
+async function victim() {
+  await assertDevnet(conn);
+  const usd = parseUsd(process.env.VICTIM_USD ?? "2"), v = await newPortfolio("victim", funder, usd), m = await marks();
+  const qty = (usd * 18n * POS_SCALE) / m.BTC;
+  if (!st.victimOpened) {
+    await send("victim.crank", await crankIxs(m));
+    await send("victim.open", await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: new PublicKey(v), taker: O, lpPortfolio: new PublicKey(st.ammLp), matcherProgram: AMM, matcherCtx: new PublicKey(st.ctx), leg: { market: K("BTC", "market"), mode: TRADE_MODE.NETTED, takerIsLong: true, maxQty: qty } }));
+    st.victimOpened = { qty: qty.toString() }; save();
+  }
+  const p = parsePortfolio((await acct(conn, new PublicKey(v)))!);
+  say(`victim ${v}: $${U(usd)} deposited, long ${p.legs.find((l) => l.rawBasis > 0n)?.rawBasis ?? 0n} BTC against the AMM (~$${U((qty * m.BTC) / POS_SCALE)} notional), capital $${U(p.capital)} + locked $${U(p.totalLockedMm)}: bankrupt after a BTC fall of ~${(Number(((p.capital + p.totalLockedMm) * 10_000n * POS_SCALE) / (qty * m.BTC)) / 100).toFixed(2)} %`);
+}
+async function unbuffer(sym: string) {
+  await assertDevnet(conn);
+  const mk = parseMarket((await acct(conn, K(sym, "market")))!);
+  if ((mk.buffer ?? 0n) > 0n) await send(`${sym}.withdraw-buffer`, [withdrawBuffer(P, V, { market: K(sym, "market"), bufferAuth: O, destToken: fTok, amount: mk.buffer! })]);
+  say(`${sym}: buffer $${U(mk.buffer ?? 0n)} -> $${U(parseMarket((await acct(conn, K(sym, "market")))!).buffer ?? 0n)} (op 25 by the funder): a bankruptcy on this market now winds it down in the liquidation itself`);
+}
 async function report() {
   const s = await read(), r = s.row;
   say(`REPORT ${TAG}: BTC ${r["BTC.pct"].toFixed(2)}% (${r["BTC.status"]}) ETH ${r["ETH.pct"].toFixed(2)}% (${r["ETH.status"]}) | cross [BTC ${r["BTC.raw"]}, ETH ${r["ETH.raw"]}] capital $${U(BigInt(r.crossCap))} + locked $${U(BigInt(r.crossLocked))} (opened: ${SYMS.map((x) => `${st.opened[x].side} ${st.opened[x].qty} ${x}`).join(" + ")}) | takeover [${r["BTC.tkRaw"]}, ${r["ETH.tkRaw"]}] $${U(BigInt(r.tkEq))} | AMM LP [${r["BTC.lpRaw"]}, ${r["ETH.lpRaw"]}] $${U(BigInt(r.lpEq))} | buffers $${U(BigInt(r["BTC.buffer"]))} / $${U(BigInt(r["ETH.buffer"]))} (bad debt paid ${r["BTC.cumBad"]} / ${r["ETH.cumBad"]}) | insFronted $${U(BigInt(r["BTC.insFronted"]))} / $${U(BigInt(r["ETH.insFronted"]))} | conservation now ${s.consOk ? "OK" : "DEVIATION"} ${s.consLine}; over the drives ${st.drive?.conservationOk ?? 0} ok / ${st.drive?.conservationBad ?? 0} bad of ${st.drive?.iterations ?? 0} snapshots`);
 }
 (async () => {
   const cmd = process.argv[2];
-  if (cmd === "setup") await setup(); else if (cmd === "drive") await drive(); else if (cmd === "probe") await probe(); else if (cmd === "report") await report(); else throw new Error("usage: _r7-cross-liq-devnet.ts setup | drive | probe | report");
+  if (cmd === "setup") await setup(); else if (cmd === "drive") await drive(); else if (cmd === "probe") await probe(); else if (cmd === "report") await report(); else if (cmd === "victim") await victim(); else if (cmd === "unbuffer") await unbuffer(process.argv[3] ?? "BTC");
+  else throw new Error("usage: _r7-cross-liq-devnet.ts setup | drive | probe | victim | unbuffer <SYM> | report");
   process.exit(0);
 })().catch((e) => { console.error("ERR", maskSecrets(String((e as Error)?.stack ?? e)).slice(0, 900)); process.exit(1); });

@@ -41,7 +41,9 @@ override. The ctx is created with caps sized for the position: `maxInvQty` = 110
 
 "20x" itself cannot be opened: at IM 5 % a 20.0x position has no margin left for the 5–15 bps the opening fills cost.
 "max" = 95 % of the IM limit = 19x planned; after the opening fills paid the spread the devnet positions stood at
-19.2–19.6x.
+19.2–19.6x. That is ~$7 of margin left: if the mark drifts during the 14 fills the last one can be refused. The runbook
+then ACCEPTS a position that is open to at least 80 % on both legs and records the real quantities (a rerun would meet
+the same refusal); this branch of the code was added after the rehearsal and has not run on chain.
 
 **Bankrupt window.** The mark moves at most `maxMove` per update, 2.5 bps per slot at best. From maintenance (2.5 % of
 notional) to zero: **100 slots (~40 s)** for one leg, **50 slots (~20 s)** with both legs of the cross running against
@@ -107,7 +109,7 @@ BTC + short 2,304,419 ETH = 19.44x after the fills, takeover portfolio $45 as on
 |---|---|
 | both marks **+6.5 %**, NO liquidator (`1-*`) | the long gains $214.06, the short loses $214.06. From +5.16 % on the ETH short ALONE (shared capital + its own lock) is below maintenance; at +6.5 %: eq $42.32 vs MM $87.68 |
 | probe (`2-*`) | Liquidate of the ETH leg, long form `[RefreshLeg BTC sibling, Liquidate + trailing BTC market]`: **`116 positionHealthy`** (the sibling's $214.06 is swept into the shared capital: eq $251.03 vs MM $87.68). Without the sibling's RefreshLeg, with or without the trailing market: **`122 stalePortfolioLeg`** — a cross leg cannot be liquidated without refreshing its sibling |
-| liquidator started (`liquidator.txt`, `3-*`) | no liquidation. First tick: `REFRESHED BTC … [own-near-mm] — OUR OWN winner: gain $214.058320 to its capital, $214.058320 of it FRONTED by insurance (a sibling leg is near maintenance)` together with the LP's BTC short `[firewall]` (the loser's payment repays the front in the same transaction); then the ETH short `[firewall]`, then the LP's ETH long `[own-backed]` (nothing fronted) |
+| liquidator started (`liquidator-A.txt`, `3-*`) | no liquidation. First tick: `REFRESHED BTC … [own-near-mm] — OUR OWN winner: gain $214.058320 to its capital, $214.058320 of it FRONTED by insurance (a sibling leg is near maintenance)` together with the LP's BTC short `[firewall]` (the loser's payment repays the front in the same transaction); then the ETH short `[firewall]`, then the LP's ETH long `[own-backed]` (nothing fronted) |
 | **BTC → +3 %, ETH → +9 %** (`4-*`) | LIQUIDATABLE at BTC +4.04 % / ETH +9.00 % (eq $85.50 vs MM $85.65). 2.5 s later: `LIQUIDATED mode 1 … siblings refresh:ETH … SLICE 18080 of 69475 = 26.02 %` into the takeover portfolio, healthy again; the slice unloaded to the AMM in 2 fills (the LP's short shrinks). Again at +3.29 %: 33.84 % |
 | **BTC → 0 %, ETH → +12 %** — 12 % of relative move, more than twice the bankruptcy distance | 5 more slices alternating between the legs, each unloaded; the position walked down from 69,475 / 2,304,419 to 3,476 / 852,103 units and was **never bankrupt** |
 | end (`5-report.txt`) | 7 liquidations, 14 unload fills, 38 refreshes, 0 failed; **bad debt paid 0 / 0, buffers $693.31 / $693.31**; conservation 615 of 615 snapshots; liquidation fees $27.47; the takeover portfolio $45 → $33.33 (what unloading into a running mark cost; the fees are recycled into it) |
@@ -115,6 +117,27 @@ BTC + short 2,304,419 ETH = 19.44x after the fills, takeover portfolio $45 as on
 The drive moved the marks at ~2 bps per slot, the clamp's top speed. The liquidator kept up because every slice puts
 the remainder back above maintenance; a faster succession than its 2 s poll, or a takeover portfolio that has run
 down, ends in a bankrupt (mode 0) close paid by the buffer.
+
+### The bankrupt path and Op 13 on the cross portfolio (bed B, `liquidation/B-*`, `liquidator-B.txt`)
+
+`MODE=winddown scripts/lean-r7-cross-liq-devnet.sh`: a fresh bed, a tiny 18x victim (long 759 BTC against the AMM, $2),
+the BTC buffer withdrawn with op 25, NO liquidator, BTC driven to −6.5 % (ETH flat). The victim is bankrupt; the
+cross's BTC leg is under-margined but solvent (eq $42.32 vs MM $76.98). Then the production liquidator:
+
+| | |
+|---|---|
+| +1.7 s | `LIQUIDATED mode 0 [bankrupt] BTC long 759 … bad debt $0.382550 … buffer EMPTY: this liquidation puts the market into WINDDOWN`, prediction MATCH |
+| +3.1 s | `WIND-DOWN CLOSE BTC long 69451 of <cross> (unsettled PnL -$214.058347; with 1 other leg(s) refreshed first)` — **Op 13 in the long form on the cross portfolio**: its ETH sibling refreshed in the same transaction, the ETH market trailing |
+| +4.3 s | `WIND-DOWN CLOSE BTC short 70210 of <LP> (… with 1 other leg(s) refreshed first)`, pending gain $216.40 |
+| +7.3 s | `WIND-DOWN RESOLVE BTC`, then `WIND-DOWN CLAIM … paid $216.015149` of $216.397697 (the $0.38 of bad debt has no buffer to pay it: the winner takes the haircut) |
+| end | BTC RESOLVED, ETH ACTIVE; conservation 308 of 308 snapshots |
+
+Two things to know: (1) after a wind-down of ONE market the cross is a one-legged position (here: short ETH only,
+equity $124.66) — the keepers and the liquidator keep serving it, but it is directional from then on; (2) one failed
+SIMULATION in the log (`WIND-DOWN CLOSE … of <victim>: 125 legNotFound`, nothing sent): the keeper's snapshot still
+showed the leg its own mode-0 liquidation had just closed. Also in `B-3-probe.txt`: a Liquidate of the WHOLE cross BTC
+leg into the $45 takeover portfolio simulates `107 insufficientMargin` — the keeper never asks for that, it sizes a
+slice.
 
 ## "We refresh our legs" (`src/lean/liquidator.ts`, `scripts/_lean-liquidator.ts`)
 
@@ -124,7 +147,8 @@ else. New `LiquidatorPolicy.ownPortfolios` (`OWN_PORTFOLIOS`, default: the manif
 - **own-backed**: a winning leg of ours is refreshed whenever the RefreshLeg pays the gain from the market's realized
   pool alone (the simulation fronts nothing) and realizes at least `REFRESH_OWN_MIN_GAIN_USD` (0.25);
 - **own-near-mm**: whatever it fronts, when another leg of the same portfolio is within `REFRESH_OWN_NEAR_MM_BPS`
-  (3000) of maintenance (stand-alone eq < MM x 1.3) — the gain is what keeps that leg from being liquidated. As urgent
+  (3000) of maintenance (stand-alone eq < MM x 1.3) and the gain is at least the same minimum — it is what keeps that
+  leg from being liquidated. As urgent
   as a firewall refresh (only the hard budget stops it), first in the tick.
 
 Every Liquidate / Op 13 the keeper sends already carried the victim's sibling legs (`liquidationIxs`: RefreshLeg or
@@ -182,6 +206,7 @@ of the open notional; not on every tick of the mark.
   key, `5` resumed run sweeps the old LP, `6` resumed run = no-op, `7` monitor line, `logs-old/`, `logs-new/`
   (production keepers + liquidator)
 - `liquidation/` — the driven-price bed: `0` setup, `1` both marks up without a liquidator, `2` probe, `3` liquidator
-  on (healthy), `4` marks against the cross, `5` report, `liquidator.txt`
+  on (healthy), `4` marks against the cross, `5` report, `liquidator-A.txt`; bed B (`B-0` … `B-4`, `liquidator-B.txt`):
+  the bankrupt path, WINDDOWN and Op 13
 - `proof/mainnet-dry.txt` — the mainnet DRY
 - `README-round7-preview.md`, `.diff` — the README generator's output from the devnet manifest

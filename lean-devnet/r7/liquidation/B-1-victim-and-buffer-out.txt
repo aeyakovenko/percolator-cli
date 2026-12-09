@@ -1,0 +1,2 @@
+01:21:43.833 victim 7Cxd4dsBfQScu5iPzxSMbkrxDuNJFkB4utLigsXuY7sw: $2.000000 deposited, long 759 BTC against the AMM (~$35.990019 notional), capital $0.956802 + locked $1.000000: bankrupt after a BTC fall of ~5.43 %
+01:21:48.769 BTC: buffer $693.310000 -> $0.000000 (op 25 by the funder): a bankruptcy on this market now winds it down in the liquidation itself

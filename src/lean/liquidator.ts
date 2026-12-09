@@ -835,14 +835,14 @@ export interface LiquidatorPolicy {
    * gain reaches the portfolio's shared capital (where it backs the portfolio's other legs):
    *   "own-backed"   whenever the RefreshLeg pays the gain from the market's realizedPool alone (the simulation fronts
    *                  nothing) and realizes at least `ownMinGain`;
-   *   "own-near-mm"  whatever it fronts, when another leg of the SAME portfolio is within `ownNearMmBps` of its
+   *   "own-near-mm"  whatever it fronts (and realizing at least `ownMinGain`), when another leg of the SAME portfolio is within `ownNearMmBps` of its
    *                  maintenance margin (stand-alone eq < mm x (1 + ownNearMmBps / 1e4)): the gain is what keeps that
    *                  leg from being liquidated. These go out first and are not held back by maxRefreshesPerTick.
    */
   ownPortfolios?: ReadonlySet<string>;
   /** default 3000 */
   ownNearMmBps?: bigint;
-  /** smallest realized gain worth an "own-backed" refresh (default: refreshMinLoss) */
+  /** smallest realized gain worth an own-winner refresh, backed or near-mm (default: refreshMinLoss) */
   ownMinGain?: bigint;
 }
 export const DEFAULT_LIQUIDATOR_POLICY: LiquidatorPolicy = {
@@ -1003,7 +1003,9 @@ export function planTick(
     const urgent: PlannedRefresh[] = [];
     for (const e of winners) {
       const item = { eval: e, loss: 0n, gain: e.refresh.realized, fronted: e.refresh.fronted };
-      if (siblingNearMm(e)) urgent.push({ ...item, trigger: "own-near-mm" });
+      // a gain below the minimum rescues nothing: without it a portfolio left AT maintenance by a takeover slice would
+      // get a (budget-exempt) refresh every tick
+      if (e.refresh.realized >= minGain && siblingNearMm(e)) urgent.push({ ...item, trigger: "own-near-mm" });
       else if (e.refresh.fronted === 0n && e.refresh.realized >= minGain && refreshes.length < pol.maxRefreshesPerTick) refreshes.push({ ...item, trigger: "own-backed" });
     }
     refreshes.unshift(...urgent);
