@@ -233,14 +233,14 @@
     },
     "oracle_adapter": {
       "id": "DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU",
-      "sha256": "2b94c0adf61de778e4ed596f401df5a9d114329bdf39da2dac293a87ae32d5a0",
-      "len": 22224,
+      "sha256": "7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf",
+      "len": 22240,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "reward_module": {
       "id": "FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV",
-      "sha256": "f30c0f6695b210072bee05fcb94ff51664050398f6318da6f2df913c403e9608",
-      "len": 24040,
+      "sha256": "c43da364ec6a78144d2327883983e2b5ab6a455e91036197d10ea6ac233dabfe",
+      "len": 23752,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {
@@ -259,7 +259,7 @@
   "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
   "upgradeAuthorityNote": "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address.",
   "abi": "v2",
-  "commit": "c1edaff",
+  "commit": "2e5f160",
   "round": 7,
   "network": "mainnet-beta",
   "percolator": "HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn",
