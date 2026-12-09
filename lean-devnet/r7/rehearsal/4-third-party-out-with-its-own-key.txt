@@ -1,0 +1,4 @@
+third party: closed 507 BTC units against the old OracleAmm, mode 1 (3A218uokqkUwBXhzdpd35AizFNCDGVr8w1UmH375vfnMbV5S6N8nDd1xLfKWtcQZANK4pzTaRMEYWrqCfBKaAjqE)
+third party: WithdrawCollateral of ALL $29.891382 of 5ETNga3N8iFXPjQJ8KwyreZFsGFrpHeywubjnvQQJvD6 with ITS OWN key (2jRJ3KHwwv122G6N4Lsk1TXpufdbPBYb2ArUC4upA9XaNdv5G7AqZeehu7Amg9qvVeQtSg3wzreukNV5SQ8sm3ct)
+third party: WithdrawCollateral of ALL $20.000000 of AzW4yqzqLkQ1j2crws9uzrjXoiyodzd2V2PmCo7KoAbk with ITS OWN key (2ed9x6HZEoBFhSttrpoLYkfvsTxHgyNbqaWxKSFNhrYvGLwVMqe9wj2fLSTFZF1x4yJXoUUFN6q3LcsNEEDfAxhy)
+THIRD-OUT: took out $49.891382 of $50.000000 deposited (the difference is its own trading PnL and fees); left on the Dex: $0.000000

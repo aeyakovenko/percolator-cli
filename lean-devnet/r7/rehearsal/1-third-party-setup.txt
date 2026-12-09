@@ -1,0 +1,2 @@
+third party 4UbfcbkMv1fJuUAYTG88pTn3y5ZXaycwKXCtWsYpKyv3: bought 507 BTC units from the old OracleAmm (3VpVmGDnMvWarcWjNbtd46SMdCVxzSawmLc7CBmK1G3giPMr8ThGrWGbiZ9wCKcVR3UshMvBef6FDsKQpkRY9ypK)
+THIRD-SETUP: owner 4UbfcbkMv1fJuUAYTG88pTn3y5ZXaycwKXCtWsYpKyv3; taker 5ETNga3N8iFXPjQJ8KwyreZFsGFrpHeywubjnvQQJvD6 $29.961402 [long 507]; idle AzW4yqzqLkQ1j2crws9uzrjXoiyodzd2V2PmCo7KoAbk $20; the old LP HuWiGrD462b8mhTgn3oNwdfx53dd8cov6BfvapzumDyT now holds [short 507]

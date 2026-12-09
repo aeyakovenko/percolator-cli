@@ -1,0 +1,100 @@
+R7-MIGRATE DEVNET on devnet: lean-devnet/r7/manifest-r6-mirror.json (round 6) -> lean-devnet/r7/manifest-v4-devnet.json, state lean-devnet/r7/manifest-v4-devnet.migrate-state.json; new markets IM 500 / MM 250, cross leverage max
+
+[0 preflight]
+  OK   percolator Ey4EzZkXKGDXvFGnSzuuMTQLnZsweozB46HfJz13AbF3: deployed code == the pinned 8dc1bbe ELF, upgrade authority = funder; key file present (the deploy runbook finds the existing program)
+  OK   oracle_adapter oyMdpfycNrJyhjvPyxD2xxtsCkRWrVaEkH9gmMadCsP: deployed code == the pinned 8dc1bbe ELF, upgrade authority = funder; key file present (the deploy runbook finds the existing program)
+  OK   reward_module CqaWBRYtkCboJd36Jv7xGyHnx1cwWK3DL6CSxrhApsdk: deployed code == the pinned 8dc1bbe ELF, upgrade authority = funder; key file present (the deploy runbook finds the existing program)
+  OK   insurance_module C9XmdPCtEE5Wr9LJXbBG1gqXWEiuuDSVQ7TPS166KDTv: deployed code == the pinned 8dc1bbe ELF, upgrade authority = funder; key file present (the deploy runbook finds the existing program)
+  OK   oracle_amm_matcher DvmGzMyCZoHR5uKPDHAuu3N9CLFaTbPmRkjztWjvbZ7u: deployed code == the pinned 8dc1bbe ELF, upgrade authority = funder; key file present (the deploy runbook finds the existing program)
+  OK   gate before the preflight: the 7 portfolios we sign for are the funder's; 8 other portfolio(s) on the Dex are never named
+  OK   old BTC 4SnVgLhGAqMcYREh7gb88gSkKPTHGAZcJTb2ZqGrqAS9 (id 5): Active, mark $47333.637432, oracle age 56 slots, oi 0/0, IM 2000 / MM 1000; insurance $0.001000 (fronted $0.000000), buffer $0.000000 bufferAuth = the funder (op 25: ours to withdraw), reward pot $0.587422; no market admin
+  OK   old ETH 7iuDGqyHepjJRARTQvueNJ9snkF4T1DouVcd356vyLF (id 6): Active, mark $1427.473552, oracle age 36 slots, oi 0/0, IM 2000 / MM 1000; insurance $0.001000 (fronted $0.000000), buffer $0.000000 bufferAuth = the funder (op 25: ours to withdraw), reward pot $0.577754; no market admin
+
+[0a every receipt of the old markets' insurance pools]
+  ours        receipt 8A1gDJXBYjuR3Cy6mVjuwibgcEPiDJoQxtbw9bffFnbG owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK pool ESVQnLTT… (old ETH): 0 shares = $0.000000 cash
+  ours        receipt Ajcf7GFEKsBvAF3ZbsMnTd3oyf9pMpN3Y19BQfvcY8vE owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK pool AkQkkdGc… (old BTC): 0 shares = $0.000000 cash
+  OK   old BTC pool AkQkkdGcX74nNPHp3pa3BQFncyEdv1FgWoghAL59XRPz: 3-seed PDA (cooldown 0: payable by the 8dc1bbe module), totalShares 1000 = ours 0 + others 0 + 1000 dead
+  OK   old ETH pool ESVQnLTTjQqP92WnH2iFGwJmiBh9biEovGK9jzfLHkHU: 3-seed PDA (cooldown 0: payable by the 8dc1bbe module), totalShares 1000 = ours 0 + others 0 + 1000 dead
+
+[0b who is on the Dex]
+  ours        2QyecGtCesx2zWLSRFfSdekWERrFzgQm3VRgWLXbqeeD btcLong: capital $0.000000 + locked $0.000000; flat
+  ours        9jgQRzKRfQ1YmEy3GBvCTpasrXgaegFM2DCViFwapXyr new userCross: capital $165.380748 + locked $158.905104; LONG 67144 BTC + SHORT 2226559 ETH
+  ours        CacSLSehzh8Fv1QreEtXYxxiH2gdjnxgwTUbHRwUqJJQ ethLong: capital $0.000000 + locked $0.000000; flat
+  ours        F75J4Yhw4HdZC9KMR49d3AQbScPKM586yVjeokBYWHDM ethShort: capital $0.000000 + locked $0.000000; flat
+  liquidator  FDjWBUoNzRniF6oqxu1sjai2farkCuAgG9T1y1UpHXtc liquidator: capital $80.000000 + locked $0.000000; flat
+  ours        GbJkLSL79ZtNGgVHq8s338mQLqUjj63TUpbtbgPW9PmM new ammLp: capital $3535.429678 + locked $158.905104; SHORT 67144 BTC + LONG 2226559 ETH
+  ours        HuWiGrD462b8mhTgn3oNwdfx53dd8cov6BfvapzumDyT ammLp: capital $26.504445 + locked $0.000000; flat
+  ours        J8bPDX4bRJkeXLfAUimMuTvzhjeZzYAUXRue33EqZB5z btcShort: capital $0.000000 + locked $0.000000; flat
+  third parties: $0.000000 of collateral, 0 open leg(s), 0 insurance receipt(s) with shares. nobody else holds anything on this Dex: the old markets can be left empty and their keepers stopped
+
+[0c the money and the plan]
+  OK   old BTC: our long 0 == our short 0 among the four prize portfolios (a pure pair: closing it bilaterally touches nobody else); market oi 0/0
+  OK   old ETH: our long 0 == our short 0 among the four prize portfolios (a pure pair: closing it bilaterally touches nobody else); market oi 0/0
+  comes back: insurance receipts $0.000000 + buffers $0.000000 + our five portfolios $26.504445 (capital + locked margin + settled and unsettled PnL) - closing fees ~$0.000000 + already in the wallet $11.933376 = ~$11.933376
+  left behind: $0.001 of dead shares per old pool; the old markets' reward pots ($1.165176: trade fees, the reward module's) and whatever sits in their realized pools after our legs are settled
+  NEW per-target size: floor(($11.933376 - $12.000000 smoke reserve) / 10) to the cent = $0.000000 x 10 = $0.000000: insurance x 2, buffers x 2, cross portfolio + AMM LP = 6 targets ($0.000000); the funder's own $62914.287440 USDC is not used. An estimate until step 2 has everything back
+
+[0e simulations on the present state]
+  OK   old AMM LP HuWiGrD462b8mhTgn3oNwdfx53dd8cov6BfvapzumDyT (flat): WithdrawCollateral of all $26.504445 simulates OK — the old ctx GrTpt65C… is then an AMM without equity (every opening fill fails its utilisation limit)
+  OK   conservation after the preflight (nothing sent): V == SPL == C + I + R + F + B @slot 531010936 V=$6809.579251 SPL=$6809.579251 C=$4125.125079 I=$1340.366009 R=$0.000031 S=$0.000000 Rew=$3.728132 B=$1340.360000
+
+[1 close our prize pairs bilaterally]
+  already done (state file)
+  OK   conservation after closing our pairs: V == SPL == C + I + R + F + B @slot 531010936 V=$6809.579251 SPL=$6809.579251 C=$4125.125079 I=$1340.366009 R=$0.000031 S=$0.000000 Rew=$3.728132 B=$1340.360000
+
+[2 withdraw our insurance receipts, both buffers, the prize portfolios and the old AMM LP]
+  OK   gate before step 2: the 7 portfolios we sign for are the funder's; 8 other portfolio(s) on the Dex are never named
+  old BTC: buffer already $0
+  old ETH: buffer already $0
+    tx withdraw.ammLp: V8tjvNMhGZqBb2FzfWKMHZYo9Pr8Je743XGy8pjmEYFFAok7aX7sumiYLiUqV78bkgZkPhFPj9jSLoWf9zZesjL
+  ammLp HuWiGrD4…: $26.504445 out
+  OK   our five old portfolios are empty; the wallet holds $62952.725261 (was $62914.287440)
+  OK   conservation after the withdrawals: V == SPL == C + I + R + F + B @slot 531010947 V=$6783.074806 SPL=$6783.074806 C=$4098.620634 I=$1340.366009 R=$0.000031 S=$0.000000 Rew=$3.728132 B=$1340.360000
+
+[3 new markets: TARGET, the deploy runbook (V2_REV=8dc1bbe, PRIZE_LAYOUT=cross) on the same program ids / Dex]
+  TARGET $670.180000 (fixed earlier from $6713.836978 recovered)
+  OK   conservation after the new markets: V == SPL == C + I + R + F + B @slot 531010948 V=$6783.074806 SPL=$6783.074806 C=$4098.620634 I=$1340.366009 R=$0.000031 S=$0.000000 Rew=$3.728132 B=$1340.360000
+
+[4 new manifest (round 7); verification]
+  OK   gate before step 4: the 7 portfolios we sign for are the funder's; 8 other portfolio(s) on the Dex are never named
+  OK   new BTC DxWyZBbeQB1DKog3qgDCRDmmHXk2Q1a6mfiqneUbgK87 (id 7): ACTIVE, IM 500 / MM 250 (max 20x), liqFee 50, maxMove 5, funding cap 5 bps / 8 h + adapter fundingBpsPerStep 1, maxFrontBps 5000, oi 67144/67144, mark $47328.875413; no market admin
+  OK   new BTC insurance: $670.180000 in the 3-seed pool BfrJo8zxDoXZpqyNTCrDVfhcX52gTPWwqoaqZZTBUGNg (cooldown 0), our receipt 6pUZUJSaAzhvdqTP3JJZL6s68zzWdhaszNbt7ZKzac85 holds 670179000 shares
+  OK   new BTC buffer: $670.180000, bufferAuth = the funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK; op 25 WithdrawBuffer of $1 signed by the funder simulates OK, by any other key ix#1 102 unauthorized
+  OK   new ETH 4P8wKga2NashUmrq7cSnUeE9ib1NF7xF4qaUa6qi2AGz (id 8): ACTIVE, IM 500 / MM 250 (max 20x), liqFee 50, maxMove 5, funding cap 5 bps / 8 h + adapter fundingBpsPerStep 1, maxFrontBps 5000, oi 2226559/2226559, mark $1426.759816; no market admin
+  OK   new ETH insurance: $670.180000 in the 3-seed pool B6RErfXxxVxar7fX8NvHFZLGt5oU2at3LibDtRvftrw6 (cooldown 0), our receipt 3e5JJSY9rjwqSXJFkLvfVkJn3BjabzuD77An46kvmd1u holds 670179000 shares
+  OK   new ETH buffer: $670.180000, bufferAuth = the funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK; op 25 WithdrawBuffer of $1 signed by the funder simulates OK, by any other key ix#1 102 unauthorized
+  OK   new OracleAmm ctx 4PxQeG8nAeK3eYdQ9WrLCpyuCfGx16eEboANNvwnGRim: ownerless, pinned to the NEW LP GbJkLSL79ZtNGgVHq8s338mQLqUjj63TUpbtbgPW9PmM (bound to it), market ids 7, 8, maxUtil 20000 bps, caps 73858/10551, 2449214/349887
+  OK   CROSS portfolio 9jgQRzKRfQ1YmEy3GBvCTpasrXgaegFM2DCViFwapXyr: [LONG 67144 BTC + SHORT 2226559 ETH] in ONE portfolio, equity $325.875027, notional $6354.614921 = 19.50x; the LP GbJkLSL7… holds [SHORT 67144 BTC + LONG 2226559 ETH], equity $3692.745606 = 1.72x
+  cross: LIQUIDATABLE after BTC -5.40% alone | ETH +5.13% alone | both at once 2.63% each; BANKRUPT after BTC -10.26% | ETH +10.26% | both 5.13%
+  LP:    LIQUIDATABLE after ETH never (not even at -100%) alone | BTC +108.50% alone | both at once 55.62% each; BANKRUPT after ETH never (not even at -100%) | BTC +116.21% | both 58.12%
+  OK   old OracleAmm ctx GrTpt65CNfxNfFFJL2JowJE5UJPspqgkooEqJvP8ArrQ: still pinned to the old LP HuWiGrD462b8mhTgn3oNwdfx53dd8cov6BfvapzumDyT, which holds $0.000000 [flat] — an AMM without equity: every opening fill fails its utilisation limit, nothing of ours is at risk there
+  OK   old BTC 4SnVgLhGAqMcYREh7gb88gSkKPTHGAZcJTb2ZqGrqAS9: Active, buffer $0.000000, insurance $0.001000, oi 0/0
+  OK   old ETH 7iuDGqyHepjJRARTQvueNJ9snkF4T1DouVcd356vyLF: Active, buffer $0.000000, insurance $0.001000, oi 0/0
+  OK   third parties: 8 portfolio(s) that are not ours; none changed while this ran
+  OK   conservation after the migration: V == SPL == C + I + R + F + B @slot 531010951 V=$6783.074806 SPL=$6783.074806 C=$4097.031458 I=$1340.366009 R=$1.589207 S=$0.000000 Rew=$3.728132 B=$1340.360000
+  OPERATOR NOW — the new markets have NO keeper and NO liquidator until this is done, and a market whose oracle is not updated for 9,000 slots (~60 min) can be wound down by anybody: scripts/lean-r5-keepers-start.sh and scripts/lean-r5-liquidator-start.sh (cron, every 5 minutes; or by hand) now pick manifest-v4-devnet.json: two keepers (their locks are per market: they start next to the old ones) and one liquidator over the new markets (its lock is per market set: it starts next to the old one). The smoke below waits 420 s for them
+
+[5 smoke on the new markets (tiny, our own money, everything closed again)]
+  OK   gate before step 5: the 7 portfolios we sign for are the funder's; 8 other portfolio(s) on the Dex are never named
+  OK   smoke BTC: closed again (3K5yodHawdVabYwyUX5kivYwWfvCst87KAHcUv29tjYJC7Vdj14UEeitPySwWbT7T9GVpN5H7NUsAqb66kwcqRNv): btcShort (retired) is flat on BTC, the LP's inventory is back at 67144
+  OK   smoke ETH: closed again (XhCCVKg9xLMJDNMfmZboPX1cyKyXRTRiChZffQyCeLCkPsx8UypZQXT7QAFyyMDfkNVPxGpJG8b8pqUB6jWVixW): btcShort (retired) is flat on ETH, the LP's inventory is back at 2226559
+  OK   smoke: cross legs refreshed in one transaction (4TedQSCCj3JjcAWS6Zu6ceisW8fG9DPamfSLEHqvw8B2q2Enm886MADPQK8avtB5wsGUtvmadyM29yVQmHYLKXik)
+  smoke: liquidator policy on 4 leg(s) of our cross + LP, as they are: new userCross ETH [own-backed gain $1.589175, fronted $0.000000]; liquidations 0
+  OK   smoke: own-winner refresh policy, DRY evaluation after a +2 % move of BTC (nothing sent) — tick 1: new ammLp BTC [firewall loss $63.557001], new userCross ETH [own-backed gain $1.589175, fronted $0.000000]; liquidations 0 | tick 2 (tick 1 landed): new userCross BTC [own-backed gain $63.557000, fronted $0.000000]; liquidations 0
+  OK   smoke BTC insurance: a $1 Deposit into a FRESH receipt that does not sign simulates {"InstructionError":[2,"MissingRequiredSignature"]} (8dc1bbe: the receipt must sign its first deposit)
+  OK   smoke BTC insurance: $1 in and out on receipt HdzMGgQ6UmwLd4zNjiuGKgby4tPJNcM1z2SCm1p6Zgqp (5ALTcz6kKdKF6HCSNUbrjL7hsjzrWqceFCrutF7RSbUkhaeh5QegeAmVrKnBUWCRs2aSihPwJUHxDAf5wva7cyeN / 3UZAGUwNYXYwANvgY16g3wc9MEKJcCs88RC1RkfmAsG7UJvsVvKKjP19hz3eCd3FvT5aWNL4iMzj5jzauCcHSZmD)
+  OK   smoke BTC buffer $670.180000: op 25 WithdrawBuffer of $1 signed by the funder simulates OK, by 5XdRv2YT… ix#1 102 unauthorized (simulated only: nothing was withdrawn)
+  OK   smoke ETH insurance: a $1 Deposit into a FRESH receipt that does not sign simulates {"InstructionError":[2,"MissingRequiredSignature"]} (8dc1bbe: the receipt must sign its first deposit)
+  OK   smoke ETH insurance: $1 in and out on receipt 85czcUM2uDQoL5S11tWuotW2j2ZRr3Z4AgApqAyx6fZ8 (5ePyG6hge1WXu6Vkoco44WbQDtDdeUUR8RQZ3AWnTGwiqiVznvRrzBzidgGGKEP6fZCTdG5Ug4ePV91o99FkZNor / 4yum9rxxkEKKae2qSxcNGdV9efcUH6mGzZ5wukgm6wGdCzjZ4wue6cserd9wsKnNCY9LcvE3v5jHgBksFDWqxLCe)
+  OK   smoke ETH buffer $670.180000: op 25 WithdrawBuffer of $1 signed by the funder simulates OK, by 5XdRv2YT… ix#1 102 unauthorized (simulated only: nothing was withdrawn)
+  OK   smoke late-deposit guard: a signed $1 Deposit into the pool of round-5 BTC HhWMQ1G9… (Resolved) simulates ix#2 101 invalidStatus (8dc1bbe: Deposit on an ACTIVE market only)
+    waiting for the keepers / liquidator on manifest-v4-devnet.json (0 of 420 s; keepers seen: none; liquidator: yes) …
+  OK   smoke BTC keeper: oracle moved from slot 531010882 to 531010959; fee payer 5XdRv2YT4MW7PWWNvPEXoexARf7poVPdrpEMAjLQ6Drx (not the funder: the keeper)
+  OK   smoke ETH keeper: oracle moved from slot 531010942 to 531010962; fee payer 5XdRv2YT4MW7PWWNvPEXoexARf7poVPdrpEMAjLQ6Drx (not the funder: the keeper)
+  OK   smoke liquidator: health file /tmp/lean-r7-rehearsal/liquidator-new.health.json: live, pid 1619354, code 0, 47 ticks, 2 portfolios / 4 legs watched, updated 1 s ago
+  OK   smoke BTC funding: cap 5 bps / 8 h; net funding since birth -37292 micro-USD per unit (shorts received), moved by 27263 during the smoke
+  OK   smoke ETH funding: cap 5 bps / 8 h; net funding since birth -3116 micro-USD per unit (shorts received), moved by 1267 during the smoke
+  OK   conservation after the smoke (end): V == SPL == C + I + R + F + B @slot 531011131 V=$6783.074806 SPL=$6783.074806 C=$4095.593076 I=$1340.366009 R=$3.027589 S=$0.000000 Rew=$3.728132 B=$1340.360000
+
+R7-MIGRATE DEVNET: 51 ok, 0 failed -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a7596cd3b16cf0ce0/lean-devnet/r7/manifest-v4-devnet.json (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a7596cd3b16cf0ce0/lean-devnet/r7/manifest-v4-devnet.migrate-state.json)
+OPERATOR: (1) the OLD round-6 keepers and the old liquidator can be stopped now (kill their pids: locks in $TMPDIR/lean-quote-keeper-<old market>.lock; nobody else holds anything on the old markets, which stay ACTIVE and empty until somebody winds them down); (2) monitor: LEAN_MANIFEST=manifest-v4-devnet.json; (3) README: npx tsx scripts/lean-r7-readme.ts
