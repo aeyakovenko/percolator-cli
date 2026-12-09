@@ -227,39 +227,39 @@
   "programs": {
     "percolator": {
       "id": "HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn",
-      "sha256": "b5c6ff8bd87d29e3cb9e96205111a5640760aa0d5afeb3c98cb89f48dc7ad14f",
-      "len": 97416,
+      "sha256": "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650",
+      "len": 86944,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_adapter": {
       "id": "DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU",
-      "sha256": "2f060ed911f41335a72591ab2e8aaad83202739fa59a0310ebe4b27b2221a9ef",
-      "len": 20368,
+      "sha256": "2b94c0adf61de778e4ed596f401df5a9d114329bdf39da2dac293a87ae32d5a0",
+      "len": 22224,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "reward_module": {
       "id": "FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV",
-      "sha256": "7f067ab8dfc04e8c7bd3ccbcdf996bd19b493b300cbb8f1298986a60755a279c",
-      "len": 23560,
+      "sha256": "f30c0f6695b210072bee05fcb94ff51664050398f6318da6f2df913c403e9608",
+      "len": 24040,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {
       "id": "8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB",
-      "sha256": "013d3dac31acab3f83adebb193c05a2058e91ec89b1feccf7f848de933e0ff2c",
-      "len": 16256,
+      "sha256": "59514756634c1b57434ef37ad046a23384f8551620fab38274538d8ebc533667",
+      "len": 16264,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_amm_matcher": {
       "id": "C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB",
-      "sha256": "1fb047e96e73f109af8399765e236987af47b9cdaa87098f3764fde1aa56f02f",
-      "len": 25656,
+      "sha256": "f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f",
+      "len": 25912,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     }
   },
   "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
   "upgradeAuthorityNote": "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address.",
   "abi": "v2",
-  "commit": "8dc1bbe",
+  "commit": "c1edaff",
   "round": 7,
   "network": "mainnet-beta",
   "percolator": "HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn",
@@ -724,5 +724,6 @@
       "ETH.fill.65657": "2rKBmVVVTb8Rx6HPhYrPso8Qn28VHiKumrSDSoFv4tTW8gVJt432SbhR5oqwNZP4gmZWS3aZKQu9h53ECzE7kZCH",
       "ETH.fill.66155": "5PXeNhKNkKyD5eDd4twSU8AZCxisANs3yWxnrfgRpMjt2uQopJNmsZWt6Jc7u9FtMNUNKnbq3mpLppXFxx8SoxNn"
     }
-  }
+  },
+  "upgradedAt": "2026-12-09T13:12Z in-place 8dc1bbe->c1edaff"
 }
