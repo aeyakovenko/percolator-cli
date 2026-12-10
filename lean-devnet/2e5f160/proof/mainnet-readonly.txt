@@ -1,4 +1,4 @@
-mainnet (READ-ONLY) @slot 479458839, manifest lean-mainnet-v4.json (round 7, commit c1edaff); candidate 2e5f160
+mainnet (READ-ONLY) @slot 479460219, manifest lean-mainnet-v4.json (round 7, commit c1edaff); candidate 2e5f160
   percolator         HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn live 72310560… (55c7815 = c1edaff = 2e5f160) code space 107272 B; 2e5f160 ELF 86944 B 72310560… -> IDENTICAL (no upgrade); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
   oracle_adapter     DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU live 2b94c0ad… (42efdfa = 55c7815 = c1edaff) code space 30288 B; 2e5f160 ELF 22240 B 7efbdbb4… -> UPGRADE, fits (8048 B spare); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
   reward_module      FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV live f30c0f66… (55c7815 = c1edaff) code space 33800 B; 2e5f160 ELF 23752 B c43da364… -> UPGRADE, fits (10048 B spare); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
