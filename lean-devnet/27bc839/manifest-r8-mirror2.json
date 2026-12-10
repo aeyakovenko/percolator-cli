@@ -437,5 +437,11 @@
     }
   },
   "verifiedAt": "2026-12-09T22:39:54.576Z",
-  "conservation": "@slot 531336132 V=$220.000000 SPL=$220.000000 C=$139.924015 I=$40.000000 R=$0.000001 Rew=$0.075984 B=$40.000000"
+  "conservation": "@slot 531336132 V=$220.000000 SPL=$220.000000 C=$139.924015 I=$40.000000 R=$0.000001 Rew=$0.075984 B=$40.000000",
+  "canary": {
+    "portfolio": "97bmBLPgQgKFzLZkuZCZnHV3rtSQPQcb5daKdu43edKi",
+    "usd": "3.000000",
+    "note": "rehearsal only: a second taker of the funder against the mirror's round-8 ctx (opened with raw round-8 instructions)",
+    "at": "2026-12-10T00:20:41.613Z"
+  }
 }

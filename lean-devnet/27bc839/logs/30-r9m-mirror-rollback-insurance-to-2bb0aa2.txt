@@ -1,0 +1,10 @@
+== insurance_module CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W -> 2bb0aa2 (19120 B, sha256 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3)
+code space now: 21704 B
+Buffer: FNofeT3FCMQ98CaH7KN8Qv1UMu2GuukNctLU1aQHsq1H
+buffer FNofeT3FCMQ98CaH7KN8Qv1UMu2GuukNctLU1aQHsq1H: first 19120 B sha256 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3 (local ELF 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3)
+Program Id: CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W
+Signature: MMUu83oaSxVKXDYrUWebaBN7asB71sYvryAoPEjLwmut4EP1SX4f4S1dyh5f4nXf1D6y9WSSwJEnkzx1xxuanrG
+on chain now: first 19120 B sha256 0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531329287
+Data Length: 19120 (0x4ab0) bytes

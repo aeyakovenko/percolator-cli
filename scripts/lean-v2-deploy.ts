@@ -506,6 +506,13 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       if (pl.poolKind !== 1 || !pl.market.equals(mPub) || !pl.dex.equals(DEX) || !pl.percolatorProgram.equals(P) || pl.cooldownSlots !== INS_COOLDOWN || pl.withdrawDelaySlots !== BUF_DELAY) throw new Error(`${s}: buffer pool ${pool.toBase58()} is not a kind-1 pool of this market / cooldown ${INS_COOLDOWN} / withdraw delay ${BUF_DELAY}`);
       e.bufPool = pool.toBase58(); e.bufCooldownSlots = INS_COOLDOWN.toString(); e.bufWithdrawDelaySlots = BUF_DELAY.toString(); save();
     }
+    // RESUME (module mode): a run that died between the deposit transaction and its record finds the recorded receipt
+    // funded on chain — the deposit landed, only the record is missing; depositing again would put a second PRIZE in
+    // (found on the round-9 devnet rehearsal: lean-devnet/27bc839/logs/37-*, 41-*)
+    if (!e.insuranceDepositedAt && INS_AUTH_MODE === "module" && e.insReceipt) {
+      const had = await acct(conn, new PublicKey(e.insReceipt));
+      if (had && had.length === MODULE_INS_RECEIPT_SIZE && parseModuleInsReceipt(had).shares > 0n) { e.insuranceDepositedAt = new Date().toISOString(); e.insuranceDeposited = PRIZE.toString(); e.bufferDeposited = BUFFER.toString(); save(); }
+    }
     if (!e.insuranceDepositedAt) {
       const VA = { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] };
       // the market's bad-debt buffer goes in with the insurance, in the same transaction (op 24; nothing when BUFFER_USD is 0)

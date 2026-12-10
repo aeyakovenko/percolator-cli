@@ -1,0 +1,13 @@
+== insurance_module 3fqfikS3U3d6Z9MRBMZ99KFGXzKNsUpUx43FMZAvgnAf -> 9f41737 (21704 B, sha256 26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136)
+code space now: 22008 B
+Buffer: CuxDoVEn8p3jzbFoieyXMX4HqhE86MuWoc79hEZyVS3A
+buffer CuxDoVEn8p3jzbFoieyXMX4HqhE86MuWoc79hEZyVS3A: first 21704 B sha256 26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136 (local ELF 26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136)
+Program Id: 3fqfikS3U3d6Z9MRBMZ99KFGXzKNsUpUx43FMZAvgnAf
+Signature: 4Z5ZRXiq1TzNW38ZonPhNFtskPLajwfCv8kpQtV4tQ9oV7ttgHaexynvRzb9qVfUhjNqCNCKJiZLfJMeLPZpi6P5
+on chain now: first 21704 B sha256 26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531361018
+Data Length: 21704 (0x54c8) bytes
+34WmKTTw4qHjXAHTmoaFHhriW73xov85TsVpSUJineEH: keeper pid 3188147 stopped
+8FYRtj1QhdzUv1vWnZn8e4FjkZjbKXjrApGzM1ssxnVT: keeper pid 3188146 stopped
+liquidator pid 3188174 stopped

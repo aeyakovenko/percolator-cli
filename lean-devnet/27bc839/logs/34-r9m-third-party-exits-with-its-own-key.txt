@@ -1,0 +1,2 @@
+THIRD PARTY 4eHevN29qLJDPbKFzVvGWuq33Sdwac8zv11wiYhk29yK (its own key signs and pays): Withdraw of the 2000000 shares of its 104 B receipt GZ8jZFKTux3617rspERnjj3deg8XwKT8MfJsYAD1N73E under its matured request + CloseReceipt: 5eLnESU3W2WCJnK81A7ECbHM1ALHcEmwhS88C4PdAFh6eZ78g7TSqoTsvTNUiJvXKACNfJ6x9YMnLZGC6Gdw9jSM -> paid $2.000000 to ITS token account; the receipt account is closed
+conservation: @slot 531356220 V=$546.003361 SPL=$546.003361 C=$162.866645 I=$43.000000 R=$0.055078 Rew=$0.081638 B=$340.000000

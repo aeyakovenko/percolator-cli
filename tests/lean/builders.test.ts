@@ -91,7 +91,7 @@ test("InitOracleAmm / InitAdapter / InitReward / InsuranceModule: the frozen-at-
   assert.ok(dep.keys[0].pubkey.equals(deriveInsPool(K(35), K(5), 160n)[0]) && dep.keys[1].isSigner && dep.keys[2].isSigner);
 });
 
-test("InsuranceModule at 9f41737: the kind and the withdraw delay in the address, minShares, the queue and its exit cap, 160 B / 136 B accounts only", () => {
+test("InsuranceModule at 6addc73: the kind and the withdraw delay in the address, minShares, the queue and its exit cap, 168 B / 136 B accounts only", () => {
   const M = K(35), mk = K(5), a = { market: mk, receipt: K(36), owner: K(11), percolatorProgram: P, poolCooldownSlots: 0n };
   // delay 0 keeps the 4-seed address of the older builds; a delay is a fifth seed
   const p0 = deriveInsPool(M, mk, 0n)[0], pd = deriveInsPool(M, mk, 0n, 1500n)[0];

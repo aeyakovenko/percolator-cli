@@ -1,10 +1,10 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * The code = six ELFs of percolator-lean 27bc839, the build round 9 runs — ALL SIX differ from round 8: percolator
- * (27bc839: the matcher is handed a flags byte — bit 0 stale / not ACTIVE, bit 1 ADL, bit 2 oracle updated this slot;
+ * The code = six ELFs of percolator-lean 6addc73, the build round 9 runs — ALL SIX differ from round 8: percolator
+ * (the 27bc839 source compiled with the lean-svm of 6addc73: the matcher is handed a flags byte — bit 0 stale / not ACTIVE, bit 1 ADL, bit 2 oracle updated this slot;
  * exact cachedIm on IM paths; no mode-0 bankruptcy on a dead leg), oracle_adapter (efb6525: confidence rounded up),
- * reward_module (efb6525: over-cap pots roll over, saturating counters), insurance_module (9f41737: dual-mode
+ * reward_module (efb6525: over-cap pots roll over, saturating counters), insurance_module (6addc73: 168 B pools bound to the marketId; dual-mode
  * insurance / buffer pools, 136 B receipts), oracle_amm_matcher (efb6525: 1,792 B ctx with an exit cooldown; the LP
  * leg refreshed in the slot of every fill and after a same-slot oracle update; no calm-drift brick) and
  * percolator_vault (efb6525: 296 B vault / 152 B receipts with a withdraw queue; 5x initial margin stays behind)
@@ -33,7 +33,7 @@
  *   matcher     the ctx pins its Dex and its LP portfolio and quotes for that portfolio only; every parameter is
  *               frozen at init; no inventory-skew rebate on a reducing fill while the market has an ADL haircut.
  *   insurance   pool PDA seeds ["ins_pool", market, cooldownSlots u64 LE (, withdrawDelaySlots u64 LE when > 0)];
- *               pools are 160 B, receipts 136 B (smaller ones of earlier builds are refused); a pool is over the market's
+ *               pools are 168 B (bound to the marketId), receipts 136 B (smaller ones of earlier builds are refused); a pool is over the market's
  *               insurance (kind 0) or its buffer (kind 1, seed "buf_pool", core ops 24 / 25); a fresh receipt signs
  *               its first deposit; deposits need an ACTIVE market under its front cap and may carry minShares; the
  *               cooldown counts from the exact deposit slot; a pool with a withdraw delay pays only a matured
@@ -49,14 +49,14 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
-export const LEAN_REV = "27bc839";
+export const LEAN_REV = "6addc73";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
  *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
-  percolator: { len: 87_552, sha256: "1bf384fd0f1d045b9d1d6664c795b4bc481a8061eace8e49f8f83cd0f64566e7", since: "27bc839" },
+  percolator: { len: 90_472, sha256: "7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00", since: "6addc73" },
   oracle_adapter: { len: 23_848, sha256: "61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18", since: "efb6525" },
   reward_module: { len: 27_112, sha256: "c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89", since: "efb6525" },
-  insurance_module: { len: 21_704, sha256: "26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136", since: "9f41737" },
+  insurance_module: { len: 22_008, sha256: "1fab23457bcc9d6aa1f804fc8927ce08175c4da1cf89767f386409cd07c2b595", since: "6addc73" },
   oracle_amm_matcher: { len: 30_200, sha256: "a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2", since: "efb6525" },
   percolator_vault: { len: 38_280, sha256: "d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2", since: "efb6525" },
 };

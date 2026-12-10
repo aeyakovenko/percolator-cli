@@ -1,5 +1,5 @@
 /**
- * InsuranceModule client (`insurance_module.so`, percolator-lean 9f41737): the standalone, keyless LP share pool over a
+ * InsuranceModule client (`insurance_module.so`, percolator-lean 6addc73): the standalone, keyless LP share pool over a
  * market's insurance (pool kind 0) OR over its bad-debt buffer (pool kind 1). Builders, parsers, the exact share math
  * and a discovery scan.
  *
@@ -13,8 +13,9 @@
  *     A buffer that was in the market BEFORE the pool's first deposit goes to the dead shares: fund a pool-owned buffer
  *     ONLY through the module (never core op 24 first).
  *   - InitPool (op 0, permissionless, one-shot): CREATES the pool PDA (tops it up to `rentLamports` from the payer,
- *     Allocate(160) + Assign(module) signed with the seeds), binds it to (percolator program, dex, market, quote mint)
- *     and stores the kind (byte 5), `cooldownSlots` and `withdrawDelaySlots` (each <= 7 days). A second InitPool fails
+ *     Allocate(168) + Assign(module) signed with the seeds), binds it to (percolator program, dex, market, quote mint)
+ *     and to the market's marketId (a market closed and re-created at the same address is another market: every op
+ *     that reads the market fails 110 marketMismatch on a different id), and stores the kind (byte 5), `cooldownSlots` and `withdrawDelaySlots` (each <= 7 days). A second InitPool fails
  *     AccountAlreadyInitialized. Create the market and its pool in ONE transaction (the deploy runbook does).
  *   - Deposit (op 1): needs an ACTIVE market under its front cap (insLateDepositProblem); mints shares at NAV = I + F
  *     (Market.insurance + Market.insFronted), then CPIs core op 8 with the owner's signature. First deposit: amount >
@@ -39,15 +40,16 @@
  *     slot of the last Deposit / CancelWithdraw), withdrawRequestSlot and minShares (the smallest balance since the
  *     receipt was last empty) are bookkeeping for an off-chain reward: no instruction reads them.
  *   - CloseReceipt (op 3): rent of an empty receipt back to its owner.
- *   - Sizes are checked and never migrated: pool >= 160 B, receipt == 136 B (InvalidAccountData otherwise, on EVERY
- *     op incl. CancelWithdraw and CloseReceipt). The 104 B receipts of 1bcb95f .. 2bb0aa2 are refused by this module
- *     (their 160 B pools are still served: byte 5 was zero padding = kind 0).
+ *   - Sizes are checked and never migrated: pool >= 168 B, receipt == 136 B (InvalidAccountData otherwise). The
+ *     160 B pools of 1bcb95f .. 27bc839 and the 104 B receipts of 1bcb95f .. 2bb0aa2 are refused by this module: a
+ *     160 B pool takes no Deposit / Withdraw / RequestWithdraw any more — whatever its market's insurance or buffer
+ *     holds then can never leave (the pool PDA is the only authority) — and a 104 B receipt no op at all.
  */
 import { Connection, PublicKey, SystemProgram, TransactionInstruction, type AccountMeta, type GetProgramAccountsFilter } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, MAGIC_CLOSED } from "./constants.js";
 import type { VaultAccounts } from "./instructions.js";
 
-export const INS_POOL_SIZE = 160;
+export const INS_POOL_SIZE = 168;
 export const MODULE_INS_RECEIPT_SIZE = 136;
 export const MAGIC_INS_POOL = 0x50534e49;    // "INSP"
 export const MAGIC_INS_RECEIPT = 0x52534e49; // "INSR"
@@ -60,7 +62,7 @@ export const BUF_POOL_SEED = Buffer.from("buf_pool");
 export const INS_POOL_KIND = { Insurance: 0, Buffer: 1 } as const;
 export type InsPoolKind = 0 | 1;
 export const INS_MODULE_IX = { InitPool: 0, Deposit: 1, Withdraw: 2, CloseReceipt: 3, RequestWithdraw: 4, CancelWithdraw: 5 } as const;
-export const InsPoolOff = { magic: 0, bump: 4, poolKind: 5, cooldownSlots: 8, totalShares: 16, percolatorProg: 24, dex: 56, market: 88, quoteMint: 120, withdrawDelaySlots: 152 } as const;
+export const InsPoolOff = { magic: 0, bump: 4, poolKind: 5, cooldownSlots: 8, totalShares: 16, percolatorProg: 24, dex: 56, market: 88, quoteMint: 120, withdrawDelaySlots: 152, marketId: 160 } as const;
 /** lastDepositSlot @80: the exact slot of the last deposit — what the withdraw cooldown counts from; @88 / @96 / @112 /
  *  @120: the queued withdrawal (RequestWithdraw); @104 / @128: reward bookkeeping no instruction reads. */
 export const InsRecOff = { magic: 0, lastDepositBucket: 4, shares: 8, pool: 16, owner: 48, lastDepositSlot: 80, pendingWithdrawShares: 88, withdrawUnlockSlot: 96,
@@ -78,9 +80,11 @@ export const EVT_INS_INIT = 51, EVT_INS_DEPOSIT = 52, EVT_INS_WITHDRAW = 53, EVT
 export const INS_MAX_COOLDOWN_SLOTS = 1_512_000n;
 /** the same bound on InitPool's withdrawDelaySlots */
 export const INS_MAX_WITHDRAW_DELAY_SLOTS = INS_MAX_COOLDOWN_SLOTS;
-/** InitPool fails 103 when its `rentLamports` argument is below this (the SPL token account rent; the true rent-exempt
- *  minimum of the 160 B pool is 2,004,480 lamports) */
-export const INS_POOL_MIN_RENT_LAMPORTS = 2_039_280n;
+/** InitPool fails 103 when its `rentLamports` argument is below 2,039,280 (the SPL token account rent) — but the
+ *  168 B pool needs 2,060,160 lamports to be rent exempt ((128 + 168) x 6,960), and the program only tops the PDA up
+ *  to the argument: with less the Allocate leaves a rent-paying account and the transaction fails. This is the
+ *  default and the client-side minimum. */
+export const INS_POOL_MIN_RENT_LAMPORTS = 2_060_160n;
 
 const U64_MAX = (1n << 64n) - 1n;
 const w = (pubkey: PublicKey, isSigner = false): AccountMeta => ({ pubkey, isSigner, isWritable: true });
@@ -205,7 +209,8 @@ export function insCloseReceipt(moduleProgram: PublicKey, a: { receipt: PublicKe
 
 // ---------------------------------------------------------------- parsers
 export interface InsPool { bump: number; /** 0 = insurance pool, 1 = buffer pool */ poolKind: InsPoolKind; cooldownSlots: bigint; totalShares: bigint; percolatorProgram: PublicKey; dex: PublicKey; market: PublicKey; quoteMint: PublicKey;
-  /** slots between RequestWithdraw and the Withdraw it allows (0 = no queue) */ withdrawDelaySlots: bigint }
+  /** slots between RequestWithdraw and the Withdraw it allows (0 = no queue) */ withdrawDelaySlots: bigint;
+  /** Market.marketId the pool was bound to at InitPool */ marketId: bigint }
 export interface ModuleInsReceipt { lastDepositBucket: number; shares: bigint; pool: PublicKey; owner: PublicKey;
   /** the exact slot of the last deposit */
   lastDepositSlot: bigint;
@@ -228,7 +233,7 @@ export function parseInsPool(b: Buffer): InsPool {
   const kind = b.readUInt8(InsPoolOff.poolKind);
   if (kind > 1) throw new Error(`InsPool: bad poolKind ${kind}`);
   return { bump: b.readUInt8(InsPoolOff.bump), poolKind: kind as InsPoolKind, cooldownSlots: b.readBigUInt64LE(InsPoolOff.cooldownSlots), totalShares: b.readBigUInt64LE(InsPoolOff.totalShares),
-    percolatorProgram: pk(b, InsPoolOff.percolatorProg), dex: pk(b, InsPoolOff.dex), market: pk(b, InsPoolOff.market), quoteMint: pk(b, InsPoolOff.quoteMint), withdrawDelaySlots: b.readBigUInt64LE(InsPoolOff.withdrawDelaySlots) };
+    percolatorProgram: pk(b, InsPoolOff.percolatorProg), dex: pk(b, InsPoolOff.dex), market: pk(b, InsPoolOff.market), quoteMint: pk(b, InsPoolOff.quoteMint), withdrawDelaySlots: b.readBigUInt64LE(InsPoolOff.withdrawDelaySlots), marketId: b.readBigUInt64LE(InsPoolOff.marketId) };
 }
 /** A receipt of the InsuranceModule (owner program = the module). */
 export function parseModuleInsReceipt(b: Buffer): ModuleInsReceipt {

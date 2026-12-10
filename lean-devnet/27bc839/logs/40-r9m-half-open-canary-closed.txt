@@ -1,0 +1,10 @@
+CANARY DEVNET (--close) on devnet: manifest lean-devnet/27bc839/manifest-v6-devnet.json, portfolio 8QaGbQ4VrVwSKbZqLk1DpnzZSnSBisxUYCydivD2miMP, state lean-devnet/27bc839/manifest-v6-devnet.canary-state.json
+  OK   the canary 8QaGbQ4VrVwSKbZqLk1DpnzZSnSBisxUYCydivD2miMP is the funder's
+  canary 8QaGbQ4VrVwSKbZqLk1DpnzZSnSBisxUYCydivD2miMP: LONG 385 BTC ($19.328983 at $50205.149344) + SHORT 0 ETH ($0.000000 at $1505.664652); equity $1.961728 (capital $0.961728 + locked $1.000000), notional $19.328983 = 9.85x; initial margin $0.966449, maintenance $0.483224. LIQUIDATABLE after BTC -7.85% alone | ETH never alone | both at once (BTC down AND ETH up) 7.85% each; BANKRUPT after BTC -10.15% | ETH never | both 10.15%. A move of both markets in the same direction nets out
+    BTC: own Pyth crank (oracle age was 444 slots): mark $50215.910875
+    tx close.BTC.0: 2NddsjkkwmJxNpZsnoSdrsc8Mf3QYhesGFfyXn7njjbG2tXMipEfFdTP36qgjEnYeMt7ffP538tmnTgjYBg8oC7R
+    tx close.withdraw: 3qUv5wonQVhtDXg2thDGRjEm5a5JoPGuHMATYHx6TNB38qkn3hLtHBUTR7CPkeuRdtFeVhbjuVF1qzvASfXkaF7N
+  OK   the canary is flat and empty: $1.955461 back to the wallet
+  OK   conservation after closing the canary: V == SPL == C + I + R + F + B @slot 531357549 V=$577.910579 SPL=$577.910579 C=$333.275230 I=$146.529597 R=$0.050536 Rew=$0.275216 B=$97.780000
+
+CANARY DEVNET --close: 3 ok, 0 failed

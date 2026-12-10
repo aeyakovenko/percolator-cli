@@ -1,0 +1,5 @@
+portfolio 97bmBLPgQgKFzLZkuZCZnHV3rtSQPQcb5daKdu43edKi + $3: 4wBdZhvBm63863rsGqJ4NDZQQ7mk34EdTLn74zo8mg7mLvEhKrE8F4rFAMxF199SgDqZDE8saFWdNQ3zCLShSA7d
+  BTC: buy 79 against the old ctx: 3ggmeiKWtor5J4XqVvdtYwtZHhxVpfZxJmBxJA43WByYdvtnQfto4Qx5BrLPgvfNLMohfcLrCY5pekw5TqUoqe7z
+  ETH: sell 2660 against the old ctx: 5qZAfxRToRA7ZP17Ha8QgsQqcCSgpQUF1CERmHkgRgQ8VSEhoHWDwXKx9FLfiDxuzna182rnSzA3tQG1gSJt5P4Q
+canary 97bmBLPgQgKFzLZkuZCZnHV3rtSQPQcb5daKdu43edKi (owner = the funder): [long 79, short 2660], capital $0.987709 + locked $2.000000; recorded in /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/27bc839/manifest-r8-mirror2.json
+conservation: @slot 531361021 V=$529.000000 SPL=$529.000000 C=$148.944884 I=$39.784420 R=$0.190316 Rew=$0.080380 B=$340.000000

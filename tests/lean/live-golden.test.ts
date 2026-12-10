@@ -51,18 +51,18 @@ test("live golden: the snapshot exercises the paths that matter (not a golden of
   assert.ok(bundles.some((b) => !b.liq.ok && b.liq.err === "invalidParams"), "mode 0 on a solvent leg is refused");
 });
 
-test("abi: LEAN_CODE is the round-9 code (27bc839) as the devnet rehearsal deployed it; the program ids are the live ones; the manifest is of this ABI", () => {
+test("abi: LEAN_CODE is the round-9 code (6addc73) as the devnet rehearsal deployed it; the program ids are the live ones; the manifest is of this ABI", () => {
   // The client speaks the round-9 build. Until the round-9 migration has written lean-mainnet-v6.json the pins are
   // checked against the devnet rehearsal's manifest (deployed from the pinned ELFs, hashes read back from chain); the
   // live round-8 manifest (2bb0aa2) still names the same program ids, and its unchanged programs the same code.
   const v6 = path.join(HERE, "../../lean-mainnet-v6.json"), mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v5.json"), "utf8"));
-  const r9 = JSON.parse(fs.readFileSync(fs.existsSync(v6) ? v6 : path.join(HERE, "../../lean-devnet/f09ce3f/manifest-r9-devnet.json"), "utf8"));
+  const r9 = JSON.parse(fs.readFileSync(fs.existsSync(v6) ? v6 : path.join(HERE, "../../lean-devnet/6addc73/manifest-r9-devnet.json"), "utf8"));
   assert.equal(r9.commit, LEAN_REV);
   for (const p of LEAN_PROGRAMS) {
     assert.equal(r9.programs[p].sha256, LEAN_CODE[p].sha256, `${p} sha256`);
     assert.equal(r9.programs[p].len, LEAN_CODE[p].len, `${p} length`);
   }
-  assert.deepEqual([LEAN_REV, LEAN_CODE.insurance_module.len, LEAN_CODE.insurance_module.sha256], ["27bc839", 21_704, "26fc99c8d17939ee1776f9398c8ef6a236d1f11d7d9323ecac3327dacc5ad136"]);
+  assert.deepEqual([LEAN_REV, LEAN_CODE.insurance_module.len, LEAN_CODE.insurance_module.sha256], ["6addc73", 22_008, "1fab23457bcc9d6aa1f804fc8927ce08175c4da1cf89767f386409cd07c2b595"]);
   assert.equal(mani.percolator, LEAN_MAINNET.percolator.toBase58());
   assert.equal(mani.oracleAdapter, LEAN_MAINNET.oracleAdapter.toBase58());
   assert.equal(mani.rewardModule, LEAN_MAINNET.rewardModule.toBase58());

@@ -1,0 +1,4 @@
+BTC insurance pool 94mAwrw6RyK6nfY6FD71NrRkrDmNQMJVvZ9XTuRaTi6e: totalShares 97780000; receipts of the funder: 48pYJBQokxnwPh1fSLxkurPUHCqCmccMFQrWucDPA7SW 48890000 shares, 5XtWCkpPhp4of1eWPFw2tYfXkYMrGiz5sesZZAoxBmiU 48889000 shares
+RequestWithdraw of the duplicate's 48890000 shares: 543U1DEsajpWM8xUQzJdVuPTF4aUXdPXvCdqQaDTAZQwNJe3o4J4gRSPoazcGX1vxdLgCc2yUFw1Bjm5PE5fsinf
+duplicate 48pYJBQokxnwPh1fSLxkurPUHCqCmccMFQrWucDPA7SW: Withdraw + CloseReceipt after the delay (unlock slot 531358176): 49CcDw3xo7ixAQNNkDd3SvTQw1KdXsv7AKz1HBozBTntD7Dh3pMzG5XFPwyiLsdwUV2KTiprocreRmw2ikFPezXQ -> paid $48.890000; the market keeps insurance $48.890000 + fronted $0.000000, totalShares 48890000; manifest insReceipt = 5XtWCkpPhp4of1eWPFw2tYfXkYMrGiz5sesZZAoxBmiU (48889000 shares)
+conservation: @slot 531358196 V=$532.020579 SPL=$532.020579 C=$336.375693 I=$97.523382 R=$0.050536 Rew=$0.290968 B=$97.780000

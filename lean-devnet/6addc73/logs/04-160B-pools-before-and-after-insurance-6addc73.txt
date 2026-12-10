@@ -1,0 +1,48 @@
+[matrix] insurance_module 3fqfikS3U3d6Z9MRBMZ99KFGXzKNsUpUx43FMZAvgnAf runs the 9f41737 build (21704 B, sha256 26fc99c8d17939ee…); slot 531360875
+BTC pool HhoTdCKvpM9CqtgCCoFFCEEqF9Ubz6x1i3M9xGW85ywD: 160 B, byte 5 0, totalShares 20000000, delay 300; I $20.000000
+  receipt 2RRqoZEHzpyNxAfq2kh4XQL2e4n2UGfSmWaCwQy6C2MH 136 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0 cap 0 start 531325687 minShares 19999000
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    OK
+      CancelWithdraw                           OK
+      Withdraw 19999000                        FAIL ix#1 511 ins.withdrawNotRequested
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+ETH pool 6MDC1qixULd1jSVP2q3ovGAU8SkDu8m9bf1Tb3S1FLZ2: 160 B, byte 5 0, totalShares 20000000, delay 300; I $20.000000
+  receipt GvuuuejWNSYpHp6rX3wQDBQPjJqhGApz6NP7xwZuVQ8n 136 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0 cap 0 start 531323441 minShares 19999000
+      Deposit $1                               OK
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    OK
+      CancelWithdraw                           OK
+      Withdraw 19999000                        FAIL ix#1 511 ins.withdrawNotRequested
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+conservation: @slot 531360880 V=$230.476191 SPL=$230.476191 C=$139.924061 I=$40.000000 R=$0.000021 Rew=$0.075918 B=$50.476191
+== insurance_module 3fqfikS3U3d6Z9MRBMZ99KFGXzKNsUpUx43FMZAvgnAf -> 6addc73 (22008 B, sha256 1fab23457bcc9d6aa1f804fc8927ce08175c4da1cf89767f386409cd07c2b595)
+code space now: 21704 B
+extend by 10240 B (needed 304)
+Extended Program Id 3fqfikS3U3d6Z9MRBMZ99KFGXzKNsUpUx43FMZAvgnAf by 10240 bytes
+Buffer: 4QLrqojRFadkcxLByt9PW8LUvUtcTMfLyU3cCuEDnAKU
+buffer 4QLrqojRFadkcxLByt9PW8LUvUtcTMfLyU3cCuEDnAKU: first 22008 B sha256 1fab23457bcc9d6aa1f804fc8927ce08175c4da1cf89767f386409cd07c2b595 (local ELF 1fab23457bcc9d6aa1f804fc8927ce08175c4da1cf89767f386409cd07c2b595)
+Program Id: 3fqfikS3U3d6Z9MRBMZ99KFGXzKNsUpUx43FMZAvgnAf
+Signature: 3jK7v8wDNBD6CEwuwgn7Uwf4AxtWPWUEEt1gS1d96k6XncaYUCQAzPLQoFsNFK2qDjhYDU8GfCRadQiZdAcRWsXB
+on chain now: first 22008 B sha256 1fab23457bcc9d6aa1f804fc8927ce08175c4da1cf89767f386409cd07c2b595; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531360912
+Data Length: 22008 (0x55f8) bytes
+[matrix] insurance_module 3fqfikS3U3d6Z9MRBMZ99KFGXzKNsUpUx43FMZAvgnAf: unknown code; slot 531360919
+BTC pool HhoTdCKvpM9CqtgCCoFFCEEqF9Ubz6x1i3M9xGW85ywD: 160 B, byte 5 0, totalShares 20000000, delay 300; I $20.000000
+  receipt 2RRqoZEHzpyNxAfq2kh4XQL2e4n2UGfSmWaCwQy6C2MH 136 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0 cap 0 start 531325687 minShares 19999000
+      Deposit $1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CancelWithdraw                           OK
+      Withdraw 19999000                        FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+ETH pool 6MDC1qixULd1jSVP2q3ovGAU8SkDu8m9bf1Tb3S1FLZ2: 160 B, byte 5 0, totalShares 20000000, delay 300; I $20.000000
+  receipt GvuuuejWNSYpHp6rX3wQDBQPjJqhGApz6NP7xwZuVQ8n 136 B magic 0x52534e49 owner funder shares 19999000 pending 0 unlock 0 cap 0 start 531323441 minShares 19999000
+      Deposit $1                               FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      RequestWithdraw (3 accounts, 2bb0aa2)    FAIL {"InstructionError":[1,"NotEnoughAccountKeys"]}
+      RequestWithdraw (4 accounts, 9f41737)    FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CancelWithdraw                           OK
+      Withdraw 19999000                        FAIL {"InstructionError":[1,"InvalidAccountData"]}
+      CloseReceipt                             FAIL ix#1 509 ins.sharesNonzero
+conservation: @slot 531360925 V=$230.476191 SPL=$230.476191 C=$139.924061 I=$40.000000 R=$0.000021 Rew=$0.075918 B=$50.476191

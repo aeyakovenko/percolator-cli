@@ -1,0 +1,3 @@
+BTC: DepositBuffer $150.000000 (core op 24, the funder): 4q1ZLHDYr3Sq8wQcqRnds6JbBS8xMoJ1UZwyu63AGCpYBwDaPf69d97vmPi8zPRBPqS9QcNjk9nwStJHJSTKejnA -> buffer $170.000000
+ETH: DepositBuffer $150.000000 (core op 24, the funder): 3nH7gqepRvnepiNxkSE8ZcWLVmgmQBeFEtTLU9dVfVniurLDm2H1NemtGTP5Hos7XR8eBv2Mc7JcK891EpaHMXNC -> buffer $170.000000
+conservation: @slot 531360983 V=$526.000000 SPL=$526.000000 C=$145.922788 I=$40.000000 R=$0.000018 Rew=$0.077194 B=$340.000000

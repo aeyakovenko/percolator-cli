@@ -1,6 +1,6 @@
 /**
- * The module pools and the LP vault of round 9 on REAL devnet accounts: the insurance module of percolator-lean 9f41737
- * (a market with an insurance pool AND a buffer pool, 136 B receipts: fixtures/devnet-r9-accounts.json, lean-devnet/f09ce3f)
+ * The module pools and the LP vault of round 9 on REAL devnet accounts: the insurance module of percolator-lean 6addc73
+ * (a market with an insurance pool AND a buffer pool, 136 B receipts: fixtures/devnet-r9-accounts.json, lean-devnet/6addc73)
  * and the f09ce3f PercolatorVault / OracleAmm ctx (fixtures/devnet-r9-vault-accounts.json), plus the vault's builders and
  * share math.
  */
@@ -25,7 +25,7 @@ const K = (i: number) => new PublicKey(Buffer.alloc(32, i + 1));
 const vx = JSON.parse(fs.readFileSync(path.join(HERE, "fixtures/devnet-r9-vault-accounts.json"), "utf8"));
 const vacc = (n: string) => Buffer.from(vx.accounts[n].data, "base64"), vkey = (n: string) => new PublicKey(vx.keys[n]), vid = (n: string) => new PublicKey(vx.ids[n]);
 
-test("insurance module 9f41737 on chain: a market's insurance pool AND buffer pool (160 B, 5-seed addresses by kind), 136 B receipts, the queue, the monitor", () => {
+test("insurance module 6addc73 on chain: a market's insurance pool AND buffer pool (168 B bound to the marketId, 5-seed addresses by kind), 136 B receipts, the queue, the monitor", () => {
   const m = parseMarket(acc("market")), IM = id("insuranceModule"), funder = id("funder");
   const raw = (n: string) => ({ owner: new PublicKey(fx.accounts[n].owner), data: acc(n) });
   for (const [kind, pn, rn, delay] of [[0, "pool", "receipt", BigInt(fx.ids.insWithdrawDelaySlots)], [1, "bufPool", "bufReceipt", BigInt(fx.ids.bufWithdrawDelaySlots)]] as const) {
