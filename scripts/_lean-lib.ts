@@ -7,7 +7,7 @@ import {
 import * as crypto from "crypto";
 import * as fs from "fs";
 import {
-  parseDex, parseMarket, deriveDexVault, leanErrorName, writeSecretFile, LEAN_CODE, LEAN_REV, type LeanProgram,
+  parseDex, parseMarket, deriveDexVault, leanErrorName, writeSecretFile, LEAN_CODE, type LeanProgram,
   pythCheckedSource, PythAdapterPusher, coinbaseV2Source, krakenSource, type Market, type Portfolio,
 } from "../src/lean/index.js";
 
@@ -180,8 +180,8 @@ export async function detectLeanCode(conn: Connection, which: LeanProgram, progr
   const want = LEAN_CODE[which], h = await programCodeHash(conn, programId, want.len);
   const pinned = !!h && h.sha256 === want.sha256 && h.restZero;
   return { pinned, sha256: h?.sha256 ?? null,
-    label: pinned ? `the pinned ${LEAN_REV} build (${which} as first built at ${want.since}, on-chain code hash)`
-      : `NOT the pinned ${LEAN_REV} build (code ${h ? `${h.sha256.slice(0, 16)}…, ${h.codeLen} B` : "unreadable"}): this client assumes the ${LEAN_REV} rules` };
+    label: pinned ? `the pinned ${which} build (abi.ts LEAN_CODE: first built at ${want.since}, ${want.len} B; on-chain code hash)`
+      : `NOT the pinned ${which} build (abi.ts LEAN_CODE: ${want.since}, ${want.len} B; on chain: code ${h ? `${h.sha256.slice(0, 16)}…, ${h.codeLen} B` : "unreadable"}): this client assumes the rules of ${which} ${want.since}` };
 }
 
 // ------------------------------------------------------------------ one Pyth push (keeper-less contexts)

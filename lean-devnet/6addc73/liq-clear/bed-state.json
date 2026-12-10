@@ -1,0 +1,29 @@
+{
+ "portfolios": {
+  "victim4": "C8iiH2z6CdQk9UoJPR6xnUVCEnSnvTHc5bqhyZF2ZRkH"
+ },
+ "signatures": [
+  {
+   "label": "victim4: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "HrtbAYcxXoVqi6HNmoyaQCE495CuyDZXyYgRCtvqPr3RrFLJei7X42m8YcSndsAJRTQ2NfJfx2UPDPW74z95Rmx",
+   "at": "2026-12-10T02:38:03.591Z"
+  },
+  {
+   "label": "victim4: long 25668 ETH against the vault's OracleAmm",
+   "sig": "36SWkxKM9AUGA4ny5nYqsXcxBZGaF7NgqDFYGoTPfXrKUcGZWkzh4RnDdeJxjnYN2XDnrGcbEojcXXz9pFThGxrN",
+   "at": "2026-12-10T02:38:04.825Z"
+  },
+  {
+   "label": "canary: short 12000 ETH against the vault's OracleAmm (held 0 of 12000)",
+   "sig": "2dAEdGsFxDNMMZLjW56zkFeZgaTWsuc4k37jpw2LSn2voGx9q2m9unw75MiEQXWw8iZkN6tNfyUHQ3FQHYo2QkSj",
+   "at": "2026-12-10T02:38:06.886Z"
+  },
+  {
+   "label": "canary: long 94800 ETH against the vault's OracleAmm (held 0 of 94800)",
+   "sig": "65mUkaF7rWFAWCjxAsFndSz8JpRSQNqc6eXEwFTYeipm5LYNGx4Y6NGWc5Wtew2JrUsBDYQseY3SmdbVwtD5hQvJ",
+   "at": "2026-12-10T02:42:34.833Z"
+  }
+ ],
+ "coreLastDeployedSlot": 531382351,
+ "note": "liq-clear run on mirror 3 (lean-devnet/6addc73/liq in commit 509c368): its victims 1-3 are flat and no longer watched"
+}

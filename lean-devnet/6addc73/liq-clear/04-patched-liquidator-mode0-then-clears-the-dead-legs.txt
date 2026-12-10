@@ -1,0 +1,11 @@
+--- patched liquidator START (line 8 of liquidator.out)
+liquidator started (pid 3753938), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/6addc73/liq-clear/liquidator.out
+02:42:21.241 STATE 4: after 60 s of the patched liquidator @slot 531396347
+02:42:21.242   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $69.456517 cumRepaid $69.456517 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.383285 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $1.232640 activeLegs 0
+02:42:21.242   ETH Active mark $1312.500000 (-12.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.328950 cumRepaid $176.328950 (insFronted + cumRepaid == cumFronted) | buffer $19.248914 cumBadDebtPaid $0.751086 | realizedPool $0.000149 totalPosPnl $0.000000 rewardPot $0.516622 activeLegs 0
+02:42:21.242   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $21.621412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:42:21.242   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1244.053758 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:42:21.242   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $47.144788 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:42:21.242   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $6.548528 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:42:21.242   victim4 C8iiH2z6CdQk9UoJPR6xnUVCEnSnvTHc5bqhyZF2ZRkH: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:42:21.242   conservation OK: V=$1740.366811 SPL=$1740.366811 C=$1319.368486 I=$400.000000 R=$0.000149 F=$1.749262 B=$19.248914 (C+I+R+F+B=$1740.366811)

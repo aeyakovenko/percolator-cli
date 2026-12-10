@@ -114,6 +114,15 @@
  *                                 then losers, then winners; at a603814 the order changes no payout: every winner
  *                                 is escrowed until the market is flat), RefreshLeg on flat legs with pending PnL,
  *                                 then ResolveMarket.
+ *    DEAD LEGS (6addc73)          a leg whose side has NO open interest on an ACTIVE market (what a covered mode-0
+ *                                 liquidation of the whole other side leaves behind): Liquidate fails 115 in both modes,
+ *                                 a trade cannot reduce it (close cap 0), nobody can OPEN on that side while it is there
+ *                                 (115), its K is frozen. The keeper sends op 13 ClearDeadLeg for
+ *                                 EVERY such leg of anybody, as soon as it is seen (ALARM DEAD LEG; src/lean/liquidator.ts
+ *                                 planDeadLegs) — except a clear that would make insurance FRONT a gain (held, ALARM).
+ *                                 Simulated first, one attempt per leg per tick with the usual backoff, at most
+ *                                 MAX_WINDDOWN_PER_TICK per tick, budgeted like a liquidation without a fee (inside the
+ *                                 bucket; a BANKRUPT one may overdraw up to LIQ_HARD_CAP_MULT x the budget).
  *    BUFFER_MIN_USD=0             v2 @ a603814: ALARM while a manifest market is ACTIVE and its bad-debt buffer is <= this
  *                                 (default: an EMPTY buffer — the next bankruptcy then winds the market down in the
  *                                 liquidation itself). A mode-0 liquidation whose bad debt would empty the buffer is
@@ -135,7 +144,7 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import {
   maskSecrets, errText, assertCluster, manifestCluster, parseDex, deriveDexVault, refreshLeg, refreshLegProbe, liquidate, depositCollateral, planCapital, topupRoom, appendLegMarkets, clearDeadLeg, resolveMarket,
-  planWindDown, simWindDownCloseLeg, simWindDownCloseBundle, cloneMkt, clonePfl, planResolvedClaims, resolveRatio, claimResolved, parseMarket,
+  planWindDown, planDeadLegs, simWindDownCloseLeg, simWindDownCloseBundle, cloneMkt, clonePfl, planResolvedClaims, resolveRatio, claimResolved, parseMarket,
   leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
   planTakeoverSlice, planUnload, legClosableQty, unloadOwnQty, unloadFillsPerTick, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
@@ -381,7 +390,7 @@ async function main() {
     said.set(key, { line: sig, atMs: now }); log(line);
   };
   const stats = { ticks: 0, tickErrors: 0, consecutiveErrors: 0, portfolios: 0, legs: 0, atRisk: 0, skipped: 0, liquidations: 0, liqFailed: 0, refreshTxs: 0, refreshLegs: 0, refreshFailed: 0,
-    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0, slices: 0, unloadFills: 0, unloadQty: 0n, unloadFailed: 0, held: 0, unserved: 0, recycleTxs: 0, recycled: 0n, topupTxs: 0, toppedUp: 0n };
+    feesEarned: 0n, repaid: 0n, lamports: 0, deferredBudget: 0, wantedFailed: 0, windDown: 0, deadCleared: 0, slices: 0, unloadFills: 0, unloadQty: 0n, unloadFailed: 0, held: 0, unserved: 0, recycleTxs: 0, recycled: 0n, topupTxs: 0, toppedUp: 0n };
   /** the last capital evaluation (doCapital): what the health file reports */
   const capState: { alarms: string[]; rows: CapitalRow[]; feeBalance: bigint | null } = { alarms: [], rows: [], feeBalance: null };
   /** no capital evaluation before this slot / time: the balances of a snapshot may predate a deposit that just landed */
@@ -552,6 +561,42 @@ async function main() {
       if (!best || plan.rawClose > best.plan.rawClose) best = { pfl: p, plan };
     }
     return best ? { ...best, problem: null } : { pfl: null, plan: null, problem: probs.join("; ") };
+  }
+
+  /** ClearDeadLeg earns no fee: the gate of a liquidation that is not fee-positive (inside the bucket; a bankrupt one
+   *  may overdraw), never past the 24 h hard cap. */
+  const deadClearAllowed = (bankrupt: boolean) => { const s = ledger.snapshot(); return s.spent24h + txCost <= hardCapMult * budgetLamports && (s.tokens >= txCost || bankrupt); };
+  /** Dead legs on the manifest's ACTIVE markets (planDeadLegs; the takeover portfolios' own included: nothing else can
+   *  ever move such a leg): ALARM, then op 13 ClearDeadLeg — the wind-down close's instruction, in its short form unless
+   *  the close leaves a shortfall (then the portfolio's other legs are refreshed first, their markets trailing).
+   *  Returns true when it sent. */
+  async function doDeadLegs(snap0: Snapshot): Promise<boolean> {
+    const dead = (s: Snapshot) => planDeadLegs([...s.pfls, ...s.liqPfls], s.markets, s.slot + 1n).filter((d) => targetSet.has(d.market));
+    if (!dead(snap0).length) return false;
+    const snap = await snapshot();   // this tick's refreshes may have settled these legs since snap0
+    let sent = 0;
+    for (const d of dead(snap)) {
+      if (stopping) break;
+      const key = `dead:${d.portfolio}:${d.legIndex}`, m = snap.markets.get(d.market)!, pk = new PublicKey(d.portfolio), market = new PublicKey(d.market);
+      const what = `${sym(d.market)} ${sideName(d.side)} ${d.rawBasis} of ${d.portfolio} (its side has oi 0 of raw ${d.side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort} on an ACTIVE market: Liquidate fails 115, its close cap is 0 and nobody can open on that side (115); unsettled PnL ${d.pnl < 0n ? "-" : ""}$${U(d.pnl < 0n ? -d.pnl : d.pnl)})`;
+      sayOnce(key, `ALARM DEAD LEG ${what}: ${d.action === "clear" ? `op 13 ClearDeadLeg [${d.reason}]` : `NOT cleared [${d.reason}]`} — ${d.detail}`, 300_000, `${d.action}:${d.reason}`);
+      if (d.action !== "clear" || sent >= maxWindDown || isBlocked(key)) continue;
+      if (!deadClearAllowed(d.bankrupt)) { stats.deferredBudget++; sayOnce(`${key}:budget`, `ALARM budget: ClearDeadLeg of ${what} DEFERRED (the bucket is empty and the leg is not bankrupt, or the 24 h spend would exceed ${hardCapMult} x budget) — ${ledger.line(solUsd)}`, 60_000); continue; }
+      const pre = d.siblings.map((x) => (x.kind === "probe" ? refreshLegProbe : refreshLeg)(P, { dex, market: new PublicKey(x.market), portfolio: pk }));
+      const ixs = [...header(), ...pre, clearDeadLeg(P, { dex, market, portfolio: pk, otherMarkets: d.siblings.map((x) => new PublicKey(x.market)) })];
+      const predicted = `predicted: side raw -${d.rawBasis}, bad debt $${U(d.close.settle.shortfall)} (buffer pays $${U(d.close.settle.bufferPaid)}${d.close.settle.windDownTriggered ? " -> EMPTY: WINDDOWN" : ""}), realized $${U(d.close.settle.realized)}, fronted $${U(d.close.settle.fronted)}${pre.length ? `; ${pre.length} other leg(s) refreshed first` : ""}`;
+      if (!payer) { log(`DRY would CLEAR DEAD LEG ${what} | ${predicted} (not simulated: no key)`); continue; }
+      const sim = await simulate(ixs);
+      if (sim.err) { fail(key, sim.err.slice(0, 120)); stats.wantedFailed++; log(`FAILED (simulation) CLEAR DEAD LEG ${what}: ${sim.err.slice(0, 200)}`); continue; }
+      if (!live) { log(`DRY would CLEAR DEAD LEG ${what} | ${predicted} (simulation OK)`); continue; }
+      try {
+        const r = await send("cleardead", ixs);
+        sent++; stats.deadCleared++;
+        log(`CLEARED DEAD LEG ${what} [${d.reason}] | ${predicted} | tx fee ${r.fee} lamports | ${r.sig}`);
+      } catch (err) { fail(key, errText(err).slice(0, 120)); stats.wantedFailed++; log(`FAILED CLEAR DEAD LEG ${what}: ${errText(err).slice(0, 300)}`); }
+    }
+    if (sent) lastDiscoverMs = 0;   // a leg slot was freed: look again
+    return sent > 0;
   }
 
   /** Returns the mode that LANDED (0 / 1), or null when nothing was sent. */
@@ -932,7 +977,7 @@ async function main() {
   function statsLine(): string {
     const blocked = [...backoff.values()].filter((b) => b.untilMs > Date.now()).length;
     return `stats: ${stats.ticks} ticks (${stats.tickErrors} failed) | portfolios scanned ${stats.portfolios} (${stats.legs} open legs) | at-risk ${stats.atRisk} (skipped by policy ${stats.skipped}, blocked ${blocked}) | ` +
-      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | slices ${stats.slices} (at-risk legs out of reach right now: ${stats.unserved}), unload fills ${stats.unloadFills} (${stats.unloadQty} units, ${stats.unloadFailed} failed), held legs ${stats.held}${liqPortfolios.length ? ` | takeover capital ${capState.rows.map((r) => `${short(r.portfolio)} free $${U(r.free)} of equity $${U(r.equity)}`).join(", ") || "?"}, fee ATA $${capState.feeBalance === null ? "?" : U(capState.feeBalance)}, recycled $${U(stats.recycled)} in ${stats.recycleTxs} txs${topupOn ? `, topped up $${U(stats.toppedUp)} in ${stats.topupTxs} txs` : ""}` : ""} | wind-down txs ${stats.windDown} | fees earned $${U(stats.feesEarned)} | ` +
+      `refreshes ${stats.refreshLegs} legs in ${stats.refreshTxs} txs (${stats.refreshFailed} failed, insFronted repaid $${U(stats.repaid)}) | liquidations ${stats.liquidations} (${stats.liqFailed} failed) | slices ${stats.slices} (at-risk legs out of reach right now: ${stats.unserved}), unload fills ${stats.unloadFills} (${stats.unloadQty} units, ${stats.unloadFailed} failed), held legs ${stats.held}${liqPortfolios.length ? ` | takeover capital ${capState.rows.map((r) => `${short(r.portfolio)} free $${U(r.free)} of equity $${U(r.equity)}`).join(", ") || "?"}, fee ATA $${capState.feeBalance === null ? "?" : U(capState.feeBalance)}, recycled $${U(stats.recycled)} in ${stats.recycleTxs} txs${topupOn ? `, topped up $${U(stats.toppedUp)} in ${stats.topupTxs} txs` : ""}` : ""} | wind-down txs ${stats.windDown}, dead legs cleared ${stats.deadCleared} | fees earned $${U(stats.feesEarned)} | ` +
       `SOL spent ${(stats.lamports / 1e9).toFixed(6)}${lastBalance === null ? "" : ` (balance ${(lastBalance / 1e9).toFixed(5)})`} | deferred by budget ${stats.deferredBudget} | ${ledger.line(solUsd)}`;
   }
 
@@ -977,6 +1022,7 @@ async function main() {
     // fees back into the takeover portfolio + the capital alarms — on a tick that moved nothing (a landed slice is
     // recycled by the NEXT quiet tick; a victim that stays unserved does not hold this back: nothing landed)
     if (!stopping && !liqLanded && !unloadSent) await doCapital(snap);
+    if (!stopping) await doDeadLegs(snap);
     if (!stopping) await doWindDown(snap);
   }
 

@@ -310,6 +310,9 @@ export function simLiquidate(m: MktState, p: PflState, leg: LegState, curSlot: b
   if (m.status !== STATUS.ACTIVE) return fail("invalidStatus");
   if ((curSlot >= m.lastOracleSlot ? curSlot - m.lastOracleSlot : 0n) > m.maxStaleness) return fail("oracleStale");
   if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) return fail("invalidSide");
+  // 6addc73 (#56 #10): a DEAD leg (its side's OI is 0) is refused 115 in BOTH modes, before anything is settled — op 13
+  // ClearDeadLeg is its only exit (planDeadLegs)
+  if (oiOf(m, leg.side) === 0n) return fail("adlHaircutActive");
   const side = leg.side, rawB = leg.rawBasis;
 
   // mode 1 settles with allowBankrupt = false — a bankrupt leg fails 107 there before anything moves
@@ -683,6 +686,62 @@ export function planWindDown(m: MktState, pfls: readonly PflState[]): WindDownPl
   return { market: m.key, phase, closes, realizes, sideSumOk, detail };
 }
 
+/** A leg on a DEAD side of an ACTIVE market: open (rawBasis > 0) while its side's open interest is 0 — what a covered
+ *  mode-0 liquidation of the WHOLE other side leaves behind. Its K no longer moves (winnerGainK / loserLossK scale with
+ *  oi / raw = 0), a trade cannot reduce it (legCloseCap 0), it cannot be liquidated (115, both modes, since 6addc73),
+ *  and while its rawBasis sits on the side NOBODY can open there (postAdlRawAdd: 115). */
+export const isDeadLeg = (m: Pick<MktState, "status" | "oiLong" | "oiShort">, l: Pick<LegState, "side" | "rawBasis">): boolean =>
+  m.status === STATUS.ACTIVE && l.side !== SIDE.FLAT && l.rawBasis > 0n && oiOf(m, l.side) === 0n;
+export interface DeadLegPlan {
+  portfolio: string; legIndex: number; market: string; side: number; rawBasis: bigint;
+  /** unsettled PnL at the (frozen) K, < 0 = loss */
+  pnl: bigint;
+  action: "clear" | "hold";
+  /** clear: "bankrupt" | "loser" | "settled"; hold: "would-front" | "siblings-blocked" | the simulated program error */
+  reason: string; detail: string;
+  /** the close leaves a shortfall (paid by the market's buffer as far as it reaches) */
+  bankrupt: boolean;
+  /** RefreshLeg / probe of the portfolio's OTHER open legs to send first, their markets trailing the op 13: whenever
+   *  the close ALONE would leave a shortfall (the program then checks the siblings, 122 without them) — also when
+   *  their settlements cure it (a winning sibling: the close after them has no shortfall, `bankrupt` false); else empty */
+  siblings: SiblingStep[];
+  close: WindDownCloseSim;
+}
+/**
+ * op 13 ClearDeadLeg for every dead leg (isDeadLeg) of the given portfolios, ANYBODY's: the clear settles the leg at
+ * the K it is frozen at — exactly what a RefreshLeg would settle — releases its locked margin and takes its rawBasis
+ * off the side; the owner loses no exposure (the leg has none) and nothing else can ever move the leg. A loss beyond
+ * what the portfolio can pay is charged to the market's buffer, as in a mode-0 liquidation (no ADL: nothing is left to
+ * reduce; no fee). ONE thing is held back: a clear whose settlement would make the market's insurance FRONT a gain
+ * ("would-front") — the keeper's rule (c), for our own portfolios as well: their winners are refreshed by the
+ * own-winner policy (planTick), after which the clear fronts nothing. Bankrupt legs first, then losers (largest loss
+ * first: their settlements are what back the winners), then the rest. Pure; each leg is simulated on its own clones.
+ */
+export function planDeadLegs(pfls: readonly PflState[], markets: ReadonlyMap<string, MktState>, curSlot: bigint): DeadLegPlan[] {
+  const out: DeadLegPlan[] = [];
+  for (const p of pfls) for (const l of p.legs) {
+    const m = markets.get(l.market);
+    if (!m || !isDeadLeg(m, l)) continue;
+    const base = { portfolio: p.key, legIndex: l.index, market: l.market, side: l.side, rawBasis: l.rawBasis, pnl: unsettledPnl(m, l) };
+    // alone first (the short form); with a shortfall the program wants the other legs settled first: the bundle
+    const cp = clonePfl(p), alone = simWindDownCloseLeg(cloneMkt(m), cp, cp.legs.find((x) => x.index === l.index)!, curSlot);
+    let close = alone, siblings: SiblingStep[] = [], blocked: string | undefined;
+    if (alone.ok && alone.settle.shortfall > 0n && openLegStates(p).length > 1) {
+      const b = simWindDownCloseBundle(p, l.index, markets, curSlot);
+      close = b.close; siblings = b.siblings; blocked = b.needsSiblings ? b.blocked : undefined;
+    }
+    const bankrupt = close.ok && close.settle.shortfall > 0n;
+    const item = (action: DeadLegPlan["action"], reason: string, detail: string): DeadLegPlan => ({ ...base, action, reason, detail, bankrupt, siblings: action === "clear" ? siblings : [], close });
+    if (!close.ok) out.push(item("hold", close.err ?? "n/a", `ClearDeadLeg would fail ${close.err}`));
+    else if (close.settle.fronted > 0n) out.push(item("hold", "would-front", `the settlement would front ${close.settle.fronted} atoms of insurance to this winner: held until the realized pool backs the gain`));
+    else if (blocked) out.push(item("hold", "siblings-blocked", `the close leaves a shortfall and the portfolio's other legs cannot all be refreshed: ${blocked}`));
+    else out.push(item("clear", bankrupt ? "bankrupt" : base.pnl < 0n ? "loser" : "settled",
+      bankrupt ? `bad debt ${close.settle.shortfall} (the buffer pays ${close.settle.bufferPaid}${close.settle.windDownTriggered ? ": EMPTY, the market goes into WINDDOWN" : ""})` : `settles ${base.pnl} atoms of unsettled PnL, nothing fronted`));
+  }
+  const rank = (d: DeadLegPlan) => (d.bankrupt ? 0 : d.pnl < 0n ? 1 : 2);
+  return out.sort((a, b) => rank(a) - rank(b) || (a.pnl < b.pnl ? -1 : a.pnl > b.pnl ? 1 : 0));
+}
+
 export interface ResolvedClaim { portfolio: string; legIndex: number; posPnl: bigint; /** floor(posPnl * resolvedNum / resolvedDen) */ pay: bigint }
 /**
  * ClaimResolved (op 17) for every leg slot the given portfolios still hold on a RESOLVED
@@ -786,6 +845,7 @@ export function decideLiquidation(e: LegEval, m: MktState, pol: LiquidatorPolicy
   const d = (action: LiqDecision["action"], mode: 0 | 1, reason: string, detail: string): LiqDecision => ({ action, mode, reason, detail, bankrupt, nearBankrupt });
   if (!e.liq.ok) {
     if (e.liq.err === "positionHealthy") return d("none", 0, "healthy", "");
+    if (e.liq.err === "adlHaircutActive") return d("none", 0, "dead-leg", "the leg's side has no open interest: Liquidate fails 115 in both modes, op 13 ClearDeadLeg is the only exit (planDeadLegs)");
     if (e.liq.err === "oracleStale" && !e.refreshOk) return d("skip", 0, "oracle-stale", "leg is BANKRUPT at the current K but the market's oracle is stale: Liquidate is impossible until it is pushed");
     return d("none", 0, e.liq.err ?? "n/a", "");
   }
