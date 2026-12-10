@@ -1,0 +1,7 @@
+percolator FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi: the pinned percolator build (abi.ts LEAN_CODE: first built at 6addc73, 90472 B; on-chain code hash)
+oracle_adapter 4Vwc9LDbsuhvhS8Q6C8AQNyCbd46NxJSr5rdL7gZ5FTN: the pinned oracle_adapter build (abi.ts LEAN_CODE: first built at 6addc73, 23848 B; on-chain code hash)
+reward_module 9M8WYjTucpwfEQWtCqxvqQXkJRhTZxrrpBsXV5PbMUxy: the pinned reward_module build (abi.ts LEAN_CODE: first built at 6addc73, 27112 B; on-chain code hash)
+insurance_module 6a4DMeWZ96Fo7hprVuBn95JRvgBohwoLuTUMebzSAKvS: the pinned insurance_module build (abi.ts LEAN_CODE: first built at 1bcb95f, 19120 B; on-chain code hash)
+oracle_amm_matcher 84No7h3pYYr6YyFTNcrVHgg5VN8BwEpQLThFDW9HAU6E: the pinned oracle_amm_matcher build (abi.ts LEAN_CODE: first built at c1edaff, 25912 B; on-chain code hash)
+percolator_vault Eud1kQBHWgTET9hs37LoaawE5zpG6cKTCEit9eaFdV2e: the pinned percolator_vault build (abi.ts LEAN_CODE: first built at 2bb0aa2, 31248 B; on-chain code hash)
+the liquidator prints the percolator line as `core <id>: <label>`, the quote keeper the oracle_adapter line as `oracle adapter: <label>`

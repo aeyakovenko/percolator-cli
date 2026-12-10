@@ -688,3 +688,82 @@ test("own winners: the sibling's gain is swept into the shared capital by the Li
   assert.equal(e.liq.ok, false); assert.equal(e.liq.err, "positionHealthy");
   assert.equal(planTick([e], mapOf(a, b), { ...POL, takeover: true }).liquidations.length, 0);
 });
+
+// ---------------------------------------------------------------- dead legs on an ACTIVE market (6addc73: Liquidate 115 in both modes)
+import { planDeadLegs, isDeadLeg, planWindDown } from "../../src/lean/liquidator.js";
+/** market after a covered mode-0 liquidation of the WHOLE long side: oi 0 / 0, the shorts keep their rawBasis (adl 0) */
+const deadMkt = (o: Partial<MktState> = {}) => mkt({ oiLong: 0n, oiShort: 0n, rawBasisLong: 0n, rawBasisShort: E6, adlShort: 0n, activeLegs: 1n, buffer: $(50), ...o });
+/** a short leg of `raw` with `usd` of PnL left unsettled from before its side died (< 0 = loss; exact for raw 1.0 / 0.5) */
+const deadShort = (m: MktState, usd: number, raw = E6) => leg(m, SIDE.SHORT, raw, { entryK: m.kShort - (BigInt(Math.round(usd * 1e6)) * E6 / raw) * K5 });
+
+test("dead leg: a bankrupt leg on a dead side of an ACTIVE market is NOT planned as a Liquidate (115 in both modes) — ClearDeadLeg is planned, the buffer pays", () => {
+  const m = deadMkt(), p = pfl($(7), [deadShort(m, -20)]);
+  assert.equal(isDeadLeg(m, p.legs[0]), true);
+  for (const mode of [0, 1] as const) { const r = simLiquidate(cloneMkt(m), clonePfl(p), clonePfl(p).legs[0], SLOT, { mode }); assert.equal(r.ok, false); assert.equal(r.err, "adlHaircutActive"); }
+  const evals = evaluatePortfolio(p, mapOf(m), SLOT), dec = decideLiquidation(evals[0], m, { ...POL, takeover: true });
+  assert.deepEqual([dec.action, dec.reason], ["none", "dead-leg"]);
+  const tick = planTick(evals, mapOf(m), { ...POL, takeover: true });
+  assert.deepEqual([tick.liquidations.length, tick.skipped.length, tick.refreshes.length], [0, 0, 0]);   // bankrupt: not refreshable either
+  const [d, ...rest] = planDeadLegs([p], mapOf(m), SLOT);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([d.portfolio, d.legIndex, d.market, d.side, d.rawBasis, d.pnl, d.action, d.reason, d.bankrupt, d.siblings.length], [p.key, 0, m.key, SIDE.SHORT, E6, -$(20), "clear", "bankrupt", true, 0]);
+  assert.deepEqual([d.close.settle.shortfall, d.close.settle.bufferPaid, d.close.settle.windDownTriggered, d.close.settle.fronted], [$(13), $(13), false, 0n]);
+  // an EMPTY buffer: the clear is still planned (as a mode-0 liquidation would be) and says what it does to the market
+  const e = planDeadLegs([p], mapOf(deadMkt({ key: m.key, buffer: 0n })), SLOT)[0];
+  assert.deepEqual([e.action, e.reason, e.close.settle.windDownTriggered], ["clear", "bankrupt", true]);
+  assert.equal(m.rawBasisShort, E6); assert.equal(p.legs[0].rawBasis, E6);   // pure: nothing was mutated
+});
+test("dead leg: the same leg on a LIVE side is liquidated as before and is no dead leg; in WINDDOWN the wind-down plan owns it", () => {
+  const live = mkt({ buffer: $(50) }), p = pfl($(7), [deadShort(live, -20)]);
+  assert.equal(isDeadLeg(live, p.legs[0]), false);
+  const ev = evaluatePortfolio(p, mapOf(live), SLOT), dec = decideLiquidation(ev[0], live, { ...POL, takeover: true });
+  assert.deepEqual([dec.action, dec.mode, dec.reason], ["liquidate", 0, "bankrupt"]);
+  assert.equal(planTick(ev, mapOf(live), { ...POL, takeover: true }).liquidations.length, 1);
+  assert.deepEqual(planDeadLegs([p], mapOf(live), SLOT), []);
+  const wd = deadMkt({ status: STATUS.WINDDOWN }), q = pfl($(7), [deadShort(wd, -20)]);
+  assert.equal(isDeadLeg(wd, q.legs[0]), false);
+  assert.deepEqual(planDeadLegs([q], mapOf(wd), SLOT), []);
+  const plan = planWindDown(wd, [q]);
+  assert.deepEqual([plan.phase, plan.closes.length, plan.closes[0].badDebt], ["close", 1, $(13)]);
+});
+test("dead leg: anybody's solvent loser and settled leg are cleared; a winner whose gain insurance would FRONT is held until the pool backs it — our own portfolios too", () => {
+  const m = deadMkt({ rawBasisShort: 2n * E6 });
+  const loser = pfl($(30), [deadShort(m, -5)]), flat = pfl($(30), [deadShort(m, 0)]);
+  const plan = planDeadLegs([flat, loser], mapOf(m), SLOT);
+  assert.deepEqual(plan.map((d) => [d.portfolio, d.action, d.reason, d.bankrupt, d.close.settle.shortfall]), [[loser.key, "clear", "loser", false, 0n], [flat.key, "clear", "settled", false, 0n]]);
+  // a winner: unbacked (realizedPool 0, insurance could front) -> held; backed by the pool -> cleared, nothing fronted
+  const w = deadMkt(), winner = pfl($(30), [deadShort(w, 4)]);
+  const held = planDeadLegs([winner], mapOf(w), SLOT)[0];
+  assert.deepEqual([held.action, held.reason, held.siblings.length], ["hold", "would-front", 0]);
+  assert.ok(held.close.settle.fronted > 0n);
+  const backedM = deadMkt({ key: w.key, realizedPool: $(4) }), backed = planDeadLegs([winner], mapOf(backedM), SLOT)[0];
+  assert.deepEqual([backed.action, backed.reason, backed.close.settle.fronted, backed.close.settle.realized], ["clear", "settled", 0n, $(4)]);
+  // OUR OWN winner: the own-winner refresh (planTick) is what realizes a backed gain; the dead-leg plan has no own
+  // exception (an unbacked own gain is held like anybody's — no sibling is near maintenance here)
+  const ownPol = { ...POL, ownPortfolios: new Set([winner.key]) };
+  assert.deepEqual(planTick(evaluatePortfolio(winner, mapOf(w), SLOT), mapOf(w), ownPol).refreshes, []);
+  assert.deepEqual(planTick(evaluatePortfolio(winner, mapOf(backedM), SLOT), mapOf(backedM), ownPol).refreshes.map((r) => [r.trigger, r.gain, r.fronted]), [["own-backed", $(4), 0n]]);
+});
+test("dead leg: order (bankrupt, losers by loss, the rest) and the other legs of a bankrupt portfolio (refreshed first, only when the close leaves a shortfall)", () => {
+  const m = deadMkt({ rawBasisShort: 3n * E6 }), other = mkt({ marketId: 2n });
+  const sibling = () => leg(other, SIDE.LONG, E6 / 10n);
+  const bankrupt = pfl($(7.6), [deadShort(m, -20), sibling()]), small = pfl($(30), [deadShort(m, -1)]), big = pfl($(30), [deadShort(m, -5), sibling()]);
+  const plan = planDeadLegs([small, big, bankrupt], mapOf(m, other), SLOT);
+  assert.deepEqual(plan.map((d) => [d.portfolio, d.reason]), [[bankrupt.key, "bankrupt"], [big.key, "loser"], [small.key, "loser"]]);
+  // the bankrupt close is sent in the long form: its other leg refreshed first, that market trailing the op 13
+  assert.deepEqual(plan[0].siblings, [{ legIndex: 1, market: other.key, kind: "refresh" }]);
+  assert.ok(plan[0].close.settle.shortfall > 0n);
+  // a solvent close does not need them (the program checks the siblings only after a shortfall): short form
+  assert.deepEqual(plan[1].siblings, []);
+  // a sibling on a market that is not loaded blocks a BANKRUPT clear (it would fail 122) — held, and said why
+  const blocked = planDeadLegs([bankrupt], mapOf(m), SLOT)[0];
+  assert.deepEqual([blocked.action, blocked.reason], ["hold", "siblings-blocked"]);
+  assert.deepEqual(planDeadLegs([big], mapOf(m), SLOT).map((d) => [d.action, d.reason]), [["clear", "loser"]]);
+  // the cross shape: bankrupt ALONE, but a winning sibling (backed by its market's pool) covers the loss. The op 13 must
+  // still go out in the long form — alone it has a shortfall and the program would look for the sibling (122)
+  const win = mkt({ marketId: 3n, realizedPool: $(30) }), cured = pfl($(7.6), [deadShort(m, -20), leg(win, SIDE.LONG, E6)]);
+  move(win, $(30));                                                      // the 1.0 long sibling gains $30
+  const c = planDeadLegs([cured], mapOf(m, win), SLOT)[0];
+  assert.deepEqual([c.action, c.reason, c.bankrupt, c.close.settle.shortfall], ["clear", "loser", false, 0n]);
+  assert.deepEqual(c.siblings, [{ legIndex: 1, market: win.key, kind: "refresh" }]);
+});

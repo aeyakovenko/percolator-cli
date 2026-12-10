@@ -1,0 +1,21 @@
+02:42:34.833 SETUP canary: long 94800 ETH against the vault's OracleAmm (held 0 of 94800) | 65mUkaF7rWFAWCjxAsFndSz8JpRSQNqc6eXEwFTYeipm5LYNGx4Y6NGWc5Wtew2JrUsBDYQseY3SmdbVwtD5hQvJ
+02:42:35.607 STATE 5: canary re-opened long (liquidator on) @slot 531396409
+02:42:35.607   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $69.456517 cumRepaid $69.456517 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.383285 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $1.232640 activeLegs 0
+02:42:35.607   ETH Active mark $1312.500000 (-12.50%) | oi L 94800 S 94800 | raw L 94800 S 94800 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.328950 cumRepaid $176.328950 (insFronted + cumRepaid == cumFronted) | buffer $19.248914 cumBadDebtPaid $0.751086 | realizedPool $0.000149 totalPosPnl $0.000000 rewardPot $0.566392 activeLegs 2
+02:42:35.607   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $21.621412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:42:35.607   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1241.067598 lockedMm $3.110625 totalMm $3.110625 totalIm $6.221250 | ETH S 94800 posPnl $0.000000 lockedMm $3.110625 cachedMm $3.110625 cachedIm $6.221250 unsettled $0.000000 | after siblings: eq $1244.178223 vs MM $3.110625 healthy
+02:42:35.607   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $47.144788 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:42:35.607   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $3.263668 lockedMm $3.110625 totalMm $3.110625 totalIm $6.221250 | ETH L 94800 posPnl $0.000000 lockedMm $3.110625 cachedMm $3.110625 cachedIm $6.221250 unsettled $0.000000 | after siblings: eq $6.374293 vs MM $3.110625 healthy
+02:42:35.607   victim4 C8iiH2z6CdQk9UoJPR6xnUVCEnSnvTHc5bqhyZF2ZRkH: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:42:35.608   conservation OK: V=$1740.366811 SPL=$1740.366811 C=$1319.318716 I=$400.000000 R=$0.000149 F=$1.799032 B=$19.248914 (C+I+R+F+B=$1740.366811)
+02:42:36.370 GOTO BTC -6.50% / ETH -15.40% (ETH further down: the canary long falls below maintenance) from BTC -6.50% / ETH -12.50% @slot 531396412
+02:43:55.048 GOTO done: BTC -6.50% ($46750.000000) / ETH -15.40% ($1269.000000) @slot 531396737 after 79 s | conservation OK
+02:44:25.841 STATE 5: after the canary's liquidation @slot 531396865
+02:44:25.841   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $69.456517 cumRepaid $69.456517 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.383285 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $1.232640 activeLegs 0
+02:44:25.842   ETH Active mark $1269.000000 (-15.40%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.328950 cumRepaid $176.328950 (insFronted + cumRepaid == cumFronted) | buffer $19.248914 cumBadDebtPaid $0.751086 | realizedPool $0.000151 totalPosPnl $0.000000 rewardPot $0.566392 activeLegs 0
+02:44:25.842   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $21.621412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:44:25.842   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1247.832329 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:44:25.842   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $47.580254 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:44:25.842   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $2.284719 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:44:25.842   victim4 C8iiH2z6CdQk9UoJPR6xnUVCEnSnvTHc5bqhyZF2ZRkH: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:44:25.842   conservation OK: V=$1740.366811 SPL=$1740.366811 C=$1319.318714 I=$400.000000 R=$0.000151 F=$1.799032 B=$19.248914 (C+I+R+F+B=$1740.366811)
