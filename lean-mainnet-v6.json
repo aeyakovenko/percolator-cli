@@ -280,8 +280,8 @@
     },
     "reward_module": {
       "id": "FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV",
-      "sha256": "75079e987e3252606ca66409eee26f32229607d8b05096b1e3df148cb150ed58",
-      "len": 27520,
+      "sha256": "806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20",
+      "len": 27560,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {

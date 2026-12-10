@@ -52,7 +52,7 @@ Percolator-lean **`747e2c9`** on the same mainnet DEX and the same six program i
 |---|---|
 | percolator (core DEX) (same id as round 8, upgraded in place) | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` — sha256 `663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e` (05ee246, in place 2026-12-10 ~13:45 UTC) |
 | oracle_adapter (same id as round 8, upgraded in place) | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` — sha256 `ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0` |
-| reward_module (same id as round 8, upgraded in place) | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `75079e987e3252606ca66409eee26f32229607d8b05096b1e3df148cb150ed58` |
+| reward_module (same id as round 8, upgraded in place) | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20` (4f1083d, in place 2026-12-10 ~14:57 UTC) |
 | insurance_module (same id as round 8, upgraded in place) | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` — sha256 `142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a` |
 | oracle_amm_matcher (same id as round 8, upgraded in place) | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` — sha256 `ec5fa42913a5351a479e9f3f08dba63914d687de2fe13efb5dcf4629668c1f6f` |
 | percolator_vault (same id as round 8, upgraded in place) | `Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe` — sha256 `7ceacefd4d25a2c52f8ea9d6f7aa505d3f121f79ec19d1ff784f5c3bde18f678` |

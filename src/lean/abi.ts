@@ -55,7 +55,7 @@ export const LEAN_REV = "747e2c9";
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
   percolator: { len: 92_696, sha256: "663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e", since: "05ee246" },
   oracle_adapter: { len: 23_904, sha256: "ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0", since: "747e2c9" },
-  reward_module: { len: 27_520, sha256: "75079e987e3252606ca66409eee26f32229607d8b05096b1e3df148cb150ed58", since: "747e2c9" },
+  reward_module: { len: 27_560, sha256: "806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20", since: "4f1083d" },
   insurance_module: { len: 22_800, sha256: "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a", since: "747e2c9" },
   oracle_amm_matcher: { len: 30_256, sha256: "ec5fa42913a5351a479e9f3f08dba63914d687de2fe13efb5dcf4629668c1f6f", since: "747e2c9" },
   percolator_vault: { len: 40_936, sha256: "7ceacefd4d25a2c52f8ea9d6f7aa505d3f121f79ec19d1ff784f5c3bde18f678", since: "747e2c9" },
