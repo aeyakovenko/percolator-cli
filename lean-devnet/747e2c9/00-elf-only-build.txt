@@ -1,0 +1,301 @@
+747e2c9 refactor(verify)+deps: compress TradeWire3/GeneralLiveness/MultiMarketOutageExit (-2,678 LoC -> 43,436) + pin lean-svm 8183dbd
+   "rev": "8183dbd47708cc4333a26b434bc41efc2acf2dd2",
+info: lean-svm: checking out revision '8183dbd47708cc4333a26b434bc41efc2acf2dd2'
+ℹ [135/234] Built LeanSVM.Verify.Hygiene (4.5s)
+info: LeanSVM/Verify/Hygiene.lean:704:0: [Hygiene & Axiom Audit PASSED] 0 theorems under `LeanSVM.Verify.Hygiene.NoSuchNamespace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [137/234] Built LeanSVM.Verify.Token2022Specs (1.5s)
+info: LeanSVM/Verify/Token2022Specs.lean:318:0: [Hygiene & Axiom Audit PASSED] 31 theorems under `LeanSVM.Verify.Token2022Specs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [139/234] Built LeanSVM.Verify.MathAuto (1.7s)
+info: LeanSVM/Verify/MathAuto.lean:365:0: [Hygiene & Axiom Audit PASSED] 58 theorems under `LeanSVM.Verify.MathAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [141/234] Built LeanSVM.Verify.ScopedPda (1.9s)
+info: LeanSVM/Verify/ScopedPda.lean:171:0: [Hygiene & Axiom Audit PASSED] 22 theorems under `LeanSVM.Verify.ScopedPda.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [143/234] Built LeanSVM.Verify.FrameAuto (3.1s)
+info: LeanSVM/Verify/FrameAuto.lean:545:0: [Hygiene & Axiom Audit PASSED] 168 theorems under `LeanSVM.Verify.FrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [145/234] Built LeanSVM.Verify.ExecAuto (3.3s)
+info: LeanSVM/Verify/ExecAuto.lean:641:0: [Hygiene & Axiom Audit PASSED] 132 theorems under `LeanSVM.Verify.ExecAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [147/234] Built LeanSVM.Verify.SharePoolMath (4.2s)
+info: LeanSVM/Verify/SharePoolMath.lean:2382:0: [Hygiene & Axiom Audit PASSED] 267 theorems under `LeanSVM.Verify.SharePoolMath.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [149/234] Built LeanSVM.Compiler.Lower (10s)
+ℹ [151/234] Built LeanSVM.Verify.TxBuilderAuto (3.0s)
+info: LeanSVM/Verify/TxBuilderAuto.lean:553:0: [Hygiene & Axiom Audit PASSED] 95 theorems under `LeanSVM.Verify.TxBuilderAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [153/234] Built LeanSVM.Verify.WireAuto (5.9s)
+info: LeanSVM/Verify/WireAuto.lean:1752:0: [Hygiene & Axiom Audit PASSED] 261 theorems under `LeanSVM.Verify.WireAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [155/234] Built LeanSVM.Verify.PeelFrameAuto (10s)
+info: LeanSVM/Verify/PeelFrameAuto.lean:1463:0: [Hygiene & Axiom Audit PASSED] 397 theorems under `LeanSVM.Verify.PeelFrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [157/234] Built LeanSVM.Verify.HandlerAuto (4.1s)
+info: LeanSVM/Verify/HandlerAuto.lean:1102:0: [Hygiene & Axiom Audit PASSED] 151 theorems under `LeanSVM.Verify.HandlerAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [159/234] Built LeanSVM.Compiler.Proofs (13s)
+ℹ [161/234] Built LeanSVM.Verify.TxForward (6.4s)
+info: LeanSVM/Verify/TxForward.lean:2186:0: [Hygiene & Axiom Audit PASSED] 202 theorems under `LeanSVM.Verify.TxForward.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [163/234] Built LeanSVM.Compiler.LowerProofs (11s)
+✔ [165/234] Built LeanSVM.Compiler.ProgramRefinement (7.0s)
+✔ [167/234] Built LeanSVM.Compiler.Driver (727ms)
+ℹ [169/234] Built LeanSVM.Verify.SymExec (29s)
+info: LeanSVM/Verify/SymExec.lean:3613:0: [Hygiene & Axiom Audit PASSED] 933 theorems under `LeanSVM.Verify.SymExec.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [171/234] Built LeanSVM.Verify.AgaveAuto (2.7s)
+info: LeanSVM/Verify/AgaveAuto.lean:597:2: six-account commit readback: 58 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:612:2: CPI stack buffer and writeback: 190 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:736:2: ten Agave transactions: 116 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:751:0: [Hygiene & Axiom Audit PASSED] 90 theorems under `LeanSVM.Verify.AgaveAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [173/234] Built LeanSVM.Compiler.CompileProofs (10s)
+ℹ [175/234] Built LeanSVM.Verify.SplTransferAuto (4.0s)
+info: LeanSVM/Verify/SplTransferAuto.lean:1466:0: [Hygiene & Axiom Audit PASSED] 267 theorems under `LeanSVM.Verify.SplTransferAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [177/234] Built LeanSVM.Verify.StructUpdateAuto (15s)
+info: LeanSVM/Verify/StructUpdateAuto.lean:1237:0: StructUpdateAuto elaboration: 170 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1248:0: StructUpdateAuto elaboration: 6232 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1304:0: StructUpdateAuto elaboration: 1410 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1339:0: StructUpdateAuto elaboration: 615 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1351:0: StructUpdateAuto elaboration: 470 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1376:0: StructUpdateAuto elaboration: 218 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1386:0: StructUpdateAuto elaboration: 571 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1467:0: [Hygiene & Axiom Audit PASSED] 819 theorems under `LeanSVM.Verify.StructUpdateAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [179/234] Built LeanSVM.Compiler.OptimizeProofs (21s)
+✔ [181/234] Built LeanSVM.Compiler.OptimizeForwardProofs (1.8s)
+✔ [183/234] Built LeanSVM.Compiler.OptimizeEndToEnd (4.8s)
+✔ [185/234] Built LeanSVM.Compiler.Certify (1.2s)
+ℹ [187/234] Built LeanSVM.Verify.ConstructiveAuto (27s)
+info: LeanSVM/Verify/ConstructiveAuto.lean:1258:2: 25-action constructive handler: 107 heartbeats
+info: LeanSVM/Verify/ConstructiveAuto.lean:1304:2: 20 handler actions, signed SPL CPI and Agave commit: 194 heartbeats
+info: LeanSVM/Verify/ConstructiveAuto.lean:1319:0: [Hygiene & Axiom Audit PASSED] 391 theorems under `LeanSVM.Verify.ConstructiveAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [189/234] Built LeanSVM.Verify.TxEnv (1.8s)
+info: LeanSVM/Verify/TxEnv.lean:211:0: [Hygiene & Axiom Audit PASSED] 15 theorems under `LeanSVM.Verify.TxEnv.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: LeanSVM/Verify/TxEnv.lean:214:0: [Hygiene & Axiom Audit PASSED] 13 theorems under `LeanSVM.Verify.AgaveTxEnv.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [191/234] Built LeanSVM.Verify.LoopAuto (4.1s)
+info: LeanSVM/Verify/LoopAuto.lean:789:0: [Hygiene & Axiom Audit PASSED] 180 theorems under `LeanSVM.Verify.LoopAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [193/234] Built LeanSVM.Verify.AccountFrameAuto (3.8s)
+info: LeanSVM/Verify/AccountFrameAuto.lean:1181:2: four-account six-step handler (symexec + compose + disjointness): 755 heartbeats
+info: LeanSVM/Verify/AccountFrameAuto.lean:1195:2: six-step StepFrame composition: 111 heartbeats
+info: LeanSVM/Verify/AccountFrameAuto.lean:1272:0: [Hygiene & Axiom Audit PASSED] 165 theorems under `LeanSVM.Verify.AccountFrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [195/234] Built LeanSVM.Verify.DispatchAuto (4.2s)
+info: LeanSVM/Verify/DispatchAuto.lean:887:0: 12-account prefix theorem with four duplicate suffix slots: 453 heartbeats
+info: LeanSVM/Verify/DispatchAuto.lean:964:2: six-account dispatch, signed CPI and commit readback: 2368 heartbeats
+info: LeanSVM/Verify/DispatchAuto.lean:1000:0: [Hygiene & Axiom Audit PASSED] 74 theorems under `LeanSVM.Verify.DispatchAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [197/234] Built LeanSVM.Verify.HandlerStepAuto (2.6s)
+info: LeanSVM/Verify/HandlerStepAuto.lean:592:2: 15-step handler with record, room and memory postconditions: 226 heartbeats
+info: LeanSVM/Verify/HandlerStepAuto.lean:647:0: [Hygiene & Axiom Audit PASSED] 81 theorems under `LeanSVM.Verify.HandlerStepAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [199/234] Built LeanSVM.Verify.TxCommitAuto (6.5s)
+info: LeanSVM/Verify/TxCommitAuto.lean:644:4: commit wire proof: 1099 heartbeats (limit 3000)
+info: LeanSVM/Verify/TxCommitAuto.lean:623:2: commit wire proof: 1595 heartbeats (limit 5000)
+info: LeanSVM/Verify/TxCommitAuto.lean:650:0: [Hygiene & Axiom Audit PASSED] 97 theorems under `LeanSVM.Verify.TxCommitAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [201/234] Built LeanSVM.Verify.ConstructiveChainAuto (8.3s)
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1089:2: 3-tx constructive Agave trace (init, update, SPL transfer): 3270 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1179:2: 8-account setup: validity, env, slot facts, pairwise disjointness, SPL reads: 357 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1234:0: [Hygiene & Axiom Audit PASSED] 212 theorems under `LeanSVM.Verify.ConstructiveChainAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [203/234] Built LeanSVM.Verify.TypedArrayAuto (8.9s)
+info: LeanSVM/Verify/TypedArrayAuto.lean:2746:2: 8x64B elem write + all-other-elem & header preservation: 712 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2757:2: 8x64B arrayForAll backward: 39 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2769:2: 8x64B arrayForAll constructive: 63 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2788:2: 8x64B arrayFindFirst backward: 55 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2809:2: 8x64B arrayFindFirst constructive: 223 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2830:2: 8x64B arrayCount backward: 94 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2845:2: 8x64B arrayCount constructive: 124 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2863:2: 8x64B arrayFold sum backward: 470 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2896:2: 8x64B arrayFold sum constructive: 476 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2935:2: 8x64B first-order if>=8 findFirst loop: 184 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2972:2: combined 8x64B write+forAll+findFirst (backward+constructive): 1136 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:3012:0: [Hygiene & Axiom Audit PASSED] 555 theorems under `LeanSVM.Verify.TypedArrayAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [205/234] Built LeanSVM.Verify.CpiInvokeAuto (15s)
+info: LeanSVM/Verify/CpiInvokeAuto.lean:988:0: CPI proof used 831 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:1011:0: CPI proof used 244 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:1081:0: [Hygiene & Axiom Audit PASSED] 381 theorems under `LeanSVM.Verify.CpiInvokeAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [207/234] Built LeanSVM.Verify (674ms)
+✔ [209/234] Built LeanSVM (690ms)
+✔ [211/234] Built Percolator.Layout (16s)
+✔ [213/234] Built Percolator.InsuranceModule (1.7s)
+✔ [215/234] Built Percolator.OracleAdapter (1.8s)
+✔ [217/234] Built Percolator.RewardModule (2.2s)
+✔ [219/234] Built Percolator.Core.Kernels (2.8s)
+✔ [221/234] Built Percolator.Core.VaultOps (1.7s)
+✔ [223/234] Built Percolator.OracleAmmMatcher (2.0s)
+✔ [225/234] Built Percolator.TypedAccounts (6.0s)
+✔ [227/234] Built Percolator.PercolatorVault (2.7s)
+✔ [229/234] Built Percolator.Core.SimpleOps (1.3s)
+✔ [231/234] Built Percolator.Core.TradeAndLiqOps (2.5s)
+✔ [233/234] Built Percolator.Core.Dispatch (760ms)
+Build completed successfully (234 jobs).
+ℹ [114/317] Replayed LeanSVM.Verify.Hygiene
+info: LeanSVM/Verify/Hygiene.lean:704:0: [Hygiene & Axiom Audit PASSED] 0 theorems under `LeanSVM.Verify.Hygiene.NoSuchNamespace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [116/317] Replayed LeanSVM.Verify.Token2022Specs
+info: LeanSVM/Verify/Token2022Specs.lean:318:0: [Hygiene & Axiom Audit PASSED] 31 theorems under `LeanSVM.Verify.Token2022Specs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [118/317] Replayed LeanSVM.Verify.FrameAuto
+info: LeanSVM/Verify/FrameAuto.lean:545:0: [Hygiene & Axiom Audit PASSED] 168 theorems under `LeanSVM.Verify.FrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [120/317] Replayed LeanSVM.Verify.PeelFrameAuto
+info: LeanSVM/Verify/PeelFrameAuto.lean:1463:0: [Hygiene & Axiom Audit PASSED] 397 theorems under `LeanSVM.Verify.PeelFrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [122/317] Replayed LeanSVM.Verify.HandlerAuto
+info: LeanSVM/Verify/HandlerAuto.lean:1102:0: [Hygiene & Axiom Audit PASSED] 151 theorems under `LeanSVM.Verify.HandlerAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [126/317] Replayed LeanSVM.Verify.ExecAuto
+info: LeanSVM/Verify/ExecAuto.lean:641:0: [Hygiene & Axiom Audit PASSED] 132 theorems under `LeanSVM.Verify.ExecAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [128/317] Replayed LeanSVM.Verify.TxBuilderAuto
+info: LeanSVM/Verify/TxBuilderAuto.lean:553:0: [Hygiene & Axiom Audit PASSED] 95 theorems under `LeanSVM.Verify.TxBuilderAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [130/317] Replayed LeanSVM.Verify.WireAuto
+info: LeanSVM/Verify/WireAuto.lean:1752:0: [Hygiene & Axiom Audit PASSED] 261 theorems under `LeanSVM.Verify.WireAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [132/317] Replayed LeanSVM.Verify.TxForward
+info: LeanSVM/Verify/TxForward.lean:2186:0: [Hygiene & Axiom Audit PASSED] 202 theorems under `LeanSVM.Verify.TxForward.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [134/317] Replayed LeanSVM.Verify.MathAuto
+info: LeanSVM/Verify/MathAuto.lean:365:0: [Hygiene & Axiom Audit PASSED] 58 theorems under `LeanSVM.Verify.MathAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [138/317] Replayed LeanSVM.Verify.SymExec
+info: LeanSVM/Verify/SymExec.lean:3613:0: [Hygiene & Axiom Audit PASSED] 933 theorems under `LeanSVM.Verify.SymExec.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [140/317] Replayed LeanSVM.Verify.AgaveAuto
+info: LeanSVM/Verify/AgaveAuto.lean:597:2: six-account commit readback: 58 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:612:2: CPI stack buffer and writeback: 190 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:736:2: ten Agave transactions: 116 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:751:0: [Hygiene & Axiom Audit PASSED] 90 theorems under `LeanSVM.Verify.AgaveAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [142/317] Replayed LeanSVM.Verify.StructUpdateAuto
+info: LeanSVM/Verify/StructUpdateAuto.lean:1237:0: StructUpdateAuto elaboration: 170 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1248:0: StructUpdateAuto elaboration: 6232 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1304:0: StructUpdateAuto elaboration: 1410 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1339:0: StructUpdateAuto elaboration: 615 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1351:0: StructUpdateAuto elaboration: 470 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1376:0: StructUpdateAuto elaboration: 218 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1386:0: StructUpdateAuto elaboration: 571 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1467:0: [Hygiene & Axiom Audit PASSED] 819 theorems under `LeanSVM.Verify.StructUpdateAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [144/317] Replayed LeanSVM.Verify.ConstructiveAuto
+info: LeanSVM/Verify/ConstructiveAuto.lean:1258:2: 25-action constructive handler: 107 heartbeats
+info: LeanSVM/Verify/ConstructiveAuto.lean:1304:2: 20 handler actions, signed SPL CPI and Agave commit: 194 heartbeats
+info: LeanSVM/Verify/ConstructiveAuto.lean:1319:0: [Hygiene & Axiom Audit PASSED] 391 theorems under `LeanSVM.Verify.ConstructiveAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [146/317] Replayed LeanSVM.Verify.ScopedPda
+info: LeanSVM/Verify/ScopedPda.lean:171:0: [Hygiene & Axiom Audit PASSED] 22 theorems under `LeanSVM.Verify.ScopedPda.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [148/317] Replayed LeanSVM.Verify.LoopAuto
+info: LeanSVM/Verify/LoopAuto.lean:789:0: [Hygiene & Axiom Audit PASSED] 180 theorems under `LeanSVM.Verify.LoopAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [150/317] Replayed LeanSVM.Verify.TxEnv
+info: LeanSVM/Verify/TxEnv.lean:211:0: [Hygiene & Axiom Audit PASSED] 15 theorems under `LeanSVM.Verify.TxEnv.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: LeanSVM/Verify/TxEnv.lean:214:0: [Hygiene & Axiom Audit PASSED] 13 theorems under `LeanSVM.Verify.AgaveTxEnv.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [152/317] Replayed LeanSVM.Verify.DispatchAuto
+info: LeanSVM/Verify/DispatchAuto.lean:887:0: 12-account prefix theorem with four duplicate suffix slots: 453 heartbeats
+info: LeanSVM/Verify/DispatchAuto.lean:964:2: six-account dispatch, signed CPI and commit readback: 2368 heartbeats
+info: LeanSVM/Verify/DispatchAuto.lean:1000:0: [Hygiene & Axiom Audit PASSED] 74 theorems under `LeanSVM.Verify.DispatchAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [154/317] Replayed LeanSVM.Verify.SplTransferAuto
+info: LeanSVM/Verify/SplTransferAuto.lean:1466:0: [Hygiene & Axiom Audit PASSED] 267 theorems under `LeanSVM.Verify.SplTransferAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [156/317] Replayed LeanSVM.Verify.AccountFrameAuto
+info: LeanSVM/Verify/AccountFrameAuto.lean:1181:2: four-account six-step handler (symexec + compose + disjointness): 755 heartbeats
+info: LeanSVM/Verify/AccountFrameAuto.lean:1195:2: six-step StepFrame composition: 111 heartbeats
+info: LeanSVM/Verify/AccountFrameAuto.lean:1272:0: [Hygiene & Axiom Audit PASSED] 165 theorems under `LeanSVM.Verify.AccountFrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [158/317] Replayed LeanSVM.Verify.TxCommitAuto
+info: LeanSVM/Verify/TxCommitAuto.lean:644:4: commit wire proof: 1099 heartbeats (limit 3000)
+info: LeanSVM/Verify/TxCommitAuto.lean:623:2: commit wire proof: 1595 heartbeats (limit 5000)
+info: LeanSVM/Verify/TxCommitAuto.lean:650:0: [Hygiene & Axiom Audit PASSED] 97 theorems under `LeanSVM.Verify.TxCommitAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [160/317] Replayed LeanSVM.Verify.SharePoolMath
+info: LeanSVM/Verify/SharePoolMath.lean:2382:0: [Hygiene & Axiom Audit PASSED] 267 theorems under `LeanSVM.Verify.SharePoolMath.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [162/317] Replayed LeanSVM.Verify.HandlerStepAuto
+info: LeanSVM/Verify/HandlerStepAuto.lean:592:2: 15-step handler with record, room and memory postconditions: 226 heartbeats
+info: LeanSVM/Verify/HandlerStepAuto.lean:647:0: [Hygiene & Axiom Audit PASSED] 81 theorems under `LeanSVM.Verify.HandlerStepAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [164/317] Replayed LeanSVM.Verify.TypedArrayAuto
+info: LeanSVM/Verify/TypedArrayAuto.lean:2746:2: 8x64B elem write + all-other-elem & header preservation: 712 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2757:2: 8x64B arrayForAll backward: 39 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2769:2: 8x64B arrayForAll constructive: 63 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2788:2: 8x64B arrayFindFirst backward: 55 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2809:2: 8x64B arrayFindFirst constructive: 223 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2830:2: 8x64B arrayCount backward: 94 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2845:2: 8x64B arrayCount constructive: 124 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2863:2: 8x64B arrayFold sum backward: 470 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2896:2: 8x64B arrayFold sum constructive: 476 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2935:2: 8x64B first-order if>=8 findFirst loop: 184 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2972:2: combined 8x64B write+forAll+findFirst (backward+constructive): 1136 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:3012:0: [Hygiene & Axiom Audit PASSED] 555 theorems under `LeanSVM.Verify.TypedArrayAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [166/317] Replayed LeanSVM.Verify.ConstructiveChainAuto
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1089:2: 3-tx constructive Agave trace (init, update, SPL transfer): 3270 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1179:2: 8-account setup: validity, env, slot facts, pairwise disjointness, SPL reads: 357 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1234:0: [Hygiene & Axiom Audit PASSED] 212 theorems under `LeanSVM.Verify.ConstructiveChainAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [168/317] Replayed LeanSVM.Verify.CpiInvokeAuto
+info: LeanSVM/Verify/CpiInvokeAuto.lean:988:0: CPI proof used 831 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:1011:0: CPI proof used 244 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:1081:0: [Hygiene & Axiom Audit PASSED] 381 theorems under `LeanSVM.Verify.CpiInvokeAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [304/317] Built LeanSVM.Verify:c.o (54ms)
+✔ [305/317] Built LeanSVM.Verify.SharePoolMath:c.o (263ms)
+✔ [306/317] Built LeanSVM.Verify.CpiInvokeAuto:c.o (524ms)
+✔ [307/317] Built LeanSVM.Verify.TypedArrayAuto:c.o (641ms)
+✔ [308/317] Built LeanSVM.Verify.ConstructiveChainAuto:c.o (594ms)
+✔ [309/317] Built Main (912ms)
+✔ [312/317] Built LeanSVM.Compiler.OptimizeProofs:c.o (1.4s)
+✔ [313/317] Built LeanSVM.Verify.Hygiene:c.o (1.6s)
+✔ [314/317] Built LeanSVM.Verify.HandlerStepAuto:c.o (1.9s)
+✔ [315/317] Built LeanSVM.Compiler.OptimizeEndToEnd:c.o (2.7s)
+✔ [316/317] Built LeanSVM.Compiler.Lower:c.o (19s)
+✔ [317/317] Built «lean-svm»:exe (575ms)
+Build completed successfully (317 jobs).
+8183dbd47708cc4333a26b434bc41efc2acf2dd2
+[lean-svm] Compiled Percolator.Core.entrypoint (sBPF v3)
+  instructions : 11355 (helpers: 73)
+  .text size   : 90840 bytes
+  .rodata size : 0 bytes
+  stack frame  : 960 bytes (spills: 480)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 91176 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 766 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 91176 B, 0 unverified peephole rewrites)
+  output       : build/percolator.so
+[lean-svm] Compiled Percolator.OracleAdapter.entrypoint (sBPF v3)
+  instructions : 2946 (helpers: 16)
+  .text size   : 23568 bytes
+  .rodata size : 0 bytes
+  stack frame  : 352 bytes (spills: 103)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 23904 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 191 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 23904 B, 0 unverified peephole rewrites)
+  output       : build/oracle_adapter.so
+[lean-svm] Compiled Percolator.RewardModule.entrypoint (sBPF v3)
+  instructions : 3398 (helpers: 32)
+  .text size   : 27184 bytes
+  .rodata size : 0 bytes
+  stack frame  : 704 bytes (spills: 134)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 27520 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 325 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 27520 B, 0 unverified peephole rewrites)
+  output       : build/reward_module.so
+[lean-svm] Compiled Percolator.InsuranceModule.entrypoint (sBPF v3)
+  instructions : 2808 (helpers: 33)
+  .text size   : 22464 bytes
+  .rodata size : 0 bytes
+  stack frame  : 848 bytes (spills: 125)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 22800 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 231 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 22800 B, 0 unverified peephole rewrites)
+  output       : build/insurance_module.so
+[lean-svm] Compiled Percolator.OracleAmmMatcher.entrypoint (sBPF v3)
+  instructions : 3740 (helpers: 27)
+  .text size   : 29920 bytes
+  .rodata size : 0 bytes
+  stack frame  : 368 bytes (spills: 164)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 30256 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 357 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 30256 B, 0 unverified peephole rewrites)
+  output       : build/oracle_amm_matcher.so
+[lean-svm] Compiled Percolator.PercolatorVault.entrypoint (sBPF v3)
+  instructions : 5075 (helpers: 44)
+  .text size   : 40600 bytes
+  .rodata size : 0 bytes
+  stack frame  : 2032 bytes (spills: 207)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 40936 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 505 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 40936 B, 0 unverified peephole rewrites)
+  output       : build/percolator_vault.so
+142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a  build/insurance_module.so
+ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0  build/oracle_adapter.so
+ec5fa42913a5351a479e9f3f08dba63914d687de2fe13efb5dcf4629668c1f6f  build/oracle_amm_matcher.so
+eaac35fe91bedc0883156d831734b15e519b12babc681b57bfc8cab6dd138b00  build/percolator.so
+7ceacefd4d25a2c52f8ea9d6f7aa505d3f121f79ec19d1ff784f5c3bde18f678  build/percolator_vault.so
+75079e987e3252606ca66409eee26f32229607d8b05096b1e3df148cb150ed58  build/reward_module.so
+-rw-rw-r-- 1 ubuntu ubuntu 22800 Dec 10 02:49 build/insurance_module.so
+-rw-rw-r-- 1 ubuntu ubuntu 23904 Dec 10 02:49 build/oracle_adapter.so
+-rw-rw-r-- 1 ubuntu ubuntu 30256 Dec 10 02:51 build/oracle_amm_matcher.so
+-rw-rw-r-- 1 ubuntu ubuntu 91176 Dec 10 02:48 build/percolator.so
+-rw-rw-r-- 1 ubuntu ubuntu 40936 Dec 10 02:51 build/percolator_vault.so
+-rw-rw-r-- 1 ubuntu ubuntu 27520 Dec 10 02:49 build/reward_module.so
+ELF-EXIT=0

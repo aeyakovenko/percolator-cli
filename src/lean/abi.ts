@@ -1,7 +1,7 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * The code = six ELFs of percolator-lean 6addc73, the build round 9 runs — ALL SIX differ from round 8: percolator
+ * The code = six ELFs of percolator-lean 747e2c9 (the 6addc73 program sources compiled with the lean-svm pinned at 747e2c9), the build round 9 runs — ALL SIX differ from round 8: percolator
  * (the 27bc839 source compiled with the lean-svm of 6addc73: the matcher is handed a flags byte — bit 0 stale / not ACTIVE, bit 1 ADL, bit 2 oracle updated this slot;
  * exact cachedIm on IM paths; no mode-0 bankruptcy on a dead leg), oracle_adapter (efb6525: confidence rounded up),
  * reward_module (efb6525: over-cap pots roll over, saturating counters), insurance_module (6addc73: 168 B pools bound to the marketId; dual-mode
@@ -49,16 +49,16 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
-export const LEAN_REV = "6addc73";
+export const LEAN_REV = "747e2c9";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
  *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
-  percolator: { len: 90_472, sha256: "7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00", since: "6addc73" },
-  oracle_adapter: { len: 23_848, sha256: "61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18", since: "efb6525" },
-  reward_module: { len: 27_112, sha256: "c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89", since: "efb6525" },
-  insurance_module: { len: 22_008, sha256: "1fab23457bcc9d6aa1f804fc8927ce08175c4da1cf89767f386409cd07c2b595", since: "6addc73" },
-  oracle_amm_matcher: { len: 30_200, sha256: "a98c130ea89aa88d0f24333a85c9b498ab6f72b8e7c9bd764a2b6a9f96ab01c2", since: "efb6525" },
-  percolator_vault: { len: 38_280, sha256: "d9295fd573cd2d03284292b7b247e8d12135e5823a3d34b647c2030bcc6363a2", since: "efb6525" },
+  percolator: { len: 91_176, sha256: "eaac35fe91bedc0883156d831734b15e519b12babc681b57bfc8cab6dd138b00", since: "747e2c9" },
+  oracle_adapter: { len: 23_904, sha256: "ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0", since: "747e2c9" },
+  reward_module: { len: 27_520, sha256: "75079e987e3252606ca66409eee26f32229607d8b05096b1e3df148cb150ed58", since: "747e2c9" },
+  insurance_module: { len: 22_800, sha256: "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a", since: "747e2c9" },
+  oracle_amm_matcher: { len: 30_256, sha256: "ec5fa42913a5351a479e9f3f08dba63914d687de2fe13efb5dcf4629668c1f6f", since: "747e2c9" },
+  percolator_vault: { len: 40_936, sha256: "7ceacefd4d25a2c52f8ea9d6f7aa505d3f121f79ec19d1ff784f5c3bde18f678", since: "747e2c9" },
 };
 
 /** The ABI tag a manifest must carry ("v2": the name the live manifests were written with). Throws on anything else —
