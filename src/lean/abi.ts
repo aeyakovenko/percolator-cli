@@ -2,7 +2,7 @@
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
  * Live code = lean-mainnet-v5.json `programs` (round 8): six ELFs of percolator-lean 2bb0aa2 — percolator and
- * oracle_amm_matcher are the c1edaff builds, oracle_adapter and reward_module the 6addc73 builds (upgraded in place 2026-12-10 ~00:40 UTC),
+ * oracle_amm_matcher are the c1edaff builds (percolator: 6addc73 since 2026-12-10 ~02:25 UTC), oracle_adapter and reward_module the 6addc73 builds (upgraded in place 2026-12-10 ~00:40 UTC),
  * insurance_module the 1bcb95f build, upgraded IN PLACE by the round-8 migration, and percolator_vault, deployed new
  * in round 8 (LEAN_CODE). Every earlier ABI /
  * revision this client used to carry (r4 e3e534d, v2 06b4f17 … 55c7815, the 152 B / 88 B insurance accounts of the
@@ -48,7 +48,7 @@ export const LEAN_REV = "2bb0aa2";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
  *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
-  percolator: { len: 86_944, sha256: "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650", since: "55c7815" },
+  percolator: { len: 90_472, sha256: "7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00", since: "6addc73" },
   oracle_adapter: { len: 23_848, sha256: "61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18", since: "6addc73" },
   reward_module: { len: 27_112, sha256: "c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89", since: "6addc73" },
   insurance_module: { len: 19_120, sha256: "0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3", since: "1bcb95f" },

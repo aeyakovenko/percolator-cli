@@ -50,7 +50,7 @@ What the deployed programs do NOT have (each needs a program change): a delay or
 
 | Mainnet (round 8) | Address |
 |---|---|
-| percolator (core DEX) | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` — sha256 `723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650` |
+| percolator (core DEX) | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` — sha256 `7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00` (6addc73, in place 2026-12-10 ~02:25 UTC) |
 | oracle_adapter | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` — sha256 `61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18` (6addc73, in place 2026-12-10 ~00:40 UTC) |
 | reward_module | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89` (6addc73, in place 2026-12-10 ~00:45 UTC) |
 | insurance_module (upgraded in place) | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` — sha256 `0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3` |
@@ -283,11 +283,12 @@ is still there and can be used again at any time.
 
    | program | id | ELF size |
    |---|---|---|
-   | `percolator` | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` | 86944 |
-   | `oracle_adapter` | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` | 22240 |
-   | `reward_module` | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` | 25320 |
-   | `insurance_module` | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` | 16264 |
+   | `percolator` | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` | 90472 |
+   | `oracle_adapter` | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` | 23848 |
+   | `reward_module` | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` | 27112 |
+   | `insurance_module` | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` | 19120 |
    | `oracle_amm_matcher` | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` | 25912 |
+   | `percolator_vault` | `Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe` | 31248 |
 
    You can rebuild them from source: percolator-lean `cac0572` with the lean-svm revision its `lakefile.toml` pins,
    `scripts/build-and-test.sh`. Our build of that source gave these five ELFs
