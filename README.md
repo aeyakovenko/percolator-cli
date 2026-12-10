@@ -51,8 +51,8 @@ What the deployed programs do NOT have (each needs a program change): a delay or
 | Mainnet (round 8) | Address |
 |---|---|
 | percolator (core DEX) | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` — sha256 `723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650` |
-| oracle_adapter | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` — sha256 `7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf` |
-| reward_module | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd` |
+| oracle_adapter | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` — sha256 `61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18` (6addc73, in place 2026-12-10 ~00:40 UTC) |
+| reward_module | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89` (6addc73, in place 2026-12-10 ~00:45 UTC) |
 | insurance_module (upgraded in place) | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` — sha256 `0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3` |
 | oracle_amm_matcher | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` — sha256 `f162e6926b2292fb54dfb71eb0fefe31c7d2f413ff7f4d74b4ab65ad7ab3156f` |
 | percolator_vault (new in round 8) | `Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe` — sha256 `2aa0f108032003e0f72e390d2b701c7db80e59bc3af6765d20d1fe2c966ebdcb` |
