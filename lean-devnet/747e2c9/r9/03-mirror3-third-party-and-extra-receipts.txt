@@ -1,0 +1,8 @@
+[setup] insurance_module 9i31yBH3WpyVE3qizoiEtZovnhmNnePWARNSxtDHny35 runs the 2bb0aa2 build (19120 B, sha256 0eb4e2422a8e90fa…); slot 531399983
+  A FpdaEGuoAB2mri3A9Ka2aMNweux5qk8DdxK6Utpu5Cr6 (104 B, owner funder): $3.000000 -> 3000000 shares (2WB9LmLdC5xrgYTZgqboTsYWvGeSawiG69uqUfV9YhqSnTWWZ5fSpvbsKPAhSjckwzwiwoJcKjpnAZqaiQoUaSHC); request 4uNdFDGbtAzopCYYZ5vjpyy27NasaV8RCwVPDN8UVXzzGCRjhBFVRcVXcdCGJV8brZTw3dmU8kdKC6Q6hs2XKdYd: pending 3000000 unlock 531400253
+  B ggPAcGVXzubr9agK3vWbdyoLmcuuhcxyVURNTmjA9rR (104 B, owner funder): $3.000000 -> 3000000 shares (3EFLY8txxAwT5utDS4wxvTQ7F87A7uaPs7JzmFhsLMrPJPBEXfrejKQdYRvaD6EierBnS7K4QqpGrg3TucWo3kJE); request -: pending 0 unlock 0
+  E DCo1YCfsz9w64pBKN7tEdSrtkzmHpT5RE3nhLiuNQffu (104 B, owner funder): $2.000000 -> 2000000 shares (gjJsuouxFsB65SHt6FeyrucZrW9UqcY5vhzFVMEMjQdHP3HBQdfWN2cdZZZbXMsYK8iLQs25Dwt8nHubjzzFh3D); request 4YyEb7o1BojCr3ApByDYXEfx4SXMZGmD7sfzHL9FJ5wb8upggjrK4eazgQfxiwX3p3RNH78YR4nLhNpgBmTUR2U: pending 2000000 unlock 531400270
+  T 37CUkM2u7HvWxaFEvQ2uNCHkMM3dU7GF9YwSdHhbBwuh (104 B, owner THIRD PARTY): $2.000000 -> 2000000 shares (3SCQqbCtPppTHfqfqKABo9W7wsFEqCJrsC338zvKZGMztC3hV5YhDkurGPyiioodVkm2d9KXvH4G4j1VicAPoKmY); request 2jt1MEvsbTwcw9rTUuHs8ReFJCiYiPdcSXPxc7yj44DUkcGMNCdi4n6vqTUqeoCivdat3KXG1yXvUCpsCGZDjvgk: pending 2000000 unlock 531400280
+  waiting for slot 531400280 (the delay is 250 slots) …
+  E: Withdraw 2000000 shares under the matured request: 2YH19ZyB7hTBt3ta6tAoKT5z6RkG4saP2b4dW6Y2genjUtsyYK4sPnMQMK6nvqE3DgJW1jdb4pQzMZsZm8Y3iBE3 -> shares 0 (EMPTY, not closed)
+conservation: @slot 531400291 V=$2598.000000 SPL=$2598.000000 C=$1588.972423 I=$508.000000 R=$0.000001 Rew=$1.027576 B=$500.000000

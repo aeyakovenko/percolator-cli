@@ -1,0 +1,30 @@
+userCross Cz6d2kDaNB24wamD3WZ4ZiMAhxe83Nufg6rRqaqDi7VE: capital $123.163256 + locked MM $163.048944 = $286.212200; totalIm $326.097887; notional at the mark $6521.957726 -> equity 4.39 % of notional (IM 5 %, MM 2.5 %); posPnl 0.000000 / 0.000000
+  LONG 66407 of market id 9: mark $48909.071915, oracle age 47 slots, leg refreshed 20 slots ago, ctx maxFillQty 10435
+      close       104 (~$5.086544): ix#5 107 insufficientMargin
+      close      1043 (~$51.012163): ix#5 107 insufficientMargin
+      close      2608 (~$127.554860): ix#5 107 insufficientMargin
+      close      5217 (~$255.158629): ix#5 107 insufficientMargin
+      close     10435 (~$510.366166): ix#5 107 insufficientMargin
+      close     66407 (~$3247.904739, above maxFillQty: the matcher fills maxFillQty): ix#5 107 insufficientMargin
+  SHORT 2212846 of market id 10: mark $1479.566579, oracle age 37 slots, leg refreshed 23 slots ago, ctx maxFillQty 347732
+      close      3477 (~$5.144453): ix#5 107 insufficientMargin
+      close     34773 (~$51.448969): ix#5 107 insufficientMargin
+      close     86933 (~$128.623162): ix#5 107 insufficientMargin
+      close    173866 (~$257.246323): ix#5 107 insufficientMargin
+      close    347732 (~$514.492646): ix#5 107 insufficientMargin
+      close   2212846 (~$3274.052987, above maxFillQty: the matcher fills maxFillQty): ix#5 107 insufficientMargin
+canary 4yexYLSLnUTDjsUJKYNFihM4h5QiboZQyGQ5mnJw3zoj: capital $0.810002 + locked MM $4.802167 = $5.612169; totalIm $9.604334; notional at the mark $190.129303 -> equity 2.95 % of notional (IM 5 %, MM 2.5 %); posPnl 0.000000 / 0.000000
+  LONG 1941 of market id 9: mark $48909.071915, oracle age 47 slots, leg refreshed 23027 slots ago, ctx maxFillQty 10435
+      close       104 (~$5.086544): ix#5 107 insufficientMargin
+      close      1043 (~$51.012163): OK (12884 CU)
+      close      2608 (~$127.554860): ix#5 103 invalidParams
+      close      5217 (~$255.158629): ix#5 103 invalidParams
+      close     10435 (~$510.366166): ix#5 103 invalidParams
+      close      1941 (~$94.932509): OK (12001 CU)
+  SHORT 64341 of market id 10: mark $1479.566579, oracle age 37 slots, leg refreshed 58444 slots ago, ctx maxFillQty 347732
+      close      3477 (~$5.144453): ix#5 107 insufficientMargin
+      close     34773 (~$51.448969): OK (12362 CU)
+      close     86933 (~$128.623162): ix#5 103 invalidParams
+      close    173866 (~$257.246323): ix#5 103 invalidParams
+      close    347732 (~$514.492646): ix#5 103 invalidParams
+      close     64341 (~$95.196794): OK (11677 CU)

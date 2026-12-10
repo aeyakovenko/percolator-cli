@@ -1,0 +1,15 @@
+[1] no lean-mainnet-v6.json (today):
+  scripts/lean-live-manifest.sh            -> lean-mainnet-v5.json
+  lean-r5-keepers-start.sh --print         -> lean-mainnet-v5.json (PYTH_SEED_TAG=r8)
+  lean-r5-liquidator-start.sh --print      -> lean-mainnet-v5.json
+  _lean-lib.ts liveManifestPath(<tree>)    -> lean-mainnet-v5.json
+[2] lean-mainnet-v6.json exists but is NOT verified (no round9CompleteAt: step 4 has written it, step 5 has not passed):
+  scripts/lean-live-manifest.sh            -> lean-mainnet-v5.json
+  lean-r5-keepers-start.sh --print         -> lean-mainnet-v5.json (PYTH_SEED_TAG=r8)
+  lean-r5-liquidator-start.sh --print      -> lean-mainnet-v5.json
+  _lean-lib.ts liveManifestPath(<tree>)    -> lean-mainnet-v5.json
+[3] lean-mainnet-v6.json with round9CompleteAt (step 5 passed):
+  scripts/lean-live-manifest.sh            -> lean-mainnet-v6.json
+  lean-r5-keepers-start.sh --print         -> lean-mainnet-v6.json (PYTH_SEED_TAG=r9)
+  lean-r5-liquidator-start.sh --print      -> lean-mainnet-v6.json
+  _lean-lib.ts liveManifestPath(<tree>)    -> lean-mainnet-v6.json

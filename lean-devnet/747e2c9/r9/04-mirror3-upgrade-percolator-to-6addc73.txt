@@ -1,0 +1,13 @@
+== percolator 9RCRNsQLGbvAdxxHD7C2PYG3uQvzv2t1rfTLb89gWvnB -> 6addc73 (90472 B, sha256 7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00)
+code space now: 86944 B
+extend by 10240 B (needed 3528)
+Extended Program Id 9RCRNsQLGbvAdxxHD7C2PYG3uQvzv2t1rfTLb89gWvnB by 10240 bytes
+Buffer: GuP3ECUiSmzqN1c6JYKJsGNJeSyiTVBJ6TwvstvpDRuD
+buffer GuP3ECUiSmzqN1c6JYKJsGNJeSyiTVBJ6TwvstvpDRuD: first 90472 B sha256 7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00 (local ELF 7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00)
+Program Id: 9RCRNsQLGbvAdxxHD7C2PYG3uQvzv2t1rfTLb89gWvnB
+Signature: 3Rk3S55S9vh73tUUmTqDc58oGP3NSGzqJch7xQyeBKQmf4C24EPuppZxZ1N9V94khmB8RyxNZVA2TPrLaSNArE5r
+on chain now: first 90472 B sha256 7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531400789
+Data Length: 90472 (0x16168) bytes
+exit=0

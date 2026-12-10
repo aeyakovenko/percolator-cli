@@ -1,0 +1,13 @@
+== oracle_adapter 7YPNppGUL21Yvh9GHcShN3VMh1UTQJWvQtNrFw5Ff7Uh -> 6addc73 (23848 B, sha256 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18)
+code space now: 22240 B
+extend by 10240 B (needed 1608)
+Extended Program Id 7YPNppGUL21Yvh9GHcShN3VMh1UTQJWvQtNrFw5Ff7Uh by 10240 bytes
+Buffer: AeBWcQnBqnygHuaQii8gUAcnnG8X6p8UrLyRP7NekFro
+buffer AeBWcQnBqnygHuaQii8gUAcnnG8X6p8UrLyRP7NekFro: first 23848 B sha256 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18 (local ELF 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18)
+Program Id: 7YPNppGUL21Yvh9GHcShN3VMh1UTQJWvQtNrFw5Ff7Uh
+Signature: 4tRrxfXjSLg31MCDAZ9drg2gizAKrotzd39hYMiYFEyUvk4tq3fBubMzCnSegw7BoePiDAYzHTzNjGFCZagnBu48
+on chain now: first 23848 B sha256 61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531400825
+Data Length: 23848 (0x5d28) bytes
+exit=0

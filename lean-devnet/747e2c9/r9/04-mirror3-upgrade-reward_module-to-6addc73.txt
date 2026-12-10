@@ -1,0 +1,13 @@
+== reward_module G9x7VTKcKSn82CWgBLaaTkDvvofBhq7eeVfCyXPyCKCe -> 6addc73 (27112 B, sha256 c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89)
+code space now: 25320 B
+extend by 10240 B (needed 1792)
+Extended Program Id G9x7VTKcKSn82CWgBLaaTkDvvofBhq7eeVfCyXPyCKCe by 10240 bytes
+Buffer: FKMuS2EzCeQwo4PZqDNCpP9bdxAef7LwPmNPyrd2upRK
+buffer FKMuS2EzCeQwo4PZqDNCpP9bdxAef7LwPmNPyrd2upRK: first 27112 B sha256 c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89 (local ELF c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89)
+Program Id: G9x7VTKcKSn82CWgBLaaTkDvvofBhq7eeVfCyXPyCKCe
+Signature: 3gUxSysWeww1PN75hzhCrhsJPMZcjrYghtW7iCfqYZRZj7svmAiNCZPKPkzBpqUptcfua4VbygQ4kysN4FSfiKTt
+on chain now: first 27112 B sha256 c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531400859
+Data Length: 27112 (0x69e8) bytes
+exit=0

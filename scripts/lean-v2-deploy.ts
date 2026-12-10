@@ -577,12 +577,23 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   const pflRent = await rent(PORTFOLIO_SIZE);
   async function portfolio(name: string, owner: Keypair, amount: bigint, record: (k: string) => void, existing?: string): Promise<PublicKey> {
     if (existing) return new PublicKey(existing);
+    // RESUME: the address is written to the manifest (`pending`) BEFORE the transaction that creates and funds the
+    // portfolio. A run that died between that transaction and its record finds the pending address on chain = it
+    // landed: record it, never fund a second one (the account key is only needed once, to create the account). A
+    // pending address that is NOT on chain = the transaction never landed: a new key.
+    const pend: string | undefined = EXEC ? mani.pending?.[`pfl.${name}`] : undefined;
+    if (pend && (await acct(conn, new PublicKey(pend)))) {
+      say(`    portfolio ${name} ${pend}: created and funded by an earlier, interrupted run (found on chain): recorded, not funded again`);
+      record(pend); delete mani.pending[`pfl.${name}`]; save();
+      return new PublicKey(pend);
+    }
     const kp = Keypair.generate();
     need.solRent += pflRent; need.usdc += amount;
     if (!EXEC) { say(`  PLAN portfolio ${name}: ${PORTFOLIO_SIZE} B (rent ${sol(pflRent)} SOL), owner ${owner.publicKey.toBase58()}, DepositCollateral $${U(amount)}`); return kp.publicKey; }
+    (mani.pending ??= {})[`pfl.${name}`] = kp.publicKey.toBase58(); save();
     await send(`pfl.${name}`, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: kp.publicKey, lamports: pflRent, space: PORTFOLIO_SIZE, programId: P }),
       initPortfolio(P, { dex: DEX, portfolio: kp.publicKey, owner: owner.publicKey }), depositCollateral(P, V, { portfolio: kp.publicKey, depositor: O, sourceToken: fTok, amount })], [kp, owner]);
-    record(kp.publicKey.toBase58()); save();
+    record(kp.publicKey.toBase58()); delete mani.pending[`pfl.${name}`]; save();
     return kp.publicKey;
   }
 
@@ -814,7 +825,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   }
   const ctx = parseOracleAmmCtx((await acct(conn, new PublicKey(mani.ammVault.ctx)))!);
   ck.ok(ctx.percolatorProgram.equals(P) && ctx.dex.equals(DEX) && ctx.slots.length === 2 && ctx.slots.every((x) => x.feedType === 1 && x.tradeFeeBps === 2n)
-    && (await acct(conn, lp).then((b) => parsePortfolio(b!).matcherCtx.toBase58())) === mani.ammVault.ctx, `OracleAmm ctx ${mani.ammVault.ctx}: 1,712 B, ownerless, Pyth-fed, pinned to the program and the Dex, the vault's portfolio bound`);
+    && (await acct(conn, lp).then((b) => parsePortfolio(b!).matcherCtx.toBase58())) === mani.ammVault.ctx, `OracleAmm ctx ${mani.ammVault.ctx}: ${ORACLE_AMM_CTX_SIZE} B, ownerless, Pyth-fed, pinned to the program and the Dex, the vault's portfolio bound`);
   ck.ok(ctx.lpPfl?.equals(lp) === true, `OracleAmm ctx: LP portfolio pinned at @80 = ${ctx.lpPfl?.toBase58() ?? "ZERO"} == our LP ${lp.toBase58()} (the matcher quotes for this portfolio only)`);
   for (const s of SYMS) {
     const e = mani.markets[s], m = parseMarket((await acct(conn, new PublicKey(e.market)))!), a = parseAdapterConfig((await acct(conn, new PublicKey(e.adapterCfg)))!);

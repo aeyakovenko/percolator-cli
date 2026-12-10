@@ -1,0 +1,33 @@
+CANARY DEVNET on devnet: manifest ../../../percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/747e2c9/manifest-r8-mirror3.json, portfolio 7JPbvrMkrtdMm8eUPrnSY9n2tkEk2r9hifdTTXkugkWc, state ../../../percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/747e2c9/manifest-r8-mirror3.canary-state.json
+
+[0 preflight]
+  OK   manifest round 8, layout cross-amm; OracleAmm ctx HZazo8GcJVapgAJt89xE2RxgDP1R1kqpRrZJxh9hvz7W live and pinned to the LP EXiLzD9VoHhS1i8e86rXe5ePT7ny8iXP8EZrBET3AhEn ($1376.701798)
+  OK   BTC EyQUxjZqdnVhBkjg9r1PeFmnrauknuqrDK5cT16BStY3 (id 1): Active, mark $48886.487648, oracle age 127 slots, IM 500 / MM 250 / liqFee 50 bps, buffer $250.000000; the LP's inventory 24294 of maxInvQty 26723 (utilisation allows 28161): room for 2429 units = $118.745279; maxFillQty 3817
+  OK   ETH 3NvUK4rENS7gLS2fVMwQpqEB2ce7UMTV3XbT3wpj9fTh (id 2): Active, mark $1482.689405, oracle age 111 slots, IM 500 / MM 250 / liqFee 50 bps, buffer $250.000000; the LP's inventory 801157 of maxInvQty 881272 (utilisation allows 928516): room for 80115 units = $118.785662; maxFillQty 125896
+  OK   the funder's token account holds $23220.000000: CANARY_USD $10.000000 leaves $23210.000000 (at least $0.000000 must stay)
+  OK   plan: $10.000000 of collateral, opening cost ~12 bps of the notional, equity 1 % above the initial margin -> notional ~$193.423597 ($96.711798 per leg, inside the AMM's room) = ~19.80x of the equity that is left (IM limit 20.00x)
+  at that leverage it is LIQUIDATABLE after ~2.55 % against both legs at once (BTC down AND ETH up; about twice that on one leg alone) and BANKRUPT after ~5.05 %. The exact figures are printed from the chain once it is open
+  liquidator takeover portfolio B4ZETwsHBmZ8kZD7ffGhWQ2J7BF7oM3ozajQ2dEvdd14: free $80.000000 -> one Liquidate (mode 1) can take over $1600.000000 of notional: a whole canary leg
+  OK   the canary is NOT among the manifest's prize / LP portfolios (the liquidator's OWN_PORTFOLIOS default): it is liquidated like anybody's, without own-winner refreshes
+  OK   ONE simulated transaction [create the portfolio (976 B, rent 0.00284 SOL), InitPortfolio owner = the funder, DepositCollateral $10.000000, OracleAmm fill buy 989 BTC]: OK (14507 CU)
+  OK   conservation after the preflight (nothing sent): V == SPL == C + I + R + F + B @slot 531399955 V=$2580.000000 SPL=$2580.000000 C=$1579.049789 I=$500.000000 R=$0.000001 Rew=$0.950210 B=$500.000000
+
+[1 the canary portfolio]
+    tx portfolio: 3yCvBeE9YrC422haQF7Bp6bDuWqtedtbtmoPBrJ5LhdYXPRACj6xurzUGJTXbCHLBnmL3FPNvhV4YpXSEGZswM2k
+  OK   canary 7JPbvrMkrtdMm8eUPrnSY9n2tkEk2r9hifdTTXkugkWc: owner = the funder, capital $10.000000 + locked $0.000000; account key in /home/ubuntu/.config/solana/lean-747e2c9-r8mirror-devnet/r8-canary-portfolio.json (0600)
+  OK   conservation after creating the canary: V == SPL == C + I + R + F + B @slot 531399963 V=$2590.000000 SPL=$2590.000000 C=$1589.049789 I=$500.000000 R=$0.000001 Rew=$0.950210 B=$500.000000
+
+[2 open long BTC + short ETH against the OracleAmm, up to the initial-margin limit]
+    tx BTC.fill.0: 29QErYib5buLUsEFuW4QMJVvGc89CMcBCFrKzrM1LC88BQzR9f91For7o9bCMtSRfwaKrxM3Fx754KYDXUZEXhF3
+    tx ETH.fill.0: V1fBrCGdbsTLuLfj6vKDvjCTVV57xCVm1zVSBaUJyoYHoni2AJ7FtHQBRcPWhE87o4wwGPqV9DUUEwvjV7C6Y7V
+  canary 7JPbvrMkrtdMm8eUPrnSY9n2tkEk2r9hifdTTXkugkWc: LONG 1978 BTC ($96.697473 at $48886.487648) + SHORT 65227 ETH ($96.711382 at $1482.689405); equity $9.766733 (capital $4.931511 + locked $4.835222), notional $193.408855 = 19.80x; initial margin $9.670442, maintenance $4.835221. LIQUIDATABLE after BTC -5.24% alone | ETH +4.98% alone | both at once (BTC down AND ETH up) 2.55% each; BANKRUPT after BTC -10.11% | ETH +10.10% | both 5.05%. A move of both markets in the same direction nets out
+  OK   the canary is open at 19.80x (IM limit 20.00x); 2 fill(s)
+  OK   conservation after opening the canary: V == SPL == C + I + R + F + B @slot 531399979 V=$2590.000000 SPL=$2590.000000 C=$1588.972423 I=$500.000000 R=$0.000001 Rew=$1.027576 B=$500.000000
+
+[3 manifest]
+  OK   ../../../percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/747e2c9/manifest-r8-mirror3.json: `canary` recorded (top level, not under prizes)
+
+  NEXT: restart the monitor (it shows `canary=…` as a separate position); nothing to do for the liquidator. Watch: npx tsx scripts/lean-canary.ts --status. To take it home instead: --close
+
+CANARY DEVNET: 13 ok, 0 failed (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/747e2c9/manifest-r8-mirror3.canary-state.json)
+exit=0

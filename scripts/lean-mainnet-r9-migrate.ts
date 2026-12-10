@@ -31,8 +31,10 @@
  *                  the upgrade would freeze = STOP with nothing sent.
  *    1 queue+close FIRST RequestWithdraw of all shares on EVERY 104 B insurance receipt of the funder (the pools' withdraw
  *                  delay then runs while we unwind; the receipts stay exposed and the insurance keeps backing the
- *                  positions meanwhile), then the canary and the cross are closed reduce-only against the vault's ctx
- *                  (maxFillQty slices, own Pyth cranks: the old keepers are stopped), pending gains realised with
+ *                  positions meanwhile), then — a taker whose equity is below its initial margin is topped up with our
+ *                  own collateral first, else every reducing AMM fill fails 107 (see topUp) — the canary and the cross are
+ *                  closed reduce-only against the vault's ctx
+ *                  (maxFillQty slices, own Pyth cranks whenever the mark is older than 25 slots), pending gains realised with
  *                  RefreshLeg (takers first, then the LP): the LP ends flat with zero posPnl. REFUSED while a third
  *                  party or the liquidator's takeover portfolio holds a leg.
  *    2 withdraw    ONE WithdrawVault of all our vault shares (the 88 B receipt closes itself), the cross / canary
@@ -66,7 +68,8 @@
  *                  refused, after delay + lockup WithdrawVault; keepers and liquidator seen on the new manifest;
  *                  funding moving. --finish-smoke for the queued parts.
  *  NOT done here: no keeper, liquidator or monitor is stopped or started (the commands are printed). The OLD keepers and
- *  liquidator must be stopped BEFORE step 1 (this checkout's client no longer reads the round-8 layouts).
+ *  liquidator (round-8 client) keep running through steps 1-2 and must be stopped BEFORE step 3 (after the upgrades they
+ *  cannot read the new accounts; this checkout cannot read the old ones). The DRY prints the numbered operator steps.
  *
  *  Third-party rule. STOP (nothing sent) on: a 104 B insurance receipt or an 88 B vault receipt of another owner, shares
  *  of another owner in a 264 B vault, a 1,712 B ctx whose LP holds inventory or cannot be read, a leg on any portfolio
@@ -78,9 +81,10 @@
  *  Env: R9_MANIFEST, R9_NEW_MANIFEST, R9_KEY_DIR, R9_STATE, R9_IM_BPS (500), R9_MM_BPS (250), R9_LEVERAGE (max),
  *  R9_INS_DELAY_SLOTS (2800), R9_BUF_DELAY_SLOTS (2800), R9_VAULT_LOCKUP_SLOTS (2800), R9_VAULT_DELAY_SLOTS (2800),
  *  R9_AMM_COOLDOWN_SLOTS (2800), R9_SMOKE_USD (15), R9_CANARY_USD (10), R9_SMOKE_WAIT_S (420), R9_QUEUE_WAIT_S (1500),
- *  R9_LIQ_HEALTH, R9_ACCEPT_EMPTY_THIRD_RECEIPTS,  TARGET_USD, FUND_CAP_8H_BPS, FUND_BPS_PER_STEP, V2_BUILD_DIR,
+ *  R9_LIQ_HEALTH, R9_ACCEPT_EMPTY_THIRD_RECEIPTS, R9_TOPUP_CUSHION_BPS (300),  TARGET_USD, FUND_CAP_8H_BPS, FUND_BPS_PER_STEP, V2_BUILD_DIR,
  *  SOLANA_CLI, SOLANA_RPC_URL; --devnet only: V2_TEST_ABORT_AFTER (the runbook's resume hook), R9_MIN_CANARY_LEV
- *  (18: the canary's leverage floor, for a mirror whose ctx has no room for a full-leverage canary). No secret is printed. */
+ *  (18: the canary's leverage floor, for a mirror whose ctx has no room for a full-leverage canary), R9_TEST_WALLET_FREE_USD
+ *  (pretend the wallet holds only this much when a top-up is sized: forces the buffer-first path). No secret is printed. */
 import { Keypair, PublicKey, SystemProgram, SYSVAR_CLOCK_PUBKEY, SYSVAR_RENT_PUBKEY, TransactionInstruction, type AccountMeta } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { spawnSync } from "child_process";
@@ -98,7 +102,7 @@ import {
   parseMarket, parsePortfolio, parseOracleAmmCtx, parseAdapterConfig, oracleAmmTradeFresh, marketState, portfolioState, unsettledPnl, notionalAtMark, oracleFundingNetE6, adverseMoves, fmtX, fmtPct, fmtMove,
   type ClusterName, type VaultAccounts, type Portfolio, type Market, type MktState, type LeanProgram, type InsPoolKind,
 } from "../src/lean/index.js";
-import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, keypairFile, Checks, conservation, programCodeHash, parseUsd, sleep, errName, pythCranker, simulate as simulateOnce } from "./_lean-lib.js";
+import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, keypairFile, Checks, conservation, programCodeHash, parseUsd, sleep, errName, customCode, pythCranker, simulate as simulateOnce } from "./_lean-lib.js";
 const simulate: typeof simulateOnce = async (...a) => { let r = await simulateOnce(...a); for (let i = 0; i < 4 && /BlockhashNotFound/.test(r.name); i++) { await sleep(800); r = await simulateOnce(...a); } return r; };
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -132,6 +136,9 @@ const INS_DELAY = BigInt(process.env.R9_INS_DELAY_SLOTS ?? "2800"), BUF_DELAY = 
 const VAULT_LOCKUP = BigInt(process.env.R9_VAULT_LOCKUP_SLOTS ?? "2800"), VAULT_DELAY = BigInt(process.env.R9_VAULT_DELAY_SLOTS ?? "2800"), AMM_COOLDOWN = BigInt(process.env.R9_AMM_COOLDOWN_SLOTS ?? "2800");
 const SMOKE_USD = parseUsd(process.env.R9_SMOKE_USD ?? "15"), CANARY_USD = parseUsd(process.env.R9_CANARY_USD ?? "10"), RESERVE = SMOKE_USD + CANARY_USD;
 const SMOKE_WAIT_S = Number(process.env.R9_SMOKE_WAIT_S ?? "420"), QUEUE_WAIT_S = Number(process.env.R9_QUEUE_WAIT_S ?? "1500");
+/** step 1 tops a taker's collateral up to its initial margin + this cushion before it is closed (see topUp) */
+const TOPUP_CUSHION_BPS = BigInt(process.env.R9_TOPUP_CUSHION_BPS ?? "300");
+if (process.env.R9_TEST_WALLET_FREE_USD && !DEVNET) throw new Error("R9_TEST_WALLET_FREE_USD is a --devnet rehearsal knob");
 const ACCEPT_EMPTY_THIRD = process.env.R9_ACCEPT_EMPTY_THIRD_RECEIPTS === "yes";
 if ((process.env.V2_TEST_ABORT_AFTER || process.env.R9_MIN_CANARY_LEV) && !DEVNET) throw new Error("V2_TEST_ABORT_AFTER and R9_MIN_CANARY_LEV are --devnet rehearsal knobs");
 /** the standing rule's floor on the cross position, as opened (bps of its equity) */
@@ -173,9 +180,10 @@ const OLD = {
  *  round-8 build. NEVER for insurance_module / percolator_vault / oracle_amm_matcher: their intermediate builds have
  *  other account layouts, so anything but the round-8 ELF or the pin is a STOP. */
 const PRIOR: Partial<Record<LeanProgram, { rev: string; len: number; sha256: string }[]>> = {
-  percolator: [{ rev: "27bc839", len: 87_552, sha256: "1bf384fd0f1d045b9d1d6664c795b4bc481a8061eace8e49f8f83cd0f64566e7" }],
-  oracle_adapter: [{ rev: "efb6525", len: 23_848, sha256: "61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18" }],
-  reward_module: [{ rev: "96d7760", len: 26_096, sha256: "a97a8d6716261026131b7a86ccd99ec4a970b7ab8bbb148f0f9612f544cce9a6" }, { rev: "efb6525", len: 27_112, sha256: "c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89" }],
+  // 6addc73 = what the operator put on MAINNET for these three on 2026-12-10 (lean-mainnet-v5.json records it)
+  percolator: [{ rev: "6addc73", len: 90_472, sha256: "7f1b1f4f6802c1ba6d056935a8c213ff12205bc3798cffe70da1195d3a114f00" }, { rev: "27bc839", len: 87_552, sha256: "1bf384fd0f1d045b9d1d6664c795b4bc481a8061eace8e49f8f83cd0f64566e7" }],
+  oracle_adapter: [{ rev: "6addc73 (= efb6525)", len: 23_848, sha256: "61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18" }],
+  reward_module: [{ rev: "6addc73 (= efb6525)", len: 27_112, sha256: "c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89" }, { rev: "96d7760", len: 26_096, sha256: "a97a8d6716261026131b7a86ccd99ec4a970b7ab8bbb148f0f9612f544cce9a6" }],
 };
 /** the not-yet-pinned build each program was last seen running (set by codeState) */
 const CUR = new Map<LeanProgram, { rev: string; len: number; sha256: string }>();
@@ -411,6 +419,34 @@ async function freshen(mani: any, s: string, force = false, maxAge = 150n) {
   const c = crankerOf(mani, s, "r9m"); if (!c) { say(`    ${s}: oracle age ${age} slots and no Pyth entry in the manifest — not cranking`); return; }
   await assertCluster(conn, CLUSTER);
   const r = await c.crank(); say(`    ${s}: own Pyth crank (oracle age was ${age} slots): mark $${U(r.market.markPrice)}`);
+}
+/** WHY A TOP-UP. A reduce-only fill (TradeWithMatcher mode 1) at a price that is not exactly the mark makes the side
+ *  that PAYS the spread pass the full initial-margin test afterwards (core tradeCore: requirePortfolioIm, capital +
+ *  locked margin >= totalIm, error 107). A taker closing into the AMM always pays the spread — so a position whose
+ *  equity has sunk below its initial margin (still above maintenance: nobody can liquidate it) can NOT be reduced
+ *  through the AMM in maxFillQty slices at all (mainnet 2026-12-10: the cross at 4.39 % of notional, every slice 107:
+ *  lean-devnet/747e2c9/proof/mainnet-close-slices-sim.txt). The cure is our own collateral: deposit the gap to the
+ *  initial margin (+ R9_TOPUP_CUSHION_BPS, 300 = 3 % of it) before closing; it comes back with the rest in step 2. When
+ *  the wallet does not hold that much, the missing part is taken from a round-8 buffer first (core op 25, the funder is
+ *  bufferAuth, no delay) in the same transaction — step 2 withdraws the rest of that buffer anyway. */
+async function topUp(w: World, r: PRow, extraBps = 0n): Promise<{ need: bigint; fromBuffer: bigint; ixs: TransactionInstruction[]; text: string } | null> {
+  const legs = openLegs(r.p); if (!legs.length) return null;
+  const mOf = (l: { market: PublicKey }) => w.markets.get(l.market.toBase58())!.m;
+  const N = legs.reduce((a, l) => a + notionalAtMark(l.rawBasis, mOf(l).markPrice), 0n), imBps = legs.reduce((a, l) => (mOf(l).imBps > a ? mOf(l).imBps : a), 0n);
+  let im = (N * imBps) / 10_000n; if (r.p.totalIm > im) im = r.p.totalIm;
+  const eq = r.p.capital + r.p.totalLockedMm + (r.pend < 0n ? r.pend : 0n), want = (im * (10_000n + TOPUP_CUSHION_BPS + extraBps)) / 10_000n;
+  if (eq >= want) return null;
+  const need = ((want - eq) / 10_000n + 1n) * 10_000n;
+  const wallet = DEVNET && process.env.R9_TEST_WALLET_FREE_USD !== undefined ? parseUsd(process.env.R9_TEST_WALLET_FREE_USD) : await tokenBal(fTok);
+  const ixs: TransactionInstruction[] = []; let fromBuffer = 0n, bufSym = "";
+  if (wallet < need) {
+    fromBuffer = need - wallet;
+    const best = OLD_SYMS.map((s) => ({ s, b: w.markets.get(old.markets[s].market)!.m })).filter((x) => x.b.bufferAuth?.equals(O)).sort((a, b) => ((b.b.buffer ?? 0n) > (a.b.buffer ?? 0n) ? 1 : -1))[0];
+    if (!best || (best.b.buffer ?? 0n) < fromBuffer) throw new Error(`${r.name} needs a top-up of $${U(need)} to be closable, the wallet holds $${U(wallet)} and no round-8 buffer of ours holds the missing $${U(fromBuffer)}: fund the wallet — STOP`);
+    bufSym = best.s; ixs.push(withdrawBuffer(P, VA, { market: oldKey(best.s), bufferAuth: O, destToken: fTok, amount: fromBuffer }));
+  }
+  ixs.push(depositCollateral(P, VA, { portfolio: r.key, depositor: O, sourceToken: fTok, amount: need }));
+  return { need, fromBuffer, ixs, text: `${r.name} ${short(r.key)}: equity $${U(eq)} = ${(Number((eq * 1_000_000n) / (N || 1n)) / 10_000).toFixed(2)} % of its $${U(N)} notional is BELOW the initial margin $${U(im)} (+ ${TOPUP_CUSHION_BPS + extraBps} bps cushion = $${U(want)}): a reduce-only AMM fill would fail 107 -> top-up DepositCollateral $${U(need)}${fromBuffer > 0n ? ` ($${U(fromBuffer)} of it taken from the old ${bufSym} buffer first, core op 25; the wallet holds $${U(wallet)})` : ` from the wallet ($${U(wallet)})`}; it comes back with the collateral in step 2` };
 }
 /** our open legs on the old markets, taker by taker */
 function oldLegs(w: World) {
@@ -652,7 +688,7 @@ async function smoke(bed: SmokeBed): Promise<void> {
 }
 
 (async () => {
-  say(`R9-MIGRATE ${MODE.toUpperCase()}${FINISH ? " (--finish-smoke)" : ""} on ${CLUSTER}: ${path.relative(REPO, MANI_PATH)} (round ${old.round}) -> ${path.relative(REPO, NEW_MANI_PATH)}, state ${EXEC ? path.relative(REPO, STATE_PATH) : "(none: DRY)"}; ${UPGRADES.join(", ")} ${OLD.rev} -> ${LEAN_REV} in place; new pools: insurance delay ${INS_DELAY} / buffer delay ${BUF_DELAY} slots; new vault: lockup ${VAULT_LOCKUP} + delay ${VAULT_DELAY}; ctx cooldown ${AMM_COOLDOWN}`);
+  say(`R9-MIGRATE ${MODE.toUpperCase()}${FINISH ? " (--finish-smoke)" : ""} on ${CLUSTER}: ${path.relative(REPO, MANI_PATH)} (round ${old.round}) -> ${path.relative(REPO, NEW_MANI_PATH)}, state ${EXEC ? path.relative(REPO, STATE_PATH) : "(none: DRY)"}; ${UPGRADES.join(", ")} -> the ${LEAN_REV} pins in place (from the round-8 ${OLD.rev} builds or a later in-place build: step 0 names each); new pools: insurance delay ${INS_DELAY} / buffer delay ${BUF_DELAY} slots; new vault: lockup ${VAULT_LOCKUP} + delay ${VAULT_DELAY}; ctx cooldown ${AMM_COOLDOWN}`);
   await assertCluster(conn, CLUSTER);
   if (FINISH) {
     const nm = adoptNew(); if (!nm) throw new Error(`${NEW_MANI_PATH} does not exist`);
@@ -665,9 +701,9 @@ async function smoke(bed: SmokeBed): Promise<void> {
 
   // ------------------------------------------------------------------ 0 preflight
   say("\n[0 preflight]");
-  say(`  OPERATOR, BEFORE step 1: stop the round-8 keepers and the round-8 liquidator (kill their pids: locks in $TMPDIR/lean-quote-keeper-<market>.lock and the liquidator's lock file) — this checkout's client no longer reads the round-8 layouts, and this script cranks Pyth itself while it closes. They are started again on the NEW manifest after step 5.`);
+  say(`  OPERATOR: the round-8 keepers and liquidator (round-8 client) keep running through steps 1-2 — they keep the oracle fresh and protect the open cross; this script also cranks Pyth itself when a mark is older than 25 slots. Stop them AFTER step 2 and BEFORE step 3 (pause files first: cron restarts them). The numbered steps are printed at the end of the DRY.`);
   const codes = {} as Record<LeanProgram, "old" | "new" | "unknown">;
-  const solNeed = { buffers: 0, extend: 0 };
+  const solNeed = { buffers: 0, extend: 0, maxBuf: 0 }, codeSpace = new Map<LeanProgram, number>();
   for (const p of LEAN_PROGRAMS) {
     const id = PROG_ID[p], kf = `${KEY_DIR}/${p}-keypair.json`, upg = UPGRADES.includes(p), state = (codes[p] = await codeState(p)), want = state === "old" ? CUR.get(p)! : LEAN_CODE[p];
     const h = await programCodeHash(conn, id, want.len); if (!h) throw new Error(`${p} ${id.toBase58()} is not an upgradeable program`);
@@ -676,9 +712,10 @@ async function smoke(bed: SmokeBed): Promise<void> {
       `${p} ${id.toBase58()}: deployed code ${state === "new" ? `== the pinned ${LEAN_REV} ELF${upg ? " (ALREADY UPGRADED)" : " (unchanged since round 8)"}` : state === "old" ? (CUR.get(p)!.rev === OLD.rev ? `== the ${OLD.rev} ELF of round 8 (${want.len} B, == the manifest's pin; to be upgraded in step 3)` : `== the ${CUR.get(p)!.rev} build (${want.len} B: upgraded in place since round 8, a layout-neutral program; to be upgraded to the pin in step 3)`) : `UNKNOWN (${h.sha256.slice(0, 16)}…)`}, upgrade authority ${h.authority === O.toBase58() ? "= the funder (kept, disclosed: our recovery lever)" : `${h.authority ?? "NONE"} != funder`}; code space ${h.codeLen} B; key file ${fs.existsSync(kf) ? "present" : `${kf} MISSING`}`);
     { const f = elfOf(p), sz = fs.existsSync(f) ? fs.statSync(f).size : -1, sha = sz >= 0 ? crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex") : "", add = extendBy(h.codeLen, p);
       const bufRent = await conn.getMinimumBalanceForRentExemption(37 + LEAN_CODE[p].len), extRent = add ? (await conn.getMinimumBalanceForRentExemption(45 + h.codeLen + add)) - (await conn.getMinimumBalanceForRentExemption(45 + h.codeLen)) : 0;
-      if (state === "old") { solNeed.buffers += bufRent; solNeed.extend += extRent; }
+      codeSpace.set(p, h.codeLen);
+      if (state === "old") { solNeed.buffers += bufRent; solNeed.extend += extRent; if (bufRent > solNeed.maxBuf) solNeed.maxBuf = bufRent; }
       const onchain = await programCodeHash(conn, id, LEAN_CODE[p].len);
-      ck.ok(sz === LEAN_CODE[p].len && sha === LEAN_CODE[p].sha256, `  ${p}: LOCAL ELF ${f} ${sz} B sha256 ${sha} ${sz === LEAN_CODE[p].len && sha === LEAN_CODE[p].sha256 ? "==" : "!="} abi.ts PIN ${LEAN_CODE[p].len} B ${LEAN_CODE[p].sha256}; ON CHAIN (first ${LEAN_CODE[p].len} B) ${onchain?.sha256 ?? "?"}${state === "new" ? " == the pin" : " (the round-8 build: differs, to be upgraded)"}; ${state !== "old" ? "nothing to do" : add ? `code space ${h.codeLen} B < ${LEAN_CODE[p].len} B: ExtendProgram by ${add} B first (needed ${LEAN_CODE[p].len - h.codeLen}; the loader's minimum is 10,240): ${sol(extRent)} SOL of rent, kept` : `fits the ${h.codeLen} B of code space (no ExtendProgram)`}; transient upgrade buffer ${sol(bufRent)} SOL (refunded by the upgrade${state === "old" ? "" : "; not needed"})`);
+      ck.ok(sz === LEAN_CODE[p].len && sha === LEAN_CODE[p].sha256, `  ${p}: LOCAL ELF ${f} ${sz} B sha256 ${sha} ${sz === LEAN_CODE[p].len && sha === LEAN_CODE[p].sha256 ? "==" : "!="} abi.ts PIN ${LEAN_CODE[p].len} B ${LEAN_CODE[p].sha256}; ON CHAIN ${state === "old" ? `${CUR.get(p)!.len} B ${CUR.get(p)!.sha256} = the ${CUR.get(p)!.rev} build${CUR.get(p)!.rev === OLD.rev ? " of round 8" : " (upgraded in place since round 8)"}: differs from the pin, to be upgraded in step 3` : `${LEAN_CODE[p].len} B ${onchain?.sha256 ?? "?"}${state === "new" ? " == the pin" : " UNKNOWN BUILD"}`}; ${state !== "old" ? "nothing to do" : add ? `code space ${h.codeLen} B < ${LEAN_CODE[p].len} B: ExtendProgram by ${add} B first (needed ${LEAN_CODE[p].len - h.codeLen}; the loader's minimum is 10,240): ${sol(extRent)} SOL of rent, kept` : `fits the ${h.codeLen} B of code space (no ExtendProgram)`}; transient upgrade buffer ${sol(bufRent)} SOL (refunded by the upgrade${state === "old" ? "" : "; not needed"})`);
     }
   }
   // not strict yet: the preflight REPORTS who is there; then it stops before anything is sent
@@ -768,8 +805,10 @@ async function smoke(bed: SmokeBed): Promise<void> {
   say("\n[0f simulations on the present state (raw round-8 instructions; each only while its program still runs the round-8 code)]");
   if (legs0.length && !st.steps.closed && codes.oracle_amm_matcher === "old") {
     for (const s of OLD_SYMS) await freshenSim(s);
-    for (const l of legs0) { const c = await closeIxs(l.r.key, l.market, l.takerIsLong, l.qty), r = await simulate(conn, O, c.ixs);
-      ck.ok(r.ok || r.code === 106 || r.code === 300, `close ${l.r.name} ${l.takerIsLong ? "LONG" : "SHORT"} ${c.q}${c.q < l.qty ? ` (a maxFillQty slice of ${l.qty}: ${Math.ceil(Number(l.qty) / Number(c.q))} fills)` : ""} ${l.sym} reduce-only against the round-8 ctx simulates ${r.name} (${r.cu} CU)${r.ok ? "" : " — a stale oracle / Pyth feed only: step 1 cranks before every fill"}`); }
+    const tops = new Map<string, Awaited<ReturnType<typeof topUp>>>();
+    for (const k of OLD_TAKERS) { const t = await topUp(w, row(w, k)); tops.set(k.toBase58(), t); if (t) ck.note(`step 1 will top up first — ${t.text}`); }
+    for (const l of legs0) { const c = await closeIxs(l.r.key, l.market, l.takerIsLong, l.qty), t = tops.get(l.r.key.toBase58()), bare = t ? await simulate(conn, O, c.ixs) : null, r = await simulate(conn, O, [...(t?.ixs ?? []), ...c.ixs]);
+      ck.ok(r.ok || r.code === 106 || r.code === 300, `${t ? `[after the top-up of $${U(t.need)} in the same simulated transaction; WITHOUT it: ${bare!.name}] ` : ""}close ${l.r.name} ${l.takerIsLong ? "LONG" : "SHORT"} ${c.q}${c.q < l.qty ? ` (a maxFillQty slice of ${l.qty}: ${Math.ceil(Number(l.qty) / Number(c.q))} fills)` : ""} ${l.sym} reduce-only against the round-8 ctx simulates ${r.name} (${r.cu} CU)${r.ok ? "" : " — a stale oracle / Pyth feed only: step 1 cranks before every fill"}`); }
   }
   if (codes.insurance_module === "old") {
     for (const r of rc104.filter((x) => x.ours && x.shares > 0n)) {
@@ -792,7 +831,7 @@ async function smoke(bed: SmokeBed): Promise<void> {
   }
   await conserve("the preflight (nothing sent)");
   if (!EXEC) {
-    ck.note(`not simulated: everything on the NEW layouts (136 B receipts on insurance / buffer pools, the 296 B vault's queue, the 1,792 B ctx) needs the upgraded programs — proven on the devnet rehearsal (lean-devnet/${LEAN_REV}/logs/1*.txt)`);
+    ck.note(`not simulated: everything on the NEW layouts (136 B receipts on insurance / buffer pools, the 296 B vault's queue, the 1,792 B ctx) needs the upgraded programs — proven on the devnet rehearsal (lean-devnet/${LEAN_REV}/r9/*.txt)`);
     say("\n[PLAN]");
     say(`  1 queue + close: RequestWithdraw on ${rc104.filter((r) => r.ours && r.shares > 0n && r.pending === 0n).length} receipt(s); ${legs0.map((l) => `${l.r.name} ${l.takerIsLong ? "LONG" : "SHORT"} ${l.qty} ${l.sym}`).join(", ") || "nothing open"} reduce-only against the round-8 ctx; the LP ends flat`);
     say(`  2 withdraw: ONE WithdrawVault of ${vaultShares} shares ~$${U(vaultValue)}; the cross${OLD_CANARY ? " and canary" : ""} collateral; ${OLD_SYMS.length} buffers $${U(buffers)} (op 25); after the queue ${rc104.filter((x) => x.ours && x.shares > 0n).length} insurance receipt(s) $${U(insCash)}; CloseReceipt x ${rc104.filter((x) => x.ours).length} (${sol(receiptRent)} SOL) -> ${fTok.toBase58()}`);
@@ -800,6 +839,52 @@ async function smoke(bed: SmokeBed): Promise<void> {
     say(`  4 TARGET ~$${U(estTarget)}: lean-v2-deploy.ts on the same program ids / Dex, V2_ROUND=9: NEW BTC + ETH markets IM ${IM_BPS} / MM ${MM_BPS}, funding cap ${FUND_CAP} bps / 8 h + step ${FUND_STEP}, maxFrontBps 5000, maxMove 5, insurance pools (delay ${INS_DELAY}) and buffer pools (delay ${BUF_DELAY}; bufferAuth = the pool PDA) with $TARGET on each of the four ${MODULE_INS_RECEIPT_SIZE} B receipts, a NEW ${PV_VAULT_SIZE} B vault (lockup ${VAULT_LOCKUP}, delay ${VAULT_DELAY}) as the LP of a NEW ${ORACLE_AMM_CTX_SIZE} B ctx (cooldown ${AMM_COOLDOWN}), probe fill, cross as planned in 0e; then a NEW canary of $${U(CANARY_USD)}`);
     say(`  5 ${path.basename(NEW_MANI_PATH)} (round 9; the round-8 markets under retiredMarkets, left ACTIVE and empty). OPERATOR then: keepers + liquidator + monitor on the new manifest`);
     say(`  6 smoke on the new markets with $${U(SMOKE_USD)} of the recovered money (returned to the wallet at the end; $4 of it waits in the four pools' queues and $1 in the vault's)`);
+    { // the operator's run sheet, with the numbers of THIS state
+      const octxB = await acct(conn, OLD_CTX), ctxSlotMax = new Map<string, bigint>();
+      if (octxB) for (const sl of ctxSlots(octxB)) for (const [k, v] of w.markets) if (v.m.marketId === sl.marketId) ctxSlotMax.set(k, sl.maxFillQty);
+      const topLines: string[] = []; for (const k of OLD_TAKERS) { const t = await topUp(w, row(w, k)); if (t) topLines.push(`${row(w, k).name} $${U(t.need)}${t.fromBuffer > 0n ? ` ($${U(t.fromBuffer)} from a buffer)` : " from the wallet"}`); }
+      const tmp = "${TMPDIR:-/tmp}", oldIdent = crypto.createHash("sha256").update([P.toBase58(), DEX.toBase58(), ...OLD_SYMS.map((s) => old.markets[s].market as string).sort()].join("|")).digest("hex").slice(0, 16);
+      const todo = UPGRADES.filter((p) => codes[p] === "old"), nBuf = todo.reduce((a, p) => a + Math.ceil(LEAN_CODE[p].len / 1000), 0), qMin = ((2800 * ms0) / 60_000).toFixed(0);
+      const cmd = (until: string) => `CONFIRM_MAINNET=yes npx tsx scripts/lean-mainnet-r9-migrate.ts --live${until}`;
+      const S = [
+        "[OPERATOR STEPS — mainnet round 8 -> round 9]",
+        "Two checkouts. A = the checkout whose cron starts the ROUND-8 keepers + liquidator (the round-8 client; leave its code alone until step 9). B = a checkout of the round-9 branch (this script, abi.ts pins " + LEAN_REV + "). EVERY command below runs in B unless it says A. This script carries its own raw round-8 instructions: the operator needs NO round-8 client for the migration itself — A only matters as the home of the running round-8 keepers.",
+        "The round-8 keepers + liquidator KEEP RUNNING through steps 1-2 (they keep the oracle fresh and protect the open cross while it is closed; rehearsed twice on devnet with them running). They are stopped after step 2 and before step 3: after the upgrades the round-8 client cannot read the new accounts, and this checkout's client cannot read the old ones.",
+        `Keep the funder wallet ${O.toBase58()} QUIET from step 1 until step 4 has printed TARGET: TARGET = (funder USDC after step 2 - funder USDC at the first passing preflight - reserve) / 10, fixed once in the state file. Nothing else may move the funder's USDC in between (the liquidator's TOPUP_FROM_FUNDER must be off: check  grep -c '^TOPUP_FROM_FUNDER=on' ~/.lean-r5-liquidator.env  prints 0). The top-up of step 1 may use the funder's whole USDC balance until step 2 returns it.`,
+        "",
+        ` 0  PREPARE (no transaction).  ls ${BUILD}/*.so  &&  npm run -s typecheck:scripts  &&  npx tsx scripts/lean-mainnet-r9-migrate.ts        -> must end "R9-MIGRATE DRY: N ok, 0 failed". Read the per-program LOCAL ELF / PIN / ON CHAIN lines, the THIRD-PARTY GATE line and the SOL line (the funder needs ~${sol(solNeed.extend + solNeed.maxBuf + 100_000_000)} SOL free: ${sol(solNeed.extend)} ExtendProgram kept, ${sol(solNeed.maxBuf)} for the largest transient buffer (each is refunded by its upgrade), ~0.04 of new rent, ~0.05 of fees).`,
+        ` 1  QUEUE + CLOSE + WITHDRAW.  ${cmd(" --until=2")}`,
+        `      RequestWithdraw on our insurance receipts; a TOP-UP of our own collateral for a position whose equity is below its initial margin — without it every reducing AMM fill fails 107 (today: ${topLines.join("; ") || "none needed"}); money the wallet lacks is taken from a round-8 buffer first (core op 25), and everything returns in this same step; ~${legs0.length ? legs0.reduce((a, l) => a + Math.ceil(Number(l.qty) / Number(ctxSlotMax.get(l.market.toBase58()) ?? l.qty)), 0) : 0} closing fills with own Pyth cranks (~3-5 min), ONE WithdrawVault, collateral, buffers; then it waits for the insurance queue (2,800 slots = ~${qMin} min from the RequestWithdraw; R9_QUEUE_WAIT_S=${QUEUE_WAIT_S} s).`,
+        `      EXIT 75 = "WAITING": nothing is wrong, the queue has not matured. Run the SAME command again after the slot it printed. EXIT 0 = "stopped after step 2": everything of ours is out and every 104 B receipt is closed.`,
+        "      Between step 1 and the end of step 2 our insurance receipts are still exposed and still back the positions being closed (intended).",
+        ` 2  STOP THE ROUND-8 KEEPERS + LIQUIDATOR (cron would restart them: pause first).`,
+        `      touch ~/.lean-r5-keepers.pause ~/.lean-r5-liquidator.pause`,
+        ...OLD_SYMS.map((s) => `      kill "$(awk '{print $1; exit}' ${tmp}/lean-quote-keeper-${old.markets[s].market}.lock)"      # round-8 ${s} keeper`),
+        `      kill "$(awk '{print $1; exit}' ${tmp}/lean-liquidator-${oldIdent}.lock)"      # round-8 liquidator (or the LOCK_FILE of ~/.lean-r5-liquidator.env)`,
+        "      (the lock files live in the TMPDIR of the process that started the keepers — cron's; if your shell has another TMPDIR, look in cron's, usually /tmp)",
+        "      Check: pgrep -af '_lean-quote-keeper|_lean-liquidator' prints nothing.",
+        ` 3  UPGRADE (${todo.length} program(s): ${todo.join(", ") || "none"}; ~${nBuf} buffer-write transactions, ~5-10 min).  ${cmd(" --until=3")}`,
+        `      Per program: gate, ${todo.filter((p) => { const h = codeSpace.get(p) ?? 0; return LEAN_CODE[p].len > h; }).join(", ") || "no program"} needs ExtendProgram first (10,240 B), write-buffer, buffer == pinned ELF, gate again, ONE Upgrade transaction, on-chain sha256 == abi.ts. A re-run skips what is done (write-buffer resumes).`,
+        `      ROLLBACK BOUNDARIES: before step 3 NO code has changed (steps 1-2 only moved our own money home: to undo, re-open the round with the round-8 client). After step 3 and BEFORE step 4's first deposit a rollback = upgrading the ${OLD.rev} ELFs back onto the same ids (nothing is on a new layout yet). From step 4's first deposit on it is a ONE-WAY DOOR: a rollback would freeze every new receipt, the new vault and the new ctx.`,
+        ` 4  NEW MARKETS + CANARY + MANIFEST (~5 min).  ${cmd(" --until=5")}`,
+        `      Prints TARGET (expected ~$${U(estTarget)}) and fixes it in the state file; creates the markets, pools, vault, ctx, cross, canary; writes ${path.basename(NEW_MANI_PATH)} and marks it round9CompleteAt only when every check of step 5 passed. Interrupted? Run the same command again: TARGET is not recomputed, landed deposits are found on chain and not repeated.`,
+        ` 5  START THE NEW KEEPERS + LIQUIDATOR AT ONCE (a market without an oracle update for 9,000 slots = ~${((9000 * ms0) / 60_000).toFixed(0)} min can be wound down by anybody).`,
+        `      R5_KEEPERS_PAUSE=/nonexistent scripts/lean-r5-keepers-start.sh        # B: picks ${path.basename(NEW_MANI_PATH)} (scripts/lean-live-manifest.sh: round9CompleteAt), PYTH_SEED_TAG=r9`,
+        `      R5_LIQUIDATOR_PAUSE=/nonexistent scripts/lean-r5-liquidator-start.sh  # B: the production liquidator of this branch`,
+        "      (the pause files stay: they keep A's cron from starting round-8 processes; the settings files ~/.lean-r5-keepers.env / ~/.lean-r5-liquidator.env are the same)",
+        "      Check: scripts/lean-r5-liquidator-start.sh --health  -> exit 0;  tail ~/lean-r5-keeper-btc.out ~/lean-r5-keeper-eth.out ~/lean-r5-liquidator.out",
+        ` 6  SMOKE (~${qMin}-${Number(qMin) + 5} min incl. the $1 receipts' queues).  ${cmd("")}`,
+        `      If it ends with "$1 smoke receipts are still locked": ${cmd(" --finish-smoke")}   after the slots it printed.`,
+        " 7  POST-RUN CHECKS.  npx tsx scripts/_lean-oi-monitor.ts --once   (one line per market + cross + canary on the new manifest; V == SPL)",
+        `      npx tsx scripts/lean-round-readme.ts --write      (README round block + trust note from ${path.basename(NEW_MANI_PATH)})`,
+        `      npx tsx scripts/lean-mainnet-r9-migrate.ts --live is idempotent: a plain re-run must print 0 failed and send nothing.`,
+        ` 8  COMMIT in B: ${path.basename(NEW_MANI_PATH)}, ${path.basename(STATE_PATH)}, ${path.basename(NEW_MANI_PATH).replace(/\.json$/, ".canary-state.json")}, README.md; merge the round-9 branch to master (abi.ts pins ${LEAN_REV} == on chain == ${path.basename(NEW_MANI_PATH)} programs.*).`,
+        " 9  SWITCH A: git pull in A (round-9 code + the v6 manifest), then  rm ~/.lean-r5-keepers.pause ~/.lean-r5-liquidator.pause  — cron's start scripts are idempotent (per-market lock files): they find the processes of step 5 running (same lock files — start step 5 with the TMPDIR cron uses, i.e. unset TMPDIR if your shell sets one), and restart them from A when they die.",
+        "",
+        "ON A STOP (\"gate … failed — STOP\" / \"preflight failed\" / exit 1): nothing was sent in that step. Read the line: a THIRD PARTY (somebody's receipt, vault share or position on a round-8 account, or a leg on the liquidator's takeover portfolio) is never worked around — wait for it to leave or contact its owner; then run the same command again. A failed check after transactions = stop and read; every step is resumable from the state file, never delete it.",
+      ];
+      for (const l of S) say(l);
+    }
     say(`\nR9-MIGRATE DRY: ${ck.pass} ok, ${ck.fails.length} failed — nothing was sent, no file was written`);
     process.exit(ck.fails.length ? 1 : 0);
   }
@@ -826,6 +911,10 @@ async function smoke(bed: SmokeBed): Promise<void> {
       ck.ok(pend === r.shares && unlock > 0n, `${mkOfPool(p)?.sym ?? short(p.market)}: RequestWithdraw of all ${r.shares} shares of ${r.key.toBase58()} (${sig}): pending ${pend}, unlock slot ${unlock} (delay ${p.delay} = ~${((Number(p.delay) * ms0) / 60_000).toFixed(1)} min)`);
     }
     // (b) the close-out: the canary, then the cross, one maxFillQty slice per fill, our own Pyth crank before each
+    w = await world();
+    for (const k of OLD_TAKERS) { const t = await topUp(w, row(w, k)); if (!t) continue;
+      const sig = await send(`topup.${row(w, k).name}`, t.ixs); st.topups = [...(st.topups ?? []), j({ portfolio: k.toBase58(), usd: t.need, fromBuffer: t.fromBuffer, sig })]; saveState();
+      ck.ok(true, `${t.text} (${sig})`); w = await world(); }
     for (let i = 0, fails = 0; i < 120; i++) {
       w = await world();
       const l = oldLegs(w)[0]; if (!l) break;
@@ -835,6 +924,10 @@ async function smoke(bed: SmokeBed): Promise<void> {
       } catch (e) {
         say(`    ${l.r.name} ${l.sym} close refused (${errName(e)})`);
         if (++fails >= 30) throw e;
+        if (customCode(e) === 107) {   // the mark moved against the position since the top-up: once more, with a wider cushion
+          const t = await topUp(await world(), row(await world(), l.r.key), BigInt(fails) * 200n);
+          if (t) { const sig = await send(`topup.${l.r.name}.${fails}`, t.ixs); st.topups = [...(st.topups ?? []), j({ portfolio: l.r.key.toBase58(), usd: t.need, fromBuffer: t.fromBuffer, sig })]; saveState(); say(`    ${t.text} (${sig})`); }
+        }
         await freshen(old, l.sym, true).catch((x) => say(`    (crank ${l.sym}: ${errName(x)})`)); await sleep(1500);
       }
     }

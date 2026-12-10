@@ -1,0 +1,32 @@
+=== 2026-12-10T03:00:27Z quote-keeper starting (args: --live) ===
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2026-12-10T03:00:28.099Z fee payer = the oracle key 8LmdZrs1ctVEvFKrRXt7Mku6t3q7ZksDeNmQHdqbf8SM (0.20000 SOL)
+2026-12-10T03:00:28.137Z oracle adapter: NOT the pinned 2bb0aa2 build (code 71af270088cbec07…, 23848 B): this client assumes the 2bb0aa2 rules
+2026-12-10T03:00:28.147Z FEED-AGE trigger ON: a Pyth update is posted once the price account is 20s old (FEED_MAX_AGE_S 30 - FEED_AGE_LEAD_S 10), whatever the mark gap; stopped only by an EMPTY spend budget
+2026-12-10T03:00:28.147Z ORACLE_SOURCE=pyth: feed e62df6c8b4a8… price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV adapter cfg HeB8DaqtBN997YC82D9pk6av84r8VGYtWXdr59jQYR1 (maxFeedAge 60s, maxConf 50 bps) PDA 5xHpG7p6F6UFyBQP9iiCZWCtsVsCL8CDRhGMqaPWwPSU
+2026-12-10T03:00:28.156Z budget governor ON (Pyth-only, no Custom feed): budget 5.00000 SOL/day ($355.00) shared by 2 keeper(s): spent 24h 0.00000 SOL, last hour 0.00000 -> projected 0.00000 SOL/day ($0.00/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 0 txs 0.00000 SOL {}; mandatory (liveness pushes 0.00090 + feed-age posts of a flat market 0.04320) 0.04410 SOL/day for this keeper
+2026-12-10T03:00:28.164Z symbol BTC market EyQUxjZqdnVhBkjg9r1PeFmnrauknuqrDK5cT16BStY3
+2026-12-10T03:00:28.164Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/747e2c9/manifest-r8-mirror3.json program 9RCRNsQLGbvAdxxHD7C2PYG3uQvzv2t1rfTLb89gWvnB oracle 8LmdZrs1ctVEvFKrRXt7Mku6t3q7ZksDeNmQHdqbf8SM lock /tmp/lean-quote-keeper-EyQUxjZqdnVhBkjg9r1PeFmnrauknuqrDK5cT16BStY3.lock health /tmp/lean-quote-keeper-EyQUxjZqdnVhBkjg9r1PeFmnrauknuqrDK5cT16BStY3.health.json
+2026-12-10T03:00:28.164Z quote keeper started: market EyQUxjZqdnVhBkjg9r1PeFmnrauknuqrDK5cT16BStY3 threshold 4 bps, poll 2000 ms, min interval 2000 ms, heartbeat at 40% of maxStaleness, max 1800 pushes/h, sources pyth, LIVE
+2026-12-10T03:00:28.204Z oracle authority is the adapter PDA 5xHpG7p6F6UFyBQP9iiCZWCtsVsCL8CDRhGMqaPWwPSU: pushes are [post Pyth update, adapter Crank]
+2026-12-10T03:00:30.574Z push 48886.49->48910.93 gap 15.94 bps reason gap-urgent age 1035 step 24443243/24443243 RAMP (capped, more to come) 4DwDEKiE5eqW…
+2026-12-10T03:00:30.574Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-10T03:00:30.574Z ALARM the Pyth price account is 255s old (FEED_MAX_AGE_S 30): health degraded — the OracleAmm rejects every fill (300) once the account is older than its maxFeedAge
+2026-12-10T03:00:32.178Z push 48910.93->48935.39 gap 10.60 bps reason catch-up age 3 step 24455465/24455465 RAMP (capped, more to come) aakHDZyWKQKf…
+2026-12-10T03:00:32.178Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-10T03:00:32.178Z the Pyth price account is fresh again (4s)
+2026-12-10T03:00:34.071Z push 48935.39->48959.85 gap 5.51 bps reason catch-up age 2 step 24467693/24467693 RAMP (capped, more to come) 37bTVnWjV7XQ…
+2026-12-10T03:00:34.071Z   via adapter: crank only (on-chain Pyth feed still fresh), 1 tx
+2026-12-10T03:00:51.000Z push 48959.85->48962.21 gap 0.48 bps reason feed-age age 61 step 2357599/24479927 W5VwBhpVg4Nc…
+2026-12-10T03:00:51.000Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) shorts pay 21419 atoms per unit = 0.0044 bps over 61 slots
+2026-12-10T03:01:13.755Z push 48972.29->48947.80 gap 5.70 bps reason gap age 30 step 24486143/24486143 RAMP (capped, more to come) 3gWhdSHaXebx…
+2026-12-10T03:01:13.755Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-10T03:01:42.905Z push 48962.62->48956.94 gap 1.15 bps reason feed-age age 73 step 5672047/24481308 2XKTxyBAer7R…
+2026-12-10T03:01:42.905Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-10T03:02:03.682Z push 48956.94->48965.96 gap 1.84 bps reason feed-age age 75 step 9019532/24478472 3PzaedW48xyf…
+2026-12-10T03:02:03.682Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-10T03:02:12.941Z SIGTERM received: shutting down
+2026-12-10T03:02:12.941Z heartbeat: pushes today 7 (total 7 {"gap-urgent":1,"catch-up":2,"feed-age":3,"gap":1}), price pushes last hour 4/1800, max gap 15.94 bps (all-time 15.94), last push 9s ago, oracle age ?/? (max seen 12%), AMM unavailable 0s, price account age 11s (max seen 252s, pushed from 20s), send failures 0, spot ok rejects {}, health 0
+2026-12-10T03:02:12.941Z quote keeper stopped
+2026-12-10T03:02:12.941Z final: budget 5.00000 SOL/day ($355.00) shared by 2 keeper(s): spent 24h 0.00012 SOL, last hour 0.00012 -> projected 0.07474 SOL/day ($5.31/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 12 txs 0.00006 SOL {"mark-pyth":"12tx/60000"}; fees measured from 12 landed txs: 60000 lamports actual vs 60000 estimated; 0 never landed (refunded), 0 pending
+2026-12-10T03:02:12.942Z final: pyth pushes 7 (posted 5, crank-only 2, failed 0) in 12 txs / 12 signatures = 60000 lamports (8571/push), 5771 pushes/day = 0.04946 SOL/day at the observed rate; pyth source {"reads":48,"ok":48,"rejected":0,"hermesErrors":0,"maxDevBps":3.5999720190871107}

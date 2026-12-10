@@ -1,0 +1,4 @@
+Aq2t3s1GK9yEv3YisB5hdAxH1CgpMRGVbhVDdwv7JHxN: keeper pid 3796899 stopped
+6wF8ZR756to4BSbhmeWM7hmbXAH6ZYBPhrGeTpsFdzf2: keeper pid 3796900 stopped
+liquidator pid 3796918 stopped
+exit=0
