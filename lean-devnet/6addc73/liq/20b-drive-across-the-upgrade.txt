@@ -1,0 +1,2 @@
+01:46:01.177 GOTO BTC -1.50% / ETH -1.50% (across the core upgrade) from BTC +0.00% / ETH +0.00% @slot 531382289
+01:46:41.579 GOTO done: BTC -1.50% ($49250.000000) / ETH -1.50% ($1477.500000) @slot 531382455 after 40 s | conservation OK

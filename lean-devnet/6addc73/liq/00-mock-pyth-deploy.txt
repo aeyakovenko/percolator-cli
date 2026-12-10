@@ -1,0 +1,3 @@
+Program Id: DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG
+Signature: 4zf64FkNYCQ5MDc8LwJBn6EdatgF8S4rkgimhBD3rrtMAhGoFVdinohVWb6kksXdxfeJqdjrFk5zD2WmPhasAuer
+mock_pyth.so (source /home/ubuntu/build-tree/mock-pyth/src/lib.rs; devnet-only test fixture: a wallet-written account in the PriceUpdateV2 byte layout) sha256 7ce25b6468be4a878e9acc4733ce5b84c6f52d353b028f1ed29d1f8f73ecb94d

@@ -1,0 +1,213 @@
+02:01:59.351 GOTO BTC +0.00% / ETH +0.00% (new core, BTC short side ADL-reduced: back to the initial prices, liquidator ON) from BTC -6.50% / ETH -6.50% @slot 531386276
+02:04:30.714 GOTO done: BTC +0.00% ($50000.000000) / ETH +0.00% ($1500.000000) @slot 531386903 after 151 s | conservation OK
+02:04:39.549 STATE NEW CORE post-ADL at 0 / 0 @slot 531386939
+02:04:39.550   BTC Active mark $50000.000000 (+0.00%) | oi L 19000 S 19000 | raw L 19000 S 19720 | adl L 1000000000 S 963488843 | insurance $200.000000 insFronted $0.000000 cumFronted $68.978561 cumRepaid $68.978561 (insFronted + cumRepaid == cumFronted) | buffer $19.616715 cumBadDebtPaid $0.383285 | realizedPool $0.000077 totalPosPnl $0.000000 rewardPot $1.196240 activeLegs 2
+02:04:39.550   ETH Active mark $1500.000000 (+0.00%) | oi L 633333 S 633333 | raw L 633333 S 633333 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.237666 cumRepaid $176.237666 (insFronted + cumRepaid == cumFronted) | buffer $20.000000 cumBadDebtPaid $0.000000 | realizedPool $0.000101 totalPosPnl $0.000000 rewardPot $0.449638 activeLegs 2
+02:04:39.550   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $50.200001 lockedMm $47.499988 totalMm $47.499988 totalIm $94.999975 | BTC L 19000 posPnl $0.000000 lockedMm $23.750000 cachedMm $23.750000 cachedIm $47.500000 unsettled $0.000000 | after siblings: eq $73.950001 vs MM $23.750000 healthy || ETH S 633333 posPnl $0.000000 lockedMm $23.749988 cachedMm $23.749988 cachedIm $47.499975 unsettled $0.000000 | after siblings: eq $73.949989 vs MM $23.749988 healthy
+02:04:39.550   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1113.520777 lockedMm $47.499989 totalMm $47.499989 totalIm $94.999976 | BTC S 19720 posPnl $0.000000 lockedMm $23.750001 cachedMm $23.750001 cachedIm $47.500001 unsettled $0.000000 | after siblings: eq $1137.270778 vs MM $23.750001 healthy || ETH L 633333 posPnl $0.000000 lockedMm $23.749988 cachedMm $23.749988 cachedIm $47.499975 unsettled $0.000000 | after siblings: eq $1137.270765 vs MM $23.749988 healthy
+02:04:39.550   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $45.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:04:39.550   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:04:39.550   victim1 H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:04:39.550   conservation OK: V=$1744.983526 SPL=$1744.983526 C=$1303.720755 I=$400.000000 R=$0.000178 F=$1.645878 B=$39.616715 (C+I+R+F+B=$1744.983526)
+02:04:41.581 SETUP DepositCollateral $9.000000 into canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6 | 5nWLynkCZ2UUWtGZyDj7kLFiGBhz9SKpHd7uiKLmfgmMX1smmL74GkDUzVCAose7tnGdcoz9ZQ1Gw7GDjLGg3Ggs
+02:04:43.652 SETUP canary: short 58027 ETH against the vault's OracleAmm (held 0 of 58027) | 4jZCtqx9JUc4qWcF57hqWFh9j5B96gQ1yKf1fXKxA6uS1DNsffXKq9ktpdwMGzAkCU2awFAz44Jf6tQDttdpsQQM
+02:04:44.831   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:04:46.517   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:04:48.210   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:04:49.904   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:04:51.597   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:04:53.282   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:04:54.963   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:04:56.682   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:04:58.374   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:00.053   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:01.734   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:03.410   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:05.106   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:06.810   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:08.502   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:10.187   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:11.858   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:13.565   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:15.231   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:16.939   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:18.527   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:20.217   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:21.882   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:23.543   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:25.203   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:26.885   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:28.549   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:30.224   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:31.876   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:33.483   fill refused (Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 4: custom program error: 0x25a. 
+Logs: 
+[
+  "Program FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi success",
+  "), retrying
+02:05:35.723 STATE NEW CORE post-ADL: canary re-opened (or refused on the ADL-reduced BTC market) @slot 531387171
+02:05:35.723   BTC Active mark $50000.000000 (+0.00%) | oi L 19000 S 19000 | raw L 19000 S 19720 | adl L 1000000000 S 963488843 | insurance $200.000000 insFronted $0.000000 cumFronted $68.978561 cumRepaid $68.978561 (insFronted + cumRepaid == cumFronted) | buffer $19.616715 cumBadDebtPaid $0.383285 | realizedPool $0.000077 totalPosPnl $0.000000 rewardPot $1.196240 activeLegs 2
+02:05:35.724   ETH Active mark $1500.000000 (+0.00%) | oi L 691360 S 691360 | raw L 691360 S 691360 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.237666 cumRepaid $176.237666 (insFronted + cumRepaid == cumFronted) | buffer $20.000000 cumBadDebtPaid $0.000000 | realizedPool $0.000101 totalPosPnl $0.000000 rewardPot $0.484456 activeLegs 3
+02:05:35.724   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $50.200001 lockedMm $47.499988 totalMm $47.499988 totalIm $94.999975 | BTC L 19000 posPnl $0.000000 lockedMm $23.750000 cachedMm $23.750000 cachedIm $47.500000 unsettled $0.000000 | after siblings: eq $73.950001 vs MM $23.750000 healthy || ETH S 633333 posPnl $0.000000 lockedMm $23.749988 cachedMm $23.749988 cachedIm $47.499975 unsettled $0.000000 | after siblings: eq $73.949989 vs MM $23.749988 healthy
+02:05:35.724   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1111.414376 lockedMm $49.676001 totalMm $49.676001 totalIm $99.352001 | BTC S 19720 posPnl $0.000000 lockedMm $23.750001 cachedMm $23.750001 cachedIm $47.500001 unsettled $0.000000 | after siblings: eq $1135.164377 vs MM $23.750001 healthy || ETH L 691360 posPnl $0.000000 lockedMm $25.926000 cachedMm $25.926000 cachedIm $51.852000 unsettled $0.000000 | after siblings: eq $1137.340376 vs MM $25.926000 healthy
+02:05:35.724   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $45.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:05:35.724   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $6.719558 lockedMm $2.176013 totalMm $2.176013 totalIm $4.352025 | ETH S 58027 posPnl $0.000000 lockedMm $2.176013 cachedMm $2.176013 cachedIm $4.352025 unsettled $0.000000 | after siblings: eq $8.895571 vs MM $2.176013 healthy
+02:05:35.724   victim1 H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:05:35.724   conservation OK: V=$1753.983526 SPL=$1753.983526 C=$1312.685937 I=$400.000000 R=$0.000178 F=$1.680696 B=$39.616715 (C+I+R+F+B=$1753.983526)
+--- the refusals above are 0x25a = 602, the OracleAmm's inventory cap: the LP's BTC short is raw 19720 (effective 19000 after the ADL) and 19720 + 1740 > maxInvQty 20900 - a matcher rule on RAW inventory, not the core. A smaller opening fill (1100) on the ADL-reduced market:
+02:05:58.067 SETUP canary: long 1100 BTC against the vault's OracleAmm (held 0 of 1100) | 3ZhMtxXJXgqVdP13D3LoZYsBuoeYx2Kk9NHEb47jEt3X8xY7W3NtuPSVCnc5zx9mhmkB9RwX5rKWGUwKBAjNJXL6
+02:05:58.833 STATE NEW CORE post-ADL: canary long 1100 BTC + short 58027 ETH @slot 531387267
+02:05:58.833   BTC Active mark $50000.000000 (+0.00%) | oi L 20100 S 20100 | raw L 20100 S 20861 | adl L 1000000000 S 963520444 | insurance $200.000000 insFronted $0.000000 cumFronted $68.978561 cumRepaid $68.978561 (insFronted + cumRepaid == cumFronted) | buffer $19.616715 cumBadDebtPaid $0.383285 | realizedPool $0.000077 totalPosPnl $0.000000 rewardPot $1.218240 activeLegs 3
+02:05:58.833   ETH Active mark $1500.000000 (+0.00%) | oi L 691360 S 691360 | raw L 691360 S 691360 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.237666 cumRepaid $176.237666 (insFronted + cumRepaid == cumFronted) | buffer $20.000000 cumBadDebtPaid $0.000000 | realizedPool $0.000101 totalPosPnl $0.000000 rewardPot $0.484456 activeLegs 3
+02:05:58.833   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $50.200001 lockedMm $47.499988 totalMm $47.499988 totalIm $94.999975 | BTC L 19000 posPnl $0.000000 lockedMm $23.750000 cachedMm $23.750000 cachedIm $47.500000 unsettled $0.000000 | after siblings: eq $73.950001 vs MM $23.750000 healthy || ETH S 633333 posPnl $0.000000 lockedMm $23.749988 cachedMm $23.749988 cachedIm $47.499975 unsettled $0.000000 | after siblings: eq $73.949989 vs MM $23.749988 healthy
+02:05:58.833   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1110.083390 lockedMm $51.051001 totalMm $51.051001 totalIm $102.102001 | BTC S 20861 posPnl $0.000000 lockedMm $25.125001 cachedMm $25.125001 cachedIm $50.250001 unsettled $0.000000 | after siblings: eq $1135.208391 vs MM $25.125001 healthy || ETH L 691360 posPnl $0.000000 lockedMm $25.926000 cachedMm $25.926000 cachedIm $51.852000 unsettled $0.000000 | after siblings: eq $1136.009390 vs MM $25.926000 healthy
+02:05:58.834   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $45.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:05:58.834   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $5.278544 lockedMm $3.551013 totalMm $3.551013 totalIm $7.102025 | ETH S 58027 posPnl $0.000000 lockedMm $2.176013 cachedMm $2.176013 cachedIm $4.352025 unsettled $0.000000 | after siblings: eq $7.454557 vs MM $2.176013 healthy || BTC L 1100 posPnl $0.000000 lockedMm $1.375000 cachedMm $1.375000 cachedIm $2.750000 unsettled $0.000000 | after siblings: eq $6.653544 vs MM $1.375000 healthy
+02:05:58.834   victim1 H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:05:58.834   conservation OK: V=$1753.983526 SPL=$1753.983526 C=$1312.663937 I=$400.000000 R=$0.000178 F=$1.702696 B=$39.616715 (C+I+R+F+B=$1753.983526)

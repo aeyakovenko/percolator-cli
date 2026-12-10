@@ -1,0 +1,9 @@
+CANARY DEVNET (--close) on devnet: manifest ../../../percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/6addc73/liq/manifest-r8-mirror3.json, portfolio 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6, state ../../../percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/6addc73/liq/canary-A-state.json
+  OK   the canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6 is the funder's
+  canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: LONG 0 BTC ($0.000000 at $50000.000000) + SHORT 58027 ETH ($87.040500 at $1500.000000); equity $6.053471 (capital $1.504231 + locked $2.233895), notional $87.040500 = 14.37x; initial margin $4.352025, maintenance $2.176012. LIQUIDATABLE after BTC never (not even at -100%) alone | ETH +4.35% alone | both at once (BTC down AND ETH up) 4.35% each; BANKRUPT after BTC never (not even at -100%) | ETH +6.96% | both 6.96%. A move of both markets in the same direction nets out
+    tx close.ETH.0: 5doMrA88n4quQmpbpHrkRsmhsUo35dFsz1ii4qXrQrtLanYT2bNEYgAieToKvVQKtx4q6c9sM9hdgpYKbQ5Ce16p
+    tx close.withdraw: 2dkVjTM12uY5FrybBM4fjvQ9Njps4ptCBGMBZrrMsMJzkthLGQT9iC5SiifVpcef3kiU4N7btsxpJXL5EH1Qd2Ux
+  OK   the canary is flat and empty: $5.992532 back to the wallet
+  OK   conservation after closing the canary: V == SPL == C + I + R + F + B @slot 531380381 V=$1688.007468 SPL=$1688.007468 C=$1247.177815 I=$400.000000 R=$0.000033 Rew=$0.829620 B=$40.000000
+
+CANARY DEVNET --close: 3 ok, 0 failed

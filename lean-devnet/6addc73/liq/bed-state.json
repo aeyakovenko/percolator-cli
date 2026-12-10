@@ -1,0 +1,205 @@
+{
+ "portfolios": {
+  "victim1": "H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM",
+  "victim2": "Ah5LAavJx2fQxo6bAnmhfpF4zh8pYVA2gV5VXG2BpJCW",
+  "victim3": "26ZmSNWrNvVLkFhQxi2qsycjMPy5WUQwkrkb9JNSBfVj"
+ },
+ "signatures": [
+  {
+   "label": "DepositCollateral $28.800000 into cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF",
+   "sig": "YKud7PgrBkkejpfFKEJkst9a5cPhx2YEw1sG4x9Taje1zrhQF7Skt1roeBzbM23JbfHJrSTfFqijJGomx4q1P2W",
+   "at": "2026-12-10T01:38:54.623Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 694 of 19000)",
+   "sig": "3eN6CttUbyiYrhp8o2ENP6zUD4iRGv55cYcmA6mepih6ukKTcoSUGtZmkW144kqT99XyvJkASuBr5zfh7qQ35ihF",
+   "at": "2026-12-10T01:38:56.774Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 3679 of 19000)",
+   "sig": "3QLEEB2QEbVuAWtnjx5EGgyCyZJkMFfdE1s6bpAa82ADvZdCyzZm9ocePMFav185auPceUhoAX5RtfU3SvvLZrmb",
+   "at": "2026-12-10T01:38:57.992Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 6664 of 19000)",
+   "sig": "4DUd1WQi74ZYuYsDtPsZx2VXney2eqs8QmRW3EjdZDE4xGEbtMqghkmhVUo9vibhwpRL7UH4fU9rKc8pf2iZFfaa",
+   "at": "2026-12-10T01:38:59.216Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 9649 of 19000)",
+   "sig": "5PRXrGoyk9Do5K3MU4daX7pXjXWa8Qq1rAfHrBhJqmcaieQACEAJmsMm8x2zAhgBfYrqYKiTfYFP6a58h8xaCZak",
+   "at": "2026-12-10T01:39:00.446Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 12634 of 19000)",
+   "sig": "3HqckFBKm5L6Tr7dVW4YwUNZMxP2rAW1iMb65ABXVHhdXGNywaRDmS8cfqnZNDhKjhUTaWQQoB3JkjNyRHJ5jpXq",
+   "at": "2026-12-10T01:39:01.650Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 15619 of 19000)",
+   "sig": "4wMxASmeym1NDaBHAW7Fz7dJrrYeeZGCuVdMACq6o8yK5NZgDUwkytU1E6jpPQ2a2niJMW3CCWumvQDUUCNHRMr",
+   "at": "2026-12-10T01:39:03.367Z"
+  },
+  {
+   "label": "cross: long 396 BTC against the vault's OracleAmm (held 18604 of 19000)",
+   "sig": "5hqepQ78rtTVhna31SCKRigZPvMnmxpDsJDpGoY6vjWY4ZRyTGJsDk4A7SDsJUByufa9mi7i3W4WiDhSL3iiZrTN",
+   "at": "2026-12-10T01:39:04.519Z"
+  },
+  {
+   "label": "DepositCollateral $1.379422 into cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF",
+   "sig": "2imKEhVATNAicazYDMJB996CccM8CxFcQ4WGxRjXKJixC7SdKkErXwvSJvPBwVNhqz54CQhB4i8AWFXcS3vGLMYo",
+   "at": "2026-12-10T01:39:14.076Z"
+  },
+  {
+   "label": "RefreshLeg cross ETH (by the funder, permissionless)",
+   "sig": "66nEte8byvZEewCtzDMY8c659DERiBLogF5orR2tqznUwkzX7GuKkYrrBfc7z6xp3WgiG8kAq1Ms1TsWxP22yAL7",
+   "at": "2026-12-10T01:42:38.246Z"
+  },
+  {
+   "label": "DepositCollateral $9.000000 into canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6",
+   "sig": "4H6AhUvxGS5nyedvVrCVd8pCaGr5DtWYSgPZWFUWkKECKNF9WijgsV7u2TDfaWNzvq3Gni8jF1UUGUVCdS5fPFGY",
+   "at": "2026-12-10T01:47:53.392Z"
+  },
+  {
+   "label": "canary: long 1740 BTC against the vault's OracleAmm (held 0 of 1740)",
+   "sig": "5cskNnezRVCALPmruT6qABG6Nfx7MzCG13GnTsLt1G5FLG1PaUFQJjnMoaR3K9y3XDrP1jnzFFC7GjAwG5HsQQVw",
+   "at": "2026-12-10T01:47:55.583Z"
+  },
+  {
+   "label": "canary: short 58027 ETH against the vault's OracleAmm (held 0 of 58027)",
+   "sig": "4yQRekhphZA7YiiRXuZyJbmQB3bPWY3D2danyb3xybxYMxfvJa6eAkHFpzcxBduGosuDkpr9MvzucyVophpUhwfC",
+   "at": "2026-12-10T01:47:58.283Z"
+  },
+  {
+   "label": "WithdrawCollateral $4.195360 from the takeover portfolio (liquidator key signs; to the funder's token account): equity $49.195360 -> $45.000000",
+   "sig": "4xjejrNg38VdTSETNaXsWd6Kwcu8wcYx4ZwJAz1THQUduZyQmvx2ayGi5BSDV948AddGTPwVQVQwtmMmDjtQExiq",
+   "at": "2026-12-10T01:48:18.313Z"
+  },
+  {
+   "label": "DepositCollateral $28.800000 into cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF",
+   "sig": "4oKJXSLe9kfKrCrR5KLdAeCHXorMGQftPDUqLzM35dRQzA4i4BdrFofsStrrzWZeq1NP4fpi8umjRmFotuTVrFT9",
+   "at": "2026-12-10T01:51:14.042Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 694 of 19000)",
+   "sig": "31ooAr8EFSE3tQXP6tda1MSxSAW2tyaFSQrRDsguLWzEucgaTdBfKkPfuFdvfZ7apES3xXmGBphu7YRmtVTWmnUi",
+   "at": "2026-12-10T01:51:16.122Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 3679 of 19000)",
+   "sig": "5wEmdEjSKcX4QPAdfop14zFDWnCrH68JCzZsNQeFscjaZHW1yYrjNCR9zrKnWqHKsypDi6uGQmxHMkzmQeFCR3bX",
+   "at": "2026-12-10T01:51:17.243Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 6664 of 19000)",
+   "sig": "56hT45rn1fT8bFZ85VACArhrgfmPtiZVB1kEsYKskbPL5jqij9oh4WtDEE8gaYQRPKCyMnKfDtvGcc7WU6BDLD3i",
+   "at": "2026-12-10T01:51:18.433Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 9649 of 19000)",
+   "sig": "4tikpx5GemmZk5nST4P8xiZMAwE7YYLTRU8CjqPTLdAfzqntuHA1GsomSeG75W4s68aLikpCEPTkxCMatFAnhBDt",
+   "at": "2026-12-10T01:51:19.630Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 12634 of 19000)",
+   "sig": "8CrfmQxAzUVGiUAr5oeqC4HohYYJfMtsMRrUox6paDTDdbsY3VXAG76t3sUCjasoo86pJDK4PuuG24GnpuNw87t",
+   "at": "2026-12-10T01:51:20.749Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 15619 of 19000)",
+   "sig": "4EctEHnFN9dBvxsvRC2rstEtnFhNgrPDknoBVCJ87MX58RKdBbnfEu69xtF878ZjwSepWfQinpocYWbx3KX845Ky",
+   "at": "2026-12-10T01:51:22.371Z"
+  },
+  {
+   "label": "cross: long 396 BTC against the vault's OracleAmm (held 18604 of 19000)",
+   "sig": "3aZA7kHfg2hn7orjBcZGLp2zk9GrvscBZ2W4Wx9u4nR3fxxHxJPk1uTk6gVaBEQ3xuEkefjbsM9YaprDXJfmAy18",
+   "at": "2026-12-10T01:51:23.472Z"
+  },
+  {
+   "label": "DepositCollateral $1.379854 into cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF",
+   "sig": "JPiRKajtGfFQLofCA3u1518vh2kGaq44D1D7AVzhJFStJsM6gyr2HqMBiZaxnQC6ecmYEKYD8BJ2QD8ZmfCz6cM",
+   "at": "2026-12-10T01:51:31.907Z"
+  },
+  {
+   "label": "WithdrawCollateral $4.195360 from the takeover portfolio (liquidator key signs; to the funder's token account): equity $49.195360 -> $45.000000",
+   "sig": "2L7PusacDn7xN39RHx4YYYGJPuCVsPQ1ju3o83BWoyAC8X5V9exo8oHr9crsesYv1jLygYQx9AAZcAZDkpfsACqN",
+   "at": "2026-12-10T01:51:33.846Z"
+  },
+  {
+   "label": "RefreshLeg cross ETH (by the funder, permissionless)",
+   "sig": "T824rnMZDRLEQkwE5RFPxf2AnfA1CQk6Bk5tTWDBkQaq2ZaGFDak35TQceT2y2s8wHojrAgdGPG2U6UVW426wx7",
+   "at": "2026-12-10T01:54:57.770Z"
+  },
+  {
+   "label": "victim1: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "2TBRyxh7TUG7XFTVs8bJZofZS1va2TMiWXyxX1p4DVwGc5rKZckbaALCMKCNJ3JDqFy19qztUFHkPTEkFLKdm6Yv",
+   "at": "2026-12-10T01:58:22.164Z"
+  },
+  {
+   "label": "victim1: long 720 BTC against the vault's OracleAmm",
+   "sig": "2kak1mjRoBk1pj1w3rZXKPkvFtowfnTE8oQMRyU7WuVWogJ7q7rxbFELfrCevcGfeHyyyAEDwUuxBN85iHFj7dKM",
+   "at": "2026-12-10T01:58:23.425Z"
+  },
+  {
+   "label": "RefreshLeg vaultLp BTC (by the funder, permissionless)",
+   "sig": "2MS4KCkmu6zjPMAGZprq5VYWANK7Jazw3bsAZquPraKxpCHgcDZEBG3agvd5r9LSPk94nsdwv2wZiYn7GXaCu6gA",
+   "at": "2026-12-10T02:00:56.431Z"
+  },
+  {
+   "label": "DepositCollateral $9.000000 into canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6",
+   "sig": "5nWLynkCZ2UUWtGZyDj7kLFiGBhz9SKpHd7uiKLmfgmMX1smmL74GkDUzVCAose7tnGdcoz9ZQ1Gw7GDjLGg3Ggs",
+   "at": "2026-12-10T02:04:41.581Z"
+  },
+  {
+   "label": "canary: short 58027 ETH against the vault's OracleAmm (held 0 of 58027)",
+   "sig": "4jZCtqx9JUc4qWcF57hqWFh9j5B96gQ1yKf1fXKxA6uS1DNsffXKq9ktpdwMGzAkCU2awFAz44Jf6tQDttdpsQQM",
+   "at": "2026-12-10T02:04:43.651Z"
+  },
+  {
+   "label": "canary: long 1100 BTC against the vault's OracleAmm (held 0 of 1100)",
+   "sig": "3ZhMtxXJXgqVdP13D3LoZYsBuoeYx2Kk9NHEb47jEt3X8xY7W3NtuPSVCnc5zx9mhmkB9RwX5rKWGUwKBAjNJXL6",
+   "at": "2026-12-10T02:05:58.066Z"
+  },
+  {
+   "label": "BTC: op 25 WithdrawBuffer $19.616715 by bufferAuth (the funder)",
+   "sig": "jq1xcXDBFjN3yd1i5s2yp11yMFpKKMGPKGJ9fYQS7Uo1RBHsRUfcmF93thuZqapasMqpnEkA6Vq96GNQKqQxtDS",
+   "at": "2026-12-10T02:11:40.022Z"
+  },
+  {
+   "label": "victim2: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "5KKYGurccAzy1PNm78Hwz33oZvaWVski7QebobLDYvAqR5LdvBhwMZZyM6ziXEepTNeq1KzVHLQ4zQ36Fuanknsx",
+   "at": "2026-12-10T02:11:42.032Z"
+  },
+  {
+   "label": "victim2: long 720 BTC against the vault's OracleAmm",
+   "sig": "5TkKwALiASn6KTFKWpyVEPA2wbvh8tRt7shhF2Sc3ztK8mBGirb3fxD1zPTKyGcUe7aGzDFx7MvN332dXyVBMvFc",
+   "at": "2026-12-10T02:11:43.264Z"
+  },
+  {
+   "label": "canary: buy 58027 ETH to close (leg 58027)",
+   "sig": "3wFgAUaQ7Bvi5zjhbjrgNSqsxnAaw9MQRzgGg9ybDUGTvEuE2SwJJVHJ2YQWFfZMcn5wcWn9RbAapSqfV58bn6fn",
+   "at": "2026-12-10T02:24:29.153Z"
+  },
+  {
+   "label": "cross: buy 54724 ETH to close (leg 54724)",
+   "sig": "45yMLDcXJLP7gqAiUbBdVHxUntJE9UQyMQsoDVWzDGLBwJHdJg1EwZq1updnr73LPbgbMGsxXBj419AoMWekzRSA",
+   "at": "2026-12-10T02:24:31.174Z"
+  },
+  {
+   "label": "victim3: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "3o2j91UJmWBKNkCfj1HYVA1q6GDE2pW62qBhdw2xABLE1j71KAPiAoAfJGErjVQ186BV1podqf1JqR1FVQGPxAxz",
+   "at": "2026-12-10T02:24:33.876Z"
+  },
+  {
+   "label": "victim3: long 24000 ETH against the vault's OracleAmm",
+   "sig": "65KHDHE4kwevWVYA3AYMvRKJvhEY2SCcyEunrbtqTS3CXeHVHWaWafULjdY97MRYrCPgWBNE3m31bhbRD7zi1dro",
+   "at": "2026-12-10T02:24:35.090Z"
+  },
+  {
+   "label": "op 13 ClearDeadLeg vaultLp ETH (by the funder, permissionless)",
+   "sig": "4cj3EPoJonRgVrQ67c3MYvFnbxvj9p1vWFy6vdu67tJ6LSBhGyBBMzLrRv4BMQ6ZPn47jrLxEdkSXtjaKNtwV8Pi",
+   "at": "2026-12-10T02:28:29.414Z"
+  }
+ ],
+ "coreLastDeployedSlot": 531382351
+}

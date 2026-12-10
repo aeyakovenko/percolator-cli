@@ -1,0 +1,13 @@
+[package]
+name = "mock_pyth"
+version = "0.1.0"
+edition = "2021"
+description = "Devnet-only writable PriceUpdateV2-shaped account for driven-price rehearsals (test fixture, not Pyth)"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+solana-program = "2.1"
+
+[workspace]

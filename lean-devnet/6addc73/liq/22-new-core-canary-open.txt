@@ -1,0 +1,36 @@
+CANARY DEVNET on devnet: manifest ../../../percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/6addc73/liq/manifest-r8-mirror3.json, portfolio 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6, state ../../../percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/6addc73/liq/canary-B-state.json
+
+[0 preflight]
+  OK   manifest round 8, layout cross-amm; OracleAmm ctx BVMDqvut6nJ35FShQvfDthYFwNij7ofGgCGiXtpbPQgd live and pinned to the LP J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN ($1130.096008)
+  OK   BTC HLwJnsQmNbfXPuZ4yEUuVu4K561ircDg1S2hs1xaiptE (id 1): Active, mark $50000.000000, oracle age 2 slots, IM 500 / MM 250 / liqFee 50 bps, buffer $20.000000; the LP's inventory 19000 of maxInvQty 20900 (utilisation allows 22601): room for 1900 units = $95.000000; maxFillQty 2985
+  OK   ETH 6t21jJ2huozGtfxXvruHVkfq4EiUTVqSEDtgJdGZRF5C (id 2): Active, mark $1500.000000, oracle age 2 slots, IM 500 / MM 250 / liqFee 50 bps, buffer $20.000000; the LP's inventory 633333 of maxInvQty 696666 (utilisation allows 753397): room for 63333 units = $94.999500; maxFillQty 99523
+  OK   the funder's token account holds $18731.813110: CANARY_USD $9.000000 leaves $18722.813110 (at least $1.000000 must stay) — the canary exists already (resumed run)
+  OK   plan: $9.000000 of collateral, opening cost ~12 bps of the notional, equity 1 % above the initial margin -> notional ~$0.000000 ($0.000000 per leg, inside the AMM's room) = ~19.80x of the equity that is left (IM limit 20.00x)
+  at that leverage it is LIQUIDATABLE after ~2.55 % against both legs at once (BTC down AND ETH up; about twice that on one leg alone) and BANKRUPT after ~5.05 %. The exact figures are printed from the chain once it is open
+  liquidator takeover portfolio GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: free $49.195360 -> one Liquidate (mode 1) can take over $983.907200 of notional: a whole canary leg
+  OK   the canary is NOT among the manifest's prize / LP portfolios (the liquidator's OWN_PORTFOLIOS default): it is liquidated like anybody's, without own-winner refreshes
+  canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: FLAT, capital $0.000000 + locked $0.000000 (no position: liquidated, closed, or not opened yet)
+  OK   conservation after the preflight (nothing sent): V == SPL == C + I + R + F + B @slot 531382719 V=$1718.186890 SPL=$1718.186890 C=$1276.991066 I=$400.000000 R=$0.000084 Rew=$1.195740 B=$40.000000
+
+[1 the canary portfolio]
+  exists already: owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: owner = the funder, capital $0.000000 + locked $0.000000; account key in /home/ubuntu/.config/solana/lean-r9-liq-devnet/r8-canary-portfolio.json (0600)
+  OK   conservation after creating the canary: V == SPL == C + I + R + F + B @slot 531382719 V=$1718.186890 SPL=$1718.186890 C=$1276.991066 I=$400.000000 R=$0.000084 Rew=$1.195740 B=$40.000000
+
+[2 open long BTC + short ETH against the OracleAmm, up to the initial-margin limit]
+CANARY ERR Error: the canary is not open on both legs (BTC 0, ETH 0): run again (it resumes from the chain)
+    at <anonymous> (/home/ubuntu/build-tree/staging/cli-911f3c5-reward/scripts/lean-canary.ts:263:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+--- scripts/lean-canary.ts does not re-fund an existing, emptied canary portfolio (a limit of the script, nothing was sent): the same canary portfolio is re-funded and re-opened with the same sizes by the bed tool (SETUP by the funder)
+01:47:53.393 SETUP DepositCollateral $9.000000 into canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6 | 4H6AhUvxGS5nyedvVrCVd8pCaGr5DtWYSgPZWFUWkKECKNF9WijgsV7u2TDfaWNzvq3Gni8jF1UUGUVCdS5fPFGY
+01:47:55.584 SETUP canary: long 1740 BTC against the vault's OracleAmm (held 0 of 1740) | 5cskNnezRVCALPmruT6qABG6Nfx7MzCG13GnTsLt1G5FLG1PaUFQJjnMoaR3K9y3XDrP1jnzFFC7GjAwG5HsQQVw
+01:47:58.284 SETUP canary: short 58027 ETH against the vault's OracleAmm (held 0 of 58027) | 4yQRekhphZA7YiiRXuZyJbmQB3bPWY3D2danyb3xybxYMxfvJa6eAkHFpzcxBduGosuDkpr9MvzucyVophpUhwfC
+01:47:59.120 STATE NEW CORE 6addc73: canary re-opened (same portfolio, same sizes as on the old core) @slot 531382779
+01:47:59.121   BTC Active mark $50000.000000 (+0.00%) | oi L 20740 S 20740 | raw L 20740 S 20740 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $1.914354 cumRepaid $1.914354 (insFronted + cumRepaid == cumFronted) | buffer $20.000000 cumBadDebtPaid $0.000000 | realizedPool $0.000038 totalPosPnl $0.000000 rewardPot $0.815720 activeLegs 3
+01:47:59.121   ETH Active mark $1500.000000 (+0.00%) | oi L 691360 S 691360 | raw L 691360 S 691360 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $57.229501 cumRepaid $57.229501 (insFronted + cumRepaid == cumFronted) | buffer $20.000000 cumBadDebtPaid $0.000000 | realizedPool $0.000046 totalPosPnl $0.000000 rewardPot $0.449638 activeLegs 3
+01:47:59.121   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $50.199710 lockedMm $47.499988 totalMm $47.499988 totalIm $94.999975 | BTC L 19000 posPnl $0.000000 lockedMm $23.750000 cachedMm $23.750000 cachedIm $47.500000 unsettled $0.000000 | after siblings: eq $73.949710 vs MM $23.750000 healthy || ETH S 633333 posPnl $0.000000 lockedMm $23.749988 cachedMm $23.749988 cachedIm $47.499975 unsettled $0.000000 | after siblings: eq $73.949698 vs MM $23.749988 healthy
+01:47:59.121   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1078.384240 lockedMm $51.851000 totalMm $51.851000 totalIm $103.702000 | BTC S 20740 posPnl $0.000000 lockedMm $25.925000 cachedMm $25.925000 cachedIm $51.850000 unsettled $0.000000 | after siblings: eq $1104.309240 vs MM $25.925000 healthy || ETH L 691360 posPnl $0.000000 lockedMm $25.926000 cachedMm $25.926000 cachedIm $51.852000 unsettled $0.000000 | after siblings: eq $1104.310240 vs MM $25.926000 healthy
+01:47:59.121   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $49.195360 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+01:47:59.121   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $4.440137 lockedMm $4.351013 totalMm $4.351013 totalIm $8.702025 | BTC L 1740 posPnl $0.000000 lockedMm $2.175000 cachedMm $2.175000 cachedIm $4.350000 unsettled $0.000000 | after siblings: eq $6.615137 vs MM $2.175000 healthy || ETH S 58027 posPnl $0.000000 lockedMm $2.176013 cachedMm $2.176013 cachedIm $4.352025 unsettled $0.000000 | after siblings: eq $6.616150 vs MM $2.176013 healthy
+01:47:59.121   conservation OK: V=$1727.186890 SPL=$1727.186890 C=$1285.921448 I=$400.000000 R=$0.000084 F=$1.265358 B=$40.000000 (C+I+R+F+B=$1727.186890)
+01:48:18.313 SETUP WithdrawCollateral $4.195360 from the takeover portfolio (liquidator key signs; to the funder's token account): equity $49.195360 -> $45.000000 | 4xjejrNg38VdTSETNaXsWd6Kwcu8wcYx4ZwJAz1THQUduZyQmvx2ayGi5BSDV948AddGTPwVQVQwtmMmDjtQExiq

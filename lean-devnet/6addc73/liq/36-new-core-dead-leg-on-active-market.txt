@@ -1,0 +1,73 @@
+--- DEAD LEG on an ACTIVE market (new core 6addc73): the ETH market is emptied (the funder's cross and canary close their shorts), a sole 18x long opens against the vault's AMM (the LP is then the sole short), ETH -6.5 % with the liquidator OFF, liquidator ON: mode 0 of the WHOLE long side with the buffer in place -> oi 0 / 0 while the LP's short keeps its raw basis = a dead leg
+02:24:29.154 SETUP canary: buy 58027 ETH to close (leg 58027) | 3wFgAUaQ7Bvi5zjhbjrgNSqsxnAaw9MQRzgGg9ybDUGTvEuE2SwJJVHJ2YQWFfZMcn5wcWn9RbAapSqfV58bn6fn
+02:24:31.174 SETUP cross: buy 54724 ETH to close (leg 54724) | 45yMLDcXJLP7gqAiUbBdVHxUntJE9UQyMQsoDVWzDGLBwJHdJg1EwZq1updnr73LPbgbMGsxXBj419AoMWekzRSA
+02:24:31.937 STATE ETH emptied @slot 531391888
+02:24:31.938   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $69.456517 cumRepaid $69.456517 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.383285 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $1.232640 activeLegs 0
+02:24:31.938   ETH Active mark $1500.000000 (+0.00%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.328950 cumRepaid $176.328950 (insFronted + cumRepaid == cumFronted) | buffer $20.000000 cumBadDebtPaid $0.000000 | realizedPool $0.000146 totalPosPnl $0.000000 rewardPot $0.484456 activeLegs 0
+02:24:31.938   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $21.621412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:24:31.938   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1240.399728 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:24:31.938   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $47.144788 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:24:31.938   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $5.483641 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:24:31.938   victim1 H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:24:31.938   victim2 Ah5LAavJx2fQxo6bAnmhfpF4zh8pYVA2gV5VXG2BpJCW: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:24:31.938   conservation OK: V=$1736.366811 SPL=$1736.366811 C=$1314.649569 I=$400.000000 R=$0.000146 F=$1.717096 B=$20.000000 (C+I+R+F+B=$1736.366811)
+02:24:33.876 SETUP victim3: InitPortfolio + DepositCollateral $2.000000 | 3o2j91UJmWBKNkCfj1HYVA1q6GDE2pW62qBhdw2xABLE1j71KAPiAoAfJGErjVQ186BV1podqf1JqR1FVQGPxAxz
+02:24:35.090 SETUP victim3: long 24000 ETH against the vault's OracleAmm | 65KHDHE4kwevWVYA3AYMvRKJvhEY2SCcyEunrbtqTS3CXeHVHWaWafULjdY97MRYrCPgWBNE3m31bhbRD7zi1dro
+02:24:35.138 victim victim3 26ZmSNWrNvVLkFhQxi2qsycjMPy5WUQwkrkb9JNSBfVj: $2.000000 deposited, long 24000 ETH (notional $36.000000), capital $0.949588 + locked $1.000000 = $1.949588 -> 18.46x; below maintenance after ~2.92 %, bankrupt after ~5.42 % against it
+02:24:35.885 GOTO BTC +0.00% / ETH -6.50% (dead-leg case: ETH -6.5 %, liquidator OFF) from BTC -6.50% / ETH +0.00% @slot 531391905
+02:27:07.209 GOTO done: BTC -6.50% ($46750.000000) / ETH -6.50% ($1402.500000) @slot 531392533 after 151 s | conservation OK
+02:27:07.954 STATE victim3 bankrupt, liquidator OFF @slot 531392537
+02:27:07.955   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $69.456517 cumRepaid $69.456517 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.383285 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $1.232640 activeLegs 0
+02:27:07.955   ETH Active mark $1402.500000 (-6.50%) | oi L 24000 S 24000 | raw L 24000 S 24000 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.328950 cumRepaid $176.328950 (insFronted + cumRepaid == cumFronted) | buffer $20.000000 cumBadDebtPaid $0.000000 | realizedPool $0.000146 totalPosPnl $0.000000 rewardPot $0.498856 activeLegs 2
+02:27:07.955   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $21.621412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:07.955   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1239.435740 lockedMm $1.000000 totalMm $1.000000 totalIm $1.800000 | ETH S 24000 posPnl $0.000000 lockedMm $1.000000 cachedMm $1.000000 cachedIm $1.800000 unsettled $2.340071 | after siblings: eq $1242.775811 vs MM $1.000000 healthy
+02:27:07.955   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $47.144788 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:07.955   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $5.483641 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:07.955   victim1 H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:07.955   victim2 Ah5LAavJx2fQxo6bAnmhfpF4zh8pYVA2gV5VXG2BpJCW: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:07.955   victim3 26ZmSNWrNvVLkFhQxi2qsycjMPy5WUQwkrkb9JNSBfVj: capital $0.949588 lockedMm $1.000000 totalMm $1.000000 totalIm $1.800000 | ETH L 24000 posPnl $0.000000 lockedMm $1.000000 cachedMm $1.000000 cachedIm $1.800000 unsettled $-2.340072 | after siblings: eq $0.000000 vs MM $1.000000 LIQUIDATABLE BANKRUPT bad debt $0.390484
+02:27:07.955   conservation OK: V=$1738.366811 SPL=$1738.366811 C=$1316.635169 I=$400.000000 R=$0.000146 F=$1.731496 B=$20.000000 (C+I+R+F+B=$1738.366811)
+02:27:08.732 PROBE victim3 at BTC -6.50% / ETH -6.50% (slot 531392540); victim3 26ZmSNWrNvVLkFhQxi2qsycjMPy5WUQwkrkb9JNSBfVj: capital $0.949588 lockedMm $1.000000 totalMm $1.000000 totalIm $1.800000 | ETH L 24000 posPnl $0.000000 lockedMm $1.000000 cachedMm $1.000000 cachedIm $1.800000 unsettled $-2.340072 | after siblings: eq $0.000000 vs MM $1.000000 LIQUIDATABLE BANKRUPT bad debt $0.390484
+02:27:08.880    Liquidate mode 1 of the ETH L 24000 leg (whole leg) simulates ix#2 107 insufficientMargin (1358 CU)
+02:27:08.914    Liquidate mode 0 of the ETH L 24000 leg (whole leg) simulates OK (2899 CU)
+--- liquidator START (line 605 of liquidator.out)
+liquidator started (pid 3729346), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/6addc73/liq/liquidator.out
+02:27:54.707 STATE after 45 s of the liquidator: the LP's ETH short is DEAD (oi 0, raw > 0) on an ACTIVE market @slot 531392731
+02:27:54.708   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $69.456517 cumRepaid $69.456517 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.383285 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $1.232640 activeLegs 0
+02:27:54.708   ETH Active mark $1402.500000 (-6.50%) | oi L 0 S 0 | raw L 0 S 24000 | adl L 1000000000 S 0 | insurance $200.000000 insFronted $0.000000 cumFronted $176.328950 cumRepaid $176.328950 (insFronted + cumRepaid == cumFronted) | buffer $19.609516 cumBadDebtPaid $0.390484 | realizedPool $0.000147 totalPosPnl $0.000000 rewardPot $0.498856 activeLegs 1
+02:27:54.708   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $21.621412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:54.708   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1241.775811 lockedMm $1.000000 totalMm $1.000000 totalIm $1.000000 | ETH S 24000 posPnl $0.000000 lockedMm $1.000000 cachedMm $1.000000 cachedIm $1.000000 unsettled $0.000000 | after siblings: eq $1242.775811 vs MM $1.000000 healthy
+02:27:54.708   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $47.144788 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:54.708   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $5.483641 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:54.708   victim1 H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:54.708   victim2 Ah5LAavJx2fQxo6bAnmhfpF4zh8pYVA2gV5VXG2BpJCW: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:54.708   victim3 26ZmSNWrNvVLkFhQxi2qsycjMPy5WUQwkrkb9JNSBfVj: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:27:54.708   conservation OK: V=$1738.366811 SPL=$1738.366811 C=$1317.025652 I=$400.000000 R=$0.000147 F=$1.731496 B=$19.609516 (C+I+R+F+B=$1738.366811)
+02:27:55.492 PROBE vaultLp at BTC -6.50% / ETH -6.50% (slot 531392735); vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1241.775811 lockedMm $1.000000 totalMm $1.000000 totalIm $1.000000 | ETH S 24000 posPnl $0.000000 lockedMm $1.000000 cachedMm $1.000000 cachedIm $1.000000 unsettled $0.000000 | after siblings: eq $1242.775811 vs MM $1.000000 healthy
+02:27:55.650    Liquidate mode 1 of the ETH S 24000 leg (whole leg) simulates ix#2 115 adlHaircutActive (1097 CU)
+02:27:55.767    Liquidate mode 0 of the ETH S 24000 leg (whole leg) simulates ix#2 115 adlHaircutActive (1045 CU)
+02:27:56.662 ClearDeadLeg vaultLp ETH simulates OK (1256 CU)
+02:28:27.428 STATE 30 s later, liquidator still on (what it does with a dead leg) @slot 531392867
+02:28:27.429   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $69.456517 cumRepaid $69.456517 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.383285 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $1.232640 activeLegs 0
+02:28:27.429   ETH Active mark $1402.500000 (-6.50%) | oi L 0 S 0 | raw L 0 S 24000 | adl L 1000000000 S 0 | insurance $200.000000 insFronted $0.000000 cumFronted $176.328950 cumRepaid $176.328950 (insFronted + cumRepaid == cumFronted) | buffer $19.609516 cumBadDebtPaid $0.390484 | realizedPool $0.000147 totalPosPnl $0.000000 rewardPot $0.498856 activeLegs 1
+02:28:27.429   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $21.621412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:27.429   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1241.775811 lockedMm $1.000000 totalMm $1.000000 totalIm $1.000000 | ETH S 24000 posPnl $0.000000 lockedMm $1.000000 cachedMm $1.000000 cachedIm $1.000000 unsettled $0.000000 | after siblings: eq $1242.775811 vs MM $1.000000 healthy
+02:28:27.429   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $47.144788 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:27.429   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $5.483641 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:27.429   victim1 H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:27.429   victim2 Ah5LAavJx2fQxo6bAnmhfpF4zh8pYVA2gV5VXG2BpJCW: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:27.429   victim3 26ZmSNWrNvVLkFhQxi2qsycjMPy5WUQwkrkb9JNSBfVj: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:27.429   conservation OK: V=$1738.366811 SPL=$1738.366811 C=$1317.025652 I=$400.000000 R=$0.000147 F=$1.731496 B=$19.609516 (C+I+R+F+B=$1738.366811)
+02:28:28.264 ClearDeadLeg vaultLp ETH simulates OK (1254 CU)
+02:28:29.415 SETUP op 13 ClearDeadLeg vaultLp ETH (by the funder, permissionless) | 4cj3EPoJonRgVrQ67c3MYvFnbxvj9p1vWFy6vdu67tJ6LSBhGyBBMzLrRv4BMQ6ZPn47jrLxEdkSXtjaKNtwV8Pi
+02:28:38.157 STATE after op 13 ClearDeadLeg of the LP's dead ETH leg @slot 531392913
+02:28:38.158   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $69.456517 cumRepaid $69.456517 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.383285 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $1.232640 activeLegs 0
+02:28:38.158   ETH Active mark $1402.500000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $176.328950 cumRepaid $176.328950 (insFronted + cumRepaid == cumFronted) | buffer $19.609516 cumBadDebtPaid $0.390484 | realizedPool $0.000147 totalPosPnl $0.000000 rewardPot $0.498856 activeLegs 0
+02:28:38.158   cross J4BNDi4mD3tBkREuStamGSrfDXyJiJSw3ycPiTjhN6qF: capital $21.621412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:38.158   vaultLp J4L3FUQ5SPdXyA4hkM5ihxyDkr6x3gHDrWpxZ5L7oRiN: capital $1242.775811 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:38.158   takeover GRepXrTyU1K5t8Q5sZBUHxB7LAbXkfW9Gu5ZgP5mpwSB: capital $47.144788 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:38.158   canary 562eyQt4LQtE1VLgy8dUspuWfbPfL8gTRn2t7wgAKLG6: capital $5.483641 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:38.158   victim1 H7xD4YUvDUkK2hmsMFq5gYiKthUnm7CVTtZH4zf5AKMM: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:38.158   victim2 Ah5LAavJx2fQxo6bAnmhfpF4zh8pYVA2gV5VXG2BpJCW: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:38.158   victim3 26ZmSNWrNvVLkFhQxi2qsycjMPy5WUQwkrkb9JNSBfVj: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:28:38.158   conservation OK: V=$1738.366811 SPL=$1738.366811 C=$1317.025652 I=$400.000000 R=$0.000147 F=$1.731496 B=$19.609516 (C+I+R+F+B=$1738.366811)
