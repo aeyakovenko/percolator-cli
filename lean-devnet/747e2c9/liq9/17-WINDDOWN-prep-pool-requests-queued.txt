@@ -1,0 +1,18 @@
+03:14:01.147 RequestWithdraw 19999000 shares of ours (BTC buf; market Active) simulates OK
+03:14:02.290 SETUP RequestWithdraw 19999000 shares of the BTC buffer receipt ours | 2LgRNTTyhsUPs9nAnLFTQo1qjza9cxMFXvs999tMBbyrAY7esswoNSKUfm16ozXgmMYcKSxh7iNGuaxLKLPQvnGS
+03:14:02.346 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Active; Market.buffer $19.641741, cumBadDebtPaid $0.394085): totalShares 20000000, cash $19.641741 | receipt ours: shares 19999000, live value $19.640758 cash; queued 19999000 (unlock slot 531404536, exitCapPayout $19.640758) @slot 531404237
+03:14:02.356 conservation: @slot 531404237 V=$1718.843387 SPL=$1718.843387 C=$1278.010389 I=$400.000000 R=$0.000069 Rew=$1.191188 B=$39.641741
+03:14:04.312 SETUP fresh 136 B ins receipt wi1 on BTC: Deposit $2.000000 | Bs4gntP4FJ4jA8cdDHyN6cMcPRV5kY6rweNUwRRNeUGH4kyQocUKxEta77gVVQXm9vezjY5QDBB2HEG7rQZJQVe
+03:14:04.391 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market Active; Market.insurance $202.000000, insFronted $0.000000): totalShares 202000000, cash $202.000000 | receipt wi1: shares 2000000, live value $2.000000 cash; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531404245
+03:14:04.404 conservation: @slot 531404245 V=$1720.843387 SPL=$1720.843387 C=$1278.010389 I=$402.000000 R=$0.000069 Rew=$1.191188 B=$39.641741
+03:14:05.355 RequestWithdraw 2000000 shares of wi1 (BTC ins; market Active) simulates OK
+03:14:06.495 SETUP RequestWithdraw 2000000 shares of the BTC insurance receipt wi1 | 26U5vAauMKRNZJX4cc7G1SQpmM2S9LAN9yoS7eiDgKDFLMF5NAmpeF2gNCD9PbX8i5yDctEeXgSxmDJ8BXrzxAoK
+03:14:06.540 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market Active; Market.insurance $202.000000, insFronted $0.000000): totalShares 202000000, cash $202.000000 | receipt wi1: shares 2000000, live value $2.000000 cash; queued 2000000 (unlock slot 531404554, exitCapPayout $2.000000) @slot 531404255
+03:14:06.551 conservation: @slot 531404255 V=$1720.843387 SPL=$1720.843387 C=$1278.010389 I=$402.000000 R=$0.000069 Rew=$1.191188 B=$39.641741
+03:14:08.499 SETUP fresh 136 B buf receipt wb1 on BTC: Deposit $0.200000 | 3k2N9eBCKGP8T1J2AB498vPeVJQKYE6hQ1yRRSLAPwdUrKA3nLhhcnLKBuZnwXhGSpiGW53i6gvxtowsEuJe2eAy
+03:14:08.562 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Active; Market.buffer $19.841741, cumBadDebtPaid $0.394085): totalShares 20203647, cash $19.841741 | receipt wb1: shares 203647, live value $0.199999 cash; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531404264
+03:14:08.587 conservation: @slot 531404264 V=$1721.043387 SPL=$1721.043387 C=$1278.010389 I=$402.000000 R=$0.000069 Rew=$1.191188 B=$39.841741
+03:14:09.470 RequestWithdraw 203647 shares of wb1 (BTC buf; market Active) simulates OK
+03:14:10.618 SETUP RequestWithdraw 203647 shares of the BTC buffer receipt wb1 | 3c5sdTuKJJEGGtvrJthVtc9KHKWAcUSFXDpJNhcQHBYgjw6JcVRXbuCmQcEiPK7sbgD6GQ1ZNCYQrtpC471ACPU
+03:14:10.657 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Active; Market.buffer $19.841741, cumBadDebtPaid $0.394085): totalShares 20203647, cash $19.841741 | receipt wb1: shares 203647, live value $0.199999 cash; queued 203647 (unlock slot 531404571, exitCapPayout $0.199999) @slot 531404272
+03:14:10.666 conservation: @slot 531404272 V=$1721.043387 SPL=$1721.043387 C=$1278.010389 I=$402.000000 R=$0.000069 Rew=$1.191188 B=$39.841741

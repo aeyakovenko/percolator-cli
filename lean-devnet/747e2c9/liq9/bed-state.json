@@ -1,0 +1,225 @@
+{
+ "portfolios": {
+  "victim1": "44abF57D6GZArU2oZ3Ci9fYsaUCtwVFk2XVGzneXqJci",
+  "victim2": "ERGREhCexFznra4bTPS4zUMRiKCQYP3ATbbFmcpH8DKP",
+  "victim3": "29RQKfB8uHc1njLTdiYfqRifdN9wAmz6Utk7KMZimkBU"
+ },
+ "signatures": [
+  {
+   "label": "DepositCollateral $28.800000 into cross 2gi4QNuFcxeGmtxzFGBTTUiWZEbMohnSQxNeuKYw8E4C",
+   "sig": "2WYrRfGT9upBU5ZFLh23xwnNK9orNznd6CmffFgEFo8C5dtyYG8qjsi7R7WLUMRqgdHUwX7tfyxhfzTtcFkjddDb",
+   "at": "2026-12-10T03:03:03.292Z"
+  },
+  {
+   "label": "cross: short 99523 ETH against the vault's OracleAmm (held 54724 of 633333)",
+   "sig": "3rjHcy6FZSTBapDG2HWqU9Ggf1fKDWuYBFmXor8gE35kqGJDeWe3iNK1CP49DSqQVB7pX4pmhziK4xZuzQt2xnkf",
+   "at": "2026-12-10T03:03:05.195Z"
+  },
+  {
+   "label": "cross: short 99523 ETH against the vault's OracleAmm (held 154247 of 633333)",
+   "sig": "65VBAQ4taxF2qrNAd4u6v3wdMoGFk8qE7zYUUaLeYHyMk4hxBZwgVkfVvvcviugM9YnwefXMTqWVkggTTj4d9bwd",
+   "at": "2026-12-10T03:03:06.403Z"
+  },
+  {
+   "label": "cross: short 99523 ETH against the vault's OracleAmm (held 253770 of 633333)",
+   "sig": "nozgebUNfFGiozBG9ZGx6jvZoFa5ZAhv2NWeBXg5nnwKxf2FUF8VdkgagVj9ebT6KLgYRJLa8sRpjKiq3hebrgi",
+   "at": "2026-12-10T03:03:07.605Z"
+  },
+  {
+   "label": "cross: short 99523 ETH against the vault's OracleAmm (held 353293 of 633333)",
+   "sig": "46RjoBfnfMV5nQfwkTPKsyVAmyqJAJpwZ64ZvrhWQDnDpZyoTUsonXTAhujNyZ6WcAgiuprvvnXpv34o3qDZjgsp",
+   "at": "2026-12-10T03:03:08.692Z"
+  },
+  {
+   "label": "cross: short 99523 ETH against the vault's OracleAmm (held 452816 of 633333)",
+   "sig": "55PNbp5wjexAE7eUr8buFA4TQrTsxXCgKGFH1UXsF9ZaSVQXgYtQ5VM9yA1zKZnbquTuaUv8Dr7qU33dJnWsoETT",
+   "at": "2026-12-10T03:03:09.912Z"
+  },
+  {
+   "label": "cross: short 80994 ETH against the vault's OracleAmm (held 552339 of 633333)",
+   "sig": "55q7TF2GR5gbTp4pVoxqdDVDKNm2dzSis3V1xHXWcfa1gg9bKkdGVuH4k7ih6CViG4XybAWUDaE4s63b4cpv5raZ",
+   "at": "2026-12-10T03:03:11.092Z"
+  },
+  {
+   "label": "fresh 136 B buf receipt bq on BTC: Deposit $2.000000",
+   "sig": "4cpGkLWwFWAY7wLf9ZiiThkxZNi1YNQBCiFnaV7TFE1PxLaX8GhoEBtxQakpTyX5Ti2fgw8BywmAfkHiQhSDuEKe",
+   "at": "2026-12-10T03:03:24.478Z"
+  },
+  {
+   "label": "RequestWithdraw 2000000 shares of the BTC buffer receipt bq",
+   "sig": "jo2vnWXoJn6e9qC7Ch5QP8BYP7ZLRtv995sGp7r8gXY6X1GZWJW3hd3qZuZagYeWQYHs9GpSqJcaYiNqgmmPzGh",
+   "at": "2026-12-10T03:03:26.482Z"
+  },
+  {
+   "label": "RefreshLeg cross ETH (by the funder, permissionless)",
+   "sig": "3MiTbD8tc48E8NhvS8Sxr7HDQWGqhYfUoEtAmUwQffxqk47gfiaefa6okdLgCmbJTKitzm5zanbqbCSgWyQiHidq",
+   "at": "2026-12-10T03:05:33.969Z"
+  },
+  {
+   "label": "victim1: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "3WFa6xjCFYrZgy7m37ymLXcyzHifFvfVdh3ad7vQCN83LhLovfN5NJUtdPhYs7S78jVTk9qkxtm3pnj9WjHKd8B7",
+   "at": "2026-12-10T03:10:15.244Z"
+  },
+  {
+   "label": "victim1: long 720 BTC against the vault's OracleAmm",
+   "sig": "2okx5yRLY6KsYQYdZ6aiNo43iZn1gw8UY1Pdjy8WcqgbezNdvhZow6JvLhmD4PDPvkmV2APDdFukmyGTDqP6mqZP",
+   "at": "2026-12-10T03:10:16.463Z"
+  },
+  {
+   "label": "RefreshLeg vaultLp BTC (by the funder, permissionless)",
+   "sig": "2ychoLkWEQjgap41ooRKS8wzqp9wBBFzXswn6d9uEPKcs9jKQdenPKffpKoCfSyokNN35gwURaemX8M1crFuNAk3",
+   "at": "2026-12-10T03:12:50.485Z"
+  },
+  {
+   "label": "Withdraw 2000000 shares of the BTC buffer receipt bq",
+   "sig": "59HtY6RpQeYtkexwJPH9re7Y8d5cXsVopWaTkfiyvQLhqvreZPU9Xk5kmqd9JA7VMZpafXBrNatyFssCsgP53Mms",
+   "at": "2026-12-10T03:13:41.874Z"
+  },
+  {
+   "label": "RequestWithdraw 19999000 shares of the BTC buffer receipt ours",
+   "sig": "2LgRNTTyhsUPs9nAnLFTQo1qjza9cxMFXvs999tMBbyrAY7esswoNSKUfm16ozXgmMYcKSxh7iNGuaxLKLPQvnGS",
+   "at": "2026-12-10T03:14:02.290Z"
+  },
+  {
+   "label": "fresh 136 B ins receipt wi1 on BTC: Deposit $2.000000",
+   "sig": "Bs4gntP4FJ4jA8cdDHyN6cMcPRV5kY6rweNUwRRNeUGH4kyQocUKxEta77gVVQXm9vezjY5QDBB2HEG7rQZJQVe",
+   "at": "2026-12-10T03:14:04.311Z"
+  },
+  {
+   "label": "RequestWithdraw 2000000 shares of the BTC insurance receipt wi1",
+   "sig": "26U5vAauMKRNZJX4cc7G1SQpmM2S9LAN9yoS7eiDgKDFLMF5NAmpeF2gNCD9PbX8i5yDctEeXgSxmDJ8BXrzxAoK",
+   "at": "2026-12-10T03:14:06.495Z"
+  },
+  {
+   "label": "fresh 136 B buf receipt wb1 on BTC: Deposit $0.200000",
+   "sig": "3k2N9eBCKGP8T1J2AB498vPeVJQKYE6hQ1yRRSLAPwdUrKA3nLhhcnLKBuZnwXhGSpiGW53i6gvxtowsEuJe2eAy",
+   "at": "2026-12-10T03:14:08.499Z"
+  },
+  {
+   "label": "RequestWithdraw 203647 shares of the BTC buffer receipt wb1",
+   "sig": "3c5sdTuKJJEGGtvrJthVtc9KHKWAcUSFXDpJNhcQHBYgjw6JcVRXbuCmQcEiPK7sbgD6GQ1ZNCYQrtpC471ACPU",
+   "at": "2026-12-10T03:14:10.618Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 633333)",
+   "sig": "27Huo6Pnq15ZSHfvfGENuAZrdjggPmRb9cE4Qpt2j1kuRk2BUhQ19Z3S2SMnZTFTdp9JzggZFmxz1qzYj6oiDfrf",
+   "at": "2026-12-10T03:16:52.859Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 533810)",
+   "sig": "2ScZ2HTBjy6hS2jUoFQTDsqZtNXrRACRTmsmBX1e8BUbYmBQ79LJnXvvrp3u3iqeVhZa5xZQ5NE1WwVc6ZKaLwf6",
+   "at": "2026-12-10T03:16:54.059Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 434287)",
+   "sig": "2pLAmKiVpZjA2QYPpPGG3ynz99NrM1BhyhsqgHCJsjTDHfzqg4uHq8Cc1uSryFsrbF2NNsWxRRivGkNYBpNASWGp",
+   "at": "2026-12-10T03:16:55.693Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 334764)",
+   "sig": "4vLFbJyH49ZhoesW1q7v4rLgrZSqEu9VMsjef6y2cWe5RPpfZf4EcjRmKsjXJiRrsUTPYzayixp37pKSwMDxKam",
+   "at": "2026-12-10T03:16:56.916Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 235241)",
+   "sig": "4Xw7rWRsvprRpB3GeSJYzrtM9GjZvGssvqwa52QESWg2JsNcppJe5LyY3PSDLP9YaN1wh6UFidu5Bzptjzec7qbE",
+   "at": "2026-12-10T03:16:58.137Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 135718)",
+   "sig": "4j6EFD9LpTqrLH3j3SCWS1Gtf2sF2P6cf1rvFdzvngcnRBmxH54z2fsDvkBCVPoybD7Vz3612t3J6cghfbky7rwS",
+   "at": "2026-12-10T03:16:59.346Z"
+  },
+  {
+   "label": "cross: buy 36195 ETH to close (leg 36195)",
+   "sig": "2mLuQohEifhVkQhTGQyEM41VcrxiS4iRWgVLuiomVgtN49JaBEN2wvgZjJ55VsSpBgZaDgxQdQubR2Y3a2pZHtKa",
+   "at": "2026-12-10T03:17:00.563Z"
+  },
+  {
+   "label": "victim2: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "4GcUZB1YgCxdjTWbpLBcpRzzVV89fWbsGzo2T9t7Jh3yqnzrqvYYZaLHVncc6rRWLveJvcwW3UCGk5hUsvkwfTJK",
+   "at": "2026-12-10T03:17:02.458Z"
+  },
+  {
+   "label": "victim2: long 24000 ETH against the vault's OracleAmm",
+   "sig": "5v9g9Ez3t9G2CZjae4Y7bMU5SJk2x7VguAjghN1BxzcDtjVes4uQzexzpwYLviDpv9prG1W2E822Jb11VxRPTKL7",
+   "at": "2026-12-10T03:17:03.596Z"
+  },
+  {
+   "label": "RequestWithdrawVault 1099617524 shares of our vault receipt",
+   "sig": "39UDmpzN2cAb6YT2qZtcr9R8TnadH611bDj4qbK5JhuvkrjweVDzouJEqr6BjmFcyqDUxdUcqCu51yAX5uTmU4wp",
+   "at": "2026-12-10T03:20:49.391Z"
+  },
+  {
+   "label": "fresh 136 B buf receipt wb2 on BTC: Deposit $0.100000",
+   "sig": "5aFZme8itQMy464uWo9MyxoAZDTjP2diDfNTW2i4mH9r4dbZq2jVA2oQRs16LJPwHQgCnjbJbz1EX8saU6dn41se",
+   "at": "2026-12-10T03:20:51.393Z"
+  },
+  {
+   "label": "RequestWithdraw 101823 shares of the BTC buffer receipt wb2",
+   "sig": "3nGML8YZhYjMHV4XkKUjVVt8dadfskQEPrvBDvyShmyAvNdhv5xdbCFkzzEemdp4uw7tCQ8L9uKwo9P7zJ7SFnBs",
+   "at": "2026-12-10T03:20:53.527Z"
+  },
+  {
+   "label": "Withdraw 19999000 shares of the BTC buffer receipt ours",
+   "sig": "27tp2CdgTGBb58HD8F6KXB4JrVRvb2AyVSkcg9wbovkprcBtZce6FntLyDfV961A2fxpijaByuFGnkh7LrdwFdmt",
+   "at": "2026-12-10T03:20:55.894Z"
+  },
+  {
+   "label": "victim3: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "4r3a8KKn7HPBEh2WGLxQdfQDM6GtVtjyQuWUdi9YTSJdszVa5uztdTa4xqi5Wfbe7Z7r8AX2GWNMf3G3rmsAne39",
+   "at": "2026-12-10T03:20:57.994Z"
+  },
+  {
+   "label": "victim3: long 720 BTC against the vault's OracleAmm",
+   "sig": "3jd9cENtnjWoHAa1QCkpBgGMNyJwRjp3NHR9DcCuerGFNbfDowpphkqfBbpqNjD4wkUB5AHZ5V3bRSpXQ1y8AMSw",
+   "at": "2026-12-10T03:20:59.225Z"
+  },
+  {
+   "label": "WithdrawVault 860661059 shares of our vault receipt",
+   "sig": "391r44VbCFHrB8YPoFiB4PHehHnQNpTrG3cd95mX3bY8LDCWmRZzMkbAw6tB5svE7SihD91PzmYX8EheVuyZx3hX",
+   "at": "2026-12-10T03:23:28.220Z"
+  },
+  {
+   "label": "Withdraw 2000000 shares of the BTC insurance receipt wi1",
+   "sig": "2Urbb4PNbH9eVRiZCyJBTHXzo3DuToMYb1CEZDey4DVZ8knXNU79YgnZjzN552wSLkEeBMwHrUjBk4iRHJE53Ury",
+   "at": "2026-12-10T03:24:06.952Z"
+  },
+  {
+   "label": "RequestWithdraw 1000000 shares of the BTC insurance receipt ours",
+   "sig": "XDAhxBtkSpTrFMFUNa2n1T8zfd9RipNND9HDYF8pC2seFVtrgtUmjMUcJ9DJU9ghoP4XCN7svBZpVRMvvnjfpJW",
+   "at": "2026-12-10T03:24:09.164Z"
+  },
+  {
+   "label": "Withdraw 203647 shares of the BTC buffer receipt wb1",
+   "sig": "2MMtuQsMcMbwa25rxBP6A4gp3fa62kAGFHoKPXsGuZdt33fkAazE58aNYHsAvbu8ferfNUZshvvWCj4thA7rL9g4",
+   "at": "2026-12-10T03:24:12.259Z"
+  },
+  {
+   "label": "Withdraw 1000000 shares of the BTC insurance receipt ours",
+   "sig": "DNBPEnBqNb9aBGBnNtKNmvzB8eqpCGZcodVjfvFiBkMSzFfgokrmF9NgukRG1TSgCWnKGEFHY5xsKG9mpnYmh48",
+   "at": "2026-12-10T03:25:27.372Z"
+  },
+  {
+   "label": "RequestWithdraw 1000000 shares of the BTC insurance receipt ours",
+   "sig": "ZLbHZy6ustGmJbsnDW5jHRuXFPXPG4ZzW7o8N4LdvUcNxmzeck5GsjaNUmVzotc1G28YsaHHhrACtZzA5We6Uef",
+   "at": "2026-12-10T03:25:29.621Z"
+  },
+  {
+   "label": "Withdraw 101823 shares of the BTC buffer receipt wb2",
+   "sig": "MSg1BhZn5i8akMDhRP5JwjXw8xkMtzpSyVzW2a9ByBt9z6HJ1AGd2x2j37GyWuBbbJpchap5mzTDd1PLYSWP9yK",
+   "at": "2026-12-10T03:25:32.703Z"
+  },
+  {
+   "label": "WithdrawVault 238956465 shares of our vault receipt",
+   "sig": "rge6AU4UDahKD4QgPK7FWxENTZ8sWjGoLgD95Ldtm7UXfVknTcKjWCA1Dg3UoA13XoQ3bEYUsD5LvhTzbkjxXpM",
+   "at": "2026-12-10T03:25:35.987Z"
+  }
+ ],
+ "receipts": {
+  "bq": "EXKnPoauYazDBhjZdtoQDVFBezGHVY8a5wvub42YA4Yq",
+  "wi1": "5eUkgGwUPnc5knVTgFmeJNmJg2qb5J533jEMaz5xvWYD",
+  "wb1": "5wGsVY5LK6nRiYJmowQNp62FFHnKjYJbqvzuAVGM7g3K",
+  "wb2": "EBY1AD5S4kY7jtBeRngvrrN9QfDWX2Y2xfSXitgvi74R"
+ }
+}

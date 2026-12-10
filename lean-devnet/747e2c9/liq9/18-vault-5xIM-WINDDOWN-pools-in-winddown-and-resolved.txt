@@ -1,0 +1,159 @@
+liquidator pid 3822591 stopped
+--- the vault after the liquidations (the LP still holds its BTC short):
+03:20:46.424 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $1134.194705 (LP capital $1110.444704 + lockedMm $23.750001; totalIm $47.500001, posPnl $0.000000; 1 open leg(s)), totalShares 1099618524 | our receipt: shares 1099617524 worth $1134.193673; queued 0 (unlock slot 0, exitCapPayout $0.000000) | 5 x IM rule: free excess $896.694700 = min(capital, NAV - 5 x totalIm $237.500005); largest burn accepted now 0 shares -> $0.000000 @slot 531405919
+03:20:46.448 conservation: @slot 531405919 V=$1723.043387 SPL=$1723.043387 C=$1280.382836 I=$402.000000 R=$0.000102 Rew=$1.205588 B=$39.454861
+03:20:47.256 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $1134.194705 (LP capital $1110.444704 + lockedMm $23.750001; totalIm $47.500001, posPnl $0.000000; 1 open leg(s)), totalShares 1099618524 | our receipt: shares 1099617524 worth $1134.193673; queued 0 (unlock slot 0, exitCapPayout $0.000000) | 5 x IM rule: free excess $896.694700 = min(capital, NAV - 5 x totalIm $237.500005); largest burn accepted now 0 shares -> $0.000000 @slot 531405923
+ERR RangeError: pvWithdraw: burnShares must be > 0
+    at pvWithdraw (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/src/lean/percolator-vault.ts:190:26)
+    at <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/_r9-liq9-pools.ts:95:34)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+03:20:48.242 RequestWithdrawVault 1099617524 shares simulates OK
+03:20:49.392 SETUP RequestWithdrawVault 1099617524 shares of our vault receipt | 39UDmpzN2cAb6YT2qZtcr9R8TnadH611bDj4qbK5JhuvkrjweVDzouJEqr6BjmFcyqDUxdUcqCu51yAX5uTmU4wp
+03:20:49.434 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $1134.194705 (LP capital $1110.444704 + lockedMm $23.750001; totalIm $47.500001, posPnl $0.000000; 1 open leg(s)), totalShares 1099618524 | our receipt: shares 1099617524 worth $1134.193673; queued 1099617524 (unlock slot 531406231, exitCapPayout $1134.193673) | 5 x IM rule: free excess $896.694700 = min(capital, NAV - 5 x totalIm $237.500005); largest burn accepted now 869358761 shares -> $896.694700 @slot 531405932
+03:20:49.458 conservation: @slot 531405932 V=$1723.043387 SPL=$1723.043387 C=$1280.382836 I=$402.000000 R=$0.000102 Rew=$1.205588 B=$39.454861
+03:20:51.394 SETUP fresh 136 B buf receipt wb2 on BTC: Deposit $0.100000 | 5aFZme8itQMy464uWo9MyxoAZDTjP2diDfNTW2i4mH9r4dbZq2jVA2oQRs16LJPwHQgCnjbJbz1EX8saU6dn41se
+03:20:51.441 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Active; Market.buffer $19.941741, cumBadDebtPaid $0.394085): totalShares 20305470, cash $19.941741 | receipt wb2: shares 101823, live value $0.099999 cash; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531405940
+03:20:51.452 conservation: @slot 531405940 V=$1723.143387 SPL=$1723.143387 C=$1280.382836 I=$402.000000 R=$0.000102 Rew=$1.205588 B=$39.554861
+03:20:52.382 RequestWithdraw 101823 shares of wb2 (BTC buf; market Active) simulates OK
+03:20:53.527 SETUP RequestWithdraw 101823 shares of the BTC buffer receipt wb2 | 3nGML8YZhYjMHV4XkKUjVVt8dadfskQEPrvBDvyShmyAvNdhv5xdbCFkzzEemdp4uw7tCQ8L9uKwo9P7zJ7SFnBs
+03:20:53.574 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Active; Market.buffer $19.941741, cumBadDebtPaid $0.394085): totalShares 20305470, cash $19.941741 | receipt wb2: shares 101823, live value $0.099999 cash; queued 101823 (unlock slot 531406248, exitCapPayout $0.099999) @slot 531405949
+03:20:53.595 conservation: @slot 531405949 V=$1723.143387 SPL=$1723.143387 C=$1280.382836 I=$402.000000 R=$0.000102 Rew=$1.205588 B=$39.554861
+--- OUR BTC buffer receipt leaves (queued earlier): the buffer keeps only wb1 / wb2 and the dead shares
+03:20:54.417 waiting for the unlock slot 531404536 (now 531405952)
+03:20:54.506 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Active; Market.buffer $19.941741, cumBadDebtPaid $0.394085): totalShares 20305470, cash $19.941741 | receipt ours: shares 19999000, live value $19.640760 cash; queued 19999000 (unlock slot 531404536, exitCapPayout $19.640758) @slot 531405952
+03:20:54.647 Withdraw 19999000 shares of ours (market Active) simulates OK; client predicts a payout of $19.640758 (live value $19.640760, the request's cap $19.640758)
+03:20:55.894 SETUP Withdraw 19999000 shares of the BTC buffer receipt ours | 27tp2CdgTGBb58HD8F6KXB4JrVRvb2AyVSkcg9wbovkprcBtZce6FntLyDfV961A2fxpijaByuFGnkh7LrdwFdmt
+03:20:56.001 PAID $19.640758 (predicted $19.640758: MATCH; live value $19.640760, cap $19.640758)
+03:20:56.048 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Active; Market.buffer $0.300983, cumBadDebtPaid $0.394085): totalShares 306470, cash $0.300983 | receipt ours: shares 0, live value $0.000000 cash; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531405959
+03:20:56.058 conservation: @slot 531405959 V=$1703.502629 SPL=$1703.502629 C=$1280.382836 I=$402.000000 R=$0.000102 Rew=$1.205588 B=$19.914103
+03:20:57.995 SETUP victim3: InitPortfolio + DepositCollateral $2.000000 | 4r3a8KKn7HPBEh2WGLxQdfQDM6GtVtjyQuWUdi9YTSJdszVa5uztdTa4xqi5Wfbe7Z7r8AX2GWNMf3G3rmsAne39
+03:20:59.225 SETUP victim3: long 720 BTC against the vault's OracleAmm | 3jd9cENtnjWoHAa1QCkpBgGMNyJwRjp3NHR9DcCuerGFNbfDowpphkqfBbpqNjD4wkUB5AHZ5V3bRSpXQ1y8AMSw
+03:20:59.275 victim victim3 29RQKfB8uHc1njLTdiYfqRifdN9wAmz6Utk7KMZimkBU: $2.000000 deposited, long 720 BTC (notional $36.000000), capital $0.956791 + locked $1.000000 = $1.956791 -> 18.39x; below maintenance after ~2.94 %, bankrupt after ~5.44 % against it
+03:21:00.055 GOTO BTC -6.50% / ETH -6.50% (P7: BTC -6.5 %, liquidator OFF) from BTC +0.00% / ETH -6.50% @slot 531405975
+03:23:23.309 GOTO done: BTC -6.50% ($46750.000000) / ETH -6.50% ($1402.500000) @slot 531406571 after 143 s | conservation OK
+03:23:24.093 STATE P7: victim3 bankrupt, liquidator OFF; the BTC buffer is nearly empty @slot 531406575
+03:23:24.093   BTC Active mark $46750.000000 (-6.50%) | oi L 19720 S 19720 | raw L 19720 S 20467 | adl L 1000000000 S 963502223 | insurance $202.000000 insFronted $0.000000 cumFronted $67.640025 cumRepaid $67.640025 (insFronted + cumRepaid == cumFronted) | buffer $0.300983 cumBadDebtPaid $0.394085 | realizedPool $0.000049 totalPosPnl $0.000000 rewardPot $0.443600 activeLegs 3
+03:23:24.093   ETH Active mark $1402.500000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $109.753974 cumRepaid $109.753974 (insFronted + cumRepaid == cumFronted) | buffer $19.613120 cumBadDebtPaid $0.386880 | realizedPool $0.000053 totalPosPnl $0.000000 rewardPot $0.776388 activeLegs 0
+03:23:24.093   cross 2gi4QNuFcxeGmtxzFGBTTUiWZEbMohnSQxNeuKYw8E4C: capital $73.242783 lockedMm $23.750000 totalMm $23.750000 totalIm $47.500000 | BTC L 19000 posPnl $0.000000 lockedMm $23.750000 cachedMm $23.750000 cachedIm $47.500000 unsettled $-61.752021 | after siblings: eq $35.240762 vs MM $22.206250 healthy
+03:23:24.094   vaultLp CWvsk8m5s84NTui9sJi6jfJAhVJMshrUqHuWZKdqMqRe: capital $1109.573513 lockedMm $24.650001 totalMm $24.650001 totalIm $49.300001 | BTC S 20467 posPnl $0.000000 lockedMm $24.650001 cachedMm $24.650001 cachedIm $49.300001 unsettled $64.092096 | after siblings: eq $1198.315610 vs MM $23.047751 healthy
+03:23:24.094   takeover 8woRj1KRqyD8PAgZtxtpeVSxqWssm5nwoziE7Xp6e973: capital $49.195348 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:23:24.094   canary 9hp774AxKtaejjwFFcww4fM8BVk2FpN9EkgMhgFodNzp: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:23:24.094   victim1 44abF57D6GZArU2oZ3Ci9fYsaUCtwVFk2XVGzneXqJci: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:23:24.094   victim2 ERGREhCexFznra4bTPS4zUMRiKCQYP3ATbbFmcpH8DKP: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:23:24.094   victim3 29RQKfB8uHc1njLTdiYfqRifdN9wAmz6Utk7KMZimkBU: capital $0.956791 lockedMm $1.000000 totalMm $1.000000 totalIm $1.800000 | BTC L 720 posPnl $0.000000 lockedMm $1.000000 cachedMm $1.000000 cachedIm $1.800000 unsettled $-2.340077 | after siblings: eq $0.000000 vs MM $1.000000 LIQUIDATABLE BANKRUPT bad debt $0.383286
+03:23:24.094   conservation OK: V=$1705.502629 SPL=$1705.502629 C=$1282.368436 I=$402.000000 R=$0.000102 F=$1.219988 B=$19.914103 (C+I+R+F+B=$1705.502629)
+--- the vault's queued request has matured while the LP holds a position (5 x IM rule):
+03:23:24.921 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $1134.223514 (LP capital $1109.573513 + lockedMm $24.650001; totalIm $49.300001, posPnl $0.000000; 1 open leg(s)), totalShares 1099618524 | our receipt: shares 1099617524 worth $1134.222482; queued 1099617524 (unlock slot 531406231, exitCapPayout $1134.193673) | 5 x IM rule: free excess $887.723509 = min(capital, NAV - 5 x totalIm $246.500005); largest burn accepted now 860661059 shares -> $887.723509 @slot 531406579
+03:23:24.948 conservation: @slot 531406579 V=$1705.502629 SPL=$1705.502629 C=$1282.368436 I=$402.000000 R=$0.000102 Rew=$1.219988 B=$19.914103
+03:23:25.815 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $1134.223514 (LP capital $1109.573513 + lockedMm $24.650001; totalIm $49.300001, posPnl $0.000000; 1 open leg(s)), totalShares 1099618524 | our receipt: shares 1099617524 worth $1134.222482; queued 1099617524 (unlock slot 531406231, exitCapPayout $1134.193673) | 5 x IM rule: free excess $887.723509 = min(capital, NAV - 5 x totalIm $246.500005); largest burn accepted now 860661059 shares -> $887.723509 @slot 531406583
+03:23:25.944 WithdrawVault 1099617524 shares simulates ix#2 510 ins.minSharesNotMet; client: no slot / queue problem, payout $1134.193673 vs free excess $887.723509 (above it: the 5 x IM rule refuses, 510)
+03:23:25.954 conservation: @slot 531406583 V=$1705.502629 SPL=$1705.502629 C=$1282.368436 I=$402.000000 R=$0.000102 Rew=$1.219988 B=$19.914103
+03:23:26.776 waiting for slot 531406231 (now 531406587)
+03:23:26.833 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $1134.223514 (LP capital $1109.573513 + lockedMm $24.650001; totalIm $49.300001, posPnl $0.000000; 1 open leg(s)), totalShares 1099618524 | our receipt: shares 1099617524 worth $1134.222482; queued 1099617524 (unlock slot 531406231, exitCapPayout $1134.193673) | 5 x IM rule: free excess $887.723509 = min(capital, NAV - 5 x totalIm $246.500005); largest burn accepted now 860661059 shares -> $887.723509 @slot 531406587
+03:23:26.971 WithdrawVault 860661059 shares simulates OK; client: no slot / queue problem, payout $887.723509 vs free excess $887.723509
+03:23:28.221 SETUP WithdrawVault 860661059 shares of our vault receipt | 391r44VbCFHrB8YPoFiB4PHehHnQNpTrG3cd95mX3bY8LDCWmRZzMkbAw6tB5svE7SihD91PzmYX8EheVuyZx3hX
+03:23:28.242 PAID $887.723509 (predicted $887.723509: MATCH)
+03:23:28.300 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $310.592101 (LP capital $287.544350 + lockedMm $23.047751; totalIm $46.095501, posPnl $0.000000; 1 open leg(s)), totalShares 238957465 | our receipt: shares 238956465 worth $310.590801; queued 238956465 (unlock slot 531406231, exitCapPayout $246.470164) | 5 x IM rule: free excess $80.114596 = min(capital, NAV - 5 x totalIm $230.477505); largest burn accepted now 77672285 shares -> $80.114596 @slot 531406593
+03:23:28.325 conservation: @slot 531406593 V=$817.779120 SPL=$817.779120 C=$458.737023 I=$337.907953 R=$0.000053 Rew=$1.219988 B=$19.914103
+--- liquidator START with WINDDOWN_CLOSE=off (line 257)
+liquidator started (pid 3830818), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/747e2c9/liq9/keepers/liquidator.out
+03:24:04.135 STATE P7: after the liquidator's mode 0 on an (almost) empty buffer: BTC in WINDDOWN (close-out held back) @slot 531406744
+03:24:04.135   BTC WindDown mark $46750.000000 (-6.50%) | oi L 19000 S 19720 | raw L 19000 S 20467 | adl L 1000000000 S 963502223 | insurance $201.917748 insFronted $0.082252 cumFronted $131.732072 cumRepaid $131.649820 (insFronted + cumRepaid == cumFronted) | buffer $0.000000 cumBadDebtPaid $0.695068 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.443600 activeLegs 2
+03:24:04.136   ETH Active mark $1402.500000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $109.753974 cumRepaid $109.753974 (insFronted + cumRepaid == cumFronted) | buffer $19.613120 cumBadDebtPaid $0.386880 | realizedPool $0.000053 totalPosPnl $0.000000 rewardPot $0.776388 activeLegs 0
+03:24:04.136   cross 2gi4QNuFcxeGmtxzFGBTTUiWZEbMohnSQxNeuKYw8E4C: capital $13.034512 lockedMm $22.206250 totalMm $22.206250 totalIm $44.412500 | BTC L 19000 posPnl $0.000000 lockedMm $22.206250 cachedMm $22.206250 cachedIm $44.412500 unsettled $0.000000 | after siblings: eq $0.000000 vs MM $0.000000 healthy
+03:24:04.136   vaultLp CWvsk8m5s84NTui9sJi6jfJAhVJMshrUqHuWZKdqMqRe: capital $287.544350 lockedMm $23.047751 totalMm $23.047751 totalIm $46.095501 | BTC S 20467 posPnl $0.000000 lockedMm $23.047751 cachedMm $23.047751 cachedIm $46.095501 unsettled $0.000000 | after siblings: eq $0.000000 vs MM $0.000000 healthy
+03:24:04.136   takeover 8woRj1KRqyD8PAgZtxtpeVSxqWssm5nwoziE7Xp6e973: capital $49.195348 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:24:04.136   canary 9hp774AxKtaejjwFFcww4fM8BVk2FpN9EkgMhgFodNzp: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:24:04.136   victim1 44abF57D6GZArU2oZ3Ci9fYsaUCtwVFk2XVGzneXqJci: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:24:04.136   victim2 ERGREhCexFznra4bTPS4zUMRiKCQYP3ATbbFmcpH8DKP: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:24:04.136   victim3 29RQKfB8uHc1njLTdiYfqRifdN9wAmz6Utk7KMZimkBU: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:24:04.136   conservation OK: V=$817.779120 SPL=$817.779120 C=$395.028211 I=$401.917748 R=$0.000053 F=$1.219988 B=$19.613120 (C+I+R+F+B=$817.779120)
+--- pool operations IN WINDDOWN:
+03:24:04.939 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market WindDown; Market.insurance $201.917748, insFronted $0.082252): totalShares 202000000, cash $201.917748 + fronted $0.082252 | receipt ours: shares 199999000, live value $199.917562 cash + $0.081438 of the front; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531406747
+03:24:04.952 conservation: @slot 531406747 V=$817.779120 SPL=$817.779120 C=$395.028211 I=$401.917748 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:24:05.813 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market WindDown; Market.insurance $201.917748, insFronted $0.082252): totalShares 202000000, cash $201.917748 + fronted $0.082252 | receipt wi1: shares 2000000, live value $1.999185 cash + $0.000815 of the front; queued 2000000 (unlock slot 531404554, exitCapPayout $2.000000) @slot 531406751
+03:24:05.865 Withdraw 2000000 shares of wi1 (market WindDown) simulates OK; client predicts a payout of $1.999185 (live value $1.999185, the request's cap $2.000000)
+03:24:06.952 SETUP Withdraw 2000000 shares of the BTC insurance receipt wi1 | 2Urbb4PNbH9eVRiZCyJBTHXzo3DuToMYb1CEZDey4DVZ8knXNU79YgnZjzN552wSLkEeBMwHrUjBk4iRHJE53Ury
+03:24:06.972 PAID $1.999185 (predicted $1.999185: MATCH; live value $1.999185, cap $2.000000: the cap did NOT protect the queued exit from the fall of the live value)
+03:24:07.033 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market WindDown; Market.insurance $199.918563, insFronted $0.082252): totalShares 200000000, cash $199.918563 + fronted $0.082252 | receipt wi1: shares 0, live value $0.000000 cash; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531406756
+03:24:07.043 conservation: @slot 531406756 V=$815.779935 SPL=$815.779935 C=$395.028211 I=$399.918563 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:24:08.019 RequestWithdraw 1000000 shares of ours (BTC ins; market WindDown) simulates OK
+03:24:09.164 SETUP RequestWithdraw 1000000 shares of the BTC insurance receipt ours | XDAhxBtkSpTrFMFUNa2n1T8zfd9RipNND9HDYF8pC2seFVtrgtUmjMUcJ9DJU9ghoP4XCN7svBZpVRMvvnjfpJW
+03:24:09.195 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market WindDown; Market.insurance $199.918563, insFronted $0.082252): totalShares 200000000, cash $199.918563 + fronted $0.082252 | receipt ours: shares 199999000, live value $199.917563 cash + $0.082251 of the front; queued 1000000 (unlock slot 531407064, exitCapPayout $1.000004) @slot 531406765
+03:24:09.219 conservation: @slot 531406765 V=$815.779935 SPL=$815.779935 C=$395.028211 I=$399.918563 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:24:10.040 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market WindDown; Market.buffer $0.000000, cumBadDebtPaid $0.695068): totalShares 306470, cash $0.000000 | receipt wb1: shares 203647, live value $0.000000 cash; queued 203647 (unlock slot 531404571, exitCapPayout $0.199999) @slot 531406769
+03:24:10.053 conservation: @slot 531406769 V=$815.779935 SPL=$815.779935 C=$395.028211 I=$399.918563 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:24:10.890 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market WindDown; Market.buffer $0.000000, cumBadDebtPaid $0.695068): totalShares 306470, cash $0.000000 | receipt wb1: shares 203647, live value $0.000000 cash; queued 203647 (unlock slot 531404571, exitCapPayout $0.199999) @slot 531406772
+03:24:11.019 Withdraw 203647 shares of wb1 (market WindDown) simulates OK; client predicts a payout of $0.000000 (live value $0.000000, the request's cap $0.199999)
+03:24:12.260 SETUP Withdraw 203647 shares of the BTC buffer receipt wb1 | 2MMtuQsMcMbwa25rxBP6A4gp3fa62kAGFHoKPXsGuZdt33fkAazE58aNYHsAvbu8ferfNUZshvvWCj4thA7rL9g4
+03:24:12.360 PAID $0.000000 (predicted $0.000000: MATCH; live value $0.000000, cap $0.199999: the cap did NOT protect the queued exit from the fall of the live value)
+03:24:12.419 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market WindDown; Market.buffer $0.000000, cumBadDebtPaid $0.695068): totalShares 102823, cash $0.000000 | receipt wb1: shares 0, live value $0.000000 cash; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531406779
+03:24:12.428 conservation: @slot 531406779 V=$815.779935 SPL=$815.779935 C=$395.028211 I=$399.918563 R=$0.000053 Rew=$1.219988 B=$19.613120
+liquidator pid 3830850 stopped
+--- liquidator START, WINDDOWN_CLOSE default on (line 270)
+liquidator started (pid 3832879), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/747e2c9/liq9/keepers/liquidator.out
+03:25:09.254 STATE P7: after the liquidator's close-out (op 13, ResolveMarket, ClaimResolved) @slot 531407015
+03:25:09.255   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $199.918563 insFronted $0.000000 cumFronted $131.732072 cumRepaid $131.649820 (insFronted + cumRepaid != cumFronted) | buffer $0.000000 cumBadDebtPaid $0.695068 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.443600 activeLegs 0
+03:25:09.255   ETH Active mark $1402.500000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $109.753974 cumRepaid $109.753974 (insFronted + cumRepaid == cumFronted) | buffer $19.613120 cumBadDebtPaid $0.386880 | realizedPool $0.000053 totalPosPnl $0.000000 rewardPot $0.776388 activeLegs 0
+03:25:09.255   cross 2gi4QNuFcxeGmtxzFGBTTUiWZEbMohnSQxNeuKYw8E4C: capital $35.240762 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:09.255   vaultLp CWvsk8m5s84NTui9sJi6jfJAhVJMshrUqHuWZKdqMqRe: capital $310.592101 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:09.255   takeover 8woRj1KRqyD8PAgZtxtpeVSxqWssm5nwoziE7Xp6e973: capital $49.195348 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:09.255   canary 9hp774AxKtaejjwFFcww4fM8BVk2FpN9EkgMhgFodNzp: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:09.255   victim1 44abF57D6GZArU2oZ3Ci9fYsaUCtwVFk2XVGzneXqJci: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:09.255   victim2 ERGREhCexFznra4bTPS4zUMRiKCQYP3ATbbFmcpH8DKP: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:09.255   victim3 29RQKfB8uHc1njLTdiYfqRifdN9wAmz6Utk7KMZimkBU: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:09.255   conservation OK: V=$815.779935 SPL=$815.779935 C=$395.028211 I=$399.918563 R=$0.000053 F=$1.219988 B=$19.613120 (C+I+R+F+B=$815.779935)
+--- pool operations after ResolveMarket:
+03:25:10.072 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market Resolved; Market.insurance $199.918563, insFronted $0.000000): totalShares 200000000, cash $199.918563 | receipt ours: shares 199999000, live value $199.917563 cash; queued 1000000 (unlock slot 531407064, exitCapPayout $1.000004) @slot 531407019
+03:25:10.099 conservation: @slot 531407019 V=$815.779935 SPL=$815.779935 C=$395.028211 I=$399.918563 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:25:10.949 waiting for the unlock slot 531407064 (now 531407021)
+03:25:26.073 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market Resolved; Market.insurance $199.918563, insFronted $0.000000): totalShares 200000000, cash $199.918563 | receipt ours: shares 199999000, live value $199.917563 cash; queued 1000000 (unlock slot 531407064, exitCapPayout $1.000004) @slot 531407085
+03:25:26.201 Withdraw 1000000 shares of ours (market Resolved) simulates OK; client predicts a payout of $0.999592 (live value $0.999592, the request's cap $1.000004)
+03:25:27.372 SETUP Withdraw 1000000 shares of the BTC insurance receipt ours | DNBPEnBqNb9aBGBnNtKNmvzB8eqpCGZcodVjfvFiBkMSzFfgokrmF9NgukRG1TSgCWnKGEFHY5xsKG9mpnYmh48
+03:25:27.472 PAID $0.999592 (predicted $0.999592: MATCH; live value $0.999592, cap $1.000004: the cap did NOT protect the queued exit from the fall of the live value)
+03:25:27.531 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market Resolved; Market.insurance $198.918971, insFronted $0.000000): totalShares 199000000, cash $198.918971 | receipt ours: shares 198999000, live value $198.917971 cash; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531407091
+03:25:27.541 conservation: @slot 531407091 V=$814.780343 SPL=$814.780343 C=$395.028211 I=$398.918971 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:25:28.474 RequestWithdraw 1000000 shares of ours (BTC ins; market Resolved) simulates OK
+03:25:29.621 SETUP RequestWithdraw 1000000 shares of the BTC insurance receipt ours | ZLbHZy6ustGmJbsnDW5jHRuXFPXPG4ZzW7o8N4LdvUcNxmzeck5GsjaNUmVzotc1G28YsaHHhrACtZzA5We6Uef
+03:25:29.666 BTC INSURANCE pool AsDTo5b3FKR4UdQVw5j6MtufVTicyqaNLEfyDzVemQ98 (market Resolved; Market.insurance $198.918971, insFronted $0.000000): totalShares 199000000, cash $198.918971 | receipt ours: shares 198999000, live value $198.917971 cash; queued 1000000 (unlock slot 531407399, exitCapPayout $0.999592) @slot 531407100
+03:25:29.676 conservation: @slot 531407100 V=$814.780343 SPL=$814.780343 C=$395.028211 I=$398.918971 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:25:30.494 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Resolved; Market.buffer $0.000000, cumBadDebtPaid $0.695068): totalShares 102823, cash $0.000000 | receipt wb2: shares 101823, live value $0.000000 cash; queued 101823 (unlock slot 531406248, exitCapPayout $0.099999) @slot 531407103
+03:25:30.507 conservation: @slot 531407103 V=$814.780343 SPL=$814.780343 C=$395.028211 I=$398.918971 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:25:31.354 waiting for the unlock slot 531406248 (now 531407107)
+03:25:31.399 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Resolved; Market.buffer $0.000000, cumBadDebtPaid $0.695068): totalShares 102823, cash $0.000000 | receipt wb2: shares 101823, live value $0.000000 cash; queued 101823 (unlock slot 531406248, exitCapPayout $0.099999) @slot 531407107
+03:25:31.534 Withdraw 101823 shares of wb2 (market Resolved) simulates OK; client predicts a payout of $0.000000 (live value $0.000000, the request's cap $0.099999)
+03:25:32.703 SETUP Withdraw 101823 shares of the BTC buffer receipt wb2 | MSg1BhZn5i8akMDhRP5JwjXw8xkMtzpSyVzW2a9ByBt9z6HJ1AGd2x2j37GyWuBbbJpchap5mzTDd1PLYSWP9yK
+03:25:32.803 PAID $0.000000 (predicted $0.000000: MATCH; live value $0.000000, cap $0.099999: the cap did NOT protect the queued exit from the fall of the live value)
+03:25:32.863 BTC BUFFER pool H671aVFgCD3hYih2W2Ku3TFYAXnAKdSHtrFuwujBqsfG (market Resolved; Market.buffer $0.000000, cumBadDebtPaid $0.695068): totalShares 1000, cash $0.000000 | receipt wb2: shares 0, live value $0.000000 cash; queued 0 (unlock slot 0, exitCapPayout $0.000000) @slot 531407113
+03:25:32.874 conservation: @slot 531407113 V=$814.780343 SPL=$814.780343 C=$395.028211 I=$398.918971 R=$0.000053 Rew=$1.219988 B=$19.613120
+--- the vault after unwinding:
+03:25:33.702 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $310.592101 (LP capital $310.592101 + lockedMm $0.000000; totalIm $0.000000, posPnl $0.000000; 0 open leg(s)), totalShares 238957465 | our receipt: shares 238956465 worth $310.590801; queued 238956465 (unlock slot 531406231, exitCapPayout $246.470164) | 5 x IM rule: free excess $310.592101 = min(capital, NAV - 5 x totalIm $0.000000); largest burn accepted now 238956465 shares -> $246.470164 @slot 531407117
+03:25:33.729 conservation: @slot 531407117 V=$814.780343 SPL=$814.780343 C=$395.028211 I=$398.918971 R=$0.000053 Rew=$1.219988 B=$19.613120
+03:25:34.529 waiting for slot 531406231 (now 531407117)
+03:25:34.608 PercolatorVault 6hN43qLZPzL68ph6auGsjbaExSRfLm7sbcRwGukpA2DY: NAV $310.592101 (LP capital $310.592101 + lockedMm $0.000000; totalIm $0.000000, posPnl $0.000000; 0 open leg(s)), totalShares 238957465 | our receipt: shares 238956465 worth $310.590801; queued 238956465 (unlock slot 531406231, exitCapPayout $246.470164) | 5 x IM rule: free excess $310.592101 = min(capital, NAV - 5 x totalIm $0.000000); largest burn accepted now 238956465 shares -> $246.470164 @slot 531407117
+03:25:34.742 WithdrawVault 238956465 shares simulates OK; client: no slot / queue problem, payout $246.470164 vs free excess $310.592101
+03:25:35.987 SETUP WithdrawVault 238956465 shares of our vault receipt | rge6AU4UDahKD4QgPK7FWxENTZ8sWjGoLgD95Ldtm7UXfVknTcKjWCA1Dg3UoA13XoQ3bEYUsD5LvhTzbkjxXpM
+03:25:36.008 PAID $246.470164 (predicted $246.470164: MATCH)
+ERR TypeError: Cannot read properties of null (reading 'length')
+    at expectAcc (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/src/lean/percolator-vault.ts:239:9)
+    at parsePvReceipt (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/src/lean/percolator-vault.ts:255:3)
+    at vaultState (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/_r9-liq9-pools.ts:43:106)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/_r9-liq9-pools.ts:97:283)
+ERR TypeError: Cannot read properties of null (reading 'length')
+    at expectAcc (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/src/lean/percolator-vault.ts:239:9)
+    at parsePvReceipt (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/src/lean/percolator-vault.ts:255:3)
+    at vaultState (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/_r9-liq9-pools.ts:43:106)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/_r9-liq9-pools.ts:87:15)
+03:25:37.608 STATE FINAL @slot 531407130
+03:25:37.609   BTC Resolved mark $46750.000000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $198.918971 insFronted $0.000000 cumFronted $131.732072 cumRepaid $131.649820 (insFronted + cumRepaid != cumFronted) | buffer $0.000000 cumBadDebtPaid $0.695068 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.443600 activeLegs 0
+03:25:37.609   ETH Active mark $1402.500000 (-6.50%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $109.753974 cumRepaid $109.753974 (insFronted + cumRepaid == cumFronted) | buffer $19.613120 cumBadDebtPaid $0.386880 | realizedPool $0.000053 totalPosPnl $0.000000 rewardPot $0.776388 activeLegs 0
+03:25:37.609   cross 2gi4QNuFcxeGmtxzFGBTTUiWZEbMohnSQxNeuKYw8E4C: capital $35.240762 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:37.609   vaultLp CWvsk8m5s84NTui9sJi6jfJAhVJMshrUqHuWZKdqMqRe: capital $64.121937 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:37.609   takeover 8woRj1KRqyD8PAgZtxtpeVSxqWssm5nwoziE7Xp6e973: capital $49.195348 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:37.609   canary 9hp774AxKtaejjwFFcww4fM8BVk2FpN9EkgMhgFodNzp: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:37.609   victim1 44abF57D6GZArU2oZ3Ci9fYsaUCtwVFk2XVGzneXqJci: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:37.609   victim2 ERGREhCexFznra4bTPS4zUMRiKCQYP3ATbbFmcpH8DKP: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:37.609   victim3 29RQKfB8uHc1njLTdiYfqRifdN9wAmz6Utk7KMZimkBU: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+03:25:37.609   conservation OK: V=$568.310179 SPL=$568.310179 C=$148.558047 I=$398.918971 R=$0.000053 F=$1.219988 B=$19.613120 (C+I+R+F+B=$568.310179)

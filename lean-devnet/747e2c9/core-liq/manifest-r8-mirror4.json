@@ -1,0 +1,35 @@
+{
+  "signatures": {
+    "deploy.percolator": "31Hb8RCyXTFvwUqEbE621LPgXhbT7U9hSwZ4QBupgFEjS2WGEJeByx8LE2iwHH2e7pV5NYrtr4H6Tvayr3er5Kjq",
+    "deploy.oracle_adapter": "4uSTkN54jUy8929143woMWnT3CBs2eC9SHBrLFcPwAh3NDejjwNrEcuGZRtUa2zc7q4DwLpE1jPTY8Tj2LTVtwha",
+    "deploy.reward_module": "2oMvKixevuJJrKftEHosMkhbB3MKJcMFnZAhqaC8Td6YNAaXcF9sAnNv5Gx6eTDuysF9WAGjA6d2ysMBMwb9Cxrs",
+    "deploy.insurance_module": "4ji49LEbvSsH28yLjRUGc4PFHCJQUz9xysBy5T4M2fb7SsBhtXiAZnM2kFrkk8MbXho6abdsLnHQr3Axt5g6z2yQ",
+    "deploy.oracle_amm_matcher": "243MqdkYieFEvaaPEYbJW3cmjgNngobuTMmm2QiFJMHAnCQvGV7mfNhs8Un2KnfXuxdvaCRT68z4nNm1gbKZLd8o"
+  },
+  "programs": {
+    "percolator": {
+      "id": "Ak3EtKcekRUx67i95D66AMwMg6xg9bLQAh7zhuv6DbGV",
+      "sha256": "723105606b8e60285ef1186a20ac4f02583e14515cb58e329aac29d2a3bdc650",
+      "len": 86944,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+    },
+    "oracle_adapter": {
+      "id": "F3Ahe158jdT2hGoLeRpyeRzvMpEdqvp1AWzAKc3zx7er",
+      "sha256": "7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf",
+      "len": 22240,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+    },
+    "reward_module": {
+      "id": "J16SWaQi9cvAPTiZXK9xbHWrrZLBx9WmzpLrrq1RafdP",
+      "sha256": "2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd",
+      "len": 25320,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+    },
+    "insurance_module": {
+      "id": "Dw5i45MNYfnUZ2XhpVGGTWpwqcEazzF2dbRFWkmEb236",
+      "sha256": "0eb4e2422a8e90fa056d8fa65466776aeac2dd150bd9ea051fcfc5972e2c97a3",
+      "len": 19120,
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+    }
+  }
+}

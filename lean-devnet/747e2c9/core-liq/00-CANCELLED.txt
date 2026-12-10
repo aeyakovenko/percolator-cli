@@ -1,0 +1,1 @@
+CANCELLED (owner approved round 9): the in-place 747e2c9 core smoke under round 8. Only this partial deploy of a fresh round-8 mirror 4 ran (the 2bb0aa2 ELFs to NEW devnet program ids; stopped during the percolator_vault deploy; no Dex, no market). Mirror 3 was not touched.
