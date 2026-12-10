@@ -268,8 +268,8 @@
   "programs": {
     "percolator": {
       "id": "HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn",
-      "sha256": "eaac35fe91bedc0883156d831734b15e519b12babc681b57bfc8cab6dd138b00",
-      "len": 91176,
+      "sha256": "663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e",
+      "len": 92696,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_adapter": {

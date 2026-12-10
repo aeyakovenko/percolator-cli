@@ -53,7 +53,7 @@ export const LEAN_REV = "747e2c9";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
  *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
-  percolator: { len: 91_176, sha256: "eaac35fe91bedc0883156d831734b15e519b12babc681b57bfc8cab6dd138b00", since: "747e2c9" },
+  percolator: { len: 92_696, sha256: "663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e", since: "05ee246" },
   oracle_adapter: { len: 23_904, sha256: "ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0", since: "747e2c9" },
   reward_module: { len: 27_520, sha256: "75079e987e3252606ca66409eee26f32229607d8b05096b1e3df148cb150ed58", since: "747e2c9" },
   insurance_module: { len: 22_800, sha256: "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a", since: "747e2c9" },
