@@ -244,14 +244,14 @@
     },
     "oracle_adapter": {
       "id": "DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU",
-      "sha256": "7efbdbb49b3b5ab191c7b6021468124e26656bd371c91d76ca7211981b93fdbf",
-      "len": 22240,
+      "sha256": "61f1be99c27af91f249da9035303fa71283805b82b0b80534d9f8ac846367b18",
+      "len": 23848,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "reward_module": {
       "id": "FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV",
-      "sha256": "2adc384279c38235ad9b309cb73f709711f5f49ff4406c8f3e9b432a715828dd",
-      "len": 25320,
+      "sha256": "c6350f5297b41392e34fef6752b56f9632d033acddaaf440357a312766ebde89",
+      "len": 27112,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {
