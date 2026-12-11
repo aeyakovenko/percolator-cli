@@ -1,8 +1,9 @@
 /**
- * IncentivesModule client (`incentives_module.so`, percolator-lean e016229 — DEVNET ONLY, not part of the live mainnet
- * set): the minimum needed to keep a receipt's reward score when its owner changes it. e016229 vs e9d9b6f: same
- * account layouts, PDAs and instruction data; the only ABI delta on this program is that CloseReceiptCheckpoint accepts
- * the signing owner itself as `dest` (e9d9b6f rejected that duplicate account with 800).
+ * IncentivesModule client (`incentives_module.so`, percolator-lean 2728492 — DEVNET ONLY, not part of the live mainnet
+ * set): the minimum needed to keep a receipt's reward score when its owner changes it, and InitIncentives.
+ * 2728492 vs e016229: InitIncentives takes an OPTIONAL genesis-target tail (`incInitIncentives`, the genesis-deadlock
+ * fix); the 113-byte form, every other instruction, the layouts and the PDAs are unchanged. e016229 vs e9d9b6f:
+ * CloseReceiptCheckpoint accepts the signing owner itself as `dest` (e9d9b6f rejected that duplicate account with 800).
  *
  * WHY THIS EXISTS (owner rule: "a top up should happen after the receipt is consumed for rewards")
  *   SubmitReceipt scores `floor(floor(activeShares x slots / epochLenSlots) x weight / 10000)` over the slots since
@@ -65,6 +66,48 @@ export const deriveIncCheckpoint = (inc: PublicKey, cfg: PublicKey, receipt: Pub
 export const deriveIncTarget = (inc: PublicKey, cfg: PublicKey, targetKey: PublicKey) => pda(inc, Buffer.from("inct"), cfg.toBuffer(), targetKey.toBuffer());
 
 // ---------------------------------------------------------------- builders
+/** IncentivesModule MAX_TARGETS (maxTargets of InitIncentives is 1..1024) */
+export const INC_MAX_TARGETS = 1024n;
+/** A genesis target of InitIncentives (percolator-lean 2728492): in force from the genesis epoch (activeWeight =
+ *  weight, nothing pending). kind: 0 vault (targetKey = the PercolatorVault state), 1 insurance pool, 2 buffer pool
+ *  (targetKey = the InsuranceModule pool PDA). The program accepts kinds up to 4, but SubmitReceipt scores only 0..2
+ *  (805 otherwise), so a target of kind 3 / 4 could never earn: this client refuses it. */
+export interface IncGenesisTarget { kind: 0 | 1 | 2; targetKey: PublicKey; receiptProgram: PublicKey; weight: bigint }
+export interface IncInitArgs { cfg: PublicKey; mint: PublicKey; initEpochMint: bigint; rampStep: bigint; terminalEpochMint: bigint; epochLenSlots: bigint; activationDelayEpochs: bigint; maxTargets: bigint;
+  govProgram: PublicKey; govRealm: PublicKey; genesisTargets?: IncGenesisTarget[] }
+/** op 0 InitIncentives. `cfg` = a fresh 192 B account owned by the program that SIGNS; the mint's authority must
+ *  already be the PDA ["incm", cfg] with no freeze authority (801 otherwise). Data: `[0, initEpochMint, rampStep,
+ *  terminalEpochMint, epochLenSlots, activationDelayEpochs, maxTargets, govProgram, govRealm]` (113 B).
+ *  percolator-lean 2728492 (the genesis-deadlock fix): optional genesis targets, appended as `[count u8, count x (kind
+ *  u8, targetKey 32, receiptProgram 32, weight u64)]` with each target's record ["inct", cfg, targetKey] passed
+ *  writable after tokProg, in the same order. Every record must be allocated beforehand (AllocRecord kind Target, see
+ *  `incAllocGenesisTargets`: it does not read cfg, so it can run before or in the same transaction). The program
+ *  checks count 1..255, count <= maxTargets (815), each weight 1..10000 and their sum <= 10000 (800), the canonical
+ *  address and order (708), no duplicates (700). Without (or with an empty) `genesisTargets` the data is the 113-byte
+ *  form: a distributor with no target, as before — whose targets then exist only through ApplyGovProposal. Use the
+ *  genesis tail when the reward coin is also the vote coin and only the PDA can mint it (supply 0 at birth): without a
+ *  target nothing can earn, so the supply stays 0 and CreateProposal (which needs supply > 0) is impossible. */
+export function incInitIncentives(inc: PublicKey, a: IncInitArgs) {
+  const g = a.genesisTargets ?? [];
+  if (a.maxTargets < 1n || a.maxTargets > INC_MAX_TARGETS) throw new RangeError(`incInitIncentives: maxTargets must be 1..${INC_MAX_TARGETS}`);
+  if (g.length > 255) throw new RangeError("incInitIncentives: at most 255 genesis targets (count is one byte)");
+  if (BigInt(g.length) > a.maxTargets) throw new RangeError(`incInitIncentives: ${g.length} genesis targets > maxTargets ${a.maxTargets} (the program answers 815)`);
+  let sum = 0n; const seen = new Set<string>();
+  for (const t of g) {
+    if (![0, 1, 2].includes(t.kind)) throw new RangeError(`incInitIncentives: genesis target kind ${t.kind} (0 vault, 1 insurance pool, 2 buffer pool; SubmitReceipt scores no other kind)`);
+    if (t.weight < 1n || t.weight > BPS) throw new RangeError(`incInitIncentives: genesis weight ${t.weight} must be 1..10000 (800)`);
+    if (seen.has(t.targetKey.toBase58())) throw new RangeError(`incInitIncentives: genesis target ${t.targetKey.toBase58()} twice (700)`);
+    seen.add(t.targetKey.toBase58()); sum += t.weight;
+  }
+  if (sum > BPS) throw new RangeError(`incInitIncentives: genesis weights sum to ${sum} > 10000 (800)`);
+  const tail = g.length ? Buffer.concat([Buffer.from([g.length]), ...g.map((t) => Buffer.concat([Buffer.from([t.kind]), t.targetKey.toBuffer(), t.receiptProgram.toBuffer(), le8(t.weight)]))]) : Buffer.alloc(0);
+  return new TransactionInstruction({ programId: inc, keys: [w(a.cfg, true), r(a.mint), r(TOKEN_PROGRAM_ID), ...g.map((t) => w(deriveIncTarget(inc, a.cfg, t.targetKey)))],
+    data: Buffer.concat([Buffer.from([INC_IX.InitIncentives]), le8(a.initEpochMint), le8(a.rampStep), le8(a.terminalEpochMint), le8(a.epochLenSlots), le8(a.activationDelayEpochs), le8(a.maxTargets), a.govProgram.toBuffer(), a.govRealm.toBuffer(), tail]) });
+}
+/** The AllocRecord (kind Target) instructions of the genesis targets' records, to send before / with InitIncentives;
+ *  `lamports` = the rent of INC_TARGET_SIZE (136 B) bytes. */
+export const incAllocGenesisTargets = (inc: PublicKey, a: { payer: PublicKey; cfg: PublicKey; targets: Pick<IncGenesisTarget, "targetKey">[]; lamports: bigint }) =>
+  a.targets.map((t) => incAllocRecord(inc, { payer: a.payer, kind: INC_RECORD.Target, record: deriveIncTarget(inc, a.cfg, t.targetKey), cfg: a.cfg, key2: t.targetKey.toBuffer(), lamports: a.lamports }));
 /** op 5 AllocRecord: System allocation of a canonical record address; `lamports` = its rent (0 when already funded). */
 export function incAllocRecord(inc: PublicKey, a: { payer: PublicKey; kind: 0 | 1 | 2 | 3; record: PublicKey; cfg: PublicKey; key2: Buffer; lamports: bigint }) {
   if (a.key2.length > 32) throw new RangeError("incAllocRecord: key2 is at most 32 bytes");

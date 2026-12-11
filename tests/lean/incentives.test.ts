@@ -9,7 +9,7 @@ import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import {
   INC_IX, INC_CFG_SIZE, INC_TARGET_SIZE, INC_POOL_SIZE, INC_CHECKPOINT_SIZE, MAGIC_INC_CFG, MAGIC_INC_TARGET, MAGIC_INC_POOL, MAGIC_INC_CHECKPOINT,
-  deriveIncPool, deriveIncCheckpoint, deriveIncTarget, deriveIncMintAuthority, incSubmitFirst, incScoreDelta, incEpochSlots, incEpochAt, incCloseReceiptCheckpoint, incReceiptView,
+  deriveIncPool, deriveIncCheckpoint, deriveIncTarget, deriveIncMintAuthority, incInitIncentives, incAllocGenesisTargets, incSubmitFirst, incScoreDelta, incEpochSlots, incEpochAt, incCloseReceiptCheckpoint, incReceiptView,
   pvDepositWithSubmit, pvCancelWithdrawWithSubmit, insDepositWithSubmit, insCancelWithdrawWithSubmit, type IncReader, type IncBinding,
   PV_IX, PV_RECEIPT_SIZE, MAGIC_PVREC, INS_MODULE_IX, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_RECEIPT, deriveInsPool,
 } from "../../src/lean/index.js";
@@ -142,4 +142,46 @@ test("score rule, epochs and the receipt view", () => {
   assert.ok(self.keys[2].isSigner && self.keys[3].isWritable && self.keys[1].isWritable);
   const other = incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: RECEIPT, owner: OWNER, dest: PAYER, forfeit: true });
   assert.deepEqual([...other.data], [INC_IX.CloseReceiptCheckpoint, 1]); assert.ok(other.keys[3].pubkey.equals(PAYER));
+});
+
+// ---------------------------------------------------------------- InitIncentives (percolator-lean 2728492: optional genesis targets)
+const GOLD_INIT_HEX = "00809698000000000040420f0000000000001bb700000000007800000000000000010000000000000003000000000000004118335815b2c0d2a6ea3321a19151fabe5709aaa9648a0411769ba246ecc74429d27389fc2b49652ece6102eb3535f08da3103fd015b5e9964b3ffce2aa0dc403003d171d4e801793f5d730c711e3912b0db63ac15a3a31aa269a45a7a1ad36938d4597c0eb242ccd1e364356565825802e78b3489cbc9f1e16bf68a1816f269ac3881300000000000001c9cfc4d6d92cc897d441b3c6dda870f4c092d6dcb897ff6ce0efda0a98fb98f27340e8068df3467c430e1b5f48a5ff7dad78f9de7cd3331d250d28d5a324f6fbb80b00000000000002daa1367a87114640a1142d435bf10f32c99ddb1f09b92239d05c34bdf77acc2b7340e8068df3467c430e1b5f48a5ff7dad78f9de7cd3331d250d28d5a324f6fbd007000000000000";
+const goldArgs = () => {
+  const pkk = (s: string) => new PublicKey(s), PVD = pkk("5gfLt94K5fvyGsxv8bcusv7cQQt4Fir1KCivRftpMnXt"), INSD = pkk("8kuHkM7GvEKAHQDxapbxCV2rkcSgkjzAHoEWY8p2i2tr");
+  return { inc: pkk("E9fWJWhB6qVCaTiwBDLFhAoyX6sJam3rLyvB5Hs1GsAm"), a: { cfg: pkk("A7yDgzfPXcsLAM462gEgrEJ5QNRJMZjs8XenKo7vRpEU"), mint: pkk("Efsph9TzrbcUqsxsQqnmZSB3FB21EVvi9Hs9CmkoziBt"), initEpochMint: 10_000_000n, rampStep: 1_000_000n, terminalEpochMint: 12_000_000n, epochLenSlots: 120n, activationDelayEpochs: 1n, maxTargets: 3n,
+    govProgram: pkk("5P6uQDty6EGPvMNuG3Jp5BJ8qZRr7FgpvmvxE9NEHzwM"), govRealm: pkk("3pFqiBB5hjm55R7M4gLUzPEsqZzopYfJrvobkhcVAUR1"),
+    genesisTargets: [{ kind: 0 as const, targetKey: pkk("57UK6zWXKK7zDKU1gxwkVi8YUhEWYAia6ayxzz38Crsn"), receiptProgram: PVD, weight: 5_000n }, { kind: 1 as const, targetKey: pkk("EanhYqyCp2hgwAMCuEAHQGtuKVBfta9gQv6Er16Fh2PK"), receiptProgram: INSD, weight: 3_000n }, { kind: 2 as const, targetKey: pkk("FiSTRRWHuUJ6yqFNwCgPmkGzCSULJvWorypkyKBfah6a"), receiptProgram: INSD, weight: 2_000n }] } };
+};
+
+test("InitIncentives with 3 genesis targets: byte-identical to the instruction that ran on devnet (2728492, 333 B); target records after tokProg, writable, in order", () => {
+  const { inc, a } = goldArgs(), ix = incInitIncentives(inc, a);
+  assert.equal(ix.data.toString("hex"), GOLD_INIT_HEX);
+  assert.equal(ix.data.length, 113 + 1 + 3 * 73);
+  assert.deepEqual(ix.keys.map((k) => [k.pubkey.toBase58(), k.isSigner, k.isWritable]), [
+    ["A7yDgzfPXcsLAM462gEgrEJ5QNRJMZjs8XenKo7vRpEU", true, true], ["Efsph9TzrbcUqsxsQqnmZSB3FB21EVvi9Hs9CmkoziBt", false, false], ["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", false, false],
+    ["4Pr4YzQB5RuZnb7Fdt9vsnwDJySUJBiG67dWhKfyfHvS", false, true], ["5ZhAU1s2xdmJXXr4boToM5tnVKF1bnUxPkiiG92GuUQE", false, true], ["9kkrPGsKVPyXFC6iNSb3zUxup47GR4xsfD5H9QH2XUhj", false, true]]);
+  for (const [i, t] of a.genesisTargets.entries()) assert.ok(ix.keys[3 + i].pubkey.equals(deriveIncTarget(inc, a.cfg, t.targetKey)));
+  const al = incAllocGenesisTargets(inc, { payer: PAYER, cfg: a.cfg, targets: a.genesisTargets, lamports: 1_837_440n });
+  assert.deepEqual(al.map((x) => [x.data[0], x.data[1], x.keys[1].pubkey.toBase58()]), ix.keys.slice(3).map((k) => [INC_IX.AllocRecord, 3, k.pubkey.toBase58()]));
+  assert.ok(al[0].data.subarray(10, 42).equals(a.cfg.toBuffer()) && al[0].data.subarray(42, 74).equals(a.genesisTargets[0].targetKey.toBuffer()));
+});
+
+test("InitIncentives without genesis targets (or with an empty list): the 113-byte form and three accounts, as before", () => {
+  const { inc, a } = goldArgs();
+  for (const g of [undefined, []]) { const ix = incInitIncentives(inc, { ...a, genesisTargets: g });
+    assert.equal(ix.data.length, 113); assert.equal(ix.data.toString("hex"), GOLD_INIT_HEX.slice(0, 226)); assert.equal(ix.keys.length, 3); }
+});
+
+test("InitIncentives genesis targets: refused client-side where the program would refuse (or could never pay)", () => {
+  const { inc, a } = goldArgs(), g = a.genesisTargets;
+  const bad = (x: Partial<typeof a>, re: RegExp) => assert.throws(() => incInitIncentives(inc, { ...a, ...x }), re);
+  bad({ maxTargets: 2n }, /> maxTargets 2/);
+  bad({ maxTargets: 0n }, /maxTargets must be/);
+  bad({ maxTargets: 1025n }, /maxTargets must be/);
+  bad({ genesisTargets: [{ ...g[0], weight: 0n }] }, /must be 1\.\.10000/);
+  bad({ genesisTargets: [{ ...g[0], weight: 10_001n }] }, /must be 1\.\.10000/);
+  bad({ genesisTargets: [g[0], g[1], { ...g[2], weight: 2_001n }] }, /sum to 10001/);
+  bad({ genesisTargets: [g[0], { ...g[1], targetKey: g[0].targetKey }] }, /twice/);
+  bad({ genesisTargets: [{ ...g[0], kind: 3 as any }] }, /kind 3/);
+  assert.doesNotThrow(() => incInitIncentives(inc, { ...a, genesisTargets: [{ ...g[0], weight: 10_000n }] }));
 });
