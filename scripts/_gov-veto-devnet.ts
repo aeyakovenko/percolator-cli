@@ -8,6 +8,7 @@
  *    inc      bed 2, governance + a distributor (genesis targets: the round-11 devnet mirror's BTC insurance + buffer
  *             pools): veto of a pending mint rate, a pending target weight and an unactivated AddTarget; the next
  *             epoch's cap / weights / receipt scores; re-proposal; too-late and non-pending vetoes
+ *    stack    a SetTargetWeight applied onto a still-pending AddTarget, then both vetoed (fresh distributor)
  *    fixtures the raw accounts and instructions recorded by gov / inc -> tests/lean/fixtures/gov-veto-8b17ebc.json
  *
  *  Run: lean-devnet/gov-veto-8b17ebc/run.sh <log> <phase>. Keys: ~/.config/solana/lean-gov-veto-devnet (never printed).
@@ -240,6 +241,15 @@ async function bedGov() {
   res.close.vetoedOrig = (await refuse("4 CloseProposal of the VETOED original O1 (passed 2, actionKind 2): never closable", stranger(), [govCloseProposal(GOV, { prop: O1.key, realm: rl.realm, dest: stranger().publicKey })], [], 705)).sig;
   res.close.early = (await (async () => { const Vx = await propose(rl, "Vx veto O5 (no votes)", { veto: O5.key }, [], false); return (await refuse("4 CloseProposal of a veto proposal inside its window", stranger(), [govCloseProposal(GOV, { prop: Vx.key, realm: rl.realm, dest: stranger().publicKey })], [], 709)).sig; })());
   await capture("realm-g1", rl.realm);
+
+  // --- 3d: live supply ABOVE the veto's snapshot: a veto that had enough votes at its snapshot loses them when coins are minted
+  say("\n--- 3d: live supply grows AFTER the veto proposal was created: sup = max(snapshot, live)");
+  const O6 = await propose(rl, "O6 (passed: 601 of 1200)", A(1500n), ["v500", "funder", "v1a", "v1b"], true);
+  const V6 = await propose(rl, "V6 veto O6 (998 > 601 at its snapshot 1200)", { veto: O6.key }, ["v500", "v498"], false);
+  ck.ok(govVetoPasses(998n, 1200n, 1200n, 601n) && !govVetoPasses(998n, 1200n, 2200n, 601n), "client: 998 passes at live 1200, fails at live 2200 (floor 1100)");
+  await land("3d MintTo 1000 more coins to the funder (supply 1200 -> 2200, after V6's snapshot)", funder, [createMintToInstruction(rl.mint, ata(rl.mint, O), O, 1000n)]);
+  res.d = { O6: O6.key, V6: V6.key, refused: (await refuse("3d VetoProposal V6 (998 yes; snapshot 1200 but live 2200 -> floor 1100)", stranger(), [vetoIx(rl, V6.key, O6.key)], [], 706)).sig };
+  { const sv = govVetoStatus({ veto: await prop(V6.key), orig: await prop(O6.key), live: await supply(rl.mint), votingPeriodSlots: PERIOD, slot: await slotNow() }); ck.ok(sv.state === "needs-votes" && sv.floor === 1100n, `client govVetoStatus V6: ${sv.state} - "${sv.text}"`); }
   const s2 = st(); s2.bed1 = res; save(s2);
 }
 
@@ -402,6 +412,56 @@ async function bedInc() {
   const s4 = st(); s4.bed2 = res; save(s4);
 }
 
+// ================================================================== stack: SetTargetWeight applied on a still-pending AddTarget
+/** A fresh distributor (one genesis target, maxTargets 2): AddTarget X and SetTargetWeight X both pass and are applied
+ *  in the same epoch (the SetWeight on the record the AddTarget just created). Then: can the AddTarget still be vetoed?
+ *  what does vetoing the SetWeight leave behind? */
+async function bedStack() {
+  const s = st(); GOV = new PublicKey(s.governance_module); INC = new PublicKey(s.incentives_module);
+  const mani = readManifest(`${REPO}/lean-devnet/f55ecf6/manifest-v8-devnet.json`);
+  if (!String(mani.cluster).startsWith("devnet")) throw new Error("not a devnet manifest");
+  const INSM = new PublicKey(mani.insuranceModule), PV = new PublicKey(mani.ammVault.vault.program), VAULT = new PublicKey(mani.ammVault.vault.state), INSP = new PublicKey(mani.markets.BTC.insPool), ETHINS = new PublicKey(mani.markets.ETH.insPool);
+  say(`=== STACK tag ${TAG}: SetTargetWeight applied onto a pending AddTarget (epoch ${L} slots)`);
+  await fundWallets();
+  const rl = await mkRealm("g3", false), cfgKp = key("cfg3"), CFG = cfgKp.publicKey, res: any = { cfg: CFG };
+  const genesis = [{ kind: 1 as const, targetKey: INSP, receiptProgram: INSM, weight: 5_000n }];
+  const R = { cfg: await rent(INC_CFG_SIZE), target: await rent(INC_TARGET_SIZE), applied: await rent(INC_APPLIED_SIZE) };
+  if (!(await acct(conn, CFG))) {
+    await land("g3: AllocRecord genesis target", funder, incAllocGenesisTargets(INC, { payer: O, cfg: CFG, targets: genesis, lamports: BigInt(R.target) }));
+    await land("g3: SetAuthority + InitIncentives (maxTargets 2)", funder, [createSetAuthorityInstruction(rl.mint, O, AuthorityType.MintTokens, deriveIncMintAuthority(INC, CFG)),
+      SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: CFG, lamports: R.cfg, space: INC_CFG_SIZE, programId: INC }),
+      incInitIncentives(INC, { cfg: CFG, mint: rl.mint, initEpochMint: 10_000_000n, rampStep: 0n, terminalEpochMint: 10_000_000n, epochLenSlots: L, activationDelayEpochs: 1n, maxTargets: 2n, govProgram: GOV, govRealm: rl.realm, genesisTargets: genesis })], [cfgKp]);
+  }
+  const c0 = parseIncentiveConfig((await acct(conn, CFG))!), G = c0.genesisSlot, E = (e: bigint) => incEpochSlots(c0, e);
+  const X = deriveIncTarget(INC, CFG, VAULT), tgt = async () => { const b = (await acct(conn, X))!; return { magic: b.readUInt32LE(0), t: b.readUInt32LE(0) ? parseIncentiveTarget(b) : null }; };
+  const a = ((await slotNow()) - G) / L + 1n; await until(E(a).start + 2n);
+  const yes: V[] = ["v500", "v1a"];
+  const [Pa, Pw] = await Promise.all([propose(rl, "Pa AddTarget vault 3000", { actionKind: 0, targetKind: 0, newValue: 3000n, targetKey: VAULT, receiptProgram: PV }, yes, true),
+    propose(rl, "Pw SetTargetWeight (the vault record) 4000", { actionKind: 1, targetKind: 0, newValue: 4000n, targetKey: X, receiptProgram: PV }, yes, true)]);
+  const appl = (p: PublicKey, target: PublicKey, allocTarget?: PublicKey) => [incAllocRecord(INC, { payer: O, kind: INC_RECORD.Applied, record: deriveIncApplied(INC, CFG, p), cfg: CFG, key2: p.toBuffer(), lamports: BigInt(R.applied) }),
+    ...(allocTarget ? [incAllocRecord(INC, { payer: O, kind: INC_RECORD.Target, record: deriveIncTarget(INC, CFG, allocTarget), cfg: CFG, key2: allocTarget.toBuffer(), lamports: BigInt(R.target) })] : []), incApplyGovProposal(INC, { cfg: CFG, prop: p, target })];
+  await land("apply Pa (AddTarget, creates the record)", funder, appl(Pa.key, X, VAULT));
+  const t1 = (await tgt()).t!, pa = await prop(Pa.key), pw = await prop(Pw.key);
+  await land("apply Pw (SetTargetWeight onto the still-pending AddTarget record)", funder, appl(Pw.key, X));
+  const t2 = (await tgt()).t!, c1 = parseIncentiveConfig((await acct(conn, CFG))!);
+  ck.ok(t1.pendingPropId === pa.proposalId && t2.pendingPropId === pw.proposalId && t2.pendingWeight === 4000n && t2.activeWeight === 0n && c1.targetCount === 2n,
+    `after both applies: pending 3000 (Pa #${pa.proposalId}) was OVERWRITTEN by 4000 (Pw #${pw.proposalId}); active ${t2.activeWeight}; targetCount ${c1.targetCount}`);
+  const [Va, Vw] = await Promise.all([propose(rl, "Va veto Pa", { veto: Pa.key }, ["v500", "v1a", "v1b"], false), propose(rl, "Vw veto Pw", { veto: Pw.key }, ["v500", "v1a", "v1b"], false)]);
+  await land("VetoProposal Va", stranger(), [vetoIx(rl, Va.key, Pa.key)]);
+  res.vetoAdd = (await refuse("VetoPendingActivation Pa (AddTarget) after a SetWeight overwrote its pending: pendingPropId is Pw's", stranger(), [incVetoPendingActivation(INC, { cfg: CFG, origProp: Pa.key, prop: pa })], [], 800)).sig;
+  const lw = await land("VetoProposal Vw + VetoPendingActivation Pw", stranger(), [vetoIx(rl, Vw.key, Pw.key), incVetoPendingActivation(INC, { cfg: CFG, origProp: Pw.key, prop: pw })]);
+  const t3 = await tgt(), c2 = parseIncentiveConfig((await acct(conn, CFG))!);
+  ck.ok(t3.magic !== 0 && t3.t!.activeWeight === 0n && t3.t!.pendingWeight === 0n && c2.targetCount === 2n,
+    `after BOTH vetoes landed in governance: the vault target is still a LIVE record (magic set) with active 0 / pending 0 and holds a slot: targetCount ${c2.targetCount} = maxTargets ${c2.maxTargets} [${lw.sig}]`);
+  res.vetoWeight = lw.sig;
+  await until(E(a + 1n).start + 2n);
+  const t4 = (await tgt()).t!;
+  ck.ok(incEffValue(t4.activeWeight, t4.pendingWeight, t4.pendingActivateEpoch, a + 1n) === 0n, `epoch ${a + 1n}: the vault target's weight is 0 (neither 3000 nor 4000 activated) - but the slot is used and no instruction removes a target`);
+  const Pn = await propose(rl, "Pn AddTarget ETH insurance pool 1000 (no room left)", { actionKind: 0, targetKind: 1, newValue: 1000n, targetKey: ETHINS, receiptProgram: INSM }, yes, true);
+  res.full = (await refuse("ApplyGovProposal Pn: the weight-0 leftover target fills maxTargets 2", funder, appl(Pn.key, deriveIncTarget(INC, CFG, ETHINS), ETHINS), [], 815)).sig;
+  const s2 = st(); s2.stack = res; save(s2);
+}
+
 // ================================================================== fixtures for the unit tests
 function fixtures() {
   const rows = fs.readFileSync(CAP, "utf8").trim().split("\n").map((l) => JSON.parse(l));
@@ -417,6 +477,7 @@ function fixtures() {
   if (phase === "deploy") await deploy();
   else if (phase === "gov") await bedGov();
   else if (phase === "inc") await bedInc();
+  else if (phase === "stack") await bedStack();
   else if (phase === "fixtures") fixtures();
   else throw new Error("phase: deploy | gov | inc | fixtures");
   say(`\n=== ${phase}: ${ck.pass} ok, ${ck.fails.length} failed${ck.fails.length ? `\n  ${ck.fails.join("\n  ")}` : ""}${ck.notes.length ? `\n  notes:\n  ${ck.notes.join("\n  ")}` : ""}`);

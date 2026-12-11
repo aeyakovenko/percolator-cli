@@ -31,7 +31,11 @@ SCRIPT: scripts/_gov-veto-devnet.ts (deploy | gov | inc | fixtures), runner lean
   targets BTC insurance pool 5000 / BTC buffer pool 2000 of the round-11 devnet mirror, maxTargets 4, 10 coins/epoch flat;
   wallet ivy holds two $1 BTC-insurance receipts that score in the epochs after the vetoes.
   Every refusal is SENT (no preflight) and its on-chain code read back. Rows: txs-b.jsonl; raw accounts/ixs: captures-b.jsonl.
-  Run "a" (logs/02) aborted on a script bug (O5 needed > 600 after the mint); run "b" (logs/03, 04) is the evidence.
+  Runs: "a" (logs/02) aborted on a script bug (O5 needed > 600 after the mint). "b": logs/03 (bed 1; every check
+  passed, then the script crashed in its final state save - "serialize a BigInt" - after the last check, so it has no
+  summary line) and logs/04 (bed 2: 30 ok / 0 failed). "c": logs/06 (bed 1 again, clean: 29 ok / 0 failed, incl. 3d)
+  and logs/07 (stack: 5 ok / 0 failed). The signatures quoted below are from run b (txs-b.jsonl); run c repeats
+  every bed-1 result (txs-c.jsonl).
 
 RESULTS
 1. Layouts                                                                       PASS (client updated)
@@ -76,6 +80,9 @@ RESULTS
                                       501 (= origYes <= sup/2) 706  3mmVYSmc6L9DfXv5CeA3XWxyPndNjoKUSNmCPw2cmcUuqRPrLehHUX6jPQKkDMGvWGTjXQ4bLi7mFQEqtvERf74j
                                       600 (= sup/2)  706  27Ee3khZ4LKg9z3Q2DrEHQAS9wcEtoutApgpYg7Q3aRXHHQMP2JwhRvNKhXcF7ApSW9eMy7Xo6BKH6LvYVQ3UMJe
                                       601            LANDED oNjRFYi9pHtoGD9WBa9gLjkdAZMXuyivjUGBaTtv14a1jUKVe46rvk9j6xp4ndZjC6ZyVNnJ2WYpSYJ5FkzsCyE
+   3d live supply ABOVE the veto's snapshot (run c): V6 had 998 yes at snapshot 1200 (floor 601: enough), then 1000
+      coins were minted (live 2200, floor 1100):    998            706  TTtcFC4vmZMY9jkM1DL3EJUPFLfNVewQGH7KM4gi2PdbaUoQoNyHPNHfXDH3qfjtQUxspueukZ3MS2gQevv4RmC
+      (the minter can lift the bar of a running veto; here the mint authority is a wallet, on bed 2 it is the PDA)
    Code for "not enough": 706 (gov.noMajority). Replay of a landed veto: 705.
 
 4. FinalizeProposal / CloseProposal of veto proposals                            PASS
@@ -135,6 +142,21 @@ RESULTS
    (c) Bed 2 also claimed: ivy ClaimEpoch 2 = 10,000,000 atoms into her own ATA (sole scorer)
        3BKnWUUBJANfSFnhtXSDFTXvwkGQw7aac9U7Ru6feiasuZLv2gCDgohbWbghUC8sTrmsRaXk5anzGxAeg5CrY5FC
 
+STACKED CHANGES (phase "stack", logs/07, fresh distributor DFNBDrqE..., maxTargets 2)            PROGRAM FINDING
+   AddTarget vault 3000 (Pa #1) and SetTargetWeight on that same record 4000 (Pw #0) both passed and were applied
+   in the same epoch: the SetWeight OVERWROTE the pending AddTarget (pendingWeight 4000, pendingPropId = Pw's).
+   - VetoProposal Va (veto of the AddTarget) lands, but VetoPendingActivation Pa -> 800 (pendingPropId is Pw's)
+                                                        4Rj2NcuVZHuTrqLrE94tNV3Zrng7ym9fgCkK3bsf76zmyA2y6bgCyfJyhD2tQ67ErShe4g4f5hDRJqYMPxofH9Vi
+   - Vetoing the SetWeight instead clears pending to 0 but the record stays a LIVE target (magic set, active 0,
+     pending 0) and keeps its slot: targetCount 2 = maxTargets 2
+                                                        28PAuEfYUWCGH1pbmhKd98oqch36pqSqVxREhEheJnfFqjKJb1Jzn8YffJK3JDAVvHSyJsVfNCdtMWJFcuCPeNen
+   - next epoch its weight is 0, and a new AddTarget is refused with 815 (targets full); no instruction removes a target
+                                                        28EKQvhUqwB79bUApuacj9YhkpcUnKKMgF9PBoRoVWPU6VXJXos7CCdKCfp1cqSoqWypmkQfNCurVDhz1zeXkyF5
+   So a passed SetTargetWeight on a still-pending AddTarget makes that AddTarget un-vetoable; the best a veto can do is
+   leave a weight-0 target that occupies a maxTargets slot forever. Upstream options: VetoPendingActivation of an
+   AddTarget could match the target's "added by" proposal instead of the latest pendingPropId, or ApplyGovProposal
+   could refuse SetTargetWeight on a target whose activeWeight is 0 and activation is still pending.
+
 UX GOTCHAS (token holder)
   G1 [program] Two programs, two deadlines. VetoProposal (governance) only checks the VETO proposal's own window
      (slot < veto.votingEndSlot + votingPeriodSlots); VetoPendingActivation (incentives) only works while
@@ -168,6 +190,17 @@ UX GOTCHAS (token holder)
      and their applied markers are closable by ANYONE to ANY destination (the creator's rent can be taken).
   G8 [client] An 8b17ebc client cannot read a 2728492 distributor (192/136 B) and incSubmitFirst would silently see
      "no-target" there: client and program versions must match (devnet-only, no mainnet manifest has incentives).
+
+NOT COVERED
+  - Two SetTargetWeight proposals stacked on an ACTIVE target (the second overwrites the first's pending; vetoing the
+    second then leaves neither) - same mechanism as STACKED CHANGES, not run separately.
+  - Several distributors bound to one realm; a realm whose first proposal (#0) is vetoed while #0 is also a cleared
+    sentinel elsewhere (G5 is source-derived).
+  - Vetoes by holders whose coins are still locked by another vote (works by construction: escrows are not consumed).
+  - Mainnet: nothing (Governance + Incentives are devnet only).
+  Note on the regression logs: the snapshot's console text still says "e016229 deployment" / "byte-identical ELF" for
+  the governance program; the ids it used come from regress/gov-8b17ebc.json = the 8b17ebc deployments CanbFWMB... /
+  CQRNKW8u... (see the program ids printed at the top of regress/logs/11 and 14).
 
 CLIENT CHANGES (percolator-cli)
   src/lean/governance-module.ts (NEW): GovernanceModule builders ops 0-10 incl. govVetoProposal (op 10) and
