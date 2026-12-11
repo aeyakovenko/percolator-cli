@@ -861,7 +861,9 @@ async function main() {
         // fill per tick on a side with an ADL haircut (the cap left after a fill is not cap - fill there)
         const ownQty = unloadOwnQty(m, leg), fillsMax = unloadFillsPerTick(m, leg.side, lpLeg?.side ?? SIDE.FLAT, unloadMaxFills);
         const plan = planUnload({ side: leg.side, qty: ownQty, lpSide: lpLeg?.side ?? SIDE.FLAT, lpQty: lpLeg ? legClosableQty(m, lpLeg) : 0n, lpRawQty: lpLeg?.rawBasis ?? 0n,
-          maxFillQty: slotCfg.maxFillQty, maxInvQty: slotCfg.maxInvQty, markPrice: m.markPrice, slippageBps: unloadSlippageBps, maxFills: fillsMax, util });
+          maxFillQty: slotCfg.maxFillQty, maxInvQty: slotCfg.maxInvQty, markPrice: m.markPrice, slippageBps: unloadSlippageBps, maxFills: fillsMax, util,
+          // 9db4c10: an inventory-INCREASING unload also has to fit the matcher's entry cap (609); same equity margin as `util`
+          imCap: { lpEquity: util.lpEquity, lpTotalIm: lpC.totalIm, imBps: slotCfg.imBps, minMm: slotCfg.minMm, refPrice } });
         const limits = `cap ${slotCfg.maxInvQty}, utilisation limit ${plan.invLimit < slotCfg.maxInvQty ? plan.invLimit : "above the cap"} (${ammCtx.maxUtilBps} bps of LP equity $${U(lpEq)} over ${ammCtx.allowedCount} market(s) at $${U(refPrice)})`;
         let done = 0n, why = plan.fills.length ? "" : plan.note;
         const others = lp0.legs.filter((l) => l.side !== SIDE.FLAT && l.market !== leg.market).map((l) => new PublicKey(l.market));
@@ -878,7 +880,7 @@ async function main() {
             sim = await simulate(ixs, unloadCu);
             const c = sim.err ? customCode(new Error(sim.err)) : null;
             // the limit moved between the read and this simulation (the mark, the LP's equity): a smaller fill still fits
-            if ((c === 602 || c === 603) && f.mode === 4 && tries < 4 && q > 1n) {
+            if ((c === 602 || c === 603 || c === 609) && f.mode === 4 && tries < 4 && q > 1n) {
               log(`UNLOAD ${descOf(q)} is over the AMM's ${c === 603 ? "utilisation limit (603)" : "inventory cap (602)"} at the state it would land on: trying ${q / 2n}`);
               q /= 2n; cut = true; continue;
             }

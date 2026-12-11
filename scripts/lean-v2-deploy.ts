@@ -28,7 +28,7 @@
  *                     buffer (op 24 DepositBuffer, BUFFER_USD); reward token accounts; InitReward; first real-Pyth
  *                     crank. Resume: the reward-cfg key (the market's immutable rewardRecipient derives from it) is
  *                     persisted 0600 BEFORE CreateMarket is sent
- *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,792 B) pinned to the portfolio of a NEW PercolatorVault
+ *    4 AMM            ownerless Pyth-fed OracleAmm ctx (1,856 B) pinned to the portfolio of a NEW PercolatorVault
  *                     (adminless share vault; its PDA owns the LP portfolio): tx 1 the ctx, pinned to the address the
  *                     vault's portfolio will have; tx 2 the vault state + its portfolio + its fee token account +
  *                     InitVault + SetVaultMatcher (REFUSED client-side unless the ctx on chain is pinned to exactly that
@@ -110,7 +110,7 @@ import {
   initDex, createMarket, marketParamsProblem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, depositBuffer, setPortfolioMatcher, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_MAX_WITHDRAW_DELAY_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCap, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParams, type VaultAccounts, type ClusterName, refreshLeg,
-  PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, MAX_PV_WITHDRAW_DELAY_SLOTS, MAX_AMM_COOLDOWN_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES,
+  AMM_ENTRY_IM_DIV, PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, MAX_PV_WITHDRAW_DELAY_SLOTS, MAX_AMM_COOLDOWN_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES,
   planCross, adverseMoves, fmtX, fmtPct, fmtMove, oracleAmmTradeFresh, TRADE_MODE, SIDE, type CrossPlan,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, pythCranker, legRaw, liveManifestPath } from "./_lean-lib.js";
@@ -608,10 +608,17 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   // (maxInvQty = PRIZE / mark, maxFillQty = maxInvQty / 7); devnet keeps fixed caps.
   // CROSS layout: the caps follow the position instead. The cross legs are sized against the margins and 95 % of the
   // matcher's utilisation ceiling (5 % is left for the mark to move between here and the fills), then maxInvQty = 110 %
-  // of a leg, maxFillQty = maxInvQty / 7, maxUtilBps = the ceiling (20000).
+  // of a leg, maxFillQty = maxInvQty / 7, maxUtilBps = the ceiling (20000). 9db4c10 adds the matcher's ENTRY cap (609):
+  // the LP's total initial margin within a tenth of its equity after every inventory-increasing fill — at IM 500 that
+  // is all inventory <= 2 x the LP's equity, the same total as the utilisation ceiling; planCross sizes inside 95 % of it.
   const HUGE = 1n << 60n;
   const crossSize: CrossPlan | null = CROSS_LEV_BPS > 0n ? planCross({ equity: CROSS_EQ, leverageBps: CROSS_LEV_BPS, imBps: IM_BPS, lp: { equity: LP_EQ, maxUtilBps: AMM_UTIL_PLAN, allowedCount: 2n },
     legs: SYMS.map((s, i) => ({ symbol: s, takerIsLong: i === 0, mark: mk[s].price, maxInvQty: HUGE, maxFillQty: HUGE, lpInvSameSide: 0n, held: 0n })) }) : null;
+  if (crossSize) { const im = (crossSize.notional * IM_BPS + 9_999n) / 10_000n, cap = LP_EQ / AMM_ENTRY_IM_DIV;
+    ck.note(`AMM entry cap (609): the cross leaves the LP with ~$${U(im)} of initial margin against the $${U(cap)} it may carry when a fill adds inventory (a tenth of its $${U(LP_EQ)}) = ${cap > 0n ? (im * 100n) / cap : 0n} % used; $${U(cap > im ? ((cap - im) * 10_000n) / IM_BPS : 0n)} of notional is left for other takers (the canary). Fills that REDUCE its inventory — closes, the liquidator unloading a leg of this cross — are never capped`); }
+  // the probe fill happens while the vault holds only VAULT_PROBE: its margin is charged at the minMm floor at least, and that
+  // must fit a tenth of the probe deposit (entry cap, 609)
+  if (VAULT_PROBE / AMM_ENTRY_IM_DIV < MIN_MM) throw new Error(`VAULT_PROBE_USD $${U(VAULT_PROBE)} is too small for the probe fill: the AMM's entry cap needs a tenth of it to cover the market's minMm $${U(MIN_MM)} (use at least $${U(MIN_MM * AMM_ENTRY_IM_DIV)})`);
   if (crossSize && crossSize.leverageBps * 100n < CROSS_LEV_BPS * 97n) ck.note(`CROSS LEVERAGE ${fmtX(crossSize.leverageBps)}, not the ${fmtX(CROSS_LEV_BPS)} asked for: limited by ${[...new Set(crossSize.legs.map((l) => l.limit))].join(" / ")} — the LP ($${U(LP_EQ)}) may carry at most ${Number(AMM_UTIL_MAX) / 1e4} x its equity (InitOracleAmm: maxUtilBps <= ${AMM_UTIL_MAX}). A smaller cross collateral (CROSS_USD; AUTO when neither CROSS_USD nor CROSS_TARGETS is set) reaches it`);
   const crossLeg = (s: Sym) => crossSize!.legs.find((l) => l.symbol === s)!;
   const crossUtil = crossSize ? AMM_UTIL_MAX : AMM_PARAMS.maxUtilBps;

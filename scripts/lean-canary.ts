@@ -35,7 +35,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
-  assertCluster, maskSecrets, manifestAbi, TRADE_MODE, SIDE, STATUS, PORTFOLIO_SIZE, POS_SCALE,
+  assertCluster, maskSecrets, manifestAbi, TRADE_MODE, SIDE, STATUS, PORTFOLIO_SIZE, POS_SCALE, AMM_ENTRY_IM_DIV,
   initPortfolio, depositCollateral, withdrawCollateral, deriveDexVault, parseMarket, parsePortfolio, parseOracleAmmCtx, oracleAmmTradeFresh,
   marketState, portfolioState, unsettledPnl, notionalAtMark, adverseMoves, fmtX, fmtPct, fmtMove,
   type ClusterName, type VaultAccounts, type Portfolio,
@@ -193,6 +193,10 @@ const j = (x: any) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "bigi
   ck.ok(v.exists || wallet >= USD + KEEP, `the funder's token account holds $${U(wallet)}: CANARY_USD $${U(USD)} leaves $${U(wallet > USD ? wallet - USD : 0n)} (at least $${U(KEEP)} must stay)${v.exists ? " — the canary exists already (resumed run)" : ""}`);
   const N0 = targetNotional(v.exists ? v.equity : USD, v.notional, imBps, 12n), maxLev = (10_000n * 10_000n) / imBps;
   const legOk = LEGS.every((l) => notionalAtMark(room[l.sym], mk[l.sym].markPrice) >= N0 / 2n);
+  // 9db4c10 entry cap (609): after every inventory-increasing fill the LP's TOTAL initial margin must stay within a tenth
+  // of its equity; a canary that is open already is inside the LP's totalIm
+  { const capIm = lpEq / AMM_ENTRY_IM_DIV, need = v.exists ? 0n : (N0 * imBps + 9_999n) / 10_000n;
+    ck.ok(v.exists || lp.totalIm + need <= capIm, `the AMM's entry cap: the LP's initial margin $${U(lp.totalIm)} of the $${U(capIm)} it may carry (a tenth of its equity $${U(lpEq)}); the canary adds ~$${U(need)}${v.exists ? " (it is open already)" : lp.totalIm + need <= capIm ? `, $${U(capIm - lp.totalIm - need)} would be left` : " — MORE than is left: every opening fill would fail 609 (lower CANARY_USD, or the LP needs more equity)"}`); }
   ck.ok(legOk, `plan: $${U(deposited)} of collateral, opening cost ~12 bps of the notional, equity ${Number(HEADROOM) / 100} % above the initial margin -> notional ~$${U(N0)} ($${U(N0 / 2n)} per leg${legOk ? ", inside the AMM's room" : " — MORE than the AMM's room: lower CANARY_USD"}) = ~${fmtX((10_000n * 10_000n * 10_000n) / (imBps * (10_000n + HEADROOM)))} of the equity that is left (IM limit ${fmtX(maxLev)})`);
   { const m = mk.BTC, both = (10_000n * 10_000n * 10_000n) / ((10_000n * 10_000n * 10_000n) / (imBps * (10_000n + HEADROOM))) - m.mmBps * 10_000n;
     say(`  at that leverage it is LIQUIDATABLE after ~${(Number(both) / 1e6).toFixed(2)} % against both legs at once (BTC down AND ETH up; about twice that on one leg alone) and BANKRUPT after ~${(Number(imBps * (10_000n + HEADROOM)) / 1e6).toFixed(2)} %. The exact figures are printed from the chain once it is open`); }

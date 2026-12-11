@@ -1,0 +1,27 @@
+[MAINNET, read only] slot 480032109; vault program Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe, matcher program C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB, percolator HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn, dex 7cBysoTzDtFJjkPqnkwVXQ1ud1ZRrFbzw1uBdXwpoR2p
+percolator_vault owns 3 account(s):
+  receipt 4cfrMwNG4omH4driep1tdanZMyqCnzxwmE8AirjZEmuo (152 B, OURS): vault 5bmdvuMrELBRz6Pae9AVMdFTP9sYRCYhoDP1kLxwkGWg, owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (the funder), shares 3794373320, lastDepositSlot 479651529
+  vault AQyAiA4R3jRcyTAVckaBrXoTpaGAUDhE8Z7PyvwQSmLo (264 B, NOT in the manifest): totalShares 1000, lockup 2800, portfolio C8McbFrNV5YkM61gi3huk8C7Hmtmrtmpu8oTEYBsN4wA NAV $0.001018, totalIm $0.000000 (entry cap NAV / 10 = $0.000101; exit gate NAV / 5 = $0.000203), legs [flat], pending gains $0.000000
+  vault 5bmdvuMrELBRz6Pae9AVMdFTP9sYRCYhoDP1kLxwkGWg (296 B, OURS): totalShares 3794374320, lockup 2800, portfolio FHTQxxSvaTD4ycbfPZtnmfyuPfYp7BXUCi55rXUbKPjt NAV $3869.172491, totalIm $327.840415 (entry cap NAV / 10 = $386.917249; exit gate NAV / 5 = $773.834498), legs [short 68874 m11, long 2275212 m12], pending gains $0.000000
+oracle_amm_matcher owns 6 account(s):
+  ctx 4WkxizaAsa4tM9SN5jCCQSBp8mxHMFJPyfSQTWiYejbR (1712 B, NOT in the manifest): pinned LP 11111111111111111111111111111111 (not a portfolio of this dex); portfolios whose matcherCtx is this ctx: [none]
+  ctx 5ckgRVcLXDUXKyqaTAHWzLZcW99bGHUQcdxTuYHUVsiH (1712 B, NOT in the manifest): pinned LP 7Ed15rDCK8j9Sxcn4Rotdog1Twt99qcpCykLwb6d8dLt (equity $0.000000, legs [flat]); portfolios whose matcherCtx is this ctx: [7Ed15rDCK8j9Sxcn4Rotdog1Twt99qcpCykLwb6d8dLt]
+  ctx BS2XRpCH9GRMdL5zzRAJufy7dEMgGgFP2kYxDZtZfNBg (1712 B, NOT in the manifest): pinned LP ConjRXr13213PgQepssWAxWo22KGCvLroo2g93Cu3yiV (equity $0.000000, legs [flat]); portfolios whose matcherCtx is this ctx: [ConjRXr13213PgQepssWAxWo22KGCvLroo2g93Cu3yiV]
+  ctx FgGaMqX2B4Vzj1dzg5SzTxVvaPoz3VphC6XBS86Fbi48 (1712 B, NOT in the manifest): pinned LP 7Ed15rDCK8j9Sxcn4Rotdog1Twt99qcpCykLwb6d8dLt (equity $0.000000, legs [flat]); portfolios whose matcherCtx is this ctx: [none]
+  ctx HD6xPuS795w19uv5gLUEtPM94UXTzUp3jQhmmmgT7Yg2 (1712 B, NOT in the manifest): pinned LP C8McbFrNV5YkM61gi3huk8C7Hmtmrtmpu8oTEYBsN4wA (equity $0.001018, legs [flat]); portfolios whose matcherCtx is this ctx: [C8McbFrNV5YkM61gi3huk8C7Hmtmrtmpu8oTEYBsN4wA]
+  ctx HNVcVKzdKT6PsZjGekkjVpFpJ7o8rZPxMxib3YoFiCNe (1792 B, OURS): pinned LP FHTQxxSvaTD4ycbfPZtnmfyuPfYp7BXUCi55rXUbKPjt (equity $3869.172491, legs [short 68874 m11, long 2275212 m12]); portfolios whose matcherCtx is this ctx: [FHTQxxSvaTD4ycbfPZtnmfyuPfYp7BXUCi55rXUbKPjt]
+  BLOCKER ctx HNVcVKzdKT6PsZjGekkjVpFpJ7o8rZPxMxib3YoFiCNe: its LP FHTQxxSvaTD4ycbfPZtnmfyuPfYp7BXUCi55rXUbKPjt still holds inventory — under 9db4c10 no fill against it can ever reduce it
+  NOTE ctx HNVcVKzdKT6PsZjGekkjVpFpJ7o8rZPxMxib3YoFiCNe: the LP still has $3869.172491 and stays bound to a ctx that will never quote again
+portfolios of the dex with an open leg (20 portfolios in all):
+  nXSJhGzPsGEZaXP9R4nqxThRAWokCUoc5onmYUMLJvg owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: [long 66901 m11, short 2209999 m12], capital $111.655763, matcherCtx -
+  3Le3SpKHZ6VS42xX89ZjCpGD4ADALnSmawzjRbfqLkGX owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: [long 1973 m11, short 65213 m12], capital $0.000000, matcherCtx -
+  FHTQxxSvaTD4ycbfPZtnmfyuPfYp7BXUCi55rXUbKPjt owner 3YUHSN8GjqkgapZBzWEyyE5nEiaKe21xYx4ShSPFVhPQ (the vault's LP): [short 68874 m11, long 2275212 m12], capital $3705.252283, matcherCtx HNVcVKzdKT6PsZjGekkjVpFpJ7o8rZPxMxib3YoFiCNe
+  percolator           HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn: code space 107272 B, 9db4c10 ELF 92696 B -> fits, no extend
+  oracle_adapter       DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU: code space 30288 B, 9db4c10 ELF 23904 B -> fits, no extend
+  reward_module        FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV: code space 33800 B, 9db4c10 ELF 27560 B -> fits, no extend
+  insurance_module     8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB: code space 26064 B, 9db4c10 ELF 22800 B -> fits, no extend
+  oracle_amm_matcher   C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB: code space 35488 B, 9db4c10 ELF 30856 B -> fits, no extend
+  percolator_vault     Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe: code space 41488 B, 9db4c10 ELF 40952 B -> fits, no extend
+  ExtendProgram rent in all: 0.000000 SOL (plus the write-buffer rent of each ELF, returned when the buffer is consumed by the upgrade)
+NOT SAFE to upgrade percolator_vault / oracle_amm_matcher in place: 1 blocker(s)
+exit=1

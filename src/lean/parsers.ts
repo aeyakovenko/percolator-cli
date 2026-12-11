@@ -148,7 +148,7 @@ export function parsePortfolio(b: Buffer): Portfolio {
 /** Legs the program's same-slot freshness check covers (active and not flat). */
 export const openLegs = (p: Portfolio) => p.legs.filter((l) => l.side !== SIDE.FLAT);
 
-// ---------------------------------------------------------------- OracleAmm ctx (1,792 B)
+// ---------------------------------------------------------------- OracleAmm ctx (1,856 B)
 export interface OracleAmmSlot {
   marketId: bigint; feedType: number; pinFeedId: boolean;
   /** correlation group (0 = independent) */
@@ -158,6 +158,9 @@ export interface OracleAmmSlot {
   maxFeedAge: bigint; maxConfBps: bigint; feedAccount: PublicKey; feedOwner: PublicKey; feedId: Buffer;
   /** the market's tradeFeeBps copied at init and added on top of every inventory-increasing quote */
   tradeFeeBps: bigint;
+  /** the market's imBps and minMm copied at init: what the ENTRY cap charges an inventory-increasing fill
+   *  (ammEntryCapProblem) */
+  imBps: bigint; minMm: bigint;
   /** adaptive state, written only when the LP's authenticated inventory changed since the last write. flowEwmaBiased
    *  is biased by 1e6 (= neutral, above = takers have been buying); lastAmmInv / lastAmmSide = the LP's (rawBasis,
    *  side) on this market as of that write. After ewmaDecaySlots without an authenticated fill ANY quote (also a
@@ -222,7 +225,7 @@ export function parseOracleAmmCtx(b: Buffer): OracleAmmCtx {
         feedId: Buffer.from(b.subarray(s + S.feedId, s + S.feedId + 32)),
         lastFeedPrice: u64(b, s + S.lastFeedPrice), lastQuoteSlot: u64(b, s + S.lastQuoteSlot),
         volEwmaSubBps: BigInt(u32(b, s + S.volEwmaBps)), volEwmaBps: u32(b, s + S.volEwmaBps) / Number(VOL_SUB_SCALE), flowEwmaBiased: BigInt(u32(b, s + S.flowEwmaBiased)),
-        tradeFeeBps: BigInt(b.readUInt16LE(s + S.tradeFeeBps)),
+        tradeFeeBps: BigInt(b.readUInt16LE(s + S.tradeFeeBps)), imBps: BigInt(b.readUInt16LE(s + S.imBps)), minMm: u64(b, s + S.minMm),
         lastAmmInv: u64(b, s + S.lastAmmInv), lastAmmSide: u8(b, s + S.lastAmmSide),
       };
     }),

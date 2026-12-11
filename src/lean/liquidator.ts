@@ -28,7 +28,7 @@
  */
 import { PublicKey } from "@solana/web3.js";
 import bs58 from "bs58";
-import { ADL_ONE, BPS_DEN, POS_SCALE, K_SCALE, SIDE, STATUS, PflOff, LegOff, MAX_LEGS, MAGIC, PORTFOLIO_SIZE } from "./constants.js";
+import { ADL_ONE, BPS_DEN, POS_SCALE, K_SCALE, SIDE, STATUS, PflOff, LegOff, MAX_LEGS, MAGIC, PORTFOLIO_SIZE, AMM_ENTRY_IM_DIV } from "./constants.js";
 import { ADL_MIN, deriveAdl, effQtyCeil, legCloseCapExact, marginWithAdlFloor } from "./core-math.js";
 import { parseMarket, parsePortfolio } from "./parsers.js";
 import { wrapAdd64 } from "./abi.js";
@@ -1139,9 +1139,10 @@ export interface UnloadPlan {
   left: bigint;
   /** why something is left ("" when nothing is) */
   note: string;
-  /** which of the AMM's two limits on inventory-increasing fills is the smaller one here: its per-market inventory cap
-   *  (maxInvQty, 602) or its per-market share of the LP's equity (maxUtilBps, 603); "" when nothing was limited */
-  cappedBy: "" | "inventory" | "utilisation";
+  /** which of the AMM's limits on inventory-increasing fills stopped the plan: its per-market inventory cap (maxInvQty,
+   *  602), its per-market share of the LP's equity (maxUtilBps, 603) or its entry cap on the LP's total initial
+   *  margin (609); "" when nothing was limited */
+  cappedBy: "" | "inventory" | "utilisation" | "initialMargin";
   /** the largest inventory (matcher units = rawBasis) the AMM may hold on this market under both limits */
   invLimit: bigint;
 }
@@ -1153,6 +1154,32 @@ export function ammUtilMaxInv(u: { lpEquity: bigint; maxUtilBps: bigint; allowed
   const n = BigInt(u.allowedCount);
   if (n <= 0n || u.refPrice <= 0n) return 0n;
   return mulDiv(mulDiv(u.lpEquity, u.maxUtilBps, BPS_DEN) / n, POS_SCALE, u.refPrice);
+}
+/** The inputs of the OracleAmm's ENTRY cap (9db4c10, requireAmmImEntryCap): the LP portfolio's equity (capital +
+ *  totalLockedMm) and totalIm as the quote reads them (its legs refreshed), the ctx slot's imBps / minMm, and
+ *  max(mark, feed price). */
+export interface AmmEntryCap { lpEquity: bigint; lpTotalIm: bigint; imBps: bigint; minMm: bigint; refPrice: bigint }
+/** The initial margin the matcher charges an inventory-increasing fill of `fillQty`: max(ceil(ceil(q x ref / 1e6) x
+ *  imBps / 1e4), minMm) — the minMm floor is charged on EVERY such fill, also when the LP already has the leg. */
+export function ammEntryFillIm(c: Pick<AmmEntryCap, "imBps" | "minMm" | "refPrice">, fillQty: bigint): bigint {
+  const lin = mulDivCeil(mulDivCeil(fillQty, c.refPrice, POS_SCALE), c.imBps, BPS_DEN);
+  return lin < c.minMm ? c.minMm : lin;
+}
+/** Why the matcher would refuse an inventory-INCREASING fill of `fillQty` with 609, or null: it needs
+ *  lp.totalIm + ammEntryFillIm <= floor(lpEquity / 10). Reducing fills are never checked. */
+export function ammEntryCapProblem(c: AmmEntryCap, fillQty: bigint): { code: 609; why: string } | null {
+  const add = ammEntryFillIm(c, fillQty), cap = c.lpEquity / AMM_ENTRY_IM_DIV;
+  return c.lpTotalIm + add <= cap ? null : { code: 609, why: `the LP's initial margin ${c.lpTotalIm} + ${add} for this fill > ${cap} (a tenth of its equity ${c.lpEquity})` };
+}
+/** The largest inventory-increasing fill the entry cap admits right now (0 = none: the room is below the slot's minMm
+ *  floor, or gone). imBps 0 = only the floor is charged: no quantity limit (null). */
+export function ammEntryCapMaxFill(c: AmmEntryCap): bigint | null {
+  const room = c.lpEquity / AMM_ENTRY_IM_DIV - c.lpTotalIm;
+  if (room < c.minMm || room < 0n) return 0n;
+  if (c.imBps <= 0n) return null;
+  if (c.refPrice <= 0n) return 0n;
+  // ceil(not x imBps / 1e4) <= room  <=>  not <= floor(room x 1e4 / imBps);  ceil(q x ref / 1e6) <= not  <=>  q <= floor(not x 1e6 / ref)
+  return mulDiv(mulDiv(room, BPS_DEN, c.imBps), POS_SCALE, c.refPrice);
 }
 /** What a mode-1 (reduce-only) trade can close of a leg, in effective units: the leg's share of the side's open
  *  interest, floor(rawBasis x oi / rawBasisSide) (= rawBasis while the side has no ADL haircut). Closing exactly this
@@ -1186,7 +1213,10 @@ export function unloadFillsPerTick(m: MktState, side: number, lpSide: number, ma
  *   2. the rest as mode-4 fills of at most maxFillQty until the LP's inventory on OUR side reaches the smaller of
  *      maxInvQty (602) and — when `util` is given — the ctx's utilisation limit (603, ammUtilMaxInv): the matcher does
  *      not clamp an oversized fill, it rejects it, so the fill is cut to the room here. These fills are banded: the
- *      matcher rejects them (604) while |feed - mark| + conf + edge exceeds min(8 x maxMove, IM - MM).
+ *      matcher rejects them (604) while |feed - mark| + conf + edge exceeds min(8 x maxMove, IM - MM). When
+ *      `imCap` is given they are also cut to the ENTRY cap (609): each one may add at most what is left of a tenth
+ *      of the LP's equity after its total initial margin — sized on the snapshot's totalIm, i.e. WITHOUT the margin
+ *      the reducing fills of the same plan free (the next tick sees that).
  * No fill is larger than what we hold (a mode-4 fill beyond it would flip the position).
  * `lpQty` is what a mode-1 trade can close of the LP's leg (legClosableQty); `lpRawQty` (default lpQty) is the leg's
  * rawBasis, which is what the matcher counts as its inventory — the two differ on a side with an ADL haircut.
@@ -1199,6 +1229,8 @@ export function planUnload(a: {
   /** the ctx's utilisation limit: the LP's equity (capital + totalLockedMm after its legs are settled), the ctx's
    *  maxUtilBps and allowedCount, and max(mark, feed price). Omitted = only maxInvQty limits (as before). */
   util?: { lpEquity: bigint; maxUtilBps: bigint; allowedCount: number | bigint; refPrice: bigint };
+  /** the ctx's entry cap (609) on the inventory-increasing part. Omitted = not looked at. */
+  imCap?: AmmEntryCap;
 }): UnloadPlan {
   const fills: UnloadFill[] = [];
   const utilInv = a.util ? ammUtilMaxInv(a.util) : null;
@@ -1220,16 +1252,20 @@ export function planUnload(a: {
   // after the reducing part the LP is flat (or it was flat / on our side from the start): it now takes OUR side
   let room = reducible > 0n ? 0n : invLimit - (!opposite && a.lpSide === a.side ? a.lpRawQty ?? a.lpQty : 0n);
   if (room < 0n) room = 0n;
+  let im = a.imCap ? { ...a.imCap } : null, byIm = false;
   while (left > 0n && room > 0n && fills.length < a.maxFills) {
-    const q = min(min(left, room), cap);
+    let q = min(min(left, room), cap);
+    if (im) { const mx = ammEntryCapMaxFill(im); if (mx !== null && mx < q) { q = mx; byIm = true; } if (q <= 0n) break; }
     fills.push({ mode: 4, qty: q, takerIsLong: !weAreLong, limitPrice });
     left -= q; room -= q;
+    if (im) im.lpTotalIm += ammEntryFillIm(im, q);
   }
   const perTick = left > 0n && fills.length >= a.maxFills;
   const note = left === 0n ? "" : perTick ? `${left} left for the next tick (at most ${a.maxFills} fills per tick)`
+    : byIm ? `${left} cannot be unloaded now: the AMM's entry cap is reached (the LP's initial margin ${a.imCap!.lpTotalIm} against a tenth of its equity ${a.imCap!.lpEquity}; ${a.imCap!.imBps} bps, floor ${a.imCap!.minMm} per fill)`
     : byUtil ? `${left} cannot be unloaded: the AMM's utilisation limit is reached (inventory at most ${invLimit} = ${a.util!.maxUtilBps} bps of the LP's equity ${a.util!.lpEquity} over ${a.util!.allowedCount} market(s) at ${a.util!.refPrice}; its inventory cap is ${a.maxInvQty})`
     : `${left} cannot be unloaded: the AMM's inventory cap (${a.maxInvQty}) is reached`;
-  return { fills, left, note, cappedBy: left === 0n || perTick ? "" : byUtil ? "utilisation" : "inventory", invLimit };
+  return { fills, left, note, cappedBy: left === 0n || perTick ? "" : byIm ? "initialMargin" : byUtil ? "utilisation" : "inventory", invLimit };
 }
 
 /**

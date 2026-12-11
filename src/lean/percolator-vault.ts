@@ -3,7 +3,7 @@
  * keyless share vault whose PDA owns a percolator Portfolio — the OracleAmm's LP. Builders, parsers, the exact share
  * math and a discovery scan. Op 4 VaultTakeoverLiquidate (liquidation vaults: a ctx with paused == 1) has no builder
  * here: we run no liquidation vault.
- * The program checks EXACT account sizes on every op (vault 296 B, receipt 152 B, ctx 1,792 B): the 264 B / 88 B
+ * The program checks EXACT account sizes on every op (vault 296 B, receipt 152 B, ctx 1,856 B): the 264 B / 88 B
  * accounts of the 2bb0aa2 build are rejected with InvalidAccountData by this build, and vice versa.
  *
  * MODEL
@@ -14,7 +14,7 @@
  *     PROGRAM, 1..8 market ids, lockupSlots (<= 216,000), depositCap (0 = none), minDeposit (>= 1,000,000) and
  *     withdrawDelaySlots (<= 1,512,000; 0 = no withdraw queue). The fee token account must have no delegate and no
  *     close authority (505).
- *   - SetVaultMatcher (op 1): the vault keypair signs, ONCE (102 afterwards), no unbind. Binds a 1,792 B OracleAmm ctx
+ *   - SetVaultMatcher (op 1): the vault keypair signs, ONCE (102 afterwards), no unbind. Binds a 1,856 B OracleAmm ctx
  *     of the frozen matcher program whose lpPfl is the vault's portfolio (504), on the vault's Dex (127), markets a
  *     subset of the vault's (508), no Custom feed. It does not read ctx.paused (setVaultMatcherProblems). Send
  *     InitVault + SetVaultMatcher in ONE transaction and create the portfolio account in that same transaction.
@@ -32,7 +32,9 @@
  *     instruction unless payout <= capital and capital + totalLockedMm - payout >= totalIm. Since efb6525, while the
  *     vault's portfolio holds a position (totalIm > 0): a withdraw in the SLOT of the receipt's last deposit is
  *     refused (501, also with lockupSlots == 0) and AFTER the withdraw totalIm <= (capital + totalLockedMm) / 5
- *     must hold (510): the vault keeps FIVE times the inventory's initial margin, not one. Size the burn with
+ *     must hold (510): the vault keeps FIVE times the inventory's initial margin, not one (new inventory only
+ *     enters at a TENTH: the matcher's entry cap 609, so a vault filled to that cap can still pay out half its
+ *     equity). Since 9db4c10 a burn whose payout is 0 skips that gate (it still burns the shares). Size the burn with
  *     vaultMaxBurn. posPnl is NOT in the payout (burning forfeits the burner's part of it). A full burn closes the
  *     receipt and returns its rent to the owner. No fee, no pause.
  *   - RequestWithdrawVault (op 5): the receipt's owner queues shares (one request per receipt: 515; the lockup is not
@@ -46,7 +48,7 @@
  *     totalTakeoverCount (vault) are counters for an external reward: the program writes them and no gate reads them.
  *   - VaultTakeoverLiquidate (op 4): anyone, no signer; only when the bound ctx has paused == 1 (507 otherwise).
  *     Gates: mark updated this slot (106), |feed - mark| + conf pad <= mark * (liqFeeBps >> 1) / 10000 (509), the realised fee
- *     covers the gap (516), and after the takeover totalIm <= (capital + totalLockedMm) / 5 (510). The fee lands in
+ *     covers the gap (516), and after the takeover totalIm <= (capital + totalLockedMm) / 10 (510; / 5 before 9db4c10). The fee lands in
  *     vaultFeeTok and is deposited into the portfolio in the same instruction.
  *   - The program logs no events. Its error numbers 501..516 overlap the InsuranceModule's: decode by program id.
  */
@@ -347,7 +349,8 @@ export function vaultMaxBurn(vault: Pick<PvVault, "totalShares" | "withdrawDelay
     if (queued && receipt.exitCapPayout > 0n) { const byCap = ((free + 1n) * receipt.pendingWithdrawShares - 1n) / receipt.exitCapPayout; if (byCap > byFree) byFree = byCap; }
     if (burn > byFree && !(queued && receipt.exitCapPayout === 0n)) burn = byFree;
   }
-  // a burn whose payout floors to 0 is ACCEPTED by the program and pays nothing (the core CPI is skipped): never offer it
+  // a burn whose payout floors to 0 is ACCEPTED by the program and pays nothing (the core CPI and, since 9db4c10, the
+  // 5 x IM gate are skipped): never offer it
   const payout = pvQueuedPayout(vault, receipt, burn, f);
   return payout === 0n ? { burn: 0n, payout: 0n, freeExcess: free } : { burn, payout, freeExcess: free };
 }

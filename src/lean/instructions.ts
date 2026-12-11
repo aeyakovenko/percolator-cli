@@ -541,7 +541,7 @@ function oracleAmmHeader(fn: string, len: number, a: OracleAmmParams): Buffer {
 }
 
 /**
- * OracleAmm op 0 InitOracleAmm. `ctx` = fresh zeroed ORACLE_AMM_CTX_SIZE (1,792 B) account owned by the
+ * OracleAmm op 0 InitOracleAmm. `ctx` = fresh zeroed ORACLE_AMM_CTX_SIZE (1,856 B) account owned by the
  * OracleAmmMatcher program; it SIGNS (create it in the same transaction). No owner is stored: the ctx is immutable
  * from birth. `markets` = 1..8 slots. `lpPortfolio` is the ONLY portfolio the ctx will ever quote for (its key is
  * pinned at ctx @80 — the account need not exist yet); the Dex of market 0 is pinned at @112.

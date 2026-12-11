@@ -1,0 +1,63 @@
+[run] slot 531748685; percolator 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C, adapter 6c22t2C1sUX46gx2BRhw6hQx2SVD212TcLNWWGYD3aar, matcher 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz (sha256 34588867b914b3cd…), vault 2pvyAWLKSBtoup7WsSdPSoRtVbRwqfvUZhp2TBq5qXoa (sha256 9e8a0a3fa1232a8d…)
+market BCKZ3mdZfNaJ2BHcrWXqttRbPwM5FZdPJtK3rcwj2YPJ: id 1, IM 1500 / MM 1000 bps, minMm $1.000000, mark 46930548834
+
+[1] InitOracleAmm
+  OK   ctx 6gYtkBZvp2b6nU6AhhS12v8GAr58VEzmErmygyXu9FmM is 1856 B; slot 0: imBps 1500 and minMm 1000000 = the market's (1500 / 1000000) although InitOracleAmm's data carries neither; the fields after them parse at the new stride (maxInvQty 1000000000, feed GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV)
+
+[2] the entry cap: lp.totalIm + max(ceil(ceil(q x ref / 1e6) x imBps / 1e4), minMm) <= floor(lpEquity / 10)
+    tx m.refresh-lp: 2tFLupktAi4a67bRrVANRKGUcxuM8G2smyUVGUvpRdYxRuzmebUB8jDVFiFSTjUd2X2HXnPc6G2oJmvKJGgGdsN7
+  LP equity $399.892478, total initial margin $33.923748 of the $39.989247 cap (848 per mille); largest admissible fill now 861 units
+  OK   client: ammEntryCapProblem says 609 for 886 units (IM 6237071) and null for 852 (IM 5997725); ammEntryCapMaxFill is the boundary
+  OK   an inventory-increasing fill of 886 units (3 % beyond the cap): error 609 (expected error 609)
+  OK   an inventory-increasing fill of 852 units (1 % inside it): OK (expected OK)
+    tx m.fill.t1.open-to-the-cap: 2jTeXjDSNDKsyvb5qy3ff1Ch1KFnBz25QPVuie6QyDUtBxciE8zRXHeD6UdxbJYJJdmmnzJJEWipSQEHoi9obv1Y
+    tx m.refresh-lp: 4eDgcgEVhwvJw6JrCUkaZFaPCGW9jigTdRuUoZQ7ydp1giEjUnSqf1LEKbLdekC3mLDrhUQA3cEDXxzGKWdC4Hka
+  at the cap: LP equity $399.923874, total initial margin $39.910055 of the $39.992387 cap (997 per mille); room $0.082332; the slot's minMm floor $1.000000 is charged on every increasing fill
+  OK   client: room below the minMm floor -> no increasing fill at all (ammEntryCapMaxFill 0), although the linear margin of 1 unit is 7038
+  OK   an inventory-increasing fill of ONE unit with the room below the minMm floor: error 609 (expected error 609)
+  the other limits are far: inventory 5671 of maxInvQty 1000000000; notional $266.067031 of the utilisation limit $799.847748
+
+[3] fills that REDUCE the AMM's inventory at the cap; a liquidation-shaped unload
+  OK   reduce-only: T1 closes 850 of its long 5671 with the LP at the cap: OK (expected OK)
+    tx m.fill.t1.close-15pct: dkbDjeKk6iYbdFDPc7GskxYtmQVcVEELVscGtjuDtK9w9aW2pVBZSraqk8CAY2m4t4JHCfs18KfNSHJ6Tffs8r2
+    tx m.refresh-lp: 4qGQuRpa24A5nteb7mTJqNd4gxm5k4xeUeTE3uHe7A8GgKpWxSHieXWfiLLfXrA3Ro2bpzy8tPV36bLTEhGbWW7D
+    tx m.fill.l.open: 2f8KT2vDtMmBFDygMEeCmUyr8PVSebhei8wgKJpnyVs7tDjhvA7RksTPykUiuLsmANzBHaPebHtptspxAQ7PK28V
+    tx m.refresh-lp: 2JqzXA9LYtiwKMSxbZjRDciDJKHUyiw1AbXqmNKGF46wAaq16jng8wHEiWvHrmjRFHsWGW1W4Lhb8NwF1SfwF8xB
+  OK   unload of a LONG 432 into an AMM that is SHORT 5253 (LP equity $400.051739, total initial margin $36.959245 of the $40.005173 cap (923 per mille)): planUnload = [mode 1 432], nothing left — it REDUCES the AMM's inventory, the entry cap does not apply
+    tx m.fill.l.unload: 2joDQjaXizLAhZSQjUXgp3EvkDWfEH7R2FDfRt8ju7qc8kZQGnqi6ZnThmsN84fUzu6z9uyQWHBCiRqbd7H4F8rJ
+  OK   the unload landed: L is flat
+    tx m.fill.s.open-short: ucenLsC4b1AfYjzNKRECbV6EcJj3S2ETwgzLGPtPmHBDsg4DLCkz4UQbMfZ2iHudthH2Mq9Dvim4sDkwKVzjj9o
+
+[4] PercolatorVault: request / withdraw with the inventory open
+    tx vault.request-all: 24yJhyb2C3Ti7VpSmGzav7HH3AxcwsnErUZLiDtip52E43QDfRbNFLSW6Tn9g1wqSSeN5e6X5UVotjgGHasKLW6w
+  OK   RequestWithdrawVault of all 399999000 shares: unlock at 531748801, exitCapPayout $400.098640
+  OK   WithdrawVault before the request's timer: error 514 (expected error 514)
+    tx m.refresh-lp: Ja9kEiVZsTL6jgRmPmfFNWoRc4NYgHwUkoGBPTcPv8WNNJ39UnsLHFhe1fHzbSSyLxtrT4YwEjtYejcYJRC1Zco
+  NAV $400.045708, IM $27.152588: free excess $264.282768 (NAV - 5 x IM), vaultMaxBurn 264252572 shares = $264.282768
+  OK   WithdrawVault that would leave 3 x the initial margin: error 510 (expected error 510)
+    tx vault.withdraw: 54RagdQAw9RG9JNF7re7RPQtsChunstSgYsKigeDFsXrxEtVyrkfbQLwvnkVdAs6napq7SFZVz75obR9BmGdgxod
+  OK   a paying WithdrawVault of 94577090 shares: $94.587897 (pvQueuedPayout $94.587897; live $94.587897)
+
+[5] an unload that increases the AMM's inventory, near the cap
+    tx m.refresh-lp: 4Xtov8bPUaSESGBhTs5c5KMg43iwxKWHKxVTCr9Ww1rJHFqSwZ6fYGDtn8VxTeveFcH5jPefHcRX4ZbUYbiYiMFF
+  S is SHORT 964, the AMM SHORT 3857; LP equity $305.402580, total initial margin $27.160872 of the $30.540258 cap (889 per mille). Without the entry cap planUnload would send [mode 4 964]; with it [mode 4 466], 498 left, cappedBy "initialMargin"
+  OK   planUnload with imCap cuts the mode-4 fill to the entry cap: 498 cannot be unloaded now: the AMM's entry cap is reached (the LP's initial margin 27160872 against a tenth of its equity 304486372; 1500 bps, floor 1000000 per fill)
+  OK   the uncut unload (mode 4, 964 units): error 609 (expected error 609)
+  OK   the cut unload (mode 4, 466 units): OK (expected OK)
+    tx m.fill.s.unload-cut: ppH5XJnwSfwXyeqvm7AzL456PoXjRwtXFNXvxXrysLreoNT9ThQNNeqxLw8dy5jeuKTmxDKT3fd24pZQAZVPHbZ
+    tx m.refresh-lp: 5pzn8VbzeMe2fhVeiEFdWzgnmRr7YUiak8AwU9YCnSLsesZ16xjBScY8VKFUUfaMytNgVtx5YA7YHs1VceH85qwu
+  OK   the cut unload landed: S short 964 -> 498; LP equity $305.470819, total initial margin $30.434528 of the $30.547081 cap (996 per mille)
+
+[6] the exit gate (totalIm <= NAV / 5 after a PAYING withdraw) and a zero-payout burn
+    tx vault.withdraw-max-9999: 4pdBXF8PEfuUsa23c6AKf6MqohWVA99mRY6t85uLyqKgbZMg6DfWGwVXvZf3eCpmeNdZdw5VmV28h9BuMRE6j8mS
+    tx refresh-all: 39dQYdgaenUqVfUQBCoRw1UUbiVD3nCWxenrCCcCKznHNLZcCpGyHdnRAUWZeAESjz2KyDW7yJzoFwgvPtAsRsMr
+    tx refresh-all: 3kaToosj1VorFpVy81ZxiZVrfzry3kCiMpMoMbJnzX88WVi64NZTVBnKkEnXuvBBTxzAVV3o5RpPqk3PQr8C1Rbg
+    tx refresh-all: 5E8SqciiTUDd4Vgu4Tf315KqdgT4YMCbzbaGqDmA8ghGqe2BiUQukW1zJocvwpGzmEm6tYTwozdYtHtAH9WxRDgw
+  NAV $152.174477, IM $30.436551, NAV / 5 = $30.434895: BELOW the exit gate (the mark moved against the LP after the maximal withdraw); totalShares 152164101, queued 152163101
+  FAIL client: a burn of 1 share pays 1, of 200000 shares $0.200013; free excess 0, vaultMaxBurn offers nothing
+  OK   WithdrawVault of 200000 shares (payout > 0) below the gate: error 510 (expected error 510)
+  FAIL WithdrawVault of ONE share (payout 0) below the gate: the 9db4c10 exemption — the share is burned for nothing [simulated only]: error 510 (expected OK)
+  OK   a reduce-only fill below the gate: OK (expected OK)
+  OK   an inventory-increasing fill of 1 unit below the gate: error 609 (expected error 609)
+conservation: @slot 531748955 V=$373.129254 SPL=$373.129254 C=$373.049849 I=$0.000000 R=$0.079405 Rew=$0.000000 B=$0.000000
+2 CHECK(S) FAILED

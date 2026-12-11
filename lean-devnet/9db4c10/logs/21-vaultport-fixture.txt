@@ -1,0 +1,12 @@
+[fixture] slot 531747647; percolator 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C, adapter 6c22t2C1sUX46gx2BRhw6hQx2SVD212TcLNWWGYD3aar, matcher 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz (sha256 34588867b914b3cd…), vault 2pvyAWLKSBtoup7WsSdPSoRtVbRwqfvUZhp2TBq5qXoa (sha256 9e8a0a3fa1232a8d…)
+    tx initDex: 4vXC1V8sTuE9VbEbt1Z2VFBXn7ejvboppDMA6KbKKkoWs3cV3r5qrzUvQ8CuHD7Wp6w4oTgKwDBNKzaksSPWWjWv
+    tx market+adapter: 5qDUPwftTP6Lv4rMDH8F4A7Q4WwSox88dsfKUgpjVovP4s5TNpwXHUbbo9daZgJkZbb6KvGNM16p9VXZh6Chqrqg
+market BCKZ3mdZfNaJ2BHcrWXqttRbPwM5FZdPJtK3rcwj2YPJ: id 1, IM 1500 / MM 1000 bps, minMm $1.000000, mark 46984609864
+    tx pfl.fx-taker: 4b1LZK7VbZttVQEFzMvixswFL9Ji4yzvGY21k2kn5uYka37wNZ9STnqWEHPmrzDQhLM4UpBQuvHPBtxD8Avp82qa
+    tx fx.ctx: 4hAkFqSfk2jL11DWzFQjXm2StZ7BSWnyceahruq2i18RhgSdomnepReT1WZ6To7CB3GoHA7grAkErfPRH1UvSosX
+    tx fx.vault.init+bind: 5NMYvpFMEKfQYDvm8qXN2nFjpnBC8poyznugvf4xxva7u65pCXjeqQJ3qz3Wa1G4bCcKwFa5QPzMLxhQ2gpx3hqh
+    tx fx.vault.deposit: 2b2VMoVG5X8pMPfWQUZAuzQgxPR65Cd7eQKszw2Md1udASfGXysQ1oTT3Cs2HT9ZZzo4gZDV2dZt1Txig14A8voY
+    tx fx.fill.open: 5T2ae9LgQq7rg8XZ9Ufkz8eWz3dC68YomWmH1qsmMsgRM79Wv42DTH7rjztZrpmm9xZ46C5AcozGTT7VqVX76kPL
+    tx fx.request-half: 3Ay9R7N5a7LkPSH4ovNb6fEULc1WtwBnkscD4rz3wqbwF31zVvPPtPRGmCTSsH2JMgzVULbaAnYXz5ZHSEbmCAi4
+    tx fx.topup: NY3GzgFZSFvjYLPaGJuA1bEQLpNSw4ERVuGHeBifcehmyFdiRF99saYinFahpB94VedgWimrqUJGSscwdhNjLLv
+  fixture written: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/tests/lean/fixtures/devnet-r10-vault-accounts.json (slot 531747735); receipt 20998955 shares, 9999500 queued; LP legs [short 20], totalIm $1.000000, NAV $21.000884

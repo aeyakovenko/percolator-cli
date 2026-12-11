@@ -91,18 +91,18 @@ test("monitor: the line of the live deployment (decodeBountySnapshot on the fixt
   assert.match(s.line, /^BTC ins=\$693\.42 buf=\$693\.42 status=Active mark=\$[0-9.]+ oi=\d+\/\d+ fund=cap5bps\/8h net=[+-][0-9.]+bps\((longs|shorts)\) \| ETH ins=\$693\.42 buf=\$693\.42 status=Active /);
   assert.match(s.line, / \| userCross=\$[0-9.]+ \[BTC L 69455 \+ ETH S 2307369 [0-9.]+x; collateral \$[0-9.]+\] \| ammLp=\$[0-9.]+ \[BTC S \d+ \+ ETH L \d+ [0-9.]+x; collateral \$[0-9.]+\] \| rewardPot=BTC:\$[0-9.]+,ETH:\$[0-9.]+$/);
   assert.equal(s.markets[0].mark, btc.markPrice);
-  // the OracleAmm ctx is a 1,792 B account since f09ce3f: decoded on the devnet f09ce3f deployment (fixtures/
-  // devnet-r9-vault-accounts.json); the 1,712 B ctx of the r7 state is another ABI and is reported, never decoded
-  const vx = JSON.parse(fs.readFileSync(path.join(HERE, "fixtures/devnet-r9-vault-accounts.json"), "utf8"));
+  // the OracleAmm ctx is a 1,856 B account since 9db4c10: decoded on a devnet 9db4c10 deployment (fixtures/
+  // devnet-r10-vault-accounts.json); the 1,712 B ctx of the r7 state is another ABI and is reported, never decoded
+  const vx = JSON.parse(fs.readFileSync(path.join(HERE, "fixtures/devnet-r10-vault-accounts.json"), "utf8"));
   const vraw = (n: string) => ({ owner: new PublicKey(vx.accounts[n].owner), data: Buffer.from(vx.accounts[n].data, "base64") });
   const a = decodeBountySnapshot(new PublicKey(vx.ids.percolator), [{ symbol: "BTC", key: new PublicKey(vx.keys.btcMarket) }], [{ name: "ammLp" }], [vraw("btcMarket"), vraw("vaultPortfolio"), vraw("ctx")], { amm: { program: new PublicKey(vx.ids.oracleAmmMatcher) } });
-  assert.deepEqual(a.problems, []);
-  assert.match(a.line, / \| ammLp=\$[0-9.]+ \[BTC S 20 [0-9.]+x; collateral \$[0-9.]+\] \| amm=live spread=3\/3bps$/);
+  assert.deepEqual(a.problems.filter((p) => !/buffer EMPTY/.test(p)), [], "the fixture market has no buffer: that one alert is expected");
+  assert.match(a.line, / \| ammLp=\$[0-9.]+ \[BTC S 20 [0-9.]+x; collateral \$[0-9.]+\] \| amm=live spread=3\/3bps( \| ALERT=BTC market: buffer EMPTY[^|]*)?$/);
   assert.deepEqual([a.amm!.cooldownSlots, a.amm!.exitRequestSlot], [BigInt(vx.ids.ammCooldownSlots), 0n]);
   const exiting = Buffer.from(vraw("ctx").data); exiting.writeBigUInt64LE(77n, 320); exiting.writeBigUInt64LE(377n, 328);
   assert.match(decodeBountySnapshot(new PublicKey(vx.ids.percolator), [], [], [{ owner: vraw("ctx").owner, data: exiting }], { amm: { program: new PublicKey(vx.ids.oracleAmmMatcher) } }).line, /ALERT=ammCtx: an exit was requested at slot 77: inventory-increasing quotes stop at slot 377/);
   const old = decodeBountySnapshot(new PublicKey(ids.percolator), [], [], [raw(mani.ammVault.ctx)], { amm: { program: new PublicKey(ids.oracleAmmMatcher) } });
-  assert.match(old.line, /amm=INVALID \| ALERT=ammCtx: size 1712 != 1792/);
+  assert.match(old.line, /amm=INVALID \| ALERT=ammCtx: size 1712 != 1856/);
   // a wrong expected key is an ALERT and a new change key
   const bad = decodeBountySnapshot(new PublicKey(ids.percolator), [{ symbol: "BTC", key: new PublicKey(mk[0].market), bufferAuth: null }], [], [raw(mk[0].market)]);
   assert.match(bad.line, /ALERT=BTC market: bufferAuth .* != expected ZERO/);

@@ -59,7 +59,7 @@ export const DEX_SIZE = 136;
 export const MARKET_SIZE = 464;
 export const PORTFOLIO_SIZE = 976;
 export const ADAPTER_CFG_SIZE = 312;
-export const ORACLE_AMM_CTX_SIZE = 1792;
+export const ORACLE_AMM_CTX_SIZE = 1856;
 export const FEED_SIZE = 32;
 export const REWARD_CFG_SIZE = 400;
 export const EPOCH_SIZE = 104;
@@ -96,10 +96,11 @@ export const LegOff = {
   cachedMm: 72, cachedIm: 80, lastRefreshSlot: 88, lockedMm: 96,
 } as const;
 
-/** OracleAmmMatcher ctx (1,792 B, f09ce3f; the program rejects any other size, so the 1,712 B ctx of 2bb0aa2 cannot
- *  quote under this build): MatcherReturn header + quote slots (0..80), the pinned LP portfolio @80 and Dex @112, the
+/** OracleAmmMatcher ctx (1,856 B, 9db4c10; the program rejects any other size, so the 1,792 B ctx of f09ce3f ..
+ *  747e2c9 cannot quote under this build): MatcherReturn header + quote slots (0..80), the pinned LP portfolio @80 and Dex @112, the
  *  frozen parameters, the market-id allowlist, the exit cooldown + reward counters (304..384) and 8 market slots of
- *  176 B. Every parameter is frozen at InitOracleAmm (no owner, no update op); the tail of each slot is adaptive state
+ *  184 B (176 B before 9db4c10: imBps @6 and minMm @176 are new, copied from the Market at init for the entry cap).
+ *  Every parameter is frozen at InitOracleAmm (no owner, no update op); the tail of each slot is adaptive state
  *  rewritten by quotes. exitRequestSlot / exitUnlockSlot are written only by RequestAmmExit / CancelAmmExit, which
  *  the LP portfolio's OWNER signs: with a PercolatorVault as LP (owner = a PDA the vault never signs these with)
  *  they stay 0 and the cooldown is inert. The counters @336..384 are written by fills and read by no gate. */
@@ -108,15 +109,19 @@ export const AmmOff = {
   crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
   quadImpactBps: 264, volMultBps: 266, ewmaDecaySlots: 268, percolatorProg: 272,
   cooldownSlots: 304, startSlot: 312, exitRequestSlot: 320, exitUnlockSlot: 328, totalFillCount: 336, totalVolumeQty: 344, totalVolumeNotional: 352, cumActiveSlots: 360,
-  lastRewardSlot: 368, minEquity: 376, slotsBase: 384, slotStride: 176,
+  lastRewardSlot: 368, minEquity: 376, slotsBase: 384, slotStride: 184,
 } as const;
+/** ENTRY cap of the OracleAmm (9db4c10, issue #59): an inventory-INCREASING fill needs
+ *  lp.totalIm + max(ceil(ceil(fillQty x max(mark, feed) / 1e6) x slot.imBps / 1e4), slot.minMm) <= floor(lpEquity / this)
+ *  (609 otherwise); lpEquity = capital + totalLockedMm. Reducing fills are never capped. */
+export const AMM_ENTRY_IM_DIV = 10n;
 /** AmmSlot.volEwmaBps (u32 @152) holds the realized-vol EWMA in bps x this (efb6525; whole bps before) */
 export const VOL_SUB_SCALE = 100_000n;
 /** InitOracleAmm fails 103 with cooldownSlots above this (~7 days) */
 export const MAX_AMM_COOLDOWN_SLOTS = 1_512_000n;
 export const AmmSlotOff = {
-  feedType: 0, flags: 1, corrGroup: 2, tradeFeeBps: 4, maxInvQty: 8, maxFillQty: 16, maxFeedAge: 24, maxConfBps: 32, feedAccount: 40, feedOwner: 72, feedId: 104,
-  lastFeedPrice: 136, lastQuoteSlot: 144, volEwmaBps: 152, flowEwmaBiased: 156, lastAmmInv: 160, lastAmmSide: 168,
+  feedType: 0, flags: 1, corrGroup: 2, tradeFeeBps: 4, imBps: 6, maxInvQty: 8, maxFillQty: 16, maxFeedAge: 24, maxConfBps: 32, feedAccount: 40, feedOwner: 72, feedId: 104,
+  lastFeedPrice: 136, lastQuoteSlot: 144, volEwmaBps: 152, flowEwmaBiased: 156, lastAmmInv: 160, lastAmmSide: 168, minMm: 176,
 } as const;
 /** InitOracleAmm header length and per-market descriptor stride. */
 export const ORACLE_AMM_HEADER_LEN = 64;
@@ -190,6 +195,8 @@ export const LEAN_ERRORS: Record<number, string> = {
   600: "oracleAmm.paused", 601: "oracleAmm.marketMismatch", 602: "oracleAmm.invCapExceeded",
   603: "oracleAmm.utilCapExceeded", 604: "oracleAmm.oracleDiverged", 605: "oracleAmm.badPortfolio",
   606: "oracleAmm.stalePortfolio", 607: "oracleAmm.exitAlreadyPending", 608: "oracleAmm.exitNotPending",
+  // 609 = an inventory-increasing fill would take the LP's total initial margin above a tenth of its equity (entry cap)
+  609: "oracleAmm.imCapExceeded",
   // oracle adapter
   300: "adapter.feedStale", 301: "adapter.feedWideConf", 302: "adapter.feedMismatch",
   303: "adapter.progMismatch", 304: "adapter.badFeedFormat", 305: "adapter.badFeedId",

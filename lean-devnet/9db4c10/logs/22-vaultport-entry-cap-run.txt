@@ -1,0 +1,56 @@
+[run] slot 531748403; percolator 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C, adapter 6c22t2C1sUX46gx2BRhw6hQx2SVD212TcLNWWGYD3aar, matcher 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz (sha256 34588867b914b3cd…), vault 2pvyAWLKSBtoup7WsSdPSoRtVbRwqfvUZhp2TBq5qXoa (sha256 9e8a0a3fa1232a8d…)
+market BCKZ3mdZfNaJ2BHcrWXqttRbPwM5FZdPJtK3rcwj2YPJ: id 1, IM 1500 / MM 1000 bps, minMm $1.000000, mark 46858086947
+    tx m.ctx: 4io9fVfBCn26asm4WybjvTeunbMA7WdspSK8bxQh2bfMqaWf43rghgb77vDVmA6AxXRZjh1fEJ4jNdFVjNFSEFsg
+    tx m.vault.init+bind: 5c1Dp7yPrhDhdHfPFtMJCjY7ApTz1aiQkv64fPsmTZ8m57eooxYuvwcJcw4ojrfheraFpZJvWTP2MdVrEFj6R6gr
+    tx m.vault.deposit: 4Tc8d8TSReAkWR5VrtxzA6cLZd1MS35ku2VfSszrdsjmGHZFjD4HLNFk7zGEKJsSWJh8Au1zbHE2ApB1EaYQ2Xzp
+    tx pfl.m-t1: 5vG7E2e2XH21TnmtjqKXR8qowi2W8pjTqvmsriPRjsgATYq5wxEx7L11E7rgsngHu7oW6KnYPfEjMR6VEyqijcLp
+    tx pfl.m-l: 5MxCA4WzazEhDuGEH4ngCjH6AgPDBWoevdRo4K1BdmASrSqUZfDfrRp16Sr9TQbcDoNH3bVjZzcyjyFGCzEEGMha
+    tx pfl.m-s: 2YKMgJQ5yrYLuT6arCEPCof7r4onsTxUTFxRsfY5sFDRmdM3QLjWXPjYkUZYV7ffgXinATo2qjuh4a3toNNohwkz
+
+[1] InitOracleAmm
+  OK   ctx 6gYtkBZvp2b6nU6AhhS12v8GAr58VEzmErmygyXu9FmM is 1856 B; slot 0: imBps 1500 and minMm 1000000 = the market's (1500 / 1000000) although InitOracleAmm's data carries neither; the fields after them parse at the new stride (maxInvQty 1000000000, feed GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV)
+    tx vault.topup: 4NRAdQvA3TCyet1BS1vhmByKv7NoqwRpopswCt8JSCmtDMWmV8WaNjASJzbzRUMMHzHHSB7T7RRod7n5kA6MifPe
+
+[2] the entry cap: lp.totalIm + max(ceil(ceil(q x ref / 1e6) x imBps / 1e4), minMm) <= floor(lpEquity / 10)
+  flat: LP equity $400.000000, total initial margin $0.000000 of the $40.000000 cap (0 per mille); the client's largest admissible fill 5690 units ($266.622514 of notional); the utilisation limit alone would admit $800.000000
+    tx m.fill.t1.open-60pct: 2U3YkJQ97ZkZWKQD5pCRAyyg3FzLjRbYr9XobTzVZwJa5ceWeU8H1tGz8GH65pAiQqQnTvhUCV7Q2YKKZpca5GaT
+    tx m.refresh-lp: 57TH87Szfd1Nm85rWJUPcafq6CBRjKSEQ8CFnUjgvPTt13uSPLw8WyZ1BBEyAhYmiWs7GBdG5gHHdqR9fW9g1wD5
+  LP equity $400.112585, total initial margin $23.996027 of the $40.011258 cap (599 per mille); largest admissible fill now 2278 units
+  OK   client: ammEntryCapProblem says 609 for 2346 units (IM 16489361) and null for 2255 (IM 15849749); ammEntryCapMaxFill is the boundary
+  OK   an inventory-increasing fill of 2346 units (3 % beyond the cap): error 609 (expected error 609)
+  OK   an inventory-increasing fill of 2255 units (1 % inside it): OK (expected OK)
+    tx m.fill.t1.open-to-the-cap: 5zPcJti1ShM8z75E3zEM77npbpskdL6QJevVBCMJjMLK9aRoAfcVHfgknPo1hN1A6sjMz2q9yDt6WXhfu92yhy4L
+    tx m.refresh-lp: 51FAuoXF4R9xus6FEDYVHVAmgPcqgJ5ZqRsDkcUj91LHtswaUSqcdZH6rEeogoZnWjeNT5BeBpokEhA2BDFZoTwq
+  at the cap: LP equity $400.186950, total initial margin $39.845775 of the $40.018695 cap (995 per mille); room $0.172920; the slot's minMm floor $1.000000 is charged on every increasing fill
+  OK   client: room below the minMm floor -> no increasing fill at all (ammEntryCapMaxFill 0), although the linear margin of 1 unit is 7029
+  OK   an inventory-increasing fill of ONE unit with the room below the minMm floor: error 609 (expected error 609)
+  the other limits are far: inventory 5669 of maxInvQty 1000000000; notional $265.638494 of the utilisation limit $800.373900
+
+[3] fills that REDUCE the AMM's inventory at the cap; a liquidation-shaped unload
+  OK   reduce-only: T1 closes 850 of its long 5669 with the LP at the cap: OK (expected OK)
+    tx m.fill.t1.close-15pct: 3NQW2h42CpogPsU8AhrMEH3Xy7Lo8FEGxWuHPCZZwd5szaZiCsR93Pn81H4G3ocPDhCxj3ec2eFrCwqPo62ZvJa2
+    tx m.refresh-lp: 5reRtKDr9Hqb49iE98GNpiQ2ceAymz1TxTgV9YDKASpB351aGjN9EEoGgunsUA4Ssax2zzgdAXpU3Byx4vEwZMkz
+    tx m.fill.l.open: 4CqZLP8f36FcDzEkGkBFRr4nJ4cPrCZuipDN7d4P7TuD8JwuCYHeSBVKx96zLt8RSHXUC1KRkhujDdKamFVt1nVd
+    tx m.refresh-lp: 2BLXdtuduoWYmvmTtY2x7K9oRKddsJwqqQggFw74XcUzX78huCvdk3Au4wKmnum8XpwUcF6aX7GsTrDkvfUSDNjy
+  OK   unload of a LONG 437 into an AMM that is SHORT 5256 (LP equity $400.175675, total initial margin $36.950973 of the $40.017567 cap (923 per mille)): planUnload = [mode 1 437], nothing left — it REDUCES the AMM's inventory, the entry cap does not apply
+    tx m.fill.l.unload: 434tZVGwNkHUEmZe7DZkowG7f2mMj8i6119juHmvy3SYmcpEu5HCcYcHNNsn19UiBYSAbkawG7LFazWMMjM22Fbh
+  OK   the unload landed: L is flat
+Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: custom program error: 0x258. 
+Logs: 
+[
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C invoke [1]",
+  "Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C consumed 1364 of 899850 compute units",
+  "Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C success",
+  "Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C invoke [1]",
+  "Program 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz invoke [2]",
+  "Program 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz consumed 1136 of 896252 compute units",
+  "Program 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz failed: custom program error: 0x258",
+  "Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C consumed 3370 of 898486 compute units",
+  "Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C failed: custom program error: 0x258"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C invoke [1] | Program 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz invoke [2] | Program 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz consumed 1136 of 896252 compute units | Program 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz failed: custom program error: 0x258 | Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C consumed 3370 of 898486 compute units | Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C failed: custom program error: 0x258
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/_lean-lib.ts:121:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async send (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a

@@ -1,0 +1,63 @@
+[open ] slot 531749367; matcher CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = efb6525, vault HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = efb6525; ctx 94izyMzVCshGyfbUdY7i9NzSxdh1YocKH67kPrXBkufx 1792 B, vault 296 B, receipt 152 B
+Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x25c. 
+Logs: 
+[
+  "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd invoke [1]",
+  "Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF invoke [2]",
+  "Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF consumed 1687 of 897632 compute units",
+  "Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: custom program error: 0x25c",
+  "Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd consumed 3905 of 899850 compute units",
+  "Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program error: 0x25c"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd invoke [1] | Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF invoke [2] | Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF consumed 1687 of 897632 compute units | Program CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: custom program error: 0x25c | Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd consumed 3905 of 899850 compute units | Program DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program error: 0x25c
+    at sendTx (/home/ubuntu/build-tree/staging/cli-1c8ead4/scripts/_lean-lib.ts:121:134)
+    at process.processTicksAndRejections (no
+[check before-efb6525] slot 531749409; matcher CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = efb6525, vault HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = efb6525; ctx 94izyMzVCshGyfbUdY7i9NzSxdh1YocKH67kPrXBkufx 1792 B, vault 296 B, receipt 152 B
+  LP legs [flat]
+  an opening fill (inventory-increasing): error 604 [CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: custom program er <- DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: custom program er]
+  a direct OracleAmmQuote (op 2): error 604 [CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: custom program er]
+  DepositVault $2 on the 152 B receipt: OK
+    tx vault.deposit: 24zNUHos9WFQgMegQw1vmfCLjjYHcwCnNgoXXAG4C672vCdsZuhZAo8DjLDVNqf8bFTQsa479JeW1ZQFLZgtbYUt
+    tx vault.withdraw: 2pA75AGebpWQ81QUjqA1K4vtXQfAbFh6bwPL69VhAh2jbGTzTZEVu7zJwb6yB3quyShkrrr28cRLcRyY6f3T7tmP
+    receipt 64085161 -> 66082220 -> 64582220 shares; the withdraw paid $1.502208
+  NAV $64.678328, IM $0.000000; WithdrawVault of 99.8 % of vaultMaxBurn ($64.547971): OK
+  WithdrawVault of ALL 64582220 shares (= $64.677326; totalShares 64086161 at the start): OK
+== oracle_amm_matcher CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF -> 9db4c10 (30856 B, sha256 34588867b914b3cdb456bdb059b33623daa5b043a173efabca3ffd5e72e2ade6) at 2026-12-11T02:14:08Z
+code space now: 30200 B
+extend by 10240 B (needed 656)
+Extended Program Id CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF by 10240 bytes
+Buffer: 7iUcqp5VAg873wMBtDUn7ACejkXQ3SrMBXb1xN2YtbRi
+Program Id: CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF
+Signature: 5sMtMGBrfUGqoZbwY9YipT2ExENcS7U5bHgxL9p1yimhpzTZLJnQGZ1bFDGECuHcf9neoxwu2FvJ74SMx1Ahdn7L
+on chain now: first 30856 B sha256 34588867b914b3cdb456bdb059b33623daa5b043a173efabca3ffd5e72e2ade6
+[check matcher=9db4c10] slot 531749477; matcher CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = 9db4c10, vault HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = efb6525; ctx 94izyMzVCshGyfbUdY7i9NzSxdh1YocKH67kPrXBkufx 1792 B, vault 296 B, receipt 152 B
+  LP legs [flat]
+  an opening fill (inventory-increasing): {"InstructionError":[1,"InvalidAccountData"]} [CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: invalid account d <- DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: invalid account d]
+  a direct OracleAmmQuote (op 2): {"InstructionError":[1,"InvalidAccountData"]} [CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: invalid account d]
+  DepositVault $2 on the 152 B receipt: OK
+    tx vault.deposit: 2aUoR287Zs3SpiFcAqshYcYJ1c5buDEkJ71nNhe6WnpJ2UruHYcJcGAHMKM3Qai2soWnsBbPfH9EHrJZFPZiuDhT
+    tx vault.withdraw: 62w6bxocHFhaEKFEHVe4f4v2P1jigCYgnVSUCjjKmU3xQwDtqXPeKHgNEt7sPNj7D4ynwEzz4z7ykDyiwmkN2zxx
+    receipt 64582220 -> 66579279 -> 65079279 shares; the withdraw paid $1.502208
+  NAV $65.176120, IM $0.000000; WithdrawVault of 99.8 % of vaultMaxBurn ($65.044767): OK
+  WithdrawVault of ALL 65079279 shares (= $65.175118; totalShares 64583220 at the start): OK
+== percolator_vault HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k -> 9db4c10 (40952 B, sha256 9e8a0a3fa1232a8d1fa697ad71208a5f26ebcd3c96d71d0d5506717b1882fd5d) at 2026-12-11T02:14:25Z
+code space now: 38280 B
+extend by 10240 B (needed 2672)
+Extended Program Id HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k by 10240 bytes
+Buffer: GKCeW4bPMKizJeBcfkWS4Kgj2GPgyaWNNnqi8Y5uu4iU
+Program Id: HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k
+Signature: D4VAEsc2pYcbzFNWxUiUe47QBVNqArSkf46EeKQgpvpjVmsJUMNjmxug1XZbAf95yY6c7WhydshTTPq1FGjpfXJ
+on chain now: first 40952 B sha256 9e8a0a3fa1232a8d1fa697ad71208a5f26ebcd3c96d71d0d5506717b1882fd5d
+[check matcher+vault=9db4c10] slot 531749543; matcher CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF = 9db4c10, vault HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k = 9db4c10; ctx 94izyMzVCshGyfbUdY7i9NzSxdh1YocKH67kPrXBkufx 1792 B, vault 296 B, receipt 152 B
+  LP legs [flat]
+  an opening fill (inventory-increasing): {"InstructionError":[1,"InvalidAccountData"]} [CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: invalid account d <- DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd failed: invalid account d]
+  a direct OracleAmmQuote (op 2): {"InstructionError":[1,"InvalidAccountData"]} [CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF failed: invalid account d]
+  DepositVault $2 on the 152 B receipt: OK
+    tx vault.deposit: BsL5CF7NRbW5s5T61Ht3aeQ7j2KE7GCAm3abMr5fBWHyKFBYDsgaXJo9CPK9V7prrfjFfyH1QwnBJUCsXBpinRs
+    tx vault.withdraw: 43pDi6k9oUijZkHmascBNQJF9PWG5a13UvAuZVm7mAahf5UM9oHAYt94qhmwXMybCgcqQyYctPEt8f5PUVoe2vJ4
+    receipt 65079279 -> 67076338 -> 65576338 shares; the withdraw paid $1.502208
+  NAV $65.673912, IM $0.000000; WithdrawVault of 99.8 % of vaultMaxBurn ($65.541564): OK
+  WithdrawVault of ALL 65576338 shares (= $65.672910; totalShares 65080279 at the start): OK

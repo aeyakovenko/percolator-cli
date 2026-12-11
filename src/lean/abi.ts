@@ -1,16 +1,14 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * The code = six ELFs of percolator-lean 747e2c9 (the 6addc73 program sources compiled with the lean-svm pinned at 747e2c9), the build round 9 runs — ALL SIX differ from round 8: percolator
- * (the 27bc839 source compiled with the lean-svm of 6addc73: the matcher is handed a flags byte — bit 0 stale / not ACTIVE, bit 1 ADL, bit 2 oracle updated this slot;
- * exact cachedIm on IM paths; no mode-0 bankruptcy on a dead leg), oracle_adapter (efb6525: confidence rounded up),
- * reward_module (efb6525: over-cap pots roll over, saturating counters), insurance_module (6addc73: 168 B pools bound to the marketId; dual-mode
- * insurance / buffer pools, 136 B receipts), oracle_amm_matcher (efb6525: 1,792 B ctx with an exit cooldown; the LP
- * leg refreshed in the slot of every fill and after a same-slot oracle update; no calm-drift brick) and
- * percolator_vault (efb6525: 296 B vault / 152 B receipts with a withdraw queue; 5x initial margin stays behind)
- * (LEAN_CODE). Round 8 (lean-mainnet-v5.json, 2bb0aa2) is NOT spoken by this client: its 104 B insurance receipts,
- * 264 B vault / 88 B vault receipts and 1,712 B ctx are handled only by the raw legacy builders inside
- * scripts/lean-mainnet-r9-migrate.ts. Every earlier ABI is in git history only.
+ * The code = the six ELFs round 10 runs (LEAN_CODE names the commit that first built each one byte for byte):
+ * percolator 05ee246, oracle_adapter and insurance_module 747e2c9, reward_module 4f1083d — the four programs round 10
+ * keeps from round 9 — and oracle_amm_matcher + percolator_vault of percolator-lean 9db4c10 (LEAN_REV): 1,856 B
+ * OracleAmm ctx (slot stride 184; imBps / minMm per market copied at init) with the AMM entry cap — an
+ * inventory-increasing fill needs the LP's total initial margin incl. the fill <= its equity / 10 (609) — and the
+ * vault's withdraw rule (5x initial margin stays behind) applied only to a paying burn. Round 9 (lean-mainnet-v6.json:
+ * 1,792 B ctx) is NOT spoken by this client: its ctx is handled only by the raw legacy helpers inside
+ * scripts/lean-mainnet-r10-migrate.ts. Every earlier ABI is in git history only.
  *
  * What the programs do (each line was a per-revision switch once; all of them are now simply true):
  *   core        V == SPL == C + I + R + F + B (Dex.totalBuffer). No admin key, no create fee, no surplus bucket.
@@ -49,7 +47,7 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
-export const LEAN_REV = "747e2c9";
+export const LEAN_REV = "9db4c10";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
  *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
@@ -57,8 +55,8 @@ export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: stri
   oracle_adapter: { len: 23_904, sha256: "ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0", since: "747e2c9" },
   reward_module: { len: 27_560, sha256: "806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20", since: "4f1083d" },
   insurance_module: { len: 22_800, sha256: "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a", since: "747e2c9" },
-  oracle_amm_matcher: { len: 30_256, sha256: "ec5fa42913a5351a479e9f3f08dba63914d687de2fe13efb5dcf4629668c1f6f", since: "747e2c9" },
-  percolator_vault: { len: 40_936, sha256: "7ceacefd4d25a2c52f8ea9d6f7aa505d3f121f79ec19d1ff784f5c3bde18f678", since: "747e2c9" },
+  oracle_amm_matcher: { len: 30_856, sha256: "34588867b914b3cdb456bdb059b33623daa5b043a173efabca3ffd5e72e2ade6", since: "9db4c10" },
+  percolator_vault: { len: 40_952, sha256: "9e8a0a3fa1232a8d1fa697ad71208a5f26ebcd3c96d71d0d5506717b1882fd5d", since: "9db4c10" },
 };
 
 /** The ABI tag a manifest must carry ("v2": the name the live manifests were written with). Throws on anything else —

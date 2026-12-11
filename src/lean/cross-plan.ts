@@ -9,8 +9,10 @@
  *   - the taker's own initial margin: notional <= equity x 1e4 / imBps;
  *   - the matcher's per-market inventory cap `maxInvQty` (602) — a parameter of the ctx, frozen (no owner);
  *   - the matcher's utilisation cap (603): ceil(inv x price / 1e6) <= floor(floor(lpEquity x maxUtilBps / 1e4) / n);
- *   - the LP's own initial margin over ALL its legs: sum(notional) x imBps / 1e4 <= lpEquity.
+ *   - the matcher's ENTRY cap (609, 9db4c10): the LP's initial margin over ALL its legs, after the fill, within a
+ *     tenth of its equity: sum(notional) x imBps / 1e4 <= lpEquity / 10 (at IM 500: all inventory <= 2 x equity).
  */
+import { AMM_ENTRY_IM_DIV } from "./constants.js";
 const BPS = 10_000n;
 const POS = 1_000_000n;
 const ceilDiv = (a: bigint, b: bigint) => (a + b - 1n) / b;
@@ -95,12 +97,14 @@ export function planCross(i: CrossPlanInput): CrossPlan {
     return mkLeg(l, qty, limit, { target, maxInvQty: invCap, utilization: utilCap });
   });
   // the LP's own initial margin over all its legs (the opposite of ours + whatever else it carries)
-  const lpRoom = (i.lp.equity * use) / BPS - (i.lp.otherIm ?? 0n);
+  // 9db4c10: the matcher admits an inventory-increasing fill only while the LP's TOTAL initial margin stays within a
+  // tenth of its equity (609), ten times tighter than the LP portfolio's own initial-margin limit
+  const lpRoom = ((i.lp.equity / AMM_ENTRY_IM_DIV) * use) / BPS - (i.lp.otherIm ?? 0n);
   const lpIm = (ls: CrossLegPlan[]) => ls.reduce((a, l) => a + ceilDiv(l.notional * i.imBps, BPS), 0n);
   if (lpIm(legs) > (lpRoom > 0n ? lpRoom : 0n)) {
     const maxNot = lpRoom > 0n ? (lpRoom * BPS) / i.imBps : 0n, tot = legs.reduce((a, l) => a + l.notional, 0n);
     legs = legs.map((l, k) => { const q = (l.qty * maxNot) / tot, src = i.legs[k]; return mkLeg(src, q < src.held ? src.held : q, "lpMargin", l.caps); });
-    notes.push(`the LP's own initial margin (${i.imBps} bps of everything it carries, on $${usd(i.lp.equity)}) allows $${usd(maxNot)} of opposite notional at ${use / 100n}% of its limit`);
+    notes.push(`the AMM's entry cap (the LP's initial margin, ${i.imBps} bps of everything it carries, within a tenth of its equity $${usd(i.lp.equity)}) allows $${usd(maxNot)} of opposite notional at ${use / 100n}% of that cap`);
   }
   const notional = legs.reduce((a, l) => a + l.notional, 0n);
   return { legs, notional, leverageBps: (notional * BPS) / i.equity, lpLeverageBps: i.lp.equity > 0n ? (notional * BPS) / i.lp.equity : 0n, askedBps: asked, notes };

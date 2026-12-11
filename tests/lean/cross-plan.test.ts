@@ -7,7 +7,9 @@ const $ = (n: number) => BigInt(Math.round(n * 1e6));
 // the live round-6 ctx: one target ($694.74) of inventory per market, 7 fills, maxUtil 200 % over 2 markets
 const BTC = { symbol: "BTC", takerIsLong: true, mark: $(47_400), maxInvQty: 14_648n, maxFillQty: 2_092n, lpInvSameSide: 0n, held: 0n };
 const ETH = { symbol: "ETH", takerIsLong: false, mark: $(1_432), maxInvQty: 484_997n, maxFillQty: 69_285n, lpInvSameSide: 0n, held: 0n };
-const LP = { equity: $(1_389.48), maxUtilBps: 20_000n, allowedCount: 2n };
+// (the LP's equity is ten times the round-6 one: since 9db4c10 the matcher's entry cap holds the LP's total initial
+// margin within a TENTH of its equity, so the old sizes need that much more behind them)
+const LP = { equity: $(13_894.8), maxUtilBps: 20_000n, allowedCount: 2n };
 
 test("planCross: the live caps hold the 4-target cross at 0.5x — maxInvQty is the limit, not utilisation or margin", () => {
   const p = planCross({ equity: $(2_776.74), leverageBps: 40_000n, imBps: 2_000n, legs: [BTC, ETH], lp: LP });
@@ -15,7 +17,7 @@ test("planCross: the live caps hold the 4-target cross at 0.5x — maxInvQty is 
   // 14648 = 7 x 2092 + 4: the 4-unit tail is dropped (a dust fill); 484997 = 7 x 69285 + 2 likewise
   assert.deepEqual(p.legs.map((l) => [l.qty, l.fills]), [[14_644n, 7n], [484_995n, 7n]]);
   assert.equal(p.leverageBps, 5_000n);                               // $1,388.6 on $2,776.74
-  assert.equal(p.lpLeverageBps, 9_993n);
+  assert.equal(p.lpLeverageBps, 999n);
   assert.ok(p.legs[0].caps.utilization! > p.legs[0].caps.maxInvQty);  // utilisation would allow twice as much
   assert.equal(p.notes.length, 0);
 });
@@ -28,13 +30,21 @@ test("planCross: with less collateral the same caps give 4x; asking for more tha
   assert.deepEqual(q.legs.map((l) => l.limit), ["ownMargin", "ownMargin"]);
   assert.ok(q.leverageBps <= 47_500n && q.leverageBps > 47_400n);
 });
-test("planCross: without the inventory cap the LP's own initial margin stops the cross (5x of the LP's equity at most)", () => {
+test("planCross: without the inventory cap the matcher's entry cap stops the cross (the LP's initial margin within a tenth of its equity)", () => {
   const big = (l: typeof BTC) => ({ ...l, maxInvQty: l.maxInvQty * 100n });
   const p = planCross({ equity: $(2_778.96), leverageBps: 40_000n, imBps: 2_000n, legs: [big(BTC), big(ETH)], lp: { ...LP, maxUtilBps: 0n } });
   assert.deepEqual(p.legs.map((l) => l.limit), ["lpMargin", "lpMargin"]);
-  // 95 % of $1,389.48 / 20 % = $6,600 of opposite notional -> 2.37x of the cross, 4.75x of the LP
-  assert.ok(p.lpLeverageBps <= 47_500n && p.lpLeverageBps > 47_300n);
+  // 95 % of ($13,894.80 / 10) / 20 % = $6,600 of opposite notional -> 2.37x of the cross, 0.475x of the LP
+  assert.ok(p.lpLeverageBps <= 4_750n && p.lpLeverageBps > 4_730n);
   assert.ok(p.leverageBps > 23_600n && p.leverageBps <= 23_750n);
+  assert.match(p.notes[0], /entry cap/);
+  // the round-10 layout: six targets of $690, the cross 0.5 target at 19x, IM 500 — $327.75 of LP margin inside 95 % of
+  // the $379.50 cap; with 0.75 target of collateral the same 19x would need $491.63 of $362.25 and is cut by the cap
+  const legs10 = [big(BTC), big(ETH)], lp10 = (eq: number) => ({ equity: $(eq), maxUtilBps: 19_000n, allowedCount: 2n });
+  const r10 = planCross({ equity: $(345), leverageBps: 190_000n, imBps: 500n, legs: legs10, lp: lp10(3_795) });
+  assert.deepEqual(r10.legs.map((l) => l.limit), ["target", "target"]); assert.ok(r10.leverageBps > 189_900n && r10.notional * 500n / 10_000n <= $(3_795) / 10n * 95n / 100n);
+  const cut = planCross({ equity: $(517.5), leverageBps: 190_000n, imBps: 500n, legs: legs10, lp: { ...lp10(3_622.5), maxUtilBps: 0n } });
+  assert.deepEqual(cut.legs.map((l) => l.limit), ["lpMargin", "lpMargin"]); assert.ok(cut.lpLeverageBps <= 19_000n && cut.lpLeverageBps > 18_950n && cut.leverageBps < 134_000n);
   // and the utilisation cap, when it is the tighter one: 200 % / 2 markets = the LP's equity per market
   const u = planCross({ equity: $(2_778.96), leverageBps: 40_000n, imBps: 2_000n, legs: [big(BTC), big(ETH)], lp: { ...LP, equity: $(100_000), maxUtilBps: 500n } });
   assert.deepEqual(u.legs.map((l) => l.limit), ["utilization", "utilization"]);
