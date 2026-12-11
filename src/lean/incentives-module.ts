@@ -1,6 +1,11 @@
 /**
- * IncentivesModule client (`incentives_module.so`, percolator-lean 2728492 — DEVNET ONLY, not part of the live mainnet
- * set): the minimum needed to keep a receipt's reward score when its owner changes it, and InitIncentives.
+ * IncentivesModule client (`incentives_module.so`, percolator-lean 8b17ebc — DEVNET ONLY, not part of the live mainnet
+ * set): the minimum needed to keep a receipt's reward score when its owner changes it, InitIncentives, and the veto.
+ * 8b17ebc vs 2728492: IncentiveConfig 192 -> 200 B (+ pendingMintPropId u64 @192) and IncentiveTarget 136 -> 144 B
+ * (+ pendingPropId u64 @136): ApplyGovProposal records the proposalId of the change it schedules; new op 8
+ * VetoPendingActivation (incVetoPendingActivation) clears that pending change once governance marked the proposal
+ * vetoed (governance-module.ts govVetoProposal), only while its activation epoch is still in the future. Accounts made
+ * by 2728492 (192 / 136 B) are NOT readable by 8b17ebc (exact-size checks): a new distributor is needed.
  * 2728492 vs e016229: InitIncentives takes an OPTIONAL genesis-target tail (`incInitIncentives`, the genesis-deadlock
  * fix); the 113-byte form, every other instruction, the layouts and the PDAs are unchanged. e016229 vs e9d9b6f:
  * CloseReceiptCheckpoint accepts the signing owner itself as `dest` (e9d9b6f rejected that duplicate account with 800).
@@ -40,7 +45,7 @@
  * action), discoverIncCheckpoints (checkpoints of receipts already closed), incClaimIxs (claim into the owner's own
  * ATA), and errors.ts explainLeanError (program-aware error text).
  *
- * Layouts (Percolator/IncentivesModule.lean): IncentiveConfig 192 B, IncentiveTarget 136 B, EpochPool 72 B,
+ * Layouts (Percolator/IncentivesModule.lean, 8b17ebc): IncentiveConfig 200 B, IncentiveTarget 144 B, EpochPool 72 B,
  * ReceiptCheckpoint 160 B, AppliedProposal 80 B. PDAs: mint authority ["incm", cfg], pool ["incp", cfg, epoch u64 LE],
  * checkpoint ["incc", cfg, receipt], target ["inct", cfg, targetKey], applied ["inca", cfg, proposal].
  * targetKey = the PercolatorVault state key (vault receipts) or the InsuranceModule pool PDA (insurance / buffer).
@@ -52,9 +57,9 @@ import type { VaultAccounts } from "./instructions.js";
 import { deriveInsPool, insCancelWithdraw, insDeposit, insRequestWithdraw, MAGIC_INS_RECEIPT, MODULE_INS_RECEIPT_SIZE } from "./insurance-module.js";
 import { MAGIC_PVREC, PV_RECEIPT_SIZE, pvCancelWithdraw, pvDeposit, pvRequestWithdraw } from "./percolator-vault.js";
 
-export const INC_CFG_SIZE = 192, INC_TARGET_SIZE = 136, INC_POOL_SIZE = 72, INC_CHECKPOINT_SIZE = 160, INC_APPLIED_SIZE = 80;
+export const INC_CFG_SIZE = 200, INC_TARGET_SIZE = 144, INC_POOL_SIZE = 72, INC_CHECKPOINT_SIZE = 160, INC_APPLIED_SIZE = 80;
 export const MAGIC_INC_CFG = 0x47434e49, MAGIC_INC_TARGET = 0x54434e49, MAGIC_INC_POOL = 0x50434e49, MAGIC_INC_CHECKPOINT = 0x4b434e49;
-export const INC_IX = { InitIncentives: 0, InitEpochPool: 1, SubmitReceipt: 2, ClaimEpoch: 3, ApplyGovProposal: 4, AllocRecord: 5, CloseReceiptCheckpoint: 6, CloseAppliedProposal: 7 } as const;
+export const INC_IX = { InitIncentives: 0, InitEpochPool: 1, SubmitReceipt: 2, ClaimEpoch: 3, ApplyGovProposal: 4, AllocRecord: 5, CloseReceiptCheckpoint: 6, CloseAppliedProposal: 7, VetoPendingActivation: 8 } as const;
 /** AllocRecord kinds */
 export const INC_RECORD = { Pool: 0, Checkpoint: 1, Applied: 2, Target: 3 } as const;
 export const INC_ERRORS: Readonly<Record<number, string>> = {
@@ -85,7 +90,7 @@ export const INC_MAX_TARGETS = 1024n;
 export interface IncGenesisTarget { kind: 0 | 1 | 2; targetKey: PublicKey; receiptProgram: PublicKey; weight: bigint }
 export interface IncInitArgs { cfg: PublicKey; mint: PublicKey; initEpochMint: bigint; rampStep: bigint; terminalEpochMint: bigint; epochLenSlots: bigint; activationDelayEpochs: bigint; maxTargets: bigint;
   govProgram: PublicKey; govRealm: PublicKey; genesisTargets?: IncGenesisTarget[] }
-/** op 0 InitIncentives. `cfg` = a fresh 192 B account owned by the program that SIGNS; the mint's authority must
+/** op 0 InitIncentives. `cfg` = a fresh 200 B (INC_CFG_SIZE) account owned by the program that SIGNS; the mint's authority must
  *  already be the PDA ["incm", cfg] with no freeze authority (801 otherwise). Data: `[0, initEpochMint, rampStep,
  *  terminalEpochMint, epochLenSlots, activationDelayEpochs, maxTargets, govProgram, govRealm]` (113 B).
  *  percolator-lean 2728492 (the genesis-deadlock fix): optional genesis targets, appended as `[count u8, count x (kind
@@ -115,7 +120,7 @@ export function incInitIncentives(inc: PublicKey, a: IncInitArgs) {
     data: Buffer.concat([Buffer.from([INC_IX.InitIncentives]), le8(a.initEpochMint), le8(a.rampStep), le8(a.terminalEpochMint), le8(a.epochLenSlots), le8(a.activationDelayEpochs), le8(a.maxTargets), a.govProgram.toBuffer(), a.govRealm.toBuffer(), tail]) });
 }
 /** The AllocRecord (kind Target) instructions of the genesis targets' records, to send before / with InitIncentives;
- *  `lamports` = the rent of INC_TARGET_SIZE (136 B) bytes. */
+ *  `lamports` = the rent of INC_TARGET_SIZE (144 B) bytes. */
 export const incAllocGenesisTargets = (inc: PublicKey, a: { payer: PublicKey; cfg: PublicKey; targets: Pick<IncGenesisTarget, "targetKey">[]; lamports: bigint }) =>
   a.targets.map((t) => incAllocRecord(inc, { payer: a.payer, kind: INC_RECORD.Target, record: deriveIncTarget(inc, a.cfg, t.targetKey), cfg: a.cfg, key2: t.targetKey.toBuffer(), lamports: a.lamports }));
 /** op 5 AllocRecord: System allocation of a canonical record address; `lamports` = its rent (0 when already funded). */
@@ -143,11 +148,43 @@ export const incClaimEpoch = (inc: PublicKey, a: { cfg: PublicKey; epoch: bigint
 export const incCloseReceiptCheckpoint = (inc: PublicKey, a: { cfg: PublicKey; receipt: PublicKey; owner: PublicKey; dest?: PublicKey; forfeit?: boolean }) =>
   new TransactionInstruction({ programId: inc, data: Buffer.from(a.forfeit ? [INC_IX.CloseReceiptCheckpoint, 1] : [INC_IX.CloseReceiptCheckpoint]),
     keys: [r(a.cfg), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.owner, true), w(a.dest ?? a.owner)] });
+export const deriveIncApplied = (inc: PublicKey, cfg: PublicKey, prop: PublicKey) => pda(inc, Buffer.from("inca"), cfg.toBuffer(), prop.toBuffer());
+/** The IncentiveTarget record a governance proposal acts on: AddTarget (0) -> ["inct", cfg, targetKey] (targetKey =
+ *  the vault / pool); SetTargetWeight (1) -> targetKey IS the record; SetMintRateBps (2) -> none. */
+export function incProposalTarget(inc: PublicKey, cfg: PublicKey, p: { actionKind: number; targetKey: PublicKey }): PublicKey | null {
+  if (p.actionKind === 0) return deriveIncTarget(inc, cfg, p.targetKey);
+  if (p.actionKind === 1) return p.targetKey;
+  return null;
+}
+/** op 4 ApplyGovProposal (permissionless): [cfg w, prop, applied w (allocate it first: AllocRecord kind Applied),
+ *  target w]. For SetMintRateBps the target slot is not read: any account (default the System program). */
+export const incApplyGovProposal = (inc: PublicKey, a: { cfg: PublicKey; prop: PublicKey; target?: PublicKey | null }) =>
+  new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.ApplyGovProposal]),
+    keys: [w(a.cfg), r(a.prop), w(deriveIncApplied(inc, a.cfg, a.prop)), w(a.target ?? SystemProgram.programId)] });
+/** op 7 CloseAppliedProposal (permissionless after the apply deadline; rent to `dest`) */
+export const incCloseAppliedProposal = (inc: PublicKey, a: { cfg: PublicKey; prop: PublicKey; dest: PublicKey }) =>
+  new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.CloseAppliedProposal]), keys: [r(a.cfg), r(a.prop), w(deriveIncApplied(inc, a.cfg, a.prop)), w(a.dest)] });
+/** op 8 VetoPendingActivation (percolator-lean 8b17ebc; permissionless, CPI-free, instant): [cfg w, origProp, target w].
+ *  Needs origProp.passed == 2 (vetoed by governance op 10, else 813), the change still pending (its activation epoch >
+ *  the current epoch, else 800) and the distributor's pending change to be THIS proposal's (pendingMintPropId /
+ *  target.pendingPropId == origProp.proposalId, else 800). Clears pendingMintBps / pendingWeight (+ their activate
+ *  epoch and prop id); for an unactivated AddTarget it also sets the target's magic to 0 and decrements targetCount.
+ *  The program always reads 3 accounts: for SetMintRateBps `target` is ignored (the System program is passed). */
+export function incVetoPendingActivation(inc: PublicKey, a: { cfg: PublicKey; origProp: PublicKey; prop: { actionKind: number; targetKey: PublicKey } }) {
+  const t = incProposalTarget(inc, a.cfg, a.prop);
+  if (a.prop.actionKind > 2) throw new RangeError(`incVetoPendingActivation: actionKind ${a.prop.actionKind} schedules nothing (0 AddTarget, 1 SetTargetWeight, 2 SetMintRateBps)`);
+  return new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.VetoPendingActivation]),
+    keys: [w(a.cfg), r(a.origProp), t ? w(t) : r(SystemProgram.programId)] });
+}
 
 // ---------------------------------------------------------------- parsers
 export interface IncentiveConfig { mint: PublicKey; govProgram: PublicKey; govRealm: PublicKey; initEpochMint: bigint; rampStep: bigint; terminalEpochMint: bigint; epochLenSlots: bigint; genesisSlot: bigint;
-  activationDelayEpochs: bigint; maxTargets: bigint; activeMintBps: bigint; pendingMintBps: bigint; pendingMintActivateEpoch: bigint; targetCount: bigint }
-export interface IncentiveTarget { targetKind: number; cfg: PublicKey; targetKey: PublicKey; receiptProgram: PublicKey; activeWeight: bigint; pendingWeight: bigint; pendingActivateEpoch: bigint; targetIndex: bigint }
+  activationDelayEpochs: bigint; maxTargets: bigint; activeMintBps: bigint; pendingMintBps: bigint; pendingMintActivateEpoch: bigint; targetCount: bigint;
+  /** 8b17ebc: proposalId of the SetMintRateBps proposal whose pendingMintBps is scheduled (0 when none) */
+  pendingMintPropId: bigint }
+export interface IncentiveTarget { targetKind: number; cfg: PublicKey; targetKey: PublicKey; receiptProgram: PublicKey; activeWeight: bigint; pendingWeight: bigint; pendingActivateEpoch: bigint; targetIndex: bigint;
+  /** 8b17ebc: proposalId of the AddTarget / SetTargetWeight proposal whose pendingWeight is scheduled (0 for genesis targets) */
+  pendingPropId: bigint }
 export interface IncEpochPool { cfg: PublicKey; epoch: bigint; epochMintCap: bigint; totalScore: bigint; totalMinted: bigint }
 export interface IncReceiptCheckpoint { hasClaimed: boolean; cfg: PublicKey; target: PublicKey; receiptKey: PublicKey; owner: PublicKey; lastEpoch: bigint; lastCountedSlot: bigint; epochScore: bigint }
 function expectAcc(b: Buffer, magic: number, size: number, what: string) {
@@ -158,12 +195,12 @@ export function parseIncentiveConfig(b: Buffer): IncentiveConfig {
   expectAcc(b, MAGIC_INC_CFG, INC_CFG_SIZE, "IncentiveConfig");
   const u = (o: number) => b.readBigUInt64LE(o);
   return { mint: pk(b, 8), govProgram: pk(b, 40), govRealm: pk(b, 72), initEpochMint: u(104), rampStep: u(112), terminalEpochMint: u(120), epochLenSlots: u(128), genesisSlot: u(136),
-    activationDelayEpochs: u(144), maxTargets: u(152), activeMintBps: u(160), pendingMintBps: u(168), pendingMintActivateEpoch: u(176), targetCount: u(184) };
+    activationDelayEpochs: u(144), maxTargets: u(152), activeMintBps: u(160), pendingMintBps: u(168), pendingMintActivateEpoch: u(176), targetCount: u(184), pendingMintPropId: u(192) };
 }
 export function parseIncentiveTarget(b: Buffer): IncentiveTarget {
   expectAcc(b, MAGIC_INC_TARGET, INC_TARGET_SIZE, "IncentiveTarget");
   const u = (o: number) => b.readBigUInt64LE(o);
-  return { targetKind: b[4], cfg: pk(b, 8), targetKey: pk(b, 40), receiptProgram: pk(b, 72), activeWeight: u(104), pendingWeight: u(112), pendingActivateEpoch: u(120), targetIndex: u(128) };
+  return { targetKind: b[4], cfg: pk(b, 8), targetKey: pk(b, 40), receiptProgram: pk(b, 72), activeWeight: u(104), pendingWeight: u(112), pendingActivateEpoch: u(120), targetIndex: u(128), pendingPropId: u(136) };
 }
 export function parseIncEpochPool(b: Buffer): IncEpochPool {
   expectAcc(b, MAGIC_INC_POOL, INC_POOL_SIZE, "EpochPool");
@@ -453,15 +490,37 @@ export async function incRewardStatusFor(conn: Connection, inc: IncBinding, a: {
   const epochs = [...new Set([chk?.lastEpoch, now, now !== null && now > 0n ? now - 1n : undefined].filter((e): e is bigint => e !== undefined && e !== null))];
   const tKey = a.targetKey ?? receipt?.targetKey;
   const [ti, ...pis] = await conn.getMultipleAccountsInfo([tKey ? deriveIncTarget(I, inc.cfg, tKey) : inc.cfg, ...epochs.map((e) => deriveIncPool(I, inc.cfg, e))], "confirmed");
-  const target = tKey && ti && ti.data.length === INC_TARGET_SIZE ? parseIncentiveTarget(Buffer.from(ti.data)) : null;
+  const target = tKey && ti && ti.data.length === INC_TARGET_SIZE && Buffer.from(ti.data).readUInt32LE(0) === MAGIC_INC_TARGET ? parseIncentiveTarget(Buffer.from(ti.data)) : null;
   const pools = new Map<bigint, IncEpochPool>();
   pis.forEach((p, i) => { if (p && p.data.length === INC_POOL_SIZE && Buffer.from(p.data).readUInt32LE(0) === MAGIC_INC_POOL) pools.set(epochs[i], parseIncEpochPool(Buffer.from(p.data))); });
   return incRewardStatus({ cfg, target, slot, chk, chkLamports: ki?.lamports, receipt, pools });
 }
 
+export interface IncVetoable { what: "mint-rate" | "add-target" | "set-weight"; proposalId: bigint; value: bigint; activateEpoch: bigint;
+  /** VetoPendingActivation works while slot < this (= the first slot of the activation epoch) */
+  deadlineSlot: bigint; target: PublicKey | null; text: string }
+/** 8b17ebc: every change scheduled in the distributor that VetoPendingActivation could still clear at `slot`, with
+ *  the slot it activates at — the distributor-side veto deadline (VetoProposal in governance has its own window, see
+ *  governance-module.ts govVetoStatus; BOTH must be met). `targets` = [record address, parsed record]. An AddTarget is
+ *  "add-target" while its activeWeight is 0 (the program refuses to remove a target that already earned weight). */
+export function incVetoableChanges(cfg: IncentiveConfig, targets: [PublicKey, IncentiveTarget][], slot: bigint): IncVetoable[] {
+  const e = incEpochAt(cfg, slot); if (e === null) return [];
+  const at = (ep: bigint) => cfg.genesisSlot + ep * cfg.epochLenSlots, out: IncVetoable[] = [];
+  if (cfg.pendingMintActivateEpoch > e)
+    out.push({ what: "mint-rate", proposalId: cfg.pendingMintPropId, value: cfg.pendingMintBps, activateEpoch: cfg.pendingMintActivateEpoch, deadlineSlot: at(cfg.pendingMintActivateEpoch), target: null,
+      text: `mint rate ${cfg.activeMintBps} -> ${cfg.pendingMintBps} bps (proposal #${cfg.pendingMintPropId}) activates in epoch ${cfg.pendingMintActivateEpoch} at slot ${at(cfg.pendingMintActivateEpoch)}: veto before then` });
+  for (const [k, t] of targets) {
+    if (!(t.pendingActivateEpoch > e)) continue;
+    const add = t.activeWeight === 0n;
+    out.push({ what: add ? "add-target" : "set-weight", proposalId: t.pendingPropId, value: t.pendingWeight, activateEpoch: t.pendingActivateEpoch, deadlineSlot: at(t.pendingActivateEpoch), target: k,
+      text: `${add ? "new target" : "target"} ${t.targetKey.toBase58()} weight ${t.activeWeight} -> ${t.pendingWeight} (proposal #${t.pendingPropId}) activates in epoch ${t.pendingActivateEpoch} at slot ${at(t.pendingActivateEpoch)}: veto before then` });
+  }
+  return out;
+}
+
 /** IncentivesModule errors as a user would need them: what went wrong and what to do. */
 export const INC_ERROR_HELP: Readonly<Record<number, string>> = {
-  800: "bad parameters, or an account passed twice / in the wrong place",
+  800: "bad parameters, or an account passed twice / in the wrong place (VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)",
   801: "the reward mint does not belong to this distributor",
   802: "this record belongs to another distributor, receipt or target",
   803: "an epoch's pool can only be opened during that epoch",
@@ -473,7 +532,7 @@ export const INC_ERROR_HELP: Readonly<Record<number, string>> = {
   809: "claims for this epoch are not open yet: they open half an epoch after the epoch ends",
   810: "nothing to claim (no score, or the pool minted nothing) — or, when closing: a reward is still unclaimed, claim it first",
   811: "the epoch's mint cap is exhausted",
-  812: "not a proposal of this distributor's governance realm", 813: "the proposal did not pass", 814: "the proposal was already applied",
+  812: "not a proposal of this distributor's governance realm", 813: "the proposal did not pass (VetoPendingActivation: the proposal is not VETOED yet — land VetoProposal in governance first; ApplyGovProposal: a vetoed proposal can no longer be applied)", 814: "the proposal was already applied",
   815: "the distributor has no room for another target",
   816: "only the receipt's owner can do this (claim / forfeit / close)",
   817: "unknown instruction",

@@ -1,0 +1,76 @@
+### 2026-12-11T22:16:08Z gov
+[gov] bed a 2026-12-11T22:16:09.528Z slot 532049972
+  alice AcHnFaRGoa83pMr64ydmyTjT333hGMa9TjmFMmcv6FHo: 0.993 SOL, $700.000000 test USDC, 60000000 wSOL lamports [CuyXZbCZXrstqZwZGgt1X8eb4dqQ9Ytn12Bw1GmcQMeUZkeMDfJh2UDDfRPLQHSdBhchUKD15JnC5b1B6a6ERBg]
+  bob BNz5bFCh2DGBj22mLZVt4VPAn4LwJNiwFP1Ffon2j2Dz: 0.989 SOL, $700.000000 test USDC, 60000000 wSOL lamports [59d2UnqbPiEdZVajvZVdq5Djc97A3SU1tdG4Sc7rpJ1Uh8RNB2VxHisgQa3naH2oXhqiqVHL22tGRGfMfJUh57ks]
+  carol DVHsXzvEjE7q48mD5gvSRLQP8ZNQWcdEariYjZZnNz2X: 0.989 SOL, $700.000000 test USDC, 60000000 wSOL lamports [21evVLr3K281bdYysD3tdy74a6FYV5yWWfwNGfxA2AoBBibzCaasJq2ewfNYnpq8VEvZiBQM8CDkz16LpLBgajA4]
+  dave 8FDHA92QZqX421dTn4FBEUNmnm5KKZNLgzuQnYU28MhV: 0.993 SOL, $700.000000 test USDC, 60000000 wSOL lamports [5HRCsRqVNkPL9cejvsucZgBgcybDp9XPdmNXt8ST5pSMJ7SVpHCcZv2tLgXmTb3zfxzf1bUqZy8xQ9nRnZdDakK1]
+governance_module CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN, incentives_module CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc (d878a86); bound to bed A: vault 57UK6zWXKK7zDKU1gxwkVi8YUhEWYAia6ayxzz38Crsn, BTC insurance pool EanhYqyCp2hgwAMCuEAHQGtuKVBfta9gQv6Er16Fh2PK, ETH buffer pool FiSTRRWHuUJ6yqFNwCgPmkGzCSULJvWorypkyKBfah6a
+  receipt vault/ours HScYLQEEmYpjGy9o2oomFGMnqdHVUow6C8M1AjrLEdGv (vault 152 B): shares 799620139, queued 0, startSlot 531731106, requestSlot 0
+  receipt vault/alice DNfbzqSuRT7Z7UezE3s864oDK2habUJ8jwjCr5Gwng8A (vault 152 B): shares 97539261, queued 0, startSlot 532050000, requestSlot 0
+  receipt vault/bob 9vvWkex6Hkn5uEpCaHRJkraDDFpEbmP83Up5P6FHyz6A (vault 152 B): shares 58524398, queued 0, startSlot 532050004, requestSlot 0
+  receipt ins/ours 6cTFeQ6bmCdVjNY1q43kajLXAsWnqf4zBEJk9oZX2mSU (insurance pool 136 B): shares 199999000, queued 0, startSlot 531724662, requestSlot 0
+  receipt ins/carol DpKbRpYNDN79PJb2UJg9w6CvSmRFkWa4cFkQ4Yp7bNY7 (insurance pool 136 B): shares 48780487, queued 0, startSlot 532050009, requestSlot 0
+  receipt buf/ours 63u3uGCRVhphxdYwtL1CfdQVXvjevmK1MT26CwNHFabn (buffer pool 136 B): shares 19999000, queued 0, startSlot 531724705, requestSlot 0
+  receipt buf/dave Gii4xx5x42z3z64N9qkeDLQRLcktC8kgTjp7uMUv82o (buffer pool 136 B): shares 24000000, queued 0, startSlot 532050015, requestSlot 0
+  token 8m2prE4891aq3wGmKbkDbNdJMfd3i5Y9Fm9b3wCj2ZL2 (6 decimals, no freeze authority): 1,000 minted — alice 400, bob 300, carol 200, dave 100 [3nYiyvKVheQwqAHoWhW7tqwu9ozYE5L8aTBTgNLfNcBmDq3BkRoTQCJkxVRrj9cerSebBjWM7SkFnDHoXr3GogJK]
+  OK   SIM InitGovRealm with votingPeriodSlots 0: ix#4 709 gov.badParams, 983 CU (expected 709)
+  OK   InitGovRealm 6guTSVE5XmWHV34mqF8moHNkBEVnuce8VMyGjM6zmLL (88 B): mint 8m2prE4891aq3wGmKbkDbNdJMfd3i5Y9Fm9b3wCj2ZL2, votingPeriodSlots 20, escrow vault 9EyKbMXWCmcPY7X8KYxBJ3U4t2WqVmRnLTXajktmhp8U owned by the PDA ["govv", realm] 83zS7UNVrqh5mg5uTufpX5aQwNmcSbmEJBkd9QPtJXEN; 2649 CU () [4PtabN2xQsZbVh1ZJnFoGtry5BqMXNDZWk8LqaTkt3heYGBPdHysQymmUBRYGyREG7nGk5FFMLGMoUcN9pwCcVsW]
+  OK   SIM InitIncentives while the mint authority is still a wallet (not the PDA ["incm", cfg]): ix#2 801 inc.authMismatch, 3637 CU (expected 801)
+  OK   SIM InitIncentives with epochLenSlots 1: ix#3 800 inc.badParams, 710 CU (expected 800)
+  OK   SIM InitIncentives with activationDelayEpochs 0: ix#3 800 inc.badParams, 712 CU (expected 800)
+  OK   SIM InitIncentives with initEpochMint > terminalEpochMint: ix#3 800 inc.badParams, 708 CU (expected 800)
+  OK   InitIncentives 9HAYcaojrBGeEpaspfYTcJSCWruyNsBVzc9mACSYZq9n (200 B): the mint authority of 8m2prE4891aq3wGmKbkDbNdJMfd3i5Y9Fm9b3wCj2ZL2 was handed to the PDA ["incm", cfg] EKCrKoigkPWQY8czuqUaetXyUJHpUjugUTxTDnhkMoCz in the same transaction; epochLenSlots 40 (grace 20), genesisSlot 532050031, emission min(12.000000, 10.000000 + e x 1.000000) per epoch, activationDelayEpochs 1, maxTargets 3, mint rate 10000 bps; 4035 CU () [43qeuQxZQBxLr7rFjopKWj4fQKrEV5UPftvAyihieqaYJ88LwRTBc9yx5D4MP2MBng4ZLfMgdEoqB3kSHo9xScFR]
+
+--- LockVoteCoins: four voters, each into its own 88 B VoteEscrow
+  alice creates her 88 B escrow account 6KaHgMuxgqLTPBtQxUj3gxM42uJ6nM2AFL2MymfhNBrV in its own transaction at slot 532050035 and does not lock yet [GgEAEwZek49AP8vLoZ1M3m8UzSqGhTUVjw7sXNbRz54bgEKhEgguCMwdgEdxny67jsJoxhqN4kM89eu1b1X5asA]
+  OK   ON-CHAIN FIX 1: bob locks 1 coin into alice's PRE-CREATED, still empty escrow account (d878a86: he would own it): {"InstructionError":[1,"MissingRequiredSignature"]} (expected MissingRequiredSignature) — landed and failed in a block, fee charged [5hqfNMBVdJHbqB1YZpR9vMD9dQzgS6DienhQAomQiepg3jTq8VgExJrLtgWUpaZ5HqCcxv4hih9eNmDkEUfAuCpZ]
+  OK   FIX 1: alice's first lock into it needs the escrow account's own signature: owner alice, amount 400000000; 3619 CU () [5LXxwCW11mqFvwUF7vQk4Ri6jjuAoM5SgT5pCVCFyGT4iz6f6EjMgwpWg4cPToyWy8RvxZa1iz7RMmLGxYPA2DfB]
+  OK   bob locked 300.000000: VoteEscrow D9oP3sw8… amount 300000000, owner bob, unlockSlot 0; 3769 CU () [4ag72qUCGEMTpQregqgGCzXpAESkoRg8dXkNrjeLq5jt4EmeXpM1g5h3cvbhv3M5KzfbCDeGKNC75qswYdRvLjrw]
+  OK   carol locked 200.000000: VoteEscrow AYxkeEEc… amount 200000000, owner carol, unlockSlot 0; 3769 CU () [59DNXvJYzbYfdwp5KJxq33ciATYrJC1VK8yg33Zf7B7GUjzqP2b1PyXheRnDBysQspRFXJLeP7ep7LW7NGFb6Bjo]
+  OK   dave locked 100.000000: VoteEscrow D2haAq6T… amount 100000000, owner dave, unlockSlot 0; 3769 CU () [3Y2Qye779SrBqif5Tkmk1nCbPW4DHELXt3sAmQbiHrYuLfJMiWtPC2Nb6zU342dMUKK2maANYDd48H7v7pqmuWnc]
+  OK   escrow vault holds 1000.000000 == the sum of the four escrows (full reserve)
+  OK   SIM bob locks 1 coin into ALICE's escrow: ix#1 711 gov.notOwner, 721 CU (expected 711)
+  OK   SIM bob unlocks ALICE's escrow: ix#1 711 gov.notOwner, 650 CU (expected 711)
+
+--- round 1: three AddTarget proposals (alice 400 + bob 300 = 700 of 1,000) and one that only carol (200) supports. There is NO 'no' vote in this program: a voter either adds its escrow to yesVotes or stays out
+  OK   PL (majority, finalized LATE: inside the grace window) 9So4xSEr…: created and voted (yes 700.000000 of 1000.000000: a majority) at slot 532050056, deliberately NOT finalized; votingEndSlot 532050076 [WJXkpCsmuYw82gnEFhJ3SNuyprrVYaWKrQKg3unZaaUi654T2kp8nDrAay79gcUouNV3HNzk1KXPxPBfNB3Q7uq]
+  OK   PD (majority, never finalized in time) G6TGBESj…: created and voted (yes 700.000000 of 1000.000000: a majority) at slot 532050055, deliberately NOT finalized; votingEndSlot 532050075 [3HHKE5RttGfWkxLg9XWEFknY2XejkHKqxggEeoTp5eSMQvY5S63yespWSatL36DeLaciDuMeUHoVWMwT2JAD3nwD]
+  OK   P1 AddTarget vault (kind 0, weight 10000) DA24WZZF… (144 B, id 4): created, voted (alice + bob: yes 700.000000 of snapshotSupply 1000.000000) and FINALIZED passed = 1 in one transaction at slot 532050055; votingEndSlot 532050075 = slot + 20; 24606 CU () [52YmFtbiSrmyfj76kZZPtRURbN7eZ9ooTdNfHb5qfy4cYKEU27psrVRDSSjLD3DaYUb3UbJALiPiZVupQDyx8Tdx]
+  OK   P3 AddTarget BTC insurance pool (kind 1, weight 5000) 9vm4jpSC… (144 B, id 5): created, voted (alice + bob: yes 700.000000 of snapshotSupply 1000.000000) and FINALIZED passed = 1 in one transaction at slot 532050055; votingEndSlot 532050075 = slot + 20; 16273 CU () [3u7wiAJj4nJtdKC8eXkSQa8MzA7Mrk3jSWgv9kDMiTyn9JwhutuHVXueWXw8mA6s6CD8ic9ni1oVyWDmx6MvhzV]
+  OK   P4 AddTarget ETH buffer pool (kind 2, weight 2500) 3PaL4oa6… (144 B, id 0): created, voted (alice + bob: yes 700.000000 of snapshotSupply 1000.000000) and FINALIZED passed = 1 in one transaction at slot 532050055; votingEndSlot 532050075 = slot + 20; 19275 CU () [3sQN4oBjaHyhNBMLeNgn5Ywcd24wimmnEFryiTmGrCCFZW9cygDREMGMMoJFvDswUchfCjo76pi3Y2UTzhwkCKXF]
+  OK   PX SetMintRateBps 9000 (passed, never applied before its deadline) 6hnY4cAc… (144 B, id 1): created, voted (alice + bob: yes 700.000000 of snapshotSupply 1000.000000) and FINALIZED passed = 1 in one transaction at slot 532050055; votingEndSlot 532050075 = slot + 20; 28273 CU () [515a9RqgktJpL9C2oJiaynUPSG1MTNPzwMNWGnu6TL4ydX2QWMR1mC3EYS4fQUKCtnHYmDVuytCBP3TkKqiRvCmW]
+  OK   P2 (meant to FAIL: only carol's 200 vote yes) FdgC4PqU…: created and voted by carol alone at slot 532050055: yes 200.000000 of 1000.000000, votingEndSlot 532050075; 28636 CU () [3fz1LdS9urejewVyVhVkgxxNE6tM78rLQcXDy3jqWtUupC6VsYK2kSkZqHMaJ4n15GmuRbEAvwXcfoEogH12efnc]
+  OK   alice's escrow is locked until slot 532050076 (the votingEndSlot of what it voted on)
+  OK   bob's escrow is locked until slot 532050076 (the votingEndSlot of what it voted on)
+  OK   carol's escrow is locked until slot 532050075 (the votingEndSlot of what it voted on)
+  OK   ON-CHAIN FinalizeProposal of the passed P1 again: ix#1 custom 705 (expected 705) — landed and failed in a block, fee charged [r4tyiv2kdmPV2QyeU7PfPrbeNpWFLYjT9vHPjSgr61UpJpVuT7QZ1VojckoumMVjmUqef8raiVhyJEbW11Xsjbz]
+  OK   ON-CHAIN alice unlocks her voted coins before votingEndSlot: ix#1 custom 712 (expected 712) — landed and failed in a block, fee charged [3UsiQ6dzxN54fdhrBrL3TPV8spBbrvVy6dz2r5BDEbNVSGwCwPi3ZtpPbwpRPnFKNnB3uWKq2BY1gprYpxaDrFN2]
+  OK   ON-CHAIN FinalizeProposal of P2 (yes 200 of 1,000: no majority): ix#1 custom 706 (expected 706) — landed and failed in a block, fee charged [4JuL7P6XfnL6aUW9BTCgh2aTHSy4djvutrBqXq5sQ7kFKywFj7He4e6yY1T8ACoX656KRkCCtmqw825ePv4FoUmD]
+  OK   ON-CHAIN (a) alice votes on P1 a second time (her VoteRecord says voted): ix#1 custom 714 (expected 714) — landed and failed in a block, fee charged [5YBw65ZZBXrShTfa3UgazaCEEZxxYSFamVYg56NisqvyCoJnNccugBoybSJGCJsuRW69utne4jQKpMLvHEBiXLjL]
+  OK   ON-CHAIN (a) carol unlocks the 200 she voted P2 with, before its votingEndSlot (to move them to another wallet): ix#1 custom 712 (expected 712) — landed and failed in a block, fee charged [3ZhsXH2Ct4AMXmMwtkoL2mJBBqw7qMB6eHM7GYWeeRicbKDiCoELZFEjJBNmQLYrw2PPQrpCzhENQK4w4qShjNq4]
+  OK   ON-CHAIN CLOSE refused: CloseProposal of P2 while its voting / finalization window is open: ix#1 custom 709 (expected 709) — landed and failed in a block, fee charged [4t3CT5cHk79rvnpu56SmKKPpB2uYrWx8PnKjQAS5hPcF9ff8QHNZ47t3Ls5GBqUnevYdHinMcs2WWo2MDKGyrUYq]
+  OK   ON-CHAIN CLOSE refused: carol closes her VoteRecord of P2 while P2's voting is open: ix#1 custom 709 (expected 709) — landed and failed in a block, fee charged [3NJ32Kb72h8XH4RYMo4eGDMVXjVXv97Dsda72s3rMN6Tn3aCQ7FLFCxG2Fk5EJYNRETuHYzyu2WSnuEweuULcdum]
+  OK   ON-CHAIN CLOSE refused: alice closes her escrow while it holds 400 voted coins: ix#1 custom 713 (expected 713) — landed and failed in a block, fee charged [4S3bJ9uzh3SL4ZzxgqxWftoLPf84orAfnDPsNjqHWVyPjHF3hsL4p3sGHLzm2pTMZRyjYQtC4CWMPebDJNgwCNuD]
+  OK   SIM ApplyGovProposal of P2 (not passed): ix#3 813 inc.notPassed, 14185 CU (expected 813)
+  OK   IncentiveTarget vault cCJqQNBA… (144 B, canonical address of ["inct", cfg, targetKey]): activeWeight 0, pendingWeight 10000 from epoch 2 (= the epoch of the apply + activationDelayEpochs 1), index 0
+  OK   IncentiveTarget insurance pool J1a6AL6L… (144 B, canonical address of ["inct", cfg, targetKey]): activeWeight 0, pendingWeight 5000 from epoch 2 (= the epoch of the apply + activationDelayEpochs 1), index 2
+  OK   IncentiveTarget buffer pool BR56uxtS… (144 B, canonical address of ["inct", cfg, targetKey]): activeWeight 0, pendingWeight 2500 from epoch 2 (= the epoch of the apply + activationDelayEpochs 1), index 1
+  applied at slots 532050080, 532050080, 532050080: 20723 CU () [MZDeZRsVnopQ5xEJC9KkcBeYidKpKtmVTDCkPbLLKeqpAbxCLyU9xkN4Unydp4h8kAkwCBJJjDQ9FZ8ZJWtifth]; 23723 CU () [55b7Mqg9ZzApcQhP7WkjBprVqXYCNT1fV2XuJrU5DyyJiaALd8j8X9ZRhbCGMZGUsHz2jaP1fSZ8xR8JLsmomeaY]; 17723 CU () [3bwssAjiANaRhFZ6EuqQiToFzh7Xzx3oDWSb97xcBfVaNqvxWxogQpSDwHR6V3a6qN6Y5c4gb9YWxSTgoA4sckAs]
+  OK   SIM CloseAppliedProposal of P1's marker before the apply deadline: ix#1 800 inc.badParams, 5255 CU (expected 800)
+  OK   ON-CHAIN (a) ApplyGovProposal of P1 a second time: ix#1 custom 814 (expected 814) — landed and failed in a block, fee charged [65qr4pSoxG7oiC5Q9aTRHbok1svAeTbALxcVS3gpo6CmU84mbhsnVnxQqUmWScinSo2zm3fSyhSpnQUzFAroKBza]
+  OK   FIX 2: FinalizeProposal of PL at slot 532050095, AFTER its votingEndSlot 532050076 and before votingEndSlot + votingPeriodSlots = 532050096: passed = 1 (d878a86 refused this with 704); 613 CU () [2JuSFcBePLu61zbZ8eiD1TcLBVXNqv4SfXfjhzmeJp1zFEhjyHEUXKBAEi1s9nwy5zGgfHGy7UjYYf2KGgigfL1W]
+  FAIL ON-CHAIN FinalizeProposal of P2 in the grace window (voting is over; it still has no majority): ix#1 custom 704 (expected 706) — landed and failed in a block, fee charged [o2gVvtc7xwt8TKFpLjY2hZS8Z28DN2kmjun4BkUvxDreZUL9b3J7hUae61bxb4KkLzHi6PjAV5o17TSFJAtNAwx]
+  OK   ON-CHAIN dave votes on P1 after votingEndSlot: ix#1 custom 704 (expected 704) — landed and failed in a block, fee charged [p34HZDXPahmyuA5h523u8KFatXPk5gAtjAYSghYjpqrMy4GkvXeLEXHnRA6ayiAXthyh7SL66nBwLBVBcPS71Tk]
+  after votingEndSlot carol unlocks her 200 straight into DAVE's token account at slot 532050104, 2216 CU () [43ajA3KjRBYJHFD9G8C3E1VdJf5kRfh2R4Nf7n7fsBx6Gh3p4kWd8M5iy7u4dm61wCziDfeLKE447KimpsCJKHv8]
+  OK   ON-CHAIN (a) vote with MOVED coins: dave locks carol's 200 and votes on P2 with them: ix#2 custom 704 (expected 704) — landed and failed in a block, fee charged [4GseCzUxjQ6V5N86ixtc8WBW1MLBnrFaSi5FyG2PeYUUDYZ3oqiwp86tqsTzdd9BxcSYrbEzxKV7N2N4jC5QmLyb]
+  OK   P2 stays at yes 200.000000, passed 0: coins can leave the escrow only when voting is over, so the same coins never vote twice on one proposal
+
+--- epoch 1, before the targets' activation epoch 2: a submission scores 0
+Error: transaction failed: {"InstructionError":[2,{"Custom":803}]} (3V5TZsPSeirAZxwDhzLcYj9gAkVDTnjgGUTqgbdLLin1RTkLTm2C5P4aV8bkPeVSyEx7vRibhSwF3eLtfanhbwKt)
+    at sendTx (/tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/bedA-snap/scripts/_lean-lib.ts:121:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tx (/tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/bedA-snap/scripts/_incentive-smoke-lib.ts:78:15)
+    at async initPool (/tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/bedA-snap/scripts/_incentive-smoke-gov.ts:264:53)
+    at async Module.gov (/tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/bedA-snap/scripts/_incentive-smoke-gov.ts:306:5)
+    at async <anonymous> (/tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/bedA-snap/scripts/_incentive-smoke-devnet.ts:34:156)
+### exit 1

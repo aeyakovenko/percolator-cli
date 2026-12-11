@@ -1,0 +1,130 @@
+{
+ "governance_module": "CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN",
+ "governance_moduleSha256": "6611b54e341386cdb057adc49c3a75adf0bfc478c559d517b7596081ffb221c0",
+ "governance_moduleLen": 19768,
+ "incentives_module": "CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc",
+ "incentives_moduleSha256": "5a21bda746285eeeb1b456f764c5d9f31acdafd1fb6261eda5f3f30d845c02fc",
+ "incentives_moduleLen": 27392,
+ "genesis": {
+  "token": "BBzomqikBXzWY3GLcfQwhQtE4DXfwdYEFzuXMWqVX4BU",
+  "realm": "G7Nu6jC53p8JerCzUmL4fLQ77cy29oRordZ4rvN7BEnS",
+  "cfg": "9GyVaSvN2Yr2L7ZFHdmN5uJ1GFGdhdhSEGLhfsHmSHJm",
+  "genesisSlot": "532049057",
+  "epochLenSlots": "120",
+  "targets": [
+   "6SuZY3Cbcu9tWQwfLWWZr2MWrZBmg48McAE46C2zWPih",
+   "FfKx7ATZ6oGZg139q3n4sQRvXMduBxoNqLRNaLARncgf",
+   "4r9m7kfMPwjgKEkkcB4ZiqB3YHMdDqqqdu2qSvtbsKNA"
+  ],
+  "minted0": "9999995",
+  "applyEpoch": "1",
+  "proposals": {
+   "setWeight": "Gema3EyyXcGDiCxPk5yKU34P6jEBcUWdS5wZwctHTxuU",
+   "addTarget": "76MgYfLv4pS3wQbw6if5FEitutZ3D9BUAVc6e5dp8wFR"
+  }
+ },
+ "run-r2": {
+  "token": "95FVK7PwN2H2T9dofoJiHhhXx8ZNvoogtk6PucBBffdH",
+  "realm": "GN2KFRezTvEGLmTvHxZxGLyD8Gy26AYtLtJZPUwwj8me",
+  "cfg": "H7fL3PbaHwAywvHHjxCyR5qeLtsWaMNBsxbaPNAUpW6Y",
+  "genesisSlot": "532050223",
+  "activeEpoch": "2",
+  "rewardEpoch": "3",
+  "mintedA": "11723778",
+  "mintedB": "5999996",
+  "capA": "12000000",
+  "capB": "6000000",
+  "rent": [
+   {
+    "account": "GovRealm",
+    "size": 88,
+    "lamports": 556200,
+    "when": "once per realm"
+   },
+   {
+    "account": "escrow vault (SPL token account of the PDA)",
+    "size": 165,
+    "lamports": 754475,
+    "when": "once per realm"
+   },
+   {
+    "account": "VoteEscrow",
+    "size": 88,
+    "lamports": 556200,
+    "when": "per voter — CLOSABLE by its owner once empty and unlocked"
+   },
+   {
+    "account": "GovProposal",
+    "size": 144,
+    "lamports": 700400,
+    "when": "per proposal — closable by ANYONE when it did NOT pass; a PASSED one never"
+   },
+   {
+    "account": "VoteRecord",
+    "size": 80,
+    "lamports": 535600,
+    "when": "per vote — CLOSABLE by the voter after votingEndSlot"
+   },
+   {
+    "account": "IncentiveConfig",
+    "size": 200,
+    "lamports": 844600,
+    "when": "once per distributor"
+   },
+   {
+    "account": "IncentiveTarget",
+    "size": 144,
+    "lamports": 700400,
+    "when": "per target"
+   },
+   {
+    "account": "AppliedProposal",
+    "size": 80,
+    "lamports": 535600,
+    "when": "per applied proposal — closable by ANYONE after the apply deadline"
+   },
+   {
+    "account": "EpochPool",
+    "size": 72,
+    "lamports": 515000,
+    "when": "per EPOCH (whoever cranks InitEpochPool)"
+   },
+   {
+    "account": "ReceiptCheckpoint",
+    "size": 160,
+    "lamports": 741600,
+    "when": "per receipt — CLOSABLE by the receipt owner once claims are open and nothing is unclaimed"
+   }
+  ],
+  "receipts": [
+   {
+    "name": "vault/ours",
+    "receipt": "HScYLQEEmYpjGy9o2oomFGMnqdHVUow6C8M1AjrLEdGv"
+   },
+   {
+    "name": "vault/alice",
+    "receipt": "DBM6BFd2U1AUunEQPKyCooGKu3Fozc9AYUfYjQ2fCxpr"
+   },
+   {
+    "name": "vault/bob",
+    "receipt": "EKaTKNJ1SLgWU6bRwKH8dpr48X2FPwMpn2W85XWjHaWh"
+   },
+   {
+    "name": "ins/ours",
+    "receipt": "6cTFeQ6bmCdVjNY1q43kajLXAsWnqf4zBEJk9oZX2mSU"
+   },
+   {
+    "name": "ins/carol",
+    "receipt": "AAXkMiPrLBQ5XXeLCB3CNT11Sf9P6erTS1maLaWztUPb"
+   },
+   {
+    "name": "buf/ours",
+    "receipt": "63u3uGCRVhphxdYwtL1CfdQVXvjevmK1MT26CwNHFabn"
+   },
+   {
+    "name": "buf/dave",
+    "receipt": "H6NjznFHojgMCWXL2fX2i3XMRAttkahzoAE1Zv17Wvzd"
+   }
+  ]
+ }
+}

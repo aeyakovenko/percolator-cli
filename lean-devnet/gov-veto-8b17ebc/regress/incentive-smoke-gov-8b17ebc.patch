@@ -1,0 +1,100 @@
+--- /home/ubuntu/percolator-cli/.claude/worktrees/agent-a31977343bca1428a/scripts/_incentive-smoke-gov.ts	2026-12-11 18:47:01.375791350 +0000
++++ /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/bedA-snap/scripts/_incentive-smoke-gov.ts	2026-12-11 22:11:41.681560096 +0000
+@@ -38,7 +38,7 @@
+ const SYS = SystemProgram.programId;
+ const GOV_ERR: Record<number, string> = { 700: "gov.aliased", 701: "gov.badMagic", 702: "gov.realmMismatch", 703: "gov.mintMismatch", 704: "gov.votingClosed", 705: "gov.alreadyPassed", 706: "gov.noMajority", 707: "gov.badOp", 708: "gov.pdaMismatch", 709: "gov.badParams", 710: "gov.vaultMismatch", 711: "gov.notOwner", 712: "gov.stillLocked", 713: "gov.insufficient", 714: "gov.alreadyVoted",
+   800: "inc.badParams", 801: "inc.authMismatch", 802: "inc.cfgMismatch", 803: "inc.epochNotOpen", 804: "inc.receiptBad", 805: "inc.unsupported", 806: "inc.staleEpoch", 807: "inc.unclaimedPrev", 808: "inc.alreadyClaimed", 809: "inc.claimNotOpen", 810: "inc.nothingToClaim", 811: "inc.capExceeded", 812: "inc.notGovernance", 813: "inc.notPassed", 814: "inc.alreadyApplied", 815: "inc.targetsFull", 816: "inc.notOwner", 817: "inc.badOp", 818: "inc.submitClosed", 819: "inc.graceOpen", 820: "inc.proposalExpired" };
+-const SIZE = { realm: 88, escrow: 88, prop: 144, voteRec: 80, cfg: 192, target: 136, pool: 72, chk: 160, applied: 80 };
++const SIZE = { realm: 88, escrow: 88, prop: 144, voteRec: 80, cfg: 200, target: 144, pool: 72, chk: 160, applied: 80 };
+ 
+ // ================================================================= deploy
+ export async function govDeploy() {
+@@ -128,7 +128,7 @@
+   const L = 40n, GRACE = 20n, PERIOD = 20n, INIT = 10_000_000n, RAMP = 1_000_000n, TERMINAL = 12_000_000n;
+   const mintKp = key("perc-mint"), realmKp = key("realm"), vaultKp = key("escrow-vault"), cfgKp = key("cfg"), TOK = mintKp.publicKey, REALM = realmKp.publicKey, EVAULT = vaultKp.publicKey, CFG = cfgKp.publicKey;
+   const rent = async (n: number) => rentOf(n);
+-  const R = { realm: await rent(88), prop: await rent(144), voteRec: await rent(80), cfg: await rent(192), target: await rent(136), pool: await rent(72), chk: await rent(160), applied: await rent(80), tok: await rent(165) };
++  const R = { realm: await rent(88), prop: await rent(144), voteRec: await rent(80), cfg: await rent(200), target: await rent(144), pool: await rent(72), chk: await rent(160), applied: await rent(80), tok: await rent(165) };
+   say(`governance_module ${GOV.toBase58()}, incentives_module ${INC.toBase58()} (d878a86); bound to bed A: vault ${mani.ammVault.vault.state}, BTC insurance pool ${mani.markets.BTC.insPool}, ETH buffer pool ${mani.markets.ETH.bufPool}`);
+ 
+   // ---------------------------------------------------------------- 0 receipts that will earn (live positions; nothing here is ever moved or closed to earn)
+@@ -165,14 +165,14 @@
+     ck.ok((await acct(conn, REALM))!.readBigUInt64LE(40) === PERIOD, `InitGovRealm ${REALM.toBase58()} (88 B): mint ${TOK.toBase58()}, votingPeriodSlots ${PERIOD}, escrow vault ${EVAULT.toBase58()} owned by the PDA ["govv", realm] ${escAuthOf(REALM).toBase58()}; ${cuText(t)} [${t.sig}]`);
+   }
+   if (!(await acct(conn, CFG))) {
+-    const mk = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: CFG, lamports: R.cfg, space: 192, programId: INC }), prm = { init: INIT, ramp: RAMP, terminal: TERMINAL, epochLen: L, delay: 1n, maxTargets: 3n, realm: REALM };
++    const mk = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: CFG, lamports: R.cfg, space: 200, programId: INC }), prm = { init: INIT, ramp: RAMP, terminal: TERMINAL, epochLen: L, delay: 1n, maxTargets: 3n, realm: REALM };
+     await xsim("InitIncentives while the mint authority is still a wallet (not the PDA [\"incm\", cfg])", O, [mk, iInit(CFG, TOK, prm)], 801);
+     const sa = createSetAuthorityInstruction(TOK, O, AuthorityType.MintTokens, incAuthOf(CFG));
+     await xsim("InitIncentives with epochLenSlots 1", O, [sa, mk, iInit(CFG, TOK, { ...prm, epochLen: 1n })], 800);
+     await xsim("InitIncentives with activationDelayEpochs 0", O, [sa, mk, iInit(CFG, TOK, { ...prm, delay: 0n })], 800);
+     await xsim("InitIncentives with initEpochMint > terminalEpochMint", O, [sa, mk, iInit(CFG, TOK, { ...prm, init: TERMINAL + 1n })], 800);
+     const t = await tx("InitIncentives", funder, [sa, mk, iInit(CFG, TOK, prm)], [cfgKp]), c = pCfg((await acct(conn, CFG))!);
+-    ck.ok(c.epochLen === L && c.genesis === t.slot && c.activeMintBps === 10_000n && c.maxTargets === 3n && c.delay === 1n, `InitIncentives ${CFG.toBase58()} (192 B): the mint authority of ${TOK.toBase58()} was handed to the PDA ["incm", cfg] ${incAuthOf(CFG).toBase58()} in the same transaction; epochLenSlots ${L} (grace ${GRACE}), genesisSlot ${c.genesis}, emission min(${P6(TERMINAL)}, ${P6(INIT)} + e x ${P6(RAMP)}) per epoch, activationDelayEpochs 1, maxTargets 3, mint rate 10000 bps; ${cuText(t)} [${t.sig}]`);
++    ck.ok(c.epochLen === L && c.genesis === t.slot && c.activeMintBps === 10_000n && c.maxTargets === 3n && c.delay === 1n, `InitIncentives ${CFG.toBase58()} (200 B): the mint authority of ${TOK.toBase58()} was handed to the PDA ["incm", cfg] ${incAuthOf(CFG).toBase58()} in the same transaction; epochLenSlots ${L} (grace ${GRACE}), genesisSlot ${c.genesis}, emission min(${P6(TERMINAL)}, ${P6(INIT)} + e x ${P6(RAMP)}) per epoch, activationDelayEpochs 1, maxTargets 3, mint rate 10000 bps; ${cuText(t)} [${t.sig}]`);
+   }
+   const cfg0 = pCfg((await acct(conn, CFG))!), G = cfg0.genesis, S = (e: bigint) => G + e * L, epochNow = async () => ((await slotNow()) - G) / L;
+   const baseMint = (e: bigint) => minB(TERMINAL, INIT + e * RAMP);
+@@ -244,7 +244,7 @@
+   await xsim("ApplyGovProposal of P2 (not passed)", O, applyIxs(P2, targetOf(CFG, junk), true), 813);
+   const ap = await Promise.all([tx("ApplyGovProposal P1", funder, applyIxs(P1, T.vault, true)), tx("ApplyGovProposal P3", funder, applyIxs(P3, T.ins, true)), tx("ApplyGovProposal P4", funder, applyIxs(P4, T.buf, true))]);
+   const EA = (ap.reduce((m, x) => (x.slot > m ? x.slot : m), 0n) - G) / L + 1n;
+-  for (const [n, k, wt] of [["vault", T.vault, 10_000n], ["insurance pool", T.ins, 5_000n], ["buffer pool", T.buf, 2_500n]] as [string, PublicKey, bigint][]) { const t = pTarget((await acct(conn, k))!); ck.ok(t.activeWeight === 0n && t.pendingWeight === wt && t.pendingActivateEpoch >= 1n && t.pendingActivateEpoch <= EA, `IncentiveTarget ${n} ${k.toBase58().slice(0, 8)}… (136 B, canonical address of ["inct", cfg, targetKey]): activeWeight 0, pendingWeight ${wt} from epoch ${t.pendingActivateEpoch} (= the epoch of the apply + activationDelayEpochs 1), index ${t.targetIndex}`); }
++  for (const [n, k, wt] of [["vault", T.vault, 10_000n], ["insurance pool", T.ins, 5_000n], ["buffer pool", T.buf, 2_500n]] as [string, PublicKey, bigint][]) { const t = pTarget((await acct(conn, k))!); ck.ok(t.activeWeight === 0n && t.pendingWeight === wt && t.pendingActivateEpoch >= 1n && t.pendingActivateEpoch <= EA, `IncentiveTarget ${n} ${k.toBase58().slice(0, 8)}… (144 B, canonical address of ["inct", cfg, targetKey]): activeWeight 0, pendingWeight ${wt} from epoch ${t.pendingActivateEpoch} (= the epoch of the apply + activationDelayEpochs 1), index ${t.targetIndex}`); }
+   say(`  applied at slots ${ap.map((x) => x.slot).join(", ")}: ${ap.map((x) => `${cuText(x)} [${x.sig}]`).join("; ")}`);
+   if (FIXED) await xsim("CloseAppliedProposal of P1's marker before the apply deadline", O, [iCloseApplied(CFG, P1.kp.publicKey, D.publicKey)], 800);
+   await sendExpectFail("(a) ApplyGovProposal of P1 a second time", funder, [iApply(CFG, P1.kp.publicKey, T.vault)], [], 814);
+@@ -497,7 +497,7 @@
+   }
+   say("\n--- (c) accounts these two programs create, and the rent each keeps (lamports on this cluster; neither program has a close instruction: governance ops 0-6, incentives ops 0-5)");
+   const rows: [string, number, PublicKey, string][] = [["GovRealm", 88, REALM, "once per realm"], ["escrow vault (SPL token account of the PDA)", 165, EVAULT, "once per realm"], ["VoteEscrow", 88, esc.bob.publicKey, FIXED ? "per voter — CLOSABLE by its owner once empty and unlocked" : "per voter (emptied)"], ["GovProposal", 144, P1.kp.publicKey, FIXED ? "per proposal — closable by ANYONE when it did NOT pass; a PASSED one never" : "per proposal"], ["VoteRecord", 80, voteRecOf(P1.kp.publicKey, B.publicKey), FIXED ? "per vote — CLOSABLE by the voter after votingEndSlot" : "per vote (voter x proposal)"],
+-    ["IncentiveConfig", 192, CFG, "once per distributor"], ["IncentiveTarget", 136, T.vault, "per target"], ["AppliedProposal", 80, appliedOf(CFG, P3.kp.publicKey), FIXED ? "per applied proposal — closable by ANYONE after the apply deadline" : "per applied proposal"], ["EpochPool", 72, poolOf(CFG, EAx), "per EPOCH (whoever cranks InitEpochPool)"], ["ReceiptCheckpoint", 160, chkOf(CFG, rc("vault/bob").receipt), FIXED ? "per receipt — CLOSABLE by the receipt owner once claims are open and nothing is unclaimed" : "per receipt (re-used every epoch)"]];
++    ["IncentiveConfig", 200, CFG, "once per distributor"], ["IncentiveTarget", 144, T.vault, "per target"], ["AppliedProposal", 80, appliedOf(CFG, P3.kp.publicKey), FIXED ? "per applied proposal — closable by ANYONE after the apply deadline" : "per applied proposal"], ["EpochPool", 72, poolOf(CFG, EAx), "per EPOCH (whoever cranks InitEpochPool)"], ["ReceiptCheckpoint", 160, chkOf(CFG, rc("vault/bob").receipt), FIXED ? "per receipt — CLOSABLE by the receipt owner once claims are open and nothing is unclaimed" : "per receipt (re-used every epoch)"]];
+   const rentOut: any[] = [];
+   for (const [n, size, k, when] of rows) { const a = await conn.getAccountInfo(k, "confirmed"); ck.ok(!!a && a.data.length === size && a.lamports > 0, `${n} ${k.toBase58().slice(0, 8)}…: ${size} B, ${a?.lamports} lamports, ${when}${/CLOSABLE|closable/.test(when) ? "" : " — NO close path"}`); rentOut.push({ account: n, size, lamports: a?.lamports, when }); }
+   s[`run${TAG}`] = { token: TOK.toBase58(), realm: REALM.toBase58(), cfg: CFG.toBase58(), genesisSlot: G.toString(), activeEpoch: EA.toString(), rewardEpoch: EAx.toString(), mintedA: mintedA.toString(), mintedB: mintedB.toString(), capA: capA.toString(), capB: capB.toString(), rent: rentOut, receipts: rcs.map((x) => ({ name: x.name, receipt: x.receipt.toBase58() })) }; save(s);
+@@ -560,7 +560,7 @@
+   const GT = process.env.GEN_TAG ?? "";
+   const gk = (n: string) => keypairFile(`${KEY_DIR}/gen-${REV}${GT}-${n}.json`, true).kp;
+   const L = BigInt(process.env.GEN_EPOCH ?? "120"), GRACE = L / 2n, PERIOD = 20n, INIT = 10_000_000n, RAMP = 1_000_000n, TERMINAL = 12_000_000n;
+-  const R = { realm: await rentOf(88), prop: await rentOf(144), voteRec: await rentOf(80), cfg: await rentOf(192), target: await rentOf(136), pool: await rentOf(72), chk: await rentOf(160), applied: await rentOf(80), tok: await rentOf(165), mint: await rentOf(MINT_SIZE) };
++  const R = { realm: await rentOf(88), prop: await rentOf(144), voteRec: await rentOf(80), cfg: await rentOf(200), target: await rentOf(144), pool: await rentOf(72), chk: await rentOf(160), applied: await rentOf(80), tok: await rentOf(165), mint: await rentOf(MINT_SIZE) };
+   const A = actor("alice"), B = actor("bob"), C = actor("carol"), D = actor("dave");
+   const VS = new PublicKey(mani.ammVault.vault.state), INSP = new PublicKey(mani.markets.BTC.insPool), BUFP = new PublicKey(mani.markets.ETH.bufPool), K4 = new PublicKey(mani.markets.ETH.insPool);
+   say(`governance_module ${GOV.toBase58()} (e016229 deployment, byte-identical ELF), incentives_module ${INC.toBase58()} (${REV}, ${s.incentives_moduleLen} B sha256 ${String(s.incentives_moduleSha256).slice(0, 16)}…); epochLenSlots ${L} (grace ${GRACE}), votingPeriodSlots ${PERIOD}, activationDelayEpochs 1`);
+@@ -599,14 +599,14 @@
+   const G3: GenT[] = [{ kind: 0, targetKey: VS, receiptProgram: PV, weight: W.vault }, { kind: 1, targetKey: INSP, receiptProgram: INSM, weight: W.ins }, { kind: 2, targetKey: BUFP, receiptProgram: INSM, weight: W.buf }], T3 = [T.vault, T.ins, T.buf];
+   {
+     const t = await tx("genesis: AllocRecord target x3 (before the init)", funder, [iAlloc(O, 3, T.vault, CFG, VS.toBuffer(), R.target), iAlloc(O, 3, T.ins, CFG, INSP.toBuffer(), R.target), iAlloc(O, 3, T.buf, CFG, BUFP.toBuffer(), R.target)]);
+-    const ok = (await Promise.all(T3.map((k) => acct(conn, k)))).every((b) => !!b && b.length === 136 && b.readUInt32LE(0) === 0);
+-    ck.ok(ok, `AllocRecord kind 3 x3 BEFORE InitIncentives: the canonical ["inct", cfg, targetKey] records of the vault / insurance pool / buffer pool exist (136 B, owned by the program, magic 0) — the cfg does not exist yet; ${cuText(t)} [${t.sig}]`);
++    const ok = (await Promise.all(T3.map((k) => acct(conn, k)))).every((b) => !!b && b.length === 144 && b.readUInt32LE(0) === 0);
++    ck.ok(ok, `AllocRecord kind 3 x3 BEFORE InitIncentives: the canonical ["inct", cfg, targetKey] records of the vault / insurance pool / buffer pool exist (144 B, owned by the program, magic 0) — the cfg does not exist yet; ${cuText(t)} [${t.sig}]`);
+     for (let i = 0; i < rcs.length; i += 4) await tx(`genesis: AllocRecord checkpoint x${Math.min(4, rcs.length - i)}`, funder, rcs.slice(i, i + 4).map((x) => iAlloc(O, 1, chkOf(CFG, x.receipt), CFG, x.receipt.toBuffer(), R.chk)));
+   }
+ 
+   // ---------------------------------------------------------------- 3 the genesis tail's refusals (simulated against the real accounts)
+   const prm = { init: INIT, ramp: RAMP, terminal: TERMINAL, epochLen: L, delay: 1n, maxTargets: 3n, realm: REALM };
+-  const mkCfg = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: CFG, lamports: R.cfg, space: 192, programId: INC });
++  const mkCfg = SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: CFG, lamports: R.cfg, space: 200, programId: INC });
+   const sim = (what: string, tail: Buffer, targets: PublicKey[], want: number | string, p = prm) => xsim(`InitIncentives + genesis: ${what}`, O, [mkCfg, iInit(CFG, TOK, p, tail, targets)], want);
+   const G = (i: number, wt: bigint) => ({ ...G3[i], weight: wt });
+   const junk = Keypair.generate().publicKey;
+@@ -640,7 +640,7 @@
+     say(`  a 4th target record ${T.k4.toBase58()} for the ETH insurance pool ${K4.toBase58()} allocated after the init (permissionless; magic 0) [${t4.sig}]`);
+     await sendExpectFail("InitIncentives AGAIN on the live cfg (the cfg key signs) with a genesis tail adding the ETH insurance pool", funder, [iInit(CFG, TOK, prm, genTail([{ kind: 1, targetKey: K4, receiptProgram: INSM, weight: 1_000n }]), [T.k4])], [cfgKp], 701);
+     const cf2 = Keypair.generate(), t2 = targetOf(cf2.publicKey, K4);
+-    await sendExpectFail("a SECOND cfg on the same coin with its own genesis target (the coin's mint authority is the FIRST cfg's PDA)", funder, [iAlloc(O, 3, t2, cf2.publicKey, K4.toBuffer(), R.target), SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: cf2.publicKey, lamports: R.cfg, space: 192, programId: INC }), iInit(cf2.publicKey, TOK, prm, genTail([{ kind: 1, targetKey: K4, receiptProgram: INSM, weight: 10_000n }]), [t2])], [cf2], 801);
++    await sendExpectFail("a SECOND cfg on the same coin with its own genesis target (the coin's mint authority is the FIRST cfg's PDA)", funder, [iAlloc(O, 3, t2, cf2.publicKey, K4.toBuffer(), R.target), SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: cf2.publicKey, lamports: R.cfg, space: 200, programId: INC }), iInit(cf2.publicKey, TOK, prm, genTail([{ kind: 1, targetKey: K4, receiptProgram: INSM, weight: 10_000n }]), [t2])], [cf2], 801);
+     const c = pCfg((await acct(conn, CFG))!), k4 = (await acct(conn, T.k4))!;
+     ck.ok(c.targetCount === 3n && k4.readUInt32LE(0) === 0, `after both attempts: targetCount ${c.targetCount}, the 4th record still magic 0 (no target): the only way to a 4th target is ApplyGovProposal (AddTarget)`);
+   }
+@@ -731,7 +731,7 @@
+   say("\n--- a 113-byte InitIncentives (no genesis tail) on another PDA-only coin: the old behaviour");
+   { const m2 = Keypair.generate(), c2 = Keypair.generate();
+     const t = await tx("InitIncentives WITHOUT genesis targets", funder, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: m2.publicKey, lamports: R.mint, space: MINT_SIZE, programId: TOKEN_PROGRAM_ID }), createInitializeMint2Instruction(m2.publicKey, 6, incAuthOf(c2.publicKey), null),
+-      SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: c2.publicKey, lamports: R.cfg, space: 192, programId: INC }), iInit(c2.publicKey, m2.publicKey, prm)], [m2, c2]);
++      SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: c2.publicKey, lamports: R.cfg, space: 200, programId: INC }), iInit(c2.publicKey, m2.publicKey, prm)], [m2, c2]);
+     const c = pCfg((await acct(conn, c2.publicKey))!);
+     ck.ok(c.targetCount === 0n && c.genesis === t.slot && c.maxTargets === 3n && c.epochLen === L && c.activeMintBps === 10_000n, `113-byte InitIncentives ${c2.publicKey.toBase58()}: accepted, targetCount 0, every other field as with the e016229 program; ${cuText(t)} [${t.sig}]`);
+     const tp = await tx("InitEpochPool 0 of the target-less distributor + a checkpoint", funder, [iAlloc(O, 0, poolOf(c2.publicKey, 0n), c2.publicKey, u64(0n), R.pool), iInitPool(c2.publicKey, 0n), iAlloc(O, 1, chkOf(c2.publicKey, rcs[0].receipt), c2.publicKey, rcs[0].receipt.toBuffer(), R.chk)]);

@@ -1,0 +1,5 @@
+### 2026-12-11T22:12:12Z keepers start
+BTC keeper started (--live, pid 2550198), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a3da5b037dac0dda9/lean-devnet/gov-veto-8b17ebc/regress/keepers-a/lean-r5-keeper-btc.out
+ETH keeper started (--live, pid 2550202), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a3da5b037dac0dda9/lean-devnet/gov-veto-8b17ebc/regress/keepers-a/lean-r5-keeper-eth.out
+liquidator started (pid 2550232), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a3da5b037dac0dda9/lean-devnet/gov-veto-8b17ebc/regress/keepers-a/liquidator.out
+### exit 0

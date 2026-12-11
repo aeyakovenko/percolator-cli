@@ -1,0 +1,109 @@
+22:08:59.943 === BED 1 (governance only) tag a: governance CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN — stakes v500 500, v1a 1, v1b 1, v498 498 (supply 1000)
+22:09:01.166   tx  fund wallets (SOL only): slot 532048186 [3eRfaMK3kGmcyV7Hgbuof6nn9ByG6KNQP1x4gtAxyZN2P8qXJ7bH6rfc16A86nBs7thXH6YPV6SUmx9LsftS38k7]
+22:09:01.167   wallet v500 CZ3zxNtZTuG3DQGAKvFhLfJfDXCS98Y8W7gSYCXPxoQx
+22:09:01.168   wallet v1a 88oLX7V6LabzzpPaEgdjo6pq3nVXWe7VsBBbbsF1XARN
+22:09:01.168   wallet v1b Ds4aSJ71yyUoPdNuWciQT9k69sr2ix2dC8Kq28twUPaW
+22:09:01.168   wallet v498 yHrpY62rmGb3zuPBXwenLvk7aoicP4iYje23PLpJgB4
+22:09:01.169   wallet stranger E3iHNmt1couPzdAZTE2La8Mn5cG8vLoATqcGUuTK5SM6
+22:09:02.370   tx  g1: vote coin (0 decimals) + stakes v500 500, v1a 1, v1b 1, v498 498: slot 532048192 [4WX6bJe8E15vVjReRFSNxm1AQytwu2VKSm91WRR29UEJm2gPSgXy4Gv8Eo84SuLM8xcjP8vSarV4KBrNFnbXWHXJ]
+22:09:03.563   tx  g1: InitGovRealm (votingPeriodSlots 20): slot 532048197 [EJ9j89mgXsQCx216FDSdMR2ZtXz8Nmd6TA7FNpno5fkLgmeEDynoyc8qUGcbq6QCi2rtZZKwFg8kozPN1X5fRhi]
+22:09:04.670   tx  g1: LockVoteCoins v500 500: slot 532048201 [2tqQJmt1KDeonKWkK9gAC7UUqRnYufuzkMJabLz3RWP5s3GsLErTJzjTqf97TcCbQqRJSsi9KoSEHA9MWGob1br5]
+22:09:04.786   tx  g1: LockVoteCoins v498 498: slot 532048201 [2R91krMgQsGjg9gRtsF93fatVu5nkXJytX2JGfphuZrbwNMX41cVSSvMMcPakguqmB1A2dfKF6NaiSwohFY5XEsQ]
+22:09:04.806   tx  g1: LockVoteCoins v1b 1: slot 532048201 [4VrQGtB2xH7oegco6eqxefDKBcodzDyraTB1BYgvB8dsci5dX9tMTmwUMo8YN3xVVBiVQttHwvLfxyyq78E5UxXZ]
+22:09:04.820   tx  g1: LockVoteCoins v1a 1: slot 532048201 [mCR9buMKouASbmhZqhTG6PswAt3AEREoSJVtRLgsfscfaKehBU6HfrkJcmespCk2mtoCiyaBfkQ1nEVp1WZfWVJ]
+22:09:04.820 
+--- 3a: original 501 / 1000 (50%+1). floor = max(1000/2, min(501, 999)) = 501: the veto needs >= 502
+22:09:05.989   tx  g1: CreateProposal O1 (SetMintRateBps 5000) + AllocVoteRecord x2: slot 532048207 [4b5eUavTwqeaw7wzm2hapTygoBzSCthXJZdpmHbK1ZPHN34Qf68v3xWJbv1LHt35tA4LvDQceksfonNHPcCC6K7F]
+22:09:07.118   tx  g1: CastVote v500+v1a + FinalizeProposal on O1 (SetMintRateBps 5000): slot 532048212 [5XoQpR8824mCZHBDgN8r9XCoWL23sJxq5mMGdpaQTTcS7hbWxeB18BvUPyyKmiNqpur5FcXXH33K4btwojx7v4PL]
+22:09:07.138   O1 (SetMintRateBps 5000) CTrju1LNKUBQXigqpwcDvXX29KURXtK5UDmmLgA7DWtP: id 0, actionKind 2, yes 501 of snapshot 1000, passed 1, votingEndSlot 532048227 (final window to 532048247)
+  OK   O1 passed with 501 of 1000; client govVetoFloor(1000, 501) = 501
+22:09:08.391   tx  g1: CreateProposal Vc veto O1 (502) + AllocVoteRecord x3: slot 532048216 [XSchkua78JkPRv3pGyxvo2Jn5YtUPbhrmbcp3K2Cq5Ui9mVSvwLmJTgvcLALUVK2g3jvmBK6ZPUSBtnpm2NrwwZ]
+22:09:08.435   tx  g1: CreateProposal Vb veto O1 (501 = origYes) + AllocVoteRecord x2: slot 532048216 [2KXxfHG8GExmuBxaWcc4gXAcX5wWQgn2d95cDJnCXzrF7Kb7zurK7jjqvi1irrQuMidEHxZ33vTvGTjg5p5z9cY3]
+22:09:08.457   tx  g1: CreateProposal Va veto O1 (500 = sup/2) + AllocVoteRecord x1: slot 532048216 [47E1xkhJSxrPAX5TDvETxPpTbaufBx6LgkZkqHonVNAcyp16jV2krQbwYq4W9DJYXRsqr4ycdqoC8i3kuoA9Qdtu]
+22:09:09.516   tx  g1: CastVote v500+v1a+v1b on Vc veto O1 (502): slot 532048221 [4mHKkAmxbH1g7hmM11oAREtQWLEGfwRcfP8XNFtpXJR9HyTeGYGSEryJtuBvGZDtuCzgcAutaNPp7KmMuoaFq41U]
+22:09:09.539   Vc veto O1 (502) E7kqGxS1Hb8rub1oir3wDEYhsZVMEzks9zxXaUQfbjBo: id 1, actionKind 3, yes 502 of snapshot 1000, passed 0, votingEndSlot 532048236 (final window to 532048256)
+22:09:09.562   tx  g1: CastVote v500+v1a on Vb veto O1 (501 = origYes): slot 532048222 [2X4fDTGzYzK5bj4oTz3GXcivngKTAGGrJiPAjDfSLVgFL4D56ouZxoN8pAiFe75HtQQ1KvKak3qzpun6yKP89cEu]
+22:09:09.570   Vb veto O1 (501 = origYes) AGSiooRR5LX6eJztFkvvnooPGCWLZpWc5pRQCN2ixSdD: id 2, actionKind 3, yes 501 of snapshot 1000, passed 0, votingEndSlot 532048236 (final window to 532048256)
+22:09:09.582   tx  g1: CastVote v500 on Va veto O1 (500 = sup/2): slot 532048222 [5Sk86FCWggWDJfKaogLS887BCZJ731Hn7MfrLNWfrPwB5gS4s1NYsHEkxCmvdiNqxY6aMYgs8QJLjbH3ADQpZXgp]
+22:09:09.603   Va veto O1 (500 = sup/2) 2SXMan3hdV1rAVzb4qbUPhMDu7GU9iHugvLX5uzABQ6n: id 3, actionKind 3, yes 500 of snapshot 1000, passed 0, votingEndSlot 532048236 (final window to 532048256)
+  OK   Vc is a veto proposal (actionKind 3, targetKey = O1, passed 0); client govVetoStatus: can-land — "502 yes > 501: anyone can send VetoProposal now (before slot 532048256)"
+  OK   REFUSED 3a VetoProposal Vb (yes 501 == origYes 501): 706 — client text: "governance refused: gov.noMajority (706) — not enough yes votes yet: a proposal needs > 50% of max(snapshot, live supply); a VETO needs > max(50%, min(the original's yes votes, supply - 1)) — see govVetoStatus" (expected 706) slot 532048227 [23KsnWoomnGV9uNoVKRsYxwxaB1SjFc3dGZQsxi5jRXr6GtiNqgLfGvqZpsX5pRwhJejcmtpc2GJ1auxcRBijN1u]
+  OK   REFUSED 3a VetoProposal Va (yes 500 == sup/2): 706 — client text: "governance refused: gov.noMajority (706) — not enough yes votes yet: a proposal needs > 50% of max(snapshot, live supply); a VETO needs > max(50%, min(the original's yes votes, supply - 1)) — see govVetoStatus" (expected 706) slot 532048227 [3qeQzqWSnYzSUoeR5ZA6GsgmoxS9ovVZjgTuRzTGH2te8birHMh3XndtBrtH1WefDVawARFsTyQtp8mv8DQrKDaS]
+  OK   REFUSED 4 FinalizeProposal of the (still open) veto proposal Vb: 709 — client text: "governance refused: gov.badParams (709) — not allowed for this proposal: e.g. FinalizeProposal of a veto proposal (use VetoProposal), a veto of a proposal that has not passed / of another veto, a veto proposal that targets a different proposal, CloseProposal before its window ends or of a passed proposal, or CreateProposal at supply 0" (expected 709) slot 532048227 [5PA4u1jKoRNyhi2NWeyC1YqtW1LSukGXFgEbZry51JHeeqMD4rNRUdRK97emtPZFrgb79S4qHKuJsaswXu8Xfjc2]
+22:09:11.916   tx  3a VetoProposal Vc (yes 502 > 501) — signed by a stranger only: slot 532048232 [3qhbH8fBUtwEZMdMx2y1uE5LG7XkwpS3mnEMXZKqr4QvN3A5EMnRAKBUqkSyjE9NxewfsddRQDDfZZufTjJGviNn]
+  OK   3a Vc landed at slot 532048232 (before its votingEndSlot 532048236: instant): Vc.passed = 1, O1.passed = 2 (vetoed) [3qhbH8fBUtwEZMdMx2y1uE5LG7XkwpS3mnEMXZKqr4QvN3A5EMnRAKBUqkSyjE9NxewfsddRQDDfZZufTjJGviNn]
+  OK   REFUSED 3a replay: VetoProposal Vc again: 705 — client text: "governance refused: gov.alreadyPassed (705) — already decided: the proposal already passed (or the veto already landed)" (expected 705) slot 532048236 [hHnm4WV2JiE2Bz3bd1QdYsqGeK85wwzkxJ2Y25UcBEqexKwUnUUyrkb3oVxQQd8mjiwgDY6J3GRLQpSDSLZJzZ3]
+  OK   REFUSED 4 FinalizeProposal of the vetoed original O1: 705 — client text: "governance refused: gov.alreadyPassed (705) — already decided: the proposal already passed (or the veto already landed)" (expected 705) slot 532048236 [4gnsKSicrzWTqQBNKp3DQLwqd9WVpfAoFusYovi9ZWKGcyqmaBkcZjU8CCyNPRENz6XnU4z9tvsJphXJBQ4o6ygG]
+  OK   REFUSED 3a VetoProposal Vb after O1 is vetoed (orig.passed 2): 709 — client text: "governance refused: gov.badParams (709) — not allowed for this proposal: e.g. FinalizeProposal of a veto proposal (use VetoProposal), a veto of a proposal that has not passed / of another veto, a veto proposal that targets a different proposal, CloseProposal before its window ends or of a passed proposal, or CreateProposal at supply 0" (expected 709) slot 532048236 [GMQUf36L3xVWQdAs6H6cFzrsbkrzcPoTnLBu4chKxGk8Sc1ThWhjrFKApnCJcKAiGwMZKMCca6qHnErKGEaCoJH]
+  OK   REFUSED 4 FinalizeProposal of the LANDED veto proposal Vc: 709 — client text: "governance refused: gov.badParams (709) — not allowed for this proposal: e.g. FinalizeProposal of a veto proposal (use VetoProposal), a veto of a proposal that has not passed / of another veto, a veto proposal that targets a different proposal, CloseProposal before its window ends or of a passed proposal, or CreateProposal at supply 0" (expected 709) slot 532048236 [4ZCw9iE2F5r3kGJALEzNjMYFeSRM82ec5vkSACR7g5s5Z6ubGrJL1NvcTmqa2N8MYfdoLA4Vgevh4kTSfMmdXewm]
+22:09:13.113 
+--- 3b: unanimous original 1000 / 1000: floor = max(500, min(1000, 999)) = 999: the veto needs 1000 (every coin, incl. the original's own yes voters)
+22:09:14.344   tx  g1: CreateProposal O2 unanimous (SetMintRateBps 4000) + AllocVoteRecord x4: slot 532048242 [3J8VQsta3ubf7LnxYvS1AnoHbLMQFSCHhyK2iYvKDoLDp1xWfUzDRvxA4WFxadKBasEEPDrdhcF4MEs1srQJFupv]
+22:09:15.420   tx  g1: CastVote v500+v1a+v1b+v498 + FinalizeProposal on O2 unanimous (SetMintRateBps 4000): slot 532048246 [46kkDLJbe9UjPFkDpyHvMdEDMaoid5N1wxAKA6hti5niP5W1PXMG8QPGaBSdNMa5XsmgrJy9PL9BQKKnhdVU1xvT]
+22:09:15.442   O2 unanimous (SetMintRateBps 4000) 7uoiRvhSsKBZNm93iFSWmB3FC43efVxb2pKAGJXyno8Z: id 4, actionKind 2, yes 1000 of snapshot 1000, passed 1, votingEndSlot 532048262 (final window to 532048282)
+22:09:16.651   tx  g1: CreateProposal Vd veto O2 (999 = sup-1) + AllocVoteRecord x3: slot 532048251 [3WDrVAyEDdgMhwZ46156qqa5Qs5SmweRNLa1qXn4TxTcakP58kPHsnzBdwSMBpMPyeiUQpTTjQkUw5c4B9DMZF2T]
+22:09:16.721   tx  g1: CreateProposal Ve veto O2 (1000) + AllocVoteRecord x4: slot 532048252 [GJtb11zwqfPM7iTWkCxrqdjyMPseyRBQFsbDQGXqQsf3zK5asch5byTSmtqmkneY187CGoLBxMb4P7jVhw3JWQq]
+22:09:17.721   tx  g1: CastVote v500+v1a+v498 on Vd veto O2 (999 = sup-1): slot 532048256 [3RpruBNq6oQytrxShPqvBfzmY3j8vnsqEn4oN3wbp5qV17X46aejVdLCdupdYr1HHLRGKfcuGX4WX8PSVu9CMio8]
+22:09:17.743   Vd veto O2 (999 = sup-1) Aazu1q9247FB9jqFNEGJdM45X8hm9AN42WdAbPPRRwrP: id 5, actionKind 3, yes 999 of snapshot 1000, passed 0, votingEndSlot 532048271 (final window to 532048291)
+22:09:17.794   tx  g1: CastVote v500+v1a+v1b+v498 on Ve veto O2 (1000): slot 532048256 [3cjaDFjuE9tkpsXp2X1xoYMWaDGEChXkXhNcD4N84uHTYtA7XKzLJRmSvrMqF3aBVmkdz1b6o8ts3ZU4kADsUtAu]
+22:09:17.802   Ve veto O2 (1000) 4RdgugQALAYPwUnnwbyxBkV7GzWir27Daayd3Kaqnvt3: id 6, actionKind 3, yes 1000 of snapshot 1000, passed 0, votingEndSlot 532048272 (final window to 532048292)
+  OK   REFUSED 3b VetoProposal Vd (yes 999 == sup-1 == min(origYes 1000, sup-1)): 706 — client text: "governance refused: gov.noMajority (706) — not enough yes votes yet: a proposal needs > 50% of max(snapshot, live supply); a VETO needs > max(50%, min(the original's yes votes, supply - 1)) — see govVetoStatus" (expected 706) slot 532048260 [3MaKE4gJphproKBNfiZW2qVp5VoCJrvvJnWStbxPBqxQ7wWV5m2ipXjpAwK2KyAUUWyW9SCAdmkHZTBrjA24Uw64]
+22:09:20.052   tx  3b VetoProposal Ve (yes 1000 > 999): slot 532048265 [4faAFmgxvQ1XL3nEDgNeaPENrLDtF9zTTLc1ucAXpFm3iSRLPvixNEpHhN2HsP5f1VNJemXYpip9CuUhuzcumZi2]
+  OK   3b the unanimous O2 is vetoable: 999 refused (706), 1000 landed (O2.passed 2) [4faAFmgxvQ1XL3nEDgNeaPENrLDtF9zTTLc1ucAXpFm3iSRLPvixNEpHhN2HsP5f1VNJemXYpip9CuUhuzcumZi2]
+22:09:20.074 
+--- 3c: original 501 / 1000, then 200 more coins are minted (supply 1200): floor = max(600, min(501, 1199)) = 600
+22:09:21.236   tx  g1: CreateProposal O3 (SetMintRateBps 3000) + AllocVoteRecord x2: slot 532048270 [4H4xRXHBKNLmsHnTAWjhbz6J5SdgAz4hFM2vEe8tBPVyKKAZ5nBRSaz7nQpEru5Hwh6JptpK5egVX3sq1VswhDoF]
+22:09:22.358   tx  g1: CastVote v500+v1a + FinalizeProposal on O3 (SetMintRateBps 3000): slot 532048275 [4GaSK3PaCPU3BPeXaJZJXK5vDnGoBsfq1usknDUMim9mW3TJMzg3tgT2qM58V6BpzaXyrRXkx2X9t9grhAThzWJq]
+22:09:22.381   O3 (SetMintRateBps 3000) 9XptBuQdAde2kzQZwm6UKhbKuPRYEjcckCvh3wjPQz3m: id 7, actionKind 2, yes 501 of snapshot 1000, passed 1, votingEndSlot 532048290 (final window to 532048310)
+22:09:23.501   tx  3c MintTo 200 coins to the funder (supply 1000 -> 1200): slot 532048280 [5KYPqLnEXvBmZNatBA31XXttqXLjQgZbhTZREu6PKgQDTLnQFLbcwUQNZ2SrS89ZQryiBPQzc5LvZEzuJN3cgGtK]
+22:09:24.695   tx  g1: funder locks 99: slot 532048285 [4i6RWzFMre8oRjkAi24oPmnnKeCnrKNYUHRmNBptcVDdEzf6KGBU7CFWF2UQCQHbeu97Mu962M3XVjQ6CsYuK9eK]
+  OK   3c live supply 1200; govVetoFloor(1200, 501) = 600
+22:09:25.940   tx  g1: CreateProposal Vf veto O3 (501 = origYes <= sup/2) + AllocVoteRecord x2: slot 532048290 [3QmZ4g62Bs2FqpNvKFPcbaNmcNGvtitReDMiwGA4uXsz3W7Ya1FHF3wPEeuckn7uVdjRgKbdRKU7ZWY3ow86mWua]
+22:09:25.969   tx  g1: CreateProposal Vg veto O3 (600 = sup/2) + AllocVoteRecord x3: slot 532048290 [2biLPwrmeTxicUA1z9QdLt3oj492QAvChNMRJon9tA4LSnQxdBa992QcafRreXJXckMpReck3GHBHbZdKgDP9o46]
+22:09:26.015   tx  g1: CreateProposal Vh veto O3 (601) + AllocVoteRecord x4: slot 532048291 [3opHaS5GoY8ow6x9TsDhhbCrAKj2RjqcuxhwMnpuQWkQ2mwEkNZiJYNRgXeQCGSSKzZ6RUE8YoxHNk4pdyg4Ctt9]
+22:09:26.635   tx  g1: CastVote v500+funder+v1a+v1b on Vh veto O3 (601): slot 532048295 [3UKdSbAfTEYGCvvRG9pH3aaDYeFmzEKZqEi6xPneCNQQWZBRn75rwGWuQ6G9UbvnX5KkWRYXD3F68AfQMAAkp8vX]
+22:09:26.654   Vh veto O3 (601) 2tWr9gjLNTfcRPadActV2AerEQg6fBstwRJdQ5LSB7bs: id 10, actionKind 3, yes 601 of snapshot 1200, passed 0, votingEndSlot 532048311 (final window to 532048331)
+22:09:27.066   tx  g1: CastVote v500+v1a on Vf veto O3 (501 = origYes <= sup/2): slot 532048295 [U8PxZKfdQ7r1TSCQKxDVWGAhzAQtaPX9tdqHGAADrX1hvk1FjwX26zccBAkZ8QydKGimKFNhLAk2cDRMmqctuaG]
+22:09:27.075   Vf veto O3 (501 = origYes <= sup/2) F4kQpcRSNFKCdjmaE426JU1EtVQ9rpArxWbaXTr8nfHD: id 8, actionKind 3, yes 501 of snapshot 1200, passed 0, votingEndSlot 532048310 (final window to 532048330)
+22:09:27.086   tx  g1: CastVote v500+funder+v1a on Vg veto O3 (600 = sup/2): slot 532048295 [5VaHbbC4wi9oeSJLCswWRyn9gJiW6FuN6YmApLyqD1xDefXGWPJCPdES1kZy1VXCgPrvFw5xdULjkPC9uc45s2d7]
+22:09:27.104   Vg veto O3 (600 = sup/2) EXQnosVprHZPTsbojQuGMTf8YKhjhnA2Bbk7piRaoR9f: id 9, actionKind 3, yes 600 of snapshot 1200, passed 0, votingEndSlot 532048310 (final window to 532048330)
+  OK   REFUSED 3c VetoProposal Vg (yes 600 == 1200/2): 706 — client text: "governance refused: gov.noMajority (706) — not enough yes votes yet: a proposal needs > 50% of max(snapshot, live supply); a VETO needs > max(50%, min(the original's yes votes, supply - 1)) — see govVetoStatus" (expected 706) slot 532048300 [3KtspTVpxaG4NrKy8tTPgtgzXZ1ExYu79rZsYW9M2tydv77Cwo17dfCmY5Tre6MhiRwWTykLY5c1wLBdPPfsf37N]
+  OK   REFUSED 3c VetoProposal Vf (yes 501 == origYes, <= 1200/2): 706 — client text: "governance refused: gov.noMajority (706) — not enough yes votes yet: a proposal needs > 50% of max(snapshot, live supply); a VETO needs > max(50%, min(the original's yes votes, supply - 1)) — see govVetoStatus" (expected 706) slot 532048300 [jRahqZpmAMKojV26fR5QGL9UQipaiiJ16BFSev8Y3WqXSiu4ystLYzqpYfWBzmqzL2oeLh9uhnAEmWi74qWYXsR]
+22:09:29.356   tx  3c VetoProposal Vh (yes 601 > 600): slot 532048305 [2SBUFi1qCnYAhfau4KzkSoF22MwaYL4dCKyGxWdggSGSvDkJAfSgMGSAbz2iKrhujZh6syw4557rmrWqVNTaJcuc]
+  OK   3c O3 vetoed by 601 of 1200 although O3 had 501 [2SBUFi1qCnYAhfau4KzkSoF22MwaYL4dCKyGxWdggSGSvDkJAfSgMGSAbz2iKrhujZh6syw4557rmrWqVNTaJcuc]
+22:09:29.378 
+--- 6 governance-side refusals
+22:09:30.601   tx  g1: CreateProposal O4 (never passes: yes 1) + AllocVoteRecord x1: slot 532048310 [uCnbybhFVhfYqGvzKH4W1db3ijtw9GH5vExTvjSKbakb4sMeTBkQ4Liz38xYwyAouuSZuh4TrqtJWcJc5EUHe5Q]
+22:09:31.725   tx  g1: CastVote v1a on O4 (never passes: yes 1): slot 532048315 [5nmWBpAnrqkpPUEDdHyUmTYruP162TQ6fS9Zbu35kSCVvZupewyXTNV4Rus8tBLuZsnYm8F8HBm39ahWPMWoLupV]
+22:09:31.747   O4 (never passes: yes 1) G7bVDRbzJbFbVnvuf77YRVzVYmFpZepsC8Swqsq3Rtsn: id 11, actionKind 2, yes 1 of snapshot 1200, passed 0, votingEndSlot 532048330 (final window to 532048350)
+22:09:32.912   tx  g1: CreateProposal O5 (passed) + AllocVoteRecord x2: slot 532048320 [4kx1vD1baW6KCtaATbfS7BTRTKtMSxoZcdt5GnRZ28VGSKMDBVdaoX9MYqFuKiLB1x9KNhDLsR21dso8y6gAmxUd]
+22:09:33.017   ERR g1: CastVote v500+v1a + FinalizeProposal on O5 (passed): Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 3: custom program error: 0x2c2. 
+Logs: 
+[
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN invoke [1]",
+  "Program CanbFWMBBXQyrupbrTHfUuvR
+22:09:33.021 FATAL Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 3: custom program error: 0x2c2. 
+Logs: 
+[
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN invoke [1]",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN consumed 2176 of 399850 compute units",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN success",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN invoke [1]",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN consumed 3676 of 397674 compute units",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN success",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN invoke [1]",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN consumed 462 of 393998 compute units",
+  "Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN failed: custom program error: 0x2c2"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN invoke [1] | Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN consumed 3676 of 397674 compute units | Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN success | Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN invoke [1] | Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN consumed 462 of 393998 compute units | Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN failed: custom program error: 0x2c2
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a3da5b037dac0dda9/scripts/_lean-lib.ts:127:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async land (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a3da5b037dac0dda9/scripts/_gov-veto-devnet.ts:65:21)
+    at async propose (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a3da5b037dac0dda9/scripts/_gov-veto-devnet.ts:154:17)
+    at async bedGov (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a3da5b037dac0dda9/scripts/_gov-veto-devnet.ts:216:14)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a3da5b037dac0dda9/scripts/_gov-veto-devnet.ts:418:29)
+exit=2

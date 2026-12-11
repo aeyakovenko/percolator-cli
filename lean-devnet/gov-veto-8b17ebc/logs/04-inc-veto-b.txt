@@ -1,0 +1,123 @@
+22:10:51.077 === BED 2 (distributor) tag b: governance CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN, incentives CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc; epoch 300 slots, delay 1; targets on the round-11 devnet mirror: BTC insurance pool 5LKJxLFCGzKa7QZA9vfC85UQSi2f7n88zGTkamuD8REe, BTC buffer pool EfH6oS9dnFuipNaFi3Zv1HW2dX7AiFRR4RwEXuWcaQDd, vault 85FEpUZMvWmET7AcBi8SHMZF3WMdYCNhjpg18fcXBwXK, ETH insurance pool G5fFCsZnC9RUHFG21jrGX3j3vgV6zGtH7uwq31xXihmK
+22:10:51.230   wallet v500 CZ3zxNtZTuG3DQGAKvFhLfJfDXCS98Y8W7gSYCXPxoQx
+22:10:51.230   wallet v1a 88oLX7V6LabzzpPaEgdjo6pq3nVXWe7VsBBbbsF1XARN
+22:10:51.231   wallet v1b Ds4aSJ71yyUoPdNuWciQT9k69sr2ix2dC8Kq28twUPaW
+22:10:51.231   wallet v498 yHrpY62rmGb3zuPBXwenLvk7aoicP4iYje23PLpJgB4
+22:10:51.232   wallet stranger E3iHNmt1couPzdAZTE2La8Mn5cG8vLoATqcGUuTK5SM6
+22:10:52.422   tx  ivy: test USDC: slot 532048649 [5XvbtxHx7LzFjRas3porTMDBFhhA25kvJjn3S36xVj1hhmotMP57UHBEdZSquVXZCKXnb2TBT6JkjKeA4SQjejt3]
+22:10:53.581   tx  ivy: insurance-pool Deposit $1 (receipt J6aPxx4J…): slot 532048654 [3Bw8VJyo38Mcd3WdSWSNgdWMTBd4maVxDUciR82EkLSa9GGjTjU1L612hFZN4i7W8roczYmwHVRhvDp2mnAXpqPm]
+22:10:55.241   tx  ivy: insurance-pool Deposit $1 (receipt 86hTvFCe…): slot 532048659 [4Ci1Ai78NQdLF8J7ntsrBjRnqaDf9qD6JgbnCxPQJtKPKTab8Xjjfn36vp4vAhp5tYFa3RFF2nLcGTWDrwxQfURB]
+22:10:57.499   tx  g2: vote coin (0 decimals) + stakes v500 500, v1a 1, v1b 1, v498 498: slot 532048672 [5yFBgHSu3j6hESRGYaaJzN5oDykUkB4yjD6J65i5uxsFQMxtzXBm67GbrhktB9bxbi3UDzof677pwi6kCGJAsoKy]
+22:10:58.739   tx  g2: InitGovRealm (votingPeriodSlots 20): slot 532048676 [Sum7QUKxfKctphKXqQYD6KimS6NazzcU2bDGCoFRN58Ndei7TntdaUgueUm82AmjfoBGiNdeJUdrxCwzQkmWJAy]
+22:10:59.918   tx  g2: LockVoteCoins v500 500: slot 532048681 [3NPdd16ZAFTQn334vcKFwa2mW9x4L2hhr3ZHSk28EPLkRs5HBj2RnmbmDxwpJzCtf1o7bEkcYLub9q447ZgYr6sA]
+22:10:59.965   tx  g2: LockVoteCoins v1a 1: slot 532048681 [5xSsAMKqyqf5ec5UBrJ9Z1NCfUhS7FS97w8msYcRA5yhtYW336yZNQxjcZKyr3RvDAhJbNyq1yupAbfntKL6f14w]
+22:10:59.985   tx  g2: LockVoteCoins v1b 1: slot 532048681 [2kt8x3jC5F336HAQDEexDKQ9o7e2QYRPjbCxWHnVAik7EQ2MJeFSg69G4KsJRmoZ6dFEkjcxJvEht6inMeBoEenu]
+22:11:00.027   tx  g2: LockVoteCoins v498 498: slot 532048681 [2mrtcPpERhKqPhRsYEPL2sedHpX7mxVKyHiebXijvGjpuvGuGZQAgvJrRZpirKnt8TLpLnbCd626WfbUVtK6S1kB]
+22:11:01.505   tx  g2: AllocRecord x2 (genesis target records, 144 B): slot 532048688 [5CPxcAfRwDbvwTo4VXANpCLk9Mr4kD7k6jxYk6WnkkV2g3u31ceJ8gjSuxZC1xNZ69THPhqo6zw5kcg4hy13FNyQ]
+22:11:02.627   tx  g2: SetAuthority(mint -> PDA [incm, cfg]) + InitIncentives (200 B cfg, genesis: BTC insurance 5000, BTC buffer 2000; 10 coins/epoch flat; maxTargets 4): slot 532048692 [5SZFUF6gtsCoC9GscWTxS1gwzuM6uWKe3UJE5N2B9Z46ahwJrHy4E8pe1MHiqHZhaDSrVCtSoBBcYZk2nskLZ8Jg]
+  OK   InitIncentives: cfg 7Ri4iZFtBMXxRAwxSC4eFmc82W5E75VPPaSdkzFC8nAb is 200 B (pendingMintPropId @192 = 0), targets are 144 B (pendingPropId @136 = 0), targetCount 2, genesis slot 532048692
+22:12:16.307 
+--- epoch a = 1 (slots 532048992..532049291): six originals (each 501 / 1000), apply four, veto three + one before apply
+22:12:17.496   tx  g2: CreateProposal Pw SetTargetWeight BTC-insurance 9000 + AllocVoteRecord x2: slot 532049000 [YvQbWDQfGo3qBFjLPKae52mySJ51bv9HE75aguo6cDG4BLSPVNTYutY2GnZk3LkLPxw7uedkNtSjm5L7XzjVdpj]
+22:12:17.561   tx  g2: CreateProposal Pm SetMintRateBps 5000 + AllocVoteRecord x2: slot 532049000 [4zYLiC2cNJv4i1KJx5b4F8KdX7Wq8fs9WmfNmheqJ2P8QRSqG69LdtTXvxvfLKbG5v38cNLyn1fdwKtwhHVsX8SQ]
+22:12:17.564   tx  g2: CreateProposal Pb AddTarget ETH insurance pool 1000 (never vetoed in time) + AllocVoteRecord x2: slot 532049000 [28scTwuPSVAfuz35qTrPRfATqMGYk2LgrJTVMsQE1WAe9NsBi28i2ywZA1ekjbmnSdCFJEv33DFqvGGLLYW9CiMj]
+22:12:17.630   tx  g2: CreateProposal Pp SetMintRateBps 7000 (vetoed BEFORE apply) + AllocVoteRecord x2: slot 532049000 [QtAN37TzTtoxs3bRZAQQuW74BAUg6urLBXX8bYUhhmSpzNbJDLwiU4yuAFAnNzdNzkbfZ2GRBrNbrjHn8HsQmJ8]
+22:12:17.680   tx  g2: CreateProposal Pa AddTarget vault 3000 + AllocVoteRecord x2: slot 532049000 [rdvw91KZf4U3XSSGB59T4xgt565zVbWrd3GoKrP6xxBXX4yc13ahi34gQbdabzYzq95UUhzVt2XoJ7gDnTzzkv1]
+22:12:18.633   tx  g2: CastVote v500+v1a + FinalizeProposal on Pw SetTargetWeight BTC-insurance 9000: slot 532049004 [5Swxkr5jYuc9K3VEFzrr54KmHhfgaJCRBQkLP9QGgr32sh6rARChxnAYYtrU57gHkULTWTVhRC3MHkgVwwkNwzka]
+22:12:18.655   Pw SetTargetWeight BTC-insurance 9000 9tMB5fs3LWk3qVkkV6nMhi5LhViVpm6XAQ2Uq7YJ8UmB: id 0, actionKind 1, yes 501 of snapshot 1000, passed 1, votingEndSlot 532049020 (final window to 532049040)
+22:12:18.691   tx  g2: CastVote v500+v1a + FinalizeProposal on Pm SetMintRateBps 5000: slot 532049004 [4Lar4wCezYSbuoN1Q1BQCNLjy6tTSoRZELZ5zoWeSKUJwYA9DhF6whfTDzBoszhu2PgnBrUptb7oMfyQqmmzNSrR]
+22:12:18.700   tx  g2: CastVote v500+v1a + FinalizeProposal on Pb AddTarget ETH insurance pool 1000 (never vetoed in time): slot 532049004 [2E9WDP4kPxrVUaV1JMwbCvRY5LvZ5T8cG4pS9qBk3DTZuVy9ACv46LUBuK5BSkAVAj1GobBX82QNoPwd3JvLmy8W]
+22:12:18.708   Pb AddTarget ETH insurance pool 1000 (never vetoed in time) 8qx1YEUTGDoWv7XC1LTUsm7cpxSvoYUiYCX8thbHiVXj: id 2, actionKind 0, yes 501 of snapshot 1000, passed 1, votingEndSlot 532049020 (final window to 532049040)
+22:12:18.712   Pm SetMintRateBps 5000 GmtSGkmAEbxWvBaLuEkn2b3b1PhVWGM9CHLsn9jV3Utr: id 1, actionKind 2, yes 501 of snapshot 1000, passed 1, votingEndSlot 532049020 (final window to 532049040)
+22:12:18.761   tx  g2: CastVote v500+v1a + FinalizeProposal on Pp SetMintRateBps 7000 (vetoed BEFORE apply): slot 532049005 [5fbPkuU2rZ2W5At88dZNakdEHvoJ5Ec2X4r2Npwq4trP34YEfJYrUJAn6C1tu42HUk4fz9QzA8TpAxEJA8gPJbaZ]
+22:12:18.784   Pp SetMintRateBps 7000 (vetoed BEFORE apply) C9ZRiAPbYe37fhztta42738T4Ub7DE8upJuWn4e38dqn: id 3, actionKind 2, yes 501 of snapshot 1000, passed 1, votingEndSlot 532049020 (final window to 532049040)
+22:12:18.810   tx  g2: CastVote v500+v1a + FinalizeProposal on Pa AddTarget vault 3000: slot 532049005 [64w75FbBftMMHC4kptxX51X698WWPnUjS357rbH2JqGAN3PbUCUsAd9rTtowUJdjuqGae8BpkFJXGtnkzTRF77Fp]
+22:12:18.818   Pa AddTarget vault 3000 QC5FUgW856Dq3bW1575FgEfqfjMEgdP9g7qwDvkS3t3: id 4, actionKind 0, yes 501 of snapshot 1000, passed 1, votingEndSlot 532049020 (final window to 532049040)
+22:12:19.884   tx  ApplyGovProposal Pw: slot 532049010 [2iia18jCvNtnQmW7cetK1EWUtsnZjHBtVwfMER46K67w8HSmTdNKS2zN34KoqrFcwmsr4w8XSLFxEe9NjH3Jbu1P]
+22:12:19.891   tx  ApplyGovProposal Pb (+ AllocRecord target ETH insurance): slot 532049010 [qzUC3n1v8jLhkJ5kZ9Le7MXruMJnqmKVtN1o5KxQvq62o44SnhJkDEnbRCFXepH6noUQp1MuEco8RZqvGyydy4Q]
+22:12:19.932   tx  ApplyGovProposal Pa (+ AllocRecord target vault): slot 532049010 [4EuBs3qsJBYpcdL3s4WZGKxB351BYW3AVYSCEFwNWwgKFnK1X8gBKww4LKEKmg7hZ7bYNGHxtqqv2JcPcxmD82QF]
+22:12:19.948   tx  ApplyGovProposal Pm (mint rate; target slot = System program): slot 532049010 [48iweMFPDLfnj2urm7ycLvkihbxvCxd8Avayxc9oNixQzdkXLPwajeJzHLadiET8EdymYQcnanzmGRDV2McY4w3q]
+  OK   the four applies landed in epoch 1 (slots 532049010, 532049010, 532049010, 532049010): each activates in epoch 2
+  OK   cfg after Apply Pm: pendingMintBps 5000, activate 2, pendingMintPropId 1 == Pm.proposalId 1
+  OK   BTC-insurance target after Apply Pw: active 5000, pending 9000 @ epoch 2, pendingPropId 0 == Pw.proposalId
+  OK   AddTarget vault: index 2, pendingPropId 4; AddTarget ETH insurance: index 3; targetCount 4
+  OK   client incVetoableChanges lists 4 vetoable changes:
+      mint rate 10000 -> 5000 bps (proposal #1) activates in epoch 2 at slot 532049292: veto before then
+      target 5LKJxLFCGzKa7QZA9vfC85UQSi2f7n88zGTkamuD8REe weight 5000 -> 9000 (proposal #0) activates in epoch 2 at slot 532049292: veto before then
+      new target 85FEpUZMvWmET7AcBi8SHMZF3WMdYCNhjpg18fcXBwXK weight 0 -> 3000 (proposal #4) activates in epoch 2 at slot 532049292: veto before then
+      new target G5fFCsZnC9RUHFG21jrGX3j3vgV6zGtH7uwq31xXihmK weight 0 -> 1000 (proposal #2) activates in epoch 2 at slot 532049292: veto before then
+  OK   REFUSED 6 VetoPendingActivation of Pm BEFORE any veto (Pm.passed 1): 813 — client text: "incentives refused: inc.notPassed (813) — the proposal did not pass (VetoPendingActivation: the proposal is not VETOED yet — land VetoProposal in governance first; ApplyGovProposal: a vetoed proposal can no longer be applied)" (expected 813) slot 532049016 [4Ckf9k4u9qUi54i8Wk835vYbRGxppq4yS3AvZ5GBW6M6RuWnyamGu8kZ5XKxDuoHMk2biWrCc5V8kVoJSBmp1t7P]
+22:12:22.513   tx  g2: CreateProposal Vp veto Pp (502) + AllocVoteRecord x3: slot 532049021 [49YjtBHYipVvT5zyLabGVWJ551WgLFmzBrbUVqYoe57ThiaT2GdHXEao8Fa1yhSSwrEzf6qUXCPdXqeCGEqmJw6k]
+22:12:23.634   tx  g2: CastVote v500+v1a+v1b on Vp veto Pp (502): slot 532049026 [5NZXzSNyz95BiK2nGF1cxrfA87xJeawhdq447yVbnQb6Y1Hf65g8YBHFoq7zURZbXPDH8751bKiF2M4YufTzgkM9]
+22:12:23.656   Vp veto Pp (502) 3uAirvp3nNXFqiYivceCsFq8BtbDbLiQS7BFekSS7VeM: id 5, actionKind 3, yes 502 of snapshot 1000, passed 0, votingEndSlot 532049041 (final window to 532049061)
+22:12:24.721   tx  VetoProposal Vp (Pp not applied yet): slot 532049031 [3LXorua5mQWCs3xZ3yVnrGSfRB9UbCTuiGEpVFwQbxSpnSGdCmUerQ7qNbpG4woLh9P3dtFuyt7b7GsgE2Uq2777]
+  OK   REFUSED 6 ApplyGovProposal of the vetoed Pp (passed 2): 813 — client text: "incentives refused: inc.notPassed (813) — the proposal did not pass (VetoPendingActivation: the proposal is not VETOED yet — land VetoProposal in governance first; ApplyGovProposal: a vetoed proposal can no longer be applied)" (expected 813) slot 532049036 [3DfBuvkptorzWYyWJQybYw77tprJ35vDvdNNitvUDd3zSYdXc1wSfR3fxHwLBAndMndd2XExhCZ4ppBeaDFiPZdg]
+  OK   REFUSED 6 VetoPendingActivation of Pp (vetoed but never applied: the pending mint rate is Pm's): 800 — client text: "incentives refused: inc.badParams (800) — bad parameters, or an account passed twice / in the wrong place (VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)" (expected 800) slot 532049040 [56hRByvNFAmNTH7UCP72aV6PVNBXAqA74d4HWDtvddT7wp2qaFEdzyekV3oJY8ra9b6RXRZwCb3kW97GmaQnJoif]
+22:12:28.189   tx  g2: CreateProposal Va veto Pa (502) + AllocVoteRecord x3: slot 532049045 [Kz3hu1vvAhzBvxDkZ1xPtpcWWy9T4ba2EhmxnowYbqCy2SWi46g8acCcWJ81uoyDVXpEbW49BGqd3xj8hUNMNZ9]
+22:12:28.271   tx  g2: CreateProposal Vm veto Pm (502) + AllocVoteRecord x3: slot 532049045 [4SficaoRXSvg1JjNJ38B8koKvngGuj59H3iCLtuhjpyhjvZE7cVkHjsPZusP1HL8hosGoPWDAa15VT1S1sxrwe7R]
+22:12:28.304   tx  g2: CreateProposal Vw veto Pw (502) + AllocVoteRecord x3: slot 532049045 [5Zz2UDvcGmAvg11diedQ3PJmWLjnZ8qiEPwUM99QHhgHATtj3cPxx1nS28inHRw5rfPjJhozwsVUdL7PtZ8UwkgZ]
+22:12:29.256   tx  g2: CastVote v500+v1a+v1b on Va veto Pa (502): slot 532049049 [acphCrxhXs7EkZ3EmEzB2vwehqoJcwrZ5YnUM4PPETxCB2WTVfC3VeuJ9qcfBuJWqoYQkbbzB9WwxVup1TztWCj]
+22:12:29.279   Va veto Pa (502) 69u5drr2Dz26wEe13VMKiKAas3uTC4Fczax9Rctza7RS: id 6, actionKind 3, yes 502 of snapshot 1000, passed 0, votingEndSlot 532049065 (final window to 532049085)
+22:12:29.409   tx  g2: CastVote v500+v1a+v1b on Vm veto Pm (502): slot 532049050 [vXA8X8DxdDv1n13tmQo68MKKwqrLnpBKcgukhxevN3CHnrwMDTZneuFczMnZEGdiwhB2G4bWhmg4wr2To2dTQiL]
+22:12:29.417   Vm veto Pm (502) 8KoBV3yGSgbic9G9TezVErX8cT1JVyZgPgHFKb5xfGVe: id 7, actionKind 3, yes 502 of snapshot 1000, passed 0, votingEndSlot 532049065 (final window to 532049085)
+22:12:29.423   tx  g2: CastVote v500+v1a+v1b on Vw veto Pw (502): slot 532049050 [kaDo8dQVUhznUCrLVVZySnGfwPE51FqMvToK6AzgKsU9ThXJenA2B5ZjrscjHeo9sPjKRK2SzzFjJe1VprL8pyL]
+22:12:29.445   Vw veto Pw (502) 589zNj8gpJFxqWqws83Y7Q5dJXjBtNDimLBKpXB6fwaW: id 8, actionKind 3, yes 502 of snapshot 1000, passed 0, votingEndSlot 532049065 (final window to 532049085)
+22:12:30.559   tx  2 VetoProposal Vm + VetoPendingActivation Pm (one tx, a stranger signs): slot 532049055 [3zdpMbGszTzqWsH3jyNx6KbzyW1WkJczg2irXJL29h5SoCJN1cH2p8naCt95q1Jwrk2ASQyFgSzueUNzmQeM3Qni]
+22:12:31.715   tx  2 VetoProposal Vw: slot 532049060 [hBHvgQ9xnkhduZWU3c8eusV1hegsZGZv778zaGjQQuT6SdK8R5qroLUc7GY5DcS1cwjCUUKKUCjSsgRRE5eYszk]
+  OK   REFUSED 6 VetoPendingActivation Pw with the WRONG target (BTC buffer record): 802 — client text: "incentives refused: inc.cfgMismatch (802) — this record belongs to another distributor, receipt or target" (expected 802) slot 532049065 [4SvH6mPQYetK9P4Sh2N3aqq6emgVituZFroBfe5AfqnqFN5e3A2tu8GYLPT54Qq61UibEaG2YboPa79sQZUTstcb]
+22:12:33.915   tx  2 VetoPendingActivation Pw: slot 532049069 [ncUvvoBxb3tSwx7qZVvsWRMYH3V8EJrS8aAjm86SXW22twK2PW28iWvHu2dp8iA8JkFuoeNQUGio6jAQpf5hiN7]
+22:12:35.052   tx  2 VetoProposal Va + VetoPendingActivation Pa (AddTarget): slot 532049074 [5HQEsAMgxWX3S7FfgzvUpyPgxtSbZSXb3J5iqhvkxdWqsmGk24dwwwHDDsei9gU5Hbh91uASHKhAQAAXHbj8vFeq]
+  OK   the vetoes landed in epoch 1 (slots 532049055, 532049060/532049069, 532049074), before the activation epoch 2 starts at slot 532049292
+  OK   2 mint-rate veto: cfg pending 0 / activate 0 / propId 0, active 10000
+  OK   2 weight veto: BTC-insurance target pending 0 / activate 0 / propId 0, active 5000
+  OK   2 AddTarget veto: vault target record magic 0 (still allocated, 144 B, rent stays in it), targetCount 4 -> 3
+  OK   Pm / Pw / Pa are marked vetoed (passed 2)
+  OK   REFUSED 6 replay: VetoPendingActivation Pa again (target magic 0): 701 — client text: "incentives refused: inc.badMagic (701) — not an initialized governance record (closed, or another kind)" (expected 701) slot 532049079 [3fUpxT67CWjjNtSZTgFGD2bmeNetU8qHTyRHKwFzZnGQpdUu1fX9AytCLxby2Hj4koJQUkqa14zByCMNpXR6wTxq]
+  OK   REFUSED 6 replay: VetoPendingActivation Pm again (nothing pending): 800 — client text: "incentives refused: inc.badParams (800) — bad parameters, or an account passed twice / in the wrong place (VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)" (expected 800) slot 532049080 [5Q2JYqWVVwRAiVch76z2SoVew4RjW54YPvj95S7pGAMXQ1eXJB6LC2aHcAf3vUyfQdwmHWseMuUNAkRQ6CgkC3fQ]
+  OK   REFUSED 6 ApplyGovProposal of a VETO proposal (Vm, actionKind 3): 800 — client text: "incentives refused: inc.badParams (800) — bad parameters, or an account passed twice / in the wrong place (VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)" (expected 800) slot 532049080 [49XBUWVQKBv9qLLiAfZxcjqRdkPb7kbXmpNbVfYJ7zQXc7bKVrAh7N85wVkvzzC33FdCWUQxX6sohJ1KHXBE66E8]
+22:13:29.258 
+--- epoch a+1 = 2: the vetoed changes do not activate; re-propose all three; Pb is vetoed TOO LATE
+22:13:30.399   tx  InitEpochPool 2: slot 532049304 [4FwsMneCUxgpHbXkUASjU57xi4Hig16AtL63KW7p7xzvc1oiV4Dw1GgD6Fz2fm7yr8VQn3SHxcRqMQuEHnXYkGrm]
+  OK   2 epoch 2 cap 10000000 == 10 coins x 10000 bps (the vetoed 5000 bps would give 5,000,000) [4FwsMneCUxgpHbXkUASjU57xi4Hig16AtL63KW7p7xzvc1oiV4Dw1GgD6Fz2fm7yr8VQn3SHxcRqMQuEHnXYkGrm]
+  OK   2 epoch 2 weights: BTC insurance 5000 (vetoed 9000), vault target: none (vetoed AddTarget), ETH insurance (Pb, not vetoed) 1000; targetCount 3
+22:13:31.595   tx  2 SubmitReceipt ivy/A for epoch 2 (BTC insurance weight must be 5000): slot 532049309 [2V8X2aeoKur1MLef1eqk6bGxTbvFK1MDKkKn9sYi3vA5kCpN8LVbKmKcQJbQkoNCd6BfrWEKXKyYpPkj7QFgpqY1]
+  OK   2 SubmitReceipt ivy/A for epoch 2 (BTC insurance weight must be 5000): score 28333 == shares 1000000 x 17 slots / 300 x 5000 / 10000 (at the other weight it would be 50999) [2V8X2aeoKur1MLef1eqk6bGxTbvFK1MDKkKn9sYi3vA5kCpN8LVbKmKcQJbQkoNCd6BfrWEKXKyYpPkj7QFgpqY1]
+22:13:32.843   tx  g2: CreateProposal Vb veto Pb (502) — after Pb activated + AllocVoteRecord x3: slot 532049314 [31xgoFezSBJ88cPCtU9T2ZkJgdK2zLadDqnmjU693d9TaWqEh1es9cYea2aAc2m4WJ1WNUt243PnAzTPWkSjeX3R]
+22:13:34.479   tx  g2: CastVote v500+v1a+v1b on Vb veto Pb (502) — after Pb activated: slot 532049320 [3KWaL4JEpZYM24qFLHSgtdGrff9gtFVdZM8gmtAC8QHkX4TYi75wSQM8eZwYhuj4FNp64SKWbYpc1TzmPE2g6UPe]
+22:13:34.500   Vb veto Pb (502) — after Pb activated FX8qRb42Y792o1KVE5fyjz633RZmHJxKZECGb6WXpvDs: id 9, actionKind 3, yes 502 of snapshot 1000, passed 0, votingEndSlot 532049334 (final window to 532049354)
+22:13:35.624   tx  6 VetoProposal Vb (governance side: lands although Pb is already in force): slot 532049326 [1Mvu3cNqzApsr8DdG8bFFxaCfP6EVUGwBGbYbgQdyR8FZKBhCGJ8VCCLpc5LXApeQ13F8F7r795k5NcbJwNx3u9]
+  OK   REFUSED 6 VetoPendingActivation Pb after its activation epoch: 800 — client text: "incentives refused: inc.badParams (800) — bad parameters, or an account passed twice / in the wrong place (VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)" (expected 800) slot 532049331 [3wf11Zdc7DCi2ifRzurBwN8gBQjPVvULFBDHXBUcFd7F9HaE1DGF8XXgYMoxPsjzPW7Cn6gBqP98yPHrC9c7ohR1]
+  OK   6 GOTCHA: Pb is now marked vetoed (passed 2) in governance, but its target stays in force (weight 1000): the veto is recorded and changes nothing
+22:13:38.001   tx  g2: CreateProposal Pm2 SetMintRateBps 5000 (again) + AllocVoteRecord x2: slot 532049336 [2NQAkKKAiQP3pmJQTVFfiJYG8nXF2jWn6zqnXdMPAnzbyxGDiUrek4c1zb1N1NV7XsmQHfBKK5pzugcmQmXWQ9As]
+22:13:38.097   tx  g2: CreateProposal Pa2 AddTarget vault 3000 (again) + AllocVoteRecord x2: slot 532049336 [xHgrHHweHW7fetGQo9GiKEBm6FpM3smUZCuQC297X4GHn39yzGTzSVzm2MdVUtxZeMPS8Q8jh8ik977oSLcRmyW]
+22:13:38.109   tx  g2: CreateProposal Pw2 SetTargetWeight BTC-insurance 9000 (again) + AllocVoteRecord x2: slot 532049336 [4PHVFBTUYdy6m41ZFGuTW62L8Qjo2ohgJ6K78doUHhEMBG393n7optTHxr2qU9enxaVYK7bH73hyPKYE9ztfPFPZ]
+22:13:39.067   tx  g2: CastVote v500+v1a + FinalizeProposal on Pm2 SetMintRateBps 5000 (again): slot 532049340 [4aCG6hX5h1DxpjLaeBVxoxUqNDUWv7ehosJa56QfT7uuMAuXQi7zMyguRBcn1eTbrbxFhJEiX9qw1oBo2jYFE2xn]
+22:13:39.074   Pm2 SetMintRateBps 5000 (again) 8B4qFRbeV8nReM3zVEhgaLQtHpfcHjZVn8RDZe7v1uJ: id 10, actionKind 2, yes 501 of snapshot 1000, passed 1, votingEndSlot 532049356 (final window to 532049376)
+22:13:39.223   tx  g2: CastVote v500+v1a + FinalizeProposal on Pa2 AddTarget vault 3000 (again): slot 532049341 [4nQdWX2t7eg1yP97nAyCTQBg1fzLFdWSiakv6sGKkXnUNYepWKdstqooi3fpH8Q8UMoBZeYPiQCo2S7gZyPdq6kK]
+22:13:39.230   Pa2 AddTarget vault 3000 (again) 5tGi9oQYj9GeytJdp4ECo8hRJLaY3Tuiqi3CtVfBUP7m: id 11, actionKind 0, yes 501 of snapshot 1000, passed 1, votingEndSlot 532049356 (final window to 532049376)
+22:13:39.234   tx  g2: CastVote v500+v1a + FinalizeProposal on Pw2 SetTargetWeight BTC-insurance 9000 (again): slot 532049341 [joLa2ugrbJ4jR1cycuejsUumfDGuSWRTQtMY4YATJE8KQ7Z6dgCBuSw5QdaYn2Yrk1SB4fYjJgvfSTHL8yJNBv7]
+22:13:39.252   Pw2 SetTargetWeight BTC-insurance 9000 (again) BHynQshxvtdzuNT6JG2gHfWWyyRLsuxP63dHY94xNokm: id 12, actionKind 1, yes 501 of snapshot 1000, passed 1, votingEndSlot 532049356 (final window to 532049376)
+22:13:40.340   tx  5 ApplyGovProposal Pa2 (the vault record still exists with magic 0: NO AllocRecord): slot 532049346 [ZmmFvDZnwR8V87M8W1t3pzRpLjYqEA67FEoh9CZNnJrSHioFZmEx2EEzLhB72BLMhZip27NEm9g12m2aEpYdwWg]
+22:13:40.369   tx  5 ApplyGovProposal Pw2: slot 532049346 [56bdTFEFfriv16ywv8uCvYXXWj1PLgM5zARbHprabtzkGcamuBjq7TuJHjfKzMegvc5yNgsrxoQAsXmqJa6jB62G]
+22:13:40.375   tx  5 ApplyGovProposal Pm2: slot 532049346 [27KJJKgb3btUuSc59qjxq3Q4GjKNgJsnWuc6fd1TJtejniwWMk2zkjG6DsLYnF4GFVm33U9VeEQzx9VW2igvdpBY]
+  OK   5 re-applied in epoch 2: pending mint 5000 @ 3, vault target back (pending 3000, index 3), targetCount 4
+  NOTE targetIndex collision: the re-added vault target got index 3, the same as the ETH insurance target (VetoPendingActivation decrements targetCount without renumbering). targetIndex is written but never read by 8b17ebc, so nothing breaks today.
+22:14:40.781 
+--- epoch a+2 = 3: the re-proposed changes activate normally
+22:14:41.899   tx  InitEpochPool 3: slot 532049604 [2Hz4s8RgEKY9UKrKEP3hdf8XhG91MLYMzixLRCMp5CMbm3wq1BNxoxK6osbQDGC4rmi15Fihyr3ZX6mw6N7EfzpU]
+  OK   5 epoch 3 cap 5000000 == 10 coins x 5000 bps: the re-proposed mint rate is in force [2Hz4s8RgEKY9UKrKEP3hdf8XhG91MLYMzixLRCMp5CMbm3wq1BNxoxK6osbQDGC4rmi15Fihyr3ZX6mw6N7EfzpU]
+  OK   5 epoch 3 weights: BTC insurance 9000, vault 3000
+22:14:43.112   tx  5 SubmitReceipt ivy/B for epoch 3 (BTC insurance weight must now be 9000): slot 532049608 [626YWPGqMrExPKcykvaiouv3BBxFQAHVkZtURjo8HVDAeDMA6iaUZVHuMW2CSpHWDAmMftTAAZs2xoXbATwdtZW3]
+  OK   5 SubmitReceipt ivy/B for epoch 3 (BTC insurance weight must now be 9000): score 47999 == shares 1000000 x 16 slots / 300 x 9000 / 10000 (at the other weight it would be 26666) [626YWPGqMrExPKcykvaiouv3BBxFQAHVkZtURjo8HVDAeDMA6iaUZVHuMW2CSpHWDAmMftTAAZs2xoXbATwdtZW3]
+22:15:17.437   tx  7 ClaimEpoch 2 for ivy/A into her own ATA: slot 532049752 [3BKnWUUBJANfSFnhtXSDFTXvwkGQw7aac9U7Ru6feiasuZLv2gCDgohbWbghUC8sTrmsRaXk5anzGxAeg5CrY5FC]
+  OK   7 ivy claimed 10000000 reward atoms of epoch 2 (pool totalMinted 10000000, cap 10000000, sole scorer) [3BKnWUUBJANfSFnhtXSDFTXvwkGQw7aac9U7Ru6feiasuZLv2gCDgohbWbghUC8sTrmsRaXk5anzGxAeg5CrY5FC]
+22:15:17.464   waiting for Pm's apply deadline (slot 532049920) to close its AppliedProposal marker
+22:16:00.574   tx  4 CloseAppliedProposal of the VETOED Pm's marker by a stranger to a fresh dest: slot 532049933 [3UXEn9Gqfh5RSWXKSUzmp7QgWB5rda8Fu3pa2qeWKHWyyeqEcBje7ptjfwYQ8fwUncsb55GEtijyFWt3aU9UaqhT]
+  OK   4 the vetoed Pm's AppliedProposal (535600 lamports) went to 2xqepZ1DX8a3r228hd7M382MyY7tRr1xXywJ4sA2Tcp7 [3UXEn9Gqfh5RSWXKSUzmp7QgWB5rda8Fu3pa2qeWKHWyyeqEcBje7ptjfwYQ8fwUncsb55GEtijyFWt3aU9UaqhT]
+22:16:01.699   tx  4 CloseProposal of the landed veto Vm (stranger -> himself): slot 532049938 [uJAy26VVNAfexQWdkatdbuBLmKMVyExa321ZrCeh77PyVozRonbxEcnm1g9HSU5ghqEA6x3KVESzej6v8QUbAhE]
+  OK   REFUSED 4 CloseProposal of the vetoed original Pm (passed 2): rent stranded for good: 705 — client text: "governance refused: gov.alreadyPassed (705) — already decided: the proposal already passed (or the veto already landed)" (expected 705) slot 532049943 [T7DUExJUqwhBMazEu4ZfZ7gbvFnT3DhiRaCXUapRXb6x4corqf5YNTBqf7vNDr9GfsiFnhemtrWGKx78LAYwT1V]
+22:16:02.832 
+=== inc: 30 ok, 0 failed
+  notes:
+  targetIndex collision: the re-added vault target got index 3, the same as the ETH insurance target (VetoPendingActivation decrements targetCount without renumbering). targetIndex is written but never read by 8b17ebc, so nothing breaks today.
+exit=0

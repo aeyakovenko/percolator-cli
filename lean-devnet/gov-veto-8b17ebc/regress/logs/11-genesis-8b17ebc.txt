@@ -1,0 +1,103 @@
+### 2026-12-11T22:12:21Z genesis
+[genesis] bed a 2026-12-11T22:12:22.621Z slot 532049023
+governance_module CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN (e016229 deployment, byte-identical ELF), incentives_module CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc (8b17ebc, 27392 B sha256 5a21bda746285eee…); epochLenSlots 120 (grace 60), votingPeriodSlots 20, activationDelayEpochs 1
+  receipt vault/ours HScYLQEEmYpjGy9o2oomFGMnqdHVUow6C8M1AjrLEdGv: shares 799620139, queued 0, startSlot 531731106, requestSlot 0, owner ok
+  receipt vault/alice 9skoGWs6W4SeFUtGnJEi9LShSDGQTL5ZkYkUfmfnWSYT: shares 98315744, queued 0, startSlot 531796602, requestSlot 0, owner ok
+  receipt vault/bob DGeC1hLqfzKrJKBCkkCaBb8ivQg9D3ob9bxnyr42iiYn: shares 58405087, queued 0, startSlot 531796602, requestSlot 0, owner ok
+  receipt ins/ours 6cTFeQ6bmCdVjNY1q43kajLXAsWnqf4zBEJk9oZX2mSU: shares 199999000, queued 0, startSlot 531724662, requestSlot 0, owner ok
+  receipt ins/carol 4NsNz6HsR7zXuqmKypCaZ8VkMtZHcwDVUbDMdpXYuXpe: shares 48780487, queued 0, startSlot 531796428, requestSlot 0, owner ok
+  receipt buf/ours 63u3uGCRVhphxdYwtL1CfdQVXvjevmK1MT26CwNHFabn: shares 19999000, queued 0, startSlot 531724705, requestSlot 0, owner ok
+  receipt buf/dave JdoXfxFFvyh9RmP96KNc4ubwc3Kbc2BeCW2Fg7pHQtn: shares 24000000, queued 0, startSlot 531796738, requestSlot 0, owner ok
+  OK   7 live receipts with active shares, of all three target kinds
+  OK   mint BBzomqikBXzWY3GLcfQwhQtE4DXfwdYEFzuXMWqVX4BU created and initialised in ONE instruction pair with mint authority = the incentives PDA ["incm", cfg 9GyVaSvN2Yr2L7ZFHdmN5uJ1GFGdhdhSEGLhfsHmSHJm] bEunQo92FjVbSVcMGMi17RJEvwLfyZKrTrTnYAhGCTy (raw bytes: authority option 1, authority = the PDA, supply 0, decimals 6, freeze option 0); no SetAuthority, no MintTo ever; realm G7Nu6jC53p8JerCzUmL4fLQ77cy29oRordZ4rvN7BEnS (votingPeriodSlots 20) on it [5vwAyXBC4Vt3BNT168o826523VbbrChHLCnm38qA2mpY6NaMDrNCqGR4bxZb7kUFQwTByzVQWC7hf8b94oSrFAyq]
+  OK   ON-CHAIN BASELINE (the deadlock): CreateProposal in the realm while the supply is 0: ix#2 custom 709 (expected 709) — landed and failed in a block, fee charged [2SnQdqZkTNnGaxxkh6rnozt7N7vngxecKMiy446sPGHX2KSDHr19utrg3QmmExT9f5FYZdDDxCKtJ4o52kMGXtGN]
+  OK   AllocRecord kind 3 x3 BEFORE InitIncentives: the canonical ["inct", cfg, targetKey] records of the vault / insurance pool / buffer pool exist (144 B, owned by the program, magic 0) — the cfg does not exist yet; 17703 CU () [2boShRbzCVPPAKH7TMac9KHdrbJx9PkvmWFG3GgCqrUqYtioxYCw3qEf27uCGpY3n51x6xcuUhhSnvLygjnWpQoJ]
+  OK   SIM InitIncentives + genesis: weight 0: ix#2 800 inc.badParams, 4119 CU (expected 800)
+  OK   SIM InitIncentives + genesis: one target of weight 10001 (> 10000): ix#2 800 inc.badParams, 4120 CU (expected 800)
+  OK   SIM InitIncentives + genesis: three targets summing to 10001 (5000 + 3000 + 2001): ix#2 800 inc.badParams, 7706 CU (expected 800)
+  OK   SIM InitIncentives + genesis: weights summing to exactly 10000 but 4 targets with maxTargets 3: ix#2 815 inc.targetsFull, 4089 CU (expected 815)
+  OK   SIM InitIncentives + genesis: 3 targets with maxTargets 2: ix#2 815 inc.targetsFull, 4050 CU (expected 815)
+  OK   SIM InitIncentives + genesis: count 0 (a 114-byte tail of just the count): ix#2 800 inc.badParams, 3920 CU (expected 800)
+  OK   SIM InitIncentives + genesis: count 3 but only 2 entries of data (truncated): ix#2 800 inc.badParams, 4048 CU (expected 800)
+  OK   SIM InitIncentives + genesis: target kind 5: ix#2 800 inc.badParams, 4118 CU (expected 800)
+  OK   SIM InitIncentives + genesis: target accounts in the wrong order (insurance record where the vault's belongs): ix#2 708 gov.pdaMismatch, 5773 CU (expected 708)
+  OK   SIM InitIncentives + genesis: the same target twice (vault 5000 + vault 5000, its record passed twice): ix#2 700 gov.aliased, 5865 CU (expected 700)
+  OK   SIM InitIncentives + genesis: count 3 but only 2 target accounts: {"InstructionError":[2,"NotEnoughAccountKeys"]}, 4014 CU (expected NotEnoughAccountKeys)
+  OK   SIM InitIncentives + genesis: a target whose record was never allocated (System-owned PDA): {"InstructionError":[2,"IllegalOwner"]}, 4099 CU (expected IllegalOwner)
+  OK   SIM InitIncentives + genesis: CONTROL: the real init simulated: ACCEPTED, 10868 CU (expected accepted)
+  OK   InitIncentives 9GyVaSvN2Yr2L7ZFHdmN5uJ1GFGdhdhSEGLhfsHmSHJm with a 333-byte instruction (113 + count + 3 x 73): targetCount 3 at birth, maxTargets 3, genesisSlot 532049057 = the slot of the init, epochLenSlots 120, mint rate 10000 bps; 10868 CU () [43KaVBePhovt6nu6S6xqU1gfg1UnevhPL17KYGgccvDfsMTVVXBj6rzYhXEzMuYnHF6fTACtH7gkruZsTVTC4e7D]
+  OK   genesis target 0 6SuZY3Cb… (vault 57UK6zWX…): magic INCT, cfg, kind 0, receiptProgram 5gfLt94K…, activeWeight 5000 IMMEDIATELY (pendingWeight 0, pendingActivateEpoch 0), index 0
+  OK   genesis target 1 FfKx7ATZ… (BTC insurance pool EanhYqyC…): magic INCT, cfg, kind 1, receiptProgram 8kuHkM7G…, activeWeight 3000 IMMEDIATELY (pendingWeight 0, pendingActivateEpoch 0), index 1
+  OK   genesis target 2 4r9m7kfM… (ETH buffer pool FiSTRRWH…): magic INCT, cfg, kind 2, receiptProgram 8kuHkM7G…, activeWeight 2000 IMMEDIATELY (pendingWeight 0, pendingActivateEpoch 0), index 2
+  OK   the supply is still 0 after the init
+  a 4th target record 7jptVo12sZhfsL6ocXV9998FQjfvLcMXpZTMRYdD9btu for the ETH insurance pool 9hUSDjyvEyS7mK9ibqEG4gqzejCUyUb8bxiHZujkG49j allocated after the init (permissionless; magic 0) [5Ux164SsuCVepwUgy7Guv3gXQv8YcDGXD1D6GatJM7ZUwauFfZh9MnPmYxU8TXjcz4P84LNSdL3UJnQrUiVUDJpf]
+  OK   ON-CHAIN InitIncentives AGAIN on the live cfg (the cfg key signs) with a genesis tail adding the ETH insurance pool: ix#1 custom 701 (expected 701) — landed and failed in a block, fee charged [3qAmLet9KxEKXnnhuvh5oqrqNqcSeL2Jy4ncufpTCKXxfk2PLh7vPz8DoDs1jj44EcA4JMw9rsxFDmFP4UREiZmJ]
+  OK   ON-CHAIN a SECOND cfg on the same coin with its own genesis target (the coin's mint authority is the FIRST cfg's PDA): ix#3 custom 801 (expected 801) — landed and failed in a block, fee charged [66yyKdk6647DpTz9vVf2ESJYg2NzHTGJFZFHt87NyPHQ6KQc7qZevoXxD2QJmqZM35NJPRAQM9AWgnyWW7pvyx9B]
+  OK   after both attempts: targetCount 3, the 4th record still magic 0 (no target): the only way to a 4th target is ApplyGovProposal (AddTarget)
+
+--- epoch 0 (genesis 532049057): the genesis targets are in force in the epoch of the init
+  OK   InitEpochPool 0 at slot 532049076 (epoch 532049057..532049177): epochMintCap 10.000000; 10503 CU () [2HPyL5CGWySqp4M2qx5Q3GEDCT5uHYYhk8r4hdDoKQykp9s7eXYFixfboQmTvLEkLqAtA7AGiuDrookWUkHMDeQw]
+  SubmitReceipt x4 into epoch 0 at slot 532049204 (epoch 532049057..532049177, submissions until 532049237), 25639 CU () [45XXg8g4LQoHjrLGMHcsP5cXJDxyTBx2R3MJfM8n52VMRMwgeTiqpqJY4K7tHHL4sY22d5w6XoKtUV8zEUfVCXdv]
+  OK   vault/ours: epoch 0 score 399810069 = floor(floor(active 799620139 x 120 slots / 120) x weight 5000 / 10000) — the target's weight in force for epoch 0 (active 5000, pending 0 from epoch 0)
+  OK   vault/alice: epoch 0 score 49157872 = floor(floor(active 98315744 x 120 slots / 120) x weight 5000 / 10000) — the target's weight in force for epoch 0 (active 5000, pending 0 from epoch 0)
+  OK   vault/bob: epoch 0 score 29202543 = floor(floor(active 58405087 x 120 slots / 120) x weight 5000 / 10000) — the target's weight in force for epoch 0 (active 5000, pending 0 from epoch 0)
+  OK   ins/ours: epoch 0 score 59999700 = floor(floor(active 199999000 x 120 slots / 120) x weight 3000 / 10000) — the target's weight in force for epoch 0 (active 3000, pending 0 from epoch 0)
+  OK   EpochPool 0: totalScore 0 -> 538170184
+  SubmitReceipt x3 into epoch 0 at slot 532049208 (epoch 532049057..532049177, submissions until 532049237), 15528 CU () [3LJcGRiDfRuPrvKjbxvtvZkSgf6FzgR2qivZv7CFzCdToQJC3j3cZ79wL2iZC6JwCNq5Z2VkaiRvn3GKCiqDNLCP]
+  OK   ins/carol: epoch 0 score 14634146 = floor(floor(active 48780487 x 120 slots / 120) x weight 3000 / 10000) — the target's weight in force for epoch 0 (active 3000, pending 0 from epoch 0)
+  OK   buf/ours: epoch 0 score 3999800 = floor(floor(active 19999000 x 120 slots / 120) x weight 2000 / 10000) — the target's weight in force for epoch 0 (active 2000, pending 0 from epoch 0)
+  OK   buf/dave: epoch 0 score 4800000 = floor(floor(active 24000000 x 120 slots / 120) x weight 2000 / 10000) — the target's weight in force for epoch 0 (active 2000, pending 0 from epoch 0)
+  OK   EpochPool 0: totalScore 538170184 -> 561604130
+  OK   ON-CHAIN ClaimEpoch(0) before its claimOpenSlot: ix#1 custom 809 (expected 809) — landed and failed in a block, fee charged [4goQYe8BXX5ZR3LUmMSVPv1VUMbCaKBrwZSpWLnawzLsyjp3JtMYwDyVK7NKRH47KEZfh926BD4q6i6Ys7K6nnRf]
+  ClaimEpoch x7 for epoch 0 at slot 532049257 (claims open from 532049237), 14577 CU () [2tTpm5jxFrAVXnY26zvAiRUNtgdvGCjcgF4uAVTiyZuzAB6vW1P6igvHe3kxL2YStYauvsfW3A732DiMGuSxwves]
+  OK   vault/ours: minted 7.119072 == floor(score 399810069 x cap 10000000 / totalScore 561604130); hasClaimed 1
+  OK   vault/alice: minted 0.875311 == floor(score 49157872 x cap 10000000 / totalScore 561604130); hasClaimed 1
+  OK   vault/bob: minted 0.519984 == floor(score 29202543 x cap 10000000 / totalScore 561604130); hasClaimed 1
+  OK   ins/ours: minted 1.068362 == floor(score 59999700 x cap 10000000 / totalScore 561604130); hasClaimed 1
+  OK   ins/carol: minted 0.260577 == floor(score 14634146 x cap 10000000 / totalScore 561604130); hasClaimed 1
+  OK   buf/ours: minted 0.071220 == floor(score 3999800 x cap 10000000 / totalScore 561604130); hasClaimed 1
+  OK   buf/dave: minted 0.085469 == floor(score 4800000 x cap 10000000 / totalScore 561604130); hasClaimed 1
+    funder: +8.258654
+    alice: +0.875311
+    bob: +0.519984
+    carol: +0.260577
+    dave: +0.085469
+  OK   epoch 0: REAL coins minted by the PDA: supply 0.000000 -> 9.999995 (+9.999995), each owner's token account got exactly its pro-rata payout; totalMinted 9.999995 <= cap 10.000000
+
+--- governance: the holders lock the minted coins; CreateProposal now works (supply 9.999995)
+  alice locks all 0.875311 [3gP6hF5cTHxNZh47srfWXopLwWzxMUindds1nR792qA4BkyWGzPXhQmqiK6ykvTCDBi2iBEKqZv44FHqDmhJT4C3]
+  carol locks all 0.260577 [rhaFDb3UWPdzvQsw37QCn9ZLZa7aaUfpfZfbW3BVpSaCDFxY62y2iSbob8Phn18ZKUgYwRY9vyw22pjbdYV6kgy]
+  dave locks all 0.085469 [5AF9VzPjiHD2ubzk6zGT29NCunthVqEHECpf5EWCnCse1dktJpxCTBk5RekYWjtGsyXrU9oYZAp7MBnuDeGygstz]
+  funder locks all 8.258654 [pcrsaMVceHeKGVrXpNLmMsXrCCkUt1qZkhgXFeoKm1Jo8TeDoRs2Tcf8pFKVthW5TrzzPPPG9qTgR4Q26Rb2T71]
+  bob locks all 0.519984 [2TPvA2gzM8Uqq6U656XNFBbax3p9EZXTAH2aLk29QgRMcAEkmLFpv3dXqqM8fTaDqA8GEBe5vMhGFXhujhBUeEoE]
+  OK   escrow vault holds 9.999995 == the whole supply 9.999995 == what epoch 0 minted
+  voters: funder 8.258654 = 8.258654 of 9.999995 (a majority of the supply is the quorum)
+  OK   CreateProposal PW SetWeight(vault genesis target, 8000) Gema3Eyy… SUCCEEDS on the PDA-minted coin (snapshotSupply 9.999995 > 0; the same call was 709 at supply 0), voted yes 8.258654 and finalized passed = 1 in one transaction at slot 532049274; 9433 CU () [3aWiWcMXiHiFwg7y7qYDnBKn9SFKCsehwUE7vsLuQnkJP4ZuugNETuudMvjgL7fjwmz5jrErkcGkRbaHq7sumFmw]
+  OK   CreateProposal PA AddTarget(ETH insurance pool, 1000) 76MgYfLv… SUCCEEDS on the PDA-minted coin (snapshotSupply 9.999995 > 0; the same call was 709 at supply 0), voted yes 8.258654 and finalized passed = 1 in one transaction at slot 532049274; 3432 CU () [5pib9ta6oMGvCrEbzGdqV1wGsvGtAErWJFSL5GMPoi72NTZpjJa6RWsdBpHkLLshF8W1t3wrG7yjmB2BoGeaEVYR]
+  OK   ApplyGovProposal PW at slot 532049279 (epoch 1): vault target activeWeight 5000, pendingWeight 8000 from epoch 2 = 1 + activationDelayEpochs 1; 7812 CU () [3UGrwEyicxjWkqyjB3cnnW1iGXQWn3Ws31sxWwc4VFmufP6mXgdncu87gjQD5naS5KEkkwgqkQwBtyVUzVvRsJMn]
+  OK   ON-CHAIN ApplyGovProposal PA (AddTarget) — the three genesis targets fill maxTargets 3: ix#2 custom 815 (expected 815) — landed and failed in a block, fee charged [4SdirpCA5C5BgbW3LobnfTVVZbzMGXSk7udWAu8SWRHA887Pd1VVq7jZHAmgHBD8ZZCVo1Byt1YAeFMf9nDEufgf]
+
+--- epoch 1 (the apply's epoch): the old weight 5000 is still in force
+  OK   InitEpochPool 1 at slot 532049288 (epoch 532049177..532049297): epochMintCap 11.000000; 13503 CU () [3mCMe9gbekMooCtRfLHnUgrceUz7T6m5W934CZX7F6a1Cn6MAdXuSPG5VvVnNCsbzuBEybdqXiftZxUeAF5sBGk3]
+  SubmitReceipt x1 into epoch 1 at slot 532049293 (epoch 532049177..532049297, submissions until 532049357), 5826 CU () [4ep3w1D6r3ZWKmLygtf2woXFuJb4vFXrfE5sfQ4UD6wDyZfKMSPv8RnUo6mdDqLhvEDtGZrLtACsi4EjAHWC5yQ5]
+  OK   vault/alice: epoch 1 score 47519276 = floor(floor(active 98315744 x 116 slots / 120) x weight 5000 / 10000) — the target's weight in force for epoch 1 (active 5000, pending 8000 from epoch 2)
+  OK   EpochPool 1: totalScore 0 -> 47519276
+
+--- epoch 2 = pendingActivateEpoch: the new weight 8000
+  OK   InitEpochPool 2 at slot 532049304 (epoch 532049297..532049417): epochMintCap 12.000000; 25503 CU () [31c7KPb94zhC37P8eyBeEr5KXSapqVZD9EwmdVoahpbuzGRyof6QYDNg1UCXM2hZcrhoptHbkivS2uyKbjC8o1TZ]
+  SubmitReceipt x1 into epoch 2 at slot 532049435 (epoch 532049297..532049417, submissions until 532049477), 5827 CU () [JxjkTqJJ14LiySEFVAi1q99d5KjJos1dmSmTewyFSgd8UQrhN7wY2QD9zwFSkUM8Le317d6aiRiq1Kxv9tmBCpf]
+  OK   vault/bob: epoch 2 score 46724069 = floor(floor(active 58405087 x 120 slots / 120) x weight 8000 / 10000) — the target's weight in force for epoch 2 (active 5000, pending 8000 from epoch 2)
+  OK   EpochPool 2: totalScore 0 -> 46724069
+  OK   vault/bob: full-epoch score 29202543 in epoch 0 (weight 5000) -> 46724069 in epoch 2 (weight 8000) = active 58405087 x 8000 / 10000: the governance change is in force from its activation epoch
+  ClaimEpoch x1 for epoch 2 at slot 532049504 (claims open from 532049477), 2220 CU () [3gineC16yWq6TvwGdLyyJMkrzzXupZ6Zm1F67zyndnLiGEeAzZctjNLFB1NbQ7mWuhXRJT4r4imH4U7GgMpSNG1t]
+  OK   vault/bob: minted 12.000000 == floor(score 46724069 x cap 12000000 / totalScore 46724069); hasClaimed 1
+    bob: +12.000000
+  OK   epoch 2: REAL coins minted by the PDA: supply 9.999995 -> 21.999995 (+12.000000), each owner's token account got exactly its pro-rata payout; totalMinted 12.000000 <= cap 12.000000
+
+--- a 113-byte InitIncentives (no genesis tail) on another PDA-only coin: the old behaviour
+  OK   113-byte InitIncentives 8EH9HVALsWzihhgT4bDogTq2AhTetaw25x2Y2J6gsykP: accepted, targetCount 0, every other field as with the e016229 program; 2762 CU () [5fZ98M7z797fjuVzG8Po6mGwxqdPsfgoFvGEBx2D9KwUBQMRmyeHtFXJht7eyQpq59npU4ukNtjnsgiYrEajBQQ8]
+  [4dpHJZK1RJmVJ3FjwVcb8AvtkMe49x61Cszh7egapaUFwHG2rzEexEnzSP958xtaEnSJiDGdENpzsXrn9DExwzv1]
+  OK   ON-CHAIN SubmitReceipt to the target-less distributor (no target record exists): {"InstructionError":[1,"IllegalOwner"]} (expected a failed transaction) — landed and failed in a block, fee charged [5GEPRvdPPi5yYdS6GaYNdf2UBwZ7EwCHVmpp7DLgRecJjFij3VNcd9gs7KFUQzu9DQUV6kfYiB7FE6mcqU9frRDk]
+  NOTE without genesis targets nothing can earn and the coin's supply stays 0 (the deadlock of e016229, still the behaviour of a 113-byte init); the `gov` phase of GOV_REV=2728492 re-runs the whole governance-added-target flow on this program
+  => genesis: 60 ok, 0 failed
+### exit 0

@@ -1,0 +1,182 @@
+percolator-lean 8b17ebc "feat(gov,incentives): instant 50%+1+epsilon veto for pending activations" - DEVNET smoke
+==================================================================================================================
+2026-12-11. DEVNET ONLY (Governance + IncentivesModule are devnet-only by owner decision; nothing was sent to mainnet).
+RPC: Helius devnet; every send checks the devnet genesis hash first (assertCluster). Keys in
+~/.config/solana/lean-gov-veto-devnet (never printed). Logs mask api-key=.
+
+BUILD (ELF only)
+  /home/ubuntu/build-tree/8b17ebc: fresh-clone/ = a fresh GitHub clone at 8b17ebc (tree d0923048faa8510904f4a8fd570dd6fec06765f0);
+  percolator-lean/ = the f55ecf6 ELF-only tree (its .lake cache) with the sources replaced by the clone (diff -rq: identical).
+  elf-only.sh / elf-only.log: same lake targets + lean-svm build --certify lines as 2728492; 8 ELFs, all 3 certificates each.
+  lean-svm rev 0a4ed4d6 (lake-manifest, unchanged).
+
+  ELF                     8b17ebc size / sha256                          vs 2728492   vs f55ecf6
+  governance_module.so    19768  6611b54e341386cdb057adc49c3a75adf0bfc478c559d517b7596081ffb221c0   DIFF (18056)  DIFF
+  incentives_module.so    27392  5a21bda746285eeeb1b456f764c5d9f31acdafd1fb6261eda5f3f30d845c02fc   DIFF (25408)  DIFF
+  percolator_vault.so     45088  0540bf83...  DIFF vs 2728492 (40952 B) - that is f55ecf6 (vault live-mark), already in between;
+                                              identical to the f55ecf6 build = the round-11 vault
+  percolator, oracle_adapter, reward_module, insurance_module, oracle_amm_matcher: identical to 2728492 and f55ecf6.
+  => 8b17ebc itself changes only governance_module.so and incentives_module.so (source diff f55ecf6..8b17ebc outside
+     Verify/ and svm-runner: GovernanceModule.lean +65, IncentivesModule.lean +99).
+
+DEPLOY (fresh devnet ids, upgrade authority = funder; on-chain sha256 == build, logs/01-deploy.txt)
+  governance_module  CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN
+  incentives_module  CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc
+  Fast settings: votingPeriodSlots 20, epochLenSlots 300 (bed 2; 120 in the genesis regression, 400 in the UX journey),
+  activationDelayEpochs 1.
+
+SCRIPT: scripts/_gov-veto-devnet.ts (deploy | gov | inc | fixtures), runner lean-devnet/gov-veto-8b17ebc/run.sh.
+  Bed 1 (gov): a wallet-minted vote coin, stakes v500=500, v1a=1, v1b=1, v498=498 (supply 1000), funder can mint more.
+  Bed 2 (inc): same stakes, mint authority handed to the distributor PDA; distributor 7Ri4iZFt... (200 B) with genesis
+  targets BTC insurance pool 5000 / BTC buffer pool 2000 of the round-11 devnet mirror, maxTargets 4, 10 coins/epoch flat;
+  wallet ivy holds two $1 BTC-insurance receipts that score in the epochs after the vetoes.
+  Every refusal is SENT (no preflight) and its on-chain code read back. Rows: txs-b.jsonl; raw accounts/ixs: captures-b.jsonl.
+  Run "a" (logs/02) aborted on a script bug (O5 needed > 600 after the mint); run "b" (logs/03, 04) is the evidence.
+
+RESULTS
+1. Layouts                                                                       PASS (client updated)
+   GovProposal / GovRealm / VoteEscrow / VoteRecord: UNCHANGED (144 / 88 / 88 / 80 B, same offsets). passed gains value 2
+   (vetoed); actionKind gains 3 (veto; targetKey = the vetoed proposal).
+   IncentiveConfig 192 -> 200 B: + pendingMintPropId u64 @192. IncentiveTarget 136 -> 144 B: + pendingPropId u64 @136.
+   All other offsets unchanged. Captured on chain: cfg 200 B with pendingMintPropId = 1 (Pm), target 144 B with
+   pendingPropId = 4 (Pa); byte-exact unit tests in tests/lean/governance-veto.test.ts against
+   tests/lean/fixtures/gov-veto-8b17ebc.json (14 accounts, 4 txs).
+   -> 2728492 distributors (192/136 B) cannot be read by 8b17ebc (exact-size checks) nor by the updated client.
+
+2. Veto of pending changes (bed 2, epoch a=1, activation epoch 2)                 PASS
+   Originals Pm (SetMintRateBps 5000), Pw (SetTargetWeight BTC-ins 9000), Pa (AddTarget vault 3000), Pb (AddTarget
+   ETH-ins 1000) each passed with 501/1000 and were applied in epoch 1 (slot 532049010) -> activate epoch 2.
+   Vetoes Vm/Vw/Va (502 yes) created + voted, then a STRANGER wallet (no stake, no role) sent:
+     VetoProposal Vm + VetoPendingActivation Pm, one tx   3zdpMbGszTzqWsH3jyNx6KbzyW1WkJczg2irXJL29h5SoCJN1cH2p8naCt95q1Jwrk2ASQyFgSzueUNzmQeM3Qni
+       -> cfg pendingMintBps/activate/propId = 0/0/0, active 10000
+     VetoProposal Vw                                      hBHvgQ9xnkhduZWU3c8eusV1hegsZGZv778zaGjQQuT6SdK8R5qroLUc7GY5DcS1cwjCUUKKUCjSsgRRE5eYszk
+     VetoPendingActivation Pw                             ncUvvoBxb3tSwx7qZVvsWRMYH3V8EJrS8aAjm86SXW22twK2PW28iWvHu2dp8iA8JkFuoeNQUGio6jAQpf5hiN7
+       -> target pending 0/0/0, active 5000
+     VetoProposal Va + VetoPendingActivation Pa (AddTarget) 5HQEsAMgxWX3S7FfgzvUpyPgxtSbZSXb3J5iqhvkxdWqsmGk24dwwwHDDsei9gU5Hbh91uASHKhAQAAXHbj8vFeq
+       -> vault target magic 0 (record stays allocated, 144 B, its rent stays in it), targetCount 4 -> 3
+   Next epoch (2):
+     InitEpochPool 2 cap = 10,000,000 (10 coins x 10000 bps; the vetoed rate would give 5,000,000)  4FwsMneCUxgpHbXkUASjU57xi4Hig16AtL63KW7p7xzvc1oiV4Dw1GgD6Fz2fm7yr8VQn3SHxcRqMQuEHnXYkGrm
+     BTC-ins weight 5000 (not 9000); vault target absent; Pb (not vetoed) active at 1000 (control).
+     ivy/A SubmitReceipt epoch 2: score 28,333 = 1,000,000 x 17/300 x 5000/10000 (9000 would give 50,999)
+                                                          2V8X2aeoKur1MLef1eqk6bGxTbvFK1MDKkKn9sYi3vA5kCpN8LVbKmKcQJbQkoNCd6BfrWEKXKyYpPkj7QFgpqY1
+
+3. Threshold edges (bed 1)                                                        PASS, exactly as strictVetoMajority
+   floor = max(sup/2, min(origYes, sup-1)), sup = max(veto snapshot, live supply); the veto needs yes > floor.
+   3a original 501/1000 (floor 501):  500 (= sup/2)  706  6HuWqptGHBjsjKh6DHzv6iL2WZVzpqkX6q8jegKK2jusDQASA36WkVgZkkDXoLhsyUuHrKsgsZBAeP7xwHBKDJJ
+                                      501 (= origYes) 706  2j6LNAJbyVi5xxKZBzgzfd3eqqdQRvZ96Mf6LyAKaKWVpwSzDZB4sGgp9FzMzLW1C7WTTYPASEVekjmvcwAM1Jfm
+                                      502            LANDED 3KiiSGBJuD2SeyMP5xt1mNCpDvBaWtvw7GrArq9bqo3LfSPhV2kd4ohThgbJ66A2ogD1uSY7X5XHDYDEtdc7U5RF
+                                      (landed at slot 532048414, BEFORE the veto's own votingEndSlot 532048420: instant)
+   3b unanimous 1000/1000 (floor = min(1000, 999) = 999):
+                                      999 (= sup-1)  706  2mk2geRPYVALZ7CXB1NZqwahgUj9XhQUvQWQGcVR6fi2uugABvFte3g9BeBcR7t7xgUPSFLkHEzyxqMJYAX961dY
+                                      1000           LANDED 4gMHvjd5mBCZLNAkpimRRgKyJHwNB5JaxwgHeQawFrGosrVBVNLNTetXzamzb6fVAzjSEBBdDs5KELKzAeYH6Cen
+       The min(origYes, sup-1) cap is what keeps a unanimous proposal vetoable at all, but "sup-1+" in practice means
+       ALL of sup: a strict > sup-1 needs yes = sup (every coin, including those of the proposal's own yes voters,
+       who may vote on the veto too - nothing stops it).
+   3c original 501/1000, then +200 minted (supply 1200, floor = max(600, 501) = 600):
+                                      501 (= origYes <= sup/2) 706  3mmVYSmc6L9DfXv5CeA3XWxyPndNjoKUSNmCPw2cmcUuqRPrLehHUX6jPQKkDMGvWGTjXQ4bLi7mFQEqtvERf74j
+                                      600 (= sup/2)  706  27Ee3khZ4LKg9z3Q2DrEHQAS9wcEtoutApgpYg7Q3aRXHHQMP2JwhRvNKhXcF7ApSW9eMy7Xo6BKH6LvYVQ3UMJe
+                                      601            LANDED oNjRFYi9pHtoGD9WBa9gLjkdAZMXuyivjUGBaTtv14a1jUKVe46rvk9j6xp4ndZjC6ZyVNnJ2WYpSYJ5FkzsCyE
+   Code for "not enough": 706 (gov.noMajority). Replay of a landed veto: 705.
+
+4. FinalizeProposal / CloseProposal of veto proposals                            PASS
+   FinalizeProposal of an OPEN veto proposal       709  3yj5p6MTEfPhyKeWApBuiVvHUGc2Ud49TsU7kLuEReqJUUBi4ThX1ih3hu9s8N2BnXynQ682sYKhvcvuNDrut6v2
+   FinalizeProposal of a LANDED veto proposal      709  RTAPvPJV66peh6xPMNJTVxLq4k9CiZtQgQCBKfZWvGUQ2h7jrYJSCyKH1NiCEQGNcjmLCrDbTrqUTuRAvGnp56B
+   FinalizeProposal of the vetoed original         705  4DQUFtBxsMVzXUdQ51KrMqfHLqAJV7a81jeTVC6hNU5714kChcGj9kD47dJ7CLZK8F7HMqtoQSULMsEGZESnbdNo
+   CloseProposal of a veto proposal inside its window 709 dmfkHkPr7WfGMKg63wLK5LeVbA1DjvYZy6qwSYKJzGKi2KvisSZDpP9YrpwP6BSH3tTWTbK5KszpifrmX1k9zCP
+   CloseProposal of the LANDED veto Vc after votingEndSlot+period, signed by a stranger, dest = a fresh address:
+     LANDED; the 700,400 lamports went to that address, the funder who paid the rent got nothing
+                                                        3Q5HJF1XtFJ1QZ6xepHhjH3HBkc17CXQVpw61cTG4TjYPsERhZF9vM7XygYCJ3be89n5po5ac271RiaB9UotQqv
+   CloseProposal of a FAILED veto (passed 0) by a stranger to himself: LANDED 37zqBg52mnGfjXjjJdbdcSJRzV2SMegrX3x5zCuBxLNJzTAUDgk5tb3yx2vJwGjmRM6bVGxjSwshhaJLvgjGdRxb
+   CloseProposal of the VETOED original (passed 2) 705: its rent is stranded for good (same as a passed proposal)
+                                                        2QfWWJ98mJWYhh1UoNkkKxDg3y11TNMw5UuRhpmhtMGS8YtjfRASMEkjqNZNJCEpXfDwhzDbjK1QArm9Zn34qetQ
+   WHO GETS THE RENT: whoever sends CloseProposal first, to any account they name (permissionless, as for failed
+   proposals before 8b17ebc). Incentives side: CloseAppliedProposal of the VETOED Pm's marker after its apply deadline
+   by a stranger to a fresh address: 535,600 lamports there  3UXEn9Gqfh5RSWXKSUzmp7QgWB5rda8Fu3pa2qeWKHWyyeqEcBje7ptjfwYQ8fwUncsb55GEtijyFWt3aU9UaqhT
+
+5. Re-proposal after a veto                                                       PASS
+   Pm2 / Pw2 / Pa2 (the same three changes, 501/1000 each) applied in epoch 2; Pa2 reuses the vetoed vault record
+   (still allocated, magic 0: NO AllocRecord needed). Epoch 3: InitEpochPool cap 5,000,000
+   2Hz4s8RgEKY9UKrKEP3hdf8XhG91MLYMzixLRCMp5CMbm3wq1BNxoxK6osbQDGC4rmi15Fihyr3ZX6mw6N7EfzpU; BTC-ins weight 9000,
+   vault 3000; ivy/B score 47,999 = 1,000,000 x 16/300 x 9000/10000
+   626YWPGqMrExPKcykvaiouv3BBxFQAHVkZtURjo8HVDAeDMA6iaUZVHuMW2CSpHWDAmMftTAAZs2xoXbATwdtZW3
+
+6. Too late / not pending / wrong                                                 PASS (codes)
+   VetoPendingActivation after the activation epoch (Pb, active in epoch 2)       800  3wf11Zdc7DCi2ifRzurBwN8gBQjPVvULFBDHXBUcFd7F9HaE1DGF8XXgYMoxPsjzPW7Cn6gBqP98yPHrC9c7ohR1
+     ...but VetoProposal Vb for that same Pb LANDED first (governance does not know about activation):
+     Pb is now passed=2 "vetoed" while its target is in force   1Mvu3cNqzApsr8DdG8bFFxaCfP6EVUGwBGbYbgQdyR8FZKBhCGJ8VCCLpc5LXApeQ13F8F7r795k5NcbJwNx3u9
+   VetoProposal after votingEndSlot + votingPeriodSlots (998 yes)                704  4S4u1Ry1uR2ULUuFLUHSbCC1qV7t1cMMHZMfEpurTDwgS1yQtzTeVhvj7HfYDcz32mgE6VRGNRM4JLicEFV8wmGS
+   VetoPendingActivation of a passed, NOT vetoed proposal                         813  4Ckf9k4u9qUi54i8Wk835vYbRGxppq4yS3AvZ5GBW6M6RuWnyamGu8kZ5XKxDuoHMk2biWrCc5V8kVoJSBmp1t7P
+   VetoProposal of a NOT passed original                                          709  3YkdMVNTSiyTDw6EokPdMUHobHtR8bT8PpyWHqaLZRhrej2v43T6HhwWPNt1k4FfcrPEKUE6FFFxpwmAUNLGQBGK
+   Veto BEFORE apply (Pp): VetoProposal landed; ApplyGovProposal Pp then         813  3DfBuvkptorzWYyWJQybYw77tprJ35vDvdNNitvUDd3zSYdXc1wSfR3fxHwLBAndMndd2XExhCZ4ppBeaDFiPZdg
+                           VetoPendingActivation Pp (pending is Pm's)             800  56hRByvNFAmNTH7UCP72aV6PVNBXAqA74d4HWDtvddT7wp2qaFEdzyekV3oJY8ra9b6RXRZwCb3kW97GmaQnJoif
+   VetoPendingActivation with the wrong target record                            802  4SvH6mPQYetK9P4Sh2N3aqq6emgVituZFroBfe5AfqnqFN5e3A2tu8GYLPT54Qq61UibEaG2YboPa79sQZUTstcb
+   Replay VetoPendingActivation (mint, nothing pending)                           800  5Q2JYqWVVwRAiVch76z2SoVew4RjW54YPvj95S7pGAMXQ1eXJB6LC2aHcAf3vUyfQdwmHWseMuUNAkRQ6CgkC3fQ
+   Replay VetoPendingActivation (AddTarget, record magic 0)                       701  3fUpxT67CWjjNtSZTgFGD2bmeNetU8qHTyRHKwFzZnGQpdUu1fX9AytCLxby2Hj4koJQUkqa14zByCMNpXR6wTxq
+   ApplyGovProposal of a veto proposal (actionKind 3)                             800  49XBUWVQKBv9qLLiAfZxcjqRdkPb7kbXmpNbVfYJ7zQXc7bKVrAh7N85wVkvzzC33FdCWUQxX6sohJ1KHXBE66E8
+   Veto of a veto proposal 709; veto proposal presented with another original 709; ordinary proposal as the veto 709;
+   vetoProp == origProp 700; VetoProposal after the original was already vetoed 709; replay of a landed veto 705.
+
+7. Regression                                                                     PASS
+   (a) The 2728492 genesis + governance flow, unchanged except for the sizes (cfg 200, target 144), on the 8b17ebc
+       programs, bed A of the "incentives, fast" smoke with its keepers (started/stopped by us, regress/logs/10, 15):
+       a read-only SNAPSHOT of worktree agent-a31977343bca1428a's round-9-ABI src/ + scripts/ (that worktree was
+       not touched); the only edit: regress/incentive-smoke-gov-8b17ebc.patch; runner regress/run-bedA.sh.
+         genesis phase  60 ok / 0 failed   regress/logs/11-genesis-8b17ebc.txt   (2728492: 60/0)
+         gov phase     157 ok / 0 failed   regress/logs/14-gov-8b17ebc-rerun.txt (2728492: 157/0)
+       The first gov attempt (regress/logs/13) aborted at check 44: "FinalizeProposal of P2 in the grace window" got
+       704 instead of 706 because it landed after votingEndSlot + 20 (the script's previous step, PL's finalize,
+       itself landed in the last slot of that 20-slot window): devnet timing, not the program. The rerun passed.
+   (b) The incentives UX journey (scripts/_inc-ux-devnet.ts, round-11 devnet mirror, 4 wallets, live-mark vault
+       deposits, submit / grace submit / claim / close) on incentives 8b17ebc with the updated client:
+       PASS - regress/logs/12-ux-journey-8b17ebc.txt (IUX_TAG=v8b17ebc, rows regress/journey-v8b17ebc.jsonl):
+       83 OK steps + the same 11 intended refusals as the 2728492 run r3 (claim before the window, wrong-mint ATA,
+       double claim, ...); every receipt exited and every checkpoint closed with its 741,600 lamports refunded;
+       pools 0-3 minted 9,999,996 / 10,999,997 / 11,999,996 / 11,999,998 of caps 10/11/12/12 coins. exit 0.
+   (c) Bed 2 also claimed: ivy ClaimEpoch 2 = 10,000,000 atoms into her own ATA (sole scorer)
+       3BKnWUUBJANfSFnhtXSDFTXvwkGQw7aac9U7Ru6feiasuZLv2gCDgohbWbghUC8sTrmsRaXk5anzGxAeg5CrY5FC
+
+UX GOTCHAS (token holder)
+  G1 [program] Two programs, two deadlines. VetoProposal (governance) only checks the VETO proposal's own window
+     (slot < veto.votingEndSlot + votingPeriodSlots); VetoPendingActivation (incentives) only works while
+     slot < genesis + activateEpoch x epochLen. A veto that lands after activation still flips the original to
+     passed=2 "vetoed" and changes nothing (Pb above): the on-chain state then says "vetoed" for a change in force.
+     GovernanceModule cannot see the distributor, so it cannot refuse this; the deadline that matters is the
+     distributor's, and a UI must show it. Client: incVetoableChanges() lists each pending change with its deadline
+     slot; govVetoStatus() gives the governance window and the missing yes votes. Practical rule: the veto has to be
+     created, voted and landed in the SAME epoch the original was applied in (delay 1) - here everything fit in
+     ~65 slots of a 300-slot epoch.
+  G2 [design] The veto's voting window is votingPeriodSlots from the VETO's creation (20 slots ~5 s on devnet here):
+     holders must create, vote (each voter signs CastVote) and land VetoProposal within that window (+ period for the
+     VetoProposal itself). A veto that misses the window needs a new veto proposal (700,400 lamports rent +
+     535,600 per vote record, paid again). Nothing on chain announces that a veto is possible: holders have to read
+     the distributor's pending fields (or use incVetoableChanges).
+  G3 [design] "> origYes" means the proposal's own supporters are counted against the veto only by number, not by
+     identity: the same coins may vote yes on both (escrows lock per vote, not per side). A unanimous original needs
+     100% of max(snapshot, live) to veto. If supply grew after the original passed (3c) the bar is just > 50% of the
+     current supply, even below the original's yes count.
+  G4 [program, LOW] Error codes are generic: FinalizeProposal on a veto = 709 (badParams), too-late /
+     not-this-proposal's-pending / nothing-pending in VetoPendingActivation = 800, ApplyGovProposal of a veto = 800.
+     IncentivesModule also emits GovernanceModule's shared record-check codes (700 aliased, 701 badMagic, 708) which
+     the client did not name (fixed: "inc.badMagic" etc.).
+  G5 [program, LOW] proposalId 0 is both "no pending proposal" (pendingMintPropId / pendingPropId = 0) and the id of a
+     realm's first proposal (Pw had id 0 here). Safe today because VetoPendingActivation also requires
+     activateEpoch > currentEpoch, which a cleared / genesis pending never has.
+  G6 [program, cosmetic] A vetoed AddTarget decrements targetCount without renumbering: the re-added vault target got
+     targetIndex 3, the same as the ETH-insurance target (targetIndex is written, never read by 8b17ebc).
+  G7 [program, LOW] Rent: a vetoed original (passed 2) can never be closed (705), like a passed one; a vetoed
+     AddTarget's 144 B record keeps its rent (no close path; it is reused if the target is re-added). Veto proposals
+     and their applied markers are closable by ANYONE to ANY destination (the creator's rent can be taken).
+  G8 [client] An 8b17ebc client cannot read a 2728492 distributor (192/136 B) and incSubmitFirst would silently see
+     "no-target" there: client and program versions must match (devnet-only, no mainnet manifest has incentives).
+
+CLIENT CHANGES (percolator-cli)
+  src/lean/governance-module.ts (NEW): GovernanceModule builders ops 0-10 incl. govVetoProposal (op 10) and
+    govCreateVetoProposal, parsers (realm / proposal / escrow / vote record), govVetoFloor / govVetoPasses /
+    govMajority (the program's rules), govVetoStatus (missing votes, vote / veto deadlines), GOV_ERRORS + help.
+  src/lean/incentives-module.ts: INC_CFG_SIZE 200, INC_TARGET_SIZE 144, pendingMintPropId / pendingPropId,
+    INC_IX.VetoPendingActivation, incVetoPendingActivation (op 8), incProposalTarget, incApplyGovProposal,
+    incCloseAppliedProposal, deriveIncApplied, incVetoableChanges; incRewardStatusFor ignores a magic-0 (vetoed) target
+    record instead of throwing; error help for 800 / 813 in the veto context.
+  src/lean/errors.ts: "governance" program kind; incentives falls back to the shared 70x names.
+  tests/lean/governance-veto.test.ts (8 tests) + tests/lean/fixtures/gov-veto-8b17ebc.json (devnet captures).
+  scripts/_gov-veto-devnet.ts (this smoke); scripts/_inc-ux-devnet.ts defaults to the 8b17ebc ids (IUX_GOV added).

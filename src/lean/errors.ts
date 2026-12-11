@@ -11,8 +11,9 @@ import { LEAN_ERRORS } from "./constants.js";
 import { PV_ERRORS } from "./percolator-vault.js";
 import { INS_MODULE_ERRORS } from "./insurance-module.js";
 import { INC_ERRORS, INC_ERROR_HELP } from "./incentives-module.js";
+import { GOV_ERRORS, GOV_ERROR_HELP } from "./governance-module.js";
 
-export type LeanProgramKind = "core" | "vault" | "insurance" | "incentives" | "adapter" | "reward" | "matcher" | "token" | "ata" | "system";
+export type LeanProgramKind = "core" | "vault" | "insurance" | "incentives" | "governance" | "adapter" | "reward" | "matcher" | "token" | "ata" | "system";
 const TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", ATA = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", SYS = "11111111111111111111111111111111";
 /** SPL Token custom errors (spl-token 3.x TokenError) */
 export const SPL_TOKEN_ERRORS: Readonly<Record<number, string>> = {
@@ -67,7 +68,9 @@ export function explainLeanError(programs: Readonly<Record<string, LeanProgramKi
   let name = code === null ? raw.replace(/\s+/g, " ").slice(0, 120) : `custom ${code}`, help = "";
   if (code !== null) {
     switch (kind) {
-      case "incentives": name = INC_ERRORS[code] ?? name; help = INC_ERROR_HELP[code] ?? ""; break;
+      // IncentivesModule shares GovernanceModule's record checks (checkRec / checkSized / checkPdaKey): 700 / 701 / 708 come from there
+      case "incentives": name = INC_ERRORS[code] ?? (GOV_ERRORS[code] ? GOV_ERRORS[code].replace("gov.", "inc.") : name); help = INC_ERROR_HELP[code] ?? GOV_ERROR_HELP[code] ?? ""; break;
+      case "governance": name = GOV_ERRORS[code] ?? name; help = GOV_ERROR_HELP[code] ?? ""; break;
       case "vault": name = PV_ERRORS[code] ? `vault.${PV_ERRORS[code]}` : `core.${LEAN_ERRORS[code] ?? code}`; help = PV_HELP[code] ?? CORE_HELP[code] ?? ""; break;
       case "insurance": name = INS_MODULE_ERRORS[code] ? `ins.${INS_MODULE_ERRORS[code]}` : `core.${LEAN_ERRORS[code] ?? code}`; help = INS_HELP[code] ?? CORE_HELP[code] ?? ""; break;
       case "token": name = `spl-token.${SPL_TOKEN_ERRORS[code] ?? code}`; help = code === 3 ? "the destination is a token account of ANOTHER mint (e.g. your USDC account instead of the reward coin's)" : code === 9 ? "the token account does not exist yet: create your associated token account of that mint" : ""; break;

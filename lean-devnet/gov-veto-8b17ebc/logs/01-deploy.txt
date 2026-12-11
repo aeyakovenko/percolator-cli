@@ -1,0 +1,11 @@
+22:08:43.466 deploying governance_module.so (19768 B, sha256 6611b54e341386cdb057adc49c3a75adf0bfc478c559d517b7596081ffb221c0) -> CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN (devnet)
+22:08:49.813     Program Id: CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN
+22:08:49.813     Signature: iuddMdqznJnBJXC4utFyqiMeLYcddWgKNTP59r1qTgWBZboCLUPWdmJb2q3FDgi7w5GuGBTwW51RK9rQtKNZ8FH
+  OK   governance_module CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN: on-chain code sha256 6611b54e341386cdb057adc49c3a75adf0bfc478c559d517b7596081ffb221c0 == the 8b17ebc build (19768 B), upgrade authority = the funder
+22:08:49.891 deploying incentives_module.so (27392 B, sha256 5a21bda746285eeeb1b456f764c5d9f31acdafd1fb6261eda5f3f30d845c02fc) -> CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc (devnet)
+22:08:57.129     Program Id: CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc
+22:08:57.129     Signature: 2auNbrHRCL83eHfG4ouXYeXeG7n1VGMnNrn2ExPhYceFvq3TbBnA3UykihsXXDTwHppbEiRtVY5r3aXxC252x7Z3
+  OK   incentives_module CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc: on-chain code sha256 5a21bda746285eeeb1b456f764c5d9f31acdafd1fb6261eda5f3f30d845c02fc == the 8b17ebc build (27392 B), upgrade authority = the funder
+22:08:57.168 
+=== deploy: 2 ok, 0 failed
+exit=0
