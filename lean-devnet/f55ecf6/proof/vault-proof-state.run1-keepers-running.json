@@ -1,0 +1,107 @@
+{
+  "rows": {
+    "S0.code": {
+      "ok": true,
+      "text": "percolator_vault 9buc28rsYv7u4cbJ3EZ3VDJb4PxWbja1SoRaXcd3mc7y on chain sha256 0540bf83f3cb6eef… == the f55ecf6 pin; the vault account is 304 B",
+      "at": "2026-12-11T19:21:45.855Z"
+    },
+    "A1.stale-deposit": {
+      "ok": true,
+      "text": "(a) DepositVault $1 priced on the last keeper tick's mark: failed ON CHAIN with 106 oracleStale (5ZGUcPTdGX9KAj5ZukoDEdce7hHKMgCW285dbLXpYSztsJa4teJZosiawhNKDQfLxF6vafJzbGGGEXLrNEKT2j2W); simulated ix#8 106 oracleStale; the transaction (RefreshLegs of every open leg, NO oracle update) landed in slot 532006375, the markets' last oracle update before it: [532006312 = 63 slots earlier, 532006312 = 63 slots earlier]. Round 10's vault accepted exactly this (bug check C1)",
+      "sig": "5ZGUcPTdGX9KAj5ZukoDEdce7hHKMgCW285dbLXpYSztsJa4teJZosiawhNKDQfLxF6vafJzbGGGEXLrNEKT2j2W",
+      "code": 106,
+      "at": "2026-12-11T19:21:50.732Z"
+    },
+    "A2.live-deposit": {
+      "ok": true,
+      "text": "(a) the same $1 DepositVault with the adapter Crank of both markets at the head of the transaction (pvLiveMarkIxs: oracle updated in its own slot, then the RefreshLegs) LANDED (35Re3m8PnHnUsWMr7TQrUf7kmJ6MMovjJE53rWWfNN2iWZMx4zuFhr7VywqYXyDE7LTAscWgWjUx3AnnZY22VMeA): the griefer's receipt HkuQfJSYPRvSCuVwQA7obizYZsavj3mHDZ91Cn53pVsr holds 997979 shares",
+      "at": "2026-12-11T19:21:56.326Z"
+    },
+    "invariant.A2 deposit": {
+      "ok": true,
+      "text": "after A2 deposit: vault.totalPendingShares 0 == sum of the queued shares of its 2 receipt(s) 0",
+      "at": "2026-12-11T19:21:56.407Z"
+    },
+    "B1.exit-nothing-pending": {
+      "ok": true,
+      "text": "(b) nothing queued (totalPendingShares 0): the griefer's op 7 RequestVaultAmmExit failed on chain with 512 withdrawNotRequested (client: 512) (5uAVwSDqYa9aH9ogfoCLfshQSwgm2HYThgVthmnfw8Z8ihTDCcTRtJiyWU9CPZYdQKq3v52prDbW25kShdNFZnpB)",
+      "at": "2026-12-11T19:21:57.486Z"
+    },
+    "A3.stale-request": {
+      "ok": true,
+      "text": "(a) RequestWithdrawVault on the ACTIVE markets without the oracle update failed on chain with 106 (5N4RPy3XfZ5NcLRYFSccX5FMoJBCGZEcUTBeLQfHk2JhAobh3dKd81tTSnFsgyg6UmMh7usmdazPbRzESgu3DJT4); with the live mark it LANDED (hFXxrRHoyEuuFEuFp6qwtTAokZDKqzn4wPRq4M3wh89dnwdFWJZRv78vbr9bMdUNS6Pg3AKQ6YCU9wQbU13UeHb): the griefer queued all 997979 shares (exit cap $1.000330), unlock slot 532006746",
+      "at": "2026-12-11T19:22:07.777Z"
+    },
+    "invariant.A3 griefer request": {
+      "ok": true,
+      "text": "after A3 griefer request: vault.totalPendingShares 997979 == sum of the queued shares of its 2 receipt(s) 997979",
+      "at": "2026-12-11T19:22:07.851Z"
+    },
+    "B2.exit-dust": {
+      "ok": true,
+      "text": "(b) only the griefer's dust queued (pending 997979 of 1367056158 shares = 1000330 atoms of NAV 1370276714 vs free capital 1306591508; after it 1369276384 of equity carries totalIm 127370410 (a fifth: 273855276) -> no shortfall): op 7 failed on chain with 517 insufficientLiquidity (client 517; 5CA5CLncGbv21ha9hcryYLcRQ3SK6oGNiJqpVJkmDAPQvjBzi3fPRonfBqLgR92WJyqCewSFM8AAPe2wAwCKrS9H) — a dust request cannot start an exit; op 8 passed the vault's gate (client: pass) and the matcher answered 608 exitNotPending (4579qtLq6eiuxG8Brjxg1RHAkyhqdpnASvkRCLT9iGkUd4e1AKLwuUSQZuTwu9BA2CPRsnYdqDT2S2DtnBRLAbfG) — the dust does not block a cancel",
+      "at": "2026-12-11T19:22:10.146Z"
+    },
+    "invariant.B3 prize request": {
+      "ok": true,
+      "text": "after B3 prize request: vault.totalPendingShares 1367055158 == sum of the queued shares of its 2 receipt(s) 1367055158",
+      "at": "2026-12-11T19:22:14.855Z"
+    },
+    "B3.shortfall": {
+      "ok": true,
+      "text": "(b) the LP prize receipt queued ALL its 1366057179 shares (2YUK9pib3RbpTDLQQJb33vhf1kd1aZE43kdF2wPCaD1xrZwgM7KjT9aJ5hLVgbhhJvuC4v46ZKaiCQAogcwUrH7L): pending 1367055158 of 1367056158 shares = 1369946500 atoms of NAV 1369947503 vs free capital 1306270522; after it 1003 of equity carries totalIm 127353960 (a fifth: 200) -> SHORTFALL; the griefer's op 8 CancelVaultAmmExit failed on chain with 515 withdrawAlreadyPending (client 515; rFmTTFR5gVoiySAYdT83ssZ67WMQ9dzga1oK9HRqYFJm7SDBoXe4XwPWEoXB1bZRreHKZMfo8UdbkmChqUCbYyM) — nobody can cancel while the queue is short of cash",
+      "at": "2026-12-11T19:22:15.996Z"
+    },
+    "B4.exit-started": {
+      "ok": true,
+      "text": "(b) the GRIEFER (no stake in the LP prize, no signature of the vault) sent op 7 and it LANDED (3MgexZSkW3BR1BWwoK968GrdGwTPbBpFPjHpETRfm7Kak23oP7UKPYXtqRGpSPqEgFVjpyT5oEPnhTy52iPbL6b9): the vault's PDA signed the matcher's RequestAmmExit — ctx.exitRequestSlot 532006485, exitUnlockSlot 532006785 (= + cooldown 300); op 7 again failed on chain with 607 (exit already pending; 2LVTC3FW278jUenfFddPEQnS6woD3nsvzNyTu6QWBuRmdAMLYW3o8Nf4zqBWXh4rQbkdibLN5ccBFqaTJtBPi3oH)",
+      "at": "2026-12-11T19:22:18.284Z"
+    },
+    "B5.cooldown": {
+      "ok": true,
+      "text": "(b) before exitUnlockSlot an inventory-INCREASING fill simulated OK (quotes stay live during the cooldown); after exitUnlockSlot 532006785: the taker's BUY of 100 BTC units (the LP's short would grow) failed on chain with 600 paused (3HzJyX7F7q86ud4oNn2mJA5RQ2ivVPEq9EUXY98YNymkLHZzxPafjWj2T1RccCWff7rUHyk9eepjN63vK3s4XeUN); the taker's SELL of 100 (the LP's short shrinks) LANDED (j3aKMRCuCtfeidp9TLzWw8s9UNbhJFu1SDGywZiEPtSkbiBrYERYtjhbCY1s64Mnzo1c7xfiGwjZbd2kbMyMUvT): reducing quotes never stop — the taker is now short 100",
+      "at": "2026-12-11T19:23:36.919Z"
+    },
+    "invariant.B6 prize cancel": {
+      "ok": true,
+      "text": "after B6 prize cancel: vault.totalPendingShares 997979 == sum of the queued shares of its 2 receipt(s) 997979",
+      "at": "2026-12-11T19:23:38.133Z"
+    },
+    "B6.exit-cancelled": {
+      "ok": true,
+      "text": "(b) the LP prize's request cancelled (3Gb6C1DPcrX1pHFTRK4v9SmP4xHTuDThdwyrGWtSDgo8AN99SJae9YrZ4uzLdLeADfxQC1k6t4nFCE2ywCfqXCQL): 997979 dust shares of the griefer stay queued (pending 997979 of 1367056158 shares = 1000325 atoms of NAV 1370270275 vs free capital 1306754537; after it 1369269950 of equity carries totalIm 127031475 (a fifth: 273853990) -> no shortfall); the griefer's op 8 LANDED (3WocBBJKAvf2YNcdKTuJZPbNYnY1RpQ5P3gBMpRXp8wL2GJqM4KTFzhffFiQW1MdSvxH5fdixa6mjc4BZ6a9ACWi): ctx.exitRequestSlot 0, exitUnlockSlot 0 — the dust could not keep the exit alive; an inventory-INCREASING fill simulates OK again",
+      "at": "2026-12-11T19:23:44.452Z"
+    },
+    "invariant.C1 griefer withdraw": {
+      "ok": true,
+      "text": "after C1 griefer withdraw: vault.totalPendingShares 0 == sum of the queued shares of its 1 receipt(s) 0",
+      "at": "2026-12-11T19:23:50.262Z"
+    },
+    "C1.cleanup": {
+      "ok": true,
+      "text": "cleanup: the taker is flat and emptied; the griefer's queued shares paid $1.000138 by a WithdrawVault with RefreshLegs only (the LAX rule: no oracle update needed to leave; 5XqJskBrKGcKHqpUKycNun4nvy7RztshskWk7YTHLnxd6kpsjjEaUQP5WGJFmS3GH8M5xSkY1B2zSsEr33FHKiUQ); totalPendingShares 0; @slot 532006877 V=$2576.001478 SPL=$2576.001478 C=$1579.978131 I=$496.982000 R=$0.000047 Rew=$2.059300 B=$496.982000",
+      "at": "2026-12-11T19:23:50.310Z"
+    }
+  },
+  "sigs": {
+    "A1.stale-deposit.0": "5ZGUcPTdGX9KAj5ZukoDEdce7hHKMgCW285dbLXpYSztsJa4teJZosiawhNKDQfLxF6vafJzbGGGEXLrNEKT2j2W",
+    "A2.live-deposit": "35Re3m8PnHnUsWMr7TQrUf7kmJ6MMovjJE53rWWfNN2iWZMx4zuFhr7VywqYXyDE7LTAscWgWjUx3AnnZY22VMeA",
+    "B1.op7-nothing-pending": "5uAVwSDqYa9aH9ogfoCLfshQSwgm2HYThgVthmnfw8Z8ihTDCcTRtJiyWU9CPZYdQKq3v52prDbW25kShdNFZnpB",
+    "A3.stale-request": "5N4RPy3XfZ5NcLRYFSccX5FMoJBCGZEcUTBeLQfHk2JhAobh3dKd81tTSnFsgyg6UmMh7usmdazPbRzESgu3DJT4",
+    "A3.live-request": "hFXxrRHoyEuuFEuFp6qwtTAokZDKqzn4wPRq4M3wh89dnwdFWJZRv78vbr9bMdUNS6Pg3AKQ6YCU9wQbU13UeHb",
+    "B2.op7-dust": "5CA5CLncGbv21ha9hcryYLcRQ3SK6oGNiJqpVJkmDAPQvjBzi3fPRonfBqLgR92WJyqCewSFM8AAPe2wAwCKrS9H",
+    "B2.op8-dust": "4579qtLq6eiuxG8Brjxg1RHAkyhqdpnASvkRCLT9iGkUd4e1AKLwuUSQZuTwu9BA2CPRsnYdqDT2S2DtnBRLAbfG",
+    "B3.prize-request-all": "2YUK9pib3RbpTDLQQJb33vhf1kd1aZE43kdF2wPCaD1xrZwgM7KjT9aJ5hLVgbhhJvuC4v46ZKaiCQAogcwUrH7L",
+    "B3.op8-shortfall": "rFmTTFR5gVoiySAYdT83ssZ67WMQ9dzga1oK9HRqYFJm7SDBoXe4XwPWEoXB1bZRreHKZMfo8UdbkmChqUCbYyM",
+    "B4.op7-lands": "3MgexZSkW3BR1BWwoK968GrdGwTPbBpFPjHpETRfm7Kak23oP7UKPYXtqRGpSPqEgFVjpyT5oEPnhTy52iPbL6b9",
+    "B4.op7-again": "2LVTC3FW278jUenfFddPEQnS6woD3nsvzNyTu6QWBuRmdAMLYW3o8Nf4zqBWXh4rQbkdibLN5ccBFqaTJtBPi3oH",
+    "B5.open-after-unlock": "3HzJyX7F7q86ud4oNn2mJA5RQ2ivVPEq9EUXY98YNymkLHZzxPafjWj2T1RccCWff7rUHyk9eepjN63vK3s4XeUN",
+    "B5.reduce-after-unlock": "j3aKMRCuCtfeidp9TLzWw8s9UNbhJFu1SDGywZiEPtSkbiBrYERYtjhbCY1s64Mnzo1c7xfiGwjZbd2kbMyMUvT",
+    "B6.prize-cancel": "3Gb6C1DPcrX1pHFTRK4v9SmP4xHTuDThdwyrGWtSDgo8AN99SJae9YrZ4uzLdLeADfxQC1k6t4nFCE2ywCfqXCQL",
+    "B6.op8-lands": "3WocBBJKAvf2YNcdKTuJZPbNYnY1RpQ5P3gBMpRXp8wL2GJqM4KTFzhffFiQW1MdSvxH5fdixa6mjc4BZ6a9ACWi"
+  },
+  "exit": {
+    "requestSlot": "532006485",
+    "unlockSlot": "532006785"
+  }
+}

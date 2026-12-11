@@ -1,0 +1,2 @@
+19:25:46.146 GOTO BTC -2.66% / ETH +2.66% (P1: against the cross and the canary) from BTC +0.00% / ETH +0.00% @slot 532007361
+19:26:44.749 GOTO done: BTC -2.66% ($48670.000000) / ETH +2.66% ($1539.900000) @slot 532007603 after 59 s | conservation OK

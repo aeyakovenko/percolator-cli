@@ -1,0 +1,5 @@
+ROUND-10 BEFORE on 51cCLLpEVAdHCxurBPZEcumjv7URCtaQ8rTaAKW7c47w: vault 336QquciezDZJgYASkMpXdiJ52oxorposrLCRdDHr346 (296 B), program 9buc28rsYv7u4cbJ3EZ3VDJb4PxWbja1SoRaXcd3mc7y
+  DepositVault $1 with RefreshLegs only (NO oracle update in the transaction), sent without preflight: LANDED in slot 532003951 (4YdXUNiEzSWXu6AyCqeD6Hj71io8SaFsevCB7WWTt9KigeYz1WJiFNjTjVBz1FA24YneYoQC1vrqrGMYHFsnBmSB); the markets' last oracle update: [532003913 = 38 slots before, 532003916 = 35 slots before]; receipt FbRcXCMUCkyjcsmkmHcCthk7nDRAnx28g3Fhxyd7iSDt holds 997390 shares
+  REPRODUCES (round 10): a deposit priced on the mark of the last keeper tick is accepted
+conservation: @slot 532003951 V=$2591.000000 SPL=$2591.000000 C=$1589.972662 I=$500.000000 R=$0.000008 Rew=$1.027330 B=$500.000000
+exit=0

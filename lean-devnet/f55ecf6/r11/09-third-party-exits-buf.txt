@@ -1,0 +1,5 @@
+THIRD PARTY J2tMZHhrGougc9ixxnaiNJ2GYGGTzLVgtUdaLTcqZxdJ (its own key signs and pays) on 51cCLLpEVAdHCxurBPZEcumjv7URCtaQ8rTaAKW7c47w
+  ETH buf: 2000000 shares, 2000000 queued, unlock slot 532004368
+  Withdraw + CloseReceipt: 2KYnK6Wyz8TUDT7vLKu35YiXci4mT65sKmSP5nsH4TKoE5pFHGNe1DLvedpopA7u2oU2cWk6iPS8CEAvhu6bp2hw -> paid $2.000000 to ITS token account; the receipt is closed
+conservation: @slot 532004384 V=$2594.000000 SPL=$2594.000000 C=$1592.972660 I=$500.000000 R=$0.000010 Rew=$1.027330 B=$500.000000
+exit=0

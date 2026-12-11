@@ -1,0 +1,52 @@
+CANARY DEVNET on devnet: manifest ../../../percolator-cli/.claude/worktrees/agent-a93ad5860a005fc93/lean-devnet/f55ecf6/manifest-r10-mirror.json, portfolio 7byfB4iEHobSuQc3FrbmqireJS2NTj9oaaYAXqQSjdFe, state ../../../percolator-cli/.claude/worktrees/agent-a93ad5860a005fc93/lean-devnet/f55ecf6/manifest-r10-mirror.canary-state.json
+
+[0 preflight]
+  OK   manifest round 10, layout cross-amm; OracleAmm ctx 536FGaxZydd6iuKmwMVjeRjYugE3cZgTC573mWThXKc5 live and pinned to the LP 9yT2NMxAxexRE5g6dy48Za1GdbqFgU7DKXZF5G1QsCdT ($1377.587830)
+  OK   BTC WBwAY2FkfoNZ4GQV7ihFARZ5CFAW7iLJfwM3TYc2E2y (id 1): Active, mark $46854.674886, oracle age 367 slots, IM 500 / MM 250 / liqFee 50 bps, buffer $250.000000; the LP's inventory 25359 of maxInvQty 27894 (utilisation allows 29401): room for 2535 units = $118.776601; maxFillQty 3984
+  OK   ETH E8osvyR2fUb5mEHHQ84wuRmv8dwFkpNssGEzxAAfhCer (id 2): Active, mark $1448.021616, oracle age 357 slots, IM 500 / MM 250 / liqFee 50 bps, buffer $250.000000; the LP's inventory 820357 of maxInvQty 902392 (utilisation allows 951358): room for 82035 units = $118.788454; maxFillQty 128913
+  OK   the funder's token account holds $23220.000000: CANARY_USD $10.000000 leaves $23210.000000 (at least $1.000000 must stay)
+  OK   the AMM's entry cap: the LP's initial margin $118.804120 of the $137.758783 it may carry (a tenth of its equity $1377.587830); the canary adds ~$9.671180, $9.283483 would be left
+  OK   plan: $10.000000 of collateral, opening cost ~12 bps of the notional, equity 1 % above the initial margin -> notional ~$193.423597 ($96.711798 per leg, inside the AMM's room) = ~19.80x of the equity that is left (IM limit 20.00x)
+  at that leverage it is LIQUIDATABLE after ~2.55 % against both legs at once (BTC down AND ETH up; about twice that on one leg alone) and BANKRUPT after ~5.05 %. The exact figures are printed from the chain once it is open
+  liquidator takeover portfolio DCc7bT5jetsTTf5nTBcA3tk66YXBh9rWFEK8e4sBhpH9: free $80.000000 -> one Liquidate (mode 1) can take over $1600.000000 of notional: a whole canary leg
+  OK   the canary is NOT among the manifest's prize / LP portfolios (the liquidator's OWN_PORTFOLIOS default): it is liquidated like anybody's, without own-winner refreshes
+  OK   ONE simulated transaction [create the portfolio (976 B, rent 0.00284 SOL), InitPortfolio owner = the funder, DepositCollateral $10.000000, OracleAmm fill buy 1032 BTC]: OK (15572 CU)
+  OK   conservation after the preflight (nothing sent): V == SPL == C + I + R + F + B @slot 532003663 V=$2580.000000 SPL=$2580.000000 C=$1579.049558 I=$500.000000 R=$0.000000 Rew=$0.950442 B=$500.000000
+
+[1 the canary portfolio]
+    tx portfolio: 2xxS9g9s1NT3iHqNsaCipBhDZHbmNm9xyebkK8HtMur34L2YpZ3PW6NPY1A6WnB89p1rEsgCb6iSeJRnW1N1SZzS
+  OK   canary 7byfB4iEHobSuQc3FrbmqireJS2NTj9oaaYAXqQSjdFe: owner = the funder, capital $10.000000 + locked $0.000000; account key in /home/ubuntu/.config/solana/lean-f55ecf6-r10mirror-devnet/r10-canary-portfolio.json (0600)
+  OK   conservation after creating the canary: V == SPL == C + I + R + F + B @slot 532003671 V=$2590.000000 SPL=$2590.000000 C=$1589.049558 I=$500.000000 R=$0.000000 Rew=$0.950442 B=$500.000000
+
+[2 open long BTC + short ETH against the OracleAmm, up to the initial-margin limit]
+    BTC: own Pyth crank (oracle age was 375 slots): mark $46831.247549
+    tx BTC.fill.0: 3cfyjk9Xux99NBLp2JBhuXvg4VpXwWUoRFiRmFYa6fAKfYbzjSCU3vpAZfZoRSNkr6x8YXVMxa69Zi5189DSYuQR
+    ETH: own Pyth crank (oracle age was 383 slots): mark $1447.297606
+    ETH fill of 66788 refused (107 insufficientMargin) — the margin is used up: the step is halved
+    ETH: own Pyth crank (oracle age was 7 slots): mark $1446.646871
+    tx ETH.fill.0: 2XdNKRCEiVzxyZWXhYAHatPMzgE67hbLYR6anb9LCwetKgG3peiGw4S8j43ERJMNkm5VUtpSBvso8DdgZ4N51Nkz
+    ETH: own Pyth crank (oracle age was 9 slots): mark $1446.646871
+    tx ETH.fill.33139: 4JkRQ7kaZ7p4f1Df2UpxdZCCpbJ9yaWif8572a8FLGadUJ9dG7EbXBbvLyVL4mTKb1aq2BNq5ya2S3yAjUnJfQqA
+    ETH: own Pyth crank (oracle age was 9 slots): mark $1446.646871
+    tx ETH.fill.49705: 5fNp7dZrKwo1qyQuqFCHtWDwyHQuSgwtcB3cSPYtPVut219rpJteAoJE7tbBe712hFTzPfufhvDD4A3ZcEniqL7L
+    ETH: own Pyth crank (oracle age was 7 slots): mark $1446.646871
+    tx ETH.fill.57994: 2fmuUsQEEjvjaQCDME5smyVzo5XWZK8KobwWTMYrizPzsucTT88mnjbrv9WazSiYdcsdmDuzsWqgaqYt4aKyJReT
+    ETH: own Pyth crank (oracle age was 9 slots): mark $1446.646871
+    tx ETH.fill.62142: TEJhx1FRD6yTTCUvsid5Q7ZcZkDms7CMh3t7zN21Rrm7F3YcnKERfkxtdgM5KM2BFXegFvrSBALLASJnU9dSpEC
+    ETH: own Pyth crank (oracle age was 8 slots): mark $1446.646871
+    tx ETH.fill.64218: 5Ht9DQ4Ht7DaYNW7QeCJKgJAbGTt2q8eHPdiT9mDqeBtyfqPHN8vgTeGKUmrrnwCsBvb5scYtHLZJaxTsv6nXHq9
+    ETH: own Pyth crank (oracle age was 7 slots): mark $1446.646871
+    tx ETH.fill.65257: 4TTkfcCYKqcwogtrmigZ4uZvAER1iYZYEB5SWJ7uXTdy6zu4n8EB8PW1Q3CG1MGKx4eVh1nPaSrz8m7mv6Hfa6qg
+    ETH: own Pyth crank (oracle age was 7 slots): mark $1446.646871
+    tx ETH.fill.65777: 4H32HiqYXjxkFoPnTHNeUfssnbbXiBCPtogHioQXL4ma26YxPzoG2thv2GRiiYQ14byzTWBmTDibzVaa9GuhVRj3
+  canary 7byfB4iEHobSuQc3FrbmqireJS2NTj9oaaYAXqQSjdFe: LONG 2064 BTC ($96.659695 at $46831.247549) + SHORT 66037 ETH ($95.532220 at $1446.646871); equity $9.686309 (capital $4.881510 + locked $4.804799), notional $192.191915 = 19.84x; initial margin $9.609595, maintenance $4.804797. LIQUIDATABLE after BTC -5.18% alone | ETH +4.99% alone | both at once (BTC down AND ETH up) 2.55% each; BANKRUPT after BTC -10.03% | ETH +10.14% | both 5.04%. A move of both markets in the same direction nets out
+  OK   the canary is open at 19.84x (IM limit 20.00x); 9 fill(s)
+  OK   conservation after opening the canary: V == SPL == C + I + R + F + B @slot 532003807 V=$2590.000000 SPL=$2590.000000 C=$1588.438882 I=$499.405907 R=$1.127881 Rew=$1.027330 B=$500.000000
+
+[3 manifest]
+  OK   ../../../percolator-cli/.claude/worktrees/agent-a93ad5860a005fc93/lean-devnet/f55ecf6/manifest-r10-mirror.json: `canary` recorded (top level, not under prizes)
+
+  NEXT: restart the monitor (it shows `canary=…` as a separate position); nothing to do for the liquidator. Watch: npx tsx scripts/lean-canary.ts --status. To take it home instead: --close
+
+CANARY DEVNET: 14 ok, 0 failed (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a93ad5860a005fc93/lean-devnet/f55ecf6/manifest-r10-mirror.canary-state.json)
+exit=0

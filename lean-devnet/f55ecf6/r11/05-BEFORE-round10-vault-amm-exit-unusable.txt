@@ -1,0 +1,6 @@
+ROUND-10 BEFORE on 51cCLLpEVAdHCxurBPZEcumjv7URCtaQ8rTaAKW7c47w: vault 336QquciezDZJgYASkMpXdiJ52oxorposrLCRdDHr346 (296 B), program 9buc28rsYv7u4cbJ3EZ3VDJb4PxWbja1SoRaXcd3mc7y
+  data [7] (f55ecf6's RequestVaultAmmExit) to the round-10 vault program: FAILED {"InstructionError":[1,{"Custom":123}]} (k2HJ2f3ThyYkr7Pv2f8zHgfVbRxB4nHY5K1epMBH5uDidokRdF9Ng79THjx4NxdrdCziUTKTsZD5oRu3vEw6pbw) — round 10 has no such instruction
+  the matcher's RequestAmmExit with our wallet as lpOwner: FAILED {"InstructionError":[1,{"Custom":111}]} (3nut3H9ALrtnmN1PWr9H3s8eHeWH9NHScWdRPitynpjFrwQz3ubwmJS4tMVqcVmF7D15LpHvo3Gv8qqkdk9oRE9C) — the LP's owner is the vault's PDA, and the round-10 vault never signs it: the ctx's exit cooldown is unusable for the vault LP
+  ctx.exitRequestSlot 0
+conservation: @slot 532003964 V=$2591.000000 SPL=$2591.000000 C=$1589.972662 I=$500.000000 R=$0.000008 Rew=$1.027330 B=$500.000000
+exit=0

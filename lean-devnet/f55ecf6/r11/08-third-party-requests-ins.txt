@@ -1,0 +1,5 @@
+THIRD PARTY J2tMZHhrGougc9ixxnaiNJ2GYGGTzLVgtUdaLTcqZxdJ (its own key signs and pays) on 51cCLLpEVAdHCxurBPZEcumjv7URCtaQ8rTaAKW7c47w
+  RequestWithdraw of all 2000000 shares of DNSJUzGXpgrKsXfR4tEWtWeR47wVYtgXRYLPGoRMefyz: 28okVSTUX922UmfrBYT1Ti7wnfrzfzEtACByWaTStS1DvHLdU8oG3Zp1NSmi74yDN6tYpkRSNGgXbuhQqgN366Gf
+  BTC ins: 2000000 shares, 2000000 queued, unlock slot 532004360
+conservation: @slot 532004061 V=$2598.000000 SPL=$2598.000000 C=$1592.972660 I=$502.000000 R=$0.000010 Rew=$1.027330 B=$502.000000
+exit=0

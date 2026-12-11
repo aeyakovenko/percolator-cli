@@ -102,8 +102,8 @@ export const LegOff = {
  *  184 B (176 B before 9db4c10: imBps @6 and minMm @176 are new, copied from the Market at init for the entry cap).
  *  Every parameter is frozen at InitOracleAmm (no owner, no update op); the tail of each slot is adaptive state
  *  rewritten by quotes. exitRequestSlot / exitUnlockSlot are written only by RequestAmmExit / CancelAmmExit, which
- *  the LP portfolio's OWNER signs: with a PercolatorVault as LP (owner = a PDA the vault never signs these with)
- *  they stay 0 and the cooldown is inert. The counters @336..384 are written by fills and read by no gate. */
+ *  the LP portfolio's OWNER signs: with a PercolatorVault as LP that is the vault's PDA, which signs them through the
+ *  vault's permissionless ops 7 / 8 (f55ecf6; gated on the queued shares' cash shortfall: pvAmmExitGate). The counters @336..384 are written by fills and read by no gate. */
 export const AmmOff = {
   magic: 0, status: 4, seq: 8, quotesBase: 16, quoteStride: 16, lpPfl: 80, dex: 112, baseSpreadBps: 144, reduceSpreadBps: 152, maxSkewBps: 160, paused: 168, allowedCount: 169,
   crossBetaBps: 170, toxicFlowMaxBps: 172, basisSurchargeBps: 174, allowedMarkets: 176, impactBps: 240, confMultBps: 248, maxUtilBps: 256,
