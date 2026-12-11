@@ -1,0 +1,56 @@
+--- 17-*: the netted closing fills of the cross's BTC long were refused 0x258 = 600 (the matcher does not quote a netted fill on a market with an ADL haircut: the BTC short side is ADL-reduced since the covered bankruptcy); the vault withdrawal there therefore ran with the LP still holding its BTC short (5 x IM rule: $921.795494 = the free excess). Reduce-only closes instead:
+02:45:24.546   SETUP cross: reduce-only close of 2985 BTC (leg 19000) | 5iEHixJxJXhUS5yy9ZThD9FUHzPWP2wdvrSJJwqUxxkE7RrGvcBWLmJMS3diyt2Am8M8wbNkF3QhvbXMLBMAk5HB
+02:45:25.725   SETUP cross: reduce-only close of 2985 BTC (leg 16015) | 3ybBxZJaGmnDDEzgVtuPe1k9w63F7CYY66Vi3FZveTRp4aPowruQoYR8GNfBzttVgRdbbTN9j3MMZ6FNSnmdebks
+02:45:26.966   SETUP cross: reduce-only close of 2985 BTC (leg 13030) | 2CCGQvnFRmnm32LavYfiNyZpetE5hwSee1EX1eoSvzLCGh2xp44tVHjtsaHH5neXC7WPjZsjqL5CYSe56gTycJrC
+02:45:28.215   SETUP cross: reduce-only close of 2985 BTC (leg 10045) | 4ErHv7f6xu37dmRhhTfM7NSHqMVeEoJjYzXxo51YDrbLynrzJcgUwwgtYXNcVpN52zkkbynu3UGPmimM6yij1csG
+02:45:29.449   SETUP cross: reduce-only close of 2985 BTC (leg 7060) | 5gduCrk9a7btENw2jEEL7qs7trM9EikprmBGjhgzgcoT6HeL7m5BtCTkTBMWn8pHLHmHENv5r7wEjQ8EWDX2CcJx
+02:45:30.637   SETUP cross: reduce-only close of 2985 BTC (leg 4075) | 38RW84oMBu9pngLcDKN2t5Zj7ibKTFs61ef5znrJXa1sUPiA7UaLUk3nbb2YGGpTXuWyi6EB4E9i5chTsB1aiCGP
+02:45:31.882   SETUP cross: reduce-only close of 1090 BTC (leg 1090) | yAKfzeaYUzr7MrkEft8nkWQpYGNwZbcXmwTrmcjufmWNkJCL2PkGkxKPPiNKVrqWBJkZTRNhBNsCwWJjV1xpi7V
+02:45:31.950 ENTRY CAP after closing cross BTC @slot 531757285: LP equity $215.777397 -> cap $21.577739 (a tenth); LP totalIm $0.000000 = 0.00 % of the cap; room $21.577739 | BTC: LP flat 0, slot imBps 500 minMm $1.000000, largest inventory-INCREASING fill now 9526 units ($431.527800); ETH: LP flat 0, slot imBps 500 minMm $1.000000, largest inventory-INCREASING fill now 340074 units ($431.553906)
+02:45:31.960 conservation: @slot 531757285 V=$871.775666 SPL=$871.775666 C=$431.178278 I=$400.000000 R=$0.000057 Rew=$1.467593 B=$39.129738
+02:45:52.779 STATE the LP after the cross closed (its leftover BTC raw basis is a dead leg the liquidator clears) @slot 531757373
+02:45:52.779   BTC Active mark $45300.000000 (-9.40%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $0.000000 cumRepaid $0.000000 (insFronted + cumRepaid == cumFronted) | buffer $19.571531 cumBadDebtPaid $0.428469 | realizedPool $0.000035 totalPosPnl $0.000000 rewardPot $1.038373 activeLegs 0
+02:45:52.780   ETH Active mark $1269.000000 (-15.40%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $89.302316 cumRepaid $89.302316 (insFronted + cumRepaid == cumFronted) | buffer $19.558207 cumBadDebtPaid $0.441793 | realizedPool $0.000022 totalPosPnl $0.000000 rewardPot $0.429220 activeLegs 0
+02:45:52.780   cross BVtRfKXvGUGphDuuYRMfL6ZAhhRkYbnHa41CGWPuaDjk: capital $95.187785 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:45:52.780   vaultLp 5PPqso4wXQSTSWXJavBEwkLHEsHpW4tg4xNbXbwcwo4g: capital $215.777397 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:45:52.780   takeover DtaDcvLXyQrj45hS5qYx7MDA3LHWeuf5vYcAfwVBJ6WK: capital $49.243979 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:45:52.780   canary 6Z1RVzDFmqSSBfCEGDoPiYUDvAmbTXibwSLE4o7Cp6nz: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:45:52.780   vs FSjDF4BAaib9kZTa4UpgG3Ur9p1wKcmbvZgA6BbD6pbS: capital $10.969117 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:45:52.780   tk 47EnadqtJJS8ehx1rdzckZjRBSpm7EipewJ4jxEza9Gv: capital $60.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:45:52.780   victim1 F65mD4DfnpiRB1U8rjdQb5614G5xEbgjqgMkSzEsDDkY: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:45:52.780   victim2 BUkoaASxa5MZdSsWDAd6W7KEsGpzzLEM6LHdQczvEkwF: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:45:52.780   conservation OK: V=$871.775666 SPL=$871.775666 C=$431.178278 I=$400.000000 R=$0.000057 F=$1.467593 B=$39.129738 (C+I+R+F+B=$871.775666)
+02:45:53.638 PercolatorVault 5Lyxcwb76a2XXBoUSaQvBb3vF41M2aGup6sL1g5S7yD2: NAV $215.777397 (LP capital $215.777397 + lockedMm $0.000000; totalIm $0.000000, posPnl $0.000000; 0 open leg(s)), totalShares 202621398 | our receipt: shares 202620398 worth $215.776332; queued 202620398 (unlock slot 531757075, exitCapPayout $215.173943) | 5 x IM rule: free excess $215.777397 = min(capital, NAV - 5 x totalIm $0.000000); largest burn accepted now 202620398 shares -> $215.173943 @slot 531757376
+02:45:53.653 conservation: @slot 531757376 V=$871.775666 SPL=$871.775666 C=$431.178278 I=$400.000000 R=$0.000057 Rew=$1.467593 B=$39.129738
+--- cancel + request again now that the LP is flat and refreshed, then the whole remainder:
+02:45:54.649 CancelWithdrawVault of our receipt simulates OK
+02:45:55.779   SETUP sent | 3Vy9qw7P6nzuPUtSgxj9m1s1TnDGmnrhbRkPvtUtTwLgcgGrSo3CRgdQvT1CqEDjgxxMpEJRDGZM8hMJELctufFF | vault totalShares 202621398 -> 202621398
+02:45:55.844 ENTRY CAP after it @slot 531757385: LP equity $215.777397 -> cap $21.577739 (a tenth); LP totalIm $0.000000 = 0.00 % of the cap; room $21.577739 | BTC: LP flat 0, slot imBps 500 minMm $1.000000, largest inventory-INCREASING fill now 9526 units ($431.527800); ETH: LP flat 0, slot imBps 500 minMm $1.000000, largest inventory-INCREASING fill now 340074 units ($431.553906)
+02:45:55.854 conservation: @slot 531757385 V=$871.775666 SPL=$871.775666 C=$431.178278 I=$400.000000 R=$0.000057 Rew=$1.467593 B=$39.129738
+02:45:56.815 RequestWithdrawVault 202620398 shares simulates OK
+02:45:57.879 SETUP RequestWithdrawVault 202620398 shares of our vault receipt | 2eu7hRv5zXVxh7ghdhceLHX4gvzxU6RqaPTUsWCoHzDpBMsY7raxSRjxbi9RwEGSHsN6i7Kjy6KCPYbCWcSRrGpw
+02:45:57.911 PercolatorVault 5Lyxcwb76a2XXBoUSaQvBb3vF41M2aGup6sL1g5S7yD2: NAV $215.777397 (LP capital $215.777397 + lockedMm $0.000000; totalIm $0.000000, posPnl $0.000000; 0 open leg(s)), totalShares 202621398 | our receipt: shares 202620398 worth $215.776332; queued 202620398 (unlock slot 531757693, exitCapPayout $215.776332) | 5 x IM rule: free excess $215.777397 = min(capital, NAV - 5 x totalIm $0.000000); largest burn accepted now 202620398 shares -> $215.776332 @slot 531757395
+02:45:57.922 conservation: @slot 531757395 V=$871.775666 SPL=$871.775666 C=$431.178278 I=$400.000000 R=$0.000057 Rew=$1.467593 B=$39.129738
+02:45:58.781 waiting for slot 531757693 (now 531757399)
+02:47:14.036 PercolatorVault 5Lyxcwb76a2XXBoUSaQvBb3vF41M2aGup6sL1g5S7yD2: NAV $215.777397 (LP capital $215.777397 + lockedMm $0.000000; totalIm $0.000000, posPnl $0.000000; 0 open leg(s)), totalShares 202621398 | our receipt: shares 202620398 worth $215.776332; queued 202620398 (unlock slot 531757693, exitCapPayout $215.776332) | 5 x IM rule: free excess $215.777397 = min(capital, NAV - 5 x totalIm $0.000000); largest burn accepted now 202620398 shares -> $215.776332 @slot 531757712
+02:47:14.149 WithdrawVault 202620398 shares simulates OK; client: no slot / queue problem, payout $215.776332 vs free excess $215.777397
+02:47:15.294 SETUP WithdrawVault 202620398 shares of our vault receipt | 3Gv3GvF3WcxmKFAPcrwTvhcDcqE1FQNgReG3V9wAVUfJmi3XZEegtwGZTDckeNYYuEDqoM2sR6miTbzo9QfKfi8Z
+02:47:15.316 PAID $215.776332 (predicted $215.776332: MATCH)
+ERR TypeError: Cannot read properties of null (reading 'length')
+    at expectAcc (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/src/lean/percolator-vault.ts:241:9)
+    at parsePvReceipt (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/src/lean/percolator-vault.ts:257:3)
+    at vaultState (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/_r9-liq9-pools.ts:43:106)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/scripts/_r9-liq9-pools.ts:97:283)
+02:47:16.145 STATE FINAL @slot 531757721
+02:47:16.145   BTC Active mark $45300.000000 (-9.40%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $0.000000 cumRepaid $0.000000 (insFronted + cumRepaid == cumFronted) | buffer $19.571531 cumBadDebtPaid $0.428469 | realizedPool $0.000035 totalPosPnl $0.000000 rewardPot $1.038373 activeLegs 0
+02:47:16.145   ETH Active mark $1269.000000 (-15.40%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $89.302316 cumRepaid $89.302316 (insFronted + cumRepaid == cumFronted) | buffer $19.558207 cumBadDebtPaid $0.441793 | realizedPool $0.000022 totalPosPnl $0.000000 rewardPot $0.429220 activeLegs 0
+02:47:16.146   cross BVtRfKXvGUGphDuuYRMfL6ZAhhRkYbnHa41CGWPuaDjk: capital $95.187785 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:16.146   vaultLp 5PPqso4wXQSTSWXJavBEwkLHEsHpW4tg4xNbXbwcwo4g: capital $0.001065 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:16.146   takeover DtaDcvLXyQrj45hS5qYx7MDA3LHWeuf5vYcAfwVBJ6WK: capital $49.243979 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:16.146   canary 6Z1RVzDFmqSSBfCEGDoPiYUDvAmbTXibwSLE4o7Cp6nz: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:16.146   vs FSjDF4BAaib9kZTa4UpgG3Ur9p1wKcmbvZgA6BbD6pbS: capital $10.969117 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:16.146   tk 47EnadqtJJS8ehx1rdzckZjRBSpm7EipewJ4jxEza9Gv: capital $60.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:16.146   victim1 F65mD4DfnpiRB1U8rjdQb5614G5xEbgjqgMkSzEsDDkY: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:16.146   victim2 BUkoaASxa5MZdSsWDAd6W7KEsGpzzLEM6LHdQczvEkwF: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:16.146   conservation OK: V=$655.999334 SPL=$655.999334 C=$215.401946 I=$400.000000 R=$0.000057 F=$1.467593 B=$39.129738 (C+I+R+F+B=$655.999334)

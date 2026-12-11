@@ -1,0 +1,175 @@
+{
+ "portfolios": {
+  "vs": "FSjDF4BAaib9kZTa4UpgG3Ur9p1wKcmbvZgA6BbD6pbS",
+  "tk": "47EnadqtJJS8ehx1rdzckZjRBSpm7EipewJ4jxEza9Gv",
+  "victim1": "F65mD4DfnpiRB1U8rjdQb5614G5xEbgjqgMkSzEsDDkY",
+  "victim2": "BUkoaASxa5MZdSsWDAd6W7KEsGpzzLEM6LHdQczvEkwF"
+ },
+ "signatures": [
+  {
+   "label": "RequestWithdrawVault 800000000 shares of our vault receipt",
+   "sig": "4a1eFJEXxNj8KK7C5uWBEeXnyH65JTmypoqn3cKDS1SpnCbTo19vRaK7PpUvsHtqi6RFYhDwU48cRYXSMMjbT1xi",
+   "at": "2026-12-11T02:25:41.159Z"
+  },
+  {
+   "label": "DepositCollateral $28.800000 into cross BVtRfKXvGUGphDuuYRMfL6ZAhhRkYbnHa41CGWPuaDjk",
+   "sig": "3mE639AomcBheJckkhbM9ePxJXMxqjB2DzB31YGRV3hGv21LaM7mpyDLcFW1RGNaoMJjjnciS6b7eDZ3jgMmYLsm",
+   "at": "2026-12-11T02:28:37.322Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 737 of 19000)",
+   "sig": "67ofHgfnqN6sC5mHyT5TCxwZ6auymMB4B2t1Ja2yvMiezoB8KMe13yUPqDm3MDTt18oguVLHDpze8cP9RTHc9cYb",
+   "at": "2026-12-11T02:28:39.233Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 3722 of 19000)",
+   "sig": "46bGnjc1HKm11iKRTEbfDDLJ8wxmfi2T8kb1oN7Pq2buacyVs138fzm1nqbMzHcmsg9LmwZf6JGhYwEJN2RDCkjz",
+   "at": "2026-12-11T02:28:40.413Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 6707 of 19000)",
+   "sig": "X9hvHdFMxWyZkAvnTtFr52MHXCqoXbq5aMcjqgLA3u2rdwkUx2Uu9Cv64Mgk3Ed52PP2sPFUJSA3ohHXTYmHPu2",
+   "at": "2026-12-11T02:28:41.546Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 9692 of 19000)",
+   "sig": "4CNgaqCciNSxV1rND4ZmaDrr7NwSd3Cewmvx13YgprfkSU3FpJg5s3aqD8dxWEkTviPqse8F66hDyKgCayFA6UfE",
+   "at": "2026-12-11T02:28:42.650Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 12677 of 19000)",
+   "sig": "3qYGyMyAZ7zcd3msvPVtzR2ixasAbzMMP3nuWwL6LSKdxnEDHBNVPfHHGm8Y7p37N9F8SN1x7gYZFwVMJG2T7Z1N",
+   "at": "2026-12-11T02:28:43.809Z"
+  },
+  {
+   "label": "cross: long 2985 BTC against the vault's OracleAmm (held 15662 of 19000)",
+   "sig": "2orWBfbthGqfprsbQbTo6fc3K2ycyKqG5JvHiFotAAzrBo6A6WLGxfRZAt6A9xXaBvpJ9utgyJJPF9G6bjDjaKHM",
+   "at": "2026-12-11T02:28:44.972Z"
+  },
+  {
+   "label": "cross: long 353 BTC against the vault's OracleAmm (held 18647 of 19000)",
+   "sig": "3u3xXzmnUtPUBchVaHgA4T3gP46oExTc2rRTrNSM1s9xUTmgovA1bUzoVspAnyutYtDVk6ePM4QG4n9R3DmsA6L3",
+   "at": "2026-12-11T02:28:46.089Z"
+  },
+  {
+   "label": "WithdrawVault 418460214 shares of our vault receipt",
+   "sig": "3dfkpJhPq5DcMex8EJaPhEEHaZLfh1kUCBEftgWUtkRoAfkdVJnkuM5mGVR5N6MpCeqb6MN7t6NfoZPkuXysmU8e",
+   "at": "2026-12-11T02:28:52.494Z"
+  },
+  {
+   "label": "vs: InitPortfolio + DepositCollateral $32.000000",
+   "sig": "4gcFvQfM5UjTj5AjeQtGEGUjXPt81RHRGeJTsypdEcngJ8pSkqS95Wbg78gYZ7jx7LLvYT4juKWgLTQRac8oX6AR",
+   "at": "2026-12-11T02:28:55.424Z"
+  },
+  {
+   "label": "vs: short 2985 BTC against the vault's OracleAmm (held 0 of 12000)",
+   "sig": "cX9hhmeioHxmrQjBGzKRXTUxXyrmRUvZbfzEThzVJQg8VtAa5CkDYq3oddQYujTrnAeyo1AmCDukiNmVqACVhy3",
+   "at": "2026-12-11T02:28:57.395Z"
+  },
+  {
+   "label": "vs: short 2985 BTC against the vault's OracleAmm (held 2985 of 12000)",
+   "sig": "gjFtjhfTfmioYEmG1n3mmiDDq5DFSCPKjhk1FUyUVFi3iAejFQ3v81DeZGqFBJksFT7QPXckhqvVYkebQ4oSAZN",
+   "at": "2026-12-11T02:28:58.583Z"
+  },
+  {
+   "label": "vs: short 2985 BTC against the vault's OracleAmm (held 5970 of 12000)",
+   "sig": "3ViQTzAAC7ECZBHpNdWwTnjnqHYPbzutJm6wVf4Bxn6P95XKdvKbD4hBwUA82oj8Yzunf6y9nJeB7FqaTu63rWgu",
+   "at": "2026-12-11T02:28:59.764Z"
+  },
+  {
+   "label": "vs: short 2985 BTC against the vault's OracleAmm (held 8955 of 12000)",
+   "sig": "2Kwy4erQ4ebYVZGQeGkcQnVD8qMeRD7JufnPDTSQMm3fqgP74DJ1iWfetXu8MrijaxNV3gxW4KGwGCeeFuQkKsYK",
+   "at": "2026-12-11T02:29:02.524Z"
+  },
+  {
+   "label": "vs: short 60 BTC against the vault's OracleAmm (held 11940 of 12000)",
+   "sig": "58dLxefr3rzGnwH7Ntp5FnWXjDbNFg3QPbGPBctQGhyBEnyVAk81PHswWFbcqK24p2cfsE5pi4U9zZsCQtKwfpxc",
+   "at": "2026-12-11T02:29:03.643Z"
+  },
+  {
+   "label": "tk: InitPortfolio + DepositCollateral $60.000000",
+   "sig": "4evgm5XwzA8ENRMJCoXBE38uYBypMPdZ3ftzYiLroBTPKW2kmn2Zz1wbEMxEtLQEK6m4cRYnw9jZkJP7bcA4brwE",
+   "at": "2026-12-11T02:29:06.432Z"
+  },
+  {
+   "label": "RefreshLeg cross ETH (by the funder, permissionless)",
+   "sig": "3mpSUh1de6f2vfVNEYXkpsNdmU317RixggwWnXfL59xxuhjBUELV9QYP5JyM98v1CBFrK1rWuF7Hnq8F8GtyWNku",
+   "at": "2026-12-11T02:34:19.084Z"
+  },
+  {
+   "label": "victim1: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "3WBvVzz2ocBKzgJs8fx2PzetspRG8zW9jchQ7YtjTJ7z1P3skpTE28wnnBHCdvNkRfmXZGLRF3qFgXDT7SrG6hkN",
+   "at": "2026-12-11T02:35:09.566Z"
+  },
+  {
+   "label": "victim1: long 742 BTC against the vault's OracleAmm",
+   "sig": "3mQnvBZ28oz5obSYAoexJVpc8bfQjsCWrHa8FP14FhgmkjuKNSAxdofL1YceMEQBFpVW3u923HKEYF9e61Y41Gbc",
+   "at": "2026-12-11T02:35:10.693Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 633333)",
+   "sig": "3Qp6hAsQcYvBsBiZkssV3JKeiGyReL7WXd3MUNzFVBefnwZCiuFPP4V96GpLJv2hXVieB9Y6ZtiaLB9wQtkC9q25",
+   "at": "2026-12-11T02:38:41.108Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 533810)",
+   "sig": "5tRehJwrMzT8yaSaqMcYCgH4D7zX5MZStAeDjfrHJZmuUu2EH53HDDBJpr3oeszLgkhQDNGECt7Kx4nUR9FLtPEU",
+   "at": "2026-12-11T02:38:42.215Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 434287)",
+   "sig": "65hWqdeqjKaKNiePD8jzWN1MSHwwjWDVyX1j4wZH4AvvA2SFcWLncbV9unvwoToTEYG8mFvMvSAAyAi6HKB4E8cb",
+   "at": "2026-12-11T02:38:43.399Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 334764)",
+   "sig": "565tnXs7F6f4VMCCyqBa7spd5cUmqGHnA7qUnacoMB2JKJZfdhbqfXQDSb3FiZMwv3dAp3EhmeX4mbj9hVPELtLD",
+   "at": "2026-12-11T02:38:44.517Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 235241)",
+   "sig": "TVx2nUPd9UTdqNwBD3G3LGc2iEv6sv4FdB2VB24cUqftBTKA75QT6ezNZCr1tdJjFcJxX2xTgnjzpTGXHXCxPz4",
+   "at": "2026-12-11T02:38:45.687Z"
+  },
+  {
+   "label": "cross: buy 99523 ETH to close (leg 135718)",
+   "sig": "XwifgHo1cdNqA36C2UXdVR71xZFrGKsbucDAVCCrYqopxd7LDTCB5b3RtphpotqkirW1cihepEonCuWeQXReARA",
+   "at": "2026-12-11T02:38:46.866Z"
+  },
+  {
+   "label": "cross: buy 36195 ETH to close (leg 36195)",
+   "sig": "2jDTNN9c6KmWfCweryA35qUoqJVM7wqqzMQBc87xrnnBapZNN96ixcNStwb4H1ndHzPrzTejoBU8D6ppiSTYB3Z6",
+   "at": "2026-12-11T02:38:48.060Z"
+  },
+  {
+   "label": "victim2: InitPortfolio + DepositCollateral $2.000000",
+   "sig": "2rSkoJDccdryfQvQ5RWrRQ9iDtBSWJeF7nRVV5Jwjn73bzVfVa4iDRHCyeooMHCEBDkysPcS6dUHDTC1phSeMjMA",
+   "at": "2026-12-11T02:38:50.054Z"
+  },
+  {
+   "label": "victim2: long 26490 ETH against the vault's OracleAmm",
+   "sig": "3HhoTTDcx85LbdX5J5ZFa5JHzQJ71pUbVUjJBjuKqC3fgYmDQe7qZ6ByLvDgSW3Xs7N4tkaCXv977qMqgTwruWux",
+   "at": "2026-12-11T02:38:51.219Z"
+  },
+  {
+   "label": "RequestWithdrawVault 1070637070 shares of our vault receipt",
+   "sig": "4s7nidcNhSK2WA5uhLF4j9ma5p4tD86YAKytYejAtDeGVuRGBxV5yxs5MZshxLRCpYwbHu3tkPJZSBg9LYgWUW6k",
+   "at": "2026-12-11T02:43:29.627Z"
+  },
+  {
+   "label": "WithdrawVault 868016672 shares of our vault receipt",
+   "sig": "3fzNyLtivT4dkL6ov9iqkGvNqwkDEVBHgjqmn2Lij4dbCZ7g9ndcXRXZ8AQJbfwkupx1wbQGZnHKsfd3DkuHfnC5",
+   "at": "2026-12-11T02:44:47.082Z"
+  },
+  {
+   "label": "RequestWithdrawVault 202620398 shares of our vault receipt",
+   "sig": "2eu7hRv5zXVxh7ghdhceLHX4gvzxU6RqaPTUsWCoHzDpBMsY7raxSRjxbi9RwEGSHsN6i7Kjy6KCPYbCWcSRrGpw",
+   "at": "2026-12-11T02:45:57.878Z"
+  },
+  {
+   "label": "WithdrawVault 202620398 shares of our vault receipt",
+   "sig": "3Gv3GvF3WcxmKFAPcrwTvhcDcqE1FQNgReG3V9wAVUfJmi3XZEegtwGZTDckeNYYuEDqoM2sR6miTbzo9QfKfi8Z",
+   "at": "2026-12-11T02:47:15.294Z"
+  }
+ ]
+}

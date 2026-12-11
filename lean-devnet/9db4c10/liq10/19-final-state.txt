@@ -1,0 +1,12 @@
+02:47:31.761 STATE FINAL state of the liq10 deployment (keepers stopped) @slot 531757785
+02:47:31.762   BTC Active mark $45300.000000 (-9.40%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $0.000000 cumRepaid $0.000000 (insFronted + cumRepaid == cumFronted) | buffer $19.571531 cumBadDebtPaid $0.428469 | realizedPool $0.000035 totalPosPnl $0.000000 rewardPot $1.038373 activeLegs 0
+02:47:31.762   ETH Active mark $1269.000000 (-15.40%) | oi L 0 S 0 | raw L 0 S 0 | adl L 1000000000 S 1000000000 | insurance $200.000000 insFronted $0.000000 cumFronted $89.302316 cumRepaid $89.302316 (insFronted + cumRepaid == cumFronted) | buffer $19.558207 cumBadDebtPaid $0.441793 | realizedPool $0.000022 totalPosPnl $0.000000 rewardPot $0.429220 activeLegs 0
+02:47:31.762   cross BVtRfKXvGUGphDuuYRMfL6ZAhhRkYbnHa41CGWPuaDjk: capital $95.187785 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:31.762   vaultLp 5PPqso4wXQSTSWXJavBEwkLHEsHpW4tg4xNbXbwcwo4g: capital $0.001065 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:31.762   takeover DtaDcvLXyQrj45hS5qYx7MDA3LHWeuf5vYcAfwVBJ6WK: capital $49.243979 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:31.762   canary 6Z1RVzDFmqSSBfCEGDoPiYUDvAmbTXibwSLE4o7Cp6nz: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:31.762   vs FSjDF4BAaib9kZTa4UpgG3Ur9p1wKcmbvZgA6BbD6pbS: capital $10.969117 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:31.762   tk 47EnadqtJJS8ehx1rdzckZjRBSpm7EipewJ4jxEza9Gv: capital $60.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:31.762   victim1 F65mD4DfnpiRB1U8rjdQb5614G5xEbgjqgMkSzEsDDkY: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:31.762   victim2 BUkoaASxa5MZdSsWDAd6W7KEsGpzzLEM6LHdQczvEkwF: capital $0.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+02:47:31.762   conservation OK: V=$655.999334 SPL=$655.999334 C=$215.401946 I=$400.000000 R=$0.000057 F=$1.467593 B=$39.129738 (C+I+R+F+B=$655.999334)
