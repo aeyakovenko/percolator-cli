@@ -168,6 +168,8 @@ interface PvMoveArgs { vault: PublicKey; receipt: PublicKey; owner: PublicKey; v
  *  Data [2, amount u64, minSharesOut u64] = 17 B (511 when the deposit would mint fewer shares; 0 = no floor).
  *  `receipt`: a fresh 152 B account owned by the vault program (zeroed; `receiptSigner` REQUIRED, the receipt keypair
  *  signs) or a receipt this owner already holds in this vault (its lockup restarts; a queued request stays). */
+/** INCENTIVES: a deposit onto an EXISTING receipt resets its startSlot — with a distributor configured use the
+ *  ...WithSubmit wrapper of incentives-module.ts, which submits the receipt for the current epoch first. */
 export function pvDeposit(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveArgs & { sourceToken: PublicKey; amount: bigint; receiptSigner?: boolean; minSharesOut?: bigint }) {
   const fn = "pvDeposit", amount = u64Arg(fn, "amount", a.amount);
   if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0`);

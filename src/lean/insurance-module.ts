@@ -167,6 +167,8 @@ function moveKeys(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs, to
  *  `receiptSigner`: mark the receipt as a signer — REQUIRED for a FRESH receipt (magic == 0; MissingRequiredSignature
  *  otherwise), not needed for a receipt that already holds this owner's shares. The receipt keypair must then sign
  *  the transaction (it signs the one that creates the receipt account anyway). */
+/** INCENTIVES: a deposit onto an EXISTING receipt resets its startSlot — with a distributor configured use the
+ *  ...WithSubmit wrapper of incentives-module.ts, which submits the receipt for the current epoch first. */
 export function insDeposit(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs & { sourceToken: PublicKey; amount: bigint; minShares?: bigint; receiptSigner?: boolean }) {
   const fn = "insDeposit", amount = u64Arg(fn, "amount", a.amount);
   if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0`);
