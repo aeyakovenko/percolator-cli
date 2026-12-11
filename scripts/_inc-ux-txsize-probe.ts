@@ -36,7 +36,7 @@ const openOf = (p: Portfolio) => p.legs.filter((l) => l.side !== SIDE.FLAT && l.
     return tx.serialize({ requireAllSignatures: false, verifySignatures: false }).length; };
   for (const [name, ixs] of [["A cranks + counterparty refreshes + vault refreshes + submit + deposit", [...cranks, ...cps, ...own, ...tail]], ["B cranks + vault refreshes + submit + deposit", [...cranks, ...own, ...tail]], ["C cranks + vault refreshes + deposit (no submit)", [...cranks, ...own, tail[1]]]] as [string, TransactionInstruction[]][]) {
     const n = await size(ixs), sim = await simulate(conn, alex.publicKey, ixs.filter((x) => !x.programId.equals(INC)));
-    say(`${name}: ${ixs.length} ix (${cps.length} counterparty refreshes), ${n} bytes (limit 1232) -> ${n > 1232 ? "TOO LARGE" : "fits"}; simulation of its vault part (without the submit): ${sim.ok ? "OK" : sim.name}`);
+    say(`${name}: ${ixs.length} ix (${ixs.filter((x) => cps.includes(x)).length} counterparty refreshes), ${n} bytes (limit 1232) -> ${n > 1232 ? "TOO LARGE" : "fits"}; simulation of its vault part (without the submit): ${sim.ok ? "OK" : sim.name}`);
     for (const l of sim.logs.filter((x) => /failed|Error/.test(x)).slice(0, 2)) say(`   log: ${l}`);
   }
 })().catch((e) => { say(`FATAL ${String((e as Error)?.stack ?? e)}`); process.exit(1); });

@@ -212,7 +212,7 @@ export const incReader = (conn: Connection): IncReader => ({
   getRent: (size) => conn.getMinimumBalanceForRentExemption(size),
 });
 export type IncSubmitStatus = "no-distributor" | "no-target" | "zero-weight" | "no-receipt" | "before-genesis" | "submit" | "claim+submit" | "forfeit+submit" | "blocked-skipped"
-  | "submit-prev" | "wait";
+  | "submit-prev" | "wait" | "claim" | "nothing";
 export interface IncSubmitPlan { status: IncSubmitStatus; ixs: TransactionInstruction[]; epoch?: bigint; why: string }
 
 /**
@@ -292,6 +292,12 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
   }
   // 3. the current epoch
   if (weightAt(epoch) === 0n) return { status: "zero-weight", ixs: [], epoch, why: `the target's weight is 0 in epoch ${epoch}` };
+  // a submit that would score nothing (a queued receipt, a deposit / cancel in this very slot) is not sent: it would
+  // only pay rent (a 160 B checkpoint, or the epoch's 72 B pool, which is never refunded)
+  const cs = incEpochSlots(cfg, epoch), nowDelta = incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot,
+    countedSlot: k && k.lastEpoch === epoch ? k.lastCountedSlot : 0n, weight: weightAt(epoch), epochLenSlots: cfg.epochLenSlots, epochStart: cs.start, epochEnd: cs.end, slot });
+  if (nowDelta === 0n) return claimedOld ? { status: "claim", ixs, epoch, why: `${oldWhy.replace(/, then $/, "")}; nothing of epoch ${epoch} to submit yet` }
+    : { status: "nothing", ixs: [], epoch, why: `${forfeitOld ? oldWhy.replace(/, then $/, "") + " (not needed yet); " : ""}a SubmitReceipt now would add 0 to epoch ${epoch}${rc.pendingShares > 0n ? " (a withdrawal is queued: the receipt earns nothing until CancelWithdraw)" : ""}: nothing sent` };
   if (!isPool(pb)) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Pool, record: deriveIncPool(I, inc.cfg, epoch), cfg: inc.cfg, key2: le8(epoch), lamports: BigInt(await rd.getRent(INC_POOL_SIZE)) }), incInitEpochPool(I, { cfg: inc.cfg, epoch }));
   ixs.push(incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch, receipt: a.receipt, forfeitOwner: forfeitOld ? a.owner : undefined }));
   return { status: claimedOld ? "claim+submit" : forfeitOld ? "forfeit+submit" : "submit", ixs, epoch, why: `${oldWhy}SubmitReceipt(epoch ${epoch})` };

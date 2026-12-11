@@ -1,6 +1,6 @@
 /**
  * IncentivesModule client, the user's side: the reward status view (what am I owed, when can I claim, what next), the
- * claim builder (always the owner's own ATA), the RequestWithdraw wrappers (submit first), checkpoint discovery filters
+ * claim builder (always the owner's own ATA), the RequestWithdraw wrappers (submit first), the grace-window planner
  * and the program-aware error decoder. No RPC.
  */
 import { test } from "node:test";
@@ -177,4 +177,19 @@ test("status: in the grace window with the previous score unclaimed and counted 
   const s = st(1_045n, chkBuf(0n, 2_000n, false, 1_040n), vaultReceipt(), pools([0n, 4_000n], [1n]));
   assert.equal(s.next, "wait-claim"); assert.equal(s.unsubmitted!.epoch, 1n);
   assert.match(s.text, /estimate until slot 1060.*then claim it and submit epoch 1 \(\+500 so far/);
+});
+
+test("a submit that would score 0 is not sent (it would only pay the checkpoint / non-refundable pool rent): queued receipt; an open older claim is still sent", async () => {
+  // fully queued since 1030; now 1070 (epoch 1, after the grace window of epoch 0); no pool 1 yet; epoch-0 score claimed
+  const queued: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 4_000n, 1_030n)], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(0n, 1_000n, true, 1_030n)], [deriveIncPool(INC, CFG, 0n), poolBuf(0n)]];
+  const a = { receipt: RECEIPT, targetKey: VAULT, owner: OWNER };
+  const n = await incSubmitNow(chain(queued, 1_070n), bind, a);
+  assert.equal(n.status, "nothing"); assert.equal(n.ixs.length, 0); assert.match(n.why, /queued/);
+  // the same receipt with its epoch-0 score UNCLAIMED: the claim is still built, the zero submit is not
+  const owed = queued.map(([k, v]): [PublicKey, Buffer] => [k, k.equals(deriveIncCheckpoint(INC, CFG, RECEIPT)) ? chkBuf(0n, 1_000n, false, 1_030n) : v]);
+  const c = await incSubmitNow(chain(owed, 1_070n), bind, a);
+  assert.equal(c.status, "claim"); assert.deepEqual(kinds(c.ixs), ["other", `inc:${INC_IX.ClaimEpoch}`]);
+  // a fresh receipt deposited in this very slot: nothing to count, no checkpoint rent
+  const fresh: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 0n, 0n, 1_070n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+  assert.equal((await incSubmitNow(chain(fresh, 1_070n), bind, a)).ixs.length, 0);
 });
