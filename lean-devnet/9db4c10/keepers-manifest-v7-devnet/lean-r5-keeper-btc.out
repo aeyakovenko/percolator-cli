@@ -1,0 +1,46 @@
+=== 2026-12-11T04:22:35Z quote-keeper starting (args: --live) ===
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2026-12-11T04:22:36.006Z fee payer = the oracle key 4GqnxqoXkLHHVX3eRF72tLP4Lko6t6kdxEEyh49UETyo (0.18886 SOL)
+2026-12-11T04:22:36.046Z oracle adapter: the pinned oracle_adapter build (abi.ts LEAN_CODE: first built at 747e2c9, 23904 B; on-chain code hash)
+2026-12-11T04:22:36.062Z FEED-AGE trigger ON: a Pyth update is posted once the price account is 20s old (FEED_MAX_AGE_S 30 - FEED_AGE_LEAD_S 10), whatever the mark gap; stopped only by an EMPTY spend budget
+2026-12-11T04:22:36.062Z ORACLE_SOURCE=pyth: feed e62df6c8b4a8… price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV adapter cfg 4XnnTnJ3FuKNP461pDKZvs3wpYDPnzPYFV9AD1deLfFa (maxFeedAge 60s, maxConf 50 bps) PDA 4wsyn2XMtT3wyiHsu1Dy6CwFimoxw3qWTwPUoY5iP4bd
+2026-12-11T04:22:36.072Z budget governor ON (Pyth-only, no Custom feed): budget 5.00000 SOL/day ($355.00) shared by 2 keeper(s): spent 24h 0.01026 SOL, last hour 0.00445 -> projected 0.10680 SOL/day ($7.58/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 1042 txs 0.00521 SOL {"mark-pyth":"1042tx/5210000"}; mandatory (liveness pushes 0.00090 + feed-age posts of a flat market 0.04320) 0.04410 SOL/day for this keeper
+2026-12-11T04:22:36.082Z symbol BTC market AMWueao44YkL8F4XsMQN9ucQiXcgmDWJq6afJFSPpbuh
+2026-12-11T04:22:36.082Z manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a2928829c537baa1c/lean-devnet/9db4c10/manifest-v7-devnet.json program 7sQB34jvDu9Jf1tyuuB2upt3RhkotMrNUXGnmf6uNMau oracle 4GqnxqoXkLHHVX3eRF72tLP4Lko6t6kdxEEyh49UETyo lock /tmp/lean-quote-keeper-AMWueao44YkL8F4XsMQN9ucQiXcgmDWJq6afJFSPpbuh.lock health /tmp/lean-quote-keeper-AMWueao44YkL8F4XsMQN9ucQiXcgmDWJq6afJFSPpbuh.health.json
+2026-12-11T04:22:36.082Z quote keeper started: market AMWueao44YkL8F4XsMQN9ucQiXcgmDWJq6afJFSPpbuh threshold 4 bps, poll 2000 ms, min interval 2000 ms, heartbeat at 40% of maxStaleness, max 1800 pushes/h, sources pyth, LIVE
+2026-12-11T04:22:36.126Z oracle authority is the adapter PDA 4wsyn2XMtT3wyiHsu1Dy6CwFimoxw3qWTwPUoY5iP4bd: pushes are [post Pyth update, adapter Crank]
+2026-12-11T04:22:38.053Z push 46877.38->46887.61 gap 2.18 bps reason feed-age age 139 step 10227535/23438691 5G3RZCcSCwyd…
+2026-12-11T04:22:38.053Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) shorts pay 45900 atoms per unit = 0.0098 bps over 139 slots
+2026-12-11T04:22:38.053Z ALARM the Pyth price account is 42s old (FEED_MAX_AGE_S 30): health degraded — the OracleAmm rejects every fill (300) once the account is older than its maxFeedAge
+2026-12-11T04:22:40.100Z the Pyth price account is fresh again (4s)
+2026-12-11T04:22:58.617Z push 46887.61->46879.37 gap 1.75 bps reason feed-age age 78 step 8238947/23443804 UXavEWLZ73gs…
+2026-12-11T04:22:58.617Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) longs pay 26048 atoms per unit = 0.0056 bps over 78 slots
+2026-12-11T04:23:19.151Z push 46879.37->46887.09 gap 1.64 bps reason feed-age age 75 step 7723246/23439685 3SRA7fisXKcX…
+2026-12-11T04:23:19.151Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) shorts pay 25067 atoms per unit = 0.0053 bps over 75 slots
+2026-12-11T04:23:39.592Z push 46887.09->46870.05 gap 3.63 bps reason feed-age age 77 step 17043283/23443546 RAMP 5EHALBQtSGV4…
+2026-12-11T04:23:39.592Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) longs pay 25722 atoms per unit = 0.0055 bps over 77 slots
+2026-12-11T04:24:00.157Z push 46870.05->46871.88 gap 0.39 bps reason feed-age age 77 step 1831497/23435025 646KxpPzFioF…
+2026-12-11T04:24:00.157Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) shorts pay 25713 atoms per unit = 0.0055 bps over 77 slots
+2026-12-11T04:24:20.693Z push 46871.88->46874.04 gap 0.46 bps reason feed-age age 78 step 2162200/23435941 3YERg3pT56hw…
+2026-12-11T04:24:20.693Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) shorts pay 26039 atoms per unit = 0.0056 bps over 78 slots
+2026-12-11T04:24:41.586Z push 46874.04->46862.49 gap 2.46 bps reason feed-age age 76 step 11558244/23437022 2wnvZu8PyUuq…
+2026-12-11T04:24:41.586Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) longs pay 25390 atoms per unit = 0.0054 bps over 76 slots
+2026-12-11T04:24:58.052Z push 46862.49->46884.50 gap 4.69 bps reason gap age 60 step 22010170/23431243 RAMP 42HHhjKsehLg…
+2026-12-11T04:24:58.052Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) shorts pay 20176 atoms per unit = 0.0043 bps over 60 slots
+2026-12-11T04:25:04.389Z push 46884.50->46907.94 gap 5.01 bps reason gap age 17 step 23442248/23442248 RAMP (capped, more to come) 663BTDTGzJem…
+2026-12-11T04:25:04.389Z   via adapter: posted Pyth update + crank, 2 txs
+2026-12-11T04:25:25.007Z push 46907.94->46905.56 gap 0.50 bps reason feed-age age 78 step 2379219/23453969 248epWEiT6Va…
+2026-12-11T04:25:25.007Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) longs pay 26059 atoms per unit = 0.0056 bps over 78 slots
+2026-12-11T04:25:45.567Z push 46905.56->46918.35 gap 2.72 bps reason feed-age age 76 step 12785878/23452779 RAMP 4GPG48R61ziL…
+2026-12-11T04:25:45.567Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) shorts pay 25407 atoms per unit = 0.0054 bps over 76 slots
+2026-12-11T04:26:06.147Z push 46918.35->46922.21 gap 0.82 bps reason feed-age age 76 step 3860197/23459172 49MhbnMvNW75…
+2026-12-11T04:26:06.147Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) shorts pay 25414 atoms per unit = 0.0054 bps over 76 slots
+2026-12-11T04:26:26.412Z push 46922.21->46903.95 gap 3.89 bps reason feed-age age 79 step 18255514/23461102 RAMP 5Kgo4Pm8Cji6…
+2026-12-11T04:26:26.412Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) longs pay 26393 atoms per unit = 0.0056 bps over 79 slots
+2026-12-11T04:26:46.929Z push 46903.95->46893.03 gap 2.32 bps reason feed-age age 78 step 10918952/23451974 5yg7QvsCzHHP…
+2026-12-11T04:26:46.930Z   via adapter: posted Pyth update + crank, 2 txs; funding (predicted) longs pay 26057 atoms per unit = 0.0056 bps over 78 slots
+2026-12-11T04:26:50.775Z SIGTERM received: shutting down
+2026-12-11T04:26:50.775Z heartbeat: pushes today 14 (total 14 {"feed-age":12,"gap":2}), price pushes last hour 2/1800, max gap 5.01 bps (all-time 5.01), last push 4s ago, oracle age ?/? (max seen 2%), AMM unavailable 0s, price account age 5s (max seen 40s, pushed from 20s), send failures 0, spot ok rejects {}, health 0
+2026-12-11T04:26:50.775Z quote keeper stopped
+2026-12-11T04:26:50.776Z final: budget 5.00000 SOL/day ($355.00) shared by 2 keeper(s): spent 24h 0.01053 SOL, last hour 0.00440 -> projected 0.10560 SOL/day ($7.50/day at $71/SOL), bucket 100% trigger x1.00; this keeper: 1070 txs 0.00535 SOL {"mark-pyth":"1070tx/5350000"}; fees measured from 28 landed txs: 140000 lamports actual vs 140000 estimated; 0 never landed (refunded), 0 pending
+2026-12-11T04:26:50.776Z final: pyth pushes 14 (posted 14, crank-only 0, failed 0) in 28 txs / 28 signatures = 140000 lamports (10000/push), 4749 pushes/day = 0.04749 SOL/day at the observed rate; pyth source {"reads":111,"ok":111,"rejected":0,"hermesErrors":0,"maxDevBps":3.1234332799845115}

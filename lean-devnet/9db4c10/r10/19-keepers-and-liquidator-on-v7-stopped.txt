@@ -1,0 +1,4 @@
+AMWueao44YkL8F4XsMQN9ucQiXcgmDWJq6afJFSPpbuh: keeper pid 1542013 stopped
+8ZqG2pscM9Koewr68uN3ZxcZv4LGd9oukSedLSSnYy7P: keeper pid 1542012 stopped
+liquidator pid 1542034 stopped
+exit=0

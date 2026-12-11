@@ -1,0 +1,4 @@
+README-r10-scratch.md updated from manifest-v7-devnet.json
+markers in the scratch copy: 4 (expected 4); round-9 markers left: 0 (expected 0)
+--- monitor --once on the devnet v7 manifest
+04:26:50 [baseline] BTC ins=$248.39 buf=$248.39 status=Active mark=$46893.030969 oi=27215/27215 fund=cap5bps/8h net=+0.0085bps(longs) | ETH ins=$248.39 buf=$248.39 status=Active mark=$1456.412985 oi=876940/876940 fund=cap5bps/8h net=-0.0013bps(shorts) | userCross=$120.10795 [BTC L 25152 + ETH S 810464 19.64x; collateral $119.710845] | ammLp=$1369.612329 [BTC S 27215 + ETH L 876940 1.86x; collateral $1369.520135] | canary=$9.647397 [BTC L 2063 + ETH S 66476 20.06x; collateral $9.652403] | amm=live spread=3/3bps | rewardPot=BTC:$0.51455,ETH:$0.514578 | insLp=BTC:$248.389 (248389000/248390000 shares),BTC.buf:$248.389 (248389000/248390000 shares),ETH:$248.389 (248389000/248390000 shares),ETH.buf:$248.389 (248389000/248390000 shares)

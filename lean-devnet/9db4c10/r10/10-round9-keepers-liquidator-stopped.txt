@@ -1,0 +1,4 @@
+H6VTCPJyKzCJmBVdvv6DgkPBbzDRtAULCYS2d9DbR47G: keeper pid 1426893 stopped
+CULLVvrnAst38WHWQsQpjVWK1wdq6w5coAowqfHbYnB2: keeper pid 1426894 stopped
+liquidator pid 1426909 stopped
+exit=0

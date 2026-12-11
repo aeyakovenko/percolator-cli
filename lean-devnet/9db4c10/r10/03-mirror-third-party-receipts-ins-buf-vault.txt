@@ -1,0 +1,6 @@
+THIRD PARTY 8h9do9DWvLstJccRMD1ejfzVrnE7Tqi2jATAYS4zA5oS (its own key signs and pays) on 75sU2WXRUW7izPWN2zLdnWBkyP7WvW6K7H2GvBKf1fqR
+  $2 into the BTC INSURANCE pool FcSnVtAkaEvGzBCLND8nkemVJwDK98LB3t2JaovrCC1M on its fresh 136 B receipt DTH8djqkoM6HTahdrkHZsnZ41jBBvpN29kipk57m5Jhe: 5CeAmq9QTPYL32K5pNpGSC8CRDNEBHE2SZKnfTPTsWTfuZQ22uP1acFeHnUxNcy7jkXPbGEfXbLzrJgSmVLA18Gr -> 2000000 shares
+  $2 into the ETH BUFFER pool Fz3RzLp4VBEnVSsyU64zTxz5m1rVYxw77P9FsXVJ3eoU on its fresh 136 B receipt EmAbBnssyzysRARwx3cG73kESEvwbmcBTESA3cRavWq3: 31GeF6HyhFb4TQbYinqHwckAeGvKfexhFN98FJrRnZDj4i9k5chcd5Khdf6UNCr4qfRVtVRC4jW9bBpX2TLg2vzr -> 2000000 shares
+  $3 into the LP vault BJqXV2VsPEtwyZ1QE8XbZX9bApmaYwvz2btjque3XHgg on its fresh 152 B receipt Btqf97UKPZii8SYaTEiGLv7HLFWBUcUvk12LgZSR1Xyy: qRPdzi9fEwxe8dBpsEvN63mG3i4eunb5bLnEmqmg6di3nQfBw8tLGiC3nFU3No8wMNNVecqenzZtsjJfN1Z4DRj -> 2991693 shares
+conservation: @slot 531746508 V=$2597.000000 SPL=$2597.000000 C=$1591.973147 I=$502.000000 R=$0.000003 Rew=$1.026850 B=$502.000000
+exit=143

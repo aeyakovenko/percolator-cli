@@ -51,18 +51,18 @@ test("live golden: the snapshot exercises the paths that matter (not a golden of
   assert.ok(bundles.some((b) => !b.liq.ok && b.liq.err === "invalidParams"), "mode 0 on a solvent leg is refused");
 });
 
-test("abi: LEAN_CODE is the round-9 code (747e2c9) as the devnet migration rehearsal upgraded to it in place; the program ids are the live ones; the manifest is of this ABI", () => {
-  // The client speaks the round-9 build. Until the round-9 migration has written lean-mainnet-v6.json the pins are
+test("abi: LEAN_CODE is the round-10 code (9db4c10) as the devnet migration rehearsal upgraded to it in place; the program ids are the live ones; the manifest is of this ABI", () => {
+  // The client speaks the round-10 build. Until the round-10 migration has written lean-mainnet-v7.json the pins are
   // checked against the devnet rehearsal's manifest (deployed from the pinned ELFs, hashes read back from chain); the
-  // live round-8 manifest (2bb0aa2) still names the same program ids, and its unchanged programs the same code.
-  const v6 = path.join(HERE, "../../lean-mainnet-v6.json"), mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v5.json"), "utf8"));
-  const r9 = JSON.parse(fs.readFileSync(fs.existsSync(v6) ? v6 : path.join(HERE, "../../lean-devnet/747e2c9/manifest-v6-devnet.json"), "utf8"));
+  // live round-9 manifest (lean-mainnet-v6.json) still names the same program ids, and its unchanged programs the same code.
+  const v6 = path.join(HERE, "../../lean-mainnet-v7.json"), mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v6.json"), "utf8"));
+  const r9 = JSON.parse(fs.readFileSync(fs.existsSync(v6) ? v6 : path.join(HERE, "../../lean-devnet/9db4c10/manifest-v7-devnet.json"), "utf8"));
   assert.equal(r9.commit, LEAN_REV);
   for (const p of LEAN_PROGRAMS) {
     assert.equal(r9.programs[p].sha256, LEAN_CODE[p].sha256, `${p} sha256`);
     assert.equal(r9.programs[p].len, LEAN_CODE[p].len, `${p} length`);
   }
-  assert.deepEqual([LEAN_REV, LEAN_CODE.insurance_module.len, LEAN_CODE.insurance_module.sha256], ["747e2c9", 22_800, "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a"]);
+  assert.deepEqual([LEAN_REV, LEAN_CODE.oracle_amm_matcher.len, LEAN_CODE.oracle_amm_matcher.sha256], ["9db4c10", 30_856, "34588867b914b3cdb456bdb059b33623daa5b043a173efabca3ffd5e72e2ade6"]);
   assert.equal(mani.percolator, LEAN_MAINNET.percolator.toBase58());
   assert.equal(mani.oracleAdapter, LEAN_MAINNET.oracleAdapter.toBase58());
   assert.equal(mani.rewardModule, LEAN_MAINNET.rewardModule.toBase58());
