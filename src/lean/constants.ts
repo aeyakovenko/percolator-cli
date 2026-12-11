@@ -190,7 +190,8 @@ export const LEAN_ERRORS: Record<number, string> = {
   124: "portfolioFull", 125: "legNotFound", 126: "oracleSameSlot", 127: "dexMismatch",
   128: "invalidVaultState", 129: "invalidSysProg", 130: "execPriceClamp", 131: "invalidMatcher",
   // OracleAmmMatcher. 600 = inventory-INCREASING fills paused, or the LP owner's exit cooldown ran out (reducing fills
-  // stay on); 604 = feed / mark too far apart, or an increasing quote whose price leaves the band; 606 = the LP holds
+  // stay on), or a mode-4 fill that reduces the AMM's inventory on a side with an ADL haircut (use mode 1). Since
+  // e9d9b6f a REDUCING fill in a mode other than 1 / 4 is 103 invalidParams (it was 600); 604 = feed / mark too far apart, or an increasing quote whose price leaves the band; 606 = the LP holds
   // inventory on the market and its leg was not refreshed in THIS slot (always, since efb6525: no calm-price skip).
   600: "oracleAmm.paused", 601: "oracleAmm.marketMismatch", 602: "oracleAmm.invCapExceeded",
   603: "oracleAmm.utilCapExceeded", 604: "oracleAmm.oracleDiverged", 605: "oracleAmm.badPortfolio",

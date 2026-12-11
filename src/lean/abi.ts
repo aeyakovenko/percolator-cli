@@ -3,7 +3,9 @@
  *
  * The code = the six ELFs round 10 runs (LEAN_CODE names the commit that first built each one byte for byte):
  * percolator 05ee246, oracle_adapter and insurance_module 747e2c9, reward_module 4f1083d — the four programs round 10
- * keeps from round 9 — and oracle_amm_matcher + percolator_vault of percolator-lean 9db4c10 (LEAN_REV): 1,856 B
+ * keeps from round 9 — percolator_vault of percolator-lean 9db4c10 and oracle_amm_matcher of e9d9b6f (LEAN_REV; vs
+ * 9db4c10 only this: a fill that REDUCES the AMM's inventory in a mode other than 1 / 4 fails 103 invalidParams, no
+ * longer 600; mode 4 on a side with an ADL haircut is still 600): 1,856 B
  * OracleAmm ctx (slot stride 184; imBps / minMm per market copied at init) with the AMM entry cap — an
  * inventory-increasing fill needs the LP's total initial margin incl. the fill <= its equity / 10 (609) — and the
  * vault's withdraw rule (5x initial margin stays behind) applied only to a paying burn. Round 9 (lean-mainnet-v6.json:
@@ -47,7 +49,7 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
-export const LEAN_REV = "9db4c10";
+export const LEAN_REV = "e9d9b6f";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
  *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
@@ -55,7 +57,7 @@ export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: stri
   oracle_adapter: { len: 23_904, sha256: "ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0", since: "747e2c9" },
   reward_module: { len: 27_560, sha256: "806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20", since: "4f1083d" },
   insurance_module: { len: 22_800, sha256: "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a", since: "747e2c9" },
-  oracle_amm_matcher: { len: 30_856, sha256: "34588867b914b3cdb456bdb059b33623daa5b043a173efabca3ffd5e72e2ade6", since: "9db4c10" },
+  oracle_amm_matcher: { len: 30_872, sha256: "be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a", since: "e9d9b6f" },
   percolator_vault: { len: 40_952, sha256: "9e8a0a3fa1232a8d1fa697ad71208a5f26ebcd3c96d71d0d5506717b1882fd5d", since: "9db4c10" },
 };
 

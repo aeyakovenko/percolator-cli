@@ -1,0 +1,11 @@
+[after: matcher e9d9b6f, same ctx] slot 531785508; oracle_amm_matcher 8sF57fhxCY3xCMyF6Eq2N2UbAP4uyLjcJyXcZFLi1rn5: == the abi.ts pin (e9d9b6f, 30872 B); ctx 9ZLbrVRr8iFVdanfRChiRXZtH48TEzJwHNRbQKLnpYH8 1856 B, created 2026-12-11T04:21:53.236Z
+  OK   1 OPENING fill (mode 0): the probe taker bought 213 BTC units (5uow9qwnnyXTqbWmRNo7Hc3uHA9MQm4PpKhCbc8VcGkvAXUvYaRrtrCVZQgUQckxCJyGc82wYh6chNMifWKaMLy4); the AMM's short inventory 27215 -> 27428
+  OK   2 REDUCE-ONLY close (mode 1) of those 213 units (24FsmdfRkvMd7sy7RcZ36sjnnsCgNs4A2SrYZqB8RAD4nwTxWpRrNnEBD3Bav8D7Qks1gnw66k8e7Tj4cQLgx5s3); the AMM's inventory is back at 27215
+  OK   3 NETTED fills (mode 4): bought 213 (zdq12B7XDSsYX4qULvxmHD4nYRmiNnB59peh6txx5mWEcagd3M4tPvyg9WjXU5xJMveucUEwqWb4JxBNAieCP7r) and sold them again (4X31RUeNoJG4ndeZGR4FzdkQ1q27HiA4xZvrHTnd7H94SgxL2RUS4A8xGLMcVvtpWzGhxrUL5KfA1y5Sxjak5DVQ); taker flat, AMM inventory 27215
+  OK   4 a fill that REDUCES the AMM's inventory in mode 0 (a taker sell of 213 against its short 27215) simulates ix#3 103 invalidParams (expected 103: e9d9b6f answers 103 invalidParams); modes 1 and 4 above went through
+  OK   5 liquidator-shaped UNLOAD: the takeover portfolio held long 213 BTC (opened 4yCYbqjcv31CF8EW6EHRGvFg2ZL3kDArAKfGRf4wW4gpy4QpZz986wa6pt42ZmaSm1PqtioAhbzpWRGgt4J7vY1Y); unloaded reduce-only into the AMM by the running production liquidator (its own unload, within 60 s); takeover flat, AMM inventory 27215
+  OK   6a an opening buy of maxFillQty 3952 (room: 452 under the slot's inventory cap, 3945 under the entry cap) simulates ix#3 602 oracleAmm.invCapExceeded
+  OK   6b a fill against the round-9 ctx h4PMY5rqWzpmFuvRP1uRQZDDNMdeRuodkYKTbjAmFqs (1792 B) simulates {"InstructionError":[1,"InvalidAccountData"]}
+conservation: @slot 531785571 V=$2575.090548 SPL=$2575.090548 C=$1579.021946 I=$496.782000 R=$0.424626 Rew=$2.079976 B=$496.782000
+[after: matcher e9d9b6f, same ctx] all probes passed
+exit=0

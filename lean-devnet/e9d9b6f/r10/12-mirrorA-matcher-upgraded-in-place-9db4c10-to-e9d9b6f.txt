@@ -1,0 +1,13 @@
+== oracle_amm_matcher 8sF57fhxCY3xCMyF6Eq2N2UbAP4uyLjcJyXcZFLi1rn5 -> e9d9b6f (30872 B, sha256 be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a)
+code space now: 30856 B
+extend by 10240 B (needed 16)
+Extended Program Id 8sF57fhxCY3xCMyF6Eq2N2UbAP4uyLjcJyXcZFLi1rn5 by 10240 bytes
+Buffer: Aqmpm8iZv5b5r3DRa8g7mBFSkUF9zUM5t1YbQP3qU2EQ
+buffer Aqmpm8iZv5b5r3DRa8g7mBFSkUF9zUM5t1YbQP3qU2EQ: first 30872 B sha256 be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a (local ELF be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a)
+Program Id: 8sF57fhxCY3xCMyF6Eq2N2UbAP4uyLjcJyXcZFLi1rn5
+Signature: 3r5NfMLbHwmuoSeHz8ck2WUHJnWB6URHqfKiVCcvGSdQXuDjjdM3DgY2BJKZYS3wnbv8e9BJgkbGRkTA96T83Bf
+on chain now: first 30872 B sha256 be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a; rest zero: 0 non-zero bytes after the ELF
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+Last Deployed In Slot: 531785502
+Data Length: 30872 (0x7898) bytes
+exit=0

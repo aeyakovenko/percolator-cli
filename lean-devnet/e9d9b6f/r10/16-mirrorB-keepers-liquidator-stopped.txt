@@ -1,0 +1,4 @@
+AdHNN3kvf8Qt2CnGmWwX8Tpm2bHC7KyPfVZA7Uz1EN4Y: keeper pid 1559531 stopped
+8SyxFQuBbNRhGLvmfA178MipH7KoEJv9iDmC4JQ8fVVJ: keeper pid 1559532 stopped
+liquidator pid 1559549 stopped
+exit=0

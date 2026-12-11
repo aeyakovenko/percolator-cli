@@ -1,0 +1,24 @@
+[MAINNET, read only] slot 480072566; round-9 ctx HNVcVKzdKT6PsZjGekkjVpFpJ7o8rZPxMxib3YoFiCNe (1792 B); the funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK holds $118.365507 USDC
+canary 3Le3SpKHZ6VS42xX89ZjCpGD4ADALnSmawzjRbfqLkGX: capital $0.000000 + locked $4.153694 = $4.153694 = 2.22 % of its $187.166213 notional; initial margin $9.437049; top-up the migration would deposit: $5.570000 (to $9.720160 = IM + 300 bps); the wallet has $118.365507 left for it: ENOUGH
+  LONG 1973 of market id 11: mark $46790.955346, oracle age 59 slots, ctx maxFillQty 10513
+      WITHOUT a top-up: close      1051 (~$49.177295): OK (13178 CU)
+      WITHOUT a top-up: close      5256 (~$245.933262): "BlockhashNotFound"
+      WITHOUT a top-up: close      1973 (~$92.318555): OK (12287 CU)
+      WITH the top-up, ONE transaction [DepositCollateral $5.570000 + RefreshLegs + close 1973]: OK (13973 CU)
+  SHORT 65213 of market id 12: mark $1454.428678, oracle age 17 slots, ctx maxFillQty 347285
+      WITHOUT a top-up: close     34728 (~$50.509400): OK (12607 CU)
+      WITHOUT a top-up: close    173642 (~$252.549905): ix#5 103 invalidParams
+      WITHOUT a top-up: close     65213 (~$94.847658): OK (11914 CU)
+      WITH the top-up, ONE transaction [DepositCollateral $5.570000 + RefreshLegs + close 65213]: OK (13600 CU)
+userCross nXSJhGzPsGEZaXP9R4nqxThRAWokCUoc5onmYUMLJvg: capital $94.249609 + locked $158.616192 = $252.865801 = 3.99 % of its $6344.647628 notional; initial margin $317.232383; top-up the migration would deposit: $73.890000 (to $326.749354 = IM + 300 bps); the wallet has $112.795507 left for it: ENOUGH
+  LONG 66901 of market id 11: mark $46790.955346, oracle age 59 slots, ctx maxFillQty 10513
+      WITHOUT a top-up: close      1051 (~$49.177295): ix#5 107 insufficientMargin
+      WITHOUT a top-up: close      5256 (~$245.933262): ix#5 107 insufficientMargin
+      WITHOUT a top-up: close     10513 (~$491.913314): ix#5 107 insufficientMargin
+      WITH the top-up, ONE transaction [DepositCollateral $73.890000 + RefreshLegs + close 10513]: OK (14499 CU)
+  SHORT 2209999 of market id 12: mark $1454.428678, oracle age 17 slots, ctx maxFillQty 347285
+      WITHOUT a top-up: close     34728 (~$50.509400): ix#5 107 insufficientMargin
+      WITHOUT a top-up: close    173642 (~$252.549905): ix#5 107 insufficientMargin
+      WITHOUT a top-up: close    347285 (~$505.101264): ix#5 107 insufficientMargin
+      WITH the top-up, ONE transaction [DepositCollateral $73.890000 + RefreshLegs + close 347285]: OK (13928 CU)
+top-ups in all: $79.460000 of the wallet's $118.365507 ($38.905507 to spare); they return with the collateral in step 2

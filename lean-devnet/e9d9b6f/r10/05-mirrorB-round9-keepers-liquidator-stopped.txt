@@ -1,0 +1,4 @@
+4K3TL64qPhfAXKeNrnM1fa94QzUPZduUwAVX98FzxZKH: keeper pid 1553688 stopped
+HEZYSPBb2RqcZUKwibGEuw2gT4tLgvgT7rSrxd8EU9g4: keeper pid 1553687 stopped
+liquidator pid 1553709 stopped
+exit=0

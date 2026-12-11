@@ -291,8 +291,8 @@
     },
     "oracle_amm_matcher": {
       "id": "8sF57fhxCY3xCMyF6Eq2N2UbAP4uyLjcJyXcZFLi1rn5",
-      "sha256": "34588867b914b3cdb456bdb059b33623daa5b043a173efabca3ffd5e72e2ade6",
-      "len": 30856,
+      "sha256": "be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a",
+      "len": 30872,
       "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "percolator_vault": {
@@ -508,7 +508,7 @@
     "matcherRev": "9db4c10",
     "pinnedLpPortfolio": "HKEfirJ6utunS7GWuSPpix33ETub7tsP48F5jAsBcuHN",
     "feed": "pyth",
-    "matcherSha256": "34588867b914b3cdb456bdb059b33623daa5b043a173efabca3ffd5e72e2ade6",
+    "matcherSha256": "be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a",
     "vault": {
       "program": "3reSGVwDcdTqYBVbQY95owiPyGNYty9dv7BxKFx9J45G",
       "state": "6R5rXvuNTxnAQMNxyNhcrUZKbw1iWTWmi5SZ9xuRZ8sj",
@@ -890,5 +890,12 @@
         "predicted": "999999"
       }
     }
+  },
+  "matcherUpgradedInPlace": {
+    "from": "9db4c10 (34588867…, 30,856 B)",
+    "to": "e9d9b6f",
+    "sig": "3r5NfMLbHwmuoSeHz8ck2WUHJnWB6URHqfKiVCcvGSdQXuDjjdM3DgY2BJKZYS3wnbv8e9BJgkbGRkTA96T83Bf",
+    "at": "2026-12-11T04:38:43.959Z",
+    "evidence": "lean-devnet/e9d9b6f/r10/11..13"
   }
 }
