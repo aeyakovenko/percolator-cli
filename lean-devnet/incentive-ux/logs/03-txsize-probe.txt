@@ -1,0 +1,4 @@
+A cranks + counterparty refreshes + vault refreshes + submit + deposit: 10 ix (4 counterparty refreshes), 1114 bytes (limit 1232) -> fits; simulation of its vault part (without the submit): OK
+B cranks + vault refreshes + submit + deposit: 6 ix (4 counterparty refreshes), 1018 bytes (limit 1232) -> fits; simulation of its vault part (without the submit): OK
+C cranks + vault refreshes + deposit (no submit): 5 ix (4 counterparty refreshes), 848 bytes (limit 1232) -> fits; simulation of its vault part (without the submit): OK
+exit=0

@@ -1,0 +1,186 @@
+21:20:34.780 INCENTIVE UX JOURNEY (devnet) tag r1: incentives E9fWJWhB6qVCaTiwBDLFhAoyX6sJam3rLyvB5Hs1GsAm, vault 85FEpUZMvWmET7AcBi8SHMZF3WMdYCNhjpg18fcXBwXK (program 9buc28rsYv7u4cbJ3EZ3VDJb4PxWbja1SoRaXcd3mc7y), insurance pool 5LKJxLFCGzKa7QZA9vfC85UQSi2f7n88zGTkamuD8REe, buffer pool EfH6oS9dnFuipNaFi3Zv1HW2dX7AiFRR4RwEXuWcaQDd; epoch 200 slots (grace 100); client mode as on master
+21:20:36.190   wallet vera HJUuig21UG3uWbJdteSuVxy1DcpkRyYM4aFqxqeBsaqh: 0.5 SOL, $30 test USDC
+21:20:37.277   wallet ivan 9u6YGLC87iTDf7AUkSV5AJqpYUtc3o7nnLsGsJyPjSYS: 0.5 SOL, $30 test USDC
+21:20:38.419   wallet bea 684YN6d9Awwp6Sb8vh1iH8GSkmBA9zE2mWGeDSm3gBw8: 0.5 SOL, $30 test USDC
+21:20:39.497   wallet alex 6NCAdyrJ316McMXPPPR1Td8Mx49BDTRvzatXYUfYxZ3i: 0.5 SOL, $30 test USDC
+21:20:39.497 
+=== 1 deposits
+21:20:47.268 OK   vera: deposit $5 into the VAULT (fresh receipt, live mark) — 5 tx (6 signatures), fees 30000 lamports, rent -721000 lamports
+21:20:49.723 OK   ivan: deposit $5 into the INSURANCE pool (fresh receipt) — 1 tx (2 signatures), fees 10000 lamports, rent -679800 lamports
+21:20:52.151 OK   bea: deposit $5 into the BUFFER pool (fresh receipt) — 1 tx (2 signatures), fees 10000 lamports, rent -679800 lamports
+21:20:57.084 OK   alex: deposit $5 into the VAULT (fresh receipt, live mark) — 3 tx (4 signatures), fees 20000 lamports, rent -721000 lamports
+21:20:59.527 OK   alex: deposit $5 into the INSURANCE pool (fresh receipt) — 1 tx (2 signatures), fees 10000 lamports, rent -679800 lamports
+21:21:01.982 OK   alex: deposit $5 into the BUFFER pool (fresh receipt) — 1 tx (2 signatures), fees 10000 lamports, rent -679800 lamports
+21:21:01.989   vera/vault receipt 3riVwV6Fbtea1KMQe3Yj5T3R28EWB99pfseVqmmSpsoN: 152 B
+21:21:01.996   ivan/ins receipt 8EeVycD7NcJG3Dy7vvzaEZ2ztxpk31We2DZNmFPGHnyJ: 136 B
+21:21:02.014   bea/buf receipt APevB5HPkZWqqMuJSULtkJfyNdNg3mmSVRPniEw2T8Ra: 136 B
+21:21:02.021   alex/vault receipt 9wk3Nrg9PAPSHegooWwNzuZDa87RC8e5G7fMrRU14bSp: 152 B
+21:21:02.042   alex/ins receipt 61wDLvb5ybNvVwcfmdYfd9g2BsBhBSsZ2wkBHFDFvJp8: 136 B
+21:21:02.048   alex/buf receipt 4Y7Q2mJtbWSpQLQR2djx5iW947sL7PgA2RerCfKC5AX8: 136 B
+21:21:02.048 
+=== 2 distributor (operator)
+21:21:04.429   distributor 3WxxUdLvhudgkdrSWfJTHnWisTLEWQAqRfKLAAEUX24A reward mint 2DWGp8AHzzXGCX4S841UVzca9YhBdsENwWh5n9Q9f86U (authority = PDA only): genesis slot 532036166, epoch 200, targetCount 3 [44va6gvcSpMmxSa3c3XzyvaajLYqPPyPAJ3w51KNEwcF8UmA5FJo28Qe7fi6ttHnhz3f93GKmFxe7UpaxgMRXHJ2]
+21:21:04.430 
+=== 3 epoch 0: first submits (bea forgets)
+21:21:08.222   plan vera/vault: submit — SubmitReceipt(epoch 0) first
+21:21:10.556 OK   vera: first SubmitReceipt (client incSubmitFirst: checkpoint + pool + submit) — 1 tx (1 signatures), fees 5000 lamports, rent -1256600 lamports | user sees: submit: SubmitReceipt(epoch 0) first
+21:21:10.707   plan ivan/ins: submit — SubmitReceipt(epoch 0) first
+21:21:13.056 OK   ivan: first SubmitReceipt (client incSubmitFirst) — 1 tx (1 signatures), fees 5000 lamports, rent -741600 lamports | user sees: submit: SubmitReceipt(epoch 0) first
+21:21:13.175   plan alex/vault: submit — SubmitReceipt(epoch 0) first
+21:21:15.512 OK   alex: first SubmitReceipt vault (client incSubmitFirst) — 1 tx (1 signatures), fees 5000 lamports, rent -741600 lamports | user sees: submit: SubmitReceipt(epoch 0) first
+21:21:15.674   plan alex/ins: submit — SubmitReceipt(epoch 0) first
+21:21:18.024 OK   alex: first SubmitReceipt insurance (client incSubmitFirst) — 1 tx (1 signatures), fees 5000 lamports, rent -741600 lamports | user sees: submit: SubmitReceipt(epoch 0) first
+21:21:18.157   plan alex/buf: submit — SubmitReceipt(epoch 0) first
+21:21:20.431 OK   alex: first SubmitReceipt buffer (client incSubmitFirst) — 1 tx (1 signatures), fees 5000 lamports, rent -741600 lamports | user sees: submit: SubmitReceipt(epoch 0) first
+21:21:20.450   vera/vault: checkpoint epoch 0 score 249367 claimed false counted-to 532036186
+21:21:20.497   [status vera/vault e0 mid] slot 532036233 epoch 0: next=submit-prev — submit epoch 0 again before slot 532036466: +586014 score (its slots up to the epoch's end are not counted yet)
+21:21:20.505   ivan/ins: checkpoint epoch 0 score 225000 claimed false counted-to 532036196
+21:21:20.554   [status ivan/ins e0 mid] slot 532036235 epoch 0: next=submit-prev — submit epoch 0 again before slot 532036466: +292500 score (its slots up to the epoch's end are not counted yet)
+21:21:20.575   bea/buf: no checkpoint
+21:21:20.611   [status bea/buf e0 mid] slot 532036235 epoch 0: next=submit — submit epoch 0 before slot 532036466: +345000 score so far (submit again in its last half-epoch grace window to count the rest)
+21:21:23.260 FAIL vera: ClaimEpoch(0) BEFORE the claim window (mid epoch 0) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[2,{"Custom":809}]} | user sees: incentives refused: inc.claimNotOpen (809) — claims for this epoch are not open yet: they open half an epoch after the epoch ends
+21:21:25.922 FAIL vera: CloseReceiptCheckpoint while the receipt is live and epoch 0 unclaimed — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,{"Custom":809}]} | user sees: incentives refused: inc.claimNotOpen (809) — claims for this epoch are not open yet: they open half an epoch after the epoch ends
+21:21:25.922 
+=== 4 grace window of epoch 0
+21:21:56.008   [status vera/vault e0 grace] slot 532036384 epoch 1: next=submit-prev — submit epoch 0 again before slot 532036466: +2244311 score (its slots up to the epoch's end are not counted yet)
+21:21:56.047   [status ivan/ins e0 grace] slot 532036385 epoch 1: next=submit-prev — submit epoch 0 again before slot 532036466: +1275000 score (its slots up to the epoch's end are not counted yet)
+21:21:56.072   [status bea/buf e0 grace] slot 532036385 epoch 1: next=submit-prev — submit epoch 0 before slot 532036466: +1000000 score so far
+21:21:56.097   [status alex/vault e0 grace] slot 532036385 epoch 1: next=submit-prev — submit epoch 0 again before slot 532036466: +1982652 score (its slots up to the epoch's end are not counted yet)
+21:21:58.484 OK   vera: SubmitReceipt(0) again in the grace window (raw instruction; the diligent path) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:21:58.493   vera/vault: epoch-0 score 249367 -> 2493678
+21:21:59.787 FAIL alex: client incSubmitFirst in the grace window (score of epoch 0 unclaimed) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | client threw | user sees: incSubmitFirst: the receipt holds an unclaimed score (511250) of epoch 0 whose claims open at slot 532036466 (now 532036395): it cannot be rolled into epoch 1 before that. Changing the receipt now would lose its epoch-1 slots so far: do it from slot 532036466 on, or pass onBlocked "forfeit" / "skip"
+21:22:02.183 OK   alex: SubmitReceipt(0) x3 in the grace window (raw, one tx) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:22:02.488   bea: a raw SubmitReceipt(0) now would be ACCEPTED (simulated)
+21:22:02.671   plan bea/buf: submit — SubmitReceipt(epoch 1) first
+21:22:05.016 OK   bea: forgot epoch 0, returns in its grace window: client incSubmitFirst — 1 tx (1 signatures), fees 5000 lamports, rent -1256600 lamports | user sees: submit: SubmitReceipt(epoch 1) first
+21:22:05.039   bea/buf: checkpoint epoch 1 score 240000 claimed false counted-to 532036414
+21:22:07.702 FAIL bea: then SubmitReceipt(0) for the forgotten epoch (raw) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,{"Custom":806}]} | user sees: incentives refused: inc.staleEpoch (806) — the receipt was already submitted for a LATER epoch: this one can no longer be submitted
+21:22:07.702 
+=== 5 claims of epoch 0
+21:22:17.531   [status vera/vault e0 claim open] slot 532036472 epoch 1: next=claim — claim epoch 0: 3233260 reward atoms (score 2493678)
+21:22:17.569   [status ivan/ins e0 claim open] slot 532036472 epoch 1: next=claim — claim epoch 0: 291731 reward atoms (score 225000)
+21:22:17.592   [status bea/buf e0 claim open] slot 532036472 epoch 1: next=submit-prev — submit epoch 1 again before slot 532036666: +290000 score (its slots up to the epoch's end are not counted yet)
+21:22:17.615   [status alex/vault e0 claim open] slot 532036472 epoch 1: next=claim — claim epoch 0: 3233550 reward atoms (score 2493902)
+21:22:17.622   pool 0: cap 10000000 totalScore 7712580 minted 0
+21:22:20.000 OK   vera: ClaimEpoch(0) (client incClaimIxs: creates the reward ATA + claim) — 1 tx (1 signatures), fees 5000 lamports, rent -754475 lamports
+21:22:20.022   vera reward balance 3233260
+21:22:22.674 FAIL vera: ClaimEpoch(0) AGAIN — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,{"Custom":808}]} | user sees: incentives refused: inc.alreadyClaimed (808) — this checkpoint has no unclaimed reward for that epoch (already claimed, or the receipt was never scored for it)
+21:22:25.324 FAIL ivan: ClaimEpoch(0) into its reward ATA that does not exist yet (raw claim, no ATA) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,"InvalidAccountData"]} | user sees: token refused: invalid account data for instruction — an account has the wrong size or layout (e.g. a token account that does not exist, or a receipt of another program version)
+21:22:27.370 FAIL ivan: ClaimEpoch(0) into its USDC account (wrong mint) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,{"Custom":3}]} | user sees: token refused: spl-token.MintMismatch: the token account is not of this mint (3) — the destination is a token account of ANOTHER mint (e.g. your USDC account instead of the reward coin's)
+21:22:29.748 OK   alex: ClaimEpoch(0) x3 (one tx: ATA + 3 claims) — 1 tx (1 signatures), fees 5000 lamports, rent -754475 lamports
+21:22:32.110 OK   ivan: ClaimEpoch(0) into ALEX's reward ATA (pasted the wrong address) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:22:32.160   alex reward balance 6475006 -> 6766737; ivan null; ivan/ins checkpoint epoch 0 score 225000 claimed true counted-to 532036196
+21:22:34.766 FAIL ivan: ClaimEpoch(0) again into its own ATA after the mistake — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[2,{"Custom":808}]} | user sees: incentives refused: inc.alreadyClaimed (808) — this checkpoint has no unclaimed reward for that epoch (already claimed, or the receipt was never scored for it)
+21:22:37.365 FAIL bea: ClaimEpoch(0) for the epoch it never scored — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[2,{"Custom":808}]} | user sees: incentives refused: inc.alreadyClaimed (808) — this checkpoint has no unclaimed reward for that epoch (already claimed, or the receipt was never scored for it)
+21:22:37.365 
+=== 6 epoch 1: top-up (alex), mid submit (vera); ivan forgets epoch 1
+21:22:44.006 FAIL alex: top-up $2 of the vault receipt mid-epoch (client pvDepositWithSubmit, live mark) — 4 tx (4 signatures), fees 20000 lamports, rent +0 lamports | 122 stalePortfolioLeg | user sees: vault refused: core.stalePortfolioLeg (122) — a position leg was not refreshed after this slot's oracle update
+21:22:44.036   alex/vault: checkpoint before 0/2493902 -> after 0/2493902 (counted-to 532036366); receipt startSlot 532036130
+21:22:44.103   plan vera/vault: submit — SubmitReceipt(epoch 2) first
+21:22:46.443 OK   vera: mid-epoch SubmitReceipt(1) (client incSubmitFirst) — 1 tx (1 signatures), fees 5000 lamports, rent -515000 lamports | user sees: submit: SubmitReceipt(epoch 2) first
+21:22:47.735 FAIL bea: mid-epoch SubmitReceipt(1) (client incSubmitFirst) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | client threw | user sees: incSubmitFirst: the receipt holds an unclaimed score (240000) of epoch 1 whose claims open at slot 532036666 (now 532036593): it cannot be rolled into epoch 2 before that. Changing the receipt now would lose its epoch-2 slots so far: do it from slot 532036666 on, or pass onBlocked "forfeit" / "skip"
+21:22:47.796   plan alex/ins: submit — SubmitReceipt(epoch 2) first
+21:22:50.144 OK   alex: mid-epoch SubmitReceipt(1) insurance — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | user sees: submit: SubmitReceipt(epoch 2) first
+21:22:50.222   plan alex/buf: submit — SubmitReceipt(epoch 2) first
+21:22:52.500 OK   alex: mid-epoch SubmitReceipt(1) buffer — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | user sees: submit: SubmitReceipt(epoch 2) first
+21:22:52.501 
+=== 7 epoch 2 first half: blocked top-up (vera), grace submits of epoch 1
+21:22:58.075 FAIL vera: top-up $1 in the first half of epoch 2 (client pvDepositWithSubmit; epoch-1 score unclaimed) — 3 tx (3 signatures), fees 15000 lamports, rent +0 lamports | 122 stalePortfolioLeg | user sees: vault refused: core.stalePortfolioLeg (122) — a position leg was not refreshed after this slot's oracle update
+21:22:59.397 FAIL vera: SubmitReceipt(1) in the grace window (raw) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | 806 custom:806 | user sees: incentives refused: inc.staleEpoch (806) — the receipt was already submitted for a LATER epoch: this one can no longer be submitted
+21:23:00.833 FAIL alex: SubmitReceipt(1) x3 in the grace window (raw) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | 806 custom:806 | user sees: incentives refused: inc.staleEpoch (806) — the receipt was already submitted for a LATER epoch: this one can no longer be submitted
+21:23:03.209 OK   bea: SubmitReceipt(1) in the grace window (raw) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:23:03.246   [status ivan/ins forgot epoch 1 (grace)] slot 532036663 epoch 2: next=submit-prev — submit epoch 1 before slot 532036666: +1500000 score so far
+21:23:06.752 FAIL vera: ClaimEpoch(1) (client incClaimIxs) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | 808 custom:808 | user sees: incentives refused: inc.alreadyClaimed (808) — this checkpoint has no unclaimed reward for that epoch (already claimed, or the receipt was never scored for it)
+21:23:09.081 OK   bea: ClaimEpoch(1) (client incClaimIxs) — 1 tx (1 signatures), fees 5000 lamports, rent -754475 lamports
+21:23:10.465 FAIL alex: ClaimEpoch(1) x3 — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | 808 custom:808 | user sees: incentives refused: inc.alreadyClaimed (808) — this checkpoint has no unclaimed reward for that epoch (already claimed, or the receipt was never scored for it)
+21:23:10.488   [status ivan/ins after epoch-1 claims (ivan forgot epoch 1)] slot 532036693 epoch 2: next=submit — submit epoch 2 before slot 532036866: +952500 score so far (submit again in its last half-epoch grace window to count the rest)
+21:23:10.488 
+=== 8 epoch 2: partial request + cancel
+21:23:10.563   plan vera/vault: submit — SubmitReceipt(epoch 2) first
+21:23:12.890 OK   vera: SubmitReceipt(2) (rolls the claimed epoch 1) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | user sees: submit: SubmitReceipt(epoch 2) first
+21:23:12.961   plan alex/ins: submit — SubmitReceipt(epoch 2) first
+21:23:15.297 OK   alex: SubmitReceipt(2) insurance — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | user sees: submit: SubmitReceipt(epoch 2) first
+21:23:29.562 OK   vera: partial RequestWithdrawVault (half the shares) WITHOUT a submit first (raw, live mark) — 4 tx (4 signatures), fees 20000 lamports, rent +0 lamports
+21:23:30.856 FAIL alex: partial RequestWithdraw insurance (half) WITH a submit first (client insRequestWithdrawWithSubmit) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | incSubmitFirst: the receipt holds an unclaimed score (1057500) of epoch 2 whose claims open at slot 532036866 (now 532036772): it cannot be rolled into epoch 3 before that. Changing the receipt now would lose its epoch-3 slots so far: do it from slot 532036866 on, or pass onBlocked "forfeit" / "skip"
+21:23:48.270 OK   vera: SubmitReceipt(2) after the request (raw) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:23:50.648 OK   alex: SubmitReceipt(2) after the request (raw) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:23:50.679   vera/vault (no submit before the request): score 1633359 -> 2063518; alex/ins (submit first): 1057500 -> 1500000
+21:23:50.715   [status vera/vault queued half] slot 532036860 epoch 3: next=wait-claim — epoch 2: score 2063518, ~6527507 reward atoms (estimate until slot 532036866, when claims open)
+21:23:50.739   [status alex/ins queued half] slot 532036860 epoch 3: next=wait-claim — epoch 2: score 1500000, ~4744935 reward atoms (estimate until slot 532036866, when claims open)
+21:24:07.251 FAIL vera: SubmitReceipt(2) 15 s later, still queued (raw) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | 818 custom:818 | user sees: incentives refused: inc.submitClosed (818) — submissions for this epoch are closed (its claim window has opened)
+21:24:07.260   vera/vault score while half queued: 2063518 -> 2063518 (the unqueued half earns nothing either)
+21:24:09.688 OK   vera: CancelWithdrawVault (client pvCancelWithdrawWithSubmit) — 1 tx (1 signatures), fees 5000 lamports, rent -515000 lamports
+21:24:12.115 OK   alex: CancelWithdraw insurance (client insCancelWithdrawWithSubmit) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:24:12.150   [status vera/vault after cancel] slot 532036949 epoch 3: next=submit — submit epoch 3 before slot 532037066: +199494 score so far (submit again in its last half-epoch grace window to count the rest)
+21:24:12.150 
+=== 9 epoch 3: grace submits + claims of epoch 2, full exit requests
+21:24:12.158   MISSED window for e2 grace: now 532036949, wanted 532036771 (+60)
+21:24:13.671 FAIL alex: ClaimEpoch(2) x3 — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | 808 custom:808 | user sees: incentives refused: inc.alreadyClaimed (808) — this checkpoint has no unclaimed reward for that epoch (already claimed, or the receipt was never scored for it)
+21:24:13.761   plan vera/vault: submit — SubmitReceipt(epoch 3) first
+21:24:16.042 OK   vera: SubmitReceipt(3) (rolls epoch 2) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | user sees: submit: SubmitReceipt(epoch 3) first
+21:24:33.599 OK   vera: FULL RequestWithdrawVault WITHOUT a submit first (raw, live mark) — 5 tx (5 signatures), fees 25000 lamports, rent +0 lamports
+21:24:38.786 OK   alex: FULL RequestWithdrawVault WITH a submit first (client pvRequestWithdrawWithSubmit, live mark) — 3 tx (3 signatures), fees 15000 lamports, rent -515000 lamports
+21:24:40.097 FAIL alex: FULL RequestWithdraw ins WITH a submit first (client insRequestWithdrawWithSubmit) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | incSubmitFirst: the receipt holds an unclaimed score (1335000) of epoch 3 whose claims open at slot 532037066 (now 532037057): it cannot be rolled into epoch 4 before that. Changing the receipt now would lose its epoch-4 slots so far: do it from slot 532037066 on, or pass onBlocked "forfeit" / "skip"
+21:24:42.471 OK   alex: FULL RequestWithdraw buf WITH a submit first (client insRequestWithdrawWithSubmit) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:24:44.890 OK   ivan: FULL RequestWithdraw ins WITH a submit first (client insRequestWithdrawWithSubmit) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:24:47.227 OK   bea: FULL RequestWithdraw buf WITH a submit first (client insRequestWithdrawWithSubmit) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:24:47.249   vera/vault: checkpoint epoch 3 score 336646 claimed false counted-to 532036960
+21:24:47.256   alex/vault: checkpoint epoch 4 score 1072378 claimed false counted-to 532037052
+21:24:47.277   ivan/ins: checkpoint epoch 4 score 832500 claimed false counted-to 532037077
+21:24:47.277 
+=== 10 queued epochs, claims of epoch 3, withdrawals, closes
+21:24:47.283   MISSED window for e3 grace: now 532037093, wanted 532036971 (+60)
+21:24:49.687 OK   vera: ClaimEpoch(3) vault (client incClaimIxs) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:24:52.102 OK   alex: ClaimEpoch(3) ins (client incClaimIxs) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:26:06.407 OK   vera: WithdrawVault ALL shares (receipt closes, rent back) — 5 tx (5 signatures), fees 25000 lamports, rent +721000 lamports
+21:26:06.416   vera/vault receipt now: CLOSED
+21:26:11.618 OK   alex: WithdrawVault ALL shares (receipt closes, rent back) — 4 tx (4 signatures), fees 20000 lamports, rent +721000 lamports
+21:26:11.626   alex/vault receipt now: CLOSED
+21:26:13.033 FAIL alex: Withdraw ALL ins shares — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | 511 ins.withdrawNotRequested | user sees: insurance refused: ins.withdrawNotRequested (511) — no withdraw request queued: RequestWithdraw first
+21:26:14.432 FAIL alex: CloseReceipt ins (rent back) — 0 tx (0 signatures), fees 0 lamports, rent +0 lamports | 509 ins.sharesNonzero | user sees: insurance refused: ins.sharesNonzero (509) — the receipt still holds shares (withdraw them before closing)
+21:26:16.830 OK   alex: Withdraw ALL buf shares — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:26:21.341 OK   alex: CloseReceipt buf (rent back) — 1 tx (1 signatures), fees 5000 lamports, rent +679800 lamports
+21:26:23.667 OK   ivan: Withdraw ALL ins shares — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:26:26.051 OK   ivan: CloseReceipt ins (rent back) — 1 tx (1 signatures), fees 5000 lamports, rent +679800 lamports
+21:26:28.434 OK   bea: Withdraw ALL buf shares — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:26:30.813 OK   bea: CloseReceipt buf (rent back) — 1 tx (1 signatures), fees 5000 lamports, rent +679800 lamports
+21:26:32.869 FAIL vera: SubmitReceipt on the CLOSED vault receipt — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,"IllegalOwner"]} | user sees: incentives refused: Provided owner is not allowed — an account is owned by the wrong program (e.g. a closed / never created record, or the wrong token account)
+21:26:32.869 
+=== 11 after the exit: discover checkpoints, claim, close
+21:26:32.918   vera: 1 checkpoint(s): 3dTn6xH2… epoch 3 score 336646 claimed true (741600 lamports)
+21:26:32.957   [status vera/vault after exit] slot 532037536 epoch 6: next=close — nothing left to claim: close the checkpoint to get its 741600 lamports of rent back
+21:26:35.328 OK   vera: CloseReceiptCheckpoint vault (rent back to the owner) — 1 tx (1 signatures), fees 5000 lamports, rent +741600 lamports
+21:26:35.392   ivan: 1 checkpoint(s): B96gRskb… epoch 4 score 832500 claimed false (741600 lamports)
+21:26:35.431   [status ivan/ins after exit] slot 532037547 epoch 6: next=claim — claim epoch 4: 3313566 reward atoms (score 832500)
+21:26:38.039 FAIL ivan: CloseReceiptCheckpoint ins with an UNCLAIMED reward — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,{"Custom":810}]} | user sees: incentives refused: inc.nothingToClaim (810) — nothing to claim (no score, or the pool minted nothing) — or, when closing: a reward is still unclaimed, claim it first
+21:26:40.423 OK   ivan: ClaimEpoch(4) ins after the exit (client incClaimIxs) — 1 tx (1 signatures), fees 5000 lamports, rent -754475 lamports
+21:26:42.809 OK   ivan: CloseReceiptCheckpoint ins (rent back to the owner) — 1 tx (1 signatures), fees 5000 lamports, rent +741600 lamports
+21:26:42.872   bea: 1 checkpoint(s): BeBqdBGR… epoch 4 score 605000 claimed false (741600 lamports)
+21:26:42.897   [status bea/buf after exit] slot 532037575 epoch 7: next=claim — claim epoch 4: 2408057 reward atoms (score 605000)
+21:26:45.514 FAIL bea: CloseReceiptCheckpoint buf with an UNCLAIMED reward — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,{"Custom":810}]} | user sees: incentives refused: inc.nothingToClaim (810) — nothing to claim (no score, or the pool minted nothing) — or, when closing: a reward is still unclaimed, claim it first
+21:26:47.907 OK   bea: ClaimEpoch(4) buf after the exit (client incClaimIxs) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:26:50.244 OK   bea: CloseReceiptCheckpoint buf (rent back to the owner) — 1 tx (1 signatures), fees 5000 lamports, rent +741600 lamports
+21:26:50.309   alex: 3 checkpoint(s): 3sB8rUmt… epoch 4 score 505000 claimed false (741600 lamports); ABDDVTVS… epoch 4 score 1072378 claimed false (741600 lamports); EMgDPBBV… epoch 3 score 1335000 claimed true (741600 lamports)
+21:26:50.348   [status alex/vault after exit] slot 532037609 epoch 7: next=claim — claim epoch 4: 4268343 reward atoms (score 1072378)
+21:26:50.387   [status alex/ins after exit] slot 532037609 epoch 7: next=submit — submit epoch 7 before slot 532037866: +322500 score so far (submit again in its last half-epoch grace window to count the rest)
+21:26:50.412   [status alex/buf after exit] slot 532037611 epoch 7: next=claim — claim epoch 4: 2010031 reward atoms (score 505000)
+21:26:53.601 FAIL alex: CloseReceiptCheckpoint buf with an UNCLAIMED reward — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,{"Custom":810}]} | user sees: incentives refused: inc.nothingToClaim (810) — nothing to claim (no score, or the pool minted nothing) — or, when closing: a reward is still unclaimed, claim it first
+21:26:55.943 OK   alex: ClaimEpoch(4) buf after the exit (client incClaimIxs) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:26:58.345 OK   alex: CloseReceiptCheckpoint buf (rent back to the owner) — 1 tx (1 signatures), fees 5000 lamports, rent +741600 lamports
+21:27:00.998 FAIL alex: CloseReceiptCheckpoint vault with an UNCLAIMED reward — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports | {"InstructionError":[1,{"Custom":810}]} | user sees: incentives refused: inc.nothingToClaim (810) — nothing to claim (no score, or the pool minted nothing) — or, when closing: a reward is still unclaimed, claim it first
+21:27:03.385 OK   alex: ClaimEpoch(4) vault after the exit (client incClaimIxs) — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:27:05.773 OK   alex: CloseReceiptCheckpoint vault (rent back to the owner) — 1 tx (1 signatures), fees 5000 lamports, rent +741600 lamports
+21:27:08.157 OK   alex: CloseReceiptCheckpoint ins (rent back to the owner) — 1 tx (1 signatures), fees 5000 lamports, rent +741600 lamports
+21:27:08.157 
+=== 12 ledger per user
+21:27:08.209   vera: SOL 0.497515525 (spent 0.002484475), test USDC $30.000949 (of $30), reward 12177398 atoms; vault: receipt closed, checkpoint closed
+21:27:08.302   ivan: SOL 0.499180525 (spent 0.000819475), test USDC $30.000000 (of $30), reward 3313566 atoms; ins: receipt closed, checkpoint closed
+21:27:08.380   bea: SOL 0.498665525 (spent 0.001334475), test USDC $30.000000 (of $30), reward 13408057 atoms; buf: receipt closed, checkpoint closed
+21:27:08.493   alex: SOL 0.497850725 (spent 0.002149275), test USDC $25.000443 (of $30), reward 28100970 atoms; vault: receipt closed, checkpoint closed; ins: receipt OPEN, checkpoint closed; buf: receipt closed, checkpoint closed
+21:27:08.501   pool 0: cap 10000000 totalScore 7712580 minted 9999997 (unminted 3)
+21:27:08.522   pool 1: cap 11000000 totalScore 1000000 minted 11000000 (unminted 0)
+21:27:08.544   pool 2: cap 12000000 totalScore 3793518 minted 11999998 (unminted 2)
+21:27:08.565   pool 3: cap 12000000 totalScore 1671646 minted 11999999 (unminted 1)
+21:27:08.587   pool 4: cap 12000000 totalScore 3014878 minted 11999997 (unminted 3)
+21:27:08.587 DONE
+exit=0

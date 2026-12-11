@@ -11,24 +11,34 @@
  *   onto an existing receipt and every CancelWithdraw sets receipt.startSlot = now (vault receipts and insurance /
  *   buffer pool receipts alike) — BY DESIGN. So the slots of the epoch before a top-up / cancel are only paid if the
  *   receipt was submitted BEFORE it: devnet, raw top-up of $1 at slot 36 of 40 -> 12.5 % of the epoch's score.
- *   The client therefore puts `SubmitReceipt(current epoch)` in front of the deposit / cancel IN THE SAME TRANSACTION
- *   whenever the receipt's vault / pool is a registered incentive target:
+ *   The client therefore puts `SubmitReceipt` in front of the change IN THE SAME TRANSACTION whenever the receipt's
+ *   vault / pool is a registered incentive target:
  *     pvDepositWithSubmit / pvCancelWithdrawWithSubmit / insDepositWithSubmit / insCancelWithdrawWithSubmit
- *   and `incSubmitFirst` is the plain "submit" helper they share. Without an `inc` argument, or when no target is
- *   registered for the vault / pool, they return exactly the one instruction of the raw builder.
+ *     pvRequestWithdrawWithSubmit / insRequestWithdrawWithSubmit (a request scores the epoch so far with the UNQUEUED
+ *       shares only and stops the count at the request slot: a full request without a submit first loses the epoch so far)
+ *   Without an `inc` argument, or when no target is registered for the vault / pool, they return exactly the one
+ *   instruction of the raw builder. `incSubmitNow` is the plain "submit for rewards" action (nothing changes after it).
  *
  * WHAT incSubmitFirst PREPENDS (all permissionless except the claim, which the receipt owner signs anyway):
  *   [AllocRecord checkpoint]            when the receipt has no ReceiptCheckpoint yet (160 B, payer funds the rent)
- *   [AllocRecord pool, InitEpochPool]   when nobody has opened the current epoch's pool yet (72 B)
- *   [create ATA, ClaimEpoch(prev)]      when the checkpoint still holds an UNCLAIMED score of an older epoch whose
- *                                       claims are open: a receipt cannot be rolled into the current epoch otherwise
+ *   [create ATA, ClaimEpoch(old)]       when the checkpoint still holds an UNCLAIMED score of an older epoch whose
+ *                                       claims are open: a receipt cannot be rolled into a later epoch otherwise
  *                                       (807). If that pool has nothing to pay the score is forfeited instead.
- *   SubmitReceipt(current epoch)
- *   BLOCKED: an unclaimed score of the PREVIOUS epoch while its claims are not open yet (the first half of the
- *   current epoch: claimOpenSlot = epochEnd + epochLenSlots / 2). Nothing can roll the receipt then. `onBlocked`:
- *   "throw" (default: do the top-up after `readySlot`), "forfeit" (give the previous score up, owner-signed) or
- *   "skip" (send the bare deposit and lose the current epoch's slots so far).
- *   A receipt that was never submitted for the previous epoch gives that epoch up, as it would without the top-up.
+ *   [AllocRecord pool, InitEpochPool]   when nobody has opened the current epoch's pool yet (72 B, never refunded)
+ *   SubmitReceipt(current epoch)        — or SubmitReceipt(PREVIOUS epoch) inside its grace window (first half of
+ *                                       the current epoch, before claimOpenSlot = epochEnd + epochLenSlots / 2)
+ *                                       while the receipt still has slots of it to count: see incSubmitFirst.
+ *   The setup part (records, ATA, old claim) may go in an earlier transaction: incSplitSetup.
+ *   THE GRACE WINDOW TRADE-OFF: there, a change costs either the previous epoch's uncounted slots or the current
+ *   epoch's slots so far (an unclaimed previous score cannot be rolled forward before its claims open). `onBlocked`:
+ *   "throw" (default: do the change after `readySlot`), "skip" (keep the previous epoch) or "forfeit" (keep the
+ *   current one). When the current epoch has nothing countable yet (e.g. cancelling a queued receipt) nothing is lost
+ *   and the change goes through. (Before this fix the helper rolled a receipt that had not been submitted for the
+ *   previous epoch into the current one, which made the WHOLE previous epoch unsubmittable: 806.)
+ *
+ * WHAT A USER SEES: incRewardStatus / incRewardStatusFor (owed, estimate vs final, when claims open, the next
+ * action), discoverIncCheckpoints (checkpoints of receipts already closed), incClaimIxs (claim into the owner's own
+ * ATA), and errors.ts explainLeanError (program-aware error text).
  *
  * Layouts (Percolator/IncentivesModule.lean): IncentiveConfig 192 B, IncentiveTarget 136 B, EpochPool 72 B,
  * ReceiptCheckpoint 160 B, AppliedProposal 80 B. PDAs: mint authority ["incm", cfg], pool ["incp", cfg, epoch u64 LE],
@@ -36,11 +46,11 @@
  * targetKey = the PercolatorVault state key (vault receipts) or the InsuranceModule pool PDA (insurance / buffer).
  */
 import { Connection, PublicKey, SystemProgram, TransactionInstruction, type AccountMeta } from "@solana/web3.js";
-import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { ASSOCIATED_TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { TOKEN_PROGRAM_ID } from "./constants.js";
 import type { VaultAccounts } from "./instructions.js";
-import { deriveInsPool, insCancelWithdraw, insDeposit, MAGIC_INS_RECEIPT, MODULE_INS_RECEIPT_SIZE } from "./insurance-module.js";
-import { MAGIC_PVREC, PV_RECEIPT_SIZE, pvCancelWithdraw, pvDeposit } from "./percolator-vault.js";
+import { deriveInsPool, insCancelWithdraw, insDeposit, insRequestWithdraw, MAGIC_INS_RECEIPT, MODULE_INS_RECEIPT_SIZE } from "./insurance-module.js";
+import { MAGIC_PVREC, PV_RECEIPT_SIZE, pvCancelWithdraw, pvDeposit, pvRequestWithdraw } from "./percolator-vault.js";
 
 export const INC_CFG_SIZE = 192, INC_TARGET_SIZE = 136, INC_POOL_SIZE = 72, INC_CHECKPOINT_SIZE = 160, INC_APPLIED_SIZE = 80;
 export const MAGIC_INC_CFG = 0x47434e49, MAGIC_INC_TARGET = 0x54434e49, MAGIC_INC_POOL = 0x50434e49, MAGIC_INC_CHECKPOINT = 0x4b434e49;
@@ -201,16 +211,30 @@ export const incReader = (conn: Connection): IncReader => ({
   getSlot: async () => BigInt(await conn.getSlot("confirmed")),
   getRent: (size) => conn.getMinimumBalanceForRentExemption(size),
 });
-export type IncSubmitStatus = "no-distributor" | "no-target" | "zero-weight" | "no-receipt" | "before-genesis" | "submit" | "claim+submit" | "forfeit+submit" | "blocked-skipped";
+export type IncSubmitStatus = "no-distributor" | "no-target" | "zero-weight" | "no-receipt" | "before-genesis" | "submit" | "claim+submit" | "forfeit+submit" | "blocked-skipped"
+  | "submit-prev" | "wait";
 export interface IncSubmitPlan { status: IncSubmitStatus; ixs: TransactionInstruction[]; epoch?: bigint; why: string }
 
 /**
- * The plain "submit" helper: the instructions that bring `receipt`'s score of the CURRENT epoch up to now, ready to
- * be put in front of anything that changes the receipt (or sent on their own). `owner` = the receipt's owner, who
- * signs the transaction anyway when it deposits / cancels (needed for a ClaimEpoch of an older epoch or a forfeit);
- * `payer` funds a missing checkpoint / pool record. Returns no instruction when there is nothing to consume.
+ * The instructions that bring `receipt`'s score up to now, ready to be put in front of anything that changes the
+ * receipt (a top-up, a cancel, a withdraw request) — or, with `standalone: true` (= incSubmitNow), sent on their own.
+ * `owner` = the receipt's owner, who signs the transaction anyway when it deposits / cancels (needed for a ClaimEpoch
+ * of an older epoch or a forfeit); `payer` funds a missing checkpoint / pool record.
+ *
+ * THE GRACE WINDOW (first half of epoch E, before claimOpenSlot(E-1)): SubmitReceipt(E-1) is still open and counts the
+ * receipt's slots of E-1 that no submit has counted yet — the WHOLE epoch for a receipt nobody submitted in E-1 —
+ * while a SubmitReceipt(E) would roll the checkpoint into E and make E-1 unsubmittable for good (806). And once E-1
+ * holds a score, nothing can roll the receipt into E before that score's claims open (807). So in that window:
+ *   - standalone: SubmitReceipt(E-1) ("submit-prev"); nothing more is possible until claimOpenSlot(E-1) ("wait").
+ *   - before a change (which resets the receipt's startSlot): the change costs EITHER the uncounted slots of E-1 OR the
+ *     slots of E so far (when nothing of E is countable yet — e.g. a queued receipt being cancelled — it costs nothing:
+ *     the "skip" path is taken whatever onBlocked says). onBlocked "throw" (default): refuse, with `readySlot` =
+ *     claimOpenSlot(E-1); "skip": keep
+ *     E-1 (SubmitReceipt(E-1), then the change; E's slots so far are lost); "forfeit": keep E so far (an unclaimed
+ *     E-1 score is forfeited, owner-signed; uncounted E-1 slots are given up).
+ * Returns no instruction when there is nothing to consume.
  */
-export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined, a: { receipt: PublicKey; targetKey: PublicKey; owner: PublicKey; payer?: PublicKey }): Promise<IncSubmitPlan> {
+export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined, a: { receipt: PublicKey; targetKey: PublicKey; owner: PublicKey; payer?: PublicKey; standalone?: boolean }): Promise<IncSubmitPlan> {
   if (!inc) return { status: "no-distributor", ixs: [], why: "no incentives distributor configured" };
   const I = inc.program, payer = a.payer ?? a.owner, target = deriveIncTarget(I, inc.cfg, a.targetKey), chk = deriveIncCheckpoint(I, inc.cfg, a.receipt);
   const [cb, tb, rb, kb] = await rd.getAccounts([inc.cfg, target, a.receipt, chk]);
@@ -219,31 +243,76 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
   if (!rc || rc.shares === 0n) return { status: "no-receipt", ixs: [], why: "the receipt does not exist yet or holds no shares: nothing to consume" };
   const slot = await rd.getSlot(), epoch = incEpochAt(cfg, slot);
   if (epoch === null) return { status: "before-genesis", ixs: [], why: "the distributor has not started" };
-  if (incEffValue(tg.activeWeight, tg.pendingWeight, tg.pendingActivateEpoch, epoch) === 0n) return { status: "zero-weight", ixs: [], epoch, why: `the target's weight is 0 in epoch ${epoch}` };
+  const weightAt = (e: bigint) => incEffValue(tg.activeWeight, tg.pendingWeight, tg.pendingActivateEpoch, e);
   const hasChk = !!kb && kb.length === INC_CHECKPOINT_SIZE && kb.readUInt32LE(0) === MAGIC_INC_CHECKPOINT, k = hasChk ? parseIncReceiptCheckpoint(kb!) : null;
-  const ixs: TransactionInstruction[] = [];
-  let status: IncSubmitStatus = "submit", forfeit = false, why = `SubmitReceipt(epoch ${epoch}) first`;
-  if (!kb) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Checkpoint, record: chk, cfg: inc.cfg, key2: a.receipt.toBuffer(), lamports: BigInt(await rd.getRent(INC_CHECKPOINT_SIZE)) }));
+  const prevE = epoch > 0n && slot < incEpochSlots(cfg, epoch - 1n).claimOpen ? epoch - 1n : null;
+  if (weightAt(epoch) === 0n && (prevE === null || weightAt(prevE) === 0n)) return { status: "zero-weight", ixs: [], epoch, why: `the target's weight is 0 in epoch ${epoch}` };
+  const ixs: TransactionInstruction[] = [], mode = inc.onBlocked ?? "throw";
   const stale = k && k.lastEpoch < epoch && k.epochScore > 0n && !k.hasClaimed ? k : null;
-  const [pb, ob] = await rd.getAccounts([deriveIncPool(I, inc.cfg, epoch), ...(stale ? [deriveIncPool(I, inc.cfg, stale.lastEpoch)] : [])]);
-  if (stale) {
-    const open = incEpochSlots(cfg, stale.lastEpoch).claimOpen;
-    const old = ob && ob.length === INC_POOL_SIZE && ob.readUInt32LE(0) === MAGIC_INC_POOL ? parseIncEpochPool(ob) : null;
-    if (slot >= open && old && old.totalScore > 0n && old.epochMintCap > 0n) {
+  const [pb, ob, qb] = await rd.getAccounts([deriveIncPool(I, inc.cfg, epoch), stale ? deriveIncPool(I, inc.cfg, stale.lastEpoch) : inc.cfg, prevE !== null ? deriveIncPool(I, inc.cfg, prevE) : inc.cfg]);
+  const isPool = (b: Buffer | null) => !!b && b.length === INC_POOL_SIZE && b.readUInt32LE(0) === MAGIC_INC_POOL;
+  if (!kb) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Checkpoint, record: chk, cfg: inc.cfg, key2: a.receipt.toBuffer(), lamports: BigInt(await rd.getRent(INC_CHECKPOINT_SIZE)) }));
+  // 1. an unclaimed score whose claims are open: claim it (or forfeit a worthless one) — it blocks every later submit
+  let claimedOld = false, forfeitOld = false, oldWhy = "";
+  if (stale && slot >= incEpochSlots(cfg, stale.lastEpoch).claimOpen) {
+    const old = isPool(ob) ? parseIncEpochPool(ob!) : null;
+    if (old && old.totalScore > 0n && old.epochMintCap > 0n) {
       const dest = getAssociatedTokenAddressSync(cfg.mint, a.owner, true);
       ixs.push(createAssociatedTokenAccountIdempotentInstruction(payer, dest, a.owner, cfg.mint), incClaimEpoch(I, { cfg: inc.cfg, epoch: stale.lastEpoch, receipt: a.receipt, owner: a.owner, mint: cfg.mint, destToken: dest }));
-      status = "claim+submit"; why = `ClaimEpoch(${stale.lastEpoch}) of the unclaimed score ${stale.epochScore}, then SubmitReceipt(epoch ${epoch})`;
-    } else if (slot >= open) { forfeit = true; status = "forfeit+submit"; why = `the unclaimed score of epoch ${stale.lastEpoch} cannot be paid (its pool has nothing to mint): forfeited, then SubmitReceipt(epoch ${epoch})`; }
-    else {
-      const mode = inc.onBlocked ?? "throw", msg = `the receipt holds an unclaimed score (${stale.epochScore}) of epoch ${stale.lastEpoch} whose claims open at slot ${open} (now ${slot}): it cannot be rolled into epoch ${epoch} before that`;
-      if (mode === "throw") throw Object.assign(new Error(`incSubmitFirst: ${msg}. Changing the receipt now would lose its epoch-${epoch} slots so far: do it from slot ${open} on, or pass onBlocked "forfeit" / "skip"`), { readySlot: open });
-      if (mode === "skip") return { status: "blocked-skipped", ixs: [], epoch, why: `${msg}; sending without a submit (onBlocked "skip")` };
-      forfeit = true; status = "forfeit+submit"; why = `${msg}; forfeited (onBlocked "forfeit")`;
-    }
+      claimedOld = true; oldWhy = `ClaimEpoch(${stale.lastEpoch}) of the unclaimed score ${stale.epochScore}, then `;
+    } else { forfeitOld = true; oldWhy = `the unclaimed score of epoch ${stale.lastEpoch} cannot be paid (its pool has nothing to mint): forfeited, then `; }
   }
-  if (!pb) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Pool, record: deriveIncPool(I, inc.cfg, epoch), cfg: inc.cfg, key2: le8(epoch), lamports: BigInt(await rd.getRent(INC_POOL_SIZE)) }), incInitEpochPool(I, { cfg: inc.cfg, epoch }));
-  ixs.push(incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch, receipt: a.receipt, forfeitOwner: forfeit ? a.owner : undefined }));
-  return { status, ixs, epoch, why };
+  // 2. the grace window of the previous epoch
+  const owedPrev = !!stale && prevE !== null && stale.lastEpoch === prevE;                 // claims of prevE are not open yet
+  let prevDelta = 0n;
+  if (prevE !== null && isPool(qb) && (!k || k.lastEpoch <= prevE)) {
+    const s = incEpochSlots(cfg, prevE);
+    prevDelta = incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot, countedSlot: k && k.lastEpoch === prevE ? k.lastCountedSlot : 0n,
+      weight: weightAt(prevE), epochLenSlots: cfg.epochLenSlots, epochStart: s.start, epochEnd: s.end, slot });
+  }
+  const submitPrev = () => incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch: prevE!, receipt: a.receipt, forfeitOwner: forfeitOld ? a.owner : undefined });
+  if (prevE !== null && (owedPrev || prevDelta > 0n)) {
+    const open = incEpochSlots(cfg, prevE).claimOpen, cur = incEpochSlots(cfg, epoch);
+    const curDelta = weightAt(epoch) === 0n ? 0n : incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot, countedSlot: 0n, weight: weightAt(epoch), epochLenSlots: cfg.epochLenSlots,
+      epochStart: cur.start, epochEnd: cur.end, slot });
+    const what = `${owedPrev ? `the receipt holds an unclaimed score (${stale!.epochScore}) of epoch ${prevE}` : `the receipt can still be counted for epoch ${prevE}`}${prevDelta > 0n ? ` (+${prevDelta} not submitted yet)` : ""}, whose submissions close and claims open at slot ${open} (now ${slot})`;
+    if (a.standalone) {
+      if (prevDelta > 0n) { ixs.push(submitPrev()); return { status: "submit-prev", ixs, epoch: prevE, why: `${oldWhy}SubmitReceipt(epoch ${prevE}): +${prevDelta}; ${what}. Epoch ${epoch} can be submitted from slot ${open} on (claim epoch ${prevE} first) — nothing of it is lost by waiting` }; }
+      return { status: "wait", ixs: claimedOld || forfeitOld ? ixs : [], epoch: prevE, why: `${what}: nothing to submit now; claim epoch ${prevE} and submit epoch ${epoch} from slot ${open} on — nothing is lost by waiting` };
+    }
+    // the current epoch has nothing to lose (no slot of it is countable yet, or the receipt is queued): keep the previous
+    const eff = curDelta === 0n ? "skip" : mode;
+    if (eff === "throw") throw Object.assign(new Error(`incSubmitFirst: ${what}. Changing the receipt now costs either its uncounted epoch-${prevE} slots (+${prevDelta}) or its epoch-${epoch} slots so far (+${curDelta}): do it from slot ${open} on, or pass onBlocked "skip" (keep epoch ${prevE}) / "forfeit" (keep epoch ${epoch} so far)`), { readySlot: open });
+    if (eff === "skip") {
+      if (prevDelta > 0n) ixs.push(submitPrev());
+      return { status: prevDelta > 0n ? "submit-prev" : "blocked-skipped", ixs: prevDelta > 0n || claimedOld || forfeitOld ? ixs : [], epoch: prevE, why: `${what}; ${prevDelta > 0n ? `SubmitReceipt(epoch ${prevE}) first, ` : ""}${curDelta === 0n ? `nothing of epoch ${epoch} is countable yet: nothing is lost` : `the epoch-${epoch} slots so far (+${curDelta}) are given up (onBlocked "skip")`}` };
+    }
+    if (owedPrev) forfeitOld = true;   // "forfeit": keep the current epoch
+    oldWhy += `${owedPrev ? `the unclaimed score of epoch ${prevE} is forfeited` : `epoch ${prevE}'s uncounted slots (+${prevDelta}) are given up`} (onBlocked "forfeit"), then `;
+  }
+  // 3. the current epoch
+  if (weightAt(epoch) === 0n) return { status: "zero-weight", ixs: [], epoch, why: `the target's weight is 0 in epoch ${epoch}` };
+  if (!isPool(pb)) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Pool, record: deriveIncPool(I, inc.cfg, epoch), cfg: inc.cfg, key2: le8(epoch), lamports: BigInt(await rd.getRent(INC_POOL_SIZE)) }), incInitEpochPool(I, { cfg: inc.cfg, epoch }));
+  ixs.push(incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch, receipt: a.receipt, forfeitOwner: forfeitOld ? a.owner : undefined }));
+  return { status: claimedOld ? "claim+submit" : forfeitOld ? "forfeit+submit" : "submit", ixs, epoch, why: `${oldWhy}SubmitReceipt(epoch ${epoch})` };
+}
+/** The plain "submit for rewards" action (a wallet button, a keeper): incSubmitFirst with nothing changing the
+ *  receipt afterwards — inside the previous epoch's grace window it submits THAT epoch (status "submit-prev"; or
+ *  "wait" when there is nothing left to count) instead of throwing or rolling the receipt into the current epoch. */
+export const incSubmitNow = (rd: IncReader, inc: IncBinding | undefined, a: { receipt: PublicKey; targetKey: PublicKey; owner: PublicKey; payer?: PublicKey }) => incSubmitFirst(rd, inc, { ...a, standalone: true });
+
+/** Split the output of a ...WithSubmit wrapper (or incSubmitFirst) into the one-off SETUP instructions — AllocRecord
+ *  (checkpoint / pool), InitEpochPool, the ATA creation and an older epoch's ClaimEpoch — and the rest (SubmitReceipt
+ *  and the change that follows it). The setup may land in an EARLIER transaction without losing anything; only the
+ *  SubmitReceipt must stay right in front of the change. Use it when the change has to carry other instructions too:
+ *  a vault top-up under the LIVE MARK (adapter cranks + RefreshLegs + submit + deposit) is ~1,110 bytes, and the
+ *  pool setup of the first submit of an epoch (+2 instructions) takes it past the 1,232-byte packet limit (devnet:
+ *  1,240 bytes, "Transaction too large"). */
+export function incSplitSetup(inc: PublicKey, ixs: TransactionInstruction[]): { setup: TransactionInstruction[]; rest: TransactionInstruction[] } {
+  const isSetup = (ix: TransactionInstruction) => (ix.programId.equals(inc) && ix.data[0] !== INC_IX.SubmitReceipt) || ix.programId.equals(ASSOCIATED_TOKEN_PROGRAM_ID);
+  let n = 0;
+  while (n < ixs.length && isSetup(ixs[n])) n++;
+  return { setup: ixs.slice(0, n), rest: ixs.slice(n) };
 }
 
 type PvDepositArgs = Parameters<typeof pvDeposit>[2];
@@ -272,3 +341,137 @@ export async function insCancelWithdrawWithSubmit(rd: IncReader, moduleProgram: 
   if (inc) { const view = incReceiptView((await rd.getAccounts([a.receipt]))[0]); if (view && !view.vault) pre = (await incSubmitFirst(rd, inc, { receipt: a.receipt, targetKey: view.targetKey, owner: a.owner, payer })).ixs; }
   return [...pre, insCancelWithdraw(moduleProgram, a)];
 }
+
+/** RequestWithdrawVault with the receipt's score consumed first. A queued request clips the receipt's scoring at the
+ *  request slot AND scores the slots before it with (shares - queued) only (uncountedSlots / activeShares): a FULL
+ *  request sent without a submit first loses the whole epoch so far, a partial one the queued fraction of it. Put the
+ *  live-mark instructions (pvLiveMarkIxs + RefreshLegs) BEFORE the returned ones. */
+export async function pvRequestWithdrawWithSubmit(rd: IncReader, vaultProgram: PublicKey, a: Parameters<typeof pvRequestWithdraw>[1], inc?: IncBinding, payer?: PublicKey): Promise<TransactionInstruction[]> {
+  const pre = inc ? (await incSubmitFirst(rd, inc, { receipt: a.receipt, targetKey: a.vault, owner: a.owner, payer })).ixs : [];
+  return [...pre, pvRequestWithdraw(vaultProgram, a)];
+}
+/** InsuranceModule RequestWithdraw (insurance or buffer pool) with the receipt's score consumed first (see
+ *  pvRequestWithdrawWithSubmit for why). */
+export async function insRequestWithdrawWithSubmit(rd: IncReader, moduleProgram: PublicKey, a: Parameters<typeof insRequestWithdraw>[1], inc?: IncBinding, payer?: PublicKey): Promise<TransactionInstruction[]> {
+  const [pool] = deriveInsPool(moduleProgram, a.market, a.poolCooldownSlots, a.poolWithdrawDelaySlots ?? 0n, a.poolKind ?? 0);
+  const pre = inc ? (await incSubmitFirst(rd, inc, { receipt: a.receipt, targetKey: pool, owner: a.owner, payer })).ixs : [];
+  return [...pre, insRequestWithdraw(moduleProgram, a)];
+}
+
+// ---------------------------------------------------------------- claim + close, the user's side
+/** ClaimEpoch of the checkpoint's scored epoch into the OWNER's associated token account of the reward mint, created
+ *  (idempotent) in the same transaction. The program mints to ANY token account of the reward mint it is given (it
+ *  does not check who owns `destToken`), so a hand-picked destination is the one way to send a reward to someone
+ *  else by mistake: this builder never takes one. `payer` funds the ATA when it is missing (default: the owner). */
+export function incClaimIxs(inc: PublicKey, a: { cfg: PublicKey; mint: PublicKey; epoch: bigint; receipt: PublicKey; owner: PublicKey; payer?: PublicKey }): TransactionInstruction[] {
+  const dest = getAssociatedTokenAddressSync(a.mint, a.owner, true);
+  return [createAssociatedTokenAccountIdempotentInstruction(a.payer ?? a.owner, dest, a.owner, a.mint),
+    incClaimEpoch(inc, { cfg: a.cfg, epoch: a.epoch, receipt: a.receipt, owner: a.owner, mint: a.mint, destToken: dest })];
+}
+
+/** Every ReceiptCheckpoint whose owner is `owner` (optionally of one distributor): how a user finds the checkpoints of
+ *  receipts it has already withdrawn and closed — a claim and the rent of the checkpoint (160 B) are still waiting
+ *  there, and nothing else points at them once the receipt account is gone. */
+export async function discoverIncCheckpoints(conn: Connection, inc: PublicKey, opts: { owner: PublicKey; cfg?: PublicKey }): Promise<{ key: PublicKey; lamports: number; chk: IncReceiptCheckpoint }[]> {
+  const filters = [{ dataSize: INC_CHECKPOINT_SIZE }, { memcmp: { offset: 104, bytes: opts.owner.toBase58() } }, ...(opts.cfg ? [{ memcmp: { offset: 8, bytes: opts.cfg.toBase58() } }] : [])];
+  const rows = await conn.getProgramAccounts(inc, { commitment: "confirmed", filters });
+  return rows.filter((x) => Buffer.from(x.account.data).readUInt32LE(0) === MAGIC_INC_CHECKPOINT)
+    .map((x) => ({ key: x.pubkey, lamports: x.account.lamports, chk: parseIncReceiptCheckpoint(Buffer.from(x.account.data)) }));
+}
+
+// ---------------------------------------------------------------- "what am I owed, and what do I do next"
+export type IncNextAction = "claim" | "wait-claim" | "submit-prev" | "submit" | "queued" | "close" | "nothing";
+export interface IncRewardStatus {
+  slot: bigint; epochNow: bigint | null;
+  /** the checkpoint's epoch, its score and whether it was claimed (null: no checkpoint yet) */
+  scored: { epoch: bigint; score: bigint; claimed: boolean; claimOpenSlot: bigint; submitClosesSlot: bigint } | null;
+  /** floor(score x cap / totalScore) with the pool as it is NOW: final from claimOpenSlot on; before that other
+   *  receipts can still be submitted and the share only shrinks (an ESTIMATE) */
+  payout: { amount: bigint; final: boolean } | null;
+  /** what a SubmitReceipt landing now would add (exact), and to which epoch: the previous one while its grace window
+   *  is open and the receipt can still be counted for it, else the current one */
+  unsubmitted: { epoch: bigint; delta: bigint; submitClosesSlot: bigint } | null;
+  /** the receipt has a queued withdrawal: it earns nothing from the request slot on until CancelWithdraw */
+  queued: boolean;
+  /** the checkpoint's rent comes back with CloseReceiptCheckpoint (owner-signed) once nothing is unclaimed */
+  closable: boolean; rentLamports: number | null;
+  next: IncNextAction; text: string;
+}
+/** Pure: the reward status of one receipt from the accounts a wallet can read (no RPC). `receipt` null = closed /
+ *  never created; `pools` = the EpochPool of the checkpoint's epoch and of the epochs around now (by epoch). */
+export function incRewardStatus(a: { cfg: IncentiveConfig; target: IncentiveTarget | null; slot: bigint; chk: IncReceiptCheckpoint | null; chkLamports?: number;
+  receipt: ReturnType<typeof incReceiptView>; pools: Map<bigint, IncEpochPool> }): IncRewardStatus {
+  const { cfg, slot, chk, receipt } = a, epochNow = incEpochAt(cfg, slot);
+  const fmtEp = (e: bigint) => `epoch ${e}`;
+  const scored = chk ? { epoch: chk.lastEpoch, score: chk.epochScore, claimed: chk.hasClaimed, claimOpenSlot: incEpochSlots(cfg, chk.lastEpoch).claimOpen, submitClosesSlot: incEpochSlots(cfg, chk.lastEpoch).claimOpen } : null;
+  const pool = chk ? a.pools.get(chk.lastEpoch) : undefined;
+  const payout = chk && !chk.hasClaimed && chk.epochScore > 0n && pool && pool.totalScore > 0n ? { amount: (chk.epochScore * pool.epochMintCap) / pool.totalScore, final: slot >= scored!.claimOpenSlot } : null;
+  const queued = !!receipt && receipt.pendingShares > 0n;
+  // what a submit would add now, and for which epoch
+  let unsubmitted: IncRewardStatus["unsubmitted"] = null;
+  if (receipt && a.target && epochNow !== null) {
+    const cands: bigint[] = [];
+    if (epochNow > 0n && slot < incEpochSlots(cfg, epochNow - 1n).claimOpen) cands.push(epochNow - 1n);
+    cands.push(epochNow);
+    for (const e of cands) {
+      if (chk && chk.lastEpoch > e) continue;                                   // 806: the checkpoint moved past it
+      if (!a.pools.has(e)) { if (e === epochNow) { /* the pool can still be opened (InitEpochPool) */ } else continue; }   // an unpooled past epoch never mints
+      const s = incEpochSlots(cfg, e), counted = chk && chk.lastEpoch === e ? chk.lastCountedSlot : 0n;
+      const w = incEffValue(a.target.activeWeight, a.target.pendingWeight, a.target.pendingActivateEpoch, e);
+      const delta = incScoreDelta({ shares: receipt.shares, pendingShares: receipt.pendingShares, startSlot: receipt.startSlot, requestSlot: receipt.requestSlot, countedSlot: counted, weight: w, epochLenSlots: cfg.epochLenSlots, epochStart: s.start, epochEnd: s.end, slot });
+      if (delta > 0n || e === epochNow) { unsubmitted = { epoch: e, delta, submitClosesSlot: s.claimOpen }; if (delta > 0n) break; }
+    }
+  }
+  const owed = chk && !chk.hasClaimed && chk.epochScore > 0n;
+  const closable = !!chk && slot >= scored!.claimOpenSlot && !owed;
+  let next: IncNextAction = "nothing", text = "";
+  if (owed && slot >= scored!.claimOpenSlot) { next = "claim"; text = `claim ${fmtEp(chk!.lastEpoch)}: ${payout ? payout.amount : 0n} reward atoms (score ${chk!.epochScore})${payout ? "" : " — its pool has nothing to mint"}`; }
+  else if (unsubmitted && unsubmitted.delta > 0n && chk && owed && unsubmitted.epoch === chk.lastEpoch && unsubmitted.epoch !== epochNow) { next = "submit-prev"; text = `submit ${fmtEp(unsubmitted.epoch)} again before slot ${unsubmitted.submitClosesSlot}: +${unsubmitted.delta} score (its slots up to the epoch's end are not counted yet)`; }
+  else if (unsubmitted && unsubmitted.delta > 0n && chk && owed && unsubmitted.epoch === epochNow && chk.lastEpoch === epochNow) { next = "submit"; text = `${fmtEp(chk.lastEpoch)}: score ${chk.epochScore} so far (+${unsubmitted.delta} since the last submit); submit it again between slot ${incEpochSlots(cfg, chk.lastEpoch).end} and ${unsubmitted.submitClosesSlot} (its grace window) to count the whole epoch, then claim from slot ${scored!.claimOpenSlot}`; }
+  else if (owed) { next = "wait-claim"; text = `${fmtEp(chk!.lastEpoch)}: score ${chk!.epochScore}, ~${payout?.amount ?? 0n} reward atoms (estimate until slot ${scored!.claimOpenSlot}, when claims open)${unsubmitted && unsubmitted.delta > 0n && unsubmitted.epoch > chk!.lastEpoch ? `; then claim it and submit ${fmtEp(unsubmitted.epoch)} (+${unsubmitted.delta} so far — nothing is lost by waiting)` : ""}`; }
+  else if (queued) { next = "queued"; text = "a withdrawal is queued: the receipt earns nothing from its request slot on (CancelWithdraw to earn again)"; }
+  else if (unsubmitted && unsubmitted.delta > 0n) { next = unsubmitted.epoch === epochNow ? "submit" : "submit-prev"; text = `submit ${fmtEp(unsubmitted.epoch)} before slot ${unsubmitted.submitClosesSlot}: +${unsubmitted.delta} score so far${unsubmitted.epoch === epochNow ? " (submit again in its last half-epoch grace window to count the rest)" : ""}`; }
+  else if (!receipt && closable) { next = "close"; text = `nothing left to claim: close the checkpoint to get its ${a.chkLamports ?? "?"} lamports of rent back`; }
+  else text = receipt ? "nothing to do right now" : "no live receipt";
+  return { slot, epochNow, scored, payout, unsubmitted, queued, closable, rentLamports: a.chkLamports ?? null, next, text };
+}
+/** incRewardStatus read from the chain: cfg, target, checkpoint, receipt and the pools it needs. `targetKey` = the
+ *  vault state / pool PDA (read from the receipt when it still exists). */
+export async function incRewardStatusFor(conn: Connection, inc: IncBinding, a: { receipt: PublicKey; targetKey?: PublicKey }): Promise<IncRewardStatus> {
+  const I = inc.program, chkKey = deriveIncCheckpoint(I, inc.cfg, a.receipt);
+  const [ci, ri, ki] = await conn.getMultipleAccountsInfo([inc.cfg, a.receipt, chkKey], "confirmed");
+  if (!ci) throw new Error(`incRewardStatusFor: no distributor ${inc.cfg.toBase58()}`);
+  const cfg = parseIncentiveConfig(Buffer.from(ci.data)), receipt = incReceiptView(ri ? Buffer.from(ri.data) : null);
+  const kb = ki && ki.data.length === INC_CHECKPOINT_SIZE && Buffer.from(ki.data).readUInt32LE(0) === MAGIC_INC_CHECKPOINT ? Buffer.from(ki.data) : null, chk = kb ? parseIncReceiptCheckpoint(kb) : null;
+  const slot = BigInt(await conn.getSlot("confirmed")), now = incEpochAt(cfg, slot);
+  const epochs = [...new Set([chk?.lastEpoch, now, now !== null && now > 0n ? now - 1n : undefined].filter((e): e is bigint => e !== undefined && e !== null))];
+  const tKey = a.targetKey ?? receipt?.targetKey;
+  const [ti, ...pis] = await conn.getMultipleAccountsInfo([tKey ? deriveIncTarget(I, inc.cfg, tKey) : inc.cfg, ...epochs.map((e) => deriveIncPool(I, inc.cfg, e))], "confirmed");
+  const target = tKey && ti && ti.data.length === INC_TARGET_SIZE ? parseIncentiveTarget(Buffer.from(ti.data)) : null;
+  const pools = new Map<bigint, IncEpochPool>();
+  pis.forEach((p, i) => { if (p && p.data.length === INC_POOL_SIZE && Buffer.from(p.data).readUInt32LE(0) === MAGIC_INC_POOL) pools.set(epochs[i], parseIncEpochPool(Buffer.from(p.data))); });
+  return incRewardStatus({ cfg, target, slot, chk, chkLamports: ki?.lamports, receipt, pools });
+}
+
+/** IncentivesModule errors as a user would need them: what went wrong and what to do. */
+export const INC_ERROR_HELP: Readonly<Record<number, string>> = {
+  800: "bad parameters, or an account passed twice / in the wrong place",
+  801: "the reward mint does not belong to this distributor",
+  802: "this record belongs to another distributor, receipt or target",
+  803: "an epoch's pool can only be opened during that epoch",
+  804: "not a live receipt of this target (closed, another vault / pool, or another program's account)",
+  805: "this target kind cannot earn",
+  806: "the receipt was already submitted for a LATER epoch: this one can no longer be submitted",
+  807: "the receipt holds an unclaimed reward of an earlier epoch: claim it (or forfeit it) first — claims open half an epoch after that epoch ends",
+  808: "this checkpoint has no unclaimed reward for that epoch (already claimed, or the receipt was never scored for it)",
+  809: "claims for this epoch are not open yet: they open half an epoch after the epoch ends",
+  810: "nothing to claim (no score, or the pool minted nothing) — or, when closing: a reward is still unclaimed, claim it first",
+  811: "the epoch's mint cap is exhausted",
+  812: "not a proposal of this distributor's governance realm", 813: "the proposal did not pass", 814: "the proposal was already applied",
+  815: "the distributor has no room for another target",
+  816: "only the receipt's owner can do this (claim / forfeit / close)",
+  817: "unknown instruction",
+  818: "submissions for this epoch are closed (its claim window has opened)",
+  819: "the change is not in force yet (grace window still open)",
+  820: "the proposal's apply window has passed",
+};

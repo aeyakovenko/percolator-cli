@@ -27,3 +27,4 @@ export * from "./reward-module.js";
 export * from "./insurance-module.js";
 export * from "./percolator-vault.js";
 export * from "./incentives-module.js";
+export * from "./errors.js";

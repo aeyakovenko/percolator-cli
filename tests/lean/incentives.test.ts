@@ -91,7 +91,14 @@ test("an UNCLAIMED score of an older epoch: claimed first when its claims are op
   const f = await pvDepositWithSubmit(withOld(early), PV, V, depArgs, { ...bind, onBlocked: "forfeit" });
   assert.deepEqual(kinds(f), [`inc:${INC_IX.SubmitReceipt}`, `pv:${PV_IX.DepositVault}`]);
   assert.deepEqual([...f[0].data], [INC_IX.SubmitReceipt, 1]); assert.ok(f[0].keys[5].pubkey.equals(OWNER) && f[0].keys[5].isSigner);
-  assert.deepEqual(kinds(await pvDepositWithSubmit(withOld(early), PV, V, depArgs, { ...bind, onBlocked: "skip" })), [`pv:${PV_IX.DepositVault}`]);
+  // "skip" keeps the previous epoch: its slots not counted yet (here all 40: the checkpoint counted none) are submitted
+  // to epoch 1 (still open: grace window), then the bare deposit (the epoch-2 slots so far are given up)
+  const sk = await pvDepositWithSubmit(withOld(early), PV, V, depArgs, { ...bind, onBlocked: "skip" });
+  assert.deepEqual(kinds(sk), [`inc:${INC_IX.SubmitReceipt}`, `pv:${PV_IX.DepositVault}`]);
+  assert.ok(sk[0].keys[2].pubkey.equals(deriveIncPool(INC, CFG, 1n)), "the submit goes to the PREVIOUS epoch");
+  // nothing left to count of epoch 1 (counted to its end): "skip" sends the bare deposit
+  const counted = chain(registered([[deriveIncCheckpoint(INC, CFG, RECEIPT), (() => { const b = chkBuf(1n, 500n); b.writeBigUInt64LE(GENESIS + 2n * LEN, 144); return b; })()], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)], [deriveIncPool(INC, CFG, 2n), poolBuf(2n)]]), early);
+  assert.deepEqual(kinds(await pvDepositWithSubmit(counted, PV, V, depArgs, { ...bind, onBlocked: "skip" })), [`pv:${PV_IX.DepositVault}`]);
   // an old score that was claimed (or is 0) does not block and needs no claim
   const claimed = chain(registered([[deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(1n, 500n, true)], [deriveIncPool(INC, CFG, 2n), poolBuf(2n)]]), early);
   assert.deepEqual(kinds(await pvDepositWithSubmit(claimed, PV, V, depArgs, bind)), [`inc:${INC_IX.SubmitReceipt}`, `pv:${PV_IX.DepositVault}`]);

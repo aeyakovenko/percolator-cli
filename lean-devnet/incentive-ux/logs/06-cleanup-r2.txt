@@ -1,0 +1,14 @@
+21:37:32.928 CLEANUP tag r2: distributor 5WPmUS5fVTRtG1y4k5vTrwoUWtjyLjWqaeYzGTDDEeBZ
+21:37:35.289 OK   [e6+48] vera: cleanup: CancelWithdrawVault — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:37:43.609 OK   [e6+57] vera: cleanup: RequestWithdrawVault ALL (live mark) — 5 tx (5 signatures), fees 25000 lamports, rent +0 lamports
+21:37:46.089 OK   [e6+94] alex: cleanup: CancelWithdraw ins — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:37:48.402 OK   [e6+104] alex: cleanup: RequestWithdraw ins ALL — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:39:08.192 OK   [e7+15] vera: cleanup: WithdrawVault ALL — 5 tx (5 signatures), fees 25000 lamports, rent +721000 lamports
+21:39:10.756 OK   [e7+48] alex: cleanup: Withdraw ins ALL — 1 tx (1 signatures), fees 5000 lamports, rent +0 lamports
+21:39:13.136 OK   [e7+57] alex: cleanup: CloseReceipt ins — 1 tx (1 signatures), fees 5000 lamports, rent +679800 lamports
+21:39:13.450   vera: vault receipt closed, ins receipt closed, buf receipt closed; checkpoints left 0
+21:39:13.536   ivan: vault receipt closed, ins receipt closed, buf receipt closed; checkpoints left 0
+21:39:13.619   bea: vault receipt closed, ins receipt closed, buf receipt closed; checkpoints left 0
+21:39:13.698   alex: vault receipt closed, ins receipt closed, buf receipt closed; checkpoints left 0
+21:39:13.698 CLEANUP DONE
+exit=0
