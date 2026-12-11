@@ -1,0 +1,11 @@
+[
+ {
+  "id": "C4b",
+  "claim": "ctx.minEquity stays at the probe-era equity after the vault is funded",
+  "bed": "v7 (read only)",
+  "result": "REPRODUCES",
+  "sigs": [],
+  "log": "lean-devnet/e9d9b6f/bugcheck/04-bed.txt",
+  "note": "matcher sha256 be368ba1…; ctx.minEquity $20.000000 (probe deposit $20.000000) while the LP's equity is $1368.846573"
+ }
+]

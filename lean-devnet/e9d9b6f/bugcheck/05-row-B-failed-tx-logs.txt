@@ -1,0 +1,5 @@
+  Status: Error processing Instruction 2: custom program error: 0x67
+    Program 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz invoke [2]
+    Program 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz failed: custom program error: 0x67
+    Program 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C failed: custom program error: 0x67
+Transaction failed: Error processing Instruction 2: custom program error: 0x67

@@ -1,0 +1,17 @@
+[
+ {
+  "id": "C2",
+  "claim": "the exit cap keeps post-request gains: a request queued before a gain pays the cap, the excess stays with the remaining / dead shares; cancel + re-request recovers it",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "REPRODUCES",
+  "sigs": [
+   "q4HeGLtvqN2D1e4D4wYS69KDcmJ3LxiSVPJnNbKBjyGuLqcCrDuUZGmHh1qKNhJZkibBjbwg59nutQD4iZXqLdE",
+   "2QAqd5feaqx9KXEWoMuNhR1SaraNCxMESmEZoUpxSHaWLaZg1KgtKkDLQaA1sKckKQ8ZHVTK8W9FMiMhxFCEhYtf",
+   "32za6LbqcRaw6VBPc1W3VxSP3HsAu83a5XMun6JGanNSbAr2nUxeHX23trq1PfCBnCHNYYi4Zqn3ftjBFCq99hy",
+   "kGbMd8J5uqLLsGyPbp9MEiuXZT1qKWVD3xME8dUdxirR16rozQF1We6L7kFAyEfNonrUjDviY5RqX83bQmCrqHB",
+   "54Vweksk39VNFWSEaszwHTGj4wtVqe9A93WU58atMzV452mDLQ7ksF8cUx3TpMu3yHwEUesLMowoYsujxjFRycqw"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/02-c2.txt",
+  "note": "request at NAV $50.00: cap $49.999000; after a $0.225342 gain a burn of 24999500 shares paid $24.999500 (cap) instead of $25.112168 (live): $0.112668 stayed in the vault; cancel + re-request raised the cap of the remaining 24999500 shares from $24.999500 to $25.224832, and the final withdraw paid $25.224832; the vault keeps $0.001010 for 1000 dead shares"
+ }
+]

@@ -1,0 +1,119 @@
+[
+ {
+  "id": "A1",
+  "claim": "#59: at the 10 % entry cap the next inventory-increasing fill is refused 609, incl. a tiny fill charged at the minMm floor",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "PASS",
+  "sigs": [
+   "5zLE9iXayP5u8U3GYbmca9uK7NLeu7SftEnLGqf4bvzBUGh4F3eP1vgu9WCcDBszsMNH4Q5PtUZapyQZPNwbLuxp",
+   "4rEtnvAptGKEaLUTYHohZdFJgb9dxCZ2SzuLbwz5cLHqbtV1MbaC5NUrsG8AP6vB11eqiRuqqNHvFS9AMZfW7yjg",
+   "51QipXEJs92L39HxfSL6jaLtEmpDakibE8MdgKK9GpNGSWacmDqTMUyArdB2y9wM6tVN8KhQrFcF1feRCuadZFje",
+   "4ZLm5J9L8N273CJQLFJRbaiAay551onZSPvoEAZwU2qvbQ7c4qkpjtbmkvpembYKaXjLufemKpWMWXDopX1u1DPY",
+   "5omnFwrhFVsaaAR5HF15jkGr6xthGg5NGrSzVKWUtUb3m5onGcGsFUp8UL6RXPnt8YELAhHYVNp2HntAbTRTrR4r"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "three fills took the LP to LP equity $400.210409, totalIm $39.839579 = 9.95 % of equity (entry cap $40.021040); then a 284-unit increasing fill failed on chain with 609 and a 1-unit one (linear margin $0.007008 < minMm $1.000000, room $0.181461) with 609; LP inventory unchanged at 5685"
+ },
+ {
+  "id": "C5a",
+  "claim": "the AMM reward counters lag one quote (vault LP)",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "REPRODUCES",
+  "sigs": [
+   "5zLE9iXayP5u8U3GYbmca9uK7NLeu7SftEnLGqf4bvzBUGh4F3eP1vgu9WCcDBszsMNH4Q5PtUZapyQZPNwbLuxp",
+   "4rEtnvAptGKEaLUTYHohZdFJgb9dxCZ2SzuLbwz5cLHqbtV1MbaC5NUrsG8AP6vB11eqiRuqqNHvFS9AMZfW7yjg",
+   "51QipXEJs92L39HxfSL6jaLtEmpDakibE8MdgKK9GpNGSWacmDqTMUyArdB2y9wM6tVN8KhQrFcF1feRCuadZFje"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "totalFillCount after fill 1 / 2 / 3: 0 / 1 / 2 (qty 0 / 10 / 3349): a fill is counted by the NEXT quote"
+ },
+ {
+  "id": "C4a",
+  "claim": "ctx.minEquity stays at the probe-era equity after the vault is funded",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "REPRODUCES",
+  "sigs": [
+   "5zLE9iXayP5u8U3GYbmca9uK7NLeu7SftEnLGqf4bvzBUGh4F3eP1vgu9WCcDBszsMNH4Q5PtUZapyQZPNwbLuxp",
+   "5grnTBKwD9pp47HD4D97axkmajFRoCeSYeETWqeJFSbHqhqjTECY2xJBpZSGAhRtLv6BXxL2eTg7Vd2mfktwHhz5",
+   "4rEtnvAptGKEaLUTYHohZdFJgb9dxCZ2SzuLbwz5cLHqbtV1MbaC5NUrsG8AP6vB11eqiRuqqNHvFS9AMZfW7yjg",
+   "51QipXEJs92L39HxfSL6jaLtEmpDakibE8MdgKK9GpNGSWacmDqTMUyArdB2y9wM6tVN8KhQrFcF1feRCuadZFje"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "minEquity $0.000000 at init (the LP did not exist), $10.000000 after the probe fill on the $10 probe deposit, still $10.000000 after funding to $400.210409 and two more fills: it only ever falls"
+ },
+ {
+  "id": "A2",
+  "claim": "#59: reducing fills still pass with the LP at the entry cap",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "PASS",
+  "sigs": [
+   "5gttG43Uj8yxXizGoU5ktdHk4vtSXVKmL4b77krUoC4sGN8KFeW4nQ3vVyTCCrYFuRJuL5gRp5CW1Br1JKJTtw1x"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "with LP equity $400.210409, totalIm $39.839579 = 9.95 % of equity (entry cap $40.021040) a reduce-only close of 852 units landed: LP short 5685 -> 4833"
+ },
+ {
+  "id": "B",
+  "claim": "a wrong-mode fill in the inventory-reducing branch returns 103 invalidParams, not 600",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "PASS",
+  "sigs": [
+   "4ipVGL5caA24VGaaMFDtr6qxFnyM91AMgd3Y2e2gQt5iShexoYUXNc9LqcaeGrhnNFvUd6BtHZVFekBzSoDDpCJG",
+   "2NAS1XZEE51mJ4i27oH4zD9w8GKkqwXr5QzMxU6ikT1YRWC5dDdaMmVoZYbpKbJx7w7KoKUZx3kYRydynLiJZNr8"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "mode 0 failed on chain with 103; the same fill with mode 4 landed. (Mode 4 under an ADL haircut -> 600: from source only, e9d9b6f OracleAmmMatcher `require (mode == 1 || (isRamping &&& 2) == 0) AErr.paused`; no ADL state was built here)"
+ },
+ {
+  "id": "C3",
+  "claim": "the AMM exit cooldown is unusable for a vault-owned LP",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "REPRODUCES",
+  "sigs": [
+   "DVPv53giP272zTygj75qeG4zFJBXLPiNwTMhUXNL94QdBNZXVgkWT2dvyKXSVWnNVJGCrimLJY9BgPpnKXf7F16",
+   "3NhRJnap3HMGPZZnS8WF75SUPH9p8rEwWzvWtxN6BAZJ4w2gET4ZUtDxWhuM5pZysmeXtTRpi3nNNKrHa5N9H8sQ"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "lpPfl.owner is the vault PDA GCEQPsSyzWfVgfBkT3iUwJB6jDwJ7iGQ8BgBCU7q3WNU: our wallet as lpOwner failed with 111 (ownerMismatch), the PDA without a signature with {\"InstructionError\":[1,\"MissingRequiredSignature\"]}; the vault program has no instruction that CPIs the matcher (source); ctx.exitRequestSlot stays 0, cooldownSlots 300 is inert"
+ },
+ {
+  "id": "C1",
+  "claim": "a vault deposit / RequestWithdrawVault priced on the mark just before a known oracle tick is NOT refused; only the same-slot withdraw is (501)",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "REPRODUCES",
+  "sigs": [
+   "5grnTBKwD9pp47HD4D97axkmajFRoCeSYeETWqeJFSbHqhqjTECY2xJBpZSGAhRtLv6BXxL2eTg7Vd2mfktwHhz5",
+   "272HT8CZMJaHb7UKii5RPccpf7hFmrkmfkSyHQfGRgLSEMbUhVYaT9gQBiYU1tJ24MbFDphdbFAMiy3sPgPazH2L",
+   "Xh1Gv4YrXu8CnHoMiLi8PfouqW4P2wk9jXMAEctj57svYmb9SZaANYuzxWf14Xz8iXSNZozeWRDn2u12WNQUib5"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "DepositVault $390 landed in slot 531791886 at mark 46735774861, one update before the mark went to 46718942204; RequestWithdrawVault landed at mark 46718942204 before 46732033474; deposit + withdraw in one transaction failed with 501. The defence is lockup + withdraw delay + the exit cap, not a refusal"
+ },
+ {
+  "id": "A3",
+  "claim": "#59: with the vault's LP at 10-20 % IM / equity a WithdrawVault of the free excess succeeds",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "PASS",
+  "sigs": [
+   "5ShdUHaVMbck8mjAL7q3BpjeJ5jnoQTLawHbKbaP1B5qphKL33oUAqoPiGTicMHJLoTexYgUWmPVMv35XjNgCxRK",
+   "5fDXR1K9y418xyX18gpQ7mHY4QQzxH8qnFeCbYMgwVhaM1VNMUkF5a7pePKsuDQgU6dh8cyxthSbjPmnBoPZnyuQ",
+   "2qHMrNwz1tbYUXMnADc52oeoMD71JE4EFN69J3vu3d41qL3CdW8JNQL4HzaU5tL3pMmqU41RgxbjHrB4Z39Y2gTB"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "state built by a prior withdraw ($163.305225, 5ShdUHaV…): LP at 14.01 % (NAV $236.878425, totalIm $33.177408; an increasing fill there fails 609; LP equity $236.878425, totalIm $33.177408 = 14.01 % of equity (entry cap $23.687842)). A burn of 63860671 shares (90 % of the client's vaultMaxBurn) PAID $63.892246; client predicted $63.892246 on the read before, floor(burn x NAV at execution / totalShares) from the chain = $63.892246; receipt 236760361 -> 172899690; LP now 19.18 %"
+ },
+ {
+  "id": "A4",
+  "claim": "#59: above 20 % a payout > 0 withdraw is refused 510 while a 0-payout burn is not",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "PASS",
+  "sigs": [
+   "8CW3sxADihXHHbooDyLaNexyXMcHbeKkhwuxtFhEcuNb6b9ruqeoqrYDKjM6FqLfMi5ZkGEnG1Zn5TWzY11H2U7",
+   "2DJgJqDcP1wj4JLBHMNdvGe6dt8U3sogtaNukmiFGzZGitbHdVf4A5zLNvdbmLFsgspFfRnKQ4tumHLhqd7jDWth",
+   "yMSsvb2N8NUB3tDRyKKiTjZXPiwE5djSQ2jRZCUTYLfntukS9WveBUn87CvFkeVD9oT7VJRc1bPANMWTYy4eMRM",
+   "5d25QFVsDxitWsFTptgVJjnMeHCsTE9H5hMi1xvuN7HhgzJqfEkCpTom4rV1Wja4tEpBURfdFNE2TseTFF3ZQ23M"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/01-main.txt",
+  "note": "LP at 20.02 % (NAV $165.810894, totalIm $33.189894, NAV / 5 = $33.162178) after the mark moved against it; a 500000-share burn worth $0.499996 failed on chain with 510; a 1-share burn (payout 0: NAV $165.810894 < 165812155 shares) LANDED: receipt 165811155 -> 165811154, totalShares 165812155 -> 165812154, wallet +$0.000000, NAV $165.810894; a reduce-only fill still landed"
+ }
+]

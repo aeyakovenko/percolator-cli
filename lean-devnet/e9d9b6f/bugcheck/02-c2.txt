@@ -1,0 +1,25 @@
+  OK   oracle_amm_matcher e9d9b6f: 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz on-chain sha256 be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a (30872 B)
+  OK   percolator_vault 9db4c10: 2pvyAWLKSBtoup7WsSdPSoRtVbRwqfvUZhp2TBq5qXoa on-chain sha256 9e8a0a3fa1232a8d1fa697ad71208a5f26ebcd3c96d71d0d5506717b1882fd5d (40952 B)
+  OK   percolator 05ee246: 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C on-chain sha256 663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e (92696 B)
+  OK   oracle_adapter 747e2c9: 6c22t2C1sUX46gx2BRhw6hQx2SVD212TcLNWWGYD3aar on-chain sha256 ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0 (23904 B)
+[c2] slot 531790209; own stack: percolator 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C, dex Ap45eBP7EJ8TGNUqpis68EkzfJPcvP7Vc31pjrNK7d6m, market BCKZ3mdZfNaJ2BHcrWXqttRbPwM5FZdPJtK3rcwj2YPJ (IM 1500 / MM 1000 bps, minMm $1.000000, mark 46691616234)
+    tx pfl.g1-c2-taker: 4d1iaFgWU992MasaSzgJfSncrCEHswyXndnns6Zoj93kLnx8aepK9eeNRUPfYsRZRpRDVsLDdh1x9K1HT4o6USwz -> ok (slot 531790214)
+    tx g1-c2.ctx: 2uTYotUqtopvKUYjq18siotXHaeiZn2YSZp7UoMKvwErqHJYfRXHzkYchVeCGFjd9d1JpcC2bwfTTGPR7NrDXsHM -> ok (slot 531790218)
+    tx g1-c2.vault.init+bind: 461xYbq2mDH2Egsc2n798rqnz1xR4efZTdftMuBAYuXdggvZdt9Wt92kMio7Ns4gP5taNwbRb9DXRo18LCxeVYs7 -> ok (slot 531790222)
+    tx c2.deposit: 3Ta4PNxpBaRaSpyA7TuxzFJH423fdHV9eGr7pZqieEsGMFL4znAgvobJk5t4X8aqrvGhn5iGxSa7SwKSjJC8nhbc -> ok (slot 531790226)
+    tx c2.request-all (BEFORE the gain): q4HeGLtvqN2D1e4D4wYS69KDcmJ3LxiSVPJnNbKBjyGuLqcCrDuUZGmHh1qKNhJZkibBjbwg59nutQD4iZXqLdE -> ok (slot 531790230)
+  request of ALL 49999000 shares at NAV $50.000000: exitCapPayout $49.999000
+    tx c2.round-trip-0.open: 3ZLeJSw3PzJVYpyedmsEJF5YPnqWRDpq58YfENLrYfQgGVh9Aypabq82nwfpwZR7Dnrrk1DfuVLQDY4WkzdTRbGs -> ok (slot 531790240)
+    tx c2.round-trip-0.close: 8iKZddobi1ucWL96UZT5W8puf7CWZ2nJXqBj6NRJJ55d8C6nEMfynsvCiip47XLr16cHhR8yGpixEZJh8Fu9vtD -> ok (slot 531790249)
+    tx c2.round-trip-1.open: BUMtk8JV4GnwhsjKGdvggzvuUcnZMZAcUQDU4FKwagiXSSumWgEkLzzTgpE9qYp1YiWMH4aCyPfDVWmPbE2kTm1 -> ok (slot 531790257)
+    tx c2.round-trip-1.close: YREQErKyJmh31JVvstGXyT37DxFS3htUsEuBjcK8RjnERdGn4MMstkVEuAGzd4t2ADMMNhVF99DPHcsHWcViE9T -> ok (slot 531790266)
+    tx c2.round-trip-2.open: 3DwdWd2BbARjrRVj9tVLZECu27ZZnPKjpUjzmT8d2UrDb26L3HY7hbn7d9hrvSTn2WiB3f3eo7tfaKKzFLK1PNRm -> ok (slot 531790275)
+    tx c2.round-trip-2.close: 4QChgRmSvvX3bTpvWmzucaje8UNGo1RDFKYXexrcJhaTNkYsv9J1Y3gyVMXVufM4VPxb2V3NXDaZbYwwvUefPS6u -> ok (slot 531790285)
+  after 3 round trips of a taker the LP is flat, NAV $50.225342 for 50000000 shares (gain $0.225342); a burn of 24999500 shares is worth $25.112168 live, the request's cap pays $24.999500
+    tx c2.withdraw-half: 2QAqd5feaqx9KXEWoMuNhR1SaraNCxMESmEZoUpxSHaWLaZg1KgtKkDLQaA1sKckKQ8ZHVTK8W9FMiMhxFCEhYtf -> ok (slot 531790289)
+  paid $24.999500; the vault keeps NAV $25.225842 for 25000500 shares = $1.009013 per share; the receipt's remaining cap $24.999500 for 24999500 queued shares
+    tx c2.cancel: 32za6LbqcRaw6VBPc1W3VxSP3HsAu83a5XMun6JGanNSbAr2nUxeHX23trq1PfCBnCHNYYi4Zqn3ftjBFCq99hy -> ok (slot 531790292)
+    tx c2.request-again: kGbMd8J5uqLLsGyPbp9MEiuXZT1qKWVD3xME8dUdxirR16rozQF1We6L7kFAyEfNonrUjDviY5RqX83bQmCrqHB -> ok (slot 531790296)
+  cancel + request again: exitCapPayout $24.999500 -> $25.224832 for the same 24999500 shares (live $25.224832)
+    tx c2.withdraw-rest: 54Vweksk39VNFWSEaszwHTGj4wtVqe9A93WU58atMzV452mDLQ7ksF8cUx3TpMu3yHwEUesLMowoYsujxjFRycqw -> ok (slot 531790311)
+ROW C2 REPRODUCES: the exit cap keeps post-request gains: a request queued before a gain pays the cap, the excess stays with the remaining / dead shares; cancel + re-request recovers it — request at NAV $50.00: cap $49.999000; after a $0.225342 gain a burn of 24999500 shares paid $24.999500 (cap) instead of $25.112168 (live): $0.112668 stayed in the vault; cancel + re-request raised the cap of the remaining 24999500 shares from $24.999500 to $25.224832, and the final withdraw paid $25.224832; the vault keeps $0.001010 for 1000 dead shares [q4HeGLtvqN2D1e4D4wYS69KDcmJ3LxiSVPJnNbKBjyGuLqcCrDuUZGmHh1qKNhJZkibBjbwg59nutQD4iZXqLdE, 2QAqd5feaqx9KXEWoMuNhR1SaraNCxMESmEZoUpxSHaWLaZg1KgtKkDLQaA1sKckKQ8ZHVTK8W9FMiMhxFCEhYtf, 32za6LbqcRaw6VBPc1W3VxSP3HsAu83a5XMun6JGanNSbAr2nUxeHX23trq1PfCBnCHNYYi4Zqn3ftjBFCq99hy, kGbMd8J5uqLLsGyPbp9MEiuXZT1qKWVD3xME8dUdxirR16rozQF1We6L7kFAyEfNonrUjDviY5RqX83bQmCrqHB, 54Vweksk39VNFWSEaszwHTGj4wtVqe9A93WU58atMzV452mDLQ7ksF8cUx3TpMu3yHwEUesLMowoYsujxjFRycqw]

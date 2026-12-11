@@ -1,0 +1,26 @@
+  OK   oracle_amm_matcher e9d9b6f: 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz on-chain sha256 be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a (30872 B)
+  OK   percolator_vault 9db4c10: 2pvyAWLKSBtoup7WsSdPSoRtVbRwqfvUZhp2TBq5qXoa on-chain sha256 9e8a0a3fa1232a8d1fa697ad71208a5f26ebcd3c96d71d0d5506717b1882fd5d (40952 B)
+  OK   percolator 05ee246: 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C on-chain sha256 663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e (92696 B)
+  OK   oracle_adapter 747e2c9: 6c22t2C1sUX46gx2BRhw6hQx2SVD212TcLNWWGYD3aar on-chain sha256 ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0 (23904 B)
+[c5] slot 531791705; own stack: percolator 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C, dex Ap45eBP7EJ8TGNUqpis68EkzfJPcvP7Vc31pjrNK7d6m, market BCKZ3mdZfNaJ2BHcrWXqttRbPwM5FZdPJtK3rcwj2YPJ (IM 1500 / MM 1000 bps, minMm $1.000000, mark 46732069949)
+    tx pfl.g1-w-lp: 5wt112XsGJmj52WXaFZasnj6nUbq8zhYdDC9mneTdtGyCTvXebqBRmyZeQqrhKFWSDuY9z5qQf15Q8du9zuLDw3g -> ok (slot 531791710)
+    tx pfl.g1-w-taker: 479DpgXSi3eu4hiheq3oPbpc4KyYKhAM8NXCC5mPND6hJUTQcretGccQf9qhkgURAFjCYX8V7opKHfAdZxZy81jj -> ok (slot 531791714)
+    tx w.ctx+bind: 25htQfTLXSq9wkgwK1umRjojRswWKSiMTLWx8EQJEKjmmSAPquJH9SeajVDWBgW8fscqUj6TM4sEEZWSD9Z5CV1g -> ok (slot 531791719)
+  fresh ctx (wallet-owned LP, cooldown 400 slots): fills 0, qty 0, notional $0.000000, activeSlots 0, lastRewardSlot 531791719, minEquity $60.000000, startSlot 531791719, exitRequestSlot 0, exitUnlockSlot 0
+    tx w.fill-1: 4VSn4LS25cPseQr9Hqx3GUGuDcPk58PseXiwSkaM1FaoTQq18FHs3tnWgbrZRMXrbvRSVzeThp8sAQjaxTyQzcN1 -> ok (slot 531791728)
+  after fill 1: fills 0, qty 0, notional $0.000000, activeSlots 0, lastRewardSlot 531791719, minEquity $60.000000, startSlot 531791719, exitRequestSlot 0, exitUnlockSlot 0
+    tx w.fill-2: 3txkV7VCANHN2hZmYM7DyaSVVsnZdnCwQ9yzhmdsm7Df1RdffsL6cLJufyCQEvbFiyiggnzL3z4NhSzdqYm8Dc3P -> ok (slot 531791736)
+  after fill 2: fills 1, qty 100, notional $4.673206, activeSlots 17, lastRewardSlot 531791736, minEquity $60.000000, startSlot 531791719, exitRequestSlot 0, exitUnlockSlot 0
+    tx w.request-exit: 4BQHKtpcMgZZQbL97aZGCiQXXv9VwCJuQqTCF3q8TPMNnHqQTi2dfa6ZfPdz8sUuXka1ZMVVxCr2FmoCGqacnVHf -> ok (slot 531791756)
+  after RequestAmmExit: fills 1, qty 100, notional $4.673206, activeSlots 37, lastRewardSlot 531791756, minEquity $60.000000, startSlot 531791719, exitRequestSlot 531791756, exitUnlockSlot 531792156
+    tx w.fill-3 (inside the cooldown): 5hr7a6PxJR9dGKB7bJu36cQVku7hkRv1d8KgCs9xRgoePRJ7ykGT4rYJvwoQXvFWXaU6SRAdqwC4VHr8QKA4m6Rq -> ok (slot 531791765)
+  after fill 3: fills 1, qty 100, notional $4.673206, activeSlots 37, lastRewardSlot 531791756, minEquity $60.000000, startSlot 531791719, exitRequestSlot 531791756, exitUnlockSlot 531792156
+    tx w.fill-4 (inside the cooldown): 2Z6UudhLQqCNJgoXrCyN1QzU794Aj1BwTymZrRVQbNgWy4szD3tte9AXRdnnn1sRmTpXR5pGGTAasKppUuUteaTc -> ok (slot 531791791)
+  after fill 4: fills 1, qty 100, notional $4.673206, activeSlots 37, lastRewardSlot 531791756, minEquity $60.000000, startSlot 531791719, exitRequestSlot 531791756, exitUnlockSlot 531792156
+    tx w.cancel-exit: 2nWEDaPNJhNjQSR27bKm3xcWqzAPnJ3tmjXyTDAqcerbkCyXruENPUY8zihfpDVaV2UXDWQ8NTTYJg47pRBwrELb -> ok (slot 531791794)
+  after CancelAmmExit: fills 1, qty 100, notional $4.673206, activeSlots 37, lastRewardSlot 531791794, minEquity $60.000000, startSlot 531791794, exitRequestSlot 0, exitUnlockSlot 0
+    tx w.fill-5 (after the cancel): 2fRmvzXiuAKkWXPJN5A5Rv7ja3kyCSF5GJ6oTyJo6bNKGkd99DpZYiBwD3SQLWCXMDULWjz8DDCnQPbVvSLEMjGb -> ok (slot 531791806)
+  after fill 5: fills 2, qty 200, notional $9.345267, activeSlots 49, lastRewardSlot 531791806, minEquity $60.000000, startSlot 531791794, exitRequestSlot 0, exitUnlockSlot 0
+    tx w.close-all: 3W7KNp4xd4QMfRVDqEcCcjoG3LUVD9YX5DYjWAFQCu1n6jZHNGGfjv7Xo1tMZqvWmFYueym8moDGNRZ2dDAJqTdA -> ok (slot 531791815)
+  after the close: fills 3, qty 300, notional $14.017328, activeSlots 58, lastRewardSlot 531791815, minEquity $60.000000, startSlot 531791794, exitRequestSlot 0, exitUnlockSlot 0
+ROW C5b REPRODUCES: the AMM reward counters lag one quote and freeze on an exit request (wallet-owned LP) — fills counted: 0 after fill 1, 1 after fill 2 (qty 100); RequestAmmExit at slot 531791756: fills 3 and 4 landed inside the cooldown and the counters stayed at 1 fills / qty 100 / activeSlots 37 / lastRewardSlot 531791756 — fill 2 itself (seen by fill 3's quote) was never counted; after CancelAmmExit (startSlot 531791719 -> 531791794) fill 5 -> 2 fills, the close -> 3 fills, qty 300 of the 500 opened + 500 closed [4VSn4LS25cPseQr9Hqx3GUGuDcPk58PseXiwSkaM1FaoTQq18FHs3tnWgbrZRMXrbvRSVzeThp8sAQjaxTyQzcN1, 3txkV7VCANHN2hZmYM7DyaSVVsnZdnCwQ9yzhmdsm7Df1RdffsL6cLJufyCQEvbFiyiggnzL3z4NhSzdqYm8Dc3P, 4BQHKtpcMgZZQbL97aZGCiQXXv9VwCJuQqTCF3q8TPMNnHqQTi2dfa6ZfPdz8sUuXka1ZMVVxCr2FmoCGqacnVHf, 5hr7a6PxJR9dGKB7bJu36cQVku7hkRv1d8KgCs9xRgoePRJ7ykGT4rYJvwoQXvFWXaU6SRAdqwC4VHr8QKA4m6Rq, 2Z6UudhLQqCNJgoXrCyN1QzU794Aj1BwTymZrRVQbNgWy4szD3tte9AXRdnnn1sRmTpXR5pGGTAasKppUuUteaTc, 2nWEDaPNJhNjQSR27bKm3xcWqzAPnJ3tmjXyTDAqcerbkCyXruENPUY8zihfpDVaV2UXDWQ8NTTYJg47pRBwrELb, 2fRmvzXiuAKkWXPJN5A5Rv7ja3kyCSF5GJ6oTyJo6bNKGkd99DpZYiBwD3SQLWCXMDULWjz8DDCnQPbVvSLEMjGb]

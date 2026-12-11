@@ -1,0 +1,85 @@
+  OK   oracle_amm_matcher e9d9b6f: 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz on-chain sha256 be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a (30872 B)
+  OK   percolator_vault 9db4c10: 2pvyAWLKSBtoup7WsSdPSoRtVbRwqfvUZhp2TBq5qXoa on-chain sha256 9e8a0a3fa1232a8d1fa697ad71208a5f26ebcd3c96d71d0d5506717b1882fd5d (40952 B)
+  OK   percolator 05ee246: 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C on-chain sha256 663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e (92696 B)
+  OK   oracle_adapter 747e2c9: 6c22t2C1sUX46gx2BRhw6hQx2SVD212TcLNWWGYD3aar on-chain sha256 ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0 (23904 B)
+[main] slot 531791845; own stack: percolator 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C, dex Ap45eBP7EJ8TGNUqpis68EkzfJPcvP7Vc31pjrNK7d6m, market BCKZ3mdZfNaJ2BHcrWXqttRbPwM5FZdPJtK3rcwj2YPJ (IM 1500 / MM 1000 bps, minMm $1.000000, mark 46720616248)
+    tx g1.ctx: 4aveiPZ4vekFaDWF1SyFsS75GKf1wYPMubvDvgDdeFQMvsTLqLRSCtncDnrYrbfLreU4S3YBsuVjmPHHLk56ooQU -> ok (slot 531791849)
+    tx g1.vault.init+bind: A1q6cY4h88jwnpuVo4BMf4qB6pGYuF6nVutm8bashTsyfw45KvfAweb32WYzgoy2VUHXTySR93AfByG5Ah1ZwAi -> ok (slot 531791852)
+    tx pfl.g1-t1: 4M5CFSztBGLJbJbus1fJbgSAsNnovf3WD3gCE7G2t346Xhof8Gwxj4ratdNw4R56bAM6xwmkB1yVRWsmpytUrxxR -> ok (slot 531791856)
+    tx pfl.g1-s: 5HCa4jdPdRiKzMR5hFi4y7FYXdphvzzcG6vmawf18iZSBQTiwfyBdchiKxks1LibCXLiCo7SJkrW7mTmnm1p5bPu -> ok (slot 531791860)
+
+[probe] $10 deposit, a 10-unit fill (its margin is charged at the minMm floor $1 = exactly a tenth of the $10)
+    tx probe.deposit-10: 2527BDkakWyCBtpCtVEX3iSPaY75HuKM4DVAkCbYtQbh73uq7XDLn88pWCUnXcm4PsQa7rNqyZFi6qRLPdn5oE8L -> ok (slot 531791864)
+  ctx before any quote: fills 0, qty 0, notional $0.000000, activeSlots 0, lastRewardSlot 531791849, minEquity $0.000000
+    tx probe.fill-10-units (cap: 0 + $1.000000 <= $10.000000 / 10): 5zLE9iXayP5u8U3GYbmca9uK7NLeu7SftEnLGqf4bvzBUGh4F3eP1vgu9WCcDBszsMNH4Q5PtUZapyQZPNwbLuxp -> ok (slot 531791878)
+  ctx after the probe fill: fills 0, qty 0, notional $0.000000, activeSlots 0, lastRewardSlot 531791849, minEquity $10.000000
+
+[C1] a deposit / request just before an oracle tick
+    tx C1.deposit+withdraw in ONE transaction (refused 501): Xh1Gv4YrXu8CnHoMiLi8PfouqW4P2wk9jXMAEctj57svYmb9SZaANYuzxWf14Xz8iXSNZozeWRDn2u12WNQUib5 -> FAILED on chain: custom error 501 (slot 531791882)
+    tx C1.deposit-390 (no oracle update in its transaction; the next tick follows): 5grnTBKwD9pp47HD4D97axkmajFRoCeSYeETWqeJFSbHqhqjTECY2xJBpZSGAhRtLv6BXxL2eTg7Vd2mfktwHhz5 -> ok (slot 531791886)
+  the deposit landed in slot 531791886 at mark 46735774861 (lastOracleSlot 531791873); the next oracle update moved the mark to 46718942204 in slot 531791895 (65wjpLumSPyej9tHPRu611Mwhx5NYnQD3vQi2Pzp47tT4QjRC7hq7honpx3MgSZENkk6H57WoAXzAjCNkDCTrYv6); receipt 399984882 shares
+
+[A1] fill the vault AMM to the 10 % entry cap
+    tx refresh-lp: 26UiKvKEPFCZGXNvXruTbnHYX5Jf81MmwKmuFKnJtEZX79dZZEgMoNCJMxfjLWVMn7AAvqvCMkKTBmpCQP4SZSA4 -> ok (slot 531791904)
+  LP equity $400.000362, totalIm $1.000000 = 0.25 % of equity (entry cap $40.000036); the client's largest admissible fill: 5565 units
+    tx A1.fill-60pct: 4rEtnvAptGKEaLUTYHohZdFJgb9dxCZ2SzuLbwz5cLHqbtV1MbaC5NUrsG8AP6vB11eqiRuqqNHvFS9AMZfW7yjg -> ok (slot 531791908)
+  ctx after this fill: fills 1, qty 10, notional $0.467189, activeSlots 59, lastRewardSlot 531791908, minEquity $10.000000
+    tx refresh-lp: 4Rd4J1T5yfaSGN7KGz7Fa2HrN2UPszchwYv3p7iEuQzVnhkuyf3jr811YTrE5VXVvWpwKwrXDu16XWAFJBSYBwwN -> ok (slot 531791916)
+  LP equity $400.124016, totalIm $23.469261 = 5.87 % of equity (entry cap $40.012401); largest admissible fill: 2360 units
+    tx A1.fill-to-99pct-of-the-room: 51QipXEJs92L39HxfSL6jaLtEmpDakibE8MdgKK9GpNGSWacmDqTMUyArdB2y9wM6tVN8KhQrFcF1feRCuadZFje -> ok (slot 531791920)
+  ctx after this fill: fills 2, qty 3349, notional $156.461737, activeSlots 71, lastRewardSlot 531791920, minEquity $10.000000
+    tx refresh-lp: 5kvAL2vWQ1JSsVWn56ozcFxiZfjyaAnRBhTpsHKeb3XU3VGSt78sEF4KHhQMJVGDwR2KXfmSKc8rTx2k5YiXMpTc -> ok (slot 531791929)
+  AT THE CAP: LP equity $400.210409, totalIm $39.839579 = 9.95 % of equity (entry cap $40.021040); room $0.181461; LP short 5685
+    tx A1.increasing fill of 284 units (needs $1.990227 of margin): 4ZLm5J9L8N273CJQLFJRbaiAay551onZSPvoEAZwU2qvbQ7c4qkpjtbmkvpembYKaXjLufemKpWMWXDopX1u1DPY -> FAILED on chain: custom error 609 (slot 531791936)
+    tx A1.increasing fill of ONE unit (linear margin $0.007008, charged at the minMm floor $1.000000; room $0.181461): 5omnFwrhFVsaaAR5HF15jkGr6xthGg5NGrSzVKWUtUb3m5onGcGsFUp8UL6RXPnt8YELAhHYVNp2HntAbTRTrR4r -> FAILED on chain: custom error 609 (slot 531791944)
+ROW A1 PASS: #59: at the 10 % entry cap the next inventory-increasing fill is refused 609, incl. a tiny fill charged at the minMm floor — three fills took the LP to LP equity $400.210409, totalIm $39.839579 = 9.95 % of equity (entry cap $40.021040); then a 284-unit increasing fill failed on chain with 609 and a 1-unit one (linear margin $0.007008 < minMm $1.000000, room $0.181461) with 609; LP inventory unchanged at 5685 [5zLE9iXayP5u8U3GYbmca9uK7NLeu7SftEnLGqf4bvzBUGh4F3eP1vgu9WCcDBszsMNH4Q5PtUZapyQZPNwbLuxp, 4rEtnvAptGKEaLUTYHohZdFJgb9dxCZ2SzuLbwz5cLHqbtV1MbaC5NUrsG8AP6vB11eqiRuqqNHvFS9AMZfW7yjg, 51QipXEJs92L39HxfSL6jaLtEmpDakibE8MdgKK9GpNGSWacmDqTMUyArdB2y9wM6tVN8KhQrFcF1feRCuadZFje, 4ZLm5J9L8N273CJQLFJRbaiAay551onZSPvoEAZwU2qvbQ7c4qkpjtbmkvpembYKaXjLufemKpWMWXDopX1u1DPY, 5omnFwrhFVsaaAR5HF15jkGr6xthGg5NGrSzVKWUtUb3m5onGcGsFUp8UL6RXPnt8YELAhHYVNp2HntAbTRTrR4r]
+ROW C5a REPRODUCES: the AMM reward counters lag one quote (vault LP) — totalFillCount after fill 1 / 2 / 3: 0 / 1 / 2 (qty 0 / 10 / 3349): a fill is counted by the NEXT quote [5zLE9iXayP5u8U3GYbmca9uK7NLeu7SftEnLGqf4bvzBUGh4F3eP1vgu9WCcDBszsMNH4Q5PtUZapyQZPNwbLuxp, 4rEtnvAptGKEaLUTYHohZdFJgb9dxCZ2SzuLbwz5cLHqbtV1MbaC5NUrsG8AP6vB11eqiRuqqNHvFS9AMZfW7yjg, 51QipXEJs92L39HxfSL6jaLtEmpDakibE8MdgKK9GpNGSWacmDqTMUyArdB2y9wM6tVN8KhQrFcF1feRCuadZFje]
+ROW C4a REPRODUCES: ctx.minEquity stays at the probe-era equity after the vault is funded — minEquity $0.000000 at init (the LP did not exist), $10.000000 after the probe fill on the $10 probe deposit, still $10.000000 after funding to $400.210409 and two more fills: it only ever falls [5zLE9iXayP5u8U3GYbmca9uK7NLeu7SftEnLGqf4bvzBUGh4F3eP1vgu9WCcDBszsMNH4Q5PtUZapyQZPNwbLuxp, 5grnTBKwD9pp47HD4D97axkmajFRoCeSYeETWqeJFSbHqhqjTECY2xJBpZSGAhRtLv6BXxL2eTg7Vd2mfktwHhz5, 4rEtnvAptGKEaLUTYHohZdFJgb9dxCZ2SzuLbwz5cLHqbtV1MbaC5NUrsG8AP6vB11eqiRuqqNHvFS9AMZfW7yjg, 51QipXEJs92L39HxfSL6jaLtEmpDakibE8MdgKK9GpNGSWacmDqTMUyArdB2y9wM6tVN8KhQrFcF1feRCuadZFje]
+
+[A2] a reducing fill at the cap
+    tx A2.T1 closes 852 (reduce-only): 5gttG43Uj8yxXizGoU5ktdHk4vtSXVKmL4b77krUoC4sGN8KFeW4nQ3vVyTCCrYFuRJuL5gRp5CW1Br1JKJTtw1x -> ok (slot 531791948)
+ROW A2 PASS: #59: reducing fills still pass with the LP at the entry cap — with LP equity $400.210409, totalIm $39.839579 = 9.95 % of equity (entry cap $40.021040) a reduce-only close of 852 units landed: LP short 5685 -> 4833 [5gttG43Uj8yxXizGoU5ktdHk4vtSXVKmL4b77krUoC4sGN8KFeW4nQ3vVyTCCrYFuRJuL5gRp5CW1Br1JKJTtw1x]
+
+[B] mode 0 (OPEN) on a fill that REDUCES the AMM's inventory
+    tx B.S sells 100 with mode OPEN while the AMM is short (the reducing branch): 4ipVGL5caA24VGaaMFDtr6qxFnyM91AMgd3Y2e2gQt5iShexoYUXNc9LqcaeGrhnNFvUd6BtHZVFekBzSoDDpCJG -> FAILED on chain: custom error 103 (slot 531791956)
+    tx B.the same fill with mode 4 (NETTED): 2NAS1XZEE51mJ4i27oH4zD9w8GKkqwXr5QzMxU6ikT1YRWC5dDdaMmVoZYbpKbJx7w7KoKUZx3kYRydynLiJZNr8 -> ok (slot 531791960)
+ROW B PASS: a wrong-mode fill in the inventory-reducing branch returns 103 invalidParams, not 600 — mode 0 failed on chain with 103; the same fill with mode 4 landed. (Mode 4 under an ADL haircut -> 600: from source only, e9d9b6f OracleAmmMatcher `require (mode == 1 || (isRamping &&& 2) == 0) AErr.paused`; no ADL state was built here) [4ipVGL5caA24VGaaMFDtr6qxFnyM91AMgd3Y2e2gQt5iShexoYUXNc9LqcaeGrhnNFvUd6BtHZVFekBzSoDDpCJG, 2NAS1XZEE51mJ4i27oH4zD9w8GKkqwXr5QzMxU6ikT1YRWC5dDdaMmVoZYbpKbJx7w7KoKUZx3kYRydynLiJZNr8]
+
+[C3] RequestAmmExit on the vault's ctx
+    tx C3.RequestAmmExit signed by our wallet as lpOwner: DVPv53giP272zTygj75qeG4zFJBXLPiNwTMhUXNL94QdBNZXVgkWT2dvyKXSVWnNVJGCrimLJY9BgPpnKXf7F16 -> FAILED on chain: custom error 111 (slot 531791964)
+    tx C3.RequestAmmExit naming the vault's PDA (it cannot sign): 3NhRJnap3HMGPZZnS8WF75SUPH9p8rEwWzvWtxN6BAZJ4w2gET4ZUtDxWhuM5pZysmeXtTRpi3nNNKrHa5N9H8sQ -> FAILED on chain: {"InstructionError":[1,"MissingRequiredSignature"]} (slot 531791968)
+ROW C3 REPRODUCES: the AMM exit cooldown is unusable for a vault-owned LP — lpPfl.owner is the vault PDA GCEQPsSyzWfVgfBkT3iUwJB6jDwJ7iGQ8BgBCU7q3WNU: our wallet as lpOwner failed with 111 (ownerMismatch), the PDA without a signature with {"InstructionError":[1,"MissingRequiredSignature"]}; the vault program has no instruction that CPIs the matcher (source); ctx.exitRequestSlot stays 0, cooldownSlots 300 is inert [DVPv53giP272zTygj75qeG4zFJBXLPiNwTMhUXNL94QdBNZXVgkWT2dvyKXSVWnNVJGCrimLJY9BgPpnKXf7F16, 3NhRJnap3HMGPZZnS8WF75SUPH9p8rEwWzvWtxN6BAZJ4w2gET4ZUtDxWhuM5pZysmeXtTRpi3nNNKrHa5N9H8sQ]
+
+[A3] WithdrawVault with the LP's totalIm between 10 % and 20 % of its equity
+    tx A3.request-all (C1: priced at the mark of the last tick): 272HT8CZMJaHb7UKii5RPccpf7hFmrkmfkSyHQfGRgLSEMbUhVYaT9gQBiYU1tJ24MbFDphdbFAMiy3sPgPazH2L -> ok (slot 531791972)
+  request of all 399984882 shares in slot 531791972 at mark 46718942204: exitCapPayout $400.244610, unlock 531791977; the next oracle update moved the mark to 46732033474 (4RH71UnJmZTf8VWKBjTuzsuQtNVkK3qSL7rS7hWt5UbhdAibQiNdvHaLb9dpP8eWV6NBthqHfttoXfFnZE2hfSL)
+ROW C1 REPRODUCES: a vault deposit / RequestWithdrawVault priced on the mark just before a known oracle tick is NOT refused; only the same-slot withdraw is (501) — DepositVault $390 landed in slot 531791886 at mark 46735774861, one update before the mark went to 46718942204; RequestWithdrawVault landed at mark 46718942204 before 46732033474; deposit + withdraw in one transaction failed with 501. The defence is lockup + withdraw delay + the exit cap, not a refusal [5grnTBKwD9pp47HD4D97axkmajFRoCeSYeETWqeJFSbHqhqjTECY2xJBpZSGAhRtLv6BXxL2eTg7Vd2mfktwHhz5, 272HT8CZMJaHb7UKii5RPccpf7hFmrkmfkSyHQfGRgLSEMbUhVYaT9gQBiYU1tJ24MbFDphdbFAMiy3sPgPazH2L, Xh1Gv4YrXu8CnHoMiLi8PfouqW4P2wk9jXMAEctj57svYmb9SZaANYuzxWf14Xz8iXSNZozeWRDn2u12WNQUib5]
+    tx A3.prior withdraw: from the cap region to ~14 %: 5ShdUHaVMbck8mjAL7q3BpjeJ5jnoQTLawHbKbaP1B5qphKL33oUAqoPiGTicMHJLoTexYgUWmPVMv35XjNgCxRK -> ok (slot 531792007)
+  prior withdraw: paid $163.305225; LP 8.29 % -> 14.01 % (NAV $236.878425, totalIm $33.177408)
+    tx refresh-lp: 2cS8ekqwafLFeg6hgg2kkMAHb2ctoKywpuEX1cWFMDbMVF6DfzfgmamLN5mMuhko1PoSJEUvRnzJMRHTcfejUWuz -> ok (slot 531792024)
+    tx A3.(contrast) an increasing fill of 50 units with the LP above the entry cap: 5fDXR1K9y418xyX18gpQ7mHY4QQzxH8qnFeCbYMgwVhaM1VNMUkF5a7pePKsuDQgU6dh8cyxthSbjPmnBoPZnyuQ -> FAILED on chain: custom error 609 (slot 531792033)
+    tx A3.WithdrawVault of 90 % of the free excess at 10-20 %: 2qHMrNwz1tbYUXMnADc52oeoMD71JE4EFN69J3vu3d41qL3CdW8JNQL4HzaU5tL3pMmqU41RgxbjHrB4Z39Y2gTB -> ok (slot 531792042)
+ROW A3 PASS: #59: with the vault's LP at 10-20 % IM / equity a WithdrawVault of the free excess succeeds — state built by a prior withdraw ($163.305225, 5ShdUHaV…): LP at 14.01 % (NAV $236.878425, totalIm $33.177408; an increasing fill there fails 609; LP equity $236.878425, totalIm $33.177408 = 14.01 % of equity (entry cap $23.687842)). A burn of 63860671 shares (90 % of the client's vaultMaxBurn) PAID $63.892246; client predicted $63.892246 on the read before, floor(burn x NAV at execution / totalShares) from the chain = $63.892246; receipt 236760361 -> 172899690; LP now 19.18 % [5ShdUHaVMbck8mjAL7q3BpjeJ5jnoQTLawHbKbaP1B5qphKL33oUAqoPiGTicMHJLoTexYgUWmPVMv35XjNgCxRK, 5fDXR1K9y418xyX18gpQ7mHY4QQzxH8qnFeCbYMgwVhaM1VNMUkF5a7pePKsuDQgU6dh8cyxthSbjPmnBoPZnyuQ, 2qHMrNwz1tbYUXMnADc52oeoMD71JE4EFN69J3vu3d41qL3CdW8JNQL4HzaU5tL3pMmqU41RgxbjHrB4Z39Y2gTB]
+
+[A4] above the exit gate (totalIm > NAV / 5): a paying withdraw vs a zero-payout burn
+    tx A4.withdraw the rest of the free excess (to the gate): 8CW3sxADihXHHbooDyLaNexyXMcHbeKkhwuxtFhEcuNb6b9ruqeoqrYDKjM6FqLfMi5ZkGEnG1Zn5TWzY11H2U7 -> ok (slot 531792052)
+  to the gate: paid $7.092039; LP 20.00 %
+    tx refresh-all: 3wWdoptMtn7AGAu4vSQr7zxVptz2YvWoXFyMcjT4YA5RjuLrRPo1mLcrjadDKTR8Ndxn3ERNNWkVXJZJvEpGF65k -> ok (slot 531792061)
+    … NAV $165.894140, totalIm $33.177408 (20.00 %), 165812155 shares: 1 share pays 1
+    tx refresh-all: 2y2HLfbtdtSxevMRrJgve9PgKM9oXGUeqCd5dLr3jX66M1s2e32pGNpGwY2YCuXNdi58ZVAx19mwuh8KXkV8hNKH -> ok (slot 531792097)
+    tx refresh-all: 5XkD8dZg38mTvtV8yXCSfBAwbzpZFxHdVg8Yttr6rqtoiAdVjZQ7Dqbo4yv3qzQ94uvTFYzWcyWNEX5krEmFumes -> ok (slot 531792123)
+    tx refresh-all: 24C9YqJ4BCZUdZKougsJkYFW8jhJgvgaRUqg1QG1H5iFUkv9qDHdMbiMSh9WHw1UzovGJ1RnVxED2ESjzDtBZ6LD -> ok (slot 531792149)
+    tx refresh-all: 3zgSBCHpqsZR8RdfzKrdp9Dz2D6sMDWdPyQmixLN9SV3jfS9TjbDvPXGVQQFvvzMjYKCwp65KhH2DETDbo5bCQgX -> ok (slot 531792182)
+    tx refresh-all: 3xskaPVGQuh1LWJPasA91DHRkmAN2oKqSwMDCb8TSu9K8nWACpsWwvng2aqckQuJEEBkwfv8yKCbKMNeJuLScqXR -> ok (slot 531792208)
+    tx refresh-all: 5uA8UCt8prk3zMY4RjXRVYg2aHXgc3QRNxJAbU7dGQBzDnEyuakgArFYENW51JAeiun3t7WKYwEpremmBgFsfGQf -> ok (slot 531792239)
+    tx refresh-all: 55CC6X9L9KnK2RXAeTJXrX5UWtg3U5UTAYhUrAoed84xGdDNTKVJ6o5TAAo58o3GgsKP1Rshr7CK4Xtk4sbTgYWX -> ok (slot 531792264)
+    tx refresh-all: 56FYDiZoYoWqv8MrJFm73cvSF4mqao12cFEvmd2a5jay5jvv5PyK1z7vL9swuq9MaXnFF3R3bY6RruPZPdW5JLwU -> ok (slot 531792295)
+    tx refresh-all: 4vAsrAvKTtgLS5waXQn912rBLd9seZs5t3uaiyvZP1kRj1aJGKvv9WfVGRzRUpYLFMnRuaXxkevc6fumHGxSVnaj -> ok (slot 531792324)
+    tx refresh-all: 2wjQF7RHnUCCietGWpFP4zCxQXCXo6jAR5GsXuoJ7uonGWVp3hw2xZPMMZpAx3AuAf3MG378D6mErgJ3D3JQK83t -> ok (slot 531792349)
+    … NAV $165.920615, totalIm $33.173436 (19.99 %), 165812155 shares: 1 share pays 1
+    tx refresh-all: jJjVYMVXxAZQFNtUcNfSBXq7CV3X62QQPyvNgurDyrjLuEcCHYdfMya8WBx5zjDN8ufXZSY1EvG7WdcLpApWWGx -> ok (slot 531792382)
+    tx A4.WithdrawVault of 500000 shares (pays $0.499996) above the gate: 2DJgJqDcP1wj4JLBHMNdvGe6dt8U3sogtaNukmiFGzZGitbHdVf4A5zLNvdbmLFsgspFfRnKQ4tumHLhqd7jDWth -> FAILED on chain: custom error 510 (slot 531792387)
+    tx A4.WithdrawVault of ONE share (pays 0) above the gate: yMSsvb2N8NUB3tDRyKKiTjZXPiwE5djSQ2jRZCUTYLfntukS9WveBUn87CvFkeVD9oT7VJRc1bPANMWTYy4eMRM -> ok (slot 531792391)
+    tx A4.(contrast) a reduce-only fill above the gate: 5d25QFVsDxitWsFTptgVJjnMeHCsTE9H5hMi1xvuN7HhgzJqfEkCpTom4rV1Wja4tEpBURfdFNE2TseTFF3ZQ23M -> ok (slot 531792395)
+ROW A4 PASS: #59: above 20 % a payout > 0 withdraw is refused 510 while a 0-payout burn is not — LP at 20.02 % (NAV $165.810894, totalIm $33.189894, NAV / 5 = $33.162178) after the mark moved against it; a 500000-share burn worth $0.499996 failed on chain with 510; a 1-share burn (payout 0: NAV $165.810894 < 165812155 shares) LANDED: receipt 165811155 -> 165811154, totalShares 165812155 -> 165812154, wallet +$0.000000, NAV $165.810894; a reduce-only fill still landed [8CW3sxADihXHHbooDyLaNexyXMcHbeKkhwuxtFhEcuNb6b9ruqeoqrYDKjM6FqLfMi5ZkGEnG1Zn5TWzY11H2U7, 2DJgJqDcP1wj4JLBHMNdvGe6dt8U3sogtaNukmiFGzZGitbHdVf4A5zLNvdbmLFsgspFfRnKQ4tumHLhqd7jDWth, yMSsvb2N8NUB3tDRyKKiTjZXPiwE5djSQ2jRZCUTYLfntukS9WveBUn87CvFkeVD9oT7VJRc1bPANMWTYy4eMRM, 5d25QFVsDxitWsFTptgVJjnMeHCsTE9H5hMi1xvuN7HhgzJqfEkCpTom4rV1Wja4tEpBURfdFNE2TseTFF3ZQ23M]
+done: A1 PASS; C5a REPRODUCES; C4a REPRODUCES; A2 PASS; B PASS; C3 REPRODUCES; C1 REPRODUCES; A3 PASS; A4 PASS

@@ -1,0 +1,19 @@
+[
+ {
+  "id": "C5b",
+  "claim": "the AMM reward counters lag one quote and freeze on an exit request (wallet-owned LP)",
+  "bed": "own (matcher 4ru6qxxp…, vault 2pvyAWLK…)",
+  "result": "REPRODUCES",
+  "sigs": [
+   "4VSn4LS25cPseQr9Hqx3GUGuDcPk58PseXiwSkaM1FaoTQq18FHs3tnWgbrZRMXrbvRSVzeThp8sAQjaxTyQzcN1",
+   "3txkV7VCANHN2hZmYM7DyaSVVsnZdnCwQ9yzhmdsm7Df1RdffsL6cLJufyCQEvbFiyiggnzL3z4NhSzdqYm8Dc3P",
+   "4BQHKtpcMgZZQbL97aZGCiQXXv9VwCJuQqTCF3q8TPMNnHqQTi2dfa6ZfPdz8sUuXka1ZMVVxCr2FmoCGqacnVHf",
+   "5hr7a6PxJR9dGKB7bJu36cQVku7hkRv1d8KgCs9xRgoePRJ7ykGT4rYJvwoQXvFWXaU6SRAdqwC4VHr8QKA4m6Rq",
+   "2Z6UudhLQqCNJgoXrCyN1QzU794Aj1BwTymZrRVQbNgWy4szD3tte9AXRdnnn1sRmTpXR5pGGTAasKppUuUteaTc",
+   "2nWEDaPNJhNjQSR27bKm3xcWqzAPnJ3tmjXyTDAqcerbkCyXruENPUY8zihfpDVaV2UXDWQ8NTTYJg47pRBwrELb",
+   "2fRmvzXiuAKkWXPJN5A5Rv7ja3kyCSF5GJ6oTyJo6bNKGkd99DpZYiBwD3SQLWCXMDULWjz8DDCnQPbVvSLEMjGb"
+  ],
+  "log": "lean-devnet/e9d9b6f/bugcheck/03-c5.txt",
+  "note": "fills counted: 0 after fill 1, 1 after fill 2 (qty 100); RequestAmmExit at slot 531791756: fills 3 and 4 landed inside the cooldown and the counters stayed at 1 fills / qty 100 / activeSlots 37 / lastRewardSlot 531791756 — fill 2 itself (seen by fill 3's quote) was never counted; after CancelAmmExit (startSlot 531791719 -> 531791794) fill 5 -> 2 fills, the close -> 3 fills, qty 300 of the 500 opened + 500 closed"
+ }
+]
