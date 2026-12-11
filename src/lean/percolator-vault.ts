@@ -1,14 +1,15 @@
 /**
- * PercolatorVault client (`percolator_vault.so`, percolator-lean efb6525, Percolator/PercolatorVault.lean): the
+ * PercolatorVault client (`percolator_vault.so`, percolator-lean f55ecf6, Percolator/PercolatorVault.lean): the
  * keyless share vault whose PDA owns a percolator Portfolio — the OracleAmm's LP. Builders, parsers, the exact share
  * math and a discovery scan. Op 4 VaultTakeoverLiquidate (liquidation vaults: a ctx with paused == 1) has no builder
  * here: we run no liquidation vault.
- * The program checks EXACT account sizes on every op (vault 296 B, receipt 152 B, ctx 1,856 B): the 264 B / 88 B
- * accounts of the 2bb0aa2 build are rejected with InvalidAccountData by this build, and vice versa.
+ * The program checks EXACT account sizes on every op (vault 304 B, receipt 152 B, ctx 1,856 B): the 296 B vaults of
+ * the 9db4c10 / efb6525 builds (rounds 9-10) and the 264 B / 88 B accounts of 2bb0aa2 are rejected with
+ * InvalidAccountData by this build, and vice versa (f55ecf6 appended vault.totalPendingShares u64 @296).
  *
  * MODEL
  *   - authority = PDA(["pvlt", vault], vaultProgram). It owns the vault's Portfolio (core InitPortfolio by CPI) and is
- *     the SPL owner of `vaultFeeTok`. Nothing else is a PDA: vault state (296 B), portfolio (976 B, core-owned), fee
+ *     the SPL owner of `vaultFeeTok`. Nothing else is a PDA: vault state (304 B), portfolio (976 B, core-owned), fee
  *     token account and every receipt (152 B) are keypair accounts the deployer / depositor creates and pays for.
  *   - InitVault (op 0): the VAULT KEYPAIR signs. Freezes percProg, dex, portfolio, fee token account, the matcher
  *     PROGRAM, 1..8 market ids, lockupSlots (<= 216,000), depositCap (0 = none), minDeposit (>= 1,000,000) and
@@ -18,12 +19,17 @@
  *     of the frozen matcher program whose lpPfl is the vault's portfolio (504), on the vault's Dex (127), markets a
  *     subset of the vault's (508), no Custom feed. It does not read ctx.paused (setVaultMatcherProblems). Send
  *     InitVault + SetVaultMatcher in ONE transaction and create the portfolio account in that same transaction.
- *   - DepositVault (op 2): anyone. Needs every open vault leg refreshed THIS slot (core op 10 first, markets as
- *     trailing accounts; 122) and no leg with posPnl > 0 (119). Mints at NAV = capital + totalLockedMm. First
+ *   - DepositVault (op 2): anyone. LIVE MARK (f55ecf6): every open vault leg's market must have had its oracle updated
+ *     IN THIS SLOT (lastOracleSlot == slot, else 106 oracleStale) and the leg must have been refreshed AFTER that update
+ *     (postOracle == 1, else 122) — i.e. [adapter Crank of every open-leg market, RefreshLeg of the counterparties, RefreshLeg
+ *     of the vault legs, DepositVault] in ONE transaction (pvLiveMarkIxs). A deposit priced on the mark before a known
+ *     oracle tick is refused. With no open leg nothing is checked. Markets as trailing accounts; no leg with posPnl > 0 (119). Mints at NAV = capital + totalLockedMm. First
  *     deposit: amount >= minDeposit, minted = amount - 1000, totalShares = NAV + amount. A FRESH receipt must sign.
  *     Optional minSharesOut (511). Sets receipt.lastDepositSlot = startSlot = slot (a top-up re-locks the whole
  *     receipt); it does NOT touch a queued request. Only the receipt's owner can deposit into it (111).
- *   - WithdrawVault (op 3): the receipt's owner, after lastDepositSlot + lockupSlots (501). Same freshness rule.
+ *   - WithdrawVault (op 3): the receipt's owner, after lastDepositSlot + lockupSlots (501). LAX freshness: every open
+ *     leg refreshed this slot, after the oracle when the oracle moved this slot (lastOracleSlot != slot || postOracle).
+ *     Lowers vault.totalPendingShares by min(burn, the receipt's queued shares).
  *     live payout = floor(burn * (capital + totalLockedMm) / totalShares). With withdrawDelaySlots > 0 the burn must
  *     also be covered by a matured request (512 none, 513 burn > queued shares, 514 before withdrawUnlockSlot) and
  *     pays min(live, floor(burn * exitCapPayout / queued)): the request's snapshot CAPS the payout — what the shares
@@ -38,12 +44,25 @@
  *     vaultMaxBurn. posPnl is NOT in the payout (burning forfeits the burner's part of it). A full burn closes the
  *     receipt and returns its rent to the owner. No fee, no pause.
  *   - RequestWithdrawVault (op 5): the receipt's owner queues shares (one request per receipt: 515; the lockup is not
- *     checked here). Same freshness rule: exitCapPayout = floor(shares * NAV / totalShares) NOW. The shares are not
+ *     checked here). The vault account is WRITABLE (f55ecf6: totalPendingShares += shares). Freshness: the LIVE MARK
+ *     rule of DepositVault for a leg on an ACTIVE market, the lax rule on a WINDDOWN / RESOLVED one; exitCapPayout =
+ *     floor(shares * NAV / totalShares) NOW. The shares are not
  *     burned and stay at risk; withdrawUnlockSlot = slot + withdrawDelaySlots. Request AFTER the inventory is unwound
  *     and its gains are realised, or the cap is too low. With withdrawDelaySlots == 0 the request is accepted and
  *     ignored by WithdrawVault.
- *   - CancelWithdrawVault (op 6): the owner clears the request (and sets startSlot = slot). Cancel + Request again is
- *     how a cap taken too early is renewed (the delay restarts).
+ *   - CancelWithdrawVault (op 6): the owner clears the request (and sets startSlot = slot); vault WRITABLE
+ *     (totalPendingShares -= the receipt's queued shares). Cancel + Request again is how a cap taken too early is
+ *     renewed (the delay restarts).
+ *   - RequestVaultAmmExit (op 7) / CancelVaultAmmExit (op 8), f55ecf6: PERMISSIONLESS (no signer) — the vault's PDA signs
+ *     the matcher's op 3 RequestAmmExit / op 4 CancelAmmExit for the vault's own LP portfolio, so the ctx's exit cooldown
+ *     finally works for a vault LP. Gate (pvAmmExitGate): with T = totalShares, P = totalPendingShares (the sum of every
+ *     receipt's queued shares), NAV = capital + totalLockedMm, pendVal = floor(P * NAV / T), remEq = NAV - pendVal:
+ *     SHORTFALL = pendVal > capital || (totalIm > 0 && totalIm > floor(remEq / 5)). Op 7 needs P > 0 (512) and a
+ *     SHORTFALL (517 insufficientLiquidity); op 8 needs P == 0 or NO shortfall (515). So a dust request cannot start an
+ *     exit, nobody can cancel one while the queue really is short of cash, and a dust request left behind cannot keep
+ *     one alive. The matcher's own codes come through the CPI: 607 an exit is pending already, 608 none to cancel, 600
+ *     the ctx is paused (a liquidation ctx). From exitUnlockSlot = request slot + ctx.cooldownSlots inventory-INCREASING
+ *     quotes fail 600; reducing ones never stop.
  *   - startSlot, minShares, cumShareSlots / lastAccrualSlot (receipt) and totalDeposited, totalTakeoverFees,
  *     totalTakeoverCount (vault) are counters for an external reward: the program writes them and no gate reads them.
  *   - VaultTakeoverLiquidate (op 4): anyone, no signer; only when the bound ctx has paused == 1 (507 otherwise).
@@ -54,9 +73,9 @@
  */
 import { Connection, PublicKey, TransactionInstruction, type AccountMeta, type GetProgramAccountsFilter } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, MAGIC_CLOSED, ORACLE_AMM_CTX_SIZE } from "./constants.js";
-import type { VaultAccounts } from "./instructions.js";
+import { adapterCrank as adapterCrankIx, type VaultAccounts } from "./instructions.js";
 
-export const PV_VAULT_SIZE = 296;
+export const PV_VAULT_SIZE = 304;
 export const PV_RECEIPT_SIZE = 152;
 /** the core Portfolio the vault owns (PflOff.size) and the only ctx kind SetVaultMatcher accepts (AmmOff.size) */
 export const PV_PORTFOLIO_SIZE = 976;
@@ -75,9 +94,11 @@ export const MAX_PV_WITHDRAW_DELAY_SLOTS = 1_512_000n;
 export const PV_MAX_MARKETS = 8;
 /** trailing Market accounts: WithdrawVault forwards at most 8 to core op 7 (103 above) */
 export const PV_MAX_WITHDRAW_TRAIL = 8;
-export const PV_IX = { InitVault: 0, SetVaultMatcher: 1, DepositVault: 2, WithdrawVault: 3, VaultTakeoverLiquidate: 4, RequestWithdrawVault: 5, CancelWithdrawVault: 6 } as const;
+export const PV_IX = { InitVault: 0, SetVaultMatcher: 1, DepositVault: 2, WithdrawVault: 3, VaultTakeoverLiquidate: 4, RequestWithdrawVault: 5, CancelWithdrawVault: 6,
+  RequestVaultAmmExit: 7, CancelVaultAmmExit: 8 } as const;
 export const PvOff = { magic: 0, pdaBump: 4, allowedCount: 5, percProg: 8, dex: 40, vaultPortfolio: 72, vaultFeeTok: 104, lockupSlots: 136, depositCap: 144,
-  totalShares: 152, minDeposit: 160, allowedMatcherProg: 168, allowedMarkets: 200, withdrawDelaySlots: 264, totalDeposited: 272, totalTakeoverFees: 280, totalTakeoverCount: 288 } as const;
+  totalShares: 152, minDeposit: 160, allowedMatcherProg: 168, allowedMarkets: 200, withdrawDelaySlots: 264, totalDeposited: 272, totalTakeoverFees: 280, totalTakeoverCount: 288,
+  /** f55ecf6: the exact sum of every receipt's pendingWithdrawShares */ totalPendingShares: 296 } as const;
 export const PvRecOff = { magic: 0, vault: 8, owner: 40, shares: 72, lastDepositSlot: 80, pendingWithdrawShares: 88, withdrawUnlockSlot: 96, startSlot: 104, withdrawRequestSlot: 112,
   exitCapPayout: 120, minShares: 128, cumShareSlots: 136, lastAccrualSlot: 144 } as const;
 /** vault error codes (namespace VErr); it also returns core PErr codes (102 second SetVaultMatcher, 103, 106, 107, 108,
@@ -87,6 +108,7 @@ export const PV_ERRORS: Readonly<Record<number, string>> = {
   501: "lockupActive", 502: "capExceeded", 503: "progMismatch", 504: "pflMismatch", 505: "feeTokBad",
   506: "vaultMismatch", 507: "matcherNotAllowed", 508: "marketNotAllowed", 509: "spotDiverged", 510: "imCapExceeded",
   511: "minSharesNotMet", 512: "withdrawNotRequested", 513: "withdrawExceedsRequest", 514: "withdrawTimerActive", 515: "withdrawAlreadyPending", 516: "takeoverFeeShort",
+  517: "insufficientLiquidity",
 };
 
 const U64_MAX = (1n << 64n) - 1n;
@@ -203,9 +225,11 @@ export function pvWithdraw(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveA
       ...trail(fn, a.openLegMarkets, PV_MAX_WITHDRAW_TRAIL)] });
 }
 /** op 5 RequestWithdrawVault: queue `shares` of the receipt (0 < shares <= receipt.shares, totalShares - shares >= 1000:
- *  108; one request per receipt: 515). Snapshots exitCapPayout = floor(shares * NAV / totalShares) at THIS slot, so it
- *  needs the same leg freshness as a withdraw (122). Accounts (5 + trailing): vault, receipt(W), owner(S),
- *  vaultPortfolio, percolatorProgram, then the open legs' markets. Data [5, shares u64] = 9 B. */
+ *  108; one request per receipt: 515). Snapshots exitCapPayout = floor(shares * NAV / totalShares) at THIS slot; a leg
+ *  on an ACTIVE market needs the LIVE MARK (an oracle update in this slot, the RefreshLeg after it: pvLiveMarkIxs; 106 /
+ *  122), a leg on a WINDDOWN / RESOLVED market the lax rule. Accounts (5 + trailing): vault(W: totalPendingShares),
+ *  receipt(W), owner(S), vaultPortfolio, percolatorProgram, then the open legs' markets. Data [5, shares u64] = 9 B.
+ *  (The 296 B vaults of rounds 9-10 took the vault read-only; a writable vault is accepted by them too.) */
 export function pvRequestWithdraw(vaultProgram: PublicKey, a: PvMoveArgs & { shares: bigint }) {
   const fn = "pvRequestWithdraw", shares = u64Arg(fn, "shares", a.shares);
   if (shares === 0n) throw new RangeError(`${fn}: shares must be > 0`);
@@ -213,13 +237,38 @@ export function pvRequestWithdraw(vaultProgram: PublicKey, a: PvMoveArgs & { sha
   const d = Buffer.alloc(9);
   d.writeUInt8(PV_IX.RequestWithdrawVault, 0); d.writeBigUInt64LE(shares, 1);
   return new TransactionInstruction({ programId: vaultProgram, data: d,
-    keys: [r(a.vault), w(a.receipt), r(a.owner, true), r(a.vaultPortfolio), r(a.percolatorProgram), ...trail(fn, a.openLegMarkets, PV_MAX_MARKETS)] });
+    keys: [w(a.vault), w(a.receipt), r(a.owner, true), r(a.vaultPortfolio), r(a.percolatorProgram), ...trail(fn, a.openLegMarkets, PV_MAX_MARKETS)] });
 }
 /** op 6 CancelWithdrawVault: clear the receipt's queued request (also fine when nothing is queued) and set its
- *  startSlot to this slot. Accounts (exactly 3): vault, receipt(W), owner(S). Data [6]. */
+ *  startSlot to this slot. Accounts (exactly 3): vault(W: totalPendingShares), receipt(W), owner(S). Data [6]. */
 export function pvCancelWithdraw(vaultProgram: PublicKey, a: { vault: PublicKey; receipt: PublicKey; owner: PublicKey }) {
   distinct("pvCancelWithdraw", [["vault", a.vault], ["receipt", a.receipt], ["owner", a.owner]]);
-  return new TransactionInstruction({ programId: vaultProgram, keys: [r(a.vault), w(a.receipt), r(a.owner, true)], data: Buffer.from([PV_IX.CancelWithdrawVault]) });
+  return new TransactionInstruction({ programId: vaultProgram, keys: [w(a.vault), w(a.receipt), r(a.owner, true)], data: Buffer.from([PV_IX.CancelWithdrawVault]) });
+}
+/** op 7 RequestVaultAmmExit / op 8 CancelVaultAmmExit (f55ecf6): PERMISSIONLESS — nobody signs; the vault's PDA signs
+ *  the matcher's op 3 / op 4 for the vault's LP portfolio by CPI. Accounts (exactly 5, distinct): vault, vaultPortfolio,
+ *  authority (the vault PDA, NOT a signer here), matcherProgram (= vault.matcherProgram: 507), matcherCtx(W) (owned by
+ *  it: 507; its lpPfl must be the vault's portfolio: the matcher checks). Data [7] / [8]. Gates: pvAmmExitGate. */
+function pvAmmExitIx(fn: string, op: number, vaultProgram: PublicKey, a: PvAmmExitArgs) {
+  const [authority] = deriveVaultAuthority(vaultProgram, a.vault);
+  distinct(fn, [["vault", a.vault], ["vaultPortfolio", a.vaultPortfolio], ["authority", authority], ["matcherProgram", a.matcherProgram], ["matcherCtx", a.matcherCtx]]);
+  return new TransactionInstruction({ programId: vaultProgram, keys: [r(a.vault), r(a.vaultPortfolio), r(authority), r(a.matcherProgram), w(a.matcherCtx)], data: Buffer.from([op]) });
+}
+export interface PvAmmExitArgs { vault: PublicKey; vaultPortfolio: PublicKey; matcherProgram: PublicKey; matcherCtx: PublicKey }
+export const pvRequestVaultAmmExit = (vaultProgram: PublicKey, a: PvAmmExitArgs) => pvAmmExitIx("pvRequestVaultAmmExit", PV_IX.RequestVaultAmmExit, vaultProgram, a);
+export const pvCancelVaultAmmExit = (vaultProgram: PublicKey, a: PvAmmExitArgs) => pvAmmExitIx("pvCancelVaultAmmExit", PV_IX.CancelVaultAmmExit, vaultProgram, a);
+/** One market of the vault's portfolio for the LIVE MARK rule: its oracle_adapter config and the feed account that
+ *  config pins (AdapterConfig.feed; quoteFeed for a 2-leg composite). */
+export interface PvLiveMarket { market: PublicKey; adapterCfg: PublicKey; feed: PublicKey; quoteFeed?: PublicKey | null }
+/** The adapter Crank of every given market (once each): put these FIRST in the transaction, then the RefreshLegs
+ *  (counterparties, then the vault's own legs), then DepositVault / RequestWithdrawVault — what the LIVE MARK rule asks
+ *  (106 / 122). The crank reads the PERSISTENT feed account: it must be fresh (inside the adapter's maxFeedAge) — post
+ *  first when no keeper does (a Pyth push); the core refuses a second oracle update in one slot (oracleSameSlot), so when
+ *  a keeper cranked in the very slot the transaction lands in, it fails as a whole: send it again. */
+export function pvLiveMarkIxs(adapterProgram: PublicKey, percolatorProgram: PublicKey, markets: PvLiveMarket[]): TransactionInstruction[] {
+  const seen = new Set<string>();
+  return markets.filter((m) => { const k = m.market.toBase58(); if (seen.has(k)) return false; seen.add(k); return true; })
+    .map((m) => adapterCrankIx(adapterProgram, { cfg: m.adapterCfg, market: m.market, feed: m.feed, percolator: percolatorProgram, quoteFeed: m.quoteFeed ?? undefined }));
 }
 // ---------------------------------------------------------------- parsers
 export interface PvVault { pdaBump: number; percolatorProgram: PublicKey; dex: PublicKey; vaultPortfolio: PublicKey; vaultFeeTok: PublicKey;
@@ -230,7 +279,9 @@ export interface PvVault { pdaBump: number; percolatorProgram: PublicKey; dex: P
   matcherProgram: PublicKey; allowedMarketIds: bigint[];
   /** > 0: a withdraw needs a RequestWithdrawVault this many slots earlier; immutable */ withdrawDelaySlots: bigint;
   /** counters (saturating), read by no gate: quote ever deposited through DepositVault; takeover fees swept; takeovers */
-  totalDeposited: bigint; totalTakeoverFees: bigint; totalTakeoverCount: bigint }
+  totalDeposited: bigint; totalTakeoverFees: bigint; totalTakeoverCount: bigint;
+  /** f55ecf6: the sum of every receipt's queued shares (RequestWithdrawVault adds, CancelWithdrawVault / WithdrawVault
+   *  take off); what the AMM-exit gate prices */ totalPendingShares: bigint }
 export interface PvReceipt { vault: PublicKey; owner: PublicKey; shares: bigint; lastDepositSlot: bigint;
   /** the queued request: shares (0 = none), the slot it was made, the slot it matures (never expires afterwards) and
    *  the most it can pay in total (the NAV share of the queued shares when the request was made) */
@@ -253,7 +304,7 @@ export function parsePvVault(b: Buffer): PvVault {
     lockupSlots: b.readBigUInt64LE(PvOff.lockupSlots), depositCap: b.readBigUInt64LE(PvOff.depositCap), totalShares: b.readBigUInt64LE(PvOff.totalShares), minDeposit: b.readBigUInt64LE(PvOff.minDeposit),
     matcherProgram: pk(b, PvOff.allowedMatcherProg), allowedMarketIds: Array.from({ length: n }, (_, i) => b.readBigUInt64LE(PvOff.allowedMarkets + 8 * i)),
     withdrawDelaySlots: b.readBigUInt64LE(PvOff.withdrawDelaySlots), totalDeposited: b.readBigUInt64LE(PvOff.totalDeposited),
-    totalTakeoverFees: b.readBigUInt64LE(PvOff.totalTakeoverFees), totalTakeoverCount: b.readBigUInt64LE(PvOff.totalTakeoverCount) };
+    totalTakeoverFees: b.readBigUInt64LE(PvOff.totalTakeoverFees), totalTakeoverCount: b.readBigUInt64LE(PvOff.totalTakeoverCount), totalPendingShares: b.readBigUInt64LE(PvOff.totalPendingShares) };
 }
 export function parsePvReceipt(b: Buffer): PvReceipt {
   expectAcc(b, MAGIC_PVREC, PV_RECEIPT_SIZE, "VaultReceipt");
@@ -389,6 +440,20 @@ export function pvWithdrawReadySlot(vault: Pick<PvVault, "lockupSlots" | "withdr
   if (vault.withdrawDelaySlots === 0n) return lock;
   if (receipt.pendingWithdrawShares === 0n) return null;
   return lock > receipt.withdrawUnlockSlot ? lock : receipt.withdrawUnlockSlot;
+}
+/** The AMM-exit gate of ops 7 / 8 (handleRequestVaultAmmExit / handleCancelVaultAmmExit), from the vault and its
+ *  portfolio as they are: `shortfall` = the queue is short of cash (pendVal > capital) or what stays after it would
+ *  carry more than a fifth of its equity as initial margin. requestCode / cancelCode = what op 7 / op 8 would fail with
+ *  in the vault program (null = it passes on to the matcher, which may still answer 607 / 608 / 600). */
+export function pvAmmExitGate(vault: Pick<PvVault, "totalShares" | "totalPendingShares">, f: Pick<PvPortfolioView, "capital" | "totalLockedMm" | "totalIm">):
+  { pending: bigint; pendVal: bigint; nav: bigint; remEq: bigint; shortfall: boolean; requestCode: number | null; cancelCode: number | null; why: string } {
+  const T = vault.totalShares, P = vault.totalPendingShares, nav = pvNav(f);
+  const pendVal = T === 0n ? 0n : (P * nav) / T, remEq = nav >= pendVal ? nav - pendVal : 0n;
+  const shortfall = pendVal > f.capital || (f.totalIm > 0n && f.totalIm > remEq / 5n);
+  const requestCode = !(T > 0n && P > 0n && P <= T) ? 512 : !shortfall ? 517 : null;
+  const cancelCode = P === 0n ? null : !(T > 0n && P <= T) || shortfall ? 515 : null;
+  const why = `pending ${P} of ${T} shares = ${pendVal} atoms of NAV ${nav} vs free capital ${f.capital}; after it ${remEq} of equity carries totalIm ${f.totalIm} (a fifth: ${remEq / 5n}) -> ${shortfall ? "SHORTFALL" : "no shortfall"}`;
+  return { pending: P, pendVal, nav, remEq, shortfall, requestCode, cancelCode, why };
 }
 // ---------------------------------------------------------------- discovery
 /** Live receipts (152 B "PVLR") of the vault program, optionally of one vault / owner. The 88 B receipts of the

@@ -13,7 +13,7 @@ import { PublicKey } from "@solana/web3.js";
 import {
   parseMarket, parsePortfolio, parseOracleAmmCtx, parseInsPool, parseModuleInsReceipt, deriveInsPool, insQueuedWithdrawProblem, insQueuedWithdrawPayout, insPoolView, insShareValue, decodeBountySnapshot, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, DEAD_INS_SHARES,
   parsePvVault, parsePvReceipt, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, pvWithdraw, pvRequestWithdraw, pvCancelWithdraw, pvDepositMint, pvWithdrawPayout, pvQueuedPayout, pvFreeExcess, vaultMaxBurn, pvWithdrawProblem,
-  pvRequestProblem, pvWithdrawReadySlot, ammEntryCapProblem, ammEntryCapMaxFill, ammEntryFillIm, planUnload, SIDE, setVaultMatcherProblems, vaultFeeTokProblems, accountKind, oracleAmmRequestExit, oracleAmmCancelExit,
+  pvRequestProblem, pvWithdrawReadySlot, pvRequestVaultAmmExit, pvCancelVaultAmmExit, pvLiveMarkIxs, pvAmmExitGate, ammEntryCapProblem, ammEntryCapMaxFill, ammEntryFillIm, planUnload, SIDE, setVaultMatcherProblems, vaultFeeTokProblems, accountKind, oracleAmmRequestExit, oracleAmmCancelExit,
   PV_VAULT_SIZE, PV_RECEIPT_SIZE, PV_MATCHER_CTX_SIZE, ORACLE_AMM_CTX_SIZE, DEAD_PV_SHARES, MAX_PV_LOCKUP_SLOTS, MAX_PV_WITHDRAW_DELAY_SLOTS, PV_ERRORS,
 } from "../../src/lean/index.js";
 
@@ -126,8 +126,27 @@ test("PercolatorVault / OracleAmm exit builders and the share math with a queue"
   assert.equal(pvDeposit(PV, V, { ...mv, sourceToken: K(12), amount: 7n }).data.readBigUInt64LE(9), 0n, "no floor by default");
   assert.deepEqual([wd.data[0], wd.data.readBigUInt64LE(1), wd.keys.length, wd.keys[2].isSigner, wd.keys[6].pubkey.toBase58()], [3, 7n, 13, true, auth.toBase58()]);
   const req = pvRequestWithdraw(PV, { ...mv, shares: 5n }), can = pvCancelWithdraw(PV, { vault, receipt: K(45), owner: K(11) });
-  assert.deepEqual([Buffer.from(req.data).toString("hex"), req.keys.map((k) => `${k.isWritable ? "w" : "r"}${k.isSigner ? "s" : ""}`).join(" "), req.keys[3].pubkey.toBase58(), req.keys[4].pubkey.toBase58()], ["050500000000000000", "r w rs r r r r", K(41).toBase58(), P.toBase58()]);
-  assert.deepEqual([Buffer.from(can.data).toString("hex"), can.keys.map((k) => `${k.isWritable ? "w" : "r"}${k.isSigner ? "s" : ""}`).join(" ")], ["06", "r w rs"]);
+  assert.deepEqual([Buffer.from(req.data).toString("hex"), req.keys.map((k) => `${k.isWritable ? "w" : "r"}${k.isSigner ? "s" : ""}`).join(" "), req.keys[3].pubkey.toBase58(), req.keys[4].pubkey.toBase58()], ["050500000000000000", "w w rs r r r r", K(41).toBase58(), P.toBase58()], "f55ecf6: the vault is writable (totalPendingShares)");
+  assert.deepEqual([Buffer.from(can.data).toString("hex"), can.keys.map((k) => `${k.isWritable ? "w" : "r"}${k.isSigner ? "s" : ""}`).join(" ")], ["06", "w w rs"]);
+  // f55ecf6 ops 7 / 8: permissionless, the vault PDA (never a signer here) signs the matcher's op 3 / op 4 by CPI
+  for (const [b, op] of [[pvRequestVaultAmmExit, 7], [pvCancelVaultAmmExit, 8]] as const) { const x = b(PV, { vault, vaultPortfolio: K(41), matcherProgram: K(43), matcherCtx: K(44) });
+    assert.deepEqual([[...x.data], x.keys.map((k) => `${k.isWritable ? "w" : "r"}${k.isSigner ? "s" : ""}`).join(" "), x.keys[2].pubkey.toBase58(), x.keys[4].pubkey.toBase58()], [[op], "r r r r w", auth.toBase58(), K(44).toBase58()]); }
+  assert.throws(() => pvRequestVaultAmmExit(PV, { vault, vaultPortfolio: K(41), matcherProgram: K(43), matcherCtx: K(43) }), /distinct/);
+  assert.equal(PV_ERRORS[517], "insufficientLiquidity");
+  // the live-mark cranks: one adapter Crank per market (deduplicated), in order, before the refreshes
+  const lm = pvLiveMarkIxs(K(60), P, [{ market: K(5), adapterCfg: K(61), feed: K(62) }, { market: K(6), adapterCfg: K(63), feed: K(64) }, { market: K(5), adapterCfg: K(61), feed: K(62) }]);
+  assert.deepEqual(lm.map((x) => [x.programId.toBase58(), x.keys[0].pubkey.toBase58(), x.keys[1].pubkey.toBase58(), x.keys[2].pubkey.toBase58(), x.keys.length]),
+    [[K(60).toBase58(), K(61).toBase58(), K(5).toBase58(), K(62).toBase58(), 5], [K(60).toBase58(), K(63).toBase58(), K(6).toBase58(), K(64).toBase58(), 5]]);
+  // the AMM-exit gate (handleRequestVaultAmmExit / handleCancelVaultAmmExit)
+  const g = (P0: bigint, T: bigint, capital: bigint, locked: bigint, im: bigint) => pvAmmExitGate({ totalShares: T, totalPendingShares: P0 }, { capital, totalLockedMm: locked, totalIm: im });
+  assert.deepEqual([g(0n, 1_000_000n, 900n, 100n, 50n).requestCode, g(0n, 1_000_000n, 900n, 100n, 50n).cancelCode], [512, null], "nothing queued: no exit to start, a cancel always passes");
+  const dust = g(1n, 1_000_000n, 900_000n, 100_000n, 50_000n);
+  assert.deepEqual([dust.shortfall, dust.requestCode, dust.cancelCode], [false, 517, null], "one dust share queued: no exit, and it cannot keep one alive");
+  const all = g(999_000n, 1_000_000n, 900_000n, 100_000n, 50_000n);
+  assert.deepEqual([all.pendVal, all.shortfall, all.requestCode, all.cancelCode], [999_000n, true, null, 515], "the whole vault queued: pendVal > free capital -> exit, no cancel");
+  const im = g(400_000n, 1_000_000n, 900_000n, 100_000n, 130_000n);   // pendVal 400k <= capital; remEq 600k / 5 = 120k < 130k IM
+  assert.deepEqual([im.pendVal, im.remEq, im.shortfall, im.requestCode, im.cancelCode], [400_000n, 600_000n, true, null, 515], "the IM leg of the gate");
+  assert.equal(g(400_000n, 1_000_000n, 900_000n, 100_000n, 120_000n).shortfall, false, "exactly a fifth: no shortfall");
   assert.throws(() => pvRequestWithdraw(PV, { ...mv, shares: 0n }), RangeError);
   for (const [b, op] of [[oracleAmmRequestExit, 3], [oracleAmmCancelExit, 4]] as const) { const x = b(K(18), { ctx: K(17), lpPortfolio: K(13), lpOwner: K(11) });
     assert.deepEqual([[...x.data], x.keys.map((k) => `${k.isWritable ? "w" : "r"}${k.isSigner ? "s" : ""}`).join(" "), x.keys[2].pubkey.toBase58()], [[op], "w r rs", K(11).toBase58()]); }

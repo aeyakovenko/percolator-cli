@@ -1,16 +1,20 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * The code = the six ELFs round 10 runs (LEAN_CODE names the commit that first built each one byte for byte):
- * percolator 05ee246, oracle_adapter and insurance_module 747e2c9, reward_module 4f1083d — the four programs round 10
- * keeps from round 9 — percolator_vault of percolator-lean 9db4c10 and oracle_amm_matcher of e9d9b6f (LEAN_REV; vs
- * 9db4c10 only this: a fill that REDUCES the AMM's inventory in a mode other than 1 / 4 fails 103 invalidParams, no
- * longer 600; mode 4 on a side with an ADL haircut is still 600): 1,856 B
+ * The code = the six ELFs round 11 runs (LEAN_CODE names the commit that first built each one byte for byte):
+ * percolator 05ee246, oracle_adapter and insurance_module 747e2c9, reward_module 4f1083d, oracle_amm_matcher e9d9b6f —
+ * the five programs round 11 keeps from round 10 — and percolator_vault of percolator-lean f55ecf6 (LEAN_REV): the vault
+ * account grows 296 -> 304 B (totalPendingShares u64 @296), DepositVault needs the LIVE MARK (an oracle update in its
+ * slot; RequestWithdrawVault too on an ACTIVE market), and the permissionless ops 7 RequestVaultAmmExit / 8
+ * CancelVaultAmmExit start / stop the ctx's exit cooldown for the vault's LP behind a pending-share liquidity gate
+ * (percolator-vault.ts). Round 10's 296 B vault (lean-mainnet-v7.json) is NOT spoken by this client: it is read raw only
+ * inside scripts/lean-mainnet-r11-migrate.ts. The e9d9b6f matcher (vs 9db4c10 only this: a fill that REDUCES the AMM's
+ * inventory in a mode other than 1 / 4 fails 103 invalidParams, no longer 600; mode 4 on a side with an ADL haircut is
+ * still 600) reads the 1,856 B
  * OracleAmm ctx (slot stride 184; imBps / minMm per market copied at init) with the AMM entry cap — an
  * inventory-increasing fill needs the LP's total initial margin incl. the fill <= its equity / 10 (609) — and the
- * vault's withdraw rule (5x initial margin stays behind) applied only to a paying burn. Round 9 (lean-mainnet-v6.json:
- * 1,792 B ctx) is NOT spoken by this client: its ctx is handled only by the raw legacy helpers inside
- * scripts/lean-mainnet-r10-migrate.ts. Every earlier ABI is in git history only.
+ * vault's withdraw rule (5x initial margin stays behind) applied only to a paying burn. Every earlier ABI (round 9's
+ * 1,792 B ctx, ...) is in git history only.
  *
  * What the programs do (each line was a per-revision switch once; all of them are now simply true):
  *   core        V == SPL == C + I + R + F + B (Dex.totalBuffer). No admin key, no create fee, no surplus bucket.
@@ -40,7 +44,9 @@
  *               RequestWithdraw (which never expires), capped at the shares' value when it was queued.
  *   vault       an adminless share vault whose PDA owns a percolator Portfolio (the OracleAmm's LP): anybody deposits
  *               and withdraws pro rata at NAV = capital + locked margin, after the vault's lockup since the receipt's
- *               last deposit; a withdrawal must leave the initial margin of the open inventory (percolator-vault.ts).
+ *               last deposit; a withdrawal must leave the initial margin of the open inventory; a deposit needs an
+ *               oracle update of every open leg's market in its own slot; anybody may start / stop the ctx's exit
+ *               cooldown for the vault's LP, gated on the queued shares' cash shortfall (percolator-vault.ts).
  *   reward      InitReward refuses delegated / closable token accounts and the wider Token-2022 extension set;
  *               StartEpoch rejects a pot whose virtual bids would exceed 2^62 - 1.
  */
@@ -49,7 +55,7 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
-export const LEAN_REV = "e9d9b6f";
+export const LEAN_REV = "f55ecf6";
 /** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
  *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
@@ -58,7 +64,7 @@ export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: stri
   reward_module: { len: 27_560, sha256: "806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20", since: "4f1083d" },
   insurance_module: { len: 22_800, sha256: "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a", since: "747e2c9" },
   oracle_amm_matcher: { len: 30_872, sha256: "be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a", since: "e9d9b6f" },
-  percolator_vault: { len: 40_952, sha256: "9e8a0a3fa1232a8d1fa697ad71208a5f26ebcd3c96d71d0d5506717b1882fd5d", since: "9db4c10" },
+  percolator_vault: { len: 45_088, sha256: "0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed", since: "f55ecf6" },
 };
 
 /** The ABI tag a manifest must carry ("v2": the name the live manifests were written with). Throws on anything else —

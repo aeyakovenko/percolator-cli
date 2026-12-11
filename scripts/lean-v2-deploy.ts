@@ -110,10 +110,10 @@ import {
   initDex, createMarket, marketParamsProblem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, depositBuffer, setPortfolioMatcher, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_MAX_WITHDRAW_DELAY_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCap, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParams, type VaultAccounts, type ClusterName, refreshLeg,
-  AMM_ENTRY_IM_DIV, PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, MAX_PV_WITHDRAW_DELAY_SLOTS, MAX_AMM_COOLDOWN_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES, pvDepositWithSubmit, incReader,
+  AMM_ENTRY_IM_DIV, PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, MAX_PV_WITHDRAW_DELAY_SLOTS, MAX_AMM_COOLDOWN_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES, pvDepositWithSubmit, incReader, pvLiveMarkIxs,
   planCross, adverseMoves, fmtX, fmtPct, fmtMove, oracleAmmTradeFresh, TRADE_MODE, SIDE, type CrossPlan,
 } from "../src/lean/index.js";
-import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, pythCranker, legRaw, liveManifestPath } from "./_lean-lib.js";
+import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, pythCranker, legRaw, liveManifestPath, customCode, errName } from "./_lean-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -677,22 +677,32 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       allowedMarketIds: SYMS.map((s) => mk[s].marketId.toString()), boundAt: new Date().toISOString(), note: "PercolatorVault: no admin, no pause; the state / portfolio / fee-token keypairs have no power after this transaction" };
     mani.ammVault.lpPortfolio = lp.toBase58(); mani.ammVault.pinnedLpPortfolio = ctx.lpPfl!.toBase58(); save();
   }
-  /** DepositVault onto OUR receipt: every counterparty leg, then every open vault leg, refreshed in the same transaction */
+  /** DepositVault onto OUR receipt: f55ecf6 LIVE MARK — the oracle of every market the vault holds a leg on updated in
+   *  the deposit's own slot (adapter Crank on a feed we post fresh first), then every counterparty leg, then every open
+   *  vault leg refreshed, all in the same transaction; resent when a keeper's crank took that slot (126) */
   const receiptOnChain = async () => !!mani.ammVault.vault.receipt && !!(await acct(conn, new PublicKey(mani.ammVault.vault.receipt)));
   const vaultDeposit = async (label: string, amount: bigint, others: PublicKey[]) => {
     // a recorded receipt that is not on chain = its transaction never landed (its key is gone): a new one
     const vault = new PublicKey(mani.ammVault.vault.state), fresh = !(await receiptOnChain());
     const rcKp = fresh ? Keypair.generate() : null, rc = fresh ? rcKp!.publicKey : new PublicKey(mani.ammVault.vault.receipt);
     const openOf = async (k: PublicKey) => { const b = await acct(conn, k); return b ? parsePortfolio(b).legs.filter((l) => l.side !== SIDE.FLAT && l.rawBasis > 0n).map((l) => l.market) : []; };
-    const vLegs = await openOf(lp), ixs: TransactionInstruction[] = [];
-    for (const o of others) for (const m of await openOf(o)) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: o }));
-    for (const m of vLegs) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: lp }));
-    if (fresh) { ixs.push(SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rc, lamports: await rent(PV_RECEIPT_SIZE), space: PV_RECEIPT_SIZE, programId: PV })); mani.ammVault.vault.receipt = rc.toBase58(); save(); }
+    const vLegs = await openOf(lp), legSyms = SYMS.filter((s) => vLegs.some((m) => m.equals(mk[s].market)));
+    if (fresh) { mani.ammVault.vault.receipt = rc.toBase58(); save(); }
     // a top-up of a receipt that earns incentives goes AFTER a SubmitReceipt of the current epoch (incentives-module.ts);
     // manifests without an `incentives` entry (every round so far) get exactly the one DepositVault instruction
     const incBind = mani.incentives?.program && mani.incentives?.cfg ? { program: new PublicKey(mani.incentives.program), cfg: new PublicKey(mani.incentives.cfg) } : undefined;
-    ixs.push(...(await pvDepositWithSubmit(incReader(conn), PV, VAc, { vault, receipt: rc, owner: O, vaultPortfolio: lp, percolatorProgram: P, sourceToken: fTok, amount, receiptSigner: fresh, openLegMarkets: vLegs }, incBind)));
-    await send(label, ixs, fresh ? [rcKp!] : [], 900_000);
+    for (let i = 0; ; i++) {
+      // the persistent Pyth account of every leg's market fresh (a push: posts when it is old), then ONE transaction
+      for (const s of legSyms) await pythCranker(conn, funder, { adapter: ADP, adapterCfg: mk[s].adapterCfg, percolator: P, market: mk[s].market, feedId: mk[s].feedId, symbol: s, shardId: DEFAULT_PYTH_SHARD_ID, treasuryId: 7, seedTag: "v2d", log: () => undefined }).crank();
+      const ixs: TransactionInstruction[] = pvLiveMarkIxs(ADP, P, legSyms.map((s) => ({ market: mk[s].market, adapterCfg: mk[s].adapterCfg, feed: mk[s].feed })));
+      for (const o of others) for (const m of await openOf(o)) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: o }));
+      for (const m of vLegs) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: lp }));
+      if (fresh) ixs.push(SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rc, lamports: await rent(PV_RECEIPT_SIZE), space: PV_RECEIPT_SIZE, programId: PV }));
+      ixs.push(...(await pvDepositWithSubmit(incReader(conn), PV, VAc, { vault, receipt: rc, owner: O, vaultPortfolio: lp, percolatorProgram: P, sourceToken: fTok, amount, receiptSigner: fresh, openLegMarkets: vLegs }, incBind)));
+      try { await send(label, ixs, fresh ? [rcKp!] : [], 900_000); return; }
+      catch (e) { const c = customCode(e); if (i >= 5 || (c !== 126 && c !== 106 && c !== 122 && !/BlockhashNotFound|block height exceeded/i.test(String(e)))) throw e;
+        say(`    ${label}: ${c === 126 ? "a keeper cranked the same slot (126 oracleSameSlot)" : `refused ${c ?? errName(e)}`}: once more with a fresh crank`); await sleep(1200); }
+    }
   };
   let crossPfl: PublicKey | null = null;
   {

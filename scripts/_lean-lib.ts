@@ -16,6 +16,9 @@ export const HOME = process.env.HOME!;
  *  migration has completed it (`round8CompleteAt`), lean-mainnet-v4.json (round 7) until then. The fallback (and v4)
  *  can be deleted once round 8 is live. scripts/lean-live-manifest.sh is the same rule for the shell start scripts. */
 export function liveManifestPath(repo: string): string {
+  // round 11: lean-mainnet-v8.json once scripts/lean-mainnet-r11-migrate.ts has verified it (`round11CompleteAt`)
+  const v8 = `${repo}/lean-mainnet-v8.json`;
+  try { if (JSON.parse(fs.readFileSync(v8, "utf8")).round11CompleteAt) return v8; } catch { /* not there yet */ }
   // round 10: lean-mainnet-v7.json once scripts/lean-mainnet-r10-migrate.ts has verified it (`round10CompleteAt`)
   const v7 = `${repo}/lean-mainnet-v7.json`;
   try { if (JSON.parse(fs.readFileSync(v7, "utf8")).round10CompleteAt) return v7; } catch { /* not there yet */ }
@@ -127,6 +130,29 @@ export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionI
     }
   }
   throw new Error(mask(String((lastErr as Error)?.message ?? lastErr)));
+}
+/** DEVNET proofs: SEND a transaction WITHOUT preflight (it is expected to fail on chain) and read its result back:
+ *  { sig, ok, code } — code = the custom program error of the failed instruction (null when it landed or failed
+ *  otherwise). The fee is paid either way. */
+export async function sendNoPreflight(conn: Connection, payer: Keypair, ixs: TransactionInstruction[], signers: Keypair[] = [], cuLimit = 400_000): Promise<{ sig: string; ok: boolean; code: number | null; err: string | null }> {
+  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+  const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: blockhash }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: cuLimit })).add(...ixs);
+  const uniq = new Map<string, Keypair>([[payer.publicKey.toBase58(), payer]]);
+  for (const s of signers) uniq.set(s.publicKey.toBase58(), s);
+  tx.sign(...uniq.values());
+  const raw = tx.serialize(), sig = await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 });
+  for (let i = 0; ; i++) {
+    await sleep(500);
+    const st = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: i > 8 }).catch(() => null))?.value[0];
+    if (st && (st.err || st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) {
+      const e = st.err ? JSON.stringify(st.err) : null;
+      return { sig, ok: !st.err, code: e ? customCode(e) : null, err: e };
+    }
+    if (i % 4 === 3) {
+      if ((await conn.getBlockHeight("confirmed").catch(() => 0)) > lastValidBlockHeight + 5) throw new Error(`sendNoPreflight: ${sig} expired without landing`);
+      await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined);
+    }
+  }
 }
 export async function acct(conn: Connection, k: PublicKey): Promise<Buffer | null> {
   const a = await conn.getAccountInfo(k, "confirmed");
