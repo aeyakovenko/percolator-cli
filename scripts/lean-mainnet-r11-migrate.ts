@@ -10,7 +10,7 @@
  *  Owner's standing rule for an ABI change: wind the round down completely and recreate it — so the round-10 markets with
  *  their insurance and buffer pools are left too, and the round comes back on NEW markets, pools, vault and ctx. The
  *  round-10 ctx (1,856 B, the layout the unchanged matcher still speaks) keeps quoting, but its LP is the frozen vault's
- *  portfolio with the dead shares' dust: the AMM's entry cap (609) refuses every opening fill against it.
+ *  portfolio with the dead shares' dust: the AMM's utilisation / entry caps (603 / 609) refuse every opening fill against it.
  *
  *    npx tsx scripts/lean-mainnet-r11-migrate.ts                DRY (default): the MAINNET plan against the live state
  *                                                               (lean-mainnet-v7.json). Reads and simulates only:
@@ -671,7 +671,7 @@ async function smoke(bed: SmokeBed): Promise<void> {
   // the round-10 ctx still quotes (the matcher did not change) but its LP is the dust of the frozen 296 B vault: the
   // entry cap refuses an opening fill; and the upgraded vault program refuses the 296 B vault account itself
   { const s = OLD_SYMS[0], mo = parseMarket((await acct(conn, oldKey(s)))!), f = await oldCtxFill(bed.taker, oldKey(s), TRADE_MODE.NETTED, true, 100n, mo.markPrice * 2n), r = await simulate(conn, O, f.ixs);
-    ck.ok(!r.ok, `smoke: an opening fill of 100 units against the OLD ${ORACLE_AMM_CTX_SIZE} B ctx ${short(OLD_CTX)} of the round-10 ${s} market simulates ${r.name.slice(0, 90)}${r.code === 609 ? " (the entry cap: its LP holds only the dead shares' dust)" : " (refused before the matcher: the retired market's oracle is stale)"}: nobody can open against the round-10 LP any more`);
+    ck.ok(!r.ok, `smoke: an opening fill of 100 units against the OLD ${ORACLE_AMM_CTX_SIZE} B ctx ${short(OLD_CTX)} of the round-10 ${s} market simulates ${r.name.slice(0, 90)}${r.code === 609 || r.code === 603 || r.code === 602 ? ` (the OracleAmm itself: ${r.code === 603 ? "utilisation cap" : r.code === 609 ? "entry cap" : "inventory cap"} — its LP holds only the dead shares' dust)` : " (refused before the matcher: the retired market's oracle is stale)"}: nobody can open against the round-10 LP any more`);
     const ov = await simulate(conn, O, [pvRequestVaultAmmExit(PV, { vault: OLD_VAULT, vaultPortfolio: OLD_LP, matcherProgram: AMM, matcherCtx: OLD_CTX })]);
     ck.ok(!ov.ok && /InvalidAccountData|invalid account data/i.test(ov.name + ov.logs.join(" ")), `smoke: op 7 on the OLD ${OLD.vault} B vault ${short(OLD_VAULT)} simulates ${ov.name.slice(0, 90)}: the upgraded vault program refuses the round-10 account (exact size)`); }
   // (f) both keepers and the liquidator seen on the new manifest; (g) funding moving

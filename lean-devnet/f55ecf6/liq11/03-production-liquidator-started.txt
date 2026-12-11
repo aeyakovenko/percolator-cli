@@ -1,0 +1,1 @@
+liquidator started (pid 2265086), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a93ad5860a005fc93/lean-devnet/f55ecf6/liq11/keepers/liquidator.out
