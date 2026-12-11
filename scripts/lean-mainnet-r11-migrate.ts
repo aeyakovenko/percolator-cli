@@ -482,7 +482,10 @@ async function vaultRefresh(mani: any, live = false) {
   const legsOf = async (k: PublicKey) => { const b = await acct(conn, k); return b ? openLegs(parsePortfolio(b)).map((l) => l.market) : []; };
   const markets = await legsOf(pf), syms = Object.keys(mani.markets).filter((s) => markets.some((m) => m.toBase58() === mani.markets[s].market));
   if (live) {
-    for (const s of syms) { const c = crankerOf(mani, s, "r11m"); if (c) { await assertCluster(conn, CLUSTER); await c.crank(); } }
+    let last = 0n;
+    for (const s of syms) { const c = crankerOf(mani, s, "r11m"); if (c) { await assertCluster(conn, CLUSTER); const r = await c.crank(); if (r.market.lastOracleSlot > last) last = r.market.lastOracleSlot; } }
+    // past the slot of our own pushes: a preflight on the bank of that slot would see oracleSameSlot (126)
+    for (let i = 0; i < 40 && BigInt(await conn.getSlot("confirmed")) <= last; i++) await sleep(250);
     const lm = await Promise.all(syms.map(async (s) => { const cfg = new PublicKey(mani.markets[s].adapterCfg), a = parseAdapterConfig((await acct(conn, cfg))!); return { market: new PublicKey(mani.markets[s].market), adapterCfg: cfg, feed: a.feed, quoteFeed: a.quoteFeed }; }));
     ixs.push(...pvLiveMarkIxs(ADP, P, lm));
   }
@@ -612,18 +615,25 @@ async function smoke(bed: SmokeBed): Promise<void> {
     const vi = bed.mani.ammVault.vault, rk = st.smoke["vault.rk"] ? null : Keypair.generate(), rent = await conn.getMinimumBalanceForRentExemption(PV_RECEIPT_SIZE);
     const vKey = new PublicKey(vi.state), ctxK = new PublicKey(bed.mani.ammVault.ctx);
     if (!done("vault.stale")) {
-      // RefreshLegs only, no oracle update in the transaction: the f55ecf6 vault refuses to price a deposit on that mark
-      const vr = await vaultRefresh(bed.mani), tk = Keypair.generate(), slot0 = BigInt(await conn.getSlot("confirmed"));
-      const ixs = [...vr.ixs, SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: tk.publicKey, lamports: rent, space: PV_RECEIPT_SIZE, programId: vr.program }), pvDeposit(vr.program, VA, { ...vr.base, receipt: tk.publicKey, sourceToken: fTok, amount: 1_000_000n, receiptSigner: true })];
-      const sim = await simulate(conn, O, ixs);
-      let sent: { sig: string | null; code: number | null } = { sig: null, code: null };
-      if (DEVNET && !sim.ok) {   // --devnet: SENT without preflight, the on-chain error read back
+      // RefreshLegs only, no oracle update in the transaction: the f55ecf6 vault refuses to price a deposit on that mark.
+      // A keeper tick in the very slot the simulation (or the devnet send) runs in makes it pass legitimately: up to 5
+      // tries; recorded in the state file only when it was refused (a FAIL is checked again by the next run)
+      let sim: Awaited<ReturnType<typeof simulate>> | null = null, sent: { sig: string | null; code: number | null } = { sig: null, code: null }, slot0 = 0n, tries = 0;
+      for (; tries < 5; tries++) {
+        const vr = await vaultRefresh(bed.mani), tk = Keypair.generate(); slot0 = BigInt(await conn.getSlot("confirmed"));
+        const ixs = [...vr.ixs, SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: tk.publicKey, lamports: rent, space: PV_RECEIPT_SIZE, programId: vr.program }), pvDeposit(vr.program, VA, { ...vr.base, receipt: tk.publicKey, sourceToken: fTok, amount: 1_000_000n, receiptSigner: true })];
+        sim = await simulate(conn, O, ixs); sent = { sig: null, code: null };
+        if (sim.ok) { say(`    stale-mark deposit simulated OK at slot ~${slot0} (a keeper tick in that slot) — again`); await sleep(1500); continue; }
+        if (!DEVNET) break;
+        // --devnet: SENT without preflight, the on-chain error read back
         await assertCluster(conn, CLUSTER);
         const r = await sendNoPreflight(conn, funder, ixs, [tk], 900_000); sent = { sig: r.sig, code: r.ok ? null : r.code }; st.signatures["smoke.vault.stale-deposit"] = r.sig; saveState();
-        if (r.ok) await conserve("a stale-mark deposit that LANDED (a keeper cranked in its slot)");
+        if (!r.ok) break;
+        await conserve("a stale-mark deposit that LANDED (a keeper cranked in its slot)"); say(`    the stale-mark deposit LANDED (${r.sig}): a keeper tick shared its slot — again`);
       }
-      mark("vault.stale", { sim: sim.name, simCode: sim.code, sentSig: sent.sig, sentCode: sent.code, slot: slot0 });
-      ck.ok(!sim.ok && (sim.code === 106 || sim.code === 122) && (!DEVNET || sent.code === sim.code), `smoke vault LIVE MARK: DepositVault $1 with only RefreshLegs before it (the mark of the last keeper tick, no oracle update in its slot) simulates ${sim.name}${DEVNET ? `; SENT without preflight it failed on chain with ${sent.code ?? "?"}${sent.sig ? ` (${sent.sig})` : ""}` : ""} — the 106 / 122 of f55ecf6 (round 10 accepted such a deposit: bug check C1)`);
+      const pass = !!sim && !sim.ok && (sim.code === 106 || sim.code === 122) && (!DEVNET || sent.code === sim.code);
+      if (pass) mark("vault.stale", { sim: sim!.name, simCode: sim!.code, sentSig: sent.sig, sentCode: sent.code, slot: slot0, tries: tries + 1 });
+      ck.ok(pass, `smoke vault LIVE MARK: DepositVault $1 with only RefreshLegs before it (the mark of the last keeper tick, no oracle update in its slot) simulates ${sim?.name}${DEVNET ? `; SENT without preflight it failed on chain with ${sent.code ?? "?"}${sent.sig ? ` (${sent.sig})` : ""}` : ""} — the 106 / 122 of f55ecf6 (round 10 accepted such a deposit: bug check C1)`);
     }
     if (!done("vault.deposit")) {
       const k = rk ?? Keypair.generate();
@@ -1164,7 +1174,7 @@ async function smoke(bed: SmokeBed): Promise<void> {
   { const nctxB = (await acct(conn, CTX))!, nctx = parseOracleAmmCtx(nctxB), c = row(w, CROSS), l = row(w, LP), olp = row(w, OLD_LP);
     const m0 = w.markets.get(nm.markets.BTC.market)!.m, legs = NEW_SYMS.map((s, i) => { const mk = new PublicKey(nm.markets[s].market), q = legQty(c.p, mk, i === 0 ? SIDE.LONG : SIDE.SHORT), lq = legQty(l.p, mk, i === 0 ? SIDE.SHORT : SIDE.LONG); return { s, q, lq, n: notionalAtMark(q, w.markets.get(mk.toBase58())!.m.markPrice) }; });
     const N = legs.reduce((a, x) => a + x.n, 0n), eq = equityOf(c), lpEqN = equityOf(l), lev = eq > 0n ? (N * 10_000n) / eq : 0n, lpLev = lpEqN > 0n ? (N * 10_000n) / lpEqN : 0n;
-    ck.ok(nctxB.length === ORACLE_AMM_CTX_SIZE && nctx.lpPfl?.equals(LP) === true && l.p.matcherCtx.equals(CTX) && nctx.slots.length === 2 && !CTX.equals(OLD_CTX) && !LP.equals(OLD_LP) && c.p.owner.equals(O) && nctx.cooldownSlots === AMM_COOLDOWN, `new OracleAmm ctx ${CTX.toBase58()} (${nctxB.length} B): ownerless, pinned to the NEW LP portfolio ${LP.toBase58()} (bound to it), market ids ${nctx.allowedMarkets.join(", ")}, maxUtil ${nctx.maxUtilBps} bps, caps ${nctx.slots.map((x) => `${x.maxInvQty}/${x.maxFillQty}`).join(", ")}, exit cooldown ${nctx.cooldownSlots} slots (inert: only the LP portfolio's owner could start it and that is the vault's PDA)`);
+    ck.ok(nctxB.length === ORACLE_AMM_CTX_SIZE && nctx.lpPfl?.equals(LP) === true && l.p.matcherCtx.equals(CTX) && nctx.slots.length === 2 && !CTX.equals(OLD_CTX) && !LP.equals(OLD_LP) && c.p.owner.equals(O) && nctx.cooldownSlots === AMM_COOLDOWN, `new OracleAmm ctx ${CTX.toBase58()} (${nctxB.length} B): ownerless, pinned to the NEW LP portfolio ${LP.toBase58()} (bound to it), market ids ${nctx.allowedMarkets.join(", ")}, maxUtil ${nctx.maxUtilBps} bps, caps ${nctx.slots.map((x) => `${x.maxInvQty}/${x.maxFillQty}`).join(", ")}, exit cooldown ${nctx.cooldownSlots} slots (startable by anybody through the vault's op 7 only while the vault's queued withdrawals are short of cash; exitRequestSlot ${nctx.exitRequestSlot})`);
     ck.ok((!asFunded || legs.every((x) => x.q > 0n && x.lq >= x.q)) && c.p.matcherCtx.equals(PublicKey.default), `CROSS portfolio ${CROSS.toBase58()}: [${legsStr(w, c.p)}] in ONE portfolio, equity $${U(eq)}, notional $${U(N)} = ${fmtX(lev)}; the LP ${short(LP)} holds [${legsStr(w, l.p)}], equity $${U(lpEqN)} = ${fmtX(lpLev)}`);
     { const vi = nm.ammVault.vault, PVP = new PublicKey(vi.program), vState = new PublicKey(vi.state), vB = (await acct(conn, vState))!, v = parsePvVault(vB), rcA = await conn.getAccountInfo(new PublicKey(vi.receipt), "confirmed");
       if (!rcA || Buffer.from(rcA.data).readUInt32LE(0) !== MAGIC_PVREC) ck.ok(!asFunded, `the LP vault ${vi.state}: our receipt ${vi.receipt} is closed (all our shares were withdrawn since); totalShares ${v.totalShares}`);

@@ -40,8 +40,8 @@
  *                     VAULT_WITHDRAW_DELAY_SLOTS (REQUIRED for --live; 0 = none): > 0 turns the vault's withdraw queue
  *                     on — RequestWithdrawVault, that many slots, then WithdrawVault, paid at most the queued shares'
  *                     NAV at the request (request AFTER the inventory is unwound). AMM_COOLDOWN_SLOTS (REQUIRED for
- *                     --live; 0 = none): the ctx's exit cooldown — only the LP portfolio's owner can start it, a
- *                     vault's PDA never does, so with the vault as LP it is inert whatever the value.
+ *                     --live; 0 = none): the ctx's exit cooldown — started for the vault's LP by anybody through
+ *                     the vault's op 7 while its queued withdrawals are short of cash (f55ecf6), then reducing fills only.
  *    5 prizes         ONE cross-margined user portfolio, long BTC + short ETH opened AGAINST THE OracleAmm at
  *                     PRIZE_LEVERAGE (default "max"), so the LP carries the opposite inventory; the ctx's caps are
  *                     sized for it (see CROSS below). The two insurance prizes are deposited in step 3.
@@ -168,7 +168,7 @@ const PROGRAMS = ["percolator", "oracle_adapter", "reward_module", "insurance_mo
 if (LIVE && process.env.VAULT_LOCKUP_SLOTS === undefined) throw new Error("--live needs an explicit VAULT_LOCKUP_SLOTS (0..216000; immutable per vault)");
 const VAULT_LOCKUP = BigInt(process.env.VAULT_LOCKUP_SLOTS ?? "0");
 if (VAULT_LOCKUP < 0n || VAULT_LOCKUP > MAX_PV_LOCKUP_SLOTS) throw new Error(`VAULT_LOCKUP_SLOTS must be in 0..${MAX_PV_LOCKUP_SLOTS}`);
-/** the vault's withdraw queue (0 = off) and the ctx's exit cooldown (inert with a vault as LP); both immutable */
+/** the vault's withdraw queue (0 = off) and the ctx's exit cooldown (vault ops 7 / 8 start / stop it); both immutable */
 for (const k of ["VAULT_WITHDRAW_DELAY_SLOTS", "AMM_COOLDOWN_SLOTS"]) if (LIVE && process.env[k] === undefined) throw new Error(`--live needs an explicit ${k} (0 = none; immutable)`);
 const VAULT_WITHDRAW_DELAY = BigInt(process.env.VAULT_WITHDRAW_DELAY_SLOTS ?? "0"), AMM_COOLDOWN = BigInt(process.env.AMM_COOLDOWN_SLOTS ?? "0");
 if (VAULT_WITHDRAW_DELAY < 0n || VAULT_WITHDRAW_DELAY > MAX_PV_WITHDRAW_DELAY_SLOTS) throw new Error(`VAULT_WITHDRAW_DELAY_SLOTS must be in 0..${MAX_PV_WITHDRAW_DELAY_SLOTS}`);
@@ -693,7 +693,10 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const incBind = mani.incentives?.program && mani.incentives?.cfg ? { program: new PublicKey(mani.incentives.program), cfg: new PublicKey(mani.incentives.cfg) } : undefined;
     for (let i = 0; ; i++) {
       // the persistent Pyth account of every leg's market fresh (a push: posts when it is old), then ONE transaction
-      for (const s of legSyms) await pythCranker(conn, funder, { adapter: ADP, adapterCfg: mk[s].adapterCfg, percolator: P, market: mk[s].market, feedId: mk[s].feedId, symbol: s, shardId: DEFAULT_PYTH_SHARD_ID, treasuryId: 7, seedTag: "v2d", log: () => undefined }).crank();
+      let last = 0n;
+      for (const s of legSyms) { const r = await pythCranker(conn, funder, { adapter: ADP, adapterCfg: mk[s].adapterCfg, percolator: P, market: mk[s].market, feedId: mk[s].feedId, symbol: s, shardId: DEFAULT_PYTH_SHARD_ID, treasuryId: 7, seedTag: "v2d", log: () => undefined }).crank(); if (r.market.lastOracleSlot > last) last = r.market.lastOracleSlot; }
+      // past the slot of our own pushes: a preflight on the bank of that slot would see oracleSameSlot (126)
+      for (let k = 0; k < 40 && BigInt(await conn.getSlot("confirmed")) <= last; k++) await sleep(250);
       const ixs: TransactionInstruction[] = pvLiveMarkIxs(ADP, P, legSyms.map((s) => ({ market: mk[s].market, adapterCfg: mk[s].adapterCfg, feed: mk[s].feed })));
       for (const o of others) for (const m of await openOf(o)) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: o }));
       for (const m of vLegs) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: lp }));

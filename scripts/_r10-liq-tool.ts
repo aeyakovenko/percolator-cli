@@ -1,4 +1,4 @@
-/** DEVNET ONLY. The OracleAmm ENTRY cap (9db4c10: an inventory-increasing fill needs the LP's total initial margin incl.
+/** DEVNET ONLY, ROUND-10 (9db4c10 vault) BED ONLY: its vault-deposit SETUP sends RefreshLegs without an oracle update, which the f55ecf6 vault refuses (106; use pvLiveMarkIxs). The OracleAmm ENTRY cap (9db4c10: an inventory-increasing fill needs the LP's total initial margin incl.
  *  the fill <= LP equity / 10, else 609) on the round-10 liquidation bed (scripts/_r10-liq.sh), read and probed with
  *  this client's helpers (src/lean/liquidator.ts ammEntryCapProblem / ammEntryCapMaxFill / ammEntryFillIm).
  *    cap <label>                              the LP: equity, totalIm, the cap (equity / 10), the room; per market its leg,

@@ -461,7 +461,8 @@ export interface OracleAmmParams {
   /** true = inventory-increasing fills fail with oracleAmm.paused (600); reducing fills still quote. */
   paused?: boolean;
   /** Slots (<= 1,512,000; default 0) between the LP owner's RequestAmmExit and the end of inventory-increasing quotes.
-   *  Only the LP portfolio's OWNER can request the exit: with a PercolatorVault as LP nobody can, and this is inert. */
+   *  Only the LP portfolio's OWNER can request the exit: with a PercolatorVault as LP the vault's PDA does, through the
+   *  vault's permissionless op 7 when its queued withdrawals are short of cash (pvRequestVaultAmmExit, f55ecf6). */
   cooldownSlots?: bigint;
   // ---- EV+ extras (3faf5b3); every one defaults to 0 = off and only ever WIDENS inventory-increasing quotes
   //      (crossBeta can also tighten a cross-hedging fill by up to crossBetaBps).
@@ -596,8 +597,8 @@ export function oracleAmmInit(m: PublicKey, a: { ctx: PublicKey; percolator: Pub
 /** OracleAmm op 3 RequestAmmExit / op 4 CancelAmmExit. Accounts (exactly 3): ctx(W), lpPortfolio, lpOwner(S) = the
  *  OWNER of the ctx's LP portfolio (111 otherwise). Request (not while paused: 600; one at a time: 607) freezes the
  *  reward counters and sets exitUnlockSlot = slot + cooldownSlots, from which inventory-increasing quotes fail 600
- *  (reducing ones never stop); Cancel (608 when none) clears it and restarts startSlot. A PercolatorVault never
- *  signs these for its portfolio: for a vault LP neither can be sent. */
+ *  (reducing ones never stop); Cancel (608 when none) clears it and restarts startSlot. For a PercolatorVault
+ *  LP the vault's PDA signs them by CPI: pvRequestVaultAmmExit / pvCancelVaultAmmExit (percolator-vault.ts, f55ecf6). */
 export function oracleAmmRequestExit(m: PublicKey, a: { ctx: PublicKey; lpPortfolio: PublicKey; lpOwner: PublicKey }) {
   reqDistinct("oracleAmmRequestExit", [["ctx", a.ctx], ["lpPortfolio", a.lpPortfolio], ["lpOwner", a.lpOwner]]);
   return ix(m, [w(a.ctx), r(a.lpPortfolio), r(a.lpOwner, true)], Buffer.from([ORACLE_AMM_IX.RequestExit]));

@@ -54,7 +54,9 @@ async function vaultIxs(live: boolean): Promise<{ ixs: TransactionInstruction[];
   const ixs: TransactionInstruction[] = [], lp = parsePortfolio((await acct(conn, LP))!), markets = openOf(lp).map((l) => l.market);
   if (live) {
     const syms = SYMS.filter((s) => markets.some((m) => m.equals(MK(s))));
-    for (const s of syms) await cranker(s).crank();
+    let last = 0n;
+    for (const s of syms) { const r = await cranker(s).crank(); if (r.market.lastOracleSlot > last) last = r.market.lastOracleSlot; }
+    for (let i = 0; i < 40 && BigInt(await conn.getSlot("confirmed")) <= last; i++) await sleep(250);   // past the slot of our own pushes: a preflight on the bank of that slot would see oracleSameSlot (126)
     ixs.push(...pvLiveMarkIxs(ADP, P, await Promise.all(syms.map(async (s) => { const cfg = new PublicKey(mani.markets[s].adapterCfg), a = parseAdapterConfig((await acct(conn, cfg))!); return { market: MK(s), adapterCfg: cfg, feed: a.feed }; }))));
   }
   for (const k of [mani.prizes?.userCross, mani.canary?.portfolio, TAKER.toBase58()].filter((x) => typeof x === "string")) { const b = await acct(conn, new PublicKey(k)); if (b) for (const l of openOf(parsePortfolio(b))) ixs.push(refreshLeg(P, { dex: DEX, market: l.market, portfolio: new PublicKey(k) })); }
