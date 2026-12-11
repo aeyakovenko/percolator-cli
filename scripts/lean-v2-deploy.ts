@@ -110,7 +110,7 @@ import {
   initDex, createMarket, marketParamsProblem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, depositBuffer, setPortfolioMatcher, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_MAX_WITHDRAW_DELAY_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCap, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParams, type VaultAccounts, type ClusterName, refreshLeg,
-  AMM_ENTRY_IM_DIV, PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, MAX_PV_WITHDRAW_DELAY_SLOTS, MAX_AMM_COOLDOWN_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES,
+  AMM_ENTRY_IM_DIV, PV_VAULT_SIZE, PV_RECEIPT_SIZE, MAX_PV_LOCKUP_SLOTS, MAX_PV_WITHDRAW_DELAY_SLOTS, MAX_AMM_COOLDOWN_SLOTS, deriveVaultAuthority, pvInitVault, pvSetVaultMatcher, pvDeposit, parsePvVault, parsePvReceipt, vaultFeeTokProblems, setVaultMatcherProblems, DEAD_PV_SHARES, pvDepositWithSubmit, incReader,
   planCross, adverseMoves, fmtX, fmtPct, fmtMove, oracleAmmTradeFresh, TRADE_MODE, SIDE, type CrossPlan,
 } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, acct, readManifest, writeManifest, Checks, conservation, programCodeHash, parseUsd, sleep, pythCranker, legRaw, liveManifestPath } from "./_lean-lib.js";
@@ -688,7 +688,10 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     for (const o of others) for (const m of await openOf(o)) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: o }));
     for (const m of vLegs) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: lp }));
     if (fresh) { ixs.push(SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rc, lamports: await rent(PV_RECEIPT_SIZE), space: PV_RECEIPT_SIZE, programId: PV })); mani.ammVault.vault.receipt = rc.toBase58(); save(); }
-    ixs.push(pvDeposit(PV, VAc, { vault, receipt: rc, owner: O, vaultPortfolio: lp, percolatorProgram: P, sourceToken: fTok, amount, receiptSigner: fresh, openLegMarkets: vLegs }));
+    // a top-up of a receipt that earns incentives goes AFTER a SubmitReceipt of the current epoch (incentives-module.ts);
+    // manifests without an `incentives` entry (every round so far) get exactly the one DepositVault instruction
+    const incBind = mani.incentives?.program && mani.incentives?.cfg ? { program: new PublicKey(mani.incentives.program), cfg: new PublicKey(mani.incentives.cfg) } : undefined;
+    ixs.push(...(await pvDepositWithSubmit(incReader(conn), PV, VAc, { vault, receipt: rc, owner: O, vaultPortfolio: lp, percolatorProgram: P, sourceToken: fTok, amount, receiptSigner: fresh, openLegMarkets: vLegs }, incBind)));
     await send(label, ixs, fresh ? [rcKp!] : [], 900_000);
   };
   let crossPfl: PublicKey | null = null;
