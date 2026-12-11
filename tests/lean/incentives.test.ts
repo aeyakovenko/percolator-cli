@@ -135,6 +135,11 @@ test("score rule, epochs and the receipt view", () => {
   assert.equal(incScoreDelta({ ...base, shares: 100n * 40n, pendingShares: 50n * 40n, requestSlot: 1_100n, startSlot: 900n, weight: 10_000n, slot: 1_130n }), 1_000n);
   assert.equal(incReceiptView(Buffer.alloc(152)), null);
   assert.ok(incReceiptView(vaultReceipt(7n))!.vault && incReceiptView(vaultReceipt(7n))!.shares === 7n && incReceiptView(vaultReceipt())!.targetKey.equals(VAULT));
-  assert.throws(() => incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: RECEIPT, owner: OWNER, dest: OWNER }), /another account/);
-  assert.deepEqual([...incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: RECEIPT, owner: OWNER, dest: PAYER, forfeit: true }).data], [INC_IX.CloseReceiptCheckpoint, 1]);
+  // e016229: the owner may name itself as dest (the default); the instruction then lists the owner twice
+  const self = incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: RECEIPT, owner: OWNER });
+  assert.deepEqual([...self.data], [INC_IX.CloseReceiptCheckpoint]);
+  assert.deepEqual(self.keys.map((k) => k.pubkey.toBase58()), [CFG, deriveIncCheckpoint(INC, CFG, RECEIPT), OWNER, OWNER].map((k) => k.toBase58()));
+  assert.ok(self.keys[2].isSigner && self.keys[3].isWritable && self.keys[1].isWritable);
+  const other = incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: RECEIPT, owner: OWNER, dest: PAYER, forfeit: true });
+  assert.deepEqual([...other.data], [INC_IX.CloseReceiptCheckpoint, 1]); assert.ok(other.keys[3].pubkey.equals(PAYER));
 });

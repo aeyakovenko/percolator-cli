@@ -1,6 +1,8 @@
 /**
- * IncentivesModule client (`incentives_module.so`, percolator-lean e9d9b6f — NOT part of the live mainnet set): the
- * minimum needed to keep a receipt's reward score when its owner changes it.
+ * IncentivesModule client (`incentives_module.so`, percolator-lean e016229 — DEVNET ONLY, not part of the live mainnet
+ * set): the minimum needed to keep a receipt's reward score when its owner changes it. e016229 vs e9d9b6f: same
+ * account layouts, PDAs and instruction data; the only ABI delta on this program is that CloseReceiptCheckpoint accepts
+ * the signing owner itself as `dest` (e9d9b6f rejected that duplicate account with 800).
  *
  * WHY THIS EXISTS (owner rule: "a top up should happen after the receipt is consumed for rewards")
  *   SubmitReceipt scores `floor(floor(activeShares x slots / epochLenSlots) x weight / 10000)` over the slots since
@@ -83,12 +85,11 @@ export const incClaimEpoch = (inc: PublicKey, a: { cfg: PublicKey; epoch: bigint
   new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.ClaimEpoch]),
     keys: [r(a.cfg), w(deriveIncPool(inc, a.cfg, a.epoch)), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.owner, true), w(a.mint), w(a.destToken), r(deriveIncMintAuthority(inc, a.cfg)), r(TOKEN_PROGRAM_ID)] });
 /** op 6 CloseReceiptCheckpoint: owner-signed rent reclaim once claims of its last epoch are open and nothing is
- *  unclaimed (810; `forfeit` gives an unclaimed score up). `dest` must NOT be the owner's own account (800). */
-export function incCloseReceiptCheckpoint(inc: PublicKey, a: { cfg: PublicKey; receipt: PublicKey; owner: PublicKey; dest: PublicKey; forfeit?: boolean }) {
-  if (a.dest.equals(a.owner)) throw new Error("incCloseReceiptCheckpoint: dest must be another account than the signing owner (the program rejects the duplicate: 800)");
-  return new TransactionInstruction({ programId: inc, data: Buffer.from(a.forfeit ? [INC_IX.CloseReceiptCheckpoint, 1] : [INC_IX.CloseReceiptCheckpoint]),
-    keys: [r(a.cfg), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.owner, true), w(a.dest)] });
-}
+ *  unclaimed (810; `forfeit` gives an unclaimed score up). `dest` defaults to the owner itself (accepted since e016229;
+ *  the two metas are then one writable signer account) — any other account works too. */
+export const incCloseReceiptCheckpoint = (inc: PublicKey, a: { cfg: PublicKey; receipt: PublicKey; owner: PublicKey; dest?: PublicKey; forfeit?: boolean }) =>
+  new TransactionInstruction({ programId: inc, data: Buffer.from(a.forfeit ? [INC_IX.CloseReceiptCheckpoint, 1] : [INC_IX.CloseReceiptCheckpoint]),
+    keys: [r(a.cfg), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.owner, true), w(a.dest ?? a.owner)] });
 
 // ---------------------------------------------------------------- parsers
 export interface IncentiveConfig { mint: PublicKey; govProgram: PublicKey; govRealm: PublicKey; initEpochMint: bigint; rampStep: bigint; terminalEpochMint: bigint; epochLenSlots: bigint; genesisSlot: bigint;
