@@ -85,9 +85,13 @@ export function customCode(e: unknown): number | null {
 }
 export const errName = (e: unknown) => { const c = customCode(e); return c === null ? mask(String((e as Error)?.message ?? e)).replace(/\s+/g, " ").slice(0, 160) : `${c} ${leanErrorName(c)}`; };
 
+const isConfirmed = (st: { confirmationStatus?: string | null } | null | undefined) => !!st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized");
 /** Send + confirm with a fresh blockhash; re-broadcasts while waiting; retries only on transport-level problems
  *  (never on a program error). Throws an Error whose message carries the program logs' custom code. */
-export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionInstruction[], signers: Keypair[] = [], cuLimit = 400_000): Promise<string> {
+export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionInstruction[], signers: Keypair[] = [], cuLimit = 400_000,
+  /** test hooks: poll interval (default 500 ms) and how many post-expiry status checks a signature that is still only
+   *  "processed" gets before sendTx gives up with an UNCONFIRMED error (default 20 = ~40 s) */
+  opt: { pollMs?: number; expiredProcessedChecks?: number } = {}): Promise<string> {
   let lastErr: unknown;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
@@ -101,17 +105,26 @@ export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionI
       const sig = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 });
       // From here on the transaction may land: NEVER build a second one unless this one has provably expired
       // (a duplicate deposit must be impossible). Transport hiccups while polling are swallowed.
+      let expiredProcessed = 0;
       for (let i = 0; ; i++) {
-        await sleep(500);
+        await sleep(opt.pollMs ?? 500);
         const st = (await conn.getSignatureStatuses([sig]).catch(() => null))?.value[0];
         if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)} (${sig})`);
-        if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return sig;
+        if (isConfirmed(st)) return sig;
         if (i % 4 === 3) {
           const h = await conn.getBlockHeight("confirmed").catch(() => 0);
           if (h > lastValidBlockHeight + 5) {
             const fin = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0];
             if (fin?.err) throw new Error(`transaction failed: ${JSON.stringify(fin.err)} (${sig})`);
-            if (fin) return sig;
+            if (isConfirmed(fin)) return sig;
+            // issue #137: seen, but only "processed" (a fork that may still be dropped): neither landed nor safe to
+            // rebuild. Keep watching; if it never confirms, give up with an error that is NOT retried (no second
+            // transaction) and names the signature, so the caller reconciles before it advances any state.
+            if (fin) {
+              if (++expiredProcessed >= (opt.expiredProcessedChecks ?? 20))
+                throw new Error(`UNCONFIRMED: ${sig} is still only "processed" after its blockhash expired; outcome unknown — check the chain before sending again`);
+              continue;
+            }
             throw new Error("block height exceeded");
           }
           await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined);
