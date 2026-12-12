@@ -113,3 +113,40 @@ test("withLegRefresh TradeWithMatcher still appends other-leg markets; non-fresh
   assert.equal(r.instructions[0], dep);
   assert.deepEqual(trailing(r.instructions[r.instructions.length - 1], 7), [ro(mD)]);
 });
+
+// ---------------------------------------------------------------- issue #140
+import { adapterCrank, updateOracle } from "../../src/lean/instructions.js";
+
+test("#140.1 withLegRefresh: a RefreshLeg from BEFORE an oracle update of the same market is refreshed again after it (matcher 606)", async () => {
+  const mkt = pk(), taker = pk(), lp = pk(), owner = pk(), ctx = pk(), feed = pk(), adapter = pk(), acfg = pk();
+  const conn = mockConn(new Map([[b58(taker), pflBuf([[mkt, SIDE.LONG]])], [b58(lp), pflBuf([[mkt, SIDE.SHORT]])]]));
+  const fill = tradeWithMatcher(P, { dex, takerPortfolio: taker, taker: owner, lpPortfolio: lp, matcherProgram: M, matcherCtx: ctx, extraAccounts: [feed], legs: [{ market: mkt, mode: TRADE_MODE.NETTED, takerIsLong: true, maxQty: 1n }] });
+  for (const oracle of [adapterCrank(adapter, { cfg: acfg, market: mkt, feed, percolator: P }), updateOracle(P, { market: mkt, oracleAuth: owner, price: 1n })]) {
+    // the issue's list: [RefreshLeg LP, oracle update, fill]
+    const r = await withLegRefresh(conn, [refreshLeg(P, { dex, market: mkt, portfolio: lp }), oracle, fill], opts);
+    const at = r.instructions.indexOf(oracle);
+    assert.ok(at > 0);
+    assert.deepEqual(refreshes(r.instructions.slice(at + 1)), [`${b58(mkt)}:${b58(lp)}`, `${b58(mkt)}:${b58(taker)}`].sort(), "both legs are refreshed AFTER the oracle update");
+  }
+  // an oracle update of ANOTHER market leaves the earlier refresh valid
+  const other = pk();
+  const r2 = await withLegRefresh(conn, [refreshLeg(P, { dex, market: mkt, portfolio: lp }), adapterCrank(adapter, { cfg: acfg, market: other, feed, percolator: P }), fill], opts);
+  assert.deepEqual(refreshes(r2.instructions), [`${b58(mkt)}:${b58(lp)}`, `${b58(mkt)}:${b58(taker)}`].sort());
+});
+
+test("#140.2 withLegRefresh: a leg OPENED earlier in the same list rides along as a trailing Market of the later instructions", async () => {
+  const mA = pk(), mB = pk(), L = pk(), S = pk(), lo = pk(), so = pk(), owner = pk();
+  const conn = mockConn(new Map([[b58(L), pflBuf([])], [b58(S), pflBuf([])]]));
+  const t = (market: PublicKey, mode: number = TRADE_MODE.OPEN) => trade(P, { dex, market, longPortfolio: L, longOwner: lo, shortPortfolio: S, shortOwner: so, mode, qty: 1n });
+  const r = await withLegRefresh(conn, [t(mA), t(mB), withdrawCollateral(P, V, { portfolio: L, owner, destToken: tok, amount: 1n })], opts);
+  assert.equal(r.added, 0, "the opening trade leaves its legs fresh for the slot: no RefreshLeg");
+  assert.deepEqual(trailing(r.instructions[1], 6), [ro(mA)], "the second Trade carries the first one's market");
+  assert.deepEqual(trailing(r.instructions[2], 7), [ro(mA), ro(mB)], "the withdraw carries both new legs' markets");
+  // a CLOSE opens nothing
+  const c = await withLegRefresh(conn, [t(mA, TRADE_MODE.CLOSE), t(mB)], opts);
+  assert.deepEqual(trailing(c.instructions[1], 6), []);
+  // after an oracle update of the new leg's market it is refreshed like any open leg
+  const u = await withLegRefresh(conn, [t(mA), updateOracle(P, { market: mA, oracleAuth: owner, price: 1n }), t(mB)], opts);
+  assert.deepEqual(refreshes(u.instructions), [`${b58(mA)}:${b58(L)}`, `${b58(mA)}:${b58(S)}`].sort());
+  assert.ok(u.instructions.findIndex((i) => i.data[0] === IX.RefreshLeg) > 1, "the refreshes come after the oracle update");
+});

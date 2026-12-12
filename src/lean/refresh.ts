@@ -18,7 +18,7 @@
  * Only legs that are active AND non-flat are refreshed — exactly what the program checks.
  */
 import { Connection, PublicKey, TransactionInstruction } from "@solana/web3.js";
-import { IX, SIDE, STATUS } from "./constants.js";
+import { IX, SIDE, STATUS, TRADE_MODE } from "./constants.js";
 import { accountKind, parsePortfolio, parseMarket, openLegs, parseOracleAmmCtx, oracleAmmSlotFor } from "./parsers.js";
 import { refreshLeg, tradeWithMatcher, claimResolved } from "./instructions.js";
 
@@ -73,6 +73,15 @@ export async function withLegRefresh(
   });
 
   const seen = new Set<string>(); // `${market}:${portfolio}`
+  // #140.2: legs OPENED by an earlier Trade / TradeWithMatcher of this list (the snapshot above cannot know them):
+  // portfolio -> market -> dex. A later instruction on that portfolio carries their Markets like any open leg's.
+  const opened = new Map<string, Map<string, { market: PublicKey; dex: PublicKey }>>();
+  const legsOf = (key: PublicKey): { market: PublicKey; dex: PublicKey }[] => {
+    const p = portfolios.get(key.toBase58()), out = new Map<string, { market: PublicKey; dex: PublicKey }>();
+    if (p) for (const l of openLegs(p)) out.set(l.market.toBase58(), { market: l.market, dex: p.dex });
+    for (const [mk, v] of opened.get(key.toBase58()) ?? []) if (!out.has(mk)) out.set(mk, v);
+    return [...out.values()];
+  };
   const out: TransactionInstruction[] = [];
   let added = 0;
   for (const ixIn of ixs) {
@@ -80,6 +89,12 @@ export async function withLegRefresh(
     if (ix.programId.equals(perc) && ix.data[0] === IX.RefreshLeg && ix.keys.length >= 3) {
       seen.add(`${ix.keys[1].pubkey.toBase58()}:${ix.keys[2].pubkey.toBase58()}`);
     }
+    // #140.1: an oracle update (UpdateOracle, or another program's instruction that writes the Market — the adapter
+    // Crank) makes every earlier RefreshLeg of that market stale for the matcher's post-oracle rule (606): forget them
+    const oracleMarkets = ix.programId.equals(perc)
+      ? (ix.data[0] === IX.UpdateOracle && ix.keys.length >= 1 ? [ix.keys[0].pubkey.toBase58()] : [])
+      : ix.keys.filter((k) => k.isWritable).map((k) => k.pubkey.toBase58());
+    for (const mk of oracleMarkets) for (const tag of [...seen]) if (tag.startsWith(`${mk}:`)) seen.delete(tag);
     if (needsFreshLegs(ix, perc)) {
       const isLiquidate = ix.programId.equals(perc) && ix.data[0] === IX.Liquidate;
       if (isLiquidate) {
@@ -93,37 +108,48 @@ export async function withLegRefresh(
         const targetMkt = ix.keys[1]?.pubkey;
         // the Markets of the victim's (and takeover liquidator's) OTHER open legs must ride along.
         const liqPfls = [ix.keys[2]?.pubkey, ...(isTakeover ? [ix.keys[7].pubkey] : [])].filter(Boolean) as PublicKey[];
-        ix = appendLegMarkets(ix, liqPfls.flatMap((k) => openLegs(portfolios.get(k.toBase58()) ?? { legs: [] } as any).map((l) => l.market)));
+        ix = appendLegMarkets(ix, liqPfls.flatMap((k) => legsOf(k).map((l) => l.market)));
         if (isTakeover && targetMkt) {
           const liqPflKey = ix.keys[7].pubkey;
-          const liqPfl = portfolios.get(liqPflKey.toBase58());
-          if (liqPfl) {
-            for (const leg of openLegs(liqPfl)) {
-              if (leg.market.equals(targetMkt)) continue;
-              const tag = `${leg.market.toBase58()}:${liqPflKey.toBase58()}`;
-              if (seen.has(tag)) continue;
-              seen.add(tag);
-              out.push(refreshLeg(perc, { dex: liqPfl.dex, market: leg.market, portfolio: liqPflKey }));
-              added++;
-            }
+          for (const leg of legsOf(liqPflKey)) {
+            if (leg.market.equals(targetMkt)) continue;
+            const tag = `${leg.market.toBase58()}:${liqPflKey.toBase58()}`;
+            if (seen.has(tag)) continue;
+            seen.add(tag);
+            out.push(refreshLeg(perc, { dex: leg.dex, market: leg.market, portfolio: liqPflKey }));
+            added++;
           }
         }
       } else {
         // Carry every open leg's Market IN the instruction (see header).
         const trailing: PublicKey[] = [];
         for (const k of ix.keys) {
-          const p = portfolios.get(k.pubkey.toBase58());
-          if (!p) continue;
-          for (const leg of openLegs(p)) {
+          for (const leg of legsOf(k.pubkey)) {
             trailing.push(leg.market);
             const tag = `${leg.market.toBase58()}:${k.pubkey.toBase58()}`;
             if (seen.has(tag)) continue;
             seen.add(tag);
-            out.push(refreshLeg(perc, { dex: p.dex, market: leg.market, portfolio: k.pubkey }));
+            out.push(refreshLeg(perc, { dex: leg.dex, market: leg.market, portfolio: k.pubkey }));
             added++;
           }
         }
         if (ix.programId.equals(perc)) ix = appendLegMarkets(ix, trailing);
+      }
+    }
+    // record the legs this instruction OPENS (mode OPEN only: a CLOSE never opens one, a NETTED fill may or may not),
+    // fresh for the slot: the trade itself settles them
+    if (ix.programId.equals(perc)) {
+      const open = (pfl: PublicKey, market: PublicKey, dex: PublicKey) => {
+        const m = opened.get(pfl.toBase58()) ?? new Map<string, { market: PublicKey; dex: PublicKey }>();
+        m.set(market.toBase58(), { market, dex }); opened.set(pfl.toBase58(), m);
+        seen.add(`${market.toBase58()}:${pfl.toBase58()}`);
+      };
+      if (ix.data[0] === IX.Trade && ix.data[1] === TRADE_MODE.OPEN && ix.keys.length >= 6)
+        for (const pfl of [ix.keys[2].pubkey, ix.keys[4].pubkey]) open(pfl, ix.keys[1].pubkey, ix.keys[0].pubkey);
+      if (ix.data[0] === IX.TradeWithMatcher && ix.data.length >= 2) {
+        const k = ix.data[1];
+        for (let i = 0; i < k && 2 + 18 * i < ix.data.length && 6 + i < ix.keys.length; i++)
+          if (ix.data[2 + 18 * i] === TRADE_MODE.OPEN) for (const pfl of [ix.keys[1].pubkey, ix.keys[3].pubkey]) open(pfl, ix.keys[6 + i].pubkey, ix.keys[0].pubkey);
       }
     }
     out.push(ix);
