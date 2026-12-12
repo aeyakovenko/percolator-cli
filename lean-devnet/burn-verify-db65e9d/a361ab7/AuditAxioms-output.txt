@@ -1,0 +1,70 @@
+'Percolator.Verify.TypedCoreUnconditionalExit.core_unconditional_flat_withdraw_after_other_users' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreUnconditionalExit.flat_nondelegated_survives_other_users' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreUnconditionalExit.agaveStep_preserves_flat_nondelegated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreUnconditionalExit.core_dispatch_preserves_flat_nondelegated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreNoninterference.core_full_flat_withdraw_of_endpoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreNoninterference.globalInv_does_not_imply_backing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreNoninterference.unbacked_model_no_positive_withdraw' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultExitLiveness.pv_exit_gate_zero_im' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultExitLiveness.pv_exit_cap_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultExitLiveness.pv_amm_unwind_reaches_zero_im' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedVaultExitLiveness.pv_trace_sequential_redemptions_solvent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsExitLiveness.ins_trace_sequential_redemptions_solvent' depends on axioms: [propext,
+ Quot.sound]
+'Percolator.Verify.TypedInsExitLiveness.ins_resolved_redemption_nav' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsExitLiveness.ins_settled_active_front_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMigrationBounty.bounty_core_frozen_and_withdraw_to_migrate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMigrationBounty.bounty_loader_linked_frozen_upgrade_auth' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+independent walk: 42733 constants rooted in Percolator/LeanSVM (26154 theorems); union of reachable axioms = [propext,
+ Quot.sound,
+ Classical.choice]; first user of each = [(propext, LeanSVM.Verify.PeelFrameAuto.instParse7),
+ (Quot.sound, LeanSVM.Verify.PeelFrameAuto.instParse7),
+ (Classical.choice, LeanSVM.Verify.PeelFrameAuto.instParse7)]; constants using a NON-standard axiom: 0
+implemented_by on Percolator/LeanSVM constants: 41 [LeanSVM.Compiler.RetTarget.ctorIdx,
+ LeanSVM.Compiler.ProgramRefinement.IRProgOutcome.ctorIdx,
+ LeanSVM.SBPF.MemSize.ctorIdx,
+ LeanSVM.Compiler.Stmt.ctorIdx,
+ Percolator.Verify.PureChainInvariants.Phase.ctorIdx,
+ Percolator.Verify.TypedProofBAndD.M2Op.ctorIdx,
+ LeanSVM.Verify.WaterfallAlgebra.BufStep.ctorIdx,
+ LeanSVM.Compiler.BinOp.ctorIdx,
+ LeanSVM.Compiler.OptimizeProofs.OptStepCert.ctorIdx,
+ LeanSVM.Compiler.EscSrc.ctorIdx,
+ LeanSVM.SBPF.JmpCond.ctorIdx,
+ LeanSVM.CPI.SplTokenError.ctorIdx,
+ LeanSVM.SvmStep.ctorIdx,
+ LeanSVM.Compiler.LowerProofs.IRTermResult.ctorIdx,
+ LeanSVM.Verify.HandlerAuto.PeelKind.ctorIdx,
+ Percolator.Verify.TypedChainComposition.LiveOp.ctorIdx,
+ LeanSVM.SBPF.Insn.ctorIdx,
+ LeanSVM.Compiler.LowerProofs.MachStepResult.ctorIdx,
+ Percolator.Verify.TypedProofBAndD.MktPhase.ctorIdx,
+ LeanSVM.Verify.CpiInvokeAuto.CpiMarshalOrder.ctorIdx]; extern: 0 []; constants in the 8 new namespaces: 236 (188 theorems)

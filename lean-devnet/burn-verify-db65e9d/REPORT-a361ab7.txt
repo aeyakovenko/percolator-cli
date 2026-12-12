@@ -1,0 +1,320 @@
+AUDIT percolator-lean a361ab7  (2026-12-12)
+"verify: prove all-26-op Core flat noninterference, unconditional flat withdrawal, and vault/insurance exit liveness"
+=====================================================================================================================
+Builds on REPORT.txt (ccce611/db65e9d) in this directory. The question: what do the new theorems guarantee for the
+code already deployed on mainnet (immutable since 2026-12-12, at the ccce611 == f55ecf6-era code hashes)?
+Nothing was sent to any chain.
+
+Files
+  a361ab7/build.sh, elf-log.txt, proofs-log.txt    build of a fresh clone (tree /home/ubuntu/build-tree/a361ab7)
+  a361ab7/AuditAxioms.lean + -output.txt           our axiom walk over the WHOLE Verify tree, plus an attribute scan
+  lean/FlatExitNI.lean + -output.txt               scenario C of our own sim: exercises the new flat-exit theorem on
+                                                   the real handlers
+
+TL;DR
+  - The ELFs are byte-identical to ccce611 and to the mainnet pins. The proofs build, with no sorry and no
+    non-standard axioms.
+  - The one real new guarantee is Core flat NONINTERFERENCE. If a portfolio is flat and non-delegated and its owner
+    signs nothing, then no sequence of transactions by anyone else, over all 26 Core opcodes, can reduce its capital,
+    un-flatten it or delegate it. The owner can then withdraw all of it with op 7.
+  - "Unconditional" overstates it. The withdrawal half still assumes three things: the single-DEX scope
+    (`VaultScopedTrace`), `Inv` at the start, and the bucket-sum invariant at the ENDPOINT. That invariant is proved
+    only at genesis; no lemma shows it is preserved.
+  - "Vault/insurance exit liveness" overstates it badly. The two modules are Nat arithmetic plus documented
+    obstructions, and their docstrings say so. The AMM-unwind theorem ASSUMES progress (`UnwindProgress`). That
+    progress is exactly the counterparty that is missing in the 600/603 case.
+  - So gap B1/G2 (a non-flat trader with a live oracle) is still open, and so are vault-withdraw liveness, buffer
+    pools, the reward module, CPI, single-DEX scope and the padded-ProgramData loader premise.
+
+=====================================================================================================================
+1. ELF IDENTITY
+=====================================================================================================================
+Fresh GitHub clone, HEAD a361ab77a15351ceae37943656285837fa6b302b ("sources == fresh-clone" in elf-log.txt).
+  - Toolchain lean4 v4.36.0; lean-svm 0a4ed4d6, clean working tree. Same `lean-svm build --certify` lines as before.
+  - `git diff --stat ccce611 a361ab7`: 16 files, all under Percolator/Verify/, plus one line in Percolator.lean
+    (`import Percolator.Verify.TypedCoreUnconditionalExit`). No program source changed.
+
+  program              bytes   sha256 (a361ab7 build)                                            ccce611 / abi.ts pin
+  percolator           92696   663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e  == / == (05ee246)
+  oracle_adapter       23904   ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0  == / == (747e2c9)
+  reward_module        27560   806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20  == / == (4f1083d)
+  insurance_module     22800   142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a  == / == (747e2c9)
+  oracle_amm_matcher   30872   be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a  == / == (e9d9b6f)
+  percolator_vault     45088   0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed  == / == (f55ecf6)
+  governance_module    19768   6611b54e...  ==  (not on mainnet)
+  incentives_module    27392   5a21bda7...  ==  (not on mainnet)
+All 8 ELFs are identical to ccce611 (sha list diff empty; `cmp percolator.so` ok), and all 8 are certified
+(lower/opt/refinement). The 6 deployed ones equal the src/lean/abi.ts LEAN_CODE pins, which equal on-chain ProgramData
+per the earlier read-only scan. So every new theorem is about exactly the deployed code, within the usual TCB
+(G1: the ELF<->Lean link is lean-svm's certified compiler).
+
+=====================================================================================================================
+2. BUILD + AXIOMS
+=====================================================================================================================
+  - `lake build Percolator <every Percolator/Verify module>` -> "Build completed successfully (385 jobs)",
+    PROOF-EXIT=0, 13 min. No error and no sorry warning in the log.
+  - Source grep of the diff: no sorry, admit, native_decide, bv_decide, implemented_by, extern, axiom, unsafe,
+    opaque, ofReduceBool, trustCompiler or debug options.
+    - The only "tactic" change: the `prove_cpi_free` elaborator in TypedSimpleWire gained rules and an
+      `env.contains` guard. It only builds proof terms, which the kernel re-checks.
+    - Several TypedSimpleWire / TradeWire lemmas went from private to public.
+    - TypedVaultSpecs: `handleDepositCollateral_complete` keeps its old statement, now derived from a stronger
+      `_noWrap` variant that adds the no-overflow fact.
+  - Hygiene audit (`#audit_namespace`): PASSED, with a NONZERO theorem count, for every new namespace, both in-file
+    and in TypedHygieneCheck:
+    - TypedCoreNoninterference 48, NiSimpleVault 8, NiRefreshClaimSupport 25, NiRefreshClaim 13, NiTrade 55;
+    - UnconditionalExit 5, VaultExitLiveness 30, InsExitLiveness 20; TypedMigrationBounty 26.
+  - Our own audit (a361ab7/AuditAxioms-output.txt). It imports `Percolator` plus all 66 Verify modules.
+    - `#print axioms` of the 16 headline theorems (new + T1 + T-loader): each is a subset of
+      {propext, Classical.choice, Quot.sound}.
+    - Independent kernel-term walk: 42,733 constants (26,154 theorems; was 42,333 / 25,830). The union of axioms is
+      {propext, Quot.sound, Classical.choice}, and 0 constants use anything else. This time the walk also reached
+      LeanSVM.Compiler.* constants.
+    - @[extern]: 0.
+    - @[implemented_by]: 41. All of them are the auto-generated `*.ctorIdx` helpers that Lean attaches to inductive
+      types. None is a user override.
+    - The 8 new namespaces hold 236 public constants (188 theorems). Private theorems have mangled names and are not
+      in that count; they are still covered by the walk.
+  - Self-test of the walker: see lean/AuditSelfTest-output.txt (unchanged method).
+
+=====================================================================================================================
+3. WHAT THE NEW THEOREMS STATE
+=====================================================================================================================
+Notation as in REPORT.txt: w = TypedWorld (the core program + ONE DEX); AgaveTrace = lean-svm's trace of
+tick / externalTx / targetTx / inboundCpi / matcherTx steps; T1 = bounty_core_frozen_and_withdraw_to_migrate.
+
+N0 FlatNonDelegatedPortfolioAt progId dex owner db pfl minCap   (definition, TypedCoreNoninterference)
+   The account at `pfl` is a live portfolio of this DEX with owner `owner`. Every one of its 8 legs is inactive OR
+   has side FLAT; totalIm = 0; totalLockedMm = 0; matcherCtx = 0 (not delegated to a matcher); and capital >= minCap.
+   - Active-but-FLAT legs are explicitly allowed, together with their pending positive PnL.
+   - Excluded:
+     - any trader with an open (non-flat) leg;
+     - any portfolio with IM or locked MM outstanding;
+     - every vault/AMM LP portfolio, which by construction has matcherCtx != 0 and a PDA owner.
+
+N1 core_dispatch_preserves_flat_nondelegated / agaveStep_preserves_flat_nondelegated     (single step, all opcodes)
+   - Premise: one Core dispatch whose signer list does not contain `owner`, under AgaveTxBounds and any CpiPolicyAgave
+     handler (or one Agave step of any kind with `owner` not among its signers).
+   - Result: N0 still holds with the SAME minCap.
+   - The proof does a case split over all live ops:
+     - 8 "simple" ops, 7 vault ops, RefreshLeg and ClaimResolved (which are CPI-free);
+     - Trade, Liquidate, ClearDeadLeg and TradeWithMatcher;
+     - retired, unknown and failed instructions revert.
+   - It is kernel-checked against the compiled handler semantics, not the source comment table.
+   - The upstream comment table says op 6 (a donation), op 10 (RefreshLeg on a flat active leg) and op 17
+     (ClaimResolved) CAN raise capital. The theorem allows that, because it is a lower bound.
+
+N2 flat_nondelegated_survives_other_users                         (trace)
+   - Premise: `NoOwnerSignTrace w owner tr`: the owner is absent from the signer set of EVERY step of `tr`. That
+     includes externalTx steps of other programs, such as the owner's own SPL transfers.
+   - Result: N0 at c0 implies N0 at cN.
+   - Needs no VaultScopedTrace and no Inv, so this half holds even across histories that touch a second DEX.
+
+N3 core_unconditional_flat_withdraw_after_other_users              (the headline)
+   Premises:
+     - scope : VaultScopedTrace w tr (every successful outflow goes to THIS DEX's vault), as in T1;
+     - h0 : w.Inv c0;
+     - history : NoOwnerSignTrace; flat : N0 at c0 with minCap cap0 > 0;
+     - sums : TypedChainBucketSumsConserved at the ENDPOINT cN. Meaning: the sum over live portfolios of
+       capital + lockedMm = Dex.totalCapital, and the sum over markets of I + B + F = Dex I + B + F;
+     - the owner is an allowed, on-curve signer;
+     - well-formed SPL mint and destination (initialized, right mint and decimals, no delegate, no overflow);
+     - the vault PDA derivation; distinct accounts; and ix = op 7 with amount = CURRENT capital.
+   Result: cap0 <= amount, and an owner-only op 7 succeeds and pays exactly `amount`:
+     - vault SPL -= amount, destination += amount, portfolio capital = 0;
+     - the extended trace is still VaultScoped; Inv, Frozen and RulesFrozen hold.
+   How it is proved: N2, then `core_full_flat_withdraw_of_endpoint`, which discharges T1's portfolio-local checks from
+   N0 and its "capital <= totalCapital" check from `sums`.
+   On `sums`: upstream proves in the same commit that it is NOT implied by the global invariant
+   (`globalInv_does_not_imply_backing`, with a kernel-checked countermodel, and
+   `unbacked_model_no_positive_withdraw`). `TypedGenesisReachable.genesis_initDex_establishes_fullInv` proves it right
+   after InitDex. There is NO theorem that any step or trace preserves it (grep of the whole tree), so it remains an
+   endpoint assumption.
+
+V  TypedVaultExitLiveness (30 theorems). Its own module docstring says:
+   "This module does not claim a refinement from compiled vault executions to an abstract receipt ledger ... The
+   unwind result requires continued progress. Neither result establishes compiled Core execution or SPL token
+   credit."
+   What it contains:
+   - pv_exit_cap_constructive, pv_exit_gate_zero_im, pv_queued_zero_delay_constructive: these ARE about compiled vault
+     helpers, but local ones.
+     - The cap helper returns min(live, limit) once its own three `require`s pass.
+     - The post-withdraw 5 x IM gate passes when the LP portfolio's totalIm = 0 and the checked addition does not
+       overflow.
+     - The zero-delay queued payout returns `live`.
+     None of them shows that WithdrawVault as a whole succeeds from a reachable state.
+   - pv_trace_sequential_redemptions_solvent and pv_capped_redemption_le_equity: Nat arithmetic over an abstract
+     `PvRedemptions` relation, whose constructors "are not assertions about successful compiled transactions".
+   - pv_amm_unwind_reaches_zero_im: Nat arithmetic. IF `UnwindProgress inventory` (every step strictly decreases a
+     nonzero inventory) AND `flatIm` (zero inventory implies zero IM), THEN zero IM is reached within inventory(0)
+     steps. Both are premises.
+   - Statements that are numerals only, connected to no code:
+     - pv_reducing_prefix_can_stop_nonzero is literally `1 < 2 ∧ 1 ≠ 0`;
+     - pv_flat_im_passes_ratio is `0 = 0 ∨ ...`;
+     - pv_init_requires_distinct_conservation, pv_bootstrap_with_preexisting_nav and
+       pv_flat_im_still_requires_equity_no_overflow are decide-on-constants;
+     - pv_dead_shares_value is rfl.
+     They are documentation of obstructions, not guarantees.
+
+I  TypedInsExitLiveness (20 theorems). Its docstring: "This module does not assert compiled withdrawal existence from
+   a successful-run premise."
+   - Arithmetic: first-deposit share accounting, with a counterexample showing that a fixed 1000-share seed conserves
+     only when the initial NAV is 0; and solvent sequential capped redemptions over an abstract `InsRedemptionTrace`.
+   - Bridges:
+     - ins_resolved_front_zero and ins_resolved_redemption_nav re-derive the ccce611 CombinedInsTrace result (F = 0
+       once resolved), plus the NAV bound;
+     - ins_settled_active_front_zero: on an ACTIVE market whose legs are all settled
+       (entryK == kLong/kShort, MarketPnlSolvent, MktGlobalInv), insFronted = 0.
+   - ins_instant_exit_queue_unchanged: rfl about `commitExitQueue` with a zero delay.
+   - Insurance pools (kind 0) only. The buffer pool (kind 1) is not mentioned.
+
+=====================================================================================================================
+4. COVERAGE vs THE REPORT.txt GAPS
+=====================================================================================================================
+gap (REPORT.txt)                                   status after a361ab7       by / why
+-------------------------------------------------  -------------------------  ----------------------------------------
+G2a flat portfolio exit, idle depositor only       CLOSED (strengthened)      N2/N3. ReadOnlyHistory (nobody writes
+    (T1b required the key to be read-only                                     the account) is weakened to
+    in every tx)                                                              NoOwnerSignTrace (anyone may write it,
+                                                                              only the owner must not sign). This
+                                                                              covers donations, RefreshLeg/Claim
+                                                                              credits, and every attack op in all 26
+                                                                              opcodes. Our scenario C exercises it.
+G2b trader with OPEN legs, live oracle (B1)        STILL OPEN                 N0 requires every leg inactive or
+    (incl. vault LP gone -> AMM close 600/603)                                FLAT, IM = 0 and lockedMm = 0. Nothing
+                                                                              shows how a non-flat trader BECOMES
+                                                                              flat. pv_amm_unwind_reaches_zero_im
+                                                                              ASSUMES UnwindProgress, i.e. that fills
+                                                                              keep happening. With the LP drained and
+                                                                              the AMM in its exit cooldown (600), or
+                                                                              op 8 with zero equity (603), no fill
+                                                                              happens, so the premise is false and
+                                                                              the theorem is silent. Upstream
+                                                                              concedes the mechanism itself
+                                                                              (pv_reducing_prefix_can_stop_nonzero;
+                                                                              "requires continued progress").
+                                                                              Answer to the specific question: NO,
+                                                                              "exit liveness" does not cover the
+                                                                              600/603 case.
+G2c non-flat trader under "unconditional flat      NOT COVERED                By definition (N0). "Unconditional"
+    withdrawal"                                                               means "whatever OTHER users do", not
+                                                                              "whatever state you are in". A
+                                                                              non-flat trader still has only T1c
+                                                                              (stale-oracle wind-down, single or
+                                                                              two legs) and, with a live oracle,
+                                                                              nothing proved.
+G3a vault WithdrawVault liveness                   PARTIAL (helpers only)     The cap helper and the IM gate are
+                                                                              proved constructive on the compiled
+                                                                              helpers. The whole handler, from a
+                                                                              reachable state, is not. The
+                                                                              redemption trace is abstract.
+G3b buffer pool (kind 1) withdraw                  STILL OPEN                 Not mentioned.
+G3c insurance pool (kind 0) withdraw               PARTIAL                    Arithmetic solvency of sequential
+                                                                              redemptions; F = 0 at resolution
+                                                                              (already in ccce611); a new
+                                                                              active-settled F = 0 bridge. No
+                                                                              compiled-withdraw existence (the
+                                                                              docstring says so).
+G3d reward module (F pots), receipt/portfolio      STILL OPEN                 Not mentioned. (Resolved markets' F
+    close, oracle adapter                                                     pots are still stuck: our sim's
+                                                                              residual F is 0.94.)
+G4  cross-program composition / nested CPI         STILL OPEN                 N1 quantifies over any CpiPolicyAgave
+                                                                              handler for Core, i.e. lean-svm's
+                                                                              single-level model; nested-frame SPL
+                                                                              writes are still not representable.
+G1b single-DEX scope (VaultScopedTrace)            PARTIAL                    N2 (noninterference) needs no scope.
+                                                                              N3 (the withdrawal) still needs it,
+                                                                              unchanged from T1.
+G1  ELF<->Lean link = lean-svm TCB; T-loader       STILL OPEN / UNCHANGED     TypedMigrationBounty is not in the
+    exact-size premise FAILS on padded mainnet                                diff. The mainnet ProgramData accounts
+    ProgramData                                                               remain outside T-loader. The freeze on
+                                                                              mainnet still rests on Agave's loader.
+(new) endpoint bucket-sum invariant `sums`         OPEN PREMISE of N3         Proved at genesis only, with no
+                                                                              preservation lemma. Our sims observe it
+                                                                              at every phase (all 12 checks in
+                                                                              scenario C), so it is very likely true,
+                                                                              but it is assumed, not proved.
+G5  "no LVR / oracle / keeper attacks"             UNCHANGED
+
+Are any hypotheses vacuous or unrealistic?
+  - NoOwnerSignTrace is stronger than needed but realistic. The owner may not sign ANY step, including unrelated SPL
+    transfers from her own wallet (externalTx). In practice: "stop using that key until you withdraw". It is not
+    vacuous: scenario C satisfies it.
+  - N0 is realistic for anyone who has closed out. It excludes exactly the users who need liveness most.
+  - `sums` is realistic (it holds in every simulated state) but unproved.
+  - UnwindProgress (V) is unrealistic precisely in the dangerous case. It assumes a counterparty.
+  - None of the theorems assumes a fresh oracle or AMM liquidity: N1-N3 hold with a dead or live feed, and the
+    withdrawal needs no oracle at all, since op 7 from a flat portfolio has no staleness check (consistent with the
+    sim: the withdrawal succeeded while both markets were RESOLVED after a dead feed).
+
+=====================================================================================================================
+5. OWN SIM: scenario C (lean/FlatExitNI.lean, -output.txt)
+=====================================================================================================================
+Same library and CPI glue as scenarios A/B (REPORT.txt section 3). It ran on the a361ab7 tree; the program sources are
+identical to ccce611, and the result is the same on both trees. 130 txs, FAILURES (0), 23/23 CHECKs ok, 81 s.
+  - grace deposits 200, opens long 2 BTC + short 1 ETH against the AMM, and closes both (mode 1).
+  - At c0 she satisfies N0 exactly: capital 199.369975, totalIm 0, lockedMm 0, matcherCtx 0, no legs.
+  - From c0 on, `send` THROWS if grace is among the signers of any transaction, committed or refused.
+  - History by others:
+    - alice cross long 9 BTC / short 9 ETH; bob short 5 BTC (mode 4);
+    - prices BTC -2% / ETH +2%; keepers RefreshLeg every portfolio including grace's;
+    - erin's vault LP partial exit; alice closes ETH;
+    - feed death, StartWindDown x2, ClearDeadLeg of every open leg, Resolve x2, ClaimResolved attempts;
+    - carol/dave insurance and buffer exits on the resolved markets (core ops 9/25 via module CPI);
+    - alice and bob withdraw.
+  - Attacks without grace's signature, each refused:
+    - Withdraw (owner meta = grace, unsigned -> missing-signer; owner = frank -> 111);
+    - SetPortfolioMatcher (missing-signer / 111);
+    - TradeWithMatcher with grace as taker (missing-signer / 111) and as LP (131, matcherCtx = 0);
+    - CloseAccount (111);
+    - Liquidate, ClearDeadLeg and RefreshLeg optFlag 2 (125 leg-not-found).
+  - Donation: frank deposits 5 into her portfolio (op 6), and N0 holds with capital +5, as N1 permits.
+  - At every phase:
+    - N0 holds with capital >= cap0;
+    - conservation holds (SPL vault == vaultBalance == C+I+R+F+B; users + vault == supply);
+    - the bucket sums (N3's `sums` premise, evaluated concretely) hold: sum(pfl capital + lockedMm) == Dex.C, and
+      sum(mkt I+B+F) == Dex I+B+F.
+  - Endpoint: grace signs op 7 for ALL current capital, 204.369975 (= cap0 + the 5 donation; prices moved, but she
+    was flat).
+    - Paid exactly that; capital' = 0; vault SPL decreased by exactly that.
+    - Her portfolio then closed.
+    - This matches every clause of N3's conclusion.
+  - Caveats:
+    - Our `cpiExec` glue is not shown to satisfy CpiPolicyAgave, so this run is CONSISTENT with the theorem, not a
+      formal instance of it.
+    - grace's legs were fully freed by her mode-1 closes (no legs at c0), so every op 10/13/17 aimed at her returned
+      125. The interesting N0 sub-case is NOT exercised: an ACTIVE leg with side FLAT, where RefreshLeg/ClaimResolved
+      really write the account and may credit pending PnL.
+    - As in scenario B, this run had LP liquidity throughout. The 600/603 lock-out of NON-flat traders is
+      demonstrated in BurnExitLive-output.txt and is outside N0 by definition.
+
+=====================================================================================================================
+6. FINDINGS WORTH SENDING UPSTREAM  (for the user to decide; nothing was filed)
+=====================================================================================================================
+U1 Title / naming overclaim.
+   - "vault/insurance exit liveness": both modules disclaim compiled-exit existence in their own docstrings, and the
+     one unwind statement assumes the progress it should prove.
+   - "unconditional flat withdrawal": it is conditional on VaultScopedTrace, Inv at c0, and endpoint `sums`.
+   - Suggest renaming or rewording (e.g. "flat noninterference + endpoint-backed withdrawal; vault/insurance exit
+     arithmetic").
+U2 `TypedChainBucketSumsConserved` has no preservation theorem. Proving it inductive over AgaveTrace (the companion of
+   programAgaveTrace_preserves_globalInv) would make N3 hold from genesis, with no endpoint assumption.
+U3 Live-oracle exit for NON-flat traders (B1) is still unproved and is in fact false without a counterparty
+   (600/603 after the LP drains).
+   - A provable statement needs a mechanism, e.g. a permissionless trader-vs-trader close at the mark, or a minimum
+     LP stake while open interest exists.
+   - Upstream could at least state the negative result as a theorem, mirroring its own countermodel style.
+U4 NoOwnerSignTrace could be weakened to "no Core transaction signed by the owner that names pflKey". As written it
+   also forbids the owner's unrelated externalTx steps. Minor.
+U5 (carried over, unchanged) T-loader's exact-size premise: relax it to an ELF prefix + zero padding, so it covers the
+   padded mainnet ProgramData accounts. Also cover the non-core programs and the buffer pool.
+U6 Cosmetic: TypedHygieneCheck lists the 6 TypedCore NI namespaces in its audit list but does not import them
+   directly. The log still shows nonzero counts (48/8/25/13/55/5), so they reach it transitively; no action needed.
+
+VERDICT for the deployed (immutable) code
+  - a361ab7 adds a real, kernel-checked, axiom-clean guarantee for the burned programs: a CLOSED-OUT (flat,
+    non-delegated) Core portfolio cannot be harmed by anyone else and can always withdraw its full capital.
+  - Two assumptions remain: (i) the endpoint bucket-sum invariant, unproved but observed in all our sims, and
+    (ii) history within this one DEX, for the payout step.
+  - It does NOT change the open risks recorded in REPORT.txt B1-B5: live-oracle exits of open positions after the
+    vault LP leaves, vault/buffer/reward liveness, CPI composition, and the padded-ProgramData loader premise.

@@ -1,0 +1,203 @@
+/home/ubuntu/percolator-cli/.claude/worktrees/agent-a20ed4a4b67914fb6/lean-devnet/burn-verify-db65e9d/lean/FlatExitNI.lean:296:68: warning: Variable name `fresh` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fresh
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+== setup (deployer D), identical to scenario B ==
+  ok  InitDex  [signers: [D(deployer)]]
+  ok  CreateMarket BTC  [signers: [D(deployer)]]
+  ok  InitAdapter BTC  [signers: [D(deployer), adp-BTC-keypair]]
+  ok  InitPool BTC insurance (kind 0)  [signers: [D(deployer)]]
+  ok  InitPool BTC buffer (kind 1)  [signers: [D(deployer)]]
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  CreateMarket ETH  [signers: [D(deployer)]]
+  ok  InitAdapter ETH  [signers: [D(deployer), adp-ETH-keypair]]
+  ok  InitPool ETH insurance (kind 0)  [signers: [D(deployer)]]
+  ok  InitPool ETH buffer (kind 1)  [signers: [D(deployer)]]
+  ok  crank ETH -> feed 100  [signers: []]
+  ok  InitVault  [signers: [D(deployer), vault-acct-keypair]]
+  ok  erin: DepositVault 10,000  [signers: [erin, erin-vault-receipt-keypair]]
+  ok  InitOracleAmm  [signers: [D(deployer), amm-ctx-keypair]]
+  ok  SetVaultMatcher  [signers: [D(deployer), vault-acct-keypair]]
+  CHECK ok   conservation [after setup] vaultSPL 10000000000 vaultBalance 10000000000 C+I+R+F+B 10000000000 | users 90000000000 + vault 10000000000 = 100000000000 (minted 100000000000); C 10000000000 I 0 R 0 F 0 B 0
+  CHECK ok   bucket sums [after setup] sum(pfl capital+lockedMm) 10000000000 vs Dex.totalCapital 10000000000; sum(mkt I+B+F) 0 vs Dex I+B+F 0
+
+== BURN POINT: from here every signer must be a user key or a fresh keeper key ==
+  ok  carol: ins pool BTC Deposit 300  [signers: [carol, ?]]
+  ok  dave: buf pool BTC Deposit 300  [signers: [dave, ?]]
+  ok  carol: ins pool ETH Deposit 300  [signers: [carol, ?]]
+  ok  dave: buf pool ETH Deposit 300  [signers: [dave, ?]]
+  ok  alice: InitPortfolio  [signers: [alice, alice-pfl-keypair]]
+  ok  alice: DepositCollateral 100  [signers: [alice]]
+  ok  bob: InitPortfolio  [signers: [bob, bob-pfl-keypair]]
+  ok  bob: DepositCollateral 500  [signers: [bob]]
+  ok  grace: InitPortfolio  [signers: [grace, grace-pfl-keypair]]
+  ok  grace: DepositCollateral 200  [signers: [grace]]
+== grace trades a cross position against the AMM and closes it again (she becomes FLAT) ==
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  crank ETH -> feed 100  [signers: []]
+  ok  grace: long 2 BTC vs AMM  [signers: [grace]]
+  ok  grace: short 1 ETH vs AMM  [signers: [grace]]
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  crank ETH -> feed 100  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg grace BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg grace ETH (permissionless)  [signers: []]
+  ok  grace: close short 1 ETH (mode 1)  [signers: [grace]]
+  ok  grace: close long 2 BTC (mode 1)  [signers: [grace]]
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  crank ETH -> feed 100  [signers: []]
+  grace at c0: capital 199369975 totalIm 0 lockedMm 0 matcherCtx0 true legs []
+  CHECK ok   c0: FlatNonDelegatedPortfolioAt grace (the theorem's `flat` premise) 
+  CHECK ok   conservation [c0] vaultSPL 12000000000 vaultBalance 12000000000 C+I+R+F+B 12000000000 | users 88000000000 + vault 12000000000 = 100000000000 (minted 100000000000); C 10799880000 I 600000000 R 0 F 120000 B 600000000
+  CHECK ok   bucket sums [c0] sum(pfl capital+lockedMm) 10799880000 vs Dex.totalCapital 10799880000; sum(mkt I+B+F) 1200120000 vs Dex I+B+F 1200120000
+
+== PROTECTION POINT c0: grace signs NOTHING from here until her withdrawal (enforced by `send`) ==
+== other users trade: alice cross long 9 BTC / short 9 ETH, bob short 5 BTC ==
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  crank ETH -> feed 100  [signers: []]
+  ok  alice: long 9 BTC vs AMM  [signers: [alice]]
+  ok  alice: short 9 ETH vs AMM  [signers: [alice]]
+  ok  bob: short 5 BTC vs AMM (mode 4)  [signers: [bob]]
+  CHECK ok   [after others' trades] grace still FlatNonDelegated and capital >= 199369975 capital 199369975 totalIm 0 lockedMm 0 matcherCtx0 true legs []
+  CHECK ok   bucket sums [after others' trades] sum(pfl capital+lockedMm) 10799060000 vs Dex.totalCapital 10799060000; sum(mkt I+B+F) 1200940000 vs Dex I+B+F 1200940000
+== a stranger (frank) attacks grace's portfolio WITHOUT her signature (each MUST be refused) ==
+  ok  frank: WithdrawCollateral from grace's pfl (owner meta = grace, unsigned): refused as expected (error 34359738368)
+  ok  frank: WithdrawCollateral from grace's pfl (owner meta = frank): refused as expected (error 111)
+  ok  frank: SetPortfolioMatcher grace -> AMM ctx (owner meta = grace, unsigned): refused as expected (error 34359738368)
+  ok  frank: SetPortfolioMatcher grace -> AMM ctx (owner meta = frank): refused as expected (error 111)
+  ok  frank: TradeWithMatcher with grace's pfl as taker (owner meta = grace, unsigned): refused as expected (error 34359738368)
+  ok  frank: TradeWithMatcher with grace's pfl as taker (owner meta = frank): refused as expected (error 111)
+  ok  frank: TradeWithMatcher with grace's pfl as the LP side (matcherCtx = 0): refused as expected (error 131)
+  ok  frank: CloseAccount grace's pfl: refused as expected (error 111)
+  ok  keeper: Liquidate grace BTC (mode 0, no signer): refused as expected (error 125)
+  ok  keeper: ClearDeadLeg grace BTC (live market): refused as expected (error 125)
+  ok  keeper: RefreshLeg grace BTC optFlag 2 (probe on a flat leg): refused as expected (error 125)
+  CHECK ok   [after the stranger's attempts] grace still FlatNonDelegated and capital >= 199369975 capital 199369975 totalIm 0 lockedMm 0 matcherCtx0 true legs []
+== a donation: frank deposits 5 USDC into grace's portfolio (op 6; the theorem notes op 6 CAN credit capital) ==
+  ok  frank: DepositCollateral 5 into grace's pfl  [signers: [frank(keeper)]]
+  CHECK ok   [after donation] grace still FlatNonDelegated and capital >= 204369975 capital 204369975 totalIm 0 lockedMm 0 matcherCtx0 true legs []
+== prices move BTC -2% / ETH +2%; keepers refresh EVERY portfolio including grace's (permissionless) ==
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  mark BTC = 98000000 (target 98000000)
+  mark ETH = 102000000 (target 102000000)
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  CHECK ok   [after the move + refreshes] grace still FlatNonDelegated and capital >= 199369975 capital 204369975 totalIm 0 lockedMm 0 matcherCtx0 true legs []
+  CHECK ok   conservation [after the move] vaultSPL 12005000000 vaultBalance 12005000000 C+I+R+F+B 12005000000 | users 87995000000 + vault 12005000000 = 100000000000 (minted 100000000000); C 10804060000 I 600000000 R 0 F 940000 B 600000000
+  CHECK ok   bucket sums [after the move] sum(pfl capital+lockedMm) 10804060000 vs Dex.totalCapital 10804060000; sum(mkt I+B+F) 1200940000 vs Dex I+B+F 1200940000
+== erin (vault LP) takes part of her shares out; alice closes ETH against the AMM ==
+  ok  erin: RequestWithdrawVault 999999900  [signers: [erin]]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  ok  erin: WithdrawVault 999999900  [signers: [erin]]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  ok  alice: close short 9 ETH (mode 1)  [signers: [alice]]
+  CHECK ok   [after vault exit + alice close] grace still FlatNonDelegated and capital >= 199369975 capital 204369975 totalIm 0 lockedMm 0 matcherCtx0 true legs []
+  CHECK ok   bucket sums [after vault exit + alice close] sum(pfl capital+lockedMm) 9801194103 vs Dex.totalCapital 9801194103; sum(mkt I+B+F) 1200940000 vs Dex I+B+F 1200940000
+== the feed dies (60 slots > maxStaleness 50): wind-down, ClearDeadLeg, Resolve, ClaimResolved by keepers ==
+  ok  frank: StartWindDown BTC  [signers: [frank(keeper)]]
+  ok  frank: StartWindDown ETH  [signers: [frank(keeper)]]
+  ok  keeper: ClearDeadLeg grace BTC (her leg is flat): refused as expected (error 125)
+  ok  keeper: ClearDeadLeg alice BTC  [signers: []]
+  ok  keeper: ClearDeadLeg bob BTC  [signers: []]
+  ok  keeper: ClearDeadLeg vault LP BTC  [signers: []]
+  BTC: oiLong 0 oiShort 0 activeLegs 0
+  ok  keeper: ResolveMarket BTC  [signers: []]
+  ETH: oiLong 0 oiShort 0 activeLegs 0
+  ok  keeper: ResolveMarket ETH  [signers: []]
+  ClaimResolved alice BTC: not applicable (error 125)
+  ClaimResolved alice ETH: not applicable (error 125)
+  ClaimResolved bob BTC: not applicable (error 125)
+  ClaimResolved bob ETH: not applicable (error 125)
+  ClaimResolved vault LP BTC: not applicable (error 125)
+  ClaimResolved vault LP ETH: not applicable (error 125)
+  ClaimResolved grace BTC: not applicable (error 125)
+  ClaimResolved grace ETH: not applicable (error 125)
+  CHECK ok   [after wind-down / resolve / claims] grace still FlatNonDelegated and capital >= 199369975 capital 204369975 totalIm 0 lockedMm 0 matcherCtx0 true legs []
+  CHECK ok   conservation [after resolve] vaultSPL 11002134103 vaultBalance 11002134103 C+I+R+F+B 11002134103 | users 88997865897 + vault 11002134103 = 100000000000 (minted 100000000000); C 9801194103 I 600000000 R 0 F 940000 B 600000000
+  CHECK ok   bucket sums [after resolve] sum(pfl capital+lockedMm) 9801194103 vs Dex.totalCapital 9801194103; sum(mkt I+B+F) 1200940000 vs Dex I+B+F 1200940000
+== pool LPs exit on the RESOLVED markets (core ops 9 / 25 via insurance-module CPI) ==
+  ok  carol: ins BTC RequestWithdraw 299999000  [signers: [carol]]
+  ok  dave: buf BTC RequestWithdraw 299999000  [signers: [dave]]
+  ok  carol: ins ETH RequestWithdraw 299999000  [signers: [carol]]
+  ok  dave: buf ETH RequestWithdraw 299999000  [signers: [dave]]
+  ok  carol: ins BTC Withdraw 299999000  [signers: [carol]]
+  ok  dave: buf BTC Withdraw 299999000  [signers: [dave]]
+  ok  carol: ins ETH Withdraw 299999000  [signers: [carol]]
+  ok  dave: buf ETH Withdraw 299999000  [signers: [dave]]
+  ok  alice: WithdrawCollateral 60846310  [signers: [alice]]
+  ok  bob: WithdrawCollateral 509550050  [signers: [bob]]
+  CHECK ok   [endpoint cN] grace still FlatNonDelegated and capital >= 199369975 capital 204369975 totalIm 0 lockedMm 0 matcherCtx0 true legs []
+  CHECK ok   conservation [endpoint cN] vaultSPL 9231741743 vaultBalance 9231741743 C+I+R+F+B 9231741743 | users 90768258257 + vault 9231741743 = 100000000000 (minted 100000000000); C 9230797743 I 2000 R 0 F 940000 B 2000
+  CHECK ok   bucket sums [endpoint cN (the theorem's `sums` premise)] sum(pfl capital+lockedMm) 9230797743 vs Dex.totalCapital 9230797743; sum(mkt I+B+F) 944000 vs Dex I+B+F 944000
+
+== grace withdraws ALL current capital (op 7, signed only by grace) ==
+  ok  grace: WithdrawCollateral 204369975 (= all current capital)  [signers: [grace]]
+  CHECK ok   theorem conclusion: cap0 <= amount, op 7 ok, capital' = 0, dest += amount, vault -= amount cap0 199369975 amount 204369975 paid 204369975 capital' 0
+  ok  grace: close portfolio  [signers: [grace]]
+  CHECK ok   conservation [after grace's exit] vaultSPL 9027371768 vaultBalance 9027371768 C+I+R+F+B 9027371768 | users 90972628232 + vault 9027371768 = 100000000000 (minted 100000000000); C 9026427768 I 2000 R 0 F 940000 B 2000
+  CHECK ok   bucket sums [after grace's exit] sum(pfl capital+lockedMm) 9026427768 vs Dex.totalCapital 9026427768; sum(mkt I+B+F) 944000 vs Dex I+B+F 944000
+
+130 transactions executed
+FAILURES (0): #[]
+wall 81436 ms
