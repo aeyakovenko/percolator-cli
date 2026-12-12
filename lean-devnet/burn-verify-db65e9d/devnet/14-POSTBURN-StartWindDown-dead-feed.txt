@@ -1,0 +1,4 @@
+01:02:10.949 StartWindDown BTC simulates OK
+01:02:12.082 SENT op 14 StartWindDown BTC (cranker, permissionless) | signers cranker | 4wTWAokQW77gvtZkT1Ksg8pWpTjBKAypiAdgxD7h4hED2cajxBJYSaAc7xcapSCGYmjRsgaSK9DUvuYTf6K94KEN
+01:02:12.113 StartWindDown ETH simulates OK
+01:02:13.236 SENT op 14 StartWindDown ETH (cranker, permissionless) | signers cranker | G3t2jmCcBzsFjxcpBKgfWcm9MpjE1JQDCtN9ka5VaSp3RHmi8CsHUXcfPaScFjaPn5gKvL3Dy6j9EEbNhHwKDMe

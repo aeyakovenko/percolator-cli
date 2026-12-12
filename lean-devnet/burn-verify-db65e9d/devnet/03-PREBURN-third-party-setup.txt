@@ -1,0 +1,50 @@
+00:13:03.979 SENT fund trader with 0.2 devnet SOL (SETUP) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 3Tuq6RV7FpBhjaqB5WFHfc73kC1kLV78kGnzxXN6tqZ3nC4ZpwLXgtDJ3LUCGN3MHDxbJMimkXjkD5BcPi5Ng1yx
+00:13:05.653   minted $60.000000 test USDC to trader (SETUP)
+00:13:06.779 SENT fund victim1 with 0.2 devnet SOL (SETUP) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 5wTZwi7ATt8cyWre5UUG2c4q4xymw94We8s9G4b15DeysCvFEXzhfEKSQBP15rPmRUQ7iXpPnh71feNqTjV16XmL
+00:13:08.692   minted $20.000000 test USDC to victim1 (SETUP)
+00:13:09.756 SENT fund victim2 with 0.2 devnet SOL (SETUP) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 4UXkWJ5VMzkXee2o5PJxfk1UX115Du2uU4ftce9xdEfraKUsaNStdPXUMQ6zmvB5pbuR2euhdvyJ3kvhfCPikisa
+00:13:11.608   minted $20.000000 test USDC to victim2 (SETUP)
+00:13:12.744 SENT fund ins with 0.2 devnet SOL (SETUP) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 5zs8wvvsb8x8MraqqHuy8yEBtKPouJnmaSpXzpkEv3B9iBJgepHUKtmF43fXRSPDMooKuUBYHRQJXwiyQPfcy4q6
+00:13:14.464   minted $20.000000 test USDC to ins (SETUP)
+00:13:15.604 SENT fund buf with 0.2 devnet SOL (SETUP) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 3RZ5RxYy889FPttkgbxyc3p7DAw42M3ufcSPJ3Wm7Qy5QrQMkzc73HXm8XweBBLyC1wovxHL2TZCK79nURzLWZ46
+00:13:17.290   minted $20.000000 test USDC to buf (SETUP)
+00:13:18.426 SENT fund vault with 0.2 devnet SOL (SETUP) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 4LXyss8SdbYooTuZZdRykVA3CwkTGSA4Pgsus8PtzBuvEm19eRc5FT5P6hCzRtTb6u54MkmiJ8xJbNPrvm2c8r8n
+00:13:20.167   minted $40.000000 test USDC to vault (SETUP)
+00:13:21.315 SENT trader: InitPortfolio + DepositCollateral $40.000000 into EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex | signers trader, EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex | 3ozT6dxyu8XA6YqkYUX27Km8Tdh24tC3NXsrcGPtCFqTyouB2jZHYJovuMHeGr1t6XK1jevkwYDhGeRZ4m9N1aCU
+00:13:23.036 SENT trader: short 1492 BTC against the vault's OracleAmm (held 0 of 4000) | signers trader | 3uGGLrbJysGxXMkERJ1cT3soTqWv4gVuUrYsRC7V692Wbnq6vn7fVdUZux4GvUSMpHRLDro7EcTdoCeswNHGvWRE
+00:13:24.267 SENT trader: short 1492 BTC against the vault's OracleAmm (held 1492 of 4000) | signers trader | 3yTur69d1SG2NVdXA2jmKNvLhuTviPn6Vo9xfrnfaaBVz6wPMeDUCx5u2yBKPckcEL7NBRyGMHHgmRMnqL93wHa6
+00:13:25.462 SENT trader: short 1016 BTC against the vault's OracleAmm (held 2984 of 4000) | signers trader | 4qYr9RZquBntsF4HANotM9M6ykeMj8tYhCVvwWZKpZwNL8tF1XGvmfhjBaFYcgcbg13w5YG229pMqdGDqcN93X1R
+00:13:26.689 SENT trader: long 49761 ETH against the vault's OracleAmm (held 0 of 50000) | signers trader | ecUUU9Xmu9Kg4BMsRby2YZwRVYb1ztn8NQDGy65AeN8wdDz4DKUusoxeA7m7MnMQ1mRCmsGMQDsBPEwpmVEyQdG
+00:13:28.380 SENT trader: long 239 ETH against the vault's OracleAmm (held 49761 of 50000) | signers trader | 3N9AxGb56Ur7n7j6UnJkvdfbuqF5ukTXkQ7dtEpGghZDmRPNBz8zYz9Econon1pLmsJnrHdmK55zymRgGnBoQ3dg
+00:13:29.618 SENT victim1: InitPortfolio + DepositCollateral $10.000000 into 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx | signers victim1, 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx | 3HCPnUMArNg5JPGCBi8AHU8iujVgxvUABpxgpPcyDxnLwjVWGkWHWsSLm8b9aCpQDGsqXzgwhxUd9MfgpoXEUcs3
+00:13:30.835 SENT victim1: long 49761 ETH against the vault's OracleAmm (held 0 of 100000) | signers victim1 | HoHHHqb9C17BX2pCwfEisB7TpeqVTncHZSnYcDJz533ruHGhnkke95JEaXaKNCk6rbHfxRwdFxjvCdiQTV7N4eM
+00:13:32.022 SENT victim1: long 49761 ETH against the vault's OracleAmm (held 49761 of 100000) | signers victim1 | 5KhpimqqigTDVZMtfVNu6wJ9AGYYjCcYq9A3MWddyCd4ftneSZ7BgX6SP9VDSf7JG5owbfEM8TbssGyzwXDTEAvR
+00:13:33.204 SENT victim1: long 478 ETH against the vault's OracleAmm (held 99522 of 100000) | signers victim1 | 5b5xveEjTBiz927CmkF1ozAioGK6fjUvrEDZQoGBBxEU8DvqrfdFJSn58qxbCUdvzuJYWvNU5tv4NCVkrF4SurMD
+00:13:34.335 SENT ins: $5.000000 into the BTC INSURANCE pool on a fresh 136 B receipt 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h | signers ins, 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h | 4zzxYPpFkzAFf4wyfeXXFUKLw8EynqfagvvkVd4paF1fubLAeptmznJTyL55tb1EtqW8K4CdZNj21EXs6Zj6dxaY
+00:13:35.540 SENT buf: $5.000000 into the BTC BUFFER pool on a fresh 136 B receipt CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT | signers buf, CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT | GSnSRbEot6Kas6RF2gL6zPNp2fvubgDV6ayxyXY1fdie1veK7Fsf6Yq3SWxiewZ4hFWVy494M45pS4263x9c5mk
+00:13:36.743 SENT ins: $5.000000 into the ETH INSURANCE pool on a fresh 136 B receipt 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy | signers ins, 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy | 5yfe6vJgQ7PLbWRawmLAMttj8mzob6niz5anZKrwA8PHbjBQTewQtb51nptU5T5kT1KXFjwXEvaDrwJQccU37uxH
+00:13:37.971 SENT buf: $5.000000 into the ETH BUFFER pool on a fresh 136 B receipt A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5 | signers buf, A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5 | 2bYWDRA7vViAr7yu3o93rZXVZEigTPVbYJ19ekjtBMRTwGorvLAAYKxy6NAKeNKTvQDjbTme2hH9d8Lwdr675tij
+00:13:39.305 SENT vault: $30.000000 into the LP vault on a fresh 152 B receipt 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U (live mark: adapter cranks in the same tx) | signers vault, 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U | 3rK3ok2e13u9yR4tV7MKaQ9LCsok4LuSTu3cdwLGpE2FXQiNoB7aB9BquFq2k86fFojkfMC966f7mv7UQRz924ND
+00:13:39.318 STATE after the third-party setup @slot 532079369: conservation OK V=$985.000000 SPL=$985.000000 C=$724.534989 I=$210.000000 R=$0.000000 F=$0.465011 B=$50.000000 (C+I+R+F+B=$985.000000)
+00:13:39.318   BTC Active mark $50000.000000 lastOracleSlot 532079369 | oi L 9500 S 9500 activeLegs 3 | I $105.000000 insFronted $0.000000 B $25.000000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.230000
+00:13:39.318   ETH Active mark $1500.000000 lastOracleSlot 532079369 | oi L 316666 S 316666 activeLegs 4 | I $105.000000 insFronted $0.000000 B $25.000000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.235011
+00:13:39.384   portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff owner 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D: capital $567.940441 lockedMm $13.124975 | BTC short 5500 posPnl 0, ETH long 166666 posPnl 0
+00:13:39.384   portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf owner FUNDER(owner of its own prize accounts / mock-Pyth writer): capital $25.102109 lockedMm $23.749975 | BTC long 9500 posPnl 0, ETH short 316666 posPnl 0
+00:13:39.384   portfolio 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx owner victim1: capital $6.114978 lockedMm $3.750000 | ETH long 100000 posPnl 0
+00:13:39.384   portfolio 71EjzDQGyUpcvs1kTPBvekdciTPaXuUaR79gBDbergUH owner liquidator: capital $45.000000 lockedMm $0.000000 | no slots
+00:13:39.385   portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex owner trader: capital $32.877511 lockedMm $6.875000 | BTC short 4000 posPnl 0, ETH long 50000 posPnl 0
+00:13:39.409   receipt FUNDER BTC insurance 7pFDVoqDXUqq9uweqkydH6DNEUjESgxY4xfAiw9ajUmW: 99999000 shares, queued 0 unlock 0
+00:13:39.416   receipt FUNDER BTC buffer 5FMNeseECcVpVHG5yr1f4wezYy3DLTyXvD9vG5VHBJ2H: 19999000 shares, queued 0 unlock 0
+00:13:39.438   receipt FUNDER ETH insurance A4TjmjRcXZvAC2z6AKsb2SWfbmv9sCSYnqr32hZDioWA: 99999000 shares, queued 0 unlock 0
+00:13:39.459   receipt FUNDER ETH buffer 5xSSBMn4X8dKfHdutWfkEZx9soYYHVJE2gzaA9J2xeum: 19999000 shares, queued 0 unlock 0
+00:13:39.468   receipt FUNDER vault 7JAJrs86Jt7uAoXCKHBmjwHEniRLcPuivngBWLy2WBjb: 549813511 shares, queued 0 unlock 0
+00:13:39.489   receipt ins BTC insurance 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h: 5000000 shares, queued 0 unlock 0
+00:13:39.511   receipt buf BTC buffer CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT: 5000000 shares, queued 0 unlock 0
+00:13:39.532   receipt ins ETH insurance 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy: 5000000 shares, queued 0 unlock 0
+00:13:39.540   receipt buf ETH buffer A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5: 5000000 shares, queued 0 unlock 0
+00:13:39.547   receipt vault-user vault 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U: 29931900 shares, queued 0 unlock 0
+00:13:39.555   vault HW9wrHNSJNW95H6EMQgEoE3aCFhsp1VafgEd7giSWgT9: totalShares 579746411 pending 0
+00:13:39.576   BTC insurance pool 3JCTZpPjpampMtwfwVwpNb9iynkVCp1wvmxsSJXSTYzT: totalShares 105000000
+00:13:39.584   BTC buffer pool 35Luv8hBMbcSxNyhAqrjQb1RRSDmFJqNxFszDdxXJgts: totalShares 25000000
+00:13:39.602   ETH insurance pool BPbWorDQts8pV8w7Ck5BbXmgVagoW2MjNegxy45g2etM: totalShares 105000000
+00:13:39.624   ETH buffer pool 9BdeRHW2LKbtEZ4E3jfqTrbYy9rqPm5p2JMFUvyueP6g: totalShares 25000000

@@ -1,0 +1,30 @@
+01:02:39.496 ResolveMarket BTC simulates OK
+01:02:40.616 SENT op 16 ResolveMarket BTC (cranker, permissionless) | signers cranker | 4MrHVXHasKWWdNSBfFayCCtqKjRBe31Mpum4fo9gCf7E5npZrryJd8X4SV4wmd8eNRsg4zznEtLM8hbEVNvi2MAQ
+01:02:40.646 ResolveMarket ETH simulates OK
+01:02:41.705 SENT op 16 ResolveMarket ETH (cranker, permissionless) | signers cranker | 5gapxv2v2JfjhQABzjieNSGy5jekqe3zuSskj4cZD4ieQWCr9Xrx1dPArGSRTmn65ow5vnByWHHEXfGo5pcMNeMi
+01:02:42.626   ClaimResolved ETH slot of 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf (FUNDER(owner of its own prize accounts / mock-Pyth writer); posPnl 35149940) simulates OK
+01:02:43.694 SENT op 17 ClaimResolved ETH of FUNDER(owner of its own prize accounts / mock-Pyth writer)'s portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf (cranker, permissionless) | signers cranker | 2Biw1zJbkB9C5beingx93GAMJSXyyqh5xvuWTQezeJV9fiHtxVBCPDKZgSiBhwZ6jCz94bodKmsenrCjFTykmVgs
+01:02:43.721 STATE after claims @slot 532091637: conservation OK V=$735.004000 SPL=$735.004000 C=$734.478658 I=$0.002000 R=$0.000000 F=$0.522342 B=$0.001000 (C+I+R+F+B=$735.004000)
+01:02:43.721   BTC Resolved mark $50000.000000 lastOracleSlot 532082413 | oi L 0 S 0 activeLegs 0 | I $0.001000 insFronted $0.000000 B $0.001000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.230000
+01:02:43.721   ETH Resolved mark $1320.000000 lastOracleSlot 532082413 | oi L 0 S 0 activeLegs 0 | I $0.001000 insFronted $0.000000 B $0.000000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.292342
+01:02:43.774   portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff owner 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D: capital $550.925165 lockedMm $0.000000 | no slots
+01:02:43.774   portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf owner FUNDER(owner of its own prize accounts / mock-Pyth writer): capital $104.624208 lockedMm $0.000000 | no slots
+01:02:43.775   portfolio 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx owner victim1: capital $2.760230 lockedMm $0.000000 | no slots
+01:02:43.775   portfolio 71EjzDQGyUpcvs1kTPBvekdciTPaXuUaR79gBDbergUH owner liquidator: capital $45.416557 lockedMm $0.000000 | no slots
+01:02:43.775   portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq owner victim2: capital $0.000000 lockedMm $0.000000 | no slots
+01:02:43.776   portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex owner trader: capital $30.752498 lockedMm $0.000000 | no slots
+01:02:43.787   receipt FUNDER BTC insurance 7pFDVoqDXUqq9uweqkydH6DNEUjESgxY4xfAiw9ajUmW: CLOSED
+01:02:43.794   receipt FUNDER BTC buffer 5FMNeseECcVpVHG5yr1f4wezYy3DLTyXvD9vG5VHBJ2H: CLOSED
+01:02:43.817   receipt FUNDER ETH insurance A4TjmjRcXZvAC2z6AKsb2SWfbmv9sCSYnqr32hZDioWA: CLOSED
+01:02:43.838   receipt FUNDER ETH buffer 5xSSBMn4X8dKfHdutWfkEZx9soYYHVJE2gzaA9J2xeum: CLOSED
+01:02:43.847   receipt FUNDER vault 7JAJrs86Jt7uAoXCKHBmjwHEniRLcPuivngBWLy2WBjb: 549813511 shares, queued 549813511 unlock 532081132
+01:02:43.865   receipt ins BTC insurance 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h: CLOSED
+01:02:43.888   receipt buf BTC buffer CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT: CLOSED
+01:02:43.909   receipt ins ETH insurance 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy: CLOSED
+01:02:43.928   receipt buf ETH buffer A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5: CLOSED
+01:02:43.950   receipt vault-user vault 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U: 29931900 shares, queued 0 unlock 0
+01:02:43.959   vault HW9wrHNSJNW95H6EMQgEoE3aCFhsp1VafgEd7giSWgT9: totalShares 579746411 pending 549813511
+01:02:43.966   BTC insurance pool 3JCTZpPjpampMtwfwVwpNb9iynkVCp1wvmxsSJXSTYzT: totalShares 1000
+01:02:43.988   BTC buffer pool 35Luv8hBMbcSxNyhAqrjQb1RRSDmFJqNxFszDdxXJgts: totalShares 1000
+01:02:44.012   ETH insurance pool BPbWorDQts8pV8w7Ck5BbXmgVagoW2MjNegxy45g2etM: totalShares 1000
+01:02:44.020   ETH buffer pool 9BdeRHW2LKbtEZ4E3jfqTrbYy9rqPm5p2JMFUvyueP6g: totalShares 1000

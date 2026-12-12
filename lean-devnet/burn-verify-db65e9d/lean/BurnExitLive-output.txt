@@ -1,0 +1,284 @@
+../../db65e9d/sim/BurnExitLive.lean:288:68: warning: Variable name `fresh` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fresh
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+== setup (deployer D) ==
+  ok  InitDex  [signers: [D(deployer)]]
+  ok  CreateMarket BTC (oracleAuth = adapter PDA, insuranceAuth = ins pool PDA, bufferAuth = buffer pool PDA)  [signers: [D(deployer)]]
+  ok  InitAdapter BTC  [signers: [D(deployer), adp-BTC-keypair]]
+  ok  InitPool BTC insurance (kind 0)  [signers: [D(deployer)]]
+  ok  InitPool BTC buffer (kind 1)  [signers: [D(deployer)]]
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  CreateMarket ETH (oracleAuth = adapter PDA, insuranceAuth = ins pool PDA, bufferAuth = buffer pool PDA)  [signers: [D(deployer)]]
+  ok  InitAdapter ETH  [signers: [D(deployer), adp-ETH-keypair]]
+  ok  InitPool ETH insurance (kind 0)  [signers: [D(deployer)]]
+  ok  InitPool ETH buffer (kind 1)  [signers: [D(deployer)]]
+  ok  crank ETH -> feed 100  [signers: []]
+  market ids BTC 1 ETH 2; oracleAuth BTC == adapter PDA: true
+  ok  InitVault (lockup 15, withdraw delay 30, markets BTC+ETH)  [signers: [D(deployer), vault-acct-keypair]]
+  ok  erin: DepositVault 10,000 (fresh receipt)  [signers: [erin, erin-vault-receipt-keypair]]
+  ok  InitOracleAmm (ownerless ctx pinned to the vault portfolio)  [signers: [D(deployer), amm-ctx-keypair]]
+  ok  SetVaultMatcher (one-shot bind)  [signers: [D(deployer), vault-acct-keypair]]
+  CHECK ok   conservation [after setup] vaultSPL 10000000000 vaultBalance 10000000000 C+I+R+F+B 10000000000 | users 90000000000 + vault 10000000000 = 100000000000 (minted 100000000000); C 10000000000 I 0 R 0 F 0 B 0
+
+== BURN POINT: from here every signer must be a user key or a fresh keeper key (no D, no setup keypairs) ==
+== deposits ==
+  ok  carol: ins pool BTC Deposit 300  [signers: [carol, carol-ins-BTC-receipt-keypair]]
+  ok  dave: buf pool BTC Deposit 300  [signers: [dave, dave-buf-BTC-receipt-keypair]]
+  ok  carol: ins pool ETH Deposit 300  [signers: [carol, carol-ins-ETH-receipt-keypair]]
+  ok  dave: buf pool ETH Deposit 300  [signers: [dave, dave-buf-ETH-receipt-keypair]]
+  ok  alice: InitPortfolio  [signers: [alice, alice-pfl-keypair]]
+  ok  alice: DepositCollateral 100  [signers: [alice]]
+  ok  bob: InitPortfolio  [signers: [bob, bob-pfl-keypair]]
+  ok  bob: DepositCollateral 500  [signers: [bob]]
+  CHECK ok   conservation [after deposits] vaultSPL 11800000000 vaultBalance 11800000000 C+I+R+F+B 11800000000 | users 88200000000 + vault 11800000000 = 100000000000 (minted 100000000000); C 10600000000 I 600000000 R 0 F 0 B 600000000
+== trades against the vault's AMM ==
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  crank ETH -> feed 100  [signers: []]
+  ok  alice: long 9 BTC vs AMM  [signers: [alice]]
+  ok  alice: short 9 ETH vs AMM (cross portfolio)  [signers: [alice]]
+  ok  bob: short 5 BTC vs AMM (mode 4: the AMM reduces its inventory)  [signers: [bob]]
+  alice capital 52480000 lockedMm 45000000; bob capital 487050050; vault pfl capital 9969649950
+  CHECK ok   conservation [after trades] vaultSPL 11800000000 vaultBalance 11800000000 C+I+R+F+B 11800000000 | users 88200000000 + vault 11800000000 = 100000000000 (minted 100000000000); C 10599180000 I 600000000 R 0 F 820000 B 600000000
+== LIVE-ORACLE BRANCH: the feed keeps publishing, nobody can force a wind-down; exits go through the AMM ==
+== prices: BTC -2%, ETH +2% (cranks keep running) ==
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  mark BTC = 98000000 (target 98000000)
+  mark ETH = 102000000 (target 102000000)
+  CHECK ok   conservation [after the move] vaultSPL 11800000000 vaultBalance 11800000000 C+I+R+F+B 11800000000 | users 88200000000 + vault 11800000000 = 100000000000 (minted 100000000000); C 10599180000 I 600000000 R 0 F 820000 B 600000000
+== pool LPs queue their exits ==
+  ok  carol: ins BTC RequestWithdraw 299999000  [signers: [carol]]
+  ok  dave: buf BTC RequestWithdraw 299999000  [signers: [dave]]
+  ok  carol: ins ETH RequestWithdraw 299999000  [signers: [carol]]
+  ok  dave: buf ETH RequestWithdraw 299999000  [signers: [dave]]
+== insurance FRONT: the winner (bob, short BTC) is refreshed before the loser (alice) ==
+  ok  RefreshLeg bob BTC (permissionless)  [signers: []]
+  BTC insurance 290000000 insFronted 10000000 cumFronted 10000000
+  ok  carol: ins BTC Withdraw 299999000 WHILE insFronted = 10000000  [signers: [carol]]
+  CHECK ok   carol ins BTC payout (front outstanding) == floor(shares * cash I / totalShares); the fronted part is not paid paid 289999033, expected 289999033, insFronted 10000000
+  ok  carol: close ins BTC receipt  [signers: [carol]]
+== vault LP exits while BOTH takers still hold positions (5 x IM gate) ==
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  ok  erin: RequestWithdrawVault 9999999000 (all)  [signers: [erin]]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  [alice + bob open] LP portfolio: capital 9995399950 lockedMm 32750000 totalMm 32750000 totalIm 65500000 legs [leg0(mkt 1 side 2 rawBasis 4000000 posPnl 0), leg1(mkt 2 side 1 rawBasis 9000000 posPnl 0)]; vault totalShares 10000000000
+  [alice + bob open] largest withdrawable burn: 9681142498 of erin's 9999999000 shares (96.810000%); LP lockedMm 32750000 capital 9995399950
+  ok  erin: WithdrawVault 9681142498  [signers: [erin]]
+  erin received 9700649950; shares left 318856502
+  ok  frank: RequestVaultAmmExit (op 7, permissionless)  [signers: []]
+== alice closes her cross position against the AMM (mode 1 = reduce) ==
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg vault LP BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg vault LP ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg alice ETH (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  ok  alice: close long 9 BTC FIRST (refused 107: the ETH leg would be under IM): refused as expected (error 107)
+  ok  alice: close short 9 ETH  [signers: [alice]]
+  ok  alice: close long 9 BTC (the AMM fills only up to its own inventory: 4)  [signers: [alice]]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  [AMM flat; alice long 5 BTC vs bob short 5 BTC] LP portfolio: capital 328412050 lockedMm 0 totalMm 0 totalIm 0 legs []; vault totalShares 318857502
+  [AMM flat; alice long 5 BTC vs bob short 5 BTC] largest withdrawable burn: 318856502 of erin's 318856502 shares (100.000000%); LP lockedMm 0 capital 328412050
+  ok  erin: WithdrawVault 318856502  [signers: [erin]]
+  erin received 319498997; shares left 0
+== the AMM is flat and in its exit cooldown: alice (long 5 BTC) and bob (short 5 BTC) can no longer close against it ==
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  probe alice BTC vs AMM mode 0: false
+  probe alice BTC vs AMM mode 1: false
+  probe alice BTC vs AMM mode 4: false
+  probe bob BTC vs AMM mode 0: false
+  probe bob BTC vs AMM mode 1: false
+  probe bob BTC vs AMM mode 4: false
+  AMM ctx exitRequestSlot 1082 cooldownSlots 0 slot 1085
+== their only live-oracle exit: a bilateral close (core op 11), both owners sign ==
+  ok  alice + bob: bilateral close 5 BTC (op 11, pflL = alice (the long holder), mode 1, price 98000000)  [signers: [bob, alice]]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  alice: capital 60567950 lockedMm 0
+  ok  alice: WithdrawCollateral 60567950  [signers: [alice]]
+  ok  alice: close portfolio  [signers: [alice]]
+  bob: capital 509550050 lockedMm 0
+  ok  bob: WithdrawCollateral 509550050  [signers: [bob]]
+  ok  bob: close portfolio  [signers: [bob]]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  [all takers flat] LP portfolio: capital 8913053 lockedMm 0 totalMm 0 totalIm 0 legs []; vault totalShares 1000
+  [all takers flat] largest withdrawable burn: 0 of erin's 0 shares (0.000000%); LP lockedMm 0 capital 8913053
+  CHECK ok   erin's remaining shares paid floor(shares * equity / totalShares) burn 0/0, paid 0, expected 0
+== remaining pool exits on the LIVE markets ==
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  carol: ins ETH Withdraw 299999000  [signers: [carol]]
+  CHECK ok   carol ins ETH payout == floor(shares * cash / totalShares) paid 299999000, expected 299999000
+  ok  carol: close ins ETH receipt  [signers: [carol]]
+  ok  dave: buf BTC Withdraw 299999000  [signers: [dave]]
+  CHECK ok   dave buf BTC payout == floor(shares * cash / totalShares) paid 299999000, expected 299999000
+  ok  dave: close buf BTC receipt  [signers: [dave]]
+  ok  dave: buf ETH Withdraw 299999000  [signers: [dave]]
+  CHECK ok   dave buf ETH payout == floor(shares * cash / totalShares) paid 299999000, expected 299999000
+  ok  dave: close buf ETH receipt  [signers: [dave]]
+  CHECK ok   conservation [after every exit (live oracle)] vaultSPL 19737020 vaultBalance 19737020 C+I+R+F+B 19737020 | users 99980262980 + vault 19737020 = 100000000000 (minted 100000000000); C 8913053 I 10001967 R 0 F 820000 B 2000
+
+== final balances (USDC, 6 decimals) ==
+  alice: start 1000000000 end 960567950 delta -39432050
+  bob: start 2000000000 end 2009550050 delta 9550050
+  carol: start 2000000000 end 1989998033 delta -10001967
+  dave: start 2000000000 end 1999998000 delta -2000
+  erin: start 93000000000 end 93020148947 delta 20148947
+  sum of user deltas -19737020; dex vault SPL left 19737020: C 8913053 I 10001967 R 0 F 820000 B 2000
+  BTC: status 0 insurance 10000967 insFronted 0 buffer 1000 realizedPool 0 totalPosPnl 0 rewardAccrued 460000 oiL 0 oiS 0
+  ETH: status 0 insurance 1000 insFronted 0 buffer 1000 realizedPool 0 totalPosPnl 0 rewardAccrued 360000 oiL 0 oiS 0
+  vault totalShares 1000; LP portfolio capital 8913053 lockedMm 0
+  CHECK ok   total out == total in - residual 
+
+115 transactions executed; post-burn signer log:
+  post-burn | carol: ins pool BTC Deposit 300 | insurance op 1 | signers [carol, carol-ins-BTC-receipt-keypair]
+  post-burn | dave: buf pool BTC Deposit 300 | insurance op 1 | signers [dave, dave-buf-BTC-receipt-keypair]
+  post-burn | carol: ins pool ETH Deposit 300 | insurance op 1 | signers [carol, carol-ins-ETH-receipt-keypair]
+  post-burn | dave: buf pool ETH Deposit 300 | insurance op 1 | signers [dave, dave-buf-ETH-receipt-keypair]
+  post-burn | alice: InitPortfolio | core op 5 | signers [alice, alice-pfl-keypair]
+  post-burn | alice: DepositCollateral 100 | core op 6 | signers [alice]
+  post-burn | bob: InitPortfolio | core op 5 | signers [bob, bob-pfl-keypair]
+  post-burn | bob: DepositCollateral 500 | core op 6 | signers [bob]
+  post-burn | crank BTC -> feed 100 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 100 | adapter op 1 | signers []
+  post-burn | alice: long 9 BTC vs AMM | core op 23 | signers [alice]
+  post-burn | alice: short 9 ETH vs AMM (cross portfolio) | core op 23 | signers [alice]
+  post-burn | bob: short 5 BTC vs AMM (mode 4: the AMM reduces its inventory) | core op 23 | signers [bob]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | carol: ins BTC RequestWithdraw 299999000 | insurance op 4 | signers [carol]
+  post-burn | dave: buf BTC RequestWithdraw 299999000 | insurance op 4 | signers [dave]
+  post-burn | carol: ins ETH RequestWithdraw 299999000 | insurance op 4 | signers [carol]
+  post-burn | dave: buf ETH RequestWithdraw 299999000 | insurance op 4 | signers [dave]
+  post-burn | RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | carol: ins BTC Withdraw 299999000 WHILE insFronted = 10000000 | insurance op 2 | signers [carol]
+  post-burn | carol: close ins BTC receipt | insurance op 3 | signers [carol]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg vault LP BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg vault LP ETH (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg alice ETH (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | erin: RequestWithdrawVault 9999999000 (all) | vault op 5 | signers [erin]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg vault LP BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg vault LP ETH (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg alice ETH (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | erin: WithdrawVault 9681142498 | vault op 3 | signers [erin]
+  post-burn | frank: RequestVaultAmmExit (op 7, permissionless) | vault op 7 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg vault LP BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg vault LP ETH (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg alice ETH (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | alice: close short 9 ETH | core op 23 | signers [alice]
+  post-burn | alice: close long 9 BTC (the AMM fills only up to its own inventory: 4) | core op 23 | signers [alice]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | erin: WithdrawVault 318856502 | vault op 3 | signers [erin]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | alice + bob: bilateral close 5 BTC (op 11, pflL = alice (the long holder), mode 1, price 98000000) | core op 11 | signers [bob, alice]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | alice: WithdrawCollateral 60567950 | core op 7 | signers [alice]
+  post-burn | alice: close portfolio | core op 19 | signers [alice]
+  post-burn | bob: WithdrawCollateral 509550050 | core op 7 | signers [bob]
+  post-burn | bob: close portfolio | core op 19 | signers [bob]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | carol: ins ETH Withdraw 299999000 | insurance op 2 | signers [carol]
+  post-burn | carol: close ins ETH receipt | insurance op 3 | signers [carol]
+  post-burn | dave: buf BTC Withdraw 299999000 | insurance op 2 | signers [dave]
+  post-burn | dave: close buf BTC receipt | insurance op 3 | signers [dave]
+  post-burn | dave: buf ETH Withdraw 299999000 | insurance op 2 | signers [dave]
+  post-burn | dave: close buf ETH receipt | insurance op 3 | signers [dave]
+FAILURES (0): #[]
+wall 196962 ms

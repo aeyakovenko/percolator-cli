@@ -1,0 +1,38 @@
+01:02:24.401   ClearDeadLeg 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff (467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D) BTC short 5500 [plain] simulates OK
+01:02:25.526 SENT op 13 ClearDeadLeg BTC of 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D's portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff [plain] (cranker, permissionless) | signers cranker | 5QNdZpQLncx2mgdEpxWpKdS9WZW224cez6ee41zbMPgEMJVDa1ahhRea5MgiK8ziwa3wtdAZnhgzWdw4K9Umhh7e
+01:02:25.620   ClearDeadLeg 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff (467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D) ETH long 166666 [plain] simulates OK
+01:02:26.739 SENT op 13 ClearDeadLeg ETH of 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D's portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff [plain] (cranker, permissionless) | signers cranker | 9UMSXzHPNdC6E3Hy9VELZk2uSSJA6GZEiNsg8Mhoz2HoTrjUtTC1AQxFBTxVRPrVFF5d5uWYy5REPSRmCoRUMqT
+01:02:26.769   ClearDeadLeg 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf (FUNDER(owner of its own prize accounts / mock-Pyth writer)) BTC long 9500 [plain] simulates OK
+01:02:27.886 SENT op 13 ClearDeadLeg BTC of FUNDER(owner of its own prize accounts / mock-Pyth writer)'s portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf [plain] (cranker, permissionless) | signers cranker | 5dbJVPs52ksMdiP3pnTCN4gNPJ5puGALkdgCqAxBwX57jeYoV7NTE1yhq1CXiuX8fmDA16bZB9SHdsrANce4QWND
+01:02:27.965   ClearDeadLeg 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf (FUNDER(owner of its own prize accounts / mock-Pyth writer)) ETH short 316666 [plain] simulates OK
+01:02:29.024 SENT op 13 ClearDeadLeg ETH of FUNDER(owner of its own prize accounts / mock-Pyth writer)'s portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf [plain] (cranker, permissionless) | signers cranker | 6tvj9GbcRczuS4YVEbSbn19ayGbLffqBRD1iYSJkjvx19oHg9sbfctfZqu2cWGJKjpM1CvfCZLp8NCFLj7N7z9o
+01:02:29.111   ClearDeadLeg ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq (victim2) ETH long 100000 [plain] simulates OK
+01:02:30.225 SENT op 13 ClearDeadLeg ETH of victim2's portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq [plain] (cranker, permissionless) | signers cranker | 5MnBedVqYNUmyPkqhgJJ9dLmt2AKXWNdQUmUBm5yXMqZYMQSUL2CEX8kbRkqVKxr8GY568u6XkvSEX63kojNZ8xB
+01:02:30.255   ClearDeadLeg EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex (trader) BTC short 4000 [plain] simulates OK
+01:02:31.370 SENT op 13 ClearDeadLeg BTC of trader's portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex [plain] (cranker, permissionless) | signers cranker | 3fVN4gfxHKpMn7EpGioXkm4As7wHWVESCftoVEL2NpJ9voU4Sp68G3yU2uGAUg6B5sKvDPMbRC7fE12XoDF9xrQK
+01:02:31.455   ClearDeadLeg EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex (trader) ETH long 50000 [plain] simulates OK
+01:02:32.574 SENT op 13 ClearDeadLeg ETH of trader's portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex [plain] (cranker, permissionless) | signers cranker | DoG6vTdMeHRQzoXZBjic6sfF5zxke5dpwBJjkjVjTkQmcLvCkxj5y3oNXoAsfoAfEHr8cyYr2hXS49kW7xn3QwA
+01:02:32.600 STATE after closeout @slot 532091591: conservation OK V=$735.004000 SPL=$735.004000 C=$700.556500 I=$0.002000 R=$33.922158 F=$0.522342 B=$0.001000 (C+I+R+F+B=$735.004000)
+01:02:32.600   BTC WindDown mark $50000.000000 lastOracleSlot 532082413 | oi L 0 S 0 activeLegs 0 | I $0.001000 insFronted $0.000000 B $0.001000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.230000
+01:02:32.600   ETH WindDown mark $1320.000000 lastOracleSlot 532082413 | oi L 0 S 0 activeLegs 0 | I $0.001000 insFronted $0.000000 B $0.000000 realizedPool $33.922158 totalPosPnl $35.149940 rewardPot $0.292342
+01:02:32.626   portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff owner 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D: capital $550.925165 lockedMm $0.000000 | no slots
+01:02:32.626   portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf owner FUNDER(owner of its own prize accounts / mock-Pyth writer): capital $70.702050 lockedMm $0.000000 | ETH flat 0 posPnl 35149940
+01:02:32.627   portfolio 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx owner victim1: capital $2.760230 lockedMm $0.000000 | no slots
+01:02:32.627   portfolio 71EjzDQGyUpcvs1kTPBvekdciTPaXuUaR79gBDbergUH owner liquidator: capital $45.416557 lockedMm $0.000000 | no slots
+01:02:32.628   portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq owner victim2: capital $0.000000 lockedMm $0.000000 | no slots
+01:02:32.628   portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex owner trader: capital $30.752498 lockedMm $0.000000 | no slots
+01:02:32.652   receipt FUNDER BTC insurance 7pFDVoqDXUqq9uweqkydH6DNEUjESgxY4xfAiw9ajUmW: CLOSED
+01:02:32.674   receipt FUNDER BTC buffer 5FMNeseECcVpVHG5yr1f4wezYy3DLTyXvD9vG5VHBJ2H: CLOSED
+01:02:32.680   receipt FUNDER ETH insurance A4TjmjRcXZvAC2z6AKsb2SWfbmv9sCSYnqr32hZDioWA: CLOSED
+01:02:32.701   receipt FUNDER ETH buffer 5xSSBMn4X8dKfHdutWfkEZx9soYYHVJE2gzaA9J2xeum: CLOSED
+01:02:32.709   receipt FUNDER vault 7JAJrs86Jt7uAoXCKHBmjwHEniRLcPuivngBWLy2WBjb: 549813511 shares, queued 549813511 unlock 532081132
+01:02:32.716   receipt ins BTC insurance 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h: CLOSED
+01:02:32.736   receipt buf BTC buffer CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT: CLOSED
+01:02:32.743   receipt ins ETH insurance 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy: CLOSED
+01:02:32.764   receipt buf ETH buffer A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5: CLOSED
+01:02:32.786   receipt vault-user vault 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U: 29931900 shares, queued 0 unlock 0
+01:02:32.807   vault HW9wrHNSJNW95H6EMQgEoE3aCFhsp1VafgEd7giSWgT9: totalShares 579746411 pending 549813511
+01:02:32.813   BTC insurance pool 3JCTZpPjpampMtwfwVwpNb9iynkVCp1wvmxsSJXSTYzT: totalShares 1000
+01:02:32.834   BTC buffer pool 35Luv8hBMbcSxNyhAqrjQb1RRSDmFJqNxFszDdxXJgts: totalShares 1000
+01:02:32.842   ETH insurance pool BPbWorDQts8pV8w7Ck5BbXmgVagoW2MjNegxy45g2etM: totalShares 1000
+01:02:32.863   ETH buffer pool 9BdeRHW2LKbtEZ4E3jfqTrbYy9rqPm5p2JMFUvyueP6g: totalShares 1000

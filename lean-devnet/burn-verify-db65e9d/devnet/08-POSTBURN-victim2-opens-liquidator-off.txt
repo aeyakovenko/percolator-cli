@@ -1,0 +1,5 @@
+liquidator pid 2644746 stopped
+00:19:01.835 SENT victim2: InitPortfolio + DepositCollateral $10.000000 into ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq | signers victim2, ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq | 34RZjDC8Xe2qCj5HU5iabVTik65RYXoSaZ4UqvxcTk2geV3TdYba8FcmcSDTPGVq31MUinrDQC63o6p8igUs3q8f
+00:19:03.878 SENT victim2: long 49761 ETH against the vault's OracleAmm (held 0 of 100000) | signers victim2 | 3x9fVwHwb2FHywqCBeMGyHQrhs79LRKgbgiSueTNw3BnWPU9iXa9NGeYSsMYRTrwpi3572gijcbzBqFRCyGDTm1m
+00:19:05.079 SENT victim2: long 49761 ETH against the vault's OracleAmm (held 49761 of 100000) | signers victim2 | 2dupq2MFcNav1d8ZoZ6iE3qvegapftHmmtN7D1UPSdkHdLKop7pZuM6NubAtYi9JartkAVuS8utYj1pTh4uEo6mN
+00:19:06.279 SENT victim2: long 478 ETH against the vault's OracleAmm (held 99522 of 100000) | signers victim2 | 2RppTbTyQJV4HB8ZbbDdfCbHy3qa2t4mdyjcCK5pscB8fqYBQLQtqZP9Dzgd1RgD9JnR3gjHCDHRbvseHxDv6S6C

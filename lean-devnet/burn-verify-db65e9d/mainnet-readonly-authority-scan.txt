@@ -1,0 +1,49 @@
+RPC genesis 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d (mainnet-beta = 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d)
+
+[programs] upgrade authority (kept today by the owner's rule) and code hash vs the db65e9d build
+  OK   percolator HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn: on-chain code sha256 663da39ba68278a2… == pin == db65e9d build (92696 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   oracle_adapter DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU: on-chain code sha256 ed91119398823f35… == pin == db65e9d build (23904 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   reward_module FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV: on-chain code sha256 806158183ecdd6d3… == pin == db65e9d build (27560 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   insurance_module 8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB: on-chain code sha256 142bbbf7f005bc55… == pin == db65e9d build (22800 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   oracle_amm_matcher C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB: on-chain code sha256 be368ba10866b673… == pin == db65e9d build (30872 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   percolator_vault Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe: on-chain code sha256 0540bf83f3cb6eef… == pin == db65e9d build (45088 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+
+[markets] every authority stored in the Market account is a PDA of a pinned program (no wallet)
+  BTC market H5FaUmsyHERcpSuhzbBKBZUTsJcBN5zPJEJk3NMzMEj5 status 0 (0 = ACTIVE)
+  OK   BTC oracleAuth 8dz4m2Z8VFWVJ4QuteDkd6MBB1d2YPyMrEqpXmAJNeSu == adapter PDA ["orac", cfg] (cfg pins the Pyth feed id + feed owner; no instruction re-points it)
+  OK   BTC insuranceAuth AibK7DbwxFJyrjf7M34gSd1w6jsW4D6JwuXfpEs8ztGi == InsuranceModule pool PDA ["ins_pool", market, cooldown, delay]
+  OK   BTC bufferAuth FiKN17xYaTqEWadvYVKnJwtRWsNsgMxp6825vXsJZBEb == InsuranceModule BUFFER pool PDA ["buf_pool", market, cooldown, delay]
+  OK   BTC rewardRecipient DzWddCt51fnaBXvmCAverkpLXC3mJL7Y8qzruzgk9Qjj == RewardModule auth PDA ["rewm", rewardCfg]
+  OK   BTC oracleAuth is off-curve (no private key exists)
+  OK   BTC insuranceAuth is off-curve (no private key exists)
+  OK   BTC bufferAuth is off-curve (no private key exists)
+  OK   BTC rewardRecipient is off-curve (no private key exists)
+  ETH market 98RwDhyyeRVYWr4yKkRKH4ThLhUUDn3wWLp7Qbg1C2v6 status 0 (0 = ACTIVE)
+  OK   ETH oracleAuth GnHEwFfduV4K7JpsZiz2ph4BPojbVheBHf9NhwvYDdob == adapter PDA ["orac", cfg] (cfg pins the Pyth feed id + feed owner; no instruction re-points it)
+  OK   ETH insuranceAuth GHy9fe5DoTRmJ7KgpstheYWB4qZy4EzYdcM3y5VYtVXn == InsuranceModule pool PDA ["ins_pool", market, cooldown, delay]
+  OK   ETH bufferAuth 9SoXqM2YehU2zMxXYjN5QCVwuSHr3F917zkqLWe1KaK9 == InsuranceModule BUFFER pool PDA ["buf_pool", market, cooldown, delay]
+  OK   ETH rewardRecipient BeuUewgLiypgriR57sP6Y8ZYAQan8sGiMEUw8xqgNUJF == RewardModule auth PDA ["rewm", rewardCfg]
+  OK   ETH oracleAuth is off-curve (no private key exists)
+  OK   ETH insuranceAuth is off-curve (no private key exists)
+  OK   ETH bufferAuth is off-curve (no private key exists)
+  OK   ETH rewardRecipient is off-curve (no private key exists)
+
+[all markets of the core program] (getProgramAccounts, 464 B): any wallet (on-curve) authority left on ANY market, incl. retired ones?
+  market 2chdwNm8bxtRRiRDbB9HkNKYDpPyovvgkYwTTsVzNF6F id 2 status 2 I 1020 B 0 F 0 oiL 0 oiS 0 legs 0 | no wallet authority | zero: bufferAuth
+  market 3pVabaRLU5SRRZubE19sd5atUrnMZcZ18RchfTwA6Lbs id 10 status 0 I 1000 B 0 F 1360350 oiL 0 oiS 0 legs 0 | bufferAuth=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (WALLET)
+  market 4ENg346oJfpwqwDKEeFsoz4xaeMHdo1hjCTZz3YttGaf id 3 status 2 I 1040 B 0 F 0 oiL 0 oiS 0 legs 0 | no wallet authority | zero: bufferAuth
+  market 4s1iY9QRwJmJhNYMFRNbPMMS3gd27VsUne1YZLokSd2b id 6 status 0 I 1000 B 0 F 555800 oiL 0 oiS 0 legs 0 | bufferAuth=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (WALLET)
+  market 5huD7kYDQnBNzg8tymAZZhhmJqv8RBLPCFWVhAFm1ekn id 11 status 0 I 1000 B 1000 F 1357928 oiL 0 oiS 0 legs 0 | no wallet authority
+  market 98RwDhyyeRVYWr4yKkRKH4ThLhUUDn3wWLp7Qbg1C2v6 id 16 status 0 I 686540000 B 686540000 F 1350928 oiL 2324781 oiS 2324781 legs 3 | no wallet authority
+  market A2HrP93uQvwydFFdb1u77CZE3thgN2zn76zpjcp8B8sP id 8 status 0 I 1000 B 0 F 1363658 oiL 0 oiS 0 legs 0 | bufferAuth=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (WALLET)
+  market AaLyqsBRtaPujzcGgQFgQVrPzUaaVmwWFt9sj3xMUt9k id 12 status 0 I 1000 B 1000 F 1357662 oiL 0 oiS 0 legs 0 | no wallet authority
+  market CLy2zjkk15gHh2QtirApB9uDtSEpE7Zyfqv4BfTJCu2g id 13 status 0 I 1000 B 1000 F 1354654 oiL 0 oiS 0 legs 0 | no wallet authority
+  market DUM3uwrc9fD6iPax5PjcnyZhBrvjPnNFxtwh7K528oiJ id 4 status 2 I 1066 B 0 F 0 oiL 0 oiS 0 legs 0 | no wallet authority | zero: bufferAuth
+  market Gof1SUeKsvm9U7bRgE4T3kznSbHZNzHtb8ajFKfb2msQ id 9 status 0 I 1000 B 0 F 1369592 oiL 0 oiS 0 legs 0 | bufferAuth=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (WALLET)
+  market H5FaUmsyHERcpSuhzbBKBZUTsJcBN5zPJEJk3NMzMEj5 id 15 status 0 I 686540000 B 686540000 F 1350886 oiL 71866 oiS 71866 legs 3 | no wallet authority
+  market HPAL3WAWGzLQKajW1jbt2GSke7Le314eWvesrz1qtCsp id 14 status 0 I 1000 B 1000 F 1354786 oiL 0 oiS 0 legs 0 | no wallet authority
+  market HprPdtPaADApABCWxPAXmMZJXAjeBPQuRbnNVSMy2MxP id 7 status 0 I 1000 B 0 F 1364432 oiL 0 oiS 0 legs 0 | bufferAuth=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (WALLET)
+  market J8tfNV5PyKv1ocbueNYfRUPJ2ceV18AGAG9oLKgmgwPr id 1 status 2 I 1022 B 0 F 0 oiL 0 oiS 0 legs 0 | no wallet authority | zero: bufferAuth
+  market JE2KqescsSm67MYuuHoMBrvzGsKVtWTEppNQ2AvNLunf id 5 status 0 I 1000 B 0 F 555764 oiL 0 oiS 0 legs 0 | bufferAuth=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (WALLET)
+
+verdict: 6 finding(s): a market of the core program still stores a WALLET authority (it survives an upgrade-key burn) or a check failed — see above

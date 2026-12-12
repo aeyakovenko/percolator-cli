@@ -1,0 +1,25 @@
+'Percolator.Verify.TypedMigrationBounty.bounty_core_frozen_and_withdraw_to_migrate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMigrationBounty.bounty_lp_and_insurance_withdraw_to_migrate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMigrationBounty.bounty_gov_frozen_and_non_destructive_migration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMigrationBounty.bounty_freeze_keys_and_withdraw_to_migrate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LeanSVM.Verify.bpfUpgradeable_frozen_irreversible' depends on axioms: [propext, Quot.sound]
+'LeanSVM.Verify.frozen_loaderLinkedTrace_certified_elf_refines' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+independent walk: 42281 constants rooted in Percolator/LeanSVM (25802 theorems); union of reachable axioms = [propext,
+ Quot.sound,
+ Classical.choice]; first user of each = [(propext, LeanSVM.Verify.PeelFrameAuto.instParse7),
+ (Quot.sound, LeanSVM.Verify.PeelFrameAuto.instParse7),
+ (Classical.choice, LeanSVM.Verify.PeelFrameAuto.instParse7)]; constants using a NON-standard axiom: 0
+
+real	0m8.588s
+user	0m8.366s
+sys	0m0.251s

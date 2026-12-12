@@ -1,0 +1,12 @@
+independent walk: 42284 constants rooted in Percolator/LeanSVM (25804 theorems); union of reachable axioms = [LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1,
+ sorryAx,
+ propext,
+ Quot.sound,
+ Classical.choice]; first user of each = [(LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1,
+  LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1),
+ (sorryAx, LeanSVM.BVSelfTest.so),
+ (propext, LeanSVM.Verify.PeelFrameAuto.instParse7),
+ (Quot.sound, LeanSVM.Verify.PeelFrameAuto.instParse7),
+ (Classical.choice,
+  LeanSVM.Verify.PeelFrameAuto.instParse7)]; constants using a NON-standard axiom: 2 e.g. [LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1,
+ LeanSVM.BVSelfTest.so]

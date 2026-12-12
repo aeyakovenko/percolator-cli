@@ -1,0 +1,21 @@
+01:05:03.353 1134 transactions after the burn slot 532079618 touch the bed
+01:05:05.329 signers over 1134 post-burn transactions: FUNDER 536, cranker 536, liquidator 45, victim2 5, new-account 1, ins 4, buf 4, vault 2, victim1 1, trader 1
+01:05:05.330 funder-signed: 519 mock-Pyth feed writes (Pyth stand-in), 11 as owner of its own accounts; 6 transactions failed on chain (kept in the audit); 6 loader instructions of the former authority REJECTED on chain
+01:05:05.330 SIGCHECK PASS: no post-burn transaction needed an upgrade / admin key; no loader instruction succeeded
+523 ComputeB+adapter | cranker
+519 ComputeB+mock_pyth | FUNDER
+45 ComputeB+core | liquidator
+12 ComputeB+core | cranker
+8 ComputeB+insurance | FUNDER
+6 bpf-loader | FUNDER
+4 ComputeB+core | victim2
+4 ComputeB+insurance | ins
+4 ComputeB+insurance | buf
+2 ComputeB+vault | vault
+1 ComputeB+11111111+core | victim2,new-account
+1 ComputeB+adapter+core+vault | FUNDER
+1 ComputeB+vault | cranker
+1 ComputeB+vault | FUNDER
+1 ComputeB+core | FUNDER
+1 ComputeB+core | victim1
+1 ComputeB+core | trader

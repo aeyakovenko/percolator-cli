@@ -1,0 +1,2 @@
+00:15:21.263 GOTO BTC +0.00% / ETH -4.60% (P2 post-burn: ETH -4.6pct, victim1 below maintenance, liquidator on) from BTC +0.00% / ETH +0.00% @slot 532079792
+00:18:46.993 GOTO done: BTC +0.00% ($50000.000000) / ETH -4.60% ($1431.000000) @slot 532080648 after 206 s | conservation OK
