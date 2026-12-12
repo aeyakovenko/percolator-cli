@@ -1034,6 +1034,8 @@ export function simTakeoverCredit(m: MktState, liq: PflState, side: number, rawA
   return out(liq.capital + liq.totalLockedMm >= liq.totalIm ? null : "insufficientMargin", leg.index);
 }
 
+/** how many units below the capital / window bound planTakeoverSlice probes for a quantity the victim's side accepts (#139.1) */
+export const SLICE_DIP_PROBE = 4_096n;
 export interface TakeoverSliceOpts {
   /** false = whole legs only (the behaviour before slices) */
   slice: boolean;
@@ -1114,7 +1116,15 @@ export function planTakeoverSlice(victim: PflState, legIndex: number, markets: R
     a = anchor; b = rawB - 1n; while (a < b) { const mid = (a + b + 1n) / 2n; if (victimOk(mid)) a = mid; else b = mid - 1n; } qTop = a;
   }
   if (qMax === 0n) return done(whole, false, 0n, 0n, qMin, "no-capital", `the takeover portfolio cannot margin a single unit (equity ${liqPfl.capital + liqPfl.totalLockedMm} against total initial margin ${liqPfl.totalIm}; the market's minMm is the floor of any leg's initial margin)`);
-  const q = qMax < qTop ? qMax : qTop;
+  let q = qMax < qTop ? qMax : qTop;
+  // #139.1: the fee and the remainder's maintenance margin round independently, so the victim's side has 1-atom DIPS
+  // (a q that fails between two that pass) and the binary searches above can land on one. The capital side is
+  // monotone (every q <= qMax fits), so step down to the largest q the victim accepts: a dip is only as wide as one
+  // atom of the remainder's MM in units; the bound just caps a pathological search.
+  if (q > 0n && !victimOk(q)) {
+    const floor = qMin > 1n ? qMin : 1n;
+    for (let k = 0n, x = q - 1n; k < SLICE_DIP_PROBE && x >= floor; k++, x--) if (victimOk(x)) { q = x; break; }
+  }
   const at = attempt(q > 0n ? q : qMax);
   if (!(q >= qMin && at.sim.liq.ok && at.sim.liq.rawClose === q && at.fits))
     return done(whole, false, 0n, qMax, qMin, "deficit-too-large", `the takeover portfolio can margin at most ${qMax} of ${rawB}, but the remainder is only back at maintenance margin from ${qMin === rawB ? "the whole leg" : qMin} on (deficit ${whole.sim.liq.deficit}): out of reach of this capital until the leg is bankrupt`, qTop);

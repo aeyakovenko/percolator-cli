@@ -767,3 +767,35 @@ test("dead leg: order (bankrupt, losers by loss, the rest) and the other legs of
   assert.deepEqual([c.action, c.reason, c.bankrupt, c.close.settle.shortfall], ["clear", "loser", false, 0n]);
   assert.deepEqual(c.siblings, [{ legIndex: 1, market: win.key, kind: "refresh" }]);
 });
+
+// ---------------------------------------------------------------- issue #139.1: 1-atom dips of the victim's side
+test("#139.1 slice sizing: a fee-rounding dip at the capital bound does not hide the slice one unit below it", () => {
+  // the issue's numbers: $10 mark, IM 5% / MM 2.5% / fee 0.5%, minMm $1; a 41,000,001-unit leg with $6.25 locked
+  const RAW = 41_000_001n;
+  const mk = () => mkt({ markPrice: 10n * E6, imBps: 500n, mmBps: 250n, liqFeeBps: 50n, minMm: E6, oiLong: RAW, oiShort: RAW, rawBasisLong: RAW, rawBasisShort: RAW });
+  const m = mk(), v = pfl(6_250_000n, [leg(m, SIDE.SHORT, RAW, { lockedMm: 6_250_000n })]);
+  const at = (q: bigint) => simLiquidationBundle(v, 0, mapOf(m), SLOT, 1, q).liq;
+  // the dip: 20,000,000 fails by one atom between two quantities that pass
+  assert.deepEqual([at(20_000_001n).ok, at(20_000_000n).ok, at(19_999_999n).ok], [true, false, true]);
+  const p = planTakeoverSlice(v, 0, mapOf(m), pfl(10_101_011n, []), SLOT, SL);
+  assert.equal(p.qMax, 20_000_000n);
+  assert.deepEqual([p.feasible, p.reason, p.reqQty], [true, "slice", 19_999_999n], p.detail);
+  assert.ok(p.sim.liq.ok && p.credit.equity * 9_900n / 10_000n >= p.credit.totalIm);
+  // a sweep of capitals around it: the planner's slice is the largest quantity at or below its capital bound that
+  // both sides accept (checked one by one, 300 units down)
+  let dips = 0;
+  for (let cap = 10_090_000n; cap <= 10_110_000n; cap += 1_001n) {
+    const lq = pfl(cap, []), pl = planTakeoverSlice(v, 0, mapOf(m), lq, SLOT, SL);
+    let best = 0n;
+    for (let q = pl.qMax; q > pl.qMax - 300n; q--) {
+      const sim = simLiquidationBundle(v, 0, mapOf(m), SLOT, 1, q);
+      if (!(sim.liq.ok && sim.liq.rawClose === q)) continue;
+      const mk2 = sim.markets.get(m.key)!, c = simTakeoverCredit(mk2, clonePfl(lq), SIDE.SHORT, q, SLOT, new Map([[m.key, mk2]]));
+      if (c.ok && (c.equity * 9_900n) / 10_000n >= c.totalIm) { best = q; break; }
+    }
+    if (best === 0n) continue;
+    if (best < pl.qMax) dips++;
+    assert.equal(pl.feasible ? pl.reqQty : 0n, best, `capital ${cap}: ${pl.reason} ${pl.reqQty} (qMax ${pl.qMax}) vs ${best}`);
+  }
+  assert.ok(dips >= 1, `the sweep crossed ${dips} dip(s)`);
+});
