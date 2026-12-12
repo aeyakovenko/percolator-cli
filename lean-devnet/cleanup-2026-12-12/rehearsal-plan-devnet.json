@@ -1,0 +1,30 @@
+{
+ "tokens": [
+  {
+   "prefix": "rewm",
+   "seedKey": "HwLZvrz4j4JjTGCpXhmdoLr8eK6EM8MGaZp1LtHjcEKH",
+   "source": "GtRTKSy3BuHcfqpkAgUokTDYW1g9UYApgSB1ygMGNbTK"
+  },
+  {
+   "prefix": "rewm",
+   "seedKey": "HwLZvrz4j4JjTGCpXhmdoLr8eK6EM8MGaZp1LtHjcEKH",
+   "source": "9Z5vWZHEeuJoGy78bJRURQW98CVkGbGNJuojxwdoeezZ"
+  },
+  {
+   "prefix": "rewm",
+   "seedKey": "9YxUx9ZdmMkKYSGpQ28xWcMsNaCGr5ygkVU5QrS4Gxkj",
+   "source": "3awFHkJrtfYg51hmTFnQankFGQ1ASBcfXQQ93ELAfcHs"
+  },
+  {
+   "prefix": "rewm",
+   "seedKey": "9YxUx9ZdmMkKYSGpQ28xWcMsNaCGr5ygkVU5QrS4Gxkj",
+   "source": "5dswL5xzVH8yupi7sC5zFyU2Rdp9Ligg4SPrewR7ccAw"
+  }
+ ],
+ "sweep": [
+  "HwLZvrz4j4JjTGCpXhmdoLr8eK6EM8MGaZp1LtHjcEKH",
+  "9YxUx9ZdmMkKYSGpQ28xWcMsNaCGr5ygkVU5QrS4Gxkj",
+  "3S12vG2mnzKRGhwu8JCUgkqsifjT8jdPwDP9sX8UWmgv"
+ ],
+ "mockMint": "8RmcaEoU3qpB3jBahPpRK2NHuPj97e7x5n18xN85Br9W"
+}

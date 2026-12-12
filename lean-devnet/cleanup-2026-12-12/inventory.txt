@@ -50,6 +50,9 @@ Per-portfolio leg check (all 24 portfolios: legCount 0, no active leg slot => no
   PFL J1T1FdgJ7zHf3JUTvXRVuCoAaMwuk2r3SoNtaswia4NH owner=12Nqk2jyA3XNe3rPxAaLFixytmohnMrBfCsdwrCfWNm2 capital=8793456 lockedMm=0 legs=[]
   INSR 8QPJ8nys7gPVE9HQ26h1mit65gzMpZ3WBrvAC6j8jSGE {"marketId":"1","owner":"D3rW1Q4X6B8xKRryECSJgdBqUa7Wncrq62iAN1T9yism","market":"4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp","shares":"6000000","lastDepositBucket":29815477}
   ERR GQQrmTa2kqSxrM5mV2eG7ZCdY6JkLsFeRbe8BDMryVd2 size 88 Error: InsReceipt: bad magic 0x0
+  SATELLITE-CLOSE CONDITION (coordinator): MET. All 24 r4 portfolios (incl. the 11 third-party ones with capital > 0)
+  have zero active leg slots (no open leg, rawBasis 0, lockedMm 0); both r4 markets are Resolved; the holders' exits
+  (WithdrawCollateral / WithdrawInsurance) take only core + SPL Token accounts. Checked again from the decode above.
   -> third-party capital in 11 portfolios + third-party insurance receipt (D3rW1, 6,000,000 shares). Nothing of ours.
   Third-party exits are core-only: WithdrawCollateral [dex, portfolio, owner, dest, mint, vault, token] (no legs => no
   refresh), WithdrawInsurance [dex, market, receipt, owner, dest, mint, vault, token] (r4 39a38b0 instructions.ts).

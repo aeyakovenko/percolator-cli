@@ -1,0 +1,154 @@
+######## MAINNET 2026-12-12T12:06:34Z — funder before: 10.049055101 SOL, USDC ATA 4snnzhe6 148.291362
+== CH9WN (r4 reward_module): upgrade to rescue ELF sha256 8c96e143bc5bd6fd... (devnet-rehearsed, see rehearsal-devnet.log)
+=========================================================================
+Error: Error processing Instruction 0: invalid account data for instruction
+== DRY
+program CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv on mainnet, live=false, funder SOL before 9.974493949
+token oV788bVs2QTFNY9ej5CjiGtJFL5k7p4fgihxk2e2ee7 mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=8326 lamports=1488440 pda=FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk bump=254 -> transfer to 4snnzhe6XrsoZECrWerCa3SAsifFRcwEbBW8dXeAxG7H then close
+SIM rescue oV788bVs2QTFNY9ej5CjiGtJFL5k7p4fgihxk2e2ee7: err={"InstructionError":[2,"InvalidInstructionData"]}
+token 8gvf4ibnkDRxsdWfXVubMGYSEHkGkyKHsrjSYEZxNwW1 mint=So11111111111111111111111111111111111111112 amount=0 lamports=1488440 pda=FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk bump=254 -> close to funder (native)
+SIM rescue 8gvf4ibnkDRxsdWfXVubMGYSEHkGkyKHsrjSYEZxNwW1: err={"InstructionError":[1,"InvalidInstructionData"]}
+token DWkSpSBKGbZv7qH5G3C5whW6tAr4taK5AMCDgAbzsP24 mint=So11111111111111111111111111111111111111112 amount=119259 lamports=1607699 pda=FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk bump=254 -> close to funder (native)
+SIM rescue DWkSpSBKGbZv7qH5G3C5whW6tAr4taK5AMCDgAbzsP24: err={"InstructionError":[1,"InvalidInstructionData"]}
+token 9jawqiCjVmtvyp3SM2QFwgfpYrRBewPuCt7YrbQWAXR mint=So11111111111111111111111111111111111111112 amount=0 lamports=1488440 pda=5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m bump=255 -> close to funder (native)
+SIM rescue 9jawqiCjVmtvyp3SM2QFwgfpYrRBewPuCt7YrbQWAXR: err={"InstructionError":[1,"InvalidInstructionData"]}
+token 4vHUQ56iuHCjYhcT99K6aU7MV6vtF8b8Bi3L2CoBJsE3 mint=So11111111111111111111111111111111111111112 amount=5896368 lamports=7384808 pda=5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m bump=255 -> close to funder (native)
+SIM rescue 4vHUQ56iuHCjYhcT99K6aU7MV6vtF8b8Bi3L2CoBJsE3: err={"InstructionError":[1,"InvalidInstructionData"]}
+token EevSNcptzjhT7dxBgaLVTX4xFYzQn896aQApYkxMZwDL mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=335485 lamports=1488440 pda=5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m bump=255 -> transfer to 4snnzhe6XrsoZECrWerCa3SAsifFRcwEbBW8dXeAxG7H then close
+SIM rescue EevSNcptzjhT7dxBgaLVTX4xFYzQn896aQApYkxMZwDL: err={"InstructionError":[2,"InvalidInstructionData"]}
+SIM sweep 0..19: err={"InstructionError":[1,"IllegalOwner"]}
+SIM sweep 20..25: err={"InstructionError":[1,"NotEnoughAccountKeys"]}
+funder SOL after 9.974493949; program-owned accounts left: 26
+   (deploy's final Upgrade tx failed with 'invalid account data' — buffer 2boQoaJ1 left written; simulate-upgrade.ts then succeeded; upgrading from that buffer)
+Signature: 5qLpLCXbKfs7b9pWuScsuHYpbr49PXVKZ5YeG3UfdXPTpV7FvEzK9mEEEXTPjkQBcrwBmyNYHCb9KWae4pyDDnc
+
+on-chain head sha256 (first 28720 B): 8c96e143bc5bd6fdc659c273bc2e39caeb8a814b8a72142eb5c06dc88f1e2b30 (rescue ELF 8c96e143...)
+== DRY
+program CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv on mainnet, live=false, funder SOL before 10.178567789
+SIM rescue oV788bVs2QTFNY9ej5CjiGtJFL5k7p4fgihxk2e2ee7: err=null
+SIM rescue 8gvf4ibnkDRxsdWfXVubMGYSEHkGkyKHsrjSYEZxNwW1: err=null
+SIM rescue DWkSpSBKGbZv7qH5G3C5whW6tAr4taK5AMCDgAbzsP24: err=null
+SIM rescue 9jawqiCjVmtvyp3SM2QFwgfpYrRBewPuCt7YrbQWAXR: err=null
+SIM rescue 4vHUQ56iuHCjYhcT99K6aU7MV6vtF8b8Bi3L2CoBJsE3: err=null
+SIM rescue EevSNcptzjhT7dxBgaLVTX4xFYzQn896aQApYkxMZwDL: err=null
+SIM sweep 0..19: err=null
+SIM sweep 20..25: err=null
+funder SOL after 10.178567789; program-owned accounts left: 26
+== LIVE rescue
+program CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv on mainnet, live=true, funder SOL before 10.178567789
+token oV788bVs2QTFNY9ej5CjiGtJFL5k7p4fgihxk2e2ee7 mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=8326 lamports=1488440 pda=FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk bump=254 -> transfer to 4snnzhe6XrsoZECrWerCa3SAsifFRcwEbBW8dXeAxG7H then close
+TX rescue oV788bVs2QTFNY9ej5CjiGtJFL5k7p4fgihxk2e2ee7: sx3r7mTAsut3ToetBt8Fro5GR2iS2qJA1ZbY2i8PKVqvT9imkNLniZuuNRWjcqgnAPHtn5Ebp9qUWKQUo8zMd9R
+token 8gvf4ibnkDRxsdWfXVubMGYSEHkGkyKHsrjSYEZxNwW1 mint=So11111111111111111111111111111111111111112 amount=0 lamports=1488440 pda=FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk bump=254 -> close to funder (native)
+TX rescue 8gvf4ibnkDRxsdWfXVubMGYSEHkGkyKHsrjSYEZxNwW1: 3N7zQtCtqnQ2tZffSxSESEysmoMhHK6aUa9rUyRhmotSuR2wAnwdQAJD246QF9FpyMcXnF272EdP7on7ie5K6QRt
+token DWkSpSBKGbZv7qH5G3C5whW6tAr4taK5AMCDgAbzsP24 mint=So11111111111111111111111111111111111111112 amount=119259 lamports=1607699 pda=FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk bump=254 -> close to funder (native)
+TX rescue DWkSpSBKGbZv7qH5G3C5whW6tAr4taK5AMCDgAbzsP24: 3Wof8s3qeeqtUWuGLp3KrMuK7R7xGPf4JQ1VrELQV2gqrVxAq9hhEoRd4wnf3hanyocmTU1dpmYeLjcj69kDvjpF
+token 9jawqiCjVmtvyp3SM2QFwgfpYrRBewPuCt7YrbQWAXR mint=So11111111111111111111111111111111111111112 amount=0 lamports=1488440 pda=5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m bump=255 -> close to funder (native)
+TX rescue 9jawqiCjVmtvyp3SM2QFwgfpYrRBewPuCt7YrbQWAXR: Q6rjKtkppZqMXiWbNgRnPaxXpsKHorHd3BixXJCSJroQ3DaZAhbD3tpo856K7jDxsZ5UqhEA4bEq3g5aNu9bdNb
+token 4vHUQ56iuHCjYhcT99K6aU7MV6vtF8b8Bi3L2CoBJsE3 mint=So11111111111111111111111111111111111111112 amount=5896368 lamports=7384808 pda=5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m bump=255 -> close to funder (native)
+TX rescue 4vHUQ56iuHCjYhcT99K6aU7MV6vtF8b8Bi3L2CoBJsE3: 5SdHTvZgoncLCoMh1Z492Nym7v8a55NJjuf1wjaF5xnd5YdVkSXHjobBzXHizMxAJshgboA459kJAvjexSNBhPAm
+token EevSNcptzjhT7dxBgaLVTX4xFYzQn896aQApYkxMZwDL mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=335485 lamports=1488440 pda=5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m bump=255 -> transfer to 4snnzhe6XrsoZECrWerCa3SAsifFRcwEbBW8dXeAxG7H then close
+TX rescue EevSNcptzjhT7dxBgaLVTX4xFYzQn896aQApYkxMZwDL: aPTxhkj2NhLYi6rAjVFaxSBexAUpcHztDopni5912x2fj3YaWuXoNXQKRxVFDwUQD5iiHTWN8HSKv1hEXT9Bqz8
+TX sweep 0..19: 5sdbUgRg1YW2vQdoD2KVABKB4TnSXQUZnLG2p1MJhcpb1Sn8b1LBhC7FxwLk5V9aKkDHjPrmk3k5AGhHUZxUi71q
+TX sweep 20..25: 3bKJXLFBJGfEwvhkuCqnABzqJXjATNWUUZEN6RmrHCPThNQN5hTYVAi5utGTHnMZJxquMx31xP7BfEEEgFVRzk1K
+funder SOL after 10.220057616; program-owned accounts left: 6
+   verified: CH9WN program-owned accounts 0 (finalized); funder USDC ATA 4snnzhe6 148.291362 -> 148.635173 (+0.343811 = inventory 0.335485 + 0.008326); 6 PDA token accts closed (wSOL 0.006015627 unwrapped to funder)
+== CLOSE CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv
+Closed Program Id CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv, 0.074399475 SOL reclaimed
+== CLOSE BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz
+Closed Program Id BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz, 0.20407884 SOL reclaimed
+== CLOSE D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7
+Closed Program Id D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7, 0.23212044 SOL reclaimed
+== CLOSE GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX
+Closed Program Id GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX, 0.10158476 SOL reclaimed
+== close leftover mainnet buffers
+Buffer Address                               | Authority                                    | Balance
+== BURN EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB
+Account Type: Program
+Authority: none
+Authority: none
+   sha256 pre 02ec25aa994ffe962fceae93500a897fa251586c2102dd7417cbf1b01936284a post 02ec25aa994ffe962fceae93500a897fa251586c2102dd7417cbf1b01936284a UNCHANGED
+== BURN GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm
+Error: Setting authority failed: RPC response error -32002: Transaction simulation failed: Error processing Instruction 0: invalid account data for instruction; 3 log messages:
+  Program BPFLoaderUpgradeab1e11111111111111111111111 invoke [1]
+  Program targets SBPF V0, but finalizing requires SBPF V3 or newer
+  Program BPFLoaderUpgradeab1e11111111111111111111111 failed: invalid account data for instruction
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+   sha256 pre 5f9e564b0db3802033dbe3d2c945a4075eed33f3edf7839474c3e7ffd6996f3b post 5f9e564b0db3802033dbe3d2c945a4075eed33f3edf7839474c3e7ffd6996f3b UNCHANGED
+== BURN EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR
+Error: Setting authority failed: RPC response error -32002: Transaction simulation failed: Error processing Instruction 0: invalid account data for instruction; 3 log messages:
+  Program BPFLoaderUpgradeab1e11111111111111111111111 invoke [1]
+  Program targets SBPF V0, but finalizing requires SBPF V3 or newer
+  Program BPFLoaderUpgradeab1e11111111111111111111111 failed: invalid account data for instruction
+Authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+   sha256 pre ccb26bef36235204e9ec6ac3e069fd1be1fc145fd969b2e7f9d2505f883ff052 post ccb26bef36235204e9ec6ac3e069fd1be1fc145fd969b2e7f9d2505f883ff052 UNCHANGED
+== BURN B4v96XfX4df9NtPbHjYsLTYkrjccGqWt4nsgyPpJbCSN
+Account Type: Program
+Authority: none
+Authority: none
+   sha256 pre 2999b08f53fbbd7db9c2ac54a04fcd24a71d09d82c50ec1dd9fba79c98ee452a post 2999b08f53fbbd7db9c2ac54a04fcd24a71d09d82c50ec1dd9fba79c98ee452a UNCHANGED
+== BURN 6NeT5VYzF2DAj8RcUJtLfgv21CR8WiehNpABFV1t4M3Q
+Account Type: Program
+Authority: none
+Authority: none
+   sha256 pre 925637b808a4b1536d761c5100bca40d39f0bc54a184a0b96982d851b7e78c0d post 925637b808a4b1536d761c5100bca40d39f0bc54a184a0b96982d851b7e78c0d UNCHANGED
+== BURN D8V9aNXEPjgan1Kz4wjYrW5UJZzJWsGYsVJpa6NPtEMw
+Account Type: Program
+Authority: none
+Authority: none
+   sha256 pre bb528ccb738d50cf65d369c424e85f29d0299dddd937168e81c7422ee9819625 post bb528ccb738d50cf65d369c424e85f29d0299dddd937168e81c7422ee9819625 UNCHANGED
+== burn tx signatures (latest tx on each ProgramData account)
+   EUj4 set-upgrade-authority --final: QmvYkzE7NvTD18wRq64azYz8BUug5qD7kAC15eT8wKodbhN8DrL5LMK11i9QmqFJeBVbAwJtodz2FYUyoeV7eVi
+   B4v96 set-upgrade-authority --final: 2TUWyv9PRuMUbYkfcjmdxErgjinmzSMAo6Mm9YMD7zZxa54sYkYmKGA5zE9UWGhopDoSgTMu9HapSauRmWVVfry3
+   6NeT5 set-upgrade-authority --final: 4wHVzvxJviRDwGwKqV1QmTmtSwrAywx4kCbRi85H1EtmUEdJA9RXw39jcMQ4t5bCrSHCh4q3YFPPC7KWyD9RgQKa
+   D8V9a set-upgrade-authority --final: 2aE455jbsFEpiUAKRYp6QqZRY2gkX34iwgVh2Zg2KwsJVRHAT3YbhEx7ATrefqQNLjGoWKFVRgY9K89ew1DK5P3u
+== NOT burned: GVV4H (r1 core) and EFLg (r1 matcher) — loader: 'Program targets SBPF V0, but finalizing requires SBPF V3 or newer'; authority stays funder, code unchanged; escalated to coordinator
+== r1 GVV4H / EFLg: authority -> incinerator (SBPF V0 cannot be --final; coordinator-approved equivalent)
+-- pre execution probe
+PROBE GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm err={"InstructionError":[0,{"Custom":123}]} units=40
+   Program GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm invoke [1]
+   Program GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm consumed 40 of 200000 compute units
+   Program GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm failed: custom program error: 0x7b
+PROBE EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR err={"InstructionError":[0,{"Custom":123}]} units=24
+   Program EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR invoke [1]
+   Program EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR consumed 24 of 200000 compute units
+   Program EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR failed: custom program error: 0x7b
+SIM GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm err=null
+   Program BPFLoaderUpgradeab1e11111111111111111111111 invoke [1]
+   New authority Some(1nc1nerator11111111111111111111111111111111)
+   Program BPFLoaderUpgradeab1e11111111111111111111111 success
+TX 37o659kXqo4k8Pftzxzuzkkg1jJ8MGo5njqqCZaj5bXwVJHRzRPQf1TnavRsRELuJfmUKrWeXbPKx58Kcx9JTHid
+SIM EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR err=null
+   Program BPFLoaderUpgradeab1e11111111111111111111111 invoke [1]
+   New authority Some(1nc1nerator11111111111111111111111111111111)
+   Program BPFLoaderUpgradeab1e11111111111111111111111 success
+TX 5SFg3vpX2dnYGPeYpFyYdG8sNv88mjDCKa7bFGNwjiKKCRMNcyUicaQmAY584KoBKMfoW5Wu7gDC4CbCJ7sk62Pm
+-- post verify
+   GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm Authority: 1nc1nerator11111111111111111111111111111111
+   sha256 pre 5f9e564b0db3802033dbe3d2c945a4075eed33f3edf7839474c3e7ffd6996f3b post 5f9e564b0db3802033dbe3d2c945a4075eed33f3edf7839474c3e7ffd6996f3b UNCHANGED
+   EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR Authority: 1nc1nerator11111111111111111111111111111111
+   sha256 pre ccb26bef36235204e9ec6ac3e069fd1be1fc145fd969b2e7f9d2505f883ff052 post ccb26bef36235204e9ec6ac3e069fd1be1fc145fd969b2e7f9d2505f883ff052 UNCHANGED
+PROBE GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm err={"InstructionError":[0,{"Custom":123}]} units=40
+   Program GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm invoke [1]
+   Program GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm consumed 40 of 200000 compute units
+   Program GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm failed: custom program error: 0x7b
+PROBE EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR err={"InstructionError":[0,{"Custom":123}]} units=24
+   Program EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR invoke [1]
+   Program EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR consumed 24 of 200000 compute units
+   Program EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR failed: custom program error: 0x7b
+-- execution probe on the --final programs
+PROBE EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB err={"InstructionError":[0,{"Custom":123}]} units=44
+PROBE B4v96XfX4df9NtPbHjYsLTYkrjccGqWt4nsgyPpJbCSN err={"InstructionError":[0,{"Custom":123}]} units=24
+PROBE 6NeT5VYzF2DAj8RcUJtLfgv21CR8WiehNpABFV1t4M3Q err={"InstructionError":[0,{"Custom":123}]} units=44
+PROBE D8V9aNXEPjgan1Kz4wjYrW5UJZzJWsGYsVJpa6NPtEMw err={"InstructionError":[0,{"Custom":123}]} units=25
+
+######## MAINNET SUMMARY
+funder SOL 10.049055101 -> 10.839257491 (net +0.790202390 after all fees)
+  programdata reclaimed: CH9WN 0.204078840 (0.129679365 refunded when the upgrade shrank programdata to the rescue ELF,
+    0.074399475 at close), BTJX4 0.204078840, D9P5A 0.232120440, GAtao 0.101584760  => 0.741862880
+  CH9WN rescue: 6 PDA token accounts closed (rent 0.008930640) + wSOL 0.006015627 unwrapped + 26 program-owned
+    accounts swept (0.033650) ; USDC +0.343811 to funder ATA 4snnzhe6 (148.291362 -> 148.635173)
+  abandoned (closed programs' remaining accounts): BTJX4 2 (0.004877), D9P5A 3 (0.027716), GAtao 2 (0.001951) SOL rent
+Keys burned (--final, Authority none, sha256 unchanged, still executes): EUj4 (r4 core), B4v96 (r1 adapter), 6NeT5 (r3 core), D8V9a (r3 reward)
+Authority -> incinerator (SBPF V0 cannot be finalized; sha256 unchanged, still executes): GVV4H (r1 core), EFLg (r1 matcher)
+Funder-authority programs left on mainnet: none (`solana program show --programs` empty). Buffers: none.
+Stranded by decision (unchanged): r4 core 0.311232 USDC rewards bucket; r3 our $23 insurance + $94.74 in DEX HqEbFccT.
