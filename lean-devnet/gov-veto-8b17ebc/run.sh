@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # DEVNET ONLY: percolator-lean 8b17ebc veto smoke (scripts/_gov-veto-devnet.ts).
+# NOTE (fe3ad04): the script now targets percolator-lean fe3ad04 by default; for new runs use lean-devnet/incentives-fe3ad04/{gov-veto,ux}/run.sh (this wrapper writes into the 8b17ebc-era evidence dir).
 #   run.sh <log> <phase>    output (api-key masked) tee'd to lean-devnet/gov-veto-8b17ebc/logs/<log>.txt
 # Env passed through: GV_TAG (one set of realms / distributor per tag), GV_EPOCH (slots, default 200).
 set -uo pipefail

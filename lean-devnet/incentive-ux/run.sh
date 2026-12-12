@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # DEVNET ONLY: the incentives user-journey test (scripts/_inc-ux-devnet.ts) on the round-11 devnet mirror.
+# NOTE (fe3ad04): the script now targets percolator-lean fe3ad04 by default; for new runs use lean-devnet/incentives-fe3ad04/{gov-veto,ux}/run.sh (this wrapper writes into the 8b17ebc-era evidence dir).
 #   run.sh <log> [script]     output (api-key / Bearer masked) tee'd to lean-devnet/incentive-ux/logs/<log>.txt
 # Env passed through: IUX_TAG (one distributor + four wallets per tag), IUX_EPOCH (slots, default 200), IUX_FIXED.
 set -uo pipefail

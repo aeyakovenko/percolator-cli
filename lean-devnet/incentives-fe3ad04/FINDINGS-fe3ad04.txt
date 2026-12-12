@@ -40,12 +40,16 @@ RESULTS
                         deposited      shares        value now    reward    per share   per $ of value now   per $ deposited
      bob (pre-drain)    $5.000000      5,000,000    $0.014792     7,288     1.457e-3    492,699              1,458
      mallory (post)     $1.000000    338,009,126    $0.999999   492,711     1.457e-3    492,711            492,711 (338x bob)
-   - By shares and by CURRENT value the split is fair (equal per share, equal per $ of NAV): a late cheap-share depositor does
-     NOT take more than her current stake from same-target holders. Bob's 338x worse "per $ deposited" is his drain loss.
-   - What remains: each target's slice is fixed by weight, independent of its TVL. A drained / tiny target pays its whole slice
-     to whoever is in it: control epoch 1, bob's $0.0148 of value got 500,000 (50% of the epoch; 4.8% on the old build); epoch 2,
-     mallory's $1 got 492,711 vs alice's $100 500,000 = ~98x alice per $ of value. The fix caps the damage to OTHER targets at
-     the drained target's weight; it does not cap the APR inside a low-TVL target (arguably the intended refill incentive).
+   - The numbers that carry information: bob, who bore the loss, went from 500,000 (epoch 1, alone in the target) to 7,288
+     (-98.5%) because of a $1 deposit made after the loss; per dollar DEPOSITED mallory earns 338x bob. (Equal reward per share
+     and per $ of current value is an identity inside one pool - value = shares x NAV / totalShares - not a measurement.)
+   - Two readings, the call is the owner's: (a) share-time by design - rewards follow the capital at risk NOW, and a cheap
+     post-loss deposit is exactly the refill the buffer needs; (b) the loss-bearers are diluted by whoever arrives after the
+     loss, and the fresh capital takes almost the whole slice the old holders were earning. fe3ad04 does not change this.
+   - Related: each target's slice is fixed by weight, independent of its TVL. A drained / tiny target pays its whole slice to
+     whoever is in it: epoch 1, bob's $0.0148 of value got 500,000 (50% of the epoch; 4.8% on the old build); epoch 2, mallory's
+     $1 got 492,711 vs alice's $100 500,000 (~98x alice per $ of value). The fix caps the damage to OTHER targets at the
+     drained target's weight; it does not cap the APR inside a low-TVL target.
    - Unsubmitted receipts (the funder's deploy deposit, 4,999,000 shares) earn nothing and leave their part to the submitters.
    - Cost: every target's first submitter of an epoch now pays a 104 B pool (597,400 lamports devnet, never refunded): N targets
      = N pools per epoch (the UX journey shows it: ivan's first insurance submit paid checkpoint + pool, 1,339,000).
@@ -72,7 +76,8 @@ RESULTS
      active 6000 / pending 2000, targetWeightBound = 6000, so the reserve stays 10000 while the weights in force sum to 6000.
      On devnet (reserve bed, cfg of tag r1): epoch-2 cap of that target 2,000,000 (weight 2000 in force) yet an AddTarget 1000
      refused 800 (Vcbu8aJYftc1hvva51yBZdJi5yqwToHNMrJnYRHtbbzQ9t42pGiAcKtCuySogVhTQjNPBpraB1ZML8qsQXpn3nR). Workaround: pass and apply a
-     SetTargetWeight of the SAME value again (after the grace window, 819 before): reserve -> 6000
+     SetTargetWeight of the SAME value again (sent after the grace window of the activation epoch; per the source,
+     applySetWeight answers 819 inside it - not sent on chain): reserve -> 6000
      (4BoXWBtjb1F6qsxx7F8SDtMh5JENXPQkd9DKDEetErRM9KQq6cqCdFA5pTGYXjH9bzwrrrkeD6kNUZ1E7wMFxUWw), then the AddTarget lands -> 7000
      (219Bcnbgfs4p2ZEy22ozt28ru2srzXBEoF1GoCPQpRemc4Xx9KsVVCwtvu2UHGJVTfYCS1yWf9QYVQ19gEQnXW6u). Fail-safe (never over-allocates), but a
      decrease costs two governance proposals before the freed weight can be used. Client: incWeightBound / incWeightReserveAfter
@@ -86,9 +91,9 @@ RESULTS
    (SubmitReceipt with another target's pool / VetoPendingActivation with the wrong target record: 802 too, bed 2.)
 
 5. Regression
-   governance veto flow on fe3ad04 (gov-veto/logs/02-04): bed 2 50 ok / 1 failed, stack 7 / 0, reserve 12 / 0. The one FAIL is a
-     stale assertion of the script (it expected targetCount 3 after the AddTarget veto, but the run re-applied Px right before the
-     check: 4 is correct); fixed in the script. Mint-rate / weight / AddTarget vetoes, wrong-target 802, replays 800 / 701,
+   governance veto flow on fe3ad04 (gov-veto/logs/02-06): stack 7 ok / 0, reserve 12 / 0; bed 2 first run (tag f1, the source
+     of the unit-test fixtures) 50 ok / 1 failed - a stale script assertion (targetCount 3 expected after the AddTarget veto, but
+     the run re-applied Px right before the check: 4 is correct); fixed, and bed 2 re-run with tag f2: 51 ok / 0 failed, exit 0 (logs/06-inc-f2). Mint-rate / weight / AddTarget vetoes, wrong-target 802, replays 800 / 701,
      not-vetoed 813, vetoed-before-apply 813 / 800, too-late 800, re-proposals, ivy claimed the whole 5,000,000 slice of epoch 2,
      CloseAppliedProposal / CloseProposal, vetoed original never closable (705): all as on 8b17ebc.
    UX journey on fe3ad04 (ux/logs/f1.txt, ux/journey-f1.jsonl; round-11 devnet mirror, real Pyth, genesis vault 5000 /
@@ -102,6 +107,18 @@ RESULTS
      (ivan's claim into ALEX's ATA landed again); a pool must be opened DURING its epoch - now PER TARGET: nobody submitted the
      buffer target in epoch 2, so its 2,400,000 slice was never minted (pool 2 buf: none) while the other targets were unaffected.
      Each target's slice is lost separately; a grace-window submitter keeper would now have to open N pools per epoch.
+
+FINDING (medium, behaviour change, UX / keeper): every target now needs its OWN opener during each epoch.
+   InitEpochPool works only while its epoch is current (803 after), and a receipt can only be scored in its target's pool. On
+   8b17ebc one submit of ANY target opened the single pool, so a late user could still grace-submit: in the identical 8b17ebc
+   journey (lean-devnet/incentive-ux/logs/04-journey-r3, 02-journey-r2) bea's and alex's buffer receipts got their epoch-2
+   score in epoch 3's grace window ("submit-prev (epoch 2)"). On fe3ad04 (ux/logs/f1) nobody touched the buffer target during
+   epoch 2, its pool never existed, and the same grace step went to epoch 3 ("submit (epoch 3)"): their epoch-2 buffer rewards
+   (the 2,400,000 slice) are lost and never minted. No funds at risk; users of a quiet target lose whole epochs unless someone
+   (keeper / client) opens every target's pool every epoch.
+
+OLD WRAPPERS: lean-devnet/gov-veto-8b17ebc/run.sh and lean-devnet/incentive-ux/run.sh now run the fe3ad04 defaults of the
+  updated scripts but would tee into the 8b17ebc evidence dirs: use lean-devnet/incentives-fe3ad04/{gov-veto,ux}/run.sh.
 
 CLIENT (src/lean/incentives-module.ts)
   INC_CFG_SIZE 208, INC_POOL_SIZE 104; IncentiveConfig.weightReserve; IncEpochPool.target; deriveIncPool(inc, TARGET RECORD, e)
