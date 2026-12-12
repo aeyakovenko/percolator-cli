@@ -84,3 +84,23 @@ test("the formatters", () => {
   assert.equal(fmtPct(1_500n), "15.00%"); assert.equal(fmtPct(null), "never");
   assert.equal(fmtMove("BTC", "-", null), "BTC never (not even at -100%)"); assert.equal(fmtMove("ETH", "+", 2_728n), "ETH +27.28%");
 });
+
+test("#139.2 planCross: a resumed UNEVEN cross commits the held leg's margin first — neither the taker's nor the LP's IM limit is exceeded", () => {
+  // two $1 legs, IM 5 %, 19x asked; leg A already holds 800 units, leg B nothing
+  const leg = (symbol: string, held: bigint) => ({ symbol, takerIsLong: symbol === "A", mark: $(1), maxInvQty: $(10_000), maxFillQty: $(1_000), lpInvSameSide: held, held });
+  const legs = [leg("A", $(800)), leg("B", 0n)];
+  const im = (p: ReturnType<typeof planCross>) => p.legs.reduce((a, l) => a + (l.notional * 500n + 9_999n) / 10_000n, 0n);
+  // LP-limited: LP $500 -> entry cap $50 of IM, $47.50 at 95 %
+  const lp = planCross({ equity: $(200), leverageBps: 190_000n, imBps: 500n, legs, lp: { equity: $(500), maxUtilBps: 0n, allowedCount: 2n } });
+  assert.ok(im(lp) <= $(47.5), `LP-limited IM ${im(lp)}`);
+  assert.deepEqual(lp.legs.map((l) => [l.qty, l.toOpen, l.limit]), [[$(800), 0n, "lpMargin"], [$(150), $(150), "lpMargin"]]);
+  // taker-limited: $50 of equity -> $47.50 of IM at 95 %
+  const tk = planCross({ equity: $(50), leverageBps: 190_000n, imBps: 500n, legs, lp: { equity: $(5_000), maxUtilBps: 0n, allowedCount: 2n } });
+  assert.ok(im(tk) <= $(47.5), `taker-limited IM ${im(tk)}`);
+  assert.deepEqual(tk.legs.map((l) => [l.qty, l.toOpen]), [[$(800), 0n], [$(150), $(150)]]);
+  assert.ok(tk.notes.some((n) => /own initial margin/.test(n)));
+  // a held leg alone over the limit: nothing more is opened (it is never planned down either)
+  const over = planCross({ equity: $(30), leverageBps: 190_000n, imBps: 500n, legs, lp: { equity: $(5_000), maxUtilBps: 0n, allowedCount: 2n } });
+  assert.deepEqual(over.legs.map((l) => [l.qty, l.toOpen]), [[$(800), 0n], [0n, 0n]]);
+  assert.ok(over.notes.some((n) => /over a margin limit by itself/.test(n)));
+});
