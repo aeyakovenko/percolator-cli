@@ -1,0 +1,1 @@
+rooted 42733; implemented_by 41, non-ctorIdx: []; LeanSVM.Compiler.* rooted: 4816; private Percolator/LeanSVM constants 12039 (8223 theorems; 87 in new/changed namespaces); private constants with non-standard axioms: 0 []

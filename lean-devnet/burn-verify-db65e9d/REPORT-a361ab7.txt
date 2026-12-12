@@ -8,6 +8,7 @@ Nothing was sent to any chain.
 Files
   a361ab7/build.sh, elf-log.txt, proofs-log.txt    build of a fresh clone (tree /home/ubuntu/build-tree/a361ab7)
   a361ab7/AuditAxioms.lean + -output.txt           our axiom walk over the WHOLE Verify tree, plus an attribute scan
+  a361ab7/AuditPrivate.lean + -output.txt          follow-up: private constants, implemented_by remainder, counts
   lean/FlatExitNI.lean + -output.txt               scenario C of our own sim: exercises the new flat-exit theorem on
                                                    the real handlers
 
@@ -19,7 +20,8 @@ TL;DR
     un-flatten it or delegate it. The owner can then withdraw all of it with op 7.
   - "Unconditional" overstates it. The withdrawal half still assumes three things: the single-DEX scope
     (`VaultScopedTrace`), `Inv` at the start, and the bucket-sum invariant at the ENDPOINT. That invariant is proved
-    only at genesis; no lemma shows it is preserved.
+    only at genesis; no lemma shows it is preserved. The endpoint premise is not new: ccce611's T1b already had it,
+    but REPORT.txt missed it.
   - "Vault/insurance exit liveness" overstates it badly. The two modules are Nat arithmetic plus documented
     obstructions, and their docstrings say so. The AMM-unwind theorem ASSUMES progress (`UnwindProgress`). That
     progress is exactly the counterparty that is missing in the 600/603 case.
@@ -61,20 +63,32 @@ per the earlier read-only scan. So every new theorem is about exactly the deploy
     - TypedVaultSpecs: `handleDepositCollateral_complete` keeps its old statement, now derived from a stronger
       `_noWrap` variant that adds the no-overflow fact.
   - Hygiene audit (`#audit_namespace`): PASSED, with a NONZERO theorem count, for every new namespace, both in-file
-    and in TypedHygieneCheck:
-    - TypedCoreNoninterference 48, NiSimpleVault 8, NiRefreshClaimSupport 25, NiRefreshClaim 13, NiTrade 55;
-    - UnconditionalExit 5, VaultExitLiveness 30, InsExitLiveness 20; TypedMigrationBounty 26.
-  - Our own audit (a361ab7/AuditAxioms-output.txt). It imports `Percolator` plus all 66 Verify modules.
+    and in TypedHygieneCheck. Counts are given as in-file / central:
+    - TypedCoreNoninterference 47/48, NiSimpleVault 8/8, NiRefreshClaimSupport 25/25, NiRefreshClaim 13/13,
+      NiTrade 55/55;
+    - UnconditionalExit 5/5, VaultExitLiveness 30/30, InsExitLiveness 20/20; TypedMigrationBounty 25/26.
+    - The central audit sees one more constant than the in-file one for Noninterference and MigrationBounty.
+      MigrationBounty is unchanged since ccce611, where it was 25.
+      - Most likely cause: an auxiliary lemma that a later importing module generates in that namespace (equation
+        lemmas are generated on demand). We did not identify it by name.
+      - It is cosmetic either way: it is covered by the walk, which found nothing non-standard.
+  - Our own audit (a361ab7/AuditAxioms-output.txt). It imports `Percolator` plus all 65 Verify modules (66 imports).
     - `#print axioms` of the 16 headline theorems (new + T1 + T-loader): each is a subset of
       {propext, Classical.choice, Quot.sound}.
     - Independent kernel-term walk: 42,733 constants (26,154 theorems; was 42,333 / 25,830). The union of axioms is
-      {propext, Quot.sound, Classical.choice}, and 0 constants use anything else. This time the walk also reached
-      LeanSVM.Compiler.* constants.
+      {propext, Quot.sound, Classical.choice}, and 0 constants use anything else.
+      - The rooted set includes 4,816 LeanSVM.Compiler.* constants. This shows only that they are axiom-clean, not
+        that the compiler is correct, so G1 is NOT narrowed.
     - @[extern]: 0.
-    - @[implemented_by]: 41. All of them are the auto-generated `*.ctorIdx` helpers that Lean attaches to inductive
-      types. None is a user override.
-    - The 8 new namespaces hold 236 public constants (188 theorems). Private theorems have mangled names and are not
-      in that count; they are still covered by the walk.
+    - @[implemented_by]: 41. All 41 are the auto-generated `*.ctorIdx` helpers that Lean attaches to inductive types:
+      filtering out `ctorIdx` leaves the empty list (AuditPrivate-output.txt). None is a user override.
+    - The 8 new namespaces hold 236 public constants (188 theorems).
+    - Private constants: the rooted walk does NOT include them, because a private name's root is `_private`. Only
+      privates reachable from a public constant get walked that way.
+      - Follow-up AuditPrivate.lean runs Lean's `collectAxioms` on EVERY private constant whose user name is
+        Percolator/LeanSVM-rooted: 12,039 constants (8,223 theorems; 87 in the new/changed namespaces).
+      - 0 use a non-standard axiom.
+      - Note: this follow-up uses Lean's own collectAxioms traversal, not our independent walker.
   - Self-test of the walker: see lean/AuditSelfTest-output.txt (unchanged method).
 
 =====================================================================================================================
@@ -118,7 +132,9 @@ N3 core_unconditional_flat_withdraw_after_other_users              (the headline
      - sums : TypedChainBucketSumsConserved at the ENDPOINT cN. Meaning: the sum over live portfolios of
        capital + lockedMm = Dex.totalCapital, and the sum over markets of I + B + F = Dex I + B + F;
      - the owner is an allowed, on-curve signer;
-     - well-formed SPL mint and destination (initialized, right mint and decimals, no delegate, no overflow);
+     - well-formed SPL mint and destination: initialized, right mint and decimals, and no overflow. The checks at
+       offset 109 (`vaultNN`/`destNN`) are the SPL token-account is_native COption tag = 0, i.e. neither account is
+       wrapped SOL. They are NOT a delegate check; the delegate tag is at 72;
      - the vault PDA derivation; distinct accounts; and ix = op 7 with amount = CURRENT capital.
    Result: cap0 <= amount, and an owner-only op 7 succeeds and pays exactly `amount`:
      - vault SPL -= amount, destination += amount, portfolio capital = 0;
@@ -229,11 +245,16 @@ G1  ELF<->Lean link = lean-svm TCB; T-loader       STILL OPEN / UNCHANGED     Ty
     exact-size premise FAILS on padded mainnet                                diff. The mainnet ProgramData accounts
     ProgramData                                                               remain outside T-loader. The freeze on
                                                                               mainnet still rests on Agave's loader.
-(new) endpoint bucket-sum invariant `sums`         OPEN PREMISE of N3         Proved at genesis only, with no
-                                                                              preservation lemma. Our sims observe it
-                                                                              at every phase (all 12 checks in
-                                                                              scenario C), so it is very likely true,
-                                                                              but it is assumed, not proved.
+(missed in REPORT.txt) endpoint bucket-sum       OPEN PREMISE of T1b AND N3 Not new: T1b (ccce611,
+    invariant `sums`                                                          TypedMigrationBounty.lean:222) already
+                                                                              took it, and REPORT.txt did not flag
+                                                                              it. Proved at genesis only, with no
+                                                                              preservation lemma. Scenario C observes
+                                                                              it at all 8 of its checkpoints.
+                                                                              Scenarios A/B only checked Dex-level
+                                                                              conservation, never the per-portfolio
+                                                                              sum. Likely true, but assumed, not
+                                                                              proved.
 G5  "no LVR / oracle / keeper attacks"             UNCHANGED
 
 Are any hypotheses vacuous or unrealistic?
@@ -241,7 +262,7 @@ Are any hypotheses vacuous or unrealistic?
     transfers from her own wallet (externalTx). In practice: "stop using that key until you withdraw". It is not
     vacuous: scenario C satisfies it.
   - N0 is realistic for anyone who has closed out. It excludes exactly the users who need liveness most.
-  - `sums` is realistic (it holds in every simulated state) but unproved.
+  - `sums` is realistic (it holds at every scenario-C checkpoint) but unproved.
   - UnwindProgress (V) is unrealistic precisely in the dangerous case. It assumes a counterparty.
   - None of the theorems assumes a fresh oracle or AMM liquidity: N1-N3 hold with a dead or live feed, and the
     withdrawal needs no oracle at all, since op 7 from a flat portfolio has no staleness check (consistent with the
@@ -250,8 +271,9 @@ Are any hypotheses vacuous or unrealistic?
 =====================================================================================================================
 5. OWN SIM: scenario C (lean/FlatExitNI.lean, -output.txt)
 =====================================================================================================================
-Same library and CPI glue as scenarios A/B (REPORT.txt section 3). It ran on the a361ab7 tree; the program sources are
-identical to ccce611, and the result is the same on both trees. 130 txs, FAILURES (0), 23/23 CHECKs ok, 81 s.
+Same library and CPI glue as scenarios A/B (REPORT.txt section 3). It ran on the a361ab7 tree, and also on the ccce611
+tree; the program sources are identical. The two outputs are identical byte for byte apart from the wall-time line.
+130 txs, FAILURES (0), 23/23 CHECKs ok (8 of them bucket-sum checks), 81 s.
   - grace deposits 200, opens long 2 BTC + short 1 ETH against the AMM, and closes both (mode 1).
   - At c0 she satisfies N0 exactly: capital 199.369975, totalIm 0, lockedMm 0, matcherCtx 0, no legs.
   - From c0 on, `send` THROWS if grace is among the signers of any transaction, committed or refused.
@@ -297,7 +319,7 @@ U1 Title / naming overclaim.
    - "unconditional flat withdrawal": it is conditional on VaultScopedTrace, Inv at c0, and endpoint `sums`.
    - Suggest renaming or rewording (e.g. "flat noninterference + endpoint-backed withdrawal; vault/insurance exit
      arithmetic").
-U2 `TypedChainBucketSumsConserved` has no preservation theorem. Proving it inductive over AgaveTrace (the companion of
+U2 `TypedChainBucketSumsConserved` (already a premise of T1b at ccce611) has no preservation theorem. Proving it inductive over AgaveTrace (the companion of
    programAgaveTrace_preserves_globalInv) would make N3 hold from genesis, with no endpoint assumption.
 U3 Live-oracle exit for NON-flat traders (B1) is still unproved and is in fact false without a counterparty
    (600/603 after the LP drains).
@@ -309,12 +331,16 @@ U4 NoOwnerSignTrace could be weakened to "no Core transaction signed by the owne
 U5 (carried over, unchanged) T-loader's exact-size premise: relax it to an ELF prefix + zero padding, so it covers the
    padded mainnet ProgramData accounts. Also cover the non-core programs and the buffer pool.
 U6 Cosmetic: TypedHygieneCheck lists the 6 TypedCore NI namespaces in its audit list but does not import them
-   directly. The log still shows nonzero counts (48/8/25/13/55/5), so they reach it transitively; no action needed.
+   directly. Its central audit still shows nonzero counts (48/8/25/13/55/5), so they reach it transitively; no action
+   needed.
 
 VERDICT for the deployed (immutable) code
   - a361ab7 adds a real, kernel-checked, axiom-clean guarantee for the burned programs: a CLOSED-OUT (flat,
     non-delegated) Core portfolio cannot be harmed by anyone else and can always withdraw its full capital.
-  - Two assumptions remain: (i) the endpoint bucket-sum invariant, unproved but observed in all our sims, and
-    (ii) history within this one DEX, for the payout step.
+  - Assumptions that remain:
+    (i)   the endpoint bucket-sum invariant: unproved, but observed at every scenario-C checkpoint;
+    (ii)  history within this one DEX, for the payout step;
+    (iii) `w.Inv c0` at the real mainnet state, still not discharged for the live chain (REPORT.txt section 2);
+    (iv)  the owner signs nothing at all between going flat and withdrawing.
   - It does NOT change the open risks recorded in REPORT.txt B1-B5: live-oracle exits of open positions after the
     vault LP leaves, vault/buffer/reward liveness, CPI composition, and the padded-ProgramData loader premise.
