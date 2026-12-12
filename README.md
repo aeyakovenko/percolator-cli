@@ -4,7 +4,7 @@ TypeScript client for **[percolator-lean](https://github.com/aeyakovenko/percola
 Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.com/aeyakovenko/lean-svm).
 
 - Client: [`src/lean/`](src/lean) (`import … from "percolator-cli/lean"`) — one ABI, the live one
-- Live mainnet deployment (round 10, since 2026-12-11 ~05:10 UTC: percolator_vault + oracle_amm_matcher at percolator-lean `e9d9b6f` (#59 10% entry / 20% exit IM band, 1,856 B AMM ctx), core `05ee246`, reward_module `4f1083d`, adapter/insurance `747e2c9`; insurance + buffer module pools with ~10 min queued exits, vault AMM LP, ~19x cross): [`lean-mainnet-v7.json`](lean-mainnet-v7.json)
+- Live mainnet deployment (round 11, since 2026-12-11 ~19:47 UTC: percolator_vault upgraded in place to percolator-lean `f55ecf6`; the other five programs are round 10's code — oracle_amm_matcher `e9d9b6f`, core `05ee246`, reward_module `4f1083d`, adapter/insurance `747e2c9`; insurance + buffer module pools with queued exits, vault AMM LP, ~19.6x cross): [`lean-mainnet-v8.json`](lean-mainnet-v8.json)
 - Devnet evidence for round 9: [`lean-devnet/747e2c9/`](lean-devnet/747e2c9) (migration rehearsal, mainnet DRY, liquidations on the round-9 layout by the production liquidator).
 - Earlier rounds and program revisions: [History](#history) (their code is in the git history)
 - Keepers, monitor, canary and the deploy runbook: [`scripts/`](scripts); devnet evidence for the live code: [`lean-devnet/r7/`](lean-devnet/r7/README.md), [`lean-devnet/42efdfa/`](lean-devnet/42efdfa/README.md), [`lean-devnet/2e5f160/`](lean-devnet/2e5f160/README.md), [`lean-devnet/cac0572/`](lean-devnet/cac0572/README.md)
@@ -171,7 +171,7 @@ above. Pyth price accounts (push-oracle shard 7): BTC `GJ2bfPSgXcEBWMfuFXicboWqW
 `6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9`. Anyone can post a newer Pyth update to them and crank.
 
 **Keepers we run.** None holds a privileged key; every instruction they send is permissionless, and anyone may run
-their own. Both start scripts read [`lean-mainnet-v7.json`](lean-mainnet-v7.json).
+their own. Both start scripts read the live manifest ([`scripts/lean-live-manifest.sh`](scripts/lean-live-manifest.sh): [`lean-mainnet-v8.json`](lean-mainnet-v8.json)).
 
 - **Two Pyth oracle keepers**, one per market ([`scripts/lean-r5-keepers-start.sh`](scripts/lean-r5-keepers-start.sh),
   running [`scripts/_lean-quote-keeper.ts`](scripts/_lean-quote-keeper.ts)): post a Pyth update and crank on a gap
@@ -204,14 +204,14 @@ Devnet evidence for the code that is live: the round-7 migration rehearsal with 
 
 ### How to play
 
-1. Read the ids from [`lean-mainnet-v7.json`](lean-mainnet-v7.json) (`LEAN_MAINNET` in
+1. Read the ids from [`lean-mainnet-v8.json`](lean-mainnet-v8.json) (`LEAN_MAINNET` in
    [`src/lean/constants.ts`](src/lean/constants.ts) holds the program ids). `markets.BTC` / `markets.ETH` are the
    markets, `ammVault.ctx` is the OracleAmm ctx.
 2. Create a portfolio on the DEX and deposit USDC.
 3. Trade bilaterally, or against the AMM vault with `oracleAmmTradeFresh`.
 
 Read-only snapshot of the round:
-`LEAN_MANIFEST=lean-mainnet-v7.json LEAN_RPC_URL=<rpc> npx tsx scripts/_lean-oi-monitor.ts --once`.
+`LEAN_RPC_URL=<rpc> npx tsx scripts/_lean-oi-monitor.ts --once` (the live manifest by default).
 
 ## Trust model
 
@@ -280,7 +280,7 @@ is still there and can be used again at any time.
 2. What code is running: `solana program dump <program id> out.so`, then hash the **first `ELF size` bytes**:
    `head -c <ELF size> out.so | sha256sum`. A program that was extended before an upgrade (`ExtendProgram`) dumps
    `Data Length` bytes — the ELF followed by zero bytes — so the hash of the whole dump is not the ELF hash. The
-   hashes are in the round-10 table above and in `programs` of [`lean-mainnet-v7.json`](lean-mainnet-v7.json); the ELF
+   hashes are in the round-11 table above and in `programs` of [`lean-mainnet-v8.json`](lean-mainnet-v8.json); the ELF
    sizes:
 
    | program | id | ELF size |
@@ -402,7 +402,7 @@ const ix = trade(P, { dex, market, longPortfolio: pA, longOwner: ownerA.publicKe
 const { instructions } = await withLegRefresh(conn, [ix], { percolator: P }); // refreshes every open leg in the same tx
 
 // --- trade against the AMM vault with ONE signature ---
-// addresses: lean-mainnet-v7.json -> ammVault.{matcherProgram, ctx, lpPortfolio}, markets.{BTC,ETH}.market
+// addresses: lean-mainnet-v8.json -> ammVault.{matcherProgram, ctx, lpPortfolio}, markets.{BTC,ETH}.market
 const ixs = await oracleAmmTradeFresh(conn, P, {
   dex, takerPortfolio, taker: taker.publicKey, lpPortfolio, matcherProgram: oracleAmm, matcherCtx: ammCtx,
   leg: { market: ethMarket, mode: TRADE_MODE.NETTED, takerIsLong: false, maxQty: 3_000n, limitPrice },
@@ -412,7 +412,7 @@ const ixs = await oracleAmmTradeFresh(conn, P, {
 // Fills clamp to maxFillQty; a limit inside the quote reverts with 130 (execPriceClamp). The oracle must be fresh.
 ```
 
-Scripts (each reads `LEAN_MANIFEST`, default [`lean-mainnet-v7.json`](lean-mainnet-v7.json)):
+Scripts (each reads `LEAN_MANIFEST`, default the live manifest, [`lean-mainnet-v8.json`](lean-mainnet-v8.json)):
 
 - read-only snapshot of the round: [`scripts/_lean-oi-monitor.ts`](scripts/_lean-oi-monitor.ts) `--once`
 - the oracle keeper and the liquidator, `--dry` sends nothing:
