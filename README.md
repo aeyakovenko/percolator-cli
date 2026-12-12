@@ -4,8 +4,8 @@ TypeScript client for **[percolator-lean](https://github.com/aeyakovenko/percola
 Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.com/aeyakovenko/lean-svm).
 
 - Client: [`src/lean/`](src/lean) (`import … from "percolator-cli/lean"`) — one ABI, the live one
-- Live mainnet deployment (round 11, since 2026-12-11 ~19:47 UTC: percolator_vault upgraded in place to percolator-lean `f55ecf6`; the other five programs are round 10's code — oracle_amm_matcher `e9d9b6f`, core `05ee246`, reward_module `4f1083d`, adapter/insurance `747e2c9`; insurance + buffer module pools with queued exits, vault AMM LP, ~19.6x cross): [`lean-mainnet-v8.json`](lean-mainnet-v8.json)
-- Devnet evidence for round 9: [`lean-devnet/747e2c9/`](lean-devnet/747e2c9) (migration rehearsal, mainnet DRY, liquidations on the round-9 layout by the production liquidator).
+- Live mainnet deployment (round 11, since 2026-12-11 ~19:47 UTC: percolator_vault upgraded in place to percolator-lean `f55ecf6`; the other five programs are round 10's code — oracle_amm_matcher `e9d9b6f`, core `05ee246`, reward_module `4f1083d`, adapter/insurance `747e2c9`; insurance + buffer module pools with queued exits, vault AMM LP, ~19.6x cross; **upgrade authority of all six programs burned on 2026-12-12 ~01:35 UTC**, so the code is final): [`lean-mainnet-v8.json`](lean-mainnet-v8.json)
+- Devnet evidence for round 11: [`lean-devnet/f55ecf6/`](lean-devnet/f55ecf6) (round-11 rehearsal on devnet, liquidations on the round-11 layout by the production liquidator); the burn check: [`lean-devnet/burn-verify-db65e9d/REPORT.txt`](lean-devnet/burn-verify-db65e9d/REPORT.txt) (proofs built at `ccce611`, our own Lean exit simulations, the same six ELFs burned on devnet and fully exited without any key, a read-only mainnet authority scan).
 - Earlier rounds and program revisions: [History](#history) (their code is in the git history)
 - Keepers, monitor, canary and the deploy runbook: [`scripts/`](scripts); devnet evidence for the live code: [`lean-devnet/r7/`](lean-devnet/r7/README.md), [`lean-devnet/42efdfa/`](lean-devnet/42efdfa/README.md), [`lean-devnet/2e5f160/`](lean-devnet/2e5f160/README.md), [`lean-devnet/cac0572/`](lean-devnet/cac0572/README.md)
 
@@ -18,7 +18,7 @@ Lean 4 → Solana sBPF perpetuals DEX, compiled with [lean-svm](https://github.c
 
 Percolator-lean **`f55ecf6`** on the same mainnet DEX and the same six program ids as rounds 9 and 10. **One program was upgraded in place** on 2026-12-11 — the PercolatorVault; the core, the oracle adapter, the reward module, the insurance module and the OracleAmm matcher are byte for byte the code of round 10. What changed in the vault: its account is a new layout (304 bytes: it now keeps the sum of every receipt's queued shares); a **deposit is priced only on a mark updated in its own slot** (an oracle update of every market the vault holds a leg on in the same transaction — a deposit on the mark of the last keeper tick is refused, error 106; a withdraw request on an active market too); and **anybody can start or stop the AMM's exit cooldown for the vault's LP** (vault instructions 7 / 8, no signature): starting it needs a real cash shortfall of the queued withdrawals (error 517 otherwise — a dust request cannot start it), stopping it is refused while that shortfall lasts (515) and allowed as soon as it is gone, however many dust shares stay queued. After the cooldown the AMM quotes only fills that reduce its inventory. The round-10 vault account (296 bytes) is refused by the new vault program; everything of ours left round 10 before the upgrade and the round was recreated on new markets, pools, vault and context.
 
-**The standing rule (unchanged from rounds 9 and 10): admin free but reversible, and maximum-risk positions.** No key decides a market rule or can touch a user's funds. `bufferAuth` and `insuranceAuth` of every market are program-derived pool addresses. The levers we keep, both disclosed: **(1) the program upgrade authority** of the six programs, **(2) our own receipts** (two insurance pools, two buffer pools, the LP vault), each behind its withdraw delay like anybody's. Everything we fund sits in the position that is most exposed to a bug:
+**Since 2026-12-12 ~01:35 UTC: admin free AND final — the upgrade keys are burned.** The upgrade authority of all six programs was set to none (`solana program set-upgrade-authority <id> --final`; `solana program show <id>` prints `Authority: none`); the code hashes at the burn are the ones in the table below and in `LEAN_CODE` ([`src/lean/abi.ts`](src/lean/abi.ts)). **No wallet key holds any role over round 11's programs, markets, pools, vault or AMM:** `oracleAuth`, `insuranceAuth`, `bufferAuth` and `rewardRecipient` of both markets are program-derived addresses, the AMM ctx has no owner, the vault has no admin. Nobody — we included — can change a rule, pause anything, move anybody else's funds or fix a bug in place: a fix ships as NEW program ids, and a new round means winding this one down permissionlessly and moving. Our only lever is **our own accounts** (the cross portfolio, two insurance pools, two buffer pools, the LP vault), each behind its withdraw delay like anybody's. Everything we fund sits in the position that is most exposed to a bug:
 
 - **One cross-margined user portfolio** `48Q3AdmQaCbiZqQzfaWxrK5LLC68uwQZoWgKUeMuiXeZ` holds **long 69796 BTC + short 2257813 ETH** (position units of 10⁻⁶): $6,521.11 of notional on $343.27 of collateral ($333.33 of equity after the opening fills paid the AMM's spread) = **19.56x** (the initial-margin limit is 20x). Both legs live in ONE portfolio: a move of both markets in the same direction nets out, a move against both adds up.
 - **The AMM's LP is a PercolatorVault** `2prRYKruW1N9GdeT3fGHq3hBW3hmNHVjxzvkwuhSu8UU`: an adminless share vault whose program-derived address owns the LP portfolio `3nzqvWWRG3y2etuNNCiVTtZzGdkNPJCvBZ9j42LNh3dc`. That portfolio is the counterparty on both markets: **short BTC and long ETH** by the cross position's quantities (1.72x of its equity). Our LP prize ($3,775.97) is **our shares in that vault** (receipt `DPHZAMRLsUuhwuQtW7EGQPZ5ZS9GMJtxia1MXL4S1zc8`); **anybody can deposit next to it** and share the AMM's spread income and its inventory risk pro rata.
@@ -44,18 +44,18 @@ Percolator-lean **`f55ecf6`** on the same mainnet DEX and the same six program i
 | AMM LP (PercolatorVault) | yes — 152-byte receipts, vault shares | **lockup** 2,800 slots (about 19 min at the nominal 400 ms per slot; less when slots are faster) after the receipt's own last deposit, **and a queue**: `RequestWithdrawVault`, then 2,800 slots (about 19 min at the nominal 400 ms per slot; less when slots are faster) — the payout is capped at the queued shares' value when the request was made, a later loss still counts. A withdrawal that pays anything must leave **five times the initial margin** of the vault's open inventory, and a deposit cannot be withdrawn in the same slot while a position is open. That floor (5x) is looser than the AMM's entry cap (10x): after a large withdrawal the AMM may quote only inventory-reducing fills until its inventory shrinks or equity returns. Deposits (and requests on an active market) need the oracle updated in their own slot. While the queued shares are worth more than the vault's free cash, anybody may start the AMM's exit cooldown (2,800 slots; then reducing fills only) | the AMM's spread on every fill, and its inventory PnL (which can be a loss) |
 | Reward pot (per market, RewardModule) | not a pool: 100 % of every trade fee; sold in epochs to bidders who burn the target token | — | — |
 
-**Known gap of the queues as built (upstream, not fixed in `f55ecf6`):** a receipt records `startSlot` and `minShares`, but no instruction gates on them. A request can be queued in the same slot as the deposit, and a matured request never expires — so an LP that queues all its shares at deposit time holds a standing exit from one delay later on, capped at the shares' value when it was queued. The delay therefore binds only LPs who did not queue in advance. Ours are NOT queued (see the manifest: nothing pending on any of our five receipts). The AMM context's exit cooldown (2,800 slots) is no longer inert: vault instruction 7 starts it for the vault's LP when the queued withdrawals exceed the free cash (or would leave the rest carrying more than a fifth of its equity as initial margin); instruction 8 stops it once that is no longer so.
+**Known gap of the queues as built (upstream; with the upgrade keys burned it can no longer be fixed on these program ids):** a receipt records `startSlot` and `minShares`, but no instruction gates on them. A request can be queued in the same slot as the deposit, and a matured request never expires — so an LP that queues all its shares at deposit time holds a standing exit from one delay later on, capped at the shares' value when it was queued. The delay therefore binds only LPs who did not queue in advance. Ours are NOT queued (see the manifest: nothing pending on any of our five receipts). The AMM context's exit cooldown (2,800 slots) is no longer inert: vault instruction 7 starts it for the vault's LP when the queued withdrawals exceed the free cash (or would leave the rest carrying more than a fifth of its equity as initial margin); instruction 8 stops it once that is no longer so.
 
 **Parameters:** IM 500 bps / MM 250 bps (max 20x), liquidation fee 50 bps, trade fee 2 bps (all of it to the market's reward pot), `maxMove` 5 bps per oracle update, `maxStaleness` 9,000 slots, funding cap 5 bps / 8 h with adapter `fundingBpsPerStep` 1, `maxFrontBps` 5000.
 
 | Mainnet (round 11) | Address |
 |---|---|
-| percolator (core DEX) (same id as round 10, unchanged code) | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` — sha256 `663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e` |
-| oracle_adapter (same id as round 10, unchanged code) | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` — sha256 `ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0` |
-| reward_module (same id as round 10, unchanged code) | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20` |
-| insurance_module (same id as round 10, unchanged code) | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` — sha256 `142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a` |
-| oracle_amm_matcher (same id as round 10, unchanged code) | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` — sha256 `be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a` |
-| percolator_vault (same id as round 10, upgraded in place) | `Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe` — sha256 `0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed` |
+| percolator (core DEX) (same id as round 10, unchanged code; upgrade authority burned) | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` — sha256 `663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e` — burn tx `U2kg7CqWMeQm118gWkDAs62jrTNYPELNaUEadBanooWna9HZxXRZZXscpKAm1UpAqmzkD3VnZgghPpzM8eUqWyn` |
+| oracle_adapter (same id as round 10, unchanged code; upgrade authority burned) | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` — sha256 `ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0` — burn tx `GfaR8azs91qJTU8NA7zkyHa64X5ZGdjoQ6iveQyGAnteAZWAzvQPWF177p6jxKR9q4z8Zeo8nrzP2kHNdbiJcYW` |
+| reward_module (same id as round 10, unchanged code; upgrade authority burned) | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` — sha256 `806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20` — burn tx `4df2WXHh8oCLiYd3deZgrd8kk2s4mG8bCh9F973PhZwWXaVyE8peLWRERjakqBc9s9MZuS67y3LFTEw5RLDsRFJN` |
+| insurance_module (same id as round 10, unchanged code; upgrade authority burned) | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` — sha256 `142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a` — burn tx `kndp8YKJJUEjgWJ7zfjdGZDaxGa2Egu8WWAxdDv6BLrhEsF1qb1XNbDGzyxtYF3xmegM4DSdv9sWL4WwySPo1Hu` |
+| oracle_amm_matcher (same id as round 10, unchanged code; upgrade authority burned) | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` — sha256 `be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a` — burn tx `2MEt9BMMxT7uQmS34TNAx1nif426my7EcjL3BJtf7D3QFPgAwKkZGLW3SkrSPLDxP6xp4KQeJTgiseWUx83fXeKr` |
+| percolator_vault (same id as round 10, upgraded in place; upgrade authority burned) | `Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe` — sha256 `0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed` — burn tx `n42ENPDCTsKJnerVrA6Bevvt5HjVdRxpwknsjYeAyuH8wNg6GBeCAFPdhA6b4hwJgfpzMLB644CTQWDW2fapmgN` |
 | DEX | `7cBysoTzDtFJjkPqnkwVXQ1ud1ZRrFbzw1uBdXwpoR2p` |
 | Collateral | USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
 | Market BTC/USD (id 15) | `H5FaUmsyHERcpSuhzbBKBZUTsJcBN5zPJEJk3NMzMEj5` — adapter cfg `5LnU7ExtcD13DSVsSPYLCuwbdDfwgUZg54Ww1eQSRNfA`, reward cfg `AN75Q6YoWyCxmvxjUE7NPZ7tvPvrXQ4YGjS3RSbSQLgy`; insurance pool `AibK7DbwxFJyrjf7M34gSd1w6jsW4D6JwuXfpEs8ztGi` (our receipt `FSNHcg3DF7no3kFPAcC1nUFHYekz9jpPVfSEhWBeXqSN`); buffer pool = bufferAuth `FiKN17xYaTqEWadvYVKnJwtRWsNsgMxp6825vXsJZBEb` (our receipt `5XLskhahLdSdgnCqBeg837oK8a2hB7mcGFD378ZVVtQK`) |
@@ -72,6 +72,8 @@ Percolator-lean **`f55ecf6`** on the same mainnet DEX and the same six program i
 
 **What happened on 2026-12-11 (the round-11 migration).** The new vault program refuses the round-10 vault account and there is no migration instruction, so the round was wound down and recreated. The canary and the cross position were closed against the vault's AMM (a position below its initial margin is topped up with our own collateral first), the LP's gains were realised, and only THEN — a withdraw request fixes the most it can pay — withdrawals of our vault shares and of our four pool receipts were queued together; after the delay each paid exactly the value of its shares and the receipts were closed. A scan of every account of the three programs found nobody else's receipt, share or position. Then the vault program was upgraded in place (same id), and the round came back on NEW markets, pools, vault and context with $686.54 per target. The round-10 markets stay on chain, empty.
 
+**What happened on 2026-12-12 (the burn).** Between 01:35:15 and 01:35:40 UTC (slots 480,422,290–480,422,410) the former upgrade authority `A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK` sent one BPF upgradeable loader `SetAuthority` per program with no new authority (signatures in the table above and in `upgradeAuthorityBurn` of the manifest). Checked read-only afterwards: the authority of all six ProgramData accounts is none and the code of all six equals the pins. Before the burn, [`lean-devnet/burn-verify-db65e9d/REPORT.txt`](lean-devnet/burn-verify-db65e9d/REPORT.txt) checked that every exit works without any key — see [Trust model](#trust-model) for what that covers and what became permanent.
+
 All ids and the setup signatures: [`lean-mainnet-v8.json`](lean-mainnet-v8.json). The devnet rehearsals of the migration and the mainnet dry run are under `lean-devnet/f55ecf6/`. "To win", the glory challenge and the rules are in [Rules](#rules) below.
 <!-- R11:END -->
 
@@ -84,8 +86,9 @@ All ids and the setup signatures: [`lean-mainnet-v8.json`](lean-mainnet-v8.json)
 — e.g. leave a prize or third-party account unable to close its positions or withdraw what it is owed; leave a
 wound-down market unable to resolve or pay its winners (`ResolveMarket` / `ClaimResolved`); push a market into
 wind-down while its oracle is live and its buffer is not exhausted; or block the oracle crank so the market goes stale.
-Anything that only a program upgrade could undo counts. Open an issue with the mainnet transactions and you get the
-credit; the fix lands upstream.
+Since 2026-12-12 no program upgrade can undo anything (the upgrade keys are burned), so whatever you break stays
+broken on these program ids. Open an issue with the mainnet transactions and you get the credit; the fix lands
+upstream and ships on NEW program ids.
 
 **This is a live capture-the-flag, not a report-for-payout program.**
 
@@ -95,7 +98,9 @@ credit; the fix lands upstream.
   prizes, and no proof covers them.
 - **You must execute the attack on mainnet** against the addresses here. The prize is only what your attack captures
   on-chain. Nothing is paid for reports, write-ups, PoCs or devnet/localnet reproductions.
-- Fixes can land at any time. A bug patched before you execute it has nothing left to capture.
+- The live code cannot be patched: the upgrade authority of all six programs is burned. Fixes land upstream and ship
+  as NEW program ids; we may withdraw our own prize accounts at any time (through the same rules and queues as
+  anybody) to move to a new round, and a prize that has moved has nothing left to capture.
 - Bug reports are welcome as issues, but they are not paid.
 
 ### Market parameters
@@ -112,7 +117,7 @@ Both markets, written once by `CreateMarket`; no instruction changes them.
 | `maxFrontBps` | 5000 | insurance can front up to 50% to winners. A front that is never repaid is a real loss to the insurance LPs, shared pro rata by shares |
 | Funding | cap 5 bps / 8 h (`fundingCfg` 21474836480), adapter `fundingBpsPerStep` 1 | see [Funding](#funding) |
 | `maxStaleness` | 9000 slots | once a market's oracle is older than that, anyone can start its wind-down (`StartWindDown`, irreversible) |
-| Bad-debt buffer | $693.42 per market | pays bad debt; a bankruptcy whose bad debt reaches the buffer winds the market down. `bufferAuth` (the funder) can withdraw it |
+| Bad-debt buffer | $686.54 per market | pays bad debt; a bankruptcy whose bad debt reaches the buffer winds the market down. `bufferAuth` is the market's insurance-module buffer pool (a program address): the buffer is LP shares and leaves only through that pool's withdraw queue |
 
 **Wind-down.** There is no exit window. Once a market is in wind-down anyone closes every open position at the frozen
 mark; gains are paid only by `ClaimResolved` after `ResolveMarket`. All three steps are permissionless. A wind-down
@@ -147,7 +152,7 @@ This is how the adapter is written (a design property, not a deviation from its 
 ### The AMM vault
 
 `OracleAmmMatcher` quotes both markets from the LP portfolio through the ctx
-`BS2XRpCH9GRMdL5zzRAJufy7dEMgGgFP2kYxDZtZfNBg`. The taker needs one signature. The ctx is **ownerless** from creation:
+`DfJGcF6LvourvRPaedxQA1He5xUaSUzZCViZr9bSwaPS`. The taker needs one signature. The ctx is **ownerless** from creation:
 its parameters and feeds are fixed and it has no pause instruction. It stores its LP portfolio (immutable) and the
 matcher quotes for that portfolio only (`605` otherwise).
 
@@ -155,7 +160,7 @@ matcher quotes for that portfolio only (`605` otherwise).
   oracle adapter reads), plus a spread: base 3 bps, inventory skew up to 1 bp, size impact (`impactBps` 2), toxic-flow
   surcharge up to 3 bps, a 25% surcharge on the mark-vs-feed gap, a volatility surcharge (0.5× multiplier), the Pyth
   confidence, and the 2 bps trade fee on top.
-- **Caps** (position units of 10⁻⁶). Per fill: 10914 BTC / 362586 ETH. Inventory: 76400 BTC / 2538105 ETH.
+- **Caps** (position units of 10⁻⁶). Per fill: 10967 BTC / 354799 ETH. Inventory: 76775 BTC / 2483594 ETH.
   Utilisation limit: 20000 bps of the LP's equity.
 - **Fails closed.** A fill is rejected (`300`) if the Pyth account is older than 300 s or its confidence is wider
   than 50 bps, and (`604`) if an inventory-increasing price would leave the opening band.
@@ -164,7 +169,7 @@ matcher quotes for that portfolio only (`605` otherwise).
 ### Oracles and keepers
 
 **Mark price.** Each market's oracle authority is an `oracle_adapter` PDA from creation (BTC
-`H2buCfKmNEx8uVcu4R6vccEuFU8bpeDiR9THMPzKZxP`, ETH `9QS1cZNsecNtZqGAhW1qnT4Ry66MSDrSmLD4nM9oSPgM`). The mark moves
+`8dz4m2Z8VFWVJ4QuteDkd6MBB1d2YPyMrEqpXmAJNeSu`, ETH `GnHEwFfduV4K7JpsZiz2ph4BPojbVheBHf9NhwvYDdob`). The mark moves
 only through the adapter's permissionless `Crank`, which reads the pinned Pyth `PriceUpdateV2` account (max age 60 s,
 confidence ≤ 50 bps) and steps the mark toward it within `maxMove`; the same crank passes the funding described
 above. Pyth price accounts (push-oracle shard 7): BTC `GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV`, ETH
@@ -216,25 +221,27 @@ Read-only snapshot of the round:
 ## Trust model
 
 <!-- R11-TRUST:BEGIN (generated by scripts/lean-round-readme.ts) -->
-> **Round 11 (since 2026-12-11): admin free but reversible — unchanged from rounds 9 and 10.**
+> **Round 11 (since 2026-12-11; upgrade keys burned 2026-12-12 ~01:35 UTC): admin free and final. No wallet key remains on round 11's programs or markets.**
 >
-> - **The one key we keep** is the funder `A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK` as the **upgrade authority** of the six programs: it can replace program code, which is how the vault was upgraded on 2026-12-11. Markets, pools and the vault pin program ids, not code, so this key is a key over everything. We keep it to be able to migrate to the next round.
-> - **`bufferAuth` is a program address now** (BTC `FiKN17xYaTqEWadvYVKnJwtRWsNsgMxp6825vXsJZBEb`, ETH `9SoXqM2YehU2zMxXYjN5QCVwuSHr3F917zkqLWe1KaK9`): the insurance module's buffer pool of each market. Our wallet's core `WithdrawBuffer` and `WithdrawInsurance` are refused (error 102). Our second lever is nothing but **our own receipts** — two insurance pools, two buffer pools, the LP vault — and they leave through the same queues as anybody's.
+> - **No upgrade key exists.** The upgrade authority of all six programs (formerly the funder `A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK`) was burned with `set-upgrade-authority --final`; `solana program show` prints `Authority: none`. The code is final at the hashes of the round-11 table. A bug cannot be fixed in place: a fix ships as NEW program ids, and moving there means winding the old markets down permissionlessly.
+> - **`bufferAuth` and `insuranceAuth` are program addresses** (buffer pools BTC `FiKN17xYaTqEWadvYVKnJwtRWsNsgMxp6825vXsJZBEb`, ETH `9SoXqM2YehU2zMxXYjN5QCVwuSHr3F917zkqLWe1KaK9`; insurance pools BTC `AibK7DbwxFJyrjf7M34gSd1w6jsW4D6JwuXfpEs8ztGi`, ETH `GHy9fe5DoTRmJ7KgpstheYWB4qZy4EzYdcM3y5VYtVXn`): the insurance module's pools of each market. Our wallet's core `WithdrawBuffer` and `WithdrawInsurance` are refused (error 102). Our only lever is **our own accounts** — the cross portfolio and five receipts (two insurance pools, two buffer pools, the LP vault) — and they leave through the same rules and queues as anybody's.
 > - **No other authority exists.** Each market's `oracleAuth` is its Pyth adapter's program address, `insuranceAuth` its insurance pool's, `bufferAuth` its buffer pool's, `rewardRecipient` its reward module's; the OracleAmm ctx has no owner; the LP vault has no admin, no pause and no fee switch. Insurance LP, buffer LP and vault LP are open to anybody, and nobody can withdraw another depositor's shares.
-> - **Pool withdrawals are queued** (insurance 2800 slots, buffer 2800 slots): `RequestWithdraw`, then `Withdraw`, paid at most the shares' value when queued. **Known gap:** `startSlot` / `minShares` are written but not gated — a request queued at deposit time is a standing exit one delay later, capped at its value when queued; a matured request does not expire. The delay binds only LPs who did not queue in advance.
+> - **Pool withdrawals are queued** (insurance 2800 slots, buffer 2800 slots): `RequestWithdraw`, then `Withdraw`, paid at most the shares' value when queued. **Known gap (permanent on these ids):** `startSlot` / `minShares` are written but not gated — a request queued at deposit time is a standing exit one delay later, capped at its value when queued; a matured request does not expire. The delay binds only LPs who did not queue in advance.
 > - **Vault withdrawals:** lockup 2800 slots after the receipt's own last deposit, then a request 2800 slots before (the request fixes the most the queued shares can be paid: request after the inventory is closed and its gains are realised, or cancel and request again). A withdrawal that pays anything must leave five times the initial margin of the open inventory; the AMM itself opens new inventory only up to a tenth of the LP's equity in initial margin, so a large exit can leave it quoting reducing fills only for a while.
 > - **The AMM exit of the vault's LP is permissionless and gated** (vault instructions 7 / 8): anybody may start the exit cooldown while the queued withdrawals are short of the vault's free cash, and stop it once they are not; a dust request can neither start nor keep it.
-> - **One-way door.** From the creation of the new 304-byte vault, rolling the vault program back would freeze it and its LP (as the new vault program froze the round-10 vault).
+> - **Outside round 11:** 6 retired markets of rounds 6–8 on the same core (ids 5–10) still store the funder wallet as `bufferAuth`. The burn does not remove that: the wallet can `WithdrawBuffer` whatever anybody deposits into those buffers (`DepositBuffer` is permissionless). Their buffers are empty and hold no user funds (read-only scan, 2026-12-12); do not deposit into them.
 <!-- R11-TRUST:END -->
 
-**One wallet holds two keys: the program upgrade authority and `bufferAuth` of the two markets. Everything else is
-keyless.** Neither is theoretical: the upgrade key has been used under live markets, most recently on 2026-12-09, and
-`bufferAuth` withdrew the round-6 buffers on the same day (see [The one wallet](#the-one-wallet)).
+**No wallet holds a key over round 11.** The upgrade authority of all six programs was burned on 2026-12-12 and every
+role stored in the two round-11 markets is a program address. The wallet that funds the round owns our prize accounts
+like any user owns theirs, and nothing more (see [The former upgrade authority](#the-former-upgrade-authority) for
+what it used to be able to do and what the burn made permanent).
 
 ### What has no key
 
-Nothing in the rows below, up to the last two, can be changed, paused, re-pointed or withdrawn by us or anybody else.
-These are not burned keys: the programs have no admin instruction at all — the complete instruction lists are: core
+Nothing in the rows below, up to the last one, can be changed, paused, re-pointed or withdrawn by us or anybody else.
+The programs have no admin instruction at all, and since 2026-12-12 there is no upgrade key either — the instruction
+lists are: core
 (21 instructions) InitDex, CreateMarket, UpdateOracle, InitPortfolio, Deposit / WithdrawCollateral, Deposit /
 WithdrawInsurance, Deposit / WithdrawBuffer, RefreshLeg, Trade, TradeWithMatcher, Liquidate, ClearDeadLeg,
 StartWindDown, ResolveMarket, ClaimResolved, CloseAccount, ClaimReward, SetPortfolioMatcher; adapter InitAdapter,
@@ -247,62 +254,111 @@ account is created and can never be changed afterwards.
 | DEX admin | does not exist (the Dex account has no admin field; no create fee, no fee vault) | nobody can list, delist, pause or charge |
 | market parameters (IM, MM, fees, maxMove, funding cap, maxFrontBps, staleness) | written once by CreateMarket | no instruction changes them. There is no exit window: once a market is in wind-down anyone closes every open position at the frozen mark at once, and gains are paid by `ClaimResolved` after `ResolveMarket` (both permissionless) |
 | funding | cap 5 bps / 8 h in the Market, `fundingBpsPerStep` 1 in the adapter cfg, both written once | nobody can change a cap or a step. Inside the cap the amount and sign are set by the adapter at each permissionless crank, in the direction of that crank's price step — whoever cranks chooses the moment, see [Funding](#funding) |
-| market oracle authority | the oracle-adapter PDA of that market (BTC `H2buCfKmNEx8uVcu4R6vccEuFU8bpeDiR9THMPzKZxP`, ETH `9QS1cZNsecNtZqGAhW1qnT4Ry66MSDrSmLD4nM9oSPgM`) | the mark moves only through the adapter's permissionless crank, from the pinned Pyth feed id, clamped by maxMove |
-| oracle adapter config (feed, max age, max conf, funding step) | written once, no admin field | nobody can re-point the feed |
-| insurance authority | the InsuranceModule pool PDA of that market (BTC `H5Fa1SwXezxzX3WCSasAjM3fCzdSyzd27X9qvLbUxemf`, ETH `ELjXKYsMHnPnB85YpC6oMworVuwcPbWaTP38Xmf8Wqsb`) | insurance leaves only as LP withdrawals of share holders (ours is one receipt among any others) and as fronts the program itself makes |
-| InsuranceModule pool (cooldown 0) | the PDA `["ins_pool", market, cooldown]`, written once by InitPool in the market's own transaction | no admin; anyone deposits and withdraws, and a withdrawal pays `floor(shares × I / totalShares)` |
-| reward recipient | the reward-module PDA of that market (BTC `7if7x8Ubz32TjFooBsV3BeEDhK44xjYgsquRV6QVCQ3x`, ETH `MkwmbYrRcTmRjVbAE6PgThVXqwYEFG9hxLqKGNMmozK`) | trade fees can only be claimed through the reward module's auction; it has no admin |
+| market oracle authority | the oracle-adapter PDA of that market (BTC `8dz4m2Z8VFWVJ4QuteDkd6MBB1d2YPyMrEqpXmAJNeSu`, ETH `GnHEwFfduV4K7JpsZiz2ph4BPojbVheBHf9NhwvYDdob`) | the mark moves only through the adapter's permissionless crank, from the pinned Pyth feed id, clamped by maxMove |
+| oracle adapter config (feed, max age, max conf, funding step) | written once, no admin field | nobody can re-point the feed — with the upgrade keys burned this is permanent: a dead feed winds the market down after `maxStaleness`, and a live but wrong feed cannot be stopped |
+| insurance authority | the InsuranceModule pool PDA of that market (BTC `AibK7DbwxFJyrjf7M34gSd1w6jsW4D6JwuXfpEs8ztGi`, ETH `GHy9fe5DoTRmJ7KgpstheYWB4qZy4EzYdcM3y5VYtVXn`) | insurance leaves only as LP withdrawals of share holders (ours is one receipt among any others) and as fronts the program itself makes |
+| InsuranceModule pools (cooldown 0, withdraw delay 2800 slots) | the PDAs `["ins_pool", market, cooldown, delay]` (insurance) and `["buf_pool", market, cooldown, delay]` (buffer), written once by InitPool | no admin; anyone deposits, and a withdrawal (`RequestWithdraw`, then `Withdraw` at least 2800 slots later) pays at most the queued shares' value when queued |
+| reward recipient | the reward-module PDA of that market (BTC `DzWddCt51fnaBXvmCAverkpLXC3mJL7Y8qzruzgk9Qjj`, ETH `BeuUewgLiypgriR57sP6Y8ZYAQan8sGiMEUw8xqgNUJF`) | trade fees can only be claimed through the reward module's auction; it has no admin |
 | OracleAmm ctx owner | none (ownerless from creation); the ctx's LP portfolio is stored at creation and cannot be changed | spreads, caps and the feed of the AMM are fixed; the ctx has no pause instruction |
 | closing a market account | anybody, but only a market that is resolved and holds nothing (no positions, insurance, buffer, pot or reward balance) | `CloseAccount` returns the account's rent to whoever sends it. No funds can be inside |
-| bad-debt buffer authority | **the funder wallet** on both markets, written once by `CreateMarket` | it can withdraw a market's buffer at any time (core op 25 `WithdrawBuffer`); nobody else can. Otherwise the buffer leaves only as bad-debt payments, and what is left at resolve goes to the reward pot |
-| the cross portfolio, the AMM LP portfolio, our insurance receipts (owner: the funder wallet) | ordinary user accounts | these are the prizes (the liquidator's takeover portfolio and the canary are ordinary accounts too but are not prizes). Their owner can do what any user can do with their own account, within the same margin rules: withdraw free collateral, close positions, withdraw insurance shares — and, for the LP portfolio, unbind it from the AMM (SetPortfolioMatcher), which stops the AMM from quoting |
+| bad-debt buffer authority | the InsuranceModule BUFFER pool PDA of that market (BTC `FiKN17xYaTqEWadvYVKnJwtRWsNsgMxp6825vXsJZBEb`, ETH `9SoXqM2YehU2zMxXYjN5QCVwuSHr3F917zkqLWe1KaK9`), written once by `CreateMarket` | no wallet can call core op 25 `WithdrawBuffer` (error 102). The buffer leaves only as bad-debt payments and as LP withdrawals of buffer-pool share holders through the queue |
+| the cross portfolio and our five receipts — insurance x2, buffer x2, LP vault (owner: the funder wallet) | ordinary user accounts | these are the prizes (the liquidator's takeover portfolio and the canary are ordinary accounts too but are not prizes). Their owner can do what any user can do with their own account, within the same rules: withdraw free collateral, close positions, queue and withdraw pool or vault shares. The AMM's LP portfolio is owned by the vault's program address, not by a wallet |
 
 Outside the programs: the quote token is USDC; its issuer can freeze token accounts.
 
-### The one wallet
+### The former upgrade authority
 
-`A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK` — the same wallet that funds the round and owns the prize accounts —
-is the **upgrade authority of all five programs** (percolator, oracle_adapter, reward_module, insurance_module,
-oracle_amm_matcher) and `bufferAuth` of both markets. An upgrade replaces a program's code. Whoever holds this key can
-therefore, in principle, change any rule above and move any funds the programs hold — yours included. No rule inside
-the programs limits it, and an upgrade takes effect in the slot after it lands.
+`A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK` — the wallet that funds the round and owns the prize accounts — was
+the **upgrade authority of the six programs** (percolator, oracle_adapter, reward_module, insurance_module,
+oracle_amm_matcher, percolator_vault) until 2026-12-12. An upgrade replaces a program's code, so until then that key
+could in principle change any rule above and move any funds the programs hold.
 
-**It has been used, each time in place on the live program ids:** 2026-12-07 (`06b4f17` → `08abab6`: funding, the LP
+**It was used, each time in place on the live program ids:** 2026-12-07 (`06b4f17` → `08abab6`: funding, the LP
 pin, the wind-down close rule), 2026-12-08 (`insurance_module` → `8dc1bbe`, after the round-5 markets were resolved),
 2026-12-09 ~13:10 UTC (all five programs → `c1edaff`, under the live round-7 markets; no account layout, opcode or
-error number changed), 16:15 UTC (`oracle_adapter` → `2e5f160`) and 16:38 UTC (`reward_module` → `cac0572`). The key
-is still there and can be used again at any time.
+error number changed), 16:15 UTC (`oracle_adapter` → `2e5f160`) and 16:38 UTC (`reward_module` → `cac0572`), and later
+for the round migrations listed in [History](#history) (the last one: `percolator_vault` → `f55ecf6` on 2026-12-11).
+
+**On 2026-12-12 between 01:35:15 and 01:35:40 UTC it was burned on all six programs** (`solana program
+set-upgrade-authority <id> --final`; one loader `SetAuthority` with no new authority per program — the signatures are
+in the round-11 table above and in `upgradeAuthorityBurn` of [`lean-mainnet-v8.json`](lean-mainnet-v8.json)). Read
+back from mainnet afterwards: the authority of all six ProgramData accounts is none, and the code of all six equals
+the pins in `LEAN_CODE` ([`src/lean/abi.ts`](src/lean/abi.ts)).
+
+**What we checked before burning, and what the burn made permanent** (evidence:
+[`lean-devnet/burn-verify-db65e9d/REPORT.txt`](lean-devnet/burn-verify-db65e9d/REPORT.txt), 2026-12-12):
+
+- **No exit needs any key.** Three independent checks at the exact live code:
+  - the proofs build and are axiom-clean at percolator-lean `ccce611`, whose six ELFs are byte for byte the live ones;
+  - our own Lean simulation runs the real handlers through a dead feed (wind-down, bankrupt legs, resolve, claims) and
+    through a live oracle (exits against the AMM), and every account exits at its entitlement;
+  - on devnet the same six ELFs were deployed at fresh ids with round-11 parameters (pool delays 300 slots instead of
+    2800), their upgrade authorities burned, and every account then exited, signed only by its owner or by
+    permissionless cranks.
+
+  What the proofs do not cover: the loader-freeze theorem assumes a ProgramData exactly the size of the ELF, and the
+  mainnet ProgramData accounts are padded. The freeze of the mainnet programs therefore rests on Agave's loader itself
+  (demonstrated on devnet: an upgrade or `SetAuthority` on a burned program is refused), not on that theorem.
+  Vault-withdraw liveness, buffer pools and the reward module are not proved.
+- **The oracle wiring is permanent.** Each adapter pins its Pyth feed account, owner and feed id.
+  - **A dead feed** freezes withdrawals from portfolios with open legs, closes against the AMM and vault withdraw
+    requests until `maxStaleness` (9000 slots, about 1 h); pool receipts still exit. After that anyone winds the
+    market down (`StartWindDown`, `ClearDeadLeg`, `ResolveMarket`, `ClaimResolved`), with no key.
+  - **A live but wrong feed** that the adapter accepts cannot be stopped by anyone.
+- **Trader exits while the oracle is live depend on liquidity.** With a live feed nobody can force a wind-down. An open
+  position closes against the AMM, which needs LP capital in the vault, or against another trader in a bilateral
+  close that both sign. The vault's LPs may leave in full once the AMM is flat; anybody can re-supply liquidity by
+  depositing into the vault.
+- **Fixes ship as NEW program ids.** No program can be upgraded in place again. A new round means winding these
+  markets down (permissionless) and moving to new ids. The known upstream gaps of this code (the ungated queue
+  `startSlot` / `minShares`; an unrepaid insurance front zeroed at resolve) stay on these ids for good, and so does
+  small residue: reward pots of resolved markets below the auction minimum, the 1,000 dead shares of each pool and
+  vault, the rent of protocol accounts without a close path, and value that reaches a pool after its last LP left.
+- **Retired markets outside round 11.** Six retired markets of rounds 6–8 on the same core (ids 5–10:
+  `JE2KqescsSm67MYuuHoMBrvzGsKVtWTEppNQ2AvNLunf`, `4s1iY9QRwJmJhNYMFRNbPMMS3gd27VsUne1YZLokSd2b`,
+  `HprPdtPaADApABCWxPAXmMZJXAjeBPQuRbnNVSMy2MxP`, `A2HrP93uQvwydFFdb1u77CZE3thgN2zn76zpjcp8B8sP`,
+  `Gof1SUeKsvm9U7bRgE4T3kznSbHZNzHtb8ajFKfb2msQ`, `3pVabaRLU5SRRZubE19sd5atUrnMZcZ18RchfTwA6Lbs`) still store this
+  wallet as `bufferAuth`, and the burn does not remove that: it can `WithdrawBuffer` whatever anybody deposits into
+  those buffers (`DepositBuffer` is permissionless). Their buffers are empty and hold no user funds (read-only scan,
+  2026-12-12). Do not deposit into them.
 
 ### Check it yourself
 
-1. Who can upgrade, and since when: `solana program show <program id>` prints the `Authority` (the upgrade key;
-   none = burned), `Last Deployed In Slot` (changes with every upgrade) and `Data Length` (the program-data capacity).
+1. Who can upgrade: `solana program show <program id>` must print **`Authority: none`** for each of the six programs
+   (burned on 2026-12-12; the loader then refuses every upgrade, `SetAuthority` and close). It also prints
+   `Last Deployed In Slot` (it can no longer change) and `Data Length` (the program-data capacity: larger than the ELF,
+   see below).
 2. What code is running: `solana program dump <program id> out.so`, then hash the **first `ELF size` bytes**:
    `head -c <ELF size> out.so | sha256sum`. A program that was extended before an upgrade (`ExtendProgram`) dumps
    `Data Length` bytes — the ELF followed by zero bytes — so the hash of the whole dump is not the ELF hash. The
    hashes are in the round-11 table above and in `programs` of [`lean-mainnet-v8.json`](lean-mainnet-v8.json); the ELF
-   sizes:
+   sizes and the `Data Length` that `solana program show` prints:
 
-   | program | id | ELF size |
-   |---|---|---|
-   | `percolator` | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` | 90472 |
-   | `oracle_adapter` | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` | 23848 |
-   | `reward_module` | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` | 27112 |
-   | `insurance_module` | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` | 19120 |
-   | `oracle_amm_matcher` | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` | 25912 |
-   | `percolator_vault` | `Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe` | 31248 |
+   | program | id | ELF size | Data Length |
+   |---|---|---|---|
+   | `percolator` | `HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn` | 92696 | 107272 |
+   | `oracle_adapter` | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` | 23904 | 30288 |
+   | `reward_module` | `FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV` | 27560 | 33800 |
+   | `insurance_module` | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` | 22800 | 26064 |
+   | `oracle_amm_matcher` | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` | 30872 | 35488 |
+   | `percolator_vault` | `Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe` | 45088 | 51728 |
 
-   You can rebuild them from source: percolator-lean `cac0572` with the lean-svm revision its `lakefile.toml` pins,
-   `scripts/build-and-test.sh`. Our build of that source gave these five ELFs
-   ([`lean-devnet/cac0572/`](lean-devnet/cac0572/README.md)); the client pins them in `LEAN_CODE`
-   ([`src/lean/abi.ts`](src/lean/abi.ts)) and the liquidator alarms when the core's code is not the pinned one.
+   You can rebuild them from source: percolator-lean `ccce611` (or `db65e9d`, or `f55ecf6`) with the lean-svm
+   revision its `lakefile.toml` pins, `scripts/build-and-test.sh`. Each of those builds gives all six ELFs byte for
+   byte ([`lean-devnet/burn-verify-db65e9d/REPORT.txt`](lean-devnet/burn-verify-db65e9d/REPORT.txt) section 1);
+   `LEAN_CODE` in [`src/lean/abi.ts`](src/lean/abi.ts) pins them (with the first commit that built each one) and the
+   liquidator alarms when the core's code is not the pinned one. The read-only script
+   [`lean-devnet/burn-verify-db65e9d/mainnet-readonly-authority-scan.ts`](lean-devnet/burn-verify-db65e9d/mainnet-readonly-authority-scan.ts)
+   checks the authority, the code hash and the padding of all six (it compares against a local build tree).
 3. The roles: read the accounts. `Market.oracleAuth`, `Market.insuranceAuth`, `Market.bufferAuth`,
    `Market.rewardRecipient` and `Market.fundingCfg` are in every Market account; the bounty monitor (the read-only
-   snapshot command in [How to play](#how-to-play)) prints the state of both markets.
+   snapshot command in [How to play](#how-to-play)) prints the state of both markets, and the scan script above
+   re-derives each role of the round-11 markets as a program address and lists every market of the core whose
+   `bufferAuth` is a wallet.
 
 ## History
 
-Rounds 4 to 10 have ended. Round 10 (vault + matcher `e9d9b6f`, core `05ee246`, reward `4f1083d`) ended on 2026-12-11 ~19:40 UTC: cross and canary closed, vault and all four pool receipts withdrawn through their 2800-slot queues, then the PercolatorVault was upgraded in place to `f55ecf6` (304-byte vault: live-mark deposits, RequestVaultAmmExit / CancelVaultAmmExit) for round 11; its markets stay on chain, empty. Round 9 (all six programs `747e2c9`, core later `05ee246`, reward `4f1083d`) ended on 2026-12-11 ~05:00 UTC: collateral topped up, cross and canary closed, vault and all four pool receipts withdrawn through their queue and closed, then the vault and matcher were upgraded to `e9d9b6f` for round 10; its markets stay on chain, empty. Round 8 (insurance module `2bb0aa2`, PercolatorVault AMM LP; core / adapter / reward
+Rounds 4 to 10 have ended. On 2026-12-12 (~01:35 UTC), under the live round 11, the upgrade authority of all six programs was burned (`set-upgrade-authority --final`): the code above is final and the next fix ships on new program ids. Round 10 (vault + matcher `e9d9b6f`, core `05ee246`, reward `4f1083d`) ended on 2026-12-11 ~19:40 UTC: cross and canary closed, vault and all four pool receipts withdrawn through their 2800-slot queues, then the PercolatorVault was upgraded in place to `f55ecf6` (304-byte vault: live-mark deposits, RequestVaultAmmExit / CancelVaultAmmExit) for round 11; its markets stay on chain, empty. Round 9 (all six programs `747e2c9`, core later `05ee246`, reward `4f1083d`) ended on 2026-12-11 ~05:00 UTC: collateral topped up, cross and canary closed, vault and all four pool receipts withdrawn through their queue and closed, then the vault and matcher were upgraded to `e9d9b6f` for round 10; its markets stay on chain, empty. Round 8 (insurance module `2bb0aa2`, PercolatorVault AMM LP; core / adapter / reward
 upgraded in place to `6addc73` on 2026-12-10) ended on 2026-12-10 ~03:30 UTC: its cross and canary were closed against
 the vault AMM, the vault fully withdrawn, both buffers withdrawn, the insurance receipts withdrawn through their queue and
 closed, then all six programs were upgraded to `747e2c9` for round 9; its markets stay on chain, empty. Round 7 (`c1edaff` on all five programs, one 19.5x cross against a wallet LP) ended on
@@ -354,9 +410,11 @@ Permissionless multi-market, cross-margined perps.
 | `oracle_adapter` | `DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU` |
 | `insurance_module` | `8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB` |
 | `oracle_amm_matcher` | `C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB` |
+| `percolator_vault` | `Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe` |
 
-- **Upgrade authority.** `A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK` on every program; see
-  [Trust model](#trust-model) for its uses, the sizes and the hashes.
+- **Upgrade authority.** None on every program: burned on 2026-12-12 (formerly
+  `A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK`). These ids can never be upgraded; see
+  [Trust model](#trust-model) for the burn, the sizes and the hashes.
 - **Deploying.** [`scripts/lean-v2-deploy.ts`](scripts/lean-v2-deploy.ts) is the runbook for a fresh deployment of the
   pinned build (DRY by default: it prints the mainnet plan and sends nothing).
 - **CLI.** Deploying these sBPF v3 binaries needs **Agave CLI ≥ 4.x**. solana-cli 2.1.0 rejects them with

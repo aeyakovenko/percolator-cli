@@ -70,7 +70,7 @@ if (EXTRAS_ON && MANI.insuranceModule) {
     { s, market: M_KEYS[i], pool: e.bufPool, receipt: e.bufReceipt, cd: e.bufCooldownSlots, delay: e.bufWithdrawDelaySlots }]; }).filter((x) => x.pool && x.receipt);
   if (pools.length) {
     X_SPEC.insPools = pools.map((x) => ({ symbol: x.s, program: new PublicKey(MANI.insuranceModule), pool: new PublicKey(x.pool), market: x.market,
-      ...(x.cd !== undefined ? { cooldownSlots: BigInt(x.cd) } : {}), ...(x.delay !== undefined ? { withdrawDelaySlots: BigInt(x.delay) } : {}), ...(MANI.upgradeAuthority ? { owner: new PublicKey(MANI.upgradeAuthority) } : {}) }));
+      ...(x.cd !== undefined ? { cooldownSlots: BigInt(x.cd) } : {}), ...(x.delay !== undefined ? { withdrawDelaySlots: BigInt(x.delay) } : {}), ...((MANI.funder ?? MANI.upgradeAuthority) ? { owner: new PublicKey(MANI.funder ?? MANI.upgradeAuthority) } : {}) }));
     X_KEYS.push(...pools.flatMap((x) => [new PublicKey(x.pool), new PublicKey(x.receipt)]));
   }
 }

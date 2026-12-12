@@ -267,41 +267,105 @@
       "id": "HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn",
       "sha256": "663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e",
       "len": 92696,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+      "programData": "GiNdsCPtmjk2uURZSR3yREXZ6oaPEEJF7ZcuU7rngPCQ",
+      "upgradeAuthorityBurn": {
+        "signature": "U2kg7CqWMeQm118gWkDAs62jrTNYPELNaUEadBanooWna9HZxXRZZXscpKAm1UpAqmzkD3VnZgghPpzM8eUqWyn",
+        "slot": 480422399,
+        "blockTime": "2026-12-12T01:35:38Z"
+      }
     },
     "oracle_adapter": {
       "id": "DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU",
       "sha256": "ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0",
       "len": 23904,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+      "programData": "9YakmauD1WVJYvWPnXmX94sBEhjC8JDauEcvTTbj2bP8",
+      "upgradeAuthorityBurn": {
+        "signature": "GfaR8azs91qJTU8NA7zkyHa64X5ZGdjoQ6iveQyGAnteAZWAzvQPWF177p6jxKR9q4z8Zeo8nrzP2kHNdbiJcYW",
+        "slot": 480422402,
+        "blockTime": "2026-12-12T01:35:38Z"
+      }
     },
     "reward_module": {
       "id": "FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV",
       "sha256": "806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20",
       "len": 27560,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+      "programData": "EMNcT65XQvjjq3dUbvF1dLnh4Qqcdv6KEJuC441eYPnG",
+      "upgradeAuthorityBurn": {
+        "signature": "4df2WXHh8oCLiYd3deZgrd8kk2s4mG8bCh9F973PhZwWXaVyE8peLWRERjakqBc9s9MZuS67y3LFTEw5RLDsRFJN",
+        "slot": 480422405,
+        "blockTime": "2026-12-12T01:35:39Z"
+      }
     },
     "insurance_module": {
       "id": "8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB",
       "sha256": "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a",
       "len": 22800,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+      "programData": "CcyLNm9N7pNYdpguscbrZCkzzmDRRF36Bs6Wuj4zxMqn",
+      "upgradeAuthorityBurn": {
+        "signature": "kndp8YKJJUEjgWJ7zfjdGZDaxGa2Egu8WWAxdDv6BLrhEsF1qb1XNbDGzyxtYF3xmegM4DSdv9sWL4WwySPo1Hu",
+        "slot": 480422407,
+        "blockTime": "2026-12-12T01:35:39Z"
+      }
     },
     "oracle_amm_matcher": {
       "id": "C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB",
       "sha256": "be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a",
       "len": 30872,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+      "programData": "9nBTuPjkZ8JroDNdqLSeD6Q5bJBFVsC3fy6rkTmm1bqt",
+      "upgradeAuthorityBurn": {
+        "signature": "2MEt9BMMxT7uQmS34TNAx1nif426my7EcjL3BJtf7D3QFPgAwKkZGLW3SkrSPLDxP6xp4KQeJTgiseWUx83fXeKr",
+        "slot": 480422410,
+        "blockTime": "2026-12-12T01:35:40Z"
+      }
     },
     "percolator_vault": {
       "id": "Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe",
       "sha256": "0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed",
       "len": 45088,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+      "programData": "4vEUijuD7R6BxQkBErzFAy54GdH3tfLkzQd2Vk6yKudv",
+      "upgradeAuthorityBurn": {
+        "signature": "n42ENPDCTsKJnerVrA6Bevvt5HjVdRxpwknsjYeAyuH8wNg6GBeCAFPdhA6b4hwJgfpzMLB644CTQWDW2fapmgN",
+        "slot": 480422290,
+        "blockTime": "2026-12-12T01:35:15Z"
+      }
     }
   },
-  "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
-  "upgradeAuthorityNote": "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address.",
+  "upgradeAuthority": null,
+  "funder": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+  "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+  "upgradeAuthorityBurnedAt": "2026-12-12T01:35:15Z",
+  "upgradeAuthorityBurn": {
+    "command": "solana program set-upgrade-authority <program id> --final (one BPF upgradeable loader SetAuthority per program, no new authority, signed by the former authority)",
+    "signatures": {
+      "percolator": "U2kg7CqWMeQm118gWkDAs62jrTNYPELNaUEadBanooWna9HZxXRZZXscpKAm1UpAqmzkD3VnZgghPpzM8eUqWyn",
+      "oracle_adapter": "GfaR8azs91qJTU8NA7zkyHa64X5ZGdjoQ6iveQyGAnteAZWAzvQPWF177p6jxKR9q4z8Zeo8nrzP2kHNdbiJcYW",
+      "reward_module": "4df2WXHh8oCLiYd3deZgrd8kk2s4mG8bCh9F973PhZwWXaVyE8peLWRERjakqBc9s9MZuS67y3LFTEw5RLDsRFJN",
+      "insurance_module": "kndp8YKJJUEjgWJ7zfjdGZDaxGa2Egu8WWAxdDv6BLrhEsF1qb1XNbDGzyxtYF3xmegM4DSdv9sWL4WwySPo1Hu",
+      "oracle_amm_matcher": "2MEt9BMMxT7uQmS34TNAx1nif426my7EcjL3BJtf7D3QFPgAwKkZGLW3SkrSPLDxP6xp4KQeJTgiseWUx83fXeKr",
+      "percolator_vault": "n42ENPDCTsKJnerVrA6Bevvt5HjVdRxpwknsjYeAyuH8wNg6GBeCAFPdhA6b4hwJgfpzMLB644CTQWDW2fapmgN"
+    },
+    "slots": [
+      480422290,
+      480422410
+    ],
+    "firstBlockTime": "2026-12-12T01:35:15Z",
+    "lastBlockTime": "2026-12-12T01:35:40Z",
+    "verified": "2026-12-12 read-only: ProgramData authority option byte = 0 (None) on all six; on-chain ELF sha256 == programs.*.sha256 == LEAN_CODE (src/lean/abi.ts) on all six; each signature's only instruction is the loader's setAuthority with newAuthority null",
+    "evidence": "lean-devnet/burn-verify-db65e9d/REPORT.txt (proofs at ccce611, own Lean exit sims, devnet burn + full permissionless exit)"
+  },
+  "upgradeAuthorityNote": "BURNED on all six programs on 2026-12-12 (~01:35 UTC; upgradeAuthorityBurn): no key can replace program code. Every role of the round-11 markets (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient) is a program-derived address. 'funder' is the wallet that funds the round and owns our prize accounts (it was the upgrade authority until the burn).",
   "abi": "v2",
   "commit": "f55ecf6",
   "round": 11,
@@ -703,8 +767,8 @@
     "delaySlots": "2800",
     "note": "Market.bufferAuth of the round-11 markets is the insurance module's BUFFER pool PDA (kind 1, seed \"buf_pool\"), not a wallet: the buffer is LP shares. Ours are on the receipts markets.<sym>.bufReceipt and leave only through RequestWithdraw + 2800 slots + Withdraw (paid at most the shares' value when queued). The funder's core op 25 is refused (102). The buffer still pays bad debt while it is there; anybody may deposit next to us."
   },
-  "standingRule": "admin free but reversible, and max risk positions: no admin key over market rules or users' funds (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). Our recovery levers, disclosed and kept: (1) the program upgrade authority (six programs), (2) our own receipts (insurance pools, buffer pools, the LP vault), each behind its withdraw delay like anybody's. Round 11 changes no rule: it replaces the PercolatorVault code (f55ecf6: a 304 B vault, deposits on the live mark, a permissionless AMM exit / cancel for the vault's LP gated on the queued shares' cash shortfall) and recreates the round on new markets",
-  "standingRuleNote": "Unchanged from rounds 9 / 10: bufferAuth = the module's buffer-pool PDA (our buffer = shares on our receipt, out through the queue); the recovery levers are the upgrade authority and our receipts.",
+  "standingRule": "admin free and NOT reversible for code (since 2026-12-12): the upgrade authority of the six programs is burned; no wallet key holds any role over round 11's markets, pools, vault or AMM (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). Our only lever is our own receipts and portfolios (insurance pools, buffer pools, the LP vault, the cross portfolio), each behind its withdraw delay like anybody's. Fixes ship as NEW program ids (wind down and move), never in place. Max risk positions unchanged.",
+  "standingRuleNote": "Round 11 since 2026-12-12: no upgrade key. bufferAuth = the module's buffer-pool PDA (our buffer = shares on our receipt, out through the queue). Six retired markets of rounds 6-8 (ids 5-10) on the same core still store the funder wallet as bufferAuth (see retiredWalletBufferAuth).",
   "round11CompleteAt": "2026-12-11T19:46:56.731Z",
   "smoke": {
     "at": "2026-12-11T19:59:40.381Z",
@@ -902,5 +966,19 @@
         "predicted": "999999"
       }
     }
+  },
+  "retiredWalletBufferAuth": {
+    "note": "Read-only scan 2026-12-12 after the burn (lean-devnet/burn-verify-db65e9d/mainnet-readonly-authority-scan.ts): six retired markets of rounds 6-8 on the same core store bufferAuth = the funder wallet. A burn does not remove it: the wallet can WithdrawBuffer (core op 25) anything deposited into those buffers, and DepositBuffer is permissionless on an ACTIVE market. Their buffers are empty (B = 0); no user funds; insurance 1,000 atoms of dust each. They stay ACTIVE.",
+    "bufferAuth": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+    "markets": {
+      "5": "JE2KqescsSm67MYuuHoMBrvzGsKVtWTEppNQ2AvNLunf",
+      "6": "4s1iY9QRwJmJhNYMFRNbPMMS3gd27VsUne1YZLokSd2b",
+      "7": "HprPdtPaADApABCWxPAXmMZJXAjeBPQuRbnNVSMy2MxP",
+      "8": "A2HrP93uQvwydFFdb1u77CZE3thgN2zn76zpjcp8B8sP",
+      "9": "Gof1SUeKsvm9U7bRgE4T3kznSbHZNzHtb8ajFKfb2msQ",
+      "10": "3pVabaRLU5SRRZubE19sd5atUrnMZcZ18RchfTwA6Lbs"
+    },
+    "bufferAtoms": "0",
+    "scannedAt": "2026-12-12"
   }
 }
