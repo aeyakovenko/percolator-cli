@@ -1,0 +1,675 @@
+Percolator program cleanup — inventory and per-program decisions, written 2026-12-12 BEFORE any close / burn / upgrade.
+Funder / upgrade authority: A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK.
+Policy (owner, via coordinator): close only programs with no third-party value; programs holding ONLY our funds with no
+program-side exit -> rescue ELF (upgrade, sweep, close); programs holding third-party value -> BURN the upgrade key
+(--final), no upgrade, so existing exit paths stay and code is frozen. Live round-11 programs (authority none) untouched.
+"Ours" = any pubkey of the ~1352 local keypairs (~/.config/solana, percolator-cli, -oldabi); positive control: funder
+and lean-mainnet-liquidator/bidder are in that set. None of the r4 portfolio / receipt owners are.
+
+=========================== MAINNET: decisions ===========================
+program                                       round/role                         decision
+EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB  round 4 core (e3e534d/9431d62)      BURN key (third-party funds)
+CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv  round 4 reward_module              RESCUE (pot, no claimant) + sweep + CLOSE
+BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz  round 4 oracle_adapter (Pyth)      CLOSE (no tokens, not on any exit path)
+D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7  round 4 oracle_amm_matcher 217e27a CLOSE (no tokens; LP portfolio gone; no open legs)
+GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX  round 4 custom feed program        CLOSE (2 x 64 B feed accts, no tokens)
+GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm  round 1 core                       BURN key (third-party USDC)
+EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR  round 1 matcher                    BURN key
+B4v96XfX4df9NtPbHjYsLTYkrjccGqWt4nsgyPpJbCSN  round 1 oracle_adapter             BURN key
+6NeT5VYzF2DAj8RcUJtLfgv21CR8WiehNpABFV1t4M3Q  round 3 core                       BURN key (third-party OI; our $23 ins + $94.74 stay stranded, owner's call)
+D8V9aNXEPjgan1Kz4wjYrW5UJZzJWsGYsVJpa6NPtEMw  round 3 reward_module              BURN key
+Mainnet buffers owned by funder: none.
+
+--- Round 4 core EUj4 (DEX 6ogqEo6q, both markets status=Resolved: BTC 4EWHoCLw id 1, ETH 74R9JRiA id 6) ---
+DEX vault 6QpiiVPG (PDA [dvlt, dex]) = 54.215535 USDC
+  = totalCapital 47.899725 + totalInsurance 6.004578 + totalRewards 0.311232 (exact reconciliation)
+Per-portfolio leg check (all 24 portfolios: legCount 0, no active leg slot => no open leg, rawBasis 0; none funder-owned):
+  PFL 12rWFEcEHHYCUqYeBjpVFBmUVaKqgTrt7eC8hNfbDXhS owner=7vMP8KnMRXKWppyW82kvCoJTV1H51nrm51H2kmRcSmSp capital=0 lockedMm=0 legs=[]
+  PFL GFSu8cfZTjsqTsDxduZ3xw4Vh9DKnPPtUvLRmQf5o1Z owner=9ytZ6Y4cXDrfFPeMHzzLgrqQkQiE1ntwjAQdsvc1hMPe capital=0 lockedMm=0 legs=[]
+  PFL giqJtk7J4YbYsmjemJwdwvhWSoN8kwP23rNc7v8xn2c owner=m2G8w8GRVfna9tjT95wp6XsRYqLz2DB8QEJ4gkz3otM capital=0 lockedMm=0 legs=[]
+  PFL 2SdpZgReV4q84BzFhV5pYKGSxVwVYAMsnCw2BPyyPg3f owner=5XwPjdb6SWV6RJy3KsYfrBLEDwA2G7mstcXPfGmQagcz capital=0 lockedMm=0 legs=[]
+  PFL 4oq76oLstcv6UVSYUtBHijF39obcatEyDL9JLJ1rby2d owner=AL5dFKjWa5oMP4AXTnNMbnWBc2DbwqocRaTsMpDRVd8x capital=0 lockedMm=0 legs=[]
+  PFL 5F6xLtgs5bC2u4PBJAeSjBryRRyx6jctzieuu5QcMhPw owner=7vMP8KnMRXKWppyW82kvCoJTV1H51nrm51H2kmRcSmSp capital=0 lockedMm=0 legs=[]
+  PFL 7uCHtLGWXp4C17E5QpbdDmXDCSsnyBsqfaWbJgtLtNH6 owner=ENmSgWCPoCWYuz62jXhevmd8fCj7c26hx9un9PYjQGqc capital=1102922 lockedMm=0 legs=[]
+  PFL 8G31YPGLHpfEJZfFNucyy8D2VbXDKEsFbNHj2rVh8Xjm owner=HBKS4wXjm6mLnBnohMCApDaQY8S1dUtv4R5tgn8EGqKi capital=0 lockedMm=0 legs=[]
+  PFL 8xPkKhNPXMQU4Lafj3jbv85xFiqA1WKdTDKUeK1DqdGj owner=2LsNnvBxxFDCy4dkfMNukU3Y4kF4pTzR1XA3PniWerp4 capital=0 lockedMm=0 legs=[]
+  PFL 9zAPgfmSMkk19zAVTzYScPH8cysuFzBdbBt9yjRAoepw owner=2gZFzbTSmJq46xS4AALjgVnAoiDvD2BRDode9eSPoLoN capital=0 lockedMm=0 legs=[]
+  PFL AAYR4C4n1yJFrVUJhx8VSQweC7UHoLf55TzvbUkvC3kQ owner=D3rW1Q4X6B8xKRryECSJgdBqUa7Wncrq62iAN1T9yism capital=1217760 lockedMm=0 legs=[]
+  PFL ApMiN8UVGVXH47EArfXoFuk4rujPpJCpj4mKFZRufjWH owner=Ao1EViYVB6Ubxrj2adMY7BKgMTSazqXDspiTs3UBo6kn capital=0 lockedMm=0 legs=[]
+  PFL CeFaaCnzdCeguuARxRJgqVmqWqr2ow1iYK8LLAwamV9K owner=D3rW1Q4X6B8xKRryECSJgdBqUa7Wncrq62iAN1T9yism capital=987888 lockedMm=0 legs=[]
+  PFL DYqcvMuAYDEV7BCrQUkbp7TGrPkFDdBjAgH1PQt5jrXJ owner=FEJVyRrS37UbwsMW2it5pMZ1xHvGHuYjWfaBa6YB14uG capital=0 lockedMm=0 legs=[]
+  PFL E6sNjqcipkHmSerJC8NEvU5wAZh6JDBrs4SaayUNRDTi owner=D3rW1Q4X6B8xKRryECSJgdBqUa7Wncrq62iAN1T9yism capital=12064 lockedMm=0 legs=[]
+  PFL EXv7RhZwxX2c2m66wLd9epSKkRVX3Xv7NX4W16o2HJMN owner=7vMP8KnMRXKWppyW82kvCoJTV1H51nrm51H2kmRcSmSp capital=0 lockedMm=0 legs=[]
+  PFL FQMSsrTni4XCPbtGtX1oXVpwLvdZX9f4FP3Kbg5SMzSp owner=5kHuDst9TMakvtmWKskb447BAzawDS293HEDzFN1Jy4m capital=79075 lockedMm=0 legs=[]
+  PFL GmC4tktqNKWyEmnis5SuGitHaVL5iSAk1dKywE58wgVn owner=FEJVyRrS37UbwsMW2it5pMZ1xHvGHuYjWfaBa6YB14uG capital=21526972 lockedMm=0 legs=[]
+  PFL Gsy3cjzZEnBttde5tGSruhh2HJfoei51W4wqNVCrYKGn owner=AG3Y3nwTcT9LU3ZWvRCPou2C4dfepVPZC1UeViCzHKmZ capital=951328 lockedMm=0 legs=[]
+  PFL H8vWwJJWE7hEipBAnWhoupawFiEgnBSNPdHhCjiVsgfD owner=7vMP8KnMRXKWppyW82kvCoJTV1H51nrm51H2kmRcSmSp capital=0 lockedMm=0 legs=[]
+  PFL HDrUv5Fc91XjWn6AZPkwaYmFAducF5wPkxfUbkfHABAQ owner=2xmWCSAD9bpUEysG9jTXkwWYLWRfGK57KdUngjSesaCs capital=13000000 lockedMm=0 legs=[]
+  PFL HX3c7eZhcVwoWAX3cQzv5a2UEVjMxfvTGUd2MZuT6fg5 owner=J4JfpLsfgJN2FgeBtV8YQkJcLSTLEVzNUnaoup5UDSFH capital=168276 lockedMm=0 legs=[]
+  PFL HZ7eS14YKWq89u7JEJn8mRw6w2EWhiqnDwRzCScgQyLi owner=D3rW1Q4X6B8xKRryECSJgdBqUa7Wncrq62iAN1T9yism capital=59984 lockedMm=0 legs=[]
+  PFL J1T1FdgJ7zHf3JUTvXRVuCoAaMwuk2r3SoNtaswia4NH owner=12Nqk2jyA3XNe3rPxAaLFixytmohnMrBfCsdwrCfWNm2 capital=8793456 lockedMm=0 legs=[]
+  INSR 8QPJ8nys7gPVE9HQ26h1mit65gzMpZ3WBrvAC6j8jSGE {"marketId":"1","owner":"D3rW1Q4X6B8xKRryECSJgdBqUa7Wncrq62iAN1T9yism","market":"4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp","shares":"6000000","lastDepositBucket":29815477}
+  ERR GQQrmTa2kqSxrM5mV2eG7ZCdY6JkLsFeRbe8BDMryVd2 size 88 Error: InsReceipt: bad magic 0x0
+  -> third-party capital in 11 portfolios + third-party insurance receipt (D3rW1, 6,000,000 shares). Nothing of ours.
+  Third-party exits are core-only: WithdrawCollateral [dex, portfolio, owner, dest, mint, vault, token] (no legs => no
+  refresh), WithdrawInsurance [dex, market, receipt, owner, dest, mint, vault, token] (r4 39a38b0 instructions.ts).
+  None of the 5 kept programs' accounts reference CH9WN/BTJX4/D9P5A/GAtao (byte scan, WATCH-HIT none).
+  Note: the 0.311232 USDC totalRewards inside the core vault would only leave via the reward module; it stays stranded
+  in the burned core once CH9WN is closed (protocol fees, no claimant).
+
+--- Round 4 reward_module CH9WN: 2 RewardCfg (BTC 5CjsnHVi, ETH 2FMCzrse), 24 EpochState, NO BidReceipt; every epoch
+    settled with claimedQuote == quotePaid -> no pending bidder claims. PDA seeds ["rewm", cfg, bump]
+    (percolator-lean e3e534d Percolator/RewardModule.lean:503). Token accounts:
+  [rewm FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk] oV788bVs2QTFNY9ej5CjiGtJFL5k7p4fgihxk2e2ee7 mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=8326 (ui 0.008326) lamports=1488440
+  [rewm FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk] 8gvf4ibnkDRxsdWfXVubMGYSEHkGkyKHsrjSYEZxNwW1 mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+  [rewm FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk] DWkSpSBKGbZv7qH5G3C5whW6tAr4taK5AMCDgAbzsP24 mint=So11111111111111111111111111111111111111112 amount=119259 (ui 0.000119259) lamports=1607699
+  [rewm 5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m] 9jawqiCjVmtvyp3SM2QFwgfpYrRBewPuCt7YrbQWAXR mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+  [rewm 5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m] 4vHUQ56iuHCjYhcT99K6aU7MV6vtF8b8Bi3L2CoBJsE3 mint=So11111111111111111111111111111111111111112 amount=5896368 (ui 0.005896368) lamports=7384808
+  [rewm 5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m] EevSNcptzjhT7dxBgaLVTX4xFYzQn896aQApYkxMZwDL mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=335485 (ui 0.335485) lamports=1488440
+  -> unclaimed auction pot 0.343811 USDC (0.335485 + 0.008326) + burn-sink / escrow wSOL 0.006015627; nobody's claim.
+     Rescue to funder, then sweep the 26 program-owned accounts (0.033650 SOL) and close the program.
+--- Round 4 BTJX4 (2 AdapterConfig, markets resolved, admin burned), D9P5A (2 b8208ca OracleAmm ctxs ownerless +
+    1 3faf5b3 ctx owned by funder; LP portfolio FZ2C2 no longer exists), GAtao (2 feeds): no token accounts at
+    self / dvlt / orac / rewm / pvlt / ins_pool / buf_pool PDAs of any account.
+
+=========================== MAINNET: pre-action program state (sha256 of dumped programdata) ===========================
+GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm sha256=5f9e564b0db3802033dbe3d2c945a4075eed33f3edf7839474c3e7ffd6996f3b ProgramData Address: 2nXzb69CFjK2DYXU951YcgoNvY3m1JvV2eC4pEgKCtBK Data Length: 73224 (0x11e08) bytes Balance: 0.37285676 SOL 
+EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR sha256=ccb26bef36235204e9ec6ac3e069fd1be1fc145fd969b2e7f9d2505f883ff052 ProgramData Address: A6FLRWG8NSrW3Ft2fbAw8ZeVLag2yicWZwoHPrK9ufrk Data Length: 8744 (0x2228) bytes Balance: 0.04529836 SOL 
+B4v96XfX4df9NtPbHjYsLTYkrjccGqWt4nsgyPpJbCSN sha256=2999b08f53fbbd7db9c2ac54a04fcd24a71d09d82c50ec1dd9fba79c98ee452a ProgramData Address: 8EYKSvJNNFQrBmCpa2ojgUoRGFmFcqXyH5Z3EQZi8h7Z Data Length: 20920 (0x51b8) bytes Balance: 0.10715244 SOL 
+6NeT5VYzF2DAj8RcUJtLfgv21CR8WiehNpABFV1t4M3Q sha256=925637b808a4b1536d761c5100bca40d39f0bc54a184a0b96982d851b7e78c0d ProgramData Address: 8FtY18vLZHGWsf9bSjpwWRBWvNCgpycm3jv6gucE9xCN Data Length: 160000 (0x27100) bytes Balance: 0.81367884 SOL 
+D8V9aNXEPjgan1Kz4wjYrW5UJZzJWsGYsVJpa6NPtEMw sha256=bb528ccb738d50cf65d369c424e85f29d0299dddd937168e81c7422ee9819625 ProgramData Address: 2QSUfSpQyHvM4f6Myc6hkViYV3inj5RDjFMriZFNR7hP Data Length: 40000 (0x9c40) bytes Balance: 0.20407884 SOL 
+EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB sha256=02ec25aa994ffe962fceae93500a897fa251586c2102dd7417cbf1b01936284a ProgramData Address: 4CY94Z1nQZvTxuiHhTSXJyjPoF7uGMfWEcVkruhKkae6 Data Length: 160000 (0x27100) bytes Balance: 0.81367884 SOL 
+CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv sha256=c2892b6973f989b4d3720d13ad69539685461324a4eb548e2e69504d59498196 ProgramData Address: HvGz1viS3AJHz58frpFVeWKbe4MLUoygn7cEctn1SAoW Data Length: 40000 (0x9c40) bytes Balance: 0.20407884 SOL 
+BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz sha256=fe5074f3324dffeef3d5b160e5dcf58d802b94ee1362b5a7bc1911a1bdc74234 ProgramData Address: BqLjgyugWit6noj6xx6d9bDkHwWQLpuKKrTx87EcKG35 Data Length: 40000 (0x9c40) bytes Balance: 0.20407884 SOL 
+D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7 sha256=8d590e6ec7d720855d0413a67832d8b1cda1aae968518141d9965d0326384f1e ProgramData Address: A8QXu9i8oto78X3MM473HYKQbXi481NoUSoWuQmSpCyS Data Length: 45520 (0xb1d0) bytes Balance: 0.23212044 SOL 
+GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX sha256=58a6e7533a1923aedcfdea09bc73efce457f1dbbbb455a4b245db2b0758d90c2 ProgramData Address: Ev645RH8k88mVrq8tkV1K7FFq44zFQ15jbsVcbbA3dxZ Data Length: 19824 (0x4d70) bytes Balance: 0.10158476 SOL 
+
+=========================== MAINNET: raw inventory (round 4 candidates) ===========================
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+### program EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB (mainnet): 29 accounts, 0.144028 SOL rent; sizes {"88":2,"208":1,"416":2,"976":24}
+  acct 12rWFEcEHHYCUqYeBjpVFBmUVaKqgTrt7eC8hNfbDXhS size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct GFSu8cfZTjsqTsDxduZ3xw4Vh9DKnPPtUvLRmQf5o1Z size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct giqJtk7J4YbYsmjemJwdwvhWSoN8kwP23rNc7v8xn2c size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 2SdpZgReV4q84BzFhV5pYKGSxVwVYAMsnCw2BPyyPg3f size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp size=416 lamports=2763520 magic=4d4b5450 funderRef=false
+  acct 4oq76oLstcv6UVSYUtBHijF39obcatEyDL9JLJ1rby2d size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 5F6xLtgs5bC2u4PBJAeSjBryRRyx6jctzieuu5QcMhPw size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn size=208 lamports=1706880 magic=50444558 funderRef=false
+    [dvlt 6QpiiVPG5vZxuecBpfanwaJk5n3ppmfn4DHGx4ud8xoU] 6QpiiVPG5vZxuecBpfanwaJk5n3ppmfn4DHGx4ud8xoU mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=54215535 (ui 54.215535) lamports=2039280
+  acct 74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16 size=416 lamports=2763520 magic=4d4b5450 funderRef=false
+  acct 7uCHtLGWXp4C17E5QpbdDmXDCSsnyBsqfaWbJgtLtNH6 size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 8G31YPGLHpfEJZfFNucyy8D2VbXDKEsFbNHj2rVh8Xjm size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 8QPJ8nys7gPVE9HQ26h1mit65gzMpZ3WBrvAC6j8jSGE size=88 lamports=1097280 magic=494e5352 funderRef=false
+  acct 8xPkKhNPXMQU4Lafj3jbv85xFiqA1WKdTDKUeK1DqdGj size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 9zAPgfmSMkk19zAVTzYScPH8cysuFzBdbBt9yjRAoepw size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct AAYR4C4n1yJFrVUJhx8VSQweC7UHoLf55TzvbUkvC3kQ size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct ApMiN8UVGVXH47EArfXoFuk4rujPpJCpj4mKFZRufjWH size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct CeFaaCnzdCeguuARxRJgqVmqWqr2ow1iYK8LLAwamV9K size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct DYqcvMuAYDEV7BCrQUkbp7TGrPkFDdBjAgH1PQt5jrXJ size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct E6sNjqcipkHmSerJC8NEvU5wAZh6JDBrs4SaayUNRDTi size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct EXv7RhZwxX2c2m66wLd9epSKkRVX3Xv7NX4W16o2HJMN size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct FQMSsrTni4XCPbtGtX1oXVpwLvdZX9f4FP3Kbg5SMzSp size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct GQQrmTa2kqSxrM5mV2eG7ZCdY6JkLsFeRbe8BDMryVd2 size=88 lamports=1097280 magic=00000000 funderRef=false
+  acct GmC4tktqNKWyEmnis5SuGitHaVL5iSAk1dKywE58wgVn size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct Gsy3cjzZEnBttde5tGSruhh2HJfoei51W4wqNVCrYKGn size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct H8vWwJJWE7hEipBAnWhoupawFiEgnBSNPdHhCjiVsgfD size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct HDrUv5Fc91XjWn6AZPkwaYmFAducF5wPkxfUbkfHABAQ size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct HX3c7eZhcVwoWAX3cQzv5a2UEVjMxfvTGUd2MZuT6fg5 size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct HZ7eS14YKWq89u7JEJn8mRw6w2EWhiqnDwRzCScgQyLi size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct J1T1FdgJ7zHf3JUTvXRVuCoAaMwuk2r3SoNtaswia4NH size=976 lamports=5608320 magic=50464c4f funderRef=false
+
+### program CH9WNijiS9p6bKfSEgpHXujAJuxUJ29rgynZuZst9Utv (mainnet): 26 accounts, 0.033650 SOL rent; sizes {"104":24,"400":2}
+  acct M7uf4h39SPZB76Tsz8p7kuuEhbuzkcGwW8ysozM8XkN size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct x25TuWcrSzgZKpTK7ZeWmU3X8qs2bwJeZkRaQ1Gmkxj size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct 2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM size=400 lamports=2682240 magic=5245574d funderRef=false
+    [rewm FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk] oV788bVs2QTFNY9ej5CjiGtJFL5k7p4fgihxk2e2ee7 mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=8326 (ui 0.008326) lamports=1488440
+    [rewm FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk] 8gvf4ibnkDRxsdWfXVubMGYSEHkGkyKHsrjSYEZxNwW1 mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+    [rewm FAGAXqJ965gpxLEUK8MK45GcamCFgbgTaTpUkiZD4BWk] DWkSpSBKGbZv7qH5G3C5whW6tAr4taK5AMCDgAbzsP24 mint=So11111111111111111111111111111111111111112 amount=119259 (ui 0.000119259) lamports=1607699
+  acct 4B79Fj2oJXEwH2BenSMVkaKRXy14bXqrygVvvEcfTqn3 size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct 58JRNDpLT7HSk2JuafMxAtsjpMduaNuRL9vXuEPB8Cik size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct 5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx size=400 lamports=2682240 magic=5245574d funderRef=false
+    [rewm 5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m] 9jawqiCjVmtvyp3SM2QFwgfpYrRBewPuCt7YrbQWAXR mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+    [rewm 5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m] 4vHUQ56iuHCjYhcT99K6aU7MV6vtF8b8Bi3L2CoBJsE3 mint=So11111111111111111111111111111111111111112 amount=5896368 (ui 0.005896368) lamports=7384808
+    [rewm 5sLxvxpiby1aCAYgten2XYv2CFM4eGXHpos9scsqPj2m] EevSNcptzjhT7dxBgaLVTX4xFYzQn896aQApYkxMZwDL mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=335485 (ui 0.335485) lamports=1488440
+  acct 6LiHyRtqctqQRjY2VNTwfVzAZaBs324MDqVqEtj4cxVY size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct 726MEwNs2CvWudt3hGb6viMzcnqVGMcmoKg3yKNC24JB size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct 7u4eWAaxstFHfpoyS5YzB6AxNv4bv8wXDFgFZxPeGniU size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct 8ytPVRrhFp8fm1SHT4AcWRNakX73jkmLpTPdHmrehhxZ size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct 9JQLZo9sjRBqmAEwUgoTXYo8yDVmJgg4BgkC4ei9A9rQ size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct 9VhoX9WnVRtgA1hYKHP1RosDcpnaRv5huZZ8Bepii52g size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct AQh8uqmJNZkLJv5zB1jmJbJG7r4dvgzykbngF7asjhp8 size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct BHjLvB6p9WsFTF2fvFr9e1TkbE5EAwXe15aGxvQKn56G size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct BRYw45QUvWc8XPyBwu31xbk2e3WzyiqouDeLeeGDo6ky size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct D17zNJGQy19ujfk8dDPk85njepgh2gUwHR3NN2fWScwU size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct DboLrJaTetXbVmrX5h1SGz14Hs6xEstzgnUnVe8JR2xG size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct DpUEpzLreBKZ8JcCc9fCua9bZyGHjEKzeNNAhZZ4kckv size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct ECsST8AfquXFksT9wLDT2haqxSQmWUEjru5BUYKrN4hy size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct EP3qPHTAFzHRwqKMSsBi7FNrN6JVYwMomk9np9F913m3 size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct EjvE1U6pTobmJ99gJnX91yGuWoRVJxeZ4Beis6eCLcqr size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct GQAcyXLuQKPPr9nDtHPXC4o2cDy1g9QYDPT2eA2FZo4q size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct Gz8YEKPswWdoTSHqdEx2aopsUbKQnpcyfJjKoV9R3XRe size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct HNxKwDTc3ahJRwvVuFfvD9G5uJL7FWUbV17YLh4pcQtH size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct HaQ9bwwrPnckQjSPsFCKJX7R3Zc3UWXdBpjRGpkSZFst size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct Hhhzv5PViRzzpXwWnA8cN5HMJsFbdrYfhrHpf7Ko6yav size=104 lamports=1178560 magic=45504348 funderRef=false
+
+### program BTJX41YamU8Y74FCcUGMGbjxwamrc2artBUvViF9Tyoz (mainnet): 2 accounts, 0.004877 SOL rent; sizes {"352":2}
+  acct 4HR2xFz3Vwkn6dMgycw6bz3AcEqc5oYCBvoSRGssW1Ks size=352 lamports=2438400 magic=4f414450 funderRef=false
+  acct A1ToqVrH6XD7iosT64CjFRNuowuxfHhaToysa8m7vace size=352 lamports=2438400 magic=4f414450 funderRef=false
+
+### program D9P5AejHuUh2ztuiGsey4qdBiUnMYwYN3SrGDr1ZAgo7 (mainnet): 3 accounts, 0.027716 SOL rent; sizes {"1584":1,"1744":2}
+  acct WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD size=1744 lamports=9509760 magic=4d524554 funderRef=false
+  acct 9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ size=1744 lamports=9509760 magic=4d524554 funderRef=false
+  acct FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36 size=1584 lamports=8696960 magic=4d524554 funderRef=true
+
+### program GAtaoDQ8xE3JabMgcJj79PMwQTZLWfp9eZbJ1sTzR2zX (mainnet): 2 accounts, 0.001951 SOL rent; sizes {"64":2}
+  acct 8AgGz8bZUrNetkJcZajnBFLRvF8Ur2F2kbuYAhgPszzS size=64 lamports=975360 magic=46454544 funderRef=false
+  acct C1XxHfxBp4szTSmoqm5FEggjj122fRCK8Bg2eQCNGzig size=64 lamports=975360 magic=46454544 funderRef=false
+
+=========================== MAINNET: raw inventory (round 1 / round 3 burn targets) ===========================
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+### program GVV4HCAohuWDTXRHUYLpFECvTUhCUF2qys36vQKtYJsm (mainnet): 30 accounts, 0.112329 SOL rent; sizes {"88":2,"200":5,"352":8,"952":15}
+  acct Me4eqqFN67MtYWAUyJsoG42NUMZxBZ2c1ZNp9w2YVPV size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct 24Ya2JprgpnZyFXWR2RwV3pvhdSQowQkVmDVgcP9A5GM size=352 lamports=2438400 magic=4d4b5450 funderRef=true
+  acct 34iQ7yEGsi9PtBSS1hzsL639Dp8sJ4EATWYJWCGnzT93 size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct 396jokVSG5iY53LXpoy8P7K58XG1gQrcv7BZfU5uaDoY size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct 3M2tg7wwqWGyw8smZ9YzmELRGNn6Uhwvg9c2dvUHfkjE size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct 3XsXCzHZwbt4cKGwsudNK85Wo4NkJumvjfFgTJdStxeu size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct 3dgsgDDBdjxYrAANiE5j6Ui8KN2pD8LwgvLbJq9TK5cd size=200 lamports=1666240 magic=50444558 funderRef=true
+    [dvlt AMRSYEwwTZBeu2xTq3EeKtuMgCMtJQteJuN9tLPgsbpB] AMRSYEwwTZBeu2xTq3EeKtuMgCMtJQteJuN9tLPgsbpB mint=4uBkYf85E2gPzKX2cwAwv1Yybgv4xf2jcQXbRJF8EmWC amount=1700000000 (ui 1700) lamports=2039280
+  acct 42bGXWLjAUBgLMzKtG83ftZATfbfdQvobFgfKioxDCgN size=352 lamports=2438400 magic=00000000 funderRef=false
+  acct 4eRfhP9gZtZzTC4Tb1isj2k2CU7aEJqETchQqELhLkBd size=352 lamports=2438400 magic=00000000 funderRef=false
+  acct 4pxsDAv31curT4YFUaYRFhFyRSnGY2yrAw4grtc2w5F7 size=88 lamports=1097280 magic=494e5352 funderRef=true
+  acct 5aZWsZuxMffRnBNLKMYUKgq3DCSNgtkH8ZJC36c3pkgF size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct 5atDktvTRPJuy92dYMUFXHdPP6kURLCmG2VQHSGV9wQw size=952 lamports=5486400 magic=494e5352 funderRef=false
+  acct 63xHGUrU7VpFW4LKZ5tt5za3ZhNtFMkJHVoPSre9C1Ja size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct 6nxbqVQREBwW2ESc1sJyPaUH9yZ7MgKE53fQh3Fm1CkH size=200 lamports=1666240 magic=50444558 funderRef=true
+    [dvlt 8MqHSrm6v6ccJVQunjnLqfBBWoAhVGrqUV4hdSH9F8i9] 4h6jhMcxmctvfFCXFkGWXdriMKzwY18KXqmMxkfJowpt mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=0 (ui 0) lamports=1488440
+    [dvlt 8MqHSrm6v6ccJVQunjnLqfBBWoAhVGrqUV4hdSH9F8i9] 8MqHSrm6v6ccJVQunjnLqfBBWoAhVGrqUV4hdSH9F8i9 mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=0 (ui 0) lamports=2039280
+  acct 8TBATsAFyKmy6boZJtt9YbM8HyA11WJea9x66VPyWJvB size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct 8ghSDBqrPMj9u1x8F9jZiULqnAsx9ZhQhWDWRskWyc7x size=352 lamports=2438400 magic=4d4b5450 funderRef=true
+  acct A7NeT8Nv9aMHikbEgnrmi1xn2sPprKrjjXjBmRQUmgut size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct AfDo5x8UPeBSwbJrzPDzGQDQwu2Y565JR6ehtZSeqDYk size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct BTD2y4hoWsbt6ZSkf2QAm3hsVzZu9jom8Wwzvq8Dje96 size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct BhYaG2JYRHGrLpWs85TroedmkcG7toX1Ly5YbG1FDZHH size=352 lamports=2438400 magic=4d4b5450 funderRef=true
+  acct CXqhcdeWhXVT8Mtyp5BP9ntk9Bmrz1nshzPZpHHE7kj1 size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct CedQKVmmHuta5QcqRNkA96smV33LYtQBHo9wc1YcmFq3 size=200 lamports=1666240 magic=50444558 funderRef=true
+    [dvlt 6k2H4GiRDGa7o9X8Ai99sGkPQGAvrAW7gVbKkAKuH2Fk] 6k2H4GiRDGa7o9X8Ai99sGkPQGAvrAW7gVbKkAKuH2Fk mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=32263432 (ui 32.263432) lamports=2039280
+  acct DG76K5P4wZDiCJrRWQ5DZAGGzpv7ommtfzkYUMvPMrgt size=200 lamports=1666240 magic=50444558 funderRef=true
+    [dvlt 4G2ETgcQvGm3pyLFxa9kf7BXdfBN2gpNGxju9CBHdsqk] 4G2ETgcQvGm3pyLFxa9kf7BXdfBN2gpNGxju9CBHdsqk mint=33xTUZbQcPtD4wLfjthLw76CRLgCPb3myvonKZJEK79h amount=1000000000 (ui 1000) lamports=2039280
+  acct EFxRyRbRT4HaxidN1MZRBv26Yyvfa3nQpJTrEunoFDzB size=352 lamports=2438400 magic=4d4b5450 funderRef=true
+  acct FLsW82jVaKgvTtqYgTbu6rDwRRvpEjYo9xjukQ238XoN size=352 lamports=2438400 magic=4d4b5450 funderRef=true
+  acct FQYzye4txByG6cZyvdzTdFWKu2ne37eCMTeEmf4Dd6Fz size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct Gfb5woGDyDpdqTWmSSZ8qHcnNxSitZixB2JR9YcHTucJ size=200 lamports=1666240 magic=50444558 funderRef=true
+    [dvlt 4DNuHMnHpWQPKuG4yGBpPmzxWU8E6QVidvpXYmBHWqXE] 4DNuHMnHpWQPKuG4yGBpPmzxWU8E6QVidvpXYmBHWqXE mint=9un6v7sWRXXZzCnC1PyrPZthJmsiCeGuoU4PPCHUby84 amount=1000000000 (ui 1000) lamports=2039280
+  acct HRwLbjSzNMJipYrjafBUPgbtmx72tCF6R5UoGQyPAJZ9 size=88 lamports=1097280 magic=494e5352 funderRef=true
+  acct HamaLhsCpnS6RA3zGESdU1uCk9xuwRML32ko4HC5sr9a size=952 lamports=5486400 magic=50464c4f funderRef=false
+  acct J9yMKTpEbxgWE5wG6H8gRDrHkXdjAzz4BiJiUrQV6MLk size=352 lamports=2438400 magic=00000000 funderRef=false
+
+### program EFLgSpuiyXxHJHFAWCZtmzdcTXeHguiMSUyRHN3z3FDR (mainnet): 4 accounts, 0.005527 SOL rent; sizes {"128":2,"160":2}
+  acct imXoeYNfv4k4wLoa8URGdGF6texrUJeB84dQpYTZHFt size=160 lamports=1463040 magic=00000000 funderRef=false
+  acct 3vgX57bVnFGNV3ytcrm3ex1zHZnkUzh7tGdNCM2eh8rz size=128 lamports=1300480 magic=4d544348 funderRef=true
+  acct 4pR54UAET2ReMPXjjRx3hZPZQmPTcrniLejH88M78ReZ size=128 lamports=1300480 magic=4d544348 funderRef=false
+  acct DnesaxcZGzDSarWCch4pxkMzfdXuLqLz97LFinPG154T size=160 lamports=1463040 magic=00000000 funderRef=false
+
+### program B4v96XfX4df9NtPbHjYsLTYkrjccGqWt4nsgyPpJbCSN (mainnet): 9 accounts, 0.021946 SOL rent; sizes {"352":9}
+  acct 4P2D6KUS7AcpfDniZrFJvNbw55Mh3qxo95pMW1CE5KZL size=352 lamports=2438400 magic=4f414450 funderRef=true
+  acct 668ADbVPbxHSZrrzejzG6rL8sSD5nb1r99uWEvL4zUbG size=352 lamports=2438400 magic=4f414450 funderRef=true
+  acct CtxzGJqepedjQyxuGzcpTPR7AoKUmxQjzLK5TzEo5Fnc size=352 lamports=2438400 magic=4f414450 funderRef=true
+  acct DAaTrXc2dNYfdjCikjEhrjGQULtN5fTN3amTzuDgiHBR size=352 lamports=2438400 magic=4f414450 funderRef=true
+  acct DZhXmSK9PD9Jszt2WDTYWABAVrdkxp3WkuNYAHPEnuQH size=352 lamports=2438400 magic=4f414450 funderRef=true
+  acct Ew8isyDLxd85P5aXyBLExMqtQij8AVrG3pYaVfywS9kA size=352 lamports=2438400 magic=4f414450 funderRef=false
+  acct EwTTyQhxjQxTYkCfT6ffcRVZnZ219vVzR3yi1xLZYQbw size=352 lamports=2438400 magic=4f414450 funderRef=false
+  acct GwTaLzURy5crQrNwABnG1xxoeaJGcZ6cikrHS88SEL7c size=352 lamports=2438400 magic=4f414450 funderRef=true
+  acct JDuvXsuTmECkheGmXJZeK5CUgYpUBKe1sc81TuVT8Quh size=352 lamports=2438400 magic=00000000 funderRef=false
+
+### program 6NeT5VYzF2DAj8RcUJtLfgv21CR8WiehNpABFV1t4M3Q (mainnet): 51 accounts, 0.196535 SOL rent; sizes {"88":6,"208":6,"400":12,"912":12,"976":15}
+  acct 1EqTgofab1BB6soErYUVDUX9ujjJRD6Hd6hhY9H5aPN size=208 lamports=1706880 magic=50444558 funderRef=false
+    [dvlt 5VDcTuEitavCay7M9DA6kpeHFRzESAW2eKxRRX2gDXK6] 5VDcTuEitavCay7M9DA6kpeHFRzESAW2eKxRRX2gDXK6 mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=1 (ui 0.000001) lamports=2039280
+  acct 9AFMnYYV1bcXvMD7Q5P3jDtWJbjhKLyN18aKnviGkyZ size=400 lamports=2682240 magic=4d4b5450 funderRef=false
+  acct R2XuhQWizFmikBKLfjeabE8Fa9i8UrfLHborYE8iGwy size=400 lamports=2682240 magic=4d4b5450 funderRef=true
+  acct pJvZ9RBn6WNq64LrCWj18inm2zLjaHJHXSiM2b7WXyT size=400 lamports=2682240 magic=4d4b5450 funderRef=false
+  acct 2LyhCwe8R8QVCvtnKx6ut9M11YPMe5beHjKFgB3jHmUy size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 2YYTS9t2mV2ZSfmXxqNZV6TLQEHwqsHSSSPqJQNrHw4t size=976 lamports=5608320 magic=50464c4f funderRef=true
+  acct 3QcKM5G8wNLYxRUiD68hUy4xhdmxVRPiH3xBpVPqqL2s size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct 3VAitDoGwpFHbGdFPGoJMtwewRkka7ZzFExTYqjQjLiS size=400 lamports=2682240 magic=00000000 funderRef=false
+  acct 3kdSfuY59Dq9tNheF7dsABkt1GYn8ZLaqXaz6iGsgJdj size=88 lamports=1097280 magic=494e5352 funderRef=true
+  acct 4QAjVUtCn8ZGjUgUJCbKa5hGVWTWTo7uEaRqLZuDK2nA size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 538PPjvZbL6JFdNQnsSJdxSzvjMLNpeSHveUV2bp9B6o size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 5L25m61GdJKySa4rATQ3rv8mtUWZiZwpLdBGPgZMbUcA size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 5LcvxYihAuv68gcibcWsR9eF7dKU2JSqMLxJfsjQwPzs size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 5StcqYsJj5A1brXYYzQJ79hfvki2kzibSPC3X3qCKQ7D size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct 5iwgaEaxuMxSpiWdVXptQ4DE9XpUotGiMbAak75LBoDe size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct 6AApXz414u7puVqUz2mJA9d8mGsSkdu4hypHYmtznHik size=400 lamports=2682240 magic=4d4b5450 funderRef=false
+  acct 6C1xgBt8NBqmbmZDEyK3mvWUF1muLUWrGA7t5a6mj7d9 size=400 lamports=2682240 magic=4d4b5450 funderRef=false
+  acct 6Dz5v7vUz5i2pF135KsGSg2wuHdPXYR7Uh5YdFjyB34G size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct 6Yfme1WhjGSDkYko8xcLDiWZ1AqhHL5iRYJrwTAibDrk size=208 lamports=1706880 magic=50444558 funderRef=false
+    [dvlt 4c9heD1pSicckUnUbURC7oZ9y4cWX4cz6WnrzqxELBnz] 4c9heD1pSicckUnUbURC7oZ9y4cWX4cz6WnrzqxELBnz mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=999379 (ui 0.999379) lamports=2039280
+  acct 7nBLpVDXCBDHPqHRKCUgStGJk3sP1g4rwaNAWFBp1fPj size=976 lamports=5608320 magic=00000000 funderRef=false
+  acct 7zNKpA7SUFuuYvC9HEKn1gDZCc4AVhSccqGzQTHL91CZ size=88 lamports=1097280 magic=494e5352 funderRef=true
+  acct 8fnopD7w1k9Zn1ivZbrz8VerkTiTPcfcXz5iAgckrWeK size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct 8vuihvE812L31WHRxpSCbqAUG1qatBEmun4Ug24nTP6W size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct 8zJmB4Qc5HThhDp884iGrP2zymBhVU2vJ2vAPankLXzg size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct 9JWceeR4k9mworx5QqvvjxSc7xF7PRYjQE3Ng4QYs5Ej size=400 lamports=2682240 magic=4d4b5450 funderRef=true
+  acct 9YJPYXqfYqjoxoCeiQKAg148cbh3EYJ8RvPPY3Hmn67y size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct 9oVqL6v2Pn58jPQ9GnitqPDUKVShTN25Eoj77qcj8P4f size=400 lamports=2682240 magic=4d4b5450 funderRef=true
+  acct 9w4b3NCEmDBZfezzoVPytkuxEPjBgiv78Df2Cq1vRFtt size=208 lamports=1706880 magic=50444558 funderRef=true
+    [dvlt 2ikwseawe3NHBFReGAwKF6qUXKjBQt6pVfeaLg35LuNR] 2ikwseawe3NHBFReGAwKF6qUXKjBQt6pVfeaLg35LuNR mint=7XB3zD5J1C2X52MXhCsBrhr2pJ7ZjJDdicmcEGctw7EL amount=1998100000 (ui 1998.1) lamports=2039280
+  acct Avz2D6YTDWsWjBxFx69f6PzzpdCWxU7SVySwSCr7ezha size=88 lamports=1097280 magic=494e5352 funderRef=false
+  acct B62QRwhXrSdbXmgDih384emY2FtbCTzsfwrmqRMe6bqU size=400 lamports=2682240 magic=4d4b5450 funderRef=false
+  acct BRQeiphKwJTNuMp8oXR4vbMtJkJMYae3xURUD66qQNta size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct BcDSFn6Dq2jXfAFAdMrZN71qxVJ7YbSiQwZ7BUQPnSbb size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct BnUgTppGC9Y53f7eRVytdcVX5FthZ95F6pCBxxhFWt8n size=400 lamports=2682240 magic=4d4b5450 funderRef=false
+  acct C5ukYbgQnqTXfXB6rZGQQvwxEynDFhw95K7SGSwQ4XxY size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct CJ2VwHgSKRqygess1irNd3xGL32R9sCAhrNtitPH5Ecv size=208 lamports=1706880 magic=50444558 funderRef=true
+    [dvlt 7abqiAZ89kmmicy26aYcBZSCP8bbUFBszHSSXWJagR41] 7abqiAZ89kmmicy26aYcBZSCP8bbUFBszHSSXWJagR41 mint=EoyhbYFnMeP9hUUNd6uHtawJtt1D7mNvRXUQJfwtffwb amount=1998100000 (ui 1998.1) lamports=2039280
+  acct CwRyV8FooHL6NRx1fHiCuT3Ar5ifiagHLXCxoudNzLKo size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct D2tawVG1eZ8T9QBQftoRnz4n9QvpvVBjMVyL2bpBHcfK size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct DdJ7fuDLLcnvsMMBaiz2bFH2okkPATkwj45wuX39n88b size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct DgY3EytkRP93usRPCnW65dsp7ZL4UW2CEL9JneJjoqWb size=400 lamports=2682240 magic=4d4b5450 funderRef=true
+  acct Do4yYUqbD3pmYcLMKCzeUnJJUGsU1YMBjT6Jk3M5PEmB size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct DtNXawKjnbmAB57qoo2fzamBnQqhuRgmTPmFDZy8ewMj size=976 lamports=5608320 magic=50464c4f funderRef=true
+  acct Dv3EN5U5VxELd5sobPH7F27BpfAuhoAsJBPrBN9vZ5yG size=400 lamports=2682240 magic=4d4b5450 funderRef=false
+  acct Eau9Lfjm7NPrHehKNXQaoJ9123Sqb9R9WorXo8fLXpDE size=88 lamports=1097280 magic=494e5352 funderRef=false
+  acct Ef9p9J2dRBb5aGzPiBG2cxqTCvT3DvcDUYNULBUPTiHh size=208 lamports=1706880 magic=50444558 funderRef=true
+    [dvlt 4hFddjaYnnhDSZgB9aSXY5srkKgdrCYdwMuiRNfVhtFF] 4hFddjaYnnhDSZgB9aSXY5srkKgdrCYdwMuiRNfVhtFF mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=23198802 (ui 23.198802) lamports=2039280
+  acct EuRaQynrvuidmyVfboGP6YFe76v6zzkmdRhjp4fQEayo size=88 lamports=1097280 magic=494e5352 funderRef=true
+  acct GLiW1Gv3gNTAvE8nFXva7EMyAJu38Q5kSfZrur6NJvvZ size=912 lamports=5283200 magic=50464c4f funderRef=false
+  acct GPTvz881dbctFvjjG2C7AD827U7GiiFocuLE1Tb61ybh size=88 lamports=1097280 magic=494e5352 funderRef=true
+  acct GTX3SC6tcir9N1dt6mdNYiMjibRXqFHYCoKbz56Ekh4G size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct HfwYkKBHjsXQA2V4BHeh5X6mCm4ZWzpQr5AMYmMmfd92 size=976 lamports=5608320 magic=50464c4f funderRef=false
+  acct HqEbFccTn82RgLwD6NBLhtGmwX84XfYcgrqBEVnaTUFB size=208 lamports=1706880 magic=50444558 funderRef=true
+    [dvlt 6SJSaHYmJgpU6G68vzEy9UeP44oYnxFscwJ1NA9vFs9b] 6SJSaHYmJgpU6G68vzEy9UeP44oYnxFscwJ1NA9vFs9b mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=94739386 (ui 94.739386) lamports=2039280
+  acct JDKwxbsEkHM9JKdhKLAbjpswPf2y6db6fe7sCfUuZGNN size=912 lamports=5283200 magic=50464c4f funderRef=false
+
+### program D8V9aNXEPjgan1Kz4wjYrW5UJZzJWsGYsVJpa6NPtEMw (mainnet): 6 accounts, 0.013086 SOL rent; sizes {"104":2,"400":4}
+  acct cKZrzmAW1YVFnSt1kpLgsA2VyQkfJTqizoQDUawan5n size=104 lamports=1178560 magic=45504348 funderRef=false
+  acct gBfHSSUefHoAM1q92MPENeernKmRxZFDPpxSqmLVkEg size=400 lamports=2682240 magic=5245574d funderRef=false
+    [rewm Gqiy36DHEX8Tik2fbAdwGD9m4CWDkLGNcxaGrSR58HTM] NQHnCAbknY9CKDADzk5YYYKES3XpNpzzuzLZnZ5iTxy mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=0 (ui 0) lamports=1488440
+    [rewm Gqiy36DHEX8Tik2fbAdwGD9m4CWDkLGNcxaGrSR58HTM] 2D7AtHsyaztgutiE2soVqticGUTvUWXB1ZbpN4etrRg1 mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+    [rewm Gqiy36DHEX8Tik2fbAdwGD9m4CWDkLGNcxaGrSR58HTM] 9EfqhhLmkRmqo89rh7eW6mN38VKrLoa9imfu3TLCnv49 mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+  acct 71fBkQmB8LGnX8ReU34obcpftcy9FonqWMPpaZnqGBkh size=400 lamports=2682240 magic=5245574d funderRef=false
+    [rewm HtMhgP5EwU8ZDoQ93A6zzbBmQWu5LpfJCaPmGeB1Un5S] 9A7suGiuSbuxh1Xg92psQYULcEPr4fnaTPRRv4QRDMZ3 mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+    [rewm HtMhgP5EwU8ZDoQ93A6zzbBmQWu5LpfJCaPmGeB1Un5S] FEU2L8HrQVfujfiW6wGZdVKecso3nwkvkcGHTyGwxHKE mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+    [rewm HtMhgP5EwU8ZDoQ93A6zzbBmQWu5LpfJCaPmGeB1Un5S] Fd95SSW2ERdTqm3yWf6v8D3YzED5SG4AyVYRhKuHP6xZ mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v amount=0 (ui 0) lamports=1488440
+  acct 8okYJjp1jNh2UvmMTJMp6Xcc2LkdJgvatyuUDfqWmj3s size=400 lamports=2682240 magic=5245574d funderRef=false
+    [rewm 7XfRyHgoV51aJFMMV5oFoH63EmnWSym9NypqVbpWvMgJ] 3NX39bperkpbkKmfinnBEoT271iKmaLbSvnmhfXT64dT mint=So11111111111111111111111111111111111111112 amount=5000000 (ui 0.005) lamports=6488440
+    [rewm 7XfRyHgoV51aJFMMV5oFoH63EmnWSym9NypqVbpWvMgJ] 6LYc6YHtMqb3sJFqfDYCvygeuJYoeqxtNY1nPqR8v2AU mint=7XB3zD5J1C2X52MXhCsBrhr2pJ7ZjJDdicmcEGctw7EL amount=1640910 (ui 1.64091) lamports=1488440
+    [rewm 7XfRyHgoV51aJFMMV5oFoH63EmnWSym9NypqVbpWvMgJ] 6XcN9gQ8AnRszx5hWydpdjM3u91u3LLYLXznvFExcK2H mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+  acct GoFg8Mc3y4cLCfkmiX6VSHS66dU8BG6w4UG3fRo7naUj size=400 lamports=2682240 magic=5245574d funderRef=false
+    [rewm 6Y4cbwz9BmvZvVRrkFKPv77xrr9bddZ4JHy6o4biUrX] 3yBYQ6qZ3umrqz2FAT6DtrSfukqqcbyho9DzivLtkC4C mint=EoyhbYFnMeP9hUUNd6uHtawJtt1D7mNvRXUQJfwtffwb amount=1640910 (ui 1.64091) lamports=1488440
+    [rewm 6Y4cbwz9BmvZvVRrkFKPv77xrr9bddZ4JHy6o4biUrX] 8Kgqwga7oevRZZTC9amSZZwt3dyoXvW2MzJi8Ppwo4C9 mint=So11111111111111111111111111111111111111112 amount=5000000 (ui 0.005) lamports=6488440
+    [rewm 6Y4cbwz9BmvZvVRrkFKPv77xrr9bddZ4JHy6o4biUrX] EVDW5RrCdET3RjmnUSpbEeiqD2h2efxp4FyRMNwobkWZ mint=So11111111111111111111111111111111111111112 amount=0 (ui 0) lamports=1488440
+  acct HiccSpgZufk9uLEtV8x41yMPC3fe75Z6szokAu7yh19e size=104 lamports=1178560 magic=45504348 funderRef=false
+
+=========================== MAINNET: r4 satellite decode ===========================
+CH9WN M7uf4h39SPZB76Tsz8p7kuuEhbuzkcGwW8ysozM8XkN 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"5","quotePot":"1092266","virtBids":"68267","totalBids":"0","quotePaid":"0","startSlot":"477175452","endSlot":"477175484","claimedQuote":"0"}
+CH9WN x25TuWcrSzgZKpTK7ZeWmU3X8qs2bwJeZkRaQ1Gmkxj 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"3","quotePot":"1000253","virtBids":"250064","totalBids":"0","quotePaid":"0","startSlot":"477175821","endSlot":"477175853","claimedQuote":"0"}
+CH9WN 2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM 400 parseRewardCfg {"pdaBump":254,"burnMode":1,"quoteDecimals":6,"targetDecimals":9,"percolator":"EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB","dex":"6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn","market":"74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16","quoteMint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","quoteVault":"oV788bVs2QTFNY9ej5CjiGt
+CH9WN 4B79Fj2oJXEwH2BenSMVkaKRXy14bXqrygVvvEcfTqn3 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"9","quotePot":"1092266","virtBids":"4267","totalBids":"0","quotePaid":"0","startSlot":"477175610","endSlot":"477175642","claimedQuote":"0"}
+CH9WN 58JRNDpLT7HSk2JuafMxAtsjpMduaNuRL9vXuEPB8Cik 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"7","quotePot":"1092266","virtBids":"17067","totalBids":"0","quotePaid":"0","startSlot":"477175530","endSlot":"477175562","claimedQuote":"0"}
+CH9WN 5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx 400 parseRewardCfg {"pdaBump":255,"burnMode":1,"quoteDecimals":6,"targetDecimals":9,"percolator":"EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB","dex":"6ogqEo6qbCY5dmjkBQNXntoESE4HDHwKQGnushbPysFn","market":"4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp","quoteMint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","quoteVault":"EevSNcptzjhT7dxBgaLVTX4
+CH9WN 6LiHyRtqctqQRjY2VNTwfVzAZaBs324MDqVqEtj4cxVY 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"10","quotePot":"1092266","virtBids":"2134","totalBids":"0","quotePaid":"0","startSlot":"477175650","endSlot":"477175682","claimedQuote":"0"}
+CH9WN 726MEwNs2CvWudt3hGb6viMzcnqVGMcmoKg3yKNC24JB 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"4","quotePot":"1000253","virtBids":"125032","totalBids":"0","quotePaid":"0","startSlot":"477175863","endSlot":"477175895","claimedQuote":"0"}
+CH9WN 7u4eWAaxstFHfpoyS5YzB6AxNv4bv8wXDFgFZxPeGniU 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"2","quotePot":"1000253","virtBids":"500127","totalBids":"0","quotePaid":"0","startSlot":"477175780","endSlot":"477175812","claimedQuote":"0"}
+CH9WN 8ytPVRrhFp8fm1SHT4AcWRNakX73jkmLpTPdHmrehhxZ 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"11","quotePot":"1092266","virtBids":"1093","totalBids":"130249","quotePaid":"1083176","startSlot":"477175693","endSlot":"477175725","claimedQuote":"1083176"}
+CH9WN 9JQLZo9sjRBqmAEwUgoTXYo8yDVmJgg4BgkC4ei9A9rQ 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"4","quotePot":"1092266","virtBids":"136534","totalBids":"0","quotePaid":"0","startSlot":"477175410","endSlot":"477175442","claimedQuote":"0"}
+CH9WN 9VhoX9WnVRtgA1hYKHP1RosDcpnaRv5huZZ8Bepii52g 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"13","quotePot":"1269319","virtBids":"1608658","totalBids":"4477772","quotePaid":"933834","startSlot":"477821560","endSlot":"477821592","claimedQuote":"933834"}
+CH9WN AQh8uqmJNZkLJv5zB1jmJbJG7r4dvgzykbngF7asjhp8 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"6","quotePot":"1000253","virtBids":"31258","totalBids":"0","quotePaid":"0","startSlot":"477175943","endSlot":"477175975","claimedQuote":"0"}
+CH9WN BHjLvB6p9WsFTF2fvFr9e1TkbE5EAwXe15aGxvQKn56G 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"3","quotePot":"1092266","virtBids":"273067","totalBids":"0","quotePaid":"0","startSlot":"477175371","endSlot":"477175403","claimedQuote":"0"}
+CH9WN BRYw45QUvWc8XPyBwu31xbk2e3WzyiqouDeLeeGDo6ky 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"10","quotePot":"1000253","virtBids":"1954","totalBids":"0","quotePaid":"0","startSlot":"477176106","endSlot":"477176138","claimedQuote":"0"}
+CH9WN D17zNJGQy19ujfk8dDPk85njepgh2gUwHR3NN2fWScwU 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"8","quotePot":"1000253","virtBids":"7814","totalBids":"0","quotePaid":"0","startSlot":"477176023","endSlot":"477176055","claimedQuote":"0"}
+CH9WN DboLrJaTetXbVmrX5h1SGz14Hs6xEstzgnUnVe8JR2xG 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"1","quotePot":"1092266","virtBids":"1092266","totalBids":"0","quotePaid":"0","startSlot":"477175293","endSlot":"477175325","claimedQuote":"0"}
+CH9WN DpUEpzLreBKZ8JcCc9fCua9bZyGHjEKzeNNAhZZ4kckv 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"5","quotePot":"1000253","virtBids":"62516","totalBids":"0","quotePaid":"0","startSlot":"477175904","endSlot":"477175936","claimedQuote":"0"}
+CH9WN ECsST8AfquXFksT9wLDT2haqxSQmWUEjru5BUYKrN4hy 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"11","quotePot":"1000253","virtBids":"1001","totalBids":"119259","quotePaid":"991927","startSlot":"477176146","endSlot":"477176178","claimedQuote":"991927"}
+CH9WN EP3qPHTAFzHRwqKMSsBi7FNrN6JVYwMomk9np9F913m3 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"6","quotePot":"1092266","virtBids":"34134","totalBids":"0","quotePaid":"0","startSlot":"477175490","endSlot":"477175522","claimedQuote":"0"}
+CH9WN EjvE1U6pTobmJ99gJnX91yGuWoRVJxeZ4Beis6eCLcqr 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"1","quotePot":"1000253","virtBids":"1000253","totalBids":"0","quotePaid":"0","startSlot":"477175740","endSlot":"477175772","claimedQuote":"0"}
+CH9WN GQAcyXLuQKPPr9nDtHPXC4o2cDy1g9QYDPT2eA2FZo4q 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"2","quotePot":"1092266","virtBids":"546133","totalBids":"0","quotePaid":"0","startSlot":"477175332","endSlot":"477175364","claimedQuote":"0"}
+CH9WN Gz8YEKPswWdoTSHqdEx2aopsUbKQnpcyfJjKoV9R3XRe 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"12","quotePot":"1016576","virtBids":"121223","totalBids":"1288347","quotePaid":"929150","startSlot":"477503407","endSlot":"477503439","claimedQuote":"929150"}
+CH9WN HNxKwDTc3ahJRwvVuFfvD9G5uJL7FWUbV17YLh4pcQtH 104 parseEpochState {"settled":true,"cfg":"5CjsnHViXk6Nvj8hoGSW54W9YhggxzTggMsHitRxbAzx","epochId":"8","quotePot":"1092266","virtBids":"8533","totalBids":"0","quotePaid":"0","startSlot":"477175568","endSlot":"477175600","claimedQuote":"0"}
+CH9WN HaQ9bwwrPnckQjSPsFCKJX7R3Zc3UWXdBpjRGpkSZFst 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"9","quotePot":"1000253","virtBids":"3907","totalBids":"0","quotePaid":"0","startSlot":"477176066","endSlot":"477176098","claimedQuote":"0"}
+CH9WN Hhhzv5PViRzzpXwWnA8cN5HMJsFbdrYfhrHpf7Ko6yav 104 parseEpochState {"settled":true,"cfg":"2FMCzrsec1i2ZdXxHyRzfdy7KXSaahBkZCMyauehraEM","epochId":"7","quotePot":"1000253","virtBids":"15629","totalBids":"0","quotePaid":"0","startSlot":"477175984","endSlot":"477176016","claimedQuote":"0"}
+BTJX4 4HR2xFz3Vwkn6dMgycw6bz3AcEqc5oYCBvoSRGssW1Ks 352 parseAdapterConfig {"abi":"r4","pdaBump":254,"feedType":1,"quoteFeedType":0,"flags":2,"admin":"11111111111111111111111111111111","percolator":"EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB","market":"4EWHoCLweWAbb1DZ2sUfLRLnL9xvNJEwhnekaV7qthAp","feed":"GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV","feedOwner":"rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQ
+BTJX4 A1ToqVrH6XD7iosT64CjFRNuowuxfHhaToysa8m7vace 352 parseAdapterConfig {"abi":"r4","pdaBump":255,"feedType":1,"quoteFeedType":0,"flags":2,"admin":"11111111111111111111111111111111","percolator":"EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB","market":"74R9JRiAPgt1J7Aq9UVS2uhzY8hNds6J5tEjGwqAbB16","feed":"6YhCw6hZwkQQ22MtYeXn7zLwGRKqM1AUCTLkSiMpuuA9","feedOwner":"rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQ
+D9P5A WhYr5qxzNofkjywttnqFUTD7cbFSHXWqaEDHC2SWCcD 1744 parseOracleAmmCtx {"layout":"b8208ca","abi":"r4","percolatorProgram":"EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB","status":0,"seq":"6","lastQuote":{"execPrice":"46993190938","fillQty":"2000"},"owner":null,"baseSpreadBps":"5","reduceSpreadBps":"5","maxSkewBps":"1","impactBps":"5","confMultBps":"10000","maxUtilBps":"20000","crossBetaBps":"1","
+D9P5A 9Uma1UzFPj3oV1snyR9XqGWs4pCSa36aquQBpwJbDYtJ 1744 parseOracleAmmCtx {"layout":"b8208ca","abi":"r4","percolatorProgram":"EUj4Jj8SY3MpkboazJWLeUMmZjCAwwaUhkAGXZQNfLnB","status":0,"seq":"736","lastQuote":{"execPrice":"1660612019","fillQty":"1"},"owner":null,"baseSpreadBps":"5","reduceSpreadBps":"5","maxSkewBps":"1","impactBps":"5","confMultBps":"10000","maxUtilBps":"20000","crossBetaBps":"1","t
+D9P5A FthTLHqTypgEGyLxHfKrNuvtQD4jaR3XFvfPKfN1xn36 1584 parseOracleAmmCtx {"layout":"3faf5b3","abi":"r4","percolatorProgram":null,"status":0,"seq":"8","lastQuote":{"execPrice":"1650906975","fillQty":"3000"},"owner":"A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK","baseSpreadBps":"25","reduceSpreadBps":"25","maxSkewBps":"5","impactBps":"5","confMultBps":"10000","maxUtilBps":"20000","crossBetaBps":"5"
+GAtao 8AgGz8bZUrNetkJcZajnBFLRvF8Ur2F2kbuYAhgPszzS 64 
+GAtao C1XxHfxBp4szTSmoqm5FEggjj122fRCK8Bg2eQCNGzig 64 
+
+=========================== DEVNET ===========================
+325 programs with authority = funder (listing via Helius devnet), 33.56 SOL in programdata. Buffers owned by funder: none.
+KEEP (47): ids referenced by current beds (lean-devnet/{incentives-fe3ad04,incentives-14ab47d,incentive-ux,
+gov-1429313,gov-veto-8b17ebc,burn-verify-db65e9d,f55ecf6}, root manifests, scripts/, src/), program keypairs in
+~/.config/solana/{lean-f55ecf6-*,lean-fe3ad04-*,lean-14ab47d-*,lean-gov-*,lean-incentive-*,lean-db65e9d-*}, and anything
+deployed in the last ~24 h (slot > 532038944; other agents may be using it).
+  KEEP 2YJcT56Lia2Vt5uCUgfGKjgCJiKnD78LtiZzDaXbCDKY ] /home/ubuntu/.config/solana/lean-incentive-smoke-rerun1-b-devnet/insurance_module-keypair.json
+  KEEP 2eQ9mDFVqykgebSihjxHNLzFQwDwMjXJif5CtCgTD71C scripts/_r10-bugcheck-devnet.ts /home/ubuntu/.config/solana/lean-9db4c10-vaultport-devnet/percolator-keypair.json
+  KEEP 2pvyAWLKSBtoup7WsSdPSoRtVbRwqfvUZhp2TBq5qXoa scripts/_r10-bugcheck-devnet.ts /home/ubuntu/.config/solana/lean-9db4c10-vaultport-devnet/percolator_vault-keypair.json
+  KEEP 2uRvKaL4jPGMa7816ZTS16e1JbsjcNJxZmbA3hLYSvL5 lean-devnet/f55ecf6/manifest-r10-mirror.json /home/ubuntu/.config/solana/lean-f55ecf6-r10mirror-devnet/insurance_module-keypair.json
+  KEEP 48GuxQuUC2ebQyGg2W8DJD4rbZd3K9zAH38BC1UuuDTV ] /home/ubuntu/.config/solana/lean-incentive-smoke-devnet/incentives_module-keypair.json
+  KEEP 4ru6qxxp7LqDiTszt2Gh3H7TzAa5SHkjGEZpnGMvjxwz scripts/_r10-bugcheck-devnet.ts /home/ubuntu/.config/solana/lean-9db4c10-vaultport-devnet/oracle_amm_matcher-keypair.json
+  KEEP 4wr8GRFwCrx9VprgYcFAKoWuXkELrtUS1pU2PqiwiY9w ] /home/ubuntu/.config/solana/lean-incentive-smoke-devnet/incentives_module-e016229-keypair.json
+  KEEP 5HwNgWYVUSxDXhvtsS1cQkWNfmcV3Wog1NmP5YBn2i8X ] /home/ubuntu/.config/solana/lean-incentive-smoke-rerun1-b-devnet/reward_module-keypair.json
+  KEEP 5P6uQDty6EGPvMNuG3Jp5BJ8qZRr7FgpvmvxE9NEHzwM ] /home/ubuntu/.config/solana/lean-incentive-smoke-devnet/governance_module-e016229-keypair.json
+  KEEP 5gfLt94K5fvyGsxv8bcusv7cQQt4Fir1KCivRftpMnXt ] /home/ubuntu/.config/solana/lean-incentive-smoke-b-devnet/percolator_vault-keypair.json
+  KEEP 5pjfiCEnRcBagmChk7W1TA255GSQPYUY4QDczP5e7bSH lean-devnet/f55ecf6/liq11/01-deploy-round11-layout-f55ecf6-mock-pyth.txt /home/ubuntu/.config/solana/lean-f55ecf6-liq11-devnet/reward_module-keypair.json
+  KEEP 6S7Fw5Gwy6Mkck75RW52QoaTKijhPJfgNuCdXvBdTAVJ ] /home/ubuntu/.config/solana/lean-incentive-smoke-b-devnet/oracle_amm_matcher-keypair.json
+  KEEP 6c22t2C1sUX46gx2BRhw6hQx2SVD212TcLNWWGYD3aar scripts/_r10-bugcheck-devnet.ts /home/ubuntu/.config/solana/lean-9db4c10-vaultport-devnet/oracle_adapter-keypair.json
+  KEEP 6v5HrGKTbg4qXr9aTprmYUHubES6BFAcKA964ZdeKWVC lean-devnet/incentives-fe3ad04/logs/01-drain-bed-deploy.txt /home/ubuntu/.config/solana/lean-fe3ad04-drain-devnet/oracle_amm_matcher-keypair.json
+  KEEP 7Aqud728TTAx3e3fHkHwdAL3Eh15Y83Jouy92PNKD4fp lean-devnet/incentives-fe3ad04/logs/01-drain-bed-deploy.txt /home/ubuntu/.config/solana/lean-fe3ad04-drain-devnet/percolator_vault-keypair.json
+  KEEP 7JD62EmfzptRKFQChpRrdAXZyBcbJwnVCnJFY7N3dArS lean-devnet/f55ecf6/r11/16-plain-rerun-everything-done.txt /home/ubuntu/.config/solana/lean-f55ecf6-r10mirror-devnet/percolator-keypair.json
+  KEEP 8kuHkM7GvEKAHQDxapbxCV2rkcSgkjzAHoEWY8p2i2tr ] /home/ubuntu/.config/solana/lean-incentive-smoke-b-devnet/insurance_module-keypair.json
+  KEEP 8ucGcRKNhVMEAp9xiscD7UJaXdRBxt4sQAKFR8JFsjSg lean-devnet/f55ecf6/liq11/01-deploy-round11-layout-f55ecf6-mock-pyth.txt /home/ubuntu/.config/solana/lean-f55ecf6-liq11-devnet/insurance_module-keypair.json
+  KEEP 8ydWyK8CNcA7crQTefzgk7BR3csZ8oG52wFDEw5Mv8ks lean-devnet/f55ecf6/manifest-r10-mirror.json /home/ubuntu/.config/solana/lean-f55ecf6-r10mirror-devnet/oracle_adapter-keypair.json
+  KEEP 9Lk4LMCeY4u8T39yCD3gXnAfZ6jdi1kRuxdWbs68JfVh ] /home/ubuntu/.config/solana/lean-incentive-smoke-devnet/incentives_module-e9d9b6f-keypair.json
+  KEEP 9buc28rsYv7u4cbJ3EZ3VDJb4PxWbja1SoRaXcd3mc7y lean-devnet/incentives-fe3ad04/ux/logs/f1.txt /home/ubuntu/.config/solana/lean-f55ecf6-r10mirror-devnet/percolator_vault-keypair.json
+  KEEP 9fpFUwwy9tF78rS1SuZoPFbSysswSHzvTBpXpbWuoAT6 lean-devnet/f55ecf6/liq11/01-deploy-round11-layout-f55ecf6-mock-pyth.txt /home/ubuntu/.config/solana/lean-f55ecf6-liq11-devnet/oracle_amm_matcher-keypair.json
+  KEEP 9nKppVuNXX39aofbCsYQCwoeNfSkkgzCZ9dnX7hM6JR8 lean-devnet/incentives-fe3ad04/drain/manifest-drain-devnet.json /home/ubuntu/.config/solana/lean-fe3ad04-drain-devnet/reward_module-keypair.json
+  KEEP 9ycYgpmLnkMMmKmpcqxFcEczE3uacXzWg9m5oYQAmR6F ] /home/ubuntu/.config/solana/lean-incentive-smoke-rerun1-b-devnet/oracle_amm_matcher-keypair.json
+  KEEP BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP lean-devnet/incentives-fe3ad04/captures-94.jsonl /home/ubuntu/.config/solana/lean-fe3ad04-inc-devnet/incentives_module-fe3ad04-keypair.json
+  KEEP BTwe9Uf95mFjzDcQQoiyXC5YjeaT5hfT4gtdcvCwkEBw ] /home/ubuntu/.config/solana/lean-incentive-smoke-b-devnet/oracle_adapter-keypair.json
+  KEEP BgMJH1MykinA8SkiLAqU11qYB4bWvpiVvs1hdGtGbvBT lean-devnet/f55ecf6/liq11/01-deploy-round11-layout-f55ecf6-mock-pyth.txt /home/ubuntu/.config/solana/lean-f55ecf6-liq11-devnet/oracle_adapter-keypair.json
+  KEEP BhFuNEKZt8HwtmeF8fYCh9TyUNL9bmUZ45396ZCr6e58 lean-devnet/incentives-fe3ad04/logs/01-drain-bed-deploy.txt /home/ubuntu/.config/solana/lean-fe3ad04-drain-devnet/insurance_module-keypair.json
+  KEEP BxtzFh2dG1f3y45Sj8TqhwivgvdUWwBzb37Q8mrNiNxf ] /home/ubuntu/.config/solana/lean-incentive-smoke-rerun1-b-devnet/oracle_adapter-keypair.json
+  KEEP CBujcd5Ryi75uqEDpwFmUaPWUretbs32De9KY1ooXPix lean-devnet/incentives-fe3ad04/logs/01-drain-bed-deploy.txt /home/ubuntu/.config/solana/lean-fe3ad04-drain-devnet/oracle_adapter-keypair.json
+  KEEP CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc lean-devnet/incentives-fe3ad04/captures-94.jsonl /home/ubuntu/.config/solana/lean-gov-veto-devnet/incentives_module-8b17ebc-keypair.json
+  KEEP CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN lean-devnet/incentives-fe3ad04/FINDINGS-fe3ad04.txt /home/ubuntu/.config/solana/lean-gov-veto-devnet/governance_module-8b17ebc-keypair.json
+  KEEP DZhEoS9qi7rTXmtJYgP8NsroGgwNjo9gzNsyGndKZt7o lean-devnet/f55ecf6/liq11/01-deploy-round11-layout-f55ecf6-mock-pyth.txt /home/ubuntu/.config/solana/lean-f55ecf6-liq11-devnet/percolator-keypair.json
+  KEEP DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG lean-devnet/incentives-fe3ad04/drain/manifest-drain-devnet.json 
+  KEEP E73DaEu49fear8LDB73kRRjJtjoxFmeRcjM8S23YtcE5 ] /home/ubuntu/.config/solana/lean-incentive-smoke-b-devnet/reward_module-keypair.json
+  KEEP E9fWJWhB6qVCaTiwBDLFhAoyX6sJam3rLyvB5Hs1GsAm lean-devnet/incentive-ux/journey-r1.jsonl /home/ubuntu/.config/solana/lean-incentive-smoke-devnet/incentives_module-2728492-keypair.json
+  KEEP EG1H3LG94aDR3NevAsEGFq2BMNhby4MzqerNxHn2YXZt lean-devnet/f55ecf6/manifest-r10-mirror.json /home/ubuntu/.config/solana/lean-f55ecf6-r10mirror-devnet/oracle_amm_matcher-keypair.json
+  KEEP EgqdVL1f9abhN3FnBFnqvAsaiMNbiyDg7JS7QC9D9rVf ] /home/ubuntu/.config/solana/lean-incentive-smoke-devnet/governance_module-e9d9b6f-keypair.json
+  KEEP GMNf1scNXJnUGCSW1tRg2ToGR5T1CNeoJtUnCX2fqDEi ] /home/ubuntu/.config/solana/lean-incentive-smoke-devnet/governance_module-keypair.json
+  KEEP GsaPvxCVYd9s2Cszx5yF2JkqTFYKNBRU489TkN8RYkdd lean-devnet/incentives-fe3ad04/logs/01-drain-bed-deploy.txt /home/ubuntu/.config/solana/lean-fe3ad04-drain-devnet/percolator-keypair.json
+  KEEP GznBRbGQPgwvHZoUK3XtvnfnCLqvKHfuiCHZfruB3p6V ] /home/ubuntu/.config/solana/lean-incentive-smoke-rerun1-b-devnet/percolator_vault-keypair.json
+  KEEP Qh251WQvodn1SSQFVb6VhFxDFbEQcZohVGaBpP3BCmD lean-devnet/incentives-14ab47d/captures-95b-b1.jsonl /home/ubuntu/.config/solana/lean-14ab47d-inc-devnet/incentives_module-14ab47d-keypair.json
+  KEEP RjucQjqTw5KahjAMX2EtN5gJhenoeTEAC2zfyST75iM lean-devnet/gov-veto-8b17ebc/regress/keepers-a/lean-r5-keeper-eth.out /home/ubuntu/.config/solana/lean-incentive-smoke-b-devnet/percolator-keypair.json
+  KEEP aK64KpZzfkyGyyFD3qFQGGQkcrVZBGJd1ayxnAb8cZ9 lean-devnet/gov-1429313/logs/inc.txt /home/ubuntu/.config/solana/lean-gov-1429313-devnet/governance_module-1429313-keypair.json
+  KEEP ck1ifAi16WvxRZJnsN2caxB6zWFxji7ibEwg1bHEA9x ] /home/ubuntu/.config/solana/lean-incentive-smoke-rerun1-b-devnet/percolator-keypair.json
+  KEEP fAvWc5pPmYXSfyCsWFKPRVc7pW37hS8vAeCUotj9CJU lean-devnet/f55ecf6/manifest-r10-mirror.json /home/ubuntu/.config/solana/lean-f55ecf6-r10mirror-devnet/reward_module-keypair.json
+  KEEP iCUEm26kAApYSpZfEfjd7gHjw1NAMA9RhwrYmpTm2Q7 lean-devnet/f55ecf6/liq11/01-deploy-round11-layout-f55ecf6-mock-pyth.txt /home/ubuntu/.config/solana/lean-f55ecf6-liq11-devnet/percolator_vault-keypair.json
+CLOSE (278): superseded builds referenced at most by historical evidence (committed logs / old agent
+worktrees), not by any current bed or script. Test funds only; their 4291 program-owned accounts (10.54 devnet SOL rent)
+are abandoned without a drain (no rescue for test funds). Only account count/rent was inventoried for these (no PDA token scan).
+  CLOSE npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  CLOSE J16SWaQi9cvAPTiZXK9xbHWrrZLBx9WmzpLrrq1RafdP accounts=0 rentSOL=0.0000
+  CLOSE 3wnuRbdsJWnGzTtrm1KDoaHBHfEDoQyUonppEzi9NQVo accounts=16 rentSOL=0.0119
+  CLOSE B2eHKxTQfRtmspS5PL6UpjK4e9rMxNQSbipqu29m36VM accounts=42 rentSOL=0.0979
+  CLOSE 5iYF7qRuxh9dcQcWe1VG7uXqmL75Xh5iNsccSEUbTTwo accounts=1 rentSOL=0.0014
+  CLOSE 6dYYnzUVPv64SMvpDh3GJz1tDcFKnEE6fs4cpCvsRv3i accounts=12 rentSOL=0.0137
+  CLOSE EGtPJKa6FEJNhRzP3NYjAbWU9KosDAhn45515FC6L7QZ accounts=0 rentSOL=0.0000
+  CLOSE G76QQnz5n9DD1ppat18yR5LRRXmkfd577ob8PQcH5faN accounts=1 rentSOL=0.0011
+  CLOSE 4Vwc9LDbsuhvhS8Q6C8AQNyCbd46NxJSr5rdL7gZ5FTN accounts=2 rentSOL=0.0023
+  CLOSE CFhv76tPXJkcpAeRerWeyupRGoSqrbBGZWgMgaAkidvJ accounts=3 rentSOL=0.0033
+  CLOSE C9XmdPCtEE5Wr9LJXbBG1gqXWEiuuDSVQ7TPS166KDTv accounts=18 rentSOL=0.0219
+  CLOSE 8Uwty5S4zqazKLvVnHm2p1QYXTCxKohXK9BL9XAFQyiM accounts=4 rentSOL=0.0054
+  CLOSE FKwCJCSGW8GdyJX6uhjaH7GzmUPNoB7MvBLnAEcLQGLV accounts=1 rentSOL=0.0047
+  CLOSE XWc27qVBZNhH1RA3VTrn8nWgyzzBYTNfaNqqBV52kPL accounts=2 rentSOL=0.0027
+  CLOSE S7ckZwd8j7mjwbpZeJknSXRWfbEqzz8CYLAPAoDTJxX accounts=85 rentSOL=0.2105
+  CLOSE DuyG1EXfL9Q6ta1DHXYCj3Qa1tLnA91hjCtjjubyVsKJ accounts=4 rentSOL=0.0045
+  CLOSE FVF3E8sXhisNN6UiJLV7r7dhjguhyNuMtwDbG35tDpAa accounts=4 rentSOL=0.0052
+  CLOSE 4vj8wK4HBsyxi5xMz7UXVpkKw1CqMBkrvRBmuM8YvHAi accounts=128 rentSOL=0.1736
+  CLOSE 4ktGjThqXcvjGPTs6zCn3mtxjm5CJVfwkNsXFKADrYkA accounts=40 rentSOL=0.1895
+  CLOSE BB1ch76M5WcQABqMv7UWMmQe8C5SjZDapScwUci6QMwz accounts=63 rentSOL=0.1545
+  CLOSE 4Z2EnquKfFiZycXQwVCtdZxAz8iJ7FtVE5J7tQDVPYYP accounts=4 rentSOL=0.0190
+  CLOSE GgqovpUo4Jsq6X3whrUMouqt3cMG7hrXdJ7MoX2RJHHq accounts=2 rentSOL=0.0095
+  CLOSE Cs7nF7yUibZY3Cp7NyCd58MGKQ1iW5bmwTgVAjRK6PWu accounts=2 rentSOL=0.0010
+  CLOSE D9xfcdcXmsMVqvd59xzVcxMvrwMv2BMNwgwsEL6agboa accounts=3 rentSOL=0.0033
+  CLOSE 3ZgbisRpiSZRDZm1G3TB8ivnJr37MXnqsYrcNcjzSfth accounts=2 rentSOL=0.0027
+  CLOSE EqNUBEsiVaepxUqERUTr488Z7nLJE3joYC7u5jXFu75D accounts=6 rentSOL=0.0123
+  CLOSE EhybTBo5xp1vZQsF3q2k9hrTPNUxAyLHRxFqdDagr8vp accounts=2 rentSOL=0.0027
+  CLOSE EhWzNmZ9XUUkj29wT1maq6rKwZQGcrxZtUCGjcULX5jN accounts=2 rentSOL=0.0092
+  CLOSE FzvvTscipNPtJ7vndNYZVHcAM7MZVsrFVQdz8ZZLcfzV accounts=10 rentSOL=0.0236
+  CLOSE CNUE2kxByhJLr5mBBFoyX9NQbWkCC3qznYnKzFcCp9CR accounts=1 rentSOL=0.0049
+  CLOSE FxFAL6a8uSaY3AbTzEk96SQfgKZaVKL9u2p2TeK6Ujhk accounts=8 rentSOL=0.0110
+  CLOSE CT5xEaJbVpgcUfjJe9881YC43j8Sn62628ovwtW86bF2 accounts=19 rentSOL=0.0492
+  CLOSE 3reSGVwDcdTqYBVbQY95owiPyGNYty9dv7BxKFx9J45G accounts=3 rentSOL=0.0029
+  CLOSE B3T9cpvZDACAW8xY6fTGBReqrkRoCqDv3vaid5X8Y83a accounts=1 rentSOL=0.0051
+  CLOSE 7vf5yapM38Ep3xVXgFqeLvhoPzJpwH28gciy8CVvWjbq accounts=2 rentSOL=0.0023
+  CLOSE BMnCyNgsQXH7B67KqWjiGru9QhzobQV5mCKd2YV6rG12 accounts=2 rentSOL=0.0097
+  CLOSE DWbCjeoDZFzYum5Xm1ED9xzyhZJALetwXfijhFmNBkBL accounts=2 rentSOL=0.0023
+  CLOSE G9BBntLRvBwJyCqLNwsbhUUC8eE88XnbMp3zrDgFjvgL accounts=92 rentSOL=0.2377
+  CLOSE 6MiyQUiN6HEupECdiu5wmNp3XKPF9NhfzR3zquEhttKD accounts=2 rentSOL=0.0027
+  CLOSE 5dKRDsHtnCvCZtcjJ1Zhp5uf5o1Mczbhe2LPH54swocQ accounts=66 rentSOL=0.1617
+  CLOSE 6a4DMeWZ96Fo7hprVuBn95JRvgBohwoLuTUMebzSAKvS accounts=4 rentSOL=0.0053
+  CLOSE 4thRV8rrhxd5BaSgbg4g57NZWE1RKyhBD3CpwkPRQZMZ accounts=8 rentSOL=0.0110
+  CLOSE 5JFBduEuk7nHZLMvVxpJ7oS2UyzxevdbNHy2mXdcKawb accounts=13 rentSOL=0.0161
+  CLOSE JE8ioax8mq3WJsVDzm21iNsWTqQbpWJqw7Ax4bjPhYdi accounts=15 rentSOL=0.0187
+  CLOSE FVVpYaMqYoE4f4g1ju34M2xt5z1gD65sdALm3eQ5z9d3 accounts=17 rentSOL=0.0375
+  CLOSE 72LwjkacfpPLyMvbb9yLQ3mfseYm1A4ijxxQxZ9tpeWT accounts=2 rentSOL=0.0023
+  CLOSE 3fqfikS3U3d6Z9MRBMZ99KFGXzKNsUpUx43FMZAvgnAf accounts=8 rentSOL=0.0109
+  CLOSE 92Q8W2tUoRuQoMKh1UxRaK13WgB91hMCpFr9SfRan7Pn accounts=2 rentSOL=0.0027
+  CLOSE w7pprGXvXraJKcAD1nEzGtijm9xE9nwK6f15CXcfz3k accounts=3 rentSOL=0.0037
+  CLOSE G34YBkDate4pi3G9V2bdQxrBdH77r43sVun72rpzeubq accounts=2 rentSOL=0.0041
+  CLOSE DkGWy1Bo5M2yYbKyg584nu69wCKDMFxMnjtFuQLBM8G5 accounts=3 rentSOL=0.0033
+  CLOSE 6VZkGt7k8FascQvFUSe2jihazM79imeEVxKqFNAtyHSB accounts=2 rentSOL=0.0023
+  CLOSE 9dvApyRgw6LUbYyqWmzwU7erwNUVPv5sKku4YFgRMYD2 accounts=180 rentSOL=0.4568
+  CLOSE GXsfj7DcXE4ycgx5PDHsGzkhUtvB74FNDA1oucpgfjYJ accounts=8 rentSOL=0.0104
+  CLOSE 2HQtUrH1u4KnPGABxyVNNmXo9SJ3zQg9otz6wyfJMJip accounts=86 rentSOL=0.1481
+  CLOSE BBkSDLAhGNcCBcWG4i8cJriHbeUonLsF4cJheppS1dMa accounts=5 rentSOL=0.0079
+  CLOSE 6BVWMnejECk1c45ct7nb32Tb1Sb878os8BTTfHjxu3Am accounts=2 rentSOL=0.0027
+  CLOSE HxWNFUvBUqRf7WsCiFVroSfiZFyWM4XBRUkhYTwAoeHb accounts=6 rentSOL=0.0123
+  CLOSE CFATiNZ2Eap2dvexSFE9pxkaWXJvj111obAoA9Nw8Vbj accounts=9 rentSOL=0.0184
+  CLOSE CvAUfDE4goJFRN66mvB8ywXKESyfWUURUz9sZZjcnTiq accounts=4 rentSOL=0.0054
+  CLOSE 5UneSBD3rF5X76mrHaLakCpJDkpWvVLZRWH5ZupMuJA1 accounts=4 rentSOL=0.0045
+  CLOSE C5JiqkHh4jD6bqXPmfpisrjgrWn4r9CMuSWXdfhM7w2t accounts=0 rentSOL=0.0000
+  CLOSE 3E6vbonWXWWdXM72NK8EjEgGHnzQACW9Ji4HzQcQJZPz accounts=2 rentSOL=0.0027
+  CLOSE CGuURzujwDTyeRm7CN99NuxZxdR5u1fJpXW8JRgvF9hw accounts=7 rentSOL=0.0333
+  CLOSE F78iRCaNBhfsVmW3aqHdLL69QX9CinVmYQKic2ePDXqr accounts=0 rentSOL=0.0000
+  CLOSE CvSf2UjMmEKkUL4KzcvAaVnyiceWcsRFwnEn4TXxx98W accounts=10 rentSOL=0.0150
+  CLOSE D9oazfv8yR7NTVwpSeJnxafQvuFhmA98SH3TpGB2WkEv accounts=0 rentSOL=0.0000
+  CLOSE 4CwspWWV8cLYMp48k65fGCg4ZrbeAePJGMHrpQ7dnKPb accounts=12 rentSOL=0.0267
+  CLOSE GYdcf22Hf5ziGY8EpJqqp6RxKdi8qhvQ2SgLvGNUDYw8 accounts=16 rentSOL=0.0151
+  CLOSE J2tk887r55qiYj3m3Kpvwi1AS1d4rFSyK4jjzNiT9oW4 accounts=8 rentSOL=0.0110
+  CLOSE E8W6MHuj2oeDPBtebwRNawEzBWrFjESDTwfLhpqt3qBC accounts=2 rentSOL=0.0023
+  CLOSE 9QS94AeZdQfWtHTDN4UcY24WtnSPXa3v6myoaieb48q9 accounts=4 rentSOL=0.0054
+  CLOSE GK8NMD9G18QCL3EZVFFnHqUy9bCPr51TTPJUGLGLy3Zr accounts=2 rentSOL=0.0027
+  CLOSE 43nhhd8uC7to941GCy4Thw8MeWVMLitRhZCAoxiL5dps accounts=1 rentSOL=0.0010
+  CLOSE 7YPNppGUL21Yvh9GHcShN3VMh1UTQJWvQtNrFw5Ff7Uh accounts=4 rentSOL=0.0045
+  CLOSE 3Ucg7MeiRchuKfDtdFBtuP3wXMCiCt8m9SPsPvSdAA5s accounts=1 rentSOL=0.0011
+  CLOSE 47QDhXkiSHgeuKp6Ps7cCREQypz2jdLbZ8mq3nYXWbK1 accounts=1 rentSOL=0.0047
+  CLOSE EfMbZdwPE4FXzGhScjvdmwNesvTpLDpjjcxW3E8ZDiVN accounts=2 rentSOL=0.0023
+  CLOSE Chzfa8zDELKPqVdK5NtyudBLPCFYRHgfVJRaSRnzuS77 accounts=2 rentSOL=0.0010
+  CLOSE 7dRF94yyttz5DUAmeNkoUVbkDCWkztruCoS1boUYSu5k accounts=2 rentSOL=0.0027
+  CLOSE CeGF5mS62dXhFYzVAGmMWJXtn2EFkyC4mhJ3rcZ1LEUn accounts=6 rentSOL=0.0063
+  CLOSE 888JsZ4DihMdyhFEKpajAsjPDt2BYaqbvq2nRvBbezrV accounts=2 rentSOL=0.0095
+  CLOSE DL1w7Wp63kdH7btFuczaBfd27udNEGvqgCPpNFxr2t3y accounts=21 rentSOL=0.0238
+  CLOSE oyMdpfycNrJyhjvPyxD2xxtsCkRWrVaEkH9gmMadCsP accounts=14 rentSOL=0.0159
+  CLOSE 81B7x62PCYp1AsuieWuntEiofXFrCzCDdCopJRQBvS7Q accounts=12 rentSOL=0.0267
+  CLOSE 5g96Db1giSUsiPP4pw7QSQ4jn9t5S79EyTcApGEeP4Y1 accounts=14 rentSOL=0.0260
+  CLOSE 5b9k7BZujhN7Ce76JLv7VXU6NS5gu8aheKDYrgkaqgiz accounts=2 rentSOL=0.0023
+  CLOSE 9WoZm8wywuXhyRDsybrQwGZjB9v8oVFraN3Udf8PWF7M accounts=100 rentSOL=0.4738
+  CLOSE FXmg8aDBfmG4TrEwmSCZjJ6o7aEHrBpvGTKzHVCRiVWB accounts=0 rentSOL=0.0000
+  CLOSE CUz7Lfa5cweneSdBex1XzZhg3pWbQUF18ktKcudBz8hH accounts=4 rentSOL=0.0052
+  CLOSE 8NnRtH4eehcto3dbdM2EA1Ce7tUnDiVUghxwt5J6eTJm accounts=6 rentSOL=0.0108
+  CLOSE 7AgTdeonSWbDjSBS9yE94uYmZsy1FG7q4Ptj1nhLuqha accounts=2 rentSOL=0.0027
+  CLOSE 5MJU1ECqGHycWoja4tPqa6AN4bnaBqMJEERBcPz1Qcyf accounts=4 rentSOL=0.0053
+  CLOSE HBwUa2TLFFZucpKutAGVPNhbeCR2rT86HRCUhP8YqSFg accounts=8 rentSOL=0.0140
+  CLOSE 8rrtg1iBpjQqbg559uX6k1ixxKCJBqorsJDsDzVTXq2d accounts=2 rentSOL=0.0101
+  CLOSE 842gq8bU131rdZf65UKRSEWL2vfAhaoWH34VSmrpHXYv accounts=2 rentSOL=0.0027
+  CLOSE HDXcJtUasLRgwKCov5QcYVkxPq2DrLBrzfy4Jo5zTgWw accounts=6 rentSOL=0.0123
+  CLOSE GqmsfCMgzGHzZWA9BG9ATdpz1CBwvR5Jpa9Vcoovvmrr accounts=3 rentSOL=0.0028
+  CLOSE AhJ5YoySjRk6haWr1VHkyiD9hETUbo2xbxUh8aVmA7Pa accounts=0 rentSOL=0.0000
+  CLOSE DVbqcGrcnQ3DHg9snxfJiZZtLWjvCYSWXSZ5evz1NQ3D accounts=34 rentSOL=0.0853
+  CLOSE RF7G6wxjg89DLMgA8hLwKi1oDpJ2pz1yA3ts1GQY5zf accounts=15 rentSOL=0.0187
+  CLOSE HrwvQzVirKxEUk2MAooHW1FNRoHuDhgETEbZ5vWr497N accounts=2 rentSOL=0.0023
+  CLOSE 48BxZSXd1gqLWmpLeHn686H6BZDu9YGup2fhcG3Lfb4i accounts=4 rentSOL=0.0054
+  CLOSE A4YxTgoB4KwRD5ojEU7jM7DKBG6nqG4n4eS76uoDLYjy accounts=0 rentSOL=0.0000
+  CLOSE DvmGzMyCZoHR5uKPDHAuu3N9CLFaTbPmRkjztWjvbZ7u accounts=7 rentSOL=0.0332
+  CLOSE 7fTLyqj49okdGYEXecjSjzBQ6FDmxCXuPMRxhaJ43bdT accounts=4 rentSOL=0.0054
+  CLOSE AYawbjpX8VpkrpJZMERW7Au26nZr4wCgFmf6KH8tNH92 accounts=1 rentSOL=0.0047
+  CLOSE 2UsZPDPR9rSKB3eSKwj7zvchwqnoQdXjow6Jq4YWaFTd accounts=2 rentSOL=0.0010
+  CLOSE HPcs1HpNmMNg7eAkPqEup6qM3jGeeNjaqatwmEtw6gCb accounts=2 rentSOL=0.0023
+  CLOSE CuoME8gtZu1gDEZVwi1mqzZnmCjtkZg74jhyB3Bg6Gqo accounts=1 rentSOL=0.0010
+  CLOSE DbuCVsA5HLPU3XZEN9kLz1RepBN6HAKBcs9wfyAg4Dup accounts=1 rentSOL=0.0047
+  CLOSE F9DDhLj2prMu32AoWADMgLmnWTVcHxxprJZiQQN2ZkoN accounts=4 rentSOL=0.0052
+  CLOSE 2nB3qqAzTpauYisJ2XA66wRtMKYVr78C4s68VBXPN4Xj accounts=9 rentSOL=0.0111
+  CLOSE Dw5i45MNYfnUZ2XhpVGGTWpwqcEazzF2dbRFWkmEb236 accounts=0 rentSOL=0.0000
+  CLOSE BwTNRRFCqK2jeWTLiBxGQJLYmPbwiVXv3acPKUjW6FbD accounts=3 rentSOL=0.0148
+  CLOSE 9FHRbnguSF4W59KAfBNnG8J4cmcgSxhQwXae3K6UNHD4 accounts=3 rentSOL=0.0028
+  CLOSE 7Bd9d8ApLhH2zN4PiNkZ4GHPEeKBmELYHvkkKj6qRPUe accounts=2 rentSOL=0.0023
+  CLOSE 4zWQeZG2qjBMLgV4tNrLpWCeThsGQFgnFJxadMMJ3gtQ accounts=12 rentSOL=0.0192
+  CLOSE A1KKcgeNiuiKUJhDKrhkqmPXKGauiWjiXPtnjfgUo9QP accounts=10 rentSOL=0.0236
+  CLOSE A187eJXLgfHiD38wiy1cr6DJJxWSRgegZ4DHr5ifAMim accounts=2 rentSOL=0.0023
+  CLOSE GqGcHArcajNeaDKLpBWYKMepUjmSNWsEJPpnyQEHnbjs accounts=5 rentSOL=0.0057
+  CLOSE BZC2JC6Yrus5J8PmGuH1zZXkqLHKfP1QpRvw5hB6yUNw accounts=2 rentSOL=0.0018
+  CLOSE 4xw3wdbqbTXWKdxYkSYgfsk3GX2YTbKsiefKwFr9Q6TM accounts=1128 rentSOL=3.7595
+  CLOSE 7FiXGFEhjkUeSSZoiy34ShiHcQrVFRoDatwECK1FnVTC accounts=1 rentSOL=0.0049
+  CLOSE HESzKzUfk7N3hGKmdEhaJe4mQUb5CebJ97hfhMJgdqHj accounts=6 rentSOL=0.0123
+  CLOSE 4636PfwvupsMwLoiya14gpyeHEh1soeKebVYXH6opNQ1 accounts=1 rentSOL=0.0047
+  CLOSE 6NHvrwXiLGZk5pLw6ek2cpiFfh3z7HoDAU2y3u8hBuHY accounts=2 rentSOL=0.0027
+  CLOSE B853WEn7ZifTX3ohBLAWZmPsUQqLGn7pQPjzwZ9tPHQ2 accounts=11 rentSOL=0.0265
+  CLOSE BniTFp2ochrExHkR8MWdu1hVxBsVPLXR9SjTCn9rqN5G accounts=2 rentSOL=0.0023
+  CLOSE CFsBDNrkAJb8o16GgpcobWBMzALg8sWQs5ky7eb9irfx accounts=10 rentSOL=0.0236
+  CLOSE 6ntiTWZsUEfjRpUba6csSV6p1maBvPKoiT8Swt6Npasc accounts=12 rentSOL=0.0136
+  CLOSE 3N2CvseQzdQHobP6y1TWsReCoTXEL5bVCMZLy8k8UChV accounts=2 rentSOL=0.0095
+  CLOSE 6qWagz7YWkxg6w2mL8dTbgBurH84gX8qCaQsfNR4iqJy accounts=1 rentSOL=0.0011
+  CLOSE BPmcG4yMb3b3HVB6RH9RxsNEVUG8ovQ4UcicqV76u5M2 accounts=0 rentSOL=0.0000
+  CLOSE 7AZfrqMbugqqkR6uDmonZwi2xFvS4ReX3p6cY69t8j6L accounts=2 rentSOL=0.0023
+  CLOSE 6wi4i9uDqxoD7VAg3w64xCL6qNhYycEwu8gtcKGHaT1K accounts=2 rentSOL=0.0027
+  CLOSE Phb2zdRDZ4CAkGrdp9oVFeCfgvL5DDtgTGAqtB3WydJ accounts=0 rentSOL=0.0000
+  CLOSE 96H7g54dBNLL4Aip9nCVN7rU49ZnWYSQPJUfH4xF488e accounts=1 rentSOL=0.0010
+  CLOSE GA5j113H7UsNxAt47kUmJkfzroZ8cBqXaFA24p5Jid5P accounts=2 rentSOL=0.0025
+  CLOSE D4nuP8yMAC2jZrkJ3VueNmbBivLUhuJC6dKXTnhqH3eh accounts=2 rentSOL=0.0023
+  CLOSE 2w6DZk4ZdfQjj9siv8YMceq5GDhjtWkqEDL63Fx5GCi3 accounts=63 rentSOL=0.1545
+  CLOSE DjCpmx47bDq6f8D2Dt7u5pPTWYt6KjFCHxHhgFNpu7zd accounts=6 rentSOL=0.0136
+  CLOSE 5ebjAbpTTxMgMeBaDJtJXnnXcx2bGwbNSjsfy9dMEbHy accounts=2 rentSOL=0.0023
+  CLOSE Eud1kQBHWgTET9hs37LoaawE5zpG6cKTCEit9eaFdV2e accounts=2 rentSOL=0.0016
+  CLOSE 4NLb2NEdMw4AcFJ6Libos52Qq5iSPGURGKu1e8538Abu accounts=2 rentSOL=0.0027
+  CLOSE Ge9cy8qrxki1V17znCBEniVFaaWDSQQ3Vvjucs9BsMN8 accounts=6 rentSOL=0.0108
+  CLOSE 6SHPR2JaVXqRZsPMDB6Semse8e4VtTHGboLSo87nV2M5 accounts=2 rentSOL=0.0010
+  CLOSE JAdSJYftv2HkHvDCMsg5KTkuTA8ZGDWSULSUHCofmTRy accounts=46 rentSOL=0.0682
+  CLOSE HyFLAX1oBPB7aWTaoCqEpEufKejoaeBWGJjXiavdoD9i accounts=2 rentSOL=0.0027
+  CLOSE 8ZyFYrHc2UJJNX2Go2UWyfr2kKTjnzKRrSY2tFR84zm4 accounts=1 rentSOL=0.0010
+  CLOSE 6WfudmLh3eRGrJRTzzMUWDdeNj5NXCNFz8pG2RtsRs9j accounts=1 rentSOL=0.0047
+  CLOSE 9M8WYjTucpwfEQWtCqxvqQXkJRhTZxrrpBsXV5PbMUxy accounts=2 rentSOL=0.0027
+  CLOSE FvwyPDbiiAmbcCxQ7tZMKp1yKeDwXYkSSCogbZLgdTTm accounts=1 rentSOL=0.0047
+  CLOSE AZbpYNVV15jcsnfhhbQrE1BzZRwp1n7L6BnruRW962M4 accounts=6 rentSOL=0.0123
+  CLOSE 8RFxMyUxKwsdQDt4dNxGRiR9wMjTy4RDfcWsaLh9GeYv accounts=4 rentSOL=0.0052
+  CLOSE FLLN5doSkvgwdg4K2caTfsv71Z4HGRC3nPGLqW5Fop8h accounts=3 rentSOL=0.0034
+  CLOSE H9f1iZHhY9znQuNKuGALWrYEVVUSzs9Bd9QN9eSTnvi2 accounts=2 rentSOL=0.0027
+  CLOSE HexAQQ4AqqLqmPVkLfN9AfAYL73eCyPULGte9H5wbt7k accounts=2 rentSOL=0.0018
+  CLOSE DQ1nAMnJGTMK6HEBpi3CHHfzLbBMLcoRwsS35dQWYKnS accounts=1 rentSOL=0.0010
+  CLOSE 6j2yAw7hzyfo7YtddkcPy7XJLdMDFMSy6hxw44nKo818 accounts=2 rentSOL=0.0092
+  CLOSE G5wQBWCdEN91FCZaWV8ipjmamnfgH8hhpwK3ZSXmvN2u accounts=1 rentSOL=0.0049
+  CLOSE 8GiPeKzw98QaBHjDzTWZWdYuzk9WgfN6PSxTbpMmswbn accounts=2 rentSOL=0.0023
+  CLOSE Es8QBuTQPZuL9TaMMCaVApdznirsETNiKAQpwqc5FBpk accounts=101 rentSOL=0.2546
+  CLOSE 5HMQpJ84turK1F7h8WzhdjMHetayh48b2vmyqdtUH8QJ accounts=13 rentSOL=0.0295
+  CLOSE BVScWWUtjgffCu7vgybR2jGkft8vLz5PG3sSp2x1gvuk accounts=15 rentSOL=0.0187
+  CLOSE 9RCRNsQLGbvAdxxHD7C2PYG3uQvzv2t1rfTLb89gWvnB accounts=23 rentSOL=0.0545
+  CLOSE 4toGQkkgSaJukRzuTjX9t4W1opoDPtKyDYjLGWbvvSsV accounts=1 rentSOL=0.0047
+  CLOSE 4zgEqJcbP9fUdpc1CZ3chrN2dfACvNEYEXQgghH1GsrA accounts=2 rentSOL=0.0027
+  CLOSE 9i31yBH3WpyVE3qizoiEtZovnhmNnePWARNSxtDHny35 accounts=16 rentSOL=0.0191
+  CLOSE CuTRuRKJEHAaSGe5Uhu9D2BmLvHxi6jLQHpGUB6hbSgF accounts=1 rentSOL=0.0049
+  CLOSE 8aR4zsaHxM3D13yhHXah14AtietERtyPoTizAsR2pVhf accounts=3 rentSOL=0.0033
+  CLOSE 6Ry6Wks3xe3dR48qNucmwMZRc8ySwaDj1YaLZvBxEcsV accounts=6 rentSOL=0.0108
+  CLOSE HScvE58MN3BHgAaeVa3rr7xqVJ77mjiYpPH1WGZrQ2DD accounts=4 rentSOL=0.0052
+  CLOSE 5BrDxZTni3hRr6tE45wzLDfV3fRvxd3AuLsLinn2Vcuj accounts=4 rentSOL=0.0045
+  CLOSE Ey4EzZkXKGDXvFGnSzuuMTQLnZsweozB46HfJz13AbF3 accounts=41 rentSOL=0.0959
+  CLOSE 3AaH1gssmg1d388eydXM5ih6XyVxABuwREY6MJnQXV2Z accounts=16 rentSOL=0.0181
+  CLOSE HFRj2SAdr2eGaZfVXQXWygFikEv5NHfbbjm34XbExfhv accounts=0 rentSOL=0.0000
+  CLOSE 4BifKwZFTPHSzvTZwAgQGC5swJCcLyF9KbvBpyUiap5U accounts=6 rentSOL=0.0123
+  CLOSE 9EqYn4MUYC8q4FNcV3SAvYN9VuLsouLSYJxW1eEy7yNx accounts=152 rentSOL=0.2116
+  CLOSE AHVx625hNf3rRJZH1waGp6oY5qxiPTETb6REwWjoyxZS accounts=2 rentSOL=0.0027
+  CLOSE G9x7VTKcKSn82CWgBLaaTkDvvofBhq7eeVfCyXPyCKCe accounts=16 rentSOL=0.0134
+  CLOSE HYuam3aHrjG317e9PMbHf7TtewuuMHFxqkUsL1eq6Rnc accounts=2 rentSOL=0.0027
+  CLOSE FJD9GU97TNbckvaofHZemNNFt6eiEQq5T3ygWUU268Zi accounts=11 rentSOL=0.0265
+  CLOSE FErLdrJ4J3EmatYcUWy4iEMt2R5v7ZS4FaFbdLE7fJ6K accounts=2 rentSOL=0.0023
+  CLOSE GrtXMfLkj474Y2awkWWotm62F9DidYUuxVV2csNDMWdt accounts=2 rentSOL=0.0023
+  CLOSE EvVYowGT3G7mmqbLJeQZCT8BP82RqEzbBp675Gzwz7Gk accounts=2 rentSOL=0.0027
+  CLOSE B4u6KbWvQWe9rPAEHwW8E2S9Ymbpe9uJni9yYQLaBnRJ accounts=10 rentSOL=0.0095
+  CLOSE 7ixiq84ffnfatboXfvUebySicR8qbpL38HM3YB3XvesT accounts=4 rentSOL=0.0045
+  CLOSE 7sQB34jvDu9Jf1tyuuB2upt3RhkotMrNUXGnmf6uNMau accounts=12 rentSOL=0.0267
+  CLOSE D8ymPV4K2s5xphMQEabX5L4bvjXw4QLUYxbjr7DDPPi9 accounts=5 rentSOL=0.0057
+  CLOSE DEDGfiCT9A5PR7BNUtti7jhBjEtqcroZ5d5GbeBxzdXq accounts=2 rentSOL=0.0018
+  CLOSE 21LwroHN1pKUKq1e94paSAf2NWnaQANmzshagCequnn8 accounts=4 rentSOL=0.0045
+  CLOSE 5BbeWRQkpkt7eGLFZYEJZvvdV9uC32cNfsjEyfBwct2c accounts=0 rentSOL=0.0000
+  CLOSE 2BgAQ7x6g8JAJeUywqi5Tky6spsvj1rxwmcvyfCcM6WA accounts=15 rentSOL=0.0187
+  CLOSE 3PcNC19X1kRdVzzfkphFxNLgKHbfeoQ1JGLCVFMU6pMB accounts=4 rentSOL=0.0054
+  CLOSE Fubvwa6ZAXBP4ZiB7nAkHiPr5fF6fScW42eGjNdZ86F1 accounts=2 rentSOL=0.0027
+  CLOSE 4gmKYUysjEKJkJKR4bqmEMgD5cCpZgnb2XSZmcrz2rNF accounts=3 rentSOL=0.0029
+  CLOSE 4iM57M14DLWAKeVzaRiYvhoUSFG7C9LhJpW9JLcbQrCM accounts=2 rentSOL=0.0025
+  CLOSE DqVJ79cmtHnZjpUfzLTrwHp91CkGZRJ255fEeJeKNTBs accounts=16 rentSOL=0.0380
+  CLOSE 62EJ5E9Cyt9Gmq6nVG5ns2rdvkNBmKGsaBw9Hb3pe9j5 accounts=2 rentSOL=0.0010
+  CLOSE HjPywwGrAfFdTgpRYfZz5mXn7A7H9kNDe2FGjvCr2jfZ accounts=4 rentSOL=0.0052
+  CLOSE CqaWBRYtkCboJd36Jv7xGyHnx1cwWK3DL6CSxrhApsdk accounts=52 rentSOL=0.0819
+  CLOSE Gnm5LBMkbKbcWqAQoRzHWUNsg8b6pnqFxMSGKG1Vd6JM accounts=2 rentSOL=0.0097
+  CLOSE G4UCuPKzuLPj3ZmXCLCGLqkvSPL4cHcTj3tGSzbdPQ6 accounts=1 rentSOL=0.0047
+  CLOSE EwEG4S8FbM6tapmQLVos2V8vpJr7dAVrZqgALB24yAPa accounts=35 rentSOL=0.0810
+  CLOSE C6GyazTAH1ubURrBoVKYchsKoCgjL4T9oqSuJURdvaUr accounts=1 rentSOL=0.0010
+  CLOSE 7BfKgeiXYv5EshJP5GCMsqunWRcPfbYkkKPVLZNNGay6 accounts=2 rentSOL=0.0027
+  CLOSE 77jou4VYmjTv96K8cZoJuGytzA1EuTCTHEZzX2C8DmaG accounts=4 rentSOL=0.0052
+  CLOSE 6Zr3TAJvM3UJzAUkEpYSoJBg8WmwuXJqeU7AwepzMNpe accounts=2 rentSOL=0.0097
+  CLOSE 5pMHGGpmi3WS5KqcHbczvtbavLeTzthEx5KRKvFmt1TH accounts=13 rentSOL=0.0146
+  CLOSE C7PRQSg1R8bZEEMMpHb9QPViA7NfDCbhVn7WqeaT5eKw accounts=1 rentSOL=0.0047
+  CLOSE Dbt5KrtdyCkoPWC4SAsqsdFhmbYxyruTcqquhuFQ9pxC accounts=0 rentSOL=0.0000
+  CLOSE A43sWSo6ZaUiJr5ZemJPXhYnYqQ6qdE5aPSts3k57DHX accounts=18 rentSOL=0.0336
+  CLOSE 2tv1CtoDvGk6cDNdopimZKkGtwwLsDN6vb8sZ1bat45o accounts=25 rentSOL=0.0555
+  CLOSE CpUdD8cDQ7MNFKu8mkcEC3ysiX1Tm49K5NT72ALbbsAd accounts=1 rentSOL=0.0047
+  CLOSE 3uMGr3KevjwKm9XHuJg2iksTZdrPeHpa4t3FGwCba4Cm accounts=2 rentSOL=0.0023
+  CLOSE BWJPVacfC6JM8u4yYJZa34w1YRA5uwyGjqA2VJigxLob accounts=2 rentSOL=0.0023
+  CLOSE GQhXB7GZvQgfMptFFnAFFRxTrh1YUewpXKbvKj6xNYGb accounts=2 rentSOL=0.0092
+  CLOSE c3vdJnxd7gish2583Wwm5rrBrU3USZRmnGA38RdbwSd accounts=1 rentSOL=0.0010
+  CLOSE Ak3EtKcekRUx67i95D66AMwMg6xg9bLQAh7zhuv6DbGV accounts=0 rentSOL=0.0000
+  CLOSE 6FDpQzpCxRBVCgwvZJLPUtTirS3iEYe1Ug7XEM9Dx4vd accounts=2 rentSOL=0.0023
+  CLOSE 7p3YP4qWvqYhycqvzm2YFpreboRwQk5u9ojk5wKD2tD9 accounts=2 rentSOL=0.0018
+  CLOSE DCyedU8MVZzDaYDDF6UYoGKGR4sd6BwdZdGWKMXEv1FW accounts=2 rentSOL=0.0023
+  CLOSE BqTuFq8zjs1znWF2sAhnR63CMnzeg28YSmzBkLtBp8iH accounts=134 rentSOL=0.2654
+  CLOSE 8utkXKLRJ9zope27o2TrX9E7eTkLwE9V12xxGUnbegtc accounts=4 rentSOL=0.0054
+  CLOSE F6sHhYwivUsZ2d1oYFU32CJ6wp8bfjGAg4WGimKhdRAN accounts=118 rentSOL=0.2316
+  CLOSE 6DnuKEVtbAyQQh9nJ25VPuWjgePdhaqLxpZzETNT9iBN accounts=29 rentSOL=0.0724
+  CLOSE 5GrK8vfnpJsVhXqtvucqhcuGXXzfZySZYfp2vqmbTRYj accounts=13 rentSOL=0.0161
+  CLOSE 3WzP8cVXG6YMmLTfjc5iyBWEcTcyPf4GZpaqNjkC3V9f accounts=12 rentSOL=0.0192
+  CLOSE AAArKq4vH1iYZ3gCym688Ag2pZ1tmhg6dzpKaE4GhNEB accounts=4 rentSOL=0.0189
+  CLOSE 5iR1L3EFSPoda1RR2zgE8QQsyUTJihmSCF1qw3JEUnkf accounts=2 rentSOL=0.0010
+  CLOSE GARE8uRhiK3SQM8huhdjhYbSnL1dA2zABAStF49hYQ8j accounts=21 rentSOL=0.0141
+  CLOSE 43Tktx6svbNjWsNqr2cqfZJ5BCkTGyExJKnMnsVNRu34 accounts=12 rentSOL=0.0267
+  CLOSE DHzXoAtjPckyz8t5HvdkESdPerGR7TUPeD1MHCKnj2Cw accounts=66 rentSOL=0.1653
+  CLOSE 54NJj6sSmfr6qSEfjPtUG9yY1SaiBaCZF8WyZWQsjUr3 accounts=35 rentSOL=0.0397
+  CLOSE AL5BwJybkH4BGBcZajmcxq4ZBhgJjNDmqUy5sGf4msPU accounts=2 rentSOL=0.0092
+  CLOSE JEAjw1r8vvsNNH12YbRPUvDJg3YYzio6TkRThXvWu6bP accounts=1 rentSOL=0.0047
+  CLOSE 2KfR6xGiLFNbW7y3qFw8mmTFgLB3DyRk5nQRRM5HBs8W accounts=2 rentSOL=0.0027
+  CLOSE 7dFcZuZdMjwUspitmXCFc7dbMwqi5VtVvPRbTi2F7oAn accounts=3 rentSOL=0.0028
+  CLOSE EWSfgbYoDLKykuKv3oPH1JXXHGCrBqdQ5znQjMfbxqRN accounts=1 rentSOL=0.0010
+  CLOSE AyLYEW3RFFm7PMcpfA4T23srDGtA8txeHcMm6D5ifkVy accounts=4 rentSOL=0.0052
+  CLOSE FG5RYSmCa1YPhEqH1PWFdWbH5Nn512s427GgKmuEFU3a accounts=13 rentSOL=0.0161
+  CLOSE DMG6ogvfBLZErjbttuWnk59xe3QGNSodRhAhXiaaEGja accounts=2 rentSOL=0.0027
+  CLOSE AEheq44ycfDobnzUbs42RdkXKPWQzapNzwdKe9pD4QDK accounts=10 rentSOL=0.0474
+  CLOSE 2V7tfLTrMCL9x5vYujKDftFwgtQhJMbXD73UEiWSbmFD accounts=30 rentSOL=0.0739
+  CLOSE 8SnXWM5UfxxKqUjBMEhm7AfCJZtfXFNbrUrnBRMJMzgz accounts=2 rentSOL=0.0027
+  CLOSE GFEestQLmNgusxZnwdoNW1nU2bnevzWBr1fJcNTWbYN9 accounts=1 rentSOL=0.0047
+  CLOSE FecVEofuQeMiCFK5EscDB77d5SogGBPRRwFhZYaptGZ7 accounts=4 rentSOL=0.0045
+  CLOSE G6RQ6JZUuK1U7JM6VnhqXbns3FQbMHhZcSgEtGFVuQ71 accounts=1 rentSOL=0.0049
+  CLOSE 8Pv9TzScRrVGpXuWDz3GyAMZMNfnNi5aMLJCQQaWRM4y accounts=4 rentSOL=0.0052
+  CLOSE BkyW7iLvAWuyEozvnGAwgks4dyuTNm7Xnybd6DwQLu2x accounts=18 rentSOL=0.0367
+  CLOSE 84No7h3pYYr6YyFTNcrVHgg5VN8BwEpQLThFDW9HAU6E accounts=1 rentSOL=0.0047
+  CLOSE 12iS5tat5DsoXrnSy1fbZnTbBDdWxj3FuQrBDH5YmHCX accounts=6 rentSOL=0.0284
+  CLOSE 7JwaEMyDqts9GuSUc1xQBdzWb9XYycQAGKsSqfp8rgZm accounts=1 rentSOL=0.0047
+  CLOSE Am4N6WZr6osVUiTy2Fe9UAXytAWCrcj69b8hUnYeqn2y accounts=5 rentSOL=0.0068
+  CLOSE 9EZuXjMiEzUpAA4bkE3N5bNKbtTNMFXy7ZybALBgSttj accounts=2 rentSOL=0.0027
+  CLOSE F3Ahe158jdT2hGoLeRpyeRzvMpEdqvp1AWzAKc3zx7er accounts=0 rentSOL=0.0000
+  CLOSE 24w14cQLfDGocSWccPiMtzMYF8SLAbQh1Hyc25foRR9v accounts=10 rentSOL=0.0150
+  CLOSE 8exTYPRyEy9gfpHqAB5gtJh1kYUAcu86WdaKGLs2ncMp accounts=2 rentSOL=0.0027
+  CLOSE 8sF57fhxCY3xCMyF6Eq2N2UbAP4uyLjcJyXcZFLi1rn5 accounts=2 rentSOL=0.0101
+  CLOSE 3qjU21BodZurPaabkEvEqe72gYpzaE6JiJT4H6FEj5c4 accounts=3 rentSOL=0.0033
+  CLOSE FovLti1bk7SshPeFRb5sNCMYyhvUtdEwbGoUDYvn2Z7n accounts=0 rentSOL=0.0000
+  CLOSE 5MpC2hP2SscDKi3Q49uACw323xBorQqgS3CimtvGFzZA accounts=6 rentSOL=0.0094
+  CLOSE 9kDsKCn9NSE3EFnd5sfTWHpU5jQ9qxHwZdb2mpVPBpU8 accounts=42 rentSOL=0.1014
+  CLOSE Fg5cGT7HD4xVpRArn2MebJ63ekJfbrycCjAxedr6TgeY accounts=2 rentSOL=0.0023
+  CLOSE 9DTQ4KvDK6cy26HdvUHMsQzqVsMSG1n9bnHf7KQhtkyV accounts=3 rentSOL=0.0029
+  CLOSE ArjXFWKvoVWsRvJV2gNk6L4R6x2boFQk1LhFn2QLaKAF accounts=4 rentSOL=0.0052
+  CLOSE 5suQBgNhs7VGysUPmpwXHKZnXUjaQxX9r7FLkH6x2n7U accounts=39 rentSOL=0.1091
+  CLOSE DZar8729DMifFa5R7NPs5qjtUs2GfvHc72mmTmANbDNJ accounts=25 rentSOL=0.0452
+  CLOSE 3SByjDniBeYzmCe2zeveD1AKCEb4JQjnByvRBP3WqGrL accounts=1 rentSOL=0.0010
+  CLOSE HLaVUFH3gUFqpMT4TRSkYVaQyvDZNGfRTcNEBuAsj9bf accounts=34 rentSOL=0.0853
+  CLOSE 3Qpu63BWfw4Ww53HiC1BX4pmrxj2wZ6aPiNzVcnf4viU accounts=11 rentSOL=0.0265
+  CLOSE 4CJdKQtWK7D7ZRHvcAdaFtvVvUKoV9vSbmWZArWQMc8r accounts=2 rentSOL=0.0027
+  CLOSE E8eJDXQ4YSU4EYbLb4yML2ZTZdj12WoSye3ajZP6B76y accounts=2 rentSOL=0.0023
+  CLOSE FJutS1ugYJwezYqWnBUv2rvQzdv17euW8oNNpeQKRjqW accounts=4 rentSOL=0.0045
+  CLOSE DCoFpmdBMC2DKL6jnj76pXYdFwuCseuazhq3G7Zh1Xyu accounts=1 rentSOL=0.0047
+  CLOSE 5nb374jtcp7FcEwbf3GJe2zBui7oAQjoq4gVw2vc8JBU accounts=2 rentSOL=0.0027
+  CLOSE 2RUhTeELU3w26H3jz6UWL9NA2wzox9XtqxreQxtzSggo accounts=43 rentSOL=0.2037
+  CLOSE 53HTA9wU2Bgk6EfLvi4TqCZahXDGrFETnAdiN8PYZrLs accounts=1 rentSOL=0.0047
