@@ -1,3 +1,8 @@
+/- BurnExitLive.lean -- scenario B (LIVE oracle) of our own withdrawal sim. Same library, glue and setup as
+   BurnExitSim.lean (whose header below describes the machinery); after the trades the feed KEEPS publishing, so no
+   wind-down can be forced: pool LPs exit (one while an insurance front is outstanding), the vault LP exits under the
+   5 x IM gate, takers close against the AMM, op 7 / op 8 exit-cooldown, cancel + re-request of a capped vault
+   request, a fresh LP deposit, and a co-signed bilateral close (core op 11) between two takers. -/
 /-
   BurnExitSim.lean -- OWN withdrawal simulation for percolator-lean db65e9d (not upstream code).
 
@@ -251,6 +256,15 @@ def probe (ix : Ix) (signers : List Pubkey) : SimM Bool := do
   match (dispatchOf ix.prog).get! ACC_MEM_LO s with
   | .ok () _ => return true
   | .err _ _ => return false
+
+/-- Dry-run: the error code (0 = success). -/
+def probeCode (ix : Ix) (signers : List Pubkey) : SimM UInt64 := do
+  let st ← get
+  let side ← IO.mkRef (#[] : Array ChainAcct)
+  let s := serializeTxWithCpi st.c ix.metas signers ix.data ix.prog (cpiExec side st.c 4)
+  match (dispatchOf ix.prog).get! ACC_MEM_LO s with
+  | .ok () _ => return 0
+  | .err e _ => return e
 
 def check (label : String) (b : Bool) (detail : String := "") : SimM Unit := do
   if b then say s!"  CHECK ok   {label} {detail}"
@@ -567,6 +581,12 @@ def main : SimM Unit := do
   discard <| send "alice: close long 9 BTC FIRST (refused 107: the ETH leg would be under IM)" (ixTradeAmm BTC.mkt PFL_A ALICE PV_PFL CTX BTC.feed true (u (9 * E6)) 0 1 [ETH.mkt]) [ALICE] (expectErr := true)
   discard <| send "alice: close short 9 ETH" (ixTradeAmm ETH.mkt PFL_A ALICE PV_PFL CTX ETH.feed false (u (9 * E6)) 0 1 [BTC.mkt]) [ALICE]
   discard <| send "alice: close long 9 BTC (the AMM fills only up to its own inventory: 4)" (ixTradeAmm BTC.mkt PFL_A ALICE PV_PFL CTX BTC.feed true (u (9 * E6)) 0 1 [ETH.mkt]) [ALICE]
+  say "== erin cancels her (capped) request and re-requests at today's value before her last burn (README procedure) =="
+  crankAll
+  let left0 ← u64At RCPT_E 72
+  discard <| send "erin: CancelWithdrawVault (op 6)" ⟨PVLT, [w VAULT, w RCPT_E, r ERIN], ⟨#[6]⟩⟩ [ERIN]
+  discard <| send s!"erin: RequestWithdrawVault {left0} again" (ixVaultRequest VAULT RCPT_E ERIN PV_PFL left0.toUInt64 [BTC.mkt, ETH.mkt]) [ERIN]
+  advance (VLT_DELAY + 1)
   let b2 ← maxBurn "AMM flat; alice long 5 BTC vs bob short 5 BTC"
   let e1 ← splAmt (tokOf ERIN)
   if b2 > 0 then discard <| send s!"erin: WithdrawVault {b2}" (ixVaultWithdraw VAULT RCPT_E ERIN (tokOf ERIN) PV_PFL PV.1 b2.toUInt64 [BTC.mkt, ETH.mkt]) [ERIN]
@@ -578,6 +598,22 @@ def main : SimM Unit := do
     for md in [(0 : UInt8), 1, 4] do
       say s!"  probe {nm} BTC vs AMM mode {md}: {← probe (ixTradeAmm BTC.mkt pfl kp PV_PFL CTX BTC.feed lg (u (5 * E6)) 0 md) [kp]}"
   say s!"  AMM ctx exitRequestSlot {← u64At CTX 320} cooldownSlots {← u64At CTX 304} slot {(← get).c.slot}"
+  let closeCodes (label : String) : SimM Unit := do
+    crankAll
+    for (nm, kp, pfl, lg) in [("alice", ALICE, PFL_A, true), ("bob", BOB, PFL_B, false)] do
+      let codes ← [(0 : UInt8), 1, 4].mapM fun md => do
+        return s!"mode {md} -> {← probeCode (ixTradeAmm BTC.mkt pfl kp PV_PFL CTX BTC.feed lg (u (5 * E6)) 0 md) [kp]}"
+      say s!"  [{label}] {nm} close 5 BTC vs AMM: {codes}  (0 = would succeed)"
+  closeCodes "AMM flat, LP drained, exit cooldown on"
+  discard <| send "frank: CancelVaultAmmExit (op 8, permissionless; the queued shortfall is gone)" ⟨PVLT, [r VAULT, r PV_PFL, r PV.1, r PAMM, w CTX], ⟨#[8]⟩⟩ [] (expectErr := false)
+  say s!"  AMM ctx exitRequestSlot {← u64At CTX 320} after op 8"
+  closeCodes "after op 8"
+  say "== a fresh LP deposits 1,000 into the vault (erin, new receipt at the closed address) =="
+  modify fun st => { st with users := st.users ++ [RCPT_E] }
+  setAcct { key := RCPT_E, owner := PVLT, lamports := 2_000_000, data := bytesOf 152 }
+  crankAll
+  discard <| send "erin: DepositVault 1,000 (fresh receipt; live-mark cranks in the same slot)" (ixVaultDeposit VAULT RCPT_E ERIN (tokOf ERIN) PV_PFL (u (1_000 * E6)) [BTC.mkt, ETH.mkt]) [ERIN, RCPT_E]
+  closeCodes "after a fresh LP deposit"
   say "== their only live-oracle exit: a bilateral close (core op 11), both owners sign =="
   let ixBil (sw : Bool) (mode : UInt8) (px : UInt64) : Ix :=
     ⟨PCORE, [w DEX, w BTC.mkt] ++ (if sw then [w PFL_A, r ALICE, w PFL_B, r BOB] else [w PFL_B, r BOB, w PFL_A, r ALICE]), mkData 18 [(0, [11, mode]), (2, le64 (u (5 * E6))), (10, le64 px)]⟩
@@ -596,6 +632,10 @@ def main : SimM Unit := do
     say s!"  {nm}: capital {cap} lockedMm {← u64At pfl 16}"
     if cap > 0 then discard <| send s!"{nm}: WithdrawCollateral {cap}" (ixWithdraw pfl kp (tokOf kp) cap.toUInt64) [kp]
     discard <| send s!"{nm}: close portfolio" (ixClose PCORE pfl kp kp) [kp]
+  crankAll
+  let shF ← u64At RCPT_E 72
+  discard <| send s!"erin: RequestWithdrawVault {shF} (fresh receipt)" (ixVaultRequest VAULT RCPT_E ERIN PV_PFL shF.toUInt64 [BTC.mkt, ETH.mkt]) [ERIN]
+  advance (VLT_DELAY + 1)
   let b3 ← maxBurn "all takers flat"
   let e2 ← splAmt (tokOf ERIN)
   let sh3 ← u64At RCPT_E 72

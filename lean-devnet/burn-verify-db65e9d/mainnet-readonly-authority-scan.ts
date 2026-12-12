@@ -35,6 +35,7 @@ async function main() {
     const tailZero = a.data.subarray(45 + local.length).every((x) => x === 0);
     ok(h === e.sha256 && h === createHash("sha256").update(local).digest("hex") && tailZero,
       `${name} ${e.id}: on-chain code sha256 ${h.slice(0, 16)}… == pin == db65e9d build (${local.length} B, rest of ProgramData zero: ${tailZero}); upgrade authority ${auth}`);
+    console.log(`       ProgramData ${a.data.length} B = 45 + ${a.data.length - 45}: T-loader's size premise (len == 45 + ELF) ${a.data.length === 45 + local.length ? "HOLDS" : "does NOT hold"}`);
   }
   const ADP = new PublicKey(P.oracle_adapter.id), INS = new PublicKey(P.insurance_module.id), REW = new PublicKey(P.reward_module.id);
   console.log("\n[markets] every authority stored in the Market account is a PDA of a pinned program (no wallet)");

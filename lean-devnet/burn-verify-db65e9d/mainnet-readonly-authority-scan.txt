@@ -2,11 +2,17 @@ RPC genesis 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d (mainnet-beta = 5eykt4U
 
 [programs] upgrade authority (kept today by the owner's rule) and code hash vs the db65e9d build
   OK   percolator HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn: on-chain code sha256 663da39ba68278a2… == pin == db65e9d build (92696 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+       ProgramData 107317 B = 45 + 107272: T-loader's size premise (len == 45 + ELF) does NOT hold
   OK   oracle_adapter DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU: on-chain code sha256 ed91119398823f35… == pin == db65e9d build (23904 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+       ProgramData 30333 B = 45 + 30288: T-loader's size premise (len == 45 + ELF) does NOT hold
   OK   reward_module FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV: on-chain code sha256 806158183ecdd6d3… == pin == db65e9d build (27560 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+       ProgramData 33845 B = 45 + 33800: T-loader's size premise (len == 45 + ELF) does NOT hold
   OK   insurance_module 8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB: on-chain code sha256 142bbbf7f005bc55… == pin == db65e9d build (22800 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+       ProgramData 26109 B = 45 + 26064: T-loader's size premise (len == 45 + ELF) does NOT hold
   OK   oracle_amm_matcher C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB: on-chain code sha256 be368ba10866b673… == pin == db65e9d build (30872 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+       ProgramData 35533 B = 45 + 35488: T-loader's size premise (len == 45 + ELF) does NOT hold
   OK   percolator_vault Cq38kesdQRnu6HZ75eLhcztcriRYCK32Rp2x1WvUjCxe: on-chain code sha256 0540bf83f3cb6eef… == pin == db65e9d build (45088 B, rest of ProgramData zero: true); upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+       ProgramData 51773 B = 45 + 51728: T-loader's size premise (len == 45 + ELF) does NOT hold
 
 [markets] every authority stored in the Market account is a PDA of a pinned program (no wallet)
   BTC market H5FaUmsyHERcpSuhzbBKBZUTsJcBN5zPJEJk3NMzMEj5 status 0 (0 = ACTIVE)

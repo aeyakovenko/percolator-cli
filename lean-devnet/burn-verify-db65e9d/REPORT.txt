@@ -42,7 +42,7 @@ All six live programs are byte-identical to the mainnet pins. The read-only scan
 six mainnet programs equals these files (ProgramData[45..] sha256, rest of ProgramData zero).
 Source diffs: ccce611 vs db65e9d = only Percolator/Verify/TypedMigrationBounty.lean, TypedAuditIndex.lean, README.md.
 db65e9d vs 8b17ebc = docs + svm-runner tests only. db65e9d vs f55ecf6 = also GovernanceModule.lean /
-IncentivesModule.lean (the 8b17ebc veto; those two programs are not on mainnet). Every ELF printed
+IncentivesModule.lean (the 8b17ebc veto; those two programs are not on mainnet). Every ELF (8/8 in each build) printed
 "lower cert / opt cert / refinement: CERTIFIED".
 
 =================================================================================================================
@@ -112,13 +112,22 @@ WHAT THE ccce611 THEOREMS STATE (read from the statements)
     migration and validator feature gates are not modeled; any step that rewrites ProgramData bytes is simply absent
     from the relation.
   - It covers the CORE program only. Nothing ties the other five programs' ProgramData to their Lean code.
+  - DOES NOT APPLY TO MAINNET AS STATED. The theorem requires `size : ProgramData.len = 45 + ELF.len`. The mainnet
+    core's ProgramData is 107,317 B = 45 + 107,272 B for a 92,696-B ELF: it is padded with zeros (deployed with extra
+    space). All six mainnet ProgramData accounts are larger than 45 + ELF (mainnet-readonly-authority-scan.txt), so
+    the premise fails for every one of them.
+    - The devnet bed's programs are exactly sized (Data Length == ELF), so there the premise holds.
+    - Fixing it is upstream's job: read liveElfBytes as the ELF prefix and allow zero padding.
+    - Until then, the loader freeze for the mainnet accounts rests on Agave's own semantics (authority None =>
+      Upgrade/SetAuthority/Close refused), which the devnet bed demonstrated, not on this theorem.
  T-LP bounty_pv_sequential_redemptions (new)
   - Pure Nat arithmetic: sequential pro-rata vault burns never pay more than the capital, and leave the 1,000 dead
     shares.
   - It does not show that WithdrawVault succeeds from a reachable state (see scenario B: it can pay 100% and leave
     takers without a counterparty).
  T-ins bounty_ins_resolved_front_zero / _settled_front_zero / _one_burn (new)
-  - Over the abstract combined module/Core insurance trace, resolution zeroes the fronted amount F; with F = 0, a
+  - Over `CombinedInsTrace` (steps = the compiled module Withdraw handler and the Core market-step law, i.e.
+    handler-level), resolution zeroes the fronted amount F; with F = 0, a
     burn's payout is <= I and preserves NAV.
   - Insurance pools (kind 0) only. The buffer pool (kind 1) withdrawal is still not covered.
  Governance / incentives: escrow redemption and schedule timelock. Not deployed on mainnet.
@@ -126,7 +135,11 @@ WHAT THE ccce611 THEOREMS STATE (read from the statements)
 
 Gaps that remain after ccce611
   G1 The ELF<->Lean link (`execElf`) and the loader relation are TCB/specification, not proofs about the deployed
-     bytes or about Agave. Only the core program is loader-linked.
+     bytes or about Agave. Only the core program is loader-linked, and its exact-size premise FAILS on the padded
+     mainnet ProgramData accounts.
+  G1b T1's `VaultScopedTrace` premise restricts every successful outflow to THIS DEX. InitDex is permissionless, so
+     after a burn anyone can create a second DEX on the same core; a history with outflows there is outside T1. This is
+     a proof-scope gap, not a demonstrated exploit: each DEX has its own vault PDA.
   G2 Exits are proved for: op 7 from a flat portfolio; an idle (never-written) portfolio; and single-/two-leg
      stale-oracle exits. Not proved: that a trader with open legs can ever become flat while the oracle is LIVE. That
      needs a counterparty; scenario B shows it can get stuck.
@@ -200,20 +213,24 @@ RefreshLegs running.
     - the AMM fills a reducing close only up to its own inventory, so 4 of alice's 9 BTC close and the AMM goes FLAT;
     - the vault's 5 x IM gate then sees totalIm = 0, and erin withdraws the remaining 100% of her shares;
     - alice is still long 5 BTC, with bob short 5 BTC as her only counterparty.
-  - The AMM is now flat and in its exit cooldown. Every close of alice or bob against it (modes 0/1/4) is refused.
-    Neither can withdraw collateral while the leg is open (122).
-  Their remaining live-oracle exit is a BILATERAL close (core op 11, alice as the long holder, mode 1, at the
-  mark), signed by BOTH owners and by no authority. It worked, and both then withdrew and closed (alice 60.567950,
-  bob 509.550050). It needs the two counterparties to cooperate, or the oracle to die. FAILURES (0); conservation
-  held at every phase.
-  STRANDED in this branch: 18.91 USDC of value accrued AFTER the last LP of a pool had left, and it now sits behind
-  the 1,000 dead shares forever. It has two parts:
-    - The vault LP: 8.913053 of gains realised after erin's request. The request caps her payout at the value when she
-      queued, and she then burned every share.
-    - BTC insurance: the 10.000000 front repaid after carol left. Her withdrawal paid cash only, by design.
-  Residual = C 8.913053 + I 10.001967 + F 0.82 + B 0.002 = 19.737020 == minus the sum of user deltas.
+  - erin cancels her capped request (op 6) and re-requests at today's value (the README procedure), then burns every
+    share: she gets 328.411020 rather than the 319.498997 the stale cap paid in the run without the cancel. The vault
+    keeps only dead-share dust (LP capital 0.001031).
+  - The AMM is now flat and in its exit cooldown, and its LP has 0 equity. Closes against it by alice or bob:
+      cooldown on -> 600 (paused) for modes 0/1/4;
+      frank sends vault op 8 CancelVaultAmmExit (permissionless, no signer) -> 603 (utilCapExceeded): an AMM with no
+        LP equity cannot quote;
+      a FRESH LP deposit (1,000) -> modes 0 and 4 succeed (0), mode 1 -> 125.
+    So the protocol does not deadlock: liquidity can be restored permissionlessly by anyone depositing into the vault.
+    But while the oracle is live, a trader's exit needs LP capital in the AMM, or a co-signed counterparty.
+  - The counterparty route works too: a BILATERAL close (core op 11; alice as the long holder; mode 1 at the mark),
+    signed by both owners and no authority. Both then withdrew and closed: alice 60.567950, bob 509.550050.
+  - The fresh LP then exits 100% == floor(shares*equity/total) (999.999999).
   - Pool exits on the live markets pay exactly floor(shares*cash/total).
-  - Conservation holds throughout.
+  - FAILURES (0); conservation holds at every phase.
+  - Residual 10.824998 = F 0.82 + dead dust + 10.000000 in the BTC insurance pool. That 10 is the front repaid AFTER
+    carol (the pool's only LP) had exited with cash only, so it accrues to the 1,000 dead shares and stays there forever.
+    Had carol waited for the repayment, she would have received it.
 
 =================================================================================================================
 4. DEVNET: BURN + FULL EXIT  (devnet/devnet-results.txt; all logs masked)
@@ -241,6 +258,10 @@ After the burn (1,134 txs; the signer audit passes):
  - Every wallet then withdrew and closed its own accounts.
  - The funder signed only as the Pyth stand-in (feed writes) and as OWNER of its own receipts/portfolio.
  - The RefreshLeg optFlag 2 probe path was not needed on devnet; it is exercised in our Lean scenario A.
+ - Independent spot checks after the fork's run:
+   - `solana program show` on the 6 ids -> "Authority: none" for each, and Data Length == ELF length;
+   - the percolator burn tx 5McWceLo... -> BPFLoaderUpgradeable invoke, Status Ok;
+   - StartWindDown 4wTWAokQ... -> its only signer is the cranker 9J1niHmd..., Status Ok.
 Conservation: V == SPL == C+I+R+F+B in all 3,146 snapshots. $995 in; $994.473707 out; 0.526293 left, which equals F
 0.522342 plus dead-share dust.
 Residuals:
@@ -268,39 +289,66 @@ Residuals:
    - These markets also stay ACTIVE forever (their feeds are live), and their reward pots are claimable only through
      the reward module.
 
+ - mainnet-readonly-authority-scan.txt also records each mainnet ProgramData size. All six are padded beyond 45 + ELF,
+   so T-loader's exact-size premise fails on mainnet (section 2).
+
 =================================================================================================================
 6. VERDICT: can the mainnet upgrade keys be burned safely at these hashes?
 =================================================================================================================
-YES-IF. The hashes are right: ccce611 == db65e9d == the mainnet pins, byte for byte.
+YES-IF. The hashes are right: ccce611 == db65e9d == the mainnet pins, byte for byte. Their proofs build and are
+axiom-clean.
 
-What a burn leaves intact:
- - With every authority burned, insurance LPs, buffer LPs, vault LPs and flat portfolios exit permissionlessly at
-   exact entitlement. This is shown in the Lean sims, on devnet with the real r11 parameters, and partly in
-   kernel-checked theorems (T1, T1b, T-ins, T-loader).
- - Open positions exit through a dead-feed wind-down (StartWindDown -> probe/ClearDeadLeg -> Resolve -> Claim), with
-   no key anywhere.
+What a burn leaves intact (shown, no key used anywhere):
+ - Insurance LPs, buffer LPs and vault LPs exit at exact entitlement. This holds with a live or a dead feed, on
+   ACTIVE and RESOLVED markets, and while an insurance front is outstanding.
+ - Flat portfolios exit in full.
+ - Open positions exit through the dead-feed wind-down (StartWindDown -> probe/ClearDeadLeg -> Resolve -> Claim). With
+   a live feed they exit through the AMM (once it has LP equity) or a co-signed bilateral close.
+ - Evidence: the Lean sims (real handlers), devnet with r11 parameters and the burned programs, and kernel-checked
+   theorems T1 / T1b / T1c / T-ins.
 
-What is NOT guaranteed, and becomes permanent with the keys burned:
- B1 Live-oracle liveness for traders: with Pyth alive nobody can force a wind-down. A trader exits only through the AMM
-    or a willing counterparty. Our scenario B shows the vault LP can withdraw 100% once the AMM is momentarily flat,
-    leaving opposite takers without the AMM (all AMM closes refused) for as long as the oracle stays live (in the sim, two counterparties then exited only by a co-signed op 11 bilateral close).
-    This is the main gap; no theorem covers it.
- B2 Oracle pinning: AdapterConfig pins feed account, owner and feed id, and nothing can re-point them. A dead feed only
-    delays things (wind-down after maxStaleness ≈ 1 h on mainnet). A live but WRONG accepted feed cannot be stopped by
-    anyone.
- B3 Six retired markets (ids 5-10) still carry the funder WALLET as bufferAuth. Burning the upgrade key does not remove
-    it; resolve that first or disclose it.
- B4 Permanent residue: resolved markets' reward pots below minBatchQuote; 1,000 dead shares per pool and vault;
-    rent of ~13 protocol accounts per round. All small; none of it is user principal.
- B6 Value that reaches a pool or the vault after its last LP has left accrues to the 1,000 dead shares, and is
-    stranded forever (scenario B: 18.91 USDC). The causes are a front repaid after the insurance LP exited, and vault
-    gains realised after a capped withdraw request.
- B5 Proof scope: the ELF<->Lean link and the loader model are TCB/specification (core only). Vault-withdraw liveness,
-    buffer pools, the reward module and composition are not proved. Known upstream gaps (ungated queue
-    startSlot/minShares; an unrepaid front zeroed at resolve) become unfixable.
+Conditions / what becomes permanent:
+ B1 Live-oracle trader exits depend on a counterparty. With Pyth alive nobody can force a wind-down.
+    - When the vault LP has left (the 5 x IM gate lets it leave 100% once the AMM is flat) and opposite takers remain,
+      those takers cannot close against the AMM until someone deposits LP capital again. Op 8 alone is not enough:
+      603 with zero equity.
+    - Their other way out is to close against each other (op 11, both sign).
+    - Not a deadlock (anyone can re-supply liquidity), but no theorem covers it. Users should know.
+ B2 Oracle pinning is final. AdapterConfig pins feed account, owner and feed id.
+    - A dead feed only delays exits: wind-down after maxStaleness ≈ 1 h on mainnet, with collateral of open portfolios,
+      AMM closes and vault requests frozen meanwhile.
+    - A live but WRONG accepted feed cannot be stopped by anyone.
+ B3 Six retired mainnet markets (ids 5-10) still store the funder WALLET as bufferAuth. A burn does not remove that
+    power: op 25 over anything deposited there. Today B = 0. Neutralise or disclose before claiming "no admin".
+ B4 Permanent residue:
+    - resolved markets' reward pots below minBatchQuote;
+    - 1,000 dead shares per pool and vault;
+    - rent of ~13 protocol accounts per round;
+    - value that reaches a pool after its last LP left. Example: a front repaid after the insurance LP exited cash-only
+      (10 USDC in scenario B). The vault analogue is avoidable by cancel + re-request.
+    None of this is principal of an LP who follows the documented procedure, but it is unrecoverable once keys are
+    gone.
+ B5 Proof scope:
+    - T-loader (ccce611's "loader-linked freeze") does model the BPF loader with authority None, but:
+      - only for the core program;
+      - under an ELF<->Lean premise that is TCB;
+      - with an exact-size premise the PADDED MAINNET ProgramData accounts do NOT satisfy.
+      For the mainnet accounts the freeze therefore rests on Agave's loader itself (demonstrated on devnet), not on
+      that theorem.
+    - T1 is scoped to this DEX (G1b).
+    - Not proved: vault-withdraw liveness, buffer pools, the reward module, cross-program composition (lean-svm has no
+      nested CPI).
+    - Known upstream gaps become unfixable: ungated queue startSlot/minShares; an unrepaid front zeroed at resolve.
+ B6 Not exercised ON CHAIN in the burned devnet bed: the RefreshLeg optFlag 2 probe + ClearDeadLeg multi-leg path, and
+    live-oracle trader exits. The single bankrupt leg there was cleared by a plain ClearDeadLeg. Both are exercised in
+    our Lean sims (scenarios A and B) on the same handlers, and the probe path in upstream's LiteSVM test 80.
+    To close this on chain: create a short-maxStaleness market on the burned devnet programs (CreateMarket is
+    permissionless) and replay scenario A.
+
 Recommended before burning:
- 1. Retire or neutralise the six wallet-bufferAuth markets (or accept and disclose them).
- 2. Decide whether B1 is acceptable. The vault's exit gate lets the LP leave a flat AMM while opposite takers stay open.
-    An upstream rule such as "no full LP exit while the AMM's markets have open interest", or a permissionless
-    trader-vs-trader close, would remove the dependence on the oracle dying.
- 3. Accept that the oracle wiring is final.
+ 1. Deal with the six wallet-bufferAuth markets (or accept and disclose them).
+ 2. Decide on B1. Possible upstream fixes: keep a minimum LP stake while the AMM's markets have open interest, or add
+    a permissionless trader-vs-trader close at the mark.
+ 3. Ask upstream to relax T-loader's size premise to padded ProgramData, so the theorem actually covers the mainnet
+    accounts.
+ 4. Accept that the oracle wiring and the residues in B4 are final.

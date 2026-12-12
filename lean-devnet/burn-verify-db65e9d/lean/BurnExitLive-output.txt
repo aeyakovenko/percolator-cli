@@ -1,4 +1,4 @@
-../../db65e9d/sim/BurnExitLive.lean:288:68: warning: Variable name `fresh` is not explicitly referenced.
+../../db65e9d/sim/BurnExitLive.lean:302:68: warning: Variable name `fresh` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fresh
@@ -118,6 +118,13 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
   ok  alice: close long 9 BTC FIRST (refused 107: the ETH leg would be under IM): refused as expected (error 107)
   ok  alice: close short 9 ETH  [signers: [alice]]
   ok  alice: close long 9 BTC (the AMM fills only up to its own inventory: 4)  [signers: [alice]]
+== erin cancels her (capped) request and re-requests at today's value before her last burn (README procedure) ==
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  ok  erin: CancelWithdrawVault (op 6)  [signers: [erin]]
+  ok  erin: RequestWithdrawVault 318856502 again  [signers: [erin]]
   ok  crank BTC -> feed 98  [signers: []]
   ok  crank ETH -> feed 102  [signers: []]
   ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
@@ -125,7 +132,7 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
   [AMM flat; alice long 5 BTC vs bob short 5 BTC] LP portfolio: capital 328412050 lockedMm 0 totalMm 0 totalIm 0 legs []; vault totalShares 318857502
   [AMM flat; alice long 5 BTC vs bob short 5 BTC] largest withdrawable burn: 318856502 of erin's 318856502 shares (100.000000%); LP lockedMm 0 capital 328412050
   ok  erin: WithdrawVault 318856502  [signers: [erin]]
-  erin received 319498997; shares left 0
+  erin received 328411020; shares left 0
 == the AMM is flat and in its exit cooldown: alice (long 5 BTC) and bob (short 5 BTC) can no longer close against it ==
   ok  crank BTC -> feed 98  [signers: []]
   ok  crank ETH -> feed 102  [signers: []]
@@ -137,7 +144,33 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
   probe bob BTC vs AMM mode 0: false
   probe bob BTC vs AMM mode 1: false
   probe bob BTC vs AMM mode 4: false
-  AMM ctx exitRequestSlot 1082 cooldownSlots 0 slot 1085
+  AMM ctx exitRequestSlot 1082 cooldownSlots 0 slot 1117
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  [AMM flat, LP drained, exit cooldown on] alice close 5 BTC vs AMM: [mode 0 -> 600, mode 1 -> 600, mode 4 -> 600]  (0 = would succeed)
+  [AMM flat, LP drained, exit cooldown on] bob close 5 BTC vs AMM: [mode 0 -> 600, mode 1 -> 600, mode 4 -> 600]  (0 = would succeed)
+  ok  frank: CancelVaultAmmExit (op 8, permissionless; the queued shortfall is gone)  [signers: []]
+  AMM ctx exitRequestSlot 0 after op 8
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  [after op 8] alice close 5 BTC vs AMM: [mode 0 -> 603, mode 1 -> 603, mode 4 -> 603]  (0 = would succeed)
+  [after op 8] bob close 5 BTC vs AMM: [mode 0 -> 603, mode 1 -> 603, mode 4 -> 603]  (0 = would succeed)
+== a fresh LP deposits 1,000 into the vault (erin, new receipt at the closed address) ==
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  ok  erin: DepositVault 1,000 (fresh receipt; live-mark cranks in the same slot)  [signers: [erin, erin-vault-receipt-keypair]]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  ok  keeper: RefreshLeg alice BTC (permissionless)  [signers: []]
+  ok  keeper: RefreshLeg bob BTC (permissionless)  [signers: []]
+  [after a fresh LP deposit] alice close 5 BTC vs AMM: [mode 0 -> 0, mode 1 -> 125, mode 4 -> 0]  (0 = would succeed)
+  [after a fresh LP deposit] bob close 5 BTC vs AMM: [mode 0 -> 0, mode 1 -> 125, mode 4 -> 0]  (0 = would succeed)
 == their only live-oracle exit: a bilateral close (core op 11), both owners sign ==
   ok  alice + bob: bilateral close 5 BTC (op 11, pflL = alice (the long holder), mode 1, price 98000000)  [signers: [bob, alice]]
   ok  crank BTC -> feed 98  [signers: []]
@@ -150,9 +183,13 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
   ok  bob: close portfolio  [signers: [bob]]
   ok  crank BTC -> feed 98  [signers: []]
   ok  crank ETH -> feed 102  [signers: []]
-  [all takers flat] LP portfolio: capital 8913053 lockedMm 0 totalMm 0 totalIm 0 legs []; vault totalShares 1000
-  [all takers flat] largest withdrawable burn: 0 of erin's 0 shares (0.000000%); LP lockedMm 0 capital 8913053
-  CHECK ok   erin's remaining shares paid floor(shares * equity / totalShares) burn 0/0, paid 0, expected 0
+  ok  erin: RequestWithdrawVault 970873786 (fresh receipt)  [signers: [erin]]
+  ok  crank BTC -> feed 98  [signers: []]
+  ok  crank ETH -> feed 102  [signers: []]
+  [all takers flat] LP portfolio: capital 1000001030 lockedMm 0 totalMm 0 totalIm 0 legs []; vault totalShares 970874786
+  [all takers flat] largest withdrawable burn: 970873786 of erin's 970873786 shares (100.000000%); LP lockedMm 0 capital 1000001030
+  ok  erin: WithdrawVault 970873786  [signers: [erin]]
+  CHECK ok   erin's remaining shares paid floor(shares * equity / totalShares) burn 970873786/970873786, paid 999999999, expected 999999999
 == remaining pool exits on the LIVE markets ==
   ok  crank BTC -> feed 98  [signers: []]
   ok  crank ETH -> feed 102  [signers: []]
@@ -165,21 +202,21 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
   ok  dave: buf ETH Withdraw 299999000  [signers: [dave]]
   CHECK ok   dave buf ETH payout == floor(shares * cash / totalShares) paid 299999000, expected 299999000
   ok  dave: close buf ETH receipt  [signers: [dave]]
-  CHECK ok   conservation [after every exit (live oracle)] vaultSPL 19737020 vaultBalance 19737020 C+I+R+F+B 19737020 | users 99980262980 + vault 19737020 = 100000000000 (minted 100000000000); C 8913053 I 10001967 R 0 F 820000 B 2000
+  CHECK ok   conservation [after every exit (live oracle)] vaultSPL 10824998 vaultBalance 10824998 C+I+R+F+B 10824998 | users 99989175002 + vault 10824998 = 100000000000 (minted 100000000000); C 1031 I 10001967 R 0 F 820000 B 2000
 
 == final balances (USDC, 6 decimals) ==
   alice: start 1000000000 end 960567950 delta -39432050
   bob: start 2000000000 end 2009550050 delta 9550050
   carol: start 2000000000 end 1989998033 delta -10001967
   dave: start 2000000000 end 1999998000 delta -2000
-  erin: start 93000000000 end 93020148947 delta 20148947
-  sum of user deltas -19737020; dex vault SPL left 19737020: C 8913053 I 10001967 R 0 F 820000 B 2000
+  erin: start 93000000000 end 93029060969 delta 29060969
+  sum of user deltas -10824998; dex vault SPL left 10824998: C 1031 I 10001967 R 0 F 820000 B 2000
   BTC: status 0 insurance 10000967 insFronted 0 buffer 1000 realizedPool 0 totalPosPnl 0 rewardAccrued 460000 oiL 0 oiS 0
   ETH: status 0 insurance 1000 insFronted 0 buffer 1000 realizedPool 0 totalPosPnl 0 rewardAccrued 360000 oiL 0 oiS 0
-  vault totalShares 1000; LP portfolio capital 8913053 lockedMm 0
+  vault totalShares 1000; LP portfolio capital 1031 lockedMm 0
   CHECK ok   total out == total in - residual 
 
-115 transactions executed; post-burn signer log:
+143 transactions executed; post-burn signer log:
   post-burn | carol: ins pool BTC Deposit 300 | insurance op 1 | signers [carol, carol-ins-BTC-receipt-keypair]
   post-burn | dave: buf pool BTC Deposit 300 | insurance op 1 | signers [dave, dave-buf-BTC-receipt-keypair]
   post-burn | carol: ins pool ETH Deposit 300 | insurance op 1 | signers [carol, carol-ins-ETH-receipt-keypair]
@@ -258,7 +295,31 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
   post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
   post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
   post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | erin: CancelWithdrawVault (op 6) | vault op 6 | signers [erin]
+  post-burn | erin: RequestWithdrawVault 318856502 again | vault op 5 | signers [erin]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
   post-burn | erin: WithdrawVault 318856502 | vault op 3 | signers [erin]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | frank: CancelVaultAmmExit (op 8, permissionless; the queued shortfall is gone) | vault op 8 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
+  post-burn | keeper: RefreshLeg bob BTC (permissionless) | core op 10 | signers []
+  post-burn | erin: DepositVault 1,000 (fresh receipt; live-mark cranks in the same slot) | vault op 2 | signers [erin, erin-vault-receipt-keypair]
   post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
   post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
   post-burn | keeper: RefreshLeg alice BTC (permissionless) | core op 10 | signers []
@@ -272,6 +333,10 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
   post-burn | bob: close portfolio | core op 19 | signers [bob]
   post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
   post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | erin: RequestWithdrawVault 970873786 (fresh receipt) | vault op 5 | signers [erin]
+  post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
+  post-burn | erin: WithdrawVault 970873786 | vault op 3 | signers [erin]
   post-burn | crank BTC -> feed 98 | adapter op 1 | signers []
   post-burn | crank ETH -> feed 102 | adapter op 1 | signers []
   post-burn | carol: ins ETH Withdraw 299999000 | insurance op 2 | signers [carol]
@@ -281,4 +346,4 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
   post-burn | dave: buf ETH Withdraw 299999000 | insurance op 2 | signers [dave]
   post-burn | dave: close buf ETH receipt | insurance op 3 | signers [dave]
 FAILURES (0): #[]
-wall 196962 ms
+wall 228710 ms
