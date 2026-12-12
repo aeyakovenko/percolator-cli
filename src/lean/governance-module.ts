@@ -65,8 +65,9 @@ export const govUnlockVoteCoins = (gov: PublicKey, a: { realm: PublicKey; escrow
   ix(gov, [r(a.realm), w(a.escrow), r(a.owner, true), w(a.ownerToken), r(a.mint), w(a.escrowVault), r(deriveGovEscrowAuthority(gov, a.realm)), r(TOKEN_PROGRAM_ID)], Buffer.concat([Buffer.from([GOV_IX.UnlockVoteCoins]), le8(a.amount)]));
 export interface GovProposalArgs { actionKind: number; targetKind: number; newValue: bigint; targetKey: PublicKey; receiptProgram: PublicKey }
 /** op 3: `prop` = a fresh 144 B account owned by the program. Data `[3, actionKind, targetKind, newValue u64, targetKey 32, receiptProgram 32]` (75 B). */
+/** 1429313 (#95-A): the fresh proposal account must SIGN (it is created by the same transaction with its own keypair). */
 export const govCreateProposal = (gov: PublicKey, a: { realm: PublicKey; prop: PublicKey; mint: PublicKey } & GovProposalArgs) =>
-  ix(gov, [w(a.realm), w(a.prop), r(a.mint)], Buffer.concat([Buffer.from([GOV_IX.CreateProposal, a.actionKind, a.targetKind]), le8(a.newValue), a.targetKey.toBuffer(), a.receiptProgram.toBuffer()]));
+  ix(gov, [w(a.realm), w(a.prop, true), r(a.mint)], Buffer.concat([Buffer.from([GOV_IX.CreateProposal, a.actionKind, a.targetKind]), le8(a.newValue), a.targetKey.toBuffer(), a.receiptProgram.toBuffer()]));
 /** op 3 for a VETO proposal (8b17ebc): actionKind 3, targetKey = the proposal to veto (targetKind / newValue /
  *  receiptProgram are not read by VetoProposal and are written as 0). */
 export const govCreateVetoProposal = (gov: PublicKey, a: { realm: PublicKey; prop: PublicKey; mint: PublicKey; origProp: PublicKey }) =>

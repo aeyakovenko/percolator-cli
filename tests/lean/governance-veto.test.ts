@@ -103,7 +103,8 @@ test("other builders: veto CreateProposal data, CastVote record PDA, ApplyGovPro
   const c = govCreateVetoProposal(GOV, { realm, prop, mint, origProp: orig });
   assert.equal(c.data.length, 75); assert.deepEqual([...c.data.subarray(0, 3)], [GOV_IX.CreateProposal, 3, 0]); assert.equal(c.data.readBigUInt64LE(3), 0n);
   assert.ok(new PublicKey(c.data.subarray(11, 43)).equals(orig)); assert.ok(new PublicKey(c.data.subarray(43, 75)).equals(PublicKey.default));
-  assert.deepEqual(c.keys.map((k) => [k.isWritable, k.isSigner]), [[true, false], [true, false], [false, false]]);
+  // 1429313 (#95-A): the fresh proposal account signs
+  assert.deepEqual(c.keys.map((k) => [k.isWritable, k.isSigner]), [[true, false], [true, true], [false, false]]);
   const p = govCreateProposal(GOV, { realm, prop, mint, actionKind: 1, targetKind: 2, newValue: 9000n, targetKey: orig, receiptProgram: voter });
   assert.equal(p.data.readBigUInt64LE(3), 9000n);
   const v = govCastVote(GOV, { prop, escrow: orig, voter }); assert.ok(v.keys[2].pubkey.equals(deriveGovVoteRecord(GOV, prop, voter))); assert.ok(v.keys[3].isSigner);
