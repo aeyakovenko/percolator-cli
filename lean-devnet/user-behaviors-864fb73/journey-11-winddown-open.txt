@@ -1,0 +1,8 @@
+16:20:49.781 OK   W1.open-portfolio [wes] create portfolio 4DsQtSKyUYp7QyVu2S6tDAtfzTyJw4nGTXsEtYEL7DwC + InitPortfolio + DepositCollateral $40.000000 63ZyrjRsMJ6KdhCskbxFhKf7iPYnhLz7UnQwAxSpHTbZMqE2rwWUq3CXDoNcpBqPAZs5w43wie8qLnKguaeA4daK | dUSDC -40.000000 | inv ok
+16:20:50.069 FAIL W2.short-BTC.0 [wes] SHORT BTC fill 0 toward 6785 units ($380.000000); held 0 -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:20:51.405 OK   W3.long-ETH.0 [wes] LONG ETH fill 0 toward 253333 units ($380.000000); held 0 Nwcap6w7TLgXnJLiHSFTRxmb4PuTuHvKnfH5TL5EXChqkqCi7PfhMpbB8AWiD7tHFFbt1idttU9WSiXu3B4wt36 | dUSDC 0.000000 | inv ok
+16:20:52.689 OK   W3.long-ETH.1 [wes] LONG ETH fill 1 toward 253333 units ($380.000000); held 99523 2G3kuYx4iekXxVzH1Bku4hRtoX295XtY7PtLoNxk9sDAxXi9yQE5QVcEpeiMZwPVHLwTA5FSmqQy9Y2LyaYrhdPL | dUSDC 0.000000 | inv ok
+16:20:53.997 OK   W3.long-ETH.2 [wes] LONG ETH fill 2 toward 253333 units ($380.000000); held 199046 4NN5R8uLqYvEKY1kjEZdzxASpJFjQPgqGSDymyiyFTdcEHugxhM2M2s3MwkeuEjkauGc2XGXJKpqS8vr8kKTGSzV | dUSDC 0.000000 | inv ok
+16:20:55.404 OK   W4.tom-open [tom] create portfolio EWRAb8QXnDD2AeoFm3y7ojktJNwqw9rqHaBFtsJERkGZ + InitPortfolio + DepositCollateral $60.000000 5bPg1ZWk4tKVCEngLPoee1RTXHyW4CVrAxbwPBbJwe1xQbMBze94f4rUTxjDpUHc477QYp2ShW12iw3WLuEpGcFE | dUSDC -60.000000 | inv ok
+16:20:56.811 OK   W5.tom-long-BTC.0 [tom] LONG BTC fill 0 toward 5357 units ($300.000000); held 0 3ZF4nNJopdxAnvfV66vJh63Jj1M1qaKBZK8QcKMod3PZFc9ydf299rSJuNfncxJvWQGpvLT2gFYd7DDXaECBQuuX | dUSDC 0.000000 | inv ok
+16:20:58.233 OK   W5.tom-long-BTC.1 [tom] LONG BTC fill 1 toward 5357 units ($300.000000); held 4806 4EnCjY9B7uhGwJnvat5Htz5hTGApAi44oFZ4nVrQEvCqDc2fFEA5vLT5MQpR4vPrTwDG7Zs9koCH1fAwPgaF2XZZ | dUSDC 0.000000 | inv ok

@@ -1,0 +1,9 @@
+16:22:33.481 reward ETH: rewardAccrued 1.318294 rollover 0.000000 minBatch 1.000000 status 0 activeEpoch none
+16:22:34.939 OK   R-ETH.start-epoch [ben] StartEpoch ETH (fresh 112 B EpochState; pot = rollover 0.000000 + accrued 1.318294; market status 0) 3VuTwEncskLao7YxN7v6gKtEbJtwqyAXKKD9NhTjQH7Y7x5z2uW6QmrGYC8h1Hex7s8MGMagkNtjwdp8fNJeMacm | dUSDC 0.000000 | inv ok
+16:22:36.233 OK   R-ETH.bid [ben] SubmitBid 10000000 lamports of wSOL (fresh bid receipt) 3Rcqs4aiiobk5gWUCbDdnPiTRHRRkKkzVXaKzJ1i94y47yBErtuU7FNYL66q1WJQk6d3Gn3UuykBz2TByPhGgNoZ | dUSDC 0.000000 | inv ok
+16:22:37.499 REFUSED R-ETH.claim-early [ben] ClaimQuote before the epoch is settled (expect refused (not settled)) code=410 5f2wG2b6oMn4ghtUz3Nk6rz1m8cbGGiJHyKGzeMGobH5XvaD2581srBf5An4Rv3xnV2rA8PTZW5Q1DJn9dF8NqHv | dUSDC 0.000000 | inv ok
+16:22:38.786 REFUSED R-ETH.settle-early [ben] SettleEpoch before endSlot (expect refused (epoch open)) code=410 5kV6yMJEkpsN2w8xZAxpkwUYWPabj7gURtJpQ4bTQ6p2y889TQkTWiqXCumDn6bfqhvJxe9nMBivMbZBcYTKp7hk | dUSDC 0.000000 | inv ok
+16:22:38.796   waiting for slot 532321479 (R-ETH epoch end; now 532321464, 15 to go)
+16:22:46.664 OK   R-ETH.settle [ben] SettleEpoch (permissionless) 3yTBJdCSKHxeuctkwQhKbUn2LJVPjBtxY7uW1gTb2t51qkmxj82gXRXbDvSWWfpTJcen9dE54WVttQExxFdrXqA1 | dUSDC 0.000000 | inv ok
+16:22:47.958 OK   R-ETH.claim [ben] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 1.164746; Q 1.318294 B 10000000 Bvirt 1318294) 3AXyQf3CwB5kQ1BFgwnWgRgejMokoykxoi4uSj4CkmohwGrybi8ae8uUB2MJAAEh9kU3tF52J4T2pxrnstq4LJ8c | dUSDC 1.164746 | inv ok
+16:22:49.169 REFUSED R-ETH.claim-twice [ben] ClaimQuote again on the closed receipt (expect refused) code={"InstructionError":[1,"IllegalOwner"]} 4JoDEpSdZFLD9EzGzSFw5BgzfDydQSxC3MqdwzocemytdNt5qYZ6r6smDpubw3Dsbi15L12c7GaWKNeSMNSMPCT3 | dUSDC 0.000000 | inv ok

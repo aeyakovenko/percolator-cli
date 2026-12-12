@@ -1,0 +1,11 @@
+16:01:29.944 skip O1.open-portfolio (recorded)
+16:01:29.944 skip O2.short-BTC (recorded)
+16:01:30.077 skip O3.close.BTC.0 (recorded)
+16:01:30.123 skip O3.close.BTC.1 (recorded)
+16:01:30.134 skip O3.close.BTC.2 (recorded)
+16:01:30.158 skip O3.close.BTC.3 (recorded)
+16:01:30.184 skip O3.close.BTC.4 (recorded)
+16:01:30.194 skip O3.close.BTC.5 (recorded)
+16:01:31.628 OK   O3n.close.BTC.0 [olga] close SHORT BTC 2985 units (NETTED fill of exactly the held size) 63xxDA9DwSSxr6NhPLRWgkrqji8ygBAtU5yR7pfNbuP4VNYNiM3hBSPZKzXs8JHohfJZWATNmFM7DS2Ttxyycond | dUSDC 0.000000 | inv ok
+16:01:33.039 OK   O4.withdraw-all [olga] WithdrawCollateral of ALL capital $59.716406 45ENk281wmzE355JfYM5pf9gxu3RYrtmHqwNKRG8vUxvbUT8i6EpjLP7QE1kjwaHk1Mck6mYPDbAJZysrA9bZqVQ | dUSDC 59.716406 | inv ok
+16:01:34.288 OK   O4.close-account [olga] CloseAccount (portfolio rent back to the owner) pdwdCy5uzpbn3XXTEdaF9aBdoDMZJJsjRt1ie46XQ44qwJu1cR5zoqfqBrDTvvpqEYVFEGCfCi7wUJvjfgqWLXe | dUSDC 0.000000 | inv ok

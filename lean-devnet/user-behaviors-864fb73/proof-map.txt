@@ -1,0 +1,554 @@
+PROOF MAP: devnet "normal user behaviors" vs the kernel-checked theorems of percolator-lean 864fb73
+=====================================================================================================================
+Source: /home/ubuntu/build-tree/864fb73/fresh-clone (clean clone at 864fb73; read-only). All statements re-read AT
+HEAD; file:line refers to Percolator/Verify/<file> at 864fb73. All names are full Lean names. Lean `section`s do not
+add a namespace prefix, so the prefix is the file's `namespace`. Exception: TypedInsuranceSpecs.lean lines 342-380
+are in Percolator.Verify.TypedModuleMathAndIns. Every name below is printed without the common prefix
+"Percolator.Verify.".
+Built on lean-devnet/burn-verify-db65e9d/REPORT-final.txt sections 3, 4, 6 and 7 (4750c04). Every verdict there
+that I reuse was re-checked against the HEAD statement. Where HEAD moved, this report says so.
+Statements cited by NAME ONLY (docstring and signature skimmed, body/conclusion not read in full) are marked {n}.
+Everything else had its full statement read at HEAD.
+
+LEGEND
+  SAFE      = no loss beyond the stated rules (fees, spread, IM/MM checks, caps, conservation). Proven by
+              `handler … = .ok → P` (safety form, written [S]) or by a trace invariant. B8 rejections are the
+              contrapositive of [S] guards.
+  EXITABLE  = funds can be taken out. Needs an existence form `∃ t, handler/dispatch … = .ok () t` (written [E]).
+  [C]  compiled: about the real Lean handler / Core.dispatch in SolanaM over serialized Agave input (Typed*).
+  [P]  pure Nat / abstract model only (Pure*, Reach/Step ledgers, InsPoolStep, BufferStep, PvRedemptions, ...).
+  [CPI-H] assumes a CPI contract as a hypothesis (CalleeOk, PayContract, CoreWithdrawCpiContract,
+          CoreInsDepositCpiContract, CpiPolicyAgave for SPL). [PROG-H] assumes a progress or correspondence
+          hypothesis (UnwindProgress, model<->state mirror).
+  R11  = whether a round-11-shaped devnet state meets the theorem's hypotheses: vault withdrawDelay 300 > 0; LP with
+         2 open legs, so n = 11 + k; two-leg cross portfolio; fills off the mark with a 2-3 bps spread; pools with
+         delay 300; maxFrontBps 5000.
+  Every [C] result is about the Lean/SolanaM semantics, not the .so bytes. That composition is #105 and is not
+  repeated per row.
+
+WHAT MOVED SINCE 4750c04 (statements read at HEAD)
+  + TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv (TypedMarketSumsTrace.lean:146), new.
+      From ANY state c0 with TypedChainFullInvAt (global inv + both bucket sums), every VaultScopedTrace preserves it.
+      This is the state-based headline the old report asked for (old U6). It is no longer only "from genesis".
+  + TypedMultiDexUnscopedExit.multiDex_portfolio_le_vault_from_genesis (TypedMultiDexUnscopedExit.lean:156, P0.2): per-portfolio
+      capital + totalLockedMm <= SPL vault. It is stated from clean genesis only.
+  + TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonlosing (TypedGeneralLiveness.lean:576): the stale-oracle and live-OI premises are dropped.
+      `notLosing : entryK <= kSide` is still there. The old name op13_clearDeadLeg_winddown_nonzero_oi survives as a
+      wrapper (:691) that still carries `_stale` and `_liveOi` (both unused). #102 is unaffected.
+  + TypedWindDownMulti.winddown_all_claimants_rounding_bound (TypedWindDownMulti.lean:523, P0.7): adds
+      resolvedNum <= Σpay + #claimants (at most 1 atom of dust per claimant). It still has the premises ol/os
+      (OI = 0), hdr (drained) and `full` (the claimants cover all of totalPosPnl).
+  + TypedDustRouting.resolved_dust_routing_exhaustive (TypedDustRouting.lean:303, P0.8), [C] kernel level
+      (sweepResolvedDust on PFrame).
+  + TypedCoreExactRules (+122): P0.5 adlActive_winddown_iff_adl_guard / mode0_winddown_iff_adl_guard
+      (TypedCoreExactRules.lean:1320/1347).
+  + TypedInsuranceSpecs (#98 items 4/5b/6): insuranceModule_withdrawK_payout_requires_live_matching_marketId (:1897),
+      ..._mismatched_marketId_zero_payout_no_cpi (:1988), insuranceModule_requestWithdraw_mismatched_marketId_zero_cap
+      (:2056), insuranceModule_deposit_enforces_ix_len (:1714), insuranceModule_depositK_rejects_truncated_minShares
+      (:1732), insuranceModule_initPool_enforces_rent_floor_168 (:1755). Also, withdraw now needs
+      `mkt.marketId = pool.marketId` as an extra premise in TypedInsWithdrawExists, TypedInsSlippageAndNoSat and
+      TypedModuleMathAndIns.
+  + Reward module: TypedRewardModuleSpecs (new, 1138 lines), TypedRewardExitLiveness (+dust sweep model),
+      TypedRewardClaimTail.handleClaimQuote_exists now also covers claimedBids / pendingClaims / the final-receipt
+      dust sweep.
+  + TypedCompanionFixes (vault #98): percolatorVault_initVault_enforces_minDeposit_le_depositCap (:299),
+      percolatorVault_depositVault_enforces_ix_len (:315), ..._rejects_truncated_minShares (:324).
+  = UNCHANGED since 4750c04: TypedVaultWithdrawFinal (#82-B still requires delay = 0, a flat LP and n = 11: #100),
+      TypedVaultAmmExit, TypedWithdrawQueueNi*, TypedLiq*, TypedReduceOnly*, TypedInsWithdrawPayment.
+
+=====================================================================================================================
+B1  TRADER: InitPortfolio, deposit collateral (op 6), withdraw when flat (op 7), CloseAccount (op 19)
+=====================================================================================================================
+SAFE: PROVEN [C]
+  - TypedSimpleSpecs.handleInitPortfolio_spec (TypedSimpleSpecs.lean:204) [S].
+    TypedCoreNoninterference.initPortfolio_preserves_flat_nondelegated (TypedCoreNoninterference.lean:41).
+  - TypedVaultSpecs.handleDepositCollateral_complete (TypedVaultSpecs.lean:1264) [S]: amount > 0, the portfolio's
+    dex == slot 0, the source token owner/delegate is the signer, and VaultResult credits exactly
+    vaultBalance/totalCapital/pfl.capital += amount with the legs byte-identical.
+  - TypedVaultSpecs.handleWithdrawCollateral_spec (TypedVaultSpecs.lean:1389) [S]: p.owner = slot 2 (the signer
+    check is inside Authorization), amount <= capital, totalIm <= capital - amount + totalLockedMm, every open leg
+    fresh against the WHOLE trailing list (SiblingsFresh), and exact debits.
+  - TypedSimpleSpecs.handleCloseAccount_spec (TypedSimpleSpecs.lean:540) [S]: the authority signs, acc != dest, the
+    portfolio owner == authority (or a RESOLVED market), and all lamports go to dest. NOTE: the statement does NOT
+    export the source guard `capital = lockedMm = totalMm = totalIm = 0`. "Close never destroys capital" therefore
+    follows only from TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv (the portfolio sums Σ(cap+locked) = C
+    are preserved by every op, op 19 included via TypedSimpleWire.closeAccount_pres, TypedSimpleWire.lean:494).
+    Global Inv alone does not include Σcap = C.
+  - Trace level: see CONSERVATION (TypedComposition.vault_never_insolvent / no_unauthorized_outflow / fullInv).
+EXITABLE: withdraw-when-flat PROVEN [C][E]; CloseAccount NOT PROVEN [E]
+  - TypedCoreOwnerScopedNi.core_unconditional_flat_withdraw_with_owner_other_txs (TypedCoreOwnerScopedNi.lean:164)
+    [E] on Core.dispatch: after ANY OwnerScopedHistory c0 -> cN (others trade, liquidate, crank; the owner may sign
+    unrelated txs), op 7 for the FULL capital succeeds and pays exactly `capital` to dest.
+    Premises that matter:
+      VaultScopedTrace; w.Inv c0;
+      FlatNonDelegatedPortfolioAt at c0 (every leg inactive or FLAT, IM = lockedMm = 0, matcherCtx = 0);
+      TypedChainBucketSumsConserved at cN;
+      SPL well-formedness of mint/dest (initialized, not frozen, no overflow);
+      the vault PDA derivation.
+    The endpoint sums are now dischargeable from any full-inv state by programAgaveTrace_preserves_fullInv
+    (TypedMarketSumsTrace.lean:146).
+  - CloseAccount: no existence theorem exists. A grep for constructive/_exists/succeeds over all 115 Verify files
+    finds none for op 19. Rent reclaim of a flat empty portfolio is unproven: candidate gap G6 (minor).
+  - R11: a trader that has closed to flat (legs FLAT, IM = 0, matcherCtx = 0) meets the premises. A portfolio that
+    still has `matcherCtx` bound (op 22 SetPortfolioMatcher) does NOT. Clearing it with op 22 is UX
+    (FlatNonDelegated needs matcherCtx = 0).
+
+=====================================================================================================================
+B2  TRADER: open long / short / two-leg cross vs the OracleAmm via TradeWithMatcher (op 23); add/reduce; close
+=====================================================================================================================
+SAFE: PARTIAL (the compiled per-leg guards are proven; the price/fee economics of reduce/close fills are only
+      partly proven)
+  - TypedCoreExactRules.handleTradeWithMatcher_binds_limit_and_buy (TypedCoreExactRules.lean:1073) [S][C]: for EVERY
+    leg i < k the quote satisfies 0 < price <= MAX_PRICE and 0 < qty <= maxQty.
+    The direction `buy` comes from the instruction bytes. limit != 0 -> (buy -> price <= limit) and
+    (sell -> price >= limit).
+    tradeCore / tradeNettedCore(mode 4) gets exactly [mkt, mode, allowWide, fillQty, execPrice]
+    (settleMatcherOffersLoop_leg_step, :1037).
+    => A trader who sets limitPrice can never be filled worse than the limit. With limit = 0 there is no bound
+       from Core; a client should always send a limit (UX-avoidable).
+  - TypedTradeWire3.handleTradeWithMatcher_h2b_im_enforced (TypedTradeWire3.lean:3170) [S][C]: after each opening
+    leg, mode 0 gives PortImOk for long AND short portfolio (whole portfolio, all legs), mode 4 gives
+    NettedOpenImEnforced, BEFORE the next leg runs. Modes 1/2/3 carry no IM conclusion.
+      Mode 1 (bilateral risk-reducing close) needs none by design.
+      Modes 2/3 (position hand-off) DO run requirePortfolioIm in the source (Core/Kernels.lean ~1110-1121), but
+        their compiled op-11/op-23 IM is unproven. Only PureTradeCore.pureTradeCore_hand_im (PureTradeCore.lean:924)
+        [P] covers them.
+      The OracleAmm accepts only modes 0/1/4 (OracleAmmMatcher.lean:1262), so hand-off is unreachable in the B2
+        flow (not a gap for these behaviors).
+  - TypedTradeAndLiqSpecs.tradeCore_openImChecks (TypedTradeAndLiqSpecs.lean:152) + requirePortfolioIm_header
+    (:137): totalIm <= capital + totalLockedMm after a freshness walk over all legs.
+  - Exec-price band vs mark: TypedCoreExactRules.tradeCore_mode0_spread_band (:1197) / applyExecSpread_clamp_band
+    (:1118) [S]: |execPrice - mark| <= mark*(imBps-mmBps)/1e4, for the mode-0 (OPEN) arm only. The end-to-end form
+    handleTrade_open_arm_spread_band (:1222) is op 11, not op 23. For op 23 the band holds per mode-0 leg through
+    settleMatcherOffersLoop_leg_step + tradeCore_mode0_spread_band, but nothing composes it to
+    handleTradeWithMatcher. No band theorem exists for the mode 1/2/3 (reduce/close) arm or for mode 4
+    (tradeNettedCore). There the only Core-side price protection is the trader's own limitPrice (above). The
+    source agrees: applyExecSpread has clampSpread = false for limit-guarded matcher closes (Core/Kernels.lean:828),
+    and the OracleAmm leaves mode-1 exits unbanded (OracleAmmMatcher.lean:1186).
+  - Matcher side: TypedCompanionStrengthened.oracleAmm_match_enforces_paused_allowed_and_caps
+    (TypedCompanionStrengthened.lean:1078) and TypedOracleAmmSpecs.quoteBody_risk_and_header
+    (TypedOracleAmmSpecs.lean:97) [S][C] on handleOracleAmmQuote: allowed market, AmmRiskCaps, feed accepted,
+    AmmQuoteBounds (price in mark ± mark*maxMove/1e4, fill <= min(maxQty, cap)). This is the matcher's handler, not
+    composed with Core op 23's CPI.
+  - Fee: TypedCoreExactRules.computeMarginReq_exact (:1107) is the kernel formula only. No theorem ties the op-23
+    trade fee charged to the trader to a formula. Conservation (no value created or destroyed) holds through the
+    trace theorems (CONSERVATION), and TypedTradeWire3.handleTradeWithMatcher_pres (:3160) gives StepFacts (Inv,
+    frozen rules, SPL non-decrease) for op 23 [C].
+  - Pure: PureTradeCore.pureOp23MatcherBatch_preserves_all_invariants and ..._intermediate_opening_leg_im_enforced
+    [P].
+  - Others cannot hurt a FLAT bystander: TypedCoreNiTrade.tradeWithMatcher_preserves_flat_nondelegated (:545) [C].
+EXITABLE (close to flat): NOT PROVEN for R11. Known: #104 (#90 pure model, at the mark only), counterparty excluded.
+  - TypedReduceOnlyForward.trader_reducing_close_forward_core_and_matcher (TypedReduceOnlyForward.lean:653):
+    matcher quote body [C][E], Core admission [P] and only at quotePrice = mark. Op 23's outer handler + CPI
+    round-trip are not composed.
+  - R11: fills are 2-3 bps off the mark, so the Core conjunct is vacuous (#104). A two-leg close is 2 separate legs
+    or one 2-leg op-23 batch. No 2-leg statement exists.
+
+=====================================================================================================================
+B3  TRADER LIQUIDATED (op 12 modes 0/1; op 13 dead legs); liquidated user withdraws the remainder
+=====================================================================================================================
+SAFE: PROVEN for the per-call rules [C][S]
+  - TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee (TypedCoreExactRules.lean:705): any successful op 12
+    saw the victim leg unhealthy at the settled state:
+      0 < shortfall ∨ capital + leg.lockedMm + leg.posPnl < leg.cachedMm
+    and (mode = 1 ∨ shortfall > 0), with side OI > 0 (dead legs rejected). The fee is exactly liqFeeExact(closeEff,
+    mark, liqFeeBps, capital+lockedMm), paid through the vault-signed transfer.
+    NB the trigger is PER LEG: shared capital + that leg's locked + posPnl vs that leg's cachedMm. It is not the
+    portfolio-level equity < Σmm. For a two-leg cross this is the stated rule; it is not a proof gap.
+  - TypedCoreExactRules.handleLiquidate_rejects_healthy_victim (:774): shortfall = 0 ∧ healthy leg -> .err.
+  - TypedCoreExactRules.op12_anti_selective_sibling_fresh (:968): every other open leg was refreshed this slot.
+  - TypedCoreExactRules.handleLiquidate_active_preserves_adl_min_or_winddown (:933),
+    mode0_winddown_iff_adl_guard (:1347, new P0.5): ADL floor or wind-down, exact iff.
+  - Non-interference for flat bystanders: TypedCoreNiTrade.liquidate_preserves_flat_nondelegated (:386).
+EXITABLE: PARTIAL
+  - Existence of liquidation: TypedLiquidationExists.bankrupt_or_dead_portfolio_admits_unsigned_liquidation (:150) /
+    liquidate_mode0_constructive (:120) [E][C]. Mode0Conditions (TypedLiqForwardHelpers.lean:817) needs
+    noCapital : capital = 0, a bankrupt shortfall and other : every other leg FLAT, i.e. single leg.
+    TypedLiqMode1Chain.undercollateralized_portfolio_admits_liquidation (:577): single leg + keeper (#103).
+  - Remainder withdrawal:
+    (a) Mode 0 ends with capital = 0 (Mode0Post, TypedLiquidationExists.lean:19-35), so there is nothing to
+        withdraw.
+    (b) If the liquidation leaves the portfolio FLAT, B1's flat-withdraw theorem applies with c0 = post-liquidation
+        state.
+    (c) A partially liquidated TWO-leg cross portfolio still has open legs. Withdrawing the excess under IM needs
+        op 7 with open legs. The only [E] theorems are TypedMultiMarketOutageExit.op7_withdraw_open_constructive
+        (:583: ONE open leg whose side OI = 0, cachedMm = minMm, i.e. the post-wind-down dust shape) and
+        multiMarket_withdraw_stale_sibling_ok (:846, after resolving the other market). Not covered: candidate gap
+        G5.
+  - R11: a two-leg cross portfolio meets neither Mode0/Mode1 (single leg) nor op7_withdraw_open_constructive.
+
+=====================================================================================================================
+B4  WIND-DOWN: StartWindDown, RefreshLeg probeBankrupt, ClearDeadLeg (incl. bankrupt), Resolve, ClaimResolved,
+    withdraw, CloseAccount
+=====================================================================================================================
+SAFE: PROVEN [C][S] per op + trace
+  - TypedTradeAndLiqSpecs.handleClearDeadLeg_spec (:433), handleClaimResolved_spec (:286), handleRefreshLeg_spec
+    (:327).
+  - TypedDustRouting.resolved_dust_routing_exhaustive (:303): the resolve dust sweep conserves I+R+F+B exactly,
+    leaves C untouched and zeroes insFronted.
+  - TypedWindDownMulti.winddown_all_claimants_rounding_bound (:523): Σpay <= resolvedNum <= Σpay + #claimants.
+  - TypedPnlSolvent.winddown_shortfall_proRata_exit_solvent (:581) [P].
+  - The global trace invariants (CONSERVATION) cover all of ops 10/13/14/16/17.
+EXITABLE: PARTIAL. Known gap #102 (losing / bankrupt-marked ClearDeadLeg; OI = 0 assumed by the composed exit).
+  [E][C] pieces:
+  - StartWindDown: TypedWindDownAndLiveness.op14_startWindDown_constructive (:104). Unsigned. Premises: ACTIVE,
+    stale = lastOracleSlot + maxStaleness < slot.
+  - Probe: TypedWindDownAndLiveness.op10_probeBankrupt_constructive (:474) and
+    TypedWindDownMulti.probeBankrupt_sequence_marks_all_bankrupt_legs (:191). Premise `loss`: k < entryK and
+    posPnl + capital + lockedMm < ceil(rawBasis*(entryK-k)/scale), i.e. really bankrupt.
+  - ClearDeadLeg:
+      TypedWindDownTrace.op13_clearDeadLeg_constructive (:1073): settled, side OI = 0.
+      TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonlosing (:576, new): WINDDOWN, OI may be > 0, NO stale premise,
+        but `notLosing : entryK <= kSide`.
+      No [E] for a LOSING or bankrupt-marked leg (#102).
+  - Resolve: TypedWindDownAndLiveness.op16_resolveMarket_constructive (:146). OI = raw = activeLegs = 0, totalPosPnl
+    != 0. Resolve with totalPosPnl = 0 has no [E]. It is not on any user's exit path: an all-zero-pnl clear zeroes
+    the leg and the user is flat.
+  - Claim: TypedWindDownAndLiveness.op17_claimResolved_constructive (:686); composed claimant loop
+    TypedWindDownMulti.winddown_zero_oi_exit_all_claimants (:434). Premises ol/os (OI = 0), JOk (settled legs), sw
+    (ins/buffer auth != 0).
+  - Withdraw after the exit: B1 flat theorem, or op7_withdraw_open_constructive / multiMarket_withdraw_stale_sibling_ok
+    for one remaining dust leg.
+  - CloseAccount: no [E] (G6).
+  - R11: a stale oracle meets op14. A cross portfolio with a losing leg (one side of every cross always loses) needs
+    the missing losing-leg ClearDeadLeg, so #102 applies. The `notLosing` winner leg is covered.
+
+=====================================================================================================================
+B5  VAULT LP: DepositVault (open vault, #95-C live spot), RequestWithdrawVault, Cancel, re-request, WithdrawVault
+    (delay > 0), RequestVaultAmmExit/Cancel (ops 7/8), top-up, (no CloseReceipt op: WithdrawVault auto-closes)
+=====================================================================================================================
+SAFE: PARTIAL
+  - Deposit [S][C]:
+      TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned (TypedVaultAmmRewards.lean:565): an open
+        vault deposit implies the pinned ammCtx and, for every (market, feed) pair, a same-slot oracle and
+        markPrice == feedP.
+      compiled_pv_deposit_updates_minShares_and_startSlot (:176): mint = amount*totalShares/totCap (first deposit:
+        dead shares), minOut <= mintSh, PvDepositEffects.
+      TypedCompanionFixes.percolatorVault_depositVault_enforces_ix_len (:315) {n} / _rejects_truncated_minShares (:324) {n},
+        percolatorVault_initVault_enforces_minDeposit_le_depositCap (:299) {n}.
+      TypedWithdrawQueueNiAgave.pvDeposit_requires_owner_signer (:198).
+    MISSING: no theorem that `totCap` from loadFreshPvNav equals LP equity (cap + lockedMm + unrealized), i.e. no
+    deposit dilution-freedom ("new shares <= amount * S / true NAV"). The #95-C fix is proven only as the alignment
+    PRECONDITION. Candidate G3.
+  - Request/Cancel [S][C]:
+      compiled_pv_requestWithdraw_locks_timer_and_cap (:77): the owner signs; 0 < req <= shares; pending == 0
+        (re-request needs Cancel first); unlock = slot + delay; exitCap = req*totCap/totalShares; fresh NAV mode 2.
+      compiled_pv_cancelWithdraw_resets_start_slot (:46): pending/request/unlock/cap = 0, startSlot = now.
+      pvRequest/pvCancel_requires_owner_signer (TypedWithdrawQueueNiAgave.lean:156/143).
+  - Withdraw [S][C]:
+      TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds (TypedCompanionSuite.lean:946) /
+        WithdrawChecks: 0 < burn <= totalShares, DEAD_PV_SHARES <= shares - burn,
+        payout = burn*cap/shares <= cap, out = pvQueuedPayout (queue cap), out > 0 -> PvExitGate (5 x IM).
+      compiled_pv_exitCap_gate_and_cap (:214): queue matured and payout = min(live, cap).
+      compiled_pv_withdraw_caps_reward_at_request (:270).
+      pvWithdraw_requires_owner_signer (:170).
+  - AMM exit ops 7/8 [S][C]:
+      TypedVaultAuditSpecs.op7_full_preconditions_and_ungriefability (:589) /
+        op8_full_preconditions_and_symmetric_ungriefability (:653).
+      TypedVaultAmmExit.vault_amm_exit_trigger_iff (:31), dust_request_cannot_trigger_amm_exit (:99),
+        amm_exit_mode_reduce_only (:271).
+  - Others' requests cannot shrink a matured request: TypedWithdrawQueueNiAgave.protected_matured_receipt_ni (:240)
+    = generic commit frame + PURE OtherTrace [P] (old #84 caveat: the vault NAV / AMM PnL is not modelled).
+EXITABLE: NOT PROVEN (#100 + #101)
+  - TypedVaultWithdrawFinal.handleWithdrawVault_flat_exists (:501): withdrawDelaySlots = 0, all 8 LP legs
+    inactive, n = 11, Core op-7 CPI assumed (PayContract). Unchanged since 4750c04.
+  - TypedVaultAmmExit.vault_amm_exit_enables_lp_withdraw (:466): [PROG-H] UnwindProgress. It concludes only the
+    gate helpers, not WithdrawVault.
+  - No [E] for RequestWithdrawVault, CancelWithdrawVault or ops 7/8. The request step is covered by #100's
+    close-by text.
+  - R11: delay 300 and 2 open legs violate hdel and FreshHyp.inact, so the theorem is vacuous for R11 (#100).
+
+=====================================================================================================================
+B6  INSURANCE & BUFFER POOL LP: Deposit, RequestWithdraw, Cancel, Withdraw after delay; while insFronted > 0; after
+    a bad-debt charge; CloseReceipt
+=====================================================================================================================
+SAFE: insurance (kind 0) PARTIAL; buffer (kind 1) PARTIAL and weaker.
+  Each handler is pinned exactly for kind 0. The NAV path across Core ops is only a partial trace refinement.
+  KIND SCOPE (checked `hK : peekPoolKind ... = .ok 0` vs generic `{k}` on every citation):
+    kind 0 ONLY: compiled_deposit_minShares_and_latest_startSlot, compiled_insDeposit_refines_insPoolStep,
+      depositSpec_of_run, compiled_requestWithdraw_locks_timer, compiled_requestWithdraw_requires_delay,
+      compiled_insWithdraw_refines_insPoolStep, insModule_deposit_share_mint, insModule_withdraw_share_burn,
+      insModule_deposit_withdraw_share_conserved, insModule_deposit_fresh_receipt_requires_signer,
+      compiled_deposit_min_shares_floor, CombinedInsStep.
+    generic k (so buffer too): compiled_withdraw_timer_gate / _consumes_pending / _exact_payout, the #98
+      marketId theorems, compiled_deposit_binds_marketId, compiled_requestWithdraw_live_binds_marketId,
+      insuranceModule_deposit_enforces_ix_len, ins{Request,Withdraw}_requires_owner_signer, handleWithdrawK_exists.
+    kind 1 specific: compiled_buffer_pool_withdraw_cpi_op25 (TypedInsuranceSpecs.lean:1446).
+  So for the BUFFER pool, the deposit mint/slippage, the request's exitCap = floor(req*B/S) and the share deltas
+  are NOT proven compiled. Only the withdraw gate/payout, the marketId binding, the owner signature and the op-25
+  CPI shape are.
+  - Deposit [S][C]:
+      TypedInsuranceSpecs.compiled_deposit_minShares_and_latest_startSlot (:959) {n},
+        compiled_insDeposit_refines_insPoolStep (:951) {n}, compiled_deposit_binds_marketId (:1536) {n}.
+      TypedModuleMathAndIns.insModule_deposit_share_mint (:447) {n} (pool and receipt += minted, the same delta).
+      TypedInsSlippageAndNoSat.compiled_deposit_min_shares_floor (:76).
+      TypedInsuranceSpecs.insuranceModule_deposit_enforces_ix_len (:1714) {n} /
+        insuranceModule_depositK_rejects_truncated_minShares (:1732) {n}.
+  - Request/Cancel [S][C]: compiled_requestWithdraw_locks_timer (:1464, KIND 0 ONLY): the owner signs;
+    receipt.owner/pool match; mkt == pool.market; 0 < req <= shares; pending == 0; delay > 0;
+    exitCap = floor(req*nav/S) with nav <= I+F. The kind-1 nav = B is source only (InsuranceModule.requestNav).
+    compiled_cancelWithdraw_resets_start_slot (:1516) is kind-free (shared handler).
+    insuranceModule_requestWithdraw_mismatched_marketId_zero_cap (:2056).
+  - Withdraw [S][C]:
+      compiled_withdraw_timer_gate (:1407; delay > 0 -> 0 < burn <= pending, unlock <= slot),
+      compiled_withdraw_consumes_pending (:1409), compiled_withdraw_exact_payout (:1412; payout = min(floor(burn*Icash
+        /S), floor(burn*exitCap/pending))),
+      insuranceModule_withdrawK_payout_requires_live_matching_marketId (:1897),
+      ..._mismatched_marketId_zero_payout_no_cpi (:1988),
+      TypedModuleMathAndIns.insModule_withdraw_share_burn (:472), insModule_deposit_withdraw_share_conserved (:487).
+    These are statements about the module handler. The Core half is behind CoreWithdrawCpiContract [CPI-H] (#101).
+  - Close [S][C]: TypedModuleMathAndIns.insModule_close_requires_empty_receipt (:481) (owner signs, shares == 0),
+    TypedWithdrawQueueNiAgave.insClose_requires_owner_signer (:114).
+  - While fronted: the exit price uses CASH I only, capped by exitCap at request NAV I+F.
+    TypedInsuranceSpecs.withdraw_cash_only_preserves_both (:238) [P] (a fronted exit leaves remaining LPs >= NAV/share).
+    TypedPnlSolvent.typed_bounty_not_claimable_maxFront5000 (:79) [P on a Market record]: with maxFrontBps <= 5000,
+    I0*SN <= 2*I*S0. Resolve sets insFronted := 0 (InsPoolStep.resolveSweep): fronted value is written off to the
+    pool at resolve (stated rule).
+  - Bad debt: in the source, bad debt is charged ONLY to the buffer (Core/Kernels.lean writeOffShortfall: c =
+    min(sf, buffer)). Insurance only fronts winners (I -> F) and is repaid senior (creditMarketFromLoser).
+  - Trace level, insurance kind 0: TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace (:1702)
+    refines module deposit/withdraw [C] + Core market steps into InsPoolTrace [P]. BUT:
+      (i)  coreMktStep takes `hLaw : MktInsStepLaw` as a premise PER STEP. MktInsStepLaw is discharged
+           (TypedModuleMathAndIns.lean:198-290, section CoreMktInsLaw) only for Core ops 8/9/24/25
+           (deposit/withdraw insurance/buffer) and op 16 Resolve, plus record-level lemmas
+           mktInsStepLaw_of_repayRecord / _of_frontRecord. NOT for ops 10/11/12/13/23. Those run
+           settleAndRefreshLeg (Core/Kernels.lean:776-818: writeOffShortfall, creditMarketFromLoser repay,
+           realizeWinnerPnl fronting), i.e. exactly the ops that front, repay and charge B. Op 17's I/R/B
+           moves (dust sweep) are covered only at kernel level by resolved_dust_routing_exhaustive. Candidate G2.
+      (ii) modDeposit/modWithdraw carry CoreInsDepositCpiContract / CoreInsWithdrawCpiContract [CPI-H] (#101).
+      (iii) kind 1 (buffer pool) has NO CombinedInsStep at all. The buffer pool exists only in the abstract
+           TypedBufferExitLiveness.BufferStep/BufferTrace (:28/:73) [P] (bufferTrace_cash_conservation :129,
+           bufferTrace_sequential_residual_redemption :201). Part of G2.
+EXITABLE: PARTIAL (#101); the request and close steps are not proven
+  - TypedInsWithdrawExists.handleWithdrawK_exists (:1156) / TypedInsWithdrawPayment.handleWithdrawK_payment_exists
+    (:342) [E][C][CPI-H]: delay > 0 is covered (WdHyps.delayed: 0 < pending, burn <= pending, unlock <= slot).
+    WdHyps.pay -> PayPre.callee (CalleeOk) and WdHyps.market are hypotheses (#101). At HEAD the market read also
+    needs live + matching marketId.
+  - RequestWithdraw / CancelWithdraw / CloseReceipt: no [E] (grep: none). The queued exit's first step and the rent
+    reclaim are unproven. Not in #100 (vault only) or #101 (CPI). Candidate G4.
+  - R11: delay 300 meets WdHyps.delayed once the request matures. maxFrontBps 5000 is fine. Still conditional on
+    #101.
+
+=====================================================================================================================
+B7  REWARD MODULE: StartEpoch, SubmitBid, SettleEpoch, ClaimQuote (payout / B = 0), terminal drain
+=====================================================================================================================
+SAFE: PARTIAL
+  - SubmitBid [S][C]: TypedRewardModuleSpecs.rewardModule_deposit_claim_conserved (:39), first conjunct: the bidder
+    signs, the cfg magic, activeQuote > 0, epoch unsettled, epochAcc == cfg.activeEpochAcc. Bids are IRREVOCABLE and
+    burned at Settle BY DESIGN (RewardModule.lean:900). There is no refund path, so "refund when B = 0" does not
+    exist. The bidder's own token transfer and the exact received delta are not stated in the theorem (source does
+    it: received = post-pre).
+  - ClaimQuote [S][C]: handleClaimQuote requires the bidder to sign, settled = 1, receipt magic/owner, and the quote
+    vault pinned (same theorem, second conjunct). TypedRewardClaimExists.handleClaimQuote_closed_no_post (:209) /
+    _unsettled_no_post (:192): no double claim, no claim before settle.
+  - Pot math [P]: epochQuotePaid <= pot, paid + rollover = pot, Σ batchPayout <= paid (fourth and fifth conjuncts;
+    RewardModule THEOREMs 1/3). TypedRewardExitLiveness.reward_epoch_conserved (:131) / reward_claims_solvent
+    (:140) are over the abstract Reach model [P].
+  - StartEpoch terminal drain [S][C]: TypedRewardModuleSpecs.rewardModule_startEpoch_resolved_submin_clears (:978):
+    activeQuote + rolloverQuote = totalPot; on terminal dust, virtBids = 0 and quotePot = activeQuote = totalPot.
+    startEpochTail_terminal_dust_succeeds (:822) [E] for the TAIL only.
+  - SettleEpoch: NO theorem of any form (grep for handleSettleEpoch in Verify finds nothing). Candidate G1.
+EXITABLE: PARTIAL
+  - TypedRewardClaimTail.handleClaimQuote_exists (:1271) [E][C]: ClaimGuards + arithmetic. SPL transfer discharged
+    by lean-svm's token model (no CPI hypothesis for the SPL side).
+  - reward_claim_quote_liveness_and_solvency (:1429): [E] given [PROG-H] model<->state mirrors (hPot, hTot, hVault,
+    hPaid, hClaimed) AND state invariants assumed as hypotheses: hBids (claimedBids + amount <= tot), hPendDust
+    (paid - claimed <= pendingClaims), hRollRoom. These are NOT proven to be invariants of the compiled reward
+    program (part of G1).
+  - B = 0 / zero payout: claimTail_zero_succeeds (:1055) [E] for the tail, with no transfer. On a terminal sub-min
+    pot, virtBids = 0, so a sole bidder takes the whole pot (reward_resolved_submin_zero_virt_clears,
+    TypedRewardExitLiveness.lean:457 [P] {n}).
+  - Precondition settled = 1 needs SettleEpoch to succeed: not proven (G1).
+  - R11: the module is devnet-only per policy for incentives/governance, but the REWARD module is on mainnet, so G1
+    matters for bidders.
+
+=====================================================================================================================
+B8  MISUSE: double withdraw, wrong account (another's receipt / wrong market / wrong pool), withdraw before maturity,
+    dust deposits (minShares / 1 atom), partial close at odd sizes, cancel twice
+=====================================================================================================================
+  All rejections below are PROVEN [S][C] as contrapositives of the success-implies-guard theorems. None are [P] only.
+  - Double withdraw:
+      pools: compiled_withdraw_consumes_pending (TypedInsuranceSpecs.lean:1409) + timer gate (:1407). burn <= pending,
+        and pending -= burn, so a second withdraw exceeding the remainder fails. With pending = 0 and delay > 0 the
+        gate premise `0 < burn <= pending` fails.
+      vault: handleWithdrawVault_totalPendingShares (TypedVaultAuditSpecs.lean:982) + exitCap gate (:214).
+      Core op 7: amount <= capital (handleWithdrawCollateral_spec).
+      reward: handleClaimQuote_closed_no_post.
+  - Another's receipt: ins{Request,Cancel,Withdraw,Close}_requires_owner_signer and
+    pv{Deposit,Request,Cancel,Withdraw}_requires_owner_signer (TypedWithdrawQueueNiAgave.lean:114-198).
+    Ins Deposit is not listed there: TypedModuleMathAndIns.insModule_deposit_fresh_receipt_requires_signer (:434)
+    covers only a FRESH receipt. The existing-receipt owner match holds by source inspection only (as in the old
+    #84 note).
+  - Wrong market / pool:
+      pool: mkt key == pool.market (compiled_requestWithdraw_locks_timer, insuranceModule_withdrawK_payout_requires_
+        live_matching_marketId :1897) and receipt.pool == pool.
+      A REUSED market pubkey with a different marketId gives payout 0 but still burns shares (:1988). By design
+      (#98 item 4). It cannot be triggered by a user, because the key is bound to pool.market.
+      Core: Market.require_dex / pfl.dex == slot 0 checks inside every handler spec.
+  - Withdraw before maturity: compiled_withdraw_timer_gate (pools); compiled_pv_exitCap_gate_and_cap (vault).
+  - Dust:
+      pools: TypedInsSlippageAndNoSat.ins_deposit_min_shares_bound (:55) [P] + compiled_deposit_min_shares_floor
+        (:76) [C]; first deposit > DEAD_INS_SHARES (TypedModuleMathAndIns.first_ins_deposit_locks_donation :50);
+        withdraw_exact_payout_nonzero (TypedInsuranceSpecs.lean:1426) [P].
+      vault: minShares slippage (compiled_pv_deposit_updates_minShares_and_startSlot);
+        dust_request_cannot_trigger_amm_exit (TypedVaultAmmExit.lean:99);
+        pv_dust_burn_exit_gate_passes (TypedCompanionSuite.lean:851).
+      A 1-atom burn may pay 0 (accepted: <= 1 atom of dust).
+  - Partial close at odd sizes: MatcherLegFacts qty <= maxQty, price within limit (above).
+    TypedPnlSolvent.liquidation_dust_snap (:333) / TypedCoreExactRules F-11 applySidePay rounding (:139-183,
+    compiled_applySidePay_reduced_bound) bound per-op rounding. No theorem bounds the cumulative rounding loss of
+    many odd-size partial closes vs one full close. Arguably UX-avoidable and <= 1 atom per op.
+  - Cancel twice: compiled_cancelWithdraw_resets_start_slot / compiled_pv_cancelWithdraw_resets_start_slot. The
+    second cancel is idempotent on pending/cap (all already 0) and only resets startSlot to now, which delays reward
+    accrual start (by design: queued receipt earns 0).
+
+=====================================================================================================================
+CONSERVATION: which invariants are TRACE invariants, per program
+=====================================================================================================================
+CORE (percolator) [C], trace invariants over every VaultScopedTrace / MultiDexHistory of Core.dispatch (all 21 ops,
+incl. CPI-entered and matcher steps):
+  - TypedComposition.programAgaveTrace_vault_never_insolvent (TypedComposition.lean:97), vault_never_insolvent (:64)
+    and waveHandlers (:44) discharge all 21 HandlerPres:
+      C + I + R + F + B = dex.vaultBalance <= SPL vault balance, with the surplus (SPL - V) non-decreasing.
+    This is NOT `SPL == C+I+R+F+B`: donations make SPL > V legitimately. Equality holds only from an empty genesis
+    with no donations.
+  - TypedComposition.no_unauthorized_outflow (:72): SPL vault decreases only on ops 7, 9, 12, 21, 25.
+    bounty_not_claimable (:86): unauthorisedOut = 0, authorisedOut + V_N <= inflow + V_0.
+  - TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv (:146, NEW): from any c0 with TypedChainFullInvAt,
+    preserves Σpfl(capital + lockedMm) = C, ΣmktI = I, ΣR = R, ΣF = F, ΣB = B, per-market OI and leg sums.
+    TypedMultiDexUnscopedExit.multiDex_portfolio_le_vault_from_genesis: per-portfolio backing, genesis form.
+  - Premise everywhere: w.Inv / full-inv at c0. For devnet R11 (fresh InitDex on new program ids) the genesis forms
+    apply directly.
+INSURANCE MODULE (pool shares == Σ receipt shares + DEAD; totalPendingShares == Σ queued):
+  - NOT a trace invariant. Only per-handler compiled deltas exist: insModule_deposit_share_mint /
+    insModule_withdraw_share_burn (pool.totalShares and receipt.shares move by the same amount), withdraw's
+    pending consumption, close requires shares = 0. There is no Σ-over-receipts statement, abstract or compiled
+    (grep: none). The ins pool has no totalPendingShares field (pending is per receipt). Pool NAV (I+F, B):
+    InsPoolTrace [P] with only a partial compiled refinement (B6 (i)-(iii)). G2 / G7.
+VAULT (PercolatorVault):
+  - totalPendingShares == Σ receipt.pending: TypedVaultAmmExit.vault_totalPendingShares_conserved (:432) over the
+    ABSTRACT Ledger/Reach [P]. Its docstring says "A refinement from the compiled receipt map ... to Ledger is
+    separate work and is not proved here". The compiled per-op deltas: vault_pending_deltas_compiled (:441) /
+    TypedVaultAuditSpecs.handle{Request,Cancel,Withdraw}WithdrawVault_totalPendingShares (:923/:821/:982).
+  - totalShares == Σ receipt.shares + DEAD_PV_SHARES: no statement at all. Only TypedMigrationBounty /
+    TypedVaultExitLiveness PvRedemptions sequential payouts preserve 1000 dead shares [P]. G7.
+REWARD MODULE:
+  - quoteVault == pendingClaims + rolloverQuote + activeQuote(-ish) and Σclaims <= paid: abstract Reach model [P]
+    (reward_epoch_conserved, reward_claims_solvent), plus per-claim compiled 3-bucket Nat conservation inside
+    reward_claim_quote_liveness_and_solvency.
+  - claimedBids <= totalBids and pendingClaims >= paid - claimed are ASSUMED (hBids / hPendDust), not proven
+    invariants. Part of G1.
+MATCHER (OracleAmm): stateless except inventory counters. No conservation claim needed (LP funds sit in Core).
+
+=====================================================================================================================
+CANDIDATE NEW GAPS (protocol-only; NOT covered by #100-#105; not UX-avoidable)
+=====================================================================================================================
+G1  Reward module SettleEpoch has no theorem, and the claim's state invariants are assumed.  [severity: medium]
+    Bidders' target tokens are escrowed irrevocably. Their only value is ClaimQuote, which requires settled = 1. No
+    theorem of any form (safety or existence) mentions handleSettleEpoch. In particular nothing proves that at
+    curSlot >= endSlot a permissionless SettleEpoch succeeds (burn CPI / wSOL sink, quotePaid =
+    epochQuotePaidNat(pot, totalBids, virtBids), rollover, rate update), and nothing proves it writes the fields
+    ClaimQuote later reads. handleClaimQuote_exists / reward_claim_quote_liveness_and_solvency additionally ASSUME
+    hBids (claimedBids + amount <= totalBids), hPendDust (paid - claimed <= pendingClaims) and model mirrors.
+    Missing statements:
+      (a) ∀ reachable epoch with !settled ∧ slot >= endSlot (and valid accounts / Token(-2022) mint per checks):
+          ∃ t, handleSettleEpoch input s = .ok () t ∧ settled' = 1 ∧ quotePaid' = epochQuotePaidNat Q B V ∧
+          rolloverQuote' = rolloverQuote + (Q - quotePaid').
+      (b) a compiled trace invariant of the reward program: claimedBids <= totalBids, claimedQuote <= quotePaid,
+          paid - claimed <= pendingClaims, SPL(quoteVault) >= pendingClaims + rolloverQuote + activeQuote,
+          discharging hBids / hPendDust / hRollRoom.
+    Not UX-avoidable. Not #101 (no Core CPI in Settle).
+G2  Insurance/buffer pool NAV across Core ops: MktInsStepLaw is not discharged for the fronting/repaying ops, and
+    the buffer pool has no refinement at all.  [severity: medium]
+    combinedInsTrace_refines_insPoolTrace takes MktInsStepLaw as a per-step premise. It is proven only for Core ops
+    8/9/24/25 and Resolve (TypedModuleMathAndIns.lean:198-290). The ops that move I/F (realizeFrontedPnl in
+    settle/trade/refresh/claim; creditMarketFromLoser repay in trade/liquidate/clear) have only record-level lemmas
+    whose premise is the record equality itself. The buffer pool (kind 1, the pool that absorbs bad debt via
+    writeOffShortfall) has no CombinedInsStep and exists only as the abstract BufferStep.
+    Missing statements:
+      (a) for every LiveOp o, HandlerPres-style: Core.dispatch run of o with the pool PDA not signing ->
+          CoreMktInsStep (i.e. I+F non-decreasing except fronting within maxFrontBps, F only to 0 at resolve);
+      (b) a buffer-pool analogue: every non-pool-signed Core step changes B only by (+deposits/fees) or
+          (-writeOffShortfall c, c <= sf), refining BufferTrace, composed with the compiled kind-1 module handlers.
+      (c) the fronting cap F*1e4 <= (I+F)*maxFrontBps as a trace invariant. MktGlobalInv (part of w.Inv,
+          preserved by all 21 ops; TypedChainComposition.lean:239) carries only maxFrontBps <= 1e4,
+          (R = 0 or F = 0) and (maxFrontBps = 0 -> F = 0). The cap itself is a PREMISE (hcap) of
+          TypedPnlSolvent.typed_chain_bounty_not_claimable_maxFront5000 (TypedPnlSolvent.lean:541).
+    Without (a)-(c), "pool LP cannot lose except by fronting/bad-debt rules" is not a trace theorem.
+G3  Vault DepositVault dilution-freedom (#95-C) is proven only through its ingredients; no composed economic bound.
+    [severity: low]
+    The ingredients ARE proven [S][C]:
+      - TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds, DepositChecks (TypedCompanionSuite.lean:803):
+        loadFreshPvNav mode 1 returns (cap, cap), i.e. navDep = cap, AND scanPvPflPosPnlLoop = 0 (no unrealized
+        positive PnL).
+      - handleDepositVault_open_requires_spot_aligned: every leg is fresh this slot and mark == feed.
+      - mint = amount*S/cap.
+    Source: cap = capital + totalLockedMm (PercolatorVault.lean:760-765).
+    Not stated anywhere: "fresh + aligned + posPnl = 0 => cap equals the LP's mark-to-market equity, hence
+    existing shares are not diluted": for every successful handleDepositVault, mintSh * NAV_after <= amount *
+    S_before. Probably true by construction. Low; listed only because the prior report's GO list asked for it.
+G4  Pool exit chain: RequestWithdraw (and CloseReceipt rent) have no existence theorem.  [severity: low]
+    With delay > 0, handleWithdrawK_exists starts from a receipt that ALREADY has pending > 0 and is matured
+    (WdHyps.delayed). No ∃-form for InsuranceModule.handleRequestWithdraw (owner-signed, 0 < req <= shares,
+    pending = 0, delay > 0) or handleCloseReceipt (shares = 0). The vault's request step is covered by #100's
+    close-by. Pools are not in #100, and #101 is only the CPI.
+    (Content grep: handleRequestWithdraw(K) / handleCancelWithdraw / handleCloseReceipt occur in Verify only as
+    `= .ok` hypotheses or `unfold ... at h`.)
+    Missing: ∃ t, handleRequestWithdraw … = .ok () t (receipt pending = req, unlock = slot + delay) and
+    ∃ t, handleCloseReceipt … = .ok () t (lamports -> owner).
+G5  Core op 7 partial withdrawal with open legs (general n = 7 + k, several fresh legs, IM gate) has no existence
+    theorem.  [severity: low-medium]
+    Exact: op7_withdraw_open_constructive covers ONE open leg with side OI = 0 and cachedMm = minMm (post-wind-down
+    dust). TypedGeneralLiveness.op7_withdraw_open_leg_stale_oracle (TypedGeneralLiveness.lean:808) covers ONE open
+    leg (hSkip: all others flat), trail count 1, and a STALE oracle (hStale) only. multiMarket_withdraw_stale_
+    sibling_ok covers one sibling after a resolve. A content grep shows no other op-7 existence theorem. Nothing covers withdrawing
+    excess collateral from a live two-leg cross, e.g. after a partial liquidation (B3) or simply above IM.
+    The safety direction is proven (handleWithdrawCollateral_spec).
+    Missing: ∀ portfolio with all open legs refreshed this slot and supplied as trailing markets,
+    amount <= capital ∧ totalIm <= capital - amount + totalLockedMm -> ∃ t, Core.dispatch op7 = .ok () t with exact
+    deltas. (#100 asks for this only inside the vault's CPI path.)
+G6  CloseAccount (op 19) has no existence theorem, and its spec does not export the zero-totals guard.
+    [severity: low]
+    handleCloseAccount_spec omits capital = lockedMm = totalMm = totalIm = 0 ∧ all legs flat (the source guard,
+    Core/SimpleOps.lean handleCloseAccount). The safety follows only indirectly from full-inv preservation. Rent
+    reclaim of an emptied portfolio (owner rule (c), "rent reclaimable") is not proven.
+    (Content grep: handleCloseAccount appears only in the dispatcher table and as a hypothesis;
+    TypedOutageExit.constructive_outage_exit_two_portfolio_full :594 ends at op 7, not op 19.)
+    Missing: (a) the guard in the [S] statement; (b) ∃ t, dispatch op19 = .ok () t for a flat portfolio with
+    zero totals, owner signing.
+G7  Share ledgers are not compiled trace invariants.  [severity: medium; it underlies "no double claim / fair
+    exit" for every LP type]
+    Insurance and buffer: pool.totalShares = Σ live receipt.shares + DEAD_INS_SHARES. Vault:
+    vault.totalShares = Σ receipt.shares + DEAD_PV_SHARES and totalPendingShares = Σ receipt.pending. These exist
+    only as per-op deltas (ins) or on the abstract Ledger/Reach (vault pending; the docstring says the refinement is
+    unproved). There is nothing for vault shares. The prior report listed this as a GO item, but it was never filed.
+    Missing: a ProgramTrace-style preservation theorem for each module over its compiled dispatch (all ops incl.
+    InitVault/InitPool, CloseReceipt, auto-close in WithdrawVault, takeover), with receipts identified by owner
+    program + magic + vault/pool key.
+NOT gaps (classified):
+  - B2 no price band for reduce/close or mode 4 fills: the trader's limitPrice is proven binding (UX: always set a
+    limit).
+  - The per-leg (not portfolio) liquidation trigger is a stated rule.
+  - Resolve with totalPosPnl = 0 has no [E], but it is not on a user exit path.
+  - #98 item 4 zero payout on a reused market key is by design and not user-triggerable.
+  - Cancel twice only resets startSlot.
+  - Matcher bound to Core composition: same family as #104.
+  - Already filed: #100 (vault withdraw delay > 0 / open legs / n = 11 + k, incl. RequestWithdrawVault), #101 (Core
+    withdraw CPI), #102 (losing-leg ClearDeadLeg; OI = 0 composed exit), #103 (liquidation equity < mm, multi-leg),
+    #104 (reduce-only off-mark admission), #105 (ELF refinement).
+
+=====================================================================================================================
+AXIOMS
+=====================================================================================================================
+Status at 15:48Z: the proofs build was NOT finished.
+  - /home/ubuntu/build-tree/864fb73/proofs.log did not exist.
+  - The build script was still in its ELF pass: `lean-svm build Percolator.Core.Dispatch … --certify` had been
+    running 16 min, and elf.log has no ELF-DONE yet.
+  - build.sh was started WITHOUT the `elf` argument, so pass 2 (the full Verify tree, then PROOF-EXIT=<n>) will
+    follow.
+Prepared check (not run; lake must not run in that tree before PROOF-EXIT):
+  /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/ProofMapAxioms.lean
+  - 138 `#print axioms` lines, generated from the names in this report (genax.py + the expanded {..} families).
+  - Every name was checked to exist as a non-private `theorem` in the 864fb73 sources.
+  - Run: cd /home/ubuntu/build-tree/864fb73/percolator-lean && PATH=$HOME/.elan/bin:$PATH lake env lean <file>
+  - No axiom output has been observed for 864fb73. Nothing about the axioms is claimed here until the run.

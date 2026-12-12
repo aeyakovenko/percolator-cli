@@ -1,0 +1,41 @@
+16:35:59.257 OK   RO1.tom-close-half [tom] reduce-only mode-1 CLOSE of half of tom's LONG BTC (2846 of 5693; the LP is short: bilateral reduction) 5gq6H2aY68PzpXwvaNwQmV1CggEUatdfhSH4ZMu4deVKPRHaqYhzrWJ8LncN68pYtGKQmfdRJKMJ4rETyrxah3ND | dUSDC 0.000000 | inv ok
+16:36:00.614 OK   RO2.ben-open [ben] create portfolio H9pAZAVdLv68WmVaY8mE6dpSq7UM3aFYrruLFk9T9mFc + InitPortfolio + DepositCollateral $20.000000 qHgN71WqffDKJDEDwP4nGfc4CN5iV522wCKnVDobX2QxWzmihNzjwGsgwsqjdUKAXtP11hSparaLnrjfFhyR7Lf | dUSDC -20.000000 | inv ok
+16:36:01.973 OK   RO3.ben-long [ben] open LONG BTC 1,000 units (~$56) 3b7GHUShTM5TNKS8nAnSCw2jHsDuiKnf3bPdJxkmhYro6184jhLAyddo4VgSkdtJZELQLdLwkJhpkrwTjc2Zwia1 | dUSDC 0.000000 | inv ok
+16:36:03.285 REFUSED RO4.ben-close-2x [ben] reduce-only mode-1 CLOSE of 2,000 units with 1,000 held (expect fills the held 1,000 (never flips)) code=103 5jW8QxQLdwCgFKZfEjA48oZZvbfkW8Xof6ZDHbYQDmHLLMiDB2FwLmqb8xsnrvQbHxPEnDtpiaDzaEokchDCYhuQ | dUSDC 0.000000 | inv ok
+16:36:03.309 ben after RO4: {"capital":"18532785","im":"2800001","lockedMm":"1400001","legs":[{"m":"BTC","side":1,"raw":"1610","posPnl":"0"}]}
+16:36:03.629 FAIL RO5.close.BTC.0 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:03.967 FAIL RO5.close.BTC.1 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:04.307 FAIL RO5.close.BTC.2 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:04.640 FAIL RO5.close.BTC.3 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:04.877 FAIL RO5.close.BTC.4 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:05.121 FAIL RO5.close.BTC.5 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:05.474 FAIL RO5.close.BTC.6 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:05.786 FAIL RO5.close.BTC.7 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:06.131 FAIL RO5.close.BTC.8 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:06.423 FAIL RO5.close.BTC.9 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:06.757 FAIL RO5.close.BTC.10 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:06.975 FAIL RO5.close.BTC.11 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:07.267 FAIL RO5.close.BTC.12 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:07.554 FAIL RO5.close.BTC.13 [ben] close LONG BTC 1610 units (NETTED fill of exactly the held size) -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:36:08.891 OK   RO6.refresh [ben] RefreshLeg of every slot (realise the flat legs' PnL) 4mGX5LGtvY9rDrf2aCzX5chi2rqDwb8BCDERBYhMFMuKtRgqQo3vuZo9orn9RJmerukNfchw1r8pEbaKREtNm2tC | dUSDC 0.000000 | inv ok
+16:36:09.170 FAIL RO6.withdraw-all [ben] WithdrawCollateral of ALL capital $18.532785 -> 107 insufficientMargin | dUSDC 0.000000 | inv ok
+16:36:09.392 FAIL RO6.close-account [ben] CloseAccount (portfolio rent back to the owner) -> 119 nonzeroState | dUSDC 0.000000 | inv ok
+Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 5: custom program error: 0x6b. 
+Logs: 
+[
+  "Program AhnVyKhdhf48nPTyZz8pwJMDvVAq8QuDo6jYcJ8U4wHR success",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu invoke [1]",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu consumed 1199 of 994410 compute units",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu success",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu invoke [1]",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu consumed 1330 of 993211 compute units",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu success",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu invoke [1]",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu consumed 783 of 991881 compute units",
+  "Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu failed: custom program error: 0x6b"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu invoke [1] | Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu consumed 1330 of 993211 compute units | Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu success | Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu invoke [1] | Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu consumed 783 of 991881 compute units | Program Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu failed: custom program error: 0x6b
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-afa258fbe71d22c40/scripts/_lean-lib.ts:140:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Object.amm-exit-land (/home/ubuntu/percolator-cli/.claude/worktrees/agent-afa258fbe71d22c40/scripts/_ub-devnet.ts:559:19)

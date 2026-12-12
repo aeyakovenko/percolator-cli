@@ -1,0 +1,33 @@
+16:36:46.967 skip RO1.tom-close-half (recorded)
+16:36:46.970 skip RO2.ben-open (recorded)
+16:36:46.970 skip RO3.ben-long (recorded)
+16:36:46.970 skip RO4.ben-close-2x (recorded)
+16:36:47.014 ben after RO4: {"capital":"18532785","im":"2800001","lockedMm":"1400001","legs":[{"m":"BTC","side":1,"raw":"1610","posPnl":"0"}]}
+16:36:47.039 skip RO5.close.BTC.0 (recorded)
+16:36:47.064 skip RO5.close.BTC.1 (recorded)
+16:36:47.073 skip RO5.close.BTC.2 (recorded)
+16:36:47.083 skip RO5.close.BTC.3 (recorded)
+16:36:47.092 skip RO5.close.BTC.4 (recorded)
+16:36:47.115 skip RO5.close.BTC.5 (recorded)
+16:36:47.140 skip RO5.close.BTC.6 (recorded)
+16:36:47.165 skip RO5.close.BTC.7 (recorded)
+16:36:47.173 skip RO5.close.BTC.8 (recorded)
+16:36:47.197 skip RO5.close.BTC.9 (recorded)
+16:36:47.205 skip RO5.close.BTC.10 (recorded)
+16:36:47.214 skip RO5.close.BTC.11 (recorded)
+16:36:47.223 skip RO5.close.BTC.12 (recorded)
+16:36:47.232 skip RO5.close.BTC.13 (recorded)
+16:36:47.576 FAIL RO5b.ben-close-effective [ben] reduce-only mode-1 CLOSE of the 1,000 units bought (the leg's rawBasis 1,610 is ADL-inflated; NETTED reducing fills are refused 600 while BTC's ADL is active) -> 103 invalidParams | dUSDC 0.000000 | inv ok
+16:36:47.622 skip RO6.refresh (recorded)
+16:36:47.866 FAIL RO6.withdraw-all [ben] WithdrawCollateral of ALL capital $18.532785 -> 107 insufficientMargin | dUSDC 0.000000 | inv ok
+16:36:48.034 FAIL RO6.close-account [ben] CloseAccount (portfolio rent back to the owner) -> 119 nonzeroState | dUSDC 0.000000 | inv ok
+16:36:53.590   vault refresh: skipped counterparty refreshes that fail alone: 4DsQtS:107
+16:36:54.841 AX1 j8Ps6rvW2gfHnzFypyAF2UCPQHSQQsPuonLDJysfdZrveQYWreZhNmLCAT4XKUWmqPpTd8Go5Yak24GhJQFfnrp
+16:36:55.354   vault refresh: skipped counterparty refreshes that fail alone: 4DsQtS:107
+16:36:56.618 LANDED  AX2.amm-exit-request [lena] RequestVaultAmmExit (op 7) by lena while the funder's full queue is a real cash shortfall (expect lands) code=null 2s881F57CZ53iG5qEPphpu68Mi7yPJy9TbMSwYvveEiXKt9tRs6HZ3YmMk3HsMeV4FhPcMh3BtmnsZG3EX7DQrTi | dUSDC 0.000000 | inv ok
+16:36:57.145   vault refresh: skipped counterparty refreshes that fail alone: 4DsQtS:107
+16:36:58.366 REFUSED AX3.amm-exit-cancel-early [lena] CancelVaultAmmExit (op 8) while the shortfall lasts (expect 515) code=515 YWG5xJGBaMaeVhrjvCjBcNMes4tVPnA86yJqFtMA86DfCR4BFmjKx6VjwWeDEEmFvA2Z4d3GKvmyHgoLFjahWVC | dUSDC 0.000000 | inv ok
+16:36:58.905   vault refresh: skipped counterparty refreshes that fail alone: 4DsQtS:107
+16:37:00.154 REFUSED AX4.amm-exit-request-twice [lena] RequestVaultAmmExit again (expect 607 (already requested)) code=607 5mjxL12bx3vDCch1oGCKS2gga732m9sbiMfsoABKXP9Sy3fYiGXQifk9p1r6MFDaka5yyaNHPHDFHyAg7kV2aDke | dUSDC 0.000000 | inv ok
+16:37:01.984   vault refresh: skipped counterparty refreshes that fail alone: 4DsQtS:107
+16:37:03.185 LANDED  AX6.amm-exit-cancel [lena] CancelVaultAmmExit (op 8) once the shortfall is gone (expect lands) code=null ACcGCbpKduUH5tWQrxCWWNzJspbXka1pkozB4R46HoMtxsfFiGKPqPQLA6TH4F6kE2CeNuzFgWT9de8RBJ2XoMm | dUSDC 0.000000 | inv ok

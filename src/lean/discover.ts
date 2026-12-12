@@ -7,7 +7,7 @@ import { Connection, PublicKey, GetProgramAccountsFilter } from "@solana/web3.js
 import bs58 from "bs58";
 import {
   MAGIC, DEX_SIZE, MARKET_SIZE, PORTFOLIO_SIZE, PflOff, MktOff, ORACLE_AMM_CTX_SIZE, AmmOff,
-  REWARD_CFG_SIZE, EPOCH_SIZE, BIDDER_SIZE, MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID, RewOff, EpochOff, BidOff,
+  REWARD_CFG_SIZE, EPOCH_SIZE, EPOCH_SIZE_V2, BIDDER_SIZE, MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID, RewOff, EpochOff, BidOff,
   ADAPTER_CFG_SIZE, AdapterOff,
 } from "./constants.js";
 import {
@@ -76,9 +76,12 @@ export const discoverOracleAmmCtxs = (conn: Connection, oracleAmmProgram: Public
 export const discoverRewardCfgs = (conn: Connection, rewardProgram: PublicKey, opts: { market?: PublicKey; dex?: PublicKey } = {}) =>
   scan<RewardCfg>(conn, rewardProgram, REWARD_CFG_SIZE, MAGIC_REWARD, keyFilters([[RewOff.market, opts.market], [RewOff.dex, opts.dex]]), parseRewardCfg);
 
-/** Epoch states (104 B "EPCH") of a reward-module program. */
-export const discoverEpochStates = (conn: Connection, rewardProgram: PublicKey, opts: { cfg?: PublicKey } = {}) =>
-  scan<EpochState>(conn, rewardProgram, EPOCH_SIZE, MAGIC_EPOCH, keyFilters([[EpochOff.cfg, opts.cfg]]), parseEpochState);
+/** Epoch states ("EPCH": 104 B, or 112 B since b8886ec) of a reward-module program. */
+export const discoverEpochStates = async (conn: Connection, rewardProgram: PublicKey, opts: { cfg?: PublicKey } = {}) => {
+  const f = keyFilters([[EpochOff.cfg, opts.cfg]]);
+  const [a, b] = await Promise.all([EPOCH_SIZE, EPOCH_SIZE_V2].map((n) => scan<EpochState>(conn, rewardProgram, n, MAGIC_EPOCH, f, parseEpochState)));
+  return [...a, ...b];
+};
 
 /** LIVE bid receipts (120 B "BIDR"); a claimed receipt is stamped "DEAD" and is not returned. */
 export const discoverBidReceipts = (conn: Connection, rewardProgram: PublicKey, opts: { cfg?: PublicKey; bidder?: PublicKey; epochAcc?: PublicKey } = {}) =>

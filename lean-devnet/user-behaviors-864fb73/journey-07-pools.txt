@@ -1,0 +1,39 @@
+16:03:34.515 OK   PI.deposit [lena] INSURANCE BTC pool Deposit $100.000000 onto a fresh receipt (minShares set) XTHT1SRhVDnZUMdA4ojxYbAzfULwvwvqPRCvVh6E26wZwLAp8mgBfv3noEyDtAiDb5L7qZwQNRboUKv8PSMprbv | dUSDC -100.000000 | inv ok
+16:03:35.710 REFUSED PI.withdraw-unrequested [lena] Withdraw without a request (expect 511 withdrawNotRequested) code=511 4Vm5mbvLdqHzXTctqHyq6JzmpZEam4887x6N5gxsbUXJaXhWBQWpfSCwSegaRDnCHnKXgnUcmQywiPHqobA71mZH | dUSDC 0.000000 | inv ok
+16:03:37.022 OK   PI.request-half [lena] RequestWithdraw half (50000000) 4r2DZhrSbownt4vtYoTzGoktaPDJizFZeDZ6WABrCpoPX7ckWCM7LeppqTuEGmf21dB6xLU54dV4pkLv9FiyvJMt | dUSDC 0.000000 | inv ok
+16:03:38.245 OK   PI.cancel [lena] CancelWithdraw 3RTkQu1CDQuh7fVHqipXD8qhzdhPhEohKYNdGSsZiuPSJTFoLv9E8DVxd6s9pmAACT48qEBxQ1rphe1F9kxoZD2Y | dUSDC 0.000000 | inv ok
+16:03:39.522 LANDED  PI.cancel-twice [lena] CancelWithdraw again (nothing queued) (expect 511) code=null 3t5ryVfmf1RNrVgike8kXPtc97vkFrYUTW7TjNCLBGiTxjHoRFej3p1hCtCSJ8wcuB1HYn1cWKbwbWzmmcj6uNMb | dUSDC 0.000000 | inv ok
+16:03:40.868 OK   PI.request-all [lena] RequestWithdraw ALL 100000000 5xySY24HLsf7VkxA4cGYatC9wPngDXp4Ha3VwXEVkWFwyjAaabXSKzBBFartjLJnhvimXY9yABj49fHnFZLNHjsM | dUSDC 0.000000 | inv ok
+16:03:42.172 REFUSED PI.withdraw-early [lena] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 2rjCC7YW35kkd621TJmWKMr7ibMXzvM4fCcUa6U9pJmEUzEDUYem84VGfmX75ZGqgjwSLX5GfMrX7wrkwoiz1PwB | dUSDC 0.000000 | inv ok
+16:03:42.197   waiting for slot 532317036 (PI pool withdraw delay; now 532316740, 296 to go)
+16:04:12.249   waiting for slot 532317036 (PI pool withdraw delay; now 532316864, 172 to go)
+16:04:42.309   waiting for slot 532317036 (PI pool withdraw delay; now 532316988, 48 to go)
+16:05:06.192 OK   PI.withdraw [lena] Withdraw all 100000000 queued shares (predicted 100.000000: live 100.000000, cap 100.000000; market insurance 300.000000, insFronted 0.000000) 3jTw9EQcjitAVieycAtGJfoxziGozYRvgJLQzG17MxG4NXmw65T2XSVyJ1GoWQdpraXjAZJKDcEz5UvADKQoYHF6 | dUSDC 100.000000 | inv ok
+16:05:07.477 REFUSED PI.double-withdraw [lena] Withdraw again with nothing queued (expect 511) code=108 4uUFjQzuM9ubwLo6uUSLrCUWcD8stnLpkz3wPcvV5vZ5Rq3qtbxnqmXYKhKd7uGUDqqxQe85RTEjuoXpubDT3Yk6 | dUSDC 0.000000 | inv ok
+16:05:08.743 OK   PI.close-receipt [lena] CloseReceipt (rent back) 2FLsRQQbuCZnqLtoGvWESMSdoHEkyANGb435H9Ya77ivhBEcqfcjrqFC18AeJ2LbS4AmYvdi4ks5dRCZuTqjhpTi | dUSDC 0.000000 | inv ok
+16:05:10.624 OK   PB.deposit [lena] BUFFER BTC pool Deposit $80.000000 onto a fresh receipt (minShares set) 4MXiqpthBHtzs161Snuo6tF6pnbaEK34KjS45FfFogYmvHkTv4b7Y7LhpFTgeLDuhrWLsgn2YbeZSpszvpysfdRy | dUSDC -80.000000 | inv ok
+16:05:11.915 REFUSED PB.withdraw-unrequested [lena] Withdraw without a request (expect 511 withdrawNotRequested) code=511 3AtW9i8yCWdUbTsy3qATWeKczYpTEKTpwZf66uNGhhUHwpY5oD17z4BC5MZ6USJZRY3HGEefK8MQek6m63tyFnhG | dUSDC 0.000000 | inv ok
+16:05:13.161 OK   PB.request-half [lena] RequestWithdraw half (40000000) 4JwaSknkqp53oWWJ7tvhsdZ5ZYxZbJ1fgKAairejG9AyikNAKPziUxDRsSwrnCom3eotA41NAVzTjmzXqsZGV8rb | dUSDC 0.000000 | inv ok
+16:05:14.958 OK   PB.cancel [lena] CancelWithdraw 4L1yMMpwpRmTYFCGxhKftZMveST7Em8fzMWJ31yFCZPyQ6mNTZtBrDpeGNWcynjAqBz9t4xjNykm6YdGGMhGKahP | dUSDC 0.000000 | inv ok
+16:05:16.256 LANDED  PB.cancel-twice [lena] CancelWithdraw again (nothing queued) (expect 511) code=null sGa6UpAjqnEGwUmt37Q5xc6hShtDWndzS4sNZEV1BkJ3yzsrTK51JCn5mA43xGYj1go5V4Bz2h4kvkw6T2veBT3 | dUSDC 0.000000 | inv ok
+16:05:17.531 OK   PB.request-all [lena] RequestWithdraw ALL 80000000 3vcN1HLQLJppzRK2T1HMjo7MNmS5LW3VuWwEsMKG6Ew8Xo5vQiFktSMg4FcLZm2Bf54uzEvmd2duhbo1tRP6o8S | dUSDC 0.000000 | inv ok
+16:05:18.771 REFUSED PB.withdraw-early [lena] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 dKTzfbu2wH7S32e1mTW3wquAredmbmTKXAe6GSCrB8LMDsXpiPP98sVDo98f3Ed8ifJYAB5XacPwQXWBKscY8da | dUSDC 0.000000 | inv ok
+16:05:18.790   waiting for slot 532317434 (PB pool withdraw delay; now 532317139, 295 to go)
+16:05:48.855   waiting for slot 532317434 (PB pool withdraw delay; now 532317263, 171 to go)
+16:06:18.911   waiting for slot 532317434 (PB pool withdraw delay; now 532317389, 45 to go)
+16:06:38.878 OK   PB.withdraw [lena] Withdraw all 80000000 queued shares (predicted 80.000000: live 80.000000, cap 80.000000; market buffer 100.000000, insFronted 0.000000) 2HUaVbpq8MLYob1jo4UFTX2f6ZZR5KboKa7B6ycn8zZwkYHTqtQrEEE9hGndisgq98fakpoL2EJssh6LqpSq32vs | dUSDC 80.000000 | inv ok
+16:06:40.158 REFUSED PB.double-withdraw [lena] Withdraw again with nothing queued (expect 511) code=108 2p4dNjbZEC5CWi7fSKTzifuW5Pvc22C6dYwpWWbHobrFVTB3Szs6ej9fkX3RFb2aLnLby7NwPcZkB2Xpk8kT95VR | dUSDC 0.000000 | inv ok
+16:06:41.398 OK   PB.close-receipt [lena] CloseReceipt (rent back) 2TB3Zzg5yQryAWTNxNvehtXUgNRs84dfwF4Bq2FfXJKzqjR49T8Jzy7nA3JFarcBjfnnP2TaNaD5aJ5nBhBJB2Jg | dUSDC 0.000000 | inv ok
+16:06:42.781 OK   PO.deposit [olga] INSURANCE ETH pool Deposit $40.000000 onto a fresh receipt (minShares set) 2yyjKacYhakFnTj9HtrqnCnYuG5p15Q1xJKrsapYgkCiyUi9Prw6Ns3JarMXDMfPQE2P2k3SXyLrAW2jUNvLbsaf | dUSDC -40.000000 | inv ok
+16:06:44.065 REFUSED PO.withdraw-unrequested [olga] Withdraw without a request (expect 511 withdrawNotRequested) code=511 4CKaJzxrcvw8WmHwBjySHmXiDxg8CDKqnhWDQncyjUGeSMV5hCeGaqcVokcGFftmqm6hQqtBkLrLEzivgr1mnrtA | dUSDC 0.000000 | inv ok
+16:06:45.358 OK   PO.request-half [olga] RequestWithdraw half (20000000) 5pZuw9H1FkoJd4rqJJT8iPt9smfLANNARkvkpQtbGnBkQCkxXoujNjnKiVoAyTbH2Ukx351VzLN1tvJqeLftEoiE | dUSDC 0.000000 | inv ok
+16:06:46.618 OK   PO.cancel [olga] CancelWithdraw 57CUSA12RGB675sSMZ4hBDerFBBp9UhpQHAqXmmHVo8dV6v1jASvgXUPh9NFm86Jj1sVwSxQXBCmDuX9itKhY2cc | dUSDC 0.000000 | inv ok
+16:06:47.830 LANDED  PO.cancel-twice [olga] CancelWithdraw again (nothing queued) (expect 511) code=null 5rFuAEoMUN6pX4TcJoWfCRckaqDgN1XrGadWMcQbWKxLEA7M7jn53oV7GPdhLsKww6WoKSKhZMXVr5jqAxXSdKs1 | dUSDC 0.000000 | inv ok
+16:06:49.062 OK   PO.request-all [olga] RequestWithdraw ALL 40000000 4KASEaASjHDYKtfxZQeJYUdCPLnS6qKv1RHCXjL9dY8nZaoHpHfcpkKXrsQunzeGknNbmfFwHdBdU8kq5vABHiAv | dUSDC 0.000000 | inv ok
+16:06:50.300 REFUSED PO.withdraw-early [olga] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 2MHcjmrqhBF2EsnKLeXp9WFQp5Am8wVobx8PhPT2oEnwqKeDhoZLe3HjgYMEydBf5vcFihtiUu5qqSbk6sgAiu7A | dUSDC 0.000000 | inv ok
+16:06:50.319   waiting for slot 532317815 (PO pool withdraw delay; now 532317520, 295 to go)
+16:07:20.376   waiting for slot 532317815 (PO pool withdraw delay; now 532317643, 172 to go)
+16:07:50.431   waiting for slot 532317815 (PO pool withdraw delay; now 532317768, 47 to go)
+16:08:11.104 OK   PO.withdraw [olga] Withdraw all 40000000 queued shares (predicted 40.000000: live 40.000000, cap 40.000000; market insurance 240.000000, insFronted 0.000000) vPWViKosTZKgxUp8cLJVp5rp6ABJbM1RuetphbNGxF5geWwvhmRGToReo4ekopGWvz6EHKjdKXUhvgDbao68rD7 | dUSDC 40.000000 | inv ok
+16:08:12.303 REFUSED PO.double-withdraw [olga] Withdraw again with nothing queued (expect 511) code=108 4YFHpPk6HxwtmeNtdMQpuvEZMqB9r2KoudoR4TH1JcanazREjcr267N21rDb5oBrH1NA1mZFvvH6Uo2LkdLM2Gr8 | dUSDC 0.000000 | inv ok
+16:08:13.557 OK   PO.close-receipt [olga] CloseReceipt (rent back) aVS8mmndARvF7AJX2Wk3bfBwcEhGrNVTQJXxa6FFbsTe93oyB3MMqUkxnR4BkVRrssPRuewgoTLbGxZWSRyY4oQ | dUSDC 0.000000 | inv ok

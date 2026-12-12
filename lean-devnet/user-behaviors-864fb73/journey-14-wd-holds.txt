@@ -1,0 +1,15 @@
+16:23:01.004 OK   PIW.deposit [lena] INSURANCE ETH pool Deposit $30.000000 onto a fresh receipt (minShares set) rxrVH5H4eHWbbvdLC1xyxU9daXz8gGY4c8E2DrJVUZdrVS2ue3W4D5as9JdbCCwy5sVp6SvJZWH52sSMBN73VN7 | dUSDC -30.000000 | inv ok
+16:23:02.316 REFUSED PIW.withdraw-unrequested [lena] Withdraw without a request (expect 511 withdrawNotRequested) code=511 3WcEmi9Ab5ujQnoSvZYu1WipgCsgV4eJP5F4WjqeS3bzu4fVKoWbbuKBMrUJRBQYnLwaT5kh97CbXeUUApdBqsve | dUSDC 0.000000 | inv ok
+16:23:03.590 OK   PIW.request-half [lena] RequestWithdraw half (15000000) 56U4FY8XZae1pHEgCR94fbRjUGBfoEEpP4jBjkfKLqaU2AxRJV4ZDgrBVj7AzjdgtEAC843a1cmzoUYnZaCfJz99 | dUSDC 0.000000 | inv ok
+16:23:04.862 OK   PIW.cancel [lena] CancelWithdraw 4v6CJN9HAiu3LDPeBBNjVKMgQV9g5R3to67RKjToSrCaTEQ8TQYdEBdcLYemmUA9BK2zUafKiDqnGXyuyWFH3AR1 | dUSDC 0.000000 | inv ok
+16:23:06.118 LANDED  PIW.cancel-twice [lena] CancelWithdraw again (nothing queued) (expect 511) code=null 3LCfs7AgHkfi4CU44erRaSgpg18Ei5puMKMfbzEGf4cHqXRSvDZ7pN6yrztvjQAjPPFxjSzus8Bdguxk1Uq5852d | dUSDC 0.000000 | inv ok
+16:23:07.357 OK   PIW.request-all [lena] RequestWithdraw ALL 30000000 2Vxt6hkD35gPdoAqorTNy4GH9r3srU4kJyXG8qaiGzaVFS9ZT2t5xtTAGNLELPbGF3CbTdSZcojtf5rMMYzkawYo | dUSDC 0.000000 | inv ok
+16:23:08.633 REFUSED PIW.withdraw-early [lena] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 2xer9Nb5Dd6g9W1a2xbAPfPQ8GybuMQBLWFUx59bdmxervFHvszrUgwCm2uFMYqMKH2th4XpUrtKrsEyWaxJcvgV | dUSDC 0.000000 | inv ok
+16:23:11.309 OK   PBW.deposit [olga] BUFFER ETH pool Deposit $20.000000 onto a fresh receipt (minShares set) 4LjsFqemTuRWsWnxyL6LgeGTRXUmnQrZhSmpiVMN4FED2q5HEQk1VcpgxxzarwKvcMyeYN4StY1Lggqpei6gjmgZ | dUSDC -20.000000 | inv ok
+16:23:12.606 REFUSED PBW.withdraw-unrequested [olga] Withdraw without a request (expect 511 withdrawNotRequested) code=511 4KgmZ4BLszVRdXGUa36Tdff6xntJ68UQJTycgvBaLgRaEUSBPshWraBCPkrihzTcat3UdaNxtU9gmFwu23c7Mn6s | dUSDC 0.000000 | inv ok
+16:23:13.850 OK   PBW.request-half [olga] RequestWithdraw half (10000000) 3czLHhA3Ar4BHx5sk6H7VB5XF2eiV9LLjL5Co7bru7AnaHDqFRmYK2X7wWir4NQcB6rPGurrjYDBv7v7sZUDcbKG | dUSDC 0.000000 | inv ok
+16:23:15.083 OK   PBW.cancel [olga] CancelWithdraw 2DUqP5SSf3GXrACWhsdNmTV4DNXVwBmhMNZw9nWkQWJkd6QfqdhnGux6PEcm7aasrb6odjQ6nStPdzPSnCnKspvV | dUSDC 0.000000 | inv ok
+16:23:16.328 LANDED  PBW.cancel-twice [olga] CancelWithdraw again (nothing queued) (expect 511) code=null 2aAgZWpCFYLfFcjLjthA7YkjvUTYnNZAccnoCm35mmPnsgVHp3puZGEW2HQZxGEz36sbKRX6VkzsZwYemECQtWLb | dUSDC 0.000000 | inv ok
+16:23:17.640 OK   PBW.request-all [olga] RequestWithdraw ALL 20000000 5zPrrQxHjK8aCFc6kcUgy3h9vAMrns1snK9PDbYBQLeCKDYLWHpoFp1gk8CSgc7ro4HdAi5XkxAQx82LJVkGnP84 | dUSDC 0.000000 | inv ok
+16:23:18.938 REFUSED PBW.withdraw-early [olga] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 27U8jk3fMi8gDtabmbd8QMApRxdY2ZGXobL1jJDL5KRfQGSjiHYXkQJtYYkn9PWFh8KVnKyB6ETVswvwJbh35nTA | dUSDC 0.000000 | inv ok
+16:23:24.104 OK   LW.deposit [lena] DepositVault $50 (held into the stress phases) 56YULtHeCj1rPCjRGSuWhVdLrnFFtZJXVZEVs4tZxV83UwUmLeSFwVqMbgH81XmEoiVJkvVkoBBPE9t7nnag2XuH | dUSDC -50.000000 | inv ok

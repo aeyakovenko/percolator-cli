@@ -1,0 +1,2 @@
+16:37:35.697 GOTO BTC +14.00% / ETH -15.00% (BTC +14% (tom wins)) from BTC +12.00% / ETH -15.00% @slot 532325191
+16:38:16.088 GOTO done: BTC +14.00% ($57000.000000) / ETH -15.00% ($1275.000000) @slot 532325361 after 40 s | conservation OK

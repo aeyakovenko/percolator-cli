@@ -1,0 +1,11 @@
+16:01:16.082 OK   O1.open-portfolio [olga] create portfolio AiAU62gPAhJ3se714T1BtVcgM1WJXZCJWMvk2MVG7dpx + InitPortfolio + DepositCollateral $60.000000 4CSU2N7VDY3p8R3EpUKqC1b8F4jAYbRD6HtVmx7LkjQGTWr9UkcUkDKHgVcTuUPU5ieqTAJ5fevstq3vs8ZHr7u3 | dUSDC -60.000000 | inv ok
+16:01:17.367 OK   O2.short-BTC [olga] open SHORT BTC ~$400 (inventory-reducing for the AMM; own fees, own signature only) 4LL7QDuJZQjZcLj38YAbyHbCs6CSMYaspSVRgw4gBYDeDZXv8jhCLzqatcKqi8nYb7AdYmzq6eWKksXEJynok7qV | dUSDC 0.000000 | inv ok
+16:01:17.614 FAIL O3.close.BTC.0 [olga] close SHORT BTC 2985 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+16:01:17.946 FAIL O3.close.BTC.1 [olga] close SHORT BTC 2985 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+16:01:18.230 FAIL O3.close.BTC.2 [olga] close SHORT BTC 2985 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+16:01:18.537 FAIL O3.close.BTC.3 [olga] close SHORT BTC 2985 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+16:01:18.860 FAIL O3.close.BTC.4 [olga] close SHORT BTC 2985 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+16:01:19.114 FAIL O3.close.BTC.5 [olga] close SHORT BTC 2985 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+16:01:20.493 OK   O4.refresh [olga] RefreshLeg of every slot (realise the flat legs' PnL) 5mvzKkibSsYZ611L9Z4eSRZCYH2MFPoVtksTecAGJ9dN3BqBsWLUKy4xGYnkuwsH6sQ6QYWddzYeZBoGZ58rmqEC | dUSDC 0.000000 | inv ok
+16:01:20.820 FAIL O4.withdraw-all [olga] WithdrawCollateral of ALL capital $56.134442 -> 107 insufficientMargin | dUSDC 0.000000 | inv ok
+16:01:21.063 FAIL O4.close-account [olga] CloseAccount (portfolio rent back to the owner) -> 119 nonzeroState | dUSDC 0.000000 | inv ok

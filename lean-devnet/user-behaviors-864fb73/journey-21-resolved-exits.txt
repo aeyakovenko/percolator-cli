@@ -1,0 +1,31 @@
+17:16:42.907 OK   LW.request [lena] RequestWithdrawVault all 52803104 2PppWyhPygS4r3ASja7iiaGMRtFkVdhqcBTNJqTL1kZRJU9buZbHctoHoKf89RaCtyY4uaKp7xZcDytTQyji8cSE | dUSDC 0.000000 | inv ok
+17:16:43.881   waiting for slot 532335212 (vault delay; now 532334916, 296 to go)
+17:17:13.938   waiting for slot 532335212 (vault delay; now 532335041, 171 to go)
+17:17:44.000   waiting for slot 532335212 (vault delay; now 532335165, 47 to go)
+17:18:04.798 OK   LW.withdraw [lena] WithdrawVault all 52803104 (predicted 45.382177, cap 45.382177) 2tEFVgyzeNbw5XBKUNmY6meJzWQhvzhaRj8AHX3cYAj7ihH94ZsBd5ziMRjuHf7q6Jjb5BBZTSyUg6KZzg18G4aX | dUSDC 45.382177 | inv ok
+17:18:07.529 OK   PIW.withdraw [lena] Withdraw all 30000000 queued shares (predicted 30.000000: live 30.000000, cap 30.000000; market insurance 230.000001, insFronted 0.000000) 4JAv3ahQZmwdekV2Yb1Wc6GSsLwrnpkCWY7uWESxJSCgqDQfSY9Sr4qqgptgSNjGkdTikfxZWXySiWL52kwFniL9 | dUSDC 30.000000 | inv ok
+17:18:08.775 REFUSED PIW.double-withdraw [lena] Withdraw again with nothing queued (expect 511) code=108 23AKXKJtkh5eWDFoCkF7ud11oz8pNnRkjoKnv3CMLHQYCAyRsf45Y3o7toiAENoToGVrjoYSZigbSkDXK5x9MCa3 | dUSDC 0.000000 | inv ok
+17:18:10.045 OK   PIW.close-receipt [lena] CloseReceipt (rent back) 3G6LiN7EyN3demTS47AyocMJvCnoh9gJ1nqoWvUYVExMvio2FtahFEBJTE3ervVb3BWhMJu3niTXdFAGULY5hsSv | dUSDC 0.000000 | inv ok
+17:18:12.561 OK   PBW.withdraw [olga] Withdraw all 20000000 queued shares (predicted 11.227823: live 11.227823, cap 20.000000; market buffer 22.455646, insFronted 0.000000) 272vzRcjufFnGqjDcTwQrD6ikdz31TcFj2KJwoMhwcacjgpuSjbqh3VJXYh6svdZKqQduaXqCinPavfbmBrrMrbS | dUSDC 11.227823 | inv ok
+17:18:13.773 REFUSED PBW.double-withdraw [olga] Withdraw again with nothing queued (expect 511) code=108 4gv98cYi1h8JP4qaJE52EHEWpxnsxHLbCS4oXNFXqNztNF3S4k73fAnkMKcv4UqYo2FbK5cosmh9rSjRSTfijFFA | dUSDC 0.000000 | inv ok
+17:18:15.029 OK   PBW.close-receipt [olga] CloseReceipt (rent back) 44NRnjYEYAFa6STHGZnE3RstBuGJTB5aSfAhAsJmdmYZXekoehsuffDgimAcG5rMbMYve6x5QwmKDaV815oRdGTb | dUSDC 0.000000 | inv ok
+17:18:16.323 reward BTC: rewardAccrued 0.799592 rollover 0.000000 minBatch 1.000000 status 2 activeEpoch none
+17:18:17.711 OK   R-BTC-T.start-epoch [ben] StartEpoch BTC (fresh 112 B EpochState; pot = rollover 0.000000 + accrued 0.799592; market status 2) 2PxtYZUrFDxNU1rW9VRBaraZacoHjVZApQbeg4cbV1DVZssJ5u5jBqqWPRdHQE3cXHvTinoDpTpUcjt2kJ6SiQDx | dUSDC 0.000000 | inv ok
+17:18:19.030 OK   R-BTC-T.bid [ben] SubmitBid 10000000 lamports of wSOL (fresh bid receipt) 4P7mNqNZSdUsw2AwdyqnXADZAMzbHf5TkiPgenJuRiEVDGn6URGqt1PTP1r1Ab8onyeXmQ1YVZ3ZBdV2YBbi1jdp | dUSDC 0.000000 | inv ok
+17:18:20.297 REFUSED R-BTC-T.claim-early [ben] ClaimQuote before the epoch is settled (expect refused (not settled)) code=410 5trjBwt9Bwt7NoSMGaBEh1znveHQecJetaPAZma8mwjNJD3sqgb8hjPPb3JcwDeWZDx9cjU2vAq9vKNnDo2aaryQ | dUSDC 0.000000 | inv ok
+17:18:21.519 REFUSED R-BTC-T.settle-early [ben] SettleEpoch before endSlot (expect refused (epoch open)) code=410 4R7SFXqXj1bbRXhfdRZa6a7XuDLQBPktYjHrifFAPtPGwvqyM7YJZaqxGRL1hLXSCxJh81qqYPzfyAE4TSDg3p5B | dUSDC 0.000000 | inv ok
+17:18:21.528   waiting for slot 532335337 (R-BTC-T epoch end; now 532335321, 16 to go)
+17:18:29.762 OK   R-BTC-T.settle [ben] SettleEpoch (permissionless) 35zmAsmVGS8RSMhZZXxemWUftW5c1EdrtmAHL5T1UL93n1PM2H1Z8EccTYxQC7JjBnuByAhahTLfo37Y5xmqqKD4 | dUSDC 0.000000 | inv ok
+17:18:31.134 OK   R-BTC-T.claim [ben] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.799592; Q 0.799592 B 10000000 Bvirt 0) 5iTSyi5teT1V4Mi7ML4JNrzjFwNT4zX7Ce9ZMAxtE9wCZMy84YWVCnXtnrkxoU55G27PGBawE5c2E1uCnxCpgG8u | dUSDC 0.799592 | inv ok
+17:18:32.413 REFUSED R-BTC-T.claim-twice [ben] ClaimQuote again on the closed receipt (expect refused) code={"InstructionError":[1,"IllegalOwner"]} BVMgFJe8efQzUJD27H16gCgQe2U1mTXsSySdcNkB3QekmqdoWSWszGUi6exi3DHH1Q8sE1xzC5DLb1mPhhpEs5V | dUSDC 0.000000 | inv ok
+17:18:33.734 reward ETH: rewardAccrued 0.000000 rollover 0.153548 minBatch 1.000000 status 2 activeEpoch BaZ2iuh5Gf53VjjS6N5Q6faKggELyrdSAsC3Y7vRcNZH
+17:18:35.177 OK   R-ETH-T.start-epoch [ben] StartEpoch ETH (fresh 112 B EpochState; pot = rollover 0.153548 + accrued 0.000000; market status 2) 49J7wD6gbaiotJPL2jufnRAv1k8y1J2UejQeWDghoX7vxPA7deJapT5yyZGq7HBT6UbqQoz3SeTUhhEbV9fYBUP4 | dUSDC 0.000000 | inv ok
+17:18:36.470 OK   R-ETH-T.bid [ben] SubmitBid 10000000 lamports of wSOL (fresh bid receipt) 5AxCKnjgwyyLzPEgdSCZdEp7tkTFMn1vbaTMDRRKxwKNSsmpz3FEqVCJnGw8y8SU6fjaL131Jh1FtQV9oaHCrQPw | dUSDC 0.000000 | inv ok
+17:18:38.238 REFUSED R-ETH-T.claim-early [ben] ClaimQuote before the epoch is settled (expect refused (not settled)) code=410 3ifjqVes4CUVcnjTZxEtEFGZjqXhJYPPnfMRc9Su7Xst2vREPRwp9WZ3k8oFbnHozVqU7AjFgifCYMtDMEnRViTg | dUSDC 0.000000 | inv ok
+17:18:39.518 REFUSED R-ETH-T.settle-early [ben] SettleEpoch before endSlot (expect refused (epoch open)) code=410 3KjLyU1cPvAVXeQKY6TQQezSjB2Lx7wNKQvYbRjUNAa1axEceSW8vFZHT8wVW16VMMgTHoKseS3uNDJGBDWbpNZw | dUSDC 0.000000 | inv ok
+17:18:39.528   waiting for slot 532335410 (R-ETH-T epoch end; now 532335396, 14 to go)
+17:18:47.077 OK   R-ETH-T.settle [ben] SettleEpoch (permissionless) 3jY37SnheZwyTf55Ln5nxfYg1N3uVMwayrJpgW98CBpkoV94a6izEruUuw54MyhfoMHPmF1pT3qXHHcHTXJw9a3v | dUSDC 0.000000 | inv ok
+17:18:48.416 OK   R-ETH-T.claim [ben] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.153548; Q 0.153548 B 10000000 Bvirt 0) 29TDwqmKBbKNu3aCHky1p2JZWRV71f9xF52tpP5DCg2q1VXE1t3QtsJk252tF1vosBzbpipkxSAPkBKSutXgtTZx | dUSDC 0.153548 | inv ok
+17:18:49.696 REFUSED R-ETH-T.claim-twice [ben] ClaimQuote again on the closed receipt (expect refused) code={"InstructionError":[1,"IllegalOwner"]} 3ejqWjxnpR2VXYfMMUhcJ1ZEPwYTtSmETHXrootmeTCjGMSwfpXR3TYV5PLxx8GuLVr7FZhBKFkDRBMqmyCgVHvR | dUSDC 0.000000 | inv ok
+17:18:50.734 BTC {"mark":"57000000000","status":2,"insurance":"222800691","insFronted":"0","buffer":"14860278","oiL":"0","oiS":"0","rewardAccrued":"0"}
+17:18:50.773 ETH {"mark":"1275000000","status":2,"insurance":"200000001","insFronted":"0","buffer":"11227823","oiL":"0","oiS":"0","rewardAccrued":"0"}

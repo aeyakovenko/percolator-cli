@@ -1,0 +1,17 @@
+16:00:29.320 skip T2.1.open-portfolio (recorded)
+16:00:29.322 skip T2.2.short-BTC (recorded)
+16:00:29.322 skip T2.3.add-short-BTC (recorded)
+16:00:29.322 skip T2.4.reduce-odd (recorded)
+16:00:30.961 OK   T2.4b.reduce-odd-netted [tom] reduce SHORT BTC by an odd size (1,234 units, BUY, NETTED) vRDT9K3g4vcofCc3zVN4PoxuxfxuG3UbSL3peWB6V6WLujBSPK4cTsgdkjdVUm728SKLo8RPxfWCk4UmRmHL9VP | dUSDC 0.000000 | inv ok
+16:00:30.962 skip T2.5.long-ETH-cross (recorded)
+16:00:32.321 REFUSED T2.6.withdraw-too-much [tom] WithdrawCollateral of ALL capital while the two legs are open (expect 108 (IM)) code=107 3bvk9KSdJR6dyJ8KpREqdYvkT4JE1tnUbYSfSqAYznwUc39j1FDUVPUwBWeuM9Tv7yvCkRHLkacEamXbB5vGUEz2 | dUSDC 0.000000 | inv ok
+16:00:33.592 OK   T2.7.partial-withdraw [tom] WithdrawCollateral $5 with the two legs open (stays above IM) 593nKZJWZ4xKd9F3sD8JYWGKFXKhH8GVy5SWae8Fx8w577gks3X5W3N71SJVkM3bs5CxdhdwLdUH36Yr4JEcPD4i | dUSDC 5.000000 | inv ok
+16:00:34.959 OK   T2.8b.reduce-ETH-third-netted [tom] reduce LONG ETH by 1/3 + 7 units (odd size, SELL, NETTED) wUpwoNu3bEGeYVCSUsSBkX2b62LQxrZtVgLeUtbppw9CwsHnSYn36rsFituMgpYdSCTCwN4YSXhQ5tqTCsy5pry | dUSDC 0.000000 | inv ok
+16:00:34.960 skip T2.8.reduce-ETH-third (recorded)
+16:00:34.960 skip T2.9.close-overfill (recorded)
+16:00:36.276 REFUSED T2.9b.reduce-only-overfill [tom] CLOSE (reduce-only) of 2x the ETH leg's size with the leg in the LP's REDUCING direction (expect capped or refused) code=130 2NA1M36DKd49uY8dx7bUn47bzQgvLWScVJvNAHVarRwX2Deztueb2oJgfzbeJFyhZaYXPhFBh2EgHZ7HrKAvzgav | dUSDC 0.000000 | inv ok
+16:00:37.652 OK   T2.10.close.BTC.0 [tom] close SHORT BTC 4736 units (NETTED fill of exactly the held size) 3vC3dD4b5gjxFnmu8XF1SyJXfKnprN1w94zokjWKq9aKVvNprsMEbRqyZ4NWLYa4boYkeLso54wBtzBHTYMUuKe7 | dUSDC 0.000000 | inv ok
+16:00:39.013 OK   T2.10.close.ETH.0 [tom] close LONG ETH 66342 units (NETTED fill of exactly the held size) 5s4Hh5T437PHU9KstJv4HvzZoyorQfybFaSfxypWNrEELsE1kWpZ1FnUcjCJGuNPFBJcLpSypuVekgjAjpyxFDzF | dUSDC 0.000000 | inv ok
+16:00:40.364 OK   T2.10.close.BTC.1 [tom] close SHORT BTC 1751 units (NETTED fill of exactly the held size) 37FFA8wRDYy2GQ5WAL9DSq9UDu2Cd2hB9Z6j3hYEw2x4hXEdP5YfHk3MX6WE9okmBtJPmZheCgekz4T6V2sfRQvq | dUSDC 0.000000 | inv ok
+16:00:41.734 OK   T2.11.withdraw-all [tom] WithdrawCollateral of ALL capital $144.149186 4R1e8RoLcU5h23aALHmFPTUEjDdhvS6EtEJWEP1oXmXoLrRPJ2FDd1eFAw7i5Vax72Q1Z1uiorXkVMnd1QzbiFmt | dUSDC 144.149186 | inv ok
+16:00:42.941 OK   T2.11.close-account [tom] CloseAccount (portfolio rent back to the owner) zkBipr9RG5vSCtEPoeSekT63w5DogoficAPgGRssDpJ9MXSsrRCXTLH2rdKqMGvWGfYSwfmxMUFXKwa5jz686bV | dUSDC 0.000000 | inv ok

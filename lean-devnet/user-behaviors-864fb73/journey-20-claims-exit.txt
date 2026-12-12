@@ -1,0 +1,11 @@
+17:16:24.831 LANDED  WD5.p1.claim.BTC.2rnFQL [wes] ClaimResolved BTC for 2rnFQLp2 (posPnl 11801894) (expect lands) code=null 3BuDze3PfaQSp9KtauYK3hYAsz1ux83GzunQ284dU4Fpc7c3jCcZ1QizusMYnDTFZXXuQKBu7nsfkkBXDeCXZHbM | dUSDC 0.000000 | inv ok
+17:16:26.103 LANDED  WD5.p1.claim.BTC.4DsQtS [wes] ClaimResolved BTC for 4DsQtSKy (posPnl 2985258) (expect lands) code=null QpB7AvRVYqEQdzmiHMArvoQHh9f1dhvtjYX8TcgLMzn4dD1Y7xBU1fFhudLjFpnPLD1QTYJpDZjPMRpEbWQecWk | dUSDC 0.000000 | inv ok
+17:16:27.367 LANDED  WD5.p1.claim.BTC.EWRAb8 [wes] ClaimResolved BTC for EWRAb8QX (posPnl 689479) (expect lands) code=null c6M6z5gtY6hcNWXULUFxvaszdd6JSXTfKvYcSRF5v4ixh9eaSS3fASRjH9Jex174EnmYSh4euv1GKgEoi2V93uV | dUSDC 0.000000 | inv ok
+17:16:28.533 BTC {"mark":"57000000000","status":2,"insurance":"222800691","insFronted":"0","buffer":"14860278","oiL":"0","oiS":"0","rewardAccrued":"799592"}
+17:16:28.586 ETH {"mark":"1275000000","status":2,"insurance":"230000001","insFronted":"0","buffer":"22455646","oiL":"0","oiS":"0","rewardAccrued":"0"}
+17:16:29.680 wes wes-pfl: {"capital":"2985258","im":"0","lockedMm":"0","legs":[]}
+17:16:31.122 OK   WD6.wes.withdraw-all [wes] WithdrawCollateral of ALL capital $2.985258 cQvwcg3XU62NGKrvVbvwv7ZWWz6h9Qbft3Q8kD3TmJJRkJFZy9CkiuEE9LHbRa3XmcRzsgXWft8ucF1BrmMDa7j | dUSDC 2.985258 | inv ok
+17:16:32.358 OK   WD6.wes.close-account [wes] CloseAccount (portfolio rent back to the owner) 64qy1cewhZxvoT7eMyuXrvhE6GGHLRf1vx1qHRbrFj3VRkbjQ5eQEu44cgH9MY9c6pjGpX3zwCDQ4nbfbBemh8VU | dUSDC 0.000000 | inv ok
+17:16:32.413 tom tom-wd: {"capital":"60280837","im":"0","lockedMm":"0","legs":[]}
+17:16:33.744 OK   WD6.tom.withdraw-all [tom] WithdrawCollateral of ALL capital $60.280837 C9KRfK6uXyYxcQM2iMEv5dFgM4EXUvSC4sYTkLxAztnh82NeeEEDJ4R9d86CVjFgSYorb3UhX38DqBFomXnKkGu | dUSDC 60.280837 | inv ok
+17:16:34.994 OK   WD6.tom.close-account [tom] CloseAccount (portfolio rent back to the owner) 5E1Amp32yqCmfSaHXHZhQVDq9M3NUas5tH1NDCcuEMcq9qK9B2b1jxtgUTc6ujHmMiR6BU5HKZ8hVYjZPKMrodpJ | dUSDC 0.000000 | inv ok

@@ -1,0 +1,380 @@
+'Percolator.Verify.PureTradeCore.pureOp23MatcherBatch_preserves_all_invariants' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.PureTradeCore.pureTradeCore_hand_im' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedBufferExitLiveness.bufferTrace_cash_conservation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedBufferExitLiveness.bufferTrace_sequential_residual_redemption' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCompanionFixes.percolatorVault_depositVault_enforces_ix_len' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCompanionFixes.percolatorVault_initVault_enforces_minDeposit_le_depositCap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCompanionStrengthened.oracleAmm_match_enforces_paused_allowed_and_caps' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCompanionSuite.pv_dust_burn_exit_gate_passes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedComposition.bounty_not_claimable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Percolator.Verify.TypedComposition.no_unauthorized_outflow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Percolator.Verify.TypedComposition.programAgaveTrace_vault_never_insolvent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedComposition.vault_never_insolvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.adlActive_winddown_iff_adl_guard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.applyExecSpread_clamp_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.compiled_applySidePay_reduced_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.computeMarginReq_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.handleLiquidate_active_preserves_adl_min_or_winddown' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.handleLiquidate_rejects_healthy_victim' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.handleTradeWithMatcher_binds_limit_and_buy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.handleTrade_open_arm_spread_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.mode0_winddown_iff_adl_guard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.op12_anti_selective_sibling_fresh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.settleMatcherOffersLoop_leg_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreExactRules.tradeCore_mode0_spread_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreNiTrade.liquidate_preserves_flat_nondelegated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreNiTrade.tradeWithMatcher_preserves_flat_nondelegated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreNoninterference.initPortfolio_preserves_flat_nondelegated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreOwnerScopedNi.core_unconditional_flat_withdraw_with_owner_other_txs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedDustRouting.resolved_dust_routing_exhaustive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonlosing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonzero_oi' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedGeneralLiveness.op7_withdraw_open_leg_stale_oracle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsSlippageAndNoSat.compiled_deposit_min_shares_floor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsSlippageAndNoSat.ins_deposit_min_shares_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsWithdrawExists.handleWithdrawK_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsWithdrawPayment.handleWithdrawK_payment_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_deposit_binds_marketId' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_deposit_minShares_and_latest_startSlot' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_insDeposit_refines_insPoolStep' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_withdraw_consumes_pending' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_withdraw_exact_payout' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_withdraw_timer_gate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.depositSpec_of_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.insuranceModule_depositK_rejects_truncated_minShares' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.insuranceModule_deposit_enforces_ix_len' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.insuranceModule_initPool_enforces_rent_floor_168' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.withdraw_cash_only_preserves_both' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.withdraw_exact_payout_nonzero' depends on axioms: [propext]
+'Percolator.Verify.TypedLiqMode1Chain.undercollateralized_portfolio_admits_liquidation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedLiquidationExists.bankrupt_or_dead_portfolio_admits_unsigned_liquidation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedLiquidationExists.liquidate_mode0_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedModuleMathAndIns.first_ins_deposit_locks_donation' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedModuleMathAndIns.insModule_close_requires_empty_receipt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedModuleMathAndIns.insModule_deposit_fresh_receipt_requires_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedModuleMathAndIns.insModule_deposit_share_mint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedModuleMathAndIns.insModule_deposit_withdraw_share_conserved' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedModuleMathAndIns.insModule_withdraw_share_burn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedModuleMathAndIns.mktInsStepLaw_of_repayRecord' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedMultiDexUnscopedExit.multiDex_portfolio_le_vault_from_genesis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMultiMarketOutageExit.multiMarket_withdraw_stale_sibling_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMultiMarketOutageExit.op7_withdraw_open_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedOracleAmmSpecs.quoteBody_risk_and_header' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedOutageExit.constructive_outage_exit_two_portfolio_full' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedPnlSolvent.liquidation_dust_snap' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedPnlSolvent.typed_bounty_not_claimable_maxFront5000' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedPnlSolvent.typed_chain_bounty_not_claimable_maxFront5000' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedPnlSolvent.winddown_shortfall_proRata_exit_solvent' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedReduceOnlyForward.trader_reducing_close_forward_core_and_matcher' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardClaimExists.handleClaimQuote_closed_no_post' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardClaimTail.claimTail_zero_succeeds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardClaimTail.handleClaimQuote_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardClaimTail.reward_claim_quote_liveness_and_solvency' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardExitLiveness.reward_claims_solvent' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedRewardExitLiveness.reward_epoch_conserved' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedRewardExitLiveness.reward_resolved_submin_zero_virt_clears' depends on axioms: [propext,
+ Quot.sound]
+'Percolator.Verify.TypedRewardModuleSpecs.rewardModule_deposit_claim_conserved' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardModuleSpecs.rewardModule_startEpoch_resolved_submin_clears' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardModuleSpecs.startEpochTail_terminal_dust_succeeds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedSimpleSpecs.handleCloseAccount_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Percolator.Verify.TypedSimpleSpecs.handleInitPortfolio_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Percolator.Verify.TypedSimpleWire.closeAccount_pres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Percolator.Verify.TypedTradeAndLiqSpecs.handleClaimResolved_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedTradeAndLiqSpecs.handleClearDeadLeg_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedTradeAndLiqSpecs.handleRefreshLeg_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedTradeAndLiqSpecs.requirePortfolioIm_header' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedTradeAndLiqSpecs.tradeCore_openImChecks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedTradeWire3.handleTradeWithMatcher_h2b_im_enforced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedTradeWire3.handleTradeWithMatcher_pres' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.amm_exit_mode_reduce_only' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.dust_request_cannot_trigger_amm_exit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.vault_amm_exit_enables_lp_withdraw' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.vault_amm_exit_trigger_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.vault_pending_deltas_compiled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.vault_totalPendingShares_conserved' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pv_cancelWithdraw_resets_start_slot' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pv_deposit_updates_minShares_and_startSlot' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pv_exitCap_gate_and_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pv_requestWithdraw_locks_timer_and_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pv_withdraw_caps_reward_at_request' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAuditSpecs.handleWithdrawVault_totalPendingShares' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAuditSpecs.op7_full_preconditions_and_ungriefability' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAuditSpecs.op8_full_preconditions_and_symmetric_ungriefability' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultSpecs.handleDepositCollateral_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultSpecs.handleWithdrawCollateral_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultWithdrawFinal.handleWithdrawVault_flat_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownAndLiveness.op10_probeBankrupt_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownAndLiveness.op14_startWindDown_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownAndLiveness.op16_resolveMarket_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownAndLiveness.op17_claimResolved_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownMulti.probeBankrupt_sequence_marks_all_bankrupt_legs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownMulti.winddown_all_claimants_rounding_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownMulti.winddown_zero_oi_exit_all_claimants' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownTrace.op13_clearDeadLeg_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.insClose_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.protected_matured_receipt_ni' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.pvCancel_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.pvDeposit_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.pvWithdraw_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.insRequest_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.insCancel_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.insWithdraw_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.pvRequest_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAuditSpecs.handleRequestWithdrawVault_totalPendingShares' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAuditSpecs.handleCancelWithdrawVault_totalPendingShares' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCompanionFixes.percolatorVault_depositVault_rejects_truncated_minShares' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT=0

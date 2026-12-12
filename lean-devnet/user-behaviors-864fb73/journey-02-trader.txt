@@ -1,0 +1,24 @@
+15:59:19.352 OK   T2.1.open-portfolio [tom] create portfolio FVx8E94omxJToTuD1ruwS9pv25khPguF5ch8R1nW1MMa + InitPortfolio + DepositCollateral $150.000000 3b4UYZxRiyV72LstAKSAmDWfsSNp2qZYYXFVQsD5fFJX7BmWZjxmchjKWSCQAx95GSKc6E754BA6EiyfnqmvdDZn | dUSDC -150.000000 | inv ok
+15:59:20.679 OK   T2.2.short-BTC [tom] open SHORT BTC ~$600 notional vs AMM (NETTED fill) 4DAPx3L1yCmts5BqFm1SPoGate9XS4fUPxtescz8bMFxDW5od9f8WgbQkTeqSeRSrDda928oZiXTEvHm4VvBuvYf | dUSDC 0.000000 | inv ok
+15:59:22.014 OK   T2.3.add-short-BTC [tom] add SHORT BTC ~$300 UNfTR27LtVzyqdN9VWgsK6Vrsbvvg6yQCFbNMTpWtUSgxtiBffGHrZCnAH2rWycahUpm4i6qm4TWHzxGfxn5Wr6 | dUSDC 0.000000 | inv ok
+15:59:22.332 FAIL T2.4.reduce-odd [tom] reduce SHORT BTC by an odd size (1,234 units = ~$0.62, BUY, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:23.715 OK   T2.5.long-ETH-cross [tom] open LONG ETH ~$700 in the SAME portfolio (cross-margined two legs) 5N7d7xUX7vKKRSncUvotxrmLm8G7TghwuuU9iLBUjSMSw8dr9u4Lg5Gt4eXv6mnWxxgu2UZLEaPL94XhnRBUHiwT | dUSDC 0.000000 | inv ok
+15:59:25.018 REFUSED T2.6.withdraw-too-much [tom] WithdrawCollateral of ALL capital while the two legs are open (expect 108 (IM)) code=122 4RJQMRgHmGYKLPWvc4DwhZ6fR7TJPatXGXqBhhJ7pCcTdYMty99CgJAfckTvnmFJVSMQycrbgZEuwCz2AJ8GCpRo | dUSDC 0.000000 | inv ok
+15:59:31.687 FAIL T2.7.partial-withdraw [tom] WithdrawCollateral $5 with the two legs open (stays above IM) -> 122 stalePortfolioLeg | dUSDC 0.000000 | inv ok
+15:59:32.033 FAIL T2.8.reduce-ETH-third [tom] reduce LONG ETH by 1/3 + 7 units (odd size, SELL, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:32.876 REFUSED T2.9.close-overfill [tom] CLOSE fill of 2x the BTC leg's size (more than held) (expect capped to the held size or refused) code=130 3kL2vPhYHJDbgcnfGgYN5ZgcSDui45WJ7PutJjmQa8og5d694n8un5DxN2gwCjpyRqTt8WVHZ1LrYaUrTeuypTSa | dUSDC 0.000000 | inv ok
+15:59:33.189 FAIL T2.10.close.BTC.0 [tom] close SHORT BTC 5970 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:33.421 FAIL T2.10.close.ETH.0 [tom] close LONG ETH 99523 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:33.728 FAIL T2.10.close.BTC.1 [tom] close SHORT BTC 5970 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:34.011 FAIL T2.10.close.ETH.1 [tom] close LONG ETH 99523 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:34.344 FAIL T2.10.close.BTC.2 [tom] close SHORT BTC 5970 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:34.629 FAIL T2.10.close.ETH.2 [tom] close LONG ETH 99523 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:34.892 FAIL T2.10.close.BTC.3 [tom] close SHORT BTC 5970 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:35.179 FAIL T2.10.close.ETH.3 [tom] close LONG ETH 99523 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:35.409 FAIL T2.10.close.BTC.4 [tom] close SHORT BTC 5970 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:35.682 FAIL T2.10.close.ETH.4 [tom] close LONG ETH 99523 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:35.982 FAIL T2.10.close.BTC.5 [tom] close SHORT BTC 5970 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:36.237 FAIL T2.10.close.ETH.5 [tom] close LONG ETH 99523 units (reduce-only, mode CLOSE) -> 130 execPriceClamp | dUSDC 0.000000 | inv ok
+15:59:37.502 OK   T2.11.refresh [tom] RefreshLeg of every slot (realise the flat legs' PnL) 4RMqj2YGHqPrezhHzFbkMF3VR4P1KNEuaEFarfmjn8LT4MxHprP656s1tFvfp7ZjCUjgmMEPgpfWmsWTPdxzXCNP | dUSDC 0.000000 | inv ok
+15:59:44.318 FAIL T2.11.withdraw-all [tom] WithdrawCollateral of ALL capital $138.402396 -> 122 stalePortfolioLeg | dUSDC 0.000000 | inv ok
+15:59:44.598 FAIL T2.11.close-account [tom] CloseAccount (portfolio rent back to the owner) -> 119 nonzeroState | dUSDC 0.000000 | inv ok

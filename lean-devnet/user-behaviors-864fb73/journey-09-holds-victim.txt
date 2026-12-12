@@ -1,0 +1,25 @@
+16:11:02.129 OK   PI2.deposit [lena] INSURANCE BTC pool Deposit $50.000000 onto a fresh receipt (minShares set) 3yqbYCsxCzAKntSf8BoBvERL9S8rjeJAaSuMG8foNxp76mnGMNeCudnMqtvsDVZaGxUqCEQFRckCDhHFCUzTJDrS | dUSDC -50.000000 | inv ok
+16:11:03.420 REFUSED PI2.withdraw-unrequested [lena] Withdraw without a request (expect 511 withdrawNotRequested) code=511 3GFzNvWeVUscn4tZYZYCpEmRsYKHkLUybVjMyVKnV7tG4AQtYE1Wbt1WWy8BxktXpkDpeN3sqF7TDZH73LLpsjk9 | dUSDC 0.000000 | inv ok
+16:11:04.650 OK   PI2.request-half [lena] RequestWithdraw half (25000000) 2UW6WpPKKLkzFXTgUwqGEwR8YGiPD5deEVSxJwhWDGgCvQJExo6kcgFNRDspiwPP7hVga39qG8GnKhC3artm8yCo | dUSDC 0.000000 | inv ok
+16:11:06.362 OK   PI2.cancel [lena] CancelWithdraw 2kzh6exGmLBWXztTBUmQXSXvThLdhaCH1zJAHQu3W8PWXUwngkERpTwyry7JXSUUa3656yZznnBXfj9czVUiK4gC | dUSDC 0.000000 | inv ok
+16:11:07.651 LANDED  PI2.cancel-twice [lena] CancelWithdraw again (nothing queued) (expect 511) code=null bRJXSnZos6GGaRYr3JECurpsx7YGL7Hp8MCPs3Z2yA3zMxryCmsURVCKR2FReNtRELf3YhpTU4wGxcbLkMc6paw | dUSDC 0.000000 | inv ok
+16:11:08.938 OK   PI2.request-all [lena] RequestWithdraw ALL 50000000 2djLftU2eHvPLFp34r53KwcjAmRpCoks1iDJzsAcG9mHY8kVMPJWvPTkPHKtDfXYZzscGN6RWAqMnM7MEtw2Bhk3 | dUSDC 0.000000 | inv ok
+16:11:10.243 REFUSED PI2.withdraw-early [lena] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 tFJEVbri6vk2GDsjsAYptnrd1cKvidedQQZfCge6dWezePppJRSMPkU5CUaZjamFWMmWYwbG9wJ3C1wd139icT9 | dUSDC 0.000000 | inv ok
+16:11:13.099 OK   PB2.deposit [olga] BUFFER BTC pool Deposit $30.000000 onto a fresh receipt (minShares set) 2mEiTrEDitWQGxZJJzybjNXi3xJJSrLA1j4rpHyLMHbXLdXJXktesC4VHcxzjEvkQGtnqxe7wvkPaDJPs6VXNynG | dUSDC -30.000000 | inv ok
+16:11:14.337 REFUSED PB2.withdraw-unrequested [olga] Withdraw without a request (expect 511 withdrawNotRequested) code=511 2RSkDT8Azr9tvmFDxH8m13HzFYt26gpan5aPnFmJyw7UopZyJZ4nEdPKNrUDpgtdeUFR81FcHyfJtPmc56nxqm7t | dUSDC 0.000000 | inv ok
+16:11:15.614 OK   PB2.request-half [olga] RequestWithdraw half (15000000) aG48SFYABC8hTbTBGEb6XXy8uZzM65SXFntFDWMfY5QQBquXe1X3KCyKPe3EXFPHZ8Esh9DQhFMU4fy92vYAzwP | dUSDC 0.000000 | inv ok
+16:11:16.843 OK   PB2.cancel [olga] CancelWithdraw 59kahZPd71iaaBtrhgY8gMLfhtR9ba9tzRJF5ScBPSHfbayN1N4Vb1uJ51i2u4a5xvwbUivFYYNDn53j4hLKu9ZF | dUSDC 0.000000 | inv ok
+16:11:18.082 LANDED  PB2.cancel-twice [olga] CancelWithdraw again (nothing queued) (expect 511) code=null 4eYKM4WX2kz4EHqeofbDhpbRgoTS9cyubTLs9KmMGV4qr2Ash3ivsd8HQnT16NkarJCAmce4y3Gx4v78jJ3sZEjF | dUSDC 0.000000 | inv ok
+16:11:19.336 OK   PB2.request-all [olga] RequestWithdraw ALL 30000000 fYhxs7LfPR1P2tPrqWB9cmLEGgRsMCmi7fzV19DofgeUURUoBw1isETWKXsUE8ab4ueyF7FGtKKjSojeJAQiA7h | dUSDC 0.000000 | inv ok
+16:11:20.573 REFUSED PB2.withdraw-early [olga] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 4TW4gfSXMcdtznEdqXgC5GCCb6e3dCYjiiXpe7Y3nXw8bcjw3vcs9HN9Jx3cSBY6ff9mwp2gucZsqt1HNY6gaFvL | dUSDC 0.000000 | inv ok
+16:11:27.602 OK   LH.deposit [lena] DepositVault $100 (held into the stress phases) 4oi5HJnL9LfgvaWZhhpadPVXcnThVDcS6MfnjK3MMfXYYfadVWGYmdPWefVHEskZCyUWW7b2TSBfrnyeaUR3KFpv | dUSDC -100.000000 | inv ok
+16:11:32.372 OK   LH.request [lena] RequestWithdrawVault all 99744891 3ggBek1bovxJJTzHTsw6ARW78F15SLGhHrwHBBMYYXkXEKV1zd32gTFRKhjU2KTn8WMQhyLEzZHJXAP1tdu9bU2w | dUSDC 0.000000 | inv ok
+16:11:35.044 OK   V1.open-portfolio [vic] create portfolio EYi93AxR1WNEw63AhDTyxfp1qCtDcBnqdpnCdqNw4cZy + InitPortfolio + DepositCollateral $40.000000 3ukdwbzd1HxHd5MKNWpDv6CHwAQSKXEP3RfjVNHWCKeyV4BHfFzjMCE21JfmEhPzHENTprkwrGwYmqPaTNDBQgxS | dUSDC -40.000000 | inv ok
+16:11:37.633 OK   V2.short-BTC.0 [vic] SHORT BTC fill 0 toward 7200 units ($360.000000); held 0 4A2BNnbKWsqy65khmY2BieCCzmpfxQ5j77XAzQ414apsDd3b3vXaXFA8Sh9gin3UzTvgojM3CMo7vXXCvg4J6Fzu | dUSDC 0.000000 | inv ok
+16:11:38.977 OK   V2.short-BTC.1 [vic] SHORT BTC fill 1 toward 7200 units ($360.000000); held 2985 2oeSA6C2QvWAgTJd5VRLx9NJWh9aQqW2R16Dmtxi3jh8xpz8bcNG8ncoHsPyXk4vF1MK4WeZ1ycEpcUtXM7WgncS | dUSDC 0.000000 | inv ok
+16:11:40.331 OK   V2.short-BTC.2 [vic] SHORT BTC fill 2 toward 7200 units ($360.000000); held 5970 4EcgJgtHcdNKM3Qgccf4aErNbDdjU1MFje4SqCReXWMLWxBs3hvXgZC7Gd8Krcq7mU3dLJ7pKVPUTAMdUuoYb36e | dUSDC 0.000000 | inv ok
+16:11:41.616 OK   V3.long-ETH.0 [vic] LONG ETH fill 0 toward 240000 units ($360.000000); held 0 3JECLTd8sX6RZCdn2SFxmBttG5WPsQzNjSYeu575Y67h6egbfULjqbRpwK5k19bKh6yNyK2aRBrMwqJ9Pd6dhFij | dUSDC 0.000000 | inv ok
+16:11:42.913 OK   V3.long-ETH.1 [vic] LONG ETH fill 1 toward 240000 units ($360.000000); held 99523 5SErQweChTJH1vDVAUY6VzcMRUoGhMCJ6Uh14KFFKpi7rar3QPdnB2MsKVnQgpsP9DgwDKH8S5LNgi7Nd2WKwMnF | dUSDC 0.000000 | inv ok
+16:11:44.230 OK   V3.long-ETH.2 [vic] LONG ETH fill 2 toward 240000 units ($360.000000); held 199046 kxb2FpjSsYutuSkdsMxCXCSwjSi5Lxci7yJS6Jsb1yuD6fW32wDXrFswiFVJDvkWMicGpELebbs9xPiLXhriDuK | dUSDC 0.000000 | inv ok
+16:11:45.390 reward ETH: rewardAccrued 0.511718 rollover 0.000000 minBatch 1.000000 status 0 activeEpoch none
+16:11:45.770 FAIL R0-ETH.start-epoch [ben] StartEpoch ETH (fresh 112 B EpochState; pot = rollover 0.000000 + accrued 0.511718; market status 0) -> 408 reward.belowMinBatch | dUSDC 0.000000 | inv ok

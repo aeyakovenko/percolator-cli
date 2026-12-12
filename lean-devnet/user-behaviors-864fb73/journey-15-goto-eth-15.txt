@@ -1,0 +1,2 @@
+16:23:30.049 GOTO BTC +12.00% / ETH -15.00% (ETH -15%) from BTC +12.00% / ETH +0.00% @slot 532321676
+16:29:23.725 GOTO done: BTC +12.00% ($56000.000000) / ETH -15.00% ($1275.000000) @slot 532323153 after 354 s | conservation OK

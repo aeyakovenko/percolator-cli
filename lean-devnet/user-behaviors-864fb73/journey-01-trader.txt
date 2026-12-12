@@ -1,0 +1,10 @@
+15:58:26.219 OK   T1.open-portfolio [tom] create portfolio 3aDeznkrXyuHAf8wVY4jWhpCk4gJsuJfWHsahR4RZYMd + InitPortfolio + DepositCollateral $150.000000 4fTGyvh9R3WiTuXMMZYi5YNLv4qXWHnd1sAp51UCRDjKSYz61a35hN1J4EjKpR2P32DrUa44kznocuQ3GaDv1iWW | dUSDC -150.000000 | inv ok
+15:58:26.589 FAIL T2.long-BTC [tom] open LONG BTC ~$600 notional vs AMM (NETTED fill) -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+15:58:26.895 FAIL T3.add-long-BTC [tom] add LONG BTC ~$300 -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+15:58:27.207 FAIL T4.reduce-odd [tom] reduce LONG BTC by an odd size (12,345 units, CLOSE) -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+15:58:27.553 FAIL T5.short-ETH-cross [tom] open SHORT ETH ~$700 in the SAME portfolio (cross-margined two legs) -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+15:58:28.811 LANDED  T6.withdraw-too-much [tom] WithdrawCollateral of ALL capital while the two legs are open (expect IM refusal) code=null 5BmjegyszNrx73ry6w8X8SpRj1jGVbwsDFqaDhxRWrErgJRepwujMFEnpe7JPx8gPzUFymULga2EJxQxJQi2rhg1 | dUSDC 150.000000 | inv ok
+15:58:29.061 FAIL T7.partial-withdraw [tom] WithdrawCollateral $5 with the legs open (within IM) -> 108 insufficientFunds | dUSDC 0.000000 | inv ok
+15:58:29.231 FAIL T8.flip-ETH-partial [tom] reduce SHORT ETH by 1/3 at an odd size (BUY, CLOSE) -> Cannot read properties of undefined (reading 'rawBasis') | dUSDC 0.000000 | inv ok
+15:58:29.689 FAIL T10.withdraw-all [tom] WithdrawCollateral of ALL capital $0.000000 -> 103 invalidParams | dUSDC 0.000000 | inv ok
+15:58:30.938 OK   T10.close-account [tom] CloseAccount (portfolio rent back to the owner) 5Sm1CRqMKRuEfrcDE5M24VqqRLT1UibzvPGsVTz41SBGaDUygRdYFPFtGDw9WwaibfRWCZs3SN71aNu9CLrwEaqw | dUSDC 0.000000 | inv ok

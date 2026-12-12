@@ -6,7 +6,7 @@ import {
   MAGIC, DexOff, MktOff, PflOff, LegOff, AdapterOff, FeedOff,
   DEX_SIZE, MARKET_SIZE, PORTFOLIO_SIZE, ADAPTER_CFG_SIZE,
   FEED_SIZE, MAX_LEGS, SIDE, STATUS, ADL_ONE,
-  RewOff, EpochOff, BidOff, REWARD_CFG_SIZE, EPOCH_SIZE, BIDDER_SIZE,
+  RewOff, EpochOff, BidOff, REWARD_CFG_SIZE, EPOCH_SIZE, EPOCH_SIZE_V2, BIDDER_SIZE,
   MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID,
   ORACLE_AMM_CTX_SIZE, AmmOff, AmmSlotOff, VOL_SUB_SCALE, PythOff, ChainlinkOff, FEED_TYPE, MAX_PRICE,
 } from "./constants.js";
@@ -34,7 +34,7 @@ export function accountKind(b: Buffer): "dex" | "market" | "portfolio" | "oracle
     case MAGIC.PORTFOLIO: return b.length === PORTFOLIO_SIZE ? "portfolio" : null;
     case MAGIC.MRET: return b.length === ORACLE_AMM_CTX_SIZE ? "oracleAmmCtx" : null;
     case MAGIC_REWARD: return b.length === REWARD_CFG_SIZE ? "rewardCfg" : null;
-    case MAGIC_EPOCH: return b.length === EPOCH_SIZE ? "epochState" : null;
+    case MAGIC_EPOCH: return b.length === EPOCH_SIZE || b.length === EPOCH_SIZE_V2 ? "epochState" : null;
     case MAGIC_BID: return b.length === BIDDER_SIZE ? "bidReceipt" : null;
     case MAGIC.ADAPTER: return b.length === ADAPTER_CFG_SIZE ? "adapterCfg" : null;
     case MAGIC.FEED: return b.length === FEED_SIZE ? "feed" : null;
@@ -349,14 +349,16 @@ export interface EpochState {
   /** B_e: total target bid so far. */ totalBids: bigint;
   /** floor(Q_e * B_e / (B_e + B_virt)), fixed at settle. */ quotePaid: bigint;
   startSlot: bigint; endSlot: bigint; claimedQuote: bigint;
+  /** 112 B epochs (b8886ec+): sum of the closed receipts' bids; null on a 104 B epoch */ claimedBids: bigint | null;
 }
 export function parseEpochState(b: Buffer): EpochState {
-  expect(b, MAGIC_EPOCH, EPOCH_SIZE, "EpochState");
+  expect(b, MAGIC_EPOCH, b.length === EPOCH_SIZE_V2 ? EPOCH_SIZE_V2 : EPOCH_SIZE, "EpochState");
   const O = EpochOff;
   return {
     settled: u8(b, O.settled) !== 0, cfg: pk(b, O.cfg), epochId: u64(b, O.epochId), quotePot: u64(b, O.quotePot),
     virtBids: u64(b, O.virtBids), totalBids: u64(b, O.totalBids), quotePaid: u64(b, O.quotePaid),
     startSlot: u64(b, O.startSlot), endSlot: u64(b, O.endSlot), claimedQuote: u64(b, O.claimedQuote),
+    claimedBids: b.length === EPOCH_SIZE_V2 ? u64(b, O.claimedBids) : null,
   };
 }
 

@@ -194,8 +194,14 @@ interface PvMoveArgs { vault: PublicKey; receipt: PublicKey; owner: PublicKey; v
  *  signs) or a receipt this owner already holds in this vault (its lockup restarts; a queued request stays). */
 /** INCENTIVES: a deposit onto an EXISTING receipt resets its startSlot — with a distributor configured use the
  *  ...WithSubmit wrapper of incentives-module.ts, which submits the receipt for the current epoch first. */
-export function pvDeposit(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveArgs & { sourceToken: PublicKey; amount: bigint; receiptSigner?: boolean; minSharesOut?: bigint }) {
+/** `spotAlign` (percolator-lean 9b5196f+, #95-C; NOT for the f55ecf6 vault, which would read the extra accounts as
+ *  markets): a deposit into a vault with open inventory (portfolio totalIm > 0) must ALSO pass the vault portfolio's
+ *  bound OracleAmm ctx and, per trailing market in the same order, the ctx-pinned live feed — n = 11 + 2k — and each
+ *  market's mark must EQUAL that feed's price exactly (cranked in this slot; 106 oracleStale / spotDiverged otherwise). */
+export function pvDeposit(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveArgs & { sourceToken: PublicKey; amount: bigint; receiptSigner?: boolean; minSharesOut?: bigint; spotAlign?: { ammCtx: PublicKey; feeds: PublicKey[] } }) {
   const fn = "pvDeposit", amount = u64Arg(fn, "amount", a.amount);
+  if (a.spotAlign && a.spotAlign.feeds.length !== (a.openLegMarkets ?? []).length) throw new RangeError(`${fn}: spotAlign needs one feed per open-leg market (${a.spotAlign.feeds.length} feeds, ${(a.openLegMarkets ?? []).length} markets)`);
+  if (a.spotAlign && (a.openLegMarkets ?? []).length === 0) throw new RangeError(`${fn}: spotAlign without open-leg markets (a flat vault takes no ctx / feeds)`);
   if (amount === 0n) throw new RangeError(`${fn}: amount must be > 0`);
   classicToken(fn, v);
   distinct(fn, [["vault", a.vault], ["receipt", a.receipt], ["depositor", a.owner], ["sourceToken", a.sourceToken], ["dex", v.dex], ["vaultPortfolio", a.vaultPortfolio],
@@ -204,7 +210,7 @@ export function pvDeposit(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveAr
   d.writeUInt8(PV_IX.DepositVault, 0); d.writeBigUInt64LE(amount, 1); d.writeBigUInt64LE(u64Arg(fn, "minSharesOut", a.minSharesOut ?? 0n), 9);
   return new TransactionInstruction({ programId: vaultProgram, data: d,
     keys: [w(a.vault), w(a.receipt, a.receiptSigner === true), r(a.owner, true), w(a.sourceToken), w(v.dex), w(a.vaultPortfolio), r(v.mint), w(v.vault), r(tok(v)), r(a.percolatorProgram),
-      ...trail(fn, a.openLegMarkets, PV_MAX_MARKETS)] });
+      ...trail(fn, a.openLegMarkets, PV_MAX_MARKETS), ...(a.spotAlign ? [r(a.spotAlign.ammCtx), ...a.spotAlign.feeds.map((k) => r(k))] : [])] });
 }
 /** op 3 WithdrawVault: burn `burnShares` of the owner's receipt for floor(burn * (capital + totalLockedMm) / totalShares),
  *  capped by the queued request when the vault has a withdraw delay (pvQueuedPayout; pvWithdrawProblem for the gates).

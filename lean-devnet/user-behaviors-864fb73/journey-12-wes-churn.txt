@@ -1,0 +1,21 @@
+16:21:34.389 OK   W2b.long-BTC.0 [wes] LONG BTC fill 0 toward 5357 units ($300.000000); held 0 5rsP3a7hRwxZTQx5HPwwDsEg2fHEzeG8E2itMZ572jYc351WLQWgDyVomoE7bLTaNjR3WQPVLhoqnp4rnw36GsYD | dUSDC 0.000000 | inv ok
+16:21:34.727 FAIL W2b.long-BTC.1 [wes] LONG BTC fill 1 toward 5357 units ($300.000000); held 4806 -> 603 oracleAmm.utilCapExceeded | dUSDC 0.000000 | inv ok
+16:21:37.358 OK   C1.open [ben] create portfolio 9tXq5saqDG18hjrv7aX6GgL17iPbB69sd7Ds3YiTXN3V + InitPortfolio + DepositCollateral $80.000000 L9tBfuEzUAsYzmcEwRFqsKwSFmpkxLTpv42um9UyBQj63oGGzCQvXSuUkd2ggUDdKRWQa4hmh3UhjvEWjCuLuxp | dUSDC -80.000000 | inv ok
+16:21:38.657 OK   C1.long-ETH.0 [ben] LONG ETH fill 0 toward 600000 units ($900.000000); held 0 5zFaQjtvh7ixZZkxnH1N8TRAUJSjtQpNYMqoFJL9guNx7Nt92tBak8rYoaPSxqgXMw1XrSgx2Re7uZDAmH8WVC9R | dUSDC 0.000000 | inv ok
+16:21:39.966 OK   C1.long-ETH.1 [ben] LONG ETH fill 1 toward 600000 units ($900.000000); held 99523 46NCMZDVjDeADRj7qkty3bd32kZvkzXSkmdCWxTQvSQ4rrXDaHxmEyYkWqb3oxpmNbWX5RsBPrG6LMEmzneRjLwv | dUSDC 0.000000 | inv ok
+16:21:41.339 OK   C1.long-ETH.2 [ben] LONG ETH fill 2 toward 600000 units ($900.000000); held 199046 5zPeS1TymBJoroDZbaz1LH7KgR4Z474wzgBDaGATVEehMsoN91YDiRwnpvY9rJNPARmoaaXf4yiXK2g6E57RfHAB | dUSDC 0.000000 | inv ok
+16:21:42.730 OK   C1.long-ETH.3 [ben] LONG ETH fill 3 toward 600000 units ($900.000000); held 298569 4Hpf6N58F914T3FDzvUCKtnwc7fB2r2TQKhdFPj4GzCYhsBTBE4UznDBiyovP3n1rqacpmrB7NFAkK58Jw418pVb | dUSDC 0.000000 | inv ok
+16:21:44.062 OK   C1.long-ETH.4 [ben] LONG ETH fill 4 toward 600000 units ($900.000000); held 380000 3wzWCJPHa6qYSyfLr6wcRTLiNofRFcN2fEZaqjd1kVmxZWmJP3de4v32M4CnJrnzCtnEw1tQ3RQTjVUrTZk5djiV | dUSDC 0.000000 | inv ok
+16:21:45.396 OK   C1.long-ETH.5 [ben] LONG ETH fill 5 toward 600000 units ($900.000000); held 479523 5MBSgWWmPyhyFxXUhQanQWjG4Hsfv2WCGcF2CMf7cYHVgHaDqjYiPHpMizV9oF4EtiwCcS5jefA95VhE2kL2LvG3 | dUSDC 0.000000 | inv ok
+16:21:46.699 OK   C1.long-ETH.6 [ben] LONG ETH fill 6 toward 600000 units ($900.000000); held 579046 4L2vxxrAXBFYq91qwCg7THWee88NwcEojBqTeWwpS6yFJXvMQJ1GVqwhUzGVGrrrQScqxQhhUvuo9ryBwa8zRvWC | dUSDC 0.000000 | inv ok
+16:21:48.042 OK   C1.close.close.ETH.0 [ben] close LONG ETH 600000 units (NETTED fill of exactly the held size) 4ma3xoi8F22DFS7AJjiJ1QQPPH6xGgwHUfcH63Mk7i2z1CD7nGcjvshadKc3GiEBJZPvuKEDGK9RjmLKUuZP8UQ7 | dUSDC 0.000000 | inv ok
+16:21:49.406 OK   C1.close.close.ETH.1 [ben] close LONG ETH 500477 units (NETTED fill of exactly the held size) 5Hwbc3EjRzAtRdfBFtxH9XnhCjQ8EaYdLHKHhhhQmciyen7K5oZrFfDRA2Ta9XnSRYXUdhMkQNEFRM4WzpVLkGw6 | dUSDC 0.000000 | inv ok
+16:21:52.906 OK   C1.close.close.ETH.2 [ben] close LONG ETH 400954 units (NETTED fill of exactly the held size) 3fVRAMBNDbTmnQ1AMR8rcz8FLTnUzVAUG3vWiPNY6kkLf6B7kttJi4barcLGUAbKQkJFniqfdEi8z8EdR3c2n5Xm | dUSDC 0.000000 | inv ok
+16:21:54.260 OK   C1.close.close.ETH.3 [ben] close LONG ETH 380000 units (NETTED fill of exactly the held size) 65FxJjT3JRRMkMVhTf1ftPf7Z5Jgd7HZoexgQqNV9ioHBSwnjvmt4pRLUdxw4X473AQvXBRsnqiRQ6f9YRMfjTLf | dUSDC 0.000000 | inv ok
+16:21:55.604 OK   C1.close.close.ETH.4 [ben] close LONG ETH 280477 units (NETTED fill of exactly the held size) 2srtfwv6TnxTeiqkeEfx2WrBLEvPuMKMHPEMxc5egcnHGN7UpAdhy5SxuS4d2mbgTRNtEGJubB8xkYYhRQrz92Wd | dUSDC 0.000000 | inv ok
+16:21:56.966 OK   C1.close.close.ETH.5 [ben] close LONG ETH 180954 units (NETTED fill of exactly the held size) 5BmyxkhxbBSwN6GKMjg1RMr6PXQ4LmMPabmgf578UzuCUDZSJW3jTspGc2C6smQskAMC9GY9vwfqwLrw5Aru9uV2 | dUSDC 0.000000 | inv ok
+16:21:58.285 OK   C1.exit.refresh [ben] RefreshLeg of every slot (realise the flat legs' PnL) 4jZqLcqHo8qoR4cVPGhEK59ZipK3jUAZN5muLTNz4rYQtgw8JHXTqgRuKX83EG9SFn1kNAfkSvF4NGid9QfVCrhc | dUSDC 0.000000 | inv ok
+16:21:58.558 FAIL C1.exit.withdraw-all [ben] WithdrawCollateral of ALL capital $75.385161 -> 107 insufficientMargin | dUSDC 0.000000 | inv ok
+16:21:58.831 FAIL C1.exit.close-account [ben] CloseAccount (portfolio rent back to the owner) -> 119 nonzeroState | dUSDC 0.000000 | inv ok
+16:21:59.956 BTC {"mark":"56000000000","status":0,"insurance":"222800687","insFronted":"0","buffer":"14860278","oiL":"18321","oiS":"18321","rewardAccrued":"777192"}
+16:22:00.001 ETH {"mark":"1500000000","status":0,"insurance":"200000000","insFronted":"0","buffer":"20000000","oiL":"633333","oiS":"633333","rewardAccrued":"995294"}

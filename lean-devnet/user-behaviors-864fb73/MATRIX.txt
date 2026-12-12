@@ -1,0 +1,637 @@
+NORMAL USER BEHAVIORS ON DEVNET vs THE LEAN PROOFS -- percolator-lean 864fb73 (upstream HEAD, 2026-12-12)
+=====================================================================================================================
+Question (owner): "try normal user behaviors on devnet and ask yourself: are these provably safe / reversible as far as
+pure protocol code goes? excluding our known accepted exceptions."
+
+For each behavior there are two questions:
+  (1) SAFE: can the behavior lose money for the user or anyone else beyond the stated rules?
+  (2) EXITABLE / REVERSIBLE: can the user always get back out afterwards and withdraw what they are entitled to?
+Each answer cites the kernel-checked theorems that decide it, or says PARTIAL / NOT PROVEN and why.
+
+Accepted exceptions, not counted:
+  - counterparty existence, LVR / adverse selection, oracle behavior within limits, keeper / liquidator liveness;
+  - compiler correctness (lean-svm), the Solana runtime, the USDC freeze authority;
+  - instant or zero-delay queued exits, a queued receipt earning 0, permissionless rent closes;
+  - exit cap = min(valueAtRequest, live); dust of at most 1 atom; incentives / governance (devnet only).
+  - Anything a reasonable client avoids without a protocol change is marked UX-avoidable, with the helper that
+    avoids it, and is not counted as a gap.
+
+Files (all under lean-devnet/user-behaviors-864fb73/)
+  MATRIX.txt               this file
+  ROWS.txt                 every on-chain step, one row each: id, user, result/code, USDC delta, the invariant check
+                           after the step, and the tx signature (generated: python3 -I rows-table.py journey/rows.jsonl)
+  journey/rows.jsonl       the raw rows: balances before/after (SOL + USDC), receipt / portfolio / market snapshots,
+                           the invariant line, the predicted payout where there is one
+  journey-*.txt            console logs of each phase, in order
+  01-deploy*.txt, bed/     the bed: deploy log (the first run stopped at an RPC error after the program deploys; the
+                           second resumed it), manifest, price-driver log, production-liquidator log
+  pins-864fb73.json        sha256 + length of the six ELFs deployed
+  build.sh                 the 864fb73 build script (fresh GitHub clone, lean-svm b8f100f); its elf.log / proofs.log
+                           stay in /home/ubuntu/build-tree/864fb73 (*.log is git-ignored)
+  proof-map.txt            per-behavior theorem map, with every cited statement read at HEAD (file:line)
+  ProofMapAxioms.lean / -output.txt, genax.py     #print axioms for the 138 theorems cited
+  ledger.py, rows-table.py   per-user USDC ledger / ROWS.txt generators
+Scripts (this branch): scripts/_ub.sh (wrapper), scripts/_ub-deploy.ts (deploy fixture), scripts/_ub-devnet.ts (the
+journey), scripts/_ub-txlogs.ts. Client: 112 B reward epochs parse next to 104 B ones (constants / parsers / discover);
+pvDeposit takes the #95-C `spotAlign` accounts (ctx + live feeds). The frozen-mainnet pins in abi.ts are unchanged.
+Tests: tests/lean/head-864fb73.test.ts. `npm run test:unit` and all three typechecks pass.
+
+=====================================================================================================================
+0. BUILD, BED, METHOD
+=====================================================================================================================
+Build: /home/ubuntu/build-tree/864fb73 (ELF-only pass + full proof pass, no source edits)
+  - Fresh GitHub clone at 864fb73 ("sources == fresh-clone"); lean-svm b8f100f; lean4 v4.36.0.
+  - 24/24 CERTIFIED lines: lower + opt + refinement for each of the 8 ELFs.
+  - The six ELFs deployed:
+      percolator          ac38ff65…  108,872 B
+      oracle_adapter      842cdd3f…   25,152 B
+      oracle_amm_matcher  f162fcf6…   35,472 B
+      reward_module       99d2362f…   36,392 B
+      insurance_module    cf63f0b2…   27,248 B
+      percolator_vault    eaf577fc…   61,888 B
+    percolator, oracle_adapter and oracle_amm_matcher are byte-identical to the 4750c04 HEAD build. So the lean-svm
+    bump 413d10e -> b8f100f did not change them.
+  - Proofs: `lake build Percolator <all Verify modules>` -> "Build completed successfully (505 jobs)", PROOF-EXIT=0.
+  - #print axioms on all 138 theorems cited here and in proof-map.txt: every one depends on a subset of
+    {propext, Classical.choice, Quot.sound}. No errors.
+
+Bed (fresh devnet program ids, none of them in cleanup-2026-12-12/inventory.txt). Round-11 shaped:
+  - 2 markets (BTC id 1, ETH id 2), IM / MM 500 / 250 bps, liqFee 50, trade fee 2 bps (100% to the reward pot);
+  - maxMove 5 bps, maxStaleness 9,000 slots, maxFrontBps 5000, funding on;
+  - insuranceAuth and bufferAuth are InsuranceModule pool PDAs (kind 0 / kind 1), cooldown 0, withdraw delay 300;
+  - PercolatorVault-owned OracleAmm LP: lockup 150, withdraw delay 300, AMM exit cooldown 300;
+  - reward module: wSOL target, burnMode 1, 32-slot epochs, minBatch $1;
+  - the deployer's max-risk cross prize (long BTC + short ETH at 18.99x) against the vault's AMM;
+  - the production liquidator (scripts/lean-r5-liquidator-start.sh via lean-r9-devnet.sh).
+  The deployer's own positions (cross prize, $200 insurance + $20 buffer per market, vault LP $1,100) are the bed,
+  not users.
+  ids:
+    percolator          Gzrij5p1jHTFkeDnmkNa3sZiDDpQymqGBw4kXaLNeLFu
+    oracle_adapter      AhnVyKhdhf48nPTyZz8pwJMDvVAq8QuDo6jYcJ8U4wHR
+    reward_module       BaY8gcLBxQ3gdiSSqFvLiZNq3eGirp11HZvfKucLXm2N
+    insurance_module    G3ubrgGxpdDjFDKcwYopv9y55ScCrnyUBpNP4fZXprYb
+    oracle_amm_matcher  KdveYkSSonz6V8zzNqLrNUvZiUXDBP3SkA27FNVHnXt
+    percolator_vault    39NkNKkSBCByCtiNTQ9Q1Nd9cp39o1YNnMk2MwoNFqxG
+    DEX                 43wUPwpuYidGegZCa6ESYPXhHapXji2Q1LPvNPPpakhX
+    BTC market          548hu2iuUjx2TBr14urNpZw459wPE2jM6sKoDMaydcDD
+    ETH market          GR8MbbQBM1B3cUyKzTxHhrt6msj13imRDBP27Ta4csQD
+    vault               43boBYQ2Q6hKue1QENrYkr1SiQiQh8CWYHtbvjKZ79jy  (LP portfolio H5etxKeF…, ctx x3NuucaE…)
+    test USDC           FQjgkRCHLQ6zDi2HcQPwawhktn4Cic5jeAMyrPBX7Ehn
+  The ONE substitution: prices come from mock_pyth accounts (DfXeMgWF…, the scripts/_r9-liq9-mock.ts fixture).
+    - They use the exact PriceUpdateV2 layout and are read by the production oracle adapter, which applies the core's
+      maxMove clamp, and by the vault-owned OracleAmm.
+    - The price driver (scripts/_r9-liq9-drive.ts) stands in for the Pyth keepers.
+    - Real Pyth cannot be driven, and liquidation, the bankrupt leg, the bad-debt charge and the stale wind-down all
+      need price control.
+  The Pyth quote keepers are held back by their pause file. The liquidator was deliberately STOPPED twice, which
+  keeper liveness (an accepted exception) allows:
+    - around the BTC +12% move, so the victim goes bankrupt before anybody liquidates it (rows LIQ.0 / LIQ.2);
+    - for the outage, so a bankrupt leg is still open at the wind-down (WD.0 .. WD.3).
+
+Users: six fresh wallets. Each signs and pays for its own transactions.
+  tom   9yLJYnxR…  trader
+  olga  DtuDhTs5…  OUTSIDER: SOL from the devnet faucet (4PC5d8gE…), never from the deployer
+  vic   2VWAnDep…  gets liquidated
+  lena  9dZgL4v8…  vault + insurance + buffer LP
+  ben   9ciPjbdX…  reward bidder; trades fees into the pot
+  wes   8EuaMSbt…  cross portfolio caught bankrupt by the outage
+  Unavoidable deployer touches: the test-USDC mint (2,000 USDC minted to each user) and the users' USDC ATAs, which
+  the deployer created; olga's ATA too, so its rent was paid by the deployer. The five inside users got 1 SOL each
+  from the deployer.
+
+Method
+  - Every step is built with the client builders (src/lean) and signed by the user.
+  - A step the user expects to land is sent normally. When it is refused, the preflight code is recorded as FAIL;
+    those rows have no transaction signature.
+  - A misuse attempt is SENT WITHOUT PREFLIGHT, and its on-chain result (code + signature) is recorded as
+    REFUSED / LANDED.
+  - After EVERY step, one getMultipleAccounts (ONE slot) checks:
+      (i)   V == SPL vault == C + I + R + F + B, Σ portfolio (capital + lockedMm) == C, and per-market sums
+            (checkDexInvariants over every portfolio and market);
+      (ii)  for each insurance / buffer pool: totalShares == Σ live receipts + 1,000 dead shares, and pending <= shares
+            on every receipt;
+      (iii) vault totalShares == Σ receipts + 1,000 dead shares, and totalPendingShares == Σ queued shares;
+      (iv)  for each reward cfg: quoteVault SPL == activeQuote + rolloverQuote + pendingClaims.
+    RESULT: every row passed every check (see the ROWS.txt header). No conservation deviation was ever seen. The
+    price driver checks (i) on its own every iteration as well (bed/driver-log.txt).
+  - A payout that has a formula is predicted from on-chain state before the withdraw, and the row records predicted
+    vs paid.
+
+Legend for the proof columns
+  PROVEN    kernel-checked theorem about the compiled Lean handler, or Core.dispatch over Agave input ([C]); its
+            hypotheses hold in the devnet state.
+  PARTIAL   the compiled safety guards are proven, but the economics or composition are only in the pure model ([P]),
+            or the existence form assumes a CPI contract or progress hypothesis ([CPI-H] / [PROG-H]), or some
+            hypothesis fails on this bed.
+  NOT       no theorem of the needed form.
+  Every "PROVEN" is about the Lean source under lean-svm's model, not about the .so bytes. That composition is
+  #105 and is not repeated per row.
+  Theorem names below drop the prefix "Percolator.Verify." File:line is in proof-map.txt.
+  {n} = signature and docstring read, body not read in full.
+
+=====================================================================================================================
+1. THE MATRIX
+=====================================================================================================================
+Columns: behavior (user, rows) | on-chain result | SAFE | EXITABLE / REVERSIBLE | notes
+
+---------------------------------------------------------------------------------------------------------------------
+B1  Trader: open a portfolio, deposit, withdraw when flat, close the account for rent
+    tom T2.1 / T2.11; olga O1 / O4; tom M1 / M14; ben C1, RO2 / RO6; vic V1 / V6
+---------------------------------------------------------------------------------------------------------------------
+  On chain: every portfolio was created, funded, emptied to the atom of its capital, and closed with its rent
+    returned, including the outsider's (olga: O1 4CSU2N7V…, O4 withdraw-all 45ENk281…, close pdwdCy5u…).
+  SAFE: PROVEN [C]
+    - TypedVaultSpecs.handleDepositCollateral_complete: exact credit, legs unchanged.
+    - TypedVaultSpecs.handleWithdrawCollateral_spec: owner signs, amount <= capital, IM gate, exact debits.
+    - TypedSimpleSpecs.handleCloseAccount_spec: authority signs, rent to dest.
+    - Trace level: TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv (Σ(capital + lockedMm) = C and the
+      bucket sums are preserved by all 21 ops from any full-inv state); TypedComposition.programAgaveTrace_vault_
+      never_insolvent; no_unauthorized_outflow.
+  EXITABLE:
+    - Withdraw when flat: PROVEN [C][E] by TypedCoreOwnerScopedNi.core_unconditional_flat_withdraw_with_owner_
+      other_txs. Its hypotheses hold: VaultScopedTrace, Inv at c0, FlatNonDelegatedPortfolioAt (legs flat,
+      IM = lockedMm = 0, matcherCtx = 0), and the endpoint sums, which programAgaveTrace_preserves_fullInv
+      discharges. Fresh InitDex on devnet, so the genesis forms apply too.
+    - CloseAccount (rent): NOT PROVEN. There is no existence theorem for op 19, and handleCloseAccount_spec does
+      not export the zero-capital guard (new gap N6).
+  Notes:
+    - M10: CloseAccount with capital is refused 119.
+    - M11: withdraw capital + 1 is refused 108.
+    - M2: another wallet signing as owner is refused 111.
+
+---------------------------------------------------------------------------------------------------------------------
+B2  Trader: open long / short / cross two-leg against the AMM; add; reduce at odd sizes; close to flat
+    tom T2.2 .. T2.10; olga O2 / O3n; ben C1; tom RO1; ben RO3 / RO7
+---------------------------------------------------------------------------------------------------------------------
+  On chain:
+    - Landed: short BTC, add, odd reduce 1,234 units, long ETH in the same portfolio (cross), reduce ETH by
+      1/3 + 7, a $5 withdraw with both legs open (T2.7), close both legs to flat, withdraw all.
+    - The first reduce-only mode-1 close landed with the held-side flag (RO1, half of tom's long BTC against the
+      LP's short).
+    - Refusals (no funds moved):
+        602 invCapExceeded   run "T": every fill that would grow the AMM's inventory past maxInvQty. The deploy
+                             sizes maxInv to the max-risk cross prize, so only ~$95 of headroom is left.
+        607 / 603            caps.
+        130                  mode 1 (CLOSE) with takerIsLong = the trade direction instead of the HELD side: the
+                             trader's own limit refused it.
+        121                  mode-1 CLOSE while the LP is NOT also reducing (bilateral close).
+        600                  NETTED inventory-reducing fill while that market's ADL is active (the matcher allows only
+                             mode 1 then).
+        103                  a mode-1 CLOSE above the leg's close cap, e.g. RO4 2x the held size, RO5b 1,000 units
+                             where the ADL'd cap is 999.
+    - Costs, all inside the trader's limitPrice of mark ± 50 bps:
+        tom T2    150 in, 149.149186 out    -0.850814 on ~$900 round-trip notional  ~9.5 bps
+        olga      60 in, 59.716406 out      -0.283594 on $298                       ~9.5 bps
+        ben C1    80 in, 76.958215 out      -3.04 on ~$1,800 at a fuller AMM inventory  17 bps
+        ben RO    20 in, 19.893631 out      a 1,000-unit round trip into and out of the ADL'd BTC side
+                                            (0.106, within the 50 bps limit)
+        tom M12   1-unit (dust) round trip cost 96 atoms: fee 1 atom per side (ceil) + the AMM's skewed quote
+                  near its cap, bounded by the limit.
+  SAFE: PARTIAL
+    PROVEN [C]:
+      - TypedCoreExactRules.handleTradeWithMatcher_binds_limit_and_buy: every leg's fill <= maxQty and price within
+        the taker's limitPrice. It is the taker's real protection, and it fired (130) in T2.4 / T2.8 / T2.9.
+      - TypedTradeWire3.handleTradeWithMatcher_h2b_im_enforced: an opening leg (mode 0 / 4) passes the whole-
+        portfolio IM before the next leg runs.
+      - TypedCoreNiTrade.tradeWithMatcher_preserves_flat_nondelegated: bystanders are untouched.
+      - Conservation by the trace theorems (B1).
+    NOT PROVEN:
+      - There is no theorem tying the op-23 trade fee to its formula. This is economic accounting, and value
+        conservation still holds (fullInv).
+      - The exec-price band is proven only for the mode-0 arm (TypedCoreExactRules.tradeCore_mode0_spread_band)
+        and not composed into op 23. Mode 1 / mode 4 closes have NO core band; only the taker's limit bounds them.
+        UX-avoidable: always send a limitPrice (the client's oracleAmmTradeFresh callers here always do).
+  EXITABLE (close to flat): NOT PROVEN for this bed.
+    - Known: #104. TypedReduceOnlyForward.trader_reducing_close_forward_core_and_matcher proves the matcher quote
+      [C], and the Core admission only in the pure model and only at quotePrice = mark. Every fill here was 2-3 bps
+      or more off the mark.
+    - The counterparty is an accepted exception.
+    - NEW EVIDENCE for #104 (finding F1 below): off the mark, the Core admission is FALSE for a portfolio below IM
+      whose leg is larger than one AMM fill. Rows V5 / V5c: 107 on every close of vic's residual leg until vic
+      topped up to IM (V5d).
+  UX-avoidable here (marked, not gaps):
+    - NETTED (mode 4) for ordinary closes; the held-side flag for mode 1. instructions.ts MatcherLeg documents both.
+    - Under ADL, close with mode 1 for exactly the close cap: core-math.ts legCloseCapExact.
+    - Order sizes within maxInv / maxFill (cross-plan.ts).
+    - WithdrawCollateral with every open leg refreshed AND its market trailing, built by withLegRefresh. Run 2 first
+      sent the RefreshLegs without the trailing markets and got 122 stalePortfolioLeg; fixed in T2.6 / T2.7 /
+      T2.11.
+
+---------------------------------------------------------------------------------------------------------------------
+B3  Trader liquidated; the liquidated user withdraws what is left
+    vic V1 .. V6, LIQ.0 .. LIQ.2, liquidator log 16:18:33
+---------------------------------------------------------------------------------------------------------------------
+  On chain:
+    1. vic opened a two-leg CROSS at ~18x: SHORT BTC 7,200 + LONG ETH 240,000 on $40.
+    2. With the liquidator stopped, BTC went +12%. vic's BTC leg was then past bankruptcy.
+    3. A permissionless refresh of the winner (the cross prize; LIQ.1.front, signed by lena) was fronted $114.003431
+       from BTC insurance (45.6% of I + F, under the 50% cap).
+    4. Liquidator restarted: "LIQUIDATED mode 0 [bankrupt] BTC short 7200 of EYi93AxR…".
+         bad debt $12.849307, paid by the BTC buffer;
+         ADL of the long side to 621052631/1e9 (the deployer's cross prize long BTC went 19,000 -> 11,800 effective);
+         the LP's BTC loss refresh repaid the whole front (insFronted 114.003431 -> 0, insurance back to 222.800687).
+       Prediction MATCH in the liquidator log.
+    5. vic was left with capital 0 and the ETH leg (lockedMm $9, IM $18):
+         close with capital 0                -> 107 (the fill's fee / spread need free capital);
+         after a $1 top-up, still 107        -> V5c;
+         after topping up to IM (+$9, V5d)   -> three fills closed it;
+       withdraw-all 18.640085, CloseAccount OK.
+       Net: 40 lost on BTC (all of it: bankrupt), the ETH leg's 9.00 margin returned minus 0.36 close costs, and the
+       10 of top-ups returned.
+  SAFE: PROVEN per call [C]
+    - TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee: the trigger is per leg; the fee is exact.
+    - handleLiquidate_rejects_healthy_victim; op12_anti_selective_sibling_fresh; mode0_winddown_iff_adl_guard
+      (new P0.5).
+    - The bad debt went to the buffer only, as stated: Kernels writeOffShortfall c = min(sf, buffer).
+    - ADL is the stated rule.
+  EXITABLE: PARTIAL
+    - Liquidation existence is single-leg only (#103). Here the mode-0 bankrupt path ran on a two-leg portfolio,
+      which no theorem covers.
+    - The mode-1 takeover of a SOLVENT leg did not run in this test. Only mode 0 did.
+    - Withdrawing the remainder of a still-open two-leg or one-leg portfolio with a live oracle has no existence
+      theorem (new gap N5: only the post-wind-down dust shape and stale-oracle single legs are covered).
+    - F1 below shows the exit of that remainder can need a top-up to IM.
+
+---------------------------------------------------------------------------------------------------------------------
+B4  Market winds down (stale oracle) with open positions incl. a bankrupt leg; clear / resolve / claim / withdraw
+    wes W1 .. W3 / W2b (cross, ETH leg bankrupt at ETH -15%); tom W4 / W5 / RO1 (winner); WD.* rows
+---------------------------------------------------------------------------------------------------------------------
+  Setup (outage):
+    - wes: $40 cross = LONG ETH 253,333 + LONG BTC 4,806 (W3, W2b).
+      W2 (SHORT BTC) was refused 600: BTC's ADL was active, so the AMM takes only mode-1 reducing fills.
+    - tom-wd: LONG BTC, half closed reduce-only (RO1).
+    - lena / olga held ETH insurance / buffer receipts queued (PIW / PBW) and a vault receipt (LW).
+    - With the liquidator stopped: ETH -15% (wes's ETH leg bankrupt), then BTC +14% (tom wins).
+    - Then the driver was stopped (WD.3).
+    - WD1.early: StartWindDown at oracle age 15-20 slots was refused 105 (cannot wind down a live market).
+  On chain, every step signed and paid by a user (wes), all permissionless:
+    1. WD1.p1: StartWindDown BTC / ETH at oracle age 9,250 / 9,256 > 9,000. LANDED (46NNMevX…, 3kWMRB6u…).
+    2. WD2 / WD3 ClearDeadLeg of every leg, including the cross prize and the vault LP.
+       - wes's BANKRUPT LOSING ETH leg (the #102 path): the first clear was refused 122, because the sibling BTC leg
+         was not yet fresh / cleared.
+       - After the sibling was cleared, the probe (WD2.p1.probe.1, 5tq6wv1G…) and the clear (WD3.p1.clear.1.ETH,
+         2gpcYqjS…) LANDED.
+       - The ETH buffer paid the bad debt: $17.544354 (40.000000 -> 22.455646).
+       - insFronted 57.001671 on ETH was repaid by the LP's clear (insurance back to 230.000001).
+       - The 116 / 121 refusals are the loop probing non-bankrupt legs and re-clearing already-freed slots. They are
+         harmless; a client would skip them.
+    3. WD4: ResolveMarket BTC and ETH, both LANDED. OI / raw / activeLegs were 0.
+    4. WD5: ClaimResolved for the three BTC gains, all LANDED:
+         cross prize +11.801894
+         wes         +2.985258
+         tom         +0.689479
+       Resolution was 100% (the buffer and insurance covered the bad debt), so the pro-rata haircut branch did not
+       run here. It ran in REPORT.txt scenario A.
+    5. WD6 exits:
+         wes: withdraw-all 2.985258 + CloseAccount. 40 in; the ETH leg went bankrupt; the BTC gain came back.
+         tom: withdraw-all 60.280837 + CloseAccount. 60 in.
+    6. Exits from the RESOLVED markets:
+         - LW vault request (lax rule on a resolved market) -> withdraw 45.382177 = prediction = cap. 50 in; the
+           vault's ETH loss counts.
+         - PIW insurance 30.000000 = prediction. 30 in; the front was repaid, so no loss.
+         - PBW buffer 11.227823 = 20/40 x 22.455646 = prediction. 20 in; its pro-rata share of the bad debt.
+         - Both receipts closed for rent.
+  SAFE: PROVEN [C] per op, plus the trace invariants:
+    - TypedTradeAndLiqSpecs.handleClearDeadLeg_spec / handleClaimResolved_spec / handleRefreshLeg_spec;
+    - TypedDustRouting.resolved_dust_routing_exhaustive (new; the resolve sweep conserves I + R + F + B and zeroes
+      insFronted);
+    - TypedWindDownMulti.winddown_all_claimants_rounding_bound (new; at most 1 atom per claimant);
+    - fullInv / vault_never_insolvent over all ops.
+    - Every row's invariant check held through the whole wind-down.
+  EXITABLE: PARTIAL (known #102)
+    [E][C]:
+      - TypedWindDownAndLiveness.op14_startWindDown_constructive (stale premise holds);
+      - op10_probeBankrupt_constructive and TypedWindDownMulti.probeBankrupt_sequence_marks_all_bankrupt_legs;
+      - TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonlosing (new: no stale / live-OI premise, but notLosing).
+        It covers the WINNING legs cleared here.
+      - op16_resolveMarket_constructive; op17_claimResolved_constructive.
+      - TypedWindDownMulti.winddown_zero_oi_exit_all_claimants: OI = 0 and settled legs are premises.
+    NOT PROVEN: no existence theorem for ClearDeadLeg of a LOSING or bankrupt-marked leg (#102). Exactly the step
+    that landed here on wes's ETH leg (2gpcYqjS…) has no theorem, and the composed exit assumes OI = 0, while this
+    wind-down started with OI 15,476 BTC / 633,333 ETH.
+  UX-avoidable: the order of the drain. Clear or refresh the other legs first, then probe and clear the bankrupt leg
+  (the sibling-freshness check refuses it with 122 otherwise). The liquidator's ClearDeadLeg path
+  (branch liquidator-clear-dead-leg) orders it so.
+
+---------------------------------------------------------------------------------------------------------------------
+B5  Vault LP: deposit (live mark), queue, cancel, re-queue, withdraw; AMM-exit request / cancel; top-up
+    lena L1 .. L13, LH, LW; AX1 .. AX6 (lena signs ops 7 / 8; the deployer queues its own receipt)
+---------------------------------------------------------------------------------------------------------------------
+  On chain:
+    - L1 deposit $300 on a fresh receipt; L2 top-up $50 (minSharesOut 1). Both used the user's own adapter cranks,
+      RefreshLegs and the #95-C ctx + feed accounts.
+    - L3 1-atom deposit refused 103 (0 shares).
+    - L4 request half; L5 a second request refused 515; L6 cancel; L7 a second cancel LANDED (idempotent: it only
+      resets startSlot); L8 request all.
+    - L9 early withdraw refused 501 (lockup).
+    - L10 op 7 refused 517 (lena's queue is no cash shortfall); L11 op 8 refused 608 (nothing to cancel).
+    - L12 withdraw after 300 slots paid 349.999999 = the prediction (350 in: 1 atom of dust).
+    - L13 double withdraw refused: the receipt was auto-closed, so the runtime reports IllegalOwner.
+    - LH:
+        deposit $100 at NAV/share > 1;
+        request at once, cap 99.999999;
+        the vault then lost on BTC +12%;
+        withdraw paid 94.177627 = min(live, cap) = the prediction. "A later loss still counts" (stated rule).
+    - AX: the deployer queued its full LP receipt, a real shortfall.
+        AX2 op 7 LANDED (2s881F57…), signed by lena (permissionless);
+        AX3 op 8 refused 515 while the shortfall lasts;
+        AX4 op 7 again refused 607;
+        the deployer cancelled;
+        AX6 op 8 LANDED (ACcGCbpK…).
+    - LW: see B4 (held through the wind-down).
+  SAFE: PARTIAL
+    PROVEN [C]:
+      - TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned (#95-C);
+      - compiled_pv_deposit_updates_minShares_and_startSlot;
+      - compiled_pv_requestWithdraw_locks_timer_and_cap; compiled_pv_cancelWithdraw_resets_start_slot;
+      - TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds; compiled_pv_exitCap_gate_and_cap;
+      - TypedVaultAuditSpecs.op7_full_preconditions_and_ungriefability / op8_…; TypedVaultAmmExit.vault_amm_exit_
+        trigger_iff; dust_request_cannot_trigger_amm_exit;
+      - pv*_requires_owner_signer.
+    NOT PROVEN:
+      - No composed deposit dilution bound (N3; low).
+      - The share and pending ledgers are not compiled trace invariants (N7). Our per-step on-chain check held at
+        every row.
+  EXITABLE: NOT PROVEN (known #100 + #101)
+    - TypedVaultWithdrawFinal.handleWithdrawVault_flat_exists needs withdrawDelaySlots = 0, all LP legs inactive
+      and n = 11. This bed has delay 300 and 2 open LP legs, so the theorem is vacuous here.
+    - No existence theorem for Request / Cancel / ops 7-8.
+    - TypedVaultAmmExit.vault_amm_exit_enables_lp_withdraw assumes UnwindProgress.
+    - Empirically every exit paid its exact entitlement.
+  UX-avoidable:
+    - The live-mark crank + #95-C accounts: pvLiveMarkIxs + pvDeposit({spotAlign}) (added here).
+    - Refreshing counterparties before a deposit / request: a RefreshLeg of a bankrupt, unliquidated loser fails
+      107 on its own and kills the bundle. The journey skips such refreshes after simulating each one alone; only
+      the vault's legs must be fresh.
+
+---------------------------------------------------------------------------------------------------------------------
+B6  Insurance and buffer LP: deposit, request, cancel, withdraw after the delay; while fronted; after bad debt
+    lena PI / PB, olga PO / M3 / M15 / M16, lena PI2 (fronted), olga PB2 (after bad debt), PIW / PBW (resolve)
+---------------------------------------------------------------------------------------------------------------------
+  On chain, quiet market: every withdraw paid exactly the prediction.
+      PI   100 -> 100.000000
+      PB    80 -> 80.000000
+      PO    40 -> 40.000000
+      M16   10.000001 -> 10.000001 (the 1-atom dust deposit M8 minted 1 share)
+    Each cycle had the same refusals:
+      withdraw without a request   511
+      withdraw early               513
+      withdraw again               108
+    and cancel twice LANDED (idempotent; it only resets startSlot). Every CloseReceipt returned the rent.
+  While insurance is FRONTED (PI2):
+    - lena queued all 50,000,000 shares at NAV $250 (cap $50.000000).
+    - Then the winner refresh fronted $114.003431.
+    - Her withdraw paid 27.199313 = floor(burn * cashI / S) = the prediction. She lost 22.800687.
+    - The front was repaid in full a few seconds later, when the liquidator refreshed the LP's loss. That 22.800687
+      stayed with the remaining LPs (the deployer).
+    - Stated rule ("a fronted part of the insurance is not paid to a leaving receipt"). Avoidable only by waiting
+      (cancel and request later).
+    - The Withdraw instruction has no minPayout argument. The front can be created by ANY permissionless refresh in
+      the same slot as the withdraw, so a client check cannot fully protect the leaver (finding F2: owner decision).
+    - Side effect: after her withdraw, insFronted / (I + F) = 114.003431 / 222.800687 = 51.2% > maxFrontBps 50%.
+      The fronting cap is checked at fronting time and is NOT an invariant. This is on-chain evidence for N2(c).
+  After the BAD-DEBT charge (PB2):
+    - olga queued 30 of 50 buffer shares (cap $30.000000).
+    - Bad debt $12.849307 hit the buffer.
+    - Withdraw paid 22.290415 = 30/50 x 37.150693 = the prediction. Her pro-rata share of the bad debt is the stated
+      rule.
+  SAFE: PARTIAL
+    PROVEN [C], kind-generic:
+      - compiled_withdraw_timer_gate / _consumes_pending / _exact_payout (payout = min(floor(burn*cash/S),
+        floor(burn*cap/pending)), exactly what was paid every time);
+      - the #98 marketId theorems; ins*_requires_owner_signer; insModule_close_requires_empty_receipt.
+    PROVEN [C], kind 0 (insurance) only:
+      - deposit mint / minShares, request cap, share deltas.
+      - The BUFFER pool's deposit mint, request cap and share deltas are NOT proven compiled (proof-map B6 KIND
+        SCOPE).
+    NOT PROVEN:
+      - Pool NAV across the Core ops that front, repay and charge bad debt (N2): MktInsStepLaw is discharged only
+        for ops 8 / 9 / 24 / 25 / 16.
+      - The buffer pool exists only as the abstract BufferTrace.
+      - The fronting cap is a premise, not an invariant (seen violated above).
+  EXITABLE: PARTIAL
+    - TypedInsWithdrawExists.handleWithdrawK_exists / TypedInsWithdrawPayment.handleWithdrawK_payment_exists
+      [E][C][CPI-H]. The queued path (delay 300) is covered, but the Core CPI is assumed (#101).
+    - No existence theorem for RequestWithdraw or CloseReceipt (N4).
+
+---------------------------------------------------------------------------------------------------------------------
+B7  Reward module: bid in a fee auction, settle, claim / "refund"
+    ben R0-ETH (sub-min, live market), R-ETH (full auction), R-BTC-T / R-ETH-T (terminal drain on RESOLVED markets)
+---------------------------------------------------------------------------------------------------------------------
+  On chain:
+    - R0-ETH StartEpoch with pot $0.511718 < minBatch $1 on a LIVE market: refused 408 belowMinBatch.
+    - R-ETH, after ben traded fees into the pot (C1):
+        StartEpoch pot $1.318294 (112 B epoch);
+        ben bid 0.01 wSOL;
+        claim before settle refused 410; settle before endSlot refused 410;
+        SettleEpoch landed;
+        ClaimQuote paid 1.164746 = floor(Q*b/(B+Bvirt)) = the prediction (Bvirt 1,318,294);
+        a second claim refused (receipt closed);
+        quoteVault == active + rollover + pendingClaims after every step.
+    - "Refund": bids are IRREVOCABLE and burned at settle by design. Only the bid receipt's rent comes back, in the
+      claim. There is no refund path to test.
+    - Terminal drain (new at head, b8886ec), after both markets RESOLVED:
+        R-BTC-T StartEpoch pot $0.799592 < minBatch: LANDED (2PxtYZUr…), virtBids 0.
+          ben's bid; settle; claim 0.799592 = the WHOLE pot (Bvirt 0).
+        R-ETH-T pot = the $0.153548 rollover of R-ETH: same result (claim 0.153548).
+        Both quote vaults ended at 0 with active = rollover = pendingClaims = 0. Nothing is stranded.
+  SAFE: PARTIAL
+    PROVEN [C]:
+      - TypedRewardModuleSpecs.rewardModule_deposit_claim_conserved (bidder signs, epoch active / unsettled);
+      - TypedRewardClaimExists.handleClaimQuote_closed_no_post / _unsettled_no_post (no double claim, no claim
+        before settle);
+      - rewardModule_startEpoch_resolved_submin_clears (terminal drain conservation).
+    PURE MODEL ONLY [P]: pot math (paid + rollover = pot, Σ payouts <= paid).
+    NOT PROVEN: SettleEpoch has NO theorem of any form (N1). Not one Verify file mentions handleSettleEpoch.
+  EXITABLE: PARTIAL
+    - TypedRewardClaimTail.handleClaimQuote_exists [E][C]: the SPL side is discharged by lean-svm's token model.
+    - It ASSUMES the counter invariants (claimedBids + b <= totalBids, paid - claimed <= pendingClaims) and settled = 1.
+      The SettleEpoch step that produces those is unproven (N1).
+
+---------------------------------------------------------------------------------------------------------------------
+B8  Misuse a normal user might do
+---------------------------------------------------------------------------------------------------------------------
+  On chain, ALL refused with no funds moved, except where noted:
+      M2   withdraw from another's portfolio                        111
+      M9   trade on another's portfolio                             111
+      M4   request on another's insurance receipt                   111
+      M6   cancel on another's insurance receipt                    111
+      M5   a receipt through the wrong market's pool                504
+      M7   CloseReceipt with shares                                 509
+      M10  CloseAccount with capital                                119
+      M11  withdraw capital + 1                                     108
+      PI / PB / PO / PI2 / PB2 / M16 double withdraw                108
+      PI / PB / PO / PI2 / PB2 / PIW / PBW withdraw with no request  511
+      PI / PB / PO / PI2 / PB2 / PIW / PBW withdraw before maturity  513
+      L5 / L9 / L13 (vault)                                         515 / 501 / receipt closed
+      L3   vault dust deposit                                       103
+      T2.6 withdraw all with legs open                              107
+      RO4  over-size reduce-only close                              103
+      R-ETH claim twice                                             refused
+      R-ETH claim or settle early                                   410
+    Landed (harmless):
+      cancel twice (L7, PI / PB / PO / PI2 / PB2 / PIW / PBW .cancel-twice): idempotent, only resets startSlot;
+      a 1-atom insurance deposit (M8): minted 1 share, withdrawn later 1:1;
+      a 1-unit trade (M12).
+  SAFE: PROVEN [C] as the contrapositives of the success-implies-guard theorems:
+    - owner signer: TypedWithdrawQueueNiAgave.*_requires_owner_signer; handleWithdrawCollateral_spec owner check;
+    - timer and pending: compiled_withdraw_timer_gate / _consumes_pending; compiled_pv_exitCap_gate_and_cap;
+    - pool / market binding: compiled_requestWithdraw_locks_timer; insuranceModule_withdrawK_payout_requires_live_
+      matching_marketId;
+    - dust: compiled_deposit_min_shares_floor; first_ins_deposit_locks_donation; dust_request_cannot_trigger_amm_exit;
+    - claims: handleClaimQuote_closed_no_post.
+    - Gap: the insurance Deposit onto an EXISTING receipt has its owner match by source inspection only
+      (insModule_deposit_fresh_receipt_requires_signer covers fresh receipts). Not exercised maliciously here.
+  EXITABLE: n/a (nothing was moved). Every user exited afterwards.
+
+=====================================================================================================================
+2. NEW PROTOCOL PROOF GAPS (protocol-only; not in #100-#105; not UX-avoidable)
+=====================================================================================================================
+Each was re-checked with the grep that would falsify it, run against /home/ubuntu/build-tree/864fb73/fresh-clone/
+Percolator/Verify. proof-map.txt has the exact missing statements. N3 and N7 were already named in REPORT-final §7
+(the safety-gate list), but no issue was ever filed for them.
+
+N1  Reward SettleEpoch: no theorem of any form, and the claim theorem ASSUMES the reward counters.   [medium]
+    - grep handleSettleEpoch over Verify/*.lean: 0 files.
+    - handleClaimQuote_exists / reward_claim_quote_liveness_and_solvency take settled = 1 and the counter
+      invariants hBids / hPendDust as hypotheses.
+    - Bidders' target tokens are escrowed irrevocably, and their only value is the claim.
+    Missing:
+      (a) at slot >= endSlot, a permissionless SettleEpoch succeeds with quotePaid = epochQuotePaidNat and the
+          rollover;
+      (b) a compiled trace invariant of the reward program:
+            claimedBids <= totalBids, claimedQuote <= quotePaid, paid - claimed <= pendingClaims,
+            SPL(quoteVault) >= active + rollover + pending.
+          This bed measured the stronger equality at every row.
+N2  Pool NAV across Core ops is not a compiled refinement for the ops that FRONT, REPAY and CHARGE BAD DEBT, and the
+    fronting cap is not an invariant.   [medium]
+    - combinedInsTrace_refines_insPoolTrace takes MktInsStepLaw per step. It is discharged only for Core ops 8 / 9 /
+      24 / 25 / 16 (TypedModuleMathAndIns: mktInsStepLaw_of_* are record-level).
+    - Not discharged for ops 10 / 11 / 12 / 13 / 23, i.e. settleAndRefreshLeg: realizeWinnerPnl fronting,
+      creditMarketFromLoser repay, writeOffShortfall.
+    - The buffer pool has no compiled refinement at all, only BufferTrace [P].
+    - The fronting cap F*1e4 <= (I+F)*maxFrontBps is only a premise (hcap) of typed_chain_bounty_not_claimable_
+      maxFront5000. A cash withdraw breaks it: on chain F / (I+F) went to 51.2% after PI2 (2PmiUAQV…).
+    Missing:
+      (a) per Core LiveOp: the I / F / B step law;
+      (b) the buffer analogue composed with the kind-1 handlers;
+      (c) either the cap as an invariant, or the bounty theorem restated without hcap.
+N3  Vault deposit dilution-freedom (#95-C) is not composed: the ingredients are proven, the bound
+    mintSh * NAV_after <= amount * S_before is not.   [low]
+N4  Pool RequestWithdraw and CloseReceipt have no existence theorem.   [low]
+    - grep: they appear only as `= .ok` hypotheses.
+    - The queued exit's first step and the rent reclaim (owner rule c) are unproven. #100 covers only the vault and
+      #101 only the CPI.
+N5  Core op 7 with open legs on a LIVE oracle (several fresh legs, the IM gate, n = 7 + k) has no existence
+    theorem.   [low-medium]
+    - Only op7_withdraw_open_constructive (one leg, side OI = 0, cachedMm = minMm) and op7_withdraw_open_leg_
+      stale_oracle (one leg, stale) exist.
+    - Exercised by T2.7 ($5 out of a live two-leg cross) and needed after any partial liquidation.
+N6  CloseAccount (op 19): no existence theorem, and handleCloseAccount_spec omits the capital = lockedMm = totalMm =
+    totalIm = 0 guard.   [low]
+    - grep: handleCloseAccount occurs only as a run-hypothesis, a dispatcher entry, or in the spec.
+N7  The share ledgers are not compiled trace invariants.   [medium]
+    - pool totalShares = Σ receipts + 1,000; vault totalShares = Σ receipts + 1,000; totalPendingShares = Σ queued.
+    - vault_totalPendingShares_conserved is over the abstract Ledger. Its docstring says the refinement from the
+      receipt accounts "is not proved here".
+    - There is no Σ-statement at all for the vault shares or the pool shares.
+    - On chain they held at every row (check (ii) / (iii)).
+Not new (already #100-#105): the vault withdraw with delay / open legs (#100), the Core CPI contracts (#101), the
+losing-leg ClearDeadLeg (#102), multi-leg liquidation existence (#103), off-mark reduce-only admission (#104; F1
+adds a counterexample), ELF refinement (#105).
+
+=====================================================================================================================
+3. FINDINGS WITH TX EVIDENCE (no fund-losing bug; every invariant held at every step)
+=====================================================================================================================
+F1  A portfolio below IM whose leg is larger than ONE AMM fill cannot reduce at all without first topping up to IM.
+    For #104 this is a counterexample, not just a missing proof.
+    - Kernels.lean tradeCore, the mode 1 and mode 2 / 3 hand-off arms: a seller who pays an off-mark spread must
+      satisfy full IM after a PARTIAL close. Only a full close (totalIm = 0) is exempt.
+    - The OracleAmm fills at most maxFillQty per fill (99,523 ETH units here), so an above-MM / below-IM leg larger
+      than that can never take the exempt full close in one fill.
+    - Evidence: vic after liquidation, capital 0, ETH leg 240,000 units, lockedMm 9 < IM 18.
+        V5.close.*      107 x6
+        V5b.topup       +$1
+        V5c.close.*     107 x6
+        V5d.topup-to-im +$9
+        V5e             three fills, landed
+        V6              withdraw 18.640085
+    - Not a loss: the top-ups came back. But exit needs fresh capital up to IM, or a price move into liquidation,
+      or a keeper takeover.
+    - Owner decision: e.g. exempt reductions that strictly lower totalIm, or let the AMM fill a reduce-only close
+      past maxFill.
+F2  Pool Withdraw has no minPayout guard, so a leaving insurance LP can be front-run into the fronted-forfeit rule by
+    any permissionless refresh in the same slot.
+    - PI2: 50 in, 27.199313 out; the remaining LPs kept the 22.800687 once the front was repaid seconds later.
+    - It follows the stated rule, and value is not lost to the system. Owner decision: a min-payout argument (or a
+      "fronted > 0 -> refuse unless flag" mode).
+F3  (observation) While a bankrupt loser is unliquidated, its RefreshLeg fails 107. Any bundle that refreshes "all
+    counterparties" (the vault deposit / request helpers) then fails as a whole.
+    - The vault needs only its own legs fresh, so UX-avoidable (simulate each refresh, drop failing ones; the
+      journey does this).
+F4  (observation) The deploy's AMM caps (maxInvQty sized to the max-risk cross prize) leave ~$95 of inventory headroom
+    in the prize's direction.
+    - Ordinary users trading WITH the prize's direction get 602 (run "T", rows T2.long-BTC .. T5). BTC's ADL also
+      blocks NETTED reducing fills (600; W2) and opening shorts until it clears.
+    - All stated rules; deployment sizing, not protocol.
+Void / annotated rows (read ROWS.txt with these in mind):
+  - Run "T" (T1 .. T10): every fill failed 602, so "T6.withdraw-too-much LANDED" withdrew from a portfolio with NO
+    legs. The behaviors are covered by run "T2".
+  - T2.4 / T2.8 / T2.9 / T2.9b / T2.10.*.[1-5] 130 and O3.close.* 121 used mode CLOSE with the wrong flag or against
+    a non-reducing LP. UX-avoidable (NETTED / the held-side flag).
+  - First FAIL 122 rows of T2.6 / T2.7 / T2.11: the client sent RefreshLegs without the trailing markets; retried
+    with withLegRefresh.
+  - C1.long-ETH.7 .. 11: a re-run of the churn phase reopened ETH before closing it (a script artifact). It only
+    added fees to the pot, and ben exited flat.
+  - FAIL rows are preflight refusals and carry no signature. REFUSED / LANDED rows were sent and carry one.
+
+=====================================================================================================================
+4. PER-USER LEDGER (USDC; every user started with 2,000.000000)
+=====================================================================================================================
+  user   in, out, net                                        explanation (fees, spread, rules)
+  tom    -0.570073   trading costs T2 (-0.850814) and M12 (-0.000096) + wind-down BTC gain (W4 60 -> 60.280837)
+  olga   -16.765356  trading -0.283594; buffer PB2 -7.709585 (BTC bad debt, pro rata); buffer PBW -8.772177 (ETH bad
+                     debt, pro rata); PO / M16 exact
+  lena   -33.240884  vault L -0.000001 (1 atom); vault LH -5.822373 (vault BTC loss after the request: stated); PI2
+                     -22.800687 (fronted-forfeit rule, F2); vault LW -4.617823 (vault ETH loss); PI / PB / PIW exact
+  vic    -31.359915  BTC leg bankrupt (-40, all of its capital) + ETH leg's margin back minus 0.36 close costs
+                     (top-ups 10 returned)
+  ben    -1.030268   trading -3.041785 (C1) -0.106369 (RO); reward claims +1.164746 +0.799592 +0.153548 (paid with
+                     0.03 SOL of burned wSOL bids)
+  wes    -37.014742  ETH leg bankrupt in the outage (-40) + BTC gain claimed in the wind-down +2.985258
+  Σ of every user's row deltas == its final balance - 2,000, to the atom (ledger.py).
+  Nothing user-owned is left on chain. The final invariant read (@532335485) finds only the deployer's accounts:
+    3 portfolios (cross prize, vault LP, liquidator takeover);
+    4 pool receipts (the deployer's insurance and buffer);
+    1 vault receipt (the deployer's).
+  V == SPL == C + I + R + F + B = 1,804.981238, and both reward quote vaults are at 0.
+
+=====================================================================================================================
+5. VERDICT
+=====================================================================================================================
+SAFE (no loss beyond the stated rules), empirically:
+  - YES for every behavior. 337 rows, and each one's conservation, share-ledger and reward-vault check passed.
+  - Every payout with a formula paid the prediction to the atom.
+  - Every loss is a stated rule:
+      fee + AMM quote within the trader's limit;
+      a bankrupt leg's capital;
+      the pro-rata bad debt in the buffer;
+      a vault loss after the request;
+      the fronted-forfeit rule.
+SAFE, provably:
+  - PROVEN per handler for every behavior, and for Core conservation as a trace invariant.
+  - NOT proven as trace invariants for the companion programs' share and reward ledgers (N1, N7) or the pool NAV
+    across Core ops (N2).
+EXITABLE, provably:
+  PROVEN:
+    - a flat core portfolio (withdraw);
+    - pool withdraw given the Core CPI (#101);
+    - reward claim given settle (N1);
+    - each wind-down step except the losing-leg clear (#102).
+  NOT PROVEN:
+    - the vault exit (#100 / #101);
+    - close-to-flat off the mark (#104, with F1 as a counterexample below IM);
+    - liquidation of a cross (#103);
+    - op 7 with open legs (N5);
+    - rent closes (N4, N6).
+  Empirically every user exited, and all user funds left the protocol.

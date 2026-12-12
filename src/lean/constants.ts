@@ -63,6 +63,9 @@ export const ORACLE_AMM_CTX_SIZE = 1856;
 export const FEED_SIZE = 32;
 export const REWARD_CFG_SIZE = 400;
 export const EPOCH_SIZE = 104;
+/** percolator-lean b8886ec+ (reward module after #98): EpochState grew to 112 B (+claimedBids u64 at 104). The frozen
+ *  mainnet reward module keeps 104 B; parsers accept both, an account is CREATED at the size of the module it is for. */
+export const EPOCH_SIZE_V2 = 112;
 export const BIDDER_SIZE = 120;
 
 // ---------- offsets ----------
@@ -166,6 +169,8 @@ export const RewOff = {
 export const EpochOff = {
   magic: 0, settled: 4, cfg: 8, epochId: 40, quotePot: 48, virtBids: 56, totalBids: 64,
   quotePaid: 72, startSlot: 80, endSlot: 88, claimedQuote: 96,
+  /** 112 B epochs only (b8886ec+): the sum of the closed receipts' bids; the last claim sweeps the rounding dust */
+  claimedBids: 104,
 } as const;
 export const BidOff = { magic: 0, cfg: 8, epochAcc: 40, bidder: 72, epochId: 104, amount: 112 } as const;
 export const MAGIC_REWARD = 0x4d574552; // "REWM"
