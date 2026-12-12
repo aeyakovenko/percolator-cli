@@ -5,8 +5,8 @@
  *  and where a reward is lost by an ordinary mistake.
  *
  *  Bed: the round-11 devnet mirror (lean-devnet/f55ecf6/manifest-v8-devnet.json: vault 85FE…, BTC insurance pool and
- *  BTC buffer pool), read-only. A NEW distributor on the deployed incentives program (CQRN…, percolator-lean 8b17ebc:
- *  200 B cfg / 144 B targets — this client no longer reads the 2728492 deployment E9fW…, whose layouts are 192 / 136 B)
+ *  BTC buffer pool), read-only. A NEW distributor on the deployed incentives program (BJo1…, percolator-lean fe3ad04:
+ *  208 B cfg, per-target 104 B pools — this client no longer reads the 8b17ebc deployment CQRN… (200 B cfg, 72 B pools))
  *  is created per run (IUX_TAG) with three genesis targets: vault 5000, insurance pool 3000, buffer pool 2000 bps.
  *  Four fresh wallets per run, each paying its own fees, rent and Pyth pushes (the funder only hands out SOL and test
  *  USDC): vera (vault), ivan (insurance), bea (buffer), alex (all three).
@@ -39,7 +39,7 @@ if (!/devnet/.test(RPC)) throw new Error("SOLANA_RPC_URL must be a devnet URL");
 const mani = readManifest(MANI);
 if (!String(mani.cluster).startsWith("devnet")) throw new Error(`${MANI} is not a devnet manifest`);
 const conn = makeConn(RPC), funder = loadKp(`${HOME}/.config/solana/id.json`), O = funder.publicKey;
-const INC = new PublicKey(process.env.IUX_INC ?? "CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc"), GOV = new PublicKey(process.env.IUX_GOV ?? "CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN");
+const INC = new PublicKey(process.env.IUX_INC ?? "BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP"), GOV = new PublicKey(process.env.IUX_GOV ?? "CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN");
 const P = new PublicKey(mani.percolator), ADP = new PublicKey(mani.oracleAdapter), DEX = new PublicKey(mani.dex), USDC = new PublicKey(mani.usdc), INSM = new PublicKey(mani.insuranceModule);
 const vi = mani.ammVault.vault, PV = new PublicKey(vi.program), VAULT = new PublicKey(vi.state), LP = new PublicKey(vi.portfolio);
 const VA: VaultAccounts = { dex: DEX, mint: USDC, vault: deriveDexVault(P, DEX)[0] };

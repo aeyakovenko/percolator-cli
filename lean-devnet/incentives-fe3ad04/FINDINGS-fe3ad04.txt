@@ -1,0 +1,115 @@
+percolator-lean fe3ad04 "fix(incentives): per-target EpochPool + global weightReserve cap (#94)" - DEVNET verification
+=====================================================================================================================
+2026-12-12. DEVNET ONLY (IncentivesModule / Governance are devnet-only by owner decision; nothing was sent to mainnet).
+RPC: Helius devnet; every send checks the devnet genesis hash first (assertCluster). Logs mask api-key=. Keys never printed:
+~/.config/solana/lean-fe3ad04-inc-devnet (#94 bed), lean-fe3ad04-drain-devnet (market bed), lean-gov-veto-devnet (veto beds).
+
+BUILD (ELF only) - elf-diff.txt, elf-only.sh
+  /home/ubuntu/build-tree/fe3ad04: fresh GitHub clone at fe3ad04 (tree ad142f2b...), sources copied over the 8b17ebc ELF-only
+  tree (diff -rq identical), same lake targets + lean-svm build --certify as 8b17ebc; 8 ELFs, 24/24 certificates, exit 0.
+  ONLY incentives_module.so differs from 8b17ebc: 28,368 B sha256 4cd1a7a62fe393ce60da1a191d0241f4402247be83845f0637ae9d0152555b1a
+  (8b17ebc 27,392 B 5a21bda7...). governance_module.so and the six market programs are byte-identical.
+  Source diff 8b17ebc..fe3ad04 outside Verify/ + docs: IncentivesModule.lean only (Layout.lean: a comment).
+
+DEPLOY
+  incentives fe3ad04  BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP  (fresh id; on-chain sha == build; authority = funder)
+  governance          CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN  (the 8b17ebc deployment, REUSED: on-chain sha == the fe3ad04 ELF)
+  incentives 8b17ebc  CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc  (old build, on-chain sha == 8b17ebc ELF; used for the #94 repro)
+  #94 market bed: drain.sh = a fresh round-11-layout deployment (f55ecf6 pins, NEW ids, mock-Pyth feeds), logs/01 (38 ok / 0 failed):
+    BTC market 51dC5u2E..., BTC buffer pool (bufferAuth = module pool) AZrKRfje..., ETH insurance pool B13Yco3M...
+  Fast settings: epochs 200 slots (#94, reserve, stack), 400 (veto bed 2, UX journey); votingPeriodSlots 20; activation delay 1.
+
+RESULTS
+1. #94 on a REALLY drained buffer pool, old vs new side by side                                        PASS (logs/04-07)
+   The drain: bob $5 into the BTC buffer pool (buffer $10, 10,000,000 shares incl. the deploy's $5); a funder victim short 3390
+   BTC at 8.55x; mock BTC +17.57%; Liquidate mode 0 charged bad debt $9.970415 to the buffer:
+     buffer $10.000000 -> $0.029585 (0.30% left), shares unchanged, market Active   26f9VjMzsp7ASFwVmAgeA5nurGHYqNdCHYK7yso6jJeR8XAQD5uXpSJajodTforRyqBp9nb9VDSiE9ikF2VypxpD
+   mallory $1 into the drained pool: 338,009,126 shares (338x bob's per dollar)       LcAiVPcB57MVkd12fZxLjEBZYdqbzNNG95LufyUrkWRoaaoJsGR4kVyoeAs4USF8bjyMGY57sTSmB8zX6roY1sM
+   Two distributors, InitIncentives OLD + NEW in ONE tx (same genesis slot 532160608), genesis ETH insurance 5000 + BTC buffer 5000,
+   1,000,000 / epoch; the SAME receipts submitted in both in the grace window (full epoch), claimed into own ATAs:
+                          alice $100 ETH ins     bob $5 (drained buffer)   mallory $1 (drained buffer)
+     epoch 1 (control) OLD   952,380 (95.24%)      47,619 (4.76%)            -
+                       NEW   500,000 (50.00%)     500,000 (50.00%)           -
+     epoch 2 (mallory) OLD   225,728 (22.57%)      11,286 (1.13%)           762,984 (76.30%)   <- #94: alice loses 76% to a $1 deposit
+                       NEW   500,000 (50.00%)       7,288 (0.73%)           492,711 (49.27%)   <- alice's slice untouched
+   NEW pools: one per target per epoch, cap frozen at floor(1,000,000 x 5000 / 10000) = 500,000 each (== client incTargetCap),
+   pool.target = the IncentiveTarget record; scores raw share-time (alice 100,000,000 = shares x 200/200; OLD x 5000/10000).
+   Mallory then withdrew $0.999999 of her $1 (2973vQYWKjDd3vDeybpBxTTJBHQ7wCwKxLmUt7gxFm7YTEd1EpYD8J6H5fcA3noQy6oX4PKCdSGsBvxnXx5vzzMC).
+
+2. Within ONE target (the drained BTC buffer, NEW build, epoch 2) - DESIGN QUESTION FOR THE OWNER, not called fixed
+                        deposited      shares        value now    reward    per share   per $ of value now   per $ deposited
+     bob (pre-drain)    $5.000000      5,000,000    $0.014792     7,288     1.457e-3    492,699              1,458
+     mallory (post)     $1.000000    338,009,126    $0.999999   492,711     1.457e-3    492,711            492,711 (338x bob)
+   - By shares and by CURRENT value the split is fair (equal per share, equal per $ of NAV): a late cheap-share depositor does
+     NOT take more than her current stake from same-target holders. Bob's 338x worse "per $ deposited" is his drain loss.
+   - What remains: each target's slice is fixed by weight, independent of its TVL. A drained / tiny target pays its whole slice
+     to whoever is in it: control epoch 1, bob's $0.0148 of value got 500,000 (50% of the epoch; 4.8% on the old build); epoch 2,
+     mallory's $1 got 492,711 vs alice's $100 500,000 = ~98x alice per $ of value. The fix caps the damage to OTHER targets at
+     the drained target's weight; it does not cap the APR inside a low-TVL target (arguably the intended refill incentive).
+   - Unsubmitted receipts (the funder's deploy deposit, 4,999,000 shares) earn nothing and leave their part to the submitters.
+   - Cost: every target's first submitter of an epoch now pays a 104 B pool (597,400 lamports devnet, never refunded): N targets
+     = N pools per epoch (the UX journey shows it: ivan's first insurance submit paid checkpoint + pool, 1,339,000).
+
+3. weightReserve (u64 @200 of a 208 B cfg)                                                             PASS (gov-veto/logs/02-04)
+   veto bed 2 (cfg D6qCMjVh..., weightReserve asserted == sum of incWeightBound over live targets after EVERY step):
+     genesis 5000 + 2000 -> 7000; SetWeight 5000->6000 -> 8000; AddTarget 1500 -> 9500; AddTarget 500 -> 10000
+     AddTarget 1000 at 10000 refused 800   6i5cMqobXYcwnK1jT8YAdyCjBnZVNjyXch9amzAQrZHTTzHm71R2uwLLKyh4yqf12vk9JeyAMggWGiGqxJGQEnU
+     SetWeight 2000->2001 at 10000 refused 800   4brs8kWAXiQL66chUAX7Br8UYkJnnWLD9hhhi7DfRTiM77AtBcLeHS477k2t2kdfiPSkWWtJgoiiWmnGN3pHMuKX
+     veto releases: weight veto 10000 -> 9000 (fQjQFXcKjZT2sor4vNKJxzJcWoUpDi46WeGvrMrcw7eXd77GbvkYqzDGTctdDKBfhxQXT7UQJHgmch57bnTmaB5),
+       AddTarget veto -> 7500 (enzqA6cbdVkymxBwksbCFxazpfKru4gwhg7ponzbzD1GzuiJLjzni9AhWNB4tBBesvebXJ41UTfh1WN1NMHuSxf); the SAME refused
+       AddTarget then lands -> 8500 (5BUKEKKDSi7aoBGCFG6s4e7TmxHuF4aKLQLpjAuynkVnTd9kNvNRVfkvQCEuZbgQ9m7BurEjDsvaKT3deHspL1Qk)
+     too-late veto of an activated AddTarget: refused 800, its 500 stays reserved; re-proposals fill 9500 -> 10000.
+   stack: AddTarget 3000 then SetWeight 4000 on it -> 9000; veto of the SetWeight -> 5000 (leftover weight-0 record holds 0).
+   genesis (raw instructions; the client refuses both before sending):
+     weights 5001 + 5000 refused 800   BcBYnnbRMczp4pf8dYyKW7PXxmRDCrrihnDfjsKasfcwRtFN4khcBbUxAEFD8XVqqCMZwvEFdY5P3BvVw7qwTSB  (as before fe3ad04)
+     rounding guard floor(1 x 5000 / 10000) = 0 refused 800   3WGHznMquLiK1VpwRbr9niK7Sr5ZKYr3fcxgxZH9Uz85pKCc6F7ZijbGTLZ55J3eycKprMi3x8XgKtcyLxwLLkpk
+     control initEpochMint 2 x 5000 lands, weightReserve 5000   5BGYp8g4xoVbuY8ysYXMJixXXEV5BYhTrT5wM46dVJcSL2xNuzFRSSfNfnHz2ZTuu6M9b6GFVNQphGoPhBHfzjnf
+   zero-cap: target X added in epoch 1 (weight 0 there): its epoch-1 pool opened with cap 0; SubmitReceipt refused 800
+     2WEXsc7dhpLsVQJLLrg2LWfLUNmbejqqrx6w8P7e1P66ukCbzvr8EAGMTnPC5PVD6y47bhAUaDmvxrj5geJc3xVH; epoch 2 cap 1,000,000, the same receipt scores
+     (58eGXCVFnDbSuJEGcW2hT8Uf9VmUA7trUrXDyTB8uptcLHbmw6qvdiFAV54BFecn4xXF7X8fTXbBGs61E5i2Zy5P). Client incSubmitNow sends nothing there.
+   FINDING (low/medium, program): a weight DECREASE keeps the OLD weight reserved after it activates. applySetWeight reserves
+     max(new, in force) = 6000 when 6000 -> 2000 is scheduled (correct while pending), but after activation the record still says
+     active 6000 / pending 2000, targetWeightBound = 6000, so the reserve stays 10000 while the weights in force sum to 6000.
+     On devnet (reserve bed, cfg of tag r1): epoch-2 cap of that target 2,000,000 (weight 2000 in force) yet an AddTarget 1000
+     refused 800 (Vcbu8aJYftc1hvva51yBZdJi5yqwToHNMrJnYRHtbbzQ9t42pGiAcKtCuySogVhTQjNPBpraB1ZML8qsQXpn3nR). Workaround: pass and apply a
+     SetTargetWeight of the SAME value again (after the grace window, 819 before): reserve -> 6000
+     (4BoXWBtjb1F6qsxx7F8SDtMh5JENXPQkd9DKDEetErRM9KQq6cqCdFA5pTGYXjH9bzwrrrkeD6kNUZ1E7wMFxUWw), then the AddTarget lands -> 7000
+     (219Bcnbgfs4p2ZEy22ozt28ru2srzXBEoF1GoCPQpRemc4Xx9KsVVCwtvu2UHGJVTfYCS1yWf9QYVQ19gEQnXW6u). Fail-safe (never over-allocates), but a
+     decrease costs two governance proposals before the freed weight can be used. Client: incWeightBound / incWeightReserveAfter
+     model it exactly and say so.
+
+4. Claim binding                                                                                      PASS (logs/07)
+   alice's checkpoint (target = ETH-insurance record) + the BTC-buffer target's pool of epoch 1 (exists, claims open, score > 0,
+   real owner signing, own ATA): refused 802 inc.cfgMismatch
+     5XS6kMUx5Pf4iFr55U4etDYMeygq4uRxVUiyQ5UsndGr8aLdy4iuA8DJ6dhxjVqh8LgLbbsdacNW3WuNW9HULxva
+   control: the claim from her own target's pool lands right after, 500,000 atoms  5vxMZX5qNVfWT1Lg243hYo9CNYZveGdy7NZQ2ZwGPDy1upD8xF6tn6gZaDpJaq13ULnN91kt4i5TLe2dPv8jnYD
+   (SubmitReceipt with another target's pool / VetoPendingActivation with the wrong target record: 802 too, bed 2.)
+
+5. Regression
+   governance veto flow on fe3ad04 (gov-veto/logs/02-04): bed 2 50 ok / 1 failed, stack 7 / 0, reserve 12 / 0. The one FAIL is a
+     stale assertion of the script (it expected targetCount 3 after the AddTarget veto, but the run re-applied Px right before the
+     check: 4 is correct); fixed in the script. Mint-rate / weight / AddTarget vetoes, wrong-target 802, replays 800 / 701,
+     not-vetoed 813, vetoed-before-apply 813 / 800, too-late 800, re-proposals, ivy claimed the whole 5,000,000 slice of epoch 2,
+     CloseAppliedProposal / CloseProposal, vetoed original never closable (705): all as on 8b17ebc.
+   UX journey on fe3ad04 (ux/logs/f1.txt, ux/journey-f1.jsonl; round-11 devnet mirror, real Pyth, genesis vault 5000 /
+     insurance 3000 / buffer 2000, 10M rising to 12M per epoch, 400-slot epochs, exit 0): fresh deposits (vault live mark, pools),
+     first submits (incSubmitNow opens the TARGET's pool: checkpoint + pool rent 1,339,000), grace-window submits (submit-prev),
+     claims (incClaimIxs with the checkpoint's target record), double claim refused 808, early claim 809, wrong-mint dest
+     token error 3, top-up with submit first (pvDepositWithSubmit), request (with / without submit) + cancel, full exits, receipt
+     closes and all six CloseReceiptCheckpoint rent refunds (+741,600 each): all as on 8b17ebc. Per-target caps on chain:
+     epoch 0 vault 5,000,000 / ins 3,000,000 / buf 2,000,000 (= budget x weight); minted per pool <= cap (rounding dust <= 1).
+     Still open from the 8b17ebc UX findings (unchanged by fe3ad04): ClaimEpoch mints to ANY token account of the reward mint
+     (ivan's claim into ALEX's ATA landed again); a pool must be opened DURING its epoch - now PER TARGET: nobody submitted the
+     buffer target in epoch 2, so its 2,400,000 slice was never minted (pool 2 buf: none) while the other targets were unaffected.
+     Each target's slice is lost separately; a grace-window submitter keeper would now have to open N pools per epoch.
+
+CLIENT (src/lean/incentives-module.ts)
+  INC_CFG_SIZE 208, INC_POOL_SIZE 104; IncentiveConfig.weightReserve; IncEpochPool.target; deriveIncPool(inc, TARGET RECORD, e)
+  (+ deriveIncPoolFor(inc, cfg, targetKey, e)); incAllocPool; incInitEpochPool({cfg, targetKey, epoch}) -> [cfg, target record, pool];
+  incSubmitReceipt -> the target's pool; incClaimEpoch / incClaimIxs take targetRecord (= checkpoint.target; account list unchanged);
+  incScoreDelta raw (no weight); incBaseEpochMint, incTargetCap, incWeightBound, incWeightReserveAfter; incInitIncentives refuses a
+  genesis slice of 0; incSubmitFirst: per-target pools, never sends into a zero-cap pool ("zero-cap", no rent), old claims use
+  checkpoint.target; incRewardStatus(For): per-target pools, targetRecord + targetCapNow, closed receipts find the pool via the
+  checkpoint; error help for 800 / 802. Byte-exact tests against devnet captures: tests/lean/incentives-fe3ad04.test.ts
+  (fixtures/inc-fe3ad04.json), tests/lean/governance-veto.test.ts (incentives part on fixtures/gov-veto-fe3ad04.json).
+  8b17ebc distributors (200 B cfg, 72 B pools) are not readable by fe3ad04 nor by this client.
