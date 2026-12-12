@@ -41,7 +41,7 @@ const block = (l: string) => { blockers++; say(`  BLOCKER ${l}`); };
       if (d.length === OLD.vault && legs.length) block(`vault ${k}: its portfolio still holds inventory`);
     } else if (m === MAGIC.PVLR && (d.length === OLD.receipt || d.length === NEW.receipt)) {
       const sh = d.readBigUInt64LE(72), owner = pk(d, 40), vault = pk(d, 8);
-      say(`  receipt ${k} (${d.length} B${k === ours.receipt ? ", OURS" : ""}): vault ${vault}, owner ${owner}${owner === mani.upgradeAuthority ? " (the funder)" : " (THIRD PARTY)"}, shares ${sh}, lastDepositSlot ${d.readBigUInt64LE(80)}`);
+      say(`  receipt ${k} (${d.length} B${k === ours.receipt ? ", OURS" : ""}): vault ${vault}, owner ${owner}${owner === (mani.funder ?? mani.upgradeAuthority) ? " (the funder)" : " (THIRD PARTY)"}, shares ${sh}, lastDepositSlot ${d.readBigUInt64LE(80)}`);
       if (d.length === OLD.receipt) block(`${d.length} B receipt ${k} of ${owner} holds ${sh} shares: frozen by the upgrade`);
     } else say(`  ${k}: ${d.length} B, magic ${magicName(m)}, ${account.lamports} lamports${m === MAGIC.DEAD ? " (a closed receipt: nothing in it)" : m === 0 ? " (never initialised)" : "  <-- UNKNOWN KIND"}`);
   }

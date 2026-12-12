@@ -30,7 +30,7 @@ const conn = makeConn(`https://${DEVNET ? "devnet" : "mainnet"}.helius-rpc.com/?
       const d = a.account.data;
       if (d.length === 160 || d.length < 80 || d.readUInt32LE(0) !== 0x52534e49 || !new PublicKey(d.subarray(16, 48)).equals(pool)) continue;
       const owner = new PublicKey(d.subarray(48, 80)).toBase58();
-      console.log(`   receipt ${a.pubkey.toBase58()} ${d.length} B owner ${owner}${owner === m.upgradeAuthority ? " (funder)" : " (THIRD PARTY)"} shares ${d.readBigUInt64LE(8)}${d.length >= 104 ? ` pending ${d.readBigUInt64LE(88)} unlock ${d.readBigUInt64LE(96)}` : ""}`);
+      console.log(`   receipt ${a.pubkey.toBase58()} ${d.length} B owner ${owner}${owner === (m.funder ?? m.upgradeAuthority) ? " (funder)" : " (THIRD PARTY)"} shares ${d.readBigUInt64LE(8)}${d.length >= 104 ? ` pending ${d.readBigUInt64LE(88)} unlock ${d.readBigUInt64LE(96)}` : ""}`);
     }
   }
   for (const a of all) { const d = a.account.data, mg = d.length >= 4 ? d.readUInt32LE(0) : 0; if (mg !== 0x50534e49 && mg !== 0x52534e49) console.log(`   other account ${a.pubkey.toBase58()} ${d.length} B magic 0x${mg.toString(16)}`); }
