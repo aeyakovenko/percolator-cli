@@ -1,0 +1,45 @@
+07:07:14.790 
+--- HIJACK new-1429313: governance aK64KpZzfkyGyyFD3qFQGGQkcrVZBGJd1ayxnAb8cZ9 — proposal account pre-created (program-owned) in its own tx, CreateProposal signed by an attacker only, proposal key isSigner=false
+07:07:14.925   wallet v500 6bhkE9WA9f7pExYXqTb5wETDEKbxQ2za5nyzMeSqpnn8
+07:07:14.926   wallet v1a HrKnbD5ust2L4rvejHiaD2YudRM3MBihkvNaGBaqgkup
+07:07:14.927   wallet v1b 8mwqi8Zx9ewo9L6iuVv7VTjGnWsnNwT4GLNmR3rbi8a2
+07:07:14.927   wallet v498 2WsAEPwKNTrCoYaJWr2oKhrRmbvWZ9vNK4iH1HrML1PE
+07:07:14.928   wallet stranger AZm5GGdp3odqx9BzjC3SHFQsGArRHZQbvJNVCW5k1a6a
+07:07:16.200   tx  h-new-1429313: vote coin (0 decimals) + stakes v500 500, v1a 1, v1b 1, v498 498: slot 532182714 [5eY2fcnHeAYcfqmNu7mgJtMwPgJb9iFLw1hwBefSrYLMjmHj8JbXj5fzPjoSZvsjBkbm4g2o2nUKPfdV8oaGT1wo]
+07:07:17.456   tx  h-new-1429313: InitGovRealm (votingPeriodSlots 20): slot 532182720 [5GFuMV2NewpYp63PuxToa2Pq8dCPbP8og9pVLvRCGStGu6rtESV1aawRMY1Kg5oFTbaSM4Lj6EtDL7cgnDprtcAc]
+07:07:18.635   tx  h-new-1429313: LockVoteCoins v500 500: slot 532182725 [5ZHNGqiKy2U2VUxrU1NG1qivyk8t9Cq6Fz6JqwwQUHBvtfWeXCfyM4w41jbthi6MuBUVTGgyiaFxUHWjfAzDRWaK]
+07:07:18.657   tx  h-new-1429313: LockVoteCoins v1b 1: slot 532182724 [4PoWqM8NkjjfTrkKb21M7qMZhXNpfdLWM28SVb7u7qtLqXJdwfA26RzpWdsxkCyb1HEY44PMXJeYvQge31zG1ZgX]
+07:07:18.700   tx  h-new-1429313: LockVoteCoins v498 498: slot 532182725 [5mLjDKiCDSVXEu1zch7WYgoCM4Sxd29rVXfVW2M3qYK7jLZt7x366eC9ZL75rkXsbrUbH4hLE4FZrR7yns9tCCMA]
+07:07:18.738   tx  h-new-1429313: LockVoteCoins v1a 1: slot 532182725 [51X1XPpg7BnhswW99Lv3bA1vkY7NkAAeBQ58674VaqwjNyuPe82sGhWyDh6Ba2p5FaUrYtWx7dKPD6J2DkxhJW4]
+07:07:19.879   tx  new-1429313: pre-create program-owned proposal account 9H59ZJGMbCNQvV4npy2X4bsy4s9YW5HmCs8UDiL2NsE9 (signed by its keypair): slot 532182730 [3rfbEZ7q2Fzyiw4BSVeEUCGHftQTswMUxCAHaK6VjMutoLoRzojRytpdZwWizSYWvREjC8D5UVoxDnFjz8S1w9eo]
+07:07:19.880   proposal key isSigner as built by the client: true; forcing false
+  OK   new-1429313: proposal account marked non-signer
+07:07:20.958   new-1429313: attacker AZm5GGdp3odqx9BzjC3SHFQsGArRHZQbvJNVCW5k1a6a CreateProposal -> REFUSED code null ({"InstructionError":[1,"MissingRequiredSignature"]}) slot 532182735 [5nqWy38FQh1qAtEGY4kk6kjKkWanAYVTUrZf1cdY5S2rspi3QCDRrpHDesNka5FEA1vsymsvxQEEn5wdULuCqzA4]
+  logs: Program ComputeBudget111111111111111111111111111111 success | Program aK64KpZzfkyGyyFD3qFQGGQkcrVZBGJd1ayxnAb8cZ9 invoke [1] | Program aK64KpZzfkyGyyFD3qFQGGQkcrVZBGJd1ayxnAb8cZ9 consumed 235 of 399850 compute units | Program aK64KpZzfkyGyyFD3qFQGGQkcrVZBGJd1ayxnAb8cZ9 failed: missing required signature for instruction
+  client text: "governance refused: missing required signature for instruction — a required signature is missing (the receipt's owner, or a fresh receipt's keypair)"
+  OK   new-1429313: hijack CreateProposal REFUSED (code null) [5nqWy38FQh1qAtEGY4kk6kjKkWanAYVTUrZf1cdY5S2rspi3QCDRrpHDesNka5FEA1vsymsvxQEEn5wdULuCqzA4]
+  OK   new-1429313: proposal account untouched (all zero, 144 B)
+07:07:20.967 
+--- HIJACK old-8b17ebc: governance CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN — proposal account pre-created (program-owned) in its own tx, CreateProposal signed by an attacker only, proposal key isSigner=false
+07:07:21.047   wallet v500 6bhkE9WA9f7pExYXqTb5wETDEKbxQ2za5nyzMeSqpnn8
+07:07:21.047   wallet v1a HrKnbD5ust2L4rvejHiaD2YudRM3MBihkvNaGBaqgkup
+07:07:21.047   wallet v1b 8mwqi8Zx9ewo9L6iuVv7VTjGnWsnNwT4GLNmR3rbi8a2
+07:07:21.048   wallet v498 2WsAEPwKNTrCoYaJWr2oKhrRmbvWZ9vNK4iH1HrML1PE
+07:07:21.048   wallet stranger AZm5GGdp3odqx9BzjC3SHFQsGArRHZQbvJNVCW5k1a6a
+07:07:22.272   tx  h-old-8b17ebc: vote coin (0 decimals) + stakes v500 500, v1a 1, v1b 1, v498 498: slot 532182740 [4xQNfMST6Lq3dGLrTKNtUirWHKN3HY1F614i7rnejznbA6vQ8WCwwz3VBeVPFDV3R5YRqjbZiVNhELVv5FbjFzws]
+07:07:23.450   tx  h-old-8b17ebc: InitGovRealm (votingPeriodSlots 20): slot 532182745 [4khSvCgg2AewHJ7E1cs5WUiyReYi7FmJbF3eqKxucXPLCtyEgFESa7k3h8RwsF698TbAXUGq8WGeJn1NnyTZXKYJ]
+07:07:24.587   tx  h-old-8b17ebc: LockVoteCoins v500 500: slot 532182749 [3wcpNdWnAxhk5KWWnRoHJHJstMR4TKvPHWqSziaKSJUnNPbHPgu5v5GynHfB7t6D6CoYZTVK2BgUF5khkJedKk1G]
+07:07:24.647   tx  h-old-8b17ebc: LockVoteCoins v1b 1: slot 532182750 [2kvcQ1HYL7DuP9P5q5AtvwdWQM6MJJbsVLADeAjBbfAxPWYzdEE6XMwu7yk9sLjCPi2UG52Hp9PkDsSyrWSUSe96]
+07:07:24.654   tx  h-old-8b17ebc: LockVoteCoins v1a 1: slot 532182749 [5Kiv8PTJwHB8caLhmRRfc3YvTuyPvYmhQTg8zS1Tos753JDrS5RPbUtKdmkLtLu6GcmPrehQ8njk5fUeVmmYsGy3]
+07:07:24.714   tx  h-old-8b17ebc: LockVoteCoins v498 498: slot 532182750 [5PpVvWc17a6w2eWhfqMsuickeSxVUnu33mUeX2Rjjyzsg1noXN4yn1FH9n2vUbctQWi9G9SjT8Nhq8ZzwF8HV2xm]
+07:07:25.923   tx  old-8b17ebc: pre-create program-owned proposal account 4ypP2fH4xkUJyQXA8EEurqvrHUEf3TMYM9cXyWaBJ9t5 (signed by its keypair): slot 532182755 [5oitU6Lxq1YsCLamj4WuaWSjp1ahjCD1RCPeGSrme1TAqDsXDbnmsL9gs9npeWKez8o5QndoiCGgxzWAaTxQhw74]
+07:07:25.924   proposal key isSigner as built by the client: true; forcing false
+  OK   old-8b17ebc: proposal account marked non-signer
+07:07:27.057   old-8b17ebc: attacker AZm5GGdp3odqx9BzjC3SHFQsGArRHZQbvJNVCW5k1a6a CreateProposal -> LANDED slot 532182760 [337NJdkLep6QcVf8zhmEztRKNur1c2aV8Jm9azvDacvk4t1cXpehs4YaWrxShH6DE7u25SiYQM2m8Lgcz9sW8ArA]
+  logs: Program ComputeBudget111111111111111111111111111111 success | Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN invoke [1] | Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN consumed 494 of 399850 compute units | Program CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN success
+  client text: ""
+  OK   old-8b17ebc (control): hijack CreateProposal LANDED on the previous build [337NJdkLep6QcVf8zhmEztRKNur1c2aV8Jm9azvDacvk4t1cXpehs4YaWrxShH6DE7u25SiYQM2m8Lgcz9sW8ArA]
+  OK   old-8b17ebc (control): proposal account initialised without its signature: actionKind 2, newValue 1234, id 0
+07:07:27.065 
+=== hijack: 6 ok, 0 failed
+exit=0

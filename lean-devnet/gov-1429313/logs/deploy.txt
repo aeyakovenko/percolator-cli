@@ -1,0 +1,7 @@
+06:58:15.237 deploying governance_module.so (19808 B, sha256 9146fe2dcbe871afaaa108cdd5cb069fcbe310e9a9426ac0494a37bcf2a3ddf7) -> aK64KpZzfkyGyyFD3qFQGGQkcrVZBGJd1ayxnAb8cZ9 (devnet)
+06:58:22.737     Program Id: aK64KpZzfkyGyyFD3qFQGGQkcrVZBGJd1ayxnAb8cZ9
+06:58:22.737     Signature: 5zUi9RmELXrwcs6xvyqAK8hA6CjgBSD2n4e6h3dPCQt4xLSiHkDm1SvQc5bcRkFmifbDFzwdEkmveCcmUNPCsUYp
+  OK   governance_module aK64KpZzfkyGyyFD3qFQGGQkcrVZBGJd1ayxnAb8cZ9: on-chain code sha256 9146fe2dcbe871afaaa108cdd5cb069fcbe310e9a9426ac0494a37bcf2a3ddf7 == the fe3ad04 build (19808 B), upgrade authority = the funder
+06:58:22.778 
+=== deploy: 1 ok, 0 failed
+exit=0
