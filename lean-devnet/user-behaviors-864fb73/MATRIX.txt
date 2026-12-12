@@ -26,7 +26,8 @@ Files (all under lean-devnet/user-behaviors-864fb73/)
   01-deploy*.txt, bed/     the bed: deploy log (the first run stopped at an RPC error after the program deploys; the
                            second resumed it), manifest, price-driver log, production-liquidator log
   pins-864fb73.json        sha256 + length of the six ELFs deployed
-  build.sh                 the 864fb73 build script (fresh GitHub clone, lean-svm b8f100f); its elf.log / proofs.log
+  build.sh, build-elf-log.txt, build-proofs-log.txt   the 864fb73 build (fresh GitHub clone, lean-svm b8f100f): ELF pass
+                           (24/24 CERTIFIED, sha256s) and proof pass (PROOF-EXIT=0); originals
                            stay in /home/ubuntu/build-tree/864fb73 (*.log is git-ignored)
   proof-map.txt            per-behavior theorem map, with every cited statement read at HEAD (file:line)
   ProofMapAxioms.lean / -output.txt, genax.py     #print axioms for the 138 theorems cited
@@ -124,10 +125,10 @@ Legend for the proof columns
             or the existence form assumes a CPI contract or progress hypothesis ([CPI-H] / [PROG-H]), or some
             hypothesis fails on this bed.
   NOT       no theorem of the needed form.
+  {n} marks a statement whose name / signature / docstring was read but not its full body (proof-map.txt).
   Every "PROVEN" is about the Lean source under lean-svm's model, not about the .so bytes. That composition is
   #105 and is not repeated per row.
   Theorem names below drop the prefix "Percolator.Verify." File:line is in proof-map.txt.
-  {n} = signature and docstring read, body not read in full.
 
 =====================================================================================================================
 1. THE MATRIX
@@ -185,8 +186,9 @@ B2  Trader: open long / short / cross two-leg against the AMM; add; reduce at od
         ben C1    80 in, 76.958215 out      -3.04 on ~$1,800 at a fuller AMM inventory  17 bps
         ben RO    20 in, 19.893631 out      a 1,000-unit round trip into and out of the ADL'd BTC side
                                             (0.106, within the 50 bps limit)
-        tom M12   1-unit (dust) round trip cost 96 atoms: fee 1 atom per side (ceil) + the AMM's skewed quote
-                  near its cap, bounded by the limit.
+        tom M12   1-unit (dust) round trip cost 96 atoms. The trade fee is ceil'd to 1 atom per side
+                  (Kernels computeMarginReq). The rest is the AMM's quote, bounded by the trader's limit; the exact
+                  split was not measured.
   SAFE: PARTIAL
     PROVEN [C]:
       - TypedCoreExactRules.handleTradeWithMatcher_binds_limit_and_buy: every leg's fill <= maxQty and price within
@@ -206,9 +208,10 @@ B2  Trader: open long / short / cross two-leg against the AMM; add; reduce at od
       [C], and the Core admission only in the pure model and only at quotePrice = mark. Every fill here was 2-3 bps
       or more off the mark.
     - The counterparty is an accepted exception.
-    - NEW EVIDENCE for #104 (finding F1 below): off the mark, the Core admission is FALSE for a portfolio below IM
-      whose leg is larger than one AMM fill. Rows V5 / V5c: 107 on every close of vic's residual leg until vic
-      topped up to IM (V5d).
+    - Related, but NOT a #104 counterexample (finding F1 below): a PARTIAL off-mark hand-off by a seller who pays
+      spread must leave the seller at IM. vic's residual leg (V5 / V5c) was refused 107 until he topped up. There
+      the LP was LONG ETH, so the fill INCREASED the AMM's inventory (mode-2 hand-off): #104's opposite-inventory
+      hypothesis does not hold, and that is counterparty existence.
   UX-avoidable here (marked, not gaps):
     - NETTED (mode 4) for ordinary closes; the held-side flag for mode 1. instructions.ts MatcherLeg documents both.
     - Under ADL, close with mode 1 for exactly the close cap: core-math.ts legCloseCapExact.
@@ -250,7 +253,7 @@ B3  Trader liquidated; the liquidated user withdraws what is left
     - The mode-1 takeover of a SOLVENT leg did not run in this test. Only mode 0 did.
     - Withdrawing the remainder of a still-open two-leg or one-leg portfolio with a live oracle has no existence
       theorem (new gap N5: only the post-wind-down dust shape and stale-oracle single legs are covered).
-    - F1 below shows the exit of that remainder can need a top-up to IM.
+    - F1 below: the exit of that remainder can need a top-up (seller IM after each partial hand-off).
 
 ---------------------------------------------------------------------------------------------------------------------
 B4  Market winds down (stale oracle) with open positions incl. a bankrupt leg; clear / resolve / claim / withdraw
@@ -309,9 +312,12 @@ B4  Market winds down (stale oracle) with open positions incl. a bankrupt leg; c
     NOT PROVEN: no existence theorem for ClearDeadLeg of a LOSING or bankrupt-marked leg (#102). Exactly the step
     that landed here on wes's ETH leg (2gpcYqjS…) has no theorem, and the composed exit assumes OI = 0, while this
     wind-down started with OI 15,476 BTC / 633,333 ETH.
-  UX-avoidable: the order of the drain. Clear or refresh the other legs first, then probe and clear the bankrupt leg
-  (the sibling-freshness check refuses it with 122 otherwise). The liquidator's ClearDeadLeg path
-  (branch liquidator-clear-dead-leg) orders it so.
+  UX-avoidable: the order of the drain.
+    - Clearing a leg with a shortfall requires every sibling open leg refreshed (or probe-marked) in the same slot,
+      with its Market passed as a trailing account; 122 otherwise (upstream README.md:146 and ARCHITECTURE.md op 13).
+    - The first clear of wes's ETH leg sent no sibling refresh, which is consistent with the documented 122. The
+      exact failing check was not traced in the handler.
+    - Refresh / clear the siblings first, then probe and clear the bankrupt leg.
 
 ---------------------------------------------------------------------------------------------------------------------
 B5  Vault LP: deposit (live mark), queue, cancel, re-queue, withdraw; AMM-exit request / cancel; top-up
@@ -341,7 +347,8 @@ B5  Vault LP: deposit (live mark), queue, cancel, re-queue, withdraw; AMM-exit r
     - LW: see B4 (held through the wind-down).
   SAFE: PARTIAL
     PROVEN [C]:
-      - TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned (#95-C);
+      - TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned (#95-C); the #98 vault fixes
+        (TypedCompanionFixes.percolatorVault_*_enforces_ix_len / minDeposit_le_depositCap) are {n};
       - compiled_pv_deposit_updates_minShares_and_startSlot;
       - compiled_pv_requestWithdraw_locks_timer_and_cap; compiled_pv_cancelWithdraw_resets_start_slot;
       - TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds; compiled_pv_exitCap_gate_and_cap;
@@ -401,7 +408,9 @@ B6  Insurance and buffer LP: deposit, request, cancel, withdraw after the delay;
         floor(burn*cap/pending)), exactly what was paid every time);
       - the #98 marketId theorems; ins*_requires_owner_signer; insModule_close_requires_empty_receipt.
     PROVEN [C], kind 0 (insurance) only:
-      - deposit mint / minShares, request cap, share deltas.
+      - deposit mint / minShares (compiled_deposit_minShares_and_latest_startSlot {n}, insModule_deposit_share_mint
+        {n}), request cap (compiled_requestWithdraw_locks_timer), share deltas (insModule_withdraw_share_burn).
+      - compiled_deposit_binds_marketId and insuranceModule_deposit_enforces_ix_len are {n} as well.
       - The BUFFER pool's deposit mint, request cap and share deltas are NOT proven compiled (proof-map B6 KIND
         SCOPE).
     NOT PROVEN:
@@ -440,7 +449,8 @@ B7  Reward module: bid in a fee auction, settle, claim / "refund"
       - TypedRewardModuleSpecs.rewardModule_deposit_claim_conserved (bidder signs, epoch active / unsettled);
       - TypedRewardClaimExists.handleClaimQuote_closed_no_post / _unsettled_no_post (no double claim, no claim
         before settle);
-      - rewardModule_startEpoch_resolved_submin_clears (terminal drain conservation).
+      - rewardModule_startEpoch_resolved_submin_clears (terminal drain conservation);
+        reward_resolved_submin_zero_virt_clears [P] {n}.
     PURE MODEL ONLY [P]: pot math (paid + rollover = pot, Σ payouts <= paid).
     NOT PROVEN: SettleEpoch has NO theorem of any form (N1). Not one Verify file mentions handleSettleEpoch.
   EXITABLE: PARTIAL
@@ -537,29 +547,29 @@ N7  The share ledgers are not compiled trace invariants.   [medium]
     - There is no Σ-statement at all for the vault shares or the pool shares.
     - On chain they held at every row (check (ii) / (iii)).
 Not new (already #100-#105): the vault withdraw with delay / open legs (#100), the Core CPI contracts (#101), the
-losing-leg ClearDeadLeg (#102), multi-leg liquidation existence (#103), off-mark reduce-only admission (#104; F1
-adds a counterexample), ELF refinement (#105).
+losing-leg ClearDeadLeg (#102), multi-leg liquidation existence (#103), off-mark reduce-only admission (#104),
+ELF refinement (#105).
 
 =====================================================================================================================
 3. FINDINGS WITH TX EVIDENCE (no fund-losing bug; every invariant held at every step)
 =====================================================================================================================
-F1  A portfolio below IM whose leg is larger than ONE AMM fill cannot reduce at all without first topping up to IM.
-    For #104 this is a counterexample, not just a missing proof.
-    - Kernels.lean tradeCore, the mode 1 and mode 2 / 3 hand-off arms: a seller who pays an off-mark spread must
-      satisfy full IM after a PARTIAL close. Only a full close (totalIm = 0) is exempt.
-    - The OracleAmm fills at most maxFillQty per fill (99,523 ETH units here), so an above-MM / below-IM leg larger
-      than that can never take the exempt full close in one fill.
-    - Evidence: vic after liquidation, capital 0, ETH leg 240,000 units, lockedMm 9 < IM 18.
-        V5.close.*      107 x6
-        V5b.topup       +$1
-        V5c.close.*     107 x6
-        V5d.topup-to-im +$9
-        V5e             three fills, landed
-        V6              withdraw 18.640085
-    - Not a loss: the top-ups came back. But exit needs fresh capital up to IM, or a price move into liquidation,
-      or a keeper takeover.
-    - Owner decision: e.g. exempt reductions that strictly lower totalIm, or let the AMM fill a reduce-only close
-      past maxFill.
+F1  A PARTIAL off-mark close (hand-off) leaves the seller subject to the full IM check, so a portfolio between MM
+    and IM whose leg is larger than one AMM fill cannot start closing without a top-up.
+    Source: Kernels.lean tradeCore, the mode 2 / 3 arm. "If seller paid an execPrice spread, seller MUST satisfy full
+    fresh/locked IM on remaining open legs". Only a full close (totalIm = 0) is exempt.
+    The condition after each partial fill: capital + lockedMm (incl. the margin released by the fill) - spread >= IM
+    of the remainder.
+    - vic: lockedMm 9, IM 18, leg 240,000 > maxFill 99,523.
+    - By that arithmetic about $1.6 of top-up would have passed the first fill. A full top-up to IM is not needed;
+      vic's +$1 (V5b) was just short and his +$9 (V5d) was more than enough.
+    - The mode-1 off-mark arm has the analogous check in source (requirePortfolioIm of the side paying spread). It
+      was NOT exercised below IM here.
+    Evidence: the V5.close.* and V5c.close.* 107s are PREFLIGHT refusals (no signatures). The top-ups and closes
+    that landed are V5b (+1), V5d (+9), V5e (three fills) and V6 (withdraw 18.640085), all in ROWS.txt.
+    This is NOT a #104 counterexample: the LP was long ETH, so vic's sell increased the AMM's inventory, which makes
+    it counterparty existence.
+    Not a loss (the top-ups came back), but the exit needs fresh capital. Owner decision, e.g. exempt hand-offs that
+    strictly lower the seller's totalIm.
 F2  Pool Withdraw has no minPayout guard, so a leaving insurance LP can be front-run into the fronted-forfeit rule by
     any permissionless refresh in the same slot.
     - PI2: 50 in, 27.199313 out; the remaining LPs kept the 22.800687 once the front was repaid seconds later.
@@ -574,6 +584,28 @@ F4  (observation) The deploy's AMM caps (maxInvQty sized to the max-risk cross p
     - Ordinary users trading WITH the prize's direction get 602 (run "T", rows T2.long-BTC .. T5). BTC's ADL also
       blocks NETTED reducing fills (600; W2) and opening shorts until it clears.
     - All stated rules; deployment sizing, not protocol.
+F5  A bankrupt cross user keeps a sibling leg's margin or gain while the buffer LPs pay that user's bad debt. This
+    is the STATED per-leg waterfall, and its outcome depends on the order of permissionless ops.
+    - Upstream INVARIANTS.md:80: "loss order own-profit -> free collateral -> own lockedMm -> buffer min(sf, buffer)".
+    - README.md:202: a shortfall "cannot touch ... other legs' lockedMm".
+    - vic: the BTC buffer paid 12.849307 of vic's BTC bad debt (liquidator, 16:18:33). vic then got the ETH leg's
+      lockedMm back: 8.64 net of his top-ups (V6 7nu1c8z7…).
+    - wes: the ETH buffer paid 17.544354 at his ETH clear (2gpcYqjS…), and olga's buffer share lost 8.772177. wes
+      then claimed and withdrew his BTC gain 2.985258 (WD5 QpB7AvRV…, WD6 cQvwcg3X…). wes signed those clears
+      himself; every one of them is permissionless.
+    - Inferred from the documented waterfall, NOT tested: had BTC been resolved and wes's BTC gain claimed into his
+      free capital BEFORE the ETH clear, the "free collateral" step would have absorbed up to 2.985258 of the ETH
+      shortfall first. Whoever orders the permissionless ops (including the debtor) chooses whether the buffer LPs or
+      the debtor keep that amount.
+    - By the stated rules this is not a bug. Listed for the owner's question (1).
+NOT EXERCISED on this bed (no claim is made about them from devnet):
+  - a mode-1 takeover liquidation of a solvent leg (only mode 0 ran);
+  - the pro-rata haircut at resolve (both resolutions were 100%);
+  - the insurance marketId-mismatch zero-payout branch (it needs a reincarnated market key);
+  - multi-bidder pro-rata claims and the final-claim dust sweep (one bidder per epoch, so the dust is 0);
+  - AMM reduce-only quoting after an exit cooldown matured (the AX exit was cancelled within the cooldown);
+  - a mode-1 partial close below IM;
+  - a 2-leg op-23 batch in one instruction (each leg was its own TradeWithMatcher).
 Void / annotated rows (read ROWS.txt with these in mind):
   - Run "T" (T1 .. T10): every fill failed 602, so "T6.withdraw-too-much LANDED" withdrew from a portfolio with NO
     legs. The behaviors are covered by run "T2".
@@ -630,7 +662,7 @@ EXITABLE, provably:
     - each wind-down step except the losing-leg clear (#102).
   NOT PROVEN:
     - the vault exit (#100 / #101);
-    - close-to-flat off the mark (#104, with F1 as a counterexample below IM);
+    - close-to-flat off the mark (#104; F1 is a related IM-on-partial-close rule, not a counterexample);
     - liquidation of a cross (#103);
     - op 7 with open legs (N5);
     - rent closes (N4, N6).
