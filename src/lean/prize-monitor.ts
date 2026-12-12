@@ -8,7 +8,7 @@
  */
 import { parseInsPool, parseModuleInsReceipt, insShareValue, insPoolView, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT } from "./insurance-module.js";
 import { PublicKey } from "@solana/web3.js";
-import { MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE, REWARD_CFG_SIZE, MAGIC_REWARD, STATUS } from "./constants.js";
+import { MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE, REWARD_CFG_SIZE, MAGIC_REWARD, STATUS, MktOff } from "./constants.js";
 import { oracleFundingNetE6 } from "./abi.js";
 import { parseMarket, parseOracleAmmCtx, parseRewardCfg } from "./parsers.js";
 import { marketState, portfolioState, unsettledPnl, legNotional, type MktState } from "./liquidator.js";
@@ -154,7 +154,7 @@ export function decodeBountySnapshot(
   const nBase = markets.length + portfolios.length;
   if (accounts.length !== nBase + nExtra) throw new Error(`decodeBountySnapshot: expected ${nBase + nExtra} accounts, got ${accounts.length}`);
   const problems: string[] = [];
-  const mkByKey = new Map<string, { st: MktState; symbol: string }>();
+  const mkByKey = new Map<string, { st: MktState; symbol: string; resolvedNum: bigint; resolvedDen: bigint }>();
   const ms: BountyMarketState[] = markets.map((spec, i) => {
     const a = accounts[i];
     const st: BountyMarketState = { symbol: spec.symbol, ok: false, insurance: 0n, status: "MISSING", mark: 0n, oiLong: 0n, oiShort: 0n, rewardAccrued: 0n, insFronted: 0n,
@@ -163,7 +163,8 @@ export function decodeBountySnapshot(
     const bad = validateAccount(a, programId, MARKET_SIZE, MAGIC.MARKET);
     if (bad) { problems.push(`${spec.symbol} market: ${bad}`); st.status = "INVALID"; return st; }
     const m = parseMarket(buf(a));
-    mkByKey.set(spec.key.toBase58(), { st: marketState(spec.key, buf(a)), symbol: spec.symbol });
+    mkByKey.set(spec.key.toBase58(), { st: marketState(spec.key, buf(a)), symbol: spec.symbol,
+      resolvedNum: buf(a).readBigUInt64LE(MktOff.resolvedNum), resolvedDen: buf(a).readBigUInt64LE(MktOff.resolvedDen) });
     if (spec.insuranceAuth !== undefined && keyStr(m.insuranceAuth) !== keyStr(spec.insuranceAuth))
       problems.push(`${spec.symbol} market: insuranceAuth ${keyStr(m.insuranceAuth)} != expected ${keyStr(spec.insuranceAuth)}`);
     if (spec.bufferAuth !== undefined && keyStr(m.bufferAuth) !== keyStr(spec.bufferAuth))
@@ -186,10 +187,14 @@ export function decodeBountySnapshot(
     const p = portfolioState(spec.name, buf(a));
     let posPnl = 0n, legs = 0, unsettled = 0n, notional = 0n; const txt: string[] = [];
     for (const l of p.legs) {
-      posPnl += l.posPnl;
+      // on a RESOLVED market a stored gain is worth only what ClaimResolved pays: floor(posPnl * resolvedNum / resolvedDen)
+      const rm = mkByKey.get(l.market);
+      posPnl += rm && rm.st.status === STATUS.RESOLVED && l.posPnl > 0n
+        ? (rm.resolvedDen === 0n ? 0n : (l.posPnl * rm.resolvedNum) / rm.resolvedDen)
+        : l.posPnl;
       if (l.side === 0 || l.rawBasis === 0n) continue;
       legs++;
-      const m = mkByKey.get(l.market);
+      const m = rm;
       if (!m) { txt.push(`? ${l.side === 1 ? "L" : "S"} ${l.rawBasis}`); problems.push(`${spec.name}: a leg on a market that is not watched (${l.market})`); continue; }
       unsettled += unsettledPnl(m.st, l); notional += legNotional(m.st, l);
       txt.push(`${m.symbol} ${l.side === 1 ? "L" : "S"} ${l.rawBasis}`);

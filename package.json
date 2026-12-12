@@ -11,7 +11,7 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "typecheck:tests": "tsc -p tsconfig.tests.json",
-    "test:unit": "tsx --test tests/lean/atomic-bundle.test.ts tests/lean/audit-137-141.test.ts tests/lean/builders.test.ts tests/lean/incentives.test.ts tests/lean/incentives-ux.test.ts tests/lean/governance-veto.test.ts tests/lean/cross-plan.test.ts tests/lean/leg-markets.test.ts tests/lean/liquidator.test.ts tests/lean/live-golden.test.ts tests/lean/mask.test.ts tests/lean/oracle-clamp.test.ts tests/lean/pyth.test.ts tests/lean/quote-trigger.test.ts tests/lean/round8-accounts.test.ts tests/lean/spend-budget.test.ts",
+    "test:unit": "tsx --test tests/lean/prize-monitor-resolved.test.ts tests/lean/atomic-bundle.test.ts tests/lean/audit-137-141.test.ts tests/lean/builders.test.ts tests/lean/incentives.test.ts tests/lean/incentives-ux.test.ts tests/lean/governance-veto.test.ts tests/lean/cross-plan.test.ts tests/lean/leg-markets.test.ts tests/lean/liquidator.test.ts tests/lean/live-golden.test.ts tests/lean/mask.test.ts tests/lean/oracle-clamp.test.ts tests/lean/pyth.test.ts tests/lean/quote-trigger.test.ts tests/lean/round8-accounts.test.ts tests/lean/spend-budget.test.ts",
     "typecheck:scripts": "tsc -p tsconfig.scripts-check.json",
     "test": "npm run -s test:unit"
   },
