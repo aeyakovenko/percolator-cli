@@ -613,7 +613,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   // is all inventory <= 2 x the LP's equity, the same total as the utilisation ceiling; planCross sizes inside 95 % of it.
   const HUGE = 1n << 60n;
   const crossSize: CrossPlan | null = CROSS_LEV_BPS > 0n ? planCross({ equity: CROSS_EQ, leverageBps: CROSS_LEV_BPS, imBps: IM_BPS, lp: { equity: LP_EQ, maxUtilBps: AMM_UTIL_PLAN, allowedCount: 2n },
-    legs: SYMS.map((s, i) => ({ symbol: s, takerIsLong: i === 0, mark: mk[s].price, maxInvQty: HUGE, maxFillQty: HUGE, lpInvSameSide: 0n, held: 0n })) }) : null;
+    legs: SYMS.map((s, i) => ({ symbol: s, takerIsLong: i === 0, mark: mk[s].price, maxInvQty: HUGE, maxFillQty: HUGE, lpInvSameSide: 0n, held: 0n, minMm: MIN_MM })) }) : null;
   if (crossSize) { const im = (crossSize.notional * IM_BPS + 9_999n) / 10_000n, cap = LP_EQ / AMM_ENTRY_IM_DIV;
     ck.note(`AMM entry cap (609): the cross leaves the LP with ~$${U(im)} of initial margin against the $${U(cap)} it may carry when a fill adds inventory (a tenth of its $${U(LP_EQ)}) = ${cap > 0n ? (im * 100n) / cap : 0n} % used; $${U(cap > im ? ((cap - im) * 10_000n) / IM_BPS : 0n)} of notional is left for other takers (the canary). Fills that REDUCE its inventory — closes, the liquidator unloading a leg of this cross — are never capped`); }
   // the probe fill happens while the vault holds only VAULT_PROBE: its margin is charged at the minMm floor at least, and that

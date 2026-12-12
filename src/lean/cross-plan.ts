@@ -33,6 +33,9 @@ export interface CrossLegInput {
   lpInvSameSide: bigint;
   /** units the cross portfolio already holds on this leg's side (a resumed run) */
   held: bigint;
+  /** Market.minMm: the core and the matcher charge a non-flat leg max(ceil(notional x imBps / 1e4), minMm) of
+   *  initial margin (#143). Optional for old callers (0 = linear only). */
+  minMm?: bigint;
 }
 export interface CrossPlanInput {
   /** the cross portfolio's collateral (capital + locked margin), micro-USD */
@@ -100,7 +103,13 @@ export function planCross(i: CrossPlanInput): CrossPlan {
   // 9db4c10: the matcher admits an inventory-increasing fill only while the LP's TOTAL initial margin stays within a
   // tenth of its equity (609), ten times tighter than the LP portfolio's own initial-margin limit
   const lpRoom = ((i.lp.equity / AMM_ENTRY_IM_DIV) * use) / BPS - (i.lp.otherIm ?? 0n);
-  const imOf = (ls: CrossLegPlan[]) => ls.reduce((a, l) => a + ceilDiv(l.notional * i.imBps, BPS), 0n);
+  // #143: a non-flat leg's initial margin is max(linear, minMm), as the core and the matcher's entry cap charge it
+  const legIm = (notional: bigint, k: number) => {
+    if (notional === 0n) return 0n;
+    const lin = ceilDiv(notional * i.imBps, BPS), floor = i.legs[k].minMm ?? 0n;
+    return lin > floor ? lin : floor;
+  };
+  const imOf = (ls: CrossLegPlan[]) => ls.reduce((a, l, k) => a + legIm(l.notional, k), 0n);
   // #139.2: both limits are on the SUM of the legs' initial margin, and a held leg (a resumed, uneven cross) is
   // never reduced: its margin is committed first and only what is left goes to the legs still to open. fit() cuts
   // the plan to the highest common notional LEVEL L (each leg at clamp(L, held, planned)) whose total IM fits `room`
@@ -109,7 +118,14 @@ export function planCross(i: CrossPlanInput): CrossPlan {
     const at = (lvl: bigint) => ls.map((l, k) => { const src = i.legs[k]; let q = (lvl * POS) / src.mark; if (q > l.qty) q = l.qty; if (q < src.held) q = src.held; return q === l.qty ? l : mkLeg(src, q, limit, l.caps); });
     let lo = 0n, hi = ls.reduce((a, l) => (l.notional > a ? l.notional : a), 0n);
     while (lo < hi) { const mid = (lo + hi + 1n) / 2n; if (imOf(at(mid)) <= room) lo = mid; else hi = mid - 1n; }
-    return at(lo);
+    const out = at(lo);
+    // #143: a cross is all its legs or none. When the best level rounds one leg to 0 while another opens, every
+    // level at which both are non-zero costs more margin (monotone in the level) and does not fit either.
+    if (out.some((l) => l.qty === 0n) && out.some((l) => l.qty > 0n)) {
+      notes.push(`the ${limit === "lpMargin" ? "AMM's entry cap" : "portfolio's own margin"} leaves room for only some of the legs (each non-flat leg costs at least its minMm): nothing more is opened`);
+      return out.map((l, k) => (i.legs[k].held === l.qty ? l : mkLeg(i.legs[k], i.legs[k].held, limit, l.caps)));
+    }
+    return out;
   };
   const ownRoom = (i.equity * use) / BPS;
   if (imOf(legs) > ownRoom) {
@@ -121,7 +137,7 @@ export function planCross(i: CrossPlanInput): CrossPlan {
     legs = fit(legs, lpRoom > 0n ? lpRoom : 0n, "lpMargin");
     notes.push(`the AMM's entry cap (the LP's initial margin, ${i.imBps} bps of everything it carries, within a tenth of its equity $${usd(i.lp.equity)}) allows $${usd(maxNot)} of opposite notional at ${use / 100n}% of that cap`);
   }
-  const held = i.legs.reduce((a, l) => a + ceilDiv(notionalAtMark(l.held, l.mark) * i.imBps, BPS), 0n);
+  const held = i.legs.reduce((a, l, k) => a + legIm(notionalAtMark(l.held, l.mark), k), 0n);
   if (held > ownRoom || held > (lpRoom > 0n ? lpRoom : 0n)) notes.push("what the cross already holds is over a margin limit by itself: nothing more is opened");
   const notional = legs.reduce((a, l) => a + l.notional, 0n);
   return { legs, notional, leverageBps: (notional * BPS) / i.equity, lpLeverageBps: i.lp.equity > 0n ? (notional * BPS) / i.lp.equity : 0n, askedBps: asked, notes };
