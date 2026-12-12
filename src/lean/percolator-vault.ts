@@ -434,9 +434,13 @@ export function pvRequestProblem(vault: Pick<PvVault, "totalShares">, receipt: P
   return null;
 }
 /** The first slot a WithdrawVault of the receipt's queued shares (delay 0: of any of its shares) passes the slot
- *  gates, or null when the vault has a withdraw delay and nothing is queued (RequestWithdrawVault first). */
-export function pvWithdrawReadySlot(vault: Pick<PvVault, "lockupSlots" | "withdrawDelaySlots">, receipt: Pick<PvReceipt, "lastDepositSlot" | "pendingWithdrawShares" | "withdrawUnlockSlot">): bigint | null {
-  const lock = receipt.lastDepositSlot + vault.lockupSlots;
+ *  gates, or null when the vault has a withdraw delay and nothing is queued (RequestWithdrawVault first). Pass `f`
+ *  like pvWithdrawProblem: while the vault holds a position the slot of the last deposit itself is excluded (#140.3;
+ *  it only matters with lockupSlots == 0). */
+export function pvWithdrawReadySlot(vault: Pick<PvVault, "lockupSlots" | "withdrawDelaySlots">, receipt: Pick<PvReceipt, "lastDepositSlot" | "pendingWithdrawShares" | "withdrawUnlockSlot">,
+  f?: Pick<PvPortfolioView, "totalIm">): bigint | null {
+  let lock = receipt.lastDepositSlot + vault.lockupSlots;
+  if (f && f.totalIm > 0n && lock <= receipt.lastDepositSlot) lock = receipt.lastDepositSlot + 1n;
   if (vault.withdrawDelaySlots === 0n) return lock;
   if (receipt.pendingWithdrawShares === 0n) return null;
   return lock > receipt.withdrawUnlockSlot ? lock : receipt.withdrawUnlockSlot;

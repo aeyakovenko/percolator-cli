@@ -84,3 +84,18 @@ test("#138.3 FeeSettler: a lookup that keeps FAILING (429 / timeout) keeps the e
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// ---------------------------------------------------------------- issue #140.3
+import { pvWithdrawReadySlot as readySlot, pvWithdrawProblem as withdrawProblem } from "../../src/lean/index.js";
+test("#140.3 pvWithdrawReadySlot: no lockup, no delay and a vault WITH a position -> ready one slot after the deposit, like pvWithdrawProblem", () => {
+  const v = { totalShares: 10_000_000n, lockupSlots: 0n, withdrawDelaySlots: 0n };
+  const rc = { shares: 1_000_000n, lastDepositSlot: 100n, pendingWithdrawShares: 0n, withdrawUnlockSlot: 0n };
+  for (const totalIm of [0n, 5n]) {
+    const f = { totalIm }, ready = readySlot(v, rc, f)!;
+    assert.equal(withdrawProblem(v, rc, 1n, ready, f), null, `totalIm ${totalIm}: ready at ${ready}`);
+    if (ready > 0n) assert.notEqual(withdrawProblem(v, rc, 1n, ready - 1n, f), null, `totalIm ${totalIm}: not before ${ready}`);
+  }
+  assert.deepEqual([readySlot(v, rc, { totalIm: 5n }), readySlot(v, rc, { totalIm: 0n }), readySlot(v, rc)], [101n, 100n, 100n]);
+  // a lockup already ends after the deposit slot: unchanged
+  assert.equal(readySlot({ ...v, lockupSlots: 10n }, rc, { totalIm: 5n }), 110n);
+});
