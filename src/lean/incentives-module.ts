@@ -433,7 +433,9 @@ export interface IncRewardStatus {
   payout: { amount: bigint; final: boolean } | null;
   /** what a SubmitReceipt landing now would add (exact), and to which epoch: the previous one while its grace window
    *  is open and the receipt can still be counted for it, else the current one */
-  unsubmitted: { epoch: bigint; delta: bigint; submitClosesSlot: bigint } | null;
+  unsubmitted: { epoch: bigint; delta: bigint; submitClosesSlot: bigint;
+    /** nobody opened the epoch's pool yet: the submit opens it, which only works until the epoch's END (= submitClosesSlot) */
+    poolUnopened?: true } | null;
   /** the receipt has a queued withdrawal: it earns nothing from the request slot on until CancelWithdraw */
   queued: boolean;
   /** the checkpoint's rent comes back with CloseReceiptCheckpoint (owner-signed) once nothing is unclaimed */
@@ -462,7 +464,9 @@ export function incRewardStatus(a: { cfg: IncentiveConfig; target: IncentiveTarg
       const s = incEpochSlots(cfg, e), counted = chk && chk.lastEpoch === e ? chk.lastCountedSlot : 0n;
       const w = incEffValue(a.target.activeWeight, a.target.pendingWeight, a.target.pendingActivateEpoch, e);
       const delta = incScoreDelta({ shares: receipt.shares, pendingShares: receipt.pendingShares, startSlot: receipt.startSlot, requestSlot: receipt.requestSlot, countedSlot: counted, weight: w, epochLenSlots: cfg.epochLenSlots, epochStart: s.start, epochEnd: s.end, slot });
-      if (delta > 0n || e === epochNow) { unsubmitted = { epoch: e, delta, submitClosesSlot: s.claimOpen }; if (delta > 0n) break; }
+      // #141.1: an epoch whose pool nobody opened yet can only be submitted while it is CURRENT (InitEpochPool: 803
+      // after its end), so its deadline is the epoch's end, not the grace window's
+      if (delta > 0n || e === epochNow) { unsubmitted = { epoch: e, delta, submitClosesSlot: a.pools.has(e) ? s.claimOpen : s.end, ...(a.pools.has(e) ? {} : { poolUnopened: true }) }; if (delta > 0n) break; }
     }
   }
   const owed = chk && !chk.hasClaimed && chk.epochScore > 0n;
@@ -472,8 +476,14 @@ export function incRewardStatus(a: { cfg: IncentiveConfig; target: IncentiveTarg
   else if (unsubmitted && unsubmitted.delta > 0n && chk && owed && unsubmitted.epoch === chk.lastEpoch && unsubmitted.epoch !== epochNow) { next = "submit-prev"; text = `submit ${fmtEp(unsubmitted.epoch)} again before slot ${unsubmitted.submitClosesSlot}: +${unsubmitted.delta} score (its slots up to the epoch's end are not counted yet)`; }
   else if (unsubmitted && unsubmitted.delta > 0n && chk && owed && unsubmitted.epoch === epochNow && chk.lastEpoch === epochNow) { next = "submit"; text = `${fmtEp(chk.lastEpoch)}: score ${chk.epochScore} so far (+${unsubmitted.delta} since the last submit); submit it again between slot ${incEpochSlots(cfg, chk.lastEpoch).end} and ${unsubmitted.submitClosesSlot} (its grace window) to count the whole epoch, then claim from slot ${scored!.claimOpenSlot}`; }
   else if (owed) { next = "wait-claim"; text = `${fmtEp(chk!.lastEpoch)}: score ${chk!.epochScore}, ~${payout?.amount ?? 0n} reward atoms (estimate until slot ${scored!.claimOpenSlot}, when claims open)${unsubmitted && unsubmitted.delta > 0n && unsubmitted.epoch > chk!.lastEpoch ? `; then claim it and submit ${fmtEp(unsubmitted.epoch)} (+${unsubmitted.delta} so far — nothing is lost by waiting)` : ""}`; }
+  // #141.2: a queued receipt still has the score of its slots BEFORE the request to submit (incSubmitNow sends it)
+  else if (unsubmitted && unsubmitted.delta > 0n) {
+    next = unsubmitted.epoch === epochNow ? "submit" : "submit-prev";
+    text = `submit ${fmtEp(unsubmitted.epoch)} before slot ${unsubmitted.submitClosesSlot}: +${unsubmitted.delta} score so far` +
+      (unsubmitted.poolUnopened ? ` (its pool is not opened yet: this submit opens it, which only works until the epoch ends at slot ${unsubmitted.submitClosesSlot})` : "") +
+      (queued ? " — the slots before your queued withdrawal; nothing more accrues until CancelWithdraw" : unsubmitted.epoch === epochNow ? " (submit again in its last half-epoch grace window to count the rest)" : "");
+  }
   else if (queued) { next = "queued"; text = "a withdrawal is queued: the receipt earns nothing from its request slot on (CancelWithdraw to earn again)"; }
-  else if (unsubmitted && unsubmitted.delta > 0n) { next = unsubmitted.epoch === epochNow ? "submit" : "submit-prev"; text = `submit ${fmtEp(unsubmitted.epoch)} before slot ${unsubmitted.submitClosesSlot}: +${unsubmitted.delta} score so far${unsubmitted.epoch === epochNow ? " (submit again in its last half-epoch grace window to count the rest)" : ""}`; }
   else if (!receipt && closable) { next = "close"; text = `nothing left to claim: close the checkpoint to get its ${a.chkLamports ?? "?"} lamports of rent back`; }
   else text = receipt ? "nothing to do right now" : "no live receipt";
   return { slot, epochNow, scored, payout, unsubmitted, queued, closable, rentLamports: a.chkLamports ?? null, next, text };

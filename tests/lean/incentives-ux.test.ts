@@ -193,3 +193,29 @@ test("a submit that would score 0 is not sent (it would only pay the checkpoint 
   const fresh: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 0n, 0n, 1_070n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
   assert.equal((await incSubmitNow(chain(fresh, 1_070n), bind, a)).ixs.length, 0);
 });
+
+test("#141.1 status: an epoch whose pool nobody opened must be submitted before the epoch ENDS (InitEpochPool 803 after), not before the grace window closes", () => {
+  const s = st(1_035n, null, vaultReceipt(), new Map());
+  assert.equal(s.next, "submit"); assert.equal(s.unsubmitted!.epoch, 0n); assert.equal(s.unsubmitted!.delta, 3_500n);
+  assert.equal(s.unsubmitted!.submitClosesSlot, 1_040n, "the end of epoch 0, not its grace window (1060)");
+  assert.equal(s.unsubmitted!.poolUnopened, true);
+  assert.match(s.text, /before slot 1040.*pool is not opened yet/);
+  // once the pool exists the grace window applies again
+  const p = st(1_035n, null, vaultReceipt(), pools([0n]));
+  assert.deepEqual([p.unsubmitted!.submitClosesSlot, p.unsubmitted!.poolUnopened], [1_060n, undefined]);
+});
+
+test("#141.2 status: a PARTIAL withdrawal request does not hide the score of the slots before it (incSubmitNow would submit it)", async () => {
+  // 4000 shares, 2000 queued at 1030, no checkpoint; at 1045 epoch 0's grace window is open: 2000 x 30 / 40 = 1500
+  const s = st(1_045n, null, vaultReceipt(4_000n, 2_000n, 1_030n, 900n), pools([0n], [1n]));
+  assert.equal(s.queued, true);
+  assert.deepEqual([s.next, s.unsubmitted!.epoch, s.unsubmitted!.delta, s.unsubmitted!.submitClosesSlot], ["submit-prev", 0n, 1_500n, 1_060n]);
+  assert.match(s.text, /submit epoch 0 before slot 1060: \+1500 .*queued withdrawal/);
+  // the planner agrees: the plain submit sends SubmitReceipt(epoch 0) for exactly those slots
+  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 2_000n, 1_030n, 900n)], [deriveIncPool(INC, CFG, 0n), poolBuf(0n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+  const plan = await incSubmitNow(chain(acc, 1_045n), bind, { receipt: RECEIPT, targetKey: VAULT, owner: OWNER });
+  assert.deepEqual([plan.status, plan.epoch], ["submit-prev", 0n]); assert.match(plan.why, /\+1500/);
+  // nothing left before the request: "queued" as before
+  const q = st(1_070n, chkBuf(1n, 0n, false, 1_050n), vaultReceipt(4_000n, 1n, 1_050n), pools([1n]));
+  assert.equal(q.next, "queued");
+});
