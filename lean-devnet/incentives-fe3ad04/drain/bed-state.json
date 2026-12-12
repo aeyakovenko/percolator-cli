@@ -1,0 +1,72 @@
+{
+ "portfolios": {
+  "victim": "3yTKbj3X9M8xoLnDoy3pmjeHgj5MZAQFrwfDxgkFajMj"
+ },
+ "signatures": [
+  {
+   "label": "victim: InitPortfolio + DepositCollateral $20.000000",
+   "sig": "24gUnJQn4tbNkzXrkHDgYDyaL9qiL4NWaEJa5pKBwoAzLYuQjqYJnXquMdftq134qE9KcrQvpq2y1BUNbtdyhihx",
+   "at": "2026-12-12T05:31:49.596Z"
+  },
+  {
+   "label": "victim: short 6000 BTC against the vault's OracleAmm",
+   "sig": "43wvcdifKhBbM6k4pQ5HsrsUQBA8UADUzkq3JunHe2UAVLGtk6yqy1KyX8q3FxPgv9adHCtUdzVpheLZy9HNW7LC",
+   "at": "2026-12-12T05:31:50.781Z"
+  },
+  {
+   "label": "victim: short 5702 BTC against the vault's OracleAmm",
+   "sig": "5RSYrVnwqTkR5GdnnZbwHq5iku8qf5eA6uV8gxKaeThFCqbVx5WpsLZeJcnkhKEyG22nPP9cy9AHuBjqskjyy3x5",
+   "at": "2026-12-12T05:31:51.906Z"
+  },
+  {
+   "label": "victim: short 5404 BTC against the vault's OracleAmm",
+   "sig": "Cbfagbn43ijSnoWvnXfMYSFUKgrf2KweBRizKsjdJJKJeZSN4fLaXeHtihUGTmhKtFkvA21UjvPiP3Y6BTDjrCG",
+   "at": "2026-12-12T05:31:53.546Z"
+  },
+  {
+   "label": "victim: short 5106 BTC against the vault's OracleAmm",
+   "sig": "5ynmKEcpzhTD3fWKNsGEPuZApKQQRvwGKZ7iHyjXC68xrkyL9AAfkyhgxmD7Nf1rRcnbVp8itBxDv9cjwdYMdCYs",
+   "at": "2026-12-12T05:31:54.749Z"
+  },
+  {
+   "label": "victim: short 4808 BTC against the vault's OracleAmm",
+   "sig": "5zMoQ9qBmB4WobyEWwJYT2PUP7Nn5Vxuvd86d2ETyY55yDYQL3V9ihprBw4tJHH9ptanEECKL3B4jaUEiVTHmeYn",
+   "at": "2026-12-12T05:31:55.959Z"
+  },
+  {
+   "label": "victim: short 4510 BTC against the vault's OracleAmm",
+   "sig": "4CM1qeNdWHD5exTN87XFA4wHgxoArZ6U33Ljxt19erj2dVy12yoWNN5xSdDLt5WXbsNtj9hXExtPFFUWLjt8V8BS",
+   "at": "2026-12-12T05:31:57.174Z"
+  },
+  {
+   "label": "victim: short 4212 BTC against the vault's OracleAmm",
+   "sig": "4bQ3ny7cbkknWAp6Wxpc3sQyDrZMTmv3GsWajDiSApZbJBRAUXknfPTHHHu4tPasDmMzWsdZEHHaBd3QWA2qHkPT",
+   "at": "2026-12-12T05:31:58.283Z"
+  },
+  {
+   "label": "victim: short 4100 BTC against the vault's OracleAmm",
+   "sig": "2DoZPZiuVyNNr9qHuLmno6JRP8JE4NXMtxsJbppaeopvbcqFRS67Cy75wqpFnqAF5RYvJ13JkkMqnoqB3pzLozrh",
+   "at": "2026-12-12T05:31:59.484Z"
+  },
+  {
+   "label": "victim: short 3802 BTC against the vault's OracleAmm",
+   "sig": "55rekVtLrmigB5itkyXQVnpK5x6DLh8d7zNAc875WMxgbtvnSJCJo5Krzgdjr8b1SV5nxzfpGLoAwXbJ64x6Qti9",
+   "at": "2026-12-12T05:32:00.691Z"
+  },
+  {
+   "label": "victim: short 3504 BTC against the vault's OracleAmm",
+   "sig": "5he9Qg4fuedbbGwQ35egVEZc681R4L2xftUJDZuym3277x2yydsakmTGe3AgiLgYCBXVvaBjsazSYN6SLj6vjxB9",
+   "at": "2026-12-12T05:32:01.892Z"
+  },
+  {
+   "label": "victim: short 3206 BTC against the vault's OracleAmm",
+   "sig": "iNXBXCRCFGChWf73BN97jeJCQWqhs1BMHp7hW6p3r9T44h3JossVtWjacv6zrHhPUY8WRNxD7HbmWvQXeLcn9Rc",
+   "at": "2026-12-12T05:32:03.503Z"
+  },
+  {
+   "label": "victim: short 2908 BTC against the vault's OracleAmm",
+   "sig": "3L2ZkTZRvCfvUekPSnn1bqYMQhwtc5GUPro1aX874Hba7AusseXe5Vorg2v3Y1EGpd67sJcCmyQDcRjNcBBYpKgT",
+   "at": "2026-12-12T05:32:04.689Z"
+  }
+ ]
+}

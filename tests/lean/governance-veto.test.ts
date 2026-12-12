@@ -1,7 +1,9 @@
 /**
  * percolator-lean 8b17ebc (instant veto): the governance client (governance-module.ts) and the incentives client's
- * new layouts / VetoPendingActivation, byte-exact against accounts and instructions captured on DEVNET by
- * scripts/_gov-veto-devnet.ts (tests/lean/fixtures/gov-veto-8b17ebc.json: governance CanbFWMB…, incentives CQRNKW8u…).
+ * VetoPendingActivation, byte-exact against accounts and instructions captured on DEVNET by scripts/_gov-veto-devnet.ts.
+ * Governance accounts / instructions: tests/lean/fixtures/gov-veto-8b17ebc.json (governance CanbFWMB…, whose ELF fe3ad04
+ * left byte-identical). Incentives accounts / instructions: tests/lean/fixtures/gov-veto-fe3ad04.json (the same flow
+ * re-run against the fe3ad04 incentives BJo1TfY4…: 208 B cfg with weightReserve, per-target pools).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,21 +12,25 @@ import { PublicKey, SystemProgram, type TransactionInstruction } from "@solana/w
 import {
   GOV_PROP_SIZE, GOV_REALM_SIZE, GOV_IX, GOV_ACTION, govVetoProposal, govCreateVetoProposal, govCreateProposal, govCloseProposal, govFinalizeProposal, parseGovProposal, parseGovRealm,
   govVetoFloor, govVetoPasses, govMajority, govVetoStatus, deriveGovVoteRecord, govCastVote,
-  INC_CFG_SIZE, INC_TARGET_SIZE, INC_IX, parseIncentiveConfig, parseIncentiveTarget, incVetoPendingActivation, incProposalTarget, incVetoableChanges, incApplyGovProposal, deriveIncApplied, deriveIncTarget,
+  INC_CFG_SIZE, INC_TARGET_SIZE, INC_IX, parseIncentiveConfig, parseIncentiveTarget, parseIncEpochPool, incVetoPendingActivation, incProposalTarget, incVetoableChanges, incApplyGovProposal, deriveIncApplied, deriveIncTarget,
   explainLeanError,
 } from "../../src/lean/index.js";
 
 const FX = JSON.parse(fs.readFileSync(new URL("./fixtures/gov-veto-8b17ebc.json", import.meta.url), "utf8"));
-const GOV = new PublicKey(FX.governance), INC = new PublicKey(FX.incentives);
-const acc = (n: string) => { const a = FX.accounts[n]; assert.ok(a, `fixture account ${n}`); return { key: new PublicKey(a.key), data: Buffer.from(a.data, "base64"), a }; };
-interface CapIx { programId: string; keys: { pubkey: string; isSigner: boolean; isWritable: boolean }[]; data: string }
-const txIxs = (n: string): CapIx[] => { const t = FX.txs[n]; assert.ok(t, `fixture tx ${n}`); return t.ixs; };
+const FXI = JSON.parse(fs.readFileSync(new URL("./fixtures/gov-veto-fe3ad04.json", import.meta.url), "utf8"));
+const GOV = new PublicKey(FX.governance), INC = new PublicKey(FXI.incentives);
+const bytes = (x: any) => (typeof x === "string" ? Buffer.from(x, "base64") : Buffer.from(x?.data ?? x));
+const accOf = (fx: any) => (n: string) => { const a = fx.accounts[n]; assert.ok(a, `fixture account ${n}`); return { key: new PublicKey(a.key), data: bytes(a.data), a }; };
+/** governance records (8b17ebc run; the governance ELF is unchanged) / incentives records (fe3ad04 run) */
+const acc = accOf(FX), iacc = accOf(FXI);
+interface CapIx { programId: string; keys: { pubkey: string; isSigner: boolean; isWritable: boolean }[]; data: any }
+const txIxs = (n: string, fx: any = FX): CapIx[] => { const t = fx.txs[n]; assert.ok(t, `fixture tx ${n}`); return t.ixs; };
 /** the builder's instruction == the one that landed: program, account order, data bytes, signer flags exactly; a
  *  writable meta of the builder is writable in the compiled message (which merges flags across the tx's instructions) */
 function sameIx(built: TransactionInstruction, cap: CapIx, exactWritable: boolean) {
   assert.equal(built.programId.toBase58(), cap.programId);
   assert.deepEqual(built.keys.map((k) => k.pubkey.toBase58()), cap.keys.map((k) => k.pubkey));
-  assert.equal(built.data.toString("hex"), Buffer.from(cap.data, "base64").toString("hex"));
+  assert.equal(built.data.toString("hex"), bytes(cap.data).toString("hex"));
   built.keys.forEach((k, i) => {
     assert.equal(k.isSigner, cap.keys[i].isSigner, `signer flag of key ${i}`);
     if (exactWritable) assert.equal(k.isWritable, cap.keys[i].isWritable, `writable flag of key ${i}`);
@@ -32,25 +38,29 @@ function sameIx(built: TransactionInstruction, cap: CapIx, exactWritable: boolea
   });
 }
 
-test("8b17ebc layouts: IncentiveConfig 200 B (pendingMintPropId @192), IncentiveTarget 144 B (pendingPropId @136); GovProposal unchanged 144 B", () => {
-  assert.equal(INC_CFG_SIZE, 200); assert.equal(INC_TARGET_SIZE, 144); assert.equal(GOV_PROP_SIZE, 144); assert.equal(GOV_REALM_SIZE, 88);
-  const g = acc("cfg-genesis"); assert.equal(g.data.length, 200);
+test("fe3ad04 layouts on devnet: IncentiveConfig 208 B (pendingMintPropId @192, weightReserve @200), IncentiveTarget 144 B (pendingPropId @136); GovProposal unchanged 144 B", () => {
+  assert.equal(INC_CFG_SIZE, 208); assert.equal(INC_TARGET_SIZE, 144); assert.equal(GOV_PROP_SIZE, 144); assert.equal(GOV_REALM_SIZE, 88);
+  const g = iacc("cfg-genesis"); assert.equal(g.data.length, 208);
   const c0 = parseIncentiveConfig(g.data);
-  assert.equal(c0.targetCount, 2n); assert.equal(c0.pendingMintPropId, 0n); assert.equal(c0.activeMintBps, 10_000n);
-  const pm = acc("cfg-pending-mint"), c1 = parseIncentiveConfig(pm.data);
+  assert.equal(c0.targetCount, 2n); assert.equal(c0.pendingMintPropId, 0n); assert.equal(c0.activeMintBps, 10_000n); assert.equal(c0.weightReserve, 7_000n, "genesis 5000 + 2000");
+  const pm = iacc("cfg-pending-mint"), c1 = parseIncentiveConfig(pm.data);
   assert.equal(c1.pendingMintBps, 5000n); assert.equal(c1.pendingMintPropId, BigInt(pm.a.pmId)); assert.equal(pm.data.readBigUInt64LE(192), BigInt(pm.a.pmId));
+  assert.equal(c1.weightReserve, 10_000n, "after Pw 6000, Pa 1500, Pb 500");
   assert.ok(c1.pendingMintPropId !== 0n, "the captured mint-rate proposal is not #0");
-  const c2 = parseIncentiveConfig(acc("cfg-after-veto").data);
-  assert.deepEqual([c2.pendingMintBps, c2.pendingMintActivateEpoch, c2.pendingMintPropId, c2.activeMintBps], [0n, 0n, 0n, 10_000n]);
-  const tw = acc("target-pending-weight"), t1 = parseIncentiveTarget(tw.data);
-  assert.equal(tw.data.length, 144); assert.equal(t1.activeWeight, 5000n); assert.equal(t1.pendingWeight, 9000n); assert.equal(t1.pendingPropId, BigInt(tw.a.pwId));
-  const t2 = parseIncentiveTarget(acc("target-after-veto-weight").data);
+  const c2 = parseIncentiveConfig(iacc("cfg-after-veto").data);
+  assert.deepEqual([c2.pendingMintBps, c2.pendingMintActivateEpoch, c2.pendingMintPropId, c2.activeMintBps, c2.weightReserve], [0n, 0n, 0n, 10_000n, 10_000n]);
+  assert.equal(parseIncentiveConfig(iacc("cfg-after-veto-weight").data).weightReserve, 9_000n, "the weight veto frees 6000 - 5000");
+  const tw = iacc("target-pending-weight"), t1 = parseIncentiveTarget(tw.data);
+  assert.equal(tw.data.length, 144); assert.equal(t1.activeWeight, 5000n); assert.equal(t1.pendingWeight, 6000n); assert.equal(t1.pendingPropId, BigInt(tw.a.pwId));
+  const t2 = parseIncentiveTarget(iacc("target-after-veto-weight").data);
   assert.deepEqual([t2.activeWeight, t2.pendingWeight, t2.pendingActivateEpoch, t2.pendingPropId], [5000n, 0n, 0n, 0n]);
-  const ta = acc("target-pending-add"), t3 = parseIncentiveTarget(ta.data);
-  assert.equal(t3.activeWeight, 0n); assert.equal(t3.pendingWeight, 3000n); assert.equal(t3.pendingPropId, BigInt(ta.a.paId)); assert.equal(t3.targetIndex, 2n);
+  const ta = iacc("target-pending-add"), t3 = parseIncentiveTarget(ta.data);
+  assert.equal(t3.activeWeight, 0n); assert.equal(t3.pendingWeight, 1500n); assert.equal(t3.pendingPropId, BigInt(ta.a.paId)); assert.equal(t3.targetIndex, 2n);
   // a vetoed AddTarget: still allocated (144 B), magic 0 -> not a target any more
-  const tv = acc("target-after-veto-add");
+  const tv = iacc("target-after-veto-add");
   assert.equal(tv.data.length, 144); assert.equal(tv.data.readUInt32LE(0), 0); assert.throws(() => parseIncentiveTarget(tv.data), /bad magic/);
+  // the zero-cap pool (target X opened in the epoch its AddTarget was applied: weight 0)
+  const pz = parseIncEpochPool(iacc("pool-zero-cap").data); assert.equal(pz.epochMintCap, 0n);
 });
 
 test("GovProposal: a landed veto proposal (actionKind 3, passed 1, targetKey = the original) and a vetoed original (passed 2)", () => {
@@ -71,17 +81,17 @@ test("VetoProposal (op 10) builder == the devnet instruction (a stranger-signed 
 });
 
 test("VetoPendingActivation (op 8) builders == the devnet instructions: mint rate, target weight, AddTarget", () => {
-  const cfg = acc("cfg-genesis").key;
+  const cfg = iacc("cfg-genesis").key;
   // mint rate: [VetoProposal, VetoPendingActivation] in one tx; the target slot is the System program (read-only)
-  const [vm, vpaM] = txIxs("VetoProposal+VetoPendingActivation(mint)"), om = acc("orig-vetoed-mint"), pm = parseGovProposal(om.data);
+  const [vm, vpaM] = txIxs("VetoProposal+VetoPendingActivation(mint)", FXI), om = iacc("orig-vetoed-mint"), pm = parseGovProposal(om.data);
   assert.equal(vm.programId, GOV.toBase58());
   const bm = incVetoPendingActivation(INC, { cfg, origProp: om.key, prop: pm });
   sameIx(bm, vpaM, false); assert.ok(bm.keys[2].pubkey.equals(SystemProgram.programId)); assert.deepEqual([...bm.data], [INC_IX.VetoPendingActivation]);
   // weight: alone in its tx -> flags exact; targetKey of a SetTargetWeight proposal IS the target record
-  const [vpaW] = txIxs("VetoPendingActivation(weight)"), tw = acc("target-pending-weight");
+  const [vpaW] = txIxs("VetoPendingActivation(weight)", FXI), tw = iacc("target-pending-weight");
   sameIx(incVetoPendingActivation(INC, { cfg, origProp: new PublicKey(vpaW.keys[1].pubkey), prop: { actionKind: 1, targetKey: tw.key } }), vpaW, true);
   // AddTarget: the target is ["inct", cfg, targetKey]
-  const [, vpaA] = txIxs("VetoProposal+VetoPendingActivation(add)"), ta = acc("target-pending-add"), vaultKey = parseIncentiveTarget(ta.data).targetKey;
+  const [, vpaA] = txIxs("VetoProposal+VetoPendingActivation(add)", FXI), ta = iacc("target-pending-add"), vaultKey = parseIncentiveTarget(ta.data).targetKey;
   assert.ok(deriveIncTarget(INC, cfg, vaultKey).equals(ta.key));
   sameIx(incVetoPendingActivation(INC, { cfg, origProp: new PublicKey(vpaA.keys[1].pubkey), prop: { actionKind: 0, targetKey: vaultKey } }), vpaA, false);
   assert.ok(incProposalTarget(INC, cfg, { actionKind: 2, targetKey: vaultKey }) === null);
@@ -122,7 +132,7 @@ test("govVetoStatus / incVetoableChanges: what a token holder is told", () => {
   assert.equal(govVetoStatus({ veto, orig, live: 1000n, votingPeriodSlots: 20n, slot: veto.votingEndSlot + 20n }).state, "too-late");
   assert.equal(govVetoStatus({ veto, orig: { ...orig, passed: 0 }, live: 1000n, votingPeriodSlots: 20n, slot: 0n }).state, "original-not-passed");
   // the distributor right after the applies: a pending mint rate, a pending weight, a pending AddTarget
-  const c = parseIncentiveConfig(acc("cfg-pending-mint").data), tw = acc("target-pending-weight"), ta = acc("target-pending-add");
+  const c = parseIncentiveConfig(iacc("cfg-pending-mint").data), tw = iacc("target-pending-weight"), ta = iacc("target-pending-add");
   const slot = c.genesisSlot + c.epochLenSlots * (c.pendingMintActivateEpoch - 1n) + 10n;
   const v = incVetoableChanges(c, [[tw.key, parseIncentiveTarget(tw.data)], [ta.key, parseIncentiveTarget(ta.data)]], slot);
   assert.deepEqual(v.map((x) => x.what).sort(), ["add-target", "mint-rate", "set-weight"]);

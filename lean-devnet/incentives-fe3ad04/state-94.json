@@ -1,0 +1,125 @@
+{
+ "incNew": "BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP",
+ "incNewSha256": "4cd1a7a62fe393ce60da1a191d0241f4402247be83845f0637ae9d0152555b1a",
+ "incNewLen": 28368,
+ "incOld": "CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc",
+ "gov": "CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN",
+ "setup": {
+  "alice": "FstBL73ZQhX1NU6scMui6vGpqqnQ7Apd92cJYqBp5g3b",
+  "bob": "FPPAmShag7TpstW4GF287swh9tqxbDPPRZCmL7RWQrn",
+  "mallory": "EHrTwrWjHxXpZBtq8orCymMBd1NcN5LYovYxngAFRqRp",
+  "rcAlice": "Gphn3TDxZkAVrnRrT4Wi62exsr5FyQ3tXYQ3zmPwnQGb",
+  "rcBob": "FyN6dPnL9UXyFamsR3N1S6jbxcEPaTqkGhkb5D2k7Q3F",
+  "rcMallory": "6YQV75fKVoTSBXhkSwQzNj1mkBmQ2HH2yCXB6R5V9y9F"
+ },
+ "drain": {
+  "sig": "26f9VjMzsp7ASFwVmAgeA5nurGHYqNdCHYK7yso6jJeR8XAQD5uXpSJajodTforRyqBp9nb9VDSiE9ikF2VypxpD",
+  "slot": "532160565",
+  "bufferBefore": "10000000",
+  "bufferAfter": "29585",
+  "badDebt": "9970415",
+  "totalShares": "10000000"
+ },
+ "dist": {
+  "sig": "36uLttuRfN3wmY9YZ1UwHju78izcGNjcBvWU7ScXHouJFXoZZvx64VERZF5pCuoT4uX33s6jgn9cnE3goyHKBNsM",
+  "genesis": "532160608",
+  "cfgOld": "3pZ2KEX7NsRGpzBWnsMZr3u9by7Ao8qt7UvkfFinnusm",
+  "cfgNew": "CAXuG7rS5jW9yS9uvttDHJ1k3ZFWUs9GJKGjsTbcYik",
+  "mintOld": "CmpyDmXWXCNzddRbSKEFrx33NSZQgEnFWpTxw23Z1svS",
+  "mintNew": "FZPDH43GTzQQtCUnJTuSGgV9HaLKSMdQ47b4o9XGoCm",
+  "realm": "863pZubxYHke47nMrBsUYw9oHFChj3BHkPwZ8PcVPXD"
+ },
+ "run": {
+  "C": "1",
+  "M": "2",
+  "mallory": {
+   "sig": "LcAiVPcB57MVkd12fZxLjEBZYdqbzNNG95LufyUrkWRoaaoJsGR4kVyoeAs4USF8bjyMGY57sTSmB8zX6roY1sM",
+   "shares": "338009126",
+   "bobShares": "5000000",
+   "navBefore": "29585",
+   "navAfter": "1029585",
+   "totalSharesBefore": "10000000",
+   "totalSharesAfter": "348009126"
+  },
+  "Cdone": true,
+  "Cscores": {
+   "alice": {
+    "sig": "2jMc5RypGTo3jYKEzxUVmuQnzwpgNfjnYkbMPwjbNJkwn35GmbsePVuUGoGvbkJcA3jQarc9hE635z6GHYZRXgjX",
+    "old": "50000000",
+    "neu": "100000000",
+    "shares": "100000000"
+   },
+   "bob": {
+    "sig": "3R9cf1QQRUehEzo2Ex4FoPFi8igTDjrncDrXrVyj5ZGfqT8Twvg2ZqMgrhquat3dVUFQSiTmTKrsAaWdSFZzRBi4",
+    "old": "2500000",
+    "neu": "5000000",
+    "shares": "5000000"
+   }
+  },
+  "bindingRefused": "5XS6kMUx5Pf4iFr55U4etDYMeygq4uRxVUiyQ5UsndGr8aLdy4iuA8DJ6dhxjVqh8LgLbbsdacNW3WuNW9HULxva",
+  "Cclaims": {
+   "alice": {
+    "sig": "5vxMZX5qNVfWT1Lg243hYo9CNYZveGdy7NZQ2ZwGPDy1upD8xF6tn6gZaDpJaq13ULnN91kt4i5TLe2dPv8jnYD",
+    "old": "952380",
+    "neu": "500000"
+   },
+   "bob": {
+    "sig": "413pJtC94VgM1bznFHwk77dE5dZHJByjZCkwaopH7ihusDvs3tLRpBzavfMphHcJRzdgF5dmfgnYvYEtzPjrHTCP",
+    "old": "47619",
+    "neu": "500000"
+   }
+  },
+  "Mscores": {
+   "alice": {
+    "sig": "41FYAJ8p3jyJEpKAuS7V9b1Vs4Hgd49qGqU52AcgsLBbR7FwLjmMU4bzF9ZCpLDZuHryFHyH32iwVsFmUEKvN5be",
+    "old": "50000000",
+    "neu": "100000000",
+    "shares": "100000000"
+   },
+   "bob": {
+    "sig": "3mCxE3jSn1qARsebKbj7Y27fwzWGuUZmxqrDJrh4eJJANEUiioub2fRSX8sWrcB2qExGEWCSH98PeY7qXH1yJNNn",
+    "old": "2500000",
+    "neu": "5000000",
+    "shares": "5000000"
+   },
+   "mallory": {
+    "sig": "2NabRopzf6Ygf16JvSSoU4gDjc6aKUcvo6Kjx8WenLM2Rp4uYRPVnoiixbH9p7eLDbGmWakJP2tu4GSXoyc1ZE2N",
+    "old": "169004563",
+    "neu": "338009126",
+    "shares": "338009126"
+   }
+  },
+  "Mclaims": {
+   "alice": {
+    "sig": "3UbvgKD2HHFUWv5yEL5524aSY2DQD6iz9xnXChmwtMmB1WF8yBqXaDdLuuyP3GD4Lc31KMvB7L73LFTBdTW2xEbw",
+    "old": "225728",
+    "neu": "500000"
+   },
+   "bob": {
+    "sig": "mJFeLSzrhtrSaqtZt923rsrEre1sYjWo8h8ozeQFZ9e2aa9Su7ZCm4wjdVaLXSBQUJjG5769fN5i61xtbFDufqt",
+    "old": "11286",
+    "neu": "7288"
+   },
+   "mallory": {
+    "sig": "35WxCaw2T24F1CHzYfDpuCiEUcghvBeB8GQLM2xGZ4nnXoeish4h9KvHxz48T6bieBja3mMwMgkxtBCFkdvwTZR9",
+    "old": "762984",
+    "neu": "492711"
+   }
+  },
+  "item2": {
+   "bobShares": "5000000",
+   "malloryShares": "338009126",
+   "totalShares": "348009126",
+   "nav": "1029585",
+   "bobValue": "14792",
+   "malloryValue": "999999",
+   "bobReward": "7288",
+   "malloryReward": "492711"
+  },
+  "exit": {
+   "request": "44MFfXZuhsx3JjU67Fpxv5xppNt3KrGYaVErGZPZbyPGvTT94PDimRX9STgnC9f2ZZqFmZPGpCWXRooL87cMEtfY",
+   "withdraw": "2973vQYWKjDd3vDeybpBxTTJBHQ7wCwKxLmUt7gxFm7YTEd1EpYD8J6H5fcA3noQy6oX4PKCdSGsBvxnXx5vzzMC",
+   "usd": "999999"
+  }
+ }
+}

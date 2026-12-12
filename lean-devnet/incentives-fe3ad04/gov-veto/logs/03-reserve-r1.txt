@@ -1,0 +1,47 @@
+05:40:57.811 === RESERVE tag r1: incentives BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP (fe3ad04), epoch 200 slots
+05:40:57.934   wallet v500 CZ3zxNtZTuG3DQGAKvFhLfJfDXCS98Y8W7gSYCXPxoQx
+05:40:57.934   wallet v1a 88oLX7V6LabzzpPaEgdjo6pq3nVXWe7VsBBbbsF1XARN
+05:40:57.935   wallet v1b Ds4aSJ71yyUoPdNuWciQT9k69sr2ix2dC8Kq28twUPaW
+05:40:57.935   wallet v498 yHrpY62rmGb3zuPBXwenLvk7aoicP4iYje23PLpJgB4
+05:40:57.936   wallet stranger E3iHNmt1couPzdAZTE2La8Mn5cG8vLoATqcGUuTK5SM6
+  OK   client incInitIncentives refuses genesis 5001 + 5000 first: "incInitIncentives: genesis weights sum to 10001 > 10000 (800)"
+  OK   REFUSED 3 InitIncentives (raw) genesis weights 5001 + 5000 = 10001: 800 — client text: "incentives refused: inc.badParams (800) — bad parameters, or an account passed twice / in the wrong place (fe3ad04: the targets' weights would reserve more than 10000 bps in total — AddTarget / SetTargetWeight / genesis, see incWeightReserveAfter; a genesis target whose floor(initEpochMint x weight / 10000) is 0; SubmitReceipt into a pool whose cap is 0. VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)" (expected 800) slot 532161192 [BcBYnnbRMczp4pf8dYyKW7PXxmRDCrrihnDfjsKasfcwRtFN4khcBbUxAEFD8XVqqCMZwvEFdY5P3BvVw7qwTSB]
+  OK   client incInitIncentives refuses initEpochMint 1 x weight 5000 first: "incInitIncentives: genesis target 5LKJxLFCGzKa7QZA9vfC85UQSi2f7n88zGTkamuD8REe: floor(initEpochMint 1 x weight 5000 / 10000) = 0 — its slice of the first epoch would be 0 (fe3ad04 answers 800)"
+  OK   REFUSED 3 InitIncentives (raw) genesis rounding guard: floor(initEpochMint 1 x weight 5000 / 10000) = 0: 800 — client text: "incentives refused: inc.badParams (800) — bad parameters, or an account passed twice / in the wrong place (fe3ad04: the targets' weights would reserve more than 10000 bps in total — AddTarget / SetTargetWeight / genesis, see incWeightReserveAfter; a genesis target whose floor(initEpochMint x weight / 10000) is 0; SubmitReceipt into a pool whose cap is 0. VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)" (expected 800) slot 532161196 [3WGHznMquLiK1VpwRbr9niK7Sr5ZKYr3fcxgxZH9Uz85pKCc6F7ZijbGTLZ55J3eycKprMi3x8XgKtcyLxwLLkpk]
+05:41:02.186   tx  3 InitIncentives control: initEpochMint 2 x weight 5000 / 10000 = 1 > 0 lands: slot 532161201 [5BGYp8g4xoVbuY8ysYXMJixXXEV5BYhTrT5wM46dVJcSL2xNuzFRSSfNfnHz2ZTuu6M9b6GFVNQphGoPhBHfzjnf]
+  OK   3 genesis control landed: weightReserve 5000, targetCount 1 [5BGYp8g4xoVbuY8ysYXMJixXXEV5BYhTrT5wM46dVJcSL2xNuzFRSSfNfnHz2ZTuu6M9b6GFVNQphGoPhBHfzjnf]
+05:41:03.323   tx  g4: vote coin (0 decimals) + stakes v500 500, v1a 1, v1b 1, v498 498: slot 532161208 [AYmo4uBsqgKK1xPKjSYVTJQTAYxLynUQ3LmFBo6vHDQ6fiT7dQ4b7NT6Yw1gmhGQ8Fi9BXczshMAK2CyDgjwbHw]
+05:41:04.580   tx  g4: InitGovRealm (votingPeriodSlots 20): slot 532161213 [578ySZ4xW2zvoevK9DXiGjHCXDgbHemXFhHBe5sg6hmRSMNtV4AsbKP6V2YVB4V4kFAHFdruVhDMCrJPrXAJByqD]
+05:41:05.716   tx  g4: LockVoteCoins v500 500: slot 532161218 [5gCoCCVTmxQSXwRWVPzrJ2bPCgFa8DkRzqKjZhjQXGndEzDRbkCShxDnGzsHRXLTJsC1oeodASM2pf6y2LpRGgPS]
+05:41:05.737   tx  g4: LockVoteCoins v1a 1: slot 532161218 [3wRy4SxhzzvpwSuQs7BkrFZMgD2NjiNmR3iEpaGbho8B2ZxLtwmWF3bk8TePBrS2qoM3vK32AnW64djs28hBgTwe]
+05:41:05.788   tx  g4: LockVoteCoins v1b 1: slot 532161218 [28gTZHysRgrhcr1edwBq1qdn2qMRdhGaZ1GcF3db2vhR8tAJFoPMxH5hqchFpgP18ZBMdK5ipB7hEZvm3N4BYZ59]
+05:41:05.829   tx  g4: LockVoteCoins v498 498: slot 532161218 [39uaeKHyPdC1d4V9vqp1GL9PRxMsqBbDhpPJR1AtaYq5XVf9YSit3NKVWo8d5bdxajpZy9Maub4DgbemdzYBkhBn]
+05:41:06.901   tx  g4: AllocRecord x2 genesis targets: slot 532161223 [45M7gRyDqCAFVNQwZTF6joeToDzgxJhEfMbzRawSGTDTUsy7g7uS9ei5pEQxpYderzV9kWmqto5YfjdRG1j2JcCe]
+05:41:08.540   tx  g4: SetAuthority + InitIncentives (genesis BTC insurance 6000 + BTC buffer 4000 = 10000; maxTargets 3): slot 532161228 [zzhCbRaCpd25AL3vDcpU9E5y5LaTxnHXPpnnQh6xpYYrxyJUqRLtUDZBBAzZGnf3uKCQji2hsKgtiszGtjnKGyZ]
+  OK   g4 weightReserve 10000 after genesis 6000 + 4000
+05:41:57.327 
+--- epoch b = 1: SetTargetWeight BTC insurance 6000 -> 2000 (a decrease)
+05:41:58.639   tx  g4: CreateProposal Pd SetTargetWeight BTC-insurance 2000 + AllocVoteRecord x2: slot 532161436 [zqbaxSVwi27XXqHF9K7CKrbmGudc8FqXQdn6JcV3vwB5vmggtVgL7qv4DMb9iF9x2QhC5AEzRR7XExNg5Lj1GqB]
+05:41:59.717   tx  g4: CastVote v500+v1a + FinalizeProposal on Pd SetTargetWeight BTC-insurance 2000: slot 532161440 [4QhPwQ7zAZ88i3b4SFVujgs6muALkYmJxCnNF8QHErc9HQi2wd4eirt5qUZQyBT3BhDvZV5aWjVvt4cP5gqSJLwp]
+05:41:59.726   Pd SetTargetWeight BTC-insurance 2000 F9JZKP4caKmFs85QTB6PCphumgvfwzjQuVah6nxqS67L: id 0, actionKind 1, yes 501 of snapshot 1000, passed 1, votingEndSlot 532161456 (final window to 532161476)
+05:42:00.853   tx  ApplyGovProposal Pd (decrease): slot 532161445 [5SWiD7B5c9xgQ5ZyKTp6H6QdGPJ8UUayUp2bHJaW2ziRoQ2HwKkbtQJ7oB2MHzKe9e4wRThC4XDUJQyDp6NXXctd]
+  OK   after the decrease is applied: reserve 10000 (= 10000 - 6000 + max(2000, 6000 in force)); target active 6000 pending 2000 @ 2 [5SWiD7B5c9xgQ5ZyKTp6H6QdGPJ8UUayUp2bHJaW2ziRoQ2HwKkbtQJ7oB2MHzKe9e4wRThC4XDUJQyDp6NXXctd]
+05:42:46.428 
+--- epoch b+1 = 2: the decrease is in force (weights in force 2000 + 4000 = 6000), the reserve is still 10000
+05:42:47.569   tx  InitEpochPool 2 BTC insurance target: slot 532161639 [HSkVsMhzZkZgUazuK5njonoaAGJqMQonj3cHbuS2FNkvDw2DmPK8MojFGkqojRCss62RHXAKY7J9XmvnB6sySoY]
+  OK   FINDING (reserve after a decrease): epoch 2 BTC-insurance cap 2000000 = weight 2000 in force, but weightReserve stays 10000 (its record: active 6000 / pending 2000 -> bound 6000) [HSkVsMhzZkZgUazuK5njonoaAGJqMQonj3cHbuS2FNkvDw2DmPK8MojFGkqojRCss62RHXAKY7J9XmvnB6sySoY]
+05:42:48.916   tx  g4: CreateProposal Pc AddTarget ETH insurance pool 1000 (fits the weights in force: 6000 + 1000) + AllocVoteRecord x2: slot 532161644 [59rJ1t3mPqWpCQU1ZhTVs2U19YqQLJYJyKAmE256wPGEQpYxcREMzSS4LUEpNhuHe1vfEquoLBsxpLifmLeWewNt]
+05:42:50.068   tx  g4: CastVote v500+v1a + FinalizeProposal on Pc AddTarget ETH insurance pool 1000 (fits the weights in force: 6000 + 1000): slot 532161648 [2e5Gu32k2nSMFKtdvEpKp8DjJK21zhxfA8VdduE9hVN6DwYNpV6itq1dnoiJZLRajguvQQgT4yNaiPtjmARFoLPE]
+05:42:50.089   Pc AddTarget ETH insurance pool 1000 (fits the weights in force: 6000 + 1000) ktUteJYM3eK9oSgR6YqnKQCAhAg1p29CDiZ2kBh7MNb: id 1, actionKind 0, yes 501 of snapshot 1000, passed 1, votingEndSlot 532161664 (final window to 532161684)
+  OK   REFUSED 3 ApplyGovProposal Pc AddTarget 1000 while the decreased target still reserves 6000 (10000 + 1000): 800 — client text: "incentives refused: inc.badParams (800) — bad parameters, or an account passed twice / in the wrong place (fe3ad04: the targets' weights would reserve more than 10000 bps in total — AddTarget / SetTargetWeight / genesis, see incWeightReserveAfter; a genesis target whose floor(initEpochMint x weight / 10000) is 0; SubmitReceipt into a pool whose cap is 0. VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)" (expected 800) slot 532161653 [Vcbu8aJYftc1hvva51yBZdJi5yqwToHNMrJnYRHtbbzQ9t42pGiAcKtCuySogVhTQjNPBpraB1ZML8qsQXpn3nR]
+  OK   client incWeightReserveAfter predicts it: "AddTarget weight 1000: weightReserve 10000 + 1000 = 11000 > 10000 (800) — 0 bps are free"
+05:43:10.594   tx  g4: CreateProposal Pd2 SetTargetWeight BTC-insurance 2000 (the same value again) + AllocVoteRecord x2: slot 532161733 [5dDAWvn36xtf8wdbpmpvtC4nQbhw1bAPKwmhTJTzFsKZHDbGHNWorKhni48DvnSha2LdbFvH4BAZjBrWKJjfKPn9]
+05:43:11.730   tx  g4: CastVote v500+v1a + FinalizeProposal on Pd2 SetTargetWeight BTC-insurance 2000 (the same value again): slot 532161738 [2YoS2jYefsfKS13f6zNrpTd89TiSbwnsGA6fHPq2PWEz38uhAGB9Y5m29Nec91azfAvdxRPNbwuRbLi4GxdYHDct]
+05:43:11.752   Pd2 SetTargetWeight BTC-insurance 2000 (the same value again) 58XYXcy7F1gkfUyw9huzxi5hSfP6t4c4t7mKg656iGUX: id 2, actionKind 1, yes 501 of snapshot 1000, passed 1, votingEndSlot 532161753 (final window to 532161773)
+05:43:12.896   tx  ApplyGovProposal Pd2 (same weight again: frees the 4000): slot 532161744 [4BoXWBtjb1F6qsxx7F8SDtMh5JENXPQkd9DKDEetErRM9KQq6cqCdFA5pTGYXjH9bzwrrrkeD6kNUZ1E7wMFxUWw]
+  OK   after Pd2: weightReserve 6000 (= 10000 - 6000 + max(2000, 2000)); client predicted 6000 [4BoXWBtjb1F6qsxx7F8SDtMh5JENXPQkd9DKDEetErRM9KQq6cqCdFA5pTGYXjH9bzwrrrkeD6kNUZ1E7wMFxUWw]
+05:43:14.045   tx  3 ApplyGovProposal Pc AddTarget 1000 AGAIN: fits now: slot 532161748 [219Bcnbgfs4p2ZEy22ozt28ru2srzXBEoF1GoCPQpRemc4Xx9KsVVCwtvu2UHGJVTfYCS1yWf9QYVQ19gEQnXW6u]
+  OK   after Pc: weightReserve 7000 [219Bcnbgfs4p2ZEy22ozt28ru2srzXBEoF1GoCPQpRemc4Xx9KsVVCwtvu2UHGJVTfYCS1yWf9QYVQ19gEQnXW6u]
+05:43:14.053 
+=== reserve: 12 ok, 0 failed
+exit=0

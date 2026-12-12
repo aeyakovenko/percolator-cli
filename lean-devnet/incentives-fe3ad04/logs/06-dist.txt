@@ -1,0 +1,7 @@
+05:38:35.618   tx  2 reward mints (0 decimals) + AllocRecord x2 genesis target records per program: slot 532160593 [4NuG7LATSoH5bDFfA4rHM8hPbsJyJh1HhN5Gq3W7DVBa6XsxjXAvDmeYQJGdwEB1VALgJQEfM8YzXJKyscw3apjU]
+05:38:36.846   tx  OLD: reward mint (authority -> PDA [incm, cfg]) + cfg account 200 B: slot 532160599 [2NPCqc4UGBCnXg9jHGnKA2FTMTFr9HXoVKYqcV6LNKFAEAv318rSQMgZTKYV35zJ8GnHxy8cdhYQT5k7rh7qtp1t]
+05:38:38.130   tx  NEW: reward mint (authority -> PDA [incm, cfg]) + cfg account 208 B: slot 532160603 [5toYtGaKJVmLNfPGGX7GxEuhExo8L9Nwz8UsKPcrVAv3X7RLAPfqiSkw6aXsb2jxxS4FqBn5DxU1P4qxcKBfYvU1]
+05:38:39.202   tx  InitIncentives OLD + InitIncentives NEW in ONE transaction (same genesis slot): genesis ETH insurance pool 5000 + BTC buffer pool 5000, 1,000,000 / epoch: slot 532160608 [36uLttuRfN3wmY9YZ1UwHju78izcGNjcBvWU7ScXHouJFXoZZvx64VERZF5pCuoT4uX33s6jgn9cnE3goyHKBNsM]
+  OK   OLD cfg 200 B / NEW cfg 208 B, both genesis slot 532160608; NEW weightReserve @200 = 10000 (5000 + 5000) [36uLttuRfN3wmY9YZ1UwHju78izcGNjcBvWU7ScXHouJFXoZZvx64VERZF5pCuoT4uX33s6jgn9cnE3goyHKBNsM]
+05:38:39.312 
+=== dist: 1 ok, 0 failed

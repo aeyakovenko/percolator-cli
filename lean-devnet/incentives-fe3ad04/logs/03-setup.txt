@@ -1,0 +1,8 @@
+05:31:34.767   tx  fund alice FstBL73ZQhX1NU6scMui6vGpqqnQ7Apd92cJYqBp5g3b (SOL + $100.000000 bed USDC): slot 532158840 [2LM3C7Htd7tFTHFNzAjw7TL5mEgJhnRuqs4Zcc6xBchty75HoSHnNKqy91FrJpfWDmeHiieUxvriG1i5wyYhz3qQ]
+05:31:35.933   tx  fund bob FPPAmShag7TpstW4GF287swh9tqxbDPPRZCmL7RWQrn (SOL + $5.000000 bed USDC): slot 532158847 [4W7PqBx26cuLLCqHPe1SixdKpmLbcxcvViCSZTZCpRKfqA7wi9bRwX2xQnwouGwe92m77a1UYF5mW9se3g4NktUJ]
+05:31:37.082   tx  fund mallory EHrTwrWjHxXpZBtq8orCymMBd1NcN5LYovYxngAFRqRp (SOL + $1.000000 bed USDC): slot 532158852 [4z8eGKsRhqDRWrYSAAdWe6LyWu1fW9AuuFSvS5i52XENkf3MuQ1J2qqXjqtRFLdoFz23ff7KwLGHj9oKadNHCSPx]
+05:31:38.266   tx  alice: insurance pool Deposit $100.000000 on ETH (receipt Gphn3TDxZkAVrnRrT4Wi62exsr5FyQ3tXYQ3zmPwnQGb): slot 532158856 [5L5gYJYxQHxwQqkmwK949fdsPR3BFScpY19BWxcfe3W9kzmYURbcu2U6UN3kByuWcospcMc7oXdhQFUr5KP9BoFM]
+05:31:39.487   tx  bob: BUFFER pool Deposit $5.000000 on BTC (receipt FyN6dPnL9UXyFamsR3N1S6jbxcEPaTqkGhkb5D2k7Q3F): slot 532158861 [3e2JaF7eZdK7acTuZFrg1A3qBg4vsbL1Spvnqyh3FUducQFdnHYcLeLUBaMWnpGrLRcDGu5HoGw3dCRvuWjqyKnB]
+05:31:39.586   [after the setup deposits] BTC buffer pool: Market.buffer $10.000000 (NAV), totalShares 10000000, cumBadDebtPaid $0.000000, market Active; ETH insurance pool: NAV $120.000000, totalShares 120000000
+05:31:39.588 
+=== setup: 0 ok, 0 failed

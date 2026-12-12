@@ -1,0 +1,9 @@
+05:38:27.676   BTC Active mark $58785.000000 (+17.57%) | oi L 3390 S 3390 | raw L 3390 S 3390 | adl L 1000000000 S 1000000000 | insurance $20.000000 insFronted $0.000000 cumFronted $0.000000 cumRepaid $0.000000 (insFronted + cumRepaid == cumFronted) | buffer $10.000000 cumBadDebtPaid $0.000000 | realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.086800 activeLegs 3
+05:38:27.677   victim 3yTKbj3X9M8xoLnDoy3pmjeHgj5MZAQFrwfDxgkFajMj: capital $15.574218 lockedMm $4.237500 totalMm $4.237500 totalIm $8.475000 | BTC S 3390 posPnl $0.000000 lockedMm $4.237500 cachedMm $4.237500 cachedIm $8.475000 unsettled $-29.782133 | after siblings: eq $0.000000 vs MM $4.982029 LIQUIDATABLE BANKRUPT bad debt $9.970415
+05:38:27.677   victim bad debt (client simulator) $9.970415 vs BTC buffer $10.000000: left after the charge $0.029585
+05:38:27.745   [before the liquidation] BTC buffer pool: Market.buffer $10.000000 (NAV), totalShares 10000000, cumBadDebtPaid $0.000000, market Active; ETH insurance pool: NAV $120.000000, totalShares 120000000
+05:38:28.877   tx  Liquidate mode 0 of victim 3yTKbj3X9M8xoLnDoy3pmjeHgj5MZAQFrwfDxgkFajMj BTC leg (bad debt -> the BTC buffer): slot 532160565 [26f9VjMzsp7ASFwVmAgeA5nurGHYqNdCHYK7yso6jJeR8XAQD5uXpSJajodTforRyqBp9nb9VDSiE9ikF2VypxpD]
+05:38:28.921   [after the liquidation] BTC buffer pool: Market.buffer $0.029585 (NAV), totalShares 10000000, cumBadDebtPaid $9.970415, market Active; ETH insurance pool: NAV $120.000000, totalShares 120000000
+  OK   the drain: BTC buffer $10.000000 -> $0.029585 (0.2958% left), cumBadDebtPaid +$9.970415, buffer-pool shares unchanged 10000000, market still Active [26f9VjMzsp7ASFwVmAgeA5nurGHYqNdCHYK7yso6jJeR8XAQD5uXpSJajodTforRyqBp9nb9VDSiE9ikF2VypxpD]
+05:38:28.922 
+=== liq: 1 ok, 0 failed

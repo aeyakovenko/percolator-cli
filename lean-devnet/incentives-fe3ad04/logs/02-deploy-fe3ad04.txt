@@ -1,0 +1,8 @@
+05:31:22.617 deploying incentives_module.so (28368 B, sha256 4cd1a7a62fe393ce60da1a191d0241f4402247be83845f0637ae9d0152555b1a) -> BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP (devnet)
+05:31:29.905     Program Id: BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP
+05:31:29.906     Signature: 2ibUHKoCV9PWUwJ3eUzZa5hbR4Xy3sLUSwArb7EHihEqRaqS7NCB5z5C2VZFgobNuN3jokvSM8SRqW571suhsgUV
+  OK   incentives_module fe3ad04 BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP: on-chain code sha256 4cd1a7a62fe393ce60da1a191d0241f4402247be83845f0637ae9d0152555b1a == the fe3ad04 build (28368 B), upgrade authority = the funder
+  OK   OLD incentives CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc: on-chain sha256 5a21bda746285eeeb1b456f764c5d9f31acdafd1fb6261eda5f3f30d845c02fc == the 8b17ebc build (27392 B)
+  OK   governance CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN (deployed for 8b17ebc): on-chain sha256 6611b54e341386cdb057adc49c3a75adf0bfc478c559d517b7596081ffb221c0 == the fe3ad04 governance_module.so (19768 B; identical to 8b17ebc's): reused, not redeployed
+05:31:30.011 
+=== deploy: 3 ok, 0 failed

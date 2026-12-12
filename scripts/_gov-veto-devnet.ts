@@ -1,17 +1,26 @@
 /** DEVNET ONLY. percolator-lean 8b17ebc ("instant 50%+1+epsilon veto for pending activations"): GovernanceModule op 10
  *  VetoProposal + IncentivesModule op 8 VetoPendingActivation, at FRESH devnet program ids, with fast settings
  *  (votingPeriodSlots 20, epochLenSlots GV_EPOCH (default 200), activationDelayEpochs 1).
+ *  Since percolator-lean fe3ad04 (#94: per-target EpochPool + weightReserve) this script runs against the fe3ad04
+ *  incentives program (GV_REV, default fe3ad04; the governance ELF is byte-identical to 8b17ebc's, so the 8b17ebc
+ *  governance deployment is reused): bed 2's weights fit the 10000-bps weightReserve (genesis 5000 + 2000, SetWeight
+ *  6000, AddTargets 1500 / 500 / 1000), every governance step asserts cfg.weightReserve, the pools are per target, and
+ *  the new phase `reserve` covers the reserve refusals, the genesis rounding guard and a weight DECREASE. Evidence:
+ *  lean-devnet/incentives-fe3ad04/gov-veto (8b17ebc's stays in lean-devnet/gov-veto-8b17ebc).
  *
- *    deploy   the 8b17ebc governance_module.so / incentives_module.so (/home/ubuntu/build-tree/8b17ebc) at new ids
+ *    deploy   the governance_module.so / incentives_module.so of GV_REV (/home/ubuntu/build-tree/<rev>) at new ids
+ *             (fe3ad04: the governance id of 8b17ebc and the incentives id deployed by scripts/_inc-94-devnet.ts)
  *    gov      bed 1, governance only: a wallet-minted vote coin with exact stakes 500 / 1 / 1 / 498 — the threshold
  *             edges of strictVetoMajority, FinalizeProposal / CloseProposal of veto proposals, governance-side refusals
  *    inc      bed 2, governance + a distributor (genesis targets: the round-11 devnet mirror's BTC insurance + buffer
  *             pools): veto of a pending mint rate, a pending target weight and an unactivated AddTarget; the next
  *             epoch's cap / weights / receipt scores; re-proposal; too-late and non-pending vetoes
  *    stack    a SetTargetWeight applied onto a still-pending AddTarget, then both vetoed (fresh distributor)
- *    fixtures the raw accounts and instructions recorded by gov / inc -> tests/lean/fixtures/gov-veto-8b17ebc.json
+ *    reserve  fe3ad04: genesis sum > 10000 and genesis rounding guard (raw instructions), a weight DECREASE keeps its
+ *             old weight reserved until the next SetTargetWeight of that target, zero-cap SubmitReceipt (fresh distributor)
+ *    fixtures the raw accounts and instructions recorded by gov / inc -> tests/lean/fixtures/gov-veto-<rev>.json
  *
- *  Run: lean-devnet/gov-veto-8b17ebc/run.sh <log> <phase>. Keys: ~/.config/solana/lean-gov-veto-devnet (never printed).
+ *  Run: lean-devnet/incentives-fe3ad04/gov-veto/run.sh <log> <phase>. Keys: ~/.config/solana/lean-gov-veto-devnet (never printed).
  *  Nothing here touches mainnet: the RPC must be a devnet URL and the genesis hash is checked before every send. */
 import { Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
 import { MINT_SIZE, AuthorityType, createInitializeMint2Instruction, createInitializeAccount3Instruction, createAssociatedTokenAccountIdempotentInstruction, createMintToInstruction, createSetAuthorityInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
@@ -25,15 +34,19 @@ import {
   GOV_PROP_SIZE, GOV_REALM_SIZE, GOV_ESCROW_SIZE, GOV_VOTE_SIZE, GOV_ACTION, deriveGovEscrowAuthority, deriveGovVoteRecord, govInitRealm, govLockVoteCoins, govCreateProposal, govCreateVetoProposal,
   govCastVote, govFinalizeProposal, govAllocVoteRecord, govCloseProposal, govVetoProposal, parseGovProposal, parseGovRealm, govVetoFloor, govVetoPasses, govVetoStatus, govFinalEndSlot, type GovProposalArgs,
   INC_CFG_SIZE, INC_TARGET_SIZE, INC_POOL_SIZE, INC_CHECKPOINT_SIZE, INC_APPLIED_SIZE, INC_RECORD, MAGIC_INC_TARGET, deriveIncMintAuthority, deriveIncTarget, deriveIncPool, deriveIncCheckpoint, deriveIncApplied,
-  incInitIncentives, incAllocGenesisTargets, incAllocRecord, incApplyGovProposal, incVetoPendingActivation, incInitEpochPool, incSubmitReceipt, incClaimEpoch, incCloseAppliedProposal,
+  incInitIncentives, incAllocGenesisTargets, incAllocRecord, incAllocPool, incTargetCap, incWeightBound, incWeightReserveAfter, incSubmitNow, incReader, incApplyGovProposal, incVetoPendingActivation, incInitEpochPool, incSubmitReceipt, incClaimEpoch, incCloseAppliedProposal,
   parseIncentiveConfig, parseIncentiveTarget, parseIncEpochPool, parseIncReceiptCheckpoint, incEffValue, incEpochSlots, incScoreDelta, incReceiptView, incVetoableChanges, explainLeanError,
   type VaultAccounts, deriveDexVault, type IncentiveTarget,
 } from "../src/lean/index.js";
 import { HOME, loadKp, makeConn, sendTx, sendNoPreflight, acct, readManifest, keypairFile, sleep, Checks, programCodeHash } from "./_lean-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = `${REPO}/lean-devnet/gov-veto-8b17ebc`, KEY_DIR = `${HOME}/.config/solana/lean-gov-veto-devnet`;
-const BUILD = "/home/ubuntu/build-tree/8b17ebc/percolator-lean/build";
+const REV = process.env.GV_REV ?? "fe3ad04";
+const OUT = REV === "8b17ebc" ? `${REPO}/lean-devnet/gov-veto-8b17ebc` : `${REPO}/lean-devnet/incentives-${REV}/gov-veto`, KEY_DIR = `${HOME}/.config/solana/lean-gov-veto-devnet`;
+const BUILD = `/home/ubuntu/build-tree/${REV}/percolator-lean/build`;
+/** the program keypair of each module: governance stays at its 8b17ebc id (identical ELF); fe3ad04 incentives = _inc-94-devnet.ts's */
+const PROG_KEY: Record<string, string> = REV === "8b17ebc" ? {} : { governance_module: `${HOME}/.config/solana/lean-gov-veto-devnet/governance_module-8b17ebc-keypair.json`, incentives_module: `${HOME}/.config/solana/lean-${REV}-inc-devnet/incentives_module-${REV}-keypair.json` };
+const BPS = 10_000n;
 const RPC = process.env.SOLANA_RPC_URL ?? "";
 if (!/^https:\/\/devnet\./.test(RPC)) throw new Error("SOLANA_RPC_URL must be a devnet URL");
 const conn = makeConn(RPC), funder = loadKp(`${HOME}/.config/solana/id.json`), O = funder.publicKey;
@@ -90,7 +103,7 @@ async function deploy() {
   const s = st(), cli = process.env.SOLANA_CLI ?? `${HOME}/.local/agave-latest/bin/solana`;
   await assertCluster(conn, "devnet");
   for (const p of ["governance_module", "incentives_module"]) {
-    const f = `${BUILD}/${p}.so`, b = fs.readFileSync(f), kf = `${KEY_DIR}/${p}-8b17ebc-keypair.json`;
+    const f = `${BUILD}/${p}.so`, b = fs.readFileSync(f), kf = PROG_KEY[p] ?? `${KEY_DIR}/${p}-${REV}-keypair.json`;
     keypairFile(kf, true);
     const id = loadKp(kf).publicKey;
     if (!(await conn.getAccountInfo(id))) {
@@ -99,7 +112,7 @@ async function deploy() {
       for (const l of `${res.stdout ?? ""}\n${res.stderr ?? ""}`.split("\n").filter((x) => /^(Program Id|Signature|Error)/.test(x.trim()))) say(`    ${l}`);
     }
     let h = await programCodeHash(conn, id, b.length); for (let i = 0; i < 20 && h?.sha256 !== sha(b); i++) { await sleep(800); h = await programCodeHash(conn, id, b.length); }
-    ck.ok(h?.sha256 === sha(b) && !!h?.restZero && h?.authority === O.toBase58(), `${p} ${id.toBase58()}: on-chain code sha256 ${h?.sha256} == the 8b17ebc build (${b.length} B), upgrade authority = the funder`);
+    ck.ok(h?.sha256 === sha(b) && !!h?.restZero && h?.authority === O.toBase58(), `${p} ${id.toBase58()}: on-chain code sha256 ${h?.sha256} == the ${REV} build (${b.length} B), upgrade authority = the funder`);
     s[p] = id.toBase58(); s[`${p}Sha256`] = sha(b); s[`${p}Len`] = b.length;
   }
   save(s);
@@ -260,36 +273,47 @@ async function bedInc() {
   if (!String(mani.cluster).startsWith("devnet")) throw new Error("not a devnet manifest");
   const P = new PublicKey(mani.percolator), DEX = new PublicKey(mani.dex), USDC = new PublicKey(mani.usdc), INSM = new PublicKey(mani.insuranceModule), PV = new PublicKey(mani.ammVault.vault.program), VAULT = new PublicKey(mani.ammVault.vault.state);
   const BTC = mani.markets.BTC, INSP = new PublicKey(BTC.insPool), BUFP = new PublicKey(BTC.bufPool), ETHINS = new PublicKey(mani.markets.ETH.insPool), MKT = new PublicKey(BTC.market);
+  const ETHBUF = new PublicKey(mani.markets.ETH.bufPool), EMKT = new PublicKey(mani.markets.ETH.market);
   const VA: VaultAccounts = { dex: DEX, mint: USDC, vault: deriveDexVault(P, DEX)[0] };
-  say(`=== BED 2 (distributor) tag ${TAG}: governance ${GOV.toBase58()}, incentives ${INC.toBase58()}; epoch ${L} slots, delay 1; targets on the round-11 devnet mirror: BTC insurance pool ${INSP.toBase58()}, BTC buffer pool ${BUFP.toBase58()}, vault ${VAULT.toBase58()}, ETH insurance pool ${ETHINS.toBase58()}`);
+  say(`=== BED 2 (distributor) tag ${TAG}: governance ${GOV.toBase58()}, incentives ${INC.toBase58()} (${REV}); epoch ${L} slots, delay 1; targets on the round-11 devnet mirror: BTC insurance pool ${INSP.toBase58()}, BTC buffer pool ${BUFP.toBase58()}, vault ${VAULT.toBase58()}, ETH insurance pool ${ETHINS.toBase58()}, ETH buffer pool ${ETHBUF.toBase58()}`);
   await fundWallets();
   const res: any = {};
-  // two insurance-pool receipts (ivy) that earn from genesis: one scores epoch a+1, the other epoch a+2
-  const ivy = wallet("ivy"), rcA = key("ivy-rc-a"), rcB = key("ivy-rc-b");
+  // two insurance-pool receipts (ivy) that earn from genesis: one scores epoch a+1, the other epoch a+2; one ETH
+  // buffer-pool receipt (X: the target added in epoch a, weight 0 in epoch a = a zero-cap pool)
+  const ivy = wallet("ivy"), rcA = key("ivy-rc-a"), rcB = key("ivy-rc-b"), rcX = key("ivy-rc-x");
   if (!(await acct(conn, rcA.publicKey))) {
     await land("ivy: test USDC", funder, [createAssociatedTokenAccountIdempotentInstruction(O, ata(USDC, ivy.publicKey), ivy.publicKey, USDC), createMintToInstruction(USDC, ata(USDC, ivy.publicKey), O, 4_000_000n)]);
     for (const rc of [rcA, rcB]) await land(`ivy: insurance-pool Deposit $1 (receipt ${rc.publicKey.toBase58().slice(0, 8)}…)`, ivy, [SystemProgram.createAccount({ fromPubkey: ivy.publicKey, newAccountPubkey: rc.publicKey, lamports: await rent(MODULE_INS_RECEIPT_SIZE), space: MODULE_INS_RECEIPT_SIZE, programId: INSM }),
       insDeposit(INSM, VA, { market: MKT, receipt: rc.publicKey, owner: ivy.publicKey, percolatorProgram: P, poolCooldownSlots: 0n, poolWithdrawDelaySlots: BigInt(BTC.insWithdrawDelaySlots), poolKind: 0, sourceToken: ata(USDC, ivy.publicKey), amount: 1_000_000n, receiptSigner: true })], [rc]);
   }
+  if (!(await acct(conn, rcX.publicKey)))
+    await land(`ivy: ETH BUFFER-pool Deposit $1 (receipt ${rcX.publicKey.toBase58().slice(0, 8)}…)`, ivy, [SystemProgram.createAccount({ fromPubkey: ivy.publicKey, newAccountPubkey: rcX.publicKey, lamports: await rent(MODULE_INS_RECEIPT_SIZE), space: MODULE_INS_RECEIPT_SIZE, programId: INSM }),
+      insDeposit(INSM, VA, { market: EMKT, receipt: rcX.publicKey, owner: ivy.publicKey, percolatorProgram: P, poolCooldownSlots: BigInt(mani.markets.ETH.bufCooldownSlots ?? 0), poolWithdrawDelaySlots: BigInt(mani.markets.ETH.bufWithdrawDelaySlots), poolKind: 1, sourceToken: ata(USDC, ivy.publicKey), amount: 1_000_000n, receiptSigner: true })], [rcX]);
   // the vote coin: stakes as bed 1, then the mint authority goes to the distributor's PDA in the InitIncentives tx
   const rl = await mkRealm("g2", false);
   const cfgKp = key("cfg"), CFG = cfgKp.publicKey;
   const genesis = [{ kind: 1 as const, targetKey: INSP, receiptProgram: INSM, weight: 5_000n }, { kind: 2 as const, targetKey: BUFP, receiptProgram: INSM, weight: 2_000n }];
-  const T = { ins: deriveIncTarget(INC, CFG, INSP), buf: deriveIncTarget(INC, CFG, BUFP), vault: deriveIncTarget(INC, CFG, VAULT), eth: deriveIncTarget(INC, CFG, ETHINS) };
+  const T = { ins: deriveIncTarget(INC, CFG, INSP), buf: deriveIncTarget(INC, CFG, BUFP), vault: deriveIncTarget(INC, CFG, VAULT), eth: deriveIncTarget(INC, CFG, ETHINS), x: deriveIncTarget(INC, CFG, ETHBUF) };
   const R = { cfg: await rent(INC_CFG_SIZE), target: await rent(INC_TARGET_SIZE), pool: await rent(INC_POOL_SIZE), chk: await rent(INC_CHECKPOINT_SIZE), applied: await rent(INC_APPLIED_SIZE) };
   if (!(await acct(conn, CFG))) {
     await land("g2: AllocRecord x2 (genesis target records, 144 B)", funder, incAllocGenesisTargets(INC, { payer: O, cfg: CFG, targets: genesis, lamports: BigInt(R.target) }));
-    const t = await land("g2: SetAuthority(mint -> PDA [incm, cfg]) + InitIncentives (200 B cfg, genesis: BTC insurance 5000, BTC buffer 2000; 10 coins/epoch flat; maxTargets 4)", funder, [
+    const t = await land(`g2: SetAuthority(mint -> PDA [incm, cfg]) + InitIncentives (${INC_CFG_SIZE} B cfg, genesis: BTC insurance 5000, BTC buffer 2000; 10 coins/epoch flat; maxTargets 5)`, funder, [
       createSetAuthorityInstruction(rl.mint, O, AuthorityType.MintTokens, deriveIncMintAuthority(INC, CFG)),
       SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: CFG, lamports: R.cfg, space: INC_CFG_SIZE, programId: INC }),
-      incInitIncentives(INC, { cfg: CFG, mint: rl.mint, initEpochMint: 10_000_000n, rampStep: 0n, terminalEpochMint: 10_000_000n, epochLenSlots: L, activationDelayEpochs: 1n, maxTargets: 4n, govProgram: GOV, govRealm: rl.realm, genesisTargets: genesis })], [cfgKp]);
+      incInitIncentives(INC, { cfg: CFG, mint: rl.mint, initEpochMint: 10_000_000n, rampStep: 0n, terminalEpochMint: 10_000_000n, epochLenSlots: L, activationDelayEpochs: 1n, maxTargets: 5n, govProgram: GOV, govRealm: rl.realm, genesisTargets: genesis })], [cfgKp]);
     res.init = t.sig;
   }
   const cfg = async () => parseIncentiveConfig((await acct(conn, CFG))!);
   const tgt = async (k: PublicKey): Promise<IncentiveTarget | null> => { const b = await acct(conn, k); return b && b.length === INC_TARGET_SIZE && b.readUInt32LE(0) === MAGIC_INC_TARGET ? parseIncentiveTarget(b) : null; };
+  /** fe3ad04: cfg.weightReserve must equal the sum of incWeightBound over the LIVE targets */
+  const reserveIs = async (want: bigint, label: string) => {
+    const c = await cfg(), live = (await Promise.all(Object.values(T).map(tgt))).filter((x): x is IncentiveTarget => !!x), sum = live.reduce((m, t) => m + incWeightBound(t), 0n);
+    return ck.ok(c.weightReserve === want && sum === want, `weightReserve ${label}: cfg @200 = ${c.weightReserve}, sum of the ${live.length} live targets' bounds = ${sum} (expected ${want})`);
+  };
   const c0 = await cfg(), G = c0.genesisSlot, E = (e: bigint) => incEpochSlots(c0, e), epochNow = async () => ((await slotNow()) - G) / L;
   await capture("cfg-genesis", CFG); await capture("target-genesis", T.ins);
-  ck.ok(c0.targetCount === 2n && c0.pendingMintPropId === 0n && (await acct(conn, CFG))!.length === 200 && (await acct(conn, T.ins))!.length === 144, `InitIncentives: cfg ${CFG.toBase58()} is 200 B (pendingMintPropId @192 = 0), targets are 144 B (pendingPropId @136 = 0), targetCount 2, genesis slot ${G}`);
+  ck.ok(c0.targetCount === 2n && c0.pendingMintPropId === 0n && (await acct(conn, CFG))!.length === INC_CFG_SIZE && (await acct(conn, T.ins))!.length === 144, `InitIncentives: cfg ${CFG.toBase58()} is ${INC_CFG_SIZE} B (pendingMintPropId @192 = 0), targets are 144 B (pendingPropId @136 = 0), targetCount 2, genesis slot ${G}`);
+  await reserveIs(7_000n, "after genesis (5000 + 2000)");
   res.cfg = CFG; res.realm = rl.realm; res.mint = rl.mint; res.genesis = G; res.targets = T; res.ivy = { a: rcA.publicKey, b: rcB.publicKey };
   const s1 = st(); s1.bed2 = res; save(s1);
 
@@ -300,19 +324,32 @@ async function bedInc() {
   const MR = (v: bigint): GovProposalArgs => ({ actionKind: GOV_ACTION.SetMintRateBps, targetKind: 0, newValue: v, targetKey: PublicKey.default, receiptProgram: PublicKey.default });
   const AT = (k: PublicKey, kind: number, prog: PublicKey, v: bigint): GovProposalArgs => ({ actionKind: GOV_ACTION.AddTarget, targetKind: kind, newValue: v, targetKey: k, receiptProgram: prog });
   const yes: V[] = ["v500", "v1a"];
-  const [Pm, Pw, Pa, Pb, Pp] = await Promise.all([propose(rl, "Pm SetMintRateBps 5000", MR(5000n), yes, true), propose(rl, "Pw SetTargetWeight BTC-insurance 9000", SW(T.ins, 9000n), yes, true), propose(rl, "Pa AddTarget vault 3000", AT(VAULT, 0, PV, 3000n), yes, true),
-    propose(rl, "Pb AddTarget ETH insurance pool 1000 (never vetoed in time)", AT(ETHINS, 1, INSM, 1000n), yes, true), propose(rl, "Pp SetMintRateBps 7000 (vetoed BEFORE apply)", MR(7000n), yes, true)]);
+  // fe3ad04 weights (the reserve is 7000 after genesis): Pw 5000 -> 6000 (8000), Pa +1500 (9500), Pb +500 (10000);
+  // Px AddTarget ETH buffer pool 1000 and Py SetTargetWeight BTC buffer 2001 do not fit (800) until a veto frees room
+  const [Pm, Pw, Pa, Pb, Pp, Px, Py] = await Promise.all([propose(rl, "Pm SetMintRateBps 5000", MR(5000n), yes, true), propose(rl, "Pw SetTargetWeight BTC-insurance 6000", SW(T.ins, 6000n), yes, true), propose(rl, "Pa AddTarget vault 1500", AT(VAULT, 0, PV, 1500n), yes, true),
+    propose(rl, "Pb AddTarget ETH insurance pool 500 (never vetoed in time)", AT(ETHINS, 1, INSM, 500n), yes, true), propose(rl, "Pp SetMintRateBps 7000 (vetoed BEFORE apply)", MR(7000n), yes, true),
+    propose(rl, "Px AddTarget ETH buffer pool 1000", AT(ETHBUF, 2, INSM, 1000n), yes, true), propose(rl, "Py SetTargetWeight BTC-buffer 2001", SW(T.buf, 2001n), yes, true)]);
   const appl = (p: PublicKey, target: PublicKey | null, allocTarget?: PublicKey) => [incAllocRecord(INC, { payer: O, kind: INC_RECORD.Applied, record: deriveIncApplied(INC, CFG, p), cfg: CFG, key2: p.toBuffer(), lamports: BigInt(R.applied) }),
     ...(allocTarget ? [incAllocRecord(INC, { payer: O, kind: INC_RECORD.Target, record: deriveIncTarget(INC, CFG, allocTarget), cfg: CFG, key2: allocTarget.toBuffer(), lamports: BigInt(R.target) })] : []), incApplyGovProposal(INC, { cfg: CFG, prop: p, target })];
-  const ap = await Promise.all([land("ApplyGovProposal Pm (mint rate; target slot = System program)", funder, appl(Pm.key, null)), land("ApplyGovProposal Pw", funder, appl(Pw.key, T.ins)), land("ApplyGovProposal Pa (+ AllocRecord target vault)", funder, appl(Pa.key, T.vault, VAULT)), land("ApplyGovProposal Pb (+ AllocRecord target ETH insurance)", funder, appl(Pb.key, T.eth, ETHINS))]);
+  const ap: Landed[] = [];
+  ap.push(await land("ApplyGovProposal Pm (mint rate; target slot = System program)", funder, appl(Pm.key, null))); await reserveIs(7_000n, "after Pm (a mint rate reserves nothing)");
+  ap.push(await land("ApplyGovProposal Pw (5000 -> 6000)", funder, appl(Pw.key, T.ins))); await reserveIs(8_000n, "after Pw: 7000 - 5000 + max(6000, 5000)");
+  ap.push(await land("ApplyGovProposal Pa (+ AllocRecord target vault, 1500)", funder, appl(Pa.key, T.vault, VAULT))); await reserveIs(9_500n, "after Pa: + 1500");
+  ap.push(await land("ApplyGovProposal Pb (+ AllocRecord target ETH insurance, 500)", funder, appl(Pb.key, T.eth, ETHINS))); await reserveIs(10_000n, "after Pb: + 500 = the cap");
+  { const c = await cfg(), tb = (await tgt(T.buf))!;
+    res.reserveFull = { addTarget: (await refuse("3 ApplyGovProposal Px AddTarget ETH buffer pool 1000 with weightReserve 10000 (-> 11000)", funder, appl(Px.key, T.x, ETHBUF), [], 800)).sig,
+      setWeight: (await refuse("3 ApplyGovProposal Py SetTargetWeight BTC-buffer 2000 -> 2001 with weightReserve 10000 (-> 10001)", funder, appl(Py.key, T.buf), [], 800)).sig };
+    const ax = incWeightReserveAfter(c, { actionKind: 0, newValue: 1000n }, null, a), ay = incWeightReserveAfter(c, { actionKind: 1, newValue: 2001n }, tb, a);
+    ck.ok(!ax.ok && ax.reserve === 11_000n && !ay.ok && ay.reserve === 10_001n, `client incWeightReserveAfter predicts both: "${!ax.ok ? ax.why : ""}" / "${!ay.ok ? ay.why : ""}"`);
+    await reserveIs(10_000n, "unchanged by the two refused applies"); }
   const ea = (ap.reduce((m, x) => (x.slot > m ? x.slot : m), 0n) - G) / L;
   ck.ok(ea === a && ap.every((x) => (x.slot - G) / L === a), `the four applies landed in epoch ${a} (slots ${ap.map((x) => x.slot).join(", ")}): each activates in epoch ${a + 1n}`);
   const pm = await prop(Pm.key), pw = await prop(Pw.key), pa = await prop(Pa.key), pb = await prop(Pb.key), pp = await prop(Pp.key);
   await capture("cfg-pending-mint", CFG, { pmId: pm.proposalId }); await capture("target-pending-weight", T.ins, { pwId: pw.proposalId }); await capture("target-pending-add", T.vault, { paId: pa.proposalId });
   { const c = await cfg(), ti = (await tgt(T.ins))!, tv = (await tgt(T.vault))!, te = (await tgt(T.eth))!;
     ck.ok(c.pendingMintBps === 5000n && c.pendingMintActivateEpoch === a + 1n && c.pendingMintPropId === pm.proposalId, `cfg after Apply Pm: pendingMintBps 5000, activate ${c.pendingMintActivateEpoch}, pendingMintPropId ${c.pendingMintPropId} == Pm.proposalId ${pm.proposalId}`);
-    ck.ok(ti.activeWeight === 5000n && ti.pendingWeight === 9000n && ti.pendingActivateEpoch === a + 1n && ti.pendingPropId === pw.proposalId, `BTC-insurance target after Apply Pw: active 5000, pending 9000 @ epoch ${ti.pendingActivateEpoch}, pendingPropId ${ti.pendingPropId} == Pw.proposalId`);
-    ck.ok(tv.activeWeight === 0n && tv.pendingWeight === 3000n && tv.pendingPropId === pa.proposalId && tv.targetIndex === 2n && te.targetIndex === 3n && c.targetCount === 4n, `AddTarget vault: index ${tv.targetIndex}, pendingPropId ${tv.pendingPropId}; AddTarget ETH insurance: index ${te.targetIndex}; targetCount ${c.targetCount}`);
+    ck.ok(ti.activeWeight === 5000n && ti.pendingWeight === 6000n && ti.pendingActivateEpoch === a + 1n && ti.pendingPropId === pw.proposalId, `BTC-insurance target after Apply Pw: active 5000, pending 6000 @ epoch ${ti.pendingActivateEpoch}, pendingPropId ${ti.pendingPropId} == Pw.proposalId`);
+    ck.ok(tv.activeWeight === 0n && tv.pendingWeight === 1500n && tv.pendingPropId === pa.proposalId && tv.targetIndex === 2n && te.targetIndex === 3n && c.targetCount === 4n, `AddTarget vault: index ${tv.targetIndex}, pendingPropId ${tv.pendingPropId}; AddTarget ETH insurance: index ${te.targetIndex}; targetCount ${c.targetCount}`);
     const vis = incVetoableChanges(c, [[T.ins, ti], [T.vault, tv], [T.eth, te]], await slotNow());
     ck.ok(vis.length === 4, `client incVetoableChanges lists ${vis.length} vetoable changes:\n      ${vis.map((x) => x.text).join("\n      ")}`); }
   // non-pending / not-vetoed probes
@@ -327,18 +364,34 @@ async function bedInc() {
   const [Vm, Vw, Va] = await Promise.all([propose(rl, "Vm veto Pm (502)", { veto: Pm.key }, ["v500", "v1a", "v1b"], false), propose(rl, "Vw veto Pw (502)", { veto: Pw.key }, ["v500", "v1a", "v1b"], false), propose(rl, "Va veto Pa (502)", { veto: Pa.key }, ["v500", "v1a", "v1b"], false)]);
   const lm = await land("2 VetoProposal Vm + VetoPendingActivation Pm (one tx, a stranger signs)", stranger(), [vetoIx(rl, Vm.key, Pm.key), incVetoPendingActivation(INC, { cfg: CFG, origProp: Pm.key, prop: pm })]);
   await captureTx("VetoProposal+VetoPendingActivation(mint)", lm.sig); await capture("cfg-after-veto", CFG);
+  await reserveIs(10_000n, "after the mint-rate veto (unchanged)");
   const lw1 = await land("2 VetoProposal Vw", stranger(), [vetoIx(rl, Vw.key, Pw.key)]);
   res.wrongTarget = (await refuse("6 VetoPendingActivation Pw with the WRONG target (BTC buffer record)", stranger(), [{ ...incVetoPendingActivation(INC, { cfg: CFG, origProp: Pw.key, prop: pw }), keys: incVetoPendingActivation(INC, { cfg: CFG, origProp: Pw.key, prop: pw }).keys.map((k, i) => (i === 2 ? { ...k, pubkey: T.buf } : k)) }], [], 802)).sig;
   const lw2 = await land("2 VetoPendingActivation Pw", stranger(), [incVetoPendingActivation(INC, { cfg: CFG, origProp: Pw.key, prop: pw })]);
-  await captureTx("VetoPendingActivation(weight)", lw2.sig); await capture("target-after-veto-weight", T.ins);
+  await captureTx("VetoPendingActivation(weight)", lw2.sig); await capture("target-after-veto-weight", T.ins); await capture("cfg-after-veto-weight", CFG);
+  await reserveIs(9_000n, "3 after the weight veto releases the raise: 10000 - 6000 + 5000");
   const la = await land("2 VetoProposal Va + VetoPendingActivation Pa (AddTarget)", stranger(), [vetoIx(rl, Va.key, Pa.key), incVetoPendingActivation(INC, { cfg: CFG, origProp: Pa.key, prop: pa })]);
   await captureTx("VetoProposal+VetoPendingActivation(add)", la.sig); await capture("target-after-veto-add", T.vault); await capture("orig-vetoed-mint", Pm.key); await capture("veto-landed-mint", Vm.key);
+  await reserveIs(7_500n, "3 after the AddTarget veto releases its 1500: 9000 - 1500 + 0");
+  // 3: the room the vetoes freed takes the AddTarget that was refused at 10000 (same proposal, re-sent apply)
+  const lx = await land("3 ApplyGovProposal Px AddTarget ETH buffer pool 1000 AGAIN (refused at 10000, fits after the vetoes)", funder, appl(Px.key, T.x, ETHBUF));
+  await reserveIs(8_500n, "3 after Px: 7500 + 1000");
+  res.reserveFreed = { apply: lx.sig };
+  // zero-cap: target X has weight 0 in epoch a (it activates in a+1): its epoch-a pool is opened with cap 0 and refuses submits
+  { const tx = (await tgt(T.x))!, c = await cfg();
+    const lz = await land(`zero-cap: AllocRecord + InitEpochPool of target X for epoch ${a} (weight 0 in epoch ${a})`, stranger(), [incAllocPool(INC, { payer: stranger().publicKey, cfg: CFG, targetKey: ETHBUF, epoch: a, lamports: BigInt(R.pool) }), incInitEpochPool(INC, { cfg: CFG, targetKey: ETHBUF, epoch: a })]);
+    const pz = parseIncEpochPool((await capture("pool-zero-cap", deriveIncPool(INC, T.x, a)))!);
+    ck.ok(pz.epochMintCap === 0n && incTargetCap(c, tx, a) === 0n && pz.target.equals(T.x), `zero-cap: X's pool of epoch ${a} has cap ${pz.epochMintCap} (client incTargetCap ${incTargetCap(c, tx, a)}) [${lz.sig}]`);
+    const chkX = deriveIncCheckpoint(INC, CFG, rcX.publicKey);
+    res.zeroCap = (await refuse(`3 zero-cap SubmitReceipt ivy/X into X's cap-0 pool of epoch ${a}`, stranger(), [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chkX, cfg: CFG, key2: rcX.publicKey.toBuffer(), lamports: BigInt(R.chk) }), incSubmitReceipt(INC, { cfg: CFG, targetKey: ETHBUF, epoch: a, receipt: rcX.publicKey })], [], 800)).sig;
+    const plan = await incSubmitNow(incReader(conn), { program: INC, cfg: CFG }, { receipt: rcX.publicKey, targetKey: ETHBUF, owner: ivy.publicKey });
+    ck.ok(plan.ixs.length === 0 && (plan.status === "zero-cap" || plan.status === "zero-weight"), `client incSubmitNow for ivy/X in epoch ${a}: ${plan.status} — ${plan.why} (nothing sent, no rent)`); }
   const vend = [lm, lw2, la].reduce((m, x) => (x.slot > m ? x.slot : m), 0n);
   ck.ok((vend - G) / L === a, `the vetoes landed in epoch ${a} (slots ${lm.slot}, ${lw1.slot}/${lw2.slot}, ${la.slot}), before the activation epoch ${a + 1n} starts at slot ${E(a + 1n).start}`);
   { const c = await cfg(), ti = (await tgt(T.ins))!, tvb = (await acct(conn, T.vault))!;
     ck.ok(c.pendingMintBps === 0n && c.pendingMintActivateEpoch === 0n && c.pendingMintPropId === 0n && c.activeMintBps === 10_000n, `2 mint-rate veto: cfg pending 0 / activate 0 / propId 0, active ${c.activeMintBps}`);
     ck.ok(ti.activeWeight === 5000n && ti.pendingWeight === 0n && ti.pendingActivateEpoch === 0n && ti.pendingPropId === 0n, `2 weight veto: BTC-insurance target pending 0 / activate 0 / propId 0, active ${ti.activeWeight}`);
-    ck.ok(tvb.length === 144 && tvb.readUInt32LE(0) === 0 && c.targetCount === 3n, `2 AddTarget veto: vault target record magic 0 (still allocated, ${tvb.length} B, rent stays in it), targetCount 4 -> ${c.targetCount}`);
+    ck.ok(tvb.length === 144 && tvb.readUInt32LE(0) === 0 && c.targetCount === 4n, `2 AddTarget veto: vault target record magic 0 (still allocated, ${tvb.length} B, rent stays in it), targetCount 4 -> 3 by the veto, + 1 by the re-sent Px = ${c.targetCount}`);
     ck.ok((await prop(Pm.key)).passed === 2 && (await prop(Pw.key)).passed === 2 && (await prop(Pa.key)).passed === 2, "Pm / Pw / Pa are marked vetoed (passed 2)"); }
   res.vetoes = { Pm: Pm.key, Pw: Pw.key, Pa: Pa.key, Pb: Pb.key, Vm: Vm.key, Vw: Vw.key, Va: Va.key, mint: lm.sig, weight: [lw1.sig, lw2.sig], add: la.sig };
   await Promise.all([
@@ -351,53 +404,66 @@ async function bedInc() {
   // ---------------------------------------------------------------- epoch a+1: nothing vetoed activates; Pb (not vetoed) does
   await until(E(a + 1n).start + 2n);
   say(`\n--- epoch a+1 = ${a + 1n}: the vetoed changes do not activate; re-propose all three; Pb is vetoed TOO LATE`);
-  const lp1 = await land(`InitEpochPool ${a + 1n}`, stranger(), [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Pool, record: deriveIncPool(INC, CFG, a + 1n), cfg: CFG, key2: (() => { const b = Buffer.alloc(8); b.writeBigUInt64LE(a + 1n); return b; })(), lamports: BigInt(R.pool) }), incInitEpochPool(INC, { cfg: CFG, epoch: a + 1n })]);
-  const pool1 = parseIncEpochPool((await acct(conn, deriveIncPool(INC, CFG, a + 1n)))!);
-  ck.ok(pool1.epochMintCap === 10_000_000n, `2 epoch ${a + 1n} cap ${pool1.epochMintCap} == 10 coins x 10000 bps (the vetoed 5000 bps would give 5,000,000) [${lp1.sig}]`);
+  /** fe3ad04: open the pool of the target registered for `tk` in epoch `e`; check its frozen cap */
+  const openPool = async (tk: PublicKey, e: bigint, cap: bigint, label: string) => {
+    const t = await land(`InitEpochPool ${e} (${label})`, stranger(), [incAllocPool(INC, { payer: stranger().publicKey, cfg: CFG, targetKey: tk, epoch: e, lamports: BigInt(R.pool) }), incInitEpochPool(INC, { cfg: CFG, targetKey: tk, epoch: e })]);
+    const p = parseIncEpochPool((await acct(conn, deriveIncPool(INC, deriveIncTarget(INC, CFG, tk), e)))!), c = await cfg(), tg = (await tgt(deriveIncTarget(INC, CFG, tk)))!;
+    ck.ok(p.epochMintCap === cap && incTargetCap(c, tg, e) === cap, `epoch ${e} ${label}: pool cap ${p.epochMintCap} (client incTargetCap ${incTargetCap(c, tg, e)}) [${t.sig}]`);
+    return t.sig;
+  };
+  const lp1 = await openPool(INSP, a + 1n, 5_000_000n, "BTC insurance target: 10 coins x 10000 bps x weight 5000 (the vetoed rate 5000 would give 2,500,000, the vetoed weight 6000 6,000,000)");
   { const ti = (await tgt(T.ins))!, te = (await tgt(T.eth))!, c = await cfg();
-    ck.ok(incEffValue(ti.activeWeight, ti.pendingWeight, ti.pendingActivateEpoch, a + 1n) === 5000n && (await tgt(T.vault)) === null && incEffValue(te.activeWeight, te.pendingWeight, te.pendingActivateEpoch, a + 1n) === 1000n,
-      `2 epoch ${a + 1n} weights: BTC insurance ${incEffValue(ti.activeWeight, ti.pendingWeight, ti.pendingActivateEpoch, a + 1n)} (vetoed 9000), vault target: none (vetoed AddTarget), ETH insurance (Pb, not vetoed) 1000; targetCount ${c.targetCount}`); }
-  // ivy's receipt A scores epoch a+1 at weight 5000
-  const scoreAt = async (rc: Keypair, e: bigint, w: bigint, label: string) => {
+    ck.ok(incEffValue(ti.activeWeight, ti.pendingWeight, ti.pendingActivateEpoch, a + 1n) === 5000n && (await tgt(T.vault)) === null && incEffValue(te.activeWeight, te.pendingWeight, te.pendingActivateEpoch, a + 1n) === 500n,
+      `2 epoch ${a + 1n} weights: BTC insurance ${incEffValue(ti.activeWeight, ti.pendingWeight, ti.pendingActivateEpoch, a + 1n)} (vetoed 6000), vault target: none (vetoed AddTarget), ETH insurance (Pb, not vetoed) 500; targetCount ${c.targetCount}`); }
+  // zero-cap follow-up: target X is in force now (1000): its epoch-(a+1) pool has a cap and ivy/X scores
+  { await openPool(ETHBUF, a + 1n, 1_000_000n, "target X (ETH buffer pool, weight 1000 from this epoch)");
+    const chkX = deriveIncCheckpoint(INC, CFG, rcX.publicKey);
+    const t = await land(`3 SubmitReceipt ivy/X for epoch ${a + 1n} (X's pool cap 1,000,000 now)`, stranger(), [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chkX, cfg: CFG, key2: rcX.publicKey.toBuffer(), lamports: BigInt(R.chk) }), incSubmitReceipt(INC, { cfg: CFG, targetKey: ETHBUF, epoch: a + 1n, receipt: rcX.publicKey })]);
+    const k = parseIncReceiptCheckpoint((await acct(conn, chkX))!); ck.ok(k.epochScore > 0n && k.target.equals(T.x), `3 zero-cap control: ivy/X scored ${k.epochScore} in epoch ${a + 1n} [${t.sig}]`); res.zeroCapNext = t.sig; }
+  // ivy's receipt A scores epoch a+1: raw share-time (fe3ad04: the weight is in the cap, not the score)
+  const scoreAt = async (rc: Keypair, e: bigint, label: string) => {
     const lam = BigInt(R.chk), chk = deriveIncCheckpoint(INC, CFG, rc.publicKey);
     const t = await land(label, stranger(), [...((await acct(conn, chk)) ? [] : [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chk, cfg: CFG, key2: rc.publicKey.toBuffer(), lamports: lam })]), incSubmitReceipt(INC, { cfg: CFG, targetKey: INSP, epoch: e, receipt: rc.publicKey })]);
     const k = parseIncReceiptCheckpoint((await acct(conn, chk))!), rv = incReceiptView((await acct(conn, rc.publicKey))!)!, ep = E(e);
-    const exp = (wt: bigint) => incScoreDelta({ shares: rv.shares, pendingShares: rv.pendingShares, startSlot: rv.startSlot, requestSlot: rv.requestSlot, countedSlot: 0n, weight: wt, epochLenSlots: L, epochStart: ep.start, epochEnd: ep.end, slot: t.slot });
-    ck.ok(k.epochScore === exp(w) && k.epochScore !== exp(w === 5000n ? 9000n : 5000n), `${label}: score ${k.epochScore} == shares ${rv.shares} x ${t.slot - ep.start} slots / ${L} x ${w} / 10000 (at the other weight it would be ${exp(w === 5000n ? 9000n : 5000n)}) [${t.sig}]`);
+    const exp = incScoreDelta({ shares: rv.shares, pendingShares: rv.pendingShares, startSlot: rv.startSlot, requestSlot: rv.requestSlot, countedSlot: 0n, epochLenSlots: L, epochStart: ep.start, epochEnd: ep.end, slot: t.slot });
+    ck.ok(k.epochScore === exp && k.target.equals(T.ins), `${label}: score ${k.epochScore} == floor(shares ${rv.shares} x ${t.slot - ep.start} slots / ${L}) (raw: no weight factor) [${t.sig}]`);
     return t.sig;
   };
-  res.scoreA = await scoreAt(rcA, a + 1n, 5000n, `2 SubmitReceipt ivy/A for epoch ${a + 1n} (BTC insurance weight must be 5000)`);
+  res.scoreA = await scoreAt(rcA, a + 1n, `2 SubmitReceipt ivy/A for epoch ${a + 1n}`);
   // too late: Pb activated this epoch -> the governance veto lands, the distributor refuses
   const Vb = await propose(rl, "Vb veto Pb (502) — after Pb activated", { veto: Pb.key }, ["v500", "v1a", "v1b"], false);
   const lb = await land("6 VetoProposal Vb (governance side: lands although Pb is already in force)", stranger(), [vetoIx(rl, Vb.key, Pb.key)]);
   res.late = { Vb: Vb.key, landed: lb.sig };
   res.late.vpa = (await refuse("6 VetoPendingActivation Pb after its activation epoch", stranger(), [incVetoPendingActivation(INC, { cfg: CFG, origProp: Pb.key, prop: pb })], [], 800)).sig;
-  { const te = (await tgt(T.eth))!; ck.ok((await prop(Pb.key)).passed === 2 && incEffValue(te.activeWeight, te.pendingWeight, te.pendingActivateEpoch, a + 1n) === 1000n, `6 GOTCHA: Pb is now marked vetoed (passed 2) in governance, but its target stays in force (weight 1000): the veto is recorded and changes nothing`); }
-  // 5: re-propose the same three changes with a fresh 50%+1
-  const [Pm2, Pw2, Pa2] = await Promise.all([propose(rl, "Pm2 SetMintRateBps 5000 (again)", MR(5000n), yes, true), propose(rl, "Pw2 SetTargetWeight BTC-insurance 9000 (again)", SW(T.ins, 9000n), yes, true), propose(rl, "Pa2 AddTarget vault 3000 (again)", AT(VAULT, 0, PV, 3000n), yes, true)]);
-  const ap2 = await Promise.all([land("5 ApplyGovProposal Pm2", funder, appl(Pm2.key, null)), land("5 ApplyGovProposal Pw2", funder, appl(Pw2.key, T.ins)), land("5 ApplyGovProposal Pa2 (the vault record still exists with magic 0: NO AllocRecord)", funder, appl(Pa2.key, T.vault))]);
+  { const te = (await tgt(T.eth))!; ck.ok((await prop(Pb.key)).passed === 2 && incEffValue(te.activeWeight, te.pendingWeight, te.pendingActivateEpoch, a + 1n) === 500n, `6 GOTCHA: Pb is now marked vetoed (passed 2) in governance, but its target stays in force (weight 500): the veto is recorded and changes nothing (and keeps its 500 of the reserve)`); }
+  await reserveIs(8_500n, "after the too-late veto of Pb (unchanged)");
+  // 5: re-propose the same three changes with a fresh 50%+1 (the vault at 500 now: 8500 - 5000 + 6000 + 500 = 10000)
+  const [Pm2, Pw2, Pa2] = await Promise.all([propose(rl, "Pm2 SetMintRateBps 5000 (again)", MR(5000n), yes, true), propose(rl, "Pw2 SetTargetWeight BTC-insurance 6000 (again)", SW(T.ins, 6000n), yes, true), propose(rl, "Pa2 AddTarget vault 500", AT(VAULT, 0, PV, 500n), yes, true)]);
+  const ap2: Landed[] = [];
+  ap2.push(await land("5 ApplyGovProposal Pm2", funder, appl(Pm2.key, null)));
+  ap2.push(await land("5 ApplyGovProposal Pw2", funder, appl(Pw2.key, T.ins))); await reserveIs(9_500n, "after Pw2");
+  ap2.push(await land("5 ApplyGovProposal Pa2 (the vault record still exists with magic 0: NO AllocRecord)", funder, appl(Pa2.key, T.vault))); await reserveIs(10_000n, "after Pa2");
   const e2 = (ap2.reduce((m, x) => (x.slot > m ? x.slot : m), 0n) - G) / L;
   { const c = await cfg(), tv = (await tgt(T.vault))!, te = (await tgt(T.eth))!;
-    ck.ok(e2 === a + 1n && c.pendingMintBps === 5000n && c.pendingMintActivateEpoch === a + 2n && tv.pendingWeight === 3000n && c.targetCount === 4n, `5 re-applied in epoch ${e2}: pending mint 5000 @ ${c.pendingMintActivateEpoch}, vault target back (pending 3000, index ${tv.targetIndex}), targetCount ${c.targetCount}`);
-    if (tv.targetIndex === te.targetIndex) ck.note(`targetIndex collision: the re-added vault target got index ${tv.targetIndex}, the same as the ETH insurance target (VetoPendingActivation decrements targetCount without renumbering). targetIndex is written but never read by 8b17ebc, so nothing breaks today.`); }
+    ck.ok(e2 === a + 1n && c.pendingMintBps === 5000n && c.pendingMintActivateEpoch === a + 2n && tv.pendingWeight === 500n && c.targetCount === 5n, `5 re-applied in epoch ${e2}: pending mint 5000 @ ${c.pendingMintActivateEpoch}, vault target back (pending 500, index ${tv.targetIndex}), targetCount ${c.targetCount}`);
+    if (tv.targetIndex === te.targetIndex) ck.note(`targetIndex collision: the re-added vault target got index ${tv.targetIndex}, the same as the ETH insurance target (VetoPendingActivation decrements targetCount without renumbering). targetIndex is written but never read by 8b17ebc / fe3ad04, so nothing breaks today.`); }
   res.reprop = { Pm2: Pm2.key, Pw2: Pw2.key, Pa2: Pa2.key, applies: ap2.map((x) => x.sig) };
   const s3 = st(); s3.bed2 = res; save(s3);
 
   // ---------------------------------------------------------------- epoch a+2: the re-proposed changes are in force
   await until(E(a + 2n).start + 2n);
   say(`\n--- epoch a+2 = ${a + 2n}: the re-proposed changes activate normally`);
-  const lp2 = await land(`InitEpochPool ${a + 2n}`, stranger(), [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Pool, record: deriveIncPool(INC, CFG, a + 2n), cfg: CFG, key2: (() => { const b = Buffer.alloc(8); b.writeBigUInt64LE(a + 2n); return b; })(), lamports: BigInt(R.pool) }), incInitEpochPool(INC, { cfg: CFG, epoch: a + 2n })]);
-  const pool2 = parseIncEpochPool((await acct(conn, deriveIncPool(INC, CFG, a + 2n)))!);
-  ck.ok(pool2.epochMintCap === 5_000_000n, `5 epoch ${a + 2n} cap ${pool2.epochMintCap} == 10 coins x 5000 bps: the re-proposed mint rate is in force [${lp2.sig}]`);
+  const lp2 = await openPool(INSP, a + 2n, 3_000_000n, "BTC insurance target: 10 coins x 5000 bps x weight 6000 — the re-proposed rate AND weight are in force");
   { const ti = (await tgt(T.ins))!, tv = (await tgt(T.vault))!;
-    ck.ok(incEffValue(ti.activeWeight, ti.pendingWeight, ti.pendingActivateEpoch, a + 2n) === 9000n && incEffValue(tv.activeWeight, tv.pendingWeight, tv.pendingActivateEpoch, a + 2n) === 3000n, `5 epoch ${a + 2n} weights: BTC insurance 9000, vault 3000`); }
-  res.scoreB = await scoreAt(rcB, a + 2n, 9000n, `5 SubmitReceipt ivy/B for epoch ${a + 2n} (BTC insurance weight must now be 9000)`);
+    ck.ok(incEffValue(ti.activeWeight, ti.pendingWeight, ti.pendingActivateEpoch, a + 2n) === 6000n && incEffValue(tv.activeWeight, tv.pendingWeight, tv.pendingActivateEpoch, a + 2n) === 500n, `5 epoch ${a + 2n} weights: BTC insurance 6000, vault 500 [${lp2}]`); }
+  res.scoreB = await scoreAt(rcB, a + 2n, `5 SubmitReceipt ivy/B for epoch ${a + 2n}`);
   // too late for the re-proposed ones: a veto now changes nothing
   // regression basics: ivy claims epoch a+1 (receipt A) once its claims open, then closes nothing (receipt live)
   await until(E(a + 1n).claimOpen + 1n);
   const ivyAta = ata(rl.mint, ivy.publicKey);
-  const cl = await land(`7 ClaimEpoch ${a + 1n} for ivy/A into her own ATA`, ivy, [createAssociatedTokenAccountIdempotentInstruction(ivy.publicKey, ivyAta, ivy.publicKey, rl.mint), incClaimEpoch(INC, { cfg: CFG, epoch: a + 1n, receipt: rcA.publicKey, owner: ivy.publicKey, mint: rl.mint, destToken: ivyAta })]);
-  { const b = (await acct(conn, ivyAta))!.readBigUInt64LE(64), p = parseIncEpochPool((await acct(conn, deriveIncPool(INC, CFG, a + 1n)))!); ck.ok(b > 0n && b === p.totalMinted, `7 ivy claimed ${b} reward atoms of epoch ${a + 1n} (pool totalMinted ${p.totalMinted}, cap ${p.epochMintCap}, sole scorer) [${cl.sig}]`); }
+  const cl = await land(`7 ClaimEpoch ${a + 1n} for ivy/A into her own ATA`, ivy, [createAssociatedTokenAccountIdempotentInstruction(ivy.publicKey, ivyAta, ivy.publicKey, rl.mint), incClaimEpoch(INC, { cfg: CFG, targetRecord: T.ins, epoch: a + 1n, receipt: rcA.publicKey, owner: ivy.publicKey, mint: rl.mint, destToken: ivyAta })]);
+  await captureTx("ClaimEpoch", cl.sig);
+  { const b = (await acct(conn, ivyAta))!.readBigUInt64LE(64), p = parseIncEpochPool((await acct(conn, deriveIncPool(INC, T.ins, a + 1n)))!); ck.ok(b > 0n && b === p.totalMinted && b === p.epochMintCap, `7 ivy claimed ${b} reward atoms of epoch ${a + 1n} (pool totalMinted ${p.totalMinted}, cap ${p.epochMintCap}: the sole scorer of the BTC-insurance target takes its whole slice) [${cl.sig}]`); }
   res.claim = cl.sig;
   // 4 (incentives side): the applied marker of a vetoed original is closable after the apply deadline (votingEnd + 3 epochs)
   const dl = pm.votingEndSlot + 3n * L;
@@ -446,6 +512,7 @@ async function bedStack() {
   const t2 = (await tgt()).t!, c1 = parseIncentiveConfig((await acct(conn, CFG))!);
   ck.ok(t1.pendingPropId === pa.proposalId && t2.pendingPropId === pw.proposalId && t2.pendingWeight === 4000n && t2.activeWeight === 0n && c1.targetCount === 2n,
     `after both applies: pending 3000 (Pa #${pa.proposalId}) was OVERWRITTEN by 4000 (Pw #${pw.proposalId}); active ${t2.activeWeight}; targetCount ${c1.targetCount}`);
+  ck.ok(c1.weightReserve === 9_000n, `weightReserve after both applies: ${c1.weightReserve} (genesis 5000 + AddTarget 3000 = 8000, then the SetWeight swaps the record's bound 3000 for max(4000, 0) = 9000)`);
   const [Va, Vw] = await Promise.all([propose(rl, "Va veto Pa", { veto: Pa.key }, ["v500", "v1a", "v1b"], false), propose(rl, "Vw veto Pw", { veto: Pw.key }, ["v500", "v1a", "v1b"], false)]);
   await land("VetoProposal Va", stranger(), [vetoIx(rl, Va.key, Pa.key)]);
   res.vetoAdd = (await refuse("VetoPendingActivation Pa (AddTarget) after a SetWeight overwrote its pending: pendingPropId is Pw's", stranger(), [incVetoPendingActivation(INC, { cfg: CFG, origProp: Pa.key, prop: pa })], [], 800)).sig;
@@ -453,6 +520,7 @@ async function bedStack() {
   const t3 = await tgt(), c2 = parseIncentiveConfig((await acct(conn, CFG))!);
   ck.ok(t3.magic !== 0 && t3.t!.activeWeight === 0n && t3.t!.pendingWeight === 0n && c2.targetCount === 2n,
     `after BOTH vetoes landed in governance: the vault target is still a LIVE record (magic set) with active 0 / pending 0 and holds a slot: targetCount ${c2.targetCount} = maxTargets ${c2.maxTargets} [${lw.sig}]`);
+  ck.ok(c2.weightReserve === 5_000n, `weightReserve after the SetWeight veto: ${c2.weightReserve} (9000 - 4000 + active 0): the leftover record holds no weight`);
   res.vetoWeight = lw.sig;
   await until(E(a + 1n).start + 2n);
   const t4 = (await tgt()).t!;
@@ -462,13 +530,95 @@ async function bedStack() {
   const s2 = st(); s2.stack = res; save(s2);
 }
 
+// ================================================================== reserve (fe3ad04): genesis refusals, a weight DECREASE
+/** (a) InitIncentives refusals the client stops before sending, sent RAW: genesis weights summing to 10001, and a
+ *  genesis target whose first-epoch slice floor(initEpochMint x weight / 10000) is 0 — plus the landing control.
+ *  (b) a weight decrease: SetTargetWeight 6000 -> 2000 keeps 6000 reserved (newBound = max(new, in force)), and after it
+ *  activates the record still says active 6000 / pending 2000, so the bound — and the reserve — stays 6000 until another
+ *  SetTargetWeight of that target is applied: an AddTarget that fits the weights IN FORCE is refused meanwhile. */
+async function bedReserve() {
+  const s = st(); GOV = new PublicKey(s.governance_module); INC = new PublicKey(s.incentives_module);
+  const mani = readManifest(`${REPO}/lean-devnet/f55ecf6/manifest-v8-devnet.json`);
+  if (!String(mani.cluster).startsWith("devnet")) throw new Error("not a devnet manifest");
+  const INSM = new PublicKey(mani.insuranceModule), INSP = new PublicKey(mani.markets.BTC.insPool), BUFP = new PublicKey(mani.markets.BTC.bufPool), ETHINS = new PublicKey(mani.markets.ETH.insPool);
+  say(`=== RESERVE tag ${TAG}: incentives ${INC.toBase58()} (${REV}), epoch ${L} slots`);
+  await fundWallets();
+  const res: any = {}, R = { cfg: await rent(INC_CFG_SIZE), target: await rent(INC_TARGET_SIZE), applied: await rent(INC_APPLIED_SIZE), pool: await rent(INC_POOL_SIZE) };
+  // (a) genesis: build valid, then patch initEpochMint / terminalEpochMint (@1 / @17) and the weights (@114 + i x 73 + 65)
+  const rawInit = async (initMint: bigint, weights: bigint[]) => {
+    const m = Keypair.generate(), c = Keypair.generate();
+    const tg = weights.map((wt, i) => ({ kind: (i === 0 ? 1 : 2) as 1 | 2, targetKey: i === 0 ? INSP : BUFP, receiptProgram: INSM, weight: wt }));
+    const ix = incInitIncentives(INC, { cfg: c.publicKey, mint: m.publicKey, initEpochMint: 10_000n, rampStep: 0n, terminalEpochMint: 10_000n, epochLenSlots: L, activationDelayEpochs: 1n, maxTargets: 2n, govProgram: GOV, govRealm: Keypair.generate().publicKey, genesisTargets: tg.map((t) => ({ ...t, weight: 1n })) });
+    ix.data.writeBigUInt64LE(initMint, 1); ix.data.writeBigUInt64LE(initMint, 17);
+    weights.forEach((wt, i) => ix.data.writeBigUInt64LE(wt, 114 + i * 73 + 65));
+    let clientSays = "accepted";
+    try { incInitIncentives(INC, { cfg: c.publicKey, mint: m.publicKey, initEpochMint: initMint, rampStep: 0n, terminalEpochMint: initMint, epochLenSlots: L, activationDelayEpochs: 1n, maxTargets: 2n, govProgram: GOV, govRealm: PublicKey.default, genesisTargets: tg }); } catch (e) { clientSays = (e as Error).message; }
+    const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: m.publicKey, lamports: await rent(MINT_SIZE), space: MINT_SIZE, programId: TOKEN_PROGRAM_ID }), createInitializeMint2Instruction(m.publicKey, 0, O, null),
+      createSetAuthorityInstruction(m.publicKey, O, AuthorityType.MintTokens, deriveIncMintAuthority(INC, c.publicKey)), ...incAllocGenesisTargets(INC, { payer: O, cfg: c.publicKey, targets: tg, lamports: BigInt(R.target) }),
+      SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: c.publicKey, lamports: R.cfg, space: INC_CFG_SIZE, programId: INC }), ix];
+    return { ixs, signers: [m, c], cfg: c.publicKey, clientSays };
+  };
+  { const x = await rawInit(10_000_000n, [5001n, 5000n]);
+    ck.ok(x.clientSays !== "accepted", `client incInitIncentives refuses genesis 5001 + 5000 first: "${x.clientSays}"`);
+    res.genesisSum = (await refuse("3 InitIncentives (raw) genesis weights 5001 + 5000 = 10001", funder, x.ixs, x.signers, 800)).sig; }
+  { const x = await rawInit(1n, [5000n]);
+    ck.ok(x.clientSays !== "accepted", `client incInitIncentives refuses initEpochMint 1 x weight 5000 first: "${x.clientSays}"`);
+    res.genesisRound = (await refuse("3 InitIncentives (raw) genesis rounding guard: floor(initEpochMint 1 x weight 5000 / 10000) = 0", funder, x.ixs, x.signers, 800)).sig; }
+  { const x = await rawInit(2n, [5000n]);
+    const t = await land("3 InitIncentives control: initEpochMint 2 x weight 5000 / 10000 = 1 > 0 lands", funder, x.ixs, x.signers);
+    const c = parseIncentiveConfig((await capture("cfg-genesis-round-ok", x.cfg))!);
+    ck.ok(c.weightReserve === 5_000n && c.targetCount === 1n, `3 genesis control landed: weightReserve ${c.weightReserve}, targetCount ${c.targetCount} [${t.sig}]`); res.genesisOk = t.sig; }
+
+  // (b) the decrease
+  const rl = await mkRealm("g4", false), cfgKp = key("cfg4"), CFG = cfgKp.publicKey;
+  const genesis = [{ kind: 1 as const, targetKey: INSP, receiptProgram: INSM, weight: 6_000n }, { kind: 2 as const, targetKey: BUFP, receiptProgram: INSM, weight: 4_000n }];
+  if (!(await acct(conn, CFG))) {
+    await land("g4: AllocRecord x2 genesis targets", funder, incAllocGenesisTargets(INC, { payer: O, cfg: CFG, targets: genesis, lamports: BigInt(R.target) }));
+    res.init = (await land("g4: SetAuthority + InitIncentives (genesis BTC insurance 6000 + BTC buffer 4000 = 10000; maxTargets 3)", funder, [createSetAuthorityInstruction(rl.mint, O, AuthorityType.MintTokens, deriveIncMintAuthority(INC, CFG)),
+      SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: CFG, lamports: R.cfg, space: INC_CFG_SIZE, programId: INC }),
+      incInitIncentives(INC, { cfg: CFG, mint: rl.mint, initEpochMint: 10_000_000n, rampStep: 0n, terminalEpochMint: 10_000_000n, epochLenSlots: L, activationDelayEpochs: 1n, maxTargets: 3n, govProgram: GOV, govRealm: rl.realm, genesisTargets: genesis })], [cfgKp])).sig;
+  }
+  const cfg = async () => parseIncentiveConfig((await acct(conn, CFG))!), T = { ins: deriveIncTarget(INC, CFG, INSP), eth: deriveIncTarget(INC, CFG, ETHINS) };
+  const c0 = await cfg(), G = c0.genesisSlot, E = (e: bigint) => incEpochSlots(c0, e);
+  ck.ok(c0.weightReserve === 10_000n, `g4 weightReserve ${c0.weightReserve} after genesis 6000 + 4000`);
+  const appl = (p: PublicKey, target: PublicKey, allocTarget?: PublicKey) => [incAllocRecord(INC, { payer: O, kind: INC_RECORD.Applied, record: deriveIncApplied(INC, CFG, p), cfg: CFG, key2: p.toBuffer(), lamports: BigInt(R.applied) }),
+    ...(allocTarget ? [incAllocRecord(INC, { payer: O, kind: INC_RECORD.Target, record: deriveIncTarget(INC, CFG, allocTarget), cfg: CFG, key2: allocTarget.toBuffer(), lamports: BigInt(R.target) })] : []), incApplyGovProposal(INC, { cfg: CFG, prop: p, target })];
+  const yes: V[] = ["v500", "v1a"];
+  const b = ((await slotNow()) - G) / L + 1n; await until(E(b).start + 2n);
+  say(`\n--- epoch b = ${b}: SetTargetWeight BTC insurance 6000 -> 2000 (a decrease)`);
+  const Pd = await propose(rl, "Pd SetTargetWeight BTC-insurance 2000", { actionKind: GOV_ACTION.SetTargetWeight, targetKind: 1, newValue: 2000n, targetKey: T.ins, receiptProgram: INSM }, yes, true);
+  const ld = await land("ApplyGovProposal Pd (decrease)", funder, appl(Pd.key, T.ins));
+  { const c = await cfg(), t = parseIncentiveTarget((await acct(conn, T.ins))!);
+    ck.ok(c.weightReserve === 10_000n && t.activeWeight === 6000n && t.pendingWeight === 2000n && incWeightBound(t) === 6000n, `after the decrease is applied: reserve ${c.weightReserve} (= 10000 - 6000 + max(2000, 6000 in force)); target active ${t.activeWeight} pending ${t.pendingWeight} @ ${t.pendingActivateEpoch} [${ld.sig}]`); }
+  await until(E(b + 1n).start + 2n);
+  say(`\n--- epoch b+1 = ${b + 1n}: the decrease is in force (weights in force 2000 + 4000 = 6000), the reserve is still 10000`);
+  { const t = await land(`InitEpochPool ${b + 1n} BTC insurance target`, stranger(), [incAllocPool(INC, { payer: stranger().publicKey, cfg: CFG, targetKey: INSP, epoch: b + 1n, lamports: BigInt(R.pool) }), incInitEpochPool(INC, { cfg: CFG, targetKey: INSP, epoch: b + 1n })]);
+    const p = parseIncEpochPool((await acct(conn, deriveIncPool(INC, T.ins, b + 1n)))!), c = await cfg(), tg = parseIncentiveTarget((await acct(conn, T.ins))!);
+    ck.ok(p.epochMintCap === 2_000_000n && c.weightReserve === 10_000n && incWeightBound(tg) === 6000n,
+      `FINDING (reserve after a decrease): epoch ${b + 1n} BTC-insurance cap ${p.epochMintCap} = weight 2000 in force, but weightReserve stays ${c.weightReserve} (its record: active ${tg.activeWeight} / pending ${tg.pendingWeight} -> bound ${incWeightBound(tg)}) [${t.sig}]`); }
+  const Pc = await propose(rl, "Pc AddTarget ETH insurance pool 1000 (fits the weights in force: 6000 + 1000)", { actionKind: GOV_ACTION.AddTarget, targetKind: 1, newValue: 1000n, targetKey: ETHINS, receiptProgram: INSM }, yes, true);
+  res.addRefused = (await refuse("3 ApplyGovProposal Pc AddTarget 1000 while the decreased target still reserves 6000 (10000 + 1000)", funder, appl(Pc.key, T.eth, ETHINS), [], 800)).sig;
+  { const c = await cfg(), a = incWeightReserveAfter(c, { actionKind: 0, newValue: 1000n }, null, b + 1n); ck.ok(!a.ok, `client incWeightReserveAfter predicts it: "${!a.ok ? a.why : ""}"`); }
+  // the way out: re-apply the SAME weight (2000) once the grace window of epoch b is over (819 before), which recomputes the bound
+  await until(E(b).claimOpen + 1n);
+  const Pd2 = await propose(rl, "Pd2 SetTargetWeight BTC-insurance 2000 (the same value again)", { actionKind: GOV_ACTION.SetTargetWeight, targetKind: 1, newValue: 2000n, targetKey: T.ins, receiptProgram: INSM }, yes, true);
+  { const c = await cfg(), tg = parseIncentiveTarget((await acct(conn, T.ins))!), a = incWeightReserveAfter(c, { actionKind: 1, newValue: 2000n }, tg, b + 1n);
+    const l2 = await land("ApplyGovProposal Pd2 (same weight again: frees the 4000)", funder, appl(Pd2.key, T.ins));
+    const c2 = await cfg();
+    ck.ok(c2.weightReserve === 6_000n && a.ok && a.reserve === 6_000n, `after Pd2: weightReserve ${c2.weightReserve} (= 10000 - 6000 + max(2000, 2000)); client predicted ${a.reserve} [${l2.sig}]`); res.freed = l2.sig; }
+  const lc = await land("3 ApplyGovProposal Pc AddTarget 1000 AGAIN: fits now", funder, appl(Pc.key, T.eth, ETHINS));
+  { const c = await cfg(); ck.ok(c.weightReserve === 7_000n, `after Pc: weightReserve ${c.weightReserve} [${lc.sig}]`); res.addLanded = lc.sig; }
+  res.cfg = CFG;
+  const s2 = st(); s2.reserve = res; save(s2);
+}
+
 // ================================================================== fixtures for the unit tests
 function fixtures() {
   const rows = fs.readFileSync(CAP, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   const s = st(), pick: Record<string, unknown> = { governance: s.governance_module, incentives: s.incentives_module, accounts: {}, txs: {} };
   for (const r of rows) { if (r.kind === "account") (pick.accounts as any)[r.name] = r; else (pick.txs as any)[r.name] = { sig: r.sig, slot: r.slot, ixs: r.ixs }; }
-  fs.writeFileSync(`${REPO}/tests/lean/fixtures/gov-veto-8b17ebc.json`, JSON.stringify(pick, null, 1) + "\n");
-  say(`wrote tests/lean/fixtures/gov-veto-8b17ebc.json: ${Object.keys(pick.accounts as object).length} accounts, ${Object.keys(pick.txs as object).length} txs`);
+  fs.writeFileSync(`${REPO}/tests/lean/fixtures/gov-veto-${REV}.json`, JSON.stringify(pick, null, 1) + "\n");
+  say(`wrote tests/lean/fixtures/gov-veto-${REV}.json: ${Object.keys(pick.accounts as object).length} accounts, ${Object.keys(pick.txs as object).length} txs`);
 }
 
 (async () => {
@@ -478,8 +628,9 @@ function fixtures() {
   else if (phase === "gov") await bedGov();
   else if (phase === "inc") await bedInc();
   else if (phase === "stack") await bedStack();
+  else if (phase === "reserve") await bedReserve();
   else if (phase === "fixtures") fixtures();
-  else throw new Error("phase: deploy | gov | inc | fixtures");
+  else throw new Error("phase: deploy | gov | inc | stack | reserve | fixtures");
   say(`\n=== ${phase}: ${ck.pass} ok, ${ck.fails.length} failed${ck.fails.length ? `\n  ${ck.fails.join("\n  ")}` : ""}${ck.notes.length ? `\n  notes:\n  ${ck.notes.join("\n  ")}` : ""}`);
   process.exit(ck.fails.length ? 1 : 0);
 })().catch((e) => { say(`FATAL ${maskSecrets(String((e as Error)?.stack ?? e))}`); process.exit(2); });

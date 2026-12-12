@@ -1,0 +1,43 @@
+05:43:38.477 === STACK tag s1: SetTargetWeight applied onto a pending AddTarget (epoch 200 slots)
+05:43:38.610   wallet v500 CZ3zxNtZTuG3DQGAKvFhLfJfDXCS98Y8W7gSYCXPxoQx
+05:43:38.611   wallet v1a 88oLX7V6LabzzpPaEgdjo6pq3nVXWe7VsBBbbsF1XARN
+05:43:38.612   wallet v1b Ds4aSJ71yyUoPdNuWciQT9k69sr2ix2dC8Kq28twUPaW
+05:43:38.612   wallet v498 yHrpY62rmGb3zuPBXwenLvk7aoicP4iYje23PLpJgB4
+05:43:38.612   wallet stranger E3iHNmt1couPzdAZTE2La8Mn5cG8vLoATqcGUuTK5SM6
+05:43:39.809   tx  g3: vote coin (0 decimals) + stakes v500 500, v1a 1, v1b 1, v498 498: slot 532161856 [jGcqaiJ5fS2E71C59M6TpsSnqGva36gVgkWYMdKSJykGarTZYPsbvGMCeV6W2Z8SKDFqAdzH8KzpgvCH5QT8Wbf]
+05:43:41.128   tx  g3: InitGovRealm (votingPeriodSlots 20): slot 532161861 [TL3jjGmXUpQALQKKhuKpsYKv2PZCmPYBjA1NwVU9pGzScDnjgr2PsnufXzdU4mGUjYRwpTkB35o6chukb6VR12v]
+05:43:42.253   tx  g3: LockVoteCoins v498 498: slot 532161866 [3hPGyEEk7vsGgH8o9RfPQ2ktbpxpCqQ4JfFoWdkNPUiRGxddGMtvKMo5aXq3NdS2eZdSrEhhVjyG4VzTLCHMUJJQ]
+05:43:42.286   tx  g3: LockVoteCoins v500 500: slot 532161866 [2RTE37jaTFLkb8sSAKxG9acFRqiAozT5KpPPNLptmYz4JnHQzZUC6VFfuxvR2F3SiP5v8aPJ795D1cu3TKZ6bqcv]
+05:43:42.385   tx  g3: LockVoteCoins v1a 1: slot 532161866 [4MxMRjdM1YKqGgmyxKM29o3BhUzqtSn4cay7ZGZeTbDxG1mhGGqkzeeQMDjPYtM8PqzruSzHQ7SAj2FMN5fq4cwa]
+05:43:42.388   tx  g3: LockVoteCoins v1b 1: slot 532161866 [3ZuH1AaCjoBYcCxaGCoKY84rdpEnvStYBJcMQ1ENvssAnoXhhk13r5ywVrwG6VSWtNvkqTkYpEnaSpDxGawn3Cyn]
+05:43:43.719   tx  g3: AllocRecord genesis target: slot 532161872 [4nbvnAdL951XzWpZSa7ZSj4sSgmmyxP4RaDQ7BtsNuS8Pheuo4EPNUyk4So2ZDcYfr9LM9CpXRC4EF2bKJk5j2TM]
+05:43:44.791   tx  g3: SetAuthority + InitIncentives (maxTargets 2): slot 532161876 [5ZeLyTk2WTjo8w2i5ZYeH9jXDyr1Ms6bSj5QDMuaxofgupscp2DUj3rpziKBxTCtVWPw47CqSS7kdSNVFWu6Aedp]
+05:44:34.704   tx  g3: CreateProposal Pa AddTarget vault 3000 + AllocVoteRecord x2: slot 532162083 [28MgijqNeHi5zXCy5WWt1K6x1ypPJBaU8DVN46ihFndGHVLDxh6EWLm2MtSJW3JGvweH3sH8b6rYAnFnskKQoBgi]
+05:44:34.810   tx  g3: CreateProposal Pw SetTargetWeight (the vault record) 4000 + AllocVoteRecord x2: slot 532162084 [581xrY8E5MmHsohnMfZNXbugCmeQPgztiD7JAotASUHzmT4tbg2cLsTy8EgssqDjPTKWuTrhrosggKtuTbAVFWT6]
+05:44:35.829   tx  g3: CastVote v500+v1a + FinalizeProposal on Pa AddTarget vault 3000: slot 532162088 [4E1HPYVHRct9Kh9aFSiFQZHmTfbyK59jPYXhXfxVx2mCV4ifoTPpzKf5RpF7sVkPezdvrvhtZQDLgEhx5ZUyV1L1]
+05:44:35.848   Pa AddTarget vault 3000 38rc4okHsdvjikYzkHZuPVcAnRo9HPX3P3xQ4EESmTMC: id 0, actionKind 0, yes 501 of snapshot 1000, passed 1, votingEndSlot 532162103 (final window to 532162123)
+05:44:35.938   tx  g3: CastVote v500+v1a + FinalizeProposal on Pw SetTargetWeight (the vault record) 4000: slot 532162088 [5i7PgLUcKGgPW4REMgvEV1jkskjsv48vErmid3wNtYSsCbadmac9C7FkeDKajGnoyqVj869cUFMzpPJbcvSMGUB2]
+05:44:35.960   Pw SetTargetWeight (the vault record) 4000 FG7WUWXUUY53hHQ8LE1tmvqwNejxSVHzE8WKHetXzRCD: id 1, actionKind 1, yes 501 of snapshot 1000, passed 1, votingEndSlot 532162104 (final window to 532162124)
+05:44:37.024   tx  apply Pa (AddTarget, creates the record): slot 532162092 [3fvyN3rZE1Jur4QCbC9BT8J8L2ik2SWWUXKE8bALWg9q5kxqH1sHUGkU6cQrjuzYdLqgEXv6CB3u9K275M4vpHhr]
+05:44:38.166   tx  apply Pw (SetTargetWeight onto the still-pending AddTarget record): slot 532162097 [3Rk1eBQndjpDpg81KPFjK2mimjNV89fwFRtiNK4DwQRp22uRyTgwDc5qTvNWzNYEdaG1i1VQ7KErxtdrnaepP4Qk]
+  OK   after both applies: pending 3000 (Pa #0) was OVERWRITTEN by 4000 (Pw #1); active 0; targetCount 2
+  OK   weightReserve after both applies: 9000 (genesis 5000 + AddTarget 3000 = 8000, then the SetWeight swaps the record's bound 3000 for max(4000, 0) = 9000)
+05:44:39.429   tx  g3: CreateProposal Va veto Pa + AllocVoteRecord x3: slot 532162103 [4pe8JGnoAmoXE7b9pt91r1Vyi6ASEBBb419TLeZbQNDhkU2TwzmqztgxaeDTo9pTMZqLfspAYwDUAZCJcAUJBdD2]
+05:44:39.456   tx  g3: CreateProposal Vw veto Pw + AllocVoteRecord x3: slot 532162103 [2SUBA3ca9nrX6AiKuPrmta2cmQ5jmX5HokvfLcgJaVEMQMCP3TxCC7Qa2qyZdTkGrtwzLbJCchnk83sZu8qpqiPN]
+05:44:40.560   tx  g3: CastVote v500+v1a+v1b on Va veto Pa: slot 532162107 [2CaWzANXAhopiTGBKjiscEiQfyz6xwGzNp7MDt3e8bdCzS3sVTCn4qENT8Vf5H3vgHuMVQX8orTgPSifjC8Dw6Xu]
+05:44:40.581   Va veto Pa 2GGQAESxsf9UCGY9mxM63T3WpHtsqh5LMzHXYJoyMTJA: id 2, actionKind 3, yes 502 of snapshot 1000, passed 0, votingEndSlot 532162123 (final window to 532162143)
+05:44:40.589   tx  g3: CastVote v500+v1a+v1b on Vw veto Pw: slot 532162107 [4kT66uYAkr7zVAtjuPA8dMquweUFv9yagvfCuCuviaajKiDUGAkRmdMJpUbgg5uxLMtCB5PE7WdKwJ15Ny772RNX]
+05:44:40.597   Vw veto Pw 8jXcCmEbMsw4WnNxy3GPDX7wFfBxGxkSv5JGaePKxRRT: id 3, actionKind 3, yes 502 of snapshot 1000, passed 0, votingEndSlot 532162123 (final window to 532162143)
+05:44:41.721   tx  VetoProposal Va: slot 532162112 [5HTWPZgVv6rugsKD4UqpKGmYrXKGXtX2zbNA1KCECctV1JSp5p2CV5UPDdL8agceuC9gBHNApKWEZ6M7xMgtWmZ5]
+  OK   REFUSED VetoPendingActivation Pa (AddTarget) after a SetWeight overwrote its pending: pendingPropId is Pw's: 800 — client text: "incentives refused: inc.badParams (800) — bad parameters, or an account passed twice / in the wrong place (fe3ad04: the targets' weights would reserve more than 10000 bps in total — AddTarget / SetTargetWeight / genesis, see incWeightReserveAfter; a genesis target whose floor(initEpochMint x weight / 10000) is 0; SubmitReceipt into a pool whose cap is 0. VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)" (expected 800) slot 532162117 [5F2kup17pGUjmSqYAAQh2kxg7vYigPsbX9Tp13RJ2dua69BH8ZgsjE9huPZJo7DZw8FLTQfGC2SPwCqYVGugHu3T]
+05:44:43.975   tx  VetoProposal Vw + VetoPendingActivation Pw: slot 532162123 [39Ro7AU3NxbRp61yHfb6cLztJ5XKBd6ckHbMdKSio6X77j5JXzunkPRPgsQkszm4aU3X1FzwkHD2qd7Rjvs9wT5C]
+  OK   after BOTH vetoes landed in governance: the vault target is still a LIVE record (magic set) with active 0 / pending 0 and holds a slot: targetCount 2 = maxTargets 2 [39Ro7AU3NxbRp61yHfb6cLztJ5XKBd6ckHbMdKSio6X77j5JXzunkPRPgsQkszm4aU3X1FzwkHD2qd7Rjvs9wT5C]
+  OK   weightReserve after the SetWeight veto: 5000 (9000 - 4000 + active 0): the leftover record holds no weight
+  OK   epoch 2: the vault target's weight is 0 (neither 3000 nor 4000 activated) - but the slot is used and no instruction removes a target
+05:45:23.412   tx  g3: CreateProposal Pn AddTarget ETH insurance pool 1000 (no room left) + AllocVoteRecord x2: slot 532162286 [3GcW5wpkEj5ZM1VZpBRAKFKSQKqdo3v52wH2EjkxFEbjJGCRyP3kCk8zJrCB2rhYotq7asxvi48g15k5c2iKukV9]
+05:45:24.495   tx  g3: CastVote v500+v1a + FinalizeProposal on Pn AddTarget ETH insurance pool 1000 (no room left): slot 532162291 [3AN89uAH9pbtEoTaBerVV4fEpPDfRLyZHSKuUpbiFyFaUvxHZ8oi3FcTYEerdLfq1gynUincfUoQ4jT7FsZRP3FW]
+05:45:24.518   Pn AddTarget ETH insurance pool 1000 (no room left) DEo99QoHovvffqEXKfMSwZHNvXGngJWHFrDQPKgXZPkW: id 4, actionKind 0, yes 501 of snapshot 1000, passed 1, votingEndSlot 532162306 (final window to 532162326)
+  OK   REFUSED ApplyGovProposal Pn: the weight-0 leftover target fills maxTargets 2: 815 — client text: "incentives refused: inc.targetsFull (815) — the distributor has no room for another target" (expected 815) slot 532162296 [3BU67Uywfbd1p4kk961g9AktgVJKWXVUWxmWzWEso6ZqKGnTBQFtE5G3UaLA8CzYYbV9Jy7vnZf9gzB1imdnysLc]
+05:45:25.660 
+=== stack: 7 ok, 0 failed
+exit=0

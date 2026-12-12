@@ -1,0 +1,4 @@
+05:47:49.533 wrote tests/lean/fixtures/gov-veto-fe3ad04.json: 12 accounts, 4 txs
+05:47:49.534 
+=== fixtures: 0 ok, 0 failed
+exit=0

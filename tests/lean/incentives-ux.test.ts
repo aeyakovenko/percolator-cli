@@ -17,10 +17,12 @@ import {
 const K = (i: number) => new PublicKey(Buffer.alloc(32, i + 1));
 const INC = K(50), CFG = K(51), PV = K(52), INSM = K(53), P = K(54), MINT = K(55), OWNER = K(56), VAULT = K(57), RECEIPT = K(58), LP = K(59), MARKET = K(60), OTHER = K(63);
 const GENESIS = 1_000n, LEN = 40n;   // epoch e = [1000 + 40e, 1040 + 40e), claims of e open at 1060 + 40e
-const cfgBuf = () => { const b = Buffer.alloc(INC_CFG_SIZE); b.writeUInt32LE(MAGIC_INC_CFG, 0); MINT.toBuffer().copy(b, 8); b.writeBigUInt64LE(LEN, 128); b.writeBigUInt64LE(GENESIS, 136); b.writeBigUInt64LE(1n, 144); b.writeBigUInt64LE(10_000n, 160); return b; };
+const cfgBuf = () => { const b = Buffer.alloc(INC_CFG_SIZE); b.writeUInt32LE(MAGIC_INC_CFG, 0); MINT.toBuffer().copy(b, 8); b.writeBigUInt64LE(12_000_000n, 104); b.writeBigUInt64LE(12_000_000n, 120); b.writeBigUInt64LE(LEN, 128); b.writeBigUInt64LE(GENESIS, 136); b.writeBigUInt64LE(1n, 144); b.writeBigUInt64LE(10_000n, 160); return b; };
 const targetBuf = (key: PublicKey, w = 10_000n) => { const b = Buffer.alloc(INC_TARGET_SIZE); b.writeUInt32LE(MAGIC_INC_TARGET, 0); CFG.toBuffer().copy(b, 8); key.toBuffer().copy(b, 40); b.writeBigUInt64LE(w, 104); return b; };
-const poolBuf = (epoch: bigint, cap = 12_000_000n, total = 1_000n) => { const b = Buffer.alloc(INC_POOL_SIZE); b.writeUInt32LE(MAGIC_INC_POOL, 0); CFG.toBuffer().copy(b, 8); b.writeBigUInt64LE(epoch, 40); b.writeBigUInt64LE(cap, 48); b.writeBigUInt64LE(total, 56); return b; };
-const chkBuf = (lastEpoch: bigint, score: bigint, claimed = false, counted = 0n) => { const b = Buffer.alloc(INC_CHECKPOINT_SIZE); b.writeUInt32LE(MAGIC_INC_CHECKPOINT, 0); b[4] = claimed ? 1 : 0; CFG.toBuffer().copy(b, 8); OWNER.toBuffer().copy(b, 104); b.writeBigUInt64LE(lastEpoch, 136); b.writeBigUInt64LE(counted, 144); b.writeBigUInt64LE(score, 152); return b; };
+/** fe3ad04: one pool per target; TV = the vault target's record */
+const TV = deriveIncTarget(INC, CFG, VAULT);
+const poolBuf = (epoch: bigint, cap = 12_000_000n, total = 1_000n, target = TV) => { const b = Buffer.alloc(INC_POOL_SIZE); b.writeUInt32LE(MAGIC_INC_POOL, 0); CFG.toBuffer().copy(b, 8); b.writeBigUInt64LE(epoch, 40); b.writeBigUInt64LE(cap, 48); b.writeBigUInt64LE(total, 56); target.toBuffer().copy(b, 72); return b; };
+const chkBuf = (lastEpoch: bigint, score: bigint, claimed = false, counted = 0n, target = TV) => { const b = Buffer.alloc(INC_CHECKPOINT_SIZE); b.writeUInt32LE(MAGIC_INC_CHECKPOINT, 0); b[4] = claimed ? 1 : 0; CFG.toBuffer().copy(b, 8); target.toBuffer().copy(b, 40); OWNER.toBuffer().copy(b, 104); b.writeBigUInt64LE(lastEpoch, 136); b.writeBigUInt64LE(counted, 144); b.writeBigUInt64LE(score, 152); return b; };
 const vaultReceipt = (shares = 4_000n, pending = 0n, req = 0n, start = 900n) => { const b = Buffer.alloc(PV_RECEIPT_SIZE); b.writeUInt32LE(MAGIC_PVREC, 0); VAULT.toBuffer().copy(b, 8); OWNER.toBuffer().copy(b, 40); b.writeBigUInt64LE(shares, 72); b.writeBigUInt64LE(pending, 88); b.writeBigUInt64LE(start, 104); b.writeBigUInt64LE(req, 112); return b; };
 const insReceipt = (pool: PublicKey, shares = 4_000n) => { const b = Buffer.alloc(MODULE_INS_RECEIPT_SIZE); b.writeUInt32LE(MAGIC_INS_RECEIPT, 0); b.writeBigUInt64LE(shares, 8); pool.toBuffer().copy(b, 16); OWNER.toBuffer().copy(b, 48); b.writeBigUInt64LE(900n, 104); return b; };
 const cfg = parseIncentiveConfig(cfgBuf()), target = parseIncentiveTarget(targetBuf(VAULT));
@@ -67,11 +69,11 @@ test("status: a queued withdrawal is shown as earning nothing", () => {
 });
 
 test("incClaimIxs: the reward goes to the OWNER's associated token account, created idempotently in the same transaction", () => {
-  const ixs = incClaimIxs(INC, { cfg: CFG, mint: MINT, epoch: 3n, receipt: RECEIPT, owner: OWNER, payer: OTHER });
+  const ixs = incClaimIxs(INC, { cfg: CFG, targetRecord: TV, mint: MINT, epoch: 3n, receipt: RECEIPT, owner: OWNER, payer: OTHER });
   assert.equal(ixs.length, 2); assert.ok(ixs[0].programId.equals(ASSOCIATED_TOKEN_PROGRAM_ID)); assert.equal(ixs[0].data[0], 1, "CreateIdempotent");
   const ata = getAssociatedTokenAddressSync(MINT, OWNER, true);
   assert.ok(ixs[0].keys[0].pubkey.equals(OTHER) && ixs[0].keys[1].pubkey.equals(ata) && ixs[0].keys[2].pubkey.equals(OWNER));
-  assert.equal(ixs[1].data[0], INC_IX.ClaimEpoch); assert.ok(ixs[1].keys[5].pubkey.equals(ata)); assert.ok(ixs[1].keys[1].pubkey.equals(deriveIncPool(INC, CFG, 3n)));
+  assert.equal(ixs[1].data[0], INC_IX.ClaimEpoch); assert.ok(ixs[1].keys[5].pubkey.equals(ata)); assert.ok(ixs[1].keys[1].pubkey.equals(deriveIncPool(INC, TV, 3n)));
 });
 
 function chain(accounts: [PublicKey, Buffer][], slot: bigint): IncReader {
@@ -82,12 +84,12 @@ const bind: IncBinding = { program: INC, cfg: CFG };
 const kinds = (ixs: { programId: PublicKey; data: Buffer }[]) => ixs.map((ix) => (ix.programId.equals(INC) ? `inc:${ix.data[0]}` : ix.programId.equals(PV) ? `pv:${ix.data[0]}` : ix.programId.equals(INSM) ? `ins:${ix.data[0]}` : "other"));
 
 test("RequestWithdraw wrappers: SubmitReceipt(current epoch) BEFORE the request (a request scores the epoch so far with the unqueued shares only)", async () => {
-  const live: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(1n, 10n, false, 1_050n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+  const live: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(1n, 10n, false, 1_050n)], [deriveIncPool(INC, TV, 1n), poolBuf(1n)]];
   const v = await pvRequestWithdrawWithSubmit(chain(live, 1_070n), PV, { vault: VAULT, receipt: RECEIPT, owner: OWNER, vaultPortfolio: LP, percolatorProgram: P, shares: 4_000n }, bind);
   assert.deepEqual(kinds(v), [`inc:${INC_IX.SubmitReceipt}`, `pv:${PV_IX.RequestWithdrawVault}`]);
   assert.deepEqual(kinds(await pvRequestWithdrawWithSubmit(chain(live, 1_070n), PV, { vault: VAULT, receipt: RECEIPT, owner: OWNER, vaultPortfolio: LP, percolatorProgram: P, shares: 1n })), [`pv:${PV_IX.RequestWithdrawVault}`]);
   const [pool] = deriveInsPool(INSM, MARKET, 0n, 300n, 1);
-  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, pool), targetBuf(pool, 2_000n)], [RECEIPT, insReceipt(pool)], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(1n, 10n, false, 1_050n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, pool), targetBuf(pool, 2_000n)], [RECEIPT, insReceipt(pool)], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(1n, 10n, false, 1_050n, deriveIncTarget(INC, CFG, pool))], [deriveIncPool(INC, deriveIncTarget(INC, CFG, pool), 1n), poolBuf(1n, 2_400_000n, 1_000n, deriveIncTarget(INC, CFG, pool))]];
   const i = await insRequestWithdrawWithSubmit(chain(acc, 1_070n), INSM, { market: MARKET, receipt: RECEIPT, owner: OWNER, poolCooldownSlots: 0n, poolWithdrawDelaySlots: 300n, poolKind: 1, shares: 4_000n }, bind);
   assert.deepEqual(kinds(i), [`inc:${INC_IX.SubmitReceipt}`, `ins:${INS_MODULE_IX.RequestWithdraw}`]);
   assert.ok(i[0].keys[1].pubkey.equals(deriveIncTarget(INC, CFG, pool)), "the buffer pool PDA is the target key");
@@ -113,30 +115,30 @@ test("explainLeanError: decodes by the program that FAILED (innermost), with wor
 
 test("grace window: a receipt nobody submitted in epoch 0 is NOT rolled into epoch 1 (that loses epoch 0 for good: 806)", async () => {
   // slot 1045: epoch 1, grace of epoch 0 until 1060; pools 0 and 1 exist; no checkpoint
-  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncPool(INC, CFG, 0n), poolBuf(0n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncPool(INC, TV, 0n), poolBuf(0n)], [deriveIncPool(INC, TV, 1n), poolBuf(1n)]];
   const a = { receipt: RECEIPT, targetKey: VAULT, owner: OWNER };
   // the plain submit: epoch 0, the whole of it
   const now = await incSubmitNow(chain(acc, 1_045n), bind, a);
   assert.equal(now.status, "submit-prev"); assert.equal(now.epoch, 0n);
   assert.deepEqual(kinds(now.ixs), [`inc:${INC_IX.AllocRecord}`, `inc:${INC_IX.SubmitReceipt}`]);
-  assert.ok(now.ixs[1].keys[2].pubkey.equals(deriveIncPool(INC, CFG, 0n)));
+  assert.ok(now.ixs[1].keys[2].pubkey.equals(deriveIncPool(INC, TV, 0n)));
   assert.match(now.why, /\+4000/);
   // before a top-up: refuse by default (the top-up costs epoch 0 or epoch 1 so far), from claimOpen(0) on it is free
   await assert.rejects(() => incSubmitFirst(chain(acc, 1_045n), bind, a), (e: any) => e.readySlot === 1_060n && /epoch-0 slots \(\+4000\)/.test(e.message) && /epoch-1 slots so far \(\+500\)/.test(e.message));
   const skip = await pvDepositWithSubmit(chain(acc, 1_045n), PV, { dex: K(1), mint: K(2), vault: K(3) }, { vault: VAULT, receipt: RECEIPT, owner: OWNER, vaultPortfolio: LP, percolatorProgram: P, sourceToken: K(61), amount: 1n }, { ...bind, onBlocked: "skip" });
   assert.deepEqual(kinds(skip), [`inc:${INC_IX.AllocRecord}`, `inc:${INC_IX.SubmitReceipt}`, `pv:${PV_IX.DepositVault}`]);
-  assert.ok(skip[1].keys[2].pubkey.equals(deriveIncPool(INC, CFG, 0n)), "skip keeps epoch 0");
+  assert.ok(skip[1].keys[2].pubkey.equals(deriveIncPool(INC, TV, 0n)), "skip keeps epoch 0");
   const forfeit = await incSubmitFirst(chain(acc, 1_045n), { ...bind, onBlocked: "forfeit" }, a);
   assert.equal(forfeit.status, "submit"); assert.equal(forfeit.epoch, 1n); assert.match(forfeit.why, /uncounted slots \(\+4000\) are given up/);
   // an epoch nobody opened a pool for cannot be submitted: straight to the current epoch, as before
-  const noPool0 = acc.filter(([k]) => !k.equals(deriveIncPool(INC, CFG, 0n)));
+  const noPool0 = acc.filter(([k]) => !k.equals(deriveIncPool(INC, TV, 0n)));
   assert.equal((await incSubmitFirst(chain(noPool0, 1_045n), bind, a)).status, "submit");
   // after the grace window: the current epoch
   assert.equal((await incSubmitNow(chain(acc, 1_061n), bind, a)).epoch, 1n);
 });
 
 test("grace window, diligent receipt (epoch 0 scored mid-epoch): incSubmitNow submits epoch 0 again (no throw), then 'wait'", async () => {
-  const withChk = (counted: bigint): [PublicKey, Buffer][] => [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(0n, 2_000n, false, counted)], [deriveIncPool(INC, CFG, 0n), poolBuf(0n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+  const withChk = (counted: bigint): [PublicKey, Buffer][] => [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(0n, 2_000n, false, counted)], [deriveIncPool(INC, TV, 0n), poolBuf(0n)], [deriveIncPool(INC, TV, 1n), poolBuf(1n)]];
   const a = { receipt: RECEIPT, targetKey: VAULT, owner: OWNER };
   const p = await incSubmitNow(chain(withChk(1_020n), 1_045n), bind, a);
   assert.equal(p.status, "submit-prev"); assert.deepEqual(kinds(p.ixs), [`inc:${INC_IX.SubmitReceipt}`]); assert.match(p.why, /\+2000/);
@@ -144,13 +146,13 @@ test("grace window, diligent receipt (epoch 0 scored mid-epoch): incSubmitNow su
   assert.equal(w.status, "wait"); assert.equal(w.ixs.length, 0); assert.match(w.why, /from slot 1060/);
   // from claimOpen(0): claim epoch 0, then submit epoch 1
   const c = await incSubmitNow(chain(withChk(1_040n), 1_061n), bind, a);
-  assert.equal(c.status, "claim+submit"); assert.ok(c.ixs.at(-1)!.keys[2].pubkey.equals(deriveIncPool(INC, CFG, 1n)));
+  assert.equal(c.status, "claim+submit"); assert.ok(c.ixs.at(-1)!.keys[2].pubkey.equals(deriveIncPool(INC, TV, 1n)));
 });
 
 test("grace window, a QUEUED receipt with an unclaimed previous score: CancelWithdraw is not refused (nothing of the current epoch to lose)", async () => {
   // half queued since slot 1030 (epoch 0); epoch-0 score counted to 1030, unclaimed; now 1045 (grace of epoch 0)
   const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 2_000n, 1_030n)], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(0n, 1_500n, false, 1_030n)],
-    [deriveIncPool(INC, CFG, 0n), poolBuf(0n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+    [deriveIncPool(INC, TV, 0n), poolBuf(0n)], [deriveIncPool(INC, TV, 1n), poolBuf(1n)]];
   const ixs = await pvCancelWithdrawWithSubmit(chain(acc, 1_045n), PV, { vault: VAULT, receipt: RECEIPT, owner: OWNER }, bind);
   assert.deepEqual(kinds(ixs), [`pv:${PV_IX.CancelWithdrawVault}`], "the bare cancel, no throw");
   const plan = await incSubmitFirst(chain(acc, 1_045n), bind, { receipt: RECEIPT, targetKey: VAULT, owner: OWNER });
@@ -162,7 +164,7 @@ test("grace window, a QUEUED receipt with an unclaimed previous score: CancelWit
 
 test("incSplitSetup: checkpoint / pool setup and an older claim can go first; SubmitReceipt stays in front of the change", async () => {
   // first submit of epoch 1 by a receipt whose epoch-0 score is claimable: ATA + ClaimEpoch(0) + AllocRecord pool + InitEpochPool + SubmitReceipt(1) + deposit
-  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(0n, 1_500n, false, 1_040n)], [deriveIncPool(INC, CFG, 0n), poolBuf(0n)]];
+  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(0n, 1_500n, false, 1_040n)], [deriveIncPool(INC, TV, 0n), poolBuf(0n)]];
   const ixs = await pvDepositWithSubmit(chain(acc, 1_070n), PV, { dex: K(1), mint: K(2), vault: K(3) }, { vault: VAULT, receipt: RECEIPT, owner: OWNER, vaultPortfolio: LP, percolatorProgram: P, sourceToken: K(61), amount: 1n }, bind);
   const { setup, rest } = incSplitSetup(INC, ixs);
   assert.deepEqual(kinds(setup), ["other", `inc:${INC_IX.ClaimEpoch}`, `inc:${INC_IX.AllocRecord}`, `inc:${INC_IX.InitEpochPool}`]);
@@ -181,7 +183,7 @@ test("status: in the grace window with the previous score unclaimed and counted 
 
 test("a submit that would score 0 is not sent (it would only pay the checkpoint / non-refundable pool rent): queued receipt; an open older claim is still sent", async () => {
   // fully queued since 1030; now 1070 (epoch 1, after the grace window of epoch 0); no pool 1 yet; epoch-0 score claimed
-  const queued: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 4_000n, 1_030n)], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(0n, 1_000n, true, 1_030n)], [deriveIncPool(INC, CFG, 0n), poolBuf(0n)]];
+  const queued: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 4_000n, 1_030n)], [deriveIncCheckpoint(INC, CFG, RECEIPT), chkBuf(0n, 1_000n, true, 1_030n)], [deriveIncPool(INC, TV, 0n), poolBuf(0n)]];
   const a = { receipt: RECEIPT, targetKey: VAULT, owner: OWNER };
   const n = await incSubmitNow(chain(queued, 1_070n), bind, a);
   assert.equal(n.status, "nothing"); assert.equal(n.ixs.length, 0); assert.match(n.why, /queued/);
@@ -190,7 +192,7 @@ test("a submit that would score 0 is not sent (it would only pay the checkpoint 
   const c = await incSubmitNow(chain(owed, 1_070n), bind, a);
   assert.equal(c.status, "claim"); assert.deepEqual(kinds(c.ixs), ["other", `inc:${INC_IX.ClaimEpoch}`]);
   // a fresh receipt deposited in this very slot: nothing to count, no checkpoint rent
-  const fresh: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 0n, 0n, 1_070n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+  const fresh: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 0n, 0n, 1_070n)], [deriveIncPool(INC, TV, 1n), poolBuf(1n)]];
   assert.equal((await incSubmitNow(chain(fresh, 1_070n), bind, a)).ixs.length, 0);
 });
 
@@ -212,7 +214,7 @@ test("#141.2 status: a PARTIAL withdrawal request does not hide the score of the
   assert.deepEqual([s.next, s.unsubmitted!.epoch, s.unsubmitted!.delta, s.unsubmitted!.submitClosesSlot], ["submit-prev", 0n, 1_500n, 1_060n]);
   assert.match(s.text, /submit epoch 0 before slot 1060: \+1500 .*queued withdrawal/);
   // the planner agrees: the plain submit sends SubmitReceipt(epoch 0) for exactly those slots
-  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 2_000n, 1_030n, 900n)], [deriveIncPool(INC, CFG, 0n), poolBuf(0n)], [deriveIncPool(INC, CFG, 1n), poolBuf(1n)]];
+  const acc: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt(4_000n, 2_000n, 1_030n, 900n)], [deriveIncPool(INC, TV, 0n), poolBuf(0n)], [deriveIncPool(INC, TV, 1n), poolBuf(1n)]];
   const plan = await incSubmitNow(chain(acc, 1_045n), bind, { receipt: RECEIPT, targetKey: VAULT, owner: OWNER });
   assert.deepEqual([plan.status, plan.epoch], ["submit-prev", 0n]); assert.match(plan.why, /\+1500/);
   // nothing left before the request: "queued" as before

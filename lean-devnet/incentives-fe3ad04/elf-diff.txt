@@ -1,0 +1,13 @@
+percolator-lean fe3ad04 ELF-only build (/home/ubuntu/build-tree/fe3ad04: fresh GitHub clone at fe3ad04, tree ad142f2bf89fa623665181e85b3907b1a6d78763;
+percolator-lean/ = the 8b17ebc ELF-only tree with its sources replaced by the clone; lean-svm rev 0a4ed4d6 unchanged)
+elf-only.log: 24 CERTIFIED lines (8 ELFs x 3 certificates); 1 x 'sources == fresh-clone'; ELF-EXIT=0
+
+ELF                        bytes  sha256                                                            vs 8b17ebc
+governance_module.so       19768  6611b54e341386cdb057adc49c3a75adf0bfc478c559d517b7596081ffb221c0  SAME
+incentives_module.so       28368  4cd1a7a62fe393ce60da1a191d0241f4402247be83845f0637ae9d0152555b1a  DIFF (8b17ebc: 27392 B 5a21bda746285eeeb1b456f764c5d9f31acdafd1fb6261eda5f3f30d845c02fc)
+insurance_module.so        22800  142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a  SAME
+oracle_adapter.so          23904  ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0  SAME
+oracle_amm_matcher.so      30872  be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a  SAME
+percolator.so              92696  663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e  SAME
+percolator_vault.so        45088  0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed  SAME
+reward_module.so           27560  806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20  SAME

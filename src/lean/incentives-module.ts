@@ -1,6 +1,17 @@
 /**
- * IncentivesModule client (`incentives_module.so`, percolator-lean 8b17ebc — DEVNET ONLY, not part of the live mainnet
+ * IncentivesModule client (`incentives_module.so`, percolator-lean fe3ad04 — DEVNET ONLY, not part of the live mainnet
  * set): the minimum needed to keep a receipt's reward score when its owner changes it, InitIncentives, and the veto.
+ * fe3ad04 vs 8b17ebc (#94, cross-target reward dilution): every target gets its OWN EpochPool per epoch,
+ *   ["incp", TARGET RECORD, epoch u64 LE] (the IncentiveTarget record address ["inct", cfg, targetKey], not cfg), 104 B
+ *   (+ target pubkey @72), freezing targetCap = floor(floor(baseEpochMint(e) x mintBps / 10000) x targetWeight(e) / 10000)
+ *   (incTargetCap). InitEpochPool takes [cfg, target record, pool]; AllocRecord kind Pool is keyed (target record,
+ *   epoch); SubmitReceipt / ClaimEpoch require pool.target == the target / checkpoint.target (802). Scores are RAW
+ *   share-time within the target: floor(activeShares x slots / epochLenSlots) — the weight is applied once, in the cap.
+ *   IncentiveConfig 200 -> 208 B (+ weightReserve u64 @200 = the sum over targets of max(active, pending if scheduled
+ *   higher), incWeightBound): genesis / AddTarget / SetTargetWeight answer 800 when it would pass 10000
+ *   (incWeightReserveAfter); VetoPendingActivation gives the vetoed part back. New 800s: a genesis target whose
+ *   floor(initEpochMint x weight / 10000) is 0, and SubmitReceipt into a pool whose cap is 0 (a weight-0 / rate-0 epoch).
+ *   8b17ebc distributors (200 B cfg, 72 B pools) are NOT readable by fe3ad04 nor by this client: a new distributor is needed.
  * 8b17ebc vs 2728492: IncentiveConfig 192 -> 200 B (+ pendingMintPropId u64 @192) and IncentiveTarget 136 -> 144 B
  * (+ pendingPropId u64 @136): ApplyGovProposal records the proposalId of the change it schedules; new op 8
  * VetoPendingActivation (incVetoPendingActivation) clears that pending change once governance marked the proposal
@@ -11,7 +22,7 @@
  * CloseReceiptCheckpoint accepts the signing owner itself as `dest` (e9d9b6f rejected that duplicate account with 800).
  *
  * WHY THIS EXISTS (owner rule: "a top up should happen after the receipt is consumed for rewards")
- *   SubmitReceipt scores `floor(floor(activeShares x slots / epochLenSlots) x weight / 10000)` over the slots since
+ *   SubmitReceipt scores `floor(activeShares x slots / epochLenSlots)` (fe3ad04; the target's weight is in its pool's cap) over the slots since
  *   max(receipt.startSlot, epochStart, checkpoint.lastCountedSlot), with the receipt's CURRENT shares. Every Deposit
  *   onto an existing receipt and every CancelWithdraw sets receipt.startSlot = now (vault receipts and insurance /
  *   buffer pool receipts alike) — BY DESIGN. So the slots of the epoch before a top-up / cancel are only paid if the
@@ -29,7 +40,8 @@
  *   [create ATA, ClaimEpoch(old)]       when the checkpoint still holds an UNCLAIMED score of an older epoch whose
  *                                       claims are open: a receipt cannot be rolled into a later epoch otherwise
  *                                       (807). If that pool has nothing to pay the score is forfeited instead.
- *   [AllocRecord pool, InitEpochPool]   when nobody has opened the current epoch's pool yet (72 B, never refunded)
+ *   [AllocRecord pool, InitEpochPool]   when nobody has opened the TARGET's pool of the current epoch yet (104 B,
+ *                                       never refunded); nothing at all when that pool's cap is / would be 0 (800)
  *   SubmitReceipt(current epoch)        — or SubmitReceipt(PREVIOUS epoch) inside its grace window (first half of
  *                                       the current epoch, before claimOpenSlot = epochEnd + epochLenSlots / 2)
  *                                       while the receipt still has slots of it to count: see incSubmitFirst.
@@ -45,8 +57,8 @@
  * action), discoverIncCheckpoints (checkpoints of receipts already closed), incClaimIxs (claim into the owner's own
  * ATA), and errors.ts explainLeanError (program-aware error text).
  *
- * Layouts (Percolator/IncentivesModule.lean, 8b17ebc): IncentiveConfig 200 B, IncentiveTarget 144 B, EpochPool 72 B,
- * ReceiptCheckpoint 160 B, AppliedProposal 80 B. PDAs: mint authority ["incm", cfg], pool ["incp", cfg, epoch u64 LE],
+ * Layouts (Percolator/IncentivesModule.lean, fe3ad04): IncentiveConfig 208 B, IncentiveTarget 144 B, EpochPool 104 B,
+ * ReceiptCheckpoint 160 B, AppliedProposal 80 B. PDAs: mint authority ["incm", cfg], pool ["incp", target record, epoch u64 LE],
  * checkpoint ["incc", cfg, receipt], target ["inct", cfg, targetKey], applied ["inca", cfg, proposal].
  * targetKey = the PercolatorVault state key (vault receipts) or the InsuranceModule pool PDA (insurance / buffer).
  */
@@ -57,7 +69,7 @@ import type { VaultAccounts } from "./instructions.js";
 import { deriveInsPool, insCancelWithdraw, insDeposit, insRequestWithdraw, MAGIC_INS_RECEIPT, MODULE_INS_RECEIPT_SIZE } from "./insurance-module.js";
 import { MAGIC_PVREC, PV_RECEIPT_SIZE, pvCancelWithdraw, pvDeposit, pvRequestWithdraw } from "./percolator-vault.js";
 
-export const INC_CFG_SIZE = 200, INC_TARGET_SIZE = 144, INC_POOL_SIZE = 72, INC_CHECKPOINT_SIZE = 160, INC_APPLIED_SIZE = 80;
+export const INC_CFG_SIZE = 208, INC_TARGET_SIZE = 144, INC_POOL_SIZE = 104, INC_CHECKPOINT_SIZE = 160, INC_APPLIED_SIZE = 80;
 export const MAGIC_INC_CFG = 0x47434e49, MAGIC_INC_TARGET = 0x54434e49, MAGIC_INC_POOL = 0x50434e49, MAGIC_INC_CHECKPOINT = 0x4b434e49;
 export const INC_IX = { InitIncentives: 0, InitEpochPool: 1, SubmitReceipt: 2, ClaimEpoch: 3, ApplyGovProposal: 4, AllocRecord: 5, CloseReceiptCheckpoint: 6, CloseAppliedProposal: 7, VetoPendingActivation: 8 } as const;
 /** AllocRecord kinds */
@@ -76,7 +88,10 @@ const pda = (prog: PublicKey, ...seeds: (Buffer | Uint8Array)[]) => PublicKey.fi
 
 // ---------------------------------------------------------------- addresses
 export const deriveIncMintAuthority = (inc: PublicKey, cfg: PublicKey) => pda(inc, Buffer.from("incm"), cfg.toBuffer());
-export const deriveIncPool = (inc: PublicKey, cfg: PublicKey, epoch: bigint) => pda(inc, Buffer.from("incp"), cfg.toBuffer(), le8(epoch));
+/** fe3ad04: the EpochPool of ONE target: ["incp", target RECORD (deriveIncTarget), epoch u64 LE] (8b17ebc: cfg). */
+export const deriveIncPool = (inc: PublicKey, targetRecord: PublicKey, epoch: bigint) => pda(inc, Buffer.from("incp"), targetRecord.toBuffer(), le8(epoch));
+/** the EpochPool of the target registered for `targetKey` (vault state / insurance or buffer pool PDA) */
+export const deriveIncPoolFor = (inc: PublicKey, cfg: PublicKey, targetKey: PublicKey, epoch: bigint) => deriveIncPool(inc, deriveIncTarget(inc, cfg, targetKey), epoch);
 export const deriveIncCheckpoint = (inc: PublicKey, cfg: PublicKey, receipt: PublicKey) => pda(inc, Buffer.from("incc"), cfg.toBuffer(), receipt.toBuffer());
 export const deriveIncTarget = (inc: PublicKey, cfg: PublicKey, targetKey: PublicKey) => pda(inc, Buffer.from("inct"), cfg.toBuffer(), targetKey.toBuffer());
 
@@ -90,14 +105,15 @@ export const INC_MAX_TARGETS = 1024n;
 export interface IncGenesisTarget { kind: 0 | 1 | 2; targetKey: PublicKey; receiptProgram: PublicKey; weight: bigint }
 export interface IncInitArgs { cfg: PublicKey; mint: PublicKey; initEpochMint: bigint; rampStep: bigint; terminalEpochMint: bigint; epochLenSlots: bigint; activationDelayEpochs: bigint; maxTargets: bigint;
   govProgram: PublicKey; govRealm: PublicKey; genesisTargets?: IncGenesisTarget[] }
-/** op 0 InitIncentives. `cfg` = a fresh 200 B (INC_CFG_SIZE) account owned by the program that SIGNS; the mint's authority must
+/** op 0 InitIncentives. `cfg` = a fresh 208 B (INC_CFG_SIZE) account owned by the program that SIGNS; the mint's authority must
  *  already be the PDA ["incm", cfg] with no freeze authority (801 otherwise). Data: `[0, initEpochMint, rampStep,
  *  terminalEpochMint, epochLenSlots, activationDelayEpochs, maxTargets, govProgram, govRealm]` (113 B).
  *  percolator-lean 2728492 (the genesis-deadlock fix): optional genesis targets, appended as `[count u8, count x (kind
  *  u8, targetKey 32, receiptProgram 32, weight u64)]` with each target's record ["inct", cfg, targetKey] passed
  *  writable after tokProg, in the same order. Every record must be allocated beforehand (AllocRecord kind Target, see
  *  `incAllocGenesisTargets`: it does not read cfg, so it can run before or in the same transaction). The program
- *  checks count 1..255, count <= maxTargets (815), each weight 1..10000 and their sum <= 10000 (800), the canonical
+ *  checks count 1..255, count <= maxTargets (815), each weight 1..10000 and their sum <= 10000 (800; fe3ad04 stores
+ *  that sum as cfg.weightReserve), floor(initEpochMint x weight / 10000) > 0 for each (800, fe3ad04), the canonical
  *  address and order (708), no duplicates (700). Without (or with an empty) `genesisTargets` the data is the 113-byte
  *  form: a distributor with no target, as before — whose targets then exist only through ApplyGovProposal. Use the
  *  genesis tail when the reward coin is also the vote coin and only the PDA can mint it (supply 0 at birth): without a
@@ -111,6 +127,7 @@ export function incInitIncentives(inc: PublicKey, a: IncInitArgs) {
   for (const t of g) {
     if (![0, 1, 2].includes(t.kind)) throw new RangeError(`incInitIncentives: genesis target kind ${t.kind} (0 vault, 1 insurance pool, 2 buffer pool; SubmitReceipt scores no other kind)`);
     if (t.weight < 1n || t.weight > BPS) throw new RangeError(`incInitIncentives: genesis weight ${t.weight} must be 1..10000 (800)`);
+    if ((a.initEpochMint * t.weight) / BPS === 0n) throw new RangeError(`incInitIncentives: genesis target ${t.targetKey.toBase58()}: floor(initEpochMint ${a.initEpochMint} x weight ${t.weight} / 10000) = 0 — its slice of the first epoch would be 0 (fe3ad04 answers 800)`);
     if (seen.has(t.targetKey.toBase58())) throw new RangeError(`incInitIncentives: genesis target ${t.targetKey.toBase58()} twice (700)`);
     seen.add(t.targetKey.toBase58()); sum += t.weight;
   }
@@ -123,25 +140,41 @@ export function incInitIncentives(inc: PublicKey, a: IncInitArgs) {
  *  `lamports` = the rent of INC_TARGET_SIZE (144 B) bytes. */
 export const incAllocGenesisTargets = (inc: PublicKey, a: { payer: PublicKey; cfg: PublicKey; targets: Pick<IncGenesisTarget, "targetKey">[]; lamports: bigint }) =>
   a.targets.map((t) => incAllocRecord(inc, { payer: a.payer, kind: INC_RECORD.Target, record: deriveIncTarget(inc, a.cfg, t.targetKey), cfg: a.cfg, key2: t.targetKey.toBuffer(), lamports: a.lamports }));
-/** op 5 AllocRecord: System allocation of a canonical record address; `lamports` = its rent (0 when already funded). */
+/** op 5 AllocRecord: System allocation of a canonical record address; `lamports` = its rent (0 when already funded).
+ *  The record's seeds are (`cfg`, `key2`) — EXCEPT kind Pool (fe3ad04): (target record, epoch), so pass the target
+ *  RECORD as `cfg` there, or use incAllocPool. */
 export function incAllocRecord(inc: PublicKey, a: { payer: PublicKey; kind: 0 | 1 | 2 | 3; record: PublicKey; cfg: PublicKey; key2: Buffer; lamports: bigint }) {
   if (a.key2.length > 32) throw new RangeError("incAllocRecord: key2 is at most 32 bytes");
   return new TransactionInstruction({ programId: inc, keys: [w(a.payer, true), w(a.record), r(SystemProgram.programId)],
     data: Buffer.concat([Buffer.from([INC_IX.AllocRecord, a.kind]), le8(a.lamports), a.cfg.toBuffer(), a.key2, Buffer.alloc(32 - a.key2.length)]) });
 }
-/** op 1 InitEpochPool (permissionless, only while `epoch` is the current epoch: 803 otherwise). */
-export const incInitEpochPool = (inc: PublicKey, a: { cfg: PublicKey; epoch: bigint }) =>
-  new TransactionInstruction({ programId: inc, keys: [r(a.cfg), w(deriveIncPool(inc, a.cfg, a.epoch))], data: Buffer.concat([Buffer.from([INC_IX.InitEpochPool]), le8(a.epoch)]) });
+/** AllocRecord kind Pool (fe3ad04): the EpochPool record of the target registered for `targetKey`, keyed
+ *  (target record, epoch); `lamports` = the rent of INC_POOL_SIZE (104 B). */
+export const incAllocPool = (inc: PublicKey, a: { payer: PublicKey; cfg: PublicKey; targetKey: PublicKey; epoch: bigint; lamports: bigint }) => {
+  const t = deriveIncTarget(inc, a.cfg, a.targetKey);
+  return incAllocRecord(inc, { payer: a.payer, kind: INC_RECORD.Pool, record: deriveIncPool(inc, t, a.epoch), cfg: t, key2: le8(a.epoch), lamports: a.lamports });
+};
+/** op 1 InitEpochPool (permissionless, only while `epoch` is the current epoch: 803 otherwise). fe3ad04: one pool per
+ *  TARGET, accounts [cfg, target record, pool]; it freezes epochMintCap = incTargetCap (the target's slice). */
+export const incInitEpochPool = (inc: PublicKey, a: { cfg: PublicKey; targetKey: PublicKey; epoch: bigint }) => {
+  const t = deriveIncTarget(inc, a.cfg, a.targetKey);
+  return new TransactionInstruction({ programId: inc, keys: [r(a.cfg), r(t), w(deriveIncPool(inc, t, a.epoch))], data: Buffer.concat([Buffer.from([INC_IX.InitEpochPool]), le8(a.epoch)]) });
+};
 /** op 2 SubmitReceipt (permissionless; with `forfeitOwner` the receipt owner signs away the unclaimed score of an
- *  older epoch). Open until claimOpenSlot(epoch) (818 afterwards). The receipt is read-only. */
-export const incSubmitReceipt = (inc: PublicKey, a: { cfg: PublicKey; targetKey: PublicKey; epoch: bigint; receipt: PublicKey; forfeitOwner?: PublicKey }) =>
-  new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.SubmitReceipt, a.forfeitOwner ? 1 : 0]),
-    keys: [r(a.cfg), r(deriveIncTarget(inc, a.cfg, a.targetKey)), w(deriveIncPool(inc, a.cfg, a.epoch)), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.receipt), ...(a.forfeitOwner ? [r(a.forfeitOwner, true)] : [])] });
+ *  older epoch). Open until claimOpenSlot(epoch) (818 afterwards). The receipt is read-only. fe3ad04: the pool is the
+ *  target's own (802 for another target's), and a pool whose cap is 0 refuses every submit (800). */
+export const incSubmitReceipt = (inc: PublicKey, a: { cfg: PublicKey; targetKey: PublicKey; epoch: bigint; receipt: PublicKey; forfeitOwner?: PublicKey }) => {
+  const t = deriveIncTarget(inc, a.cfg, a.targetKey);
+  return new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.SubmitReceipt, a.forfeitOwner ? 1 : 0]),
+    keys: [r(a.cfg), r(t), w(deriveIncPool(inc, t, a.epoch)), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.receipt), ...(a.forfeitOwner ? [r(a.forfeitOwner, true)] : [])] });
+};
 /** op 3 ClaimEpoch: the receipt owner mints floor(score x epochMintCap / totalScore) to `destToken`, from
- *  claimOpenSlot(epoch) on (809 before; 808 twice). Needs only the checkpoint — the position stays as it is. */
-export const incClaimEpoch = (inc: PublicKey, a: { cfg: PublicKey; epoch: bigint; receipt: PublicKey; owner: PublicKey; mint: PublicKey; destToken: PublicKey }) =>
+ *  claimOpenSlot(epoch) on (809 before; 808 twice). Needs only the checkpoint — the position stays as it is.
+ *  fe3ad04: the pool is the one of the checkpoint's target: `targetRecord` = checkpoint.target (the IncentiveTarget
+ *  record address; 802 for another target's pool). The account list is unchanged. */
+export const incClaimEpoch = (inc: PublicKey, a: { cfg: PublicKey; targetRecord: PublicKey; epoch: bigint; receipt: PublicKey; owner: PublicKey; mint: PublicKey; destToken: PublicKey }) =>
   new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.ClaimEpoch]),
-    keys: [r(a.cfg), w(deriveIncPool(inc, a.cfg, a.epoch)), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.owner, true), w(a.mint), w(a.destToken), r(deriveIncMintAuthority(inc, a.cfg)), r(TOKEN_PROGRAM_ID)] });
+    keys: [r(a.cfg), w(deriveIncPool(inc, a.targetRecord, a.epoch)), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.owner, true), w(a.mint), w(a.destToken), r(deriveIncMintAuthority(inc, a.cfg)), r(TOKEN_PROGRAM_ID)] });
 /** op 6 CloseReceiptCheckpoint: owner-signed rent reclaim once claims of its last epoch are open and nothing is
  *  unclaimed (810; `forfeit` gives an unclaimed score up). `dest` defaults to the owner itself (accepted since e016229;
  *  the two metas are then one writable signer account) — any other account works too. */
@@ -169,6 +202,7 @@ export const incCloseAppliedProposal = (inc: PublicKey, a: { cfg: PublicKey; pro
  *  the current epoch, else 800) and the distributor's pending change to be THIS proposal's (pendingMintPropId /
  *  target.pendingPropId == origProp.proposalId, else 800). Clears pendingMintBps / pendingWeight (+ their activate
  *  epoch and prop id); for an unactivated AddTarget it also sets the target's magic to 0 and decrements targetCount.
+ *  fe3ad04: cfg.weightReserve := weightReserve - incWeightBound(target before) + activeWeight (the vetoed raise is freed).
  *  The program always reads 3 accounts: for SetMintRateBps `target` is ignored (the System program is passed). */
 export function incVetoPendingActivation(inc: PublicKey, a: { cfg: PublicKey; origProp: PublicKey; prop: { actionKind: number; targetKey: PublicKey } }) {
   const t = incProposalTarget(inc, a.cfg, a.prop);
@@ -181,11 +215,14 @@ export function incVetoPendingActivation(inc: PublicKey, a: { cfg: PublicKey; or
 export interface IncentiveConfig { mint: PublicKey; govProgram: PublicKey; govRealm: PublicKey; initEpochMint: bigint; rampStep: bigint; terminalEpochMint: bigint; epochLenSlots: bigint; genesisSlot: bigint;
   activationDelayEpochs: bigint; maxTargets: bigint; activeMintBps: bigint; pendingMintBps: bigint; pendingMintActivateEpoch: bigint; targetCount: bigint;
   /** 8b17ebc: proposalId of the SetMintRateBps proposal whose pendingMintBps is scheduled (0 when none) */
-  pendingMintPropId: bigint }
+  pendingMintPropId: bigint;
+  /** fe3ad04: the sum over registered targets of incWeightBound (max(active, pending when scheduled higher)); <= 10000 */
+  weightReserve: bigint }
 export interface IncentiveTarget { targetKind: number; cfg: PublicKey; targetKey: PublicKey; receiptProgram: PublicKey; activeWeight: bigint; pendingWeight: bigint; pendingActivateEpoch: bigint; targetIndex: bigint;
   /** 8b17ebc: proposalId of the AddTarget / SetTargetWeight proposal whose pendingWeight is scheduled (0 for genesis targets) */
   pendingPropId: bigint }
-export interface IncEpochPool { cfg: PublicKey; epoch: bigint; epochMintCap: bigint; totalScore: bigint; totalMinted: bigint }
+/** fe3ad04: one target's pool of one epoch; epochMintCap = that target's slice (incTargetCap), `target` = its record */
+export interface IncEpochPool { cfg: PublicKey; epoch: bigint; epochMintCap: bigint; totalScore: bigint; totalMinted: bigint; target: PublicKey }
 export interface IncReceiptCheckpoint { hasClaimed: boolean; cfg: PublicKey; target: PublicKey; receiptKey: PublicKey; owner: PublicKey; lastEpoch: bigint; lastCountedSlot: bigint; epochScore: bigint }
 function expectAcc(b: Buffer, magic: number, size: number, what: string) {
   if (b.length !== size) throw new Error(`${what}: bad size (${b.length} != ${size})`);
@@ -195,7 +232,7 @@ export function parseIncentiveConfig(b: Buffer): IncentiveConfig {
   expectAcc(b, MAGIC_INC_CFG, INC_CFG_SIZE, "IncentiveConfig");
   const u = (o: number) => b.readBigUInt64LE(o);
   return { mint: pk(b, 8), govProgram: pk(b, 40), govRealm: pk(b, 72), initEpochMint: u(104), rampStep: u(112), terminalEpochMint: u(120), epochLenSlots: u(128), genesisSlot: u(136),
-    activationDelayEpochs: u(144), maxTargets: u(152), activeMintBps: u(160), pendingMintBps: u(168), pendingMintActivateEpoch: u(176), targetCount: u(184), pendingMintPropId: u(192) };
+    activationDelayEpochs: u(144), maxTargets: u(152), activeMintBps: u(160), pendingMintBps: u(168), pendingMintActivateEpoch: u(176), targetCount: u(184), pendingMintPropId: u(192), weightReserve: u(200) };
 }
 export function parseIncentiveTarget(b: Buffer): IncentiveTarget {
   expectAcc(b, MAGIC_INC_TARGET, INC_TARGET_SIZE, "IncentiveTarget");
@@ -204,7 +241,7 @@ export function parseIncentiveTarget(b: Buffer): IncentiveTarget {
 }
 export function parseIncEpochPool(b: Buffer): IncEpochPool {
   expectAcc(b, MAGIC_INC_POOL, INC_POOL_SIZE, "EpochPool");
-  return { cfg: pk(b, 8), epoch: b.readBigUInt64LE(40), epochMintCap: b.readBigUInt64LE(48), totalScore: b.readBigUInt64LE(56), totalMinted: b.readBigUInt64LE(64) };
+  return { cfg: pk(b, 8), epoch: b.readBigUInt64LE(40), epochMintCap: b.readBigUInt64LE(48), totalScore: b.readBigUInt64LE(56), totalMinted: b.readBigUInt64LE(64), target: pk(b, 72) };
 }
 export function parseIncReceiptCheckpoint(b: Buffer): IncReceiptCheckpoint {
   expectAcc(b, MAGIC_INC_CHECKPOINT, INC_CHECKPOINT_SIZE, "ReceiptCheckpoint");
@@ -228,12 +265,50 @@ export function incEpochSlots(c: Pick<IncentiveConfig, "genesisSlot" | "epochLen
 }
 /** the value in force at `epoch` (target weight, mint rate) */
 export const incEffValue = (active: bigint, pending: bigint, activateEpoch: bigint, epoch: bigint) => (activateEpoch !== 0n && epoch >= activateEpoch ? pending : active);
-/** What a SubmitReceipt landing at `slot` adds to the receipt's score of `epoch` (handleSubmitReceipt, exact). */
-export function incScoreDelta(a: { shares: bigint; pendingShares: bigint; startSlot: bigint; requestSlot: bigint; countedSlot: bigint; weight: bigint; epochLenSlots: bigint; epochStart: bigint; epochEnd: bigint; slot: bigint }): bigint {
+/** What a SubmitReceipt landing at `slot` adds to the receipt's score of `epoch` (handleSubmitReceipt, exact).
+ *  fe3ad04: raw share-time, floor(activeShares x dt / epochLenSlots) — no weight factor (the weight is in the cap). */
+export function incScoreDelta(a: { shares: bigint; pendingShares: bigint; startSlot: bigint; requestSlot: bigint; countedSlot: bigint; epochLenSlots: bigint; epochStart: bigint; epochEnd: bigint; slot: bigint }): bigint {
   const max = (x: bigint, y: bigint) => (x > y ? x : y), min = (x: bigint, y: bigint) => (x < y ? x : y);
   const from = max(max(a.startSlot, a.epochStart), a.countedSlot), live = min(a.slot, a.epochEnd), to = a.requestSlot !== 0n && a.requestSlot < a.epochEnd ? min(live, a.requestSlot) : live;
   const dt = to > from ? to - from : 0n, active = a.shares > a.pendingShares ? a.shares - a.pendingShares : 0n;
-  return (((active * dt) / a.epochLenSlots) * a.weight) / BPS;
+  return (active * dt) / a.epochLenSlots;
+}
+/** baseEpochMint: min(terminal, init + e x ramp) (overflow-free when init <= terminal), exact */
+export function incBaseEpochMint(c: Pick<IncentiveConfig, "initEpochMint" | "rampStep" | "terminalEpochMint">, e: bigint): bigint {
+  if (c.rampStep === 0n) return c.initEpochMint;
+  return e > (c.terminalEpochMint - c.initEpochMint) / c.rampStep ? c.terminalEpochMint : c.initEpochMint + e * c.rampStep;
+}
+/** fe3ad04: the epochMintCap InitEpochPool freezes for `target` in `epoch`: floor(floor(baseEpochMint(e) x mintBps(e) /
+ *  10000) x weight(e) / 10000). A target's pool never pays more than this, whatever other targets' receipts do; 0 means
+ *  every SubmitReceipt into that pool is refused (800). */
+export function incTargetCap(cfg: Pick<IncentiveConfig, "initEpochMint" | "rampStep" | "terminalEpochMint" | "activeMintBps" | "pendingMintBps" | "pendingMintActivateEpoch">,
+  target: Pick<IncentiveTarget, "activeWeight" | "pendingWeight" | "pendingActivateEpoch">, epoch: bigint): bigint {
+  const bps = incEffValue(cfg.activeMintBps, cfg.pendingMintBps, cfg.pendingMintActivateEpoch, epoch);
+  const budget = (incBaseEpochMint(cfg, epoch) * bps) / BPS;
+  return (budget * incEffValue(target.activeWeight, target.pendingWeight, target.pendingActivateEpoch, epoch)) / BPS;
+}
+/** fe3ad04 targetWeightBound: the most this target can weigh at any epoch while its slots are stored — what it holds
+ *  of cfg.weightReserve. NOTE: after a DECREASE activates, active still holds the OLD weight in the record, so the
+ *  bound (and the reserve) stays at the old weight until another SetTargetWeight of that target is applied. */
+export const incWeightBound = (t: Pick<IncentiveTarget, "activeWeight" | "pendingWeight" | "pendingActivateEpoch">) =>
+  (t.pendingActivateEpoch !== 0n && t.pendingWeight > t.activeWeight ? t.pendingWeight : t.activeWeight);
+/** fe3ad04: what ApplyGovProposal would make cfg.weightReserve, or why it answers 800. AddTarget: reserve + newValue.
+ *  SetTargetWeight (`target` = the record as it is, `currentEpoch` = the apply's epoch): reserve - bound(target) +
+ *  max(newValue, weight in force now). Both must stay <= 10000. */
+export function incWeightReserveAfter(cfg: Pick<IncentiveConfig, "weightReserve">, p: { actionKind: number; newValue: bigint }, target: Pick<IncentiveTarget, "activeWeight" | "pendingWeight" | "pendingActivateEpoch"> | null, currentEpoch: bigint):
+  { ok: true; reserve: bigint } | { ok: false; reserve: bigint; why: string } {
+  if (p.actionKind === 0) {
+    const n = cfg.weightReserve + p.newValue;
+    return n <= BPS ? { ok: true, reserve: n } : { ok: false, reserve: n, why: `AddTarget weight ${p.newValue}: weightReserve ${cfg.weightReserve} + ${p.newValue} = ${n} > 10000 (800) — ${BPS - cfg.weightReserve} bps are free` };
+  }
+  if (p.actionKind === 1) {
+    if (!target) return { ok: false, reserve: cfg.weightReserve, why: "SetTargetWeight of a target that is not registered" };
+    const old = incWeightBound(target), eff = incEffValue(target.activeWeight, target.pendingWeight, target.pendingActivateEpoch, currentEpoch);
+    if (cfg.weightReserve < old) return { ok: false, reserve: cfg.weightReserve, why: `weightReserve ${cfg.weightReserve} < this target's bound ${old} (800)` };
+    const n = cfg.weightReserve - old + (p.newValue > eff ? p.newValue : eff);
+    return n <= BPS ? { ok: true, reserve: n } : { ok: false, reserve: n, why: `SetTargetWeight ${p.newValue}: weightReserve ${cfg.weightReserve} - this target's ${old} + max(${p.newValue}, ${eff} in force) = ${n} > 10000 (800)` };
+  }
+  return { ok: true, reserve: cfg.weightReserve };
 }
 
 // ---------------------------------------------------------------- submit before the receipt changes
@@ -248,7 +323,7 @@ export const incReader = (conn: Connection): IncReader => ({
   getSlot: async () => BigInt(await conn.getSlot("confirmed")),
   getRent: (size) => conn.getMinimumBalanceForRentExemption(size),
 });
-export type IncSubmitStatus = "no-distributor" | "no-target" | "zero-weight" | "no-receipt" | "before-genesis" | "submit" | "claim+submit" | "forfeit+submit" | "blocked-skipped"
+export type IncSubmitStatus = "no-distributor" | "no-target" | "zero-weight" | "zero-cap" | "no-receipt" | "before-genesis" | "submit" | "claim+submit" | "forfeit+submit" | "blocked-skipped"
   | "submit-prev" | "wait" | "claim" | "nothing";
 export interface IncSubmitPlan { status: IncSubmitStatus; ixs: TransactionInstruction[]; epoch?: bigint; why: string }
 
@@ -286,8 +361,11 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
   if (weightAt(epoch) === 0n && (prevE === null || weightAt(prevE) === 0n)) return { status: "zero-weight", ixs: [], epoch, why: `the target's weight is 0 in epoch ${epoch}` };
   const ixs: TransactionInstruction[] = [], mode = inc.onBlocked ?? "throw";
   const stale = k && k.lastEpoch < epoch && k.epochScore > 0n && !k.hasClaimed ? k : null;
-  const [pb, ob, qb] = await rd.getAccounts([deriveIncPool(I, inc.cfg, epoch), stale ? deriveIncPool(I, inc.cfg, stale.lastEpoch) : inc.cfg, prevE !== null ? deriveIncPool(I, inc.cfg, prevE) : inc.cfg]);
+  // fe3ad04: the pools are the TARGET's (["incp", target record, epoch]); an older score sits in its checkpoint's target's pool
+  const [pb, ob, qb] = await rd.getAccounts([deriveIncPool(I, target, epoch), stale ? deriveIncPool(I, stale.target, stale.lastEpoch) : inc.cfg, prevE !== null ? deriveIncPool(I, target, prevE) : inc.cfg]);
   const isPool = (b: Buffer | null) => !!b && b.length === INC_POOL_SIZE && b.readUInt32LE(0) === MAGIC_INC_POOL;
+  /** the cap of this target's pool of epoch `e`: frozen in the pool once opened, else what InitEpochPool would freeze now */
+  const capOf = (b: Buffer | null, e: bigint) => (isPool(b) ? parseIncEpochPool(b!).epochMintCap : incTargetCap(cfg, tg, e));
   if (!kb) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Checkpoint, record: chk, cfg: inc.cfg, key2: a.receipt.toBuffer(), lamports: BigInt(await rd.getRent(INC_CHECKPOINT_SIZE)) }));
   // 1. an unclaimed score whose claims are open: claim it (or forfeit a worthless one) — it blocks every later submit
   let claimedOld = false, forfeitOld = false, oldWhy = "";
@@ -295,22 +373,22 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
     const old = isPool(ob) ? parseIncEpochPool(ob!) : null;
     if (old && old.totalScore > 0n && old.epochMintCap > 0n) {
       const dest = getAssociatedTokenAddressSync(cfg.mint, a.owner, true);
-      ixs.push(createAssociatedTokenAccountIdempotentInstruction(payer, dest, a.owner, cfg.mint), incClaimEpoch(I, { cfg: inc.cfg, epoch: stale.lastEpoch, receipt: a.receipt, owner: a.owner, mint: cfg.mint, destToken: dest }));
+      ixs.push(createAssociatedTokenAccountIdempotentInstruction(payer, dest, a.owner, cfg.mint), incClaimEpoch(I, { cfg: inc.cfg, targetRecord: stale.target, epoch: stale.lastEpoch, receipt: a.receipt, owner: a.owner, mint: cfg.mint, destToken: dest }));
       claimedOld = true; oldWhy = `ClaimEpoch(${stale.lastEpoch}) of the unclaimed score ${stale.epochScore}, then `;
     } else { forfeitOld = true; oldWhy = `the unclaimed score of epoch ${stale.lastEpoch} cannot be paid (its pool has nothing to mint): forfeited, then `; }
   }
   // 2. the grace window of the previous epoch
   const owedPrev = !!stale && prevE !== null && stale.lastEpoch === prevE;                 // claims of prevE are not open yet
   let prevDelta = 0n;
-  if (prevE !== null && isPool(qb) && (!k || k.lastEpoch <= prevE)) {
+  if (prevE !== null && isPool(qb) && parseIncEpochPool(qb!).epochMintCap > 0n && (!k || k.lastEpoch <= prevE)) {
     const s = incEpochSlots(cfg, prevE);
     prevDelta = incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot, countedSlot: k && k.lastEpoch === prevE ? k.lastCountedSlot : 0n,
-      weight: weightAt(prevE), epochLenSlots: cfg.epochLenSlots, epochStart: s.start, epochEnd: s.end, slot });
+      epochLenSlots: cfg.epochLenSlots, epochStart: s.start, epochEnd: s.end, slot });
   }
   const submitPrev = () => incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch: prevE!, receipt: a.receipt, forfeitOwner: forfeitOld ? a.owner : undefined });
   if (prevE !== null && (owedPrev || prevDelta > 0n)) {
     const open = incEpochSlots(cfg, prevE).claimOpen, cur = incEpochSlots(cfg, epoch);
-    const curDelta = weightAt(epoch) === 0n ? 0n : incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot, countedSlot: 0n, weight: weightAt(epoch), epochLenSlots: cfg.epochLenSlots,
+    const curDelta = capOf(pb, epoch) === 0n ? 0n : incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot, countedSlot: 0n, epochLenSlots: cfg.epochLenSlots,
       epochStart: cur.start, epochEnd: cur.end, slot });
     const what = `${owedPrev ? `the receipt holds an unclaimed score (${stale!.epochScore}) of epoch ${prevE}` : `the receipt can still be counted for epoch ${prevE}`}${prevDelta > 0n ? ` (+${prevDelta} not submitted yet)` : ""}, whose submissions close and claims open at slot ${open} (now ${slot})`;
     if (a.standalone) {
@@ -329,13 +407,16 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
   }
   // 3. the current epoch
   if (weightAt(epoch) === 0n) return { status: "zero-weight", ixs: [], epoch, why: `the target's weight is 0 in epoch ${epoch}` };
+  // fe3ad04: a pool whose cap is 0 (rate 0, or a budget x weight that rounds to 0) refuses every SubmitReceipt (800):
+  // nothing is sent (no pool / checkpoint rent for a submit that cannot land)
+  if (capOf(pb, epoch) === 0n) return { status: "zero-cap", ixs: [], epoch, why: `the target's pool cap of epoch ${epoch} is 0 (mint rate / budget x weight rounds to 0): a SubmitReceipt would be refused (800)` };
   // a submit that would score nothing (a queued receipt, a deposit / cancel in this very slot) is not sent: it would
-  // only pay rent (a 160 B checkpoint, or the epoch's 72 B pool, which is never refunded)
+  // only pay rent (a 160 B checkpoint, or the target's 104 B pool of the epoch, which is never refunded)
   const cs = incEpochSlots(cfg, epoch), nowDelta = incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot,
-    countedSlot: k && k.lastEpoch === epoch ? k.lastCountedSlot : 0n, weight: weightAt(epoch), epochLenSlots: cfg.epochLenSlots, epochStart: cs.start, epochEnd: cs.end, slot });
+    countedSlot: k && k.lastEpoch === epoch ? k.lastCountedSlot : 0n, epochLenSlots: cfg.epochLenSlots, epochStart: cs.start, epochEnd: cs.end, slot });
   if (nowDelta === 0n) return claimedOld ? { status: "claim", ixs, epoch, why: `${oldWhy.replace(/, then $/, "")}; nothing of epoch ${epoch} to submit yet` }
     : { status: "nothing", ixs: [], epoch, why: `${forfeitOld ? oldWhy.replace(/, then $/, "") + " (not needed yet); " : ""}a SubmitReceipt now would add 0 to epoch ${epoch}${rc.pendingShares > 0n ? " (a withdrawal is queued: the receipt earns nothing until CancelWithdraw)" : ""}: nothing sent` };
-  if (!isPool(pb)) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Pool, record: deriveIncPool(I, inc.cfg, epoch), cfg: inc.cfg, key2: le8(epoch), lamports: BigInt(await rd.getRent(INC_POOL_SIZE)) }), incInitEpochPool(I, { cfg: inc.cfg, epoch }));
+  if (!isPool(pb)) ixs.push(incAllocPool(I, { payer, cfg: inc.cfg, targetKey: a.targetKey, epoch, lamports: BigInt(await rd.getRent(INC_POOL_SIZE)) }), incInitEpochPool(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch }));
   ixs.push(incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch, receipt: a.receipt, forfeitOwner: forfeitOld ? a.owner : undefined }));
   return { status: claimedOld ? "claim+submit" : forfeitOld ? "forfeit+submit" : "submit", ixs, epoch, why: `${oldWhy}SubmitReceipt(epoch ${epoch})` };
 }
@@ -405,11 +486,13 @@ export async function insRequestWithdrawWithSubmit(rd: IncReader, moduleProgram:
 /** ClaimEpoch of the checkpoint's scored epoch into the OWNER's associated token account of the reward mint, created
  *  (idempotent) in the same transaction. The program mints to ANY token account of the reward mint it is given (it
  *  does not check who owns `destToken`), so a hand-picked destination is the one way to send a reward to someone
- *  else by mistake: this builder never takes one. `payer` funds the ATA when it is missing (default: the owner). */
-export function incClaimIxs(inc: PublicKey, a: { cfg: PublicKey; mint: PublicKey; epoch: bigint; receipt: PublicKey; owner: PublicKey; payer?: PublicKey }): TransactionInstruction[] {
+ *  else by mistake: this builder never takes one. `payer` funds the ATA when it is missing (default: the owner).
+ *  fe3ad04: `targetRecord` = checkpoint.target (the pool is that target's; discoverIncCheckpoints / incRewardStatusFor
+ *  give it even after the receipt is closed). */
+export function incClaimIxs(inc: PublicKey, a: { cfg: PublicKey; targetRecord: PublicKey; mint: PublicKey; epoch: bigint; receipt: PublicKey; owner: PublicKey; payer?: PublicKey }): TransactionInstruction[] {
   const dest = getAssociatedTokenAddressSync(a.mint, a.owner, true);
   return [createAssociatedTokenAccountIdempotentInstruction(a.payer ?? a.owner, dest, a.owner, a.mint),
-    incClaimEpoch(inc, { cfg: a.cfg, epoch: a.epoch, receipt: a.receipt, owner: a.owner, mint: a.mint, destToken: dest })];
+    incClaimEpoch(inc, { cfg: a.cfg, targetRecord: a.targetRecord, epoch: a.epoch, receipt: a.receipt, owner: a.owner, mint: a.mint, destToken: dest })];
 }
 
 /** Every ReceiptCheckpoint whose owner is `owner` (optionally of one distributor): how a user finds the checkpoints of
@@ -440,13 +523,19 @@ export interface IncRewardStatus {
   queued: boolean;
   /** the checkpoint's rent comes back with CloseReceiptCheckpoint (owner-signed) once nothing is unclaimed */
   closable: boolean; rentLamports: number | null;
+  /** fe3ad04: the IncentiveTarget record the checkpoint scores for (= what ClaimEpoch's pool is keyed by; pass it to
+   *  incClaimIxs) — the checkpoint's, else the one given; and this target's whole slice of the current epoch
+   *  (incTargetCap: the most every receipt of this target together can be paid for it) */
+  targetRecord: PublicKey | null; targetCapNow: bigint | null;
   next: IncNextAction; text: string;
 }
 /** Pure: the reward status of one receipt from the accounts a wallet can read (no RPC). `receipt` null = closed /
- *  never created; `pools` = the EpochPool of the checkpoint's epoch and of the epochs around now (by epoch). */
+ *  never created; `pools` = THIS TARGET's EpochPools (fe3ad04: ["incp", target record, epoch]) of the checkpoint's
+ *  epoch and of the epochs around now (by epoch); `targetRecord` = the target record's address (default: chk.target). */
 export function incRewardStatus(a: { cfg: IncentiveConfig; target: IncentiveTarget | null; slot: bigint; chk: IncReceiptCheckpoint | null; chkLamports?: number;
-  receipt: ReturnType<typeof incReceiptView>; pools: Map<bigint, IncEpochPool> }): IncRewardStatus {
+  receipt: ReturnType<typeof incReceiptView>; pools: Map<bigint, IncEpochPool>; targetRecord?: PublicKey | null }): IncRewardStatus {
   const { cfg, slot, chk, receipt } = a, epochNow = incEpochAt(cfg, slot);
+  const targetRecord = chk?.target ?? a.targetRecord ?? null, targetCapNow = a.target && epochNow !== null ? incTargetCap(cfg, a.target, epochNow) : null;
   const fmtEp = (e: bigint) => `epoch ${e}`;
   const scored = chk ? { epoch: chk.lastEpoch, score: chk.epochScore, claimed: chk.hasClaimed, claimOpenSlot: incEpochSlots(cfg, chk.lastEpoch).claimOpen, submitClosesSlot: incEpochSlots(cfg, chk.lastEpoch).claimOpen } : null;
   const pool = chk ? a.pools.get(chk.lastEpoch) : undefined;
@@ -461,9 +550,10 @@ export function incRewardStatus(a: { cfg: IncentiveConfig; target: IncentiveTarg
     for (const e of cands) {
       if (chk && chk.lastEpoch > e) continue;                                   // 806: the checkpoint moved past it
       if (!a.pools.has(e)) { if (e === epochNow) { /* the pool can still be opened (InitEpochPool) */ } else continue; }   // an unpooled past epoch never mints
+      // fe3ad04: a pool whose cap is (or would be frozen) 0 refuses every SubmitReceipt (800): nothing to submit there
+      if ((a.pools.get(e)?.epochMintCap ?? incTargetCap(cfg, a.target, e)) === 0n) continue;
       const s = incEpochSlots(cfg, e), counted = chk && chk.lastEpoch === e ? chk.lastCountedSlot : 0n;
-      const w = incEffValue(a.target.activeWeight, a.target.pendingWeight, a.target.pendingActivateEpoch, e);
-      const delta = incScoreDelta({ shares: receipt.shares, pendingShares: receipt.pendingShares, startSlot: receipt.startSlot, requestSlot: receipt.requestSlot, countedSlot: counted, weight: w, epochLenSlots: cfg.epochLenSlots, epochStart: s.start, epochEnd: s.end, slot });
+      const delta = incScoreDelta({ shares: receipt.shares, pendingShares: receipt.pendingShares, startSlot: receipt.startSlot, requestSlot: receipt.requestSlot, countedSlot: counted, epochLenSlots: cfg.epochLenSlots, epochStart: s.start, epochEnd: s.end, slot });
       // #141.1: an epoch whose pool nobody opened yet can only be submitted while it is CURRENT (InitEpochPool: 803
       // after its end), so its deadline is the epoch's end, not the grace window's
       if (delta > 0n || e === epochNow) { unsubmitted = { epoch: e, delta, submitClosesSlot: a.pools.has(e) ? s.claimOpen : s.end, ...(a.pools.has(e) ? {} : { poolUnopened: true }) }; if (delta > 0n) break; }
@@ -486,10 +576,11 @@ export function incRewardStatus(a: { cfg: IncentiveConfig; target: IncentiveTarg
   else if (queued) { next = "queued"; text = "a withdrawal is queued: the receipt earns nothing from its request slot on (CancelWithdraw to earn again)"; }
   else if (!receipt && closable) { next = "close"; text = `nothing left to claim: close the checkpoint to get its ${a.chkLamports ?? "?"} lamports of rent back`; }
   else text = receipt ? "nothing to do right now" : "no live receipt";
-  return { slot, epochNow, scored, payout, unsubmitted, queued, closable, rentLamports: a.chkLamports ?? null, next, text };
+  return { slot, epochNow, scored, payout, unsubmitted, queued, closable, rentLamports: a.chkLamports ?? null, targetRecord, targetCapNow, next, text };
 }
 /** incRewardStatus read from the chain: cfg, target, checkpoint, receipt and the pools it needs. `targetKey` = the
- *  vault state / pool PDA (read from the receipt when it still exists). */
+ *  vault state / pool PDA (read from the receipt when it still exists); without it and without a receipt the target
+ *  record is the checkpoint's (fe3ad04: the pools are that target's). */
 export async function incRewardStatusFor(conn: Connection, inc: IncBinding, a: { receipt: PublicKey; targetKey?: PublicKey }): Promise<IncRewardStatus> {
   const I = inc.program, chkKey = deriveIncCheckpoint(I, inc.cfg, a.receipt);
   const [ci, ri, ki] = await conn.getMultipleAccountsInfo([inc.cfg, a.receipt, chkKey], "confirmed");
@@ -499,11 +590,12 @@ export async function incRewardStatusFor(conn: Connection, inc: IncBinding, a: {
   const slot = BigInt(await conn.getSlot("confirmed")), now = incEpochAt(cfg, slot);
   const epochs = [...new Set([chk?.lastEpoch, now, now !== null && now > 0n ? now - 1n : undefined].filter((e): e is bigint => e !== undefined && e !== null))];
   const tKey = a.targetKey ?? receipt?.targetKey;
-  const [ti, ...pis] = await conn.getMultipleAccountsInfo([tKey ? deriveIncTarget(I, inc.cfg, tKey) : inc.cfg, ...epochs.map((e) => deriveIncPool(I, inc.cfg, e))], "confirmed");
-  const target = tKey && ti && ti.data.length === INC_TARGET_SIZE && Buffer.from(ti.data).readUInt32LE(0) === MAGIC_INC_TARGET ? parseIncentiveTarget(Buffer.from(ti.data)) : null;
+  const tRec = tKey ? deriveIncTarget(I, inc.cfg, tKey) : chk?.target ?? null;
+  const [ti, ...pis] = tRec ? await conn.getMultipleAccountsInfo([tRec, ...epochs.map((e) => deriveIncPool(I, tRec, e))], "confirmed") : [null];
+  const target = ti && ti.data.length === INC_TARGET_SIZE && Buffer.from(ti.data).readUInt32LE(0) === MAGIC_INC_TARGET ? parseIncentiveTarget(Buffer.from(ti.data)) : null;
   const pools = new Map<bigint, IncEpochPool>();
   pis.forEach((p, i) => { if (p && p.data.length === INC_POOL_SIZE && Buffer.from(p.data).readUInt32LE(0) === MAGIC_INC_POOL) pools.set(epochs[i], parseIncEpochPool(Buffer.from(p.data))); });
-  return incRewardStatus({ cfg, target, slot, chk, chkLamports: ki?.lamports, receipt, pools });
+  return incRewardStatus({ cfg, target, slot, chk, chkLamports: ki?.lamports, receipt, pools, targetRecord: tRec });
 }
 
 export interface IncVetoable { what: "mint-rate" | "add-target" | "set-weight"; proposalId: bigint; value: bigint; activateEpoch: bigint;
@@ -530,9 +622,9 @@ export function incVetoableChanges(cfg: IncentiveConfig, targets: [PublicKey, In
 
 /** IncentivesModule errors as a user would need them: what went wrong and what to do. */
 export const INC_ERROR_HELP: Readonly<Record<number, string>> = {
-  800: "bad parameters, or an account passed twice / in the wrong place (VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)",
+  800: "bad parameters, or an account passed twice / in the wrong place (fe3ad04: the targets' weights would reserve more than 10000 bps in total — AddTarget / SetTargetWeight / genesis, see incWeightReserveAfter; a genesis target whose floor(initEpochMint x weight / 10000) is 0; SubmitReceipt into a pool whose cap is 0. VetoPendingActivation: the change already activated, or the distributor's pending change is not this proposal's — a later proposal replaced it, or the proposal was vetoed before it was applied)",
   801: "the reward mint does not belong to this distributor",
-  802: "this record belongs to another distributor, receipt or target",
+  802: "this record belongs to another distributor, receipt or target (fe3ad04: the epoch pool is another target's — a receipt submits / claims only in its own target's pool)",
   803: "an epoch's pool can only be opened during that epoch",
   804: "not a live receipt of this target (closed, another vault / pool, or another program's account)",
   805: "this target kind cannot earn",

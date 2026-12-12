@@ -23,7 +23,7 @@ import {
   assertCluster, deriveDexVault, parsePortfolio, parseAdapterConfig, parsePvReceipt, parseModuleInsReceipt, refreshLeg, SIDE, maskSecrets,
   pvDeposit, pvWithdraw, pvRequestWithdraw, pvCancelWithdraw, insCancelWithdraw, pvLiveMarkIxs, insDeposit, insWithdraw, insRequestWithdraw, insCloseReceipt, deriveInsPool,
   PV_RECEIPT_SIZE, MODULE_INS_RECEIPT_SIZE, INC_CFG_SIZE, INC_TARGET_SIZE, INC_POOL_SIZE, INC_CHECKPOINT_SIZE,
-  deriveIncMintAuthority, deriveIncCheckpoint, deriveIncPool, incInitIncentives, incAllocGenesisTargets, incSubmitReceipt, incClaimEpoch, incCloseReceiptCheckpoint, incSubmitFirst, incSubmitNow, incSplitSetup, incAllocRecord, incReader,
+  deriveIncMintAuthority, deriveIncCheckpoint, deriveIncPool, deriveIncTarget, incInitIncentives, incAllocGenesisTargets, incSubmitReceipt, incClaimEpoch, incCloseReceiptCheckpoint, incSubmitFirst, incSubmitNow, incSplitSetup, incAllocRecord, incReader,
   incEpochSlots, incEpochAt, parseIncentiveConfig, parseIncReceiptCheckpoint, parseIncEpochPool, incReceiptView, incRewardStatusFor, discoverIncCheckpoints, explainLeanError,
   pvDepositWithSubmit, insDepositWithSubmit, pvCancelWithdrawWithSubmit, insCancelWithdrawWithSubmit, pvRequestWithdrawWithSubmit, insRequestWithdrawWithSubmit, incClaimIxs,
   type VaultAccounts, type Portfolio, type IncBinding, type LeanProgramKind, type IncRewardStatus,
@@ -31,7 +31,7 @@ import {
 import { HOME, U, loadKp, makeConn, sendTx, simulate, acct, readManifest, keypairFile, sleep, pythCranker, customCode, errName } from "./_lean-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = `${REPO}/lean-devnet/incentive-ux`, KEY_DIR = process.env.IUX_KEY_DIR ?? `${HOME}/.config/solana/lean-incentive-ux-devnet`;
+const OUT = process.env.IUX_OUT ?? `${REPO}/lean-devnet/incentive-ux`, KEY_DIR = process.env.IUX_KEY_DIR ?? `${HOME}/.config/solana/lean-incentive-ux-devnet`;
 const MANI = process.env.IUX_MANIFEST ?? `${REPO}/lean-devnet/f55ecf6/manifest-v8-devnet.json`;
 const TAG = process.env.IUX_TAG ?? "r1", L = BigInt(process.env.IUX_EPOCH ?? "400"), GRACE = L / 2n;
 const RPC = process.env.SOLANA_RPC_URL ?? "";
@@ -77,7 +77,9 @@ async function until(s: bigint, what: string, late = 1_000_000n): Promise<boolea
 }
 const chkOf = (u: User, k: Kind) => deriveIncCheckpoint(INC, CFG, rcKp(u, k).publicKey);
 async function chk(u: User, k: Kind) { const b = await acct(conn, chkOf(u, k)); return b && b.length === INC_CHECKPOINT_SIZE && b.readUInt32LE(0) !== 0 && b.readUInt32LE(0) !== 0x44454144 ? parseIncReceiptCheckpoint(b) : null; }
-async function pool(e: bigint) { const b = await acct(conn, deriveIncPool(INC, CFG, e)); return b && b.length === INC_POOL_SIZE ? parseIncEpochPool(b) : null; }
+const tr = (k: Kind) => deriveIncTarget(INC, CFG, targetOf(k));
+/** fe3ad04: one EpochPool per TARGET (["incp", target record, epoch]) */
+async function pool(e: bigint, k: Kind) { const b = await acct(conn, deriveIncPool(INC, tr(k), e)); return b && b.length === INC_POOL_SIZE ? parseIncEpochPool(b) : null; }
 async function rewardBal(k: PublicKey) { const b = await acct(conn, getAssociatedTokenAddressSync(RMINT, k)); return b ? b.readBigUInt64LE(64) : null; }
 async function status(u: User, k: Kind, label = ""): Promise<IncRewardStatus> {
   const s = await incRewardStatusFor(conn, BIND, { receipt: rcKp(u, k).publicKey, targetKey: targetOf(k) });
@@ -193,7 +195,7 @@ async function submitNow(u: User, k: Kind, name: string) {
 }
 const incAllocRecordChk = (u: User, k: Kind) => incAllocRecord(INC, { payer: u.pk, kind: 1, record: chkOf(u, k), cfg: CFG, key2: rcKp(u, k).publicKey.toBuffer(), lamports: 741_600n });
 const rawSubmit = (u: User, k: Kind, e: bigint) => incSubmitReceipt(INC, { cfg: CFG, targetKey: targetOf(k), epoch: e, receipt: rcKp(u, k).publicKey });
-const rawClaim = (u: User, k: Kind, e: bigint, dest: PublicKey) => incClaimEpoch(INC, { cfg: CFG, epoch: e, receipt: rcKp(u, k).publicKey, owner: u.pk, mint: RMINT, destToken: dest });
+const rawClaim = (u: User, k: Kind, e: bigint, dest: PublicKey) => incClaimEpoch(INC, { cfg: CFG, targetRecord: tr(k), epoch: e, receipt: rcKp(u, k).publicKey, owner: u.pk, mint: RMINT, destToken: dest });
 const scoreLine = async (u: User, k: Kind) => { const c = await chk(u, k); return c ? `checkpoint epoch ${c.lastEpoch} score ${c.epochScore} claimed ${c.hasClaimed} counted-to ${c.lastCountedSlot}` : "no checkpoint"; };
 
 // ================================================================== the journey
@@ -232,7 +234,7 @@ async function cleanup() {
   for (const u of USERS) for (const f of await discoverIncCheckpoints(conn, INC, { owner: u.pk, cfg: CFG })) {
     const open = incEpochSlots({ genesisSlot: G, epochLenSlots: L }, f.chk.lastEpoch).claimOpen;
     await until(open + 2n, "cleanup claim open");
-    if (f.chk.epochScore > 0n && !f.chk.hasClaimed) await step(u, `cleanup: ClaimEpoch(${f.chk.lastEpoch})`, () => send(u, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: f.chk.lastEpoch, receipt: f.chk.receiptKey, owner: u.pk })));
+    if (f.chk.epochScore > 0n && !f.chk.hasClaimed) await step(u, `cleanup: ClaimEpoch(${f.chk.lastEpoch})`, () => send(u, incClaimIxs(INC, { cfg: CFG, targetRecord: f.chk.target, mint: RMINT, epoch: f.chk.lastEpoch, receipt: f.chk.receiptKey, owner: u.pk })));
     await step(u, "cleanup: CloseReceiptCheckpoint", () => send(u, [incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: f.chk.receiptKey, owner: u.pk })]));
   }
   for (const u of USERS) say(`  ${u.name}: ${(await Promise.all(kinds.map(async (k) => `${k} receipt ${(await live(u, k)) ? "OPEN" : "closed"}`))).join(", ")}; checkpoints left ${(await discoverIncCheckpoints(conn, INC, { owner: u.pk, cfg: CFG })).length}`);
@@ -286,7 +288,7 @@ async function cleanup() {
   await submitNow(ivan, "ins", "first submit (incSubmitNow)");
   for (const k of ["vault", "ins", "buf"] as Kind[]) await submitNow(alex, k, `first submit ${k} (incSubmitNow)`);
   for (const [u, k] of [[vera, "vault"], [ivan, "ins"], [bea, "buf"]] as [User, Kind][]) { say(`  ${u.name}/${k}: ${await scoreLine(u, k)}`); await status(u, k, "e0 mid"); }
-  await step(vera, "ClaimEpoch(0) BEFORE the claim window (mid epoch 0)", () => refuse(vera, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: 0n, receipt: rcKp(vera, "vault").publicKey, owner: vera.pk })));
+  await step(vera, "ClaimEpoch(0) BEFORE the claim window (mid epoch 0)", () => refuse(vera, incClaimIxs(INC, { cfg: CFG, targetRecord: tr("vault"), mint: RMINT, epoch: 0n, receipt: rcKp(vera, "vault").publicKey, owner: vera.pk })));
   await step(vera, "CloseReceiptCheckpoint while the receipt is live and epoch 0 unclaimed", () => refuse(vera, [incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: rcKp(vera, "vault").publicKey, owner: vera.pk })]));
 
   // ---------------------------------------------------------------- 4 grace of epoch 0 (first half of epoch 1)
@@ -312,19 +314,19 @@ async function cleanup() {
   say("\n=== 5 claims of epoch 0");
   await until(E(0n).claimOpen + 2n, "e0 claims");
   for (const [u, k] of [[vera, "vault"], [ivan, "ins"], [bea, "buf"], [alex, "vault"]] as [User, Kind][]) await status(u, k, "e0 claim open");
-  const p0 = await pool(0n); say(`  pool 0: cap ${p0?.epochMintCap} totalScore ${p0?.totalScore} minted ${p0?.totalMinted}`);
-  await step(vera, "ClaimEpoch(0) (incClaimIxs: creates the reward ATA + claim)", () => send(vera, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: 0n, receipt: rcKp(vera, "vault").publicKey, owner: vera.pk })));
+  for (const k of ["vault", "ins", "buf"] as Kind[]) { const p0 = await pool(0n, k); say(`  pool 0 ${k}: cap ${p0?.epochMintCap} totalScore ${p0?.totalScore} minted ${p0?.totalMinted}`); }
+  await step(vera, "ClaimEpoch(0) (incClaimIxs: creates the reward ATA + claim)", () => send(vera, incClaimIxs(INC, { cfg: CFG, targetRecord: tr("vault"), mint: RMINT, epoch: 0n, receipt: rcKp(vera, "vault").publicKey, owner: vera.pk })));
   say(`  vera reward balance ${await rewardBal(vera.pk)}`);
   await step(vera, "ClaimEpoch(0) AGAIN", () => refuse(vera, [rawClaim(vera, "vault", 0n, getAssociatedTokenAddressSync(RMINT, vera.pk))]));
   await step(ivan, "ClaimEpoch(0) into its reward ATA that does not exist yet (raw claim, no ATA)", () => refuse(ivan, [rawClaim(ivan, "ins", 0n, getAssociatedTokenAddressSync(RMINT, ivan.pk))]));
   await step(ivan, "ClaimEpoch(0) into its USDC account (wrong mint)", () => refuse(ivan, [rawClaim(ivan, "ins", 0n, ivan.usdc)]));
-  await step(alex, "ClaimEpoch(0) x3 (one tx: ATA + 3 claims)", () => send(alex, [...incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: 0n, receipt: rcKp(alex, "vault").publicKey, owner: alex.pk }),
+  await step(alex, "ClaimEpoch(0) x3 (one tx: ATA + 3 claims)", () => send(alex, [...incClaimIxs(INC, { cfg: CFG, targetRecord: tr("vault"), mint: RMINT, epoch: 0n, receipt: rcKp(alex, "vault").publicKey, owner: alex.pk }),
     rawClaim(alex, "ins", 0n, getAssociatedTokenAddressSync(RMINT, alex.pk)), rawClaim(alex, "buf", 0n, getAssociatedTokenAddressSync(RMINT, alex.pk))]));
   const a0 = await rewardBal(alex.pk);
   await step(ivan, "ClaimEpoch(0) into ALEX's reward ATA (pasted the wrong address; raw claim)", () => send(ivan, [rawClaim(ivan, "ins", 0n, getAssociatedTokenAddressSync(RMINT, alex.pk))]));
   say(`  alex reward balance ${a0} -> ${await rewardBal(alex.pk)}; ivan ${await rewardBal(ivan.pk)}; ivan/ins ${await scoreLine(ivan, "ins")}`);
-  await step(ivan, "ClaimEpoch(0) again into its own ATA after the mistake", () => refuse(ivan, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: 0n, receipt: rcKp(ivan, "ins").publicKey, owner: ivan.pk })));
-  { const c = await chk(bea, "buf"); if (c && c.lastEpoch === 0n && c.epochScore > 0n) await step(bea, "ClaimEpoch(0) (the forgotten epoch, rescued in its grace window)", () => send(bea, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: 0n, receipt: rcKp(bea, "buf").publicKey, owner: bea.pk }))); }
+  await step(ivan, "ClaimEpoch(0) again into its own ATA after the mistake", () => refuse(ivan, incClaimIxs(INC, { cfg: CFG, targetRecord: tr("ins"), mint: RMINT, epoch: 0n, receipt: rcKp(ivan, "ins").publicKey, owner: ivan.pk })));
+  { const c = await chk(bea, "buf"); if (c && c.lastEpoch === 0n && c.epochScore > 0n) await step(bea, "ClaimEpoch(0) (the forgotten epoch, rescued in its grace window)", () => send(bea, incClaimIxs(INC, { cfg: CFG, targetRecord: tr("buf"), mint: RMINT, epoch: 0n, receipt: rcKp(bea, "buf").publicKey, owner: bea.pk }))); }
   await step(ivan, "ClaimEpoch(1) for an epoch it never submitted", () => refuse(ivan, [rawClaim(ivan, "ins", 1n, ivan.usdc)]));
 
   // ---------------------------------------------------------------- 6 epoch 1, second half: top-up mid-epoch (alex), mid submits; ivan forgets epoch 1
@@ -350,7 +352,7 @@ async function cleanup() {
     await status(ivan, "ins", "forgot epoch 1 (grace)");
   }
   await until(E(1n).claimOpen + 2n, "e1 claims");
-  for (const [u, k] of [[vera, "vault"], [bea, "buf"], [alex, "vault"], [alex, "ins"], [alex, "buf"]] as [User, Kind][]) await step(u, `ClaimEpoch(1) ${k} (incClaimIxs)`, () => send(u, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: 1n, receipt: rcKp(u, k).publicKey, owner: u.pk })), { kind: k });
+  for (const [u, k] of [[vera, "vault"], [bea, "buf"], [alex, "vault"], [alex, "ins"], [alex, "buf"]] as [User, Kind][]) await step(u, `ClaimEpoch(1) ${k} (incClaimIxs)`, () => send(u, incClaimIxs(INC, { cfg: CFG, targetRecord: tr(k), mint: RMINT, epoch: 1n, receipt: rcKp(u, k).publicKey, owner: u.pk })), { kind: k });
   await status(ivan, "ins", "after epoch-1 claims (ivan forgot epoch 1)");
 
   // ---------------------------------------------------------------- 8 epoch 2: partial RequestWithdraw then CancelWithdraw
@@ -388,7 +390,7 @@ async function cleanup() {
     await submitNow(ivan, "ins", `returns: follows the status view (${s.next}) with incSubmitNow`);
   }
   await until(E(2n).claimOpen + 2n, "e2 claims");
-  for (const u of USERS) for (const k of ["vault", "ins", "buf"] as Kind[]) { if (!u.rc[k]) continue; const c = await chk(u, k); if (c && c.lastEpoch === 2n && c.epochScore > 0n && !c.hasClaimed) await step(u, `ClaimEpoch(2) ${k} (incClaimIxs)`, () => send(u, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: 2n, receipt: rcKp(u, k).publicKey, owner: u.pk })), { kind: k }); }
+  for (const u of USERS) for (const k of ["vault", "ins", "buf"] as Kind[]) { if (!u.rc[k]) continue; const c = await chk(u, k); if (c && c.lastEpoch === 2n && c.epochScore > 0n && !c.hasClaimed) await step(u, `ClaimEpoch(2) ${k} (incClaimIxs)`, () => send(u, incClaimIxs(INC, { cfg: CFG, targetRecord: tr(k), mint: RMINT, epoch: 2n, receipt: rcKp(u, k).publicKey, owner: u.pk })), { kind: k }); }
   await until(at(3n, 65n), "e3 exits", L / 4n);
   {
     const vrc = parsePvReceipt((await acct(conn, rcKp(vera, "vault").publicKey))!);
@@ -410,7 +412,7 @@ async function cleanup() {
     for (const [u, k] of [[vera, "vault"], [alex, "vault"], [ivan, "ins"]] as [User, Kind][]) await status(u, k, "queued, grace of epoch 3");
   }
   await until(E(3n).claimOpen + 2n, "e3 claims");
-  for (const u of USERS) for (const k of ["vault", "ins", "buf"] as Kind[]) { if (!u.rc[k]) continue; const c = await chk(u, k); if (c && c.lastEpoch === 3n && c.epochScore > 0n && !c.hasClaimed) await step(u, `ClaimEpoch(3) ${k} (incClaimIxs)`, () => send(u, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: 3n, receipt: rcKp(u, k).publicKey, owner: u.pk })), { kind: k }); }
+  for (const u of USERS) for (const k of ["vault", "ins", "buf"] as Kind[]) { if (!u.rc[k]) continue; const c = await chk(u, k); if (c && c.lastEpoch === 3n && c.epochScore > 0n && !c.hasClaimed) await step(u, `ClaimEpoch(3) ${k} (incClaimIxs)`, () => send(u, incClaimIxs(INC, { cfg: CFG, targetRecord: tr(k), mint: RMINT, epoch: 3n, receipt: rcKp(u, k).publicKey, owner: u.pk })), { kind: k }); }
   {
     let unlock = 0n;
     for (const u of USERS) for (const k of ["vault", "ins", "buf"] as Kind[]) { if (!u.rc[k]) continue; const b = await acct(conn, rcKp(u, k).publicKey); if (!b) continue; const s = k === "vault" ? parsePvReceipt(b).withdrawUnlockSlot : parseModuleInsReceipt(b).withdrawUnlockSlot; if (s > unlock) unlock = s; }
@@ -440,7 +442,7 @@ async function cleanup() {
       if (f.chk.epochScore > 0n && !f.chk.hasClaimed) {
         await step(u, `CloseReceiptCheckpoint ${k} with an UNCLAIMED reward`, () => refuse(u, [incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: f.chk.receiptKey, owner: u.pk })]), { kind: k });
         await until(open + 2n, `claim ${u.name}/${k}`);
-        await step(u, `ClaimEpoch(${f.chk.lastEpoch}) ${k} after the exit (client incClaimIxs)`, () => send(u, incClaimIxs(INC, { cfg: CFG, mint: RMINT, epoch: f.chk.lastEpoch, receipt: f.chk.receiptKey, owner: u.pk })), { kind: k });
+        await step(u, `ClaimEpoch(${f.chk.lastEpoch}) ${k} after the exit (client incClaimIxs)`, () => send(u, incClaimIxs(INC, { cfg: CFG, targetRecord: f.chk.target, mint: RMINT, epoch: f.chk.lastEpoch, receipt: f.chk.receiptKey, owner: u.pk })), { kind: k });
       }
       await until(open + 2n, `close ${u.name}/${k}`);
       await step(u, `CloseReceiptCheckpoint ${k} (rent back to the owner)`, () => send(u, [incCloseReceiptCheckpoint(INC, { cfg: CFG, receipt: f.chk.receiptKey, owner: u.pk })]), { kind: k, chkLamports: f.lamports });
@@ -455,6 +457,6 @@ async function cleanup() {
     say(`  ${u.name}: SOL ${Number(sol) / 1e9} (spent ${Number(u.sol0! - sol) / 1e9}), test USDC $${U(usdc)} (of $30), reward ${rw ?? "no ATA"} atoms; ${left.join("; ")}`);
     rec({ step: "ledger", user: u.name, sol0: u.sol0, sol, spentLamports: u.sol0! - sol, usdc, reward: rw, left });
   }
-  for (let e = 0n; e <= 4n; e++) { const p = await pool(e); say(`  pool ${e}: ${p ? `cap ${p.epochMintCap} totalScore ${p.totalScore} minted ${p.totalMinted} (unminted ${p.epochMintCap - p.totalMinted})` : "none"}`); }
+  for (let e = 0n; e <= 4n; e++) for (const k of ["vault", "ins", "buf"] as Kind[]) { const p = await pool(e, k); say(`  pool ${e} ${k}: ${p ? `cap ${p.epochMintCap} totalScore ${p.totalScore} minted ${p.totalMinted} (unminted ${p.epochMintCap - p.totalMinted})` : "none"}`); }
   say("DONE");
 })().catch((e) => { say(`FATAL ${String((e as Error)?.stack ?? e)}`); process.exit(1); });
