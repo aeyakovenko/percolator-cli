@@ -1,0 +1,51 @@
+07:19:22.566 === run: genesis 532185734, epoch 200 slots; control epoch C = 1 (slots 532185934..532186133), Mallory epoch M = 2
+07:20:14.227   tx  open epoch 1: OLD one global pool (72 B) + NEW one pool per target (104 B, ["incp", target record, 1]): slot 532185956 [5g6x7UU4zJEmH31YyVSwVsaMJ2NfkJGR8NdoEVN9WFKQYB3JuqgfK3C19DnMJZhd4WeWZajhUZemigihpUd4CuYA]
+  OK   epoch 1 caps: OLD global 1000000; NEW ETH-insurance target 500000 (pool.target = its record) + BTC-buffer target 500000 = floor(1,000,000 x 5000 / 10000) each (client incTargetCap 500000) [5g6x7UU4zJEmH31YyVSwVsaMJ2NfkJGR8NdoEVN9WFKQYB3JuqgfK3C19DnMJZhd4WeWZajhUZemigihpUd4CuYA]
+07:20:33.696   [epoch C, before mallory's deposit] BTC buffer pool: Market.buffer $0.029586 (NAV), totalShares 10000000, cumBadDebtPaid $9.970415, market Active; ETH insurance pool: NAV $120.000000, totalShares 120000000
+07:20:34.864   tx  mallory: BUFFER pool Deposit $1.000000 on BTC (receipt 4Xjdz7sNmEstS1p29kaErkDvvfUDEGKUvcwcCWjQDgoZ): slot 532186040 [2h9YyG4oeEsgNeTCoU4dZTrgtS1E9EeTfTuAtNTW2KUohhPwA2W81wmL8cL52KwdTK8ss9A49QNx9UPV22JM9xQx]
+07:20:34.927   [after mallory's $1 deposit into the drained buffer pool] BTC buffer pool: Market.buffer $1.029586 (NAV), totalShares 347997701, cumBadDebtPaid $9.970415, market Active; ETH insurance pool: NAV $120.000000, totalShares 120000000
+  OK   mallory's $1 minted 337997701 shares; bob's $5 (before the drain) holds 5000000: per dollar 337x bob's [2h9YyG4oeEsgNeTCoU4dZTrgtS1E9EeTfTuAtNTW2KUohhPwA2W81wmL8cL52KwdTK8ss9A49QNx9UPV22JM9xQx]
+07:21:00.278   tx  open epoch 2: OLD one global pool (72 B) + NEW one pool per target (104 B, ["incp", target record, 2]): slot 532186147 [3HUYdgqXR9UywPjChD9wrzTyeHQC6DdymvgN7gxC6crGfrJmWiGzTjmEkjc9kYnByjZJ4BnMmqhyxRabQHLJE8E]
+  OK   epoch 2 caps: OLD global 1000000; NEW ETH-insurance target 500000 (pool.target = its record) + BTC-buffer target 500000 = floor(1,000,000 x 5000 / 10000) each (client incTargetCap 500000) [3HUYdgqXR9UywPjChD9wrzTyeHQC6DdymvgN7gxC6crGfrJmWiGzTjmEkjc9kYnByjZJ4BnMmqhyxRabQHLJE8E]
+07:21:01.532   tx  SubmitReceipt(1) alice in OLD and NEW (grace window: counts the whole epoch; alice signs, the funder pays): slot 532186152 [62C2vsMtePooPYY17HwrWGTmKMsUjjR1YHx39jDF1Np2QD66ZAfWwGt51c91efLMcHrfgAPMT6d16BarPfo1X1vT]
+  OK   alice epoch 1: 100000000 shares, counted 200 slots: NEW score 100000000 (raw share-time, client 100000000); OLD score 50000000 (x weight 5000 / 10000) [62C2vsMtePooPYY17HwrWGTmKMsUjjR1YHx39jDF1Np2QD66ZAfWwGt51c91efLMcHrfgAPMT6d16BarPfo1X1vT]
+07:21:02.742   tx  SubmitReceipt(1) bob in OLD and NEW (grace window: counts the whole epoch; bob signs, the funder pays): slot 532186157 [Bx6XRnBYCAfScDgEoH8PMdrtLwTM5kJskzSTeMbPnuQeZykAKCuDjt9HMmHTBNJwyGnPjLMqxp2s27YzRt7EbR9]
+  OK   bob epoch 1: 5000000 shares, counted 200 slots: NEW score 5000000 (raw share-time, client 5000000); OLD score 2500000 (x weight 5000 / 10000) [Bx6XRnBYCAfScDgEoH8PMdrtLwTM5kJskzSTeMbPnuQeZykAKCuDjt9HMmHTBNJwyGnPjLMqxp2s27YzRt7EbR9]
+  OK   REFUSED item 4: alice's checkpoint (target ETH insurance) claims from the BTC-buffer target's pool of epoch 1 (pool exists, claims open, score > 0, real owner, own ATA): 802 — client text: "incentives refused: inc.cfgMismatch (802) — this record belongs to another distributor, receipt or target (fe3ad04: the epoch pool is another target's — a receipt submits / claims only in its own target's pool)" (expected 802) slot 532186242 [4QVf88heCcRdavXyWwfw8noBjVtLCNGw2u16UaQBzUP2Fr4R6dxpvcEPpKTFpG35r9Kay5aTAFGLxQmW7p4Wso6f]
+07:21:24.425   tx  ClaimEpoch(1) alice in OLD and NEW (own ATAs): slot 532186247 [3SKuCtSN2B87YRqNaR4K9uubFnztZbnPScv9Ex3j9Eiun17CMEpreTzWFkig48urSBnGQxq1s6fssk9rk8GdpbJp]
+07:21:25.561   tx  ClaimEpoch(1) bob in OLD and NEW (own ATAs): slot 532186252 [JV15wUt6RzrFo7G5jzA5vRaoz4gHnWnVaGpEUdLHmLeXvjt1BVwqaFZPGhd1iiTrjmzAwXYoMkoN7TfttJfZTEi]
+  OK   item 4 control: alice's claim from her OWN target's pool landed right after (500000 atoms) [3SKuCtSN2B87YRqNaR4K9uubFnztZbnPScv9Ex3j9Eiun17CMEpreTzWFkig48urSBnGQxq1s6fssk9rk8GdpbJp]
+07:21:47.123   tx  SubmitReceipt(2) alice in OLD and NEW (grace window: counts the whole epoch; alice signs, the funder pays): slot 532186342 [4U3VspTkuJGfGAHCY6iGo6k9XBKcaFMeUtQ1U3gYg5818YH3pvWKaVnJosxsHxyxLYGLt7dK4tSDbtpnUfDpxKGH]
+  OK   alice epoch 2: 100000000 shares, counted 200 slots: NEW score 100000000 (raw share-time, client 100000000); OLD score 50000000 (x weight 5000 / 10000) [4U3VspTkuJGfGAHCY6iGo6k9XBKcaFMeUtQ1U3gYg5818YH3pvWKaVnJosxsHxyxLYGLt7dK4tSDbtpnUfDpxKGH]
+07:21:48.335   tx  SubmitReceipt(2) bob in OLD and NEW (grace window: counts the whole epoch; bob signs, the funder pays): slot 532186348 [1tDREWQPNB8GjDLmUebtSYbfPGkzazpXzFceXvW81uxHMN7Pa7MFv4ahNMtyiZDPbL2iKG1Jx9UmdeDGemUFaQ8]
+  OK   bob epoch 2: 5000000 shares, counted 200 slots: NEW score 5000000 (raw share-time, client 5000000); OLD score 2500000 (x weight 5000 / 10000) [1tDREWQPNB8GjDLmUebtSYbfPGkzazpXzFceXvW81uxHMN7Pa7MFv4ahNMtyiZDPbL2iKG1Jx9UmdeDGemUFaQ8]
+07:21:49.540   tx  SubmitReceipt(2) mallory in OLD and NEW (grace window: counts the whole epoch; mallory signs, the funder pays): slot 532186353 [aWUoEkxwDQchEZC9SVq8v8tgv23mzjB2BuhJMy1aiDCDKTB73vECLW29tp8tUvNwLceksw26k2r2Q1GvWxnEJ3x]
+  OK   mallory epoch 2: 337997701 shares, counted 200 slots: NEW score 337997701 (raw share-time, client 337997701); OLD score 168998850 (x weight 5000 / 10000) [aWUoEkxwDQchEZC9SVq8v8tgv23mzjB2BuhJMy1aiDCDKTB73vECLW29tp8tUvNwLceksw26k2r2Q1GvWxnEJ3x]
+07:22:11.113   tx  ClaimEpoch(2) alice in OLD and NEW (own ATAs): slot 532186443 [5AC8bexH2Eac2i6nU9Y7UspA27By4vwWVv5ug6sDi5ekGzeWecFJoySqQWJUfq2Qmd9WUGtCJYEq2cTc9XRvBck3]
+07:22:12.299   tx  ClaimEpoch(2) bob in OLD and NEW (own ATAs): slot 532186448 [ufrhxJGcL7hdxsXxoeft44tDQPdJrhavVXCApjr9vn8Ypsxp133ZKW6YjJRV4vuxscA5MzcgwuTwvbcR88qD2uW]
+07:22:13.505   tx  ClaimEpoch(2) mallory in OLD and NEW (own ATAs): slot 532186452 [AfPPhxH3bdHPjF26cgy1zm3PP7v4PbpTiYK39ejitBFcXnceZ8SRo8RN2ssK8X3WuCBEB8APWDiLBFRqohSamGy]
+07:22:13.523 
+=== #94 comparison (atoms of 1,000,000 per epoch)
+07:22:13.524   epoch C=1 (control: alice $100 ETH insurance, bob $5 drained BTC buffer)
+07:22:13.524     OLD 8b17ebc  alice 952380 (95.24%)  bob 47619 (4.76%)
+07:22:13.524     NEW 14ab47d  alice 500000 (50.00%)  bob 500000 (50.00%)
+07:22:13.524   epoch M=2 (+ mallory $1 into the drained BTC buffer)
+07:22:13.524     OLD 8b17ebc  alice 225734 (22.57%)  bob 11286 (1.13%)  mallory 762978 (76.30%)
+07:22:13.524     NEW 14ab47d  alice 500000 (50.00%)  bob 7288 (0.73%)  mallory 492711 (49.27%)
+  OK   #94 REPRODUCED on 8b17ebc: mallory's $1 takes 76.30% of the whole epoch; alice ($100, another market's healthy pool) drops 952380 -> 225734
+  OK   #94 FIXED on 14ab47d: alice's ETH-insurance slice is 500000 in C and 500000 in M (her target's cap is 500,000 whatever the buffer pool does)
+  OK   14ab47d: mallory takes only from the BTC-buffer target's slice: bob 7288 + mallory 492711 = 499999 <= 500,000
+07:22:13.524 
+=== item 2: within ONE target (the drained BTC buffer pool), epoch M, NEW build
+07:22:13.524   bob     deposited $5.000000 BEFORE the drain: 5000000 shares, worth $0.014793 now; reward 7288
+07:22:13.524   mallory deposited $1.000000 AFTER the drain:  337997701 shares, worth $0.999999 now; reward 492711
+07:22:13.524   pool: NAV $1.029586, totalShares 347997701 (incl. the funder's deploy deposit and 1000 dead shares)
+07:22:13.524   reward per share:            bob 1.4570e-3  mallory 1.4570e-3  (equal by design: share-time)
+07:22:13.524   reward per $ of NAV now:     bob 492665.45  mallory 492711.49  atoms per $
+07:22:13.524   reward per $ deposited:      bob 1457.60  mallory 492711.00  atoms per $  -> mallory 338.0x bob per dollar put in
+07:22:14.620   tx  mallory: RequestWithdraw all 337997701 buffer-pool shares: slot 532186456 [5T6MV3ckuBVgn4KxaY4sAWuSEigg8SppQWr43bD7xSx7MnsdEmC6JnJrSiPugRiejKfPQtjiGoqGn1L6JubvthVE]
+07:22:31.500   tx  mallory: Withdraw (after the pool's delay): slot 532186528 [2s3TXRodUFDk61zXjtN8CHwKqTp1r4brXFskWw38QssAtyeioRd3BGYBjfEjjJvQLoK6XdKM3x1D16vQF2m8NqSn]
+  OK   mallory withdrew $0.999999 of her $1.000000 [2s3TXRodUFDk61zXjtN8CHwKqTp1r4brXFskWw38QssAtyeioRd3BGYBjfEjjJvQLoK6XdKM3x1D16vQF2m8NqSn]
+07:22:31.510 
+=== run: 14 ok, 0 failed
+exit=0

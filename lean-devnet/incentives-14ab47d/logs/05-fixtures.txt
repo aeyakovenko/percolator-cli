@@ -1,0 +1,4 @@
+07:19:38.236 wrote tests/lean/fixtures/inc-14ab47d.json: 7 accounts, 2 txs
+07:19:38.237 
+=== fixtures: 0 ok, 0 failed
+exit=0

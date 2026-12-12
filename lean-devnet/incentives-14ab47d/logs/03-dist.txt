@@ -1,0 +1,8 @@
+07:17:24.454   tx  AllocRecord: the genesis target record of each program: slot 532185244 [25xmGvwmX5XnrUH2ijtuCfBb8qabPaq9bxegsuWxpqzixV1ymtRpMMZ9CAwZaujHQBpBexgoi45G11E4ZMRdZHVj]
+07:17:25.743   tx  OLD: reward mint (authority -> PDA [incm, cfg]) + cfg account 208 B: slot 532185249 [4hJrNz2pD8ASV546Z2ddfT6HJN7rp8CbzGbTWN79jJjgtdgk3w99qpWiFRzmjuSgdShhxVJSVK4gDhdUkL3KCazT]
+07:17:26.976   tx  NEW: reward mint (authority -> PDA [incm, cfg]) + cfg account 208 B: slot 532185254 [484Ux5tDCvP4R6dCq4zWgjr4CeyaqCt6LAVoQkfPKGKGyhLD82rs2pmNZ18uYQhpNt3YrMYL4SZDFPzFrQkEjSmL]
+07:17:28.094   tx  InitIncentives OLD (fe3ad04) + NEW (14ab47d) in ONE transaction: genesis ETH insurance pool weight 10000, 1000000 / epoch, 200-slot epochs: slot 532185258 [65wo6CcfVQ7MxHfvJuMnh2yqtRiBS8iGsZjPiUSoZFpDFyMFdjgbDZusHwRnA3JbuZrVz7afTqQFYUcL21N51Sf8]
+  OK   both distributors: genesis slot 532185258, epoch 200 slots [65wo6CcfVQ7MxHfvJuMnh2yqtRiBS8iGsZjPiUSoZFpDFyMFdjgbDZusHwRnA3JbuZrVz7afTqQFYUcL21N51Sf8]
+07:17:28.111 
+=== dist: 1 ok, 0 failed
+exit=0

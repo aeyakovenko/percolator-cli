@@ -1,0 +1,8 @@
+07:17:07.144 deploying incentives_module.so 14ab47d (28320 B, sha256 8f5bd637964d49048369292fbb5c9d1344f2b6ad2f16d96604768f65407ada69) -> Qh251WQvodn1SSQFVb6VhFxDFbEQcZohVGaBpP3BCmD (devnet, fresh id)
+07:17:13.418     Program Id: Qh251WQvodn1SSQFVb6VhFxDFbEQcZohVGaBpP3BCmD
+07:17:13.418     Signature: 5jMGcjnjjSwjhvEWeEfJ73LqWz4PPfqwiS9NhNv6N2VzwkoAKNLpTfg9b24dkM4m2qpzg3qDAr3feUz1nCoixZiP
+  OK   incentives_module 14ab47d Qh251WQvodn1SSQFVb6VhFxDFbEQcZohVGaBpP3BCmD: on-chain code sha256 8f5bd637964d49048369292fbb5c9d1344f2b6ad2f16d96604768f65407ada69 == the 14ab47d build (28320 B), upgrade authority = the funder
+  OK   OLD incentives BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP: on-chain sha256 4cd1a7a62fe393ce60da1a191d0241f4402247be83845f0637ae9d0152555b1a == the fe3ad04 build (28368 B)
+07:17:13.479 
+=== deploy: 2 ok, 0 failed
+exit=0

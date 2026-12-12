@@ -1,0 +1,8 @@
+governance_module.so     fe3ad04 6611b54e3413  1429313 9146fe2dcbe8  14ab47d 9146fe2dcbe8  vs-fe3ad04: DIFF  vs-1429313: same
+incentives_module.so     fe3ad04 4cd1a7a62fe3  1429313 4cd1a7a62fe3  14ab47d 8f5bd637964d  vs-fe3ad04: DIFF  vs-1429313: DIFF
+insurance_module.so      fe3ad04 142bbbf7f005  1429313 142bbbf7f005  14ab47d 142bbbf7f005  vs-fe3ad04: same  vs-1429313: same
+oracle_adapter.so        fe3ad04 ed9111939882  1429313 ed9111939882  14ab47d ed9111939882  vs-fe3ad04: same  vs-1429313: same
+oracle_amm_matcher.so    fe3ad04 be368ba10866  1429313 be368ba10866  14ab47d be368ba10866  vs-fe3ad04: same  vs-1429313: same
+percolator.so            fe3ad04 663da39ba682  1429313 663da39ba682  14ab47d 663da39ba682  vs-fe3ad04: same  vs-1429313: same
+percolator_vault.so      fe3ad04 0540bf83f3cb  1429313 0540bf83f3cb  14ab47d 0540bf83f3cb  vs-fe3ad04: same  vs-1429313: same
+reward_module.so         fe3ad04 806158183ecd  1429313 806158183ecd  14ab47d 806158183ecd  vs-fe3ad04: same  vs-1429313: same

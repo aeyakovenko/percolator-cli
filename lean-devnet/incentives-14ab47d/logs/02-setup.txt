@@ -1,0 +1,10 @@
+07:17:17.800   tx  fund hana GgVabKPc6aD6KdATcn6rdmfTt6GpNXhFY1Cp1EkSodxc (SOL + 10 atoms of bed USDC): slot 532185216 [3ZYUxWVizwGnDEBjpwVwWBcrwpbEXJpo7zYE2N9t1d31izU73o9ighgStE2AraEun3w8PUhGD7rVdQ6d5rL49hNH]
+07:17:18.894   tx  fund tom iuqayDtCmAfnpjw1oDhg8s7TS1hGcMjbNRbaXCdjj2a (SOL + 10 atoms of bed USDC): slot 532185220 [4f73BnDW7yjCYnkFKBAZuLCmH8GMUdrcMQtYr7SLXofWR1ovQTdsU3PxM4bC6Wi2syxo7f8ijkn4tFaUDLXNfV6o]
+07:17:19.967   tx  fund sam 6Cp55J7c2kpNnsPHvhvcuPfChS8VSKknCoAvRTthtuwc (SOL): slot 532185225 [5d42WtZbpaszmJpCMnQBtAeP1SEajVfNb9qUfkscKgL6vtHVJHJKqaF7dkMCZN7DC1qq32sRpiRpkPPncpArmtES]
+07:17:21.164   tx  hana: ETH insurance pool Deposit of 1 atom (share price 1: 1 share) — receipt 9PZkXi8a6UR8iRU5CQLNWWHLEx31GbrwhfavQZmWkEop: slot 532185230 [1kKNwMCJk5QJ7xomU1xnbz925uZvJYiVPFALtbcfjFxjyDYMoa1yKqJAgqfBjCMhur2pjXWY2uEZ1a9cwDBiBEk]
+  OK   hana's receipt: 1 share, owner GgVabKPc6aD6KdATcn6rdmfTt6GpNXhFY1Cp1EkSodxc [1kKNwMCJk5QJ7xomU1xnbz925uZvJYiVPFALtbcfjFxjyDYMoa1yKqJAgqfBjCMhur2pjXWY2uEZ1a9cwDBiBEk]
+07:17:22.345   tx  tom: ETH insurance pool Deposit of 1 atom (share price 1: 1 share) — receipt AjwBGLR9UL4E9CBQhn3q1iG3LxoWB54VTS1rmC3XrhkQ: slot 532185235 [2WJxJ5Ujondv1xC1iHix34k5bGMymqGDStukqJg2yuyJFmjk8MuXjC8qxCqASb8xZS4F9NKk3BSjaeQGHgmqKApK]
+  OK   tom's receipt: 1 share, owner iuqayDtCmAfnpjw1oDhg8s7TS1hGcMjbNRbaXCdjj2a [2WJxJ5Ujondv1xC1iHix34k5bGMymqGDStukqJg2yuyJFmjk8MuXjC8qxCqASb8xZS4F9NKk3BSjaeQGHgmqKApK]
+07:17:22.358 
+=== setup: 2 ok, 0 failed
+exit=0

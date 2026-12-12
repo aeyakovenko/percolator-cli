@@ -37,8 +37,13 @@ import { HOME, U, loadKp, sendTx, sendNoPreflight, acct, keypairFile, sleep, Che
 import { P, DEX, V, MK, mani, conn, funder, O, liqKey, liqTok, snapshot, watched, marketLine, portfolioLine } from "./_r9-liq9-lib.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = `${REPO}/lean-devnet/incentives-fe3ad04`, KEY_DIR = `${HOME}/.config/solana/lean-fe3ad04-inc-devnet`;
-const BUILD_NEW = "/home/ubuntu/build-tree/fe3ad04/percolator-lean/build", BUILD_OLD = "/home/ubuntu/build-tree/8b17ebc/percolator-lean/build";
+// Re-runs for a later incentives build (14ab47d: owner-signed SubmitReceipt) on the SAME drained bed and the same alice / bob
+// wallets + receipts (bob's buffer receipt predates the drain): INC94_VER=<commit> INC94_OUT=<evidence dir> INC94_RUN=<key
+// prefix of this run's distributors and mallory's new receipt>. Defaults = the fe3ad04 run.
+const VER = process.env.INC94_VER ?? "fe3ad04", RUN = process.env.INC94_RUN ?? "";
+const OUT = process.env.INC94_OUT ?? `${REPO}/lean-devnet/incentives-fe3ad04`, KEY_DIR = `${HOME}/.config/solana/lean-fe3ad04-inc-devnet`;
+const BUILD_NEW = `/home/ubuntu/build-tree/${VER}/percolator-lean/build`, BUILD_OLD = "/home/ubuntu/build-tree/8b17ebc/percolator-lean/build";
+const BUILD_GOV = "/home/ubuntu/build-tree/fe3ad04/percolator-lean/build";   // the reused governance = the 8b17ebc / fe3ad04 governance_module.so
 const OLD = new PublicKey("CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc"), GOV = new PublicKey("CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN");
 const L = BigInt(process.env.INC94_EPOCH ?? "200"), MINT_PER_EPOCH = 1_000_000n;
 const SF = `${OUT}/state-94.json`, ROWS = `${OUT}/txs-94.jsonl`, CAP = `${OUT}/captures-94.jsonl`;
@@ -92,7 +97,8 @@ const pdaOf = (prog: PublicKey, ...seeds: Buffer[]) => PublicKey.findProgramAddr
 const oldPool = (cfg: PublicKey, e: bigint) => pdaOf(OLD, Buffer.from("incp"), cfg.toBuffer(), le8(e));
 const oldAllocPool = (payer: PublicKey, cfg: PublicKey, e: bigint, lamports: bigint) => incAllocRecord(OLD, { payer, kind: INC_RECORD.Pool, record: oldPool(cfg, e), cfg, key2: le8(e), lamports });
 const oldInitPool = (cfg: PublicKey, e: bigint) => new TransactionInstruction({ programId: OLD, keys: [{ pubkey: cfg, isSigner: false, isWritable: false }, { pubkey: oldPool(cfg, e), isSigner: false, isWritable: true }], data: Buffer.concat([Buffer.from([INC_IX.InitEpochPool]), le8(e)]) });
-const oldSubmit = (cfg: PublicKey, targetKey: PublicKey, e: bigint, receipt: PublicKey) => { const ix = incSubmitReceipt(OLD, { cfg, targetKey, epoch: e, receipt }); ix.keys[2] = { pubkey: oldPool(cfg, e), isSigner: false, isWritable: true }; return ix; };
+// 8b17ebc's SubmitReceipt: the 5-account form (no owner signer; the 14ab47d client appends the owner as a 6th account)
+const oldSubmit = (cfg: PublicKey, targetKey: PublicKey, e: bigint, receipt: PublicKey, owner: PublicKey) => { const ix = incSubmitReceipt(OLD, { cfg, targetKey, epoch: e, receipt, owner }); ix.keys = ix.keys.slice(0, 5); ix.keys[2] = { pubkey: oldPool(cfg, e), isSigner: false, isWritable: true }; return ix; };
 const oldClaim = (cfg: PublicKey, e: bigint, receipt: PublicKey, owner: PublicKey, mint: PublicKey) => { const ix = incClaimEpoch(OLD, { cfg, targetRecord: PublicKey.default, epoch: e, receipt, owner, mint, destToken: ata(mint, owner) }); ix.keys[1] = { pubkey: oldPool(cfg, e), isSigner: false, isWritable: true }; return ix; };
 const parseOldPool = (b: Buffer) => ({ epoch: b.readBigUInt64LE(40), epochMintCap: b.readBigUInt64LE(48), totalScore: b.readBigUInt64LE(56), totalMinted: b.readBigUInt64LE(64) });
 
@@ -100,7 +106,7 @@ const parseOldPool = (b: Buffer) => ({ epoch: b.readBigUInt64LE(40), epochMintCa
 async function deploy() {
   const s = st(), cli = process.env.SOLANA_CLI ?? `${HOME}/.local/agave-latest/bin/solana`, RPC = process.env.SOLANA_RPC_URL!;
   await assertCluster(conn, "devnet");
-  const f = `${BUILD_NEW}/incentives_module.so`, b = fs.readFileSync(f), kf = `${KEY_DIR}/incentives_module-fe3ad04-keypair.json`;
+  const f = `${BUILD_NEW}/incentives_module.so`, b = fs.readFileSync(f), kf = process.env.INC94_NEW_KEYPAIR ?? `${KEY_DIR}/incentives_module-${VER}-keypair.json`;   // a deployment shared with another script: its keypair file
   keypairFile(kf, true);
   const id = loadKp(kf).publicKey;
   if (!(await conn.getAccountInfo(id))) {
@@ -109,10 +115,10 @@ async function deploy() {
     for (const l of `${res.stdout ?? ""}\n${res.stderr ?? ""}`.split("\n").filter((x) => /^(Program Id|Signature|Error)/.test(x.trim()))) say(`    ${maskSecrets(l)}`);
   }
   let h = await programCodeHash(conn, id, b.length); for (let i = 0; i < 20 && h?.sha256 !== sha(b); i++) { await sleep(800); h = await programCodeHash(conn, id, b.length); }
-  ck.ok(h?.sha256 === sha(b) && !!h?.restZero && h?.authority === O.toBase58(), `incentives_module fe3ad04 ${id.toBase58()}: on-chain code sha256 ${h?.sha256} == the fe3ad04 build (${b.length} B), upgrade authority = the funder`);
+  ck.ok(h?.sha256 === sha(b) && !!h?.restZero && h?.authority === O.toBase58(), `incentives_module ${VER} ${id.toBase58()}: on-chain code sha256 ${h?.sha256} == the ${VER} build (${b.length} B), upgrade authority = the funder`);
   const ob = fs.readFileSync(`${BUILD_OLD}/incentives_module.so`), oh = await programCodeHash(conn, OLD, ob.length);
   ck.ok(oh?.sha256 === sha(ob) && !!oh?.restZero, `OLD incentives ${OLD.toBase58()}: on-chain sha256 ${oh?.sha256} == the 8b17ebc build (${ob.length} B)`);
-  const gb = fs.readFileSync(`${BUILD_NEW}/governance_module.so`), gh = await programCodeHash(conn, GOV, gb.length);
+  const gb = fs.readFileSync(`${BUILD_GOV}/governance_module.so`), gh = await programCodeHash(conn, GOV, gb.length);
   ck.ok(gh?.sha256 === sha(gb) && !!gh?.restZero, `governance ${GOV.toBase58()} (deployed for 8b17ebc): on-chain sha256 ${gh?.sha256} == the fe3ad04 governance_module.so (${gb.length} B; identical to 8b17ebc's): reused, not redeployed`);
   s.incNew = id.toBase58(); s.incNewSha256 = sha(b); s.incNewLen = b.length; s.incOld = OLD.toBase58(); s.gov = GOV.toBase58(); save(s);
 }
@@ -142,7 +148,7 @@ async function setup() {
   await deposit("alice", "alice-ethins", ETH, 0, 100_000_000n);
   await deposit("bob", "bob-btcbuf", BTC, 1, 5_000_000n);
   await poolLine("after the setup deposits");
-  s.setup = { alice: wallet("alice").publicKey, bob: wallet("bob").publicKey, mallory: wallet("mallory").publicKey, rcAlice: rcKey("alice-ethins").publicKey, rcBob: rcKey("bob-btcbuf").publicKey, rcMallory: rcKey("mallory-btcbuf").publicKey };
+  s.setup = { alice: wallet("alice").publicKey, bob: wallet("bob").publicKey, mallory: wallet("mallory").publicKey, rcAlice: rcKey("alice-ethins").publicKey, rcBob: rcKey("bob-btcbuf").publicKey, rcMallory: rcKey(`${RUN}mallory-btcbuf`).publicKey };
   save(s);
 }
 async function bufState() {
@@ -181,7 +187,7 @@ const genesis = (): IncGenesisTarget[] => [{ kind: 1, targetKey: ETHINS, receipt
 async function dist() {
   const s = st(), I = NEW();
   if (s.dist) { say("  distributors exist"); return; }
-  const mOld = key("mint-old"), mNew = key("mint-new"), cOld = key("cfg-old"), cNew = key("cfg-new");
+  const mOld = key(`${RUN}mint-old`), mNew = key(`${RUN}mint-new`), cOld = key(`${RUN}cfg-old`), cNew = key(`${RUN}cfg-new`);
   const realm = Keypair.generate().publicKey;   // governance is never used by this bed
   const rT = BigInt(await rent(INC_TARGET_SIZE));
   await land("2 reward mints (0 decimals) + AllocRecord x2 genesis target records per program", funder, [
@@ -208,7 +214,7 @@ async function run() {
   const CO = new PublicKey(d.cfgOld), CN = new PublicKey(d.cfgNew), MO = new PublicKey(d.mintOld), MN = new PublicKey(d.mintNew);
   const E = (e: bigint) => incEpochSlots({ genesisSlot: G, epochLenSlots: L }, e);
   const alice = wallet("alice"), bob = wallet("bob"), mallory = wallet("mallory");
-  const RC = { alice: rcKey("alice-ethins").publicKey, bob: rcKey("bob-btcbuf").publicKey, mallory: rcKey("mallory-btcbuf").publicKey };
+  const RC = { alice: rcKey("alice-ethins").publicKey, bob: rcKey("bob-btcbuf").publicKey, mallory: rcKey(`${RUN}mallory-btcbuf`).publicKey };
   const TK = { alice: ETHINS, bob: BUFP, mallory: BUFP } as const;
   const OWN = { alice, bob, mallory } as const;
   type Who = keyof typeof RC;
@@ -236,8 +242,9 @@ async function run() {
     const rc = RC[who], kO = deriveIncCheckpoint(OLD, CO, rc), kN = deriveIncCheckpoint(I, CN, rc);
     const ixs = [...((await acct(conn, kO)) ? [] : [incAllocRecord(OLD, { payer: O, kind: INC_RECORD.Checkpoint, record: kO, cfg: CO, key2: rc.toBuffer(), lamports: rK })]),
       ...((await acct(conn, kN)) ? [] : [incAllocRecord(I, { payer: O, kind: INC_RECORD.Checkpoint, record: kN, cfg: CN, key2: rc.toBuffer(), lamports: rK })]),
-      oldSubmit(CO, TK[who], e, rc), incSubmitReceipt(I, { cfg: CN, targetKey: TK[who], epoch: e, receipt: rc })];
-    const t = await land(`SubmitReceipt(${e}) ${who} in OLD and NEW (grace window: counts the whole epoch)`, funder, ixs);
+      oldSubmit(CO, TK[who], e, rc, OWN[who].publicKey), incSubmitReceipt(I, { cfg: CN, targetKey: TK[who], epoch: e, receipt: rc, owner: OWN[who].publicKey })];
+    // 14ab47d: the receipt owner signs its SubmitReceipt (the funder only pays)
+    const t = await land(`SubmitReceipt(${e}) ${who} in OLD and NEW (grace window: counts the whole epoch; ${who} signs, the funder pays)`, funder, ixs, [OWN[who]]);
     const ko = parseIncReceiptCheckpoint((await acct(conn, kO))!), kn = parseIncReceiptCheckpoint((await capture(`chk-new-${who}-e${e}`, kN))!), rv = incReceiptView((await acct(conn, rc))!)!, ep = E(e);
     const exp = incScoreDelta({ shares: rv.shares, pendingShares: rv.pendingShares, startSlot: rv.startSlot, requestSlot: rv.requestSlot, countedSlot: 0n, epochLenSlots: L, epochStart: ep.start, epochEnd: ep.end, slot: t.slot });
     // OLD: floor(floor(shares x dt / L) x 5000 / 10000); NEW: floor(shares x dt / L) (raw, within the target)
@@ -260,7 +267,7 @@ async function run() {
     await openPools(C);
     await until(E(C).start + L / 2n);
     const before = await poolLine("epoch C, before mallory's deposit");
-    const t = await deposit("mallory", "mallory-btcbuf", BTC, 1, 1_000_000n);
+    const t = await deposit("mallory", `${RUN}mallory-btcbuf`, BTC, 1, 1_000_000n);
     const after = await poolLine("after mallory's $1 deposit into the drained buffer pool");
     const mSh = await sharesOf(RC.mallory), bSh = await sharesOf(RC.bob);
     res.mallory = { sig: t?.sig, shares: mSh, bobShares: bSh, navBefore: before.buffer, navAfter: after.buffer, totalSharesBefore: before.totalShares, totalSharesAfter: after.totalShares };
@@ -312,13 +319,13 @@ function report(res: any, C: bigint, M: bigint) {
   say(`\n=== #94 comparison (atoms of 1,000,000 per epoch)`);
   say(`  epoch C=${C} (control: alice $100 ETH insurance, bob $5 drained BTC buffer)`);
   say(`    OLD 8b17ebc  alice ${Co.a} (${pct(Co.a, MINT_PER_EPOCH)})  bob ${Co.b} (${pct(Co.b, MINT_PER_EPOCH)})`);
-  say(`    NEW fe3ad04  alice ${Cn.a} (${pct(Cn.a, MINT_PER_EPOCH)})  bob ${Cn.b} (${pct(Cn.b, MINT_PER_EPOCH)})`);
+  say(`    NEW ${VER}  alice ${Cn.a} (${pct(Cn.a, MINT_PER_EPOCH)})  bob ${Cn.b} (${pct(Cn.b, MINT_PER_EPOCH)})`);
   say(`  epoch M=${M} (+ mallory $1 into the drained BTC buffer)`);
   say(`    OLD 8b17ebc  alice ${Mo.a} (${pct(Mo.a, MINT_PER_EPOCH)})  bob ${Mo.b} (${pct(Mo.b, MINT_PER_EPOCH)})  mallory ${Mo.m} (${pct(Mo.m, MINT_PER_EPOCH)})`);
-  say(`    NEW fe3ad04  alice ${Mn.a} (${pct(Mn.a, MINT_PER_EPOCH)})  bob ${Mn.b} (${pct(Mn.b, MINT_PER_EPOCH)})  mallory ${Mn.m} (${pct(Mn.m, MINT_PER_EPOCH)})`);
+  say(`    NEW ${VER}  alice ${Mn.a} (${pct(Mn.a, MINT_PER_EPOCH)})  bob ${Mn.b} (${pct(Mn.b, MINT_PER_EPOCH)})  mallory ${Mn.m} (${pct(Mn.m, MINT_PER_EPOCH)})`);
   ck.ok(Mo.m > Mo.a && Mo.a * 2n < Co.a, `#94 REPRODUCED on 8b17ebc: mallory's $1 takes ${pct(Mo.m, MINT_PER_EPOCH)} of the whole epoch; alice ($100, another market's healthy pool) drops ${Co.a} -> ${Mo.a}`);
-  ck.ok(Mn.a === Cn.a && Mn.a === 500_000n, `#94 FIXED on fe3ad04: alice's ETH-insurance slice is ${Cn.a} in C and ${Mn.a} in M (her target's cap is 500,000 whatever the buffer pool does)`);
-  ck.ok(Mn.b + Mn.m <= 500_000n && Mn.m > 0n, `fe3ad04: mallory takes only from the BTC-buffer target's slice: bob ${Mn.b} + mallory ${Mn.m} = ${Mn.b + Mn.m} <= 500,000`);
+  ck.ok(Mn.a === Cn.a && Mn.a === 500_000n, `#94 FIXED on ${VER}: alice's ETH-insurance slice is ${Cn.a} in C and ${Mn.a} in M (her target's cap is 500,000 whatever the buffer pool does)`);
+  ck.ok(Mn.b + Mn.m <= 500_000n && Mn.m > 0n, `${VER}: mallory takes only from the BTC-buffer target's slice: bob ${Mn.b} + mallory ${Mn.m} = ${Mn.b + Mn.m} <= 500,000`);
   // item 2: within the buffer target
   const ml = res.mallory, bSh = n(ml.bobShares), mSh = n(ml.shares), tot = n(ml.totalSharesAfter), nav = n(ml.navAfter);
   const val = (sh: bigint) => (sh * nav) / tot;
@@ -338,7 +345,7 @@ function fixtures() {
   const rows = fs.readFileSync(CAP, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   const s = st(), pick: Record<string, unknown> = { incentives: s.incNew, incentivesOld: s.incOld, cfg: s.dist?.cfgNew, mint: s.dist?.mintNew, ethInsPool: ETHINS.toBase58(), btcBufPool: BUFP.toBase58(), insuranceModule: INSM.toBase58(), epochLenSlots: L.toString(), accounts: {}, txs: {} };
   for (const r of rows) { if (r.kind === "account") (pick.accounts as any)[r.name] = r; else (pick.txs as any)[r.name] = { sig: r.sig, slot: r.slot, ixs: r.ixs }; }
-  const f = `${REPO}/tests/lean/fixtures/inc-fe3ad04.json`;
+  const f = `${REPO}/tests/lean/fixtures/inc-${VER}${RUN ? "-94" : ""}.json`;
   const prev = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
   const merged = { ...prev, ...pick, accounts: { ...(prev.accounts ?? {}), ...(pick.accounts as object) }, txs: { ...(prev.txs ?? {}), ...(pick.txs as object) } };
   fs.writeFileSync(f, JSON.stringify(merged, null, 1) + "\n");

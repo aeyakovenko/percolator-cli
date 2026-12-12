@@ -1,6 +1,14 @@
 /**
- * IncentivesModule client (`incentives_module.so`, percolator-lean fe3ad04 — DEVNET ONLY, not part of the live mainnet
+ * IncentivesModule client (`incentives_module.so`, percolator-lean 14ab47d — DEVNET ONLY, not part of the live mainnet
  * set): the minimum needed to keep a receipt's reward score when its owner changes it, InitIncentives, and the veto.
+ * 14ab47d vs fe3ad04 (#95-B, layouts / PDAs / every other instruction unchanged): SubmitReceipt is OWNER-SIGNED on every
+ *   call — a 6th account, the receipt owner (receipt @40 vault / @48 insurance + buffer), signer (MissingRequiredSignature
+ *   unsigned; 816 another key or a duplicate; NotEnoughAccountKeys with 5 accounts). Nobody can submit (or keep) a
+ *   receipt for anyone else: no keeper / relayer can score other people's receipts. And a submit that credits 0 (floor
+ *   of activeShares x slots / epochLenSlots) no longer moves checkpoint.lastCountedSlot: before, an early zero-credit
+ *   submit of a small receipt threw its uncounted slots away (a stranger could zero a sub-epoch holder's epoch). It still
+ *   rolls the checkpoint into the pool's epoch (lastEpoch, score reset) like before. A 5-account submit built for
+ *   fe3ad04 is refused; this client's 6-account submit also lands on fe3ad04 (it ignores the extra signer there).
  * fe3ad04 vs 8b17ebc (#94, cross-target reward dilution): every target gets its OWN EpochPool per epoch,
  *   ["incp", TARGET RECORD, epoch u64 LE] (the IncentiveTarget record address ["inct", cfg, targetKey], not cfg), 104 B
  *   (+ target pubkey @72), freezing targetCap = floor(floor(baseEpochMint(e) x mintBps / 10000) x targetWeight(e) / 10000)
@@ -35,7 +43,8 @@
  *   Without an `inc` argument, or when no target is registered for the vault / pool, they return exactly the one
  *   instruction of the raw builder. `incSubmitNow` is the plain "submit for rewards" action (nothing changes after it).
  *
- * WHAT incSubmitFirst PREPENDS (all permissionless except the claim, which the receipt owner signs anyway):
+ * WHAT incSubmitFirst PREPENDS (the submits and the claim are signed by the receipt owner — the wrappers' `owner`, who
+ * signs the change anyway; the planner plans nothing for a receipt `owner` does not own: status "not-owner"):
  *   [AllocRecord checkpoint]            when the receipt has no ReceiptCheckpoint yet (160 B, payer funds the rent)
  *   [create ATA, ClaimEpoch(old)]       when the checkpoint still holds an UNCLAIMED score of an older epoch whose
  *                                       claims are open: a receipt cannot be rolled into a later epoch otherwise
@@ -57,7 +66,7 @@
  * action), discoverIncCheckpoints (checkpoints of receipts already closed), incClaimIxs (claim into the owner's own
  * ATA), and errors.ts explainLeanError (program-aware error text).
  *
- * Layouts (Percolator/IncentivesModule.lean, fe3ad04): IncentiveConfig 208 B, IncentiveTarget 144 B, EpochPool 104 B,
+ * Layouts (Percolator/IncentivesModule.lean, fe3ad04 = 14ab47d): IncentiveConfig 208 B, IncentiveTarget 144 B, EpochPool 104 B,
  * ReceiptCheckpoint 160 B, AppliedProposal 80 B. PDAs: mint authority ["incm", cfg], pool ["incp", target record, epoch u64 LE],
  * checkpoint ["incc", cfg, receipt], target ["inct", cfg, targetKey], applied ["inca", cfg, proposal].
  * targetKey = the PercolatorVault state key (vault receipts) or the InsuranceModule pool PDA (insurance / buffer).
@@ -160,13 +169,16 @@ export const incInitEpochPool = (inc: PublicKey, a: { cfg: PublicKey; targetKey:
   const t = deriveIncTarget(inc, a.cfg, a.targetKey);
   return new TransactionInstruction({ programId: inc, keys: [r(a.cfg), r(t), w(deriveIncPool(inc, t, a.epoch))], data: Buffer.concat([Buffer.from([INC_IX.InitEpochPool]), le8(a.epoch)]) });
 };
-/** op 2 SubmitReceipt (permissionless; with `forfeitOwner` the receipt owner signs away the unclaimed score of an
- *  older epoch). Open until claimOpenSlot(epoch) (818 afterwards). The receipt is read-only. fe3ad04: the pool is the
- *  target's own (802 for another target's), and a pool whose cap is 0 refuses every submit (800). */
-export const incSubmitReceipt = (inc: PublicKey, a: { cfg: PublicKey; targetKey: PublicKey; epoch: bigint; receipt: PublicKey; forfeitOwner?: PublicKey }) => {
+/** op 2 SubmitReceipt, OWNER-SIGNED (14ab47d, #95-B): [cfg, target record, pool w, checkpoint w, receipt, owner
+ *  signer] + [2, forfeit u8]. `owner` = the receipt's owner (receipt @40 vault / @48 pool), on every call: unsigned ->
+ *  MissingRequiredSignature, another key -> 816. `forfeit` gives up the unclaimed score of an older epoch. Open until
+ *  claimOpenSlot(epoch) (818 afterwards). The receipt is read-only. The pool is the target's own (802 for another
+ *  target's), and a pool whose cap is 0 refuses every submit (800). A submit that credits 0 leaves lastCountedSlot as it
+ *  was (14ab47d). fe3ad04 reads only the first 5 accounts (and the 6th as the forfeit signer). */
+export const incSubmitReceipt = (inc: PublicKey, a: { cfg: PublicKey; targetKey: PublicKey; epoch: bigint; receipt: PublicKey; owner: PublicKey; forfeit?: boolean }) => {
   const t = deriveIncTarget(inc, a.cfg, a.targetKey);
-  return new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.SubmitReceipt, a.forfeitOwner ? 1 : 0]),
-    keys: [r(a.cfg), r(t), w(deriveIncPool(inc, t, a.epoch)), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.receipt), ...(a.forfeitOwner ? [r(a.forfeitOwner, true)] : [])] });
+  return new TransactionInstruction({ programId: inc, data: Buffer.from([INC_IX.SubmitReceipt, a.forfeit ? 1 : 0]),
+    keys: [r(a.cfg), r(t), w(deriveIncPool(inc, t, a.epoch)), w(deriveIncCheckpoint(inc, a.cfg, a.receipt)), r(a.receipt), r(a.owner, true)] });
 };
 /** op 3 ClaimEpoch: the receipt owner mints floor(score x epochMintCap / totalScore) to `destToken`, from
  *  claimOpenSlot(epoch) on (809 before; 808 twice). Needs only the checkpoint — the position stays as it is.
@@ -323,15 +335,16 @@ export const incReader = (conn: Connection): IncReader => ({
   getSlot: async () => BigInt(await conn.getSlot("confirmed")),
   getRent: (size) => conn.getMinimumBalanceForRentExemption(size),
 });
-export type IncSubmitStatus = "no-distributor" | "no-target" | "zero-weight" | "zero-cap" | "no-receipt" | "before-genesis" | "submit" | "claim+submit" | "forfeit+submit" | "blocked-skipped"
+export type IncSubmitStatus = "no-distributor" | "no-target" | "zero-weight" | "zero-cap" | "no-receipt" | "not-owner" | "before-genesis" | "submit" | "claim+submit" | "forfeit+submit" | "blocked-skipped"
   | "submit-prev" | "wait" | "claim" | "nothing";
 export interface IncSubmitPlan { status: IncSubmitStatus; ixs: TransactionInstruction[]; epoch?: bigint; why: string }
 
 /**
  * The instructions that bring `receipt`'s score up to now, ready to be put in front of anything that changes the
  * receipt (a top-up, a cancel, a withdraw request) — or, with `standalone: true` (= incSubmitNow), sent on their own.
- * `owner` = the receipt's owner, who signs the transaction anyway when it deposits / cancels (needed for a ClaimEpoch
- * of an older epoch or a forfeit); `payer` funds a missing checkpoint / pool record.
+ * `owner` = the receipt's owner, who signs the transaction anyway when it deposits / cancels, and who must sign every
+ * SubmitReceipt (14ab47d) and ClaimEpoch: a receipt whose owner is not `owner` gets nothing planned ("not-owner": nobody
+ * can submit another wallet's receipt); `payer` funds a missing checkpoint / pool record.
  *
  * THE GRACE WINDOW (first half of epoch E, before claimOpenSlot(E-1)): SubmitReceipt(E-1) is still open and counts the
  * receipt's slots of E-1 that no submit has counted yet — the WHOLE epoch for a receipt nobody submitted in E-1 —
@@ -353,6 +366,8 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
   if (!cb || !tb || tb.length !== INC_TARGET_SIZE || tb.readUInt32LE(0) !== MAGIC_INC_TARGET) return { status: "no-target", ixs: [], why: `no IncentiveTarget for ${a.targetKey.toBase58()} in distributor ${inc.cfg.toBase58()}` };
   const cfg = parseIncentiveConfig(cb), tg = parseIncentiveTarget(tb), rc = incReceiptView(rb);
   if (!rc || rc.shares === 0n) return { status: "no-receipt", ixs: [], why: "the receipt does not exist yet or holds no shares: nothing to consume" };
+  // 14ab47d: SubmitReceipt needs the receipt owner's signature (816 / MissingRequiredSignature): plan nothing `owner` cannot sign
+  if (!rc.owner.equals(a.owner)) return { status: "not-owner", ixs: [], why: `the receipt is owned by ${rc.owner.toBase58()}, not ${a.owner.toBase58()}: only its owner can submit it (SubmitReceipt is owner-signed)` };
   const slot = await rd.getSlot(), epoch = incEpochAt(cfg, slot);
   if (epoch === null) return { status: "before-genesis", ixs: [], why: "the distributor has not started" };
   const weightAt = (e: bigint) => incEffValue(tg.activeWeight, tg.pendingWeight, tg.pendingActivateEpoch, e);
@@ -385,7 +400,7 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
     prevDelta = incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot, countedSlot: k && k.lastEpoch === prevE ? k.lastCountedSlot : 0n,
       epochLenSlots: cfg.epochLenSlots, epochStart: s.start, epochEnd: s.end, slot });
   }
-  const submitPrev = () => incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch: prevE!, receipt: a.receipt, forfeitOwner: forfeitOld ? a.owner : undefined });
+  const submitPrev = () => incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch: prevE!, receipt: a.receipt, owner: a.owner, forfeit: forfeitOld });
   if (prevE !== null && (owedPrev || prevDelta > 0n)) {
     const open = incEpochSlots(cfg, prevE).claimOpen, cur = incEpochSlots(cfg, epoch);
     const curDelta = capOf(pb, epoch) === 0n ? 0n : incScoreDelta({ shares: rc.shares, pendingShares: rc.pendingShares, startSlot: rc.startSlot, requestSlot: rc.requestSlot, countedSlot: 0n, epochLenSlots: cfg.epochLenSlots,
@@ -417,10 +432,11 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
   if (nowDelta === 0n) return claimedOld ? { status: "claim", ixs, epoch, why: `${oldWhy.replace(/, then $/, "")}; nothing of epoch ${epoch} to submit yet` }
     : { status: "nothing", ixs: [], epoch, why: `${forfeitOld ? oldWhy.replace(/, then $/, "") + " (not needed yet); " : ""}a SubmitReceipt now would add 0 to epoch ${epoch}${rc.pendingShares > 0n ? " (a withdrawal is queued: the receipt earns nothing until CancelWithdraw)" : ""}: nothing sent` };
   if (!isPool(pb)) ixs.push(incAllocPool(I, { payer, cfg: inc.cfg, targetKey: a.targetKey, epoch, lamports: BigInt(await rd.getRent(INC_POOL_SIZE)) }), incInitEpochPool(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch }));
-  ixs.push(incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch, receipt: a.receipt, forfeitOwner: forfeitOld ? a.owner : undefined }));
+  ixs.push(incSubmitReceipt(I, { cfg: inc.cfg, targetKey: a.targetKey, epoch, receipt: a.receipt, owner: a.owner, forfeit: forfeitOld }));
   return { status: claimedOld ? "claim+submit" : forfeitOld ? "forfeit+submit" : "submit", ixs, epoch, why: `${oldWhy}SubmitReceipt(epoch ${epoch})` };
 }
-/** The plain "submit for rewards" action (a wallet button, a keeper): incSubmitFirst with nothing changing the
+/** The plain "submit for rewards" action (a wallet button; the receipt owner signs — 14ab47d: no keeper can submit
+ *  for users): incSubmitFirst with nothing changing the
  *  receipt afterwards — inside the previous epoch's grace window it submits THAT epoch (status "submit-prev"; or
  *  "wait" when there is nothing left to count) instead of throwing or rolling the receipt into the current epoch. */
 export const incSubmitNow = (rd: IncReader, inc: IncBinding | undefined, a: { receipt: PublicKey; targetKey: PublicKey; owner: PublicKey; payer?: PublicKey }) => incSubmitFirst(rd, inc, { ...a, standalone: true });
@@ -636,7 +652,7 @@ export const INC_ERROR_HELP: Readonly<Record<number, string>> = {
   811: "the epoch's mint cap is exhausted",
   812: "not a proposal of this distributor's governance realm", 813: "the proposal did not pass (VetoPendingActivation: the proposal is not VETOED yet — land VetoProposal in governance first; ApplyGovProposal: a vetoed proposal can no longer be applied)", 814: "the proposal was already applied",
   815: "the distributor has no room for another target",
-  816: "only the receipt's owner can do this (claim / forfeit / close)",
+  816: "only the receipt's owner can do this (submit / claim / forfeit / close; 14ab47d: every SubmitReceipt is owner-signed)",
   817: "unknown instruction",
   818: "submissions for this epoch are closed (its claim window has opened)",
   819: "the change is not in force yet (grace window still open)",

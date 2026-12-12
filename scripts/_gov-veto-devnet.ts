@@ -383,7 +383,7 @@ async function bedInc() {
     const pz = parseIncEpochPool((await capture("pool-zero-cap", deriveIncPool(INC, T.x, a)))!);
     ck.ok(pz.epochMintCap === 0n && incTargetCap(c, tx, a) === 0n && pz.target.equals(T.x), `zero-cap: X's pool of epoch ${a} has cap ${pz.epochMintCap} (client incTargetCap ${incTargetCap(c, tx, a)}) [${lz.sig}]`);
     const chkX = deriveIncCheckpoint(INC, CFG, rcX.publicKey);
-    res.zeroCap = (await refuse(`3 zero-cap SubmitReceipt ivy/X into X's cap-0 pool of epoch ${a}`, stranger(), [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chkX, cfg: CFG, key2: rcX.publicKey.toBuffer(), lamports: BigInt(R.chk) }), incSubmitReceipt(INC, { cfg: CFG, targetKey: ETHBUF, epoch: a, receipt: rcX.publicKey })], [], 800)).sig;
+    res.zeroCap = (await refuse(`3 zero-cap SubmitReceipt ivy/X into X's cap-0 pool of epoch ${a}`, stranger(), [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chkX, cfg: CFG, key2: rcX.publicKey.toBuffer(), lamports: BigInt(R.chk) }), incSubmitReceipt(INC, { cfg: CFG, targetKey: ETHBUF, epoch: a, receipt: rcX.publicKey, owner: ivy.publicKey })], [ivy], 800)).sig;
     const plan = await incSubmitNow(incReader(conn), { program: INC, cfg: CFG }, { receipt: rcX.publicKey, targetKey: ETHBUF, owner: ivy.publicKey });
     ck.ok(plan.ixs.length === 0 && (plan.status === "zero-cap" || plan.status === "zero-weight"), `client incSubmitNow for ivy/X in epoch ${a}: ${plan.status} — ${plan.why} (nothing sent, no rent)`); }
   const vend = [lm, lw2, la].reduce((m, x) => (x.slot > m ? x.slot : m), 0n);
@@ -418,12 +418,12 @@ async function bedInc() {
   // zero-cap follow-up: target X is in force now (1000): its epoch-(a+1) pool has a cap and ivy/X scores
   { await openPool(ETHBUF, a + 1n, 1_000_000n, "target X (ETH buffer pool, weight 1000 from this epoch)");
     const chkX = deriveIncCheckpoint(INC, CFG, rcX.publicKey);
-    const t = await land(`3 SubmitReceipt ivy/X for epoch ${a + 1n} (X's pool cap 1,000,000 now)`, stranger(), [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chkX, cfg: CFG, key2: rcX.publicKey.toBuffer(), lamports: BigInt(R.chk) }), incSubmitReceipt(INC, { cfg: CFG, targetKey: ETHBUF, epoch: a + 1n, receipt: rcX.publicKey })]);
+    const t = await land(`3 SubmitReceipt ivy/X for epoch ${a + 1n} (X's pool cap 1,000,000 now)`, stranger(), [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chkX, cfg: CFG, key2: rcX.publicKey.toBuffer(), lamports: BigInt(R.chk) }), incSubmitReceipt(INC, { cfg: CFG, targetKey: ETHBUF, epoch: a + 1n, receipt: rcX.publicKey, owner: ivy.publicKey })], [ivy]);
     const k = parseIncReceiptCheckpoint((await acct(conn, chkX))!); ck.ok(k.epochScore > 0n && k.target.equals(T.x), `3 zero-cap control: ivy/X scored ${k.epochScore} in epoch ${a + 1n} [${t.sig}]`); res.zeroCapNext = t.sig; }
   // ivy's receipt A scores epoch a+1: raw share-time (fe3ad04: the weight is in the cap, not the score)
   const scoreAt = async (rc: Keypair, e: bigint, label: string) => {
     const lam = BigInt(R.chk), chk = deriveIncCheckpoint(INC, CFG, rc.publicKey);
-    const t = await land(label, stranger(), [...((await acct(conn, chk)) ? [] : [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chk, cfg: CFG, key2: rc.publicKey.toBuffer(), lamports: lam })]), incSubmitReceipt(INC, { cfg: CFG, targetKey: INSP, epoch: e, receipt: rc.publicKey })]);
+    const t = await land(label, stranger(), [...((await acct(conn, chk)) ? [] : [incAllocRecord(INC, { payer: stranger().publicKey, kind: INC_RECORD.Checkpoint, record: chk, cfg: CFG, key2: rc.publicKey.toBuffer(), lamports: lam })]), incSubmitReceipt(INC, { cfg: CFG, targetKey: INSP, epoch: e, receipt: rc.publicKey, owner: ivy.publicKey })], [ivy]);
     const k = parseIncReceiptCheckpoint((await acct(conn, chk))!), rv = incReceiptView((await acct(conn, rc.publicKey))!)!, ep = E(e);
     const exp = incScoreDelta({ shares: rv.shares, pendingShares: rv.pendingShares, startSlot: rv.startSlot, requestSlot: rv.requestSlot, countedSlot: 0n, epochLenSlots: L, epochStart: ep.start, epochEnd: ep.end, slot: t.slot });
     ck.ok(k.epochScore === exp && k.target.equals(T.ins), `${label}: score ${k.epochScore} == floor(shares ${rv.shares} x ${t.slot - ep.start} slots / ${L}) (raw: no weight factor) [${t.sig}]`);

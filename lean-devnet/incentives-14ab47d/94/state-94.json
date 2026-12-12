@@ -1,0 +1,117 @@
+{
+ "incNew": "Qh251WQvodn1SSQFVb6VhFxDFbEQcZohVGaBpP3BCmD",
+ "incNewSha256": "8f5bd637964d49048369292fbb5c9d1344f2b6ad2f16d96604768f65407ada69",
+ "incNewLen": 28320,
+ "incOld": "CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc",
+ "gov": "CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN",
+ "setup": {
+  "alice": "FstBL73ZQhX1NU6scMui6vGpqqnQ7Apd92cJYqBp5g3b",
+  "bob": "FPPAmShag7TpstW4GF287swh9tqxbDPPRZCmL7RWQrn",
+  "mallory": "EHrTwrWjHxXpZBtq8orCymMBd1NcN5LYovYxngAFRqRp",
+  "rcAlice": "Gphn3TDxZkAVrnRrT4Wi62exsr5FyQ3tXYQ3zmPwnQGb",
+  "rcBob": "FyN6dPnL9UXyFamsR3N1S6jbxcEPaTqkGhkb5D2k7Q3F",
+  "rcMallory": "4Xjdz7sNmEstS1p29kaErkDvvfUDEGKUvcwcCWjQDgoZ"
+ },
+ "dist": {
+  "sig": "2vsSxEjDJHsVEjoWaCKPfmU79VZJ2nuCnSme8yiQYowzcVvjmJLi7gBPyu468qzt6M2JpiaKRd3MAZ6kBw5FfsQ1",
+  "genesis": "532185734",
+  "cfgOld": "5ULuQaQwFn5LY7tAsYfk8L5PwtKTd5AuBpqCYnBWqHiA",
+  "cfgNew": "FdvgenzUPVWMWPWnNVyhUXp4v9DxbFctj4ZHqMQbiHuZ",
+  "mintOld": "LKw4sAqD64URoufou6BwyWKNQbscVZDvxPpnFaG9SMa",
+  "mintNew": "8xiLzZ8KbFyRBo5DMWzA5CzWou4ffykq4knH3WMxSBq1",
+  "realm": "ASHK7pi3ajxVGrjaiJjxuTkMJtfVDUFAkvRmfgpQrvF5"
+ },
+ "run": {
+  "C": "1",
+  "M": "2",
+  "mallory": {
+   "sig": "2h9YyG4oeEsgNeTCoU4dZTrgtS1E9EeTfTuAtNTW2KUohhPwA2W81wmL8cL52KwdTK8ss9A49QNx9UPV22JM9xQx",
+   "shares": "337997701",
+   "bobShares": "5000000",
+   "navBefore": "29586",
+   "navAfter": "1029586",
+   "totalSharesBefore": "10000000",
+   "totalSharesAfter": "347997701"
+  },
+  "Cdone": true,
+  "Cscores": {
+   "alice": {
+    "sig": "62C2vsMtePooPYY17HwrWGTmKMsUjjR1YHx39jDF1Np2QD66ZAfWwGt51c91efLMcHrfgAPMT6d16BarPfo1X1vT",
+    "old": "50000000",
+    "neu": "100000000",
+    "shares": "100000000"
+   },
+   "bob": {
+    "sig": "Bx6XRnBYCAfScDgEoH8PMdrtLwTM5kJskzSTeMbPnuQeZykAKCuDjt9HMmHTBNJwyGnPjLMqxp2s27YzRt7EbR9",
+    "old": "2500000",
+    "neu": "5000000",
+    "shares": "5000000"
+   }
+  },
+  "bindingRefused": "4QVf88heCcRdavXyWwfw8noBjVtLCNGw2u16UaQBzUP2Fr4R6dxpvcEPpKTFpG35r9Kay5aTAFGLxQmW7p4Wso6f",
+  "Cclaims": {
+   "alice": {
+    "sig": "3SKuCtSN2B87YRqNaR4K9uubFnztZbnPScv9Ex3j9Eiun17CMEpreTzWFkig48urSBnGQxq1s6fssk9rk8GdpbJp",
+    "old": "952380",
+    "neu": "500000"
+   },
+   "bob": {
+    "sig": "JV15wUt6RzrFo7G5jzA5vRaoz4gHnWnVaGpEUdLHmLeXvjt1BVwqaFZPGhd1iiTrjmzAwXYoMkoN7TfttJfZTEi",
+    "old": "47619",
+    "neu": "500000"
+   }
+  },
+  "Mscores": {
+   "alice": {
+    "sig": "4U3VspTkuJGfGAHCY6iGo6k9XBKcaFMeUtQ1U3gYg5818YH3pvWKaVnJosxsHxyxLYGLt7dK4tSDbtpnUfDpxKGH",
+    "old": "50000000",
+    "neu": "100000000",
+    "shares": "100000000"
+   },
+   "bob": {
+    "sig": "1tDREWQPNB8GjDLmUebtSYbfPGkzazpXzFceXvW81uxHMN7Pa7MFv4ahNMtyiZDPbL2iKG1Jx9UmdeDGemUFaQ8",
+    "old": "2500000",
+    "neu": "5000000",
+    "shares": "5000000"
+   },
+   "mallory": {
+    "sig": "aWUoEkxwDQchEZC9SVq8v8tgv23mzjB2BuhJMy1aiDCDKTB73vECLW29tp8tUvNwLceksw26k2r2Q1GvWxnEJ3x",
+    "old": "168998850",
+    "neu": "337997701",
+    "shares": "337997701"
+   }
+  },
+  "Mclaims": {
+   "alice": {
+    "sig": "5AC8bexH2Eac2i6nU9Y7UspA27By4vwWVv5ug6sDi5ekGzeWecFJoySqQWJUfq2Qmd9WUGtCJYEq2cTc9XRvBck3",
+    "old": "225734",
+    "neu": "500000"
+   },
+   "bob": {
+    "sig": "ufrhxJGcL7hdxsXxoeft44tDQPdJrhavVXCApjr9vn8Ypsxp133ZKW6YjJRV4vuxscA5MzcgwuTwvbcR88qD2uW",
+    "old": "11286",
+    "neu": "7288"
+   },
+   "mallory": {
+    "sig": "AfPPhxH3bdHPjF26cgy1zm3PP7v4PbpTiYK39ejitBFcXnceZ8SRo8RN2ssK8X3WuCBEB8APWDiLBFRqohSamGy",
+    "old": "762978",
+    "neu": "492711"
+   }
+  },
+  "item2": {
+   "bobShares": "5000000",
+   "malloryShares": "337997701",
+   "totalShares": "347997701",
+   "nav": "1029586",
+   "bobValue": "14793",
+   "malloryValue": "999999",
+   "bobReward": "7288",
+   "malloryReward": "492711"
+  },
+  "exit": {
+   "request": "5T6MV3ckuBVgn4KxaY4sAWuSEigg8SppQWr43bD7xSx7MnsdEmC6JnJrSiPugRiejKfPQtjiGoqGn1L6JubvthVE",
+   "withdraw": "2s3TXRodUFDk61zXjtN8CHwKqTp1r4brXFskWw38QssAtyeioRd3BGYBjfEjjJvQLoK6XdKM3x1D16vQF2m8NqSn",
+   "usd": "999999"
+  }
+ }
+}
