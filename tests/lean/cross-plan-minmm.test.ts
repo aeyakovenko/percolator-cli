@@ -47,3 +47,34 @@ test("#143: without minMm (old callers) the plan is unchanged", () => {
   const b = planCross({ equity: 100n * U, leverageBps: 40_000n, imBps: IM, lp: { equity: 400n * U, maxUtilBps: 0n, allowedCount: 2n }, legs: legs.map((l) => ({ ...l, minMm: 0n })) });
   assert.deepEqual(a.legs.map((l) => l.qty), b.legs.map((l) => l.qty));
 });
+
+/** #144: replay every planned fill in maxFillQty steps; the LP's totalIm between fills is each leg's
+ *  max(linear IM of what it holds, minMm), while each inventory-increasing fill is CHARGED max(fill IM, minMm) */
+function replayFills(plan: ReturnType<typeof planCross>, lpEquity: bigint, marks: bigint[], maxFill: bigint) {
+  const held = plan.legs.map(() => 0n);
+  const legImQ = (q: bigint, k: number) => {
+    if (q === 0n) return 0n;
+    const lin = ((((q * marks[k]) + U - 1n) / U) * IM + 9_999n) / 10_000n;
+    return lin > MIN_MM ? lin : MIN_MM;
+  };
+  for (const [k, l] of plan.legs.entries()) {
+    let left = l.toOpen;
+    while (left > 0n) {
+      const q = left > maxFill ? maxFill : left;
+      const lpTotalIm = held.reduce((a, h, j) => a + legImQ(h, j), 0n);
+      const bad = ammEntryCapProblem({ lpEquity, lpTotalIm, imBps: IM, minMm: MIN_MM, refPrice: marks[k] }, q);
+      if (bad) return { leg: l.symbol, fill: q.toString(), ...bad };
+      held[k] += q; left -= q;
+    }
+  }
+  return null;
+}
+
+test("#144: legs opened in several small fills get one extra minMm of entry-cap headroom (every fill passes)", () => {
+  const marks = [50_000n * U, 2_000n * U], maxFill = 60n;
+  const legs = [leg("BTC", marks[0], true), leg("ETH", marks[1], false)].map((l) => ({ ...l, maxFillQty: maxFill }));
+  // $25 LP -> entry room $2.50; two legs at the $1 floor fit in total, but a second fill of a floor-sized leg is
+  // checked as $1 (other leg) + $1 (this leg so far) + $1 (the fill) = $3 > $2.50 -> 609 without the headroom
+  const plan = planCross({ equity: 10n * U, leverageBps: 10_000n, imBps: IM, lp: { equity: 25n * U, maxUtilBps: 0n, allowedCount: 2n }, legs });
+  assert.equal(replayFills(plan, 25n * U, marks, maxFill), null, JSON.stringify(plan.legs.map((l) => [l.symbol, l.toOpen.toString(), l.fills.toString()])));
+});
