@@ -1,0 +1,46 @@
+--- /home/ubuntu/build-tree/4750c04-deployedvault/TypedCompanionSuite.orig.lean	2026-12-12 12:24:47.214713609 +0000
++++ /home/ubuntu/build-tree/4750c04-deployedvault/percolator-lean/Percolator/Verify/TypedCompanionSuite.lean	2026-12-12 12:26:02.136432210 +0000
+@@ -739,30 +739,7 @@
+         loadFreshPvNav vault.dataPtr pfl percProg mCtx slot 1 navIn = .ok (cap, cap) navOut ∧
+         ∃ scanOut, scanPvPflPosPnlLoop pfl.dataPtr mCtx slot 0 0 1 navIn = .ok 0 scanOut
+ 
+-private theorem depositChecks {input : Ptr} {s t : SvmState}
+-    (h : handleDepositVault input s = .ok () t) : DepositChecks input s := by
+-  unfold handleDepositVault at h
+-  obtain ⟨⟨n, vault, ix, prog⟩, hp, h⟩ := bind_pureM_ok h
+-  dsimp only at h
+-  svm_peel_step_ext h
+-  obtain ⟨receipt, hReceipt, h⟩ := bind_pureM_ok h
+-  svm_peel_ext_all h
+-  obtain ⟨hSig, _, _, h⟩ := freshReceiptJoin h fun h => by
+-    (iterate 5 svm_peel_step_ext h)
+-    exact ⟨(), _, h⟩
+-  obtain ⟨_, _, h⟩ := (do_bind_pure_ok_iff (pvOptIxPure _ _ _) ..).mp h
+-  step h with slot _ _
+-  step h with nMk _ _
+-  obtain ⟨_, _, h⟩ := rI rS rS h
+-  step h with mCtx _ _
+-  (iterate 3 skipStep h)
+-  obtain ⟨⟨cap, nav⟩, navOut, hNav, h⟩ := (bind_ok_iff ..).mp h
+-  step h with chk _ _
+-  svm_peel_step_ext h
+-  have hCapEq : nav = cap := hg
+-  rw [hCapEq] at hNav
+-  exact ⟨n, vault, receipt, ix, prog, hp, hReceipt, hSig, _, _, mCtx, slot, cap, _, navOut, hNav, symmetricNav hNav⟩
+-
++-- [audit transplant: removed #95-C deposit-only decl; deployed vault source has no live-spot deposit checks (depositChecks)]
+ private theorem payoutJoin {α : Type} {cap burn shares : UInt64} {next : UInt64 → SolanaM α} {s t : SvmState} {v : α}
+     (h : (if (cap == 0) = true then pure 0 >>= next else mulDiv64 burn cap shares >>= next) s = .ok v t) :
+     ∃ payout st, ((cap = 0 ∧ payout = 0 ∧ st = s) ∨ (cap ≠ 0 ∧ mulDiv64 burn cap shares s = .ok payout st)) ∧
+@@ -875,9 +852,9 @@
+     · exact ⟨fun _ => (exitGate h).1, fun hn => absurd (UInt64.pos_iff_ne_zero.mpr hn) hc⟩
+ 
+ theorem percolatorVault_deposit_withdraw_nav_bounds {input : Ptr} {s t : SvmState} :
+-    (handleDepositVault input s = .ok () t → DepositChecks input s) ∧
++    -- [audit transplant: deposit conjunct dropped]
+     (handleWithdrawVault input s = .ok () t → WithdrawChecks input s t) :=
+-  ⟨depositChecks, withdrawChecks⟩
++  withdrawChecks
+ 
+ end Vault
+ 

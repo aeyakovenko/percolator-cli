@@ -1,0 +1,89 @@
+'Percolator.Verify.TypedMarketSumsTrace.programAgaveTrace_bucketSums_from_genesis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMarketSumsTrace.programAgaveTrace_marketSums_from_genesis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedPortfolioSumsTrace.programAgaveTrace_portfolioSums_from_genesis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMultiDexUnscopedExit.multiDex_agaveTrace_from_genesis_inv_and_sums' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMultiDexUnscopedExit.multiDex_core_flat_withdraw_from_genesis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMultiDexUnscopedExit.concreteMultiDexWorld_satisfies_domain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreOwnerScopedNi.core_unconditional_flat_withdraw_with_owner_other_txs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedGenesisFlatExit.core_unconditional_flat_withdraw_from_genesis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultWithdrawFinal.handleWithdrawVault_flat_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsWithdrawExists.handleWithdrawK_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsWithdrawPayment.handleWithdrawK_payment_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsWithdrawPayment.handleWithdrawBuffer_payment_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardClaimTail.handleClaimQuote_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedRewardClaimTail.reward_claim_quote_liveness_and_solvency' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNi.protected_payout_never_shrinks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.protected_matured_receipt_ni' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawQueueNiAgave.pvWithdraw_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownMulti.probeBankrupt_sequence_marks_all_bankrupt_legs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownMulti.winddown_zero_oi_exit_all_claimants' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonzero_oi' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedLiqMode1Chain.undercollateralized_portfolio_admits_liquidation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedReduceOnlyForward.trader_reducing_close_forward_core_and_matcher' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedReduceOnlyForward.oracleAmmQuoteBody_reducing_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.vault_amm_exit_enables_lp_withdraw' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.vault_totalPendingShares_conserved' depends on axioms: [propext, Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.dust_request_cannot_trigger_amm_exit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreUnconditionalExit.core_unconditional_flat_withdraw_after_other_users' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMigrationBounty.bounty_core_frozen_and_withdraw_to_migrate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMigrationBounty.bounty_loader_linked_frozen_upgrade_auth' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+independent walk: 63829 constants rooted (by user name) in Percolator/LeanSVM, 40681 theorems, 14406 private, 5345 LeanSVM.Compiler.*; union of reachable axioms = [propext,
+ Quot.sound,
+ Classical.choice]; constants using a NON-standard axiom: 0
+implemented_by on Percolator/LeanSVM constants: 59 (non-ctorIdx: []); extern: 0 []

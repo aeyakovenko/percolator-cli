@@ -1,0 +1,351 @@
+/home/ubuntu/percolator-cli/.claude/worktrees/agent-ae65ae66873fa92f3/lean-devnet/burn-verify-db65e9d/lean/FinalExits.lean:309:68: warning: Variable name `fresh` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fresh
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+################ PHASE L: LIVE ORACLE ################
+== setup (deployer D) ==
+  ok  InitDex  [signers: [D(deployer)]]
+  ok  CreateMarket BTC (rewardRecipient = reward PDA, insuranceAuth / bufferAuth = pool PDAs)  [signers: [D(deployer)]]
+  ok  InitAdapter BTC  [signers: [D(deployer), adp-BTC-keypair]]
+  ok  InitPool BTC insurance (kind 0, delay 2800)  [signers: [D(deployer)]]
+  ok  InitPool BTC buffer (kind 1, delay 2800)  [signers: [D(deployer)]]
+  ok  InitReward BTC (epochSlots 32, minBatch 1, rate 1e6)  [signers: [D(deployer), rewcfg-BTC-keypair]]
+  ok  crank BTC -> feed 100000000  [signers: []]
+  ok  CreateMarket ETH (rewardRecipient = reward PDA, insuranceAuth / bufferAuth = pool PDAs)  [signers: [D(deployer)]]
+  ok  InitAdapter ETH  [signers: [D(deployer), adp-ETH-keypair]]
+  ok  InitPool ETH insurance (kind 0, delay 2800)  [signers: [D(deployer)]]
+  ok  InitPool ETH buffer (kind 1, delay 2800)  [signers: [D(deployer)]]
+  ok  InitReward ETH (epochSlots 32, minBatch 1, rate 1e6)  [signers: [D(deployer), rewcfg-ETH-keypair]]
+  ok  crank ETH -> feed 100000000  [signers: []]
+  ok  InitVault (lockup 2800, withdrawDelay 2800)  [signers: [D(deployer), vault-acct-keypair]]
+  ok  ours: DepositVault 3,775.97 (we are the vault LP)  [signers: [ours, ours-vault-receipt-keypair]]
+  ok  InitOracleAmm (cooldownSlots 2800)  [signers: [D(deployer), amm-ctx-keypair]]
+  ok  SetVaultMatcher  [signers: [D(deployer), vault-acct-keypair]]
+  AMM cooldownSlots 2800; vault lockup 2800 withdrawDelay 2800; pool delays 2800/2800; vault shares ours 3775969000 total 3775970000
+  CHECK ok   conservation [after setup] vaultSPL 3775970000 vaultBalance 3775970000 C+I+R+F+B 3775970000 | users 11234030000 + module custody 0 + vault 3775970000 (minted 15010000000); C 3775970000 I 0 R 0 F 0 B 0
+
+== BURN POINT: from here every signer must be a user key, a user's fresh account keypair, or a keeper key with no role ==
+== pool deposits: ours 686.54 into each of the 4 pools; carol 300 into each insurance pool ==
+  ok  ours: ins pool BTC Deposit 686540000  [signers: [ours, ours-ins-BTC-receipt-keypair]]
+  ok  ours: buf pool BTC Deposit 686540000  [signers: [ours, ours-buf-BTC-receipt-keypair]]
+  ok  carol: ins pool BTC Deposit 300000000  [signers: [carol, carol-ins-BTC-receipt-keypair]]
+  ok  ours: ins pool ETH Deposit 686540000  [signers: [ours, ours-ins-ETH-receipt-keypair]]
+  ok  ours: buf pool ETH Deposit 686540000  [signers: [ours, ours-buf-ETH-receipt-keypair]]
+  ok  carol: ins pool ETH Deposit 300000000  [signers: [carol, carol-ins-ETH-receipt-keypair]]
+  ok  ours cross: InitPortfolio  [signers: [ours, ours-cross-pfl-keypair]]
+  ok  ours cross: DepositCollateral 343270000  [signers: [ours]]
+  ok  ours canary: InitPortfolio  [signers: [ours, ours-canary-pfl-keypair]]
+  ok  ours canary: DepositCollateral 10000000  [signers: [ours]]
+  ok  crank BTC -> feed 100000000  [signers: []]
+  ok  crank ETH -> feed 100000000  [signers: []]
+  ok  ours cross: long 31 BTC vs AMM  [signers: [ours]]
+  ok  ours cross: short 31 ETH vs AMM  [signers: [ours]]
+  ok  ours canary: long 0.95 BTC vs AMM  [signers: [ours]]
+  ok  ours canary: short 0.95 ETH vs AMM  [signers: [ours]]
+  ours cross: capital 178970000 lockedMm 155000000 totalIm 310000000 legs [leg0(mid 1 side 1 rawBasis 31000000 posPnl 0 lockedMm 77500000), leg1(mid 2 side 2 rawBasis 31000000 posPnl 0 lockedMm 77500000)]
+  ours canary: capital 4926999 lockedMm 4750000 totalIm 9500000 legs [leg0(mid 1 side 1 rawBasis 950000 posPnl 0 lockedMm 2375000), leg1(mid 2 side 2 rawBasis 950000 posPnl 0 lockedMm 2375000)]
+== third party alice: cross long 9 BTC / short 9 ETH (same side as ours: the AMM holds inventory for both) ==
+  ok  alice: InitPortfolio  [signers: [alice, alice-pfl-keypair]]
+  ok  alice: DepositCollateral 40000000  [signers: [alice]]
+  ok  alice: long 2000000 BTC vs AMM  [signers: [alice]]
+  ok  alice: short 2000000 ETH vs AMM  [signers: [alice]]
+  AMM LP portfolio: capital 3613807001 lockedMm 169750000 totalIm 339500000 legs [leg0(mid 1 side 2 rawBasis 33950000 posPnl 0 lockedMm 84875000), leg1(mid 2 side 1 rawBasis 33950000 posPnl 0 lockedMm 84875000)]
+  (note: a same-side 9 + 9 for alice is refused 603 utilCapExceeded on top of our 31 + 31: the AMM is at ~1.7x LP equity)
+  probe alice +9 BTC same side -> 603
+  CHECK ok   conservation [after opens] vaultSPL 7515400000 vaultBalance 7515400000 C+I+R+F+B 7515400000 | users 7494600000 + module custody 0 + vault 7515400000 (minted 15010000000); C 4166524000 I 1973080000 R 0 F 2716000 B 1373080000
+  CHECK ok   bucket sums [after opens] sum(pfl capital+lockedMm) 4166524000 vs Dex.totalCapital 4166524000; sum(mkt I+B+F) 3348876000 vs Dex I+B+F 3348876000
+== reward module BTC: StartEpoch / SubmitBid / SettleEpoch ==
+  GLUE LIMITATION: StartEpoch BTC -> 408 (belowMinBatch) with F_m = 1358000 > 0. Under this lean-svm's CPI model the core's nested SPL transfer (core -> SPL Token, dexVault -> quoteVault) is not visible in the reward frame's memory (cpiWriteWindowOf keeps only bytes of accounts the callee owns), so StartEpoch measures pulled = 0. Not a program refusal: the reward module is NOT exercised on this tree.
+== reward module ETH: StartEpoch / SubmitBid / SettleEpoch ==
+  GLUE LIMITATION: StartEpoch ETH -> 408 (belowMinBatch) with F_m = 1358000 > 0. Under this lean-svm's CPI model the core's nested SPL transfer (core -> SPL Token, dexVault -> quoteVault) is not visible in the reward frame's memory (cpiWriteWindowOf keeps only bytes of accounts the callee owns), so StartEpoch measures pulled = 0. Not a program refusal: the reward module is NOT exercised on this tree.
+  CHECK ok   conservation [after reward claims] vaultSPL 7515400000 vaultBalance 7515400000 C+I+R+F+B 7515400000 | users 7494600000 + module custody 0 + vault 7515400000 (minted 15010000000); C 4166524000 I 1973080000 R 0 F 2716000 B 1373080000
+== prices BTC +1% / ETH -1% (our cross gains); keepers refresh ==
+  14 cranks: mark BTC = 101000000 (target 101000000)
+  14 cranks: mark ETH = 99000000 (target 99000000)
+  CHECK ok   conservation [after the move] vaultSPL 7515400000 vaultBalance 7515400000 C+I+R+F+B 7515400000 | users 7494600000 + module custody 0 + vault 7515400000 (minted 15010000000); C 4166524000 I 1973080000 R 0 F 2716000 B 1373080000
+  CHECK ok   bucket sums [after the move] sum(pfl capital+lockedMm) 4166524000 vs Dex.totalCapital 4166524000; sum(mkt I+B+F) 3348876000 vs Dex I+B+F 3348876000
+== queue the pool exits (2800-slot delay) and the vault exit (all our shares) ==
+  ok  ours: ins pool BTC RequestWithdraw 686539000  [signers: [ours]]
+  CHECK ok   ours ins BTC request snapshot exitCap == floor(req*cash/tot) exitCap 686539000 expected 686539000
+  ok  ours: buf pool BTC RequestWithdraw 686539000  [signers: [ours]]
+  CHECK ok   ours buf BTC request snapshot exitCap == floor(req*cash/tot) exitCap 686539000 expected 686539000
+  ok  carol: ins pool BTC RequestWithdraw 300000000  [signers: [carol]]
+  CHECK ok   carol ins BTC request snapshot exitCap == floor(req*cash/tot) exitCap 300000000 expected 300000000
+  ok  ours: ins pool ETH RequestWithdraw 686539000  [signers: [ours]]
+  CHECK ok   ours ins ETH request snapshot exitCap == floor(req*cash/tot) exitCap 686539000 expected 686539000
+  ok  ours: buf pool ETH RequestWithdraw 686539000  [signers: [ours]]
+  CHECK ok   ours buf ETH request snapshot exitCap == floor(req*cash/tot) exitCap 686539000 expected 686539000
+  ok  carol: ins pool ETH RequestWithdraw 300000000  [signers: [carol]]
+  CHECK ok   carol ins ETH request snapshot exitCap == floor(req*cash/tot) exitCap 300000000 expected 300000000
+  ok  ours: RequestWithdrawVault 3775969000 (all our shares)  [signers: [ours]]
+  CHECK ok   vault request snapshot exitCap == floor(req*(capital+lockedMm)/totalShares) exitCap 3715656016 expected 3715656016; unlock 3813; vault totalPendingShares 3775969000
+  vault WithdrawVault before maturity -> 501 (expected: timer active)
+== close our cross and the canary against the AMM (reduce-only), then flat withdraw + close ==
+  ok  ours cross: close BTC vs AMM (mode 1, reduce-only)  [signers: [ours]]
+  ok  ours cross: close ETH vs AMM (mode 1, reduce-only)  [signers: [ours]]
+  ok  ours canary: close BTC vs AMM (mode 1, reduce-only)  [signers: [ours]]
+  ok  ours canary: close ETH vs AMM (mode 1, reduce-only)  [signers: [ours]]
+  ours cross before withdraw: capital 392870000 lockedMm 0 totalIm 0 legs []
+  ok  ours cross: WithdrawCollateral 392870000 (all capital, op 7)  [signers: [ours]]
+  CHECK ok   ours cross flat withdraw pays exactly its capital paid 392870000 capital 392870000
+  ok  ours cross: CloseAccount portfolio (rent back)  [signers: [ours]]
+  CHECK ok   ours cross portfolio closed 
+  ours canary before withdraw: capital 11443998 lockedMm 0 totalIm 0 legs []
+  ok  ours canary: WithdrawCollateral 11443998 (all capital, op 7)  [signers: [ours]]
+  CHECK ok   ours canary flat withdraw pays exactly its capital paid 11443998 capital 11443998
+  ok  ours canary: CloseAccount portfolio (rent back)  [signers: [ours]]
+  CHECK ok   ours canary portfolio closed 
+  CHECK ok   conservation [after our trader exits] vaultSPL 7111086002 vaultBalance 7111086002 C+I+R+F+B 7111086002 | users 7898913998 + module custody 0 + vault 7111086002 (minted 15010000000); C 3762210002 I 1973080000 R 0 F 2716000 B 1373080000
+  CHECK ok   bucket sums [after our trader exits] sum(pfl capital+lockedMm) 3762210002 vs Dex.totalCapital 3762210002; sum(mkt I+B+F) 3348876000 vs Dex I+B+F 3348876000
+== vault: wait for the request to mature; the 5 x IM gate with alice's inventory still on the AMM ==
+  AMM LP portfolio: capital 3708890002 lockedMm 10000000 totalIm 20000000 legs [leg0(mid 1 side 2 rawBasis 2000000 posPnl 0 lockedMm 5050000), leg1(mid 2 side 1 rawBasis 2000000 posPnl 0 lockedMm 4950000)]
+  full WithdrawVault 3775969000 with alice's inventory on the AMM -> 108 (0 = admissible)
+  ok  frank: RequestVaultAmmExit (vault op 7, permissionless)  [signers: []]
+  AMM ctx exitRequestSlot 3820 exitUnlockSlot 6620
+== alice (third party) closes against the AMM: reducing fills stay admissible during the exit cooldown ==
+  ok  alice: close BTC vs AMM (mode 1, reduce-only)  [signers: [alice]]
+  ok  alice: close ETH vs AMM (mode 1, reduce-only)  [signers: [alice]]
+  AMM LP portfolio: capital 3719170002 lockedMm 0 totalIm 0 legs []
+  matured request: live value 3719169017 vs request-time cap 3715656016
+  the request-time cap would pay 3715656016 and leave 3513001 in the LP portfolio for the 1000 dead shares (we are the only LP): cancel + re-request (README procedure)
+  ok  ours: CancelWithdrawVault (vault op 6)  [signers: [ours]]
+  ok  ours: RequestWithdrawVault 3775969000 (all our shares)  [signers: [ours]]
+  CHECK ok   vault request snapshot exitCap == floor(req*(capital+lockedMm)/totalShares) exitCap 3719169017 expected 3719169017; unlock 6624; vault totalPendingShares 3775969000
+  ok  ours: WithdrawVault 3775969000 (all; queued, matured)  [signers: [ours]]
+  CHECK ok   vault payout == min(floor(burn*(capital+lockedMm)/totalShares), floor(burn*exitCap/pending)) paid 3719169017 expected 3719169017 (live 3719169017, cap 3719169017; burn 3775969000 LP capital+lockedMm 3719170002 totalShares 3775970000 pending 3775969000 exitCap 3719169017)
+  CHECK ok   vault receipt auto-closed (rent back) 
+== pool exits (requests matured) ==
+  ok  ours: ins pool BTC Withdraw 686539000 (queued, matured)  [signers: [ours]]
+  CHECK ok   ours ins BTC payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 686539000 expected 686539000 (live 686539000, cap 686539000; burn 686539000 cash 986540000 totalShares 986540000 pending 686539000 exitCap 686539000)
+  ok  ours: close ins BTC receipt (rent back)  [signers: [ours]]
+  ok  ours: buf pool BTC Withdraw 686539000 (queued, matured)  [signers: [ours]]
+  CHECK ok   ours buf BTC payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 686539000 expected 686539000 (live 686539000, cap 686539000; burn 686539000 cash 686540000 totalShares 686540000 pending 686539000 exitCap 686539000)
+  ok  ours: close buf BTC receipt (rent back)  [signers: [ours]]
+  ok  carol: ins pool BTC Withdraw 300000000 (queued, matured)  [signers: [carol]]
+  CHECK ok   carol ins BTC payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 300000000 expected 300000000 (live 300000000, cap 300000000; burn 300000000 cash 300001000 totalShares 300001000 pending 300000000 exitCap 300000000)
+  ok  carol: close ins BTC receipt (rent back)  [signers: [carol]]
+  ok  ours: ins pool ETH Withdraw 686539000 (queued, matured)  [signers: [ours]]
+  CHECK ok   ours ins ETH payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 686539000 expected 686539000 (live 686539000, cap 686539000; burn 686539000 cash 986540000 totalShares 986540000 pending 686539000 exitCap 686539000)
+  ok  ours: close ins ETH receipt (rent back)  [signers: [ours]]
+  ok  ours: buf pool ETH Withdraw 686539000 (queued, matured)  [signers: [ours]]
+  CHECK ok   ours buf ETH payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 686539000 expected 686539000 (live 686539000, cap 686539000; burn 686539000 cash 686540000 totalShares 686540000 pending 686539000 exitCap 686539000)
+  ok  ours: close buf ETH receipt (rent back)  [signers: [ours]]
+  ok  carol: ins pool ETH Withdraw 300000000 (queued, matured)  [signers: [carol]]
+  CHECK ok   carol ins ETH payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 300000000 expected 300000000 (live 300000000, cap 300000000; burn 300000000 cash 300001000 totalShares 300001000 pending 300000000 exitCap 300000000)
+  ok  carol: close ins ETH receipt (rent back)  [signers: [carol]]
+== alice withdraws and closes (third party) ==
+  ok  alice: WithdrawCollateral 43040000  [signers: [alice]]
+  ok  alice: close portfolio  [signers: [alice]]
+
+== final balances and residual [phase L] ==
+  DEX vault SPL left 2720985: C 985 I 2000 R 0 F 2716000 B 2000
+  BTC: status 0 insurance 1000 insFronted 0 buffer 1000 realizedPool 0 totalPosPnl 0 rewardAccrued 1358000 oiL 0 oiS 0; pool totalShares ins 1000 buf 1000; reward quote vault 0 (rollover 0 pendingClaims 0)
+  ETH: status 0 insurance 1000 insFronted 0 buffer 1000 realizedPool 0 totalPosPnl 0 rewardAccrued 1358000 oiL 0 oiS 0; pool totalShares ins 1000 buf 1000; reward quote vault 0 (rollover 0 pendingClaims 0)
+  vault totalShares 1000 (dead 1000); LP portfolio capital 985 lockedMm 0 totalIm 0 legs []
+  ours: USDC 9994239015 (start 10000000000); our accounts still open: []
+  CHECK ok   nothing of ours left open [phase L] 
+  CHECK ok   conservation [final phase L] vaultSPL 2720985 vaultBalance 2720985 C+I+R+F+B 2720985 | users 15007279015 + module custody 0 + vault 2720985 (minted 15010000000); C 985 I 2000 R 0 F 2716000 B 2000
+  CHECK ok   bucket sums [final phase L] sum(pfl capital+lockedMm) 985 vs Dex.totalCapital 985; sum(mkt I+B+F) 2720000 vs Dex I+B+F 2720000
+
+phase L: 170 transactions; FAILURES (0): #[]
+
+################ PHASE W: MULTI-BANKRUPT WIND-DOWN ################
+== setup (deployer D) ==
+  ok  InitDex  [signers: [D(deployer)]]
+  ok  CreateMarket BTC (rewardRecipient = reward PDA, insuranceAuth / bufferAuth = pool PDAs)  [signers: [D(deployer)]]
+  ok  InitAdapter BTC  [signers: [D(deployer), adp-BTC-keypair]]
+  ok  InitPool BTC insurance (kind 0, delay 2800)  [signers: [D(deployer)]]
+  ok  InitPool BTC buffer (kind 1, delay 2800)  [signers: [D(deployer)]]
+  ok  InitReward BTC (epochSlots 32, minBatch 1, rate 1e6)  [signers: [D(deployer), rewcfg-BTC-keypair]]
+  ok  crank BTC -> feed 100000000  [signers: []]
+  ok  CreateMarket ETH (rewardRecipient = reward PDA, insuranceAuth / bufferAuth = pool PDAs)  [signers: [D(deployer)]]
+  ok  InitAdapter ETH  [signers: [D(deployer), adp-ETH-keypair]]
+  ok  InitPool ETH insurance (kind 0, delay 2800)  [signers: [D(deployer)]]
+  ok  InitPool ETH buffer (kind 1, delay 2800)  [signers: [D(deployer)]]
+  ok  InitReward ETH (epochSlots 32, minBatch 1, rate 1e6)  [signers: [D(deployer), rewcfg-ETH-keypair]]
+  ok  crank ETH -> feed 100000000  [signers: []]
+  ok  InitVault (lockup 2800, withdrawDelay 2800)  [signers: [D(deployer), vault-acct-keypair]]
+  ok  ours: DepositVault 3,775.97 (we are the vault LP)  [signers: [ours, ours-vault-receipt-keypair]]
+  ok  InitOracleAmm (cooldownSlots 2800)  [signers: [D(deployer), amm-ctx-keypair]]
+  ok  SetVaultMatcher  [signers: [D(deployer), vault-acct-keypair]]
+  AMM cooldownSlots 2800; vault lockup 2800 withdrawDelay 2800; pool delays 2800/2800; vault shares ours 3775969000 total 3775970000
+  CHECK ok   conservation [after setup] vaultSPL 3775970000 vaultBalance 3775970000 C+I+R+F+B 3775970000 | users 11234030000 + module custody 0 + vault 3775970000 (minted 15010000000); C 3775970000 I 0 R 0 F 0 B 0
+
+== BURN POINT: from here every signer must be a user key, a user's fresh account keypair, or a keeper key with no role ==
+== pool deposits: ours 686.54 into each of the 4 pools; carol 300 into each insurance pool ==
+  ok  ours: ins pool BTC Deposit 686540000  [signers: [ours, ours-ins-BTC-receipt-keypair]]
+  ok  ours: buf pool BTC Deposit 686540000  [signers: [ours, ours-buf-BTC-receipt-keypair]]
+  ok  carol: ins pool BTC Deposit 300000000  [signers: [carol, carol-ins-BTC-receipt-keypair]]
+  ok  ours: ins pool ETH Deposit 686540000  [signers: [ours, ours-ins-ETH-receipt-keypair]]
+  ok  ours: buf pool ETH Deposit 686540000  [signers: [ours, ours-buf-ETH-receipt-keypair]]
+  ok  carol: ins pool ETH Deposit 300000000  [signers: [carol, carol-ins-ETH-receipt-keypair]]
+  ok  ours cross: InitPortfolio  [signers: [ours, ours-cross-pfl-keypair]]
+  ok  ours cross: DepositCollateral 343270000  [signers: [ours]]
+  ok  ours canary: InitPortfolio  [signers: [ours, ours-canary-pfl-keypair]]
+  ok  ours canary: DepositCollateral 10000000  [signers: [ours]]
+  ok  crank BTC -> feed 100000000  [signers: []]
+  ok  crank ETH -> feed 100000000  [signers: []]
+  ok  ours cross: long 31 BTC vs AMM  [signers: [ours]]
+  ok  ours cross: short 31 ETH vs AMM  [signers: [ours]]
+  ok  ours canary: long 0.95 BTC vs AMM  [signers: [ours]]
+  ok  ours canary: short 0.95 ETH vs AMM  [signers: [ours]]
+  ours cross: capital 178970000 lockedMm 155000000 totalIm 310000000 legs [leg0(mid 1 side 1 rawBasis 31000000 posPnl 0 lockedMm 77500000), leg1(mid 2 side 2 rawBasis 31000000 posPnl 0 lockedMm 77500000)]
+  ours canary: capital 4926999 lockedMm 4750000 totalIm 9500000 legs [leg0(mid 1 side 1 rawBasis 950000 posPnl 0 lockedMm 2375000), leg1(mid 2 side 2 rawBasis 950000 posPnl 0 lockedMm 2375000)]
+== third parties take the OTHER side: alice cross short 9 BTC / long 9 ETH (18x), bob short 5 BTC, dave long 5 ETH ==
+  ok  alice: InitPortfolio  [signers: [alice, alice-pfl-keypair]]
+  ok  alice: DepositCollateral 100000000  [signers: [alice]]
+  ok  alice: short 9000000 BTC vs AMM  [signers: [alice]]
+  ok  alice: long 9000000 ETH vs AMM  [signers: [alice]]
+  ok  bob: InitPortfolio  [signers: [bob, bob-pfl-keypair]]
+  ok  bob: DepositCollateral 30000000  [signers: [bob]]
+  ok  bob: short 5000000 BTC vs AMM  [signers: [bob]]
+  ok  dave: InitPortfolio  [signers: [dave, dave-pfl-keypair]]
+  ok  dave: DepositCollateral 30000000  [signers: [dave]]
+  ok  dave: long 5000000 ETH vs AMM  [signers: [dave]]
+  AMM LP portfolio: capital 3694787001 lockedMm 89750000 totalIm 179500000 legs [leg0(mid 1 side 2 rawBasis 17950000 posPnl 0 lockedMm 44875000), leg1(mid 2 side 1 rawBasis 17950000 posPnl 0 lockedMm 44875000)]
+== reward module BTC: StartEpoch / SubmitBid / SettleEpoch ==
+  GLUE LIMITATION: StartEpoch BTC -> 408 (belowMinBatch) with F_m = 1558000 > 0. Under this lean-svm's CPI model the core's nested SPL transfer (core -> SPL Token, dexVault -> quoteVault) is not visible in the reward frame's memory (cpiWriteWindowOf keeps only bytes of accounts the callee owns), so StartEpoch measures pulled = 0. Not a program refusal: the reward module is NOT exercised on this tree.
+== reward module ETH: StartEpoch / SubmitBid / SettleEpoch ==
+  GLUE LIMITATION: StartEpoch ETH -> 408 (belowMinBatch) with F_m = 1558000 > 0. Under this lean-svm's CPI model the core's nested SPL transfer (core -> SPL Token, dexVault -> quoteVault) is not visible in the reward frame's memory (cpiWriteWindowOf keeps only bytes of accounts the callee owns), so StartEpoch measures pulled = 0. Not a program refusal: the reward module is NOT exercised on this tree.
+  CHECK ok   conservation [after opens + reward epochs] vaultSPL 7635400000 vaultBalance 7635400000 C+I+R+F+B 7635400000 | users 7374600000 + module custody 0 + vault 7635400000 (minted 15010000000); C 4286124000 I 1973080000 R 0 F 3116000 B 1373080000
+== prices BTC +12% / ETH -12% with no liquidator running: alice bankrupt on BOTH markets, bob and dave on one each ==
+  162 cranks: mark BTC = 112000000 (target 112000000)
+  162 cranks: mark ETH = 88000000 (target 88000000)
+  ours cross: capital 178970000 lockedMm 155000000 totalIm 310000000 legs [leg0(mid 1 side 1 rawBasis 31000000 posPnl 0 lockedMm 77500000), leg1(mid 2 side 2 rawBasis 31000000 posPnl 0 lockedMm 77500000)]
+  ours canary: capital 4926999 lockedMm 4750000 totalIm 9500000 legs [leg0(mid 1 side 1 rawBasis 950000 posPnl 0 lockedMm 2375000), leg1(mid 2 side 2 rawBasis 950000 posPnl 0 lockedMm 2375000)]
+  alice: capital 53740000 lockedMm 45000000 totalIm 90000000 legs [leg0(mid 1 side 2 rawBasis 9000000 posPnl 0 lockedMm 22500000), leg1(mid 2 side 1 rawBasis 9000000 posPnl 0 lockedMm 22500000)]
+  bob: capital 17100025 lockedMm 12500000 totalIm 25000000 legs [leg0(mid 1 side 2 rawBasis 5000000 posPnl 0 lockedMm 12500000)]
+  dave: capital 17099975 lockedMm 12500000 totalIm 25000000 legs [leg0(mid 2 side 1 rawBasis 5000000 posPnl 0 lockedMm 12500000)]
+  vault LP: capital 3694787001 lockedMm 89750000 totalIm 179500000 legs [leg0(mid 1 side 2 rawBasis 17950000 posPnl 0 lockedMm 44875000), leg1(mid 2 side 1 rawBasis 17950000 posPnl 0 lockedMm 44875000)]
+  CHECK ok   conservation [after the move] vaultSPL 7635400000 vaultBalance 7635400000 C+I+R+F+B 7635400000 | users 7374600000 + module custody 0 + vault 7635400000 (minted 15010000000); C 4286124000 I 1973080000 R 0 F 3116000 B 1373080000
+== the feed dies: 9001 slots without a crank; permissionless wind-down ==
+  ok  frank: StartWindDown BTC  [signers: [frank(keeper)]]
+  ok  frank: StartWindDown ETH  [signers: [frank(keeper)]]
+  ok  keeper: RefreshLeg probeBankrupt alice BTC (optFlag 2, signers [])  [signers: []]
+  ok  keeper: RefreshLeg probeBankrupt alice ETH (optFlag 2, signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg alice BTC (after probe, signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg alice ETH (signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg bob BTC (signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg dave ETH (signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg ours cross BTC (signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg ours cross ETH (signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg ours canary BTC (signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg ours canary ETH (signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg vault LP BTC (signers [])  [signers: []]
+  ok  keeper: ClearDeadLeg vault LP ETH (signers [])  [signers: []]
+  BTC: oiLong 0 oiShort 0 activeLegs 0 realizedPool 383400000 totalPosPnl 383400000 insurance 986540000 buffer 624380025
+  ok  keeper: ResolveMarket BTC (signers [])  [signers: []]
+  BTC: resolved 383400000/383400000
+  ETH: oiLong 0 oiShort 0 activeLegs 0 realizedPool 383400000 totalPosPnl 383400000 insurance 986540000 buffer 570639975
+  ok  keeper: ResolveMarket ETH (signers [])  [signers: []]
+  ETH: resolved 383400000/383400000
+  CHECK ok   conservation [after resolve] vaultSPL 7635400000 vaultBalance 7635400000 C+I+R+F+B 7635400000 | users 7374600000 + module custody 0 + vault 7635400000 (minted 15010000000); C 3697384000 I 1973080000 R 766800000 F 3116000 B 1195020000
+  CHECK ok   bucket sums [after resolve] sum(pfl capital+lockedMm) 3697384000 vs Dex.totalCapital 3697384000; sum(mkt I+B+F) 3171216000 vs Dex I+B+F 3171216000
+== ClaimResolved for every holder, arbitrary order (canary, vault LP, dave, ours cross, alice, bob), signers [] ==
+  ok  keeper: ClaimResolved ours canary BTC (posPnl 11400000)  [signers: []]
+    ours canary BTC: credited 11400000, pro-rata floor(posPnl*num/den) = 11400000
+    ClaimResolved vault LP BTC: not applicable (error 125)
+    ClaimResolved dave BTC: not applicable (error 125)
+  ok  keeper: ClaimResolved ours cross BTC (posPnl 372000000)  [signers: []]
+    ours cross BTC: credited 372000000, pro-rata floor(posPnl*num/den) = 372000000
+    ClaimResolved alice BTC: not applicable (error 125)
+    ClaimResolved bob BTC: not applicable (error 125)
+  CHECK ok   BTC: every claim == floor(posPnl*num/den) and sum(claims) <= totalPosPnl and <= realizedPool sum 383400000 totalPosPnl 383400000 realizedPool 383400000 (left in pool 0, totalPosPnl now 0)
+  ok  keeper: ClaimResolved ours canary ETH (posPnl 11400000)  [signers: []]
+    ours canary ETH: credited 11400000, pro-rata floor(posPnl*num/den) = 11400000
+    ClaimResolved vault LP ETH: not applicable (error 125)
+    ClaimResolved dave ETH: not applicable (error 125)
+  ok  keeper: ClaimResolved ours cross ETH (posPnl 372000000)  [signers: []]
+    ours cross ETH: credited 372000000, pro-rata floor(posPnl*num/den) = 372000000
+    ClaimResolved alice ETH: not applicable (error 125)
+    ClaimResolved bob ETH: not applicable (error 125)
+  CHECK ok   ETH: every claim == floor(posPnl*num/den) and sum(claims) <= totalPosPnl and <= realizedPool sum 383400000 totalPosPnl 383400000 realizedPool 383400000 (left in pool 0, totalPosPnl now 0)
+  CHECK ok   bucket sums [after claims] sum(pfl capital+lockedMm) 4464184000 vs Dex.totalCapital 4464184000; sum(mkt I+B+F) 3171216000 vs Dex I+B+F 3171216000
+== our trader exits: flat withdraw + close ==
+  ours cross before withdraw: capital 1077970000 lockedMm 0 totalIm 0 legs []
+  ok  ours cross: WithdrawCollateral 1077970000 (all capital, op 7)  [signers: [ours]]
+  CHECK ok   ours cross flat withdraw pays exactly its capital paid 1077970000 capital 1077970000
+  ok  ours cross: CloseAccount portfolio (rent back)  [signers: [ours]]
+  CHECK ok   ours cross portfolio closed 
+  ours canary before withdraw: capital 32476999 lockedMm 0 totalIm 0 legs []
+  ok  ours canary: WithdrawCollateral 32476999 (all capital, op 7)  [signers: [ours]]
+  CHECK ok   ours canary flat withdraw pays exactly its capital paid 32476999 capital 32476999
+  ok  ours canary: CloseAccount portfolio (rent back)  [signers: [ours]]
+  CHECK ok   ours canary portfolio closed 
+  ok  alice: close portfolio  [signers: [alice]]
+  ok  bob: close portfolio  [signers: [bob]]
+  ok  dave: close portfolio  [signers: [dave]]
+== vault + pool exits queued on the RESOLVED markets ==
+  AMM LP portfolio: capital 3353737001 lockedMm 0 totalIm 0 legs []
+  ok  ours: RequestWithdrawVault 3775969000 (all our shares)  [signers: [ours]]
+  CHECK ok   vault request snapshot exitCap == floor(req*(capital+lockedMm)/totalShares) exitCap 3353736112 expected 3353736112; unlock 12891; vault totalPendingShares 3775969000
+  ok  ours: ins pool BTC RequestWithdraw 686539000  [signers: [ours]]
+  CHECK ok   ours ins BTC request snapshot exitCap == floor(req*cash/tot) exitCap 686539000 expected 686539000
+  ok  ours: buf pool BTC RequestWithdraw 686539000  [signers: [ours]]
+  CHECK ok   ours buf BTC request snapshot exitCap == floor(req*cash/tot) exitCap 624379115 expected 624379115
+  ok  carol: ins pool BTC RequestWithdraw 300000000  [signers: [carol]]
+  CHECK ok   carol ins BTC request snapshot exitCap == floor(req*cash/tot) exitCap 300000000 expected 300000000
+  ok  ours: ins pool ETH RequestWithdraw 686539000  [signers: [ours]]
+  CHECK ok   ours ins ETH request snapshot exitCap == floor(req*cash/tot) exitCap 686539000 expected 686539000
+  ok  ours: buf pool ETH RequestWithdraw 686539000  [signers: [ours]]
+  CHECK ok   ours buf ETH request snapshot exitCap == floor(req*cash/tot) exitCap 570639143 expected 570639143
+  ok  carol: ins pool ETH RequestWithdraw 300000000  [signers: [carol]]
+  CHECK ok   carol ins ETH request snapshot exitCap == floor(req*cash/tot) exitCap 300000000 expected 300000000
+  ok  ours: WithdrawVault 3775969000 (all; queued, matured; markets resolved)  [signers: [ours]]
+  CHECK ok   vault payout == min(floor(burn*(capital+lockedMm)/totalShares), floor(burn*exitCap/pending)) paid 3353736112 expected 3353736112 (live 3353736112, cap 3353736112; burn 3775969000 LP capital+lockedMm 3353737001 totalShares 3775970000 pending 3775969000 exitCap 3353736112)
+  CHECK ok   vault receipt auto-closed (rent back) 
+  ok  ours: ins pool BTC Withdraw 686539000 (queued, matured)  [signers: [ours]]
+  CHECK ok   ours ins BTC payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 686539000 expected 686539000 (live 686539000, cap 686539000; burn 686539000 cash 986540000 totalShares 986540000 pending 686539000 exitCap 686539000)
+  ok  ours: close ins BTC receipt (rent back)  [signers: [ours]]
+  ok  ours: buf pool BTC Withdraw 686539000 (queued, matured)  [signers: [ours]]
+  CHECK ok   ours buf BTC payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 624379115 expected 624379115 (live 624379115, cap 624379115; burn 686539000 cash 624380025 totalShares 686540000 pending 686539000 exitCap 624379115)
+  ok  ours: close buf BTC receipt (rent back)  [signers: [ours]]
+  ok  carol: ins pool BTC Withdraw 300000000 (queued, matured)  [signers: [carol]]
+  CHECK ok   carol ins BTC payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 300000000 expected 300000000 (live 300000000, cap 300000000; burn 300000000 cash 300001000 totalShares 300001000 pending 300000000 exitCap 300000000)
+  ok  carol: close ins BTC receipt (rent back)  [signers: [carol]]
+  ok  ours: ins pool ETH Withdraw 686539000 (queued, matured)  [signers: [ours]]
+  CHECK ok   ours ins ETH payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 686539000 expected 686539000 (live 686539000, cap 686539000; burn 686539000 cash 986540000 totalShares 986540000 pending 686539000 exitCap 686539000)
+  ok  ours: close ins ETH receipt (rent back)  [signers: [ours]]
+  ok  ours: buf pool ETH Withdraw 686539000 (queued, matured)  [signers: [ours]]
+  CHECK ok   ours buf ETH payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 570639143 expected 570639143 (live 570639143, cap 570639143; burn 686539000 cash 570639975 totalShares 686540000 pending 686539000 exitCap 570639143)
+  ok  ours: close buf ETH receipt (rent back)  [signers: [ours]]
+  ok  carol: ins pool ETH Withdraw 300000000 (queued, matured)  [signers: [carol]]
+  CHECK ok   carol ins ETH payout == min(floor(burn*cash/tot), floor(burn*exitCap/pending)) paid 300000000 expected 300000000 (live 300000000, cap 300000000; burn 300000000 cash 300001000 totalShares 300001000 pending 300000000 exitCap 300000000)
+  ok  carol: close ins ETH receipt (rent back)  [signers: [carol]]
+== reward claims after the wind-down ==
+
+== final balances and residual [phase W] ==
+  DEX vault SPL left 3120631: C 889 I 2000 R 0 F 3116000 B 1742
+  BTC: status 2 insurance 1000 insFronted 0 buffer 910 realizedPool 0 totalPosPnl 0 rewardAccrued 1558000 oiL 0 oiS 0; pool totalShares ins 1000 buf 1000; reward quote vault 0 (rollover 0 pendingClaims 0)
+  ETH: status 2 insurance 1000 insFronted 0 buffer 832 realizedPool 0 totalPosPnl 0 rewardAccrued 1558000 oiL 0 oiS 0; pool totalShares ins 1000 buf 1000; reward quote vault 0 (rollover 0 pendingClaims 0)
+  vault totalShares 1000 (dead 1000); LP portfolio capital 889 lockedMm 0 totalIm 0 legs []
+  ours: USDC 10156879369 (start 10000000000); our accounts still open: []
+  CHECK ok   nothing of ours left open [phase W] 
+  CHECK ok   conservation [final phase W] vaultSPL 3120631 vaultBalance 3120631 C+I+R+F+B 3120631 | users 15006879369 + module custody 0 + vault 3120631 (minted 15010000000); C 889 I 2000 R 0 F 3116000 B 1742
+  CHECK ok   bucket sums [final phase W] sum(pfl capital+lockedMm) 889 vs Dex.totalCapital 889; sum(mkt I+B+F) 3119742 vs Dex I+B+F 3119742
+
+phase W: 252 transactions; FAILURES (0): #[]
+
+post-burn signer audit (distinct signer sets after the burn point, both phases):
+  [ours, ours-ins-BTC-receipt-keypair]
+  [ours, ours-buf-BTC-receipt-keypair]
+  [carol, carol-ins-BTC-receipt-keypair]
+  [ours, ours-ins-ETH-receipt-keypair]
+  [ours, ours-buf-ETH-receipt-keypair]
+  [carol, carol-ins-ETH-receipt-keypair]
+  [ours, ours-cross-pfl-keypair]
+  [ours]
+  [ours, ours-canary-pfl-keypair]
+  []
+  [alice, alice-pfl-keypair]
+  [alice]
+  [carol]
+  [bob, bob-pfl-keypair]
+  [bob]
+  [dave, dave-pfl-keypair]
+  [dave]
+  [frank(keeper)]
+TOTAL: 422 transactions, FAILURES (0)
+wall 287132 ms

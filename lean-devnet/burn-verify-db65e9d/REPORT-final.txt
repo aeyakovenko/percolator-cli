@@ -1,0 +1,851 @@
+FINAL AUDIT: percolator-lean proofs vs the FROZEN mainnet code  (2026-12-12)
+=====================================================================================================================
+The owner's question: "can we, for all practical purposes, reliably withdraw our funds from the frozen (immutable)
+mainnet code?"
+
+Scope
+  - All 10 of our proof-gap issues are now closed: #78 #80 #81 #82 #83 #84 #88 #89 #90 #91.
+  - Out of scope by design: counterparty existence, LVR, Pyth and keeper liveness or attacks, compiler correctness and
+    the USDC freeze authority. "Compiler correctness" is out of scope, but WHICH compiler produced the deployed bytes is
+    in scope (section 1).
+  - This builds on REPORT.txt (ccce611/db65e9d) and REPORT-a361ab7.txt.
+  - Nothing was sent to any chain. The only mainnet access is the read-only scan mainnet-readonly-final-state.{ts,txt}.
+  - No upstream file was edited. The live keepers were not touched.
+
+Files (all under lean-devnet/burn-verify-db65e9d/)
+  final/4750c04/{build.sh,elf-log.txt,proofs-log.txt}   HEAD 4750c04: fresh clone, lean-svm 413d10e, all ELFs + whole
+                                                         Verify tree  (tree /home/ubuntu/build-tree/4750c04)
+  final/d27e579/{build.sh,elf-log.txt,proofs-log.txt}   d27e579: the last upstream commit with lean-svm 0a4ed4d and
+                                                         deployed-identical program source  (tree .../d27e579)
+  final/transplant/                                      HEAD tree with ONLY PercolatorVault.lean swapped back to the
+                                                         deployed f55ecf6 source (tree .../4750c04-deployedvault):
+                                                         build.sh, elf-log.txt, proofs-1-log.txt (as-is: 2 modules
+                                                         fail on the missing #95-C helpers), *.diff (the deposit-only
+                                                         decls we removed), proofs-3-log.txt (PROOF-EXIT=0),
+                                                         AuditFinal-transplant-output.txt
+  final/AuditFinal.lean + -output.txt                    axiom audit, HEAD (114 Verify modules)
+  final/AuditFinal-d27e579.lean + -output.txt            same, d27e579
+  final/AuditFinalSelfTest.lean + -output.txt (+ -head-) walker self-test with planted sorry / native_decide / axiom /
+                                                         private sorry
+  lean/FinalExits.lean (+ FinalExitsHead.lean) + FinalExits-{deployed,head}-output.txt   our sim, step 5 (section 5)
+  mainnet-readonly-final-state.{ts,txt}                  read-only: the theorem hypotheses instantiated on the LIVE state
+
+TL;DR
+  Builds and axioms
+  - HEAD 4750c04 and d27e579 both build their whole Verify trees (PROOF-EXIT=0).
+  - Axioms are {propext, Classical.choice, Quot.sound} only, at HEAD, at d27e579 and in the transplant, private
+    constants included.
+  - We found and fixed a memoization bug in OUR walker from the earlier audits. The earlier conclusions still hold
+    (section 2).
+
+  ELFs and compiler
+  - d27e579 (the last commit on lean-svm 0a4ed4d) rebuilds all 6 deployed ELFs byte-identical to the pins.
+  - At HEAD, EVERY ELF differs. The lean-svm bump to 413d10e changes all of them, and the source is unchanged for 5
+    of the 6 programs.
+  - The deployed bytes therefore come from a compiler whose certifier upstream has since fixed for soundness bugs
+    (#54 #58 #60 #64 #48). Every "proven" below rests on those bugs not affecting our six programs, and nobody has
+    checked that.
+
+  Applicability to the deployed source
+  - Core, insurance, reward and matcher: HEAD source == deployed source.
+  - Vault: 9b5196f changed DepositVault only. The transplant build re-checks every vault withdraw / queue / AMM-exit
+    theorem against the deployed vault source.
+  - The 8 issues closed by d27e579 are also re-proved under the deployed-era model.
+
+  The issues
+  - Delivered as asked:
+    - #78 (sums preserved by all 21 live ops; "21 vs 26" = 21 live + 5 retired opcodes);
+    - #80 (finite-DEX-set multi-DEX);
+    - #81 (owner may sign other txs).
+  - Partial or overclaimed:
+    - #82-B is VACUOUS for our vault: it needs withdrawDelaySlots = 0 (ours: 2800, immutable) and an LP with no
+      active legs (ours: 2).
+    - #82-A (pools) covers our queued configuration, but ASSUMES the Core op 9/25 CPI succeeds.
+    - #84 is abstract + a generic frame, plus real owner-signer lemmas.
+    - #88 assumes OI = 0 and settled legs; the losing-leg ClearDeadLeg is unproven.
+    - #89 has no `equity < mm` premise and covers single-leg portfolios only.
+    - #90 proves the Core admission only for fills AT the mark, in the pure model.
+    - #91 assumes unwind progress.
+    - #83 is fine at handler level, but we hold no reward funds.
+
+  Our sim (FinalExits)
+  - Every exit of every fund type pays exactly its entitlement on both trees, at round-11 parameters (2800-slot
+    queues): 422 / 442 txs, 0 failures, 61 / 73 checks.
+  - The reward module runs only on the 413d10e CPI model.
+
+  Mainnet facts (read-only scan)
+  - The frozen state satisfies all bucket sums.
+  - The vault's withdrawDelaySlots = 2800 falsifies #82-B's hypothesis.
+  - The core has 1 DEX.
+  - The DEX predates two in-place core upgrades, so "from genesis" theorems do not describe mainnet. The preservation
+    halves do.
+
+  LIVENESS answer
+  - Pools: practically yes, PROVEN up to the Core CPI contract, at HEAD-model.
+  - Flat core portfolios: PROVEN.
+  - Open cross / canary and the vault LP: work in every simulation, but NOT PROVEN.
+
+  SAFETY gate (section 7)
+  - The gate FAILS for the deployed code (which is immutable, so this is a statement about exposure, not a decision).
+    - #95-C NAV-ramp dilution is a known weakness against the vault's incumbent LP (us) on f55ecf6. Our 2800/2800
+      delays mitigate it, and its profitability there is untested.
+    - Staying put leaves our vault LP exposed to it.
+    - The companion-program share ledgers are not compiled trace invariants.
+    - Rule-boundedness of permissionless ops on open portfolios is only partly proven.
+  - The gate also FAILS for a HEAD redeploy (new ids) until U1-U6 plus the safety items in section 7 are closed:
+    NO-GO.
+
+=====================================================================================================================
+1. ELF IDENTITY: HEAD vs THE DEPLOYED PINS
+=====================================================================================================================
+Builds
+  - Both builds are fresh GitHub clones. "sources == fresh-clone" is asserted in each elf-log. Toolchain lean4 v4.36.0.
+  - Each ELF is built with the same `lean-svm build ... --certify` lines as before.
+  - Every ELF in both builds printed lower / opt / refinement CERTIFIED (24/24 lines each).
+
+  program             deployed pin (abi.ts / on chain)    d27e579 (lean-svm 0a4ed4d)    HEAD 4750c04 (lean-svm 413d10e)
+  percolator          663da39b… 92,696 B   (05ee246)     == pin                         ac38ff65…  108,872 B  DIFFERS
+  oracle_adapter      ed911193… 23,904 B   (747e2c9)     == pin                         842cdd3f…   25,152 B  DIFFERS
+  reward_module       80615818… 27,560 B   (4f1083d)     == pin                         62c0db47…   35,104 B  DIFFERS
+  insurance_module    142bbbf7… 22,800 B   (747e2c9)     == pin                         4ac3546e…   27,464 B  DIFFERS
+  oracle_amm_matcher  be368ba1… 30,872 B   (e9d9b6f)     == pin                         f162fcf6…   35,472 B  DIFFERS
+  percolator_vault    0540bf83… 45,088 B   (f55ecf6)     == pin                         074d7c75…   61,800 B  DIFFERS
+  (governance / incentives: not on mainnet; both differ at HEAD, and their sources changed too.)
+
+Why the HEAD ELFs differ
+  The program-source diff from each deployed commit to HEAD (`git diff <pin> HEAD`, Verify excluded):
+    core (05ee246)                  only a doc comment in Layout.lean (event tags marked historical)
+    insurance + oracle (747e2c9)    InsuranceModule.lean / OracleAdapter.lean unchanged. Core changed between 747e2c9
+                                    and 05ee246, but the deployed core is 05ee246, and a361ab7 rebuilt the
+                                    insurance ELF byte-identical with that core source.
+    reward (4f1083d)                RewardModule.lean unchanged
+    matcher (e9d9b6f)               OracleAmmMatcher.lean unchanged
+    vault (f55ecf6)                 9b5196f only (#95-C, +98 lines): new helpers pvDepositMktCount,
+                                    pvCheckDepositSpotAligned and pvDepositPairsLoop/PairAligned/SkipAccounts.
+                                    They are called ONLY from handleDepositVault. handleWithdrawVault,
+                                    RequestWithdrawVault, CancelWithdrawVault, Request/CancelVaultAmmExit, the
+                                    takeover handler and dispatch are textually identical, and so are their callees.
+  - Five of the six programs have unchanged source, yet every HEAD ELF differs and is 9-37% larger. So the byte change
+    comes from lean-svm 0a4ed4d -> 413d10e (e18beea), i.e. the compiler plus its runtime model. For the vault it is
+    that plus 9b5196f.
+    final/transplant isolates this: the deployed vault source under 413d10e gives 7e4fe735… 53,848 B,
+    which is != the pin 0540bf83… (45,088 B) and != HEAD 074d7c75… (61,800 B). So the compiler alone changes the vault
+    bytes as well.
+
+What the compiler bump means
+  - The deployed bytes are the output of lean-svm 0a4ed4d. Upstream has since closed several lean-svm issues whose
+    titles describe a CERTIFIED ELF that disagrees with a kernel-checked theorem:
+      #54  certified ELF writes an account the theorem says is unchanged (SvmState reused after try/catch)
+      #58  certified ELF succeeds where the theorem says it fails (a store through an input pointer clobbers a spill)
+      #60  Lower drops the error tag of an SvmStep forwarded through a helper
+      #64  an indirect stack access that the model and the sBPF resolve differently
+      #48  fail-open tail-call guard + 4 stack-escape guard bypasses that pass --certify
+      #46 #53 #61 #65  register-allocation / stack-check fixes (mostly false rejections)
+    9731b50 adds "6 soundness & sBPF v3 fixes" on top: a two-word helper error ABI, trap-capable syscalls, Agave
+    v4.3.2 PDA semantics, and a reachable .unreach gate.
+  - Consequence: the per-build certificate the deployed ELFs carry was issued by a validator that upstream itself
+    later found unsound in specific patterns. The 413d10e validator cannot vouch for the deployed bytes, because it
+    emits different bytes.
+  - We did NOT determine whether any deployed program actually contains one of the miscompiled patterns. That needs a
+    per-issue pattern search over the six programs, or running the 413d10e regression suite's detectors against the
+    0a4ed4d output. It was not done here (compiler correctness is out of scope by design).
+  - The honest statement for every theorem below is therefore:
+      a theorem about Lean function F holds for the DEPLOYED bytes iff (i) F's source is the deployed source, and
+      (ii) the 0a4ed4d compiler compiled F correctly. (ii) is the TCB assumption G1. It is now WEAKER than when the
+      programs were deployed, because we know that compiler had soundness bugs.
+  - The empirical side partly compensates:
+    - the mainnet history itself;
+    - our devnet bed, which ran the exact deployed ELFs through 1,134 post-burn txs (REPORT.txt section 4);
+    - the sims below, which run the Lean source, not the ELF.
+    None of these tests the specific miscompile patterns.
+
+The lean-svm bump also changed the SEMANTIC MODEL the theorems are stated in (Runtime.lean +985 lines, CPI):
+  - #55 caller-slot privileges;
+  - #59 nested owner-authorized CPI writeback via an Agave baseline-diff model, i.e. the gap our earlier sims worked
+    around;
+  - #66 CPI data-length cross-checks + 10 MiB cap;
+  - #67 SPL COption key transitions;
+  - #68 SIMD-0459 AccountInfo geometry;
+  - #63 failed CPI aborts the instruction;
+  - P1-03/P1-05 exact lamport conservation, delegate-first precedence.
+So a HEAD theorem means "correct under the improved CPI model". The same statement at d27e579 means "correct under the
+older model that upstream later fixed in those places".
+
+=====================================================================================================================
+2. PROOF BUILDS + AXIOM AUDIT
+=====================================================================================================================
+  HEAD 4750c04
+    - `lake build Percolator <all 114 Verify modules>` -> "Build completed successfully (495 jobs)", PROOF-EXIT=0,
+      23 min. No error, no sorry warning.
+    - The in-file hygiene audits PASSED with nonzero counts in every new namespace, e.g. TypedVaultWithdrawExists 278,
+      TypedVaultWithdrawFinal 95, TypedVaultWithdrawCpi 85, TypedInsWithdrawExists 224, TypedInsWithdrawPayment 62,
+      TypedInsCpiForward 162, TypedRewardClaimTail 283, TypedMarketSumsT3 503, TypedWindDownMulti 72,
+      TypedLiqMode1Chain 84, TypedReduceOnlyForward 89, TypedVaultAmmExit 92, TypedWithdrawQueueNi 94 / NiAgave 41,
+      TypedMultiDexUnscopedExit 34, TypedCoreOwnerScopedNi 26.
+  d27e579
+    - All 6 deployed ELFs == the pins, as tabled above.
+    - `lake build Percolator <all 106 Verify modules>` -> "Build completed successfully (467 jobs)", PROOF-EXIT=0,
+      19 min.
+  Source grep
+    - No sorry / admit / native_decide / bv_decide / implemented_by / extern / axiom / unsafe / opaque /
+      ofReduceBool / trustCompiler / skipKernelTC in any .lean file of the HEAD tree. Comments only, of the
+      "0 sorry" kind.
+    - The diff a361ab7..HEAD is 80 Verify files, +27k lines.
+  Our walker (final/AuditFinal*.lean, run in each tree)
+    #print axioms
+      - 29 headline theorems at HEAD; 23 at d27e579, where the #82/#83 files do not exist yet.
+      - Every one is a subset of {propext, Classical.choice, Quot.sound}.
+    Independent kernel-term walk over EVERY constant whose user name is rooted in Percolator/LeanSVM, now INCLUDING
+    private constants:
+                  constants   theorems   private   LeanSVM.Compiler.*   reachable-axiom union
+      HEAD        63,890      40,725     14,410    5,345                {propext, Quot.sound, Classical.choice}
+      d27e579     59,304      37,985     13,222    4,816                {propext, Quot.sound, Classical.choice}
+      In both trees, 0 constants use anything else.
+    Attributes
+      - @[extern]: 0.
+      - @[implemented_by]: 59 at HEAD and 53 at d27e579, all of them auto-generated `ctorIdx` (non-ctorIdx list
+        empty).
+    WALKER BUG FOUND AND FIXED
+      - The ccce611 / a361ab7 copies of our walker used `return` inside the match arms. In Lean's do-notation that
+        exits the function before the memo write, so a constant's SECOND visit returned no axioms.
+      - The self-test proves it. In batch mode, the old walker reported [] for the planted `sorry` theorem, the
+        native_decide theorem and the custom axiom itself; it caught them only through other constants.
+      - The earlier conclusions still stand. Every axiom's FIRST visit propagates its result up to the rooted constant
+        being walked, so the union and the zero-count were complete. Per-constant attribution was not.
+      - The fixed walker, in final/AuditFinalSelfTest-output.txt (d27e579) and -head-output.txt (HEAD), flags all 6
+        planted constants, including a sorry inside a PRIVATE theorem.
+    The rooted set includes the LeanSVM.Compiler.* constants. This shows only that they are axiom-clean, not that the
+    compiler is correct (section 1).
+
+=====================================================================================================================
+3. DO THE PROOFS APPLY TO THE DEPLOYED CODE?  (per program / handler)
+=====================================================================================================================
+The method has three legs.
+  (a) Source identity: is the handler source at HEAD the deployed source?
+  (b) The d27e579 build: the 8 issues closed by commits <= d27e579 (#78 #80 #81 #84 #88 #89 #90 #91) re-proved against
+      deployed-identical program source AND the deployed compiler / model.
+      - Their headline files (TypedMarketSums*, TypedPortfolioSumsTrace, TypedMultiDex*, TypedCoreOwnerScopedNi,
+        TypedWithdrawQueueNi*, TypedWindDownMulti/Complete, TypedLiq*Chain, TypedReduceOnly*, TypedVaultAmmExit) are
+        textually unchanged d27e579 -> HEAD.
+      - We did NOT diff every imported module's statements. This leg does not need it: the d27e579 build
+        re-proves those 8 issues as-is against the deployed source and the 0a4ed4d model.
+  (c) The transplant build: HEAD Verify with the deployed vault source swapped in.
+"Proven at the deployed bytes" below always means "at the deployed SOURCE, compiled by 0a4ed4d, under G1" (section 1).
+
+  program / handlers holding our funds                source = deployed?   proofs transfer?
+  -------------------------------------------------   ------------------   -------------------------------------------
+  CORE (05ee246): op 7 WithdrawCollateral, op 19      YES (comment-only    YES, through (a) and (b). Every Core theorem
+  CloseAccount, op 13 ClearDeadLeg, op 14             diff)                (#78 #80 #81 #88 #89 #90 core half) holds
+  StartWindDown, op 16 Resolve, op 17 ClaimResolved,                       for the deployed core source under both the
+  op 12 Liquidate, op 10 RefreshLeg, op 9/25 pool                          old and the new CPI model.
+  withdraws, op 23 TradeWithMatcher
+  INSURANCE MODULE (747e2c9): Withdraw (handleWithdrawK  YES (unchanged)   #82-A (1182a96) and #84 are about the
+  kind 0/1), RequestWithdraw, CancelWithdraw,                              deployed source. #82-A exists ONLY under the
+  CloseReceipt                                                             413d10e model, because it was proved after
+                                                                           the bump. It was not re-checked under the
+                                                                           0a4ed4d model.
+  REWARD MODULE (4f1083d): ClaimQuote                 YES (unchanged)      #83 (880b444) is about the deployed source,
+                                                                           413d10e model only.
+  ORACLE_AMM_MATCHER (e9d9b6f): quote body            YES (unchanged)      #90 and #91 are about the deployed source,
+                                                                           both models.
+  VAULT (f55ecf6): WithdrawVault, RequestWithdrawVault  YES for these       #91 (d27e579, both models). #82-B (4750c04)
+  (op 5), CancelWithdrawVault (op 6), Request/Cancel  handlers. NO for     is about functions whose source is
+  VaultAmmExit (ops 7/8)                              DepositVault         unchanged. TRANSPLANT:
+                                                                           PROOF-EXIT=0 after removing only the 9
+                                                                           #95-C deposit-helper decls of
+                                                                           TypedVaultAmmRewards (spec lemmas for
+                                                                           pvDepositMktCount, PairAligned/PairsLoop,
+                                                                           pvCheckDepositSpotAligned,
+                                                                           handleDepositVault_open_requires_
+                                                                           spot_aligned, and the post-#95-C deposit
+                                                                           minShares lemma). It also needed
+                                                                           TypedCompanionSuite's private
+                                                                           depositChecks plus the deposit conjunct of
+                                                                           percolatorVault_deposit_withdraw_nav_
+                                                                           bounds dropped.
+                                                                           TypedVaultWithdrawExists 278 /
+                                                                           WithdrawCpi 85 / WithdrawFinal 95 /
+                                                                           VaultAmmExit 92 / WithdrawQueueNi 94 /
+                                                                           NiAgave 41 (incl. pvDeposit_requires_owner_
+                                                                           signer) check UNCHANGED against the
+                                                                           deployed source; axioms clean (63,829
+                                                                           constants, 0 non-standard). So the
+                                                                           #82-B / #84 / #91 vault theorems transfer
+                                                                           to the deployed source, under the 413d10e
+                                                                           model.
+                                                      (9b5196f)
+  DepositVault (op 2)                                 NO                   The #95-C spec lemmas (live-spot
+                                                                           alignment) exist only for the HEAD deposit.
+                                                                           pvDeposit_requires_owner_signer DOES
+                                                                           re-check against the deployed deposit (in
+                                                                           the transplant). The deployed deposit has
+                                                                           no live-spot alignment: that is the #95-C
+                                                                           NAV-ramp issue, section 7.
+
+=====================================================================================================================
+4. PER ISSUE: what the closing theorems state, and whether that is what we asked for
+=====================================================================================================================
+21 vs 26 ops (resolved)
+  - The deployed core's `dispatch` (05ee246, unchanged) has exactly 21 live branches: opcodes 0, 2, 4-14, 16, 17, 19,
+    21-25.
+  - Opcodes 1, 3, 15, 18 and 20 are retired, and 26-255 are unassigned. All of them fall to
+    `SolanaM.fail invalidInstruction`.
+  - "26 ops" (a361ab7) counts the opcode space 0..25, including the 5 retired values (proved to revert by
+    dispatch_invalid_opcodes_err). "21/21" (c32c780) counts live handlers.
+  - `LiveOp` (TypedChainComposition) has exactly those 21 constructors, mapped one-to-one to the dispatcher's handlers.
+  - The trace theorems quantify over steps `c' = executeChainTxn c progId Core.dispatch ...`, i.e. the real
+    dispatcher. Nothing is missing.
+
+THE MAINNET HISTORY IS NOT A "FROM GENESIS" TRACE (applies to #78 and #80)
+  - The mainnet DEX 7cBysoTz… already existed in round 7 (lean-mainnet-v4.json, core 72310560…). The core program was
+    then upgraded IN PLACE twice under that same DEX: 7f1b1f4f… (r8), then 663da39b… (r9, the deployed one).
+  - Every "from clean InitDex genesis" theorem (programAgaveTrace_*_from_genesis,
+    multiDex_core_flat_withdraw_from_genesis, TypedGenesisFlatExit.core_unconditional_flat_withdraw_from_genesis)
+    therefore does not describe the real history. Part of that history ran older code.
+  - What applies are the PRESERVATION halves: the invariant at a state c0 implies the invariant at every later state
+    under the frozen code. They need the invariant at some state after the last in-place core upgrade (round 9). The burn on 2026-12-12 01:35
+    only freezes the code.
+  - We checked the measurable part on the LIVE state, read-only, at slot 480,590,612
+    (mainnet-readonly-final-state.txt). The DEX has 16 markets and 26 live portfolios. The following all hold:
+      SPL vault 6,932.539569 == V == C + I + R + F + B
+      Σ(capital + lockedMm) == C
+      ΣI == I, ΣR == R, ΣF == F, ΣB == B
+      per-market OI, and per-portfolio leg sums == totals
+  - So `TypedChainBucketSumsConserved` holds at the real frozen state, and the preservation lemmas carry it forward.
+  - The full global invariant `w.Inv` (many more clauses) is NOT checked on chain. As in every earlier report, it
+    remains an assumption about the live state.
+  - The core program has exactly ONE DEX today. #80's MultiDexHistory covers any future foreign DEX.
+
+#78 bucket sums for all ops                         DELIVERED (as preservation; the "from genesis" form does not fit
+                                                    mainnet, see above)
+  - TypedMarketSumsTrace.programAgaveTrace_bucketSums_from_genesis : CleanGenesis -> InitDexStep -> trace c1 cN ->
+    VaultScopedTrace -> Inv cN ∧ TypedChainBucketSumsConserved cN.
+  - Its content is programAgaveTrace_preserves_marketSums + typedChainStep_preserves_portfolioSums: the sums are
+    preserved by every step of every trace, over all 21 live ops, including the CPI-entered and matcher steps.
+  - Non-vacuous: a concrete InitDex genesis witness exists.
+  - The endpoint premise `sums` of the exit theorems is now dischargeable from any state where it holds. For us, that
+    is the measured frozen state.
+
+#80 single-DEX scope                                DELIVERED (finite-DEX-set reading)
+  - multiDex_core_flat_withdraw_from_genesis replaces VaultScopedTrace with `MultiDexHistory w dexSet`. In that
+    history, every Core tx's metas[0] lies in a finite list dexSet, and the world's vault-seed domain covers all 256
+    bumps of each listed DEX (MultiDexSeedDomain).
+  - A finite history uses finitely many DEXes, so this is a fair reading of "anyone may create another DEX". Non-vacuity
+    is shown by a kernel-checked 2-DEX world.
+  - Caveats:
+    (i)  It is again stated from genesis. The owner-scoped suffix with `UsesDexSet` is the part that applies to us.
+    (ii) A Core tx whose slot 0 is not a listed DEX is not representable as a step. Such txs fail the magic check
+         anyway. Minor.
+
+#81 owner must sign nothing                         DELIVERED
+  - core_unconditional_flat_withdraw_with_owner_other_txs takes an OwnerScopedHistory of steps with
+    `CoreTxDisjointFromPortfolio := owner ∉ signers ∨ no writable meta is pflKey`. So the owner may trade other
+    portfolios, sign foreign-program txs and use read-only references.
+  - Remaining premises: VaultScopedTrace (or #80's MultiDexHistory), Inv at c0, the endpoint sums (#78),
+    FlatNonDelegatedPortfolioAt at c0 (every leg inactive or FLAT, IM = lockedMm = 0, matcherCtx = 0), and SPL
+    well-formedness of the mint and destination.
+  - Exactly what we asked for.
+
+#82 compiled withdrawal existence (vault + pools)   PARTIAL; overclaimed in the commit messages
+  No closing comment. The closing commits are 1182a96 (#82-A) and 4750c04 (#82-B).
+  A. Insurance / buffer pools: TypedInsWithdrawExists.handleWithdrawK_exists (and the kind 0/1 wrappers) and
+     TypedInsWithdrawPayment.handleWithdrawK_payment_exists.
+     Good:
+       - The compiled module handler returns .ok.
+       - It covers the QUEUED path (`delayed`: delay > 0 -> pending > 0 ∧ burn <= pending ∧ unlock <= slot), which
+         matches mainnet's 2800.
+       - It burns exactly `burn` shares and pays wdPayNat = min(floor(burn*I_cash/S), floor(burn*exitCap/pending)).
+       - It sets pending / exitCap exactly. At the final state: destTok += payout, vaultPda -= payout, market cash
+         bucket -= payout.
+     BUT the Core half of the CPI is a HYPOTHESIS:
+       - WdHyps.pay -> PayPre.callee : CalleeOk ..., and PayExtra.contract : PayContract ... for the payment version.
+         Both say that Core, invoked with op 9/25 and this payout, returns 0 with the exact SPL deltas.
+       - Nothing discharges them against Core.handleWithdrawInsurance / handleWithdrawBuffer. A grep finds CalleeOk,
+         PayContract and CoreVaultWithdrawPaymentContract only in their defining files.
+       - The nearest thing is TypedInsCpiNonVacuity (+264 lines after d27e579, read in full). It links a
+         `faithfulCoreCpiHandler` to the real Core.dispatch, but proves only ONE concrete DEPOSIT instance
+         (f13_faithful_core_satisfies_deposit_at on a fixed memory image). Nothing there is a WITHDRAW instance or a
+         general discharge, and no #82 file imports it.
+       - WdHyps.market (the market read) is assumed too.
+     Read: "the module does its part, provided Core does its part".
+       - Core's part is simple: authority == pool PDA, amount <= I or B, SPL transfer out of the DEX vault.
+       - Our read-only scan shows both authorities are the pool PDAs and both buckets are funded.
+       - But the composition is not proved.
+  B. PercolatorVault: TypedVaultWithdrawFinal.handleWithdrawVault_flat_exists. Its docstring says "Scope: exactly 11
+     accounts (no trailing markets), all 8 portfolio legs inactive, withdrawDelaySlots = 0".
+       - B1Hyp.hdel: withdrawDelaySlots = 0. The mainnet vault has withdrawDelaySlots = 2800, immutable, no admin
+         (scan: the one FAIL line). The theorem is VACUOUS FOR OUR VAULT. The queued path (pvExitCapLimit) is proved
+         only as an isolated helper, never inside a whole-handler run.
+       - FreshHyp.inact: all 8 LP legs INACTIVE. The live LP has 2 active legs (short 71,866 BTC / long 2,324,781 ETH
+         units; totalIm 341.61). They are freed only after a complete unwind, which needs counterparties.
+         Withdrawals with open legs under the 5 x IM gate (n = 11 + k) are what mainnet allows today, and they are not
+         covered.
+       - PayContract / CoreVaultWithdrawPaymentContract: the Core op 7 CPI is ASSUMED to succeed, with exact deltas and
+         the post-CPI gate words.
+     The issue asked: "if a vault receipt's request has matured and postIm == 0 or postIm <= postEq/5, WithdrawVault
+     succeeds and pays exactly the entitlement". Delivered: delay = 0, a flat LP, no trailing markets, the Core CPI
+     assumed. The title "constructive compiled PercolatorVault withdrawal" overstates it for every delay-configured
+     vault, ours included.
+
+#83 reward module                                   DELIVERED at handler level (abstract link assumed); irrelevant to
+                                                    our funds today
+  - handleClaimQuote_exists: under ClaimGuards plus no-overflow facts, the compiled ClaimQuote succeeds, pays
+    floor(pot*bid/(totalBids+virtBids)) through a PDA-signed TransferChecked, and closes the receipt with a rent
+    refund. The SPL transfer is discharged by lean-svm's token model, so this is better than #82.
+  - reward_claim_quote_liveness_and_solvency ties it to an abstract reachable ledger, but the correspondence (hPot,
+    hTot, hVault, pend, ...) is a hypothesis.
+  - FOR US: the scan finds 16 configs, 46 epochs, ALL settled, and 0 open bid receipts. None of our funds are in the
+    reward module. The F pots (14.70 USDC in total) are protocol fees for the buy-and-burn, not ours.
+
+#84 withdraw-queue non-interference                 PARTIAL (generic frame + abstract pool model + owner-signer
+                                                    lemmas)
+  - protected_matured_receipt_ni joins two independent facts, as its docstring says.
+    (i)  A commit frame: a receipt that no meta marks writable is unchanged. This is a generic SVM fact for ANY
+         program, not an analysis of the 15 opcodes.
+    (ii) A PURE Nat model OtherTrace over (I, S, P) with F = 0 and the INSURANCE formulas: others' deposit / request /
+         cancel / withdraw never shrink min(floor(b*I/S), xCap), and maturity is permanent.
+  - The compiled content is the 8 *_requires_owner_signer theorems: a successful ins Close / Cancel / Request /
+    Withdraw or vault Cancel / Request / Withdraw / Deposit naming the receipt forces its stored owner into the
+    signers.
+  - The insurance Deposit (op 1) is not listed. The source requires the owner signature plus the receipt-owner match,
+    so it is fine by inspection.
+  - Not covered:
+    - market events that change I (bad-debt draws, fronting, repayment);
+    - the vault queue's NAV (capital + lockedMm with AMM PnL);
+    - any refinement of the compiled ops into OtherStep.
+  - Adequate for "other users cannot block or shrink my matured request through the queue". Weaker than the claimed
+    "compiled Agave-level receipt non-interference".
+
+#88 end-to-end wind-down exit                       PARTIAL; the composed theorem assumes the hard part
+  - probeBankrupt_sequence_marks_all_bankrupt_legs: for a list of distinct markets where each leg satisfies `Pk` (a
+    real bankruptcy loss bound), k unsigned RefreshLeg(optFlag 2) steps mark every leg. This is the real multi-bankrupt
+    "the probe cannot deadlock" result. Good.
+  - winddown_zero_oi_exit_all_claimants (drain -> Resolve -> ClaimResolved for every claimant, Σ claim <=
+    totalPosPnl, pro-rata, final sweep) has these premises:
+      - `ol : oiLong = 0`, `os : oiShort = 0`: OI ALREADY ZERO;
+      - JOk.settled: every leg cleared has entryK == kSide and posPnl == 0 (settled, not losing);
+      - `hdr`: the supplied legs drain rawBasis / activeLegs to exactly 0;
+      - `sw`: the insurance / buffer authorities are set (true on mainnet).
+  - The constructive ClearDeadLeg lemmas are op13_clearDeadLeg_constructive (settled, side OI = 0) and
+    op13_clearDeadLeg_winddown_nonzero_oi (OI > 0 but `notLosing : entryK <= kSide`, stale oracle).
+  - We scanned the theorem STATEMENTS (not just the names) of TypedWindDownTrace, TypedOutageExit,
+    TypedMultiMarketOutageExit, TypedGeneralLiveness, TypedWindDownAndLiveness and TypedLiqForwardHelpers for
+    clearDeadIx / handleClearDeadLeg. The only constructive op-13 results are the two lemmas above (plus the Dead
+    branch of #89, which carries the same `settled` and `zeroOi` premises).
+  - NO constructive theorem covers ClearDeadLeg of a LOSING / bankrupt-marked leg. That is the settlement-moves branch
+    (sf > 0, trailing-sibling freshness check), the shortfall charge to insurance / buffer and the OI-reducing branch,
+    and it is exactly the #66 two-bankrupt-leg case the issue was about.
+  - The issue asked "from ANY reachable WINDDOWN state ... drives every side's OI to 0". The theorem assumes OI = 0 and
+    settled legs, while real wind-down starts with OI > 0 (mainnet now: BTC 71,866, ETH 2,324,781). Overclaim.
+  - Our sims exercise the missing branch concretely (REPORT.txt scenario A; section 5 phase W).
+
+#89 liquidation existence                           PARTIAL; overclaimed theorem name
+  - undercollateralized_portfolio_admits_liquidation takes as HYPOTHESIS one of DeadConditions / Mode0ChainConditions
+    / Mode1ChainConditions, and concludes that the matching instruction succeeds.
+  - There is no `equity < mm` premise and no lemma that equity < mm implies one of the three condition sets.
+  - Mode 0 and Mode 1 both require `other : every other leg inactive or FLAT`, i.e. SINGLE-LEG portfolios.
+    DeadConditions needs a settled leg on a zero-OI side.
+  - Our cross and canary are TWO-leg portfolios, so neither is covered.
+  - Mode 1 also needs a keeper portfolio with no leg in that market and all other legs flat.
+  - Being liquidated is not how we exit, but "anyone can always remove an underwater cross portfolio" is unproved.
+
+#90 reduce-only admission                           PARTIAL (matcher quote body + pure Core model, not composed)
+  - trader_reducing_close_forward_core_and_matcher. Under QuoteHyps:
+    - the feed is accepted within confidence;
+    - mode 1 or 4;
+    - the AMM leg is refreshed this slot and not bankrupt-marked;
+    - the price lies within mark ± maxMove (the divergence guard the issue allowed);
+    - no-overflow side conditions.
+  - Under those, the compiled `oracleAmmQuoteBody` fills exactly min(min(req, maxFill), oppositeInventory) > 0. It is
+    really independent of the #59 entry cap, the pause flag (paused gates only inventory-INCREASING fills), and the
+    surcharges.
+  - The Core half is a PURE-model statement (imAfterClose ... = some w), and only for a fill exactly AT THE MARK
+    (`quotePrice = markP ->`). With the live 2-3 bps half-spread, real fills are not at the mark, so that conjunct is
+    vacuous for them.
+  - Not composed: the outer handleOracleAmmQuote, Core op 23's CPI round-trip, and the compiled Core IM check.
+  - Opposite inventory > 0 (the counterparty) is assumed, by design.
+
+#91 vault AMM exit                                  DELIVERED for trigger / cancel; "enables withdraw" is gate-level
+                                                    and assumes progress
+  - Compiled results:
+    - vault_amm_exit_trigger_iff / cancel_guard_iff;
+    - dust_request_cannot_trigger_amm_exit (whole compiled handler);
+    - amm_exit_mode_reduce_only (after exitUnlockSlot, only reducing fills).
+  - vault_totalPendingShares_conserved is over an abstract Reach ledger, with deltas typed by the compiled ops (no
+    refinement).
+  - vault_amm_exit_enables_lp_withdraw assumes UnwindProgress (the counterparty, out of scope) and concludes only that
+    the 5 x IM gate helper and pvExitCapLimit succeed, not WithdrawVault.
+
+Overclaims worth sending upstream (for the user to decide; nothing filed)
+  U1 #82-B needs withdrawDelaySlots = 0, a flat LP and n = 11, so it is vacuous for every delay-configured vault
+     (mainnet). Ask for the delay > 0 path through the whole handler, and for n = 11 + k with open legs under the gate.
+  U2 #82-A/B assume CalleeOk / PayContract / CoreVaultWithdrawPaymentContract. Ask for their discharge against
+     Core.handleWithdrawInsurance / handleWithdrawBuffer / handleWithdrawCollateral (Core-side existence for the
+     module-PDA signer).
+  U3 #88 has no constructive ClearDeadLeg for a losing / bankrupt-marked leg (sf > 0, OI > 0). The composed exit
+     assumes OI = 0 and settled legs.
+  U4 #89's theorem name promises `equity < mm`, but there is no such premise, and only single-leg portfolios are
+     covered.
+  U5 #90 proves the Core admission only for fills at the mark price, in the pure model.
+  U6 Deployments that were upgraded in place need a state-based headline ("Inv ∧ sums at c0 => exit"), not "from clean
+     genesis". The preservation lemmas exist; the headline does not.
+
+=====================================================================================================================
+5. OWN SIM: every exit path of our fund types on the real handlers  (lean/FinalExits.lean)
+=====================================================================================================================
+What the sim is
+  - It uses the same library and CPI glue as scenarios A/B/C, labelled as ours. New in this file: the RewardModule
+    dispatch and builders, the optional AMM cooldown, and two CPI-model switches (linkCallees / USE_SIDE, lines
+    109-110).
+  - It executes the real Lean `dispatch` of all six programs on concrete states. It does not execute the ELF.
+
+Trees and runs
+    deployed   tree /home/ubuntu/build-tree/a361ab7: program source == the deployed bytes for all 6 programs;
+               lean-svm 0a4ed4d. 422 txs, FAILURES (0), 61 CHECKs ok, 287 s.
+    HEAD       tree 4750c04: vault 9b5196f, lean-svm 413d10e, run with 413d10e's committed CPI writeback (#59) and the
+               nested side-table workaround OFF. 442 txs, FAILURES (0), 73 CHECKs ok, 407 s.
+               The file is lean/FinalExitsHead.lean: FinalExits.lean with exactly lines 109-110 switched. It does not
+               compile on 0a4ed4d. The output header records the switch.
+  - With the unmodified file, the HEAD tree prints output IDENTICAL to the deployed tree (wall time aside). For every
+    exit we take, neither 9b5196f nor the 413d10e model changes any payout.
+  - The one difference is that only at 413d10e does the reward module run.
+    - On the 0a4ed4d model, StartEpoch returns 408 belowMinBatch: the core -> SPL nested write into the reward quote
+      vault is dropped (the old single-level CPI writeback; REPORT.txt 3a).
+    - At 413d10e, with linkedCalleeProgs set, the side table is no longer needed: USE_SIDE true and false give
+      byte-identical output.
+
+Parameters (round-11 shape)
+  - vault lockup 2800 and withdrawDelay 2800, i.e. the QUEUED path that #82-B does not cover;
+  - pools cooldown 0 / delay 2800; AMM cooldown 2800; maxFront 5000; maxStale 9000; minMm 1;
+  - IM / MM / liqFee / fee 500 / 250 / 50 / 2;
+  - the only shortcut is maxMove 30 bps (mainnet 5).
+  - Burn-time signer audit: after setup, only user keys, users' fresh account keypairs, the keeper frank, or no signer.
+
+Our positions
+  - a cross of 31 BTC long / 31 ETH short (~18x) on 343.27 collateral;
+  - a $10 canary;
+  - vault LP 3,775.97;
+  - 686.54 in each of the 4 pools.
+  Third parties: carol +300 per insurance pool, alice / bob / dave traders, a second reward bidder.
+
+Payout == independently computed entitlement, every row (identical on both trees unless noted)
+  (These values were grepped from the two output files. The cross / canary / vault / pool payout CHECK lines are
+  identical between the files; md5 of the extracted lines matches.)
+  fund                                         phase L (live oracle)            phase W (wind-down)
+  cross: reduce-only close vs AMM, op 7,      392.870000 == capital            1,077.970000 == capital, after
+    CloseAccount                                                                ClaimResolved credited 372 + 372
+  canary                                       11.443998                        32.476999
+  vault: RequestWithdrawVault -> 2800 slots    3,719.169017                     3,353.736112
+    -> WithdrawVault (receipt auto-closed)
+  insurance BTC / ETH (Request -> 2800 ->      686.539 / 686.539                686.539 / 686.539
+    Withdraw)
+  buffer BTC / ETH                             686.539 / 686.539                624.379115 / 570.639143 (the
+                                                                                buffers absorbed the bad debt)
+  reward ClaimQuote, ours / 2nd bidder         HEAD only: 0.322106 / 0.161053   HEAD only: 0.337521 / 0.168760
+
+Formulas checked
+  - vault = min(floor(burn * (capital + lockedMm) / totalShares), floor(burn * exitCap / pending)), with exitCap
+    checked at request time;
+  - pools = min(floor(burn * cash / S), floor(burn * exitCap / pending));
+  - reward = floor(Q * b / (B + Bvirt)), receipt closed + rent; StartEpoch pulled exactly F_m.
+
+Phase W
+  - alice was bankrupt on BOTH markets, bob on BTC, dave on ETH.
+  - With signers = [], keepers ran:
+    - RefreshLeg probeBankrupt (optFlag 2) on alice's legs;
+    - ClearDeadLeg on every leg with OI > 0, including the LOSING legs that #88's constructive lemmas do not cover;
+    - Resolve x2;
+    - ClaimResolved for every holder in arbitrary order.
+  - Σ claims <= totalPosPnl and <= realizedPool. Each claim == floor(posPnl * num / den).
+  - Resolution was 100% (num == den), because insurance + buffer covered the bad debt. So the pro-rata HAIRCUT branch
+    was NOT exercised here. Scenario A of REPORT.txt and the devnet bed did exercise it (33.92 of 35.15).
+
+Conservation and bucket sums
+  - Held at every phase on both trees: SPL vault == V == C+I+R+F+B, users + vault == supply, Σ(capital + lockedMm)
+    == C, Σ market buckets == Dex buckets.
+  - Nothing of ours is left open.
+
+Residual, all of it accounted for
+  - phase L:
+    - C 0.000985: LP dust behind the 1,000 dead vault shares;
+    - I 0.002000 and B 0.002000: each pool's 1,000-atom dead-share seed, taken from OUR first deposits (by design);
+    - F 2.716 on the deployed tree, where the reward module did not run; 0 at HEAD.
+    - At HEAD each reward quote vault keeps a 0.874841 rollover. That is not stranded: the next StartEpoch re-auctions
+      it.
+  - phase W: C 0.000889, I 0.002000, B 0.001742, and the same rollover (1.051718, plus 1 atom of pendingClaims dust).
+
+Findings from the run
+  - STALE VAULT CAP. The cap snapshotted at request time would have paid 3,715.656016 against a live 3,719.169017.
+    We are the only LP, so the 3.513001 difference would have gone to the dead shares. CancelWithdrawVault plus a
+    re-request, the README procedure costing another 2,800 slots, recovered it. Same effect as scenario B.
+  - 108 (5 x IM gate): with alice's inventory on the AMM, our FULL WithdrawVault is refused.
+    - A permissionless RequestVaultAmmExit (vault op 7), then alice's reduce-only close during the 2800-slot AMM
+      cooldown, made it admissible.
+    - This is the #91 path, and it needs the counterparty to close (out of scope by design, but it is the operative
+      condition for our vault).
+  - 603 utilCapExceeded: a third party's same-side open is refused while the AMM is at ~1.7x LP equity.
+  - 501 before maturity: refused, by design.
+  - 125: ClaimResolved on legs already freed by ClearDeadLeg; it does not apply to them.
+
+Caveat (as in scenario C)
+  - Our glue is not shown to satisfy CpiPolicyAgave or lean-svm's CPI spec. So the run is CONSISTENT with the
+    theorems, not an instance of them.
+  - It tests the Lean SOURCE, not the 0a4ed4d bytes (section 1).
+
+=====================================================================================================================
+6. VERDICT: can we reclaim our funds from the frozen mainnet code?  (liveness; part 2 of the owner's gate)
+=====================================================================================================================
+Legend
+  - PROVEN-DEPLOYED: a kernel-checked theorem about the deployed source, re-checked against the deployed source in
+    our own build (d27e579, or the transplant for the vault). It holds for the deployed bytes under G1.
+  - PROVEN-HEAD: the theorem exists only at HEAD, or only under the 413d10e model.
+  Every PROVEN carries G1: the deployed bytes come from lean-svm 0a4ed4d, which has since-fixed certifier soundness
+  bugs (section 1).
+  "Our" state comes from mainnet-readonly-final-state.txt (live, read-only).
+
+  fund type             our live state                  liveness status                     why / remaining gap
+  --------------------  ------------------------------  ----------------------------------  ---------------------------------------------
+  cross portfolio       193.42 capital + 165.88         ONCE FLAT: PROVEN-DEPLOYED          #81 owner-scoped flat exit + #78 sums
+                        lockedMm; 2 OPEN legs           (op 7 pays all capital, no matter   (measured to hold at the frozen state) +
+                        (BTC long 69,796, ETH short     what others do and despite the      #80 multi-DEX. Remaining: Inv at the frozen
+                        2,257,813)                      owner's other txs).                 state (assumed), G1.
+                                                        BECOMING FLAT with a live oracle:   Needs a counterparty (out of scope). Even
+                                                        NOT PROVEN.                         given one, #90 is the quote body + a pure
+                                                                                            Core model at the MARK only; the op 23 round
+                                                                                            trip is not composed.
+                                                        BECOMING FLAT via wind-down (dead   #88 composes only settled / zero-OI legs and
+                                                        oracle): PARTIAL.                   probe-marking. The losing-leg ClearDeadLeg
+                                                                                            is not constructive. EXERCISED in our sims
+                                                                                            (here, scenario A, devnet).
+  canary portfolio      2.63 + 4.86; 2 open legs;       as cross                            as cross. Its expected end is liquidation;
+                        designed to be liquidated                                           #89 covers single-leg portfolios only.
+  vault LP shares       3,774,221,784 of 3,774,222,784  NOT PROVEN, at any commit.          #82-B needs withdrawDelaySlots = 0 (ours:
+                        shares; LP equity ~3,756.89;                                        2800, immutable), all LP legs inactive
+                        the LP holds 2 open legs                                            (ours: 2 active) and n = 11, and it assumes
+                        (totalIm 341.61)                                                    the Core op 7 CPI. The queued path is proved
+                                                                                            only as a helper. #91 needs UnwindProgress
+                                                                                            (a counterparty) and proves only the gate.
+                                                                                            The handlers we would use are UNCHANGED
+                                                                                            source (9b5196f touches deposit only). The
+                                                                                            transplant re-checks every vault-withdraw /
+                                                                                            AMM-exit / queue theorem on the deployed
+                                                                                            source, so nothing is lost by 9b5196f;
+                                                                                            there is just nothing that covers our
+                                                                                            configuration. EXERCISED: RequestWithdraw ->
+                                                                                            2800 -> Withdraw pays exactly
+                                                                                            min(live, cap) on both trees, after the AMM
+                                                                                            is unwound by a counterparty
+                                                                                            (RequestVaultAmmExit + trader closes).
+  insurance pools (x2)  686,539,000 of 686,540,000      PROVEN-HEAD (413d10e model),        #82-A handleWithdrawK_exists /
+                        shares each; I = 686.54,        CONDITIONAL on the Core CPI.        _payment_exists covers OUR configuration
+                        insFronted 0                    Source == deployed.                 (delay 2800, the queued path, kind 0).
+                                                                                            It ASSUMES Core op 9 succeeds (CalleeOk /
+                                                                                            PayContract): pool-PDA signer, amount <= I,
+                                                                                            SPL transfer. Not re-proved under 0a4ed4d.
+                                                                                            Queue NI #84 (owner-signer lemmas + abstract
+                                                                                            model) at both. EXERCISED on both trees:
+                                                                                            exact payout.
+  buffer pools (x2)     686,539,000 of 686,540,000      PROVEN-HEAD, CONDITIONAL on Core    as insurance, kind 1 / Core op 25.
+                        shares each; B = 686.54         op 25.                              EXERCISED: exact payout (also after
+                                                                                            absorbing bad debt in wind-down).
+  reward module         NONE held: 0 open bid           n/a for us. ClaimQuote: PROVEN-     #83 handler-level existence; the abstract
+                        receipts, all 46 epochs         HEAD (413d10e model only).          link is assumed. Our sim could not run it on
+                        settled                                                             the 0a4ed4d model (CPI writeback limitation);
+                                                                                            it is exact at HEAD.
+
+Remaining assumptions, in plain words
+  1. Compiler (G1). The deployed ELFs are what lean-svm 0a4ed4d produced, and that compiler's certificate checker was
+     later found unsound in specific code patterns. Every "proven" above trusts that none of those patterns occurs in
+     our six programs. Nobody has checked that.
+  2. Starting state. The theorems need the full global invariant at the frozen mainnet state. We measured the money
+     part (all bucket sums, SPL == ledger) and it holds; the other clauses are assumed.
+  3. Cross-program calls. Withdrawing from a pool or the vault means the module calling Core. Upstream proves the
+     module side and ASSUMES the Core side behaves. The Core side is simple and the sims confirm it, but it is not a
+     theorem.
+  4. Closing open positions (cross, canary, the vault's AMM inventory) needs someone on the other side of the trade,
+     or a dead oracle followed by wind-down. Counterparty existence is out of scope by design, but it is the operative
+     condition for two of our five fund types.
+  5. A matured vault / pool request pays min(value at request, value now). Withdrawing everything at the current value
+     may need a cancel + re-request (another 2800 slots). Otherwise the difference stays with the dead shares (3.51 in
+     the sim).
+
+Answer to the owner's question
+  - For all practical purposes, YES for the pools and for flat core portfolios.
+    - The code paths are proven to do the right thing up to the Core CPI step.
+    - That step is simple, and our sims and devnet bed always pay exactly.
+  - For the cross / canary and the vault LP, the practical answer is still YES.
+    - Our sims and the devnet burn bed drove every one of them to an exact, complete exit on the deployed source.
+    - Wind-down works without any counterparty.
+  - But it is NOT PROVEN for those two.
+    - The vault theorem is vacuous for our immutable 2800-slot delay.
+    - The open-position exit needs counterparties or a wind-down whose losing-leg step is unproven.
+  - Everything rests on the deployed compiler (assumption 1), which is now known to have had bugs.
+
+=====================================================================================================================
+7. SAFETY: is the bounty UNCLAIMABLE?  (the owner's new mainnet gate, part 1)
+=====================================================================================================================
+The gate: nobody but the rightful owner can extract value from any prize account. The prize accounts are the insurance
++ buffer pools, PercolatorVault and its AMM LP portfolio, our cross / canary portfolios, and the reward pot.
+Out of scope: keeper / oracle / LVR / counterparty, the compiler, the USDC freeze. LVR / counterparty is excluded, so
+"someone trades against the AMM at the posted price" is not extraction. A share-pricing / NAV-timing transfer between
+LPs IS extraction.
+
+(a) CONSERVATION: is the SPL vault balance equal to the sum of all claims, across every fund-moving instruction?
+  Core (one DEX; the SPL vault is the DEX vault PDA)
+    - TypedComposition.programAgaveTrace_preserves_globalInv and typedChainTrace_vault_never_insolvent: over any
+      VaultScopedTrace from w.Inv c0,
+        liabilities = C + I + R + F + B = Dex.vaultBalance <= SPL balance,
+      and the SPL balance can only fall by what Dex.vaultBalance falls (ledger telescoping,
+      typedChainTrace_ledger_telescopes).
+    - #78 TypedMarketSums* / TypedPortfolioSums*: Σ(capital + lockedMm) over portfolios == C, and per-market
+      Σ(I + B + F) == the Dex totals. This is preserved by all 21 live ops, CPI-entered and matcher steps included.
+      So "sum of all claims" is proved down to each account, not just at the DEX level.
+    - Holds at the deployed source under both lean-svm models (d27e579 and HEAD).
+    - The starting state: measured to hold on the live frozen state (section 4).
+    - The full `w.Inv` is assumed there, not measured.
+    => PROVEN at deployed source (subject to G1 and to w.Inv at the frozen state).
+  InsuranceModule (pool share ledger over the Core market bucket I or B)
+    - Per-handler share math: InsuranceModule.subsequent_deposit_zero_dilution, withdraw_cash_only_le_I_and_liveness,
+      staying_lp_cash_per_share_non_decreasing, firstDeposit_locks_dead_shares.
+    - The per-transaction delta: TypedModuleMathAndIns.insModule_deposit_withdraw_share_conserved.
+    - Abstract trace models: TypedBufferExitLiveness (buffer cash with shortfall counters) and #84 OtherTrace.
+    - NOT proven: a trace invariant over the COMPILED handlers that pool.totalShares == Σ receipt.shares + dead
+      shares, or that Σ receipt entitlements <= the market bucket at every reachable state. The abstract models are
+      not shown to be refined by the compiled ops.
+    => PARTIAL (deployed source == HEAD source).
+  PercolatorVault (share ledger over the LP portfolio's capital + lockedMm)
+    - Nat-level lemmas in PercolatorVault.lean: pv_withdraw_le_capital, pv_sum_withdrawals_solvent,
+      pv_dead_shares_invariant, pv_donation_attack_unprofitable, and pv_nav_no_dilution_arb, which ASSUMES capital is
+      fixed between deposit and withdraw. #95 showed that assumption is false.
+    - TypedMigrationBounty.bounty_pv_sequential_redemptions (Nat).
+    - #91 vault_totalPendingShares_conserved (an abstract Reach ledger).
+    - NOT proven: a compiled-trace invariant Σ receipt.shares + 1000 dead == vault.totalShares, or that the vault's
+      claims are backed by the LP portfolio.
+    => PARTIAL.
+  RewardModule
+    - TypedRewardExitLiveness.reward_epoch_conserved (abstract Reach).
+    - TypedRewardModuleSpecs.rewardModule_deposit_claim_conserved (per handler pair).
+    - TypedCompanionFixes.rewardModule_startEpoch_excess_rollover_conserved.
+    - #83 handleClaimQuote_exists (handler level).
+    => PARTIAL. It is not a prize we hold: no open bids. The F pots are Core bucket F, covered by the Core rows above.
+
+(b) AUTHORIZATION: does every payout or claim reduction need the owner, or a rule-bound permissionless op?
+  Core
+    - typedChainTrace_no_unauthorized_outflow: ONLY ops 7, 9, 12, 21 and 25 ever lower the SPL balance. Its name
+      overstates it: it restricts WHICH OPS debit the vault, not WHO may sign them.
+    - Signers per debiting op:
+      - op 7 needs the portfolio owner's signature (handler requireSigner + PortfolioHeader.owner match; exercised as
+        refused 111 / missing-signer in our sims);
+      - op 9 needs Market.insuranceAuth, op 25 Market.bufferAuth, op 21 Market.rewardRecipient. All are birth-frozen:
+        w.Frozen + RulesFrozen over every trace. On mainnet all three are program PDAs (scan of REPORT.txt).
+      - op 12 (Liquidate) pays the liquidator a fee out of the victim's claim.
+    - For a FLAT, non-delegated portfolio: N1 / #81 (core_dispatch_preserves_flat_nondelegated,
+      flat_nondelegated_survives_owner_scoped_history). No transaction without the owner's signature, over all 21 ops,
+      can lower its capital. That is the authorization result we want, and it is proven.
+    - For a NON-flat portfolio (our cross and canary today; the vault LP): permissionless settlement, funding, ADL,
+      liquidation and wind-down ops CAN lower capital. The relevant theorems:
+      - TypedCoreExactRules.handleLiquidate_rejects_healthy_victim: per leg, and only in the shortfall = 0 case;
+      - the frozen market rules (RulesFrozen);
+      - the PureKernels / TypedKernelSpecs settlement specs.
+      NOT proven: a complete statement "every permissionless op that lowers a non-flat portfolio's equity does so
+      exactly by the stated rule (mark-to-oracle settlement, capped funding, ADL haircut, liquidation only below MM
+      across ALL legs)". The healthy-victim lemma is per leg. #89's existence theorem is single-leg only.
+  InsuranceModule
+    - #84 ins{Withdraw,Request,Cancel,Close}_requires_owner_signer (compiled). The Deposit handler requires the owner
+      signature + owner match (by inspection).
+    - The pool's Core authority is the pool PDA, so only the module can move I or B, and the module moves them only
+      inside handleWithdrawK under the receipt owner's signature.
+    - Permissionless reductions of a pool's value (bad-debt charge to B, fronting from I) are Core rules, covered by
+      the Core rows above.
+    => owner-only payout PROVEN (compiled, both models). Value-transfer between LPs: see below.
+  PercolatorVault
+    - #84 pv{Withdraw,Request,Cancel,Deposit}_requires_owner_signer. All four re-check against the DEPLOYED vault
+      source (transplant) and also hold at d27e579.
+    - SetVaultMatcher pins the LP portfolio (compiled_pv_setVaultMatcher_pins_lpPfl).
+    - The matcher config needs its authority (oracleAmm_config_requires_authority).
+    - The takeover fee covers the spot gap (compiled_pv_takeover_realized_fee_covers_spot_gap).
+    - KNOWN WEAKNESS ON THE DEPLOYED BYTES (extraction NOT demonstrated for our configuration): #95-C NAV-ramp
+      dilution.
+      - The deployed handleDepositVault (f55ecf6) prices shares at the Core MARK. When the feed jumps past the
+        per-slot maxMoveBps clamp (mainnet: 5 bps/slot, so a 1% move ramps for ~20 slots, ~8 s), a depositor entering
+        mid-ramp mints at the lagging NAV and shares the deterministic catch-up gain with the incumbents. We are the
+        incumbents: we hold 3,774,221,784 of 3,774,222,784 shares.
+      - Upstream's PoC is for an INSTANT vault and is risk-free there. Ours has lockupSlots = 2800 and
+        withdrawDelaySlots = 2800, so the attacker must hold >= 2800 slots and its exit is capped at
+        min(live, NAV at its request).
+      - That makes it risky, not impossible. The attacker can request only after the ramp, then carries >= 2800 slots
+        (~19 min) of inventory exposure with its upside capped at the request snapshot.
+      - Whether a given ramp is profitable for the attacker depends on the jump size versus that exposure.
+      - UNTESTED: neither upstream's PoC (instant vault) nor our sim covers a 2800 / 2800 vault. The FinalExits
+        harness could run it: a mid-ramp deposit, then lockup, request and withdraw, against a no-depositor control.
+        That is open work.
+      - 9b5196f (require markP == feedP for open-vault deposits) fixes this, but only at HEAD. It is NOT on mainnet,
+        and the vault is immutable.
+      - The upstream "no dilution" theorem (pv_nav_no_dilution_arb) does not cover it: it assumes fixed capital.
+    => NOT PROVEN. A known weakness on the deployed bytes; unexploited, and its profitability at 2800 / 2800 is
+       untested. At HEAD: the deposit is fixed, but there is no theorem
+       that the fixed deposit is dilution-free across a ramp. TypedVaultAmmRewards.
+       handleDepositVault_open_requires_spot_aligned proves only that the alignment check runs.
+  RewardModule
+    - Core op 21 needs rewardRecipient (the reward-module PDA, frozen).
+    - The module pays quotes to bidders by auction (#83). That is its purpose, not extraction from us.
+
+(c) NON-INTERFERENCE: across accounts, DEXes and CPI
+  - Across accounts (Core): N1 / #81 for flat portfolios. #84 receipt frame + owner-signer lemmas for receipts.
+  - Across DEXes: TypedMultiDexIsolation.foreign_pda_cannot_sign_vault / foreign_vault_seeds_ne /
+    multiDex_other_dex_preserves_world, and #80's multiDex_core_flat_withdraw_from_genesis. A foreign DEX can neither
+    derive nor sign our DEX vault. The mainnet core has one DEX today.
+  - CPI:
+    - Core <- module CPIs (insurance / vault / matcher) are modelled as `inboundCpi` / `matcherTx` steps under
+      CpiPolicyAgave, i.e. any callee behaviour allowed by lean-svm's single-level model. That is sound for Core-side
+      safety.
+    - The module -> Core direction is ASSUMED, not proved (#82: CalleeOk / PayContract).
+    - Nested writeback (vault -> core -> SPL) is modelled only at 413d10e (#59). The d27e579 / deployed-era model
+      could not represent it (REPORT.txt 3a).
+    => PARTIAL.
+
+Safety verdict per fund type
+                                   at the DEPLOYED bytes                    at HEAD (source as of 4750c04)
+  cross / canary (Core portfolios)  PARTIAL. Owner-only withdraw, Core       same
+                                    conservation and DEX isolation
+                                    PROVEN. Permissionless reductions while
+                                    the legs are OPEN are only partly
+                                    characterized (per-leg healthy-victim
+                                    rejection; no all-leg rule-boundedness
+                                    theorem). PROVEN once FLAT (N1 / #81).
+  insurance pools (kind 0)          PARTIAL. Owner-only payout PROVEN.        same (source identical)
+                                    Pool-ledger conservation not a
+                                    compiled trace invariant; LP-to-LP
+                                    timing transfers (exit ahead of a
+                                    charge, front repaid to dead shares)
+                                    not excluded by any theorem.
+  buffer pools (kind 1)             PARTIAL, as for insurance.                same
+  PercolatorVault + AMM LP          NOT PROVEN. #95-C dilution of             PARTIAL. Deposit fixed (9b5196f), but no
+                                    incumbents is a KNOWN extraction path     dilution-freedom theorem; share ledger
+                                    on f55ecf6 (mitigated, not removed, by    not a compiled invariant; withdraw with
+                                    the 2800 / 2800 delays).                  delay > 0 unproven (#82-B).
+  reward pot (F)                    PROVEN at the Core level (op 21 only      same
+                                    by the frozen PDA; F in the bucket sums).
+                                    Not ours; the module distributes it to
+                                    bidders by design.
+Every "PROVEN at deployed bytes" above carries the section-1 caveat: the deployed ELFs come from lean-svm 0a4ed4d,
+whose certifier upstream has since fixed for soundness bugs (#54 #58 #60 #64 #48).
+
+GO / NO-GO under the gate "(1) bounty provably unclaimable AND (2) funds provably reclaimable"
+  For the code ALREADY deployed, the gate FAILS. Mainnet is immutable, so this is not an update decision. It means
+  staying put keeps the exposures below (notably the vault LP under #95-C).
+    (1) fails for the vault: the safety is not provable, and #95-C is a known, unfixed weakness on f55ecf6.
+    (2) fails for the vault LP (#82-B vacuous at delay 2800) and for open cross positions (no live-oracle exit
+        theorem; it needs a counterparty, which is out of scope, but even the counterparty-given composition is
+        unproved: #90 pure model at the mark only).
+    (2) holds only up to the Core CPI contract for the pools.
+    It holds outright only for FLAT core portfolios.
+  For redeploying HEAD (new program ids), the gate also FAILS today: NO-GO for an update under this gate.
+  What would turn it into a GO, all of them upstream proof work:
+    - U1 + U2 (#82 with delay > 0, open legs, and the Core CPI discharged);
+    - a compiled share-ledger invariant for the pool and vault receipts;
+    - a vault deposit dilution-freedom theorem for the 9b5196f deposit;
+    - an all-leg rule-boundedness theorem for permissionless ops on open portfolios;
+    - U3 (losing-leg ClearDeadLeg);
+    - per-build certificates from a lean-svm without known soundness bugs, i.e. compile with 413d10e+ and deploy
+      THOSE bytes.

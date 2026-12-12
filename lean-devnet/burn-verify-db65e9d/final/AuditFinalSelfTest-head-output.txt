@@ -1,0 +1,30 @@
+/home/ubuntu/percolator-cli/.claude/worktrees/agent-ae65ae66873fa92f3/lean-devnet/burn-verify-db65e9d/final/AuditFinalSelfTest.lean:7:8: warning: declaration uses `sorry`
+/home/ubuntu/percolator-cli/.claude/worktrees/agent-ae65ae66873fa92f3/lean-devnet/burn-verify-db65e9d/final/AuditFinalSelfTest.lean:10:16: warning: declaration uses `sorry`
+independent walk: 38576 constants rooted (by user name) in Percolator/LeanSVM, 23379 theorems, 9335 private, 5345 LeanSVM.Compiler.*; union of reachable axioms = [LeanSVM.BVSelfTest.bogus,
+ sorryAx,
+ LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1,
+ propext,
+ Quot.sound,
+ Classical.choice]; constants using a NON-standard axiom: 6 e.g. [LeanSVM.BVSelfTest.ax,
+ _private._stdin.0.LeanSVM.BVSelfTest.privSorry,
+ LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1,
+ LeanSVM.BVSelfTest.nd,
+ LeanSVM.BVSelfTest.so,
+ LeanSVM.BVSelfTest.bogus]
+independent walk: 38576 constants rooted (by user name) in Percolator/LeanSVM, 23379 theorems, 9335 private, 5345 LeanSVM.Compiler.*; union of reachable axioms = [LeanSVM.BVSelfTest.bogus,
+ sorryAx,
+ LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1,
+ propext,
+ Quot.sound,
+ Classical.choice]; constants using a NON-standard axiom: 6 e.g. [LeanSVM.BVSelfTest.ax,
+ _private._stdin.0.LeanSVM.BVSelfTest.privSorry,
+ LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1,
+ LeanSVM.BVSelfTest.nd,
+ LeanSVM.BVSelfTest.so,
+ LeanSVM.BVSelfTest.bogus]
+planted LeanSVM.BVSelfTest.ax -> [LeanSVM.BVSelfTest.bogus]
+planted _private._stdin.0.LeanSVM.BVSelfTest.privSorry -> [sorryAx]
+planted LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1 -> [LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1]
+planted LeanSVM.BVSelfTest.nd -> [LeanSVM.BVSelfTest.nd._native.native_decide.ax_1_1]
+planted LeanSVM.BVSelfTest.so -> [sorryAx]
+planted LeanSVM.BVSelfTest.bogus -> [LeanSVM.BVSelfTest.bogus]
