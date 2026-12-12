@@ -749,10 +749,16 @@ test("#138.1 liveness-hold through the adapter: the jump the guard is holding ba
   // no usable on-chain price to crank against: the hold refuses rather than posting the unconfirmed update
   w.feed = null; w.slot += 10; w.lastOracleSlot += 1n; w.px = (P0 * 9_940n) / 10_000n;   // (chain moved: no dry shadow) another unconfirmed jump, -60 bps
   const r2 = await k.tick();
-  assert.equal(r2.kind, "error");
-  assert.ok(lines.some((l) => /REFUSING the liveness hold/.test(l)), lines.join("\n"));
+  assert.deepEqual([r2.kind, r2.reason, r2.soon], ["skip", "hold-refused", true], "a refused hold is a fast-polled skip, not a send failure");
+  assert.ok(lines.some((l) => /REFUSING the liveness hold: the on-chain Pyth feed is not usable/.test(l)), lines.join("\n"));
+  // a usable on-chain price, but further from the hold target than holdDriftBps (100): refused too
+  w.feed = onchainAt((btcU.price * 10_200n) / 10_000n); w.slot += 10; w.lastOracleSlot += 1n; w.px = P1;   // yet another unconfirmed jump
+  const r2b = await k.tick();
+  assert.deepEqual([r2b.kind, r2b.reason], ["skip", "hold-refused"]);
+  assert.ok(lines.some((l) => /REFUSING the liveness hold: the on-chain Pyth price .* is more than 100 bps from the hold target/.test(l)), lines.join("\n"));
+  assert.equal(k.stats.sendFailures, 0);
   // the next agreeing update confirms the jump: an ordinary push toward it, with the post
   w.feed = onchainAt(btcU.price); w.slot += 10; w.lastOracleSlot += 1n;
   const r3 = await k.tick();
-  assert.equal(r3.kind, "push", lines.join("\n")); assert.ok(r3.event!.price < P0, `${r3.reason} ${r3.event!.price} vs ${P0}`);
+  assert.equal(r3.kind, "push", lines.join("\n")); assert.ok(r3.event!.price > P0, `${r3.reason} ${r3.event!.price} vs ${P0}`);
 });

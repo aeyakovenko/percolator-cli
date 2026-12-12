@@ -504,8 +504,14 @@ export class QuoteKeeper {
       this.log(`  via adapter: ${r.posted ? "posted Pyth update + crank" : "crank only (on-chain Pyth feed still fresh)"}${live ? `, ${r.txs} tx${r.txs === 1 ? "" : "s"}` : ""}${fund}`);
       return { kind: "push", reason: d.reason, soon: r.capped, event: ev, ageSlots: c.age, spotStatus: v.status };
     } catch (e) {
-      s.sendFailures++;
       const msg = String((e as Error)?.message ?? e);
+      // a liveness hold the hook refused (#138.1: nothing it could crank safely) is a skip, not a send failure; poll
+      // fast so a pending jump is confirmed or dropped on the next tick (nothing was sent)
+      if (/REFUSING the liveness hold/.test(msg)) {
+        if (msg !== this.lastAdapterErr.msg || c.nowMs - this.lastAdapterErr.atMs >= 30_000) { this.lastAdapterErr = { msg, atMs: c.nowMs }; this.log(`WARNING ${msg.slice(0, 240)}`); }
+        return { kind: "skip", reason: "hold-refused", soon: true, ageSlots: c.age, spotStatus: v.status };
+      }
+      s.sendFailures++;
       // oracleSameSlot 126 / oracleClamp 104 (someone else cranked), push-oracle UpdatesNotMonotonic 6000 (someone posted newer)
       const benign = /0x7e\b|"Custom":126\b|0x68\b|"Custom":104\b|0x1770\b|"Custom":6000\b/.test(msg);
       if (msg !== this.lastAdapterErr.msg || c.nowMs - this.lastAdapterErr.atMs >= 30_000) {
