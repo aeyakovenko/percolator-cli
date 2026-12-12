@@ -1,0 +1,205 @@
+--- /home/ubuntu/build-tree/4750c04-deployedvault/TypedVaultAmmRewards.orig.lean	2026-12-12 12:24:47.213713600 +0000
++++ /home/ubuntu/build-tree/4750c04-deployedvault/percolator-lean/Percolator/Verify/TypedVaultAmmRewards.lean	2026-12-12 12:26:02.136432210 +0000
+@@ -140,77 +140,7 @@
+     rw [eMin, eSh]
+     split
+     all_goals first | exact UInt64.le_refl _ | exact Std.min_le_right
+-/-- `DepositVault` trailing-market count: flat vault keeps `n - 10`, open vault needs `n = 11 + 2k` with `k >= 1`. -/
+-def PvMktCountSpec (vaultPfl : AccountView) (n nMkts : UInt64) (s : SvmState) : Prop :=
+-  (s.readU64 (vaultPfl.dataPtr + PflOff.totalIm) = 0 → nMkts = n - 10) ∧
+-  (s.readU64 (vaultPfl.dataPtr + PflOff.totalIm) ≠ 0 → 13 ≤ n ∧ (n - 11) &&& 1 = 0 ∧ nMkts = (n - 11) >>> 1)
+-
+-theorem compiled_pvDepositMktCount_spec {vData : Ptr} {vaultPfl : AccountView} {n nMkts : UInt64} {s t : SvmState}
+-    (h : pvDepositMktCount vData vaultPfl n s = .ok nMkts t) : PvMktCountSpec vaultPfl n nMkts s := by
+-  unfold pvDepositMktCount at h
+-  unfold PvMktCountSpec
+-  svm_symexec +split h
+-  · exact ⟨fun _ => hret, fun hne => absurd hc hne⟩
+-  · exact ⟨fun hz => absurd hz hc, fun _ => ⟨hreq_2.1, hreq_2.2, hret⟩⟩
+-def PvDepositConcl (input : Ptr) (s : SvmState) : Prop := ∃ (n : UInt64) (vault : AccountView) (ix : LeanSVM.ByteSlice)
+-  (progId receipt depositor : Ptr) (minOut curSlot : UInt64) (sI sC : SvmState), Input.parseIxOnly input s = .ok (n,
+-  vault, ix, progId) s ∧ vault.nextCursor s = .ok receipt s ∧ nextCursor receipt s = .ok depositor s ∧ (s.readU32
+-  (dataPtr receipt + PvRecOff.magic) ≠ 0 → sI = s) ∧ (s.readU32 (dataPtr receipt + PvRecOff.magic) = 0 →
+-  pvInitDepositReceipt vault receipt depositor s = .ok () sI) ∧ OracleAmmMatcher.ammOptIxU64 ix 17 9 sI = .ok minOut sI
+-  ∧ PercolatorVault.getClockSlot sI = .ok curSlot sC ∧ ∃ (vaultPfl percProg : AccountView)
+-  (mCtx : Ptr) (nMkts : UInt64) (sM pre navOut aligned : SvmState) (totCap : UInt64),
+-  pvDepositMktCount vault.dataPtr vaultPfl n sC = .ok nMkts sM ∧ PvMktCountSpec vaultPfl n nMkts sC ∧
+-  pvNavCtx nMkts percProg sM = .ok mCtx pre ∧
+-  loadFreshPvNav vault.dataPtr vaultPfl percProg mCtx curSlot 1 pre =
+-  .ok (totCap, totCap) navOut ∧ pvCheckDepositSpotAligned vault.dataPtr vaultPfl percProg
+-  mCtx navOut = .ok () aligned ∧
+-  (8 ≤ aligned.stackSp.toNat → ∃ (mintSh
+-  newTotSh : UInt64) (sPre sPost : SvmState), (aligned.readU64 (vault.dataPtr + PvOff.totalShares) = 0 →
+-  sPre = aligned) ∧
+-  (aligned.readU64 (vault.dataPtr + PvOff.totalShares) ≠ 0 → Math.mulDiv64 (s.readU64 (ix.ptr + 1)) (aligned.readU64
+-  (vault.dataPtr + PvOff.totalShares)) totCap aligned = .ok mintSh sPre) ∧ minOut ≤ mintSh ∧ pvApplyDepositReceipt
+-  (dataPtr receipt) vault.dataPtr (s.readU32 (dataPtr receipt + PvRecOff.magic) != 0) curSlot (s.readU64 (ix.ptr + 1))
+-  mintSh newTotSh sPre = .ok () sPost ∧ (SpanValid (dataPtr receipt) PvRecOff.size → SpanValid vault.dataPtr PvOff.size
+-  → spansDisjoint (dataPtr receipt) PvRecOff.size vault.dataPtr PvOff.size → PvDepositEffects (dataPtr receipt)
+-  vault.dataPtr curSlot (s.readU64 (ix.ptr + 1)) mintSh newTotSh sPre sPost))
+-theorem compiled_pv_deposit_updates_minShares_and_startSlot {input : Ptr} {s s' : SvmState} (h : handleDepositVault
+-  input s = .ok () s') : PvDepositConcl input s := by
+-  unfold handleDepositVault at h
+-  svm_symexec h using [checkPvVault, PercolatorVault.requireNonDup, checkSplTokenProg]
+-  split at h
+-  all_goals rename_i existing
+-  all_goals first
+-    | have fresh := beq_iff_eq.mp existing
+-      iterate 5 rw [← bind_assoc] at h
+-      obtain ⟨_, sI, init, h⟩ := step_bind h
+-      have initialized : pvInitDepositReceipt vault receipt depositor s = .ok () sI := by
+-        simpa only [pvInitDepositReceipt, bind_assoc] using init
+-    | svm_symexec h
+-  all_goals
+-    obtain ⟨minOut, hOpt, h⟩ := (do_bind_pure_ok_iff (by
+-      simp only [OracleAmmMatcher.ammOptIxU64, SvmPeel.PureOp.pureM]) ..).mp h
+-    obtain ⟨curSlot, sC, hClk, h⟩ := step_bind h
+-    refine ⟨n, vault, ix, progId, receipt, depositor, minOut, curSlot, _, sC, hparse, hcursor, hcursor_1,
+-      ?_, ?_, hOpt, hClk, ?_⟩
+-    · first | exact fun _ => rfl | exact fun hne => absurd fresh hne
+-    · first | exact fun _ => initialized | exact fun hz => absurd (beq_iff_eq.mpr hz) existing
+-    obtain ⟨nMkts, sM, hCnt, h⟩ := step_bind h
+-    obtain ⟨mCtx, pre, hCtx, h⟩ := navCtx_bind (n := nMkts) (perc := percProg) h
+-    obtain ⟨⟨totCap, navDep⟩, navOut, hNav, h⟩ := (bind_ok_iff ..).mp h
+-    obtain ⟨_, aligned, hAl, h2⟩ := (bind_ok_iff ..).mp h
+-    replace h := h2
+-    clear h2
+-    svm_symexec h
+-    refine ⟨vaultPfl, percProg, mCtx, nMkts, sM, pre, navOut, aligned, totCap, hCnt,
+-      compiled_pvDepositMktCount_spec hCnt, hCtx, ‹navDep = totCap› ▸ hNav, hAl, fun hroom2 => ?_⟩
+-    subst ‹navDep = totCap›
+-    svm_symexec +split h
+-  all_goals
+-    obtain ⟨_, sPost, hApp, _⟩ := (bind_ok_iff ..).mp h
+-    refine ⟨_, _, _, sPost, ?_, ?_, by assumption, hApp, fun hr hv hd => compiled_pv_applyDeposit_effects hr hv hd hApp⟩
+-  all_goals first
+-    | exact fun h0 => by first | rfl | exact absurd h0 (by assumption)
+-    | exact fun hne => by first | assumption | exact absurd (by assumption) hne
++-- [audit transplant: removed #95-C deposit-only decl; deployed vault source has no pvDepositMktCount]
+ theorem compiled_pv_exitCap_gate_and_cap {rData : Ptr} {burnSh livePayout curSlot payout : UInt64} {s s' : SvmState}
+   (hroom : MathSpecs.StackRoom s 8) (h : pvExitCapLimit rData burnSh livePayout curSlot s = .ok payout s') : 0 <
+   (s.readU64 (rData + PvRecOff.pendingWithdrawShares)).toNat ∧ burnSh ≤ s.readU64 (rData +
+@@ -462,56 +392,7 @@
+       BPS_DEN s2 = .ok maxC s3 ∧
+     feedC ≤ maxC ∧ s3.readU64 (mkt.dataPtr + MktOff.markPrice) = feedP
+ 
+-theorem compiled_pvDepositPairAligned_spec {vData ammData : Ptr} {percProg mkt feed : AccountView}
+-    {curSlot curTs : UInt64} {s t : SvmState}
+-    (h : pvDepositPairAligned vData ammData percProg mkt feed curSlot curTs s = .ok () t) :
+-    PvPairAlignedSpec ammData mkt feed curSlot curTs s := by
+-  unfold pvDepositPairAligned at h
+-  svm_symexec h using [PercolatorVault.requireNonDup]
+-  obtain ⟨mSlot, s1, hLoop, h⟩ := step_bind h
+-  svm_symexec h
+-  obtain ⟨⟨feedP, feedC⟩, s2, hParse, h⟩ := step_bind h
+-  obtain ⟨maxC, s3, hMul, h⟩ := step_bind h
+-  svm_symexec h
+-  exact ⟨mSlot, maxC, feedP, feedC, s1, s2, s3, hreq_6, hLoop, hreq_8, hreq_9, hParse, hMul, hreq_10, hreq_11⟩
+-
+-/-- Every one of the next `k` `(market, feed)` pairs (market cursor `mc`, feed cursor `fc`) is live-spot aligned. -/
+-def PvPairsAligned (vData ammData : Ptr) (percProg : AccountView) (curSlot curTs : UInt64) :
+-    Nat → UInt64 → UInt64 → SvmState → Prop
+-  | 0, _, _, _ => True
+-  | k + 1, mc, fc, s => ∃ (mn fn : UInt64) (s1 s2 s3 : SvmState),
+-    PvPairAlignedSpec ammData mc fc curSlot curTs s ∧
+-    pvDepositPairAligned vData ammData percProg mc fc curSlot curTs s = .ok () s1 ∧
+-    AccountView.nextCursor mc s1 = .ok mn s2 ∧ AccountView.nextCursor fc s2 = .ok fn s3 ∧
+-    PvPairsAligned vData ammData percProg curSlot curTs k mn fn s3
+-
+-theorem compiled_pvDepositPairsLoop_spec {vData ammData : Ptr} {percProg : AccountView} {curSlot curTs : UInt64} :
+-    ∀ (k : Nat) (rem mc fc : UInt64) (s t : SvmState), rem.toNat = k →
+-      pvDepositPairsLoop vData ammData percProg mc fc rem curSlot curTs s = .ok () t →
+-      PvPairsAligned vData ammData percProg curSlot curTs k mc fc s := by
+-  intro k
+-  induction k with
+-  | zero =>
+-    intro _ _ _ _ _ _ _
+-    trivial
+-  | succ k ih =>
+-    intro rem mc fc s t hk h
+-    have hpos : rem > 0 := by
+-      have : 0 < rem.toNat := by omega
+-      exact UInt64.lt_iff_toNat_lt.mpr this
+-    have hrem : (rem - 1).toNat = k := by
+-      have h1 : (1 : UInt64).toNat = 1 := rfl
+-      rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by omega)), h1]
+-      omega
+-    rw [pvDepositPairsLoop] at h
+-    split at h
+-    · obtain ⟨_, s1, hPair, h⟩ := step_bind h
+-      obtain ⟨mn, s2, hMn, h⟩ := step_bind h
+-      obtain ⟨fn, s3, hFn, h⟩ := step_bind h
+-      exact ⟨mn, fn, s1, s2, s3, compiled_pvDepositPairAligned_spec hPair, hPair, hMn, hFn,
+-        ih _ _ _ _ _ hrem h⟩
+-    · exact absurd hpos ‹_›
+-
++-- [audit transplant: removed #95-C deposit-only decl; deployed vault source has no pvDepositPairAligned/PairsLoop]
+ theorem pv_getClockSlotAndTs_ok {slot ts : UInt64} {s s' : SvmState}
+     (h : OracleAdapter.getClockSlotAndTs s = .ok (slot, ts) s') : slot = s.slot ∧ ts = s.unixTimestamp := by
+   unfold OracleAdapter.getClockSlotAndTs at h
+@@ -524,64 +405,7 @@
+   svm_peel_all h
+   simp only [UInt64.add_zero, sl, time, pure_ok_iff] at h
+   exact ⟨congrArg Prod.fst h.1, congrArg Prod.snd h.1⟩
+-/-- Open-vault conclusion of `pvCheckDepositSpotAligned`: bound `ammCtx` plus every `(market, feed)` pair aligned. -/
+-def PvOpenSpotAlignedConcl (vData : Ptr) (vaultPfl percProg : AccountView) (mCtx : Ptr) (s : SvmState) : Prop :=
+-  s.readU64 (vaultPfl.dataPtr + PflOff.totalIm) ≠ 0 →
+-    ∃ (ammCtx feedStart curSlot curTs : UInt64) (sA sB : SvmState),
+-      pvSkipAccounts (s.readU64 (mCtx + 0)) (s.readU64 (mCtx + 16)) s = .ok ammCtx sA ∧
+-      readPubkey sA (keyPtr ammCtx) = readPubkey sA (vaultPfl.dataPtr + PflOff.matcherCtx) ∧
+-      readPubkey sA (ownerPtr ammCtx) = readPubkey sA (vData + PvOff.allowedMatcherProg) ∧
+-      sA.readU64 (ammCtx + ABI.accDataLenOffset) = OracleAmmMatcher.AmmOff.size ∧
+-      sA.readU32 (dataPtr ammCtx + 0) = MAGIC_MRET ∧
+-      nextCursor ammCtx sA = .ok feedStart sA ∧ OracleAdapter.getClockSlotAndTs sA = .ok (curSlot, curTs) sB ∧
+-      curSlot = sA.slot ∧
+-      PvPairsAligned vData (dataPtr ammCtx) percProg curSlot curTs (s.readU64 (mCtx + 16)).toNat
+-        (s.readU64 (mCtx + 0)) feedStart sB
+-
+-theorem compiled_pvCheckDepositSpotAligned_spec {vData : Ptr} {vaultPfl percProg : AccountView} {mCtx : Ptr}
+-    {s t : SvmState} (h : pvCheckDepositSpotAligned vData vaultPfl percProg mCtx s = .ok () t) :
+-    PvOpenSpotAlignedConcl vData vaultPfl percProg mCtx s := by
+-  unfold PvOpenSpotAlignedConcl
+-  intro hc
+-  unfold pvCheckDepositSpotAligned at h
+-  svm_symexec +split h using [PercolatorVault.requireNonDup]
+-  all_goals first | exact absurd ‹_› (by simpa using hc) | skip
+-  obtain ⟨ammCtx, sA, hSkip, h⟩ := step_bind h
+-  svm_symexec h using [PercolatorVault.requireNonDup]
+-  obtain ⟨⟨curSlot, curTs⟩, sB, hClk, h⟩ := step_bind h
+-  exact ⟨ammCtx, feedStart, curSlot, curTs, sA, sB, hSkip, hreq_1, hreq_2, hreq_3, hreq_4, hcursor, hClk,
+-    (pv_getClockSlotAndTs_ok hClk).1,
+-    compiled_pvDepositPairsLoop_spec _ _ _ _ _ _ rfl h⟩
+-
+-/-- #95-C: every successful `DepositVault` executes `pvDepositMktCount` (establishing `PvMktCountSpec` at `sC`),
+-    builds `mCtx` via `pvNavCtx nMkts`, passes that same `mCtx` pointer to `loadFreshPvNav` (producing `navOut`)
+-    and then to `pvCheckDepositSpotAligned` at `navOut`. `PvOpenSpotAlignedConcl` evaluates both the open-inventory
+-    flag (`vaultPfl.totalIm != 0`) and the trailing `(market, feed)` pair list (`mktStart`, `nMkts`) from `navOut`:
+-    when open at `navOut`, it pins `ammCtx` (key `== vaultPfl.matcherCtx`, owner `== allowedMatcherProg`,
+-    `dataLen == AmmOff.size`, `MAGIC_MRET`) and enforces for every one of the `navOut`-read `(market, feed)` pairs:
+-    same-slot `lastOracleSlot`, a non-custom `ammCtx` slot for the market id, the pinned feed accepted with
+-    `feedC <= maxC`, and exact zero-lag spot `markPrice == feedP`. Frame preservation of `mCtx` and `totalIm`
+-    across `loadFreshPvNav` (from `sC`/`pre` to `navOut`) is outside this theorem. -/
+-theorem handleDepositVault_open_requires_spot_aligned {input : Ptr} {s s' : SvmState}
+-    (h : handleDepositVault input s = .ok () s') :
+-    ∃ (n : UInt64) (vault : AccountView) (ix : LeanSVM.ByteSlice) (progId : Ptr) (curSlot : UInt64) (sI sC : SvmState),
+-      Input.parseIxOnly input s = .ok (n, vault, ix, progId) s ∧
+-      PercolatorVault.getClockSlot sI = .ok curSlot sC ∧
+-      ∃ (vaultPfl percProg : AccountView) (mCtx : Ptr) (nMkts totCap : UInt64)
+-        (sM pre navOut aligned : SvmState),
+-        pvDepositMktCount vault.dataPtr vaultPfl n sC = .ok nMkts sM ∧ PvMktCountSpec vaultPfl n nMkts sC ∧
+-        pvNavCtx nMkts percProg sM = .ok mCtx pre ∧
+-        loadFreshPvNav vault.dataPtr vaultPfl percProg mCtx curSlot 1 pre = .ok (totCap, totCap) navOut ∧
+-        pvCheckDepositSpotAligned vault.dataPtr vaultPfl percProg mCtx navOut = .ok () aligned ∧
+-        PvOpenSpotAlignedConcl vault.dataPtr vaultPfl percProg mCtx navOut := by
+-  obtain ⟨n, vault, ix, progId, _, _, _, curSlot, sI, sC, hparse, _, _, _, _, _, hClk, hroom⟩ :=
+-    compiled_pv_deposit_updates_minShares_and_startSlot h
+-  refine ⟨n, vault, ix, progId, curSlot, sI, sC, hparse, hClk, ?_⟩
+-  obtain ⟨vaultPfl, percProg, mCtx, nMkts, sM, pre, navOut, aligned, totCap, hCnt, hSpec, hCtx, hNav, hAl, _⟩ :=
+-    hroom
+-  exact ⟨vaultPfl, percProg, mCtx, nMkts, totCap, sM, pre, navOut, aligned, hCnt, hSpec, hCtx, hNav, hAl,
+-    compiled_pvCheckDepositSpotAligned_spec hAl⟩
+-
++-- [audit transplant: removed #95-C deposit-only decl; deployed vault source has no pvCheckDepositSpotAligned]
+ /-- Compiled summary for the vault bounty. -/
+ theorem vault_bounty_not_claimable : (type_of% (fun input s s' => @compiled_pv_requestWithdraw_locks_timer_and_cap input
+   s s')) ∧ (type_of% (fun rData burnSh livePayout curSlot payout s s' room (h : pvExitCapLimit rData burnSh livePayout

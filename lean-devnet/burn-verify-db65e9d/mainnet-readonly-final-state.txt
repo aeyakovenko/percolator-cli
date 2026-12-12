@@ -1,0 +1,52 @@
+RPC genesis 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d (mainnet-beta = 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d), slot 480590677, 2026-12-12T11:36:05.776Z
+
+[#80 scope] DEX accounts of the core program (getProgramAccounts, dataSize 136)
+  dex 7cBysoTzDtFJjkPqnkwVXQ1ud1ZRrFbzw1uBdXwpoR2p  (ours)
+  OK   1 DEX(es); a foreign DEX is outside VaultScopedTrace but inside #80's MultiDexHistory
+
+[#78 bucket sums at the CURRENT state] markets + portfolios of our DEX, SPL vault balance
+  16 markets, 26 live portfolios (of 26 portfolio-sized accounts), SPL vault 6932.539569
+  V 6932.539569 = C 4168.673117 + I 1373.094148 + R 2.991864 + F 14.696440 + B 1373.084000
+  OK   checkDexInvariants (V == SPL, C+I+R+F+B == V, Σ(capital+lockedMm) == C, ΣI == I, ΣR == R, ΣF == F, ΣB == B, per-market OI, per-portfolio leg sums)
+  market 2 Resolved I 0.001020 insFronted 0.000000 B 0.000000 F 0.000000 R 0.000000 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479151074 (age 1439603) maxStaleness 9000
+  market 10 Active I 0.001000 insFronted 0.000000 B 0.000000 F 1.360350 R 0.001668 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479651089 (age 939588) maxStaleness 9000
+  market 3 Resolved I 0.001040 insFronted 0.000000 B 0.000000 F 0.000000 R 0.000000 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479151568 (age 1439109) maxStaleness 9000
+  market 6 Active I 0.001000 insFronted 0.000000 B 0.000000 F 0.555800 R 0.000009 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479211115 (age 1379562) maxStaleness 9000
+  market 11 Active I 0.001000 insFronted 0.000000 B 0.001000 F 1.357928 R 0.004945 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 480076143 (age 514534) maxStaleness 9000
+  market 16 Active I 686.540000 insFronted 0.000000 B 686.540000 F 1.350928 R 0.260190 oiL 2324781 oiS 2324781 activeLegs 3 lastOracleSlot 480590645 (age 32) maxStaleness 9000
+  market 8 Active I 0.001000 insFronted 0.000000 B 0.000000 F 1.363658 R 0.003811 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479519990 (age 1070687) maxStaleness 9000
+  market 12 Active I 0.001000 insFronted 0.000000 B 0.001000 F 1.357662 R 0.005026 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 480076147 (age 514530) maxStaleness 9000
+  market 13 Active I 0.001000 insFronted 0.000000 B 0.001000 F 1.354654 R 0.002864 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 480324496 (age 266181) maxStaleness 9000
+  market 4 Resolved I 0.001066 insFronted 0.000000 B 0.000000 F 0.000000 R 0.000000 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479151549 (age 1439128) maxStaleness 9000
+  market 9 Active I 0.001000 insFronted 0.000000 B 0.000000 F 1.369592 R 0.001614 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479651157 (age 939520) maxStaleness 9000
+  market 15 Active I 686.540000 insFronted 0.000000 B 686.540000 F 1.350886 R 2.704643 oiL 71866 oiS 71866 activeLegs 3 lastOracleSlot 480590631 (age 46) maxStaleness 9000
+  market 14 Active I 0.001000 insFronted 0.000000 B 0.001000 F 1.354786 R 0.002900 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 480324489 (age 266188) maxStaleness 9000
+  market 7 Active I 0.001000 insFronted 0.000000 B 0.000000 F 1.364432 R 0.004186 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479519954 (age 1070723) maxStaleness 9000
+  market 1 Resolved I 0.001022 insFronted 0.000000 B 0.000000 F 0.000000 R 0.000000 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479151001 (age 1439676) maxStaleness 9000
+  market 5 Active I 0.001000 insFronted 0.000000 B 0.000000 F 0.555764 R 0.000008 oiL 0 oiS 0 activeLegs 0 lastOracleSlot 479211094 (age 1379583) maxStaleness 9000
+
+[our core portfolios] cross prize + canary: open legs => outside FlatNonDelegatedPortfolioAt until closed
+  cross 48Q3AdmQaCbiZqQzfaWxrK5LLC68uwQZoWgKUeMuiXeZ: capital 193.472946 lockedMm 165.865053 totalIm 331.730106 totalMm 165.865053 active legs 2 [m15:long basis 69796, m16:short basis 2257813] matcherCtx 0
+  canary 7Jq8MYJuLxNytDMNjahtu44r2EhbGsrWtdgRf7qyhbQX: capital 2.627266 lockedMm 4.858351 totalIm 9.716701 totalMm 4.858351 active legs 2 [m15:long basis 2070, m16:short basis 66968] matcherCtx 0
+  vault LP (AMM) 3nzqvWWRG3y2etuNNCiVTtZzGdkNPJCvBZ9j42LNh3dc: capital 3586.061978 lockedMm 170.784480 totalIm 341.568958 totalMm 170.784480 active legs 2 [m15:short basis 71866, m16:long basis 2324781] matcherCtx DfJGcF6LvourvRPaedxQA1He5xUaSUzZCViZr9bSwaPS
+
+[vault] PercolatorVault state (TypedVaultWithdrawFinal needs withdrawDelaySlots = 0, n = 11 and all 8 LP legs inactive)
+  lockupSlots 2800 withdrawDelaySlots 2800 totalShares 3774222784 totalPendingShares 0 depositCap 0
+  FAIL withdrawDelaySlots == 0 (hypothesis B1Hyp.hdel of handleWithdrawVault_flat_exists); immutable (no admin)
+  receipt DPHZAMRLsUuhwuQtW7EGQPZ5ZS9GMJtxia1MXL4S1zc8 (ours): shares 3774221784 pending 0 unlock 0 exitCap 0 lastDeposit 480324749
+
+[pools] insurance (kind 0) + buffer (kind 1) pools and our receipts
+  BTC ins pool AibK7DbwxFJyrjf7M34gSd1w6jsW4D6JwuXfpEs8ztGi: kind 0 cooldown 0 withdrawDelay 2800 totalShares 686540000 | our shares 686539000 pending 0 unlock 0 exitCap 0
+  BTC buf pool FiKN17xYaTqEWadvYVKnJwtRWsNsgMxp6825vXsJZBEb: kind 1 cooldown 0 withdrawDelay 2800 totalShares 686540000 | our shares 686539000 pending 0 unlock 0 exitCap 0
+  ETH ins pool GHy9fe5DoTRmJ7KgpstheYWB4qZy4EzYdcM3y5VYtVXn: kind 0 cooldown 0 withdrawDelay 2800 totalShares 686540000 | our shares 686539000 pending 0 unlock 0 exitCap 0
+  ETH buf pool 9SoXqM2YehU2zMxXYjN5QCVwuSHr3F917zkqLWe1KaK9: kind 1 cooldown 0 withdrawDelay 2800 totalShares 686540000 | our shares 686539000 pending 0 unlock 0 exitCap 0
+
+[reward module] configs / epochs / bid receipts owned by the reward program
+  62 accounts; by size: 104B x46, 400B x16
+  cfg 36CUPEKxpSyTRUmAoGoc564MUdjLK3nGQ89HvywJAx46 market J8tfNV5PyKv1ocbueNYfRUPJ2ceV18AGAG9oLKgmgwPr: activeEpochId 14 activeQuote 0 rolloverQuote 58670 pendingClaims 0
+  cfg BVwNdVyna8BTwLN4TyUHvetBidDkTQvXKkdA3BZvEkS5 market 4ENg346oJfpwqwDKEeFsoz4xaeMHdo1hjCTZz3YttGaf: activeEpochId 14 activeQuote 0 rolloverQuote 46972 pendingClaims 0
+  cfg DzLXvVfFMZBM9dzxL8YgSiLJtARo8Qx4NbxoNMXFngc4 market DUM3uwrc9fD6iPax5PjcnyZhBrvjPnNFxtwh7K528oiJ: activeEpochId 9 activeQuote 0 rolloverQuote 46964 pendingClaims 0
+  cfg Ea2cAUy6vbZfjzDP3WJiDKaw3uYhXQDBimiWTTfkrUsF market 2chdwNm8bxtRRiRDbB9HkNKYDpPyovvgkYwTTsVzNF6F: activeEpochId 9 activeQuote 0 rolloverQuote 58641 pendingClaims 0
+  kinds: {"cfg":16,"epoch":46,"bid":0,"other":0} (an open bid receipt would be a claimable/refundable quote; settled epochs with quotePaid == claimedQuote are fully claimed)
+
+verdict: 1 FAIL line(s) (a FAIL here = a theorem hypothesis that the live mainnet state does NOT satisfy, or an invariant violation)
