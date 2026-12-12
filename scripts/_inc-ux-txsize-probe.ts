@@ -30,7 +30,7 @@ const openOf = (p: Portfolio) => p.legs.filter((l) => l.side !== SIDE.FLAT && l.
   const cps: TransactionInstruction[] = [];
   for (const k of [mani.prizes?.userCross, mani.canary?.portfolio, mani.prizes?.retired?.userCrossRound10].filter((x) => typeof x === "string")) { const b = await acct(conn, new PublicKey(k)); if (b) for (const l of openOf(parsePortfolio(b))) cps.push(refreshLeg(P, { dex: DEX, market: l.market, portfolio: new PublicKey(k) })); }
   const own = markets.map((m) => refreshLeg(P, { dex: DEX, market: m, portfolio: LP }));
-  const tail = [incSubmitReceipt(INC, { cfg, targetKey: VAULT, epoch: 0n, receipt: rc.publicKey }),
+  const tail = [incSubmitReceipt(INC, { cfg, targetKey: VAULT, epoch: 0n, receipt: rc.publicKey, owner: alex.publicKey }),
     pvDeposit(PV, { dex: DEX, mint: USDC, vault: deriveDexVault(P, DEX)[0] }, { vault: VAULT, receipt: rc.publicKey, owner: alex.publicKey, vaultPortfolio: LP, percolatorProgram: P, openLegMarkets: markets, sourceToken: getAssociatedTokenAddressSync(USDC, alex.publicKey), amount: 1_000_000n })];
   const size = async (ixs: TransactionInstruction[]) => { const tx = new Transaction({ feePayer: alex.publicKey, recentBlockhash: (await conn.getLatestBlockhash()).blockhash }).add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }), ...ixs);
     return tx.serialize({ requireAllSignatures: false, verifySignatures: false }).length; };

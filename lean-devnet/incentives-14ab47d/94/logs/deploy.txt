@@ -1,0 +1,6 @@
+  OK   incentives_module 14ab47d Qh251WQvodn1SSQFVb6VhFxDFbEQcZohVGaBpP3BCmD: on-chain code sha256 8f5bd637964d49048369292fbb5c9d1344f2b6ad2f16d96604768f65407ada69 == the 14ab47d build (28320 B), upgrade authority = the funder
+  OK   OLD incentives CQRNKW8uKiozHDmGryWk7FtuyJRxrtcquXnWZrrgzfCc: on-chain sha256 5a21bda746285eeeb1b456f764c5d9f31acdafd1fb6261eda5f3f30d845c02fc == the 8b17ebc build (27392 B)
+  OK   governance CanbFWMBBXQyrupbrTHfUuvRS8aPBpsfmcDthdYyQHhN (deployed for 8b17ebc): on-chain sha256 6611b54e341386cdb057adc49c3a75adf0bfc478c559d517b7596081ffb221c0 == the fe3ad04 governance_module.so (19768 B; identical to 8b17ebc's): reused, not redeployed
+07:19:11.818 
+=== deploy: 3 ok, 0 failed
+exit=0

@@ -84,7 +84,11 @@ test("InitEpochPool / AllocRecord(Pool) / SubmitReceipt / ClaimEpoch builders ==
   // SubmitReceipt(2) of alice (ETH insurance) and bob (BTC buffer): the pool is the receipt's target's
   for (const [n, tk] of [["alice", INSP], ["bob", BUFP]] as [string, PublicKey][]) {
     const [s] = ofNew(txIxs(`SubmitReceipt(${n})`)), receipt = new PublicKey(s.keys[4].pubkey);
-    sameIx(incSubmitReceipt(INC, { cfg: CFG, targetKey: tk, epoch: 2n, receipt }), s);
+    // 14ab47d appends the receipt owner (signer, read-only) as a 6th account; the first five are the fe3ad04 capture
+    const owner = PublicKey.unique(), b = incSubmitReceipt(INC, { cfg: CFG, targetKey: tk, epoch: 2n, receipt, owner });
+    assert.equal(s.keys.length, 5, "fe3ad04 capture: 5 accounts");
+    sameIx(Object.assign(Object.create(Object.getPrototypeOf(b)), b, { keys: b.keys.slice(0, 5) }), s);
+    assert.equal(b.keys.length, 6); assert.ok(b.keys[5].pubkey.equals(owner) && b.keys[5].isSigner && !b.keys[5].isWritable);
     assert.ok(new PublicKey(s.keys[2].pubkey).equals(deriveIncPoolFor(INC, CFG, tk, 2n)));
   }
   // ClaimEpoch(2) of alice: account list unchanged (8), the pool derived from checkpoint.target

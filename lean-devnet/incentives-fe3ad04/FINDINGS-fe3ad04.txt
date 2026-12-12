@@ -116,6 +116,8 @@ FINDING (medium, behaviour change, UX / keeper): every target now needs its OWN 
    epoch 2, its pool never existed, and the same grace step went to epoch 3 ("submit (epoch 3)"): their epoch-2 buffer rewards
    (the 2,400,000 slice) are lost and never minted. No funds at risk; users of a quiet target lose whole epochs unless someone
    (keeper / client) opens every target's pool every epoch.
+   [2026-12-12, 14ab47d: SubmitReceipt is owner-signed (#95-B): a keeper can still OPEN every target's pool each epoch
+    (InitEpochPool stays permissionless), but it can no longer SUBMIT anybody's receipt — see lean-devnet/incentives-14ab47d.]
 
 OLD WRAPPERS: lean-devnet/gov-veto-8b17ebc/run.sh and lean-devnet/incentive-ux/run.sh now run the fe3ad04 defaults of the
   updated scripts but would tee into the 8b17ebc evidence dirs: use lean-devnet/incentives-fe3ad04/{gov-veto,ux}/run.sh.

@@ -46,7 +46,7 @@ const RUNTIME_HELP: [RegExp, string][] = [
   [/InvalidAccountData|invalid account data/i, "an account has the wrong size or layout (e.g. a token account that does not exist, or a receipt of another program version)"],
   [/UninitializedAccount/i, "an account that must exist does not (create it first: e.g. your token account)"],
   [/AccountAlreadyInitialized|already in use/i, "that account already exists"],
-  [/NotEnoughAccountKeys/i, "the instruction is missing accounts (client bug)"],
+  [/NotEnoughAccountKeys/i, "the instruction is missing accounts (client bug; incentives 14ab47d+: SubmitReceipt needs the receipt owner as a 6th, signing account — an older client sends 5)"],
 ];
 
 export interface ExplainedError { program: string | null; kind: LeanProgramKind | null; code: number | null; name: string; help: string; line: string }

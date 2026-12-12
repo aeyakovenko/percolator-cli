@@ -1,0 +1,81 @@
+{
+ "incNew": "Qh251WQvodn1SSQFVb6VhFxDFbEQcZohVGaBpP3BCmD",
+ "incNewSha256": "8f5bd637964d49048369292fbb5c9d1344f2b6ad2f16d96604768f65407ada69",
+ "incNewLen": 28320,
+ "incOld": "BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP",
+ "incOldSha256": "4cd1a7a62fe393ce60da1a191d0241f4402247be83845f0637ae9d0152555b1a",
+ "setup": {
+  "hana": "GgVabKPc6aD6KdATcn6rdmfTt6GpNXhFY1Cp1EkSodxc",
+  "tom": "iuqayDtCmAfnpjw1oDhg8s7TS1hGcMjbNRbaXCdjj2a",
+  "sam": "6Cp55J7c2kpNnsPHvhvcuPfChS8VSKknCoAvRTthtuwc",
+  "rcHana": "9PZkXi8a6UR8iRU5CQLNWWHLEx31GbrwhfavQZmWkEop",
+  "rcTom": "AjwBGLR9UL4E9CBQhn3q1iG3LxoWB54VTS1rmC3XrhkQ"
+ },
+ "dist": {
+  "sig": "65wo6CcfVQ7MxHfvJuMnh2yqtRiBS8iGsZjPiUSoZFpDFyMFdjgbDZusHwRnA3JbuZrVz7afTqQFYUcL21N51Sf8",
+  "genesis": "532185258",
+  "cfgOld": "BxewRkXQbW7XiHfeqxMprJ4dc4XAHHuqw9xiGY4Yn1uf",
+  "cfgNew": "GuQM9wQfBr63a5JSxf3Kwk8w9iLZNT4Wk3T9nDR7FEdk",
+  "mintOld": "5V6Tt1SXvaFLz3R8sraMc9LCDU6dgctRJNW5TbKrVJDu",
+  "mintNew": "CgQiNUsRMkxmV9RFRWqp95ofZ5934VNZFinYqLvj18Wx"
+ },
+ "run": {
+  "E": "1",
+  "setup": "5Bwhd5mG2Fpn4qm8HUmPFHzDxH5H7SEU2dgfw1jsTUMy6Gk3JsQyj4wkfQboibBvwyDqD7wS4ZTNfUqPpN99WfTC",
+  "attackOld": {
+   "sig": "62Qp4pFaZtmp2ms5Buk5MJJa5EzK83WjmYVNPpeCVYqY5Jo3xs8eWXKq96fMLQu2DzuiVXoWy665mh825qLWDdnq",
+   "slot": "532185470",
+   "watermark": "532185470"
+  },
+  "refusedNew": {
+   "notOwner816": "3oN8LesGRCpNpSESCmq3Kw6myWNho348Gv8t36bVcE772oXgh55DANB15pZxnZrADvGDAnEpssNfHPs4MBZPW1jb",
+   "missingSignature": "5WcSeWWZyaWoPVGrY7bEngRV5u6NTRnbz6pto9UJQtfSx6aYC2FH4EDuES638ddTd6pLzMAQitu9LgNBuY6gb8Qs",
+   "notEnoughAccounts": "3nUqP5ujzY99stQqGxrcXo8cr2Xq4inBUrngk3FWMsc9ZopH61Yt6mCEp7gVz2QGtKipbJY5jeWWLRKznYh2vuU5"
+  },
+  "zeroNew": {
+   "sig": "66DSkErbUiv2Q5Q4N9bPYYH4tHE3dbiwuCLozS2BrcXSqjyimySumufMw5Mhsnn5fP9R34vtGe7f5x6WHu2xBVRA",
+   "slot": "532185490"
+  },
+  "grace": {
+   "old_hana": {
+    "sig": "vvoAyD6PmFrtxcTasXSriyWui7sRZLccFSttQ9oBatXXnL7wo6WaaMvzAtsWotE2jrLwxztWiM4jQeRGmC9cqJM",
+    "slot": "532185671",
+    "score": "0",
+    "watermark": "532185658"
+   },
+   "old_tom": {
+    "sig": "2p3hXZSGdFCd9k1qSKMgQesGQVpy6qhNEgPUAXkgdry6raunZBcVWive6N7UdL456tSdnUsBRgZyXtnbNcXGWMk2",
+    "slot": "532185676",
+    "score": "1",
+    "watermark": "532185658"
+   },
+   "new_hana": {
+    "sig": "5axwMfjLwyDTHyWde6YPSmxnnNQgwcsG3KqjoMg8XYYn5hmMePSm2KbDjAFdCR8ByHCq3n8GQsbH7pYiir5neK3q",
+    "slot": "532185680",
+    "score": "1",
+    "watermark": "532185658"
+   },
+   "new_tom": {
+    "sig": "218jFatGb62SVypUjc1wPtwgYP1MYknhudDW91sudH7HVFJaWqMvj32jCtstgr3b51LoSYstSyLG8FbfWST7vcVZ",
+    "slot": "532185685",
+    "score": "1",
+    "watermark": "532185658"
+   }
+  },
+  "claims": {
+   "oldHana": "59Dcd8toMprkFuhiFsWQYqZRYqRhvzNX1kDsSEmR9oGS2wNescdQF8iXf9GDSWpfxyu1HHbW7NJL6BJwuaxKDU3g",
+   "oldTom": {
+    "sig": "5NCFBpK78A1hFr99gFf6D9HkwdA3hbPfGSEP44eUHSxDXKN4ByLXVdxs8ufs2UcX1Sq7Ma7kcubXwwPqDNDQTAj7",
+    "minted": "1000000"
+   },
+   "new_hana": {
+    "sig": "uqtBP63Bif2PeBPivgntmK9WwobF9S6ARVo6oHEdtadDxMnqPbC3G8X439846rCv5dUnYXzmjHHkaFifhM1Vd5i",
+    "minted": "500000"
+   },
+   "new_tom": {
+    "sig": "2sN8h8o9PdaeamvefPpgxjt1GWzwHR6JgrF4AsZBm7QULkJnWu5wCEpVxWYCmmJRJTZyByAd49hGW77JfMy3X21Q",
+    "minted": "500000"
+   }
+  }
+ }
+}

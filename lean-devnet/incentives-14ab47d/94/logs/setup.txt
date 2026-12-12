@@ -1,0 +1,9 @@
+07:19:13.873   tx  fund alice FstBL73ZQhX1NU6scMui6vGpqqnQ7Apd92cJYqBp5g3b (SOL + $100.000000 bed USDC): slot 532185703 [L8nDpPvTrmRzVvJQVEw4ug7oLgQFDU8WGxxn6z6FddAgkvoqjoqzkjkKXLJnKVHc1GbJtkbA6ujnX3BZGLr9oRx]
+07:19:14.527   tx  fund bob FPPAmShag7TpstW4GF287swh9tqxbDPPRZCmL7RWQrn (SOL + $5.000000 bed USDC): slot 532185707 [2uYKf8aRttgyKKzYFx9YebipH1UZEqJ6YeS1PCAijTpaZgeQCGdi8jsGTS8hcS2WQiuqJsggSrahMwYKm71Te6VG]
+07:19:15.631   tx  fund mallory EHrTwrWjHxXpZBtq8orCymMBd1NcN5LYovYxngAFRqRp (SOL + $1.000000 bed USDC): slot 532185710 [4M4R9DfKCnhFG1sy6vvcX66jBmPXfoo25DYLEc1NnhBzC3ZoLJ3ptrKzKAqFNziAhkyEHkcXqDm7d2a3tQaGg3XB]
+07:19:15.642   alice-ethins exists
+07:19:15.665   bob-btcbuf exists
+07:19:15.728   [after the setup deposits] BTC buffer pool: Market.buffer $0.029586 (NAV), totalShares 10000000, cumBadDebtPaid $9.970415, market Active; ETH insurance pool: NAV $120.000000, totalShares 120000000
+07:19:15.731 
+=== setup: 0 ok, 0 failed
+exit=0

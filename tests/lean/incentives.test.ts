@@ -60,9 +60,10 @@ test("top-up of a registered vault receipt: SubmitReceipt(current epoch) FIRST, 
   assert.deepEqual(kinds(ixs), [`inc:${INC_IX.SubmitReceipt}`, `pv:${PV_IX.DepositVault}`]);
   const sub = ixs[0];
   assert.deepEqual([...sub.data], [INC_IX.SubmitReceipt, 0]);
-  assert.deepEqual(sub.keys.map((k) => k.pubkey.toBase58()), [CFG, deriveIncTarget(INC, CFG, VAULT), deriveIncPool(INC, TV, 2n), deriveIncCheckpoint(INC, CFG, RECEIPT), RECEIPT].map((k) => k.toBase58()));
-  assert.deepEqual(sub.keys.map((k) => k.isWritable), [false, false, true, true, false], "the receipt is read-only for the distributor");
-  assert.ok(sub.keys.every((k) => !k.isSigner), "a plain submit needs no signature");
+  assert.deepEqual(sub.keys.map((k) => k.pubkey.toBase58()), [CFG, deriveIncTarget(INC, CFG, VAULT), deriveIncPool(INC, TV, 2n), deriveIncCheckpoint(INC, CFG, RECEIPT), RECEIPT, depArgs.owner].map((k) => k.toBase58()));
+  assert.deepEqual(sub.keys.map((k) => k.isWritable), [false, false, true, true, false, false], "the receipt is read-only for the distributor");
+  // 14ab47d (#95-B): every SubmitReceipt is signed by the receipt owner (the depositor, who signs the deposit anyway)
+  assert.deepEqual(sub.keys.map((k) => k.isSigner), [false, false, false, false, false, true], "only the receipt owner signs the submit");
 });
 
 test("first submission ever in an epoch nobody opened: AllocRecord checkpoint, AllocRecord pool, InitEpochPool, SubmitReceipt, then the deposit", async () => {

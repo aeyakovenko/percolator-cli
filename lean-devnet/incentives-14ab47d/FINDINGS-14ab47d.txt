@@ -1,0 +1,107 @@
+percolator-lean 14ab47d "fix(incentives): owner-signed SubmitReceipt + zero-delta watermark preservation (#95-B)"
+DEVNET ONLY (IncentivesModule is not part of the mainnet set; nothing was sent to mainnet). 2026-12-12, Helius devnet RPC.
+
+BUILD (ELF-only, /home/ubuntu/build-tree/14ab47d: fresh GitHub clone at 14ab47d34ce1, tree c2c25128, cache from ../1429313)
+  elf-only.sh / elf-diff.txt here. Versus fe3ad04 and 1429313 (its parent) ONLY incentives_module.so changes:
+    incentives_module.so  28,368 B 4cd1a7a6… (fe3ad04 = 1429313)  ->  28,320 B 8f5bd637964d49048369292fbb5c9d1344f2b6ad2f16d96604768f65407ada69
+    (= the 28,320 B of the commit message; CERTIFIED, 0 unverified peephole rewrites). governance_module.so = 1429313's
+    9146fe2d… (differs from fe3ad04 because of 1429313, not 14ab47d). The other six ELFs are byte-identical to both.
+  Source change (Percolator/IncentivesModule.lean, read as data): handleSubmitReceipt now needs n >= 6 accounts, the 6th
+  = the receipt owner (receipt @40 vault / @48 pool): non-dup (816), signer (MissingRequiredSignature), key == owner (816);
+  checked after the checkpoint cfg/receipt/target match. lastCountedSlot advances only when delta > 0. checkForfeit is
+  no longer called by SubmitReceipt (the owner signs every call anyway). Layouts, PDAs, data [2, forfeit] and every other instruction unchanged.
+
+DEPLOYMENT: incentives 14ab47d at a FRESH id Qh251WQvodn1SSQFVb6VhFxDFbEQcZohVGaBpP3BCmD (on-chain sha256 == the build,
+  upgrade authority = the devnet funder) [5jMGcjnjjSwjhvEWeEfJ73LqWz4PPfqwiS9NhNv6N2VzwkoAKNLpTfg9b24dkM4m2qpzg3qDAr3feUz1nCoixZiP].
+  OLD = fe3ad04 BJo1TfY4ypKyAXiKbTGqXHqiPDnXz2nNL4BR9xtLbZHP, on-chain sha256 4cd1a7a6… == the fe3ad04 build (checked).
+  Nothing of the governance 1429313 check (other agent, lean-devnet/gov-1429313/) was touched.
+
+(a)+(b) #95-B SIDE BY SIDE: scripts/_inc-95b-devnet.ts, logs/01..05, txs-95b-b1.jsonl, state-95b-b1.json   16 ok / 0 failed
+  Bed: round-11 devnet mirror (lean-devnet/f55ecf6), ETH insurance pool at share price exactly 1. hana (victim) and tom
+  (her untouched twin, the control) each deposit 1 atom = 1 share before the test epoch; sam = a stranger. Two
+  distributors in ONE InitIncentives transaction (same genesis 532185258): OLD cfg BxewRkXQ… on BJo1, NEW cfg GuQM9wQf…
+  on Qh25; one genesis target (the pool, weight 10000), 1,000,000 / epoch, 200-slot epochs. Test epoch 1.
+  A 1-share receipt scores floor(1 x dt / 200): 1 for the whole window, 0 for any part of it.
+
+  (a) CONTROL on fe3ad04 — #95-B reproduced:
+    sam submits HANA's receipt, the 5-account form, signed by sam only, 12 slots into the epoch: LANDS, credits 0, and moves
+      her lastCountedSlot 0 -> 532185470 [62Qp4pFaZtmp2ms5Buk5MJJa5EzK83WjmYVNPpeCVYqY5Jo3xs8eWXKq96fMLQu2DzuiVXoWy665mh825qLWDdnq]
+    hana's honest grace submit (owner-signed) counts only the 188 slots left: floor(188/200) = 0 [vvoAyD6PmFrtxcTasXSriyWui7sRZLccFSttQ9oBatXXnL7wo6WaaMvzAtsWotE2jrLwxztWiM4jQeRGmC9cqJM]
+    tom (same 1 share, same epoch, never touched) scores 1 [2p3hXZSGdFCd9k1qSKMgQesGQVpy6qhNEgPUAXkgdry6raunZBcVWive6N7UdL456tSdnUsBRgZyXtnbNcXGWMk2]
+    hana's ClaimEpoch(1): 810 nothingToClaim [59Dcd8toMprkFuhiFsWQYqZRYqRhvzNX1kDsSEmR9oGS2wNescdQF8iXf9GDSWpfxyu1HHbW7NJL6BJwuaxKDU3g]
+    tom's claim mints 1,000,000 — the WHOLE epoch (the stranger's tx redirected hana's half to the other scorer)
+      [5NCFBpK78A1hFr99gFf6D9HkwdA3hbPfGSEP44eUHSxDXKN4ByLXVdxs8ufs2UcX1Sq7Ma7kcubXwwPqDNDQTAj7]
+  (b) 14ab47d — fixed:
+    sam's submits of hana's receipt, each its own transaction, all refused, checkpoint + pool bytes identical afterwards:
+      sam as the 6th (owner) account, signed  -> custom 816 inc.notOwner        [3oN8LesGRCpNpSESCmq3Kw6myWNho348Gv8t36bVcE772oXgh55DANB15pZxnZrADvGDAnEpssNfHPs4MBZPW1jb]
+      hana's key as the 6th account, unsigned -> MissingRequiredSignature       [5WcSeWWZyaWoPVGrY7bEngRV5u6NTRnbz6pto9UJQtfSx6aYC2FH4EDuES638ddTd6pLzMAQitu9LgNBuY6gb8Qs]
+      the 5-account fe3ad04 form              -> NotEnoughAccountKeys           [3nUqP5ujzY99stQqGxrcXo8cr2Xq4inBUrngk3FWMsc9ZopH61Yt6mCEp7gVz2QGtKipbJY5jeWWLRKznYh2vuU5]
+    hana's OWN early submit (32 slots in, owner-signed, delta 0) lands and leaves lastCountedSlot at 0 (score 0, lastEpoch 1,
+      pool totalScore 0; scope: a FRESH checkpoint — on fe3ad04 the same zero-credit submit moved it to the submit slot;
+      a non-zero earlier watermark is covered by the upstream proof / boring_86, not by this run) [66DSkErbUiv2Q5Q4N9bPYYH4tHE3dbiwuCLozS2BrcXSqjyimySumufMw5Mhsnn5fP9R34vtGe7f5x6WHu2xBVRA]
+    her grace submit (built by incSubmitNow: "submit-prev", owner = 6th account, signer, read-only) scores the FULL window,
+      floor(200/200) = 1, watermark -> 532185658 = epoch end [5axwMfjLwyDTHyWde6YPSmxnnNQgwcsG3KqjoMg8XYYn5hmMePSm2KbDjAFdCR8ByHCq3n8GQsbH7pYiir5neK3q];
+      tom 1 [218jFatGb62SVypUjc1wPtwgYP1MYknhudDW91sudH7HVFJaWqMvj32jCtstgr3b51LoSYstSyLG8FbfWST7vcVZ]
+    claims: hana 500,000 [uqtBP63Bif2PeBPivgntmK9WwobF9S6ARVo6oHEdtadDxMnqPbC3G8X439846rCv5dUnYXzmjHHkaFifhM1Vd5i] +
+      tom 500,000 [2sN8h8o9PdaeamvefPpgxjt1GWzwHR6JgrF4AsZBm7QULkJnWu5wCEpVxWYCmmJRJTZyByAd49hGW77JfMy3X21Q]
+    client: incSubmitNow(owner = sam, hana's receipt) -> status "not-owner", 0 instructions (no checkpoint / pool rent).
+  Compatibility: this client's 6-account owner-signed submit LANDS on fe3ad04 too (the old program reads 5 accounts and
+    the 6th only for a forfeit): tom's and hana's OLD grace submits above.
+
+(c) REGRESSION
+  #94 per-target scenario, scripts/_inc-94-devnet.ts on the SAME drained bed as the fe3ad04 run (alice / bob reused, bob's
+    buffer receipt predates the drain; new distributors and a new mallory receipt, key prefix r14-), OLD = 8b17ebc CQRN…,
+    NEW = Qh25 (14ab47d). Every SubmitReceipt now signed by its owner while the funder pays the fee. 94/logs/, 94/txs-94.jsonl
+    deploy 3 ok, dist 1 ok, run 14 ok / 0 failed:
+      epoch C  OLD 8b17ebc alice 952,380 bob 47,619      | NEW 14ab47d alice 500,000 bob 500,000
+      epoch M  OLD 8b17ebc alice 225,734 bob 11,286 mallory 762,978 (#94 reproduced) | NEW 14ab47d alice 500,000 bob 7,288 mallory 492,711
+      item 4 claim binding 802, own-target control claim 500,000, mallory exits with $0.999999.
+  UX journey, scripts/_inc-ux-devnet.ts against Qh25 (ux/run.sh, 400-slot epochs, four fresh wallets per tag):
+    g1: exit 0, 74 OK / 10 FAIL lines (every FAIL line is an expected refusal, as in fe3ad04 f1). Two harness artefacts,
+        neither caused by 14ab47d: "ClaimEpoch(0) BEFORE the claim window" shows OK with "0 tx … LANDED (expected a
+        refusal)" — the UX refuse() helper reports a tx it never sees confirmed within its ~24 s poll as "LANDED" / OK (0 signatures
+        were found for vera; the simulation shows 809, and vera's in-window claim landed and its repeat got 808, so no
+        early claim happened); and "MISSED window for e2 grace"
+        (step 8 ran past the epoch-2 grace window), which skipped 6 grace submits + 2 claims of f1. Hence g2:
+    g2 (clean re-run): exit 0, no MISSED window, 92 steps = 81 OK + 11 expected refusals — step for step the same outcomes
+        as fe3ad04 f1 (only the order of alex's two last CloseReceiptCheckpoint steps differs). Every submit is signed by
+        the user who owns the receipt (incSubmitNow, the raw grace submits, and the wrappers that ran: pvDepositWithSubmit
+        e.g. alex's top-up [5CStW6gJdmWYYeRGtS27aq6bAChxeCjNbrp8BzrRbqhNpgQGHjwRK3ppvcvSQN4cZ5K798U4qVEQwXMdWkfYwpPP: its
+        SubmitReceipt has 6 accounts, alex = 6th, signer], pvRequestWithdrawWithSubmit, insRequestWithdrawWithSubmit x5;
+        pvCancelWithdrawWithSubmit / insCancelWithdrawWithSubmit ran on queued receipts, where the planner correctly adds no
+        submit; insDepositWithSubmit was not exercised on chain — unit tests only). Per-pool mints equal their caps less
+        <= 1 atom of rounding; all receipts and checkpoints closed with the rent back.
+
+CLIENT (src/lean/incentives-module.ts, errors.ts)
+  incSubmitReceipt(inc, { cfg, targetKey, epoch, receipt, owner, forfeit? }): keys [cfg, target record, pool w, checkpoint w,
+    receipt, OWNER (signer, read-only)], data [2, forfeit]; `forfeitOwner` removed (owner is required, forfeit is a flag).
+    Byte-exact against the devnet captures (tests/lean/incentives-14ab47d.test.ts, fixtures/inc-14ab47d.json).
+  incSubmitFirst / incSubmitNow: new status "not-owner" — a receipt whose owner (receipt @40 / @48) is not `owner` gets
+    NOTHING planned (no setup, no rent); every planned submit carries `owner` as the signer. All six ...WithSubmit wrappers
+    pass their own `owner` (who signs the change anyway); called with another wallet they add no submit.
+  Docs: header (14ab47d section), builder / planner / incSubmitNow comments no longer say "permissionless" or "a keeper";
+    816 text names submits; NotEnoughAccountKeys text names the 5-account (pre-14ab47d) submit.
+  The CLI README has no IncentivesModule section; the "keeper submits for users" idea lived in
+    lean-devnet/incentive-ux/FINDINGS.md row 2 and incentives-fe3ad04/FINDINGS-fe3ad04.txt: both carry a dated
+    "superseded by 14ab47d" note (pool opening stays permissionless; submitting does not).
+  Scripts: _inc-ux-devnet.ts (raw submits signed by the user; default IUX_INC = Qh25), _inc-ux-txsize-probe.ts,
+    _gov-veto-devnet.ts (ivy signs her receipts' submits; typechecked, NOT re-run here), _inc-94-devnet.ts
+    (INC94_VER / INC94_OUT / INC94_RUN / INC94_NEW_KEYPAIR for re-runs; owners sign; the 8b17ebc submit stays 5 accounts).
+  npm run test:unit 199/199, typecheck, typecheck:scripts, typecheck:tests green.
+
+UX GOTCHAS (new with 14ab47d)
+  1. An integration built for fe3ad04 (5-account SubmitReceipt) now fails with NotEnoughAccountKeys — a runtime error,
+     not a custom code; old wallets / scripts must upgrade. The new 6-account form works on both builds.
+  2. No keeper, relayer or "submit for everybody" service is possible any more: each receipt owner signs every submit
+     (full pay = a submit during the epoch + one in its grace window + the claim, per receipt per epoch). A sponsor can still
+     pay the fee and rent (owner co-signs: the #94 run did exactly that), and anybody can still OPEN pools
+     (InitEpochPool), so the "quiet target loses its epoch" problem of fe3ad04 can still be fixed by a pool-opening keeper.
+  3. A receipt held by a program (PDA owner) can only be submitted by that program via invoke_signed — e.g. a receipt
+     owned by a vault / multisig PDA earns no incentives unless its program grows a SubmitReceipt CPI (inferred from the
+     code; not exercised on devnet).
+  4. Unchanged by 14ab47d: a zero-credit submit still ROLLS the checkpoint into the pool's epoch (lastEpoch, score reset),
+     so an owner's zero-credit submit of epoch E inside E-1's grace window still makes E-1 unsubmittable (806). Only the
+     owner can do that now, and incSubmitFirst never sends a zero-credit submit ("nothing").
+  5. The fe3ad04 deployment BJo1 stays on devnet with the #95-B behaviour (devnet only, left as is).
+  NOT RE-RUN: scripts/_gov-veto-devnet.ts (ivy now co-signs her receipts' submits; typechecked only). No src/ table pins the
+  incentives ELF hash or id (grep 4cd1a7a6 / BJo1TfY4 in src/: nothing), so nothing else to bump.
