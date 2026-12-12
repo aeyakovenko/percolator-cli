@@ -371,7 +371,11 @@ export class PythAdapterPusher {
    * Custom feed write), given the predicted new mark. `dry` = decide and predict only.
    * Throws (and sends nothing) when there is no fresh cross-checked Pyth update: the keeper must not crank blind.
    */
-  async push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean; forcePost?: boolean }): Promise<PythPushResult> {
+  async push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean; forcePost?: boolean;
+    /** a LIVENESS HOLD (the keeper has no trusted spot, e.g. a jump waiting for confirmation): the latest Hermes update
+     *  is NOT posted (it may be exactly the unconfirmed price); the crank runs against the price already on chain,
+     *  and only while that price is within `tolBps` of the hold target (issue #138.1). */
+    hold?: { price: bigint; tolBps: bigint } }): Promise<PythPushResult> {
     const cfg = this.cfg ?? await this.init();
     const { conn, adapterProgram, adapterCfg, percolator, market } = this.o;
     const reading = this.o.source.latest();
@@ -390,7 +394,13 @@ export class PythAdapterPusher {
     if (notNewer && !usable) throw new Error("REFUSING to push: the on-chain Pyth feed is newer than Hermes' answer but not usable by the adapter");
     // forcePost (the keeper's FEED-AGE trigger): post even though the on-chain price is still close enough for a crank —
     // the point is the account's publish time. Nothing to post when Hermes has nothing newer than the account.
-    const post = a.forcePost ? !notNewer : !(near || notNewer);
+    let post = a.forcePost ? !notNewer : !(near || notNewer);
+    if (a.hold) {
+      if (!usable) throw new Error("REFUSING the liveness hold: the on-chain Pyth feed is not usable by the adapter and the latest update is not a trusted spot (it is not posted)");
+      const h = a.hold.price, op = onchain!.priceE6!, d = op > h ? op - h : h - op;
+      if (d * 10_000n > h * a.hold.tolBps) throw new Error(`REFUSING the liveness hold: the on-chain Pyth price ${usd(op)} is more than ${a.hold.tolBps} bps from the hold target ${usd(h)}`);
+      post = false;
+    }
     const feedPrice = post ? reading.priceE6 : onchain!.priceE6!;
     const isEmpty = a.m.oiLong === 0n && a.m.oiShort === 0n && a.m.rawBasisLong === 0n && a.m.rawBasisShort === 0n;
     // funding: the adapter pays it only on a market WITH a cap, clamped to the core's cap

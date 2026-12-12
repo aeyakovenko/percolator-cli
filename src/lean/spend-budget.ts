@@ -243,10 +243,12 @@ export class SpendLedger {
 
 /**
  * Replace the estimated charge of a sent transaction by its MEASURED fee (getTransaction meta.fee), off the hot path.
- * A transaction that cannot be found after `maxTries` is treated as never landed and refunded.
+ * A transaction that the RPC answered "not found" for (getTransaction = null) on its last try is treated as never
+ * landed and refunded. A lookup that FAILED (timeout, 429, 5xx) proves nothing (#138.3): when the last try failed the
+ * estimate stays charged and the transaction is counted as `unresolved`.
  */
 export class FeeSettler {
-  readonly stats = { settled: 0, notLanded: 0, estimated: 0, actual: 0, pending: 0 };
+  readonly stats = { settled: 0, notLanded: 0, unresolved: 0, estimated: 0, actual: 0, pending: 0 };
   private queue: { sig: string; kind: string; estimate: number; atMs: number; tries: number; nextMs: number }[] = [];
   private running = false;
   constructor(private readonly o: { conn: Connection; ledger: SpendLedger; now?: () => number; maxTries?: number; retryMs?: number; rpcTimeoutMs?: number }) {}
@@ -266,22 +268,25 @@ export class FeeSettler {
         const i = this.queue.findIndex((q) => q.nextMs <= now());
         if (i < 0) break;
         const q = this.queue[i];
-        let fee: number | null = null;
+        let fee: number | null = null, failed = false;
         try {
           const tx = await Promise.race([
             this.o.conn.getTransaction(q.sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }),
             new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), this.o.rpcTimeoutMs ?? 4_000)),
           ]);
           if (tx?.meta) fee = tx.meta.fee;
-        } catch { /* retry */ }
+        } catch { failed = true; /* retry */ }
         if (fee !== null) {
           this.queue.splice(i, 1);
           this.stats.settled++; this.stats.estimated += q.estimate; this.stats.actual += fee;
           if (fee !== q.estimate) this.o.ledger.charge(q.kind, fee - q.estimate, 0, q.atMs);
         } else if (++q.tries >= (this.o.maxTries ?? 6)) {
           this.queue.splice(i, 1);
-          this.stats.notLanded++;
-          this.o.ledger.charge(q.kind, -q.estimate, -1, q.atMs);   // never landed: nothing was paid
+          if (failed) this.stats.unresolved++;                      // outcome unknown: keep the estimate charged
+          else {
+            this.stats.notLanded++;
+            this.o.ledger.charge(q.kind, -q.estimate, -1, q.atMs);   // never landed: nothing was paid
+          }
         } else q.nextMs = now() + (this.o.retryMs ?? 5_000);
         this.stats.pending = this.queue.length;
       }
@@ -297,6 +302,6 @@ export class FeeSettler {
   }
   line(): string {
     const s = this.stats;
-    return `fees measured from ${s.settled} landed txs: ${s.actual} lamports actual vs ${s.estimated} estimated; ${s.notLanded} never landed (refunded), ${s.pending} pending`;
+    return `fees measured from ${s.settled} landed txs: ${s.actual} lamports actual vs ${s.estimated} estimated; ${s.notLanded} never landed (refunded), ${s.unresolved} unresolved (lookup failed: estimate kept), ${s.pending} pending`;
   }
 }

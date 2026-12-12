@@ -90,8 +90,8 @@ const isConfirmed = (st: { confirmationStatus?: string | null } | null | undefin
  *  (never on a program error). Throws an Error whose message carries the program logs' custom code. */
 export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionInstruction[], signers: Keypair[] = [], cuLimit = 400_000,
   /** test hooks: poll interval (default 500 ms) and how many post-expiry status checks a signature that is still only
-   *  "processed" gets before sendTx gives up with an UNCONFIRMED error (default 20 = ~40 s) */
-  opt: { pollMs?: number; expiredProcessedChecks?: number } = {}): Promise<string> {
+   *  "processed" gets before sendTx gives up with an UNCONFIRMED error (default 20 = ~40 s), retry backoff (1500 ms) */
+  opt: { pollMs?: number; expiredProcessedChecks?: number; backoffMs?: number } = {}): Promise<string> {
   let lastErr: unknown;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
@@ -139,7 +139,7 @@ export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionI
       const preflightBlockhash = customCode(e) === null && /blockhash not found/i.test(t) && !/transaction failed/i.test(t);
       if (!preflightBlockhash && (customCode(e) !== null || /transaction failed|Simulation failed|InstructionError/i.test(t))) throw new Error(mask(t + (((e as any)?.logs ?? []) as string[]).slice(-6).join(" | ")));
       if (!/block height exceeded|blockhash not found/i.test(t)) throw new Error(mask(t));
-      await sleep(1500 * (attempt + 1));
+      await sleep((opt.backoffMs ?? 1500) * (attempt + 1));
     }
   }
   throw new Error(mask(String((lastErr as Error)?.message ?? lastErr)));

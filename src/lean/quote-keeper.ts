@@ -31,7 +31,10 @@ export interface AdapterPushHook {
   /** the adapter PDA ["orac", adapterCfg] — the path is taken only while Market.oracleAuth equals it */
   authority: PublicKey;
   /** [post the Pyth update, adapter Crank, extra(predicted mark)]; `dry` = predict only. Throws to refuse. */
-  push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean; forcePost?: boolean }):
+  push(a: { m: Market; slot: bigint; extra?: (price: bigint) => TransactionInstruction[]; extraSigners?: Keypair[]; dry?: boolean; forcePost?: boolean;
+    /** set on a liveness push WITHOUT a trusted spot: the hook must not post a fresh (possibly unconfirmed) price, only
+     *  keep the oracle alive near `price` (the last accepted spot) */
+    hold?: { price: bigint; tolBps: bigint } }):
     Promise<{ sig: string | null; slot: number | null; price: bigint; capped: boolean; posted: boolean; txs: number; fundSign?: 0 | 1; fundE6?: bigint }>;
   /** FEED-AGE trigger: publish time (unix s) of the on-chain price account the adapter AND the OracleAmm read; null =
    *  no such account yet. Absent = the hook has no price account (the trigger stays off). */
@@ -313,9 +316,10 @@ export class QuoteKeeper {
       Promise.all(this.o.sources.map((x) => x.read(nowMs).catch(() => null))),
       withTimeout(conn.getAccountInfoAndContext(market, "confirmed"), this.cfg.rpcTimeoutMs, "getAccountInfo"),
     ]);
-    this.lastReadOkMs = nowMs;
-    if (!acc.value) { this.log(`ERROR market account ${market.toBase58()} not found`); return { kind: "error", reason: "no-market", soon: false }; }
+    if (!acc.value) { this.log(`ERROR market account ${market.toBase58()} not found`); this.health(); return { kind: "error", reason: "no-market", soon: false }; }
     const m = parseMarket(Buffer.from(acc.value.data));
+    // only a Market that was read AND parsed counts: a missing / unparseable account leaves the keeper as blind as a dead RPC (#138.2)
+    this.lastReadOkMs = nowMs;
     const slot = BigInt(acc.context.slot);
     const elapsed = this.lastTickMs === null ? 0 : nowMs - this.lastTickMs;
     this.lastTickMs = nowMs;
@@ -483,7 +487,9 @@ export class QuoteKeeper {
     const extra = extraFn ? (price: bigint) => extraFn({ price, spot: v.spot ?? v.hold ?? price, slot: c.slot }) : undefined;
     const mShadow: Market = live ? m : { ...m, markPrice: c.mark };
     try {
-      const r = await hook.push({ m: mShadow, slot: c.slot, extra, extraSigners: oracle ? [oracle] : [], dry: !live, ...(forcePost ? { forcePost: true } : {}) });
+      // no trusted spot (liveness-hold): the hook's latest update may be the very price the guard is holding back (#138.1)
+      const hold = v.spot === null && v.hold !== null ? { price: v.hold, tolBps: BigInt(Math.floor(this.guard.cfg.holdDriftBps)) } : undefined;
+      const r = await hook.push({ m: mShadow, slot: c.slot, extra, extraSigners: oracle ? [oracle] : [], dry: !live, ...(forcePost ? { forcePost: true } : {}), ...(hold ? { hold } : {}) });
       const dt = c.age < 2n ? 1n : c.age;
       const maxAllowed = maxAllowedMove(c.mark, m.maxMoveBps, dt);
       const diff = r.price >= c.mark ? r.price - c.mark : c.mark - r.price;

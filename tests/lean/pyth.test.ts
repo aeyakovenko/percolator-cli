@@ -719,3 +719,40 @@ test("PythAdapterPusher forcePost: posts although the on-chain price is within r
   const same = Buffer.from(onchain); same.writeBigInt64LE(btcU.publishTime, 93); w.feed = same;
   assert.equal((await p.push({ m, slot: 200n, dry: true, forcePost: true })).posted, false);
 });
+
+test("#138.1 liveness-hold through the adapter: the jump the guard is holding back is NOT posted; the crank keeps the on-chain price", async () => {
+  const adapter = Keypair.generate().publicKey, cfgKey = Keypair.generate().publicKey, market = Keypair.generate().publicKey, perc = Keypair.generate().publicKey;
+  const P0 = btcU.priceE6!, P1 = (P0 * 10_060n) / 10_000n;                     // +60 bps: above jumpBps 50, inside holdDriftBps 100
+  const w = { now: Number(btcU.publishTime) * 1000 + 2_000, slot: 10_000, px: P0, mark: P0, lastOracleSlot: 9_990n, feed: null as Buffer | null };
+  const onchainAt = (raw: bigint) => { const b = Buffer.from(FULL); b.writeBigInt64LE(raw, 73); b.writeBigUInt64LE(btcU.conf, 81); b.writeBigInt64LE(btcU.publishTime, 93); b.writeBigUInt64LE(150n, 125); return b; };
+  let pda = PublicKey.default;
+  const conn = {
+    getAccountInfo: async () => ({ owner: adapter, data: fakeCfg(adapter, cfgKey, market, perc) }),
+    getMultipleAccountsInfo: async () => [w.feed ? { data: w.feed, owner: PYTH_RECEIVER_PROGRAM_ID } : null],
+    getAccountInfoAndContext: async () => ({ context: { slot: w.slot }, value: { data: fakeMarket({ mark: w.mark, lastOracleSlot: w.lastOracleSlot, oracleAuth: pda }) } }),
+  } as unknown as Connection;
+  const ex: SpotSource = { name: "coinbase", read: async (t) => ({ price: Number(w.px) / 1e6, tsMs: t, fetchedMs: t }) };
+  const src = pythCheckedSource({ feedId: BTC, exchanges: [ex], maxConfBps: 50n, minFetchMs: 0,
+    fetchLatest: async () => ({ binary: BIN, update: { ...upd, updates: [{ ...btcU, priceE6: w.px, publishTime: btcU.publishTime + (w.px === P0 ? 0n : 1n) }] }, fetchedMs: w.now }) });
+  const pusher = new PythAdapterPusher({ conn, payer: null, adapterProgram: adapter, adapterCfg: cfgKey, percolator: perc, market, feedId: BTC, source: src, now: () => w.now });
+  pda = pusher.authority;
+  const lines: string[] = [];
+  const k = new QuoteKeeper({ conn, programId: PublicKey.default, market, oracle: null, funder: null, sources: [src], adapter: pusher, now: () => w.now, log: (l) => lines.push(l),
+    config: { live: false, minIntervalMs: 0, guard: { singleSourceMaxGapBps: 1_500 } } });
+  assert.equal((await k.tick()).reason, "within-threshold");                    // P0 accepted as the last good spot
+  // the heartbeat is due (age 4,000 > 0.4 x 9,000) in the very tick the +60 bps update arrives
+  w.px = P1; w.slot = 13_990; w.now += 1_000; w.feed = onchainAt(btcU.price);   // the account still holds P0
+  const r = await k.tick();
+  assert.equal(r.spotStatus, "jump-pending"); assert.equal(r.reason, "liveness-hold");
+  assert.equal(r.kind, "push", lines.join("\n"));
+  assert.equal(r.event!.price, P0, "the hold keeps the mark at the on-chain (accepted) price instead of stepping toward the unconfirmed jump");
+  // no usable on-chain price to crank against: the hold refuses rather than posting the unconfirmed update
+  w.feed = null; w.slot += 10; w.lastOracleSlot += 1n; w.px = (P0 * 9_940n) / 10_000n;   // (chain moved: no dry shadow) another unconfirmed jump, -60 bps
+  const r2 = await k.tick();
+  assert.equal(r2.kind, "error");
+  assert.ok(lines.some((l) => /REFUSING the liveness hold/.test(l)), lines.join("\n"));
+  // the next agreeing update confirms the jump: an ordinary push toward it, with the post
+  w.feed = onchainAt(btcU.price); w.slot += 10; w.lastOracleSlot += 1n;
+  const r3 = await k.tick();
+  assert.equal(r3.kind, "push", lines.join("\n")); assert.ok(r3.event!.price < P0, `${r3.reason} ${r3.event!.price} vs ${P0}`);
+});
