@@ -1,0 +1,72 @@
+00:28:48.696   FUNDER BTC insurance: Withdraw 99999000 + CloseReceipt simulates OK
+00:28:49.834 SENT FUNDER BTC insurance: Withdraw all 99999000 shares + CloseReceipt (owner signs) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 5igYqhJPCUo7TpCos1CFPZRBKiX1uanm8115hDQirMLYh9gFGnnMqGScoUMwDvW1MPxV1KjWFFMKiW9oVMcjqMdL
+00:28:49.928   FUNDER BTC insurance: PAID $99.999000; receipt closed
+00:28:49.992   FUNDER ETH insurance: Withdraw 99999000 + CloseReceipt simulates OK
+00:28:51.051 SENT FUNDER ETH insurance: Withdraw all 99999000 shares + CloseReceipt (owner signs) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 5j3dP9iWiPCVScX9dFzTdzmLyQhjYRVtD1UGfZU2KyJLrV8RSVvm4J1GzW14YWY73pvmq2pqrKowBY5R3hwQV7ak
+00:28:51.094   FUNDER ETH insurance: PAID $99.999000; receipt closed
+00:28:51.277   ins BTC insurance: Withdraw 5000000 + CloseReceipt simulates OK
+00:28:52.336 SENT ins BTC insurance: Withdraw all 5000000 shares + CloseReceipt (owner signs) | signers ins | 33vMa63rVgc2TdffzkBpgGnSgQbVNWB8rx2SayVnHF3qej25ggM1mWTj5DgegzdKvyrCKChaTzTBU4xyiyKvJBgL
+00:28:52.440   ins BTC insurance: PAID $5.000000; receipt closed
+00:28:52.629   ins ETH insurance: Withdraw 5000000 + CloseReceipt simulates OK
+00:28:53.749 SENT ins ETH insurance: Withdraw all 5000000 shares + CloseReceipt (owner signs) | signers ins | 2TBBTUzRFeKx8L5JJqqtHSPyFp8ckm22wWCC3wfCyKzYeFPt1VHmLNAt38QtsSbpUfsgf228J8FD5wm674EYaoGn
+00:28:53.853   ins ETH insurance: PAID $5.000000; receipt closed
+00:28:53.903 STATE after the exits @slot 532083177: conservation OK V=$785.002000 SPL=$785.002000 C=$734.477627 I=$0.002000 R=$0.000031 F=$0.522342 B=$50.000000 (C+I+R+F+B=$785.002000)
+00:28:53.903   BTC Active mark $50000.000000 lastOracleSlot 532082413 | oi L 9500 S 9500 activeLegs 3 | I $0.001000 insFronted $0.000000 B $25.000000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.230000
+00:28:53.903   ETH Active mark $1320.000000 lastOracleSlot 532082413 | oi L 316666 S 316666 activeLegs 4 | I $0.001000 insFronted $0.000000 B $25.000000 realizedPool $0.000031 totalPosPnl $0.000000 rewardPot $0.292342
+00:28:53.955   portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff owner 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D: capital $556.587622 lockedMm $12.837477 | BTC short 5500 posPnl 0, ETH long 166666 posPnl 0
+00:28:53.955   portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf owner FUNDER(owner of its own prize accounts / mock-Pyth writer): capital $47.498323 lockedMm $23.203727 | BTC long 9500 posPnl 0, ETH short 316666 posPnl 0
+00:28:53.956   portfolio 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx owner victim1: capital $2.760230 lockedMm $0.000000 | no slots
+00:28:53.956   portfolio 71EjzDQGyUpcvs1kTPBvekdciTPaXuUaR79gBDbergUH owner liquidator: capital $45.416557 lockedMm $0.000000 | no slots
+00:28:53.957   portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq owner victim2: capital $6.293690 lockedMm $3.577500 | ETH long 100000 posPnl 0
+00:28:53.957   portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex owner trader: capital $29.513751 lockedMm $6.788750 | BTC short 4000 posPnl 0, ETH long 50000 posPnl 0
+00:28:53.968   receipt FUNDER BTC insurance 7pFDVoqDXUqq9uweqkydH6DNEUjESgxY4xfAiw9ajUmW: CLOSED
+00:28:53.975   receipt FUNDER BTC buffer 5FMNeseECcVpVHG5yr1f4wezYy3DLTyXvD9vG5VHBJ2H: 19999000 shares, queued 19999000 unlock 532083174
+00:28:53.997   receipt FUNDER ETH insurance A4TjmjRcXZvAC2z6AKsb2SWfbmv9sCSYnqr32hZDioWA: CLOSED
+00:28:54.017   receipt FUNDER ETH buffer 5xSSBMn4X8dKfHdutWfkEZx9soYYHVJE2gzaA9J2xeum: 19999000 shares, queued 19999000 unlock 532083179
+00:28:54.039   receipt FUNDER vault 7JAJrs86Jt7uAoXCKHBmjwHEniRLcPuivngBWLy2WBjb: 549813511 shares, queued 549813511 unlock 532081132
+00:28:54.046   receipt ins BTC insurance 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h: CLOSED
+00:28:54.054   receipt buf BTC buffer CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT: 5000000 shares, queued 5000000 unlock 532083187
+00:28:54.072   receipt ins ETH insurance 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy: CLOSED
+00:28:54.091   receipt buf ETH buffer A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5: 5000000 shares, queued 5000000 unlock 532083200
+00:28:54.098   receipt vault-user vault 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U: 29931900 shares, queued 0 unlock 0
+00:28:54.120   vault HW9wrHNSJNW95H6EMQgEoE3aCFhsp1VafgEd7giSWgT9: totalShares 579746411 pending 549813511
+00:28:54.141   BTC insurance pool 3JCTZpPjpampMtwfwVwpNb9iynkVCp1wvmxsSJXSTYzT: totalShares 1000
+00:28:54.163   BTC buffer pool 35Luv8hBMbcSxNyhAqrjQb1RRSDmFJqNxFszDdxXJgts: totalShares 25000000
+00:28:54.184   ETH insurance pool BPbWorDQts8pV8w7Ck5BbXmgVagoW2MjNegxy45g2etM: totalShares 1000
+00:28:54.206   ETH buffer pool 9BdeRHW2LKbtEZ4E3jfqTrbYy9rqPm5p2JMFUvyueP6g: totalShares 25000000
+00:28:55.170   FUNDER BTC buffer: Withdraw 19999000 + CloseReceipt simulates OK
+00:28:56.238 SENT FUNDER BTC buffer: Withdraw all 19999000 shares + CloseReceipt (owner signs) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 3hw2LuNFmcBmPRcBVnRAWSNaiitKVmu5M45S7ExFQmuDbwFgQjWyqSuXDHCJe4RouWf6heud43s7hNWrmETiQnmD
+00:28:56.318   FUNDER BTC buffer: PAID $19.999000; receipt closed
+00:28:56.448   FUNDER ETH buffer: Withdraw 19999000 + CloseReceipt simulates OK
+00:28:57.568 SENT FUNDER ETH buffer: Withdraw all 19999000 shares + CloseReceipt (owner signs) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | zPKiw216vLHer3AAhmD77dVqpNb5VJdFDMi5RaABSEGZmoGP81QUTGPxNDBjKeVxBTMJUr4BcJPPEJeM7Vzt68u
+00:28:57.597   FUNDER ETH buffer: PAID $19.999000; receipt closed
+00:28:57.787   buf BTC buffer: Withdraw 5000000 + CloseReceipt simulates OK
+00:28:58.846 SENT buf BTC buffer: Withdraw all 5000000 shares + CloseReceipt (owner signs) | signers buf | 4MdgzyAXacviqY3UgMSUqYqSfoLi3oSm9NQj1tqwzHVDzNDrLi4bupQtjrM1y1TNyZQDTagktPVD7XH5pHmcqBT9
+00:28:58.876   buf BTC buffer: PAID $5.000000; receipt closed
+00:29:00.171   buf ETH buffer: Withdraw 5000000 + CloseReceipt simulates OK
+00:29:01.230 SENT buf ETH buffer: Withdraw all 5000000 shares + CloseReceipt (owner signs) | signers buf | 2Vpe59wKtNomCd9G65ykgS5os3Begu2bcRkLWrtot98mHtD69WtfogFU1yHm1RaeR78cSqJL6m91WsNv7wwUncPd
+00:29:01.334   buf ETH buffer: PAID $5.000000; receipt closed
+00:29:01.370 STATE after the exits @slot 532083208: conservation OK V=$735.004000 SPL=$735.004000 C=$734.477627 I=$0.002000 R=$0.000031 F=$0.522342 B=$0.002000 (C+I+R+F+B=$735.004000)
+00:29:01.370   BTC Active mark $50000.000000 lastOracleSlot 532082413 | oi L 9500 S 9500 activeLegs 3 | I $0.001000 insFronted $0.000000 B $0.001000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.230000
+00:29:01.370   ETH Active mark $1320.000000 lastOracleSlot 532082413 | oi L 316666 S 316666 activeLegs 4 | I $0.001000 insFronted $0.000000 B $0.001000 realizedPool $0.000031 totalPosPnl $0.000000 rewardPot $0.292342
+00:29:01.396   portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff owner 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D: capital $556.587622 lockedMm $12.837477 | BTC short 5500 posPnl 0, ETH long 166666 posPnl 0
+00:29:01.396   portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf owner FUNDER(owner of its own prize accounts / mock-Pyth writer): capital $47.498323 lockedMm $23.203727 | BTC long 9500 posPnl 0, ETH short 316666 posPnl 0
+00:29:01.397   portfolio 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx owner victim1: capital $2.760230 lockedMm $0.000000 | no slots
+00:29:01.397   portfolio 71EjzDQGyUpcvs1kTPBvekdciTPaXuUaR79gBDbergUH owner liquidator: capital $45.416557 lockedMm $0.000000 | no slots
+00:29:01.398   portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq owner victim2: capital $6.293690 lockedMm $3.577500 | ETH long 100000 posPnl 0
+00:29:01.398   portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex owner trader: capital $29.513751 lockedMm $6.788750 | BTC short 4000 posPnl 0, ETH long 50000 posPnl 0
+00:29:01.422   receipt FUNDER BTC insurance 7pFDVoqDXUqq9uweqkydH6DNEUjESgxY4xfAiw9ajUmW: CLOSED
+00:29:01.429   receipt FUNDER BTC buffer 5FMNeseECcVpVHG5yr1f4wezYy3DLTyXvD9vG5VHBJ2H: CLOSED
+00:29:01.450   receipt FUNDER ETH insurance A4TjmjRcXZvAC2z6AKsb2SWfbmv9sCSYnqr32hZDioWA: CLOSED
+00:29:01.468   receipt FUNDER ETH buffer 5xSSBMn4X8dKfHdutWfkEZx9soYYHVJE2gzaA9J2xeum: CLOSED
+00:29:01.490   receipt FUNDER vault 7JAJrs86Jt7uAoXCKHBmjwHEniRLcPuivngBWLy2WBjb: 549813511 shares, queued 549813511 unlock 532081132
+00:29:01.511   receipt ins BTC insurance 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h: CLOSED
+00:29:01.530   receipt buf BTC buffer CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT: CLOSED
+00:29:01.551   receipt ins ETH insurance 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy: CLOSED
+00:29:01.559   receipt buf ETH buffer A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5: CLOSED
+00:29:01.577   receipt vault-user vault 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U: 29931900 shares, queued 0 unlock 0
+00:29:01.585   vault HW9wrHNSJNW95H6EMQgEoE3aCFhsp1VafgEd7giSWgT9: totalShares 579746411 pending 549813511
+00:29:01.592   BTC insurance pool 3JCTZpPjpampMtwfwVwpNb9iynkVCp1wvmxsSJXSTYzT: totalShares 1000
+00:29:01.600   BTC buffer pool 35Luv8hBMbcSxNyhAqrjQb1RRSDmFJqNxFszDdxXJgts: totalShares 1000
+00:29:01.607   ETH insurance pool BPbWorDQts8pV8w7Ck5BbXmgVagoW2MjNegxy45g2etM: totalShares 1000
+00:29:01.626   ETH buffer pool 9BdeRHW2LKbtEZ4E3jfqTrbYy9rqPm5p2JMFUvyueP6g: totalShares 1000

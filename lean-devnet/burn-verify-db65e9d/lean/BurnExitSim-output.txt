@@ -1,0 +1,541 @@
+../../db65e9d/sim/BurnExitSim.lean:288:68: warning: Variable name `fresh` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fresh
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+== setup (deployer D) ==
+  ok  InitDex  [signers: [D(deployer)]]
+  ok  CreateMarket BTC (oracleAuth = adapter PDA, insuranceAuth = ins pool PDA, bufferAuth = buffer pool PDA)  [signers: [D(deployer)]]
+  ok  InitAdapter BTC  [signers: [D(deployer), adp-BTC-keypair]]
+  ok  InitPool BTC insurance (kind 0)  [signers: [D(deployer)]]
+  ok  InitPool BTC buffer (kind 1)  [signers: [D(deployer)]]
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  CreateMarket ETH (oracleAuth = adapter PDA, insuranceAuth = ins pool PDA, bufferAuth = buffer pool PDA)  [signers: [D(deployer)]]
+  ok  InitAdapter ETH  [signers: [D(deployer), adp-ETH-keypair]]
+  ok  InitPool ETH insurance (kind 0)  [signers: [D(deployer)]]
+  ok  InitPool ETH buffer (kind 1)  [signers: [D(deployer)]]
+  ok  crank ETH -> feed 100  [signers: []]
+  market ids BTC 1 ETH 2; oracleAuth BTC == adapter PDA: true
+  ok  InitVault (lockup 15, withdraw delay 30, markets BTC+ETH)  [signers: [D(deployer), vault-acct-keypair]]
+  ok  erin: DepositVault 10,000 (fresh receipt)  [signers: [erin, erin-vault-receipt-keypair]]
+  ok  InitOracleAmm (ownerless ctx pinned to the vault portfolio)  [signers: [D(deployer), amm-ctx-keypair]]
+  ok  SetVaultMatcher (one-shot bind)  [signers: [D(deployer), vault-acct-keypair]]
+  CHECK ok   conservation [after setup] vaultSPL 10000000000 vaultBalance 10000000000 C+I+R+F+B 10000000000 | users 90000000000 + vault 10000000000 = 100000000000 (minted 100000000000); C 10000000000 I 0 R 0 F 0 B 0
+
+== BURN POINT: from here every signer must be a user key or a fresh keeper key (no D, no setup keypairs) ==
+== deposits ==
+  ok  carol: ins pool BTC Deposit 300  [signers: [carol, carol-ins-BTC-receipt-keypair]]
+  ok  dave: buf pool BTC Deposit 300  [signers: [dave, dave-buf-BTC-receipt-keypair]]
+  ok  carol: ins pool ETH Deposit 300  [signers: [carol, carol-ins-ETH-receipt-keypair]]
+  ok  dave: buf pool ETH Deposit 300  [signers: [dave, dave-buf-ETH-receipt-keypair]]
+  ok  alice: InitPortfolio  [signers: [alice, alice-pfl-keypair]]
+  ok  alice: DepositCollateral 100  [signers: [alice]]
+  ok  bob: InitPortfolio  [signers: [bob, bob-pfl-keypair]]
+  ok  bob: DepositCollateral 500  [signers: [bob]]
+  CHECK ok   conservation [after deposits] vaultSPL 11800000000 vaultBalance 11800000000 C+I+R+F+B 11800000000 | users 88200000000 + vault 11800000000 = 100000000000 (minted 100000000000); C 10600000000 I 600000000 R 0 F 0 B 600000000
+== trades against the vault's AMM ==
+  ok  crank BTC -> feed 100  [signers: []]
+  ok  crank ETH -> feed 100  [signers: []]
+  ok  alice: long 9 BTC vs AMM  [signers: [alice]]
+  ok  alice: short 9 ETH vs AMM (cross portfolio)  [signers: [alice]]
+  ok  bob: short 5 BTC vs AMM (mode 4: the AMM reduces its inventory)  [signers: [bob]]
+  alice capital 52480000 lockedMm 45000000; bob capital 487050050; vault pfl capital 9969649950
+  CHECK ok   conservation [after trades] vaultSPL 11800000000 vaultBalance 11800000000 C+I+R+F+B 11800000000 | users 88200000000 + vault 11800000000 = 100000000000 (minted 100000000000); C 10599180000 I 600000000 R 0 F 820000 B 600000000
+== prices: BTC -12%, ETH +12% (the cross portfolio goes bankrupt on BOTH legs; no liquidator runs) ==
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank ETH -> feed 112  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  ok  crank BTC -> feed 88  [signers: []]
+  mark BTC = 88000000 (target 88000000)
+  mark ETH = 112000000 (target 112000000)
+  CHECK ok   conservation [after the move] vaultSPL 11800000000 vaultBalance 11800000000 C+I+R+F+B 11800000000 | users 88200000000 + vault 11800000000 = 100000000000 (minted 100000000000); C 10599180000 I 600000000 R 0 F 820000 B 600000000
+== negative checks: the setup keys have no power over funds (each MUST be refused) ==
+  ok  D (deployer) core WithdrawInsurance op 9 on BTC (insuranceAuth is the pool PDA): refused as expected (error 102)
+  ok  D (deployer) core WithdrawBuffer op 25 on BTC (bufferAuth is the pool PDA): refused as expected (error 102)
+  ok  D (deployer) WithdrawCollateral from bob's portfolio: refused as expected (error 111)
+  ok  D (deployer) InitVault again on the live vault (re-init): refused as expected (error 38654705664)
+  ok  D + vault keypair SetVaultMatcher again (re-bind): refused as expected (error 102)
+  ok  frank WithdrawVault on erin's receipt: refused as expected (error 111)
+== the feed dies: no crank for 60 slots (> maxStaleness 50) ==
+  ok  frank: StartWindDown BTC (op 14, stale oracle)  [signers: [frank(keeper)]]
+  BTC status 1 (1 = WINDDOWN)
+  ok  frank: StartWindDown ETH (op 14, stale oracle)  [signers: [frank(keeper)]]
+  ETH status 1 (1 = WINDDOWN)
+== bankrupt legs: probe (RefreshLeg optFlag 2) + ClearDeadLeg, permissionless (no signer) ==
+  ok  ClearDeadLeg alice BTC WITHOUT probing the sibling (must fail 122): refused as expected (error 122)
+  ok  RefreshLeg alice ETH optFlag=0 (must fail 107: bankrupt): refused as expected (error 107)
+  ok  probe alice ETH (RefreshLeg optFlag=2 = probeBankrupt)  [signers: []]
+  ok  ClearDeadLeg alice BTC (+ trailing ETH, same slot)  [signers: []]
+  ok  ClearDeadLeg alice ETH  [signers: []]
+  ok  ClearDeadLeg bob BTC  [signers: []]
+  ok  ClearDeadLeg vault LP BTC  [signers: []]
+  ok  ClearDeadLeg vault LP ETH  [signers: []]
+  BTC: oiLong 0 oiShort 0 activeLegs 0 realizedPool 108000000 totalPosPnl 108000000 insurance 300000000 buffer 266980000 cumBadDebtPaid 33020000
+  ETH: oiLong 0 oiShort 0 activeLegs 0 realizedPool 108000000 totalPosPnl 108000000 insurance 300000000 buffer 214500000 cumBadDebtPaid 85500000
+  ok  ResolveMarket BTC (permissionless)  [signers: []]
+  BTC status 2 (2 = RESOLVED) resolvedNum 108000000 resolvedDen 108000000
+  ok  ResolveMarket ETH (permissionless)  [signers: []]
+  ETH status 2 (2 = RESOLVED) resolvedNum 108000000 resolvedDen 108000000
+  ok  ClaimResolved bob BTC (permissionless)  [signers: []]
+  ok  ClaimResolved vault LP BTC (permissionless)  [signers: []]
+  ok  ClaimResolved vault LP ETH (permissionless)  [signers: []]
+  CHECK ok   conservation [after resolve + claims] vaultSPL 11800000000 vaultBalance 11800000000 C+I+R+F+B 11800000000 | users 88200000000 + vault 11800000000 = 100000000000 (minted 100000000000); C 10717700000 I 600000000 R 0 F 820000 B 481480000
+== exits (each signed only by the owner) ==
+  alice: capital 0 lockedMm 0
+  ok  alice: close portfolio (rent back)  [signers: [alice]]
+  CHECK ok   alice portfolio rent returned +7700000 lamports
+  bob: capital 559550050 lockedMm 0
+  ok  bob: WithdrawCollateral 559550050  [signers: [bob]]
+  CHECK ok   bob withdrawal == portfolio capital paid 559550050
+  ok  bob: close portfolio (rent back)  [signers: [bob]]
+  CHECK ok   bob portfolio rent returned +7700000 lamports
+  erin vault shares 9999999000 / total 10000000000; vault LP portfolio capital 10158149950 lockedMm 0
+  ok  erin: RequestWithdrawVault 9999999000  [signers: [erin]]
+  ok  erin: WithdrawVault 9999999000  [signers: [erin]]
+  CHECK ok   erin vault payout == floor(shares * equity / totalShares) paid 10158148934, expected 10158148934
+  erin receipt after full withdraw: shares 0, lamports 0 (the vault has NO close-receipt instruction)
+  ok  carol: ins BTC RequestWithdraw 299999000  [signers: [carol]]
+  ok  dave: buf BTC RequestWithdraw 299999000  [signers: [dave]]
+  ok  carol: ins ETH RequestWithdraw 299999000  [signers: [carol]]
+  ok  dave: buf ETH RequestWithdraw 299999000  [signers: [dave]]
+  ok  carol: ins BTC Withdraw 299999000  [signers: [carol]]
+  CHECK ok   carol ins BTC payout == floor(shares * cash / totalShares) paid 299999000, expected 299999000 (shares 299999000/300000000, cash 300000000)
+  ok  carol: close ins BTC receipt  [signers: [carol]]
+  CHECK ok   carol ins BTC receipt rent returned +1900000 lamports
+  ok  dave: buf BTC Withdraw 299999000  [signers: [dave]]
+  CHECK ok   dave buf BTC payout == floor(shares * cash / totalShares) paid 266979110, expected 266979110 (shares 299999000/300000000, cash 266980000)
+  ok  dave: close buf BTC receipt  [signers: [dave]]
+  CHECK ok   dave buf BTC receipt rent returned +1900000 lamports
+  ok  carol: ins ETH Withdraw 299999000  [signers: [carol]]
+  CHECK ok   carol ins ETH payout == floor(shares * cash / totalShares) paid 299999000, expected 299999000 (shares 299999000/300000000, cash 300000000)
+  ok  carol: close ins ETH receipt  [signers: [carol]]
+  CHECK ok   carol ins ETH receipt rent returned +1900000 lamports
+  ok  dave: buf ETH Withdraw 299999000  [signers: [dave]]
+  CHECK ok   dave buf ETH payout == floor(shares * cash / totalShares) paid 214499285, expected 214499285 (shares 299999000/300000000, cash 214500000)
+  ok  dave: close buf ETH receipt  [signers: [dave]]
+  CHECK ok   dave buf ETH receipt rent returned +1900000 lamports
+  CHECK ok   conservation [after every exit] vaultSPL 824621 vaultBalance 824621 C+I+R+F+B 824621 | users 99999175379 + vault 824621 = 100000000000 (minted 100000000000); C 1016 I 2000 R 0 F 820000 B 1605
+
+== final balances (USDC, 6 decimals) ==
+  alice: start 1000000000 end 900000000 delta -100000000
+  bob: start 2000000000 end 2059550050 delta 59550050
+  carol: start 2000000000 end 1999998000 delta -2000
+  dave: start 2000000000 end 1881478395 delta -118521605
+  erin: start 93000000000 end 93158148934 delta 158148934
+  sum of user deltas -824621; dex vault SPL left 824621 = F (reward pots) 820000 + insurance of dead pool shares 2000 + buffer of dead pool shares 1605 + vault LP equity of dead vault shares 1016 + R 0
+  CHECK ok   total out == total in - residual (no user money left except the expected residuals) 
+  BTC: insurance 1000 buffer 890 realizedPool 0 rewardAccrued 460000 insFronted 0; ins pool shares left 1000 (dead), buf pool shares left 1000 (dead)
+  ETH: insurance 1000 buffer 715 realizedPool 0 rewardAccrued 360000 insFronted 0; ins pool shares left 1000 (dead), buf pool shares left 1000 (dead)
+  vault totalShares 1000 (dead); vault LP portfolio capital 1016
+  ok  close market BTC (needs I = B = F = 0: refused while dead-share dust and the reward pot remain): refused as expected (error 119)
+  ok  close market ETH (needs I = B = F = 0: refused while dead-share dust and the reward pot remain): refused as expected (error 119)
+
+== account inventory at the end (every account the sim created) ==
+  USDC mint owner=spl-token lamports=1461600 data=82B
+  D(deployer) owner=system lamports=99985960720 data=0B (all zero)
+  frank(keeper) owner=system lamports=1000000000 data=0B (all zero)
+  alice owner=system lamports=10007700000 data=0B (all zero)
+  usdc-acct owner=spl-token lamports=2039280 data=165B usdc 900000000
+  bob owner=system lamports=10007700000 data=0B (all zero)
+  usdc-acct owner=spl-token lamports=2039280 data=165B usdc 2059550050
+  carol owner=system lamports=10003800000 data=0B (all zero)
+  usdc-acct owner=spl-token lamports=2039280 data=165B usdc 1999998000
+  dave owner=system lamports=10003800000 data=0B (all zero)
+  usdc-acct owner=spl-token lamports=2039280 data=165B usdc 1881478395
+  erin owner=system lamports=10002000000 data=0B (all zero)
+  usdc-acct owner=spl-token lamports=2039280 data=165B usdc 93158148934
+  DEX owner=core lamports=2000000 data=136B
+  DEX vault (SPL, PDA) owner=spl-token lamports=2039280 data=165B usdc 824621
+  market BTC owner=core lamports=5000000 data=464B
+  adp-BTC-keypair owner=adapter lamports=3000000 data=312B
+  pyth feed BTC owner=? lamports=10000000 data=133B
+  ? owner=system lamports=0 data=0B (all zero)
+  insurance pool BTC (kind 0, PDA) owner=insurance lamports=3000000 data=168B
+  buffer pool BTC (kind 1, PDA) owner=insurance lamports=3000000 data=168B
+  market ETH owner=core lamports=5000000 data=464B
+  adp-ETH-keypair owner=adapter lamports=3000000 data=312B
+  pyth feed ETH owner=? lamports=10000000 data=133B
+  ? owner=system lamports=0 data=0B (all zero)
+  insurance pool ETH (kind 0, PDA) owner=insurance lamports=3000000 data=168B
+  buffer pool ETH (kind 1, PDA) owner=insurance lamports=3000000 data=168B
+  vault-acct-keypair owner=vault lamports=3000000 data=304B
+  vault LP portfolio (vault-PDA-owned) owner=core lamports=7000000 data=976B
+  vault fee token acct owner=spl-token lamports=2039280 data=165B usdc 0
+  ? owner=system lamports=0 data=0B (all zero)
+  erin-vault-receipt-keypair owner=vault lamports=0 data=152B
+  amm-ctx-keypair owner=amm lamports=14000000 data=1856B
+  carol-ins-BTC-receipt-keypair owner=insurance lamports=0 data=136B
+  dave-buf-BTC-receipt-keypair owner=insurance lamports=0 data=136B
+  carol-ins-ETH-receipt-keypair owner=insurance lamports=0 data=136B
+  dave-buf-ETH-receipt-keypair owner=insurance lamports=0 data=136B
+  alice-pfl-keypair owner=core lamports=0 data=976B
+  bob-pfl-keypair owner=core lamports=0 data=976B
+  D usdc owner=spl-token lamports=2039280 data=165B usdc 0
+
+220 transactions executed; post-burn signer log:
+  post-burn | carol: ins pool BTC Deposit 300 | insurance op 1 | signers [carol, carol-ins-BTC-receipt-keypair]
+  post-burn | dave: buf pool BTC Deposit 300 | insurance op 1 | signers [dave, dave-buf-BTC-receipt-keypair]
+  post-burn | carol: ins pool ETH Deposit 300 | insurance op 1 | signers [carol, carol-ins-ETH-receipt-keypair]
+  post-burn | dave: buf pool ETH Deposit 300 | insurance op 1 | signers [dave, dave-buf-ETH-receipt-keypair]
+  post-burn | alice: InitPortfolio | core op 5 | signers [alice, alice-pfl-keypair]
+  post-burn | alice: DepositCollateral 100 | core op 6 | signers [alice]
+  post-burn | bob: InitPortfolio | core op 5 | signers [bob, bob-pfl-keypair]
+  post-burn | bob: DepositCollateral 500 | core op 6 | signers [bob]
+  post-burn | crank BTC -> feed 100 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 100 | adapter op 1 | signers []
+  post-burn | alice: long 9 BTC vs AMM | core op 23 | signers [alice]
+  post-burn | alice: short 9 ETH vs AMM (cross portfolio) | core op 23 | signers [alice]
+  post-burn | bob: short 5 BTC vs AMM (mode 4: the AMM reduces its inventory) | core op 23 | signers [bob]
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank ETH -> feed 112 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | crank BTC -> feed 88 | adapter op 1 | signers []
+  post-burn | frank: StartWindDown BTC (op 14, stale oracle) | core op 14 | signers [frank(keeper)]
+  post-burn | frank: StartWindDown ETH (op 14, stale oracle) | core op 14 | signers [frank(keeper)]
+  post-burn | probe alice ETH (RefreshLeg optFlag=2 = probeBankrupt) | core op 10 | signers []
+  post-burn | ClearDeadLeg alice BTC (+ trailing ETH, same slot) | core op 13 | signers []
+  post-burn | ClearDeadLeg alice ETH | core op 13 | signers []
+  post-burn | ClearDeadLeg bob BTC | core op 13 | signers []
+  post-burn | ClearDeadLeg vault LP BTC | core op 13 | signers []
+  post-burn | ClearDeadLeg vault LP ETH | core op 13 | signers []
+  post-burn | ResolveMarket BTC (permissionless) | core op 16 | signers []
+  post-burn | ResolveMarket ETH (permissionless) | core op 16 | signers []
+  post-burn | ClaimResolved bob BTC (permissionless) | core op 17 | signers []
+  post-burn | ClaimResolved vault LP BTC (permissionless) | core op 17 | signers []
+  post-burn | ClaimResolved vault LP ETH (permissionless) | core op 17 | signers []
+  post-burn | alice: close portfolio (rent back) | core op 19 | signers [alice]
+  post-burn | bob: WithdrawCollateral 559550050 | core op 7 | signers [bob]
+  post-burn | bob: close portfolio (rent back) | core op 19 | signers [bob]
+  post-burn | erin: RequestWithdrawVault 9999999000 | vault op 5 | signers [erin]
+  post-burn | erin: WithdrawVault 9999999000 | vault op 3 | signers [erin]
+  post-burn | carol: ins BTC RequestWithdraw 299999000 | insurance op 4 | signers [carol]
+  post-burn | dave: buf BTC RequestWithdraw 299999000 | insurance op 4 | signers [dave]
+  post-burn | carol: ins ETH RequestWithdraw 299999000 | insurance op 4 | signers [carol]
+  post-burn | dave: buf ETH RequestWithdraw 299999000 | insurance op 4 | signers [dave]
+  post-burn | carol: ins BTC Withdraw 299999000 | insurance op 2 | signers [carol]
+  post-burn | carol: close ins BTC receipt | insurance op 3 | signers [carol]
+  post-burn | dave: buf BTC Withdraw 299999000 | insurance op 2 | signers [dave]
+  post-burn | dave: close buf BTC receipt | insurance op 3 | signers [dave]
+  post-burn | carol: ins ETH Withdraw 299999000 | insurance op 2 | signers [carol]
+  post-burn | carol: close ins ETH receipt | insurance op 3 | signers [carol]
+  post-burn | dave: buf ETH Withdraw 299999000 | insurance op 2 | signers [dave]
+  post-burn | dave: close buf ETH receipt | insurance op 3 | signers [dave]
+FAILURES (0): #[]
+wall 84188 ms

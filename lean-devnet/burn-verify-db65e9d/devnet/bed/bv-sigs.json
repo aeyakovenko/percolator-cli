@@ -1,0 +1,522 @@
+[
+ {
+  "label": "fund cranker with 0.2 devnet SOL (SETUP)",
+  "sig": "EEwiePVqpGPm7Jr7rvBreKexTonRijL3xUyopQcuG9bDJVm56wy6NCRkwmggYMz2KTNG2ifgBF52mqW4FgJZRvz",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:12:11.205Z"
+ },
+ {
+  "label": "fund trader with 0.2 devnet SOL (SETUP)",
+  "sig": "3Tuq6RV7FpBhjaqB5WFHfc73kC1kLV78kGnzxXN6tqZ3nC4ZpwLXgtDJ3LUCGN3MHDxbJMimkXjkD5BcPi5Ng1yx",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:13:03.979Z"
+ },
+ {
+  "label": "fund victim1 with 0.2 devnet SOL (SETUP)",
+  "sig": "5wTZwi7ATt8cyWre5UUG2c4q4xymw94We8s9G4b15DeysCvFEXzhfEKSQBP15rPmRUQ7iXpPnh71feNqTjV16XmL",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:13:06.779Z"
+ },
+ {
+  "label": "fund victim2 with 0.2 devnet SOL (SETUP)",
+  "sig": "4UXkWJ5VMzkXee2o5PJxfk1UX115Du2uU4ftce9xdEfraKUsaNStdPXUMQ6zmvB5pbuR2euhdvyJ3kvhfCPikisa",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:13:09.755Z"
+ },
+ {
+  "label": "fund ins with 0.2 devnet SOL (SETUP)",
+  "sig": "5zs8wvvsb8x8MraqqHuy8yEBtKPouJnmaSpXzpkEv3B9iBJgepHUKtmF43fXRSPDMooKuUBYHRQJXwiyQPfcy4q6",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:13:12.744Z"
+ },
+ {
+  "label": "fund buf with 0.2 devnet SOL (SETUP)",
+  "sig": "3RZ5RxYy889FPttkgbxyc3p7DAw42M3ufcSPJ3Wm7Qy5QrQMkzc73HXm8XweBBLyC1wovxHL2TZCK79nURzLWZ46",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:13:15.604Z"
+ },
+ {
+  "label": "fund vault with 0.2 devnet SOL (SETUP)",
+  "sig": "4LXyss8SdbYooTuZZdRykVA3CwkTGSA4Pgsus8PtzBuvEm19eRc5FT5P6hCzRtTb6u54MkmiJ8xJbNPrvm2c8r8n",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:13:18.426Z"
+ },
+ {
+  "label": "trader: InitPortfolio + DepositCollateral $40.000000 into EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex",
+  "sig": "3ozT6dxyu8XA6YqkYUX27Km8Tdh24tC3NXsrcGPtCFqTyouB2jZHYJovuMHeGr1t6XK1jevkwYDhGeRZ4m9N1aCU",
+  "signers": [
+   "trader",
+   "EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex"
+  ],
+  "at": "2026-12-12T00:13:21.313Z"
+ },
+ {
+  "label": "trader: short 1492 BTC against the vault's OracleAmm (held 0 of 4000)",
+  "sig": "3uGGLrbJysGxXMkERJ1cT3soTqWv4gVuUrYsRC7V692Wbnq6vn7fVdUZux4GvUSMpHRLDro7EcTdoCeswNHGvWRE",
+  "signers": [
+   "trader"
+  ],
+  "at": "2026-12-12T00:13:23.036Z"
+ },
+ {
+  "label": "trader: short 1492 BTC against the vault's OracleAmm (held 1492 of 4000)",
+  "sig": "3yTur69d1SG2NVdXA2jmKNvLhuTviPn6Vo9xfrnfaaBVz6wPMeDUCx5u2yBKPckcEL7NBRyGMHHgmRMnqL93wHa6",
+  "signers": [
+   "trader"
+  ],
+  "at": "2026-12-12T00:13:24.267Z"
+ },
+ {
+  "label": "trader: short 1016 BTC against the vault's OracleAmm (held 2984 of 4000)",
+  "sig": "4qYr9RZquBntsF4HANotM9M6ykeMj8tYhCVvwWZKpZwNL8tF1XGvmfhjBaFYcgcbg13w5YG229pMqdGDqcN93X1R",
+  "signers": [
+   "trader"
+  ],
+  "at": "2026-12-12T00:13:25.462Z"
+ },
+ {
+  "label": "trader: long 49761 ETH against the vault's OracleAmm (held 0 of 50000)",
+  "sig": "ecUUU9Xmu9Kg4BMsRby2YZwRVYb1ztn8NQDGy65AeN8wdDz4DKUusoxeA7m7MnMQ1mRCmsGMQDsBPEwpmVEyQdG",
+  "signers": [
+   "trader"
+  ],
+  "at": "2026-12-12T00:13:26.689Z"
+ },
+ {
+  "label": "trader: long 239 ETH against the vault's OracleAmm (held 49761 of 50000)",
+  "sig": "3N9AxGb56Ur7n7j6UnJkvdfbuqF5ukTXkQ7dtEpGghZDmRPNBz8zYz9Econon1pLmsJnrHdmK55zymRgGnBoQ3dg",
+  "signers": [
+   "trader"
+  ],
+  "at": "2026-12-12T00:13:28.380Z"
+ },
+ {
+  "label": "victim1: InitPortfolio + DepositCollateral $10.000000 into 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx",
+  "sig": "3HCPnUMArNg5JPGCBi8AHU8iujVgxvUABpxgpPcyDxnLwjVWGkWHWsSLm8b9aCpQDGsqXzgwhxUd9MfgpoXEUcs3",
+  "signers": [
+   "victim1",
+   "5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx"
+  ],
+  "at": "2026-12-12T00:13:29.616Z"
+ },
+ {
+  "label": "victim1: long 49761 ETH against the vault's OracleAmm (held 0 of 100000)",
+  "sig": "HoHHHqb9C17BX2pCwfEisB7TpeqVTncHZSnYcDJz533ruHGhnkke95JEaXaKNCk6rbHfxRwdFxjvCdiQTV7N4eM",
+  "signers": [
+   "victim1"
+  ],
+  "at": "2026-12-12T00:13:30.834Z"
+ },
+ {
+  "label": "victim1: long 49761 ETH against the vault's OracleAmm (held 49761 of 100000)",
+  "sig": "5KhpimqqigTDVZMtfVNu6wJ9AGYYjCcYq9A3MWddyCd4ftneSZ7BgX6SP9VDSf7JG5owbfEM8TbssGyzwXDTEAvR",
+  "signers": [
+   "victim1"
+  ],
+  "at": "2026-12-12T00:13:32.021Z"
+ },
+ {
+  "label": "victim1: long 478 ETH against the vault's OracleAmm (held 99522 of 100000)",
+  "sig": "5b5xveEjTBiz927CmkF1ozAioGK6fjUvrEDZQoGBBxEU8DvqrfdFJSn58qxbCUdvzuJYWvNU5tv4NCVkrF4SurMD",
+  "signers": [
+   "victim1"
+  ],
+  "at": "2026-12-12T00:13:33.203Z"
+ },
+ {
+  "label": "ins: $5.000000 into the BTC INSURANCE pool on a fresh 136 B receipt 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h",
+  "sig": "4zzxYPpFkzAFf4wyfeXXFUKLw8EynqfagvvkVd4paF1fubLAeptmznJTyL55tb1EtqW8K4CdZNj21EXs6Zj6dxaY",
+  "signers": [
+   "ins",
+   "7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h"
+  ],
+  "at": "2026-12-12T00:13:34.333Z"
+ },
+ {
+  "label": "buf: $5.000000 into the BTC BUFFER pool on a fresh 136 B receipt CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT",
+  "sig": "GSnSRbEot6Kas6RF2gL6zPNp2fvubgDV6ayxyXY1fdie1veK7Fsf6Yq3SWxiewZ4hFWVy494M45pS4263x9c5mk",
+  "signers": [
+   "buf",
+   "CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT"
+  ],
+  "at": "2026-12-12T00:13:35.538Z"
+ },
+ {
+  "label": "ins: $5.000000 into the ETH INSURANCE pool on a fresh 136 B receipt 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy",
+  "sig": "5yfe6vJgQ7PLbWRawmLAMttj8mzob6niz5anZKrwA8PHbjBQTewQtb51nptU5T5kT1KXFjwXEvaDrwJQccU37uxH",
+  "signers": [
+   "ins",
+   "3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy"
+  ],
+  "at": "2026-12-12T00:13:36.740Z"
+ },
+ {
+  "label": "buf: $5.000000 into the ETH BUFFER pool on a fresh 136 B receipt A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5",
+  "sig": "2bYWDRA7vViAr7yu3o93rZXVZEigTPVbYJ19ekjtBMRTwGorvLAAYKxy6NAKeNKTvQDjbTme2hH9d8Lwdr675tij",
+  "signers": [
+   "buf",
+   "A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5"
+  ],
+  "at": "2026-12-12T00:13:37.969Z"
+ },
+ {
+  "label": "vault: $30.000000 into the LP vault on a fresh 152 B receipt 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U (live mark: adapter cranks in the same tx)",
+  "sig": "3rK3ok2e13u9yR4tV7MKaQ9LCsok4LuSTu3cdwLGpE2FXQiNoB7aB9BquFq2k86fFojkfMC966f7mv7UQRz924ND",
+  "signers": [
+   "vault",
+   "6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U"
+  ],
+  "at": "2026-12-12T00:13:39.303Z"
+ },
+ {
+  "label": "victim2: InitPortfolio + DepositCollateral $10.000000 into ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq",
+  "sig": "34RZjDC8Xe2qCj5HU5iabVTik65RYXoSaZ4UqvxcTk2geV3TdYba8FcmcSDTPGVq31MUinrDQC63o6p8igUs3q8f",
+  "signers": [
+   "victim2",
+   "ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq"
+  ],
+  "at": "2026-12-12T00:19:01.831Z"
+ },
+ {
+  "label": "victim2: long 49761 ETH against the vault's OracleAmm (held 0 of 100000)",
+  "sig": "3x9fVwHwb2FHywqCBeMGyHQrhs79LRKgbgiSueTNw3BnWPU9iXa9NGeYSsMYRTrwpi3572gijcbzBqFRCyGDTm1m",
+  "signers": [
+   "victim2"
+  ],
+  "at": "2026-12-12T00:19:03.876Z"
+ },
+ {
+  "label": "victim2: long 49761 ETH against the vault's OracleAmm (held 49761 of 100000)",
+  "sig": "2dupq2MFcNav1d8ZoZ6iE3qvegapftHmmtN7D1UPSdkHdLKop7pZuM6NubAtYi9JartkAVuS8utYj1pTh4uEo6mN",
+  "signers": [
+   "victim2"
+  ],
+  "at": "2026-12-12T00:19:05.077Z"
+ },
+ {
+  "label": "victim2: long 478 ETH against the vault's OracleAmm (held 99522 of 100000)",
+  "sig": "2RppTbTyQJV4HB8ZbbDdfCbHy3qa2t4mdyjcCK5pscB8fqYBQLQtqZP9Dzgd1RgD9JnR3gjHCDHRbvseHxDv6S6C",
+  "signers": [
+   "victim2"
+  ],
+  "at": "2026-12-12T00:19:06.277Z"
+ },
+ {
+  "label": "FUNDER vault: RequestWithdrawVault of all 549813511 shares (owner signs)",
+  "sig": "3Q26Ni2FfrnEAHF5tR9xw8NF4vFvMDC3z6NtnjhqcyAgoekaqzC8428PQe6YH8vGL7772avnLmyM8jntwQiDC1UL",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:19:30.960Z"
+ },
+ {
+  "label": "vault op 7 RequestVaultAmmExit (cranker pays; no signer in the instruction)",
+  "sig": "2t5nSNAo2gz4rY1JwjpPmj4gqc5SpoSp5cs14odtjCkuWrxGXNdsU7sur8FUexJ459S6Wwwd2w3aq7SGTkEc5Azm",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T00:19:33.390Z"
+ },
+ {
+  "label": "FUNDER BTC insurance: RequestWithdraw of all 99999000 shares (owner signs)",
+  "sig": "4AqqDK5T5TzmnSD5hsnzdMF5UnugQBhjV5yus7jWJJWBETgmJLGxSdLDpinwxLNPUQ11uXehWazDzA9VX4BwZ5YJ",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:27:35.662Z"
+ },
+ {
+  "label": "FUNDER ETH insurance: RequestWithdraw of all 99999000 shares (owner signs)",
+  "sig": "4osuwxdysmrhyTQP6iTYEw1Y6otus37FXqbMSyMkYcuDzpZQDz2k9BySzUKfZ3cRuXWfiBv3ZhAUsrAWrzF1tsLu",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:27:36.827Z"
+ },
+ {
+  "label": "ins BTC insurance: RequestWithdraw of all 5000000 shares (owner signs)",
+  "sig": "4cHMkLt4rZnkZSA35tGrNrY6SDfQwVaPVxz3piMz7dUDEyaH8qgqJhfw6z6H4g5W3D17vftRZE2MAmDnPdDLGL6j",
+  "signers": [
+   "ins"
+  ],
+  "at": "2026-12-12T00:27:38.052Z"
+ },
+ {
+  "label": "ins ETH insurance: RequestWithdraw of all 5000000 shares (owner signs)",
+  "sig": "4o8fNQozCGH7pnALEGbF8HYXJSYDfHrudqRs1uyLk8fgPpGDCsrRwQ6S9gwbjgQNHCsRw9nnGGddqbiKFY6jpscy",
+  "signers": [
+   "ins"
+  ],
+  "at": "2026-12-12T00:27:39.194Z"
+ },
+ {
+  "label": "FUNDER BTC buffer: RequestWithdraw of all 19999000 shares (owner signs)",
+  "sig": "nPZGUsUsPDcoBgHtztft99hyd9wxbUKKkeoNaW8i36PLfHzeCuPZQW7wGkrJiZvtD3ph423Xnu8pSLCU1fPt9nb",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:27:41.488Z"
+ },
+ {
+  "label": "FUNDER ETH buffer: RequestWithdraw of all 19999000 shares (owner signs)",
+  "sig": "5EEN2LvyLsWiSvLDVp8Au6414tsVBfW8Po3wV8Xed6Sm7rXLRtJGECgpWzDLL2r957gEqFGz8audDLiPz8wa8h6S",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:27:43.157Z"
+ },
+ {
+  "label": "buf BTC buffer: RequestWithdraw of all 5000000 shares (owner signs)",
+  "sig": "3CYreadLUsc5Kv4aqX56Mk2qkyrt8aDSh6Cd6r6T3e4B7UarrxUEdDSg7Ka8bVGDtzUjE1PgCctMwReLFCWxohkj",
+  "signers": [
+   "buf"
+  ],
+  "at": "2026-12-12T00:27:44.327Z"
+ },
+ {
+  "label": "buf ETH buffer: RequestWithdraw of all 5000000 shares (owner signs)",
+  "sig": "dRfXhYjzjejw9tQY8bs8QcrmeZzkF3GK7VHwhL9sdf3XRwQLJRTZZ8X97komNQhh6e32jpF8upp2NtnmaDamY5D",
+  "signers": [
+   "buf"
+  ],
+  "at": "2026-12-12T00:27:47.568Z"
+ },
+ {
+  "label": "FUNDER BTC insurance: Withdraw all 99999000 shares + CloseReceipt (owner signs)",
+  "sig": "5igYqhJPCUo7TpCos1CFPZRBKiX1uanm8115hDQirMLYh9gFGnnMqGScoUMwDvW1MPxV1KjWFFMKiW9oVMcjqMdL",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:28:49.834Z"
+ },
+ {
+  "label": "FUNDER ETH insurance: Withdraw all 99999000 shares + CloseReceipt (owner signs)",
+  "sig": "5j3dP9iWiPCVScX9dFzTdzmLyQhjYRVtD1UGfZU2KyJLrV8RSVvm4J1GzW14YWY73pvmq2pqrKowBY5R3hwQV7ak",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:28:51.051Z"
+ },
+ {
+  "label": "ins BTC insurance: Withdraw all 5000000 shares + CloseReceipt (owner signs)",
+  "sig": "33vMa63rVgc2TdffzkBpgGnSgQbVNWB8rx2SayVnHF3qej25ggM1mWTj5DgegzdKvyrCKChaTzTBU4xyiyKvJBgL",
+  "signers": [
+   "ins"
+  ],
+  "at": "2026-12-12T00:28:52.335Z"
+ },
+ {
+  "label": "ins ETH insurance: Withdraw all 5000000 shares + CloseReceipt (owner signs)",
+  "sig": "2TBBTUzRFeKx8L5JJqqtHSPyFp8ckm22wWCC3wfCyKzYeFPt1VHmLNAt38QtsSbpUfsgf228J8FD5wm674EYaoGn",
+  "signers": [
+   "ins"
+  ],
+  "at": "2026-12-12T00:28:53.747Z"
+ },
+ {
+  "label": "FUNDER BTC buffer: Withdraw all 19999000 shares + CloseReceipt (owner signs)",
+  "sig": "3hw2LuNFmcBmPRcBVnRAWSNaiitKVmu5M45S7ExFQmuDbwFgQjWyqSuXDHCJe4RouWf6heud43s7hNWrmETiQnmD",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:28:56.238Z"
+ },
+ {
+  "label": "FUNDER ETH buffer: Withdraw all 19999000 shares + CloseReceipt (owner signs)",
+  "sig": "zPKiw216vLHer3AAhmD77dVqpNb5VJdFDMi5RaABSEGZmoGP81QUTGPxNDBjKeVxBTMJUr4BcJPPEJeM7Vzt68u",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T00:28:57.568Z"
+ },
+ {
+  "label": "buf BTC buffer: Withdraw all 5000000 shares + CloseReceipt (owner signs)",
+  "sig": "4MdgzyAXacviqY3UgMSUqYqSfoLi3oSm9NQj1tqwzHVDzNDrLi4bupQtjrM1y1TNyZQDTagktPVD7XH5pHmcqBT9",
+  "signers": [
+   "buf"
+  ],
+  "at": "2026-12-12T00:28:58.845Z"
+ },
+ {
+  "label": "buf ETH buffer: Withdraw all 5000000 shares + CloseReceipt (owner signs)",
+  "sig": "2Vpe59wKtNomCd9G65ykgS5os3Begu2bcRkLWrtot98mHtD69WtfogFU1yHm1RaeR78cSqJL6m91WsNv7wwUncPd",
+  "signers": [
+   "buf"
+  ],
+  "at": "2026-12-12T00:29:01.229Z"
+ },
+ {
+  "label": "op 14 StartWindDown BTC (cranker, permissionless)",
+  "sig": "4wTWAokQW77gvtZkT1Ksg8pWpTjBKAypiAdgxD7h4hED2cajxBJYSaAc7xcapSCGYmjRsgaSK9DUvuYTf6K94KEN",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:12.079Z"
+ },
+ {
+  "label": "op 14 StartWindDown ETH (cranker, permissionless)",
+  "sig": "G3t2jmCcBzsFjxcpBKgfWcm9MpjE1JQDCtN9ka5VaSp3RHmi8CsHUXcfPaScFjaPn5gKvL3Dy6j9EEbNhHwKDMe",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:13.234Z"
+ },
+ {
+  "label": "op 13 ClearDeadLeg BTC of 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D's portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff [plain] (cranker, permissionless)",
+  "sig": "5QNdZpQLncx2mgdEpxWpKdS9WZW224cez6ee41zbMPgEMJVDa1ahhRea5MgiK8ziwa3wtdAZnhgzWdw4K9Umhh7e",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:25.524Z"
+ },
+ {
+  "label": "op 13 ClearDeadLeg ETH of 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D's portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff [plain] (cranker, permissionless)",
+  "sig": "9UMSXzHPNdC6E3Hy9VELZk2uSSJA6GZEiNsg8Mhoz2HoTrjUtTC1AQxFBTxVRPrVFF5d5uWYy5REPSRmCoRUMqT",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:26.737Z"
+ },
+ {
+  "label": "op 13 ClearDeadLeg BTC of FUNDER(owner of its own prize accounts / mock-Pyth writer)'s portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf [plain] (cranker, permissionless)",
+  "sig": "5dbJVPs52ksMdiP3pnTCN4gNPJ5puGALkdgCqAxBwX57jeYoV7NTE1yhq1CXiuX8fmDA16bZB9SHdsrANce4QWND",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:27.884Z"
+ },
+ {
+  "label": "op 13 ClearDeadLeg ETH of FUNDER(owner of its own prize accounts / mock-Pyth writer)'s portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf [plain] (cranker, permissionless)",
+  "sig": "6tvj9GbcRczuS4YVEbSbn19ayGbLffqBRD1iYSJkjvx19oHg9sbfctfZqu2cWGJKjpM1CvfCZLp8NCFLj7N7z9o",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:29.022Z"
+ },
+ {
+  "label": "op 13 ClearDeadLeg ETH of victim2's portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq [plain] (cranker, permissionless)",
+  "sig": "5MnBedVqYNUmyPkqhgJJ9dLmt2AKXWNdQUmUBm5yXMqZYMQSUL2CEX8kbRkqVKxr8GY568u6XkvSEX63kojNZ8xB",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:30.223Z"
+ },
+ {
+  "label": "op 13 ClearDeadLeg BTC of trader's portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex [plain] (cranker, permissionless)",
+  "sig": "3fVN4gfxHKpMn7EpGioXkm4As7wHWVESCftoVEL2NpJ9voU4Sp68G3yU2uGAUg6B5sKvDPMbRC7fE12XoDF9xrQK",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:31.368Z"
+ },
+ {
+  "label": "op 13 ClearDeadLeg ETH of trader's portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex [plain] (cranker, permissionless)",
+  "sig": "DoG6vTdMeHRQzoXZBjic6sfF5zxke5dpwBJjkjVjTkQmcLvCkxj5y3oNXoAsfoAfEHr8cyYr2hXS49kW7xn3QwA",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:32.572Z"
+ },
+ {
+  "label": "op 16 ResolveMarket BTC (cranker, permissionless)",
+  "sig": "4MrHVXHasKWWdNSBfFayCCtqKjRBe31Mpum4fo9gCf7E5npZrryJd8X4SV4wmd8eNRsg4zznEtLM8hbEVNvi2MAQ",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:40.613Z"
+ },
+ {
+  "label": "op 16 ResolveMarket ETH (cranker, permissionless)",
+  "sig": "5gapxv2v2JfjhQABzjieNSGy5jekqe3zuSskj4cZD4ieQWCr9Xrx1dPArGSRTmn65ow5vnByWHHEXfGo5pcMNeMi",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:41.703Z"
+ },
+ {
+  "label": "op 17 ClaimResolved ETH of FUNDER(owner of its own prize accounts / mock-Pyth writer)'s portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf (cranker, permissionless)",
+  "sig": "2Biw1zJbkB9C5beingx93GAMJSXyyqh5xvuWTQezeJV9fiHtxVBCPDKZgSiBhwZ6jCz94bodKmsenrCjFTykmVgs",
+  "signers": [
+   "cranker"
+  ],
+  "at": "2026-12-12T01:02:43.692Z"
+ },
+ {
+  "label": "vault-user vault: RequestWithdrawVault of all 29931900 shares (owner signs)",
+  "sig": "2iaST1aBcE3dCWB8GavRY6S3vtLyzp5b8tYG3Wc28cv6ZkhYHsDEGRsjDJ6jkpgqvssvybyRMCNKNydtEHUoTkH6",
+  "signers": [
+   "vault"
+  ],
+  "at": "2026-12-12T01:02:49.338Z"
+ },
+ {
+  "label": "FUNDER vault: WithdrawVault of all 549813511 shares (owner signs)",
+  "sig": "4CuzpmD4WNPFNmwhYCRHtJE1j6tkFmMDytnC1nNyfVMb4YX5ZkXJKA1iB52hpeit7izDVrPa1KbbTY7fQoA1KnZB",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T01:02:55.872Z"
+ },
+ {
+  "label": "vault-user vault: WithdrawVault of all 29931900 shares (owner signs)",
+  "sig": "3ePzmpeU4MLZzYwTFxqaLKtzmxWBexzrEFdukSBDvFmR4Kn5DqerNkvRhVKEU94k5zTNHvozBKMbjQfmViQbsqb1",
+  "signers": [
+   "vault"
+  ],
+  "at": "2026-12-12T01:04:04.609Z"
+ },
+ {
+  "label": "FUNDER(owner of its own prize accounts / mock-Pyth writer): WithdrawCollateral $104.624208 + CloseAccount of its portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf (owner signs)",
+  "sig": "5ffAWYNMkWezMUgRJFpEpoR5jE2jFhR4hTH6XtQt4YfzszDPGruuG2xEECznqaVrdVNMvLxz1EdsDwrFZ2DnNtgk",
+  "signers": [
+   "FUNDER(owner of its own prize accounts / mock-Pyth writer)"
+  ],
+  "at": "2026-12-12T01:04:06.037Z"
+ },
+ {
+  "label": "victim1: WithdrawCollateral $2.760230 + CloseAccount of its portfolio 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx (owner signs)",
+  "sig": "41A65sd8pPFgcmsZmQq79asryfaXw6fMDcxV1ShXKrmmfqVcHoAAD7AyZr8xNyQNNGYQKfmLafk3xLuqP2FoB8Cd",
+  "signers": [
+   "victim1"
+  ],
+  "at": "2026-12-12T01:04:07.288Z"
+ },
+ {
+  "label": "liquidator: WithdrawCollateral $45.416557 + CloseAccount of its portfolio 71EjzDQGyUpcvs1kTPBvekdciTPaXuUaR79gBDbergUH (owner signs)",
+  "sig": "NMf2Y8moQNUXd6yeRsB9EYfpPCRgGtUp7pxbfRre1sxJvAo3tzLLy2fQyvgsHCYmeE7EDtkgxj6wyLWmyJvsN2S",
+  "signers": [
+   "liquidator"
+  ],
+  "at": "2026-12-12T01:04:08.606Z"
+ },
+ {
+  "label": "victim2: WithdrawCollateral $0.000000 + CloseAccount of its portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq (owner signs)",
+  "sig": "5HQh1GjnAYNMFRuqcdhrYKr2EbMdNa7Eaxn1btookwXHe57QLcRv1ngFM5pivwq3qn785335nSWsGUhwZADpq61j",
+  "signers": [
+   "victim2"
+  ],
+  "at": "2026-12-12T01:04:09.867Z"
+ },
+ {
+  "label": "trader: WithdrawCollateral $30.752498 + CloseAccount of its portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex (owner signs)",
+  "sig": "As688A1oC5gGRQ8PKCQhXzh2iFjoqZfm1NTAeNW7voYUBqj34B7smHxxZAUZw1AR2YNUnqxFpV4JfuUwCXzQFG8",
+  "signers": [
+   "trader"
+  ],
+  "at": "2026-12-12T01:04:11.174Z"
+ }
+]

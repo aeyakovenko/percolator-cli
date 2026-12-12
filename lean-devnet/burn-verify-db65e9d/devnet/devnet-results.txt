@@ -1,0 +1,143 @@
+BURN-VERIFY ON DEVNET — percolator-lean db65e9d ELFs (== the mainnet round-11 pins) at FRESH program ids, all 6 upgrade
+authorities burned (--final), then a full exit signed only by the users themselves or by permissionless cranks.
+Devnet only (Helius devnet RPC; genesis EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG asserted). Nothing sent to mainnet.
+Harness: bv.sh (copy of scripts/_r11-liq.sh with its own keys / scratch / manifest), burn.sh (hard-guarded burn),
+bv-drive.ts (mock-Pyth driver, feed write and crank split), bv-users.ts (third parties + cranker), bv-sigcheck.ts
+(post-burn signer audit), bv-loader-reject.ts (on-chain loader rejection). Every log in this directory is masked.
+
+== 0. Programs (fresh ids; code sha256 on chain == abi.ts LEAN_CODE pin == db65e9d build) ==
+  percolator          8kWLbEJ2G82Z9XXYJVDZ9x5tyGsjdGhBdG9RAkEoGTut  663da39b…f82e  92,696 B
+  oracle_adapter      3cwDPvFSztyPCHVRTt3it369Ng1XyzS4w3yaNd9n45qQ  ed911193…98a0  23,904 B
+  reward_module       FcJ5nerPzmRCLizFpDJGsChksebmhBCs8ZekRUuqGAhJ  80615818…bf20  27,560 B
+  insurance_module    F4Kk5i2Xhqn5JP8QtEdJQu3xybzRGynoLPCeev6WwE3L  142bbbf7…479a  22,800 B
+  oracle_amm_matcher  GMtEvbsrjnh2p4TBRgwT5Y2GzUZNJh1zgoduiSHpizTT  be368ba1…456a  30,872 B
+  percolator_vault    GPMqHLEdLGBULTZ3RWUYr6rPkCVmFVbjKiEGcfUh8S6a  0540bf83…32ed  45,088 B
+  dex 5JjvfjbFaUojchmQ1w3qiU1g3tU7c16h9TAFKtScrFZH, test USDC 4GdytnrSXQ5k9FMbya8DfcEVyNRuaE8uUS4WhL8eRLkD
+  BTC market 3hiuizDz4ZQ1vgpH8KUVM2HQH3G2eFrVQP6phZ7SphW5 (id 1), ETH market EA5M9gJwKHJgWRp1Y6YrGFQDhqBMrZEwNkyzzogr8zHG (id 2)
+  oracleAuth = adapter PDA from birth; insuranceAuth / bufferAuth = InsuranceModule pool PDAs (kind 0 / kind 1, delay 300)
+  vault HW9wrHNSJNW95H6EMQgEoE3aCFhsp1VafgEd7giSWgT9 (lockup 150, delay 300), LP portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff,
+  OracleAmm ctx 23sYVhmi5qWci8cX1NxVSTZGpn6abBUMsBbo9pK1Dn4B (ownerless), round-11 parameters (IM 500 / MM 250, maxMove 5,
+  maxStaleness 9000, funding cap 5 bps / 8 h, maxFrontBps 5000, trade fee 2 bps -> reward pot).
+  Feeds: mock_pyth accounts (PriceUpdateV2 layout, real feed ids) written by the funder = the STAND-IN FOR PYTH
+  PUBLISHERS. That writer key is not an authority of any of the 6 programs (on mainnet the feed is Pyth's).
+  Deploy log: 01-deploy-db65e9d-fresh-ids.txt (38 ok, 0 failed; V == SPL == C+I+R+F+B).
+
+== 1. Third parties (fresh throwaway keys, 02-throwaway-keys.txt) — PRE-BURN setup (03-PREBURN-third-party-setup.txt) ==
+  funder funds them with devnet SOL + test USDC (setup); from then on each signs its own transactions.
+  trader   DxCKDbw7… portfolio EzVgacXp… $40: short 4000 BTC + long 50000 ETH vs the vault's AMM
+  victim1  3MFQuQ8g… portfolio 5eiW2krP… $10: long 100000 ETH (~15x) vs the AMM
+  ins      8hBmHdde… BTC + ETH INSURANCE pool receipts, $5 each
+  buf      HayJ2Heq… BTC + ETH BUFFER pool receipts, $5 each
+  vault    5xJb6k9b… vault receipt 6QAm6bUp… $30 (live-mark deposit: adapter cranks in the same tx)
+  victim2  8YxXVQAT… (opens after the burn)
+  cranker  9J1niHmd… SOL only: every permissionless post-burn step
+  Ours (the funder as a USER): cross portfolio 3QvXW61W… (long 9500 BTC + short 316666 ETH, 18.99x), 2 insurance + 2 buffer
+  receipts, vault receipt 7JAJrs86…; liquidator key (fresh, made by the deploy) owns the takeover portfolio 71EjzDQG….
+  Conservation after setup: V=SPL=C+I+R+F+B=$985.000000.
+
+== 2. BURN (05-BURN-set-upgrade-authority-final-and-verify.txt, 05b, 05c) ==
+  Guards (04-burn-guards-check.txt, re-run inside `burn`): devnet genesis; id in THIS bed's manifest AND == this bed's
+  program keypair; id absent from lean-mainnet-*.json and src/lean/abi.ts (sanity: the mainnet core id IS found by the
+  same grep); local ELF == pin; on-chain code == pin; authority == the devnet funder.
+  set-upgrade-authority --final signatures (ProgramData's latest tx):
+    percolator          5McWceLoyJt1QUmQXbq1FszNytKWZoyetuRCVrg6yVh36x5rhwcjWckk4Zss7e63mRPuQFjNGsCZohgYATypHTgP
+    oracle_adapter      5P3rKE6j4Ea9Rrx7L3Y2uijmWuS9QkxQMkmPsh1HKDtZwaY4nvHJbw2VfAvuut2wu3rPMTp81Tkwk3LKne7ksFA5
+    reward_module       2r43LxWAspsTwGnPVAdfdHvXHy3VjEHHcv3Vwm68s2v45gSVf7dSPfpVWK58UzfHmnzfakUynhE5Drn7ydCBMg9X
+    insurance_module    t8LaSttRLAkd2MpZ5wuQDC8KKE4qsBEgLKnBDUBWGZKarCxva9SECnXZ1jcJMFFjYjKFHLKkVNiPxbBCaf6j1pA
+    oracle_amm_matcher  v8zmsE1wqyYjMGUDBKTEdxWk9LiJ4c2Jca7Tt7qFvCKbTkhyFqaNmkgb66HfME3FMc3PuSboWDgCA72fyx4iRpA
+    percolator_vault    bV1y9CxZzG8uMqxYJTUWKzP49Whzo9RzohG1fbiXL4gfqSGNsSFaGrDxBTPLXLPcsyfSgQkQ9mQeZxebyrP7Two
+  Burn slot (last of the 6): 532079618. After: `solana program show` Authority: none for 6/6; the raw ProgramData header
+  (owner BPFLoaderUpgradeab1e…, tag 3) has the upgrade-authority option byte = 0 (None) for 6/6; on-chain code sha256 ==
+  pin for 6/6.
+  Upgrade attempts after the burn: `solana program deploy` -> "Program … is no longer upgradeable" (client side);
+  loader SetAuthority sent on chain with skipPreflight, signed by the former authority, for each of the 6 ->
+  REJECTED {"InstructionError":[0,"Immutable"]} "Account is immutable" (05c-POSTBURN-loader-SetAuthority-rejected-on-chain.txt).
+  INCIDENT (05a, recorded as is): the first `burn` run used a CLI flag (--skip-new-upgrade-authority-signer-check) that
+  agave 4.4.1 rejects without --new-upgrade-authority, so no burn happened, and the script then ran its "upgrade must fail"
+  check anyway — that `solana program deploy` SUCCEEDED (authority still set) and re-deployed the core with the SAME
+  db65e9d ELF (Last Deployed slot 532077942 -> 532079456, code sha256 unchanged == pin). burn.sh now aborts the check unless
+  all 6 report Authority: none. The ephemeral buffer seed phrase the CLI printed was redacted from the log; the buffer
+  was consumed by the upgrade (no buffer left).
+
+== 3. AFTER THE BURN (every step below is after slot 532079618) ==
+  Price driver bv-drive.ts: feed write (mock_pyth, funder = Pyth stand-in) and adapter Crank (cranker) in separate txs.
+  P2 liquidation (07): liquidator ON (fresh key from the deploy, not an authority); ETH -4.6 %:
+    LIQUIDATED mode 1 victim1 ETH long 100000 ENFddLG6mNWmtDru5fn1VL5FsdS3b6NRZvenB1twtNC6GXouuJP55oU5xKDuUTtqujrstztyMEAUbYqzYLiWVgJ
+    unloaded to the AMM PbuGmg5y…, 59kWZC1M…, 2VsqQ84c…; fee recycled 2v5124Mr… (bed/keepers/liquidator.out)
+  P3 (08-10): liquidator OFF; victim2 (its own key) opens long 100000 ETH ~14x on $10
+    34RZjDC8… (InitPortfolio+Deposit), 3x9fVwHw…, 2dupq2MF…, 2RppTbTy… ; the funder (as a USER) queues its vault
+    receipt 3Q26Ni2F…; vault op 7 RequestVaultAmmExit by the cranker (no signer in the instruction)
+    2t5nSNAo2gz4rY1JwjpPmj4gqc5SpoSp5cs14odtjCkuWrxGXNdsU7sur8FUexJ459S6Wwwd2w3aq7SGTkEc5Azm; ETH -12 % -> victim2 bankrupt.
+  P4 DEAD FEED (11-14): the driver stops writing / cranking (both markets, last oracle slot 532082413).
+    What still works during the outage: insurance + buffer pool RequestWithdraw -> Withdraw + CloseReceipt for all 8
+    receipts (4 the funder's, 4 third-party), paid exactly the shares' value (13: 99.999 / 99.999 / 5 / 5 / 19.999 /
+    19.999 / 5 / 5). What does NOT (simulated, 11): WithdrawCollateral of a portfolio with open legs (122
+    stalePortfolioLeg, also after RefreshLeg of each leg), a close against the AMM (600 oracleAmm.paused), a vault request
+    (300 adapter.feedStale with the live-mark cranks, 122 without), StartWindDown before maxStaleness (105).
+    After 9000 slots (~60 min): op 14 StartWindDown by the cranker
+      BTC 4wTWAokQW77gvtZkT1Ksg8pWpTjBKAypiAdgxD7h4hED2cajxBJYSaAc7xcapSCGYmjRsgaSK9DUvuYTf6K94KEN
+      ETH G3t2jmCcBzsFjxcpBKgfWcm9MpjE1JQDCtN9ka5VaSp3RHmi8CsHUXcfPaScFjaPn5gKvL3Dy6j9EEbNhHwKDMe
+  Close-out (15), cranker, op 13 ClearDeadLeg of all 7 legs at the frozen marks (each simulated first):
+    LP BTC 5QNdZpQL…, LP ETH 9UMSXzHP…, cross BTC 5dbJVPs5…, cross ETH 6tvj9Gbc…, victim2 ETH (BANKRUPT) 5MnBedVq…,
+    trader BTC 3fVN4gfx…, trader ETH DoG6vTdM…
+    The bankrupt leg sat alone in its portfolio, so the PLAIN ClearDeadLeg cleared it (its shortfall took the ETH
+    buffer's last $0.001 and the rest was socialized: ETH realizedPool $33.922158 vs winners' posPnl $35.149940). The
+    RefreshLeg optFlag=2 probe variant was therefore never needed and was NOT exercised on devnet (the multi-leg
+    bankrupt case is upstream's LiteSVM boring_80 test only).
+  Resolve + claim (16), cranker: op 16 BTC 4MrHVXHa…, ETH 5gapxv2v…; op 17 ClaimResolved of the cross's ETH gain
+    2Biw1zJb… (paid $33.922158 of $35.149940 = the pro-rata haircut).
+  Full exit (17-18), each owner signs its own:
+    FUNDER vault WithdrawVault 549813511 shares 4CuzpmD4… PAID $522.480335 (receipt closed)
+    vault user RequestWithdrawVault 2iaST1aB…, WithdrawVault 3ePzmpeU… PAID $28.443879 (receipt closed)
+    FUNDER cross WithdrawCollateral + CloseAccount PAID $104.624208; victim1 PAID $2.760230; liquidator takeover PAID
+    $45.416557; victim2 PAID $0 (closed for its rent); trader PAID $30.752498 — every portfolio closed (rent back).
+
+== 4. Conservation ==
+  V == SPL == C+I+R+F+B at every snapshot: driver 3146 / 3146 OK, 0 deviations (bed/driver-stats.json); every phase log
+  "conservation OK". Money: in = $995.000000 (985 setup + victim2 10); out = pools $259.996000 + final exits
+  $734.477707; left in the dex vault $0.526293. Exact: 995 - 259.996 - 734.477707 = 0.526293.
+  Per user: ins $10 -> $10.000000; buf $10 -> $10.000000; vault $30 -> $28.443879 (its share of the LP's inventory loss);
+  trader $40 -> $30.752498 (long ETH lost); victim1 $10 -> $2.760230 (liquidated, 50 bps fee to the liquidator);
+  victim2 $10 -> $0 (bankrupt). Funder: ins 2 x $100 -> 2 x $99.999; buf 2 x $20 -> 2 x $19.999; vault $550 -> $522.480335;
+  cross $50 -> $104.624208.
+
+== 5. Residuals (19-FINAL-residual-accounts.txt) — expected up front vs found ==
+  EXPECTED: dead shares (1000 per pool, 1000 in the vault) worth ~$0.001 each; the markets' reward pots F; rent of the
+  non-closable protocol accounts. FOUND exactly that:
+    dex vault $0.526293 = F $0.522342 (BTC pot $0.230000 + ETH pot $0.292342) + I $0.002 (2 insurance pools' dead shares)
+      + B $0.001 (BTC buffer pool's dead shares; the ETH buffer's $0.001 paid victim2's bad debt) + C $0.000951 (the
+      vault LP portfolio = the vault's 1000 dead shares).
+    13 accounts owned by the 6 programs, 0.026018 SOL rent: Dex, 2 RESOLVED Markets, LP portfolio, 2 AdapterConfigs,
+      2 RewardCfgs, 4 pools, the OracleAmm ctx, the PercolatorVault (+ the dex vault token account and the reward
+      modules' token accounts, owned by SPL Token). Every user portfolio and every receipt is CLOSED.
+    Market CloseAccount (any signer) simulates 119 nonzeroState for both: their reward pots (and dead I/B) stay.
+    Reward pot F: StartEpoch needs pot >= minBatchQuote ($1.000000 here); a RESOLVED market earns no more fees, so
+    $0.23 / $0.29 are PERMANENTLY stuck — and with them the two market accounts' rent.
+
+== 6. Post-burn signer audit (20-FINAL-post-burn-signer-audit.txt, bed/sigcheck.json) — SIGCHECK PASS ==
+  1134 transactions after the burn touch the bed (all 6 program ids, dex, dex vault, markets, vault, pools, funder):
+    523 adapter Crank (cranker) | 519 mock_pyth feed write (funder as Pyth stand-in) | 45 core (liquidator key)
+    12 core (cranker: op 14 x2, op 13 x7, op 16 x2, op 17) | 1 vault op 7 (cranker) | users' own: victim2 5, ins 4,
+    buf 4, vault 2, victim1 1, trader 1 | funder as OWNER of its own accounts: 11 (pool request/withdraw 8, vault
+    request + withdraw 2, cross withdraw+close 1) | 6 loader SetAuthority by the former authority: ALL REJECTED.
+  No transaction needed an upgrade key or any admin key; no loader instruction succeeded after the burn.
+
+== 7. Findings: what a burn would make permanent / could strand ==
+  F1 ORACLE: AdapterConfig pins the feed account, its owner and the Pyth feed id at init, immutable; with the upgrade
+     keys burned nothing can re-point a market's oracle. A dead or rejected feed (Pyth migration, receiver-owner change,
+     conf above maxConfBps) is NOT a strand: after maxStaleness (9000 slots ~ 1 h) anyone can StartWindDown and every
+     leg is closed at the last mark (shown above). It IS a liveness window: until then, collateral of a portfolio with
+     open legs, AMM closes and vault requests are frozen (pool receipts are not). A feed that keeps publishing wrong but
+     accepted prices cannot be stopped by anyone — inherent once keys are gone.
+  F2 REWARD POT: a resolved market's pot below the reward cfg's minBatchQuote is stuck forever (no fee can raise it) and
+     keeps the Market account from closing. Small (protocol fee revenue, not user money) but permanent.
+  F3 DEAD SHARES: 1000 shares per pool / vault are locked by design (~$0.001 each here).
+  F4 RENT: 13 program-owned protocol accounts (+ token accounts) have no close path: ~0.026 SOL on this bed.
+  F5 No step of the exit needed bufferAuth / insuranceAuth wallets (they are pool PDAs), an adapter / reward / matcher
+     admin, or the upgrade authority. The liquidator key is a keeper key (permissionless role: anyone can run one).
+  F6 Probe path: the multi-leg bankrupt exit (RefreshLeg optFlag 2 + ClearDeadLeg with trailing siblings) was not
+     needed on this bed and so is unproven on devnet here.
+  F7 Burning also freezes every known unfixed upstream gap for good (e.g. the queue's startSlot/minShares not gated;
+     insFronted is zeroed at resolve, i.e. an unrepaid front is lost by the insurance LPs).
+  F8 Ops incident 05a: a script ordering bug made the "upgrade must fail" check run before the burn; it re-deployed the
+     identical ELF. Fixed in burn.sh (the check runs only when 6/6 report Authority: none).

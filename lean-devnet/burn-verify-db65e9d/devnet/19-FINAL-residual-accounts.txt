@@ -1,0 +1,24 @@
+01:04:47.023 dex vault SPL $0.526293 = C $0.000951 + I $0.002000 + R $0.000000 + F $0.522342 + B $0.001000 (sum $0.526293; Dex.vaultBalance $0.526293)
+01:04:47.077 percolator 8kWLbEJ2G82Z9XXYJVDZ9x5tyGsjdGhBdG9RAkEoGTut: 4 account(s)
+01:04:47.077   36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff 976 B 0.002843 SOL — Portfolio owner 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D capital $0.000951 slots 0
+01:04:47.077   3hiuizDz4ZQ1vgpH8KUVM2HQH3G2eFrVQP6phZ7SphW5 464 B 0.001524 SOL — Market id 1 Resolved: I $0.001000 B $0.001000 rewardPot $0.230000 realizedPool $0.000000
+01:04:47.077   5JjvfjbFaUojchmQ1w3qiU1g3tU7c16h9TAFKtScrFZH 136 B 0.000680 SOL — Dex
+01:04:47.077   EA5M9gJwKHJgWRp1Y6YrGFQDhqBMrZEwNkyzzogr8zHG 464 B 0.001524 SOL — Market id 2 Resolved: I $0.001000 B $0.000000 rewardPot $0.292342 realizedPool $0.000000
+01:04:47.129 oracle_adapter 3cwDPvFSztyPCHVRTt3it369Ng1XyzS4w3yaNd9n45qQ: 2 account(s)
+01:04:47.129   CmbxDxthRrwihdnUydWb1nqDzXV5MsCnZN3ZTj38wQYa 312 B 0.001133 SOL — AdapterConfig (feed id pinned, immutable)
+01:04:47.129   G75haieEWJ892XJXgMBYAvxgorCU5TPAodXHfNjPoNDN 312 B 0.001133 SOL — AdapterConfig (feed id pinned, immutable)
+01:04:47.193 reward_module FcJ5nerPzmRCLizFpDJGsChksebmhBCs8ZekRUuqGAhJ: 2 account(s)
+01:04:47.194   wjCmugG6nmaJWzskRihp7TkGKcq91VH2iP6WRaDwYX7 400 B 0.001360 SOL — RewardCfg minBatchQuote $1.000000 activeEpoch 0
+01:04:47.194   BgdntuVeLKJMzqs9sBwdsJbXXCjgzgZrjJGBC55917Jc 400 B 0.001360 SOL — RewardCfg minBatchQuote $1.000000 activeEpoch 0
+01:04:47.244 insurance_module F4Kk5i2Xhqn5JP8QtEdJQu3xybzRGynoLPCeev6WwE3L: 4 account(s)
+01:04:47.244   35Luv8hBMbcSxNyhAqrjQb1RRSDmFJqNxFszDdxXJgts 168 B 0.002060 SOL — pool kind 1 totalShares 1000 (dead shares)
+01:04:47.244   3JCTZpPjpampMtwfwVwpNb9iynkVCp1wvmxsSJXSTYzT 168 B 0.002060 SOL — pool kind 0 totalShares 1000 (dead shares)
+01:04:47.244   9BdeRHW2LKbtEZ4E3jfqTrbYy9rqPm5p2JMFUvyueP6g 168 B 0.002060 SOL — pool kind 1 totalShares 1000 (dead shares)
+01:04:47.244   BPbWorDQts8pV8w7Ck5BbXmgVagoW2MjNegxy45g2etM 168 B 0.002060 SOL — pool kind 0 totalShares 1000 (dead shares)
+01:04:47.309 oracle_amm_matcher GMtEvbsrjnh2p4TBRgwT5Y2GzUZNJh1zgoduiSHpizTT: 1 account(s)
+01:04:47.309   23sYVhmi5qWci8cX1NxVSTZGpn6abBUMsBbo9pK1Dn4B 1856 B 0.005109 SOL — OracleAmm ctx 1856 B
+01:04:47.361 percolator_vault GPMqHLEdLGBULTZ3RWUYr6rPkCVmFVbjKiEGcfUh8S6a: 1 account(s)
+01:04:47.362   HW9wrHNSJNW95H6EMQgEoE3aCFhsp1VafgEd7giSWgT9 304 B 0.001112 SOL — PercolatorVault totalShares 1000 pending 0
+01:04:47.362 rent locked in accounts owned by the 6 programs: 0.026018 SOL
+01:04:47.499 BTC: CloseAccount of the RESOLVED market (cranker) simulates ix#1 119 nonzeroState; reward pot $0.230000 vs the reward cfg's minBatchQuote $1.000000 -> StartEpoch REFUSED (pot below minBatchQuote; a resolved market earns no more fees)
+01:04:47.596 ETH: CloseAccount of the RESOLVED market (cranker) simulates ix#1 119 nonzeroState; reward pot $0.292342 vs the reward cfg's minBatchQuote $1.000000 -> StartEpoch REFUSED (pot below minBatchQuote; a resolved market earns no more fees)

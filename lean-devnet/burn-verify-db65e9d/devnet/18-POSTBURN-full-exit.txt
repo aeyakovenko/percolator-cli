@@ -1,0 +1,48 @@
+01:02:52.847   FUNDER BTC insurance: closed already
+01:02:52.857   FUNDER BTC buffer: closed already
+01:02:52.875   FUNDER ETH insurance: closed already
+01:02:52.885   FUNDER ETH buffer: closed already
+01:02:53.219   FUNDER vault: WithdrawVault 549813511 simulates OK
+01:02:55.872 SENT FUNDER vault: WithdrawVault of all 549813511 shares (owner signs) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 4CuzpmD4WNPFNmwhYCRHtJE1j6tkFmMDytnC1nNyfVMb4YX5ZkXJKA1iB52hpeit7izDVrPa1KbbTY7fQoA1KnZB
+01:02:55.916   FUNDER vault: PAID $522.480335; receipt closed
+01:02:55.923   ins BTC insurance: closed already
+01:02:55.945   buf BTC buffer: closed already
+01:02:55.963   ins ETH insurance: closed already
+01:02:55.984   buf ETH buffer: closed already
+01:04:03.544   vault-user vault: WithdrawVault 29931900 simulates OK
+01:04:04.611 SENT vault-user vault: WithdrawVault of all 29931900 shares (owner signs) | signers vault | 3ePzmpeU4MLZzYwTFxqaLKtzmxWBexzrEFdukSBDvFmR4Kn5DqerNkvRhVKEU94k5zTNHvozBKMbjQfmViQbsqb1
+01:04:04.697   vault-user vault: PAID $28.443879; receipt closed
+01:04:04.916   portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf (FUNDER(owner of its own prize accounts / mock-Pyth writer)): WithdrawCollateral $104.624208 + CloseAccount simulates OK
+01:04:06.037 SENT FUNDER(owner of its own prize accounts / mock-Pyth writer): WithdrawCollateral $104.624208 + CloseAccount of its portfolio 3QvXW61WnLSQRgwffQrcJrzt9xDnu3XXpFjAQnVetXEf (owner signs) | signers FUNDER(owner of its own prize accounts / mock-Pyth writer) | 5ffAWYNMkWezMUgRJFpEpoR5jE2jFhR4hTH6XtQt4YfzszDPGruuG2xEECznqaVrdVNMvLxz1EdsDwrFZ2DnNtgk
+01:04:06.061     PAID $104.624208
+01:04:06.229   portfolio 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx (victim1): WithdrawCollateral $2.760230 + CloseAccount simulates OK
+01:04:07.289 SENT victim1: WithdrawCollateral $2.760230 + CloseAccount of its portfolio 5eiW2krP4A9WU6mAXtM9JAaHtRy4cAA4gZ8ySxpmTSVx (owner signs) | signers victim1 | 41A65sd8pPFgcmsZmQq79asryfaXw6fMDcxV1ShXKrmmfqVcHoAAD7AyZr8xNyQNNGYQKfmLafk3xLuqP2FoB8Cd
+01:04:07.372     PAID $2.760230
+01:04:07.487   portfolio 71EjzDQGyUpcvs1kTPBvekdciTPaXuUaR79gBDbergUH (liquidator): WithdrawCollateral $45.416557 + CloseAccount simulates OK
+01:04:08.606 SENT liquidator: WithdrawCollateral $45.416557 + CloseAccount of its portfolio 71EjzDQGyUpcvs1kTPBvekdciTPaXuUaR79gBDbergUH (owner signs) | signers liquidator | NMf2Y8moQNUXd6yeRsB9EYfpPCRgGtUp7pxbfRre1sxJvAo3tzLLy2fQyvgsHCYmeE7EDtkgxj6wyLWmyJvsN2S
+01:04:08.690     PAID $45.416557
+01:04:08.807   portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq (victim2): WithdrawCollateral $0.000000 + CloseAccount simulates OK
+01:04:09.868 SENT victim2: WithdrawCollateral $0.000000 + CloseAccount of its portfolio ETTFzpEKu5gXgyC2LSFJrH1fRbeus4GFMmdcuqG7zkSq (owner signs) | signers victim2 | 5HQh1GjnAYNMFRuqcdhrYKr2EbMdNa7Eaxn1btookwXHe57QLcRv1ngFM5pivwq3qn785335nSWsGUhwZADpq61j
+01:04:09.946     PAID $0.000000
+01:04:10.052   portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex (trader): WithdrawCollateral $30.752498 + CloseAccount simulates OK
+01:04:11.175 SENT trader: WithdrawCollateral $30.752498 + CloseAccount of its portfolio EzVgacXpo5cUtNsoXkNsbcqPwitncf21zDjRXXvTMCex (owner signs) | signers trader | As688A1oC5gGRQ8PKCQhXzh2iFjoqZfm1NTAeNW7voYUBqj34B7smHxxZAUZw1AR2YNUnqxFpV4JfuUwCXzQFG8
+01:04:11.247     PAID $30.752498
+01:04:11.272 STATE after the exits @slot 532092001: conservation OK V=$0.526293 SPL=$0.526293 C=$0.000951 I=$0.002000 R=$0.000000 F=$0.522342 B=$0.001000 (C+I+R+F+B=$0.526293)
+01:04:11.272   BTC Resolved mark $50000.000000 lastOracleSlot 532082413 | oi L 0 S 0 activeLegs 0 | I $0.001000 insFronted $0.000000 B $0.001000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.230000
+01:04:11.272   ETH Resolved mark $1320.000000 lastOracleSlot 532082413 | oi L 0 S 0 activeLegs 0 | I $0.001000 insFronted $0.000000 B $0.000000 realizedPool $0.000000 totalPosPnl $0.000000 rewardPot $0.292342
+01:04:11.323   portfolio 36jmWcN9z6XxCo28ZE1z8kiafKRidmY8wfmdCXejhDff owner 467VVFfpXzLSH9CjuUyvdsqTVxihEtuPrnBp15Vgji9D: capital $0.000951 lockedMm $0.000000 | no slots
+01:04:11.334   receipt FUNDER BTC insurance 7pFDVoqDXUqq9uweqkydH6DNEUjESgxY4xfAiw9ajUmW: CLOSED
+01:04:11.342   receipt FUNDER BTC buffer 5FMNeseECcVpVHG5yr1f4wezYy3DLTyXvD9vG5VHBJ2H: CLOSED
+01:04:11.364   receipt FUNDER ETH insurance A4TjmjRcXZvAC2z6AKsb2SWfbmv9sCSYnqr32hZDioWA: CLOSED
+01:04:11.386   receipt FUNDER ETH buffer 5xSSBMn4X8dKfHdutWfkEZx9soYYHVJE2gzaA9J2xeum: CLOSED
+01:04:11.394   receipt FUNDER vault 7JAJrs86Jt7uAoXCKHBmjwHEniRLcPuivngBWLy2WBjb: CLOSED
+01:04:11.401   receipt ins BTC insurance 7LXiKBYphTB8tvm2YgQQ98FhC7Y1sT4BGh6pDTw4zy2h: CLOSED
+01:04:11.423   receipt buf BTC buffer CX2zC7Z49md7cFRf4kXxvVgeM2bj9xT34jaASa1poenT: CLOSED
+01:04:11.431   receipt ins ETH insurance 3BhwFGb5skrXPxeTaWa7ECv7Dq4AShPfXDSiybfQKRAy: CLOSED
+01:04:11.453   receipt buf ETH buffer A8fT42uBzPTtcdb9arR8VBNGjzDBKiLo6GoG1goFQvp5: CLOSED
+01:04:11.472   receipt vault-user vault 6QAm6bUpvVUJ7QrcCNs1ZDWZKxWVVZaThDfBzwawMf8U: CLOSED
+01:04:11.495   vault HW9wrHNSJNW95H6EMQgEoE3aCFhsp1VafgEd7giSWgT9: totalShares 1000 pending 0
+01:04:11.503   BTC insurance pool 3JCTZpPjpampMtwfwVwpNb9iynkVCp1wvmxsSJXSTYzT: totalShares 1000
+01:04:11.511   BTC buffer pool 35Luv8hBMbcSxNyhAqrjQb1RRSDmFJqNxFszDdxXJgts: totalShares 1000
+01:04:11.530   ETH insurance pool BPbWorDQts8pV8w7Ck5BbXmgVagoW2MjNegxy45g2etM: totalShares 1000
+01:04:11.538   ETH buffer pool 9BdeRHW2LKbtEZ4E3jfqTrbYy9rqPm5p2JMFUvyueP6g: totalShares 1000

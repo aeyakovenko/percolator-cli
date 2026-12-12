@@ -1,0 +1,9 @@
+00:27:26.653   trader (open legs, stale oracle) WithdrawCollateral $1.000000 of capital $29.513751 simulates ix#1 122 stalePortfolioLeg
+00:27:26.751   trader (open legs, stale oracle) RefreshLeg x2 + WithdrawCollateral $1.000000 simulates ix#3 122 stalePortfolioLeg
+00:27:26.847   trader (open legs, stale oracle) WithdrawCollateral $29.513751 of capital $29.513751 simulates ix#1 122 stalePortfolioLeg
+00:27:26.879   trader (open legs, stale oracle) RefreshLeg x2 + WithdrawCollateral $29.513751 simulates ix#3 122 stalePortfolioLeg
+00:27:27.008   trader closes 1000 ETH against the AMM on the stale mark simulates ix#5 600 oracleAmm.paused
+00:27:27.247   vault user RequestWithdrawVault (with the adapter cranks the live-mark rule asks for) simulates ix#1 300 adapter.feedStale
+00:27:27.278   vault user RequestWithdrawVault without any crank simulates ix#1 122 stalePortfolioLeg
+00:27:27.309   StartWindDown BTC now simulates ix#1 105 oracleNotStale
+00:27:27.389   StartWindDown ETH now simulates ix#1 105 oracleNotStale

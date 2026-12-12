@@ -1,0 +1,87 @@
+OK   RPC genesis EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG == devnet
+OK   percolator 8kWLbEJ2G82Z9XXYJVDZ9x5tyGsjdGhBdG9RAkEoGTut: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e == pin (92696 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   oracle_adapter 3cwDPvFSztyPCHVRTt3it369Ng1XyzS4w3yaNd9n45qQ: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0 == pin (23904 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   reward_module FcJ5nerPzmRCLizFpDJGsChksebmhBCs8ZekRUuqGAhJ: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20 == pin (27560 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   insurance_module F4Kk5i2Xhqn5JP8QtEdJQu3xybzRGynoLPCeev6WwE3L: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a == pin (22800 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   oracle_amm_matcher GMtEvbsrjnh2p4TBRgwT5Y2GzUZNJh1zgoduiSHpizTT: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a == pin (30872 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   percolator_vault GPMqHLEdLGBULTZ3RWUYr6rPkCVmFVbjKiEGcfUh8S6a: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed == pin (45088 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+== all guards passed; burning (--final) the upgrade authority of the 6 programs
+-- percolator 8kWLbEJ2G82Z9XXYJVDZ9x5tyGsjdGhBdG9RAkEoGTut
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- oracle_adapter 3cwDPvFSztyPCHVRTt3it369Ng1XyzS4w3yaNd9n45qQ
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- reward_module FcJ5nerPzmRCLizFpDJGsChksebmhBCs8ZekRUuqGAhJ
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- insurance_module F4Kk5i2Xhqn5JP8QtEdJQu3xybzRGynoLPCeev6WwE3L
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- oracle_amm_matcher GMtEvbsrjnh2p4TBRgwT5Y2GzUZNJh1zgoduiSHpizTT
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- percolator_vault GPMqHLEdLGBULTZ3RWUYr6rPkCVmFVbjKiEGcfUh8S6a
+{
+  "authority": "none",
+  "accountType": "program"
+}
+== percolator 8kWLbEJ2G82Z9XXYJVDZ9x5tyGsjdGhBdG9RAkEoGTut
+ProgramData Address: H7XdyPDNLj8ifbgeWxPXqdSU2CX7HMG7CDv8voq9in1N
+Authority: none
+Last Deployed In Slot: 532079456
+Data Length: 92696 (0x16a18) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532079456, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e (pin 663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e)
+== oracle_adapter 3cwDPvFSztyPCHVRTt3it369Ng1XyzS4w3yaNd9n45qQ
+ProgramData Address: 6ztRaDuqBRHgAW1vZsxFjnqXYofX7Zgc3WLgZ4pNDnsf
+Authority: none
+Last Deployed In Slot: 532077969
+Data Length: 23904 (0x5d60) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532077969, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0 (pin ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0)
+== reward_module FcJ5nerPzmRCLizFpDJGsChksebmhBCs8ZekRUuqGAhJ
+ProgramData Address: 6SSroUv5aqjaudUjAkTZZfCc4NkCYiD2pUuRvHFqkfr5
+Authority: none
+Last Deployed In Slot: 532077992
+Data Length: 27560 (0x6ba8) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532077992, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20 (pin 806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20)
+== insurance_module F4Kk5i2Xhqn5JP8QtEdJQu3xybzRGynoLPCeev6WwE3L
+ProgramData Address: BfCABKmi3RiVK6jUiYynoTJMNUcTpRKJWXXq29wGptvb
+Authority: none
+Last Deployed In Slot: 532078020
+Data Length: 22800 (0x5910) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532078020, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a (pin 142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a)
+== oracle_amm_matcher GMtEvbsrjnh2p4TBRgwT5Y2GzUZNJh1zgoduiSHpizTT
+ProgramData Address: 3dvzxr2CEmq9iY35SbsVFXSFSPS2PwnFJ6joQmmnSoAB
+Authority: none
+Last Deployed In Slot: 532078042
+Data Length: 30872 (0x7898) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532078042, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a (pin be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a)
+== percolator_vault GPMqHLEdLGBULTZ3RWUYr6rPkCVmFVbjKiEGcfUh8S6a
+ProgramData Address: B1iyLhtNe3gdPxhpHGaahhNTQkzEwsKZPBU9JaCuMMwV
+Authority: none
+Last Deployed In Slot: 532078068
+Data Length: 45088 (0xb020) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532078068, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed (pin 0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed)
+== 6 of 6 programs report Authority: none
+== a post-burn upgrade attempt (write-buffer + upgrade of the core with the funder as authority) MUST fail:
+Error: Program 8kWLbEJ2G82Z9XXYJVDZ9x5tyGsjdGhBdG9RAkEoGTut is no longer upgradeable
+   (exit 1; any buffer the attempt left is closed below)
+
+Buffer Address                               | Authority                                    | Balance
+
