@@ -1,0 +1,9 @@
+16:18:41.905 OK   AD.open [axel] create portfolio 22LMCzjRSqVnDBSJ2BDXzvH2jxYm43pUniVEuhv9BdeD + InitPortfolio + DepositCollateral $5.000000 pdu7t9NAxZfQKsapp6YSiNudPbEMLMuBg9hP55EvhLBYoUdwK4TfqEyiteb8WcukACN2kdrMXos1h7iQCpmLNpR | dUSDC -5.000000 | inv ok
+16:18:43.227 LANDED  AD.dust-long [axel] open LONG BTC of 1 unit (dust; AMM inventory-increasing) (expect lands or min-size refusal) code=null 3w93XFa5JhskirqQZj62UMyXyiPNEzHj1QjPssS67RFgJZbJ9sJNKmmtHmPuXBajtRt5KY2asSzFGNnuqS59AyaB | dUSDC 0.000000 | inv ok
+16:18:44.484 LANDED  AD.dust-short [axel] open SHORT BTC of 1 unit (dust; AMM inventory-reducing) (expect lands or min-size refusal) code=null 3qK9cawPqSyK9uX84emUnUabsdXKes7moq18fwpgFkAWsdsqtWPJ91Gm5ssQMRgURfRYxa1c9hYnV3dxDZTLb2U9 | dUSDC 0.000000 | inv ok
+16:18:44.494 axel-dust: {"capital":"4999904","im":"0","lockedMm":"0","legs":[]}
+16:18:45.840 OK   AD.exit.withdraw-all [axel] WithdrawCollateral of ALL capital $4.999904 2wKLMZecgpLoJ6rjASTkNBqQvbPQyYGwhbKhiViat2p5YGFDXmsKU3rAJ1TSnsssCTbiPfCojy5fGeGbdKCL8Wrk | dUSDC 4.999904 | inv ok
+16:18:51.360 OK   AD.exit.close-account [axel] CloseAccount (portfolio rent back to the owner) 21PDRqJNiMZdhBEdk2GFTZMgaoZzFHJqGrWKrrffA6xYbNQMzGtxgETMnBKxDNguimTdXtBSAj1JJqXDvZg3DAbu | dUSDC 0.000000 | inv ok
+16:18:52.698 OK   AD.reopen [axel] re-create the SAME portfolio address 22LMCzjR after CloseAccount + InitPortfolio + DepositCollateral $3 4D8ZLf4s5TJi8gNyY9rfkuvg53jVZdMmENWnQXiSUzhfqLjFhziq9V9qh4HZUJcT56AQZ8eMwLLCHPMAr1YF3WT8 | dUSDC -3.000000 | inv ok
+16:18:54.061 OK   AD.exit2.withdraw-all [axel] WithdrawCollateral of ALL capital $3.000000 27XBP5LfQj79cKnN2J23PvBcqceNeo2nsQu3yiat5THq2FsVzMC73nvhmkubQQzt6UvqmsqUFoBLJLrWQigc7z8o | dUSDC 3.000000 | inv ok
+16:18:55.319 OK   AD.exit2.close-account [axel] CloseAccount (portfolio rent back to the owner) 4qnmj1Yvd55ZQLQ9GQ83TmGDhGqNHYeNcuCkUsSyB8xjCUqSDdupVmdUwYd3ZbqKbn2V1pJSb3548bqrfrWwzzs7 | dUSDC 0.000000 | inv ok

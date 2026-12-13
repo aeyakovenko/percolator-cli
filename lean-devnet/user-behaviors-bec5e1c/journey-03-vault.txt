@@ -1,0 +1,5 @@
+16:17:34.080 OK   VL.1.deposit [lars] DepositVault $300 (fresh receipt, live mark) 2HLYSY1pVceGZAuvPWzmqotzUn31Kz1SWJ2i3TmZajnkKJ4Y7FCsGBQMjiSEATA3dLgBo3V2CfkidMgzHvB8E8Tr | dUSDC -300.000000 | inv ok
+16:19:59.973   vault refresh: skipped counterparty refreshes that fail alone: CWZanu:107
+16:20:06.745   vault refresh: skipped counterparty refreshes that fail alone: CWZanu:107
+16:20:14.678   vault refresh: skipped counterparty refreshes that fail alone: CWZanu:107
+16:20:16.014 OK   VL.2.deposit [lars] DepositVault $100 (top-up DURING the price move (BTC -> +8.7%, ETH -> +3.5%)) 5WeSFYMn8VQFU248seQe7EMj6WhWFy3FBFpv2x3vREp53ZSNdpKMsgKBmMYteVW4NL4mGR7em1P6vbJe5VnejZsq | dUSDC -100.000000 | inv ok

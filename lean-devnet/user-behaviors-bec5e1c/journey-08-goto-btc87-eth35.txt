@@ -1,0 +1,2 @@
+16:19:02.815 GOTO BTC +8.70% / ETH +3.50% (victims-liq-zone) from BTC +5.50% / ETH +5.50% @slot 532680195
+16:20:13.481 GOTO done: BTC +8.70% ($54350.000000) / ETH +3.50% ($1552.500000) @slot 532680491 after 71 s | conservation OK

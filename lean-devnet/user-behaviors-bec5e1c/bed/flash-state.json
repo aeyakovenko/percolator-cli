@@ -1,0 +1,504 @@
+{
+ "keeperPfl": "Hoo5TGHYb56pGrXKcXRom9DVhSoFPfPS43HArTFWJkFg",
+ "alt": "64hhCimraWA4Tg7quQaaJ4DTGZK93TFfurundUAdL2YP",
+ "runs": [
+  {
+   "name": "VA",
+   "sig": "2pTx18wPv4x7f6egNP58fQcwZdVKjofx9Rd7dwLSCEXj3tHe1SMxkxuAso4R1ZTtrQpH446n19X2Ac1EKaqZWxxH",
+   "at": "2026-12-13T14:33:21.317Z",
+   "kNet": "381055",
+   "size": 1168,
+   "rows": [
+    {
+     "step": "1 borrow (funder -> keeper ATA)",
+     "kTok": "6000000",
+     "fTok": "18743000000",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "3799220",
+     "vLegs": "ETH short 56000",
+     "lpLegs": "BTC short 16200,ETH long 689333",
+     "lpCap": "1055603939",
+     "lpIm": "92199975",
+     "cu": 255
+    },
+    {
+     "step": "2 DepositCollateral (keeper portfolio)",
+     "kTok": "0",
+     "fTok": "18743000000",
+     "kCap": "6000000",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "3799220",
+     "vLegs": "ETH short 56000",
+     "lpLegs": "BTC short 16200,ETH long 689333",
+     "lpCap": "1055603939",
+     "lpIm": "92199975",
+     "cu": 2055
+    },
+    {
+     "step": "3 oracle push: mock-Pyth write ETH $1582.500000 + adapter Crank",
+     "kTok": "0",
+     "fTok": "18743000000",
+     "kCap": "6000000",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "3799220",
+     "vLegs": "ETH short 56000",
+     "lpLegs": "BTC short 16200,ETH long 689333",
+     "lpCap": "1055603939",
+     "lpIm": "92199975",
+     "cu": 5139
+    },
+    {
+     "step": "4 Liquidate mode 1 (takeover whole leg) ETH short 56000",
+     "kTok": "443100",
+     "fTok": "18743000000",
+     "kCap": "3784500",
+     "kIm": "4431000",
+     "kLegs": "ETH short 56000",
+     "vCap": "835957",
+     "vLegs": "flat",
+     "lpLegs": "BTC short 16200,ETH long 689333",
+     "lpCap": "1055603939",
+     "lpIm": "92199975",
+     "cu": 10787
+    },
+    {
+     "step": "5 close vs OracleAmm: 2 RefreshLeg (LP legs) + TradeWithMatcher CLOSE buy 56000",
+     "kTok": "443100",
+     "fTok": "18743000000",
+     "kCap": "5937955",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "835957",
+     "vLegs": "flat",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "1067666351",
+     "lpIm": "92839974",
+     "cu": 20059
+    },
+    {
+     "step": "6 WithdrawCollateral $5.937955",
+     "kTok": "6381055",
+     "fTok": "18743000000",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "835957",
+     "vLegs": "flat",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "1067666351",
+     "lpIm": "92839974",
+     "cu": 22284
+    },
+    {
+     "step": "7 repay $6.000000 (keeper ATA -> funder)",
+     "kTok": "381055",
+     "fTok": "18749000000",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "835957",
+     "vLegs": "flat",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "1067666351",
+     "lpIm": "92839974",
+     "cu": 22389
+    }
+   ]
+  },
+  {
+   "name": "VB",
+   "sig": "4rAHKdnxoqwKLGLNUNMafsMwLsHFUShdKXDai4JAxDmYFmLuss6J8hbJeCooTpfNAAgjMuF1jiDcuq5GxXNgE4Tb",
+   "at": "2026-12-13T14:46:25.265Z",
+   "kNet": "281024",
+   "cu": 26342,
+   "size": 1168,
+   "rows": [
+    {
+     "step": "1 borrow (funder -> keeper ATA)",
+     "kTok": "10381055",
+     "fTok": "18874999998",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "6374016",
+     "vLegs": "BTC short 2800",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "931666353",
+     "lpIm": "92839974",
+     "cu": 255
+    },
+    {
+     "step": "2 DepositCollateral (keeper portfolio)",
+     "kTok": "381055",
+     "fTok": "18874999998",
+     "kCap": "10000000",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "6374016",
+     "vLegs": "BTC short 2800",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "931666353",
+     "lpIm": "92839974",
+     "cu": 2055
+    },
+    {
+     "step": "3 oracle push: mock-Pyth write BTC $52750.000000 + adapter Crank",
+     "kTok": "381055",
+     "fTok": "18874999998",
+     "kCap": "10000000",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "6374016",
+     "vLegs": "BTC short 2800",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "931666353",
+     "lpIm": "92839974",
+     "cu": 5431
+    },
+    {
+     "step": "4 Liquidate mode 1 (takeover reqQty 1440) BTC short 2800",
+     "kTok": "760855",
+     "fTok": "18874999998",
+     "kCap": "8101000",
+     "kIm": "3798000",
+     "kLegs": "BTC short 1440",
+     "vCap": "439",
+     "vLegs": "BTC short 1360",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "931666353",
+     "lpIm": "92839974",
+     "cu": 12086
+    },
+    {
+     "step": "5 close vs OracleAmm: 2 RefreshLeg (LP legs) + TradeWithMatcher mode 4 NETTED (AMM inventory INCREASES) buy 1440",
+     "kTok": "760855",
+     "fTok": "18874999998",
+     "kCap": "9901224",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "439",
+     "vLegs": "BTC short 1360",
+     "lpLegs": "BTC short 17640,ETH long 633333",
+     "lpCap": "929850937",
+     "lpIm": "96637974",
+     "cu": 24012
+    },
+    {
+     "step": "6 WithdrawCollateral $9.901224",
+     "kTok": "10662079",
+     "fTok": "18874999998",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "439",
+     "vLegs": "BTC short 1360",
+     "lpLegs": "BTC short 17640,ETH long 633333",
+     "lpCap": "929850937",
+     "lpIm": "96637974",
+     "cu": 26237
+    },
+    {
+     "step": "7 repay $10.000000 (keeper ATA -> funder)",
+     "kTok": "662079",
+     "fTok": "18884999998",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "439",
+     "vLegs": "BTC short 1360",
+     "lpLegs": "BTC short 17640,ETH long 633333",
+     "lpCap": "929850937",
+     "lpIm": "96637974",
+     "cu": 26342
+    }
+   ]
+  },
+  {
+   "name": "taraB",
+   "sig": "RonTYyTgykTVsXBUMPfgJutAkHXFXDAEQkTH8VTXPGeKHi1ubRGP8pFtpQYJS8CJC851Fo5ShjkgqcfEaVkjiDJ",
+   "at": "2026-12-13T16:21:15.597Z",
+   "kNet": "600209",
+   "cu": 26108,
+   "size": 1170,
+   "rows": [
+    {
+     "step": "1 borrow (funder -> keeper ATA)",
+     "kTok": "14662079",
+     "fTok": "18870999998",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "0",
+     "vLegs": "BTC short 4094",
+     "lpLegs": "BTC short 10227,ETH long 675984",
+     "lpCap": "1302467663",
+     "lpIm": "80265131",
+     "cu": 255
+    },
+    {
+     "step": "2 DepositCollateral (keeper portfolio)",
+     "kTok": "662079",
+     "fTok": "18870999998",
+     "kCap": "14000000",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "0",
+     "vLegs": "BTC short 4094",
+     "lpLegs": "BTC short 10227,ETH long 675984",
+     "lpCap": "1302467663",
+     "lpIm": "80265131",
+     "cu": 2055
+    },
+    {
+     "step": "3 oracle push: mock-Pyth write BTC $54350.000000 + adapter Crank",
+     "kTok": "662079",
+     "fTok": "18870999998",
+     "kCap": "14000000",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "0",
+     "vLegs": "BTC short 4094",
+     "lpLegs": "BTC short 10227,ETH long 675984",
+     "lpCap": "1302467663",
+     "lpIm": "80265131",
+     "cu": 5431
+    },
+    {
+     "step": "4 Liquidate mode 1 (takeover reqQty 2985) BTC short 4094",
+     "kTok": "1473252",
+     "fTok": "18870999998",
+     "kCap": "9944131",
+     "kIm": "8111738",
+     "kLegs": "BTC short 2985",
+     "vCap": "2937083",
+     "vLegs": "BTC short 1109",
+     "lpLegs": "BTC short 10227,ETH long 675984",
+     "lpCap": "1302467663",
+     "lpIm": "80265131",
+     "cu": 11856
+    },
+    {
+     "step": "5 close vs OracleAmm: 2 RefreshLeg (LP legs) + TradeWithMatcher mode 4 NETTED (AMM inventory INCREASES) buy 2985",
+     "kTok": "1473252",
+     "fTok": "18870999998",
+     "kCap": "13789036",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "2937083",
+     "vLegs": "BTC short 1109",
+     "lpLegs": "BTC short 13212,ETH long 675984",
+     "lpCap": "1298590312",
+     "lpIm": "88376868",
+     "cu": 23778
+    },
+    {
+     "step": "6 WithdrawCollateral $13.789036",
+     "kTok": "15262288",
+     "fTok": "18870999998",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "2937083",
+     "vLegs": "BTC short 1109",
+     "lpLegs": "BTC short 13212,ETH long 675984",
+     "lpCap": "1298590312",
+     "lpIm": "88376868",
+     "cu": 26003
+    },
+    {
+     "step": "7 repay $14.000000 (keeper ATA -> funder)",
+     "kTok": "1262288",
+     "fTok": "18884999998",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "2937083",
+     "vLegs": "BTC short 1109",
+     "lpLegs": "BTC short 13212,ETH long 675984",
+     "lpCap": "1298590312",
+     "lpIm": "88376868",
+     "cu": 26108
+    }
+   ]
+  }
+ ],
+ "loop": {
+  "VB": {
+   "a": [
+    {
+     "q": "28",
+     "pct": "1",
+     "one": "ix#5 custom 103 invalidParams",
+     "oneAt": "\"4 Liquidate mode 1 (takeover reqQty 28) BTC short 2800\" (ix#5)",
+     "two": "ix#5 custom 103 invalidParams",
+     "twoAt": "\"4a Liquidate mode 1 (takeover reqQty 28) BTC short 2800\" (ix#5)"
+    },
+    {
+     "q": "140",
+     "pct": "5",
+     "one": "ix#5 custom 103 invalidParams",
+     "oneAt": "\"4 Liquidate mode 1 (takeover reqQty 140) BTC short 2800\" (ix#5)",
+     "two": "ix#5 custom 103 invalidParams",
+     "twoAt": "\"4a Liquidate mode 1 (takeover reqQty 140) BTC short 2800\" (ix#5)"
+    },
+    {
+     "q": "280",
+     "pct": "10",
+     "one": "ix#5 custom 103 invalidParams",
+     "oneAt": "\"4 Liquidate mode 1 (takeover reqQty 280) BTC short 2800\" (ix#5)",
+     "two": "ix#5 custom 103 invalidParams",
+     "twoAt": "\"4a Liquidate mode 1 (takeover reqQty 280) BTC short 2800\" (ix#5)"
+    },
+    {
+     "q": "700",
+     "pct": "25",
+     "one": "ix#5 custom 103 invalidParams",
+     "oneAt": "\"4 Liquidate mode 1 (takeover reqQty 700) BTC short 2800\" (ix#5)",
+     "two": "ix#5 custom 103 invalidParams",
+     "twoAt": "\"4a Liquidate mode 1 (takeover reqQty 700) BTC short 2800\" (ix#5)"
+    },
+    {
+     "q": "1120",
+     "pct": "40",
+     "one": "ix#5 custom 103 invalidParams",
+     "oneAt": "\"4 Liquidate mode 1 (takeover reqQty 1120) BTC short 2800\" (ix#5)",
+     "two": "ix#5 custom 103 invalidParams",
+     "twoAt": "\"4a Liquidate mode 1 (takeover reqQty 1120) BTC short 2800\" (ix#5)"
+    },
+    {
+     "q": "1400",
+     "pct": "50",
+     "one": "ix#5 custom 103 invalidParams",
+     "oneAt": "\"4 Liquidate mode 1 (takeover reqQty 1400) BTC short 2800\" (ix#5)",
+     "two": "ix#5 custom 103 invalidParams",
+     "twoAt": "\"4a Liquidate mode 1 (takeover reqQty 1400) BTC short 2800\" (ix#5)"
+    },
+    {
+     "q": "1680",
+     "pct": "60",
+     "one": "OK fee 443100",
+     "oneAt": "?",
+     "two": "ix#6 custom 116 positionHealthy",
+     "twoAt": "\"4b Liquidate mode 1 (takeover reqQty 1680) BTC short 2800\" (ix#6)"
+    },
+    {
+     "q": "2100",
+     "pct": "75",
+     "one": "OK fee 553875",
+     "oneAt": "?",
+     "two": "ix#6 custom 116 positionHealthy",
+     "twoAt": "\"4b Liquidate mode 1 (takeover reqQty 2100) BTC short 2800\" (ix#6)"
+    },
+    {
+     "q": "2520",
+     "pct": "90",
+     "one": "OK fee 664650",
+     "oneAt": "?",
+     "two": "ix#6 custom 116 positionHealthy",
+     "twoAt": "\"4b Liquidate mode 1 (takeover reqQty 2520) BTC short 2800\" (ix#6)"
+    }
+   ],
+   "b": [
+    {
+     "n": 1,
+     "res": "738500"
+    },
+    {
+     "n": "2",
+     "pieces": [
+      "1400",
+      "1400"
+     ],
+     "res": "ix#5 custom 103 invalidParams at \"4a Liquidate mode 1 (takeover reqQty 1400) BTC short 2800\" (ix#5)",
+     "first": "ix#5 custom 103 invalidParams"
+    },
+    {
+     "n": "3",
+     "pieces": [
+      "933",
+      "933",
+      "934"
+     ],
+     "res": "ix#5 custom 103 invalidParams at \"4a Liquidate mode 1 (takeover reqQty 933) BTC short 2800\" (ix#5)",
+     "first": "ix#5 custom 103 invalidParams"
+    },
+    {
+     "n": "4",
+     "pieces": [
+      "700",
+      "700",
+      "700",
+      "700"
+     ],
+     "res": "ix#5 custom 103 invalidParams at \"4a Liquidate mode 1 (takeover reqQty 700) BTC short 2800\" (ix#5)",
+     "first": "ix#5 custom 103 invalidParams"
+    },
+    {
+     "n": "8",
+     "pieces": [
+      "350",
+      "350",
+      "350",
+      "350",
+      "350",
+      "350",
+      "350",
+      "350"
+     ],
+     "res": "ix#5 custom 103 invalidParams at \"4a Liquidate mode 1 (takeover reqQty 350) BTC short 2800\" (ix#5)",
+     "first": "ix#5 custom 103 invalidParams"
+    }
+   ],
+   "c": "ix#6 custom 126 oracleSameSlot at \"3b SECOND oracle update in the same slot (write + Crank)\" (ix#6)",
+   "qMin": {
+    "qMin": "1440",
+    "fee": "379800",
+    "below": "ix#5 custom 103 invalidParams",
+    "again1": "ix#6 custom 116 positionHealthy",
+    "rest": "ix#6 custom 116 positionHealthy"
+   }
+  }
+ },
+ "safety": [
+  {
+   "what": "INSURANCE deposit -> Withdraw",
+   "res": "ix#4 custom 511 ins.withdrawNotRequested at Withdraw",
+   "delay": "300",
+   "cooldown": "0"
+  },
+  {
+   "what": "INSURANCE deposit -> RequestWithdraw -> Withdraw",
+   "res": "ix#5 custom 513 ins.withdrawTimerActive at Withdraw",
+   "delay": "300",
+   "cooldown": "0"
+  },
+  {
+   "what": "BUFFER deposit -> Withdraw",
+   "res": "ix#4 custom 511 ins.withdrawNotRequested at Withdraw",
+   "delay": "300",
+   "cooldown": "0"
+  },
+  {
+   "what": "BUFFER deposit -> RequestWithdraw -> Withdraw",
+   "res": "ix#5 custom 513 ins.withdrawTimerActive at Withdraw",
+   "delay": "300",
+   "cooldown": "0"
+  },
+  {
+   "what": "VAULT DepositVault -> WithdrawVault",
+   "res": "ix#10 custom 501 ins.dexMismatch at WithdrawVault",
+   "lockup": "150",
+   "delay": "300"
+  },
+  {
+   "what": "VAULT DepositVault -> RequestWithdrawVault -> WithdrawVault",
+   "res": "ix#11 custom 501 ins.dexMismatch at WithdrawVault",
+   "lockup": "150",
+   "delay": "300"
+  }
+ ]
+}
