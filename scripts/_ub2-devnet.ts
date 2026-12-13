@@ -513,15 +513,19 @@ async function winddown(args: string[]) {
         if (l.side !== SIDE.FLAT && l.rawBasis > 0n) await attempt(`WD2.${ps}.probe.${round}.${s}.${k.toBase58().slice(0, 6)}`, wdUser, `RefreshLeg probeBankrupt (optFlag 2) ${s} leg of ${k.toBase58().slice(0, 8)}`, "lands", async () => [refreshLegProbe(P, { dex: DEX, market: l.market, portfolio: k })]);
         const others = p.legs.filter((x) => !x.market.equals(l.market)).map((x) => x.market);
         await attempt(`WD3.${ps}.clear.${round}.${s}.${k.toBase58().slice(0, 6)}`, wdUser, `ClearDeadLeg ${s} leg of ${k.toBase58().slice(0, 8)} (side ${l.side} raw ${l.rawBasis})`, "lands", async () => [clearDeadLeg(P, { dex: DEX, market: l.market, portfolio: k, otherMarkets: others })]);
+        { const mm = await mkt(s); say(`  ${s} after clear: insFronted ${U(mm.insFronted)} insurance ${U(mm.insurance)} buffer ${U(mm.buffer)} realizedPool ${U((mm as any).realizedPool ?? 0n)} totalPosPnl ${U((mm as any).totalPosPnl ?? 0n)} cumBadDebtPaid ${U((mm as any).cumBadDebtPaid ?? 0n)} oi L ${mm.oiLong} S ${mm.oiShort}`); }
       }
     }
-    for (const s of SYMS) { const m = await mkt(s); if (m.status === 1) await attempt(`WD4.${ps}.resolve-${s}`, wdUser, `ResolveMarket ${s}`, "lands when OI / raw / activeLegs are 0", async () => [resolveMarket(P, { dex: DEX, market: MK(s) })]); }
+    for (const s of SYMS) { const m = await mkt(s); if (m.status === 1) { say(`${s} BEFORE resolve: ${J(mktLine(m))} realizedPool ${U((m as any).realizedPool ?? 0n)} totalPosPnl ${U((m as any).totalPosPnl ?? 0n)}`); await attempt(`WD4.${ps}.resolve-${s}`, wdUser, `ResolveMarket ${s} (before: insFronted ${U(m.insFronted)}, realizedPool ${U((m as any).realizedPool ?? 0n)}, totalPosPnl ${U((m as any).totalPosPnl ?? 0n)}, oi L ${m.oiLong} S ${m.oiShort})`, "lands when OI / raw / activeLegs are 0", async () => [resolveMarket(P, { dex: DEX, market: MK(s) })]); const m2 = await mkt(s); say(`${s} AFTER resolve: ${J(mktLine(m2))} resolvedNum ${(m2 as any).resolvedNum ?? "?"} resolvedDen ${(m2 as any).resolvedDen ?? "?"}`); } }
     return;
   }
   if (sub === "claim") {
     for (const { k, p } of await allPortfolios()) for (const l of p.legs) {
       const s = symOfMarket(l.market); if (!s) continue;
-      await attempt(`WD5.${ps}.claim.${s}.${k.toBase58().slice(0, 6)}`, wdUser, `ClaimResolved ${s} for ${k.toBase58().slice(0, 8)} (posPnl ${(l as any).posPnl})`, "lands", async () => [claimResolved(P, { dex: DEX, market: l.market, portfolio: k })]);
+      const m0 = await mkt(s), cap0 = (await pfl(k)).capital, pp = BigInt((l as any).posPnl ?? 0n);
+      const predPay = m0.resolvedDen > 0n ? (pp * m0.resolvedNum) / m0.resolvedDen : 0n;
+      await attempt(`WD5.${ps}.claim.${s}.${k.toBase58().slice(0, 6)}`, wdUser, `ClaimResolved ${s} for ${k.toBase58().slice(0, 8)} (posPnl ${U(pp)}; resolvedNum/Den ${m0.resolvedNum}/${m0.resolvedDen}; predicted floor(posPnl*num/den) = ${U(predPay)})`, "lands", async () => [claimResolved(P, { dex: DEX, market: l.market, portfolio: k })]);
+      say(`  claim ${s} ${k.toBase58().slice(0, 8)}: capital ${U(cap0)} -> ${U((await pfl(k)).capital)} (credited ${U((await pfl(k)).capital - cap0)}, posPnl ${U(pp)}, predicted ${U(predPay)})`);
     }
     return;
   }
@@ -876,12 +880,34 @@ async function wiCancel() {
   await poolReq("WI2", "ines", "ETH", 0, wi);
 }
 
+
+async function wiHalf() {
+  const wi = ACC("ines-WI"), kp = user("ines");
+  await waitSlot((await rcOf(wi)).withdrawUnlockSlot + 2n, "WI2 delay");
+  const r = await rcOf(wi), m = await mkt("ETH"), pool = await poolNow("ETH", 0), burn = r.pendingWithdrawShares / 2n;
+  const pred = insQueuedWithdrawPayout(pool, r, burn, m.insurance), capPart = (burn * r.exitCapPayout) / r.pendingWithdrawShares;
+  await step("WI2.wd-half-fronted", "ines", `Withdraw HALF (${burn} shares) while ETH insurance is fronted ${U(m.insFronted)}: minPayout = predicted ${U(pred.payout)} (cap share ${U(capPart)}; forfeit ${U(capPart - pred.payout)}) | I ${U(m.insurance)} F ${U(m.insFronted)} S ${pool.totalShares}`,
+    async () => [insWithdraw(INSM, VA, { ...(await insMove("ETH", 0, "ines", wi)), destToken: tokOf(kp.publicKey), burnShares: burn, minPayout: pred.payout })], [],
+    { note: async () => ({ pred, capPart, forfeit: capPart - pred.payout, rcAfter: await rcOf(wi), mkt: mktLine(await mkt("ETH")) }) });
+}
+
+
+/** axel (permissionless) clears WINNING legs first on the wound-down markets: taraW's ETH short, his own BTC long */
+async function wdWinnersFirst() {
+  for (const [acc, sym] of [["tara-W", "ETH"], ["axel-pfl", "BTC"]] as const) {
+    const k = ACC(acc), l = await legOf(k, sym as Sym); if (!l) continue;
+    const others = (await pfl(k)).legs.filter((x) => !x.market.equals(MK(sym as Sym))).map((x) => x.market);
+    await attempt(`WD2b.winner-first.${acc}.${sym}`, "axel", `ClearDeadLeg of the WINNING ${sym} leg of ${acc} before any loser (hostile / careless order)`, "lands", async () => [clearDeadLeg(P, { dex: DEX, market: MK(sym as Sym), portfolio: k, otherMarkets: others })]);
+    const mm = await mkt(sym as Sym); say(`  ${sym} after winner clear: ${J(mktLine(mm))} realizedPool ${U((mm as any).realizedPool ?? 0n)} totalPosPnl ${U((mm as any).totalPosPnl ?? 0n)} | ${acc} ${J(summarizePfl(await pfl(k)))}`);
+  }
+}
+
 const [phase, ...rest] = process.argv.slice(2);
 const PH: Record<string, (a: string[]) => Promise<void>> = {
   users: () => users(), trader: (a) => trader(a), refresh: refreshPfl,
   "trader-open": () => traderOpen(), "victims-open": () => victimsOpen(),
   liq: async (a) => { await liqAttempt(a[0], a[1] as Name, a[2].length > 30 ? new PublicKey(a[2]) : ACC(a[2]), a[3] as Sym, Number(a[4]) as 0 | 1, a[5] ?? "see code", BigInt(a[6] ?? "0"), a[7] ? ACC(a[7]) : undefined); },
-  "wi-cancel": () => wiCancel(), "wd-exit": () => wdExit(), "wi-fronted": () => wiFronted(), xfront: () => xfront(), "wd-setup": () => wdSetup(), "rob-churn": (a) => robChurn(a), "rob-churn2": (a) => robChurn2(a), "tara-close": () => taraClose(), "vlad-exit": (a) => vladExit(a), bf: () => bf(), exits1: () => exits1(), "axel-misc": () => axelMisc(), users2: () => users2(), fp: () => fp(), fp2: () => fp2(), fp3: () => fp3(), vlt: (a) => vlt(a),
+  "wd-winners-first": () => wdWinnersFirst(), "wi-half": () => wiHalf(), "wi-cancel": () => wiCancel(), "wd-exit": () => wdExit(), "wi-fronted": () => wiFronted(), xfront: () => xfront(), "wd-setup": () => wdSetup(), "rob-churn": (a) => robChurn(a), "rob-churn2": (a) => robChurn2(a), "tara-close": () => taraClose(), "vlad-exit": (a) => vladExit(a), bf: () => bf(), exits1: () => exits1(), "axel-misc": () => axelMisc(), users2: () => users2(), fp: () => fp(), fp2: () => fp2(), fp3: () => fp3(), vlt: (a) => vlt(a),
   markets: async () => { for (const x of SYMS) say(`${x} ${J(mktLine(await mkt(x)))}`); }, outsider: () => outsider(), lp: () => lp(), pools: () => pools(), misuse: () => misuse(), reward, victim,
   "winddown-open": () => winddownOpen(), winddown, inv: final,
   // tom-wd holds LONG BTC against the LP's SHORT: a reduce-only mode-1 CLOSE (takerIsLong = held side) of half of it

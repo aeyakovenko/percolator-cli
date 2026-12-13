@@ -1,0 +1,1 @@
+16:44:08.584 OK   WI2.wd-half-fronted [ines] Withdraw HALF (20000000 shares) while ETH insurance is fronted 41.513261: minPayout = predicted 16.540561 (cap share 20.000000; forfeit 3.459439) | I 198.486739 F 41.513261 S 240000000 Tto4Mzym3tkRhKpmRt7W8Nx2Zx9xPq2HahwBooDM7uwmKXBPBJwuggjEUHVsWQao6bVpcfTxPLn3SWyxnRrU5eC | dUSDC 16.540561 | inv ok
