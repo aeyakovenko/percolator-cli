@@ -51,12 +51,14 @@ test("live golden: the snapshot exercises the paths that matter (not a golden of
   assert.ok(bundles.some((b) => !b.liq.ok && b.liq.err === "invalidParams"), "mode 0 on a solvent leg is refused");
 });
 
-test("abi: LEAN_CODE is the round-12 code (d8dee78 == bc2a0c6 bytes, six NEW program ids) as the devnet migration rehearsal deployed it; LEAN_MAINNET still names the round-11 ids; the manifest is of this ABI", () => {
-  // The client speaks the round-12 build. Until the round-12 migration has written lean-mainnet-v9.json the pins are
-  // checked against the devnet rehearsal's manifest (deployed from the pinned ELFs, hashes read back from chain). Round 11
-  // (lean-mainnet-v8.json) keeps its immutable programs on other ids, every one of them another build.
-  const v9 = path.join(HERE, "../../lean-mainnet-v9.json"), mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v8.json"), "utf8"));
-  const r12 = JSON.parse(fs.readFileSync(fs.existsSync(v9) ? v9 : path.join(HERE, "../../lean-devnet/r12-rehearsal-d8dee78/manifest-v9-devnet.json"), "utf8"));
+test("abi: LEAN_CODE is the round-12 code (d8dee78 == bc2a0c6 bytes, six NEW program ids) as lean-mainnet-v9.json records it; LEAN_MAINNET names the round-12 ids; both manifests are of this ABI", () => {
+  // The client speaks the round-12 build, live on mainnet since 2026-12-13 (lean-mainnet-v9.json, hashes read back from
+  // chain). Round 11 (lean-mainnet-v8.json, retired) keeps its immutable programs on other ids, every one of them
+  // another build.
+  const mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v8.json"), "utf8"));
+  const r12 = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v9.json"), "utf8"));
+  assert.equal(r12.round, 12);
+  assert.ok(r12.round12CompleteAt, "round 12 migration finished");
   assert.equal(r12.commit, LEAN_REV);
   for (const p of LEAN_PROGRAMS) {
     assert.equal(r12.programs[p].sha256, LEAN_CODE[p].sha256, `${p} sha256`);
@@ -65,17 +67,20 @@ test("abi: LEAN_CODE is the round-12 code (d8dee78 == bc2a0c6 bytes, six NEW pro
     assert.notEqual(r12.programs[p].id, mani.programs[p].id, `${p}: a NEW program id`);
   }
   assert.deepEqual([LEAN_REV, LEAN_CODE.percolator.len, LEAN_CODE.percolator.sha256], ["d8dee78", 113_544, "8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4"]);
-  assert.equal(mani.percolator, LEAN_MAINNET.percolator.toBase58());
-  assert.equal(mani.oracleAdapter, LEAN_MAINNET.oracleAdapter.toBase58());
-  assert.equal(mani.rewardModule, LEAN_MAINNET.rewardModule.toBase58());
-  assert.equal(mani.insuranceModule, LEAN_MAINNET.insuranceModule.toBase58());
-  assert.equal(mani.oracleAmmMatcher, LEAN_MAINNET.oracleAmmMatcher.toBase58());
-  assert.equal(manifestAbi(mani), "v2");
-  assert.doesNotThrow(() => assertManifestAbi(mani, DEX_SIZE));
+  for (const [k, p] of [["percolator", "percolator"], ["oracleAdapter", "oracle_adapter"], ["rewardModule", "reward_module"], ["insuranceModule", "insurance_module"], ["oracleAmmMatcher", "oracle_amm_matcher"]] as const) {
+    assert.equal(r12[k], LEAN_MAINNET[k].toBase58(), `LEAN_MAINNET.${k} is round 12's`);
+    assert.equal(r12.programs[p].id, LEAN_MAINNET[k].toBase58(), `LEAN_MAINNET.${k} == programs.${p}.id`);
+    assert.notEqual(mani[k], LEAN_MAINNET[k].toBase58(), `LEAN_MAINNET.${k} no longer names round 11's id`);
+  }
+  for (const x of [mani, r12]) {
+    assert.equal(manifestAbi(x), "v2");
+    assert.doesNotThrow(() => assertManifestAbi(x, DEX_SIZE));
+  }
   // fail closed: another ABI's manifest (no tag = the round-4 manifests, or any other tag) and another Dex size
   assert.throws(() => manifestAbi({}), /not "v2"/);
   assert.throws(() => manifestAbi({ abi: "r4" }), /not "v2"/);
   assert.throws(() => assertManifestAbi(mani, 208), /208 B/);
+  // the golden fixture is round-7 state on the core id that rounds 5-11 shared (round 11's manifest), not round 12's
   assert.equal(state.ids.percolator, mani.percolator);
 });
 

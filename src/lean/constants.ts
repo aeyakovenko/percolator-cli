@@ -1,17 +1,19 @@
 /**
  * percolator-lean constants, account layouts, opcodes and error codes of the ONE ABI this client speaks: the live
- * mainnet deployment (round 8, lean-mainnet-v5.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
+ * mainnet deployment (round 12, lean-mainnet-v9.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
  * revisions are in git history only.
  */
 import { PublicKey } from "@solana/web3.js";
 
-// ---------- deployed programs (mainnet-beta, round 8; ids, hashes and accounts: lean-mainnet-v5.json) ----------
+// ---------- deployed programs (mainnet-beta, round 12, percolator-lean d8dee78, NEW ids, upgrade keys burned
+// 2026-12-13; ids, hashes and accounts: lean-mainnet-v9.json). Round 11's ids (retired, also burned) are in
+// lean-mainnet-v8.json; scripts that act on round 11 read that manifest directly. ----------
 export const LEAN_MAINNET = {
-  percolator: new PublicKey("HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn"),
-  oracleAdapter: new PublicKey("DDBZLhYyyxXsPGnTZXk8ncvY5ePk2zRXb9NpzdWSYMuU"),
-  rewardModule: new PublicKey("FZvzefaXuLqXgZnWABdshXudXosZi1W8T4U1AEnmDRXV"),
-  insuranceModule: new PublicKey("8sBbYVTLMaxKKo4BRiWQGkeyVoVoZU5ynDkpFcre7qpB"),
-  oracleAmmMatcher: new PublicKey("C1sXGX9ud6n21sxGkYqxxVSamHZ6PZpa3bbbKHj8cHNB"),
+  percolator: new PublicKey("7t4H98R4ZMhYdrPBirSvLSuAw8Qvteyc7P9L7WzZNJPa"),
+  oracleAdapter: new PublicKey("B1j8qHSocXuSEwb2aqwD8BPZxS1G9CHhZEZESgwEqJvp"),
+  rewardModule: new PublicKey("5F48yNxioF5pt8MeHPT9nm574fqZSKUJdm4fvsSnQjuA"),
+  insuranceModule: new PublicKey("2FqF2pE2j2fTWUUHP7Ph19T5jw5EjC7azabmXpYcZnVH"),
+  oracleAmmMatcher: new PublicKey("3KpS4utgpuPeWWimruDF8j3u7RovREZ4AcvVrUK37STR"),
 } as const;
 
 export const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
