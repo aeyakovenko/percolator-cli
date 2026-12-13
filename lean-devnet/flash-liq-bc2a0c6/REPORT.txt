@@ -1,0 +1,212 @@
+FLASH-LOAN LIQUIDATION (zero standing capital, ONE transaction) on percolator-lean bc2a0c6 -- DEVNET    2026-12-13
+=====================================================================================================================
+Question: can a keeper with NO standing capital liquidate a solvent under-margined percolator-lean leg (Liquidate
+mode 1, takeover) using borrowed USDC, close the taken-over leg against the OracleAmm (vault LP), withdraw and repay,
+all inside ONE transaction?
+
+VERDICT: YES. It works today with the existing instruction set. No program change was needed.
+  - Landed twice on devnet, both as LEGACY transactions (no address lookup table needed), 1,168 B of 1,232,
+    22 accounts, 2 signers, 11 instructions, 22,389 / 26,342 CU of 1,400,000.
+  - Keeper's net is positive both times, and it ends flat: portfolio capital 0, no legs, the loan repaid in full in
+    the same transaction.
+      VA (whole leg, reducing close):             +$0.381055 = liq fee $0.443100 - close cost $0.062045
+      VB (1,440 of 2,800, increasing close, near the AMM's entry cap):  +$0.281024 = fee $0.379800 - cost $0.098776
+  - One correction to the plan as written: step 6 "WithdrawCollateral at least the amount borrowed" CANNOT hold.
+    The liquidation fee is paid to the keeper's TOKEN account, not into its portfolio. The close cost (AMM spread
+    plus the 2 bps trade fee) comes out of portfolio capital. So the keeper withdraws borrow - cost (VA: $5.937955 of
+    $6), and the repay of the full borrow is funded by withdraw + fee. The repay instruction itself proves net >= 0:
+    if fee < cost, the SPL transfer fails and the whole transaction reverts, so the lender can never lose.
+
+Simulated lender: devnet has no flash lender, so ix#1 is a funder -> keeper SPL transferChecked (the funder co-signs)
+and the last ix is a keeper -> funder transferChecked of the same amount. A real lender (flash_borrow / flash_repay
+with instruction introspection) wraps the same middle instructions in place of those two transfers. It adds its own
+accounts: reserve, liquidity supply, the Instructions sysvar, its program id, about 4 to 6 more. Measured headroom:
+the legacy form has 64 B left, so with a real lender plus the oracle push it would likely need v0 + ALT (770 B
+measured, 462 B headroom). Without the in-tx oracle push it is 892 B legacy (340 B headroom).
+
+=====================================================================================================================
+1. BED (fresh, NEW program ids, bc2a0c6 ELFs)
+=====================================================================================================================
+- ELFs: /home/ubuntu/build-tree/bc2a0c6/src/build/*.so (pins-bc2a0c6.json). Core percolator.so sha256 8187a207...
+  == the d381ea9 core bytes (the d381ea9 liveness bed is burned and resolved, so it could not be used).
+- Deployed with the round-11-shaped runbook (fl.sh deploy = scripts/_ub-deploy.ts with the bc2a0c6 pins): 38 ok, 0
+  failed (01-deploy.txt). IM 500 / MM 250 bps, liqFee 50 bps, tradeFee 2 bps, maxMove 5 bps, maxFrontBps 5000,
+  module insurance and buffer pools (withdraw delay 300 slots), PercolatorVault-bound OracleAmm (lockup 150, delay
+  300, AMM cooldown 300), cross prize long BTC + short ETH vs the AMM at 18.99x. Mock-Pyth feeds (mock_pyth
+  DfXeMg...) go through the real oracle adapter.
+  percolator 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X | adapter 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv
+  matcher hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 | vault 8mRqhg1DNCpnPVwSvc8i6k9fKEhW1jhvu4uD6SuUnJJp
+  dex BijA8jVJgRwfW5cwDeJFgGFSdpH9DHJQ19FQmfkEKPxq | manifest bed/manifest-fl-devnet.json
+- The production liquidator was NOT started: the flash keeper is the only liquidator on this bed.
+- Flash keeper 4CAqsFxihaAu9zjxVfeRtshC3mpRAsUhozzAkD8GDojz: 0.2 SOL for fees only, an EMPTY USDC ATA
+  527PJ6AYRK3CVeJuHtwJRgzJcqYkNnsFSy8SJ3gSL8gv ($0) and an EMPTY portfolio Hoo5TGHYb56pGrXKcXRom9DVhSoFPfPS43HArTFWJkFg
+  (capital $0, no legs; rent paid by the funder at setup). Standing USDC: zero.
+- Victims (02-victims.txt), each one leg opened against the AMM at ~14x, sized <= the ctx slot's maxFillQty:
+    VA 5dDSuSLuEhAH9htHfZfEqWXH6AfTh7A8erkUjJysgXf3  short 56,000 ETH ($6): the keeper's close REDUCES AMM inventory
+    VB CWZanuqrczmnkrBv25qqgGar6DSvVyHAzNBTnPsZizK   short  2,800 BTC ($10): the keeper's close INCREASES AMM
+                                                     inventory (entry cap 609 / util 603 / inventory 602 apply)
+- Price driver: BTC +5.5% and ETH +5.5% together (the cross stays balanced), 04-goto.txt. Then the driver was PAUSED
+  so that the flash transaction's own oracle update owns the slot. At that point (05-liq-zone-state.txt):
+    VA eq $1.279057 < MM $2.215500, shortfall 0;  VB eq $2.173739 < MM $3.692500, shortfall 0.
+    Mode 0 on both: 103 invalidParams ("mode == 1 || shortfall > 0"), so takeover is the only liquidation.
+    (The bed probe's mode-1 InvalidAccountData comes from the bed liquidator's missing ATA, not from the program.)
+
+=====================================================================================================================
+2. THE TRANSACTION (VA, whole leg) -- 2pTx18wPv4x7f6egNP58fQcwZdVKjofx9Rd7dwLSCEXj3tHe1SMxkxuAso4R1ZTtrQpH446n19X2Ac1EKaqZWxxH
+=====================================================================================================================
+slot 532653815, SUCCESS, legacy, 1,168 B wire, 22 static account keys, 0 loaded, 2 signatures (keeper = fee payer,
+funder = lender + mock-feed authority), 11 top-level instructions, 22,389 CU (limit 1,400,000), fee 10,000 lamports.
+Full logs, the account list and per-ix token transfers: 08-flash-VA-tx.txt. Send log: 07-flash-VA-SENT.txt.
+
+ ix  step                                                        on-chain token movement            keeper pfl after
+ 0   ComputeBudget limit 1.4M                                    -                                   -
+ 1   borrow: funder ATA -> keeper ATA (transferChecked)          161Ak3 -> 527PJ6  6.000000          capital 0
+ 2   core DepositCollateral 6 (keeper pfl)                       527PJ6 -> dex vault 6.000000        capital 6.000000
+ 3   mock-Pyth write ETH $1582.50 (price source)                 -                                   -
+ 4   adapter Crank ETH (oracle update; lastOracleSlot = slot)    -                                   -
+ 5   core Liquidate mode 1, reqQty 0 (9 accounts)                dex vault -> 527PJ6  0.443100 (fee) capital 3.7845 + lockedMm 2.2155,
+                                                                                                     ETH short 56000, IM 4.431
+ 6,7 core RefreshLeg AMM LP (BTC, ETH)                           -                                   -
+ 8   core TradeWithMatcher mode 1 CLOSE buy 56000 (+feed,        -                                   capital 5.937955, flat
+     + other-leg market trailing)
+ 9   core WithdrawCollateral 5.937955                            dex vault -> 527PJ6  5.937955       capital 0, flat
+ 10  repay: keeper ATA -> funder ATA                             527PJ6 -> 161Ak3  6.000000          -
+ Balances: keeper ATA 0 -> 0.381055 | funder ATA 18749 -> 18749 (lent and repaid) | dex vault 1701 -> 1700.618945
+ | victim VA capital 3.799220 -> 0.835957, flat.
+ Per-step state of every account (keeper ATA / funder ATA / keeper capital + IM + legs / victim / LP capital + IM +
+ legs), from prefix simulations of the exact instruction list: 06-flash-VA-dry.txt and 07-flash-VA-SENT.txt.
+
+Rules the transaction satisfies (bc2a0c6 source):
+ - Liquidate (TradeAndLiqOps.lean handleLiquidate): ACTIVE market, checkOracleFresh, all victim legs fresh
+   (settleAndRefreshLeg of the target leg in the instruction itself; one-leg victim), eq < MM, shortfall == 0 for
+   mode 1, the takeover portfolio owner signs, then requirePortfolioIm on the KEEPER's portfolio. This is why the
+   borrowed deposit must come BEFORE the Liquidate: the takeover needs the leg's IM ($4.431) in the keeper's capital.
+ - The matcher (OracleAmmMatcher.lean) requires the LP's traded leg refreshed in this slot AND after the slot's
+   oracle update (postOracle). So the order is crank -> Liquidate -> RefreshLeg(LP legs) -> Trade.
+ - WithdrawCollateral (VaultOps.lean): all open legs fresh this slot (the keeper is flat after the close: 0 trailing
+   accounts) and capital + lockedMm - amount >= totalIm (0). No deposit lockup on portfolios: deposit and withdraw
+   in the same transaction is accepted.
+ - Withdraw amount is explicit (no "all" sentinel). The tool simulates the prefix through the close, reads the
+   keeper portfolio's exact capital with simulateTransaction{accounts}, and builds the final list with that amount.
+   Both sends matched the simulation exactly (no drift: the mark is pinned by the in-tx oracle write and the AMM
+   quote did not move between the simulation and the landing slot). A keeper that cannot pin the price should
+   withdraw slightly less and sweep the dust later, or re-simulate on 108 insufficientFunds.
+
+Size / accounts / CU (VA; VB identical shape):
+                                  legacy           v0 + ALT (24-address table 64hhCimraWA4Tg7quQaaJ4DTGZK93TFfurundUAdL2YP)
+  with in-tx oracle push          1,168 B (22 acc)  770 B (8 static + 14 from the table)
+  without the oracle push         892 B (18 acc)    525 B
+  ALT needed? NO for this exact flow (64 B headroom). The oracle push here is a 133 B mock-Pyth write. A real Pyth
+  PriceUpdateV2 post (Wormhole-verified) does not fit in one transaction with this flow and is normally posted in an
+  earlier transaction or by Pyth's push feeds. The core only needs the Market oracle within maxStaleness and the
+  matcher's feed within maxFeedAge (300 s). If a fresh posted price exists, only the adapter Crank (or nothing) is
+  needed in the flash transaction. CU: 22-26k of 1.4M, nowhere near the limit.
+
+=====================================================================================================================
+3. AMM SIDE: THE ENTRY CAP (IM <= equity/10) AND THE OTHER LIMITS
+=====================================================================================================================
+Source: OracleAmmMatcher.lean requireAmmImEntryCap: lpTotalIm + max(ceil(fillNotional x imBps), minMm) <= lpEquity/10,
+"never called for inventory-reducing fills". Utilisation (603): inventory notional <= equity x maxUtilBps / 1e4 /
+allowedCount. Inventory (602): maxInvQty.
+ - REDUCING close (VA: AMM long ETH, keeper buys ETH back from it): no cap is checked. Landed (section 2).
+ - INCREASING close (VB: AMM short BTC, keeper buys BTC, so the AMM's short grows). To put the AMM near its cap, the
+   FUNDER's own vault LP receipt withdrew $136 (RequestWithdrawVault, 300-slot queue, WithdrawVault; 10-vault-trim.txt,
+   10b-vault-trim-withdraw.txt). LP equity 1114.09 -> 978.09, totalIm 92.84, entry-cap room = equity/10 - totalIm
+   = $4.968660. VB's whole close adds IM $7.385 (2,800 BTC x $52,750 x 5%).
+     whole leg (2,800)    REFUSED 603 utilCapExceeded first (inventory 16,200 -> 19,000 > the util limit of about
+                          18,543 at that equity). 12-flash-VB-near-cap-full.txt; on chain
+                          h4hDJfuGX5HRi4p8HTU1pSPavGC7S8gx29PofAzhCvLWRQzUtKj7ogsz1cb3pjVm3LxpLPazQWWFLQz3wFMNWAd (ix#8 603)
+     partial 2,000        util OK, IM add $5.275 > room $4.969 -> REFUSED 609 imCapExceeded.
+                          13-flash-VB-near-cap-2000.txt; on chain
+                          8ReUTaAGVmXgq1vqSijVYaXWp28ks5M68JQ4VJj7Ljis1ZQupSUE1z1jpn2BWfCN1tYgXMq1BNeoxybS4newMAN (ix#8 609)
+     partial 1,440        IM add $3.798 <= room: LANDED, keeper net +$0.281024, flat.
+                          4rAHKdnxoqwKLGLNUNMafsMwLsHFUShdKXDai4JAxDmYFmLuss6J8hbJeCooTpfNAAgjMuF1jiDcuq5GxXNgE4Tb
+                          slot 532657078, legacy 1,168 B, 22 accounts, 26,342 CU. 14-flash-VB-partial-1440-SENT.txt,
+                          15-flash-VB-tx.txt.
+   So yes: crossing against the matcher IS refused near the cap (609), and also by the utilisation limit (603), which
+   in this configuration binds first for the whole leg. The refusal reverts the WHOLE flash transaction (borrow
+   included), so the keeper and the lender lose nothing but the fee. A keeper adapts by taking a smaller mode-1 slice
+   (reqQty) that fits the AMM's room and is >= the #107 minimum (section 4a). On a reducing close the cap never binds.
+ - Client note: a mode 1 (CLOSE) fill requires BOTH sides to reduce. Against an AMM that takes the keeper's side, the
+   close must be mode 4 (NETTED), as src/lean/liquidator.ts planUnload does. A mode-1 attempt fails 121 invalidSide
+   in the core after the matcher's checks (14a-flash-VB-1440-wrong-mode1-121.txt, my first attempt).
+
+=====================================================================================================================
+4. LOOP: repeated liquidations of the same leg inside ONE transaction (09-loop-VB.txt; victim VB, 2,800 BTC short,
+   eq $2.173739 vs MM $3.692500, mark $52,750; every case [borrow, deposit, oracle push, Liquidate x n]; fee =
+   keeper ATA after - before)
+=====================================================================================================================
+(a) Mode-1 partials with reqQty, back to back:
+      reqQty 28 / 140 / 280 / 700 / 1120 / 1400 (1..50%): the FIRST partial fails 103 invalidParams (Fix #107: a
+        partial must leave the remainder postEq >= remMm; a small slice does not lift the remainder to maintenance)
+      reqQty 1680 / 2100 / 2520 (60/75/90%): the first OK (fee $0.443100 / $0.553875 / $0.664650); the SECOND fails
+        116 positionHealthy (the remainder is healthy after the first slice)
+      the smallest accepted partial (binary search): reqQty 1,440 (51.4%), fee $0.379800; 1,439 -> 103. After 1,440:
+        reqQty 1 -> 116, the rest (reqQty 0) -> 116
+      on chain: 2c8AooGVN7u89cdGWnrUxXD9PzwWCPGEXACUknagrXAWNxkXSvyrDpZPpfoYyysr4htwpVQsJjXJfHrsZAhZP96N
+        (two partials of 1,680: ix#6 116 positionHealthy)
+    => matches the expectation: at most ONE liquidation of a leg per state. The 2nd is 116, and a slice that is too
+       small is 103 before that. Note: the minimum slice leaves the remainder exactly at maintenance (VB after the landed
+       1,440: eq $1.793939 vs MM $1.793500). Any adverse tick makes it liquidatable again, but only after a price
+       move, so in a LATER slot (the oracle can only move once per slot, see (c)).
+(b) Split vs one full close:
+      full close (reqQty 0): fee $0.738500 = 50 bps x $147.70 notional exactly
+      N = 2, 3, 4, 8 equal pieces: unreachable. Each piece (1,400 / 933 / 700 / 350) is below the 1,440 minimum, so
+        the FIRST piece fails 103. The only feasible split is one slice >= 1,440 and then nothing (116).
+      Fees are exactly pro rata: 1,440 -> 0.379800, 1,680 -> 0.443100, 2,100 -> 0.553875, 2,520 -> 0.664650, all
+        = qty/2800 x 0.738500. Fee = floor(ceil(effQty x mark / 1e6) x liqFeeBps / 1e4). Splitting could gain at most
+        one micro-USDC of notional ceil per piece before the floor (0 here: qty x 52,750 is a whole number of
+        micro-USDC). Splitting earns NOTHING, and is in any case not executable in one transaction.
+(c) A second oracle update in the same slot: [write, Crank, write, Crank, Liquidate] -> the second Crank fails
+      126 oracleSameSlot (core SimpleOps.lean: require curSlot > lastOracleSlot, via the adapter's CPI). On chain:
+      DKgknCjdDCxHZbcKea126WeoPRRtXzmZqFsWSiDKiUB9jCn1y62JVn52p8SnhZvLfkc6KBDxs8BZAwsAskVqnxX (ix#6 126).
+      Operational consequence for the feature: the flash transaction's own Crank fails 126 if ANY other crank (a Pyth
+      keeper, the price driver here) landed in the same slot. Retry, or skip the push when the oracle is fresh enough.
+
+=====================================================================================================================
+5. SAFETY CHECK (separate): one-transaction deposit -> withdraw on the pools and the vault (11-safety-pools-vault.txt)
+=====================================================================================================================
+Each case is funded $5 by the funder in the same transaction, uses a fresh receipt and the keeper as owner, and is
+simulated. The request variants were also sent with preflight off, for on-chain evidence.
+  INSURANCE pool BTC (cooldown 0, withdrawDelay 300)
+    Deposit -> Withdraw                        REFUSED 511 withdrawNotRequested (at Withdraw)
+    Deposit -> RequestWithdraw -> Withdraw     REFUSED 513 withdrawTimerActive (the request matures 300 slots later)
+                                               8qVDZmt5eY8cRo7LWV2jhGErevcp8kAyPYeU8LPWpcAeMJwbYyF8NfBRmSZzdbd8s9eV4kLTcjKVLWC6ykGDD68
+  BUFFER pool BTC (cooldown 0, withdrawDelay 300)
+    Deposit -> Withdraw                        REFUSED 511 withdrawNotRequested
+    Deposit -> RequestWithdraw -> Withdraw     REFUSED 513 withdrawTimerActive
+                                               4ESWPpmiYhdKWzVYBTFuAbqF4PkeLxm3wnMAg51yBw8MSCheXA12KvarMFWSjJUSQYYp3QU1pGJ8pAxszVKPX8Uc
+  PercolatorVault (lockup 150, withdrawDelay 300; live mark + LP refreshes + spotAlign; v0 + ALT, 1,184 / 1,203 B)
+    DepositVault -> WithdrawVault              REFUSED 501 = PercolatorVault lockupActive (the client's leanErrorName
+                                               mislabels it "ins.dexMismatch": 5xx codes are per module)
+    DepositVault -> Request -> WithdrawVault   REFUSED 501 lockupActive at WithdrawVault (the request itself is accepted)
+                                               5V9d3kLqcjL8c6Sg3SWLJu3Lm3qtNWFGDszbdsZ4h9GnNa24AHQ3Xa2dyRN8NthHGQaFXgY4Raqk7zNjo5EPZ3B3
+  Which parameter refuses: the pools' withdrawDelaySlots (300 on this bed; with 0 the pool has no request rule,
+  cooldown 0, and an instant exit is the documented design). The vault refuses by lockupSlots (150). Even with
+  lockup 0, PercolatorVault.lean:1396 refuses a withdraw in the deposit's own slot while the vault holds open IM
+  (preIm == 0 || curSlot > lastDepositSlot). The core portfolio (DepositCollateral -> WithdrawCollateral) has no
+  lockup by design, and that is what makes the flash liquidation possible.
+
+=====================================================================================================================
+6. SIDE OBSERVATIONS
+=====================================================================================================================
+- The keeper's RefreshLeg of the AMM LP's ETH leg (needed by the matcher) refreshed a WINNER before the market's
+  loser (the cross's short ETH). The market fronted it from insurance by design (maxFrontBps 5000): ETH insFronted
+  $0 -> $52.251803, insurance $200 -> $147.748197 (16-final-state.txt). Any keeper that trades against the AMM does
+  this. It is the documented fronting path, not something the flash flow adds.
+- Conservation V == SPL == C + I + R + F + B held after every run (final: $1,564.337923; 16-final-state.txt).
+- The cost side of the keeper's P&L is the AMM's reduce spread (3 bps) plus the 2 bps trade fee, about $0.06 on
+  $88.6 notional (7 bps); on the increasing close $0.0988 on $75.96 (13 bps). Against the 50 bps liq fee the keeper keeps ~43 bps (reducing) and ~37 bps (increasing)
+  of the taken notional.
+
+=====================================================================================================================
+7. FILES / HOW TO REPRODUCE
+=====================================================================================================================
+fl.sh (bed wrapper: deploy | run | bed | drive-start/stop; RPC from ~/.helius, masked), flash.ts (keeper-setup,
+alt-setup, info, flash <victim> <usd> [send] [legacy] [req=N] [evidence], loop, safety, vault-trim, tx, pause/resume;
+instruction builders reused from src/lean: depositCollateral, liquidate, oracleAmmTradeFresh, withdrawCollateral,
+adapterCrank, refreshLeg, insDeposit/insWithdraw/insRequestWithdraw, pvDeposit/pvRequestWithdraw/pvWithdraw/
+pvLiveMarkIxs), pins-bc2a0c6.json, 01..16 logs, bed/ (manifest, bed-state, flash-state.json with every run's
+per-step rows, driver log). Keys live in ~/.config/solana/lean-bc2a0c6-fl-devnet (not in the repo). Devnet only;
+nothing was sent to mainnet. The driver was stopped at the end. The bed is left as is (upgrade keys = funder, not
+burned).

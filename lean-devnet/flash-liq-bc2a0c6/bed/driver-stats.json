@@ -1,9 +1,8 @@
 {
- "iterations": 623,
- "conservationOk": 623,
+ "iterations": 1376,
+ "conservationOk": 1376,
  "conservationBad": 0,
  "sent": 322,
  "readErrors": 0,
- "at": "2026-12-13T14:34:03.202Z",
- "slot": 532653987
+ "at": "2026-12-13T14:46:52.741Z"
 }

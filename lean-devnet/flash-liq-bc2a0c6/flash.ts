@@ -16,7 +16,7 @@ import { AddressLookupTableAccount, AddressLookupTableProgram, ComputeBudgetProg
 import { createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import * as fs from "fs";
 import {
-  PORTFOLIO_SIZE, SIDE, TRADE_MODE, adapterCrank, depositCollateral, evaluateLeg, initPortfolio, leanErrorName, liquidate, marketState, oracleAmmTradeFresh, parseMarket, parseOracleAmmCtx,
+  PORTFOLIO_SIZE, SIDE, TRADE_MODE, adapterCrank, depositCollateral, evaluateLeg, initPortfolio, leanErrorName, liquidate, marketState, oracleAmmTradeFresh, parseMarket, parseOracleAmmCtx, parsePvReceipt,
   parsePortfolio, portfolioState, refreshLeg, withdrawCollateral, writeSecretFile, ammEntryCapMaxFill, ammEntryFillIm, PYTH_FEED_IDS,
   insDeposit, insWithdraw, insRequestWithdraw, parseInsPool, MODULE_INS_RECEIPT_SIZE, pvDeposit, pvWithdraw, pvRequestWithdraw, pvLiveMarkIxs, parsePvVault, PV_RECEIPT_SIZE,
 } from "../../src/lean/index.js";
@@ -192,9 +192,14 @@ async function flashIxs(vk: PublicKey, o: FlashOpts) {
   const closeQty = qs.reduce((a, q) => a + (q === 0n ? leg.rawBasis : q), 0n);
   if (o.close !== false) {
     const weLong = leg.side === SIDE.LONG, slip = (m.markPrice * 100n) / 10_000n;
+    // the production keeper's rule (src/lean/liquidator.ts planUnload): mode 1 CLOSE (both sides reduce) against OPPOSITE
+    // AMM inventory, else mode 4 NETTED (the AMM takes our side: an inventory-INCREASING fill, entry cap 609 / util 603 / 602)
+    const lpLeg = parsePortfolio((await acct(conn, LP()))!).legs.find((l) => l.market.equals(MK(sym)) && l.rawBasis > 0n);
+    const q = closeQty > leg.rawBasis ? leg.rawBasis : closeQty;
+    const reducing = !!lpLeg && lpLeg.side !== leg.side && lpLeg.rawBasis >= q;
     const tr = await oracleAmmTradeFresh(conn, P, { dex: DEX, takerPortfolio: kp, taker: k.publicKey, lpPortfolio: LP(), matcherProgram: AMM, matcherCtx: CTX(),
-      leg: { market: MK(sym), mode: TRADE_MODE.CLOSE, takerIsLong: weLong, maxQty: closeQty > leg.rawBasis ? leg.rawBasis : closeQty, limitPrice: weLong ? m.markPrice - slip : m.markPrice + slip } });
-    steps.push({ name: `5 close vs OracleAmm: ${tr.length - 1} RefreshLeg (LP legs) + TradeWithMatcher CLOSE ${weLong ? "sell" : "buy"} ${closeQty}`, ixs: tr });
+      leg: { market: MK(sym), mode: reducing ? TRADE_MODE.CLOSE : TRADE_MODE.NETTED, takerIsLong: reducing ? weLong : !weLong, maxQty: q, limitPrice: weLong ? m.markPrice - slip : m.markPrice + slip } });
+    steps.push({ name: `5 close vs OracleAmm: ${tr.length - 1} RefreshLeg (LP legs) + TradeWithMatcher ${reducing ? "mode 1 CLOSE (AMM inventory reduces)" : "mode 4 NETTED (AMM inventory INCREASES)"} ${weLong ? "sell" : "buy"} ${q}`, ixs: tr });
   }
   if (o.withdraw !== null) steps.push({ name: `6 WithdrawCollateral $${U(o.withdraw)}`, ixs: [withdrawCollateral(P, V, { portfolio: kp, owner: k.publicKey, destToken: kTok(), amount: o.withdraw })] });
   if (o.repay) steps.push({ name: `7 repay $${U(o.borrow)} (keeper ATA -> funder)`, ixs: [createTransferCheckedInstruction(kTok(), MINT, fTok, k.publicKey, o.borrow, 6, [], TOKEN_PROG)] });
@@ -209,21 +214,26 @@ function describe(accs: (Buffer | null)[]) {
 async function flash(name: string, borrowS: string, flags: string[]) {
   await devnet(); await initTokenProg();
   const vk = new PublicKey(watched()[name]), borrow = parseUsd(borrowS), push = !flags.includes("nopush"), send = flags.includes("send");
+  const reqF = flags.find((f) => f.startsWith("req=")), reqQtys = reqF ? [BigInt(reqF.slice(4))] : undefined;
   const k = keeper(), lut = await alts();
   const pre = await snap(vk);
   say(`FLASH ${name} ${vk.toBase58()} borrow $${U(borrow)} push ${push} @slot ${pre.slot} | keeper ATA $${U(pre.kTok)}, keeper pfl capital $${U(pre.kp.capital)} legs ${pre.kp.legs.length}`);
   if (push) await waitNewSlotAfterOracle(symOf(pre.victim.legs.find((l) => l.rawBasis > 0n)!.market.toBase58()));
   // pass 1: everything up to the close, to read the keeper portfolio's capital after the close
-  const p1 = await flashIxs(vk, { borrow, withdraw: null, repay: false, push });
+  const p1 = await flashIxs(vk, { borrow, withdraw: null, repay: false, push, reqQtys });
   const s1 = await simV0(p1.ixs, k.publicKey, watchKeys(vk));
-  if (s1.err) { say(`PASS-1 (through the close) FAILS: ${s1.e.text} at step ${stepOf(p1.steps, s1.e.idx)}`); for (const l of s1.logs.slice(-25)) say(`   ${l}`); return { ok: false, e: s1.e, steps: p1.steps, logs: s1.logs }; }
+  if (s1.err) {
+    say(`PASS-1 (through the close) FAILS: ${s1.e.text} at step ${stepOf(p1.steps, s1.e.idx)}`); for (const l of s1.logs.slice(-25)) say(`   ${l}`);
+    if (flags.includes("evidence")) { const fx = await flashIxs(vk, { borrow, withdraw: borrow, repay: true, push, reqQtys }); await sendFail(`full flash tx, withdraw = borrow`, fx.ixs); }
+    return { ok: false, e: s1.e, steps: p1.steps, logs: s1.logs };
+  }
   const d1 = describe(s1.accs);
   say(`PASS-1 OK ${s1.cu} CU: keeper capital after the close $${U(d1.kCap)} (totalIm $${U(d1.kIm)}, legs ${d1.kLegs}), keeper ATA $${U(d1.kTok)} (= the liquidation fee)`);
   const withdraw = d1.kCap;
-  const full = await flashIxs(vk, { borrow, withdraw, repay: true, push });
+  const full = await flashIxs(vk, { borrow, withdraw, repay: true, push, reqQtys });
   const bh = (await conn.getLatestBlockhash("confirmed")).blockhash;
   const sz = sizes(full.ixs, k.publicKey, bh, lut);
-  const szNoPush = push ? sizes((await flashIxs(vk, { borrow, withdraw, repay: true, push: false })).ixs, k.publicKey, bh, lut) : null;
+  const szNoPush = push ? sizes((await flashIxs(vk, { borrow, withdraw, repay: true, push: false, reqQtys })).ixs, k.publicKey, bh, lut) : null;
   say(`SIZE: ${sz.ixCount} instructions, ${sz.keys} unique accounts, ${sz.nSig} signers | legacy ${sz.legacy} B ${sz.legacy <= 1232 ? "<=" : ">"} 1232 | v0 + ALT ${sz.v0} B (${sz.v0Static} static keys + ${sz.v0Lookup} from the table)${szNoPush ? ` | without the oracle push: legacy ${szNoPush.legacy} B, v0 + ALT ${szNoPush.v0} B, ${szNoPush.keys} accounts` : ""}`);
   // per-step prefix simulations (account deltas per step)
   say(`PER-STEP (prefix simulations, same instruction list):`);
@@ -289,6 +299,37 @@ async function showTx(sig: string) {
   });
   say(`LOGS:`); for (const l of tx.meta?.logMessages ?? []) say(`   ${l}`);
 }
+
+/** SETUP for the entry-cap case: the FUNDER's own vault LP receipt withdraws ~<usd> (RequestWithdrawVault, wait the
+ *  queue, WithdrawVault) so that the LP's equity / 10 comes close to its totalIm */
+async function vaultTrim(usdS: string, phase: string) {
+  await devnet(); await initTokenProg();
+  const PV = new PublicKey(mani.percolatorVault), vault = new PublicKey(mani.ammVault.vault.state), rc = new PublicKey(mani.ammVault.vault.receipt);
+  const lp = parsePortfolio((await acct(conn, LP()))!), legs = lp.legs.filter((l) => l.rawBasis > 0n).map((l) => l.market), syms = legs.map((m) => symOf(m.toBase58()));
+  const vs = parsePvVault((await acct(conn, vault))!);
+  const c = await clusterClock(conn), marks = await Promise.all(syms.map(async (x) => parseMarket((await acct(conn, MK(x)))!).markPrice));
+  const live = [...syms.map((x, i) => mockPythWrite({ feed: FEED(x), authority: O, feedId: PYTH_FEED_IDS[x], priceE6: marks[i], publishTime: c.unixTs, postedSlot: c.slot })),
+    ...pvLiveMarkIxs(ADP, P, syms.map((x) => ({ market: MK(x), adapterCfg: CFG(x), feed: FEED(x) }))), ...legs.map((m) => refreshLeg(P, { dex: DEX, market: m, portfolio: LP() }))];
+  const mv = { vault, receipt: rc, owner: O, vaultPortfolio: LP(), percolatorProgram: P, openLegMarkets: legs } as any;
+  const eq = lp.capital + lp.totalLockedMm;
+  let ixs: TransactionInstruction[];
+  if (phase === "request") {
+    const shares = (parseUsd(usdS) * vs.totalShares) / eq;
+    ixs = [ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }), ...live, pvRequestWithdraw(PV, { ...mv, shares })];
+    say(`SETUP vault-trim request ${shares} shares (~$${usdS} at equity $${U(eq)} / ${vs.totalShares} shares)`);
+  } else {
+    const r = parsePvReceipt((await acct(conn, rc))!);
+    const now = BigInt(await conn.getSlot("confirmed"));
+    if (now < r.withdrawUnlockSlot) { say(`queued ${r.pendingWithdrawShares} shares unlock at slot ${r.withdrawUnlockSlot} (now ${now})`); return; }
+    ixs = [ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }), ...live, pvWithdraw(PV, V, { ...mv, destToken: fTok, burnShares: r.pendingWithdrawShares, spotAlign: { ammCtx: CTX(), feeds: syms.map((x) => FEED(x)) } })];
+    say(`SETUP vault-trim withdraw ${r.pendingWithdrawShares} queued shares (exit cap $${U(r.exitCapPayout)})`);
+  }
+  const tx = new Transaction({ feePayer: O, recentBlockhash: (await conn.getLatestBlockhash("confirmed")).blockhash }).add(...ixs);
+  tx.sign(funder);
+  const sig = await conn.sendRawTransaction(tx.serialize()); await conn.confirmTransaction(sig, "confirmed");
+  const r2 = parsePvReceipt((await acct(conn, rc))!), lp2 = parsePortfolio((await acct(conn, LP()))!);
+  say(`  ${sig} | receipt shares ${r2.shares} queued ${r2.pendingWithdrawShares} unlock ${r2.withdrawUnlockSlot} | LP capital $${U(lp2.capital)} + locked $${U(lp2.totalLockedMm)}, totalIm $${U(lp2.totalIm)} -> entry-cap room $${U((lp2.capital + lp2.totalLockedMm) / 10n - lp2.totalIm)}`);
+}
 const dlt = (a: bigint, b: bigint) => `${a - b >= 0n ? "+" : "-"}$${U(a - b >= 0n ? a - b : b - a)}`;
 function stepOf(steps: { name: string; ixs: TransactionInstruction[] }[], idx: number | null) {
   if (idx === null) return "?";
@@ -303,8 +344,8 @@ async function sendFail(label: string, ixs: TransactionInstruction[]) {
   try {
     const sig = await conn.sendRawTransaction(t.serialize(), { skipPreflight: true });
     await conn.confirmTransaction(sig, "confirmed");
-    const tx = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
-    say(`   on-chain evidence (${label}): ${sig} -> ${tx?.meta?.err ? errOf(tx.meta.err).text : "SUCCESS (!)"}, ${tx?.meta?.computeUnitsConsumed} CU`);
+    const tx = await getTxRetry(sig);
+    say(`   on-chain evidence (${label}): ${sig} -> ${!tx ? "NOT FOUND" : tx.meta?.err ? errOf(tx.meta.err).text : "SUCCESS (!)"}, ${tx?.meta?.computeUnitsConsumed} CU`);
     return sig;
   } catch (e: any) { say(`   send failed: ${String(e.message).slice(0, 200)}`); return null; }
 }
@@ -312,12 +353,13 @@ async function loop(name: string, borrowS: string) {
   await devnet(); await initTokenProg();
   const vk = new PublicKey(watched()[name]), borrow = parseUsd(borrowS), k = keeper();
   const { leg, sym, e } = await info(name);
-  const rawB = leg.rawBasis;
+  const rawB = leg.rawBasis, base = tokAmt(await acct(conn, kTok()));
+  say(`keeper ATA before the loop cases: $${U(base)} (left from earlier runs; every fee below is the ATA balance after the case minus this)`);
   await waitNewSlotAfterOracle(sym);
   const feeOf = async (reqQtys: bigint[], extra: Partial<FlashOpts> = {}) => {
     const f = await flashIxs(vk, { borrow, withdraw: null, repay: false, push: true, reqQtys, close: false, ...extra });
     const r = await simV0(f.ixs, k.publicKey, watchKeys(vk));
-    const d = describe(r.accs);
+    const d = describe(r.accs); d.kTok -= base;
     return { r, d, f, at: stepOf(f.steps, r.e.idx) };
   };
   say(`LOOP (a): repeated mode-1 partial takeovers of the same leg in ONE transaction (rawBasis ${rawB}; sim liqFee of the whole leg $${U(e.liq.liqFee)})`);
@@ -330,6 +372,12 @@ async function loop(name: string, borrowS: string) {
     say(`   reqQty ${q} (${pct}%): ONE partial -> ${one.r.err ? `FAILS ${one.r.e.text} at ${one.at}` : `OK fee $${U(one.d.kTok)}, victim left [${one.d.vLegs}], keeper [${one.d.kLegs}]`} | TWO back to back -> ${two.r.err ? `FAILS ${two.r.e.text} at ${two.at}` : `OK (!) fee $${U(two.d.kTok)}`}`);
     out.a.push({ q: String(q), pct: String(pct), one: one.r.err ? one.r.e.text : `OK fee ${one.d.kTok}`, oneAt: one.at, two: two.r.err ? two.r.e.text : `OK fee ${two.d.kTok}`, twoAt: two.at });
   }
+  // smallest single partial the program accepts (#107: the remainder must be healthy after the fee)
+  let lo = 1n, hi = rawB - 1n;
+  if (!(await feeOf([hi])).r.err) { while (lo < hi) { const mid = (lo + hi) / 2n; if ((await feeOf([mid])).r.err) lo = mid + 1n; else hi = mid; } }
+  const qMin = lo, qm = await feeOf([qMin]), qm1 = await feeOf([qMin - 1n]), qm2 = await feeOf([qMin, 1n]), qmRest = await feeOf([qMin, 0n]);
+  say(`   smallest accepted partial: reqQty ${qMin} of ${rawB} (${(Number(qMin) * 100 / Number(rawB)).toFixed(1)}%) fee $${U(qm.d.kTok)} | reqQty ${qMin - 1n}: ${qm1.r.e.text} | then reqQty 1 again: ${qm2.r.err ? qm2.r.e.text + " at " + qm2.at : "OK (!)"} | then the rest (reqQty 0): ${qmRest.r.err ? qmRest.r.e.text + " at " + qmRest.at : "OK (!)"}`);
+  out.qMin = { qMin: String(qMin), fee: String(qm.d.kTok), below: qm1.r.e.text, again1: qm2.r.err ? qm2.r.e.text : "OK", rest: qmRest.r.err ? qmRest.r.e.text : "OK" };
   const firstOkPair = out.a.find((x: any) => x.one.startsWith("OK"));
   if (firstOkPair) { const q = BigInt(firstOkPair.q); await sendFail(`(a) two partials of ${q}`, (await flashIxs(vk, { borrow, withdraw: null, repay: false, push: true, reqQtys: [q, q], close: false })).ixs); }
   say(`LOOP (b): split the closed size into N pieces vs ONE full close (reqQty 0), fee to the keeper's ATA`);
@@ -392,8 +440,8 @@ async function safety() {
   const create = SystemProgram.createAccount({ fromPubkey: k.publicKey, newAccountPubkey: rc.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(PV_RECEIPT_SIZE), space: PV_RECEIPT_SIZE, programId: PV });
   const dep = pvDeposit(PV, V, { ...mv, sourceToken: kTok(), amount: amt, receiptSigner: true, spotAlign });
   const est = mulDiv(amt, vs.totalShares, lp.capital + lp.totalLockedMm) / 2n;
-  for (const [variant, tail] of [["DepositVault -> WithdrawVault", [pvWithdraw(PV, V, { ...mv, destToken: kTok(), burnShares: est })]],
-    ["DepositVault -> RequestWithdrawVault -> WithdrawVault", [pvRequestWithdraw(PV, { ...mv, shares: est }), pvWithdraw(PV, V, { ...mv, destToken: kTok(), burnShares: est })]]] as const) {
+  for (const [variant, tail] of [["DepositVault -> WithdrawVault", [pvWithdraw(PV, V, { ...mv, destToken: kTok(), burnShares: est, spotAlign })]],
+    ["DepositVault -> RequestWithdrawVault -> WithdrawVault", [pvRequestWithdraw(PV, { ...mv, shares: est }), pvWithdraw(PV, V, { ...mv, destToken: kTok(), burnShares: est, spotAlign })]]] as const) {
     const ixs = [ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }), fund, ...writes, ...lm, ...refreshes, create, dep, ...tail];
     const r = await simSigned(ixs, [k, funder, rc]);
     const names = ["cu", "fund", ...writes.map(() => "mock write"), ...lm.map(() => "live mark"), ...refreshes.map(() => "RefreshLeg LP"), "create receipt", "DepositVault", ...(tail.length === 2 ? ["RequestWithdrawVault", "WithdrawVault"] : ["WithdrawVault"])];
@@ -416,8 +464,8 @@ async function sendSignedNoPreflight(label: string, ixs: TransactionInstruction[
   const t = v0tx(ixs, k.publicKey, bh, sz.legacy <= 1232 ? [] : lut); t.sign(signers);
   try {
     const sig = await conn.sendRawTransaction(t.serialize(), { skipPreflight: true }); await conn.confirmTransaction(sig, "confirmed");
-    const tx = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
-    say(`   on-chain evidence (${label}): ${sig} -> ${tx?.meta?.err ? errOf(tx.meta.err).text : "SUCCESS (!)"}`);
+    const tx = await getTxRetry(sig);
+    say(`   on-chain evidence (${label}): ${sig} -> ${!tx ? "NOT FOUND" : tx.meta?.err ? errOf(tx.meta.err).text : "SUCCESS (!)"}`);
   } catch (e: any) { say(`   send failed: ${String(e.message).slice(0, 200)}`); }
 }
 
@@ -430,6 +478,7 @@ async function sendSignedNoPreflight(label: string, ixs: TransactionInstruction[
   else if (cmd === "loop") await loop(a[0], a[1]);
   else if (cmd === "safety") await safety();
   else if (cmd === "tx") await showTx(a[0]);
+  else if (cmd === "vault-trim") await vaultTrim(a[0], a[1]);
   else if (cmd === "pause") await setPause(true);
   else if (cmd === "resume") await setPause(false);
   else throw new Error("usage: flash.ts keeper-setup | alt-setup | info <v> | flash <v> <usd> [send] [nopush] [legacy] | loop <v> <usd> | safety | pause | resume");

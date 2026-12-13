@@ -1,0 +1,63 @@
+14:46:22.913 FLASH VB CWZanuqrczmnkrBv25qqgGar6DSvVyHAzNBTnPsZizK borrow $10.000000 push true @slot 532657068 | keeper ATA $0.381055, keeper pfl capital $0.000000 legs 0
+14:46:23.367 PASS-1 OK 24012 CU: keeper capital after the close $9.901224 (totalIm $0.000000, legs flat), keeper ATA $0.760855 (= the liquidation fee)
+14:46:23.644 SIZE: 11 instructions, 22 unique accounts, 2 signers | legacy 1168 B <= 1232 | v0 + ALT 770 B (8 static keys + 14 from the table) | without the oracle push: legacy 892 B, v0 + ALT 525 B, 18 accounts
+14:46:23.644 PER-STEP (prefix simulations, same instruction list):
+14:46:23.680    start           keeper ATA $0.381055 | funder ATA $18884.999998 | keeper pfl capital $0.000000 IM $0.000000 [flat] | victim capital $6.374016 [BTC short 2800] | LP capital $931.666353 IM $92.839974 [BTC short 16200,ETH long 633333]
+14:46:23.751    1 borrow (funder -> keeper ATA): keeper ATA +$10.000000 -> $10.381055 | funder ATA -$10.000000 | keeper capital +$0.000000 -> $0.000000 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 2800] | LP capital +$0.000000 IM $92.839974 [BTC short 16200,ETH long 633333] | 255 CU cumulative
+14:46:23.820    2 DepositCollateral (keeper portfolio): keeper ATA -$10.000000 -> $0.381055 | funder ATA +$0.000000 | keeper capital +$10.000000 -> $10.000000 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 2800] | LP capital +$0.000000 IM $92.839974 [BTC short 16200,ETH long 633333] | 2055 CU cumulative
+14:46:23.936    3 oracle push: mock-Pyth write BTC $52750.000000 + adapter Crank: keeper ATA +$0.000000 -> $0.381055 | funder ATA +$0.000000 | keeper capital +$0.000000 -> $10.000000 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 2800] | LP capital +$0.000000 IM $92.839974 [BTC short 16200,ETH long 633333] | 5431 CU cumulative
+14:46:23.991    4 Liquidate mode 1 (takeover reqQty 1440) BTC short 2800: keeper ATA +$0.379800 -> $0.760855 | funder ATA +$0.000000 | keeper capital -$1.899000 -> $8.101000 IM $3.798000 [BTC short 1440] | victim capital -$6.373577 [BTC short 1360] | LP capital +$0.000000 IM $92.839974 [BTC short 16200,ETH long 633333] | 12086 CU cumulative
+14:46:24.102    5 close vs OracleAmm: 2 RefreshLeg (LP legs) + TradeWithMatcher mode 4 NETTED (AMM inventory INCREASES) buy 1440: keeper ATA +$0.000000 -> $0.760855 | funder ATA +$0.000000 | keeper capital +$1.800224 -> $9.901224 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 1360] | LP capital -$1.815416 IM $96.637974 [BTC short 17640,ETH long 633333] | 24012 CU cumulative
+14:46:24.200    6 WithdrawCollateral $9.901224: keeper ATA +$9.901224 -> $10.662079 | funder ATA +$0.000000 | keeper capital -$9.901224 -> $0.000000 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 1360] | LP capital +$0.000000 IM $96.637974 [BTC short 17640,ETH long 633333] | 26237 CU cumulative
+14:46:24.333    7 repay $10.000000 (keeper ATA -> funder): keeper ATA -$10.000000 -> $0.662079 | funder ATA +$10.000000 | keeper capital +$0.000000 -> $0.000000 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 1360] | LP capital +$0.000000 IM $96.637974 [BTC short 17640,ETH long 633333] | 26342 CU cumulative
+14:46:24.468 FULL simulation: OK, 26342 CU
+14:46:25.240 SENT 4rAHKdnxoqwKLGLNUNMafsMwLsHFUShdKXDai4JAxDmYFmLuss6J8hbJeCooTpfNAAgjMuF1jiDcuq5GxXNgE4Tb: SUCCESS | slot 532657078 | 26342 CU of 1,400,000 | fee 10000 lamports | wire size 1168 B (legacy) | 22 static keys + 0 loaded
+14:46:25.240 LOGS:
+14:46:25.240    Program ComputeBudget111111111111111111111111111111 invoke [1]
+14:46:25.240    Program ComputeBudget111111111111111111111111111111 success
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 105 of 1399850 compute units
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 105 of 1398087 compute units
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1800 of 1399745 compute units
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:25.240    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG invoke [1]
+14:46:25.240    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG consumed 510 of 1397945 compute units
+14:46:25.240    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG success
+14:46:25.240    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv invoke [1]
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [2]
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 737 of 1395326 compute units
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:25.240    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv consumed 2866 of 1397435 compute units
+14:46:25.240    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv success
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 187 of 1390551 compute units
+14:46:25.240    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 6655 of 1394569 compute units
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1139 of 1387914 compute units
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1042 of 1386775 compute units
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:25.240    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:25.241    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 invoke [2]
+14:46:25.241    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 consumed 2476 of 1383367 compute units
+14:46:25.241    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 success
+14:46:25.241    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 9745 of 1385733 compute units
+14:46:25.241    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:25.241    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:25.241    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+14:46:25.241    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 187 of 1373969 compute units
+14:46:25.241    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:46:25.241    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 2225 of 1375988 compute units
+14:46:25.241    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:25.241    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]
+14:46:25.241    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 105 of 1373763 compute units
+14:46:25.241    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:46:25.265 RESULT keeper ATA $0.381055 -> $0.662079 (net +$0.281024) | keeper portfolio capital $0.000000 -> $0.000000, legs 0 | funder ATA +$0.000000 | victim legs 1 capital $6.374016 -> $0.000439 | keeper net >= 0 OK
