@@ -16,7 +16,7 @@ import { AddressLookupTableAccount, AddressLookupTableProgram, ComputeBudgetProg
 import { createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import * as fs from "fs";
 import {
-  PORTFOLIO_SIZE, SIDE, TRADE_MODE, adapterCrank, depositCollateral, evaluateLeg, initPortfolio, leanErrorName, liquidate, marketState, oracleAmmTradeFresh, parseMarket, parseOracleAmmCtx, parsePvReceipt,
+  PORTFOLIO_SIZE, SIDE, appendLegMarkets, TRADE_MODE, adapterCrank, depositCollateral, evaluateLeg, initPortfolio, leanErrorName, liquidate, marketState, oracleAmmTradeFresh, parseMarket, parseOracleAmmCtx, parsePvReceipt,
   parsePortfolio, portfolioState, refreshLeg, withdrawCollateral, writeSecretFile, ammEntryCapMaxFill, ammEntryFillIm, PYTH_FEED_IDS,
   insDeposit, insWithdraw, insRequestWithdraw, parseInsPool, MODULE_INS_RECEIPT_SIZE, pvDeposit, pvWithdraw, pvRequestWithdraw, pvLiveMarkIxs, parsePvVault, PV_RECEIPT_SIZE,
 } from "../../src/lean/index.js";
@@ -330,6 +330,32 @@ async function vaultTrim(usdS: string, phase: string) {
   const r2 = parsePvReceipt((await acct(conn, rc))!), lp2 = parsePortfolio((await acct(conn, LP()))!);
   say(`  ${sig} | receipt shares ${r2.shares} queued ${r2.pendingWithdrawShares} unlock ${r2.withdrawUnlockSlot} | LP capital $${U(lp2.capital)} + locked $${U(lp2.totalLockedMm)}, totalIm $${U(lp2.totalIm)} -> entry-cap room $${U((lp2.capital + lp2.totalLockedMm) / 10n - lp2.totalIm)}`);
 }
+
+/** SIZE ONLY (nothing simulated or sent): the same flash list against a TWO-LEG cross victim (the bed's cross prize,
+ *  long BTC + short ETH; liquidating its BTC leg): the sibling's RefreshLeg goes before the Liquidate and the sibling's
+ *  Market trails it; variants with / without an oracle push of the target market and of the sibling market */
+async function sizeCross() {
+  await devnet(); await initTokenProg();
+  const vk = new PublicKey(watched().cross), k = keeper(), lut = await alts(), bh = (await conn.getLatestBlockhash("confirmed")).blockhash;
+  const vp = parsePortfolio((await acct(conn, vk))!), legs = vp.legs.filter((l) => l.rawBasis > 0n);
+  const tgt = legs[0], sib = legs[1], tSym = symOf(tgt.market.toBase58()), sSym = symOf(sib.market.toBase58());
+  const c = await clusterClock(conn);
+  const push = async (x: string) => { const m = parseMarket((await acct(conn, MK(x)))!); return [mockPythWrite({ feed: FEED(x), authority: O, feedId: PYTH_FEED_IDS[x], priceE6: m.markPrice, publishTime: c.unixTs, postedSlot: c.slot }), adapterCrank(ADP, { cfg: CFG(x), market: MK(x), feed: FEED(x), percolator: P })]; };
+  for (const [label, pT, pS] of [["no push", false, false], ["push target only", true, false], ["push target + sibling", true, true]] as const) {
+    const f = await flashIxs(vk, { borrow: 50_000_000n, withdraw: 50_000_000n, repay: true, push: false });
+    const ixs: TransactionInstruction[] = [];
+    for (const st0 of f.steps) {
+      if (st0.name.startsWith("4")) {
+        if (pT) ixs.push(...await push(tSym));
+        if (pS) ixs.push(...await push(sSym));
+        ixs.push(refreshLeg(P, { dex: DEX, market: sib.market, portfolio: vk }));
+        ixs.push(appendLegMarkets(st0.ixs[0], [sib.market]));
+      } else ixs.push(...st0.ixs);
+    }
+    const sz = sizes(ixs, k.publicKey, bh, lut);
+    say(`SIZE two-leg cross victim (${tSym} leg taken, ${sSym} sibling refreshed + trailing), ${label}: ${sz.ixCount} ix, ${sz.keys} accounts | legacy ${sz.legacy} B ${sz.legacy <= 1232 ? "fits" : "DOES NOT FIT"} (1232) | v0 + ALT ${sz.v0} B`);
+  }
+}
 const dlt = (a: bigint, b: bigint) => `${a - b >= 0n ? "+" : "-"}$${U(a - b >= 0n ? a - b : b - a)}`;
 function stepOf(steps: { name: string; ixs: TransactionInstruction[] }[], idx: number | null) {
   if (idx === null) return "?";
@@ -478,6 +504,7 @@ async function sendSignedNoPreflight(label: string, ixs: TransactionInstruction[
   else if (cmd === "loop") await loop(a[0], a[1]);
   else if (cmd === "safety") await safety();
   else if (cmd === "tx") await showTx(a[0]);
+  else if (cmd === "size-cross") await sizeCross();
   else if (cmd === "vault-trim") await vaultTrim(a[0], a[1]);
   else if (cmd === "pause") await setPause(true);
   else if (cmd === "resume") await setPause(false);

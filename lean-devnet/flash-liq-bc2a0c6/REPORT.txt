@@ -15,14 +15,21 @@ VERDICT: YES. It works today with the existing instruction set. No program chang
     The liquidation fee is paid to the keeper's TOKEN account, not into its portfolio. The close cost (AMM spread
     plus the 2 bps trade fee) comes out of portfolio capital. So the keeper withdraws borrow - cost (VA: $5.937955 of
     $6), and the repay of the full borrow is funded by withdraw + fee. The repay instruction itself proves net >= 0:
-    if fee < cost, the SPL transfer fails and the whole transaction reverts, so the lender can never lose.
+    if fee < cost, the SPL transfer fails and the whole transaction reverts, so the lender can never lose. Strictly
+    that holds for VA, which started from a $0 ATA. VB started with VA's $0.381055 still in the ATA. Its net
+    (+$0.281024) is computed against that starting balance.
+  - CONDITIONS of both landed runs: the price driver was PAUSED, so the keeper's in-tx Crank owned the slot's
+    oracle update, and the exact-amount withdraw matched the simulation. With a live cranker, the in-tx Crank fails
+    126 whenever another crank lands in the same slot (section 4c), and the withdraw amount can drift (108 on an
+    over-withdraw). NOT exercised here: retry on 126, and the no-push variant against a live cranker.
 
 Simulated lender: devnet has no flash lender, so ix#1 is a funder -> keeper SPL transferChecked (the funder co-signs)
 and the last ix is a keeper -> funder transferChecked of the same amount. A real lender (flash_borrow / flash_repay
 with instruction introspection) wraps the same middle instructions in place of those two transfers. It adds its own
 accounts: reserve, liquidity supply, the Instructions sysvar, its program id, about 4 to 6 more. Measured headroom:
 the legacy form has 64 B left, so with a real lender plus the oracle push it would likely need v0 + ALT (770 B
-measured, 462 B headroom). Without the in-tx oracle push it is 892 B legacy (340 B headroom).
+measured, 462 B headroom). Without the in-tx oracle push it compiles to 892 B legacy, 340 B headroom (size
+only, that variant was not sent).
 
 =====================================================================================================================
 1. BED (fresh, NEW program ids, bc2a0c6 ELFs)
@@ -49,7 +56,9 @@ measured, 462 B headroom). Without the in-tx oracle push it is 892 B legacy (340
   so that the flash transaction's own oracle update owns the slot. At that point (05-liq-zone-state.txt):
     VA eq $1.279057 < MM $2.215500, shortfall 0;  VB eq $2.173739 < MM $3.692500, shortfall 0.
     Mode 0 on both: 103 invalidParams ("mode == 1 || shortfall > 0"), so takeover is the only liquidation.
-    (The bed probe's mode-1 InvalidAccountData comes from the bed liquidator's missing ATA, not from the program.)
+    (The bed probe's mode-1 InvalidAccountData: the probe pays the fee to the bed liquidator's ATA
+    3sBRoRoPPSGjRPrEqKWEs55FKicZmzUQEDGLtoYfJAP9, which does NOT exist (check-liq-ata.ts). That is a probe artifact,
+    not a program verdict.)
 
 =====================================================================================================================
 2. THE TRANSACTION (VA, whole leg) -- 2pTx18wPv4x7f6egNP58fQcwZdVKjofx9Rd7dwLSCEXj3tHe1SMxkxuAso4R1ZTtrQpH446n19X2Ac1EKaqZWxxH
@@ -94,13 +103,20 @@ Rules the transaction satisfies (bc2a0c6 source):
 
 Size / accounts / CU (VA; VB identical shape):
                                   legacy           v0 + ALT (24-address table 64hhCimraWA4Tg7quQaaJ4DTGZK93TFfurundUAdL2YP)
-  with in-tx oracle push          1,168 B (22 acc)  770 B (8 static + 14 from the table)
-  without the oracle push         892 B (18 acc)    525 B
-  ALT needed? NO for this exact flow (64 B headroom). The oracle push here is a 133 B mock-Pyth write. A real Pyth
-  PriceUpdateV2 post (Wormhole-verified) does not fit in one transaction with this flow and is normally posted in an
-  earlier transaction or by Pyth's push feeds. The core only needs the Market oracle within maxStaleness and the
-  matcher's feed within maxFeedAge (300 s). If a fresh posted price exists, only the adapter Crank (or nothing) is
-  needed in the flash transaction. CU: 22-26k of 1.4M, nowhere near the limit.
+  with in-tx oracle push          1,168 B (22 acc)  770 B (8 static + 14 from the table)   SENT twice
+  without the oracle push         892 B (18 acc)    525 B                                   size only
+  TWO-LEG cross victim (the owner's max-risk layout; the bed's cross prize, BTC leg taken, ETH sibling RefreshLeg
+  before the Liquidate + its Market trailing; compiled, not sent: 17-size-two-leg-victim.txt):
+    no push                       901 B (18 acc)    534 B
+    push target market only       1,177 B (22 acc)  779 B     fits legacy (55 B headroom)
+    push target + sibling market  1,421 B (25 acc)  961 B     DOES NOT FIT legacy: v0 + ALT REQUIRED
+  ALT needed? NO for a one-leg victim, or a two-leg victim with one oracle push. YES once a second market's oracle is
+  pushed in the same transaction, or (most likely) once a real flash lender's accounts are added on top of a push.
+  The oracle push here is a 133 B mock-Pyth write. A real Pyth PriceUpdateV2 post is Wormhole-verified and much
+  larger. Presumption, not tested here: it does not fit in this transaction and would be posted in an earlier
+  transaction or come from Pyth's push feeds. The core only needs the Market oracle within maxStaleness and the
+  matcher's feed within maxFeedAge (300 s). With a fresh posted price, only the adapter Crank (or no oracle
+  instruction at all) is needed in the flash transaction. CU: 22-26k of 1.4M, nowhere near the limit.
 
 =====================================================================================================================
 3. AMM SIDE: THE ENTRY CAP (IM <= equity/10) AND THE OTHER LIMITS
@@ -181,8 +197,12 @@ simulated. The request variants were also sent with preflight off, for on-chain 
                                                mislabels it "ins.dexMismatch": 5xx codes are per module)
     DepositVault -> Request -> WithdrawVault   REFUSED 501 lockupActive at WithdrawVault (the request itself is accepted)
                                                5V9d3kLqcjL8c6Sg3SWLJu3Lm3qtNWFGDszbdsZ4h9GnNa24AHQ3Xa2dyRN8NthHGQaFXgY4Raqk7zNjo5EPZ3B3
-  Which parameter refuses: the pools' withdrawDelaySlots (300 on this bed; with 0 the pool has no request rule,
-  cooldown 0, and an instant exit is the documented design). The vault refuses by lockupSlots (150). Even with
+  Which parameter refuses: the pools' withdrawDelaySlots (300 on this bed). InsuranceModule.lean handleWithdrawK
+  has exactly two time gates. exitCapLimit (:612-624) runs only when withdrawDelaySlots > 0: 511 without a request,
+  513 before it matures. The cooldown check (:691-696) runs only when cooldownSlots > 0: 505 cooldownActive vs the
+  receipt's lastDepositSlot. So a pool created with cooldownSlots == 0 AND withdrawDelaySlots == 0 would NOT refuse
+  a one-transaction deposit -> withdraw (source reading; not run, since this bed has no such pool). Both are seeds of
+  the pool address and fixed at creation. The vault refuses by lockupSlots (150). Even with
   lockup 0, PercolatorVault.lean:1396 refuses a withdraw in the deposit's own slot while the vault holds open IM
   (preIm == 0 || curSlot > lastDepositSlot). The core portfolio (DepositCollateral -> WithdrawCollateral) has no
   lockup by design, and that is what makes the flash liquidation possible.
@@ -195,8 +215,8 @@ simulated. The request variants were also sent with preflight off, for on-chain 
   $0 -> $52.251803, insurance $200 -> $147.748197 (16-final-state.txt). Any keeper that trades against the AMM does
   this. It is the documented fronting path, not something the flash flow adds.
 - Conservation V == SPL == C + I + R + F + B held after every run (final: $1,564.337923; 16-final-state.txt).
-- The cost side of the keeper's P&L is the AMM's reduce spread (3 bps) plus the 2 bps trade fee, about $0.06 on
-  $88.6 notional (7 bps); on the increasing close $0.0988 on $75.96 (13 bps). Against the 50 bps liq fee the keeper keeps ~43 bps (reducing) and ~37 bps (increasing)
+- The cost side of the keeper's P&L (AMM spread + trade fee, measured as the change in portfolio capital across the
+  close): $0.062045 on $88.6 notional (7 bps); on the increasing close $0.0988 on $75.96 (13 bps). Against the 50 bps liq fee the keeper keeps ~43 bps (reducing) and ~37 bps (increasing)
   of the taken notional.
 
 =====================================================================================================================
@@ -206,7 +226,7 @@ fl.sh (bed wrapper: deploy | run | bed | drive-start/stop; RPC from ~/.helius, m
 alt-setup, info, flash <victim> <usd> [send] [legacy] [req=N] [evidence], loop, safety, vault-trim, tx, pause/resume;
 instruction builders reused from src/lean: depositCollateral, liquidate, oracleAmmTradeFresh, withdrawCollateral,
 adapterCrank, refreshLeg, insDeposit/insWithdraw/insRequestWithdraw, pvDeposit/pvRequestWithdraw/pvWithdraw/
-pvLiveMarkIxs), pins-bc2a0c6.json, 01..16 logs, bed/ (manifest, bed-state, flash-state.json with every run's
+pvLiveMarkIxs), check-liq-ata.ts, pins-bc2a0c6.json, 01..17 logs, bed/ (manifest, bed-state, flash-state.json with every run's
 per-step rows, driver log). Keys live in ~/.config/solana/lean-bc2a0c6-fl-devnet (not in the repo). Devnet only;
 nothing was sent to mainnet. The driver was stopped at the end. The bed is left as is (upgrade keys = funder, not
 burned).
