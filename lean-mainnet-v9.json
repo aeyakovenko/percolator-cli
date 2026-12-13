@@ -257,41 +257,47 @@
       "id": "7t4H98R4ZMhYdrPBirSvLSuAw8Qvteyc7P9L7WzZNJPa",
       "sha256": "8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4",
       "len": 113544,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_adapter": {
       "id": "B1j8qHSocXuSEwb2aqwD8BPZxS1G9CHhZEZESgwEqJvp",
       "sha256": "842cdd3f4dfe9a68dcca6f9b20d4f825f1e54edd10e29bd0f5bad066da9d445e",
       "len": 25152,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "reward_module": {
       "id": "5F48yNxioF5pt8MeHPT9nm574fqZSKUJdm4fvsSnQjuA",
       "sha256": "2f7ec17b9e492b56c9c9e6f662f06b6c7aeb2f5777056399cb8e480667d470a9",
       "len": 38256,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {
       "id": "2FqF2pE2j2fTWUUHP7Ph19T5jw5EjC7azabmXpYcZnVH",
       "sha256": "2281aecb52b3ed9a9c9cc17c613e858842f841943df59327e2dfdcea26006425",
       "len": 28056,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_amm_matcher": {
       "id": "3KpS4utgpuPeWWimruDF8j3u7RovREZ4AcvVrUK37STR",
       "sha256": "f162fcf65b097ad8638f2a577af419b77f81f16973a45d9f59c0918e7c6d1b33",
       "len": 35472,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "percolator_vault": {
       "id": "6VdRdu2qeCi9iH7z2w3L9YfGKLq16G7b1jKES4dY6R8Q",
       "sha256": "c80adf988d004466fe70fe39b5159b52f17e16480834c8c910bff810a2a5d8b7",
       "len": 63688,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     }
   },
-  "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
-  "upgradeAuthorityNote": "KEPT on all six programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address.",
+  "upgradeAuthority": null,
+  "upgradeAuthorityNote": "Burned on owner request 2026-12-13. Round 12 is immutable: a future program change = a new round on new ids.",
   "abi": "v2",
   "commit": "d8dee78",
   "round": 12,
@@ -949,5 +955,20 @@
         "predicted": "999565"
       }
     }
+  },
+  "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+  "upgradeAuthorityBurnedAt": "2026-12-13T19:12:50Z",
+  "upgradeAuthorityBurn": {
+    "command": "solana program set-upgrade-authority <program id> --final (one BPF upgradeable loader SetAuthority per program, no new authority, signed by the former authority)",
+    "signatures": {
+      "percolator": "5TQoiQgtSiDBzLWLJzGTsqz6TCrtHE6Lndkt5iDe6zd37xyR9jyhrkSexeFJa3szLM5MJ4CQZzVHU1WK4zE8TiXN",
+      "oracle_adapter": "idU2Jmzk3aVdvJtDabe7NXT51iHWVE5YAzAHrgsvrufq2cZEsESK6h4CUdehcG1GzScsmzD87rJWJz7CP74Qehv",
+      "reward_module": "2VucigeEibNu69dV3aCfrtNaE2Ecp5rs5rU2fjpsjUmM2FGvUJHdcoeerL118ELgGY14h7L4Zzad1rDrgi1yKk4x",
+      "insurance_module": "5Fy8XGcmX1bp6Xb4Ut4aAsrK3iFXF1gr4Ws526TMa1cgvyZtM3XcgUsRX3SVFCxG7eFu61uNwPJJcDRfA2zq2HQA",
+      "oracle_amm_matcher": "5HXDMG64T2Yrn5BdSLCARkhMLjL8uYCGYoSGTM9QF5uErXf3RKjQpDKpK7XjU25ZYxhuQarfZpbWb999jhP3JW2k",
+      "percolator_vault": "5wLfWp6SbggLv4xgEiMp6v8REWhHPMKmEkQpXPpsKHEXnmJYRPPJCWBa37x7QJQz17iH45wDuz6UXTXh85TvzVYM"
+    },
+    "verified": "solana program show: Authority none on all six (2026-12-13)",
+    "rehearsal": "lean-devnet/r12-rehearsal-d8dee78/REPORT.txt (devnet: all six keys burned, every round-12 fund type exited with user signatures only)"
   }
 }
