@@ -1,0 +1,24 @@
+14:43:32.339 SETUP vault-trim request 134234295 shares (~$136 at equity $1114.086338 / 1099622024 shares)
+14:43:33.031   1KPTGccj4n4D4HJwhfPr2qP8xWQs8YP26tFKDN5DBt2jvgrpttyoXBXZnkqTPFAAG3JkySCPXMhJKthMxcTGUWP | receipt shares 1099621024 queued 134234295 unlock 532656663 | LP capital $1067.666351 + locked $46.419987, totalIm $92.839974 -> entry-cap room $18.568659
+14:44:52.429 SETUP vault-trim withdraw 134234295 queued shares (exit cap $135.999998)
+Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 7: insufficient account keys for instruction. 
+Logs: 
+[
+  "Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv success",
+  "Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]",
+  "Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1139 of 1393394 compute units",
+  "Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success",
+  "Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]",
+  "Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1041 of 1392255 compute units",
+  "Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success",
+  "Program 8mRqhg1DNCpnPVwSvc8i6k9fKEhW1jhvu4uD6SuUnJJp invoke [1]",
+  "Program 8mRqhg1DNCpnPVwSvc8i6k9fKEhW1jhvu4uD6SuUnJJp consumed 1148 of 1391214 compute units",
+  "Program 8mRqhg1DNCpnPVwSvc8i6k9fKEhW1jhvu4uD6SuUnJJp failed: insufficient account keys for instruction"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+    at Connection.sendEncodedTransaction (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-validate@5.0.10/node_modules/@solana/web3.js/src/connection.ts:6053:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Connection.sendRawTransaction (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-validate@5.0.10/node_modules/@solana/web3.js/src/connection.ts:6009:20)
+    at async vaultTrim (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a56006dbc776c096f/lean-devnet/flash-liq-bc2a0c6/flash.ts:324:15)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a56006dbc776c096f/lean-devnet/flash-liq-bc2a0c6/flash.ts:476:34)

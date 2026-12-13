@@ -1,0 +1,28 @@
+14:46:09.900 FLASH VB CWZanuqrczmnkrBv25qqgGar6DSvVyHAzNBTnPsZizK borrow $10.000000 push true @slot 532657016 | keeper ATA $0.381055, keeper pfl capital $0.000000 legs 0
+14:46:10.150 PASS-1 (through the close) FAILS: ix#8 custom 603 oracleAmm.utilCapExceeded at step "5 close vs OracleAmm: 2 RefreshLeg (LP legs) + TradeWithMatcher mode 4 NETTED (AMM inventory INCREASES) buy 2800" (ix#8)
+14:46:10.151    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG success
+14:46:10.151    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv invoke [1]
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [2]
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 737 of 1395326 compute units
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:10.151    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv consumed 2866 of 1397435 compute units
+14:46:10.151    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv success
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:10.151    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+14:46:10.151    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 187 of 1390810 compute units
+14:46:10.151    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 6112 of 1394569 compute units
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1139 of 1388457 compute units
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1042 of 1387318 compute units
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:46:10.151    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 invoke [2]
+14:46:10.151    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 consumed 1424 of 1383910 compute units
+14:46:10.151    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 failed: custom program error: 0x25b
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 3790 of 1386276 compute units
+14:46:10.151    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X failed: custom program error: 0x25b
+14:46:12.041    on-chain evidence (full flash tx, withdraw = borrow): h4hDJfuGX5HRi4p8HTU1pSPavGC7S8gx29PofAzhCvLWRQzUtKj7ogsz1cb3pjVm3LxpLPazQWWFLQz3wFMNWAd -> ix#8 custom 603 oracleAmm.utilCapExceeded, 17514 CU

@@ -1,0 +1,2 @@
+14:45:11.005 SETUP vault-trim withdraw 134234295 queued shares (exit cap $135.999998)
+14:45:11.752   463xtNsbvmmDyuLQa9YnoGnTLQSKBDRgPdb9Dv7YuxNFF94LuRPBQpJjALGDdG3TjKh81HTKXysJ7yEG5CQfUSbY | receipt shares 965386729 queued 0 unlock 0 | LP capital $931.666353 + locked $46.419987, totalIm $92.839974 -> entry-cap room $4.968660

@@ -1,0 +1,6 @@
+14:30:13.117 SETUP VA: InitPortfolio + DepositCollateral $6.000000 | 5PPuyuWPuMkP2Mrde8Sujnqg2DwfNvTktvAzkjBRsvTj9WEh4dNhSy4nTkzfy3BmybXs6Pkv4KJxR9w6CnJBhaPi
+14:30:14.353 SETUP VA: short 56000 ETH against the vault's OracleAmm | 2sbyPFW99HghTA4po2orD3jTVehwN5jrsMWMGy5MU4u6FqPAZXWvLr1u2FrpEVtXtfeN5JmD4SiBkNAG2cuBVTjU
+14:30:14.428 victim VA 5dDSuSLuEhAH9htHfZfEqWXH6AfTh7A8erkUjJysgXf3: $6.000000 deposited, short 56000 ETH (notional $84.000000), capital $3.799220 + locked $2.100000 = $5.899220 -> 14.23x; below maintenance after ~4.52 %, bankrupt after ~7.02 % against it
+14:30:17.060 SETUP VB: InitPortfolio + DepositCollateral $10.000000 | 4ACfie1hattNa6x2yBXmA5txfaJCHq7UurX4Yt9XMP3P4mHrwAMNSR7kjpuE8sW6YKh3xMnifuEQ8UjPvwsSVi5m
+14:30:18.286 SETUP VB: short 2800 BTC against the vault's OracleAmm | 5zwzRBikt7fWAy7wcmX6XjdokcB86gdYZbo1hpYycj7Q69SY7YE8R9daeKpyWcJGRgLbgAHB2RcFoS3zhK8PsXfj
+14:30:18.349 victim VB CWZanuqrczmnkrBv25qqgGar6DSvVyHAzNBTnPsZizK: $10.000000 deposited, short 2800 BTC (notional $140.000000), capital $6.374016 + locked $3.500000 = $9.874016 -> 14.17x; below maintenance after ~4.55 %, bankrupt after ~7.05 % against it

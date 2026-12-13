@@ -1,0 +1,3 @@
+14:52:27.773 SIZE two-leg cross victim (BTC leg taken, ETH sibling refreshed + trailing), no push: 10 ix, 18 accounts | legacy 901 B fits (1232) | v0 + ALT 534 B
+14:52:27.892 SIZE two-leg cross victim (BTC leg taken, ETH sibling refreshed + trailing), push target only: 12 ix, 22 accounts | legacy 1177 B fits (1232) | v0 + ALT 779 B
+14:52:27.997 SIZE two-leg cross victim (BTC leg taken, ETH sibling refreshed + trailing), push target + sibling: 14 ix, 25 accounts | legacy 1421 B DOES NOT FIT (1232) | v0 + ALT 961 B
