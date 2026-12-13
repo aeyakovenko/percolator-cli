@@ -406,6 +406,10 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   const fTok = getAssociatedTokenAddressSync(mint, O);
   if (DEVNET) { await getOrCreateAssociatedTokenAccount(conn, funder, mint, O); const bal = await conn.getTokenAccountBalance(fTok).then((b) => BigInt(b.value.amount)).catch(() => 0n); if (bal < 10n * PRIZE && process.env.V2_NO_MINT !== "1") await mintTo(conn, funder, mint, fTok, funder, 100n * PRIZE + 10n * LIQ); }
   const vaultRent = await rent(TOKEN_ACCOUNT_SIZE);
+  // InitDex allowFreeze: 1 on mainnet (USDC has a freeze authority), 0 on devnet's own test mint; V2_ALLOW_FREEZE=1 (devnet
+  // only) rehearses the mainnet branch on a devnet mint WITH a freeze authority (d381ea9 requireCollateralMint)
+  if (process.env.V2_ALLOW_FREEZE !== undefined && (!DEVNET || !["0", "1"].includes(process.env.V2_ALLOW_FREEZE))) throw new Error("V2_ALLOW_FREEZE is a --devnet knob: 0 or 1");
+  const ALLOW_FREEZE: 0 | 1 = process.env.V2_ALLOW_FREEZE !== undefined ? (Number(process.env.V2_ALLOW_FREEZE) as 0 | 1) : DEVNET ? 0 : 1;
   let DEX: PublicKey;
   if (mani.dex) DEX = new PublicKey(mani.dex);
   else {
@@ -413,9 +417,9 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const r = await rent(DEX_SIZE);
     need.solRent += r + vaultRent;
     const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: DEX, lamports: r, space: DEX_SIZE, programId: P }),
-      initDex(P, { dex: DEX, admin: O, mint, decimals: 6, allowFreeze: DEVNET ? 0 : 1 })];
+      initDex(P, { dex: DEX, admin: O, mint, decimals: 6, allowFreeze: ALLOW_FREEZE })];
     if (EXEC) { await send("initDex", ixs, [kp]); mani.dex = DEX.toBase58(); save(); }
-    else say(`  PLAN InitDex: Dex ${DEX_SIZE} B (rent ${sol(r)} SOL) + vault PDA token account (rent ${sol(vaultRent)} SOL), quote mint ${mint.toBase58()} allowFreeze ${DEVNET ? 0 : 1}; data ${ixs[1].data.length} B, ${ixs[1].keys.length} accounts`);
+    else say(`  PLAN InitDex: Dex ${DEX_SIZE} B (rent ${sol(r)} SOL) + vault PDA token account (rent ${sol(vaultRent)} SOL), quote mint ${mint.toBase58()} allowFreeze ${ALLOW_FREEZE}; data ${ixs[1].data.length} B, ${ixs[1].keys.length} accounts`);
   }
   const V: VaultAccounts = { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] };
   if (EXEC) { const d = parseDex((await acct(conn, DEX))!); ck.ok(d.quoteMint.equals(mint) && d.vault.equals(V.vault), `DEX ${DEX.toBase58()}: ${DEX_SIZE} B, adminless, quote mint ${mint.toBase58()}`); }

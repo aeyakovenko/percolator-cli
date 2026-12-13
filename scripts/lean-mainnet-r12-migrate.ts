@@ -95,7 +95,7 @@ import { fileURLToPath } from "url";
 import {
   LEAN_CODE, LEAN_PROGRAMS, LEAN_REV, assertCluster, maskSecrets, manifestAbi, TRADE_MODE, SIDE, STATUS, MARKET_SIZE, ADAPTER_CFG_SIZE, REWARD_CFG_SIZE, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE,
   INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT, DEAD_INS_SHARES, INS_POOL_MIN_RENT_LAMPORTS,
-  refreshLeg, appendLegMarkets, withdrawCollateral, depositCollateral, withdrawBuffer, withdrawInsurance, snapshotDex, deriveDexVault, deriveOracleAuth, deriveRewAuth, initPortfolio, liquidate,
+  refreshLeg, appendLegMarkets, initDex, withdrawCollateral, depositCollateral, withdrawBuffer, withdrawInsurance, snapshotDex, deriveDexVault, deriveOracleAuth, deriveRewAuth, initPortfolio, liquidate,
   deriveInsPool, insWithdraw, insDeposit, insRequestWithdraw, insCloseReceipt, parseInsPool, parseModuleInsReceipt, insShareValue, insDepositMint, insPoolView, insQueuedWithdrawProblem, insQueuedWithdrawPayout, insWithdrawPayout,
   PV_VAULT_SIZE, PV_RECEIPT_SIZE, DEAD_PV_SHARES, deriveVaultAuthority, pvDeposit, pvWithdraw, pvRequestWithdraw, parsePvVault, parsePvReceipt, pvWithdrawProblem, pvWithdrawPayout, pvQueuedPayout, vaultMaxBurn, pvDepositMint,
   pvLiveMarkIxs, pvAmmExitGate, pvRequestVaultAmmExit, pvCancelVaultAmmExit,
@@ -934,6 +934,12 @@ async function smoke(bed: SmokeBed): Promise<void> {
       ck.ok(h.sha256 === want.sha256 && h.restZero && h.authority === O.toBase58() && !lb, `${p} NEW id ${kp.publicKey.toBase58()}: on-chain code sha256 ${h.sha256} == abi.ts LEAN_CODE (${want.len} B in ${h.codeLen} B of code space, the rest zero), upgrade authority = the funder (kept), no leftover buffer${st.signatures[`deploy.${p}`] ? ` (${st.signatures[`deploy.${p}`]})` : ""}`);
     }
     if (ck.fails.length) throw new Error("the new programs are not verified: STOP");
+    // BEFORE anything of round 11 is touched: the NEW core must accept InitDex with the real collateral mint (d381ea9
+    // requireCollateralMint: owner == the token program, 82 B, decimals 6, freeze authority only with allowFreeze 1)
+    { const NP = loadKp(newKeyFile("percolator")).publicKey, dk = Keypair.generate(), allowFreeze: 0 | 1 = DEVNET ? (Number(process.env.V2_ALLOW_FREEZE ?? "0") as 0 | 1) : 1;
+      const r = await simulate(conn, O, [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: dk.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(136), space: 136, programId: NP }), initDex(NP, { dex: dk.publicKey, admin: O, mint: MINT, decimals: 6, allowFreeze })]);
+      ck.ok(r.ok, `the NEW core ${NP.toBase58()} accepts InitDex with the collateral mint ${MINT.toBase58()} (classic SPL Token, allowFreeze ${allowFreeze}): simulates ${r.name} (${r.cu} CU) — a refusal here stops BEFORE the close-out`);
+      if (!r.ok) throw new Error("the new core refuses InitDex with the collateral mint: STOP before anything of round 11 is touched"); }
   }
   stopAfter(1);
 

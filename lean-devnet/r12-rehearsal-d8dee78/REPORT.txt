@@ -112,6 +112,19 @@ Bugs found in my own script during the rehearsal, both fixed:
   => $2,412.94 recovered with no upgrade authority anywhere.
   (The new liquidator takeover portfolio is the liquidator key's; it was not part of this proof.)
 16: new keepers stopped. Devnet SOL used by the whole rehearsal (mirror excluded): ~1.03 SOL.
+17 MAINNET BRANCH OF STEP 4 (r12.sh freezebed). Mainnet USDC has a freeze authority, so mainnet InitDex runs with allowFreeze 1
+and goes through d381ea9's requireCollateralMint; InitReward does the same with the Dex's flag. The devnet test mint above has
+no freeze authority (allowFreeze 0), so that branch had not been exercised. To exercise it:
+- a fresh classic SPL mint with a freeze authority (82 B, 6 decimals, owner Tokenkeg);
+- fresh ids of the pinned d8dee78 ELFs;
+- lean-v2-deploy.ts --devnet with V2_ALLOW_FREEZE=1 (a new devnet-only knob) and V2_STOP_AFTER=markets.
+Result: InitDex (allowFreeze 1), CreateMarket x2 with InitAdapter + InitPool, the reward token accounts and InitReward x2
+(target WSOL, burnMode 1 = mainnet's v8 reward-cfg shape) and the first Pyth cranks all LANDED (18 ok, 0 failed).
+In addition, the r12 script now SIMULATES InitDex with the real collateral mint on the new core right after step 1, so a refusal
+stops BEFORE the close-out. That check was added after the rehearsal's step 1 had run, so its code path was not executed on
+devnet. The instruction it simulates is the one that landed on the freeze bed.
+Rehearsal reruns, for the record: the smoke took four runs (13 -> 13d) after two fixes to the script; the exit proof took two
+runs (15 stopped after step 2 because of a wrong --until in the harness; 15b finished it).
 
 ------------------------------------------------------------------------------------------------------------------------------------
 4. MAINNET DRY (mainnet-dry.txt): 35 ok, 0 failed, nothing sent
@@ -160,9 +173,17 @@ Zero delays are refused by the script in every mode (R12_*_DELAY / LOCKUP / COOL
 round 11 (the withdraw delay alone blocks the round trip); R12_INS_COOLDOWN_SLOTS can raise it if the owner prefers.
 
 ------------------------------------------------------------------------------------------------------------------------------------
-6. OPEN ITEMS / NOT DONE
+6. BLOCKERS / OPEN ITEMS
 ------------------------------------------------------------------------------------------------------------------------------------
-- The mainnet run itself (the owner's), then LEAN_MAINNET + README.
-- The proof gate (mainnet-update-proof-gate.md, relaxed form): this rehearsal is the smoke + burn-exit half. The no-regression
-  proof audit at d8dee78 was not part of this task (last green proof build known: a14bef2).
-- The round-11 liquidator portfolio ($45) needs the liquidator key.
+BLOCKER (owner's gate, mainnet-update-proof-gate.md relaxed form): the NO-REGRESSION proof audit at d8dee78 (every round-11
+safety / exit theorem still holds; every change since round 11 is proven or strictly safer) was NOT part of this task. The last
+green proof build known here is a14bef2. This rehearsal covers only the smoke + burn-and-exit half of the gate.
+OWNER DECISIONS:
+- prize: the new $80 liquidator portfolio is taken from the recovered money (TARGET ~$676.50 vs $686.54). The alternative is
+  to fund it from the wallet's own $148.64 (R12_LIQ_USD=0 for the reserve plus a manual deposit), which keeps ~$684.50;
+- pool cooldown stays 0 as in round 11.
+OPERATOR ITEMS:
+- the round-11 liquidator portfolio ($45) needs the liquidator key;
+- the canary top-up ($4.53 today) comes from the wallet;
+- LEAN_MAINNET and the README must be updated after the live run;
+- back up ~/.config/solana/lean-v2-d8dee78/*-keypair.json (the round-12 program ids).

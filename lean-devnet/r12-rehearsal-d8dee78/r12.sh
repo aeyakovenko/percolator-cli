@@ -59,6 +59,14 @@ case "$CMD" in
     # the NEW round wound down by the same close-out code, after its upgrade keys were burned
     export R12_EXIT_PROOF=yes R12_MANIFEST="$NEWM" R12_NEW_MANIFEST="$D/manifest-exitproof-unused.json" R12_OLD_KEY_DIR="$NKEYS" R12_KEY_DIR="$D/no-keys" R12_STATE="$D/exitproof.state.json"
     SOLANA_RPC_URL="$RPC" npx tsx scripts/lean-mainnet-r12-migrate.ts --devnet --until=3 "$@" 2>&1 | mask | tee "$LOG" ;;
+  freezebed)
+    # the MAINNET branch of step 4 (InitDex allowFreeze 1, InitReward, CreateMarket) on a devnet mint WITH a freeze
+    # authority, on fresh ids of the pinned d8dee78 ELFs; stops after the markets (V2_STOP_AFTER=markets)
+    FB="$D/manifest-freeze-bed.json"
+    { SOLANA_RPC_URL="$RPC" SEED_MANIFEST="$FB" npx tsx "$D/freeze-mint-seed.ts"
+      V2_KEY_DIR="$HOME/.config/solana/lean-r12-freezebed-devnet" V2_MANIFEST="$FB" V2_REF_MANIFEST="$WT/lean-mainnet-v8.json" V2_BUILD_DIR=/home/ubuntu/build-tree/d8dee78/src/build V2_ROUND=12 V2_ALLOW_FREEZE=1 V2_STOP_AFTER=markets \
+        IM_BPS=500 MM_BPS=250 MAX_MOVE_BPS=5 MAX_FRONT_BPS=5000 INSURANCE_AUTH=module INS_COOLDOWN_SLOTS=0 INS_WITHDRAW_DELAY_SLOTS=300 BUFFER_AUTH=module BUFFER_WITHDRAW_DELAY_SLOTS=300 \
+        VAULT_LOCKUP_SLOTS=300 VAULT_WITHDRAW_DELAY_SLOTS=300 AMM_COOLDOWN_SLOTS=300 PRIZE_USD=20 BUFFER_USD=20 LIQ_LAYOUT=shared LIQ_USD=20 SOLANA_RPC_URL="$RPC" npx tsx scripts/lean-v2-deploy.ts --devnet; } 2>&1 | mask | tee "$LOG" ;;
   keepers)
     R9_SCRATCH=/tmp/lean-r12-new R9_MANIFEST="$NEWM" R9_KEY_DIR="$NKEYS" scripts/lean-r9-devnet.sh "$@" "$D/keepers-new" 2>&1 | mask | tee "$LOG" ;;
   run)
