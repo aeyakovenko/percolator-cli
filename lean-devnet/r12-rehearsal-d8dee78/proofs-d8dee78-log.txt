@@ -1,0 +1,1050 @@
+Sun Dec 13 17:48:46 UTC 2026
+ℹ [116/182] Replayed LeanSVM.Verify.Hygiene
+info: LeanSVM/Verify/Hygiene.lean:706:0: [Hygiene & Axiom Audit PASSED] 0 theorems under `LeanSVM.Verify.Hygiene.NoSuchNamespace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [118/182] Replayed LeanSVM.Verify.Token2022Specs
+info: LeanSVM/Verify/Token2022Specs.lean:961:0: [Hygiene & Axiom Audit PASSED] 100 theorems under `LeanSVM.Verify.Token2022Specs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [122/182] Replayed LeanSVM.Verify.ExecAuto
+info: LeanSVM/Verify/ExecAuto.lean:641:0: [Hygiene & Axiom Audit PASSED] 132 theorems under `LeanSVM.Verify.ExecAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [124/182] Replayed LeanSVM.Verify.FrameAuto
+info: LeanSVM/Verify/FrameAuto.lean:546:0: [Hygiene & Axiom Audit PASSED] 168 theorems under `LeanSVM.Verify.FrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [126/182] Replayed LeanSVM.Verify.TxBuilderAuto
+info: LeanSVM/Verify/TxBuilderAuto.lean:553:0: [Hygiene & Axiom Audit PASSED] 95 theorems under `LeanSVM.Verify.TxBuilderAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [128/182] Replayed LeanSVM.Verify.WireAuto
+info: LeanSVM/Verify/WireAuto.lean:1752:0: [Hygiene & Axiom Audit PASSED] 261 theorems under `LeanSVM.Verify.WireAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [130/182] Replayed LeanSVM.Verify.PeelFrameAuto
+info: LeanSVM/Verify/PeelFrameAuto.lean:1463:0: [Hygiene & Axiom Audit PASSED] 397 theorems under `LeanSVM.Verify.PeelFrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [132/182] Replayed LeanSVM.Verify.TxForward
+info: LeanSVM/Verify/TxForward.lean:2186:0: [Hygiene & Axiom Audit PASSED] 202 theorems under `LeanSVM.Verify.TxForward.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [134/182] Replayed LeanSVM.Verify.MathAuto
+info: LeanSVM/Verify/MathAuto.lean:365:0: [Hygiene & Axiom Audit PASSED] 58 theorems under `LeanSVM.Verify.MathAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [138/182] Replayed LeanSVM.Verify.SymExec
+info: LeanSVM/Verify/SymExec.lean:3614:0: [Hygiene & Axiom Audit PASSED] 933 theorems under `LeanSVM.Verify.SymExec.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [140/182] Replayed LeanSVM.Verify.AgaveAuto
+info: LeanSVM/Verify/AgaveAuto.lean:630:2: six-account commit readback: 58 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:645:2: CPI stack buffer and writeback: 191 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:770:2: ten Agave transactions: 116 heartbeats
+info: LeanSVM/Verify/AgaveAuto.lean:785:0: [Hygiene & Axiom Audit PASSED] 90 theorems under `LeanSVM.Verify.AgaveAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [142/182] Replayed LeanSVM.Verify.SplTransferAuto
+info: LeanSVM/Verify/SplTransferAuto.lean:1680:0: [Hygiene & Axiom Audit PASSED] 299 theorems under `LeanSVM.Verify.SplTransferAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [144/182] Replayed LeanSVM.Verify.Token2022Cpi
+info: LeanSVM/Verify/Token2022Cpi.lean:975:0: [Hygiene & Axiom Audit PASSED] 90 theorems under `LeanSVM.Verify.Token2022Cpi.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: LeanSVM/Verify/Token2022Cpi.lean:979:0: [Hygiene & Axiom Audit PASSED] 9 theorems under `LeanSVM.Verify.token2022`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: LeanSVM/Verify/Token2022Cpi.lean:983:0: [Hygiene & Axiom Audit PASSED] 3 theorems under `LeanSVM.Verify.isToken2022`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: LeanSVM/Verify/Token2022Cpi.lean:987:0: [Hygiene & Axiom Audit PASSED] 1 theorems under `LeanSVM.Verify.CpiPolicyAgaveToken2022.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: LeanSVM/Verify/Token2022Cpi.lean:991:0: [Hygiene & Axiom Audit PASSED] 1 theorems under `LeanSVM.Verify.cpiPolicyAgaveToken2022`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: LeanSVM/Verify/Token2022Cpi.lean:995:0: [Hygiene & Axiom Audit PASSED] 2 theorems under `LeanSVM.Verify.isCollateralTokenFor_`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [146/182] Replayed LeanSVM.Verify.HandlerAuto
+info: LeanSVM/Verify/HandlerAuto.lean:1102:0: [Hygiene & Axiom Audit PASSED] 151 theorems under `LeanSVM.Verify.HandlerAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [148/182] Replayed LeanSVM.Verify.StructUpdateAuto
+info: LeanSVM/Verify/StructUpdateAuto.lean:1330:0: StructInitAuto elaboration: 518 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1435:0: StructUpdateAuto elaboration: 164 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1446:0: StructUpdateAuto elaboration: 6230 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1502:0: StructUpdateAuto elaboration: 1410 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1537:0: StructUpdateAuto elaboration: 603 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1549:0: StructUpdateAuto elaboration: 471 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1574:0: StructUpdateAuto elaboration: 218 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1584:0: StructUpdateAuto elaboration: 571 heartbeats
+info: LeanSVM/Verify/StructUpdateAuto.lean:1743:0: [Hygiene & Axiom Audit PASSED] 1186 theorems under `LeanSVM.Verify.StructUpdateAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [150/182] Replayed LeanSVM.Verify.ConstructiveAuto
+info: LeanSVM/Verify/ConstructiveAuto.lean:2542:2: 25-action constructive handler: 107 heartbeats
+info: LeanSVM/Verify/ConstructiveAuto.lean:2588:2: 20 handler actions, signed SPL CPI and Agave commit: 194 heartbeats
+info: LeanSVM/Verify/ConstructiveAuto.lean:2685:0: [Hygiene & Axiom Audit PASSED] 540 theorems under `LeanSVM.Verify.ConstructiveAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [152/182] Replayed LeanSVM.Verify.ScopedPda
+info: LeanSVM/Verify/ScopedPda.lean:171:0: [Hygiene & Axiom Audit PASSED] 22 theorems under `LeanSVM.Verify.ScopedPda.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [154/182] Replayed LeanSVM.Verify.LoopAuto
+info: LeanSVM/Verify/LoopAuto.lean:789:0: [Hygiene & Axiom Audit PASSED] 180 theorems under `LeanSVM.Verify.LoopAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [156/182] Replayed LeanSVM.Verify.TxEnv
+info: LeanSVM/Verify/TxEnv.lean:211:0: [Hygiene & Axiom Audit PASSED] 15 theorems under `LeanSVM.Verify.TxEnv.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: LeanSVM/Verify/TxEnv.lean:214:0: [Hygiene & Axiom Audit PASSED] 13 theorems under `LeanSVM.Verify.AgaveTxEnv.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [158/182] Replayed LeanSVM.Verify.DispatchAuto
+info: LeanSVM/Verify/DispatchAuto.lean:887:0: 12-account prefix theorem with four duplicate suffix slots: 453 heartbeats
+info: LeanSVM/Verify/DispatchAuto.lean:964:2: six-account dispatch, signed CPI and commit readback: 2368 heartbeats
+info: LeanSVM/Verify/DispatchAuto.lean:1000:0: [Hygiene & Axiom Audit PASSED] 74 theorems under `LeanSVM.Verify.DispatchAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [160/182] Replayed LeanSVM.Verify.AccountFrameAuto
+info: LeanSVM/Verify/AccountFrameAuto.lean:1181:2: four-account six-step handler (symexec + compose + disjointness): 755 heartbeats
+info: LeanSVM/Verify/AccountFrameAuto.lean:1195:2: six-step StepFrame composition: 111 heartbeats
+info: LeanSVM/Verify/AccountFrameAuto.lean:1272:0: [Hygiene & Axiom Audit PASSED] 165 theorems under `LeanSVM.Verify.AccountFrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [162/182] Replayed LeanSVM.Verify.TxCommitAuto
+info: LeanSVM/Verify/TxCommitAuto.lean:644:4: commit wire proof: 1099 heartbeats (limit 3000)
+info: LeanSVM/Verify/TxCommitAuto.lean:623:2: commit wire proof: 1595 heartbeats (limit 5000)
+info: LeanSVM/Verify/TxCommitAuto.lean:650:0: [Hygiene & Axiom Audit PASSED] 97 theorems under `LeanSVM.Verify.TxCommitAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [164/182] Replayed LeanSVM.Verify.SharePoolMath
+info: LeanSVM/Verify/SharePoolMath.lean:2382:0: [Hygiene & Axiom Audit PASSED] 267 theorems under `LeanSVM.Verify.SharePoolMath.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [168/182] Replayed LeanSVM.Verify.TypedArrayAuto
+info: LeanSVM/Verify/TypedArrayAuto.lean:2746:2: 8x64B elem write + all-other-elem & header preservation: 712 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2757:2: 8x64B arrayForAll backward: 39 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2769:2: 8x64B arrayForAll constructive: 63 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2788:2: 8x64B arrayFindFirst backward: 55 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2809:2: 8x64B arrayFindFirst constructive: 223 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2830:2: 8x64B arrayCount backward: 94 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2845:2: 8x64B arrayCount constructive: 124 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2863:2: 8x64B arrayFold sum backward: 470 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2896:2: 8x64B arrayFold sum constructive: 476 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2935:2: 8x64B first-order if>=8 findFirst loop: 184 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:2972:2: combined 8x64B write+forAll+findFirst (backward+constructive): 1136 heartbeats
+info: LeanSVM/Verify/TypedArrayAuto.lean:3012:0: [Hygiene & Axiom Audit PASSED] 555 theorems under `LeanSVM.Verify.TypedArrayAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [170/182] Replayed LeanSVM.Verify.ConstructiveChainAuto
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1613:2: 3-tx constructive Agave trace (init, update, SPL transfer): 3272 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1731:2: 6-account local dispatch (parse, tag, header, typed update): 372 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1755:2: 6-account local commit and exact struct readback: 652 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1776:2: 6-account local setup and two committed counter transactions: 217 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1812:2: 8-account setup: validity, env, slot facts, pairwise disjointness, SPL reads: 357 heartbeats
+info: LeanSVM/Verify/ConstructiveChainAuto.lean:1867:0: [Hygiene & Axiom Audit PASSED] 334 theorems under `LeanSVM.Verify.ConstructiveChainAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [172/182] Replayed LeanSVM.Verify.HandlerWireAuto
+info: LeanSVM/Verify/HandlerWireAuto.lean:2541:0: 4-account record update and array lookup used 974 heartbeats (974213 raw)
+info: LeanSVM/Verify/HandlerWireAuto.lean:2569:0: 6-account signed SPL transfer and ledger sum used 987 heartbeats (987017 raw)
+info: LeanSVM/Verify/HandlerWireAuto.lean:2592:0: 2-account checked prefix with unchecked trailing accounts used 1358 heartbeats (1358496 raw)
+info: LeanSVM/Verify/HandlerWireAuto.lean:2627:0: 5-account prefix with unchecked signers and symbolic owner used 630 heartbeats (630558 raw)
+info: LeanSVM/Verify/HandlerWireAuto.lean:2778:0: 3-account prefix commit with a CPI-mutable slot used 1194 heartbeats (1194490 raw)
+info: LeanSVM/Verify/HandlerWireAuto.lean:2862:0: 7-account strict parse bridged into a prefix bundle used 657 heartbeats (657946 raw)
+info: LeanSVM/Verify/HandlerWireAuto.lean:2942:0: mid-handler SPL transfer between CPI-mutable slots, committed used 591 heartbeats (591173 raw)
+info: LeanSVM/Verify/HandlerWireAuto.lean:3089:0: [Hygiene & Axiom Audit PASSED] 448 theorems under `LeanSVM.Verify.HandlerWireAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [174/182] Replayed LeanSVM.Verify.StructFrameAuto
+info: LeanSVM/Verify/StructFrameAuto.lean:692:0: [Hygiene & Axiom Audit PASSED] 587 theorems under `LeanSVM.Verify.StructFrameAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [176/182] Replayed LeanSVM.Verify.HandlerStepAuto
+info: LeanSVM/Verify/HandlerStepAuto.lean:1248:2: named peel handler: 120 heartbeats (120579 raw)
+info: LeanSVM/Verify/HandlerStepAuto.lean:1292:2: named peel handler: 185 heartbeats (185023 raw)
+info: LeanSVM/Verify/HandlerStepAuto.lean:1317:2: named peel handler: 73 heartbeats (73902 raw)
+info: LeanSVM/Verify/HandlerStepAuto.lean:1420:2: 15-step handler with record, room and memory postconditions: 396 heartbeats
+info: LeanSVM/Verify/HandlerStepAuto.lean:1507:2: branching array handler: 453 heartbeats (453331 raw)
+info: LeanSVM/Verify/HandlerStepAuto.lean:1638:2: named peel handler: 1665 heartbeats (1665424 raw)
+info: LeanSVM/Verify/HandlerStepAuto.lean:1705:2: named peel handler: 1649 heartbeats (1649711 raw)
+info: LeanSVM/Verify/HandlerStepAuto.lean:1785:0: [Hygiene & Axiom Audit PASSED] 233 theorems under `LeanSVM.Verify.HandlerStepAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [178/182] Replayed LeanSVM.Verify.CpiInvokeAuto
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5136:0: CPI proof used 834 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5159:0: CPI proof used 249 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5232:0: CPI v2 proof used 962 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5304:0: CPI v2 proof used 1458 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5423:0: CPI v2 proof used 1473 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5540:0: CPI v3 proof used 784 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5560:0: CPI v3 proof used 395 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5577:0: CPI v3 proof used 872 heartbeats
+info: LeanSVM/Verify/CpiInvokeAuto.lean:5723:0: [Hygiene & Axiom Audit PASSED] 925 theorems under `LeanSVM.Verify.CpiInvokeAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [180/182] Replayed LeanSVM.Verify.ConstructiveCpiFwd
+info: LeanSVM/Verify/ConstructiveCpiFwd.lean:136:0: [Hygiene & Axiom Audit PASSED] 21 theorems under `LeanSVM.Verify.ConstructiveCpiFwd.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [183/685] Replayed LeanSVM.Verify.CpiChainStepAuto
+info: LeanSVM/Verify/CpiChainStepAuto.lean:555:0: signed commit and interleaved trace used 999728 raw heartbeats (999 heartbeats)
+info: LeanSVM/Verify/CpiChainStepAuto.lean:640:0: [Hygiene & Axiom Audit PASSED] 79 theorems under `LeanSVM.Verify.CpiChainStepAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [185/685] Replayed LeanSVM.Verify.UInt64ArithAuto
+info: LeanSVM/Verify/UInt64ArithAuto.lean:577:2: settlement used 1352 heartbeats (1352254 raw)
+info: LeanSVM/Verify/UInt64ArithAuto.lean:584:2: funding clamp used 902 heartbeats (902120 raw)
+info: LeanSVM/Verify/UInt64ArithAuto.lean:592:2: ceiling fee per lot used 1084 heartbeats (1084920 raw)
+info: LeanSVM/Verify/UInt64ArithAuto.lean:597:2: signed adjustment used 437 heartbeats (437332 raw)
+info: LeanSVM/Verify/UInt64ArithAuto.lean:618:0: [Hygiene & Axiom Audit PASSED] 164 theorems under `LeanSVM.Verify.UInt64ArithAuto.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [187/685] Replayed LeanSVM.Verify.CpiCommitted
+info: LeanSVM/Verify/CpiCommitted.lean:295:0: [Hygiene & Axiom Audit PASSED] 25 theorems under `LeanSVM.Verify.CpiCommitted.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [189/685] Replayed LeanSVM.Verify.CpiStaging
+info: LeanSVM/Verify/CpiStaging.lean:162:0: [Hygiene & Axiom Audit PASSED] 15 theorems under `LeanSVM.Verify.CpiStaging.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [191/685] Replayed LeanSVM.Verify.SplTransport
+info: LeanSVM/Verify/SplTransport.lean:190:0: [Hygiene & Axiom Audit PASSED] 7 theorems under `LeanSVM.Verify.SplTransport.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [193/685] Replayed LeanSVM.Verify.ReadBytesInverse
+info: LeanSVM/Verify/ReadBytesInverse.lean:201:0: [Hygiene & Axiom Audit PASSED] 54 theorems under `LeanSVM.Verify.ReadBytesInverse.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [217/685] Replayed LeanSVM.Compiler.SpillSafeProofs
+info: LeanSVM/Compiler/SpillSafeProofs.lean:131:0: [Hygiene & Axiom Audit PASSED] 38 theorems under `LeanSVM.Compiler.SpillSafeProofs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [233/685] Replayed LeanSVM.Compiler.LowerObservation
+info: LeanSVM/Compiler/LowerObservation.lean:270:0: [Hygiene & Axiom Audit PASSED] 31 theorems under `LeanSVM.Compiler.LowerObservation.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [235/685] Replayed LeanSVM.Compiler.LowerSource
+info: LeanSVM/Compiler/LowerSource.lean:342:0: [Hygiene & Axiom Audit PASSED] 199 theorems under `LeanSVM.Compiler.LowerSource.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [237/685] Replayed LeanSVM.Compiler.LowerSemantics
+info: LeanSVM/Compiler/LowerSemantics.lean:830:0: [Hygiene & Axiom Audit PASSED] 72 theorems under `LeanSVM.Compiler.LowerSemantics.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [239/685] Replayed LeanSVM.Compiler.LowerIRBridge
+info: LeanSVM/Compiler/LowerIRBridge.lean:519:0: [Hygiene & Axiom Audit PASSED] 35 theorems under `LeanSVM.Compiler.LowerIRBridge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [241/685] Replayed LeanSVM.Compiler.LowerCertificate
+info: LeanSVM/Compiler/LowerCertificate.lean:1217:0: [Hygiene & Axiom Audit PASSED] 165 theorems under `LeanSVM.Compiler.LowerCertificate.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [243/685] Replayed LeanSVM.Compiler.LowerValue
+info: LeanSVM/Compiler/LowerValue.lean:445:0: [Hygiene & Axiom Audit PASSED] 140 theorems under `LeanSVM.Compiler.LowerValue.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [245/685] Replayed LeanSVM.Compiler.LowerLayout
+info: LeanSVM/Compiler/LowerLayout.lean:336:0: [Hygiene & Axiom Audit PASSED] 61 theorems under `LeanSVM.Compiler.LowerLayout.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [249/685] Replayed LeanSVM.Compiler.LowerHelpers
+info: LeanSVM/Compiler/LowerHelpers.lean:437:0: [Hygiene & Axiom Audit PASSED] 102 theorems under `LeanSVM.Compiler.LowerHelpers.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [251/685] Replayed LeanSVM.Compiler.LowerControl
+info: LeanSVM/Compiler/LowerControl.lean:1210:0: [Hygiene & Axiom Audit PASSED] 103 theorems under `LeanSVM.Compiler.LowerControl.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [253/685] Replayed LeanSVM.Compiler.LowerReturn
+info: LeanSVM/Compiler/LowerReturn.lean:560:0: [Hygiene & Axiom Audit PASSED] 113 theorems under `LeanSVM.Compiler.LowerReturn.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [255/685] Replayed LeanSVM.Compiler.LowerHelperABI
+info: LeanSVM/Compiler/LowerHelperABI.lean:2769:0: [Hygiene & Axiom Audit PASSED] 267 theorems under `LeanSVM.Compiler.LowerHelperABI.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [299/685] Replayed Percolator.Verify.TypedToken2022Guard
+info: Percolator/Verify/TypedToken2022Guard.lean:471:0: [Hygiene & Axiom Audit PASSED] 123 theorems under `Percolator.Verify.TypedToken2022Guard.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [321/685] Replayed Percolator.Verify.TypedIncentivesNotice
+info: Percolator/Verify/TypedIncentivesNotice.lean:112:0: [Hygiene & Axiom Audit PASSED] 9 theorems under `Percolator.Verify.TypedIncentivesNotice.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [323/685] Replayed Percolator.Verify.TypedUnwindStutter
+info: Percolator/Verify/TypedUnwindStutter.lean:97:0: [Hygiene & Axiom Audit PASSED] 13 theorems under `Percolator.Verify.TypedUnwindStutter.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [325/685] Replayed Percolator.Verify.TypedRewardExitLiveness
+info: Percolator/Verify/TypedRewardExitLiveness.lean:464:0: [Hygiene & Axiom Audit PASSED] 74 theorems under `Percolator.Verify.TypedRewardExitLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [327/685] Replayed Percolator.Verify.TypedWithdrawQueueNi
+info: Percolator/Verify/TypedWithdrawQueueNi.lean:271:0: [Hygiene & Axiom Audit PASSED] 94 theorems under `Percolator.Verify.TypedWithdrawQueueNi.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [329/685] Replayed Percolator.Verify.TypedWithdrawQueueNiAgave
+info: Percolator/Verify/TypedWithdrawQueueNiAgave.lean:265:0: [Hygiene & Axiom Audit PASSED] 41 theorems under `Percolator.Verify.TypedWithdrawQueueNiAgave.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [331/685] Replayed Percolator.Verify.TypedGovCpiDisjoint
+info: Percolator/Verify/TypedGovCpiDisjoint.lean:138:0: [Hygiene & Axiom Audit PASSED] 18 theorems under `Percolator.Verify.TypedGovCpiDisjoint.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [333/685] Replayed Percolator.Verify.TypedBufferExitLiveness
+info: Percolator/Verify/TypedBufferExitLiveness.lean:208:0: [Hygiene & Axiom Audit PASSED] 28 theorems under `Percolator.Verify.TypedBufferExitLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [335/685] Replayed Percolator.Verify.TypedVetoComposition
+info: Percolator/Verify/TypedVetoComposition.lean:118:0: [Hygiene & Axiom Audit PASSED] 5 theorems under `Percolator.Verify.TypedVetoComposition.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [337/685] Replayed Percolator.Verify.TypedInsCpiForward
+info: Percolator/Verify/TypedInsCpiForward.lean:434:0: [Hygiene & Axiom Audit PASSED] 158 theorems under `Percolator.Verify.TypedInsCpiForward.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [339/685] Replayed Percolator.Verify.TypedInsWithdrawExists
+info: Percolator/Verify/TypedInsWithdrawExists.lean:1318:0: [Hygiene & Axiom Audit PASSED] 228 theorems under `Percolator.Verify.TypedInsWithdrawExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [341/685] Replayed Percolator.Verify.TypedInsWithdrawPayment
+info: Percolator/Verify/TypedInsWithdrawPayment.lean:368:0: [Hygiene & Axiom Audit PASSED] 48 theorems under `Percolator.Verify.TypedInsWithdrawPayment.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [343/685] Built Percolator.Core.TradeAndLiqOps (3.4s)
+✔ [345/685] Built Percolator.Core.Dispatch (1.0s)
+✔ [347/685] Built Percolator.Verify.TypedChainComposition (43s)
+✔ [349/685] Built Percolator.Verify.TypedKernelSpecs (15s)
+✔ [351/685] Built Percolator.Verify.TypedInsSlippageAndNoSat (2.7s)
+✔ [353/685] Built Percolator.Verify.TypedCompanionFixes (5.2s)
+✔ [355/685] Built Percolator.Verify.TypedKernelInvPfl (7.2s)
+✔ [357/685] Built Percolator.Verify.TypedPnlSolvent (16s)
+✔ [359/685] Built Percolator.Verify.TypedKernelInvMkt (17s)
+✔ [361/685] Built Percolator.Verify.TypedCompanionSuite (33s)
+✔ [363/685] Built Percolator.Verify.TypedInsCpiNonVacuity (33s)
+ℹ [365/685] Built Percolator.Verify.TypedSequentialShortfall (2.3s)
+info: Percolator/Verify/TypedSequentialShortfall.lean:166:0: [Hygiene & Axiom Audit PASSED] 14 theorems under `Percolator.Verify.TypedSequentialShortfall.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [367/685] Built Percolator.Verify.TypedReduceOnlyAdmission (3.2s)
+info: Percolator/Verify/TypedReduceOnlyAdmission.lean:326:0: [Hygiene & Axiom Audit PASSED] 91 theorems under `Percolator.Verify.TypedReduceOnlyAdmission.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [369/685] Built Percolator.Verify.TypedOracleAdapterSpecs (25s)
+✔ [371/685] Built Percolator.Verify.TypedVaultAuditSpecs (8.3s)
+✔ [373/685] Built Percolator.Verify.TypedOracleAmmSpecs (10s)
+✔ [375/685] Built Percolator.Verify.TypedCensorshipBounds (3.3s)
+ℹ [377/685] Built Percolator.Verify.TypedReduceOnlyForwardPrefix (7.9s)
+info: Percolator/Verify/TypedReduceOnlyForwardPrefix.lean:407:0: [Hygiene & Axiom Audit PASSED] 75 theorems under `Percolator.Verify.TypedReduceOnlyForwardPrefix.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [379/685] Built Percolator.Verify.TypedVaultExitLiveness (2.2s)
+info: Percolator/Verify/TypedVaultExitLiveness.lean:197:0: [Hygiene & Axiom Audit PASSED] 30 theorems under `Percolator.Verify.TypedVaultExitLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [381/685] Built Percolator.Verify.TypedReduceOnlyForwardStep (3.1s)
+info: Percolator/Verify/TypedReduceOnlyForwardStep.lean:413:0: [Hygiene & Axiom Audit PASSED] 46 theorems under `Percolator.Verify.TypedReduceOnlyForwardStep.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [383/685] Built Percolator.Verify.TypedMatcherSpecs (32s)
+ℹ [385/685] Built Percolator.Verify.TypedTradeAndLiqSpecs (32s)
+info: Percolator/Verify/TypedTradeAndLiqSpecs.lean:641:0: [Hygiene & Axiom Audit PASSED] 181 theorems under `Percolator.Verify.TypedTradeAndLiqSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [387/685] Built Percolator.Verify.TypedCommitAndSplBridge (17s)
+ℹ [389/685] Built Percolator.Verify.TypedReduceOnlyForward (8.3s)
+info: Percolator/Verify/TypedReduceOnlyForward.lean:685:0: [Hygiene & Axiom Audit PASSED] 89 theorems under `Percolator.Verify.TypedReduceOnlyForward.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [391/685] Built Percolator.Verify.TypedVaultAmmExit (15s)
+info: Percolator/Verify/TypedVaultAmmExit.lean:486:0: [Hygiene & Axiom Audit PASSED] 92 theorems under `Percolator.Verify.TypedVaultAmmExit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [393/685] Built Percolator.Verify.TypedInsRequestCloseExists (15s)
+info: Percolator/Verify/TypedInsRequestCloseExists.lean:1471:0: [Hygiene & Axiom Audit PASSED] 248 theorems under `Percolator.Verify.TypedInsRequestCloseExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [395/685] Built Percolator.Verify.TypedRewardClaimExists (7.8s)
+info: Percolator/Verify/TypedRewardClaimExists.lean:307:0: [Hygiene & Axiom Audit PASSED] 59 theorems under `Percolator.Verify.TypedRewardClaimExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [397/685] Built Percolator.Verify.TypedVaultWithdrawExists (27s)
+info: Percolator/Verify/TypedVaultWithdrawExists.lean:1605:0: [Hygiene & Axiom Audit PASSED] 282 theorems under `Percolator.Verify.TypedVaultWithdrawExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [399/685] Built Percolator.Verify.TypedVaultWithdrawCpi (5.2s)
+info: Percolator/Verify/TypedVaultWithdrawCpi.lean:529:0: [Hygiene & Axiom Audit PASSED] 70 theorems under `Percolator.Verify.TypedVaultWithdrawCpi.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [401/685] Built Percolator.Verify.TypedVaultWithdrawFinal (6.0s)
+info: Percolator/Verify/TypedVaultWithdrawFinal.lean:517:0: [Hygiene & Axiom Audit PASSED] 89 theorems under `Percolator.Verify.TypedVaultWithdrawFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [403/685] Built Percolator.Verify.TypedToken2022Vault (59s)
+info: Percolator/Verify/TypedToken2022Vault.lean:3730:0: [Hygiene & Axiom Audit PASSED] 527 theorems under `Percolator.Verify.TypedToken2022Vault.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [405/685] Built Percolator.Verify.TypedToken2022InitFixture (111s)
+info: Percolator/Verify/TypedToken2022InitFixture.lean:109:0: [Hygiene & Axiom Audit PASSED] 18 theorems under `Percolator.Verify.Token2022InitFixture.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [407/685] Built Percolator.Verify.TypedCompanionStrengthened (67s)
+ℹ [409/685] Built Percolator.Verify.TypedRewardClaimTail (54s)
+info: Percolator/Verify/TypedRewardClaimTail.lean:1588:0: [Hygiene & Axiom Audit PASSED] 361 theorems under `Percolator.Verify.TypedRewardClaimTail.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [411/685] Built Percolator.Verify.TypedVaultSpecs (22s)
+ℹ [413/685] Built Percolator.Verify.TypedVaultWire (7.1s)
+info: Percolator/Verify/TypedVaultWire.lean:365:0: 'Percolator.Verify.TypedVaultWire.vaultOpsPres' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [415/685] Built Percolator.Verify.TypedSimpleSpecs (28s)
+ℹ [417/685] Built Percolator.Verify.TypedVaultWithdrawFull (62s)
+info: Percolator/Verify/TypedVaultWithdrawFull.lean:6432:0: [Hygiene & Axiom Audit PASSED] 890 theorems under `Percolator.Verify.TypedVaultWithdrawFull.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [419/685] Built Percolator.Verify.TypedWindDownAndLiveness (5.8s)
+✔ [421/685] Built Percolator.Verify.TypedModuleMathAndIns (7.2s)
+ℹ [423/685] Built Percolator.Verify.TypedInsExitLiveness (2.0s)
+info: Percolator/Verify/TypedInsExitLiveness.lean:116:0: [Hygiene & Axiom Audit PASSED] 20 theorems under `Percolator.Verify.TypedInsExitLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [425/685] Built Percolator.Verify.TypedInsCoreLiveOpsLaw (2.9s)
+info: Percolator/Verify/TypedInsCoreLiveOpsLaw.lean:777:0: [Hygiene & Axiom Audit PASSED] 66 theorems under `Percolator.Verify.TypedInsCoreLiveOpsLaw.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [427/685] Built Percolator.Verify.TypedProofBAndD (5.2s)
+ℹ [429/685] Built Percolator.Verify.TypedCloseAccountExists (14s)
+info: Percolator/Verify/TypedCloseAccountExists.lean:1408:0: [Hygiene & Axiom Audit PASSED] 257 theorems under `Percolator.Verify.TypedCloseAccountExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [431/685] Built Percolator.Verify.TypedVaultSpotAlignedSufficiency (14s)
+info: Percolator/Verify/TypedVaultSpotAlignedSufficiency.lean:703:0: [Hygiene & Axiom Audit PASSED] 174 theorems under `Percolator.Verify.TypedVaultSpotAlignedSufficiency.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [433/685] Built Percolator.Verify.TypedWindDownTrace (24s)
+✔ [435/685] Built Percolator.Verify.TypedOutageExit (10s)
+ℹ [437/685] Built Percolator.Verify.TypedWindDownComplete (4.1s)
+info: Percolator/Verify/TypedWindDownComplete.lean:399:0: [Hygiene & Axiom Audit PASSED] 74 theorems under `Percolator.Verify.TypedWindDownComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [439/685] Built Percolator.Verify.TypedVaultDepositNoDilution (90s)
+info: Percolator/Verify/TypedVaultDepositNoDilution.lean:1514:0: [Hygiene & Axiom Audit PASSED] 366 theorems under `Percolator.Verify.TypedVaultDepositNoDilution.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [441/685] Built Percolator.Verify.TypedMultiMarketOutageExit (45s)
+ℹ [443/685] Built Percolator.Verify.TypedVaultDepositNavPost (26s)
+info: Percolator/Verify/TypedVaultDepositNavPost.lean:2042:0: [Hygiene & Axiom Audit PASSED] 361 theorems under `Percolator.Verify.TypedVaultDepositNavPost.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [445/685] Built Percolator.Verify.TypedCoreCpiDischarge (120s)
+info: Percolator/Verify/TypedCoreCpiDischarge.lean:7799:0: [Hygiene & Axiom Audit PASSED] 1012 theorems under `Percolator.Verify.TypedCoreCpiDischarge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [447/685] Built Percolator.Verify.TypedInsWithdrawMinPayout (5.6s)
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:489:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:490:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_priced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:491:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:492:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawK_legacy9_minPayout_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:493:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawK_17byte_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:494:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdraw_minPayout_enforced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:495:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawInsurance_minPayout_enforced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:496:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawBuffer_minPayout_enforced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:497:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdraw_minPayout_priced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:498:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdraw_rejects_below_minPayout' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:499:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawInsurance_17byte_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:500:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdrawBuffer_17byte_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:501:0: 'Percolator.Verify.TypedInsWithdrawMinPayout.handleWithdraw_17byte_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedInsWithdrawMinPayout.lean:506:0: [Hygiene & Axiom Audit PASSED] 53 theorems under `Percolator.Verify.TypedInsWithdrawMinPayout.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [449/685] Built Percolator.Verify.TypedTradeWire3 (145s)
+info: Percolator/Verify/TypedTradeWire3.lean:3195:0: 'Percolator.Verify.TypedTradeWire3.handleTrade_pres' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedTradeWire3.lean:3196:0: 'Percolator.Verify.TypedTradeWire3.handleTradeWithMatcher_pres' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTradeWire3.lean:3197:0: 'Percolator.Verify.TypedTradeWire3.handleTradeWithMatcher_h2b_im_enforced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+✔ [451/685] Built Percolator.Verify.TypedTradeWire1 (47s)
+✔ [453/685] Built Percolator.Verify.TypedLiqMeta (36s)
+ℹ [455/685] Built Percolator.Verify.TypedShareLedgerTrace (329s)
+info: Percolator/Verify/TypedShareLedgerTrace.lean:999:0: [Hygiene & Axiom Audit PASSED] 146 theorems under `Percolator.Verify.TypedShareLedgerTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [457/685] Built Percolator.Verify.TypedLiqPhases (4.5s)
+✔ [459/685] Built Percolator.Verify.TypedLiqMode1 (15s)
+✔ [461/685] Built Percolator.Verify.TypedLiqId (11s)
+ℹ [463/685] Built Percolator.Verify.TypedGeneralLiveness (13s)
+info: Percolator/Verify/TypedGeneralLiveness.lean:978:0: 'Percolator.Verify.TypedGeneralLiveness.op17_claimResolved_final_sweep' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedGeneralLiveness.lean:979:0: 'Percolator.Verify.TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonlosing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedGeneralLiveness.lean:980:0: 'Percolator.Verify.TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonzero_oi' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedGeneralLiveness.lean:981:0: 'Percolator.Verify.TypedGeneralLiveness.op7_withdraw_open_leg_stale_oracle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+✔ [465/685] Built Percolator.Verify.TypedLiqEnv4 (5.7s)
+ℹ [467/685] Built Percolator.Verify.TypedWindDownMulti (8.0s)
+info: Percolator/Verify/TypedWindDownMulti.lean:590:0: [Hygiene & Axiom Audit PASSED] 74 theorems under `Percolator.Verify.TypedWindDownMulti.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [469/685] Built Percolator.Verify.TypedTradeWire2 (10s)
+info: Percolator/Verify/TypedTradeWire2.lean:558:0: 'Percolator.Verify.TypedTradeWire2.handleLiquidate_pres' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [471/685] Built Percolator.Verify.TypedVaultWithdrawSpotSafety (278s)
+info: Percolator/Verify/TypedVaultWithdrawSpotSafety.lean:2599:0: [Hygiene & Axiom Audit PASSED] 355 theorems under `Percolator.Verify.TypedVaultWithdrawSpotSafety.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [473/685] Built Percolator.Verify.TypedToken2022Ops (35s)
+info: Percolator/Verify/TypedToken2022Ops.lean:2067:0: [Hygiene & Axiom Audit PASSED] 299 theorems under `Percolator.Verify.TypedToken2022Ops.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [475/685] Built Percolator.Verify.TypedCoreExactRules (76s)
+info: Percolator/Verify/TypedCoreExactRules.lean:1377:0: [Hygiene & Axiom Audit PASSED] 385 theorems under `Percolator.Verify.TypedCoreExactRules.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [477/685] Built Percolator.Verify.TypedMarketCreateRules (1.8s)
+info: Percolator/Verify/TypedMarketCreateRules.lean:97:0: [Hygiene & Axiom Audit PASSED] 7 theorems under `Percolator.Verify.TypedMarketCreateRules.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [479/685] Built Percolator.Verify.TypedRewardSettleAndTrace (351s)
+info: Percolator/Verify/TypedRewardSettleAndTrace.lean:3293:0: [Hygiene & Axiom Audit PASSED] 637 theorems under `Percolator.Verify.TypedRewardSettleAndTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [481/685] Built Percolator.Verify.TypedLiqAdlExports (14s)
+info: Percolator/Verify/TypedLiqAdlExports.lean:140:0: [Hygiene & Axiom Audit PASSED] 3 theorems under `Percolator.Verify.TypedLiqAdlExports.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [483/685] Built Percolator.Verify.TypedVaultCpiDischarge (232s)
+info: Percolator/Verify/TypedVaultCpiDischarge.lean:3918:0: [Hygiene & Axiom Audit PASSED] 1016 theorems under `Percolator.Verify.TypedVaultCpiDischarge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [485/685] Built Percolator.Verify.TypedRewardTraceInv (24s)
+info: Percolator/Verify/TypedRewardTraceInv.lean:1214:0: [Hygiene & Axiom Audit PASSED] 253 theorems under `Percolator.Verify.TypedRewardTraceInv.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [487/685] Built Percolator.Verify.TypedLiqForwardHelpers (20s)
+info: Percolator/Verify/TypedLiqForwardHelpers.lean:1296:0: [Hygiene & Axiom Audit PASSED] 192 theorems under `Percolator.Verify.TypedLiqForwardHelpers.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [489/685] Built Percolator.Verify.TypedLiquidationExists (2.1s)
+info: Percolator/Verify/TypedLiquidationExists.lean:176:0: [Hygiene & Axiom Audit PASSED] 9 theorems under `Percolator.Verify.TypedLiquidationExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [491/685] Built Percolator.Verify.TypedLiqBankruptcyFee (8.7s)
+info: Percolator/Verify/TypedLiqBankruptcyFee.lean:330:0: 'Percolator.Verify.TypedLiqBankruptcyFee.mode0_shortfall_zero_avail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqBankruptcyFee.lean:331:0: 'Percolator.Verify.TypedLiqBankruptcyFee.mode0_liqFee_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedLiqBankruptcyFee.lean:332:0: 'Percolator.Verify.TypedLiqBankruptcyFee.mode0_handleLiquidate_zero_fee' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqBankruptcyFee.lean:334:0: [Hygiene & Axiom Audit PASSED] 14 theorems under `Percolator.Verify.TypedLiqBankruptcyFee.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [493/685] Built Percolator.Verify.TypedLiqMode1Helpers (11s)
+info: Percolator/Verify/TypedLiqMode1Helpers.lean:664:0: [Hygiene & Axiom Audit PASSED] 52 theorems under `Percolator.Verify.TypedLiqMode1Helpers.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [495/685] Built Percolator.Verify.TypedLiqChainCommit (9.6s)
+info: Percolator/Verify/TypedLiqChainCommit.lean:518:0: [Hygiene & Axiom Audit PASSED] 78 theorems under `Percolator.Verify.TypedLiqChainCommit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [497/685] Built Percolator.Verify.TypedSimpleWire (51s)
+info: Percolator/Verify/TypedSimpleWire.lean:807:0: 'Percolator.Verify.TypedSimpleWire.simpleOpsPres' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [499/685] Built Percolator.Verify.TypedChainSums (7.8s)
+info: Percolator/Verify/TypedChainSums.lean:799:0: [Hygiene & Axiom Audit PASSED] 29 theorems under `Percolator.Verify.TypedChainSums.Transport.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [501/685] Built Percolator.Verify.TypedComposition (1.0s)
+info: Percolator/Verify/TypedComposition.lean:106:0: 'Percolator.Verify.TypedComposition.waveHandlers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedComposition.lean:107:0: 'Percolator.Verify.TypedComposition.programAgaveTrace_preserves_globalInv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedComposition.lean:108:0: 'Percolator.Verify.TypedComposition.vault_never_insolvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedComposition.lean:109:0: 'Percolator.Verify.TypedComposition.no_unauthorized_outflow' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedComposition.lean:110:0: 'Percolator.Verify.TypedComposition.bounty_not_claimable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedComposition.lean:111:0: 'Percolator.Verify.TypedComposition.programAgaveTrace_vault_never_insolvent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ℹ [503/685] Built Percolator.Verify.TypedPortfolioSumsT3 (2.3s)
+info: Percolator/Verify/TypedPortfolioSumsT3.lean:295:0: [Hygiene & Axiom Audit PASSED] 18 theorems under `Percolator.Verify.TypedPortfolioSumsT3.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [505/685] Built Percolator.Verify.TypedPortfolioSumsSV (2.6s)
+info: Percolator/Verify/TypedPortfolioSumsSV.lean:209:0: [Hygiene & Axiom Audit PASSED] 9 theorems under `Percolator.Verify.TypedPortfolioSumsSV.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [507/685] Built Percolator.Verify.TypedFrozenAndGenesis (4.3s)
+ℹ [509/685] Built Percolator.Verify.TypedPortfolioSumsT2 (10s)
+info: Percolator/Verify/TypedPortfolioSumsT2.lean:1056:0: [Hygiene & Axiom Audit PASSED] 106 theorems under `Percolator.Verify.TypedPortfolioSumsT2.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [511/685] Built Percolator.Verify.TypedMigrationBounty (6.8s)
+info: Percolator/Verify/TypedMigrationBounty.lean:571:0: [Hygiene & Axiom Audit PASSED] 26 theorems under `Percolator.Verify.TypedMigrationBounty.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [513/685] Built Percolator.Verify.TypedLiqMode1StackFrame (24s)
+info: Percolator/Verify/TypedLiqMode1StackFrame.lean:339:0: [Hygiene & Axiom Audit PASSED] 132 theorems under `Percolator.Verify.TypedLiqMode1StackFrame.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [515/685] Built Percolator.Verify.TypedPortfolioSumsT1 (12s)
+info: Percolator/Verify/TypedPortfolioSumsT1.lean:258:0: [Hygiene & Axiom Audit PASSED] 18 theorems under `Percolator.Verify.TypedPortfolioSumsT1.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [517/685] Built Percolator.Verify.TypedMarketSumsTransport (14s)
+info: Percolator/Verify/TypedMarketSumsTransport.lean:907:0: [Hygiene & Axiom Audit PASSED] 10 theorems under `Percolator.Verify.TypedChainSums.MarketSums.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 84 theorems under `Percolator.Verify.TypedMarketSumsTransport.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [519/685] Built Percolator.Verify.TypedMarketSumsSV (3.3s)
+info: Percolator/Verify/TypedMarketSumsSV.lean:247:0: [Hygiene & Axiom Audit PASSED] 10 theorems under `Percolator.Verify.TypedMarketSumsSV.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [521/685] Built Percolator.Verify.TypedDustRouting (18s)
+info: Percolator/Verify/TypedDustRouting.lean:333:0: [Hygiene & Axiom Audit PASSED] 24 theorems under `Percolator.Verify.TypedDustRouting.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [523/685] Built Percolator.Verify.TypedShareLedgerOps (28s)
+info: Percolator/Verify/TypedShareLedgerOps.lean:2231:0: [Hygiene & Axiom Audit PASSED] 363 theorems under `Percolator.Verify.TypedShareLedgerOps.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [525/685] Built Percolator.Verify.TypedWindDownLosingLeg (42s)
+info: Percolator/Verify/TypedWindDownLosingLeg.lean:4868:0: [Hygiene & Axiom Audit PASSED] 364 theorems under `Percolator.Verify.TypedWindDownLosingLeg.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [527/685] Built Percolator.Verify.TypedLiqMode1Exists (11s)
+info: Percolator/Verify/TypedLiqMode1Exists.lean:753:0: [Hygiene & Axiom Audit PASSED] 134 theorems under `Percolator.Verify.TypedLiqMode1Exists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [529/685] Built Percolator.Verify.TypedCoreNoninterference (15s)
+info: Percolator/Verify/TypedCoreNoninterference.lean:390:0: [Hygiene & Axiom Audit PASSED] 47 theorems under `Percolator.Verify.TypedCoreNoninterference.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [531/685] Built Percolator.Verify.TypedCoreNiRefreshClaimSupport (2.2s)
+info: Percolator/Verify/TypedCoreNiRefreshClaimSupport.lean:277:0: [Hygiene & Axiom Audit PASSED] 25 theorems under `Percolator.Verify.TypedCoreNiRefreshClaimSupport.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [533/685] Built Percolator.Verify.TypedCoreNiSimpleVault (2.5s)
+info: Percolator/Verify/TypedCoreNiSimpleVault.lean:200:0: [Hygiene & Axiom Audit PASSED] 8 theorems under `Percolator.Verify.TypedCoreNiSimpleVault.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [535/685] Built Percolator.Verify.TypedCoreNiTrade (3.3s)
+info: Percolator/Verify/TypedCoreNiTrade.lean:627:0: [Hygiene & Axiom Audit PASSED] 53 theorems under `Percolator.Verify.TypedCoreNiTrade.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [537/685] Built Percolator.Verify.TypedLiqMode1Chain (11s)
+info: Percolator/Verify/TypedLiqMode1Chain.lean:611:0: [Hygiene & Axiom Audit PASSED] 86 theorems under `Percolator.Verify.TypedLiqMode1Chain.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [539/685] Built Percolator.Verify.TypedMarketSumsT1 (21s)
+info: Percolator/Verify/TypedMarketSumsT1.lean:544:0: [Hygiene & Axiom Audit PASSED] 59 theorems under `Percolator.Verify.TypedMarketSumsT1.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [541/685] Built Percolator.Verify.TypedCoreNiRefreshClaim (6.4s)
+info: Percolator/Verify/TypedCoreNiRefreshClaim.lean:103:0: [Hygiene & Axiom Audit PASSED] 13 theorems under `Percolator.Verify.TypedCoreNiRefreshClaim.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [543/685] Built Percolator.Verify.TypedCoreUnconditionalExit (3.5s)
+info: Percolator/Verify/TypedCoreUnconditionalExit.lean:255:0: [Hygiene & Axiom Audit PASSED] 7 theorems under `Percolator.Verify.TypedCoreUnconditionalExit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [545/685] Built Percolator.Verify.TypedRewardCompiledTrace (68s)
+info: Percolator/Verify/TypedRewardCompiledTrace.lean:2097:0: [Hygiene & Axiom Audit PASSED] 442 theorems under `Percolator.Verify.TypedRewardCompiledTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [547/685] Built Percolator.Verify.TypedAuditIndex (1.6s)
+ℹ [549/685] Built Percolator.Verify.TypedMultiDexIsolation (2.5s)
+info: Percolator/Verify/TypedMultiDexIsolation.lean:220:0: [Hygiene & Axiom Audit PASSED] 17 theorems under `Percolator.Verify.TypedMultiDexIsolation.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [551/685] Built Percolator.Verify.TypedCoreOwnerScopedNi (2.6s)
+info: Percolator/Verify/TypedCoreOwnerScopedNi.lean:220:0: [Hygiene & Axiom Audit PASSED] 26 theorems under `Percolator.Verify.TypedCoreOwnerScopedNi.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [553/685] Built Percolator.Verify.TypedMarketSumsT2 (8.3s)
+info: Percolator/Verify/TypedMarketSumsT2.lean:532:0: [Hygiene & Axiom Audit PASSED] 67 theorems under `Percolator.Verify.TypedMarketSumsT2.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [555/685] Built Percolator.Verify.TypedGenesisReachable (43s)
+info: Percolator/Verify/TypedGenesisReachable.lean:987:0: 'Percolator.Verify.TypedGenesisReachable.genesis_initDex_establishes_globalInv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedGenesisReachable.lean:988:0: 'Percolator.Verify.TypedGenesisReachable.from_genesis_initDex_agaveTrace_preserves_globalInv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedGenesisReachable.lean:990:0: [Hygiene & Axiom Audit PASSED] 19 theorems under `Percolator.Verify.TypedGenesisReachable.Token2022FixtureGenesis.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+info: Percolator/Verify/TypedGenesisReachable.lean:992:0: 'Percolator.Verify.TypedGenesisReachable.genesis_initDex_token2022_establishes_globalInv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedGenesisReachable.lean:993:0: [Hygiene & Axiom Audit PASSED] 294 theorems under `Percolator.Verify.TypedGenesisReachable.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [557/685] Built Percolator.Verify.TypedPortfolioSumsTrace (2.0s)
+info: Percolator/Verify/TypedPortfolioSumsTrace.lean:171:0: [Hygiene & Axiom Audit PASSED] 12 theorems under `Percolator.Verify.TypedPortfolioSumsTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [559/685] Built Percolator.Verify.TypedGenesisFlatExit (2.7s)
+info: Percolator/Verify/TypedGenesisFlatExit.lean:149:0: [Hygiene & Axiom Audit PASSED] 5 theorems under `Percolator.Verify.TypedGenesisFlatExit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [561/685] Built Percolator.Verify.TypedEntrypointDispatch (14s)
+info: Percolator/Verify/TypedEntrypointDispatch.lean:638:0: [Hygiene & Axiom Audit PASSED] 57 theorems under `Percolator.Verify.TypedEntrypointDispatch.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [563/685] Built Percolator.Verify.TypedShareLedgerVault (34s)
+info: Percolator/Verify/TypedShareLedgerVault.lean:3574:0: [Hygiene & Axiom Audit PASSED] 556 theorems under `Percolator.Verify.TypedShareLedgerVault.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [565/685] Built Percolator.Verify.TypedShareLedgerIns (45s)
+info: Percolator/Verify/TypedShareLedgerIns.lean:2089:0: [Hygiene & Axiom Audit PASSED] 320 theorems under `Percolator.Verify.TypedShareLedgerIns.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [567/685] Built Percolator.Verify.TypedShareLedgerVaultOps (15s)
+info: Percolator/Verify/TypedShareLedgerVaultOps.lean:1082:0: [Hygiene & Axiom Audit PASSED] 117 theorems under `Percolator.Verify.TypedShareLedgerVaultOps.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [569/685] Built Percolator.Verify.TypedRewardFullTrace (42s)
+info: Percolator/Verify/TypedRewardFullTrace.lean:1443:0: [Hygiene & Axiom Audit PASSED] 486 theorems under `Percolator.Verify.TypedRewardFullTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [571/685] Built Percolator.Verify.TypedWindDownLosingComplete (64s)
+info: Percolator/Verify/TypedWindDownLosingComplete.lean:800:0: [Hygiene & Axiom Audit PASSED] 142 theorems under `Percolator.Verify.TypedWindDownLosingComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [573/685] Built Percolator.Verify.TypedShareLedgerInsDeposit (21s)
+info: Percolator/Verify/TypedShareLedgerInsDeposit.lean:1424:0: [Hygiene & Axiom Audit PASSED] 172 theorems under `Percolator.Verify.TypedShareLedgerInsDeposit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [575/685] Built Percolator.Verify.TypedWindDownClearClaim (5.1s)
+info: Percolator/Verify/TypedWindDownClearClaim.lean:430:0: 'Percolator.Verify.TypedWindDownClearClaim.solvent_loss_clear_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedWindDownClearClaim.lean:431:0: 'Percolator.Verify.TypedWindDownClearClaim.drain_with_slot_readback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedWindDownClearClaim.lean:432:0: 'Percolator.Verify.TypedWindDownClearClaim.winddown_drain_resolve_same_claimants' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedWindDownClearClaim.lean:437:0: [Hygiene & Axiom Audit PASSED] 57 theorems under `Percolator.Verify.TypedWindDownClearClaim.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [577/685] Built Percolator.Verify.TypedToken2022Chain (50s)
+info: Percolator/Verify/TypedToken2022Chain.lean:3128:0: [Hygiene & Axiom Audit PASSED] 374 theorems under `Percolator.Verify.TypedToken2022Chain.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [579/685] Built Percolator.Verify.TypedTokenOwnerPin (19s)
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1029:0: 'Percolator.Verify.TypedTokenOwnerPin.checkDexVaultAndMint_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1030:0: 'Percolator.Verify.TypedTokenOwnerPin.checkDexVaultAndMint_accounts_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1031:0: 'Percolator.Verify.TypedTokenOwnerPin.checkDexVaultAndMint_classic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1032:0: 'Percolator.Verify.TypedTokenOwnerPin.core_spl_transfer_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1033:0: 'Percolator.Verify.TypedTokenOwnerPin.companion_coreCpi_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1034:0: 'Percolator.Verify.TypedTokenOwnerPin.companion_linkedCore_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1035:0: 'Percolator.Verify.TypedTokenOwnerPin.core_and_companion_spl_transfer_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1036:0: 'Percolator.Verify.TypedTokenOwnerPin.percolatorVault_insurance_reward_transfer_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1037:0: 'Percolator.Verify.TypedTokenOwnerPin.reward_init_ownerPin' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1038:0: 'Percolator.Verify.TypedTokenOwnerPin.reward_startEpoch_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1039:0: 'Percolator.Verify.TypedTokenOwnerPin.reward_claimQuote_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1040:0: 'Percolator.Verify.TypedTokenOwnerPin.reward_settleEpoch_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1041:0: 'Percolator.Verify.TypedTokenOwnerPin.reward_settleEpoch_burn_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1043:0: 'Percolator.Verify.TypedTokenOwnerPin.reward_init_targets_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1044:0: 'Percolator.Verify.TypedTokenOwnerPin.reward_submitBid_ownerPin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedTokenOwnerPin.lean:1046:0: [Hygiene & Axiom Audit PASSED] 192 theorems under `Percolator.Verify.TypedTokenOwnerPin.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [581/685] Built Percolator.Verify.TypedShareLedgerVaultTakeover (37s)
+info: Percolator/Verify/TypedShareLedgerVaultTakeover.lean:1828:0: [Hygiene & Axiom Audit PASSED] 364 theorems under `Percolator.Verify.TypedShareLedgerVaultTakeover.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [583/685] Built Percolator.Verify.TypedShareLedgerVaultDeposit (41s)
+info: Percolator/Verify/TypedShareLedgerVaultDeposit.lean:2695:0: [Hygiene & Axiom Audit PASSED] 563 theorems under `Percolator.Verify.TypedShareLedgerVaultDeposit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [585/685] Built Percolator.Verify.TypedShareLedgerVaultWithdraw (13s)
+info: Percolator/Verify/TypedShareLedgerVaultWithdraw.lean:1837:0: [Hygiene & Axiom Audit PASSED] 264 theorems under `Percolator.Verify.TypedShareLedgerVaultWithdraw.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [587/685] Built Percolator.Verify.TypedMarketSumsT3 (99s)
+info: Percolator/Verify/TypedMarketSumsT3.lean:626:0: [Hygiene & Axiom Audit PASSED] 503 theorems under `Percolator.Verify.TypedMarketSumsT3.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [589/685] Built Percolator.Verify.TypedShareLedgerVaultWithdrawCommit (13s)
+info: Percolator/Verify/TypedShareLedgerVaultWithdrawCommit.lean:494:0: [Hygiene & Axiom Audit PASSED] 130 theorems under `Percolator.Verify.TypedShareLedgerVaultWithdrawCommit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [591/685] Built Percolator.Verify.TypedShareLedgerVaultTakeoverCommit (37s)
+info: Percolator/Verify/TypedShareLedgerVaultTakeoverCommit.lean:2912:0: [Hygiene & Axiom Audit PASSED] 367 theorems under `Percolator.Verify.TypedShareLedgerVaultTakeoverCommit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [593/685] Built Percolator.Verify.TypedReduceOnlyOffMark (126s)
+info: Percolator/Verify/TypedReduceOnlyOffMark.lean:3680:0: [Hygiene & Axiom Audit PASSED] 317 theorems under `Percolator.Verify.TypedReduceOnlyOffMark.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [595/685] Built Percolator.Verify.TypedShareLedgerVaultWithdrawFinal (8.0s)
+info: Percolator/Verify/TypedShareLedgerVaultWithdrawFinal.lean:438:0: [Hygiene & Axiom Audit PASSED] 48 theorems under `Percolator.Verify.TypedShareLedgerVaultWithdrawFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [597/685] Built Percolator.Verify.TypedLiqMultiLegExists (122s)
+info: Percolator/Verify/TypedLiqMultiLegExists.lean:4188:0: [Hygiene & Axiom Audit PASSED] 444 theorems under `Percolator.Verify.TypedLiqMultiLegExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [599/685] Built Percolator.Verify.TypedMarketSumsT4 (26s)
+info: Percolator/Verify/TypedMarketSumsT4.lean:686:0: [Hygiene & Axiom Audit PASSED] 221 theorems under `Percolator.Verify.TypedMarketSumsT4.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [601/685] Built Percolator.Verify.TypedMarketSumsTrace (2.3s)
+info: Percolator/Verify/TypedMarketSumsTrace.lean:162:0: [Hygiene & Axiom Audit PASSED] 12 theorems under `Percolator.Verify.TypedMarketSumsTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [603/685] Built Percolator.Verify.TypedBufferNavAndBounty (157s)
+info: Percolator/Verify/TypedBufferNavAndBounty.lean:1075:0: [Hygiene & Axiom Audit PASSED] 117 theorems under `Percolator.Verify.TypedBufferNavAndBounty.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [605/685] Built Percolator.Verify.TypedShareLedgerVaultTrace (23s)
+info: Percolator/Verify/TypedShareLedgerVaultTrace.lean:2334:0: [Hygiene & Axiom Audit PASSED] 371 theorems under `Percolator.Verify.TypedShareLedgerVaultTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [607/685] Built Percolator.Verify.TypedReduceOnlyMultiLegDispatch (27s)
+info: Percolator/Verify/TypedReduceOnlyMultiLegDispatch.lean:2505:0: 'Percolator.Verify.TypedReduceOnlyMultiLegDispatch.requirePortfolioIm_multi_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedReduceOnlyMultiLegDispatch.lean:2506:0: 'Percolator.Verify.TypedReduceOnlyMultiLegDispatch.tradeNettedCore_reducing_multi_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedReduceOnlyMultiLegDispatch.lean:2507:0: 'Percolator.Verify.TypedReduceOnlyMultiLegDispatch.dispatch_matcher_reducing_multi_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedReduceOnlyMultiLegDispatch.lean:2512:0: [Hygiene & Axiom Audit PASSED] 344 theorems under `Percolator.Verify.TypedReduceOnlyMultiLegDispatch.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [609/685] Built Percolator.Verify.TypedMultiDexUnscopedExit (45s)
+info: Percolator/Verify/TypedMultiDexUnscopedExit.lean:242:0: [Hygiene & Axiom Audit PASSED] 35 theorems under `Percolator.Verify.TypedMultiDexUnscopedExit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [611/685] Built Percolator.Verify.TypedWithdrawOpenMultiLeg (62s)
+info: Percolator/Verify/TypedWithdrawOpenMultiLeg.lean:2101:0: [Hygiene & Axiom Audit PASSED] 322 theorems under `Percolator.Verify.TypedWithdrawOpenMultiLeg.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [613/685] Built Percolator.Verify.TypedVaultOpenDelayedDischarge (14s)
+info: Percolator/Verify/TypedVaultOpenDelayedDischarge.lean:1594:0: [Hygiene & Axiom Audit PASSED] 154 theorems under `Percolator.Verify.TypedVaultOpenDelayedDischarge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [615/685] Built Percolator.Verify.TypedCoreInsBufLink (74s)
+info: Percolator/Verify/TypedCoreInsBufLink.lean:1501:0: [Hygiene & Axiom Audit PASSED] 151 theorems under `Percolator.Verify.TypedCoreInsBufLink.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [617/685] Built Percolator.Verify.TypedVaultOpenTrailGeneral (24s)
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2539:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.vault_withdraw_open_lp_dispatch_general' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2540:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2541:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.vault_delayed_request_and_dispatch_general' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2543:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.stable_core_op7_of_general' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2544:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.callee_open_of_general' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2545:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.callee_collateral_of_general' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2546:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.callee_fresh_of_general' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2547:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.trail_transport_of_serialized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2548:0: 'Percolator.Verify.TypedVaultOpenTrailGeneral.coreDispatchAtSlot_of_sameTx_clock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedVaultOpenTrailGeneral.lean:2553:0: [Hygiene & Axiom Audit PASSED] 276 theorems under `Percolator.Verify.TypedVaultOpenTrailGeneral.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [619/685] Built Percolator.Verify.TypedVaultOpenDelayedWitness (54s)
+info: Percolator/Verify/TypedVaultOpenDelayedWitness.lean:584:0: [Hygiene & Axiom Audit PASSED] 194 theorems under `Percolator.Verify.TypedVaultOpenDelayedWitness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [621/685] Built Percolator.Verify.TypedOpenOwnerScopedNi (272s)
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:585:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.depositCollateral_exact_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:586:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.positiveCollateralDelta_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:587:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.lamportCreditOnly_preserves_portfolio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:588:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.OpenPortfolioAt.of_lookup_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:589:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.OpenPortfolioAt.of_lamportCreditOnly' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:590:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.OpenPortfolioAt.of_positiveCollateralDelta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:591:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.openPortfolio_tick_delta' does not depend on any axioms
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:592:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.openPortfolio_externalTx_delta' depends on axioms: [propext, Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:593:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.OpenPortfolioAt.of_external' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:594:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.openPortfolio_readonly_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:595:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.flatRecoveryRuleDelta_preserves_owner_and_legs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:596:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.flatRecoveryRuleDelta_preserves_inactive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:597:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.matcher_fill_actual_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:598:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.clamped_spread_price_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:599:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.matcher_fill_zero_limit_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:600:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.liquidation_trigger_fee_and_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:601:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.settlement_rule_and_sibling_frame' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:602:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.settlement_without_bankruptcy_has_zero_shortfall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:603:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.refresh_probe_exact_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:604:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.resolved_claim_payout_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:605:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.oracle_funding_and_snap_rule' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:606:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.readonly_portfolio_stutter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:607:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.closeAccount_destination_credit_not_stutter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:608:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.closeAccount_destination_lamportCreditOnly' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:609:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.closePortfolio_nonowner_impossible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:610:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.withdrawCollateral_nonowner_impossible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:611:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.empty_active_leg_release_changes_leg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:612:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.inactive_leg_release_stutter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:613:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.inactive_findLegLoop_no_target' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:614:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.flat_owner_scoped_history_recovery' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:4672:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.open_liquidate_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:6696:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.open_tradeWithMatcher_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:6697:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.open_trade_liq_matcher_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:6701:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.open_refresh_clear_claim_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:6703:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.openPortfolioRuleDelta_preserves_owner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:6704:0: 'Percolator.Verify.TypedOpenOwnerScopedNi.open_simple_and_vault_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedNi.lean:6709:0: [Hygiene & Axiom Audit PASSED] 1645 theorems under `Percolator.Verify.TypedOpenOwnerScopedNi.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [623/685] Built Percolator.Verify.TypedOpenOwnerScopedHistory (3.1s)
+info: Percolator/Verify/TypedOpenOwnerScopedHistory.lean:232:0: 'Percolator.Verify.TypedOpenOwnerScopedHistory.open_core_dispatch_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedHistory.lean:233:0: 'Percolator.Verify.TypedOpenOwnerScopedHistory.open_owner_scoped_step_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedHistory.lean:234:0: 'Percolator.Verify.TypedOpenOwnerScopedHistory.open_owner_scoped_history_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedHistory.lean:235:0: 'Percolator.Verify.TypedOpenOwnerScopedHistory.open_owner_scoped_step_nondelegated_no_matcherFill' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedHistory.lean:236:0: 'Percolator.Verify.TypedOpenOwnerScopedHistory.open_owner_scoped_step_matcher_rules' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedHistory.lean:237:0: 'Percolator.Verify.TypedOpenOwnerScopedHistory.open_owner_scoped_step_flat_recovery' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedOpenOwnerScopedHistory.lean:241:0: [Hygiene & Axiom Audit PASSED] 13 theorems under `Percolator.Verify.TypedOpenOwnerScopedHistory.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [625/685] Built Percolator.Verify.TypedVaultOpenDelayedWitnessRun (29s)
+info: Percolator/Verify/TypedVaultOpenDelayedWitnessRun.lean:270:0: [Hygiene & Axiom Audit PASSED] 122 theorems under `Percolator.Verify.TypedVaultOpenDelayedWitnessRun.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [627/685] Built Percolator.Verify.TypedLiqMultiLegMode1 (168s)
+info: Percolator/Verify/TypedLiqMultiLegMode1.lean:1902:0: [Hygiene & Axiom Audit PASSED] 223 theorems under `Percolator.Verify.TypedLiqMultiLegMode1.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [629/685] Built Percolator.Verify.TypedCoreLiveOpsDischarge (77s)
+info: Percolator/Verify/TypedCoreLiveOpsDischarge.lean:3010:0: [Hygiene & Axiom Audit PASSED] 806 theorems under `Percolator.Verify.TypedCoreLiveOpsDischarge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [631/685] Built Percolator.Verify.TypedVaultOpenDelayedClosure (34s)
+info: Percolator/Verify/TypedVaultOpenDelayedClosure.lean:268:0: [Hygiene & Axiom Audit PASSED] 95 theorems under `Percolator.Verify.TypedVaultOpenDelayedClosure.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [633/685] Built Percolator.Verify.TypedCorePoolNavComplete (66s)
+info: Percolator/Verify/TypedCorePoolNavComplete.lean:1900:0: [Hygiene & Axiom Audit PASSED] 218 theorems under `Percolator.Verify.TypedCorePoolNavComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [635/685] Built Percolator.Verify.TypedRewardAccountDbTrace (314s)
+info: Percolator/Verify/TypedRewardAccountDbTrace.lean:1328:0: [Hygiene & Axiom Audit PASSED] 250 theorems under `Percolator.Verify.TypedRewardAccountDbTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [637/685] Built Percolator.Verify.TypedCorePoolHistoryProjection (4.5s)
+info: Percolator/Verify/TypedCorePoolHistoryProjection.lean:672:0: 'Percolator.Verify.TypedCorePoolHistoryProjection.authenticCpi_f13_wellFormed_compatible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedCorePoolHistoryProjection.lean:673:0: 'Percolator.Verify.TypedCorePoolHistoryProjection.pool_projection_step_or_stutter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedCorePoolHistoryProjection.lean:674:0: 'Percolator.Verify.TypedCorePoolHistoryProjection.history_projects_compiled_pool_trace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedCorePoolHistoryProjection.lean:675:0: 'Percolator.Verify.TypedCorePoolHistoryProjection.history_pool_nav' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedCorePoolHistoryProjection.lean:679:0: [Hygiene & Axiom Audit PASSED] 45 theorems under `Percolator.Verify.TypedCorePoolHistoryProjection.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [639/685] Built Percolator.Verify.TypedResolveFrontedDebt (5.6s)
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1239:0: 'Percolator.Verify.TypedResolveFrontedDebt.resolveMarket_fronted_implies_zero_realized' depends on axioms: [propext,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1240:0: 'Percolator.Verify.TypedResolveFrontedDebt.frontedDebtInv_preserved_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1241:0: 'Percolator.Verify.TypedResolveFrontedDebt.frontedDebtInv_trace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1242:0: 'Percolator.Verify.TypedResolveFrontedDebt.resolveMarket_fronted_le_uncovered_debt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1243:0: 'Percolator.Verify.TypedResolveFrontedDebt.dispatch_resolveMarket_fronted_le_uncovered_debt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1245:0: 'Percolator.Verify.TypedResolveFrontedDebt.compiled_settleAndRefreshLeg_preserves_debt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1246:0: 'Percolator.Verify.TypedResolveFrontedDebt.compiled_settleAndRefreshLeg_noSat_preserves_debt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1247:0: 'Percolator.Verify.TypedResolveFrontedDebt.compiled_settleAndRefreshLeg_uncovered_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1248:0: 'Percolator.Verify.TypedResolveFrontedDebt.compiled_settleAndRefreshLeg_nonloss_shortfall_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1249:0: 'Percolator.Verify.TypedResolveFrontedDebt.compiled_updateOracle_preserves_debt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1250:0: 'Percolator.Verify.TypedResolveFrontedDebt.compiled_insBufCashOp_preserves_debt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedResolveFrontedDebt.lean:1252:0: [Hygiene & Axiom Audit PASSED] 111 theorems under `Percolator.Verify.TypedResolveFrontedDebt.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [641/685] Built Percolator.Verify.TypedShareLedgerInsWithdraw (324s)
+info: Percolator/Verify/TypedShareLedgerInsWithdraw.lean:2181:0: [Hygiene & Axiom Audit PASSED] 403 theorems under `Percolator.Verify.TypedShareLedgerInsWithdraw.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [643/685] Built Percolator.Verify.TypedVaultDepositWitness (733s)
+info: Percolator/Verify/TypedVaultDepositWitness.lean:3371:0: [Hygiene & Axiom Audit PASSED] 895 theorems under `Percolator.Verify.TypedVaultDepositWitness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [645/685] Built Percolator.Verify.TypedRewardAccountDbClosure (79s)
+info: Percolator/Verify/TypedRewardAccountDbClosure.lean:210:0: [Hygiene & Axiom Audit PASSED] 49 theorems under `Percolator.Verify.TypedRewardAccountDbClosure.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [647/685] Built Percolator.Verify.TypedRewardAccountDbComplete (2.1s)
+info: Percolator/Verify/TypedRewardAccountDbComplete.lean:372:0: [Hygiene & Axiom Audit PASSED] 47 theorems under `Percolator.Verify.TypedRewardAccountDbComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [649/685] Built Percolator.Verify.TypedRewardAccountDbLiveness (1.9s)
+info: Percolator/Verify/TypedRewardAccountDbLiveness.lean:182:0: [Hygiene & Axiom Audit PASSED] 19 theorems under `Percolator.Verify.TypedRewardAccountDbLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [651/685] Built Percolator.Verify.TypedRewardAccountDbClosureFinal (9.7s)
+info: Percolator/Verify/TypedRewardAccountDbClosureFinal.lean:1074:0: [Hygiene & Axiom Audit PASSED] 133 theorems under `Percolator.Verify.TypedRewardAccountDbClosureFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [653/685] Built Percolator.Verify.TypedRewardAccountDbOpPres (6.0s)
+info: Percolator/Verify/TypedRewardAccountDbOpPres.lean:1525:0: [Hygiene & Axiom Audit PASSED] 143 theorems under `Percolator.Verify.TypedRewardAccountDbOpPres.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [655/685] Built Percolator.Verify.TypedLiqMultiLegCover (170s)
+info: Percolator/Verify/TypedLiqMultiLegCover.lean:3011:0: [Hygiene & Axiom Audit PASSED] 309 theorems under `Percolator.Verify.TypedLiqMultiLegCover.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [657/685] Built Percolator.Verify.TypedVaultDepositWitnessFinal (73s)
+info: Percolator/Verify/TypedVaultDepositWitnessFinal.lean:1258:0: [Hygiene & Axiom Audit PASSED] 243 theorems under `Percolator.Verify.TypedVaultDepositWitnessFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [659/685] Built Percolator.Verify.TypedVaultOpenDelayedFinal (189s)
+info: Percolator/Verify/TypedVaultOpenDelayedFinal.lean:1525:0: [Hygiene & Axiom Audit PASSED] 383 theorems under `Percolator.Verify.TypedVaultOpenDelayedFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [661/685] Built Percolator.Verify.TypedRewardAccountDbFinal (119s)
+info: Percolator/Verify/TypedRewardAccountDbFinal.lean:621:0: [Hygiene & Axiom Audit PASSED] 165 theorems under `Percolator.Verify.TypedRewardAccountDbFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [663/685] Built Percolator.Verify.TypedLiqMultiLegFinal (388s)
+info: Percolator/Verify/TypedLiqMultiLegFinal.lean:2017:0: [Hygiene & Axiom Audit PASSED] 320 theorems under `Percolator.Verify.TypedLiqMultiLegFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [665/685] Built Percolator.Verify.TypedLiveRefresh (6.4s)
+info: Percolator/Verify/TypedLiveRefresh.lean:638:0: 'Percolator.Verify.TypedLiveRefresh.settle_live_nonbankrupt_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiveRefresh.lean:639:0: 'Percolator.Verify.TypedLiveRefresh.handleRefreshLeg_active_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiveRefresh.lean:640:0: 'Percolator.Verify.TypedLiveRefresh.dispatch_refreshLeg_active_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiveRefresh.lean:642:0: [Hygiene & Axiom Audit PASSED] 62 theorems under `Percolator.Verify.TypedLiveRefresh.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [667/685] Built Percolator.Verify.TypedBufferShortfallAccounting (99s)
+info: Percolator/Verify/TypedBufferShortfallAccounting.lean:2602:0: 'Percolator.Verify.TypedBufferShortfallAccounting.compiled_bankruptcy_settle_buffer_charge_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedBufferShortfallAccounting.lean:2603:0: 'Percolator.Verify.TypedBufferShortfallAccounting.nonbankrupt_ops_never_charge_buffer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedBufferShortfallAccounting.lean:2604:0: 'Percolator.Verify.TypedBufferShortfallAccounting.buffer_shortfall_trace_conservation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedBufferShortfallAccounting.lean:2606:0: 'Percolator.Verify.TypedBufferShortfallAccounting.cross_bankruptcy_sibling_lockedMm_isolated_and_order_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedBufferShortfallAccounting.lean:2608:0: [Hygiene & Axiom Audit PASSED] 811 theorems under `Percolator.Verify.TypedBufferShortfallAccounting.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [669/685] Built Percolator.Verify.TypedLiqMultiLegComplete (125s)
+info: Percolator/Verify/TypedLiqMultiLegComplete.lean:2248:0: [Hygiene & Axiom Audit PASSED] 272 theorems under `Percolator.Verify.TypedLiqMultiLegComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [671/685] Built Percolator.Verify.TypedLiqSolventPnl (1.6s)
+info: Percolator/Verify/TypedLiqSolventPnl.lean:58:0: 'Percolator.Verify.TypedLiqSolventPnl.solvent_pnl_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedLiqSolventPnl.lean:59:0: [Hygiene & Axiom Audit PASSED] 3 theorems under `Percolator.Verify.TypedLiqSolventPnl.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [673/685] Built Percolator.Verify.TypedLiqSelected (95s)
+info: Percolator/Verify/TypedLiqSelected.lean:351:0: 'Percolator.Verify.TypedLiqSelected.Mode1MtmConditionsNoPnl.withPnl' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqSelected.lean:352:0: 'Percolator.Verify.TypedLiqSelected.liquidate_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedLiqSelected.lean:353:0: 'Percolator.Verify.TypedLiqSelected.liquidate_selected_clean' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Percolator/Verify/TypedLiqSelected.lean:354:0: 'Percolator.Verify.TypedLiqSelected.liquidate_exists_selected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqSelected.lean:355:0: [Hygiene & Axiom Audit PASSED] 83 theorems under `Percolator.Verify.TypedLiqSelected.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [675/685] Built Percolator.Verify.TypedLiqPositiveFixture (3.3s)
+info: Percolator/Verify/TypedLiqPositiveFixture.lean:70:0: 'Percolator.Verify.TypedLiqPositiveFixture.positiveCapTwo_coherent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqPositiveFixture.lean:71:0: 'Percolator.Verify.TypedLiqPositiveFixture.positiveCapTwo_capital_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqPositiveFixture.lean:72:0: 'Percolator.Verify.TypedLiqPositiveFixture.positiveCapTwo_two_underfunded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqPositiveFixture.lean:73:0: 'Percolator.Verify.TypedLiqPositiveFixture.positiveCapTwo_not_synced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqPositiveFixture.lean:74:0: [Hygiene & Axiom Audit PASSED] 21 theorems under `Percolator.Verify.TypedLiqPositiveFixture.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [677/685] Built Percolator.Verify.TypedLiqPositiveWitness (21s)
+info: Percolator/Verify/TypedLiqPositiveWitness.lean:283:0: 'Percolator.Verify.TypedLiqPositiveWitness.positiveCapTwo_mode0' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqPositiveWitness.lean:284:0: 'Percolator.Verify.TypedLiqPositiveWitness.positiveCapTwo_resources' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqPositiveWitness.lean:285:0: 'Percolator.Verify.TypedLiqPositiveWitness.positiveCapTwo_progress' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Percolator/Verify/TypedLiqPositiveWitness.lean:286:0: [Hygiene & Axiom Audit PASSED] 109 theorems under `Percolator.Verify.TypedLiqPositiveWitness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+ℹ [679/685] Built Percolator.Verify.TypedHygieneCheck (1072s)
+info: Percolator/Verify/TypedHygieneCheck.lean:197:0: [Hygiene & Axiom Audit PASSED] 573 theorems under `Percolator.Core.Kernels.Specs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 9 theorems under `Percolator.Verify.KernelSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 181 theorems under `Percolator.Verify.TypedTradeAndLiqSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 254 theorems under `Percolator.Verify.TypedChainComposition.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 67 theorems under `Percolator.Verify.TypedChainSums.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 100 theorems under `Percolator.Verify.TypedCompanionFixes.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 68 theorems under `Percolator.Verify.TypedAdlSafety.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 130 theorems under `Percolator.Verify.TypedProofBAndD.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 780 theorems under `Percolator.Verify.TypedInsuranceSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 274 theorems under `Percolator.Verify.TypedModuleMathAndIns.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 178 theorems under `Percolator.Verify.TypedSimpleSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 239 theorems under `Percolator.Verify.TypedVaultSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 147 theorems under `Percolator.Verify.TypedEwmaAndOcoSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 176 theorems under `Percolator.Verify.TypedMatcherSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 254 theorems under `Percolator.Verify.TypedRewardModuleSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 60 theorems under `Percolator.Verify.TypedOracleAmmSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 251 theorems under `Percolator.Verify.TypedOracleAdapterSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 158 theorems under `Percolator.Verify.TypedCompanionSuite.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 136 theorems under `Percolator.Verify.TypedKernelInvPfl.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 44 theorems under `Percolator.Verify.TypedCommitAndSplBridge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 94 theorems under `Percolator.Verify.TypedPnlSolvent.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 62 theorems under `Percolator.Verify.TypedWindDownAndLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 252 theorems under `Percolator.Verify.TypedWindDownTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 110 theorems under `Percolator.Verify.TypedOutageExit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 75 theorems under `Percolator.Verify.TypedLiqPhases.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 60 theorems under `Percolator.Verify.TypedLiqMode1.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 18 theorems under `Percolator.Verify.TypedLiqId.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 15 theorems under `Percolator.Verify.TypedLiqEnv4.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 38 theorems under `Percolator.Verify.TypedLiqMeta.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 92 theorems under `Percolator.Verify.TypedSimpleWire.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 63 theorems under `Percolator.Verify.TypedVaultWire.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 369 theorems under `Percolator.Verify.TypedTradeWire1.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 54 theorems under `Percolator.Verify.TypedTradeWire2.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 1389 theorems under `Percolator.Verify.TypedTradeWire3.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 8 theorems under `Percolator.Verify.TypedComposition.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 25 theorems under `Percolator.Verify.TypedInsSlippageAndNoSat.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 84 theorems under `Percolator.Verify.TypedInsCpiNonVacuity.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 121 theorems under `Percolator.Verify.TypedCensorshipBounds.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 37 theorems under `Percolator.Verify.TypedFrozenAndGenesis.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 86 theorems under `Percolator.Verify.TypedGeneralLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 294 theorems under `Percolator.Verify.TypedGenesisReachable.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 740 theorems under `Percolator.Verify.TypedCompanionStrengthened.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 166 theorems under `Percolator.Verify.TypedMultiMarketOutageExit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 385 theorems under `Percolator.Verify.TypedCoreExactRules.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 330 theorems under `Percolator.Verify.TypedVaultAmmRewards.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 60 theorems under `Percolator.Verify.TypedVaultAuditSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 300 theorems under `Percolator.Verify.TypedGovernanceSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 559 theorems under `Percolator.Verify.TypedIncentivesSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 64 theorems under `Percolator.Verify.TypedIncentivesGenesisSpecs.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 27 theorems under `Percolator.Verify.TypedMigrationBounty.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 48 theorems under `Percolator.Verify.TypedCoreNoninterference.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 8 theorems under `Percolator.Verify.TypedCoreNiSimpleVault.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 25 theorems under `Percolator.Verify.TypedCoreNiRefreshClaimSupport.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 13 theorems under `Percolator.Verify.TypedCoreNiRefreshClaim.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 53 theorems under `Percolator.Verify.TypedCoreNiTrade.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 7 theorems under `Percolator.Verify.TypedCoreUnconditionalExit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 30 theorems under `Percolator.Verify.TypedVaultExitLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 20 theorems under `Percolator.Verify.TypedInsExitLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 9 theorems under `Percolator.Verify.TypedIncentivesNotice.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 373 theorems under `Percolator.Verify.PureKernels.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 277 theorems under `Percolator.Verify.PureTradeCore.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 211 theorems under `Percolator.Verify.PureLiquidateAndWindDown.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 204 theorems under `Percolator.Verify.PureChainInvariants.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 53 theorems under `Percolator.Verify.TypedLiqMode1Helpers.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 39 theorems under `Percolator.Verify.TypedMultiDexUnscopedExit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 132 theorems under `Percolator.Verify.TypedLiqMode1StackFrame.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 503 theorems under `Percolator.Verify.TypedMarketSumsT3.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 135 theorems under `Percolator.Verify.TypedLiqMode1Exists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 75 theorems under `Percolator.Verify.TypedReduceOnlyForwardPrefix.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 46 theorems under `Percolator.Verify.TypedReduceOnlyForwardStep.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 89 theorems under `Percolator.Verify.TypedReduceOnlyForward.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 221 theorems under `Percolator.Verify.TypedMarketSumsT4.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 12 theorems under `Percolator.Verify.TypedMarketSumsTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 87 theorems under `Percolator.Verify.TypedLiqMode1Chain.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 62 theorems under `Percolator.Verify.TypedRewardClaimExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 361 theorems under `Percolator.Verify.TypedRewardClaimTail.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 257 theorems under `Percolator.Verify.TypedRewardTraceInv.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 444 theorems under `Percolator.Verify.TypedRewardCompiledTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 488 theorems under `Percolator.Verify.TypedRewardFullTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 256 theorems under `Percolator.Verify.TypedRewardAccountDbTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 49 theorems under `Percolator.Verify.TypedRewardAccountDbClosure.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 47 theorems under `Percolator.Verify.TypedRewardAccountDbComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 165 theorems under `Percolator.Verify.TypedRewardAccountDbFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 22 theorems under `Percolator.Verify.TypedRewardAccountDbLiveness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 135 theorems under `Percolator.Verify.TypedRewardAccountDbClosureFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 144 theorems under `Percolator.Verify.TypedRewardAccountDbOpPres.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 158 theorems under `Percolator.Verify.TypedInsCpiForward.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 67 theorems under `Percolator.Verify.TypedInsCoreLiveOpsLaw.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 143 theorems under `Percolator.Verify.TypedBufferNavAndBounty.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 228 theorems under `Percolator.Verify.TypedInsWithdrawExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 248 theorems under `Percolator.Verify.TypedInsRequestCloseExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 48 theorems under `Percolator.Verify.TypedInsWithdrawPayment.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 1012 theorems under `Percolator.Verify.TypedCoreCpiDischarge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 1016 theorems under `Percolator.Verify.TypedVaultCpiDischarge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 283 theorems under `Percolator.Verify.TypedVaultWithdrawExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 70 theorems under `Percolator.Verify.TypedVaultWithdrawCpi.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 89 theorems under `Percolator.Verify.TypedVaultWithdrawFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 24 theorems under `Percolator.Verify.TypedDustRouting.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 891 theorems under `Percolator.Verify.TypedVaultWithdrawFull.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 359 theorems under `Percolator.Verify.TypedVaultWithdrawSpotSafety.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 174 theorems under `Percolator.Verify.TypedVaultSpotAlignedSufficiency.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 154 theorems under `Percolator.Verify.TypedVaultOpenDelayedDischarge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 194 theorems under `Percolator.Verify.TypedVaultOpenDelayedWitness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 122 theorems under `Percolator.Verify.TypedVaultOpenDelayedWitnessRun.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 95 theorems under `Percolator.Verify.TypedVaultOpenDelayedClosure.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 383 theorems under `Percolator.Verify.TypedVaultOpenDelayedFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 123 theorems under `Percolator.Verify.TypedToken2022Guard.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 300 theorems under `Percolator.Verify.TypedToken2022Ops.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 529 theorems under `Percolator.Verify.TypedToken2022Vault.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 375 theorems under `Percolator.Verify.TypedToken2022Chain.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 19 theorems under `Percolator.Verify.Token2022InitFixture.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 58 theorems under `Percolator.Verify.TypedEntrypointDispatch.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 148 theorems under `Percolator.Verify.TypedShareLedgerTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 363 theorems under `Percolator.Verify.TypedShareLedgerOps.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 320 theorems under `Percolator.Verify.TypedShareLedgerIns.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 172 theorems under `Percolator.Verify.TypedShareLedgerInsDeposit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 403 theorems under `Percolator.Verify.TypedShareLedgerInsWithdraw.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 557 theorems under `Percolator.Verify.TypedShareLedgerVault.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 120 theorems under `Percolator.Verify.TypedShareLedgerVaultOps.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 365 theorems under `Percolator.Verify.TypedShareLedgerVaultTakeover.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 368 theorems under `Percolator.Verify.TypedShareLedgerVaultTakeoverCommit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 563 theorems under `Percolator.Verify.TypedShareLedgerVaultDeposit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 265 theorems under `Percolator.Verify.TypedShareLedgerVaultWithdraw.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 130 theorems under `Percolator.Verify.TypedShareLedgerVaultWithdrawCommit.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 48 theorems under `Percolator.Verify.TypedShareLedgerVaultWithdrawFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 371 theorems under `Percolator.Verify.TypedShareLedgerVaultTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 446 theorems under `Percolator.Verify.TypedLiqMultiLegExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 364 theorems under `Percolator.Verify.TypedWindDownLosingLeg.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 224 theorems under `Percolator.Verify.TypedLiqMultiLegMode1.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 257 theorems under `Percolator.Verify.TypedCloseAccountExists.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 322 theorems under `Percolator.Verify.TypedWithdrawOpenMultiLeg.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 209 theorems under `Percolator.Verify.TypedAuditIndex.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 142 theorems under `Percolator.Verify.TypedWindDownLosingComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 318 theorems under `Percolator.Verify.TypedReduceOnlyOffMark.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 310 theorems under `Percolator.Verify.TypedLiqMultiLegCover.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 330 theorems under `Percolator.Verify.TypedLiqMultiLegFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 151 theorems under `Percolator.Verify.TypedCoreInsBufLink.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 806 theorems under `Percolator.Verify.TypedCoreLiveOpsDischarge.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 370 theorems under `Percolator.Verify.TypedVaultDepositNoDilution.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 364 theorems under `Percolator.Verify.TypedVaultDepositNavPost.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 896 theorems under `Percolator.Verify.TypedVaultDepositWitness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 243 theorems under `Percolator.Verify.TypedVaultDepositWitnessFinal.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 275 theorems under `Percolator.Verify.TypedLiqMultiLegComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 638 theorems under `Percolator.Verify.TypedRewardSettleAndTrace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 219 theorems under `Percolator.Verify.TypedCorePoolNavComplete.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 193 theorems under `Percolator.Verify.TypedTokenOwnerPin.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 53 theorems under `Percolator.Verify.TypedInsWithdrawMinPayout.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 57 theorems under `Percolator.Verify.TypedWindDownClearClaim.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 62 theorems under `Percolator.Verify.TypedLiveRefresh.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 111 theorems under `Percolator.Verify.TypedResolveFrontedDebt.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 348 theorems under `Percolator.Verify.TypedReduceOnlyMultiLegDispatch.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 48 theorems under `Percolator.Verify.TypedCorePoolHistoryProjection.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 817 theorems under `Percolator.Verify.TypedBufferShortfallAccounting.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 276 theorems under `Percolator.Verify.TypedVaultOpenTrailGeneral.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 14 theorems under `Percolator.Verify.TypedLiqBankruptcyFee.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 1645 theorems under `Percolator.Verify.TypedOpenOwnerScopedNi.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 13 theorems under `Percolator.Verify.TypedOpenOwnerScopedHistory.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 3 theorems under `Percolator.Verify.TypedLiqSolventPnl.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 86 theorems under `Percolator.Verify.TypedLiqSelected.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 21 theorems under `Percolator.Verify.TypedLiqPositiveFixture.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+[Hygiene & Axiom Audit PASSED] 109 theorems under `Percolator.Verify.TypedLiqPositiveWitness.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+✔ [681/685] Built Percolator (1.0s)
+✔ [684/685] Built Percolator.Verify.HygieneCheck (1.0s)
+Build completed successfully (685 jobs).
+
+real	46m16.311s
+user	181m2.187s
+sys	2m14.815s
+PROOF-EXIT=0
+Sun Dec 13 18:35:02 UTC 2026
