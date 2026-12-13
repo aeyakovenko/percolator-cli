@@ -114,6 +114,32 @@ g("B7 keeper / B8 hostile order", [
  (["FA.deposit", "FA.wd-min-cap"], "axel", "hostile (deposit while fronted, right before the repay)", "-", T["insDep0"] + " (mint at I+F) + " + T["insWd"], "no gain: 50 in, 50 out", "PROVEN"),
 ])
 
+T.update(
+ wd14="op14_startWindDown_constructive TypedWindDownAndLiveness.lean:104 (ACTIVE + stale)",
+ probe="op10_probeBankrupt_constructive TypedWindDownAndLiveness.lean:474 (loss > equity)",
+ clrWin="op13_clearDeadLeg_winddown_nonzero_oi TypedGeneralLiveness.lean:691 (winning / flat leg)",
+ drain="drain_mixed_oi_zero TypedWindDownLosingComplete.lean:340 / winddown_drain_resolve_same_claimants TypedWindDownClearClaim.lean:376 (both take `plan : Plan ...` (LosingComplete :249-262 / ClearClaim :298): each step's LPre/NPre stated at the state reached by the previous steps; no theorem constructs a Plan)",
+ res16="op16_resolveMarket_constructive TypedWindDownAndLiveness.lean:146 (OI = raw = activeLegs = 0)",
+ cl17="op17_claimResolved_constructive TypedWindDownAndLiveness.lean:686 (capital += floor(posPnl*num/den); excludes the last claimant) / op17_claimResolved_final_sweep TypedGeneralLiveness.lean:490",
+)
+g("B5b insurance withdraw while fronted (landed, minPayout = predicted)", [
+ (["WI2.wd-half-fronted"], "ines", "Y (half of a queued receipt while ETH insurance fronted 41.513261)", "-", T["insWd"] + "; " + T["insMin"], "PROVEN: paid 16.540561 == predicted floor(b*I/S); forfeit 3.459439 of the cap share (stated fronted-forfeit rule)", "PROVEN"),
+])
+g("B9 stale market -> wind-down -> resolve -> claim -> exits (OI > 0 at the start: BTC 20611, ETH 691869)", [
+ (["WD1.early.start-BTC", "WD1.early.start-ETH"], "kim", "Y (too early)", "wait", T["wd14"], "-", "n/a (refused 105 as designed)"),
+ (["WD1.p1.start-BTC", "WD1.p1.start-ETH"], "kim", "Y (permissionless, oracle age 9364 > 9000)", "-", T["wd14"], "-", "PROVEN"),
+ (["WD2b.winner-first.tara-W.ETH", "WD2b.winner-first.axel-pfl.BTC"], "axel", "hostile / careless order: WINNERS cleared before any loser", "claim after resolve", T["clrWin"], "axel's BTC gain 1.503389 deferred to posPnl, paid in full at claim (BTC resolved 100%)", "PROVEN (step); see F6 for the composition"),
+ (["WD2.p1.probe.0.ETH.6ZuvbD"], "kim", "Y (probe vlad's bankrupt ETH leg)", "-", T["probe"], "-", "PROVEN"),
+ (["WD3.p1.clear.0.BTC.qrFgyw", "WD3.p1.clear.0.ETH.qrFgyw", "WD3.p1.clear.0.ETH.6ZuvbD", "WD3.p1.clear.0.BTC.7xnjtn", "WD3.p1.clear.0.ETH.7xnjtn", "WD3.p1.clear.0.BTC.HG2b61"], "kim", "Y (drain: LP losers first repay the ETH front 41.513261 -> 7.203967; vlad's bankrupt clear -> buffer pays 1.498809, front -> 0; prize winners)", "resolve + claim + withdraw", T["drain"], "capital credit per step; no token exit composed", "GAP -> F6, REGRESSION of closed #102 (and #119)"),
+ (["WD2.p1.probe.0.BTC.qrFgyw", "WD3.p1.clear.0.BTC.7joaRm", "WD3.p1.clear.1.BTC.7xnjtn"], "kim", "client noise (probing non-bankrupt legs, re-clearing freed slots)", "-", "-", "-", "n/a (refused 116 / 121; a client skips them)"),
+ (["WD4.p1.resolve-BTC", "WD4.p1.resolve-ETH"], "kim", "Y (insFronted 0 at resolve on both; BTC num = den = 11.336230)", "claim", T["res16"], "-", "PROVEN"),
+ (["WD5.p1.claim.BTC.7joaRm", "WD5.p1.claim.BTC.7xnjtn"], "kim", "Y (axel posPnl 1.503389, the prize 9.832841)", "withdraw", T["cl17"], "PROVEN (capital): credited == predicted floor(posPnl*num/den) on both", "PROVEN (amount internal; withdraw by B1)"),
+ (["WX.tara.withdraw-all", "WX.axel.withdraw-all", "WX.kim.withdraw-all", "WX.rob.withdraw-all"], "users", "Y (principal + gains after resolve)", "-", T["wflat"], "PROVEN: token amount = all capital (tara 43.404277 of 40, axel 31.323401 of 30)", "PROVEN"),
+ (["WX.vlad.withdraw-all", "WX.vlad.close-account"], "vlad", "Y (bankrupt leg: capital 0, nothing to withdraw)", "-", T["close19"], "lost the leg's capital (stated)", "PROVEN (close); withdraw 0 refused 103"),
+ (["WX.lars-vault-withdraw"], "lars", "Y (receipt queued before the stop, withdrawn after resolve: lax rule)", "-", T["pvWd"], "PROVEN: paid 47.803157 == predicted (cap 49.999999; the vault lost on the last move)", "PROVEN (as VL.3)"),
+ (["WX.ines-wd-min-cap", "WX.ines-close", "WX.bea-close"], "ines/bea", "Y (insurance receipt held through the wind-down)", "-", T["insWd"] + "; " + T["insClose"], "PROVEN: paid 20.000000 == cap (live 20.314495 > cap: NAV growth after the request is capped, stated; collecting it needs Cancel, F4)", "PROVEN"),
+])
+
 out = []
 for title, items in G:
     out.append("-" * 117); out.append(title); out.append("-" * 117)
@@ -132,4 +158,4 @@ for _, items in G:
     for it in items:
         v = it[6].split()[0]
         cnt[v] = cnt.get(v, 0) + 1
-print("\nverdict counts (matrix rows, before the wind-down section):", cnt)
+print("\nverdict counts (matrix rows):", cnt)

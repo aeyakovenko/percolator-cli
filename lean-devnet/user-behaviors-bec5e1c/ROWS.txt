@@ -1,4 +1,4 @@
-136 rows (136 distinct ids); every row's invariant check: 136 ok / 0 bad
+178 rows (178 distinct ids); every row's invariant check: 178 ok / 0 bad
 result: OK = landed as the user intended | FAIL <code> = the user's intended step was refused | REFUSED <code> = a
 misuse attempt sent WITHOUT preflight and refused on chain | LANDED = a misuse attempt that landed | NOTE = operator row
 
@@ -274,3 +274,87 @@ WD1.early.start-ETH                kim   REFUSED 105                            
     StartWindDown ETH (oracle age 2643 slots, maxStaleness 9000)  [expect: lands once age > maxStaleness, else 105]
 WI2.wd-half-fronted                ines  OK                                             +16.540561 inv ok  Tto4Mzym3tkRhKpmRt7W8Nx2Zx9xPq2HahwBooDM7uwmKXBPBJwuggjEUHVsWQao6bVpcfTxPLn3SWyxnRrU5eC
     Withdraw HALF (20000000 shares) while ETH insurance is fronted 41.513261: minPayout = predicted 16.540561 (cap share 20.000000; forfeit 3.459439) | I 198.486739 F 41.513261 S 240000000
+WD1.p1.start-BTC                   kim   LANDED                                          +0.000000 inv ok  2a9gc8cpLysvrYFQ9dmgYJFnxLprk9Ba8Gde6CDuDG3hNM4GNntrgTTQWid1FvSFLTWq2Zr7xbux6xLwx9jgVyRn
+    StartWindDown BTC (oracle age 9364 slots, maxStaleness 9000)  [expect: lands once age > maxStaleness, else 105]
+WD1.p1.start-ETH                   kim   LANDED                                          +0.000000 inv ok  4zC4knyfUhNjmv3YheNvdsZcTBxMdC2kUxkU9U1UTJEvPw6t945QYaro7Ba53ZpKF67d9hSocAHgg6vqVcVfKpTS
+    StartWindDown ETH (oracle age 9369 slots, maxStaleness 9000)  [expect: lands once age > maxStaleness, else 105]
+WD2b.winner-first.tara-W.ETH       axel  LANDED                                          +0.000000 inv ok  3pWnZEd4ZfZZj3zXRHVUvfvqKGPQ7YBDxsYnM6awzUUWwexhmLLcgedqvKhfJzXXBMg5kU3kYW6ELQwBJu4YPuqK
+    ClearDeadLeg of the WINNING ETH leg of tara-W before any loser (hostile / careless order)  [expect: lands]
+WD2b.winner-first.axel-pfl.BTC     axel  LANDED                                          +0.000000 inv ok  4jKHvAaJBqSnrJF2BgH9zQ1ngYHDWbZCSSZwqhYFaEJavfYvbVH5C3g7cAhn6VbvCCxKgZT8PE9uwxtmEEdUFnoj
+    ClearDeadLeg of the WINNING BTC leg of axel-pfl before any loser (hostile / careless order)  [expect: lands]
+WD2.p1.probe.0.BTC.qrFgyw          kim   REFUSED 116                                     +0.000000 inv ok  5Jnt8j8KwGkTRCPwKLsVFTiUnkXMaKb2tv7sepVfqPCGSbhf1m7cEkohNQgYGFStbNDJHgY4fHvPgRPQrmr7MGBE
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of qrFgywsD  [expect: lands]
+WD3.p1.clear.0.BTC.qrFgyw          kim   LANDED                                          +0.000000 inv ok  ELMpRCMdYkBaNvcD8rtbqtj8eqFtdLoSM1A5houVEu5CbxNFF5oWCbH322q6z32T3ZFFnKGqS2k1t59btdvNpes
+    ClearDeadLeg BTC leg of qrFgywsD (side 2 raw 17010)  [expect: lands]
+WD2.p1.probe.0.ETH.qrFgyw          kim   REFUSED 116                                     +0.000000 inv ok  3CJ59RiBVKfHynyi1EhPQScesScmC77SodtSVCpQFUr4EVKZ16JE6HmmFMR8CMmJ7SdKEqTqEgQRHn2GXL8yhc1v
+    RefreshLeg probeBankrupt (optFlag 2) ETH leg of qrFgywsD  [expect: lands]
+WD3.p1.clear.0.ETH.qrFgyw          kim   LANDED                                          +0.000000 inv ok  2CLBFe2nCtPEvSpKqPZLx3deFfZJ566j45veJiQ35mYknD9x16jzVcafihnpXU4zw9mEu3UZTbfxcgriaZPcbsKo
+    ClearDeadLeg ETH leg of qrFgywsD (side 1 raw 571806)  [expect: lands]
+WD2.p1.probe.0.ETH.6ZuvbD          kim   LANDED                                          +0.000000 inv ok  2uZeazupHZ56HQknZxXDVHphBrPwV8395uVLzJtvVnawnCrKb5w7dEiW2sMcCrFFjeYqwPxip6uXHeuNcGkf127G
+    RefreshLeg probeBankrupt (optFlag 2) ETH leg of 6ZuvbDtr  [expect: lands]
+WD3.p1.clear.0.ETH.6ZuvbD          kim   LANDED                                          +0.000000 inv ok  FzhejaQfzFGTsmToH1GyrfxRrJhFuoHAKjcxdF1r2hdu5Qn25ibEGFZPCaBr8F14hHZYFzxUx4P1yrJdARCatN8
+    ClearDeadLeg ETH leg of 6ZuvbDtr (side 1 raw 120063)  [expect: lands]
+WD3.p1.clear.0.BTC.7joaRm          kim   REFUSED 121                                     +0.000000 inv ok  3ys1sDk8yHrFVjTKGEzRCfR1tdsYY2KaZ3VUeFARp83WLDA5B2QTKUW8DkPYrqLEUR1H6fn9FhDN3xGAyLvePbxc
+    ClearDeadLeg BTC leg of 7joaRmDg (side 0 raw 0)  [expect: lands]
+WD2.p1.probe.0.BTC.7xnjtn          kim   REFUSED 116                                     +0.000000 inv ok  5GyCJc96279vCq9SH3oVmpDVYvHzYVzGioWwzekgFbyEXDTaKEK64DopV73tMJq9aShqFVgF3B1hMzeqL4NamtGh
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of 7xnjtni9  [expect: lands]
+WD3.p1.clear.0.BTC.7xnjtn          kim   LANDED                                          +0.000000 inv ok  5TesFMZQi274zmZprxQ1h87Wt4JGegLFy8Euz3kTN47KqbNYZzEuA8bCjH3LNPxyscpxuQT3iJXJckQ4251XeSLG
+    ClearDeadLeg BTC leg of 7xnjtni9 (side 1 raw 19000)  [expect: lands]
+WD2.p1.probe.0.ETH.7xnjtn          kim   REFUSED 116                                     +0.000000 inv ok  3h9QAZcY3p5ChhGivyCssPrDkwarhcApSTSnsR68DchERFAhNUDUWrqFksbmYwup3mK2ehXufU7EZGwpTU3cDyYE
+    RefreshLeg probeBankrupt (optFlag 2) ETH leg of 7xnjtni9  [expect: lands]
+WD3.p1.clear.0.ETH.7xnjtn          kim   LANDED                                          +0.000000 inv ok  5qMnPgMx47BW91M1Jp9UxRz26JJCPGJiP6gezyXsD9xLjZ379znn9QoiaRgo9E6KDa7b1ZEdstTKKTML8sgDBXPk
+    ClearDeadLeg ETH leg of 7xnjtni9 (side 2 raw 633333)  [expect: lands]
+WD2.p1.probe.0.BTC.HG2b61          kim   REFUSED 116                                     +0.000000 inv ok  2qhS3xaVZRUbSgjNkQsYs2C1K4tLv9dJS33dXpaxwzrtQUyxo3hFgvL6wXepoJRiquJDu9dwg7H8RNDVZLbCD7Rs
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of HG2b61kA  [expect: lands]
+WD3.p1.clear.0.BTC.HG2b61          kim   LANDED                                          +0.000000 inv ok  5np5YZ2J6qLbmisuqb1m4wtVwo4NwBfugcBaEc16LpF5cD6WZsc3VsevGDfVJZDDFTzDzCQcXbszBwKmFLJvuL3R
+    ClearDeadLeg BTC leg of HG2b61kA (side 2 raw 3601)  [expect: lands]
+WD3.p1.clear.1.BTC.7joaRm          kim   REFUSED 121                                     +0.000000 inv ok  3cBUocZ6xK682vomr5wz19gXjwN5sUL8wtN6nA57Dx7CCQn58vuiVJdW8SKaLaiXg7ercK7QgWHMHZGWhKFtSYwX
+    ClearDeadLeg BTC leg of 7joaRmDg (side 0 raw 0)  [expect: lands]
+WD3.p1.clear.1.BTC.7xnjtn          kim   REFUSED 121                                     +0.000000 inv ok  jZnM7jiwuAzSZch9QyiTzpxdWHb1suZAzQvQD6yyybdz3rQyzr3pCcURtkRGkxorrec2zTsXfAtVCDBDCGg3wRZ
+    ClearDeadLeg BTC leg of 7xnjtni9 (side 0 raw 0)  [expect: lands]
+WD3.p1.clear.2.BTC.7joaRm          kim   REFUSED 121                                     +0.000000 inv ok  UXdFv4N7fq883bk49w2U7aZf2ipiq44BCSKhh6AkxhCMq17WKQ2WTzNbjnxLnS48miVRYtcM4xQb1dsbN81Td2M
+    ClearDeadLeg BTC leg of 7joaRmDg (side 0 raw 0)  [expect: lands]
+WD3.p1.clear.2.BTC.7xnjtn          kim   REFUSED 121                                     +0.000000 inv ok  5P2eosEmMtW6pxvDR9YQQCLcbCXxXUyxC57VnRucEjaJuc8R23LPDpjBZ7PGCyCQGVQriaT7a7AFjypRZk1SjKtP
+    ClearDeadLeg BTC leg of 7xnjtni9 (side 0 raw 0)  [expect: lands]
+WD3.p1.clear.3.BTC.7joaRm          kim   REFUSED 121                                     +0.000000 inv ok  XtSR4dQ3he85nwK4QgoXt9ZHrheR6EUiiFbBYYD1J3f6ddaao6ED1VsoNut6PxKn1rpd9jYEPjPKcXCczcNbXjG
+    ClearDeadLeg BTC leg of 7joaRmDg (side 0 raw 0)  [expect: lands]
+WD3.p1.clear.3.BTC.7xnjtn          kim   REFUSED 121                                     +0.000000 inv ok  3kdXop4ko1oABF1DswyrYManT9GjEGMUNNvrAmKVDoH8iMtLt33biCp9fnMhbzKcmkL2QZ4ieahEWGuJDGRyc1ZB
+    ClearDeadLeg BTC leg of 7xnjtni9 (side 0 raw 0)  [expect: lands]
+WD4.p1.resolve-BTC                 kim   LANDED                                          +0.000000 inv ok  5MZRRg2jrmZqiEgjvz93naQmvkgnzJK8RVMrywdDqfuHycHkhSZztRREyhk3mWUic4obK9FMJgzZCvDhr2B3uCQD
+    ResolveMarket BTC (before: insFronted 0.000000, realizedPool 11.336238, totalPosPnl 11.336230, oi L 0 S 0)  [expect: lands when OI / raw / activeLegs are 0]
+WD4.p1.resolve-ETH                 kim   LANDED                                          +0.000000 inv ok  2mUxG5NPnGPfZfENWChfqLY475qKEDVSJSt4LLKrTTpNwDVvjAyT5wfhEPoGZgSSbc1FegZ6ADmGgit9qUCLeERk
+    ResolveMarket ETH (before: insFronted 0.000000, realizedPool 0.000009, totalPosPnl 0.000000, oi L 0 S 0)  [expect: lands when OI / raw / activeLegs are 0]
+WD5.p1.claim.BTC.7joaRm            kim   LANDED                                          +0.000000 inv ok  2Du3LyswCC5BpzTh7HLR1mKziFn89LkE8JJrMCLnJNoErLPKE7eBxsyXrWwc9kyY4pUT1GsjPrW5tVJDNgmKCnT
+    ClaimResolved BTC for 7joaRmDg (posPnl 1.503389; resolvedNum/Den 11336230/11336230; predicted floor(posPnl*num/den) = 1.503389)  [expect: lands]
+WD5.p1.claim.BTC.7xnjtn            kim   LANDED                                          +0.000000 inv ok  4tDFkKJhugS2JeJToCLRvrmNTEvMUqdtJqRFxAksdoD9HUu3faxbUVxvf28QDaHanTkUEQdWCUWiP7vtCQe5utTz
+    ClaimResolved BTC for 7xnjtni9 (posPnl 9.832841; resolvedNum/Den 11336230/11336230; predicted floor(posPnl*num/den) = 9.832841)  [expect: lands]
+WX.vlad.withdraw-all               vlad  FAIL 103 invalidParams                          +0.000000 inv ok  
+    WithdrawCollateral of ALL capital $0.000000
+WX.vlad.close-account              vlad  OK                                              +0.000000 inv ok  41cmh1SyAN4SLDp37TEgZ71Q7zAL1ntZATiuPpDNw4NrdBXRKWnWG5n6gLG1WqejiAUmBi1462ppJFpBDeebysSQ
+    CloseAccount (portfolio rent back to the owner)
+WX.tara.withdraw-all               tara  OK                                             +43.404277 inv ok  4xDrXq6J8GPVMMSkCpU2rQVmxtgPe9rLPHnD8WvB55GVARdBXJeaFCPRF7a34TC7i2nryLJKA1MVf2YfcX1LyQyj
+    WithdrawCollateral of ALL capital $43.404277
+WX.tara.close-account              tara  OK                                              +0.000000 inv ok  5RiRKqJ2AoTB3h7AMPTm4yV5KTRekGwM7zTNowkqJFv6pGJY2FATFqBcJwJXcLnNueYBrSeEYjWZkUN4nradhcZ2
+    CloseAccount (portfolio rent back to the owner)
+WX.axel.withdraw-all               axel  OK                                             +31.323401 inv ok  391NPzGvqhXECx14L6iQpJHx11SDE5HgKLcdQ9SMNXcDrc8siMQN7ByTSWJk41V6KKKY9H2UeqNhfwGP8ZXB4XVS
+    WithdrawCollateral of ALL capital $31.323401
+WX.axel.close-account              axel  OK                                              +0.000000 inv ok  5GbnFtUbWyQ3fCRPs8T7UGh1AVHYvA4AeNw4don6isaW4K137Fxh9BYRNsccPqhb26sptmnPGCN59n8gwZiWcNrD
+    CloseAccount (portfolio rent back to the owner)
+WX.kim.withdraw-all                kim   OK                                            +147.764918 inv ok  53VAaumcxt1usiFQhfQMqdUSe6b6PCpbrpSGqNZD7DE8vKhHK6dt9f8SkMJrJ4uEFZuXze8Q85m39pmfHojJ5y4E
+    WithdrawCollateral of ALL capital $147.764918
+WX.kim.close-account               kim   OK                                              +0.000000 inv ok  2ayQ6hUN55G2YyCihjrCtcxiF1oQ5B58tTbKXki3ywcftQiWXYtxKn2NiQ2pjuxZgcx3LaEyrbjdr58Popq1otyx
+    CloseAccount (portfolio rent back to the owner)
+WX.rob.withdraw-all                rob   OK                                             +98.133574 inv ok  5Uifa2h8BpSZnKsZ3p1K7e3iU5h8QBHYZAV2TkU8gUopHbmJ5eCpU155vBgbNSrNk4CcYy3MsKJV1jTv7mEe5KsN
+    WithdrawCollateral of ALL capital $98.133574
+WX.rob.close-account               rob   OK                                              +0.000000 inv ok  JjmYp34ULXYjBv66St3PXYPZsWUgE2YUBvbGpDajcddTA7nZzckmJkG5SS8wb6x8NvBpNuWqFNtvmAdQrVr1oYv
+    CloseAccount (portfolio rent back to the owner)
+WX.lars-vault-withdraw             lars  OK                                             +47.803157 inv ok  22q9oq2fA8SXF2KxefSASYAAZc9WaysfqFETJGqmz5gfLouu3u9LG2SaNeMbKr2eH3XCW7D8qyBT2yUpSCKsHC78
+    WithdrawVault all 51380901 after resolve (predicted 47.803157, exitCap 49.999999)
+WX.ines-wd-min-cap                 ines  LANDED                                         +20.000000 inv ok  3ecqSDac7btMGS2ZhKY68ARRSydUuYDpqG6kJbH7i1cuMcWA99Rps6GtRSxb23CSV6SEMLxwqfDAAbaVX76yyvfW
+    Withdraw 20000000 shares, minPayout 20.000000 (cap) | predicted 20.000000 (live floor(burn*I/S) 20.314495, cap 20.000000) | I 223.459448 F 0.000000 S 220000000  [expect: lands if the front was repaid / not written off]
+WX.ines-close                      ines  OK                                              +0.000000 inv ok  JH79RL8GV7jGrAyb3CTZ96LbJd3PjvbPkBS57HoGyyQJmNTdJaGDkxbbwnoLJBZQJm4iRN1xbiPbptSqY6dkxVX
+    CloseReceipt (rent back)
+WX.bea-close                       bea   OK                                              +0.000000 inv ok  wV5G4ZLNQhYTe3hn7s6kdm6d79RNWAzrkoALq7tHAHR5ByN3EskyipRj6U2eYFfNt4bowo4zZKY5Yqfn2GrfW4h
+    CloseReceipt (rent back)
+FINAL.inv                          -     OK                                                        inv ok  
+    final invariant read after the wind-down exits

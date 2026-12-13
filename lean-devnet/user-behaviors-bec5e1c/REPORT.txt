@@ -138,3 +138,78 @@ F5 [proof gap] Buffer-pool (kind 1) Deposit: no theorem fixes the depositor's mi
      total + minted.
    Close by: the kind-1 analogue of compiled_deposit_pricing_and_cpi (minted = floor(amt*S/B), receipt credited).
    Status: NEW (closed #107(b) asked the buffer NAV composition, not the mint). Low impact.
+
+F6 [proof gap] The OI > 0 wind-down exit (drain -> resolve -> claim) is conditional on a caller-supplied Plan whose
+   per-step premises are stated at intermediate states; no theorem builds a Plan from a wound-down market
+   Devnet (OI at StartWindDown: BTC 20,611 / ETH 691,869; all permissionless, signed by kim / axel):
+     StartWindDown 2a9gc8cpLysvrYFQ9dmgYJFnxLprk9Ba8Gde6CDuDG3hNM4GNntrgTTQWid1FvSFLTWq2Zr7xbux6xLwx9jgVyRn (BTC),
+       4zC4knyfUhNjmv3YheNvdsZcTBxMdC2kUxkU9U1UTJEvPw6t945QYaro7Ba53ZpKF67d9hSocAHgg6vqVcVfKpTS (ETH);
+     winners first (axel): 3pWnZEd4ZfZZj3zXRHVUvfvqKGPQ7YBDxsYnM6awzUUWwexhmLLcgedqvKhfJzXXBMg5kU3kYW6ELQwBJu4YPuqK,
+       4jKHvAaJBqSnrJF2BgH9zQ1ngYHDWbZCSSZwqhYFaEJavfYvbVH5C3g7cAhn6VbvCCxKgZT8PE9uwxtmEEdUFnoj;
+     losing LP legs (ETH front 41.513261 -> 7.203967): ELMpRCMdYkBaNvcD8rtbqtj8eqFtdLoSM1A5houVEu5CbxNFF5oWCbH322q6z32T3ZFFnKGqS2k1t59btdvNpes,
+       2CLBFe2nCtPEvSpKqPZLx3deFfZJ566j45veJiQ35mYknD9x16jzVcafihnpXU4zw9mEu3UZTbfxcgriaZPcbsKo;
+     vlad's bankrupt leg: probe 2uZeazupHZ56HQknZxXDVHphBrPwV8395uVLzJtvVnawnCrKb5w7dEiW2sMcCrFFjeYqwPxip6uXHeuNcGkf127G,
+       clear FzhejaQfzFGTsmToH1GyrfxRrJhFuoHAKjcxdF1r2hdu5Qn25ibEGFZPCaBr8F14hHZYFzxUx4P1yrJdARCatN8 (buffer paid
+       1.498809, insFronted -> 0);
+     resolve 5MZRRg2jrmZqiEgjvz93naQmvkgnzJK8RVMrywdDqfuHycHkhSZztRREyhk3mWUic4obK9FMJgzZCvDhr2B3uCQD (BTC, num = den),
+       2mUxG5NPnGPfZfENWChfqLY475qKEDVSJSt4LLKrTTpNwDVvjAyT5wfhEPoGZgSSbc1FegZ6ADmGgit9qUCLeERk (ETH);
+     claims 2Du3LyswCC5BpzTh7HLR1mKziFn89LkE8JJrMCLnJNoErLPKE7eBxsyXrWwc9kyY4pUT1GsjPrW5tVJDNgmKCnT (axel 1.503389),
+       4tDFkKJhugS2JeJToCLRvrmNTEvMUqdtJqRFxAksdoD9HUu3faxbUVxvf28QDaHanTkUEQdWCUWiP7vtCQe5utTz (prize 9.832841);
+     every user then withdrew (WX.* in ROWS.txt). Empirically the exit works.
+   Theorems: drain_mixed_oi_zero TypedWindDownLosingComplete.lean:340 and winddown_drain_resolve_same_claimants
+     TypedWindDownClearClaim.lean:376 both take `plan : Plan ...` as a hypothesis. Plan (TypedWindDownLosingComplete.lean
+     :249-262; ClearClaim :298) requires LPre / NPre of each step "at the chain reached by the previous steps, the tail
+     quantified over every post-state" -- the same intermediate-state pattern #129 objects to for liquidation. grep of
+     Percolator/Verify for any theorem whose conclusion is a Plan finds none (only these two consumers). The composed
+     conclusion stops at a capital credit (ClearClaim :385-387), not a token exit.
+   Close by: from any WINDDOWN market state reachable under the invariant (OI > 0, any mix of winning, losing-solvent
+     and bankrupt legs, stale oracle), construct a Plan (or prove one exists), and compose drain -> resolve -> claim ->
+     op 7 to each claimant's token account.
+   Status: REGRESSION -- closed #102 asked for "constructive existence of ClearDeadLeg (+ probe sequence) for
+     losing/bankrupt legs with sf > 0, composed with the existing zero-OI resolve/claim exit" (and closed #119 for the
+     drain -> resolve -> claim composition); f027359 composes it only under an assumed Plan.
+
+DUPLICATES / already-open (not new):
+  - #129: F2 above (K2, K3, K6, flash takeover).
+  - #130: R2-BTC.settle ZgaD4pEGVUtsokeUGqEbMxNWuGvfXUwJYnVsr9LfeYwnZkFJ6psLESY4zvcstV4e7VCnvicwjMkg4r4furmvTMu (burn
+    mode, wSOL escrow): handleSettleEpoch_exists TypedRewardSettleAndTrace.lean:2874 burn arm / staging premise.
+    The claim amount itself is PROVEN (R2-BTC.claim 2B4GGVxy... paid 1.024915 == floor(Q*b/(B+Bvirt)),
+    handleClaimQuote_exists TypedRewardClaimTail.lean:1206).
+
+CHECKED AND NOT REPORTED (so the maintainer does not re-derive them):
+  - Single-leg liquidation bundles assume liqFeeBps = 0 / buffer = 0 / lockedMm = 0 (TypedLiqForwardHelpers.lean:861-867,
+    TypedLiqMode1Chain.lean:33-65), but the multi-leg bundles (TypedLiqMultiLegComplete.lean:188) drop those and also
+    cover one leg; what remains is #129.
+  - vlad (between MM and IM) could not partially reduce: 107 VD.exit.partial-close-ETH-small 39gP5B6M... This is the
+    code's own requirePortfolioIm, matching the theorem's multiGate premise (TypedReduceOnlyMultiLegDispatch.lean:251-283);
+    a full close or a top-up exits. Not a proof gap.
+  - Vault open-leg delayed withdraw (VL.3 2zVHvG45... paid 386.305517 == predicted == cap; WX.lars 47.803157 ==
+    predicted): vault_withdraw_delayed_dispatch_general TypedVaultOpenTrailGeneral.lean:2441; GeneralOp7TrailHyps (:890)
+    are state facts met on the bed, WithdrawSafety has withdrawSafety_of_spot_aligned (TypedVaultSpotAlignedSufficiency
+    .lean:423); the remaining `coreDispatchAtSlot` Clock-in-CPI premise is the runtime boundary (out of scope).
+  - minPayout (32a6816) works as specified: 515 with no writes (FI.wd-min-cap KDmiYuve..., WI.wd-min-cap-fronted
+    5b2SfM5a..., FBB.wd-min-cap 4LuwGvhU...), landed at = predicted (WI2.wd-half-fronted Tto4Mzym... 16.540561, forfeit
+    3.459439 under the stated fronted-forfeit rule). Insurance deposits price at I+F, so axel's deposit right before a
+    repay gained nothing (FA: 50 in, 50 out).
+  - Bystander ADL: kim's mode-0 liquidation of the bankrupt VB (3UAfGLDg...) ADL'd the BTC long side to 0.9406
+    (tara's and the prize's longs shrank ~6%); ADL is a stated rule and part of closed #124's allowed changes. It is
+    what puts BTC outside F1's noAdl premise for the rest of the run.
+  - bea's buffer exit landed before vlad's known-pending bad debt was charged (WB.wd-min-cap 4iQJfPqd...): keeper
+    liveness, out of scope. Resolve-time "winners paid 0 while insFronted > 0" (resolveMarket_fronted_implies_zero_realized
+    TypedResolveFrontedDebt.lean:27) did not arise: insFronted was 0 at both resolves.
+  - The AMM refusing NETTED reducing fills under ADL (600) and its inventory caps (602) are counterparty policy.
+  - Client artefacts fixed in this run: vault WithdrawVault now needs the live-mark + spot-align accounts (first try
+    NotEnoughAccountKeys); 5xx codes are per program (insurance 515 = minPayoutNotMet).
+
+=====================================================================================================================
+COUNTS (MATRIX.txt, one row per user action; generated by matrix-rows.py)
+=====================================================================================================================
+  PROVEN 27 | PARTIAL 11 | GAP 6 | n/a 17 (refusals that happened as designed, and counterparty-limited fills)
+  On-chain: 178 rows (ROWS.txt), every row's invariant check ok (178 / 0). Final read @532693005:
+  V == SPL == C+I+R+F+B = 1,599.832825; reward quote vaults == active + rollover + pending.
+  Every user exited to its own wallet. Per-user net USDC (start 1,000 each; ledger.py, Σ row deltas == balance):
+    tara +10.066264 (cross profit +14.30, liquidated short -7.63, wind-down winner +3.40)   axel +1.323305
+    kim -0.268937 (fees earned 1.966145 vs unload costs)   rob -0.841511 (churn -1.87, reward +1.024915)
+    ines -3.459439 (the fronted-forfeit on WI2)   bea -0.229268 (pro-rata share of VB's bad debt)
+    lars -15.891326 (vault LP losses on the moves)   vera -6.911241 / vlad -20.000000 (liquidated / bankrupt)
+  Every payout with a formula paid the prediction to the atom.

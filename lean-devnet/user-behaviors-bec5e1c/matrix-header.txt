@@ -1,0 +1,12 @@
+USER ACTIONS vs THE LEAN PROOFS -- percolator-lean bec5e1c, devnet bed bc2a0c6 (lean-devnet/flash-liq-bc2a0c6)   2026-12-13
+=====================================================================================================================
+One entry per user action (ids = journey/rows.jsonl / ROWS.txt; result + signature or code pulled from rows.jsonl).
+Columns: normal? | reverse path (how the user gets MONEY + PROFIT back to its own wallet) | governing theorem(s),
+file:line under Percolator/Verify/ at bec5e1c (every statement read in full) | money+profit back? (PROVEN only if a
+theorem fixes the PAYOUT AMOUNT) | VERDICT:
+  PROVEN   a theorem covers it and its premises hold in the reached devnet state (runtime / compiler boundary aside)
+  PARTIAL  premise not reachable-derived, narrower case, model/kernel-only, or amount not fixed
+  GAP      no theorem of the needed form for the reached state (findings F1..F6 in REPORT.txt)
+  n/a      a refusal that happened as designed (mistake / hostile attempt), or a counterparty-limited fill
+Findings and duplicate status: REPORT.txt. Generator: python3 -I matrix-rows.py journey/rows.jsonl (> matrix-table.txt).
+
