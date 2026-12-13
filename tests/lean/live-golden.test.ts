@@ -51,21 +51,20 @@ test("live golden: the snapshot exercises the paths that matter (not a golden of
   assert.ok(bundles.some((b) => !b.liq.ok && b.liq.err === "invalidParams"), "mode 0 on a solvent leg is refused");
 });
 
-test("abi: LEAN_CODE is the round-11 code (f55ecf6 vault; the other five unchanged from round 10) as the devnet migration rehearsal upgraded to it in place; the program ids are the live ones; the manifest is of this ABI", () => {
-  // The client speaks the round-11 build. Until the round-11 migration has written lean-mainnet-v8.json the pins are
-  // checked against the devnet rehearsal's manifest (upgraded in place to the pinned ELF, hashes read back from chain); the
-  // live round-10 manifest (lean-mainnet-v7.json) still names the same program ids, and its five unchanged programs the same code.
-  const v8 = path.join(HERE, "../../lean-mainnet-v8.json"), mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v7.json"), "utf8"));
-  const r11 = JSON.parse(fs.readFileSync(fs.existsSync(v8) ? v8 : path.join(HERE, "../../lean-devnet/f55ecf6/manifest-v8-devnet.json"), "utf8"));
-  assert.equal(r11.commit, LEAN_REV);
+test("abi: LEAN_CODE is the round-12 code (d8dee78 == bc2a0c6 bytes, six NEW program ids) as the devnet migration rehearsal deployed it; LEAN_MAINNET still names the round-11 ids; the manifest is of this ABI", () => {
+  // The client speaks the round-12 build. Until the round-12 migration has written lean-mainnet-v9.json the pins are
+  // checked against the devnet rehearsal's manifest (deployed from the pinned ELFs, hashes read back from chain). Round 11
+  // (lean-mainnet-v8.json) keeps its immutable programs on other ids, every one of them another build.
+  const v9 = path.join(HERE, "../../lean-mainnet-v9.json"), mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v8.json"), "utf8"));
+  const r12 = JSON.parse(fs.readFileSync(fs.existsSync(v9) ? v9 : path.join(HERE, "../../lean-devnet/r12-rehearsal-d8dee78/manifest-v9-devnet.json"), "utf8"));
+  assert.equal(r12.commit, LEAN_REV);
   for (const p of LEAN_PROGRAMS) {
-    assert.equal(r11.programs[p].sha256, LEAN_CODE[p].sha256, `${p} sha256`);
-    assert.equal(r11.programs[p].len, LEAN_CODE[p].len, `${p} length`);
-    // round 10 -> 11 changes ONLY the vault
-    if (p !== "percolator_vault") assert.deepEqual([mani.programs[p].sha256, mani.programs[p].len], [LEAN_CODE[p].sha256, LEAN_CODE[p].len], `${p}: unchanged since round 10`);
+    assert.equal(r12.programs[p].sha256, LEAN_CODE[p].sha256, `${p} sha256`);
+    assert.equal(r12.programs[p].len, LEAN_CODE[p].len, `${p} length`);
+    assert.notEqual(mani.programs[p].sha256, LEAN_CODE[p].sha256, `${p}: round 11 runs another build`);
+    assert.notEqual(r12.programs[p].id, mani.programs[p].id, `${p}: a NEW program id`);
   }
-  assert.notEqual(mani.programs.percolator_vault.sha256, LEAN_CODE.percolator_vault.sha256, "the round-10 vault is the 296 B build");
-  assert.deepEqual([LEAN_REV, LEAN_CODE.percolator_vault.len, LEAN_CODE.percolator_vault.sha256], ["f55ecf6", 45_088, "0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed"]);
+  assert.deepEqual([LEAN_REV, LEAN_CODE.percolator.len, LEAN_CODE.percolator.sha256], ["d8dee78", 113_544, "8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4"]);
   assert.equal(mani.percolator, LEAN_MAINNET.percolator.toBase58());
   assert.equal(mani.oracleAdapter, LEAN_MAINNET.oracleAdapter.toBase58());
   assert.equal(mani.rewardModule, LEAN_MAINNET.rewardModule.toBase58());

@@ -1,0 +1,99 @@
+R12-MIGRATE DEVNET EXIT-PROOF (burn-verifiable close-out of a round-12 manifest) on devnet: lean-devnet/r12-rehearsal-d8dee78/manifest-v9-devnet.json (round 12) -> lean-devnet/r12-rehearsal-d8dee78/manifest-exitproof-unused.json, state lean-devnet/r12-rehearsal-d8dee78/exitproof.state.json; NEW program ids from /home/ubuntu/build-tree/d8dee78/src/build (the d8dee78 pins), new keys /home/ubuntu/percolator-cli/.claude/worktrees/agent-a1bfe08083c90016d/lean-devnet/r12-rehearsal-d8dee78/no-keys; new pools: insurance cooldown 0 + delay 300 / buffer delay 300 slots; new vault: lockup 300 + delay 300; ctx cooldown 300
+
+[0 preflight]
+
+[0a the round-12 programs (immutable: code == manifest-v9-devnet.json, upgrade authority burned)]
+  OK   round-12 percolator FTm6DFTVNUjfuc2iGxyhSg4QSmDzn6F1atin1wHA7sLm: code sha256 8187a20723694156… == the manifest-v9-devnet.json record (113544 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-12 oracle_adapter HF9b9wW8fMdQGyNUK6g9awJog5U3jUcWJz9FUdruyZkW: code sha256 842cdd3f4dfe9a68… == the manifest-v9-devnet.json record (25152 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-12 reward_module 2vYfBXEKG5cCzCJt4wvQpSsbugmnxE1eGAJ5yPacCUCP: code sha256 2f7ec17b9e492b56… == the manifest-v9-devnet.json record (38256 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-12 insurance_module 4mGGj7V6DgzwGkUARXbaVk9DH9oiybzUQm37WgH5etcs: code sha256 2281aecb52b3ed9a… == the manifest-v9-devnet.json record (28056 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-12 oracle_amm_matcher GARScTkVHcTz8ibeMZE58y7Y5zgr9kVjszEH8zEAQ8nm: code sha256 f162fcf65b097ad8… == the manifest-v9-devnet.json record (35472 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-12 percolator_vault u8zMKQSSuHwvm3jEVzmkDo1qhLDeo2ALNKQjjCT1xae: code sha256 c80adf988d004466… == the manifest-v9-devnet.json record (63688 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   gate before the preflight: 3 portfolios are ours (the LP via our vault); 2 other portfolio(s) on the round-12 Dex are never named; nobody else holds a pool receipt, a vault share or a position that this migration would abandon
+
+[0c the round-12 markets]
+  OK   old BTC BHsPD2kUgAud7ZjMVq9nGWV1CtHrpVoV4HM6wqNKmqfQ (id 1): Active, mark $47923.053238, oracle age 72 slots, oi 0/0, IM 500 / MM 250; insurance $240.390000 (fronted $0.000000), buffer $240.390000, reward pot $0.502906; all four authorities program-derived
+  OK   old ETH A773yAzpHFjWMzryBtwpJS2Jzp4XQUvKVcyM4VKvWBDA (id 2): Active, mark $1476.712369, oracle age 10 slots, oi 0/0, IM 500 / MM 250; insurance $240.390000 (fronted $0.000000), buffer $240.390000, reward pot $0.498504; all four authorities program-derived
+
+[0d every account of insurance_module 4mGGj7V6DgzwGkUARXbaVk9DH9oiybzUQm37WgH5etcs, percolator_vault u8zMKQSSuHwvm3jEVzmkDo1qhLDeo2ALNKQjjCT1xae, oracle_amm_matcher GARScTkVHcTz8ibeMZE58y7Y5zgr9kVjszEH8zEAQ8nm]
+  round-12 BTC insurance pool 3g5Ka4dXJwqtsVhaugvAZ95ojRd2iAuQtUiTN7XcHu8F (168 B, kind 0, cooldown 0, withdraw delay 300): cash $240.390000 + fronted $0.000000; totalShares 240390000 = receipts 240389000 + 1000 dead
+    ours        receipt 5gZNMfxvfSjPP9EhwsXCxcbo9TvYMfwersz6phDvLtKu owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: 240389000 shares = $240.389000 cash, nothing queued
+  round-12 ETH buffer pool B5HAycjDDecWw5kwedGNuMrm91um8FQv6nkwkgVUyozP (168 B, kind 1, cooldown 0, withdraw delay 300): cash $240.390000; totalShares 240390000 = receipts 240389000 + 1000 dead
+    ours        receipt FmEMtg4NP7bXXNhiNPD3SkXNu12ezzCWtSnvQ9Hs7tdP owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: 240389000 shares = $240.389000 cash, nothing queued
+  round-12 ETH insurance pool BCLJ7AhSUdJ1SkHXcpEGG6Xe9RPjPfqnFnSbH5K2qiR2 (168 B, kind 0, cooldown 0, withdraw delay 300): cash $240.390000 + fronted $0.000000; totalShares 240390000 = receipts 240389000 + 1000 dead
+    ours        receipt D9vrrSndYfQuf3rjVE5FLYdNY3EzE3FvVNZP4Y6sXH4c owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: 240389000 shares = $240.389000 cash, nothing queued
+  round-12 BTC buffer pool DNEbYsY2Y9VD52xbn9z4NvJyfnqZdxh1EhJEJHssinKr (168 B, kind 1, cooldown 0, withdraw delay 300): cash $240.390000; totalShares 240390000 = receipts 240389000 + 1000 dead
+    ours        receipt A5PtHRfzuJAxYD6MwvYoShFxjZ47Q5WBa9qLFNzKjQpn owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: 240389000 shares = $240.389000 cash, nothing queued
+  OK   the 4 round-12 pools of the manifest are accounts of the insurance module (4 pool(s) and 4 receipt(s) of that layout in all; the others belong to retired rounds: not touched)
+  vault HKbiknrGvNaPCqT2Vn9EhzBY766pgvbXvFvzNYkTWBtA (the round-12 LP vault): 304 B, bound to ctx D9DKrouF… (1856 B), totalShares 1321596832, totalPendingShares 0 (1 receipt(s)), lockup 300, withdraw delay 300, portfolio D5zXEHmmDTAjHmFFMoZXd9Xa6qqgMrbrh1YFhyJfT3Ce NAV $1327.207003 [flat]
+    ours        vault receipt 2FVRNs1cEkMcqRViJu8wCmUGgNuMYBeS91oNvrrja1Ed owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: 1321595832 shares, last deposit slot 532707196 (lockup until 532707496: passed), nothing queued
+  ours        ctx D9DKrouFriKpCWcNhRYb4nfX1Krjw6kcrVVfSuwQzn4n 1856 B: LP D5zXEHmmDTAjHmFFMoZXd9Xa6qqgMrbrh1YFhyJfT3Ce (owner 4Gg234Re…, equity $1327.207003, [flat])  <- the round-12 ctx
+  OK   the three programs own: 4 pool(s), 4 pool receipt(s), 1 304 B vault(s), 1 vault receipt(s), 1 ctx(s) of 1856 B; 0 account(s) of older layouts / frozen vaults (nothing to do), 0 never-used zeroed, 0 closed
+
+[0e who is on the round-12 Dex]
+  liquidator  9qS8LTqBd5Wnf5kPcqGAJcMJzqpNky58y8JxEVNVuGbg liquidator (owner GsWkAgYG…): capital $80.000000 + locked $0.000000; flat
+  ours        AdKZ33UMS2mUH614ceiZVgeJzQ1Hyp5SrPEtN1xBanYy canary (owner A3Mu2nQd…): capital $9.877096 + locked $0.000000; flat
+  ours        D5zXEHmmDTAjHmFFMoZXd9Xa6qqgMrbrh1YFhyJfT3Ce ammLp (owner 4Gg234Re…): capital $1327.207003 + locked $0.000000; flat
+  ours        HKZYvvJWL1Z75EUqkDZVAHLSoXsJ7PibFCzNx6LRtJWH userCross (owner A3Mu2nQd…): capital $115.683993 + locked $0.000000; flat
+  NOTE OPERATOR ITEM: the round-12 liquidator takeover portfolio 9qS8LTqBd5Wnf5kPcqGAJcMJzqpNky58y8JxEVNVuGbg (owner GsWkAgYGphW95Sf4EahGeEj4Z3kC8UcCSwwikympkmXF) holds $80.000000 [flat] — ours, but the LIQUIDATOR key's (this script signs with the funder only): withdraw it with that key once the round-12 liquidator is stopped; the new Dex gets a new takeover portfolio of $80.000000 in step 4 (inside the reserve)
+  OK   THIRD-PARTY GATE: nobody else holds a receipt in the four round-12 pools, a share of the round-12 vault, or a leg on the round-12 Dex (2 other portfolio(s), 1 of them the liquidator's)
+  still to do (ours, steps 2-3): our receipt 5gZNMfxvfSjPP9EhwsXCxcbo9TvYMfwersz6phDvLtKu on the round-12 BTC insurance pool (240389000 shares) is not closed yet; our receipt A5PtHRfzuJAxYD6MwvYoShFxjZ47Q5WBa9qLFNzKjQpn on the round-12 BTC buffer pool (240389000 shares) is not closed yet; our receipt D9vrrSndYfQuf3rjVE5FLYdNY3EzE3FvVNZP4Y6sXH4c on the round-12 ETH insurance pool (240389000 shares) is not closed yet; our receipt FmEMtg4NP7bXXNhiNPD3SkXNu12ezzCWtSnvQ9Hs7tdP on the round-12 ETH buffer pool (240389000 shares) is not closed yet; our vault receipt 2FVRNs1cEkMcqRViJu8wCmUGgNuMYBeS91oNvrrja1Ed (owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK, 1321595832 shares of HKbiknrG…) is not withdrawn yet
+
+[0f the money, the waits and the plan]
+  OK   the round-12 LP D5zXEHmmDTAjHmFFMoZXd9Xa6qqgMrbrh1YFhyJfT3Ce (our vault's) [flat] holds exactly the other side of our 2 position(s): closing them leaves it flat
+  comes back: 4 pool receipt(s) (insurance + buffer) $961.556000 (cash value) + cross + canary $125.561089 + our vault shares $1327.205998 (1321595832 of 1321596832, LP equity $1327.207003) - closing fees ~$0.000000 + already in the wallet $-1.380000 = ~$2412.943087; plus 0.00344 SOL of receipt rent
+  left behind: the 1,000 dead shares of each of the four round-12 pools and of the round-12 vault (~$0.005), the old markets' reward pots ($1.001410), the rent of the old pools / vault / ctx / markets / programs (immutable: no close)
+  NEW per-target size: floor(($2412.943087 - $15.000000 smoke reserve - $10.000000 new canary - $80.000000 new liquidator takeover portfolio) / 10) to the cent = $230.790000 x 10 = $2307.900000: insurance receipts x 2, buffer receipts x 2, cross portfolio + vault LP = 6 targets; the funder's own $23225.018731 USDC is not used. An estimate until step 3 has everything back; step 4 fixes it in the state file
+  TARGET's anchor: BASELINE = the funder's USDC at the first passing preflight of the executing run (fixed: $23225.018731); RECOVERED = the wallet after step 3 - BASELINE. The wallet must neither receive nor send USDC from elsewhere until step 4 prints TARGET
+  WAITS at 242 ms / slot: (1) the round-12 withdraw queues (requested together in step 3): 300 slots = ~1.2 min; (2) the old vault's lockup 300 slots after our last deposit: passed; (3) six program deploys (~308 write transactions); (4) step 6: the $1 receipts wait 300 slots (pools) and 300 slots (vault), then --finish-smoke
+
+[0h simulations on the present state]
+  OK   our BTC insurance receipt 5gZNMfxvfSjPP9EhwsXCxcbo9TvYMfwersz6phDvLtKu (240389000 shares): RequestWithdraw of all simulates OK (916 CU) — sent only in step 3, after the close-out (the request snapshots the payout cap)
+  OK   our BTC buffer receipt A5PtHRfzuJAxYD6MwvYoShFxjZ47Q5WBa9qLFNzKjQpn (240389000 shares): RequestWithdraw of all simulates OK (913 CU) — sent only in step 3, after the close-out (the request snapshots the payout cap)
+  OK   our ETH insurance receipt D9vrrSndYfQuf3rjVE5FLYdNY3EzE3FvVNZP4Y6sXH4c (240389000 shares): RequestWithdraw of all simulates OK (916 CU) — sent only in step 3, after the close-out (the request snapshots the payout cap)
+  OK   our ETH buffer receipt FmEMtg4NP7bXXNhiNPD3SkXNu12ezzCWtSnvQ9Hs7tdP (240389000 shares): RequestWithdraw of all simulates OK (913 CU) — sent only in step 3, after the close-out (the request snapshots the payout cap)
+  OK   our vault receipt 2FVRNs1cEkMcqRViJu8wCmUGgNuMYBeS91oNvrrja1Ed (1321595832 shares): RequestWithdrawVault of all simulates OK — sent only in step 3 with the LP FLAT and settled (queued now, with inventory open, it would cap the payout at today's NAV)
+  OK   conservation after the preflight (nothing sent): round-12 Dex V == SPL == C + I + R + F + B @slot 532709625 V=$2495.329532 SPL=$2495.329532 C=$1532.768092 I=$480.780000 R=$0.000030 Rew=$1.001410 B=$480.780000
+
+[1 deploy the six NEW programs (d8dee78 pins) — upgrade authority = the funder, kept]
+  (exit proof: no deploy)
+
+[2 top-up where needed, close the canary and the cross against the round-12 ctx, realise the gains: LP flat, no pending gain]
+  already done (state file)
+  OK   conservation after closing our positions: round-12 Dex V == SPL == C + I + R + F + B @slot 532709625 V=$2495.329532 SPL=$2495.329532 C=$1532.768092 I=$480.780000 R=$0.000030 Rew=$1.001410 B=$480.780000
+
+[3 the takers' collateral; RequestWithdrawVault + RequestWithdraw on our four pool receipts TOGETHER; after the delay WithdrawVault, the four Withdraws, CloseReceipt]
+  OK   gate before step 3: 3 portfolios are ours (the LP via our vault); 2 other portfolio(s) on the round-12 Dex are never named; nobody else holds a pool receipt, a vault share or a position that this migration would abandon
+    tx withdraw.canary: 5hEBPStmNhZpfKtQGxLycMB7Gof5HzM2GhkxH35vjjJfcNztVKYB63REgHcEYMQBagKRRhe3fwiHquaaHma688PD
+  canary AdKZ33UM…: $9.877096 out
+    tx withdraw.userCross: 4JJ4rL4PxKYDwJzD2W9LpnpaXvJ8ZzgDGmWKaZHz9cDyVZzkv148ffLqehodwNbQWWaTtyiAiLWSBm2PRGGY5apN
+  userCross HKZYvvJW…: $115.683993 out
+    tx vault.request.2FVRNs: 6NaLzaaQSatnmwCtTKrK1A7TRTE5RjhToDQ7bVjNv6LzKBcvg9NocL6o4QW6z8W8z3JrmG8ew7GiNXEi2oYhREC
+  OK   vault receipt 2FVRNs1cEkMcqRViJu8wCmUGgNuMYBeS91oNvrrja1Ed: RequestWithdrawVault of all 1321595832 shares with the LP flat (6NaLzaaQSatnmwCtTKrK1A7TRTE5RjhToDQ7bVjNv6LzKBcvg9NocL6o4QW6z8W8z3JrmG8ew7GiNXEi2oYhREC): exit cap $1327.205998 == the live NAV share $1327.205998, unlock slot 532709943 (delay 300), lockup until 532707496
+    tx pool.request.BTC.insurance.5gZNMf: 4Z8fT6kwXnDvj6GH151eXgLXrVmsF4d4UpqYoTEhiYYHUGjnnNh7uhyp6i2ESJT1qLNvm8NsBtkk38zBUkAmCKmh
+  OK   BTC insurance receipt 5gZNMfxvfSjPP9EhwsXCxcbo9TvYMfwersz6phDvLtKu: RequestWithdraw of all 240389000 shares (4Z8fT6kwXnDvj6GH151eXgLXrVmsF4d4UpqYoTEhiYYHUGjnnNh7uhyp6i2ESJT1qLNvm8NsBtkk38zBUkAmCKmh): exit cap $240.389000 == the live cash value $240.389000, unlock slot 532709950 (delay 300)
+    tx pool.request.BTC.buffer.A5PtHR: 2WXqVwA5C628eQhvNxT273WNhSLw2XApMe35D2ZAD9AHG2e6kJ1DjyCVqtRURnqHk8Eubbr9412MfGKKnDDSGADc
+  OK   BTC buffer receipt A5PtHRfzuJAxYD6MwvYoShFxjZ47Q5WBa9qLFNzKjQpn: RequestWithdraw of all 240389000 shares (2WXqVwA5C628eQhvNxT273WNhSLw2XApMe35D2ZAD9AHG2e6kJ1DjyCVqtRURnqHk8Eubbr9412MfGKKnDDSGADc): exit cap $240.389000 == the live cash value $240.389000, unlock slot 532709958 (delay 300)
+    tx pool.request.ETH.insurance.D9vrrS: 5WQCZrNjYHri5muqDMUn6gZxvEYsnsMASA348WVAtu99UPiZeaCFwaCuENs12J2BJCovbsTNpng69ZLMoZmaMgNM
+  OK   ETH insurance receipt D9vrrSndYfQuf3rjVE5FLYdNY3EzE3FvVNZP4Y6sXH4c: RequestWithdraw of all 240389000 shares (5WQCZrNjYHri5muqDMUn6gZxvEYsnsMASA348WVAtu99UPiZeaCFwaCuENs12J2BJCovbsTNpng69ZLMoZmaMgNM): exit cap $240.389000 == the live cash value $240.389000, unlock slot 532709965 (delay 300)
+    tx pool.request.ETH.buffer.FmEMtg: 2pHHLhecyte7pKGkzNQ6cKgyQf4F8v5FiAzG8idZkRii5KX5JT1BXrEP2bt5NYPa6Tewgc1CKQ9Pr9GdWRViNPAK
+  OK   ETH buffer receipt FmEMtg4NP7bXXNhiNPD3SkXNu12ezzCWtSnvQ9Hs7tdP: RequestWithdraw of all 240389000 shares (2pHHLhecyte7pKGkzNQ6cKgyQf4F8v5FiAzG8idZkRii5KX5JT1BXrEP2bt5NYPa6Tewgc1CKQ9Pr9GdWRViNPAK): exit cap $240.389000 == the live cash value $240.389000, unlock slot 532709973 (delay 300)
+  OK   conservation after the collateral withdrawals and the withdraw requests: round-12 Dex V == SPL == C + I + R + F + B @slot 532709677 V=$2369.768443 SPL=$2369.768443 C=$1407.207003 I=$480.780000 R=$0.000030 Rew=$1.001410 B=$480.780000
+    the round-12 withdraw queues (vault + four pools): unlock slot 532709973, now 532709677: 296 slots = ~71 s; waiting up to 1500 s
+    tx vault.withdraw-all.2FVRNs: 52ccNwZ7mCH5hHTLjGWcrTqWtFX8j3VzeSmmJNuc6sLKC1fit94pcd4a8SW8iKmVEFgwWjrbWFjVzSLz2shmWdjm
+  OK   vault HKbiknrGvNaPCqT2Vn9EhzBY766pgvbXvFvzNYkTWBtA: WithdrawVault of ALL 1321595832 shares paid $1327.205998 == pvQueuedPayout $1327.205998 == the live NAV share $1327.205998 (52ccNwZ7mCH5hHTLjGWcrTqWtFX8j3VzeSmmJNuc6sLKC1fit94pcd4a8SW8iKmVEFgwWjrbWFjVzSLz2shmWdjm); the receipt is closed (rent back); the vault keeps $0.001005 for its 1000 remaining shares (1000 dead)
+    tx pool.withdraw.BTC.insurance.5gZNMf: 2Uu1CKXZGmdaaMStGzP8rz5aSjpRKB3mXw8PAU6pFXPbKdFC1kjH4MBPTJLTCAUDf1nXWnZMhvR1756fok9S4KpQ
+  OK   BTC insurance: receipt 5gZNMfxvfSjPP9EhwsXCxcbo9TvYMfwersz6phDvLtKu: 240389000 shares -> $240.389000 == insQueuedWithdrawPayout $240.389000 (live $240.389000) (2Uu1CKXZGmdaaMStGzP8rz5aSjpRKB3mXw8PAU6pFXPbKdFC1kjH4MBPTJLTCAUDf1nXWnZMhvR1756fok9S4KpQ); the market keeps insurance $0.001000 (the dead shares)
+    tx pool.withdraw.BTC.buffer.A5PtHR: 41zbnTMP5eFaJ6Y5EbzqAQxazrHBYpK1KvFzdCAYCsDMwRVw2hSHS4fweNDHB4qWgFNMh8GGFSRbpFCoMyZRwZ8A
+  OK   BTC buffer: receipt A5PtHRfzuJAxYD6MwvYoShFxjZ47Q5WBa9qLFNzKjQpn: 240389000 shares -> $240.389000 == insQueuedWithdrawPayout $240.389000 (live $240.389000) (41zbnTMP5eFaJ6Y5EbzqAQxazrHBYpK1KvFzdCAYCsDMwRVw2hSHS4fweNDHB4qWgFNMh8GGFSRbpFCoMyZRwZ8A); the market keeps buffer $0.001000 (the dead shares)
+    tx pool.withdraw.ETH.insurance.D9vrrS: 5CXve9KU37tGRoLZjX8BPTom3Kubh5eLXBxMXM9CaqBfSZWEbahP6ALmjPAB4Pvf3htDwq4xZVX6oKP1vaMkhFpv
+  OK   ETH insurance: receipt D9vrrSndYfQuf3rjVE5FLYdNY3EzE3FvVNZP4Y6sXH4c: 240389000 shares -> $240.389000 == insQueuedWithdrawPayout $240.389000 (live $240.389000) (5CXve9KU37tGRoLZjX8BPTom3Kubh5eLXBxMXM9CaqBfSZWEbahP6ALmjPAB4Pvf3htDwq4xZVX6oKP1vaMkhFpv); the market keeps insurance $0.001000 (the dead shares)
+    tx pool.withdraw.ETH.buffer.FmEMtg: 5oWRrdXAAVjfNDkJ4DqXD5v6imV3hdhyFNUwfryyc2TX29ewzFaJuXMxq8PG1bR2U3ebjV5fjXrGucye8aavWFXA
+  OK   ETH buffer: receipt FmEMtg4NP7bXXNhiNPD3SkXNu12ezzCWtSnvQ9Hs7tdP: 240389000 shares -> $240.389000 == insQueuedWithdrawPayout $240.389000 (live $240.389000) (5oWRrdXAAVjfNDkJ4DqXD5v6imV3hdhyFNUwfryyc2TX29ewzFaJuXMxq8PG1bR2U3ebjV5fjXrGucye8aavWFXA); the market keeps buffer $0.001000 (the dead shares)
+    tx close-receipts.0: 2C2NnN6QE8XPZjDmjbuzF2JLUWBh2RhQviVSD3dUUGAC8oe6f9jXRP1xzTLrRz3CheHY7DUnCArPozMvDzzP5gfB
+  OK   CloseReceipt x 4: every receipt of the funder on the four round-12 pools is closed (0.00271 SOL net of fees back)
+  OK   nothing of ours is left in the round-12 pools, vault or markets; the wallet holds $25637.961818 (was $23225.018731)
+  OK   conservation after the withdrawals: round-12 Dex V == SPL == C + I + R + F + B @slot 532710033 V=$81.006445 SPL=$81.006445 C=$80.001005 I=$0.002000 R=$0.000030 Rew=$1.001410 B=$0.002000
+
+R12-MIGRATE DEVNET EXIT-PROOF: 35 ok, 0 failed — with every upgrade key of the round-12 programs burned, the cross, the canary, the four pool receipts and the vault LP shares of the funder all came back through user-signed / permissionless instructions: $2412.943087 recovered
+exit=0

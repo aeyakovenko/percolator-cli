@@ -1,0 +1,5 @@
+THIRD PARTY 5g5N3t8ttQxviLSPSeYMPzUgtGuFDVNk96C4sY3Ri1r7 (its own key signs and pays) on DP4neReHtCuGVq89uqNRUUN8nKpLA9pQkQyuW4Dr97fz
+  RequestWithdrawVault of all 2992785 shares of 3bufbrtWFxx2HimH4SbABnNrDCcC62NagBJzm2otag6W: 32AGevYJQtPHb2RcyxpC87WvU4pMHF9JmpeZkDHtSV1NpCN3gfoh71uq97vTsbZ4hgzHnt3LBx31MWaQ4kHNTgDv
+  vault: 2992785 shares, 2992785 queued, ready at slot 532706115
+conservation: @slot 532705816 V=$2597.000000 SPL=$2597.000000 C=$1591.972627 I=$502.000000 R=$0.000039 Rew=$1.027334 B=$502.000000
+exit=0

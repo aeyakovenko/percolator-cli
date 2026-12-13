@@ -1,0 +1,4 @@
+BHsPD2kUgAud7ZjMVq9nGWV1CtHrpVoV4HM6wqNKmqfQ: keeper pid 1923940 stopped
+A773yAzpHFjWMzryBtwpJS2Jzp4XQUvKVcyM4VKvWBDA: keeper pid 1923941 stopped
+liquidator pid 1923958 stopped
+exit=0

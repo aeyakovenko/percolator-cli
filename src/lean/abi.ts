@@ -1,20 +1,18 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * The code = the six ELFs round 11 runs (LEAN_CODE names the commit that first built each one byte for byte):
- * percolator 05ee246, oracle_adapter and insurance_module 747e2c9, reward_module 4f1083d, oracle_amm_matcher e9d9b6f —
- * the five programs round 11 keeps from round 10 — and percolator_vault of percolator-lean f55ecf6 (LEAN_REV): the vault
- * account grows 296 -> 304 B (totalPendingShares u64 @296), DepositVault needs the LIVE MARK (an oracle update in its
- * slot; RequestWithdrawVault too on an ACTIVE market), and the permissionless ops 7 RequestVaultAmmExit / 8
- * CancelVaultAmmExit start / stop the ctx's exit cooldown for the vault's LP behind a pending-share liquidity gate
- * (percolator-vault.ts). Round 10's 296 B vault (lean-mainnet-v7.json) is NOT spoken by this client: it is read raw only
- * inside scripts/lean-mainnet-r11-migrate.ts. The e9d9b6f matcher (vs 9db4c10 only this: a fill that REDUCES the AMM's
- * inventory in a mode other than 1 / 4 fails 103 invalidParams, no longer 600; mode 4 on a side with an ADL haircut is
- * still 600) reads the 1,856 B
- * OracleAmm ctx (slot stride 184; imBps / minMm per market copied at init) with the AMM entry cap — an
- * inventory-increasing fill needs the LP's total initial margin incl. the fill <= its equity / 10 (609) — and the
- * vault's withdraw rule (5x initial margin stays behind) applied only to a paying burn. Every earlier ABI (round 9's
- * 1,792 B ctx, ...) is in git history only.
+ * The code = the six ELFs round 12 runs: percolator-lean d8dee78 (LEAN_REV; upstream head 2026-12-13), whose program source
+ * equals bc2a0c6 up to comments and whose eight certified ELFs are byte-identical to bc2a0c6's (lean-svm 4adb202;
+ * lean-devnet/r12-rehearsal-d8dee78/elf-d8dee78-log.txt vs lean-devnet/gate-bc2a0c6/elf-log.txt). Round 12 runs on NEW
+ * program ids (round 11's upgrade keys are burned): the round-11 builds (core 05ee246, oracle_adapter / insurance_module
+ * 747e2c9, reward_module 4f1083d, oracle_amm_matcher e9d9b6f, percolator_vault f55ecf6 — lean-mainnet-v8.json programs.*)
+ * are verified from that manifest inside scripts/lean-mainnet-r12-migrate.ts only.
+ * Behaviour this client speaks for the new build and must NOT send to the round-11 programs: an OPEN PercolatorVault's
+ * DepositVault / WithdrawVault (ACTIVE market) carry `spotAlign` (the bound ctx + one live feed per open-leg market; mark ==
+ * feed, 509 otherwise); insWithdraw's optional 17-byte minPayout (515); EpochState 112 B (EPOCH_SIZE_V2). Unchanged for both:
+ * the 1,856 B ctx (matcher source unchanged since e9d9b6f), the 304 B vault / 152 B vault receipt, 168 B pools / 136 B
+ * receipts (InitPool rent floor 2,060,160), the 464 B Market / 976 B Portfolio / 136 B Dex; classic SPL-Token collateral only
+ * (Token-2022 support of d381ea9 is not used: mint and Dex vault must be owned by the token program passed).
  *
  * What the programs do (each line was a per-revision switch once; all of them are now simply true):
  *   core        V == SPL == C + I + R + F + B (Dex.totalBuffer). No admin key, no create fee, no surplus bucket.
@@ -55,16 +53,16 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build is deployed (the manifest's `commit`) */
-export const LEAN_REV = "f55ecf6";
-/** The deployed ELFs: exact length + sha256 (== lean-mainnet-v5.json programs.*), and the first commit that built each
- *  one byte for byte (built from the tarballs with the pinned lean-svm: lean-devnet/{42efdfa,2e5f160,cac0572,r8}/README.md). */
+export const LEAN_REV = "d8dee78";
+/** The deployed ELFs: exact length + sha256 (== lean-mainnet-v9.json programs.*), and the first commit that built each
+ *  one byte for byte (bc2a0c6: lean-devnet/gate-bc2a0c6; d8dee78 rebuilt identical: lean-devnet/r12-rehearsal-d8dee78). */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
-  percolator: { len: 92_696, sha256: "663da39ba68278a2e0309420e6be791dd30f66dd930e521051f4e86f65eef82e", since: "05ee246" },
-  oracle_adapter: { len: 23_904, sha256: "ed91119398823f35a30846d873f2fad8f06ea28ad1f24cc7b2018a18b91198a0", since: "747e2c9" },
-  reward_module: { len: 27_560, sha256: "806158183ecdd6d30920e4b7e2b3607689446027d8d995b337ed6ab6de4ebf20", since: "4f1083d" },
-  insurance_module: { len: 22_800, sha256: "142bbbf7f005bc55de8681e1827110837269405c1a70a1dbf45426e9784c479a", since: "747e2c9" },
-  oracle_amm_matcher: { len: 30_872, sha256: "be368ba10866b673e2bee93764f9f022bedaf341a219a57727f0d0bcd4ab456a", since: "e9d9b6f" },
-  percolator_vault: { len: 45_088, sha256: "0540bf83f3cb6eef6d61ac1b7d996e31f36f10970facc004f21a49c1114332ed", since: "f55ecf6" },
+  percolator: { len: 113_544, sha256: "8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4", since: "bc2a0c6" },
+  oracle_adapter: { len: 25_152, sha256: "842cdd3f4dfe9a68dcca6f9b20d4f825f1e54edd10e29bd0f5bad066da9d445e", since: "bc2a0c6" },
+  reward_module: { len: 38_256, sha256: "2f7ec17b9e492b56c9c9e6f662f06b6c7aeb2f5777056399cb8e480667d470a9", since: "bc2a0c6" },
+  insurance_module: { len: 28_056, sha256: "2281aecb52b3ed9a9c9cc17c613e858842f841943df59327e2dfdcea26006425", since: "bc2a0c6" },
+  oracle_amm_matcher: { len: 35_472, sha256: "f162fcf65b097ad8638f2a577af419b77f81f16973a45d9f59c0918e7c6d1b33", since: "bc2a0c6" },
+  percolator_vault: { len: 63_688, sha256: "c80adf988d004466fe70fe39b5159b52f17e16480834c8c910bff810a2a5d8b7", since: "bc2a0c6" },
 };
 
 /** The ABI tag a manifest must carry ("v2": the name the live manifests were written with). Throws on anything else —
