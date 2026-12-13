@@ -1,0 +1,10 @@
+16:26:49.086 OK   RB.open [rob] create portfolio 7VEbEv36FMPBatiwCCY1B4VP47ub2Ri1xScSLTcHEJ37 + InitPortfolio + DepositCollateral $100.000000 2JaGEhmhDDQGgseag4V8V6Tk7xQ1LYqS8EtQxWfJVEFCrvNtbtzBMM64PaoL35wa5Tq2SdVvBwcJp2MynuBtWyb3 | dUSDC -100.000000 | inv ok
+16:26:49.097 BTC rewardAccrued 0.749005
+16:26:49.447 FAIL RB.0.short-BTC.0 [rob] SHORT BTC fill 0 toward 10938 units ($600.000000); held 0 -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:26:49.491 BTC rewardAccrued 0.749005
+16:26:49.855 FAIL RB.1.short-BTC.0 [rob] SHORT BTC fill 0 toward 10938 units ($600.000000); held 0 -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:26:49.873 BTC rewardAccrued 0.749005
+16:26:50.225 FAIL RB.2.short-BTC.0 [rob] SHORT BTC fill 0 toward 10938 units ($600.000000); held 0 -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:26:50.270 BTC rewardAccrued 0.749005
+16:26:50.614 FAIL RB.3.short-BTC.0 [rob] SHORT BTC fill 0 toward 10938 units ($600.000000); held 0 -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+16:26:50.650 BTC rewardAccrued 0.749005; rob {"capital":"100000000","im":"0","lockedMm":"0","legs":[]}

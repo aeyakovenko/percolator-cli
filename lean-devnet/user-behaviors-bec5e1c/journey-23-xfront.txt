@@ -1,0 +1,3 @@
+16:31:23.828 OK   XF.refresh-winner-taraW-ETH [axel] RefreshLeg ETH leg of HN7iHNMk (permissionless; hostile order: a WINNER before the losers -> fronted from ETH insurance) hRyAzai4NQnbqGcRrUFVc253RpCJAiWa2S1YxLEHEMmoV6KT7EACH5QMy7kcXDCemFgNq28eGNryg9Rx67agtvv | dUSDC 0.000000 | inv ok
+16:31:25.021 OK   XF.refresh-winner-cross-ETH [axel] RefreshLeg ETH leg of 7xnjtni9 (permissionless; hostile order: the prize's winning short ETH before the losers) 2iRqztkwZoqxBAFQeBWjFaBBJS2DbWvfxx5sWfybu2bcS8xmCjBRo1dyg5uK781APgqb6Dwq5tRjyjGC5fjbV287 | dUSDC 0.000000 | inv ok
+16:31:25.030 ETH {"mark":"1477500000","status":0,"insurance":"198486739","insFronted":"41513261","buffer":"40000000","oiL":"691869","oiS":"691869","rewardAccrued":"590603"}

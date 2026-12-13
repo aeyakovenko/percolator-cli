@@ -1,0 +1,71 @@
+16:20:55.294 driver PAUSED (/tmp/lean-bc2a0c6-fl/targets.json)
+16:20:59.265 FLASH taraB 4Vu1pFbv7HJP5aaPRXyGTRv4mTLUZDDNYUHDp7PiAodv borrow $14.000000 push true @slot 532680680 | keeper ATA $0.662079, keeper pfl capital $0.000000 legs 0
+16:20:59.485 PASS-1 OK 24152 CU: keeper capital after the close $12.282182 (totalIm $3.013708, legs BTC short 1109), keeper ATA $1.774623 (= the liquidation fee)
+16:20:59.646 SIZE: 11 instructions, 22 unique accounts, 2 signers | legacy 1168 B <= 1232 | v0 + ALT 801 B (9 static keys + 13 from the table) | without the oracle push: legacy 892 B, v0 + ALT 556 B, 18 accounts
+16:20:59.646 PER-STEP (prefix simulations, same instruction list):
+16:20:59.668    start           keeper ATA $0.662079 | funder ATA $18884.999998 | keeper pfl capital $0.000000 IM $0.000000 [flat] | victim capital $0.000000 [BTC short 4094] | LP capital $1302.467663 IM $80.265131 [BTC short 10227,ETH long 675984]
+16:20:59.779    1 borrow (funder -> keeper ATA): keeper ATA +$14.000000 -> $14.662079 | funder ATA -$14.000000 | keeper capital +$0.000000 -> $0.000000 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 4094] | LP capital +$0.000000 IM $80.265131 [BTC short 10227,ETH long 675984] | 255 CU cumulative
+16:20:59.882    2 DepositCollateral (keeper portfolio): keeper ATA -$14.000000 -> $0.662079 | funder ATA +$0.000000 | keeper capital +$14.000000 -> $14.000000 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 4094] | LP capital +$0.000000 IM $80.265131 [BTC short 10227,ETH long 675984] | 2055 CU cumulative
+16:20:59.938    3 oracle push: mock-Pyth write BTC $54350.000000 + adapter Crank: keeper ATA +$0.000000 -> $0.662079 | funder ATA +$0.000000 | keeper capital +$0.000000 -> $14.000000 IM $0.000000 [flat] | victim capital +$0.000000 [BTC short 4094] | LP capital +$0.000000 IM $80.265131 [BTC short 10227,ETH long 675984] | 5431 CU cumulative
+16:21:00.049    4 Liquidate mode 1 (takeover whole leg) BTC short 4094: keeper ATA +$1.112544 -> $1.774623 | funder ATA +$0.000000 | keeper capital -$5.562723 -> $8.437277 IM $11.125445 [BTC short 4094] | victim capital +$4.142566 [flat] | LP capital +$0.000000 IM $80.265131 [BTC short 10227,ETH long 675984] | 11303 CU cumulative
+16:21:00.170    5 close vs OracleAmm: 2 RefreshLeg (LP legs) + TradeWithMatcher mode 4 NETTED (AMM inventory INCREASES) buy 4094: keeper ATA +$0.000000 -> $1.774623 | funder ATA +$0.000000 | keeper capital +$3.844905 -> $12.282182 IM $3.013708 [BTC short 1109] | victim capital +$0.000000 [flat] | LP capital -$3.877351 IM $88.376868 [BTC short 13212,ETH long 675984] | 24152 CU cumulative
+16:21:00.273    6 WithdrawCollateral $12.282182: FAILS ix#9 custom 122 stalePortfolioLeg
+16:21:00.390 FULL simulation: ix#9 custom 122 stalePortfolioLeg, 24989 CU
+16:21:00.390    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG invoke [1]
+16:21:00.390    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG consumed 510 of 1397945 compute units
+16:21:00.390    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG success
+16:21:00.390    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv invoke [1]
+16:21:00.390    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [2]
+16:21:00.390    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 737 of 1395326 compute units
+16:21:00.390    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.390    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv consumed 2866 of 1397435 compute units
+16:21:00.390    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv success
+16:21:00.390    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.390    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+16:21:00.390    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 187 of 1391054 compute units
+16:21:00.390    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 5872 of 1394569 compute units
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1143 of 1388697 compute units
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1034 of 1387554 compute units
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.391    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 invoke [2]
+16:21:00.391    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 consumed 2479 of 1384159 compute units
+16:21:00.391    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 success
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 10672 of 1386520 compute units
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 837 of 1375848 compute units
+16:21:00.391    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X failed: custom program error: 0x7a
+16:21:00.486 SEND refused in preflight: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 9: custom program error: 0x7a. 
+Logs: 
+[
+  "Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success",
+  "Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]",
+  "Program hj11fveb7AqVgENQ57Pu5AuT85
+16:21:00.486    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+16:21:00.486    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 187 of 1391054 compute units
+16:21:00.486    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 5872 of 1394569 compute units
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1143 of 1388697 compute units
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1034 of 1387554 compute units
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.486    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 invoke [2]
+16:21:00.486    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 consumed 2479 of 1384159 compute units
+16:21:00.486    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 success
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 10672 of 1386520 compute units
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 837 of 1375848 compute units
+16:21:00.486    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X failed: custom program error: 0x7a
+16:21:01.260 driver resumed (/tmp/lean-bc2a0c6-fl/targets.json)

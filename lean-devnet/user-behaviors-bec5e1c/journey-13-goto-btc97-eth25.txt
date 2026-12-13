@@ -1,0 +1,2 @@
+16:22:31.606 GOTO BTC +9.70% / ETH +2.50% (vlad-liq-zone) from BTC +8.70% / ETH +3.50% @slot 532681063
+16:22:53.848 GOTO done: BTC +9.70% ($54850.000000) / ETH +2.50% ($1537.500000) @slot 532681154 after 22 s | conservation OK

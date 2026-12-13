@@ -1,0 +1,211 @@
+NORMAL USERS ON DEVNET vs THE LEAN PROOFS -- percolator-lean bec5e1c (program bytes = bc2a0c6 bed)      2026-12-13
+=====================================================================================================================
+Question: for every user action, (1) is it normal, (2) how does the user get MONEY + PROFIT back (tokens in their own
+wallet: principal + realised PnL / LP gains / reward share, minus stated fees and real price losses), (3) is that
+provably safe and reversible by a theorem at upstream head bec5e1c whose premises hold in the reachable devnet state?
+A row's "money+profit back?" is PROVEN only when a theorem fixes the PAYOUT AMOUNT, not just that an exit lands.
+
+Files (lean-devnet/user-behaviors-bec5e1c/)
+  REPORT.txt        this file: method, findings (candidate proof gaps), counts
+  MATRIX.txt        one row per user action with its signature / code, normal?, reverse path, governing theorem
+                    file:line, money+profit back?, verdict (generated part: matrix-rows.py -> matrix-table.txt)
+  ROWS.txt          every on-chain step (python3 -I rows-table.py journey/rows.jsonl), invariant check per row
+  journey/rows.jsonl  raw rows (balances before/after, receipts, portfolio and market snapshots, invariant line)
+  journey-*.txt     console logs per phase; bed/ driver log + manifest copy; ledger.py per-user USDC ledger
+  ub.sh             wrapper (RPC from ~/.helius, masked); scripts/_ub2-devnet.ts (journey), scripts/_ub2-probe.ts
+  Client change: src/lean/insurance-module.ts insWithdraw takes the optional 17-byte minPayout (32a6816).
+
+BED (reused, not redeployed): lean-devnet/flash-liq-bc2a0c6 (bc2a0c6 ELFs, program source == bec5e1c up to comments;
+the three commits after bc2a0c6 -- a14bef2, d5eec50, bec5e1c -- are proof/doc only). percolator 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X,
+dex BijA8jVJ..., BTC GmyLTVSe... / ETH DHKdvhq4..., vault 8mRqhg1D... (LP qrFgywsD..., ctx 4NSTDrRc...), mock-Pyth feeds
+through the real oracle adapter, the bed's price driver (restarted by this run; stopped for the stale wind-down).
+IM/MM 500/250 bps, liqFee 50 bps, tradeFee 2 bps, maxMove 5 bps, maxStaleness 9000, maxFrontBps 5000, insurance and
+buffer pools cooldown 0 / delay 300, vault lockup 150 / delay 300, reward epochs 32 slots, minBatch $1.
+NOTE: when this run started the bed's oracle was 21,198 slots old (> maxStaleness 9,000) on an ACTIVE market: anyone
+could have wound it down. The driver was restarted first (oracle liveness is out of scope; recorded for the operator).
+
+USERS (fresh keys ~/.config/solana/lean-bc2a0c6-fl-devnet/ub2-*.json, 0.4 SOL + 1,000 test USDC each):
+  tara  trader (cross long BTC + short ETH, a ~18x short BTC that is liquidated, a winner held into the wind-down)
+  lars  vault LP (deposit, top-up during a price move, request with open LP legs, withdraw; 2nd receipt held)
+  ines  insurance LP (BTC + ETH; minPayout while fronted; cancel / re-request; receipt held into the wind-down)
+  bea   buffer LP (BTC + ETH; minPayout after a bad-debt charge)
+  rob   reward bidder (trades the pot past minBatch, StartEpoch, bid, settle, claim)
+  kim   keeper (refresh someone else's legs, Liquidate mode 0 / 1, unload; signs the permissionless wind-down drain)
+        + the bed's flash keeper key 4CAqsF (zero standing USDC, funder co-signs as the stand-in lender)
+  axel  attacker-ish: liquidates at the edge, dust legs, close + reopen, deposit while fronted right before a repay,
+        refreshes WINNERS before losers (fronting), clears winners first in the wind-down
+  vera  single-leg victim (~19x short BTC), vlad two-leg cross victim (short BTC + long ETH, ~19x)
+
+METHOD: as in user-behaviors-864fb73: every step built with the client builders and signed by the user; expected
+refusals SENT WITHOUT PREFLIGHT (on-chain code + signature); after EVERY step one getMultipleAccounts checks
+V == SPL == C+I+R+F+B, Σ(capital+lockedMm) == C, pool / vault share sums and pending sums, reward quote vault ==
+active + rollover + pending. Every payout with a formula is predicted from chain state first; predicted vs paid is in
+the row. Proof side (/home/ubuntu/build-tree/read-bec5e1c, read-only): the statements behind F1-F6 and every premise quoted in them were read in full by me; the other MATRIX citations were mapped by a read-only sub-agent (statements read by it, spot-checked by me) and line-checked by me;
+the d5eec50 / bec5e1c Verify files were READ, not built by this run (last green proof build known here: a14bef2).
+
+BED STATE AFTER THIS RUN: terminal. Both markets are RESOLVED; the prize and vault LP legs are cleared; every user of
+this run withdrew and closed. The bed can no longer host live-market tests.
+
+
+=====================================================================================================================
+FINDINGS: candidate proof gaps, highest impact first
+=====================================================================================================================
+F1 [proof gap] Closing a LONG against the AMM, a mode-1 (CLOSE) fill, or any close on a market that has been ADL'd has
+   no exit theorem: the op-23 / Core.dispatch reducing close is composed only for a short taker buying from a long LP,
+   mode 4, one leg, limitPrice = 0, on a never-ADL'd market
+   Devnet (tara; all landed):
+     TA.close-BTC.0 2hRMCVX9nfJxPhTDpdmfpgbofj8CyRKP8CBuMaoEH7QWghPTyHNurNUX8PqgEhycu1qCt2mPYM8v1jVjzzvYNhFV
+     TA.close-BTC.1 3LrcZ1oy83heymBAnAANYV4KekjKd6gbhzyRgiz6oGEsazs8NMPELqSSgez2bt4Y7DJfACpyNHVM8ef2mPsHFBaz
+       closing a winning LONG BTC (taker sells to the short LP) with mode 1 at the close cap 3652 of raw 3883: the BTC
+       long side was ADL'd by kim's mode-0 liquidation of the bankrupt VB (3UAfGLDg...; oiLong 21523 != rawBasisLong
+       22883 from then on), and under ADL the AMM accepts only mode-1 reducing fills (NETTED -> 600).
+     TA.partial-close-BTC 4YMEKf3s7jkBeAPLeQRqt1xxxLvEhizg29YRPoSbH4H5V4gwW8RCwZpR4gKkAPbgqLRdLnAYWCK5G47vxvrDoXRM
+       (selling a third of a long, NETTED, before the ADL).
+     (The short-ETH closes TA.close.close.ETH.0/.1 4GNpb9mu... / 4tQKxFmT... are the covered direction; they fall
+      outside the theorem only through limitPrice = 0.)
+   Theorem: dispatch_matcher_reducing_multi_exists TypedReduceOnlyMultiLegDispatch.lean:2141; its `prepare` premise
+     yields MatcherTailReady (:2113-2124: `count : offer.k = 1`, `mode : offer.mode = 4`, `side : offer.takerIsLong = 1`,
+     `limit : offer.limitPrice = 0`); MatcherPreCoreHyps (:1963-1991: `sideL : LL.side = SIDE_LONG` = the LP,
+     `sideS : LS.side = SIDE_SHORT` = the taker, `noAdlL : M.oiLong = M.rawBasisLong`, `noAdlS : M.oiShort =
+     M.rawBasisShort`). The other direction exists only at kernel level with the Core link assumed
+     (oracleAmm_and_tradeCore_reducing_offMark_exists TypedReduceOnlyOffMark.lean:3472, premise `hLink` :3493; also
+     :3585), and the kernel close cap is proven only through legCloseCapU64_noAdl_ok (TypedReduceOnlyMultiLegDispatch
+     .lean:850, :854).
+   Close by: compose the op-23 reducing close at handleTradeWithMatcher / Core.dispatch for both taker directions,
+     mode 1 and mode 4, any limitPrice the quote satisfies, and ADL'd markets (close cap floor(raw * oi / rawBasis)).
+   Status: REGRESSION -- closed #118 ("the composition at op 23 handleTradeWithMatcher / Core.dispatch") and closed #104
+     ("a reducing close against available AMM inventory is proven to succeed", any matcher price); 4570710 composes one
+     shape only.
+
+F2 [proof gap] Vault withdraw of a DELAYED vault after its LP legs are cleared (wind-down / resolved): only a theorem
+   that assumes the Core withdraw CPI
+   Devnet: WX.lars-vault-withdraw 22q9oq2fA8SXF2KxefSASYAAZc9WaysfqFETJGqmz5gfLouu3u9LG2SaNeMbKr2eH3XCW7D8qyBT2yUpSCKsHC78
+     (receipt queued before the stale stop, withdrawn after both markets resolved and the LP legs were cleared: zero
+     trailing markets, withdrawDelaySlots 300; paid 47.803157 == predicted).
+   Theorems: the discharged flat theorem vault_withdraw_dispatch_end_to_end TypedVaultCpiDischarge.lean:1634 takes
+     EndToEndVaultHyps (:1589) whose `burn : B1Hyp` has `hdel : withdrawDelaySlots = 0` (TypedVaultWithdrawExists
+     .lean:925-932); the discharged delayed theorem vault_withdraw_delayed_dispatch_general TypedVaultOpenTrailGeneral
+     .lean:2441 requires `hOpen : 1 <= mkts.length`; the any-shape handleWithdrawVault_full_exists TypedVaultWithdrawFull
+     .lean:5419 (re-exported as handleWithdrawVault_flat_trailing_exists TypedVaultWithdrawSpotSafety.lean:2291) takes
+     `C : ... -> PayContractTrail ...` (TypedVaultWithdrawFull.lean:5080) as a premise.
+   Close by: discharge PayContractTrail for the flat (zero open legs), delay > 0 case: a dispatch theorem for a matured
+     queued receipt of a vault whose markets are wound down / resolved, paying min(live, cap).
+   Status: REGRESSION -- closed #115 item 3 asked for "a vault whose markets are wound down/resolved ... admit a
+     successful WithdrawVault paying the queued entitlement", noting "after ClearDeadLeg + ClaimResolved the vault is
+     flat, but the discharged theorem still needs delay = 0"; still true at bec5e1c.
+
+F3 [proof gap] No exported theorem fixes what a winning leg's refresh credits, or what a loser's refresh repays to
+   insurance: the at-mark payout exists only inside proofs
+   Devnet: axel refreshes other users' WINNERS before the losers: XF.refresh-winner-taraW-ETH
+     hRyAzai4NQnbqGcRrUFVc253RpCJAiWa2S1YxLEHEMmoV6KT7EACH5QMy7kcXDCemFgNq28eGNryg9Rx67agtvv, XF.refresh-winner-cross-ETH
+     2iRqztkwZoqxBAFQeBWjFaBBJS2DbWvfxx5sWfybu2bcS8xmCjBRo1dyg5uK781APgqb6Dwq5tRjyjGC5fjbV287 (ETH insFronted 0 ->
+     41.513261); kim repays by refreshing the loser FK.repay-refresh-loser
+     2h581D9t2VDSEDZo6BQR7CSiW2v4iJjC1ssgDMoQtQQJRaCPSh3T2Hmy7r12XCeYi1JgJNtaBhE1e1PwcjJxYUdt (52.251803 repaid);
+     tara's realised profit came back (TA.exit.withdraw-all 37gsVYhY...: 200 in, 214.296429 out). Empirically fine.
+   Theorems: dispatch_refreshLeg_active_exists TypedLiveRefresh.lean:510 concludes RefreshPost (:445-456: lastRefreshSlot
+     + sibling frame only); settle_live_nonbankrupt_exists :379 uses winner_exists(markedPnl L M) internally but exports
+     only lastRefreshSlot / side / rawBasis / siblings; handleRefreshLeg_spec TypedTradeAndLiqSpecs.lean:327 says only
+     that settleAndRefreshLeg ran; settleAndRefreshLeg_spec TypedKernelSpecs.lean:1632 gives conservation + solvency, no
+     amount. The amount lives in the kernel Payout relation (TypedLiveRefresh.lean:29-45: pool / fronted => capital +=
+     pp, or `deferred`).
+   Close by: export the settled leg's capital / posPnl / insFronted / realizedPool effect (pp = at-mark gain; paid,
+     fronted or deferred) at RefreshLeg dispatch, and chain winner refresh -> op 7 for the amount; same for repayment.
+   Status: NEW (closed #117 asked existence only). Same root as the refresh case of closed #124's relation
+     (TypedOpenOwnerScopedNi.lean:1152-1176), which also records only that settleAndRefreshLeg ran.
+
+F4 [proof gap] InsuranceModule CancelWithdraw (op 5) has no existence theorem, so a queued LP cannot provably re-queue
+   (RequestWithdraw requires pending = 0) -- the only way to collect NAV growth after a request
+   Devnet: WI.cancel 3pKJubfjGNBRfUPhK6SReZmw5xFsS5wGPov2xSdJLQfoJTzqK99feV1dtsdXQT4nGyp5juSEENvi19qwd62brCa,
+     WI.cancel-twice 5kpvKFaAmAn2a46f3eHJrAqFw8Uu9U5KCTXfQKg9heDVKAWk28US7GzgmkkxFtp3tM7ZNJgcUTno2xX1g1WSFGjD,
+     WI2.request 2tqRCgKwNbagepzYoeGud7izSvNsMU7jjEcGtnUBBTUSNBRAjvM2NEaLR2YgrwLqGPDCeK2EZNXcj8aF4bpQ9Md8. What not
+     re-queuing costs: WX.ines-wd-min-cap paid the cap 20.000000 while live was 20.314495.
+   Theorems: compiled_cancelWithdraw_resets_start_slot TypedInsuranceSpecs.lean:1528, ins_cancel_effect
+     TypedShareLedgerOps.lean:377, ins_dispatch_cancel_run TypedShareLedgerOps.lean:1870 all take a successful run as a
+     hypothesis (untruncated grep of Percolator/Verify for cancel theorems with exists / constructive / witness /
+     dispatch: none). Request existence (TypedInsRequestCloseExists.lean:423) needs `pend0`.
+     Proof-side only (not run on devnet): PercolatorVault op 6 is the same (vault_dispatch_cancel_run
+     TypedShareLedgerVault.lean:951).
+   Close by: constructive existence for owner-signed CancelWithdraw (both pool kinds; and CancelWithdrawVault),
+     composed with a following RequestWithdraw.
+   Status: NEW (closed #109 asked RequestWithdraw and CloseReceipt only).
+
+F5 [proof gap] Buffer pool (kind 1) Deposit: no theorem fixes the depositor's minted shares
+   Devnet: FB.deposit 5LHPzBzNpmx13idnuiqMqTQVkCvdftnH6P7LRjCEbuP4n7k69sxGJWCTab6HSi6eEFSzrdMxFBb7u4vS4NFr5BVH (minted
+     50,000,000 = 50 x 20,000,000 / 20 on chain), FBB.deposit 5Xvjj9Na..., WB.deposit 5bYWhHKC...
+   Theorems: kind 0 has compiled_deposit_pricing_and_cpi TypedInsuranceSpecs.lean:958 (minted = floor(amt*S/(I+F)));
+     kind 1 only compiled_bufferDeposit_fair TypedCorePoolNavComplete.lean:1342 (buffer += amt, S <= S',
+     B*S' <= (B+amt)*S: no over-mint, no lower bound for the depositor); the kind-generic DepositPriceEquation
+     TypedShareLedgerInsDeposit.lean:124-127 fixes only newTotal = total + minted. (grep `peekPoolKind input s = .ok 1`:
+     only trace-step constructors and the fairness theorem.)
+   Close by: the kind-1 analogue of compiled_deposit_pricing_and_cpi.
+   Status: NEW (closed #107(b) asked the buffer NAV composition, not the mint). Low impact.
+
+F6 [proof gap, residual] OI > 0 wind-down drain -> resolve -> claim is composed only under a caller-supplied Plan; no
+   Plan constructor and no chain to op 7
+   Devnet (OI at StartWindDown BTC 20,611 / ETH 691,869): StartWindDown 2a9gc8cp... / 4zC4knyf...; winners first
+     3pWnZEd4... / 4jKHvAaJ...; losing LP legs ELMpRCMd... / 2CLBFe2n...; vlad bankrupt probe 2uZeazup... + clear
+     FzhejaQf... (buffer 1.498809, insFronted -> 0); resolve 5MZRRg2j... / 2mUxG5NP...; claims 2Du3Lysw... (1.503389)
+     / 4tDFkKJh... (9.832841); every user withdrew (WX.*).
+   Theorems: each step is constructive from pre-state facts (LPre TypedWindDownLosingComplete.lean:24, NPre :140), so
+     closed #102's per-step ask is met; drain_mixed_oi_zero :340 and winddown_drain_resolve_same_claimants
+     TypedWindDownClearClaim.lean:376 take `plan : Plan ...` (LosingComplete :249-262), whose step premises are stated at
+     the states reached by earlier steps; grep of `Plan` over Percolator/Verify: no theorem concludes a Plan. The
+     composed conclusion stops at a capital credit (ClearClaim :385-387).
+   Close by: construct a Plan from any reachable WINDDOWN state (or prove one exists) and chain to op 7.
+   Status: NEW, residual of closed #102 / #119. Lower impact than F1-F5.
+
+DUPLICATES of open issues (new devnet evidence only):
+  #129 -- K3.VB-mode0-bankrupt 3UAfGLDgHgub8J3TfkjNKkgkyaRmuja6yL2LuReyWpSJ1VwCk4vqyXstnPBJvQbouGEH6SmtA9NWfH6puNB1bcKs:
+    a single-leg bankrupt pre-state that is NOT cached-deficient (stored capital 0.000439 + lockedMm 1.7935 >= cachedMm
+    1.7935; live shortfall 0.382112), so MultiLegMode0Conditions.eligible / equityBreach (TypedLiqMultiLegComplete.lean
+    :188, stored values via PortfolioMarginCoherent TypedLiqMultiLegExists.lean:42) and the headline :1574 do not
+    apply, though dispatch liquidates -- #129's Close-by ("a live-MTM-breaching leg") covers it. K2.vera-mode1
+    opvxs1jz..., the flash takeover RonTYyTg... and K6.vlad-BTC-mode1 3m582rEf... are mode-1 takeovers whose only open
+    premises are Mode1MtmConditions' continuation resources (Complete :1408; TakeoverResources.pnl Final :988), i.e.
+    #129. (For K6 the bundle's sibling refresh realised vlad's ETH loss first, so at the instruction capital was 0.)
+  #130 -- R2-BTC.settle ZgaD4pEGVUtsokeUGqEbMxNWuGvfXUwJYnVsr9LfeYwnZkFJ6psLESY4zvcstV4e7VCnvicwjMkg4r4furmvTMu (burn
+    mode). The claim amount is PROVEN: R2-BTC.claim 2B4GGVxy... paid 1.024915 == floor(Q*b/(B+Bvirt)).
+
+THE COORDINATOR'S FLAGS, one line each:
+  - Winning posPnl never becoming withdrawable: not observed (axel's deferred 1.503389 and the prize's 9.832841 were
+    claimed in full, BTC resolved 100%); the AMOUNT a refresh credits is unproven at dispatch (F3).
+  - Fronted gains never repaid: not observed (ETH fronts 52.251803 and 41.513261 fully repaid by loser refresh /
+    clears); repayment amount unproven at dispatch (F3); resolve with insFronted > 0 NOT exercised.
+  - LP NAV growth not paid: pools pay min(live, exitCap) by stated rule (ines forwent 0.314495 of post-request growth);
+    collecting it needs Cancel + re-request (F4). The vault pays realised NAV only (stated in its docstring).
+  - Resolved gain paid below value: NOT exercised (BTC resolved 100%; no posPnl on ETH at resolve).
+  - Profit reducible by others' normal actions beyond the rules: none found. Seen and within the rules: ADL of
+    bystanders by a bankruptcy liquidation (tara's long shrank ~6%), the fronted-forfeit on an insurance exit
+    (ines 3.459439; minPayout protects if she waits), pro-rata bad debt in the buffer (bea 0.229268).
+
+NOT EXERCISED here: pro-rata haircut at resolve; insFronted > 0 at resolve; vault NAV growth paid out; vault
+  CancelWithdraw; AMM exit ops 7/8; a 2-bidder reward epoch; a portfolio left with an ADL dust leg.
+
+CHECKED AND NOT REPORTED:
+  - Single-leg liquidation bundles with liqFeeBps = 0 / buffer = 0 / lockedMm = 0 (TypedLiqForwardHelpers.lean:861-867,
+    TypedLiqMode1Chain.lean:33-65): superseded by the multi-leg bundles, which drop those premises and also cover one
+    leg (Mode1MtmWire TypedLiqMultiLegFinal.lean:1254 has no leg-count or fee premise); what remains is #129.
+  - vlad between MM and IM could not partially reduce (107, VD.exit.partial-close-ETH-small 39gP5B6M...): the code's own
+    requirePortfolioIm, mirrored by the theorem's multiGate premise; a full close or a top-up exits.
+  - Open-leg delayed vault withdraw VL.3 (2zVHvG45..., 386.305517 == predicted == cap): GeneralOp7TrailHyps
+    (TypedVaultOpenTrailGeneral.lean:890) are state facts; the Clock-in-CPI premise is the runtime boundary.
+    withdrawSafety_of_spot_aligned (TypedVaultSpotAlignedSufficiency.lean:423) was located, not read in full; VL.3 is
+    counted PROVEN on that basis.
+  - minPayout (32a6816) behaves as specified (515 with no writes; landed at == predicted, WI2.wd-half-fronted
+    Tto4Mzym... 16.540561). Insurance deposits price at I+F, so a deposit right before a repay gains nothing (FA 50/50).
+  - Counterparty / keeper / oracle limits seen and excluded: AMM 600 (ADL) / 602 (inventory); bea's buffer exit before
+    vlad's bad debt was charged; the bed's oracle had been stale for 21k slots when this run began.
+  - Client artefacts fixed: WithdrawVault needs live-mark + spot-align accounts; insurance 5xx codes are per program.
+
+=====================================================================================================================
+COUNTS
+=====================================================================================================================
+  MATRIX.txt (one entry per user-action group; a few ids appear in two groups): see its last line.
+  On-chain: 178 rows (ROWS.txt), every row's invariant check ok (178 / 0). Final read @532693005:
+  V == SPL == C+I+R+F+B = 1,599.832825; reward quote vaults == active + rollover + pending.
+  Every user exited to its own wallet; per-user net USDC (start 1,000 each; Σ row deltas == balance, ledger.py):
+    tara +10.066264 (cross +14.296429, liquidated short -7.634442, wind-down winner +3.404277)   axel +1.323305
+    kim -0.268937 (fees 1.966145 vs unload costs)   rob -0.841511 (churn -1.866426, reward +1.024915)
+    ines -3.459439 (fronted-forfeit)   bea -0.229268 (pro-rata bad debt)   lars -15.891326 (vault LP losses)
+    vera -6.911241 (liquidated)   vlad -20.000000 (bankrupt)
+  Every payout with a formula paid the prediction to the atom.

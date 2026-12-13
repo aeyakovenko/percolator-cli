@@ -1,0 +1,7 @@
+16:25:01.163 taraA before: {"capital":"193753386","im":"23182728","lockedMm":"11591365","legs":[{"m":"BTC","side":1,"raw":"3883","posPnl":"0"},{"m":"ETH","side":2,"raw":"162714","posPnl":"0"}]}
+16:25:02.592 OK   TA.close-BTC.0 [tara] close LONG BTC: reduce-only mode-1 CLOSE 2985 (close cap 3652 of raw 3883) 2hRMCVX9nfJxPhTDpdmfpgbofj8CyRKP8CBuMaoEH7QWghPTyHNurNUX8PqgEhycu1qCt2mPYM8v1jVjzzvYNhFV | dUSDC 0.000000 | inv ok
+16:25:03.959 OK   TA.close-BTC.1 [tara] close LONG BTC: reduce-only mode-1 CLOSE 666 (close cap 666 of raw 709) 3LrcZ1oy83heymBAnAANYV4KekjKd6gbhzyRgiz6oGEsazs8NMPELqSSgez2bt4Y7DJfACpyNHVM8ef2mPsHFBaz | dUSDC 0.000000 | inv ok
+16:25:05.302 OK   TA.close.close.ETH.0 [tara] close SHORT ETH 162714 units (NETTED fill of exactly the held size) 4GNpb9mu43GTnTx9GmDCs71zmvTscVSiPNBFAgQnTrPsTanrNPeRz6Vfofwzs98GyLXca9UV1SLtvmDsEwykLf9w | dUSDC 0.000000 | inv ok
+16:25:06.636 OK   TA.close.close.ETH.1 [tara] close SHORT ETH 63191 units (NETTED fill of exactly the held size) 4tQKxFmTpoKP27RLZppf6AXd2adHcdL8BbuBDAgnEYTbnMriHDX6ugSnxBNZqKAGz9dAcUSbUis2QosdVK4HX9Dg | dUSDC 0.000000 | inv ok
+16:25:07.925 OK   TA.exit.withdraw-all [tara] WithdrawCollateral of ALL capital $209.296429 37gsVYhYBc79zzN3ktQt3tg45VhVXSwHomcxFtcvCDLykstqrGc8DFqqxSXwygHhm58XA4qcsB5zpGXq7SbNNduR | dUSDC 209.296429 | inv ok
+16:25:09.184 OK   TA.exit.close-account [tara] CloseAccount (portfolio rent back to the owner) 2c8C1kd819AsNXYuQEEvXcjKMtKZnhFr5R9UTEQ2pQY6kRDHW22rkPv8mQPruoZZrX7xssEujdoR1aYhfzj3HcEH | dUSDC 0.000000 | inv ok

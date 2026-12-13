@@ -1,0 +1,15 @@
+16:22:08.226 BTC {"mark":"54350000000","status":0,"insurance":"300000000","insFronted":"0","buffer":"49617888","oiL":"21523","oiS":"21523","rewardAccrued":"749005"}
+16:22:09.594 LANDED  FIB.wd-min-cap [ines] Withdraw 100000000 shares, minPayout 100.000000 (cap) | predicted 100.000000 (live floor(burn*I/S) 100.000000, cap 100.000000) | I 300.000000 F 0.000000 S 300000000 (expect 515 while BTC insurance is fronted) code=null z4tvfAJByZcPsxbEneRV8VyPv2eNPVXuKFQG8ditDEMPxYAuHmdBRvY5tUhgrKM3zf9j9eKVLYUkNy5SYUdAAqP | dUSDC 100.000000 | inv ok
+16:22:10.802 REFUSED FBB.wd-min-pred+1 [bea] Withdraw 30000000 shares, minPayout 29.770733 (pred+1) | predicted 29.770732 (live floor(burn*B/S) 29.770732, cap 30.000000) | B 49.617888 F 0.000000 S 50000000 (expect 515 (buffer kind)) code=515 4Xp3SLUtWCHx9yk6C6Sf9V9WSiAMhPcMzwnD9KY2tSUeGu2fpRrUXu4fbSRbQZdMKwWLMNFsBsdqqJ6NcMLhhz9E | dUSDC 0.000000 | inv ok
+16:22:12.076 REFUSED FBB.wd-min-cap [bea] Withdraw 30000000 shares, minPayout 30.000000 (cap) | predicted 29.770732 (live floor(burn*B/S) 29.770732, cap 30.000000) | B 49.617888 F 0.000000 S 50000000 (expect 515 if the buffer paid bad debt after the request) code=515 4LuwGvhUVvwCSsqDdNZ5Xhm9xx6L4YLR5aFTKSfqXWNSGUEaKYEYuS5o8KxjziqYK9CsTRpZTVy9U5UUSfd6zWw4 | dUSDC 0.000000 | inv ok
+16:22:13.400 OK   FBB.wd-min-pred [bea] Withdraw 30000000 shares, minPayout 29.770732 (pred) | predicted 29.770732 (live floor(burn*B/S) 29.770732, cap 30.000000) | B 49.617888 F 0.000000 S 50000000 5LNDgKbBhqow1vJw3Jz2wTvTUJGzr7RgkdFJdk4ar6rxZBXmRyo5VYdRY2RUc2cmE5wjuSWbPYW8SvhQxswxy675 | dUSDC 29.770732 | inv ok
+16:22:14.656 OK   FBB.close [bea] CloseReceipt (rent back) 5wyxsLRE4zmtQiGNTQZWL8bRjZ4XYN21GfrnhsLb62fxbrfPaCfGpV3rQyzChSReiU9m9yUeD4E9xEtUcw7teK4a | dUSDC 0.000000 | inv ok
+16:22:15.930 OK   FK2.repay-refresh-vlad-BTC [kim] RefreshLeg BTC leg of 6ZuvbDtr (permissionless; a BTC loser; repays the BTC front) 4tmmoLGUANwfU1H4TPykLW6hUFpB7N8j6LL9TSGJYcoqDQ8rnrdXQxT6LU7PnddXmj9B3fPZDhL2KAQqf8YPyava | dUSDC 0.000000 | inv ok
+16:22:15.952 BTC after: {"mark":"54350000000","status":0,"insurance":"200000000","insFronted":"0","buffer":"19847156","oiL":"21523","oiS":"21523","rewardAccrued":"749005"}
+RangeError: insWithdraw: burnShares must be > 0
+    at insWithdraw (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa922e5d59c182821/src/lean/insurance-module.ts:188:26)
+    at build (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa922e5d59c182821/scripts/_ub2-devnet.ts:580:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async attempt (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa922e5d59c182821/scripts/_ub2-devnet.ts:140:54)
+    at async poolWd (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa922e5d59c182821/scripts/_ub2-devnet.ts:582:11)
+    at async bf (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa922e5d59c182821/scripts/_ub2-devnet.ts:738:3)

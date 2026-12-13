@@ -181,11 +181,14 @@ export function insDeposit(moduleProgram: PublicKey, v: VaultAccounts, a: InsMov
  *  insWithdrawPayout). Same 10 accounts with destToken in place of sourceToken. Data [2, burnShares u64] = 9 B. On a
  *  pool with a withdraw delay it needs a matured RequestWithdraw covering the burn (insQueuedWithdrawProblem) and pays
  *  no more than the request's cap (insQueuedWithdrawPayout). */
-export function insWithdraw(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs & { destToken: PublicKey; burnShares: bigint }) {
+/** `minPayout` (32a6816+): when given, the 17-byte form [2, burnShares u64, minPayout u64]; the module refuses with 515
+ *  minPayoutNotMet if the computed payout is below it (no state written). Omitted: the legacy 9-byte form (minPayout 0). */
+export function insWithdraw(moduleProgram: PublicKey, v: VaultAccounts, a: InsMoveArgs & { destToken: PublicKey; burnShares: bigint; minPayout?: bigint }) {
   const fn = "insWithdraw", burn = u64Arg(fn, "burnShares", a.burnShares);
   if (burn === 0n) throw new RangeError(`${fn}: burnShares must be > 0`);
-  const d = Buffer.alloc(9);
+  const d = Buffer.alloc(a.minPayout === undefined ? 9 : 17);
   d.writeUInt8(INS_MODULE_IX.Withdraw, 0); d.writeBigUInt64LE(burn, 1);
+  if (a.minPayout !== undefined) d.writeBigUInt64LE(u64Arg(fn, "minPayout", a.minPayout), 9);
   return new TransactionInstruction({ programId: moduleProgram, keys: moveKeys(moduleProgram, v, a, a.destToken, fn), data: d });
 }
 /** op 4 RequestWithdraw: queue `shares` of the receipt (pending = shares, unlock = slot + the pool's delay, exit cap =

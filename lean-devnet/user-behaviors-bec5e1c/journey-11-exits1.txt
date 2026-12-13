@@ -1,0 +1,10 @@
+16:21:34.982 OK   VE.exit.withdraw-all [vera] WithdrawCollateral of ALL capital $3.088759 5g1oMxzmjirjhKQnMyGbMEcsnWr56Ljds9tN1HLRJw65H94WFG1DpmgMRFEuJFgDx8Mekk65u8VFcwQYgtYNiwqz | dUSDC 3.088759 | inv ok
+16:21:36.219 OK   VE.exit.close-account [vera] CloseAccount (portfolio rent back to the owner) 38Vg2PnqFgstkuisWm1xs24xws1Do35NqHdZqXpPZhj8UYLFpbmScPRGU1F5mxzipV68s5S9NSmcrzuCnv9MfFr8 | dUSDC 0.000000 | inv ok
+16:21:36.242 taraB: {"capital":"2937083","im":"3013708","lockedMm":"1506854","legs":[{"m":"BTC","side":2,"raw":"1109","posPnl":"0"}]}
+16:21:37.563 OK   TB.close.close.BTC.0 [tara] close SHORT BTC 1109 units (NETTED fill of exactly the held size) 5zp82awvJ3ZpdMNbrqmVvARykyEYRvbPt4a7RPeHWFuTH1niTn7HSpJt8eeu5SPkyaWQAztcz1jRBwjHAdhDTSYh | dUSDC 0.000000 | inv ok
+16:21:38.817 OK   TB.exit.withdraw-all [tara] WithdrawCollateral of ALL capital $4.365558 4voEfiuRpmzngMMDemC7KPwcSSnxxMRV3Wvv5SKi2N7DjsdhHqGLB1KWU7J8aHZPJEHrX1v5VnTiW3ee72qzKqCg | dUSDC 4.365558 | inv ok
+16:21:42.066 OK   TB.exit.close-account [tara] CloseAccount (portfolio rent back to the owner) 5bkP4KwVkPuUFys6Kw18fdGZ8igdUdm2E33Yofm2yaiQovExC4gkdNtCDwB9P6DcaGf4kbdiutqYGy8ZJtH7j1g3 | dUSDC 0.000000 | inv ok
+16:21:42.085 kim: {"capital":"145107141","im":"9785718","lockedMm":"4892859","legs":[{"m":"BTC","side":2,"raw":"3601","posPnl":"0"}]}
+16:21:43.904 OK   KI.unload.close.BTC.0 [kim] close SHORT BTC 3601 units (NETTED fill of exactly the held size) 2shn1JbNrCenznvXXheSiiMRHf62LsHcCn8ikLfsvxD8pLnqQqM9iqHuzkn9NKEPLy61ej9rioXzBviYPXgKSJk3 | dUSDC 0.000000 | inv ok
+16:21:45.242 OK   KI.unload.close.BTC.1 [kim] close SHORT BTC 616 units (NETTED fill of exactly the held size) euZ9n68aT9LMJjYZbHeQo8ppcTEnM62QdQYQcwEuka3kKBkzCuo9dRMVscqoEU38Lth3dkbscK1cwRJnHiK5NUS | dUSDC 0.000000 | inv ok
+16:21:45.273 kim after unload: {"capital":"149745500","im":"0","lockedMm":"0","legs":[]}

@@ -1,0 +1,3 @@
+16:28:39.340 OK   FA.wd-min-cap [axel] Withdraw 50000000 shares, minPayout 50.000000 (cap) | predicted 50.000000 (live floor(burn*I/S) 50.000000, cap 50.000000) | I 250.000000 F 0.000000 S 250000000 37F6zjoTRLUC9nKa1UzLXXE4e3cLw8ikgd3Bo4tbjRw9hJBNrznQA1ksBTuPepBokZgAQpkEqbdhojUpbicLs28g | dUSDC 50.000000 | inv ok
+16:28:40.591 OK   FA.close [axel] CloseReceipt (rent back) 58GJUgs5QXDUSnBwAULhinVyayqKHuJ5XR5RFLRGiPtFui9MMWq57to8omKU1bghvjw4qmoJv1dg4EKYKoDLke57 | dUSDC 0.000000 | inv ok
+16:28:48.692 OK   VL.3.withdraw [lars] WithdrawVault all 397598131 queued (predicted 386.305517, exitCap 386.305517) 2zVHvG45DKjjGeFZotDiZxmv4VGpYgHFwRjAHXq48aEXYoaXkMN1mgbcmEBAZLM2DLf6VdBm2HHDDwf4XmUR9yoM | dUSDC 386.305517 | inv ok

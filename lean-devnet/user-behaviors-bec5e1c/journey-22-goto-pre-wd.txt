@@ -1,0 +1,2 @@
+16:29:35.092 GOTO BTC +10.80% / ETH -1.50% (pre-winddown) from BTC +9.70% / ETH +2.50% @slot 532682821
+16:31:04.062 GOTO done: BTC +10.80% ($55400.000000) / ETH -1.50% ($1477.500000) @slot 532683189 after 89 s | conservation OK

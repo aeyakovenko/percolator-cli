@@ -1,0 +1,24 @@
+17:09:57.587 LANDED  WD5.p1.claim.BTC.7joaRm [kim] ClaimResolved BTC for 7joaRmDg (posPnl 1.503389; resolvedNum/Den 11336230/11336230; predicted floor(posPnl*num/den) = 1.503389) (expect lands) code=null 2Du3LyswCC5BpzTh7HLR1mKziFn89LkE8JJrMCLnJNoErLPKE7eBxsyXrWwc9kyY4pUT1GsjPrW5tVJDNgmKCnT | dUSDC 0.000000 | inv ok
+17:09:57.634   claim BTC 7joaRmDg: capital 29.820012 -> 31.323401 (credited 1.503389, posPnl 1.503389, predicted 1.503389)
+17:09:58.916 LANDED  WD5.p1.claim.BTC.7xnjtn [kim] ClaimResolved BTC for 7xnjtni9 (posPnl 9.832841; resolvedNum/Den 11336230/11336230; predicted floor(posPnl*num/den) = 9.832841) (expect lands) code=null 4tDFkKJhugS2JeJToCLRvrmNTEvMUqdtJqRFxAksdoD9HUu3faxbUVxvf28QDaHanTkUEQdWCUWiP7vtCQe5utTz | dUSDC 0.000000 | inv ok
+17:09:58.935   claim BTC 7xnjtni9: capital 203.539571 -> 213.372412 (credited 9.832841, posPnl 9.832841, predicted 9.832841)
+17:09:59.817 vlad vlad-pfl: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+17:10:00.236 FAIL WX.vlad.withdraw-all [vlad] WithdrawCollateral of ALL capital $0.000000 -> 103 invalidParams | dUSDC 0.000000 | inv ok
+17:10:01.485 OK   WX.vlad.close-account [vlad] CloseAccount (portfolio rent back to the owner) 41cmh1SyAN4SLDp37TEgZ71Q7zAL1ntZATiuPpDNw4NrdBXRKWnWG5n6gLG1WqejiAUmBi1462ppJFpBDeebysSQ | dUSDC 0.000000 | inv ok
+17:10:01.516 tara tara-W: {"capital":"43404277","im":"0","lockedMm":"0","legs":[]}
+17:10:02.861 OK   WX.tara.withdraw-all [tara] WithdrawCollateral of ALL capital $43.404277 4xDrXq6J8GPVMMSkCpU2rQVmxtgPe9rLPHnD8WvB55GVARdBXJeaFCPRF7a34TC7i2nryLJKA1MVf2YfcX1LyQyj | dUSDC 43.404277 | inv ok
+17:10:04.056 OK   WX.tara.close-account [tara] CloseAccount (portfolio rent back to the owner) 5RiRKqJ2AoTB3h7AMPTm4yV5KTRekGwM7zTNowkqJFv6pGJY2FATFqBcJwJXcLnNueYBrSeEYjWZkUN4nradhcZ2 | dUSDC 0.000000 | inv ok
+17:10:04.073 axel axel-pfl: {"capital":"31323401","im":"0","lockedMm":"0","legs":[]}
+17:10:05.413 OK   WX.axel.withdraw-all [axel] WithdrawCollateral of ALL capital $31.323401 391NPzGvqhXECx14L6iQpJHx11SDE5HgKLcdQ9SMNXcDrc8siMQN7ByTSWJk41V6KKKY9H2UeqNhfwGP8ZXB4XVS | dUSDC 31.323401 | inv ok
+17:10:06.655 OK   WX.axel.close-account [axel] CloseAccount (portfolio rent back to the owner) 5GbnFtUbWyQ3fCRPs8T7UGh1AVHYvA4AeNw4don6isaW4K137Fxh9BYRNsccPqhb26sptmnPGCN59n8gwZiWcNrD | dUSDC 0.000000 | inv ok
+17:10:06.671 kim kim-pfl: {"capital":"147764918","im":"0","lockedMm":"0","legs":[]}
+17:10:08.009 OK   WX.kim.withdraw-all [kim] WithdrawCollateral of ALL capital $147.764918 53VAaumcxt1usiFQhfQMqdUSe6b6PCpbrpSGqNZD7DE8vKhHK6dt9f8SkMJrJ4uEFZuXze8Q85m39pmfHojJ5y4E | dUSDC 147.764918 | inv ok
+17:10:09.274 OK   WX.kim.close-account [kim] CloseAccount (portfolio rent back to the owner) 2ayQ6hUN55G2YyCihjrCtcxiF1oQ5B58tTbKXki3ywcftQiWXYtxKn2NiQ2pjuxZgcx3LaEyrbjdr58Popq1otyx | dUSDC 0.000000 | inv ok
+17:10:09.301 rob rob-pfl: {"capital":"98133574","im":"0","lockedMm":"0","legs":[]}
+17:10:10.620 OK   WX.rob.withdraw-all [rob] WithdrawCollateral of ALL capital $98.133574 5Uifa2h8BpSZnKsZ3p1K7e3iU5h8QBHYZAV2TkU8gUopHbmJ5eCpU155vBgbNSrNk4CcYy3MsKJV1jTv7mEe5KsN | dUSDC 98.133574 | inv ok
+17:10:11.858 OK   WX.rob.close-account [rob] CloseAccount (portfolio rent back to the owner) JjmYp34ULXYjBv66St3PXYPZsWUgE2YUBvbGpDajcddTA7nZzckmJkG5SS8wb6x8NvBpNuWqFNtvmAdQrVr1oYv | dUSDC 0.000000 | inv ok
+17:10:13.220 OK   WX.lars-vault-withdraw [lars] WithdrawVault all 51380901 after resolve (predicted 47.803157, exitCap 49.999999) 22q9oq2fA8SXF2KxefSASYAAZc9WaysfqFETJGqmz5gfLouu3u9LG2SaNeMbKr2eH3XCW7D8qyBT2yUpSCKsHC78 | dUSDC 47.803157 | inv ok
+17:10:13.260 ETH {"mark":"1477500000","status":2,"insurance":"223459448","insFronted":"0","buffer":"18501191","oiL":"0","oiS":"0","rewardAccrued":"590603"}
+17:10:14.515 LANDED  WX.ines-wd-min-cap [ines] Withdraw 20000000 shares, minPayout 20.000000 (cap) | predicted 20.000000 (live floor(burn*I/S) 20.314495, cap 20.000000) | I 223.459448 F 0.000000 S 220000000 (expect lands if the front was repaid / not written off) code=null 3ecqSDac7btMGS2ZhKY68ARRSydUuYDpqG6kJbH7i1cuMcWA99Rps6GtRSxb23CSV6SEMLxwqfDAAbaVX76yyvfW | dUSDC 20.000000 | inv ok
+17:10:15.774 OK   WX.ines-close [ines] CloseReceipt (rent back) JH79RL8GV7jGrAyb3CTZ96LbJd3PjvbPkBS57HoGyyQJmNTdJaGDkxbbwnoLJBZQJm4iRN1xbiPbptSqY6dkxVX | dUSDC 0.000000 | inv ok
+17:10:17.069 OK   WX.bea-close [bea] CloseReceipt (rent back) wV5G4ZLNQhYTe3hn7s6kdm6d79RNWAzrkoALq7tHAHR5ByN3EskyipRj6U2eYFfNt4bowo4zZKY5Yqfn2GrfW4h | dUSDC 0.000000 | inv ok

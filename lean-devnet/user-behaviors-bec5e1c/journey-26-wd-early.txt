@@ -1,0 +1,2 @@
+16:42:07.177 REFUSED WD1.early.start-BTC [kim] StartWindDown BTC (oracle age 2638 slots, maxStaleness 9000) (expect lands once age > maxStaleness, else 105) code=105 3Gvr2DoXH2aH8HoSrTyFVDdNqkod4Fd9bsR5cya53bms82tDHEkt78ESn6nRhFvVgJGCNbSkZwM6id17xV4SeHvE | dUSDC 0.000000 | inv ok
+16:42:08.460 REFUSED WD1.early.start-ETH [kim] StartWindDown ETH (oracle age 2643 slots, maxStaleness 9000) (expect lands once age > maxStaleness, else 105) code=105 2ZvBybtyRYNfJ8zZdLR1mZZ3SFRE55GFqL5N8q7sjj11bNk25Rz6a9Fr5im1ajDaezRJQHYRpi9FrRjDNWdrehZ9 | dUSDC 0.000000 | inv ok
