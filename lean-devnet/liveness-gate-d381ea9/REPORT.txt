@@ -19,8 +19,8 @@ VERDICT
 OVERALL: NO-GO for "update mainnet under the gate", at BOTH candidate builds.
   - d381ea9 (current HEAD, Token-2022 program change): the proof tree is RED (2 modules). It is also unrehearsed on
     mainnet-like history; the devnet rehearsal passed.
-  - 702425d (the last proof-only head on the b0a15c8 program bytes): the proof tree is GREEN, but 2 of 4 fund types
-    lack an exit proof and 0 of 5 prize accounts have a complete safety proof.
+  - 702425d (the last proof-only head on the b0a15c8 program bytes): the proof tree is GREEN, but only 1 of 4 fund
+    types (pool receipts) has a complete exit proof, and 0 of 5 prize accounts have a complete safety proof.
   - Empirically, every exit of every fund type worked on TWO burned devnet beds (b0a15c8 bytes == 702425d bytes, and
     d381ea9 bytes), with conservation after every step. What fails is "provably", not the code paths.
 
@@ -28,11 +28,13 @@ OVERALL: NO-GO for "update mainnet under the gate", at BOTH candidate builds.
   (1) cross + $10 canary  NOT PROVEN: live-market RefreshLeg; off-mark   NOT PROVEN: no rule-bounded non-interference
                           close of the FIRST leg of a cross (kernel-     for an OPEN portfolio
                           level, other-legs-flat premise)
-  (2) PercolatorVault LP  EXIT PROVEN [dispatch level] modulo A-READ     LP-vs-LP: PROVEN (#108, #112, #113).
-                          (StableCoreOp7TrailReadFacts discharged by a   The vault's OPEN LP portfolio: NOT PROVEN
-                          fixture only) and A-SLOT (CPI-model premise);  (same open-portfolio gap)
-                          its request step on a live market also needs
-                          the live RefreshLeg of (1)
+  (2) PercolatorVault LP  NOT PROVEN: the WithdrawVault STEP is a        LP-vs-LP: PROVEN (#108, #112, #113).
+                          universal dispatch theorem (big progress),     The vault's OPEN LP portfolio: NOT PROVEN
+                          but with LP legs open, Request and Withdraw    (same open-portfolio gap)
+                          need legs fresh this slot = the missing live
+                          RefreshLeg (L2); the LP goes flat only via
+                          (1)'s close or (4)'s drain (both unproven);
+                          plus A-READ (fixture-only) and A-SLOT
   (3) insurance / buffer  EXIT PROVEN [dispatch level], also on          NOT PROVEN: pool trace has no projection from
       receipts            WINDDOWN / RESOLVED markets                    chain history; fronting forfeited at
                                                                          ResolveMarket unbounded; F2 (no minPayout);
@@ -48,7 +50,13 @@ OVERALL: NO-GO for "update mainnet under the gate", at BOTH candidate builds.
 =====================================================================================================================
 1. WHICH BUILD, ELFs, PROOF BUILDS, AXIOMS
 =====================================================================================================================
-1.1 Upstream moved six times during this audit; each head was cloned fresh and built
+1.1 Upstream moved six times during this audit; every head was a fresh GitHub clone (diffed against a second fresh
+    clone)
+  - Build method: b0a15c8 copied .lake/packages (lean-svm b8f100f, same pin) from the 864fb73 tree and built
+    Percolator from scratch.
+  - e0d3c32 and 702425d were INCREMENTAL builds on the b0a15c8 .lake cache. Lake re-checks every module whose source or
+    deps changed, by hash; the ELF pass re-ran lean-svm build --certify.
+  - d381ea9 was built entirely from scratch (lake fetched lean-svm 4adb202).
   head      what changed                                            ELFs vs previous        proof build
   bfb6de4   start                                                   == 864fb73 pins         (stopped, upstream moved)
   b0a15c8   VAULT program change (#113 status-aware live-spot       vault only              RED: TypedVaultCpiDischarge
@@ -81,8 +89,8 @@ OVERALL: NO-GO for "update mainnet under the gate", at BOTH candidate builds.
       `TypedToken2022Guard.Token2022NoOwnerEscalation w.progId cpi`, and the callers were not updated.
     - Audit: core_entrypoint_protocol and core_entrypoint_noninterference are DISALLOWED AXIOMS [sorryAx].
   - TypedHygieneCheck.lean:180: the audit finds 0 theorems under TypedToken2022InitFixture (empty-namespace check).
-  - Unbuilt as a consequence: the root `Percolator` and HygieneCheck. No other module depends on these, so 174 of 178
-    modules built.
+  - Unbuilt as a consequence: the root `Percolator` and HygieneCheck. No other module depends on these; every other
+    module built (the axiom walk enumerates them: AuditD381ea9.lean header).
   - At 702425d everything builds, and b0a15c8's TypedVaultCpiDischarge break was fixed in e0d3c32.
 
 1.4 Axiom walks (the fixed walker of burn-verify-db65e9d/final, private constants included) and self-tests
@@ -121,7 +129,11 @@ OVERALL: NO-GO for "update mainnet under the gate", at BOTH candidate builds.
   e. Composition: [R].
 
 2.2 (2) PercolatorVault LP: RequestWithdrawVault -> delay -> WithdrawVault (open legs, delay > 0)
-    EXIT PROVEN [D] modulo A-READ + A-SLOT
+    NOT PROVEN as a fund-type chain. The WithdrawVault STEP is proven [D] modulo A-READ + A-SLOT.
+    - With LP legs open, Request and Withdraw both need FreshHypN (legs refreshed this slot), i.e. the missing
+      live-market RefreshLeg (2.1a / L2).
+    - The LP portfolio goes flat only through (1)'s close or (4)'s drain, and both are unproven.
+    - The flat, post-resolution withdraw is proven modulo A-READ / A-SLOT, but it is reached only through (4).
   a. Request: TypedVaultWithdrawFull.handleRequestWithdrawVault_delayed_exists [H].
      - Entrypoint form vault_request_delayed_exists [E at 702425d only].
      - Needs fresh vault legs on ACTIVE markets, so it depends on 2.1a.
@@ -267,15 +279,22 @@ ben's buffer)
   OUR exit, results in USDC (A / B):
     - insurance + buffer receipts, BTC / ETH: RequestWithdraw ALL -> (300 slots) -> Withdraw paid 199.999000 /
       19.999000 / 199.999000 / 19.999000 on both beds == the prediction, then CloseReceipt x4.
-    - cross: reduce-only CLOSE fills vs OUR AMM (7 rounds on A; on B 5 rounds, then NETTED for the remainder once the
-      AMM's leg in that market was gone, 125). Then WithdrawCollateral ALL 119.793804 / 119.793796 + CloseAccount.
+    - cross: reduce-only CLOSE fills vs OUR AMM.
+      - On BOTH beds, 5 rounds per leg landed. Then reduce-only was refused 125 legNotFound: vic's opposite position
+        had netted the AMM's leg away, so it was no longer the reducing counterparty (the excluded inventory case).
+      - The remainder closed with NETTED exact-size fills.
+      - So the cross did NOT finish on reduce-only fills on either bed.
+      - Then WithdrawCollateral ALL 119.793804 / 119.793796 + CloseAccount.
     - canary: reduce-only refused 121 (our AMM held the canary's own direction after the cross closed: the excluded
       inventory case). NETTED exact-size closes landed. WithdrawCollateral 11.799479 / 11.799478 + CloseAccount.
     - vault: RequestWithdrawVault ALL 1,099,621,024 shares with the LP holding 2 OPEN legs. After the delay,
       WithdrawVault on an OPEN vault with a LIVE ALIGNED feed (cranks in the same tx + ctx + feed tail, the new
       pvWithdraw spotAlign) paid 1,090.090149 / 1,090.090154 == pvQueuedPayout.
-    - liquidator takeover: 45.000000 + CloseAccount. On A the running keeper recycled its fee ATA into the portfolio
-      between the two transactions (119); it was retried with the keeper stopped.
+    - liquidator takeover: 45.000000 + CloseAccount.
+      - On A, the running keeper recycled its fee ATA into the portfolio between the two transactions (119). It was
+        retried with the keeper stopped (A devnet/21).
+      - On B both landed in the normal pass. So B's devnet/21 is only a stack trace: the portfolio was already closed.
+      - B has no 10-*.txt: lena's vault retry is in B's 09.
   Third parties:
     - lena's full vault exit was REFUSED 108 on A while vic's legs were open (5 x IM on the last LP, the excluded
       case), then paid == prediction once vic closed;
@@ -317,6 +336,18 @@ End state (both beds)
     vaults. invOk true on all rows (journey/rows.jsonl).
   - Signer audit (devnet/23, lg-sigcheck.ts): A 671 / B 649 post-burn txs. Funder only as owner of its own accounts +
     mock-feed writes; 0 loader instructions succeeded. SIGCHECK PASS on both.
+
+Not exercised on chain (no claim from devnet)
+  - The WINDDOWN / RESOLVED skip branch of the #113 alignment check with OPEN LP legs. Our vault was already flat when
+    withdrawn after the drain.
+  - A mode-1 takeover liquidation.
+  - Multi-bidder reward claims (we hold no bids).
+Not re-read in this audit: #103 (closed by 9c8b345, multi-leg liquidation existence). Liquidation is not on our exit
+path, and its statements are not cited here.
+Token-2022 check of the companion modules (grep at d381ea9): InsuranceModule and PercolatorVault contain no SPL
+transfer CPI of their own. Their only CPIs are cpiDepositInsurance / cpiWithdrawInsurance / cpiVaultTransfer7 /
+cpiInitPvPortfolio / cpiVaultAmmExit / cpiTakeoverLiquidateSigned into percProg (Core), plus a System transfer for pool
+rent. So every SPL move of a prize account goes through Core's checkDexVaultAndMint owner pins.
 
 =====================================================================================================================
 5. FINDINGS FROM THIS AUDIT (beyond the issue drafts)
