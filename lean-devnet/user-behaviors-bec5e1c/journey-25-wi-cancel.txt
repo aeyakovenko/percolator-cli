@@ -1,0 +1,4 @@
+16:36:11.667 OK   WI.cancel [ines] CancelWithdraw (queued receipt; e.g. to re-queue later at a higher NAV) 3pKJubfjGNBRfUPhK6SReZmw5xFsS5wGPov2xSdJLQfoJTzqK99feV1dtsdXQT4nGyp5juSEENvi19qwd62brCa | dUSDC 0.000000 | inv ok
+16:36:12.916 LANDED  WI.cancel-twice [ines] CancelWithdraw again with nothing queued (expect lands (idempotent) or 511) code=null 5kpvKFaAmAn2a46f3eHJrAqFw8Uu9U5KCTXfQKg9heDVKAWk28US7GzgmkkxFtp3tM7ZNJgcUTno2xX1g1WSFGjD | dUSDC 0.000000 | inv ok
+16:36:14.145 REFUSED WI.request-twice-guard [bea] bea RequestWithdraw on ines's receipt (not the owner) (expect owner mismatch) code=111 ExmXEMu6d8dX7YVTwrkLCDGcKXBzgf2GSm4FFaX9mBQo1CS6UMUYtiQ4oRx82az5ZePJAz3YUm9tMeWHcuNEyGf | dUSDC 0.000000 | inv ok
+16:36:15.408 OK   WI2.request [ines] RequestWithdraw 40000000 shares (predicted exitCap floor(sh*(I+F)/S) = 40.000000) 2tqRCgKwNbagepzYoeGud7izSvNsMU7jjEcGtnUBBTUSNBRAjvM2NEaLR2YgrwLqGPDCeK2EZNXcj8aF4bpQ9Md8 | dUSDC 0.000000 | inv ok
