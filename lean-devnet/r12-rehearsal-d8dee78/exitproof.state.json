@@ -1,0 +1,62 @@
+{
+  "steps": {
+    "deployed": {},
+    "closed": {
+      "at": "2026-12-13T18:17:10.136Z",
+      "route": "amm"
+    },
+    "withdrawn": {
+      "at": "2026-12-13T18:18:56.131Z",
+      "funderUsdc": "25637961818"
+    }
+  },
+  "signatures": {
+    "topup.canary": "5QieGUSEebhypPeRGpXXfUxG18JHcV7T6QDmuVBz9kNsS86TpFQfT7kvssiM7Fw5F5EJfdsw91fnF1NJXXJRtDMr",
+    "topup.userCross": "2WRvPSRAPZPbihbbyqjCCPuoyRDKbFG9pfp6thHs6eNbV9YKxNrmUnNCyAvVTqjLY4ZoDzRbuB8bXuLpw8uZ5RSR",
+    "close.canary.BTC.2018": "r27jEZrSN7KkoPYjMn8XUei9LGv6Zh5oggXm7sff1Rb3WrhT8rMytxqaCCkck4h9ewVPHaJSRR8HSQKF4tbG6FH",
+    "close.canary.ETH.65557": "3KiRpRa4F6W7WsU1VqaZPuAA8Ghu17JdCHKsST9nkxyLgizuYyUMZJMLUmUdPPKuQZFQHTLcrjTQ545HygQyF9zn",
+    "close.userCross.BTC.23838": "UzcHCTJoPaK9pegq8gfqH9Xkh45ViaBEp2nts3h2retfXhw1rzuVz5LhodHsLBcR8x9MoV656ooatAUJkrLjQhc",
+    "close.userCross.BTC.20093": "5tMJJSQ3kzAkbcmDPu1vPTdK9sY5FtqP98tgxdxZ8eSpE3Kp2pp8NkYoUthheu9RAreAKuap8CpENxMYzcrFYUCa",
+    "close.userCross.BTC.16348": "HUzQ1FhrrdxqGE2aCCAoLf2RkJcZZM9u1hMdoLPWrNWXpeQKqPfBQkuZj21huNBib8EJbzVuEADXMjeiujo4dka",
+    "close.userCross.BTC.12603": "5rBsVpcdLdDexHejmWqkVuFNPsS3TNRNTGLdDRiPKTid3hk4GbQKg1WyvzaWdCf963scovnJTixRkDwfnetf59dZ",
+    "close.userCross.BTC.8858": "52YLmP5HmGyucy4hZHTYuzdQ12NX7cRb99CxUGS7EYWFGnE4F5PQ7Vf1aUTcpVvYEcYaTFBCTFdXmt7MybTj8NMH",
+    "close.userCross.BTC.5113": "3pUbMYjF4G7WRSdVXLfA5K3gm15Rxgiweav8PBM4HYMkK6ZgyApY4Cj8zM5tWAMPE6ouK3qQ9pMfuW2TUisgh5Wz",
+    "close.userCross.BTC.1368": "SS8tDNa4KemPZhnyrdZPifjTshmmVFPZ78RKcfKgM5bWn1BfhEHYymcbr2UqRPWRw7oSKLCY2PZ1wiRA132a5x7",
+    "close.userCross.ETH.773332": "3fCvbGmtGt6MZvLfZK5Gbay22mnmpGJUReWrpjCuMm7hZpiCXYhdwHLapDcVD37qTjupigxagb18nTEbixpJGscJ",
+    "close.userCross.ETH.651809": "RkxSyMdnN5VrLDKdtrX9mHhdPDPDCWyMULfzRvbWe9BsBn1UiL9AKroDzfmD3JrSmgzpWv1p4ZFStUq3bWi3Wo1",
+    "close.userCross.ETH.530286": "pcztu6ps3fzZLe6NtnB9C7vXBsk1uJHoi6AbkCQBnfTrqVdGKYBWFZc9fFGx4bm1ULoPVmVYit1pGPcY5weS9VH",
+    "close.userCross.ETH.408763": "3LeKYRh1itTnfAQ41fGY7kScUJJRPbZfhSEFzhkJ1VughFx9usgYGRv4vSS5wL9mFMa7aBA56hbThJXrvFQxE11v",
+    "close.userCross.ETH.287240": "4Pohq2j9GDfFKNGNR2ykDigGbJcQCXKRgGy2YHqFsHDZpc682cTqKAmkgYUXDommvouRGncLiMn9udZzu9exGoRq",
+    "close.userCross.ETH.165717": "2f9r4AwtXLbk1im51fsXq97mBm4J7uP9HSVsrSKbFATKPZxntUJaWkUhpn8bQJdhScsLYAoUm4okGsrXM2tftRdE",
+    "close.userCross.ETH.44194": "47cph6vDPbEq958jBduDUDYSKZ6DFX7UunNZwwHe1mG777JjemQPirWgHvqba4qaLREnMdmjjVTSB9wYcmAY8onz",
+    "withdraw.canary": "5hEBPStmNhZpfKtQGxLycMB7Gof5HzM2GhkxH35vjjJfcNztVKYB63REgHcEYMQBagKRRhe3fwiHquaaHma688PD",
+    "withdraw.userCross": "4JJ4rL4PxKYDwJzD2W9LpnpaXvJ8ZzgDGmWKaZHz9cDyVZzkv148ffLqehodwNbQWWaTtyiAiLWSBm2PRGGY5apN",
+    "vault.request.2FVRNs": "6NaLzaaQSatnmwCtTKrK1A7TRTE5RjhToDQ7bVjNv6LzKBcvg9NocL6o4QW6z8W8z3JrmG8ew7GiNXEi2oYhREC",
+    "pool.request.BTC.insurance.5gZNMf": "4Z8fT6kwXnDvj6GH151eXgLXrVmsF4d4UpqYoTEhiYYHUGjnnNh7uhyp6i2ESJT1qLNvm8NsBtkk38zBUkAmCKmh",
+    "pool.request.BTC.buffer.A5PtHR": "2WXqVwA5C628eQhvNxT273WNhSLw2XApMe35D2ZAD9AHG2e6kJ1DjyCVqtRURnqHk8Eubbr9412MfGKKnDDSGADc",
+    "pool.request.ETH.insurance.D9vrrS": "5WQCZrNjYHri5muqDMUn6gZxvEYsnsMASA348WVAtu99UPiZeaCFwaCuENs12J2BJCovbsTNpng69ZLMoZmaMgNM",
+    "pool.request.ETH.buffer.FmEMtg": "2pHHLhecyte7pKGkzNQ6cKgyQf4F8v5FiAzG8idZkRii5KX5JT1BXrEP2bt5NYPa6Tewgc1CKQ9Pr9GdWRViNPAK",
+    "vault.withdraw-all.2FVRNs": "52ccNwZ7mCH5hHTLjGWcrTqWtFX8j3VzeSmmJNuc6sLKC1fit94pcd4a8SW8iKmVEFgwWjrbWFjVzSLz2shmWdjm",
+    "pool.withdraw.BTC.insurance.5gZNMf": "2Uu1CKXZGmdaaMStGzP8rz5aSjpRKB3mXw8PAU6pFXPbKdFC1kjH4MBPTJLTCAUDf1nXWnZMhvR1756fok9S4KpQ",
+    "pool.withdraw.BTC.buffer.A5PtHR": "41zbnTMP5eFaJ6Y5EbzqAQxazrHBYpK1KvFzdCAYCsDMwRVw2hSHS4fweNDHB4qWgFNMh8GGFSRbpFCoMyZRwZ8A",
+    "pool.withdraw.ETH.insurance.D9vrrS": "5CXve9KU37tGRoLZjX8BPTom3Kubh5eLXBxMXM9CaqBfSZWEbahP6ALmjPAB4Pvf3htDwq4xZVX6oKP1vaMkhFpv",
+    "pool.withdraw.ETH.buffer.FmEMtg": "5oWRrdXAAVjfNDkJ4DqXD5v6imV3hdhyFNUwfryyc2TX29ewzFaJuXMxq8PG1bR2U3ebjV5fjXrGucye8aavWFXA",
+    "close-receipts.0": "2C2NnN6QE8XPZjDmjbuzF2JLUWBh2RhQviVSD3dUUGAC8oe6f9jXRP1xzTLrRz3CheHY7DUnCArPozMvDzzP5gfB"
+  },
+  "smoke": {},
+  "queue": {},
+  "funderUsdc0": "23225018731",
+  "startedAt": "2026-12-13T18:16:24.103Z",
+  "topups": [
+    {
+      "portfolio": "AdKZ33UMS2mUH614ceiZVgeJzQ1Hyp5SrPEtN1xBanYy",
+      "usd": "350000",
+      "sig": "5QieGUSEebhypPeRGpXXfUxG18JHcV7T6QDmuVBz9kNsS86TpFQfT7kvssiM7Fw5F5EJfdsw91fnF1NJXXJRtDMr"
+    },
+    {
+      "portfolio": "HKZYvvJWL1Z75EUqkDZVAHLSoXsJ7PibFCzNx6LRtJWH",
+      "usd": "1030000",
+      "sig": "2WRvPSRAPZPbihbbyqjCCPuoyRDKbFG9pfp6thHs6eNbV9YKxNrmUnNCyAvVTqjLY4ZoDzRbuB8bXuLpw8uZ5RSR"
+    }
+  ]
+}

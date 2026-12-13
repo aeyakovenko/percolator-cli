@@ -1,0 +1,37 @@
+== percolator FTm6DFTVNUjfuc2iGxyhSg4QSmDzn6F1atin1wHA7sLm
+Account Type: Program
+Authority: none
+
+Authority: none
+Data Length: 113544 (0x1bb88) bytes
+== oracle_adapter HF9b9wW8fMdQGyNUK6g9awJog5U3jUcWJz9FUdruyZkW
+Account Type: Program
+Authority: none
+
+Authority: none
+Data Length: 25152 (0x6240) bytes
+== reward_module 2vYfBXEKG5cCzCJt4wvQpSsbugmnxE1eGAJ5yPacCUCP
+Account Type: Program
+Authority: none
+
+Authority: none
+Data Length: 38256 (0x9570) bytes
+== insurance_module 4mGGj7V6DgzwGkUARXbaVk9DH9oiybzUQm37WgH5etcs
+Account Type: Program
+Authority: none
+
+Authority: none
+Data Length: 28056 (0x6d98) bytes
+== oracle_amm_matcher GARScTkVHcTz8ibeMZE58y7Y5zgr9kVjszEH8zEAQ8nm
+Account Type: Program
+Authority: none
+
+Authority: none
+Data Length: 35472 (0x8a90) bytes
+== percolator_vault u8zMKQSSuHwvm3jEVzmkDo1qhLDeo2ALNKQjjCT1xae
+Account Type: Program
+Authority: none
+
+Authority: none
+Data Length: 63688 (0xf8c8) bytes
+exit=0

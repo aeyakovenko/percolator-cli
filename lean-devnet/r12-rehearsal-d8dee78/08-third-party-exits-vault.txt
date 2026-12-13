@@ -1,0 +1,5 @@
+THIRD PARTY 5g5N3t8ttQxviLSPSeYMPzUgtGuFDVNk96C4sY3Ri1r7 (its own key signs and pays) on DP4neReHtCuGVq89uqNRUUN8nKpLA9pQkQyuW4Dr97fz
+  vault: 2992785 shares, 2992785 queued, ready at slot 532706115
+  WithdrawVault of all shares: 5D3zNxDnWsDb8Nah2eqJQsSV2yzqFKE6fNtp3XorEpeJL86jDNtviyeGwHN47FY3pdpWV9H2Qd1pijkke8iMpVtS -> paid $2.999350 to ITS token account; the receipt is closed
+conservation: @slot 532706189 V=$2590.000650 SPL=$2590.000650 C=$1588.973273 I=$500.000000 R=$0.000043 Rew=$1.027334 B=$500.000000
+exit=0

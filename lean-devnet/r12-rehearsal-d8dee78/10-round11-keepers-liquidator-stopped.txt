@@ -1,0 +1,4 @@
+HfGkwttvYB8c6ZZq73S3bTWpsG9rkrG5qu7mjnrh8GB1: keeper pid 1898883 stopped
+DoxkqYqw6A2TLBxYmbAHcCVw5Zy8ZZFFBzFzoPANioLV: keeper pid 1898893 stopped
+liquidator pid 1898907 stopped
+exit=0

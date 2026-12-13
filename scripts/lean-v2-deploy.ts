@@ -126,7 +126,7 @@ if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends
 /** the build this runbook deploys: the five ELFs of the live round (abi.ts) */
 const REV = LEAN_REV, V2_CODE = LEAN_CODE;
 // ELF-only build of the commit with its pinned lean-svm (/home/ubuntu/build-tree/<rev>/elf-only.sh)
-const BUILD = process.env.V2_BUILD_DIR ?? `/home/ubuntu/build-tree/${REV}/percolator-lean/build`;
+const BUILD = process.env.V2_BUILD_DIR ?? [`/home/ubuntu/build-tree/${REV}/src/build`, `/home/ubuntu/build-tree/${REV}/percolator-lean/build`].find((d) => fs.existsSync(d)) ?? `/home/ubuntu/build-tree/${REV}/src/build`;
 // ONE key directory and ONE manifest per deployment; V2_KEY_DIR / V2_MANIFEST name them explicitly.
 const KEY_DIR = process.env.V2_KEY_DIR ?? (DEVNET ? (process.env.V2_DEVNET_KEY_DIR ?? `${HOME}/.config/solana/lean-${REV}-devnet`) : `${HOME}/.config/solana/lean-v2-${REV}`);
 /** V2_STOP_AFTER=markets: stop (exit 0) once step 3 is complete — the markets, their insurance / buffers / reward cfgs
@@ -384,7 +384,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     // the upgrade authority is KEPT (the funder key) on every program — recorded per program, read from chain
     (mani.programs ??= {})[p] = { id: kp.publicKey.toBase58(), sha256: h.sha256, len: V2_CODE[p].len, upgradeAuthority: h.authority };
   }
-  if (EXEC) { mani.upgradeAuthority = O.toBase58(); mani.upgradeAuthorityNote = "KEPT on all five programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address."; save(); }
+  if (EXEC) { mani.upgradeAuthority = O.toBase58(); mani.upgradeAuthorityNote = "KEPT on all six programs (round-5 decision): the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address."; save(); }
   ck.note(`TRUST: the program upgrade authority ${O.toBase58()} is KEPT on all ${PROGRAMS.length} programs (${PROGRAMS.join(", ")}) — one key that can replace program code. Check: \`solana program show <program id>\` (Authority = this key) and sha256 of the ProgramData code == the pinned ${REV} hashes (abi.ts LEAN_CODE). No other admin role exists: DEX adminless, market oracleAuth = adapter PDA, adapter cfg self-signed (no admin), insuranceAuth = module pool PDA, bufferAuth ${BUF_AUTH_MODE === "none" ? "zero" : "the funder wallet (BUFFER_AUTH=wallet!)"}, rewardRecipient = reward-module PDA, OracleAmm ctx ownerless`);
   if (ck.fails.length) throw new Error("program verification failed");
   const P = ids.percolator, ADP = ids.oracle_adapter, RM = ids.reward_module, AMM = ids.oracle_amm_matcher, INSM = ids.insurance_module, PV = ids.percolator_vault;
@@ -406,6 +406,10 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
   const fTok = getAssociatedTokenAddressSync(mint, O);
   if (DEVNET) { await getOrCreateAssociatedTokenAccount(conn, funder, mint, O); const bal = await conn.getTokenAccountBalance(fTok).then((b) => BigInt(b.value.amount)).catch(() => 0n); if (bal < 10n * PRIZE && process.env.V2_NO_MINT !== "1") await mintTo(conn, funder, mint, fTok, funder, 100n * PRIZE + 10n * LIQ); }
   const vaultRent = await rent(TOKEN_ACCOUNT_SIZE);
+  // InitDex allowFreeze: 1 on mainnet (USDC has a freeze authority), 0 on devnet's own test mint; V2_ALLOW_FREEZE=1 (devnet
+  // only) rehearses the mainnet branch on a devnet mint WITH a freeze authority (d381ea9 requireCollateralMint)
+  if (process.env.V2_ALLOW_FREEZE !== undefined && (!DEVNET || !["0", "1"].includes(process.env.V2_ALLOW_FREEZE))) throw new Error("V2_ALLOW_FREEZE is a --devnet knob: 0 or 1");
+  const ALLOW_FREEZE: 0 | 1 = process.env.V2_ALLOW_FREEZE !== undefined ? (Number(process.env.V2_ALLOW_FREEZE) as 0 | 1) : DEVNET ? 0 : 1;
   let DEX: PublicKey;
   if (mani.dex) DEX = new PublicKey(mani.dex);
   else {
@@ -413,9 +417,9 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const r = await rent(DEX_SIZE);
     need.solRent += r + vaultRent;
     const ixs = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: DEX, lamports: r, space: DEX_SIZE, programId: P }),
-      initDex(P, { dex: DEX, admin: O, mint, decimals: 6, allowFreeze: DEVNET ? 0 : 1 })];
+      initDex(P, { dex: DEX, admin: O, mint, decimals: 6, allowFreeze: ALLOW_FREEZE })];
     if (EXEC) { await send("initDex", ixs, [kp]); mani.dex = DEX.toBase58(); save(); }
-    else say(`  PLAN InitDex: Dex ${DEX_SIZE} B (rent ${sol(r)} SOL) + vault PDA token account (rent ${sol(vaultRent)} SOL), quote mint ${mint.toBase58()} allowFreeze ${DEVNET ? 0 : 1}; data ${ixs[1].data.length} B, ${ixs[1].keys.length} accounts`);
+    else say(`  PLAN InitDex: Dex ${DEX_SIZE} B (rent ${sol(r)} SOL) + vault PDA token account (rent ${sol(vaultRent)} SOL), quote mint ${mint.toBase58()} allowFreeze ${ALLOW_FREEZE}; data ${ixs[1].data.length} B, ${ixs[1].keys.length} accounts`);
   }
   const V: VaultAccounts = { dex: DEX, mint, vault: deriveDexVault(P, DEX)[0] };
   if (EXEC) { const d = parseDex((await acct(conn, DEX))!); ck.ok(d.quoteMint.equals(mint) && d.vault.equals(V.vault), `DEX ${DEX.toBase58()}: ${DEX_SIZE} B, adminless, quote mint ${mint.toBase58()}`); }
@@ -701,10 +705,13 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
       for (const o of others) for (const m of await openOf(o)) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: o }));
       for (const m of vLegs) ixs.push(refreshLeg(P, { dex: DEX, market: m, portfolio: lp }));
       if (fresh) ixs.push(SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rc, lamports: await rent(PV_RECEIPT_SIZE), space: PV_RECEIPT_SIZE, programId: PV }));
-      ixs.push(...(await pvDepositWithSubmit(incReader(conn), PV, VAc, { vault, receipt: rc, owner: O, vaultPortfolio: lp, percolatorProgram: P, sourceToken: fTok, amount, receiptSigner: fresh, openLegMarkets: vLegs }, incBind)));
+      // bc2a0c6+ (#95-C, 9b5196f): an OPEN vault's deposit also carries the bound ctx and each open leg's ctx-pinned live
+      // feed (n = 11 + 2k; mark == feed exactly, 509 otherwise); the markets in SYMS order so the feeds line up
+      const vMk = legSyms.map((sy) => mk[sy].market), spotAlign = vMk.length ? { ammCtx: new PublicKey(mani.ammVault.ctx), feeds: legSyms.map((sy) => mk[sy].feed) } : undefined;
+      ixs.push(...(await pvDepositWithSubmit(incReader(conn), PV, VAc, { vault, receipt: rc, owner: O, vaultPortfolio: lp, percolatorProgram: P, sourceToken: fTok, amount, receiptSigner: fresh, openLegMarkets: vMk, spotAlign }, incBind)));
       try { await send(label, ixs, fresh ? [rcKp!] : [], 900_000); return; }
-      catch (e) { const c = customCode(e); if (i >= 5 || (c !== 126 && c !== 106 && c !== 122 && !/BlockhashNotFound|block height exceeded/i.test(String(e)))) throw e;
-        say(`    ${label}: ${c === 126 ? "a keeper cranked the same slot (126 oracleSameSlot)" : `refused ${c ?? errName(e)}`}: once more with a fresh crank`); await sleep(1200); }
+      catch (e) { const c = customCode(e); if (i >= 7 || (c !== 126 && c !== 106 && c !== 122 && c !== 509 && c !== 300 && c !== 301 && !/BlockhashNotFound|block height exceeded/i.test(String(e)))) throw e;
+        say(`    ${label}: ${c === 126 ? "a keeper cranked the same slot (126 oracleSameSlot)" : c === 509 ? "the mark mid-ramp != the feed (509 spotDiverged)" : `refused ${c ?? errName(e)}`}: once more with a fresh crank`); await sleep(1500); }
     }
   };
   let crossPfl: PublicKey | null = null;

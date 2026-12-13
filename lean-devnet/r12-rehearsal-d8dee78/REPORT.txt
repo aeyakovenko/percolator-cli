@@ -1,0 +1,189 @@
+ROUND 11 -> ROUND 12 MIGRATION: DEVNET REHEARSAL + MAINNET DRY            percolator-lean d8dee78 (== bc2a0c6 bytes)   2026-12-13
+====================================================================================================================================
+Script: scripts/lean-mainnet-r12-migrate.ts (DRY default / --devnet / --live + CONFIRM_MAINNET=yes, state file, --until=N,
+--finish-smoke, exit 75 = waiting). Harness: lean-devnet/r12-rehearsal-d8dee78/r12.sh (Helius devnet, keys masked).
+NOTHING was sent to mainnet. Only the read/simulate DRY ran there (mainnet-dry.txt).
+
+VERDICT: the rehearsal passed end to end. Every step passed, and after the round-12 upgrade keys were burned every round-12 fund
+type of ours exited using only user signatures or permissionless instructions. The mainnet DRY passed: 35 ok, 0 failed, no
+third party in the way.
+
+------------------------------------------------------------------------------------------------------------------------------------
+1. BUILD (/home/ubuntu/build-tree/d8dee78, build-d8dee78.sh = gate-bc2a0c6 method, ELF pass only)
+------------------------------------------------------------------------------------------------------------------------------------
+Method: a fresh GitHub clone at d8dee78, with .lake copied from the bc2a0c6 tree, then an incremental lake build. Result:
+"sources == fresh-clone"; Lean 4.36.0; lean-svm rev 4adb202. All 8 ELFs report CERTIFIED for lowering, opt and refinement
+(16 CERTIFIED lines). Logs: elf-d8dee78-log.txt, setup-d8dee78.sh.
+bc2a0c6..d8dee78 program-source diff: Percolator/Core/TradeAndLiqOps.lean, docstring comments only.
+All eight sha256 values are IDENTICAL to bc2a0c6's certified build (cmp on percolator.so too):
+  percolator          113544  8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4
+  oracle_adapter       25152  842cdd3f4dfe9a68dcca6f9b20d4f825f1e54edd10e29bd0f5bad066da9d445e
+  reward_module        38256  2f7ec17b9e492b56c9c9e6f662f06b6c7aeb2f5777056399cb8e480667d470a9
+  insurance_module     28056  2281aecb52b3ed9a9c9cc17c613e858842f841943df59327e2dfdcea26006425
+  oracle_amm_matcher   35472  f162fcf65b097ad8638f2a577af419b77f81f16973a45d9f59c0918e7c6d1b33
+  percolator_vault     63688  c80adf988d004466fe70fe39b5159b52f17e16480834c8c910bff810a2a5d8b7
+  governance_module    24912  ea523d84db9903ca13fb1152d4a1ebeb6d647c3edc4b7b049a257208f316fc02   (devnet only, not deployed)
+  incentives_module    38760  34deb8aaaa2ed1f05178c59a0d3f92c7e8e393c7ab495b61dbadd7ec7e508886   (devnet only, not deployed)
+Pinned: src/lean/abi.ts LEAN_REV = "d8dee78", LEAN_CODE = the six above (since "bc2a0c6").
+
+------------------------------------------------------------------------------------------------------------------------------------
+2. CLIENT / ABI (round 11 -> d8dee78) and how each change is handled
+------------------------------------------------------------------------------------------------------------------------------------
+- core d381ea9 (Token-2022). The instruction layouts are unchanged (InitDex / CreateMarket / InitReward take the same accounts and
+  data). Mint and Dex-vault owner must equal the token program passed, and InitDex goes through requireCollateralMint. We keep
+  classic SPL USDC; the client and the deploy runbook pass TOKEN_PROGRAM_ID only. The rehearsal deployed through these paths.
+- vault 9b5196f / b0a15c8 / 7477034. An OPEN vault's DepositVault, and its WithdrawVault on an ACTIVE market, need the bound ctx
+  and one live feed per open-leg market (n = 11 + 2k), with mark == feed (509), and the deposit needs the same-slot crank.
+  pvDeposit / pvWithdraw `spotAlign` is now wired in two places:
+  * lean-v2-deploy.ts vault deposits (ported from _ub-deploy; the retry set adds 509/300/301);
+  * the r12 smoke (deposit, round-trip sim, withdraw with live mark + spotAlign).
+  It is NEVER sent to the round-11 (f55ecf6) vault, which the script exits only while its LP is flat (no trailing accounts).
+  Deposit data is 17 B (minSharesOut); minDeposit $1 <= no cap.
+- insurance 7477034. Rent floor 2,060,160 (the client already uses it). Deposit data is 9 B, or 17 B with minShares. The optional
+  minPayout guard is used ONLY on the new module: the smoke withdraws with minPayout = the prediction. The round-11 module gets
+  9-byte Withdraws. Reincarnated market = 0 NAV: n/a (fresh markets).
+- reward b8886ec. EpochState is 112 B (client EPOCH_SIZE_V2); ClaimQuote dust sweep; terminal pot below minBatch with
+  virtBids 0. No reward bidder is part of this migration. A future production bidder must use EPOCH_SIZE_V2.
+- matcher / adapter: the source is unchanged since round 11 (codegen only); the 1,856 B ctx and the AMM codes 602/603/608/609
+  are unchanged.
+Other changes:
+- scripts/lean-live-manifest.sh and _lean-lib.ts liveManifestPath now pick lean-mainnet-v9.json once it carries
+  round12CompleteAt.
+- tests/lean/live-golden.test.ts now checks the round-12 pins. Unit tests: 203 pass, 0 fail.
+- LEAN_MAINNET (constants.ts) still names the round-11 ids: update it after the live run (the new ids are not known until then).
+
+------------------------------------------------------------------------------------------------------------------------------------
+3. DEVNET REHEARSAL (files NN-*.txt in this directory)
+------------------------------------------------------------------------------------------------------------------------------------
+MIRROR of round 11 (01-04). The six live round-11 ELFs come from build-tree/f55ecf6/percolator-lean/build, with hashes
+== lean-mainnet-v8.json. They were deployed by the PRISTINE round-11 client (git archive 69c2e8d at
+/home/ubuntu/build-tree/staging/cli-69c2e8d), V2_ROUND=11, with the same shape as mainnet:
+- BTC + ETH, IM 500 / MM 250;
+- module insurance + buffer pools (delay 300) and vault (lockup 300 / delay 300), ctx cooldown 300;
+- cross 18.99x (long BTC + short ETH vs the AMM);
+- a $10 canary (02), round-11 keepers + liquidator running (03).
+04: all six mirror upgrade authorities set to none (--final) — same as mainnet.
+
+THIRD-PARTY STOP proof (05-08, r12-third.ts, with the third party's own key):
+- the third party put $2 into the BTC insurance pool, $2 into the ETH buffer pool and $3 into the vault;
+- the r12 preflight STOPPED with nothing sent, naming all three (06);
+- the third party then queued and exited by itself (07-08).
+
+09 steps 0-3 (64 ok, 0 failed), with the round-11 keepers still running:
+- step 1: the six NEW program ids deployed from the pinned ELFs (persisted --buffer keys), on-chain sha256 == pin, authority =
+  funder, no leftover buffer;
+- step 2: canary and cross topped up ($0.28 / $0.61) and closed reduce-only (mode 1) in maxFillQty slices, LP flat;
+- step 3: four pool requests plus the vault request together, all paid exactly the client's prediction; receipts closed.
+  $2,508.97 recovered.
+10: the round-11 keepers were stopped.
+11 steps 4-5 (67 ok, 0 failed):
+- TARGET $240.39 = floor((2508.968263 - 15 - 10 - 80) / 10);
+- new Dex and markets, pools (delay 300, NOT zero), vault (lockup / delay 300) + ctx (cooldown 300), the vault money deposited on
+  the live mark WITH spotAlign;
+- cross opened at 19.48x, canary at 19.88x, liquidator portfolio $80, all authorities PDAs, manifest-v9-devnet.json written.
+12: keepers + liquidator of this checkout started on the new manifest.
+13 / 13b / 13c / 13d step 6 smoke. The final runs had 0 failed; all five $1 receipts were withdrawn and closed. The checks:
+- AMM fills opened and closed on BTC and ETH;
+- FLASH trade SENT: one transaction deposit $2 -> open 208 BTC -> close -> withdraw $2 (~26.9k CU);
+- FLASH liquidation route SIMULATED: deposit -> RefreshLeg x2 -> Liquidate mode 1 on the healthy canary (other leg trailing) ->
+  withdraw, answered 116 positionHealthy;
+- cross refresh in one transaction; the funder's op 25 / op 9 refused 102;
+- per pool: minShares+1 refused 510; the one-transaction deposit -> request -> withdraw refused 513 (F2); no-request 511,
+  early 513, second request 514; after the delay, Withdraw with minPayout paid $1.000000 == the prediction;
+- vault: deposit with spotAlign but no crank SENT -> 106 on chain; one-transaction deposit -> withdraw refused 501 lockupActive
+  (the client's error-name table prints "ins.dexMismatch" for 501: cosmetic); live-mark deposit with spotAlign; early withdraw
+  refused; RequestWithdrawVault; totalPendingShares invariant; AMM exit op 7 512 -> 517, op 8 608; after delay + lockup,
+  WithdrawVault (live mark + spotAlign) paid $0.999691;
+- entry cap 602 on both sides; an opening fill against the OLD round-11 ctx refused 603;
+- keepers and liquidator seen; funding.
+Bugs found in my own script during the rehearsal, both fixed:
+(a) a mode-1 smoke close flipped the side (130); the closes are now netted;
+(b) the flash-liquidation sim needs the victim's other leg's market trailing (122), as the production liquidator does.
+14: all six NEW round-12 program upgrade authorities set to none (--final).
+15 / 15b BURN-VERIFIED EXIT PROOF. The same script's close-out ran on the round-12 manifest (R12_EXIT_PROOF=yes): 34 + 35 ok,
+0 failed, all six programs authority NONE. Every round-12 fund type exited:
+  cross             closed reduce-only vs the AMM, $115.683993 collateral withdrawn
+  canary            closed, $9.877096 withdrawn
+  BTC insurance     240,389,000 shares -> $240.389000 (== prediction), receipt closed
+  BTC buffer        -> $240.389000, closed
+  ETH insurance     -> $240.389000, closed
+  ETH buffer        -> $240.389000, closed
+  vault LP          LP flat, RequestWithdrawVault + WithdrawVault of all 1,321,595,832 shares -> $1,327.205998 == pvQueuedPayout == NAV
+  => $2,412.94 recovered with no upgrade authority anywhere.
+  (The new liquidator takeover portfolio is the liquidator key's; it was not part of this proof.)
+16: new keepers stopped. Devnet SOL used by the whole rehearsal (mirror excluded): ~1.03 SOL.
+17 MAINNET BRANCH OF STEP 4 (r12.sh freezebed). Mainnet USDC has a freeze authority, so mainnet InitDex runs with allowFreeze 1
+and goes through d381ea9's requireCollateralMint; InitReward does the same with the Dex's flag. The devnet test mint above has
+no freeze authority (allowFreeze 0), so that branch had not been exercised. To exercise it:
+- a fresh classic SPL mint with a freeze authority (82 B, 6 decimals, owner Tokenkeg);
+- fresh ids of the pinned d8dee78 ELFs;
+- lean-v2-deploy.ts --devnet with V2_ALLOW_FREEZE=1 (a new devnet-only knob) and V2_STOP_AFTER=markets.
+Result: InitDex (allowFreeze 1), CreateMarket x2 with InitAdapter + InitPool, the reward token accounts and InitReward x2
+(target WSOL, burnMode 1 = mainnet's v8 reward-cfg shape) and the first Pyth cranks all LANDED (18 ok, 0 failed).
+In addition, the r12 script now SIMULATES InitDex with the real collateral mint on the new core right after step 1, so a refusal
+stops BEFORE the close-out. That check was added after the rehearsal's step 1 had run, so its code path was not executed on
+devnet. The instruction it simulates is the one that landed on the freeze bed.
+Rehearsal reruns, for the record: the smoke took four runs (13 -> 13d) after two fixes to the script; the exit proof took two
+runs (15 stopped after step 2 because of a wrong --until in the harness; 15b finished it).
+
+------------------------------------------------------------------------------------------------------------------------------------
+4. MAINNET DRY (mainnet-dry.txt): 35 ok, 0 failed, nothing sent
+------------------------------------------------------------------------------------------------------------------------------------
+- Round-11 programs: code == v8 records, all six authorities NONE.
+- Third parties: NONE blocking (gate OK). Three foreign portfolios hold ~$0.001 dust collateral with no legs (not a stop;
+  never named). One of them is the old round-10 LP. The other 23 portfolios are empty.
+- Funds that come back: 4 pool receipts $2,746.16 + cross & canary $354.34 + vault shares $3,772.28 - close fees ~$2.75
+  = ~$6,870.03, plus 0.0034 SOL of receipt rent.
+- Target prize: floor((6870.03 - 15 smoke - 10 canary - 80 new liquidator portfolio) / 10) = ~$676.50 x 10 = $6,765.00 (r11 was
+  $686.54). The cross plan comes out at 18.99x.
+- Top-up needed at step 2: the canary is at 2.87% equity (MM 2.5%), so it needs a $4.53 top-up. The wallet holds $148.64:
+  enough. The canary may be liquidated before the run; the script handles either case.
+- Operator item: the round-11 liquidator takeover portfolio 8HF8rg… holds $45. It needs the LIQUIDATOR key (the script signs
+  with the funder only); withdraw it after stopping the round-11 liquidator.
+- SOL for the six deploys: 0.78844 SOL of program + ProgramData rent KEPT (percolator 0.29324, adapter 0.06563,
+  reward 0.09938, insurance 0.07311, matcher 0.09221, vault 0.16486). On top of that:
+  * a transient buffer of at most 0.29280 SOL, refunded by its deploy;
+  * ~0.06 SOL of fees;
+  * 0.044 SOL of new-account rent;
+  => ~0.89 SOL spent or locked, ~1.19 SOL at the peak.
+  The funder holds 10.839 SOL: OK. (The cluster's current rent is ~2,580 lamports per byte, which is why this is below the older
+  ~2.1 SOL estimate.)
+- Waits: 2800-slot queues ~10 min at 215 ms/slot; ~308 deploy write transactions.
+
+------------------------------------------------------------------------------------------------------------------------------------
+5. ROUND-12 PARAMETERS (round 11's unless noted; the DRY prints them under [ROUND-12 PARAMETERS])
+------------------------------------------------------------------------------------------------------------------------------------
+programs    six NEW ids (key dir ~/.config/solana/lean-v2-d8dee78), d8dee78 ELFs, upgrade authority = funder, KEPT (not burned
+            by the script); governance / incentives NOT deployed
+Dex         NEW, adminless, classic SPL USDC EPjFWdd5…Dt1v (allowFreeze 1)
+markets     BTC + ETH: IM 500 / MM 250 (20x max), liqFee 50, tradeFee 2 (100% to the reward pot), maxMove 5, maxStaleness 9000,
+            minMm $1, funding cap 5 bps / 8 h + fundingBpsPerStep 1, maxFrontBps 5000, oracleAuth = Pyth adapter PDA (60 s,
+            50 bps conf), rewardRecipient = reward PDA (auctions on)
+insurance   module pool, cooldown 0 + withdraw delay 2800 slots (r11 values; the delay blocks the atomic round trip, proven
+            513), receipt = TARGET
+buffer      module BUFFER pool (bufferAuth = its PDA), cooldown 0 + delay 2800, receipt = TARGET
+vault/ctx   NEW vault: lockup 2800 + delay 2800, no cap, minDeposit $1, probe $20. NEW ownerless ctx: profile tight,
+            maxUtil 20000, cooldown 2800, maxFeedAge 300 s
+prize       TARGET = floor((recovered - $15 smoke - $10 canary - $80 liquidator) / 10). NEW vs r11: the $80 liquidator portfolio is
+            inside the reserve because the Dex is new. 4 receipts x TARGET, cross + LP = 6 x TARGET
+cross       one portfolio, long BTC + short ETH vs the AMM, PRIZE_LEVERAGE max (95% of IM limit, >= 18x)
+canary      $10 at the IM limit (~20x)
+liquidator  shared takeover portfolio $80 on the new Dex
+Zero delays are refused by the script in every mode (R12_*_DELAY / LOCKUP / COOLDOWN must be > 0). Cooldown stays 0 as in
+round 11 (the withdraw delay alone blocks the round trip); R12_INS_COOLDOWN_SLOTS can raise it if the owner prefers.
+
+------------------------------------------------------------------------------------------------------------------------------------
+6. BLOCKERS / OPEN ITEMS
+------------------------------------------------------------------------------------------------------------------------------------
+BLOCKER (owner's gate, mainnet-update-proof-gate.md relaxed form): the NO-REGRESSION proof audit at d8dee78 (every round-11
+safety / exit theorem still holds; every change since round 11 is proven or strictly safer) was NOT part of this task. The last
+green proof build known here is a14bef2. This rehearsal covers only the smoke + burn-and-exit half of the gate.
+OWNER DECISIONS:
+- prize: the new $80 liquidator portfolio is taken from the recovered money (TARGET ~$676.50 vs $686.54). The alternative is
+  to fund it from the wallet's own $148.64 (R12_LIQ_USD=0 for the reserve plus a manual deposit), which keeps ~$684.50;
+- pool cooldown stays 0 as in round 11.
+OPERATOR ITEMS:
+- the round-11 liquidator portfolio ($45) needs the liquidator key;
+- the canary top-up ($4.53 today) comes from the wallet;
+- LEAN_MAINNET and the README must be updated after the live run;
+- back up ~/.config/solana/lean-v2-d8dee78/*-keypair.json (the round-12 program ids).
