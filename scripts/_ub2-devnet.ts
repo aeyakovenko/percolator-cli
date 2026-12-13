@@ -189,8 +189,11 @@ async function vaultRequestIxs(n: Name, receipt: PublicKey, shares: bigint) {
   return [...lm, ...ixs, pvRequestWithdraw(PV, { vault: VAULT, receipt, owner: user(n).publicKey, vaultPortfolio: LP, percolatorProgram: P, shares, openLegMarkets: legs })];
 }
 async function vaultWithdrawIxs(n: Name, receipt: PublicKey, burn: bigint) {
-  const { ixs, legs } = await vaultRefreshIxs();
-  return [...ixs, pvWithdraw(PV, VA, { vault: VAULT, receipt, owner: user(n).publicKey, vaultPortfolio: LP, percolatorProgram: P, destToken: tokOf(user(n).publicKey), burnShares: burn, openLegMarkets: legs })];
+  // bc2a0c6+ (#113, 9d47475): WithdrawVault checks live spot alignment on ACTIVE markets -> live mark + ctx/feeds trailing
+  const syms = await vaultLegSyms(), active = (await Promise.all(syms.map(mkt))).some((m) => m.status === 0);
+  const lm = active ? await liveMark(syms) : [], { ixs, legs } = await vaultRefreshIxs();
+  const spotAlign = legs.length ? { ammCtx: CTX, feeds: legs.map((m) => FEED(symOfMarket(m))) } : undefined;
+  return [...lm, ...ixs, pvWithdraw(PV, VA, { vault: VAULT, receipt, owner: user(n).publicKey, vaultPortfolio: LP, percolatorProgram: P, destToken: tokOf(user(n).publicKey), burnShares: burn, openLegMarkets: legs, spotAlign })];
 }
 const exitArgs = async (n: Name) => { const { ixs, legs } = await vaultRefreshIxs(); return { ixs, a: { vault: VAULT, vaultPortfolio: LP, percolatorProgram: P, matcherProgram: AMM, matcherCtx: CTX, openLegMarkets: legs } as any }; };
 
@@ -400,7 +403,7 @@ async function misuse() {
 
 // ------------------------------------------------------------------ reward
 async function rewardPhase(s: Sym, tag: string, bid: bigint) {
-  const n: Name = "ben", kp = user(n), cfgK = new PublicKey(mani.markets[s].rewardCfg), cfg = parseRewardCfg((await acct(conn, cfgK))!), m = await mkt(s);
+  const n: Name = (process.env.UB_REWARD_USER as Name) ?? "ben", kp = user(n), cfgK = new PublicKey(mani.markets[s].rewardCfg), cfg = parseRewardCfg((await acct(conn, cfgK))!), m = await mkt(s);
   say(`reward ${s}: rewardAccrued ${U(m.rewardAccrued)} rollover ${U(cfg.rolloverQuote)} minBatch ${U(cfg.minBatchQuote)} status ${m.status} activeEpoch ${cfg.activeEpochAcc?.toBase58() ?? "none"}`);
   const epKp = accKey(`${tag}-epoch`), ep = epKp.publicKey; st.acc[`${tag}-epoch`] = ep.toBase58(); save();
   const ok = await step(`${tag}.start-epoch`, n, `StartEpoch ${s} (fresh ${EPOCH_SIZE_V2} B EpochState; pot = rollover ${U(cfg.rolloverQuote)} + accrued ${U(m.rewardAccrued)}; market status ${m.status})`, async () => [
@@ -723,12 +726,117 @@ async function exits1() {
   // VB (flash test victim, bankrupt-liquidated): capital 0, flat -> nothing to withdraw (its keys are the bed's)
 }
 
+
+async function bf() {
+  const inesB = ACC("ines-FIB"), beaB = ACC("bea-FBB");
+  say(`BTC ${J(mktLine(await mkt("BTC")))}`);
+  await poolWd("FIB.wd-min-cap", "ines", "BTC", 0, inesB, "cap", "attempt", "515 while BTC insurance is fronted");
+  await poolWd("FBB.wd-min-pred+1", "bea", "BTC", 1, beaB, "pred+1", "attempt", "515 (buffer kind)");
+  await poolWd("FBB.wd-min-cap", "bea", "BTC", 1, beaB, "cap", "attempt", "515 if the buffer paid bad debt after the request");
+  await poolWd("FBB.wd-min-pred", "bea", "BTC", 1, beaB, "pred", "step");
+  await poolClose("FBB.close", "bea", beaB);
+  // who owes the BTC front: the unrefreshed BTC shorts (vlad). The keeper refreshes them.
+  await refreshOne("FK2.repay-refresh-vlad-BTC", "kim", ACC("vlad-pfl"), "BTC", "a BTC loser; repays the BTC front");
+  say(`BTC after: ${J(mktLine(await mkt("BTC")))}`);
+  await poolWd("FIB.wd-min-cap-2", "ines", "BTC", 0, inesB, "cap", "attempt", "lands if the front is repaid, else 515");
+  if (await acct(conn, inesB) && (await rcOf(inesB)).shares === 0n) await poolClose("FIB.close", "ines", inesB);
+}
+
+
+async function vladExit(args: string[]) {
+  const w = ACC("vlad-pfl"), tag = args[0] ?? "VD.exit";
+  say(`vlad: ${J(summarizePfl(await pfl(w)))}`);
+  const l = await legOf(w, "ETH");
+  if (l) {
+    await attempt(`${tag}.partial-close-ETH-maxfill`, "vlad", `reduce LONG ETH by maxFillQty 99523 of ${l.rawBasis} (NETTED sell; portfolio between MM and IM)`, "lands, or 107 if a partial off-mark close must leave IM", async () => fillIxs("vlad", w, "ETH", false, 99_523n));
+    await attempt(`${tag}.partial-close-ETH-small`, "vlad", `reduce LONG ETH by 10000 of ${l.rawBasis} (NETTED sell)`, "lands or 107", async () => fillIxs("vlad", w, "ETH", false, 10_000n));
+    await attempt(`${tag}.close-ETH-mode1`, "vlad", `reduce-only mode-1 CLOSE 99523 (takerIsLong = held side)`, "121 (the LP is long ETH too: not bilateral) or lands", async () => fillIxs("vlad", w, "ETH", true, 99_523n, TRADE_MODE.CLOSE));
+  }
+}
+
+
+/** tara closes her winning cross (BTC long is ADL'd: mode-1 CLOSE of the exact close cap; ETH short: NETTED) and
+ *  withdraws principal + realised PnL */
+async function taraClose() {
+  const a = ACC("tara-A"), n: Name = "tara";
+  const p0 = await pfl(a); say(`taraA before: ${J(summarizePfl(p0))}`);
+  for (let i = 0; i < 4; i++) {
+    const l = await legOf(a, "BTC"); if (!l) break;
+    const m = await mkt("BTC"), cap = legCloseCapExact(l.rawBasis, m.oiLong, (m as any).rawBasisLong);
+    const q = cap > 2985n ? 2985n : cap;
+    if (q <= 0n) break;
+    const ok = await step(`TA.close-BTC.${i}`, n, `close LONG BTC: reduce-only mode-1 CLOSE ${q} (close cap ${cap} of raw ${l.rawBasis})`, async () => fillIxs(n, a, "BTC", true, q, TRADE_MODE.CLOSE, [MK("ETH")]), [], { note: pnote(a) });
+    if (!ok) break;
+  }
+  await closeAll("TA.close", n, a);
+  await withdrawAllAndClose("TA.exit", n, a);
+}
+
+
+/** rob trades BTC round trips (opening fills pay the 2 bps fee into the BTC reward pot) until the pot reaches minBatch */
+async function robChurn(args: string[]) {
+  const n: Name = "rob", k = await openPortfolio("RB.open", n, "rob-pfl", 100_000_000n); watchBed("rob", k);
+  for (let r = 0; r < Number(args[0] ?? "3"); r++) {
+    const m0 = await mkt("BTC"); say(`BTC rewardAccrued ${U(m0.rewardAccrued)}`);
+    if (m0.rewardAccrued >= 1_050_000n) break;
+    await openTo(`RB.${r}.short-BTC`, n, k, "BTC", false, 600_000_000n);
+    await closeAll(`RB.${r}.close`, n, k);
+  }
+  say(`BTC rewardAccrued ${U((await mkt("BTC")).rewardAccrued)}; rob ${J(summarizePfl(await pfl(k)))}`);
+}
+
+
+/** BTC long legs under the long-side ADL: reduce-only mode-1 CLOSE of the exact close cap, per fill <= maxFillQty */
+async function closeLongCap(idp: string, n: Name, k: PublicKey) {
+  for (let i = 0; i < 8; i++) {
+    const l = await legOf(k, "BTC"); if (!l) return;
+    const m = await mkt("BTC"), cap = legCloseCapExact(l.rawBasis, m.oiLong, (m as any).rawBasisLong);
+    const q = cap > 2985n ? 2985n : cap;
+    if (q <= 0n) { say(`${idp}: close cap 0 for raw ${l.rawBasis}`); return; }
+    if (!(await step(`${idp}.${i}`, n, `close LONG BTC: mode-1 CLOSE ${q} (close cap ${cap} of raw ${l.rawBasis})`, async () => fillIxs(n, k, "BTC", true, q, TRADE_MODE.CLOSE), [], { note: pnote(k) }))) return;
+  }
+}
+async function robChurn2(args: string[]) {
+  const n: Name = "rob", k = ACC("rob-pfl");
+  for (let r = 0; r < Number(args[0] ?? "3"); r++) {
+    const m0 = await mkt("BTC"); say(`BTC rewardAccrued ${U(m0.rewardAccrued)}`);
+    if (m0.rewardAccrued >= 1_050_000n) break;
+    await openTo(`RL.${r}.long-BTC`, n, k, "BTC", true, 400_000_000n);
+    await closeLongCap(`RL.${r}.close`, n, k);
+  }
+  say(`BTC rewardAccrued ${U((await mkt("BTC")).rewardAccrued)}; rob ${J(summarizePfl(await pfl(k)))}`);
+}
+
+
+/** state held into the stale wind-down: queued vault / insurance / buffer receipts, a winner and a loser */
+async function wdSetup() {
+  // vault receipt queued and held
+  const n: Name = "lars", rcKp = accKey("lars-pv2"), rc = rcKp.publicKey; st.acc["lars-pv2"] = rc.toBase58(); save();
+  await step("WV.deposit", n, "DepositVault $50 on a 2nd receipt (held into the wind-down)", async () => vaultDepositIxs(n, rc, true, 50_000_000n, 1n), [rcKp]);
+  { const r = parsePvReceipt((await acct(conn, rc))!); await step("WV.request", n, `RequestWithdrawVault all ${r.shares} (held into the wind-down)`, async () => vaultRequestIxs(n, rc, r.shares), [], { note: async () => parsePvReceipt((await acct(conn, rc))!) }); }
+  // ETH insurance + buffer receipts, queued, held
+  const wi = await poolDep("WI", "ines", "ETH", 0, 40_000_000n); await poolReq("WI", "ines", "ETH", 0, wi);
+  const wb = await poolDep("WB", "bea", "ETH", 1, 20_000_000n); await poolReq("WB", "bea", "ETH", 1, wb);
+  // winners into the wind-down: tara short ETH, axel long BTC
+  const t = await openPortfolio("TW.open", "tara", "tara-W", 40_000_000n); watchBed("taraW", t);
+  await openTo("TW.short-ETH", "tara", t, "ETH", false, 90_000_000n);
+  const x = ACC("axel-pfl");
+  await openTo("AXW.long-BTC", "axel", x, "BTC", true, 150_000_000n);
+}
+
+
+async function xfront() {
+  await refreshOne("XF.refresh-winner-taraW-ETH", "axel", ACC("tara-W"), "ETH", "hostile order: a WINNER before the losers -> fronted from ETH insurance");
+  await refreshOne("XF.refresh-winner-cross-ETH", "axel", CROSS(), "ETH", "hostile order: the prize's winning short ETH before the losers");
+  say(`ETH ${J(mktLine(await mkt("ETH")))}`);
+}
+
 const [phase, ...rest] = process.argv.slice(2);
 const PH: Record<string, (a: string[]) => Promise<void>> = {
   users: () => users(), trader: (a) => trader(a), refresh: refreshPfl,
   "trader-open": () => traderOpen(), "victims-open": () => victimsOpen(),
   liq: async (a) => { await liqAttempt(a[0], a[1] as Name, a[2].length > 30 ? new PublicKey(a[2]) : ACC(a[2]), a[3] as Sym, Number(a[4]) as 0 | 1, a[5] ?? "see code", BigInt(a[6] ?? "0"), a[7] ? ACC(a[7]) : undefined); },
-  exits1: () => exits1(), "axel-misc": () => axelMisc(), users2: () => users2(), fp: () => fp(), fp2: () => fp2(), fp3: () => fp3(), vlt: (a) => vlt(a),
+  xfront: () => xfront(), "wd-setup": () => wdSetup(), "rob-churn": (a) => robChurn(a), "rob-churn2": (a) => robChurn2(a), "tara-close": () => taraClose(), "vlad-exit": (a) => vladExit(a), bf: () => bf(), exits1: () => exits1(), "axel-misc": () => axelMisc(), users2: () => users2(), fp: () => fp(), fp2: () => fp2(), fp3: () => fp3(), vlt: (a) => vlt(a),
   markets: async () => { for (const x of SYMS) say(`${x} ${J(mktLine(await mkt(x)))}`); }, outsider: () => outsider(), lp: () => lp(), pools: () => pools(), misuse: () => misuse(), reward, victim,
   "winddown-open": () => winddownOpen(), winddown, inv: final,
   // tom-wd holds LONG BTC against the LP's SHORT: a reduce-only mode-1 CLOSE (takerIsLong = held side) of half of it

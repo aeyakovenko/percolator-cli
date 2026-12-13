@@ -1,0 +1,20 @@
+16:27:12.687 BTC rewardAccrued 0.749005
+16:27:14.157 OK   RL.0.long-BTC.0 [rob] LONG BTC fill 0 toward 7292 units ($400.000000); held 0 58MsLLuWtfk4EVjNiHG8KK3RZXVC6v7jUANEeAHH6kq5LWT9cjGuPDMJRXgLvnGsKWef1Y3qVY2Mw2qVomGieuE7 | dUSDC 0.000000 | inv ok
+16:27:15.455 OK   RL.0.long-BTC.1 [rob] LONG BTC fill 1 toward 7292 units ($400.000000); held 3173 3MzFiDzRryHweFuAg8Zy9PDxo1e7xHYka6BGvwxTmqB9gfb5q4RoDi9fLfiLqGu77KAiSa4qqgARgCDrMnGLQ5mH | dUSDC 0.000000 | inv ok
+16:27:15.781 FAIL RL.0.long-BTC.2 [rob] LONG BTC fill 2 toward 7292 units ($400.000000); held 6346 -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+16:27:17.073 OK   RL.0.close.0 [rob] close LONG BTC: mode-1 CLOSE 2985 (close cap 5969 of raw 6346) 3zyhu9kUhvSEQiv9VN6gh9D4stsRqoMSzzSbqUAUVJjjTpic5Usz73kBgHt4i5n1J7M3K8iBZgenzPnVdEmDpxeK | dUSDC 0.000000 | inv ok
+16:27:18.406 OK   RL.0.close.1 [rob] close LONG BTC: mode-1 CLOSE 2983 (close cap 2983 of raw 3172) 339VgVsKiP8xBAie1u9Kwp3nmBh6fXJmWfrocBPEKZPCowXB4AE75i5KhHzn2yEC94xKWiUKC1KX3scVjUjwxyF3 | dUSDC 0.000000 | inv ok
+16:27:18.438 BTC rewardAccrued 0.879989
+16:27:19.718 OK   RL.1.long-BTC.0 [rob] LONG BTC fill 0 toward 7292 units ($400.000000); held 0 5HsbVVgUAEcyBb7zHtMWi9tiPreG9BqjYX6dZFgvvsQUVdgQkvF97pMBqeMaYURznPDCgp2ncuusaEE4SyPvB1Xb | dUSDC 0.000000 | inv ok
+16:27:21.047 OK   RL.1.long-BTC.1 [rob] LONG BTC fill 1 toward 7292 units ($400.000000); held 3173 3EKusqPpaXjEjcMAiwFumt5epuC3TTqBae8HnQ37TCyP2CFGQrjhZzWDVN5csXhXpELpDSkwhjwy5sGrZq29JDoY | dUSDC 0.000000 | inv ok
+16:27:21.376 FAIL RL.1.long-BTC.2 [rob] LONG BTC fill 2 toward 7292 units ($400.000000); held 6346 -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+16:27:22.732 OK   RL.1.close.0 [rob] close LONG BTC: mode-1 CLOSE 2985 (close cap 5969 of raw 6346) 45a6c3u2o5czRWfYhZDVX5nBitYxxHiD7PvU6a9T8MkxSKWFjmbhGGMCsYXrWX9PxyEtVcxaiSweTdZmrCDQ7tc | dUSDC 0.000000 | inv ok
+16:27:24.069 OK   RL.1.close.1 [rob] close LONG BTC: mode-1 CLOSE 2984 (close cap 2984 of raw 3172) JMzUYbtK4qbUQ6NztG9JJ58s8E74km97e2FHexhVSEDT5Fg5ruujKDwsLe7J473B6TRCrtAsuUNYG41SMCHKEJn | dUSDC 0.000000 | inv ok
+16:27:24.100 BTC rewardAccrued 1.010973
+16:27:25.452 OK   RL.2.long-BTC.0 [rob] LONG BTC fill 0 toward 7292 units ($400.000000); held 0 5oE3EssPPA2AkHagk3LKT22v6r8XZbwKu3UdKnZ9yV283rYVwgzoTEtAriNxsmCwmJ5iUNNhJfGxPsReAGRefVGk | dUSDC 0.000000 | inv ok
+16:27:26.755 OK   RL.2.long-BTC.1 [rob] LONG BTC fill 1 toward 7292 units ($400.000000); held 3172 33aSosQ7iCE4eCHVszQay1LLX2ywi1L2ApHwDUEPBhgGKuZNTUfp4fSrXGsEBNAfGuhGGK2QWH9PacrL7jv5Cv9i | dUSDC 0.000000 | inv ok
+16:27:26.990 FAIL RL.2.long-BTC.2 [rob] LONG BTC fill 2 toward 7292 units ($400.000000); held 6344 -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+16:27:28.334 OK   RL.2.close.0 [rob] close LONG BTC: mode-1 CLOSE 2985 (close cap 5968 of raw 6344) 4G62Y3otVbmzebDfVgyGdbfyUiDTsDHRCcJfr8fmwGWyMg2XNtRJtdkSdZTLvHWPKkjm1NDopynnAoZoeH81Se5c | dUSDC 0.000000 | inv ok
+16:27:29.686 OK   RL.2.close.1 [rob] close LONG BTC: mode-1 CLOSE 2983 (close cap 2983 of raw 3171) 54pFQHEHbwgmg1BGPFsipfcPJkebkPH21aNvyvgRckrRuL9cKFFm5MYwitk5t9DB2cnu8U3FvqfsKHEZGTsk3GMa | dUSDC 0.000000 | inv ok
+16:27:29.718 BTC rewardAccrued 1.141957
+16:27:29.750 BTC rewardAccrued 1.141957; rob {"capital":"98133574","im":"0","lockedMm":"0","legs":[]}

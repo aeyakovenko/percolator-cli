@@ -1,0 +1,9 @@
+16:27:39.680 reward BTC: rewardAccrued 1.141957 rollover 0.000000 minBatch 1.000000 status 0 activeEpoch none
+16:27:41.036 OK   R2-BTC.start-epoch [rob] StartEpoch BTC (fresh 112 B EpochState; pot = rollover 0.000000 + accrued 1.141957; market status 0) 6Bkpf5Coz12CPi1afntZsGJuwbUcAafwggYiZd23pVxZCP5M2ZrT2wtQFodxbsLTTknuxbv472xFa734brGX7JF | dUSDC 0.000000 | inv ok
+16:27:42.311 OK   R2-BTC.bid [rob] SubmitBid 10000000 lamports of wSOL (fresh bid receipt) 4wh8wHaJfnTTdNWkGP8MHTqASgp8yymwy6xqqxYHkPz7s1avjRQHncAdUKNkm9gSEC5MyLLM64dGGUooPxSeHkSa | dUSDC 0.000000 | inv ok
+16:27:43.560 REFUSED R2-BTC.claim-early [rob] ClaimQuote before the epoch is settled (expect refused (not settled)) code=410 4cpwsLpBagZSQAoperjyePY3JMG2yG4phSdqf379dTmhrDg4kGPv2SLJSF1MbonG1g8EZMjxZUQvVqSHp2o59WJQ | dUSDC 0.000000 | inv ok
+16:27:45.326 REFUSED R2-BTC.settle-early [rob] SettleEpoch before endSlot (expect refused (epoch open)) code=410 3CpAfwkiYYzncBehzG8DHdsFdSWrauy7U7YsLXnUmazyvx4nbuwFnGYrcq1mCGQyi2jTtbyNihzvHHrAqPQHJSuw | dUSDC 0.000000 | inv ok
+16:27:45.335   waiting for slot 532682378 (R2-BTC epoch end; now 532682365, 13 to go)
+16:27:52.354 OK   R2-BTC.settle [rob] SettleEpoch (permissionless) ZgaD4pEGVUtsokeUGqEbMxNWuGvfXUwJYnVsr9LfeYwnZkFJ6psLESY4zvcstV4e7VCnvicwjMkg4r4furmvTMu | dUSDC 0.000000 | inv ok
+16:27:53.614 OK   R2-BTC.claim [rob] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 1.024915; Q 1.141957 B 10000000 Bvirt 1141957) 2B4GGVxyScoemiyHaBqfTkNbb5Hsr7sEK1qfQv4BP12VciyTqpXWy2p9JvkFBsGujiwLLNh4qK7hQxt1qjS26yQ1 | dUSDC 1.024915 | inv ok
+16:27:55.363 REFUSED R2-BTC.claim-twice [rob] ClaimQuote again on the closed receipt (expect refused) code={"InstructionError":[1,"IllegalOwner"]} 27gEdPEvvf6RECJ982FhrCDxpSrtAackHfCdqwd4RFkKXX15qMV9pDPcM39q1vrKbbo8LRvM85ngd3k29Xv7FqKA | dUSDC 0.000000 | inv ok

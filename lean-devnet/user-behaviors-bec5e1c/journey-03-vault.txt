@@ -3,3 +3,5 @@
 16:20:06.745   vault refresh: skipped counterparty refreshes that fail alone: CWZanu:107
 16:20:14.678   vault refresh: skipped counterparty refreshes that fail alone: CWZanu:107
 16:20:16.014 OK   VL.2.deposit [lars] DepositVault $100 (top-up DURING the price move (BTC -> +8.7%, ETH -> +3.5%)) 5WeSFYMn8VQFU248seQe7EMj6WhWFy3FBFpv2x3vREp53ZSNdpKMsgKBmMYteVW4NL4mGR7em1P6vbJe5VnejZsq | dUSDC -100.000000 | inv ok
+16:25:23.643 REFUSED VL.0.withdraw-early [lars] WithdrawVault before the delay / lockup (expect 501/514) code={"InstructionError":[7,"NotEnoughAccountKeys"]} 2jWibSDpvDniuVqoyeWg4kbbYbsih3qWJCbm2MxaZVkwPBeERZRxipNAhSxK6crWPLdedyoRvxcYo3BnfXvjnWp3 | dUSDC 0.000000 | inv ok
+16:25:36.343 OK   VL.3.request [lars] RequestWithdrawVault 397598131 shares (all) with the vault's LP legs open p8knrA7igGsVokss2vsULbgfmqb5vDsX7bNZ8LmU1nk8mEXHPe4F1KUZyBCeqNGTaYDzCHEp8dfAZSuYAbx443y | dUSDC 0.000000 | inv ok

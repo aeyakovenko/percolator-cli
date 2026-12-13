@@ -1,0 +1,2 @@
+16:26:34.010 reward BTC: rewardAccrued 0.749005 rollover 0.000000 minBatch 1.000000 status 0 activeEpoch none
+16:26:34.368 FAIL R1-BTC.start-epoch [rob] StartEpoch BTC (fresh 112 B EpochState; pot = rollover 0.000000 + accrued 0.749005; market status 0) -> 408 reward.belowMinBatch | dUSDC 0.000000 | inv ok
