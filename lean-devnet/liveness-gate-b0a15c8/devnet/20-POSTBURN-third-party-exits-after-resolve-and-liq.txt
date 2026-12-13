@@ -1,0 +1,21 @@
+03:50:01.133 wes wes-pfl: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+03:50:01.574 FAIL WD6.wes.withdraw-all [wes] WithdrawCollateral of ALL capital $0.000000 -> 103 invalidParams | dUSDC 0.000000 | inv ok
+03:50:02.867 OK   WD6.wes.close-account [wes] CloseAccount (portfolio rent back to the owner) Uoo7K8AHExoWhtJuD65Ru8xRgGnfNMDoYTkxQ4HP9TGvUaHN4yazuZ4dbTg2uTCwNYzAmWtqCqXegATSvsFKkdk | dUSDC 0.000000 | inv ok
+03:50:02.927 tom tom-wd: {"capital":"77403632","im":"0","lockedMm":"0","legs":[]}
+03:50:04.226 OK   WD6.tom.withdraw-all [tom] WithdrawCollateral of ALL capital $77.403632 3GFBLRUkNmkTFukaeRUa6YZRM714bQgGTZLd4rWou5qwjeTEi6xLgkwaeovFtywwVfKewz8aJi7DnRiwNkY6Mjcb | dUSDC 77.403632 | inv ok
+03:50:05.446 OK   WD6.tom.close-account [tom] CloseAccount (portfolio rent back to the owner) 2PL9k3bHpCwMjizScLpLunwy2JJtDcuJVb6SnVGZW3kvhjV21ro1nfagRCSTohFtruD2Pt4TKPBSSbwCssdvNYmN | dUSDC 0.000000 | inv ok
+03:50:08.589 OK   LH2.request [lena] RequestWithdrawVault all 592584 5LitysVweam5LWYjSXztnkv1viARCsHFA6dDi5UtaWi2rEjQDDuFijJ6ceL5cKbDrmZEcMotvnQQDUYD7idc3Bwd | dUSDC 0.000000 | inv ok
+03:50:11.774 OK   PIw.withdraw [lena] Withdraw all 60000000 queued shares (predicted 60.000000: live 60.000011, cap 60.000000; market insurance 60.001012, insFronted 0.000000) 2z4YDRCQQHNGRz4xBd2ypjGeyG1VpXTKQrdPwo5SymzSrKtPNLBhj6V4avqfBQsgKMr1cA8V7q7xqnbrggn4ZtZF | dUSDC 60.000000 | inv ok
+03:50:13.058 REFUSED PIw.double-withdraw [lena] Withdraw again with nothing queued (expect 511) code=108 3cX1ct1JAnVsMdLWzWvQyv9HtgRGGcrdxWhYeauia8jKMXNELo6wnQ3LajUGk8wuQpF88SEh4DtqZXsxbkCFT5XU | dUSDC 0.000000 | inv ok
+03:50:14.320 OK   PIw.close-receipt [lena] CloseReceipt (rent back) 57TpKrHV9rS9f51m9Tek5LLFWT4fD3n8GRURx6TBzasNnE1XC3DHZxdovRU4Yi3HJ3VDM695jHCCVNMvRmJKnJyr | dUSDC 0.000000 | inv ok
+03:50:16.968 OK   PBw.withdraw [ben] Withdraw all 40000000 queued shares (predicted 38.560999: live 38.560999, cap 40.000000; market buffer 38.561964, insFronted 0.000000) J1FDbCLQuEY3sKMMZ684vfcU9vrUhLQtdMKkMRtH67u1CWToMyj3GyXAzYgtsuHNvpKWNesTubqQgophimsLLVp | dUSDC 38.560999 | inv ok
+03:50:18.243 REFUSED PBw.double-withdraw [ben] Withdraw again with nothing queued (expect 511) code=108 2osnDJVipJNNrvjBeCkgbEH4p32PRNe7xdijhPy3xEyRACk4GpJwZKMqQHxiA54fBqvGeD9v9owvgo19GpVf189Q | dUSDC 0.000000 | inv ok
+03:50:19.531 OK   PBw.close-receipt [ben] CloseReceipt (rent back) 3gMB88Z8bHgbHtxVz21VnoeDY3PYyuxVHrYcgPXbFvYoKDYD9ssT6J1gmDnQVAAXVffkF8oWEP7a39XkeNRE7dx3 | dUSDC 0.000000 | inv ok
+03:50:20.895   waiting for slot 532493326 (vault delay; now 532493077, 249 to go)
+03:50:50.958   waiting for slot 532493326 (vault delay; now 532493201, 125 to go)
+03:51:22.544 OK   LH2.withdraw [lena] WithdrawVault all 592584 (predicted 282.885918, cap 282.885918) 5wymsLtfsog4GtQxR7b6y47v69GnTW4UAgm6Yq4UuzbykDtrKEVxL3Sx82Fqusxt21eS4JMFQR9AXMF8fyqVDjGX | dUSDC 282.885918 | inv ok
+03:51:23.980 nX.cross: portfolio Bod7xuPhcWxa1PrhCgS9tm1wys5aY1BEVQA5M5HCn4tZ gone
+03:51:24.009 nX.canary: portfolio GmCSc5isZQXChZvgmcSxV5bYfZnNhe45ciqAS2EDD358 gone
+03:51:24.038 nX.liq before: {"capital":"45000000","im":"0","lockedMm":"0","legs":[]}
+03:51:24.137 skip nX.liq.withdraw-all (recorded)
+03:51:24.447 FAIL nX.liq.close-account [liq] CloseAccount (portfolio rent back to the owner) -> 119 nonzeroState | dUSDC 0.000000 | inv ok

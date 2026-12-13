@@ -1,0 +1,3 @@
+22:55:18.617 OK   nE.canary.open [us] create portfolio GmCSc5isZQXChZvgmcSxV5bYfZnNhe45ciqAS2EDD358 + InitPortfolio + DepositCollateral $10.000000 4Uoip87WE2d7EHNYLG95YbGt1SRoYy6Cfsyw9Dz6hqTYXgWXDq2jT9ipSTWzNsL1Cu9RFyRQbMuEhjVvHbKBEUuG | dUSDC -10.000000 | inv ok
+22:55:20.013 OK   nE.canary.long-BTC.0 [us] LONG BTC fill 0 toward 1800 units ($90.000000); held 0 3MtBiNuh954w9xkfWaJS2K28Lj8UX3rDW8x9Vk4ZzsCyFopWWBZbWmbrNTb7ecdBApuAyUSUB97duZFNYnwbauE5 | dUSDC 0.000000 | inv ok
+22:55:21.452 OK   nE.canary.short-ETH.0 [us] SHORT ETH fill 0 toward 60000 units ($90.000000); held 0 3Jj2KcQoRTMhxvMGaLh7FjsUMbqRRsM3PvQBJP1QczhAm544iGaMe91hcuXNUUH4MKiikiPDpP7uvNTmy9mumDCw | dUSDC 0.000000 | inv ok

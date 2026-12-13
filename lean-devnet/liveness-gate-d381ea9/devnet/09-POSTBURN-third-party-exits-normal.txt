@@ -1,0 +1,20 @@
+05:09:52.127 OK   LH1.request [lena] RequestWithdrawVault all 299438838 vBU9y6DsKto4b77Qk6cxjxD9BBc8pt8Grusd1sosU6VsBUPxuWySgg97HdL4pxKakWUE5hNdtUiDSZmDiWh5abx | dUSDC 0.000000 | inv ok
+05:09:54.731 OK   PIh.withdraw [lena] Withdraw all 100000000 queued shares (predicted 100.000000: live 100.000000, cap 100.000000; market insurance 100.001000, insFronted 0.000000) xMn5nUertTCJykW728mhqGM4jfgB6J3V4kPQJciubbhSnx5C6G1XPgvjHCWMGjp73ccNxGshHxy7gBVmGi5yPt8 | dUSDC 100.000000 | inv ok
+05:09:55.959 REFUSED PIh.double-withdraw [lena] Withdraw again with nothing queued (expect 511) code=108 4ymCEsuaWkFoXJk6f16XR3QjKJEvZs3XXPPm1hxDgW226ECHDmkzj4iuHQDfZMsJ5uY95PED34YPWdFXo6ydoog5 | dUSDC 0.000000 | inv ok
+05:09:57.236 OK   PIh.close-receipt [lena] CloseReceipt (rent back) 2Y9SdWbkqCTDkBhNrB7rs7TakrwRWFzvnbiWRd7kpe1knZfybAgTuFR5YewNfdSsbQ2BBwhJNj1ZUFkkMQ9SysqE | dUSDC 0.000000 | inv ok
+05:09:59.906 OK   PBh.withdraw [ben] Withdraw all 50000000 queued shares (predicted 50.000000: live 50.000000, cap 50.000000; market buffer 50.001000, insFronted 0.000000) 5x5rqGrxLKer8L97tDznAY6GQ4RGGsnCxetyYjV26fRoY18FTVihznP3AgZP8uaCzEYCTyw6hCB9DZmUGhzVC9Kz | dUSDC 50.000000 | inv ok
+05:10:01.130 REFUSED PBh.double-withdraw [ben] Withdraw again with nothing queued (expect 511) code=108 2idaqDd6AVpdM3u3gUvJ8oEVQh9ePoDHBXdzT7NRcQ2YbJtsGYr8gwo3bJR4XVdjBUGq1SzGxZDs7WWTMsXtwwen | dUSDC 0.000000 | inv ok
+05:10:02.421 OK   PBh.close-receipt [ben] CloseReceipt (rent back) 5y31G2tyijx5TXveqpynToqkB8mwE4s13GDJtSNWhvZbt5jR1Q7oCpqmqRfySF9K2qZvubywC7sHoT3Wnzg88kLD | dUSDC 0.000000 | inv ok
+05:10:03.727 vic after: {"capital":"12306724","im":"36090000","lockedMm":"18045000","legs":[{"m":"BTC","side":2,"raw":"7200","posPnl":"0"},{"m":"ETH","side":1,"raw":"240000","posPnl":"0"}]}
+05:10:05.218 OK   V5.close.BTC.0 [vic] close SHORT BTC 7200 units (NETTED fill of exactly the held size) 5oQ9jPFXv82R7CU1mNiDgQ8zVhywZsFAGuu9gwugepYVdYXj8SZrvM6qU19m3XYQNjkt8Z4KEUvdJq5Viu5FdHdR | dUSDC 0.000000 | inv ok
+05:10:06.592 OK   V5.close.ETH.0 [vic] close LONG ETH 240000 units (NETTED fill of exactly the held size) 45dqbpE4BGzxGPKUSDhFuYE7XFfpGDjZ29TeFeGE22txfKutFdbFoMegeNoAHQ6oioYxJ84td1WPiho5e1bGq7zH | dUSDC 0.000000 | inv ok
+05:10:08.011 OK   V5.close.BTC.1 [vic] close SHORT BTC 4215 units (NETTED fill of exactly the held size) 3rbxPWRvkEQK1fkQUM1PdKEvzRAnhVxvVkmFznvXEt9CucBb5Jbhg8UrwpnTwrgdASTVNAg6ZfFNkXwexYSoQEDZ | dUSDC 0.000000 | inv ok
+05:10:09.324 OK   V5.close.ETH.1 [vic] close LONG ETH 140477 units (NETTED fill of exactly the held size) 2biH4ZL8YBvxQcyKcXbeFpeih3bm8L8HvL7H69D6pWYQBU9MEtPMjthsGygCDMtz5eYxwAzLWKyPm7xrX5o4Tfaw | dUSDC 0.000000 | inv ok
+05:10:10.651 OK   V5.close.BTC.2 [vic] close SHORT BTC 1230 units (NETTED fill of exactly the held size) 56eYD7tykvwfdmVLY9u8Fo4XmeVYY8zFz1vmzL4D9PwCFn7UhcUH141KJvgvzdRW8h2PCtJSW29YKyrdKePBLN7 | dUSDC 0.000000 | inv ok
+05:10:11.982 OK   V5.close.ETH.2 [vic] close LONG ETH 40954 units (NETTED fill of exactly the held size) mUCFCVAHsSEARJCqEdiYCKz74A4498bH8NAycAd2BCFCMSvNuhYxbvWcr4UVDvRm6ACw4WwumAwx8fbysb1PFbq | dUSDC 0.000000 | inv ok
+05:10:13.411 OK   V6.withdraw-all [vic] WithdrawCollateral of ALL capital $29.846459 27kDfR3dnCJJqr9xL9tEAG3ThmE8z53zb9aiomTXkV4kiRwXvNMBqYvhBVh1qf3vb5hPpDGQApybUyiB8K6AgoN1 | dUSDC 29.846459 | inv ok
+05:10:14.686 OK   V6.close-account [vic] CloseAccount (portfolio rent back to the owner) 5JghcYQ4BsLPA45ofpWnxiMzdwKJyq6ggXwVmNieXuUj6tt22GXz1BrycdqwWtRYBb7T8VrkKy1DB4kgn7P53qNp | dUSDC 0.000000 | inv ok
+05:10:15.863   waiting for slot 532513234 (vault delay; now 532513032, 202 to go)
+05:10:45.924   waiting for slot 532513234 (vault delay; now 532513157, 77 to go)
+05:11:17.447 OK   LH1.withdraw [lena] WithdrawVault all 299438838 (predicted 296.843478, cap 296.843478) 3F5dG8EJCB7E7QjoXJvq9hcLpBajorY2xSc2uE6NcLWanBRxqUrDhmZXEFWAmbvt9fFbd5BTzTY2bXsj2wbawptU | dUSDC 296.843478 | inv ok
+05:11:19.034 INV OK @532513295 V=1.630635 SPL=1.630635 C=0.506257 I=0.002000 R=0.000013 F=1.120365 B=0.002000 | 1 pfl, 0 ins rc, vault 0 rc shares 1000 pend 0 | rew 6rv6 qv=0.000000 act+roll+pend=0.000000; rew As49 qv=0.000000 act+roll+pend=0.000000

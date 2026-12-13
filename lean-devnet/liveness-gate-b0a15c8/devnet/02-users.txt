@@ -1,0 +1,12 @@
+22:53:32.296 user tom Dq4jynokJTNEJnVbRQTehAqT4z9oc4t6DaffayNqGDeh SOL 1 USDC 2000.000000
+22:53:32.489 olga: faucet refused (500 Internal Server Error: Internal server error); retry
+22:53:47.610 olga: faucet refused (500 Internal Server Error: Internal server error); retry
+22:54:02.746 olga: faucet refused (500 Internal Server Error: Internal server error); retry
+22:54:17.864 olga: faucet refused (500 Internal Server Error: Internal server error); retry
+22:54:32.995 olga: faucet refused (500 Internal Server Error: Internal server error); retry
+22:54:48.118 olga: faucet refused (500 Internal Server Error: Internal server error); retry
+22:55:04.897 user olga 4RmvHLphR7RZVMbijLBZBBKV7gCmyqB9eARxDJL6pHa6 SOL 0 USDC 2000.000000
+22:55:07.809 user vic F4GchwMYJ6B4amvGPia6vA5tWLLubrzJc1RnJz71STrR SOL 1 USDC 2000.000000
+22:55:10.373 user lena 99kYNB9HaHTrdefStfJMus9GdaBkN4R4qf6XUqzP2PWo SOL 1 USDC 2000.000000
+22:55:13.035 user ben GYELpRt5XTWRtQfjc4JCEQyTWfpzBzQUFRsxiMJ8uCgh SOL 1 USDC 2000.000000
+22:55:15.840 user wes BG93i8qUNh5kz2pY1HjpcYQQeEGmQV4AXnd1YVEGwFbb SOL 1 USDC 2000.000000

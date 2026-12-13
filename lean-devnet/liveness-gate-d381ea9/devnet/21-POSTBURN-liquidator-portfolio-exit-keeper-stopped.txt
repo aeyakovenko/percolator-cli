@@ -1,0 +1,6 @@
+TypeError: Cannot read properties of null (reading 'length')
+    at expect (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa81a3db5f25de34e/src/lean/parsers.ts:22:9)
+    at parsePortfolio (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa81a3db5f25de34e/src/lean/parsers.ts:127:3)
+    at pfl (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa81a3db5f25de34e/scripts/_lg-devnet.ts:153:37)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Object.liq-final (/home/ubuntu/percolator-cli/.claude/worktrees/agent-aa81a3db5f25de34e/scripts/_lg-devnet.ts:604:109)

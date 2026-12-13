@@ -1,0 +1,9 @@
+23:03:34.653 skip wE.pool.BTC0 (recorded)
+23:03:34.657 skip wE.pool.BTC1 (recorded)
+23:03:34.659 skip wE.pool.ETH0 (recorded)
+23:03:34.660 skip wE.pool.ETH1 (recorded)
+23:03:34.661 skip wE.vault (recorded)
+23:03:34.663 skip wE.cross.open (recorded)
+23:03:34.823 skip wE.canary.open (recorded)
+23:03:35.203 FAIL wE.canary.long-BTC.0 [us] LONG BTC fill 0 toward 1773 units ($90.000000); held 0 -> 603 oracleAmm.utilCapExceeded | dUSDC 0.000000 | inv ok
+23:03:36.520 OK   wE.canary.short-ETH.0 [us] SHORT ETH fill 0 toward 60606 units ($90.000000); held 0 4je2asyWGdqGwQwAkqGogjqb5jkVEyxaPkHS59GwRTJoXUeNNnx5zSRqY4B7EQ7HSo5YQBh6oq2wAHvMq9CAQTQc | dUSDC 0.000000 | inv ok

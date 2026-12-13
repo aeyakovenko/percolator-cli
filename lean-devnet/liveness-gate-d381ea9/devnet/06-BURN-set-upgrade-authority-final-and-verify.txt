@@ -1,0 +1,86 @@
+all 6 ELFs e_flags 3 (SBPF v3): --final (no incinerator needed)
+OK   RPC genesis EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG == devnet
+OK   percolator QEekVsD8mvj4aqDynoo4MiJGNa5oM8RS5XsLubKKt7H: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4 == pin (113544 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   oracle_adapter GiYq6ziSjaqyVXhmzbZgZhtQXBtqfS4jag6ce8P4RJdr: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 842cdd3f4dfe9a68dcca6f9b20d4f825f1e54edd10e29bd0f5bad066da9d445e == pin (25152 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   reward_module DStTQraXUnERDcd6HjqnbmgBuaJcsbACHwdLEPXPR8iL: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 29ed4ae04f1f50fded414ffa3840ab0065cadfc4540e0ccc6bf2bd35828cfb2f == pin (37920 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   insurance_module uPE7Tk3CLjFcVK6jjHyF118gUwpVLvTawgikN3fjTUG: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 4243de1b656408c527727146224894e46c71dd42eb2de3176277b0a4de1598f5 == pin (27920 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   oracle_amm_matcher 6ssVLzEeTyqLyoMMqxC1UXCBRydao7hXAVKbxSNCHqRc: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 f162fcf65b097ad8638f2a577af419b77f81f16973a45d9f59c0918e7c6d1b33 == pin (35472 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+OK   percolator_vault 8N1gxQZ5Wpu9JVyN8x8aixYWXxSDf8SoFtca9SDJyAXb: in this bed's manifest + key dir, absent from every mainnet file, on-chain code sha256 c80adf988d004466fe70fe39b5159b52f17e16480834c8c910bff810a2a5d8b7 == pin (63688 B), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+== all guards passed; burning (--final) the upgrade authority of the 6 programs
+-- percolator QEekVsD8mvj4aqDynoo4MiJGNa5oM8RS5XsLubKKt7H
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- oracle_adapter GiYq6ziSjaqyVXhmzbZgZhtQXBtqfS4jag6ce8P4RJdr
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- reward_module DStTQraXUnERDcd6HjqnbmgBuaJcsbACHwdLEPXPR8iL
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- insurance_module uPE7Tk3CLjFcVK6jjHyF118gUwpVLvTawgikN3fjTUG
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- oracle_amm_matcher 6ssVLzEeTyqLyoMMqxC1UXCBRydao7hXAVKbxSNCHqRc
+{
+  "authority": "none",
+  "accountType": "program"
+}
+-- percolator_vault 8N1gxQZ5Wpu9JVyN8x8aixYWXxSDf8SoFtca9SDJyAXb
+{
+  "authority": "none",
+  "accountType": "program"
+}
+== percolator QEekVsD8mvj4aqDynoo4MiJGNa5oM8RS5XsLubKKt7H
+ProgramData Address: G9RmkDP4DKDaJPPc7p8FDYKwNystkoNQvg6sd8ek3FW9
+Authority: none
+Last Deployed In Slot: 532510896
+Data Length: 113544 (0x1bb88) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532510896, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4 (pin 8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4)
+== oracle_adapter GiYq6ziSjaqyVXhmzbZgZhtQXBtqfS4jag6ce8P4RJdr
+ProgramData Address: 9ct3NKr4S1aN39QR9HcqnZg1jy97otsQuvURYMgvTh3T
+Authority: none
+Last Deployed In Slot: 532510936
+Data Length: 25152 (0x6240) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532510936, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 842cdd3f4dfe9a68dcca6f9b20d4f825f1e54edd10e29bd0f5bad066da9d445e (pin 842cdd3f4dfe9a68dcca6f9b20d4f825f1e54edd10e29bd0f5bad066da9d445e)
+== reward_module DStTQraXUnERDcd6HjqnbmgBuaJcsbACHwdLEPXPR8iL
+ProgramData Address: 8A8wU47fyjjDBAJvm2kjgMLz8jfRe6JcDnpuyEaUxfio
+Authority: none
+Last Deployed In Slot: 532510968
+Data Length: 37920 (0x9420) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532510968, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 29ed4ae04f1f50fded414ffa3840ab0065cadfc4540e0ccc6bf2bd35828cfb2f (pin 29ed4ae04f1f50fded414ffa3840ab0065cadfc4540e0ccc6bf2bd35828cfb2f)
+== insurance_module uPE7Tk3CLjFcVK6jjHyF118gUwpVLvTawgikN3fjTUG
+ProgramData Address: 95gxuGSs26tVQzewhjKakvq4evJDec3zF8n24PGKKzbr
+Authority: none
+Last Deployed In Slot: 532510994
+Data Length: 27920 (0x6d10) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532510994, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 4243de1b656408c527727146224894e46c71dd42eb2de3176277b0a4de1598f5 (pin 4243de1b656408c527727146224894e46c71dd42eb2de3176277b0a4de1598f5)
+== oracle_amm_matcher 6ssVLzEeTyqLyoMMqxC1UXCBRydao7hXAVKbxSNCHqRc
+ProgramData Address: 5iuiHGYGqmh9BHa2s442hLnrB6EG5wq8R8owK1p2s8Sk
+Authority: none
+Last Deployed In Slot: 532511020
+Data Length: 35472 (0x8a90) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532511020, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 f162fcf65b097ad8638f2a577af419b77f81f16973a45d9f59c0918e7c6d1b33 (pin f162fcf65b097ad8638f2a577af419b77f81f16973a45d9f59c0918e7c6d1b33)
+== percolator_vault 8N1gxQZ5Wpu9JVyN8x8aixYWXxSDf8SoFtca9SDJyAXb
+ProgramData Address: rrdH1rgonFH9jpDmQTprSqQvTJDTH2Q6qv8k85UdraK
+Authority: none
+Last Deployed In Slot: 532511048
+Data Length: 63688 (0xf8c8) bytes
+   raw ProgramData: owner BPFLoaderUpgradeab1e11111111111111111111111, tag 3, slot 532511048, upgrade_authority option byte 0 (None = BURNED)
+   on-chain code sha256 c80adf988d004466fe70fe39b5159b52f17e16480834c8c910bff810a2a5d8b7 (pin c80adf988d004466fe70fe39b5159b52f17e16480834c8c910bff810a2a5d8b7)
+== 6 of 6 programs report Authority: none
+== a post-burn upgrade attempt (write-buffer + upgrade of the core with the funder as authority) MUST fail:
+Error: Program QEekVsD8mvj4aqDynoo4MiJGNa5oM8RS5XsLubKKt7H is no longer upgradeable
+   (exit 1; the attempt used OUR buffer keypair 2yF8TiU3h4aX5DuDb6f7jtLe6hmeuekTBCTe9XjhEryQ; it is closed by address)
+Error: Unable to find the account 2yF8TiU3h4aX5DuDb6f7jtLe6hmeuekTBCTe9XjhEryQ

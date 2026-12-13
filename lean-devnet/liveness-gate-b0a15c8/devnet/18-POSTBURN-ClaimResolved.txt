@@ -1,0 +1,5 @@
+03:47:56.505 LANDED  WD5.p1.claim.ETH.3ej5vW [wes] ClaimResolved ETH for 3ej5vWrJ (posPnl 20202718) (expect lands) code=null 4PwzVqXygvLaB9nNw2poWD76M3u7mpSeRNhqMdvcd8wbojnQGKib6H2TnDbnwfeeBVMKDnmNpX5K9kaCxDpKW6bW | dUSDC 0.000000 | inv ok
+03:47:57.794 LANDED  WD5.p1.claim.BTC.DNm4FL [wes] ClaimResolved BTC for DNm4FLur (posPnl 17733675) (expect lands) code=null 4fWsRNGgNV3bcKkwrBfNzL6cAk8Twjcw8QBxmTdmAWoWHLekTMSQGHFsCJ4yDkDvEs4Cys4BeQgGGsqjmUQ3v92h | dUSDC 0.000000 | inv ok
+03:47:59.065 LANDED  WD5.p1.claim.ETH.Ev9KaX [wes] ClaimResolved ETH for Ev9KaXKp (posPnl 4545611) (expect lands) code=null 5nkQWwFUcxGabjLnbz1GeUDue8NDdKzwdVkwCQhbK3DPvW3thKbwLtHbNqu7DUD7d3cSidVHHfK6pHkCdeA7QezH | dUSDC 0.000000 | inv ok
+03:48:00.333 BTC {"mark":"53750000000","status":2,"insurance":"85001012","insFronted":"0","buffer":"25001000","oiL":"0","oiS":"0","rewardAccrued":"971773"}
+03:48:00.377 ETH {"mark":"1410000000","status":2,"insurance":"25001007","insFronted":"0","buffer":"62662588","oiL":"0","oiS":"0","rewardAccrued":"831290"}

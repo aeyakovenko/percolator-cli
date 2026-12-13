@@ -1,0 +1,5 @@
+independent walk: 91675 constants rooted (by user name) in Percolator/LeanSVM, 62647 theorems, 25122 private, 7930 LeanSVM.Compiler.*; union of reachable axioms = [propext,
+ Quot.sound,
+ Classical.choice]; constants using a NON-standard axiom: 0
+implemented_by on Percolator/LeanSVM constants: 74 (non-ctorIdx: []); extern: 0 []
+EXIT=0

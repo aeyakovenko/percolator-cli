@@ -1,0 +1,925 @@
+TypedComposition.bounty_not_claimable : ∀ (w : TypedChainComposition.TypedWorld)
+  {log : List TypedChainComposition.StepRec} {c0 cN : TypedChainComposition.AccountDb},
+  TypedChainComposition.TypedChainTrace w log c0 cN →
+    w.Inv c0 →
+      w.Inv cN ∧
+        w.liabilities cN = w.vaultBal cN ∧
+          w.vaultBal cN ≤ w.splBal cN ∧
+            w.splBal cN + (List.map w.recAuth log).sum + (List.map w.recUnauth log).sum =
+                w.splBal c0 + (List.map w.recIn log).sum ∧
+              (List.map w.recUnauth log).sum = 0 ∧
+                (List.map w.recAuth log).sum + w.vaultBal cN ≤ (List.map w.recIn log).sum + w.vaultBal c0 ∧
+                  (w.vaultBal c0 = 0 → (List.map w.recAuth log).sum + w.liabilities cN ≤ (List.map w.recIn log).sum)
+'Percolator.Verify.TypedComposition.bounty_not_claimable' depends on axioms: [propext, Classical.choice, Quot.sound]
+TypedComposition.vault_never_insolvent : ∀ (w : TypedChainComposition.TypedWorld)
+  {log : List TypedChainComposition.StepRec} {c0 cN : TypedChainComposition.AccountDb},
+  TypedChainComposition.TypedChainTrace w log c0 cN →
+    w.Inv c0 →
+      w.liabilities cN = w.vaultBal cN ∧
+        w.vaultBal cN ≤ w.splBal cN ∧ w.splBal c0 + w.vaultBal cN ≤ w.splBal cN + w.vaultBal c0
+'Percolator.Verify.TypedComposition.vault_never_insolvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+TypedComposition.no_unauthorized_outflow : ∀ (w : TypedChainComposition.TypedWorld)
+  {log : List TypedChainComposition.StepRec} {c0 cN : TypedChainComposition.AccountDb},
+  TypedChainComposition.TypedChainTrace w log c0 cN →
+    w.Inv c0 →
+      ∀ (r : TypedChainComposition.StepRec),
+        r ∈ log →
+          w.splBal r.post < w.splBal r.pre →
+            ∃ o,
+              r.kind = TypedChainComposition.StepKind.live o ∧
+                (o.code = 7 ∨ o.code = 9 ∨ o.code = 12 ∨ o.code = 21 ∨ o.code = 25)
+'Percolator.Verify.TypedComposition.no_unauthorized_outflow' depends on axioms: [propext, Classical.choice, Quot.sound]
+TypedEntrypointDispatch.core_entrypoint_protocol : ∀ (w : TypedChainComposition.TypedWorld)
+  {c : TypedChainComposition.AccountDb} {metas : List LeanSVM.Verify.TxAccMeta} {signers : List LeanSVM.Verify.Pubkey}
+  {ix : ByteArray} {cpi : LeanSVM.Verify.VerifyCpiHandler} {t : LeanSVM.SvmState},
+  LeanSVM.Verify.AgaveTxBounds c metas signers ix →
+    w.Inv c →
+      LeanSVM.Verify.CpiPolicyAgave w.progId cpi →
+        LeanSVM.Verify.ExtendedSignerOk w.isOffCurve w.allowedSigners w.allowedInboundPdas signers →
+          w.TxVaultScope c metas signers ix cpi →
+            Percolator.Core.entrypoint LeanSVM.ACC_MEM_LO
+                  (LeanSVM.Verify.serializeTxWithCpi c metas signers ix w.progId cpi) =
+                (0, t) →
+              w.Inv (LeanSVM.Verify.commitTx c metas signers t) ∧
+                w.Frozen c (LeanSVM.Verify.commitTx c metas signers t) ∧
+                  w.splBal c + w.vaultBal (LeanSVM.Verify.commitTx c metas signers t) ≤
+                    w.splBal (LeanSVM.Verify.commitTx c metas signers t) + w.vaultBal c
+'Percolator.Verify.TypedEntrypointDispatch.core_entrypoint_protocol' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedEntrypointDispatch.core_entrypoint_noninterference : ∀ {w : TypedChainComposition.TypedWorld}
+  {c : TypedChainComposition.AccountDb} {metas : List LeanSVM.Verify.TxAccMeta} {signers : List LeanSVM.Verify.Pubkey}
+  {ix : ByteArray} {cpi : LeanSVM.Verify.VerifyCpiHandler} {ownerKey pflKey : LeanSVM.Verify.Pubkey} {minCap : Nat}
+  {t : LeanSVM.SvmState},
+  TypedCoreNoninterference.FlatNonDelegatedPortfolioAt w.progId w.dexKey ownerKey c pflKey minCap →
+    ¬ownerKey ∈ signers →
+      LeanSVM.Verify.AgaveTxBounds c metas signers ix →
+        LeanSVM.Verify.CpiPolicyAgave w.progId cpi →
+          Percolator.Core.entrypoint LeanSVM.ACC_MEM_LO
+                (LeanSVM.Verify.serializeTxWithCpi c metas signers ix w.progId cpi) =
+              (0, t) →
+            TypedCoreNoninterference.FlatNonDelegatedPortfolioAt w.progId w.dexKey ownerKey
+              (LeanSVM.Verify.commitTx c metas signers t) pflKey minCap
+'Percolator.Verify.TypedEntrypointDispatch.core_entrypoint_noninterference' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TypedCoreOwnerScopedNi.core_unconditional_flat_withdraw_with_owner_other_txs : ∀ (w : TypedChainComposition.TypedWorld)
+  {c0 cN : TypedChainComposition.AccountDb} (pflKey ownerKey destKey mintKey tokKey : LeanSVM.Verify.Pubkey)
+  (cap0 : Nat) (history : TypedCoreOwnerScopedNi.OwnerScopedHistory w ownerKey pflKey c0 cN),
+  TypedChainComposition.VaultScopedTrace w ⋯ →
+    w.Inv c0 →
+      TypedCoreNoninterference.FlatNonDelegatedPortfolioAt w.progId w.dexKey ownerKey c0 pflKey cap0 →
+        0 < cap0 →
+          TypedChainSums.TypedChainBucketSumsConserved w.progId cN w.dexKey →
+            ∀ (d dst mnt vlt : LeanSVM.Verify.ChainAcct),
+              w.allowedSigners ownerKey ∧ ¬w.isOffCurve ownerKey →
+                (∀ (bump : UInt8),
+                    w.vaultSeedDomain (LeanSVM.Verify.pda3SeedsBytes Percolator.TAG_DEX_VAULT w.dexKey bump)) →
+                  LeanSVM.Verify.AgaveTxBounds cN
+                      (TypedOutageExit.withdrawMetas w.dexKey pflKey ownerKey destKey mintKey w.vaultKey tokKey)
+                      [ownerKey]
+                      (TypedOutageExit.withdrawIx
+                        (TypedChainComposition.pflOf (LeanSVM.Verify.Chain.acctOrEmpty cN pflKey)).capital) →
+                    [w.dexKey, pflKey, ownerKey, destKey, mintKey, w.vaultKey, tokKey].Nodup →
+                      cN.accts w.dexKey = some d →
+                        cN.accts destKey = some dst →
+                          cN.accts mintKey = some mnt →
+                            cN.accts w.vaultKey = some vlt →
+                              tokKey = LeanSVM.Verify.splTokenProgId →
+                                (TypedChainComposition.dexOf d).quoteMint = mintKey →
+                                  mnt.owner = LeanSVM.Verify.splTokenProgId ∧
+                                      dst.owner = LeanSVM.Verify.splTokenProgId →
+                                    mnt.data.size = 82 ∧ dst.data.size = 165 →
+                                      LeanSVM.Verify.byteArrayRead mnt.data 45 = 1 →
+                                        LeanSVM.Verify.byteArrayRead mnt.data 44 =
+                                            (TypedChainComposition.dexOf d).decimals →
+                                          LeanSVM.Verify.byteArrayRead dst.data 108 = 1 →
+                                            LeanSVM.Verify.byteArrayReadPubkey dst.data 0 = mintKey →
+                                              LeanSVM.Verify.byteArrayReadU32 vlt.data 109 = 0 →
+                                                LeanSVM.Verify.byteArrayReadU32 dst.data 109 = 0 →
+                                                  dst.splAmount.toNat +
+                                                        (TypedChainComposition.pflOf
+                                                              (LeanSVM.Verify.Chain.acctOrEmpty cN
+                                                                pflKey)).capital.toNat <
+                                                      2 ^ 64 →
+                                                    LeanSVM.Verify.pdaDerive
+                                                          (LeanSVM.Verify.pda3SeedsBytes Percolator.TAG_DEX_VAULT
+                                                            w.dexKey (TypedChainComposition.dexOf d).vaultBump)
+                                                          (LeanSVM.Verify.pubkeyToBytes w.progId) =
+                                                        LeanSVM.Verify.pubkeyToBytes w.vaultKey →
+                                                      have amount :=
+                                                        (TypedChainComposition.pflOf
+                                                            (LeanSVM.Verify.Chain.acctOrEmpty cN pflKey)).capital;
+                                                      ∃ ix,
+                                                        ix = TypedOutageExit.withdrawIx amount ∧
+                                                          cap0 ≤ amount.toNat ∧
+                                                            ∃ t cOut,
+                                                              Percolator.Core.dispatch LeanSVM.ACC_MEM_LO
+                                                                    (LeanSVM.Verify.serializeTx cN
+                                                                      (TypedOutageExit.withdrawMetas w.dexKey pflKey
+                                                                        ownerKey destKey mintKey w.vaultKey tokKey)
+                                                                      [ownerKey] ix w.progId) =
+                                                                  LeanSVM.SvmStep.ok () t ∧
+                                                                cOut =
+                                                                    LeanSVM.Verify.commitTx cN
+                                                                      (TypedOutageExit.withdrawMetas w.dexKey pflKey
+                                                                        ownerKey destKey mintKey w.vaultKey tokKey)
+                                                                      [ownerKey] t ∧
+                                                                  (∃ trOut,
+                                                                      TypedChainComposition.VaultScopedTrace w trOut) ∧
+                                                                    w.Inv cOut ∧
+                                                                      w.Frozen c0 cOut ∧
+                                                                        TypedFrozenAndGenesis.RulesFrozen w.progId
+                                                                            w.dexKey c0 cOut ∧
+                                                                          ∃ f' vlt', Exists ⋯
+'Percolator.Verify.TypedCoreOwnerScopedNi.core_unconditional_flat_withdraw_with_owner_other_txs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedMultiDexIsolation.multiDex_other_dex_preserves_world : ∀ {w : TypedChainComposition.TypedWorld}
+  {c c' : TypedChainComposition.AccountDb},
+  TypedMultiDexIsolation.ForeignStep w c c' →
+    w.Inv c →
+      w.Inv c' ∧
+        w.Frozen c c' ∧
+          w.splBal c' = w.splBal c ∧
+            w.vaultBal c' = w.vaultBal c ∧
+              (TypedChainSums.PortfolioSums w.progId c w.dexKey → TypedChainSums.PortfolioSums w.progId c' w.dexKey) ∧
+                ∀ (ownerKey pflKey : LeanSVM.Verify.Pubkey) (n : Nat),
+                  TypedCoreNoninterference.FlatNonDelegatedPortfolioAt w.progId w.dexKey ownerKey c pflKey n →
+                    TypedCoreNoninterference.FlatNonDelegatedPortfolioAt w.progId w.dexKey ownerKey c' pflKey n
+'Percolator.Verify.TypedMultiDexIsolation.multiDex_other_dex_preserves_world' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee : ∀ {input : LeanSVM.Ptr} {s sPost : LeanSVM.SvmState},
+  LeanSVM.Verify.MathSpecs.StackRoom s 2048 →
+    (∀ (dex mkt victim liqTok mint vault tokProg : LeanSVM.AccountView) (slice : LeanSVM.ByteSlice) (pid : LeanSVM.Ptr),
+        Percolator.Core.TradeAndLiqOps.LiquidateBaseAccs.unpack input s =
+            LeanSVM.SvmStep.ok (dex, mkt, victim, liqTok, mint, vault, tokProg, slice, pid) s →
+          TypedLiqMode1.checkDMP dex mkt victim pid s = LeanSVM.SvmStep.ok () s →
+            Percolator.Core.Kernels.Specs.PFrame dex.dataPtr mkt.dataPtr victim.dataPtr) →
+      Percolator.Core.TradeAndLiqOps.handleLiquidate input s = LeanSVM.SvmStep.ok () sPost →
+        ∃ dex mkt victim liqTok mint vault tokProg slice pid mode side n reqQty rawB slotIdx curSlot mid shortfall
+          freshCtx sIn sSettle sD4 sFresh, ⋯
+'Percolator.Verify.TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedCoreExactRules.handleLiquidate_rejects_healthy_victim : ∀ {input : LeanSVM.Ptr} {s : LeanSVM.SvmState},
+  LeanSVM.Verify.MathSpecs.StackRoom s 2048 →
+    (∀ (dex mkt victim liqTok mint vault tokProg : LeanSVM.AccountView) (slice : LeanSVM.ByteSlice) (pid : LeanSVM.Ptr),
+        Percolator.Core.TradeAndLiqOps.LiquidateBaseAccs.unpack input s =
+            LeanSVM.SvmStep.ok (dex, mkt, victim, liqTok, mint, vault, tokProg, slice, pid) s →
+          TypedLiqMode1.checkDMP dex mkt victim pid s = LeanSVM.SvmStep.ok () s →
+            Percolator.Core.Kernels.Specs.PFrame dex.dataPtr mkt.dataPtr victim.dataPtr) →
+      ∀ {dex mkt victim liqTok mint vault tokProg : LeanSVM.AccountView} {slice : LeanSVM.ByteSlice} {pid : LeanSVM.Ptr}
+        {mode side : UInt8} {slotIdx curSlot mid shortfall : UInt64} {sIn sSettle : LeanSVM.SvmState},
+        TypedCoreExactRules.LiqSettled input s dex mkt victim liqTok mint vault tokProg slice pid mode side slotIdx
+            curSlot mid shortfall sIn sSettle →
+          shortfall = 0 →
+            (Percolator.Leg.read sSettle (Percolator.Core.Kernels.legPtrAt victim.dataPtr slotIdx)).cachedMm.toNat ≤
+                (Percolator.PortfolioHeader.read sSettle victim.dataPtr).capital.toNat +
+                    (Percolator.Leg.read sSettle
+                          (Percolator.Core.Kernels.legPtrAt victim.dataPtr slotIdx)).lockedMm.toNat +
+                  (Percolator.Leg.read sSettle (Percolator.Core.Kernels.legPtrAt victim.dataPtr slotIdx)).posPnl.toNat →
+              ∃ code st, Percolator.Core.TradeAndLiqOps.handleLiquidate input s = LeanSVM.SvmStep.err code st
+'Percolator.Verify.TypedCoreExactRules.handleLiquidate_rejects_healthy_victim' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TypedCoreExactRules.handleUpdateOracle_funding_and_snap : ∀ (input : LeanSVM.Ptr) (s s' : LeanSVM.SvmState),
+  400 ≤ s.stackSp.toNat →
+    s.stackSp.toNat ≤ LeanSVM.Verify.STACK_MEM_HI.toNat →
+      s.stackSp - 40 ≠ 0 →
+        Percolator.Core.SimpleOps.handleUpdateOracle input s = LeanSVM.SvmStep.ok () s' →
+          ∃ mkt oracleAuth ix progId,
+            Percolator.TypedAccounts.Lifecycle.UpdateOracleAccs.unpack input s =
+                LeanSVM.SvmStep.ok (mkt, oracleAuth, ix, progId) s ∧
+              (LeanSVM.Verify.SpanValid mkt.dataPtr Percolator.Market.size →
+                LeanSVM.Verify.SpanValid ix.ptr ix.len →
+                  TypedCoreExactRules.OracleRules s ix (Percolator.Market.read s mkt.dataPtr)
+                    (Percolator.Market.read s' mkt.dataPtr))
+'Percolator.Verify.TypedCoreExactRules.handleUpdateOracle_funding_and_snap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TypedCoreExactRules.applySidePay_long_exact : ∀ (mData delta : UInt64) (s s' : LeanSVM.SvmState),
+  LeanSVM.Verify.SpanValid mData Percolator.Market.size →
+    24 ≤ s.stackSp.toNat →
+      s.stackSp.toNat ≤ LeanSVM.Verify.STACK_MEM_HI.toNat →
+        delta ≠ 0 →
+          Percolator.Core.SimpleOps.applySidePay mData true delta s = LeanSVM.SvmStep.ok () s' →
+            have pre := Percolator.Market.read s mData;
+            have post := Percolator.Market.read s' mData;
+            have dK := delta.toNat * Percolator.K_SCALE.toNat;
+            dK < 2 ^ 64 ∧
+              post.kLong.toNat =
+                  pre.kLong.toNat + TypedCoreExactRules.gainK pre.oiLong.toNat pre.rawBasisLong.toNat dK ∧
+                pre.kLong.toNat + TypedCoreExactRules.gainK pre.oiLong.toNat pre.rawBasisLong.toNat dK < 2 ^ 64 ∧
+                  post.kShort.toNat =
+                      pre.kShort.toNat - TypedCoreExactRules.lossK pre.oiShort.toNat pre.rawBasisShort.toNat dK ∧
+                    TypedCoreExactRules.lossK pre.oiShort.toNat pre.rawBasisShort.toNat dK ≤ pre.kShort.toNat ∧
+                      { magic := post.magic, status := post.status, maxFrontBps := post.maxFrontBps,
+                            marketId := post.marketId, dex := post.dex, oracleAuth := post.oracleAuth,
+                            markPrice := post.markPrice, lastOracleSlot := post.lastOracleSlot,
+                            windDownSlot := post.windDownSlot, exitWindow := post.exitWindow,
+                            maxStaleness := post.maxStaleness, imBps := post.imBps, mmBps := post.mmBps,
+                            liqFeeBps := post.liqFeeBps, tradeFeeBps := post.tradeFeeBps, maxMoveBps := post.maxMoveBps,
+                            maxOi := post.maxOi, realizedPool := post.realizedPool, insurance := post.insurance,
+                            totalPosPnl := post.totalPosPnl, totalInsShares := post.totalInsShares,
+                            oiLong := post.oiLong, oiShort := post.oiShort, rawBasisLong := post.rawBasisLong,
+                            rawBasisShort := post.rawBasisShort, adlLong := post.adlLong, adlShort := post.adlShort,
+                            kLong := pre.kLong, kShort := pre.kShort, resolvedNum := post.resolvedNum,
+                            resolvedDen := post.resolvedDen, activeLegs := post.activeLegs, minMm := post.minMm,
+                            rewardAccrued := post.rewardAccrued, rewardRecipient := post.rewardRecipient,
+                            fundingCfg := post.fundingCfg, premiumEwma := post.premiumEwma,
+                            insFronted := post.insFronted, insuranceAuth := post.insuranceAuth, buffer := post.buffer,
+                            bufferAuth := post.bufferAuth, cumFronted := post.cumFronted, cumRepaid := post.cumRepaid,
+                            cumBadDebtPaid := post.cumBadDebtPaid } =
+                          pre ∧
+                        s'.stackSp.toNat ≤ LeanSVM.Verify.STACK_MEM_HI.toNat ∧ s.stackSp.toNat ≤ s'.stackSp.toNat + 16
+'Percolator.Verify.TypedCoreExactRules.applySidePay_long_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TypedAdlSafety.reduced_adl_five_move_keeper_firewall_unconditional : ∀
+  (rawB oi raw p0 mmBps liqFeeBps maxMoveBps minMm : Nat) (P F K : Nat → Nat),
+  0 < rawB →
+    0 < oi →
+      oi ≤ raw →
+        raw ≤ 1000 * oi →
+          maxMoveBps ≤ 1500 →
+            TypedAdlSafety.k5MoveBpsNat maxMoveBps + TypedAdlSafety.liqAtP5Nat liqFeeBps maxMoveBps ≤ mmBps →
+              P 0 = p0 →
+                (∀ (i : Nat),
+                    i < 5 →
+                      (TypedAdlSafety.absDiff (P (i + 1)) (P i) + F i) * Percolator.BPS_DEN.toNat ≤ P i * maxMoveBps) →
+                  (∀ (i : Nat),
+                      i < 5 →
+                        K i - K (i + 1) ≤
+                          TypedAdlSafety.loserLossKNat oi raw
+                              (TypedAdlSafety.absDiff (P (i + 1)) (P i) * Percolator.K_SCALE.toNat) +
+                            TypedAdlSafety.loserLossKNat oi raw (F i * Percolator.K_SCALE.toNat)) →
+                    10000 ≤ p0 * TypedAdlSafety.liqAtP5Nat liqFeeBps maxMoveBps →
+                      have eff := TypedAdlSafety.effQtyCeilNat rawB oi raw;
+                      have lockedMm := TypedAdlSafety.marginWithFloorN eff p0 mmBps minMm;
+                      have loss :=
+                        TypedAdlSafety.ceilDivN (rawB * (K 0 - K 5))
+                          (Percolator.POS_SCALE.toNat * Percolator.K_SCALE.toNat);
+                      loss ≤ lockedMm
+'Percolator.Verify.TypedAdlSafety.reduced_adl_five_move_keeper_firewall_unconditional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws : ∀ (w : TypedChainComposition.TypedWorld)
+  {c : LeanSVM.Verify.Chain} {metas : List LeanSVM.Verify.TxAccMeta} {sg : List LeanSVM.Verify.Pubkey} {ix : ByteArray}
+  {hCpi : LeanSVM.Verify.VerifyCpiHandler} {post : LeanSVM.SvmState} {trackedKey : LeanSVM.Verify.Pubkey}
+  {tracked1 tracked2 : LeanSVM.Verify.ChainAcct} (op : TypedChainComposition.LiveOp),
+  LeanSVM.Verify.AgaveTxBounds c metas sg ix →
+    w.Inv c →
+      LeanSVM.Verify.CpiPolicyAgave w.progId hCpi →
+        LeanSVM.Verify.ExtendedSignerOk w.isOffCurve w.allowedSigners w.allowedInboundPdas sg →
+          w.VaultSeedScope op metas →
+            op.handler LeanSVM.ACC_MEM_LO (LeanSVM.Verify.serializeTxWithCpi c metas sg ix w.progId hCpi) =
+                LeanSVM.SvmStep.ok () post →
+              c.accts trackedKey = some tracked1 →
+                (LeanSVM.Verify.commitTx c metas sg post).accts trackedKey = some tracked2 →
+                  TypedInsuranceSpecs.isLiveMktAcct w.progId tracked1 →
+                    TypedInsuranceSpecs.isLiveMktAcct w.progId tracked2 →
+                      (∀ (key : LeanSVM.Verify.Pubkey) (m : LeanSVM.Verify.ChainAcct),
+                          c.accts key = some m → TypedCoreLiveOpsDischarge.ResolvedFrontedZero m) →
+                        ∃ key m1 m2,
+                          c.accts key = some m1 ∧
+                            (LeanSVM.Verify.commitTx c metas sg post).accts key = some m2 ∧
+                              TypedInsuranceSpecs.MktInsStepLaw w.progId sg m1 m2 ∧
+                                TypedBufferNavAndBounty.MktBufStepLaw w.progId sg m1 m2 ∧
+                                  TypedCoreLiveOpsDischarge.ResolvedFrontedZero m2 ∧
+                                    (op ≠ TypedChainComposition.LiveOp.withdrawInsurance →
+                                      ∀ (poolKey : LeanSVM.Verify.Pubkey),
+                                        TypedBufferNavAndBounty.CoreBufExecution op m1 m2 →
+                                          TypedInsuranceSpecs.isLiveMktAcct w.progId m1 →
+                                            TypedInsuranceSpecs.isLiveMktAcct w.progId m2 →
+                                              TypedInsuranceSpecs.acctMktInsuranceAuth m1 = poolKey →
+                                                poolKey ≠ LeanSVM.Verify.Pubkey.zero →
+                                                  ¬poolKey ∈ sg →
+                                                    TypedInsuranceSpecs.CombinedInsStep w.progId poolKey
+                                                        (TypedInsuranceSpecs.acctMktMaxFrontBps m1).toNat
+                                                        ((TypedInsuranceSpecs.acctMktInsurance m1).toNat,
+                                                          (TypedInsuranceSpecs.acctMktInsFronted m1).toNat, 0,
+                                                          decide
+                                                            (TypedInsuranceSpecs.acctMktStatus m1 =
+                                                              Percolator.STATUS_RESOLVED))
+                                                        ((TypedInsuranceSpecs.acctMktInsurance m2).toNat,
+                                                          (TypedInsuranceSpecs.acctMktInsFronted m2).toNat, 0,
+                                                          decide
+                                                            (TypedInsuranceSpecs.acctMktStatus m2 =
+                                                              Percolator.STATUS_RESOLVED)) ∧
+                                                      ∃ a b,
+                                                        TypedBufferNavAndBounty.CombinedBufStep w.progId poolKey a b ∧
+                                                          TypedBufferExitLiveness.BufferTrace a b ∧
+                                                            a.cash = (TypedBufferNavAndBounty.acctMktBuffer m1).toNat ∧
+                                                              b.cash = (TypedBufferNavAndBounty.acctMktBuffer m2).toNat)
+'Percolator.Verify.TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws : ∀ {c : LeanSVM.Verify.Chain}
+  {metas : List LeanSVM.Verify.TxAccMeta} {sg : List LeanSVM.Verify.Pubkey} {ix : ByteArray}
+  {pid : LeanSVM.Verify.Pubkey} {hCpi : LeanSVM.Verify.VerifyCpiHandler} {post : LeanSVM.SvmState},
+  LeanSVM.Verify.AgaveTxBounds c metas sg ix →
+    LeanSVM.Verify.CpiPolicyAgave pid hCpi →
+      Percolator.Core.VaultOps.handleWithdrawInsurance LeanSVM.ACC_MEM_LO
+            (LeanSVM.Verify.serializeTxWithCpi c metas sg ix pid hCpi) =
+          LeanSVM.SvmStep.ok () post →
+        ∃ key m1 m2,
+          c.accts key = some m1 ∧
+            (LeanSVM.Verify.commitTx c metas sg post).accts key = some m2 ∧
+              TypedInsuranceSpecs.acctMktInsuranceAuth m1 ≠ LeanSVM.Verify.Pubkey.zero ∧
+                TypedInsuranceSpecs.acctMktInsuranceAuth m1 ∈ sg ∧
+                  (TypedInsuranceSpecs.acctMktInsurance m2).toNat < (TypedInsuranceSpecs.acctMktInsurance m1).toNat ∧
+                    TypedInsuranceSpecs.acctMktInsFronted m2 = TypedInsuranceSpecs.acctMktInsFronted m1 ∧
+                      TypedInsuranceSpecs.acctMktStatus m2 = TypedInsuranceSpecs.acctMktStatus m1 ∧
+                        TypedInsuranceSpecs.MktInsStepLaw pid sg m1 m2 ∧
+                          TypedBufferNavAndBounty.MktBufStepLaw pid sg m1 m2
+'Percolator.Verify.TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedCoreInsBufLink.combinedInsStep_withdrawal_obstruction : ∀ {perc pool : LeanSVM.Verify.Pubkey} {cap I F J G : Nat},
+  J + G < I + F → ¬TypedInsuranceSpecs.CombinedInsStep perc pool cap (I, F, 0, false) (J, G, 0, false)
+'Percolator.Verify.TypedCoreInsBufLink.combinedInsStep_withdrawal_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TypedInsuranceSpecs.MktInsStepLaw : LeanSVM.Verify.Pubkey →
+  List LeanSVM.Verify.Pubkey → LeanSVM.Verify.ChainAcct → LeanSVM.Verify.ChainAcct → Prop
+@TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace : ∀ {percProgId poolKey : LeanSVM.Verify.Pubkey}
+  {maxFrontBps : Nat} {st0 stN : Nat × Nat × Nat × Bool},
+  TypedInsuranceSpecs.CombinedInsTrace percProgId poolKey maxFrontBps st0 stN →
+    (st0.snd.snd.snd = true → st0.snd.fst = 0) → TypedInsuranceSpecs.InsPoolTrace maxFrontBps st0 stN
+'Percolator.Verify.TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedBufferNavAndBounty.insPoolTrace_nav_nondecreasing : ∀ {cap I F S : Nat} {last : Nat × Nat × Nat × Bool},
+  0 < S →
+    TypedInsuranceSpecs.InsPoolTrace cap (I, F, S, false) last →
+      0 < last.snd.snd.fst ∧ (last.snd.snd.snd = false → (I + F) * last.snd.snd.fst ≤ (last.fst + last.snd.fst) * S)
+'Percolator.Verify.TypedBufferNavAndBounty.insPoolTrace_nav_nondecreasing' depends on axioms: [propext, Quot.sound]
+@TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_unconditional : ∀ {prog dex key : LeanSVM.Verify.Pubkey}
+  {db : TypedChainComposition.AccountDb} {keys : List LeanSVM.Verify.Pubkey} {a : LeanSVM.Verify.ChainAcct}
+  {I0 SN S0 : Nat},
+  TypedPnlSolvent.TypedMktPnlSolventInv prog dex db key keys →
+    db.accts key = some a →
+      TypedChainComposition.IsMktAcct prog a →
+        (TypedChainComposition.mktOf a).dex = dex →
+          (TypedChainComposition.mktOf a).status = Percolator.STATUS_ACTIVE →
+            have m := TypedChainComposition.mktOf a;
+            have legs := TypedPnlSolvent.marketLegs prog dex key db keys;
+            TypedChainComposition.MktGlobalInv m →
+              I0 * SN ≤ (m.insurance.toNat + m.insFronted.toNat) * S0 →
+                I0 * SN ≤ (m.insurance.toNat + m.insFronted.toNat) * S0 ∧
+                  (0 < m.insFronted.toNat →
+                      m.realizedPool = 0 ∧
+                        (↑m.totalPosPnl.toNat + ↑m.insFronted.toNat) * ↑TypedPnlSolvent.D_PNL ≤
+                          TypedPnlSolvent.unrealLong m legs + TypedPnlSolvent.unrealShort m legs) ∧
+                    ((∀ (l : Percolator.Leg), l ∈ legs → l.side = Percolator.SIDE_LONG → l.entryK = m.kLong) →
+                      (∀ (l : Percolator.Leg), l ∈ legs → l.side = Percolator.SIDE_SHORT → l.entryK = m.kShort) →
+                        m.insFronted = 0 ∧ m.totalPosPnl.toNat ≤ m.realizedPool.toNat)
+'Percolator.Verify.TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_unconditional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_from_insTrace : ∀ {prog dex key pool : LeanSVM.Verify.Pubkey}
+  {db : TypedChainComposition.AccountDb} {keys : List LeanSVM.Verify.Pubkey} {a : LeanSVM.Verify.ChainAcct}
+  {cap I0 SN S0 : Nat},
+  TypedPnlSolvent.TypedMktPnlSolventInv prog dex db key keys →
+    db.accts key = some a →
+      TypedChainComposition.IsMktAcct prog a →
+        (TypedChainComposition.mktOf a).dex = dex →
+          (TypedChainComposition.mktOf a).status = Percolator.STATUS_ACTIVE →
+            TypedChainComposition.MktGlobalInv (TypedChainComposition.mktOf a) →
+              0 < S0 →
+                TypedInsuranceSpecs.CombinedInsTrace prog pool cap (I0, 0, S0, false)
+                    ((TypedChainComposition.mktOf a).insurance.toNat, (TypedChainComposition.mktOf a).insFronted.toNat,
+                      SN, false) →
+                  have m := TypedChainComposition.mktOf a;
+                  have legs := TypedPnlSolvent.marketLegs prog dex key db keys;
+                  I0 * SN ≤ (m.insurance.toNat + m.insFronted.toNat) * S0 ∧
+                    (0 < m.insFronted.toNat →
+                        m.realizedPool = 0 ∧
+                          (↑m.totalPosPnl.toNat + ↑m.insFronted.toNat) * ↑TypedPnlSolvent.D_PNL ≤
+                            TypedPnlSolvent.unrealLong m legs + TypedPnlSolvent.unrealShort m legs) ∧
+                      ((∀ (l : Percolator.Leg), l ∈ legs → l.side = Percolator.SIDE_LONG → l.entryK = m.kLong) →
+                        (∀ (l : Percolator.Leg), l ∈ legs → l.side = Percolator.SIDE_SHORT → l.entryK = m.kShort) →
+                          m.insFronted = 0 ∧ m.totalPosPnl.toNat ≤ m.realizedPool.toNat)
+'Percolator.Verify.TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_from_insTrace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TypedBufferNavAndBounty.bounty_unconditional_witness : ∃ m legs,
+  TypedPnlSolvent.MarketPnlSolvent m legs ∧
+    TypedChainComposition.MktGlobalInv m ∧
+      ¬m.insFronted.toNat * 10000 ≤ (m.insurance.toNat + m.insFronted.toNat) * m.maxFrontBps.toNat ∧
+        1000 * 1 ≤ (m.insurance.toNat + m.insFronted.toNat) * 1 ∧
+          (0 < m.insFronted.toNat →
+              m.realizedPool = 0 ∧
+                (↑m.totalPosPnl.toNat + ↑m.insFronted.toNat) * ↑TypedPnlSolvent.D_PNL ≤
+                  TypedPnlSolvent.unrealLong m legs + TypedPnlSolvent.unrealShort m legs) ∧
+            ((∀ (l : Percolator.Leg), l ∈ legs → l.side = Percolator.SIDE_LONG → l.entryK = m.kLong) →
+              (∀ (l : Percolator.Leg), l ∈ legs → l.side = Percolator.SIDE_SHORT → l.entryK = m.kShort) →
+                m.insFronted = 0 ∧ m.totalPosPnl.toNat ≤ m.realizedPool.toNat)
+'Percolator.Verify.TypedBufferNavAndBounty.bounty_unconditional_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedBufferNavAndBounty.combinedBufTrace_refines_bufferTrace : ∀ {percProgId poolKey : LeanSVM.Verify.Pubkey}
+  {a b : TypedBufferExitLiveness.BufferState},
+  TypedBufferNavAndBounty.CombinedBufTrace percProgId poolKey a b → TypedBufferExitLiveness.BufferTrace a b
+'Percolator.Verify.TypedBufferNavAndBounty.combinedBufTrace_refines_bufferTrace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedBufferExitLiveness.bufferTrace_cash_conservation : ∀ {s0 sN : TypedBufferExitLiveness.BufferState},
+  TypedBufferExitLiveness.BufferTrace s0 sN →
+    s0.cash + (sN.cumIn - s0.cumIn) = sN.cash + (sN.cumOut - s0.cumOut) + (sN.cumCharged - s0.cumCharged)
+'Percolator.Verify.TypedBufferExitLiveness.bufferTrace_cash_conservation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedMigrationBounty.bounty_ins_resolved_front_zero : ∀ {pid pool : LeanSVM.Verify.Pubkey} {bps I0 F0 S0 I F S : Nat}
+  {r0 : Bool},
+  TypedInsuranceSpecs.CombinedInsTrace pid pool bps (I0, F0, S0, r0) (I, F, S, true) →
+    (r0 = true → F0 = 0) →
+      ∀ (burn : Nat), 0 < S → burn ≤ S → F = 0 ∧ burn * I / S ≤ I ∧ (I + F) * (S - burn) ≤ (I - burn * I / S) * S
+'Percolator.Verify.TypedMigrationBounty.bounty_ins_resolved_front_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedWithdrawQueueNi.protected_payout_never_shrinks : ∀ {b p xCap : Nat} {x y : Nat × Nat × Nat},
+  0 < b →
+    TypedWithdrawQueueNi.OtherTrace b p x y →
+      b ≤ x.snd.fst →
+        p ≤ x.snd.snd →
+          x.snd.snd ≤ x.snd.fst →
+            TypedWithdrawQueueNi.payout b x.fst x.snd.fst xCap ≤ TypedWithdrawQueueNi.payout b y.fst y.snd.fst xCap
+'Percolator.Verify.TypedWithdrawQueueNi.protected_payout_never_shrinks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedWithdrawQueueNi.insRequest_receipt_ni : ∀ {input : LeanSVM.Ptr} {k : UInt8} {s s' : LeanSVM.SvmState},
+  48 < s.stackSp.toNat →
+    s.stackSp.toNat ≤ LeanSVM.Verify.STACK_MEM_HI.toNat →
+      Percolator.InsuranceModule.handleRequestWithdrawK k input s = LeanSVM.SvmStep.ok () s' →
+        ∃ pool receipt owner mkt ix progId,
+          LeanSVM.Input.parseStrict4 input Percolator.PErr.aliasedAccounts s =
+              LeanSVM.SvmStep.ok (pool, receipt, owner, mkt, ix, progId) s ∧
+            s.readU8 (owner + LeanSVM.ABI.accIsSignerOffset) ≠ 0 ∧
+              LeanSVM.Verify.readPubkey s (receipt.dataPtr + Percolator.InsuranceModule.InsRecOff.owner) =
+                  LeanSVM.Verify.readPubkey s owner.keyPtr ∧
+                ∀ (R : LeanSVM.Ptr),
+                  LeanSVM.Verify.SpanValid receipt.dataPtr Percolator.InsuranceModule.InsRecOff.size →
+                    TypedWithdrawQueueNi.Shielded s R Percolator.InsuranceModule.InsRecOff.size
+                        (LeanSVM.Verify.inSpan receipt.dataPtr Percolator.InsuranceModule.InsRecOff.size)
+                        receipt.dataPtr Percolator.InsuranceModule.InsRecOff.owner owner →
+                      TypedWithdrawQueueNi.InsRecKept s s' R
+'Percolator.Verify.TypedWithdrawQueueNi.insRequest_receipt_ni' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedWithdrawQueueNiAgave.insClose_requires_owner_signer : ∀ {c : LeanSVM.Verify.Chain}
+  {metas : List LeanSVM.Verify.TxAccMeta} {sg : List LeanSVM.Verify.Pubkey} {ix : ByteArray} {p : LeanSVM.Verify.Pubkey}
+  {post : LeanSVM.SvmState} {rKey pOwner : LeanSVM.Verify.Pubkey},
+  LeanSVM.Verify.AgaveTxBounds c metas sg ix →
+    TypedWithdrawQueueNiAgave.KeyAt metas 0 rKey →
+      TypedWithdrawQueueNiAgave.OwnedReceipt c rKey pOwner Percolator.InsuranceModule.InsRecOff.owner →
+        Percolator.InsuranceModule.handleCloseReceipt LeanSVM.ACC_MEM_LO (LeanSVM.Verify.serializeTx c metas sg ix p) =
+            LeanSVM.SvmStep.ok () post →
+          pOwner ∈ sg
+'Percolator.Verify.TypedWithdrawQueueNiAgave.insClose_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TypedVaultAmmRewards.vault_bounty_not_claimable : (∀ (input : LeanSVM.Ptr) (s s' : LeanSVM.SvmState),
+    200 < s.stackSp.toNat →
+      s.stackSp.toNat ≤ LeanSVM.Verify.STACK_MEM_HI.toNat →
+        Percolator.PercolatorVault.handleRequestWithdrawVault input s = LeanSVM.SvmStep.ok () s' →
+          TypedVaultAmmRewards.PvRequestConcl input s s') ∧
+  (∀ (rData : LeanSVM.Ptr) (burnSh livePayout curSlot payout : UInt64) (s s' : LeanSVM.SvmState),
+      LeanSVM.Verify.MathSpecs.StackRoom s 8 →
+        Percolator.PercolatorVault.pvExitCapLimit rData burnSh livePayout curSlot s = LeanSVM.SvmStep.ok payout s' →
+          burnSh ≤ s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) ∧
+            s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.withdrawUnlockSlot) ≤ curSlot ∧
+              payout ≤ livePayout ∧
+                payout.toNat ≤
+                  burnSh.toNat * (s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.exitCapPayout)).toNat /
+                    (s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)).toNat) ∧
+    (∀ (input : LeanSVM.Ptr) (s s' : LeanSVM.SvmState),
+        Percolator.PercolatorVault.handleInitVault input s = LeanSVM.SvmStep.ok () s' →
+          ∃ vault payer dex vaultPfl vaultAuthPda vaultFeeTok percProg allowedMatcherProg ix progId,
+            LeanSVM.Input.parseStrict8 input Percolator.PErr.aliasedAccounts s =
+                LeanSVM.SvmStep.ok
+                  (vault, payer, dex, vaultPfl, vaultAuthPda, vaultFeeTok, percProg, allowedMatcherProg, ix, progId) s ∧
+              s.readU64 (vaultFeeTok + LeanSVM.ABI.accDataLenOffset) = 165 ∧
+                s.readU64 (vaultFeeTok.dataPtr + 64) = 0 ∧
+                  LeanSVM.Verify.readPubkey s (vaultFeeTok.dataPtr + 32) =
+                      LeanSVM.Verify.readPubkey s vaultAuthPda.keyPtr ∧
+                    s.readU32 (vaultFeeTok.dataPtr + 72) = 0 ∧ s.readU32 (vaultFeeTok.dataPtr + 128) = 0) ∧
+      (∀ (input : LeanSVM.Ptr) (s s' : LeanSVM.SvmState),
+          Percolator.PercolatorVault.handleSetVaultMatcher input s = LeanSVM.SvmStep.ok () s' →
+            ∃ n vault ix progId payer vaultPfl vaultAuthPda percProg mc,
+              LeanSVM.Input.parseIxOnly input s = LeanSVM.SvmStep.ok (n, vault, ix, progId) s ∧
+                vault.nextCursor s = LeanSVM.SvmStep.ok payer s ∧
+                  LeanSVM.AccountView.nextCursor payer s = LeanSVM.SvmStep.ok vaultPfl s ∧
+                    LeanSVM.AccountView.nextCursor vaultPfl s = LeanSVM.SvmStep.ok vaultAuthPda s ∧
+                      LeanSVM.AccountView.nextCursor vaultAuthPda s = LeanSVM.SvmStep.ok percProg s ∧
+                        LeanSVM.AccountView.nextCursor percProg s = LeanSVM.SvmStep.ok mc s ∧
+                          s.readU8 (vault + LeanSVM.ABI.accIsSignerOffset) ≠ 0 ∧
+                            LeanSVM.Verify.readPubkey s (LeanSVM.AccountView.keyPtr vaultPfl) =
+                                LeanSVM.Verify.readPubkey s
+                                  (vault.dataPtr + Percolator.PercolatorVault.PvOff.vaultPortfolio) ∧
+                              LeanSVM.Verify.readPubkey s (LeanSVM.AccountView.ownerPtr mc) =
+                                  LeanSVM.Verify.readPubkey s
+                                    (vault.dataPtr + Percolator.PercolatorVault.PvOff.allowedMatcherProg) ∧
+                                LeanSVM.Verify.readPubkey s
+                                    (LeanSVM.AccountView.dataPtr mc + Percolator.OracleAmmMatcher.AmmOff.lpPfl) =
+                                  LeanSVM.Verify.readPubkey s
+                                    (vault.dataPtr + Percolator.PercolatorVault.PvOff.vaultPortfolio)) ∧
+        (∀ (input : LeanSVM.Ptr) (s s' : LeanSVM.SvmState),
+            Percolator.PercolatorVault.handleVaultTakeoverLiquidate input s = LeanSVM.SvmStep.ok () s' →
+              TypedVaultAmmRewards.PvTakeoverFeeConcl input s) ∧
+          ∀ (d : LeanSVM.Ptr) (curSlot : UInt64) (s s' : LeanSVM.SvmState),
+            Percolator.OracleAmmMatcher.requireAmmExitOpen d curSlot s = LeanSVM.SvmStep.ok () s' →
+              s.readU64 (d + Percolator.OracleAmmMatcher.AmmOff.exitRequestSlot) ≠ 0 →
+                curSlot < s.readU64 (d + Percolator.OracleAmmMatcher.AmmOff.exitUnlockSlot)
+'Percolator.Verify.TypedVaultAmmRewards.vault_bounty_not_claimable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned : ∀ {input : LeanSVM.Ptr} {s s' : LeanSVM.SvmState},
+  Percolator.PercolatorVault.handleDepositVault input s = LeanSVM.SvmStep.ok () s' →
+    ∃ n vault ix progId curSlot sI sC,
+      LeanSVM.Input.parseIxOnly input s = LeanSVM.SvmStep.ok (n, vault, ix, progId) s ∧
+        Percolator.PercolatorVault.getClockSlot sI = LeanSVM.SvmStep.ok curSlot sC ∧
+          ∃ vaultPfl percProg mCtx nMkts totCap sM pre navOut aligned,
+            Percolator.PercolatorVault.pvDepositMktCount vault.dataPtr vaultPfl n sC = LeanSVM.SvmStep.ok nMkts sM ∧
+              TypedVaultAmmRewards.PvMktCountSpec vaultPfl n nMkts sC ∧
+                TypedVaultAmmRewards.pvNavCtx nMkts percProg sM = LeanSVM.SvmStep.ok mCtx pre ∧
+                  Percolator.PercolatorVault.loadFreshPvNav vault.dataPtr vaultPfl percProg mCtx curSlot 1 pre =
+                      LeanSVM.SvmStep.ok (totCap, totCap) navOut ∧
+                    Percolator.PercolatorVault.pvCheckDepositSpotAligned vault.dataPtr vaultPfl percProg mCtx false
+                          navOut =
+                        LeanSVM.SvmStep.ok () aligned ∧
+                      TypedVaultAmmRewards.PvOpenSpotAlignedConcl vault.dataPtr vaultPfl percProg mCtx navOut
+'Percolator.Verify.TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultAmmRewards.compiled_pv_exitCap_gate_and_cap : ∀ {rData : LeanSVM.Ptr}
+  {burnSh livePayout curSlot payout : UInt64} {s s' : LeanSVM.SvmState},
+  LeanSVM.Verify.MathSpecs.StackRoom s 8 →
+    Percolator.PercolatorVault.pvExitCapLimit rData burnSh livePayout curSlot s = LeanSVM.SvmStep.ok payout s' →
+      0 < (s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)).toNat ∧
+        burnSh ≤ s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) ∧
+          s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.withdrawUnlockSlot) ≤ curSlot ∧
+            payout ≤ livePayout ∧
+              payout.toNat ≤
+                burnSh.toNat * (s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.exitCapPayout)).toNat /
+                  (s.readU64 (rData + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)).toNat
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pv_exitCap_gate_and_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultAmmRewards.compiled_pv_requestWithdraw_locks_timer_and_cap : ∀ {input : LeanSVM.Ptr}
+  {s s' : LeanSVM.SvmState},
+  200 < s.stackSp.toNat →
+    s.stackSp.toNat ≤ LeanSVM.Verify.STACK_MEM_HI.toNat →
+      Percolator.PercolatorVault.handleRequestWithdrawVault input s = LeanSVM.SvmStep.ok () s' →
+        TypedVaultAmmRewards.PvRequestConcl input s s'
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pv_requestWithdraw_locks_timer_and_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds : ∀ {input : LeanSVM.Ptr} {s t : LeanSVM.SvmState},
+  (Percolator.PercolatorVault.handleDepositVault input s = LeanSVM.SvmStep.ok () t →
+      TypedCompanionSuite.DepositChecks input s) ∧
+    (Percolator.PercolatorVault.handleWithdrawVault input s = LeanSVM.SvmStep.ok () t →
+      TypedCompanionSuite.WithdrawChecks input s t)
+'Percolator.Verify.TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultAuditSpecs.verifyLeg_mode0_allows_stale_gen : ∀ {mktCur lp perc curSlot effRaw expMm0 : UInt64}
+  {s : LeanSVM.SvmState},
+  s.mem mktCur = LeanSVM.ABI.nonDupMarker →
+    LeanSVM.Verify.readPubkey s (LeanSVM.AccountView.keyPtr mktCur) =
+        LeanSVM.Verify.readPubkey s (lp + Percolator.LegOff.market) →
+      LeanSVM.Verify.readPubkey s (LeanSVM.AccountView.ownerPtr mktCur) = LeanSVM.Verify.readPubkey s perc →
+        s.readU64 (mktCur + LeanSVM.ABI.accDataLenOffset) = Percolator.MktOff.size →
+          s.readU32 (LeanSVM.AccountView.dataPtr mktCur + Percolator.MktOff.magic) = Percolator.MAGIC_MARKET →
+            s.readU64 (lp + Percolator.LegOff.entryK) =
+                s.readU64
+                  (LeanSVM.AccountView.dataPtr mktCur +
+                    if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                      Percolator.MktOff.kLong
+                    else Percolator.MktOff.kShort) →
+              s.readU64 (LeanSVM.AccountView.dataPtr mktCur + Percolator.MktOff.lastOracleSlot) ≠ curSlot →
+                0 <
+                    (s.readU64
+                        (LeanSVM.AccountView.dataPtr mktCur +
+                          if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                            Percolator.MktOff.rawBasisLong
+                          else Percolator.MktOff.rawBasisShort)).toNat →
+                  0 <
+                      (s.readU64
+                          (LeanSVM.AccountView.dataPtr mktCur +
+                            if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                              Percolator.MktOff.oiLong
+                            else Percolator.MktOff.oiShort)).toNat →
+                    (if
+                              (s.readU64
+                                    (LeanSVM.AccountView.dataPtr mktCur +
+                                      if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                                        Percolator.MktOff.rawBasisLong
+                                      else Percolator.MktOff.rawBasisShort) ==
+                                  0) =
+                                true then
+                            pure 0
+                          else
+                            if
+                                s.readU64
+                                    (LeanSVM.AccountView.dataPtr mktCur +
+                                      if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                                        Percolator.MktOff.oiLong
+                                      else Percolator.MktOff.oiShort) ≥
+                                  s.readU64
+                                    (LeanSVM.AccountView.dataPtr mktCur +
+                                      if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                                        Percolator.MktOff.rawBasisLong
+                                      else Percolator.MktOff.rawBasisShort) then
+                              pure (s.readU64 (lp + Percolator.LegOff.rawBasis))
+                            else
+                              LeanSVM.Math.mulDiv64Ceil (s.readU64 (lp + Percolator.LegOff.rawBasis))
+                                (s.readU64
+                                  (LeanSVM.AccountView.dataPtr mktCur +
+                                    if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                                      Percolator.MktOff.oiLong
+                                    else Percolator.MktOff.oiShort))
+                                (s.readU64
+                                  (LeanSVM.AccountView.dataPtr mktCur +
+                                    if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                                      Percolator.MktOff.rawBasisLong
+                                    else Percolator.MktOff.rawBasisShort)))
+                          s =
+                        LeanSVM.SvmStep.ok effRaw s →
+                      Percolator.PercolatorVault.pvComputeMarginWithAdlFloor effRaw
+                            (s.readU64
+                              (LeanSVM.AccountView.dataPtr mktCur +
+                                if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                                  Percolator.MktOff.oiLong
+                                else Percolator.MktOff.oiShort))
+                            (s.readU64
+                              (LeanSVM.AccountView.dataPtr mktCur +
+                                if (s.readU8 (lp + Percolator.LegOff.side) == Percolator.SIDE_LONG) = true then
+                                  Percolator.MktOff.rawBasisLong
+                                else Percolator.MktOff.rawBasisShort))
+                            (s.readU64 (LeanSVM.AccountView.dataPtr mktCur + Percolator.MktOff.markPrice))
+                            (s.readU64 (LeanSVM.AccountView.dataPtr mktCur + Percolator.MktOff.mmBps))
+                            (s.readU64 (LeanSVM.AccountView.dataPtr mktCur + Percolator.MktOff.minMm)) s =
+                          LeanSVM.SvmStep.ok expMm0 s →
+                        (s.readU64 (lp + Percolator.LegOff.cachedMm) =
+                            if
+                                (decide (s.readU64 (lp + Percolator.LegOff.rawBasis) > 0) &&
+                                    decide
+                                      (expMm0 <
+                                        s.readU64 (LeanSVM.AccountView.dataPtr mktCur + Percolator.MktOff.minMm))) =
+                                  true then
+                              s.readU64 (LeanSVM.AccountView.dataPtr mktCur + Percolator.MktOff.minMm)
+                            else expMm0) →
+                          Percolator.PercolatorVault.verifyLegMarketEntryKLoop mktCur lp perc curSlot 1 0 s =
+                            LeanSVM.SvmStep.ok () s
+'Percolator.Verify.TypedVaultAuditSpecs.verifyLeg_mode0_allows_stale_gen' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultAuditSpecs.handleWithdrawVault_totalPendingShares : ∀ {input : LeanSVM.Ptr} {s t : LeanSVM.SvmState},
+  Percolator.PercolatorVault.handleWithdrawVault input s = LeanSVM.SvmStep.ok () t →
+    ∃ n vault ix progId receipt owner curSlot sPre sC sW,
+      LeanSVM.Input.parseIxOnly input s = LeanSVM.SvmStep.ok (n, vault, ix, progId) s ∧
+        vault.nextCursor s = LeanSVM.SvmStep.ok receipt s ∧
+          LeanSVM.AccountView.nextCursor receipt s = LeanSVM.SvmStep.ok owner s ∧
+            Percolator.PercolatorVault.getClockSlot sPre = LeanSVM.SvmStep.ok curSlot sC ∧
+              LeanSVM.checkedSub64 (sC.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares))
+                    (if
+                        sC.readU64 (ix.ptr + 1) ≥
+                          sC.readU64
+                            (LeanSVM.AccountView.dataPtr receipt +
+                              Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) then
+                      sC.readU64
+                        (LeanSVM.AccountView.dataPtr receipt +
+                          Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)
+                    else sC.readU64 (ix.ptr + 1))
+                    LeanSVM.Err.arithmeticOverflow sC =
+                  LeanSVM.SvmStep.ok
+                    (sC.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) -
+                      if
+                          sC.readU64 (ix.ptr + 1) ≥
+                            sC.readU64
+                              (LeanSVM.AccountView.dataPtr receipt +
+                                Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) then
+                        sC.readU64
+                          (LeanSVM.AccountView.dataPtr receipt +
+                            Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)
+                      else sC.readU64 (ix.ptr + 1))
+                    sC ∧
+                LeanSVM.storeU64 vault.dataPtr Percolator.PercolatorVault.PvOff.totalPendingShares
+                      (sC.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) -
+                        if
+                            sC.readU64 (ix.ptr + 1) ≥
+                              sC.readU64
+                                (LeanSVM.AccountView.dataPtr receipt +
+                                  Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) then
+                          sC.readU64
+                            (LeanSVM.AccountView.dataPtr receipt +
+                              Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)
+                        else sC.readU64 (ix.ptr + 1))
+                      sC =
+                    LeanSVM.SvmStep.ok () sW ∧
+                  (LeanSVM.Verify.SpanValid vault.dataPtr Percolator.PercolatorVault.PvOff.size →
+                      sW.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) =
+                        sC.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) -
+                          if
+                              sC.readU64 (ix.ptr + 1) ≥
+                                sC.readU64
+                                  (LeanSVM.AccountView.dataPtr receipt +
+                                    Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) then
+                            sC.readU64
+                              (LeanSVM.AccountView.dataPtr receipt +
+                                Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)
+                          else sC.readU64 (ix.ptr + 1)) ∧
+                    (if
+                              sC.readU64 (ix.ptr + 1) ≥
+                                sC.readU64
+                                  (LeanSVM.AccountView.dataPtr receipt +
+                                    Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) then
+                            sC.readU64
+                              (LeanSVM.AccountView.dataPtr receipt +
+                                Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)
+                          else sC.readU64 (ix.ptr + 1)).toNat ≤
+                        (sC.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares)).toNat ∧
+                      (sC.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) -
+                            if
+                                sC.readU64 (ix.ptr + 1) ≥
+                                  sC.readU64
+                                    (LeanSVM.AccountView.dataPtr receipt +
+                                      Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) then
+                              sC.readU64
+                                (LeanSVM.AccountView.dataPtr receipt +
+                                  Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)
+                            else sC.readU64 (ix.ptr + 1)).toNat =
+                        (sC.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares)).toNat -
+                          (if
+                                sC.readU64 (ix.ptr + 1) ≥
+                                  sC.readU64
+                                    (LeanSVM.AccountView.dataPtr receipt +
+                                      Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) then
+                              sC.readU64
+                                (LeanSVM.AccountView.dataPtr receipt +
+                                  Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)
+                            else sC.readU64 (ix.ptr + 1)).toNat
+'Percolator.Verify.TypedVaultAuditSpecs.handleWithdrawVault_totalPendingShares' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultAmmExit.vault_totalPendingShares_conserved : ∀ {L : TypedVaultAmmExit.Ledger},
+  TypedVaultAmmExit.Reach L → L.total = L.recs.sum
+'Percolator.Verify.TypedVaultAmmExit.vault_totalPendingShares_conserved' depends on axioms: [propext, Quot.sound]
+TypedMigrationBounty.bounty_pv_sequential_redemptions : ∀ (s c : Nat) (burns : List Nat),
+  burns.sum + Percolator.PercolatorVault.DEAD_PV_SHARES.toNat ≤ s →
+    (TypedMigrationBounty.pvSequential s c burns).fst ≤ c ∧
+      (TypedMigrationBounty.pvSequential s c burns).snd.fst = s - burns.sum ∧
+        Percolator.PercolatorVault.DEAD_PV_SHARES.toNat = 1000 ∧
+          1000 ≤ (TypedMigrationBounty.pvSequential s c burns).snd.fst ∧
+            (TypedMigrationBounty.pvSequential s c burns).fst + (TypedMigrationBounty.pvSequential s c burns).snd.snd =
+              c
+'Percolator.Verify.TypedMigrationBounty.bounty_pv_sequential_redemptions' depends on axioms: [propext, Quot.sound]
+@TypedWithdrawQueueNiAgave.pvDeposit_requires_owner_signer : ∀ {c : LeanSVM.Verify.Chain}
+  {metas : List LeanSVM.Verify.TxAccMeta} {sg : List LeanSVM.Verify.Pubkey} {ix : ByteArray} {p : LeanSVM.Verify.Pubkey}
+  (hCpi : LeanSVM.Verify.VerifyCpiHandler) {post : LeanSVM.SvmState} {rKey pOwner : LeanSVM.Verify.Pubkey},
+  LeanSVM.Verify.AgaveTxBounds c metas sg ix →
+    TypedWithdrawQueueNiAgave.KeyAt metas 1 rKey →
+      TypedWithdrawQueueNiAgave.OwnedReceipt c rKey pOwner Percolator.PercolatorVault.PvRecOff.owner →
+        TypedWithdrawQueueNiAgave.InitReceipt c rKey Percolator.PercolatorVault.PvRecOff.magic →
+          Percolator.PercolatorVault.handleDepositVault LeanSVM.ACC_MEM_LO
+                (LeanSVM.Verify.serializeTxWithCpi c metas sg ix p hCpi) =
+              LeanSVM.SvmStep.ok () post →
+            pOwner ∈ sg
+'Percolator.Verify.TypedWithdrawQueueNiAgave.pvDeposit_requires_owner_signer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultDepositNoDilution.handleDepositVault_spot_no_dilution : ∀ {input : LeanSVM.Ptr} {s s1 : LeanSVM.SvmState},
+  Percolator.PercolatorVault.handleDepositVault input s = LeanSVM.SvmStep.ok () s1 →
+    Percolator.PercolatorVault.handleDepositVault input s = LeanSVM.SvmStep.ok () s1 ∧
+      ∃ n vault ix progId receipt vaultPfl percProg depositor depositorTok dex mint dexVault tokProg mCtx nMkts curSlot
+        navDep ready sC sM pre navOut aligned, Exists ⋯
+'Percolator.Verify.TypedVaultDepositNoDilution.handleDepositVault_spot_no_dilution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultDepositNoDilution.dispatch_spot_no_dilution : ∀ {input : LeanSVM.Ptr} {s s1 : LeanSVM.SvmState} {n : UInt64}
+  {vault : LeanSVM.AccountView} {ix : LeanSVM.ByteSlice} {progId : LeanSVM.Ptr},
+  LeanSVM.Input.parseIxOnly input s = LeanSVM.SvmStep.ok (n, vault, ix, progId) s →
+    s.readU8 (ix.ptr + 0) = 2 →
+      Percolator.PercolatorVault.dispatch input s = LeanSVM.SvmStep.ok () s1 →
+        Percolator.PercolatorVault.handleDepositVault input s = LeanSVM.SvmStep.ok () s1 ∧
+          ∃ n' vault' ix' progId' receipt vaultPfl percProg depositor depositorTok dex mint dexVault tokProg mCtx nMkts
+            curSlot navDep ready sC sM, Exists ⋯
+'Percolator.Verify.TypedVaultDepositNoDilution.dispatch_spot_no_dilution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav : ∀ {input : LeanSVM.Ptr}
+  {s s1 sPre sPost : LeanSVM.SvmState} (T : TypedVaultDepositNavPost.DepositPricingTrace input s) {minted : UInt64}
+  {mkts : List LeanSVM.AccountView},
+  s.readU8 (T.ix.ptr + 0) = 2 →
+    Percolator.PercolatorVault.dispatch input s = LeanSVM.SvmStep.ok () s1 →
+      TypedVaultDepositNoDilution.DepositReadLayout s T.vault T.receipt T.pfl →
+        T.nMkts.toNat ≤ 8 →
+          8 ≤ T.aligned.stackSp.toNat →
+            T.aligned.readU64 (T.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalShares) ≠ 0 →
+              LeanSVM.Math.mulDiv64 (s.readU64 (T.ix.ptr + 1))
+                    (T.aligned.readU64 (T.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalShares)) T.nav
+                    T.aligned =
+                  LeanSVM.SvmStep.ok minted sPre →
+                Percolator.PercolatorVault.pvApplyDepositReceipt T.receipt.dataPtr T.vault.dataPtr
+                      (s.readU32 (T.receipt.dataPtr + Percolator.PercolatorVault.PvRecOff.magic) != 0) T.slot
+                      (s.readU64 (T.ix.ptr + 1)) minted
+                      (s.readU64 (T.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalShares) + minted) sPre =
+                    LeanSVM.SvmStep.ok () sPost →
+                  TypedVaultDepositNoDilution.DepositSupplyLayout sPost T.vault.dataPtr
+                      [T.dex, T.pfl, T.depositor, T.token, T.mint, T.dexVault, T.tokProg] →
+                    (∀ (table u : LeanSVM.SvmState),
+                        LeanSVM.Verify.SymExec.SymFrame (fun x => False) sPost table →
+                          LeanSVM.Verify.MathSpecs.StackStep sPost table 56 →
+                            LeanSVM.Verify.SplTransport.TailMeta sPost table →
+                              LeanSVM.Verify.CpiStaging.CfgKept sPost table →
+                                LeanSVM.Verify.CpiStaging.CfgKept table u →
+                                  have L :=
+                                    TypedVaultDepositNoDilution.depositLayout (table.stackSp - 1208) T.dex T.pfl
+                                      T.depositor T.token T.mint T.dexVault T.tokProg;
+                                  LeanSVM.memReadBytes u.mem (L.call.inv u).dataPtr 9 =
+                                      [Percolator.IxOp.depositCollateral] ++
+                                        LeanSVM.Verify.u64ToLeBytes (s.readU64 (T.ix.ptr + 1)) →
+                                    LeanSVM.Verify.CpiInvokeAuto.CpiInvokeSpec table u L.call T.perc
+                                        { ptr := table.stackSp - 1208 + 1120, len := 9 } L.entries L.views →
+                                      ∃ _I,
+                                        Nonempty
+                                            (TypedVaultDepositNavPost.PortfolioCommitGeometry u.mem (L.call.inv u)
+                                              T.pfl) ∧
+                                          TypedVaultDepositNavPost.PortfolioHeaderGeometry u.mem (L.call.inv u) T.pfl
+                                            (LeanSVM.Verify.accKey table T.perc)) →
+                      TypedVaultDepositNavPost.DepositNavGeometry T sPost mkts →
+                        TypedVaultDepositNavPost.NavScanInputs s T.vault.dataPtr T.pfl T.perc mkts T.slot →
+                          LeanSVM.Verify.MathSpecs.StackRoom s 216 →
+                            LeanSVM.Verify.MathSpecs.StackRoom s1 216 →
+                              TypedVaultWithdrawFull.TrailCursors (TypedVaultWithdrawFull.trailStartOf mkts) mkts s →
+                                T.nav.toNat =
+                                    (s.readU64 (T.pfl.dataPtr + Percolator.PflOff.capital)).toNat +
+                                      (s.readU64 (T.pfl.dataPtr + Percolator.PflOff.totalLockedMm)).toNat →
+                                  T.nav.toNat + (s.readU64 (T.ix.ptr + 1)).toNat < 2 ^ 64 →
+                                    ∃ before after,
+                                      TypedVaultDepositNavPost.evalFreshPvNav T.vault.dataPtr T.pfl T.perc mkts T.slot
+                                            s =
+                                          LeanSVM.SvmStep.ok (T.nav, T.nav) before ∧
+                                        TypedVaultDepositNavPost.evalFreshPvNav T.vault.dataPtr T.pfl T.perc mkts T.slot
+                                              s1 =
+                                            LeanSVM.SvmStep.ok
+                                              (T.nav + s.readU64 (T.ix.ptr + 1), T.nav + s.readU64 (T.ix.ptr + 1))
+                                              after ∧
+                                          s1.readU64 (T.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalShares) =
+                                              s.readU64
+                                                  (T.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalShares) +
+                                                minted ∧
+                                            s1.readU64 (T.pfl.dataPtr + Percolator.PflOff.capital) =
+                                                s.readU64 (T.pfl.dataPtr + Percolator.PflOff.capital) +
+                                                  s.readU64 (T.ix.ptr + 1) ∧
+                                              minted.toNat * TypedVaultDepositNoDilution.vaultNavNat s T.pfl ≤
+                                                  (s.readU64 (T.ix.ptr + 1)).toNat *
+                                                    (s.readU64
+                                                        (T.vault.dataPtr +
+                                                          Percolator.PercolatorVault.PvOff.totalShares)).toNat ∧
+                                                (s.readU64
+                                                          (T.vault.dataPtr +
+                                                            Percolator.PercolatorVault.PvOff.totalShares)).toNat *
+                                                      TypedVaultDepositNoDilution.vaultNavNat s1 T.pfl ≥
+                                                    (s1.readU64
+                                                          (T.vault.dataPtr +
+                                                            Percolator.PercolatorVault.PvOff.totalShares)).toNat *
+                                                      TypedVaultDepositNoDilution.vaultNavNat s T.pfl ∧
+                                                  minted.toNat * TypedVaultDepositNoDilution.vaultNavNat s1 T.pfl ≤
+                                                    (s.readU64 (T.ix.ptr + 1)).toNat *
+                                                      (s1.readU64
+                                                          (T.vault.dataPtr +
+                                                            Percolator.PercolatorVault.PvOff.totalShares)).toNat
+'Percolator.Verify.TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultAmmRewards.compiled_pv_withdraw_caps_reward_at_request : ∀ {input : LeanSVM.Ptr} {s s' : LeanSVM.SvmState},
+  Percolator.PercolatorVault.handleWithdrawVault input s = LeanSVM.SvmStep.ok () s' →
+    TypedVaultAmmRewards.PvWithdrawConcl input s
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pv_withdraw_caps_reward_at_request' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedVaultAmmRewards.compiled_pvDepositPairAligned_spec : ∀ {vData ammData : LeanSVM.Ptr}
+  {percProg mkt feed : LeanSVM.AccountView} {curSlot curTs : UInt64} {s t : LeanSVM.SvmState},
+  Percolator.PercolatorVault.pvDepositPairAligned vData ammData percProg mkt feed curSlot curTs false s =
+      LeanSVM.SvmStep.ok () t →
+    TypedVaultAmmRewards.PvPairAlignedSpec ammData mkt feed curSlot curTs s
+'Percolator.Verify.TypedVaultAmmRewards.compiled_pvDepositPairAligned_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@TypedRewardExitLiveness.reward_epoch_conserved : ∀ {s : TypedRewardExitLiveness.St},
+  TypedRewardExitLiveness.Reach s →
+    s.vault + s.claimed = s.pot ∧
+      s.claimed ≤ s.pot ∧ (s.settled = true → s.vault = s.paid - s.claimed + (s.pot - s.paid))
+'Percolator.Verify.TypedRewardExitLiveness.reward_epoch_conserved' depends on axioms: [propext, Quot.sound]
+@TypedRewardExitLiveness.reward_claims_solvent : ∀ {s : TypedRewardExitLiveness.St},
+  TypedRewardExitLiveness.Reach s →
+    s.settled = true →
+      (List.map (TypedRewardExitLiveness.Rec.owed s.pot s.tot s.virt) s.recs).sum ≤ s.vault ∧
+        s.claimed + (List.map (TypedRewardExitLiveness.Rec.owed s.pot s.tot s.virt) s.recs).sum ≤ s.paid ∧
+          ∀ (r : TypedRewardExitLiveness.Rec),
+            r ∈ s.recs → TypedRewardExitLiveness.Rec.owed s.pot s.tot s.virt r ≤ s.vault
+'Percolator.Verify.TypedRewardExitLiveness.reward_claims_solvent' depends on axioms: [propext, Quot.sound]

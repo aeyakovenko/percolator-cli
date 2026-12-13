@@ -1,0 +1,19 @@
+23:00:25.536 OK   LH1.request [lena] RequestWithdrawVault all 299438838 4D6DVSn6DTD8PXZeV6YabUyw2e9nZ2VnCarGhut7aDFHEDKWsUtsY8evowsj85NmZERPLJ9FgbKqvc1SYURyCVML | dUSDC 0.000000 | inv ok
+23:00:28.586 OK   PIh.withdraw [lena] Withdraw all 100000000 queued shares (predicted 100.000000: live 100.000000, cap 100.000000; market insurance 100.001000, insFronted 0.000000) 4kj3sntEoARHF3uUBdSXjSXUzWVHr2ESPmB55N5RBifX6HhyRN8x4nnEaUMGQw76opJTamnqegSFuxcjCSudbb2x | dUSDC 100.000000 | inv ok
+23:00:29.867 REFUSED PIh.double-withdraw [lena] Withdraw again with nothing queued (expect 511) code=108 4pVEE771QrByDrRHUZ3AiZTSXHSjdBjQR9LDpYYcGmc7spYhr8sJ3hsgNTvW7UCuYX8PFmPSQhnFQuuVbLEiLGRJ | dUSDC 0.000000 | inv ok
+23:00:31.107 OK   PIh.close-receipt [lena] CloseReceipt (rent back) KXfDzMxVWgKi9huLFnk6FPqgc3nRwgSVuAPejiC6pb2CcghMScSRxjESVu1QXiCLu1p8N1cTaPnT71RiWJGtbXj | dUSDC 0.000000 | inv ok
+23:00:33.715 OK   PBh.withdraw [ben] Withdraw all 50000000 queued shares (predicted 50.000000: live 50.000000, cap 50.000000; market buffer 50.001000, insFronted 0.000000) 4Kaxufj1hbtmEpuhq74DYagstuoMQ94GuydH1fThgb8WtMHchWTtDL8XP82c39VDUQn7KBHZMAi4rrjaNieDx2pC | dUSDC 50.000000 | inv ok
+23:00:35.497 REFUSED PBh.double-withdraw [ben] Withdraw again with nothing queued (expect 511) code=108 2csKLaFTe1TGStjteUqd5M8H24Ln4otgYWgr6zKQrkgFbB2zX9pTp7Qw87V8aVcN7GCmvE3TGDb4W8t2D1LT5WyW | dUSDC 0.000000 | inv ok
+23:00:38.900 OK   PBh.close-receipt [ben] CloseReceipt (rent back) 66xmXzgKxduWntYmpPwo49TVCNbptK4sjdXZfa3VERbajo1jBEjAyA2nPWksZrDCU2xEdWr2X55KCxu5gDhfDjsA | dUSDC 0.000000 | inv ok
+23:00:40.162   waiting for slot 532420900 (vault delay; now 532420661, 239 to go)
+23:01:10.217   waiting for slot 532420900 (vault delay; now 532420787, 113 to go)
+23:01:43.301 FAIL LH1.withdraw [lena] WithdrawVault all 299438838 (predicted 296.843476, cap 296.843476) -> 108 insufficientFunds | dUSDC 0.000000 | inv ok
+23:01:44.641 vic after: {"capital":"12306720","im":"36090000","lockedMm":"18045000","legs":[{"m":"BTC","side":2,"raw":"7200","posPnl":"0"},{"m":"ETH","side":1,"raw":"240000","posPnl":"0"}]}
+23:01:46.082 OK   V5.close.BTC.0 [vic] close SHORT BTC 7200 units (NETTED fill of exactly the held size) 3aRHrKGETxuLM9khcWL6XVkt6d2D2HggwMV2Q3QXNv7GeuTKupjhPXSwA1TbNidk6an92D5BpwRqvxndEj5de1a6 | dUSDC 0.000000 | inv ok
+23:01:47.446 OK   V5.close.ETH.0 [vic] close LONG ETH 240000 units (NETTED fill of exactly the held size) 4sJ8JoCg3Td264rMnzzdo47gCaKMAEr974fAm5kPiWiaaA4fwbWhXy4RwJjp83TzuCZ4eLHFe4PMDduk5VXBJNqn | dUSDC 0.000000 | inv ok
+23:01:48.773 OK   V5.close.BTC.1 [vic] close SHORT BTC 4215 units (NETTED fill of exactly the held size) LkQFdc8b9dLTKKR3qkPDRKXVcMGA4WHeEMqWnhfpdvbzsBr1X2tzeaUnBREZvM6RvAEwiq8gHZh9WoBN11s6zWH | dUSDC 0.000000 | inv ok
+23:01:50.102 OK   V5.close.ETH.1 [vic] close LONG ETH 140477 units (NETTED fill of exactly the held size) 3qQmnL2sfq3z5heBPjKSDUWZRd2r5YJUVYV31ZY1coxtZBSxVpy5UKqU1Q6coag6Q3uPZCHyMtfLsHwKxaaweM8V | dUSDC 0.000000 | inv ok
+23:01:51.882 OK   V5.close.BTC.2 [vic] close SHORT BTC 1230 units (NETTED fill of exactly the held size) 37uTNpxUBgxrTCvVff2qSFGoPTfQGQZfUe1Zi1QZLz8VL9uyrismCSoMteKa3JAtxA2bSmvw5H5iRQtGMwC2qvjV | dUSDC 0.000000 | inv ok
+23:01:53.653 OK   V5.close.ETH.2 [vic] close LONG ETH 40954 units (NETTED fill of exactly the held size) 3rurJi5je3xcLdrpF9V5Ft2GREFZ8pDKmCzhiFtjCH25VighE9YrVuh32p2RFC9VE5joTqyQgn4DFVX8gMpzUngo | dUSDC 0.000000 | inv ok
+23:01:55.046 OK   V6.withdraw-all [vic] WithdrawCollateral of ALL capital $29.846455 5tLikwuN4XasmLwjBtpHJLPqyuL1QAJ4AQZDydxhF14Yk1rWs8YJjFccjE9Kp1jDggLURaryFEBv4VnnVEJ8b5J6 | dUSDC 29.846455 | inv ok
+23:01:56.258 OK   V6.close-account [vic] CloseAccount (portfolio rent back to the owner) 4ViNEhBrGLpPeSLTUFNHacWkrBq5HfjQBzUkRZyrchoW9UYs2S6KTHkLmNyeownykJTfqja3nncJ8iNLrybrWqkr | dUSDC 0.000000 | inv ok

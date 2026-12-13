@@ -1,0 +1,27 @@
+05:52:18.110 wP.BTC0: already queued 25000000
+05:52:18.138 wP.BTC1: already queued 25000000
+05:52:18.177 wP.ETH0: already queued 25000000
+05:52:18.216 wP.ETH1: already queued 25000000
+05:52:18.263 wX.cross before: {"capital":"91642445","im":"0","lockedMm":"0","legs":[]}
+05:52:19.759 OK   wX.cross.withdraw-all [us] WithdrawCollateral of ALL capital $91.642445 2YfxfBAvBwLgJsfVahRNW25mRtKNFoMqVTGgWPZvSM39DmC7sWz8gAiNJHqHw38DDUjD5VSuoevL322nYqTzJao4 | dUSDC 91.642445 | inv ok
+05:52:21.056 OK   wX.cross.close-account [us] CloseAccount (portfolio rent back to the owner) 4sBCbZ5JdEHzDt61ArwGUp7BY8HABUM7SVEgBkEfiUMeG8QFyHxYrtBVV1P18gTsUEiHKxHrrU49uZtfqkDVspxb | dUSDC 0.000000 | inv ok
+05:52:21.092 wX.canary before: {"capital":"14446612","im":"0","lockedMm":"0","legs":[]}
+05:52:24.098 OK   wX.canary.withdraw-all [us] WithdrawCollateral of ALL capital $14.446612 yWjgKhkmCXkvQX3KKUD9bwXLTQMXDTSJeigpcqoS3gyouLMDECox6r8tZbAY7xQcY23RtKEGLXnPjWsKLuZMFRy | dUSDC 14.446612 | inv ok
+05:52:25.393 OK   wX.canary.close-account [us] CloseAccount (portfolio rent back to the owner) 67SFVgVsCqPCVvEVmXNAvvADh7dFyPC7W82ET5FFzt413JZfr9KBJjCXEZ22hsr1bB17hcJa6kg6y2SijpsunvnP | dUSDC 0.000000 | inv ok
+05:52:26.874 OK   wV.request-all [us] OUR vault receipt: RequestWithdrawVault ALL 197528 shares (owner-signed; LP legs []) 2jaPGWnxVJjU2GGwUPS6csdrf3nwKfujFkvBMGEEU1XNeXYELhN5bCdnTrsqP9CJWUinrX8M8NPAc8wxtxm7HPZL | dUSDC 0.000000 | inv ok
+05:52:26.909   waiting for slot 532523897 (our vault withdraw delay; now 532523596, 301 to go)
+05:52:56.969   waiting for slot 532523897 (our vault withdraw delay; now 532523723, 174 to go)
+05:53:27.032   waiting for slot 532523897 (our vault withdraw delay; now 532523849, 48 to go)
+05:53:48.290 OK   wV.withdraw.0 [us] OUR WithdrawVault all 197528 queued shares (predicted 94.297946, exitCap 94.297946; LP capital 377.669176 im 0.000000 open legs 0) 3DUmjKYmkSN33K79PGAm1XnpYPhmQhxRkxkJ82gHsDu83E2hWXfZUHe6rkMBnXuNH6zqgyZjYh94qPtzT6pLEi7B | dUSDC 94.297946 | inv ok
+05:53:49.694 OK   wP.BTC0.withdraw [us] Withdraw all 25000000 queued shares (predicted 25.000000: live 25.000002, cap 25.000000; market insurance 85.001009, insFronted 0.000000) 4BqRs48fe2thTEuAeN6bgEYmgeaWiUcekRCQ5Qb8cMvxYcVmyfAAbamYZQFfH6YYZbCMjLVRapwDXfzwxScuaYjS | dUSDC 25.000000 | inv ok
+05:53:50.986 REFUSED wP.BTC0.double-withdraw [us] Withdraw again with nothing queued (expect 511) code=108 57XaXdEqASC6uJjHvaCfRVFzb7F6FaXBWpqDSBxwsWprgmsXb3wGpfkWcPW4bKiFJtQEwB3RmwUJ9Hjb2U4FP4d4 | dUSDC 0.000000 | inv ok
+05:53:54.466 OK   wP.BTC0.close-receipt [us] CloseReceipt (rent back) 34KzTdPqRgXFxMmEA9saX3x8Hc79yjfASmGyJbgLS2GRPJLRkvA8Hv7oSFdPyc4xWNhJor2k1ytkXyE2jmPBSiJg | dUSDC 0.000000 | inv ok
+05:53:55.814 OK   wP.BTC1.withdraw [us] Withdraw all 25000000 queued shares (predicted 25.000000: live 25.000000, cap 25.000000; market buffer 25.001000, insFronted 0.000000) 2N8C9hLhi5teQNAApQ5FtSeJLEQJ8B3kNzonrXWwNgGvuadQVqSY3ZdmyVwWAN7oDfMVM6JhDTj6Jkm6WtYvbZZ2 | dUSDC 25.000000 | inv ok
+05:53:57.033 REFUSED wP.BTC1.double-withdraw [us] Withdraw again with nothing queued (expect 511) code=108 55o5YD3YRb2WeR1UhdeveJmp5YL8AG3R9cL139zBJHf5siHhW2RTreF7vygC5ejxh3qfao5uxCLbWHWe9sxD8FBU | dUSDC 0.000000 | inv ok
+05:53:58.278 OK   wP.BTC1.close-receipt [us] CloseReceipt (rent back) 2abcjod3fQDCgkackXTqXxibhkLUdHfeSSG2kvcBDzeu9V6M5P8siUbNXsYDrHUontz5NLLkF3jFNFTyxD8YmRJV | dUSDC 0.000000 | inv ok
+05:53:59.684 OK   wP.ETH0.withdraw [us] Withdraw all 25000000 queued shares (predicted 25.000000: live 25.000007, cap 25.000000; market insurance 25.001008, insFronted 0.000000) 5zfV9nuNjhCbEvbqaaqLw1kQTvRS5GoZnR92zMoLv9CYwagwqEy6Jfmzztuq31sTYKgLgfUNyxWKnNiTGcwmLULw | dUSDC 25.000000 | inv ok
+05:54:00.972 REFUSED wP.ETH0.double-withdraw [us] Withdraw again with nothing queued (expect 511) code=108 2KRVQ2536DxHsf2mkb3JcxKVg3w5QG3wgZ3dJGooYEaf9uX38qdHmkTPTtN1ezPTbuZ7XomQzs4PmxmnvdR3Wy9s | dUSDC 0.000000 | inv ok
+05:54:02.262 OK   wP.ETH0.close-receipt [us] CloseReceipt (rent back) K79h92zVVrHSXgX4hUYX3bJYCcmtZa5KwfGz3ocDQqAbzTdV5ksYU2P39a5Ngpt1aSXAmpeXPmfqR6Xbf2Srj8x | dUSDC 0.000000 | inv ok
+05:54:03.655 OK   wP.ETH1.withdraw [us] Withdraw all 25000000 queued shares (predicted 24.100706: live 24.100706, cap 25.000000; market buffer 62.662800, insFronted 0.000000) 5hpLAGPDYg5rgJ4FNPBLsgtEBuxyk2gq8QZZTCLwH9W6GcGMrtWJVPBav9KJGdbksbjDAFvxq3pY81H5aRG2SsU5 | dUSDC 24.100706 | inv ok
+05:54:04.906 REFUSED wP.ETH1.double-withdraw [us] Withdraw again with nothing queued (expect 511) code=108 eU1ThZVngAgtjuPqAmpUxjLU64rgQjhzEzCPX4dmCtvPKyhEzUHitHUKK81NcP4YtB4zEc2TSsTbjTQr77Vjv3G | dUSDC 0.000000 | inv ok
+05:54:06.157 OK   wP.ETH1.close-receipt [us] CloseReceipt (rent back) 5Pzw7bxUDPq4EoGMD4A3c4TGV8hm5Q8skmAri6FWneyd5E1xF1pRwvxz1bda1EcvtXMHkyxKYH2DTq5HFWKwvq1g | dUSDC 0.000000 | inv ok

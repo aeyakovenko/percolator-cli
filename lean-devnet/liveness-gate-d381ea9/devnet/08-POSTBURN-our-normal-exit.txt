@@ -1,0 +1,94 @@
+05:07:06.322 OK   nP.BTC0.request-all [us] OUR INSURANCE BTC receipt AYdmzDPs: RequestWithdraw ALL 199999000 shares (owner-signed; market status 0) 5K4iAXjWL674bHHG9sfJngMq6pftxU7pRrC2jgLBwtW5vVyGjSfW3jT7PSiJyaJCvkVkjnFJgnGLT8V1GR2Aem2j | dUSDC 0.000000 | inv ok
+05:07:07.670 OK   nP.BTC1.request-all [us] OUR BUFFER BTC receipt 8Wx5MfCN: RequestWithdraw ALL 19999000 shares (owner-signed; market status 0) 3nck7dfsGeZY6cAcXrstPnZ2vzDs41GrNXcdgTU4pRS7YcmPtUatBESLNgYk1KRYRDz5jLrNRt9R8oJV8bAV5aQj | dUSDC 0.000000 | inv ok
+05:07:09.009 OK   nP.ETH0.request-all [us] OUR INSURANCE ETH receipt 4vvBxNVh: RequestWithdraw ALL 199999000 shares (owner-signed; market status 0) G2YnF8stbVzS924L52wHZF4GpKXb5yvRGaPBKhnd5YU91jaB5MJa6ELikZvPXeKB2CNVX11PDaf4J63Wh3jgk7i | dUSDC 0.000000 | inv ok
+05:07:10.343 OK   nP.ETH1.request-all [us] OUR BUFFER ETH receipt Ei36L6ye: RequestWithdraw ALL 19999000 shares (owner-signed; market status 0) 5L3tsQV3kFBnNcU3VwJW3pqSHWckYEGVByXqN69NQkmAWfD5ue1RabH4sCHEXJnP6xzmhvU7A59yQbuJS8pu2E66 | dUSDC 0.000000 | inv ok
+05:07:10.373 nX.cross before: {"capital":"73833191","im":"95237476","lockedMm":"47618738","legs":[{"m":"BTC","side":1,"raw":"19000","posPnl":"0"},{"m":"ETH","side":2,"raw":"633333","posPnl":"0"}]}
+05:07:11.798 OK   nX.cross.close.BTC.0 [us] close LONG BTC 19000 units (reduce-only mode CLOSE, takerIsLong = held side) 3TrdjJ4TSvBunSB3XD6abNUs1TZsX4w4J2PxoX49ZKx1e5m2ZPLhLGhcF91rRSdKCc8maaTo9TFBEWJcUQkHVF7m | dUSDC 0.000000 | inv ok
+05:07:13.124 OK   nX.cross.close.ETH.0 [us] close SHORT ETH 633333 units (reduce-only mode CLOSE, takerIsLong = held side) 4aMjdMwRYoUzMHvNe2ZjSWSbQsWhiQitTtzMdnuMCdTM5DgNvzZQfVHMAZ4i55VccFbdLmrvSji2Cm85C35WtWS5 | dUSDC 0.000000 | inv ok
+05:07:14.488 OK   nX.cross.close.BTC.1 [us] close LONG BTC 16015 units (reduce-only mode CLOSE, takerIsLong = held side) 8Hx9FBvMq2Brkcmc2nnAXwaK4DxHcmitLk1Z4C3HvkEcTkPtKaDCdWxWjLxCK1oXKXt3TmiVbUD5Eesmgunrdw5 | dUSDC 0.000000 | inv ok
+05:07:15.855 OK   nX.cross.close.ETH.1 [us] close SHORT ETH 533810 units (reduce-only mode CLOSE, takerIsLong = held side) 5zMGMKDYacfUVDL1ecizpNb7CT7yUS5ZkwBzae2WJ4bzf2iweWETnYiEUg3YZ7M224Z2koz5ZVKaZUX9PKqzgACe | dUSDC 0.000000 | inv ok
+05:07:17.143 OK   nX.cross.close.BTC.2 [us] close LONG BTC 13030 units (reduce-only mode CLOSE, takerIsLong = held side) 3J4Aez8oHhAxmdPqSEEYDEZZSLsDLwqjm4pKBgkgzTYfVBQsfwA1Lpq2GDNn84ruZBg8e9f6kDhiVKRuknCZT1ni | dUSDC 0.000000 | inv ok
+05:07:18.411 OK   nX.cross.close.ETH.2 [us] close SHORT ETH 434287 units (reduce-only mode CLOSE, takerIsLong = held side) 2PFdvvZr2nSr69zh1q3MhRtWef5TvLXLZfgF34vX9FPQkgzHY7NPZJder25cDMCeGGNQMv1P4Ux1eMyRwyVWtRQh | dUSDC 0.000000 | inv ok
+05:07:19.733 OK   nX.cross.close.BTC.3 [us] close LONG BTC 10045 units (reduce-only mode CLOSE, takerIsLong = held side) 45TL6C6Xr2p9JrGTECaBtABfdvRxAzr2JVezmzT4D4nwLxijDggtnxTaVPT8yZoHBZTKRrvwZuVjRAhBexEzykFa | dUSDC 0.000000 | inv ok
+05:07:21.589 OK   nX.cross.close.ETH.3 [us] close SHORT ETH 334764 units (reduce-only mode CLOSE, takerIsLong = held side) 4E147SBCgbcHitUDAkLDjAduzuKNtzzPdeeyxMGMZMafhXanLu4cwFZT5vYuwF7x8HXuE3g6iHwWbHrXTATosGMs | dUSDC 0.000000 | inv ok
+05:07:22.932 OK   nX.cross.close.BTC.4 [us] close LONG BTC 7060 units (reduce-only mode CLOSE, takerIsLong = held side) 25gT4v3mV7ryqPGg3HfEdFvHQzkAFbb7GSJmaM2GMMBjTNeaxXrgcKECRqCiGYu35wimcnGVS3R2CZQizkAs47pR | dUSDC 0.000000 | inv ok
+05:07:24.298 OK   nX.cross.close.ETH.4 [us] close SHORT ETH 235241 units (reduce-only mode CLOSE, takerIsLong = held side) 4Cv2qcjCZRfpYhyyjAFUAnzbhAJZuz28bAVKUcja6FZC4kPZB9Neybtyf3yQy4mHEuTcciiEDA4khF5gKFDiny3U | dUSDC 0.000000 | inv ok
+05:07:24.570 FAIL nX.cross.close.BTC.5 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:24.855 FAIL nX.cross.close.ETH.5 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:25.097 FAIL nX.cross.close.BTC.6 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:25.328 FAIL nX.cross.close.ETH.6 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:25.645 FAIL nX.cross.close.BTC.7 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:25.965 FAIL nX.cross.close.ETH.7 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:26.195 FAIL nX.cross.close.BTC.8 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:26.488 FAIL nX.cross.close.ETH.8 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:26.881 FAIL nX.cross.close.BTC.9 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:27.198 FAIL nX.cross.close.ETH.9 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:27.517 FAIL nX.cross.close.BTC.10 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:27.847 FAIL nX.cross.close.ETH.10 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:28.138 FAIL nX.cross.close.BTC.11 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:28.455 FAIL nX.cross.close.ETH.11 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:28.737 FAIL nX.cross.close.BTC.12 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:29.032 FAIL nX.cross.close.ETH.12 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:29.357 FAIL nX.cross.close.BTC.13 [us] close LONG BTC 5400 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:29.650 FAIL nX.cross.close.ETH.13 [us] close SHORT ETH 180000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 125 legNotFound | dUSDC 0.000000 | inv ok
+05:07:29.685 nX.cross: reduce-only left legs open; NETTED
+05:07:31.053 OK   nX.crossn.close.BTC.0 [us] close LONG BTC 5400 units (NETTED fill of exactly the held size) 5pjbRVkE4r7PjBFfYGX4tRz661LxhQsnr5w5MYuQgwURup6p1dMoChYvV8Lnjd9oLc8cpdENnbKQtezvJMAAmYYU | dUSDC 0.000000 | inv ok
+05:07:32.314 OK   nX.crossn.close.ETH.0 [us] close SHORT ETH 180000 units (NETTED fill of exactly the held size) 2W6887v5w2jx9aA2YZnMT41tMeds8DvK2vuqujZQTtfskJz8mjZeL6Sh8Z1F2gmnCKLrt8QgBtB3Bj3VTCgvjvCP | dUSDC 0.000000 | inv ok
+05:07:33.694 OK   nX.crossn.close.BTC.1 [us] close LONG BTC 2415 units (NETTED fill of exactly the held size) 3iiZTYpbKBGH8d8Yw27V8esBzdZBfHwx74wMWivNiDy7MVqCPKLwMn5KpQbs7DgZzetfgShDCch12fXhvSazRuEF | dUSDC 0.000000 | inv ok
+05:07:35.039 OK   nX.crossn.close.ETH.1 [us] close SHORT ETH 80477 units (NETTED fill of exactly the held size) mipy1uDB93s6F7hbtdf3pakK9o1SrZU9CGNpEd5svHD92XdMNc3FpHqLiNvaaGyoEYwZt2esuhUx1cQZYJjDDeQ | dUSDC 0.000000 | inv ok
+05:07:36.942 OK   nX.cross.withdraw-all [us] WithdrawCollateral of ALL capital $119.793796 5iK81WdhMeCe7uaeTZbd8hNCkV4dsnePHqU4oNanTBChD4YZFN1kXAu1UhMswzWYM9aM9Fs3wzdhgdYySxE97rng | dUSDC 119.793796 | inv ok
+05:07:38.209 OK   nX.cross.close-account [us] CloseAccount (portfolio rent back to the owner) 36BL647iC9hT6UK9ioiqQuDxpxhJV2VdRfVqQHmijkZkFCPm3wRKXCLWSPkPP3Ntiob9syeDkVsSWL31AJMm4mwb | dUSDC 0.000000 | inv ok
+05:07:38.242 nX.canary before: {"capital":"5283999","im":"9000000","lockedMm":"4500000","legs":[{"m":"BTC","side":1,"raw":"1800","posPnl":"0"},{"m":"ETH","side":2,"raw":"60000","posPnl":"0"}]}
+05:07:38.598 FAIL nX.canary.close.BTC.0 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:38.979 FAIL nX.canary.close.ETH.0 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:39.313 FAIL nX.canary.close.BTC.1 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:39.618 FAIL nX.canary.close.ETH.1 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:39.958 FAIL nX.canary.close.BTC.2 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:40.298 FAIL nX.canary.close.ETH.2 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:40.594 FAIL nX.canary.close.BTC.3 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:40.892 FAIL nX.canary.close.ETH.3 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:41.149 FAIL nX.canary.close.BTC.4 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:41.473 FAIL nX.canary.close.ETH.4 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:41.820 FAIL nX.canary.close.BTC.5 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:42.063 FAIL nX.canary.close.ETH.5 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:42.361 FAIL nX.canary.close.BTC.6 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:42.674 FAIL nX.canary.close.ETH.6 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:42.991 FAIL nX.canary.close.BTC.7 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:43.284 FAIL nX.canary.close.ETH.7 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:43.565 FAIL nX.canary.close.BTC.8 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:43.847 FAIL nX.canary.close.ETH.8 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:44.173 FAIL nX.canary.close.BTC.9 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:44.516 FAIL nX.canary.close.ETH.9 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:44.849 FAIL nX.canary.close.BTC.10 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:45.175 FAIL nX.canary.close.ETH.10 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:45.538 FAIL nX.canary.close.BTC.11 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:45.855 FAIL nX.canary.close.ETH.11 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:46.202 FAIL nX.canary.close.BTC.12 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:46.510 FAIL nX.canary.close.ETH.12 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:46.788 FAIL nX.canary.close.BTC.13 [us] close LONG BTC 1800 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:47.119 FAIL nX.canary.close.ETH.13 [us] close SHORT ETH 60000 units (reduce-only mode CLOSE, takerIsLong = held side) -> 121 invalidSide | dUSDC 0.000000 | inv ok
+05:07:47.138 nX.canary: reduce-only left legs open; NETTED
+05:07:48.440 OK   nX.canaryn.close.BTC.0 [us] close LONG BTC 1800 units (NETTED fill of exactly the held size) 27ddb5YixmsHcec79w7D9GGJqjz19Vftz2rPZg8R8XdtL5Bmosd8xLr45ur3GxYP9j1st29qHxMNc7hw8KBTFwVD | dUSDC 0.000000 | inv ok
+05:07:49.756 OK   nX.canaryn.close.ETH.0 [us] close SHORT ETH 60000 units (NETTED fill of exactly the held size) 5La4ayq1NzDVJvYCtkTDAsuyvTxatZirHCcPcFC7Dc3L6d6CYj7X1nTvFDKkJx9GmLxFVD7CKeLLvWxjDKrE4s3X | dUSDC 0.000000 | inv ok
+05:07:51.141 OK   nX.canary.withdraw-all [us] WithdrawCollateral of ALL capital $11.799478 2Qfzr7q2SUEBjzwNLSFZYNnmw8Mn7eaXDScVPyLtwa2AviVwDYrwELeCRuLCftryU1NSMuixvhr3Au2JY8zwyQHk | dUSDC 11.799478 | inv ok
+05:07:52.334 OK   nX.canary.close-account [us] CloseAccount (portfolio rent back to the owner) TWMuvwuFwg7B3krWN3kcyiQZxYVWi7ioYuVQKNRF64HhZkHbSmvybhaF26T1nh99njzAnzz9RT7FBdoHdoXEJcB | dUSDC 0.000000 | inv ok
+05:07:52.369 nX.liq before: {"capital":"45000000","im":"0","lockedMm":"0","legs":[]}
+05:07:53.754 OK   nX.liq.withdraw-all [liq] WithdrawCollateral of ALL capital $45.000000 31GcAcCE1B4fShs4Vd2Tk1NCzGRdmWU95GTLDFT65w3Fp4nLHnX8Y9QQsU3ev9Qp2WiW6hLpwgggUHRJ25TkjMn8 | dUSDC 45.000000 | inv ok
+05:07:55.007 OK   nX.liq.close-account [liq] CloseAccount (portfolio rent back to the owner) Rx2jRbbRCTDjbjQKgVznYxsXGrK6ueojACZ78HmMfBWfRsmpTJecJoWUCii4NMwffW34LK4idLYh6HXRz78D4rp | dUSDC 0.000000 | inv ok
+05:08:00.753 OK   nV.request-all [us] OUR vault receipt: RequestWithdrawVault ALL 1099621024 shares (owner-signed; LP legs [{"m":"BTC","side":1,"raw":"7200","posPnl":"0"},{"m":"ETH","side":2,"raw":"240000","posPnl":"0"}]) 49TEKoCTp1mWtPtB5uiD3XTom2VrWhPgqSrUhP58Qb9otqcDigm7fLKu4AaoiMiS1QY8KNWx8645k6fKt1s7yEQb | dUSDC 0.000000 | inv ok
+05:08:00.770   waiting for slot 532512772 (our vault withdraw delay; now 532512471, 301 to go)
+05:08:30.829   waiting for slot 532512772 (our vault withdraw delay; now 532512599, 173 to go)
+05:09:00.890   waiting for slot 532512772 (our vault withdraw delay; now 532512723, 49 to go)
+05:09:31.126 OK   nV.withdraw.0 [us] OUR WithdrawVault all 1099621024 queued shares (predicted 1090.090154, exitCap 1090.090154; LP capital 1368.889624 im 36.090000 open legs 2) 4ri4dT8fDpr5p76UAzft5qL8w37i98imVxAXvbFKQsEzve18YpEd63WLaMwvjQUU1p57Du7JmG9wFNQuoJ6T3NSV | dUSDC 1090.090154 | inv ok
+05:09:32.383 OK   nP.BTC0.withdraw [us] Withdraw all 199999000 queued shares (predicted 199.999000: live 199.999000, cap 199.999000; market insurance 300.000000, insFronted 0.000000) 3ZVEbr4qeAwTPyJbxC3xeQigfBisGr3QRgKvQxmSBxvR6yLNeyGj3FzZHxPDHWdu6M12Zg2eDMZF3Qg9yuuhxSuf | dUSDC 199.999000 | inv ok
+05:09:33.640 REFUSED nP.BTC0.double-withdraw [us] Withdraw again with nothing queued (expect 511) code=108 ZQB4RMQphaXkWZ4D4UmLTqFJ8zehPXPAieEDmoEvoi6FQWCFh1woiPAnwkqRnzg8AARUvbnxYiqFnKMRgRCUAhC | dUSDC 0.000000 | inv ok
+05:09:34.886 OK   nP.BTC0.close-receipt [us] CloseReceipt (rent back) 2qfj6jE6dwDSkSrk96AdSf3oMWAzPxijKqyjuc3EzNJFqnWtfB6R2yQ5YaGTXTds7J1QQ2wuJoBwBuMu4SWyqu9A | dUSDC 0.000000 | inv ok
+05:09:36.185 OK   nP.BTC1.withdraw [us] Withdraw all 19999000 queued shares (predicted 19.999000: live 19.999000, cap 19.999000; market buffer 20.000000, insFronted 0.000000) 3QDu6FZ8vHQ8GUijR7NpWQbCQvRqGjLHdciA4KC9UzJQdofwoaUhMADNRkSgvSeps4B2fRiwP9nYZw6bjZE3Y7U2 | dUSDC 19.999000 | inv ok
+05:09:37.453 REFUSED nP.BTC1.double-withdraw [us] Withdraw again with nothing queued (expect 511) code=108 2xqAnKMSzedoQcqrCVYqpnKAmfiC6x1MqVxyNaWPFD3wtnVa34fnZtyaGjFjKvQzk3CV2759T646bYipcY8Z7Pni | dUSDC 0.000000 | inv ok
+05:09:38.705 OK   nP.BTC1.close-receipt [us] CloseReceipt (rent back) 3d93exs3YBsWaMwobEQffxdgVyPGPmXxwF5gvF7qMATcVFqAYLbLqGUYQqWiakSMLZFbcoR4yHSKYPE6G3H8YmxY | dUSDC 0.000000 | inv ok
+05:09:40.057 OK   nP.ETH0.withdraw [us] Withdraw all 199999000 queued shares (predicted 199.999000: live 199.999000, cap 199.999000; market insurance 200.000000, insFronted 0.000000) 4GbKXVSsMZZGidVZZ8Bu75VBv3ZMJUZL6YUovzmergBtqjzH2bBSe7dBr49obYwkBad22YFaY7KpWDpd5AqcvB4w | dUSDC 199.999000 | inv ok
+05:09:41.234 REFUSED nP.ETH0.double-withdraw [us] Withdraw again with nothing queued (expect 511) code=108 4PnBivSfnvx3qD4E9dGvn1aWKfY4bAanznNwYVyVQpxkTx3BR1J87iWLbLazvEEfmcnz8kTMmQW781REt44D5Vop | dUSDC 0.000000 | inv ok
+05:09:42.431 OK   nP.ETH0.close-receipt [us] CloseReceipt (rent back) 2WMXKr5cu5N2nEQcYvSDDqFHvf5uTxnUmrY9qsW4QvHsZ7tTGYEFthR9aCkmgAa7zfH649RKzXdToDVdbJXLGQnE | dUSDC 0.000000 | inv ok
+05:09:43.799 OK   nP.ETH1.withdraw [us] Withdraw all 19999000 queued shares (predicted 19.999000: live 19.999000, cap 19.999000; market buffer 70.000000, insFronted 0.000000) 5gzAKKPzPwC8YG7BU6UnBZeftr7UMJro3j3sJEvUUnrY9wyUKBpUX9QBShRkjgw2iQCjZKEJw4kzZfjAKPbFz3FC | dUSDC 19.999000 | inv ok
+05:09:45.086 REFUSED nP.ETH1.double-withdraw [us] Withdraw again with nothing queued (expect 511) code=108 3hky8X3RtCtmnpEQY5sSPwzgQVXcfbSvDqgJqsRjbFXXGLXf6BJ3Kcid2fsUpfkiCMpRnuMRTFyrw2DKuBq99hzw | dUSDC 0.000000 | inv ok
+05:09:46.799 OK   nP.ETH1.close-receipt [us] CloseReceipt (rent back) 3KfyGQiUCn255S4t1EA3WaQTpkpZmhVjYwaoZ3MkG3r3sggD4uQp7E67U2n7Kn96Z6UEA87rxGEFaJyChjJrBTtF | dUSDC 0.000000 | inv ok

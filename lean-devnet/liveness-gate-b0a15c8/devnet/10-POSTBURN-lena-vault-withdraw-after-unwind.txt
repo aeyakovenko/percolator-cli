@@ -1,0 +1,2 @@
+23:02:07.702 OK   LH1.withdraw [lena] WithdrawVault all 299438838 (predicted 296.843476, cap 296.843476) 6kj5j2moobLjKB7cK2M9mVctk6vGtHUVsixifZcGxw5JnoYaKTgFFwkWBwdGSHZG3osR7iyZir2GR6C8F8ZmkD3 | dUSDC 296.843476 | inv ok
+23:02:09.012 INV OK @532421029 V=46.630637 SPL=46.630637 C=45.506257 I=0.002000 R=0.000015 F=1.120365 B=0.002000 | 2 pfl, 0 ins rc, vault 0 rc shares 1000 pend 0 | rew 47Ls qv=0.000000 act+roll+pend=0.000000; rew 9yzD qv=0.000000 act+roll+pend=0.000000

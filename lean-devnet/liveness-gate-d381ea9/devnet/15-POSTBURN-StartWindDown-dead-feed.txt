@@ -1,0 +1,2 @@
+05:51:23.727 LANDED  WD1.p1.start-BTC [wes] StartWindDown BTC (oracle age 9204 slots, maxStaleness 9000) (expect lands once age > maxStaleness, else 105) code=null 53W5m7b5K8mUYmDf2H2oS3M5fYGxk2BnqDz7UBwh4j3PjpnEX1fNUVb9QCp1jAYBTvX5A1g5fG4gENvKB1aw2Uzq | dUSDC 0.000000 | inv ok
+05:51:25.027 LANDED  WD1.p1.start-ETH [wes] StartWindDown ETH (oracle age 9211 slots, maxStaleness 9000) (expect lands once age > maxStaleness, else 105) code=null 2Sf7NHsyWD48gadmJ1Z4nfNsjydYJDYV7eJfytTXE2bkS8PKe8ofsFVzx7u2u9MVXxxsRrKkBesV5zMt5w4vHBsU | dUSDC 0.000000 | inv ok

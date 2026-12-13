@@ -1,0 +1,1 @@
+03:51:39.406 INV OK @532493403 V=2.284424 SPL=2.284424 C=0.477377 I=0.002019 R=0.000000 F=1.803063 B=0.001965 | 1 pfl, 0 ins rc, vault 0 rc shares 1000 pend 0 | rew 47Ls qv=0.000000 act+roll+pend=0.000000; rew 9yzD qv=0.000000 act+roll+pend=0.000000

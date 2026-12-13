@@ -1,0 +1,432 @@
+MAINNET UPDATE GATE: LIVENESS + SAFETY AUDIT of percolator-lean upstream HEAD d381ea9 (and 702425d)  2026-12-12/13
+=====================================================================================================================
+The gate (owner, 2026-12-12, as relayed by the coordinator), two parts:
+  (L) LIVENESS: we can PROVABLY exit, i.e. withdraw every fund type we put into a round.
+  (S) SAFETY: the bounty provably cannot be claimed, i.e. nobody but the rightful owner can extract value from any
+      prize account.
+  "Provably" = kernel-checked Lean theorems about the compiled handlers / dispatcher, with hypotheses satisfiable by a
+  real round-11-shaped state, PLUS a devnet burn-and-exit rehearsal of the exact build.
+  Excluded: counterparty existence (incl. our own AMM's inventory), LVR, oracle / keeper liveness, compiler correctness,
+  the Solana runtime, the USDC freeze, and anything a correct client avoids.
+  Stated trust assumptions, open upstream and IN the gate unless the owner says otherwise:
+    - lean-svm #69 / #70 and percolator-lean #105: certified-ELF refinement, i.e. that the theorems about Lean
+      functions hold for the deployed bytes;
+    - plus the CPI model assumption A-SLOT in 2.2.
+
+=====================================================================================================================
+VERDICT
+=====================================================================================================================
+OVERALL: NO-GO for "update mainnet under the gate", at BOTH candidate builds.
+  - d381ea9 (current HEAD, Token-2022 program change): the proof tree is RED (2 modules). It is also unrehearsed on
+    mainnet-like history; the devnet rehearsal passed.
+  - 702425d (the last proof-only head on the b0a15c8 program bytes): the proof tree is GREEN, but 2 of 4 fund types
+    lack an exit proof and 0 of 5 prize accounts have a complete safety proof.
+  - Empirically, every exit of every fund type worked on TWO burned devnet beds (b0a15c8 bytes == 702425d bytes, and
+    d381ea9 bytes), with conservation after every step. What fails is "provably", not the code paths.
+
+                          LIVENESS (theorem chain)                       SAFETY (third-party extraction)
+  (1) cross + $10 canary  NOT PROVEN: live-market RefreshLeg; off-mark   NOT PROVEN: no rule-bounded non-interference
+                          close of the FIRST leg of a cross (kernel-     for an OPEN portfolio
+                          level, other-legs-flat premise)
+  (2) PercolatorVault LP  EXIT PROVEN [dispatch level] modulo A-READ     LP-vs-LP: PROVEN (#108, #112, #113).
+                          (StableCoreOp7TrailReadFacts discharged by a   The vault's OPEN LP portfolio: NOT PROVEN
+                          fixture only) and A-SLOT (CPI-model premise);  (same open-portfolio gap)
+                          its request step on a live market also needs
+                          the live RefreshLeg of (1)
+  (3) insurance / buffer  EXIT PROVEN [dispatch level], also on          NOT PROVEN: pool trace has no projection from
+      receipts            WINDDOWN / RESOLVED markets                    chain history; fronting forfeited at
+                                                                         ResolveMarket unbounded; F2 (no minPayout);
+                                                                         buffer charge not tied to real shortfall
+                                                                         (F5)
+  (4) wind-down fallback  NOT PROVEN: losing-but-solvent ClearDeadLeg    (as the fund types it returns to)
+                          step; clear-then-claim for the same portfolio
+  reward pot              not ours (we hold no bids)                     invariant PROVEN with per-step frame facts
+                                                                         ASSUMED (#106)
+  At d381ea9 add: TypedEntrypointDispatch (all entrypoint lifts, core_entrypoint_protocol / _noninterference) does not
+  build, so every chain above stands at program-dispatch level, one step below the entrypoint.
+
+=====================================================================================================================
+1. WHICH BUILD, ELFs, PROOF BUILDS, AXIOMS
+=====================================================================================================================
+1.1 Upstream moved six times during this audit; each head was cloned fresh and built
+  head      what changed                                            ELFs vs previous        proof build
+  bfb6de4   start                                                   == 864fb73 pins         (stopped, upstream moved)
+  b0a15c8   VAULT program change (#113 status-aware live-spot       vault only              RED: TypedVaultCpiDischarge
+            alignment on WithdrawVault) + #108 proof                                        (pv_fresh missing `flat`)
+  e0d3c32   proof-only fix of that (#114)                           ==                      (superseded before done)
+  702425d   proof-only: #103 #106 #107 #108 #112 #113 #114 #115     == b0a15c8              GREEN, PROOF-EXIT=0, 44 min
+  d381ea9   PROGRAM change: Token-2022 KYC collateral, lean-svm     4 of 6 change           RED: TypedEntrypointDispatch,
+            b8f100f -> 4adb202                                                              TypedHygieneCheck
+  Toolchain lean4 v4.36.0 throughout. Every ELF build asserts "sources == fresh-clone" and is 24/24 CERTIFIED (lower /
+  opt / refinement). All six round ELFs are SBPF v3 (e_flags 3).
+
+1.2 ELFs (len B, sha256)
+  program             b0a15c8 == 702425d                    d381ea9                                round-11 MAINNET pin
+  percolator          108,872 ac38ff6546e6cafe…             113,544 8187a2072369415613387df2…      92,696 663da39b… (05ee246)
+  oracle_adapter       25,152 842cdd3f4dfe9a68…              25,152 842cdd3f4dfe9a68… (same)       23,904 ed911193…
+  reward_module        36,392 99d2362f129e695a…              37,920 29ed4ae04f1f50fd…              27,560 80615818…
+  insurance_module     27,248 cf63f0b24952bbf6…              27,920 4243de1b656408c5…              22,800 142bbbf7…
+  oracle_amm_matcher   35,472 f162fcf65b097ad8…              35,472 f162fcf65b097ad8… (same)       30,872 be368ba1…
+  percolator_vault     62,856 ba635ee9d8b7b908…              63,688 c80adf988d004466…              45,088 0540bf83…
+  - Full hashes: liveness-gate-b0a15c8/pins-b0a15c8.json and liveness-gate-d381ea9/pins-d381ea9.json.
+  - Every candidate ELF differs from mainnet, so any update is a new deployment (new ids).
+  - Program-source facts: 702425d's program source == b0a15c8. d381ea9 changes Core/Kernels.lean (checkTokenProg
+    accepts Tokenkeg OR Token-2022; checkVaultAccs adds mint.owner == tokProg and vaultPda.owner == tokProg),
+    SimpleOps.handleInitDex (Token2022.requireCollateralMint), InsuranceModule / PercolatorVault / RewardModule
+    token-program checks, and the lean-svm pin.
+
+1.3 d381ea9 build failures (proofs-log.txt; "Some required targets logged failures")
+  - TypedEntrypointDispatch.lean:469 / 489.
+    - typed_of_exec and core_dispatch_preserves_flat_nondelegated gained a premise
+      `TypedToken2022Guard.Token2022NoOwnerEscalation w.progId cpi`, and the callers were not updated.
+    - Audit: core_entrypoint_protocol and core_entrypoint_noninterference are DISALLOWED AXIOMS [sorryAx].
+  - TypedHygieneCheck.lean:180: the audit finds 0 theorems under TypedToken2022InitFixture (empty-namespace check).
+  - Unbuilt as a consequence: the root `Percolator` and HygieneCheck. No other module depends on these, so 174 of 178
+    modules built.
+  - At 702425d everything builds, and b0a15c8's TypedVaultCpiDischarge break was fixed in e0d3c32.
+
+1.4 Axiom walks (the fixed walker of burn-verify-db65e9d/final, private constants included) and self-tests
+  - 702425d, root + all 171 Verify modules (Audit702425d):
+    - 86,595 constants, 59,671 theorems, 24,240 private;
+    - union of reachable axioms = {propext, Quot.sound, Classical.choice}; 0 non-standard;
+    - implemented_by only ctorIdx; extern 0.
+  - d381ea9, the 174 built modules (AuditD381ea9): 91,675 constants, 62,647 theorems, 25,122 private; same union; 0
+    non-standard.
+  - Self-tests (AuditSelfTest702425d / D381ea9) flag every planted native_decide / sorry / custom axiom / private sorry.
+  - Every theorem cited below is #printed with axioms ⊆ {propext, Classical.choice, Quot.sound}:
+      LivenessChain702425d    56 lines, EXIT=0
+      LivenessChainD381ea9    49 lines, EXIT=0 (entrypoint lifts removed)
+      SafetyMap702425d        62 lines
+      SafetyMapD381ea9        60 lines (built modules only)
+
+=====================================================================================================================
+2. LIVENESS: CHAINS PER FUND TYPE (statements read; level: [E] entrypoint, [D] program dispatch, [H] handler,
+   [K] kernel, [W] witness, [A] assumed premise, [R] composition by reading)
+=====================================================================================================================
+2.1 (1) Cross two-leg portfolio + canary: reduce-only close vs OUR AMM -> WithdrawCollateral -> CloseAccount
+    NOT PROVEN
+  a. RefreshLeg (op 10) on an ACTIVE market with OI > 0: NO handler theorem.
+     - Only op10_refreshLeg_constructive (zeroOi, settled), the WINDDOWN variants, and the kernel
+       settleAndRefreshLeg_exists exist.
+     - Every later step assumes legs refreshed this slot: FreshHypN, QuoteHyps.hls, lastRefreshSlot = slot.
+  b. Reduce-only close [K][A]: TypedReduceOnlyOffMark.oracleAmm_and_tradeCore_reducing_offMark_exists /
+     ...tradeNettedCore....
+     - Kernel-level: tradeCore, not op 23 handleTradeWithMatcher, and hLink assumes the matcher-to-Core bridge.
+     - OffMarkHyps.otherFlatL/S + singleImL/S require the spread payer's OTHER legs to be flat, so closing the first
+       leg of our cross is outside the theorem. The program only checks requirePortfolioIm.
+     - Covers the single-leg case and the second cross leg.
+  c. WithdrawCollateral: TypedWithdrawOpenMultiLeg.op7_withdraw_open_multiLeg_live_constructive [D, universal, live,
+     k <= 8]. Flat case: core_entrypoint_exit_exists [E at 702425d; unbuilt at d381ea9].
+  d. CloseAccount: TypedCloseAccountExists.op19_closeAccount_dispatch_exists / _owner_dispatch_exists [D].
+  e. Composition: [R].
+
+2.2 (2) PercolatorVault LP: RequestWithdrawVault -> delay -> WithdrawVault (open legs, delay > 0)
+    EXIT PROVEN [D] modulo A-READ + A-SLOT
+  a. Request: TypedVaultWithdrawFull.handleRequestWithdrawVault_delayed_exists [H].
+     - Entrypoint form vault_request_delayed_exists [E at 702425d only].
+     - Needs fresh vault legs on ACTIVE markets, so it depends on 2.1a.
+  b. Withdraw: TypedVaultOpenDelayedDischarge.vault_withdraw_delayed_of_core_op7 (PercolatorVault.dispatch,
+     universal over k = 0..8; hDelay > 0, matured receipt, open LP legs), and vault_delayed_request_and_dispatch_of_
+     core_op7 for request + withdraw.
+     - The old ASSUMED PayContractTrail / 5x is now DERIVED: payContractTrail5x_of_core_op7 runs the real
+       Core.dispatch via linked_core_op7_trail_exists.
+     - Its input `core : StableCoreOp7TrailReadFacts` consists of READ-LEVEL facts for every frame-permitted
+       intermediate state: CoreCollateralHyps, legs fresh at the caller slot, and `5·totalIm <= capital - amount +
+       lockedMm`.
+     - A-READ: those facts are discharged ONLY by the fixture open_delayed_fixture_core_facts. No lemma derives them
+       from the vault's caller state in general.
+     - A-SLOT: the Core callee is modelled as coreDispatchAtSlot (Core.dispatch at the CALLER's slot).
+       requested_delayed_open_op7_incompatible shows that a slot-0 marshaled callee contradicts every matured
+       delayed receipt, so this model choice is load-bearing. The real runtime gives the callee the Clock sysvar;
+       this needs confirming in lean-svm.
+  c. #113 alignment, discharged UNIVERSALLY:
+     - TypedVaultSpotAlignedSufficiency.withdrawSafety_of_spot_aligned (1 <= k <= 8, n = 12 + 2k). Each pair is
+       PairAccepted = ActiveAligned (status ACTIVE, pinned feed accepted, conf bound, markPrice = feed price) OR
+       Terminal (WINDDOWN / RESOLVED, no feed premise).
+     - Flat vault: TypedVaultWithdrawSpotSafety.flat_withdraw_safety.
+     - Satisfiable on round 11: the adapter crank in the same tx sets mark = feed when the move is inside the clamp
+       (no EWMA; the ctx pins the same feed). Devnet did exactly this.
+  d. Non-vacuity [W]: TypedVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_witness (delay 10, one long leg,
+     payout 1), vault_stalled_oracle_winddown_exit_exists, resolved_zero_feed_withdrawal_witness.
+  e. Full exit while third parties hold AMM inventory is gated by 5 x IM. That is the excluded counterparty case.
+     RequestVaultAmmExit is spec-only (vault_amm_exit_request_spec).
+
+2.3 (3) Insurance / buffer receipts: RequestWithdraw -> delay -> Withdraw -> CloseReceipt
+    EXIT PROVEN [D]
+  - Chain:
+      TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists [D]
+      -> LivenessGate.pool_request_discharges_withdraw_delay (ours)
+      -> TypedCoreCpiDischarge.handleWithdraw_end_to_end / ..Insurance.. / ..Buffer.. [H; Core CPI discharged; lifted
+         to [E] by our ins_withdraw_entry_end_to_end at 702425d]
+      -> ins_closeReceipt_dispatch_exists [D].
+  - No market-status premise anywhere, so the chain holds on WINDDOWN / RESOLVED markets.
+  - The Withdraw -> Close step (shares = pending = 0 after burning all) is [R].
+  - d381ea9: the pool CPI proofs take the Tokenkeg branch of checkTokenOr2022ProgWithErr from their existing `tok` /
+    tokId hypotheses. The statements are unchanged.
+
+2.4 (4) Wind-down fallback: StartWindDown -> probe + ClearDeadLeg -> ResolveMarket -> ClaimResolved -> exits
+    NOT PROVEN
+  - TypedWindDownAndLiveness.op14_startWindDown_constructive
+    -> TypedWindDownLosingComplete.drain_mixed_oi_zero / winddown_mixed_drain_resolve_claim [D].
+  - DrainStep has only a bankrupt-losing step (sf > 0, #102) and a notLosing step.
+  - Missing (a): the LOSING-BUT-SOLVENT leg (sf = 0, OI > 0). Devnet shows the vault LP's two such legs being cleared
+    (probe refused 116, ClearDeadLeg landed). The pieces exist (op10_refreshLeg_winddown_zero_shortfall_constructive)
+    but are not composed.
+  - Missing (b): clear-then-claim for the same portfolio. Claimants must be disjoint from the drain, and NPost omits
+    the leg slot.
+  - After resolution: the vault exit is 2.2 with mkts = [] (flat), and the pool exits are 2.3.
+
+2.5 Token-2022 (d381ea9) and the classic-SPL exit paths
+  No headline exit statement changed between 702425d and d381ea9. New helper premises
+  (accOwner mint = tokProg, accOwner vaultPda = tokProg, CorePoolPayGeom.tokId) are filled from hypotheses the theorems
+  already had (splOwn, CorePoolCpiPremises.tokId). All exit proofs are for Tokenkeg, which is what USDC uses.
+
+=====================================================================================================================
+3. SAFETY (statements read at 702425d; d381ea9 diffs noted)
+=====================================================================================================================
+Proven for every fund type
+  - Conservation / outflow, trace-level from any state with w.Inv c0: TypedComposition.bounty_not_claimable,
+    vault_never_insolvent, no_unauthorized_outflow. SPL leaves the DEX vault only on ops 7 / 9 / 12 / 21 / 25.
+  - Dispatcher per tx: TypedEntrypointDispatch.core_entrypoint_protocol [E]. UNBUILT at d381ea9.
+  - Non-interference: core_entrypoint_noninterference (unbuilt at d381ea9) and TypedCoreOwnerScopedNi cover FLAT
+    portfolios only; multiDex_other_dex_preserves_world covers other DEXes.
+Per prize account
+  Insurance pool: NOT PROVEN
+    - #112 is proven [D, universal, state-based]: TypedShareLedgerInsWithdraw.ins_compiled_trace_preserves_
+      shareLedgerInv. Invariant: totalShares = Σ receipt shares + dead; per-receipt pending <= shares; dead immutable
+      after bootstrap.
+    - #107: compiled_core_liveOps_discharge_ins_buf_laws (21 ops) and TypedCorePoolNavComplete.compiled_core_and_
+      pool_trace_nav. No hcap; the cap is a per-event bound only.
+    - Missing:
+      (a) no projection from real chain history onto CompiledCorePoolTrace (it is a hypothesis);
+      (b) ResolveMarket sets insFronted := 0 (Core/SimpleOps.lean:306, verified). The unrepaid fronting write-off is
+          unbounded;
+      (c) F2 (below).
+  Buffer pool: NOT PROVEN
+    - Ledger trace and exact, telescoping charges are proven.
+    - The charge is not tied to the genuine waterfall shortfall, and the outcome is order-dependent (F5).
+    - Same projection gap as the insurance pool.
+  PercolatorVault + LP: LP-vs-LP PROVEN; open LP portfolio NOT PROVEN
+    - #108: handleDepositVault_spot_no_dilution [H] and dispatch_spot_no_dilution(_final_nav) [D]. Premises: byte
+      geometry, linked Core CPI, NavScanInputs.
+    - #113: TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity [H, universal]: payout <= burn x
+      credited NAV / total, alignment on every active leg, stayers keep their share.
+      - For our delayed vault the payout is min(aligned live payout, request snapshot), so the mid-ramp over-withdraw
+        is closed and proven.
+      - At bfb6de4 it was OPEN for delayed vaults too.
+    - #112: TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger [D]: totalShares = Σ + dead and
+      totalPending = Σ queued.
+    - Missing: rule-bounded non-interference for the vault's OPEN LP portfolio under non-owner Core ops.
+  Cross / canary: NOT PROVEN
+    - Handler-level rules only: handleLiquidate_rejects_healthy_victim, ..._trigger_and_exact_fee, applySidePay,
+      funding snap, ADL firewall.
+  Reward pot (not ours): TypedRewardAccountDbOpPres.verifiedRewardDbTrace_preserves_inv
+    - Gives quoteBacking (active + rollover + pending <= SPL), targetBacking and Epoch.Inv.
+    - Steps carry the compiled run, but take footprint / frame / readback facts as premises [A].
+F2 / F5: can a third party extract value from OUR prize accounts?
+  F2: YES, within a documented rule.
+    - Pool Withdraw pays cash only, floor(burn * I / S).
+    - A permissionless refresh / trade that fronts a winner in the same slot, before our Withdraw, moves I to F. We
+      forfeit our share of F, and the stayers get it back on repay. A pool LP doing this gains at no cost.
+    - There is no minPayout, so a correct client cannot avoid it. Bounded by the cap at fronting time.
+    - Verdict: it fails "provably unclaimable".
+  F5: needs a bankruptcy first (keeper liveness, excluded). After that, the order of permissionless ops decides whether
+  the debtor or the buffer LPs keep up to the sibling leg's value. It is within the stated per-leg waterfall, but
+  order-dependent.
+Token-2022 on a classic-USDC DEX (d381ea9): NO extraction path found.
+  - Every Core SPL transfer passes checkDexVaultAndMint: mint and vault key pins plus owner == tokProg for both. With
+    USDC and the DEX vault owned by Tokenkeg, tokProg must be Tokenkeg.
+  - Insurance and vault move funds only via Core CPIs.
+  - RewardModule ClaimQuote / StartEpoch have no local quoteVault.owner pin. That is failure-only: SPL and runtime
+    ownership reject the call.
+  - Code-only: no theorem states that a mismatched tokProg is rejected.
+  - Token-2022 accounting: TypedToken2022Ops.*_token2022_exact [H] and the TypedToken2022Chain invariant.
+  - Statement changes elsewhere: the benign added premises h22 (Token2022NoOwnerEscalation, proven for the default
+    handler) and hNe22, and NoOwnerSignTrace.toScoped now needs VaultScopedTrace.
+
+=====================================================================================================================
+4. DEVNET REHEARSALS (burned, round-11 shaped, Helius devnet; key masked)
+=====================================================================================================================
+Two independent beds, each run end to end. Each:
+  - Deploy at fresh ids with scripts/_ub-deploy.ts (lean-v2-deploy runbook, mock-Pyth feeds): IM 500 / MM 250,
+    maxMove 5, maxFront 5000, module-PDA insurance + buffer authorities, pool / vault delay 300 (mainnet 2800), lockup
+    150, AMM cooldown 300, cross prize at 19.0x vs the vault-owned OracleAmm, production liquidator.
+  - Third-party wallets: tom, vic, lena, ben, wes. olga was dropped (devnet faucet 500).
+  - burn.sh: all-or-nothing guards (devnet genesis; id in this bed's manifest + key dir; id absent from every mainnet
+    file; id not in cleanup-2026-12-12/inventory.txt; on-chain code == pins == local ELF). Then
+    `set-upgrade-authority --final` x6 -> "Authority: none" + option byte 0. A post-burn upgrade attempt -> "no longer
+    upgradeable".
+  - Then the full sequence in devnet/run.sh. Every exit below is signed only by the owner (the funder for our
+    accounts, the liquidator key for its takeover portfolio), or is permissionless and signed by a third party (wes).
+
+  bed A: b0a15c8 ELFs (== 702425d ELFs)   lean-devnet/liveness-gate-b0a15c8/   core AxAxzLBd…, vault 3XvbPG3Y…
+  bed B: d381ea9 ELFs                     lean-devnet/liveness-gate-d381ea9/   core QEekVsD8…, vault 8N1gxQZ5…
+
+Normal path, live oracle, third parties holding (vic's ~18x cross open against the AMM; lena's vault + insurance;
+ben's buffer)
+  OUR exit, results in USDC (A / B):
+    - insurance + buffer receipts, BTC / ETH: RequestWithdraw ALL -> (300 slots) -> Withdraw paid 199.999000 /
+      19.999000 / 199.999000 / 19.999000 on both beds == the prediction, then CloseReceipt x4.
+    - cross: reduce-only CLOSE fills vs OUR AMM (7 rounds on A; on B 5 rounds, then NETTED for the remainder once the
+      AMM's leg in that market was gone, 125). Then WithdrawCollateral ALL 119.793804 / 119.793796 + CloseAccount.
+    - canary: reduce-only refused 121 (our AMM held the canary's own direction after the cross closed: the excluded
+      inventory case). NETTED exact-size closes landed. WithdrawCollateral 11.799479 / 11.799478 + CloseAccount.
+    - vault: RequestWithdrawVault ALL 1,099,621,024 shares with the LP holding 2 OPEN legs. After the delay,
+      WithdrawVault on an OPEN vault with a LIVE ALIGNED feed (cranks in the same tx + ctx + feed tail, the new
+      pvWithdraw spotAlign) paid 1,090.090149 / 1,090.090154 == pvQueuedPayout.
+    - liquidator takeover: 45.000000 + CloseAccount. On A the running keeper recycled its fee ATA into the portfolio
+      between the two transactions (119); it was retried with the keeper stopped.
+  Third parties:
+    - lena's full vault exit was REFUSED 108 on A while vic's legs were open (5 x IM on the last LP, the excluded
+      case), then paid == prediction once vic closed;
+    - pools exact; vic withdrew 29.846455 / 29.846459.
+Wind-down fallback
+  Setup:
+    - Re-entry: our new 4 x $25 pool receipts, a $100 vault receipt, a $50 / $400-per-leg cross, and a $10 canary (one
+      leg; the second leg hit AMM utilisation cap 603).
+    - Third parties: wes ~19x cross, tom long BTC, lena vault + insurance, ben buffer.
+  Stress and oracle death:
+    - Liquidator stopped. BTC +7.5% / ETH -6% left wes bankrupt and unliquidated. Insurance fronted and was repaid.
+    - The price driver (the only feed writer) was stopped.
+    - With markets still ACTIVE: our RequestWithdrawVault refused 107 (a wait) and StartWindDown refused 105. Inside
+      the staleness tolerance, our WithdrawCollateral $1 and a reduce-only close still landed (the leg was reopened).
+  Wind-down, all permissionless and signed by wes:
+    - StartWindDown x2 after maxStaleness 9,000.
+    - probe + ClearDeadLeg of every leg: the vault LP's two losing-but-SOLVENT legs (probe 116, clear landed: the
+      unproven case 2.4a); wes's bankrupt ETH leg (probe landed, buffer paid); our cross, canary, tom.
+    - ResolveMarket x2; ClaimResolved of every winner (our cross ETH +20.20, tom +17.73, canary +4.55).
+  OUR exits on the RESOLVED markets (A / B):
+    - pools: RequestWithdraw sent while WINDDOWN; Withdraw after resolution 25 / 25 / 25 / 24.100624 (A),
+      24.100706 (B) == prediction (the ETH buffer bears its pro-rata share of wes's bad debt, a stated rule); then
+      CloseReceipt.
+    - cross: 91.653106 / 91.642445 + CloseAccount.
+    - canary: 14.446629 / 14.446612 + CloseAccount.
+    - vault: WithdrawVault 94.295305 / 94.297946 == pvQueuedPayout. The vault was flat after the drain, so no feed
+      was needed.
+  Third parties: tom 77.40, lena pool 60.000000 + vault 282.885918 / 282.893839, ben buffer 38.560999 / 38.561129, all
+  == prediction; wes CloseAccount.
+End state (both beds)
+  - V == SPL == $2.2844. What remains:
+    - C ~0.477: the 1,000 DEAD vault shares' slice of the LP portfolio;
+    - I / B ~0.002 each: the pools' dead-share dust;
+    - F 1.803: reward pots below minBatchQuote, trade fees, not ours.
+  - Every user, our and liquidator portfolio and receipt is CLOSED (getProgramAccounts of all 6 programs:
+    devnet/24-FINAL-residual-accounts.txt).
+  - Invariants after EVERY row, A: 245 rows (192 landed), B: 241 rows (191 landed). Each row checks V == SPL ==
+    C+I+R+F+B, Σ portfolios == C, pool / vault shares == Σ receipts + 1,000, vault pending == Σ queued, and reward
+    vaults. invOk true on all rows (journey/rows.jsonl).
+  - Signer audit (devnet/23, lg-sigcheck.ts): A 671 / B 649 post-burn txs. Funder only as owner of its own accounts +
+    mock-feed writes; 0 loader instructions succeeded. SIGCHECK PASS on both.
+
+=====================================================================================================================
+5. FINDINGS FROM THIS AUDIT (beyond the issue drafts)
+=====================================================================================================================
+  - Upstream heads went red twice: b0a15c8 (TypedVaultCpiDischarge; fixed by e0d3c32) and d381ea9
+    (TypedEntrypointDispatch + TypedHygieneCheck).
+  - The client needed one change for b0a15c8+: WithdrawVault on an OPEN vault takes [markets…, ammCtx, feeds…]
+    (n = 12 + 2k). It is added as an optional `spotAlign` on pvWithdraw (src/lean/percolator-vault.ts; test
+    tests/lean/head-b0a15c8.test.ts). The f55ecf6 mainnet layout is unchanged when spotAlign is omitted.
+  - Insurance CancelWithdraw with nothing queued LANDS (no-op) instead of 511, on both beds. Harmless.
+  - The production liquidator's RECYCLE rule refills its takeover portfolio from its fee ATA, so the takeover exit
+    needs the keeper paused. Operational, not protocol.
+
+=====================================================================================================================
+6. ISSUE DRAFTS (protocol-only; NOT filed)
+=====================================================================================================================
+L1. d381ea9 does not build: TypedEntrypointDispatch and TypedHygieneCheck
+    Body:
+      - TypedEntrypointDispatch.lean:469/489: typed_of_exec and core_dispatch_preserves_flat_nondelegated gained
+        `Token2022NoOwnerEscalation progId cpi`, and core_entrypoint_protocol / core_entrypoint_noninterference were
+        not updated (sorryAx in the module audit).
+      - TypedHygieneCheck.lean:180: the empty TypedToken2022InitFixture namespace fails the hygiene audit.
+      - The root target is red, and every #105 entrypoint lift (entry_ok_iff, entry_opcode_iff,
+        vault_request_delayed_exists, vault_withdraw_delayed_exists, insurance_withdraw_*_payment_exists,
+        core_entrypoint_exit_exists) is unchecked at HEAD.
+L2. Live-market RefreshLeg (op 10) has no existence theorem
+    Body:
+      - handleRefreshLeg is proven only for OI = 0 / settled or WINDDOWN, plus the kernel settleAndRefreshLeg_exists.
+      - Every exit on a live market assumes legs refreshed this slot: the close (QuoteHyps.hls), op 7 with open legs,
+        and the vault request / withdraw (FreshHypN).
+      - Close by: prove handleRefreshLeg succeeds on an ACTIVE market with OI > 0, an accepted oracle and a
+        non-bankrupt leg, and lift it to Core.dispatch.
+L3. #104 off-mark reducing close excludes multi-leg payers and is kernel-level only
+    Body:
+      - OffMarkHyps.otherFlatL/S + singleImL/S require the spread payer's other legs to be flat. So closing the first
+        leg of a cross is not covered, although the program checks only requirePortfolioIm.
+      - hLink assumes the matcher-to-Core bridge.
+      - Close by: prove the multi-leg payer case under requirePortfolioIm, and the composition at op 23
+        handleTradeWithMatcher / Core.dispatch.
+L4. Wind-down drain lacks the losing-but-solvent step and clear-then-claim
+    Body:
+      - DrainStep has only a bankrupt-losing step (sf > 0) and notLosing.
+      - Close by: add the sf = 0 losing leg (op10_refreshLeg_winddown_zero_shortfall_constructive, then the solvent
+        clear, or a direct op-13 theorem); expose the leg slot in NPost; allow drained portfolios to be claimants, so
+        that drain -> ResolveMarket -> ClaimResolved covers the same portfolio.
+L5. #114/#115: derive StableCoreOp7TrailReadFacts in general, and justify coreDispatchAtSlot
+    Body:
+      - vault_withdraw_delayed_of_core_op7 takes StableCoreOp7TrailReadFacts, discharged only by
+        open_delayed_fixture_core_facts.
+      - Close by: prove that the vault's FreshHypN + B1HypFull + DEX/SPL facts + the 5 x IM arithmetic imply it for
+        every k <= 8.
+      - The CPI handler is modelled as Core.dispatch at the caller's slot. requested_delayed_open_op7_incompatible
+        shows the slot-0 marshaled callee is inconsistent with matured receipts. State and justify this against
+        lean-svm's CPI model (Clock sysvar in the callee).
+L6. (low, excluded case) RequestVaultAmmExit has no existence theorem (spec only).
+S1. Pool NAV theorems assume CompiledCorePoolTrace
+    Body: no projection from chain history. Prove that every Core / InsuranceModule / external transaction touching
+    (market, insurance pool, buffer pool), from any state with w.Inv c0, is a CompiledCorePoolStep, so that
+    compiled_core_and_pool_trace_nav holds for real histories.
+S2. Fronted insurance written off at ResolveMarket is unbounded
+    Body:
+      - ResolveMarket sets insFronted := 0, and the resolve law gives only I1 <= I2. The cap is per-event, not an
+        invariant (a cash withdraw breaks it).
+      - Close by: bound F at resolve by the uncollected bad debt beyond the buffer, or repay F from realizedPool
+        before the pro-rata winner payout.
+S3. Pool Withdraw has no minPayout (F2)
+    Body:
+      - payout = floor(burn * I / S). A same-slot permissionless fronting refresh moves I to F, and the leaver
+        forfeits its F share to the stayers.
+      - Close by: add an optional minPayout (17-byte Withdraw, like Deposit's minShares), or a
+        refuse-if-F-increased-this-slot mode.
+S4. No rule-bounded non-interference for OPEN portfolios (user cross portfolios and the vault's LP portfolio)
+    Body:
+      - Owner-scoped non-interference covers only FlatNonDelegatedPortfolioAt.
+      - Close by: prove that under transactions the owner did not sign, an open portfolio's capital + lockedMm +
+        posPnl changes only by refresh at mark, funding within the cap, ADL, liquidation of an unhealthy leg with
+        exact fee, and matcher fills inside the quote band.
+S5. Buffer charges are not tied to the genuine shortfall; cross bankruptcy is order-dependent (F5)
+    Body:
+      - Close by: prove cumulative charges equal the shortfall left after own profit, free collateral and the leg's
+        lockedMm.
+      - Then either make the outcome independent of op order (apply a bankrupt portfolio's sibling value / claimable
+        gains first) or document the ordering.
+S6. Token-2022: owner pin is code-only; RewardModule lacks the quoteVault owner pin
+    Body:
+      - State as a theorem that every successful Core / companion SPL transfer used tokProg == mint.owner ==
+        vault.owner (Tokenkeg for a classic-SPL DEX).
+      - Add the Core-style owner pin to ClaimQuote / StartEpoch (defense in depth).
+S7. (optional) #106 trace steps assume frame / readback facts
+    Body: VerifiedRewardDbStep takes footprint / cfgFrame / quoteFrame / RewardDbReadback as premises. Derive them
+    from the compiled run.
+Trust (open upstream, reported as stated assumptions): lean-svm #69 / #70, percolator-lean #105 (certified-ELF
+refinement per binary), and A-SLOT above.
+
+=====================================================================================================================
+7. FILES
+=====================================================================================================================
+lean-devnet/liveness-gate-d381ea9/   (this report; the audited HEAD)
+  build-d381ea9.sh, elf-log.txt, proofs-log.txt (RED), pins-d381ea9.json
+  build-702425d.sh, elf-702425d-log.txt, proofs-702425d-log.txt (GREEN)
+  {LivenessChain,SafetyMap,Audit,AuditSelfTest}{702425d,D381ea9}.lean + -output.txt
+  devnet/ (bed B): run.sh, burn.sh, lg-sigcheck.ts, lg-residuals.ts, 01..24 logs
+  bed/, journey/ (manifest, driver / liquidator logs, rows.jsonl, state.json)
+lean-devnet/liveness-gate-b0a15c8/
+  bed A: build.sh, elf-log.txt, elf-bfb6de4-log.txt, proofs-log.txt (RED at b0a15c8), pins-b0a15c8.json,
+  LivenessChain / SafetyMap / AuditB0a15c8 / AuditSelfTest (.lean + -output), devnet/ 01..24 (incl. 14b, 11b), bed/,
+  journey/
+Client: src/lean/percolator-vault.ts (pvWithdraw spotAlign), tests/lean/head-b0a15c8.test.ts (package.json test:unit),
+scripts/_lg.sh (LG_REV = b0a15c8 | d381ea9) + scripts/_lg-devnet.ts (the journey with our-exit / our-enter /
+our-canary / dead-active-probe / our-reopen-btc / liq-final phases).
+`npm run test:unit` 203/203; `tsc --noEmit -p .` clean.
+Nothing was sent to mainnet. The mainnet keepers / liquidator were not touched. The 47 kept devnet programs were not
+touched (burn.sh guard). No upstream file or issue was edited.

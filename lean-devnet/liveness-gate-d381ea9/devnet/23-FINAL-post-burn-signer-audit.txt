@@ -1,0 +1,5 @@
+05:55:32.877 burn slot (latest successful tx on the 6 ProgramData accounts) 532512053
+05:55:33.356 649 transactions after the burn slot 532512053 touch the bed
+05:55:35.444 signers over 649 post-burn transactions: FUNDER 545, liquidator 18, lena 18, ben 13, vic 8, new-account 12, wes 42, tom 5
+05:55:35.444 funder-signed: 467 mock-Pyth feed writes (Pyth stand-in), 78 as owner of its own accounts; 39 transactions failed on chain (kept in the audit); 0 loader instructions of the former authority REJECTED on chain
+05:55:35.444 SIGCHECK PASS: no post-burn transaction needed an upgrade / admin key; no loader instruction succeeded

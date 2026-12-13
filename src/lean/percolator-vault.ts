@@ -216,10 +216,17 @@ export function pvDeposit(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveAr
  *  capped by the queued request when the vault has a withdraw delay (pvQueuedPayout; pvWithdrawProblem for the gates).
  *  Accounts (11 + trailing <= 8): vault(W), receipt(W), owner(W, S), destToken(W), dex(W),
  *  vaultPortfolio(W), authority, mint, dexVault(W), tokenProgram, percolatorProgram, then the open legs' markets.
- *  Data [3, burnShares u64] = 9 B. All-or-nothing: a burn above vaultMaxBurn fails in the core (108 / 107). */
-export function pvWithdraw(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveArgs & { destToken: PublicKey; burnShares: bigint }) {
+ *  Data [3, burnShares u64] = 9 B. All-or-nothing: a burn above vaultMaxBurn fails in the core (108 / 107).
+ *  `spotAlign` (percolator-lean b0a15c8+, #113; NOT for f55ecf6 / 864fb73 vaults, which would read the extra accounts as
+ *  markets): a withdrawal from a vault with open inventory (portfolio totalIm > 0) must ALSO pass the vault portfolio's
+ *  bound OracleAmm ctx and, per trailing market in the same order, the ctx-pinned feed — n = 12 + 2k (owner counted) —
+ *  and each ACTIVE market's mark must EQUAL that feed's price exactly (spotDiverged otherwise). A market in wind-down or
+ *  resolved is skipped (its feed slot is positional only). */
+export function pvWithdraw(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveArgs & { destToken: PublicKey; burnShares: bigint; spotAlign?: { ammCtx: PublicKey; feeds: PublicKey[] } }) {
   const fn = "pvWithdraw", burn = u64Arg(fn, "burnShares", a.burnShares);
   if (burn === 0n) throw new RangeError(`${fn}: burnShares must be > 0`);
+  if (a.spotAlign && a.spotAlign.feeds.length !== (a.openLegMarkets ?? []).length) throw new RangeError(`${fn}: spotAlign needs one feed per open-leg market (${a.spotAlign.feeds.length} feeds, ${(a.openLegMarkets ?? []).length} markets)`);
+  if (a.spotAlign && (a.openLegMarkets ?? []).length === 0) throw new RangeError(`${fn}: spotAlign without open-leg markets (a flat vault takes no ctx / feeds)`);
   classicToken(fn, v);
   const [authority] = deriveVaultAuthority(vaultProgram, a.vault);
   distinct(fn, [["vault", a.vault], ["receipt", a.receipt], ["owner", a.owner], ["destToken", a.destToken], ["dex", v.dex], ["vaultPortfolio", a.vaultPortfolio], ["authority", authority],
@@ -228,7 +235,7 @@ export function pvWithdraw(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveA
   d.writeUInt8(PV_IX.WithdrawVault, 0); d.writeBigUInt64LE(burn, 1);
   return new TransactionInstruction({ programId: vaultProgram, data: d,
     keys: [w(a.vault), w(a.receipt), w(a.owner, true), w(a.destToken), w(v.dex), w(a.vaultPortfolio), r(authority), r(v.mint), w(v.vault), r(tok(v)), r(a.percolatorProgram),
-      ...trail(fn, a.openLegMarkets, PV_MAX_WITHDRAW_TRAIL)] });
+      ...trail(fn, a.openLegMarkets, PV_MAX_WITHDRAW_TRAIL), ...(a.spotAlign ? [r(a.spotAlign.ammCtx), ...a.spotAlign.feeds.map((k) => r(k))] : [])] });
 }
 /** op 5 RequestWithdrawVault: queue `shares` of the receipt (0 < shares <= receipt.shares, totalShares - shares >= 1000:
  *  108; one request per receipt: 515). Snapshots exitCapPayout = floor(shares * NAV / totalShares) at THIS slot; a leg

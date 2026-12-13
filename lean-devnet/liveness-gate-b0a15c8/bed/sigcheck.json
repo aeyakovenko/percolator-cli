@@ -1,0 +1,9243 @@
+[
+ {
+  "sig": "4pjzRwP8Nvj4Xm1KcQaDxNSk5b4zJQyFriwBX141sKqtJciSSv1Jemw1qSaRJXeULehEwaEUwvv1KES6aMmpCGKx",
+  "slot": 532419622,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3TphP5fHPquw2PFWySjFzfe9jFs4fyP9vSZcZH4HQE2eb78755R6g6VQNfP49VQxujSVg8Z3ry6EAWnjsjov6vri",
+  "slot": 532419635,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5MWRSR8Z53rSjsaartFbhqAqrP6rqRwfAcN4156pM6Mg81njzob1E2F3TPc6P2uFwS8iAhEo9ZC2ehwTXwk8xZzx",
+  "slot": 532419647,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "65ppC8VLeviWTam2G6CCMGVPZYDQFdHjEbY1v4H7ktncNPEZ8maDzCgyBqDcsN1qFy7Car2at84VSY7hnVQUCChi",
+  "slot": 532419659,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5BTXe7aHVnqFxYbCaL3xFDEuN25wq973MLu5XDh6G7kzbtK5KBPoBeT1iwDTLJVBUfasbq23PAKSKGGtp7rqWL6Q",
+  "slot": 532419664,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5cmi1pp5r6BBmow12XNYrD2y9g5gND2bYqCAyZ4xqkDP2jVk3yvC2y6VgvtqHSwjRSUVwkxYuLreZXFZ69qzdh43",
+  "slot": 532419665,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "37sPze87ZeKR3sR8gCo8VWB3XdtXtXEcDJzBfsUJVrX7MjJehrDFLvaKTP7B8LeFzBddurSdvitBPgFyZHpQaZW6",
+  "slot": 532419668,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4XNYWMPPwdVifDASxEB5Zsv6PwEuvGT6Z9u1JmdXrgUdu56vjmbz7pzdfrVn3bT9ZmPSeNeCrsMDcx6HsYM387fb",
+  "slot": 532419669,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4McqBreMrwi1dF2yHmnwrt2LiADHjoxzdqLi2KdoHjBV5FEsBxiBs9STMMVMUiVim4fGekTBT6km8HkN5KxMRmJP",
+  "slot": 532419671,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "48P5QYnbXdQz5ALnpFRGz181ae62D9mF8nTuwaN11CD6mfvxFrYujoJQPQRU98X8HxzAohzfc1KkRmkZDxYzX9RV",
+  "slot": 532419672,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5RtMZ3tytc314hWxP5zZCtGiz5bkTRY21U5tDrjurhynQ184AYRRMe5kaLmRivpiuifBtXswAwHp9QYrsEmwstU",
+  "slot": 532419673,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "AH6BshwsGzvTDBBZe5MdeZ5vCzVnNCSPyQj7rrp7QhBQeaJWGM5uLAev1Nf4wr6zjarJbGaSjSMLhfNhpGgrvZR",
+  "slot": 532419675,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3iQB3B2DZFdesHPByV4pUcpjrm2Ct3oHoh7VKNMyZnHH8o3GtofmFjmpdm7KBNUtrqvCgoAKCnVc6YsgTcuAySum",
+  "slot": 532419680,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5nMhU2t6egSZtYBnCpXR9SVUexq431RmfdwxUEjZ42any56BCYaB1ZrmrpDWvkPnJBYNGZT2Tq3ULSaeYYXrPBr1",
+  "slot": 532419683,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2cJ5MbxAQfidvfmRg4X11SgNpLyvVxKKQQdVh7uNvcvyhxGviYPjhpeYYL9weUVno8UPK5tLkJphdfj1CNr3oCSX",
+  "slot": 532419684,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4Mn4ozDQnwVc9vx5ixSqeUQTTd2xcFMCszTpj5jDCcBepaAKBJMJHQAbALACTfS37i36zxaWAhZaEPw2ECocWYDw",
+  "slot": 532419686,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5d73Ze8dPrkCfK4XvQGhbZR79FT8VJy46rKcU91gKAz4eCgK2Yxm3jUCrm53YFG9iigsL35TRTS2nYTauu31jgpV",
+  "slot": 532419687,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3UDfGcTn3ynHzasf7PeHFdpqkwmSLoNPdHzjjFgibhvuXR4JsDboXJdRWN5wyeyDEpthfivMvrMyaB7pWD5SSoKA",
+  "slot": 532419688,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5NgsFvJq6Azb2q4no71McwdmgnboDLLstgHvsJJo8t6etKYpuFEkrD4sodV2tVHfV6xdXyABQz4s9UZcnxQeRV7C",
+  "slot": 532419690,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3y9PPkSGZJ4dEz1KvRMN3osY5PuhFqh2S8Fr4Qn17viT4i8hVWAuaPMuAbGnEgPMxjZCbUAeWhzoysnNhUsaa75N",
+  "slot": 532419692,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2P3CmbCSm8qrLxZw1yuQfgsbpSNtLv4dgZP1spm8DQ6ocCdmifXmsvvRUZSH5HvUx7TnbGAGVYmzeTWSDw9GqxBM",
+  "slot": 532419694,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3UrRNuG2uEmLJfqFQQuKjnNrnS8PqXsCGgj61gTcKrX28DzMzxpPKyrDBXm7KRRBJhQWWCagYdEt7HKNHHckAne",
+  "slot": 532419696,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5e4gsbzvRJ2GZg4yXphUKq7AbzyTqRnpZSUTa71zNtWsBFkrCVeGG9f6HHcaC5joPxmzBW9eyPz4e7eXNKkEgsYk",
+  "slot": 532419698,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "34EbJHrdpg1RRgwmgCgXZKWLkqHsRnDqtsCzWrzbXpvqpDMCGqyTxkewArzTRfPch7DUAht5RaBxKjEgenArB1cU",
+  "slot": 532419700,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2gwyYccWgZLFcthMRzCRdrp7LQaWB54WL5nQUkm1yMs4bmLKACXA8CVaAurgtHn6PKNYmAoRMyyZf9Z1mn7YecV5",
+  "slot": 532419701,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4FoYLLBmwjkH7DPGaErBCdFShtQM9tYjZyohqAWRrREo6noAL2Lf8sidKso1XbAZ2MKrmxeLAcTNqhq93E4RLh4V",
+  "slot": 532419701,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "34AsnEU2dMsX3ghuvcmcqXGMgKBUEiWFbyMhpEWMgCxTZvBBZJZ1CEV5pfRSJBpmu4zxo25MTQF7sVqfSpW4Wxhf",
+  "slot": 532419704,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "63RfbAVNgixqbGZAn2tyBupw7Nq7uZFWrAZUcaK51SeNvBVuTJNFxmWtr2Hn7MNqQ4JSHEdvvUfN1YuDvW46jsVZ",
+  "slot": 532419705,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2BEPkCW62FdwUsTCNF57bJ2vszsq6a4944RkB5JEQhWQtbtn2k4xmx6s8A8GTP3qfXifkGqCu4TzK7Em4hjvULzg",
+  "slot": 532419707,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2vaECPcQ1HL8MTDStxUBNzrmKmgxnpagozu1T7EmpuMXaBimeufEySYFUq6xs16N4NpApRuXBVV6EfNUMNGLNWX9",
+  "slot": 532419707,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "vgynKYUuDYmjcaFCAr4gix6ZQiMCkCBxX2GKbDT2nzC2wNvjBULqsH6DRPYtk42zE6UFeCDSVJzhrAtrbUYXJvY",
+  "slot": 532419709,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "49HooJiHFAZRVe3MfKjS2vtMZB7DgktGD42xcGP3a73W6mnWcKk4BDj4EoYbigitUbJvaYrXRJicDZA86SGva68i",
+  "slot": 532419712,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "62BuUyERg3ZKH7vgidkdHecR4ujUiZvGe2pHKv3sr37QWxczEH2ekK75zwzG2k5s9pHv8iGC3aGcWgKWnByJoygJ",
+  "slot": 532419713,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "ZTeB64dMpVepDyupohFZy2QKtSeBRaGAwgNy9V49D9PP54E6CLTXvseRoggPcEvKbckPATHFJwtXM5anRMBRh9s",
+  "slot": 532419715,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3QRKo76AYEG6A1uJ964iQ5TkmMEetsfX9P6XtsznMhiK9vbscViwxRgkcP52P8dSLmEGpYs8CDYaeZcYao25ZEZR",
+  "slot": 532419717,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5SkKcW1AdTnRfoahKzEHaX442Ru1PtV2DcB5vUv84jiAZac5ELFn11rUwkdWaePBcq7jXHG11wtKxj3K3JB1YrSZ",
+  "slot": 532419719,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Q2wjrZQo7N8LeoAvSarqwFnVSD9Vyyp2QXtWt7WKbJEfcjmgGMh9biNaAmDt26Ek9hZwXTEeY3qc1t1GyD5jh3Y",
+  "slot": 532419720,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5YbMMj53juNhRUrYarsKuEuHR8GmHpDcY6Myd9SWSuqjEviugGBogXPoSYMsdazQUPaKdKb11qCUdVhkxrmCUxr9",
+  "slot": 532419721,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4TEEdbTL75ezmSLhY3WBUQ49AE8THUp4bfECNB9UHS6aEa7e8c63YVnLVgFi5trdbAAHBmfBF7ihio2PD8CQ4CTA",
+  "slot": 532419722,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2vp3q8hdrjND7dWViBFHWzeQK9cnwiKi86RdpWFSLRgCZzX2abMuVAPDxQU9ufrVko8PFtcmnofteZBFFgLf6tYE",
+  "slot": 532419725,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5p4aTEwv5zqatCx1QsPXinVmCa32covT2km9Lb28qS9xEbkCcR4YFXTpqfo8jM1yMHqei5CK7JmzDf6Fo3ic3VZv",
+  "slot": 532419727,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "naiQjUt17Wm5ZycX8n8ah6JwKbLi3t5UdzDNE3XfNEi9wAUyoqXTjAYFgEGoCuqW3C6f7VQawFFS9UMecnHzK23",
+  "slot": 532419727,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "62FfwHdVh4nmcSwE9rkpzpnQeg4WMyASSwy7JW2ZjBud7gdi5L34CNGr1H9msNAZFX753vg5RdnfLZzd4AZQ16Ex",
+  "slot": 532419728,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3qFdBX6dzEu5aekN7U2gZy46EgKgRwQb8nsnK43Se3Bm59njJELfXXvF3sLE9JLsVxxzr4UdbGDPFcDMWkPfYxh9",
+  "slot": 532419730,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4qjRSaVM8FHCGNpAur1zV9NE2DXGussAHkehHagoocYMfSm9Va1d5f4FnJSeTBCUZtFfE4EpriqBeRsszfD8n4os",
+  "slot": 532419732,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "66eH2VShMC7G5fP6sgb47UJPEg9UkXXCv5DPYjwWLoobXJs4r5p5TrMNMXQ3w3zWQJgqUBH5weCoefvuiPZfoVj5",
+  "slot": 532419734,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2Hzjb5uLcn52R5CSc6chs7LjkcnobMYJfo6TSc37FmTjmbh7PnUNHG2cpohcapnhLhPfW4CMLaHAWebnan7Sj7MC",
+  "slot": 532419736,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4JBtCpYGr9whQhGe2KvfuGCn7KAmGuopVC23N9ZMoAc8hvEHvVcsH5g7v2McKX45FN3L581hdpwmft3zoMnccEnt",
+  "slot": 532419738,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "eyY7mkothFmHR9KF6AFvWsi173TgfXjzXtA3xFeDGCumFFzgFDRozbLW9xpN81ssbiCJRmuc3enMyDAw5edxbhy",
+  "slot": 532419740,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4kK2qd9fDS6aYoCrYJLrcVpLi1nrbxSWuRry8xetnpmgQ9UutKPfJofZtSnjmfCfE2HZHozvrmREY6mz3gMMh16b",
+  "slot": 532419742,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "59sHjnhcQFRY67MbSch95XYWUTsr4Av5q7HNCUwFuuX5wXuamgZgQFFEGM4BgnA5vxdBxCgVPFi4opwjMBBdcev",
+  "slot": 532419742,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "twWkz5sWNpezBr8cYRGyxbfv3pKVQaiSykwdaWRVQY3NVRumpXt5Ls1RsfPYL4nd3f2yWGbhbsUyFuXyfzaMyg8",
+  "slot": 532419744,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5bESuNTumgWgCoMp3X8mBmdF8yanxSiZFDsyJ7J4Fg5PRW6RVranWYACrWPF3YaP7USwwKeN9opKVqK5db6ps7fy",
+  "slot": 532419746,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5iB1SSnQdoRKD84FTUgqn3wrnMVVAiX6KVVPxPzfbxpC3kPMEcqbbKKLWXKWoKZhgqr4CrBSkXvCwdkZ1E25bazB",
+  "slot": 532419747,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5ksZPG1j5GRBiujHacicRManGZXJu11wKUS8eVVVpREV372BUCucsgwZDnucBr6gCBASNaXZXsu5Y8X1VVAfpKKL",
+  "slot": 532419748,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "JdV59rAAEyQv9Wo7ZkMS5GQECwt8K3xV1TYGWniY1jxL3DiouKNTmt1L8788bq5GzZWF39VR8WVW6bv3YJxmH1W",
+  "slot": 532419749,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4j6rRAJEeP3tdbgU3e7eStmk3MequoFNVeCkYVG6DGGNFafQJRCcLqvC5MhyendwYsDFZLENELm4DUQGt2pEpjXL",
+  "slot": 532419752,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "NkDNZQowTYkHw9PQpLzxjrCAH5PfvabUdyKYgvQo21WUWSUBabydyDvWRN8BNdCgLgvrDAwCjhSsxAi1qqVe9e6",
+  "slot": 532419754,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5m2hspjB7m2K4TcNzy6He9zTMrWndtEa2j37QhB1QyQ7oogCmkgGqgJkmSTEjAuWyyu9cnNg6KhLjDdaeT77JVFV",
+  "slot": 532419756,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4WHyw6h53KUHetzdgXN544cY9faJ7ikzTRmQ8BXCvJTVhYKXDScwQmaYr5wtvLbKCYeRvKmnnvemvreG4J98Y5VX",
+  "slot": 532419757,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4SsR17Uj2UZRgrgcrp5owLcnPQqsseT2wbuWrg6Ej25vfb7gdaA8QXvjaYtwzCMPW3Bbe2W1G7ZZkqiQ7988mouS",
+  "slot": 532419759,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "DUgSszAZYdgcmwBFwhfWK7gHxAXjmqK5MUHQp87DT2wTGho2BcphGz4AXuvXj4dxpqNJ5K3WzY7EGqmTtobzQZB",
+  "slot": 532419761,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5SCgt2ypJoGuRZQUqKgtyQM1D9b554e5bYdXZS2AJq88nJgoZF7aZo9gJfMi27kSkec1mJjvXnbDjBkkAnsSPgGX",
+  "slot": 532419762,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "MiGMgsMEkUN3z9jBZK4hMH3VVmpWZS2h3HPZJTaz5ibXaZi5jLxvfgQd826c6L48t2hPHWoR8qzSDkXsU5SMKj5",
+  "slot": 532419763,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2tEQnaZiwLNhFVQdLHMYF6sAmwYGePtw7RNb7orAiL4MauEqCE45BeEG5hU7zkuJUYZsVyDvNekptFLQe6MFtj3",
+  "slot": 532419764,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "e1uvLnxMndxhsmw9kZ6aLE2yqSoB9VBYp45zk5LrdwbCTr8uoVNpZT1FFWNz18kY5qnTJpJmryeXNmP6i5SpGMu",
+  "slot": 532419767,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Nq7MjqoGEA3qeuoTynSjY2qkDr3rLuBRGEvJqcBTQZoqRy5NjUNC8YK1Mye2YBwdQtb8V3fHTGyMVgxCA6QhMMa",
+  "slot": 532419767,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3hit6f16Y4WRJRGDekypecuLh1dAvYnELQWRy9fChUkXbdNxC6nTcSQ1kLJ1Ko1qcymzdJr46qqmBFHviBVbeqJ5",
+  "slot": 532419768,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "V43zZiRK1S3X4NhzVxbfNVLfhNs56TQjg756TmVm4fEBVfKv9WtaRkdhpANWJdE24L8KcA7p1uzSE7aKw74CPyR",
+  "slot": 532419771,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "T1MjTUxA47v6tQa3hhZzNh6JFziXcUx455Yfaz4AzgdhQiJ1BhY13SfipF32nqQ3rz79ny8o5YGuVkbVgkFr5df",
+  "slot": 532419772,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5PNv83pNsYR2Ee4qrYadfkKPx1j5Lbf6SXtaAxDEcZdoNYfxuaSdBa4dVpNTHeF7VCCzXotmKvieFutSVBAj1dYt",
+  "slot": 532419774,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2oC3PqeoGrHmts8briHBvVGcHFZzC9sJdnTuabAC6zJQSh8Ss3Pu3V7dUWn75FAuC61QVgZCCVkh2AwJTgB3Vzec",
+  "slot": 532419776,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4ykxkwLT6KGt3PECvQMuSYZfD5KPqLkPYjB6rpSnHX5k59Nemax912SCjxmRMEyZ3cJtdMhKCc5eCeZvJZASoAJ5",
+  "slot": 532419778,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4aCgDTPQH2GiqLm92qmXAUPQuNzh2d8fDXqBfNB3KTfeJAY8MFzVoEgBytW1iHYLUovTnJBLtnBBH3qGbXC1VYyu",
+  "slot": 532419780,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "H9vfyfQmwHUMFn6mpHq95jDZ2h9VCno6hM9v1oUiDdzGzJqHaUi6vfK28edouTXmgVQmWZ63gVeX53fWEwy7mJM",
+  "slot": 532419781,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3ZoXFNbK6UgnvgRfW3L5EXLFL5pzM6XRLmunZ8zq4LxAPs6gUhD96fLX7SWsAzFSGiGMYekDsTmQ5qbgn3c1Cfqv",
+  "slot": 532419782,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "55kXfktzz621H3EMir1jLuuwFsX5iRh9siJoM9k87YHj67BAWB1ZJYFzSo4Yjs2TsjWjJ5uYH2MrP2MLzGa8TPoY",
+  "slot": 532419784,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5N3kGjDDmqbKuxH4kU1469gYqqit9B913fAPewYLahDzsx4SenKzf9mpkjxQGsf8X2nq2YEZCdwsCs4tEmnbubnm",
+  "slot": 532419785,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5SdFaVXzdBUKnmf1mcAuoQcoYrHY66nkZUSw3ogYVo3awTgvL4YEuVGmpHnHzvbh64niGiixL7ZTGfyhodGNio37",
+  "slot": 532419787,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3hZ78zE2asPQmfZQjurLhrMRnTcw96YXMuZ4v6BHzB68WLWEF9nriaxFgAVFxwVGSwECSWDgmKUgQEQgc1nn14KU",
+  "slot": 532419788,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5hYUNi8enYQnKCCqbaLwTPkmRcoFMzewY94oGpAUde4rdJoaEounESJ7xfMrEG5mQAGfy5cwEWmULsMA7DMEmavo",
+  "slot": 532419790,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "37p3Xe5y2pfLb1JnfYR16tY2z8VqwDPihWR2j7i5yJDaq2ZSLXtRQVrU4Cta2DzyPjgMeyjategxsfoP67Y9r5kj",
+  "slot": 532419792,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "hGfhLZkJFLyG6HPqiRjYJ1BW4FgzVxtm3rWv7zgDD4byrxH4K3cxHXGWQJEVxCNtBmE67PPzrsvZ1QPrweTkHFV",
+  "slot": 532419794,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3jFQNPjV3ud4GT55Bxwmsj5jnYnaK2Mbrgvf6pnPxxBaJEHA4swbceLmHErbsnURq2Gejfe2kRpswWpZJQ9eUfDx",
+  "slot": 532419796,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3LcuHLWkgvxWWvYf1t7NJnt2k4Rkb74WjZzsyuo3EnCB4ybS4KMQ1hTDHV9WfbLeo1qrQcjuNYMibY6BmFocHKCF",
+  "slot": 532419798,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "SLt5pnxM4JEBGDfLTKJVLLsfs5JCA3ZrcqHdLV1sBxWsM7soARWtXVLQESjJCVuQGUw7k9smQpzdahDxFu3R2Lr",
+  "slot": 532419798,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2bBC1QznWqzCpcfieNzEMzB5VzK7s3VpYuepmZXhbwnCskhxXrbP5o83MzzuutqGEdtjCUHZ13Jdqybz1dZdXK3R",
+  "slot": 532419800,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2U1GJKq9wWpmv6qJHJdUtQyZQoQmZjd7HabhA8KmBQNNHDZNDGJ9karMnBVdeKR9WuzhN2RMWh7NHYX3pqZQDVKx",
+  "slot": 532419812,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2mWbcSjNjdGGUymwGFjwpxMdq5YZRHu7BUjMqH8jqtfQKR5k98VJPtnjwWBWwzSbJsexN7kPTSUpSYegmjmC1UGh",
+  "slot": 532419815,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2VYXvjaz4ZFhQh2VtdprRJzpjKBQjthXb3j9EHJFFGURiVgtHZAGEeUVrwXtmirJ1N97X7tMkXuGFTeRRPWzPkdq",
+  "slot": 532419825,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4xvBRE7EDeuCnKad8fU6K91FHYPdqtfxNbD7DVR1vnP6FcFhGUEG8WJNBD7uK6RByNMd7T3xq5zVGc1ezWxepAJY",
+  "slot": 532419834,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5fuySNpcKcN8152xbzhnQ9jEKdja6h7akGDB8tyvDwcGTJfUBjmM1ns4Rj4h6eWh1Jd11kJNXTsJCV4opCGJzuAR",
+  "slot": 532419838,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4sjKAZv1K4xUuA6ufxbQrepeYuEoJHDs64767aWEp7MhbBwYH4W7zPZjYCmmtrG8ffVCwTeHzPsJjx2fL3fUoYA3",
+  "slot": 532419840,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3itNcC8w9Ex5CSUQiSg5qKAbjqnJemZ1TtMYTw3eXEwyZAEUmaGMGeLVV99HqmWQ6Sru7QrgQ5siKHPqiN93XSTL",
+  "slot": 532419844,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "36KMpaD1uBg3MYergaSX5vHNjRMxM3emLAepX3ebKHDbb8oG41nZCsA43RysmCTP4QNTs5iAchtR2sX7Jy5Jekcv",
+  "slot": 532419850,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3Zfh4GMoDKBxGn8w46Vvv3NnRtL1LA5QScRVEa22V4xUBXvMhW646Fj6okXariDZdd42yBHXAzbDxuDqCDxpBbbk",
+  "slot": 532419850,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "48zzGAC7X6h2KEdKL7kiEaDBuQU6mt5SNNXMHBf53xR5zovUxBbvnCzny3GztH244mY7Fyid1xvfgTmNr5vN6f5E",
+  "slot": 532419856,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5kjQMAaUz6cZU5vZWTue6iWaSvXyMrJXJf6usrbJVWxjNa4NuZdDHTxoDdQUds8B8N6d5BjQsMZbsYsv19trC8BX",
+  "slot": 532419862,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "RoRQscQAQt44ALEkcmC5e1pppVaUUfAq9fnpwaeGj4xNXiQ7cQLYWwey3aFZNnhropYRfLhi5sP27BiwvJCsbJE",
+  "slot": 532419863,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5iBufzsCGJr6q4CXRkdUrUCswgSMKd9zERtbvknYma9XepwzB8HTd37BE6R2WDcLTrzssJ1sr4xfM3g9HrDDy7E4",
+  "slot": 532419868,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2jZcWqAEjcTfrFQdGpX7ct7mmG1pwD8U5L8zSW6tLu7ScMQ8HG6jfxUfhx9CNPGLfFHEWx6orMZTzv18wdYRRDSM",
+  "slot": 532419874,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2j988mMwYonrGePvyh2qCvHhbygETHwRcGsNQZx8PwnoD2XVpxSLC719Jt5E3GJTBXYsa2mzesv4LxCQWhB17B9R",
+  "slot": 532419875,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4P42yA2UWd28zXXaQExfW8hxDJujzp8BpZ5cfq1wiK5br7FQa1yQWf2rx4JcVLWGBPYMYVc5cwneXZoNV9dfmAEH",
+  "slot": 532419880,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "267H5M276n5WtRocTFzoQnkn1bS4FPfEqHYKSH2ma54dt5fcbEN33cnHUWtBiYvjZACav68rdiHRx2h6FsEBYv32",
+  "slot": 532419885,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3YeNRLJbrXTmA5iVhseChdEoLhWXnh7Dr2k4aNWaFWmURn25JzYttqNX9REqFvppDjQiyzR2sQwgRiSmwSUxvXuj",
+  "slot": 532419887,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "qY4QtXbAv47d4QvcqUxVNvkRYzEypzXMSqbPRYAr7zA6E5c5jZWwGBQJ3ZRk9mmaox3cdD2L3CGzXxjKFGSgZ5U",
+  "slot": 532419891,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "MDoPn9Xw4AFHpHEBsAfht1EVTCYjK9FYoCt3CRGq8NFtsJ6jUydzeJ1qS9inT8wCivarux2uxhFBVaAdaDpop7i",
+  "slot": 532419896,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4bZMgh8gMVGtsqY2mWrRQvCNmm91q1ZQ9iMF9pr1gZdysM8C75HcqLkuXRZhhm4A63gBpyFUD2QZr34Kw4z4uWnC",
+  "slot": 532419899,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "51z9eZzhqKwD3wRA1WhgztgSWWWnBPyiKjjpyvk9VeZpCjJFH1fBgky7H5rAG1C8KVitRhX6YuyNyorJ92ea7Go",
+  "slot": 532419902,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Nf229fDPJHP26MJvyBVFST3TCDkcPn2392CAcyrd3Fk5c7n7tjcjymWEKibUjG98jxenHic3cKRhDfdZFzVy3U6",
+  "slot": 532419908,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2ZU5UDT71cv4VHcFEMCbJbPwBXLKYpxkAqzzgBK6x2pkupX9X2WUCAewTQME4N75NDxrwuGCdGmAqHxvo9puoZyF",
+  "slot": 532419912,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2yt9MPzZyCYPphacLMf6Zdi13ZHaMUBbEKtP7sHGZrbgLVAayJTJJY8jGfud77epcasP6iA7zs3tTzH42uj2Avwc",
+  "slot": 532419925,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2g36ymQwgdPdqBwBhoUuf2PLujLg8vv5QioNTF8LkzgzzXKGmmWgNjKshRLQmw2hsHAves3qzjynDnj18bFPeMdf",
+  "slot": 532419940,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2YnPXZ6s1xKLpWUM4H1cfC1kXEXFSb2Zru6BCULz6RecsFcrN3vXtv41m1GVNoJdb4c5zhQvo9j5puw8b2qKahNX",
+  "slot": 532419940,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5jxMpo1KU656nzNWc1GUcfHrT1pXFg8S1As91nXtjpA9NyyW81a8V6c618bqQMfYTJzum8uzMAgyMF3StyeodEqy",
+  "slot": 532419944,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "49ySgiFhN4dVH8jBjimewgE3sUVy7wiR4K2X9U1PSuh4sxPQZdL77nDmUrtkUAjo7pXVRPU86TfjGBaDBkEpYe6B",
+  "slot": 532419948,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5P9gpFHVYJ8TbvcazvxgdXoZZUY9qpMqxvKM7dQg3U6PrdePHn3Hj4K1tNBTvMG7bUy8C5DejpQNa8BqzGP5Azw",
+  "slot": 532419949,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2uZrA6uQaCYdN3X82DMfSAETMiZbNumHJtYgvateg8aev4HbE2nKRb6p4Yjpys1HGcMZVTCotAcncMA1zJ2joX3s",
+  "slot": 532419953,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3MMZLnTrad5LKfb7EYKu8DyFMwjSDhWBMCZ788xuz49KnPorUR85QGwzkB5ehTBtTpYgWztcA9UyQcxre4VW41zJ",
+  "slot": 532419959,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4TxJb6iStEgFtvqGA5URVxy7Mrq5YsVvZ7tpM9FZK4e73AReXtLXqGoJbTnUJ2GLHtW26BRztqhvzHY2bKFS6YEb",
+  "slot": 532419961,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3kQZ2WvYT4P9JHqnEkMpCYSD7ebu6zMinkwG4D7KVabsgj2FcpFcH5fWrU9uFGyaw626fQnRMj46PqAkUGrpHBL3",
+  "slot": 532419964,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4N3CNq4KoucSJmLirkRf2z1nvt6LDGpsqUku51Qa2igwcJy7RXuPHsUN37spNJ39WQ9TGHtBjbcoshcF6zGnsshv",
+  "slot": 532419974,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5yZwfqn853XrS6meBJvQmGwGE2b66vyNvX2hANEmfg5x2J1pcqhAvnyB4Rd4PUhG8orE87Vp25a2Hwnx6yDfFgzG",
+  "slot": 532419986,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "21Z2tEXs2QaE4etTspW77XUhhGxGSbFubt26eM5nTZDFfTh3DcpmMbbdueNsDWfQwofKmK5AibQEJaXgxuDnaX4e",
+  "slot": 532419998,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "23HcyRGyysCpz9cnWYVou8TGUhcNfjBKY3xHVdyKrdbGrFh1b5TF5K1MYxCq1A5qKDtyHgoTzKUnMxk4HL6xLqqg",
+  "slot": 532420003,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2VCsoTLUWBGJ9AEcpTi8SVTH6vbNijRE4JvaKkoE9cCwBKhp97oSAq6LB2ZHxsWcy7vJJf78ePrH5gtfdRRKLWkX",
+  "slot": 532420008,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "D8JbXu6eg6s9f6DrmoDBzjSK3ZiFX8Coj4Jav2JDew2CbejqLPDModCJs1T1UFrZCby37YYmqdzPZhyxEXM1ixF",
+  "slot": 532420011,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4F67v91smMF3Z5dGkL6BKZ46rmXF54nXwURRxjCqvbuQPsQ6Tg9hX7G8t63AJTLn5zLZKvugqXehYZuKHRWkS58h",
+  "slot": 532420013,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5ipbCP1HmxSUjugRtyRQ57TFDptSQFqLZbskzz2umD1MnaDRGfACdpeLw1a1VtcjXCmWoNUxbLcz1B19CjSAnxcg",
+  "slot": 532420014,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3bAjj5yF8qAXAc61PzcYWWe8kjGufjz3W67mGQmiYp7dU94ACav3ASdurtaLjpftLSZDBAVDd2aAbzuuDGjpyvuU",
+  "slot": 532420017,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "yciENyrsVMDPHNLs23iW32Bv5kj8SdgRPXMcDtL8mSPuHJbJfaEmQUEyLP8XGVqfKE8o6prXGY7XB7H1RgL9Zti",
+  "slot": 532420021,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4Mqc2G4VFtoV8yQoZn953jPBJPbWft4KsrmCjAJW5BsSKUNuF24acb5JrrkhSz27mu9d4823hUqHMjPvo7G3RPPm",
+  "slot": 532420023,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "JBfUZQ1Mp779aKTM1Jbuf9bMJ5NbtRMcTYcK8qAPsmfYrmR3oyZhxrVpoCFKqgnsmqHHaSFmji27GwEcE3p3Nyh",
+  "slot": 532420027,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3i2RvDb5289EsXAokH669o87TqEmCi8hyH5FiCiZzPUsjoLgPHVZiFvG4wjxWFerw6sEo3GgEhnEhgDFqwdLt56m",
+  "slot": 532420032,
+  "ok": false,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Sr3yLb1nFCw1T746MSJKrUHzwab5hVqiNHS42qh9vYjepaVqCK6cut9gP2mSztEf93yrmLJPzCqezWXtQLBwzkG",
+  "slot": 532420032,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3nvU5i3sa62zzZYdbzPSUA5nfXXrxYCD18Maq4frUJs7V7qJkq7izacgE1XsqVFEBywWAUi1jErUj8NfJAr6UiQZ",
+  "slot": 532420035,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "35oZfQvGip6mjroHyeoJTfwjm1LAmeALGq9S8Xvc3prAsmu8yuaruaXKiXh1QjRmVhis9PF6zv7JPv3TFBMzSfhb",
+  "slot": 532420038,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "61gjRKqgdWcZiSa6vNUBMYNyi9XtKuoX5tT5cxTo1TCGgT9Hq8YT8kZJPaKcsdEhnRbEgqWdojat2FZZVRSBznaC",
+  "slot": 532420044,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4j5FkVa5d4MvkGYFqAQHs5ufdrPFMZSknFhy3kS3nQhvMTZkBD2aHffMPwJ2yTckB2WhmhzpFteKt3rBAQn4C4ZP",
+  "slot": 532420048,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4emqZUX4NoMUAni3iTTdZZKh42CfEy2fEC8HtYtTxkM5RBMzjnGFTyQ6JJp7BcAG6UJGf1PK6fBLjKR32Jr8Zf4u",
+  "slot": 532420058,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "52gXPeFwzb7TAYg7gmz1qwYJh3d3uoKzif5M4sWeUsZFtuZkXRfRHpPvPDaLp74DLsUt1naKHLUoZnd4zfEYKZWG",
+  "slot": 532420060,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5LrEYdunV2Jgcv5GBfi8FtUe9DD6vWy6mMc8Z5CPMsLDWmv4FKk1x43NhNEp8R9Z9BxfMHgTVZoG6RERgh5CnrZd",
+  "slot": 532420064,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "W4mZgsAPhbe43NYYGEav6JJaw5sfrjocJzrriRTDLEvSVxP3fwSq7yqxs5NQdxC9kbyxNzq5bCeVv9LP1qSeLP8",
+  "slot": 532420070,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "adapter",
+   "core",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3HrcZ5WKutUUuDEmJRpJHCSHCuNGp7dt5fJPsXKRPocJzoojEB2vXBoFZYu2QmNzP7FTB6rwuoEoHmYFh8r4Lceo",
+  "slot": 532420072,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2XZFaMxrf6eUurrjp5CFNWCbNXVyHJ35hqNEoCVfsBT7ngX8qPvMSKynaCD1TecA7zgn1KfArGaDMMb3WyX5T1ir",
+  "slot": 532420085,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4ZVLbN8U7MggoEB7ZNTsJnHCoUw4811LbHjE1jD5EM3QBjWQ2VGKinxh62bKJv9tPzeini5vWauoZsXurzrZYHc",
+  "slot": 532420097,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2dTTjcxaupAdhiEeYwbqTc33izMjD4u8ZvLoCmKpsQPEeiTt5GPGHporbLMjmRswMthosfd2E6pLxtG8Pv1oBYzC",
+  "slot": 532420110,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "22uQHDe6GhgvZcmsDRAWLXVfFBEkn3QbWwwK2XhqZvFaJ6TQkXTcrVbFEeA21jMFDKZyXnQFcMg5Ds8HR6f1Dasm",
+  "slot": 532420123,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3zNA6LUXqvziLBMKtGPKtuAH8aWjMbQeA3LxHQzJoKgRiDt54MkDAEg8RsV7UKN974Neh5pbrxUYySdBE197qzWJ",
+  "slot": 532420135,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "HsKYvNCSaRpHDpFLnkaGLrMCqyVrGLJPNJYxodiffcCfHHuyhF6qWYrYbJ9hkdreDw9pBngVz8n51JL4YsbYUWm",
+  "slot": 532420148,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3VuRthUXYQ3p438rXLseipP1BoA2rYVgpackX3gSHVWMKXebhycviii4MWonzCy2zyGrJUoRELnPFrULeKDRER3k",
+  "slot": 532420160,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2dd8AryjqwAhXMJJRREMY7avm4bVSXe5dJptgB7EFGST6Y6j2PuNGN8r2uZgZ3VKGZW4r6krrueX4ZwFAotXyPVX",
+  "slot": 532420172,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2aG35CzA7C6PGc9uGTXPkp9vP7TaqQ7CNGTyx3yjsJPGGX7TUSwbD7KK4jtbeXtkwKoXPMwx3bCXE9ZbgD8kFAEL",
+  "slot": 532420185,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5o6mQPF295rJ4mKcgXMxE3HeQmwxDTWUjXegGJGs8XeRwjzqq2TuNJPzhzdcFQ6UDpQUR6WZdakTUuyyQYuzuoKJ",
+  "slot": 532420197,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Pg6riY2yDoM4wTaTEL6NGqXeJuqqSpbgs6NZ1LVLG52WALTq8SiEVNxU2FhZuCFeSjvGta6J3PNaQapA8DCNq7s",
+  "slot": 532420210,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "DwoqRxmhGZBUo638uE25PdDMMHdSW2LFyC5W6uh3dGQRzm2FbGnWWgRLnefrAdTBo7JZwUbBgocA8dDd8P4mipL",
+  "slot": 532420223,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4NEhR9GVmBND7FZfxjXJ29vn95PHvSFEbPnbxS3ZZKKFaMaxsW35Ln4nSjzvScB5yCi4GedBbofWFE7oxd4Bk6MH",
+  "slot": 532420235,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5H58e2dxJriXAueeASLkkwRtrkVcKSxBh86eKErBcVdZjJX6Kb3aCFZpBQf3VUMpFQ8L8CtsKvSVjs8KxHNyr3c8",
+  "slot": 532420248,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "UsajCJ7xeXKJM3oTb5acxAEdtSbo6pTqAHCy5kUJpcaSSXC6LP4vm8nCwKHRrKsrCqSQK5PFDWA5rhsAfKTAxgn",
+  "slot": 532420260,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Tn5eoUqHC2caJPbSSUEvdUfEdVMGYKzRRjkK62NffJfFbQhNJCujAtBo7c8T6e5Zxwa4RH3Rd8jxdBrQG2bupQP",
+  "slot": 532420273,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2LRmou5ebhhUnJU8L9BxndeAJ1DqdVq7ivqwmiLMn4n5ooRA9RdNVjEPeCZs2Z35J7PQEcYozmpytx1wmThj2aK3",
+  "slot": 532420286,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4vzRTH3hzVknJXKhxtm6TLJMfN3ZJ6sm5MkTo2zvs6pZeGAcW25RzJkcktbqcvg1y8A1ZnRU89yEhofNxvcW4UUp",
+  "slot": 532420299,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2gzb3Evi8K7voCLRvkSXpy6m7Akt2dDwjNnpA9fDncAx57SM8hpjEE5y2X7RuynQeeSQmmnWywvM4sbYq6X3J7eC",
+  "slot": 532420311,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3SWoryr259q1JfgS6ezsNVp7fP5Za2T3MXdPmjsgQuUbtFuKL6ncbERgK1W7NWUCvFBPLuDqQ3thU6BSYbfxWW6K",
+  "slot": 532420324,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "CNdvTwwRHVbRC3FjX4YKw6t1RZ7szLscR2E5mwbDn7Qs1YEbskcVwgx3ZaDih6SpgahjTyW9AtDcHZdskxnTZeb",
+  "slot": 532420336,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3Xnt9aHDMT19bZyFhxq8qu1nw7dVzY2VfLB75hJcV9cZwZMbNuWTs4FXTQ7oC1JAMNrBmmaL3T6Qi6coj4e52kWd",
+  "slot": 532420348,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2vYhe53ED3posKFf15dmxh6MCmk68PY2CydChYUd9Duwn38Xegcao8i37dcdVACftZaZnevt21XMUgQ18JNC9sUM",
+  "slot": 532420361,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5pw5N3dMkStrLmHv4NbNwaS9VotcCMj3ERsS9MCRPNtNcMrSDkXJcwKKwHyTuMTimho7FtuD8A4bTaQcp55SCtxR",
+  "slot": 532420374,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4drW9wCbzYvRU9Yd3VYJNJKcCxh65Po2m3w5X7nanXiK4w7PJ7tf4adhCdgSTpo2mdFs4qkEYA79aA4X8jjFwWwe",
+  "slot": 532420387,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "29maFPScCizc4AcmRkLAXbAVXPVXeeDVwkyvRqWGXZgjwvwXVh4x1Xgf5oiN9VBENBzvcmpuC68oxsRny8eJoQ3x",
+  "slot": 532420399,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "sh1cZCkyhBLyJuM62iTyTbt9pQvDRrVv7WYDi2Z11GmZmJLUPeSrQYdaFRgTzaTrqVvAEJuHY8VCf6BS8SgzUP1",
+  "slot": 532420411,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4J6tmVzAkryJxKcsj6skKqENxZrnzXRkcTmnEGDCPScYSEjxM3LFSCRzdb8QyD71NWAZVAn76rnt15o6wsV1yCHc",
+  "slot": 532420412,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4hNHXeXr3NfBPgq9WUtuqELYmchCdn5tgRSrLSZrmaDPtkuqXrbRPwWRx5eGxgzuZpht5Pn69GghUaxc5pW5j98",
+  "slot": 532420417,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3NPBN6wwVCc1CqMvyUJbhNhLEXLUjebV24gDREKJw18WJTPkSjrR9wj48LVazGoXnnr14nWCzfkYB6qiuJ1UAeoM",
+  "slot": 532420423,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "adapter",
+   "core",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "65zjrvaNbfzfkHKko4tUR7xuvDuyEzj9NJvWewHaSSVvputjz3WjgQaKQH9ieJESpo3TT4aVfJh6LdkYsGKsgexi",
+  "slot": 532420424,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Fkb1zTKVpgUrhrTYjAeq7Tg98c628Sv79Hc4rf1iZQnpDgBwmb3maBYWm1FrgeA1ujsCKx4z1nxH38xFXUiif6x",
+  "slot": 532420429,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5jXmQYbSMvf5gqHBMrf9CE3PPeyUfi5J5ppQ9CRtPt5um7VTczkMdRNB5cw8kSynqUoxoKdNYRWzF44qnFQyxnYo",
+  "slot": 532420434,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "63D67uryZpVnFwXn3R9w5LMofXTByE4XBuQYw2Guzg9nPah7jPYG344gaXMarpvR4cdCQmwxvR5xoHq7cx1zoHtu",
+  "slot": 532420436,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3JnUHK8ip5faJ4c4XjTVjfLsPWWuYPQ6yJWKiEKKDsDs1om5VbK2FZLQSeQEZmGSA8TDZLTBokyYohwwopC46aya",
+  "slot": 532420440,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5XquHNWwAvgd4JR98cgCBTdKzQ9cLCbuSsXDBt7tu9B5YdeEyGZMfxV5okihnbGM4nLv5Ry2jc8Ji7aEj1B8ppsA",
+  "slot": 532420445,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "sKiYWUwon8X2Y3q4Gr51DNjTCd1TWyuXCN7P8AF8fft6VXtNLZxwEiZgKN1WaT1xPimxuoZezhufFJA63q2oKZ1",
+  "slot": 532420448,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4gCe1FvcMUpiaks7ZAwcLxudFPsCck8AVp6LpvxjZyW6gvTvj7aY579oqS4mh52rkTYjwMBwZo32YfKJapdYf229",
+  "slot": 532420451,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "nAmpsrYwC1qidXXVEMttxhSBfNCxsuK4ZcpEEXaA8xQupsCrc2s69N3eBZc4mdqfrNhEnqA3kzNPAKrmW1WEoo8",
+  "slot": 532420456,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5vjtoxLHniJ3ujeNcV9GPXJVVmUfaV9vKPmYf1Ym1QHfDEM2uTqYpqjWmbhELELiSt5uQ6bFqZqw8UMtaBHPgedx",
+  "slot": 532420461,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2YhGmgpjcNq4PoFDHtdmwc1iFo7YeJ3Y5c1TCFX98T9k2nUgV6idq27xA4YQwuZYKT6nuMbxmyreJZxxdANPVPSY",
+  "slot": 532420461,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "743R4QpQpHGeBe7P9Hn569dfMHMudfHs41fhrapezHqnF8JsQbdQYAmToJxVNz6cnWXFWmDzxQBZfpQnfFvmnyH",
+  "slot": 532420467,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2oi5M3gBE26PagLgvFoFTp4XcmrYXWSwChP2pmPaEhzRYHayUbUpjV174sCVdxMUQkEHzkHZSQrVBdsgwc3eLkWb",
+  "slot": 532420472,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5mSSFq6AhNQhf2aazroFSHdnqaHY8BwoNcmm1ti4uhqEAoHbHuQvfrze4onetWBKyV6gAYKEDkqoHHhWBkdKvmYg",
+  "slot": 532420474,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3iXJMAZrJXEAxHkhs9EvczRbidPTwdBM8TV2xNAZa9ygWSkJ4gnYX2yRHNEfYEMVGvLvfLNrAjZykrjYUnE9Qpx4",
+  "slot": 532420476,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5xHULYUHTRsPJpktKmVWUM68T7uT92qE1nTFVugRPWdG8KxxeSmVcP4M9BnKxTszJow2FSCdVv6F7pcFeD4gjudh",
+  "slot": 532420482,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "oSgqsfT3AaysCcuRP64UpcRyhCwVBvPgQDWzxHx6c3QZfMxbuVPAPURwKHuMrbZhYsKzVbzf3pG4SsWTmzc3u7z",
+  "slot": 532420486,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "31TWb6bA5RyhgpqP38hTUVzY6rSTCw24owodCeedb3nPDYyNMeTKMMowJ9M5x6huuLFw5veYXHQ7PHdSLXVWrsXz",
+  "slot": 532420487,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3mTHhds3kAAgh4xxA6xMkuG8bcBiXFjnZB3ffAGVsGbQvMdnQoHZjKRboQtkkXETDjz861Pw8mni8JYGpRQLfbQ6",
+  "slot": 532420499,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2dH9opCiWBWnWzo4f84LPJixggoypL7BSWBJ8Fac1R2LacTEr4eijDUZBFhkJiUedtWp8o7tC76JSq5P9GrZ97Vv",
+  "slot": 532420511,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4MMwWg5XkeL9zTtGHbK72teceiKwLTqp6GvqM3RPyEys5ReGU9VfgFkXHRPJ9XSC3H2TEzq8mEJt53zW2xJoWXVo",
+  "slot": 532420524,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "tPN2J3tqMB4DyaGALN5vrQWsF3kkMz8E7B3aNszfU9oW2yUgWXUWHkb6PLJfDHnAYaqJv34HeGBCu7kv4DzWdmh",
+  "slot": 532420536,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5vKFjY3Wafg8QqVfgfMc5D82LkSX2TXT7T46rChR6FVxwtggWe3Y1BMXuk3VvZrVXoXVKYWATsbtdpAcSkg5cWRe",
+  "slot": 532420549,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "37RoNdEneLj3XsL9Nmidr5NBhhLttB2qvoR78CQKJw6rtiKKMGgqka8E19BqDiEeGuMtW5CrSVcSfa6FTVQ2XqAR",
+  "slot": 532420561,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4K1KJfgsihAEyu4PBWGoS1tknwYZeUMddkuX688MBgdJyn8dPtynHoSMFvt2QXepKYnvhmuGuEPrayYjTWghZrED",
+  "slot": 532420574,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2x66ZHQ6AnGjkShCkbhVHVopLeTn1APvoy1NiMbVB4su6yJwjzZHLbW5rK8cZ98BA5tHM2iks9VeLHWy2pQ6FK2k",
+  "slot": 532420586,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "66MQ5naG6shJB5mLube4kS1fYF1BVemw4UqiDpbU2ezMgFWWSA7u2xFf2iiFrJAXqv7uww2NkbtwsUi7BAnheJ5S",
+  "slot": 532420587,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4LiKkUKcq4FJ6ncVkarW85H3N6onQo6co5zrTLt7vzoNt4VxciMNnuPoxmhsP89sn69AGeQTYkVtYY74WEQb8uiG",
+  "slot": 532420592,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4D6DVSn6DTD8PXZeV6YabUyw2e9nZ2VnCarGhut7aDFHEDKWsUtsY8evowsj85NmZERPLJ9FgbKqvc1SYURyCVML",
+  "slot": 532420598,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "adapter",
+   "core",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "537RyKkFfyYEkRt8zvzUGS6Pcpg42uTG43EacQbNrdHRdXKcmvjf66aWVx3i9CrERF8bKmSKajz7dgj2QQXwDhEt",
+  "slot": 532420599,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4kj3sntEoARHF3uUBdSXjSXUzWVHr2ESPmB55N5RBifX6HhyRN8x4nnEaUMGQw76opJTamnqegSFuxcjCSudbb2x",
+  "slot": 532420611,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4tivyZTgvya67Qwzse57WJSyUJuLxEna8ZEfq8i5eqQVQmiijnkWj2B45uFogsADpkR4yEcoogpBtVL7nUenxEBg",
+  "slot": 532420612,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4pVEE771QrByDrRHUZ3AiZTSXHSjdBjQR9LDpYYcGmc7spYhr8sJ3hsgNTvW7UCuYX8PFmPSQhnFQuuVbLEiLGRJ",
+  "slot": 532420617,
+  "ok": false,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "KXfDzMxVWgKi9huLFnk6FPqgc3nRwgSVuAPejiC6pb2CcghMScSRxjESVu1QXiCLu1p8N1cTaPnT71RiWJGtbXj",
+  "slot": 532420622,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5tWsejcfRLKXrkxryFEjXUn8jsTftPDSD4wRvNaBMsWZWGTH8JaEkN3q3P3uWdQWN9HG1mJ7XT4FmxdKKSxGdBeF",
+  "slot": 532420624,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4Kaxufj1hbtmEpuhq74DYagstuoMQ94GuydH1fThgb8WtMHchWTtDL8XP82c39VDUQn7KBHZMAi4rrjaNieDx2pC",
+  "slot": 532420632,
+  "ok": true,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "vPJw9s1p8tnUkxtWvGVeHyHnqYF6LzVfNpfW77iwsbcuAFP8nq3vXyiv6jeR51xBTniscHs4DhwGsgvZ3apBapd",
+  "slot": 532420636,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2csKLaFTe1TGStjteUqd5M8H24Ln4otgYWgr6zKQrkgFbB2zX9pTp7Qw87V8aVcN7GCmvE3TGDb4W8t2D1LT5WyW",
+  "slot": 532420638,
+  "ok": false,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5tNBfSHK4k8QcaUiC8PxcyUbrj3PwTsRJqwBnAj5PQUAW2z4N4EjdTVfJvhggPgh1Knrg18WVg5ZTyaWykz1u1xK",
+  "slot": 532420649,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "66xmXzgKxduWntYmpPwo49TVCNbptK4sjdXZfa3VERbajo1jBEjAyA2nPWksZrDCU2xEdWr2X55KCxu5gDhfDjsA",
+  "slot": 532420655,
+  "ok": true,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4y5hQvzuhiCNNwBk2L5GeE4iD3tvt5MqPzVd9z4yUdnXL5SQgNeSuFnfBmAZJJf7HJ1cYkbiKFdUaU7dbCVoXys8",
+  "slot": 532420661,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "62MArNGjJQtRqYVvnSnW1BoQfgFhVnN8HW9pi3VyjSBmt32XH9j7fsTCDk9Gjzbiv3vgercibZymhJpNP4faNvHX",
+  "slot": 532420673,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2bkjkwBSEz2DkPuhaQWuNiyyuiaytMNXoJoAqdWwo7RM2GquZmazKRQQxWMaUdwLM1GHkf3jDZTCUkbh5AKwBraw",
+  "slot": 532420686,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3RPBb7jYs1UDj1oT5b17rg9ouzs9qbhQuaojBAyfvUCwYPEJvwAayD2giZEeLTp3CcT5C3oxd2is3da7xFkL5AEV",
+  "slot": 532420698,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "483esNpX9C1o8a9QwBSgyo7GJF2nG66mh7ZQQjbg4ABHLu86VBKR4zxNwyDzNxfyGFs3CDcrGi9CX75bvHBpBZZA",
+  "slot": 532420711,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4xmGzFxRjAx2uqgnR4KMw8pgYjpadTgifh4U5nMM2Da5SHCSTu4MFTVBkUX9JXLJEZtiAk8oVWuJwgda2h42UbxU",
+  "slot": 532420723,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2guhQwQooa2vR5e1cwPjThNNgy1sHZfFRxD7DhP9QYyNziyttdk2xjLPx9iPn2qnEgfRNz1kosSL2fmeR8xuZbbo",
+  "slot": 532420737,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3k9H1wRvh1uVQ6uUQzpMHhs1Cu4QMxnBy5ETQFy2jtUpvqCjaU25yguUj4s7qZceXKSzhDjL7ingtTTEvfXqqkfg",
+  "slot": 532420749,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5TrzkqFMSTLeF3NM4XgNpvbu1UBk3vAiiXcNfT2LZK6yZeeHBtnP2LTGxDhqus4NyeAmoUsKv11SUfwuFCBMw2nA",
+  "slot": 532420762,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "JmvsLuoudZHyrMUoTJpKog9TMTn4YLz2L192RXEQxLZogaqMzfBYKPWXgRueq26SSjeU7PuJkVsA8JBAn3qdcir",
+  "slot": 532420774,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2CSVikSWc22tdALYC9hbJVs8CB1S3fpwtXZqz8AmCxxHekDizP5KqLQfBUSKWHeU3iQzEdxkpGBkTXP8j217t8GG",
+  "slot": 532420787,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2yD5VUyEamFou2DD7AdXTfus2SNKqSqGmzGrEDPhGaNz2opL8H2T1QteU26XUTb5MQ3giJGAdnk99F2DJBNL12aN",
+  "slot": 532420800,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5mbq3QukuWeqBjptXzpZuFgTtnodFPBHUzfhd2dLPjoWSfLz2S3kRUiAstLn4jVWi64N9f7rhCQdgLT5YGVx5eP1",
+  "slot": 532420812,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "61VJVrarD7uXb7EtZdxaZGdLwNSvvz978UwbaWBJ2QNNJsqv9DHz26exphBk7PMksnYidR17qtiSnoLoKSBRDfDQ",
+  "slot": 532420824,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3X6T7GntMQKvnbWTacApx3PbzYxFzcUzxuPxoPz1eG3WdxsVbExAAUwXkJr8ncgtWdBXrDFtQTga4Y9zdw15ekLY",
+  "slot": 532420837,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4URXm7DEbAZLX5b5xoMaZ8eA51nkFWsBVACrNuNd94CTMcWmoXDskB6uz2ApJFx7oe7GtSJyBJ44hri6AZfkg7Pm",
+  "slot": 532420849,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "a9w4SarkUjZv5iqSDjhYbWKrMqbyuqrmVGZTv6JpL2CiXWyPeHL5Sf2EcPEux7tesXuogq9MaZ4pqs3VnYY6gvu",
+  "slot": 532420862,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "1pxeAoPGMdASb1tUEmKNySDY82pfSa1ScdjJAXqJP71x3a8ajaZc1C2icxSkAxPzm1nJxrCfCwDnF2TP3KBUR5b",
+  "slot": 532420873,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4UzuLak6miEzv4vbu8q57fm7oihF71Yr7zHXJ3EoyuQ798iJJe3G22WfXLc887x2N19duvBCZh1qjTyDxQskZPSL",
+  "slot": 532420884,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "yboxMgR5LyU4Dagda3xZ3T4NQmX6KuJ2B4gHVyof9Jq8LZsdsTgK2Qwhno7Nt3cxRzHuqutBAPDSbGFSagGyrnh",
+  "slot": 532420897,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "G5JCWDhsX7cLB3mK5zGB6qkAYuCwT97tDSTRgLGjLTrcV5m3jTWkhAPN7ZJzXRjXmyWSa8aiPHuSGkYMoYf7o2c",
+  "slot": 532420910,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4YSWgxSFTm936RhZQB8gXCkiVBY3RBggtGjeVW9ax39HQwAxYv25Gnbbbta5FzSPcZJp8NVuVJ4BAfjFpYvyfGPc",
+  "slot": 532420914,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5WjGQp98Byx1eEU5m7f2UDxP2cTBsw72AZSJURbtxtSUjo3bTPEbEvGWgBgDgmzSGxGhY7V8X7zgWZxp2MWn2Sui",
+  "slot": 532420919,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "oVfzyMCgTkXyvaW3CM8qAmgLbNzEPyd1aeAzi62zAy9prrw7MzcNSNmD115ujrYfdQV513xuB17KgE6EcioHzpP",
+  "slot": 532420922,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3aRHrKGETxuLM9khcWL6XVkt6d2D2HggwMV2Q3QXNv7GeuTKupjhPXSwA1TbNidk6an92D5BpwRqvxndEj5de1a6",
+  "slot": 532420932,
+  "ok": true,
+  "signers": [
+   "vic"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5hpaiZrYDWb55swQk2LeXoKTvbuddB2GaUGzHZVahcFMZ94WHHDupfwwxXdmMpfGrJiyZqp9q8yBmhQ3ukoVfZQU",
+  "slot": 532420935,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4sJ8JoCg3Td264rMnzzdo47gCaKMAEr974fAm5kPiWiaaA4fwbWhXy4RwJjp83TzuCZ4eLHFe4PMDduk5VXBJNqn",
+  "slot": 532420939,
+  "ok": true,
+  "signers": [
+   "vic"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "LkQFdc8b9dLTKKR3qkPDRKXVcMGA4WHeEMqWnhfpdvbzsBr1X2tzeaUnBREZvM6RvAEwiq8gHZh9WoBN11s6zWH",
+  "slot": 532420944,
+  "ok": true,
+  "signers": [
+   "vic"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5AY8r5h4wJZM9WDLJnE9LXw3u8xZ7yB4Kj826UM9cAPXwCj79soo1VySDbuzRWPyktiH7DUUQZs1M41dGYWgrGo7",
+  "slot": 532420948,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3qQmnL2sfq3z5heBPjKSDUWZRd2r5YJUVYV31ZY1coxtZBSxVpy5UKqU1Q6coag6Q3uPZCHyMtfLsHwKxaaweM8V",
+  "slot": 532420949,
+  "ok": true,
+  "signers": [
+   "vic"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "37uTNpxUBgxrTCvVff2qSFGoPTfQGQZfUe1Zi1QZLz8VL9uyrismCSoMteKa3JAtxA2bSmvw5H5iRQtGMwC2qvjV",
+  "slot": 532420956,
+  "ok": true,
+  "signers": [
+   "vic"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "35yWmW7HAsjbLq9wTRcNqKTrsA4FmLoockGHpxZLgrCukpT6u4VA9pmF3NpxfpuQ3jsua7wCgmTz8bgeRB1fR2da",
+  "slot": 532420960,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3rurJi5je3xcLdrpF9V5Ft2GREFZ8pDKmCzhiFtjCH25VighE9YrVuh32p2RFC9VE5joTqyQgn4DFVX8gMpzUngo",
+  "slot": 532420963,
+  "ok": true,
+  "signers": [
+   "vic"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5tLikwuN4XasmLwjBtpHJLPqyuL1QAJ4AQZDydxhF14Yk1rWs8YJjFccjE9Kp1jDggLURaryFEBv4VnnVEJ8b5J6",
+  "slot": 532420970,
+  "ok": true,
+  "signers": [
+   "vic"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4GUrdnYaojFx2M4zL1tuKhXvTe2KADDf5KsmGd1rvBRZSd4Ghx9JCmErYknpqxxYiXjDcLXxEvszkNNY6tqmAYZC",
+  "slot": 532420972,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4ViNEhBrGLpPeSLTUFNHacWkrBq5HfjQBzUkRZyrchoW9UYs2S6KTHkLmNyeownykJTfqja3nncJ8iNLrybrWqkr",
+  "slot": 532420975,
+  "ok": true,
+  "signers": [
+   "vic"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3DGbiJawYYbxV1PRKtA7iVgRfWMPhGj9sLVWoTnA2PNBedNubpteJG3iSuqjxEDF3Sc4e9gqXs1wteqBLE3tnuLo",
+  "slot": 532420984,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "61FAcfDH33BNoYopeVBvqZTQUybtQLTzQzYhPLgp7RmkhNARAoFtFLCskQQh8TzfnsdL3i8ZQ7JQtgA3r8KG8Mjq",
+  "slot": 532420997,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2JkFXnRQB7fDQtU26zH4f9a6LZQ9HoKYxeT1EBGpvwcj2gEfb3A9JECdbqWKfgqBDVtVJBMT2UqFvJ6qrawc2w86",
+  "slot": 532421010,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "6kj5j2moobLjKB7cK2M9mVctk6vGtHUVsixifZcGxw5JnoYaKTgFFwkWBwdGSHZG3osR7iyZir2GR6C8F8ZmkD3",
+  "slot": 532421023,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2mCPfABQ3C1dFkT3TemvcNxfiUCM6SqfGyRobeeCYYTFiG63te6K1Ew2t211WKBoQ8vZRw3oRXAH61GDi5FRT8US",
+  "slot": 532421023,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3EZLkpHfn7wCEK8bCrqt2uWFY6QRzuPRNTtQuEouD6LFT9pqkmW3yJ3qYL3c9oMXMSY5PGce4adcPefqn6MoRV1v",
+  "slot": 532421035,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3CkRa9BbqtAAJe6jwomWp4YUa7GgNv4gJGfUrHGsTbKy4z7qa2eYBYTTSkJS5PsGV2ZWo5M31NEsL1Sz9pKfQ1qh",
+  "slot": 532421047,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3zjdT5oBwRJbYDZyRDS5qDyaXDFuayizRqcrsoFJNHQr8G8qweVSZYMEBQ6vqpg89y5WRxz7vmXMm4tQSnFvWYZP",
+  "slot": 532421060,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2FTxhcX6sGrHPKW5ixVRUmfLcCUWqX5Hxgfe3S8fHcWSystapzgxkNKYAgFz6w6XHWtfuYefyX7qqYWRWDgWRC1B",
+  "slot": 532421072,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2TmUQ6wtQ5aQzjQcYFYms5oTQGMPW2zQnFtWvJsxMWoZzyrDGPc2AXqp6BXrtxY1jHJcCDbGg1YUWE4ovFBTgJ2",
+  "slot": 532421084,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5cDRtwUgfFMFM4yF7Qzoq1uUt8CjSAzTdcrugVoLFdecVxtEQcZe1JZe4C8DZXjtv2jTEGZCqjvSe8PM8JEnUML2",
+  "slot": 532421097,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "psSnhNKjwtakb2ZTJXKTk781YidiMDSvVaV7We7S33fE39n8Kiw2tAGatcgsofarrXhU2w25VfKKtXJfE2X2jKX",
+  "slot": 532421120,
+  "ok": true,
+  "signers": [
+   "lena",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4SkeBUMwaG9rTuQKqzEGKjWWE4CkRDCV6btNUcyUXNqBoamoK9SBjgZoYTcVHo71oY21pzzVx4JnnEEnVcba2izi",
+  "slot": 532421123,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "9NjqAD5Pp2tPjpjBkgQLEmBSdjssk9QUKF1nmA9XS9ktwxMhDocdEbddFkzGyet8vgCDimfHs3txLggfxWjfenu",
+  "slot": 532421130,
+  "ok": true,
+  "signers": [
+   "FUNDER",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2KEb15fKgyxPT4F7sHwEL7WxCsSEeBuFfTEVknCkVJEwxusu7BVqAcNWL7gsC37Cpp1AW5u1EXfyh7pPynyAZWAM",
+  "slot": 532421136,
+  "ok": true,
+  "signers": [
+   "FUNDER",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4WbgZSmivS94zFGTiR9BgjNQP6SDeMz7JLZF7YcG9qrdUFurhQ4wi1X96gZYqkuX33KYgKRW6dXRYb3266FDSUTw",
+  "slot": 532421136,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "45ZLnQF5N3oAzo1k3y8Jc8ssXesXddYU7WXYPVK1PbJTkNPpePsap2xLNW8qgN4CqKNXWhvDG2tR2cQJnzPYYBZN",
+  "slot": 532421142,
+  "ok": true,
+  "signers": [
+   "FUNDER",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "MJuffxXohhA9d2mV9et5G5H4nCuifaDMPhbLzhk7fBjr99FQqeZe3FvcYz2dEG4QVgsrrCtK9NFCcixVTtxzkhu",
+  "slot": 532421148,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4cdmWTATQW1qF8VEN49qC47TRAcq7QE9rLDq47wN6mtqzZaTYgNX9Tggoio5CTLKvGp1LzeXz37M3iQbtAQNFfTd",
+  "slot": 532421148,
+  "ok": true,
+  "signers": [
+   "FUNDER",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3wqHjuEaqR7F4jcu35BMjbT6ogbHQCU3Ftfx2KqmEgGg5mRTY4Z8QbvBWQrYyfSQEKiMx7UvWSowgHyAyLL8qbCo",
+  "slot": 532421153,
+  "ok": true,
+  "signers": [
+   "FUNDER",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "rmmyUVveHPFbJXqdrN1FGWzoaoB8GbTwDp5xHELW7hY7hvKT1cpo5N773tyfR7S2S55B3YNy8W2eBZHa6Mt9bj8",
+  "slot": 532421159,
+  "ok": true,
+  "signers": [
+   "FUNDER",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "mhmgSk62SYZ7EXPUGAn89V9EQLpT5SpWMq8DTVKnevnxttbBvw3WGUMwbBkMM2Pj3JPU5sB72fKDzrq1uTAKbai",
+  "slot": 532421161,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5dT1t5jAtLhzkog8hnMzCNTKKM4teArJkZ4wfanV3V7YHCNpoFAaaacNpACfjmUL9mPump3pndPr8S1xEcG2Tqj6",
+  "slot": 532421165,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3fzR4QWr1DxKH3FAiBxMubzpkY8rJ2jL8FUyyu3TgrE8AwqtrFdmoe19zSPGjBzDLZAsm69zz7AJB1DxiqabxZpG",
+  "slot": 532421170,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "FvgVDcpdvSg74uPgLc671ZP8mMmJ1yUwq6WGsvmbXxsEasWuD9hFy7AQhN2uduMAv5xwXAbqC5pyKnwm8ofQQQS",
+  "slot": 532421173,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5qJboWkuN6EKP7z9QshtU4xShj6iPDcqsJAbUCG72hcRNXwbQcUjp2VU2BRAozrtFmLFuR3V1ubgzpVxWQB4L222",
+  "slot": 532421176,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "66UCUpHNjtKoejVXF1957HeF2QhtCzBXHhRZFM1pCuLVFp11ai3xbUthRcVCAX94kyE9hGem3PHQ8gt7YxCXFU17",
+  "slot": 532421182,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3RApSrWtwt8FpzEBF6qTrkrtUx8pkbYFF6eaD7N7EKTfWSU533V5SBv4QaU1UY6CMggpLXENidkU551xzPNDC68X",
+  "slot": 532421186,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3MADXP1peGoVRnUkddhQViDCQABXUP12Zvyb6BqQVE6HQL4r2eUomuCFxeBuH9ngCEjtUDEe1G92iVQWfpib75EH",
+  "slot": 532421188,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5RJEYYJjVzTrDhD6JbETxPrbbhPSd9eUj5CN7YuD2rPaRZfTFf6dqqa5xrnNvQcKW7bvVSxVLKeWCcZBJCNxj69c",
+  "slot": 532421200,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "56VLXZY67WMjBF4uym12fM6eNBHyRepUExNkYC1THzknvdTETFbMP9ciTRJ1xwfUoUQzBVQsC5jtzkbbd4SMS8iy",
+  "slot": 532421203,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4XiHJNSPcbsQN66pk4QVrHmhUhZBR41C7EuXgci8HKKSJS9WSzmhwNv4quo3EZpHs8uYSM8gMq8EJQB5vBfW3mkt",
+  "slot": 532421208,
+  "ok": true,
+  "signers": [
+   "FUNDER",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4dEvjZaTBcpZZGzCPLWmgfvzLAngPLtLzw1FPwFe8L2YY3B3XztJyR2X7Kum2HzrmLmdxcmY6M7W56bhjBvb6Z9v",
+  "slot": 532421212,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "426xXqNg3en7vG7xdrvYtk4RHSUMUUZxCUQob8uodM7qgmdpfV2h7H5Q3Shv5GNqQyg7kCEVDuJuVsYMWTJwhfBr",
+  "slot": 532421221,
+  "ok": true,
+  "signers": [
+   "wes",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "bHAAGo1uWb1scRKihQdBymzPPf9cWPWjRsbFNP9m5mEd4WNfJj4toQHsPwxgMP1A9GnTkF2gNwckfcsv1k6fF7Q",
+  "slot": 532421224,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "nuhZoEkwSNyNCTqYnWdiWpTBwoC3XCMFnUMgQmBs7SDLZ9FQgPoXtVRPJrTNiy4VwTikLVz347Tj9RnNdZkh516",
+  "slot": 532421228,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "EN5dHdgGR8o2DUj94oGHtg9GGGvACoS5DTokNxPxdC2VPTiTnvZPitCtAE8MxKtuH4ugP3DaXEEV95Zk2qGFh3G",
+  "slot": 532421233,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3znkpR6chFg7k8PTi4PcbsB1ZMkWynuisvQEWjDiiRbLw8nE45FTYHueR45B535sgJUd31nrqULCXD2dFoRyTaFk",
+  "slot": 532421236,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "44gGTZ3gEmpkuWzcCcKB7JewhYuThQQkWt4GxUTh71uKkKCKc9sDSnY4M5AtwXv7bJ6heLZ7eJ329tWUASa6LEjC",
+  "slot": 532421238,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "KBxziJMFNVCLD1VFpUatJExR8TurjgW3VCjDw69Rhypmn8Sa2yk115ZqgzgHnxGijBPDkCVfAcackUb1oNnpAzN",
+  "slot": 532421244,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "9teYrAufdAK7z2oFyKborHXJHvuzLFpKjzcqqHGREXciSuXXKVVTvHYykscoHoc1hKsZP2KDUDLAVgDBKDnfmKB",
+  "slot": 532421249,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "HBKnGScEjzLSBjyjMZXJ2RY5b88PreNf1KDiqsfedzbqoh9rzZuVaDE1vwWq3wAC8XNQARxkVMiFgTDMVuEiatb",
+  "slot": 532421249,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2pmWmgq8vtxNzicc5KHtikNeoZf8tVqpDusCD3bviPeBV5bcyLdbZhey9Hq7rHV6W2bjWiAzNANjGH13jcVzUhVD",
+  "slot": 532421255,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3aic4GjstqUZ3tzZQ2EJ9m4shNTKUpRCQA3Rri7qi8XyA7igd14YCwMUrHpcMUXK3nfD5BafRviiweHnb7PobGeN",
+  "slot": 532421260,
+  "ok": true,
+  "signers": [
+   "tom",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2ZLWohGB1xyteeK6qToJ8PsEYB211hyxPocmfF8DxirKdrjXXxY4gzYFKYYH82BnbzeS42CJccWpfgFrqUR9ZYVR",
+  "slot": 532421261,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4SrT5hcwhcvZehdcFzUqnLfDMygvFGaA8WkMFrEh7PYxdA2XBuBsr1XKuaUUVhhSQwNGU329vjSHJShFQMN4ChDc",
+  "slot": 532421266,
+  "ok": true,
+  "signers": [
+   "tom"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3vJSYYmJDaZvEdSk2wvLDCaCXG7AmDHgYM6qFCAbTeGPmNtDveXhscmcJn9W5Xpm7YdjPNWnnJk5oaqcr8QxQcVY",
+  "slot": 532421271,
+  "ok": true,
+  "signers": [
+   "tom"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "32vKGN5mv8KaSTEXRT3KbTozRqXnwQRtLk9UcavCPYMokJGvb54xFLzwDaE59iWYcrHwoDueKcG6PfRrv19f28zW",
+  "slot": 532421274,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "541Lgt9vvJ7Lf5m86Dy1vu31enb5zRM1tiz5uhYuYdMQxaNiDa5CgnNeWfPto9uxyxceu6EXEYJLyRLVYdo4LJvw",
+  "slot": 532421281,
+  "ok": true,
+  "signers": [
+   "lena",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5tgZp51MwsxzdAvpsbZaiTebYhgHMFjUTWFsmqobpbA4bZD7QXzxwFTmkomZTy1dkYAtyqNqsjr6btr7AFqPXjh3",
+  "slot": 532421286,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5XBHWNY7VDoPrV4s7ZiHgLXXbnY21MvrdzjAf19gEQB6W8YGxjws6xJCpeqfjf4LFB9DhYJ8nvt5rYBDodzR4m6Y",
+  "slot": 532421287,
+  "ok": false,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "V4Zh1RnhtUbXj4uroRSv4Qnu7wYGjwRTxiSXZtZFTjLoU1HxvJYSMecGnjLRhXXn4xMhSHgiaKF6rJgwAd8z1JL",
+  "slot": 532421292,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "333eKNsmEz3notcXaECow8SApR44T4fFKzmZKExGGV6KaSUzcAzpDoST3bszEL5ZCsW6KVpZkkPYrpSXwwFRP2fW",
+  "slot": 532421298,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4GX6ByuSQEpMVMn61tiLsYz1ULxor1ELf3r1zoBxm1k22qNaWNUJQuSQXUoDUcVsqhejKrttiqLeVWxmqw3UkEY8",
+  "slot": 532421299,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "34wDN7S8eQLtM1HXkLmyihPQGDpGPSzF8UALvmDC42ikAYQHhVScL5GdYozmtNTpop73nfCK9rV99ZcTjmgQVpKb",
+  "slot": 532421306,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5td5trHMCPodfr28RZcVYCgTMQ5hxBx9LWzCdDYF1PAY7bBhhdyiEQ97zDXxxyByPzE3rfJ5Kzn58wEEYTm9QKyy",
+  "slot": 532421311,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "38C1FunUUcE52JFe3U8Gk2zaNNfcxm2PMY5KmcCGxjjRtjajq9Wg1HE5qFAdd7gsK6PUPhaccaAJZh2zWYQwPhE2",
+  "slot": 532421312,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3U68wnbmsMW9CAkAfv5NtGv19VqV42auwM9N8a7PkDGCuCsgBewD7GAwWbUxz5LSxrtM8WWHgcdAEgmqjMES31PC",
+  "slot": 532421316,
+  "ok": false,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2794vF9Q4N7AWQ3LQkS3JKehNBeXEtf2Tpxyk9VA94XUXZJBAvh2M1vzeaXKPVCqq1jvrFRdcKy5WeYfJshmuvMq",
+  "slot": 532421325,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3uNMVAYWBFt8UmCeJE5WqRR3po2yDjBkh8Kcengncf3y9Naw7SReskJCQbdk3sKHRTGhub76UdhgnXZDEetAWLou",
+  "slot": 532421327,
+  "ok": true,
+  "signers": [
+   "ben",
+   "new-account"
+  ],
+  "programs": [
+   "ComputeB",
+   "11111111",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "iZBnkMUtY8oQoHqi2XG7rZCASMFMqvraV3KJqkvaQaPL4XYzC9HaVoNp7x11E3PcpsDn3xpYbo9x5MD1rFPDG3w",
+  "slot": 532421332,
+  "ok": false,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2GWkgUrizeYbRw6Dwq4GwQkjyMZ3yimAYbRuKJA89tnpcFXupj499VYtmhztUCFNZtdhAuz5JXFUMxP3WBRsYrKK",
+  "slot": 532421337,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "93jAHbSSL8F2iRKf82Pog9ESCG8Mufx7tMPjhJG6rsRr9bbhTXzHXBanc9iSQrpNfVEAoNz6vKTo3DsuHqAj2bB",
+  "slot": 532421338,
+  "ok": true,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3muUsZWD315C5Ld4LFeK79XSZNPvVDZEAGfsFZ2ZS6gkse8VH6HC6dJQYssVVk6eYkxshmawwhzc36LYNbTpAL8i",
+  "slot": 532421344,
+  "ok": true,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "48Dmf51u6bvv6VLjAqL5Fc17SAcBLe6nojygqpXPkg6aANtCGHtJUZFesFEUvQCq49B5wXgd5jqsmWyTqyyk632M",
+  "slot": 532421349,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "28vwpycWa3LDW66oRkPEe9sD52xrThz5JxTmxV4cTQMe1DxcU5VrnznsLWMvyS7KqhizkYKvkdobYok9GPikhswr",
+  "slot": 532421349,
+  "ok": true,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4GDcN23uAVHPqMdEmJecmAKmv4oRfWoB5i3sdMJgTb95D6xWkbZJ6DY9gwQVqxCs9y6kGzUFKBKMP5SwE7r5VbP1",
+  "slot": 532421354,
+  "ok": true,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "jFG6YUyFakJBUhChFzQPUEnVu4fE2WkTPt7YsbQTjaPJDk6ochjwhV7M2VL3qwYf4CbfLubiN8jprWTe3VjUy93",
+  "slot": 532421360,
+  "ok": false,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3awQnXC6ARQm3yhFS5yy9ePGGkfmCLsgWv3qUeR9xme87wEFnk5MiF84tSaYJyvi2VSnm2XeZeBeVgwkUgtLfh6B",
+  "slot": 532421361,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "XS8jZgyfpvQ3tgQaXG7es1n69sKH8GoB5UomuhTkD2endQbSJJagYGmEfatS1wzjoeUFjv8SoohCaDFqAxdU4su",
+  "slot": 532421373,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5qb5HTLBWKqN4gxP1U6SCJAJk5hXFFqyeRBNAPobQ2QtJzJd31ntGfGumVd9AbGkmzhWMRq3WcGpWJna61Fadms",
+  "slot": 532421384,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4je2asyWGdqGwQwAkqGogjqb5jkVEyxaPkHS59GwRTJoXUeNNnx5zSRqY4B7EQ7HSo5YQBh6oq2wAHvMq9CAQTQc",
+  "slot": 532421392,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "BeZ3qa2dgykyWyrQDp28qWcaMHhPgnm35ux29quPK8f9RZ1sPYkyBeHRFURXTaBqEBmp2vrDEjZuMXX3YwaGkJt",
+  "slot": 532421396,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3WXkaYQicjwNiB5aakbNu2X3F18qA45EM3XYfh2ZcPb1D5oNc5EJHLgi6JejL6LL2WLxhtf94VACpK8SWAU4V2jo",
+  "slot": 532421408,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3HYuP1CuMSgt5yNEiswZgGknapRAFLG1gemE32VLKZJT4dLjyRRsJRdWFALW8dkXt5NJhULtjBqeLeqKgRicKMqr",
+  "slot": 532421421,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "jTejvSCzEnYYnC9hpLmjxXW46LEKRZWyQHCcaHgwbUKYTey5cdEuS1XmyUK6zv26iifreqG9o8FWhLonh96hnMM",
+  "slot": 532421428,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4kf7UZ6nJj38cxbLNCGmM2EoS5TcK32PGrLFHZyuzVBLf4S1g2yJw39m52iBEpzfmD8789sJqKLZz5ewxJHkJDn8",
+  "slot": 532421430,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "95ab57njKfsnXhgRAhfWKki8z7sc3jazYTN3U5htaCd4rYeyHeQznckvVUA3sacV7N3MLbKjpMUDcjL9juSrRVQ",
+  "slot": 532421432,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "HQGwFBd1vtG9CA5UW7gekgoZeDQibdbtbnovXtACCDb4vJwmyRV6zAS6mzP1d8jznKQK9XNap8YkbrPQHXnK3bf",
+  "slot": 532421434,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4muDWE5GB1F9W5AA4ZgqQx2spcrtSXQVKhDQ6aRXgKcX6hBCdsboGLj3s5FL43F61rES2S9PUNHbuQmdHw7ea5tw",
+  "slot": 532421436,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "mm1mqvhDufdh3JGbNwTJkH8rJAMvBpExvg7igqUeXyn46nx5VpCGzXFSvb3TS9n2Aaa2s9XrifQL9ASpUq4xvMC",
+  "slot": 532421437,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4JCZuZfDAzYGekZ4pfeLC43odRUPHZj649BRQ5uCmhS847Rj6L1rbQWhqebpeUgWNu78CJcBNDEPYb6WRu1Yviqd",
+  "slot": 532421440,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4aAQCFZgNYDR5dVTRm3DbdaoPUuY49X6jvV1F5VA1UTxS6CY3SrVpHLgRBobqNYK1sjXFb3N54G6oqa5M3DMo1WB",
+  "slot": 532421441,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "42g3fAw9axT6LpVeuLY2A4QMANv6qjiAnrx9m9Y6HNhjHBHj3EyV3adjumZKrq1rtbdfHRbV8hCKh4MNTmQWxD3a",
+  "slot": 532421444,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2Lz44Ln3Pt3H4Zv3Lu2mBsnPi2UMX8etuBcMxr8VhTj2MMrkt5HvMa3e12BmtsQ5ygszpCyAynbfUL31PJwY7aoX",
+  "slot": 532421445,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3NANoiBvedAaMNN7i2ECFCccRweAebUGM9Ku45ucCsqekXLQbuhE324Cmbj3EhMssPRUCsw88sBb9AE4wM37f6yT",
+  "slot": 532421448,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "UnF9Gg6GzWrrSD5TcciQwb3HKNkqZk4DZd7zpF7Ff7dEAYf22VcFMTiLS3vfMq3xDkXbApEvH39Ezj56CCmp8DZ",
+  "slot": 532421449,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5KhGLAtK8vnXGZJhHujPoyhYMKBk5jphGt3DVsVvktJG4Pja7C8LvqqDCEvM93nWGH8CrFYrZ2MfPfwNKfj6VYKc",
+  "slot": 532421451,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5bztDA3c5HBo45aJVA6dbwnPhhnSGceB5oXhMEJuWVX9mi8Xrh47Q5RTJMJPa9uTTPV2ZzQePBqxW5kxgSqssAEZ",
+  "slot": 532421453,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "42GaNZnsz43HK5b7C5cvnEWAsQ8NUWaK5vNeuK2r1Ft22oCG4SMHJobMmWqm11zX9bVNafBCmgScwGWyUaD4oQ1e",
+  "slot": 532421455,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "maRyPv69md4gsN56McPp9ffhqgEAw9y8HrbfDdZ1eTdtYpmSmCLKh2Vw3umPsKai7QmAfhMSgEyUTFYErERzaEg",
+  "slot": 532421456,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3qFoLevSkYrJkrgSkfu2fvJnnmy3DjzaXZCnp9LrtCQ5qYk86vyEGNv87mebvKvRM7vgfxhWcuRmQ2pv9PPdPDws",
+  "slot": 532421458,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "48QAVgPdCp2r1KCM8bvrW8oKeuxWnkog71oH1XGpZBXaVZTrVQ8mBPPnkkpbkDSYCtm5p6xWhjsLEZZTAUJHsb7s",
+  "slot": 532421460,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "uRjeHLtStDjKDiif6CM4YBTaqabmkiaNHyNovvvEpbkaaBWFs86uHBJ5yxYycefPXrKnCJrntk6xp9LHzF9S41p",
+  "slot": 532421462,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "yCr1caRPKWRPSjJHHue51TohPNk9Yk33YM8k3jom8iL2daMeTxTrdC4e9CBF9HmY2mfjLPh1x45jPPRQtZrMM8y",
+  "slot": 532421464,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2zhJy2Qa4noABSo67WtNN8BvQfgaDvCurKnvKq12hDkQAworUy8425pog8WaC5GF7hjwyJVaiJf3kCbQKCnVreRM",
+  "slot": 532421466,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "VHLp9UDt7z6D13h3Nn25ot4nNpJscA2VxvUvNKTurU4cvZJie38tRYCDczPB3d8BgutT4gp5Cx7FENGXZBQzjGg",
+  "slot": 532421468,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "1y5Mgh1Z7PSCeEcH3WLTPW1REcLkN9wGvpbqhwDsjvuEyJCusFrqNYdsLpi8Zn86TtTP42f8KRPENpWw1E5b5yT",
+  "slot": 532421470,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3ySFYv4jQSNjRkkuuCkkTBy1NEWLqsLRjqESm9bz8nZxipsWpoq2xWBezs8J8jaTZNEvpkDFFvSuf5kW9juUqZZQ",
+  "slot": 532421472,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "45C58v9DkEC4u8SQuj4ReZYR5tr2iAPSLsiFrLL653JngtRUpUQ6eNsdAiS4Kp6bZy6tzZaLMfaSwAFppo3XBh49",
+  "slot": 532421474,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5v6eRuNhYab6ysX72KtmBY7mpivrFxCwwzztmsXXwG6zU2LYW3hYi9R2HpGm82uc3d49ezh3w938bxP2xzvpMGP6",
+  "slot": 532421476,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "27iJX578LssugYnhAaq1hBYRHqh8WWmZAKc3S7E7Dw9yGbyuFNKwSFSLZbLJA67k2qs1g9RkXR4UCFaUd78cUmaP",
+  "slot": 532421477,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "gZtPowanoqED83HqmxirFndftDcXSeFT7T5jELcgjWDcDiQeao1XmgtfUdeiodMU8vV4a6CAZknYqA6bMscQNPC",
+  "slot": 532421479,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2YY8DrmreGFa8sBmDhHFfVGULe61UG25fHuifacxKnjzKnH5rD2ju2unyuRbLqexUquZ6bA9HiCpGRdLiSQNd6Ua",
+  "slot": 532421481,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4ZxfVtfthZr6ixb9JXBsbdb4ZVzUPgigLuXT2hm3dYeTxgYqypoQ5nMGYR3hjsbjC5HodVr1PExToq2oY8kgxJZw",
+  "slot": 532421483,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3VoadJ1nn8Y1Jh4u6nkKE3bNojmd3cU1aS98xSDdSM94ZmDViFAmEGpY4iYbuZJNoDyLsfRPb7bENYybs11sZUAF",
+  "slot": 532421484,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "KVMhjE88ndAUkfPwoMxpcba88kYGQrfDH5k9iDGkfExd67x53ivz1qm2YqLhbESuSbkjC36DMDZEVXvhGePJ7Uh",
+  "slot": 532421487,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3WRhrvDKuNoHiymfU7jQ2f93CNVHYg3DabJgduMFra6hUfJC14EhALwfBpAwPAmQrtTFRFoi4bqQeRSR7R5f9vsc",
+  "slot": 532421489,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3CM4vbpoDtLwvMzQ36B83aTccm1YmXkRovqMizFzPQLs5o3fzLqPyV81quogsQwk22aHjPtH42ppQwQLBzCSzUaj",
+  "slot": 532421491,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4WMLJsDqauEA3X74Vdmdj2c527wE9w6Xm9RGk2wZss1s3ohkVv9fy8JwGxoiKwjCdR5m5BuyEeRCvFNzsohE3jsd",
+  "slot": 532421492,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3ow4cpbcCf6h3YYhnojNEVdwcMYRjWX6Hypz9AZ2vM7hrMtbnfd6NtCwS4rFhhBMFWfpEehedL6m11VSxHhXSuR4",
+  "slot": 532421495,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5JnV3293vQHXgRuceSywzikqBnqRf8q32BUppY5SJjoPhG9e1Rv5e2o4X9kSKomqBdaVSS1pZyrLVz56WBiveg9A",
+  "slot": 532421496,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4rLADUAXikbEYBxFkFp7im62GbCcvY1qtf7qYL5kEsHtMpBAA8RwcbE4MQG5vP61EyiaVy919pvLmHkHzgZYDRf2",
+  "slot": 532421499,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2yjr6yf9xu1FSDW5rkcfvz9wG9vmYKq55Ls45uPBMZFvgnqtyj16tCToXzBJTPh3BG9QwxjcHDZtgknedzUwUJZ",
+  "slot": 532421500,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5urtzn7CezAf5bS2fA3x9LkoDE4ib4rhjii6RtV5DKDZc9BnBQfiEdQExccZWrHecriSjFK4rqGSo3DJzJe7vLSj",
+  "slot": 532421502,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "55AM3wL2gArpSu98oSDfPhZMhvhyRoGNLZZLU4SH1Mnroa8Yg4ZWXAcocmFfAuvhb2PcX9BemhVZvfnkK6uziNwW",
+  "slot": 532421504,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "42mkNUF7uQWKE4AQM5kSK3aAYBthrKjiQVnY3TkLKdh6M6At9ATCxAmtRayiKBMK9LLMYitoUHoL8UoFkN39KRBM",
+  "slot": 532421506,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3c1yTpsGzu8tXsfvrxwH4yHdpq73kHSfkJUGaZr8UiEhJ8Cg3Eio5418YitWQ99V7eXw58mtbXpnmRJBD5izSdkT",
+  "slot": 532421508,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "571bnNCuHdK8zR5QnfgbB2QHaxiMT2kiJX9npJaAm7a8r4fGL6aT5aiyBMC4Wci65JSEXCZ5PdQNoPVe28r4mmDx",
+  "slot": 532421510,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "R8q4RybJSLGYhLoFykPzYfE9sLEyJD5F48Cr5Y6TEATy69rrKCR7HshLbmvVGizXa3RRw1PRap8C4xNavwzuAaU",
+  "slot": 532421516,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "sKD3GNT5223LJxXP3EUnWtJVTh4WSdaaZcVH87JT2vXTBbNZWSbBL6XYy7aggdpxocyvUiF9fQjvfN2TKzbyBjb",
+  "slot": 532421518,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2CstKDNUV8aPQPpyvBZyH8kxpxCLyBRzPhBog96PaKMLB2G41mqX8DhS2VJXa1Smb5QyC8wZZdHuyD83LbDnW4k5",
+  "slot": 532421520,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "RaeFLFvshBtBsMn6ynoAnKfJdiNQzUDhQawG4dF3EgiHQfefSE9m6cf9yQRYooFjdDniKLYGovNMyxakKNnF8km",
+  "slot": 532421522,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "271yTeLpqTYyU6JUAS3qmvujJvTg72DyW1ABRfaNwG3WFE34ibzQJeudAs6JDY5hTib74JRAPJFXKWJh5pz9Kjws",
+  "slot": 532421526,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2L4BggkhCzZ1Uyf12p3Po2ERT74dVV1FGucXU9nxeqnWWBzAkz5uSYPmLcTu2xBnGwuQiEDm3dCnm19c8DPoV8oZ",
+  "slot": 532421528,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2jLGRJETozPHg2kLtEUBsBnsZSQfh64Q2YSNPzy3JKkY5iBXA7sc1zdBJiWHcRztHRD4keZkpvi8XMhiHThbr9Rm",
+  "slot": 532421529,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5fyW5uem7326AzcLPsCmsxAUuhAuh45EN1VYpqiSa3ccPUmdcKxJxwHi47dKfdZVdxj54mnTu5g8U9NwDh9AnuAR",
+  "slot": 532421532,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5B4CCPGdJMw7NFh5qiu1cNjgj2uTBMWSS6nHnDozsvfyifwgN7VP382eXHGUSXKbZG9DzXrfijZwESoQGmg4Ys1N",
+  "slot": 532421533,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4pajNoovUB4wxz4gXoF491qF9M5cb6TgRGt28ULjSvabeWoxqQQxJLudp9LtYxf2cYD6g39VBVQUzWkBkiJaT6Hw",
+  "slot": 532421535,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5MvpsZnFtSBQNkpbrCCe6bWNacKCZZ3E5WphGwpgYyqQqAdGhqmaJvQcCb3DkSvgHB6BvAnja32ZUpE8xknfsyW7",
+  "slot": 532421536,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "56tgihWArV4YdBaM8vnp1fRGQCMUsvTk7t5zHpk6mbGT79ANRr2Rq2buQNoFuC2oVqSv6EYRqyqDtthd2cpt6Uoq",
+  "slot": 532421539,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "462ALu4gxhGwarbjFkK6HNNgZRRW4V9m6oFjduXJr4PueuSMUp33x2Pn3wQJeFVWFovnekSsTwzBzj14fvZcE8xT",
+  "slot": 532421540,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Sq9sH5tvcnHDe53SZB5L3aHkYpdR3HyZPsGuZPWCqawHcUWrWJ6NicWaFmbfkhc2DfRzK4qJE88LYrx2CTRPrtc",
+  "slot": 532421543,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "46vHd5T4j8R6AEjJt5338KUHsZq5HFouxHKwYK9wfhriMo3uqUEJ41hnwrTNcZFeshMMRVHms8bRUT1SEQvGi5yA",
+  "slot": 532421544,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4Ftjqd6Yh7TnPhLEsFnKCDxen7U3k15A81a7H3EPXacScexwBd8WRV6nqeu6guAZYaucfbEjg7e9vYEUDNAmGq3",
+  "slot": 532421546,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4poMCrkMYDXKnpAyAcmrXxPrC2vdxtfjYHjEHp3dPd1ExhyiW8ZHkr2hgmVD3QwT4AShfnRKxarf4CYs7ZJGH9g2",
+  "slot": 532421548,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4buzNi5vpr6dYLcSdWqwUgRK3ngD1gBUsFdognHeTCUG3J22RMg6omtE4HcM6yj7WMCT1awFg1bFeaVq76Xf2LXB",
+  "slot": 532421550,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5FaxQEDFEjmrzWf4b21CPR7SDG9By9WV2wrxK6vt2Q6PgxAeDxsBzyg4z4WCJsStoCoUv64a3td176KhG3SredeT",
+  "slot": 532421552,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4HLHDBaYJ4Kz6J9LCXHLJVFmUqTY59LLWHhifTDz1A8e4b6c3DG8FKopaADiZ2CxBcFv9AKiF5i6qyeeYHQzQvCD",
+  "slot": 532421553,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "EUBahNdgYnNF3LGBYsWwPM3WsarpR8gST2zZsiNAAUYue5MZi1jaXZRV2iV9gPfNGDfVgsHUU1PKb3heAP1ruaP",
+  "slot": 532421555,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2u7tognqJGGcier5G3fPufDV7dK1zutPk9Z3Rd2D9HwVvcaMhGVC4wBf6pgTWfGgMZQuYp9ofK7tuoeTUquMvLu8",
+  "slot": 532421558,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2GfuSUg9Hnu5e7FJDtCHArw3nBhgvHDkJXnHKNWnus1CEc4wKnfv8CNPhN6pEfNjerKrGVYgNJf8tYpZwWLJHLMY",
+  "slot": 532421560,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3UBi2xZsWuSehFUx7TsphKhjUZ6ENJPhYoC9J2nhyd9wgm26CLSthzjbi2TjdDSWVfosT8hE1FWSBHR6QRmCCvAi",
+  "slot": 532421561,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4Jm13rqXnaWU8y6Ma7LgPmjgFZLcfPMWVDsXXhV8gn4VD8CZLvLb7p4wyUbbmWaTVGYs4eJ1o89ricrMrxnzZNYS",
+  "slot": 532421563,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4xh5iXAWUgYyY5GhqCsYitTb5WcGB1L9rwefEZaPib8dKB2DjvKhKzu8yyuUehzQQNcx2KQc8xLfX1qCxKoMDekz",
+  "slot": 532421565,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "35cEUzDpY3dCE39GCFWjrWbvcvgB25AmKZc5pLigGxTNCnoZfRXrN9DR84Sy5dUJLm9UPvUDG1kBYXc8haSsZ1EW",
+  "slot": 532421568,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3s4byf4uyDKBB6jy4uMjDhk7bS3gv315EW27Rz5H8CdAT4BkM2VqJi9rbmBvteBW3AJBMvdvoL8YAJHyWSGGkq39",
+  "slot": 532421569,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "21rokkmn7W4BDe2YzLbyiZaDD6ZzzS5TckfUCLr2NCvfGZCLsDVNkxWoaXNDXytkW6rL6nJXd3GSpDDGxm98iM4v",
+  "slot": 532421571,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2LGknz69ECjEq1ejx2F3f3SPJi27beLEHiDiMHKgdWr3tPcM7PVELp3aaomjgyP2HhBBUhyCSE7grLpDxBRDqsSS",
+  "slot": 532421573,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "syYLCFQw9o1xD1qrni2ENaKqddDkv76jsguThoEJqX4M1VLX7np3B7xi1sfzzL1hdjg8y1MJUwRDCoHkXi4GTUQ",
+  "slot": 532421575,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Qw4LQT9cHWzsAMYii95XP1G7p2zbL4tVG2EurouQ4vTGXVBYcxg38YeDG3ZoJmUNZVdr9ezr2pFTdNW246ToQWB",
+  "slot": 532421577,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5uG3J2QkgNQZ3NSuxh6SdtjuUPMuHZvUWLkEcsVPcorCTrz4QV2ZD4ZMSeHm7fAGWakZs1jaxSUvoe8snRAQYpP9",
+  "slot": 532421579,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5XwCu5FANFbNX5dD1eFykuHspJiigdycCh7xodYDJiyWF4yxW7CKk4ATANzXGecQXyzi7jdeyufbSMy1pgAUoTRo",
+  "slot": 532421581,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "31VbnQoCAsmZAhmxF1FDsg1m539pXetKWhUyByqKD8ggin1rxqU4sbVMR1bSn3QtUiPDPeR9hP3FPVAVxQ2fZQRb",
+  "slot": 532421583,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5SfHXoUF3qPqnbLHEJNeaPnzGtRTTqPDQTJoxSNf5n4iP5ksasiEfSCFMBQYnb7tPFRKE3hkxAA2MmziyK6VZyHg",
+  "slot": 532421585,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "g3X82BVghsraWeyZRy52mU4CXY1C6hKUjNmT2r4uNpjyW2cUVg8pEbQDnBNLVo25v387dxGMTdUeorT8LvkXRXN",
+  "slot": 532421587,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3sFpH3urJ6xy8Sxa2k7uNW9mtsyrWzGAkTh81vmSf6z9BjCinqfmGsP2hio2k1SAa8zwqMP7MZqGcowjDYXmf3P",
+  "slot": 532421588,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5WtZswpb5SBBZdTwfu1gw6T4UMhtzRD5hiUiV6nB5JhYJ7JDnBChCAzemkekJJFtDqfHd2CE5r9rkJ3rpg9BzqRP",
+  "slot": 532421590,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "44DYcC6AKJn3sEw3jsTKGKocPoBvPBwDiMteQB2yjPFzWvGaZSotTBPyYsFVCw2cDPVYwMJVA55hEw6uKmoYWVJ2",
+  "slot": 532421592,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5iaSEz4WdvZXCrS2LppuH4iyV9GAAvqGZvwDm1R2P5qpT7hGXhueTZr5SAG6iVjfHRoSQRBGPaRrR7qR5WDbrAw6",
+  "slot": 532421595,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5asUwZruyAu5tZBiLcFpj6sY4dueZf4jF1WUnh2Ewmmb4aU634DzD7qSnhSvqfxEvHRuYmKbRx7XB8FFkhrAGzEB",
+  "slot": 532421596,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "NGJ3fzsZods2XEXuGQSakSYsGbshmJUFg7FZdQgkKhiu5GRfLZdLKd8TvCv41SmSmBqNkTxKMbrkui6PGB33KY6",
+  "slot": 532421598,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "HytncUqEUrJPuJB655i4ex6Zg33DztJ3ochiSJrph1rXQ6XDopXVVXvDAwbvLiDFK1rmQk4mkRqVD7BwrJnTZpf",
+  "slot": 532421600,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4mEGnS9DMRpsNexuH9dJgMKAWkyuC728QoHNfW5ktwwrGieZeZF3og5DWVdN9V2vzjpTqQaNvfNvsHVURdbHPmU3",
+  "slot": 532421602,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "227ETNweAEaGGZPxdsJicw9ok7mAC67jgfexm58w2VQizedtbpdjgsxjc8mLCB6F8ZTYV1vag6uAYZff3gQakwej",
+  "slot": 532421604,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3Gfw64zw5pxahqApAGSua6bYRWs9kSB794T8XZV4zhojq1ZQWvPiaBmWDknGPnBbwYKw7karTk1YyUELEdNEXcm7",
+  "slot": 532421606,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5WzQjnv4XL8rjgN9zmPpDbYjcPUBsmX7iNPMMofEi2cdkamvBHUCeUCAEit4H3sBSJc1RVJwSBJrDGhBZvMyUGww",
+  "slot": 532421608,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2AsQrLmAYCkMjA4zchHQMNQ8pvRwDeRSUPZyB1JFt81Pxxi3nXFaNo7b6QYae5syrbCEqEw5x6fsyhQNoNYTiTWk",
+  "slot": 532421610,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5154bYmHwEZpb5szg2FjTwznuvUQirWJU2N8tZJwWPa3upG3Wv8xZ8Lr6aEW1kgSneXYka7Vc7hjr8bJhRVhxtKm",
+  "slot": 532421612,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3q1b7Z87AjgE6KCtF42AWWXJJ7dvQG8oFqMFT6EcGhcRdTrKNA9HxL7rrwBiq3MN66qp87NwdvntpuadqtRTxzJs",
+  "slot": 532421613,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Vs4B9EWSRwKTCHTjHGFQ36taZZDdAufek1wX8B3cq9oKW3phhUnyWBJVzwfe8EG1f3i9o51FM4ZgxF8DAxjVn5e",
+  "slot": 532421616,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5YTF9kx7ibSBbcXsmKgrgEUf5hVXp36NTxtn2pQAXpJed86mcnKsn6NB7BvBvWoENiELiYmvEGyCGYjifgrwn4XE",
+  "slot": 532421617,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2HqdQgnVjx3F968HEyuAx8ZKWNCCZ1smqmvCYx3cM2rbwL1vKUV33dfFgeZgBk1TTK3hp4r6fcLdUVsh7V8DB9w3",
+  "slot": 532421619,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3x8eySnuFfg5t2NSD7Txm8aatGPghG9hMiZYKLXjo4343X8aLorypNj3yRvqRiNQ1fb5KfvEsRBNCei3wcBaA8D",
+  "slot": 532421621,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "fnQunScQ9DiS9bcT3GBsK6RrzFDVQZP2LatnFuQogaHhmsr7hzLs5mJmfU8ZUPZb48djPMGAyCv6xKcmqxdrHGQ",
+  "slot": 532421623,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "FmyaqX4wnctEo4e5NpaCeUgE6i9pmb8aBzFbdQ5URFqGmtJMdBFcdtKfnX4Rov32V5VQk8erPxtctF5rwVLVkq9",
+  "slot": 532421625,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3avSk4rtPZASwNTMHejqWUbfuardhtgNjre6irxwj73LqgWQ7yiPkjkreWigLgWEZN7RLPzuCbBswjn724HuN9U8",
+  "slot": 532421627,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2tismvRhUVzPXZHyL82EDbpu5h2Y1S3TSc8EkWLzCzn65DyxJ7tFpcDsgNTMN5vg7gC8P1PPoLLFFyWDkV6ZY7pN",
+  "slot": 532421628,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "FYPoAbTHL99VtNzQSqkwStqBpfJuTGtyGb1KyW35QUocanE4EAmrvqN1ayZ6ugcNkVmAgAKJ3dr8bc3u32m2QyK",
+  "slot": 532421630,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5FRpzxCy47Lwo3BSsZSRNQwD4CFBZ7SVj9L38wdjaDLJnHyZwdFiBJirPFdjVp3bR3zsb1TB6PM66Pdv4oSgxLtg",
+  "slot": 532421632,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5QbVNMGVW2p8FK3z3Xcgzr3yXowFp5caofSx1JPiSkrcEtDiXu8mok8675xC8nbTBQhW7XSjuD4jeBFdJA4rZAzf",
+  "slot": 532421633,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "1XTuCgCdyQaH5T67XVedbD6Nurw8ixWdnAMotXW3st8nC4yAd1vZhPTZ4NNGGfBtnq4X7sgPxaT97KMVZbzn3T9",
+  "slot": 532421636,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "qEPLduC9seVv5aoYdgpNa5SRbNEnUfZj4MchbzFnANPtrY8v4F6UMWww61bgJme7ZtxnVxDY8GYeRzb9iDtoR7f",
+  "slot": 532421637,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2PFpL4k9VPxEmr2iHeVBjcNvYWy3mf7g5R72kXBtFtSB9mQyiGsSh6TTvN8EABtbpbzhgfJVYKEwvtc6U8zt91tn",
+  "slot": 532421639,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4V4PcHoX59yDoiQHi9BYf8avzZEXXxGfwCdng3GF6jZpQkU76qaoCny49LwL4WMpoqmLeMVuhtnuJeELQ58SWHXC",
+  "slot": 532421640,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4J4f74Zr6UCbvtHiU4CcK6aUYFEhr8iQTjJFuCNLGcjm5EgJ5Lr89HKKRJiX9PgSxn3wJ74jMpXLPWYdMkiYZdxu",
+  "slot": 532421642,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5UBJE8EgseMTqP9fr22pNcD98F3drKEE9XGMSfodJyELPZnb1b2xQrL6oRxTnLq116ocK1za2ZhUjHSRR39LgngL",
+  "slot": 532421644,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "NEXj9d4S55VBYkvXmciBQ2zr5fWYvGFF7TrH4aTNKaEFJ2Jfq4Lm2qLvGZkowUHFZPr9bbCwepDBD2DyeEhNvie",
+  "slot": 532421646,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "291jWkyZZoKYC3VfxGJJttSHXK1iwdb6QfU8MehWVBCKPcRvzKzENPdfTNK738wLV9c9v7Uhw5iunCaXQgk9spmC",
+  "slot": 532421648,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "B3wUzpWWuvrVvpSaesFhhich9NcTfYV3qf5p4t2fNnUTV8FKWH33DvA4G3vXkvrYYaxWjVtdHtpqB5r92rKH3Yv",
+  "slot": 532421651,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5gWDFCtRnzGQKhCds6D48CuySEyVAVDd4vUGkF7KBU4BSDcd9GzhEdwf9vxZQGRXDSn1urSzm3rxk3i8nGVpzxCt",
+  "slot": 532421652,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "34u6twbF4ARPC9nv85tKXPVKPrzh1ApZHxcUTXMAFEeeHUz73Zain78AmH2onSSHUnfKrNWuHEzz3Tx4951zHanh",
+  "slot": 532421655,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4A3h7aBwZCkDcLMXXCvYXSUpxBEN57TBdWs5Mi4ypVRo3ZqoUmAHytY1ofedxhdjVTJES4dKxGHXy6YwTNxU3n5o",
+  "slot": 532421656,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4J1NkxhzRiRgpTyUP2rySYteW9a1chm74YTcVhV51a4NMtk4ETYhrxWRzAZiqp3A4cSg9x19Xfp9jZWL4FjhhYMc",
+  "slot": 532421658,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4SetLCvYxd7xNwiPhaihQW9JgRp7ykwhwt2MaMVHVdowJ6DN5SxQKArPHURHtYRJiNy2YbTym14BjGmF3VuuBq9m",
+  "slot": 532421660,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5cSRpQWTpKyHaK3KyZWGwrJ3WuvrDzHD43XJ5AkwKn9yBcubZwE54DRgBNEyiAniEWFY74tK7vWfkFiPm8wjJd69",
+  "slot": 532421662,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4cQAdcmxyj8FrouSUPjrSPWJU6CgcNBQf9VKjMqFBhisqZSr2vrJrWGCfDBdBVZfB5hCi9HetxpKeVWQ8gXdW9KE",
+  "slot": 532421664,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2Exb4WcQjchuoxVz21RtAGwKeFMBr5mGNn6rqGD2ZyFUkoiZ1MSGfCpsp2MXFiNBVqFrzeqzADZCoe8sSTtxhWiV",
+  "slot": 532421666,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2Ppi5iWy8xG6Nc6YLaT26s3VDnPCMWnTrEx6wVDXHRYwP9i2DuRpwYsypX6JV4KsQFPNDzPFv3Cbj2Bp8CjV7b5m",
+  "slot": 532421668,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2a6qTqkzySvBrXhueD25u31tdwHGfxfCCTpXmzjnTpy7d7giTdFLkU1XCXe9XW9rqpovyiLUAZBmq2N4uHmfuSa7",
+  "slot": 532421669,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3CPNjFPrQGjtVYS5PhcV5fMMNmVvvGgKAPFTMTczNNZCjW5fNZxTTBBHVeV34Li5eAV8sYmwwadGeLdKBf2wVMZL",
+  "slot": 532421671,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "66u6YpDX9qrFqG5FCFZDkJkd2rmyGZs8vhu1XHPqMmHsfeTBxa9NnXRaL7bU2nGrcjiqsipyDNWR2TQyGqmB16fQ",
+  "slot": 532421672,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "1277NZSSkg5P1uqfcPdojVSqXXJDZ6jLmSaiqxFpndrxuK9TN3KMGL2mfdrQuxYQY1tVT1qce4ovzzgDuUsooXD9",
+  "slot": 532421674,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4Q1h6jBobXQWTWH8WiZqwUAoJPQfQnmsJkDD9YQbg5SqGSTfgBL3E7z1vg3JSRrMo5phibkxqEcYbZEDbwHiirf9",
+  "slot": 532421676,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3cofHZTbmXCgq25M2cRLnLHFujDzLnhz6ywfyJjciH9LSZKGcMrvxzkHNitrUsufFcP1HpCMJxe2ojReoLF7ZXDq",
+  "slot": 532421678,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "nwFUCdiixCvVeQ6rbJHegh4kE7ipJ2An2qLSSJEpMTv8RdvsqfudwP8MmohqgazB6czBz3cXQuWCaDNjU27qHoZ",
+  "slot": 532421680,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "pBrwWf2ybk2uu8HCevXz5Pa9cCULuNtwRDyouRtmAVp5EDB1XhFCKVpDMgMejP8CcJVEJGefEzhTyLedSfKHy7i",
+  "slot": 532421681,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2WykFeA2sZ2LSR3Ka41GNndrHM84y1JnoCLDAMV26wxgefUUKZdXjHuXxghmyA2sVWGJypRpqoDTfpADmEjzYFPr",
+  "slot": 532421683,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "45Du7nsmRDacZBsitiGTJZEMFcR4uj4wrbpKjH38wSLF6qhW9meTn8DDVAXuSALgzb5acBGD8ek8SAGiix46rSnx",
+  "slot": 532421685,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5R722kFZ1rA6ReKTiUKgq68BarcJNk95ETWefKLSmryJLeRDu5cDBubhCsb1jZzVyvPKifMiz95HBwT4URmq4z7s",
+  "slot": 532421688,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3anEifEDNJsn4PXxTkB986awcUEoTursj9xoCJwXaWh7Eue1J55cZtoxwC2KNy5pWxtLycSRCUXMSUmm9Lbx9jo8",
+  "slot": 532421689,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "yvoDx34BxArRg3nqMv6hjovYDDjwF1KyyTfERubfsijqih3BEWhUiLGc7pyHGq9F9SfZtEAGcqc9cjbh7tLy8b6",
+  "slot": 532421691,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "gXC2dKNStkhvrVLBDjoGHV2ivstARTPYqmPHDTp42Gk1rVENW3y3yMTr8SHBdJkXZDb7uqGrPWY7BgJUrDTas5K",
+  "slot": 532421692,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "38sRjgtpVNkiizJm6CK8qPDkz1wWuuUFHwgtjaxa7ZPihj7AKsxi2uYjUcSQu2jiFgw1yG6mWAS7NWZMnKTFfAHE",
+  "slot": 532421694,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "54nd7Q74yLE89NwjkieB1jFGUGTervEjiawF9bK2DaaHaYueZks392jcqZhasYSSuDyYXavNAKv5qFJyNnUSazp7",
+  "slot": 532421696,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2amFVXGwsT5azuivAmLXGauty2x8QMQQH77ThtvY9wLFLDyyL3Q8P3FzH3cTTxw4HDkdd6JydDn68NyuUBtLRptA",
+  "slot": 532421699,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "e2HaqnLfSnnpVwurxaiiWESVLnRPHRYDm2oZVVGcoxovuaXH1hmbL58ww1E5WoAzKJ76c62E8FR4RZqFuu5axLR",
+  "slot": 532421700,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5b2AeQGYSpBanCb4dsjW2c3LwwhBFx6irDjvKM9o3C2HNYcd6DeJcWBDZFx58LQdFm2FGr2DUzmfr5yjjciShJLf",
+  "slot": 532421702,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3xoMdWeL8Rhr5bkLXZk72RtkFoBbwdfDpTQSgSLo4VBDZn3H9yCfTgdFZwv1K25Pw9VBoN8pCUzaaD8YWhnbeHn7",
+  "slot": 532421704,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "54u95CxGJVeVL88vgprrgpPrihv5U4dzABsPnAjL5mei2jDnJCcmAwiAdHX4DDPHCLTrkp3MMbbCe51uAK4ZGJBg",
+  "slot": 532421705,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "NZkkgAizzWZxoy1tmeM3X7ytmGsPJxTR53KP4eFqQDNMzRWVA9vj8zat8T6Us4GbWqs4fhjubnEdpwvnu9R9aAa",
+  "slot": 532421708,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3u69JtSLgHsKSyEusN9DV7wsvmrzohHv1k2mF8u7VrrRRBVyzUXogH9hjJHVwEXkTFKqu2ke71v656YXhRHdeQbF",
+  "slot": 532421709,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3gpyt2vEYHEDeHGkMZcRCpMab3VK2MPwibFiWeuBxh4zmjDtYj3Tj3DNpUjuxEVjF2Ey772Ug3HTt7HFrnnJ6tKA",
+  "slot": 532421711,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3kDWjhM6tzBmL2u8TZdZrNpprYgwCVZRjNJSzmBJ2f1dTXEK1eco3ixwSQJP5NXfzxbbFLciUYLumCnqG8Ne6pur",
+  "slot": 532421713,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5JpuT9FyYxsUyAs3YY3A3RJFPCDiSpq2vrvJB566wCoryd9cp1RA6zGHLwLQB91EeWWYP6nGdphDr82x8NyE9WhJ",
+  "slot": 532421716,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2PZn9Jw11o7apoba9zqXWTkHhUAXmW6PUun7UPrTNjyZWRa8BqGFsKhESfCQ4QKvqXKLqAJqPtczZy7mWMyr1Hw2",
+  "slot": 532421717,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4jbYeHyxKyJXMGpbLxnxYiLWEuseWwD2ZE3vrj3umPxmhqHs1PvLpdVq6PuwErvRW8a7VzLTjGUGPgRYFCfUaGMJ",
+  "slot": 532421719,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "KJPPL3W3tVG9CLWDHUC34hvFPZVDWamM5NWufTdr88VcNtnZKky731DQKmuj2y4UpsBSR6bAPfS33d8UCdj6cE5",
+  "slot": 532421720,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "258CwAKCVNMiFdPV1vUUnrvz2oPwcvkHeRe2N63mfvTQaMdGotoPFHXQe13uaKpTkmkYtntTn7sKaULtirm5Q1c3",
+  "slot": 532421723,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4QmcpMM5W1gzH8iqM7vdKabShdJ6o3ZAZr9FHWx9yPKQDKydVr6gsAbLepFuPpXu11LLHz5Vm6MwvdgqfUUx2W4J",
+  "slot": 532421724,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "nGjxEczWEYsffd4SNoZyGzNQUQxo5A2oH7e664hijnRt9SPapau6aQoN6u97UXt8z9Y9NmMxh9fJMo21NHjyYqo",
+  "slot": 532421726,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3W7HQamxxHNmZpJ8vjKDtqcy4SFAdjmDMWdCgnDFrZd2UDexP9idtA3VhTfyAdWkA7d35RQHFGafDrhCyRY1DJiP",
+  "slot": 532421728,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "pMXPh5k8jPojR48aY9vK9YVxbrdWxttdZBxEAprZEcWJwuFGDbtomrC9UwFKPs91A25C6ucL49LJu5XY5BVvCxx",
+  "slot": 532421730,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "1V1b42gAo3FdcY22mzwEkw91mhoWjWpk3z1dnUFuG2cVHunaAd4q3KGqbkdH4oiTASdruepkPSZme8b72NiLiBT",
+  "slot": 532421732,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Bw7rF5dbAVJC8DsPzAn3ZpyiJxrnG5gQmNpcEQbfVoqRHEkywq2KM3UUHa2dY3ELNWRRHjFdgfeHP6cZA4m57H9",
+  "slot": 532421733,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4SCb5N7ovYfCV5y7qd6U1ZHcqMzDx9WJzGRcTNyH6dQH5sjMgpkWMzT34WRdCGPAoHacrbxvr6dY88VhiiSmJCWU",
+  "slot": 532421735,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2fEhTdLDDS44rwaZ49ZW6BG3WUw3J1vNLSyFfjujFiRGfxAat2jtXUoFS4uPEmwoPhW7hMFdZfPFYBnMGptKL8bS",
+  "slot": 532421737,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3K5eMynowkKY3BQPyxRL7zbfzqfiKqpqCzo2Q7o14kgmHZbuzBKvWjSpXxEPGiP89Px6ytzpP5MobnZfjnDzhzBq",
+  "slot": 532421739,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "shRzNoDwpJP3NhFB2VQV2DxdRGq5LDrso4Y3DXJB7uwGbiw6QujU49Qt7WnsknUUVHpJZ4qtszwEommCGPAfVMJ",
+  "slot": 532421741,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2VKMXgYC1d7mrZUaoQnC2hT97iseqANDJUhxkGvUTwrNwiNAStMU4sCQ82Na3dNJRpbWEkS6G6Af5b9fpvh6ydYU",
+  "slot": 532421743,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4iLELz8hXKQYeoWo4TeJupnFqxWBojihMbC3XvmGrvu43T3uYn1osAKBCYrPjXspMdko8cQt5btj8tNc9xnafH9N",
+  "slot": 532421744,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "27y8P3nqq4ZGgxyq7BehuP5KHNS3RytJtw65MZoAY7dabd28EVK5cRJ1UpVkbuL1VntkuiVV6zxq4AoHHzYWAWr7",
+  "slot": 532421747,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5LXKuTArGMVwKyumERHCBV5iTS4MXGsmkTCyuWQnrCjAPG2D4AV7PavgfG2zbV7k5R7ssTkAb2GqHrt3wC93qjfk",
+  "slot": 532421748,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "632wCcDpRq9TnsE2ynwtVDRnuWKDcWiptnuxaADzB2dSZN5zqZ979XuRhEwc6kpbrdwasg4ZAagPVf5wmFi3FN3o",
+  "slot": 532421750,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2ZwRaHPmD5dRjpUmBrZGnwzASwL19gfgbyvknR1zpzijzo1N2FbzgbmcdQ8pBj8PH4s9LBDgQWzWZStBpyh7GJVF",
+  "slot": 532421752,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "66BTKX6zcE4amwBkUQaTUXpD1KhPfi4TLgG2NmBp8HLdkxXirMtctvNpwTT2QtyJygbHg9PHkcHcb4vBY6HdQuKJ",
+  "slot": 532421754,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Zpr5nENs5af8dRDLZ5KjzzAq998jy3y6wBFqRPhiNmSjUwKoXW71dnHk79CFWhSrG7Vzth5jz1TFkCYHM19z4Kb",
+  "slot": 532421756,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5i4UbRuqse8f4vUDVVQcYmNPTwycCjSpQxsktvU61fjXwV6FZMzsjcvhjSBBPPFQpNQRvcqKPKadG9yxk8q8Q9jY",
+  "slot": 532421757,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3amugYXoYpeiyGfTf4gXCZS4MmzuGuR4VZTU2FDPNVddNyRVt8uPcAykQzc3z8tRUzAVBUdBWJpm9ocCoKeurG8",
+  "slot": 532421760,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5DZ5uTEYfg8E6GRZ86SG4EXSfePqDHw4iYUbVBDNsRqabSfoed6UQtcZ6xPfQm6Dm2PTyM53Bbm6F1jnLpLwuYzY",
+  "slot": 532421761,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3FGA8gvenBSthtBa7BgGT7J38GPGPRTPZGtTY5itebd5cbEcHjyRJFgMVY1YPBCQhbeswB8TezAEdHQYCB8HDgda",
+  "slot": 532421763,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5n3hBp1TBuPzytFtDSz3BGtBCkr2aqp4Rk1hnNzhjRzKhR4h4gL3Z9DFJk8oBXCwbExeTjhHQpu1Jc6dZCh61fjR",
+  "slot": 532421765,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4rgJzhq8vtjGMndRBaPSCppAoJ77Szmx2MuR6XKbSC1LgSQ3E9fBgJ6gEZMXHM4fNj2NwQeAqnqMMtjazNtPrmYc",
+  "slot": 532421767,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "65fcsNLac57euQ6eJBFvK7sPqW9LMYnRbomnn5QnQgQ4o35W3hTrjf3iDboLdetoCefQ14MHp4tJxTE2D5n5PHJR",
+  "slot": 532421768,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Mj9oJLkt8wiz39oNmkHUBMqkP6Ngh9QNGSDQw6XBsnDwLwZYtNVADFffxtdBXHBvS4PbcbnzgSntcxMhfU3tVCa",
+  "slot": 532421771,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2BtyReodNxptcM5MqTHu2LreFUmYADX27SUyAqSQ9uaCsZwrXeUhaqw2aPBEMVHWkkbSDKXdtEWSm5kjLx9duJP1",
+  "slot": 532421772,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5vyQords4znwEjVSLD6GwWeECVjt5usUKj6xv5QwBxqrqh8X5aH7ayb2UcAXSPKzt76NuCJzzN4gaNVFGvMVVQR3",
+  "slot": 532421774,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "HgTmFQcXA3RjnKcasLrjJKLiiMHQYm81yRCG75pWAgQC5QGsoaP1mmexk1cHLE4BmiZoXZbaBj7JpJaJfbEGgrJ",
+  "slot": 532421776,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "NcNhCMxm429PagghH7GXfqGLf4jGe9nzqzDPATAvkZVrP7sjxJL8q5eprnt4FtE2cXSnm989eXwqe6YzKricpyD",
+  "slot": 532421777,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2z6DYnC9sxF5s1VDMDFxq8M3tEmbbkM87tbheFBuufqHjZ2GbfMpFyCTnb9ohrMsueE8kBaEyqskchbKZ3aGik3P",
+  "slot": 532421780,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4AV9aEczUfVBbM75q3nwdtvkPAuj3TNST1eahYyFH6FLVoeYnzNWWgudYjzbGWyDvkgTw5Phm4z1vARJFLkpSudK",
+  "slot": 532421781,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "66sZEos4f88BzB6upmC8BZgWhZ4DWb3TbydUbjFLQFeRQa1yfdkA8Lthak6TnwDb9Wvb24GSWBjuRWDigydMFQQm",
+  "slot": 532421783,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3yK96TMABXbgyhwbS71A85dGQQ464Tb2G6WpsXdRsuuv1Tg6e3oW2Mv9GaotVbFG85RuDK6YxzXXLsuxNYrgZsS8",
+  "slot": 532421785,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3RvFs3JBx16ZGxrBUe99LF8x7PT7RTgqFeBi3Huc4pxm981nkiKSjQhtgvSuqL8NE5tNpEsJUxvnnPs2DwFnNnL7",
+  "slot": 532421787,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "1qpmykaXJoxzJKH3mHtDgFFQzu7Ld4NnGqLqPuy1LsJ3uy64YCc8QDvZtivFDWasoEgeVguRZ9ZWksCCXA5P1D8",
+  "slot": 532421789,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Q8RKxGR4cNDqxGjoHsiWdHZYiMsN8xe6Sp9GnE88PdyT17ui2U8JdMKvBWQe1qWNjdwQnsagXV6j5jKksYTtbQM",
+  "slot": 532421791,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3gWB4BLcF4G7WMGdUTW5nccETz783rksocBHdbqAKXQLYrv1EpAvHgTwuZiYztkQD9ZTG4UXsbrZKCemwGbQ9itB",
+  "slot": 532421793,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3DWf1iSwSN9mLaBD2ZrmZuKbjzmLMwmidrDz4Vqvh6gHVPmofA4uYRSiivhshzTkAi3kEJ4rNs5tqXQ5rWeYQQZf",
+  "slot": 532421795,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5uCXWBdUKkKY5cZ1CHixRqCq5bFhNYPr8hN6XC5uvtQR7Bb6YcUBZ8xndH9PqjksNzGR72Wj2Uhk3zAbzj29DgRR",
+  "slot": 532421796,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4pnkfwRtE4a7rBKK55h4uU39ob5Bzk1WSX3i7Wba6AD9P44cMYYo4wcHrcrSELbZ5JzCRK3Go2CurH2pibBjWbyf",
+  "slot": 532421799,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "7ti1FxDuVNZDmqNYkMqvXTTb3rYGKsdoLqC6gNTRtNP4wii5ZDj4rU7sVk8B9fjF4ZpgYaZysXehmsHQVN8Zx1z",
+  "slot": 532421800,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "279nL4BDHryMRZMfwwgPBKvUYwBTxsdqi8jZAHVtANg54YroLcr633FCbtoNY2jTzJvgWAg4of5cADD7grjkyZPN",
+  "slot": 532421802,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3aCW65L9VEYEb9ehYe6mh2hoJ1BxkSSrQzxkb2sLLwL2zjcC7kGVkQKrAUcAcF67ZCySfa6BXZpZnHkiCgSXpSQy",
+  "slot": 532421804,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Yvmpjhoe5PaP2F5e2TSqMkiW6Lj8XP16rZFS3wmZfwFjq4MiQSZ84EyANfYFARS1AojPfWuVpozrxd3cik462da",
+  "slot": 532421807,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5WDckgqTBMR9nzh5wVbUXztoCiNXzFqkhNEia3mG8cJNhSsr466tZHvGXyBFn2xHrmL2xkwgEWRQZn4XVoqfqVtq",
+  "slot": 532421808,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4NRWEP5KGE485LqDbvxzhz7DuaVEbFyYjejGrdQMr1PLJKjkx42kPXbG7pVad6S8354n1pUrNzWPbtrSW9Fe9EeA",
+  "slot": 532421810,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3YXV2YPasy1BhQDkvL8Zv7TeqMc7kxyp7rWSmFCKFh5MjeyqjWxYXuELoXQyJVDuBPxzUK1jnTZAxjq2CwmbWA3e",
+  "slot": 532421812,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4vdFbj8yRQTrGjKcGqkZcXZ4DAJGuZj62Kzt7PPDbv2MEA8zWXtgWNsUKw1wDKemUQRavcFGCXAG6mGSAetpya1M",
+  "slot": 532421814,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "wD6bZiQ5icvULrBSMQBUqm7o2EG5S41JB3ZJQfRnguiJDVpC28vkDk9xdQQkE2jujtqnzhVfW2LMdYL9oS6dSGN",
+  "slot": 532421816,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5EK444JxekBAwdumaWBdSr1DW6KqPdp3LSjkQ19FvHWLwLWqdek3Ucds5tg9jPPSnLCUAF5LxThVboGDv9BZhiw7",
+  "slot": 532421818,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3qsK7QBRGmiM2ouUXyWk11nTkrSAKNuPCae7cJCA7wrAZ9rxZeu9XRCQ9r77QBPxHGy82tDiF5tGSVifuvhgFB8f",
+  "slot": 532421820,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Yv3XKHJCa2dE4wKnsJVCLX8DmZ1ib2i5FMcYjebVNMVt967BKpobdtSMaGSu8Eo488JRtUwkFbodVAaV4QPrDdD",
+  "slot": 532421821,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "39DhhgbHrzJpRmyEohkq5ZRzrKJzF78MtnWU7UhVkZnVJQAwK6pXz43j75GcaDgxiS8L24kc3LGWSRc3g5JYvD5N",
+  "slot": 532421823,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Z7Kq2rGLKE2gd1AbAB1k8CvengriygbkTMKUpyyPbycRuzi4XitECE5WNcJwjjpiyJRiZL74zwdARNBTKRJ1kBn",
+  "slot": 532421825,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3q4QgSyatommn9j5UQ4LvaZKehWUvMUc4mhH9ifLr1vdbRkAAAJkfmHMJy5r7d4G9CSgyjJzkrZ2PiQBQuCYfyDw",
+  "slot": 532421827,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "62T7vQrGKrf58BaRNSuktVMh7f6LEZK1JLnH8HLQLtzBnrQceHaAgApsFstzH1zPvZvKEXdNGaEMvfSMkbATojp3",
+  "slot": 532421828,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4oKbrrtt3YtzYP9feGYtQCb37QyGdKepZfTH9Y3ifzgbjkTFfBAjefobqEUaMUPotMJ7ZWPyasA6CQVrXTg9gAdk",
+  "slot": 532421831,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "65u5akmNhFe2bR7vqfRfngMqTRmBDgNTeZ2i6L7CwwYKTcfdqNZ9u2BqL875PE1QoVkGvAS6RxEkRxFVRsVmHHxB",
+  "slot": 532421832,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "42jgFzC8otjYgNtuFLQMtcEhFqzedmWubEYRFTJNj679fuz1qQwsPYQThP8BtcTShEshmijVmuBN1NiKfo5x5zNu",
+  "slot": 532421835,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "HtSmZhpEtyg2xZ6MSeqeicXyVaceFEsAB7PMTg2P9w7EaG94CXgnse4HXH5LQ2dQaQNyyx5m1w5hjmjU8EoCT7D",
+  "slot": 532421836,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "zYiyg1kSHfqbUaX9sQVMqM7YDFxF1CYoDASwxdTMiZ2ZazzeiCEj3RfTeyvJqnu1qWBepp5H8QbZcY4PeXyv4DN",
+  "slot": 532421838,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "icnMFptUYU1NgeGEQLzexsvYwb1fuJqQH9rWLQFqiHpyX6p7kRH6e9xQc6YTupiun7sMqpHnzrNNuqrf5h1Npr7",
+  "slot": 532421840,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "7KXhaxDT9CMMJYbcMrKQyJyQeCszZG2hLETGeWH1amAas2iQ4h54TevziDucHqKe4weMcV6cA8URF7Fi8MA4EZo",
+  "slot": 532421842,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "59jmz9wHnuG86TcK5Y11McnzGRSA17vYfGYfkgvJBrWNufdLWsGteB483XVjJomhfEFDkk9CLf8NJv66DL3Q6bY7",
+  "slot": 532421844,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "39hCaXNaSMkJfed1rt2GkNar3Pox8JFGpLEmp56MZy1s5pV1cSVvD6jLeTnmw7swUgUr5XG8ZQGXb9wy83N7Dsjc",
+  "slot": 532421845,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5BVEYy1Y4ngc3UkaVBgn8bSTVASaL8sppQmv4rDVumsp9AXxM39fHabmDyxyBrKujkNJFZZ4x1LHxe1tmhEpZwQr",
+  "slot": 532421848,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3t4yUbaELaUctS46fCwGao3cpEZajEraRjeBT4xe1KaWEfGiQFUWteRhFfzFfMPQGfwLg4Ky55tia33c2FWU5HQW",
+  "slot": 532421848,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "RwDFLDxKJry6hZWEorSPjM2ffBMY1yxf1s2DzdgFH43RZvMKtZpV2LUti6nKrutdyYSoNjpzdoCfuSvE76bhGLR",
+  "slot": 532421851,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3KdXqnaw4z5Y3nypf7fjt9SBDMW2rLMWPo7EHYELJqLYPxx3QXibcfL7ttgLseoJ8FWpMqBWLqPqLDafAc1TZYHe",
+  "slot": 532421853,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "38f9R4L7mbNLpWnt1c2dooYXDxMHaqTsQv5aLn5FFHnmAstdKcYKwZRRjeq32tV2HoonxCYrurSLna2L8d6iqMM1",
+  "slot": 532421855,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2Zrf9XunoadVxG1opRzoQDti1beuVRBBHbCHmCAPHmtd2RodrCJwd5UBkrvf4Jn56sP1CkMTdZyjyUy2vLm7xUGa",
+  "slot": 532421856,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "65ZwkHALo1uXfVPbbMdrmtgKjMj6jo5Pdf9qyGLbULTNfY9dEUP6DATKmJEmZi7XJzrMxRSpqsXUnLRd9zMrLBg2",
+  "slot": 532421858,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4USCLM3dEKta3X7rgjeMi7KEmkUC3V7XXonCRma5ZwG2b9HAMEAemAjr46AD5ZAR72CpY6GDFxUaEtdiPsv35aPD",
+  "slot": 532421860,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "6oNPBBZw2pMvGdrRYtENhLehZcrv5dTMjtZQcNm8WaWnmYuFzDywLCXU13StDLkS3VfF88vyd7U8P6f9Hy4Ac7j",
+  "slot": 532421862,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2bZKg1u39L2MLQTPEJNqPW5wYDrQS6ZDLpSSFuoGvmjgdeyiN12uQkhhxEtg9HzTRST4LoQVjRKHjN41rY6urDzY",
+  "slot": 532421864,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3MysNLwNxTfPAxDsCYUp8jtqvBghwsuVz46trqX74GFWPvCXoXY3GqiiWXiyo3uLtu65xU3C1g4gQ4iMNgBhrHAK",
+  "slot": 532421866,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3WaLBoRR1HjtVgU1RDroDWniajD7TZuDcoxRBxRYKc5gKLxUbHrRxzqcwoJrjgn9Px3U6xtgrKWhtAUMppSUFjwe",
+  "slot": 532421868,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "y5d6yQriNaZqorvGxfXZ7c3qkNvnwZhjsMYtbFy86Qc5noCyCrsXbF9pVf5CytWDjcuC48j6o7J5kkZ1Eh7otvJ",
+  "slot": 532421870,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4WUqVgsjFdJjrqm27KJAjBABLwKLSbiiyd98cJ3a5SV2hKBfsJaKr244ye1ou7mL2usfft1vipysgRG68pSwghJv",
+  "slot": 532421872,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4TSjYKfY98bBXRe2ogtXBmv1bBPU2EJzdRqPxgXvRoY73FuCsVjRdSXLbREsaPJmGC4Mt4Khd2tK4TSkKjWr3rvd",
+  "slot": 532421873,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "24CgGDNHr5cw2Y8LpSq4QuxH3tgvW6MwGgAyJUGYRXFsgsxkzb8qREbL4W57Gjjzhg5z4SHMddtMMv1nAwQRWSck",
+  "slot": 532421875,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4NhGK8BWjjG72GzY4tuyPyRtHcZSrQZY2rjZUa3REhWQTLtRxgC9oSSe5GMPg1ATtuayTBmGTszKs2oDHY4qqEPR",
+  "slot": 532421877,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5qTbMWVUZ2ZcZSUYp82147oTuXw4r1Y1XDiEBT13FG5iwxkVe3ZXmbwEAUFHjTuKpW4NA3HRsCfGsSZkvVkfgeNt",
+  "slot": 532421879,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "cYxHDJ8Xt8ji5zF98WeijS8a8txXMehjswGrre7qmm4cVAxKkPv7AkoWXcr4gKiaNMsgfwxLkbxi4zBjrVccWGb",
+  "slot": 532421881,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "phGviMutZnuWa8gHNCqHJpaBsVRbqY1xJUFg4Vt8tMcQRhMrd2c9pVg4zdZfbmRHBfHEpDspqqs1xmTMNxGhCH9",
+  "slot": 532421883,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4HxJ9S3x15yR3HoMo7MhfJQvPGeBBY5DTpQqJHMmwcwE3CLaBhQGfKZ2FQ7ZtTYTx23qe37Qu1166FZQvcdadteJ",
+  "slot": 532421884,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3z9jX75ebNAui1F4UxzVaUsUCguRQqcwEMdCudpj2UzUhE56Q88hA68uuAanYiDa3zsAw1Srg3y2dipZgWPzNqJQ",
+  "slot": 532421886,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3CwmBjc36JmXKacx578jPuf5P6xTZhhLAzKbox4ABwLB8kukoFqR5vZWiMf5pCp6tSkyyybmkenS6JTrQk7R3cUn",
+  "slot": 532421888,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5mWMxsm8pADqYoXfb3LFDPT9iNvZ5bT4YupGZTByt8UXkfvrp9MtryKLukia6Q3EYAvBDhec1Kw14BNYFNLd7ChM",
+  "slot": 532421890,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2VLL3FWDDD3STh96eUrFRbZk6UuxsrDxJ7RUQHeg8FynP7dTHmy1wymViP5ESxap6zruToRpAJEXnFtQ1cRZ9w7N",
+  "slot": 532421892,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3TLDHHA6SMugFpVo5Cj16YKmjsyq3nEmpgdXRE5qoYzmXWf2SZuoPpiySWBYRTHLJAbV25NvtYoXczfNN33vgVLY",
+  "slot": 532421894,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3qNrQ3VuAisbUUmYsX2YBwThDCoQDZ4PN3dCSvQEphYpx1UiJGCu6MgKP3Jh4frqFVGeuiSuyh42hUmJCYgDC4iw",
+  "slot": 532421896,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "qZwAhxGS3YebDoS8uofb8TqcGaDrT8cvBVKq9CS5U4ro6cqaQ5dJX5qKZT3n71Z5NRYWDVn6arq2cLyJqHe4ztj",
+  "slot": 532421898,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4bnkUsAhXebTS5n4KAGXzBau6asZ83LcLJDp4Hiw2igceNj7XwZm6dnRHoyinhgYACeKwipfVCWwWSdSsLnH5Noh",
+  "slot": 532421900,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3hyqZASAmvEG6fumED5uHFbmhBFPiz9E9yjxCjq8xdG9auPjwXcYufGQXN95CMAasPGp2cRtaSwoKuZu9wwx9yQ1",
+  "slot": 532421902,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2zhas8iV73gGu3YYEvSRUL15qpGB6EhxR4jq3QbPxztUw4Cb36GdxZJazL13WaxvY631hbwJCLkvh3KjZy8QSCHX",
+  "slot": 532421904,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "64hJae9Uostxx5bRFrUBwsAX2pgjHpXFAQLtDUX9GYY7DCwkACQXzakphyUsLnWqUhDWtuGNVHALy8d6J2vpxEDJ",
+  "slot": 532421905,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "66JMDzH3umZb5wHFikQrQyb4GEuwAHNNCZS7EiqYA2L4NJ568EoiJNq7fBRFLJDnCsm11FDQcY7eMbaLtV9AxQYV",
+  "slot": 532421908,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "TgAJc3HvgFnnp5qgye1rXea8M1otQ4uEnuz9pkeqxukGcbLa8HUxNP5hjtbjbDp5KYRY96S661ZYhoXLVDV4s8j",
+  "slot": 532421909,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2CeLcBdXz3i42AcqATqiKh9qZE3FEoH9q7Lu9iD7w9ZBA6vGqdUwkfkcs4rsDzFCaDpoLWZstJxqUvWVaeZYim4F",
+  "slot": 532421911,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4HTkxcjCjRSpWX7EfYeypN6tVWhSat8nPxp31mEktrnyMyrtK8me863Dz28Ec6NitrK5d8Boex6CgLvLShUafkW3",
+  "slot": 532421913,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4haDJY8uHnBMoNWkKuTdea4EP2jUBwhEB7zmxs6FEupF5pNtKLJ65CjjuRFTWgzMNqzG5FjH7Rmwv5TRzKGzF2DG",
+  "slot": 532421915,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2r2VNYixKxFvTErDb5h6hmCniPacvGg4xy4M2XGmB395LGwf7roJ9xczGPs42zrrGX43WFbX8aVESmgZ1WQSDEhJ",
+  "slot": 532421917,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2cxD9J5JbwVGCpuCHjMYKj7gykKjA3UraHNUKAQ5ggiw2GXxz28WswH8eZVNDSyVHJ6bwrPgf4wCh3SNJ2C5rHhx",
+  "slot": 532421919,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3vRA1EDPVKbSTTdXpULZZJjcP813QXdMBEhtTKi8D18stswMQnfSRczY1Wc7oLHjQMNoSMRUwspG3oeezJBq3KF3",
+  "slot": 532421921,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4yGxJczeWf6peJFCsmg23SBZ9ECjubLskmWmoFhJ5UwW9mqYVXbSv9XorygJTwpVZEPhf99iutNqxL462cUQbSoy",
+  "slot": 532421923,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "65cKi79KQRVCLnSZqA76vCVySsouZsEH3UzERUv22eNGmsJpqZHhtJ13VyjwUN9gz4t9Zjg7jCHaYsbBJ8phW7Vo",
+  "slot": 532421924,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5MeGwwW5iZr4MB7ZeJFJRif53DpHnJXcHGdq6P9vCRuAwrRV8EbCpEQtpSfZUKm9GvU53EqQDSn8rwkijqwCdnMT",
+  "slot": 532421926,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "s9fyiHwis4ua4nsFzY7kb6rodkzvc163yDaW91pC2MyXH88z5nV3uuNMdWqyXf7ddBmGPs4EwdVGhg44mVL2MSv",
+  "slot": 532421928,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "ejz7KHDXbdFPZsGBLeDs51TkWD2hgWbGCPZMoT1afrFFnZeWUK3Dbbk1cNjDxUWUUzUvCfXzPaTMSSmijD1Qhdp",
+  "slot": 532421929,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5zeoRHPaaeaRTe9mD7ppN5t6qpTGZkc7fVBxkTcEwS169uzicqG9CXCVTPNGdRthKmgA4xZr7QpLQC72qHqFEtuq",
+  "slot": 532421932,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "33YahUhqozWsgFknpbzXpzD45XrWr8jF3obXPkaprgspJEaYWPVcMR96ScBsGXHwjt81euh2UnpTLKzcuzzne4AL",
+  "slot": 532421933,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2Djg5BvFGhehR7kiFMrxsGE7FesNTbuBLQR6kaeUNcWYrgwbJ6UxVnzegM269GjAwqUhan3CL1ixx3mD4CTBSDFa",
+  "slot": 532421936,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "44wgAnXoPJEkhrvbhqW38GvuWvwFGiiReiYNZUdpcRdmX3kGwi7aupKYVWYB2cXZ4QpwLrq72iFTQxVk8vXTpda1",
+  "slot": 532421937,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4PxtJKo6Uj4BbdcaN2RnaQAEriwzbjBDxAB5Nb1BDyRymEWpEUnYWQgsmkRjvCtUU3yrayP4DT1Byidr2CZwaZN4",
+  "slot": 532421939,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4PKJJF1Ubukwnnkuuejyo4mFDiQs5UHUfJQtfP74nkGt2S5q4JVW3dbQFwQzPN9bprJsaWngUYNpZWuGHGJP49je",
+  "slot": 532421941,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2VUSLxWvcCVfjLBQANcMs48vQX7uQ9XJrv1ngB5hVgfKg9tttitX7m7tu1rim38DjFwmBeZs4CPGsutmtWs1UeRh",
+  "slot": 532421953,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5Y1fpegYWFZDgbvbSBpXqCaD7BKjtGWcF5jak3Jt8Bo5fS4AmDZmFgnkePf5yVgtPybjLzg9QpARErFVsg3RM7aU",
+  "slot": 532421965,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "mock_pyth",
+   "adapter"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3gPnt1SwHy9DWVCeivz6XGbyYsuruTZC44GBJtvxeNK73kZTQg77yMxErrKC3beZNcWogFLneHjhmFEZkX2ELAQh",
+  "slot": 532422109,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "pPM5qTv2ZHD2ssuTVSLuPgAn1ET82hntakrWzY9wu2jBG391Z6SRRmXtR1dTAsLT8rUpq4BsEo18uqzs5iHFvWw",
+  "slot": 532422114,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2wFH49k26aswHvbbN1SaTTieKfN5Py3E2ZEBawgzST7er1t5v1zf9LrwgUGq1dcz1RmWDFPN8o3ypCq2ayuS11V",
+  "slot": 532422128,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3ATU7SxNJPuWMJ76bBfSYcUfEgXQfcvrLcafZ1mH95WPwB4VZVoxsNqQTWZABDCcnaFntRsPyLuf2VK1siUm74Wx",
+  "slot": 532422132,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5wy2di8fwwf3GegC8tc4XMt4R3eAN1rgG8vxWoc6hsZt3zCAyNoz1rvgRvZotAa99BnCFYKG7M33hYZE4d4WNP2y",
+  "slot": 532422137,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "JHUTdaqvfAgnMEpE837o58wEJcgo6L5uNQrC3Z3Qb1EEJS5zE9CFCEVLozuwkRN3k6L3rb1LgM1sjLhurGqQuRB",
+  "slot": 532422185,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2qxvRXX883FzhEpimCUdoMj8HT49SULSEsg35P6YPD3TFmCc4hEijRyrfqRB7GsmvRFkE2uADW8Y2ic4b5Jqk8WX",
+  "slot": 532492226,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3n3eUFvUnGwdQwx3GYk184WeGSVVmgq1xZcG7rCQVuBLYYF6RQeww3Tf9qyu4HUZsdXw5oetXA6yCm1jDReHXfyp",
+  "slot": 532492232,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3nXZdcX6KK8ZeoYZpUhd98Rik7vydRhJrzoEG28vi1wzJLhAByM2GeDvi6D1xy6AxZtWeVy2bcjJUvx8H8Zu5mhb",
+  "slot": 532492264,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2dgsRnjqYBQwJGudJimj2p539P1ZdpUsU1FZFcqfaqZTu7nzkxFCUa3NAAc7FSb7aAGCJyu3xYWao7BX8czdmYan",
+  "slot": 532492271,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2ZZukX1yQXyQpmu7bna3QSoeAGH7nY3T9pPNMFQG9yvsMK5wLmXiStZAfvNqBgn4JPhq1KbAktHej7giN96aH3M4",
+  "slot": 532492276,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4YWgtni2wC87iXmbDfjHBwoZ8t4vhxhrF6K52PLHDZTJKahXzowScAAhQvPJ7aHZsACVN9u4CLgtpaTEm5pR2nMc",
+  "slot": 532492282,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "25vLD4CrgGo2dnQdFBKVoyTkPhnLkqVg5KwB44nuB7wj99fARj2daDSVXfJFZGaS5LFdxzx9aJ8sbDmz3jrH42Ku",
+  "slot": 532492296,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "26fzrE8h65JbswfDSxVve9QVCjtJQc37zeSnAoLxPFW1n7AWQd75SKsmHsFy9eN8PRbr8iLkBRpUpuYQdcpFS9zU",
+  "slot": 532492301,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "DiqGaFQRzx8ddZZRFPKM5dY2G9r849rBwwRzVez9PGDp8JLqPapcoN1U9PiwrUrJYP3AV26QpcAPMrw49KEzNW6",
+  "slot": 532492307,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "MWrJTiUisxAprM2Ag2GGGMJzBmsE6ZzjKqR1qFDfoKxtYm3jLZn8TPTMwJNqaQbQFCcWn7SxPpiYaVgvk1TtNhj",
+  "slot": 532492312,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2kXUb4XB14iaYThjNmHwEPb6Tr7736HY246ubakiRfoxQt9U2d2QkNJB3dwBN5hiNtXK6B1KTCtLS37GLGUNeiY3",
+  "slot": 532492317,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "53BLSw1tv72cpqWKrufQ5VCtTzotF9TVFTD5iWikXSZTSZgeWNkG6qm8hrBbJR16fCroMVc7fngkQbATUFcwffRG",
+  "slot": 532492323,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "At1ZHn7swgBcndPynkFC58rtS4MUVKpgBBDNLG4VKn83ygkfrH9T1ac3WyURNq7MQFydNXmYpPCgL8PYsFnpYDE",
+  "slot": 532492328,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2TGEnhZ7vHcyHmisYznmLWvZJ8zbYRGTjrBecK69hiJXkFS8dRPeUxoWWn5TA9GchxdXbmrrG8nFAJmv8ky3CCsC",
+  "slot": 532492334,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4YSfshqRtSDvWjh2W42kWo85zvLwZECo76D5tcpZBM3Nqtr1KzBMbVE8HqgGDQYDQAfgUUtG2MF69yWvTVhBam5a",
+  "slot": 532492340,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5tnGPLzFqzcb9dK3tMYsYsQqZWKTPVGBSs1o9EdcNVLmWafuno1NFvcqfryjAPBnLa3217RB7SG8h9DEMdMsukFH",
+  "slot": 532492344,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4yk3SgnJWCytApP6eHmpTUorW4HR2FBhTbiwg55wkf969TQhW2CyvjgGUQc3fWQVu3KPHkY2RjrrVsd5hsPDeHgg",
+  "slot": 532492350,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2Pq9HQNxuQLmfdSqtCPsVgqAmiHQ4tLzp1Y1GQhTNbFresjffKcX7UFK89e6YS7hkwGc8dTRjbuBh3W2qus3ZFMZ",
+  "slot": 532492356,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "NjdKMUfKQkK1PoM9RD1YWWqBYdJDBvpLN6GrFpGah2BQqMHVdVsMKWCtV9jnNYiy4FrPCgvrAb9rpStJJ8j8Xus",
+  "slot": 532492363,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2MBvLSdQHH2fwc45HkDTpQad8GYeAF5zeHMY88fkgNbR83hXNLqJjhzZ5gXVGBZGRTVDPBCAt7TdjXxXUjxZiv8w",
+  "slot": 532492368,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3kzKGqDGAQHziVpPUxJnW9z8v6KL2qde7NvVMm6fhgb1gy8VcGXuMpAEuJxV8suroBLEUDhwiAdxN2BZomADgGo6",
+  "slot": 532492374,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4f7m5u5o1jcZEywik4KDS6czKxoZoCzAQ8eYKh1VDTpTYjuNmG18mRFVKKd5zpAR4t8LK7NDwf9A28g9baRbpmvZ",
+  "slot": 532492380,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2ph3dBbcBNVXxrnVbXNErDsqZkLt5QjuAiBtax5KFcsmJSJpTgaAT4SR4xFmCsf5hiYyn9vbmMtY3N9AKrs2FZ8n",
+  "slot": 532492386,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "26UHD1yGfttwYyeUP8i5tjiDVXwiR6AACQxYhbuMLvXyk3Rh1hungkWr6UsmA6Bz817nPqTaBjaChByhVLQMvt1x",
+  "slot": 532492391,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "rUEvkkH2L2m44xDX7auzYzAvPQkajpid5f5Q53Qj5E1anYctbqiggUp8CyAK6kE4CAcaPBPCZhLNLPAyJdxoqgN",
+  "slot": 532492397,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "665ceH88r4ueX6m78dFGBm3CYwUy3nmFaqsZfy8wiLePu2rrsFZesWs2zd3tqG6ZGfJV9vznXeggSmg74WSRDWrY",
+  "slot": 532492403,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "thuaKrXFRYRx3Aei5dd8vyuN6mZqdSztqxM5idpJHUD7hKVkhKy3ojZRCmnmTN7a1Ji1Wg7242wt3hHnqky2V5o",
+  "slot": 532492408,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "37ok2T7PYpuQ4RDEdGjYqZFWpfbCWGEvaoyUKjvTjaQURzXSE2mjTDmmwEZhWqZrvvnsMJtdp8nR5rSFxtd68ihH",
+  "slot": 532492412,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3yFx2guu8MNf6vGKRLjov9Ce598xwKW4q8vhPUj7pnM9GpocM8vZM1pyD3CBxpuUY35tiQAGZ1hcBvV4gQfj9hRP",
+  "slot": 532492418,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3MLip31Vytf96E7cYPij2MY9dhdkCjWvFdSoNJxrZEH6Q9epEixmKk7PvGf4f8xKoLas84CUpXc1iJJnxhjA7cuE",
+  "slot": 532492424,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "26anABLpEpXuBvUnNJdiMTT6BjexMyZSaKTAuQsj6WqGxbfmoBFRjsqvgYwF7auBg4riZsGr4ftMwh8NbXSY4LSb",
+  "slot": 532492429,
+  "ok": false,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3dfHShzKsts6P2aANUs1L5hvwhn49ptKoNn7aiuPZf2DSKghk1N43vB55iRB2Cax2TBLHJ8cNp8g2ALAstJcG4D3",
+  "slot": 532492434,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5FCbbTwpFVu2MdjLHqqCkPXdBPLSjZ76muCoZyDEHvJWS7aZW1HD4NQHthEt8LCG2nWeTqYoYE6dqJeFGG8bM86D",
+  "slot": 532492441,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4PwzVqXygvLaB9nNw2poWD76M3u7mpSeRNhqMdvcd8wbojnQGKib6H2TnDbnwfeeBVMKDnmNpX5K9kaCxDpKW6bW",
+  "slot": 532492471,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4fWsRNGgNV3bcKkwrBfNzL6cAk8Twjcw8QBxmTdmAWoWHLekTMSQGHFsCJ4yDkDvEs4Cys4BeQgGGsqjmUQ3v92h",
+  "slot": 532492476,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5nkQWwFUcxGabjLnbz1GeUDue8NDdKzwdVkwCQhbK3DPvW3thKbwLtHbNqu7DUD7d3cSidVHHfK6pHkCdeA7QezH",
+  "slot": 532492481,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2W9JiK9Ybdq8nnCxya8JvKmYXLxm2oDeShX7aVwaXrgR4mzQeX4zH4H35VsvKGxvn6hjCk7n9MZuDq3v95paANnH",
+  "slot": 532492519,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "636uimYA4kKnQEexRMzFMng36Ekt4agt28dhBVzKCscKgmdCcmXUGpqjK6gYkusQLUv6CutxiduV2tVAtYYnmvnJ",
+  "slot": 532492524,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "GzeLpzovFwE4CXSmDiBuoyJV7VEbDw26xRk1fYwSr5gQvXZv96cRVqzYa3NoBVdzWmHmj2hs3iYVp1Gb52TNBYP",
+  "slot": 532492531,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "51gMmGWLPJkT1zM7Rg11B75mNQfR3LYfqfiwDJ2Vjh5Gg3awxaGJma3sQPAL9UvbruE1Qi6hUBck5fhCMj2GstcK",
+  "slot": 532492536,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2RxorzHaVfvB6v6mgewkA3SomjimZpzzVvBcLzRjK8q5P6tKJYBHie4o5ENp9nC2xnWbpu3v3LGJYyrrYwbTMzzN",
+  "slot": 532492542,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3Sgoxe9NcF6xpHxNpDrVsqwwq8nxBjee4jNBmNp49QtpYvepFoQBgAufNEgtMw2ncGGQhHf6NDcnVXirUjRXAtRX",
+  "slot": 532492884,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3vPVxpR4DAvHntZGDGzxqjckkcAa1sCWWGHqLFu9x21T7wEc5bmGEXxtThht2Nwd78yvt1XNkLNErTSBvkoLEFNR",
+  "slot": 532492890,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "59A67mSNs4r8rFsQ9tR7xTxCmgG4mpZZbeaDiEaHezUXja49KMQMEuFnvvnSaNy9Pzf1k8e4EBE1ALPv4CjAVKgx",
+  "slot": 532492896,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2KoM7qaYFig1DQqsMNdnR1GJ1QWY8TeGt11BoWHb1Hv1XvYKc4DL3pSgizevEEAF3Z4TRAq3rjM2tek6a4eQo1PE",
+  "slot": 532492901,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4pcvwURFm8LSnZmwE8K8oVv34zpDuhPXKHRnPHNfcUtqbwCm5nBQE87D8pqzNMwaYT35vXaoZUWxrU9aHZMSe9Ec",
+  "slot": 532492906,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4GZfwL6e6TUpJdRCZrc49s6KtPZS4Y7UZY9UTmuexEEUYvBGDiy75EbbPsaDJYe1TJAGDi9JJ1FUu6RLpgT58nJ3",
+  "slot": 532492912,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4oS6YcS1u5oZaKiNAvXC8vM9PZsTTYFxZp6t8Tge3JqJyGd3aY6H4wpoTVvRHkKxXu1E3xAsRALipWuSE81YSuoo",
+  "slot": 532492917,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "pKzzdoUqY6rHxU3VG3TVT7BQzzVdPZxSiigdRDMXYMRwxasPbKimMFSrtDwpettk9WACTx4NNT1rWFdr8SMPhpq",
+  "slot": 532492923,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "32V56TjwPMiHgDnL62J5DZPJVtKqYsTN6v8PYtVbqC52n3Nu7yAz1vvvsPbU8gVPytxJccjFV5qrTWjAASN8BEUv",
+  "slot": 532492928,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3df2wDcsdstGKJ1H2N6aa5MVr7pmCXaQn6YpYeZHycWrDEuPiLLbn5e47xeF3JeyZXdzgzENLarLZ9cwpiqGtnY7",
+  "slot": 532492933,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5v7cH9TgMdRFZEHRMJH7gfma11LqEt2NDNUrrctL3FUShChQEFuojnnc8xqFU6W1EwgmWqjJxSg4vrEhyyLBcAbX",
+  "slot": 532492939,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5kizCeG9YeeyqKsY2a8N1EBd6hvv4paRrefewyxG8T9bu2uqTvZoiCjAhfX48hsnTeHR682xeaWTSXEvPBRMf7so",
+  "slot": 532492944,
+  "ok": false,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4pXExALG81EbRdtha6nGnvB82bhikJnfcroJDGxiHgxQitqrcr5uy3h8dfgMN5x5WpB19h5PjjoPnBAA3V4aVPjX",
+  "slot": 532492949,
+  "ok": true,
+  "signers": [
+   "FUNDER"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "Uoo7K8AHExoWhtJuD65Ru8xRgGnfNMDoYTkxQ4HP9TGvUaHN4yazuZ4dbTg2uTCwNYzAmWtqCqXegATSvsFKkdk",
+  "slot": 532493000,
+  "ok": true,
+  "signers": [
+   "wes"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3GFBLRUkNmkTFukaeRUa6YZRM714bQgGTZLd4rWou5qwjeTEi6xLgkwaeovFtywwVfKewz8aJi7DnRiwNkY6Mjcb",
+  "slot": 532493005,
+  "ok": true,
+  "signers": [
+   "tom"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2PL9k3bHpCwMjizScLpLunwy2JJtDcuJVb6SnVGZW3kvhjV21ro1nfagRCSTohFtruD2Pt4TKPBSSbwCssdvNYmN",
+  "slot": 532493010,
+  "ok": true,
+  "signers": [
+   "tom"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5LitysVweam5LWYjSXztnkv1viARCsHFA6dDi5UtaWi2rEjQDDuFijJ6ceL5cKbDrmZEcMotvnQQDUYD7idc3Bwd",
+  "slot": 532493024,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2z4YDRCQQHNGRz4xBd2ypjGeyG1VpXTKQrdPwo5SymzSrKtPNLBhj6V4avqfBQsgKMr1cA8V7q7xqnbrggn4ZtZF",
+  "slot": 532493036,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3cX1ct1JAnVsMdLWzWvQyv9HtgRGGcrdxWhYeauia8jKMXNELo6wnQ3LajUGk8wuQpF88SEh4DtqZXsxbkCFT5XU",
+  "slot": 532493043,
+  "ok": false,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "57TpKrHV9rS9f51m9Tek5LLFWT4fD3n8GRURx6TBzasNnE1XC3DHZxdovRU4Yi3HJ3VDM695jHCCVNMvRmJKnJyr",
+  "slot": 532493048,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "J1FDbCLQuEY3sKMMZ684vfcU9vrUhLQtdMKkMRtH67u1CWToMyj3GyXAzYgtsuHNvpKWNesTubqQgophimsLLVp",
+  "slot": 532493059,
+  "ok": true,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2osnDJVipJNNrvjBeCkgbEH4p32PRNe7xdijhPy3xEyRACk4GpJwZKMqQHxiA54fBqvGeD9v9owvgo19GpVf189Q",
+  "slot": 532493065,
+  "ok": false,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "3gMB88Z8bHgbHtxVz21VnoeDY3PYyuxVHrYcgPXbFvYoKDYD9ssT6J1gmDnQVAAXVffkF8oWEP7a39XkeNRE7dx3",
+  "slot": 532493070,
+  "ok": true,
+  "signers": [
+   "ben"
+  ],
+  "programs": [
+   "ComputeB",
+   "insurance"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "5wymsLtfsog4GtQxR7b6y47v69GnTW4UAgm6Yq4UuzbykDtrKEVxL3Sx82Fqusxt21eS4JMFQR9AXMF8fyqVDjGX",
+  "slot": 532493332,
+  "ok": true,
+  "signers": [
+   "lena"
+  ],
+  "programs": [
+   "ComputeB",
+   "vault"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "4o5K3WMtiThkqh9zneMuvLtYrfqbZXrLmwfn7N1jXkFSn5jp1V3y2UY1HdoLsUXVAh291JAE4yccY1RiMQgmybaj",
+  "slot": 532493391,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ },
+ {
+  "sig": "2sKVWUv3FPYBsjw79rkB8azqNzKpsLZEWMp9WFWNoF4fHUapKQDp7JYFHSbESadC49hpQGSiv3DfEXy38Derrudz",
+  "slot": 532493396,
+  "ok": true,
+  "signers": [
+   "liquidator"
+  ],
+  "programs": [
+   "ComputeB",
+   "core"
+  ],
+  "verdict": "OK"
+ }
+]

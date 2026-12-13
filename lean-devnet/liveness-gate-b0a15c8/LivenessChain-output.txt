@@ -1,0 +1,2166 @@
+@TypedReduceOnlyOffMark.oracleAmm_and_tradeCore_reducing_offMark_exists : ∀ {dCtx sPtr fData : LeanSVM.Ptr}
+  {feedAcc : LeanSVM.AccountView} {reqSeq mid maxQty markP imBps mmBps mSlot nAllowed limitPrice : UInt64}
+  {takerIsLong isRamping : UInt8} {sM st : LeanSVM.SvmState} {k feedP feedC : UInt64},
+  mmBps ≤ imBps →
+    TypedReduceOnlyOffMark.coreMaxSlipNat markP.toNat imBps.toNat mmBps.toNat < markP.toNat →
+      TypedReduceOnlyForward.QuoteHyps dCtx sPtr fData feedAcc reqSeq mid maxQty markP (imBps - mmBps) mSlot nAllowed 1
+          takerIsLong isRamping sM st k feedP feedC →
+        (have buying := TypedReduceOnlyForward.isBuyingB 1 takerIsLong;
+          have pad :=
+            UInt64.ofNat
+              (TypedReduceOnlyForwardStep.confPadNat feedC
+                (sM.readU64 (dCtx + Percolator.OracleAmmMatcher.AmmOff.confMultBps)));
+          have ammInv :=
+            sM.readU64
+              (fData + Percolator.PflOff.headerSize + k * Percolator.PflOff.legStride + Percolator.LegOff.rawBasis);
+          have maxInv := sM.readU64 (sPtr + Percolator.OracleAmmMatcher.AmmSlotOff.maxInvQty);
+          have maxSkew := sM.readU64 (dCtx + Percolator.OracleAmmMatcher.AmmOff.maxSkewBps);
+          have redSp := sM.readU64 (dCtx + Percolator.OracleAmmMatcher.AmmOff.reduceSpreadBps);
+          have effInv := if ammInv < maxInv then ammInv else maxInv;
+          have rs := UInt64.ofNat (LeanSVM.Verify.MathSpecs.floorMulDiv effInv.toNat maxSkew.toNat maxInv.toNat);
+          have refP := TypedReduceOnlyForward.redRef buying markP feedP pad;
+          have skew := TypedReduceOnlyForward.redSkew isRamping rs maxSkew;
+          TypedReduceOnlyOffMark.absDiffNat (TypedReduceOnlyForward.reducingRawValue buying refP skew redSp).toNat
+              markP.toNat ≤
+            TypedReduceOnlyOffMark.coreMaxSlipNat markP.toNat imBps.toNat mmBps.toNat) →
+          ∀ (dCtxCore dCore mCore pL pS argsCore : LeanSVM.Ptr),
+            TypedTradeWire3.QuadFrame dCore mCore pL pS →
+              ∀ {sC : LeanSVM.SvmState},
+                (∀ (tM : LeanSVM.SvmState),
+                    Percolator.OracleAmmMatcher.oracleAmmQuoteBody dCtx sPtr fData feedAcc reqSeq mid maxQty markP
+                          (imBps - mmBps) mSlot nAllowed 1 takerIsLong isRamping sM =
+                        LeanSVM.SvmStep.ok () tM →
+                      have px := tM.readU64 (dCtx + Percolator.OracleAmmMatcher.AmmOff.quotesBase);
+                      have fq := tM.readU64 (dCtx + (Percolator.OracleAmmMatcher.AmmOff.quotesBase + 8));
+                      fq.toNat =
+                          TypedReduceOnlyForward.execQty maxQty.toNat
+                            (sM.readU64 (sPtr + Percolator.OracleAmmMatcher.AmmSlotOff.maxFillQty)).toNat
+                            (TypedReduceOnlyAdmission.ammInvOf sM fData k) →
+                        0 < px.toNat ∧ px.toNat ≤ Percolator.MAX_PRICE.toNat →
+                          TypedReduceOnlyOffMark.absDiffNat px.toNat markP.toNat ≤
+                              TypedReduceOnlyOffMark.coreMaxSlipNat markP.toNat imBps.toNat mmBps.toNat →
+                            (limitPrice ≠ 0 →
+                                ((if (takerIsLong == 0) = true then 1 else 0) ≠ 0 → px ≤ limitPrice) ∧
+                                  ((if (takerIsLong == 0) = true then 1 else 0) = 0 → limitPrice ≤ px)) ∧
+                              ∃ HC,
+                                HC.qty = fq ∧
+                                  HC.execPrice = px ∧
+                                    HC.M.markPrice = markP ∧
+                                      HC.M.imBps = imBps ∧
+                                        HC.M.mmBps = mmBps ∧
+                                          HC.M.marketId = mid ∧
+                                            (HC.allowWide = if (limitPrice != 0) = true then 1 else 0) ∧
+                                              (takerIsLong ≠ 0 → fData = pS ∧ HC.slotS = k) ∧
+                                                (takerIsLong = 0 → fData = pL ∧ HC.slotL = k) ∧
+                                                  TypedReduceOnlyOffMark.MatcherCoreAgree dCtx dCtxCore fData mCore tM
+                                                    sC) →
+                  ∃ tM sPost,
+                    have px := tM.readU64 (dCtx + Percolator.OracleAmmMatcher.AmmOff.quotesBase);
+                    have fq := tM.readU64 (dCtx + (Percolator.OracleAmmMatcher.AmmOff.quotesBase + 8));
+                    Percolator.OracleAmmMatcher.oracleAmmQuoteBody dCtx sPtr fData feedAcc reqSeq mid maxQty markP
+                          (imBps - mmBps) mSlot nAllowed 1 takerIsLong isRamping sM =
+                        LeanSVM.SvmStep.ok () tM ∧
+                      LeanSVM.Verify.MemStackOr sM tM
+                          (LeanSVM.Verify.inSpan dCtx Percolator.OracleAmmMatcher.AmmOff.size) ∧
+                        TypedReduceOnlyOffMark.MatcherCoreAgree dCtx dCtxCore fData mCore tM sC ∧
+                          Percolator.Core.TradeAndLiqOps.validateMatcherHeader dCtxCore reqSeq sC =
+                              LeanSVM.SvmStep.ok () sC ∧
+                            Percolator.Core.TradeAndLiqOps.validateMatcherLeg
+                                  (dCtxCore + Percolator.OracleAmmMatcher.AmmOff.quotesBase) maxQty limitPrice
+                                  (if (takerIsLong == 0) = true then 1 else 0) sC =
+                                LeanSVM.SvmStep.ok (px, fq) sC ∧
+                              0 < fq.toNat ∧
+                                fq.toNat ≤ maxQty.toNat ∧
+                                  fq.toNat ≤ TypedReduceOnlyAdmission.ammInvOf sM fData k ∧
+                                    TypedReduceOnlyOffMark.absDiffNat px.toNat markP.toNat ≤
+                                        TypedReduceOnlyOffMark.coreMaxSlipNat markP.toNat imBps.toNat mmBps.toNat ∧
+                                      Percolator.Core.Kernels.tradeCore dCore mCore pL pS argsCore sC =
+                                          LeanSVM.SvmStep.ok () sPost ∧
+                                        LeanSVM.Verify.MemStackOr sC sPost
+                                            (TypedTradeWire3.QuadWall dCore mCore pL pS) ∧
+                                          (Percolator.Market.read sPost mCore).oiLong =
+                                              (Percolator.Market.read sC mCore).oiLong - fq ∧
+                                            (Percolator.Market.read sPost mCore).oiShort =
+                                              (Percolator.Market.read sC mCore).oiShort - fq
+@TypedReduceOnlyOffMark.oracleAmm_and_tradeNettedCore_reducing_offMark_exists : ∀ {dCtx sPtr fData : LeanSVM.Ptr}
+  {feedAcc : LeanSVM.AccountView} {reqSeq mid maxQty markP imBps mmBps mSlot nAllowed : UInt64}
+  {takerIsLong isRamping : UInt8} {sM st : LeanSVM.SvmState} {k feedP feedC : UInt64},
+  mmBps ≤ imBps →
+    TypedReduceOnlyOffMark.coreMaxSlipNat markP.toNat imBps.toNat mmBps.toNat < markP.toNat →
+      TypedReduceOnlyForward.QuoteHyps dCtx sPtr fData feedAcc reqSeq mid maxQty markP (imBps - mmBps) mSlot nAllowed 4
+          takerIsLong isRamping sM st k feedP feedC →
+        ∀ (dCtxCore dCore mCore pBuyer pSeller argsCore : LeanSVM.Ptr),
+          TypedTradeWire3.QuadFrame dCore mCore pSeller pBuyer →
+            ∀ {sC : LeanSVM.SvmState},
+              (∀ (tM : LeanSVM.SvmState),
+                  Percolator.OracleAmmMatcher.oracleAmmQuoteBody dCtx sPtr fData feedAcc reqSeq mid maxQty markP
+                        (imBps - mmBps) mSlot nAllowed 4 takerIsLong isRamping sM =
+                      LeanSVM.SvmStep.ok () tM →
+                    have px := tM.readU64 (dCtx + Percolator.OracleAmmMatcher.AmmOff.quotesBase);
+                    have fq := tM.readU64 (dCtx + (Percolator.OracleAmmMatcher.AmmOff.quotesBase + 8));
+                    fq.toNat =
+                        TypedReduceOnlyForward.execQty maxQty.toNat
+                          (sM.readU64 (sPtr + Percolator.OracleAmmMatcher.AmmSlotOff.maxFillQty)).toNat
+                          (TypedReduceOnlyAdmission.ammInvOf sM fData k) →
+                      0 < px.toNat ∧ px.toNat ≤ Percolator.MAX_PRICE.toNat →
+                        TypedReduceOnlyOffMark.absDiffNat px.toNat markP.toNat ≤
+                            TypedReduceOnlyOffMark.coreMaxSlipNat markP.toNat imBps.toNat mmBps.toNat →
+                          ∃ HC,
+                            HC.qty = fq ∧
+                              HC.execPrice = px ∧
+                                HC.allowWide = 0 ∧
+                                  HC.M.markPrice = markP ∧
+                                    HC.M.imBps = imBps ∧
+                                      HC.M.mmBps = mmBps ∧
+                                        HC.M.marketId = mid ∧
+                                          (takerIsLong ≠ 0 → fData = pSeller ∧ HC.slotL = k) ∧
+                                            (takerIsLong = 0 → fData = pBuyer ∧ HC.slotS = k) ∧
+                                              TypedReduceOnlyOffMark.MatcherCoreAgree dCtx dCtxCore fData mCore tM sC) →
+                ∃ tM sPost,
+                  have px := tM.readU64 (dCtx + Percolator.OracleAmmMatcher.AmmOff.quotesBase);
+                  have fq := tM.readU64 (dCtx + (Percolator.OracleAmmMatcher.AmmOff.quotesBase + 8));
+                  Percolator.OracleAmmMatcher.oracleAmmQuoteBody dCtx sPtr fData feedAcc reqSeq mid maxQty markP
+                        (imBps - mmBps) mSlot nAllowed 4 takerIsLong isRamping sM =
+                      LeanSVM.SvmStep.ok () tM ∧
+                    LeanSVM.Verify.MemStackOr sM tM
+                        (LeanSVM.Verify.inSpan dCtx Percolator.OracleAmmMatcher.AmmOff.size) ∧
+                      TypedReduceOnlyOffMark.MatcherCoreAgree dCtx dCtxCore fData mCore tM sC ∧
+                        Percolator.Core.TradeAndLiqOps.validateMatcherHeader dCtxCore reqSeq sC =
+                            LeanSVM.SvmStep.ok () sC ∧
+                          Percolator.Core.TradeAndLiqOps.validateMatcherLeg
+                                (dCtxCore + Percolator.OracleAmmMatcher.AmmOff.quotesBase) maxQty 0
+                                (if (takerIsLong != 0) = true then 1 else 0) sC =
+                              LeanSVM.SvmStep.ok (px, fq) sC ∧
+                            0 < fq.toNat ∧
+                              fq.toNat ≤ maxQty.toNat ∧
+                                fq.toNat ≤ TypedReduceOnlyAdmission.ammInvOf sM fData k ∧
+                                  TypedReduceOnlyOffMark.absDiffNat px.toNat markP.toNat ≤
+                                      TypedReduceOnlyOffMark.coreMaxSlipNat markP.toNat imBps.toNat mmBps.toNat ∧
+                                    Percolator.Core.Kernels.tradeNettedCore dCore mCore pBuyer pSeller argsCore sC =
+                                        LeanSVM.SvmStep.ok () sPost ∧
+                                      LeanSVM.Verify.MemStackOr sC sPost
+                                          (TypedTradeWire3.QuadWall dCore mCore pSeller pBuyer) ∧
+                                        (Percolator.Market.read sPost mCore).oiLong =
+                                            (Percolator.Market.read sC mCore).oiLong - fq ∧
+                                          (Percolator.Market.read sPost mCore).oiShort =
+                                            (Percolator.Market.read sC mCore).oiShort - fq
+@TypedReduceOnlyOffMark.tradeCore_mode1_offMark_exists : ∀ {d m pL pS args : LeanSVM.Ptr},
+  TypedTradeWire3.QuadFrame d m pL pS →
+    ∀ {s : LeanSVM.SvmState} (H : TypedReduceOnlyOffMark.Mode1OffMarkHyps d m pL pS args s),
+      ∃ sPost,
+        Percolator.Core.Kernels.tradeCore d m pL pS args s = LeanSVM.SvmStep.ok () sPost ∧
+          LeanSVM.Verify.MemStackOr s sPost (TypedTradeWire3.QuadWall d m pL pS) ∧
+            Percolator.Market.read sPost m = TypedReduceOnlyOffMark.reducedMkt H.M H.LL H.LS H.qty ∧
+              (H.qty = H.LL.rawBasis →
+                  Percolator.Leg.read sPost (Percolator.Core.Kernels.legPtrAt pL H.slotL) =
+                    Percolator.Core.Kernels.Specs.zeroLeg) ∧
+                (H.qty < H.LL.rawBasis →
+                    (Percolator.Leg.read sPost (Percolator.Core.Kernels.legPtrAt pL H.slotL)).rawBasis =
+                      H.LL.rawBasis - H.qty) ∧
+                  (H.qty = H.LS.rawBasis →
+                      Percolator.Leg.read sPost (Percolator.Core.Kernels.legPtrAt pS H.slotS) =
+                        Percolator.Core.Kernels.Specs.zeroLeg) ∧
+                    (H.qty < H.LS.rawBasis →
+                      (Percolator.Leg.read sPost (Percolator.Core.Kernels.legPtrAt pS H.slotS)).rawBasis =
+                        H.LS.rawBasis - H.qty)
+@TypedReduceOnlyOffMark.tradeNettedCore_reducing_offMark_exists : ∀ {d m pBuyer pSeller args : LeanSVM.Ptr},
+  TypedTradeWire3.QuadFrame d m pSeller pBuyer →
+    ∀ {s : LeanSVM.SvmState} (H : TypedReduceOnlyOffMark.NettedOffMarkHyps d m pBuyer pSeller args s),
+      ∃ sPost,
+        Percolator.Core.Kernels.tradeNettedCore d m pBuyer pSeller args s = LeanSVM.SvmStep.ok () sPost ∧
+          LeanSVM.Verify.MemStackOr s sPost (TypedTradeWire3.QuadWall d m pSeller pBuyer) ∧
+            Percolator.Market.read sPost m = TypedReduceOnlyOffMark.reducedMkt H.M H.LL H.LS H.qty ∧
+              (H.qty = H.LL.rawBasis →
+                  Percolator.Leg.read sPost (Percolator.Core.Kernels.legPtrAt pSeller H.slotL) =
+                    Percolator.Core.Kernels.Specs.zeroLeg) ∧
+                (H.qty < H.LL.rawBasis →
+                    (Percolator.Leg.read sPost (Percolator.Core.Kernels.legPtrAt pSeller H.slotL)).rawBasis =
+                      H.LL.rawBasis - H.qty) ∧
+                  (H.qty = H.LS.rawBasis →
+                      Percolator.Leg.read sPost (Percolator.Core.Kernels.legPtrAt pBuyer H.slotS) =
+                        Percolator.Core.Kernels.Specs.zeroLeg) ∧
+                    (H.qty < H.LS.rawBasis →
+                      (Percolator.Leg.read sPost (Percolator.Core.Kernels.legPtrAt pBuyer H.slotS)).rawBasis =
+                        H.LS.rawBasis - H.qty)
+TypedMultiMarketOutageExit.op10_refreshLeg_constructive : ∀ (c : LeanSVM.Verify.Chain)
+  (pid dexKey mktKey pflKey : LeanSVM.Verify.Pubkey) (d m f : LeanSVM.Verify.ChainAcct),
+  LeanSVM.Verify.AgaveTxBounds c (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) []
+      TypedMultiMarketOutageExit.refreshIx →
+    [dexKey, mktKey, pflKey].Nodup →
+      c.accts dexKey = some d →
+        c.accts mktKey = some m →
+          c.accts pflKey = some f →
+            d.owner = pid ∧ m.owner = pid ∧ f.owner = pid →
+              d.data.size = Percolator.Dex.size.toNat ∧
+                  m.data.size = Percolator.Market.size.toNat ∧
+                    f.data.size = Percolator.portfolioLayout.totalSize.toNat →
+                ∀ (idx : UInt64),
+                  TypedMultiMarketOutageExit.RefreshHyps dexKey mktKey m f d idx →
+                    ∃ t,
+                      Percolator.Core.dispatch LeanSVM.ACC_MEM_LO
+                            (LeanSVM.Verify.serializeTx c (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) []
+                              TypedMultiMarketOutageExit.refreshIx pid) =
+                          LeanSVM.SvmStep.ok () t ∧
+                        have post :=
+                          LeanSVM.Verify.commitTx c (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) [] t;
+                        have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                        have h := Percolator.PortfolioHeader.readBytes f.data;
+                        have M0 := Percolator.Market.readBytes m.data;
+                        (∃ d' m' f',
+                            post.accts dexKey = some d' ∧
+                              post.accts mktKey = some m' ∧
+                                post.accts pflKey = some f' ∧
+                                  d'.owner = pid ∧
+                                    m'.owner = pid ∧
+                                      f'.owner = pid ∧
+                                        d'.data.size = d.data.size ∧
+                                          m'.data.size = m.data.size ∧
+                                            f'.data.size = f.data.size ∧
+                                              Percolator.Dex.readBytes d'.data = Percolator.Dex.readBytes d.data ∧
+                                                Percolator.Market.readBytes m'.data = M0 ∧
+                                                  Percolator.PortfolioHeader.readBytes f'.data =
+                                                      { magic := h.magic, legCount := h.legCount,
+                                                        portfolioId := h.portfolioId,
+                                                        totalLockedMm :=
+                                                          (Percolator.Core.Kernels.Specs.lockRebal l.lockedMm M0.minMm
+                                                                h.capital h.totalLockedMm).snd.snd,
+                                                        dex := h.dex, owner := h.owner,
+                                                        capital :=
+                                                          (Percolator.Core.Kernels.Specs.lockRebal l.lockedMm M0.minMm
+                                                                h.capital h.totalLockedMm).snd.fst,
+                                                        totalMm :=
+                                                          (if h.totalMm ≥ l.cachedMm then h.totalMm - l.cachedMm
+                                                            else 0) +
+                                                            M0.minMm,
+                                                        totalIm :=
+                                                          (if h.totalIm ≥ l.cachedIm then h.totalIm - l.cachedIm
+                                                            else 0) +
+                                                            M0.minMm,
+                                                        matcherCtx := h.matcherCtx } ∧
+                                                    Percolator.portfolioLayout.readSlotBytes f'.data idx.toNat =
+                                                        { active := l.active, side := l.side, bankruptMark := 0,
+                                                          postOracle :=
+                                                            if (M0.lastOracleSlot == c.slot) = true then 1 else 0,
+                                                          marketId := l.marketId, market := l.market,
+                                                          rawBasis := l.rawBasis, entryK := l.entryK,
+                                                          posPnl := l.posPnl, cachedMm := M0.minMm,
+                                                          cachedIm := M0.minMm, lastRefreshSlot := c.slot,
+                                                          lockedMm :=
+                                                            (Percolator.Core.Kernels.Specs.lockRebal l.lockedMm M0.minMm
+                                                                h.capital h.totalLockedMm).fst } ∧
+                                                      (∀ (j : Nat),
+                                                          j < 8 →
+                                                            j ≠ idx.toNat →
+                                                              Percolator.portfolioLayout.readSlotBytes f'.data j =
+                                                                Percolator.portfolioLayout.readSlotBytes f.data j) ∧
+                                                        Percolator.Core.Kernels.Specs.LockFacts l.lockedMm M0.minMm
+                                                          h.capital h.totalLockedMm) ∧
+                          ∀ (key : LeanSVM.Verify.Pubkey),
+                            key ≠ dexKey → key ≠ mktKey → key ≠ pflKey → post.accts key = c.accts key
+TypedWithdrawOpenMultiLeg.op7_withdraw_open_multiLeg_live_constructive : ∀ (c : LeanSVM.Verify.Chain)
+  (pid dexKey pflKey ownerKey destKey mintKey vaultKey tokKey : LeanSVM.Verify.Pubkey)
+  (trailKeys : List LeanSVM.Verify.Pubkey) (d f dst mnt vlt : LeanSVM.Verify.ChainAcct)
+  (mktAcct : Nat → LeanSVM.Verify.ChainAcct) (ix : ByteArray) (amount : UInt64),
+  LeanSVM.Verify.AgaveTxBounds c
+      (TypedWithdrawOpenMultiLeg.withdrawMultiMetas dexKey pflKey ownerKey destKey mintKey vaultKey tokKey trailKeys)
+      [ownerKey] ix →
+    (dexKey :: pflKey :: ownerKey :: destKey :: mintKey :: vaultKey :: tokKey :: trailKeys).Nodup →
+      c.accts dexKey = some d →
+        c.accts pflKey = some f →
+          c.accts destKey = some dst →
+            c.accts mintKey = some mnt →
+              c.accts vaultKey = some vlt →
+                (∀ (r : Nat) (hr : r < trailKeys.length), c.accts trailKeys[r] = some (mktAcct r)) →
+                  LeanSVM.Verify.byteArrayRead ix 0 = Percolator.IxOp.withdrawCollateral →
+                    9 ≤ ix.size →
+                      LeanSVM.Verify.byteArrayReadU64 ix 1 = amount →
+                        0 < amount.toNat →
+                          d.owner = pid ∧ f.owner = pid →
+                            (∀ (r : Nat), r < trailKeys.length → (mktAcct r).owner = pid) →
+                              (∀ (r : Nat),
+                                  r < trailKeys.length → (mktAcct r).data.size = Percolator.Market.size.toNat) →
+                                (∀ (r : Nat),
+                                    r < trailKeys.length →
+                                      (Percolator.Market.readBytes (mktAcct r).data).magic = Percolator.MAGIC_MARKET) →
+                                  1 ≤ trailKeys.length →
+                                    trailKeys.length ≤ 8 →
+                                      d.data.size = Percolator.Dex.size.toNat ∧
+                                          f.data.size = Percolator.portfolioLayout.totalSize.toNat →
+                                        (Percolator.Dex.readBytes d.data).magic = Percolator.MAGIC_DEX ∧
+                                            (Percolator.PortfolioHeader.readBytes f.data).magic =
+                                              Percolator.MAGIC_PORTFOLIO →
+                                          (Percolator.PortfolioHeader.readBytes f.data).dex = dexKey ∧
+                                              (Percolator.PortfolioHeader.readBytes f.data).owner = ownerKey →
+                                            tokKey = LeanSVM.Verify.splTokenProgId →
+                                              (Percolator.Dex.readBytes d.data).quoteMint = mintKey →
+                                                (Percolator.Dex.readBytes d.data).vaultPda = vaultKey →
+                                                  (∀ (i : Fin 8),
+                                                      have l := Percolator.portfolioLayout.readSlotBytes f.data ↑i;
+                                                      l.active = 0 ∨
+                                                        l.side = Percolator.SIDE_FLAT ∨
+                                                          ∃ r,
+                                                            have M := Percolator.Market.readBytes (mktAcct ↑r).data;
+                                                            l.active ≠ 0 ∧
+                                                              l.side ≠ Percolator.SIDE_FLAT ∧
+                                                                l.market = trailKeys[↑r] ∧
+                                                                  l.lastRefreshSlot = c.slot ∧
+                                                                    l.bankruptMark = 0 ∧
+                                                                      l.cachedMm.toNat ≤ l.lockedMm.toNat ∧
+                                                                        l.cachedMm.toNat =
+                                                                            Percolator.Core.Kernels.Specs.newMarginNat l
+                                                                              M M.mmBps ∧
+                                                                          l.cachedIm.toNat =
+                                                                              Percolator.Core.Kernels.Specs.newMarginNat
+                                                                                l M M.imBps ∧
+                                                                            (l.entryK =
+                                                                                if l.side = Percolator.SIDE_LONG then
+                                                                                  M.kLong
+                                                                                else M.kShort) ∧
+                                                                              (M.lastOracleSlot ≠ c.slot ∨
+                                                                                  l.postOracle = 1) ∧
+                                                                                0 < l.rawBasis.toNat ∧
+                                                                                  TypedWithdrawOpenMultiLeg.LiveMarginFits
+                                                                                      l M ∧
+                                                                                    ⋯) →
+                                                    amount.toNat ≤
+                                                        (Percolator.PortfolioHeader.readBytes f.data).capital.toNat →
+                                                      (Percolator.PortfolioHeader.readBytes f.data).capital.toNat -
+                                                              amount.toNat +
+                                                            (Percolator.PortfolioHeader.readBytes
+                                                                  f.data).totalLockedMm.toNat <
+                                                          2 ^ 64 →
+                                                        (Percolator.PortfolioHeader.readBytes f.data).totalIm.toNat ≤
+                                                            (Percolator.PortfolioHeader.readBytes
+                                                                      f.data).capital.toNat -
+                                                                amount.toNat +
+                                                              (Percolator.PortfolioHeader.readBytes
+                                                                    f.data).totalLockedMm.toNat →
+                                                          amount.toNat ≤
+                                                              (Percolator.Dex.readBytes d.data).totalCapital.toNat →
+                                                            amount.toNat ≤
+                                                                (Percolator.Dex.readBytes d.data).vaultBalance.toNat →
+                                                              vlt.owner = LeanSVM.Verify.splTokenProgId ∧
+                                                                  mnt.owner = LeanSVM.Verify.splTokenProgId ∧
+                                                                    dst.owner = LeanSVM.Verify.splTokenProgId →
+                                                                vlt.data.size = 165 ∧
+                                                                    mnt.data.size = 82 ∧ dst.data.size = 165 →
+                                                                  LeanSVM.Verify.byteArrayRead mnt.data 45 = 1 →
+                                                                    LeanSVM.Verify.byteArrayRead mnt.data 44 =
+                                                                        (Percolator.Dex.readBytes d.data).decimals →
+                                                                      LeanSVM.Verify.byteArrayRead vlt.data 108 = 1 →
+                                                                        LeanSVM.Verify.byteArrayRead dst.data 108 = 1 →
+                                                                          LeanSVM.Verify.byteArrayReadPubkey vlt.data
+                                                                                0 =
+                                                                              mintKey →
+                                                                            LeanSVM.Verify.byteArrayReadPubkey dst.data
+                                                                                  0 =
+                                                                                mintKey →
+                                                                              LeanSVM.Verify.byteArrayReadU32 vlt.data
+                                                                                    109 =
+                                                                                  0 →
+                                                                                LeanSVM.Verify.byteArrayReadU32 dst.data
+                                                                                      109 =
+                                                                                    0 →
+                                                                                  LeanSVM.Verify.byteArrayReadPubkey
+                                                                                        vlt.data 32 =
+                                                                                      vaultKey →
+                                                                                    amount.toNat ≤ vlt.splAmount.toNat →
+                                                                                      dst.splAmount.toNat +
+                                                                                            amount.toNat <
+                                                                                          2 ^ 64 →
+                                                                                        LeanSVM.Verify.pdaDerive
+                                                                                              (LeanSVM.Verify.pda3SeedsBytes
+                                                                                                Percolator.TAG_DEX_VAULT
+                                                                                                dexKey
+                                                                                                (Percolator.Dex.readBytes
+                                                                                                    d.data).vaultBump)
+                                                                                              (LeanSVM.Verify.pubkeyToBytes
+                                                                                                pid) =
+                                                                                            LeanSVM.Verify.pubkeyToBytes
+                                                                                              vaultKey →
+                                                                                          ⋯
+TypedWithdrawOpenMultiLeg.op7_withdraw_two_leg_live_witness : Percolator.Verify.TypedWithdrawOpenMultiLeg.twoMetas✝.length =
+    9 ∧
+  (Percolator.portfolioLayout.readSlotBytes
+          (Percolator.Verify.TypedWithdrawOpenMultiLeg.twoAccount✝
+              Percolator.Verify.TypedWithdrawOpenMultiLeg.twoPfl✝).data
+          1).active =
+      0 ∧
+    (∀ (j : Fin 2),
+        have M := Percolator.Market.readBytes (Percolator.Verify.TypedWithdrawOpenMultiLeg.twoMktAcct✝ ↑j).data;
+        have L :=
+          Percolator.portfolioLayout.readSlotBytes
+            (Percolator.Verify.TypedWithdrawOpenMultiLeg.twoAccount✝
+                Percolator.Verify.TypedWithdrawOpenMultiLeg.twoPfl✝).data
+            (if ↑j = 0 then 2 else 0);
+        0 < M.oiLong ∧
+          0 < M.oiShort ∧
+            0 < M.rawBasisLong ∧
+              0 < M.rawBasisShort ∧
+                (M.marketId = if ↑j = 0 then 2 else 1) ∧
+                  L.marketId = M.marketId ∧
+                    (L.market =
+                        if ↑j = 0 then Percolator.Verify.TypedWithdrawOpenMultiLeg.twoM1✝
+                        else Percolator.Verify.TypedWithdrawOpenMultiLeg.twoM0✝) ∧
+                      0 < L.rawBasis ∧
+                        M.status = Percolator.STATUS_ACTIVE ∧
+                          M.lastOracleSlot = Percolator.Verify.TypedWithdrawOpenMultiLeg.twoChain✝.slot ∧
+                            L.lastRefreshSlot = Percolator.Verify.TypedWithdrawOpenMultiLeg.twoChain✝.slot ∧
+                              M.minMm < L.cachedMm ∧ M.minMm < L.cachedIm) ∧
+      ∃ t,
+        Percolator.Core.dispatch LeanSVM.ACC_MEM_LO
+              (LeanSVM.Verify.serializeTx Percolator.Verify.TypedWithdrawOpenMultiLeg.twoChain✝
+                Percolator.Verify.TypedWithdrawOpenMultiLeg.twoMetas✝
+                [Percolator.Verify.TypedWithdrawOpenMultiLeg.twoOwner✝]
+                Percolator.Verify.TypedWithdrawOpenMultiLeg.twoIx✝
+                Percolator.Verify.TypedWithdrawOpenMultiLeg.twoPid✝) =
+            LeanSVM.SvmStep.ok () t ∧
+          Percolator.Core.VaultOps.handleWithdrawCollateral LeanSVM.ACC_MEM_LO
+                (LeanSVM.Verify.serializeTx Percolator.Verify.TypedWithdrawOpenMultiLeg.twoChain✝
+                  Percolator.Verify.TypedWithdrawOpenMultiLeg.twoMetas✝
+                  [Percolator.Verify.TypedWithdrawOpenMultiLeg.twoOwner✝]
+                  Percolator.Verify.TypedWithdrawOpenMultiLeg.twoIx✝
+                  Percolator.Verify.TypedWithdrawOpenMultiLeg.twoPid✝) =
+              LeanSVM.SvmStep.ok () t ∧
+            have post :=
+              LeanSVM.Verify.commitTx Percolator.Verify.TypedWithdrawOpenMultiLeg.twoChain✝
+                Percolator.Verify.TypedWithdrawOpenMultiLeg.twoMetas✝
+                [Percolator.Verify.TypedWithdrawOpenMultiLeg.twoOwner✝] t;
+            (Percolator.PortfolioHeader.readBytes
+                    (post.acctOrEmpty Percolator.Verify.TypedWithdrawOpenMultiLeg.twoPfl✝).data).capital =
+                95 ∧
+              (post.acctOrEmpty Percolator.Verify.TypedWithdrawOpenMultiLeg.twoVault✝).splAmount = 195 ∧
+                (post.acctOrEmpty Percolator.Verify.TypedWithdrawOpenMultiLeg.twoDest✝).splAmount = 15 ∧
+                  ∀ (j : UInt64),
+                    j.toNat < 8 →
+                      Percolator.portfolioLayout.readSlotBytes
+                          (post.acctOrEmpty Percolator.Verify.TypedWithdrawOpenMultiLeg.twoPfl✝).data j.toNat =
+                        Percolator.portfolioLayout.readSlotBytes
+                          (Percolator.Verify.TypedWithdrawOpenMultiLeg.twoAccount✝
+                              Percolator.Verify.TypedWithdrawOpenMultiLeg.twoPfl✝).data
+                          j.toNat
+TypedEntrypointDispatch.core_entrypoint_exit_exists : ∀ (c : LeanSVM.Verify.Chain)
+  (pid dexKey pflKey ownerKey destKey mintKey vaultKey tokKey : LeanSVM.Verify.Pubkey)
+  (d f dst mnt vlt : LeanSVM.Verify.ChainAcct) (ix : ByteArray) (amount : UInt64),
+  LeanSVM.Verify.AgaveTxBounds c (TypedOutageExit.withdrawMetas dexKey pflKey ownerKey destKey mintKey vaultKey tokKey)
+      [ownerKey] ix →
+    [dexKey, pflKey, ownerKey, destKey, mintKey, vaultKey, tokKey].Nodup →
+      c.accts dexKey = some d →
+        c.accts pflKey = some f →
+          c.accts destKey = some dst →
+            c.accts mintKey = some mnt →
+              c.accts vaultKey = some vlt →
+                LeanSVM.Verify.byteArrayRead ix 0 = Percolator.IxOp.withdrawCollateral →
+                  9 ≤ ix.size →
+                    LeanSVM.Verify.byteArrayReadU64 ix 1 = amount →
+                      0 < amount.toNat →
+                        d.owner = pid ∧ f.owner = pid →
+                          d.data.size = Percolator.Dex.size.toNat ∧
+                              f.data.size = Percolator.portfolioLayout.totalSize.toNat →
+                            (TypedChainComposition.dexOf d).magic = Percolator.MAGIC_DEX ∧
+                                (TypedChainComposition.pflOf f).magic = Percolator.MAGIC_PORTFOLIO →
+                              (TypedChainComposition.pflOf f).dex = dexKey ∧
+                                  (TypedChainComposition.pflOf f).owner = ownerKey →
+                                tokKey = LeanSVM.Verify.splTokenProgId →
+                                  (TypedChainComposition.dexOf d).quoteMint = mintKey →
+                                    (TypedChainComposition.dexOf d).vaultPda = vaultKey →
+                                      (∀ (j : UInt64),
+                                          j.toNat < 8 →
+                                            (Percolator.portfolioLayout.readSlotBytes f.data j.toNat).active = 0 ∨
+                                              (Percolator.portfolioLayout.readSlotBytes f.data j.toNat).side =
+                                                Percolator.SIDE_FLAT) →
+                                        amount.toNat ≤ (TypedChainComposition.pflOf f).capital.toNat →
+                                          (TypedChainComposition.pflOf f).capital.toNat - amount.toNat +
+                                                (TypedChainComposition.pflOf f).totalLockedMm.toNat <
+                                              2 ^ 64 →
+                                            (TypedChainComposition.pflOf f).totalIm.toNat ≤
+                                                (TypedChainComposition.pflOf f).capital.toNat - amount.toNat +
+                                                  (TypedChainComposition.pflOf f).totalLockedMm.toNat →
+                                              amount.toNat ≤ (TypedChainComposition.dexOf d).totalCapital.toNat →
+                                                amount.toNat ≤ (TypedChainComposition.dexOf d).vaultBalance.toNat →
+                                                  vlt.owner = LeanSVM.Verify.splTokenProgId ∧
+                                                      mnt.owner = LeanSVM.Verify.splTokenProgId ∧
+                                                        dst.owner = LeanSVM.Verify.splTokenProgId →
+                                                    vlt.data.size = 165 ∧ mnt.data.size = 82 ∧ dst.data.size = 165 →
+                                                      LeanSVM.Verify.byteArrayRead mnt.data 45 = 1 →
+                                                        LeanSVM.Verify.byteArrayRead mnt.data 44 =
+                                                            (TypedChainComposition.dexOf d).decimals →
+                                                          LeanSVM.Verify.byteArrayRead vlt.data 108 = 1 →
+                                                            LeanSVM.Verify.byteArrayRead dst.data 108 = 1 →
+                                                              LeanSVM.Verify.byteArrayReadPubkey vlt.data 0 = mintKey →
+                                                                LeanSVM.Verify.byteArrayReadPubkey dst.data 0 =
+                                                                    mintKey →
+                                                                  LeanSVM.Verify.byteArrayReadU32 vlt.data 109 = 0 →
+                                                                    LeanSVM.Verify.byteArrayReadU32 dst.data 109 = 0 →
+                                                                      LeanSVM.Verify.byteArrayReadPubkey vlt.data 32 =
+                                                                          vaultKey →
+                                                                        amount.toNat ≤ vlt.splAmount.toNat →
+                                                                          dst.splAmount.toNat + amount.toNat < 2 ^ 64 →
+                                                                            LeanSVM.Verify.pdaDerive
+                                                                                  (LeanSVM.Verify.pda3SeedsBytes
+                                                                                    Percolator.TAG_DEX_VAULT dexKey
+                                                                                    (TypedChainComposition.dexOf
+                                                                                        d).vaultBump)
+                                                                                  (LeanSVM.Verify.pubkeyToBytes pid) =
+                                                                                LeanSVM.Verify.pubkeyToBytes vaultKey →
+                                                                              LeanSVM.Verify.ConcreteIsOffCurvePda
+                                                                                  vaultKey →
+                                                                                (LeanSVM.Verify.byteArrayReadU32
+                                                                                        vlt.data 72 =
+                                                                                      1 →
+                                                                                    LeanSVM.Verify.byteArrayReadPubkey
+                                                                                        vlt.data 76 ≠
+                                                                                      vaultKey) →
+                                                                                  ∃ t,
+                                                                                    Percolator.Core.entrypoint
+                                                                                          LeanSVM.ACC_MEM_LO
+                                                                                          (LeanSVM.Verify.serializeTx c
+                                                                                            (TypedOutageExit.withdrawMetas
+                                                                                              dexKey pflKey ownerKey
+                                                                                              destKey mintKey vaultKey
+                                                                                              tokKey)
+                                                                                            [ownerKey] ix pid) =
+                                                                                        (0, t) ∧
+                                                                                      ∃ vlt', Exists ⋯
+TypedCloseAccountExists.op19_closeAccount_dispatch_exists : ∀ (input progId : LeanSVM.Ptr)
+  (acc authority dest : LeanSVM.AccountView) (ix : LeanSVM.ByteSlice) (n : UInt64) (s : LeanSVM.SvmState),
+  TypedCloseAccountExists.CloseHdr s input acc authority dest progId ix →
+    TypedCloseAccountExists.CloseLay acc dest →
+      LeanSVM.Input.parseIxOnly input s = LeanSVM.SvmStep.ok (n, acc, ix, progId) s →
+        1 ≤ ix.len.toNat →
+          s.readU8 ix.ptr = 19 →
+            ∃ u,
+              Percolator.Core.dispatch input s = LeanSVM.SvmStep.ok () u ∧
+                TypedCloseAccountExists.ClosePost s u acc dest
+TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists : ∀ (input progId : LeanSVM.Ptr)
+  (acc authority destStub : LeanSVM.AccountView) (ix : LeanSVM.ByteSlice) (n : UInt64) (s : LeanSVM.SvmState),
+  TypedCloseAccountExists.CloseOwnerHdr s input acc authority destStub progId ix →
+    TypedCloseAccountExists.CloseLay acc authority →
+      LeanSVM.Input.parseIxOnly input s = LeanSVM.SvmStep.ok (n, acc, ix, progId) s →
+        1 ≤ ix.len.toNat →
+          s.readU8 ix.ptr = 19 →
+            ∃ u,
+              Percolator.Core.dispatch input s = LeanSVM.SvmStep.ok () u ∧
+                TypedCloseAccountExists.ClosePost s u acc authority
+TypedCloseAccountExists.closeAccount_concrete_witness : ∃ u,
+  Percolator.Core.dispatch Percolator.Verify.TypedCloseAccountExists.witBase✝
+        Percolator.Verify.TypedCloseAccountExists.witState✝ =
+      LeanSVM.SvmStep.ok () u ∧
+    TypedCloseAccountExists.ClosePost Percolator.Verify.TypedCloseAccountExists.witState✝ u
+        Percolator.Verify.TypedCloseAccountExists.witAcc✝ Percolator.Verify.TypedCloseAccountExists.witDest✝ ∧
+      u.readU64 (Percolator.Verify.TypedCloseAccountExists.witDest✝ + LeanSVM.ABI.accLamportsOffset) = 1005 ∧
+        u.readU64 (Percolator.Verify.TypedCloseAccountExists.witAcc✝ + LeanSVM.ABI.accLamportsOffset) = 0 ∧
+          u.readU32 Percolator.Verify.TypedCloseAccountExists.witAcc✝.dataPtr = Percolator.MAGIC_CLOSED
+TypedEntrypointDispatch.vault_request_delayed_exists : ∀ (input : LeanSVM.Ptr) (r : TypedVaultWithdrawFull.ReqAccs)
+  (mkts : List LeanSVM.AccountView) (ix : LeanSVM.ByteSlice) (progId : LeanSVM.Ptr) (s : LeanSVM.SvmState),
+  s.readU64 (r.vault.dataPtr + Percolator.PercolatorVault.PvOff.withdrawDelaySlots) > 0 →
+    TypedVaultWithdrawFull.ReqHdr (11 - 6 + UInt64.ofNat mkts.length) input r ix progId s →
+      LeanSVM.Verify.MathSpecs.StackRoom s 400 →
+        s.stackSp.toNat % 8 = 0 →
+          TypedVaultWithdrawFull.ReqLay r ix mkts →
+            TypedVaultWithdrawFull.ReqHyp r ix s →
+              TypedVaultWithdrawFull.FreshHypN r.vault r.vaultPfl r.percProg r.percProg mkts s.slot 2 s →
+                TypedEntrypointDispatch.OpcodeInput 5 input s →
+                  ∃ s1,
+                    Percolator.PercolatorVault.entrypoint input s = (0, s1) ∧ TypedVaultWithdrawFull.ReqPost r ix s s1
+@TypedEntrypointDispatch.vault_withdraw_delayed_exists : ∀ {nAccounts : UInt64} (input : LeanSVM.Ptr)
+  (a : TypedVaultWithdrawExists.Accs) (mkts : List LeanSVM.AccountView) (ix : LeanSVM.ByteSlice) (progId : LeanSVM.Ptr)
+  (s : LeanSVM.SvmState),
+  s.readU64 (a.vault.dataPtr + Percolator.PercolatorVault.PvOff.withdrawDelaySlots) > 0 →
+    s.readU64 (a.receipt.dataPtr + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) > 0 →
+      s.readU64 (ix.ptr + 1) ≤
+          s.readU64 (a.receipt.dataPtr + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) →
+        s.readU64 (a.receipt.dataPtr + Percolator.PercolatorVault.PvRecOff.withdrawUnlockSlot) ≤ s.slot →
+          TypedVaultWithdrawFull.WithdrawSafety a mkts nAccounts s →
+            TypedVaultWithdrawFull.HdrN nAccounts input a ix progId s →
+              LeanSVM.Verify.MathSpecs.StackRoom s 2000 →
+                s.stackSp.toNat % 8 = 0 →
+                  TypedVaultWithdrawFull.LayTrail a ix mkts →
+                    TypedVaultWithdrawExists.NavHyp a ix s.slot s →
+                      TypedVaultWithdrawFull.FreshHypN a.vault a.vaultPfl a.percProg a.percProg mkts s.slot 0 s →
+                        TypedVaultWithdrawFull.B1HypFull a ix s →
+                          TypedVaultWithdrawFinal.BalHyps a →
+                            (0 < (TypedVaultWithdrawFull.payoutOfFull a ix s).toNat →
+                                TypedVaultWithdrawFull.PayHypsTrail a mkts s) →
+                              (0 < (TypedVaultWithdrawFull.payoutOfFull a ix s).toNat →
+                                  TypedVaultWithdrawFull.PayContractTrail a mkts
+                                    (TypedVaultWithdrawFull.payoutOfFull a ix s) s) →
+                                TypedEntrypointDispatch.OpcodeInput 3 input s →
+                                  ∃ v,
+                                    Percolator.PercolatorVault.entrypoint input s = (0, v) ∧
+                                      (TypedVaultWithdrawFull.WithdrawPostFull a ix s v fun x =>
+                                          TypedVaultWithdrawExists.Wall a x ∨
+                                            TypedVaultWithdrawCpi.CpiFoot s (TypedVaultWithdrawFull.WViews a mkts) x) ∧
+                                        (TypedVaultWithdrawFull.payoutOfFull a ix s =
+                                            have live := TypedVaultWithdrawFinal.payoutOf a ix s;
+                                            have capLim :=
+                                              UInt64.ofNat
+                                                (LeanSVM.Verify.MathSpecs.floorMulDiv (s.readU64 (ix.ptr + 1)).toNat
+                                                  (s.readU64
+                                                      (a.receipt.dataPtr +
+                                                        Percolator.PercolatorVault.PvRecOff.exitCapPayout)).toNat
+                                                  (s.readU64
+                                                      (a.receipt.dataPtr +
+                                                        Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)).toNat);
+                                            if live ≤ capLim then live else capLim) ∧
+                                          (s.readU64 (ix.ptr + 1) =
+                                              s.readU64
+                                                (a.receipt.dataPtr +
+                                                  Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) →
+                                            (TypedVaultWithdrawFull.payoutOfFull a ix s =
+                                                have live := TypedVaultWithdrawFinal.payoutOf a ix s;
+                                                have exitCap :=
+                                                  s.readU64
+                                                    (a.receipt.dataPtr +
+                                                      Percolator.PercolatorVault.PvRecOff.exitCapPayout);
+                                                if live ≤ exitCap then live else exitCap) ∧
+                                              v.readU64
+                                                    (a.receipt.dataPtr +
+                                                      Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) =
+                                                  0 ∧
+                                                v.readU64
+                                                      (a.receipt.dataPtr +
+                                                        Percolator.PercolatorVault.PvRecOff.withdrawRequestSlot) =
+                                                    0 ∧
+                                                  v.readU64
+                                                        (a.receipt.dataPtr +
+                                                          Percolator.PercolatorVault.PvRecOff.withdrawUnlockSlot) =
+                                                      0 ∧
+                                                    v.readU64
+                                                        (a.receipt.dataPtr +
+                                                          Percolator.PercolatorVault.PvRecOff.exitCapPayout) =
+                                                      0)
+TypedVaultWithdrawFull.handleRequestWithdrawVault_delayed_exists : ∀ (input : LeanSVM.Ptr)
+  (r : TypedVaultWithdrawFull.ReqAccs) (mkts : List LeanSVM.AccountView) (ix : LeanSVM.ByteSlice) (progId : LeanSVM.Ptr)
+  (s : LeanSVM.SvmState),
+  s.readU64 (r.vault.dataPtr + Percolator.PercolatorVault.PvOff.withdrawDelaySlots) > 0 →
+    TypedVaultWithdrawFull.ReqHdr (11 - 6 + UInt64.ofNat mkts.length) input r ix progId s →
+      LeanSVM.Verify.MathSpecs.StackRoom s 400 →
+        s.stackSp.toNat % 8 = 0 →
+          TypedVaultWithdrawFull.ReqLay r ix mkts →
+            TypedVaultWithdrawFull.ReqHyp r ix s →
+              TypedVaultWithdrawFull.FreshHypN r.vault r.vaultPfl r.percProg r.percProg mkts s.slot 2 s →
+                ∃ s1,
+                  Percolator.PercolatorVault.handleRequestWithdrawVault input s = LeanSVM.SvmStep.ok () s1 ∧
+                    TypedVaultWithdrawFull.ReqPost r ix s s1
+@TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists : ∀ {nAccounts : UInt64} (input : LeanSVM.Ptr)
+  (a : TypedVaultWithdrawExists.Accs) (mkts : List LeanSVM.AccountView) (ix : LeanSVM.ByteSlice) (progId : LeanSVM.Ptr)
+  (s : LeanSVM.SvmState),
+  s.readU64 (a.vault.dataPtr + Percolator.PercolatorVault.PvOff.withdrawDelaySlots) > 0 →
+    s.readU64 (a.receipt.dataPtr + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) > 0 →
+      s.readU64 (ix.ptr + 1) ≤
+          s.readU64 (a.receipt.dataPtr + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) →
+        s.readU64 (a.receipt.dataPtr + Percolator.PercolatorVault.PvRecOff.withdrawUnlockSlot) ≤ s.slot →
+          TypedVaultWithdrawFull.WithdrawSafety a mkts nAccounts s →
+            TypedVaultWithdrawFull.HdrN nAccounts input a ix progId s →
+              LeanSVM.Verify.MathSpecs.StackRoom s 2000 →
+                s.stackSp.toNat % 8 = 0 →
+                  TypedVaultWithdrawFull.LayTrail a ix mkts →
+                    TypedVaultWithdrawExists.NavHyp a ix s.slot s →
+                      TypedVaultWithdrawFull.FreshHypN a.vault a.vaultPfl a.percProg a.percProg mkts s.slot 0 s →
+                        TypedVaultWithdrawFull.B1HypFull a ix s →
+                          TypedVaultWithdrawFinal.BalHyps a →
+                            (0 < (TypedVaultWithdrawFull.payoutOfFull a ix s).toNat →
+                                TypedVaultWithdrawFull.PayHypsTrail a mkts s) →
+                              (0 < (TypedVaultWithdrawFull.payoutOfFull a ix s).toNat →
+                                  TypedVaultWithdrawFull.PayContractTrail a mkts
+                                    (TypedVaultWithdrawFull.payoutOfFull a ix s) s) →
+                                ∃ v,
+                                  Percolator.PercolatorVault.handleWithdrawVault input s = LeanSVM.SvmStep.ok () v ∧
+                                    (TypedVaultWithdrawFull.WithdrawPostFull a ix s v fun x =>
+                                        TypedVaultWithdrawExists.Wall a x ∨
+                                          TypedVaultWithdrawCpi.CpiFoot s (TypedVaultWithdrawFull.WViews a mkts) x) ∧
+                                      (TypedVaultWithdrawFull.payoutOfFull a ix s =
+                                          have live := TypedVaultWithdrawFinal.payoutOf a ix s;
+                                          have capLim :=
+                                            UInt64.ofNat
+                                              (LeanSVM.Verify.MathSpecs.floorMulDiv (s.readU64 (ix.ptr + 1)).toNat
+                                                (s.readU64
+                                                    (a.receipt.dataPtr +
+                                                      Percolator.PercolatorVault.PvRecOff.exitCapPayout)).toNat
+                                                (s.readU64
+                                                    (a.receipt.dataPtr +
+                                                      Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)).toNat);
+                                          if live ≤ capLim then live else capLim) ∧
+                                        (s.readU64 (ix.ptr + 1) =
+                                            s.readU64
+                                              (a.receipt.dataPtr +
+                                                Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) →
+                                          (TypedVaultWithdrawFull.payoutOfFull a ix s =
+                                              have live := TypedVaultWithdrawFinal.payoutOf a ix s;
+                                              have exitCap :=
+                                                s.readU64
+                                                  (a.receipt.dataPtr +
+                                                    Percolator.PercolatorVault.PvRecOff.exitCapPayout);
+                                              if live ≤ exitCap then live else exitCap) ∧
+                                            v.readU64
+                                                  (a.receipt.dataPtr +
+                                                    Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) =
+                                                0 ∧
+                                              v.readU64
+                                                    (a.receipt.dataPtr +
+                                                      Percolator.PercolatorVault.PvRecOff.withdrawRequestSlot) =
+                                                  0 ∧
+                                                v.readU64
+                                                      (a.receipt.dataPtr +
+                                                        Percolator.PercolatorVault.PvRecOff.withdrawUnlockSlot) =
+                                                    0 ∧
+                                                  v.readU64
+                                                      (a.receipt.dataPtr +
+                                                        Percolator.PercolatorVault.PvRecOff.exitCapPayout) =
+                                                    0)
+@TypedVaultWithdrawFull.handleWithdrawVault_open_lp_exists : ∀ {nAccounts : UInt64} (input : LeanSVM.Ptr)
+  (a : TypedVaultWithdrawExists.Accs) (mkts : List LeanSVM.AccountView) (ix : LeanSVM.ByteSlice) (progId : LeanSVM.Ptr)
+  (s : LeanSVM.SvmState),
+  1 ≤ mkts.length ∧ mkts.length ≤ 8 →
+    TypedVaultWithdrawFull.WithdrawSafety a mkts nAccounts s →
+      TypedVaultWithdrawFull.HdrN nAccounts input a ix progId s →
+        LeanSVM.Verify.MathSpecs.StackRoom s 2000 →
+          s.stackSp.toNat % 8 = 0 →
+            TypedVaultWithdrawFull.LayTrail a ix mkts →
+              TypedVaultWithdrawExists.NavHyp a ix s.slot s →
+                TypedVaultWithdrawFull.FreshHypN a.vault a.vaultPfl a.percProg a.percProg mkts s.slot 0 s →
+                  TypedVaultWithdrawFull.B1HypFull a ix s →
+                    TypedVaultWithdrawFull.QueueHyp a ix s.slot s →
+                      TypedVaultWithdrawFinal.BalHyps a →
+                        (0 < (TypedVaultWithdrawFull.payoutOfFull a ix s).toNat →
+                            TypedVaultWithdrawFull.PayHypsTrail a mkts s) →
+                          (0 < (TypedVaultWithdrawFull.payoutOfFull a ix s).toNat →
+                              TypedVaultWithdrawFull.PayContractTrail5x a mkts
+                                (TypedVaultWithdrawFull.payoutOfFull a ix s) s) →
+                            ∃ v,
+                              Percolator.PercolatorVault.handleWithdrawVault input s = LeanSVM.SvmStep.ok () v ∧
+                                1 ≤ mkts.length ∧
+                                  TypedVaultWithdrawFull.WithdrawPostFull a ix s v fun x =>
+                                    TypedVaultWithdrawExists.Wall a x ∨
+                                      TypedVaultWithdrawCpi.CpiFoot s (TypedVaultWithdrawFull.WViews a mkts) x
+@TypedVaultWithdrawFull.vault_delayed_request_and_withdraw_pos_cross_tx : ∀ {nAccounts : UInt64}
+  (inputR inputW : LeanSVM.Ptr) (r : TypedVaultWithdrawFull.ReqAccs) (a : TypedVaultWithdrawExists.Accs)
+  (mktsR mktsW : List LeanSVM.AccountView) (ixR ixW : LeanSVM.ByteSlice) (progIdR progIdW : LeanSVM.Ptr)
+  (s0 s1' : LeanSVM.SvmState),
+  s0.readU64 (r.vault.dataPtr + Percolator.PercolatorVault.PvOff.withdrawDelaySlots) > 0 →
+    TypedVaultWithdrawFull.ReqHdr (11 - 6 + UInt64.ofNat mktsR.length) inputR r ixR progIdR s0 →
+      LeanSVM.Verify.MathSpecs.StackRoom s0 400 →
+        s0.stackSp.toNat % 8 = 0 →
+          TypedVaultWithdrawFull.ReqLay r ixR mktsR →
+            TypedVaultWithdrawFull.ReqHyp r ixR s0 →
+              TypedVaultWithdrawFull.FreshHypN r.vault r.vaultPfl r.percProg r.percProg mktsR s0.slot 2 s0 →
+                s0.slot + s0.readU64 (r.vault.dataPtr + Percolator.PercolatorVault.PvOff.withdrawDelaySlots) ≤
+                    s1'.slot →
+                  (∀ (s1 : LeanSVM.SvmState),
+                      Percolator.PercolatorVault.handleRequestWithdrawVault inputR s0 = LeanSVM.SvmStep.ok () s1 →
+                        TypedVaultWithdrawFull.ReqPost r ixR s0 s1 →
+                          TypedVaultWithdrawFull.CrossTxAccountSync r a s1 s1') →
+                    TypedVaultWithdrawFull.WithdrawSafety a mktsW nAccounts s1' →
+                      TypedVaultWithdrawFull.HdrN nAccounts inputW a ixW progIdW s1' →
+                        LeanSVM.Verify.MathSpecs.StackRoom s1' 2000 →
+                          s1'.stackSp.toNat % 8 = 0 →
+                            TypedVaultWithdrawFull.LayTrail a ixW mktsW →
+                              TypedVaultWithdrawFull.FreshHypN a.vault a.vaultPfl a.percProg a.percProg mktsW s1'.slot 0
+                                  s1' →
+                                0 < s1'.readU64 (ixW.ptr + 1) →
+                                  s1'.readU64 (ixW.ptr + 1) ≤ s0.readU64 (ixR.ptr + 1) →
+                                    (s0.readU64
+                                              (r.receipt.dataPtr +
+                                                Percolator.PercolatorVault.PvRecOff.lastDepositSlot)).toNat +
+                                          (s0.readU64
+                                              (r.vault.dataPtr + Percolator.PercolatorVault.PvOff.lockupSlots)).toNat <
+                                        2 ^ 64 →
+                                      decide
+                                            (s1'.slot ≥
+                                              s0.readU64
+                                                  (r.receipt.dataPtr +
+                                                    Percolator.PercolatorVault.PvRecOff.lastDepositSlot) +
+                                                s0.readU64
+                                                  (r.vault.dataPtr + Percolator.PercolatorVault.PvOff.lockupSlots)) =
+                                          true →
+                                        (s1'.readU64 (a.vaultPfl.dataPtr + Percolator.PflOff.totalIm) == 0 ||
+                                              decide
+                                                (s1'.slot >
+                                                  s0.readU64
+                                                    (r.receipt.dataPtr +
+                                                      Percolator.PercolatorVault.PvRecOff.lastDepositSlot))) =
+                                            true →
+                                          (s1'.readU64
+                                                    (a.receipt.dataPtr + Percolator.PercolatorVault.PvRecOff.shares) -
+                                                  s1'.readU64 (ixW.ptr + 1) =
+                                                0 →
+                                              (s1'.readU64 (a.owner + LeanSVM.ABI.accLamportsOffset)).toNat +
+                                                  (s1'.readU64 (a.receipt + LeanSVM.ABI.accLamportsOffset)).toNat <
+                                                2 ^ 64) →
+                                            0 < (TypedVaultWithdrawFull.payoutOfFull a ixW s1').toNat →
+                                              TypedVaultWithdrawFinal.BalHyps a →
+                                                TypedVaultWithdrawFull.PayHypsTrail a mktsW s1' →
+                                                  TypedVaultWithdrawFull.PayContractTrail a mktsW
+                                                      (TypedVaultWithdrawFull.payoutOfFull a ixW s1') s1' →
+                                                    ∃ s1 v,
+                                                      Percolator.PercolatorVault.handleRequestWithdrawVault inputR s0 =
+                                                          LeanSVM.SvmStep.ok () s1 ∧
+                                                        TypedVaultWithdrawFull.ReqPost r ixR s0 s1 ∧
+                                                          TypedVaultWithdrawFull.CrossTxAccountSync r a s1 s1' ∧
+                                                            Percolator.PercolatorVault.handleWithdrawVault inputW s1' =
+                                                                LeanSVM.SvmStep.ok () v ∧
+                                                              (TypedVaultWithdrawFull.WithdrawPostFull a ixW s1' v
+                                                                  fun x =>
+                                                                  TypedVaultWithdrawExists.Wall a x ∨
+                                                                    TypedVaultWithdrawCpi.CpiFoot s1'
+                                                                      (TypedVaultWithdrawFull.WViews a mktsW) x) ∧
+                                                                0 <
+                                                                    (TypedVaultWithdrawFull.payoutOfFull a ixW
+                                                                        s1').toNat ∧
+                                                                  (LeanSVM.Verify.splBalance s1' a.destTok).toNat <
+                                                                      (LeanSVM.Verify.splBalance v a.destTok).toNat ∧
+                                                                    (LeanSVM.Verify.splBalance v a.dexVault).toNat <
+                                                                        (LeanSVM.Verify.splBalance s1'
+                                                                            a.dexVault).toNat ∧
+                                                                      TypedVaultWithdrawCpi.GateWords v.readU64
+                                                                          a.vaultPfl.dataPtr ∧
+                                                                        TypedVaultWithdrawFull.FiveImGateWords v.readU64
+                                                                            a.vaultPfl.dataPtr ∧
+                                                                          (s1'.readU64 (ixW.ptr + 1) =
+                                                                              s0.readU64 (ixR.ptr + 1) →
+                                                                            v.readU64
+                                                                                  (a.receipt.dataPtr +
+                                                                                    Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) =
+                                                                                0 ∧
+                                                                              v.readU64
+                                                                                    (a.receipt.dataPtr +
+                                                                                      Percolator.PercolatorVault.PvRecOff.withdrawRequestSlot) =
+                                                                                  0 ∧
+                                                                                v.readU64
+                                                                                      (a.receipt.dataPtr +
+                                                                                        Percolator.PercolatorVault.PvRecOff.withdrawUnlockSlot) =
+                                                                                    0 ∧
+                                                                                  v.readU64
+                                                                                        (a.receipt.dataPtr +
+                                                                                          Percolator.PercolatorVault.PvRecOff.exitCapPayout) =
+                                                                                      0 ∧
+                                                                                    v.readU64
+                                                                                        (a.vault.dataPtr +
+                                                                                          Percolator.PercolatorVault.PvOff.totalPendingShares) =
+                                                                                      s0.readU64
+                                                                                        (r.vault.dataPtr +
+                                                                                          Percolator.PercolatorVault.PvOff.totalPendingShares))
+structure Percolator.Verify.TypedVaultWithdrawFull.WithdrawSafety (a : TypedVaultWithdrawExists.Accs)
+  (mkts : List LeanSVM.AccountView) (n : UInt64) (s : LeanSVM.SvmState) : Prop
+number of parameters: 4
+fields:
+  Percolator.Verify.TypedVaultWithdrawFull.WithdrawSafety.count : ∀ (w : LeanSVM.SvmState),
+      (LeanSVM.Verify.MemStackOr s w fun x =>
+          LeanSVM.Verify.inSpan (a.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) 8 x) →
+        Percolator.PercolatorVault.pvDepositMktCount a.vault.dataPtr a.vaultPfl (n - 1) w =
+          LeanSVM.SvmStep.ok (UInt64.ofNat mkts.length) w
+  Percolator.Verify.TypedVaultWithdrawFull.WithdrawSafety.shape : (n > 11) = (UInt64.ofNat mkts.length > 0)
+  Percolator.Verify.TypedVaultWithdrawFull.WithdrawSafety.bounds : n ≥ 11 + UInt64.ofNat mkts.length
+  Percolator.Verify.TypedVaultWithdrawFull.WithdrawSafety.cpiCount : ∀ (w : LeanSVM.SvmState),
+      (LeanSVM.Verify.MemStackOr s w fun x =>
+          LeanSVM.Verify.inSpan (a.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) 8 x) →
+        (if (w.readU64 (a.vaultPfl.dataPtr + Percolator.PflOff.totalIm) == 0) = true then n - 11
+          else UInt64.ofNat mkts.length) =
+          UInt64.ofNat mkts.length
+  Percolator.Verify.TypedVaultWithdrawFull.WithdrawSafety.aligned : ∀ (w : LeanSVM.SvmState) (ctx : UInt64),
+      (LeanSVM.Verify.MemStackOr s w fun x =>
+          LeanSVM.Verify.inSpan (a.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) 8 x) →
+        TypedVaultWithdrawExists.Plain s w →
+          w.readU64 ctx = TypedVaultWithdrawFull.trailStartOf mkts →
+            w.readU64 (ctx + 8) = a.percProg.keyPtr →
+              w.readU64 (ctx + 16) = UInt64.ofNat mkts.length →
+                LeanSVM.Verify.MathSpecs.StackRoom w 372 →
+                  w.stackSp.toNat % 8 = 0 →
+                    ∃ t,
+                      Percolator.PercolatorVault.pvCheckDepositSpotAligned a.vault.dataPtr a.vaultPfl a.percProg ctx
+                            true w =
+                          LeanSVM.SvmStep.ok () t ∧
+                        TypedVaultWithdrawFull.LocalStackRun 256 w t
+constructor:
+  Percolator.Verify.TypedVaultWithdrawFull.WithdrawSafety.mk {a : TypedVaultWithdrawExists.Accs}
+    {mkts : List LeanSVM.AccountView} {n : UInt64} {s : LeanSVM.SvmState}
+    (count :
+      ∀ (w : LeanSVM.SvmState),
+        (LeanSVM.Verify.MemStackOr s w fun x =>
+            LeanSVM.Verify.inSpan (a.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) 8 x) →
+          Percolator.PercolatorVault.pvDepositMktCount a.vault.dataPtr a.vaultPfl (n - 1) w =
+            LeanSVM.SvmStep.ok (UInt64.ofNat mkts.length) w)
+    (shape : (n > 11) = (UInt64.ofNat mkts.length > 0)) (bounds : n ≥ 11 + UInt64.ofNat mkts.length)
+    (cpiCount :
+      ∀ (w : LeanSVM.SvmState),
+        (LeanSVM.Verify.MemStackOr s w fun x =>
+            LeanSVM.Verify.inSpan (a.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) 8 x) →
+          (if (w.readU64 (a.vaultPfl.dataPtr + Percolator.PflOff.totalIm) == 0) = true then n - 11
+            else UInt64.ofNat mkts.length) =
+            UInt64.ofNat mkts.length)
+    (aligned :
+      ∀ (w : LeanSVM.SvmState) (ctx : UInt64),
+        (LeanSVM.Verify.MemStackOr s w fun x =>
+            LeanSVM.Verify.inSpan (a.vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) 8 x) →
+          TypedVaultWithdrawExists.Plain s w →
+            w.readU64 ctx = TypedVaultWithdrawFull.trailStartOf mkts →
+              w.readU64 (ctx + 8) = a.percProg.keyPtr →
+                w.readU64 (ctx + 16) = UInt64.ofNat mkts.length →
+                  LeanSVM.Verify.MathSpecs.StackRoom w 372 →
+                    w.stackSp.toNat % 8 = 0 →
+                      ∃ t,
+                        Percolator.PercolatorVault.pvCheckDepositSpotAligned a.vault.dataPtr a.vaultPfl a.percProg ctx
+                              true w =
+                            LeanSVM.SvmStep.ok () t ∧
+                          TypedVaultWithdrawFull.LocalStackRun 256 w t) :
+    TypedVaultWithdrawFull.WithdrawSafety a mkts n s
+TypedVaultWithdrawFull.withdrawSafety_open_one_market_witness : ∃ a m s,
+  s.readU64 (a.vaultPfl.dataPtr + Percolator.PflOff.totalIm) > 0 ∧
+    s.readU8 (m.dataPtr + Percolator.MktOff.status) = Percolator.STATUS_ACTIVE ∧
+      s.readU64 (m.dataPtr + Percolator.MktOff.markPrice) = 1000000 ∧
+        Percolator.OracleAdapter.parseOracleFeed 17179908560 17179896880 17179896912 17179896944
+              Percolator.OracleAdapter.FEED_PYTH_V2 false false 0 0 0 s =
+            LeanSVM.SvmStep.ok (1000000, 0) s ∧
+          Percolator.PercolatorVault.pvDepositPairsLoop a.vault.dataPtr 17179896456 a.percProg m 17179908560 1 0 0 true
+                s =
+              LeanSVM.SvmStep.ok () s ∧
+            LeanSVM.Verify.MathSpecs.StackRoom s 372 ∧
+              s.stackSp.toNat % 8 = 0 ∧ TypedVaultWithdrawFull.WithdrawSafety a [m] 14 s
+@TypedVaultAmmExit.vault_amm_exit_request_spec : ∀ {input : LeanSVM.Ptr} {s t : LeanSVM.SvmState},
+  8 ≤ s.stackSp.toNat →
+    Percolator.PercolatorVault.handleRequestVaultAmmExit input s = LeanSVM.SvmStep.ok () t →
+      ∃ n vault vaultPfl ix progId,
+        TypedVaultAmmExit.ParseOk input s n vault vaultPfl ix progId ∧
+          0 < (s.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares)).toNat ∧
+            s.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalPendingShares) ≤
+                s.readU64 (vault.dataPtr + Percolator.PercolatorVault.PvOff.totalShares) ∧
+              (s.readU64 (vaultPfl.dataPtr + Percolator.PflOff.capital)).toNat +
+                    (s.readU64 (vaultPfl.dataPtr + Percolator.PflOff.totalLockedMm)).toNat <
+                  2 ^ 64 ∧
+                TypedVaultAmmExit.TriggerAt s vault vaultPfl
+@TypedVaultAmmExit.vault_amm_exit_enables_lp_withdraw : ∀ {rData fData : LeanSVM.Ptr} {burn live now : UInt64}
+  {inventory totalIm : Nat → Nat} {st : Nat → LeanSVM.SvmState},
+  TypedVaultExitLiveness.UnwindProgress inventory →
+    (∀ (k : Nat), inventory k = 0 → totalIm k = 0) →
+      (∀ (k : Nat), (st k).readU64 (fData + Percolator.PflOff.totalIm) = (totalIm k).toUInt64) →
+        (∀ (k : Nat),
+            ∃ equity t,
+              LeanSVM.checkedAdd64 ((st k).readU64 (fData + Percolator.PflOff.capital))
+                  ((st k).readU64 (fData + Percolator.PflOff.totalLockedMm)) (st k) =
+                LeanSVM.SvmStep.ok equity t) →
+          (∀ (k : Nat), (st k).readU64 (rData + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares) > 0) →
+            (∀ (k : Nat), burn ≤ (st k).readU64 (rData + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)) →
+              (∀ (k : Nat), (st k).readU64 (rData + Percolator.PercolatorVault.PvRecOff.withdrawUnlockSlot) ≤ now) →
+                (∀ (k : Nat),
+                    ∃ limit t0,
+                      LeanSVM.Math.mulDiv64 burn
+                          ((st k).readU64 (rData + Percolator.PercolatorVault.PvRecOff.exitCapPayout))
+                          ((st k).readU64 (rData + Percolator.PercolatorVault.PvRecOff.pendingWithdrawShares)) (st k) =
+                        LeanSVM.SvmStep.ok limit t0) →
+                  ∃ k,
+                    k ≤ inventory 0 ∧
+                      inventory k = 0 ∧
+                        (∀ (payout : UInt64),
+                            ∃ t,
+                              Percolator.PercolatorVault.pvRequireExitGate fData payout (st k) =
+                                LeanSVM.SvmStep.ok () t) ∧
+                          ∃ limit t0,
+                            Percolator.PercolatorVault.pvExitCapLimit rData burn live now (st k) =
+                              LeanSVM.SvmStep.ok (min live limit) t0
+@TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists : ∀ {s : LeanSVM.SvmState} {kind : UInt8}
+  {input : LeanSVM.Ptr} {pool receipt owner mkt : LeanSVM.AccountView} {ix : LeanSVM.ByteSlice} {progId : LeanSVM.Ptr}
+  {n : UInt64},
+  TypedInsRequestCloseExists.ReqHyps s kind input pool receipt owner mkt ix progId →
+    Percolator.InsuranceModule.peekPoolKind input s = LeanSVM.SvmStep.ok kind s →
+      LeanSVM.Input.parseIxOnly input s = LeanSVM.SvmStep.ok (n, pool, ix, progId) s →
+        decide (ix.len ≥ 1) = true →
+          s.readU8 (ix.ptr + 0) = 4 →
+            ∃ s1,
+              Percolator.InsuranceModule.dispatch input s = LeanSVM.SvmStep.ok () s1 ∧
+                TypedInsRequestCloseExists.ReqPost s s1 kind pool receipt mkt ix
+@TypedInsRequestCloseExists.ins_closeReceipt_dispatch_exists : ∀ {s : LeanSVM.SvmState} {input : LeanSVM.Ptr}
+  {receipt owner : LeanSVM.AccountView} {ix : LeanSVM.ByteSlice} {progId : LeanSVM.Ptr} {n : UInt64},
+  TypedInsRequestCloseExists.CloseHyps s input receipt owner ix progId →
+    LeanSVM.Input.parseIxOnly input s = LeanSVM.SvmStep.ok (n, receipt, ix, progId) s →
+      decide (ix.len ≥ 1) = true →
+        s.readU8 (ix.ptr + 0) = 3 →
+          ∃ s1,
+            Percolator.InsuranceModule.dispatch input s = LeanSVM.SvmStep.ok () s1 ∧
+              TypedInsRequestCloseExists.ClosePost s s1 receipt owner
+TypedInsRequestCloseExists.ins_requestWithdraw_live_witness : ∃ s1,
+  Percolator.InsuranceModule.dispatch Percolator.Verify.TypedInsRequestCloseExists.witBase✝
+        Percolator.Verify.TypedInsRequestCloseExists.witLiveS✝ =
+      LeanSVM.SvmStep.ok () s1 ∧
+    TypedInsRequestCloseExists.ReqPost Percolator.Verify.TypedInsRequestCloseExists.witLiveS✝ s1 0
+        Percolator.Verify.TypedInsRequestCloseExists.witReqPool✝
+        Percolator.Verify.TypedInsRequestCloseExists.witReqReceipt✝
+        Percolator.Verify.TypedInsRequestCloseExists.witReqMkt✝
+        Percolator.Verify.TypedInsRequestCloseExists.witLiveIx✝ ∧
+      s1.readU64
+            (Percolator.Verify.TypedInsRequestCloseExists.witReqReceipt✝.dataPtr +
+              Percolator.InsuranceModule.InsRecOff.exitCapPayout) =
+          40 ∧
+        s1.readU64
+            (Percolator.Verify.TypedInsRequestCloseExists.witReqReceipt✝.dataPtr +
+              Percolator.InsuranceModule.InsRecOff.exitCapPayout) >
+          0
+@TypedCoreCpiDischarge.handleWithdraw_end_to_end : ∀ {kind : UInt8} {s : LeanSVM.SvmState} {input : LeanSVM.Ptr}
+  {n : UInt64} {pool receipt owner dex mkt destTok mint vault tokProg percProg : LeanSVM.AccountView}
+  {progId : LeanSVM.Ptr} {ix : LeanSVM.ByteSlice} {ins : UInt64},
+  TypedCoreCpiDischarge.EndToEndPoolHyps kind s input n pool receipt owner dex mkt destTok mint vault tokProg percProg
+      progId ix ins →
+    s.readU8 (pool.dataPtr + Percolator.InsuranceModule.InsPoolOff.poolKind) = kind →
+      ∃ sPost,
+        Percolator.InsuranceModule.handleWithdraw input s = LeanSVM.SvmStep.ok () sPost ∧
+          sPost.readU64 (pool.dataPtr + Percolator.InsuranceModule.InsPoolOff.totalShares) =
+              s.readU64 (pool.dataPtr + Percolator.InsuranceModule.InsPoolOff.totalShares) - s.readU64 (ix.ptr + 1) ∧
+            sPost.readU64 (receipt.dataPtr + Percolator.InsuranceModule.InsRecOff.shares) =
+                s.readU64 (receipt.dataPtr + Percolator.InsuranceModule.InsRecOff.shares) - s.readU64 (ix.ptr + 1) ∧
+              (0 < TypedInsWithdrawExists.wdPayNat s ix pool.dataPtr receipt.dataPtr ins →
+                ∃ payout,
+                  payout.toNat = TypedInsWithdrawExists.wdPayNat s ix pool.dataPtr receipt.dataPtr ins ∧
+                    LeanSVM.Verify.splBalance sPost destTok = LeanSVM.Verify.splBalance s destTok + payout ∧
+                      LeanSVM.Verify.splBalance sPost vault = LeanSVM.Verify.splBalance s vault - payout ∧
+                        sPost.readU64 (mkt.dataPtr + Percolator.InsuranceModule.poolCashOff kind) =
+                          s.readU64 (mkt.dataPtr + Percolator.InsuranceModule.poolCashOff kind) - payout)
+@TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end : ∀ {s : LeanSVM.SvmState} {input : LeanSVM.Ptr} {n : UInt64}
+  {pool receipt owner dex mkt destTok mint vault tokProg percProg : LeanSVM.AccountView} {progId : LeanSVM.Ptr}
+  {ix : LeanSVM.ByteSlice} {ins : UInt64},
+  TypedCoreCpiDischarge.EndToEndPoolHyps 0 s input n pool receipt owner dex mkt destTok mint vault tokProg percProg
+      progId ix ins →
+    TypedInsWithdrawPayment.WdPayConcl 0 s input pool receipt mkt destTok vault ix ins
+@TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end : ∀ {s : LeanSVM.SvmState} {input : LeanSVM.Ptr} {n : UInt64}
+  {pool receipt owner dex mkt destTok mint vault tokProg percProg : LeanSVM.AccountView} {progId : LeanSVM.Ptr}
+  {ix : LeanSVM.ByteSlice} {ins : UInt64},
+  TypedCoreCpiDischarge.EndToEndPoolHyps 1 s input n pool receipt owner dex mkt destTok mint vault tokProg percProg
+      progId ix ins →
+    TypedInsWithdrawPayment.WdPayConcl 1 s input pool receipt mkt destTok vault ix ins
+@TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists : ∀ {s : LeanSVM.SvmState} {input : LeanSVM.Ptr}
+  {n : UInt64} {pool receipt owner dex mkt destTok mint vault tokProg percProg : LeanSVM.AccountView}
+  {progId : LeanSVM.Ptr} {ix : LeanSVM.ByteSlice} {ins : UInt64},
+  TypedInsWithdrawExists.WdHyps 0 s input n pool receipt owner dex mkt destTok mint vault tokProg percProg progId ix
+      ins →
+    (∀ (tE : LeanSVM.SvmState),
+        TypedInsWithdrawExists.WdKept (TypedInsWithdrawExists.Wfoot receipt.dataPtr pool.dataPtr) 96 s tE →
+          0 < TypedInsWithdrawExists.wdPayNat s ix pool.dataPtr receipt.dataPtr ins →
+            TypedInsWithdrawPayment.PayExtra 0 tE percProg dex mkt pool destTok mint vault tokProg receipt.dataPtr
+              pool.dataPtr (TypedInsWithdrawExists.wdPayNat s ix pool.dataPtr receipt.dataPtr ins)) →
+      TypedEntrypointDispatch.OpcodeInput 2 input s →
+        s.readU8 (pool.dataPtr + Percolator.InsuranceModule.InsPoolOff.poolKind) = 0 →
+          s.linkedCalleeProgs.contains (LeanSVM.Verify.pubkeyToBytes (LeanSVM.Verify.accKey s percProg)) = true →
+            TypedEntrypointDispatch.InsurancePayment 0 s input pool receipt mkt destTok vault ix ins
+@TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists : ∀ {s : LeanSVM.SvmState} {input : LeanSVM.Ptr}
+  {n : UInt64} {pool receipt owner dex mkt destTok mint vault tokProg percProg : LeanSVM.AccountView}
+  {progId : LeanSVM.Ptr} {ix : LeanSVM.ByteSlice} {ins : UInt64},
+  TypedInsWithdrawExists.WdHyps 1 s input n pool receipt owner dex mkt destTok mint vault tokProg percProg progId ix
+      ins →
+    (∀ (tE : LeanSVM.SvmState),
+        TypedInsWithdrawExists.WdKept (TypedInsWithdrawExists.Wfoot receipt.dataPtr pool.dataPtr) 96 s tE →
+          0 < TypedInsWithdrawExists.wdPayNat s ix pool.dataPtr receipt.dataPtr ins →
+            TypedInsWithdrawPayment.PayExtra 1 tE percProg dex mkt pool destTok mint vault tokProg receipt.dataPtr
+              pool.dataPtr (TypedInsWithdrawExists.wdPayNat s ix pool.dataPtr receipt.dataPtr ins)) →
+      TypedEntrypointDispatch.OpcodeInput 2 input s →
+        s.readU8 (pool.dataPtr + Percolator.InsuranceModule.InsPoolOff.poolKind) = 1 →
+          s.linkedCalleeProgs.contains (LeanSVM.Verify.pubkeyToBytes (LeanSVM.Verify.accKey s percProg)) = true →
+            TypedEntrypointDispatch.InsurancePayment 1 s input pool receipt mkt destTok vault ix ins
+TypedWindDownAndLiveness.op14_startWindDown_constructive : ∀ (c : LeanSVM.Verify.Chain)
+  (pid mktKey : LeanSVM.Verify.Pubkey) (a : LeanSVM.Verify.ChainAcct),
+  c.accts mktKey = some a →
+    a.owner = pid →
+      a.data.size = Percolator.Market.size.toNat →
+        (Percolator.Market.readBytes a.data).magic = Percolator.MAGIC_MARKET →
+          (Percolator.Market.readBytes a.data).status = Percolator.STATUS_ACTIVE →
+            (Percolator.Market.readBytes a.data).lastOracleSlot.toNat +
+                  (Percolator.Market.readBytes a.data).maxStaleness.toNat <
+                c.slot.toNat →
+              LeanSVM.Verify.AgaveTxBounds c (TypedWindDownAndLiveness.windDownMetas mktKey) []
+                  TypedWindDownAndLiveness.windDownIx →
+                ∃ t,
+                  Percolator.Core.dispatch LeanSVM.ACC_MEM_LO
+                        (LeanSVM.Verify.serializeTx c (TypedWindDownAndLiveness.windDownMetas mktKey) []
+                          TypedWindDownAndLiveness.windDownIx pid) =
+                      LeanSVM.SvmStep.ok () t ∧
+                    have post := LeanSVM.Verify.commitTx c (TypedWindDownAndLiveness.windDownMetas mktKey) [] t;
+                    (∃ a',
+                        post.accts mktKey = some a' ∧
+                          a'.owner = pid ∧
+                            a'.data.size = Percolator.Market.size.toNat ∧
+                              Percolator.Market.readBytes a'.data =
+                                have __src := Percolator.Market.readBytes a.data;
+                                { magic := __src.magic, status := Percolator.STATUS_WINDDOWN,
+                                  maxFrontBps := __src.maxFrontBps, marketId := __src.marketId, dex := __src.dex,
+                                  oracleAuth := __src.oracleAuth, markPrice := __src.markPrice,
+                                  lastOracleSlot := __src.lastOracleSlot, windDownSlot := __src.windDownSlot,
+                                  exitWindow := __src.exitWindow, maxStaleness := __src.maxStaleness,
+                                  imBps := __src.imBps, mmBps := __src.mmBps, liqFeeBps := __src.liqFeeBps,
+                                  tradeFeeBps := __src.tradeFeeBps, maxMoveBps := __src.maxMoveBps,
+                                  maxOi := __src.maxOi, realizedPool := __src.realizedPool,
+                                  insurance := __src.insurance, totalPosPnl := __src.totalPosPnl,
+                                  totalInsShares := __src.totalInsShares, oiLong := __src.oiLong,
+                                  oiShort := __src.oiShort, rawBasisLong := __src.rawBasisLong,
+                                  rawBasisShort := __src.rawBasisShort, adlLong := __src.adlLong,
+                                  adlShort := __src.adlShort, kLong := __src.kLong, kShort := __src.kShort,
+                                  resolvedNum := __src.resolvedNum, resolvedDen := __src.resolvedDen,
+                                  activeLegs := __src.activeLegs, minMm := __src.minMm,
+                                  rewardAccrued := __src.rewardAccrued, rewardRecipient := __src.rewardRecipient,
+                                  fundingCfg := __src.fundingCfg, premiumEwma := __src.premiumEwma,
+                                  insFronted := __src.insFronted, insuranceAuth := __src.insuranceAuth,
+                                  buffer := __src.buffer, bufferAuth := __src.bufferAuth,
+                                  cumFronted := __src.cumFronted, cumRepaid := __src.cumRepaid,
+                                  cumBadDebtPaid := __src.cumBadDebtPaid }) ∧
+                      ∀ (key : LeanSVM.Verify.Pubkey), key ≠ mktKey → post.accts key = c.accts key
+TypedWindDownLosingLeg.op10_probeBankrupt_winddown_constructive : ∀ (E : TypedWindDownComplete.Pr)
+  {dexKey mktKey pflKey : LeanSVM.Verify.Pubkey} {c : LeanSVM.Verify.Chain} {d m f : LeanSVM.Verify.ChainAcct}
+  {idx : UInt64},
+  LeanSVM.Verify.ChainDataBounded c →
+    [dexKey, mktKey, pflKey].Nodup →
+      c.accts dexKey = some d →
+        c.accts mktKey = some m →
+          c.accts pflKey = some f →
+            TypedWindDownMulti.Acc E.pid dexKey d f →
+              TypedWindDownMulti.MAcc E.pid dexKey m →
+                (Percolator.Market.readBytes m.data).status = Percolator.STATUS_WINDDOWN →
+                  TypedWindDownMulti.Pk mktKey (Percolator.Market.readBytes m.data)
+                      (Percolator.PortfolioHeader.readBytes f.data) (TypedWindDownMulti.VW f) idx →
+                    ∃ c' d' m' f',
+                      TypedWindDownComplete.StpOp E Percolator.IxOp.refreshLeg c c' ∧
+                        LeanSVM.Verify.ChainDataBounded c' ∧
+                          c'.accts dexKey = some d' ∧
+                            c'.accts mktKey = some m' ∧
+                              c'.accts pflKey = some f' ∧
+                                TypedWindDownMulti.Acc E.pid dexKey d' f' ∧
+                                  TypedWindDownMulti.MAcc E.pid dexKey m' ∧
+                                    Percolator.Dex.readBytes d'.data = Percolator.Dex.readBytes d.data ∧
+                                      Percolator.Market.readBytes m'.data = Percolator.Market.readBytes m.data ∧
+                                        Percolator.PortfolioHeader.readBytes f'.data =
+                                            Percolator.PortfolioHeader.readBytes f.data ∧
+                                          (Percolator.portfolioLayout.readSlotBytes f'.data idx.toNat =
+                                              have __src := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                              { active := __src.active, side := __src.side, bankruptMark := 1,
+                                                postOracle := __src.postOracle, marketId := __src.marketId,
+                                                market := __src.market, rawBasis := __src.rawBasis,
+                                                entryK := __src.entryK, posPnl := __src.posPnl,
+                                                cachedMm := __src.cachedMm, cachedIm := __src.cachedIm,
+                                                lastRefreshSlot := c.slot, lockedMm := __src.lockedMm }) ∧
+                                            (∀ (j : Nat),
+                                                j < 8 →
+                                                  j ≠ idx.toNat →
+                                                    Percolator.portfolioLayout.readSlotBytes f'.data j =
+                                                      Percolator.portfolioLayout.readSlotBytes f.data j) ∧
+                                              c'.slot = c.slot ∧
+                                                ∀ (k : LeanSVM.Verify.Pubkey),
+                                                  k ≠ dexKey → k ≠ mktKey → k ≠ pflKey → c'.accts k = c.accts k
+TypedWindDownLosingLeg.op10_refreshLeg_winddown_zero_shortfall_constructive : ∀ (c : LeanSVM.Verify.Chain)
+  (pid dexKey mktKey pflKey : LeanSVM.Verify.Pubkey) (d m f : LeanSVM.Verify.ChainAcct),
+  LeanSVM.Verify.AgaveTxBounds c (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) []
+      TypedWindDownLosingLeg.refreshSolIx →
+    [dexKey, mktKey, pflKey].Nodup →
+      c.accts dexKey = some d →
+        c.accts mktKey = some m →
+          c.accts pflKey = some f →
+            d.owner = pid ∧ m.owner = pid ∧ f.owner = pid →
+              d.data.size = Percolator.Dex.size.toNat ∧
+                  m.data.size = Percolator.Market.size.toNat ∧
+                    f.data.size = Percolator.portfolioLayout.totalSize.toNat →
+                (Percolator.Dex.readBytes d.data).magic = Percolator.MAGIC_DEX ∧
+                    (Percolator.Market.readBytes m.data).magic = Percolator.MAGIC_MARKET ∧
+                      (Percolator.PortfolioHeader.readBytes f.data).magic = Percolator.MAGIC_PORTFOLIO →
+                  (Percolator.Market.readBytes m.data).dex = dexKey ∧
+                      (Percolator.PortfolioHeader.readBytes f.data).dex = dexKey →
+                    (Percolator.Market.readBytes m.data).status = Percolator.STATUS_WINDDOWN →
+                      ∀ (idx : UInt64),
+                        idx.toNat < 8 →
+                          (∀ (j : Nat),
+                              j < idx.toNat →
+                                have l := Percolator.portfolioLayout.readSlotBytes f.data j;
+                                l.active = 0 ∨ l.marketId ≠ (Percolator.Market.readBytes m.data).marketId) →
+                            (have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                              l.active ≠ 0 ∧
+                                l.marketId = (Percolator.Market.readBytes m.data).marketId ∧
+                                  l.market = mktKey ∧ l.side ≠ Percolator.SIDE_FLAT ∧ 0 < l.rawBasis.toNat) →
+                              TypedGeneralLiveness.kSideOf (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                    (Percolator.Market.readBytes m.data) <
+                                  (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).entryK →
+                                TypedWindDownLosingLeg.shortfallOf
+                                      (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                      (Percolator.Market.readBytes m.data)
+                                      (Percolator.PortfolioHeader.readBytes f.data) =
+                                    0 →
+                                  (Percolator.Core.Kernels.Specs.minU
+                                          (TypedWindDownLosingLeg.lossOf
+                                            (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                            (Percolator.Market.readBytes m.data))
+                                          (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).posPnl).toNat ≤
+                                      (Percolator.Market.readBytes m.data).totalPosPnl.toNat →
+                                    (Percolator.Core.Kernels.Specs.minU
+                                            (TypedWindDownLosingLeg.lossOf
+                                                  (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                  (Percolator.Market.readBytes m.data) -
+                                                Percolator.Core.Kernels.Specs.minU
+                                                  (TypedWindDownLosingLeg.lossOf
+                                                    (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                    (Percolator.Market.readBytes m.data))
+                                                  (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).posPnl -
+                                              Percolator.Core.Kernels.Specs.minU
+                                                (TypedWindDownLosingLeg.lossOf
+                                                    (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                    (Percolator.Market.readBytes m.data) -
+                                                  Percolator.Core.Kernels.Specs.minU
+                                                    (TypedWindDownLosingLeg.lossOf
+                                                      (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                      (Percolator.Market.readBytes m.data))
+                                                    (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).posPnl)
+                                                (Percolator.PortfolioHeader.readBytes f.data).capital)
+                                            (Percolator.portfolioLayout.readSlotBytes f.data
+                                                idx.toNat).lockedMm).toNat ≤
+                                        (Percolator.PortfolioHeader.readBytes f.data).totalLockedMm.toNat →
+                                      (TypedWindDownLosingLeg.capDebOf
+                                              (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                              (Percolator.Market.readBytes m.data)
+                                              (Percolator.PortfolioHeader.readBytes f.data)).toNat ≤
+                                          (Percolator.Dex.readBytes d.data).totalCapital.toNat →
+                                        (Percolator.Market.readBytes m.data).insurance.toNat +
+                                              (TypedWindDownLosingLeg.capDebOf
+                                                  (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                  (Percolator.Market.readBytes m.data)
+                                                  (Percolator.PortfolioHeader.readBytes f.data)).toNat <
+                                            2 ^ 64 →
+                                          (Percolator.Dex.readBytes d.data).totalInsurance.toNat +
+                                                (TypedWindDownLosingLeg.capDebOf
+                                                    (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                    (Percolator.Market.readBytes m.data)
+                                                    (Percolator.PortfolioHeader.readBytes f.data)).toNat <
+                                              2 ^ 64 →
+                                            (Percolator.Market.readBytes m.data).realizedPool.toNat +
+                                                  (TypedWindDownLosingLeg.capDebOf
+                                                      (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                      (Percolator.Market.readBytes m.data)
+                                                      (Percolator.PortfolioHeader.readBytes f.data)).toNat <
+                                                2 ^ 64 →
+                                              (Percolator.Dex.readBytes d.data).totalResidual.toNat +
+                                                    (TypedWindDownLosingLeg.capDebOf
+                                                        (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                        (Percolator.Market.readBytes m.data)
+                                                        (Percolator.PortfolioHeader.readBytes f.data)).toNat <
+                                                  2 ^ 64 →
+                                                TypedGeneralLiveness.SyncFits
+                                                    (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                    (Percolator.Market.readBytes m.data)
+                                                    (Percolator.PortfolioHeader.readBytes f.data) →
+                                                  have D0 := Percolator.Dex.readBytes d.data;
+                                                  have M0 := Percolator.Market.readBytes m.data;
+                                                  have H0 := Percolator.PortfolioHeader.readBytes f.data;
+                                                  have L0 := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                                  have loss := TypedWindDownLosingLeg.lossOf L0 M0;
+                                                  have pb := Percolator.Core.Kernels.Specs.minU loss L0.posPnl;
+                                                  have fd := Percolator.Core.Kernels.Specs.minU (loss - pb) H0.capital;
+                                                  have ld :=
+                                                    Percolator.Core.Kernels.Specs.minU (loss - pb - fd) L0.lockedMm;
+                                                  have capDeb := TypedWindDownLosingLeg.capDebOf L0 M0 H0;
+                                                  have H1 :=
+                                                    { magic := H0.magic, legCount := H0.legCount,
+                                                      portfolioId := H0.portfolioId,
+                                                      totalLockedMm := H0.totalLockedMm - ld, dex := H0.dex,
+                                                      owner := H0.owner, capital := H0.capital - fd,
+                                                      totalMm := H0.totalMm, totalIm := H0.totalIm,
+                                                      matcherCtx := H0.matcherCtx };
+                                                  have L1 :=
+                                                    have __src :=
+                                                      have __src :=
+                                                        { active := L0.active, side := L0.side,
+                                                          bankruptMark := L0.bankruptMark, postOracle := L0.postOracle,
+                                                          marketId := L0.marketId, market := L0.market,
+                                                          rawBasis := L0.rawBasis,
+                                                          entryK := TypedGeneralLiveness.kSideOf L0 M0,
+                                                          posPnl := L0.posPnl, cachedMm := L0.cachedMm,
+                                                          cachedIm := L0.cachedIm,
+                                                          lastRefreshSlot := L0.lastRefreshSlot,
+                                                          lockedMm := L0.lockedMm };
+                                                      { active := __src.active, side := __src.side,
+                                                        bankruptMark := __src.bankruptMark,
+                                                        postOracle := __src.postOracle, marketId := __src.marketId,
+                                                        market := __src.market, rawBasis := __src.rawBasis,
+                                                        entryK := __src.entryK, posPnl := L0.posPnl - pb,
+                                                        cachedMm := __src.cachedMm, cachedIm := __src.cachedIm,
+                                                        lastRefreshSlot := __src.lastRefreshSlot,
+                                                        lockedMm := __src.lockedMm };
+                                                    { active := __src.active, side := __src.side,
+                                                      bankruptMark := __src.bankruptMark,
+                                                      postOracle := __src.postOracle, marketId := __src.marketId,
+                                                      market := __src.market, rawBasis := __src.rawBasis,
+                                                      entryK := __src.entryK, posPnl := __src.posPnl,
+                                                      cachedMm := __src.cachedMm, cachedIm := __src.cachedIm,
+                                                      lastRefreshSlot := __src.lastRefreshSlot,
+                                                      lockedMm := L0.lockedMm - ld };
+                                                  ∃ t nM nI,
+                                                    Percolator.Core.TradeAndLiqOps.handleRefreshLeg LeanSVM.ACC_MEM_LO
+                                                          (LeanSVM.Verify.serializeTx c
+                                                            (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) []
+                                                            TypedWindDownLosingLeg.refreshSolIx pid) =
+                                                        LeanSVM.SvmStep.ok () t ∧
+                                                      Percolator.Core.dispatch LeanSVM.ACC_MEM_LO
+                                                            (LeanSVM.Verify.serializeTx c
+                                                              (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey)
+                                                              [] TypedWindDownLosingLeg.refreshSolIx pid) =
+                                                          LeanSVM.SvmStep.ok () t ∧
+                                                        nM.toNat =
+                                                            Percolator.Core.Kernels.Specs.newMarginNat L0 M0 M0.mmBps ∧
+                                                          nI.toNat =
+                                                              Percolator.Core.Kernels.Specs.newMarginNat L0 M0
+                                                                M0.imBps ∧
+                                                            have post :=
+                                                              LeanSVM.Verify.commitTx c
+                                                                (TypedWindDownAndLiveness.op17Metas dexKey mktKey
+                                                                  pflKey)
+                                                                [] t;
+                                                            Exists ⋯ ∧
+                                                              ∀ (key : LeanSVM.Verify.Pubkey),
+                                                                key ≠ dexKey →
+                                                                  key ≠ mktKey →
+                                                                    key ≠ pflKey → post.accts key = c.accts key
+TypedWindDownLosingLeg.op13_clearDeadLeg_losing_constructive : ∀ (c : LeanSVM.Verify.Chain)
+  (pid dexKey mktKey pflKey : LeanSVM.Verify.Pubkey) (trailing : List LeanSVM.Verify.Pubkey)
+  (d m f : LeanSVM.Verify.ChainAcct),
+  LeanSVM.Verify.AgaveTxBounds c (TypedWindDownLosingLeg.trailMetas dexKey mktKey pflKey trailing) []
+      TypedWindDownTrace.clearDeadIx →
+    (dexKey :: mktKey :: pflKey :: trailing).Nodup →
+      trailing.length ≤ 8 →
+        c.accts dexKey = some d →
+          c.accts mktKey = some m →
+            c.accts pflKey = some f →
+              d.owner = pid ∧ m.owner = pid ∧ f.owner = pid →
+                d.data.size = Percolator.Dex.size.toNat ∧
+                    m.data.size = Percolator.Market.size.toNat ∧
+                      f.data.size = Percolator.portfolioLayout.totalSize.toNat →
+                  (Percolator.Dex.readBytes d.data).magic = Percolator.MAGIC_DEX ∧
+                      (Percolator.Market.readBytes m.data).magic = Percolator.MAGIC_MARKET ∧
+                        (Percolator.PortfolioHeader.readBytes f.data).magic = Percolator.MAGIC_PORTFOLIO →
+                    (Percolator.Market.readBytes m.data).dex = dexKey ∧
+                        (Percolator.PortfolioHeader.readBytes f.data).dex = dexKey →
+                      (Percolator.Market.readBytes m.data).status = Percolator.STATUS_WINDDOWN →
+                        ∀ (idx : UInt64),
+                          idx.toNat < 8 →
+                            (∀ (j : Nat),
+                                j < idx.toNat →
+                                  have l := Percolator.portfolioLayout.readSlotBytes f.data j;
+                                  l.active = 0 ∨ l.marketId ≠ (Percolator.Market.readBytes m.data).marketId) →
+                              (have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                l.active ≠ 0 ∧
+                                  l.marketId = (Percolator.Market.readBytes m.data).marketId ∧
+                                    l.market = mktKey ∧ l.side ≠ Percolator.SIDE_FLAT ∧ 0 < l.rawBasis.toNat) →
+                                (∀ (k : LeanSVM.Verify.Pubkey),
+                                    k ∈ trailing → TypedWindDownLosingLeg.TrailMktInfo pid c k) →
+                                  (∀ (j : Nat),
+                                      j < 8 →
+                                        j ≠ idx.toNat →
+                                          have lj := Percolator.portfolioLayout.readSlotBytes f.data j;
+                                          lj.active ≠ 0 →
+                                            lj.side ≠ Percolator.SIDE_FLAT →
+                                              0 < lj.rawBasis.toNat ∧
+                                                TypedWindDownLosingLeg.SiblingFresh c mktKey trailing
+                                                  (Percolator.PortfolioHeader.readBytes f.data) lj) →
+                                    TypedGeneralLiveness.kSideOf
+                                          (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                          (Percolator.Market.readBytes m.data) <
+                                        (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).entryK →
+                                      0 <
+                                          (TypedWindDownLosingLeg.shortfallOf
+                                              (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                              (Percolator.Market.readBytes m.data)
+                                              (Percolator.PortfolioHeader.readBytes f.data)).toNat →
+                                        (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).rawBasis.toNat ≤
+                                            (if
+                                                  (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).side =
+                                                    Percolator.SIDE_LONG then
+                                                (Percolator.Market.readBytes m.data).rawBasisLong
+                                              else (Percolator.Market.readBytes m.data).rawBasisShort).toNat →
+                                          0 < (Percolator.Market.readBytes m.data).activeLegs.toNat →
+                                            (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).posPnl.toNat ≤
+                                                (Percolator.Market.readBytes m.data).totalPosPnl.toNat →
+                                              (Percolator.portfolioLayout.readSlotBytes f.data
+                                                        idx.toNat).lockedMm.toNat ≤
+                                                  (Percolator.PortfolioHeader.readBytes f.data).totalLockedMm.toNat →
+                                                (Percolator.PortfolioHeader.readBytes f.data).capital.toNat +
+                                                      (Percolator.PortfolioHeader.readBytes
+                                                            f.data).totalLockedMm.toNat <
+                                                    2 ^ 64 →
+                                                  (Percolator.portfolioLayout.readSlotBytes f.data
+                                                              idx.toNat).posPnl.toNat ≤
+                                                        (TypedWindDownLosingLeg.lossOf
+                                                            (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                            (Percolator.Market.readBytes m.data)).toNat ∧
+                                                      ((Percolator.PortfolioHeader.readBytes f.data).capital +
+                                                            (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                idx.toNat).lockedMm).toNat ≤
+                                                        (Percolator.Dex.readBytes d.data).totalCapital.toNat →
+                                                    (TypedWindDownLosingLeg.bufChargeOf
+                                                            (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat)
+                                                            (Percolator.Market.readBytes m.data)
+                                                            (Percolator.PortfolioHeader.readBytes f.data)).toNat ≤
+                                                        (Percolator.Dex.readBytes d.data).totalBuffer.toNat →
+                                                      (Percolator.Market.readBytes m.data).insurance.toNat +
+                                                              (TypedWindDownLosingLeg.bufChargeOf
+                                                                  (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                    idx.toNat)
+                                                                  (Percolator.Market.readBytes m.data)
+                                                                  (Percolator.PortfolioHeader.readBytes f.data)).toNat +
+                                                            ((Percolator.PortfolioHeader.readBytes f.data).capital +
+                                                                (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                    idx.toNat).lockedMm).toNat <
+                                                          2 ^ 64 →
+                                                        (Percolator.Dex.readBytes d.data).totalInsurance.toNat +
+                                                                (TypedWindDownLosingLeg.bufChargeOf
+                                                                    (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                      idx.toNat)
+                                                                    (Percolator.Market.readBytes m.data)
+                                                                    (Percolator.PortfolioHeader.readBytes
+                                                                      f.data)).toNat +
+                                                              ((Percolator.PortfolioHeader.readBytes f.data).capital +
+                                                                  (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                      idx.toNat).lockedMm).toNat <
+                                                            2 ^ 64 →
+                                                          (Percolator.Market.readBytes m.data).realizedPool.toNat +
+                                                                  (TypedWindDownLosingLeg.bufChargeOf
+                                                                      (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                        idx.toNat)
+                                                                      (Percolator.Market.readBytes m.data)
+                                                                      (Percolator.PortfolioHeader.readBytes
+                                                                        f.data)).toNat +
+                                                                ((Percolator.PortfolioHeader.readBytes f.data).capital +
+                                                                    (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                        idx.toNat).lockedMm).toNat <
+                                                              2 ^ 64 →
+                                                            (Percolator.Dex.readBytes d.data).totalResidual.toNat +
+                                                                    (TypedWindDownLosingLeg.bufChargeOf
+                                                                        (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                          idx.toNat)
+                                                                        (Percolator.Market.readBytes m.data)
+                                                                        (Percolator.PortfolioHeader.readBytes
+                                                                          f.data)).toNat +
+                                                                  ((Percolator.PortfolioHeader.readBytes
+                                                                          f.data).capital +
+                                                                      (Percolator.portfolioLayout.readSlotBytes f.data
+                                                                          idx.toNat).lockedMm).toNat <
+                                                                2 ^ 64 →
+                                                              (have L :=
+                                                                  Percolator.portfolioLayout.readSlotBytes f.data
+                                                                    idx.toNat;
+                                                                have M := Percolator.Market.readBytes m.data;
+                                                                have H := Percolator.PortfolioHeader.readBytes f.data;
+                                                                (Percolator.Core.Kernels.Specs.effNat L M *
+                                                                            M.markPrice.toNat +
+                                                                          1000000 -
+                                                                        1) /
+                                                                      1000000 <
+                                                                    2 ^ 64 ∧
+                                                                  Percolator.Core.Kernels.Specs.marginReqNat
+                                                                        (Percolator.Core.Kernels.Specs.effNat L M)
+                                                                        M.markPrice.toNat M.mmBps.toNat <
+                                                                      2 ^ 64 ∧
+                                                                    Percolator.Core.Kernels.Specs.marginReqNat
+                                                                            (Percolator.Core.Kernels.Specs.effNat L M)
+                                                                            M.markPrice.toNat M.mmBps.toNat +
+                                                                          Percolator.Core.Kernels.Specs.adlDustNat
+                                                                            (Percolator.Core.Kernels.Specs.effNat L M)
+                                                                            (if L.side = Percolator.SIDE_LONG then
+                                                                                M.oiLong
+                                                                              else M.oiShort).toNat
+                                                                            (if L.side = Percolator.SIDE_LONG then
+                                                                                M.rawBasisLong
+                                                                              else M.rawBasisShort).toNat <
+                                                                        2 ^ 64 ∧
+                                                                      Percolator.Core.Kernels.Specs.marginReqNat
+                                                                            (Percolator.Core.Kernels.Specs.effNat L M)
+                                                                            M.markPrice.toNat M.imBps.toNat <
+                                                                          2 ^ 64 ∧
+                                                                        Percolator.Core.Kernels.Specs.marginReqNat
+                                                                                (Percolator.Core.Kernels.Specs.effNat L
+                                                                                  M)
+                                                                                M.markPrice.toNat M.imBps.toNat +
+                                                                              Percolator.Core.Kernels.Specs.adlDustNat
+                                                                                (Percolator.Core.Kernels.Specs.effNat L
+                                                                                  M)
+                                                                                (if L.side = Percolator.SIDE_LONG then
+                                                                                    M.oiLong
+                                                                                  else M.oiShort).toNat
+                                                                                (if L.side = Percolator.SIDE_LONG then
+                                                                                    M.rawBasisLong
+                                                                                  else M.rawBasisShort).toNat <
+                                                                            2 ^ 64 ∧
+                                                                          (if H.totalMm ≥ L.cachedMm then
+                                                                                    H.totalMm - L.cachedMm
+                                                                                  else 0).toNat +
+                                                                                Percolator.Core.Kernels.Specs.newMarginNat
+                                                                                  L M M.mmBps <
+                                                                              2 ^ 64 ∧
+                                                                            (if H.totalIm ≥ L.cachedIm then
+                                                                                    H.totalIm - L.cachedIm
+                                                                                  else 0).toNat +
+                                                                                Percolator.Core.Kernels.Specs.newMarginNat
+                                                                                  L M M.imBps <
+                                                                              2 ^ 64) →
+                                                                have metas :=
+                                                                  TypedWindDownLosingLeg.trailMetas dexKey mktKey pflKey
+                                                                    trailing;
+                                                                ∃ t,
+                                                                  Percolator.Core.TradeAndLiqOps.handleClearDeadLeg
+                                                                        LeanSVM.ACC_MEM_LO
+                                                                        (LeanSVM.Verify.serializeTx c metas []
+                                                                          TypedWindDownTrace.clearDeadIx pid) =
+                                                                      LeanSVM.SvmStep.ok () t ∧
+                                                                    Percolator.Core.dispatch LeanSVM.ACC_MEM_LO
+                                                                          (LeanSVM.Verify.serializeTx c metas []
+                                                                            TypedWindDownTrace.clearDeadIx pid) =
+                                                                        LeanSVM.SvmStep.ok () t ∧
+                                                                      have post := LeanSVM.Verify.commitTx c metas [] t;
+                                                                      have D0 := Percolator.Dex.readBytes d.data;
+                                                                      have M0 := Percolator.Market.readBytes m.data;
+                                                                      have H0 :=
+                                                                        Percolator.PortfolioHeader.readBytes f.data;
+                                                                      have L0 :=
+                                                                        Percolator.portfolioLayout.readSlotBytes f.data
+                                                                          idx.toNat;
+                                                                      (∃ d' m', Exists ⋯) ∧
+                                                                        ∀ (key : LeanSVM.Verify.Pubkey),
+                                                                          key ≠ dexKey →
+                                                                            key ≠ mktKey →
+                                                                              key ≠ pflKey →
+                                                                                post.accts key = c.accts key
+TypedWindDownLosingLeg.probe_and_clear_losing_step : ∀ (E : TypedWindDownComplete.Pr)
+  {dexKey mktKey : LeanSVM.Verify.Pubkey} {c : LeanSVM.Verify.Chain} {d m : LeanSVM.Verify.ChainAcct}
+  (j : TypedWindDownComplete.Jb) (bs : List TypedWindDownMulti.Pb) (sols : List TypedWindDownLosingLeg.RefreshSol)
+  (trailing : List LeanSVM.Verify.Pubkey),
+  TypedWindDownLosingLeg.WdEnv E.pid dexKey mktKey c d m →
+    (dexKey :: mktKey :: j.key :: trailing).Nodup →
+      (List.map TypedWindDownMulti.Pb.mkt bs ++ List.map TypedWindDownLosingLeg.RefreshSol.mkt sols).Nodup →
+        c.accts j.key = some j.acct →
+          (j.idx.toNat :: (List.map (fun x => x.idx.toNat) bs ++ List.map (fun x => x.idx.toNat) sols)).Nodup →
+            (∀ (b : TypedWindDownMulti.Pb),
+                b ∈ bs →
+                  c.accts b.mkt = some b.macct ∧
+                    TypedWindDownMulti.MAcc E.pid dexKey b.macct ∧
+                      TypedWindDownMulti.Pk b.mkt (Percolator.Market.readBytes b.macct.data) j.hdr
+                          (TypedWindDownMulti.VW j.acct) b.idx ∧
+                        b.mkt ∈ trailing) →
+              (TypedWindDownLosingLeg.SolAllFit E.pid dexKey c j.acct sols j.hdr ∧
+                  ∀ (s : TypedWindDownLosingLeg.RefreshSol), s ∈ sols → s.mkt ∈ trailing) →
+                j.acct.owner = E.pid →
+                  j.acct.data.size = Percolator.portfolioLayout.totalSize.toNat →
+                    j.hdr.magic = Percolator.MAGIC_PORTFOLIO →
+                      j.hdr.dex = dexKey →
+                        j.idx.toNat < 8 →
+                          (∀ (i : Nat),
+                              i < j.idx.toNat →
+                                (Percolator.portfolioLayout.readSlotBytes j.acct.data i).active = 0 ∨
+                                  (Percolator.portfolioLayout.readSlotBytes j.acct.data i).marketId ≠
+                                    (Percolator.Market.readBytes m.data).marketId) →
+                            j.leg.active ≠ 0 ∧
+                                j.leg.marketId = (Percolator.Market.readBytes m.data).marketId ∧
+                                  j.leg.market = mktKey ∧ j.leg.side ≠ Percolator.SIDE_FLAT ∧ 0 < j.leg.rawBasis.toNat →
+                              trailing.length ≤ 8 →
+                                (∀ (k : LeanSVM.Verify.Pubkey),
+                                    k ∈ trailing → TypedWindDownLosingLeg.TrailMktInfo E.pid c k) →
+                                  (∀ (i : Nat),
+                                      i < 8 →
+                                        i ≠ j.idx.toNat →
+                                          have li := Percolator.portfolioLayout.readSlotBytes j.acct.data i;
+                                          li.active ≠ 0 →
+                                            li.side ≠ Percolator.SIDE_FLAT →
+                                              0 < li.rawBasis.toNat ∧
+                                                ((∃ b, b ∈ bs ∧ b.idx.toNat = i) ∨
+                                                  (∃ s, s ∈ sols ∧ s.idx.toNat = i) ∨
+                                                    TypedWindDownLosingLeg.SiblingFresh c mktKey trailing
+                                                      (TypedWindDownLosingLeg.foldSolH j.acct j.hdr sols) li)) →
+                                    (∀ (b : TypedWindDownMulti.Pb),
+                                        b ∈ bs →
+                                          have Lb := Percolator.portfolioLayout.readSlotBytes j.acct.data b.idx.toNat;
+                                          have Mb := Percolator.Market.readBytes b.macct.data;
+                                          TypedGeneralLiveness.kSideOf Lb Mb < Lb.entryK ∧
+                                            Lb.posPnl.toNat +
+                                                  (TypedWindDownLosingLeg.foldSolH j.acct j.hdr sols).capital.toNat +
+                                                Lb.lockedMm.toNat <
+                                              (TypedWindDownLosingLeg.lossOf Lb Mb).toNat) →
+                                      (∀ (s : TypedWindDownLosingLeg.RefreshSol),
+                                          s ∈ sols →
+                                            have Ls := Percolator.portfolioLayout.readSlotBytes j.acct.data s.idx.toNat;
+                                            have Ms := Percolator.Market.readBytes s.macct.data;
+                                            (Percolator.Core.Kernels.Specs.effNat Ls Ms * Ms.markPrice.toNat + 1000000 -
+                                                    1) /
+                                                  1000000 <
+                                                2 ^ 64 ∧
+                                              Percolator.Core.Kernels.Specs.marginReqNat
+                                                    (Percolator.Core.Kernels.Specs.effNat Ls Ms) Ms.markPrice.toNat
+                                                    Ms.mmBps.toNat +
+                                                  Percolator.Core.Kernels.Specs.adlDustNat
+                                                    (Percolator.Core.Kernels.Specs.effNat Ls Ms)
+                                                    (if Ls.side = Percolator.SIDE_LONG then Ms.oiLong
+                                                      else Ms.oiShort).toNat
+                                                    (if Ls.side = Percolator.SIDE_LONG then Ms.rawBasisLong
+                                                      else Ms.rawBasisShort).toNat <
+                                                2 ^ 64) →
+                                        (have D0 := Percolator.Dex.readBytes d.data;
+                                          have M0 := Percolator.Market.readBytes m.data;
+                                          have H1 := TypedWindDownLosingLeg.foldSolH j.acct j.hdr sols;
+                                          TypedGeneralLiveness.kSideOf j.leg M0 < j.leg.entryK ∧
+                                            0 < (TypedWindDownLosingLeg.shortfallOf j.leg M0 H1).toNat ∧
+                                              j.leg.rawBasis.toNat ≤
+                                                  (if j.leg.side = Percolator.SIDE_LONG then M0.rawBasisLong
+                                                    else M0.rawBasisShort).toNat ∧
+                                                0 < M0.activeLegs.toNat ∧
+                                                  j.leg.posPnl.toNat ≤ M0.totalPosPnl.toNat ∧
+                                                    j.leg.lockedMm.toNat ≤ H1.totalLockedMm.toNat ∧
+                                                      H1.capital.toNat + H1.totalLockedMm.toNat < 2 ^ 64 ∧
+                                                        (j.leg.posPnl.toNat ≤
+                                                              (TypedWindDownLosingLeg.lossOf j.leg M0).toNat ∧
+                                                            (H1.capital + j.leg.lockedMm).toNat ≤
+                                                              D0.totalCapital.toNat) ∧
+                                                          (TypedWindDownLosingLeg.bufChargeOf j.leg M0 H1).toNat ≤
+                                                              D0.totalBuffer.toNat ∧
+                                                            M0.insurance.toNat +
+                                                                    (TypedWindDownLosingLeg.bufChargeOf j.leg M0
+                                                                        H1).toNat +
+                                                                  (H1.capital + j.leg.lockedMm).toNat <
+                                                                2 ^ 64 ∧
+                                                              D0.totalInsurance.toNat +
+                                                                      (TypedWindDownLosingLeg.bufChargeOf j.leg M0
+                                                                          H1).toNat +
+                                                                    (H1.capital + j.leg.lockedMm).toNat <
+                                                                  2 ^ 64 ∧
+                                                                M0.realizedPool.toNat +
+                                                                        (TypedWindDownLosingLeg.bufChargeOf j.leg M0
+                                                                            H1).toNat +
+                                                                      (H1.capital + j.leg.lockedMm).toNat <
+                                                                    2 ^ 64 ∧
+                                                                  D0.totalResidual.toNat +
+                                                                          (TypedWindDownLosingLeg.bufChargeOf j.leg M0
+                                                                              H1).toNat +
+                                                                        (H1.capital + j.leg.lockedMm).toNat <
+                                                                      2 ^ 64 ∧
+                                                                    (Percolator.Core.Kernels.Specs.effNat j.leg M0 *
+                                                                                M0.markPrice.toNat +
+                                                                              1000000 -
+                                                                            1) /
+                                                                          1000000 <
+                                                                        2 ^ 64 ∧
+                                                                      Percolator.Core.Kernels.Specs.marginReqNat
+                                                                            (Percolator.Core.Kernels.Specs.effNat j.leg
+                                                                              M0)
+                                                                            M0.markPrice.toNat M0.mmBps.toNat <
+                                                                          2 ^ 64 ∧
+                                                                        Percolator.Core.Kernels.Specs.marginReqNat
+                                                                                (Percolator.Core.Kernels.Specs.effNat
+                                                                                  j.leg M0)
+                                                                                M0.markPrice.toNat M0.mmBps.toNat +
+                                                                              Percolator.Core.Kernels.Specs.adlDustNat
+                                                                                (Percolator.Core.Kernels.Specs.effNat
+                                                                                  j.leg M0)
+                                                                                (if
+                                                                                      j.leg.side =
+                                                                                        Percolator.SIDE_LONG then
+                                                                                    M0.oiLong
+                                                                                  else M0.oiShort).toNat
+                                                                                (if
+                                                                                      j.leg.side =
+                                                                                        Percolator.SIDE_LONG then
+                                                                                    M0.rawBasisLong
+                                                                                  else M0.rawBasisShort).toNat <
+                                                                            2 ^ 64 ∧
+                                                                          Percolator.Core.Kernels.Specs.marginReqNat
+                                                                                (Percolator.Core.Kernels.Specs.effNat
+                                                                                  j.leg M0)
+                                                                                M0.markPrice.toNat M0.imBps.toNat <
+                                                                              2 ^ 64 ∧
+                                                                            Percolator.Core.Kernels.Specs.marginReqNat
+                                                                                    (Percolator.Core.Kernels.Specs.effNat
+                                                                                      j.leg M0)
+                                                                                    M0.markPrice.toNat M0.imBps.toNat +
+                                                                                  Percolator.Core.Kernels.Specs.adlDustNat
+                                                                                    (Percolator.Core.Kernels.Specs.effNat
+                                                                                      j.leg M0)
+                                                                                    (if
+                                                                                          j.leg.side =
+                                                                                            Percolator.SIDE_LONG then
+                                                                                        M0.oiLong
+                                                                                      else M0.oiShort).toNat
+                                                                                    (if
+                                                                                          j.leg.side =
+                                                                                            Percolator.SIDE_LONG then
+                                                                                        M0.rawBasisLong
+                                                                                      else M0.rawBasisShort).toNat <
+                                                                                2 ^ 64 ∧
+                                                                              (if H1.totalMm ≥ j.leg.cachedMm then
+                                                                                        H1.totalMm - j.leg.cachedMm
+                                                                                      else 0).toNat +
+                                                                                    Percolator.Core.Kernels.Specs.newMarginNat
+                                                                                      j.leg M0 M0.mmBps <
+                                                                                  2 ^ 64 ∧
+                                                                                (if H1.totalIm ≥ j.leg.cachedIm then
+                                                                                        H1.totalIm - j.leg.cachedIm
+                                                                                      else 0).toNat +
+                                                                                    Percolator.Core.Kernels.Specs.newMarginNat
+                                                                                      j.leg M0 M0.imBps <
+                                                                                  2 ^ 64) →
+                                          have D0 := Percolator.Dex.readBytes d.data;
+                                          have M0 := Percolator.Market.readBytes m.data;
+                                          have H1 := TypedWindDownLosingLeg.foldSolH j.acct j.hdr sols;
+                                          ∃ c₁ c₂ d₂ m₂,
+                                            (TypedWindDownComplete.StepsNOp E Percolator.IxOp.refreshLeg
+                                                  (bs.length + sols.length) c c₁ ∧
+                                                TypedWindDownMulti.ExactTxs E
+                                                  (List.map
+                                                      (fun b =>
+                                                        (TypedWindDownAndLiveness.probeMetas dexKey b.mkt j.key,
+                                                          TypedWindDownAndLiveness.probeIx))
+                                                      bs ++
+                                                    List.map
+                                                      (fun s =>
+                                                        (TypedWindDownAndLiveness.op17Metas dexKey s.mkt j.key,
+                                                          TypedWindDownLosingLeg.refreshSolIx))
+                                                      sols)
+                                                  c c₁) ∧
+                                              (TypedWindDownComplete.StpOp E Percolator.IxOp.clearDeadLeg c₁ c₂ ∧
+                                                  TypedWindDownMulti.ExactTx E
+                                                    (TypedWindDownLosingLeg.trailMetas dexKey mktKey j.key trailing)
+                                                    TypedWindDownTrace.clearDeadIx c₁ c₂) ∧
+                                                TypedWindDownLosingLeg.WdEnv E.pid dexKey mktKey c₂ d₂ m₂ ∧
+                                                  Percolator.Dex.readBytes d₂.data =
+                                                      TypedWindDownLosingLeg.losingClearedD D0 M0 j.leg H1 ∧
+                                                    Percolator.Market.readBytes m₂.data =
+                                                        TypedWindDownLosingLeg.losingClearedM M0 j.leg H1 ∧
+                                                      (∃ f',
+                                                          c₂.accts j.key = some f' ∧
+                                                            f'.owner = E.pid ∧
+                                                              f'.data.size = j.acct.data.size ∧
+                                                                Percolator.PortfolioHeader.readBytes f'.data =
+                                                                    TypedWindDownLosingLeg.losingClearedH H1 j.leg ∧
+                                                                  Percolator.portfolioLayout.readSlotBytes f'.data
+                                                                      j.idx.toNat =
+                                                                    Percolator.Core.Kernels.Specs.zeroLeg) ∧
+                                                        c₂.slot = c.slot ∧
+                                                          ∀ (k : LeanSVM.Verify.Pubkey),
+                                                            k ≠ dexKey →
+                                                              k ≠ mktKey →
+                                                                k ≠ j.key →
+                                                                  ¬k ∈ List.map TypedWindDownMulti.Pb.mkt bs →
+                                                                    ¬k ∈
+                                                                          List.map TypedWindDownLosingLeg.RefreshSol.mkt
+                                                                            sols →
+                                                                      c₂.accts k = c.accts k
+TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonzero_oi : ∀ (c : LeanSVM.Verify.Chain)
+  (pid dexKey mktKey pflKey : LeanSVM.Verify.Pubkey) (d m f : LeanSVM.Verify.ChainAcct),
+  LeanSVM.Verify.AgaveTxBounds c (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) []
+      TypedWindDownTrace.clearDeadIx →
+    [dexKey, mktKey, pflKey].Nodup →
+      c.accts dexKey = some d →
+        c.accts mktKey = some m →
+          c.accts pflKey = some f →
+            d.owner = pid ∧ m.owner = pid ∧ f.owner = pid →
+              d.data.size = Percolator.Dex.size.toNat ∧
+                  m.data.size = Percolator.Market.size.toNat ∧
+                    f.data.size = Percolator.portfolioLayout.totalSize.toNat →
+                (Percolator.Dex.readBytes d.data).magic = Percolator.MAGIC_DEX ∧
+                    (Percolator.Market.readBytes m.data).magic = Percolator.MAGIC_MARKET ∧
+                      (Percolator.PortfolioHeader.readBytes f.data).magic = Percolator.MAGIC_PORTFOLIO →
+                  (Percolator.Market.readBytes m.data).dex = dexKey ∧
+                      (Percolator.PortfolioHeader.readBytes f.data).dex = dexKey →
+                    (Percolator.Market.readBytes m.data).status = Percolator.STATUS_WINDDOWN →
+                      (Percolator.Market.readBytes m.data).lastOracleSlot.toNat +
+                            (Percolator.Market.readBytes m.data).maxStaleness.toNat <
+                          c.slot.toNat →
+                        ∀ (idx : UInt64),
+                          idx.toNat < 8 →
+                            (∀ (j : Nat),
+                                j < idx.toNat →
+                                  have l := Percolator.portfolioLayout.readSlotBytes f.data j;
+                                  l.active = 0 ∨ l.marketId ≠ (Percolator.Market.readBytes m.data).marketId) →
+                              (have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                l.active ≠ 0 ∧
+                                  l.marketId = (Percolator.Market.readBytes m.data).marketId ∧
+                                    l.market = mktKey ∧ l.side ≠ Percolator.SIDE_FLAT ∧ 0 < l.rawBasis.toNat) →
+                                (have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                  0 <
+                                    (if l.side = Percolator.SIDE_LONG then (Percolator.Market.readBytes m.data).oiLong
+                                      else (Percolator.Market.readBytes m.data).oiShort).toNat) →
+                                  (have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                    l.entryK ≤ TypedGeneralLiveness.kSideOf l (Percolator.Market.readBytes m.data)) →
+                                    (have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                      l.rawBasis.toNat ≤
+                                        (if l.side = Percolator.SIDE_LONG then
+                                            (Percolator.Market.readBytes m.data).rawBasisLong
+                                          else (Percolator.Market.readBytes m.data).rawBasisShort).toNat) →
+                                      0 < (Percolator.Market.readBytes m.data).activeLegs.toNat →
+                                        (have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                          have M := Percolator.Market.readBytes m.data;
+                                          have h := Percolator.PortfolioHeader.readBytes f.data;
+                                          (Percolator.Core.Kernels.Specs.effNat l M * M.markPrice.toNat + 1000000 - 1) /
+                                                1000000 <
+                                              2 ^ 64 ∧
+                                            Percolator.Core.Kernels.Specs.marginReqNat
+                                                  (Percolator.Core.Kernels.Specs.effNat l M) M.markPrice.toNat
+                                                  M.mmBps.toNat <
+                                                2 ^ 64 ∧
+                                              Percolator.Core.Kernels.Specs.marginReqNat
+                                                      (Percolator.Core.Kernels.Specs.effNat l M) M.markPrice.toNat
+                                                      M.mmBps.toNat +
+                                                    Percolator.Core.Kernels.Specs.adlDustNat
+                                                      (Percolator.Core.Kernels.Specs.effNat l M)
+                                                      (if l.side = Percolator.SIDE_LONG then M.oiLong
+                                                        else M.oiShort).toNat
+                                                      (if l.side = Percolator.SIDE_LONG then M.rawBasisLong
+                                                        else M.rawBasisShort).toNat <
+                                                  2 ^ 64 ∧
+                                                Percolator.Core.Kernels.Specs.marginReqNat
+                                                      (Percolator.Core.Kernels.Specs.effNat l M) M.markPrice.toNat
+                                                      M.imBps.toNat <
+                                                    2 ^ 64 ∧
+                                                  Percolator.Core.Kernels.Specs.marginReqNat
+                                                          (Percolator.Core.Kernels.Specs.effNat l M) M.markPrice.toNat
+                                                          M.imBps.toNat +
+                                                        Percolator.Core.Kernels.Specs.adlDustNat
+                                                          (Percolator.Core.Kernels.Specs.effNat l M)
+                                                          (if l.side = Percolator.SIDE_LONG then M.oiLong
+                                                            else M.oiShort).toNat
+                                                          (if l.side = Percolator.SIDE_LONG then M.rawBasisLong
+                                                            else M.rawBasisShort).toNat <
+                                                      2 ^ 64 ∧
+                                                    (if h.totalMm ≥ l.cachedMm then h.totalMm - l.cachedMm
+                                                            else 0).toNat +
+                                                          Percolator.Core.Kernels.Specs.newMarginNat l M M.mmBps <
+                                                        2 ^ 64 ∧
+                                                      (if h.totalIm ≥ l.cachedIm then h.totalIm - l.cachedIm
+                                                            else 0).toNat +
+                                                          Percolator.Core.Kernels.Specs.newMarginNat l M M.imBps <
+                                                        2 ^ 64) →
+                                          (Percolator.portfolioLayout.readSlotBytes f.data idx.toNat).lockedMm.toNat ≤
+                                              (Percolator.PortfolioHeader.readBytes f.data).totalLockedMm.toNat →
+                                            (Percolator.PortfolioHeader.readBytes f.data).capital.toNat +
+                                                  (Percolator.PortfolioHeader.readBytes f.data).totalLockedMm.toNat <
+                                                2 ^ 64 →
+                                              ∃ t,
+                                                Percolator.Core.TradeAndLiqOps.handleClearDeadLeg LeanSVM.ACC_MEM_LO
+                                                      (LeanSVM.Verify.serializeTx c
+                                                        (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) []
+                                                        TypedWindDownTrace.clearDeadIx pid) =
+                                                    LeanSVM.SvmStep.ok () t ∧
+                                                  Percolator.Core.dispatch LeanSVM.ACC_MEM_LO
+                                                        (LeanSVM.Verify.serializeTx c
+                                                          (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) []
+                                                          TypedWindDownTrace.clearDeadIx pid) =
+                                                      LeanSVM.SvmStep.ok () t ∧
+                                                    have post :=
+                                                      LeanSVM.Verify.commitTx c
+                                                        (TypedWindDownAndLiveness.op17Metas dexKey mktKey pflKey) [] t;
+                                                    have l := Percolator.portfolioLayout.readSlotBytes f.data idx.toNat;
+                                                    have h := Percolator.PortfolioHeader.readBytes f.data;
+                                                    (∃ d' m' f',
+                                                        post.accts dexKey = some d' ∧
+                                                          post.accts mktKey = some m' ∧
+                                                            post.accts pflKey = some f' ∧
+                                                              d'.owner = pid ∧
+                                                                m'.owner = pid ∧
+                                                                  f'.owner = pid ∧
+                                                                    d'.data.size = d.data.size ∧
+                                                                      m'.data.size = m.data.size ∧
+                                                                        f'.data.size = f.data.size ∧
+                                                                          Percolator.Dex.readBytes d'.data =
+                                                                              Percolator.Dex.readBytes d.data ∧
+                                                                            Percolator.Market.readBytes m'.data = ⋯ ∧
+                                                                              ⋯ ∧ ⋯) ∧
+                                                      ∀ (key : LeanSVM.Verify.Pubkey),
+                                                        key ≠ dexKey →
+                                                          key ≠ mktKey → key ≠ pflKey → post.accts key = c.accts key
+TypedWindDownLosingComplete.drain_mixed_oi_zero : ∀ (E : TypedWindDownComplete.Pr)
+  {dexKey mktKey : LeanSVM.Verify.Pubkey} (ds : List TypedWindDownLosingComplete.DrainStep) {c : LeanSVM.Verify.Chain}
+  {d m : LeanSVM.Verify.ChainAcct},
+  TypedWindDownLosingLeg.WdEnv E.pid dexKey mktKey c d m →
+    TypedWindDownLosingComplete.RawOi (Percolator.Market.readBytes m.data) →
+      TypedWindDownLosingComplete.Plan E dexKey mktKey ds c d m →
+        ∃ c' d' m',
+          TypedWindDownLosingComplete.DrainTrace E dexKey mktKey ds c c' ∧
+            TypedWindDownLosingLeg.WdEnv E.pid dexKey mktKey c' d' m' ∧
+              Percolator.Market.readBytes m'.data =
+                  TypedWindDownLosingComplete.drainMkt (Percolator.Market.readBytes m.data) ds ∧
+                Percolator.Dex.readBytes d'.data =
+                    TypedWindDownLosingComplete.drainDex
+                      (Percolator.Dex.readBytes d.data, Percolator.Market.readBytes m.data) ds ∧
+                  (Percolator.Market.readBytes m'.data).oiLong = 0 ∧
+                    (Percolator.Market.readBytes m'.data).oiShort = 0 ∧
+                      (Percolator.Market.readBytes m'.data).rawBasisLong = 0 ∧
+                        (Percolator.Market.readBytes m'.data).rawBasisShort = 0 ∧
+                          (Percolator.Market.readBytes m'.data).activeLegs = 0 ∧
+                            ∀ (k : LeanSVM.Verify.Pubkey),
+                              k ≠ dexKey →
+                                k ≠ mktKey → ¬k ∈ TypedWindDownLosingComplete.drainKeys ds → c'.accts k = c.accts k
+TypedWindDownLosingComplete.winddown_mixed_drain_resolve_claim : ∀ (E : TypedWindDownComplete.Pr)
+  {dexKey mktKey : LeanSVM.Verify.Pubkey} {c : LeanSVM.Verify.Chain} {d m : LeanSVM.Verify.ChainAcct}
+  (ds : List TypedWindDownLosingComplete.DrainStep) (cs : List TypedWindDownComplete.Jb),
+  TypedWindDownLosingLeg.WdEnv E.pid dexKey mktKey c d m →
+    TypedWindDownLosingComplete.RawOi (Percolator.Market.readBytes m.data) →
+      TypedWindDownLosingComplete.Plan E dexKey mktKey ds c d m →
+        (dexKey :: mktKey :: List.map TypedWindDownComplete.Jb.key cs).Nodup →
+          (∀ (j : TypedWindDownComplete.Jb), j ∈ cs → ¬j.key ∈ TypedWindDownLosingComplete.drainKeys ds) →
+            (∀ (j : TypedWindDownComplete.Jb), j ∈ cs → c.accts j.key = some j.acct) →
+              TypedWindDownLosingComplete.ExitTail E dexKey mktKey cs
+                  (TypedWindDownLosingComplete.drainMkt (Percolator.Market.readBytes m.data) ds)
+                  (TypedWindDownLosingComplete.drainDex
+                    (Percolator.Dex.readBytes d.data, Percolator.Market.readBytes m.data) ds) →
+                ∃ c₁ c₂ c₃ d₃ m₃,
+                  TypedWindDownLosingComplete.DrainTrace E dexKey mktKey ds c c₁ ∧
+                    TypedWindDownComplete.StpOp E Percolator.IxOp.resolveMarket c₁ c₂ ∧
+                      TypedWindDownComplete.StepsNOp E Percolator.IxOp.claimResolved cs.length c₂ c₃ ∧
+                        (∃ m₁,
+                            c₁.accts mktKey = some m₁ ∧
+                              (Percolator.Market.readBytes m₁.data).oiLong = 0 ∧
+                                (Percolator.Market.readBytes m₁.data).oiShort = 0 ∧
+                                  (Percolator.Market.readBytes m₁.data).rawBasisLong = 0 ∧
+                                    (Percolator.Market.readBytes m₁.data).rawBasisShort = 0 ∧
+                                      (Percolator.Market.readBytes m₁.data).activeLegs = 0) ∧
+                          (∃ m₂,
+                              c₂.accts mktKey = some m₂ ∧
+                                Percolator.Market.readBytes m₂.data =
+                                  TypedOutageExit.resolvedM
+                                    (TypedWindDownLosingComplete.drainMkt (Percolator.Market.readBytes m.data) ds)) ∧
+                            (∀ (j : TypedWindDownComplete.Jb),
+                                j ∈ cs →
+                                  ∃ f',
+                                    c₃.accts j.key = some f' ∧
+                                      (Percolator.PortfolioHeader.readBytes f'.data).capital =
+                                        j.hdr.capital +
+                                          UInt64.ofNat
+                                            (TypedWindDownComplete.Jb.pay
+                                              (TypedOutageExit.resolvedM
+                                                (TypedWindDownLosingComplete.drainMkt
+                                                  (Percolator.Market.readBytes m.data) ds))
+                                              j)) ∧
+                              (List.map
+                                      (TypedWindDownComplete.Jb.pay
+                                        (TypedOutageExit.resolvedM
+                                          (TypedWindDownLosingComplete.drainMkt (Percolator.Market.readBytes m.data)
+                                            ds)))
+                                      cs).sum ≤
+                                  (TypedOutageExit.resolvedM
+                                        (TypedWindDownLosingComplete.drainMkt (Percolator.Market.readBytes m.data)
+                                          ds)).resolvedNum.toNat ∧
+                                c₃.accts mktKey = some m₃ ∧
+                                  (Percolator.Market.readBytes m₃.data).realizedPool.toNat +
+                                        (List.map
+                                            (TypedWindDownComplete.Jb.pay
+                                              (TypedOutageExit.resolvedM
+                                                (TypedWindDownLosingComplete.drainMkt
+                                                  (Percolator.Market.readBytes m.data) ds)))
+                                            cs).sum =
+                                      (TypedOutageExit.resolvedM
+                                            (TypedWindDownLosingComplete.drainMkt (Percolator.Market.readBytes m.data)
+                                              ds)).realizedPool.toNat ∧
+                                    TypedWindDownComplete.Env E.pid dexKey mktKey (Percolator.Market.readBytes m₃.data)
+                                      c₃ d₃ m₃
+TypedWindDownLosingComplete.winddown_three_leg_mixed_sibling_witness : ∃ c₁ c₂ d₂ m₂,
+  TypedWindDownComplete.StepsNOp TypedWindDownLosingComplete.w3E Percolator.IxOp.refreshLeg 2
+      TypedWindDownLosingComplete.w3Chain c₁ ∧
+    TypedWindDownComplete.StpOp TypedWindDownLosingComplete.w3E Percolator.IxOp.clearDeadLeg c₁ c₂ ∧
+      TypedWindDownLosingLeg.WdEnv TypedWindDownLosingComplete.w3E.pid
+          Percolator.Verify.TypedWindDownLosingComplete.w3DexKey✝
+          Percolator.Verify.TypedWindDownLosingComplete.w3MktKey✝ c₂ d₂ m₂ ∧
+        TypedWindDownLosingLeg.lossOf Percolator.Verify.TypedWindDownLosingComplete.w3J✝.leg
+              (Percolator.Market.readBytes Percolator.Verify.TypedWindDownLosingComplete.w3MktAcct✝.data) =
+            20 ∧
+          TypedWindDownLosingLeg.shortfallOf Percolator.Verify.TypedWindDownLosingComplete.w3J✝.leg
+                (Percolator.Market.readBytes Percolator.Verify.TypedWindDownLosingComplete.w3MktAcct✝.data)
+                (TypedWindDownLosingLeg.foldSolH Percolator.Verify.TypedWindDownLosingComplete.w3J✝.acct
+                  Percolator.Verify.TypedWindDownLosingComplete.w3J✝.hdr
+                  [Percolator.Verify.TypedWindDownLosingComplete.w3Sol✝]) =
+              10 ∧
+            TypedWindDownLosingLeg.bufChargeOf Percolator.Verify.TypedWindDownLosingComplete.w3J✝.leg
+                  (Percolator.Market.readBytes Percolator.Verify.TypedWindDownLosingComplete.w3MktAcct✝.data)
+                  (TypedWindDownLosingLeg.foldSolH Percolator.Verify.TypedWindDownLosingComplete.w3J✝.acct
+                    Percolator.Verify.TypedWindDownLosingComplete.w3J✝.hdr
+                    [Percolator.Verify.TypedWindDownLosingComplete.w3Sol✝]) =
+                4 ∧
+              (Percolator.Market.readBytes Percolator.Verify.TypedWindDownLosingComplete.w3MktAcct✝.data).oiLong =
+                  1000000 ∧
+                (Percolator.Market.readBytes Percolator.Verify.TypedWindDownLosingComplete.w3MktAcct✝.data).oiShort =
+                    0 ∧
+                  (Percolator.Market.readBytes m₂.data).oiLong = 0 ∧
+                    (Percolator.Market.readBytes m₂.data).oiShort = 0 ∧
+                      (Percolator.Market.readBytes m₂.data).rawBasisLong = 0 ∧
+                        (Percolator.Market.readBytes m₂.data).activeLegs = 0 ∧
+                          (Percolator.Market.readBytes m₂.data).buffer = 0 ∧
+                            (Percolator.Market.readBytes m₂.data).cumBadDebtPaid = 4 ∧
+                              ∃ f',
+                                c₂.accts Percolator.Verify.TypedWindDownLosingComplete.w3PflKey✝ = some f' ∧
+                                  Percolator.portfolioLayout.readSlotBytes f'.data 0 =
+                                    Percolator.Core.Kernels.Specs.zeroLeg
+TypedWindDownComplete.winddown_zero_oi_exit_claim_prefix : ∀ (E : TypedWindDownComplete.Pr)
+  {dexKey mktKey : LeanSVM.Verify.Pubkey} {M0 : Percolator.Market} {c : LeanSVM.Verify.Chain}
+  {d m : LeanSVM.Verify.ChainAcct} (js cs : List TypedWindDownComplete.Jb),
+  TypedWindDownComplete.Env E.pid dexKey mktKey M0 c d m →
+    M0.status = Percolator.STATUS_WINDDOWN →
+      M0.dex = dexKey →
+        M0.oiLong = 0 →
+          M0.oiShort = 0 →
+            (dexKey :: mktKey :: List.map TypedWindDownComplete.Jb.key (js ++ cs)).Nodup →
+              (∀ (j : TypedWindDownComplete.Jb),
+                  j ∈ js → c.accts j.key = some j.acct ∧ TypedWindDownComplete.JOk E.pid dexKey mktKey M0 j) →
+                TypedWindDownComplete.AllFit (Percolator.Market.readBytes m.data) js →
+                  (TypedWindDownComplete.drain (Percolator.Market.readBytes m.data) js).rawBasisLong = 0 ∧
+                      (TypedWindDownComplete.drain (Percolator.Market.readBytes m.data) js).rawBasisShort = 0 ∧
+                        (TypedWindDownComplete.drain (Percolator.Market.readBytes m.data) js).activeLegs = 0 →
+                    M0.totalPosPnl ≠ 0 →
+                      (∀ (j : TypedWindDownComplete.Jb),
+                          j ∈ cs →
+                            c.accts j.key = some j.acct ∧
+                              TypedWindDownComplete.COk E.pid dexKey mktKey
+                                (TypedOutageExit.resolvedM
+                                  (TypedWindDownComplete.drain (Percolator.Market.readBytes m.data) js))
+                                j) →
+                        M0.realizedPool.toNat ≤ (Percolator.Dex.readBytes d.data).totalResidual.toNat →
+                          (Percolator.Dex.readBytes d.data).totalCapital.toNat + M0.realizedPool.toNat < 2 ^ 64 →
+                            (List.map (fun x => x.leg.posPnl.toNat) cs).sum < M0.totalPosPnl.toNat →
+                              have R :=
+                                TypedOutageExit.resolvedM
+                                  (TypedWindDownComplete.drain (Percolator.Market.readBytes m.data) js);
+                              ∃ c₁ c₂ c₃ d₃ m₃,
+                                TypedWindDownComplete.StepsNOp E Percolator.IxOp.clearDeadLeg js.length c c₁ ∧
+                                  TypedWindDownComplete.StpOp E Percolator.IxOp.resolveMarket c₁ c₂ ∧
+                                    TypedWindDownComplete.StepsNOp E Percolator.IxOp.claimResolved cs.length c₂ c₃ ∧
+                                      (∃ m₁,
+                                          c₁.accts mktKey = some m₁ ∧
+                                            (Percolator.Market.readBytes m₁.data).oiLong = 0 ∧
+                                              (Percolator.Market.readBytes m₁.data).oiShort = 0 ∧
+                                                (Percolator.Market.readBytes m₁.data).activeLegs = 0) ∧
+                                        (∃ m₂,
+                                            c₂.accts mktKey = some m₂ ∧
+                                              Percolator.Market.readBytes m₂.data = R ∧
+                                                R.status = Percolator.STATUS_RESOLVED ∧
+                                                  R.resolvedNum = min R.realizedPool R.totalPosPnl ∧
+                                                    R.resolvedDen = M0.totalPosPnl) ∧
+                                          (∀ (j : TypedWindDownComplete.Jb),
+                                              j ∈ cs →
+                                                ∃ f',
+                                                  c₃.accts j.key = some f' ∧
+                                                    (Percolator.PortfolioHeader.readBytes f'.data).capital =
+                                                      j.hdr.capital + UInt64.ofNat (TypedWindDownComplete.Jb.pay R j)) ∧
+                                            (List.map (TypedWindDownComplete.Jb.pay R) cs).sum ≤ R.resolvedNum.toNat ∧
+                                              R.resolvedNum.toNat ≤ R.realizedPool.toNat ∧
+                                                c₃.accts mktKey = some m₃ ∧
+                                                  (Percolator.Market.readBytes m₃.data).realizedPool.toNat +
+                                                        (List.map (TypedWindDownComplete.Jb.pay R) cs).sum =
+                                                      R.realizedPool.toNat ∧
+                                                    TypedWindDownComplete.Env E.pid dexKey mktKey
+                                                      (Percolator.Market.readBytes m₃.data) c₃ d₃ m₃
+TypedWindDownComplete.claim_step : ∀ (E : TypedWindDownComplete.Pr) {dexKey mktKey : LeanSVM.Verify.Pubkey}
+  {M1 : Percolator.Market} {D1 : Percolator.Dex} {P C : Nat} {c : LeanSVM.Verify.Chain} {d m : LeanSVM.Verify.ChainAcct}
+  (j : TypedWindDownComplete.Jb),
+  TypedWindDownComplete.Env E.pid dexKey mktKey (Percolator.Market.readBytes m.data) c d m →
+    [dexKey, mktKey, j.key].Nodup →
+      c.accts j.key = some j.acct →
+        TypedWindDownComplete.Cur M1 D1 P C (Percolator.Market.readBytes m.data) (Percolator.Dex.readBytes d.data) →
+          M1.status = Percolator.STATUS_RESOLVED →
+            M1.dex = dexKey →
+              M1.resolvedDen ≠ 0 →
+                M1.resolvedDen.toNat = M1.totalPosPnl.toNat →
+                  M1.resolvedNum.toNat ≤ M1.realizedPool.toNat →
+                    M1.realizedPool.toNat ≤ D1.totalResidual.toNat →
+                      D1.totalCapital.toNat + M1.realizedPool.toNat < 2 ^ 64 →
+                        TypedWindDownComplete.COk E.pid dexKey mktKey M1 j →
+                          P + TypedWindDownComplete.Jb.pay M1 j ≤ M1.resolvedNum.toNat →
+                            C + j.leg.posPnl.toNat < M1.totalPosPnl.toNat →
+                              ∃ c' d' m',
+                                TypedWindDownComplete.StpOp E Percolator.IxOp.claimResolved c c' ∧
+                                  TypedWindDownComplete.Env E.pid dexKey mktKey (Percolator.Market.readBytes m'.data) c'
+                                      d' m' ∧
+                                    TypedWindDownComplete.Cur M1 D1 (P + TypedWindDownComplete.Jb.pay M1 j)
+                                        (C + j.leg.posPnl.toNat) (Percolator.Market.readBytes m'.data)
+                                        (Percolator.Dex.readBytes d'.data) ∧
+                                      (∃ f',
+                                          c'.accts j.key = some f' ∧
+                                            Percolator.PortfolioHeader.readBytes f'.data =
+                                              have __src := j.hdr;
+                                              { magic := __src.magic, legCount := __src.legCount,
+                                                portfolioId := __src.portfolioId, totalLockedMm := __src.totalLockedMm,
+                                                dex := __src.dex, owner := __src.owner,
+                                                capital :=
+                                                  j.hdr.capital + UInt64.ofNat (TypedWindDownComplete.Jb.pay M1 j),
+                                                totalMm := __src.totalMm, totalIm := __src.totalIm,
+                                                matcherCtx := __src.matcherCtx }) ∧
+                                        ∀ (k : LeanSVM.Verify.Pubkey),
+                                          k ≠ dexKey → k ≠ mktKey → k ≠ j.key → c'.accts k = c.accts k
+'LivenessGate.ins_withdraw_entry_end_to_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LivenessGate.ins_request_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LivenessGate.ins_close_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LivenessGate.core_close_account_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LivenessGate.pool_request_discharges_withdraw_delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Percolator.Verify.TypedReduceOnlyOffMark.oracleAmm_and_tradeCore_reducing_offMark_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedReduceOnlyOffMark.oracleAmm_and_tradeNettedCore_reducing_offMark_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedMultiMarketOutageExit.op10_refreshLeg_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawOpenMultiLeg.op7_withdraw_open_multiLeg_live_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWithdrawOpenMultiLeg.op7_withdraw_two_leg_live_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedEntrypointDispatch.core_entrypoint_exit_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCloseAccountExists.op19_closeAccount_dispatch_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCloseAccountExists.closeAccount_concrete_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedEntrypointDispatch.vault_request_delayed_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedEntrypointDispatch.vault_withdraw_delayed_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultWithdrawFull.handleWithdrawVault_open_lp_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultWithdrawFull.vault_delayed_request_and_withdraw_pos_cross_tx' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultWithdrawFull.withdrawSafety_open_one_market_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedVaultAmmExit.vault_amm_exit_enables_lp_withdraw' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsRequestCloseExists.ins_closeReceipt_dispatch_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedInsRequestCloseExists.ins_requestWithdraw_live_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedCoreCpiDischarge.handleWithdraw_end_to_end' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownAndLiveness.op14_startWindDown_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownLosingLeg.op10_probeBankrupt_winddown_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownLosingLeg.op10_refreshLeg_winddown_zero_shortfall_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownLosingLeg.op13_clearDeadLeg_losing_constructive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedGeneralLiveness.op13_clearDeadLeg_winddown_nonzero_oi' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownLosingComplete.winddown_mixed_drain_resolve_claim' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownLosingComplete.winddown_three_leg_mixed_sibling_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownComplete.winddown_zero_oi_exit_claim_prefix' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Percolator.Verify.TypedWindDownComplete.claim_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT=0

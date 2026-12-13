@@ -1,0 +1,2 @@
+23:06:47.240 OK   wE.cross.reopen-long-BTC.0 [us] LONG BTC fill 0 toward 7441 units ($400.000000); held 4896 JHUTdaqvfAgnMEpE837o58wEJcgo6L5uNQrC3Z3Qb1EEJS5zE9CFCEVLozuwkRN3k6L3rb1LgM1sjLhurGqQuRB | dUSDC 0.000000 | inv ok
+23:06:47.259 {"capital":"51956604","im":"38987568","lockedMm":"19493784","legs":[{"m":"BTC","side":1,"raw":"7441","posPnl":"0"},{"m":"ETH","side":2,"raw":"269360","posPnl":"20202718"}]}

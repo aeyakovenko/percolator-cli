@@ -1,0 +1,178 @@
+/-
+SafetyMap.lean -- SAFETY ("bounty provably unclaimable") theorem map at percolator-lean 702425d (program source == b0a15c8).
+Ours (audit evidence, not upstream). Run from the 702425d tree:  lake env lean <this file>
+Every theorem cited in REPORT.txt's SAFETY section: #check (statement) + #print axioms.
+Allowed axioms: propext, Classical.choice, Quot.sound.
+-/
+import Percolator.Verify.TypedComposition
+import Percolator.Verify.TypedEntrypointDispatch
+import Percolator.Verify.TypedCoreOwnerScopedNi
+import Percolator.Verify.TypedMultiDexIsolation
+import Percolator.Verify.TypedCoreExactRules
+import Percolator.Verify.TypedAdlSafety
+import Percolator.Verify.TypedCoreLiveOpsDischarge
+import Percolator.Verify.TypedCoreInsBufLink
+import Percolator.Verify.TypedBufferNavAndBounty
+import Percolator.Verify.TypedMigrationBounty
+import Percolator.Verify.TypedWithdrawQueueNi
+import Percolator.Verify.TypedWithdrawQueueNiAgave
+import Percolator.Verify.TypedVaultAmmRewards
+import Percolator.Verify.TypedCompanionSuite
+import Percolator.Verify.TypedVaultAuditSpecs
+import Percolator.Verify.TypedVaultAmmExit
+import Percolator.Verify.TypedRewardExitLiveness
+import Percolator.Verify.TypedVaultDepositNoDilution
+import Percolator.Verify.TypedVaultDepositNavPost
+import Percolator.Verify.TypedShareLedgerInsWithdraw
+import Percolator.Verify.TypedShareLedgerVaultTrace
+import Percolator.Verify.TypedShareLedgerOps
+import Percolator.Verify.TypedShareLedgerVault
+import Percolator.Verify.TypedVaultWithdrawSpotSafety
+import Percolator.Verify.TypedRewardAccountDbOpPres
+import Percolator.Verify.TypedCorePoolNavComplete
+import Percolator.Verify.TypedVaultDepositWitnessFinal
+import Percolator.Verify.TypedRewardSettleAndTrace
+
+open Percolator.Verify
+
+-- (a) Core conservation / authorization (state-based: any c0 with w.Inv c0)
+#check @TypedComposition.bounty_not_claimable
+#print axioms TypedComposition.bounty_not_claimable
+#check @TypedComposition.vault_never_insolvent
+#print axioms TypedComposition.vault_never_insolvent
+#check @TypedComposition.no_unauthorized_outflow
+#print axioms TypedComposition.no_unauthorized_outflow
+-- dispatcher level (0660789)
+#check @TypedEntrypointDispatch.core_entrypoint_protocol
+#print axioms TypedEntrypointDispatch.core_entrypoint_protocol
+#check @TypedEntrypointDispatch.core_entrypoint_noninterference
+#print axioms TypedEntrypointDispatch.core_entrypoint_noninterference
+
+-- (d) non-interference (flat portfolios only) / multi-DEX
+#check @TypedCoreOwnerScopedNi.core_unconditional_flat_withdraw_with_owner_other_txs
+#print axioms TypedCoreOwnerScopedNi.core_unconditional_flat_withdraw_with_owner_other_txs
+#check @TypedMultiDexIsolation.multiDex_other_dex_preserves_world
+#print axioms TypedMultiDexIsolation.multiDex_other_dex_preserves_world
+
+-- open-portfolio permissionless ops: per-handler rules only
+#check @TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee
+#print axioms TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee
+#check @TypedCoreExactRules.handleLiquidate_rejects_healthy_victim
+#print axioms TypedCoreExactRules.handleLiquidate_rejects_healthy_victim
+#check @TypedCoreExactRules.handleUpdateOracle_funding_and_snap
+#print axioms TypedCoreExactRules.handleUpdateOracle_funding_and_snap
+#check @TypedCoreExactRules.applySidePay_long_exact
+#print axioms TypedCoreExactRules.applySidePay_long_exact
+#check @TypedAdlSafety.reduced_adl_five_move_keeper_firewall_unconditional
+#print axioms TypedAdlSafety.reduced_adl_five_move_keeper_firewall_unconditional
+
+-- insurance (kind 0) / buffer (kind 1): #107 at bfb6de4 / 709a95a / a86ffe0
+#check @TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws
+#print axioms TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws
+#check @TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws
+#print axioms TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws
+#check @TypedCoreInsBufLink.combinedInsStep_withdrawal_obstruction
+#print axioms TypedCoreInsBufLink.combinedInsStep_withdrawal_obstruction
+#check @TypedInsuranceSpecs.MktInsStepLaw
+#check @TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace
+#print axioms TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace
+#check @TypedBufferNavAndBounty.insPoolTrace_nav_nondecreasing
+#print axioms TypedBufferNavAndBounty.insPoolTrace_nav_nondecreasing
+#check @TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_unconditional
+#print axioms TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_unconditional
+#check @TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_from_insTrace
+#print axioms TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_from_insTrace
+#check @TypedBufferNavAndBounty.bounty_unconditional_witness
+#print axioms TypedBufferNavAndBounty.bounty_unconditional_witness
+#check @TypedBufferNavAndBounty.combinedBufTrace_refines_bufferTrace
+#print axioms TypedBufferNavAndBounty.combinedBufTrace_refines_bufferTrace
+#check @TypedBufferExitLiveness.bufferTrace_cash_conservation
+#print axioms TypedBufferExitLiveness.bufferTrace_cash_conservation
+#check @TypedMigrationBounty.bounty_ins_resolved_front_zero
+#print axioms TypedMigrationBounty.bounty_ins_resolved_front_zero
+#check @TypedWithdrawQueueNi.protected_payout_never_shrinks
+#print axioms TypedWithdrawQueueNi.protected_payout_never_shrinks
+#check @TypedWithdrawQueueNi.insRequest_receipt_ni
+#print axioms TypedWithdrawQueueNi.insRequest_receipt_ni
+#check @TypedWithdrawQueueNiAgave.insClose_requires_owner_signer
+#print axioms TypedWithdrawQueueNiAgave.insClose_requires_owner_signer
+
+-- PercolatorVault + AMM LP: #95-C / #108 / #113 / #112
+#check @TypedVaultAmmRewards.vault_bounty_not_claimable
+#print axioms TypedVaultAmmRewards.vault_bounty_not_claimable
+#check @TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned
+#print axioms TypedVaultAmmRewards.handleDepositVault_open_requires_spot_aligned
+#check @TypedVaultAmmRewards.compiled_pv_exitCap_gate_and_cap
+#print axioms TypedVaultAmmRewards.compiled_pv_exitCap_gate_and_cap
+#check @TypedVaultAmmRewards.compiled_pv_requestWithdraw_locks_timer_and_cap
+#print axioms TypedVaultAmmRewards.compiled_pv_requestWithdraw_locks_timer_and_cap
+#check @TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds
+#print axioms TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds
+#check @TypedVaultAuditSpecs.verifyLeg_mode0_allows_stale_gen
+#print axioms TypedVaultAuditSpecs.verifyLeg_mode0_allows_stale_gen
+#check @TypedVaultAuditSpecs.handleWithdrawVault_totalPendingShares
+#print axioms TypedVaultAuditSpecs.handleWithdrawVault_totalPendingShares
+#check @TypedVaultAmmExit.vault_totalPendingShares_conserved
+#print axioms TypedVaultAmmExit.vault_totalPendingShares_conserved
+#check @TypedMigrationBounty.bounty_pv_sequential_redemptions
+#print axioms TypedMigrationBounty.bounty_pv_sequential_redemptions
+#check @TypedWithdrawQueueNiAgave.pvDeposit_requires_owner_signer
+#print axioms TypedWithdrawQueueNiAgave.pvDeposit_requires_owner_signer
+
+-- b0a15c8: #108 composed deposit no-dilution (5d1d03e) + #113 withdraw spot check (b0a15c8)
+#check @TypedVaultDepositNoDilution.handleDepositVault_spot_no_dilution
+#print axioms TypedVaultDepositNoDilution.handleDepositVault_spot_no_dilution
+#check @TypedVaultDepositNoDilution.dispatch_spot_no_dilution
+#print axioms TypedVaultDepositNoDilution.dispatch_spot_no_dilution
+#check @TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav
+#print axioms TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav
+#check @TypedVaultAmmRewards.compiled_pv_withdraw_caps_reward_at_request
+#print axioms TypedVaultAmmRewards.compiled_pv_withdraw_caps_reward_at_request
+#check @TypedVaultAmmRewards.compiled_pvDepositPairAligned_spec
+#print axioms TypedVaultAmmRewards.compiled_pvDepositPairAligned_spec
+
+-- 702425d: #112 share ledgers, #113 withdraw spot safety, #108 witness, #106 reward trace, #107 pool NAV
+#check @TypedShareLedgerInsWithdraw.ins_compiled_trace_preserves_shareLedgerInv
+#print axioms TypedShareLedgerInsWithdraw.ins_compiled_trace_preserves_shareLedgerInv
+#check @TypedShareLedgerInsWithdraw.ins_compiled_trace_dead_immutable
+#print axioms TypedShareLedgerInsWithdraw.ins_compiled_trace_dead_immutable
+#check @TypedShareLedgerOps.ins_init_ledger
+#print axioms TypedShareLedgerOps.ins_init_ledger
+#check @TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger
+#print axioms TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger
+#check @TypedShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable
+#print axioms TypedShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable
+#check @TypedShareLedgerVault.vault_init_ledger
+#print axioms TypedShareLedgerVault.vault_init_ledger
+#check @TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity
+#print axioms TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity
+#check @TypedVaultWithdrawSpotSafety.compiled_pricing_le_spot_equity
+#print axioms TypedVaultWithdrawSpotSafety.compiled_pricing_le_spot_equity
+#check @TypedVaultWithdrawSpotSafety.queued_payout_le_live
+#print axioms TypedVaultWithdrawSpotSafety.queued_payout_le_live
+#check @TypedVaultWithdrawSpotSafety.checked_live_spot_equity_equals_nav
+#print axioms TypedVaultWithdrawSpotSafety.checked_live_spot_equity_equals_nav
+#check @TypedVaultWithdrawSpotSafety.dispatch_diverged_active_leg_rejects
+#print axioms TypedVaultWithdrawSpotSafety.dispatch_diverged_active_leg_rejects
+#check @TypedVaultDepositWitnessFinal.open_vault_deposit_dispatch_no_dilution_witness
+#print axioms TypedVaultDepositWitnessFinal.open_vault_deposit_dispatch_no_dilution_witness
+#check @TypedRewardAccountDbOpPres.verifiedRewardDbTrace_preserves_inv
+#print axioms TypedRewardAccountDbOpPres.verifiedRewardDbTrace_preserves_inv
+#check @TypedRewardAccountDbOpPres.verifiedRewardDbTrace_claimQuote_liveness
+#print axioms TypedRewardAccountDbOpPres.verifiedRewardDbTrace_claimQuote_liveness
+#check @TypedRewardSettleAndTrace.reward_settleEpoch_dispatch_exists
+#print axioms TypedRewardSettleAndTrace.reward_settleEpoch_dispatch_exists
+#check @TypedCorePoolNavComplete.compiled_core_and_pool_trace_nav
+#print axioms TypedCorePoolNavComplete.compiled_core_and_pool_trace_nav
+#check @TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws
+#print axioms TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws
+#check @TypedCorePoolNavComplete.compiled_insurance_withdraw_exact_share_burn
+#print axioms TypedCorePoolNavComplete.compiled_insurance_withdraw_exact_share_burn
+#check @TypedCorePoolNavComplete.compiled_buffer_withdraw_exact_share_burn
+#print axioms TypedCorePoolNavComplete.compiled_buffer_withdraw_exact_share_burn
+
+-- RewardModule (#106): abstract model only
+#check @TypedRewardExitLiveness.reward_epoch_conserved
+#print axioms TypedRewardExitLiveness.reward_epoch_conserved
+#check @TypedRewardExitLiveness.reward_claims_solvent
+#print axioms TypedRewardExitLiveness.reward_claims_solvent

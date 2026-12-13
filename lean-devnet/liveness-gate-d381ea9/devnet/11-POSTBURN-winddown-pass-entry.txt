@@ -1,0 +1,49 @@
+05:11:31.318 OK   LH2.deposit [lena] DepositVault $300 (held into the stress phases) 2tJtH4nefK2xBUX2YskJrQxLnxXpLuVmjaV3yicHyXRDBRkqJxhoTCZdSRQ4mL35CC73PJY81BfcBmdSDmbGNmnr | dUSDC -300.000000 | inv ok
+05:11:34.473 OK   wE.pool.BTC0 [us] OUR INSURANCE BTC Deposit $25.000000 onto a fresh receipt 5cvywUDAsRNQh5LjKCBWSD1G5gGQKeK1qyrSuoksDyXkNgtJZ5NgB8WDDTkhyYRJNQDKH6ZN771yh3A9V9VofWjU | dUSDC -25.000000 | inv ok
+05:11:35.803 OK   wE.pool.BTC1 [us] OUR BUFFER BTC Deposit $25.000000 onto a fresh receipt Q2hBwK2tMg3AwT3yg2j1ArJ5RvQgxUU16HVRXrQKhKCyc7gmjUgZFQH84t72o9Yd6KAv2cMFwrz8oFbAwKCZZaV | dUSDC -25.000000 | inv ok
+05:11:37.142 OK   wE.pool.ETH0 [us] OUR INSURANCE ETH Deposit $25.000000 onto a fresh receipt LkKVdTtkDaoHZTHJibPzoaheJNZSAp7hZ9aQvQGzUjQBwkfotpsx2FkFjgGEzsi2eioQ22xH99f9cjoVXidWh35 | dUSDC -25.000000 | inv ok
+05:11:38.434 OK   wE.pool.ETH1 [us] OUR BUFFER ETH Deposit $25.000000 onto a fresh receipt 2477rhtxYBWJCJ6X3rLP4JK2SzEC3nfnxEc6Ly6uVtoUWf4pksN4zicCe2nRh8GmNoK1xy9DwkfgZ7kskmm1gNXw | dUSDC -25.000000 | inv ok
+05:11:39.843 OK   wE.vault [us] OUR DepositVault $100.000000 onto a fresh receipt 3Z7HL8PK1K7YjEPDhx1iJRkeuid71xbfCJ5UKiADqEKavU4fLtZASb7Mfdkb441C744M8RT2yUzcu8twJBd8N8Hy | dUSDC -100.000000 | inv ok
+05:11:41.701 OK   wE.cross.open [us] create portfolio EHJQjW4b8CBQXXbAsMijB4fdBbxGn4bRQ43wEdQiheSx + InitPortfolio + DepositCollateral $50.000000 2ffMQs7BUEBDqfGWcwSC3EDrDoUYgtr7Jy5Jru2gSQjnQ1r8WaphZQ65g6arwMNuJasGmQupqjdqFhKocx596YGz | dUSDC -50.000000 | inv ok
+05:11:43.108 OK   wE.cross.long-BTC.0 [us] LONG BTC fill 0 toward 7881 units ($400.000000); held 0 5vv7DmKofZznxqoPdbS8neFPjYUarkEUdno38Q6HWQwZ9mivngppZLXzVNgvksSeg3QhN1Dm8YeuHq1kUfXJHPWD | dUSDC 0.000000 | inv ok
+05:11:44.498 OK   wE.cross.long-BTC.1 [us] LONG BTC fill 1 toward 7881 units ($400.000000); held 2985 4wG5R3e1qRyAMN1Uj2MA5bifyVBz1qU8JkSP1PkHyDeZazBrAsTjXApXbsc59FE2fzsyNW76p1ZQM5qUtJwmNY1c | dUSDC 0.000000 | inv ok
+05:11:45.811 OK   wE.cross.long-BTC.2 [us] LONG BTC fill 2 toward 7881 units ($400.000000); held 5970 5SppmpxefV6VnJMt89xxnd1BaD7UTpygK4NqXx25ocyVeuXrCsDAjDuzSyLubHdEwK6WFf74pK133FP79e31NsKk | dUSDC 0.000000 | inv ok
+05:11:47.181 OK   wE.cross.short-ETH.0 [us] SHORT ETH fill 0 toward 269360 units ($400.000000); held 0 3icxgddYFewGykgUCgpqmX9wmiiaWRom5ch7t6AVA3AhY3BkyKS8TsVWFUCAhykDtGQUW9Q9LpcnNZcf88gY5Aey | dUSDC 0.000000 | inv ok
+05:11:48.579 OK   wE.cross.short-ETH.1 [us] SHORT ETH fill 1 toward 269360 units ($400.000000); held 99523 44vB61CCxMoZvcZPJpWMQ2Ag9szg7bE1xPJgbcyGsmyMCk3sdFmdNLbr3rTptWuq42QMgizWpLVkTFxGwXcrFA62 | dUSDC 0.000000 | inv ok
+05:11:49.948 OK   wE.cross.short-ETH.2 [us] SHORT ETH fill 2 toward 269360 units ($400.000000); held 199046 rJv9NX64n7BkjE6w3TusikisChikuDS4Rpst6f8hrNLHrc6fJQrrb1FnoMiKNpKc5GrASGD6jPMyC2NhSHVwDq3 | dUSDC 0.000000 | inv ok
+05:11:51.246 OK   wE.canary.open [us] create portfolio 8TsBhQ4WfRNcJP6a7cja2139VLb4ueX9XUonUwVB4SM8 + InitPortfolio + DepositCollateral $10.000000 35xYgqvMrQGBHSa3k8GovTuWpBesKzNKKdX9ebjhZjZUaber4PNNpWJkhSzfoMgukABL5nvzACSvVcAnXSCdxdEM | dUSDC -10.000000 | inv ok
+05:11:51.593 FAIL wE.canary.long-BTC.0 [us] LONG BTC fill 0 toward 1773 units ($90.000000); held 0 -> 603 oracleAmm.utilCapExceeded | dUSDC 0.000000 | inv ok
+05:11:51.979 FAIL wE.canary.short-ETH.0 [us] SHORT ETH fill 0 toward 60606 units ($90.000000); held 0 -> 603 oracleAmm.utilCapExceeded | dUSDC 0.000000 | inv ok
+05:11:54.564 OK   W1.open-portfolio [wes] create portfolio B7Mp4tKrvYPVMS4zXEv3sHZAdL8nqG96GkghKTGQe9zF + InitPortfolio + DepositCollateral $40.000000 4k7NhbmhoBXR5SP92NYnXLv6zkAPsnPDKbzcU4KWziYUkj7BvGoo4zciTMYo5E9U9voAUqtAVoLLS3xkeAUjhHrg | dUSDC -40.000000 | inv ok
+05:11:55.945 OK   W2.short-BTC.0 [wes] SHORT BTC fill 0 toward 7487 units ($380.000000); held 0 3cArjPeBrYSpBREoNaQiG4KmFTQY4Tb12yMrbJG6gdemTfjQotVad65oeheKdYuUnaas1wxfWUpnKS47QXx4Ns6C | dUSDC 0.000000 | inv ok
+05:11:57.284 OK   W2.short-BTC.1 [wes] SHORT BTC fill 1 toward 7487 units ($380.000000); held 2985 2jNMUBQx8Qu4j4hdjkWWQTEu1yHveB7enAQPKmgLwRAsf4r8Nhs4JTimFXqLXCABjdmEbdKN4NZsJvrhFn3rgY11 | dUSDC 0.000000 | inv ok
+05:11:58.634 OK   W2.short-BTC.2 [wes] SHORT BTC fill 2 toward 7487 units ($380.000000); held 5970 4hZ86RDPKozwZ7rXfc7WcM11ZH8xsJ1XuP5FyV5WtvHxHHEAS43o3FiTZZr3sqVpVJbdS3E2nyDm3rt3ZzdfdMBx | dUSDC 0.000000 | inv ok
+05:11:59.973 OK   W3.long-ETH.0 [wes] LONG ETH fill 0 toward 255892 units ($380.000000); held 0 cxHi1QLceUkSEpsWj4tTNDuLiVNB4gPXWF8VsR4DKXUmSVZGByYKHuvF6G2EsuaxyNDzYPm3povA4ohmVS2ccks | dUSDC 0.000000 | inv ok
+05:12:01.349 OK   W3.long-ETH.1 [wes] LONG ETH fill 1 toward 255892 units ($380.000000); held 99523 5w8JBV84EurkX2282VBwAvYppKR2RTEJahtar812ztCZ4hahxKEQVrRZbxVytcrtjCqr9Ffb4conGDAYKJWLraPh | dUSDC 0.000000 | inv ok
+05:12:02.612 OK   W3.long-ETH.2 [wes] LONG ETH fill 2 toward 255892 units ($380.000000); held 199046 2cxp9hbgTyMun4SRUgRyHvz9yLgG2Jv5h9Xx2q9Dr9HDtc3AVvbDvhmLmhhFSvYX52Gy2GBiGS7WKVoLvz1QB6RZ | dUSDC 0.000000 | inv ok
+05:12:03.964 OK   W4.tom-open [tom] create portfolio 6Jve1ArLrCfq1qJpSRHyLBqjmZNvq2BGUymvn6aU538t + InitPortfolio + DepositCollateral $60.000000 26iuPMcUeBNLGW9XavehrU9ajatcgz2Y5SJtDQ3kKpYCyeGWZJocFhioo9dSL9wrWUET9PAidPj1t81YwFExaskB | dUSDC -60.000000 | inv ok
+05:12:05.276 OK   W5.tom-long-BTC.0 [tom] LONG BTC fill 0 toward 5911 units ($300.000000); held 0 4uU9MN2Mq11QZ7yQf3vFz18vebzVZ7hm64n9cuDjeubzBdMAtRL4Cpavt6dHzcYWPh9BG94KRJdR9hywCSuw6DqK | dUSDC 0.000000 | inv ok
+05:12:06.589 OK   W5.tom-long-BTC.1 [tom] LONG BTC fill 1 toward 5911 units ($300.000000); held 2985 2R5Uj4M7Rk515n79Sr82BbdA7MyECW134doZ5Vv4KZwprju7HqXq2wVdLUtTk4Gf3dFew8CoFkr9ofBLnfjbeqPh | dUSDC 0.000000 | inv ok
+05:12:09.160 OK   PIw.deposit [lena] INSURANCE BTC pool Deposit $60.000000 onto a fresh receipt (minShares set) BrZYTZHGGi443NhNJUWvVejx6xsQAVyeiUyQigihmekGs62bQ1z8Qo9ekryvFreASY3DqDpCRBq482XTBPAD5N9 | dUSDC -60.000000 | inv ok
+05:12:10.447 REFUSED PIw.withdraw-unrequested [lena] Withdraw without a request (expect 511 withdrawNotRequested) code=511 2huowCv5go5GXYLevuyzGPUV8ni1JYwUHQW63dsz4Wtax69LB44PVz1cLDXYzLbsL17qQLz64RFYYWycdRHY5sZj | dUSDC 0.000000 | inv ok
+05:12:12.159 OK   PIw.request-half [lena] RequestWithdraw half (30000000) 2RrxducsvXeo5EhQEGXHxNE8MEikfRtKYgVztigiqgoisPRKtXxcvJjQQgnbVdGF3VEY4Qym2gt9cCGR1CL88mCn | dUSDC 0.000000 | inv ok
+05:12:13.378 OK   PIw.cancel [lena] CancelWithdraw 2roymgaxRqrLitYxi1ujwjn8VRqKv1XbMrSqLFmFdu9oEowa2J8ZYDvUVh5TEwSRTKgYK4FLQ73MvniLB6GTx8dD | dUSDC 0.000000 | inv ok
+05:12:14.656 LANDED  PIw.cancel-twice [lena] CancelWithdraw again (nothing queued) (expect 511) code=null 5ECg9dNANG7wDMppVELExk3yJnwNn5bmgcWveMB7acz2K4S8nvm1T9nZ7xUxembQV3qhnLiRtHm712AB1JvohvK2 | dUSDC 0.000000 | inv ok
+05:12:15.936 OK   PIw.request-all [lena] RequestWithdraw ALL 60000000 5HdXbxsoaXPMkKHoLzQDK2KK19Apm6RU6PBBiRsxsNCUf7MWqegWM67bCHbSJQ5rorPs8s1WDBtdPzFv3BmFdzCA | dUSDC 0.000000 | inv ok
+05:12:17.220 REFUSED PIw.withdraw-early [lena] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 bk96NVRKAhH1sFY4K7wnW1EaeVrAR84Q7eeP6tFF75qm7zcNMFKS7krDJgZLCPYkFNwzYydXLtW1mWijjjvRqiq | dUSDC 0.000000 | inv ok
+05:12:19.710 OK   PBw.deposit [ben] BUFFER ETH pool Deposit $40.000000 onto a fresh receipt (minShares set) 2Ds9WBTk9rsQ9FZxMbLwErA9vFY9T4ihC5MBa6ggf7y8jePP3nV2eaUDSV38HQjmpocdHy5WCwg7z65UqXYgaSEM | dUSDC -40.000000 | inv ok
+05:12:20.943 REFUSED PBw.withdraw-unrequested [ben] Withdraw without a request (expect 511 withdrawNotRequested) code=511 5r6a67gMvyXktNdCDYsaLNuDVAHgR1S9YXLFyJhqekGzsrcFq1bpuc7yLPSJPqG5arPLmiv142QLcvAG11orgLsg | dUSDC 0.000000 | inv ok
+05:12:22.226 OK   PBw.request-half [ben] RequestWithdraw half (20000000) 2i6QjiD9o1xEiNn3NQBsnhXAFCFm2zuaHHx8tJekRzfRnafQALTNW9XXVnvLupmKd74QdwMVR4CzZzHUUuZJ9dcw | dUSDC 0.000000 | inv ok
+05:12:23.441 OK   PBw.cancel [ben] CancelWithdraw 39tkhEuuA2BwvH1iRVxaiKQNcbzbqp5NsUJocZSbvuA4sDJYNm4zohGkC6pRyyqNxoK4AFWWP8s5RnNWUaJ31RAZ | dUSDC 0.000000 | inv ok
+05:12:24.637 LANDED  PBw.cancel-twice [ben] CancelWithdraw again (nothing queued) (expect 511) code=null 63JvTYKweNbyi3WB5ABfZWZqSKADjSw4fWmeC9Aj9LM6LPguaKgvDN5vBxrY4mU2TvEmvxrjb5hv3vgXfoL833Rk | dUSDC 0.000000 | inv ok
+05:12:25.957 OK   PBw.request-all [ben] RequestWithdraw ALL 40000000 3pTMwoSfeKrL9t5qgKgU28sHiNxiapEspoJhnh7jgX2zf5cQy5uTjadpZKscn3jQzvkTQs7pnJvFxFs7EmXhBryY | dUSDC 0.000000 | inv ok
+05:12:27.230 REFUSED PBw.withdraw-early [ben] Withdraw before the delay (expect 513 withdrawTimerActive) code=513 4BzTph4G3kmeAQDrVAf8DgVPi8BCYrCLsqPm8EeP9jCPnsfTYDVUiDqRbsd1uoWJDc1CkE6ZoBBhWRJwp6xHVw6 | dUSDC 0.000000 | inv ok
+05:12:28.169 skip wE.pool.BTC0 (recorded)
+05:12:28.171 skip wE.pool.BTC1 (recorded)
+05:12:28.173 skip wE.pool.ETH0 (recorded)
+05:12:28.174 skip wE.pool.ETH1 (recorded)
+05:12:28.175 skip wE.vault (recorded)
+05:12:28.176 skip wE.cross.open (recorded)
+05:12:28.347 skip wE.canary.open (recorded)
+05:12:28.760 FAIL wE.canary.long-BTC.0 [us] LONG BTC fill 0 toward 1773 units ($90.000000); held 0 -> 603 oracleAmm.utilCapExceeded | dUSDC 0.000000 | inv ok
+05:12:30.110 OK   wE.canary.short-ETH.0 [us] SHORT ETH fill 0 toward 60606 units ($90.000000); held 0 3triGLZMQRVueGYT9RdCfQwQLfGiBRZznyeVQrsc2wdr4egjKm4vDrVCe6hKuLMgEP4x3XnFZk7PZoXv6RcekQZe | dUSDC 0.000000 | inv ok

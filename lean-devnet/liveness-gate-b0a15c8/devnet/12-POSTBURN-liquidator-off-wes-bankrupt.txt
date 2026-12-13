@@ -1,0 +1,10 @@
+liquidator pid 351396 stopped
+23:03:44.152 GOTO BTC +7.50% / ETH -6.00% (wes-bankrupt) from BTC +1.50% / ETH -1.00% @slot 532421425
+23:05:47.370 GOTO done: BTC +7.50% ($53750.000000) / ETH -6.00% ($1410.000000) @slot 532421939 after 123 s | conservation OK
+23:05:48.464 STATE wes-bankrupt @slot 532421943
+23:05:48.465   BTC Active mark $53750.000000 (+7.50%) | oi L 13792 S 13792 | raw L 13792 S 13792 | adl L 1000000000 S 1000000000 | insurance $85.001000 insFronted $0.000000 cumFronted $0.033681 cumRepaid $0.033681 (insFronted + cumRepaid == cumFronted) | buffer $25.001000 cumBadDebtPaid $0.000000 | realizedPool $0.000010 totalPosPnl $0.000000 rewardPot $0.917055 activeLegs 4
+23:05:48.465   ETH Active mark $1410.000000 (-6.00%) | oi L 329966 S 329966 | raw L 329966 S 329966 | adl L 1000000000 S 1000000000 | insurance $25.001000 insFronted $0.000000 cumFronted $0.231040 cumRepaid $0.231040 (insFronted + cumRepaid == cumFronted) | buffer $65.001000 cumBadDebtPaid $0.000000 | realizedPool $0.000005 totalPosPnl $0.000000 rewardPot $0.831290 activeLegs 4
+23:05:48.466   cross: (no account)
+23:05:48.466   vaultLp 2JS1Rvvizt6C9ANkvYgJrtD7P5jgqy6V7fNykxJENH68: capital $391.131472 lockedMm $10.749467 totalMm $10.749467 totalIm $21.498933 | BTC S 6305 posPnl $0.000000 lockedMm $7.999469 cachedMm $7.999469 cachedIm $15.998938 unsettled $-18.915721 | after siblings: eq $374.798361 vs MM $8.472344 healthy || ETH L 74074 posPnl $0.000000 lockedMm $2.749998 cachedMm $2.749998 cachedIm $5.499995 unsettled $-5.555748 | after siblings: eq $368.937126 vs MM $2.611109 healthy
+23:05:48.466   takeover DhJNSFV4XjbBdw44Vdm9Vv8bkPVCTnCe18mRCuzpFSgW: capital $45.000000 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | no open leg
+23:05:48.466   conservation OK: V=$806.630637 SPL=$806.630637 C=$604.878277 I=$110.002000 R=$0.000015 F=$1.748345 B=$90.002000 (C+I+R+F+B=$806.630637)

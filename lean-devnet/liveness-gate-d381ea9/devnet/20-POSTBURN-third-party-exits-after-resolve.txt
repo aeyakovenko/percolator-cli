@@ -1,0 +1,17 @@
+05:54:07.324 wes wes-pfl: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+05:54:07.647 FAIL WD6.wes.withdraw-all [wes] WithdrawCollateral of ALL capital $0.000000 -> 103 invalidParams | dUSDC 0.000000 | inv ok
+05:54:08.848 OK   WD6.wes.close-account [wes] CloseAccount (portfolio rent back to the owner) 3VqTukLfbo27x1k3gLRCGeZHmatSeCwSGCH1Hrvoc232o2RdBePxdJJ7MyjtfQGrEx3KSbe74GHTFGAs6PZGTPDr | dUSDC 0.000000 | inv ok
+05:54:08.892 tom tom-wd: {"capital":"77403522","im":"0","lockedMm":"0","legs":[]}
+05:54:10.290 OK   WD6.tom.withdraw-all [tom] WithdrawCollateral of ALL capital $77.403522 2DVsTMEXTiUsgzCvQVXGeNd1PETahU8Tfd3kaHtS3XXjAHXNLTw12C78mmFzm1pczWvj9SRFnYmKHd8i4UjWJuD1 | dUSDC 77.403522 | inv ok
+05:54:11.499 OK   WD6.tom.close-account [tom] CloseAccount (portfolio rent back to the owner) 58an73JY4W82Unuhcqs7rgBgPfS32YoDhSuPmPyVR7nQz15PZST62amFe4jGdniAsx6kaEFaVL4bAvWNS6MxokTw | dUSDC 0.000000 | inv ok
+05:54:14.184 OK   LH2.request [lena] RequestWithdrawVault all 592584 2oras8sCXcNp1J2a1tMimP2UCK8qGVTCAdNDaJf4EJYUx26TYobHbQAVvD3bmBeRfp5DCXekzAUark7NgnieTCbF | dUSDC 0.000000 | inv ok
+05:54:16.758 OK   PIw.withdraw [lena] Withdraw all 60000000 queued shares (predicted 60.000000: live 60.000008, cap 60.000000; market insurance 60.001009, insFronted 0.000000) 3UzWX8hMSxfkSgKaFw4bQkegBUM5um3QiXYVgCgU3vrwiHv4xHUMUBfDkz4Xow3UH2jnP9yE8WtFPbyiohXFgnXr | dUSDC 60.000000 | inv ok
+05:54:18.026 REFUSED PIw.double-withdraw [lena] Withdraw again with nothing queued (expect 511) code=108 3WTiPfRyo7zf2P2gKTQZTZEgc2MyBT51oS5ECU3xjbf1zrkL8vdZAyXw5AMFUfxXMqieTRnabypnTyWBwJS7YgVS | dUSDC 0.000000 | inv ok
+05:54:19.280 OK   PIw.close-receipt [lena] CloseReceipt (rent back) 4pc8k9Z7ieHx8P4th8ZBSDz6n34TBtonKW94nzqWdVLVJDGqYQQrAadyFcDvYQ1aMxgTjF8fGG19HKAjVXMhynsZ | dUSDC 0.000000 | inv ok
+05:54:21.859 OK   PBw.withdraw [ben] Withdraw all 40000000 queued shares (predicted 38.561129: live 38.561129, cap 40.000000; market buffer 38.562094, insFronted 0.000000) 2ygR4GUa5q7No2aaScjMB55gAspzbo9ycZEU3MBwwvWgkvSgBbPzT4NYcGBpk3mptj5NEbyMh1tuPsqzHXe5YPQ4 | dUSDC 38.561129 | inv ok
+05:54:23.103 REFUSED PBw.double-withdraw [ben] Withdraw again with nothing queued (expect 511) code=108 gkGewoWdBxgf1oiWVd5hnBoHYTuuF1zMwfGu5ALq6wSEX8kYgJzME8TJyeHi3kuwHH6j7dWCgoaXRx4A86gyZm5 | dUSDC 0.000000 | inv ok
+05:54:24.365 OK   PBw.close-receipt [ben] CloseReceipt (rent back) 2HVEarxBQJnCTi2QWHEwdCMctrhUFkvvxM3UjcDjbcycw5ViTqLqZgMKx2e2n16YTVcs5QvboHHkvaRJJqRyTxAo | dUSDC 0.000000 | inv ok
+05:54:25.482   waiting for slot 532524349 (vault delay; now 532524095, 254 to go)
+05:54:55.537   waiting for slot 532524349 (vault delay; now 532524221, 128 to go)
+05:55:25.602   waiting for slot 532524349 (vault delay; now 532524345, 4 to go)
+05:55:29.220 OK   LH2.withdraw [lena] WithdrawVault all 592584 (predicted 282.893839, cap 282.893839) 5XciXmXE9mnw5pXEh12G6hjNTjPrRH45jbaHu3zuG59cuoz2DD561P8BPrAbdsqwkaKSJcJ4jgVYiX3tVGqXi6i3 | dUSDC 282.893839 | inv ok

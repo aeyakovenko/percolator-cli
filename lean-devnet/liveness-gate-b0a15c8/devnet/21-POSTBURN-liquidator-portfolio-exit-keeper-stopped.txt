@@ -1,0 +1,3 @@
+03:51:33.503 {"capital":"45000000","im":"0","lockedMm":"0","legs":[]}
+03:51:36.562 OK   fX.liq.withdraw-all [liq] WithdrawCollateral of ALL capital $45.000000 4o5K3WMtiThkqh9zneMuvLtYrfqbZXrLmwfn7N1jXkFSn5jp1V3y2UY1HdoLsUXVAh291JAE4yccY1RiMQgmybaj | dUSDC 45.000000 | inv ok
+03:51:37.868 OK   fX.liq.close-account [liq] CloseAccount (portfolio rent back to the owner) 2sKVWUv3FPYBsjw79rkB8azqNzKpsLZEWMp9WFWNoF4fHUapKQDp7JYFHSbESadC49hpQGSiv3DfEXy38Derrudz | dUSDC 0.000000 | inv ok

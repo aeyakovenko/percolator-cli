@@ -1,0 +1,4 @@
+driver pid 852986 stopped
+Sun Dec 13 05:14:37 UTC 2026
+05:14:38.879 BTC {"mark":"53750000000","status":0,"insurance":"85001000","insFronted":"0","buffer":"25001000","oiL":"13792","oiS":"13792","rewardAccrued":"917055"}
+05:14:38.924 ETH {"mark":"1410000000","status":0,"insurance":"25001000","insFronted":"0","buffer":"65001000","oiL":"329966","oiS":"329966","rewardAccrued":"831290"}
