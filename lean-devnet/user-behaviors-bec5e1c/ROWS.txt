@@ -1,0 +1,276 @@
+136 rows (136 distinct ids); every row's invariant check: 136 ok / 0 bad
+result: OK = landed as the user intended | FAIL <code> = the user's intended step was refused | REFUSED <code> = a
+misuse attempt sent WITHOUT preflight and refused on chain | LANDED = a misuse attempt that landed | NOTE = operator row
+
+FI.deposit                         ines  OK                                            -100.000000 inv ok  333WnwyLB1YyTmyPCbhaUZyXXBGF1AvMMtEw6cvhbErwbHUDGx9HhgLgJ89uXouFSgSgXV92VditQ2UFuHBCY6aG
+    INSURANCE ETH Deposit $100.000000 (NAV I+F = 200.000000: I 147.748197 F 52.251803 B 20.000000; S 200000000; predicted mint 100000000)
+FI.withdraw-unrequested            ines  REFUSED 511                                     +0.000000 inv ok  59xJBG8HGobcBvAVSmiRaNeEbaXWYAoBSHBj6eeDAXbhNCzuKuZ8cYmvES5bJPBJe9pNyZjn5rW8EM3xrmRtU3Hy
+    Withdraw without a request  [expect: 511]
+FI.request                         ines  OK                                              +0.000000 inv ok  4k9jA5CXQjvUnBh2FuZ2ARD5YpBbnWPXpokbmhFCU9YJp1CkRUYdWea83sHf7UAbSZLmV2TsLEd3zo8xa8C5rLnh
+    RequestWithdraw 100000000 shares (predicted exitCap floor(sh*(I+F)/S) = 100.000000)
+FA.deposit                         axel  OK                                             -50.000000 inv ok  2KcSxNMv4bJkXV2VriHppb77DoiBuYEA59rPYoXPxZ7ZYFu7T8otgoiUn5egXAWwzFmGHbLoELrNCJsf9hw7fCQu
+    INSURANCE ETH Deposit $50.000000 (NAV I+F = 300.000000: I 247.748197 F 52.251803 B 20.000000; S 300000000; predicted mint 50000000)
+FB.deposit                         bea   OK                                             -50.000000 inv ok  5LHPzBzNpmx13idnuiqMqTQVkCvdftnH6P7LRjCEbuP4n7k69sxGJWCTab6HSi6eEFSzrdMxFBb7u4vS4NFr5BVH
+    BUFFER ETH Deposit $50.000000 (NAV B = 20.000000: I 297.748197 F 52.251803 B 20.000000; S 20000000; predicted mint 50000000)
+FB.request                         bea   OK                                              +0.000000 inv ok  5dJAFjy5iR5GiHFXiYpj9YndvXEhRayKM4mTrLaJQnmD1VoWurQUMBQGTrdjQwLCux5CsBqJ3tUo2X5qkXtFhtJ4
+    RequestWithdraw 50000000 shares (predicted exitCap floor(sh*B/S) = 50.000000)
+FIB.deposit                        ines  OK                                            -100.000000 inv ok  4j7tNTLjRonc1jDPCa7PP6c8tYkZW8jctkphNoKSZfmt8AjhEmfDe3A6smsJ7rvs33es1ZoGncHW5Dv97TkT5VR5
+    INSURANCE BTC Deposit $100.000000 (NAV I+F = 200.000000: I 200.000000 F 0.000000 B 20.000000; S 200000000; predicted mint 100000000)
+FIB.request                        ines  OK                                              +0.000000 inv ok  4NLzGofaUdsuSE3x2q1na964p2DoNL3HBRXjP33yRw27uHUEaJR5ZY74FqkX3kGEqjDmaF79sDzL736rBAcFDLVj
+    RequestWithdraw 100000000 shares (predicted exitCap floor(sh*(I+F)/S) = 100.000000)
+FBB.deposit                        bea   OK                                             -30.000000 inv ok  5Xvjj9NaFZLuK2SvufvFYnc42axNx8UwZjTeewaCj9jYqBYHBtKJfCpDzQTg6eQUR4YxFFiVXAedQYemQuMtB2U2
+    BUFFER BTC Deposit $30.000000 (NAV B = 20.000000: I 300.000000 F 0.000000 B 20.000000; S 20000000; predicted mint 30000000)
+FBB.request                        bea   OK                                              +0.000000 inv ok  2L52afVfZdCCMdrqzXzo8J4LwuZWNEZXWh7gYmLHRB9UJUueyGjQdjaoGeV2FhVxUKqEZXpqryjDaYas6ToSstCy
+    RequestWithdraw 30000000 shares (predicted exitCap floor(sh*B/S) = 30.000000)
+FI.wd-min-cap                      ines  REFUSED 515                                     +0.000000 inv ok  KDmiYuvemmo83Rz4R6xpPjx6aKTMzg2mAuhJqppNw12fqmmBNBr6fQ7KJ6LfePY4KUCkaNc6hwJGB5oLzrzTMYm
+    Withdraw 100000000 shares, minPayout 100.000000 (cap) | predicted 85.070913 (live floor(burn*I/S) 85.070913, cap 100.000000) | I 297.748197 F 52.251803 S 350000000  [expect: 515 minPayoutNotMet while fronted (live < cap)]
+FB.wd-min-pred+1                   bea   REFUSED 513                                     +0.000000 inv ok  3hUhwvQxrj7JmdGMsfZmz7ZWXUtphjeAhpVM7ijJeSLJaxbv1PVRyoS8vPBuu61FEoM7jASxeXvcYQ2GYBh2E6hf
+    Withdraw 50000000 shares, minPayout 50.000001 (pred+1) | predicted 50.000000 (live floor(burn*B/S) 50.000000, cap 50.000000) | B 70.000000 F 52.251803 S 70000000  [expect: 515]
+FB.wd-min-pred                     bea   OK                                             +50.000000 inv ok  63fzuESi3aK3DfYRgNeiWMjXiqmkUy13fDnc7f4oNgpdfCfMyUPGmd4ygvmUTQHtdyU3DHPpkqk86ZHN9UDfadmy
+    Withdraw 50000000 shares, minPayout 50.000000 (pred) | predicted 50.000000 (live floor(burn*B/S) 50.000000, cap 50.000000) | B 70.000000 F 52.251803 S 70000000
+FB.close                           bea   OK                                              +0.000000 inv ok  3auYJ2uVpcYcveaFRENDxgYgqTkts4XSvAjtcG6uZGC7sZdhgkJ3eF2E8cYxrCfK3MJupEAk9huq29D51eBCeErW
+    CloseReceipt (rent back)
+FK.repay-refresh-loser             kim   OK                                              +0.000000 inv ok  2h581D9t2VDSEDZo6BQR7CSiW2v4iJjC1ssgDMoQtQQJRaCPSh3T2Hmy7r12XCeYi1JgJNtaBhE1e1PwcjJxYUdt
+    RefreshLeg ETH leg of 7xnjtni9 (permissionless; the loser that owes the ETH front)
+FI.wd-min-cap-2                    ines  OK                                            +100.000000 inv ok  vHaKpZxAFmNfs3B7Fbc1ZEXitAyLc5e6SCgvqg7KAwYssXCGMH7mpzs7tpacWLaHLdDkzzPV8tPybcvcs2UDW8r
+    Withdraw 100000000 shares, minPayout 100.000000 (cap) | predicted 100.000000 (live floor(burn*I/S) 100.000000, cap 100.000000) | I 350.000000 F 0.000000 S 350000000
+FI.close                           ines  OK                                              +0.000000 inv ok  5d7x9X9nrsdv7QLxyRaxpo5WUSaoBCD4X5BPiV6zPcz6nNPBrcDfNU6EGJaqPCmrSpadXmojzitLzAqSN8omnQEQ
+    CloseReceipt (rent back)
+FA.request                         axel  OK                                              +0.000000 inv ok  2VoVszJAHbt3nfpAEPuTjSu5jPwrvwgZMzpupR3ZcRTiPr3j4nb16DWdWJk95udSvsYNzEa6vWUvTKoPeVmMrdca
+    RequestWithdraw 50000000 shares (predicted exitCap floor(sh*(I+F)/S) = 50.000000)
+VL.1.deposit                       lars  OK                                            -300.000000 inv ok  2HLYSY1pVceGZAuvPWzmqotzUn31Kz1SWJ2i3TmZajnkKJ4Y7FCsGBQMjiSEATA3dLgBo3V2CfkidMgzHvB8E8Tr
+    DepositVault $300 (fresh receipt, live mark)
+VE.open                            vera  OK                                             -10.000000 inv ok  2pBHywMNwXiQsnMJCMDHi57G1HiyPc2VVz3n1hV32X7YeqM8dEqwR7rYumPjisZy43LZjX6Gex852hjqiVwMVhec
+    create portfolio HcaL9SJa8XprukL319FyvJLfit5D6MqWRA7jBDB5mDDy + InitPortfolio + DepositCollateral $10.000000
+VE.short-BTC.0                     vera  OK                                              +0.000000 inv ok  39ntsim62VoLKCxFbSxfiB6rKFqhRZg5W8tgsWTVSiY5FZ9qwTsUpGqe19rKrJZQT5L1zLUrkDbVnJa6HzWsJnoW
+    SHORT BTC fill 0 toward 3601 units ($190.000000); held 0
+VE.short-BTC.1                     vera  OK                                              +0.000000 inv ok  3g7ARWLgcYqk8tGUCeP6FppUxAVzz1XtEZWPtCrJidJrGLXsYwqe9bxjxTo9YBPztLk5LMuh232cAyN3i8978TH3
+    SHORT BTC fill 1 toward 3601 units ($190.000000); held 2985
+VD.open                            vlad  OK                                             -20.000000 inv ok  kFuW3x25s5J4RJXFgep2W9gKpjnt8sCbLmPHMgnA2nuw6ve7XkAVzySkfJQzEHt8MzVZnWSDa2B6SmTKikDGHej
+    create portfolio 6ZuvbDtrCc5KAqtBCJy8Lx3Hpm83sKuQgh5c94MPHP8B + InitPortfolio + DepositCollateral $20.000000
+VD.short-BTC.0                     vlad  OK                                              +0.000000 inv ok  THaSXKkj1ATq2CQ12TMFaSGrm4DohcNnLoTRm2nPhjFMkjA4G95SANBVja6eXrJcm69X27yn7y5RuBvj34wA47N
+    SHORT BTC fill 0 toward 3601 units ($190.000000); held 0
+VD.short-BTC.1                     vlad  OK                                              +0.000000 inv ok  5x8Wg2ZunLtAh5zahMd2n1g63CggVVRddkiqj1PTEdxSPT2Xg4mE67aYZNbuMaqjBkUuJdaoQxFbBaiEqK2DfgbB
+    SHORT BTC fill 1 toward 3601 units ($190.000000); held 2985
+VD.long-ETH.0                      vlad  OK                                              +0.000000 inv ok  5yiEszEW6QqoQoLPhCHqC2v5SXBQq5BNRkpkW489asMKCEU4TtJ9gibvkY5bMBAZ2WE9p12XP4uY76F4XU4xWFZx
+    LONG ETH fill 0 toward 120063 units ($190.000000); held 0
+VD.long-ETH.1                      vlad  OK                                              +0.000000 inv ok  4tNQYpGTaroEPnawMEEbtALfMBy2iPVyY9GbqyP5CBPDYoFV113To7fMmQ9JaJ8137EntV8vQXoR1Sc1D2ZfNo8N
+    LONG ETH fill 1 toward 120063 units ($190.000000); held 99523
+KI.open                            kim   OK                                            -150.000000 inv ok  2Xg1FkvNwvBgmMJtYDjuWsqw3QGmmHVnddkQphzGaDRMH3EwaodSa4VGwV8AA78eFVYupXcCTZiaYFq9HsPqxPn
+    create portfolio HG2b61kAJXRxMPeN9MT9paJ9uLZt36nwLvhxDwNGFBdy + InitPortfolio + DepositCollateral $150.000000
+AX.open                            axel  OK                                             -30.000000 inv ok  4q7LwPp91dtwc8mFyp1ngkkofk3faHBPMZdXgBjhyaShLfzBtHV1nS8ic6LHtt9n8djxznu99cjz5qZ2z5zYgsDU
+    create portfolio 7joaRmDgHcGfFSgp1qbZcn49g2gqGrvmgRR1QLcwLhw9 + InitPortfolio + DepositCollateral $30.000000
+TA.open                            tara  OK                                            -200.000000 inv ok  555gGvbwVvYe8dYquDg6KkN4YP1WRSseaKwM2srbZZaFXC9kGWxVXXYjZV7ER5CXtP9cq9rSF7pfohuKr8pAWdFS
+    create portfolio HQw2DmHYvJ4fW3w3427TVZQ3vUSXqUicGbZ5UjC7piSN + InitPortfolio + DepositCollateral $200.000000
+TA.long-BTC                        tara  OK                                              +0.000000 inv ok  4P6BJzZBsUA2Wd3ZAXoCuvfqeeXF1u6YeVyemh3oHqY5Fs7vDCNgSrDNzDNZJfLsh8qb6A7T7X3mLKhNNQ4nRPwB
+    open LONG BTC ~$300 (NETTED; AMM inventory-increasing)
+TA.add-long-BTC                    tara  OK                                              +0.000000 inv ok  5anNfoSwRqN7EVmztgfL8eHQ6nG9H7pkVzYUmaQhvEtqszkr6kQVqeaHBGXw27Zvb8Nh8ESuGQ1t33YrPWzM9cpR
+    add LONG BTC ~$150
+TA.partial-close-BTC               tara  OK                                              +0.000000 inv ok  4YMEKf3s7jkBeAPLeQRqt1xxxLvEhizg29YRPoSbH4H5V4gwW8RCwZpR4gKkAPbgqLRdLnAYWCK5G47vxvrDoXRM
+    partially close LONG BTC: sell 1/3 + 3 units (NETTED)
+TA.short-ETH-cross                 tara  OK                                              +0.000000 inv ok  3iAQM1TmRYb3SgY7idXVYSb26262Qj1fSJtQQaVZXakHKNdK4z4WTyrKERK5nTRw9gTP2biHfCsuvyLhqAATAa3E
+    open SHORT ETH ~$300 in the same portfolio (cross: long BTC + short ETH)
+TA.add-short-ETH                   tara  OK                                              +0.000000 inv ok  42Vou5tdKA8cmnBeLmwx9SsPejxooY93fZUitaPwm93dif8SjT1HommRku7Rz46uzUtmxe7A2kLfRyJk9BM5XdA2
+    add SHORT ETH ~$100
+TA.withdraw-too-much               tara  REFUSED 107                                     +0.000000 inv ok  316fgSi9NiEztfJr7s8P9DJpauTNxY3RzMZVJNxFdWAmgyz7yKBXQcM1Jx9gaR5MkzGHgwnQStdqJLtHCJqcMuCi
+    WithdrawCollateral of ALL capital with the cross open  [expect: 108 (IM)]
+TA.withdraw-5                      tara  OK                                              +5.000000 inv ok  5Z6DG7uwUYzSnUfmTXYFRSDuwEKFhTnh5b9T7gvDzCQg1HnTMGAbEuJhc3zzVZEhXF5GSwToueGwGvdQ8v4zwuzn
+    WithdrawCollateral $5 with the cross open
+TB.open                            tara  OK                                             -12.000000 inv ok  VwuU8FUXnqHLdqCqDcAU7S1Vw8BdP3u7ewSrumEVC86vSnp725L95FpW3gVAiL9E2Gyp9md7wPMRhjx8gnDiTg3
+    create portfolio 4Vu1pFbv7HJP5aaPRXyGTRv4mTLUZDDNYUHDp7PiAodv + InitPortfolio + DepositCollateral $12.000000
+TB.short-BTC.0                     tara  OK                                              +0.000000 inv ok  5jyy3inevMJXUWNbfVCxs8eAsko2C2FvSyuJ3kXS4auPsTNF3zrALharGxkQDgdBTq4wd3mo97TGuqjXPTguXCjo
+    SHORT BTC fill 0 toward 4094 units ($216.000000); held 0
+TB.short-BTC.1                     tara  OK                                              +0.000000 inv ok  dT1EaPCRsw51gR7rvcGouJi7xmjgeDA8nb2SiCmHiJo8tzS1t9J6rQJVBGvzRweSir2a9vCcEEyfu7KSth5BSif
+    SHORT BTC fill 1 toward 4094 units ($216.000000); held 2985
+X1.edge-VB-mode0                   axel  REFUSED 116                                     +0.000000 inv ok  66n8UcazL8q662PLh9uBtrtVos5kRDGpweFRkE1hFH78vz5G764irGXxdFuZrVDs3M3jiwxdjg3Rjjs5SrsdToAt
+    Liquidate mode 0 BTC leg of CWZanuqr (victim before: capital 0.000439 lockedMm 1.793500 legs BTC:2:1360)  [expect: 116 positionHealthy (exactly at MM) or 103]
+X2.edge-VB-mode1                   axel  REFUSED 116                                     +0.000000 inv ok  4G5e7AoDBt5m5Y624omxStoVCf8dbXFaw3CEFXXxNooqz7kMkWhezBvMNssQUsRnW21tgGZLQbnDD3F8zseWM5e4
+    Liquidate mode 1 BTC leg of CWZanuqr (victim before: capital 0.000439 lockedMm 1.793500 legs BTC:2:1360) into 7joaRmDg  [expect: 116 (eq >= MM)]
+AD.open                            axel  OK                                              -5.000000 inv ok  pdu7t9NAxZfQKsapp6YSiNudPbEMLMuBg9hP55EvhLBYoUdwK4TfqEyiteb8WcukACN2kdrMXos1h7iQCpmLNpR
+    create portfolio 22LMCzjRSqVnDBSJ2BDXzvH2jxYm43pUniVEuhv9BdeD + InitPortfolio + DepositCollateral $5.000000
+AD.dust-long                       axel  LANDED                                          +0.000000 inv ok  3w93XFa5JhskirqQZj62UMyXyiPNEzHj1QjPssS67RFgJZbJ9sJNKmmtHmPuXBajtRt5KY2asSzFGNnuqS59AyaB
+    open LONG BTC of 1 unit (dust; AMM inventory-increasing)  [expect: lands or min-size refusal]
+AD.dust-short                      axel  LANDED                                          +0.000000 inv ok  3qK9cawPqSyK9uX84emUnUabsdXKes7moq18fwpgFkAWsdsqtWPJ91Gm5ssQMRgURfRYxa1c9hYnV3dxDZTLb2U9
+    open SHORT BTC of 1 unit (dust; AMM inventory-reducing)  [expect: lands or min-size refusal]
+AD.exit.withdraw-all               axel  OK                                              +4.999904 inv ok  2wKLMZecgpLoJ6rjASTkNBqQvbPQyYGwhbKhiViat2p5YGFDXmsKU3rAJ1TSnsssCTbiPfCojy5fGeGbdKCL8Wrk
+    WithdrawCollateral of ALL capital $4.999904
+AD.exit.close-account              axel  OK                                              +0.000000 inv ok  21PDRqJNiMZdhBEdk2GFTZMgaoZzFHJqGrWKrrffA6xYbNQMzGtxgETMnBKxDNguimTdXtBSAj1JJqXDvZg3DAbu
+    CloseAccount (portfolio rent back to the owner)
+AD.reopen                          axel  OK                                              -3.000000 inv ok  4D8ZLf4s5TJi8gNyY9rfkuvg53jVZdMmENWnQXiSUzhfqLjFhziq9V9qh4HZUJcT56AQZ8eMwLLCHPMAr1YF3WT8
+    re-create the SAME portfolio address 22LMCzjR after CloseAccount + InitPortfolio + DepositCollateral $3
+AD.exit2.withdraw-all              axel  OK                                              +3.000000 inv ok  27XBP5LfQj79cKnN2J23PvBcqceNeo2nsQu3yiat5THq2FsVzMC73nvhmkubQQzt6UvqmsqUFoBLJLrWQigc7z8o
+    WithdrawCollateral of ALL capital $3.000000
+AD.exit2.close-account             axel  OK                                              +0.000000 inv ok  4qnmj1Yvd55ZQLQ9GQ83TmGDhGqNHYeNcuCkUsSyB8xjCUqSDdupVmdUwYd3ZbqKbn2V1pJSb3548bqrfrWwzzs7
+    CloseAccount (portfolio rent back to the owner)
+VL.2.deposit                       lars  OK                                            -100.000000 inv ok  5WeSFYMn8VQFU248seQe7EMj6WhWFy3FBFpv2x3vREp53ZSNdpKMsgKBmMYteVW4NL4mGR7em1P6vbJe5VnejZsq
+    DepositVault $100 (top-up DURING the price move (BTC -> +8.7%, ETH -> +3.5%))
+K1.vera-mode0                      kim   REFUSED 103                                     +0.000000 inv ok  425icJVHpFRKy1hfNegw6KpKrfEpz3kE1LnrTcGjv9UYhEj9FKkL68D2XYi3rHDwhAPYgv8xiYRB1uVgEaCd21Tb
+    Liquidate mode 0 BTC leg of HcaL9SJa (victim before: capital 0.000000 lockedMm 4.067330 legs BTC:2:3601)  [expect: 103 (solvent: shortfall 0 => takeover only)]
+K2.vera-mode1                      kim   LANDED                                          +0.978571 inv ok  opvxs1jzDHsCoLSzwwmpUxqoNeVQ1DXT2nXHPMzxs7zzqb2aorRrZhg8BJF9e3TVcgUWR1QJeS2XfQv2pJWZJgP
+    Liquidate mode 1 BTC leg of HcaL9SJa (victim before: capital 0.000000 lockedMm 4.067330 legs BTC:2:3601) into HG2b61kA  [expect: lands (takeover into kim)]
+K3.VB-mode0-bankrupt               kim   LANDED                                          +0.000000 inv ok  3UAfGLDgHgub8J3TfkjNKkgkyaRmuja6yL2LuReyWpSJ1VwCk4vqyXstnPBJvQbouGEH6SmtA9NWfH6puNB1bcKs
+    Liquidate mode 0 BTC leg of CWZanuqr (victim before: capital 0.000439 lockedMm 1.793500 legs BTC:2:1360)  [expect: lands; buffer pays bad debt; fee 0 (d5eec50)]
+K4.VB-again                        kim   REFUSED 125                                     +0.000000 inv ok  4oh2MtY5Dz28Pv9bswtSEVDm3ZKcJBLSVQStMfzA2yvtTxU6U3bQtxoqLgj4EWZPqSJ1o6dZR7kFqfJ8QDXfennP
+    Liquidate mode 0 BTC leg of CWZanuqr (victim before: capital 0.000000 lockedMm 0.000000 legs )  [expect: refused (nothing left)]
+FL1.flash-taraB-full               -     NOTE                                                      inv ok  
+    kim flash keeper 4CAqsF (kim persona, zero standing USDC) one-tx takeover of taraB whole leg (4094): SIMULATION FAILS ix#9 122 stalePortfolioLeg (the close fill is capped at maxFillQty 2985, 1109 left open in the keeper portfolio). Not sent.
+FL2.flash-taraB-2985               -     NOTE                                                      inv ok  
+    kim flash keeper one-tx mode-1 takeover reqQty 2985 of taraB + close + withdraw + repay LANDED RonTYyTgykTVsXBUMPfgJutAkHXFXDAEQkTH8VTXPGeKHi1ubRGP8pFtpQYJS8CJC851Fo5ShjkgqcfEaVkjiDJ keeper net +0.600209 flat; victim capital 0 -> 2.937083, 1109 left
+VE.exit.withdraw-all               vera  OK                                              +3.088759 inv ok  5g1oMxzmjirjhKQnMyGbMEcsnWr56Ljds9tN1HLRJw65H94WFG1DpmgMRFEuJFgDx8Mekk65u8VFcwQYgtYNiwqz
+    WithdrawCollateral of ALL capital $3.088759
+VE.exit.close-account              vera  OK                                              +0.000000 inv ok  38Vg2PnqFgstkuisWm1xs24xws1Do35NqHdZqXpPZhj8UYLFpbmScPRGU1F5mxzipV68s5S9NSmcrzuCnv9MfFr8
+    CloseAccount (portfolio rent back to the owner)
+TB.close.close.BTC.0               tara  OK                                              +0.000000 inv ok  5zp82awvJ3ZpdMNbrqmVvARykyEYRvbPt4a7RPeHWFuTH1niTn7HSpJt8eeu5SPkyaWQAztcz1jRBwjHAdhDTSYh
+    close SHORT BTC 1109 units (NETTED fill of exactly the held size)
+TB.exit.withdraw-all               tara  OK                                              +4.365558 inv ok  4voEfiuRpmzngMMDemC7KPwcSSnxxMRV3Wvv5SKi2N7DjsdhHqGLB1KWU7J8aHZPJEHrX1v5VnTiW3ee72qzKqCg
+    WithdrawCollateral of ALL capital $4.365558
+TB.exit.close-account              tara  OK                                              +0.000000 inv ok  5bkP4KwVkPuUFys6Kw18fdGZ8igdUdm2E33Yofm2yaiQovExC4gkdNtCDwB9P6DcaGf4kbdiutqYGy8ZJtH7j1g3
+    CloseAccount (portfolio rent back to the owner)
+KI.unload.close.BTC.0              kim   OK                                              +0.000000 inv ok  2shn1JbNrCenznvXXheSiiMRHf62LsHcCn8ikLfsvxD8pLnqQqM9iqHuzkn9NKEPLy61ej9rioXzBviYPXgKSJk3
+    close SHORT BTC 3601 units (NETTED fill of exactly the held size)
+KI.unload.close.BTC.1              kim   OK                                              +0.000000 inv ok  euZ9n68aT9LMJjYZbHeQo8ppcTEnM62QdQYQcwEuka3kKBkzCuo9dRMVscqoEU38Lth3dkbscK1cwRJnHiK5NUS
+    close SHORT BTC 616 units (NETTED fill of exactly the held size)
+FIB.wd-min-cap                     ines  LANDED                                        +100.000000 inv ok  z4tvfAJByZcPsxbEneRV8VyPv2eNPVXuKFQG8ditDEMPxYAuHmdBRvY5tUhgrKM3zf9j9eKVLYUkNy5SYUdAAqP
+    Withdraw 100000000 shares, minPayout 100.000000 (cap) | predicted 100.000000 (live floor(burn*I/S) 100.000000, cap 100.000000) | I 300.000000 F 0.000000 S 300000000  [expect: 515 while BTC insurance is fronted]
+FBB.wd-min-pred+1                  bea   REFUSED 515                                     +0.000000 inv ok  4Xp3SLUtWCHx9yk6C6Sf9V9WSiAMhPcMzwnD9KY2tSUeGu2fpRrUXu4fbSRbQZdMKwWLMNFsBsdqqJ6NcMLhhz9E
+    Withdraw 30000000 shares, minPayout 29.770733 (pred+1) | predicted 29.770732 (live floor(burn*B/S) 29.770732, cap 30.000000) | B 49.617888 F 0.000000 S 50000000  [expect: 515 (buffer kind)]
+FBB.wd-min-cap                     bea   REFUSED 515                                     +0.000000 inv ok  4LuwGvhUVvwCSsqDdNZ5Xhm9xx6L4YLR5aFTKSfqXWNSGUEaKYEYuS5o8KxjziqYK9CsTRpZTVy9U5UUSfd6zWw4
+    Withdraw 30000000 shares, minPayout 30.000000 (cap) | predicted 29.770732 (live floor(burn*B/S) 29.770732, cap 30.000000) | B 49.617888 F 0.000000 S 50000000  [expect: 515 if the buffer paid bad debt after the request]
+FBB.wd-min-pred                    bea   OK                                             +29.770732 inv ok  5LNDgKbBhqow1vJw3Jz2wTvTUJGzr7RgkdFJdk4ar6rxZBXmRyo5VYdRY2RUc2cmE5wjuSWbPYW8SvhQxswxy675
+    Withdraw 30000000 shares, minPayout 29.770732 (pred) | predicted 29.770732 (live floor(burn*B/S) 29.770732, cap 30.000000) | B 49.617888 F 0.000000 S 50000000
+FBB.close                          bea   OK                                              +0.000000 inv ok  5wyxsLRE4zmtQiGNTQZWL8bRjZ4XYN21GfrnhsLb62fxbrfPaCfGpV3rQyzChSReiU9m9yUeD4E9xEtUcw7teK4a
+    CloseReceipt (rent back)
+FK2.repay-refresh-vlad-BTC         kim   OK                                              +0.000000 inv ok  4tmmoLGUANwfU1H4TPykLW6hUFpB7N8j6LL9TSGJYcoqDQ8rnrdXQxT6LU7PnddXmj9B3fPZDhL2KAQqf8YPyava
+    RefreshLeg BTC leg of 6ZuvbDtr (permissionless; a BTC loser; repays the BTC front)
+K5.vlad-BTC-mode0                  kim   REFUSED 103                                     +0.000000 inv ok  5iHcTeGKUCNPvaqZZFfjSwFM2s5HCyXpryUeFN2L1qj6bvq1QzRCCaBsBaY6swYGqQUc3vD9GWR13TcLvRn7Z24r
+    Liquidate mode 0 BTC leg of 6ZuvbDtr (victim before: capital 0.741523 lockedMm 9.552805 legs BTC:2:3601,ETH:1:120063)  [expect: 103 (solvent)]
+K6.vlad-BTC-mode1                  kim   LANDED                                          +0.987574 inv ok  3m582rEfC61yQ4MZcZMdmi2JGLvcU8TDfvX2sFmesGqwKKBiAGnAJxXrj6ypYLGRHKsKaGhdVuE6NmurmXVSWxmu
+    Liquidate mode 1 BTC leg of 6ZuvbDtr (victim before: capital 0.741523 lockedMm 9.552805 legs BTC:2:3601,ETH:1:120063) into HG2b61kA  [expect: lands (2-leg victim, capital>0, both legs deficient: outside #129's covered case)]
+K7.vlad-ETH-mode1                  kim   REFUSED 116                                     +0.000000 inv ok  3rDBE8snTjrA2hGjFQ3VPZqcXFEtZpyGuf6zWHtDdjuh3b32wMnmsjYML14L8uC5RsL6bGUa8GqY2RGJ37DU2A57
+    Liquidate mode 1 ETH leg of 6ZuvbDtr (victim before: capital 2.104714 lockedMm 3.600453 legs ETH:1:120063) into HG2b61kA  [expect: lands or 116 if healthy after the BTC takeover]
+VD.exit.partial-close-ETH-maxfill  vlad  REFUSED 602                                     +0.000000 inv ok  2yH4DZtKXf9opUQ3CB7RRSsQ9NFrf2qwZCeVDzMVfmnafFPaUhg6iZ3J9XCbA4HHbTNvCzyiSwj2R3pCmTFmvz47
+    reduce LONG ETH by maxFillQty 99523 of 120063 (NETTED sell; portfolio between MM and IM)  [expect: lands, or 107 if a partial off-mark close must leave IM]
+VD.exit.partial-close-ETH-small    vlad  REFUSED 107                                     +0.000000 inv ok  39gP5B6MCHNi6UF27grvBhAYQHJEruzRq7NU4Zjc6VY3bGreZjwhtTnnm4rGaT8zRJy3D57cEDe8TvgyY6twKNQE
+    reduce LONG ETH by 10000 of 120063 (NETTED sell)  [expect: lands or 107]
+VD.exit.close-ETH-mode1            vlad  REFUSED 602                                     +0.000000 inv ok  2zZjp1ANoRkyK6dmKhfzbyGb2X9Z7yD5nK5aAE5t3BYg1yyiBVEvyyfXQjkJr8m1SCcp2uWA17o82AD8cHrCwwAd
+    reduce-only mode-1 CLOSE 99523 (takerIsLong = held side)  [expect: 121 (the LP is long ETH too: not bilateral) or lands]
+TA.close-BTC.0                     tara  OK                                              +0.000000 inv ok  2hRMCVX9nfJxPhTDpdmfpgbofj8CyRKP8CBuMaoEH7QWghPTyHNurNUX8PqgEhycu1qCt2mPYM8v1jVjzzvYNhFV
+    close LONG BTC: reduce-only mode-1 CLOSE 2985 (close cap 3652 of raw 3883)
+TA.close-BTC.1                     tara  OK                                              +0.000000 inv ok  3LrcZ1oy83heymBAnAANYV4KekjKd6gbhzyRgiz6oGEsazs8NMPELqSSgez2bt4Y7DJfACpyNHVM8ef2mPsHFBaz
+    close LONG BTC: reduce-only mode-1 CLOSE 666 (close cap 666 of raw 709)
+TA.close.close.ETH.0               tara  OK                                              +0.000000 inv ok  4GNpb9mu43GTnTx9GmDCs71zmvTscVSiPNBFAgQnTrPsTanrNPeRz6Vfofwzs98GyLXca9UV1SLtvmDsEwykLf9w
+    close SHORT ETH 162714 units (NETTED fill of exactly the held size)
+TA.close.close.ETH.1               tara  OK                                              +0.000000 inv ok  4tQKxFmTpoKP27RLZppf6AXd2adHcdL8BbuBDAgnEYTbnMriHDX6ugSnxBNZqKAGz9dAcUSbUis2QosdVK4HX9Dg
+    close SHORT ETH 63191 units (NETTED fill of exactly the held size)
+TA.exit.withdraw-all               tara  OK                                            +209.296429 inv ok  37gsVYhYBc79zzN3ktQt3tg45VhVXSwHomcxFtcvCDLykstqrGc8DFqqxSXwygHhm58XA4qcsB5zpGXq7SbNNduR
+    WithdrawCollateral of ALL capital $209.296429
+TA.exit.close-account              tara  OK                                              +0.000000 inv ok  2c8C1kd819AsNXYuQEEvXcjKMtKZnhFr5R9UTEQ2pQY6kRDHW22rkPv8mQPruoZZrX7xssEujdoR1aYhfzj3HcEH
+    CloseAccount (portfolio rent back to the owner)
+VL.0.withdraw-early                lars  REFUSED {"InstructionError":[7,"NotEnoughAcc    +0.000000 inv ok  2jWibSDpvDniuVqoyeWg4kbbYbsih3qWJCbm2MxaZVkwPBeERZRxipNAhSxK6crWPLdedyoRvxcYo3BnfXvjnWp3
+    WithdrawVault before the delay / lockup  [expect: 501/514]
+VL.3.request                       lars  OK                                              +0.000000 inv ok  p8knrA7igGsVokss2vsULbgfmqb5vDsX7bNZ8LmU1nk8mEXHPe4F1KUZyBCeqNGTaYDzCHEp8dfAZSuYAbx443y
+    RequestWithdrawVault 397598131 shares (all) with the vault's LP legs open
+VL.0b.withdraw-early               lars  REFUSED 514                                     +0.000000 inv ok  5KJuo8uEjGNUaM3V4Yh4W3f41kdfsDGgGeSTdRdRp3pgCtEbye9dQ14yasBDYhx1SjkcJhneYuM113Mpxh1whLdP
+    WithdrawVault before the delay / lockup  [expect: 501/514]
+R1-BTC.start-epoch                 rob   FAIL 408 reward.belowMinBatch                   +0.000000 inv ok  
+    StartEpoch BTC (fresh 112 B EpochState; pot = rollover 0.000000 + accrued 0.749005; market status 0)
+RB.open                            rob   OK                                            -100.000000 inv ok  2JaGEhmhDDQGgseag4V8V6Tk7xQ1LYqS8EtQxWfJVEFCrvNtbtzBMM64PaoL35wa5Tq2SdVvBwcJp2MynuBtWyb3
+    create portfolio 7VEbEv36FMPBatiwCCY1B4VP47ub2Ri1xScSLTcHEJ37 + InitPortfolio + DepositCollateral $100.000000
+RB.0.short-BTC.0                   rob   FAIL 600 oracleAmm.paused                       +0.000000 inv ok  
+    SHORT BTC fill 0 toward 10938 units ($600.000000); held 0
+RB.1.short-BTC.0                   rob   FAIL 600 oracleAmm.paused                       +0.000000 inv ok  
+    SHORT BTC fill 0 toward 10938 units ($600.000000); held 0
+RB.2.short-BTC.0                   rob   FAIL 600 oracleAmm.paused                       +0.000000 inv ok  
+    SHORT BTC fill 0 toward 10938 units ($600.000000); held 0
+RB.3.short-BTC.0                   rob   FAIL 600 oracleAmm.paused                       +0.000000 inv ok  
+    SHORT BTC fill 0 toward 10938 units ($600.000000); held 0
+RL.0.long-BTC.0                    rob   OK                                              +0.000000 inv ok  58MsLLuWtfk4EVjNiHG8KK3RZXVC6v7jUANEeAHH6kq5LWT9cjGuPDMJRXgLvnGsKWef1Y3qVY2Mw2qVomGieuE7
+    LONG BTC fill 0 toward 7292 units ($400.000000); held 0
+RL.0.long-BTC.1                    rob   OK                                              +0.000000 inv ok  3MzFiDzRryHweFuAg8Zy9PDxo1e7xHYka6BGvwxTmqB9gfb5q4RoDi9fLfiLqGu77KAiSa4qqgARgCDrMnGLQ5mH
+    LONG BTC fill 1 toward 7292 units ($400.000000); held 3173
+RL.0.long-BTC.2                    rob   FAIL 602 oracleAmm.invCapExceeded               +0.000000 inv ok  
+    LONG BTC fill 2 toward 7292 units ($400.000000); held 6346
+RL.0.close.0                       rob   OK                                              +0.000000 inv ok  3zyhu9kUhvSEQiv9VN6gh9D4stsRqoMSzzSbqUAUVJjjTpic5Usz73kBgHt4i5n1J7M3K8iBZgenzPnVdEmDpxeK
+    close LONG BTC: mode-1 CLOSE 2985 (close cap 5969 of raw 6346)
+RL.0.close.1                       rob   OK                                              +0.000000 inv ok  339VgVsKiP8xBAie1u9Kwp3nmBh6fXJmWfrocBPEKZPCowXB4AE75i5KhHzn2yEC94xKWiUKC1KX3scVjUjwxyF3
+    close LONG BTC: mode-1 CLOSE 2983 (close cap 2983 of raw 3172)
+RL.1.long-BTC.0                    rob   OK                                              +0.000000 inv ok  5HsbVVgUAEcyBb7zHtMWi9tiPreG9BqjYX6dZFgvvsQUVdgQkvF97pMBqeMaYURznPDCgp2ncuusaEE4SyPvB1Xb
+    LONG BTC fill 0 toward 7292 units ($400.000000); held 0
+RL.1.long-BTC.1                    rob   OK                                              +0.000000 inv ok  3EKusqPpaXjEjcMAiwFumt5epuC3TTqBae8HnQ37TCyP2CFGQrjhZzWDVN5csXhXpELpDSkwhjwy5sGrZq29JDoY
+    LONG BTC fill 1 toward 7292 units ($400.000000); held 3173
+RL.1.long-BTC.2                    rob   FAIL 602 oracleAmm.invCapExceeded               +0.000000 inv ok  
+    LONG BTC fill 2 toward 7292 units ($400.000000); held 6346
+RL.1.close.0                       rob   OK                                              +0.000000 inv ok  45a6c3u2o5czRWfYhZDVX5nBitYxxHiD7PvU6a9T8MkxSKWFjmbhGGMCsYXrWX9PxyEtVcxaiSweTdZmrCDQ7tc
+    close LONG BTC: mode-1 CLOSE 2985 (close cap 5969 of raw 6346)
+RL.1.close.1                       rob   OK                                              +0.000000 inv ok  JMzUYbtK4qbUQ6NztG9JJ58s8E74km97e2FHexhVSEDT5Fg5ruujKDwsLe7J473B6TRCrtAsuUNYG41SMCHKEJn
+    close LONG BTC: mode-1 CLOSE 2984 (close cap 2984 of raw 3172)
+RL.2.long-BTC.0                    rob   OK                                              +0.000000 inv ok  5oE3EssPPA2AkHagk3LKT22v6r8XZbwKu3UdKnZ9yV283rYVwgzoTEtAriNxsmCwmJ5iUNNhJfGxPsReAGRefVGk
+    LONG BTC fill 0 toward 7292 units ($400.000000); held 0
+RL.2.long-BTC.1                    rob   OK                                              +0.000000 inv ok  33aSosQ7iCE4eCHVszQay1LLX2ywi1L2ApHwDUEPBhgGKuZNTUfp4fSrXGsEBNAfGuhGGK2QWH9PacrL7jv5Cv9i
+    LONG BTC fill 1 toward 7292 units ($400.000000); held 3172
+RL.2.long-BTC.2                    rob   FAIL 602 oracleAmm.invCapExceeded               +0.000000 inv ok  
+    LONG BTC fill 2 toward 7292 units ($400.000000); held 6344
+RL.2.close.0                       rob   OK                                              +0.000000 inv ok  4G62Y3otVbmzebDfVgyGdbfyUiDTsDHRCcJfr8fmwGWyMg2XNtRJtdkSdZTLvHWPKkjm1NDopynnAoZoeH81Se5c
+    close LONG BTC: mode-1 CLOSE 2985 (close cap 5968 of raw 6344)
+RL.2.close.1                       rob   OK                                              +0.000000 inv ok  54pFQHEHbwgmg1BGPFsipfcPJkebkPH21aNvyvgRckrRuL9cKFFm5MYwitk5t9DB2cnu8U3FvqfsKHEZGTsk3GMa
+    close LONG BTC: mode-1 CLOSE 2983 (close cap 2983 of raw 3171)
+R2-BTC.start-epoch                 rob   OK                                              +0.000000 inv ok  6Bkpf5Coz12CPi1afntZsGJuwbUcAafwggYiZd23pVxZCP5M2ZrT2wtQFodxbsLTTknuxbv472xFa734brGX7JF
+    StartEpoch BTC (fresh 112 B EpochState; pot = rollover 0.000000 + accrued 1.141957; market status 0)
+R2-BTC.bid                         rob   OK                                              +0.000000 inv ok  4wh8wHaJfnTTdNWkGP8MHTqASgp8yymwy6xqqxYHkPz7s1avjRQHncAdUKNkm9gSEC5MyLLM64dGGUooPxSeHkSa
+    SubmitBid 10000000 lamports of wSOL (fresh bid receipt)
+R2-BTC.claim-early                 rob   REFUSED 410                                     +0.000000 inv ok  4cpwsLpBagZSQAoperjyePY3JMG2yG4phSdqf379dTmhrDg4kGPv2SLJSF1MbonG1g8EZMjxZUQvVqSHp2o59WJQ
+    ClaimQuote before the epoch is settled  [expect: refused (not settled)]
+R2-BTC.settle-early                rob   REFUSED 410                                     +0.000000 inv ok  3CpAfwkiYYzncBehzG8DHdsFdSWrauy7U7YsLXnUmazyvx4nbuwFnGYrcq1mCGQyi2jTtbyNihzvHHrAqPQHJSuw
+    SettleEpoch before endSlot  [expect: refused (epoch open)]
+R2-BTC.settle                      rob   OK                                              +0.000000 inv ok  ZgaD4pEGVUtsokeUGqEbMxNWuGvfXUwJYnVsr9LfeYwnZkFJ6psLESY4zvcstV4e7VCnvicwjMkg4r4furmvTMu
+    SettleEpoch (permissionless)
+R2-BTC.claim                       rob   OK                                              +1.024915 inv ok  2B4GGVxyScoemiyHaBqfTkNbb5Hsr7sEK1qfQv4BP12VciyTqpXWy2p9JvkFBsGujiwLLNh4qK7hQxt1qjS26yQ1
+    ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 1.024915; Q 1.141957 B 10000000 Bvirt 1141957)
+R2-BTC.claim-twice                 rob   REFUSED {"InstructionError":[1,"IllegalOwner    +0.000000 inv ok  27gEdPEvvf6RECJ982FhrCDxpSrtAackHfCdqwd4RFkKXX15qMV9pDPcM39q1vrKbbo8LRvM85ngd3k29Xv7FqKA
+    ClaimQuote again on the closed receipt  [expect: refused]
+FA.wd-min-cap                      axel  OK                                             +50.000000 inv ok  37F6zjoTRLUC9nKa1UzLXXE4e3cLw8ikgd3Bo4tbjRw9hJBNrznQA1ksBTuPepBokZgAQpkEqbdhojUpbicLs28g
+    Withdraw 50000000 shares, minPayout 50.000000 (cap) | predicted 50.000000 (live floor(burn*I/S) 50.000000, cap 50.000000) | I 250.000000 F 0.000000 S 250000000
+FA.close                           axel  OK                                              +0.000000 inv ok  58GJUgs5QXDUSnBwAULhinVyayqKHuJ5XR5RFLRGiPtFui9MMWq57to8omKU1bghvjw4qmoJv1dg4EKYKoDLke57
+    CloseReceipt (rent back)
+VL.3.withdraw                      lars  OK                                            +386.305517 inv ok  2zVHvG45DKjjGeFZotDiZxmv4VGpYgHFwRjAHXq48aEXYoaXkMN1mgbcmEBAZLM2DLf6VdBm2HHDDwf4XmUR9yoM
+    WithdrawVault all 397598131 queued (predicted 386.305517, exitCap 386.305517)
+WV.deposit                         lars  OK                                             -50.000000 inv ok  5UZb2bMsHQAxiPdchtmV2DMwYPRd9caNGMHHF4beEfze9daA1uDi77RChEhT9cex9zBQMo5XWzoKBGbXc3ozhgm5
+    DepositVault $50 on a 2nd receipt (held into the wind-down)
+WV.request                         lars  OK                                              +0.000000 inv ok  38sYp142BKDjduurncKgVbryiFiA1DD47rDbWmY6qvwmysE5tirTmocBHfRfYvQHmBgmJmdkbPUYJBdBSgN7Nvj9
+    RequestWithdrawVault all 51380901 (held into the wind-down)
+WI.deposit                         ines  OK                                             -40.000000 inv ok  hYLymwHXsqyjSp8fQjRGoQFw5ubSLVyii9oLgWqLXikJAKJjA63VQuKggSgesZKLgaUSJmxawhcSKZXv3jj5z7n
+    INSURANCE ETH Deposit $40.000000 (NAV I+F = 200.000000: I 200.000000 F 0.000000 B 20.000000; S 200000000; predicted mint 40000000)
+WI.request                         ines  OK                                              +0.000000 inv ok  3p33BgnAgKgjfVdnioCcWU1DXfUij1F9i6LsiKRUsmh9w6ReirYSVJkJmDoXwHZtwnuSFXQEr4BgVme6M2Hwnyj2
+    RequestWithdraw 40000000 shares (predicted exitCap floor(sh*(I+F)/S) = 40.000000)
+WB.deposit                         bea   OK                                             -20.000000 inv ok  5bYWhHKCBsY4bsZGMncDqfJWFDFxos1JtnKbcPWPgoJETxiK2sio8vyUvR7pQztU8Zv4fSsR4XAuMtNbBunNthcD
+    BUFFER ETH Deposit $20.000000 (NAV B = 20.000000: I 240.000000 F 0.000000 B 20.000000; S 20000000; predicted mint 20000000)
+WB.request                         bea   OK                                              +0.000000 inv ok  3Jic9bFWmiRjaoWiPzumczthWVGaBLz9PyJDXEvg9afsndVkBo2zERpo6CgJjV3S2bP8STEgigRxqUQYJaW3wTXZ
+    RequestWithdraw 20000000 shares (predicted exitCap floor(sh*B/S) = 20.000000)
+TW.open                            tara  OK                                             -40.000000 inv ok  5Ywtf1GmKZyAMjmMZ3qWFTntGPbznvpLVHyjEp5tzgAoXcgGwhzBvednBr7BoHKLUCuR4kdUbZ951nE8QYgaBhcy
+    create portfolio HN7iHNMkVowCQmt34JTPa1ssCsDt2Rw2CUeyPSMHcYXu + InitPortfolio + DepositCollateral $40.000000
+TW.short-ETH.0                     tara  OK                                              +0.000000 inv ok  4rq1pHRjvhqB6cNCU1Q831sFB6zFw5cLCvsn2jtWdYBpvJvxDDaSmqkhogWnL6A5sahtPC1xEpswJHpMBdLFSUjB
+    SHORT ETH fill 0 toward 58536 units ($90.000000); held 0
+AXW.long-BTC.0                     axel  OK                                              +0.000000 inv ok  5dXasx5Gay8zuiTg7x5vdW3fLPbW6T8suguvGtPK4cPbm53tFsuQUwyqcKxgDJt2hGYxS3xVg2Dz3ad8xVEVwiGD
+    LONG BTC fill 0 toward 2734 units ($150.000000); held 0
+XF.refresh-winner-taraW-ETH        axel  OK                                              +0.000000 inv ok  hRyAzai4NQnbqGcRrUFVc253RpCJAiWa2S1YxLEHEMmoV6KT7EACH5QMy7kcXDCemFgNq28eGNryg9Rx67agtvv
+    RefreshLeg ETH leg of HN7iHNMk (permissionless; hostile order: a WINNER before the losers -> fronted from ETH insurance)
+XF.refresh-winner-cross-ETH        axel  OK                                              +0.000000 inv ok  2iRqztkwZoqxBAFQeBWjFaBBJS2DbWvfxx5sWfybu2bcS8xmCjBRo1dyg5uK781APgqb6Dwq5tRjyjGC5fjbV287
+    RefreshLeg ETH leg of 7xnjtni9 (permissionless; hostile order: the prize's winning short ETH before the losers)
+WI.wd-min-cap-fronted              ines  REFUSED 515                                     +0.000000 inv ok  5b2SfM5aHXwvGtrq5iFZ5Bw1otUs5XgFMSrgVmT6SGbQPXTguWnN5hixmCiRJ74KhKnD9wTq7M7Pg6Qs89WoA4Mg
+    Withdraw 40000000 shares, minPayout 40.000000 (cap) | predicted 33.081123 (live floor(burn*I/S) 33.081123, cap 40.000000) | I 198.486739 F 41.513261 S 240000000  [expect: 515 (ETH insurance fronted $41.51 by axel's winner refreshes)]
+WB.wd-min-cap                      bea   LANDED                                         +20.000000 inv ok  4iQJfPqdbcoQt2dWGnqmKenTaJoH9Lkdd7DMpoujBwHG4wkxejUyRSuK2QQUGQbiYXuiPiASRbG9TDm32XxgrMyQ
+    Withdraw 20000000 shares, minPayout 20.000000 (cap) | predicted 20.000000 (live floor(burn*B/S) 20.000000, cap 20.000000) | B 40.000000 F 41.513261 S 40000000  [expect: lands (buffer not charged yet: vlad's bankrupt leg is unliquidated)]
+WI.cancel                          ines  OK                                              +0.000000 inv ok  3pKJubfjGNBRfUPhK6SReZmw5xFsS5wGPov2xSdJLQfoJTzqK99feV1dtsdXQT4nGyp5juSEENvi19qwd62brCa
+    CancelWithdraw (queued receipt; e.g. to re-queue later at a higher NAV)
+WI.cancel-twice                    ines  LANDED                                          +0.000000 inv ok  5kpvKFaAmAn2a46f3eHJrAqFw8Uu9U5KCTXfQKg9heDVKAWk28US7GzgmkkxFtp3tM7ZNJgcUTno2xX1g1WSFGjD
+    CancelWithdraw again with nothing queued  [expect: lands (idempotent) or 511]
+WI.request-twice-guard             bea   REFUSED 111                                     +0.000000 inv ok  ExmXEMu6d8dX7YVTwrkLCDGcKXBzgf2GSm4FFaX9mBQo1CS6UMUYtiQ4oRx82az5ZePJAz3YUm9tMeWHcuNEyGf
+    bea RequestWithdraw on ines's receipt (not the owner)  [expect: owner mismatch]
+WI2.request                        ines  OK                                              +0.000000 inv ok  2tqRCgKwNbagepzYoeGud7izSvNsMU7jjEcGtnUBBTUSNBRAjvM2NEaLR2YgrwLqGPDCeK2EZNXcj8aF4bpQ9Md8
+    RequestWithdraw 40000000 shares (predicted exitCap floor(sh*(I+F)/S) = 40.000000)
+WD1.early.start-BTC                kim   REFUSED 105                                     +0.000000 inv ok  3Gvr2DoXH2aH8HoSrTyFVDdNqkod4Fd9bsR5cya53bms82tDHEkt78ESn6nRhFvVgJGCNbSkZwM6id17xV4SeHvE
+    StartWindDown BTC (oracle age 2638 slots, maxStaleness 9000)  [expect: lands once age > maxStaleness, else 105]
+WD1.early.start-ETH                kim   REFUSED 105                                     +0.000000 inv ok  2ZvBybtyRYNfJ8zZdLR1mZZ3SFRE55GFqL5N8q7sjj11bNk25Rz6a9Fr5im1ajDaezRJQHYRpi9FrRjDNWdrehZ9
+    StartWindDown ETH (oracle age 2643 slots, maxStaleness 9000)  [expect: lands once age > maxStaleness, else 105]
+WI2.wd-half-fronted                ines  OK                                             +16.540561 inv ok  Tto4Mzym3tkRhKpmRt7W8Nx2Zx9xPq2HahwBooDM7uwmKXBPBJwuggjEUHVsWQao6bVpcfTxPLn3SWyxnRrU5eC
+    Withdraw HALF (20000000 shares) while ETH insurance is fronted 41.513261: minPayout = predicted 16.540561 (cap share 20.000000; forfeit 3.459439) | I 198.486739 F 41.513261 S 240000000
