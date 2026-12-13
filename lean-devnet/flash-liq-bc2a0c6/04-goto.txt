@@ -1,0 +1,2 @@
+14:30:43.031 GOTO BTC +5.50% / ETH +5.50% (liq-zone) from BTC +0.00% / ETH +0.00% @slot 532653157
+14:32:44.514 GOTO done: BTC +5.50% ($52750.000000) / ETH +5.50% ($1582.500000) @slot 532653659 after 121 s | conservation OK

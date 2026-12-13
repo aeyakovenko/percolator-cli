@@ -1,0 +1,88 @@
+14:33:40.295 TX 2pTx18wPv4x7f6egNP58fQcwZdVKjofx9Rd7dwLSCEXj3tHe1SMxkxuAso4R1ZTtrQpH446n19X2Ac1EKaqZWxxH: SUCCESS | slot 532653815 | version legacy | 22389 CU of 1,400,000 limit | fee 10000 lamports | 2 signatures | 22 static account keys + 0 loaded from ALTs | 11 top-level instructions
+14:33:40.297 ACCOUNTS:
+14:33:40.298    [0] 4CAqsFxihaAu9zjxVfeRtshC3mpRAsUhozzAkD8GDojz
+14:33:40.298    [1] A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+14:33:40.298    [2] 161Ak3mQDbyJL36tWq5r5NThwPX6FdnBauiqfgCKyPM
+14:33:40.299    [3] 527PJ6AYRK3CVeJuHtwJRgzJcqYkNnsFSy8SJ3gSL8gv
+14:33:40.299    [4] 5dDSuSLuEhAH9htHfZfEqWXH6AfTh7A8erkUjJysgXf3
+14:33:40.299    [5] 6KKY1L5HkEqjy3MuXiT1bvXP5sivQ6LVcLduK38SPn1Q
+14:33:40.299    [6] 8CByqZ92SL6X92TRQGFBQnL2Fu4enV4HUPfD8jveK6Du
+14:33:40.299    [7] BijA8jVJgRwfW5cwDeJFgGFSdpH9DHJQ19FQmfkEKPxq
+14:33:40.299    [8] DHKdvhq41Pea2BUcw7dmyU1gTTb4kBWWcDgzmm8gvyN7
+14:33:40.299    [9] EbCh1XinnqNSPp2DqhYtWBzZnDQVCq3995DaLdntW8t7
+14:33:40.299    [10] EFYMLvDdSVzLmbdXVYggV5zdAjqoXqiAhWLeBJ9bQqWB
+14:33:40.300    [11] GmyLTVSecQvbwwjh9kSoMBUYPC13nyZUsvp6ai3gi23B
+14:33:40.300    [12] Hoo5TGHYb56pGrXKcXRom9DVhSoFPfPS43HArTFWJkFg
+14:33:40.300    [13] qrFgywsDqkmn5FDyyFivS5zVttj6tAuDuU5ajo1WvEY
+14:33:40.300    [14] 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv
+14:33:40.300    [15] 5NbxkZQjbjzxHgBSwfCPBnnhan4FHrrHPP49F9hK9Hha
+14:33:40.300    [16] 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X
+14:33:40.300    [17] ComputeBudget111111111111111111111111111111
+14:33:40.300    [18] DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG
+14:33:40.300    [19] FGkCBuQS9dhPWeAnx3rsp7syBuaqekw259pkZE36dZ7q
+14:33:40.300    [20] hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4
+14:33:40.300    [21] TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA
+14:33:40.300 TOKEN BALANCES (pre -> post):
+14:33:40.301    161Ak3mQDbyJL36tWq5r5NThwPX6FdnBauiqfgCKyPM owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK: 18749 -> 18749
+14:33:40.301    527PJ6AYRK3CVeJuHtwJRgzJcqYkNnsFSy8SJ3gSL8gv owner 4CAqsFxihaAu9zjxVfeRtshC3mpRAsUhozzAkD8GDojz: 0 -> 0.381055
+14:33:40.301    6KKY1L5HkEqjy3MuXiT1bvXP5sivQ6LVcLduK38SPn1Q owner 6KKY1L5HkEqjy3MuXiT1bvXP5sivQ6LVcLduK38SPn1Q: 1701 -> 1700.618945
+14:33:40.341 TOKEN TRANSFERS per top-level instruction (top-level + inner, jsonParsed):
+14:33:40.342    ix#0 ComputeB: -
+14:33:40.342    ix#1 Tokenkeg transferChecked: 161Ak3->527PJ6 6
+14:33:40.343    ix#2 6SAAxGZ1: 527PJ6->6KKY1L 6
+14:33:40.343    ix#3 DfXeMgWF: -
+14:33:40.343    ix#4 4CWUeSoz: -
+14:33:40.343    ix#5 6SAAxGZ1: 6KKY1L->527PJ6 0.4431
+14:33:40.343    ix#6 6SAAxGZ1: -
+14:33:40.343    ix#7 6SAAxGZ1: -
+14:33:40.344    ix#8 6SAAxGZ1: -
+14:33:40.344    ix#9 6SAAxGZ1: 6KKY1L->527PJ6 5.937955
+14:33:40.344    ix#10 Tokenkeg transferChecked: 527PJ6->161Ak3 6
+14:33:40.344 LOGS:
+14:33:40.344    Program ComputeBudget111111111111111111111111111111 invoke [1]
+14:33:40.344    Program ComputeBudget111111111111111111111111111111 success
+14:33:40.344    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]
+14:33:40.344    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 105 of 1399850 compute units
+14:33:40.344    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:33:40.344    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:33:40.344    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 105 of 1398087 compute units
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1800 of 1399745 compute units
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:33:40.345    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG invoke [1]
+14:33:40.345    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG consumed 510 of 1397945 compute units
+14:33:40.345    Program DfXeMgWFAVMqXewt1CBSu1wVjXvN79uaj8yvaemQnEcG success
+14:33:40.345    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv invoke [1]
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [2]
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 563 of 1395444 compute units
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:33:40.345    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv consumed 2574 of 1397435 compute units
+14:33:40.345    Program 4CWUeSoz24HoYHRP4Z5sNQzjviswyBvhKg7rHwWrXXvv success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 187 of 1391334 compute units
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 5648 of 1394861 compute units
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1391 of 1389213 compute units
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 1336 of 1387822 compute units
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:33:40.345    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 invoke [2]
+14:33:40.345    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 consumed 1439 of 1384121 compute units
+14:33:40.345    Program hj11fveb7AqVgENQ57Pu5AuT85us91EPjvNYhCfSBT4 success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 6545 of 1386486 compute units
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 187 of 1377922 compute units
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 2225 of 1379941 compute units
+14:33:40.345    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X success
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 105 of 1377716 compute units
+14:33:40.345    Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success

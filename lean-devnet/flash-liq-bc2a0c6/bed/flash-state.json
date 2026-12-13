@@ -1,0 +1,113 @@
+{
+ "keeperPfl": "Hoo5TGHYb56pGrXKcXRom9DVhSoFPfPS43HArTFWJkFg",
+ "alt": "64hhCimraWA4Tg7quQaaJ4DTGZK93TFfurundUAdL2YP",
+ "runs": [
+  {
+   "name": "VA",
+   "sig": "2pTx18wPv4x7f6egNP58fQcwZdVKjofx9Rd7dwLSCEXj3tHe1SMxkxuAso4R1ZTtrQpH446n19X2Ac1EKaqZWxxH",
+   "at": "2026-12-13T14:33:21.317Z",
+   "kNet": "381055",
+   "size": 1168,
+   "rows": [
+    {
+     "step": "1 borrow (funder -> keeper ATA)",
+     "kTok": "6000000",
+     "fTok": "18743000000",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "3799220",
+     "vLegs": "ETH short 56000",
+     "lpLegs": "BTC short 16200,ETH long 689333",
+     "lpCap": "1055603939",
+     "lpIm": "92199975",
+     "cu": 255
+    },
+    {
+     "step": "2 DepositCollateral (keeper portfolio)",
+     "kTok": "0",
+     "fTok": "18743000000",
+     "kCap": "6000000",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "3799220",
+     "vLegs": "ETH short 56000",
+     "lpLegs": "BTC short 16200,ETH long 689333",
+     "lpCap": "1055603939",
+     "lpIm": "92199975",
+     "cu": 2055
+    },
+    {
+     "step": "3 oracle push: mock-Pyth write ETH $1582.500000 + adapter Crank",
+     "kTok": "0",
+     "fTok": "18743000000",
+     "kCap": "6000000",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "3799220",
+     "vLegs": "ETH short 56000",
+     "lpLegs": "BTC short 16200,ETH long 689333",
+     "lpCap": "1055603939",
+     "lpIm": "92199975",
+     "cu": 5139
+    },
+    {
+     "step": "4 Liquidate mode 1 (takeover whole leg) ETH short 56000",
+     "kTok": "443100",
+     "fTok": "18743000000",
+     "kCap": "3784500",
+     "kIm": "4431000",
+     "kLegs": "ETH short 56000",
+     "vCap": "835957",
+     "vLegs": "flat",
+     "lpLegs": "BTC short 16200,ETH long 689333",
+     "lpCap": "1055603939",
+     "lpIm": "92199975",
+     "cu": 10787
+    },
+    {
+     "step": "5 close vs OracleAmm: 2 RefreshLeg (LP legs) + TradeWithMatcher CLOSE buy 56000",
+     "kTok": "443100",
+     "fTok": "18743000000",
+     "kCap": "5937955",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "835957",
+     "vLegs": "flat",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "1067666351",
+     "lpIm": "92839974",
+     "cu": 20059
+    },
+    {
+     "step": "6 WithdrawCollateral $5.937955",
+     "kTok": "6381055",
+     "fTok": "18743000000",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "835957",
+     "vLegs": "flat",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "1067666351",
+     "lpIm": "92839974",
+     "cu": 22284
+    },
+    {
+     "step": "7 repay $6.000000 (keeper ATA -> funder)",
+     "kTok": "381055",
+     "fTok": "18749000000",
+     "kCap": "0",
+     "kIm": "0",
+     "kLegs": "flat",
+     "vCap": "835957",
+     "vLegs": "flat",
+     "lpLegs": "BTC short 16200,ETH long 633333",
+     "lpCap": "1067666351",
+     "lpIm": "92839974",
+     "cu": 22389
+    }
+   ]
+  }
+ ]
+}
