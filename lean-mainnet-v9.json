@@ -720,7 +720,7 @@
     "delaySlots": "2800",
     "note": "Market.bufferAuth of the round-12 markets is the insurance module's BUFFER pool PDA (kind 1, seed \"buf_pool\"): the buffer is LP shares, ours on markets.<sym>.bufReceipt, out only through RequestWithdraw + 2800 slots + Withdraw. The funder's core op 25 is refused (102)."
   },
-  "standingRule": "admin free but reversible, and max risk positions: no admin key over market rules or users' funds (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). Our recovery levers, disclosed and kept: (1) the program upgrade authority of the six NEW round-12 programs (the funder; not burned), (2) our own receipts (insurance pools, buffer pools, the LP vault), each behind its withdraw delay like anybody's. Round 12 moves the round onto percolator-lean d8dee78 (== bc2a0c6 bytes) on new program ids: round 11's programs are immutable",
+  "standingRule": "admin free, immutable code, max risk positions: no admin key over market rules or users funds (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). All six program upgrade keys were BURNED 2026-12-13T19:12:50Z on owner request (upgradeAuthorityBurn): round 12 is immutable; exit for every fund type was rehearsed on devnet after a burn (lean-devnet/r12-rehearsal-d8dee78/REPORT.txt).",
   "parameters": {
     "imBps": "500",
     "mmBps": "250",
@@ -970,5 +970,6 @@
     },
     "verified": "solana program show: Authority none on all six (2026-12-13)",
     "rehearsal": "lean-devnet/r12-rehearsal-d8dee78/REPORT.txt (devnet: all six keys burned, every round-12 fund type exited with user signatures only)"
-  }
+  },
+  "standingRuleAtLaunch": "admin free but reversible, and max risk positions: no admin key over market rules or users' funds (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). Our recovery levers, disclosed and kept: (1) the program upgrade authority of the six NEW round-12 programs (the funder; not burned), (2) our own receipts (insurance pools, buffer pools, the LP vault), each behind its withdraw delay like anybody's. Round 12 moves the round onto percolator-lean d8dee78 (== bc2a0c6 bytes) on new program ids: round 11's programs are immutable"
 }
