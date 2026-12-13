@@ -98,8 +98,8 @@ B2 trader: open / add / partial close / cross / withdraw with legs open / close 
     normal?  Y (close the short ETH leg: taker BUYS from the long LP, mode 4, ETH never ADL'd, limit +50 bps)
     reverse  -
     theorem  dispatch_matcher_reducing_multi_exists TypedReduceOnlyMultiLegDispatch.lean:2141 (ONLY: MatcherTailReady :2120-2124 k=1, mode 4, takerIsLong=1, limitPrice=0; MatcherPreCoreHyps :1986-1991 LP long / taker short, noAdl both sides)
-    money+profit back?  no theorem: the composed shape needs limitPrice = 0 (a client protecting itself with a limit is outside it)
-    VERDICT  GAP -> F1, REGRESSION of closed #118 / #104
+    money+profit back?  covered direction; outside the theorem only via limitPrice = 0 (MatcherTailReady :2124)
+    VERDICT  PARTIAL -> F1 (REGRESSION #118 / #104)
 * TA.exit.withdraw-all  [tara]
     TA.exit.withdraw-all               OK 37gsVYhYBc79zzN3ktQt3tg45VhVXSwHomcxFtcvCDLykstqrGc8DFqqxSXwygHhm58XA4qcsB5zpGXq7SbNNduR
     normal?  Y: principal + profit (200 in, 5 + 209.296429 out = +14.296429)
@@ -183,7 +183,7 @@ B3 liquidation (keeper kim, flash keeper) and the liquidated users' exits
     reverse  victim keeps ETH leg; exit by close / top-up
     theorem  multiLeg_equity_below_mm_liquidation_complete TypedLiqMultiLegComplete.lean:1574 (#129) / multiLeg_mode1_general_constructive TypedLiqMultiLegCover.lean:1819 (feeLive :1004 assumed; fee-0 witness :2914)
     money+profit back?  fee 0.987574
-    VERDICT  PARTIAL -> DUPLICATE #129 (devnet: capital > 0 and both legs deficient, dispatch liquidates)
+    VERDICT  PARTIAL -> DUPLICATE #129 (pre-tx capital 0.741523 and both legs below MM; the bundle's sibling refresh realised the ETH loss first, so at the instruction capital was 0)
 * K7.vlad-ETH-mode1  [kim]
     K7.vlad-ETH-mode1                  REFUSED 116 3rDBE8snTjrA2hGjFQ3VPZqcXFEtZpyGuf6zWHtDdjuh3b32wMnmsjYML14L8uC5RsL6bGUa8GqY2RGJ37DU2A57
     normal?  Y
@@ -226,7 +226,7 @@ B4 vault LP (lars)
     reverse  cancel / withdraw after delay
     theorem  compiled_pv_requestWithdraw_locks_timer_and_cap TypedVaultAmmRewards.lean:77 (holds only if the call succeeds)
     money+profit back?  cap = NAV at request
-    VERDICT  PARTIAL (no Request existence for the vault; not reported, low)
+    VERDICT  PARTIAL (request existence only inside vault_delayed_request_and_dispatch_general TypedVaultOpenTrailGeneral.lean:2484, which needs no tx touching the vault between request and withdraw; not reported, low)
 * VL.0.withdraw-early, VL.0b.withdraw-early  [lars]
     VL.0.withdraw-early                REFUSED {"InstructionError":[7,"NotEnoughAccountKeys"]} 2jWibSDpvDniuVqoyeWg4kbbYbsih3qWJCbm2MxaZVkwPBeERZRxipNAhSxK6crWPLdedyoRvxcYo3BnfXvjnWp3
     VL.0b.withdraw-early               REFUSED 514 5KJuo8uEjGNUaM3V4Yh4W3f41kdfsDGgGeSTdRdRp3pgCtEbye9dQ14yasBDYhx1SjkcJhneYuM113Mpxh1whLdP
@@ -457,7 +457,7 @@ B9 stale market -> wind-down -> resolve -> claim -> exits (OI > 0 at the start: 
     reverse  claim after resolve
     theorem  op13_clearDeadLeg_winddown_nonzero_oi TypedGeneralLiveness.lean:691 (winning / flat leg)
     money+profit back?  axel's BTC gain 1.503389 deferred to posPnl, paid in full at claim (BTC resolved 100%)
-    VERDICT  PROVEN (step); see F6 for the composition
+    VERDICT  PROVEN (step)
 * WD2.p1.probe.0.ETH.6ZuvbD  [kim]
     WD2.p1.probe.0.ETH.6ZuvbD          LANDED 2uZeazupHZ56HQknZxXDVHphBrPwV8395uVLzJtvVnawnCrKb5w7dEiW2sMcCrFFjeYqwPxip6uXHeuNcGkf127G
     normal?  Y (probe vlad's bankrupt ETH leg)
@@ -475,8 +475,8 @@ B9 stale market -> wind-down -> resolve -> claim -> exits (OI > 0 at the start: 
     normal?  Y (drain: LP losers first repay the ETH front 41.513261 -> 7.203967; vlad's bankrupt clear -> buffer pays 1.498809, front -> 0; prize winners)
     reverse  resolve + claim + withdraw
     theorem  drain_mixed_oi_zero TypedWindDownLosingComplete.lean:340 / winddown_drain_resolve_same_claimants TypedWindDownClearClaim.lean:376 (both take `plan : Plan ...` (LosingComplete :249-262 / ClearClaim :298): each step's LPre/NPre stated at the state reached by the previous steps; no theorem constructs a Plan)
-    money+profit back?  capital credit per step; no token exit composed
-    VERDICT  GAP -> F6, REGRESSION of closed #102 (and #119)
+    money+profit back?  capital credit per step
+    VERDICT  PROVEN per step (LPre :24 / NPre :140 are pre-state facts; winners via op13_clearDeadLeg_winddown_nonzero_oi); composition -> F6 row below
 * WD2.p1.probe.0.BTC.qrFgyw, WD3.p1.clear.0.BTC.7joaRm, WD3.p1.clear.1.BTC.7xnjtn  [kim]
     WD2.p1.probe.0.BTC.qrFgyw          REFUSED 116 5Jnt8j8KwGkTRCPwKLsVFTiUnkXMaKb2tv7sepVfqPCGSbhf1m7cEkohNQgYGFStbNDJHgY4fHvPgRPQrmr7MGBE
     WD3.p1.clear.0.BTC.7joaRm          REFUSED 121 3ys1sDk8yHrFVjTKGEzRCfR1tdsYY2KaZ3VUeFARp83WLDA5B2QTKUW8DkPYrqLEUR1H6fn9FhDN3xGAyLvePbxc
@@ -522,11 +522,11 @@ B9 stale market -> wind-down -> resolve -> claim -> exits (OI > 0 at the start: 
     VERDICT  PROVEN (close); withdraw 0 refused 103
 * WX.lars-vault-withdraw  [lars]
     WX.lars-vault-withdraw             OK 22q9oq2fA8SXF2KxefSASYAAZc9WaysfqFETJGqmz5gfLouu3u9LG2SaNeMbKr2eH3XCW7D8qyBT2yUpSCKsHC78
-    normal?  Y (receipt queued before the stop, withdrawn after resolve: lax rule)
+    normal?  Y (receipt queued before the stop, withdrawn after resolve; LP legs cleared: zero trailing markets, delay 300)
     reverse  -
-    theorem  vault_withdraw_delayed_dispatch_general TypedVaultOpenTrailGeneral.lean:2441 (token amount min(live,cap); premises WithdrawSafety, GeneralOp7TrailHyps, coreDispatchAtSlot)
-    money+profit back?  PROVEN: paid 47.803157 == predicted (cap 49.999999; the vault lost on the last move)
-    VERDICT  PROVEN (as VL.3)
+    theorem  vault_withdraw_dispatch_end_to_end TypedVaultCpiDischarge.lean:1634 needs B1Hyp.hdel delay = 0 (TypedVaultWithdrawExists.lean:925-932); vault_withdraw_delayed_dispatch_general :2441 needs 1 <= mkts; handleWithdrawVault_full_exists TypedVaultWithdrawFull.lean:5419 assumes PayContractTrail (:5080)
+    money+profit back?  paid 47.803157 == predicted, but no discharged theorem for this shape
+    VERDICT  GAP -> F2, REGRESSION of closed #115
 * WX.ines-wd-min-cap, WX.ines-close, WX.bea-close  [ines/bea]
     WX.ines-wd-min-cap                 LANDED 3ecqSDac7btMGS2ZhKY68ARRSydUuYDpqG6kJbH7i1cuMcWA99Rps6GtRSxb23CSV6SEMLxwqfDAAbaVX76yyvfW
     WX.ines-close                      OK JH79RL8GV7jGrAyb3CTZ96LbJd3PjvbPkBS57HoGyyQJmNTdJaGDkxbbwnoLJBZQJm4iRN1xbiPbptSqY6dkxVX
@@ -536,5 +536,18 @@ B9 stale market -> wind-down -> resolve -> claim -> exits (OI > 0 at the start: 
     theorem  handleWithdrawK_end_to_end TypedCoreCpiDischarge.lean:7723 (token amount min(floor(b*X/S), floor(b*cap/pending)), kind 0 and 1); handleCloseReceipt_exists TypedInsRequestCloseExists.lean:72
     money+profit back?  PROVEN: paid 20.000000 == cap (live 20.314495 > cap: NAV growth after the request is capped, stated; collecting it needs Cancel, F4)
     VERDICT  PROVEN
+---------------------------------------------------------------------------------------------------------------------
+B9b the composed OI > 0 wind-down exit
+---------------------------------------------------------------------------------------------------------------------
+* WD1.p1.start-BTC, WD4.p1.resolve-BTC, WD5.p1.claim.BTC.7joaRm, WX.axel.withdraw-all  [all]
+    WD1.p1.start-BTC                   LANDED 2a9gc8cpLysvrYFQ9dmgYJFnxLprk9Ba8Gde6CDuDG3hNM4GNntrgTTQWid1FvSFLTWq2Zr7xbux6xLwx9jgVyRn
+    WD4.p1.resolve-BTC                 LANDED 5MZRRg2jrmZqiEgjvz93naQmvkgnzJK8RVMrywdDqfuHycHkhSZztRREyhk3mWUic4obK9FMJgzZCvDhr2B3uCQD
+    WD5.p1.claim.BTC.7joaRm            LANDED 2Du3LyswCC5BpzTh7HLR1mKziFn89LkE8JJrMCLnJNoErLPKE7eBxsyXrWwc9kyY4pUT1GsjPrW5tVJDNgmKCnT
+    WX.axel.withdraw-all               OK 391NPzGvqhXECx14L6iQpJHx11SDE5HgKLcdQ9SMNXcDrc8siMQN7ByTSWJk41V6KKKY9H2UeqNhfwGP8ZXB4XVS
+    normal?  Y (start -> drain -> resolve -> claim -> withdraw)
+    reverse  -
+    theorem  drain_mixed_oi_zero TypedWindDownLosingComplete.lean:340 / winddown_drain_resolve_same_claimants TypedWindDownClearClaim.lean:376 (both take `plan : Plan ...` (LosingComplete :249-262 / ClearClaim :298): each step's LPre/NPre stated at the state reached by the previous steps; no theorem constructs a Plan)
+    money+profit back?  each step's amount as above; no composed theorem from the wound-down state to the token exit
+    VERDICT  PARTIAL -> F6 (NEW, residual of closed #102 / #119)
 
-verdict counts (matrix rows): {'PROVEN': 27, 'GAP': 6, 'n/a': 17, 'PARTIAL': 11}
+verdict counts (matrix rows): {'PROVEN': 27, 'GAP': 5, 'n/a': 17, 'PARTIAL': 13}
