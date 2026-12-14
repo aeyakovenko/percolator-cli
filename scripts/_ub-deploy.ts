@@ -246,7 +246,7 @@ if (!(CROSS_EQ > 0n && CROSS_EQ < 6n * PRIZE)) throw new Error("the cross collat
 /** what TradeWithMatcher hands the OracleAmm as its band for these markets (the opening cap: IM - MM) */
 const AMM_BAND = matcherBandBps({ imBps: IM_BPS, mmBps: MM_BPS });
 if (AMM_BAND < 10n && process.env.ALLOW_DEAD_AMM !== "yes") throw new Error(`matcher band ${AMM_BAND} bps (maxMove ${MAX_MOVE}, IM ${IM_BPS}, MM ${MM_BPS}): the OracleAmm rejects (604) every open outside mark +- band and the conf pad alone is 4-7 bps. Set ALLOW_DEAD_AMM=yes to deploy an AMM nobody can open against.`);
-const BASE_PARAMS = { imBps: IM_BPS, mmBps: MM_BPS, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: MAX_MOVE, maxOi: 1_000_000n * POS_SCALE, maxStaleness: 9000n };   // no exitWindow: 06b4f17 ignores it
+const BASE_PARAMS = { imBps: IM_BPS, mmBps: MM_BPS, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: MAX_MOVE, maxOi: 1_000_000n * POS_SCALE, maxStaleness: BigInt(process.env.MAX_STALENESS ?? "9000") };   // MAX_STALENESS: devnet audit beds only   // no exitWindow: 06b4f17 ignores it
 const SAME_KEYS = ["liqFeeBps", "tradeFeeBps", "maxOi", "maxStaleness"] as const;
 /** the parts of the ctx no profile changes (maxUtilBps is the matcher's ceiling; the cross layout needs it) */
 const AMM_BASE = { maxUtilBps: 20_000n, volMultBps: 5000, ewmaDecaySlots: 150 };

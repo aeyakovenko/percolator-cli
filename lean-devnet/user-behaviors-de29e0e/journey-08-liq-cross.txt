@@ -1,0 +1,4 @@
+01:06:16.843 LANDED  LQ.vlad-BTC-mode1 [kim] Liquidate mode 1 BTC leg of 9apZnkSN (victim before: capital 10.158022 lockedMm 9.499975 legs BTC:2:3800,ETH:1:126666) into DKRKtk5U (expect lands (takeover)) code=null 2qEm91QeKHUbwsidckefR4VZVRY3i4vDSNEKepZ2FL9JC8VKhtYuoDsy8BTQfkyq8tV3DYnbgui4AMpfrQ9bsL6G | dUSDC 0.978500 | inv ok
+01:06:16.852   victim after: {"capital":"2671677","im":"9214952","lockedMm":"4607476","legs":[{"m":"ETH","side":1,"raw":"126666","posPnl":"0"}]}
+01:06:18.051 REFUSED LQ.vlad-ETH-mode1 [kim] Liquidate mode 1 ETH leg of 9apZnkSN (victim before: capital 2.671677 lockedMm 4.607476 legs ETH:1:126666) into DKRKtk5U (expect lands, or 103/1xx if healthy after the BTC takeover) code=116 4husfRRdHuZPXzcR1ekaYpNPXN3Lb37a8gds1iXJe3fSJghq3VUCzhhnTDmNm8hDKkFpz5Jf2qtttgxQMrrUMM3S | dUSDC 0.000000 | inv ok
+01:06:18.059 vlad after: {"capital":"2671677","im":"9214952","lockedMm":"4607476","legs":[{"m":"ETH","side":1,"raw":"126666","posPnl":"0"}]}

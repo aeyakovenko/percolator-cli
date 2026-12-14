@@ -1,0 +1,127 @@
+NORMAL USERS ON DEVNET vs THE LEAN PROOFS -- percolator-lean de29e0e (program source == d8dee78 == round-12 mainnet)   2026-12-14
+=====================================================================================================================
+Question per user action: (1) normal? (2) how does the user get MONEY + PROFIT back to its wallet? (3) is that provably
+safe/reversible at de29e0e by a theorem whose premises hold in the reached state and which fixes the payout?
+Proofs: /home/ubuntu/build-tree/read-bec5e1c (clone at de29e0e), READ, NOT BUILT (a proof build runs elsewhere).
+grep of Percolator/Verify: no sorry/admit in code, no axiom declarations; every cited file is imported by Percolator.lean.
+Scope filter (owner, 12-14): only concrete user flows exercised here; duplicates of #144-#154 are named, not re-filed.
+
+BED (fresh, NEW ids; d8dee78 ELFs, byte-identical to bc2a0c6: pins-d8dee78.json; 01-deploy.txt + 01b-deploy-resume.txt,
+38 ok): percolator 674xMXiGAQXJ7fPc2o2aSqCpdysFwMig5XopEMPt4VHu, BTC B3GhPcpx..., ETH 7GW8UBkg..., vault 9VDBiVpV...
+(LP F1vCD9aB...), manifest bed/manifest-ub3-devnet.json. IM/MM 500/250, maxFrontBps 5000, maxStaleness 2000 (new
+MAX_STALENESS knob in scripts/_ub-deploy.ts, devnet only), insurance $200 + buffer $20 per market (module pools, delay
+300), vault lockup 150 / delay 300. Mock-Pyth price driver (started and stopped by this run). No production liquidator.
+Script: scripts/_ub3-devnet.ts (ub3 phases at the end), wrapper ub.sh; per-phase logs journey-*.txt.
+BED STATE AFTER THIS RUN: both markets RESOLVED (BTC by wes's bankruptcy, ETH by bob's), every user exited and closed.
+
+USERS (15 fresh keys ~/.config/solana/lean-de29e0e-ub3-devnet/ub3-*.json, 0.4 SOL + 1,000 USDC each); net USDC:
+  tara +39.976102 (cross; closed a long after ADL)  axel +9.880209  kim +1.115395  ria +0.563825  rob +0.235294
+  lara -0.000001 (vault, cancel+requeue, paid cap)  liv -1.334959  lou -2.171019 (vault, held through resolve)
+  ivy -2.563251 (her share of the 15.379505 fronted write-off)  bo -7.000000 (ETH buffer spent on bad debt)
+  vera -6.437042 (partial takeover, leftover withdrawn)  vlad -12.941948 (2-leg cross, one-leg takeover)
+  bart -8  bob -48  wes -48 (bankrupt)
+On chain: 172 rows (ROWS.txt), invariant check after every row 172 ok / 0 bad (V == SPL == C+I+R+F+B, pool / vault
+share sums, reward quote vault == active + rollover + pending). Every payout with a formula paid the prediction.
+
+NEW AREAS EXERCISED (all landed): pro-rata haircut at resolve (BTC 68580580/93252838, claims == floor formula);
+resolve with insurance still fronted (ETH, 15.379505 written off, bounded by 7e52726's F <= uncovered debt); three
+vault LPs racing deposits / requests / cancel / requeue / withdraws (lara, lou, liv); reward two-bidder epoch and
+terminal dust drained to 0 after resolve; liquidated users' leftover withdrawals (vera 3.562958, vlad 7.058052);
+cross-market liquidation of a 2-leg portfolio (BTC takeover restored health: ETH leg 116 positionHealthy);
+closing a long after ADL (#140); insurance / buffer / vault cancel -> requeue (#142).
+
+=====================================================================================================================
+CANDIDATE GAPS (each: a user flow run here, landed on chain, offending premise read in the statement)
+=====================================================================================================================
+G1 [proof gap] Closing a position when the fill opens or grows the AMM LP's leg (LP flat, or on the same side as the
+   closer's counter-trade) has no op-23 existence theorem: every TradeWithMatcher theorem needs the LP to already hold
+   the opposite leg, at least as large as the fill
+   Devnet (each close landed; LP side before each fill from bed/driver-log.txt):
+     TA3.close-long-BTC-adl.netted 2riaccCLHdiqzYXMrNMePDnDzy9bMU8EwR97WgzZPSJNzRzqPQGy7GeXBu4sPXgAJ12M755W22eiMTuzVUh7MZAw
+       tara sells the last 1,099 (close cap) of her ADL'd long BTC; LP had no BTC leg (driver-log.txt:158, [ETH L 202384]
+       -> [BTC L 1236, ETH L 202384]). The mode-1 close was refused 125 (4HXvM9u4YEKuJU6SZpFosNtUr4PsyFidEH2NXQAhzDYCaL1R
+       QvL47Qkgi4R7Hveo7NRDCLsDbe9aRkww5SdqALmu), so this was her only on-demand exit; then WX3.tara 4Znn7Coa... (+39.976102).
+     VD3.close.close.ETH.0 4Y1UxxnNgYBbXpuCEKYxREEL3J7ej4rkq5JQpmBowYT8vFi1WpEiPo1TJZHEXw2qjn2khoAfGMK6QVdV7H1Q8AnJ, .1
+       yAiZZfMuDc8G5TRFjDxogLBcdN8xH4zxeX4vQYoSfWRJeCHC5fgsqLPvv8GCCdsuUu22SZGNYvB4BKE15j57iDc: vlad (2-leg victim, after the
+       BTC takeover) sells his long ETH to an LP that is LONG ETH (driver-log.txt:106,108: 75718 -> 175241 -> 202384);
+       then VD3.exit.withdraw-all c3HieV4A... 7.058052.
+     VE3.close.close.BTC.1 3vyxqpRtDLvtifURqvyU3TWZhGtY3BByzDCPgy2fgo3Bmcjz9DhDGuMnBnf6tgF2TcgMnb9rPETYU2p5WK5eE72U: vera's
+       leftover 315 after the partial takeover, LP flat -> BTC S 315 (driver-log.txt:111-113); then VE3.exit vStZzUPx...
+       3.562958. Also KI3.unload.close.BTC.0/.1 25jCm2gX... / 9gsHnXkX... (LP S 315 -> 3300 -> 6015, :117-120).
+   Theorems: the only op-23 existence statements are dispatch_op23_reducing_batch_exists TypedOp23BatchDispatch.lean:180
+     (each step needs BatchStepReady.coreHyps : AdlMultiHyps, TypedOp23BatchTypes.lean:117), dispatch_oracleAmm_reducing_
+     adl_exists TypedOp23OracleAmmDispatch.lean:46 and its corollaries TypedOp23CloseLongCor.lean:27/:102,
+     TypedOp23CloseShortCor.lean:28/:101 (via AdlMatcherPreCoreHyps TypedOp23OracleAmmHyps.lean:23), and the older
+     dispatch_matcher_reducing_multi_exists TypedReduceOnlyMultiLegDispatch.lean:2141. Offending premises:
+     `sideL : LL.side = SIDE_LONG`, `sideS : LS.side = SIDE_SHORT` (TypedAdlTradeHyps.lean:99-100,
+     TypedOp23OracleAmmHyps.lean:46-47) and `leL/leS : qty ≤ sideCapVal ...` (TypedAdlTradeHyps.lean:112-113). For a
+     selling taker (NETTED = mode 4, takerIsLong 0) offerShortPfl = lp (TypedMatcherBatchLoop.lean:20-29), so the LP must
+     already be short by >= qty; the outcome reduces both legs (BatchOfferOutcome TypedOp23BatchTypes.lean:89). Grep of
+     Verify for `ix.ptr = 23` / `IxOp.tradeWithMatcher` / `handleTradeWithMatcher input s = .ok`: no other existence
+     conclusion (TypedTradeAndLiqSpecs.lean:510 and TypedCoreExactRules.lean:1075 take the run as a hypothesis).
+   Consequence: half of all closes (whichever direction grows the LP's net inventory, including a liquidated user's
+     leftover) have no proven on-demand exit; only the stale-oracle wind-down route remains.
+   Close by: Core admission at op 23 of a valid OracleAmm quote for a reducing taker fill where the LP leg is opened,
+     increased or flipped (within the AMM's inventory / entry caps), modes 1 and 4, multi-leg taker, post-ADL market.
+   Status: BROADER than #140 / #104 (both asked for the reducing close and were closed by the bilateral case; neither
+     named the LP's side). Not #145 (pnl/entry premises and capital delta of the bilateral case). The AMM quoted and
+     filled every one of these, so this is not counterparty existence.
+
+G2 [proof gap] The fronted-insurance write-off at ResolveMarket is bounded only under an assumed per-market debt
+   invariant: nothing derives `MarketDebtHistory`, so an insurance LP's loss at resolve is not proven to be limited to
+   real uncovered bad debt
+   Devnet: axel refreshed ETH winners first (XF3.refresh-winner-cross-ETH 2VEKKBo7hZmYckk9pGdR3vnayiP3YDRb6LfmeHwWAA19QXw7XbG
+     SRY9a5FHuUnpr6ag5RsPXduKBUF8pRfmcJLoH, -axel-ETH xgmiyzkS..., -tara-ETH 5oCwNS8Y...: insFronted 100.198706); bob's
+     bankruptcy (LQ.bob-ETH-mode0-big pnLtSfsbGR5scZSFSDKRfvwqbKazMcz2DBgPuAoW3SYthKzo5stpJzf4EukuJLhSdZ69EM7j1k6utPA4CVcBYvh)
+     repaid 74.19 and wound ETH down; the drain left insFronted 15.379505; WD4.p3.resolve-ETH
+     4ETxhY7WqWsPRZXKd9e5zjhCXoK3x5tbgKHQHGuvK3SjTQVB4StUZTUjGPpoxwCEZGwDhHuMTAmTwxjcs8A9ePhq set it to 0. ivy, an insurance
+     LP who queued before the stress (IH.request 366kXNxg..., exitCap 40), was paid 37.436749 (IH.wd 3rxANAYX..., -2.563251 =
+     her 40/240 share of the write-off). On chain the write-off matched bob's uncovered debt (~$15.38 by hand).
+   Theorem: dispatch_resolveMarket_fronted_le_uncovered_debt TypedResolveFrontedDebt.lean:1218 (and :1182) concludes
+     `insFronted ≤ U mktKey` from `(history : MarketDebtHistory c pid legs U)`; MarketDebtHistory (:1129) asserts
+     FrontedDebtInv (:42) for every market with a caller-chosen U, legs list and raw-basis sums. grep of Verify: the name
+     appears only in its definition and these two theorems, so no theorem derives it from genesis / a reachable trace,
+     and with U unconstrained the bound can be vacuous. The step lemmas (frontedDebtInv_trace :204 over the model
+     FrontedDebtTrace, compiled_settleAndRefreshLeg_preserves_debt, ...) are not composed into it.
+   Close by: derive MarketDebtHistory from GenesisInv over the Agave trace, with U = the cumulative bad debt beyond the
+     buffer actually recorded on the market (e.g. from cumBadDebtPaid / shortfall counters), then restate the resolve
+     bound with that U.
+   Status: REGRESSION of #122 (closed by 7e52726 with this theorem; the bound's premise is not reachable-derived).
+     Not #149 (pool dilution by other LPs' module txs) or #146 (wind-down book).
+
+=====================================================================================================================
+RE-CHECK OF THE bec5e1c PARTIAL / GAP ROWS (18) at de29e0e
+=====================================================================================================================
+  F1 close rows (3: TA.close-BTC.0/.1, TA.partial-close-BTC)   -> PARTIAL, dup #145 (318af23 covers both directions,
+      modes 1/4, limits, ADL, k>=1 -- but pnlL/pnlS = 0 and no capital); plus G1 for LP-growing closes.
+  F3 refresh rows (3: XF winners x2, FK repay)                 -> PARTIAL, dup #144 (MarkSettleEquityRule
+      TypedOpenEquityKernels.lean:63: winner equity gain only bounded above; nothing on insFronted / repayment).
+  #129 liquidation rows (4: K3, K2, flash takeover, K6)        -> PARTIAL (keeper action, not reported):
+      liquidate_selected_live TypedLiqLiveSelected.lean:109 keys on the live breach with capital > 0, but takes a supplied
+      LiveSelectedResources whose mode-1 arm (Mode1MtmConditionsNoPnl.continuation TypedLiqSelected.lean:204) is
+      quantified over runs. Re-run here as group 13.
+  F2 vault flat delayed withdraw (WX.lars-vault-withdraw)      -> PROVEN: vault_withdraw_delayed_flat_dispatch
+      TypedVaultDelayedFlat.lean:165 (cf5e1b8); re-run here: VR.lou.wd-after-resolve == predicted.
+  F4 insurance cancel (WI.cancel, WI.cancel-twice, WI2.request) -> cancel PROVEN (ins_cancel_dispatch_exists
+      TypedInsCancelExists.lean:121); cancel->requeue PARTIAL, dup #148 (hSync).
+  F5 buffer deposit mint (one row: FB/FBB/WB.deposit)          -> PROVEN (compiled_bufferDeposit_pricing_and_cpi
+      TypedBufferMintExact.lean:215; BO.deposit minted 30000000 == predicted).
+  F6 OI>0 wind-down drain (1)                                   -> PARTIAL, dup #146 (Plan synthesised from an
+      assumed ReachableWindDownBook; RawOi / OiLeRaw now derived from genesis).
+  Vault entry (1) / vault request (1)                           -> PARTIAL, dup #150 / #152.
+  Pool entries (1)                                              -> PARTIAL (entry; exit is group 5).
+  #130 reward settle (1)                                        -> PARTIAL, dup #147 (burnMode 1).
+  Net (old matrix rows, 18): PROVEN 2 (F2, F5) | PARTIAL 16: F1 x3 (#145), F3 x3 (#144), #129 x4 (keeper action),
+      F4 x1 (cancel existence now proven; requeue glue #148), F6 x1 (#146), vault entry + request x2 (#150/#152), pool
+      entries x1, #130 x1 (#147) | GAP 0 left from bec5e1c. New this run: G1 (BROADER #140/#104), G2 (REGRESSION #122).
+
+CHECKED AND NOT REPORTED (by design / duplicates / minor):
+  - Haircut claim amounts: fixed by Jb.pay; premise book assumed -> #146; no op 7 chain -> #144.
+  - Reward terminal dust: drained to 0 on chain (R3-ETH-dust1); no theorem says terminal rollover is claimable (dust).
+  - Second leg of the 2-leg victim refused 116 after the first takeover restored health (designed).
+  - Vault withdraw txs overflowed 1,232 B with all counterparty refreshes (client: UB_VAULT_OTHERS=0 drops them).
+
+NOT EXERCISED: liquidation of the 2-leg victim's SECOND leg (the first takeover restored health, 116); cancel ->
+  requeue with NAV growth in between (caps unchanged here); same-slot LP races (the vault race was sequential).
+
+COUNTS: MATRIX.txt groups PROVEN 1 | PARTIAL 13 | GAP 4 (G1 x3 groups, G2 x1) | n/a 3.

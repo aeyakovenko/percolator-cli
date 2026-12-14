@@ -1,0 +1,1 @@
+01:14:34.268 OK   VR.liv.wd-rest [liv] WithdrawVault 59862589 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 58.665042; exitCap 60.077260; LP capital 1234.118190 lockedMm 0.000000 S 1259310606) 2Dg8VYaiWtQnc2MirKiAs8pNiSCo2i8otV2D5ZZ1Z4kd4cMQPtc4FRbvmQGAPTE5qD4qVCZfMFJywTtaHZGPXiDb | dUSDC 58.665042 | inv ok

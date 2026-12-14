@@ -1,0 +1,4 @@
+01:13:23.133 BTC before: {"mark":"55000000000","status":0,"insurance":"230000000","insFronted":"0","buffer":"18164139","oiL":"18000","oiS":"18000","rewardAccrued":"11705"} realizedPool 3.250104 totalPosPnl 0.000000
+01:13:24.581 LANDED  LQ.wes-BTC-mode0-big [kim] Liquidate mode 0 BTC leg of HtyR5zAP (victim before: capital 24.666337 lockedMm 22.500000 legs BTC:2:18000) (expect lands; shortfall > buffer -> WINDDOWN) code=null KhJ1CoEHxdTYgCLyA1RdkNMMCsvqkVCnZHKvtZAqN5Dzob8kiX3ucbZ6hySM39RWd7wjN2EYfzGAdFQJpL6y5ZE | dUSDC 0.000000 | inv ok
+01:13:24.594   victim after: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+01:13:24.611 BTC after: {"mark":"55000000000","status":1,"insurance":"230000000","insFronted":"0","buffer":"0","oiL":"18000","oiS":"0","rewardAccrued":"11705"} realizedPool 68.580580 totalPosPnl 0.000000 cumBadDebtPaid 20.000000

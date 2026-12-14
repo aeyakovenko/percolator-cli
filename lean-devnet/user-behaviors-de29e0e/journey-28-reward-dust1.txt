@@ -1,0 +1,7 @@
+01:19:01.372 reward ETH: rewardAccrued 0.000000 rollover 0.000001 pending 0.000000 minBatch 1.000000 status 2
+01:19:02.882 OK   R3-ETH-dust1.start-epoch [rob] StartEpoch ETH (pot = rollover 0.000001 + accrued 0.000000; minBatch 1.000000; market status 2) 5iiMNyMENYaQruQ2dnx1diQLprhvdYxkdQkLEutzQoTbiF1tWhK48BZpuVvuQyRE7GzHbHRScADV2FHq17ZRibyd | dUSDC 0.000000 | inv ok
+01:19:04.273 OK   R3-ETH-dust1.bid.rob [rob] SubmitBid 1 lamports of wSOL 2imDUadQts1ieDGfmW9ErQqdq9L7JVVu1iTY7zqHeQsk76L3ivpr76yzv5NF37U6BhbTLWsy8fvhiGW41XP6LTNV | dUSDC 0.000000 | inv ok
+01:19:04.285   waiting for slot 532814920 (R3-ETH-dust1 epoch end; now 532814895, 25 to go)
+01:19:16.219 OK   R3-ETH-dust1.settle [rob] SettleEpoch (permissionless) cGDcY8WgVVc8GZJ2d5Du8RDNaMBpYg2FyRLSKCTWTW6q7uNjmzgtACnA6zCtYufRYEytmjWwGusFqeM7LeLEN5Q | dUSDC 0.000000 | inv ok
+01:19:17.543 OK   R3-ETH-dust1.claim.rob [rob] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.000001; Q 1 B 1 Bvirt 0 quotePaid 1 claimedQuote 0) 2tFjBh37pEEM96YT4wsBZnPjkbzrJUYf1S5eF79sfBuDm8oeh4xU21eWdbUuLMiBVsyrkxBm1DxDJ8Cx5CmhHXaP | dUSDC 0.000001 | inv ok
+01:19:17.570 R3-ETH-dust1 after claims: Q 1 quotePaid 1 claimedQuote 1 claimedBids 1 | cfg active 0 rollover 0 pending 0

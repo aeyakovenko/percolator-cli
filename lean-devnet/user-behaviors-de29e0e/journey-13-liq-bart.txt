@@ -1,0 +1,3 @@
+01:09:40.070 LANDED  LQ.bart-BTC-mode0 [kim] Liquidate mode 0 BTC leg of EfXryGp4 (victim before: capital 4.134442 lockedMm 3.731250 legs BTC:2:2985) (expect lands (bankruptcy, buffer pays, longs ADL'd)) code=null 2uV8FGQ5H1seE5To5pZXFMudo9iHjv6eGxVkNSo5BgXRYKiyrCQwBRyExM9fkCkwxCa4CwYTs4EME6uxoP6rZ5N4 | dUSDC 0.000000 | inv ok
+01:09:40.086   victim after: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+01:09:40.096 BTC after: oiLong 24015 rawBasisLong 27000 oiShort 24015 rawBasisShort 24015 buffer 18.164139 insFronted 0.000000

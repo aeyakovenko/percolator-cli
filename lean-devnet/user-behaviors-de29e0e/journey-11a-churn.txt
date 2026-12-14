@@ -1,0 +1,14 @@
+01:07:16.763 OK   RC1.open [rob] create portfolio HmhxugpgjUrMYvp598wz3nMSrpmYdZXJcPabNekc9KA3 + InitPortfolio + DepositCollateral $60.000000 2Wo6zveZjMXP8azvXYYb6TLjEZLzdkS3eYdNA9ogNZsLojy1w8CDHrWtAnUU33ZCMEeTKUf4VBHsrajfB5MJpbrz | dUSDC -60.000000 | inv ok
+01:07:18.597 OK   RC1.short-BTC.0 [rob] SHORT BTC fill 0 toward 9708 units ($500.000000); held 0 2DCkRyS6gDvWmMtxdUUNWkfxcX6KqQ5VNqci4EeEeZTyLiskvN74FUEs2AGanKsbGtaTXfvvfWA4FMeUZe3rfoTg | dUSDC 0.000000 | inv ok
+01:07:19.902 OK   RC1.short-BTC.1 [rob] SHORT BTC fill 1 toward 9708 units ($500.000000); held 2985 4p6R6MiKxtxosoyJGB6M9SaUpMKn8E67JuxSN8kYywiAr732HS2c7iYpWXuyBeNvWBadSSNGq3fET5sEGxCm7DoR | dUSDC 0.000000 | inv ok
+01:07:21.205 OK   RC1.short-BTC.2 [rob] SHORT BTC fill 2 toward 9708 units ($500.000000); held 5970 3upV2brADGWxzPoHABiQ3mSP4bu1b7m7YVQoM1YHy6QcmHjh9SxQrjAfictZGvjHZ8fTP6zhRZrJdFFs42z8pxAY | dUSDC 0.000000 | inv ok
+01:07:22.466 OK   RC1.short-BTC.3 [rob] SHORT BTC fill 3 toward 9708 units ($500.000000); held 6015 Ch7RvqG86tWJkvshoJFZf4ovJbGudhaaMA19MHrQSci1pHNFdGSC3gkXZAh4PawQegmAtvmCrAJfCwae9bsVC6T | dUSDC 0.000000 | inv ok
+01:07:23.788 OK   RC1.short-BTC.4 [rob] SHORT BTC fill 4 toward 9708 units ($500.000000); held 9000 3EcqqrJCupdmvYnnnsvMQdRudjXBCJ4i9QshLugVu5HngxfFYv7Zs9GVwQmc9xDM5ZcuBZkqtmnrFoz8e3afVXZo | dUSDC 0.000000 | inv ok
+01:07:25.035 OK   RC1.close.close.BTC.0 [rob] close SHORT BTC 9708 units (NETTED fill of exactly the held size) bgPrxHus4sTuGRL8SZGmkFYijUFysxrfj8ecw3VsuZ6TPRa8HrjTnTT28JWei36x5zE4CJKMgTcVR4bSQsCxP1g | dUSDC 0.000000 | inv ok
+01:07:26.276 OK   RC1.close.close.BTC.1 [rob] close SHORT BTC 6723 units (NETTED fill of exactly the held size) 37aDZA45DKZwYpeN5XNfu34BPWGn52xNTzLuC3uJhADKYfGsN4RuxrNYSixFCz7eQVKuHtphYDwWvDBZhQwGzpPV | dUSDC 0.000000 | inv ok
+01:07:27.577 OK   RC1.close.close.BTC.2 [rob] close SHORT BTC 6015 units (NETTED fill of exactly the held size) 1ZAYSLk8upEJ9zP3MUmycuaavTdag7iWsnQZWsZess7QXjGPVyoF4txxffASmffaqVLnvkSXUh5zDtwqEp8sVn8 | dUSDC 0.000000 | inv ok
+01:07:28.819 OK   RC1.close.close.BTC.3 [rob] close SHORT BTC 3030 units (NETTED fill of exactly the held size) 5NLfgKEZJER2b5c3ko6tmCu39cpGQX1Na2cRGFrvPVvEMJMAQXmj76m2WXZU5w383NkBTQ8qX8t3ugtZQdGum7vo | dUSDC 0.000000 | inv ok
+01:07:30.117 OK   RC1.close.close.BTC.4 [rob] close SHORT BTC 45 units (NETTED fill of exactly the held size) 3bYoKKJ3krM4VQ8pod7NU1ZT7ct3kAFjbERNQG2Xpy1KyYg5Pqgh9fYZDRCCPouLrFu28spoonSMXLW1tm4oCuty | dUSDC 0.000000 | inv ok
+01:07:31.419 OK   RC1.exit.withdraw-all [rob] WithdrawCollateral of ALL capital $58.950050 3CcsgysydSjPKXXCLX6efoZc47AnAQ2YWtouQFgpcmqWa3EZoQeDsrQaotiJFt9srp7Us2gEwF1SVjxxK6iS2RAA | dUSDC 58.950050 | inv ok
+01:07:32.662 OK   RC1.exit.close-account [rob] CloseAccount (portfolio rent back to the owner) 2pBoVKTcPuhJtvRSumex4xYCkYNXxKYuGBD9JYFmRA9FebxjamW8o4TYJeEc5SJmp5Rgq4imHBuEg1poH8rcSkGS | dUSDC 0.000000 | inv ok
+01:07:32.676 BTC rewardAccrued 1.103646

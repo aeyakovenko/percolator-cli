@@ -1,0 +1,92 @@
+USER ACTIONS vs THE LEAN PROOFS -- percolator-lean de29e0e (program bytes == d8dee78 == round-12 mainnet), fresh devnet bed   2026-12-14
+=====================================================================================================================
+One entry per user-action group (ids = journey/rows.jsonl / ROWS.txt). Theorem paths are under
+/home/ubuntu/build-tree/read-bec5e1c/Percolator/Verify/ (a clone checked out at de29e0e; read, not built).
+Columns: normal? | reverse path | governing theorem file:line | money+profit back? (on chain / proven) | VERDICT
+  PROVEN   a theorem covers it, premises hold in the reached state, and it fixes the amount where there is one
+  PARTIAL  covered only with an assumed run/link/book, or the amount is not fixed (duplicate issue named)
+  GAP      no theorem of the needed form for the reached state (REPORT.txt G1)
+  n/a      a refusal that happened as designed
+
+ 1 VR.{lara,lou,liv}.dep1, VR.lou.dep2-while-lara-queued, VR.liv.dep2-after-wd  (vault LPs deposit while others queue)
+   normal yes | reverse: request -> withdraw | compiled_vault_queue_ni TypedVaultQueueNiTrace.lean:190 (step constructors
+   exclude another LP's request and every trade on the LP portfolio; deposit step assumes VaultDepositCommitSpec)
+   money back: lara 100 in / 99.999999 out (cap); liv, lou below cap after LP losses | PARTIAL -> dup #150 / #152
+ 2 VR.lara.req1 / VR.lara.cancel 5c1pEaud... / VR.lara.req2-requeue 4R9cm3X6... / VR.liv.req-half / VR.liv.req-rest /
+   VR.lou.req-all-held   (vault cancel -> requeue, #142)
+   normal yes | cancel existence vault_cancel_dispatch_exists TypedVaultCancelExists.lean:262 (state premises);
+   cancel->request vault_cancel_request_exists TypedCancelRequeue.lean:222 takes hSync (assumed receipt sync) |
+   money back: lara paid her cap 99.999999 after requeue | PARTIAL -> dup #148
+ 3 VR.liv.wd-half 56w9C6Mu... (39.999999 == cap), VR.lara.wd MpqGjBVq... (99.999999 == cap): delayed vault withdraw
+   with LP legs OPEN and other users trading against the LP between request and withdraw
+   normal yes | vault_withdraw_delayed_dispatch_general (open trail) + queue NI as in 1 | yes, == predicted |
+   PARTIAL -> dup #150 / #152 (NI excludes the trades that happened in between)
+ 4 VR.liv.wd-rest 2Dg8VYai... (58.665042 == predicted), VR.lou.wd-after-resolve 2wrZDuBy... (97.828981 == predicted
+   min(live, cap); LP legs cleared, markets RESOLVED)   (old F2 / #141)
+   normal yes | vault_withdraw_delayed_flat_dispatch TypedVaultDelayedFlat.lean:165 (DelayedFlatHyps :116; payout =
+   min(live, floor(burn*exitCap/pending)), SPL credit to destTok in WithdrawPostFull) | yes | PROVEN
+ 5 IV.deposit/request/cancel 55tenEwz.../requeue/wd 65WKgBqm... (60 == 60); BO.deposit 5KwfWTQ7... (kind-1 mint
+   30000000 == predicted) / cancel 3gWKCnSN... / requeue / wd 3VFCxcda... (30 == 30); IH/IB/BO2 deposits
+   normal yes | kind-1 mint compiled_bufferDeposit_pricing_and_cpi TypedBufferMintExact.lean:215 (old F5: PROVEN, same
+   run-shaped form as kind 0); cancel ins_cancel_dispatch_exists TypedInsCancelExists.lean:121 (old F4 existence:
+   PROVEN); cancel->requeue ins_cancel_request_exists TypedCancelRequeue.lean:197 hSync | yes | PARTIAL -> dup #148
+ 6 IH.request (before the stress) -> ETH resolve wrote off insFronted 15.379505 (WD4.p3.resolve-ETH 4ETxhY7W...) ->
+   IH.wd 3rxANAYX... paid 37.436749 (live) < exitCap 40 (ivy -2.563251); IB.wd 30 == 30; BO2.wd 0 (ETH buffer spent on
+   bob's bad debt: within the rules)
+   normal yes | dispatch_resolveMarket_fronted_le_uncovered_debt TypedResolveFrontedDebt.lean:1218 (F <= U) takes
+   `history : MarketDebtHistory c pid legs U` (:1129, FrontedDebtInv :42) as a premise; nothing in Verify concludes
+   MarketDebtHistory, and U is caller-chosen | on chain the write-off matched bob's uncovered debt (~15.38); proof: bound
+   assumed | GAP -> G2 (REGRESSION of #122)
+ 7 TA3 / VD3 / VE3 / AX3 / BA3 / BB3 / WS3 opens (entries vs the AMM)        | entry: the exit is what counts | n/a
+ 8 TA3.close-long-BTC-adl.0 4oVg3dBm... / .1 5inrVMFK... / .2 2jcMx8Ly...: mode-1 CLOSE of a LONG after ADL at the close
+   cap floor(raw*oiLong/rawBasisLong) with an ETH leg open; LP holds the opposite (short) BTC leg (#140's new theorem)
+   normal yes | dispatch_oracleAmm_close_long_mode1_adl_exists TypedOp23CloseLongCor.lean:102 via AdlMatcherPreCoreHyps
+   (pnlL/pnlS = 0, no capital in the conclusion) | yes on chain | PARTIAL -> dup #145
+ 9 TA3.close-long-BTC-adl.netted 2riaccCLHdiqzYXMrNMePDnDzy9bMU8EwR97WgzZPSJNzRzqPQGy7GeXBu4sPXgAJ12M755W22eiMTuzVUh7MZAw
+   (the last 1099 of tara's ADL'd long; the LP had NO BTC leg -- mode-1 refused 125 TA3...mode1-cap 4HXvM9u4...)
+   normal yes | NO op-23 existence theorem: every one requires the LP to hold the opposite leg (AdlMultiHyps sideS
+   TypedAdlTradeHyps.lean:100, offerShortPfl = lp when the taker sells TypedMatcherBatchLoop.lean:28-29) | yes on chain,
+   unproven | GAP -> G1 (NEW)
+10 VD3.close.close.ETH.0 4Y1UxxnN... / .1 yAiZZfMu...: vlad closes his LONG ETH (left after the BTC takeover) by selling to
+   the LP, which is LONG ETH: bed/driver-log.txt:106,108 LP ETH L 75718 -> 175241 -> 202384 (the fill grows LP inventory);
+   then VD3.exit.withdraw-all c3HieV4A... 7.058052
+   normal yes | as 9 (sideS needs LP short) | yes on chain, unproven | GAP -> G1 (NEW)
+11 VE3.close.close.BTC.1 3vyxqpRtDLvtifURqvyU3TWZhGtY3BByzDCPgy2fgo3Bmcjz9DhDGuMnBnf6tgF2TcgMnb9rPETYU2p5WK5eE72U (vera's
+   leftover 315 after the partial takeover; LP BTC flat -> S 315, bed/driver-log.txt:111-113) and KI3.unload.close.BTC.0
+   25jCm2gX... / .1 9gsHnXkX... (LP BTC S 315 -> 3300 -> 6015, driver-log.txt:117-120): closes that open / grow the LP leg
+   normal yes | as 9 | yes on chain, unproven | GAP -> G1. (VE3.close.close.BTC.0, LP L 1585 -> flat, is bilateral: as 8)
+12 TA3.withdraw-profit 2aiv5C6h... ($40 with ETH open), WX3.tara 4Znn7Coa... (tara +39.976102 net), WX3.axel / kim,
+   VE3.exit vStZzUPx... (vera's leftover after the partial takeover, 3.562958), VD3.exit
+   normal yes | op7_withdraw_open_multiLeg_from_genesis TypedGenesisNonFlatExits.lean:38 / core_dispatch_withdrawCollateral
+   _flat TypedCoreCpiDischarge.lean:1923 (withdraw itself); no chain close -> realise -> op 7 with amounts |
+   yes on chain | PARTIAL -> dup #144
+13 LQ.vlad-BTC-mode1 2qEm91Qe..., LQ.vera-BTC-mode1-half 2585XEw2..., LQ.bart-BTC-mode0 2uV8FGQ5..., LQ.bob-ETH-mode0-big
+   pnLtSfsb..., LQ.wes-BTC-mode0-big KhJ1CoEH... (keeper kim; 2-leg cross victim, partial takeover, bankruptcies)
+   normal yes (keeper) | liquidate_selected_live TypedLiqLiveSelected.lean:109 (live breach, capital > 0; old #129 rows
+   re-checked here); victim post-equity exact given the run handleLiquidate_mode1_exact TypedLiqMode1Headline.lean:93 |
+   keeper fee paid on chain | PARTIAL (keeper action; LiveSelectedResources :40 is supplied, its mode-1 arm
+   Mode1MtmConditionsNoPnl.continuation TypedLiqSelected.lean:204 is quantified over runs; not reported)
+14 LQ.vlad-ETH-mode1 116 positionHealthy after the BTC takeover restored health      | by design | n/a
+15 XF3.refresh-winner-cross-ETH 2VEKKBo7..., -axel-ETH, -tara-ETH (winners first -> ETH insFronted 100.198706)
+   normal yes | MarkSettleEquityRule TypedOpenEquityKernels.lean:63 (gain only bounded above) | PARTIAL -> dup #144
+16 WD2/WD3 drain (probes 116 = solvent legs, clears land), WD4 resolve BTC chTUxLbk... (resolvedNum/Den 68580580 /
+   93252838 = 73.5% haircut), resolve ETH 4ETxhY7W... (insFronted 15.379505 written off)
+   normal yes (permissionless) | reachable_winddown_composed_exit_from_genesis TypedWindDownReachablePlan.lean:148 with
+   hBook assumed | PARTIAL -> dup #146
+17 WD5.p3.claim.BTC.EZZSDX 5BKSHVcL... (67.165581 == floor(91.328786*68580580/93252838)), WD5.p3.claim.BTC.F1vCD9
+   4z5iDx2K... (1.414998 == predicted)   (pro-rata haircut claim)
+   normal yes | same theorem: capital += Jb.pay (TypedWindDownComplete.lean:176) -- amount fixed, haircut covered, but
+   hBook assumed and no op 7 chain | yes, == predicted | PARTIAL -> dup #146 / #144
+18 R3-BTC two-bidder epoch: start 62Fex8no..., bids, settle 22oUFqEq..., claims G5LwejGQ... 0.695764 / SVkya5jm... 0.298184
+   (both == floor(Q*b/(B+Bvirt)); 1 atom final-claim dust -> rollover)
+   normal yes | completeRewardDbTrace_claimQuote_liveness TypedRewardBurnReachable.lean:79; settle (wSOL sink) |
+   yes | PARTIAL -> dup #147 (settle, burnMode 1)
+19 Terminal dust after resolve: R3-ETH-term (Bvirt 0; claims 0.513603 / 0.220115, 1 atom -> rollover), R3-BTC-term
+   (0.075876 / 0.045526), R3-ETH-dust1 claim 2tFjBh37... (the last 1 atom; rollover 0, pending 0)
+   normal yes | dustStep_spec TypedRewardDbOp4Dust.lean:18, startEpochTail_tight TypedRewardDbOp1Tail.lean:76; no theorem
+   that terminal rollover is claimable (drained on chain to 0) | yes | PARTIAL (dust only; not reported)
+20 RC1 churn (rob: open/close BTC to fund the pot)  | as 8-12 | -1.049950 fees+spread | PARTIAL -> dup #144/#145
+21 Refusals as designed: VR.lara.cancel-twice LANDED (idempotent), VR.liv.req-again-while-queued 515, TA3...mode1-cap
+   125 (LP has no short leg), TA3.long-BTC.0 / short-ETH.0/.1 602 (AMM inventory cap), WD2 probes 116, WD3 re-clears 121 | n/a
+
+verdict counts (groups): PROVEN 1 (4) | PARTIAL 13 (1, 2, 3, 5, 8, 12, 13, 15, 16, 17, 18, 19, 20) | GAP 4 (6 -> G2; 9, 10, 11 -> G1) | n/a 3 (7, 14, 21)
