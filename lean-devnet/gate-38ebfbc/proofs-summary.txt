@@ -1,0 +1,13 @@
+Mon Dec 14 17:48:59 UTC 2026
+ℹ [116/208] Replayed LeanSVM.Verify.Hygiene
+info: LeanSVM/Verify/Hygiene.lean:768:0: [Hygiene & Axiom Audit PASSED] 0 theorems under `LeanSVM.Verify.Hygiene.NoSuchNamespace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+error: Percolator/Verify/TypedVaultOpenDelayedFinal.lean:71:15: Missing imported vault fact Percolator.Verify.TypedVaultCpiDischarge.pv_coreFacts_pda
+error: Percolator/Verify/TypedVaultOpenDelayedFinal.lean:70:71: unsolved goals
+error: Percolator/Verify/TypedVaultOpenDelayedFinal.lean:89:15: Missing imported vault fact Percolator.Verify.TypedVaultCpiDischarge.pv_coreFacts_offCurve
+error: Percolator/Verify/TypedVaultOpenDelayedFinal.lean:88:85: unsolved goals
+error: Percolator/Verify/TypedVaultOpenDelayedFinal.lean:470:0: Statement hygiene / axiom audit FAILED:
+error: build failed
+real	26m46.843s
+user	262m36.337s
+PROOF-EXIT=1
+Mon Dec 14 18:15:46 UTC 2026
