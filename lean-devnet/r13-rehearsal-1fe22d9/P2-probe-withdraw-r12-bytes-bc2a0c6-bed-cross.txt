@@ -1,0 +1,12 @@
+portfolio 7xnjtni9n2VAQESKLgfZtstTz3SEyArgr7DofjBMPTkd (core 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X): capital $213.372412 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000 | legs 
+  withdraw $213.372412: OK -> capital $0.000000 lockedMm $0.000000 totalIm $0.000000
+  withdraw $213.372413: 108 insufficientFunds
+  withdraw $213.372412: OK -> capital $0.000000 lockedMm $0.000000 totalIm $0.000000
+  withdraw $213.372412: OK -> capital $0.000000 lockedMm $0.000000 totalIm $0.000000
+  withdraw $213.372413: 108 insufficientFunds
+LARGEST accepted withdraw: $213.372412 (capital before $213.372412, capital+lockedMm $213.372412, IM $0.000000) -> after: capital $0.000000 lockedMm $0.000000 totalIm $0.000000 totalMm $0.000000 legs 
+  +1 atom: 108 insufficientFunds
+    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X invoke [1]
+    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X consumed 862 of 200000 compute units
+    Program 6SAAxGZ1E3b1hbYyGLbAXxfpmDC1CojwsSt93rq462X failed: custom program error: 0x6c
+exit=0

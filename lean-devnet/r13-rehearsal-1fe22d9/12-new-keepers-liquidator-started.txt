@@ -1,0 +1,4 @@
+BTC keeper started (--live, pid 303492), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a472488b23d64bf6d/lean-devnet/r13-rehearsal-1fe22d9/keepers-new/lean-r5-keeper-btc.out
+ETH keeper started (--live, pid 303496), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a472488b23d64bf6d/lean-devnet/r13-rehearsal-1fe22d9/keepers-new/lean-r5-keeper-eth.out
+liquidator started (pid 303526), log /home/ubuntu/percolator-cli/.claude/worktrees/agent-a472488b23d64bf6d/lean-devnet/r13-rehearsal-1fe22d9/keepers-new/liquidator.out
+exit=0
