@@ -5,7 +5,8 @@ are under /home/ubuntu/build-tree/read-bec5e1c/Percolator/Verify/ (clone at aef8
 Columns: normal? | how money+profit gets back | governing theorem file:line | money+profit back? (on chain / proven) | VERDICT
   PROVEN   a theorem covers it, its premises hold in the reached state, and it fixes the amount
   PARTIAL  covered piecewise / with an assumed-but-true-on-chain premise, or the amount is not fixed
-  GAP      the theorem for this flow has a premise that is FALSE in the reached state and nothing else composes it
+  GAP      the theorem upstream used to CLOSE the issue for this flow has a premise that is FALSE in the reached state
+           (flows covered only piecewise by other theorems with no closing theorem of their own, e.g. 15, stay PARTIAL)
   n/a      entry or refusal by design
 
  1 VR.{lara,lou,liv}.dep1, VR.lou.dep2-while-lara-queued, VR.liv.req-half, VR.lara.cancel / cancel-twice (idempotent) /
@@ -55,7 +56,7 @@ Columns: normal? | how money+profit gets back | governing theorem file:line | mo
    T7LKXGNU... (ADL'd 2-leg cross, LP flat -> L 2000, BTC insFronted 3.25 -> 9.75)   (old G1 / #157)
    normal yes | dispatch_oracleAmm_lpGrow_mode4_entry_exists TypedOp23LpGrowDispatch.lean:77 (given the AMM's returned
    quote: Core admission + exact LpGrowTradeOutcome for unalloc/flat/same-side LP, ADL, sibling legs, posPnl; LpGrowCoreHyps
-   are state predicates). The AMM-inclusive headline :179 needs AdlLpGrowMatcher.hyps.branchOk -> LpGrowBranchHyps.noCrossBeta
+   fields read are state predicates; LpGrowTailReady not audited). The AMM-inclusive headline :179 needs AdlLpGrowMatcher.hyps.branchOk -> LpGrowBranchHyps.noCrossBeta
    TypedOp23LpGrowAmmBody.lean:109 (crossBetaBps = 0 ∨ corrGroup = 0 ∨ lpEquity = 0) -- false here (amm-ctx-devnet.txt:
    crossBetaBps 1, corrGroup [1,1]; lean-mainnet-v9.json the same), i.e. the AMM's willingness to quote is not proven at the
    deployed config (counterparty side) | yes on chain | PARTIAL
@@ -64,7 +65,8 @@ Columns: normal? | how money+profit gets back | governing theorem file:line | mo
 11 Winner closes and withdraws on a market with fronting ON (maxFrontBps 5000, insFronted > 0): lena LN4.close-BTC-adl-
    netted-LPopen T7LKXGNU... (BTC insFronted 3.250085 -> 9.750260), XF3.refresh-winner-* (ETH insFronted 102.798066),
    LN4.close-ETH-winner-fronted 5GHMLve9... / 2, LN4.exit.withdraw-all 4rR8SYU1... 55.949969 (in $30); tara TA3.close-long-
-   BTC-adl.0/.1 then TA3.withdraw-profit 2CeNJPoJ... $40 with the ETH leg open and BTC insFronted 3.250085
+   BTC-adl.0/.1 (BTC insFronted 0 -> 3.250085, read at 14:32:20 with no other BTC op in between) then
+   TA3.withdraw-profit 2CeNJPoJ... $40 with the ETH leg open
    normal yes | the #144 chain winner_open_close_realise_withdraw_exact_payout TypedWinnerPayoutChain.lean:237 (trace :39)
    takes WinnerStoryPre whose `mktUnfunded` TypedWinnerPayoutSetup.lean:189 requires maxFrontBps = 0 ∧ insFronted = 0 --
    FALSE on this bed and on mainnet (5000); also flatW :185 / winStartCap0 :188 and an Op-11 bilateral, not op 23.
@@ -75,7 +77,8 @@ Columns: normal? | how money+profit gets back | governing theorem file:line | mo
    7.058119 | close as 8/9, op7 (flat) + op19_closeAccount_dispatch_exists TypedCloseAccountExists.lean:959 | yes on chain,
    piecewise | PARTIAL
 13 LQ.vlad-BTC-mode1 5UjYTLhY..., LQ.vera-BTC-mode1-half 46iqF..., LQ.bart-BTC-mode0 35VLr1uP..., LQ.wes-BTC-mode0-big
-   2uVZKLCn..., LQ.bob-ETH-mode0-big 2fG5dK4E... (keeper kim) | core_dispatch_liquidate_mode1_exact TypedLiqMode1Dispatch.lean:20
+   2uVZKLCn..., LQ.bob-ETH-mode0-big 2fG5dK4E... (keeper kim); drain theorem 14 builds the sibling refreshes itself
+   | core_dispatch_liquidate_mode1_exact TypedLiqMode1Dispatch.lean:20
    (exact), handleLiquidate_partial_post_healthy TypedLiqPartialRem.lean:78; liveness liquidate_selected_live
    TypedLiqLiveSelected.lean:109 unchanged (LiveSelectedResources supplied) | keeper fee paid | PARTIAL (keeper action)
 14 Wind-down with a bankrupt leg on a 2-leg cross (ben: short BTC + long ETH, bankrupt at P3): WD2 probes land, WD3 ClearDeadLeg
@@ -84,7 +87,9 @@ Columns: normal? | how money+profit gets back | governing theorem file:line | mo
    ETH leg cleared at the ETH drain, BN4.exit.withdraw-all 59PRDMYN... 1.000000 (of $20)
    normal yes (permissionless drain) | winddown_composed_exit_from_genesis_book TypedWindDownGenesisFull.lean:60 (book now
    from genesis; hMF :67 a u64-fit bound over all future traces, assumed); handleClearDeadLeg_shortfall_siblings_fresh
-   TypedClearDeadLegFresh.lean:155 (explains the 122) | ben's leftover returned; drain liveness assumes hMF | PARTIAL
+   TypedClearDeadLegFresh.lean:155 (explains the 122); its op-13 step op13_clearDeadLeg_losing_constructive
+   TypedWindDownLosingLeg.lean:2972 needs hSib/SiblingFresh, which the composed drain discharges with its own
+   RefreshLeg steps (TypedWindDownDynStep.lean:208, TypedWindDownDynActive op10_refreshLeg_active_dyn_of_gb) | ben's leftover returned; drain liveness assumes hMF | PARTIAL
 15 Resolve haircut claim, then withdraw with another leg open: WD5b.claim-BTC-tara GSGHj5Gs... (3.825073 == floor(5.531070 *
    67159258/97112528)), TA4.withdraw-after-claim-ETH-open b9D7Fjiz... $20 (ETH ACTIVE); WD5.p5.claim.BTC.2qLR2Q (cross,
    63.334184 == predicted); WX3.tara.withdraw-all 2Q6byK14... 83.945722 after the ETH resolve

@@ -4,7 +4,8 @@ Question per user action: (1) normal? (2) how does the user get MONEY + PROFIT b
 safe at aef8ab0 by a theorem whose premises hold in the reached state and which fixes the payout?
 Proofs: /home/ubuntu/build-tree/read-bec5e1c (clone at aef8ab0), READ, NOT BUILT. grep of Percolator/Verify: 0 sorry
 (one hit is comment text, TypedComposition.lean:15), 0 admit, 0 axiom declarations; every cited file is imported
-(transitively) by Percolator.lean. Filter: a GAP needs a premise that is FALSE in a state reached on chain here.
+(transitively) by Percolator.lean. Filter: a GAP = the theorem upstream used to CLOSE the issue for this flow has a premise that is FALSE in a state
+reached on chain here. Flows covered only piecewise without such a closing theorem stay PARTIAL (owner may promote them).
 
 BED (fresh, NEW ids; d8dee78 ELFs == pins-d8dee78.json; 01-deploy.txt 38 ok / 0 failed): percolator 7U7QFgF7riJeePsuwT3QYn5GRAb
 qBPb5ZuM3Gz2iPeXj, adapter GYEVhQ5m..., insurance module 5CR3P78G..., reward module 4DfLXyth..., vault 5Bo6ShTk...; markets BTC
@@ -40,7 +41,7 @@ G-A [proof gap, REGRESSION of #144] A winner who closes against the AMM and with
        55.949969 to her wallet (in $30, +25.949969)
      tara: TA3.close-long-BTC-adl.0 2mJuXDCmiVqUnqAcFZLGwRkpLtx2K4v5oZn1aHukPgo3hopPwpq7aXBKv8277yjCs1Ya9rk9DWQJPRaqGE2CVhNo,
        .1 48HpAfhM...; TA3.withdraw-profit 2CeNJPoJCa7M8sfPRSy317vPgLFs9PCnJwhgoKfSbj98zomq5Gdk9S17bKG88bTKPhPrzRGeWrU4Rw8cZeuty8nn
-       ($40 with ETH open; BTC insFronted 3.250085 after her close)
+       ($40 with ETH open; her two closes took BTC insFronted 0 -> 3.250085, read at 14:32:20 with no other BTC op between)
    Theorem: winner_open_close_realise_withdraw_exact_payout TypedWinnerPayoutChain.lean:237 (trace form :39), premise
      `pre : WinnerStoryPre ...`, whose field
        mktUnfunded : realizedPool = 0 ∧ maxFrontBps = 0 ∧ totalPosPnl = 0 ∧ insFronted = 0 ∧ lastOracleSlot = c0.slot
@@ -56,7 +57,7 @@ G-A [proof gap, REGRESSION of #144] A winner who closes against the AMM and with
      the op-23 OracleAmm close and a multi-leg winner, ending in the SPL credit of op 7.
    Status: REGRESSION of #144 (closed by 18f6e1f/1f2eade; the chain excludes the deployed fronting config).
 
-G-B [proof gap, REGRESSION of #158 (and #148)] An insurance LP whose queued withdrawal matures after ResolveMarket has no
+G-B [proof gap, REGRESSION of #148 (payout half of #158)] An insurance LP whose queued withdrawal matures after ResolveMarket has no
    exit theorem: the end-to-end SPL exits exclude RESOLVED, and the #158 loss bound is about an abstract pre-sweep payout
    Devnet (ETH insurance pool):
      IH.request 2ZF7sCsApYbKmQ1BgsJXELU8ELehVrLZqUhYEQeDAqxcCtvhL8VuLdvEpULMVkbb6HNtNxPp3aWW9hfcHuNRTsB5 (ivy, 40 shares, cap 40)
@@ -65,8 +66,9 @@ G-B [proof gap, REGRESSION of #158 (and #148)] An insurance LP whose queued with
      WD4.p4.resolve-ETH 4GD3uy7C48VW8yKdhPoQdzYK8AR5vBhESmjbJ3ZRz8dDa5hCDxT3UHuwaGWKdLiKurCUuazroYFKsHbw4sXZgmzQ
        (insFronted 15.378948 -> 0, status 2)
      IH.wd sbHkBQJVHspp6fWFCmaSAFzb8mXyweDpSPSbGbFJraeapguNvDKz8X4CtBmtbc532j5jS5spHFKK5dsqhs4pu59 39.824745 < cap 40
-     IN2.request 37EWPzpx... / IN2.wd wUmTyrTLVw5245wLfwNpcNjL5ShH1W3UhVkYyS8UNviBkBNLs8PzizcbEpFSHMqtHrjvw3wSCyyNgG4thvCqkmq
-       24.890466 (in 25); also IB.wd 5RzeQMoh... 30 (BTC pool, after the BTC resolve, no write-off)
+     IN2.request 37EWPzpxbuDN84cM5XW9TZ3eg7igdnh19FxQ4azSMKJpZEpBpLEhxLBCYPtgVMWDpo8hJbswtgHSxEGucTN8ePtA /
+     IN2.wd wUmTyrTLVw5245wLfwNpcNjL5ShH1W3UhVkYyS8UNviBkBNLs8PzizcbEpFSHMqtHrjvw3wSCyyNgG4thvCqkmq 24.890466 (in 25);
+     also IB.wd 5RzeQMohS9n14Qm7f8gTXHUag2cHk7u1nGCWCja2qteSvaNND7NzFTNA3pgUBgTYC8u1bJrWdDS4wJwnXDxxVzkH 30 (BTC, after its resolve)
    Theorems / offending premise:
      ins_delayed_exit_end_to_end TypedInsDelayedExitEndToEnd.lean:119 and ins_delayed_exit_from_genesis_other_users
      TypedInsDelayedExitGenesis.lean:32 (the #148 closure; the only theorems fixing the SPL payout of a delayed exit across
@@ -77,19 +79,23 @@ G-B [proof gap, REGRESSION of #158 (and #148)] An insurance LP whose queued with
      ... + ceilDivN (burn * U) S_pre` at the pre-sweep `mid` state, under the assumed `hPool : ... InsPoolTrace cap (I0,F0,S0,false)
      (insurance, insFronted, S_pre, false)` (:229) with free S0 / S_pre; nothing ties it to the later Withdraw (other LPs act
      in between: IN2). The single-step ins_withdraw_dispatch_end_to_end TypedInsDelayedExitBridge.lean:53 fixes the SPL amount
-     from the live state only.
+     from the live state only. Sweep: grep of TypedIns*/TypedCorePoolNav*/TypedAgavePoolHistory* for `= STATUS_RESOLVED` /
+     ResolvedFrontedZero finds only step laws (TypedInsCoreLiveOpsLaw.lean) and NI traces requiring status != RESOLVED
+     (TypedInsNoDilutionTrace.lean:140-141); no SPL exit theorem for a RESOLVED market.
    Consequence: the flow #158 was about (LP queued before the stress, write-off at resolve, LP withdraws) is proven only in
      pieces; no theorem says the credit to her token account is >= her cap minus her share of real bad debt.
    Close by: extend the end-to-end delayed exit to b.status = RESOLVED (resolve step in the other-users trace), concluding
      pay >= proratedClaimPayout over (I0+F0) minus ceilDivN(burn * traceTotalDebt) at the Withdraw, with hPool derived from the
      compiled trace.
-   Status: REGRESSION of #158 (closed by f451d32) / #148 (closed by e47bdd6; its end-to-end excludes RESOLVED).
+   Status: REGRESSION of #148 (closed by e47bdd6; the false premise actB is in its end-to-end theorems). #158 (f451d32):
+     its F <= debt half is now PROVEN from genesis; its LP-payout corollary is PARTIAL (hPool assumed, abstract payout).
 
 =====================================================================================================================
 CHECKED, NOT REPORTED
 =====================================================================================================================
   - #157 (old G1, LP open/grow closes): Core admission + exact outcome given the AMM's returned quote is proven
-    (dispatch_oracleAmm_lpGrow_mode4_entry_exists TypedOp23LpGrowDispatch.lean:77; premises are state predicates; covers
+    (dispatch_oracleAmm_lpGrow_mode4_entry_exists TypedOp23LpGrowDispatch.lean:77; the LpGrowCoreHyps fields read are state
+    predicates, LpGrowTailReady not audited; this matches #157's own Close-by (Core admission of a valid quote); covers
     unalloc/flat/same-side LP, ADL, siblings, posPnl). The AMM-inclusive headline :179 needs LpGrowBranchHyps.noCrossBeta
     TypedOp23LpGrowAmmBody.lean:109 (`crossBetaBps = 0 ∨ corrGroup = 0 ∨ lpEquity = 0`), FALSE at the deployed AMM config
     (crossBetaBps 1, corrGroup 1/1, LP equity ~$1.2k; devnet amm-ctx-devnet.txt and lean-mainnet-v9.json). That only leaves
@@ -105,8 +111,10 @@ CHECKED, NOT REPORTED
   - Claim -> withdraw with another leg open (tara): claim exact, op 7 exact, not composed (constructive_outage_exit_claim_to_
     withdraw TypedOutageExit.lean:529 needs otherFlat) -> PARTIAL, same shape as G-A's per-step coverage.
   - Wind-down with a bankrupt leg on a 2-leg cross (ben): ClearDeadLeg needs the sibling refreshed in the same slot (122
-    x4, then WD3b 4NpZaDfK... lands with the refresh in one tx); the composed drain theorem assumes hMF (u64 fit over all
-    future traces) -> PARTIAL.
+    x4, then WD3b 4NpZaDfKAb5SR61tW8G81JEZ9FoyMPxR44AyeNvES7aWQJ5fUXqJtXwjMCebuCD8mkdDVjeWo1T21mbhs2c3kNqz lands with the
+    refresh in one tx). op13_clearDeadLeg_losing_constructive TypedWindDownLosingLeg.lean:2972 requires hSib (SiblingFresh),
+    and winddown_composed_exit_from_genesis_book discharges it with its own RefreshLeg steps (TypedWindDownDynStep.lean:208);
+    it only assumes hMF (u64 fit over all future traces) -> PARTIAL.
   - Reward burnMode 1 settle: theorem over CompleteRewardDbTrace (refl exists, invariant derivable from the real-fee trace)
     -> composable, PARTIAL. Gov unlock hVaultBal, IncPoolBirth, vault liveness bundles, liquidation LiveSelectedResources:
     assumed but true on chain -> PARTIAL.
@@ -123,7 +131,8 @@ de29e0e (MATRIX groups):
   G2 -> group 6 (#158)         : F <= debt now from genesis (PROVEN part); LP payout across resolve -> G-B (GAP)
   8  mode-1 close after ADL (#145): settled theorems with exact capital/posPnl (TypedOp23SettledCloseLongCor.lean:31/:85) -> PARTIAL
   12 withdraw profit (#144)    : chain exists only for maxFrontBps = 0 -> G-A (GAP) on the fronting config
-  15 refresh winners (#144)    : -> G-A
+  15 refresh winners (#144)    : fronting-compatible realise theorem permissionless_live_realize_flat_winner_exact_seq
+                                 TypedLiveWinnerSeq.lean:68 (PoolOrFrontFunded assumed, checkable) -> PARTIAL
   16/17 wind-down + haircut claim (#146): book from genesis, claims exact; hMF assumed -> PARTIAL
   18 reward settle (#147)      : burnMode-1 theorem composable, not stated over the real-fee trace -> PARTIAL
   19 terminal dust             : PARTIAL (dust)
@@ -133,9 +142,11 @@ de29e0e (MATRIX groups):
   5 pool cancel->requeue (#148): hSync gone, hOldCap assumed -> PARTIAL
   20 churn                     : PARTIAL
   4 vault flat withdraw        : PROVEN (unchanged)
-bec5e1c (18 rows, as mapped at de29e0e): F1 closes x3 (#145) PARTIAL | F3 refreshes x3 (#144) -> G-A | #129 x4 PARTIAL
+bec5e1c (18 rows = GAP 5 + PARTIAL 13 in its MATRIX.txt, re-read): F1 closes x3 (#145) PARTIAL | F3 refreshes x3 (#144)
+  PARTIAL (TypedLiveWinnerSeq.lean:68) | #129 x4 PARTIAL
   (keeper) | F2 PROVEN | F4 cancel PROVEN, requeue PARTIAL | F5 buffer mint PROVEN | F6 OI>0 drain (#146) PARTIAL (hMF) |
   vault entry/request x2 (#150/#152) PARTIAL | pool entries x1 PARTIAL | #130 reward settle x1 PARTIAL.
-Net: old GAPs G1 -> PARTIAL, G2 -> split (bound PROVEN, LP exit -> G-B); old #144 PARTIALs -> G-A on the fronting config.
+Net: old GAPs G1 -> PARTIAL, G2 -> split (bound PROVEN, LP exit -> G-B); old withdraw-profit row (#144) -> G-A on the
+  fronting config; every other old PARTIAL stays PARTIAL; old PROVEN rows (F2, F5, cancel existence) still PROVEN.
 
 COUNTS: MATRIX.txt groups PROVEN 2 | PARTIAL 13 | GAP 2 (G-A, G-B) | n/a 3.
