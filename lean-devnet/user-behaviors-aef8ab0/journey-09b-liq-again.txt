@@ -1,0 +1,1 @@
+14:28:22.512 REFUSED LQ.vera-BTC-again [kim] Liquidate mode 1 BTC leg of 8HyuvWxQ (victim before: capital 1.193357 lockedMm 2.446250 legs BTC:2:1900) into DmSjVnXQ (expect 116 (remainder healthy) or lands) code=116 2AnSs9uu3uBnfRkF5a3XHsoka57bBM61EveXt8SLSdvMCsqS7TpamkqpXXHixw816EAesDm6Kt5sQoaoGUfGWwTJ | dUSDC 0.000000 | inv ok

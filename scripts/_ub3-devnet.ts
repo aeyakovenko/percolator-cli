@@ -1148,8 +1148,64 @@ async function xfront3() {
   say(`ETH ${J(mktLine(await mkt("ETH")))}`);
 }
 
+// ===================================================================== ub4 (aef8ab0) phases
+const U4: Name[] = ["ben", "lena", "ines"];
+async function users4() {
+  for (const n of U4) {
+    const k = user(n).publicKey, b = await bal(n);
+    if (b.sol < LAMPORTS_PER_SOL / 5) await sendTx(conn, funder, [SystemProgram.transfer({ fromPubkey: O, toPubkey: k, lamports: LAMPORTS_PER_SOL * 2 / 5 })]);
+    const ata = await getOrCreateAssociatedTokenAccount(conn, funder, MINT, k);
+    if (ata.amount < 500_000_000n && !st.minted?.[n]) { await mintTo(conn, funder, MINT, ata.address, funder, 1_000_000_000n); (st.minted ??= {})[n] = true; save(); }
+    const a = await bal(n); say(`user ${n} ${k.toBase58()} SOL ${Number(a.sol) / 1e9} USDC ${U(a.usdc)}`);
+    (st.users ??= {})[n] = k.toBase58(); save();
+  }
+}
+const ub4: Record<string, (a: string[]) => Promise<void>> = {
+  users4: () => users4(),
+  // clear4 <id> <accName> <sym>: RefreshLeg of every sibling leg + ClearDeadLeg of <sym>, one tx (permissionless, kim pays)
+  clear4: async (a) => {
+    const k = ACC(a[1]), s = a[2] as Sym, p = await pfl(k), sib = openOf(p).filter((l) => !l.market.equals(MK(s)));
+    const others = p.legs.filter((x) => !x.market.equals(MK(s))).map((x) => x.market);
+    await attempt(a[0], "kim", `RefreshLeg of ${sib.length} sibling leg(s) + ClearDeadLeg ${s} of ${k.toBase58().slice(0, 8)} in one tx (pfl ${J(summarizePfl(p))})`, "lands", async () => [...sib.map((l) => refreshLeg(P, { dex: DEX, market: l.market, portfolio: k })), clearDeadLeg(P, { dex: DEX, market: MK(s), portfolio: k, otherMarkets: others })]);
+    say(`after: ${J(summarizePfl(await pfl(k)))} | ${s} ${J(mktLine(await mkt(s)))}`);
+  },
+  resolve4: async (a) => { const s = a[1] as Sym, m = await mkt(s); await attempt(a[0], "kim", `ResolveMarket ${s} (before: ${J(mktLine(m))})`, "lands", async () => [resolveMarket(P, { dex: DEX, market: MK(s) })]); const m2 = await mkt(s); say(`${s} AFTER resolve: ${J(mktLine(m2))} resolvedNum ${(m2 as any).resolvedNum} resolvedDen ${(m2 as any).resolvedDen}`); },
+  // claim4 <id> <accName> <sym>
+  claim4: async (a) => { const k = ACC(a[1]), s = a[2] as Sym, m0 = await mkt(s), p0 = await pfl(k), l = p0.legs.find((x) => x.market.equals(MK(s)))!, pp = BigInt((l as any).posPnl ?? 0n), pred = m0.resolvedDen > 0n ? (pp * m0.resolvedNum) / m0.resolvedDen : 0n; await attempt(a[0], "kim", `ClaimResolved ${s} for ${k.toBase58().slice(0, 8)} (posPnl ${U(pp)}; num/den ${m0.resolvedNum}/${m0.resolvedDen}; predicted ${U(pred)}; pfl ${J(summarizePfl(p0))})`, "lands", async () => [claimResolved(P, { dex: DEX, market: MK(s), portfolio: k })]); say(`claim: capital ${U(p0.capital)} -> ${U((await pfl(k)).capital)} pred +${U(pred)} | ${J(summarizePfl(await pfl(k)))}`); },
+  // open4 <idp> <name> <accName> <depositUsd> <sym> <long|short> <usd>
+  open4: async (a) => {
+    const n = a[1] as Name, acc = a[2];
+    const k = st.acc[acc] ? ACC(acc) : await openPortfolio(`${a[0]}.open`, n, acc, BigInt(a[3]) * 1_000_000n);
+    watchBed(n, k);
+    const others = openOf(await pfl(k)).filter((l) => !l.market.equals(MK(a[4]))).map((l) => l.market);
+    await openTo(`${a[0]}.${a[5]}-${a[4]}`, n, k, a[4] as Sym, a[5] === "long", BigInt(a[6]) * 1_000_000n, others);
+    say(`${n}: ${J(summarizePfl(await pfl(k)))}`);
+  },
+  // fill4 <id> <name> <accName> <sym> <takerIsLong 1|0> <qty> <netted|close>  (one op-23 fill, LP leg noted before/after)
+  fill4: async (a) => {
+    const n = a[1] as Name, k = ACC(a[2]), s = a[3] as Sym, tl = a[4] === "1", q = BigInt(a[5]), mode = a[6] === "close" ? TRADE_MODE.CLOSE : TRADE_MODE.NETTED;
+    const others = openOf(await pfl(k)).filter((l) => !l.market.equals(MK(s))).map((l) => l.market);
+    const lpL = async () => { const l = openOf(await pfl(LP)).find((x) => x.market.equals(MK(s))); return l ? `${l.side === SIDE.LONG ? "L" : "S"} ${l.rawBasis}` : "flat"; };
+    const before = await lpL(), m = await mkt(s);
+    await attempt(a[0], n, `op-23 ${a[6]} fill: taker ${tl ? "BUYS" : "SELLS"} ${q} ${s} (taker legs ${J(summarizePfl(await pfl(k)).legs)}; LP ${s} leg before: ${before}; insFronted ${U(m.insFronted)} oiL ${m.oiLong} oiS ${m.oiShort})`, "lands", async () => fillIxs(n, k, s, tl, q, mode, others));
+    say(`${a[0]} LP ${s}: ${before} -> ${await lpL()} | taker ${J(summarizePfl(await pfl(k)))} | ${s} ${J(mktLine(await mkt(s)))}`);
+  },
+  // wd4 <id> <name> <accName> <usd|all>
+  wd4: async (a) => {
+    const n = a[1] as Name, k = ACC(a[2]), p = await pfl(k), amt = a[3] === "all" ? p.capital : BigInt(a[3]) * 1_000_000n;
+    await step(a[0], n, `WithdrawCollateral $${U(amt)} (capital ${U(p.capital)}; legs ${J(summarizePfl(p).legs)})`, async () => withdrawIxs(n, k, amt), [], { note: pnote(k) });
+  },
+  exit4: async (a) => { const n = a[1] as Name, k = ACC(a[2]); await closeAll(`${a[0]}`, n, k); await withdrawAllAndClose(`${a[0]}.exit`, n, k); },
+  wdexit4: async (a) => { await withdrawAllAndClose(a[0], a[1] as Name, ACC(a[2])); },
+  refresh4: async (a) => { await refreshOne(a[0], a[1] as Name, ACC(a[2]), a[3] as Sym, a.slice(4).join(" ")); },
+  pfl4: async (a) => { for (const x of a) say(`${x}: ${J(summarizePfl(await pfl(x === "LP" ? LP : ACC(x))))}`); for (const s of SYMS) say(`${s} ${J(mktLine(await mkt(s)))}`); },
+  pooldep4: async (a) => { await poolDep(a[0], a[1] as Name, a[2] as Sym, Number(a[3]) as 0 | 1, BigInt(a[4]) * 1_000_000n); },
+  poolreq4: async (a) => { await poolReq(a[0], a[1] as Name, a[2] as Sym, Number(a[3]) as 0 | 1, ACC(`${a[1]}-${a[0]}`)); },
+  poolwd4: async (a) => { const rc = ACC(`${a[1]}-${a[0]}`); await waitSlot((await rcOf(rc)).withdrawUnlockSlot + 2n, `${a[0]} delay`); await poolWd(`${a[0]}.wd`, a[1] as Name, a[2] as Sym, Number(a[3]) as 0 | 1, rc, "pred", "step"); await poolClose(`${a[0]}.close`, a[1] as Name, rc); },
+};
 const [phase, ...rest] = process.argv.slice(2);
 const PH: Record<string, (a: string[]) => Promise<void>> = {
+  ...ub4,
   users3: () => users3(), "pool-req3": async (a) => { await poolReq(a[0], a[1] as Name, a[2] as Sym, Number(a[3]) as 0 | 1, ACC(`${a[1]}-${a[0]}`)); }, "tara-netted": async () => { const a = ACC("tara-X"), l = (await legOf(a, "BTC"))!; const m = await mkt("BTC"); const cap = legCloseCapExact(l.rawBasis, m.oiLong, (m as any).rawBasisLong); await attempt("TA3.close-long-BTC-adl.netted", "tara", `close the ADL'd LONG BTC remainder by a NETTED sell of the close cap ${cap} (raw ${l.rawBasis}; LP has NO BTC leg)`, "600 (AMM refuses NETTED under ADL) or lands", async () => fillIxs("tara", a, "BTC", false, cap, TRADE_MODE.NETTED, [MK("ETH")])); await attempt("TA3.close-long-BTC-adl.mode1-cap", "tara", `mode-1 CLOSE of the close cap ${cap} again`, "125 (LP has no short BTC leg)", async () => fillIxs("tara", a, "BTC", true, cap, TRADE_MODE.CLOSE, [MK("ETH")])); }, churn3: async (a) => { const n = (a[1] ?? "rob") as Name, k = await openPortfolio(`${a[0]}.open`, n, `${n}-${a[0]}`, 60_000_000n); await openTo(`${a[0]}.short-BTC`, n, k, "BTC", false, BigInt(a[2] ?? "500") * 1_000_000n); await closeAll(`${a[0]}.close`, n, k); await withdrawAllAndClose(`${a[0]}.exit`, n, k); say(`BTC rewardAccrued ${U((await mkt("BTC")).rewardAccrued)}`); }, vrace: (a) => vrace(a), pools3: (a) => pools3(a), open3: () => open3(), "open-big": () => openBig(), reward2: (a) => reward2(a), liq3: (a) => liq3(a), exits3: (a) => exits3(a), xfront3: () => xfront3(),
   users: () => users(), trader: (a) => trader(a), refresh: refreshPfl,
   "trader-open": () => traderOpen(), "victims-open": () => victimsOpen(),

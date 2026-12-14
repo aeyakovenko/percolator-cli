@@ -1,0 +1,2 @@
+14:36:05.366 OK   IN.wd [ines] Withdraw 50000000 shares, minPayout 35.782111 (pred) | predicted 35.782111 (live floor(burn*I/S) 35.782111, cap 50.000000) | I 225.427302 F 89.572698 S 315000000 3kEnEGXjTs6Z66VVfTzk7ntKtXFotUrth9ftVh4NXFLCqLGYNoVGJGCxwTogDqGGVi7jWekWDhyEVm9Uh8XFCwnf | dUSDC 35.782111 | inv ok
+14:36:06.656 OK   IN.close [ines] CloseReceipt (rent back) 5b6BYWZjmN1jkDo5H994PaKo2G6HjrkPLiK8Gouy8ftuoz1KVq14W8zHB3ZfvGadnLCWZ8uXHawUYzMXQVFoJp3t | dUSDC 0.000000 | inv ok

@@ -1,0 +1,2 @@
+14:41:07.162 LANDED  WD5.p5.claim.BTC.2qLR2Q [kim] ClaimResolved BTC for 2qLR2Q5H (posPnl 91.581458; resolvedNum/Den 67159258/97112528; predicted floor(posPnl*num/den) = 63.334184) (expect lands) code=null ceGxmrQDVbA6VX77rULxQTdwzNTs9vbmqUDEZ3GhKgSzTCZqmfEToGJmsaYEU2GThpeGLLMFLFe4NZBq356XjU2 | dUSDC 0.000000 | inv ok
+14:41:07.177   claim BTC 2qLR2Q5H: capital 192.703310 -> 256.037494 (credited 63.334184, posPnl 91.581458, predicted 63.334184)

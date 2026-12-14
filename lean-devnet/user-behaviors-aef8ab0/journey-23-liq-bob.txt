@@ -1,0 +1,4 @@
+14:36:07.481 ETH before: {"mark":"1350000000","status":0,"insurance":"189645191","insFronted":"89572698","buffer":"27000000","oiL":"799522","oiS":"799522","rewardAccrued":"821719"} realizedPool 0.000000 totalPosPnl 0.000000
+14:36:08.809 LANDED  LQ.bob-ETH-mode0-big [kim] Liquidate mode 0 ETH leg of 8WNHBQLB (victim before: capital 24.801075 lockedMm 22.392675 legs ETH:1:597138) (expect lands; shortfall > buffer -> WINDDOWN) code=null 2fG5dK4EBcFfDuEAP6HZMV3GLb9xuENSzuW5Cx1WTGPrZcTq6LGESFgZEvNVRxFVhfCjENxM241nxrEAP8uVGdor | dUSDC 0.000000 | inv ok
+14:36:08.823   victim after: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+14:36:08.830 ETH after: {"mark":"1350000000","status":1,"insurance":"263838941","insFronted":"15378948","buffer":"0","oiL":"202384","oiS":"799522","rewardAccrued":"821719"} realizedPool 0.000000 totalPosPnl 0.000000 cumBadDebtPaid 27.000000

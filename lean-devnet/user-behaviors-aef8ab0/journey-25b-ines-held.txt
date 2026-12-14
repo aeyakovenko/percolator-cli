@@ -1,0 +1,6 @@
+14:39:31.889 OK   IN2.request [ines] RequestWithdraw 25000000 shares (predicted exitCap floor(sh*(I+F)/S) = 24.890466) 37EWPzpxbuDN84cM5XW9TZ3eg7igdnh19FxQ4azSMKJpZEpBpLEhxLBCYPtgVMWDpo8hJbswtgHSxEGucTN8ePtA | dUSDC 0.000000 | inv ok
+14:39:32.946   waiting for slot 533014795 (IN2 delay; now 533014499, 296 to go)
+14:40:03.012   waiting for slot 533014795 (IN2 delay; now 533014623, 172 to go)
+14:40:33.075   waiting for slot 533014795 (IN2 delay; now 533014747, 48 to go)
+14:40:54.185 OK   IN2.wd [ines] Withdraw 25000000 shares, minPayout 24.890466 (pred) | predicted 24.890466 (live floor(burn*I/S) 24.890466, cap 24.890466) | I 224.014196 F 0.000000 S 225000000 wUmTyrTLVw5245wLfwNpcNjL5ShH1W3UhVkYyS8UNviBkBNLs8PzizcbEpFSHMqtHrjvw3wSCyyNgG4thvCqkmq | dUSDC 24.890466 | inv ok
+14:40:57.494 OK   IN2.close [ines] CloseReceipt (rent back) A8YHuhP46jGKJsUtUdnUKoG5rzX1nTTzbnjYzyzWom8VDD2Njd9q9mVFqSd9yaNjm6NQLXtS5Z2MWyS9qunYkye | dUSDC 0.000000 | inv ok

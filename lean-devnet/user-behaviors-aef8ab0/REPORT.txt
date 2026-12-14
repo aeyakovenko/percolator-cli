@@ -1,0 +1,141 @@
+NORMAL USERS ON DEVNET vs THE LEAN PROOFS -- percolator-lean aef8ab0 (program source == d8dee78 == round-12 mainnet)   2026-12-14
+=====================================================================================================================
+Question per user action: (1) normal? (2) how does the user get MONEY + PROFIT back to its wallet? (3) is that provably
+safe at aef8ab0 by a theorem whose premises hold in the reached state and which fixes the payout?
+Proofs: /home/ubuntu/build-tree/read-bec5e1c (clone at aef8ab0), READ, NOT BUILT. grep of Percolator/Verify: 0 sorry
+(one hit is comment text, TypedComposition.lean:15), 0 admit, 0 axiom declarations; every cited file is imported
+(transitively) by Percolator.lean. Filter: a GAP needs a premise that is FALSE in a state reached on chain here.
+
+BED (fresh, NEW ids; d8dee78 ELFs == pins-d8dee78.json; 01-deploy.txt 38 ok / 0 failed): percolator 7U7QFgF7riJeePsuwT3QYn5GRAb
+qBPb5ZuM3Gz2iPeXj, adapter GYEVhQ5m..., insurance module 5CR3P78G..., reward module 4DfLXyth..., vault 5Bo6ShTk...; markets BTC
+HT2foyD4..., ETH 8Bdux9wz... (bed/manifest-ub3-devnet.json). Mainnet-shaped: IM/MM 500/250, maxFrontBps 5000, AMM crossBetaBps 1
+with BTC+ETH in corrGroup 1 (amm-ctx-devnet.txt; lean-mainnet-v9.json has the same), reward burnMode 1, insurance $200 + buffer
+$20 per market (module pools, delay 300), vault lockup 150 / delay 300. Mock-Pyth price driver started/stopped by this run.
+Gov/inc (govinc/): GovernanceModule 8TxaAEexxVvb3WPD33NxoSWGKXSY61cwhixuUpt68ERw, IncentivesModule 36HnYZiD7HgmnPLTsso2HAYJoG
+uV7UmVmsFwrvt1oJYx (d8dee78 ELFs, sha256 checked). Scripts: scripts/_ub3-devnet.ts (new ub4 phases: users4 open4 fill4 wd4
+exit4 wdexit4 refresh4 pfl4 pooldep4 poolreq4 poolwd4 clear4 resolve4 claim4), scripts/_ub4-govinc-devnet.ts,
+scripts/_ub4-ammctx.ts, scripts/_ub4-txslot.ts; wrapper ub.sh. BED STATE AFTER: both markets RESOLVED, every user exited.
+
+USERS (18 fresh keys ~/.config/solana/lean-aef8ab0-ub4-devnet/ub3-*.json, 1,000 USDC each), net USDC (ledger.py):
+  tara +43.945722 (cross, closes after ADL, BTC haircut claim, ETH open)  lena +25.949969 (winner under fronting)
+  axel +9.880147  kim +1.158801  ria +0.607160  rob +0.366799  lara -0.000001 (vault cap)  ivy -0.175255 (across ETH
+  write-off)  liv -1.689120  lou -2.750309 (vault, held through resolve)  bo -7 (ETH buffer spent)  vera -6.428900 / vlad
+  -12.941881 (liquidated, leftovers withdrawn)  bart -8  ines -14.327423 (exited while fronted: -14.217889; IN2 -0.109534)
+  ben -19 (2-leg bankrupt in wind-down, $1 back)  bob -48  wes -48. Gov voters 400/400 and 600/600 back; inc LPs $5/$15 back
+  + 2.5/7.5 reward tokens. 199 journey rows, invariants 199 ok / 0 bad.
+
+=====================================================================================================================
+CANDIDATE GAPS
+=====================================================================================================================
+G-A [proof gap, REGRESSION of #144] A winner who closes against the AMM and withdraws on a market with fronting ON (the
+   mainnet config) has no close -> realise -> withdraw chain: the #144 chain requires maxFrontBps = 0 and insFronted = 0
+   Devnet (BTC/ETH maxFrontBps 5000):
+     LN4.close-BTC-adl-netted-LPopen T7LKXGNUST7yw411ELuuZvdAQEVQ3SPUCxJQe1HSkviSVaaSDAxRXNhcbguiyABqf5QbnuJ3vxyQ8rSe3Y7zajv
+       lena sells her ADL'd long BTC (2-leg cross, ETH short open); BTC insFronted 3.250085 -> 9.750260; capital 22.19 -> 44.40
+     XF3.refresh-winner-cross-ETH 3Q4sza3kPyyJ7Yy63PSgV3mFGxNb5i3o3c2ghUviFJd3njycsDaxnV7zfkF1jJwANecezTqnTu4zSn5U1TG2vskA
+       (winners first: ETH insFronted 102.798066)
+     LN4.close-ETH-winner-fronted 5GHMLve9F7yNU8moLKwhKhtLM2LgsTyf2QfCu8GP2wLm6vVNZLzf15FiRvkN8HDVdDcvUxAVqEk21X6zhXXRBR2T
+       and -fronted2 S3Gx1zy4nsEzKd3efj5Me1oP1aNZ78iSgxhiyPBVcSV4qPS5oRUGP3adwX6yoCrkf2pEiWGCxf4grP1Jy7Xtj9z (insFronted 93.57)
+     LN4.exit.withdraw-all 4rR8SYU1kUdqeNsQAKCkJK3Mzht6f1yC9Uf9QwEksi3F45rofU9MKDtLeFS4h8pzPttNhGTSie2GT4sMkVN7huR2
+       55.949969 to her wallet (in $30, +25.949969)
+     tara: TA3.close-long-BTC-adl.0 2mJuXDCmiVqUnqAcFZLGwRkpLtx2K4v5oZn1aHukPgo3hopPwpq7aXBKv8277yjCs1Ya9rk9DWQJPRaqGE2CVhNo,
+       .1 48HpAfhM...; TA3.withdraw-profit 2CeNJPoJCa7M8sfPRSy317vPgLFs9PCnJwhgoKfSbj98zomq5Gdk9S17bKG88bTKPhPrzRGeWrU4Rw8cZeuty8nn
+       ($40 with ETH open; BTC insFronted 3.250085 after her close)
+   Theorem: winner_open_close_realise_withdraw_exact_payout TypedWinnerPayoutChain.lean:237 (trace form :39), premise
+     `pre : WinnerStoryPre ...`, whose field
+       mktUnfunded : realizedPool = 0 ∧ maxFrontBps = 0 ∧ totalPosPnl = 0 ∧ insFronted = 0 ∧ lastOracleSlot = c0.slot
+     TypedWinnerPayoutSetup.lean:189 is false here (maxFrontBps 5000 at market creation; insFronted > 0 at the closes). The
+     story is also Op 11 bilateral between users, one leg, flatW :185, winStartCap0 :188 -- not the op-23 AMM close of a cross
+     portfolio. grep of Verify: no other theorem chains a close to WithdrawCollateral (files mixing op 7 with insFronted /
+     PoolOrFrontFunded are wind-down, outage or witness files).
+   What does hold: each step separately -- the op-23 settled close (dispatch_oracleAmm_close_long_mode1_settled_exists
+     TypedOp23SettledCloseLongCor.lean:31/:85, fronting modelled, multiGate* assumed) or the LP-grow entry form
+     (TypedOp23LpGrowDispatch.lean:77), the Op-10 realise (TypedLiveWinnerSeq.lean:68 under PoolOrFrontFunded), and
+     op7_withdraw_open_multiLeg_from_genesis TypedGenesisNonFlatExits.lean:38 -- but nothing composes them with amounts.
+   Close by: restate the #144 chain for maxFrontBps > 0 / insFronted > 0 (front draw and repay in the realised amount), with
+     the op-23 OracleAmm close and a multi-leg winner, ending in the SPL credit of op 7.
+   Status: REGRESSION of #144 (closed by 18f6e1f/1f2eade; the chain excludes the deployed fronting config).
+
+G-B [proof gap, REGRESSION of #158 (and #148)] An insurance LP whose queued withdrawal matures after ResolveMarket has no
+   exit theorem: the end-to-end SPL exits exclude RESOLVED, and the #158 loss bound is about an abstract pre-sweep payout
+   Devnet (ETH insurance pool):
+     IH.request 2ZF7sCsApYbKmQ1BgsJXELU8ELehVrLZqUhYEQeDAqxcCtvhL8VuLdvEpULMVkbb6HNtNxPp3aWW9hfcHuNRTsB5 (ivy, 40 shares, cap 40)
+     IN2.deposit 4aGAjaBggmtXLPWZwANfUmwPahMstdVyXWMCfP8VTAc21E26cJAq4YyP7g4EggxbCouYJA5SzXVpydPn74EQVCpn (another LP, in delay)
+     LQ.bob-ETH-mode0-big 2fG5dK4EBcFfDuEAP6HZMV3GLb9xuENSzuW5Cx1WTGPrZcTq6LGESFgZEvNVRxFVhfCjENxM241nxrEAP8uVGdor (ETH WINDDOWN)
+     WD4.p4.resolve-ETH 4GD3uy7C48VW8yKdhPoQdzYK8AR5vBhESmjbJ3ZRz8dDa5hCDxT3UHuwaGWKdLiKurCUuazroYFKsHbw4sXZgmzQ
+       (insFronted 15.378948 -> 0, status 2)
+     IH.wd sbHkBQJVHspp6fWFCmaSAFzb8mXyweDpSPSbGbFJraeapguNvDKz8X4CtBmtbc532j5jS5spHFKK5dsqhs4pu59 39.824745 < cap 40
+     IN2.request 37EWPzpx... / IN2.wd wUmTyrTLVw5245wLfwNpcNjL5ShH1W3UhVkYyS8UNviBkBNLs8PzizcbEpFSHMqtHrjvw3wSCyyNgG4thvCqkmq
+       24.890466 (in 25); also IB.wd 5RzeQMoh... 30 (BTC pool, after the BTC resolve, no write-off)
+   Theorems / offending premise:
+     ins_delayed_exit_end_to_end TypedInsDelayedExitEndToEnd.lean:119 and ins_delayed_exit_from_genesis_other_users
+     TypedInsDelayedExitGenesis.lean:32 (the #148 closure; the only theorems fixing the SPL payout of a delayed exit across
+     other users) take `actB : acctMktStatus b.nav.market ≠ STATUS_RESOLVED` (:145 / :62) -- false at IH.wd.
+     genesis_resolve_insLp_queued_payout_loss_bound TypedResolveDebtTrace.lean:214 (the #158 closure) derives F <= traceTotalDebt
+     from genesis (good: genesis_agaveTrace_establishes_marketDebtHistory :132, genesis_dispatch_resolveMarket_fronted_le_trace_
+     debt :147), but its payout statement is `proratedClaimPayout burn (I0+F0) S0 xCap p <= proratedClaimPayout burn I_mid S_pre
+     ... + ceilDivN (burn * U) S_pre` at the pre-sweep `mid` state, under the assumed `hPool : ... InsPoolTrace cap (I0,F0,S0,false)
+     (insurance, insFronted, S_pre, false)` (:229) with free S0 / S_pre; nothing ties it to the later Withdraw (other LPs act
+     in between: IN2). The single-step ins_withdraw_dispatch_end_to_end TypedInsDelayedExitBridge.lean:53 fixes the SPL amount
+     from the live state only.
+   Consequence: the flow #158 was about (LP queued before the stress, write-off at resolve, LP withdraws) is proven only in
+     pieces; no theorem says the credit to her token account is >= her cap minus her share of real bad debt.
+   Close by: extend the end-to-end delayed exit to b.status = RESOLVED (resolve step in the other-users trace), concluding
+     pay >= proratedClaimPayout over (I0+F0) minus ceilDivN(burn * traceTotalDebt) at the Withdraw, with hPool derived from the
+     compiled trace.
+   Status: REGRESSION of #158 (closed by f451d32) / #148 (closed by e47bdd6; its end-to-end excludes RESOLVED).
+
+=====================================================================================================================
+CHECKED, NOT REPORTED
+=====================================================================================================================
+  - #157 (old G1, LP open/grow closes): Core admission + exact outcome given the AMM's returned quote is proven
+    (dispatch_oracleAmm_lpGrow_mode4_entry_exists TypedOp23LpGrowDispatch.lean:77; premises are state predicates; covers
+    unalloc/flat/same-side LP, ADL, siblings, posPnl). The AMM-inclusive headline :179 needs LpGrowBranchHyps.noCrossBeta
+    TypedOp23LpGrowAmmBody.lean:109 (`crossBetaBps = 0 ∨ corrGroup = 0 ∨ lpEquity = 0`), FALSE at the deployed AMM config
+    (crossBetaBps 1, corrGroup 1/1, LP equity ~$1.2k; devnet amm-ctx-devnet.txt and lean-mainnet-v9.json). That only leaves
+    the AMM's willingness to quote unproven (counterparty side), so PARTIAL. If the owner counts the protocol AMM as in scope
+    this is a REGRESSION of #157 with instances VD4.close-ETH-LPgrow 4KgLh1QonQ4sMfxMxSSYBRd7zJkLHxkgapXk965cjv53XnythgCJWMq1tyC
+    UgdTvdcox9PWwuyAcVF1ibMq1taGB, KI4.close-BTC-LPopen 7V4Pm8xBhD8eZByTXkSYsqPkRXYZhmkfnuBABGRVmUymkgA6iaqzg1R37UyfZUmmA59J8W4o
+    ZEUMQAkx5zW1N62, KI4.close-BTC-LPgrow 28nk1zTe..., LN4.close-BTC-adl-netted-LPopen T7LKXGNU....
+  - Single-fill LP flip (#157 / 6c0518c): unreachable -- KI4.close-BTC-LPflip DWQPF7AX... filled only to LP flat (1685 of 5700).
+  - ines exiting while 89.57 of the pool is fronted: paid 35.782111 on a 50 cap (-14.217889); the theorem fixes exactly
+    that (F excluded while fronted); avoidable by waiting -> by design, PROVEN.
+  - Haircut while insurance held $230: BTC resolved 67159258/97112528 with insurance untouched (winners' posPnl is paid from
+    realizedPool; insurance backs bad debt/fronting only). Claims == formula. Design, not a proof item.
+  - Claim -> withdraw with another leg open (tara): claim exact, op 7 exact, not composed (constructive_outage_exit_claim_to_
+    withdraw TypedOutageExit.lean:529 needs otherFlat) -> PARTIAL, same shape as G-A's per-step coverage.
+  - Wind-down with a bankrupt leg on a 2-leg cross (ben): ClearDeadLeg needs the sibling refreshed in the same slot (122
+    x4, then WD3b 4NpZaDfK... lands with the refresh in one tx); the composed drain theorem assumes hMF (u64 fit over all
+    future traces) -> PARTIAL.
+  - Reward burnMode 1 settle: theorem over CompleteRewardDbTrace (refl exists, invariant derivable from the real-fee trace)
+    -> composable, PARTIAL. Gov unlock hVaultBal, IncPoolBirth, vault liveness bundles, liquidation LiveSelectedResources:
+    assumed but true on chain -> PARTIAL.
+  - Vault: liv's second claim does have its own request (VR.liv.req-rest 3zZYUc9J...), so the queue theorem applies.
+
+NOT EXERCISED: winner profit above the front cap; liquidation of a 2-leg victim's SECOND leg (healthy after the first
+  takeover, 116); same-slot races; a single op-23 fill that flips the LP (matcher caps it).
+
+=====================================================================================================================
+RE-CHECK OF THE OLD PARTIAL / GAP ROWS at aef8ab0
+=====================================================================================================================
+de29e0e (MATRIX groups):
+  G1 -> groups 9/10/11 (#157)  : core side PROVEN given the quote (:77); AMM headline excluded at deployed config -> PARTIAL
+  G2 -> group 6 (#158)         : F <= debt now from genesis (PROVEN part); LP payout across resolve -> G-B (GAP)
+  8  mode-1 close after ADL (#145): settled theorems with exact capital/posPnl (TypedOp23SettledCloseLongCor.lean:31/:85) -> PARTIAL
+  12 withdraw profit (#144)    : chain exists only for maxFrontBps = 0 -> G-A (GAP) on the fronting config
+  15 refresh winners (#144)    : -> G-A
+  16/17 wind-down + haircut claim (#146): book from genesis, claims exact; hMF assumed -> PARTIAL
+  18 reward settle (#147)      : burnMode-1 theorem composable, not stated over the real-fee trace -> PARTIAL
+  19 terminal dust             : PARTIAL (dust)
+  13 liquidations (#129/#143)  : liquidate_selected_live unchanged -> PARTIAL (keeper)
+  1/2/3 vault race (#150/#152/#148): universal queue-payout bound now (TypedVaultQueueStory.lean:58); wallet credit only under
+                                 fixture-discharged bundles; vault requeue hSync -> PARTIAL
+  5 pool cancel->requeue (#148): hSync gone, hOldCap assumed -> PARTIAL
+  20 churn                     : PARTIAL
+  4 vault flat withdraw        : PROVEN (unchanged)
+bec5e1c (18 rows, as mapped at de29e0e): F1 closes x3 (#145) PARTIAL | F3 refreshes x3 (#144) -> G-A | #129 x4 PARTIAL
+  (keeper) | F2 PROVEN | F4 cancel PROVEN, requeue PARTIAL | F5 buffer mint PROVEN | F6 OI>0 drain (#146) PARTIAL (hMF) |
+  vault entry/request x2 (#150/#152) PARTIAL | pool entries x1 PARTIAL | #130 reward settle x1 PARTIAL.
+Net: old GAPs G1 -> PARTIAL, G2 -> split (bound PROVEN, LP exit -> G-B); old #144 PARTIALs -> G-A on the fronting config.
+
+COUNTS: MATRIX.txt groups PROVEN 2 | PARTIAL 13 | GAP 2 (G-A, G-B) | n/a 3.

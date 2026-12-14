@@ -1,0 +1,2 @@
+14:30:44.765 GOTO BTC +6.50% / ETH -6.50% (P2) from BTC +3.00% / ETH -3.00% @slot 533012305
+14:32:05.738 GOTO done: BTC +6.50% ($53250.000000) / ETH -6.50% ($1402.500000) @slot 533012643 after 81 s | conservation OK

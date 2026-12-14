@@ -1,0 +1,11 @@
+import { Connection, PublicKey } from "@solana/web3.js";
+import * as fs from "fs";
+import * as L from "../src/lean/index.js";
+const [url, mani] = [process.argv[2], process.argv[3]];
+const m = JSON.parse(fs.readFileSync(mani, "utf8"));
+const c = new Connection(url, "confirmed");
+const ctx = new PublicKey(m.ammVault.ctx);
+const a = await c.getAccountInfo(ctx);
+const fn = Object.keys(L).find((k) => /^parse.*Amm/i.test(k));
+const p: any = (L as any)[fn!](Buffer.from(a!.data));
+console.log(fn, "crossBetaBps", p.crossBetaBps?.toString(), "corrGroups", JSON.stringify((p.slots ?? p.markets ?? []).map((s: any) => s.corrGroup)), "baseSpread", p.baseSpreadBps?.toString());

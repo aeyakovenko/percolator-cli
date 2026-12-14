@@ -1,0 +1,4 @@
+14:34:18.376 OK   XF3.refresh-winner-cross-ETH [axel] RefreshLeg ETH leg of 2qLR2Q5H (permissionless; a WINNER before the losers -> fronted from ETH insurance) 3Q4sza3kPyyJ7Yy63PSgV3mFGxNb5i3o3c2ghUviFJd3njycsDaxnV7zfkF1jJwANecezTqnTu4zSn5U1TG2vskA | dUSDC 0.000000 | inv ok
+14:34:19.601 OK   XF3.refresh-winner-axel-ETH [axel] RefreshLeg ETH leg of 8KJuNQxY (permissionless; axel's own winner) 3aHL7Vp7Uzkpqu57ZDhKtkjCHLd8ueK2Sgmd9LHu63jrcGfqAiJNWJbPjx5q7ZszppAAiTHc1kdSQHVCtAwZxT2N | dUSDC 0.000000 | inv ok
+14:34:20.883 OK   XF3.refresh-winner-tara-ETH [axel] RefreshLeg ETH leg of PfHuJXgc (permissionless; tara's winning short ETH) 2eU16uix2v8E6nHTrYQeCzDzLmb5D5867wFXwdy7keqUjre2g61ZWDfdncNPvBDbdEyRK8XhV3ht2qAApYpMKeEq | dUSDC 0.000000 | inv ok
+14:34:20.892 ETH {"mark":"1350000000","status":0,"insurance":"212201934","insFronted":"102798066","buffer":"27000000","oiL":"932855","oiS":"932855","rewardAccrued":"821719"}

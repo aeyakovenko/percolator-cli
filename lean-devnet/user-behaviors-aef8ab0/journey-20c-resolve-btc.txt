@@ -1,0 +1,6 @@
+14:35:45.780 LANDED  WD4b.resolve-BTC [kim] ResolveMarket BTC (before: {"mark":"55000000000","status":1,"insurance":"230000000","insFronted":"0","buffer":"0","oiL":"0","oiS":"0","rewardAccrued":"19107"}) (expect lands) code=null 4EvKeJd8rtKH3eNqeswLi5P4L9rP6trjXAujpeRTQwVyu3RUx8KTFUhwAkPUfrywU6qSkwSyZLxN1bgCJ9whdHZp | dUSDC 0.000000 | inv ok
+14:35:45.789 BTC AFTER resolve: {"mark":"55000000000","status":2,"insurance":"230000000","insFronted":"0","buffer":"0","oiL":"0","oiS":"0","rewardAccrued":"19107"} resolvedNum 67159258 resolvedDen 97112528
+14:35:46.574 tara-X: {"capital":"96761747","im":"6717803","lockedMm":"3358902","legs":[{"m":"BTC","side":0,"raw":"0","posPnl":"5531070"},{"m":"ETH","side":2,"raw":"99523","posPnl":"0"}]}
+14:35:46.617 LP: {"capital":"1220873153","im":"11860965","lockedMm":"5930483","legs":[{"m":"ETH","side":1,"raw":"175718","posPnl":"0"}]}
+14:35:46.626 BTC {"mark":"55000000000","status":2,"insurance":"230000000","insFronted":"0","buffer":"0","oiL":"0","oiS":"0","rewardAccrued":"19107"}
+14:35:46.634 ETH {"mark":"1350000000","status":0,"insurance":"225427302","insFronted":"89572698","buffer":"27000000","oiL":"799522","oiS":"799522","rewardAccrued":"821719"}

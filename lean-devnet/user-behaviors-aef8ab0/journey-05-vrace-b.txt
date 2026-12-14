@@ -1,0 +1,10 @@
+14:26:30.509   vault refresh: 15 counterparty refreshes left out (UB_VAULT_OTHERS=0)
+14:26:31.802 OK   VR.liv.wd-half [liv] WithdrawVault 39930397 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 39.999999; exitCap 39.999999; LP capital 1372.908905 lockedMm 11.320688 S 1379134806) T6aptNKbGWnAfyjNK7unxiMoZ7QwavXvY8ooqc1sEhKUXF2XANxnRZ8koz2yzwzdwEQdBp3bPKvpxujjE1fv4pH | dUSDC 39.999999 | inv ok
+14:26:34.207   vault refresh: 15 counterparty refreshes left out (UB_VAULT_OTHERS=0)
+14:26:35.494 OK   VR.liv.dep2-after-wd [liv] DepositVault $20.000000 on its receipt pv1 (before: totalShares 1339204409, LP capital 1332.908906 lockedMm 11.320688) 24ktBXEsbu6uVwNg9ttqK458HeSDpd7fq9u4zP9eNpyd3H2H7ZNEqmXPKdMyBMww48fw6ynFETpmzRj2iN4zPuK7 | dUSDC -20.000000 | inv ok
+14:26:40.627   vault refresh: 15 counterparty refreshes left out (UB_VAULT_OTHERS=0)
+14:26:41.948 OK   VR.lara.wd [lara] WithdrawVault 99825994 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 99.999999; exitCap 99.999999; LP capital 1352.908906 lockedMm 11.320688 S 1359129642) 2H5hCJ1Ghs125YaGJEJUrw3bGZSteguQYWwY7AsyDHo2YmfAvGTm3PqD6Cpc46JfSKtNTop1LkUqeraTdZyTfbas | dUSDC 99.999999 | inv ok
+14:26:44.387   vault refresh: 15 counterparty refreshes left out (UB_VAULT_OTHERS=0)
+14:26:45.603 OK   VR.liv.req-rest [liv] RequestWithdrawVault 59855631 of 59855631 shares (receipt pv1) 3zZYUc9JX1hADXUv7XFnr5CzmMoGY1jsQeq2DoJgRTCwUuf8NqtFGqxeJAPR5SqFWV1a5XyAiHirDLmBc3TNqJVy | dUSDC 0.000000 | inv ok
+14:26:48.057   vault refresh: 15 counterparty refreshes left out (UB_VAULT_OTHERS=0)
+14:26:49.341 OK   VR.lou.req-all-held [lou] RequestWithdrawVault 99825993 of 99825993 shares (receipt pv1) 3kXcAkmTHr64ywDxWCqGszqsWTACNpiqLM7t7DBfCqAkmhj97visUBswcKK15PGNWaHAEmAwcpTeWZPr4E6oVPuE | dUSDC 0.000000 | inv ok

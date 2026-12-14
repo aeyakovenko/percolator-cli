@@ -1,0 +1,14 @@
+14:36:40.493 OK   IH.wd [ivy] Withdraw 40000000 shares, minPayout 39.824745 (pred) | predicted 39.824745 (live floor(burn*I/S) 39.824745, cap 40.000000) | I 263.838941 F 0.000000 S 265000000 sbHkBQJVHspp6fWFCmaSAFzb8mXyweDpSPSbGbFJraeapguNvDKz8X4CtBmtbc532j5jS5spHFKK5dsqhs4pu59 | dUSDC 39.824745 | inv ok
+14:36:41.673 OK   IH.close [ivy] CloseReceipt (rent back) 63GBqxfgNaEmU47SvfQrbsjdi3knGZEertpZokqBsgzWEbJ1e4RTMHo7Y4thynGoVdxmq2d5nw2HsjQ4AWFP1KRx | dUSDC 0.000000 | inv ok
+14:36:43.498 OK   IB.post.request [ivy] RequestWithdraw 30000000 shares (predicted exitCap floor(sh*(I+F)/S) = 30.000000) 63fqESALKLSoM1Ek2FubGtu8NtXCNgT1g2ZFGfSh8DznGnHhXiHsq3SzUJoRRBb1CwNfkjCmWZGKhHnPsHPndRBo | dUSDC 0.000000 | inv ok
+14:36:43.519   waiting for slot 533014090 (IB delay; now 533013791, 299 to go)
+14:37:13.584   waiting for slot 533014090 (IB delay; now 533013917, 173 to go)
+14:37:43.659   waiting for slot 533014090 (IB delay; now 533014043, 47 to go)
+14:38:04.302 OK   IB.wd [ivy] Withdraw 30000000 shares, minPayout 30.000000 (pred) | predicted 30.000000 (live floor(burn*I/S) 30.000000, cap 30.000000) | I 230.000000 F 0.000000 S 230000000 5RzeQMohS9n14Qm7f8gTXHUag2cHk7u1nGCWCja2qteSvaNND7NzFTNA3pgUBgTYC8u1bJrWdDS4wJwnXDxxVzkH | dUSDC 30.000000 | inv ok
+14:38:05.480 OK   IB.close [ivy] CloseReceipt (rent back) a8wocQU58AdvL7Tr5p1Gg7T6W7d4HJyEcs15N3txXKo6BCugQAAjgre5fDtfHYUxjteYV5esWNimAaEZHjY8LK5 | dUSDC 0.000000 | inv ok
+14:38:06.790 OK   BO2.post.request [bo] RequestWithdraw 7000000 shares (predicted exitCap floor(sh*B/S) = 0.000000) 5nBzb6Nh8Lo7CzX59nviKUTiSqa6Yna8uxesWE4cD1drUvhEpVini1GVAYefTRUhqjrsL8EAzWG1zS81pW88eSEt | dUSDC 0.000000 | inv ok
+14:38:06.811   waiting for slot 533014440 (BO2 delay; now 533014140, 300 to go)
+14:38:36.875   waiting for slot 533014440 (BO2 delay; now 533014265, 175 to go)
+14:39:06.935   waiting for slot 533014440 (BO2 delay; now 533014391, 49 to go)
+14:39:28.441 OK   BO2.wd [bo] Withdraw 7000000 shares, minPayout 0.000000 (pred) | predicted 0.000000 (live floor(burn*B/S) 0.000000, cap 0.000000) | B 0.000000 F 0.000000 S 27000000 4ife2s92M7oJL1qokyurCWCqPCGTWbxmnJdcSXAnCBeZVjKuc7EiV2GeGDZqxxB9Kj2JYrg4263Dmxc3uHboVWo9 | dUSDC 0.000000 | inv ok
+14:39:29.622 OK   BO2.close [bo] CloseReceipt (rent back) gXrKiHz8Zu5w2QozuFfiLZizAGnZ4M4rxCAdf4dLUgKLxPwqn8qYD44xxsv1rHF1Vexdc5oybbjNdU5GwSspmWm | dUSDC 0.000000 | inv ok

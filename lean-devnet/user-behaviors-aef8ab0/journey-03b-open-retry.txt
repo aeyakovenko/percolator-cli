@@ -1,0 +1,11 @@
+14:23:17.483 skip TA3.open (recorded)
+14:23:18.955 OK   TA3.long-BTC.0 [tara] LONG BTC fill 0 toward 8000 units ($400.000000); held 0 SQhDY4SwDxnTJCYDZqcuL2xLBYDtpZxBNeGPE4DkWVGcG6xCAXt1guwES3dT7VGX95jncZEaCQL4rngRhgmHFLi | dUSDC 0.000000 | inv ok
+14:23:20.747 OK   TA3.long-BTC.1 [tara] LONG BTC fill 1 toward 8000 units ($400.000000); held 2985 uynP27ALsrXWGWD8xoVXnSyECvJeUkKFzpBoG3vT13LwwjP96zDB3PdqvqJo4Shj9M5ri9GzWroyrsKDYQ2gkCr | dUSDC 0.000000 | inv ok
+14:23:24.136 OK   TA3.long-BTC.2 [tara] LONG BTC fill 2 toward 8000 units ($400.000000); held 5970 34N99wkPf1cxxiYMNVZEjPrnKxPwywLVZhjUwnpCRRyyLnKqFV1HF8MmzdVZbaU6LraXchVoMdSwPn4ZYTfXxi5b | dUSDC 0.000000 | inv ok
+14:23:25.439 OK   TA3.short-ETH.0 [tara] SHORT ETH fill 0 toward 200000 units ($300.000000); held 0 VvFMAKKvnzjzn61cMqnXvqyivymXsR4yQAu7j4gncTgE7SURtQvJB6oHXZmXfXrM3FPecx6NFgdanqXrZSJiyeh | dUSDC 0.000000 | inv ok
+14:23:25.725 FAIL TA3.short-ETH.1 [tara] SHORT ETH fill 1 toward 200000 units ($300.000000); held 99523 -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+14:23:25.727 skip VD3.open (recorded)
+14:23:25.768 skip VE3.open (recorded)
+14:23:25.793 skip KI3.open (recorded)
+14:23:25.794 skip AX3.open (recorded)
+14:23:25.818 skip BA3.open (recorded)
