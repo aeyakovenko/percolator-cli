@@ -1161,6 +1161,26 @@ async function users4() {
   }
 }
 const ub4: Record<string, (a: string[]) => Promise<void>> = {
+  // ---- ub5 (r13 / 005d718 gap hunt) generic phases
+  // fins5 <req|wd> <sym>: the deployer's (funder's) own insurance receipt acts as an ordinary insurance LP (operator row)
+  fins5: async (a) => {
+    const s = a[1] as Sym, rc = new PublicKey(mani.markets[s].insuranceReceipt ?? mani.markets[s].insReceipt), pool = await poolOf(s, 0);
+    const mv = { market: MK(s), receipt: rc, owner: O, percolatorProgram: P, poolCooldownSlots: pool.cooldownSlots, poolWithdrawDelaySlots: pool.withdrawDelaySlots, poolKind: 0 } as const;
+    const r = await rcOf(rc), m = await mkt(s);
+    if (a[0] === "req") { const sig = await sendTx(conn, funder, [insRequestWithdraw(INSM, { ...mv, shares: r.shares })]); const iv = await inv(); row({ id: `FI.${s}.request`, user: "funder", what: `funder's insurance receipt (an LP like any other) RequestWithdraw all ${r.shares} shares (I ${U(m.insurance)} F ${U(m.insFronted)})`, ok: true, sig, inv: iv.line, invOk: iv.ok, note: true }); say(`FI req ${sig}`); }
+    else { await waitSlot(r.withdrawUnlockSlot + 2n, "funder ins delay"); const m2 = await mkt(s); const sig = await sendTx(conn, funder, [insWithdraw(INSM, VA, { ...mv, destToken: tokOf(O), burnShares: r.pendingWithdrawShares })]); const m3 = await mkt(s); const iv = await inv(); row({ id: `FI.${s}.withdraw`, user: "funder", what: `funder's insurance receipt Withdraw ${r.pendingWithdrawShares} shares: I ${U(m2.insurance)} -> ${U(m3.insurance)} F ${U(m3.insFronted)}`, ok: true, sig, inv: iv.line, invOk: iv.ok, note: true }); say(`FI wd ${sig} I ${U(m2.insurance)} -> ${U(m3.insurance)}`); }
+  },
+  vdep5: async (a) => { await vDep(a[0], a[1] as Name, a[2], BigInt(a[3]) * 1_000_000n); },
+  vreq5: async (a) => { await vReq(a[0], a[1] as Name, a[2]); },
+  vwd5: async (a) => { await vWd(a[0], a[1] as Name, a[2]); },
+  // poolwd5 <tag> <name> <sym> <kind>: wait for the delay, Withdraw the queue (minPayout = predicted), no close
+  poolwd5: async (a) => { const rc = ACC(`${a[1]}-${a[0]}`); await waitSlot((await rcOf(rc)).withdrawUnlockSlot + 2n, `${a[0]} delay`); await poolWd(`${a[0]}.wd`, a[1] as Name, a[2] as Sym, Number(a[3]) as 0 | 1, rc, "pred", "step"); },
+  poolclose5: async (a) => { await poolClose(`${a[0]}.close`, a[1] as Name, ACC(`${a[1]}-${a[0]}`)); },
+  pool5: async (a) => { const p0 = await poolNow(a[0] as Sym, Number(a[1]) as 0 | 1), m = await mkt(a[0] as Sym); say(`pool ${a[0]} kind ${a[1]}: totalShares ${p0.totalShares} | I ${U(m.insurance)} F ${U(m.insFronted)} B ${U(m.buffer)} status ${m.status}`); for (const x of a.slice(2)) { const r = await rcOf(ACC(x)); say(`  ${x}: shares ${r.shares} pending ${r.pendingWithdrawShares} exitCap ${U(r.exitCapPayout)} unlock ${r.withdrawUnlockSlot}`); } },
+  // liq5 <id> <keeper> <accName> <sym> <mode 0|1> [reqQty]
+  liq5: async (a) => { await liqAttempt(a[0], a[1] as Name, ACC(a[2]), a[3] as Sym, Number(a[4]) as 0 | 1, "lands", BigInt(a[5] ?? "0")); },
+  // bal5 <names...>: wallet USDC
+  bal5: async (a) => { for (const n of a) { const b = await bal(n as Name); say(`${n} USDC ${U(b.usdc)} SOL ${Number(b.sol) / 1e9}`); } },
   users4: () => users4(),
   // clear4 <id> <accName> <sym>: RefreshLeg of every sibling leg + ClearDeadLeg of <sym>, one tx (permissionless, kim pays)
   clear4: async (a) => {

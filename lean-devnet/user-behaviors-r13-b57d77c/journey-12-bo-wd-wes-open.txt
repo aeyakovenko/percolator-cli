@@ -1,0 +1,8 @@
+22:51:59.338 OK   BO.wd [bo] Withdraw 10000000 shares, minPayout 2.773539 (pred) | predicted 2.773539 (live floor(burn*B/S) 2.773539, cap 10.000000) | B 11.094159 F 0.000000 S 40000000 oJoyfad9aWdZt3o9pfKpjk9yeWvXd7eDkpBxVB2TAxeEXkUFx6D4r5VEJT2omWdhSsg8MargYQnBG6LZSnKhHEJ | dUSDC 2.773539 | inv ok
+22:52:02.400 OK   WS5.open [wes] create portfolio H8rfcLEA1cVQcFZyKsWXECN7bAhZmuyUutH63QQptWXv + InitPortfolio + DepositCollateral $30.000000 wmyZ9wWxtbhkRivKNcdEJZaPX6hdWfiRjkZ1QvFJ954a2VPnQcM7pebVv4NpF3ChaWJ6kuDDFk84EZJEc7NZeeX | dUSDC -30.000000 | inv ok
+22:52:02.667 FAIL WS5.short-BTC.0 [wes] SHORT BTC fill 0 toward 16981 units ($900.000000); held 0 -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+22:52:02.677 wes: {"capital":"30000000","im":"0","lockedMm":"0","legs":[]}
+22:52:03.606 wes-X: {"capital":"30000000","im":"0","lockedMm":"0","legs":[]}
+22:52:03.647 LP: {"capital":"1160035476","im":"40682813","lockedMm":"20341407","legs":[{"m":"BTC","side":2,"raw":"2075","posPnl":"0"},{"m":"ETH","side":1,"raw":"500000","posPnl":"0"}]}
+22:52:03.663 BTC {"mark":"53000000000","status":0,"insurance":"291532310","insFronted":"0","buffer":"8320620","oiL":"4075","oiS":"4075","rewardAccrued":"673824"}
+22:52:03.678 ETH {"mark":"1425000000","status":0,"insurance":"1000","insFronted":"0","buffer":"20000000","oiL":"633333","oiS":"633333","rewardAccrued":"479716"}

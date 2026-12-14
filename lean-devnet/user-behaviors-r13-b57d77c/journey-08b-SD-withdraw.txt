@@ -1,0 +1,1 @@
+22:47:39.459 OK   SD5.tara-wd-profit-7 [tara] WithdrawCollateral $7.000000 (capital 59.637596; legs [{"m":"BTC","side":1,"raw":"2985","posPnl":"0"}]) o2sQSkQQdzB1CFZmdSy7qeBnBWwAh4AtY1v6Z48Ushpjzsx7UsVyxEYaWYL4588ZLVcHNQHtMxMm5zrGePHC2ay | dUSDC 7.000000 | inv ok

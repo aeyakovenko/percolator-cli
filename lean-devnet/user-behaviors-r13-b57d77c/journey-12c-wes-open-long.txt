@@ -1,0 +1,7 @@
+22:54:21.415 OK   WS5c.long-BTC.0 [wes] LONG BTC fill 0 toward 16981 units ($900.000000); held 0 4eMbqLRmrWiEfHHrS8HNa8b7aV3oursdwDJPs2mhw1CDJS3vwfvMXtrG6kv6uTXhiSRxfM6cYYLSR86QpepdaCTB | dUSDC 0.000000 | inv ok
+22:54:22.683 OK   WS5c.long-BTC.1 [wes] LONG BTC fill 1 toward 16981 units ($900.000000); held 16104 3LsVc9QEm5CXsuthntokX9dwuE3PVyhSnEuQ6K997dNhKrNdgobWAg7WLjjjhFJvMXgRcXABeK4zmG5CMfNyy34x | dUSDC 0.000000 | inv ok
+22:54:22.699 wes: {"capital":"24596221","im":"10234301","lockedMm":"5117151","legs":[{"m":"BTC","side":1,"raw":"20835","posPnl":"0"}]}
+22:54:23.560 wes-X: {"capital":"24596221","im":"10234301","lockedMm":"5117151","legs":[{"m":"BTC","side":1,"raw":"20835","posPnl":"0"}]}
+22:54:23.597 LP: {"capital":"1146083554","im":"51358050","lockedMm":"25679025","legs":[{"m":"BTC","side":2,"raw":"5937","posPnl":"0"},{"m":"ETH","side":1,"raw":"500000","posPnl":"0"}]}
+22:54:23.611 BTC {"mark":"53000000000","status":0,"insurance":"291532310","insFronted":"0","buffer":"8320620","oiL":"7937","oiS":"7937","rewardAccrued":"755700"}
+22:54:23.626 ETH {"mark":"1425000000","status":0,"insurance":"1000","insFronted":"0","buffer":"20000000","oiL":"633333","oiS":"633333","rewardAccrued":"479716"}

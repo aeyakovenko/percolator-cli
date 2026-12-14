@@ -1,0 +1,10 @@
+22:58:05.192 wes-X: {"capital":"16227068","im":"26054801","lockedMm":"13027401","legs":[{"m":"BTC","side":1,"raw":"53043","posPnl":"0"}]}
+22:58:05.233 BTC {"mark":"48500000000","status":0,"insurance":"291532310","insFronted":"0","buffer":"8320620","oiL":"13907","oiS":"13907","rewardAccrued":"882264"}
+22:58:05.247 ETH {"mark":"1425000000","status":0,"insurance":"1000","insFronted":"0","buffer":"20000000","oiL":"633333","oiS":"633333","rewardAccrued":"479716"}
+22:58:07.393 LANDED  LQ5.wes-BTC-mode0 [kim] Liquidate mode 0 BTC leg of H8rfcLEA (victim before: capital 16.227068 lockedMm 13.027401 legs BTC:1:53043) (expect lands) code=null 5jcBLCiR3Yd6fCXUwXta6pGbFcfXPsXtD2qQMXgE7L9EGBQnNAYRkvnyobXB6SzRijWCEi4BwzRbRjj5VDYAPiDt | dUSDC 0.000000 | inv ok
+22:58:07.401   victim after: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+slot 533139319 BTC status 1 mark 48500000000 realizedPool 98.763501 totalPosPnl 0.000000 insurance 291.532310 insFronted 0.000000 maxFrontBps 5000 frontAvail 145.766155 realizable(rPool+avail>=totPnl) true buffer 0.000000 oiL 4076 oiS 13907 resolvedNum 0 resolvedDen 0
+slot 533139319 ETH status 0 mark 1425000000 realizedPool 47.501564 totalPosPnl 47.501562 insurance 0.001000 insFronted 0.000000 maxFrontBps 5000 frontAvail 0.000500 realizable(rPool+avail>=totPnl) true buffer 20.000000 oiL 633333 oiS 633333 resolvedNum 0 resolvedDen 0
+22:58:09.008 pool BTC kind 0: totalShares 290000000 | I 291.532310 F 0.000000 B 0.000000 status 1
+22:58:09.017   ines-IN: shares 50000000 pending 0 exitCap 0.000000 unlock 0
+22:58:09.031   ivy-IV: shares 40000000 pending 0 exitCap 0.000000 unlock 0

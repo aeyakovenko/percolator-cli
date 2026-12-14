@@ -1,0 +1,6 @@
+22:54:04.699 FAIL WS5b.short-BTC.0 [wes] SHORT BTC fill 0 toward 16981 units ($900.000000); held 0 -> 600 oracleAmm.paused | dUSDC 0.000000 | inv ok
+22:54:04.713 wes: {"capital":"30000000","im":"0","lockedMm":"0","legs":[]}
+22:54:05.543 wes-X: {"capital":"30000000","im":"0","lockedMm":"0","legs":[]}
+22:54:05.575 LP: {"capital":"1160035476","im":"40682813","lockedMm":"20341407","legs":[{"m":"BTC","side":2,"raw":"2075","posPnl":"0"},{"m":"ETH","side":1,"raw":"500000","posPnl":"0"}]}
+22:54:05.586 BTC {"mark":"53000000000","status":0,"insurance":"291532310","insFronted":"0","buffer":"8320620","oiL":"4075","oiS":"4075","rewardAccrued":"673824"}
+22:54:05.600 ETH {"mark":"1425000000","status":0,"insurance":"1000","insFronted":"0","buffer":"20000000","oiL":"633333","oiS":"633333","rewardAccrued":"479716"}

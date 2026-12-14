@@ -1,0 +1,18 @@
+23:02:13.880 LP: {"capital":"1154282418","im":"35625000","lockedMm":"17812500","legs":[{"m":"BTC","side":0,"raw":"0","posPnl":"53582755"},{"m":"ETH","side":1,"raw":"500000","posPnl":"0"}]}
+23:02:13.915 BTC {"mark":"48500000000","status":2,"insurance":"201056766","insFronted":"0","buffer":"0","oiL":"0","oiS":"0","rewardAccrued":"882264"}
+23:02:13.923 ETH {"mark":"1425000000","status":0,"insurance":"1000","insFronted":"0","buffer":"20000000","oiL":"633333","oiS":"633333","rewardAccrued":"479716"}
+23:02:16.015 LANDED  LP.claim-BTC [kim] ClaimResolved BTC for 6a5VTJ1E (posPnl 53.582755; num/den 98763501/105433067; predicted 50.193175; pfl {"capital":"1154282418","im":"35625000","lockedMm":"17812500","legs":[{"m":"BTC","side":0,"raw":"0","posPnl":"53582755"},{"m":"ETH","side":1,"raw":"500000","posPnl":"0"}]}) (expect lands) code=null 4bSirmwHjTQm6Lipa9yhEPxyKQDWohxEA5PUUVZuLe9yjrS7hVWUqpcng76ad6KoSDKLHiSwfVnWLswb8wT1HTH3 | dUSDC 0.000000 | inv ok
+23:02:16.037 claim: capital 1154.282418 -> 1204.475593 pred +50.193175 | {"capital":"1204475593","im":"35625000","lockedMm":"17812500","legs":[{"m":"ETH","side":1,"raw":"500000","posPnl":"0"}]}
+23:02:19.837 OK   VL.lara.wd [lara] WithdrawVault 59895596 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 59.999999; exitCap 59.999999; LP capital 1204.475593 lockedMm 17.812500 S 1199448017) 512b6HmN15ezMipB4mr1fJk4TbKAh7cyj34LBTmi3Ueqmec6RqLuTUxGqwxUNXQmnTdHa84N94JjkZ4a2tFcF3Qo | dUSDC 59.999999 | inv ok
+23:02:21.888 OK   TA5.exit.withdraw-all [tara] WithdrawCollateral of ALL capital $65.827343 2buphrQH6peJjcJ11TbP9wi2PKgoiwvxKGaU5sgPUPLAmcc6DaRFSDpjQvb72hbwxNWvoz1gFaqnnEnyzAKUA9DR | dUSDC 65.827343 | inv ok
+23:02:23.108 OK   TA5.exit.close-account [tara] CloseAccount (portfolio rent back to the owner) 9EaSdNxKPo5pz3GNsj2dkBveuQ99mmB5bLbsCPTEXzGZ61dcGNYE2goBDfNJcCJZW2ahn2YBKqFpgZT6Jz1Jb23 | dUSDC 0.000000 | inv ok
+23:02:23.849 tara USDC 1012.827343 SOL 0.39994
+23:02:23.891 lena USDC 965.000000 SOL 0.3970872
+23:02:23.900 ines USDC 1000.264191 SOL 0.3993002
+23:02:23.915 ivy USDC 1000.211353 SOL 0.3993002
+23:02:23.925 bo USDC 992.773539 SOL 0.3993002
+23:02:23.941 rob USDC 990.000000 SOL 0.3993102
+23:02:23.954 lara USDC 999.999999 SOL 0.39998
+23:02:23.963 lou USDC 960.000000 SOL 0.399269
+23:02:23.979 bart USDC 952.000000 SOL 0.3971172
+23:02:23.993 wes USDC 970.000000 SOL 0.3971272

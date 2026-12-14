@@ -1,0 +1,14 @@
+slot 533137681 BTC status 0 mark 53000000000 realizedPool 0.000000 totalPosPnl 0.000000 insurance 267.781525 insFronted 23.750785 maxFrontBps 5000 frontAvail 122.015370 realizable(rPool+avail>=totPnl) true buffer 40.000000 oiL 21985 oiS 21985 resolvedNum 0 resolvedDen 0
+slot 533137681 ETH status 0 mark 1425000000 realizedPool 47.501564 totalPosPnl 47.501562 insurance 0.001000 insFronted 0.000000 maxFrontBps 5000 frontAvail 0.000500 realizable(rPool+avail>=totPnl) true buffer 20.000000 oiL 633333 oiS 633333 resolvedNum 0 resolvedDen 0
+pfl bart-X capital 25.386487 legs []
+22:51:37.800 pool BTC kind 1: totalShares 40000000 | I 267.781525 F 23.750785 B 40.000000 status 0
+22:51:37.822   bo-BO: shares 10000000 pending 10000000 exitCap 10.000000 unlock 533134733
+22:51:37.847   rob-RB: shares 10000000 pending 0 exitCap 0.000000 unlock 0
+22:51:40.989 LANDED  LQ5.bart-BTC-mode0 [kim] Liquidate mode 0 BTC leg of HvVZv492 (victim before: capital 25.386487 lockedMm 21.827813 legs BTC:2:17910) (expect lands) code=null 48B9KbyRQK3pVhe5WjDUmtAsD4qDb46e7DS8tzQho2HUwq7RXbFjpn89o1irTxacsYFPk7dT8LPqQCSQGaw5bfCU | dUSDC 0.000000 | inv ok
+22:51:41.007   victim after: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+slot 533137705 BTC status 0 mark 53000000000 realizedPool 52.369356 totalPosPnl 0.000000 insurance 291.532310 insFronted 0.000000 maxFrontBps 5000 frontAvail 145.766155 realizable(rPool+avail>=totPnl) true buffer 11.094159 oiL 4075 oiS 4075 resolvedNum 0 resolvedDen 0
+slot 533137705 ETH status 0 mark 1425000000 realizedPool 47.501564 totalPosPnl 47.501562 insurance 0.001000 insFronted 0.000000 maxFrontBps 5000 frontAvail 0.000500 realizable(rPool+avail>=totPnl) true buffer 20.000000 oiL 633333 oiS 633333 resolvedNum 0 resolvedDen 0
+pfl bart-X capital 0.000000 legs []
+22:51:43.515 pool BTC kind 1: totalShares 40000000 | I 291.532310 F 0.000000 B 11.094159 status 0
+22:51:43.525   bo-BO: shares 10000000 pending 10000000 exitCap 10.000000 unlock 533134733
+22:51:43.541   rob-RB: shares 10000000 pending 0 exitCap 0.000000 unlock 0
