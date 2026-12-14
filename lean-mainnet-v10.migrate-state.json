@@ -1,0 +1,66 @@
+{
+  "steps": {
+    "deployed": {
+      "percolator": {
+        "id": "2N7w7Y4xehtc4qBoV7uW7DVV7ArEtSGq3JaahWYrBman",
+        "sha256": "f42021c413162f962fd0ceacae23ec896f4015c9d5ca2a0d28739383f7d7e0b0",
+        "len": 113504,
+        "codeLen": 113504,
+        "at": "2026-12-14T21:02:21.676Z"
+      },
+      "oracle_adapter": {
+        "id": "FPtNb7oy86MsEWxZVsgnzCsgwsa9HVynrA6F4AgsiWpm",
+        "sha256": "2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182",
+        "len": 25152,
+        "codeLen": 25152,
+        "at": "2026-12-14T21:02:27.046Z"
+      },
+      "reward_module": {
+        "id": "EBP9L7g9GebYKA2cuLu73CtQ8JvDcZuWU37wpyXYN8Xn",
+        "sha256": "90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097",
+        "len": 38280,
+        "codeLen": 38280,
+        "at": "2026-12-14T21:02:31.489Z"
+      },
+      "insurance_module": {
+        "id": "2DZPqpyB1voXeMZQbuJEHsoR3t6j3qf7TXfYeeJgAzR4",
+        "sha256": "6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164",
+        "len": 28056,
+        "codeLen": 28056,
+        "at": "2026-12-14T21:02:39.930Z"
+      },
+      "oracle_amm_matcher": {
+        "id": "5zSVdvsLFgeCgqDJ4BxQJVEbTca3naoMDs9TUAgYXG1Q",
+        "sha256": "763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc",
+        "len": 35472,
+        "codeLen": 35472,
+        "at": "2026-12-14T21:02:46.212Z"
+      },
+      "percolator_vault": {
+        "id": "CfUp2j8BaRxsGAh7Vh1xGARkJTYksAicUq2CDsXj6U6M",
+        "sha256": "9c1b3cec992cd3fa4996f08edbbc8988b0bc9501c98a9958c7112cb1e8dc097a",
+        "len": 63656,
+        "codeLen": 63656,
+        "at": "2026-12-14T21:03:37.894Z"
+      }
+    }
+  },
+  "signatures": {
+    "deploy.percolator": "5SGXe7wvpbbGwwZe6yKkmBQkbe6wcQdLLRmcQm9QCkkHHAiQUhmBNCxLfxEzpKJRFn4RpF5FnTAsnLjFKv9rjeup",
+    "deploy.oracle_adapter": "3maLEqdi2wjtzKbarsr9QEX8xUjUYjtS66AaCqNZsypHXoacJnJP3YjcKqccxLTzr7Tb4ruYPjY2hKrNrgw4xFwA",
+    "deploy.reward_module": "2Cj5LiPjpLPoZAJMAZCn3RTMojLN2AHMPorBtLg2hRW4AY5sWv5rWkpoLedNTmv1ERhVewCAavJvcAC8JaGM8BKP",
+    "deploy.insurance_module": "5ee77uuWhCtktCSYBpk5U34qzr9jRNRUHqKwK2CH4ea2BSb3WmSpDSxXUwbEesmAgYCdWsYq3zcLJD2KZooEzzqi",
+    "deploy.oracle_amm_matcher": "4VEWXCaUZdZQJb4pEqXy2ZurrbvQXKLYCsD1wmsJQbrGWynCqvRxWTpzP3HLLv7GMEBKmAk5oChQ1LaHpv1f3PRM",
+    "deploy.percolator_vault": "2ENiesxDGfdUZSWRgVZjJXUocDgB9DnCdv4mH8N5M3ao5mUPmT8qGsrx5WJM8F7nA2SHhVbpS4FzVUAVXhb4RUvB"
+  },
+  "smoke": {},
+  "queue": {},
+  "solPlan": {
+    "programs": 164781975,
+    "maxBuf": 164339075,
+    "newRent": 44022840,
+    "smokeRent": 6283000
+  },
+  "funderUsdc0": "163595253",
+  "startedAt": "2026-12-14T21:02:11.276Z"
+}
