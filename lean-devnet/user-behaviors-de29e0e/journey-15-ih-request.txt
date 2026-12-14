@@ -1,0 +1,1 @@
+01:11:35.094 OK   IH.request [ivy] RequestWithdraw 40000000 shares (predicted exitCap floor(sh*(I+F)/S) = 40.000000) 366kXNxgxQWMyrMWKXpq5aHjwqjbTrbNnTbNxohZNo4hKpQYoUtpWSpM48BCyahJUCbjXKhjai3zZiktcXL67bva | dUSDC 0.000000 | inv ok

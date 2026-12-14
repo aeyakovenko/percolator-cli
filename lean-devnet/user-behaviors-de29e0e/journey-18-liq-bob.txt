@@ -1,0 +1,4 @@
+01:13:20.026 ETH before: {"mark":"1350000000","status":0,"insurance":"139801294","insFronted":"100198706","buffer":"27000000","oiL":"799522","oiS":"799522","rewardAccrued":"733719"} realizedPool 0.000000 totalPosPnl 0.000000
+01:13:21.445 LANDED  LQ.bob-ETH-mode0-big [kim] Liquidate mode 0 ETH leg of 5WuMp8R8 (victim before: capital 24.801075 lockedMm 22.392675 legs ETH:1:597138) (expect lands; shortfall > buffer -> WINDDOWN) code=null pnLtSfsbGR5scZSFSDKRfvwqbKazMcz2DBgPuAoW3SYthKzo5stpJzf4EukuJLhSdZ69EM7j1k6utPA4CVcBYvh | dUSDC 0.000000 | inv ok
+01:13:21.466   victim after: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+01:13:21.484 ETH after: {"mark":"1350000000","status":1,"insurance":"213995044","insFronted":"26004956","buffer":"0","oiL":"202384","oiS":"799522","rewardAccrued":"733719"} realizedPool 0.000000 totalPosPnl 0.000000 cumBadDebtPaid 27.000000

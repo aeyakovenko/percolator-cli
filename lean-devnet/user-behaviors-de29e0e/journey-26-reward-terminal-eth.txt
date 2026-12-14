@@ -1,0 +1,9 @@
+01:18:13.584 reward ETH: rewardAccrued 0.733719 rollover 0.000000 pending 0.000000 minBatch 1.000000 status 2
+01:18:17.247 OK   R3-ETH-term.start-epoch [rob] StartEpoch ETH (pot = rollover 0.000000 + accrued 0.733719; minBatch 1.000000; market status 2) 25HSWic3tBsynVcK44KzRh4t6kUhueWQ7Jt2njNb4FQfo7zi8dsV4msbJYCnPEDGCVf83bc7mzt8GPLJfC3k6wTK | dUSDC 0.000000 | inv ok
+01:18:18.725 OK   R3-ETH-term.bid.rob [rob] SubmitBid 7000001 lamports of wSOL 3nTdB6VhqYSdEvUBtDaznb7rbvPcSmkDD7VZMEF5DFzkPS3JS4QafMHSJAwRZjH6CdD2m8nZ3KM8bvW4NcwehvJm | dUSDC 0.000000 | inv ok
+01:18:20.005 OK   R3-ETH-term.bid.ria [ria] SubmitBid 3000002 lamports of wSOL 5HidmonLWfyhVsXHhfZAHbuQ87A9dcxYazomdyJbMNFXy1spLEBqDFx2LcyepdmALFo28qhTFxcMAqPF5X6BC6iF | dUSDC 0.000000 | inv ok
+01:18:20.014   waiting for slot 532814729 (R3-ETH-term epoch end; now 532814709, 20 to go)
+01:18:29.944 OK   R3-ETH-term.settle [rob] SettleEpoch (permissionless) 5oh32XX6owbujJdMTU4Z3juC15w9A5DHpgJHq5LA82YHfsBqu6gZWryeNwSWSwWr6pQamew2TwNz1xXzJm6NUjzK | dUSDC 0.000000 | inv ok
+01:18:31.425 OK   R3-ETH-term.claim.rob [rob] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.513603; Q 733719 B 10000003 Bvirt 0 quotePaid 733719 claimedQuote 0) 5Zdjtath5r4w94MbRJjWgfUWn9RF2DBLNeiQqbaV4eN4KkvrohysVKLdKNJKsc76qrNqFNyfZY1VyhiAGsZrLLZQ | dUSDC 0.513603 | inv ok
+01:18:33.307 OK   R3-ETH-term.claim.ria [ria] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.220115; Q 733719 B 10000003 Bvirt 0 quotePaid 733719 claimedQuote 513603) 3mujVfFDPbNe2YtzWuo3G5Au4RJx87nVhAaR6eLN3Zxv9kT5JV9DZozUQTMaqHAskawTQverF9jmNghwtzMtNLWF | dUSDC 0.220115 | inv ok
+01:18:33.412 R3-ETH-term after claims: Q 733719 quotePaid 733719 claimedQuote 733719 claimedBids 10000003 | cfg active 0 rollover 1 pending 0

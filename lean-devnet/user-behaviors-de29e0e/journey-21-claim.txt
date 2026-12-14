@@ -1,0 +1,4 @@
+01:14:08.038 LANDED  WD5.p3.claim.BTC.EZZSDX [kim] ClaimResolved BTC for EZZSDXDg (posPnl 91.328786; resolvedNum/Den 68580580/93252838; predicted floor(posPnl*num/den) = 67.165581) (expect lands) code=null 5BKSHVcLnFoCvJy4Pm1TQHxH4Dw6YJf7MH7zaTVS4WK4JX5utc6aXNsenZ34dR8rPo4p711GsBWu6wryh54JsYz8 | dUSDC 0.000000 | inv ok
+01:14:08.063   claim BTC EZZSDXDg: capital 192.703899 -> 259.869480 (credited 67.165581, posPnl 91.328786, predicted 67.165581)
+01:14:09.842 LANDED  WD5.p3.claim.BTC.F1vCD9 [kim] ClaimResolved BTC for F1vCD9aB (posPnl 1.924052; resolvedNum/Den 68580580/93252838; predicted floor(posPnl*num/den) = 1.414998) (expect lands) code=null 4z5iDx2KsUqJUU53XX8vXESr8Qr6znHttWXWGRr4moPQG8Z6gDr2y2d3cwoFXv8w5Qj6ewpcQFLgXEkxoPUfTu57 | dUSDC 0.000000 | inv ok
+01:14:09.864   claim BTC F1vCD9aB: capital 1232.703192 -> 1234.118190 (credited 1.414998, posPnl 1.924052, predicted 1.414998)

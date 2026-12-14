@@ -1,0 +1,1 @@
+01:14:37.412 OK   VR.lou.wd-after-resolve [lou] WithdrawVault 99825993 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 97.828981; exitCap 100.165598; LP capital 1175.453148 lockedMm 0.000000 S 1199448017) 2wrZDuBy58EfZH8sFRwKwZrFY2gUyvi3toBSoJ1DYzbX2XudRpPwEWt5TgJujvpUxLX4nnXuZg3LUWp1Ub6HLEAK | dUSDC 97.828981 | inv ok

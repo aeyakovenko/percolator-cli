@@ -1,0 +1,2 @@
+01:06:20.247 LANDED  LQ.vera-BTC-mode1-half [kim] Liquidate mode 1 reqQty 1900 BTC leg of 8e8cCMta (victim before: capital 5.079021 lockedMm 4.750000 legs BTC:2:3800) into DKRKtk5U (expect lands (partial takeover)) code=null 2585XEw2oq4GYMjMpFs52j8TLyDEu4bw7pYJYkz8AZzo5jaLjVQ6zKa6AkJVe69kbXJgqMjtxpioq7Cn9HH6BTGW | dUSDC 0.489250 | inv ok
+01:06:20.262   victim after: {"capital":"1193331","im":"4892500","lockedMm":"2446250","legs":[{"m":"BTC","side":2,"raw":"1900","posPnl":"0"}]}

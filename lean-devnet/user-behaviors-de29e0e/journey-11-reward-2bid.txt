@@ -1,0 +1,7 @@
+01:07:02.594 reward BTC: rewardAccrued 0.903656 rollover 0.000000 pending 0.000000 minBatch 1.000000 status 0
+TypeError: Cannot read properties of null (reading 'length')
+    at parseEpochState (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5d4c2f6b78a53c78/src/lean/parsers.ts:355:28)
+    at Object.note (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5d4c2f6b78a53c78/scripts/_ub3-devnet.ts:1058:196)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async step (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5d4c2f6b78a53c78/scripts/_ub3-devnet.ts:129:70)
+    at async reward2 (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5d4c2f6b78a53c78/scripts/_ub3-devnet.ts:1056:14)

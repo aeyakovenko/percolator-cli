@@ -1,0 +1,5 @@
+01:06:40.354 vlad: {"capital":"2671677","im":"9214952","lockedMm":"4607476","legs":[{"m":"ETH","side":1,"raw":"126666","posPnl":"0"}]}
+01:06:41.743 OK   VD3.close.close.ETH.0 [vlad] close LONG ETH 126666 units (NETTED fill of exactly the held size) 4Y1UxxnNgYBbXpuCEKYxREEL3J7ej4rkq5JQpmBowYT8vFi1WpEiPo1TJZHEXw2qjn2khoAfGMK6QVdV7H1Q8AnJ | dUSDC 0.000000 | inv ok
+01:06:43.030 OK   VD3.close.close.ETH.1 [vlad] close LONG ETH 27143 units (NETTED fill of exactly the held size) yAiZZfMuDc8G5TRFjDxogLBcdN8xH4zxeX4vQYoSfWRJeCHC5fgsqLPvv8GCCdsuUu22SZGNYvB4BKE15j57iDc | dUSDC 0.000000 | inv ok
+01:06:44.353 OK   VD3.exit.withdraw-all [vlad] WithdrawCollateral of ALL capital $7.058052 c3HieV4AGHVVVCLvnSB6DeNe7FakEgkHVSJ1GDCZ2TH5ZC9R8q1kkeF4R8s7Z2RwmUEizKRYSTRbBdY9afzCFSQ | dUSDC 7.058052 | inv ok
+01:06:45.566 OK   VD3.exit.close-account [vlad] CloseAccount (portfolio rent back to the owner) 3ENk5ck3WGViRWw4W3gN7gzkC6gHHRGPALn1C5ykbHe69m5dheUxfxcUdfJdUWYGyEaLbFdrs9nog2L8AezLuzV4 | dUSDC 0.000000 | inv ok

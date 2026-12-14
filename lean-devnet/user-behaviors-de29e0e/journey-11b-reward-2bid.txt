@@ -1,0 +1,9 @@
+01:07:39.635 reward BTC: rewardAccrued 1.103646 rollover 0.000000 pending 0.000000 minBatch 1.000000 status 0
+01:07:41.107 OK   R3-BTC.start-epoch [rob] StartEpoch BTC (pot = rollover 0.000000 + accrued 1.103646; minBatch 1.000000; market status 0) 62Fex8noijmyPouWBRzwSwcVT4g2LH6bNadpTzvjqebo992FthHUfkvVgztoChF9Yu2LF4S68WuK9mpsyySqkBnG | dUSDC 0.000000 | inv ok
+01:07:42.434 OK   R3-BTC.bid.rob [rob] SubmitBid 7000001 lamports of wSOL 2fegak1jiTkVgDrWpebHCiUaQvv99AJUX8o1U8DdMbfivDUGj4tbqCHD3Yztpw7cG7JH4gQXTWEReumUg3xLvxGL | dUSDC 0.000000 | inv ok
+01:07:43.755 OK   R3-BTC.bid.ria [ria] SubmitBid 3000002 lamports of wSOL 3eFrzL44XvXhfQ7brYCeuoDWh6bxJ1Qjaoq1roR6jFxWwgjxXLx9Mk5X4PLRZNBc5cXSjnidENxNNC1iePD6WdMY | dUSDC 0.000000 | inv ok
+01:07:43.762   waiting for slot 532812073 (R3-BTC epoch end; now 532812053, 20 to go)
+01:07:53.634 OK   R3-BTC.settle [rob] SettleEpoch (permissionless) 22oUFqEq7K9Ka74CPm7taGzRBH2UjNhTDXVAgRLDUL73FEMXNBD3kHBH1zQwGNJXyVUJZPFFnwKnqiKBSundKFFo | dUSDC 0.000000 | inv ok
+01:07:54.913 OK   R3-BTC.claim.rob [rob] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.695764; Q 1103646 B 10000003 Bvirt 1103646 quotePaid 993949 claimedQuote 0) G5LwejGQeeVpWGBKaQXLnjbiFjdH8pAGYjQDpjnCFKiQiQPs1Vy8rjXpRj7y2H5pXCPGfb54KbjLTWWmLYywZ7R | dUSDC 0.695764 | inv ok
+01:07:56.150 OK   R3-BTC.claim.ria [ria] ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.298184; Q 1103646 B 10000003 Bvirt 1103646 quotePaid 993949 claimedQuote 695764) SVkya5jmcASwbD1SU5kgViHSPVe4qtTstrheiTCxazxFKi1QgqB5R4gAWmcG2nD5FcQeWCrJLNDBuNFjBsmm9Vj | dUSDC 0.298184 | inv ok
+01:07:56.165 R3-BTC after claims: Q 1103646 quotePaid 993949 claimedQuote 993949 claimedBids 10000003 | cfg active 0 rollover 109698 pending 0
