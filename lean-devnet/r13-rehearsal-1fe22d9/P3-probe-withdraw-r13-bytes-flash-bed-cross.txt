@@ -1,0 +1,17 @@
+portfolio 7fzWR25z25E7posFmS2mbatNGwLcjJanZtLou4BmHdbe (core 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE): capital $50.201247 lockedMm $47.499988 totalMm $47.499988 totalIm $94.999975 | legs long 19000 @DicxzX lockedMm 23.750000 cachedMm 23.750000 cachedIm 47.500000 posPnl 0.000000; short 633333 @CD6i5t lockedMm 23.749988 cachedMm 23.749988 cachedIm 47.499975 posPnl 0.000000
+  market DicxzXHW: mark $52750.000000 IM 500 MM 250 minMm? notional $1002.250000
+  market CD6i5tac: mark $1582.500000 IM 500 MM 250 minMm? notional $1002.249472
+  withdraw $50.201247: 108 insufficientFunds
+  withdraw $50.201248: 108 insufficientFunds
+  withdraw $2.701260: 107 insufficientMargin
+  withdraw $97.701235: 108 insufficientFunds
+  withdraw $97.701236: 108 insufficientFunds
+LARGEST accepted withdraw: $0.000000 (capital before $50.201247, capital+lockedMm $97.701235, IM $94.999975) -> after: capital $0.000000 lockedMm $0.000000 totalIm $0.000000 totalMm $0.000000 legs undefined
+  +1 atom: 107 insufficientMargin
+    Program 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE invoke [1]
+    Program 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE consumed 1314 of 598672 compute units
+    Program 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE success
+    Program 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE invoke [1]
+    Program 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE consumed 2099 of 597358 compute units
+    Program 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE failed: custom program error: 0x6b
+exit=0

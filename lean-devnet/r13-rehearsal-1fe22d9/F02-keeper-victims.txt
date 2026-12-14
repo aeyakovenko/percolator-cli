@@ -1,0 +1,8 @@
+20:14:32.399 SETUP keeper 9GXJWWic8QKpMvXAdG21C3Hs1RpqzjR5t4s73HBkXkMu (SOL for fees: 0.2), ATA 829xmSsi3jZWmDVHrbZLDitdiPCfXWwaMggGtjUFHkLr (USDC 0.000000), portfolio 8fFm3KtGoxdWD1nTuJE3ydKD7vtaw9hATKKFsg2U63zA (rent paid by the funder) | 4Tmgb5Z5rLX4uQQiFDB6Saw2tYM8L2hqTqERSUCbrwPrzQ3cF4MNrbn7xdjLUbucPVWzAuVVLZ8n3HurfXTbtYHw
+20:14:32.412   keeper portfolio: owner 9GXJWWic8QKpMvXAdG21C3Hs1RpqzjR5t4s73HBkXkMu capital $0.000000 legs 0 | token program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA
+20:14:34.387 SETUP VA: InitPortfolio + DepositCollateral $6.000000 | 672KqhNqqpTe8JqbzH2Hu47MJnoxWEfywjRYDEdidcKBVtu3nEE6XKL28DHd9yFmSZew7TnjS3RGVKFuvSh3ByWf
+20:14:35.563 SETUP VA: short 56000 ETH against the vault's OracleAmm | 3zHJUC8HkikDNzMiGsQex7pw6mzHqTjVjmPFotNfJNWXrxVt5RNRFuwdoFpuMgQVZsnBqWPK96kKXcE9NBd9hY2x
+20:14:35.598 victim VA 7wykoZ3ZTomDFNu2qp89Fc7UmmJepWSgzpJr3F4p75pm: $6.000000 deposited, short 56000 ETH (notional $84.000000), capital $3.799220 + locked $2.100000 = $5.899220 -> 14.23x; below maintenance after ~4.52 %, bankrupt after ~7.02 % against it
+20:14:37.543 SETUP VB: InitPortfolio + DepositCollateral $10.000000 | 4ai2ESxrGR1ewMXHJnfYPjBgtNmaWjXsp8gog4y5eNCF4dAcpy9u6ou82u43AFiYka4YutokTes8CNWVmTUwUbdS
+20:14:38.715 SETUP VB: short 2800 BTC against the vault's OracleAmm | 38pRJt8YqsLyyHkMavxUktfzoUHcfvwhmHuRrf5qz3U23Lckv4JiBJSxThhMxsiMiqo6cJPj1etVjJp8hKH3c1Xc
+20:14:38.751 victim VB HruJGKG6kASFXqY8QHg5qgmoEuX5J7JSVNMz4VBY79Li: $10.000000 deposited, short 2800 BTC (notional $140.000000), capital $6.374016 + locked $3.500000 = $9.874016 -> 14.17x; below maintenance after ~4.55 %, bankrupt after ~7.05 % against it

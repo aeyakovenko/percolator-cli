@@ -1,0 +1,36 @@
+{
+  "steps": {
+    "portfolio": {
+      "at": "2026-12-14T20:11:32.761Z",
+      "portfolio": "BA8nRoo4WmfDVzGNhADex4hNJAD1dvy8b7xwQw43bFUW",
+      "usd": "10000000",
+      "keyFile": "/home/ubuntu/.config/solana/lean-r13-devnet-1fe22d9/mirror/r12-canary-portfolio.json"
+    },
+    "opened": {
+      "at": "2026-12-14T20:11:40.630Z",
+      "refused": 0
+    },
+    "manifest": {
+      "at": "2026-12-14T20:11:40.654Z"
+    }
+  },
+  "signatures": {
+    "portfolio": "NQ5NwSHG6ikaq7fPYb25L8TeS1Yqox6h1GJrtoD7xyUmg46Zki32En2Zjm8Ko61LwUp3HLHoUKbQZRthc8QhbZj",
+    "BTC.fill.0": "5ocMMPrfDgnrerBWDpaTTaUEb3yVaLeJcCzE7Lty9gRQxJAHNnscD9Peyp7fKXJJaCp6FZHGCEb58mwhyYviHPED",
+    "ETH.fill.0": "5f18B2GdSHtw3UyDX1NPLbzKEFzigd8fStR35bumxVyHAW3kQAqi4QKHBaiDEqH8rq254GSLLZMkrCwSwoV19Khk"
+  },
+  "fills": [
+    {
+      "sym": "BTC",
+      "qty": "2075",
+      "sig": "5ocMMPrfDgnrerBWDpaTTaUEb3yVaLeJcCzE7Lty9gRQxJAHNnscD9Peyp7fKXJJaCp6FZHGCEb58mwhyYviHPED",
+      "at": "2026-12-14T20:11:34.560Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "67110",
+      "sig": "5f18B2GdSHtw3UyDX1NPLbzKEFzigd8fStR35bumxVyHAW3kQAqi4QKHBaiDEqH8rq254GSLLZMkrCwSwoV19Khk",
+      "at": "2026-12-14T20:11:40.610Z"
+    }
+  ]
+}

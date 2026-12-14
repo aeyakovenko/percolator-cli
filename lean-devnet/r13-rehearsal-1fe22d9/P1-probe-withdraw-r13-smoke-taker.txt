@@ -1,0 +1,17 @@
+portfolio BoW9oKm8rwNU7kUBqDghKe9kg2yydxRoSjGMhSTtb86E (core DdAMvPsf6N67h91Sc6HaxTZxKqbkuUqr56WAEdGWw7Av): capital $4.431042 lockedMm $2.000000 totalMm $2.000000 totalIm $2.000000 | legs long 322 @DU7Bgn lockedMm 1.000000 cachedMm 1.000000 cachedIm 1.000000 posPnl 0.000000; short 10431 @ARAP7r lockedMm 1.000000 cachedMm 1.000000 cachedIm 1.000000 posPnl 0.000000
+  market DU7Bgnd9: mark $46573.578582 IM 500 MM 250 minMm? notional $14.996692
+  market ARAP7rDd: mark $1435.040654 IM 500 MM 250 minMm? notional $14.968909
+  withdraw $4.431042: 108 insufficientFunds
+  withdraw $4.431043: 108 insufficientFunds
+  withdraw $4.431042: 108 insufficientFunds
+  withdraw $6.431042: 108 insufficientFunds
+  withdraw $6.431043: 108 insufficientFunds
+LARGEST accepted withdraw: $4.426768 (capital before $4.431042, capital+lockedMm $6.431042, IM $2.000000) -> after: capital $0.000000 lockedMm $2.000000 totalIm $2.000000 totalMm $2.000000 legs long 322 lockedMm 1.000000, short 10431 lockedMm 1.000000
+  +1 atom: 108 insufficientFunds
+    Program DdAMvPsf6N67h91Sc6HaxTZxKqbkuUqr56WAEdGWw7Av invoke [1]
+    Program DdAMvPsf6N67h91Sc6HaxTZxKqbkuUqr56WAEdGWw7Av consumed 1282 of 598677 compute units
+    Program DdAMvPsf6N67h91Sc6HaxTZxKqbkuUqr56WAEdGWw7Av success
+    Program DdAMvPsf6N67h91Sc6HaxTZxKqbkuUqr56WAEdGWw7Av invoke [1]
+    Program DdAMvPsf6N67h91Sc6HaxTZxKqbkuUqr56WAEdGWw7Av consumed 2103 of 597395 compute units
+    Program DdAMvPsf6N67h91Sc6HaxTZxKqbkuUqr56WAEdGWw7Av failed: custom program error: 0x6c
+exit=0

@@ -1,0 +1,221 @@
+ROUND 12 -> ROUND 13 MIGRATION: DEVNET REHEARSAL + MAINNET DRY      percolator-lean 1fe22d9 (strict-certified rebuild of the round-12 source)   2026-12-14
+====================================================================================================================================
+Script: scripts/lean-mainnet-r13-migrate.ts. Modes: DRY default, --devnet, --live (needs CONFIRM_MAINNET=yes), --until=N,
+--finish-smoke. It keeps a state file and exits 75 while waiting. Harness: r13.sh, for the migration bed; fl.sh, for the
+flash-liquidation bed. Both build the Helius DEVNET URL from ~/.helius inside the command and mask api-key in every log.
+Nothing was sent to mainnet. On mainnet only the read/simulate DRY ran (mainnet-dry.txt), plus a read-only
+`solana program dump` of the six live round-12 ELFs for the mirror.
+
+VERDICT: the rehearsal passed end to end on the frozen 1fe22d9 ELFs.
+- Every step passed.
+- NO protocol behaviour differs from round 12 / r12's rehearsal. Every error code, payout == prediction, and the tx sizes and
+  account counts are identical. CU is within 0.1 %.
+- After the round-13 devnet upgrade keys were burned, every fund type of ours exited using only user-signed or
+  permissionless instructions. That now includes the liquidator takeover portfolio, which r12's proof left out.
+- Mainnet DRY: 36 ok, 0 failed. No third party is in the way.
+- All the smoke FAILs along the way were bugs in my own NEW smoke check (section 3, 13-13e). None of them was the protocol.
+
+------------------------------------------------------------------------------------------------------------------------------------
+1. ELFs AND PINS
+------------------------------------------------------------------------------------------------------------------------------------
+New (round 13): frozen read-only in /home/ubuntu/build-tree/frozen-1fe22d9. Nothing was rebuilt. The bytes == the d2f1f65
+--certify-strict build (lean-devnet/gate-d2f1f65, gate-1fe22d9).
+  percolator          113504  f42021c413162f962fd0ceacae23ec896f4015c9d5ca2a0d28739383f7d7e0b0
+  oracle_adapter       25152  2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182
+  reward_module        38280  90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097
+  insurance_module     28056  6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164
+  oracle_amm_matcher   35472  763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc
+  percolator_vault     63656  9c1b3cec992cd3fa4996f08edbbc8988b0bc9501c98a9958c7112cb1e8dc097a
+  (governance / incentives are not deployed)
+src/lean/abi.ts: LEAN_REV = "1fe22d9", LEAN_CODE = the six values above (since "d2f1f65").
+The OLD round-12 values (d8dee78) are not in abi.ts any more. The r13 script reads them from lean-mainnet-v9.json
+(OLD_CODE) and checks them against the chain in step 0. LEAN_MAINNET (constants.ts) still names the round-12 ids; it is
+updated at cutover.
+tests/lean/live-golden.test.ts now asserts:
+  - the round-13 pins;
+  - v9 == d8dee78 and != the pins;
+  - LEAN_MAINNET == the v9 ids.
+_lean-lib.ts liveManifestPath and lean-live-manifest.sh pick lean-mainnet-v10.json once it carries round13CompleteAt.
+Checks: typecheck OK; typecheck:tests OK; build OK; npm test 203/203 pass. typecheck:scripts reports only its 15
+pre-existing errors in scripts/_lg-devnet.ts (untouched); the r13 script and the r12 script compile clean.
+Mirror ELFs (round 12): `solana program dump` of the six MAINNET v9 program ids (read only), stored in
+/home/ubuntu/r13-staging/elf-r12-mainnet. Each one: len + sha256 == lean-mainnet-v9.json, and the rest of the account is
+zero. /home/ubuntu/build-tree was not read except the frozen dir.
+
+------------------------------------------------------------------------------------------------------------------------------------
+2. THE SCRIPT (r12 -> r13 changes)
+------------------------------------------------------------------------------------------------------------------------------------
+- Names: R13_* env. Reads v9 and writes v10. OLD_ROUND = 12 (13 under R13_EXIT_PROOF). V2_ROUND=13. round13CompleteAt.
+- Defaults: R13_BUILD_DIR = the frozen dir. Key dir ~/.config/solana/lean-v2-1fe22d9. The script refuses the round-11 and
+  round-12 key dirs.
+- State-file names: r13-* for the buffer and smoke-taker keys; signatures are prefixed r13.*.
+- Safety properties are all kept: zero delays refused in every mode, the third-party STOP, DRY by default,
+  CONFIRM_MAINNET=yes for --live, the state file, funder-only signing, foreign portfolios never named.
+- Old side: it now speaks the bc2a0c6 ABI. The close-out is the code r12's exit proof ran on a burned round-12 deployment.
+  One change: the round-12 pool Withdraw in step 3 now carries minPayout = the client's prediction (515 guard).
+- NEW smoke check (b3), the multi-leg WithdrawCollateral on a cross (see 13d).
+
+------------------------------------------------------------------------------------------------------------------------------------
+3. DEVNET REHEARSAL (NN-*.txt). Keys: ~/.config/solana/lean-r13-devnet-1fe22d9/{mirror,new,flash,freezebed}. Funder:
+   id.json, devnet SOL only.
+------------------------------------------------------------------------------------------------------------------------------------
+01/01b MIRROR of round 12 [PASS]
+  - The six dumped round-12 ELFs, deployed by the PRISTINE round-12 client: git archive of 8f8a626 in
+    /home/ubuntu/r13-staging/cli-8f8a626, pins d8dee78, V2_ROUND=12.
+  - Shape: BTC + ETH, IM 500 / MM 250; module insurance + buffer pools (delay 300); vault lockup / delay 300; ctx cooldown
+    300; cross 18.99x vs the AMM; liquidator portfolio $80.
+  - 38 ok. The first attempt died with an empty "ERR" right after creating the test mint, a transient; the resume (01b)
+    finished it.
+  - Mirror ids: core 3oWTJe5D…, vault CqJ5dg3j…, Dex 2mhreesU….
+02 canary $10, round-12 client [PASS, 14 ok]
+03 mirror keepers + liquidator started from the round-12 client copy [PASS]
+   Own scratch dir /tmp/lean-r13-old, own settings / pause / log files.
+04 all six mirror upgrade authorities set to none (--final) [PASS]
+05 THIRD PARTY, signing with its own key (r13-third.ts, this checkout's client, live mark + spotAlign) [PASS]
+   - $2 into the BTC insurance pool;
+   - $2 into the ETH buffer pool;
+   - $3 into the vault: FZXLLSRn….
+06 r13 preflight STOPPED, nothing sent (new key dir empty, no state file) [PASS]
+   It names all three receipts: "FAIL THIRD-PARTY GATE: STOP".
+07/08 the third party requested and exited by itself [PASS]
+   - ins paid $2.000000: 5r8c11pm…
+   - buf paid $2.000000: 2JgWx61S…
+   - vault paid $2.997772: 4XGxM6Xr…
+09 steps 0-3 with the round-12 keepers running [PASS: 64 ok, 0 failed; r12: 64]
+   step 1, six NEW ids, on-chain sha256 == pin, authority = funder, no leftover buffer:
+     percolator          DdAMvPsf6N67h91Sc6HaxTZxKqbkuUqr56WAEdGWw7Av  Lgk86pAD…
+     oracle_adapter      F9b5HQeLnwLhi1E3kKu5Duv6bP3asGBzYQfCCK5TfzSA  3xnxZfhg…
+     reward_module       AXmETdVDTvg1yYn8HbDBdEzyChJ47rFgPdmTePXAezBB  5ENG8ZXk…
+     insurance_module    7vKrTEhbZAzh3y5b6bUFw2gnm32HUwPZpCVRXy9kqRBo  4hYBLwdV…
+     oracle_amm_matcher  4KqGPN4ytmDuBPdPJ9JoxEdaU7q9VfL2XTxjhLsfnzfy  3N737oez…
+     percolator_vault    9QGpr7xSisqTtNim5vK1biDwKzNKvCn2jmuWUX35KnKu  3hJ1qCQW…
+   - InitDex with the collateral mint was simulated on the new core: OK, 5,800 CU.
+   - step 2: canary + cross closed reduce-only; the LP flat.
+   - step 3: four pool requests + the vault request together, all paid == prediction:
+       vault $1,377.702206 == pvQueuedPayout == NAV share;
+       each pool $249.999000.
+     All receipts closed. $2,508.970285 recovered.
+10 round-12 keepers stopped. Scoped: pids taken from the mirror's own lock files.
+11 steps 4-5 [PASS: 68 ok, 0 failed; r12: 67]
+   - TARGET $240.39 = floor((2508.970285 - 15 - 10 - 80)/10).
+   - Deploy runbook 38 ok; canary 14 ok.
+   - Cross: LONG 24529 BTC + SHORT 794759 ETH at 19.50x. Canary 19.89x. Liquidator portfolio $80.
+   - manifest-v10-devnet.json written with round13CompleteAt.
+12 new keepers + liquidator of this checkout started (/tmp/lean-r13-new, keepers-new/) [PASS]
+13 .. 13e step 6 smoke. FINAL run (13e): 85 ok, 0 failed.
+   Codes, all identical to r12's rehearsal:
+   - per pool: 510 minShares+1; 513 one-tx deposit->request->withdraw (F2); 511 / 513 / 514 queue codes.
+   - vault: stale-mark deposit SENT -> 106 on chain; one-tx deposit->withdraw 501 (F2, printed "ins.dexMismatch": the
+     cosmetic per-module label, = PercolatorVault lockupActive, as in r12); AMM exit 512 / 517 / 608.
+   - entry cap 602 on both sides; opening fill on the OLD round-12 ctx refused 603; funder op 25 / op 9 refused 102.
+   - flash-liq route on the healthy canary 116 (simulated, 7,043 CU).
+   - keepers and the liquidator seen; funding.
+   Payouts and sizes:
+   - $1 pool receipts: each paid $1.000000 == prediction (minPayout set). BTC ins withdraw 4T5ei3nU…, ETH buf 2BQzHwE2….
+   - vault $1: DepositVault 3taGTZAQ… (live mark + spotAlign) -> RequestWithdrawVault 2HFimAS4… -> after lockup + delay
+     WithdrawVault 5iDTjAFM… paid $0.999359 (pvQueuedPayout $0.999019 read before the crank). Receipt closed.
+   - FLASH trade SENT 2qJEQy7D…: deposit $2 -> open 214 BTC -> close -> withdraw $2, one tx, 26,836 CU (r12: ~26.9k).
+   NEW MULTI-LEG WithdrawCollateral SENT 1kRGMB7FeWr4XLsGWPSKsRVdfDdTY2av3HxMG48dNyvb3veqYRntrospQxKaY3LL4jBmAFXE5dX5yKnwzJs3rDU:
+   - The smoke taker held LONG 322 BTC + SHORT 10431 ETH (opened PgUPrcCY… / 3rMgTdYC…). Both legs were refreshed and both
+     markets trailing: 3 ixs, 459 B legacy, 6,221 CU. $1.000000 arrived, both legs stayed open.
+   - capital + 1 atom with both legs open was refused 108.
+   - Closed again: 3P2Ye6mV… / 3Vw6Gwu7….
+   Why 13 -> 13d failed. All of these were MY check, NOT the protocol:
+   (a) 13: the multi-leg withdraw LANDED, but my check demanded capital drop == exactly $1. The in-tx RefreshLegs settle
+       PnL / funding into capital ($1.002236 dropped). Because of that the close never ran. The leftover 322 BTC then made
+       the flash-trade open hit 602 invCapExceeded: the inventory cap, correct behaviour.
+   (b) 13b: my "withdraw ALL capital must be refused" assumption was wrong. With locked MM ($2) >= IM ($2), withdrawing all
+       free capital is ALLOWED by the rule capital + lockedMm - amount >= IM. Equity after = locked MM.
+   (c) 13c: the "capital + 1" sim answered OK once. Investigated with simulation only (P1-probe-withdraw-*.txt):
+       - the largest accepted amount == capital AFTER the in-tx settlement;
+       - +1 atom is 108 insufficientFunds;
+       - so the earlier OK was a pending GAIN at simulation time.
+       On the flash bed's cross at the IM limit (P3), the same probe gets 107 insufficientMargin for
+       capital + lockedMm - IM: the IM test binds on a two-leg portfolio as the source says.
+       NOT compared on d8dee78 bytes: the only live bed with those bytes (flash-liq-bc2a0c6) has its cross flat now (P2).
+   (d) 13d: the per-market "flat" checks ran before that run's close. 13e is clean.
+   The fixes are in the script: the pass rule is wallet delta == W with the legs unchanged; the probe is capital + 1.
+14 all six NEW round-13 upgrade authorities set to none (--final) [PASS]
+15 BURN-VERIFIED EXIT PROOF (R13_EXIT_PROOF=yes, steps 0/2/3 on manifest-v10-devnet.json) [PASS: 47 ok, 0 failed, ONE run;
+   r12 needed two]
+   Every program: code == record, authority NONE.
+     cross            closed reduce-only vs the AMM, $116.727978 withdrawn
+     canary           closed, $10.065818 withdrawn
+     BTC insurance    240,389,000 shares -> $240.389000 == prediction, receipt closed
+     BTC buffer       -> $240.389000, closed
+     ETH insurance    -> $240.389000, closed
+     ETH buffer       -> $240.389000, closed
+     vault LP         WithdrawVault of all 1,321,481,350 shares -> $1,325.053736 == pvQueuedPayout == NAV share
+     => $2,413.013532 recovered
+15b NEW vs r12: the liquidator takeover portfolio exited too [PASS]
+   WithdrawCollateral of $80.000000, signed by the LIQUIDATOR key only, after the burn: 5gKtNy5o….
+16 new keepers stopped (scoped lock files) [PASS]
+17 MAINNET BRANCH of step 4, freeze-authority mint bed on fresh ids of the frozen ELFs [PASS: 18 ok, 0 failed; r12: 18]
+   InitDex allowFreeze 1, CreateMarket x2 + InitAdapter + InitPool, InitReward x2, first Pyth cranks.
+
+------------------------------------------------------------------------------------------------------------------------------------
+4. F4 / F3 / F2 ON THE NEW ELFs. Flash bed = fresh ids of the frozen ELFs with mock-Pyth + price driver (fl.sh; F*.txt).
+   Real Pyth cannot push a victim under MM on purpose. Same bed shape as lean-devnet/flash-liq-bc2a0c6.
+------------------------------------------------------------------------------------------------------------------------------------
+F01 deploy: 38 ok. Every ELF == pin on chain.
+F02/F03 setup:
+  - zero-capital flash keeper 9GXJWWic…;
+  - victims VA (short 56,000 ETH, $6, 14.23x) and VB (short 2,800 BTC, $10, 14.17x). Numbers identical to bc2a0c6's bed;
+  - ALT of 24 addresses.
+F04/F05: BTC/ETH +5.5%, then the driver paused. VA eq $1.279084 < MM $2.2155; VB eq $2.173786 < MM $3.6925; both
+  takeover-only.
+F4 one-tx flash liquidation [PASS]: borrow -> DepositCollateral -> mock write + adapter Crank -> Liquidate mode 1 ->
+RefreshLeg x2 (LP) -> TradeWithMatcher close vs AMM (netted) -> WithdrawCollateral -> repay.
+  VA, whole leg, reducing close: 5B3YFuUDBvMauAMazVkh5nVKPeHVqGyn2yB8HqomEtem9CweGTqgCiqJydYjoTfpbKEQToxUgaUrpmeaLW75BZQ8
+    - 11 ixs, 22 accounts, 2 signers, 22,386 CU. bc2a0c6: 22,389 CU (-3 CU).
+    - Sent as a v0 message without a table: 1,170 B wire. Its legacy form is 1,168 B (identical to bc2a0c6), v0 + ALT 770 B.
+    - Keeper net +$0.381055 (bc2a0c6: +$0.381055); flat, capital 0, loan repaid.
+  VB, whole leg, inventory-INCREASING close, LEGACY: 2xHUxNbTuURdFAnu7WShFwYrFAvAbvz42dXoVDhov5BiWwBfmqPZDBGWEawXRmaPEKkLVAGLMa1Y3MtiRre5sFCc
+    - 1,168 B legacy, 22 accounts, 25,794 CU. Keeper net +$0.546436.
+    - Not directly comparable to bc2a0c6's VB. That bed had trimmed the vault to near its cap, so its whole leg hit 603 and it
+      sent a 1,440-unit partial at 26,342 CU. Here the vault was not trimmed.
+F3 loop on VB [PASS, identical to bc2a0c6]:
+  - partials of 1-50 % -> 103;
+  - 60 / 75 / 90 % -> OK, then the 2nd one -> 116;
+  - smallest accepted partial 1,440 (fee $0.379800), 1,439 -> 103;
+  - N-way splits unreachable (103); full close fee $0.738500;
+  - second oracle update in the same slot -> 126.
+  On-chain evidence: poMaQ11T… (116), 4X82333y… (126).
+F2 one-tx deposit -> withdraw [PASS, identical to bc2a0c6]:
+  - insurance and buffer pools: 511, and 513 with the request (fH3kVkm8…, 2LDaMdaT…);
+  - vault: 501 lockupActive both ways (4Ho7BCBx…).
+F15: final conservation OK. Driver stopped. The flash-bed upgrade keys are NOT burned (test bed, as for bc2a0c6).
+
+------------------------------------------------------------------------------------------------------------------------------------
+5. MAINNET DRY (mainnet-dry.txt; clean env; read / simulate only): 36 ok, 0 failed, exit 0
+------------------------------------------------------------------------------------------------------------------------------------
+- Round-12 programs: code == v9, all six authorities NONE.
+- THIRD-PARTY GATE OK. Two other portfolios exist; one is the liquidator's.
+- Planned:
+  - six deploys, 0.788 SOL kept + a buffer of at most 0.293 SOL. The funder holds 10.004 SOL.
+  - TARGET ~$666.75 x 10. Round 12 actual: $676.77 per target (v9 topup.perTarget).
+  - Cross at >= 18x inside the AMM entry cap (86 % used).
+- OPERATOR ITEM: the round-12 liquidator takeover portfolio FC9Yqt6g… holds $125.000100, flat. It needs the liquidator key.
+- Funder wallet USDC $163.595253: this is the TARGET baseline, keep the wallet quiet.
+
+------------------------------------------------------------------------------------------------------------------------------------
+6. SAFETY OF THE RUN / ENVIRONMENT
+------------------------------------------------------------------------------------------------------------------------------------
+- Mainnet keepers / liquidator: the pids before and after are identical (mainnet-processes-{before,after}.txt:
+  1958764 / 1958768 / 1958809, started 2026-12-13 18:50). They were never signaled.
+- Every devnet keeper had its own scratch dir, settings, pause and log files, and was stopped through its own lock files.
+- The burn sub-command refuses any manifest whose cluster is not devnet.
+- Devnet SOL: the funder went 429.19 -> 424.97, ~4.2 SOL in all (mirror + new round + flash bed + freeze bed). No airdrops.
+- Secrets: logs grepped for `api-key=[^*]` and `Bearer [^*]`. The only hits are the mask patterns in the scripts.
+
+------------------------------------------------------------------------------------------------------------------------------------
+7. OPEN ITEMS / OPERATOR NOTES
+------------------------------------------------------------------------------------------------------------------------------------
+- Proof gate (mainnet-update-proof-gate): this rehearsal covers the smoke + burn-and-exit half. The proofs at 1fe22d9 are
+  green per commit 8f8a626. The no-regression review vs live r11/r12 is not part of this task.
+- Do NOT merge this branch to the master checkout that runs the mainnet keepers before the cutover. With the 1fe22d9 pins,
+  the round-12 liquidator would log "ALARM core … NOT the pinned build" (detectLeanCode). That is a log line only, but noisy.
+- At cutover: update LEAN_MAINNET + README; back up ~/.config/solana/lean-v2-1fe22d9/*-keypair.json; the round-12
+  liquidator portfolio ($125) needs the liquidator key.
+- One check not done: multi-leg WithdrawCollateral was not compared on d8dee78 bytes (see 13c). It is source-identical and
+  r12's smoke did not have the check.

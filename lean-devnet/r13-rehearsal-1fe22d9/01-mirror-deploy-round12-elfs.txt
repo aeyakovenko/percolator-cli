@@ -1,0 +1,51 @@
+percolator-lean v2 (d8dee78) deploy — DEVNET (executing)
+funder / upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK | keys /home/ubuntu/.config/solana/lean-r13-devnet-1fe22d9/mirror | manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-a472488b23d64bf6d/lean-devnet/r13-rehearsal-1fe22d9/manifest-r12-mirror.json
+
+[0 local v2 build]
+  OK   percolator.so: 113544 B sha256 8187a20723694156… == the pinned d8dee78 build (abi.ts LEAN_CODE)
+  OK   oracle_adapter.so: 25152 B sha256 842cdd3f4dfe9a68… == the pinned d8dee78 build (abi.ts LEAN_CODE)
+  OK   reward_module.so: 38256 B sha256 2f7ec17b9e492b56… == the pinned d8dee78 build (abi.ts LEAN_CODE)
+  OK   insurance_module.so: 28056 B sha256 2281aecb52b3ed9a… == the pinned d8dee78 build (abi.ts LEAN_CODE)
+  OK   oracle_amm_matcher.so: 35472 B sha256 f162fcf65b097ad8… == the pinned d8dee78 build (abi.ts LEAN_CODE)
+  OK   percolator_vault.so: 63688 B sha256 c80adf988d004466… == the pinned d8dee78 build (abi.ts LEAN_CODE)
+
+[parameters]
+  OK   CreateMarket params pass the v2 checks: IM 500 MM 250 liqFee 50 tradeFee 2 maxMove 5 bps, minMm 1000000, 100% of the trade fee -> the reward pot (rewardRecipient set), funding ON: cap 5 bps / 8 h (Market.fundingCfg), adapter fundingBpsPerStep 1 — each crank that moves the mark inside the clamp pays min(mark x 1 bps, cap rate x slots since the last update, clamp budget left) in the direction of its price step
+  OK   bands at maxMove 5: CORE opening band IM - MM = 250 bps (bilateral / limit fills, error 130 beyond); OracleAmm band = 250 bps (what the core hands the matcher; 604 beyond for mode 0 / 4 fills; a taker's mode-1 close is unbanded). AMM profile "tight": quote offset = mark lag + Pyth conf + edge, edge 5 bps at rest .. 15 bps worst case -> with a conf of 5 bps opens tolerate a mark lag of 240 bps at rest and 230 bps in the worst case (required: worst edge + 7 bps of conf inside the band)
+  NOTE censorship / keeper windows at maxMove 5 (top mark speed 2 bps per slot): a leg AT maintenance margin (250 bps of equity) needs >= 99 slots (~40 s) of unanswered maximum adverse moves before bad debt; the program's creation rule guarantees only 5 moves (9 slots). The liquidator must RefreshLeg losing legs inside that window (FIREWALL_REFRESH_BPS, d6d9c11 "Change 4")
+  NOTE funding: ON: cap 5 bps / 8 h (Market.fundingCfg), adapter fundingBpsPerStep 1 — each crank that moves the mark inside the clamp pays min(mark x 1 bps, cap rate x slots since the last update, clamp budget left) in the direction of its price step. Cap in money: at most 15 bps of notional per day between the sides — a leg of the cross position ($1187.500000 notional per leg) moves at most $1.781250 a day between OUR two portfolios; the OracleAmm LP with the cross position's opposite inventory (~$2375.000000 notional over both markets) pays or receives at most $3.562500 a day. The sign of each crank's funding is the direction of its price step, and the crank is permissionless: a holder of one side that cranks only when the feed is on its side of the mark collects up to that rate. Price move + funding of one update stay inside the maxMove clamp
+  OK   funding cap 5 bps / 8 h <= 10: steering the sign by crank timing against the OracleAmm LP at its caps yields at most $3.562500 a day
+  OK   a funding cap above 1000 bps / 8 h would be rejected (the only fundingCfg rule left)
+  OK   CreateMarket WITHOUT a rewardRecipient would be rejected (tradeFeeBps > 0): the reward cfg is wired at birth
+
+[1 programs -> NEW ids]
+  deploying percolator.so -> 3oWTJe5DHPCe85u6wT21APovkVBPsaAgbHnA6JJSJkjg …
+    Program Id: 3oWTJe5DHPCe85u6wT21APovkVBPsaAgbHnA6JJSJkjg
+    Signature: 3JKeCJd2QNisCNeWZfF8Wp6GAjRNM691sbXe2DLzu14fxvL29LmUpb634dCk3Wnt8GCdespm2xYNjs2bdkyuJk2U
+  OK   percolator 3oWTJe5DHPCe85u6wT21APovkVBPsaAgbHnA6JJSJkjg: on-chain code sha256 8187a20723694156… == d8dee78 build (113544 B; program data holds 113544 B of code space), upgrade authority = funder
+  deploying oracle_adapter.so -> QuKFfEvXa8fZMtfKVBbKDMKNjqhkjfzwdiKoWPDAgeH …
+    Program Id: QuKFfEvXa8fZMtfKVBbKDMKNjqhkjfzwdiKoWPDAgeH
+    Signature: 3J2N6W3xduVFWZwn54fAoJDxiF1AnNcgj8XXLfEWqRCewVoDE4qBntNXcm54wdwWMcQEKiTDXibpiawVWSy6s5on
+  OK   oracle_adapter QuKFfEvXa8fZMtfKVBbKDMKNjqhkjfzwdiKoWPDAgeH: on-chain code sha256 842cdd3f4dfe9a68… == d8dee78 build (25152 B; program data holds 25152 B of code space), upgrade authority = funder
+  deploying reward_module.so -> 8bJP5NvCG1DYMPzEcYCdKKYdBerRS3BZ941WpHdAnKcv …
+    Program Id: 8bJP5NvCG1DYMPzEcYCdKKYdBerRS3BZ941WpHdAnKcv
+    Signature: 2joSvuHVsGdrMt45GRpTEUX6snixYj2ghW7G4wZKb7yFrWxbQYH7DwN6pugd1pm477RvQ9NcTX1Qdtt4So9GmQm1
+  OK   reward_module 8bJP5NvCG1DYMPzEcYCdKKYdBerRS3BZ941WpHdAnKcv: on-chain code sha256 2f7ec17b9e492b56… == d8dee78 build (38256 B; program data holds 38256 B of code space), upgrade authority = funder
+  deploying insurance_module.so -> CfYnzhMjWLtJZB3rAdw9e5HK6P3YkYgeMJG2AWH4P1xM …
+    Program Id: CfYnzhMjWLtJZB3rAdw9e5HK6P3YkYgeMJG2AWH4P1xM
+    Signature: GQa7LdC6tFZA7uuePwm598mELkPaPVFwLffjpgMdFs9jeqnAmRP1QF9pJzcitp75qVUaCgC6wpvLrVjGxjmeQHh
+  OK   insurance_module CfYnzhMjWLtJZB3rAdw9e5HK6P3YkYgeMJG2AWH4P1xM: on-chain code sha256 2281aecb52b3ed9a… == d8dee78 build (28056 B; program data holds 28056 B of code space), upgrade authority = funder
+  deploying oracle_amm_matcher.so -> JCF65b8s2xmFJoZR8ufikkjNFffhroJfWWJRzcMuyoAs …
+    Program Id: JCF65b8s2xmFJoZR8ufikkjNFffhroJfWWJRzcMuyoAs
+    Signature: 5kGVJFfc9m3ms2wECXBwGu7vABkpMoX5zLbgzgh9Uv7Hwwb6RziURBSx2nGbrsKG8hYT3PutGyNAPHBBFwE2qoVA
+  OK   oracle_amm_matcher JCF65b8s2xmFJoZR8ufikkjNFffhroJfWWJRzcMuyoAs: on-chain code sha256 f162fcf65b097ad8… == d8dee78 build (35472 B; program data holds 35472 B of code space), upgrade authority = funder
+  deploying percolator_vault.so -> CqJ5dg3jNML72wj2kNXHFtu21YYocEZoGcAyexSDaoyM …
+    Program Id: CqJ5dg3jNML72wj2kNXHFtu21YYocEZoGcAyexSDaoyM
+    Signature: 4zcXgEeEHWzGtbPzs7URaTQeBiyj9MMYy5PZfog9v3vHaxcZoBGhETGcaqav2MvBAeq6XmXTjmgcW8vFVGfwSrwX
+  OK   percolator_vault CqJ5dg3jNML72wj2kNXHFtu21YYocEZoGcAyexSDaoyM: on-chain code sha256 c80adf988d004466… == d8dee78 build (63688 B; program data holds 63688 B of code space), upgrade authority = funder
+  NOTE TRUST: the program upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK is KEPT on all 6 programs (percolator, oracle_adapter, reward_module, insurance_module, oracle_amm_matcher, percolator_vault) — one key that can replace program code. Check: `solana program show <program id>` (Authority = this key) and sha256 of the ProgramData code == the pinned d8dee78 hashes (abi.ts LEAN_CODE). No other admin role exists: DEX adminless, market oracleAuth = adapter PDA, adapter cfg self-signed (no admin), insuranceAuth = module pool PDA, bufferAuth the funder wallet (BUFFER_AUTH=wallet!), rewardRecipient = reward-module PDA, OracleAmm ctx ownerless
+
+[2 quote mint, DEX]
+  devnet test USDC mint 789CUAvms5NWvmyuNKudGSLdyMn3dAVjqCLS7DYnrsHm (6 decimals, no freeze authority)
+ERR 
+exit=1

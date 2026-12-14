@@ -1,0 +1,4 @@
+DU7Bgnd99tpht89cphbAWNEgJfesAo821h54uLhyRDfm: keeper pid 303595 stopped
+ARAP7rDdSFzsr5YGmB6JrFmrkGU2cDemaXvfoiF6fyE8: keeper pid 303594 stopped
+liquidator pid 303612 stopped
+exit=0
