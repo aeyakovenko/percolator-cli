@@ -106,14 +106,18 @@ const simulate: typeof simulateOnce = async (...a) => { let r = await simulateOn
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const LIVE = argv.includes("--live"), DEVNET = argv.includes("--devnet"), FINISH = argv.includes("--finish-smoke");
+/** --multileg-only (--devnet only): the smoke's funding (a), multi-leg withdraw (b3) and defund (h) on R13_MANIFEST's own
+ *  deployment (any devnet bed of the pinned ELFs with a cross-amm layout), nothing else; R13_KEY_DIR / R13_STATE fresh */
+const MULTILEG = argv.includes("--multileg-only");
 const LAST = 6;
 const UNTIL = Number(argv.find((a) => a.startsWith("--until="))?.slice(8) ?? String(LAST));
-for (const a of argv) if (!["--live", "--devnet", "--finish-smoke"].includes(a) && !a.startsWith("--until=")) throw new Error(`unknown argument ${a}`);
+for (const a of argv) if (!["--live", "--devnet", "--finish-smoke", "--multileg-only"].includes(a) && !a.startsWith("--until=")) throw new Error(`unknown argument ${a}`);
 if (!Number.isInteger(UNTIL) || UNTIL < 0 || UNTIL > LAST) throw new Error(`--until must be 0..${LAST}`);
 if (LIVE && DEVNET) throw new Error("pass either --devnet or --live");
 const MODE: "dry" | "devnet" | "live" = LIVE ? "live" : DEVNET ? "devnet" : "dry";
 const EXEC = MODE !== "dry";
 if (FINISH && !EXEC) throw new Error("--finish-smoke needs --devnet or --live");
+if (MULTILEG && !DEVNET) throw new Error("--multileg-only is a --devnet check");
 const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 /** the burn-verifiable exit proof: the close-out of THIS script run on a round-13 manifest (devnet only, steps 0-3) */
@@ -162,7 +166,7 @@ const sol = (lamports: number | bigint) => (Number(lamports) / 1e9).toFixed(5);
 const old = readManifest(MANI_PATH);
 if (manifestAbi(old) !== "v2") throw new Error(`${MANI_PATH} is not a v2 manifest`);
 if ((String(old.cluster ?? "mainnet").startsWith("devnet") ? "devnet" : "mainnet") !== CLUSTER) throw new Error(`${MANI_PATH} is a ${old.cluster} manifest, this run is ${CLUSTER}`);
-const OLD_ROUND = EXIT_PROOF ? 13 : 12;
+const OLD_ROUND = EXIT_PROOF ? 13 : MULTILEG ? Number(old.round) : 12;
 if (old.prizes?.layout !== "cross-amm" || !old.prizes?.userCross || !old.ammVault?.vault?.state || Number(old.round) !== OLD_ROUND || !Object.values<any>(old.markets ?? {}).every((e) => e.insPool && e.bufPool)) throw new Error(`${MANI_PATH} is not a round-${OLD_ROUND} manifest (cross-amm, a PercolatorVault LP, insurance and buffer pools)`);
 const st: any = EXEC && fs.existsSync(STATE_PATH) ? JSON.parse(fs.readFileSync(STATE_PATH, "utf8")) : { steps: {}, signatures: {}, smoke: {} };
 st.smoke ??= {}; st.queue ??= {}; st.steps.deployed ??= {};
@@ -495,7 +499,7 @@ async function finishVault(mani: any, waitS: number): Promise<boolean> {
   return true;
 }
 interface SmokeBed { mani: any; syms: readonly string[]; ctx: PublicKey; lp: PublicKey; cross: PublicKey; taker: PublicKey; takerName: string }
-async function smoke(bed: SmokeBed): Promise<void> {
+async function smoke(bed: SmokeBed, only: "multileg" | null = null): Promise<void> {
   const n = netOf(bed.mani), mK = (s: string) => mKof(bed.mani, s);
   const ctx = parseOracleAmmCtx((await acct(conn, bed.ctx))!);
   const fill = async (s: string, takerIsLong: boolean, qty: bigint, mode: number = TRADE_MODE.NETTED) => {
@@ -518,7 +522,7 @@ async function smoke(bed: SmokeBed): Promise<void> {
     mark("funded", { sig, taker: bed.taker.toBase58(), usd: U(TAKER_USD) });
   }
   // (b) an OracleAmm fill opened and closed on each market, on top of the cross inventory
-  for (const [i, s] of bed.syms.entries()) {
+  if (only !== "multileg") for (const [i, s] of bed.syms.entries()) {
     const m = parseMarket((await acct(conn, mK(s)))!), slot = ctx.slots.find((x) => x.marketId === m.marketId)!, takerIsLong = i === 0;
     const invNow = legQty(parsePortfolio((await acct(conn, bed.lp))!), mK(s), takerIsLong ? SIDE.SHORT : SIDE.LONG), roomQ = slot.maxInvQty > invNow ? (slot.maxInvQty - invNow) / 2n : 0n, q20 = (20_000_000n * 1_000_000n) / m.markPrice;
     const qty = done(`${s}.open`) || q20 <= roomQ ? q20 : roomQ;
@@ -583,6 +587,17 @@ async function smoke(bed: SmokeBed): Promise<void> {
       ck.ok(flat, `smoke MULTI-LEG: the two-leg cross of ${bed.takerName} closed again (netted fills ${st.smoke[`cross.close.${sL}`]?.sig} / ${st.smoke[`cross.close.${sS}`]?.sig}): flat, capital $${U(p1.capital)}`);
       await conserve("the smoke's two-leg cross close");
     }
+  }
+  // --multileg-only (devnet): the smoke's (a) + (b3) + (h) exactly as step 6 runs them, nothing else
+  if (only === "multileg") {
+  // (h) the taker's collateral back to the wallet
+  if (!done("defunded")) {
+    const p = parsePortfolio((await acct(conn, bed.taker))!);
+    if (openLegs(p).length) ck.ok(false, `smoke: ${bed.takerName} still holds [${openLegs(p).map((l) => `${l.sideName} ${l.rawBasis}`).join(", ")}]: its collateral stays until it is closed (run again)`);
+    else { const sig = p.capital > 0n ? await send("smoke.defund-taker", [withdrawCollateral(n.P, n.VA, { portfolio: bed.taker, owner: O, destToken: fTok, amount: p.capital })]) : null; mark("defunded", { sig, back: p.capital });
+      ck.ok(true, `smoke: ${bed.takerName} emptied again ($${U(p.capital)} back to the wallet${sig ? `, ${sig}` : ""}); the fills cost $${U(TAKER_USD - p.capital)} of spread and fees`); await conserve("the smoke's fills"); }
+  }
+    return;
   }
   // (b2) FLASH-STYLE: one transaction that borrows capital into a portfolio, trades through the AMM and gives the
   // borrowed amount back (portfolio collateral has no lockup BY DESIGN: liquidation keepers need atomic capital)
@@ -764,6 +779,18 @@ async function smoke(bed: SmokeBed): Promise<void> {
 (async () => {
   say(`R13-MIGRATE ${MODE.toUpperCase()}${EXIT_PROOF ? " EXIT-PROOF (burn-verifiable close-out of a round-13 manifest)" : ""}${FINISH ? " (--finish-smoke)" : ""} on ${CLUSTER}: ${path.relative(REPO, MANI_PATH)} (round ${old.round}) -> ${path.relative(REPO, NEW_MANI_PATH)}, state ${EXEC ? path.relative(REPO, STATE_PATH) : "(none: DRY)"}; NEW program ids from ${BUILD} (the ${LEAN_REV} pins), new keys ${KEY_DIR}; new pools: insurance cooldown ${INS_COOLDOWN} + delay ${INS_DELAY} / buffer delay ${BUF_DELAY} slots; new vault: lockup ${VAULT_LOCKUP} + delay ${VAULT_DELAY}; ctx cooldown ${AMM_COOLDOWN}`);
   await assertCluster(conn, CLUSTER);
+  if (MULTILEG) {
+    for (const p of LEAN_PROGRAMS) { const h = await programCodeHash(conn, OLD_PROG[p], LEAN_CODE[p].len); ck.ok(!!h && h.sha256 === LEAN_CODE[p].sha256 && h.restZero, `multileg bed ${p} ${OLD_PROG[p].toBase58()}: code == abi.ts pin ${LEAN_CODE[p].sha256.slice(0, 16)}…`); }
+    if (ck.fails.length) throw new Error("the bed does not run the pinned ELFs: STOP");
+    fs.mkdirSync(KEY_DIR, { recursive: true, mode: 0o700 });
+    const takerKey = st.smokeTaker ?? keypairFile(`${KEY_DIR}/r13-smoke-taker.json`, true).kp.publicKey.toBase58(); st.smokeTaker = takerKey; saveState();
+    await smoke({ mani: old, syms: NEW_SYMS, ctx: OLD_CTX, lp: OLD_LP, cross: OLD_CROSS, taker: new PublicKey(takerKey), takerName: "smoke taker" }, "multileg");
+    const tp = parsePortfolio((await acct(conn, new PublicKey(takerKey)))!), sends = Object.keys(st.signatures).filter((k) => k === "smoke.cross.withdraw").length;
+    ck.ok(!openLegs(tp).length && tp.capital === 0n, `multileg: the smoke taker ${takerKey} ends flat with capital $${U(tp.capital)}; multi-leg withdraw signatures recorded: ${sends} (${st.signatures["smoke.cross.withdraw"] ?? "-"})`);
+    await conserve("--multileg-only");
+    say(`\nR13-MIGRATE DEVNET --multileg-only: ${ck.pass} ok, ${ck.fails.length} failed (state ${STATE_PATH})`);
+    process.exit(ck.fails.length ? 1 : 0);
+  }
   if (FINISH) {
     const nm = adoptNew(); if (!nm) throw new Error(`${NEW_MANI_PATH} does not exist`);
     const all = (await finishQueue(nm, NEW_SYMS, QUEUE_WAIT_S)) && (await finishVault(nm, QUEUE_WAIT_S));

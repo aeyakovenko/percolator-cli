@@ -1,0 +1,100 @@
+{
+  "steps": {
+    "deployed": {}
+  },
+  "signatures": {
+    "smoke.fund-taker": "3bttoZMe3EtdqiCPrfRaVy5sBSFMECUoRv2M9iSNtuXwwbYyRSxJDBJqe6XUGXG668fMaoaVhF6trkbqKkecB6xy",
+    "smoke.cross.open.BTC": "2XRocEWRg1DDjVf6LgkaapzcjT1PqYKiss4RruAmta3BiRahqdoHoebLN3cMRoYYBw54ycVPnNZzH6QnsttuYv4q",
+    "smoke.cross.open.ETH": "2HtG1tWQGfRZogVRc7aLVE3FBayBBEUxev7wRMraPWhnYtQsXf76SHJNbiRH47acwU1r4YysnL6VXpr7PvrjSRZ7",
+    "smoke.cross.withdraw": "3XzMSzhqRZcvT2ifZNCRzPSGEbCWPVje1dkts8GjFL4Uct7tSgps6pcBHQWemiwTbQL7244ruRMzrQGrqHTg7FsN",
+    "smoke.cross.close.BTC": "45n6EcbfAFSQSthjdGVFKZ5f7gQ5qp57PEcnuyKAaaX9b2mSmReALrKfqRG1SaniTkDC2ESPhqWEYSME1yQpcvkE",
+    "smoke.cross.close.ETH": "3BMKZEEqPnZDQ8zydDHv96z32tW6y73tSKjXg2mFWK1sQvujXyBzbSheTa4bvySkLLBvxkYujwHNeisyXQ8G1Jt5",
+    "smoke.defund-taker": "4H7eskZBji2zS41FCWzFc23x8cvuTTHdbbo8h2qZK51zfB9oc3BkZGqSSABkFQJYDDBVWqAoPrK33VJXcLCZJ2KC"
+  },
+  "smoke": {
+    "funded": {
+      "at": "2026-12-14T20:59:09.247Z",
+      "sig": "3bttoZMe3EtdqiCPrfRaVy5sBSFMECUoRv2M9iSNtuXwwbYyRSxJDBJqe6XUGXG668fMaoaVhF6trkbqKkecB6xy",
+      "taker": "AKvu5xUf5vzqF1SS583ffeSNUFMxx4DEpVMLsL8CmN6X",
+      "usd": "9.500000"
+    },
+    "cross.open.BTC": {
+      "sig": "2XRocEWRg1DDjVf6LgkaapzcjT1PqYKiss4RruAmta3BiRahqdoHoebLN3cMRoYYBw54ycVPnNZzH6QnsttuYv4q",
+      "qty": "283"
+    },
+    "cross.open.ETH": {
+      "sig": "2HtG1tWQGfRZogVRc7aLVE3FBayBBEUxev7wRMraPWhnYtQsXf76SHJNbiRH47acwU1r4YysnL6VXpr7PvrjSRZ7",
+      "qty": "9496"
+    },
+    "cross.open": {
+      "at": "2026-12-14T20:59:12.745Z",
+      "sigs": [
+        "2XRocEWRg1DDjVf6LgkaapzcjT1PqYKiss4RruAmta3BiRahqdoHoebLN3cMRoYYBw54ycVPnNZzH6QnsttuYv4q",
+        "2HtG1tWQGfRZogVRc7aLVE3FBayBBEUxev7wRMraPWhnYtQsXf76SHJNbiRH47acwU1r4YysnL6VXpr7PvrjSRZ7"
+      ]
+    },
+    "cross.withdraw.sent": {
+      "sig": "3XzMSzhqRZcvT2ifZNCRzPSGEbCWPVje1dkts8GjFL4Uct7tSgps6pcBHQWemiwTbQL7244ruRMzrQGrqHTg7FsN",
+      "got": "1000000",
+      "amount": "1000000",
+      "cu": 5788,
+      "bytes": 459,
+      "ixs": 3,
+      "probeCode": 108,
+      "probeName": "ix#3 108 insufficientFunds",
+      "capBefore": "7455065",
+      "capAfter": "6455065",
+      "legsBefore": {
+        "BTC": "283",
+        "ETH": "9496"
+      },
+      "legsAfter": {
+        "BTC": "283",
+        "ETH": "9496"
+      }
+    },
+    "cross.withdraw": {
+      "at": "2026-12-14T20:59:14.852Z",
+      "sig": "3XzMSzhqRZcvT2ifZNCRzPSGEbCWPVje1dkts8GjFL4Uct7tSgps6pcBHQWemiwTbQL7244ruRMzrQGrqHTg7FsN",
+      "got": "1000000",
+      "amount": "1000000",
+      "cu": 5788,
+      "bytes": 459,
+      "ixs": 3,
+      "probeCode": 108,
+      "probeName": "ix#3 108 insufficientFunds",
+      "capBefore": "7455065",
+      "capAfter": "6455065",
+      "legsBefore": {
+        "BTC": "283",
+        "ETH": "9496"
+      },
+      "legsAfter": {
+        "BTC": "283",
+        "ETH": "9496"
+      }
+    },
+    "cross.close.BTC": {
+      "sig": "45n6EcbfAFSQSthjdGVFKZ5f7gQ5qp57PEcnuyKAaaX9b2mSmReALrKfqRG1SaniTkDC2ESPhqWEYSME1yQpcvkE",
+      "qty": "283"
+    },
+    "cross.close.ETH": {
+      "sig": "3BMKZEEqPnZDQ8zydDHv96z32tW6y73tSKjXg2mFWK1sQvujXyBzbSheTa4bvySkLLBvxkYujwHNeisyXQ8G1Jt5",
+      "qty": "9496"
+    },
+    "cross.close": {
+      "at": "2026-12-14T20:59:18.322Z",
+      "sigs": [
+        "45n6EcbfAFSQSthjdGVFKZ5f7gQ5qp57PEcnuyKAaaX9b2mSmReALrKfqRG1SaniTkDC2ESPhqWEYSME1yQpcvkE",
+        "3BMKZEEqPnZDQ8zydDHv96z32tW6y73tSKjXg2mFWK1sQvujXyBzbSheTa4bvySkLLBvxkYujwHNeisyXQ8G1Jt5"
+      ]
+    },
+    "defunded": {
+      "at": "2026-12-14T20:59:20.056Z",
+      "sig": "4H7eskZBji2zS41FCWzFc23x8cvuTTHdbbo8h2qZK51zfB9oc3BkZGqSSABkFQJYDDBVWqAoPrK33VJXcLCZJ2KC",
+      "back": "8434095"
+    }
+  },
+  "queue": {},
+  "smokeTaker": "AKvu5xUf5vzqF1SS583ffeSNUFMxx4DEpVMLsL8CmN6X"
+}

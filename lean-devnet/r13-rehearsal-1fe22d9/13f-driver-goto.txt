@@ -1,0 +1,2 @@
+20:58:59.294 GOTO BTC +5.70% / ETH +5.30% (multileg-a) from BTC +5.50% / ETH +5.50% @slot 533109488
+20:59:05.337 GOTO done: BTC +5.70% ($52850.000000) / ETH +5.30% ($1579.500000) @slot 533109513 after 6 s | conservation OK

@@ -1,0 +1,40 @@
+R13-MIGRATE DEVNET on devnet: lean-devnet/r13-rehearsal-1fe22d9/flash-bed/manifest-fl-multileg.json (round 13) -> lean-devnet/r13-rehearsal-1fe22d9/flash-bed/multileg-unused.json, state lean-devnet/r13-rehearsal-1fe22d9/flash-bed/multileg.state.json; NEW program ids from /home/ubuntu/build-tree/frozen-1fe22d9 (the 1fe22d9 pins), new keys /home/ubuntu/.config/solana/lean-r13-devnet-1fe22d9/multileg; new pools: insurance cooldown 0 + delay 300 / buffer delay 300 slots; new vault: lockup 300 + delay 300; ctx cooldown 300
+  OK   multileg bed percolator 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE: code == abi.ts pin f42021c413162f96…
+  OK   multileg bed oracle_adapter Apr87aWVDq9f4PRVgCu47NL1K5MDZENCUKKEogfrd7ms: code == abi.ts pin 2b4c1e5a6cffe486…
+  OK   multileg bed reward_module G3Kxa9nHbAV16h8ogRkqbcQ2iMQg1Y9BTnTLsXR7royL: code == abi.ts pin 90d26feb8c8fe1aa…
+  OK   multileg bed insurance_module AmLGnJvVjR7UN1ufShcrxv9sDC2xvFNk1MF1WqGLAXCa: code == abi.ts pin 6602dad35552568a…
+  OK   multileg bed oracle_amm_matcher DSB7Uky9vHnA8TNk4RUmHLLwgFSNifsNPtpq7iLBTicS: code == abi.ts pin 763e3465f58fa70b…
+  OK   multileg bed percolator_vault EHNHEUoqneg1QS9wRRMsiczHNwvttbhstLjWQ7A2Y8Bg: code == abi.ts pin 9c1b3cec992cd3fa…
+    tx smoke.fund-taker: 3bttoZMe3EtdqiCPrfRaVy5sBSFMECUoRv2M9iSNtuXwwbYyRSxJDBJqe6XUGXG668fMaoaVhF6trkbqKkecB6xy
+    tx smoke.cross.open.BTC: 2XRocEWRg1DDjVf6LgkaapzcjT1PqYKiss4RruAmta3BiRahqdoHoebLN3cMRoYYBw54ycVPnNZzH6QnsttuYv4q
+    tx smoke.cross.open.ETH: 2HtG1tWQGfRZogVRc7aLVE3FBayBBEUxev7wRMraPWhnYtQsXf76SHJNbiRH47acwU1r4YysnL6VXpr7PvrjSRZ7
+  OK   conservation after the smoke's two-leg cross open: round-13 Dex V == SPL == C + I + R + F + B @slot 533109545 V=$1709.572509 SPL=$1709.572509 C=$1264.909255 I=$349.648531 R=$54.151597 Rew=$0.863126 B=$40.000000
+  NOTE smoke MULTI-LEG probe: WithdrawCollateral of capital + locked MM + 1 atom ($9.455066) with both legs open simulates ix#3 108 insufficientFunds (expected a refusal unless a pending gain settles in the same tx)
+    tx smoke.cross.withdraw: 3XzMSzhqRZcvT2ifZNCRzPSGEbCWPVje1dkts8GjFL4Uct7tSgps6pcBHQWemiwTbQL7244ruRMzrQGrqHTg7FsN
+  OK   conservation after the smoke's multi-leg WithdrawCollateral: round-13 Dex V == SPL == C + I + R + F + B @slot 533109553 V=$1708.572509 SPL=$1708.572509 C=$1263.909255 I=$349.648531 R=$54.151597 Rew=$0.863126 B=$40.000000
+  OK   smoke MULTI-LEG WithdrawCollateral: smoke taker holding LONG 283 BTC + SHORT 9496 ETH withdrew $1.000000 with the legs refreshed + both markets trailing (3 ixs, 459 B legacy, ~5788 CU) SENT 3XzMSzhqRZcvT2ifZNCRzPSGEbCWPVje1dkts8GjFL4Uct7tSgps6pcBHQWemiwTbQL7244ruRMzrQGrqHTg7FsN: the wallet got $1.000000, both legs still open (capital $7.455065 -> $6.455065: the in-tx refreshes settled the rest)
+    tx smoke.cross.close.BTC: 45n6EcbfAFSQSthjdGVFKZ5f7gQ5qp57PEcnuyKAaaX9b2mSmReALrKfqRG1SaniTkDC2ESPhqWEYSME1yQpcvkE
+    tx smoke.cross.close.ETH: 3BMKZEEqPnZDQ8zydDHv96z32tW6y73tSKjXg2mFWK1sQvujXyBzbSheTa4bvySkLLBvxkYujwHNeisyXQ8G1Jt5
+  OK   smoke MULTI-LEG: the two-leg cross of smoke taker closed again (netted fills 45n6EcbfAFSQSthjdGVFKZ5f7gQ5qp57PEcnuyKAaaX9b2mSmReALrKfqRG1SaniTkDC2ESPhqWEYSME1yQpcvkE / 3BMKZEEqPnZDQ8zydDHv96z32tW6y73tSKjXg2mFWK1sQvujXyBzbSheTa4bvySkLLBvxkYujwHNeisyXQ8G1Jt5): flat, capital $8.434095
+  OK   conservation after the smoke's two-leg cross close: round-13 Dex V == SPL == C + I + R + F + B @slot 533109567 V=$1708.572509 SPL=$1708.572509 C=$1263.909255 I=$349.648531 R=$54.151597 Rew=$0.863126 B=$40.000000
+    tx smoke.defund-taker: 4H7eskZBji2zS41FCWzFc23x8cvuTTHdbbo8h2qZK51zfB9oc3BkZGqSSABkFQJYDDBVWqAoPrK33VJXcLCZJ2KC
+  OK   smoke: smoke taker emptied again ($8.434095 back to the wallet, 4H7eskZBji2zS41FCWzFc23x8cvuTTHdbbo8h2qZK51zfB9oc3BkZGqSSABkFQJYDDBVWqAoPrK33VJXcLCZJ2KC); the fills cost $1.065905 of spread and fees
+  OK   conservation after the smoke's fills: round-13 Dex V == SPL == C + I + R + F + B @slot 533109575 V=$1700.138414 SPL=$1700.138414 C=$1255.475160 I=$349.648531 R=$54.151597 Rew=$0.863126 B=$40.000000
+  OK   multileg: the smoke taker AKvu5xUf5vzqF1SS583ffeSNUFMxx4DEpVMLsL8CmN6X ends flat with capital $0.000000; multi-leg withdraw signatures recorded: 1 (3XzMSzhqRZcvT2ifZNCRzPSGEbCWPVje1dkts8GjFL4Uct7tSgps6pcBHQWemiwTbQL7244ruRMzrQGrqHTg7FsN)
+  OK   conservation after --multileg-only: round-13 Dex V == SPL == C + I + R + F + B @slot 533109575 V=$1700.138414 SPL=$1700.138414 C=$1255.475160 I=$349.648531 R=$54.151597 Rew=$0.863126 B=$40.000000
+
+R13-MIGRATE DEVNET --multileg-only: 15 ok, 0 failed (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a472488b23d64bf6d/lean-devnet/r13-rehearsal-1fe22d9/flash-bed/multileg.state.json)
+exit=0
+=== RERUN on the same state file (idempotence: no second withdraw may be sent)
+R13-MIGRATE DEVNET on devnet: lean-devnet/r13-rehearsal-1fe22d9/flash-bed/manifest-fl-multileg.json (round 13) -> lean-devnet/r13-rehearsal-1fe22d9/flash-bed/multileg-unused.json, state lean-devnet/r13-rehearsal-1fe22d9/flash-bed/multileg.state.json; NEW program ids from /home/ubuntu/build-tree/frozen-1fe22d9 (the 1fe22d9 pins), new keys /home/ubuntu/.config/solana/lean-r13-devnet-1fe22d9/multileg; new pools: insurance cooldown 0 + delay 300 / buffer delay 300 slots; new vault: lockup 300 + delay 300; ctx cooldown 300
+  OK   multileg bed percolator 2PxyEytXSgju3qPjFGpWusHeChcHar6Try9f4N6FoDQE: code == abi.ts pin f42021c413162f96…
+  OK   multileg bed oracle_adapter Apr87aWVDq9f4PRVgCu47NL1K5MDZENCUKKEogfrd7ms: code == abi.ts pin 2b4c1e5a6cffe486…
+  OK   multileg bed reward_module G3Kxa9nHbAV16h8ogRkqbcQ2iMQg1Y9BTnTLsXR7royL: code == abi.ts pin 90d26feb8c8fe1aa…
+  OK   multileg bed insurance_module AmLGnJvVjR7UN1ufShcrxv9sDC2xvFNk1MF1WqGLAXCa: code == abi.ts pin 6602dad35552568a…
+  OK   multileg bed oracle_amm_matcher DSB7Uky9vHnA8TNk4RUmHLLwgFSNifsNPtpq7iLBTicS: code == abi.ts pin 763e3465f58fa70b…
+  OK   multileg bed percolator_vault EHNHEUoqneg1QS9wRRMsiczHNwvttbhstLjWQ7A2Y8Bg: code == abi.ts pin 9c1b3cec992cd3fa…
+  OK   multileg: the smoke taker AKvu5xUf5vzqF1SS583ffeSNUFMxx4DEpVMLsL8CmN6X ends flat with capital $0.000000; multi-leg withdraw signatures recorded: 1 (3XzMSzhqRZcvT2ifZNCRzPSGEbCWPVje1dkts8GjFL4Uct7tSgps6pcBHQWemiwTbQL7244ruRMzrQGrqHTg7FsN)
+  OK   conservation after --multileg-only: round-13 Dex V == SPL == C + I + R + F + B @slot 533109613 V=$1700.138414 SPL=$1700.138414 C=$1255.475160 I=$349.648531 R=$54.151597 Rew=$0.863126 B=$40.000000
+
+R13-MIGRATE DEVNET --multileg-only: 8 ok, 0 failed (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a472488b23d64bf6d/lean-devnet/r13-rehearsal-1fe22d9/flash-bed/multileg.state.json)
+exit=0

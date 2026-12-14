@@ -237,3 +237,15 @@ F15: final conservation OK. Driver stopped. The flash-bed upgrade keys are NOT b
   - multi-leg WithdrawCollateral was not compared on d8dee78 bytes (see 13c). It is source-identical and r12's smoke did
     not have the check;
   - the committed (b3) control flow was not re-executed on devnet (see 13).
+
+13f (2026-12-14) RE-RUN OF THE COMMITTED (b3): PASS. Log: 13f-multileg-check-rerun.txt.
+  Run with `--multileg-only --devnet`: the same smoke() code, its (a) fund, (b3) multi-leg withdraw and (h) defund only.
+  Bed: the flash bed, fresh ids of the frozen 1fe22d9 ELFs; on-chain code == pins checked first. The manifest copy has
+  pythOracle removed because the feeds are mock; the mock driver moved the marks during the run.
+  Result: 15 ok, 0 failed.
+  - cross LONG 283 BTC + SHORT 9496 ETH;
+  - the capital + locked MM + 1 probe was NOTED as 108;
+  - $1.000000 withdrawn with both legs open in exactly ONE tx, 3XzMSzhq… (459 B, 5,788 CU);
+  - legs closed 45n6Ebcf… / 3BMKZEEq…; the taker defunded to $0.
+  A second run on the same state file sent nothing (8 ok, 0 failed, still one signature).
+  This supersedes the "not re-executed" item in section 7.
