@@ -1,0 +1,20 @@
+22:39:13.536 OK   LN5.open [lena] create portfolio 8U5e8ceE5d4QBHLxVAJoAgwSuPBRTro28dtG5m5zR4iE + InitPortfolio + DepositCollateral $40.000000 4vjE3ngcT27t7fA4qagMtGgvShLmNrRkrLuGz7TKUqYzp16n4tRhSj5csnHr8Ep75X8Fmoh62Vng1pJntZCbhH5e | dUSDC -40.000000 | inv ok
+22:39:14.866 OK   LN5.short-BTC.0 [lena] SHORT BTC fill 0 toward 4000 units ($200.000000); held 0 57hPjTg69kB4h6mLrPUC2UEUGJsDnwBN76DcFL5UR3WtKy4mWiVsFgzaXdziEaszpsdApt3A2PPZoP6T8B9sqjLx | dUSDC 0.000000 | inv ok
+22:39:16.689 OK   LN5.short-BTC.1 [lena] SHORT BTC fill 1 toward 4000 units ($200.000000); held 2985 uQoQqL3ap81n5iDVsbGeD1pQDpcPja9HmnLZ2FRA8NBvv6MpBByDWen6yKcbQU7RMY9oGgn8FtHoXoU3j1AivEq | dUSDC 0.000000 | inv ok
+22:39:16.713 lena: {"capital":"34820023","im":"10000000","lockedMm":"5000000","legs":[{"m":"BTC","side":2,"raw":"4000","posPnl":"0"}]}
+22:39:19.085 OK   LN5.long-ETH.0 [lena] LONG ETH fill 0 toward 133333 units ($200.000000); held 0 5E9XRPZC8mRh1DsrqseSuLRzkzzy9ZgH997cikkG22HSxCb48agLSNkVaf9k7gtzd1TaXuiMRRwJykjaFdoGw1T1 | dUSDC 0.000000 | inv ok
+22:39:20.412 OK   LN5.long-ETH.1 [lena] LONG ETH fill 1 toward 133333 units ($200.000000); held 99523 KJcrSugrJgmxzU3CV6yBhoq44cHGC2GQAvGVfM7S1C5PR9QmoGS944MRSjdPEeLPfpHkpBU94whnqRk2m18ipA7 | dUSDC 0.000000 | inv ok
+22:39:20.436 lena: {"capital":"29640010","im":"19999975","lockedMm":"9999988","legs":[{"m":"BTC","side":2,"raw":"4000","posPnl":"0"},{"m":"ETH","side":1,"raw":"133333","posPnl":"0"}]}
+22:39:22.708 OK   TA5.open [tara] create portfolio 6mWh7tkVyBS5kyonceDyWdQGpUjtNW9DPduZ7z6mpS8w + InitPortfolio + DepositCollateral $60.000000 z2T5jwxDr5kWCC3wXKvXX7GiNim5i9v4y6sABrUueqKcy9Pnd8iRA6Hg1rzU4m54fCtEMKe5GoofFzp1siWYQJj | dUSDC -60.000000 | inv ok
+22:39:24.014 OK   TA5.long-BTC.0 [tara] LONG BTC fill 0 toward 6000 units ($300.000000); held 0 dJoLrcEnFXQ5sCVhvWhLiE2XhaKG5KgnxMsxrXAds99zyZZsDgHDtw18iBmBBF9M1M2P1KpgYT76hSRqXybt59K | dUSDC 0.000000 | inv ok
+22:39:24.284 FAIL TA5.long-BTC.1 [tara] LONG BTC fill 1 toward 6000 units ($300.000000); held 2985 -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+22:39:24.297 tara: {"capital":"56089614","im":"7462500","lockedMm":"3731250","legs":[{"m":"BTC","side":1,"raw":"2985","posPnl":"0"}]}
+22:39:26.538 OK   TA5.short-ETH.0 [tara] SHORT ETH fill 0 toward 200000 units ($300.000000); held 0 5NJN7JBeZShfqzXNheRyrAw3SCGLA3PCn4YURf4ZPZcnJbMyzq2EYSGx7cyS4PceJzhYoS9fAi8FKqvFbmy1qdGE | dUSDC 0.000000 | inv ok
+22:39:26.809 FAIL TA5.short-ETH.1 [tara] SHORT ETH fill 1 toward 200000 units ($300.000000); held 99523 -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+22:39:26.820 tara: {"capital":"52178395","im":"14926725","lockedMm":"7463363","legs":[{"m":"BTC","side":1,"raw":"2985","posPnl":"0"},{"m":"ETH","side":2,"raw":"99523","posPnl":"0"}]}
+22:39:29.168 OK   AX5.open [axel] create portfolio 8FXdQUNZeRo1JUwhNaPWYUK71CVp17XiEFvJUuYTfdik + InitPortfolio + DepositCollateral $50.000000 3dbQgfwq8LZC9dKscAdAuz72PcCWe2diTLHus8GAVkJbET6JyD8sUEsRLqwwBXFsmjgDmdi1ojnkKsAUKMqUG4ek | dUSDC -50.000000 | inv ok
+22:39:29.376 FAIL AX5.long-BTC.0 [axel] LONG BTC fill 0 toward 6000 units ($300.000000); held 0 -> 602 oracleAmm.invCapExceeded | dUSDC 0.000000 | inv ok
+22:39:29.383 axel: {"capital":"50000000","im":"0","lockedMm":"0","legs":[]}
+22:39:30.278 LP: {"capital":"1157094230","im":"89926725","lockedMm":"44963363","legs":[{"m":"BTC","side":2,"raw":"17985","posPnl":"0"},{"m":"ETH","side":1,"raw":"599523","posPnl":"0"}]}
+22:39:30.315 BTC {"mark":"50000000000","status":0,"insurance":"290000000","insFronted":"0","buffer":"40000000","oiL":"21985","oiS":"21985","rewardAccrued":"479700"}
+22:39:30.331 ETH {"mark":"1500000000","status":0,"insurance":"200000000","insFronted":"0","buffer":"20000000","oiL":"732856","oiS":"732856","rewardAccrued":"479716"}

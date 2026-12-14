@@ -1,0 +1,13 @@
+23:07:35.808 OK   AX5.exit.withdraw-all [axel] WithdrawCollateral of ALL capital $50.000000 4Htf237xRs6CEC5iiASThUBBmEXpPhgxzeHSZEfJtjzco2PRodTEQ2iwEDgT2GoGKJR52ngNJPeWm7bUyPKQfPSn | dUSDC 50.000000 | inv ok
+23:07:36.981 OK   AX5.exit.close-account [axel] CloseAccount (portfolio rent back to the owner) 4fhGHtH475PPBHZo3Ls6kCjJepmPYaM4rrmbLEeVzBGZYxhuNZS8yPpTMcFA7LpAqgZDppRmch2fidCNLtN5vcPq | dUSDC 0.000000 | inv ok
+23:07:38.160 FAIL WS5.exit.withdraw-all [wes] WithdrawCollateral of ALL capital $0.000000 -> 103 invalidParams | dUSDC 0.000000 | inv ok
+23:07:39.388 OK   WS5.exit.close-account [wes] CloseAccount (portfolio rent back to the owner) 64WAcXPS99mVCa3KzfjhSZBtFRhKV36eXgP7qoTzbrBXkmvsk6YreLizxEyvVu5o88TSEqs87k7JyAAkTPZLqGyJ | dUSDC 0.000000 | inv ok
+23:07:41.499 OK   RB.request [rob] RequestWithdraw 10000000 shares (predicted exitCap floor(sh*B/S) = 0.000000) 2cSeYr6DVSL9YMT8dUQGKYLCk89Smz4BxMJHfWNgQXQULb85oChpbkW7YVAZJXiHB3mJMxGnwC2Anxr9BP5Puksi | dUSDC 0.000000 | inv ok
+23:07:42.329   waiting for slot 533142016 (RB delay; now 533141719, 297 to go)
+23:08:12.383   waiting for slot 533142016 (RB delay; now 533141844, 172 to go)
+23:08:42.451   waiting for slot 533142016 (RB delay; now 533141971, 45 to go)
+23:09:02.356 OK   RB.wd [rob] Withdraw 10000000 shares, minPayout 0.000000 (pred) | predicted 0.000000 (live floor(burn*B/S) 0.000000, cap 0.000000) | B 0.000000 F 0.000000 S 30000000 4A3Kgx1RtLUQJuWzbYs1A5mp125cKMxyowGcjTfixhSBcYnHMWzn8GgD6ygMnYPNN3iopRxwCAdC1GAWMMoKKEC5 | dUSDC 0.000000 | inv ok
+23:09:04.455 OK   RB.close [rob] CloseReceipt (rent back) 5FwUpTEDMEYVQ13yZ9qdRXX5y1XbhFUenMzDKzcRKdd31HjoucZaH9MXeDTnnMSLsaDiCehuR3uAANusx8dvNdWG | dUSDC 0.000000 | inv ok
+23:09:05.247 axel USDC 1000.000000 SOL 0.39998
+23:09:05.281 wes USDC 970.000000 SOL 0.399965
+23:09:05.298 rob USDC 990.000000 SOL 0.399975

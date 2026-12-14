@@ -1,0 +1,13 @@
+23:02:36.833 OK   LN5.exit.close.ETH.0 [lena] close LONG ETH 133333 units (NETTED fill of exactly the held size) 28dhVpZwHEcBkNXBnGfriEtyquaeam5k2a7L2aFNGHa4VFf5tuZXxdnvURaWT15AS6acVx5pJWU5xbetYYYjTKUJ | dUSDC 0.000000 | inv ok
+23:02:38.106 OK   LN5.exit.close.ETH.1 [lena] close LONG ETH 33810 units (NETTED fill of exactly the held size) 2wEAso7QQFKRfcvBLV75uZMCLg5GVi4XjAvWzYjqGwo3wP4PFWU24dchpuLQ8Skwq5vomamWFx4TG34MvaPm2W7p | dUSDC 0.000000 | inv ok
+23:02:39.412 OK   LN5.exit.exit.withdraw-all [lena] WithdrawCollateral of ALL capital $29.806034 4QyhtfYogE4DnCoBjEw6A1VKaaUoGPLjFGKGK1MZWm1UxUcRRPJ8nx56GqvERDL8juPy9Jr17bWF2L8uLq4ozUvD | dUSDC 29.806034 | inv ok
+23:02:40.649 OK   LN5.exit.exit.close-account [lena] CloseAccount (portfolio rent back to the owner) 5wwKjirp48jYm3MMjPkM8JYo2f5BkNMyr7Nw1poa1a7K4ZBSQi5xveTdhqZjiRgBZhNeGHJNMudNVyJS9vYfaFbv | dUSDC 0.000000 | inv ok
+23:02:44.022 OK   VL.lou.req [lou] RequestWithdrawVault 39930397 of 39930397 shares (receipt pv1) 55qu7qn4p6KNEJzukGvwjmsoK1x1PAL5xzuXiKcVKXfRXBdRLrKzHBBnGTBEDiUxEUgP4n9jHaaEKQ6g65afhJgL | dUSDC 0.000000 | inv ok
+23:02:44.818   waiting for slot 533140772 (vault delay/lockup pv1; now 533140474, 298 to go)
+23:03:14.891   waiting for slot 533140772 (vault delay/lockup pv1; now 533140600, 172 to go)
+23:03:44.951   waiting for slot 533140772 (vault delay/lockup pv1; now 533140724, 48 to go)
+23:04:07.409 OK   VL.lou.wd [lou] WithdrawVault 39930397 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 40.732389; exitCap 40.732389; LP capital 1139.877559 lockedMm 22.562489 S 1139552421) 2ZTy6arGMA6PyEMARRtiEDKSXmUkqHos4Zp23Vuj32trC3ntB6F4h1uco8nvgYknS4wMVnkXiPujY1m6y4doVdGR | dUSDC 40.732389 | inv ok
+23:04:08.475 FAIL BA5.exit.withdraw-all [bart] WithdrawCollateral of ALL capital $0.000000 -> 103 invalidParams | dUSDC 0.000000 | inv ok
+23:04:09.701 OK   BA5.exit.close-account [bart] CloseAccount (portfolio rent back to the owner) 4ZtPsPsE1Q7mTaHSrRe3yjdjLwaZzpsqTBq6F7ybqevtKcyUtj59c8XUeSe76dU4VSRve58oGq6dsbsjetAnKRUG | dUSDC 0.000000 | inv ok
+23:04:10.465 lena USDC 994.806034 SOL 0.39991
+23:04:10.508 lou USDC 1000.732389 SOL 0.39998

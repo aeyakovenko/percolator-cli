@@ -1,0 +1,21 @@
+22:58:55.121 OK   IV.request [ivy] RequestWithdraw 40000000 shares (predicted exitCap floor(sh*(I+F)/S) = 40.211353) WgF73W22h7ibJHUQqusWL24qKody2dmqJLt8wkjgx8ufVjpk4zyoQozfCb8Fo5HcPv55WfUJNvTBfhavANAwTRN | dUSDC 0.000000 | inv ok
+22:58:57.188 LANDED  TA5.claim-BTC [kim] ClaimResolved BTC for 6mWh7tkV (posPnl 10.196817; num/den 98763501/105433067; predicted 9.551778; pfl {"capital":"56275565","im":"0","lockedMm":"0","legs":[{"m":"BTC","side":0,"raw":"0","posPnl":"10196817"}]}) (expect lands) code=null 3gfUsnedgPBUA5fFXFGGdVpcNjwYJQZuN2fkcXF8ekMQx46FvcQ2iC5itr3kxk95jaCy3P8bvGN5jHs4fwz3DXRy | dUSDC 0.000000 | inv ok
+22:58:57.205 claim: capital 56.275565 -> 65.827343 pred +9.551778 | {"capital":"65827343","im":"0","lockedMm":"0","legs":[]}
+22:58:59.722 LANDED  LN5.claim-BTC [kim] ClaimResolved BTC for 8U5e8ceE (posPnl 0.499916; num/den 98763501/105433067; predicted 0.468291; pfl {"capital":"24777709","im":"9499977","lockedMm":"4749989","legs":[{"m":"BTC","side":0,"raw":"0","posPnl":"499916"},{"m":"ETH","side":1,"raw":"133333","posPnl":"0"}]}) (expect lands) code=null 4iKRvMAixvzckau5VUJ5RzA4ZrnNsrSHM2tgg91vjyajtUdgYUWqcqPqXairjbbA15XdkqokJG1jXJmzhTqA284n | dUSDC 0.000000 | inv ok
+22:58:59.743 claim: capital 24.777709 -> 25.246000 pred +0.468291 | {"capital":"25246000","im":"9499977","lockedMm":"4749989","legs":[{"m":"ETH","side":1,"raw":"133333","posPnl":"0"}]}
+22:59:01.861 OK   IN.request [ines] RequestWithdraw 50000000 shares (predicted exitCap floor(sh*(I+F)/S) = 50.264191) 4uzEk5JxTLrAVA32tdAHA1BRoebcHE5xY5XJMoLiTqDnEkMPfP7K3JcYUxr1r7uniGgDfx5eYa5NPGMUvs6J63Hc | dUSDC 0.000000 | inv ok
+22:59:02.648 pool BTC kind 0: totalShares 290000000 | I 291.532310 F 0.000000 B 0.000000 status 2
+22:59:02.657   ines-IN: shares 50000000 pending 50000000 exitCap 50.264191 unlock 533139841
+22:59:02.665   ivy-IV: shares 40000000 pending 40000000 exitCap 40.211353 unlock 533139814
+22:59:03.508   waiting for slot 533139816 (IV delay; now 533139549, 267 to go)
+22:59:33.569   waiting for slot 533139816 (IV delay; now 533139677, 139 to go)
+23:00:03.645   waiting for slot 533139816 (IV delay; now 533139803, 13 to go)
+23:00:10.756 OK   IV.wd [ivy] Withdraw 40000000 shares, minPayout 40.211353 (pred) | predicted 40.211353 (live floor(burn*I/S) 40.211353, cap 40.211353) | I 291.532310 F 0.000000 S 290000000 5ax2dZX3g3dfh2aqFyWM59uSjCReiU9Sso7W9PsSMyX3K6taWax9oNXkqpyribweUz3dn29wyVsSWSqB4oHtFRhx | dUSDC 40.211353 | inv ok
+23:00:11.553 pool BTC kind 0: totalShares 250000000 | I 251.320957 F 0.000000 B 0.000000 status 2
+23:00:11.568   ines-IN: shares 50000000 pending 50000000 exitCap 50.264191 unlock 533139841
+23:00:11.580   ivy-IV: shares 0 pending 0 exitCap 0.000000 unlock 0
+23:00:12.417   waiting for slot 533139843 (IN delay; now 533139840, 3 to go)
+23:00:15.476 OK   IN.wd [ines] Withdraw 50000000 shares, minPayout 50.264191 (pred) | predicted 50.264191 (live floor(burn*I/S) 50.264191, cap 50.264191) | I 251.320957 F 0.000000 S 250000000 4dRd8fFE2fGcEjPkZcXz4P1wLeRwts2WQnYWCg7RpcA9Fo4r57aNJMNhv899yoo9Uugoyx43kU23rMamzAZ88SYx | dUSDC 50.264191 | inv ok
+23:00:16.267 pool BTC kind 0: totalShares 200000000 | I 201.056766 F 0.000000 B 0.000000 status 2
+23:00:16.277   ines-IN: shares 0 pending 0 exitCap 0.000000 unlock 0
+23:00:16.291   ivy-IV: shares 0 pending 0 exitCap 0.000000 unlock 0

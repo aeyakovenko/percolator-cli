@@ -1,0 +1,1 @@
+22:42:07.050 OK   LN5.wd-profit-5 [lena] WithdrawCollateral $5.000000 (capital 37.090520; legs [{"m":"BTC","side":2,"raw":"2000","posPnl":"0"},{"m":"ETH","side":1,"raw":"133333","posPnl":"0"}]) 2W5xFyFhVnq1Q2HM2WzBKqN8FXMexdcbkGZ7fiDUJuwwezD6fggdhrgoPnuNr7LXznF8mQLvQikbfZdYHau6pwY2 | dUSDC 5.000000 | inv ok

@@ -1,0 +1,83 @@
+{
+ "governance_module": "Ga5T9iUPJHtxCUZ3iVSRoccfCQuDYHoFtzHXtRFVN3bt",
+ "governance_moduleSha256": "3fafe1206ad823152c1b6c02e26ac04c38ac6281ef17f78a57b72397faa3fe9b",
+ "governance_moduleLen": 24912,
+ "governance_moduleDeploySig": "BNMwLcAknKhGo3XSMJimqLSgAEhbbxDFrfthc15MutaFAXu46QzvAvfMa9AXj6LVr6rfKiqcc9aDMkGpgMT4HXX",
+ "incentives_module": "8LrP316HHqtgT3vtGvqtFFhU8zWfQR2ZVZWkSf7KymEA",
+ "incentives_moduleSha256": "36c38222afeb5c38f306da7b2a212e22a8621beafdab2c2583535d5f9a721cbe",
+ "incentives_moduleLen": 38760,
+ "incentives_moduleDeploySig": "2RsnvQPD8t2WJbjPd4WUrUqv7sCKWw2GD558cG5DZg6ryzvUTUojrWpoy4AfQACsuGG9A21ra5fSF4CmUMz4q4kA",
+ "gov": {
+  "realm": "DVmiBkzvJVkg7RRNyHV2QLmVsv5intmDUoeLfzB8GNwB",
+  "mint": "6aYBdGmU3L9BLBg43EMzaok2vjzitYqC4XcaH8R2J2q6",
+  "vault": "3S3ZLR99iopA1KciR8v5YDfjZrYMQkn4xDUrPdjxbhuG",
+  "alice": "5V13WSpv7duzZ85wY5EQLxwLug4v4p7trRbnQk1ZMWK7",
+  "bob": "5TDSXHbxX5AgM6cBfzQxW42kQiyxCtF5sBocDqkjy4qM"
+ },
+ "govResult": {
+  "P1": "8WrgwrvHkNuUUJnWh4o4m82m72D5EDgKGbTyXQQQtGYJ",
+  "P2": "7URA6HWc7ueyCAMgyVD5MM3cgujxGfoJoX5UdpAgoALq",
+  "back": {
+   "alice": {
+    "preLock": "400",
+    "afterUnlock": "400",
+    "equal": true
+   },
+   "bob": {
+    "preLock": "600",
+    "afterUnlock": "600",
+    "equal": true
+   }
+  }
+ },
+ "inc": {
+  "cfg": "8CdrWkubmScraRKkxHsPACWGco81QSoPvqu45U6Hwc1v",
+  "rewardMint": "3Fe9KYH7qvFyFyJArakJTA5mE1S1yNsCeyK4MaNyMY1m",
+  "genesis": "533135682",
+  "epochLen": "300",
+  "target": "FG1tSpYxGSX7LjaKF9MMYFy6kidqpnyn1pG352m5P7iW",
+  "lp5": "9MsFYxWcpBEQ4SmXjodbNB2W6tsNDBCP391Y9k9UFMej",
+  "lp15": "BBzpDkJjCM3eGQ4ZDjesRe7EBCmXuTvE3626qVC7qSna",
+  "receipts": [
+   "BysxT4ypE8yu8HVQUuceMU9CayeNyUFexkQAwkZXiAmX",
+   "B8izLi5Fw5Hwj8DBn6MrK2AJmg3SRi2VfLZLHi84aMCA"
+  ],
+  "shares": {
+   "lp5": "5000000",
+   "lp15": "15000000"
+  }
+ },
+ "incResult": {
+  "pool0": {
+   "cap": "10000000",
+   "totalScore": "20000000",
+   "totalMinted": "10000000"
+  },
+  "scores": {
+   "lp5": "5000000",
+   "lp15": "15000000"
+  },
+  "expect": {
+   "lp5": "2500000",
+   "lp15": "7500000"
+  },
+  "minted": {
+   "lp5": "2500000",
+   "lp15": "7500000"
+  },
+  "usdcBack": {
+   "lp5": {
+    "deposited": "5000000",
+    "returned": "4616922",
+    "usdcBeforeDeposit": "5000000",
+    "usdcNow": "4616922"
+   },
+   "lp15": {
+    "deposited": "15000000",
+    "returned": "13850768",
+    "usdcBeforeDeposit": "15000000",
+    "usdcNow": "13850768"
+   }
+  }
+ }
+}

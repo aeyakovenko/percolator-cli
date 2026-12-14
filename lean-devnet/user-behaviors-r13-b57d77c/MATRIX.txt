@@ -1,0 +1,88 @@
+USER FLOWS vs THE LEAN PROOFS -- percolator-lean b57d77c (origin/main 2026-12-14 ~23:10Z; program source == d8dee78)
+on a FRESH devnet bed of the frozen round-13 ELFs (/home/ubuntu/build-tree/frozen-1fe22d9, sha256 == pins-1fe22d9.json)
+=====================================================================================================================
+Verdicts:  PROVEN   a theorem fixes the payout, its premises hold in the state reached here
+           PARTIAL  covered per step / with an assumed bundle, or the amount is not composed end to end (duplicate named)
+           GAP      the theorem that closed the issue for this flow has a premise FALSE in the state reached here (G1-G3: draft issue bodies are in the agent final report; the harness refused a REPORT file)
+           EXCL     excluded by the owner's rules (by design / documented / UX-avoidable / keeper / counterparty)
+           n/a      a refusal that happened as designed
+Theorem paths are under Percolator/Verify/ at b57d77c (files cited below are byte-identical between bd627d7 and b57d77c).
+Row ids = journey/rows.jsonl; full tx signatures in journey/rows.jsonl and the journey-*.txt logs. Invariant V == SPL == C+I+R+F+B after every row: 104 / 104 ok.
+
+ 1 LN5 lena, cross SHORT BTC + LONG ETH vs the AMM; BTC -2.5% (she wins). The AMM LP is SHORT BTC too.
+   mode-1 CLOSE refused 121 invalidSide with both flag values (LN5.close-BTC-mode1 56eBmCVY..., -heldside 44FXXutF...);
+   NETTED buys land and GROW the LP's short (S 17985 -> 18985 -> 19985; LN5.close-BTC-netted-1000 34Tc9ZdK...,
+   -2 kbqr7QdH...), profit realised inside Op 23 via fronting (BTC insFronted 0 -> 27.48), then
+   LN5.wd-profit-5 2W5xFyFh... $5 to her wallet with BTC + ETH legs open.
+   normal yes | the only close->withdraw chains (TypedWinnerFrontedMultiLegChain.lean:45, ...DirectChain.lean:39) need
+   hMode mode = 1 and SettledMultiHyps (TypedOp23SettledHyps.lean:64-65,73-74: LP holds the OPPOSITE leg >= qty);
+   #157's dispatch_oracleAmm_lpGrow_mode4_entry_exists (TypedOp23LpGrowDispatch.lean:77) is not composed with Op 7
+   | money back yes on chain, unproven | GAP -> G2
+ 2 SD5 tara, cross LONG BTC + SHORT ETH; ETH -5%; mode-1 CLOSE of her short ETH vs an LP that is LONG ETH (bilateral, the
+   #168 shape, takerIsLong = 0). ETH realizedPool 44.97 + frontAvail 0.0005 < totalPosPnl 54.97 at the close, so Op 23
+   left the slot side 0 / raw 0 / posPnl 7.464474 (SD5.tara-close-short-ETH-mode1-c YQ8Qt313...). Op 10 refused to pay
+   while unfunded (SD5.tara-op10-while-unfunded 3utjaM5Y..., posPnl unchanged); a loser refresh (lena, 2-leg cross)
+   funded the pool; Op 10 then paid exactly 7.464474 (SD5.tara-op10-after-losers 5dUfou5u...); SD5.tara-wd-profit-7
+   o2sQSkQQ... $7 out with the BTC leg open.
+   normal yes | 3-tx chain hSide takerIsLong = 1 (Chain.lean:79, bd627d7 "short takers always realize inside Op 23" --
+   FALSE here); direct chain hFreed (DirectChain.lean:89) false (slot not zeroLeg); per step only:
+   permissionless_live_realize_flat_winner_exact_seq TypedLiveWinnerSeq.lean:68 + op7_withdraw_open_multiLeg_from_genesis
+   TypedGenesisNonFlatExits.lean:38 | yes on chain (amount == posPnl), unproven end to end | GAP -> G1
+ 3 (long side of G1, NOT exercised on devnet) a LONG winner whose gain exceeds pool + front capacity after Op 23:
+   the 3-tx chain's hPost1 conjunct M1.totalPosPnl <= realizedPool + frontAvail (Chain.lean:109) is false by definition
+   in that state, and it pins Op 10 to the post-Op-23 state (no loser refresh in between) | GAP -> G1 (same issue)
+ 4 IN/IV ines + ivy, BTC insurance LPs who held (no queue) through two bankruptcies, the wind-down and ResolveMarket
+   (WD4.p1.resolve-BTC 3Boo5YHC...), then queue AFTER resolve: IV.request WgF73W22..., IN.request 4uzEk5Jx...; ivy
+   withdraws inside ines's delay (IV.wd 5ax2dZX3... 40.211353 == cap), then IN.wd 4dRd8fFE... 50.264191 == cap.
+   normal yes | every insurance exit theorem takes actA : status != RESOLVED at the request
+   (TypedInsDelayedExitEndToEnd.lean:144-145, TypedInsDelayedExitGenesis.lean:61-62, TypedInsResolvedExitEndToEnd.lean
+   :135/:137, TypedInsResolvedExitGenesis.lean:69/:71, TypedInsCancelRequeueExit.lean:116-117); post-resolve pool math
+   exists only at model level (insPoolTrace_resolved_cash_ratio TypedInsResolvedExitMath.lean:54); the status-agnostic ins_delayed_request_and_withdraw_insurance TypedInsDelayedCompose.lean:192 / _from_genesis TypedGenesisNonFlatExits.lean:170 take hSync (InsCrossTxSync), false once ivy withdraws inside ines.s delay (#148) | yes on chain,
+   unproven | GAP -> G3
+ 5 BO bo, BUFFER LP queued before the stress (BO.request 3cfkXYQd..., cap 10); bart's bankruptcy charged the buffer
+   40 -> 11.09 (LQ5.bart-BTC-mode0 48B9KbyR...); BO.wd oJoyfad9... 2.773539 == live prorated payout
+   normal yes | buf_delayed_exit_from_genesis_other_users TypedBufDelayedExitGenesis.lean:38 fixes pay = prorated live
+   payout; the >= cap floor needs cumCharged unchanged; charges during the delay are EXCLUDED and documented
+   (INVARIANTS.md row 20) | EXCL (documented by design: buffer LPs absorb shortfalls)
+ 6 RB rob, buffer holder through the second bankruptcy (buffer -> 0, BTC WINDDOWN), request/withdraw 0 after resolve
+   | same theorem, B = 0 | EXCL (buffer spent on bad debt)
+ 7 Incentives LPs lp5 / lp15 (govinc/inc-a.log Ia-03..Ia-30): claims 2.5 / 7.5 reward tokens (inc_two_lp_claim_liveness_story
+   TypedIncClaimStory.lean:123, closure of #156); principal back (5,000,000 x (310 - 23.750785) / 310,000,000 = 4.616922) 4.616922 / 13.850768 of 5 / 15 because their queued
+   BTC-insurance exit was paid cash-only floor(burn*I/S) while BTC insFronted was 23.75 (lena's LP-grow close fronted it)
+   | reward claim: PARTIAL (carried; spec files compressed since aef8ab0, not re-read); principal shortfall: EXCL
+   (INVARIANTS row 20 b: min(cash, cap) while fronted; avoidable by waiting for repayment, like ines in aef8ab0)
+ 8 Governance voters alice / bob (govinc/gov-a.log Ga-01..Ga-32): lock, vote, early unlock 712, unlock FULL 400/600,
+   close escrow | gov_lock_vote_wait_unlock_liveness TypedGovUnlockStory.lean:45 (closure of #155) | PARTIAL (carried)
+   Proposer: CloseProposal of a PASSED proposal refused 705 forever (rent of a passed proposal is never reclaimable)
+   | EXCL (rent only, minor)
+ 9 VL lara, vault LP queued BEFORE two bankruptcies + resolve (VL.lara.req 3MF64Ass...); LP BTC claim
+   (LP.claim-BTC 4bSirmwH... 50.193175 == predicted haircut); VL.lara.wd 512b6HmN... 59.999999 == cap
+   normal yes | compiled_lp_a_end_to_end_queued_payout TypedVaultQueueStory.lean:58 (NAV debit bound; Op 3 run assumed,
+   SPL leg via compiled_lp_a_exit_liveness :150) | PARTIAL (dup #150/#152)
+10 VL lou, vault holder, requests after resolve: VL.lou.req 55qu7qn4..., VL.lou.wd 2ZTy6arG... 40.732389 == cap
+   | same | PARTIAL (dup #150/#152)
+11 TA5 tara BTC haircut claim after resolve: TA5.claim-BTC 3gfUsned... 9.551778 == floor(10.196817*98763501/105433067);
+   TA5.exit.withdraw-all 2buphrQH... 65.827343 (tara net +12.827343)
+   | genesis_resolveMarket_claimTrace_winner_haircut_bound TypedResolveWinnerClaim.lean:207 (claim amount; run17
+   assumed) + core_dispatch_withdrawCollateral_flat (withdraw) | PARTIAL (claim exact, op 17 -> op 7 not composed)
+12 LN5.claim-BTC 4iKRvMAi... 0.468291 == predicted (lena's flat BTC posPnl after the clear) | as 11 | PARTIAL
+13 LQ5.bart-BTC-mode0 48B9KbyR..., LQ5.wes-BTC-mode0 5jcBLCiR... (keeper kim; bankruptcies; the second sets WINDDOWN)
+   | liquidate_selected_live (keeper action) | EXCL (keeper)
+14 WD2/WD3/WD4 drain + ResolveMarket BTC (resolvedNum/Den 98763501/105433067 with $291.53 insurance untouched)
+   | winner haircut <= traceTotalDebt (TypedResolveWinnerHaircut.lean:238) | PARTIAL (dup #146/#166 shape)
+15 FI funder's ETH insurance receipt exits in full while nothing is fronted (FI.ETH.request 3f47J4Nn...,
+   FI.ETH.withdraw 3d4424z2... 199.999 back) | ins_delayed_exit_from_genesis_other_users (actA/actB hold) | PROVEN
+   (operator row; it is what drove ETH front capacity to 0 for row 2)
+16 Exits: lena LN5.exit (NETTED closes of her long ETH into an LP that is LONG ETH = LP-grow, then withdraw-all
+   4QyhtfYo... 29.806034; lena net -5.193966), axel/wes/bart flat exits (journey-18/19)
+   | lena: as row 1 (GAP G2 shape, loser side: no close->withdraw chain either) ; flat withdraws: core_dispatch_
+   withdrawCollateral_flat | PARTIAL
+17 Refusals as designed: AMM 602 invCapExceeded / 600 paused (ADL ramp) on opens; ClearDeadLeg 121 on already-cleared
+   legs; Ia-19 808 alreadyClaimed; Ia-24 513 timer; Ga-14/15 712; bart withdraw 0 -> 103 | n/a
+
+NOT EXERCISED on this bed: reward-module epochs (bid/settle/claim), partial / takeover liquidation, close after ADL,
+cancel -> requeue, ETH wind-down/resolve, long-side G1 (row 3). Their verdicts in user-behaviors-aef8ab0 are not
+re-asserted here.
+
+counts (rows 1-17): PROVEN 1 (15) | PARTIAL 8 (7-reward, 8, 9, 10, 11, 12, 14, 16) | GAP 4 (1 -> G2; 2, 3 -> G1; 4 -> G3)
+| EXCL 3 (5, 6, 13) | n/a 1 (17)   [rows 7 and 8 counted once each, as PARTIAL; their principal-shortfall / proposer-rent notes are EXCL]
