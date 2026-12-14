@@ -12,7 +12,7 @@
  *  (lean-devnet/r12-rehearsal-d8dee78, R12_EXIT_PROOF): the old side already speaks the bc2a0c6 ABI (the round-12 pool
  *  Withdraw now carries minPayout = the prediction; the vault exit runs with the LP flat, no spotAlign needed).
  *  Smoke additions over round 12: a MULTI-LEG WithdrawCollateral (both legs of a long-BTC + short-ETH cross open, the
- *  markets trailing) SENT, and the over-withdraw past the initial margin refused.
+ *  markets trailing) SENT once, the wallet delta exact, the legs unchanged; then closed.
  *
  *    npx tsx scripts/lean-mainnet-r13-migrate.ts                DRY (default): the MAINNET plan against the live state
  *                                                               (lean-mainnet-v9.json). Reads and simulates only.
@@ -53,7 +53,7 @@
  *                  round13CompleteAt once every check passed.
  *    6 smoke       tiny, our own money, a fresh smoke taker on the new Dex: an OracleAmm fill opened and closed on both
  *                  markets; the taker as a cross (long BTC + short ETH) withdraws part of its collateral with both legs
- *                  open (SENT) and an over-withdraw past its IM is refused; RefreshLeg of both cross legs in one tx; the funder's core op 25 / op 9 refused 102; per pool
+ *                  open (SENT once; the wallet gets exactly the amount), then closed; RefreshLeg of both cross legs in one tx; the funder's core op 25 / op 9 refused 102; per pool
  *                  of BOTH kinds $1 on a fresh receipt with minShares (510 for one more), the queue codes (511 / 513 /
  *                  514), a ONE-TX deposit -> request -> withdraw refused (513); after the delay Withdraw + CloseReceipt;
  *                  vault: a deposit without the same-slot crank refused (106 / 122), $1 on the live mark with spotAlign,
@@ -533,8 +533,11 @@ async function smoke(bed: SmokeBed): Promise<void> {
     ck.ok(legQty(p1, mK(s), SIDE.LONG) === 0n && legQty(p1, mK(s), SIDE.SHORT) === 0n, `smoke ${s}: closed again (netted fill, mode 4) (${st.smoke[`${s}.close`]?.sig}): ${bed.takerName} is flat on ${s}`);
   }
   // (b3) MULTI-LEG WithdrawCollateral (round 13 addition): the smoke taker as a cross — long BTC + short ETH, both legs
-  // OPEN — withdraws part of its collateral (RefreshLeg of both legs + their markets trailing, the client's
-  // withLegRefresh: SENT); capital + 1 atom is refused; then closed again
+  // OPEN — withdraws $1 of its collateral (RefreshLeg of both legs + their markets trailing, the client's withLegRefresh:
+  // SENT ONCE, its signature recorded before anything else is checked); the wallet delta is the exact check (the in-tx
+  // refreshes settle PnL / funding into capital, so the capital drop is $1 +- that). A refusal probe (capital + locked MM
+  // + 1 atom) is only NOTED: a pending gain settled in the same tx moves the limit. The cross is closed whenever the
+  // taker still holds a leg after this block, whatever the check said (a leftover leg would block the flash trade: 602).
   if (!done("cross.withdraw")) {
     const [sL, sS] = bed.syms, legsNow = async () => { const p = parsePortfolio((await acct(conn, bed.taker))!); return { p, l: legQty(p, mK(sL), SIDE.LONG), s: legQty(p, mK(sS), SIDE.SHORT) }; };
     if (!done("cross.open")) {
@@ -546,27 +549,40 @@ async function smoke(bed: SmokeBed): Promise<void> {
       }
       mark("cross.open", { sigs: [st.smoke[`cross.open.${sL}`]?.sig, st.smoke[`cross.open.${sS}`]?.sig] }); await conserve("the smoke's two-leg cross open");
     }
-    const x0 = await legsNow();
-    const wIxs = async (amount: bigint) => (await withLegRefresh(conn, [withdrawCollateral(n.P, n.VA, { portfolio: bed.taker, owner: O, destToken: fTok, amount })], { percolator: n.P })).instructions;
-    await freshen(bed.mani, sL, false, 25n); await freshen(bed.mani, sS, false, 25n);
-    const over = await simulate(conn, O, await wIxs(x0.p.capital + 1n)), W = 1_000_000n, ixs = await wIxs(W), sim = await simulate(conn, O, ixs);
-    let sig: string | null = null, got = 0n;
-    const bytes = new Transaction({ feePayer: O, recentBlockhash: PublicKey.default.toBase58() }).add(...ixs).compileMessage().serialize().length + 1 + 64;
-    if (sim.ok && x0.l > 0n && x0.s > 0n) { const w0 = await tokenBal(fTok); sig = await send("smoke.cross.withdraw", ixs); got = (await tokenBal(fTok)) - w0; await conserve("the smoke's multi-leg WithdrawCollateral"); }
-    const x1 = await legsNow();
-    const pass = x0.l > 0n && x0.s > 0n && !over.ok && sim.ok && got === W && x1.l === x0.l && x1.s === x0.s;   // capital drops by W +- what the in-tx RefreshLegs settle (funding / PnL): the wallet delta is the exact check
-    if (pass) mark("cross.withdraw", { sig, amount: W, cu: sim.cu, bytes, ixs: ixs.length, overCode: over.code, overName: over.name, legs: { [sL]: x0.l, [sS]: x0.s } });
-    ck.ok(pass, `smoke MULTI-LEG WithdrawCollateral: ${bed.takerName} holds LONG ${x0.l} ${sL} + SHORT ${x0.s} ${sS} (capital $${U(x0.p.capital)}, locked $${U(x0.p.totalLockedMm)}, IM $${U(x0.p.totalIm)}); withdrawing capital + 1 atom ($${U(x0.p.capital + 1n)}) with both legs open simulates ${over.name} (refused; withdrawing ALL capital is allowed whenever locked MM >= IM: equity after = locked MM); WithdrawCollateral $${U(W)} with the legs refreshed + both markets trailing (${ixs.length} ixs, ${bytes} B legacy, ~${sim.cu} CU) ${sig ? `SENT ${sig}: the wallet got $${U(got)}, both legs still open (capital $${U(x0.p.capital)} -> $${U(x1.p.capital)}: W + $${U(x0.p.capital - x1.p.capital - W)} settled by the in-tx refreshes)` : `NOT SENT: simulates ${sim.name}`}`);
+    const W = 1_000_000n, wIxs = async (amount: bigint) => (await withLegRefresh(conn, [withdrawCollateral(n.P, n.VA, { portfolio: bed.taker, owner: O, destToken: fTok, amount })], { percolator: n.P })).instructions;
+    let sent = st.smoke["cross.withdraw.sent"];
+    if (!sent) {
+      const x0 = await legsNow();
+      if (x0.l > 0n && x0.s > 0n) {
+        await freshen(bed.mani, sL, false, 25n); await freshen(bed.mani, sS, false, 25n);
+        const probe = x0.p.capital + x0.p.totalLockedMm + 1n, over = await simulate(conn, O, await wIxs(probe)), ixs = await wIxs(W), sim = await simulate(conn, O, ixs);
+        const bytes = new Transaction({ feePayer: O, recentBlockhash: PublicKey.default.toBase58() }).add(...ixs).compileMessage().serialize().length + 1 + 64;
+        ck.note(`smoke MULTI-LEG probe: WithdrawCollateral of capital + locked MM + 1 atom ($${U(probe)}) with both legs open simulates ${over.name} (expected a refusal unless a pending gain settles in the same tx)`);
+        if (!sim.ok) ck.ok(false, `smoke MULTI-LEG WithdrawCollateral $${U(W)} with both legs open simulates ${sim.name} — NOT sent`);
+        else if (!st.signatures["smoke.cross.withdraw"]) {
+          const w0 = await tokenBal(fTok), sig = await send("smoke.cross.withdraw", ixs), got = (await tokenBal(fTok)) - w0, x1 = await legsNow();
+          sent = st.smoke["cross.withdraw.sent"] = j({ sig, got, amount: W, cu: sim.cu, bytes, ixs: ixs.length, probeCode: over.code, probeName: over.name, capBefore: x0.p.capital, capAfter: x1.p.capital, legsBefore: { [sL]: x0.l, [sS]: x0.s }, legsAfter: { [sL]: x1.l, [sS]: x1.s } }); saveState();
+          await conserve("the smoke's multi-leg WithdrawCollateral");
+        } else ck.note(`smoke MULTI-LEG: a withdraw was sent before (${st.signatures["smoke.cross.withdraw"]}) but its result was not recorded — not sent again`);
+      } else ck.ok(false, `smoke MULTI-LEG: ${bed.takerName} does not hold both legs (LONG ${x0.l} ${sL}, SHORT ${x0.s} ${sS}) — nothing withdrawn`);
+    }
+    if (sent) {
+      const pass = BigInt(sent.got) === W && sent.legsBefore[sL] === sent.legsAfter[sL] && sent.legsBefore[sS] === sent.legsAfter[sS] && BigInt(sent.legsBefore[sL]) > 0n && BigInt(sent.legsBefore[sS]) > 0n;
+      if (pass) mark("cross.withdraw", sent);
+      ck.ok(pass, `smoke MULTI-LEG WithdrawCollateral: ${bed.takerName} holding LONG ${sent.legsBefore[sL]} ${sL} + SHORT ${sent.legsBefore[sS]} ${sS} withdrew $${U(W)} with the legs refreshed + both markets trailing (${sent.ixs} ixs, ${sent.bytes} B legacy, ~${sent.cu} CU) SENT ${sent.sig}: the wallet got $${U(BigInt(sent.got))}, both legs still open (capital $${U(BigInt(sent.capBefore))} -> $${U(BigInt(sent.capAfter))}: the in-tx refreshes settled the rest)`);
+    }
   }
-  if (done("cross.withdraw") && !done("cross.close")) {
+  if (!done("cross.close")) {
     const [sL, sS] = bed.syms, p = parsePortfolio((await acct(conn, bed.taker))!);
-    for (const [s, long] of [[sL, true], [sS, false]] as const) { const held = legQty(p, mK(s), long ? SIDE.LONG : SIDE.SHORT);
-      if (held > 0n) { await freshen(bed.mani, s, false, 25n); const sig = await send(`smoke.cross.close.${s}`, await fill(s, !long, held), [], 900_000); st.smoke[`cross.close.${s}`] = j({ sig, qty: held }); saveState(); } }
-    const p1 = parsePortfolio((await acct(conn, bed.taker))!);
-    const flat = !openLegs(p1).length;
-    if (flat) mark("cross.close", { sigs: [st.smoke[`cross.close.${sL}`]?.sig, st.smoke[`cross.close.${sS}`]?.sig] });
-    ck.ok(flat, `smoke MULTI-LEG: the two-leg cross of ${bed.takerName} closed again (netted fills ${st.smoke[`cross.close.${sL}`]?.sig} / ${st.smoke[`cross.close.${sS}`]?.sig}): flat, capital $${U(p1.capital)}`);
-    await conserve("the smoke's two-leg cross close");
+    if (done("cross.open") || openLegs(p).length) {
+      for (const [s, long] of [[sL, true], [sS, false]] as const) { const held = legQty(p, mK(s), long ? SIDE.LONG : SIDE.SHORT);
+        if (held > 0n) { await freshen(bed.mani, s, false, 25n); const sig = await send(`smoke.cross.close.${s}`, await fill(s, !long, held), [], 900_000); st.smoke[`cross.close.${s}`] = j({ sig, qty: held }); saveState(); } }
+      const p1 = parsePortfolio((await acct(conn, bed.taker))!);
+      const flat = !openLegs(p1).length;
+      if (flat) mark("cross.close", { sigs: [st.smoke[`cross.close.${sL}`]?.sig, st.smoke[`cross.close.${sS}`]?.sig] });
+      ck.ok(flat, `smoke MULTI-LEG: the two-leg cross of ${bed.takerName} closed again (netted fills ${st.smoke[`cross.close.${sL}`]?.sig} / ${st.smoke[`cross.close.${sS}`]?.sig}): flat, capital $${U(p1.capital)}`);
+      await conserve("the smoke's two-leg cross close");
+    }
   }
   // (b2) FLASH-STYLE: one transaction that borrows capital into a portfolio, trades through the AMM and gives the
   // borrowed amount back (portfolio collateral has no lockup BY DESIGN: liquidation keepers need atomic capital)

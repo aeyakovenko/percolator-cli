@@ -12,7 +12,7 @@ VERDICT: the rehearsal passed end to end on the frozen 1fe22d9 ELFs.
   account counts are identical. CU is within 0.1 %.
 - After the round-13 devnet upgrade keys were burned, every fund type of ours exited using only user-signed or
   permissionless instructions. That now includes the liquidator takeover portfolio, which r12's proof left out.
-- Mainnet DRY: 36 ok, 0 failed. No third party is in the way.
+- Mainnet DRY on the final committed script: 35 ok, 0 failed. No third party is in the way.
 - All the smoke FAILs along the way were bugs in my own NEW smoke check (section 3, 13-13e). None of them was the protocol.
 
 ------------------------------------------------------------------------------------------------------------------------------------
@@ -64,8 +64,8 @@ zero. /home/ubuntu/build-tree was not read except the frozen dir.
     /home/ubuntu/r13-staging/cli-8f8a626, pins d8dee78, V2_ROUND=12.
   - Shape: BTC + ETH, IM 500 / MM 250; module insurance + buffer pools (delay 300); vault lockup / delay 300; ctx cooldown
     300; cross 18.99x vs the AMM; liquidator portfolio $80.
-  - 38 ok. The first attempt died with an empty "ERR" right after creating the test mint, a transient; the resume (01b)
-    finished it.
+  - 38 ok. The first attempt died with an empty "ERR" right after creating the test mint. Cause not determined; the resume
+    (01b) finished it.
   - Mirror ids: core 3oWTJe5D…, vault CqJ5dg3j…, Dex 2mhreesU….
 02 canary $10, round-12 client [PASS, 14 ok]
 03 mirror keepers + liquidator started from the round-12 client copy [PASS]
@@ -115,10 +115,10 @@ zero. /home/ubuntu/build-tree was not read except the frozen dir.
    - vault $1: DepositVault 3taGTZAQ… (live mark + spotAlign) -> RequestWithdrawVault 2HFimAS4… -> after lockup + delay
      WithdrawVault 5iDTjAFM… paid $0.999359 (pvQueuedPayout $0.999019 read before the crank). Receipt closed.
    - FLASH trade SENT 2qJEQy7D…: deposit $2 -> open 214 BTC -> close -> withdraw $2, one tx, 26,836 CU (r12: ~26.9k).
-   NEW MULTI-LEG WithdrawCollateral SENT 1kRGMB7FeWr4XLsGWPSKsRVdfDdTY2av3HxMG48dNyvb3veqYRntrospQxKaY3LL4jBmAFXE5dX5yKnwzJs3rDU:
+   NEW MULTI-LEG WithdrawCollateral SENT (executed version of (b3); see the note below on the committed version) 1kRGMB7FeWr4XLsGWPSKsRVdfDdTY2av3HxMG48dNyvb3veqYRntrospQxKaY3LL4jBmAFXE5dX5yKnwzJs3rDU:
    - The smoke taker held LONG 322 BTC + SHORT 10431 ETH (opened PgUPrcCY… / 3rMgTdYC…). Both legs were refreshed and both
      markets trailing: 3 ixs, 459 B legacy, 6,221 CU. $1.000000 arrived, both legs stayed open.
-   - capital + 1 atom with both legs open was refused 108.
+   - capital + 1 atom with both legs open was refused 108 in this run. That probe is RACY (see (c)).
    - Closed again: 3P2Ye6mV… / 3Vw6Gwu7….
    Why 13 -> 13d failed. All of these were MY check, NOT the protocol:
    (a) 13: the multi-leg withdraw LANDED, but my check demanded capital drop == exactly $1. The in-tx RefreshLegs settle
@@ -133,8 +133,19 @@ zero. /home/ubuntu/build-tree was not read except the frozen dir.
        On the flash bed's cross at the IM limit (P3), the same probe gets 107 insufficientMargin for
        capital + lockedMm - IM: the IM test binds on a two-leg portfolio as the source says.
        NOT compared on d8dee78 bytes: the only live bed with those bytes (flash-liq-bc2a0c6) has its cross flat now (P2).
-   (d) 13d: the per-market "flat" checks ran before that run's close. 13e is clean.
-   The fixes are in the script: the pass rule is wallet delta == W with the legs unchanged; the probe is capital + 1.
+   (d) 13d passed (b3) WITHOUT any code change after 13c: only the sign of the pending PnL differed. The per-market "flat"
+       checks ran before that run's close. 13e is clean.
+   Side effect of the failed attempts: each of 13, 13b, 13c and 13d SENT one $1 multi-leg withdraw, four in all. All of it
+   went back to the funder: the taker was emptied at the end of the smoke.
+   COMMITTED (b3) DIFFERS FROM WHAT RAN HERE. It was restructured after 13e. It typechecks, but it was NOT re-executed on
+   devnet: the rehearsal round is burned and wound down, so its AMM cannot fill any more. Changes:
+   - The withdraw is SENT ONCE. Its result is recorded in the state file before any check, and a rerun never sends it
+     again.
+   - pass = wallet delta == $1 and both legs unchanged.
+   - The refusal probe (capital + locked MM + 1 atom) is only a NOTE. A pending gain settled in the same tx moves the limit,
+     so it can never fail the smoke.
+   - The cross close runs whenever the taker still holds a leg, whatever the check said. A leftover leg would otherwise
+     block the flash trade (602).
 14 all six NEW round-13 upgrade authorities set to none (--final) [PASS]
 15 BURN-VERIFIED EXIT PROOF (R13_EXIT_PROOF=yes, steps 0/2/3 on manifest-v10-devnet.json) [PASS: 47 ok, 0 failed, ONE run;
    r12 needed two]
@@ -187,7 +198,9 @@ F2 one-tx deposit -> withdraw [PASS, identical to bc2a0c6]:
 F15: final conservation OK. Driver stopped. The flash-bed upgrade keys are NOT burned (test bed, as for bc2a0c6).
 
 ------------------------------------------------------------------------------------------------------------------------------------
-5. MAINNET DRY (mainnet-dry.txt; clean env; read / simulate only): 36 ok, 0 failed, exit 0
+5. MAINNET DRY (mainnet-dry.txt; clean env; read / simulate only; FINAL committed script): 35 ok, 0 failed, exit 0
+   The first DRY, on the pre-fix script, had 36 ok. The difference is the market, not the script: the cross no longer
+   needs a top-up, so that check is absent. The canary still needs $3.97.
 ------------------------------------------------------------------------------------------------------------------------------------
 - Round-12 programs: code == v9, all six authorities NONE.
 - THIRD-PARTY GATE OK. Two other portfolios exist; one is the liquidator's.
@@ -206,7 +219,10 @@ F15: final conservation OK. Driver stopped. The flash-bed upgrade keys are NOT b
 - Every devnet keeper had its own scratch dir, settings, pause and log files, and was stopped through its own lock files.
 - The burn sub-command refuses any manifest whose cluster is not devnet.
 - Devnet SOL: the funder went 429.19 -> 424.97, ~4.2 SOL in all (mirror + new round + flash bed + freeze bed). No airdrops.
-- Secrets: logs grepped for `api-key=[^*]` and `Bearer [^*]`. The only hits are the mask patterns in the scripts.
+- Secrets:
+  - logs grepped for `api-key=[^*]` and `Bearer [^*]`: the only hits are the mask patterns in the scripts;
+  - a literal grep of the ~/.helius and ~/.pyth contents over this dir, scripts, src and tests: no hit.
+- typecheck:scripts: the same 15 _lg-devnet.ts errors exist in the pristine 8f8a626 copy, so they predate this branch.
 
 ------------------------------------------------------------------------------------------------------------------------------------
 7. OPEN ITEMS / OPERATOR NOTES
@@ -217,5 +233,7 @@ F15: final conservation OK. Driver stopped. The flash-bed upgrade keys are NOT b
   the round-12 liquidator would log "ALARM core … NOT the pinned build" (detectLeanCode). That is a log line only, but noisy.
 - At cutover: update LEAN_MAINNET + README; back up ~/.config/solana/lean-v2-1fe22d9/*-keypair.json; the round-12
   liquidator portfolio ($125) needs the liquidator key.
-- One check not done: multi-leg WithdrawCollateral was not compared on d8dee78 bytes (see 13c). It is source-identical and
-  r12's smoke did not have the check.
+- Not done:
+  - multi-leg WithdrawCollateral was not compared on d8dee78 bytes (see 13c). It is source-identical and r12's smoke did
+    not have the check;
+  - the committed (b3) control flow was not re-executed on devnet (see 13).
