@@ -1,0 +1,4 @@
+14:28:16.261 LANDED  LQ.vlad-BTC-mode1 [kim] Liquidate mode 1 BTC leg of Fg9D9p2d (victim before: capital 10.158022 lockedMm 9.499975 legs BTC:2:3800,ETH:1:126666) into DmSjVnXQ (expect lands (takeover)) code=null 5UjYTLhYctRrzqwJkDX8nSajfUuDb9CzwKLWQMhdj6y546DZafPBoE41S16wy12LjMoN5D9rXUzC4AtNzFNMTxpv | dUSDC 0.978500 | inv ok
+14:28:16.279   victim after: {"capital":"2671744","im":"9214952","lockedMm":"4607476","legs":[{"m":"ETH","side":1,"raw":"126666","posPnl":"0"}]}
+14:28:17.519 REFUSED LQ.vlad-ETH-mode1 [kim] Liquidate mode 1 ETH leg of Fg9D9p2d (victim before: capital 2.671744 lockedMm 4.607476 legs ETH:1:126666) into DmSjVnXQ (expect lands, or 103/1xx if healthy after the BTC takeover) code=116 4EviyxZoMYackUKG4Jp2NTTE4b87tso99pfQcTeDFGPtSzC7AGwfZfP6wbbxyroahYhxP4iosYLe3j14CUjgNrXe | dUSDC 0.000000 | inv ok
+14:28:17.526 vlad after: {"capital":"2671744","im":"9214952","lockedMm":"4607476","legs":[{"m":"ETH","side":1,"raw":"126666","posPnl":"0"}]}

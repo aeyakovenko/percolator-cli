@@ -1,0 +1,4 @@
+14:34:45.362 BTC before: {"mark":"55000000000","status":0,"insurance":"217109763","insFronted":"12890237","buffer":"18164179","oiL":"22000","oiS":"22000","rewardAccrued":"19107"} realizedPool 0.000000 totalPosPnl 0.000000
+14:34:46.763 LANDED  LQ.wes-BTC-mode0-big [kim] Liquidate mode 0 BTC leg of CHWubieU (victim before: capital 24.666337 lockedMm 22.500000 legs BTC:2:18000) (expect lands; shortfall > buffer -> WINDDOWN) code=null 2uVZKLCnjCY4YGUqVgK7UbFX8xkomVqR31JtWUk61MHUmLnQbsNooa3e3MHurLbvps9Xfhchp3UCM4oB8wb5SuBC | dUSDC 0.000000 | inv ok
+14:34:46.773   victim after: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+14:34:46.780 BTC after: {"mark":"55000000000","status":1,"insurance":"230000000","insFronted":"0","buffer":"0","oiL":"22000","oiS":"4000","rewardAccrued":"19107"} realizedPool 52.440279 totalPosPnl 0.000000 cumBadDebtPaid 20.000000

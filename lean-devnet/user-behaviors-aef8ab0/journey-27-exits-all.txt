@@ -1,0 +1,17 @@
+14:41:08.033 tara tara-X: {"capital":"83945722","im":"0","lockedMm":"0","legs":[]}
+14:41:09.396 OK   WX3.tara.withdraw-all [tara] WithdrawCollateral of ALL capital $83.945722 2Q6byK14d6dJB1nEj6T4BYoVbXsARbyAaaizdUL8F3ucctF2x4y6rYJ7q4SMLw1kWAkkbej1FZXtPVUicgeRnaoK | dUSDC 83.945722 | inv ok
+14:41:10.545 OK   WX3.tara.close-account [tara] CloseAccount (portfolio rent back to the owner) VHm3Aoan1iw4HJFmtmteGmNCNeuc5mSs5ThVZbuSfuxRHZFEheicUU7MAddpkatJoGjRRYFmvLzYosmd3uuMiNV | dUSDC 0.000000 | inv ok
+14:41:10.560 axel axel-X: {"capital":"39880147","im":"0","lockedMm":"0","legs":[]}
+14:41:11.790 OK   WX3.axel.withdraw-all [axel] WithdrawCollateral of ALL capital $39.880147 2P1DmuVssqvSAUFwfPRDNRTSegMEBm3VAray8hmMtqsMEP8etQtd5GfPa4oaN5W78xkWV1VrQrgjvL1UnuFMsteq | dUSDC 39.880147 | inv ok
+14:41:13.026 OK   WX3.axel.close-account [axel] CloseAccount (portfolio rent back to the owner) 5gXqf88xE2BWAauVDbqUJEWeVHNtcNFupmYgKSxEfaPQSmZY7FxGbPyGJtkPwBN6RggCgw6P1DFetzCBZ6eXFESR | dUSDC 0.000000 | inv ok
+14:41:13.047 kim kim-X: {"capital":"149691051","im":"0","lockedMm":"0","legs":[]}
+14:41:14.365 OK   WX3.kim.withdraw-all [kim] WithdrawCollateral of ALL capital $149.691051 2KogG5uJzSpjWm1nJLHdMVFCSKU7D92CBGh7vEmoxKK5LjT6RV2kWzaJSZiJEb3FtgfTMdiUBWVSFLVLmNN5qg7P | dUSDC 149.691051 | inv ok
+14:41:16.109 OK   WX3.kim.close-account [kim] CloseAccount (portfolio rent back to the owner) 3fYni9MELAjpZ4uXnRqJzmSwGvsF9joHg6w4BJtEMYpKjQWkx4rdUVun6R2tqiSYpXp5oyAp71wNKyGmUaA9Ny9i | dUSDC 0.000000 | inv ok
+14:41:16.129 bob bob-X: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+14:41:17.386 OK   WX3.bob.close-account [bob] CloseAccount (nothing to withdraw) 4LjezWyrGWG5Z3KuYGhwsQy8cwCKX5FP8qMCYnT1dwWeRa3Mzy2Dwx1qAWhKjbj6LBmp6uuwkJ1thuh2Wco5Q21G | dUSDC 0.000000 | inv ok
+14:41:17.406 wes wes-X: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+14:41:18.642 OK   WX3.wes.close-account [wes] CloseAccount (nothing to withdraw) wt96aBAArSCR23ng8G33DyBVQF1RFx9L9rUXXgF5ib2vnR59qvuMpN9zzdsmfR1CpudUK3LwDcsi2sNcWNwUQZR | dUSDC 0.000000 | inv ok
+14:41:18.662 bart bart-X: {"capital":"0","im":"0","lockedMm":"0","legs":[]}
+14:41:19.839 OK   WX3.bart.close-account [bart] CloseAccount (nothing to withdraw) 4CwUkz3ZXd5FDs8rzqveQL3NCuUb3etbS3TY7khzAC4uXGkjgZPFBfUBKARWxjypGdJ1HhDU7qmyGdjW1akv1VCh | dUSDC 0.000000 | inv ok
+14:41:21.967 OK   BN4.exit.withdraw-all [ben] WithdrawCollateral of ALL capital $1.000000 59PRDMYNoHHoukWqpGnm7NN3qQbwx6VjZsdo5UCUYkfVGECzLEiFLSRK8jLrNJm7pNx5KeSjPENYFcTEq98DVN7x | dUSDC 1.000000 | inv ok
+14:41:23.216 OK   BN4.exit.close-account [ben] CloseAccount (portfolio rent back to the owner) 4n2yapdYT17Wga2ofcQBaYaRayNFdsegLdrJKq2BdKeh7i5xRW3W6LRmNTJC2HNjxHGibHHAfgkPDhyDAkb4NV5v | dUSDC 0.000000 | inv ok

@@ -1,0 +1,4 @@
+14:26:51.649 OK   IV.wd [ivy] Withdraw 60000000 shares, minPayout 60.000000 (pred) | predicted 60.000000 (live floor(burn*I/S) 60.000000, cap 60.000000) | I 300.000000 F 0.000000 S 300000000 4mHVdge5jPpY8WdY42Hpx9XwB1QA95YsMEXfBReyCSbeT8t7yDr15P56F3eAoGGxivbz45Y24Cdjm1WgmhoLheWH | dUSDC 60.000000 | inv ok
+14:26:52.888 OK   IV.close [ivy] CloseReceipt (rent back) 2YTcxhaFRpfb5yGG5sjT7Qj8xA3Prqceoa86mnfeaWJyuzz3SqqhTMHBj5wzCV6AYkungLnUKGQdvDJY6rtT55f4 | dUSDC 0.000000 | inv ok
+14:26:54.180 OK   BO.wd [bo] Withdraw 30000000 shares, minPayout 30.000000 (pred) | predicted 30.000000 (live floor(burn*B/S) 30.000000, cap 30.000000) | B 50.000000 F 0.000000 S 50000000 4XYzwR8GaNogTMS8uEjheH9fs72512cvmbKz9R773M3d4aMMPyujtRR337YhTk9cjeqb7foYWb2g69ntcXe9Uob5 | dUSDC 30.000000 | inv ok
+14:26:55.407 OK   BO.close [bo] CloseReceipt (rent back) 4zpEhV1CqYDwZfF9pwhKSzYtP1bCJKL2nXh3B8PC77P7AgrDM9x74Ka2jJsVZ2U6ZFxzoNVf4dfZ94wWXkDY7o2y | dUSDC 0.000000 | inv ok

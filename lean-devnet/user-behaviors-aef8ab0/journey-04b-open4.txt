@@ -1,0 +1,12 @@
+14:26:09.556 OK   BN4.open [ben] create portfolio GemJEB986F8Wr8MEXdVRRU9Xh8bvhJoMPUJQzaqkWSuX + InitPortfolio + DepositCollateral $20.000000 2wxWTxv16ujZaPSF69cTYzhU9oFuqGREWZwA6H1mUD4Bg229ybxM5inTyJZY1xC4nfwk9yJdUTYJJEef3mckRmjA | dUSDC -20.000000 | inv ok
+14:26:10.811 OK   BN4.short-BTC.0 [ben] SHORT BTC fill 0 toward 4000 units ($200.000000); held 0 2zQcm8f4CMawxGq1Mm4R2WtFhTuwBVrUhCXEwtjLTK6FxadLDvpSQyDxXDwmXRTbGaHRoQmsZSfYLmex9L1sg5a4 | dUSDC 0.000000 | inv ok
+14:26:12.088 OK   BN4.short-BTC.1 [ben] SHORT BTC fill 1 toward 4000 units ($200.000000); held 2985 3dNEDcfaTkkcvCwUcxAseoBPi3dJeDg3qEws3xYodUgDXpywnRmxfcpToqGkbnSJtcAsX5Eh7AwdZkinERdkwMAN | dUSDC 0.000000 | inv ok
+14:26:12.112 ben: {"capital":"14754974","im":"10000000","lockedMm":"5000000","legs":[{"m":"BTC","side":2,"raw":"4000","posPnl":"0"}]}
+14:26:14.347 OK   BN4.long-ETH.0 [ben] LONG ETH fill 0 toward 26666 units ($40.000000); held 0 22xGMYds7jRj1vEJDCe3NSwuQ5o71C88uPJKur7GJq1NvXZkL8guJR9iYHKE9jiCbyhEBnSMZbm25XFHUR2QA6we | dUSDC 0.000000 | inv ok
+14:26:14.373 ben: {"capital":"13718969","im":"11999950","lockedMm":"6000000","legs":[{"m":"BTC","side":2,"raw":"4000","posPnl":"0"},{"m":"ETH","side":1,"raw":"26666","posPnl":"0"}]}
+14:26:16.646 OK   LN4.open [lena] create portfolio BARhrrPg1M2rWWCgPppV1GaTrtnJMMKKzPHsXW15p6rC + InitPortfolio + DepositCollateral $30.000000 4rd6HuNnQ4pwWn6NxjhTTyoAy1k5DcfmY2d9UY6CqBtnkf9m1JjzvdtFHaauSaYerca4KWrq9ogHppDcJTT8akAM | dUSDC -30.000000 | inv ok
+14:26:18.139 OK   LN4.short-ETH.0 [lena] SHORT ETH fill 0 toward 133333 units ($200.000000); held 0 sfjo6FhfxeaAqF4KyWBNYPHww9xQ6DLRjZjjygMr1TsDgnFH5g6KTG3WYARseFF9Hr4HqUJQ427FHcbhBy1PFPd | dUSDC 0.000000 | inv ok
+14:26:19.372 OK   LN4.short-ETH.1 [lena] SHORT ETH fill 1 toward 133333 units ($200.000000); held 99523 4jyAEJttYgGskVe9XZTc9obB8Six6dVpQ5vDUe8XhPk746xQ1Ra5URQVMjPrCRED74WS6fwac8TSASnGB18Vf575 | dUSDC 0.000000 | inv ok
+14:26:19.400 lena: {"capital":"24780051","im":"9999975","lockedMm":"4999988","legs":[{"m":"ETH","side":2,"raw":"133333","posPnl":"0"}]}
+14:26:21.965 OK   LN4.long-BTC.0 [lena] LONG BTC fill 0 toward 2000 units ($100.000000); held 0 3cyRfdodhprVRc1AHyCU2ReDBiMtCvYtcEzsH3MYU6MuCMGQmJnzMU9CY7BCCMFxE8oVbLCpHZQVNAi7NCL12uR1 | dUSDC 0.000000 | inv ok
+14:26:21.991 lena: {"capital":"22190039","im":"14999975","lockedMm":"7499988","legs":[{"m":"ETH","side":2,"raw":"133333","posPnl":"0"},{"m":"BTC","side":1,"raw":"2000","posPnl":"0"}]}

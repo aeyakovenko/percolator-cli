@@ -1,0 +1,402 @@
+199 rows (197 distinct ids); every row's invariant check: 199 ok / 0 bad
+result: OK = landed as the user intended | FAIL <code> = the user's intended step was refused | REFUSED <code> = a
+misuse attempt sent WITHOUT preflight and refused on chain | LANDED = a misuse attempt that landed | NOTE = operator row
+
+VR.lara.dep1                       lara  OK                                            -100.000000 inv ok  2epAM58kPK2FT8PbMxQb5HtVPrnBsLXz1r1WQxzFPKLVACzX6vPwZvvZY2GgFsL9cwaL8Ya6DDKAb37XNfMccBeF
+    DepositVault $100.000000 on a fresh receipt pv1 (before: totalShares 1099622024, LP capital 1054.038775 lockedMm 47.499988)
+VR.lou.dep1                        lou   OK                                             -60.000000 inv ok  4NfAGay6HZMkkzWK19VcTFyhpitVi6Hv6RzfpLyZi2pg2qqTNgEQYXtXRky1Sojg9XMzxK8rCtqzZQ6EpRZSRbsZ
+    DepositVault $60.000000 on a fresh receipt pv1 (before: totalShares 1199448018, LP capital 1154.038775 lockedMm 47.499988)
+VR.liv.dep1                        liv   OK                                             -80.000000 inv ok  3FjWTAy9kFfr2LVvDNotLJNRGWraC1hVp3YdSqfa1f5oBQXYNgPu5ZZ3K5yJctEbnv4CrP2YdSJE1pyqRjJNfB6W
+    DepositVault $80.000000 on a fresh receipt pv1 (before: totalShares 1259343614, LP capital 1214.038775 lockedMm 47.499988)
+VR.lara.req1                       lara  OK                                              +0.000000 inv ok  5QPvjGcwFZ5uVRocRYovGhKMfmfHuAsY8KQVzeDwE6V95NrEZ9yxwSwA1h1MzshGUeffML3WYgcwL2c15k7UGVxa
+    RequestWithdrawVault 99825994 of 99825994 shares (receipt pv1)
+VR.lou.dep2-while-lara-queued      lou   OK                                             -40.000000 inv ok  4hhrUvjzXvZCR9dPU4auy9H4xfzPQLYu48NA485nhWMPKEafUepDNepdWuN2cEbfWM4gjxmgVBn7empSYyx6FRdb
+    DepositVault $40.000000 on its receipt pv1 (before: totalShares 1339204409, LP capital 1294.038775 lockedMm 47.499988)
+VR.liv.req-half                    liv   OK                                              +0.000000 inv ok  28YDihRfhkEBxwAk1t4peUaDJRFzUXCHyXWWoRSRN9vn13ZQDvJvgB86NLxe42cd5zaihwGQLgWtuDv3dxj6tghq
+    RequestWithdrawVault 39930397 of 79860795 shares (receipt pv1)
+VR.lara.cancel                     lara  OK                                              +0.000000 inv ok  GcBQgLkYwTS64DwTerkhM1LfRE2jd4EWQhH29ssEtj4bkgxp3QsxdhHUURyppkBebj9Q1JVByUUevWF2tuGioBo
+    CancelWithdrawVault (queued 99825994, exitCap 99.999999) on receipt pv1
+VR.lara.cancel-twice               lara  LANDED                                          +0.000000 inv ok  2PB57WFJasC6JTUQceb3pCgTypWvhw6ap4y8fk4xQaYT5ANUW1z1DbycN4DNiLuKzKBmJz6Aaz3X2eLs3t1XhL7d
+    CancelWithdrawVault again with nothing queued  [expect: refused or idempotent]
+VR.lara.req2-requeue               lara  OK                                              +0.000000 inv ok  4wVquij9rA8Rm98LzMrtdEHQSDpJgmhr1cLL1rezv2zY8LgkGL9Nc3AUbQkfzufRuYvRzUcyo32xpDKtHYa87ZSU
+    RequestWithdrawVault 99825994 of 99825994 shares (receipt pv1)
+VR.liv.req-again-while-queued      liv   REFUSED 515                                     +0.000000 inv ok  5XoXdSWxWcTd25JcKyi3pBgwqJDzPf598yJz38pGRMpuaUxQifLkeZDsxHRjPqzJ9Hj3JpHcySsLA5UdaoUcijf9
+    RequestWithdrawVault of the other half while half is queued  [expect: refused (pending != 0)]
+IV.deposit                         ivy   OK                                             -60.000000 inv ok  5qWuZt8EmzvmsQakvU9KZMdRieg7BH47KaG8eB54PLNKS2kuK1ZVfAC8JNLDKWCDg2jRRcGv8aVTHkF11csvMr44
+    INSURANCE ETH Deposit $60.000000 (NAV I+F = 200.000000: I 200.000000 F 0.000000 B 20.000000; S 200000000; predicted mint 60000000)
+IV.request                         ivy   OK                                              +0.000000 inv ok  eoFbnBERMw4CiAgnkC7oNs4ooWco4wUs4LXN4oHt3K4eAUAKtWXWiyMAHLDroyJZfRVsKSazNijf6MkNbaAdjnZ
+    RequestWithdraw 60000000 shares (predicted exitCap floor(sh*(I+F)/S) = 60.000000)
+IV.cancel                          ivy   OK                                              +0.000000 inv ok  2DqJRPAB55uvKCm1pqyuQJZhiQn2XmnXqzXLQa7U1pniNoTgsSQx9NK5ajySuMMKPr4zz2sP5M6wya8sAUbCSP4o
+    CancelWithdraw (queued 60000000, exitCap 60.000000)
+IV.requeue.request                 ivy   OK                                              +0.000000 inv ok  cs8cpho7TU9GS7fG41NCdicAfaWXrbDDYEySodPhRUG8WBwqA9G6GBSACX31sMjYEvB4sk3C96qWLYW9kQVqqDk
+    RequestWithdraw 60000000 shares (predicted exitCap floor(sh*(I+F)/S) = 60.000000)
+BO.deposit                         bo    OK                                             -30.000000 inv ok  u88oobaWvezj6Z46VMngZKvDGGLVTihemD2JQSfQN3xedFuy7xpmMSmZiHj1kYhtkAjQj3hZVtLqtx2BJSogLGc
+    BUFFER BTC Deposit $30.000000 (NAV B = 20.000000: I 200.000000 F 0.000000 B 20.000000; S 20000000; predicted mint 30000000)
+BO2.deposit                        bo    OK                                              -7.000000 inv ok  XVNxDmhWiYTy3RtbrbHnMvEQMQ2dhYqeG6qNXb4Zcj8Rys3KFjWptNpHns6ZdkAZVPAvvm3n27aj1LXjQ8wBftP
+    BUFFER ETH Deposit $7.000000 (NAV B = 20.000000: I 260.000000 F 0.000000 B 20.000000; S 20000000; predicted mint 7000000)
+BO.request                         bo    OK                                              +0.000000 inv ok  3CJ491u1NZWFTLGZnGPeReieiMuj3AP9dx6o8ipFT7mao485eN89WChD4RDZdB69cj9HEUxWKAEELxmVvqWVxm4j
+    RequestWithdraw 30000000 shares (predicted exitCap floor(sh*B/S) = 30.000000)
+BO.cancel                          bo    OK                                              +0.000000 inv ok  41ytC1Cg8ds5efT9rbxLUNY4zYTVGf7wj58zErtcAncnNoyr8br3oMTKtFQzoDExEbGDHN91T5ND4pnxap7K6AkX
+    CancelWithdraw (queued 30000000, exitCap 30.000000)
+BO.requeue.request                 bo    OK                                              +0.000000 inv ok  49BGEnNkqjEnNPJZZdydP4oTrJwvjmh4RTkxRmNwJW334dSuWJ8k9ELyAARLam9z2aNCApKa2V2mL1yxuzQS5KfQ
+    RequestWithdraw 30000000 shares (predicted exitCap floor(sh*B/S) = 30.000000)
+IH.deposit                         ivy   OK                                             -40.000000 inv ok  3b1SxzYy1baCL82tZwJgrDWZCFCgVpf9fvsrRyG4TNFWo4JfpAppsXxsQtGvV7UzCbwB1XcH33HckYbjBtM2jo8R
+    INSURANCE ETH Deposit $40.000000 (NAV I+F = 260.000000: I 260.000000 F 0.000000 B 27.000000; S 260000000; predicted mint 40000000)
+IB.deposit                         ivy   OK                                             -30.000000 inv ok  4UDjAu8JTCjQshra894Kzzp1GQFDeCxg9pG9Noez2Wpjm5PPqXkVdD5g9ob3hQMWrY7N62nQzJuYKZAJTfARzWZe
+    INSURANCE BTC Deposit $30.000000 (NAV I+F = 200.000000: I 200.000000 F 0.000000 B 50.000000; S 200000000; predicted mint 30000000)
+TA3.open                           tara  OK                                            -100.000000 inv ok  46p6pNxLzmemYBqEJNzuvTdxBWj8G271GpZE1USpUs8fpvm7upwMBxLrHcd6Ukb6Q3rDW9v8VKWQ52WQ22dbf5zz
+    create portfolio PfHuJXgcTQkSPxu6yT3Qs4jcxBve4dh7TYihhPjPfrS + InitPortfolio + DepositCollateral $100.000000
+TA3.long-BTC.0                     tara  FAIL 602 oracleAmm.invCapExceeded               +0.000000 inv ok   (superseded)
+    LONG BTC fill 0 toward 8000 units ($400.000000); held 0
+TA3.short-ETH.0                    tara  FAIL 602 oracleAmm.invCapExceeded               +0.000000 inv ok   (superseded)
+    SHORT ETH fill 0 toward 200000 units ($300.000000); held 0
+VD3.open                           vlad  OK                                             -20.000000 inv ok  3jUizkauXs8oqKSAPr64yJ9KSwQhCi7XSWJcsH4nhXhtLqQSeo8myC85KXSDyiJJxrUuNQGm38NJH4W58W9fY2JF
+    create portfolio Fg9D9p2dobaA2g6qe56FJa3tLAJGHufDN6eV6sFvEnLD + InitPortfolio + DepositCollateral $20.000000
+VD3.short-BTC.0                    vlad  OK                                              +0.000000 inv ok  4fNgTeiREDNV7rvUfV3aXqMijzs4fqMWjTiZujS1kx6gjqZ87kRLDMHCcUvE7fAG9R1khe8ZqhL5dbWLcR2hRKPY
+    SHORT BTC fill 0 toward 3800 units ($190.000000); held 0
+VD3.short-BTC.1                    vlad  OK                                              +0.000000 inv ok  44HrqK61SmgKsDLeAacJtTCALQXfU8gpAUxzmGi8ifLCEMEW6cT8XTXUVvTZsP7qkhugc6SpRhHK5syusBzJk5t9
+    SHORT BTC fill 1 toward 3800 units ($190.000000); held 2985
+VD3.long-ETH.0                     vlad  OK                                              +0.000000 inv ok  f5gGtmmMWjc2c9UvKNX8mVQL6mzgbCiVRu6hnKyEgcFqJ1VNTcAxsLe96uKqypHG5LewjkeHAFzbxWqRHUNkn4e
+    LONG ETH fill 0 toward 126666 units ($190.000000); held 0
+VD3.long-ETH.1                     vlad  OK                                              +0.000000 inv ok  4Znt2dH7nwt4XyZRczDeFvKBmhBU2fzV2zzcocHHNrdujxJ62SLRXcD5hDf9k6sEgeBqn5MZ5QmNDFFCuzkpybo8
+    LONG ETH fill 1 toward 126666 units ($190.000000); held 99523
+VE3.open                           vera  OK                                             -10.000000 inv ok  5ayRcddLjfDbCG2WPMX1HqV3yxDQ5hmwpJuURffC8M6NydmRsfjgRnrukLoFezvozegpyfNgUMmyU3wb9zoMv78F
+    create portfolio 8HyuvWxQzdiwMceeHqiSTnqnrmXGynBy8Wk3N2Crzw6p + InitPortfolio + DepositCollateral $10.000000
+VE3.short-BTC.0                    vera  OK                                              +0.000000 inv ok  nir5LRSQFSoaozSkxAPXpzpZEH1BzgYhESwZ2LrAJhBd6EQyi1rcj91yxnmm766rKDyL2NyZ4x9RhwS4ZwX6mz5
+    SHORT BTC fill 0 toward 3800 units ($190.000000); held 0
+VE3.short-BTC.1                    vera  OK                                              +0.000000 inv ok  23s75LTF2tQFNyjWjfU3ewWW4rmNrZLZgo1KKRW8x85AKJ3JF4dJ5HeovMKp6DJdAmEGCAHZ5sqB9fXdtAMcVokA
+    SHORT BTC fill 1 toward 3800 units ($190.000000); held 2985
+KI3.open                           kim   OK                                            -150.000000 inv ok  5tM3SWeDuVG7zXZ7ZGUuYPqv52jYEK7VZsmXqvGMfQF3iQUuFjRUkmdwr7MjrY4XN7DYBgfeHDRkanopQuDbN7NB
+    create portfolio DmSjVnXQ5ChxKJD7qFLbWdrGKnAQiaYnNeqhWPBX4ZLs + InitPortfolio + DepositCollateral $150.000000
+AX3.open                           axel  OK                                             -30.000000 inv ok  5KJYyDqZwCbFL6wVBWEGNf7nd9orPzYXLQoaEG5ysXVeJYbjX6P3EZtFB1RnWK1kuAsuKshLN7XgjpouWWkJDqpJ
+    create portfolio 8KJuNQxYD8mNG9ngaz3n3iwwstK7GAXm5rxg2ndzAD6n + InitPortfolio + DepositCollateral $30.000000
+AX3.short-ETH.0                    axel  OK                                              +0.000000 inv ok  3DmkX4MaTNCBdFNhrcQCPTtodL5kgW66F9sWvTUpRVRtWy9YuMcyAucNNooBFAU5HHa3FiLnLRBwcgfawNGNeCSW
+    SHORT ETH fill 0 toward 66666 units ($100.000000); held 0
+BA3.open                           bart  OK                                              -8.000000 inv ok  2Dt8RuyTWuWqMiestqUAf4miEWzsRNaCsJYsh452oYQFMnVrKFQzCKgoMUQJ7QbJ7jEuh1Qcs6jvJHCYTftbZmV6
+    create portfolio CZBjakPE1qdjnpu8qFosBgxVwcnQt9vwPuWtTNrKTwrN + InitPortfolio + DepositCollateral $8.000000
+BA3.short-BTC.0                    bart  OK                                              +0.000000 inv ok  5Diaaoa9P6TTbDfb9zLBUBpJbTKtCjMA8jfBwnKbMoyJX4cwc5XWSr7MPP57swih5oaZ5oPeE6SrsR7bpoBC4hP9
+    SHORT BTC fill 0 toward 3000 units ($150.000000); held 0
+TA3.long-BTC.0                     tara  OK                                              +0.000000 inv ok  SQhDY4SwDxnTJCYDZqcuL2xLBYDtpZxBNeGPE4DkWVGcG6xCAXt1guwES3dT7VGX95jncZEaCQL4rngRhgmHFLi
+    LONG BTC fill 0 toward 8000 units ($400.000000); held 0
+TA3.long-BTC.1                     tara  OK                                              +0.000000 inv ok  uynP27ALsrXWGWD8xoVXnSyECvJeUkKFzpBoG3vT13LwwjP96zDB3PdqvqJo4Shj9M5ri9GzWroyrsKDYQ2gkCr
+    LONG BTC fill 1 toward 8000 units ($400.000000); held 2985
+TA3.long-BTC.2                     tara  OK                                              +0.000000 inv ok  34N99wkPf1cxxiYMNVZEjPrnKxPwywLVZhjUwnpCRRyyLnKqFV1HF8MmzdVZbaU6LraXchVoMdSwPn4ZYTfXxi5b
+    LONG BTC fill 2 toward 8000 units ($400.000000); held 5970
+TA3.short-ETH.0                    tara  OK                                              +0.000000 inv ok  VvFMAKKvnzjzn61cMqnXvqyivymXsR4yQAu7j4gncTgE7SURtQvJB6oHXZmXfXrM3FPecx6NFgdanqXrZSJiyeh
+    SHORT ETH fill 0 toward 200000 units ($300.000000); held 0
+TA3.short-ETH.1                    tara  FAIL 602 oracleAmm.invCapExceeded               +0.000000 inv ok  
+    SHORT ETH fill 1 toward 200000 units ($300.000000); held 99523
+BB3.open                           bob   OK                                             -48.000000 inv ok  5DKgr8A5S8zSsfZ41Nj5TAEw4TeYQ8xtE7xxXo5oPVXN63vcGhQMo51KLoCjQcMmxUJKSsNwswGHVsCKQ2XXUMjS
+    create portfolio 8WNHBQLBYeCtuxNGXZpvaaUWfgTnhYrN6oqjC1HsJwcv + InitPortfolio + DepositCollateral $48.000000
+BB3.long-ETH.0                     bob   OK                                              +0.000000 inv ok  vyASW8KD6HFZtgtrU8YVfYbVpEqYnzbqFYx64PDn77btxs9wuHG7VDrkDvfJnxrWUQEtVvsUB8EEu9BDTCmzHk1
+    LONG ETH fill 0 toward 600000 units ($900.000000); held 0
+BB3.long-ETH.1                     bob   OK                                              +0.000000 inv ok  2Mxw5TeRzfwo5E7A6hkKbJcE9GRnnWm2tvmgVfSFos8kFiLA5hSJXeyYso9MqeaKZcLSAPA5uWUEMVe8Wi29ywyV
+    LONG ETH fill 1 toward 600000 units ($900.000000); held 99523
+BB3.long-ETH.2                     bob   OK                                              +0.000000 inv ok  4Sy86qyrUQZ8skSJbQhzuH6S3n34SFpzgznjmRnCasyuN8duJqe3aGHquZSsDrHJt4PES4bbkmESbBnabaqUsBuU
+    LONG ETH fill 2 toward 600000 units ($900.000000); held 199046
+BB3.long-ETH.3                     bob   OK                                              +0.000000 inv ok  wPfkJixG25izKBK5wpuTjmJhSaqB9yguf6cEvaYSSZhPcXkVZE87fingwXmVph97PoxLUXc48M1LWkaUDZTzBCK
+    LONG ETH fill 3 toward 600000 units ($900.000000); held 298569
+BB3.long-ETH.4                     bob   OK                                              +0.000000 inv ok  twCnm5ooeGFpky2eRqCcLCrLeyMrSrrLyMDybTEAyYbnJRWeunPjMfrxDktZGf3HauqGXdxEbaM8FRmhTyqARfj
+    LONG ETH fill 4 toward 600000 units ($900.000000); held 398092
+BB3.long-ETH.5                     bob   OK                                              +0.000000 inv ok  2tT5nj3gJvL4hd9FfNdMPpxu3vtkGf5NFsB9EH6cWyyNCKZYmnpuDgxfAxojnycmipXyxSzERgVEM4uDo4vZSZtm
+    LONG ETH fill 5 toward 600000 units ($900.000000); held 497615
+WS3.open                           wes   OK                                             -48.000000 inv ok  64Gp21XsnhnbTTroWVxXUuqdNCWRTQ3KN95mzUueBKhBexL6pmWiESUb5BJos1LwK9BTFWzwE2NX2pLdgc622xHM
+    create portfolio CHWubieUi7s1ibC7mZUTVeQAik5wp97vF5J2ReZnm566 + InitPortfolio + DepositCollateral $48.000000
+WS3.short-BTC.0                    wes   OK                                              +0.000000 inv ok  25UH71RDTfMAuDcvtEQtSuUXs2kF9F5FtoTkNkSUULZNrefpaaVgg2NzV9zdP44VgwRi65hzaZ4Lic6ZYhpBLLDj
+    SHORT BTC fill 0 toward 18000 units ($900.000000); held 0
+WS3.short-BTC.1                    wes   OK                                              +0.000000 inv ok  2x6kyqnZ1hG2beEMQ26SrWEjJQPBoowe7iyMhQ69Az5vLUjgBAW2qusPmVwPd9kMwkYQkDYJDegdhswH77A7XA3d
+    SHORT BTC fill 1 toward 18000 units ($900.000000); held 2985
+WS3.short-BTC.2                    wes   OK                                              +0.000000 inv ok  J4TYULNN7mo6GJVVX9yBQNuMt4nMj4gxmU9vEVdmXhuTDYH1c9ymzt9xCStfdoxtfnQ1M674rMhEYyRd788qfkW
+    SHORT BTC fill 2 toward 18000 units ($900.000000); held 5970
+WS3.short-BTC.3                    wes   OK                                              +0.000000 inv ok  3D5ukrEKR5mWSxtMoetyQaJwb299VwyVXXkw6z3qHnjh99K3NrPLw7vy2nimNW6mVHR4WPEdY7UppsyCK98PJ2Ve
+    SHORT BTC fill 3 toward 18000 units ($900.000000); held 8955
+WS3.short-BTC.4                    wes   OK                                              +0.000000 inv ok  2TTdrnqmQEZN5u5TjXqWZ1f1ZsQdYiZoeUaCtpHd96NNsXwUbFgqWxRPrZp1DuPiBjacKhZKqVonNuDZccoeUn6E
+    SHORT BTC fill 4 toward 18000 units ($900.000000); held 11940
+WS3.short-BTC.5                    wes   OK                                              +0.000000 inv ok  4CmG6v9tfFevydig7UhP7uCaknoYcmzEoGP9d8568ywSpL9W2N4MJ4kownhdxn9Ymcu1A5g7ctsEEprcP2oFvBVb
+    SHORT BTC fill 5 toward 18000 units ($900.000000); held 14925
+WS3.short-BTC.6                    wes   OK                                              +0.000000 inv ok  55m5XHdfPeFGCH2Y2htzEqEoubsnct9GA2JXPv4zLL9Yc9VB9EU9Qzeg9ZzszYKSmGvNfb8tY1bKbcARNfEV4DTX
+    SHORT BTC fill 6 toward 18000 units ($900.000000); held 16415
+BN4.open                           ben   OK                                             -20.000000 inv ok  2wxWTxv16ujZaPSF69cTYzhU9oFuqGREWZwA6H1mUD4Bg229ybxM5inTyJZY1xC4nfwk9yJdUTYJJEef3mckRmjA
+    create portfolio GemJEB986F8Wr8MEXdVRRU9Xh8bvhJoMPUJQzaqkWSuX + InitPortfolio + DepositCollateral $20.000000
+BN4.short-BTC.0                    ben   OK                                              +0.000000 inv ok  2zQcm8f4CMawxGq1Mm4R2WtFhTuwBVrUhCXEwtjLTK6FxadLDvpSQyDxXDwmXRTbGaHRoQmsZSfYLmex9L1sg5a4
+    SHORT BTC fill 0 toward 4000 units ($200.000000); held 0
+BN4.short-BTC.1                    ben   OK                                              +0.000000 inv ok  3dNEDcfaTkkcvCwUcxAseoBPi3dJeDg3qEws3xYodUgDXpywnRmxfcpToqGkbnSJtcAsX5Eh7AwdZkinERdkwMAN
+    SHORT BTC fill 1 toward 4000 units ($200.000000); held 2985
+BN4.long-ETH.0                     ben   OK                                              +0.000000 inv ok  22xGMYds7jRj1vEJDCe3NSwuQ5o71C88uPJKur7GJq1NvXZkL8guJR9iYHKE9jiCbyhEBnSMZbm25XFHUR2QA6we
+    LONG ETH fill 0 toward 26666 units ($40.000000); held 0
+LN4.open                           lena  OK                                             -30.000000 inv ok  4rd6HuNnQ4pwWn6NxjhTTyoAy1k5DcfmY2d9UY6CqBtnkf9m1JjzvdtFHaauSaYerca4KWrq9ogHppDcJTT8akAM
+    create portfolio BARhrrPg1M2rWWCgPppV1GaTrtnJMMKKzPHsXW15p6rC + InitPortfolio + DepositCollateral $30.000000
+LN4.short-ETH.0                    lena  OK                                              +0.000000 inv ok  sfjo6FhfxeaAqF4KyWBNYPHww9xQ6DLRjZjjygMr1TsDgnFH5g6KTG3WYARseFF9Hr4HqUJQ427FHcbhBy1PFPd
+    SHORT ETH fill 0 toward 133333 units ($200.000000); held 0
+LN4.short-ETH.1                    lena  OK                                              +0.000000 inv ok  4jyAEJttYgGskVe9XZTc9obB8Six6dVpQ5vDUe8XhPk746xQ1Ra5URQVMjPrCRED74WS6fwac8TSASnGB18Vf575
+    SHORT ETH fill 1 toward 133333 units ($200.000000); held 99523
+LN4.long-BTC.0                     lena  OK                                              +0.000000 inv ok  3cyRfdodhprVRc1AHyCU2ReDBiMtCvYtcEzsH3MYU6MuCMGQmJnzMU9CY7BCCMFxE8oVbLCpHZQVNAi7NCL12uR1
+    LONG BTC fill 0 toward 2000 units ($100.000000); held 0
+VR.liv.wd-half                     liv   OK                                             +39.999999 inv ok  T6aptNKbGWnAfyjNK7unxiMoZ7QwavXvY8ooqc1sEhKUXF2XANxnRZ8koz2yzwzdwEQdBp3bPKvpxujjE1fv4pH
+    WithdrawVault 39930397 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 39.999999; exitCap 39.999999; LP capital 1372.908905 lockedMm 11.320688 S 1379134806)
+VR.liv.dep2-after-wd               liv   OK                                             -20.000000 inv ok  24ktBXEsbu6uVwNg9ttqK458HeSDpd7fq9u4zP9eNpyd3H2H7ZNEqmXPKdMyBMww48fw6ynFETpmzRj2iN4zPuK7
+    DepositVault $20.000000 on its receipt pv1 (before: totalShares 1339204409, LP capital 1332.908906 lockedMm 11.320688)
+VR.lara.wd                         lara  OK                                             +99.999999 inv ok  2H5hCJ1Ghs125YaGJEJUrw3bGZSteguQYWwY7AsyDHo2YmfAvGTm3PqD6Cpc46JfSKtNTop1LkUqeraTdZyTfbas
+    WithdrawVault 99825994 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 99.999999; exitCap 99.999999; LP capital 1352.908906 lockedMm 11.320688 S 1359129642)
+VR.liv.req-rest                    liv   OK                                              +0.000000 inv ok  3zZYUc9JX1hADXUv7XFnr5CzmMoGY1jsQeq2DoJgRTCwUuf8NqtFGqxeJAPR5SqFWV1a5XyAiHirDLmBc3TNqJVy
+    RequestWithdrawVault 59855631 of 59855631 shares (receipt pv1)
+VR.lou.req-all-held                lou   OK                                              +0.000000 inv ok  3kXcAkmTHr64ywDxWCqGszqsWTACNpiqLM7t7DBfCqAkmhj97visUBswcKK15PGNWaHAEmAwcpTeWZPr4E6oVPuE
+    RequestWithdrawVault 99825993 of 99825993 shares (receipt pv1)
+IV.wd                              ivy   OK                                             +60.000000 inv ok  4mHVdge5jPpY8WdY42Hpx9XwB1QA95YsMEXfBReyCSbeT8t7yDr15P56F3eAoGGxivbz45Y24Cdjm1WgmhoLheWH
+    Withdraw 60000000 shares, minPayout 60.000000 (pred) | predicted 60.000000 (live floor(burn*I/S) 60.000000, cap 60.000000) | I 300.000000 F 0.000000 S 300000000
+IV.close                           ivy   OK                                              +0.000000 inv ok  2YTcxhaFRpfb5yGG5sjT7Qj8xA3Prqceoa86mnfeaWJyuzz3SqqhTMHBj5wzCV6AYkungLnUKGQdvDJY6rtT55f4
+    CloseReceipt (rent back)
+BO.wd                              bo    OK                                             +30.000000 inv ok  4XYzwR8GaNogTMS8uEjheH9fs72512cvmbKz9R773M3d4aMMPyujtRR337YhTk9cjeqb7foYWb2g69ntcXe9Uob5
+    Withdraw 30000000 shares, minPayout 30.000000 (pred) | predicted 30.000000 (live floor(burn*B/S) 30.000000, cap 30.000000) | B 50.000000 F 0.000000 S 50000000
+BO.close                           bo    OK                                              +0.000000 inv ok  4zpEhV1CqYDwZfF9pwhKSzYtP1bCJKL2nXh3B8PC77P7AgrDM9x74Ka2jJsVZ2U6ZFxzoNVf4dfZ94wWXkDY7o2y
+    CloseReceipt (rent back)
+LQ.vlad-BTC-mode1                  kim   LANDED                                          +0.978500 inv ok  5UjYTLhYctRrzqwJkDX8nSajfUuDb9CzwKLWQMhdj6y546DZafPBoE41S16wy12LjMoN5D9rXUzC4AtNzFNMTxpv
+    Liquidate mode 1 BTC leg of Fg9D9p2d (victim before: capital 10.158022 lockedMm 9.499975 legs BTC:2:3800,ETH:1:126666) into DmSjVnXQ  [expect: lands (takeover)]
+LQ.vlad-ETH-mode1                  kim   REFUSED 116                                     +0.000000 inv ok  4EviyxZoMYackUKG4Jp2NTTE4b87tso99pfQcTeDFGPtSzC7AGwfZfP6wbbxyroahYhxP4iosYLe3j14CUjgNrXe
+    Liquidate mode 1 ETH leg of Fg9D9p2d (victim before: capital 2.671744 lockedMm 4.607476 legs ETH:1:126666) into DmSjVnXQ  [expect: lands, or 103/1xx if healthy after the BTC takeover]
+LQ.vera-BTC-mode1-half             kim   LANDED                                          +0.489250 inv ok  46iqFhok5Fbcbmy7XesZHDBrR4g4y2VzQy6Jvw5W2EMjtS9CBTqx47YnyRCkznjahfXFGHgqfHPQanf2BCCKUWXj
+    Liquidate mode 1 reqQty 1900 BTC leg of 8HyuvWxQ (victim before: capital 5.079021 lockedMm 4.750000 legs BTC:2:3800) into DmSjVnXQ  [expect: lands (partial takeover)]
+LQ.vera-BTC-again                  kim   REFUSED 116                                     +0.000000 inv ok  2AnSs9uu3uBnfRkF5a3XHsoka57bBM61EveXt8SLSdvMCsqS7TpamkqpXXHixw816EAesDm6Kt5sQoaoGUfGWwTJ
+    Liquidate mode 1 BTC leg of 8HyuvWxQ (victim before: capital 1.193357 lockedMm 2.446250 legs BTC:2:1900) into DmSjVnXQ  [expect: 116 (remainder healthy) or lands]
+VE4.close-BTC-bilateral            vera  LANDED                                          +0.000000 inv ok  4gmguENtQ3JrHETo2NjoKKrHse62k8p9SYPc4PcA7B1SHV4mg54XbNbPxuM1nbfHixgWpvTguRwnbLrFQCJ33sy7
+    op-23 netted fill: taker BUYS 1900 BTC (taker legs [{"m":"BTC","side":2,"raw":"1900","posPnl":"0"}]; LP BTC leg before: L 3585; insFronted 0.000000 oiL 32585 oiS 32585)  [expect: lands]
+VD4.close-ETH-LPgrow               vlad  LANDED                                          +0.000000 inv ok  4KgLh1QonQ4sMfxMxSSYBRd7zJkLHxkgapXk965cjv53XnythgCJWMq1tyCUgdTvdcox9PWwuyAcVF1ibMq1taGB
+    op-23 netted fill: taker SELLS 126666 ETH (taker legs [{"m":"ETH","side":1,"raw":"126666","posPnl":"0"}]; LP ETH leg before: L 182385; insFronted 0.000000 oiL 932855 oiS 932855)  [expect: lands]
+KI4.close-BTC-LPflip               kim   LANDED                                          +0.000000 inv ok  DWQPF7AXzgjebMRBb4VzH5za27QVmn14pFY6x63EcrDDV5zU4Yu8oV22ZPs6YiKYrF8KsfaQYVA8AUptHjc5ksW
+    op-23 netted fill: taker BUYS 5700 BTC (taker legs [{"m":"BTC","side":2,"raw":"5700","posPnl":"0"}]; LP BTC leg before: L 1685; insFronted 0.000000 oiL 30685 oiS 30685)  [expect: lands]
+VD4.close-ETH-LPgrow2              vlad  LANDED                                          +0.000000 inv ok  4SgQCVhL4P8LLi16kdkM7mTiTjJRwGQEuoqEDacpV7cfNJXXo1eX6J2umoS4crQowhPHL7ExeEZTHNaaLzKZFspn
+    op-23 netted fill: taker SELLS 27143 ETH (taker legs [{"m":"ETH","side":1,"raw":"27143","posPnl":"0"}]; LP ETH leg before: L 281908; insFronted 0.000000 oiL 932855 oiS 932855)  [expect: lands]
+KI4.close-BTC-LPopen               kim   LANDED                                          +0.000000 inv ok  7V4Pm8xBhD8eZByTXkSYsqPkRXYZhmkfnuBABGRVmUymkgA6iaqzg1R37UyfZUmmA59J8W4oZEUMQAkx5zW1N62
+    op-23 netted fill: taker BUYS 4015 BTC (taker legs [{"m":"BTC","side":2,"raw":"4015","posPnl":"0"}]; LP BTC leg before: flat; insFronted 0.000000 oiL 29000 oiS 29000)  [expect: lands]
+VE4.exit.withdraw-all              vera  OK                                              +3.571100 inv ok  uWbJMfCiNqrGJxCbaBXGurRun19a4nqhQAd2BTzavEs6fnKdeQjMGrbGQAnaNzNdzEFdPomK24RDuoboHQa6kfm
+    WithdrawCollateral of ALL capital $3.571100
+VE4.exit.close-account             vera  OK                                              +0.000000 inv ok  HRJ1XjFVrb8sLTAtumF4zfwenxQrwPwZMGvL6R7FHwxsobdHtTektX5eRkMztVWHA9YxDFz4TSjy2yprayysNzT
+    CloseAccount (portfolio rent back to the owner)
+VD4.exit.withdraw-all              vlad  OK                                              +7.058119 inv ok  4Knd9QXTeWAXiTtX8Be4BW3BDbK62HFZnTa3hjnBqXHvyFYaP1jvypcyS8v4nzcz9hTYPFjNrUZNHQ3mJASrbsdM
+    WithdrawCollateral of ALL capital $7.058119
+VD4.exit.close-account             vlad  OK                                              +0.000000 inv ok  2GL2Gqf4f8iEKzaNfPWa64wF214gVTdoZaAvzSQp24YpbLv3NM8tdXhjfu5FemR9RkvSogxEF4kTKDYMvuZt7ds5
+    CloseAccount (portfolio rent back to the owner)
+KI4.close-BTC-LPgrow               kim   LANDED                                          +0.000000 inv ok  28nk1zTeAtamrXQUVSeiZ5yUFwZNumu32DbEJwy9qAUept11up2bM8b8NRGTYuwMi4d9LSBAmsW9kW6G2BS4ru6T
+    op-23 netted fill: taker BUYS 1030 BTC (taker legs [{"m":"BTC","side":2,"raw":"1030","posPnl":"0"}]; LP BTC leg before: S 2985; insFronted 0.000000 oiL 29000 oiS 29000)  [expect: lands]
+RC1.open                           rob   OK                                             -60.000000 inv ok  MbXE5T88xe5Y9swdqe9BWLj1VadzcQymbntNKAh3ePTWvmErdnUUuJM1nVfi7KdrbEZyEhfkDwzJ8dFwwbaaU2A
+    create portfolio 6NPvVhjzcoq4WqChSkYbAuc5M1uDHwp86jGyjxCVzA5N + InitPortfolio + DepositCollateral $60.000000
+RC1.short-BTC.0                    rob   OK                                              +0.000000 inv ok  4JybWbUxXUyoocreNSYV5rhNG59tujEwcVLH6Q9XG8GbJBEmmRjB54rwj6L7XA3ckQa4tx1Z2fR6KBMBLSM7EoNm
+    SHORT BTC fill 0 toward 9708 units ($500.000000); held 0
+RC1.short-BTC.1                    rob   OK                                              +0.000000 inv ok  5exNjQxpDSoG43m3gjM1HPYTRc5fSBHuT8uoYZrfWucvmaG6p1bZgFsk5ViqPPjsqTVbE2RtxxwJH25ziufctnnR
+    SHORT BTC fill 1 toward 9708 units ($500.000000); held 2985
+RC1.short-BTC.2                    rob   OK                                              +0.000000 inv ok  9jSqmoviftUGQgBaFMPNu5LCfc9QaxQxZcAwaQP17se24x38YbS18a12kbtfuS9DEhHmtNXf85T2usYCrWQ7RQk
+    SHORT BTC fill 2 toward 9708 units ($500.000000); held 4015
+RC1.short-BTC.3                    rob   OK                                              +0.000000 inv ok  c5DqLQdWyzg8GDrdHmLBSqxRob5VmKsuuXnnnGgiqT4DzcXkmnycH8eAdB5ntidfLX4vj1aFvYZErGs3vfgKNpv
+    SHORT BTC fill 3 toward 9708 units ($500.000000); held 7000
+RC1.close.close.BTC.0              rob   OK                                              +0.000000 inv ok  MCwXpsDFxiYNGiHyDVfwukcqdggTxW8F3PnnF2P1ErvU7p4rFibH9WktQXv3QB8zGR9tfXx4ixxCmZzGaRJ8H9P
+    close SHORT BTC 9708 units (NETTED fill of exactly the held size)
+RC1.close.close.BTC.1              rob   OK                                              +0.000000 inv ok  4wweYUYiyDiwdo67riErraS7sV1S85Hi8AexXHzvcQMZucTF487SvnvbH67zGvXcKRHfTpLAWRfX41vL3qRUcVgU
+    close SHORT BTC 6723 units (NETTED fill of exactly the held size)
+RC1.close.close.BTC.2              rob   OK                                              +0.000000 inv ok  5s3apgTgjmBUGbNKJW3HVzpzG1isrEJWSJF5PucxbmFaY2QUCjvMLy1WFN2RYVHQQSNPvUXS4C4iDreVckun7VtB
+    close SHORT BTC 4015 units (NETTED fill of exactly the held size)
+RC1.close.close.BTC.3              rob   OK                                              +0.000000 inv ok  5y99N9JET8QB7RXecertqFx8baad5tcdWHDbVYZnK9JKF5qbRM8C1LvoudPubA2fErQEMo3Y5eN7bxGpdvUTPHW6
+    close SHORT BTC 1030 units (NETTED fill of exactly the held size)
+RC1.exit.withdraw-all              rob   OK                                             +58.950092 inv ok  3xMQivm5Qb4VESwWMtGmvd7ZPja5GqFWhpFiMfMiPxECpXbVJ5dfpg2GVQVgFnR7h9BoMSR7KVrkraETzWmBHKct
+    WithdrawCollateral of ALL capital $58.950092
+RC1.exit.close-account             rob   OK                                              +0.000000 inv ok  mjzmXBqgJnvSQmuXk2J5RB4vf8c7tNJSRMKvbVE17zERhce9o44bDdXn6A6Mfiabjv52xJtvHvSNuZoHtqDsqkz
+    CloseAccount (portfolio rent back to the owner)
+R3-BTC.start-epoch                 rob   OK                                              +0.000000 inv ok  4ULGjZF1BA67RZD6M5RW7KJwvEdH3rEPL9nmUub26RnzqsLK2h3Y6NcX2bfMe6e9pdqqBgkRwUz18zsB97CcWnew
+    StartEpoch BTC (pot = rollover 0.000000 + accrued 1.183043; minBatch 1.000000; market status 0)
+R3-BTC.bid.rob                     rob   OK                                              +0.000000 inv ok  TJxG1mFRzuA9NqpAHs8zHfYrqmQ8yoWnHzMB28hPpsm56gNHwqDZUsdoRZofHVmDXCuDP9f13UMbKqrttaaompQ
+    SubmitBid 7000001 lamports of wSOL
+R3-BTC.bid.ria                     ria   OK                                              +0.000000 inv ok  4p5Dxykz1HU8JeP9tgFJ4qGB8ffRR7syvojjdzDM1BN9x5NMByC1GksVsxnpEJfJAyCG9CWjcjYEVQ48E6ZxpUMr
+    SubmitBid 3000002 lamports of wSOL
+R3-BTC.settle                      rob   OK                                              +0.000000 inv ok  3RmmhjX1ZF3s1tKrwTbnevhWpsCHS1roojrmTGDoo4XosX3ud55tDneA5JHj5J1nADABtMC5eHVHckVaz7wUTYEu
+    SettleEpoch (permissionless)
+R3-BTC.claim.rob                   rob   OK                                              +0.740522 inv ok  kypdWgWzpeiXQQPZEABi5kuAAP3F8A2r3f7oh9XPdhCybBTTSgj6AA6ubuS971cxzNsvhR5TcDKreoxY6iWdgWk
+    ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.740522; Q 1183043 B 10000003 Bvirt 1183043 quotePaid 1057890 claimedQuote 0)
+R3-BTC.claim.ria                   ria   OK                                              +0.317367 inv ok  4apAbCKXZ4CiPGeSQ3MabjKfns4vbDwrrJkUciSybqjkbW9vkGSUWHgNoccczM77btjyrxmGYawuE8Cwnr4gAxZ
+    ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.317367; Q 1183043 B 10000003 Bvirt 1183043 quotePaid 1057890 claimedQuote 740522)
+LQ.bart-BTC-mode0                  kim   LANDED                                          +0.000000 inv ok  35VLr1uPUq4eit5ns7NZPmyEb5xiWw5T6Wu6TQZfvnxode3iT9xFoS2dSJgL6pqCSxbYsqGtTq3KByF3qm8vcbzk
+    Liquidate mode 0 BTC leg of CZBjakPE (victim before: capital 4.134442 lockedMm 3.731250 legs BTC:2:2985)  [expect: lands (bankruptcy, buffer pays, longs ADL'd)]
+TA3.close-long-BTC-adl.0           tara  OK                                              +0.000000 inv ok  2mJuXDCmiVqUnqAcFZLGwRkpLtx2K4v5oZn1aHukPgo3hopPwpq7aXBKv8277yjCs1Ya9rk9DWQJPRaqGE2CVhNo
+    close LONG BTC after ADL: mode-1 CLOSE 2985 (close cap 7176 = floor(raw 8000 * oiLong 26015 / rawBasisLong 29000); ETH leg open; limit = mark - 50 bps)
+TA3.close-long-BTC-adl.1           tara  OK                                              +0.000000 inv ok  48HpAfhM7VpHxf8zecQ4sR42F7Y3zxYwhnM57ffcu32MUnCdU9cXEPxjCrKXbgKGBMH3KUmjSDtv4HoVtvDChZFk
+    close LONG BTC after ADL: mode-1 CLOSE 2985 (close cap 4191 = floor(raw 4672 * oiLong 23030 / rawBasisLong 25672); ETH leg open; limit = mark - 50 bps)
+TA3.close-long-BTC-adl.2           tara  FAIL 125 legNotFound                            +0.000000 inv ok  
+    close LONG BTC after ADL: mode-1 CLOSE 2985 (close cap 3160 = floor(raw 3523 * oiLong 22000 / rawBasisLong 24523); ETH leg open; limit = mark - 50 bps)
+TA3.withdraw-profit                tara  OK                                             +40.000000 inv ok  2CeNJPoJCa7M8sfPRSy317vPgLFs9PCnJwhgoKfSbj98zomq5Gdk9S17bKG88bTKPhPrzRGeWrU4Rw8cZeuty8nn
+    WithdrawCollateral $40 with the ETH leg open (principal + realised BTC gain)
+LN4.close-BTC-adl-netted-LPopen    lena  LANDED                                          +0.000000 inv ok  T7LKXGNUST7yw411ELuuZvdAQEVQ3SPUCxJQe1HSkviSVaaSDAxRXNhcbguiyABqf5QbnuJ3vxyQ8rSe3Y7zajv
+    op-23 netted fill: taker SELLS 1794 BTC (taker legs [{"m":"ETH","side":2,"raw":"133333","posPnl":"0"},{"m":"BTC","side":1,"raw":"2000","posPnl":"0"}]; LP BTC leg before: flat; insFronted 3.250085 oiL 22000 oiS 22000)  [expect: lands]
+IH.request                         ivy   OK                                              +0.000000 inv ok  2ZF7sCsApYbKmQ1BgsJXELU8ELehVrLZqUhYEQeDAqxcCtvhL8VuLdvEpULMVkbb6HNtNxPp3aWW9hfcHuNRTsB5
+    RequestWithdraw 40000000 shares (predicted exitCap floor(sh*(I+F)/S) = 40.000000)
+IN.deposit                         ines  OK                                             -50.000000 inv ok  4yKG7NFhbMubse9BrXxMN1YreLdnVQhRuiKkmqe4bvqnppPyLFU7SeTvWANfPKd65VgNNDsFkSVhvBCSmsMihsPw
+    INSURANCE ETH Deposit $50.000000 (NAV I+F = 240.000000: I 240.000000 F 0.000000 B 27.000000; S 240000000; predicted mint 50000000)
+IN.request                         ines  OK                                              +0.000000 inv ok  39dtNQ8WoDbKPhiVrLRQDnnfJUUGcp2AEghGRtqNMMSJc15M6eZJ6XZCK3puJaAi1T89C1MzGxDMZzdvAWJVxvkS
+    RequestWithdraw 50000000 shares (predicted exitCap floor(sh*(I+F)/S) = 50.000000)
+IN2.deposit                        ines  OK                                             -25.000000 inv ok  4aGAjaBggmtXLPWZwANfUmwPahMstdVyXWMCfP8VTAc21E26cJAq4YyP7g4EggxbCouYJA5SzXVpydPn74EQVCpn
+    INSURANCE ETH Deposit $25.000000 (NAV I+F = 290.000000: I 290.000000 F 0.000000 B 27.000000; S 290000000; predicted mint 25000000)
+XF3.refresh-winner-cross-ETH       axel  OK                                              +0.000000 inv ok  3Q4sza3kPyyJ7Yy63PSgV3mFGxNb5i3o3c2ghUviFJd3njycsDaxnV7zfkF1jJwANecezTqnTu4zSn5U1TG2vskA
+    RefreshLeg ETH leg of 2qLR2Q5H (permissionless; a WINNER before the losers -> fronted from ETH insurance)
+XF3.refresh-winner-axel-ETH        axel  OK                                              +0.000000 inv ok  3aHL7Vp7Uzkpqu57ZDhKtkjCHLd8ueK2Sgmd9LHu63jrcGfqAiJNWJbPjx5q7ZszppAAiTHc1kdSQHVCtAwZxT2N
+    RefreshLeg ETH leg of 8KJuNQxY (permissionless; axel's own winner)
+XF3.refresh-winner-tara-ETH        axel  OK                                              +0.000000 inv ok  2eU16uix2v8E6nHTrYQeCzDzLmb5D5867wFXwdy7keqUjre2g61ZWDfdncNPvBDbdEyRK8XhV3ht2qAApYpMKeEq
+    RefreshLeg ETH leg of PfHuJXgc (permissionless; tara's winning short ETH)
+LN4.close-ETH-winner-fronted       lena  LANDED                                          +0.000000 inv ok  5GHMLve9F7yNU8moLKwhKhtLM2LgsTyf2QfCu8GP2wLm6vVNZLzf15FiRvkN8HDVdDcvUxAVqEk21X6zhXXRBR2T
+    op-23 netted fill: taker BUYS 133333 ETH (taker legs [{"m":"ETH","side":2,"raw":"133333","posPnl":"0"}]; LP ETH leg before: L 309051; insFronted 102.798066 oiL 932855 oiS 932855)  [expect: lands]
+LN4.close-ETH-winner-fronted2      lena  LANDED                                          +0.000000 inv ok  S3Gx1zy4nsEzKd3efj5Me1oP1aNZ78iSgxhiyPBVcSV4qPS5oRUGP3adwX6yoCrkf2pEiWGCxf4grP1Jy7Xtj9z
+    op-23 netted fill: taker BUYS 33810 ETH (taker legs [{"m":"ETH","side":2,"raw":"33810","posPnl":"0"}]; LP ETH leg before: L 209528; insFronted 93.572688 oiL 833332 oiS 833332)  [expect: lands]
+LN4.exit.withdraw-all              lena  OK                                             +55.949969 inv ok  4rR8SYU1kUdqeNsQAKCkJK3Mzht6f1yC9Uf9QwEksi3F45rofU9MKDtLeFS4h8pzPttNhGTSie2GT4sMkVN7huR2
+    WithdrawCollateral of ALL capital $55.949969
+LN4.exit.close-account             lena  OK                                              +0.000000 inv ok  5g6oQemmKKAjmxLmWet8K5pktgFWsNWuEfF7jts1n8dn1UkvNUdvv5rFjMn83ERAJsdgJstYAS2kL4i71s4QE9EZ
+    CloseAccount (portfolio rent back to the owner)
+LQ.wes-BTC-mode0-big               kim   LANDED                                          +0.000000 inv ok  2uVZKLCnjCY4YGUqVgK7UbFX8xkomVqR31JtWUk61MHUmLnQbsNooa3e3MHurLbvps9Xfhchp3UCM4oB8wb5SuBC
+    Liquidate mode 0 BTC leg of CHWubieU (victim before: capital 24.666337 lockedMm 22.500000 legs BTC:2:18000)  [expect: lands; shortfall > buffer -> WINDDOWN]
+WD2.p3.probe.0.BTC.PfHuJX          kim   REFUSED 116                                     +0.000000 inv ok  szyw1c4bUSunEH97VSU6iVao8uetXaP1ewbctZNzDftvrQEwYsY2sJSKAzVqTpYAnJipxt6pRxCq6xqzgvEeZCF
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of PfHuJXgc  [expect: lands]
+WD3.p3.clear.0.BTC.PfHuJX          kim   LANDED                                          +0.000000 inv ok  HAW9KWw1yHoHAr6eQxymEP8HxcbQ448mFMKVzaoi5fAYnut4w3fXb8q2WusgY74MvV21t4iPUPKYQbwXxhXFzmx
+    ClearDeadLeg BTC leg of PfHuJXgc (side 1 raw 3523)  [expect: lands]
+WD2.p3.probe.0.BTC.2qLR2Q          kim   REFUSED 116                                     +0.000000 inv ok  4USGEHfd2CaV9FadXVtS7YvVFLsJRU7DXATQuRPdNAdxird9H7KA6TiHQwArSY1nKo2mC6hH7Dm3GRaJiw83yHM3
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of 2qLR2Q5H  [expect: lands]
+WD3.p3.clear.0.BTC.2qLR2Q          kim   LANDED                                          +0.000000 inv ok  3c6RoBGb74dqQFKgtvqPYfgPqW5NnfC7nWGqTVz9Ysu8SYBYbxsPXkT5DAokvgRBXnJUa9fBK7TUsC9xfaVor2jM
+    ClearDeadLeg BTC leg of 2qLR2Q5H (side 1 raw 19000)  [expect: lands]
+WD2.p3.probe.0.BTC.DD1UFj          kim   REFUSED 116                                     +0.000000 inv ok  4N1tBR35NdVQgMh82Bs5bTrVKGx2muPFfo99m6tpLsYkmdgYESJ5Hxoqduu7tNQtMU15FgvsxyFuJVMhm9Uc7bQC
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of DD1UFjpk  [expect: lands]
+WD3.p3.clear.0.BTC.DD1UFj          kim   LANDED                                          +0.000000 inv ok  4UYY8RepTvrdQEwfLfV4yEnKJShMihhASAiSHVWwMkHKUdThbtPzfehogcpHbK1XYJGHFqJJ1TTe3xSSHRDXmnR4
+    ClearDeadLeg BTC leg of DD1UFjpk (side 1 raw 2000)  [expect: lands]
+WD2.p3.probe.0.BTC.GemJEB          kim   LANDED                                          +0.000000 inv ok  2pxvRthwZ6GvptxvqjLCX1g7LpwanAE9kyBUP583GcFBnHMCg9RQW2dKRC2bgtS7womQ5z7vceHSmvTHZCsmJrpK
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of GemJEB98  [expect: lands]
+WD3.p3.clear.0.BTC.GemJEB          kim   REFUSED 122                                     +0.000000 inv ok  2nFVAq7hKwCRrmTxvVKNervn2EfwgSvMDvyg46CGT1LZfo6DQDq5BTn1jqGxtp5WXv5QWBf3VuV4jb7bRhoiEEDk
+    ClearDeadLeg BTC leg of GemJEB98 (side 2 raw 4000)  [expect: lands]
+WD3.p3.clear.1.BTC.PfHuJX          kim   REFUSED 121                                     +0.000000 inv ok  21iMcjEC7gCvfw5RVcB6ha8r77qFJgqUaAy95bRwnE7gy2JiHZKG9VMgzw6Xi1xWExBXNDYymNrnDL5aPtziApJu
+    ClearDeadLeg BTC leg of PfHuJXgc (side 0 raw 0)  [expect: lands]
+WD3.p3.clear.1.BTC.2qLR2Q          kim   REFUSED 121                                     +0.000000 inv ok  5frPURM3B9H9fLEYveAYTkLtMZjsXQTaxB8HXNktoHRV1kxNsjBsQWtZsmevjbtZBx5zwSYs9smNpvUNo5zsw9bA
+    ClearDeadLeg BTC leg of 2qLR2Q5H (side 0 raw 0)  [expect: lands]
+WD2.p3.probe.1.BTC.GemJEB          kim   LANDED                                          +0.000000 inv ok  2txJA4WjG8WgFKdwbQZwcFLk7Gys6wmXdvVBrP9RPmyey2YXHpoiAz4xqdgsUMx428fBqvMafVLDmB966AAC2xAE
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of GemJEB98  [expect: lands]
+WD3.p3.clear.1.BTC.GemJEB          kim   REFUSED 122                                     +0.000000 inv ok  467HHPKQ2TTUyJYCPtkKghoUFFt6C28Hxhd5jpuDYPjkzvJgbTuPg2K2P8fAHNoNv2Eyva4YRbrNr1cvTWFc9Zce
+    ClearDeadLeg BTC leg of GemJEB98 (side 2 raw 4000)  [expect: lands]
+WD3.p3.clear.2.BTC.PfHuJX          kim   REFUSED 121                                     +0.000000 inv ok  3jxHkM8UzZN7dY9hUv5pn8u3et74u515ZeHBqchjdUk7sWV3dCxTnkbwVW8sqd5KWyxTbLKYWvMCxo85FQSKFpbB
+    ClearDeadLeg BTC leg of PfHuJXgc (side 0 raw 0)  [expect: lands]
+WD3.p3.clear.2.BTC.2qLR2Q          kim   REFUSED 121                                     +0.000000 inv ok  56mKcD4sshx3TqRf1dVc58bXMjWRWCZYcbrCwgu2PjoLsnjMPBitDKTBAH689v3jVxsnqhpDwpZkj7cfTPRhNPp2
+    ClearDeadLeg BTC leg of 2qLR2Q5H (side 0 raw 0)  [expect: lands]
+WD2.p3.probe.2.BTC.GemJEB          kim   LANDED                                          +0.000000 inv ok  3gkX46ZtcbX2vTEHGvhGVsE2HH4oQaMsgDDpymih7ZNEypbL7E4hLyDbAaTi47tir61CayAiBvnJGboew9EumEqU
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of GemJEB98  [expect: lands]
+WD3.p3.clear.2.BTC.GemJEB          kim   REFUSED 122                                     +0.000000 inv ok  5FYGNQwDYoXbKj6YfpesDN3GEDVGHJfvrAyaUSjgi3KWrYdGN6aoSXdijYqv1TQ7qo7fy6prgXdU9CGgiBMBMAeW
+    ClearDeadLeg BTC leg of GemJEB98 (side 2 raw 4000)  [expect: lands]
+WD3.p3.clear.3.BTC.PfHuJX          kim   REFUSED 121                                     +0.000000 inv ok  2srvqpcQS6tTinYiv1BUskxt1hQyzkrx3kh9ZUWPHPQFxm2KvVej6zTRgKY5ASuVRo3xT4F3mNm2SDbsi74ToQEc
+    ClearDeadLeg BTC leg of PfHuJXgc (side 0 raw 0)  [expect: lands]
+WD3.p3.clear.3.BTC.2qLR2Q          kim   REFUSED 121                                     +0.000000 inv ok  2ZZ6e1wGgG5UkrdP6sz6fHa7sQ1UU5STzSbe9Pe3d6RTyQUmNQuQRBLFkUqRMoPj4YSMJYChGLedKW1dnWu9imWP
+    ClearDeadLeg BTC leg of 2qLR2Q5H (side 0 raw 0)  [expect: lands]
+WD2.p3.probe.3.BTC.GemJEB          kim   LANDED                                          +0.000000 inv ok  ZY7UPqfBnkX4N6eUec6doh7VJ2QG3XPipN5ncKGHsZHhzPbvQsbSEG2KAYMYoTV6oH1WNvCSgpBGDjxA8ur2PXg
+    RefreshLeg probeBankrupt (optFlag 2) BTC leg of GemJEB98  [expect: lands]
+WD3.p3.clear.3.BTC.GemJEB          kim   REFUSED 122                                     +0.000000 inv ok  4YB4PmG6cEjP46sfe22WeJrWYxb26A25W8HSjXhmHMzkbjfXGS5ihEA5kzvV4cLnu13eGX97DfpPrhEDiRP1ZF92
+    ClearDeadLeg BTC leg of GemJEB98 (side 2 raw 4000)  [expect: lands]
+WD4.p3.resolve-BTC                 kim   REFUSED 118                                     +0.000000 inv ok  63BMgEiYv1JM8ikevomYETTcm47K7U47AxgxYsmgzHvwzGAKxdXmyx5bhGwwNCAiwvEZthjrqkKutRYMWybaeCT1
+    ResolveMarket BTC (before: insFronted 0.000000, realizedPool 52.440279, totalPosPnl 97.112528, oi L 0 S 4000)  [expect: lands when OI / raw / activeLegs are 0]
+WD3b.ben-BTC-with-sibling-refresh  kim   LANDED                                          +0.000000 inv ok  4NpZaDfKAb5SR61tW8G81JEZ9FoyMPxR44AyeNvES7aWQJ5fUXqJtXwjMCebuCD8mkdDVjeWo1T21mbhs2c3kNqz
+    RefreshLeg of 1 sibling leg(s) + ClearDeadLeg BTC of GemJEB98 in one tx (pfl {"capital":"13718969","im":"11999950","lockedMm":"6000000","legs":[{"m":"BTC","side":2,"raw":"4000","posPnl":"0"},{"m":"ETH","side":1,"raw":"26666","posPnl":"0"}]})  [expect: lands]
+WD4b.resolve-BTC                   kim   LANDED                                          +0.000000 inv ok  4EvKeJd8rtKH3eNqeswLi5P4L9rP6trjXAujpeRTQwVyu3RUx8KTFUhwAkPUfrywU6qSkwSyZLxN1bgCJ9whdHZp
+    ResolveMarket BTC (before: {"mark":"55000000000","status":1,"insurance":"230000000","insFronted":"0","buffer":"0","oiL":"0","oiS":"0","rewardAccrued":"19107"})  [expect: lands]
+WD5b.claim-BTC-tara                kim   LANDED                                          +0.000000 inv ok  GSGHj5Gs4rMEwTy8qKtsviSqHZfwpSEcd44bLKkXoeDBh6aoFXkPWdkgSsTwc7imGTPLH8GwZtj4v9jbMN9YNGt
+    ClaimResolved BTC for PfHuJXgc (posPnl 5.531070; num/den 67159258/97112528; predicted 3.825073; pfl {"capital":"96761747","im":"6717803","lockedMm":"3358902","legs":[{"m":"BTC","side":0,"raw":"0","posPnl":"5531070"},{"m":"ETH","side":2,"raw":"99523","posPnl":"0"}]})  [expect: lands]
+TA4.withdraw-after-claim-ETH-open  tara  OK                                             +20.000000 inv ok  b9D7FjizSrMEmwMBuE4g2JBLhdC5Ac6kKLv3NXbaqcQoVVVQJz6FT5uxAjdMkwrX3Gwc1V85TskPawZDHXpWf7W
+    WithdrawCollateral $20.000000 (capital 100.586820; legs [{"m":"ETH","side":2,"raw":"99523","posPnl":"0"}])
+IN.wd                              ines  OK                                             +35.782111 inv ok  3kEnEGXjTs6Z66VVfTzk7ntKtXFotUrth9ftVh4NXFLCqLGYNoVGJGCxwTogDqGGVi7jWekWDhyEVm9Uh8XFCwnf
+    Withdraw 50000000 shares, minPayout 35.782111 (pred) | predicted 35.782111 (live floor(burn*I/S) 35.782111, cap 50.000000) | I 225.427302 F 89.572698 S 315000000
+IN.close                           ines  OK                                              +0.000000 inv ok  5b6BYWZjmN1jkDo5H994PaKo2G6HjrkPLiK8Gouy8ftuoz1KVq14W8zHB3ZfvGadnLCWZ8uXHawUYzMXQVFoJp3t
+    CloseReceipt (rent back)
+LQ.bob-ETH-mode0-big               kim   LANDED                                          +0.000000 inv ok  2fG5dK4EBcFfDuEAP6HZMV3GLb9xuENSzuW5Cx1WTGPrZcTq6LGESFgZEvNVRxFVhfCjENxM241nxrEAP8uVGdor
+    Liquidate mode 0 ETH leg of 8WNHBQLB (victim before: capital 24.801075 lockedMm 22.392675 legs ETH:1:597138)  [expect: lands; shortfall > buffer -> WINDDOWN]
+WD2.p4.probe.0.ETH.PfHuJX          kim   REFUSED 116                                     +0.000000 inv ok  32ZEzcwEcLQMQ7mezcr9BmstPvFhUmeX8zwWnwkTLY4EWAVH1szf4wi8EQXLT9AynhdLFiAqWc7JCQgjAaW4QpSX
+    RefreshLeg probeBankrupt (optFlag 2) ETH leg of PfHuJXgc  [expect: lands]
+WD3.p4.clear.0.ETH.PfHuJX          kim   LANDED                                          +0.000000 inv ok  eRNvrnSh6GjKuYyjrZNRT6h8X1vzfq3GbGedmVrt6Gy4GCPeiMnSSH74GYsJaMHCXVcqCroFZ2RCpxaztdEuh8W
+    ClearDeadLeg ETH leg of PfHuJXgc (side 2 raw 99523)  [expect: lands]
+WD2.p4.probe.0.ETH.2qLR2Q          kim   REFUSED 116                                     +0.000000 inv ok  5d8YU724qxdeWh7sbVXfXaiEYUbk3iKAcqZvcEztpHeHszEVkWbm8eqGWs1touZJjYtKHiy7Kt1UpR6EExHXsVKK
+    RefreshLeg probeBankrupt (optFlag 2) ETH leg of 2qLR2Q5H  [expect: lands]
+WD3.p4.clear.0.ETH.2qLR2Q          kim   LANDED                                          +0.000000 inv ok  5VQBdMMjQ8gd9d8jJpyMV6Zat7dFeUrJoaT6WTYofVD4wNmra7rapYgyTL8uANkcEKGDwtKP2yxkcpFmc6rPkxyg
+    ClearDeadLeg ETH leg of 2qLR2Q5H (side 2 raw 633333)  [expect: lands]
+WD2.p4.probe.0.ETH.8KJuNQ          kim   REFUSED 116                                     +0.000000 inv ok  5uqZaFtuDRJfqyPv3VU9dXZWhPNYJcrmNWUdenjrb6onZ3U5YDJX6GVjzoPb2sgFauVku9gwYaGcbiUTwsjgDB3V
+    RefreshLeg probeBankrupt (optFlag 2) ETH leg of 8KJuNQxY  [expect: lands]
+WD3.p4.clear.0.ETH.8KJuNQ          kim   LANDED                                          +0.000000 inv ok  5rQHukQYNhUhnUXur9hCDnMp9PT8VxxCwqCp4kByxeqyTyBY28wY81YhevUSFkq1Ja23vZLMnbTZUy22SoWmasgX
+    ClearDeadLeg ETH leg of 8KJuNQxY (side 2 raw 66666)  [expect: lands]
+WD2.p4.probe.0.ETH.DD1UFj          kim   REFUSED 116                                     +0.000000 inv ok  vtMoqEAqKJ3a2KqWLammWRgQJUTVJWaU58LtBYQp1wpDpZE5g4zXkBGXFSwxX7KAG6A9fgNdHybc9AS9d9HWcGm
+    RefreshLeg probeBankrupt (optFlag 2) ETH leg of DD1UFjpk  [expect: lands]
+WD3.p4.clear.0.ETH.DD1UFj          kim   LANDED                                          +0.000000 inv ok  3ex1cFfhyY7F4TD2ETPLYMu2JoVKrG34ENNGAU2AU331JPze1U6TKYPXn5ziJBAwJCpMeN2QVxEQLM7JgxS66qs1
+    ClearDeadLeg ETH leg of DD1UFjpk (side 1 raw 175718)  [expect: lands]
+WD2.p4.probe.0.ETH.GemJEB          kim   REFUSED 116                                     +0.000000 inv ok  5puWsZDAKZgaXBM2mRK9Sjah3tdoKBauP3SYBKLNyBJNJBq3rgYDySS8kzrUKyd5KnLZGTdbRRP5x7GjfoY1d5TN
+    RefreshLeg probeBankrupt (optFlag 2) ETH leg of GemJEB98  [expect: lands]
+WD3.p4.clear.0.ETH.GemJEB          kim   LANDED                                          +0.000000 inv ok  56ZiELmoGe1ZZjykdwE4zFZJKny99Wvn7A3DncGbU4qTaeiT1x9W9Aw2x736CTVLUtpEdwY7mwYDHAXyr7jADpfR
+    ClearDeadLeg ETH leg of GemJEB98 (side 1 raw 26666)  [expect: lands]
+WD4.p4.resolve-ETH                 kim   LANDED                                          +0.000000 inv ok  4GD3uy7C48VW8yKdhPoQdzYK8AR5vBhESmjbJ3ZRz8dDa5hCDxT3UHuwaGWKdLiKurCUuazroYFKsHbw4sXZgmzQ
+    ResolveMarket ETH (before: insFronted 15.378948, realizedPool 0.000000, totalPosPnl 0.000000, oi L 0 S 0)  [expect: lands when OI / raw / activeLegs are 0]
+IH.wd                              ivy   OK                                             +39.824745 inv ok  sbHkBQJVHspp6fWFCmaSAFzb8mXyweDpSPSbGbFJraeapguNvDKz8X4CtBmtbc532j5jS5spHFKK5dsqhs4pu59
+    Withdraw 40000000 shares, minPayout 39.824745 (pred) | predicted 39.824745 (live floor(burn*I/S) 39.824745, cap 40.000000) | I 263.838941 F 0.000000 S 265000000
+IH.close                           ivy   OK                                              +0.000000 inv ok  63GBqxfgNaEmU47SvfQrbsjdi3knGZEertpZokqBsgzWEbJ1e4RTMHo7Y4thynGoVdxmq2d5nw2HsjQ4AWFP1KRx
+    CloseReceipt (rent back)
+IB.post.request                    ivy   OK                                              +0.000000 inv ok  63fqESALKLSoM1Ek2FubGtu8NtXCNgT1g2ZFGfSh8DznGnHhXiHsq3SzUJoRRBb1CwNfkjCmWZGKhHnPsHPndRBo
+    RequestWithdraw 30000000 shares (predicted exitCap floor(sh*(I+F)/S) = 30.000000)
+IB.wd                              ivy   OK                                             +30.000000 inv ok  5RzeQMohS9n14Qm7f8gTXHUag2cHk7u1nGCWCja2qteSvaNND7NzFTNA3pgUBgTYC8u1bJrWdDS4wJwnXDxxVzkH
+    Withdraw 30000000 shares, minPayout 30.000000 (pred) | predicted 30.000000 (live floor(burn*I/S) 30.000000, cap 30.000000) | I 230.000000 F 0.000000 S 230000000
+IB.close                           ivy   OK                                              +0.000000 inv ok  a8wocQU58AdvL7Tr5p1Gg7T6W7d4HJyEcs15N3txXKo6BCugQAAjgre5fDtfHYUxjteYV5esWNimAaEZHjY8LK5
+    CloseReceipt (rent back)
+BO2.post.request                   bo    OK                                              +0.000000 inv ok  5nBzb6Nh8Lo7CzX59nviKUTiSqa6Yna8uxesWE4cD1drUvhEpVini1GVAYefTRUhqjrsL8EAzWG1zS81pW88eSEt
+    RequestWithdraw 7000000 shares (predicted exitCap floor(sh*B/S) = 0.000000)
+BO2.wd                             bo    OK                                              +0.000000 inv ok  4ife2s92M7oJL1qokyurCWCqPCGTWbxmnJdcSXAnCBeZVjKuc7EiV2GeGDZqxxB9Kj2JYrg4263Dmxc3uHboVWo9
+    Withdraw 7000000 shares, minPayout 0.000000 (pred) | predicted 0.000000 (live floor(burn*B/S) 0.000000, cap 0.000000) | B 0.000000 F 0.000000 S 27000000
+BO2.close                          bo    OK                                              +0.000000 inv ok  gXrKiHz8Zu5w2QozuFfiLZizAGnZ4M4rxCAdf4dLUgKLxPwqn8qYD44xxsv1rHF1Vexdc5oybbjNdU5GwSspmWm
+    CloseReceipt (rent back)
+IN2.request                        ines  OK                                              +0.000000 inv ok  37EWPzpxbuDN84cM5XW9TZ3eg7igdnh19FxQ4azSMKJpZEpBpLEhxLBCYPtgVMWDpo8hJbswtgHSxEGucTN8ePtA
+    RequestWithdraw 25000000 shares (predicted exitCap floor(sh*(I+F)/S) = 24.890466)
+IN2.wd                             ines  OK                                             +24.890466 inv ok  wUmTyrTLVw5245wLfwNpcNjL5ShH1W3UhVkYyS8UNviBkBNLs8PzizcbEpFSHMqtHrjvw3wSCyyNgG4thvCqkmq
+    Withdraw 25000000 shares, minPayout 24.890466 (pred) | predicted 24.890466 (live floor(burn*I/S) 24.890466, cap 24.890466) | I 224.014196 F 0.000000 S 225000000
+IN2.close                          ines  OK                                              +0.000000 inv ok  A8YHuhP46jGKJsUtUdnUKoG5rzX1nTTzbnjYzyzWom8VDD2Njd9q9mVFqSd9yaNjm6NQLXtS5Z2MWyS9qunYkye
+    CloseReceipt (rent back)
+WD5.p5.claim.BTC.2qLR2Q            kim   LANDED                                          +0.000000 inv ok  ceGxmrQDVbA6VX77rULxQTdwzNTs9vbmqUDEZ3GhKgSzTCZqmfEToGJmsaYEU2GThpeGLLMFLFe4NZBq356XjU2
+    ClaimResolved BTC for 2qLR2Q5H (posPnl 91.581458; resolvedNum/Den 67159258/97112528; predicted floor(posPnl*num/den) = 63.334184)  [expect: lands]
+WX3.tara.withdraw-all              tara  OK                                             +83.945722 inv ok  2Q6byK14d6dJB1nEj6T4BYoVbXsARbyAaaizdUL8F3ucctF2x4y6rYJ7q4SMLw1kWAkkbej1FZXtPVUicgeRnaoK
+    WithdrawCollateral of ALL capital $83.945722
+WX3.tara.close-account             tara  OK                                              +0.000000 inv ok  VHm3Aoan1iw4HJFmtmteGmNCNeuc5mSs5ThVZbuSfuxRHZFEheicUU7MAddpkatJoGjRRYFmvLzYosmd3uuMiNV
+    CloseAccount (portfolio rent back to the owner)
+WX3.axel.withdraw-all              axel  OK                                             +39.880147 inv ok  2P1DmuVssqvSAUFwfPRDNRTSegMEBm3VAray8hmMtqsMEP8etQtd5GfPa4oaN5W78xkWV1VrQrgjvL1UnuFMsteq
+    WithdrawCollateral of ALL capital $39.880147
+WX3.axel.close-account             axel  OK                                              +0.000000 inv ok  5gXqf88xE2BWAauVDbqUJEWeVHNtcNFupmYgKSxEfaPQSmZY7FxGbPyGJtkPwBN6RggCgw6P1DFetzCBZ6eXFESR
+    CloseAccount (portfolio rent back to the owner)
+WX3.kim.withdraw-all               kim   OK                                            +149.691051 inv ok  2KogG5uJzSpjWm1nJLHdMVFCSKU7D92CBGh7vEmoxKK5LjT6RV2kWzaJSZiJEb3FtgfTMdiUBWVSFLVLmNN5qg7P
+    WithdrawCollateral of ALL capital $149.691051
+WX3.kim.close-account              kim   OK                                              +0.000000 inv ok  3fYni9MELAjpZ4uXnRqJzmSwGvsF9joHg6w4BJtEMYpKjQWkx4rdUVun6R2tqiSYpXp5oyAp71wNKyGmUaA9Ny9i
+    CloseAccount (portfolio rent back to the owner)
+WX3.bob.close-account              bob   OK                                              +0.000000 inv ok  4LjezWyrGWG5Z3KuYGhwsQy8cwCKX5FP8qMCYnT1dwWeRa3Mzy2Dwx1qAWhKjbj6LBmp6uuwkJ1thuh2Wco5Q21G
+    CloseAccount (nothing to withdraw)
+WX3.wes.close-account              wes   OK                                              +0.000000 inv ok  wt96aBAArSCR23ng8G33DyBVQF1RFx9L9rUXXgF5ib2vnR59qvuMpN9zzdsmfR1CpudUK3LwDcsi2sNcWNwUQZR
+    CloseAccount (nothing to withdraw)
+WX3.bart.close-account             bart  OK                                              +0.000000 inv ok  4CwUkz3ZXd5FDs8rzqveQL3NCuUb3etbS3TY7khzAC4uXGkjgZPFBfUBKARWxjypGdJ1HhDU7qmyGdjW1akv1VCh
+    CloseAccount (nothing to withdraw)
+BN4.exit.withdraw-all              ben   OK                                              +1.000000 inv ok  59PRDMYNoHHoukWqpGnm7NN3qQbwx6VjZsdo5UCUYkfVGECzLEiFLSRK8jLrNJm7pNx5KeSjPENYFcTEq98DVN7x
+    WithdrawCollateral of ALL capital $1.000000
+BN4.exit.close-account             ben   OK                                              +0.000000 inv ok  4n2yapdYT17Wga2ofcQBaYaRayNFdsegLdrJKq2BdKeh7i5xRW3W6LRmNTJC2HNjxHGibHHAfgkPDhyDAkb4NV5v
+    CloseAccount (portfolio rent back to the owner)
+VR.liv.wd-rest                     liv   OK                                             +58.310881 inv ok  4xh5MLYLEtkpwjwqjsASjf9rT9khiWnZ1dWXKjXbec7eHQBoiGKFcjC8vnVxAKfsvp5z3QoJbzEksXVeAYwt4PQB
+    WithdrawVault 59855631 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 58.310881; exitCap 60.089764; LP capital 1226.803636 lockedMm 0.000000 S 1259303648)
+VR.lou.wd-after-resolve            lou   OK                                             +97.249691 inv ok  55TXeNErz2WgrGnFbgsGftgQc4LTcdkgx5ycJsmQ7CjgcudKe9VTDE6kHtDcVJH23T8TbweGVNc1oXgU7UzGunKi
+    WithdrawVault 99825993 queued shares of receipt pv1 (predicted from pre-tx state min(live floor(burn*(capital+lockedMm)/S), cap) = 97.249691; exitCap 100.216476; LP capital 1168.492755 lockedMm 0.000000 S 1199448017)
+R3-ETH-term.start-epoch            rob   OK                                              +0.000000 inv ok  2So4MmxP3u3cyR8Gw4HzcmHWpAyX8j3k1zrAjZBygNtYSZcyE9XGTN3DcDyk9YB3wCJuoeZpX21AKAA1aUCCpnVw
+    StartEpoch ETH (pot = rollover 0.000000 + accrued 0.821719; minBatch 1.000000; market status 2)
+R3-ETH-term.bid.rob                rob   OK                                              +0.000000 inv ok  4xS4WX7NCA5hvL7ZNUTdMnAPHDWPDGe5BQWGAj1Zn238r1vErF2ssTttoZnkpNNvjUnfCyDCNYrTPXrF3FZSszhH
+    SubmitBid 7000001 lamports of wSOL
+R3-ETH-term.bid.ria                ria   OK                                              +0.000000 inv ok  LUomQLEQZZx1VpW9QAS4pUo3vDmUgi92Ua1YPgT9UAtjAhEM4mfou9GmgcnuL2nLzrxoC6FpQFavdFnUaU2EVBX
+    SubmitBid 3000002 lamports of wSOL
+R3-ETH-term.settle                 rob   OK                                              +0.000000 inv ok  2AeKWcHxr4VgXfREHNasBp9EPWdnAmb5kYoBPMxuPShKZeWtpbR7QheYKPsKtC7XJeVghfsRqAYpN9TKUVvyiD8v
+    SettleEpoch (permissionless)
+R3-ETH-term.claim.rob              rob   OK                                              +0.575203 inv ok  afvHUoWwUhLQQ496bcwuLwpqW4aqjEf4iqNS8cy7sEYH5VcYwKErEZmNWQK6tCQvPdAiT18Hnjw9ryrAKadsvNa
+    ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.575203; Q 821719 B 10000003 Bvirt 0 quotePaid 821719 claimedQuote 0)
+R3-ETH-term.claim.ria              ria   OK                                              +0.246515 inv ok  SAayQ4q3ZuLdZ9NKJywYQZ4Ff2GkJicEHjs4JfWBgsa11chcW7v24sZGZFpdRUkBEpYCAv2Ad8v5nMd7oNpMWnR
+    ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.246515; Q 821719 B 10000003 Bvirt 0 quotePaid 821719 claimedQuote 575203)
+R3-BTC-term.start-epoch            rob   OK                                              +0.000000 inv ok  64LLDiQ7t6vv75EMxDRFE7SxChHnM3ZEF1iEsM77qD434oDYohCmD7gP7JtDgVAHRXUNujdBChfQEJZ1Tkh6uKQK
+    StartEpoch BTC (pot = rollover 0.125154 + accrued 0.019107; minBatch 1.000000; market status 2)
+R3-BTC-term.bid.rob                rob   OK                                              +0.000000 inv ok  393NcsETNygkaaALfew8dT3WjrCCooCamrGB9bgfeAzt9EXDN6UfSZR8gRqVk6VivRj4c8uCWMGhQhL5vyjwaXC9
+    SubmitBid 7000001 lamports of wSOL
+R3-BTC-term.bid.ria                ria   OK                                              +0.000000 inv ok  4VSJRhGEFxap1iZABJuA12nitE1VWLo7kSfHE1wWfW27WhEdSM9uLVBV9corkX36rxTMbmjszEESqBH7rVVUhis7
+    SubmitBid 3000002 lamports of wSOL
+R3-BTC-term.settle                 rob   OK                                              +0.000000 inv ok  61BfraFGbZQX4hBpNKH2nfKHxVG9Gz9opJbPKiGUmnnM2tjGe3WiRGr9EgmzVY9iBHf1KjuG714Et6DaWi7wtmTP
+    SettleEpoch (permissionless)
+R3-BTC-term.claim.rob              rob   OK                                              +0.100982 inv ok  u9uG7CMb5ot2zPdb98CrB6mUaduuJqzxF8t6XhxfAQXnjUBVA4Q6zL4RhioanXKaTceQi3qBVNXgTvRaaFZMxS5
+    ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.100982; Q 144261 B 10000003 Bvirt 0 quotePaid 144261 claimedQuote 0)
+R3-BTC-term.claim.ria              ria   OK                                              +0.043278 inv ok  3mkQvxUWeQvsWk4wf2G4XkkpJydhQEcMk9fSDbrX13u22ZHByXZHa6DDWnjo6v9XHivwMh2k3wNLm1DQAPgoEvUf
+    ClaimQuote (predicted floor(Q*b/(B+Bvirt)) = 0.043278; Q 144261 B 10000003 Bvirt 0 quotePaid 144261 claimedQuote 100982)
