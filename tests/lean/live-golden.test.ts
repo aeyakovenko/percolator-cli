@@ -51,30 +51,33 @@ test("live golden: the snapshot exercises the paths that matter (not a golden of
   assert.ok(bundles.some((b) => !b.liq.ok && b.liq.err === "invalidParams"), "mode 0 on a solvent leg is refused");
 });
 
-test("abi: LEAN_CODE is the round-13 code (1fe22d9 strict-certified rebuild of the round-12 source, == the d2f1f65 bytes); round 12 (lean-mainnet-v9.json, live until the cutover) runs another build on the ids LEAN_MAINNET names; both manifests are of this ABI", () => {
-  // The client pins the round-13 build (frozen ELFs /home/ubuntu/build-tree/frozen-1fe22d9). Round 12 (lean-mainnet-v9.json,
-  // hashes read back from chain) is still live: its six ELFs differ byte for byte (same source, the earlier compiler);
-  // scripts/lean-mainnet-r13-migrate.ts reads them from that manifest. Round 11 (lean-mainnet-v8.json) is retired.
+test("abi: LEAN_CODE is the round-13 code (1fe22d9 strict-certified rebuild of the round-12 source, == the d2f1f65 bytes) that lean-mainnet-v10.json records on the ids LEAN_MAINNET names; rounds 12 and 11 are retired; every manifest is of this ABI", () => {
+  // Round 13 (lean-mainnet-v10.json, hashes read back from chain, upgrade keys burned) runs exactly the pinned build.
+  // Round 12 (lean-mainnet-v9.json) ran the same source with the earlier compiler: its ELFs differ byte for byte.
   const mani = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v8.json"), "utf8"));
   const r12 = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v9.json"), "utf8"));
+  const r13 = JSON.parse(fs.readFileSync(path.join(HERE, "../../lean-mainnet-v10.json"), "utf8"));
   assert.equal(r12.round, 12);
-  assert.ok(r12.round12CompleteAt, "round 12 migration finished");
   assert.equal(r12.commit, "d8dee78");
-  assert.notEqual(r12.commit, LEAN_REV);
+  assert.equal(r13.round, 13);
+  assert.ok(r13.round13CompleteAt, "round 13 migration finished");
+  assert.equal(r13.upgradeAuthority, null, "round 13 upgrade keys burned");
   for (const p of LEAN_PROGRAMS) {
-    assert.notEqual(r12.programs[p].sha256, LEAN_CODE[p].sha256, `${p}: round 12 runs the earlier compiler's bytes`);
-    assert.notEqual(mani.programs[p].sha256, LEAN_CODE[p].sha256, `${p}: round 11 runs another build`);
-    assert.notEqual(r12.programs[p].id, mani.programs[p].id, `${p}: round 12 is on NEW program ids`);
+    assert.equal(r13.programs[p].sha256, LEAN_CODE[p].sha256, `${p}: round 13 runs the pinned bytes`);
+    assert.equal(Number(r13.programs[p].len), LEAN_CODE[p].len, `${p}: round 13 code length`);
+    assert.notEqual(r12.programs[p].sha256, LEAN_CODE[p].sha256, `${p}: round 12 ran the earlier compiler's bytes`);
+    assert.notEqual(r13.programs[p].id, r12.programs[p].id, `${p}: round 13 is on NEW program ids`);
+    assert.notEqual(r12.programs[p].id, mani.programs[p].id, `${p}: round 12 was on NEW program ids`);
+    assert.ok(r13.upgradeAuthorityBurn.signatures[p], `${p}: burn signature recorded`);
     assert.equal(LEAN_CODE[p].since, "d2f1f65");
   }
   assert.deepEqual([LEAN_REV, LEAN_CODE.percolator.len, LEAN_CODE.percolator.sha256], ["1fe22d9", 113_504, "f42021c413162f962fd0ceacae23ec896f4015c9d5ca2a0d28739383f7d7e0b0"]);
   assert.deepEqual([r12.programs.percolator.len, r12.programs.percolator.sha256], [113_544, "8187a2072369415613387df204da5ffc5cd05d18c297ff702f09a13a802ccef4"]);
   for (const [k, p] of [["percolator", "percolator"], ["oracleAdapter", "oracle_adapter"], ["rewardModule", "reward_module"], ["insuranceModule", "insurance_module"], ["oracleAmmMatcher", "oracle_amm_matcher"]] as const) {
-    assert.equal(r12[k], LEAN_MAINNET[k].toBase58(), `LEAN_MAINNET.${k} is round 12's`);
-    assert.equal(r12.programs[p].id, LEAN_MAINNET[k].toBase58(), `LEAN_MAINNET.${k} == programs.${p}.id`);
-    assert.notEqual(mani[k], LEAN_MAINNET[k].toBase58(), `LEAN_MAINNET.${k} no longer names round 11's id`);
+    assert.equal(r13.programs[p].id, LEAN_MAINNET[k].toBase58(), `LEAN_MAINNET.${k} == round 13 programs.${p}.id`);
+    assert.notEqual(r12.programs[p].id, LEAN_MAINNET[k].toBase58(), `LEAN_MAINNET.${k} no longer names round 12's id`);
   }
-  for (const x of [mani, r12]) {
+  for (const x of [mani, r12, r13]) {
     assert.equal(manifestAbi(x), "v2");
     assert.doesNotThrow(() => assertManifestAbi(x, DEX_SIZE));
   }

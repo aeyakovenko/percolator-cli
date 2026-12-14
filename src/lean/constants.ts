@@ -1,19 +1,19 @@
 /**
  * percolator-lean constants, account layouts, opcodes and error codes of the ONE ABI this client speaks: the live
- * mainnet deployment (round 12, lean-mainnet-v9.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
+ * mainnet deployment (round 13, lean-mainnet-v10.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
  * revisions are in git history only.
  */
 import { PublicKey } from "@solana/web3.js";
 
-// ---------- deployed programs (mainnet-beta, round 12, percolator-lean d8dee78, NEW ids, upgrade keys burned
-// 2026-12-13; ids, hashes and accounts: lean-mainnet-v9.json). Round 11's ids (retired, also burned) are in
-// lean-mainnet-v8.json; scripts that act on round 11 read that manifest directly. ----------
+// ---------- deployed programs (mainnet-beta, round 13: round 12's source recompiled --certify-strict at percolator-lean
+// 1fe22d9, NEW ids, upgrade keys burned 2026-12-14; ids, hashes and accounts: lean-mainnet-v10.json). Round 12's ids
+// (retired, also burned) are in lean-mainnet-v9.json; scripts that act on round 12 read that manifest directly. ----------
 export const LEAN_MAINNET = {
-  percolator: new PublicKey("7t4H98R4ZMhYdrPBirSvLSuAw8Qvteyc7P9L7WzZNJPa"),
-  oracleAdapter: new PublicKey("B1j8qHSocXuSEwb2aqwD8BPZxS1G9CHhZEZESgwEqJvp"),
-  rewardModule: new PublicKey("5F48yNxioF5pt8MeHPT9nm574fqZSKUJdm4fvsSnQjuA"),
-  insuranceModule: new PublicKey("2FqF2pE2j2fTWUUHP7Ph19T5jw5EjC7azabmXpYcZnVH"),
-  oracleAmmMatcher: new PublicKey("3KpS4utgpuPeWWimruDF8j3u7RovREZ4AcvVrUK37STR"),
+  percolator: new PublicKey("2N7w7Y4xehtc4qBoV7uW7DVV7ArEtSGq3JaahWYrBman"),
+  oracleAdapter: new PublicKey("FPtNb7oy86MsEWxZVsgnzCsgwsa9HVynrA6F4AgsiWpm"),
+  rewardModule: new PublicKey("EBP9L7g9GebYKA2cuLu73CtQ8JvDcZuWU37wpyXYN8Xn"),
+  insuranceModule: new PublicKey("2DZPqpyB1voXeMZQbuJEHsoR3t6j3qf7TXfYeeJgAzR4"),
+  oracleAmmMatcher: new PublicKey("5zSVdvsLFgeCgqDJ4BxQJVEbTca3naoMDs9TUAgYXG1Q"),
 } as const;
 
 export const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
