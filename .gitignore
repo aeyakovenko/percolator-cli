@@ -14,3 +14,4 @@ lean-devnet/**/target/
 lean-devnet/crank.log
 # pre-deploy account snapshots written by scripts/lean-mainnet-r4-217e27a.ts
 *.217e27a-snapshot.json
+__pycache__/
