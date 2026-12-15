@@ -482,6 +482,21 @@ for h in ["compiled_lp_a_end_to_end_queued_payout", "compiled_lp_a_exit_liveness
         "HdrN / NavHyp / FreshHypN / B1HypFull / WithdrawSafety / PayHypsTrail / StableCoreOp7TrailReadFacts premises were already present at "
         "1fe22d9 and are unchanged; reachable definitions identical to ed866f6" + pr)
 
+# ---------------- a5dd64b: PROGRAM SOURCE change (PercolatorVault.handleCancelVaultAmmExit, #189) ----------------
+SRC189 = ("EQUIVALENT-with-source-change (a5dd64b, #189): statement and section context unchanged; the only reachable change is "
+          "PercolatorVault.handleCancelVaultAmmExit (Op 8) — the whole `totalPendingShares > 0` branch (shortfall gate + #181 unlock guard) is "
+          "replaced by `require totalPendingShares == 0`; certified vault constants re-pinned (63288 B, 593c60c7…). Op 8 can now only fail more "
+          "often; no ledger row concludes Op 8 succeeds (the only Op 8 row is success → preconditions, still true via its `pending = 0` disjunct; the "
+          "sharper `pending = 0` fact is AbstractVaultCancelPendingGuard). Mainnet round-13 vault bytes still contain the ORIGINAL Op 8")
+SRC189_ROWS = ['TypedVaultLpOpenWdBridge.open_wd_dispatch_to_pre_cpi', 'TypedCertifiedPercolatorVault.certified_percolatorVault_request_delayed_exists', 'TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists', 'TypedVaultQueueStory.compiled_lp_a_end_to_end_queued_payout', 'TypedVaultQueueStory.compiled_lp_a_exit_liveness', 'TypedVaultQueueNiTrace.compiled_vault_queue_ni', 'TypedVaultWithdrawSpotSafety.dispatch_diverged_active_leg_rejects', 'TypedVaultDepositNoDilution.dispatch_spot_no_dilution', 'TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav', 'TypedCertifiedPercolatorVault.entry_ok_iff', 'TypedSameSlotPool.fresh_slot_net', 'TypedSameSlotPool.fresh_slot_payout', 'TypedVaultAuditSpecs.op8_full_preconditions_and_symmetric_ungriefability', 'TypedVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_witness', 'TypedVaultDepositWitnessFinal.open_vault_deposit_dispatch_no_dilution_witness', 'TypedVaultWithdrawSpotSafety.resolved_zero_feed_withdrawal_witness', 'TypedVaultCancelExists.vault_cancel_dispatch_exists', 'TypedCancelRequeue.vault_cancel_request_exists', 'TypedCancelRequeue.vault_cancel_requeue_cap_growth', 'TypedShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable', 'TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger', 'TypedVaultOpenTrailGeneral.vault_delayed_request_and_dispatch_general', 'TypedVaultOpenDelayedDischarge.vault_delayed_request_and_dispatch_of_core_op7', 'TypedShareLedgerVault.vault_dispatch_cancel_run', 'TypedVaultLpHistory.vault_lp_history_rule_bounded_ni', 'TypedVaultLpHistory.vault_lp_nonNegPnl_history_nav_ni', 'TypedEntrypointDispatch.vault_request_delayed_exists', 'TypedVaultWithdrawSpotSafety.vault_stalled_oracle_winddown_exit_exists', 'TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general', 'TypedEntrypointDispatch.vault_withdraw_delayed_exists', 'TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch', 'TypedVaultOpenDelayedDischarge.vault_withdraw_delayed_of_core_op7', 'TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end', 'TypedVaultCpiDischarge.vault_withdraw_end_to_end_witness', 'TypedVaultOpenDelayedDischarge.vault_withdraw_open_lp_of_core_op7', 'TypedVaultLpNonVacuity.witness_history_cancel_headline', 'TypedVaultLpNonVacuity.witness_history_deposit_headline', 'TypedVaultLpNonVacuity.witness_history_positive_withdraw_headline', 'TypedVaultLpRequestWitness.witness_history_requestWithdraw_headline', 'TypedVaultLpCompiledWitness.witness_vaultSetMatcherCpi_headline']
+for n in SRC189_ROWS:
+    prior = [r for r in R if r[0] == V + n]
+    if prior:
+        o, news, verdict, reason = prior[-1]
+        add(n, news, verdict, reason + " || " + SRC189)
+    else:
+        add(n, [n], "EQUIVALENT", SRC189)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
