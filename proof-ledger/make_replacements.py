@@ -190,8 +190,8 @@ add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_unhaircutted_uniform", ["AbstractL
     "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
 
 # ---------------- 957c179 (#171 tower collapse #8, TypedWinnerPayout*) ----------------
-add("TypedWinnerPayoutChain.winner_open_close_realise_withdraw_exact_payout", ["AbstractWinnerPayoutWitness.winner_open_close_realise_withdraw_concrete_exact_witness"], "LOST",
-    "957c179 deleted the general theorem over WinnerStoryPre (any principal/qty/price; payout + openFee = principal + realisedPnL, exact SPL); only a single concrete fixture witness remains. #184")
+add("TypedWinnerPayoutChain.winner_open_close_realise_withdraw_exact_payout", ["AbstractWinnerPayoutGeneral.winner_open_close_realise_withdraw_exact_payout"], "EQUIVALENT",
+    "restored in cc0af62 (#184): same WinnerStoryPre + signer premises; conclusion folded into WinnerPayoutGeneralPost carrying every baseline payout/SPL conjunct, plus AT links")
 
 # ---------------- 5f24f1f (#186): certified vault re-pointed to the post-#181 ELF ----------------
 for h in ["certified_percolatorVault_request_delayed_exists", "certified_percolatorVault_withdraw_delayed_exists"]:
