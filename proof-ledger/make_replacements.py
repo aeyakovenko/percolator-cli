@@ -520,6 +520,14 @@ for n in ["TypedBufferShortfallAccounting.transaction_settlement_origin", "Typed
     o, news, verdict, reason = prior[-1]
     add(n, news, verdict, reason + " || " + F190)
 
+# ---------------- b3f23a9 (repack of the AbstractWindDownFlatWitness cone) ----------------
+add("TypedWindDownFlatClaimantWitness.witness_flat_claimant_winddown_resolve_claim",
+    ["AbstractWindDownFlatWitness.witness_flat_claimant_winddown_resolve_claim"], "EQUIVALENT",
+    "b3f23a9: moved; statement identical; with the checker's multi-line `open` fix and module-qualifier normalization every moved "
+    "definition (GenesisBookInv, AllMarketsValidStatus, BookMarginFits, …) hashes identically; the only residual delta is `mc`/`mk` — binder "
+    "names in a moved def body that resolved, through the old file's `open TypedMarketSumsTransport`, to same-named defs (a false positive; "
+    "TypedMarketSumsTransport.mc/mk themselves are unchanged)")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
