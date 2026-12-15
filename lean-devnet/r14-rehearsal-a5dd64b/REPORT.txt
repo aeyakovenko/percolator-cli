@@ -9,7 +9,12 @@ VERDICT: PASS end to end on the frozen a5dd64b ELFs.
 - Source gate (00-source-gate.txt): no program-source change after a5dd64b (origin/main 5c9fdd6 touches only Percolator/Verify).
 - The ONLY behaviour difference from round 13 is the intended one: vault op 8 CancelVaultAmmExit answers 515
   withdrawAlreadyPending whenever totalPendingShares > 0 (round 13: passed through with shares queued but no shortfall).
-  Every other error code, payout == prediction, tx size and account count matches r13's rehearsal.
+  Every other error code, payout == prediction, tx size and account count matches r13's rehearsal. Check-label diff of
+  09 / 11 / 15 / mainnet-dry vs r13 (normalised: keys, numbers, sigs stripped): every added / missing line is a hash of the
+  other build or a state-dependent top-up line (the cross / canary under IM this time -> "will top up first" + the
+  close sims carry the "after the top-up" prefix); no check lost. That explains 65 vs 64, 49 vs 47 and 36 vs 35.
+- F4 VC (r13's VB shape) legacy flash: same bytes / accounts / keeper net, CU 26,357 vs 25,794: NOT directly comparable
+  (bed state; section 5). VA: 22,386 CU == r13.
 - Op 8 check (op8.ts): 14 rows PASS (section 4).
 - After the r14 devnet upgrade keys were burned, every fund type of ours exited with user-signed / permissionless
   instructions only, in ONE run (49 ok), plus the liquidator takeover portfolio ($80, liquidator key).
@@ -48,8 +53,14 @@ frozen-a5dd64b (00b-elf-r13-mainnet-dump.txt). Mirror client = pristine round-13
   = r13's (user / permissionless instructions only; round 13 has no admin key); it never sends op 7 / op 8.
 - Smoke: one expectation changed — op 8 with the smoke's dust request queued must be 515 from the VAULT (round 13: 608 from
   the matcher). Everything else as r13 incl. the multi-leg WithdrawCollateral (b3).
-- Bug found + fixed during the rehearsal (11b): my generalization left `nm.round = 13` and `*Round12` retired keys. Step 5
-  was rerun after the fix (64 ok); the devnet manifest's retired keys were renamed by hand (same values).
+- Bug found + fixed during the rehearsal (11b): my generalization left `nm.round = 13` and `*Round12` retired keys.
+  RUN ORDER: steps 4-5 (11) and the step-6 smoke (13) ran on the script WITH those two step-5 manifest lines; I found the
+  bug when op8.ts refused the round-13-labelled manifest (first 13g attempt), fixed the script, renamed the devnet manifest's
+  retired keys by hand (same values) and reran step 5 (11b, 64 ok) — AFTER the smoke. Step 6 was NOT re-executed on the
+  committed script (the round is now burned and wound down); the committed script differs from what ran steps 4-6 only by
+  those two step-5 manifest lines. The op 8 check (13g/13h), the exit proof (15) and the mainnet DRY ran on the committed
+  script. The same commit also switched the r11 / r12 / r13 historical scripts and _r11-vault-proof-devnet.ts to
+  cancelCodePre181 (their vaults' rule).
 
 ------------------------------------------------------------------------------------------------------------------------------------
 3. DEVNET REHEARSAL (NN-*.txt). Keys ~/.config/solana/lean-r14-devnet-a5dd64b/{mirror,new,flash,freezebed}. Funder id.json.
@@ -124,7 +135,8 @@ Error codes: 515 withdrawAlreadyPending (vault), 517 insufficientLiquidity, 607 
 ------------------------------------------------------------------------------------------------------------------------------------
 5. F4 / F3 / F2 ON THE NEW ELFs (flash bed: fresh ids of frozen-a5dd64b, mock-Pyth + driver; fl.sh; F*.txt)
 ------------------------------------------------------------------------------------------------------------------------------------
-F01 deploy 38 ok, every ELF == pin. F02 keeper Zn8t5RA7… (zero USDC); victims VA (short 60,000 ETH, $6, 15.27x) and VB
+F01 deploy 38 ok; on-chain code sha256 == a5dd64b pin for all six (F01 lines 25-45: percolator f42021c4…, oracle_adapter
+2b4c1e5a…, reward_module 90d26feb…, insurance_module 6602dad3…, oracle_amm_matcher 763e3465…, percolator_vault 593c60c7…). F02 keeper Zn8t5RA7… (zero USDC); victims VA (short 60,000 ETH, $6, 15.27x) and VB
 (short 3,000 BTC, $10, 15.20x) — I passed leverage 15, r13 used 14 (bed setup difference, not protocol). F09b added VC = r13's
 VB shape exactly (short 2,800 BTC, $10, 14.17x). F03 ALT 24 addresses. F04 BTC/ETH +5.5%, driver paused.
 F4 one-tx flash liquidation [PASS]:
@@ -148,7 +160,9 @@ F15 conservation OK; driver stopped. Flash-bed upgrade keys NOT burned (test bed
 6. MAINNET DRY (mainnet-dry.txt; clean env: no R14_* / CONFIRM_MAINNET / SOLANA_RPC_URL; committed script) — 36 ok, 0 failed
 ------------------------------------------------------------------------------------------------------------------------------------
 - Round-13 programs: code == v10 (incl. vault 9c1b3cec), all six authorities NONE.
-- THIRD-PARTY GATE OK: nobody else holds a pool receipt, vault share or leg (2 other portfolios, 1 the liquidator's).
+- THIRD-PARTY GATE OK: nobody else holds a pool receipt, vault share or leg (2 other portfolios, 1 the liquidator's; the
+  other one is never named by the script and its collateral is not printed — the log only says it holds no leg; a flat
+  foreign portfolio is not a stop (its owner withdraws whenever; the core is untouched). Same 2 as r13's DRY.)
 - Local ELFs == pins; six deploys 0.787 SOL kept + transient buffer <= 0.293 SOL; funder holds 9.168 SOL.
 - Comes back ~$6,675.11 -> TARGET ~$657.01 x 10; cross 18.99x inside the AMM entry cap.
 - OPERATOR ITEM: round-13 liquidator takeover portfolio 4b1tmWXC… holds $205.000100, flat — needs the liquidator key.
@@ -161,7 +175,7 @@ F15 conservation OK; driver stopped. Flash-bed upgrade keys NOT burned (test bed
 - Every devnet keeper had its own scratch dir / settings / pause / log files and was stopped via its own lock files.
 - Burn sub-command refuses non-devnet manifests. No --live run; no mainnet write.
 - Devnet SOL: funder 415.74 -> 411.22 (~4.5 SOL: mirror + new round + flash bed + freeze bed). No airdrops.
-- Secrets: logs grepped for `api-key=[^*]` / `Bearer [^*]` — only the mask patterns in the scripts; literal grep of the
+- Secrets (rerun after mainnet-dry.txt and this REPORT were written): logs grepped for `api-key=[^*]` / `Bearer [^*]` — only the mask patterns in the scripts; literal grep of the
   ~/.helius / ~/.pyth contents over this dir, scripts, src, tests: no hit. No keypair file in the repo.
 
 ------------------------------------------------------------------------------------------------------------------------------------
