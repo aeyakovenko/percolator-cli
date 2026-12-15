@@ -528,6 +528,28 @@ add("TypedWindDownFlatClaimantWitness.witness_flat_claimant_winddown_resolve_cla
     "names in a moved def body that resolved, through the old file's `open TypedMarketSumsTransport`, to same-named defs (a false positive; "
     "TypedMarketSumsTransport.mc/mk themselves are unchanged)")
 
+# ---------------- 4dc8a90 (#171 Tower Collapse #20) ----------------
+T20 = "4dc8a90: moved; section context gains only `set_option autoImplicit false`"
+def _t20(old, new, verdict, reason):
+    prior = [r for r in R if r[0] == V + old]
+    if prior:
+        o, news, v0, r0 = prior[-1]
+        add(old, [new], v0, r0 + " || " + reason)
+    else:
+        add(old, [new], verdict, reason)
+LIQSEL = (T20 + "; hypothesis bundle Mode1MtmConditionsNoPnl.continuation now asks for the general TypedLiqMultiLegComplete.Mode1PostFreshResources "
+          "only under an extra antecedent `L.posPnl = 0` (was: Mode1PostFreshResourcesNoPnl unconditionally). Under posPnl = 0 the NoPnl resources "
+          "convert to the general ones exactly as the old Mode1MtmConditionsNoPnl.withPnl did, so every old hypothesis instance yields a new one; "
+          "statement text identical")
+_t20("TypedLiqSelected.liquidate_selected", "AbstractLiqLiveSelected.liquidate_selected", "EQUIVALENT", LIQSEL)
+_t20("TypedLiqLiveSelected.liquidate_selected_live", "AbstractLiqLiveSelected.liquidate_selected_live", "EQUIVALENT", LIQSEL)
+_t20("TypedLiqLiveWitness.live_stored_healthy_witness", "AbstractLiqLiveWitness.live_stored_healthy_witness", "EQUIVALENT", T20 + "; statement and definitions identical")
+_t20("TypedVaultOpenDelayedFinal.open_delayed_fixture_core_facts", "AbstractVaultOpenDelayedFinal.open_delayed_fixture_core_facts", "EQUIVALENT", T20 + "; statement and definitions identical")
+_t20("TypedVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_witness", "AbstractVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_witness", "EQUIVALENT",
+     T20 + "; `TypedVaultWithdrawCpi.CpiFoot` written unqualified; definitions identical")
+_t20("TypedClearDeadLegFreshWitness.handleClearDeadLeg_shortfall_siblings_fresh_witness", "AbstractClearDeadLegWitness.handleClearDeadLeg_shortfall_siblings_fresh_witness",
+     "EQUIVALENT", "4dc8a90: statement identical; fixture builders (BufPiece/baOfPieces/wAcct) consolidated; Op13ShortfallSiblingsFresh differs from 1fe22d9 only by an elided binder type annotation")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
