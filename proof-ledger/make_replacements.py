@@ -557,6 +557,26 @@ for h in ["same_market_three_tx_headline_instantiation", "same_market_three_tx_n
         "(wChain0/wAccts0/wMktData/… now public defs reachable from the statement, previously unresolved); the general no-loop refusal "
         "theorems (handleLiquidate_partial_after_other_markets_errors / _immediate_retry_errors / _after_mixed_mkts_errors) are SAME")
 
+# ---------------- 3991b0c (resolve/reward witness cone via AbstractCpiWitnessKit) ----------------
+def _r3991(old, new, reason):
+    prior = [r for r in R if r[0] == V + old]
+    if prior:
+        o, news, v0, r0 = prior[-1]
+        add(old, [new], v0, r0 + " || " + reason)
+    else:
+        add(old, [new], "EQUIVALENT", reason)
+for h, f in [("completeRewardDbTrace_claimQuote_liveness", "TypedRewardBurnReachable"),
+             ("completeRewardDbTrace_settleEpoch_liveness_spl_burn", "TypedRewardBurnReachable"),
+             ("completeRewardDbTrace_settleEpoch_liveness_wsol_sink", "TypedRewardSinkReachable")]:
+    _r3991(f + "." + h, "AbstractResolveRewardReachable." + h,
+           "3991b0c: moved to AbstractResolveRewardReachable; statement and reachable definitions identical; section context gains only "
+           "`set_option autoImplicit false`")
+for h in ["concrete_zero_debt_full_payout_witness", "concrete_nonzero_debt_haircut_witness"]:
+    _r3991("TypedResolveWinnerWitness." + h, "AbstractResolveAndRewardWitnesses." + h,
+           "3991b0c: statement unchanged (WinnerWitnessPost with the same pool/capital/debt constants, body unchanged); fixture builders "
+           "(wChain/w*Acct/w*Data/w*Pieces) rebuilt on AbstractCpiWitnessKit; unused local notations dRd/sRd removed from the section; "
+           "the #184 general winner exact-payout theorem is unaffected")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
