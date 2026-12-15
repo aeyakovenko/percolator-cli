@@ -1,0 +1,5 @@
+2026-12-15 source gate (read-only clone /home/ubuntu/build-tree/read-bec5e1c, after `git fetch -q`):
+origin/main = 5c9fdd6 Fix #190: allow foreign SPL inflows into protected vault and drop kTok distinctness premise
+`git diff --stat a5dd64b origin/main -- Percolator ':!Percolator/Verify' ':!Percolator.lean' lakefile.toml`  ->  (empty)
+=> no program source change after a5dd64b (the later commits touch only Percolator/Verify proofs). Proceed on the
+   frozen a5dd64b ELFs; nothing rebuilt.

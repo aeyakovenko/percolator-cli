@@ -1,0 +1,6 @@
+ 377205 Mon Dec 14 21:15:58 2026 node /home/ubuntu/percolator-cli/node_modules/.bin/../tsx/dist/cli.mjs scripts/_lean-quote-keeper.ts --live
+ 377212 Mon Dec 14 21:15:58 2026 node /home/ubuntu/percolator-cli/node_modules/.bin/../tsx/dist/cli.mjs scripts/_lean-quote-keeper.ts --live
+ 377231 Mon Dec 14 21:15:58 2026 node /home/ubuntu/percolator-cli/node_modules/.bin/../tsx/dist/cli.mjs scripts/_lean-liquidator.ts --live
+ 377247 Mon Dec 14 21:15:58 2026 /home/ubuntu/.nvm/versions/node/v22.18.0/bin/node --require /home/ubuntu/percolator-cli/node_modules/.pnpm/tsx@4.21.0/node_modu
+ 377256 Mon Dec 14 21:15:58 2026 /home/ubuntu/.nvm/versions/node/v22.18.0/bin/node --require /home/ubuntu/percolator-cli/node_modules/.pnpm/tsx@4.21.0/node_modu
+ 377269 Mon Dec 14 21:15:58 2026 /home/ubuntu/.nvm/versions/node/v22.18.0/bin/node --require /home/ubuntu/percolator-cli/node_modules/.pnpm/tsx@4.21.0/node_modu

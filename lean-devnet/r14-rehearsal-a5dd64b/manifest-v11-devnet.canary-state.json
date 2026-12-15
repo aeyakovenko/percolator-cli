@@ -1,0 +1,85 @@
+{
+  "steps": {
+    "portfolio": {
+      "at": "2026-12-15T17:35:03.283Z",
+      "portfolio": "4Kz3WwFhMd8rPMk6Md6rzmr3LDzKVR8qAP8drB4MeoG8",
+      "usd": "10000000",
+      "keyFile": "/home/ubuntu/.config/solana/lean-r14-devnet-a5dd64b/new/r14-canary-portfolio.json"
+    },
+    "opened": {
+      "at": "2026-12-15T17:35:34.106Z",
+      "refused": 1
+    },
+    "manifest": {
+      "at": "2026-12-15T17:35:34.126Z"
+    }
+  },
+  "signatures": {
+    "portfolio": "3miFzc1hip2L1gTZs65McFnhFXGdQjz3x54bjAsCutdFe9pvjcYnbEfHL9KbkX1yRugmMqyCtUj6mfY7PPkwr659",
+    "BTC.fill.0": "62GgGfaaDuDaBU7fbgUhoVERYFDrfps5oB2Bein66co44iet6rkvJCx2o4h5ZSYdmJ9FCcdtNviokuRHivq6TkSz",
+    "ETH.fill.0": "5Nc6wa5ZaAFZWppt85hpRmNeZQWjMab7u4TDUz7TNnw2CQEKWQoZVddK7pUfApbtmepk5ZtZdsh4ua437SVKJNxP",
+    "ETH.fill.34410": "21o1LsXiyxe4vXrgLiCZ8r9pXM3a1ecfo8eHwGe4RJs7r1yjaLadGQCgL883F8mxGYuoTT2SxaQQDdi9NpusjFjc",
+    "ETH.fill.51446": "rwi5zX52KboBrgCPJXM6QQ13r2x9DfFjQuQhrNfpUiwLBwo9uRNDumwUpRbYQxz6p25qsjvUN9PNDGASWJhc8D3",
+    "ETH.fill.60074": "26Kpr9zqaUJsnmku7Tzsz28N4M5cWv5QN68TcPCzazFGMMJhLEFq3VBBjwqHkc4NcB8ZxCXUszPKuNqBdhFF7dQo",
+    "ETH.fill.64440": "2fs54hBkUbHVCg3rxAii98PUGJ9W81mFvutpLDfW7tQEXTHcQHMa4tG84gxE46Wu2K7MarCyjsuDWAEkETyhmjjz",
+    "ETH.fill.66624": "5hUiuNxPa4ABMfGWh79SUpvAL8pPYhy1VhPRRg68pGJYru9ZYxHmNFPqW4sTd3QcKF2kkjqtGJjoUZfaQkbnAkwF",
+    "ETH.fill.67717": "3KhbavYG1WMPaXXEDmnpCKcC1vxUmircbhBYXeV3tP3gEpKeSFbzasaqM8VehHstEdA1ULUkiktQe81wMPy61P5s",
+    "ETH.fill.68264": "3Us6gF8s5eMuGXsMESKSANTww22YaZEunrpZbHKUdBm7GnvGjSzMgMPBDs2VfCBqXuLd672JLrhmor1whXVhxzz1"
+  },
+  "fills": [
+    {
+      "sym": "BTC",
+      "qty": "2157",
+      "sig": "62GgGfaaDuDaBU7fbgUhoVERYFDrfps5oB2Bein66co44iet6rkvJCx2o4h5ZSYdmJ9FCcdtNviokuRHivq6TkSz",
+      "at": "2026-12-15T17:35:05.320Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "34410",
+      "sig": "5Nc6wa5ZaAFZWppt85hpRmNeZQWjMab7u4TDUz7TNnw2CQEKWQoZVddK7pUfApbtmepk5ZtZdsh4ua437SVKJNxP",
+      "at": "2026-12-15T17:35:13.407Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "17036",
+      "sig": "21o1LsXiyxe4vXrgLiCZ8r9pXM3a1ecfo8eHwGe4RJs7r1yjaLadGQCgL883F8mxGYuoTT2SxaQQDdi9NpusjFjc",
+      "at": "2026-12-15T17:35:16.371Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "8628",
+      "sig": "rwi5zX52KboBrgCPJXM6QQ13r2x9DfFjQuQhrNfpUiwLBwo9uRNDumwUpRbYQxz6p25qsjvUN9PNDGASWJhc8D3",
+      "at": "2026-12-15T17:35:19.357Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "4366",
+      "sig": "26Kpr9zqaUJsnmku7Tzsz28N4M5cWv5QN68TcPCzazFGMMJhLEFq3VBBjwqHkc4NcB8ZxCXUszPKuNqBdhFF7dQo",
+      "at": "2026-12-15T17:35:22.294Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "2184",
+      "sig": "2fs54hBkUbHVCg3rxAii98PUGJ9W81mFvutpLDfW7tQEXTHcQHMa4tG84gxE46Wu2K7MarCyjsuDWAEkETyhmjjz",
+      "at": "2026-12-15T17:35:24.923Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "1093",
+      "sig": "5hUiuNxPa4ABMfGWh79SUpvAL8pPYhy1VhPRRg68pGJYru9ZYxHmNFPqW4sTd3QcKF2kkjqtGJjoUZfaQkbnAkwF",
+      "at": "2026-12-15T17:35:28.118Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "547",
+      "sig": "3KhbavYG1WMPaXXEDmnpCKcC1vxUmircbhBYXeV3tP3gEpKeSFbzasaqM8VehHstEdA1ULUkiktQe81wMPy61P5s",
+      "at": "2026-12-15T17:35:31.045Z"
+    },
+    {
+      "sym": "ETH",
+      "qty": "274",
+      "sig": "3Us6gF8s5eMuGXsMESKSANTww22YaZEunrpZbHKUdBm7GnvGjSzMgMPBDs2VfCBqXuLd672JLrhmor1whXVhxzz1",
+      "at": "2026-12-15T17:35:34.054Z"
+    }
+  ]
+}

@@ -661,7 +661,7 @@ async function smoke(bed: SmokeBed): Promise<void> {
       // blocked by the dust (the vault passes; the matcher answers 608: no exit pending) — simulated only
       const g1 = pvAmmExitGate(v2, parsePortfolio((await acct(conn, exitArgs.vaultPortfolio))!)), x1 = await simulate(conn, O, [pvRequestVaultAmmExit(PV, exitArgs)]), c1 = await simulate(conn, O, [pvCancelVaultAmmExit(PV, exitArgs)]);
       const ctxNow = parseOracleAmmCtx((await acct(conn, ctxK))!);
-      ck.ok(g1.requestCode === 517 && x1.code === 517 && g1.cancelCode === null && c1.code === (ctxNow.exitRequestSlot === 0n ? 608 : c1.code) && c1.code !== 515, `smoke vault AMM exit with a dust request queued (${g1.pending} pending shares, ${g1.why}): op 7 RequestVaultAmmExit simulates ${x1.name} (a dust request cannot start an exit; client ${g1.requestCode}); op 8 CancelVaultAmmExit simulates ${c1.name} (the vault's gate passes — client ${g1.cancelCode ?? "pass"} — and the matcher answers 608 exitNotPending: the dust cannot keep an exit alive)`);
+      ck.ok(g1.requestCode === 517 && x1.code === 517 && g1.cancelCodePre181 === null && c1.code === (ctxNow.exitRequestSlot === 0n ? 608 : c1.code) && c1.code !== 515, `smoke vault AMM exit with a dust request queued (${g1.pending} pending shares, ${g1.why}): op 7 RequestVaultAmmExit simulates ${x1.name} (a dust request cannot start an exit; client ${g1.requestCode}); op 8 CancelVaultAmmExit simulates ${c1.name} (the vault's gate passes — client ${g1.cancelCode ?? "pass"} — and the matcher answers 608 exitNotPending: the dust cannot keep an exit alive)`);
     }
     mark("vault.queue", { receipt: rcKey.toBase58(), sigDeposit: sigD, sigRequest: sigR, shares: rc.shares, unlockSlot: unlock, slotMs: Math.round(ms) });
   }

@@ -1,0 +1,9 @@
+17:37:12.244 driver resumed (/tmp/lean-r14-fl/targets.json)
+17:37:13.403 GOTO BTC +0.00% / ETH +0.00% (reset) from BTC +5.50% / ETH +5.50% @slot 533419328
+17:39:12.321 GOTO done: BTC +0.00% ($50000.000000) / ETH +0.00% ($1500.000000) @slot 533419823 after 119 s | conservation OK
+17:39:14.576 SETUP VC: InitPortfolio + DepositCollateral $10.000000 | 5JehSJwCXLjXfoVvVKiPuuTQxUjaAscUuCEJxzm4N4oBJd9xrf7bmFYYRSuSR2XCgx7tyjRvDJr3HRuPw9V4vQfw
+17:39:15.781 SETUP VC: short 2800 BTC against the vault's OracleAmm | 3xdW1a9kRc4TyhQHNY2kzjZSqVntonSkjSn4UQDcfWZyUkvLJFRbtYR9pyoW7pQehV2jnNAp9dB6b3YWR816exZz
+17:39:15.820 victim VC Byj412ZZR6J2m3tvVB2D1fbP7kz94WsZzPnJm8yNCMGX: $10.000000 deposited, short 2800 BTC (notional $140.000000), capital $6.374016 + locked $3.500000 = $9.874016 -> 14.17x; below maintenance after ~4.55 %, bankrupt after ~7.05 % against it
+17:39:16.878 GOTO BTC +5.50% / ETH +5.50% (liq-zone-2) from BTC +0.00% / ETH +0.00% @slot 533419841
+17:41:15.797 GOTO done: BTC +5.50% ($52750.000000) / ETH +5.50% ($1582.500000) @slot 533420345 after 119 s | conservation OK
+17:41:16.918 driver PAUSED (/tmp/lean-r14-fl/targets.json)

@@ -1,0 +1,4 @@
+core 4N2R7VCaSqSPJzQQ76dr8dJW6mzyejE3uk34guersr1d: upgrade authority NONE (burned), code sha256 f42021c413162f962fd0ceacae23ec896f4015c9d5ca2a0d28739383f7d7e0b0
+takeover portfolio 6VBgxfmnKqRzKSZ9oA8qcj6iPEZjd2apkKMn1BW9HqtQ (owner HfaitBZZDtQft1eA4bBU7Kh67ArTWiwRbmWtrxtZtW8c): capital $80.000000, flat
+WithdrawCollateral $80.000000 signed by the liquidator key only: 519uW8HavtiUDa64Y3tmJnaqAV7iXNugurhUtPdCgopFpCMchAG9rdzy61Lvq92KV8rcSHuRegq7tzunGpBd2gxq -> its ATA +$80.000000; portfolio capital now $0.000000 OK
+exit=0

@@ -1,0 +1,10 @@
+Round-13 mirror ELFs: read-only `solana program dump` of the six lean-mainnet-v10.json program ids (mainnet, 2026-12-15),
+truncated to the recorded len; the rest of each program account is all zero. Stored in /home/ubuntu/r14-staging/elf-r13-mainnet.
+percolator          2N7w7Y4x…  113504  f42021c413162f962fd0ceacae23ec896f4015c9d5ca2a0d28739383f7d7e0b0  == v10
+oracle_adapter      FPtNb7oy…   25152  2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182  == v10
+reward_module       EBP9L7g9…   38280  90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097  == v10
+insurance_module    2DZPqpyB…   28056  6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164  == v10
+oracle_amm_matcher  5zSVdvsL…   35472  763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc  == v10
+percolator_vault    CfUp2j8B…   63656  9c1b3cec992cd3fa4996f08edbbc8988b0bc9501c98a9958c7112cb1e8dc097a  == v10
+Cross-checks (cmp): the dumped vault == /home/ubuntu/build-tree/frozen-1fe22d9/percolator_vault.so; the other five dumped
+ELFs == /home/ubuntu/build-tree/frozen-a5dd64b/*.so (byte-identical, as the gate said). Only the vault differs r13 -> r14.

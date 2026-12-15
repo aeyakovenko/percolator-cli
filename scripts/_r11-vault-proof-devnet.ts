@@ -157,8 +157,8 @@ const fresh = async () => { const m = parseMarket((await acct(conn, MK("BTC")))!
   // ---------------------------------------------------------------- (b) dust pending: op 7 -> 517, op 8 not blocked (608)
   if (!done("B2.exit-dust")) {
     const s = await vaultState(), r7 = await refused("B2.op7-dust", griefer, [pvRequestVaultAmmExit(PV, EXIT)]), r8 = await refused("B2.op8-dust", griefer, [pvCancelVaultAmmExit(PV, EXIT)]);
-    row("B2.exit-dust", s.gate.requestCode === 517 && r7.code === 517 && s.gate.cancelCode === null && r8.code === 608 && s.ctx.exitRequestSlot === 0n,
-      `(b) only the griefer's dust queued (${s.gate.why}): op 7 failed on chain with ${r7.code} insufficientLiquidity (client ${s.gate.requestCode}; ${r7.sig}) — a dust request cannot start an exit; op 8 passed the vault's gate (client: ${s.gate.cancelCode ?? "pass"}) and the matcher answered ${r8.code} exitNotPending (${r8.sig}) — the dust does not block a cancel`);
+    row("B2.exit-dust", s.gate.requestCode === 517 && r7.code === 517 && s.gate.cancelCodePre181 === null && r8.code === 608 && s.ctx.exitRequestSlot === 0n,
+      `(b) only the griefer's dust queued (${s.gate.why}): op 7 failed on chain with ${r7.code} insufficientLiquidity (client ${s.gate.requestCode}; ${r7.sig}) — a dust request cannot start an exit; op 8 passed the vault's gate (client: ${s.gate.cancelCodePre181 ?? "pass"}) and the matcher answered ${r8.code} exitNotPending (${r8.sig}) — the dust does not block a cancel`);
   }
   // ---------------------------------------------------------------- (b) a REAL shortfall: the LP prize queued in full
   if (!done("B3.shortfall")) {
@@ -166,7 +166,7 @@ const fresh = async () => { const m = parseMarket((await acct(conn, MK("BTC")))!
     if (rc.pendingWithdrawShares === 0n) await sendLive("B3.prize-request-all", funder, async () => { const y = await vaultIxs(true); return [...y.ixs, pvRequestWithdraw(PV, { vault: VAULT, receipt: PRIZE_RC, owner: O, vaultPortfolio: LP, percolatorProgram: P, openLegMarkets: y.markets, shares: rc.shares })]; });
     await invariant("B3 prize request");
     const s = await vaultState(), r8 = await refused("B3.op8-shortfall", griefer, [pvCancelVaultAmmExit(PV, EXIT)]);
-    row("B3.shortfall", s.gate.shortfall && s.gate.cancelCode === 515 && r8.code === 515, `(b) the LP prize receipt queued ALL its ${rc.shares} shares (${st.sigs["B3.prize-request-all"] ?? "earlier"}): ${s.gate.why}; the griefer's op 8 CancelVaultAmmExit failed on chain with ${r8.code} withdrawAlreadyPending (client ${s.gate.cancelCode}; ${r8.sig}) — nobody can cancel while the queue is short of cash`);
+    row("B3.shortfall", s.gate.shortfall && s.gate.cancelCodePre181 === 515 && r8.code === 515, `(b) the LP prize receipt queued ALL its ${rc.shares} shares (${st.sigs["B3.prize-request-all"] ?? "earlier"}): ${s.gate.why}; the griefer's op 8 CancelVaultAmmExit failed on chain with ${r8.code} withdrawAlreadyPending (client ${s.gate.cancelCodePre181}; ${r8.sig}) — nobody can cancel while the queue is short of cash`);
   }
   if (!done("B4.exit-started")) {
     let s = await vaultState();
@@ -202,7 +202,7 @@ const fresh = async () => { const m = parseMarket((await acct(conn, MK("BTC")))!
     if (s.ctx.exitRequestSlot !== 0n) { const sig = await sendTx(conn, griefer, [pvCancelVaultAmmExit(PV, EXIT)]); (st.sigs ??= {})["B6.op8-lands"] = sig; save(); say(`  tx B6.op8-lands: ${sig}`); s = await vaultState(); }
     await fresh();
     const sim = await simulate(conn, O, await fill(true, 100n));
-    row("B6.exit-cancelled", pend > 0n && gate.cancelCode === null && s.ctx.exitRequestSlot === 0n && s.ctx.exitUnlockSlot === 0n && sim.ok,
+    row("B6.exit-cancelled", pend > 0n && gate.cancelCodePre181 === null && s.ctx.exitRequestSlot === 0n && s.ctx.exitUnlockSlot === 0n && sim.ok,
       `(b) the LP prize's request cancelled (${st.sigs["B6.prize-cancel"]}): ${pend} dust shares of the griefer stay queued (${gate.why}); the griefer's op 8 LANDED (${st.sigs["B6.op8-lands"]}): ctx.exitRequestSlot ${s.ctx.exitRequestSlot}, exitUnlockSlot ${s.ctx.exitUnlockSlot} — the dust could not keep the exit alive; an inventory-INCREASING fill simulates ${sim.name} again`);
   }
   // ---------------------------------------------------------------- cleanup: the taker flat and out; the griefer's $1 out through the LAX WithdrawVault
