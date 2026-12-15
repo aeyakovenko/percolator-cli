@@ -198,6 +198,12 @@ for h in ["certified_percolatorVault_request_delayed_exists", "certified_percola
     add("TypedCertifiedPercolatorVault." + h, ["TypedCertifiedPercolatorVault." + h], "EQUIVALENT",
         "5f24f1f (#186): only expectedElfSize/expectedSha256Hex changed, 63656/9c1b3cec -> 63920/f765733c == our --certify-strict build of the #181 vault at 957c179")
 
+# ---------------- 9d6a1a7 (TypedInsNoDilution tower -> AbstractInsNoDilution): moved ----------------
+add("TypedInsNoDilutionStep.full_step_preserves_lp_holding", ["AbstractInsNoDilutionWitness.full_step_preserves_lp_holding"], "EQUIVALENT",
+    "9d6a1a7 moved; {w}{t} binders became section variables, proof now term-mode; premises and LpHolding conclusion identical")
+add("TypedInsNoDilutionTrace.lp_no_dilution_over_full_interleaved_trace", ["AbstractInsNoDilutionWitness.lp_no_dilution_over_full_interleaved_trace"], "EQUIVALENT",
+    "9d6a1a7 moved; {w}{t} binders became section variables; statement otherwise identical")
+
 # ---------------- others ----------------
 add("TypedCompanionStrengthened.ewmaAfterHoursBanded_exact", ["AbstractCompanionEwmaCrank.ewmaAfterHoursBanded_exact"], "EQUIVALENT",
     "moved (bbefb1e); `TypedEwmaAndOcoSpecs.ewmaAfterHoursBanded` written unqualified")
