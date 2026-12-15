@@ -136,6 +136,3 @@ Percolator.Verify.PureTradeCore.pureOp23MatcherBatch_intermediate_opening_leg_im
 Percolator.Verify.PureTradeCore.exWorld_inv	PureTradeCore.lean:1085	trimmed file
 Percolator.Verify.PureTradeCore.exWorld_open_succeeds	PureTradeCore.lean:1089	trimmed file
 Percolator.Verify.PureTradeCore.exWorld_op23_open_succeeds	PureTradeCore.lean:1091	trimmed file
-Percolator.Verify.TypedBufferShortfallAccounting.compiled_order_witness	TypedBufferShortfallAccounting.lean:750	deleted file
-Percolator.Verify.TypedBufferShortfallAccounting.CompiledBufferStep.event_spec	TypedBufferShortfallAccounting.lean:2350	deleted file
-Percolator.Verify.TypedVaultLpOpenWdBridge.open_wd_dispatch_to_pre_cpi	TypedVaultLpOpenWdBridge.lean:245	trimmed file

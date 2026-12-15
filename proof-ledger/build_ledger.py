@@ -8,7 +8,8 @@
     #116-#161 headline theorems are already in (a) (issue-map column).
 (c) public theorems present at 1fe22d9 and gone (by full name) at <head>, from files deleted or trimmed
     since 1fe22d9, kept when they state a user-flow fact (name regex USERFLOW) or are referenced by name
-    at 1fe22d9 from a file that holds an (a)/(b) theorem. Others go to ledger-excluded.tsv.
+    at 1fe22d9 from a file that holds an (a)/(b) theorem, or come from a compiled-level (non-Pure*) file
+    (all of those are kept). Others (Pure* model helpers) go to ledger-excluded.tsv.
 """
 import os
 import re
@@ -110,15 +111,16 @@ def raw_lines(rev, path):
 
 
 def mk(name, rev, cat, tag, story_hint):
-    full, short, _ = pl.index(rev)
-    d = full.get(name)
+    ix = pl.index(rev)
+    d = ix.full.get(name)
     if d is None:
         raise SystemExit(f"not found at {rev}: {name}")
     doc = docstring(raw_lines(rev, d["file"]), d["line"])
     story = "; ".join(x for x in (story_hint, doc) if x) or name.split(".")[-1].replace("_", " ")
     story = story.replace("\t", " ")
     return {"name": name, "category": cat, "issue": tag, "baseline_rev": rev,
-            "baseline_loc": f"{d['file'].split('/')[-1]}:{d['line']}", "story": story, "stmt": d["stmt"]}
+            "baseline_loc": f"{d['file'].split('/')[-1]}:{d['line']}", "story": story, "stmt": d["stmt"],
+            "deps": pl.fmt_deps(ix.deps(d))}
 
 
 def main():
@@ -131,7 +133,7 @@ def main():
         hint = f"cited by {s['cited_by']}" if s["cited_by"] != "-" else ""
         rows.append(mk(s["name"], BASE, "a", tag, hint))
         seen.add(s["name"])
-    bfull, _, _ = pl.index(BASE)
+    bfull = pl.index(BASE).full
     for tag, files in B_FILES_AT_BASE.items():
         for n, d in sorted(bfull.items(), key=lambda kv: (kv[1]["file"], kv[1]["line"])):
             if d["file"].split("/")[-1] in files and n not in seen:
@@ -144,7 +146,7 @@ def main():
                 rows.append(mk(n, rev, "b", tag, ISSUE_STORY[tag]))
                 seen.add(n)
     # (c)
-    hfull, _, _ = pl.index(HEAD)
+    hfull = pl.index(HEAD).full
     head_files = set(pl.lean_files(HEAD))
     ab_files = {f for f in (bfull[r["name"]]["file"] for r in rows if r["name"] in bfull)}
     gone = [(n, d) for n, d in bfull.items() if n not in hfull]
@@ -172,13 +174,15 @@ def main():
         if users:
             why.append("used by (a)/(b) files: " + ",".join(users[:4]) + ("..." if len(users) > 4 else ""))
         status = "deleted file" if d["file"] not in head_files else "trimmed file"
+        if not own.startswith("Pure"):
+            why.append("compiled-level (Typed*) file")
         if why:
             r = mk(n, BASE, "c", "-", f"[{status}; {'; '.join(why)}]")
             rows.append(r)
             seen.add(n)
         else:
             excl.append((n, f"{own}:{d['line']}", status))
-    hdr = ["name", "category", "issue", "baseline_rev", "baseline_loc", "story", "stmt"]
+    hdr = ["name", "category", "issue", "baseline_rev", "baseline_loc", "story", "stmt", "deps"]
     with open(os.path.join(HERE, "ledger.tsv"), "w", encoding="utf-8") as fh:
         fh.write(f"# proof ledger, built by proof-ledger/build_ledger.py against deletion head {pl.git('rev-parse', '--short=7', HEAD).decode().strip()}\n")
         fh.write(f"# deleted files since {BASE}: {' '.join(x.split('/')[-1] for x in deleted_files)}\n")

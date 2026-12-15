@@ -12,6 +12,15 @@ Env:
   LEDGER_DIR   directory holding ledger.tsv / replacements.tsv (default <repo root>/proof-ledger)
   LEDGER_VERBOSE=1  also list FOUND-SAME entries
 
+Each ledger row also pins the direct definition dependencies of its statement (`deps`:
+name@sha12 of the normalized def text, resolved through the file's import closure), so a
+def/structure that changes under an unchanged theorem text is reported as FOUND-CHANGED.
+
+replacements.tsv (reviewed non-SAME rows): old_name, new_names (comma list of name@fingerprint,
+fingerprint from `stmt`), verdict, reviewed_fp (fingerprint of old_name itself when it still
+exists but changed), reviewed_at, reason. A review goes stale (row reported as unreviewed again)
+when any pinned fingerprint no longer matches.
+
 Statement normalization: comments stripped, the text from the `theorem` keyword
 (attributes/modifiers included) up to the first top-level `:=` that is not bound by
 a `let`/`have` in the statement, whitespace collapsed to single spaces.
@@ -28,7 +37,9 @@ LEAN_REPO = os.environ.get("LEAN_REPO", "/home/ubuntu/build-tree/read-bec5e1c")
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER_DIR = os.environ.get("LEDGER_DIR", os.path.join(os.path.dirname(HERE), "proof-ledger"))
 
-OK_VERDICTS = {"SAME-CONTENT-MOVED", "STRONGER", "EQUIVALENT", "SUBSUMED-HELPER"}
+# Verdicts in replacements.tsv. MODEL-DROPPED = a pure-model (Pure*) lemma removed with no
+# compiled-level consequence (never an ELF guarantee); counted as replaced-ok, listed in the review.
+OK_VERDICTS = {"SAME-CONTENT-MOVED", "STRONGER", "EQUIVALENT", "SUBSUMED-HELPER", "MODEL-DROPPED"}
 BAD_VERDICTS = {"WEAKER", "LOST"}
 
 
@@ -168,21 +179,90 @@ def read_blobs(rev, files):
 
 _index_cache = {}
 
+DEF_KINDS = ("def", "abbrev", "structure", "class", "inductive", "opaque", "axiom")
+LEAN_KW = set("""theorem lemma def fun let have show from by at with match if then else do return
+Type Prop Sort forall exists in where calc this true false True False Nat Int UInt8 UInt16 UInt32 UInt64
+Bool List Option Array ByteArray String some none ok error id""".split())
+
+
+class Index:
+    def __init__(self, rev):
+        self.rev = rev
+        blobs = read_blobs(rev, lean_files(rev))
+        self.decls = []
+        self.imports = {}
+        self.opens = {}
+        for f, raw in blobs.items():
+            self.decls.extend(parse_file(f, raw))
+            imps = re.findall(r"^import\s+(\S+)", raw, re.M)
+            self.imports[f] = [i.replace(".", "/") + ".lean" for i in imps]
+            opens = []
+            for m in re.finditer(r"^\s*open\s+([^\n]*)", strip_comments(raw), re.M):
+                body = re.split(r"\s(?:in|hiding|renaming)\b|\(", m.group(1))[0]
+                opens.extend(x for x in body.split() if re.match(r"^[A-Za-z_][\w.']*$", x))
+            self.opens[f] = opens
+        self.full, self.short, self.dfull, self.dshort = {}, {}, {}, {}
+        for d in self.decls:
+            if d["kind"] in ("theorem", "lemma"):
+                if d["priv"]:
+                    continue
+                self.full.setdefault(d["name"], d)
+                self.short.setdefault(d["name"].split(".")[-1], []).append(d)
+            elif d["kind"] in DEF_KINDS:
+                self.dfull.setdefault(d["name"], d)
+                self.dshort.setdefault(d["name"].split(".")[-1], []).append(d)
+        self._clos = {}
+
+    def closure(self, f):
+        if f in self._clos:
+            return self._clos[f]
+        seen, stack = {f}, [f]
+        while stack:
+            for g in self.imports.get(stack.pop(), []):
+                if g not in seen and g in self.imports:
+                    seen.add(g)
+                    stack.append(g)
+        self._clos[f] = seen
+        return seen
+
+    def resolve_def(self, tok, ctx_name, ctx_file):
+        """Definition a statement token refers to, by Lean's lookup order: the theorem's namespace
+        chain, then namespaces `open`ed in its file (each relative to the chain). Only definitions
+        from the file's import closure count. Unresolvable tokens (binders, fields, external
+        lean-svm / Mathlib names, layout-macro accessors) are ignored."""
+        clos = self.closure(ctx_file)
+        parts = ctx_name.split(".")[:-1]
+        chain = [".".join(parts[:k]) for k in range(len(parts), -1, -1)]
+        prefixes = list(chain)
+        for o in self.opens.get(ctx_file, []):
+            prefixes.extend(f"{c}.{o}" if c else o for c in chain)
+        for pre in prefixes:
+            d = self.dfull.get(f"{pre}.{tok}" if pre else tok)
+            if d is not None and d["file"] in clos:
+                return [d]
+        return []
+
+    def deps(self, d):
+        """Direct definition dependencies of a theorem statement: {def full name: sha12(normalized def text)}."""
+        out = {}
+        for tok in set(re.findall(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*", d["stmt"])):
+            if tok in LEAN_KW or len(tok) < 2:
+                continue
+            for x in self.resolve_def(tok, d["name"], d["file"]):
+                out[x["name"]] = sha12(x["stmt"])
+        return out
+
+    def find_def(self, name, ctx_file):
+        d = self.dfull.get(name)
+        if d is not None:
+            return d
+        cands = [x for x in self.dshort.get(name.split(".")[-1], []) if x["file"] in self.closure(ctx_file)]
+        return cands[0] if len(cands) == 1 else None
+
 
 def index(rev):
-    if rev in _index_cache:
-        return _index_cache[rev]
-    blobs = read_blobs(rev, lean_files(rev))
-    decls = []
-    for f, raw in blobs.items():
-        decls.extend(parse_file(f, raw))
-    full, short = {}, {}
-    for d in decls:
-        if d["kind"] not in ("theorem", "lemma") or d["priv"]:
-            continue
-        full.setdefault(d["name"], d)
-        short.setdefault(d["name"].split(".")[-1], []).append(d)
-    _index_cache[rev] = (full, short, decls)
+    if rev not in _index_cache:
+        _index_cache[rev] = Index(rev)
     return _index_cache[rev]
 
 
@@ -226,39 +306,74 @@ def read_tsv(path):
     return rows
 
 
-def lookup(full, short, name):
-    """Return (decl, how) where how in FULL / MOVED / AMBIG / None."""
-    if name in full:
-        return full[name], "FULL"
-    cands = short.get(name.split(".")[-1], [])
-    if len(cands) == 1:
-        return cands[0], "MOVED"
-    if len(cands) > 1:
-        return cands, "AMBIG"
-    return None, None
+def strip_name(stmt, name):
+    """Statement with the declared name removed (for detecting pure moves/renames of namespace)."""
+    return stmt.replace(" " + name.split(".")[-1] + " ", " _ ", 1)
+
+
+def lookup(ix, name, base_stmt=None):
+    """Return (decl, how, hint). how: FULL (same full name), MOVED (same short name, different
+    namespace, statement identical modulo the name), or None. A same-short-name declaration whose
+    statement differs is NOT accepted (avoids collisions such as `classic`, `trans`); it is
+    returned as a hint only."""
+    if name in ix.full:
+        return ix.full[name], "FULL", ""
+    cands = ix.short.get(name.split(".")[-1], [])
+    if base_stmt is not None:
+        same = [d for d in cands if strip_name(d["stmt"], d["name"]) == strip_name(base_stmt, name)]
+        if len(same) >= 1:
+            return same[0], "MOVED", ""
+    elif len(cands) == 1:
+        return cands[0], "MOVED", ""
+    hint = ", ".join(f"{d['name']} @ {d['file'].split('/')[-1]}:{d['line']}" for d in cands[:3])
+    return None, None, hint
+
+
+def parse_deps(s):
+    out = {}
+    for x in s.split(","):
+        if "@" in x:
+            n, h = x.rsplit("@", 1)
+            out[n] = h
+    return out
+
+
+def fmt_deps(d):
+    return ",".join(f"{k}@{v}" for k, v in sorted(d.items()))
+
+
+def fingerprint(ix, d, dep_names=None):
+    """sha12 over the statement and the current text of its direct definition dependencies."""
+    deps = ix.deps(d)
+    if dep_names:
+        for n in dep_names:
+            if n not in deps:
+                x = ix.find_def(n, d["file"])
+                deps[n] = sha12(x["stmt"]) if x else "GONE"
+    return sha12(d["stmt"] + "|" + fmt_deps(deps)), deps
 
 
 def cmd_check(rev):
     sha = git("rev-parse", "--short=7", rev).decode().strip()
     ledger = read_tsv(os.path.join(LEDGER_DIR, "ledger.tsv"))
     repl = {r["old_name"]: r for r in read_tsv(os.path.join(LEDGER_DIR, "replacements.tsv"))}
-    full, short, _ = index(rev)
+    ix = index(rev)
     verbose = os.environ.get("LEDGER_VERBOSE") == "1"
     counts = dict(same=0, changed=0, missing=0, ok=0, weaker=0)
     for e in ledger:
         name, base = e["name"], e["stmt"]
-        d, how = lookup(full, short, name)
-        if how == "AMBIG":
-            same = [x for x in d if x["stmt"] == base or x["stmt"].replace(x["name"].split(".")[-1], "") == base.replace(name.split(".")[-1], "")]
-            d, how = (same[0], "MOVED") if len(same) == 1 else (None, None)
+        base_deps = parse_deps(e.get("deps", ""))
+        d, how, hint = lookup(ix, name, base)
+        dep_changes = []
+        fp = None
         if d is not None:
             cur = d["stmt"]
-            if cur == base:
-                status = "FOUND-SAME"
-            elif how == "MOVED" and cur.split(" ", 2)[-1:] == base.split(" ", 2)[-1:]:
-                status = "FOUND-SAME"  # same statement, only namespace/name prefix differs
-            else:
-                status = "FOUND-CHANGED"
+            fp, cur_deps = fingerprint(ix, d, base_deps.keys())
+            for n, h in sorted(base_deps.items()):
+                if cur_deps.get(n) != h:
+                    dep_changes.append((n, h, cur_deps.get(n, "GONE")))
+            stmt_same = cur == base or (how == "MOVED")
+            status = "FOUND-SAME" if stmt_same and not dep_changes else "FOUND-CHANGED"
             loc = f"{d['file']}:{d['line']}" + (f" (moved: {d['name']})" if how == "MOVED" else "")
         else:
             status, cur, loc = "MISSING", None, "-"
@@ -268,43 +383,48 @@ def cmd_check(rev):
                 print(f"FOUND-SAME      {name}  {loc}")
             continue
         r = repl.get(name)
-        reviewed = None
+        reviewed, note = None, ""
         if r is not None:
-            news = [x for x in r.get("new_names", "").split(",") if x and x != "-"]
-            exist = all(lookup(full, short, n)[0] is not None for n in news)
-            want = r.get("reviewed_stmt_sha", "") or "-"
-            fresh = True
-            if status == "FOUND-CHANGED" and want != "-":
-                fresh = sha12(cur) == want
-            if not exist:
-                reviewed = None
-                note = f"replacement names missing at {sha}: {r.get('new_names')}"
-            elif not fresh:
-                reviewed = None
-                note = f"statement changed again since review (sha {sha12(cur)} != {want})"
+            stale = []
+            if status == "FOUND-CHANGED":
+                want = r.get("reviewed_fp", "-") or "-"
+                if want != "-" and want != fp:
+                    stale.append(f"{name} fingerprint {fp} != reviewed {want}")
+            for x in [x for x in r.get("new_names", "").split(",") if x and x != "-"]:
+                n, _, want = x.partition("@")
+                nd, _, _ = lookup(ix, n)
+                if nd is None:
+                    stale.append(f"replacement {n} missing")
+                elif want and want != fingerprint(ix, nd)[0]:
+                    stale.append(f"replacement {n} changed since review ({fingerprint(ix, nd)[0]} != {want})")
+            if stale:
+                note = "; ".join(stale)
             else:
-                reviewed = r["verdict"]
-                note = r.get("reason", "")
+                reviewed, note = r["verdict"], r.get("reason", "")
         if reviewed in OK_VERDICTS:
             counts["ok"] += 1
-            print(f"REPLACED-OK     {name} [{status}] -> {r.get('new_names')} ({reviewed})")
+            print(f"REPLACED-OK     {name} [{status}] ({reviewed})")
             continue
         if reviewed in BAD_VERDICTS:
             counts["weaker"] += 1
-            print(f"REPLACED-{reviewed:<6} {name} [{status}] -> {r.get('new_names')} :: {note[:200]}")
+            print(f"REPLACED-{reviewed:<6} {name} [{status}] :: {note[:240]}")
             continue
         if status == "FOUND-CHANGED":
             counts["changed"] += 1
-            print(f"FOUND-CHANGED   {name}  {loc}  base={e['baseline_rev']}:{e['baseline_loc']}  cur_sha={sha12(cur)}")
+            print(f"FOUND-CHANGED   {name}  {loc}  base={e['baseline_rev']}:{e['baseline_loc']}  fp={fp}")
             if r is not None:
                 print(f"    (review stale: {note})")
-            for l in difflib.unified_diff(split_for_diff(base), split_for_diff(cur),
-                                          f"{e['baseline_rev']}:{name}", f"{sha}:{name}", n=1, lineterm=""):
-                print("    " + l)
+            if cur != base and how != "MOVED":
+                for l in difflib.unified_diff(split_for_diff(base), split_for_diff(cur),
+                                              f"{e['baseline_rev']}:{name}", f"{sha}:{name}", n=1, lineterm=""):
+                    print("    " + l)
+            for n, h, c in dep_changes:
+                print(f"    dep {n}: {h} -> {c}")
         else:
             counts["missing"] += 1
             refs = grep_count(rev, name.split(".")[-1])
-            print(f"MISSING         {name}  base={e['baseline_rev']}:{e['baseline_loc']}  refs@{sha}={refs}")
+            print(f"MISSING         {name}  base={e['baseline_rev']}:{e['baseline_loc']}  refs@{sha}={refs}"
+                  + (f"  same-short-name candidates (statement differs): {hint}" if hint else ""))
             if r is not None:
                 print(f"    (review stale: {note})")
     print(f"LEDGER {sha}: {counts['same']} same, {counts['changed']} changed, "
@@ -313,16 +433,15 @@ def cmd_check(rev):
 
 
 def cmd_stmt(rev, names):
-    full, short, _ = index(rev)
+    """Print statement + fingerprint (use the fingerprint in replacements.tsv)."""
+    ix = index(rev)
     for n in names:
-        d, how = lookup(full, short, n)
+        d, how, hint = lookup(ix, n)
         if d is None:
-            print(f"{n}: MISSING")
-        elif how == "AMBIG":
-            for x in d:
-                print(f"{x['name']} {x['file']}:{x['line']} sha={sha12(x['stmt'])}\n  {x['stmt']}")
-        else:
-            print(f"{d['name']} {d['file']}:{d['line']} sha={sha12(d['stmt'])}\n  {d['stmt']}")
+            print(f"{n}: MISSING {hint}")
+            continue
+        fp, deps = fingerprint(ix, d)
+        print(f"{d['name']} {d['file']}:{d['line']} fp={fp}\n  {d['stmt']}\n  deps: {fmt_deps(deps)}")
 
 
 def main():
@@ -336,7 +455,7 @@ def main():
         cmd_stmt(rev, sys.argv[3:])
         return 0
     if cmd == "index":
-        _, _, decls = index(rev)
+        decls = index(rev).decls
         json.dump(decls, open(sys.argv[3], "w"))
         print(f"{rev}: {len(decls)} decls")
         return 0
