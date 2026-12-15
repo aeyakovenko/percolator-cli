@@ -577,6 +577,24 @@ for h in ["concrete_zero_debt_full_payout_witness", "concrete_nonzero_debt_hairc
            "(wChain/w*Acct/w*Data/w*Pieces) rebuilt on AbstractCpiWitnessKit; unused local notations dRd/sRd removed from the section; "
            "the #184 general winner exact-payout theorem is unaffected")
 
+# ---------------- be4dc42 (TypedOpenOwnerScopedNi/History -> 23 AbstractOpenOwner* leaves) ----------------
+OOWN = ("be4dc42: statement and section context unchanged; the only reachable change is the owner-scoped non-interference predicate "
+        "OpenPortfolioRuleDeltaWith (now AbstractOpenOwnerDelta), whose refreshSettlement / liquidation / windDownClear / resolvedClaim rule "
+        "bodies and identity conjunct were factored into abbrevs RefreshTxRulesBody(+RefreshTxCore) / LiqTxRulesBody / ClearTxRulesBody(+ClearTxTail) "
+        "/ ClaimTxRulesBody(+ClaimTxCore) / PflIdentity with identical parameter names; inlining them reproduces the 3991b0c inductive "
+        "token-for-token (checked mechanically). Same constructors, same compiled-handler premises, same deltas")
+def _oown(old, new):
+    prior = [r for r in R if r[0] == V + old]
+    if prior:
+        o, news, v0, r0 = prior[-1]
+        add(old, news if news else [new], v0, r0 + " || " + OOWN)
+    else:
+        add(old, [new], "EQUIVALENT", OOWN)
+_oown("TypedOpenOwnerScopedHistory.open_owner_scoped_history_delta", "AbstractOpenOwnerHistory.open_owner_scoped_history_delta")
+for n in ["TypedVaultLpStepProof.step_vaultWithdrawCpi_ni", "TypedVaultLpHistory.vault_lp_delta_no_unpinned_matcher_fill",
+          "TypedVaultLpHistory.vault_lp_history_rule_bounded_ni", "TypedVaultLpHistory.vault_lp_nonNegPnl_history_nav_ni"]:
+    _oown(n, n)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
