@@ -120,7 +120,7 @@ def mk(name, rev, cat, tag, story_hint):
     story = story.replace("\t", " ")
     return {"name": name, "category": cat, "issue": tag, "baseline_rev": rev,
             "baseline_loc": f"{d['file'].split('/')[-1]}:{d['line']}", "story": story, "stmt": d["stmt"],
-            "deps": pl.fmt_deps(ix.deps(d))}
+            "deps": pl.fmt_deps(ix.deps(d)), "tdeps_fp": ix.tfp(d)}
 
 
 def main():
@@ -182,7 +182,7 @@ def main():
             seen.add(n)
         else:
             excl.append((n, f"{own}:{d['line']}", status))
-    hdr = ["name", "category", "issue", "baseline_rev", "baseline_loc", "story", "stmt", "deps"]
+    hdr = ["name", "category", "issue", "baseline_rev", "baseline_loc", "story", "stmt", "deps", "tdeps_fp"]
     with open(os.path.join(HERE, "ledger.tsv"), "w", encoding="utf-8") as fh:
         fh.write(f"# proof ledger, built by proof-ledger/build_ledger.py against deletion head {pl.git('rev-parse', '--short=7', HEAD).decode().strip()}\n")
         fh.write(f"# deleted files since {BASE}: {' '.join(x.split('/')[-1] for x in deleted_files)}\n")

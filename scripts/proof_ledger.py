@@ -12,9 +12,10 @@ Env:
   LEDGER_DIR   directory holding ledger.tsv / replacements.tsv (default <repo root>/proof-ledger)
   LEDGER_VERBOSE=1  also list FOUND-SAME entries
 
-Each ledger row also pins the direct definition dependencies of its statement (`deps`:
-name@sha12 of the normalized def text, resolved through the file's import closure), so a
-def/structure that changes under an unchanged theorem text is reported as FOUND-CHANGED.
+Each ledger row also pins `tdeps_fp`: a hash over every definition reachable from its
+statement through definition bodies (names resolved by Lean's namespace/`open` lookup within
+the file's import closure), so a def/structure that changes under an unchanged theorem text is
+reported as FOUND-CHANGED with the changed definitions listed. `deps` lists the direct ones.
 
 replacements.tsv (reviewed non-SAME rows): old_name, new_names (comma list of name@fingerprint,
 fingerprint from `stmt`), verdict, reviewed_fp (fingerprint of old_name itself when it still
@@ -209,9 +210,13 @@ class Index:
                 self.full.setdefault(d["name"], d)
                 self.short.setdefault(d["name"].split(".")[-1], []).append(d)
             elif d["kind"] in DEF_KINDS:
-                self.dfull.setdefault(d["name"], d)
+                # private defs are file-local in Lean: key them by file so same-named privates
+                # in different files never collide
+                d["key"] = d["name"] + (f"#{d['file']}" if d["priv"] else "")
+                self.dfull.setdefault(d["key"], d)
                 self.dshort.setdefault(d["name"].split(".")[-1], []).append(d)
         self._clos = {}
+        self._ddeps = {}
 
     def closure(self, f):
         if f in self._clos:
@@ -237,7 +242,8 @@ class Index:
         for o in self.opens.get(ctx_file, []):
             prefixes.extend(f"{c}.{o}" if c else o for c in chain)
         for pre in prefixes:
-            d = self.dfull.get(f"{pre}.{tok}" if pre else tok)
+            full = f"{pre}.{tok}" if pre else tok
+            d = self.dfull.get(full) or self.dfull.get(f"{full}#{ctx_file}")
             if d is not None and d["file"] in clos:
                 return [d]
         return []
@@ -249,8 +255,33 @@ class Index:
             if tok in LEAN_KW or len(tok) < 2:
                 continue
             for x in self.resolve_def(tok, d["name"], d["file"]):
-                out[x["name"]] = sha12(x["stmt"])
+                out[x["key"]] = sha12(x["stmt"])
         return out
+
+    def def_deps(self, x):
+        """Direct definition dependencies (names) of a definition's full text, memoized."""
+        k = x["name"]
+        if k not in self._ddeps:
+            self._ddeps[k] = sorted(self.deps(x).keys())  # keys of dfull
+        return self._ddeps[k]
+
+    def tclosure(self, d):
+        """All definitions reachable from a theorem statement through definition bodies:
+        {def full name: sha12(normalized text)}."""
+        out, stack = {}, list(self.deps(d).keys())
+        while stack:
+            n = stack.pop()
+            if n in out:
+                continue
+            x = self.dfull[n]
+            out[n] = sha12(x["stmt"])
+            stack.extend(m for m in self.def_deps(x) if m not in out)
+        return out
+
+    def tfp(self, d):
+        """Transitive-dependency fingerprint keyed by short def name (namespace moves are not changes)."""
+        c = self.tclosure(d)
+        return sha12(",".join(sorted(f"{short_of(k)}@{v}" for k, v in c.items())))
 
     def find_def(self, name, ctx_file):
         d = self.dfull.get(name)
@@ -264,6 +295,11 @@ def index(rev):
     if rev not in _index_cache:
         _index_cache[rev] = Index(rev)
     return _index_cache[rev]
+
+
+def short_of(key):
+    """Short name of a definition key (`A.B.name` or `A.B.name#file` for private defs)."""
+    return key.split("#")[0].split(".")[-1]
 
 
 def sha12(s):
@@ -342,15 +378,25 @@ def fmt_deps(d):
     return ",".join(f"{k}@{v}" for k, v in sorted(d.items()))
 
 
-def fingerprint(ix, d, dep_names=None):
-    """sha12 over the statement and the current text of its direct definition dependencies."""
-    deps = ix.deps(d)
-    if dep_names:
-        for n in dep_names:
-            if n not in deps:
-                x = ix.find_def(n, d["file"])
-                deps[n] = sha12(x["stmt"]) if x else "GONE"
-    return sha12(d["stmt"] + "|" + fmt_deps(deps)), deps
+def fingerprint(ix, d):
+    """sha12 over the statement and the transitive definition-dependency fingerprint."""
+    return sha12(d["stmt"] + "|" + ix.tfp(d))
+
+
+def explain_tdeps(base_ix, base_d, ix, d, limit=10):
+    """Which reachable definitions changed between the baseline and now (by short name)."""
+    def by_short(c):
+        out = {}
+        for k, v in c.items():
+            out.setdefault(short_of(k), set()).add(v)
+        return out
+    a, b = by_short(base_ix.tclosure(base_d)), by_short(ix.tclosure(d))
+    rows = []
+    for k in sorted(set(a) | set(b)):
+        if a.get(k) != b.get(k):
+            rows.append(f"{k}: {'/'.join(sorted(a.get(k, {'-'})))} -> {'/'.join(sorted(b.get(k, {'GONE'})))}")
+    more = f" (+{len(rows) - limit} more)" if len(rows) > limit else ""
+    return rows[:limit], more
 
 
 def cmd_check(rev):
@@ -362,18 +408,15 @@ def cmd_check(rev):
     counts = dict(same=0, changed=0, missing=0, ok=0, weaker=0)
     for e in ledger:
         name, base = e["name"], e["stmt"]
-        base_deps = parse_deps(e.get("deps", ""))
         d, how, hint = lookup(ix, name, base)
-        dep_changes = []
         fp = None
+        deps_changed = False
         if d is not None:
             cur = d["stmt"]
-            fp, cur_deps = fingerprint(ix, d, base_deps.keys())
-            for n, h in sorted(base_deps.items()):
-                if cur_deps.get(n) != h:
-                    dep_changes.append((n, h, cur_deps.get(n, "GONE")))
+            fp = fingerprint(ix, d)
+            deps_changed = e.get("tdeps_fp", "") not in ("", ix.tfp(d))
             stmt_same = cur == base or (how == "MOVED")
-            status = "FOUND-SAME" if stmt_same and not dep_changes else "FOUND-CHANGED"
+            status = "FOUND-SAME" if stmt_same and not deps_changed else "FOUND-CHANGED"
             loc = f"{d['file']}:{d['line']}" + (f" (moved: {d['name']})" if how == "MOVED" else "")
         else:
             status, cur, loc = "MISSING", None, "-"
@@ -395,8 +438,8 @@ def cmd_check(rev):
                 nd, _, _ = lookup(ix, n)
                 if nd is None:
                     stale.append(f"replacement {n} missing")
-                elif want and want != fingerprint(ix, nd)[0]:
-                    stale.append(f"replacement {n} changed since review ({fingerprint(ix, nd)[0]} != {want})")
+                elif want and want != fingerprint(ix, nd):
+                    stale.append(f"replacement {n} changed since review ({fingerprint(ix, nd)} != {want})")
             if stale:
                 note = "; ".join(stale)
             else:
@@ -418,8 +461,16 @@ def cmd_check(rev):
                 for l in difflib.unified_diff(split_for_diff(base), split_for_diff(cur),
                                               f"{e['baseline_rev']}:{name}", f"{sha}:{name}", n=1, lineterm=""):
                     print("    " + l)
-            for n, h, c in dep_changes:
-                print(f"    dep {n}: {h} -> {c}")
+            if deps_changed:
+                bix = index(e["baseline_rev"])
+                bd = bix.full.get(name)
+                if bd is None:
+                    print("    reachable definitions changed (baseline decl not re-indexable)")
+                else:
+                    rows, more = explain_tdeps(bix, bd, ix, d)
+                    print("    reachable definitions changed" + more + ":")
+                    for r_ in rows:
+                        print("      " + r_)
         else:
             counts["missing"] += 1
             refs = grep_count(rev, name.split(".")[-1])
@@ -440,8 +491,8 @@ def cmd_stmt(rev, names):
         if d is None:
             print(f"{n}: MISSING {hint}")
             continue
-        fp, deps = fingerprint(ix, d)
-        print(f"{d['name']} {d['file']}:{d['line']} fp={fp}\n  {d['stmt']}\n  deps: {fmt_deps(deps)}")
+        fp = fingerprint(ix, d)
+        print(f"{d['name']} {d['file']}:{d['line']} fp={fp} tdeps={len(ix.tclosure(d))}\n  {d['stmt']}")
 
 
 def main():
