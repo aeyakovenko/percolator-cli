@@ -120,37 +120,47 @@ add(TOP + "companion_linkedCore_ownerPin", ["AbstractTokenOwnerPinCore.companion
 for h in ["reward_init_targets_ownerPin", "reward_settleEpoch_ownerPin"]:
     add(TOP + h, ["AbstractTokenOwnerPinReward." + h], "EQUIVALENT", "moved; rewardInitTargets/rewardSettleTargets only rename binders")
 
-# ---------------- TypedToken2022Chain (deleted 0babd6a) ----------------
+# ---------------- TypedToken2022Chain (deleted 0babd6a, restored f47e5b2 = #180 fix) ----------------
 T22 = V + "TypedToken2022Chain."
-C_ISSUE = "draft issue C (REVIEW): Token-2022 multi-tx custody invariant lost for value-moving Core ops"
 T22C = "AbstractToken2022Chain."
-add(T22 + "token2022_trace_preserves_globalInv", [T22C + "compiled_token2022_trace_tierA"], "WEAKER",
-    "old Token2022ScopedTrace: live (any LiveOp under Token2022CoreScope), core (11 ops), trading (Op11/Op23), transfer (Op6/7/8/9/24/25/21), external, "
-    "foreign, tick, revert; concluded TypedToken2022GlobalInvAt (incl. PflMmExact) ∧ w.Frozen. New CompiledToken2022Step: external, foreign, tick, "
-    "revert, corePfl (initPortfolio/setPortfolioMatcher only); concludes Token2022TierAInv (no PflMmExact, no Frozen). " + C_ISSUE)
-add(T22 + "token2022_step_preserves_globalInv", [T22C + "compiled_token2022_step_tierA"], "WEAKER", "same narrowing per step. " + C_ISSUE)
-add(T22 + "token2022_core_preserves_globalInv", [], "LOST",
-    "every LiveOp handler on a Token-2022 market preserves TypedToken2022GlobalInvAt ∧ Frozen at commitTx: no counterpart. " + C_ISSUE)
-for h in ["token2022_startWindDown_preserves_globalInv", "RecordLift.lifecycle", "RecordLift.vault", "RecordLift.trade", "RecordLift.tradeWithMatcher",
-          "DmpLift.core", "LiquidationLift.core", "RecordLift.updateOracle_default", "RecordLift.closeAccount_default",
-          "RecordLift.resolveMarket_default", "RecordLift.createMarket_default", "RecordLift.initDex_token2022"]:
-    add(T22 + h, [], "LOST", "per-op Token-2022 invariant lift used by token2022_core_preserves_globalInv; no counterpart. " + C_ISSUE)
-for h in ["token2022_external_preserves_globalInv", "token2022_foreign_preserves_globalInv", "token2022_accts_eq_preserves_globalInv",
-          "token2022_initPortfolio_preserves_globalInv", "token2022_setPortfolioMatcher_preserves_globalInv"]:
-    add(T22 + h, [T22C + "compiled_token2022_step_tierA"], "WEAKER",
-        "op still covered by CompiledToken2022Step, but conclusion is Token2022TierAInv (drops PflMmExact and Frozen). " + C_ISSUE)
+R180 = "restored in f47e5b2 (closes #180): "
+for h in ["token2022_trace_preserves_globalInv", "token2022_step_preserves_globalInv", "token2022_core_preserves_globalInv"]:
+    add(T22 + h, [T22C + h], "EQUIVALENT", R180 + "statement identical to 1fe22d9 (Token2022ScopedTrace live/core/trading/transfer/external/foreign/tick/revert; TypedToken2022GlobalInvAt ∧ Frozen)")
+for h, new in [("token2022_startWindDown_preserves_globalInv", "AbstractToken2022Simple.token2022_startWindDown_preserves_globalInv"),
+               ("token2022_initPortfolio_preserves_globalInv", "AbstractToken2022Simple.token2022_initPortfolio_preserves_globalInv"),
+               ("token2022_setPortfolioMatcher_preserves_globalInv", "AbstractToken2022Simple.token2022_setPortfolioMatcher_preserves_globalInv"),
+               ("token2022_external_preserves_globalInv", "AbstractToken2022Scope.token2022_external_preserves_globalInv"),
+               ("token2022_foreign_preserves_globalInv", "AbstractToken2022Scope.token2022_foreign_preserves_globalInv"),
+               ("token2022_accts_eq_preserves_globalInv", "AbstractToken2022Scope.token2022_accts_eq_preserves_globalInv"),
+               ("RecordLift.lifecycle", "AbstractToken2022Lifecycle.lifecycle"), ("RecordLift.vault", "AbstractToken2022Vault.vault"),
+               ("RecordLift.trade", "AbstractToken2022Trade.trade"), ("RecordLift.tradeWithMatcher", "AbstractToken2022Trade.tradeWithMatcher"),
+               ("DmpLift.core", "AbstractToken2022Dmp.core"), ("LiquidationLift.core", "AbstractToken2022LiqTail.core"),
+               ("RecordLift.updateOracle_default", "AbstractToken2022Simple.updateOracle_default"),
+               ("RecordLift.closeAccount_default", "AbstractToken2022Lifecycle.closeAccount_default"),
+               ("RecordLift.resolveMarket_default", "AbstractToken2022Lifecycle.resolveMarket_default"),
+               ("RecordLift.createMarket_default", "AbstractToken2022Simple.createMarket_default"),
+               ("RecordLift.initDex_token2022", "AbstractToken2022Lifecycle.initDex_token2022")]:
+    add(T22 + h, [new], "EQUIVALENT", R180 + "per-op Token-2022 lift restored; feeds token2022_core_preserves_globalInv (identical statement)")
 for h, new in [("RecordLift.stepFacts_core", "TypedVaultWire.stepFacts_core"), ("DmpLift.uPred_old", "TypedTradeWire1.uPred_old"),
                ("DmpLift.caseA_pre", "TypedTradeWire1.caseA_pre"), ("DmpLift.dexOut", "TypedTradeWire1.dexOut"),
                ("DmpLift.vault_kept", "TypedTradeWire1.vault_kept"), ("DmpLift.frozen_out", "TypedTradeWire1.frozen_out"),
                ("DmpLift.dmp_stepFacts", "TypedTradeWire1.dmp_stepFacts"), ("RecordLift.op23_tail", "TypedTradeWire3.op23_tail"),
                ("RecordLift.handleTradeWithMatcher_core_spec", "TypedTradeWire3.handleTradeWithMatcher_core_spec"),
                ("LiquidationLift.fee_stage", "TypedTradeWire2.fee_stage")]:
-    add(T22 + h, [new], "SUBSUMED-HELPER", "Token-2022 copy of a classic-SPL helper that still exists; the Token-2022 instance is part of " + C_ISSUE)
+    add(T22 + h, [new], "SUBSUMED-HELPER", "Token-2022 copy of a classic-SPL helper that still exists")
 for h in ["DmpLift.uPred_lam", "DmpLift.uPred_empty", "DmpLift.uPred_post", "LiquidationLift.size_le", "LiquidationLift.FeeStage.agree6"]:
     add(T22 + h, [], "SUBSUMED-HELPER", "same statement already in TypedTradeWire1/2 (classic helpers); only reachable defs moved")
 add(T22 + "NonVacuity.preparation_runtime", ["AbstractToken2022Witness.preparation_runtime"], "EQUIVALENT", "moved witness")
-add(T22 + "NonVacuity.test92_genesis_thaw_core_witness", ["AbstractToken2022Witness.test92_genesis_thaw_core_witness"], "WEAKER",
-    "witness now ends in Token2022TierAInv instead of TypedToken2022GlobalInvAt ∧ Frozen genesis cN. " + C_ISSUE)
+add(T22 + "NonVacuity.test92_genesis_thaw_core_witness", ["AbstractToken2022Witness.test92_genesis_thaw_core_witness"], "EQUIVALENT",
+    R180 + "witness ends again in TypedToken2022GlobalInvAt ∧ Frozen genesis cN")
+
+# ---------------- db955f0 (#171 swap #10, TypedClear* -> AbstractClearDeadLeg*): moved ----------------
+add("TypedClearDeadLegFresh.core_dispatch_clearDeadLeg_shortfall_siblings_fresh", ["AbstractClearDeadLegTx.core_dispatch_clearDeadLeg_shortfall_siblings_fresh"], "EQUIVALENT",
+    "db955f0 moved; identical up to the position of the `slotIdx.toNat < 8` conjunct")
+add("TypedClearDeadLegFresh.handleClearDeadLeg_shortfall_siblings_fresh", ["AbstractClearDeadLegFresh.handleClearDeadLeg_shortfall_siblings_fresh"], "EQUIVALENT",
+    "db955f0 moved; identical up to the position of the `slotIdx.toNat < 8` conjunct")
+add("TypedClearDeadLegFreshWitness.handleClearDeadLeg_shortfall_siblings_fresh_witness", ["AbstractClearDeadLegWitness.handleClearDeadLeg_shortfall_siblings_fresh_witness"], "EQUIVALENT",
+    "db955f0 moved; Op13ShortfallSiblingsFresh definition identical apart from line wrapping")
 
 # ---------------- others ----------------
 add("TypedCompanionStrengthened.ewmaAfterHoursBanded_exact", ["AbstractCompanionEwmaCrank.ewmaAfterHoursBanded_exact"], "EQUIVALENT",
