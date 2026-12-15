@@ -595,6 +595,12 @@ for n in ["TypedVaultLpStepProof.step_vaultWithdrawCpi_ni", "TypedVaultLpHistory
           "TypedVaultLpHistory.vault_lp_history_rule_bounded_ni", "TypedVaultLpHistory.vault_lp_nonNegPnl_history_nav_ni"]:
     _oown(n, n)
 
+# ---------------- 0680048 (#171 collapse #19: TypedOpenStep* / TypedIncClaimWitness*) ----------------
+add("TypedIncClaimWitness.inc_two_lp_claim_liveness_witness", ["AbstractIncClaimWitness.inc_two_lp_claim_liveness_witness"], "EQUIVALENT",
+    "0680048: moved; statement and section context identical (same concrete two-LP init/submit/claim compiled IncentivesModule chain); "
+    "only the fixture builders changed (setU8/setU32/setU64/setPk/wAcctsOf -> putB/mkBuf/pkEqb/wAcctList, mkWChain rebuilt); the general "
+    "story theorem inc_two_lp_claim_liveness_story is SAME")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
