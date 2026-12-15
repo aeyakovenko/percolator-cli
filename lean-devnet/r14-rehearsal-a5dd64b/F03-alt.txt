@@ -1,0 +1,3 @@
+17:34:12.532 SETUP ALT Aojc9nCymC88gmYmEvyrxAc4bpZ8NoTZwmiYvE3BkCUA +20 addresses | 2oRbqzY2uRf7xAXzrbxm8avz2qaGAHdTRCQWJTJjTxAJeFKfhxAqwoTkeE2k1tZp5nnTSyMtVyq5suKYP6BcWJBb
+17:34:13.698 SETUP ALT Aojc9nCymC88gmYmEvyrxAc4bpZ8NoTZwmiYvE3BkCUA +4 addresses | 5V1oT2HdZQPY1UGgPkGyJc5JjGRETcCcoQKpJx7fkXQFZChxMa92EqtNAxN2FUsyWxQARPwefErJAqzsgXrhFNtw
+17:34:15.714 ALT Aojc9nCymC88gmYmEvyrxAc4bpZ8NoTZwmiYvE3BkCUA holds 24 addresses (keeper Zn8t5RA7E4q6CoxR4xjg8TokBtn78B8NnpddZ3hUudG is a signer and stays static)

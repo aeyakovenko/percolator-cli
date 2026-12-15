@@ -58,9 +58,11 @@
  *     finally works for a vault LP. Gate (pvAmmExitGate): with T = totalShares, P = totalPendingShares (the sum of every
  *     receipt's queued shares), NAV = capital + totalLockedMm, pendVal = floor(P * NAV / T), remEq = NAV - pendVal:
  *     SHORTFALL = pendVal > capital || (totalIm > 0 && totalIm > floor(remEq / 5)). Op 7 needs P > 0 (512) and a
- *     SHORTFALL (517 insufficientLiquidity); op 8 needs P == 0 or NO shortfall (515). So a dust request cannot start an
- *     exit, nobody can cancel one while the queue really is short of cash, and a dust request left behind cannot keep
- *     one alive. The matcher's own codes come through the CPI: 607 an exit is pending already, 608 none to cancel, 600
+ *     SHORTFALL (517 insufficientLiquidity); op 8 needs P == 0 (515 withdrawAlreadyPending) since a5dd64b (#181 + #189: the
+ *     queued owners clear their own requests with op 6 first, so a same-transaction deposit cannot cure the shortfall and
+ *     cancel an exit, before or after exitUnlockSlot). Round 13's vault (1fe22d9 bytes, 9c1b3cec) let op 8 through with
+ *     P > 0 and NO shortfall (cancelCodePre181). So a dust request cannot start an exit and nobody can cancel one while
+ *     anything is queued. The matcher's own codes come through the CPI: 607 an exit is pending already, 608 none to cancel, 600
  *     the ctx is paused (a liquidation ctx). From exitUnlockSlot = request slot + ctx.cooldownSlots inventory-INCREASING
  *     quotes fail 600; reducing ones never stop.
  *   - startSlot, minShares, cumShareSlots / lastAccrualSlot (receipt) and totalDeposited, totalTakeoverFees,
@@ -460,17 +462,19 @@ export function pvWithdrawReadySlot(vault: Pick<PvVault, "lockupSlots" | "withdr
 }
 /** The AMM-exit gate of ops 7 / 8 (handleRequestVaultAmmExit / handleCancelVaultAmmExit), from the vault and its
  *  portfolio as they are: `shortfall` = the queue is short of cash (pendVal > capital) or what stays after it would
- *  carry more than a fifth of its equity as initial margin. requestCode / cancelCode = what op 7 / op 8 would fail with
- *  in the vault program (null = it passes on to the matcher, which may still answer 607 / 608 / 600). */
+ *  carry more than a fifth of its equity as initial margin. requestCode / cancelCode = what op 7 / op 8 of the PINNED
+ *  build (a5dd64b) would fail with in the vault program (null = it passes on to the matcher, which may still answer
+ *  607 / 608 / 600); cancelCodePre181 = op 8 of round 13's vault (1fe22d9 bytes: P == 0 or no shortfall, no unlock check). */
 export function pvAmmExitGate(vault: Pick<PvVault, "totalShares" | "totalPendingShares">, f: Pick<PvPortfolioView, "capital" | "totalLockedMm" | "totalIm">):
-  { pending: bigint; pendVal: bigint; nav: bigint; remEq: bigint; shortfall: boolean; requestCode: number | null; cancelCode: number | null; why: string } {
+  { pending: bigint; pendVal: bigint; nav: bigint; remEq: bigint; shortfall: boolean; requestCode: number | null; cancelCode: number | null; cancelCodePre181: number | null; why: string } {
   const T = vault.totalShares, P = vault.totalPendingShares, nav = pvNav(f);
   const pendVal = T === 0n ? 0n : (P * nav) / T, remEq = nav >= pendVal ? nav - pendVal : 0n;
   const shortfall = pendVal > f.capital || (f.totalIm > 0n && f.totalIm > remEq / 5n);
   const requestCode = !(T > 0n && P > 0n && P <= T) ? 512 : !shortfall ? 517 : null;
-  const cancelCode = P === 0n ? null : !(T > 0n && P <= T) || shortfall ? 515 : null;
+  const cancelCode = P === 0n ? null : 515;
+  const cancelCodePre181 = P === 0n ? null : !(T > 0n && P <= T) || shortfall ? 515 : null;
   const why = `pending ${P} of ${T} shares = ${pendVal} atoms of NAV ${nav} vs free capital ${f.capital}; after it ${remEq} of equity carries totalIm ${f.totalIm} (a fifth: ${remEq / 5n}) -> ${shortfall ? "SHORTFALL" : "no shortfall"}`;
-  return { pending: P, pendVal, nav, remEq, shortfall, requestCode, cancelCode, why };
+  return { pending: P, pendVal, nav, remEq, shortfall, requestCode, cancelCode, cancelCodePre181, why };
 }
 // ---------------------------------------------------------------- discovery
 /** Live receipts (152 B "PVLR") of the vault program, optionally of one vault / owner. The 88 B receipts of the

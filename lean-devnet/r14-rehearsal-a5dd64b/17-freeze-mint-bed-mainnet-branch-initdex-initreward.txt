@@ -1,0 +1,68 @@
+test mint BAXFHFdkMaFtVAyfm3FBEQ5dTvX7Djv7eNdRhJomTWhn: owner TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA, 82 B, decimals 6, freeze authority option 1 = SET (the funder), like mainnet USDC; seeded /home/ubuntu/percolator-cli/.claude/worktrees/agent-adf8285d0fba48e2e/lean-devnet/r14-rehearsal-a5dd64b/manifest-freeze-bed.json
+percolator-lean v2 (a5dd64b) deploy — DEVNET (executing)
+funder / upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK | keys /home/ubuntu/.config/solana/lean-r14-devnet-a5dd64b/freezebed | manifest /home/ubuntu/percolator-cli/.claude/worktrees/agent-adf8285d0fba48e2e/lean-devnet/r14-rehearsal-a5dd64b/manifest-freeze-bed.json
+
+[0 local v2 build]
+  OK   percolator.so: 113504 B sha256 f42021c413162f96… == the pinned a5dd64b build (abi.ts LEAN_CODE)
+  OK   oracle_adapter.so: 25152 B sha256 2b4c1e5a6cffe486… == the pinned a5dd64b build (abi.ts LEAN_CODE)
+  OK   reward_module.so: 38280 B sha256 90d26feb8c8fe1aa… == the pinned a5dd64b build (abi.ts LEAN_CODE)
+  OK   insurance_module.so: 28056 B sha256 6602dad35552568a… == the pinned a5dd64b build (abi.ts LEAN_CODE)
+  OK   oracle_amm_matcher.so: 35472 B sha256 763e3465f58fa70b… == the pinned a5dd64b build (abi.ts LEAN_CODE)
+  OK   percolator_vault.so: 63288 B sha256 593c60c71659f3d5… == the pinned a5dd64b build (abi.ts LEAN_CODE)
+
+[parameters]
+  OK   CreateMarket params pass the v2 checks: IM 500 MM 250 liqFee 50 tradeFee 2 maxMove 5 bps, minMm 1000000, 100% of the trade fee -> the reward pot (rewardRecipient set), funding ON: cap 5 bps / 8 h (Market.fundingCfg), adapter fundingBpsPerStep 1 — each crank that moves the mark inside the clamp pays min(mark x 1 bps, cap rate x slots since the last update, clamp budget left) in the direction of its price step
+  OK   bands at maxMove 5: CORE opening band IM - MM = 250 bps (bilateral / limit fills, error 130 beyond); OracleAmm band = 250 bps (what the core hands the matcher; 604 beyond for mode 0 / 4 fills; a taker's mode-1 close is unbanded). AMM profile "tight": quote offset = mark lag + Pyth conf + edge, edge 5 bps at rest .. 15 bps worst case -> with a conf of 5 bps opens tolerate a mark lag of 240 bps at rest and 230 bps in the worst case (required: worst edge + 7 bps of conf inside the band)
+  NOTE censorship / keeper windows at maxMove 5 (top mark speed 2 bps per slot): a leg AT maintenance margin (250 bps of equity) needs >= 99 slots (~40 s) of unanswered maximum adverse moves before bad debt; the program's creation rule guarantees only 5 moves (9 slots). The liquidator must RefreshLeg losing legs inside that window (FIREWALL_REFRESH_BPS, d6d9c11 "Change 4")
+  NOTE funding: ON: cap 5 bps / 8 h (Market.fundingCfg), adapter fundingBpsPerStep 1 — each crank that moves the mark inside the clamp pays min(mark x 1 bps, cap rate x slots since the last update, clamp budget left) in the direction of its price step. Cap in money: at most 15 bps of notional per day between the sides — a leg of the cross position ($95.000000 notional per leg) moves at most $0.142500 a day between OUR two portfolios; the OracleAmm LP with the cross position's opposite inventory (~$190.000000 notional over both markets) pays or receives at most $0.285000 a day. The sign of each crank's funding is the direction of its price step, and the crank is permissionless: a holder of one side that cranks only when the feed is on its side of the mark collects up to that rate. Price move + funding of one update stay inside the maxMove clamp
+  OK   funding cap 5 bps / 8 h <= 10: steering the sign by crank timing against the OracleAmm LP at its caps yields at most $0.285000 a day
+  OK   a funding cap above 1000 bps / 8 h would be rejected (the only fundingCfg rule left)
+  OK   CreateMarket WITHOUT a rewardRecipient would be rejected (tradeFeeBps > 0): the reward cfg is wired at birth
+
+[1 programs -> NEW ids]
+  deploying percolator.so -> 4UywaJJCJra14j5UYEry8YQZpmDh8wxqjR4jPYo5SzZP …
+    Program Id: 4UywaJJCJra14j5UYEry8YQZpmDh8wxqjR4jPYo5SzZP
+    Signature: 3k5o1trZBdUvtBdPQ2HbLzHH5SYu1xu4eyfXKWRo97e6arTWbTcr7odp1uQFGZHYW8bbR3ebdvk4HhvkQPHCC2ik
+  OK   percolator 4UywaJJCJra14j5UYEry8YQZpmDh8wxqjR4jPYo5SzZP: on-chain code sha256 f42021c413162f96… == a5dd64b build (113504 B; program data holds 113504 B of code space), upgrade authority = funder
+  deploying oracle_adapter.so -> 3TjEdRjgrDbgo7PVB7xaEquXbqCxeEkYNNfYCc4eWPv1 …
+    Program Id: 3TjEdRjgrDbgo7PVB7xaEquXbqCxeEkYNNfYCc4eWPv1
+    Signature: uwya1c53eKYvvy92M2LedBRKZB4VmouCc4YSR1ZC8iKdMSU9n3e65Kt962hvWbqabZaksBxRSmEk5K2JRfFREi5
+  OK   oracle_adapter 3TjEdRjgrDbgo7PVB7xaEquXbqCxeEkYNNfYCc4eWPv1: on-chain code sha256 2b4c1e5a6cffe486… == a5dd64b build (25152 B; program data holds 25152 B of code space), upgrade authority = funder
+  deploying reward_module.so -> 3Empu4qcRXwYPeSKFCD27bjT6aVku3eW4uKJ6r6EVeMc …
+    Program Id: 3Empu4qcRXwYPeSKFCD27bjT6aVku3eW4uKJ6r6EVeMc
+    Signature: 45KEnp19mH8x1ubknibusJk8vvccA5X8H8jT3m9Ut8baLTZ9bszcUvBDqUxwjcQ4A3naPjoCGjEbBQPoP8TKtkuN
+  OK   reward_module 3Empu4qcRXwYPeSKFCD27bjT6aVku3eW4uKJ6r6EVeMc: on-chain code sha256 90d26feb8c8fe1aa… == a5dd64b build (38280 B; program data holds 38280 B of code space), upgrade authority = funder
+  deploying insurance_module.so -> 7epTzuVx4YjtwxcyYVdzQP4cgjneqKNZ1pnbiaTJzcoy …
+    Program Id: 7epTzuVx4YjtwxcyYVdzQP4cgjneqKNZ1pnbiaTJzcoy
+    Signature: 3aMmXZLTGXL6KJcqLinyeDTn7tdQpQ7sV5kS68YpkFivuA2QLfwShDig8C3CmTEq3BTzaHJQ3sncnj3Y7wuRQBLz
+  OK   insurance_module 7epTzuVx4YjtwxcyYVdzQP4cgjneqKNZ1pnbiaTJzcoy: on-chain code sha256 6602dad35552568a… == a5dd64b build (28056 B; program data holds 28056 B of code space), upgrade authority = funder
+  deploying oracle_amm_matcher.so -> DRmQm7q5aN7NdNUbo2eokjGoig6bKLE7i8y5xA3FchU2 …
+    Program Id: DRmQm7q5aN7NdNUbo2eokjGoig6bKLE7i8y5xA3FchU2
+    Signature: 5Rj2kPUvk3CGcxBafM7d5TuuQn6UKXoVuK1UJ9XG6RSF7n5rWbkNeT2SL1kiGo5tKgMyewSh84Bm911Qatq6hhW7
+  OK   oracle_amm_matcher DRmQm7q5aN7NdNUbo2eokjGoig6bKLE7i8y5xA3FchU2: on-chain code sha256 763e3465f58fa70b… == a5dd64b build (35472 B; program data holds 35472 B of code space), upgrade authority = funder
+  deploying percolator_vault.so -> AFkQE32DP2gdwcRYBkStkirCybnMrX3rQhixDE9DbNQ4 …
+    Program Id: AFkQE32DP2gdwcRYBkStkirCybnMrX3rQhixDE9DbNQ4
+    Signature: 5jc3JRCWsPaeCXCopFSb2tAbRototMdpai13JAVY8kn8ZWgPZv22yuscKsUSS8fR1e729spN5z2dTuEkb9Si3ewW
+  OK   percolator_vault AFkQE32DP2gdwcRYBkStkirCybnMrX3rQhixDE9DbNQ4: on-chain code sha256 593c60c71659f3d5… == a5dd64b build (63288 B; program data holds 63288 B of code space), upgrade authority = funder
+  NOTE TRUST: the program upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK is KEPT on all 6 programs (percolator, oracle_adapter, reward_module, insurance_module, oracle_amm_matcher, percolator_vault) — one key that can replace program code. Check: `solana program show <program id>` (Authority = this key) and sha256 of the ProgramData code == the pinned a5dd64b hashes (abi.ts LEAN_CODE). No other admin role exists: DEX adminless, market oracleAuth = adapter PDA, adapter cfg self-signed (no admin), insuranceAuth = module pool PDA, bufferAuth the funder wallet (BUFFER_AUTH=wallet!), rewardRecipient = reward-module PDA, OracleAmm ctx ownerless
+
+[2 quote mint, DEX]
+    tx initDex: 81PEusxFmfm2nS3rC8xuwstHmgQtpnkJwdzgx3BiPNpSyEQcc2MHe7fxsNFLqFYjuniFSWut5ZWr1MXKTVWEr6r
+  OK   DEX CRU1eMsJcE6RMr6wK3ayjwFHipk59uqv44un8BQzvv18: 136 B, adminless, quote mint BAXFHFdkMaFtVAyfm3FBEQ5dTvX7Djv7eNdRhJomTWhn
+
+[3 markets (oracleAuth = Pyth adapter PDA from birth) + reward cfgs]
+    tx BTC.market+adapter: 2UsCgUNNCHP8rYni25DDCsFXHhfmBBY8aGLkmKUomZ4fqCmxZRAAadWusiJsJenNwVrpaHEb8ioW5pBzxkyRBph5
+    tx BTC.insurance: 55bzhD4hT9JMBg4CZQTs6EaEKJ4EdyLDQJ7aRefLnzob2yPmQVSvvLApVzcKigDWaqbEP9VNdMxJk4pSNbD87yQN
+    tx BTC.buffer: 3iQ27LDwRwX41Bgvrpc76P9Hp6MDev7UCdVu9sjEXSbwLw4QwDvTNvr14UaufmpYArzgnXHzNnVdphmMeisj3PzK
+    tx BTC.reward-token-accounts: 2qXwevJK3HUCozryxzve6LS117zaBEuH9NBz41fUZXx3jBq6B36uyrVfTPXq8Air4aA4SJasATwS7Ld2wdJ3L7Vb
+    tx BTC.reward-cfg: ejzV7cxeeecabEizLZPyxQrSRdqcYfAui4NmqH8kDW1Tqi12PpYpaMXpkFTo1vzHJcsE2JkhTdsGs7sxRUqCDYs
+    BTC first real-Pyth crank: mark $45004.616775 (feed $45004.616775)
+    tx ETH.market+adapter: 2kBLbxaDc3vGinWe8WJ71ngJEZtDfuCwW5S9uj2qYowyNYFWCdjuUzkvjiL5byR74ugmX4Q9i8WpY6CoERzgf8M1
+    tx ETH.insurance: 5PnJSDBB169ZHwSnd4mPo3ronGpsAQgdaiAn2E8Pdr6aaHWKBV6zNdoh9JeSntYoeJhRUrtwonHnSENkL9CoSiU4
+    tx ETH.buffer: djromHpabNFiediXytTRHtUVqXu4jehkN9BQD6ApoHByz4eqCKYNEWRZRHPNRdMDJcZj4N2acGiTk2nygECZB1G
+    tx ETH.reward-token-accounts: 23p127kG2q5HvAmMprL8yEUeKvsr78kGLo8MNS9Nr3HXccJaHTeJQGiXtu6LCptJdNdKiZMAqbocWbicbA2WAVcR
+    tx ETH.reward-cfg: sp81QsCafZ4nw9Sn4MF2srftPxymqxVvkU3C4UNZvascZnn8hadvdtrvpStEzKLbR7DLN2Fu33HMVLhBaT7fgSP
+    ETH first real-Pyth crank: mark $1391.240101 (feed $1391.240101)
+
+V2-DEPLOY DEVNET: stopped after step 3 (V2_STOP_AFTER=markets): 18 ok, 0 failed -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-adf8285d0fba48e2e/lean-devnet/r14-rehearsal-a5dd64b/manifest-freeze-bed.json
+exit=0

@@ -69,9 +69,10 @@ test("PercolatorVault f55ecf6 on chain: 304 B vault (totalPendingShares) with a 
   assert.ok(lp.matcherCtx.equals(vkey("ctx")) && ctx.lpPfl!.equals(vkey("vaultPortfolio")) && ctx.cooldownSlots === 300n && ctx.exitRequestSlot === 0n, "bound both ways; no exit pending");
   assert.deepEqual(setVaultMatcherProblems(ctx, vkey("vaultPortfolio"), false), []);
   assert.equal(lp.legs.filter((l) => l.rawBasis > 0n).length, 2, "the LP holds the cross's other side on both markets");
-  // the AMM-exit gate on the real state: the dust cannot start an exit (517) and does not block a cancel
+  // the AMM-exit gate on the real state: the dust cannot start an exit (517); on the f55ecf6 .. 1fe22d9 vault it did not
+  // block a cancel (cancelCodePre181 null), on the pinned a5dd64b vault ANY queued share blocks op 8 (515, #181 + #189)
   const g = pvAmmExitGate(v, lp);
-  assert.deepEqual([g.pendVal, g.nav, g.shortfall, g.requestCode, g.cancelCode], [1_000_330n, lp.capital + lp.totalLockedMm, false, 517, null]);
+  assert.deepEqual([g.pendVal, g.nav, g.shortfall, g.requestCode, g.cancelCodePre181, g.cancelCode], [1_000_330n, lp.capital + lp.totalLockedMm, false, 517, null, 515]);
   // ... and the shares it takes: the IM leg (totalIm > (NAV - pendVal) / 5) binds before the cash leg (pendVal > capital)
   const T = v.totalShares, nav = g.nav, byIm = ((nav - 5n * lp.totalIm) * T) / nav;
   assert.ok(pvAmmExitGate({ ...v, totalPendingShares: byIm - 1_000n }, lp).shortfall === false && pvAmmExitGate({ ...v, totalPendingShares: byIm + 1_000n }, lp).shortfall === true, "the IM leg: pending above NAV - 5 x totalIm");
@@ -126,11 +127,14 @@ test("PercolatorVault / OracleAmm exit builders and the share math with a queue"
   const g = (P0: bigint, T: bigint, capital: bigint, locked: bigint, im: bigint) => pvAmmExitGate({ totalShares: T, totalPendingShares: P0 }, { capital, totalLockedMm: locked, totalIm: im });
   assert.deepEqual([g(0n, 1_000_000n, 900n, 100n, 50n).requestCode, g(0n, 1_000_000n, 900n, 100n, 50n).cancelCode], [512, null], "nothing queued: no exit to start, a cancel always passes");
   const dust = g(1n, 1_000_000n, 900_000n, 100_000n, 50_000n);
-  assert.deepEqual([dust.shortfall, dust.requestCode, dust.cancelCode], [false, 517, null], "one dust share queued: no exit, and it cannot keep one alive");
+  assert.deepEqual([dust.shortfall, dust.requestCode, dust.cancelCodePre181, dust.cancelCode], [false, 517, null, 515], "one dust share queued: no exit; round 13's vault let op 8 through, a5dd64b refuses it until the owner cancels (op 6)");
   const all = g(999_000n, 1_000_000n, 900_000n, 100_000n, 50_000n);
-  assert.deepEqual([all.pendVal, all.shortfall, all.requestCode, all.cancelCode], [999_000n, true, null, 515], "the whole vault queued: pendVal > free capital -> exit, no cancel");
+  assert.deepEqual([all.pendVal, all.shortfall, all.requestCode, all.cancelCode, all.cancelCodePre181], [999_000n, true, null, 515, 515], "the whole vault queued: pendVal > free capital -> exit, no cancel");
   const im = g(400_000n, 1_000_000n, 900_000n, 100_000n, 130_000n);   // pendVal 400k <= capital; remEq 600k / 5 = 120k < 130k IM
-  assert.deepEqual([im.pendVal, im.remEq, im.shortfall, im.requestCode, im.cancelCode], [400_000n, 600_000n, true, null, 515], "the IM leg of the gate");
+  assert.deepEqual([im.pendVal, im.remEq, im.shortfall, im.requestCode, im.cancelCode, im.cancelCodePre181], [400_000n, 600_000n, true, null, 515, 515], "the IM leg of the gate");
+  // #189: a deposit that cures the shortfall no longer opens op 8 while anything is queued
+  const cured = g(400_000n, 1_000_000n, 900_000n, 100_000n, 120_000n);
+  assert.deepEqual([cured.shortfall, cured.cancelCodePre181, cured.cancelCode], [false, null, 515], "no shortfall but shares queued: round 13 cancels, a5dd64b refuses");
   assert.equal(g(400_000n, 1_000_000n, 900_000n, 100_000n, 120_000n).shortfall, false, "exactly a fifth: no shortfall");
   assert.throws(() => pvRequestWithdraw(PV, { ...mv, shares: 0n }), RangeError);
   for (const [b, op] of [[oracleAmmRequestExit, 3], [oracleAmmCancelExit, 4]] as const) { const x = b(K(18), { ctx: K(17), lpPortfolio: K(13), lpOwner: K(11) });
