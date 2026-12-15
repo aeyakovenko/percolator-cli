@@ -371,6 +371,49 @@ add("TypedOp23CloseLongCor.dispatch_oracleAmm_close_long_mode1_adl_exists", ["Ab
     "(mode 1, dir 1); conclusion CloseLongPost with `dispatchOfferCore … 1 1`, which unfolds (offerTakerBuys 1 1 = false) to the old "
     "`tradeCore f.dData mCore f.takerData f.lpData`")
 
+# ---------------- df0a665 re-review (#182 victim-pinned provenance, #183 per-DEX vault premise) ----------------
+F182 = ("df0a665 (#182): Core21OpKind.liquidateMode0/clearDeadLeg carry (targetMkt, vicKey); the compiled op12/op13 tagged steps set them to "
+        "(metaKeyOrZero metas 1, metaKeyOrZero metas 2) — the instruction's own market and portfolio accounts (LiquidateBaseAccs / DMP order "
+        "dex, mkt, victim/pfl); StepShortfallProvenance mktKey → BankruptTargetProvenance: on kM = mktKey `ChargeEffect m m' sf ∧ ∃ p legIdx, "
+        "w.portfolios kP = some p ∧ (p.legs legIdx).marketId = m.marketId ∧ SettlementExact m p.hdr (p.legs legIdx) sf`, otherwise `sf = 0 ∧ m' = m` "
+        "(no free portfolio, no sf = 0 escape); StepRecordsEvent binds w/w' by AbsRel to the step's actual pre/post AccountDb")
+F183 = ("df0a665 (#183): the vault premise is SingleDexHasVaultSpl progId c (metaKeyOrZero metas 0) / `∀ d, w.dex (metaKeyOrZero metas 0) = some d → …` "
+        "— only the instruction's own Dex account must have a classic-SPL vault (same scope as 1fe22d9's w.Inv c on w.dexKey); a foreign Token-2022 "
+        "DEX no longer matters (AbstractBufferShortfallCoexist.classic_spl_coexists_with_token2022_dex)")
+add(TBSA + "CounterLiquidation.compiled_liquidation_charge_effect", [LIQ], "EQUIVALENT",
+    F183 + "; liq_commit_effect also now states mktKey = metas[1], vicKey = metas[2], leg marketId pin (e335b7d) and mode-1 sf = 0")
+add(TBSA + "compiled_clearDeadLeg_charge_effect", [CDL], "EQUIVALENT", "clearDeadLeg_commit_effect now also states mktKey = metas[1], pflKey = metas[2]; leg pinned (e335b7d)")
+add(TBSA + "clearDeadLeg_charge_effect", [CDL], "EQUIVALENT", "pre-commit form; as compiled_clearDeadLeg_charge_effect")
+add(TBSA + "transaction_settlement_origin", [LIQ, CDL], "EQUIVALENT", "origin = SettlementExact on the tx's own victim (metas[2]) leg for this market; " + F183)
+for h in ["CompiledBufferStep.extract", "CompiledBufferStep.event_spec", "CompiledBufferTrace.provenance"]:
+    add(TBSA + h, [REC, PROV], "EQUIVALENT", F182 + "; trace steps carry " + F183)
+add(TBSA + "buffer_shortfall_trace_conservation", [TRC, REC], "EQUIVALENT",
+    F182 + ". Nit: the exported per-event conjunct `∃ w w' m m' sf, … ∧ BankruptTargetProvenance …` omits `AbsRel c w`; the chain-bound version "
+    "is in the trace hypothesis (StepRecordsEvent) and follows by induction on hTr")
+add(TBSA + "compiled_takeover_counter_frame", ["AbstractBufferShortfall.compiled_takeover_counter_frame"], "EQUIVALENT", F183)
+add(TBSA + "nonbankrupt_ops_never_charge_buffer", [NB, "AbstractCoreOp10Op11.refresh_commit_effect",
+     "AbstractCoreOp10Op11.trade_commit_effect", "AbstractCoreOp23.matcher_commit_effect",
+     "AbstractBufferShortfall.compiled_takeover_counter_frame"], "EQUIVALENT", "all branches; mode-1 branch via takeover frame — " + F183)
+add(TBSA + "compiled_depositBuffer_counter_frame", [NB, "AbstractCorePoolOps.compiled_op24_refines_abstract"], "EQUIVALENT", F183)
+add(TBSA + "compiled_withdrawBuffer_counter_frame", [NB, "AbstractCorePoolOps.compiled_op25_refines_abstract"], "EQUIVALENT", F183)
+
+# ---------------- 12262dc: PROGRAM SOURCE change (PercolatorVault.handleCancelVaultAmmExit, #181) ----------------
+SRC181 = ("EQUIVALENT-with-source-change (12262dc, #181): statement and section context unchanged; the only reachable definition that changed is "
+          "PercolatorVault.handleCancelVaultAmmExit (Op 8), which now additionally requires, when totalPendingShares > 0, ammCtx dataLen = AmmOff.size, "
+          "magic = MAGIC_MRET and (exitUnlockSlot = 0 ∨ curSlot < exitUnlockSlot). The new revert path can only make Op 8 fail more often; this row's "
+          "conclusion does not require Op 8 to succeed (exit/withdraw/deposit/request/cancel-withdraw paths are other opcodes; history/NI/trace theorems "
+          "quantify over steps that occurred). NOTE: mainnet round-13 vault bytes still contain the OLD Op 8")
+SRC181_ROWS = ['TypedCertifiedPercolatorVault.certified_percolatorVault_request_delayed_exists', 'TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists', 'TypedVaultQueueStory.compiled_lp_a_end_to_end_queued_payout', 'TypedVaultQueueStory.compiled_lp_a_exit_liveness', 'TypedVaultQueueNiTrace.compiled_vault_queue_ni', 'TypedVaultWithdrawSpotSafety.dispatch_diverged_active_leg_rejects', 'TypedVaultDepositNoDilution.dispatch_spot_no_dilution', 'TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav', 'TypedCertifiedPercolatorVault.entry_ok_iff', 'TypedSameSlotPool.fresh_slot_net', 'TypedSameSlotPool.fresh_slot_payout', 'TypedVaultAuditSpecs.op8_full_preconditions_and_symmetric_ungriefability', 'TypedVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_witness', 'TypedVaultDepositWitnessFinal.open_vault_deposit_dispatch_no_dilution_witness', 'TypedVaultWithdrawSpotSafety.resolved_zero_feed_withdrawal_witness', 'TypedVaultCancelExists.vault_cancel_dispatch_exists', 'TypedCancelRequeue.vault_cancel_request_exists', 'TypedCancelRequeue.vault_cancel_requeue_cap_growth', 'TypedShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable', 'TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger', 'TypedVaultOpenTrailGeneral.vault_delayed_request_and_dispatch_general', 'TypedVaultOpenDelayedDischarge.vault_delayed_request_and_dispatch_of_core_op7', 'TypedShareLedgerVault.vault_dispatch_cancel_run', 'TypedVaultLpHistory.vault_lp_history_rule_bounded_ni', 'TypedVaultLpHistory.vault_lp_nonNegPnl_history_nav_ni', 'TypedEntrypointDispatch.vault_request_delayed_exists', 'TypedVaultWithdrawSpotSafety.vault_stalled_oracle_winddown_exit_exists', 'TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general', 'TypedEntrypointDispatch.vault_withdraw_delayed_exists', 'TypedVaultOpenDelayedDischarge.vault_withdraw_delayed_of_core_op7', 'TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end', 'TypedVaultCpiDischarge.vault_withdraw_end_to_end_witness', 'TypedVaultOpenDelayedDischarge.vault_withdraw_open_lp_of_core_op7', 'TypedVaultLpRequestWitness.witness_history_requestWithdraw_headline', 'TypedVaultLpCompiledWitness.witness_vaultSetMatcherCpi_headline']
+for n in SRC181_ROWS:
+    extra = (". Op 8 itself: the theorem is success → necessary preconditions (implication from `h : handleCancelVaultAmmExit … = .ok`), "
+             "so the extra guard keeps it true; the new guard is proven separately in AbstractVaultCancelUnlockedGuard" if "op8_" in n else "")
+    prior = [r for r in R if r[0] == V + n]
+    if prior:  # keep the earlier review (its replacement names and verdict); append the source-change note
+        o, news, verdict, reason = prior[-1]
+        add(n, news, verdict, reason + " || " + SRC181 + extra)
+    else:
+        add(n, [n], "EQUIVALENT", SRC181 + extra)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
