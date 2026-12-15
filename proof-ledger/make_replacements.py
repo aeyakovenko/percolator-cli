@@ -418,6 +418,26 @@ for n in SRC181_ROWS:
     else:
         add(n, [n], "EQUIVALENT", SRC181 + extra)
 
+# ---------------- 16bd95e (#171 Tower Collapse #10): TypedGov* trace theorems deleted ----------------
+GOV = ("16bd95e deleted TypedGovSafetyTrace / TypedGovPropAuthTrace and their step files; CompiledGovTrace / GovGenesis / PropFinalizeWitness "
+       "still exist (AbstractGovToIncDefs.lean) but the only theorem over CompiledGovTrace at 16bd95e is the concrete fixture "
+       "AbstractGovToIncApplyWitness.gov_finalize_to_incentives_apply_witness; draft issue in proof-ledger/REVIEW-16bd95e.md")
+add("TypedGovSafetyTrace.compiled_gov_trace_escrow_solvency", ["TypedGovernanceSpecs.gov_escrow_solvency_trace"], "LOST",
+    "compiled: every GovernanceModule.dispatch trace from GovGenesis keeps Σ liveEscrowAmt ≤ vault SPL amount. Remaining: only the Nat model "
+    "gov_escrow_solvency_trace over EscrowTrace (no compiled projection). " + GOV)
+add("TypedGovSafetyTrace.compiled_gov_trace_projects_to_escrowTrace", [], "LOST",
+    "compiled trace → GovRealmLive ∧ EscrowTrace (vault SPL amount) (pubkeyLedger): the bridge that made the model solvency theorem a compiled fact; no counterpart. " + GOV)
+add("TypedGovPropAuthTrace.compiled_gov_trace_proposal_passed_authorized", [], "LOST",
+    "compiled trace: a live non-veto proposal with passed = 1 has a PropFinalizeWitness (real finalize with the strict-majority checks); only the "
+    "single-tx gov_dispatch_finalizeProposal_exists and a concrete witness remain. " + GOV)
+add("TypedGovPropAuthTrace.compiled_gov_trace_veto_is_terminal", [], "LOST",
+    "compiled trace: a vetoed proposal (passed = 2) stays live, vetoed and payload-frozen along any later compiled trace; no counterpart "
+    "(incentives_applyGov_rejects_vetoed is the incentives-side single step). " + GOV)
+add("TypedGovSafetyTrace.compiled_gov_dispatch_owner_only_decrease_or_close", ["TypedGovDispatchStep.gov_dispatch_non_owner_preserves_escrow_data"], "WEAKER",
+    "single compiled step survives (unchanged since 1fe22d9, fewer premises: no GovRealmLive / PDA-signer / seed-uniqueness): without the owner's "
+    "signature the escrow data and unlock slot are unchanged; dropped conjunct `liveEscrowAmt cfg c' escrowKey = liveEscrowAmt cfg c escrowKey` "
+    "(also depends on the account owner field, which the survivor does not state). " + GOV)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
