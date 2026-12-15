@@ -193,6 +193,11 @@ add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_unhaircutted_uniform", ["AbstractL
 add("TypedWinnerPayoutChain.winner_open_close_realise_withdraw_exact_payout", ["AbstractWinnerPayoutWitness.winner_open_close_realise_withdraw_concrete_exact_witness"], "LOST",
     "957c179 deleted the general theorem over WinnerStoryPre (any principal/qty/price; payout + openFee = principal + realisedPnL, exact SPL); only a single concrete fixture witness remains. #184")
 
+# ---------------- 5f24f1f (#186): certified vault re-pointed to the post-#181 ELF ----------------
+for h in ["certified_percolatorVault_request_delayed_exists", "certified_percolatorVault_withdraw_delayed_exists"]:
+    add("TypedCertifiedPercolatorVault." + h, ["TypedCertifiedPercolatorVault." + h], "EQUIVALENT",
+        "5f24f1f (#186): only expectedElfSize/expectedSha256Hex changed, 63656/9c1b3cec -> 63920/f765733c == our --certify-strict build of the #181 vault at 957c179")
+
 # ---------------- others ----------------
 add("TypedCompanionStrengthened.ewmaAfterHoursBanded_exact", ["AbstractCompanionEwmaCrank.ewmaAfterHoursBanded_exact"], "EQUIVALENT",
     "moved (bbefb1e); `TypedEwmaAndOcoSpecs.ewmaAfterHoursBanded` written unqualified")
