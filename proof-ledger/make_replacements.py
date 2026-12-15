@@ -497,6 +497,23 @@ for n in SRC189_ROWS:
     else:
         add(n, [n], "EQUIVALENT", SRC189)
 
+# ---------------- aacdf43 (reward open-witness cone) and 5c9fdd6 (#190) ----------------
+for old, new in [("TypedRewardOpenWitnessFull.openRewardDbTrace_full_lifecycle_witness", "AbstractRewardOpenWitnessFull.openRewardDbTrace_full_lifecycle_witness"),
+                 ("TypedRewardOpenWitness.wStart_exec", "AbstractRewardOpenWitnessStart.wStart_exec")]:
+    add(old, [new], "EQUIVALENT", "aacdf43: moved; statement and section context identical (same concrete reward lifecycle / start-epoch execution "
+        "on the compiled RewardModule); only the fixture byte builders (mkAcct/put*Fn/w*Data) were consolidated")
+F190 = ("5c9fdd6 (#190): the post-ed866f6 SPL frame conjunct of liq_commit_effect changed from `AcctUntouched` (except vault and, if fee > 0, "
+        "metas[3]) to `AcctUntouched ∨ SPL-credited (same mint/owner/delegate, amount non-decreasing)`, and the trace-step premise "
+        "ConcreteForeignVaultFrame now accepts AcctUntouchedOrSplCredited (foreign SPL inflows), i.e. a weaker step premise; neither frame was part "
+        "of the 1fe22d9 baseline statement, and the charge/provenance conjuncts (SettlementExact on metas[2]'s leg for metas[1], ChargeEffect, "
+        "mode-1 sf = 0, victim-pinned trace provenance) are unchanged")
+for n in ["TypedBufferShortfallAccounting.transaction_settlement_origin", "TypedBufferShortfallAccounting.CounterLiquidation.compiled_liquidation_charge_effect",
+          "TypedBufferShortfallAccounting.CompiledBufferStep.extract", "TypedBufferShortfallAccounting.CompiledBufferStep.event_spec",
+          "TypedBufferShortfallAccounting.CompiledBufferTrace.provenance", "TypedBufferShortfallAccounting.buffer_shortfall_trace_conservation"]:
+    prior = [r for r in R if r[0] == V + n]
+    o, news, verdict, reason = prior[-1]
+    add(n, news, verdict, reason + " || " + F190)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
