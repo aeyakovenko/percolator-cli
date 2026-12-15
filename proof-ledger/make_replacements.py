@@ -31,45 +31,54 @@ def add(old, new, verdict, reason):
 
 
 # ---------------- TypedBufferShortfallAccounting (deleted b1cd24e) ----------------
-A_ISSUE = "draft issue A (REVIEW): per-transaction bankruptcy charge provenance"
-B_ISSUE = "draft issue B (REVIEW): Op12 mode-1 takeover zero-charge"
-add(TBSA + "CounterLiquidation.compiled_liquidation_charge_effect", ["AbstractCoreLiqBridge.liq_commit_effect"], "WEAKER",
-    "handler->commitTx charge survives only as `∃ sf, buffer' = buffer - minU sf buffer ∧ cum' = cum + minU sf buffer`; "
-    "sf no longer = SettlementExact (genuineShortfall of the victim leg via TransactionSettlementOrigin) and the `mode = 1 -> sf = 0` conjunct is gone. " + A_ISSUE)
-add(TBSA + "compiled_clearDeadLeg_charge_effect", ["AbstractCoreOp13.clearDeadLeg_commit_effect"], "WEAKER",
-    "same as liquidation: Op13 commit effect has `∃ sf` unconstrained; TransactionSettlementOrigin/SettlementExact link lost. " + A_ISSUE)
-add(TBSA + "clearDeadLeg_charge_effect", ["AbstractCoreOp13.clearDeadLeg_commit_effect"], "LOST",
-    "pre-commit form of the above (DMPCtx market read + TransactionSettlementOrigin); no handler-level origin theorem at head. " + A_ISSUE)
-add(TBSA + "transaction_settlement_origin", [], "LOST",
-    "TransactionSettlementOrigin/SettlementExact are referenced by no theorem outside AbstractBufferShortfallKernels at head; "
-    "the kernel fact compiled_settle_charge_effect survives but is never lifted to a serialized transaction. " + A_ISSUE)
-add(TBSA + "CompiledBufferStep.extract", ["AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation"], "LOST",
-    "per-step event extraction from the actual compiled run (StepOriginSpec) has no counterpart; new trace events are existential. " + A_ISSUE)
-add(TBSA + "CompiledBufferStep.event_spec", ["AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation"], "LOST",
-    "as extract. " + A_ISSUE)
-add(TBSA + "CompiledBufferTrace.provenance", ["AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation"], "LOST",
-    "no `∀ e ∈ events, e = step.event ∧ StepExtractedEvent step e`; in the new theorem `events` is ∃-chosen and each "
-    "e.shortfall is the free sf of the abstract step, so sumGenuineShortfalls/sumUncovered are unconstrained. " + A_ISSUE)
-add(TBSA + "buffer_shortfall_trace_conservation", ["AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation"], "WEAKER",
-    "MIXED: coverage up (any of 21 Core opcodes, not 6 step kinds) but the provenance conjunct is dropped and events/shortfalls are existential, "
-    "so the waterfall identity only constrains cumBadDebtPaid. " + A_ISSUE)
-add(TBSA + "CompiledBufferTrace.counterTrace", ["AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation"], "SUBSUMED-HELPER",
-    "modular cumBadDebtPaid correspondence is a conjunct of the new trace theorem")
-add(TBSA + "counterTrace_modular", ["AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation"], "SUBSUMED-HELPER",
-    "arithmetic over CounterTrace; folded into the new trace theorem's induction")
-add(TBSA + "counter_certificate_trace_conservation", ["AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation"], "SUBSUMED-HELPER",
+A_ISSUE = "#178 (closed by 1eb37a8; residual gap: see proof-ledger/REVIEW-1eb37a8.md comment draft)"
+B_ISSUE = "#179 (closed by 1eb37a8)"
+I175 = "#175 (open): DexHasVaultSpl/TradeDexHasVaultSpl/hVaultSpl require EVERY progId DEX to have a classic-SPL vault, so one permissionless Token-2022 InitDex voids it; the 1fe22d9 premise (w.Inv c) only constrained w.dexKey"
+LEGGAP = ("legIdx is existential: SettlementExact holds for SOME leg of the victim portfolio, not the leg on this market "
+          "(1fe22d9 TransactionSettlementOrigin pinned the findLegLoop leg for the market's marketId and this tx's settleAndRefreshLeg call)")
+LIQ = "AbstractCoreLiqBridge.liq_commit_effect"
+CDL = "AbstractCoreOp13.clearDeadLeg_commit_effect"
+TRC = "AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation"
+REC = "AbstractBufferShortfall.compiled_core21_trace_records_events"
+PROV = "AbstractBufferShortfallProv.abstractCore21TaggedStep_shortfall"
+NB = "AbstractBufferShortfall.compiled_core21_nonbankrupt_ops_never_charge_buffer"
+add(TBSA + "CounterLiquidation.compiled_liquidation_charge_effect", [LIQ], "WEAKER",
+    "1eb37a8: commitTx-level `∃ legIdx sf, (liqIxMode ix = 1 → sf = 0) ∧ SettlementExact m pV.hdr (pV.legs legIdx) sf ∧ ChargeEffect m m' sf` "
+    "(victim pV, liquidated market m). Residual: " + LEGGAP + "; plus hVaultSpl " + I175 + ". " + A_ISSUE)
+add(TBSA + "compiled_clearDeadLeg_charge_effect", [CDL], "WEAKER",
+    "1eb37a8: commitTx-level `∃ legIdx sf, SettlementExact m p.hdr (p.legs legIdx) sf ∧ ChargeEffect m m' sf`. Residual: " + LEGGAP + ". " + A_ISSUE)
+add(TBSA + "clearDeadLeg_charge_effect", [CDL], "WEAKER", "pre-commit form of compiled_clearDeadLeg_charge_effect; same residual. " + A_ISSUE)
+add(TBSA + "transaction_settlement_origin", [LIQ, CDL], "WEAKER",
+    "origin now = SettlementExact on the victim portfolio of this tx (both commit effects). Residual: " + LEGGAP + ". " + A_ISSUE)
+add(TBSA + "CompiledBufferStep.extract", [REC, PROV], "WEAKER",
+    "1eb37a8 restores 1-to-1 extraction: CompiledCore21ShortfallTrace steps carry StepRecordsEvent (actual CompiledCore21TaggedStep c₁ c₂, "
+    "e = ⟨sf, m.buffer⟩, StepShortfallProvenance) and non-bankrupt kinds record sf = 0. Residual: for Op12-mode0/Op13 StepShortfallProvenance only says "
+    "`sf = 0 ∨ ∃ kP p legIdx, w.portfolios kP = some p ∧ SettlementExact m p.hdr (p.legs legIdx) sf` — ANY portfolio and leg of the pre-world, "
+    "not this step's victim on this market (1fe22d9 StepOriginSpec: this tx's TxSlotBundle + TransactionSettlementOrigin). " + A_ISSUE)
+add(TBSA + "CompiledBufferStep.event_spec", [REC, PROV], "WEAKER", "as extract. " + A_ISSUE)
+add(TBSA + "CompiledBufferTrace.provenance", [REC, TRC], "WEAKER",
+    "every recorded event is pinned to an actual compiled step (by construction of CompiledCore21ShortfallTrace); provenance content as extract "
+    "(∃ any portfolio/leg, not the step's victim leg). Also op6-9/24/25/12 trace steps need DexHasVaultSpl " + I175 + ". " + A_ISSUE)
+add(TBSA + "buffer_shortfall_trace_conservation", [TRC, REC], "WEAKER",
+    "MIXED: 21-op coverage, conservation over the recorded log, `∀ ke ∈ log, ¬ IsBankruptcyOp ke.1 → shortfall = 0`, modular counter; "
+    "provenance is in the trace type (StepRecordsEvent) with the extract residual (∃ any portfolio/leg). " + A_ISSUE)
+add(TBSA + "CompiledBufferTrace.counterTrace", [TRC], "SUBSUMED-HELPER",
+    "modular cumBadDebtPaid correspondence over the recorded log is a conjunct of the trace theorem")
+add(TBSA + "counterTrace_modular", [TRC], "SUBSUMED-HELPER",
+    "arithmetic over CounterTrace; folded into the trace theorem's induction")
+add(TBSA + "counter_certificate_trace_conservation", [TRC], "SUBSUMED-HELPER",
     "certificate-only (assumed per-step counters) version; strictly subsumed")
 add(TBSA + "compiled_settle_counter_certificate", [K + "compiled_settle_charge_effect"], "SUBSUMED-HELPER",
     "kernel settle certificate; compiled_settle_charge_effect (ChargeEffect ∧ SettlementExact) is unchanged")
-add(TBSA + "compiled_takeover_counter_frame", [], "LOST",
-    "Op12 with liquidationInputMode = 1 keeps buffer and cumBadDebtPaid at commitTx: no compiled statement at head "
-    "(TypedLiqId.mode1_badDebt is a memory-level phase lemma; liq_commit_effect allows any sf). " + B_ISSUE)
-add(TBSA + "nonbankrupt_ops_never_charge_buffer",
-    ["AbstractBufferShortfall.compiled_core21_nonbankrupt_ops_never_charge_buffer", "AbstractCoreOp10Op11.refresh_commit_effect",
-     "AbstractCoreOp10Op11.trade_commit_effect", "AbstractCoreOp23.matcher_commit_effect"], "WEAKER",
-    "refresh/trade/op23 branches: EQUIVALENT via *_commit_effect (buffer and cumBadDebtPaid fixed). liquidate-mode-1 branch: LOST. "
-    "The generic compiled_core21_nonbankrupt_ops_never_charge_buffer needs `hNB : ∀ w', AbsRel c' w' -> ¬ IsBankruptcyStep w w'`, which no theorem "
-    "discharges and which is false for a takeover liquidation; it also drops the buffer conjunct. " + B_ISSUE)
+add(TBSA + "compiled_takeover_counter_frame", ["AbstractBufferShortfall.compiled_takeover_counter_frame"], "WEAKER",
+    "1eb37a8 restores the commitTx frame (handleLiquidate, liqIxMode ix = 1 → market buffer and cumBadDebtPaid unchanged). "
+    "Only gap: premise hV : TradeDexHasVaultSpl progId c — " + I175 + ". " + B_ISSUE)
+add(TBSA + "nonbankrupt_ops_never_charge_buffer", [NB, "AbstractCoreOp10Op11.refresh_commit_effect",
+     "AbstractCoreOp10Op11.trade_commit_effect", "AbstractCoreOp23.matcher_commit_effect",
+     "AbstractBufferShortfall.compiled_takeover_counter_frame"], "WEAKER",
+    "1eb37a8: hNB is now the opcode/mode tag `¬ IsBankruptcyOp kind` (dischargeable), buffer conjunct restored for non-buffer-admin kinds, "
+    "covers all 19 non-bankrupt ops + Op12 mode 1. refresh/trade/op23 branches EQUIVALENT (no extra premise). Mode-1 branch needs "
+    "TradeDexHasVaultSpl " + I175 + ". " + B_ISSUE)
 add(TBSA + "compiled_writeOff_counter", [K + "compiled_writeOff_counter"], "EQUIVALENT", "two conjuncts folded into ChargeEffect (same def)")
 add(TBSA + "compiled_bankruptcy_settle_buffer_charge_exact", [K + "compiled_bankruptcy_settle_buffer_charge_exact"], "EQUIVALENT",
     "dropped conjuncts `charge = min ..` / `uncovered = ..` are the let-definitions themselves (rfl)")
@@ -81,9 +90,11 @@ add(TBSA + "compiled_firewall_sibling_frame", ["Percolator.Core.Kernels.Specs.se
     "whole sibling-leg frame is `c.other_leg` of settleFirewallLoss_spec (unchanged); headline keeps lockedMm/posPnl")
 add(TBSA + "cross_bankruptcy_sibling_frame_and_nat_order", [AB + "cross_bankruptcy_sibling_lockedMm_isolated_and_order_witness"], "STRONGER",
     "Nat-arithmetic order example replaced by a kernel-checked execution of the compiled firewall in both orders")
-add(TBSA + "compiled_depositBuffer_counter_frame", ["AbstractCorePoolOps.compiled_op24_refines_abstract"], "EQUIVALENT",
-    "derivable: every AbstractPoolOp step leaves cumBadDebtPaid fixed (abstractCore21Step_badDebt pool case is `rfl`); not restated as a theorem")
-add(TBSA + "compiled_withdrawBuffer_counter_frame", ["AbstractCorePoolOps.compiled_op25_refines_abstract"], "EQUIVALENT", "as op24")
+add(TBSA + "compiled_depositBuffer_counter_frame", [NB, "AbstractCorePoolOps.compiled_op24_refines_abstract"], "WEAKER",
+    "1eb37a8: stated directly — CompiledCore21TaggedStep.op24 has kind bufferAdmin, ¬ IsBankruptcyOp, so " + NB.split(".")[-1] +
+    " gives cumBadDebtPaid unchanged at commitTx (the 1fe22d9 frame). Only gap: op24 needs hV : DexHasVaultSpl " + I175)
+add(TBSA + "compiled_withdrawBuffer_counter_frame", [NB, "AbstractCorePoolOps.compiled_op25_refines_abstract"], "WEAKER",
+    "as depositBuffer (op25). Only gap: DexHasVaultSpl " + I175)
 add(TBSA + "compiled_resolveMarket_counter_frame", ["AbstractCoreStep.compiled_op16_refines_op"], "EQUIVALENT",
     "ResolveStep carries the cumBadDebtPaid frame (used by abstractCore21Step_badDebt)")
 add(TBSA + "dust_counter_frame", ["AbstractCoreStep.compiled_op16_refines_op"], "SUBSUMED-HELPER", "resolve-internal stage frame")
