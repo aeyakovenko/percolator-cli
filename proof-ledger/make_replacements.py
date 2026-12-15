@@ -289,7 +289,7 @@ add(V + "TypedToken2022Chain.RecordLift.core_checkSysProg_ok", ["TypedSimpleWire
     "file's section `variable` lines that resolved to same-named defs — a ctx-token false positive, no premise involved")
 
 # ---------------- e335b7d re-review (#175 / #177 / #182 integration) ----------------
-I175R = ("#175 residual (closed by e335b7d for the single-DEX part only): DexHasVaultSpl / TradeDexHasVaultSpl / hVaultSpl still require "
+I175R = ("#183 (open; residual of #175, closed by e335b7d for the single-DEX part only): DexHasVaultSpl / TradeDexHasVaultSpl / hVaultSpl still require "
          "EVERY progId DEX to have a classic-SPL vault, so one permissionless Token-2022 InitDex still falsifies them; the 1fe22d9 premise "
          "(w.Inv c) constrained only w.dexKey")
 I182R = ("#182 residual (closed by e335b7d for the per-tx leg pin only): AbstractBufferShortfallProv.StepShortfallProvenance still gives, for "
@@ -333,6 +333,43 @@ add("TypedOp23CloseShortCor.dispatch_oracleAmm_close_short_mode4_exists", ["Abst
     "mCore/market/freshCtx became implicit; conclusion CloseShortPost has the same compiled quote / sysInvokeSignedC / handleTradeWithMatcher / "
     "Core.dispatch / Core.entrypoint / reducedMktAdl / leg conjuncts, with `dispatchOfferCore … 4 1` which unfolds (offerTakerBuys 4 1 = true) to the "
     "old `tradeNettedCore f.dData mCore f.takerData f.lpData`")
+
+# ---------------- notation-aware section context (2026-12-15) ----------------
+add("TypedReduceOnlyForward.trader_reducing_close_forward_core_and_matcher", ["TypedReduceOnlyForward.trader_reducing_close_forward_core_and_matcher"],
+    "EQUIVALENT", "statement and section context unchanged; the only reachable-definition delta is the deleted pure-model defs "
+    "PureTradeCore.St / PureTradeCore.kc (reached through a dependency file's notation at baseline) — no compiled def changed")
+
+# ---------------- 5ce991c (#171 Swap #16) and 8b3a97b (#171 Swap #18) ----------------
+INS = ("5ce991c: moved to AbstractInsSlippageAndNoSat; `InsuranceModule.`/`AccountView.`/`MathSpecs.` qualifiers dropped (opened), "
+       "section context gains `set_option autoImplicit false` only; same compiled handler premise and conclusion")
+for h in ["compiled_cancelWithdraw_resets_start_slot", "compiled_deposit_min_shares_floor", "compiled_requestWithdraw_locks_timer",
+          "ins_deposit_min_shares_bound"]:
+    add("TypedInsSlippageAndNoSat." + h, ["AbstractInsSlippageAndNoSat." + h], "EQUIVALENT", INS)
+add("TypedInsResolvedExitGenesis.ins_resolved_delayed_exit_from_genesis", ["AbstractInsAndVaultDelayedExit.ins_resolved_delayed_exit_from_genesis"],
+    "STRONGER", "5ce991c: moved; text differs only by `local notation` abbreviations rTx/wTx/sTx/wAcc/wSp/insM/frM "
+    "(AbstractInsAndVaultDelayedExit.lean:120-126, = serializeTxWithCpi / serializeLinkedInsTx / serializeTx / accPtr ACC_MEM_LO / txAccSpecs / "
+    "acctMktInsurance / acctMktInsFronted) and `by omega` index proofs; keeps the dcd6e13 SPL dest/vault readback conjuncts (STRONGER than 1fe22d9)")
+add("TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch", ["AbstractInsAndVaultDelayedExit.vault_withdraw_delayed_flat_dispatch"],
+    "EQUIVALENT", "5ce991c: the WithdrawPostFull / payoutOfFull cap / full-burn receipt-reset conjuncts are folded verbatim into abbrev DelayedFlatPost "
+    "(AbstractInsAndVaultDelayedExit.lean:81); premises unchanged")
+for h in ["witness_history_cancel_headline", "witness_history_deposit_headline", "witness_history_positive_withdraw_headline"]:
+    add("TypedVaultLpNonVacuity." + h, ["AbstractVaultWitnessPack." + h], "EQUIVALENT",
+        "8b3a97b: moved; `cfg` is `private abbrev cfg := sampleVaultLpConfig`; the NAV/live/receipt conjuncts are folded verbatim into abbrev LpNiTail "
+        "(AbstractVaultWitnessPack.lean:46); same concrete 400000 / 50000 values")
+for h, pool, cap in [("concrete_zero_debt_full_payout_witness", 20, 120), ("concrete_nonzero_debt_haircut_witness", 15, 115)]:
+    add("TypedResolveWinnerWitness." + h, ["AbstractResolveAndRewardWitnesses." + h], "EQUIVALENT",
+        f"5ce991c: moved; conclusion is private abbrev WinnerWitnessPost {pool} {cap} … whose body is the old conjunction verbatim "
+        "(MarketDebtHistory, compiled Op16 dispatch → resolvedNum/Den, Op17 dispatch → capital) with Market/PortfolioHeader.readBytes as mRd/pRd")
+add("TypedLiqMode1Dispatch.core_dispatch_liquidate_mode1_exact", ["AbstractTradeLiqDispatch.core_dispatch_liquidate_mode1_exact"],
+    "EQUIVALENT", "8b3a97b: moved; `LiquidateBaseAccs.unpack … = .ok (…) s` written as abbrev LiqUnpackOk, AccountView. qualifiers dropped; "
+    "same compiled Core.dispatch / settle / fee / keeper-takeover chain")
+add("TypedLiqMode1Dispatch.handleLiquidate_mode1_exact_nonvacuous", ["AbstractTradeLiqDispatch.handleLiquidate_mode1_exact_nonvacuous"],
+    "EQUIVALENT", "8b3a97b: moved; the checkDMP / Market.require_dex / PortfolioHeader.require_dex antecedents are abbrev LiqDmpPre "
+    "(same three implications), unpack is LiqUnpackOk; conjuncts otherwise identical")
+add("TypedOp23CloseLongCor.dispatch_oracleAmm_close_long_mode1_adl_exists", ["AbstractTradeLiqDispatch.dispatch_oracleAmm_close_long_mode1_adl_exists"],
+    "EQUIVALENT", "8b3a97b: the 1fe22d9 hypotheses (front … opcode, incl. the #140 link premise) are the fields of structure CloseLongCtx "
+    "(mode 1, dir 1); conclusion CloseLongPost with `dispatchOfferCore … 1 1`, which unfolds (offerTakerBuys 1 1 = false) to the old "
+    "`tradeCore f.dData mCore f.takerData f.lpData`")
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
