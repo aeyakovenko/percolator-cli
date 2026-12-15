@@ -633,6 +633,21 @@ o, news, v0, r0 = prior[-1]
 add("TypedVaultLpOpenWdBridge.open_wd_dispatch_to_pre_cpi", ["AbstractVaultOpenCompose.handleWithdrawVault_open_lp_of_core_op7"], v0,
     r0 + " || c875d41: replacement handleWithdrawVault_open_lp_of_core_op7 moved to AbstractVaultOpenCompose, statement identical")
 
+# ---------------- 099e65c (#171 #15: TypedVaultDepositWitness -> AbstractVaultDeposit*) ----------------
+_old = "TypedVaultDepositWitnessFinal.open_vault_deposit_dispatch_no_dilution_witness"
+_prior = [r for r in R if r[0] == V + _old]
+_note = ("099e65c: moved to AbstractVaultDepositWitness; statement identical (same concrete PercolatorVault.dispatch deposit, NAV 1000 -> 2000, "
+         "shares 1000 -> 2000, no-dilution inequality); section context gains only `set_option autoImplicit false`. The dependency cone grew by "
+         "130 definitions because the fixture state s0/vault/vaultPfl/mkt is now built from named public pieces (dexPieces/vaultPieces/…/"
+         "fastSerializeLinkedTx), which reach unchanged program constants and kernels; no previously reachable definition changed (the only "
+         "'changed' entries, dispatch/getClockSlot, are short-name sets gaining other unchanged dispatch functions). General no-dilution theorems "
+         "(dispatch_spot_no_dilution, dispatch_spot_no_dilution_final_nav) are SAME")
+if _prior:
+    _o, _news, _v, _r = _prior[-1]
+    add(_old, ["AbstractVaultDepositWitness.open_vault_deposit_dispatch_no_dilution_witness"], _v, _r + " || " + _note)
+else:
+    add(_old, ["AbstractVaultDepositWitness.open_vault_deposit_dispatch_no_dilution_witness"], "EQUIVALENT", _note)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
