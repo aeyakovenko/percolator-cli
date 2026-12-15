@@ -471,6 +471,17 @@ for h in ["witness_flip_q6_accepts_bothIm", "witness_flip_q7_rejects_im"]:
     add("TypedMode4FlipWitness." + h, ["TypedMode4FlipWitness." + h], "EQUIVALENT",
         "d272de1: statement identical; fixture memory flipMem moved to AbstractMode4BothImModes and rewritten with a `tbl` word table (same words)")
 
+# ---------------- cefa6ac (#171 collapse of the AbstractVaultQueueLiveWitness cone) ----------------
+for h in ["compiled_lp_a_end_to_end_queued_payout", "compiled_lp_a_exit_liveness"]:
+    prior = [r for r in R if r[0] == V + "TypedVaultQueueStory." + h]
+    pr = (" || prior: " + prior[-1][3]) if prior else ""
+    add("TypedVaultQueueStory." + h, ["AbstractVaultQueueLiveStory." + h], "EQUIVALENT",
+        "cefa6ac: moved to AbstractVaultQueueLiveStory; every `serializeTxWithLinkedCpi c2 wdMetas wdSg wdIx cfg.vaultProgId "
+        "(calleeLinkedProgramCpiHandler cfg.w.progId Core.dispatch defaultCpiHandler) wdLinked` is written via `local macro \"wdS₂\"` "
+        "(set_option hygiene false; identical body, binds the theorem's own c2/wdMetas/…); after expansion the statement is identical — the "
+        "HdrN / NavHyp / FreshHypN / B1HypFull / WithdrawSafety / PayHypsTrail / StableCoreOp7TrailReadFacts premises were already present at "
+        "1fe22d9 and are unchanged; reachable definitions identical to ed866f6" + pr)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
