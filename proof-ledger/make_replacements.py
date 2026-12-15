@@ -192,6 +192,18 @@ add("TypedWithdrawOpenMultiLeg.op7_withdraw_two_leg_live_witness", ["TypedWithdr
     "fixture accounts rebuilt with WitnessAuto.mkAcct (compression); statement text identical")
 add("TypedTradeWire3.tradeDispatch_spec", ["TypedTradeWire3.tradeDispatch_spec"], "STRONGER", "TradeStep's QR result gains the badDebt frame (b1cd24e)")
 
+# ---------------- 481bf2e (#171 swaps #7 + #11): moved, statements identical ----------------
+add("TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced", ["AbstractInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced"], "EQUIVALENT",
+    "481bf2e moved to AbstractInsWithdrawMinPayout; binders now section variables; hypotheses and PaidAtLeast conclusion identical")
+add("TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout", ["AbstractInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout"], "EQUIVALENT",
+    "481bf2e moved; WithdrawPreconditions/below premises and the minPayoutNotMet + frame conclusion identical")
+add("TypedInsWithdrawMinPayout.handleWithdrawK_legacy9_minPayout_zero", ["AbstractInsWithdrawMinPayout.handleWithdrawK_legacy9_minPayout_zero"], "EQUIVALENT",
+    "481bf2e moved; RHS is legacyWithdrawK unfolded (same do-block), premises identical")
+add("TypedCensorshipBounds.compiled_handleUpdateOracle_effMaxMove_matches", ["AbstractCensorshipBounds.compiled_handleUpdateOracle_effMaxMove_matches"], "EQUIVALENT",
+    "481bf2e moved; the non-empty-market disjunction is folded into abbrev NonEmptyMkt, otherwise identical")
+add("TypedMultiDexUnscopedExit.multiDex_core_flat_withdraw_from_genesis", ["AbstractMultiDexIsolation.multiDex_core_flat_withdraw_from_genesis"], "EQUIVALENT",
+    "481bf2e moved; per-account tx premises became section variables and the conclusion is folded into FlatWithdrawPost (same frozen/rulesFrozen/withdraw post)")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
