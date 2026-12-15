@@ -106,11 +106,11 @@ DECL_RE = re.compile(
 START_RE = re.compile(
     r"^(@\[|private |protected |noncomputable |theorem |lemma |def |abbrev |structure |class |"
     r"inductive |axiom |opaque |instance |namespace |end |section |open |set_option |variable |"
-    r"example |#|attribute |macro|syntax|elab|local |scoped |universe |omit |include |public |"
+    r"example |#|attribute |macro|syntax|elab|local |scoped |notation|infix|prefix |postfix |universe |omit |include |public |"
     r"noncomputable section|mutual)", re.M)
 
 
-CTX_RE = re.compile(r"^(variable|include|omit|universe|set_option)\b")
+CTX_RE = re.compile(r"^(variable|include|omit|universe|set_option|(?:local\s+|scoped\s+)?(?:notation|infixl?|infixr|prefix|postfix|macro_rules|macro|syntax)\b)")
 
 
 def theorem_stmt(block):
@@ -165,6 +165,9 @@ def parse_file(path, raw):
         block = "\n".join(lines[a:b])
         if CTX_RE.match(block):
             cmd = re.sub(r"\s+", " ", block).strip()
+            if re.match(r"(?:local\s+|scoped\s+)?(?:macro|syntax|macro_rules)\b", cmd) and re.search(r":\s*tactic\b|\(tactic\|", cmd):
+                pending = []
+                continue  # tactic-only macros cannot change a statement
             if re.search(r"\sin$", cmd):
                 pending.append(cmd)
             else:
@@ -419,7 +422,7 @@ def fingerprint(ix, d):
 
 
 def ctx_fp(d):
-    """Hash of the in-scope section context (`variable`/`include`/`omit`/`universe`/`set_option`),
+    """Hash of the in-scope section context (`variable`/`include`/`omit`/`universe`/`set_option` and notation/macro/syntax commands),
     taken whole: any edit to it flags the theorem (false positives are reviewed away)."""
     return sha12(d.get("ctx", ""))
 
