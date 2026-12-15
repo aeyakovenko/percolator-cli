@@ -189,6 +189,10 @@ add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_le_raw_slack", ["AbstractLiqSlotFe
 add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_unhaircutted_uniform", ["AbstractLiqSlotFeeBound.SlotLiqSeq.totalFee_unhaircutted_uniform"], "EQUIVALENT",
     "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
 
+# ---------------- 957c179 (#171 tower collapse #8, TypedWinnerPayout*) ----------------
+add("TypedWinnerPayoutChain.winner_open_close_realise_withdraw_exact_payout", ["AbstractWinnerPayoutWitness.winner_open_close_realise_withdraw_concrete_exact_witness"], "LOST",
+    "957c179 deleted the general theorem over WinnerStoryPre (any principal/qty/price; payout + openFee = principal + realisedPnL, exact SPL); only a single concrete fixture witness remains. #184")
+
 # ---------------- others ----------------
 add("TypedCompanionStrengthened.ewmaAfterHoursBanded_exact", ["AbstractCompanionEwmaCrank.ewmaAfterHoursBanded_exact"], "EQUIVALENT",
     "moved (bbefb1e); `TypedEwmaAndOcoSpecs.ewmaAfterHoursBanded` written unqualified")
