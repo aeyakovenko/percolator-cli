@@ -1,0 +1,177 @@
+ROUND 13 -> ROUND 14 MIGRATION: DEVNET REHEARSAL + MAINNET DRY      percolator-lean a5dd64b (round 13 + #181/#189 vault op 8 fix)   2026-12-15
+====================================================================================================================================
+Script: scripts/lean-mainnet-r14-migrate.ts. Modes: DRY default, --devnet, --live (needs CONFIRM_MAINNET=yes), --until=N,
+--finish-smoke, --multileg-only. Harness: r14.sh (migration bed, + `op8`), fl.sh (flash-liquidation bed). Both build the Helius
+DEVNET URL from ~/.helius inside the command and mask api-key in every log. Nothing was sent to mainnet. On mainnet only the
+read/simulate DRY ran (mainnet-dry.txt) plus a read-only `solana program dump` of the six v10 ELFs for the mirror (00b).
+
+VERDICT: PASS end to end on the frozen a5dd64b ELFs.
+- Source gate (00-source-gate.txt): no program-source change after a5dd64b (origin/main 5c9fdd6 touches only Percolator/Verify).
+- The ONLY behaviour difference from round 13 is the intended one: vault op 8 CancelVaultAmmExit answers 515
+  withdrawAlreadyPending whenever totalPendingShares > 0 (round 13: passed through with shares queued but no shortfall).
+  Every other error code, payout == prediction, tx size and account count matches r13's rehearsal.
+- Op 8 check (op8.ts): 14 rows PASS (section 4).
+- After the r14 devnet upgrade keys were burned, every fund type of ours exited with user-signed / permissionless
+  instructions only, in ONE run (49 ok), plus the liquidator takeover portfolio ($80, liquidator key).
+- Mainnet DRY on the committed script: 36 ok, 0 failed, exit 0. THIRD-PARTY GATE OK (nobody else in the pools / vault / Dex).
+
+------------------------------------------------------------------------------------------------------------------------------------
+1. ELFs AND PINS
+------------------------------------------------------------------------------------------------------------------------------------
+New (round 14): /home/ubuntu/build-tree/frozen-a5dd64b (read-only; lean-devnet/gate-a5dd64b). Nothing rebuilt.
+  percolator          113504  f42021c4…  == round 13 (since d2f1f65)
+  oracle_adapter       25152  2b4c1e5a…  == round 13
+  reward_module        38280  90d26feb…  == round 13
+  insurance_module     28056  6602dad3…  == round 13
+  oracle_amm_matcher   35472  763e3465…  == round 13
+  percolator_vault     63288  593c60c71659f3d562efa83f6765a81bb02de784a616705c823cc99bdb4d1066  (since a5dd64b; r13: 63656 9c1b3cec)
+src/lean/abi.ts: LEAN_REV = "a5dd64b"; only the vault entry changed. LEAN_MAINNET unchanged (round-13 ids; cutover item).
+Client model of op 8: pvAmmExitGate.cancelCode = (pending == 0 ? pass : 515) (a5dd64b); new field cancelCodePre181 keeps
+round 13's rule (the r13 / r11 historical scripts now use it). Tests: round8-accounts (dust / cured-shortfall cases: pre-181
+pass, a5dd64b 515) and live-golden (five pins == v10 bytes, the vault differs, LEAN_MAINNET == v10 ids).
+liveManifestPath / lean-live-manifest.sh pick lean-mainnet-v11.json once it carries round14CompleteAt.
+Checks: typecheck OK; typecheck:tests OK; build OK; npm test 203/203; typecheck:scripts only the 15 pre-existing
+scripts/_lg-devnet.ts errors.
+Mirror ELFs (round 13): read-only dump of the six mainnet v10 program ids -> /home/ubuntu/r14-staging/elf-r13-mainnet; each
+len + sha256 == v10, rest of account zero; cross-checks: dumped vault == build-tree/frozen-1fe22d9 vault, the other five ==
+frozen-a5dd64b (00b-elf-r13-mainnet-dump.txt). Mirror client = pristine round-13 client (git archive of e7e8495 at
+/home/ubuntu/r14-staging/cli-e7e8495, pins 1fe22d9).
+
+------------------------------------------------------------------------------------------------------------------------------------
+2. THE SCRIPT (r13 -> r14 changes)
+------------------------------------------------------------------------------------------------------------------------------------
+- R14_* env; reads lean-mainnet-v10.json, writes lean-mainnet-v11.json; OLD_ROUND 13 (14 under R14_EXIT_PROOF); V2_ROUND 14;
+  nm.round 14; round14CompleteAt; retired keys *Round13; key dir default ~/.config/solana/lean-v2-a5dd64b; refuses the
+  round-11/12/13 key dirs (lean-v2, lean-v2-d8dee78, lean-v2-1fe22d9); default build dir frozen-a5dd64b; r14- state names.
+- All safety properties kept: DRY default, --live needs CONFIRM_MAINNET=yes, zero delays refused in every mode, third-party
+  STOP, state file + resume, funder-only signing, foreign portfolios never named, burned-key exit proof mode. Old side close-out
+  = r13's (user / permissionless instructions only; round 13 has no admin key); it never sends op 7 / op 8.
+- Smoke: one expectation changed — op 8 with the smoke's dust request queued must be 515 from the VAULT (round 13: 608 from
+  the matcher). Everything else as r13 incl. the multi-leg WithdrawCollateral (b3).
+- Bug found + fixed during the rehearsal (11b): my generalization left `nm.round = 13` and `*Round12` retired keys. Step 5
+  was rerun after the fix (64 ok); the devnet manifest's retired keys were renamed by hand (same values).
+
+------------------------------------------------------------------------------------------------------------------------------------
+3. DEVNET REHEARSAL (NN-*.txt). Keys ~/.config/solana/lean-r14-devnet-a5dd64b/{mirror,new,flash,freezebed}. Funder id.json.
+------------------------------------------------------------------------------------------------------------------------------------
+01 MIRROR of round 13 [PASS, 38 ok first try]: the six dumped ELFs via the round-13 client, V2_ROUND=13, BTC + ETH,
+   IM 500 / MM 250, module ins + buf pools (delay 300), vault lockup / delay 300, ctx cooldown 300, cross 18.99x, liq $80.
+02 canary $10, round-13 client [PASS, 14 ok]. 03 mirror keepers + liquidator (/tmp/lean-r14-old) [PASS].
+04 six mirror upgrade authorities -> none [PASS].
+05 THIRD PARTY (own key): $2 BTC ins pool, $2 ETH buf pool, $3 vault [PASS].
+06 r14 preflight STOPPED, nothing sent, no key / state file created: "FAIL THIRD-PARTY GATE: STOP" naming all three [PASS].
+07/08 third party requested and exited by itself: ins $2.000000 (3d3orpus…), buf $2.000000 (2ixrCYbt…), vault $2.999947
+   (5TxmPTY2…) [PASS].
+09 steps 0-3 with the round-13 keepers running [PASS: 65 ok, 0 failed; r13: 64 — one more top-up check present this time]
+   six NEW ids, on-chain sha256 == pin, authority = funder:
+     percolator 4N2R7VCa…  oracle_adapter GdXw93Mi…  reward_module 7VSES88a…  insurance_module 4QnJuxLC…
+     oracle_amm_matcher 5coEfLDh…  percolator_vault B1uHDCaB…
+   InitDex sim on the new core OK 5,800 CU (== r13). Vault $1,382.972263 == pvQueuedPayout == NAV share; pools paid ==
+   prediction; recovered $2,508.968704 (r13 $2,508.970285).
+10 round-13 keepers stopped via their lock files [PASS].
+11 steps 4-5 [PASS: 68 ok, 0 failed; r13 68]. TARGET $240.39 (== r13). Cross 18.99x; canary; manifest-v11-devnet.json.
+11b step 5 rerun after the round-field fix [PASS: 64 ok]: round 14.
+12 new keepers + liquidator (/tmp/lean-r14-new, keepers-new/) [PASS].
+13 step 6 smoke [PASS: 165 ok, 0 failed, ONE run incl. the queue finish; r13 needed 13..13e].
+   Refusal codes vs r13's full run (13-step-6-smoke.txt there): identical (102 x4, 106 x2, 108, 501 x3, 510 x4, 511 x4, 512,
+   513 x8, 514 x4, 517, 603, 602) EXCEPT the intended one: op 8 with dust queued 515 (r13: 608). (r13 had one extra 602 from
+   its own check bug, see its REPORT.)
+   - pools: 4 x $1 paid $1.000000 == prediction (minPayout set); vault $1 paid $0.999999.
+   - MULTI-LEG WithdrawCollateral SENT once: taker LONG 334 BTC + SHORT 10822 ETH withdrew $1.000000, 3 ixs, 459 B legacy,
+     ~5,808 CU (r13 rerun: 459 B, 5,788 CU), legs unchanged then closed; probe capital + locked MM + 1 -> 108 (NOTE).
+   - FLASH trade SENT 5Uj6H8Ne…: deposit $2 -> open 223 BTC -> close -> withdraw, ~26,849 CU (r13 26,836).
+   - flash-liq route on the healthy canary simulates 116. Entry cap 602 both sides; old ctx opening fill refused 603;
+     funder op 25 / op 9 refused 102.
+13g/13h VAULT OP 8 CHECK (op8.ts) [PASS 14/14] — section 4.
+14 all six NEW round-14 upgrade authorities -> none [PASS].
+15 BURN-VERIFIED EXIT PROOF (R14_EXIT_PROOF=yes, steps 0/2/3 on manifest-v11-devnet.json) [PASS: 49 ok, 0 failed, ONE run]
+   every program code == record, authority NONE; cross $115.085955 + canary $9.750769 closed and withdrawn; BTC/ETH ins +
+   buf receipts 240,389,000 shares -> $240.389000 each == prediction, closed; vault WithdrawVault of all 1,321,351,021
+   shares -> $1,327.699733 == pvQueuedPayout == NAV share; => $2,413.062457 recovered (r13 $2,413.013532).
+15b liquidator takeover portfolio: WithdrawCollateral $80.000000 signed by the liquidator key only, after the burn
+   (519uW8Ha…) [PASS].
+16 new keepers stopped via lock files [PASS].
+17 freeze-authority mint bed (mainnet branch of step 4) on fresh ids of the a5dd64b ELFs [PASS: 18 ok; r13 18].
+
+------------------------------------------------------------------------------------------------------------------------------------
+4. VAULT OP 8 (CancelVaultAmmExit) ON THE NEW VAULT — op8.ts, 13g + 13h, op8.state.json
+------------------------------------------------------------------------------------------------------------------------------------
+Signer of ops 7 / 8 / the bundle: EbBpHWPc… (holds no vault share). Queued shares: the funder's only. Every refusal SENT without
+preflight, code + failing ix (#0 = compute budget) + landing slot read back from chain.
+ D0 vault B1uHDCaB… on chain == 593c60c7 (a5dd64b pin)                                                        PASS
+ D1 nothing queued, no exit: op 8 -> 608 exitNotPending from the MATCHER (vault passes)  48pcde3Y…            PASS
+ D2 funder $1 dust queued (no shortfall): op 7 -> 517; op 8 -> 515 at ix#1 (the VAULT)  4ZtvTyzz…            PASS
+    (round 13's vault: passes to the matcher -> 608 — the r13 smoke row)
+ D3 LP prize queued in full (shortfall): op 8 -> 515 (4HtBpeXV…); op 7 LANDS (MBmAhNeB…): exitRequestSlot 533420817,
+    exitUnlockSlot 533421117 (+300); op 7 again -> 607                                                         PASS
+ D4 before unlock (slot 533420828, unlock - 289): op 8 -> 515 at ix#1  BVENvzpd…                              PASS
+ D5 the #189 BUNDLE [adapter cranks + RefreshLegs + DepositVault $1,996.42 by the signer + op 8]; the deposit CURES the
+    shortfall (round 13's gate would PASS, #181/12262dc would pass before unlock); simulated: ix#11 515 (20,556 CU), the
+    deposit itself passes. Fired around exitUnlockSlot 533422131 of its own exit cycle (prize queued 3fX5gaC7…, op 7
+    2aQFd7nq…): 8 shots, NONE landed, ALL failed 515 at ix#11 = op 8:
+      slot 533422128 (unlock-3) 51aDFXxR…  | 533422129 (-2) 4T4aZyNy… | 533422130 (-1) 3MDz9dtLqM9R89wwaQcPKF5YpcuUgcA1nR2XxGHMot6efVffMv3LNZM34p8gmXtMQPAvHsrpUAx3S7imqv5kESEV
+      533422131 (+0) 2FQeAuCc… | 533422132 (+1) RaQoE6PW…, u2PSp3VR… | 533422133 (+2) 5rXGc5e5… | 533422134 (+3) XP6FhiKA…
+    (full signatures in op8.state.json). Then restored: prize request cancelled (op 6) 2J2p79va…, op 8 LANDS 9QLoG8sh…  PASS
+    First attempt (13g) fired 0 shots: my wait loop overslept the window (devnet slots ~240 ms); fixed, rerun in 13h.
+ D6 after unlock (slot 533421132): op 8 -> 515 at ix#1 (5bEvBbus…); deposit + op 8 bundle -> 515 at ix#11 = op 8 (47mAtgqZ…)   PASS
+ D7 both funder requests cancelled with op 6 (5kKyJWFA… / 3VZKwqDH…): pending 0 -> op 8 LANDS (2WHXMbxZ…, 2,169 CU),
+    ctx exitRequestSlot / exitUnlockSlot -> 0                                                                   PASS
+ D8 cleanup: dust receipt requested + withdrawn $0.999906 (j84gQW7L…), closed; pending 0; exit 0; conservation OK     PASS
+ + invariant rows (totalPendingShares == sum of receipts' queued shares; no foreign receipt) after every step       PASS
+Error codes: 515 withdrawAlreadyPending (vault), 517 insufficientLiquidity, 607 exitAlreadyPending / 608 exitNotPending
+(matcher via CPI). Op 7 behaviour unchanged.
+
+------------------------------------------------------------------------------------------------------------------------------------
+5. F4 / F3 / F2 ON THE NEW ELFs (flash bed: fresh ids of frozen-a5dd64b, mock-Pyth + driver; fl.sh; F*.txt)
+------------------------------------------------------------------------------------------------------------------------------------
+F01 deploy 38 ok, every ELF == pin. F02 keeper Zn8t5RA7… (zero USDC); victims VA (short 60,000 ETH, $6, 15.27x) and VB
+(short 3,000 BTC, $10, 15.20x) — I passed leverage 15, r13 used 14 (bed setup difference, not protocol). F09b added VC = r13's
+VB shape exactly (short 2,800 BTC, $10, 14.17x). F03 ALT 24 addresses. F04 BTC/ETH +5.5%, driver paused.
+F4 one-tx flash liquidation [PASS]:
+  VA whole leg, reducing close, SENT 2W5Vo3y8XXJfJccanEEfhYh2ZUYYQnVRUZkDCRTaMCyRgbAPT7Z7aqkBwNoEvoU55XUMUG3uUwWMbQQCg5UDGoEj
+    11 ixs, 22 accounts, 2 signers, 22,386 CU (r13: 22,386 — identical); 1,170 B v0 no table / legacy 1,168 B / v0+ALT 770 B
+    (identical); keeper net +$0.408273 (bigger victim: fee $0.474750), flat, loan repaid.
+  VC whole leg, inventory-increasing close, LEGACY, SENT 4qScfmqC1EJWGMkASoxfbzZ6UrK5KtrjngQNzxsuutZesCtocHYJwxAdciug12bMM2DZAM6wnWP7SBQss179sDZ9
+    1,168 B legacy, 22 accounts, 26,357 CU (r13 VB: 25,794); keeper net +$0.546436 (== r13). Per-ix CU (F14 vs r13 F14):
+    identical except Liquidate +17 and the two LP RefreshLegs +251 / +295 — data-dependent settle work (different LP state:
+    LP BTC short 13,200 vs 16,200, more slots since its last refresh); TradeWithMatcher identical 9,741. The vault is not in
+    this transaction and the other five ELFs are byte-identical, so this is state, not code.
+F3 loop on VC [PASS, line-for-line identical to r13's VB]: 1-50 % -> 103; 60/75/90 % OK then 2nd -> 116; smallest partial
+  1,440 (fee $0.379800), 1,439 -> 103; N-way splits 103; full close fee $0.738500; 2nd oracle update same slot -> 126.
+  Evidence: 3kWRpsxR… (116, 14,260 CU; r13 14,243), 5qhp4UbV… (126, 8,385 CU == r13). F09 = the same loop on the 15x VB
+  (different partial thresholds as expected for a different leverage).
+F2 one-tx deposit -> withdraw [PASS, identical]: ins + buf pools 511, and 513 with the request (41wUciSy…, 3CopYsYv…);
+  vault 501 lockupActive both ways (5FTN9r8m…; printed "ins.dexMismatch" = cosmetic label, as in r13).
+F15 conservation OK; driver stopped. Flash-bed upgrade keys NOT burned (test bed, as for r13).
+
+------------------------------------------------------------------------------------------------------------------------------------
+6. MAINNET DRY (mainnet-dry.txt; clean env: no R14_* / CONFIRM_MAINNET / SOLANA_RPC_URL; committed script) — 36 ok, 0 failed
+------------------------------------------------------------------------------------------------------------------------------------
+- Round-13 programs: code == v10 (incl. vault 9c1b3cec), all six authorities NONE.
+- THIRD-PARTY GATE OK: nobody else holds a pool receipt, vault share or leg (2 other portfolios, 1 the liquidator's).
+- Local ELFs == pins; six deploys 0.787 SOL kept + transient buffer <= 0.293 SOL; funder holds 9.168 SOL.
+- Comes back ~$6,675.11 -> TARGET ~$657.01 x 10; cross 18.99x inside the AMM entry cap.
+- OPERATOR ITEM: round-13 liquidator takeover portfolio 4b1tmWXC… holds $205.000100, flat — needs the liquidator key.
+- Funder USDC baseline now $178.421776 — keep the wallet quiet. ~/.config/solana/lean-v2-a5dd64b NOT created (DRY wrote nothing).
+
+------------------------------------------------------------------------------------------------------------------------------------
+7. SAFETY / ENVIRONMENT
+------------------------------------------------------------------------------------------------------------------------------------
+- Mainnet keepers / liquidator pids identical before and after (377205 / 377212 / 377231, started 12-14 21:15); never signaled.
+- Every devnet keeper had its own scratch dir / settings / pause / log files and was stopped via its own lock files.
+- Burn sub-command refuses non-devnet manifests. No --live run; no mainnet write.
+- Devnet SOL: funder 415.74 -> 411.22 (~4.5 SOL: mirror + new round + flash bed + freeze bed). No airdrops.
+- Secrets: logs grepped for `api-key=[^*]` / `Bearer [^*]` — only the mask patterns in the scripts; literal grep of the
+  ~/.helius / ~/.pyth contents over this dir, scripts, src, tests: no hit. No keypair file in the repo.
+
+------------------------------------------------------------------------------------------------------------------------------------
+8. DEVIATIONS FROM r13 / OPEN ITEMS
+------------------------------------------------------------------------------------------------------------------------------------
+- Intended: op 8 515 with shares queued (smoke row + op8.ts). NEW for r14: op8.ts, mirror client = e7e8495 copy.
+- My bugs, fixed in this branch: nm.round / *Round12 keys (11b); op8 D5 timing (13g -> 13h); op8 sends initially had no
+  rebroadcast (one D1 tx dropped, rerun).
+- Flash-bed victims VA/VB at 15x instead of 14x (VC added with r13's exact shape for the F3 / legacy-F4 comparison).
+- VC legacy flash CU 26,357 vs 25,794 (state-dependent RefreshLeg settle; see section 5). Not a code difference.
+- At cutover: update LEAN_MAINNET + README; back up ~/.config/solana/lean-v2-a5dd64b/*-keypair.json; withdraw the round-13
+  liquidator portfolio ($205) with the liquidator key. Do NOT merge before cutover (the round-13 liquidator would log
+  "NOT the pinned build" for the vault).
