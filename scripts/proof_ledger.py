@@ -235,9 +235,14 @@ class Index:
             imps = re.findall(r"^import\s+(\S+)", raw, re.M)
             self.imports[f] = [i.replace(".", "/") + ".lean" for i in imps]
             opens = []
-            for m in re.finditer(r"^\s*open\s+([^\n]*)", strip_comments(raw), re.M):
-                body = re.split(r"\s(?:in|hiding|renaming)\b|\(", m.group(1))[0]
-                opens.extend(x for x in body.split() if re.match(r"^[A-Za-z_][\w.']*$", x))
+            # `open` commands may continue on indented lines; `hiding`/`renaming`/`(..)`/`in` end the
+            # namespace list of the command.
+            for m in re.finditer(r"^[ \t]*open[ \t]+((?:[^\n]*)(?:\n[ \t]+[^\n]*)*)", strip_comments(raw), re.M):
+                for tok in m.group(1).split():
+                    if tok in ("in", "hiding", "renaming") or tok.startswith("("):
+                        break
+                    if re.match(r"^[A-Za-z_][\w.']*$", tok):
+                        opens.append(tok)
             self.opens[f] = opens
         self.full, self.short, self.dfull, self.dshort = {}, {}, {}, {}
         for d in self.decls:
@@ -312,7 +317,7 @@ class Index:
             if n in out:
                 continue
             x = self.dfull[n]
-            out[n] = sha12(x["stmt"])
+            out[n] = sha12(strip_ns(x["stmt"]))
             stack.extend(m for m in self.def_deps(x) if m not in out)
         return out
 
@@ -333,6 +338,16 @@ def index(rev):
     if rev not in _index_cache:
         _index_cache[rev] = Index(rev)
     return _index_cache[rev]
+
+
+_NS_RE = re.compile(r"(?<![\w'.])(?:(?:Percolator|LeanSVM|Verify)\.)*(?:(?:Typed|Abstract|Pure)[\w']*\.)+(?=[A-Za-z_])")
+
+
+def strip_ns(text):
+    """Definition text with proof-module namespace qualifiers (Typed*/Abstract*/Pure* modules) dropped (`TypedFoo.Bar x` -> `Bar x`), so a definition
+    whose referenced names merely moved namespace hashes the same; the referenced definitions are hashed themselves
+    (by short name) in the closure, so a real change in them is still caught."""
+    return _NS_RE.sub("", text)
 
 
 def short_of(key):
