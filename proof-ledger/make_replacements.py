@@ -173,6 +173,22 @@ add("TypedClearDeadLegFresh.handleClearDeadLeg_shortfall_siblings_fresh", ["Abst
 add("TypedClearDeadLegFreshWitness.handleClearDeadLeg_shortfall_siblings_fresh_witness", ["AbstractClearDeadLegWitness.handleClearDeadLeg_shortfall_siblings_fresh_witness"], "EQUIVALENT",
     "db955f0 moved; Op13ShortfallSiblingsFresh definition identical apart from line wrapping")
 
+# ---------------- d7e8bb8 (#171 swap #14, Liq leaves): moved; SlotLiqStep fields identical (binder grouping only) ----------------
+add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_le_eff_slack", ["AbstractLiqSlotFeeBound.SlotLiqSeq.totalFee_le_eff_slack"], "EQUIVALENT",
+    "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
+add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_le_equity_no_gain", ["AbstractLiqSlotFeeBound.SlotLiqSeq.totalFee_le_equity_no_gain"], "EQUIVALENT",
+    "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
+add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_le_equity_plus_gain", ["AbstractLiqSlotFeeBound.SlotLiqSeq.totalFee_le_equity_plus_gain"], "EQUIVALENT",
+    "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
+add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_le_freeCap_plus_lockedMm", ["AbstractLiqSlotFeeBound.SlotLiqSeq.totalFee_le_freeCap_plus_lockedMm"], "EQUIVALENT",
+    "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
+add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_le_notional_bps", ["AbstractLiqSlotFeeBound.SlotLiqSeq.totalFee_le_notional_bps"], "EQUIVALENT",
+    "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
+add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_le_raw_slack", ["AbstractLiqSlotFeeBound.SlotLiqSeq.totalFee_le_raw_slack"], "EQUIVALENT",
+    "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
+add("TypedLiqSlotFeeBound.SlotLiqSeq.totalFee_unhaircutted_uniform", ["AbstractLiqSlotFeeBound.SlotLiqSeq.totalFee_unhaircutted_uniform"], "EQUIVALENT",
+    "d7e8bb8 moved; statement identical, SlotLiqStep has the same fields/types (only `(mode side : UInt8)`-style binder grouping)")
+
 # ---------------- others ----------------
 add("TypedCompanionStrengthened.ewmaAfterHoursBanded_exact", ["AbstractCompanionEwmaCrank.ewmaAfterHoursBanded_exact"], "EQUIVALENT",
     "moved (bbefb1e); `TypedEwmaAndOcoSpecs.ewmaAfterHoursBanded` written unqualified")
