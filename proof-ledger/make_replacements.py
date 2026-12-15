@@ -550,6 +550,13 @@ _t20("TypedVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_witness", "Abst
 _t20("TypedClearDeadLegFreshWitness.handleClearDeadLeg_shortfall_siblings_fresh_witness", "AbstractClearDeadLegWitness.handleClearDeadLeg_shortfall_siblings_fresh_witness",
      "EQUIVALENT", "4dc8a90: statement identical; fixture builders (BufPiece/baOfPieces/wAcct) consolidated; Op13ShortfallSiblingsFresh differs from 1fe22d9 only by an elided binder type annotation")
 
+# ---------------- fba5b45 (TypedLiqSameMkt/TypedLiqCross -> AbstractLiqSameMkt) ----------------
+for h in ["same_market_three_tx_headline_instantiation", "same_market_three_tx_no_loop_witness"]:
+    add("TypedLiqSameMktWitness." + h, ["AbstractLiqSameMktWitness." + h], "EQUIVALENT",
+        "fba5b45: moved; statement and section context identical; the only reachable-definition delta is the concrete fixture "
+        "(wChain0/wAccts0/wMktData/… now public defs reachable from the statement, previously unresolved); the general no-loop refusal "
+        "theorems (handleLiquidate_partial_after_other_markets_errors / _immediate_retry_errors / _after_mixed_mkts_errors) are SAME")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
