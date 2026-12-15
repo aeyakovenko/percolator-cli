@@ -648,6 +648,64 @@ if _prior:
 else:
     add(_old, ["AbstractVaultDepositWitness.open_vault_deposit_dispatch_no_dilution_witness"], "EQUIVALENT", _note)
 
+# ---------------- 9fde894 (#171: shared vault withdrawal pricing / execution / settlement) ----------------
+_note9fd = ("9fde894: every statement and section context in the vault WITHDRAW cone is unchanged; the shared definitions were checked "
+    "by inlining: Header (TypedVaultWithdrawExists) is token-identical to the old HdrN structure (now `abbrev HdrN := Header`), old Hdr "
+    "is exactly Header 11 (only `decide (11 >= 11)` vs `decide (n >= 11)` at n=11); CoreVaultWithdrawPaymentContract / "
+    "CoreVaultWithdrawTrailPaymentContract / ...5x now = `Payment GateWords|FiveImGateWords s percProg vaultPfl destTok dexVault (VL|VLTrail ...) amount`, "
+    "whose body after parameter substitution is token-identical to the old inline bodies (same CPI spec, exact +amount dest / -amount vault "
+    "equations, no-overflow, amount <= vault balance, gate words) modulo redundant parentheses; GateWords/FiveImGateWords moved byte-identical "
+    "to AbstractVaultWithdrawPricing; CpiFoot is now the lean-svm CpiCommitted.CpiFoot export (pin 24dcb46 unchanged), byte-identical body; "
+    "SpotLeg/adverse/spotEquity moved byte-identical (spotEquity drops an inferred `: Nat`); PoolBounds inlines to the old two payout "
+    "inequalities exactly; terminalWithdrawalPost = stepPost of the same dispatch (stepPost is the same match). Certified ELF row keeps "
+    "CheckedArtifact/CheckedCursorRuntimeObligations/CheckedCursorMachineOutcome as reviewed at d272de1. Program source unchanged since a5dd64b")
+for _old, _new in [
+    ("TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists", None),
+    ("TypedVaultWithdrawSpotSafety.checked_live_spot_equity_equals_nav", None),
+    ("TypedVaultQueueStory.compiled_lp_a_exit_liveness", None),
+    ("TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists", None),
+    ("TypedVaultOpenDelayedDischarge.handleWithdrawVault_delayed_of_core_op7", None),
+    ("TypedVaultCpiDischarge.handleWithdrawVault_end_to_end", None),
+    ("TypedVaultWithdrawFinal.handleWithdrawVault_flat_exists", None),
+    ("TypedVaultWithdrawFull.handleWithdrawVault_full_exists", None),
+    ("TypedVaultWithdrawFull.handleWithdrawVault_open_lp_exists", None),
+    ("TypedVaultOpenDelayedDischarge.handleWithdrawVault_open_lp_of_core_op7", None),
+    ("TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity", None),
+    ("TypedVaultWithdrawSpotSafety.handleWithdrawVault_winddown_without_live_feed_exists", None),
+    ("TypedVaultOpenDelayedDischarge.linked_core_op7_trail_exists", None),
+    ("TypedVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_witness", None),
+    ("TypedVaultOpenDelayedDischarge.payContractTrail5x_of_core_op7", None),
+    ("TypedVaultOpenDelayedDischarge.payContractTrail_of_core_op7", None),
+    ("TypedVaultWithdrawSpotSafety.resolved_zero_feed_withdrawal_witness", None),
+    ("TypedVaultOpenTrailGeneral.vault_delayed_request_and_dispatch_general", None),
+    ("TypedVaultOpenDelayedDischarge.vault_delayed_request_and_dispatch_of_core_op7", None),
+    ("TypedVaultWithdrawFull.vault_delayed_request_and_withdraw_pos_cross_tx", None),
+    ("TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general", None),
+    ("TypedEntrypointDispatch.vault_withdraw_delayed_exists", None),
+    ("TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch", None),
+    ("TypedVaultOpenDelayedDischarge.vault_withdraw_delayed_of_core_op7", None),
+    ("TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end", None),
+    ("TypedVaultOpenDelayedDischarge.vault_withdraw_open_lp_of_core_op7", None),
+    ("TypedVaultWithdrawFull.withdrawSafety_open_one_market_witness", None),
+    ("TypedVaultLpOpenWdBridge.open_wd_dispatch_to_pre_cpi", None),
+    ("TypedVaultWithdrawSpotSafety.compiled_pricing_le_spot_equity", "AbstractVaultWithdrawPricing.compiled_pricing_le_spot_equity"),
+    ("TypedVaultWithdrawSpotSafety.queued_payout_le_live", "AbstractVaultWithdrawPricing.queued_payout_le_live"),
+]:
+    _extra = ""
+    if _old.endswith("compiled_pricing_le_spot_equity"):
+        _extra = ("; moved to AbstractVaultWithdrawPricing; conclusion `payout*total <= burn*equity /\\ (total-burn)*equity <= total*(equity-payout)` "
+                  "now spelled `PoolBounds burn total equity payout`, which unfolds to exactly those two inequalities; hypotheses/ctx unchanged")
+    if _old.endswith("queued_payout_le_live"):
+        _extra = "; moved to AbstractVaultWithdrawPricing; statement identical except hypothesis name h -> run; payout <= live unchanged; ctx unchanged"
+    if _old.endswith("withdrawSafety_open_one_market_witness"):
+        _extra = "; section ctx gains `variable {q : Ptr} {s w : SvmState}` but the statement mentions none free (s is bound by the existential), so no hypothesis enters"
+    _prior = [r for r in R if r[0] == V + _old]
+    if _prior:
+        _o, _news, _v, _r = _prior[-1]
+        add(_old, [_new] if _new else _news, _v, _r + " || " + _note9fd + _extra)
+    else:
+        add(_old, [_new or _old], "EQUIVALENT", _note9fd + _extra)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
