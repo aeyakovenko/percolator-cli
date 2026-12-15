@@ -1,19 +1,19 @@
 /**
  * percolator-lean constants, account layouts, opcodes and error codes of the ONE ABI this client speaks: the live
- * mainnet deployment (round 13, lean-mainnet-v10.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
+ * mainnet deployment (round 14, lean-mainnet-v11.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
  * revisions are in git history only.
  */
 import { PublicKey } from "@solana/web3.js";
 
-// ---------- deployed programs (mainnet-beta, round 13: round 12's source recompiled --certify-strict at percolator-lean
-// 1fe22d9, NEW ids, upgrade keys burned 2026-12-14; ids, hashes and accounts: lean-mainnet-v10.json). Round 12's ids
-// (retired, also burned) are in lean-mainnet-v9.json; scripts that act on round 12 read that manifest directly. ----------
+// ---------- deployed programs (mainnet-beta, round 14: round 13's source + the #181/#189 vault fix, built --certify-strict at
+// percolator-lean a5dd64b, NEW ids, upgrade keys burned 2026-12-15; ids, hashes and accounts: lean-mainnet-v11.json). Round 13's ids
+// (retired, also burned) are in lean-mainnet-v10.json; scripts that act on round 13 read that manifest directly. ----------
 export const LEAN_MAINNET = {
-  percolator: new PublicKey("2N7w7Y4xehtc4qBoV7uW7DVV7ArEtSGq3JaahWYrBman"),
-  oracleAdapter: new PublicKey("FPtNb7oy86MsEWxZVsgnzCsgwsa9HVynrA6F4AgsiWpm"),
-  rewardModule: new PublicKey("EBP9L7g9GebYKA2cuLu73CtQ8JvDcZuWU37wpyXYN8Xn"),
-  insuranceModule: new PublicKey("2DZPqpyB1voXeMZQbuJEHsoR3t6j3qf7TXfYeeJgAzR4"),
-  oracleAmmMatcher: new PublicKey("5zSVdvsLFgeCgqDJ4BxQJVEbTca3naoMDs9TUAgYXG1Q"),
+  percolator: new PublicKey("8fi8SrF5ke11c9QXZkdjjPX5LDNC9QxpmioWVpMc3eBA"),
+  oracleAdapter: new PublicKey("BCVEQLPnfwb79RBBgQNHnaoMYxjV9k23yycyhzkB7cqS"),
+  rewardModule: new PublicKey("ETiQMqp3X1cDqEbKsmiG7qc8QTQavdzdkmRxY9sEg7EU"),
+  insuranceModule: new PublicKey("3FAhtRE5kbZVsXSCxPnm4wnma8FTHiWaMZw2Gj3m9V9W"),
+  oracleAmmMatcher: new PublicKey("3Sximt6e7qhmspq5SjaewArA1PeCLnAtvuDUbnWQqypS"),
 } as const;
 
 export const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
