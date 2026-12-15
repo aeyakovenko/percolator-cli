@@ -601,6 +601,38 @@ add("TypedIncClaimWitness.inc_two_lp_claim_liveness_witness", ["AbstractIncClaim
     "only the fixture builders changed (setU8/setU32/setU64/setPk/wAcctsOf -> putB/mkBuf/pkEqb/wAcctList, mkWChain rebuilt); the general "
     "story theorem inc_two_lp_claim_liveness_story is SAME")
 
+# ---------------- c875d41 (#171 #24: TypedVaultOpen family -> AbstractVaultOpen leaves) ----------------
+VOPEN = ("c875d41: moved; hypotheses (incl. the core-op7 linkage / PayContractTrail / HdrN / NavHyp / FreshHypN / B1HypFull premises) "
+         "unchanged; section context gains only `set_option autoImplicit false`")
+VPOST = ("; the conclusion's WithdrawPostFull + payoutOfFull cap equations + receipt-reset conjuncts are folded verbatim into abbrev "
+         "DelayedWithdrawTrailPost / DelayedReqWithdrawTailPost (AbstractVaultOpenCompose) — inlining them with the call's arguments reproduces the "
+         "0680048 statement exactly (checked mechanically), so the exact delayed-payout amount and total-pending accounting are unchanged")
+def _vopen(old, new, extra):
+    prior = [r for r in R if r[0] == V + old]
+    if prior:
+        o, news, v0, r0 = prior[-1]
+        add(old, [new], v0, r0 + " || " + VOPEN + extra)
+    else:
+        add(old, [new], "EQUIVALENT", VOPEN + extra)
+for o, n in [("TypedVaultOpenDelayedDischarge.handleWithdrawVault_delayed_of_core_op7", "AbstractVaultOpenCompose.handleWithdrawVault_delayed_of_core_op7"),
+             ("TypedVaultOpenTrailGeneral.vault_delayed_request_and_dispatch_general", "AbstractVaultOpenTrailFinal.vault_delayed_request_and_dispatch_general"),
+             ("TypedVaultOpenDelayedDischarge.vault_delayed_request_and_dispatch_of_core_op7", "AbstractVaultOpenCompose.vault_delayed_request_and_dispatch_of_core_op7"),
+             ("TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general", "AbstractVaultOpenTrailFinal.vault_withdraw_delayed_dispatch_general"),
+             ("TypedVaultOpenDelayedDischarge.vault_withdraw_delayed_of_core_op7", "AbstractVaultOpenCompose.vault_withdraw_delayed_of_core_op7")]:
+    _vopen(o, n, VPOST)
+for o, n in [("TypedVaultOpenDelayedDischarge.handleWithdrawVault_open_lp_of_core_op7", "AbstractVaultOpenCompose.handleWithdrawVault_open_lp_of_core_op7"),
+             ("TypedVaultOpenDelayedDischarge.linked_core_op7_trail_exists", "AbstractVaultOpenCpi.linked_core_op7_trail_exists"),
+             ("TypedVaultOpenDelayedFinal.open_delayed_fixture_core_facts", "AbstractVaultOpenDelayedFinal.open_delayed_fixture_core_facts"),
+             ("TypedVaultOpenDelayedDischarge.payContractTrail5x_of_core_op7", "AbstractVaultOpenPay.payContractTrail5x_of_core_op7"),
+             ("TypedVaultOpenDelayedDischarge.payContractTrail_of_core_op7", "AbstractVaultOpenPay.payContractTrail_of_core_op7"),
+             ("TypedVaultOpenDelayedWitness.requested_delayed_open_op7_incompatible", "AbstractVaultOpenDispatch.requested_delayed_open_op7_incompatible"),
+             ("TypedVaultOpenDelayedDischarge.vault_withdraw_open_lp_of_core_op7", "AbstractVaultOpenCompose.vault_withdraw_open_lp_of_core_op7")]:
+    _vopen(o, n, "; statement and reachable definitions identical")
+prior = [r for r in R if r[0] == V + "TypedVaultLpOpenWdBridge.open_wd_dispatch_to_pre_cpi"]
+o, news, v0, r0 = prior[-1]
+add("TypedVaultLpOpenWdBridge.open_wd_dispatch_to_pre_cpi", ["AbstractVaultOpenCompose.handleWithdrawVault_open_lp_of_core_op7"], v0,
+    r0 + " || c875d41: replacement handleWithdrawVault_open_lp_of_core_op7 moved to AbstractVaultOpenCompose, statement identical")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
