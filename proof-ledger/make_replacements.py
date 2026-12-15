@@ -288,6 +288,52 @@ add(V + "TypedToken2022Chain.RecordLift.core_checkSysProg_ok", ["TypedSimpleWire
     "moved; statement identical; the only reachable-definition delta is binder names (`metas`, `mintKey`, `payerKey`) in the old "
     "file's section `variable` lines that resolved to same-named defs — a ctx-token false positive, no premise involved")
 
+# ---------------- e335b7d re-review (#175 / #177 / #182 integration) ----------------
+I175R = ("#175 residual (closed by e335b7d for the single-DEX part only): DexHasVaultSpl / TradeDexHasVaultSpl / hVaultSpl still require "
+         "EVERY progId DEX to have a classic-SPL vault, so one permissionless Token-2022 InitDex still falsifies them; the 1fe22d9 premise "
+         "(w.Inv c) constrained only w.dexKey")
+I182R = ("#182 residual (closed by e335b7d for the per-tx leg pin only): AbstractBufferShortfallProv.StepShortfallProvenance still gives, for "
+         "Op12-mode0/Op13 events, `sf = 0 ∨ ∃ kP p legIdx, w.portfolios kP = some p ∧ (p.legs legIdx).marketId = m.marketId ∧ SettlementExact …` — "
+         "ANY portfolio of the pre-world (not this step's victim) and a `sf = 0` escape")
+LEGFIX = "e335b7d pins the leg: `(pV.legs legIdx).marketId = m.marketId` (per-tx #182 item fixed) and adds the per-portfolio credit-delta conjunct"
+add(TBSA + "CounterLiquidation.compiled_liquidation_charge_effect", [LIQ], "WEAKER", LEGFIX + ". Remaining gap: hVaultSpl — " + I175R)
+add(TBSA + "compiled_clearDeadLeg_charge_effect", [CDL], "EQUIVALENT",
+    LEGFIX + " (Op13 has no vault premise). Per-tx SettlementExact on the victim's leg for this market at commitTx = the 1fe22d9 "
+    "TransactionSettlementOrigin content, modulo findLegLoop's 'first active leg' (one leg per marketId is a program invariant)")
+add(TBSA + "clearDeadLeg_charge_effect", [CDL], "EQUIVALENT", "pre-commit form; as compiled_clearDeadLeg_charge_effect")
+add(TBSA + "transaction_settlement_origin", [LIQ, CDL], "WEAKER",
+    LEGFIX + ". Op13 side EQUIVALENT; Op12 side still carries hVaultSpl — " + I175R)
+for h in ["CompiledBufferStep.extract", "CompiledBufferStep.event_spec", "CompiledBufferTrace.provenance"]:
+    add(TBSA + h, [REC, PROV], "WEAKER", "1-to-1 step-indexed events restored (1eb37a8). Remaining gaps: " + I182R + "; trace steps op6-9/24/25/12 carry " + I175R)
+add(TBSA + "buffer_shortfall_trace_conservation", [TRC, REC], "WEAKER",
+    "MIXED: 21-op coverage and conservation over the recorded log; provenance per step via StepRecordsEvent. Remaining gaps: " + I182R + "; " + I175R)
+add(TBSA + "compiled_takeover_counter_frame", ["AbstractBufferShortfall.compiled_takeover_counter_frame"], "WEAKER",
+    "statement unchanged by e335b7d; only gap: hV : TradeDexHasVaultSpl — " + I175R)
+add(TBSA + "nonbankrupt_ops_never_charge_buffer", [NB, "AbstractCoreOp10Op11.refresh_commit_effect",
+     "AbstractCoreOp10Op11.trade_commit_effect", "AbstractCoreOp23.matcher_commit_effect",
+     "AbstractBufferShortfall.compiled_takeover_counter_frame"], "WEAKER",
+    "refresh/trade/op23 EQUIVALENT (e335b7d adds distinct-counterparty and pairwise credit-sum conjuncts); mode-1 branch needs TradeDexHasVaultSpl — " + I175R)
+add(TBSA + "compiled_depositBuffer_counter_frame", [NB, "AbstractCorePoolOps.compiled_op24_refines_abstract"], "WEAKER", "only gap: DexHasVaultSpl — " + I175R)
+add(TBSA + "compiled_withdrawBuffer_counter_frame", [NB, "AbstractCorePoolOps.compiled_op25_refines_abstract"], "WEAKER", "only gap: DexHasVaultSpl — " + I175R)
+
+# ---------------- 925b9f7 (#171 Swap #19): pool delayed-exit genesis + Op23 close-short leaves ----------------
+POOLG = ("925b9f7: all explicit hypotheses of the 1fe22d9/dbeb8a9 statement are the conjuncts of abbrev PoolGenesisHyps (AbstractPoolDelayedExitGenesis.lean) "
+         "— bounds, ReqHyps, reqLive, peekPoolKind = kind, parse/len/op 4, metas keys, commit of the request, CompiledInsBufQueueTrace, a.nav.Good, "
+         "W-side keys/nonDup/maturity/burn ≤ req/op 2, AcctViewSync dex/mkt/vault, mkt.dex, WdGuards, cash read at poolCashOff kind "
+         "(= MktOff.insurance for 0, MktOff.buffer for 1, InsuranceModule.lean:239), DelayedReady→CorePoolBacking→EndToEndPoolHyps, pool-kind byte; "
+         "genesis/step/scope are section variables with `include genesis step scope`; the conclusion is PoolGenesisPost (request dispatch + commit, receipt "
+         "unchanged + ProtectedInsReceipt, withdraw dispatch, share decrements) with the kind-specific bound and the SPL dest/vault/cash tail "
+         "(PoolGenesisSplTail) passed in — identical conjuncts")
+add("TypedInsDelayedExitGenesis.ins_delayed_exit_from_genesis_other_users", ["AbstractPoolDelayedExitGenesis.ins_delayed_exit_from_genesis_other_users"],
+    "EQUIVALENT", POOLG + "; actA/actB (non-RESOLVED) stay explicit")
+add("TypedBufDelayedExitGenesis.buf_delayed_exit_from_genesis_other_users", ["AbstractPoolDelayedExitGenesis.buf_delayed_exit_from_genesis_other_users"],
+    "EQUIVALENT", POOLG + " (kind 1, baseline dbeb8a9)")
+add("TypedOp23CloseShortCor.dispatch_oracleAmm_close_short_mode4_exists", ["AbstractOp23CloseShortCor.dispatch_oracleAmm_close_short_mode4_exists"],
+    "EQUIVALENT", "925b9f7: the 1fe22d9 hypotheses (entryMem … opcode, incl. the #140 `link` premise) are the conjuncts of abbrev CloseShortHyps; "
+    "mCore/market/freshCtx became implicit; conclusion CloseShortPost has the same compiled quote / sysInvokeSignedC / handleTradeWithMatcher / "
+    "Core.dispatch / Core.entrypoint / reducedMktAdl / leg conjuncts, with `dispatchOfferCore … 4 1` which unfolds (offerTakerBuys 4 1 = true) to the "
+    "old `tradeNettedCore f.dData mCore f.takerData f.lpData`")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
@@ -306,9 +352,13 @@ def resolve(n):
     c = [d for d in c if d["name"].endswith(n)]
     if len(c) == 1:
         return c[0]
+    d, how, _ = pl.lookup(ix, n if n.startswith("Percolator") else V + n)
+    if d is not None:  # unique same-short-name decl (namespace move); its fingerprint is what gets pinned
+        return d
     raise SystemExit(f"cannot resolve replacement {n} at {REV}: {[d['name'] for d in c]}")
 
 
+R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
     fh.write(f"# reviewed replacements for non-SAME ledger rows; fingerprints pinned at {sha} by proof-ledger/make_replacements.py\n")
