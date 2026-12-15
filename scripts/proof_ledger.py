@@ -1,0 +1,518 @@
+#!/usr/bin/env python3
+"""Proof ledger: track user-story theorems of percolator-lean across refactors.
+
+Read-only on the Lean repo (git show / git grep / git cat-file only).
+
+  python3 scripts/proof_ledger.py check <rev>      # used by scripts/proof-ledger-check.sh
+  python3 scripts/proof_ledger.py stmt  <rev> <name>...   # print normalized statements
+  python3 scripts/proof_ledger.py index <rev> <out.json>  # dump all decls at <rev>
+
+Env:
+  LEAN_REPO    path to a percolator-lean clone (default /home/ubuntu/build-tree/read-bec5e1c)
+  LEDGER_DIR   directory holding ledger.tsv / replacements.tsv (default <repo root>/proof-ledger)
+  LEDGER_VERBOSE=1  also list FOUND-SAME entries
+
+Each ledger row also pins `tdeps_fp`: a hash over every definition reachable from its
+statement through definition bodies (names resolved by Lean's namespace/`open` lookup within
+the file's import closure), so a def/structure that changes under an unchanged theorem text is
+reported as FOUND-CHANGED with the changed definitions listed. `deps` lists the direct ones.
+
+replacements.tsv (reviewed non-SAME rows): old_name, new_names (comma list of name@fingerprint,
+fingerprint from `stmt`), verdict, reviewed_fp (fingerprint of old_name itself when it still
+exists but changed), reviewed_at, reason. A review goes stale (row reported as unreviewed again)
+when any pinned fingerprint no longer matches.
+
+Statement normalization: comments stripped, the text from the `theorem` keyword
+(attributes/modifiers included) up to the first top-level `:=` that is not bound by
+a `let`/`have` in the statement, whitespace collapsed to single spaces.
+"""
+import difflib
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+LEAN_REPO = os.environ.get("LEAN_REPO", "/home/ubuntu/build-tree/read-bec5e1c")
+HERE = os.path.dirname(os.path.abspath(__file__))
+LEDGER_DIR = os.environ.get("LEDGER_DIR", os.path.join(os.path.dirname(HERE), "proof-ledger"))
+
+# Verdicts in replacements.tsv. MODEL-DROPPED = a pure-model (Pure*) lemma removed with no
+# compiled-level consequence (never an ELF guarantee); counted as replaced-ok, listed in the review.
+OK_VERDICTS = {"SAME-CONTENT-MOVED", "STRONGER", "EQUIVALENT", "SUBSUMED-HELPER", "MODEL-DROPPED"}
+BAD_VERDICTS = {"WEAKER", "LOST"}
+
+
+def git(*args, inp=None):
+    r = subprocess.run(["git", "-C", LEAN_REPO, *args], input=inp, capture_output=True)
+    if r.returncode not in (0, 1):
+        sys.stderr.write(r.stderr.decode(errors="replace"))
+        raise SystemExit(f"git {' '.join(args[:2])} failed")
+    return r.stdout
+
+
+def strip_comments(s):
+    """Remove nested block comments and line comments; keep newlines (line numbers stay valid)."""
+    res = []
+    i, n, depth = 0, len(s), 0
+    while i < n:
+        if s.startswith("/-", i):
+            depth += 1
+            i += 2
+            continue
+        if depth > 0:
+            if s.startswith("-/", i):
+                depth -= 1
+                i += 2
+                continue
+            if s[i] == "\n":
+                res.append("\n")
+            i += 1
+            continue
+        if s.startswith("--", i):
+            j = s.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if s[i] == '"':
+            j = i + 1
+            while j < n and s[j] != '"':
+                if s[j] == "\\":
+                    j += 1
+                j += 1
+            res.append(s[i:j + 1])
+            i = j + 1
+            continue
+        res.append(s[i])
+        i += 1
+    return "".join(res)
+
+
+DECL_RE = re.compile(
+    r"^(@\[[^\]]*\]\s*)?((?:private|protected|noncomputable|partial|unsafe)\s+)*"
+    r"(theorem|lemma|def|abbrev|structure|class|inductive|axiom|opaque|instance)\s+([^\s(:{\[]+)?",
+    re.M)
+START_RE = re.compile(
+    r"^(@\[|private |protected |noncomputable |theorem |lemma |def |abbrev |structure |class |"
+    r"inductive |axiom |opaque |instance |namespace |end |section |open |set_option |variable |"
+    r"example |#|attribute |macro|syntax|elab|local |scoped |universe |omit |include |public |"
+    r"noncomputable section|mutual)", re.M)
+
+
+def theorem_stmt(block):
+    depth, pend = 0, 0
+    for i, c in enumerate(block):
+        if c in "([{⟨":
+            depth += 1
+        elif c in ")]}⟩":
+            depth -= 1
+        elif c in "lh" and depth == 0 and (i == 0 or not (block[i - 1].isalnum() or block[i - 1] in "_.'")):
+            if block.startswith("let ", i) or block.startswith("have ", i):
+                pend += 1
+        elif c == ":" and block.startswith(":=", i) and depth == 0:
+            if pend > 0:
+                pend -= 1
+                continue
+            return block[:i]
+    j = block.find("\n  |")
+    return block if j < 0 else block[:j]
+
+
+def parse_file(path, raw):
+    out = []
+    s = strip_comments(raw)
+    lines = s.split("\n")
+    ns = []
+    starts = [i for i, l in enumerate(lines) if START_RE.match(l)] + [len(lines)]
+    for k in range(len(starts) - 1):
+        a, b = starts[k], starts[k + 1]
+        l = lines[a]
+        m = re.match(r"namespace\s+(\S+)", l)
+        if m:
+            ns.append(m.group(1))
+            continue
+        m = re.match(r"(?:noncomputable\s+)?section\b\s*(\S*)", l)
+        if m:
+            ns.append(("S", m.group(1)))
+            continue
+        if re.match(r"end\b", l):
+            if ns:
+                ns.pop()
+            continue
+        block = "\n".join(lines[a:b])
+        m = DECL_RE.match(block)
+        if not m:
+            continue
+        kind, name = m.group(3), m.group(4) or "<anon>"
+        priv = "private" in (m.group(2) or "") or "private" in block[:m.start(3)]
+        nsname = ".".join(x for x in ns if isinstance(x, str))
+        if name.startswith("_root_."):
+            full = name[len("_root_."):]
+        else:
+            full = f"{nsname}.{name}" if nsname else name
+        stmt = theorem_stmt(block) if kind in ("theorem", "lemma") else block
+        stmt = re.sub(r"\s+", " ", stmt).strip()
+        out.append({"name": full, "kind": kind, "file": path, "line": a + 1, "priv": priv, "stmt": stmt})
+    return out
+
+
+def lean_files(rev):
+    names = git("ls-tree", "-r", "--name-only", rev).decode().split("\n")
+    return [f for f in names if f.endswith(".lean") and f.startswith("Percolator")]
+
+
+def read_blobs(rev, files):
+    """Batch-read many blobs through one git cat-file process."""
+    inp = "".join(f"{rev}:{f}\n" for f in files).encode()
+    data = git("cat-file", "--batch", inp=inp)
+    out, pos = {}, 0
+    for f in files:
+        nl = data.index(b"\n", pos)
+        hdr = data[pos:nl].decode()
+        if hdr.endswith("missing"):
+            pos = nl + 1
+            continue
+        size = int(hdr.split()[2])
+        out[f] = data[nl + 1:nl + 1 + size].decode(errors="replace")
+        pos = nl + 1 + size + 1
+    return out
+
+
+_index_cache = {}
+
+DEF_KINDS = ("def", "abbrev", "structure", "class", "inductive", "opaque", "axiom")
+LEAN_KW = set("""theorem lemma def fun let have show from by at with match if then else do return
+Type Prop Sort forall exists in where calc this true false True False Nat Int UInt8 UInt16 UInt32 UInt64
+Bool List Option Array ByteArray String some none ok error id""".split())
+
+
+class Index:
+    def __init__(self, rev):
+        self.rev = rev
+        blobs = read_blobs(rev, lean_files(rev))
+        self.decls = []
+        self.imports = {}
+        self.opens = {}
+        for f, raw in blobs.items():
+            self.decls.extend(parse_file(f, raw))
+            imps = re.findall(r"^import\s+(\S+)", raw, re.M)
+            self.imports[f] = [i.replace(".", "/") + ".lean" for i in imps]
+            opens = []
+            for m in re.finditer(r"^\s*open\s+([^\n]*)", strip_comments(raw), re.M):
+                body = re.split(r"\s(?:in|hiding|renaming)\b|\(", m.group(1))[0]
+                opens.extend(x for x in body.split() if re.match(r"^[A-Za-z_][\w.']*$", x))
+            self.opens[f] = opens
+        self.full, self.short, self.dfull, self.dshort = {}, {}, {}, {}
+        for d in self.decls:
+            if d["kind"] in ("theorem", "lemma"):
+                if d["priv"]:
+                    continue
+                self.full.setdefault(d["name"], d)
+                self.short.setdefault(d["name"].split(".")[-1], []).append(d)
+            elif d["kind"] in DEF_KINDS:
+                # private defs are file-local in Lean: key them by file so same-named privates
+                # in different files never collide
+                d["key"] = d["name"] + (f"#{d['file']}" if d["priv"] else "")
+                self.dfull.setdefault(d["key"], d)
+                self.dshort.setdefault(d["name"].split(".")[-1], []).append(d)
+        self._clos = {}
+        self._ddeps = {}
+
+    def closure(self, f):
+        if f in self._clos:
+            return self._clos[f]
+        seen, stack = {f}, [f]
+        while stack:
+            for g in self.imports.get(stack.pop(), []):
+                if g not in seen and g in self.imports:
+                    seen.add(g)
+                    stack.append(g)
+        self._clos[f] = seen
+        return seen
+
+    def resolve_def(self, tok, ctx_name, ctx_file):
+        """Definition a statement token refers to, by Lean's lookup order: the theorem's namespace
+        chain, then namespaces `open`ed in its file (each relative to the chain). Only definitions
+        from the file's import closure count. Unresolvable tokens (binders, fields, external
+        lean-svm / Mathlib names, layout-macro accessors) are ignored."""
+        clos = self.closure(ctx_file)
+        parts = ctx_name.split(".")[:-1]
+        chain = [".".join(parts[:k]) for k in range(len(parts), -1, -1)]
+        prefixes = list(chain)
+        for o in self.opens.get(ctx_file, []):
+            prefixes.extend(f"{c}.{o}" if c else o for c in chain)
+        for pre in prefixes:
+            full = f"{pre}.{tok}" if pre else tok
+            d = self.dfull.get(full) or self.dfull.get(f"{full}#{ctx_file}")
+            if d is not None and d["file"] in clos:
+                return [d]
+        return []
+
+    def deps(self, d):
+        """Direct definition dependencies of a theorem statement: {def full name: sha12(normalized def text)}."""
+        out = {}
+        for tok in set(re.findall(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*", d["stmt"])):
+            if tok in LEAN_KW or len(tok) < 2:
+                continue
+            for x in self.resolve_def(tok, d["name"], d["file"]):
+                out[x["key"]] = sha12(x["stmt"])
+        return out
+
+    def def_deps(self, x):
+        """Direct definition dependencies (names) of a definition's full text, memoized."""
+        k = x["name"]
+        if k not in self._ddeps:
+            self._ddeps[k] = sorted(self.deps(x).keys())  # keys of dfull
+        return self._ddeps[k]
+
+    def tclosure(self, d):
+        """All definitions reachable from a theorem statement through definition bodies:
+        {def full name: sha12(normalized text)}."""
+        out, stack = {}, list(self.deps(d).keys())
+        while stack:
+            n = stack.pop()
+            if n in out:
+                continue
+            x = self.dfull[n]
+            out[n] = sha12(x["stmt"])
+            stack.extend(m for m in self.def_deps(x) if m not in out)
+        return out
+
+    def tfp(self, d):
+        """Transitive-dependency fingerprint keyed by short def name (namespace moves are not changes)."""
+        c = self.tclosure(d)
+        return sha12(",".join(sorted(f"{short_of(k)}@{v}" for k, v in c.items())))
+
+    def find_def(self, name, ctx_file):
+        d = self.dfull.get(name)
+        if d is not None:
+            return d
+        cands = [x for x in self.dshort.get(name.split(".")[-1], []) if x["file"] in self.closure(ctx_file)]
+        return cands[0] if len(cands) == 1 else None
+
+
+def index(rev):
+    if rev not in _index_cache:
+        _index_cache[rev] = Index(rev)
+    return _index_cache[rev]
+
+
+def short_of(key):
+    """Short name of a definition key (`A.B.name` or `A.B.name#file` for private defs)."""
+    return key.split("#")[0].split(".")[-1]
+
+
+def sha12(s):
+    return hashlib.sha256(s.encode()).hexdigest()[:12]
+
+
+def split_for_diff(stmt):
+    # break the one-line statement at binder / connective boundaries so diffs are readable
+    t = re.sub(r" (?=[(\[{⦃](?:[A-Za-z_]))", "\n", stmt)
+    t = re.sub(r" (?=∧ |→ |↔ |∀ |∃ )", "\n", t)
+    return t.split("\n")
+
+
+def grep_count(rev, short):
+    out = git("grep", "-c", "-w", "-F", short, rev, "--").decode()
+    total = 0
+    for line in out.splitlines():
+        last = line.rsplit(":", 1)[-1]
+        if last.isdigit():
+            total += int(last)
+    return total
+
+
+def read_tsv(path):
+    rows = []
+    if not os.path.exists(path):
+        return rows
+    with open(path, encoding="utf-8") as fh:
+        header = None
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if header is None:
+                header = cols
+                continue
+            cols += [""] * (len(header) - len(cols))
+            rows.append(dict(zip(header, cols)))
+    return rows
+
+
+def strip_name(stmt, name):
+    """Statement with the declared name removed (for detecting pure moves/renames of namespace)."""
+    return stmt.replace(" " + name.split(".")[-1] + " ", " _ ", 1)
+
+
+def lookup(ix, name, base_stmt=None):
+    """Return (decl, how, hint). how: FULL (same full name), MOVED (same short name, different
+    namespace, statement identical modulo the name), or None. A same-short-name declaration whose
+    statement differs is NOT accepted (avoids collisions such as `classic`, `trans`); it is
+    returned as a hint only."""
+    if name in ix.full:
+        return ix.full[name], "FULL", ""
+    cands = ix.short.get(name.split(".")[-1], [])
+    if base_stmt is not None:
+        same = [d for d in cands if strip_name(d["stmt"], d["name"]) == strip_name(base_stmt, name)]
+        if len(same) >= 1:
+            return same[0], "MOVED", ""
+    elif len(cands) == 1:
+        return cands[0], "MOVED", ""
+    hint = ", ".join(f"{d['name']} @ {d['file'].split('/')[-1]}:{d['line']}" for d in cands[:3])
+    return None, None, hint
+
+
+def parse_deps(s):
+    out = {}
+    for x in s.split(","):
+        if "@" in x:
+            n, h = x.rsplit("@", 1)
+            out[n] = h
+    return out
+
+
+def fmt_deps(d):
+    return ",".join(f"{k}@{v}" for k, v in sorted(d.items()))
+
+
+def fingerprint(ix, d):
+    """sha12 over the statement and the transitive definition-dependency fingerprint."""
+    return sha12(d["stmt"] + "|" + ix.tfp(d))
+
+
+def explain_tdeps(base_ix, base_d, ix, d, limit=10):
+    """Which reachable definitions changed between the baseline and now (by short name)."""
+    def by_short(c):
+        out = {}
+        for k, v in c.items():
+            out.setdefault(short_of(k), set()).add(v)
+        return out
+    a, b = by_short(base_ix.tclosure(base_d)), by_short(ix.tclosure(d))
+    rows = []
+    for k in sorted(set(a) | set(b)):
+        if a.get(k) != b.get(k):
+            rows.append(f"{k}: {'/'.join(sorted(a.get(k, {'-'})))} -> {'/'.join(sorted(b.get(k, {'GONE'})))}")
+    more = f" (+{len(rows) - limit} more)" if len(rows) > limit else ""
+    return rows[:limit], more
+
+
+def cmd_check(rev):
+    sha = git("rev-parse", "--short=7", rev).decode().strip()
+    ledger = read_tsv(os.path.join(LEDGER_DIR, "ledger.tsv"))
+    repl = {r["old_name"]: r for r in read_tsv(os.path.join(LEDGER_DIR, "replacements.tsv"))}
+    ix = index(rev)
+    verbose = os.environ.get("LEDGER_VERBOSE") == "1"
+    counts = dict(same=0, changed=0, missing=0, ok=0, weaker=0)
+    for e in ledger:
+        name, base = e["name"], e["stmt"]
+        d, how, hint = lookup(ix, name, base)
+        fp = None
+        deps_changed = False
+        if d is not None:
+            cur = d["stmt"]
+            fp = fingerprint(ix, d)
+            deps_changed = e.get("tdeps_fp", "") not in ("", ix.tfp(d))
+            stmt_same = cur == base or (how == "MOVED")
+            status = "FOUND-SAME" if stmt_same and not deps_changed else "FOUND-CHANGED"
+            loc = f"{d['file']}:{d['line']}" + (f" (moved: {d['name']})" if how == "MOVED" else "")
+        else:
+            status, cur, loc = "MISSING", None, "-"
+        if status == "FOUND-SAME":
+            counts["same"] += 1
+            if verbose:
+                print(f"FOUND-SAME      {name}  {loc}")
+            continue
+        r = repl.get(name)
+        reviewed, note = None, ""
+        if r is not None:
+            stale = []
+            if status == "FOUND-CHANGED":
+                want = r.get("reviewed_fp", "-") or "-"
+                if want != "-" and want != fp:
+                    stale.append(f"{name} fingerprint {fp} != reviewed {want}")
+            for x in [x for x in r.get("new_names", "").split(",") if x and x != "-"]:
+                n, _, want = x.partition("@")
+                nd, _, _ = lookup(ix, n)
+                if nd is None:
+                    stale.append(f"replacement {n} missing")
+                elif want and want != fingerprint(ix, nd):
+                    stale.append(f"replacement {n} changed since review ({fingerprint(ix, nd)} != {want})")
+            if stale:
+                note = "; ".join(stale)
+            else:
+                reviewed, note = r["verdict"], r.get("reason", "")
+        if reviewed in OK_VERDICTS:
+            counts["ok"] += 1
+            print(f"REPLACED-OK     {name} [{status}] ({reviewed})")
+            continue
+        if reviewed in BAD_VERDICTS:
+            counts["weaker"] += 1
+            print(f"REPLACED-{reviewed:<6} {name} [{status}] :: {note[:240]}")
+            continue
+        if status == "FOUND-CHANGED":
+            counts["changed"] += 1
+            print(f"FOUND-CHANGED   {name}  {loc}  base={e['baseline_rev']}:{e['baseline_loc']}  fp={fp}")
+            if r is not None:
+                print(f"    (review stale: {note})")
+            if cur != base and how != "MOVED":
+                for l in difflib.unified_diff(split_for_diff(base), split_for_diff(cur),
+                                              f"{e['baseline_rev']}:{name}", f"{sha}:{name}", n=1, lineterm=""):
+                    print("    " + l)
+            if deps_changed:
+                bix = index(e["baseline_rev"])
+                bd = bix.full.get(name)
+                if bd is None:
+                    print("    reachable definitions changed (baseline decl not re-indexable)")
+                else:
+                    rows, more = explain_tdeps(bix, bd, ix, d)
+                    print("    reachable definitions changed" + more + ":")
+                    for r_ in rows:
+                        print("      " + r_)
+        else:
+            counts["missing"] += 1
+            refs = grep_count(rev, name.split(".")[-1])
+            print(f"MISSING         {name}  base={e['baseline_rev']}:{e['baseline_loc']}  refs@{sha}={refs}"
+                  + (f"  same-short-name candidates (statement differs): {hint}" if hint else ""))
+            if r is not None:
+                print(f"    (review stale: {note})")
+    print(f"LEDGER {sha}: {counts['same']} same, {counts['changed']} changed, "
+          f"{counts['missing']} missing-unreviewed, {counts['ok']} replaced-ok, {counts['weaker']} replaced-WEAKER")
+    return 1 if (counts["changed"] or counts["missing"] or counts["weaker"]) else 0
+
+
+def cmd_stmt(rev, names):
+    """Print statement + fingerprint (use the fingerprint in replacements.tsv)."""
+    ix = index(rev)
+    for n in names:
+        d, how, hint = lookup(ix, n)
+        if d is None:
+            print(f"{n}: MISSING {hint}")
+            continue
+        fp = fingerprint(ix, d)
+        print(f"{d['name']} {d['file']}:{d['line']} fp={fp} tdeps={len(ix.tclosure(d))}\n  {d['stmt']}")
+
+
+def main():
+    if len(sys.argv) < 3:
+        print(__doc__)
+        return 2
+    cmd, rev = sys.argv[1], sys.argv[2]
+    if cmd == "check":
+        return cmd_check(rev)
+    if cmd == "stmt":
+        cmd_stmt(rev, sys.argv[3:])
+        return 0
+    if cmd == "index":
+        decls = index(rev).decls
+        json.dump(decls, open(sys.argv[3], "w"))
+        print(f"{rev}: {len(decls)} decls")
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
