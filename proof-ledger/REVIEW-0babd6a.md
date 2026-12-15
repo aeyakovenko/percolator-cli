@@ -13,7 +13,7 @@ Program source is unchanged: `git diff 1fe22d9 0babd6a -- Percolator ':!Percolat
 LEDGER 0babd6a: 520 same, 0 changed, 0 missing-unreviewed, 209 replaced-ok, 31 replaced-WEAKER
 ```
 
-The checker exits 1 on purpose: the 31 WEAKER/LOST rows stay red until upstream restores them.
+The 31 replaced-WEAKER rows are 12 WEAKER and 19 LOST. The checker exits 1 on purpose: they stay red until upstream restores them.
 
 - **Ledger.** 760 entries:
   - (a) 473 headline rows of `lean-devnet/gate-1fe22d9/NO-REGRESSION.md`;
@@ -101,6 +101,15 @@ These were read as data and are not duplicated here.
   - `IsBankruptcyStep` (AbstractBufferShortfall.lean:101) means "(w, w') is consistent with *some* Op 13 or Op 12 step". It is used nowhere else, and no theorem discharges it.
   - For a takeover liquidation it is false by construction. For trades that touch at most one market and two portfolios with fee 0, it is not obviously dischargeable.
   - The conclusion also dropped the `buffer` equality.
+- Scenario-scoped survivors are unchanged and still pin the exact market post-state under their own preconditions:
+  - `TypedLiquidationExists.liquidate_mode0_constructive` (`Mode0Post`, with `Mode0Data` requiring `posPnl = 0 ∧ capital = 0`);
+  - `TypedLiqMultiLegExists.multiLeg_mode0_constructive` (`lossMkt`: `buffer - c`, `cumBadDebtPaid + c`);
+  - `TypedWindDownLosingLeg.op13_clearDeadLeg_losing_constructive` (`losingClearedM` = `waterfallM … bufChargeOf`, wind-down only).
+
+  These are existence results for prepared states. They do not say that *every* successful run charges exactly the victim's shortfall.
+- Shape-only survivors:
+  - `TypedCoreLiveOpsDischarge.compiled_liquidate_ins_buf_laws` gives `BufChargeShape`: some `chg` with `buffer' + chg = buffer`, with `chg` unconstrained.
+  - The `TypedResolveDebtT2*` liquidation lemmas preserve the aggregate `mc = insurance + buffer + rewardAccrued` debt invariant.
 - Partial survivals:
   - The refresh, trade and op23 frames survive at commitTx (`refresh_commit_effect`, `trade_commit_effect`, `matcher_commit_effect`): EQUIVALENT.
   - The mode-1 frame survives only at memory level (`TypedLiqId.mode1_badDebt`, TypedLiqId.lean:257, a phase lemma). `CounterLiquidation.mode1_effect` lost its bad-debt conjunct when `FinancialEffect` was trimmed.
@@ -126,6 +135,16 @@ These were read as data and are not duplicated here.
 - The conclusion is `Token2022TierAInv`: Tier-A plus vault custody. It drops `PflMmExact` and `Frozen`.
 - The comment "covering ALL 21 Core opcodes" is true only of the abstract `AbstractToken2022Step.core`. The compiled-to-abstract bridge for Token-2022 accounts exists only for `corePfl`.
 - `AbstractCore21TierA` does not fill the gap: `AbsRel` / `abstractOf` count only classic SPL accounts (`owner == splTokenProgId`, state 1) in `splBalances`.
+
+## Verdict rule
+
+- **EQUIVALENT** or **STRONGER**: the surviving compiled theorem's conclusion contains the old fact after unfolding definitions, or after a case split on that conclusion's own disjunction or inductive constructor. A pure-arithmetic step is also allowed.
+  - Examples: the Op 24/25 counter frames come from `AbstractPoolStep` cases, and the Op 16 frame comes from `ResolveStep`.
+- **LOST** or **WEAKER**: recovering the old fact needs new compiled-level composition across handler phases, or between kernel lemmas and `commitTx`, even if every ingredient survives.
+  - Example: the takeover frame from `TypedLiqId.mode1_badDebt` + `nonbankrupt_settle_never_charges_buffer` + a handler prefix lemma.
+- **Search for surviving facts.** For A and B, I searched every theorem at 0babd6a over `handleLiquidate` / `handleClearDeadLeg` whose statement, or any transitively reachable definition, mentions `buffer`, `cumBadDebtPaid`, `waterfallM`, `bufChargeOf` or `ChargeEffect`.
+  - Partial survivors are named in the drafts.
+  - None is a universally quantified, per-run exact-charge-with-origin theorem, and none is a commitTx-level mode-1 zero-charge theorem.
 
 ## Full table of non-SAME entries
 
@@ -282,7 +301,7 @@ MODEL-DROPPED (109 pure-model `Pure*` lemmas; none was a compiled/ELF guarantee;
 
 ## Draft issues (compiled-level losses only; not filed)
 
-### A. [proof regression] Bankrupt liquidation / dead-leg clear: buffer charge no longer proven equal to the position's genuine shortfall (b1cd24e)
+### A. [proof regression] Bankrupt liquidation / dead-leg clear: no general compiled theorem that the buffer charge equals the position's genuine shortfall, and no trace provenance (b1cd24e)
 
 **User flow.** Alice's position on market M goes bankrupt. A keeper sends `Liquidate` (Op 12, mode 0), or `ClearDeadLeg` (Op 13) after wind-down. The program pays the uncovered loss out of M's buffer. Buffer LPs need to know that this charge is exactly `min(Alice's genuine shortfall, buffer)` for this transaction, and that the bad-debt history over many transactions is made of such real charges.
 
@@ -299,7 +318,15 @@ MODEL-DROPPED (109 pure-model `Pure*` lemmas; none was a compiled/ELF guarantee;
 - `AbstractBufferShortfall.compiled_core21_buffer_shortfall_trace_conservation` (AbstractBufferShortfall.lean:265) returns `∃ … events` whose shortfalls are those free `sf` values. Its proof discards the `¬IsBankruptcyStep → sf = 0` fact. `sumGenuineShortfalls` and `sumUncovered` are therefore unconstrained, and only the `cumBadDebtPaid` counter is pinned.
 - The kernel facts still exist (`AbstractBufferShortfallKernels.compiled_settle_charge_effect`, `compiled_bankruptcy_settle_buffer_charge_exact`, :134/:255), but nothing lifts them to `handleLiquidate`/`handleClearDeadLeg` on a serialized transaction any more. `TransactionSettlementOrigin` and `SettlementExact` are referenced by no theorem outside that file.
 
-**Consequence.** At the bytes level we can no longer prove that a bankrupt liquidation or dead-leg clear charges buffer LPs only the victim's real shortfall. The statements at head are also satisfied by a program that charges any `sf`, for example a full-buffer charge on a tiny loss. Per-transaction and per-trace provenance of buffer losses is no longer proven.
+**What still survives.** These SAME rows still pin the exact market post-state for specific prepared scenarios:
+
+- `TypedLiquidationExists.liquidate_mode0_constructive` (single leg, `posPnl = 0`, `capital = 0`);
+- `TypedLiqMultiLegExists.multiLeg_mode0_constructive` (`lossMkt`);
+- `TypedWindDownLosingLeg.op13_clearDeadLeg_losing_constructive` (wind-down, `losingClearedM`).
+
+`TypedCoreLiveOpsDischarge.compiled_liquidate_ins_buf_laws` gives only `BufChargeShape`: an unconstrained `chg` with `buffer' + chg = buffer`.
+
+**Consequence.** No theorem at head says that *every* successful Op 12 mode-0 or Op 13 run charges the buffer exactly `min(victim's genuine shortfall, buffer)` for that transaction. The general commitTx statements (`liq_commit_effect`, `clearDeadLeg_commit_effect`, `compiled_liquidate_ins_buf_laws`) are consistent with any charge. The 21-op trace theorem no longer ties recorded shortfalls to real bankruptcies, so per-trace provenance of buffer losses is no longer proven either. Only the prepared-scenario existence theorems pin exact amounts.
 
 Related: #177 covers the portfolio-capital half of the same `LiquidateStep` / `.clearDeadLeg` relations. #175 limits which traces the 21-op trace theorem applies to. This issue is about the market buffer charge only.
 
@@ -318,7 +345,8 @@ Related: #177 covers the portfolio-capital half of the same `LiquidateStep` / `.
 
 - `AbstractCoreLiqBridge.liq_commit_effect` (:43) allows any `sf` for every mode.
 - `AbstractBufferShortfall.compiled_core21_nonbankrupt_ops_never_charge_buffer` (:253) needs `hNB : ∀ w', AbsRel progId c' w' → ¬ IsBankruptcyStep w w'`. `IsBankruptcyStep` includes every `LiquidateStep`, so `hNB` is false for any liquidation, takeover included. The theorem also states only `cumBadDebtPaid`, not `buffer`.
-- The only surviving fact is memory-level: `TypedLiqId.mode1_badDebt` (TypedLiqId.lean:257), for the `mode1Rest` phase. `TypedCoreLiveOpsDischarge.FinancialLiquidation.mode1_effect` lost its bad-debt conjunct when `FinancialEffect` was trimmed. `TypedLiqMode1Headline.handleLiquidate_mode1_exact` has no buffer conjunct.
+- `TypedCoreLiveOpsDischarge.compiled_liquidate_ins_buf_laws` allows a charge (`BufChargeShape`) for every liquidation. `TypedResolveDebtT2F.liq_mode1_finish` preserves only the aggregate `DebtChainInv`.
+- The only surviving mode-1 fact is memory-level: `TypedLiqId.mode1_badDebt` (TypedLiqId.lean:257), for the `mode1Rest` phase. `TypedCoreLiveOpsDischarge.FinancialLiquidation.mode1_effect` lost its bad-debt conjunct when `FinancialEffect` was trimmed. `TypedLiqMode1Headline.handleLiquidate_mode1_exact` has no buffer conjunct.
 
 **Consequence.** Nothing proven at the compiled level rules out a takeover liquidation debiting the buffer or incrementing `cumBadDebtPaid`.
 
@@ -340,6 +368,7 @@ Related: #177 covers the portfolio-capital half of the same `LiquidateStep` / `.
 
 - `AbstractToken2022Chain.compiled_token2022_trace_tierA` (AbstractToken2022Chain.lean:290) and `compiled_token2022_step_tierA` (:239) range over `CompiledToken2022Step` (:163). Its constructors are `external | foreign | tick | revert | corePfl`, and `corePfl` requires `o = .initPortfolio ∨ o = .setPortfolioMatcher`. No value-moving Core opcode can appear in the trace.
 - The conclusion `Token2022TierAInv` drops `PflMmExact` and `Frozen`.
+- An exhaustive grep at 0babd6a finds `TypedToken2022GlobalInvAt` / `TypedChainGlobalInvAtFor` used only in their definitions and in the genesis theorems (`TypedGenesisReachable.genesis_initDex_token2022_establishes_globalInv` :727, `test92_token2022_genesis_establishes_globalInv` :974, `AbstractToken2022Witness.genesis_inv`). No step or trace theorem preserves them.
 - `AbstractCore21TierA` cannot stand in for it: `abstractOf` / `AbsRel` read only classic-SPL token accounts into `splBalances`. #175 made the same observation for `TierAInv.dexBacked`; this issue is about the compiled Token-2022 trace that 0babd6a deleted.
 - The per-transaction exact-amount theorems in TypedToken2022Ops.lean (:595–1134) are unchanged, but no trace-level theorem composes them any more.
 
