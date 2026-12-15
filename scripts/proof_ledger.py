@@ -25,6 +25,11 @@ when any pinned fingerprint no longer matches.
 Statement normalization: comments stripped, the text from the `theorem` keyword
 (attributes/modifiers included) up to the first top-level `:=` that is not bound by
 a `let`/`have` in the statement, whitespace collapsed to single spaces.
+
+Known limit: section `variable` binders (and `include`d hypotheses) are not part of the
+extracted statement. A move that turns explicit binders into section variables shows up as a
+statement change (review it by reading the section header), and a premise added only through a
+section `variable` + `include` would NOT be detected by the statement text alone.
 """
 import difflib
 import hashlib

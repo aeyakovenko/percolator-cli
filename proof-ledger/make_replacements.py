@@ -31,7 +31,7 @@ def add(old, new, verdict, reason):
 
 
 # ---------------- TypedBufferShortfallAccounting (deleted b1cd24e) ----------------
-A_ISSUE = "#178 (closed by 1eb37a8; residual gap: see proof-ledger/REVIEW-1eb37a8.md comment draft)"
+A_ISSUE = "#182 (open): leg not pinned — residual of #178 after 1eb37a8; see proof-ledger/REVIEW-1eb37a8.md"
 B_ISSUE = "#179 (closed by 1eb37a8)"
 I175 = "#175 (open): DexHasVaultSpl/TradeDexHasVaultSpl/hVaultSpl require EVERY progId DEX to have a classic-SPL vault, so one permissionless Token-2022 InitDex voids it; the 1fe22d9 premise (w.Inv c) only constrained w.dexKey"
 LEGGAP = ("legIdx is existential: SettlementExact holds for SOME leg of the victim portfolio, not the leg on this market "
@@ -240,6 +240,43 @@ add("TypedCensorshipBounds.compiled_handleUpdateOracle_effMaxMove_matches", ["Ab
     "481bf2e moved; the non-empty-market disjunction is folded into abbrev NonEmptyMkt, otherwise identical")
 add("TypedMultiDexUnscopedExit.multiDex_core_flat_withdraw_from_genesis", ["AbstractMultiDexIsolation.multiDex_core_flat_withdraw_from_genesis"], "EQUIVALENT",
     "481bf2e moved; per-account tx premises became section variables and the conclusion is folded into FlatWithdrawPost (same frozen/rulesFrozen/withdraw post)")
+
+# ---------------- 9cb1abc (#171 Swap #9): TypedWinnerFronted* tower -> AbstractWinnerFronted* ----------------
+WF = ("9cb1abc: the old explicit Op 23 hypotheses (bundle b, nonDup, distinct keys, ChainDataBounded, account lookups, owners/sizes, "
+      "matcherFront/sysInvokeSignedC/CPI frame, matcher return block, SettledMatcherTailReady, mode = 1, quote bounds, SettledMultiHyps, "
+      "Dex/Portfolio meta) are moved verbatim into the structure Op23ClosePre (AbstractWinnerFrontedDirectChain.lean); "
+      "WinnerFrontedTrace's inline op23CalleeLinked field is factored into def Op23CalleeLinkedStep with identical body "
+      "(callee-linked Core.dispatch + OracleAmmMatcher.entrypoint on the marshaled CPI state + commitTx); Op 10 / Op 7 CompiledTxStep fields unchanged; "
+      "conclusion identical up to H -> P.H, tail -> P.tail")
+add("TypedWinnerFrontedChain.winner_fronted_op23_op10_op7_exact_chain", ["AbstractWinnerFrontedChain.winner_fronted_op23_op10_op7_exact_chain"],
+    "EQUIVALENT", WF + ". Old hSide : takerIsLong = 1 is now Op23ClosePre.hSide (1 ∨ 0) plus hLong : takerIsLong = 1; "
+    "with takerIsLong = 1 and mode 1, offerLongPfl/offerShortPfl reduce to (takerData, lpData) and hH0Meta to H.HL — the old premises; "
+    "payout = capital + realized posPnl and exact SPL credit unchanged")
+add("TypedWinnerFrontedMultiLegChain.winner_fronted_multiLeg_op23_op10_op7_chain", ["AbstractWinnerFrontedMultiLegChain.winner_fronted_multiLeg_op23_op10_op7_chain"],
+    "EQUIVALENT", WF + ". Baseline bd627d7 already had hSide : takerIsLong = 1 (#172); the new statement specializes "
+    "`if side = 1 then slotL else slotS` / postTradeTakerHdr/Leg side to slotL / postTradeHdrL/LegL, definitionally equal under that premise; "
+    "∀ partial w within the remaining-legs IM gate, exact SPL credit w and sibling-leg preservation unchanged")
+add("TypedWinnerFrontedMultiLegDirectChain.winner_fronted_multiLeg_op23_op7_direct_chain", ["AbstractWinnerFrontedDirectChain.winner_fronted_multiLeg_op23_op7_direct_chain"],
+    "EQUIVALENT", WF + ". Both sides kept (takerIsLong = 1 ∨ 0, slotT by side). Only addition: Op23ClosePre.hM0Meta "
+    "(market magic, dex = K.dexKey, status = ACTIVE), absent at bd627d7; implied in every non-vacuous use because in-trade realization "
+    "only happens on an ACTIVE market (Core/Kernels.lean:660 defers to Resolve/Claim otherwise) and Core validates the market's magic and dex")
+for old, new in [("TypedWinnerFrontedWitness.winner_fronted_op23_op10_op7_concrete_witness", "AbstractWinnerFrontedWitness.winner_fronted_op23_op10_op7_concrete_witness"),
+                 ("TypedWinnerFrontedMultiLegWitness.winner_fronted_multiLeg_long_partial_withdraw_witness", "AbstractWinnerFrontedMultiLegWitness.winner_fronted_multiLeg_long_partial_withdraw_witness"),
+                 ("TypedWinnerFrontedMultiLegShortWitness.winner_fronted_multiLeg_short_partial_withdraw_witness", "AbstractWinnerFrontedShortWitness.winner_fronted_multiLeg_short_partial_withdraw_witness")]:
+    add(old, [new], "EQUIVALENT",
+        "moved; statement text identical (same concrete amounts). Reachable-definition changes: trace structures now use Op23CalleeLinkedStep "
+        "(identical body), fixture byte builders consolidated (fAmmCtxPieces/fLegPieces/fLpPieces/m* -> mkAmmCtxPieces etc.)")
+
+# ---------------- e3c58de (#171 Swap #12): TypedGenesisNonFlatExits -> AbstractGenesisNonFlatExits ----------------
+GEN = ("e3c58de: the genesis premises (w, CleanGenesis, InitDexStep, AgaveTrace, VaultScopedTrace) moved to section `variable`s with "
+       "`include genesis step scope` (AbstractGenesisNonFlatExits.lean:43-47), so they are still binders of the theorem; the extractor does not "
+       "see section variables, hence the statement diff")
+add("TypedGenesisNonFlatExits.op7_withdraw_open_multiLeg_from_genesis", ["AbstractGenesisNonFlatExits.op7_withdraw_open_multiLeg_from_genesis"],
+    "EQUIVALENT", GEN + "; remaining text differs only by Market/PortfolioHeader/Dex.readBytes x.data -> mktOf/pflOf/dexOf x and `let ms := withdrawMultiMetas …`; "
+    "compiled Core.dispatch/handleWithdrawCollateral run, ProgramAgaveStep, frame and exact capital/vault/SPL deltas unchanged")
+add("TypedGenesisNonFlatExits.ins_delayed_request_and_withdraw_from_genesis", ["AbstractGenesisNonFlatExits.ins_delayed_request_and_withdraw_from_genesis"],
+    "EQUIVALENT", GEN + "; the handleWithdraw run, totalShares/receipt-share decrements and the `0 < wdPayNat → ∃ payout` SPL dest/vault/poolCash "
+    "conjunct are folded into abbrev InsWdPost (AbstractGenesisNonFlatExits.lean:30) verbatim (conjunct order changed only)")
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
