@@ -443,6 +443,34 @@ add("TypedGovSafetyTrace.compiled_gov_dispatch_owner_only_decrease_or_close", ["
     "signature the escrow data and unlock slot are unchanged; dropped conjunct `liveEscrowAmt cfg c' escrowKey = liveEscrowAmt cfg c escrowKey` "
     "(also depends on the account owner field, which the survivor does not state). " + GOV)
 
+# ---------------- 4db87ec (#169 "12/12 discharge", lean-svm 343d639 -> 24dcb46) and d272de1 ----------------
+CERT = ("4db87ec: `(art : StrictElfArtifact env ``<entry> opts sz hex)` → `(art : CheckedArtifact sz hex)` and `CursorScratchRuntimeObligations` → "
+        "`CheckedCursorRuntimeObligations`; everything else in the statement is identical after that substitution. CheckedArtifact drops the "
+        "`compileEntrypointCertifiedStrict env entry opts = .ok result` equation and stores the validator acceptances (lower/opt/machine/image, insnsEq) "
+        "plus the same sha256/size/digest binding; CheckedArtifact.ofStrict maps every StrictElfArtifact to one with the same `result`, and "
+        "CheckedCursorRuntimeObligations has the same 9 fields (ofStrict transports them), and CheckedOutcomeCore / CheckedElfWitness / CheckedElfExec / "
+        "CheckedChainCommitOutcome bodies equal the Certified* ones — so each new theorem implies the old one. The Lean-program↔ELF link is "
+        "obs.sourceCorr in both. No obligation is dropped or newly assumed in these statements")
+CERT_ROWS = ['TypedCertifiedCore.certified_core_chain_step_preserves_globalInv', 'TypedCertifiedCore.certified_core_refines_dispatch_err', 'TypedCertifiedCore.certified_core_refines_dispatch_ok', 'TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound', 'TypedCertifiedEwmaOracle.certified_ewmaOracle_init_pins_authorities', 'TypedCertifiedGovernanceModule.certified_governanceModule_unlock_liveness', 'TypedCertifiedIncentivesModule.certified_incentivesModule_reachable_claim_liveness', 'TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists', 'TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists', 'TypedCertifiedLimitMatcher.certified_limitMatcher_cancel_clears_slot', 'TypedCertifiedMatcher.certified_matcher_config_requires_authority', 'TypedCertifiedMatcher.certified_matcher_quote_bounds', 'TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound', 'TypedCertifiedOracleAdapter.certified_oracleAdapter_init_sound', 'TypedCertifiedOracleAmmMatcher.certified_oracleAmm_config_requires_authority', 'TypedCertifiedOracleAmmMatcher.certified_oracleAmm_quote_sound', 'TypedCertifiedPercolatorVault.certified_percolatorVault_request_delayed_exists', 'TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists', 'TypedCertifiedRewardModule.certified_rewardModule_claim_payment_exists']
+for n in CERT_ROWS:
+    add(n, [n], "STRONGER", CERT)
+add("TypedGeneralLiveness.op7_withdraw_open_leg_stale_oracle", ["TypedGeneralLiveness.op7_withdraw_open_leg_stale_oracle"], "EQUIVALENT",
+    "4db87ec adds `(hMintNeV : accKey s mint ≠ accKey s vaultPda)`: required by lean-svm 24dcb46's Agave-faithful CPI account resolution by "
+    "pubkey (3f2105e); always true in a real withdrawal (the mint (82 B) and the vault token account (165 B) are distinct accounts, and Core checks both)")
+for h, f in [("core_and_companion_spl_transfer_ownerPin", "Core"), ("percolatorVault_insurance_reward_transfer_ownerPin", "Core"),
+             ("reward_settleEpoch_burn_ownerPin", "Reward")]:
+    add("TypedTokenOwnerPin." + h, ["AbstractTokenOwnerPin%s.%s" % (f, h)], "EQUIVALENT",
+        "invocation-level helper; 4db87ec adds `resolved : isSplTokenV1Inv mem inv → ∃ auth', resolveDefaultCpiInfos mem inv = some [...]` "
+        "(burn: replaces the old `inv.infos = [...]` premise) for lean-svm 24dcb46's Agave translate_accounts model; the handler-level owner pins "
+        "(core_spl_transfer_ownerPin, reward_* ownerPin) are unchanged")
+for h in ["verifiedRewardDbTrace_claimQuote_liveness", "verifiedRewardDbTrace_preserves_inv", "verifiedRewardDbTrace_settleEpoch_liveness_wsol_sink"]:
+    add("TypedRewardAccountDbOpPres." + h, ["TypedRewardAccountDbOpPres." + h], "EQUIVALENT",
+        "statement unchanged; hypothesis bundle SinkCpiInput gains `resolved : resolveDefaultCpiInfos mem inv = some [src, mint, dst, auth]` — the "
+        "lean-svm 24dcb46 Agave account-resolution model for the WSOL sink CPI; holds for the program's own sink CPI with those accounts present")
+for h in ["witness_flip_q6_accepts_bothIm", "witness_flip_q7_rejects_im"]:
+    add("TypedMode4FlipWitness." + h, ["TypedMode4FlipWitness." + h], "EQUIVALENT",
+        "d272de1: statement identical; fixture memory flipMem moved to AbstractMode4BothImModes and rewritten with a `tbl` word table (same words)")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
