@@ -1,0 +1,5 @@
+Tue Dec 15 07:11:54 UTC 2026
+ℹ [116/198] Replayed LeanSVM.Verify.Hygiene
+info: LeanSVM/Verify/Hygiene.lean:768:0: [Hygiene & Axiom Audit PASSED] 0 theorems under `LeanSVM.Verify.Hygiene.NoSuchNamespace.`: 0 unconstrained existentials, strictly [propext, Classical.choice, Quot.sound].
+PROOF-EXIT=0
+audits passed: 1534, errors: 0
