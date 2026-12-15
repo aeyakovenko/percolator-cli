@@ -6,6 +6,7 @@ Read-only on the Lean repo (git show / git grep / git cat-file only).
   python3 scripts/proof_ledger.py check <rev>      # used by scripts/proof-ledger-check.sh
   python3 scripts/proof_ledger.py stmt  <rev> <name>...   # print normalized statements
   python3 scripts/proof_ledger.py index <rev> <out.json>  # dump all decls at <rev>
+  python3 scripts/proof_ledger.py refresh-ledger x       # recompute deps/tdeps_fp/ctx_fp at each row's baseline
 
 Env:
   LEAN_REPO    path to a percolator-lean clone (default /home/ubuntu/build-tree/read-bec5e1c)
@@ -26,10 +27,15 @@ Statement normalization: comments stripped, the text from the `theorem` keyword
 (attributes/modifiers included) up to the first top-level `:=` that is not bound by
 a `let`/`have` in the statement, whitespace collapsed to single spaces.
 
-Known limit: section `variable` binders (and `include`d hypotheses) are not part of the
-extracted statement. A move that turns explicit binders into section variables shows up as a
-statement change (review it by reading the section header), and a premise added only through a
-section `variable` + `include` would NOT be detected by the statement text alone.
+Section context: every theorem also carries `ctx`, the normalized in-scope `variable` /
+`include` / `omit` / `universe` / `set_option` commands of all enclosing namespaces/sections
+(file level included; `... in` forms apply to the next declaration only). Its hash is pinned
+per ledger row (`ctx_fp`) and is part of every fingerprint, and its tokens feed the definition
+dependencies, so a premise added/removed/edited via `variable` + `include` flips the row to
+FOUND-CHANGED. The whole in-scope set is hashed (no attempt to decide which variables Lean
+actually includes): false positives are possible, misses are not. `open` lines are not hashed;
+their effect on name resolution is captured by the resolved definition fingerprints.
+Self-test: scripts/proof-ledger-selftest.sh.
 """
 import difflib
 import hashlib
@@ -104,6 +110,9 @@ START_RE = re.compile(
     r"noncomputable section|mutual)", re.M)
 
 
+CTX_RE = re.compile(r"^(variable|include|omit|universe|set_option)\b")
+
+
 def theorem_stmt(block):
     depth, pend = 0, 0
     for i, c in enumerate(block):
@@ -128,6 +137,11 @@ def parse_file(path, raw):
     s = strip_comments(raw)
     lines = s.split("\n")
     ns = []
+    # Section context: one frame per enclosing namespace/section (plus the file level). Each frame
+    # collects the normalized `variable` / `include` / `omit` / `universe` / `set_option` commands seen
+    # so far in it; `... in` commands apply to the next declaration only.
+    frames = [[]]
+    pending = []
     starts = [i for i, l in enumerate(lines) if START_RE.match(l)] + [len(lines)]
     for k in range(len(starts) - 1):
         a, b = starts[k], starts[k + 1]
@@ -135,19 +149,33 @@ def parse_file(path, raw):
         m = re.match(r"namespace\s+(\S+)", l)
         if m:
             ns.append(m.group(1))
+            frames.append([])
             continue
         m = re.match(r"(?:noncomputable\s+)?section\b\s*(\S*)", l)
         if m:
             ns.append(("S", m.group(1)))
+            frames.append([])
             continue
         if re.match(r"end\b", l):
             if ns:
                 ns.pop()
+            if len(frames) > 1:
+                frames.pop()
             continue
         block = "\n".join(lines[a:b])
+        if CTX_RE.match(block):
+            cmd = re.sub(r"\s+", " ", block).strip()
+            if re.search(r"\sin$", cmd):
+                pending.append(cmd)
+            else:
+                frames[-1].append(cmd)
+            continue
         m = DECL_RE.match(block)
         if not m:
+            pending = []
             continue
+        ctx = " ;; ".join(c for f in frames for c in f) + ("" if not pending else " ;; " + " ;; ".join(pending))
+        pending = []
         kind, name = m.group(3), m.group(4) or "<anon>"
         priv = "private" in (m.group(2) or "") or "private" in block[:m.start(3)]
         nsname = ".".join(x for x in ns if isinstance(x, str))
@@ -157,7 +185,8 @@ def parse_file(path, raw):
             full = f"{nsname}.{name}" if nsname else name
         stmt = theorem_stmt(block) if kind in ("theorem", "lemma") else block
         stmt = re.sub(r"\s+", " ", stmt).strip()
-        out.append({"name": full, "kind": kind, "file": path, "line": a + 1, "priv": priv, "stmt": stmt})
+        out.append({"name": full, "kind": kind, "file": path, "line": a + 1, "priv": priv, "stmt": stmt,
+                    "ctx": ctx.strip(" ;")})
     return out
 
 
@@ -256,7 +285,8 @@ class Index:
     def deps(self, d):
         """Direct definition dependencies of a theorem statement: {def full name: sha12(normalized def text)}."""
         out = {}
-        for tok in set(re.findall(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*", d["stmt"])):
+        for tok in set(re.findall(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*",
+                                  d["stmt"] + " " + d.get("ctx", ""))):
             if tok in LEAN_KW or len(tok) < 2:
                 continue
             for x in self.resolve_def(tok, d["name"], d["file"]):
@@ -384,8 +414,14 @@ def fmt_deps(d):
 
 
 def fingerprint(ix, d):
-    """sha12 over the statement and the transitive definition-dependency fingerprint."""
-    return sha12(d["stmt"] + "|" + ix.tfp(d))
+    """sha12 over the statement, its in-scope section context and the transitive definition fingerprint."""
+    return sha12(d["stmt"] + "|" + ctx_fp(d) + "|" + ix.tfp(d))
+
+
+def ctx_fp(d):
+    """Hash of the in-scope section context (`variable`/`include`/`omit`/`universe`/`set_option`),
+    taken whole: any edit to it flags the theorem (false positives are reviewed away)."""
+    return sha12(d.get("ctx", ""))
 
 
 def explain_tdeps(base_ix, base_d, ix, d, limit=10):
@@ -416,12 +452,14 @@ def cmd_check(rev):
         d, how, hint = lookup(ix, name, base)
         fp = None
         deps_changed = False
+        ctx_changed = False
         if d is not None:
             cur = d["stmt"]
             fp = fingerprint(ix, d)
             deps_changed = e.get("tdeps_fp", "") not in ("", ix.tfp(d))
+            ctx_changed = e.get("ctx_fp", "") not in ("", ctx_fp(d))
             stmt_same = cur == base or (how == "MOVED")
-            status = "FOUND-SAME" if stmt_same and not deps_changed else "FOUND-CHANGED"
+            status = "FOUND-SAME" if stmt_same and not deps_changed and not ctx_changed else "FOUND-CHANGED"
             loc = f"{d['file']}:{d['line']}" + (f" (moved: {d['name']})" if how == "MOVED" else "")
         else:
             status, cur, loc = "MISSING", None, "-"
@@ -466,6 +504,12 @@ def cmd_check(rev):
                 for l in difflib.unified_diff(split_for_diff(base), split_for_diff(cur),
                                               f"{e['baseline_rev']}:{name}", f"{sha}:{name}", n=1, lineterm=""):
                     print("    " + l)
+            if ctx_changed:
+                bd0 = index(e["baseline_rev"]).full.get(name)
+                print("    section context (variable/include/omit/universe/set_option) changed:")
+                for l in difflib.unified_diff((bd0 or {}).get("ctx", "").split(" ;; "), d.get("ctx", "").split(" ;; "),
+                                              "baseline ctx", f"{sha} ctx", n=0, lineterm=""):
+                    print("      " + l[:300])
             if deps_changed:
                 bix = index(e["baseline_rev"])
                 bd = bix.full.get(name)
@@ -500,6 +544,36 @@ def cmd_stmt(rev, names):
         print(f"{d['name']} {d['file']}:{d['line']} fp={fp} tdeps={len(ix.tclosure(d))}\n  {d['stmt']}")
 
 
+def cmd_refresh_ledger():
+    """Recompute deps / tdeps_fp / ctx_fp of every ledger row at its own baseline rev (statements untouched)."""
+    path = os.path.join(LEDGER_DIR, "ledger.tsv")
+    head, rows = [], []
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            (head if line.startswith("#") else rows).append(line.rstrip("\n"))
+    hdr = rows[0].split("\t")
+    for col in ("deps", "tdeps_fp", "ctx_fp"):
+        if col not in hdr:
+            hdr.append(col)
+    out = []
+    for line in rows[1:]:
+        cols = line.split("\t")
+        cols += [""] * (len(hdr) - len(cols))
+        e = dict(zip(hdr, cols))
+        bix = index(e["baseline_rev"])
+        d = bix.full.get(e["name"])
+        if d is None:
+            raise SystemExit(f"baseline decl not found: {e['name']} @ {e['baseline_rev']}")
+        if d["stmt"] != e["stmt"]:
+            raise SystemExit(f"baseline statement mismatch: {e['name']}")
+        e["deps"], e["tdeps_fp"], e["ctx_fp"] = fmt_deps(bix.deps(d)), bix.tfp(d), ctx_fp(d)
+        out.append("\t".join(e[h] for h in hdr))
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(head + ["\t".join(hdr)] + out) + "\n")
+    print(f"refreshed {len(out)} rows")
+    return 0
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -510,6 +584,8 @@ def main():
     if cmd == "stmt":
         cmd_stmt(rev, sys.argv[3:])
         return 0
+    if cmd == "refresh-ledger":
+        return cmd_refresh_ledger()
     if cmd == "index":
         decls = index(rev).decls
         json.dump(decls, open(sys.argv[3], "w"))

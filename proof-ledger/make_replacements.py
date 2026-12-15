@@ -278,6 +278,16 @@ add("TypedGenesisNonFlatExits.ins_delayed_request_and_withdraw_from_genesis", ["
     "EQUIVALENT", GEN + "; the handleWithdraw run, totalShares/receipt-share decrements and the `0 < wdPayNat → ∃ payout` SPL dest/vault/poolCash "
     "conjunct are folded into abbrev InsWdPost (AbstractGenesisNonFlatExits.lean:30) verbatim (conjunct order changed only)")
 
+# ---------------- section-context fingerprints (ctx_fp, added 2026-12-15) ----------------
+# Rows whose statement was SAME but whose in-scope section context differs from baseline.
+for h in ["owned_valid", "owned_quad", "qf_cond", "op23_setup'"]:
+    add(TBSA + "CounterTrade." + h, ["TypedCoreLiveOpsDischarge.FinancialTrade." + h], "SUBSUMED-HELPER",
+        "moved helper; statement identical; section context gains only the implicit `variable {Q : Quad} {b : Bool}` (no hypothesis)")
+
+add(V + "TypedToken2022Chain.RecordLift.core_checkSysProg_ok", ["TypedSimpleWire.core_checkSysProg_ok"], "EQUIVALENT",
+    "moved; statement identical; the only reachable-definition delta is binder names (`metas`, `mintKey`, `payerKey`) in the old "
+    "file's section `variable` lines that resolved to same-named defs — a ctx-token false positive, no premise involved")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
