@@ -706,6 +706,17 @@ for _old, _new in [
     else:
         add(_old, [_new or _old], "EQUIVALENT", _note9fd + _extra)
 
+# ---------------- 9c040b8 (#171: TypedVaultQueue* strangled onto lean-svm SharePoolAuto/MathSpecs) ----------------
+_note9c0 = ("9c040b8: statement and section context of the compiled LP-A queued-exit story unchanged (exact queued payout, liveness, "
+    "same hypotheses, still compiled-level). Only changed deps: LossBudget / LossBudget.zero / ceilDiv now exported from lean-svm "
+    "(SharePoolAuto, MathSpecs) at the unchanged pin 24dcb46: LossBudget has the same num/den fields (Prop field denPos -> hDen), "
+    "zero = <0,1>, ceilDiv a d = (a + d - 1) / d byte-identical (MathSpecs, not the guarded WaterfallAlgebra variant); addStep and "
+    "LossBoundedRatio bodies identical. No new sorry/axiom/native_decide")
+for _old in ["TypedVaultQueueStory.compiled_lp_a_end_to_end_queued_payout", "TypedVaultQueueStory.compiled_lp_a_exit_liveness"]:
+    _prior = [r for r in R if r[0] == V + _old]
+    _o, _news, _v, _r = _prior[-1]
+    add(_old, _news, _v, _r + " || " + _note9c0)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
