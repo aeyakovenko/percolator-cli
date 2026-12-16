@@ -1190,6 +1190,28 @@ for _old in ['TypedCoreExactRules.adlActive_winddown_iff_adl_guard', 'TypedCoreE
         add(_old, _new, "EQUIVALENT", _n0d8)
 R[:] = [(o, [next((n.replace(a, b) for a, b in _ren.items() if n.replace(V, "").startswith(a)), n) for n in news], v, r) for (o, news, v, r) in R]
 
+# ---------------- ef2bb2f (#171: TypedSimpleSpecs/GenesisReachable/BufferNavAndBounty/IncMintCpi -> Abstract*) ----------------
+_nef2 = ("ef2bb2f: genesis-reachability cone. Statements/section variables identical except the module qualifier "
+    "TypedGenesisReachable -> AbstractGenesisReachable on CleanGenesis / InitDexStep; both definitions (and AgaveTrace, "
+    "VaultScopedTrace) have byte-identical text and unchanged closure - same allowed init steps, same trace relation, no "
+    "'no other users' premise, no narrowed op set. The only other 'changed' deps (metas / mintKey / payerKey) are theorem binder "
+    "names mis-resolved by short name to unchanged fixture defs (Token2022InitFixture / AbstractVaultDepositPre), whose text "
+    "is identical anyway. handleInitPortfolio_spec moved to AbstractSimpleSpecs verbatim (new section variables unreferenced). "
+    "No new sorry/axiom/native_decide; program source unchanged")
+_ren = {"TypedSimpleSpecs.": "AbstractSimpleSpecs.", "TypedGenesisReachable.": "AbstractGenesisReachable."}
+for _old in ['TypedBufDelayedExitGenesis.buf_delayed_exit_from_genesis_other_users', 'TypedGenesisFlatExit.core_unconditional_flat_withdraw_from_genesis', 'TypedGenesisNonFlatExits.ins_delayed_request_and_withdraw_from_genesis', 'TypedGenesisNonFlatExits.op7_withdraw_open_multiLeg_from_genesis', 'TypedInsDelayedExitGenesis.ins_delayed_exit_from_genesis_other_users', 'TypedInsResolvedExitEndToEnd.ins_resolved_delayed_exit_end_to_end', 'TypedInsResolvedExitGenesis.ins_resolved_delayed_exit_from_genesis', 'TypedMultiDexUnscopedExit.multiDex_core_flat_withdraw_from_genesis', 'TypedMultiDexUnscopedExit.multiDex_portfolio_le_vault_from_genesis', 'TypedResolveDebtTrace.genesis_agaveTrace_establishes_marketDebtHistory', 'TypedResolveDebtTrace.genesis_debtChainTrace_establishes_marketDebtHistory', 'TypedResolveDebtTrace.genesis_dispatch_resolveMarket_fronted_le_trace_debt', 'TypedResolveDebtTrace.genesis_resolve_insLp_queued_payout_loss_bound', 'TypedResolveWinnerClaim.genesis_resolveMarket_claimResolved_zero_debt_full_payout', 'TypedResolveWinnerClaim.genesis_resolveMarket_claimTrace_winner_haircut_bound', 'TypedResolveWinnerGenesisWitness.concrete_genesis_zero_debt_resolve_witness', 'TypedResolveWinnerHaircut.genesis_dispatch_resolveMarket_winner_haircut_le_trace_debt', 'TypedSimpleSpecs.handleInitPortfolio_spec', 'TypedWindDownGenesisFull.winddown_composed_exit_from_genesis_book', 'TypedWindDownReachablePlan.reachable_winddown_composed_exit_from_genesis']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _pr = _prior[-1] if _prior else None
+    _new = _pr[1] if _pr else [_old]
+    if not _new:
+        _new = [_old]
+    _new = [next((n.replace(a, b) for a, b in _ren.items() if n.replace(V, "").startswith(a)), n) for n in _new]
+    if _pr:
+        add(_old, _new, _pr[2], _pr[3] + " || " + _nef2)
+    else:
+        add(_old, _new, "EQUIVALENT", _nef2)
+R[:] = [(o, [next((n.replace(a, b) for a, b in _ren.items() if n.replace(V, "").startswith(a)), n) for n in news], v, r) for (o, news, v, r) in R]
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
