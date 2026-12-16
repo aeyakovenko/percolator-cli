@@ -834,6 +834,25 @@ for _old, _n in [("TypedBufferShortfallAccounting.transaction_settlement_origin"
     _o, _news, _v, _r = _prior[-1]
     add(_old, _news, _v, _r + " || " + _n)
 
+# ---------------- 11d265c (#171: TypedLiqMultiLeg* -> AbstractLiqMulti* leaves) ----------------
+_n11d = ("11d265c: moved; statement + ctx identical. Changed deps checked mechanically: FeeTransferResources / TakeoverResources / "
+    "MultiLegBreachLiqBundle have identical field lists (binder-group syntax only); MultiLegMode0Conditions and "
+    "MultiLegMode1GeneralConditions now `extends MultiLegMode0Wire / MultiLegMode1Wire` and, flattened, have exactly the old field "
+    "set (same names and types, order only); MultiLegMode0Post = MultiLegMode0WirePost h.toMultiLegMode0Wire whose body is the old "
+    "body token-for-token; adlActiveM / creditDex / creditMkt differ only by `,` separators in record updates; route, kSideOf, "
+    "legShortfallNat, portfolioEquityNat, portfolioMmNat, sumPosPnl identical. No new sorry/axiom/native_decide")
+for _old, _new in [("TypedLiqSelected.liquidate_selected", None),
+                   ("TypedLiqLiveSelected.liquidate_selected_live", None),
+                   ("TypedLiqMultiLegComplete.multiLeg_equity_below_mm_liquidation_complete", "AbstractLiqMultiCompleteB.multiLeg_equity_below_mm_liquidation_complete"),
+                   ("TypedLiqMultiLegComplete.multiLeg_mode0_constructive", "AbstractLiqMultiCompleteA.multiLeg_mode0_constructive"),
+                   ("TypedLiqMultiLegExists.multiLeg_mode0_constructive", "AbstractLiqMultiCompleteA.multiLeg_mode0_constructive"),
+                   ("TypedLiqMultiLegComplete.multiLeg_mode1_mtm_constructive", "AbstractLiqMultiCompleteB.multiLeg_mode1_mtm_constructive"),
+                   ("TypedLiqMultiLegFinal.multiLeg_mode1_mtm_constructive", "AbstractLiqMultiFinalG.multiLeg_mode1_mtm_constructive"),
+                   ("TypedLiqMultiLegCover.multiLeg_mode1_general_constructive", "AbstractLiqMultiCoverE.multiLeg_mode1_general_constructive")]:
+    _prior = [r for r in R if r[0] == V + _old]
+    _o, _news, _v, _r = _prior[-1]
+    add(_old, [_new] if _new else _news, _v, _r + " || " + _n11d)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
