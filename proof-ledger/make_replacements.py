@@ -1145,6 +1145,25 @@ for _old in ['TypedToken2022Chain.DmpLift.caseA_pre', 'TypedToken2022Chain.DmpLi
 _tw = {"TypedTradeWire1.": "AbstractTradeWire1.", "TypedTradeWire2.": "AbstractTradeWire2.", "TypedTradeWire3.": "AbstractTradeWire3."}
 R[:] = [(o, [next((n.replace(a, b) for a, b in _tw.items() if n.replace(V, "").startswith(a)), n) for n in news], v, r) for (o, news, v, r) in R]
 
+# ---------------- 3b7e619 (#171: TypedInsRequest/VaultAmm/CoreIns/CompanionSuite -> Abstract*) ----------------
+_n3b7 = ("3b7e619: statement identical modulo module qualifiers TypedInsRequestCloseExists/TypedCompanionSuite/"
+    "TypedVaultAmmRewards -> Abstract* (ReqPost, AmmFeedAccepted, AmmQuoteBounds, PvMktCountSpec, pvNavCtx, "
+    "PvOpenSpotAlignedConcl: identical text). The vault deposit no-dilution `depositNoDilution%` macro changed only those "
+    "qualifiers, so its expansion is still the old exact-mint / no-dilution conclusion; AMM paused/allowed/caps enforcement "
+    "statement identical. No new sorry/axiom/native_decide; program source unchanged")
+_mv = {"TypedCompanionStrengthened.oracleAmm_match_enforces_paused_allowed_and_caps": "AbstractCompanionMatchers.oracleAmm_match_enforces_paused_allowed_and_caps",
+       "TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws": "AbstractCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws"}
+for _old in ['TypedCancelRequeue.ins_cancel_request_exists', 'TypedCompanionStrengthened.oracleAmm_match_enforces_paused_allowed_and_caps', 'TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws', 'TypedVaultDepositNoDilution.dispatch_spot_no_dilution', 'TypedVaultDepositNoDilution.handleDepositVault_spot_no_dilution']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _pr = _prior[-1] if _prior else None
+    _new = [_mv[_old]] if _old in _mv else (_pr[1] if _pr else [_old])
+    if _pr:
+        add(_old, _new, _pr[2], _pr[3] + " || " + _n3b7)
+    else:
+        add(_old, _new, "EQUIVALENT", _n3b7)
+# any remaining pin onto the deleted TypedCoreInsBufLink copy follows the verbatim move
+R[:] = [(o, [n.replace("TypedCoreInsBufLink.", "AbstractCoreInsBufLink.") for n in news], v, r) for (o, news, v, r) in R]
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
