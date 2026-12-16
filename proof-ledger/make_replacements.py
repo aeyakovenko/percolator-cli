@@ -1022,6 +1022,25 @@ add("TypedVaultLpNavMath.queued_payout_le_live", ["AbstractVaultWithdrawPricing.
     "curSlot->slot) and concludes `payout <= live` on UInt64, equivalent to the old `payout.toNat <= livePayout.toNat` "
     "(UInt64.le_iff_toNat_le)" + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3]) if _prior else ""))
 
+# ---------------- c93efc3 (#171: TypedOp23Settled* -> AbstractOp23Settled*) ----------------
+_nc93B = ("c93efc3: moved to AbstractOp23SettledBatch; hypotheses identical, conclusion now written through local term macros "
+    "`batchOuts%%`/`stepOut%%`; expanding them gives the old conclusion token-for-token (final Dex/taker/LP headers = batchFold, "
+    "per-offer read/validate/write/dispatchOfferCore run and exact SettledTradeOutcome), modulo whitespace inside anonymous "
+    "constructors")
+_nc93C = ("c93efc3: now declared via the `close_cor_settled_theorem` command macro (AbstractOp23SettledOracleAmmDispatch, "
+    "hygiene off) with args md=1 dir=1 pL=f.takerData pS=f.lpData core=(tradeCore f.dData mCore f.takerData f.lpData); the "
+    "expansion equals the old statement token-for-token (same matcher/CPI/window premises, SettledMatcherPreCoreHyps, "
+    "Core.dispatch + Core.entrypoint + exact SettledTradeOutcome). Macro-declared: checker cannot fingerprint it; re-verify by "
+    "expansion (scratchpad closecor.py)")
+for _old, _new, _n in [("TypedOp23SettledBatch.dispatch_op23_reducing_batch_settled_exists", ["AbstractOp23SettledBatch.dispatch_op23_reducing_batch_settled_exists"], _nc93B),
+                       ("TypedOp23SettledBatch.dispatch_op23_reducing_batch_settled_of_cpiReady", ["AbstractOp23SettledBatch.dispatch_op23_reducing_batch_settled_of_cpiReady"], _nc93B),
+                       ("TypedOp23SettledCloseLongCor.dispatch_oracleAmm_close_long_mode1_settled_exists", [], _nc93C)]:
+    _prior = [r for r in R if r[0] == V + _old]
+    if _prior:
+        add(_old, _new, _prior[-1][2], _prior[-1][3] + " || " + _n)
+    else:
+        add(_old, _new, "EQUIVALENT", _n)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
