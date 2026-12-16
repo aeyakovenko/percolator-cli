@@ -6,7 +6,15 @@ r15.sh migrate / exitproof / dust is headed by the branch HEAD and the sha256 of
 built from ~/.helius inside the command and api-key is masked in every log. NOTHING was sent to mainnet: on mainnet only the
 read/simulate DRY ran (mainnet-dry.txt) plus a read-only `solana program dump` of the six v11 ELFs for the mirror (00b).
 
-MAINNET: ****** NO-GO ******  pending percolator-lean #196.
+MAINNET GATE UPDATE 2026-12-16: ****** GO ******
+  #196 fixed in 515918a (proof-only); that exposed #197 (TypedOracleTradeIdK mode0Phase_oracle_idk / adlActive_oracle_idk,
+  same legCloseCap IdK gap, hidden downstream), fixed in 6e14984 (proof-only). Full proof build at 6e14984: PROOF-EXIT=0,
+  0 errors, 0 sorryAx; 8 ELFs --certify-strict CERTIFIED (translation/lower/refinement), all 8 hashes in the certified
+  index, and cmp-IDENTICAL to frozen-a653dcf (gate-6e14984/). Fix diffs touch proof bodies only (+ a private helper);
+  no theorem statement changed. Ledger @6e14984: 0 changed / 0 missing / 0 WEAKER. Bytes deployed = frozen-a653dcf
+  (source a653dcf); proofs green at 6e14984. This rehearsal applies unchanged.
+
+(superseded) MAINNET: NO-GO  pending percolator-lean #196.
   The full proof build at a653dcf is RED (#196: close_oracle_idk and liq_tail_equity fail with sorryAx after the #192
   closeSingleLegSide change), so the mainnet proof gate (mainnet-update-proof-gate: no safety regression vs the live round)
   FAILS for a653dcf. Everything this rehearsal can show on devnet PASSED (below). If #196 is fixed by a PROOF-ONLY commit

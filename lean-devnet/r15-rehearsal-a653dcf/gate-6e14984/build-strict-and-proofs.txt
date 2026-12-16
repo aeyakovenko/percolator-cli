@@ -1,0 +1,14 @@
+== 6e14984
+0
+      8   lower cert   : CERTIFIED (certifyLoweredProg = true)
+      8   refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = N B, 0 unverified peephole rewrites)
+      8   translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+3fafe1206ad823152c1b6c02e26ac04c38ac6281ef17f78a57b72397faa3fe9b certified
+36c38222afeb5c38f306da7b2a212e22a8621beafdab2c2583535d5f9a721cbe certified
+6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164 certified
+2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182 certified
+763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc certified
+a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26 certified
+593c60c71659f3d562efa83f6765a81bb02de784a616705c823cc99bdb4d1066 certified
+90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097 certified
+PROOF-EXIT=0
