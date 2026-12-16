@@ -1164,6 +1164,32 @@ for _old in ['TypedCancelRequeue.ins_cancel_request_exists', 'TypedCompanionStre
 # any remaining pin onto the deleted TypedCoreInsBufLink copy follows the verbatim move
 R[:] = [(o, [n.replace("TypedCoreInsBufLink.", "AbstractCoreInsBufLink.") for n in news], v, r) for (o, news, v, r) in R]
 
+# ---------------- 0d8db03 (#171: TypedLiveWinner/ResolveWinner/ResolveFrontedDebt/CoreExactRules -> Abstract*) ----------------
+_n0d8 = ("0d8db03: moved to Abstract{CoreExactRules*,LiveWinnerSeq,ResolveWinnerClaim}; statement identical modulo module "
+    "qualifiers, or identical after (a) binders hoisted into section `variable`s in the same order with hypotheses kept via "
+    "`include` (genesis/initStep/tr/bounds16/parse16/length16/opcode16/run16 for the resolved-winner payout + haircut bound; "
+    "hv/hLo/hHi/hZ for applySidePay bounds; unreferenced extra variables such as s'/cFinal/txs are not included), "
+    "(b) adlActive/mode0 `WdIffGuard(...)` notation, which expands (via PropOi) to the old conclusion token-for-token "
+    "(exists effProp = proportional clamp, status=WINDDOWN <-> AdlFloorGuard, guard -> WdArm, not guard -> ACTIVE /\\ ActArm). "
+    "Dropped section `include hSp hPF` / RoundingBounds notation copy only remove hypotheses or are re-declared identically. "
+    "All changed reachable defs (gainK, lossK, realizeD, Payout, Live*/Solvent*/marked*/waterfall*, winGain, DMPChecks, "
+    "checkDMP, PFrame, ...) have identical text. Exact winner payout (#184), haircut bound, liquidation-of-unhealthy-only + exact "
+    "fee, spread bands, funding snap unchanged. No new sorry/axiom/native_decide; program source unchanged")
+_ren = {"TypedCoreExactRules.": "AbstractCoreExactRules.", "TypedLiveWinnerSeq.": "AbstractLiveWinnerSeq.",
+        "TypedResolveWinnerClaim.": "AbstractResolveWinnerClaim."}
+for _old in ['TypedCoreExactRules.adlActive_winddown_iff_adl_guard', 'TypedCoreExactRules.applyExecSpread_clamp_band', 'TypedCoreExactRules.applySidePay_long_exact', 'TypedCoreExactRules.compiled_applySidePay_reduced_bound', 'TypedCoreExactRules.computeMarginReq_exact', 'TypedCoreExactRules.handleLiquidate_active_preserves_adl_min_or_winddown', 'TypedCoreExactRules.handleLiquidate_rejects_healthy_victim', 'TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee', 'TypedCoreExactRules.handleTradeWithMatcher_binds_limit_and_buy', 'TypedCoreExactRules.handleTrade_open_arm_spread_band', 'TypedCoreExactRules.handleUpdateOracle_funding_and_snap', 'TypedCoreExactRules.mode0_winddown_iff_adl_guard', 'TypedCoreExactRules.op12_anti_selective_sibling_fresh', 'TypedCoreExactRules.settleMatcherOffersLoop_leg_step', 'TypedCoreExactRules.tradeCore_mode0_spread_band', 'TypedLiveWinnerSeq.permissionless_live_realize_flat_winner_exact_seq', 'TypedResolveWinnerClaim.genesis_resolveMarket_claimResolved_zero_debt_full_payout', 'TypedResolveWinnerClaim.genesis_resolveMarket_claimTrace_winner_haircut_bound', 'TypedWinnerFrontedChain.winner_fronted_op23_op10_op7_exact_chain', 'TypedWinnerFrontedMultiLegChain.winner_fronted_multiLeg_op23_op10_op7_chain']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _pr = _prior[-1] if _prior else None
+    _new = _pr[1] if _pr else [_old]
+    if not _new or _new == ["-"]:
+        _new = [_old]
+    _new = [next((n.replace(a, b) for a, b in _ren.items() if n.replace(V, "").startswith(a)), n) for n in _new]
+    if _pr:
+        add(_old, _new, _pr[2], _pr[3] + " || " + _n0d8)
+    else:
+        add(_old, _new, "EQUIVALENT", _n0d8)
+R[:] = [(o, [next((n.replace(a, b) for a, b in _ren.items() if n.replace(V, "").startswith(a)), n) for n in news], v, r) for (o, news, v, r) in R]
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
