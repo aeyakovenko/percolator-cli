@@ -979,6 +979,36 @@ for _old in ['TypedBufferShortfallAccounting.CounterLiquidation.adl_step', 'Type
     else:
         add(_old, _new, "EQUIVALENT", _ndee)
 
+# ---------------- f98e14a..759e546 (TypedVaultWithdraw* -> AbstractVaultWithdraw*; TypedIncClaim* -> AbstractIncClaim*) ----------------
+_n759 = ("759e546: statement + ctx identical modulo module qualifiers TypedVaultWithdraw{Exists,Full,Final,Cpi} -> "
+    "AbstractVaultWithdraw{Exists,Full,Final,Cpi} (Accs, WithdrawSafety, WithdrawPost(Full), payoutOfFull, CpiFoot, ReqPost, "
+    "hwCpi, TrailCursors, trailStartOf - all with byte-identical bodies under strip_ns). Changed deps only lose `private` "
+    "(ActiveSpotCore, terminalWithdrawalAccs/Fixture/Post, withdrawalFixture: bodies identical). Payout <= spot equity / NAV, "
+    "exact payout equations, wind-down exit without live feed and core-op7 linkage therefore unchanged. No new "
+    "sorry/axiom/native_decide; program source unchanged")
+_mv = {"TypedVaultQueueStory.compiled_lp_a_exit_liveness": "AbstractVaultQueueLiveStory.compiled_lp_a_exit_liveness",
+       "TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav": "AbstractVaultDeposit.dispatch_spot_no_dilution_final_nav",
+       "TypedVaultWithdrawSpotSafety.flat_withdraw_safety": "AbstractVaultWithdrawSpotSafety.flat_withdraw_safety",
+       "TypedVaultOpenDelayedDischarge.handleWithdrawVault_open_lp_of_core_op7": "AbstractVaultOpenCompose.handleWithdrawVault_open_lp_of_core_op7",
+       "TypedVaultWithdrawSpotSafety.handleWithdrawVault_winddown_without_live_feed_exists": "AbstractVaultWithdrawSpotSafety.handleWithdrawVault_winddown_without_live_feed_exists",
+       "TypedVaultOpenDelayedDischarge.vault_withdraw_open_lp_of_core_op7": "AbstractVaultOpenCompose.vault_withdraw_open_lp_of_core_op7",
+       "TypedVaultLpOpenWdBridge.open_wd_dispatch_to_pre_cpi": "AbstractVaultPackOpenWdPre.open_wd_dispatch_to_pre_cpi"}
+for _old in ['TypedCancelRequeue.vault_cancel_request_exists', 'TypedVaultCpiDischarge.handleWithdrawVault_end_to_end', 'TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end', 'TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav', 'TypedVaultLpOpenWdBridge.open_wd_dispatch_to_pre_cpi', 'TypedVaultLpStepProof.step_vaultWithdrawCpi_ni', 'TypedVaultOpenDelayedDischarge.handleWithdrawVault_open_lp_of_core_op7', 'TypedVaultOpenDelayedDischarge.vault_withdraw_open_lp_of_core_op7', 'TypedVaultQueueStory.compiled_lp_a_exit_liveness', 'TypedVaultWithdrawSpotSafety.checked_live_spot_equity_equals_nav', 'TypedVaultWithdrawSpotSafety.flat_withdraw_safety', 'TypedVaultWithdrawSpotSafety.handleWithdrawVault_flat_trailing_exists', 'TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity', 'TypedVaultWithdrawSpotSafety.handleWithdrawVault_winddown_without_live_feed_exists', 'TypedVaultWithdrawSpotSafety.mid_ramp_withdrawal_rejection_witness', 'TypedVaultWithdrawSpotSafety.resolved_zero_feed_withdrawal_witness']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _pr = _prior[-1] if _prior else None
+    if _old == "TypedVaultWithdrawSpotSafety.handleWithdrawVault_flat_trailing_exists":
+        add(_old, ["AbstractVaultWithdrawFull.handleWithdrawVault_full_exists"], "SUBSUMED-HELPER",
+            "759e546: deleted alias - at f98e14a it was literally `type_of% @TypedVaultWithdrawFull.handleWithdrawVault_full_exists := "
+            "@...handleWithdrawVault_full_exists`; the full constructor survives (statement identical modulo module qualifier) and "
+            "flat_withdraw_safety (the flat 11+k feed-free safety contract) moved to AbstractVaultWithdrawSpotSafety unchanged"
+            + ((" || history: " + _pr[2] + ": " + _pr[3]) if _pr else ""))
+        continue
+    _new = [_mv[_old]] if _old in _mv else (_pr[1] if _pr else [_old])
+    if _pr:
+        add(_old, _new, _pr[2], _pr[3] + " || " + _n759)
+    else:
+        add(_old, _new, "EQUIVALENT", _n759)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
