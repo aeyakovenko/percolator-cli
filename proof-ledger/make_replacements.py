@@ -1041,6 +1041,17 @@ for _old, _new, _n in [("TypedOp23SettledBatch.dispatch_op23_reducing_batch_sett
     else:
         add(_old, _new, "EQUIVALENT", _n)
 
+# ---------------- 4daf555 (#171: TypedShareLedger* -> AbstractShareLedger*) ----------------
+_n4da = ("4daf555: moved to AbstractShareLedgerVaultTrace; statement identical modulo the module qualifier of the trace relation "
+    "(TypedShareLedgerVaultWithdrawFinal -> AbstractShareLedgerVaultWithdrawFinal.VaultCompiledTraceNoSelf). The step relation "
+    "(AbstractShareLedgerVaultWithdrawFinalC.VaultCompiledStepNoSelf) is byte-identical to the 85709e4 one: execute admits EVERY "
+    "vault opcode (no noSettle, no 10 <= op), and vault_compiled_step_preserves still proves Op 9 by "
+    "vault_compiled_settle_preserves (#198 intact). VaultShareLedgerInv / VaultDeadEvolution / vaultPendingSum identical")
+for _old, _new in [("TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger", "AbstractShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger"),
+                   ("TypedShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable", "AbstractShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable")]:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, [_new], _prior[-1][2] if _prior else "EQUIVALENT", ((_prior[-1][3] + " || ") if _prior else "") + _n4da)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
