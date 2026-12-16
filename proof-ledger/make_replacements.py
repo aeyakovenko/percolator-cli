@@ -899,6 +899,16 @@ for _old in ['TypedOp23BatchDispatch.dispatch_op23_reducing_batch_exists', 'Type
     else:
         add(_old, [_old], "EQUIVALENT", _n3aE)
 
+# ---------------- fc04153 (#171: TypedRewardDb* -> AbstractRewardDb* leaves) ----------------
+add("TypedRewardDbOp1Tail.startEpochTail_tight", ["AbstractRewardDbOp1.startEpochTail_tight_any"], "SUBSUMED-HELPER",
+    "fc04153: old theorem was literally `startEpochTail_tight_any` at pulled = 0 (proof = that term); _any moved to "
+    "AbstractRewardDbOp1 with identical statement (ctx gains only `set_option autoImplicit false`) and covers every pulled amount")
+add("TypedRewardDbOp4Dust.dustStep_spec", ["AbstractRewardDbOp4Close.closeThen_spec"], "SUBSUMED-HELPER",
+    "fc04153: internal step lemma of closeThen (its only caller was closeThen_spec). The surviving compiled "
+    "AbstractRewardDbOp4Close.closeThen_spec concludes ClosePost, whose body is exactly the old dustStep_spec conclusion "
+    "(receipt CLOSED, claimedBids += bidAmt, claimedQuote += payout + dust, pendingClaims + payout + dust = old, "
+    "rolloverQuote += dust, frame outside CloseFootprint) for the whole closeThen; no reward-claim/payout guarantee lost")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
