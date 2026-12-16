@@ -7,9 +7,10 @@ sha256 d18e4480dc6f1c34 (no uncommitted changes); the mainnet DRY too. The Heliu
 command and api-key is masked in every log. NOTHING was sent to mainnet: on mainnet only the read/simulate DRY (mainnet-dry.txt)
 and a read-only `solana program dump` of the six v12 ELFs for the mirror (00b) ran.
 
-MAINNET LIVE 2026-12-16 ~12:07Z; upgrade authority KEPT (the funder, NOT burned: pending the owner's decision): see section 9
-(supersedes "NOTHING was sent to mainnet" above and the "No --live run" / "OPEN / at cutover" items of section 8, which describe
-the rehearsal only).
+MAINNET LIVE 2026-12-16 ~12:07Z: see section 9 (supersedes "NOTHING was sent to mainnet" above and the "No --live run" /
+"OPEN / at cutover" items of section 8, which describe the rehearsal only). Upgrade keys BURNED 2026-12-16 13:50:56-59Z on the
+owner's rule "if we have as much confidence about getting money out as before, burn the keys": see section 10 (supersedes the
+"KEPT ... NOT burned" statements of section 9, which describe the state between 12:07Z and the burn).
 
 VERDICT: devnet PASS end to end on the frozen 85709e4 ELFs.  MAINNET: ****** GO ****** (owner's call to execute), given
   - proofs green at 85709e4 (strict build) and proof ledger @85709e4 0 WEAKER (#198 restored; master 44a2e7a / 9ffeaa0) —
@@ -221,3 +222,34 @@ Nits: the smoke labels the vault's 501 refusals with the insurance-module name `
 vault lockup); the migration wrote upgradeAuthorityNote "KEPT ... (round-5 decision)", replaced with "KEPT pending owner decision".
 Bookkeeping: LEAN_MAINNET -> round-16 ids, README -> round 16 (scripts/lean-round-readme.ts --write, kept-key wording, plus the
 hand-written passages), live-golden test pins round 16 with the funder as upgrade authority.
+
+------------------------------------------------------------------------------------------------------------------------------------
+10. BURN 2026-12-16 13:50:56-59Z (mainnet; round-16 upgrade keys, all six programs; supersedes the KEPT wording of section 9)
+------------------------------------------------------------------------------------------------------------------------------------
+Owner: "if we have as much confidence about getting money out as before, burn the keys". The confidence check: the devnet exit
+proof after the burn (15 / 15b above: 15-EXIT-PROOF-round16-after-burn.txt 46 ok, 0 failed, plus the liquidator takeover
+portfolio) exits the same fund types as round 15's (r15 15: 50 ok) — cross, canary, both insurance and both buffer receipts, the
+vault LP and the liquidator takeover portfolio, user signatures and permissionless instructions only. The 4-check difference
+is round 15's pre-close margin top-ups, which round 16's exit did not need (per the operator's comparison of the two runs).
+before    mainnet-dump-before-burn.txt  read-only `solana program dump` + `program show` of the six round-16 ids, taken right
+                                        before the burn (the file carries no timestamp): all six MATCH the pins, rest of the
+                                        account zero (tailnonzero=0), authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK.
+13:50:56-59Z mainnet-burn.txt           `solana program set-upgrade-authority <id> --final` x 6; `program show` -> Authority: none x 6.
+
+ROUND-16 PROGRAM IDS (all "Authority: none"; former authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK):
+  percolator          Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65  113664 a79323f1...  burn 46sPazfqDhDZhW6e4hKqDxfv1WDZtNuA4vn3YwfyLpVXgGFWTNF5DsRM17afam9x8os3b9HnvPFUZic8qi5ppin4 (slot 482227765)
+  oracle_adapter      CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9   25152 2b4c1e5a...  burn 8QaAovnQzhwdHc5SJP6FkPkctcvWX3d4B9TNdhGXjpSYDJJLFoUA1mkWQ3aioC2ERv9VwJZzcf5KaugntPczVgn (slot 482227768)
+  reward_module       4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf   38280 90d26feb...  burn 2byYMC4L5jx6GSdn3Dy2Uq5ZTc3Nm9Xorwfd7ymtUU9ThZsHs9vAsDDNj8Anj78rf8f8SEi2rxjaULvGWYir5MH6 (slot 482227770)
+  insurance_module    AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo   28056 6602dad3...  burn 642k2ZSqUq4vKzXrffzAreBFCBAZG2QHCmkUytptn9Ai9tGsvMBKxi2VB7qEtqxqRxbfxwQVJmsQPV99f2vEwDSG (slot 482227773)
+  oracle_amm_matcher  3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap   35472 763e3465...  burn 48GyBmYQWDRsGShCwSjvJXBiZNmZR8huS2qUKvEeae2cseirYQmJVEAnrYQhEg9MAWQuU1q461g93jdaRGKpa43K (slot 482227776)
+  percolator_vault    8iWfuWa3sVUDsmhUDBTtU15nzQr9Z5tnn3urEs5SgQKp   69120 abffc019...  burn 2XHiUEJxJtWHgc1i8D1noRWUdQwrJcG1nvn4zzZcMqJZkeiLHxxVBkn1wU5aSsJf4VdLgPaqAzQoTLrogQ2Gjm34 (slot 482227779)
+  Burn signatures found read-only afterwards (getSignaturesForAddress on each programdata account, latest after 13:30Z: loader
+  SetAuthority (tag 4) with accounts [programdata, former authority] and no new authority, err null; block times 13:50:56Z ..
+  13:50:59Z) and recorded in lean-mainnet-v13.json upgradeAuthorityBurn.
+Manifest bookkeeping (lean-mainnet-v13.json): upgradeAuthority / programs.*.upgradeAuthority null, formerUpgradeAuthority the
+funder, upgradeAuthorityBurnedAt 2026-12-16T13:50:59Z (last block time), upgradeAuthorityBurn.{signatures, slots, slotByProgram},
+new standingRule "admin free, immutable code ... BURNED ..." (the KEPT standingRule and upgradeAuthorityNote moved to
+upgradeAuthorityHistory; standingRuleAtLaunch and mainnetDumpAfterSmoke unchanged: they record the state at their time).
+Bookkeeping: README -> round 16 burned (scripts/lean-round-readme.ts --write, burned-model wording, plus the hand-written
+passages), live-golden test asserts round 16 authority none with a burn signature per program (as for round 15). The bookkeeping
+itself was read-only on mainnet (signature lookup only); no process was started or stopped.

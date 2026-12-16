@@ -6,8 +6,8 @@
 import { PublicKey } from "@solana/web3.js";
 
 // ---------- deployed programs (mainnet-beta, round 16: round 15's source + the #194 vault op 9, bytes built --certify-strict at
-// percolator-lean 85709e4 (proofs green at 85709e4), NEW ids, upgrade authority KEPT (the funder; NOT burned, pending the owner's
-// decision); ids, hashes and accounts: lean-mainnet-v13.json). Round 15's ids (retired, upgrade keys burned 2026-12-16) are in
+// percolator-lean 85709e4 (proofs green at 85709e4), NEW ids, upgrade keys BURNED 2026-12-16 ~13:50 UTC
+// (formerly the funder); ids, hashes and accounts: lean-mainnet-v13.json). Round 15's ids (retired, upgrade keys burned 2026-12-16) are in
 // lean-mainnet-v12.json; scripts that act on round 15 read that manifest directly. ----------
 export const LEAN_MAINNET = {
   percolator: new PublicKey("Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65"),

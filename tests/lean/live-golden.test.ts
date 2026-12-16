@@ -51,9 +51,10 @@ test("live golden: the snapshot exercises the paths that matter (not a golden of
   assert.ok(bundles.some((b) => !b.liq.ok && b.liq.err === "invalidParams"), "mode 0 on a solvent leg is refused");
 });
 
-test("abi: LEAN_CODE is the round-16 build (85709e4: round 15's bytes except the #194 vault op 9) that lean-mainnet-v13.json records on the ids LEAN_MAINNET names (upgrade authority KEPT: the funder); rounds 15, 14, 13, 12 and 11 are retired; every manifest is of this ABI", () => {
-  // Round 16 (lean-mainnet-v13.json, hashes read back from chain after the smoke) runs exactly the pinned build (85709e4); its
-  // upgrade authority is the funder, KEPT pending the owner's decision (NOT burned). Round 15 (lean-mainnet-v12.json, upgrade
+test("abi: LEAN_CODE is the round-16 build (85709e4: round 15's bytes except the #194 vault op 9) that lean-mainnet-v13.json records on the ids LEAN_MAINNET names (upgrade keys burned 2026-12-16); rounds 15, 14, 13, 12 and 11 are retired; every manifest is of this ABI", () => {
+  // Round 16 (lean-mainnet-v13.json, hashes read back from chain after the smoke and before the burn) runs exactly the pinned
+  // build (85709e4); its upgrade keys (formerly the funder) were burned 2026-12-16 ~13:50Z on the owner's rule "if we have as
+  // much confidence about getting money out as before, burn the keys" (the KEPT text is in upgradeAuthorityHistory). Round 15 (lean-mainnet-v12.json, upgrade
   // keys burned 2026-12-16; bytes a653dcf, proofs green at 6e14984) runs five of the six pinned ELFs byte for byte; only its
   // vault (a5dd64b bytes: no op 9) differs. Round 14 (lean-mainnet-v11.json) ran round 15's bytes except the core (a5dd64b:
   // op 13 needs oi == 0 on an ACTIVE market). Round 13 (lean-mainnet-v10.json) ran round 14's bytes except the vault (pre-#181 op 8).
@@ -75,11 +76,13 @@ test("abi: LEAN_CODE is the round-16 build (85709e4: round 15's bytes except the
   assert.equal(r16.commit, "85709e4");
   assert.ok(r16.round16CompleteAt, "round 16 migration finished");
   assert.ok(r16.smoke?.queueFinished, "round 16 smoke finished");
-  // round 16: upgrade authority KEPT (the funder), not burned
-  assert.equal(r16.upgradeAuthority, FUNDER, "round 16 upgrade authority is the funder (kept)");
-  assert.equal(r16.upgradeAuthorityBurnedAt, null, "round 16 upgrade keys NOT burned");
-  assert.equal(r16.upgradeAuthorityBurn, undefined, "no round-16 burn recorded");
-  assert.match(r16.standingRule, /KEPT PENDING OWNER DECISION/i);
+  // round 16: upgrade keys burned (formerly the funder), like round 15
+  assert.equal(r16.upgradeAuthority, null, "round 16 upgrade keys burned");
+  assert.equal(r16.formerUpgradeAuthority, FUNDER, "round 16's former upgrade authority is the funder");
+  assert.equal(r16.upgradeAuthorityBurnedAt, "2026-12-16T13:50:59Z", "round 16 burn time (last SetAuthority block time)");
+  assert.match(r16.standingRule, /BURNED/);
+  assert.doesNotMatch(r16.standingRule, /KEPT PENDING OWNER DECISION/i);
+  assert.match(r16.upgradeAuthorityHistory[0].standingRule, /KEPT PENDING OWNER DECISION/i, "the pre-burn KEPT text is kept as history");
   assert.equal(r15.upgradeAuthority, null, "round 15 upgrade keys burned");
   assert.equal(r14.upgradeAuthority, null, "round 14 upgrade keys burned");
   assert.equal(r13.upgradeAuthority, null, "round 13 upgrade keys burned");
@@ -87,7 +90,9 @@ test("abi: LEAN_CODE is the round-16 build (85709e4: round 15's bytes except the
   for (const p of LEAN_PROGRAMS) {
     assert.equal(r16.programs[p].sha256, LEAN_CODE[p].sha256, `${p}: round 16 runs the pinned bytes`);
     assert.equal(Number(r16.programs[p].len), LEAN_CODE[p].len, `${p}: round 16 code length`);
-    assert.equal(r16.programs[p].upgradeAuthority, FUNDER, `${p}: round 16 upgrade authority = the funder (kept)`);
+    assert.equal(r16.programs[p].upgradeAuthority, null, `${p}: round 16 upgrade key burned`);
+    assert.equal(r16.programs[p].formerUpgradeAuthority, FUNDER, `${p}: round 16 former upgrade authority = the funder`);
+    assert.ok(r16.upgradeAuthorityBurn.signatures[p], `${p}: round-16 burn signature recorded`);
     assert.notEqual(r16.programs[p].id, r15.programs[p].id, `${p}: round 16 is on NEW program ids`);
     assert.equal(r15.programs[p].sha256 === LEAN_CODE[p].sha256, p !== "percolator_vault", `${p}: round 15 ran the pinned bytes iff it is not the vault`);
     assert.equal(Number(r15.programs[p].len) === LEAN_CODE[p].len, p !== "percolator_vault", `${p}: round 15 code length`);

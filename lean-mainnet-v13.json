@@ -263,41 +263,47 @@
       "id": "Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65",
       "sha256": "a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26",
       "len": 113664,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_adapter": {
       "id": "CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9",
       "sha256": "2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182",
       "len": 25152,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "reward_module": {
       "id": "4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf",
       "sha256": "90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097",
       "len": 38280,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "insurance_module": {
       "id": "AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo",
       "sha256": "6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164",
       "len": 28056,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "oracle_amm_matcher": {
       "id": "3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap",
       "sha256": "763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc",
       "len": 35472,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     },
     "percolator_vault": {
       "id": "8iWfuWa3sVUDsmhUDBTtU15nzQr9Z5tnn3urEs5SgQKp",
       "sha256": "abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2",
       "len": 69120,
-      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
+      "upgradeAuthority": null,
+      "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK"
     }
   },
-  "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
-  "upgradeAuthorityNote": "KEPT pending owner decision (not burned; owner has not authorized a burn as of 2026-12-16): the funder is the upgrade authority of all six round-16 programs, the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address. Rounds 11-15 are burned on their own ids.",
+  "upgradeAuthority": null,
+  "upgradeAuthorityNote": "Burned on owner request 2026-12-16 ('if we have as much confidence about getting money out as before, burn the keys'). Round 16 is immutable: a future program change = a new round on new ids.",
   "abi": "v2",
   "commit": "85709e4",
   "round": 16,
@@ -769,7 +775,7 @@
     "delaySlots": "2800",
     "note": "Market.bufferAuth of the round-16 markets is the insurance module's BUFFER pool PDA (kind 1, seed \"buf_pool\"): the buffer is LP shares, ours on markets.<sym>.bufReceipt, out only through RequestWithdraw + 2800 slots + Withdraw. The funder's core op 25 is refused (102)."
   },
-  "standingRule": "admin free but reversible, and max risk positions: no admin key over market rules or users funds (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). Round 16 = round 15's program source plus the vault fix for percolator-lean #194 (vault Op 9 SettleMaturedWithdrawVault: anybody settles a MATURED queued vault withdrawal, the whole request, paid only to the owner's own token account at min(live value, the request's exit cap); a departed LP's dust request can no longer pin op 8), bytes built at percolator-lean 85709e4 with lean-svm --certify-strict, proofs green at 85709e4 (#198: op 9 in the vault traces); five ELFs byte-identical to round 15's, only the vault changed (abffc019, 69120 B); every ELF sha256 is the one the certified-ELF theorems name. Trust boundary: those theorems take the compiled artifact and the source correspondence (Lean-to-LCNF) as hypotheses (percolator-lean #169); the Lean front end and the sBPF VM model remain trusted. UPGRADE AUTHORITY KEPT PENDING OWNER DECISION: the funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK is the upgrade authority of all six round-16 programs (read back on mainnet 2026-12-16T12:19:37Z, lean-devnet/r16-rehearsal-85709e4/mainnet-dump-after-smoke.txt); it can replace program code and is disclosed; the owner has not authorized a burn, so round 16 is NOT immutable. Our other lever is our own receipts (insurance pools, buffer pools, the LP vault), each behind its withdraw delay like anybody's. Exit for every fund type with the keys burned was rehearsed on devnet (lean-devnet/r16-rehearsal-85709e4/REPORT.txt).",
+  "standingRule": "admin free, immutable code, max risk positions: no admin key over market rules or users funds (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). Round 16 = round 15's program source plus the vault fix for percolator-lean #194 (vault Op 9 SettleMaturedWithdrawVault: anybody settles a MATURED queued vault withdrawal, the whole request, paid only to the owner's own token account at min(live value, the request's exit cap); a departed LP's dust request can no longer pin op 8), bytes built at percolator-lean 85709e4 with lean-svm --certify-strict, proofs green at 85709e4 (#198: op 9 in the vault traces); five ELFs byte-identical to round 15's, only the vault changed (abffc019, 69120 B); every ELF sha256 is the one the certified-ELF theorems name. Trust boundary: those theorems take the compiled artifact and the source correspondence (Lean-to-LCNF) as hypotheses (percolator-lean #169); the Lean front end and the sBPF VM model remain trusted. All six program upgrade keys were BURNED 2026-12-16T13:50:59Z on owner request (upgradeAuthorityBurn; former authority the funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK): round 16 is immutable. Why: the owner's rule was 'if we have as much confidence about getting money out as before, burn the keys', and the devnet exit proof after the burn (lean-devnet/r16-rehearsal-85709e4/15-EXIT-PROOF-round16-after-burn.txt, 46 ok, 0 failed, plus 15b: the liquidator takeover portfolio) exits the same fund types as round 15's (50 ok; the 4 extra checks there were pre-close margin top-ups that round 16 did not need): cross, canary, both insurance and both buffer receipts, the vault LP and the liquidator takeover portfolio, with user signatures and permissionless instructions only. Before the burn every on-chain ELF == its pin, rest of the account zero (lean-devnet/r16-rehearsal-85709e4/mainnet-dump-before-burn.txt).",
   "parameters": {
     "imBps": "500",
     "mmBps": "250",
@@ -1105,7 +1111,7 @@
     }
   },
   "standingRuleAtLaunch": "admin free but reversible, and max risk positions: no admin key over market rules or users' funds (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). Our recovery levers, disclosed and kept: (1) the program upgrade authority of the six NEW round-16 programs (the funder; not burned), (2) our own receipts (insurance pools, buffer pools, the LP vault), each behind its withdraw delay like anybody's. Round 16 moves the round onto percolator-lean 85709e4 (round 15's bytes + the #194 vault op 9) on new program ids: round 15's programs are immutable",
-  "upgradeAuthorityBurnedAt": null,
+  "upgradeAuthorityBurnedAt": "2026-12-16T13:50:59Z",
   "proofsGreenAt": "85709e4",
   "proofsNote": "bytes 85709e4 (frozen strict-certified ELFs /home/ubuntu/build-tree/frozen-85709e4; the vault translation / lowering / optimisation / refinement CERTIFIED), proofs green at 85709e4 and proof ledger @85709e4 0 WEAKER (#198 fixed at 85709e4: op 9 in the vault traces) — as stated by the gate (lean-devnet/r16-rehearsal-85709e4/REPORT.txt section 1)",
   "previousLiquidatorWithdraw": {
@@ -1121,5 +1127,37 @@
     "at": "2026-12-16T12:19:37Z",
     "log": "lean-devnet/r16-rehearsal-85709e4/mainnet-dump-after-smoke.txt",
     "result": "all six == frozen-85709e4 == programs.*.sha256, rest of each account zero, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (kept)"
-  }
+  },
+  "formerUpgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+  "upgradeAuthorityBurn": {
+    "command": "solana program set-upgrade-authority <program id> --final (one BPF upgradeable loader SetAuthority per program, no new authority, signed by the former authority)",
+    "signatures": {
+      "percolator": "46sPazfqDhDZhW6e4hKqDxfv1WDZtNuA4vn3YwfyLpVXgGFWTNF5DsRM17afam9x8os3b9HnvPFUZic8qi5ppin4",
+      "oracle_adapter": "8QaAovnQzhwdHc5SJP6FkPkctcvWX3d4B9TNdhGXjpSYDJJLFoUA1mkWQ3aioC2ERv9VwJZzcf5KaugntPczVgn",
+      "reward_module": "2byYMC4L5jx6GSdn3Dy2Uq5ZTc3Nm9Xorwfd7ymtUU9ThZsHs9vAsDDNj8Anj78rf8f8SEi2rxjaULvGWYir5MH6",
+      "insurance_module": "642k2ZSqUq4vKzXrffzAreBFCBAZG2QHCmkUytptn9Ai9tGsvMBKxi2VB7qEtqxqRxbfxwQVJmsQPV99f2vEwDSG",
+      "oracle_amm_matcher": "48GyBmYQWDRsGShCwSjvJXBiZNmZR8huS2qUKvEeae2cseirYQmJVEAnrYQhEg9MAWQuU1q461g93jdaRGKpa43K",
+      "percolator_vault": "2XHiUEJxJtWHgc1i8D1noRWUdQwrJcG1nvn4zzZcMqJZkeiLHxxVBkn1wU5aSsJf4VdLgPaqAzQoTLrogQ2Gjm34"
+    },
+    "slots": "482227765 .. 482227779 (2026-12-16T13:50:56Z .. 13:50:59Z); found read-only via getSignaturesForAddress on each programdata account (SetAuthority, newAuthority none, err null)",
+    "slotByProgram": {
+      "percolator": 482227765,
+      "oracle_adapter": 482227768,
+      "reward_module": 482227770,
+      "insurance_module": 482227773,
+      "oracle_amm_matcher": 482227776,
+      "percolator_vault": 482227779
+    },
+    "verified": "solana program show: Authority none on all six (2026-12-16), lean-devnet/r16-rehearsal-85709e4/mainnet-burn.txt; before the burn every on-chain ELF == its pin, rest of the account zero, authority the funder (mainnet-dump-before-burn.txt)",
+    "rehearsal": "lean-devnet/r16-rehearsal-85709e4/REPORT.txt (devnet: all six keys burned, every round-16 fund type exited with user signatures only, incl. the liquidator takeover portfolio: 15-EXIT-PROOF-round16-after-burn.txt 46 ok, 15b)",
+    "ownerDecision": "'if we have as much confidence about getting money out as before, burn the keys' (2026-12-16)"
+  },
+  "upgradeAuthorityHistory": [
+    {
+      "until": "2026-12-16T13:50:59Z",
+      "upgradeAuthority": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+      "upgradeAuthorityNote": "KEPT pending owner decision (not burned; owner has not authorized a burn as of 2026-12-16): the funder is the upgrade authority of all six round-16 programs, the one key that can replace program code. Every market / oracle / insurance / buffer / reward role is zero or a program-derived address. Rounds 11-15 are burned on their own ids.",
+      "standingRule": "admin free but reversible, and max risk positions: no admin key over market rules or users funds (oracleAuth / insuranceAuth / bufferAuth / rewardRecipient are program-derived addresses, the OracleAmm ctx is ownerless, its LP is an adminless PercolatorVault; insurance LP, buffer LP and vault LP are permissionless). Round 16 = round 15's program source plus the vault fix for percolator-lean #194 (vault Op 9 SettleMaturedWithdrawVault: anybody settles a MATURED queued vault withdrawal, the whole request, paid only to the owner's own token account at min(live value, the request's exit cap); a departed LP's dust request can no longer pin op 8), bytes built at percolator-lean 85709e4 with lean-svm --certify-strict, proofs green at 85709e4 (#198: op 9 in the vault traces); five ELFs byte-identical to round 15's, only the vault changed (abffc019, 69120 B); every ELF sha256 is the one the certified-ELF theorems name. Trust boundary: those theorems take the compiled artifact and the source correspondence (Lean-to-LCNF) as hypotheses (percolator-lean #169); the Lean front end and the sBPF VM model remain trusted. UPGRADE AUTHORITY KEPT PENDING OWNER DECISION: the funder A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK is the upgrade authority of all six round-16 programs (read back on mainnet 2026-12-16T12:19:37Z, lean-devnet/r16-rehearsal-85709e4/mainnet-dump-after-smoke.txt); it can replace program code and is disclosed; the owner has not authorized a burn, so round 16 is NOT immutable. Our other lever is our own receipts (insurance pools, buffer pools, the LP vault), each behind its withdraw delay like anybody's. Exit for every fund type with the keys burned was rehearsed on devnet (lean-devnet/r16-rehearsal-85709e4/REPORT.txt)."
+    }
+  ]
 }

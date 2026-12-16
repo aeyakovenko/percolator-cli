@@ -8,8 +8,8 @@
  * USDC token account, after lockup + unlock), so a departed LP's dust request can no longer pin op 8 (CancelVaultAmmExit,
  * still refused 515 while anything is queued: #189). percolator, oracle_adapter, reward_module, insurance_module and
  * oracle_amm_matcher are BYTE-IDENTICAL to round 15's ELFs; only percolator_vault differs. ABI / layouts / every other
- * error code are round 15's. LIVE on mainnet since 2026-12-16 ~12:07 UTC on NEW ids (lean-mainnet-v13.json); upgrade authority
- * KEPT (the funder, NOT burned: pending the owner's decision). Round 15 (retired: a653dcf bytes on the ids lean-mainnet-v12.json
+ * error code are round 15's. LIVE on mainnet since 2026-12-16 ~12:07 UTC on NEW ids (lean-mainnet-v13.json); upgrade keys
+ * BURNED 2026-12-16 ~13:50 UTC (formerly the funder). Round 15 (retired: a653dcf bytes on the ids lean-mainnet-v12.json
  * records, upgrade keys burned 2026-12-16; its vault has NO op 9: 123) is verified from that manifest inside
  * scripts/lean-mainnet-r16-migrate.ts only. History: round 15 moved off round 14 (a5dd64b, lean-mainnet-v11.json; #192 core
  * op 13 dust clear) with scripts/lean-mainnet-r15-migrate.ts; round 14 off round 13 (1fe22d9, lean-mainnet-v10.json; its
@@ -67,7 +67,7 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
 /** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 16 (LIVE since 2026-12-16,
- *  lean-mainnet-v13.json; upgrade authority KEPT, not burned): round 15's program source + the #194 vault Op 9
+ *  lean-mainnet-v13.json; upgrade keys burned 2026-12-16): round 15's program source + the #194 vault Op 9
  *  (SettleMaturedWithdrawVault), strict-certified at 85709e4. Round 15's programs (a653dcf bytes, lean-mainnet-v12.json
  *  records their len / sha256 — the r16 migration reads them from there as OLD_CODE) are retired; LEAN_MAINNET
  *  (constants.ts) names the round-16 ids. */

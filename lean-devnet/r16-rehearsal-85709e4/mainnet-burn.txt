@@ -1,0 +1,31 @@
+# 2026-12-16T13:50:56Z burn round-16 upgrade authorities (owner: 'if we have as much confidence about getting money out as before, burn the keys')
+== percolator Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65
+Account Type: Program
+Authority: none
+
+Authority: none
+== oracle_adapter CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9
+Account Type: Program
+Authority: none
+
+Authority: none
+== reward_module 4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf
+Account Type: Program
+Authority: none
+
+Authority: none
+== insurance_module AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo
+Account Type: Program
+Authority: none
+
+Authority: none
+== oracle_amm_matcher 3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap
+Account Type: Program
+Authority: none
+
+Authority: none
+== percolator_vault 8iWfuWa3sVUDsmhUDBTtU15nzQr9Z5tnn3urEs5SgQKp
+Account Type: Program
+Authority: none
+
+Authority: none
