@@ -813,6 +813,27 @@ _o, _news, _v, _r = _prior[-1]
 add(_old, ["AbstractVaultPackCompiled.witness_vaultSetMatcherCpi_headline"], _v,
     _r + " || 5ad2e70: moved to AbstractVaultPackCompiled; statement, ctx and every reachable definition identical")
 
+# ---------------- 85709e4..aba5f68 (#176 Core share frame, OpenStep/AuthenticModule collapses, #198 follow-up) ----------------
+_nabaL = ("aba5f68: replacement AbstractCoreLiqBridge.liq_commit_effect only GAINED a conjunct (every account is untouched or "
+    "stays program/SPL-token owned) - hypotheses and all prior conclusions identical; STRONGER")
+_nabaM = ("aba5f68: replacement AbstractCoreOp23.matcher_commit_effect only GAINED a conjunct (the matcher ctx account exists and "
+    "is not program-owned) - hypotheses and all prior conclusions identical; STRONGER")
+_nabaW = ("aba5f68: statement + ctx unchanged; changed deps OiLeRawMkt / LegWellFormed moved to AbstractCoreSpecDefs byte-identical, "
+    "IsRetiredAcct / progMarketLegs bodies unchanged")
+for _old, _n in [("TypedBufferShortfallAccounting.transaction_settlement_origin", _nabaL),
+                 ("TypedBufferShortfallAccounting.CounterLiquidation.compiled_liquidation_charge_effect", _nabaL),
+                 ("TypedBufferShortfallAccounting.CounterTrade.matcher_counter_frame", _nabaM),
+                 ("TypedBufferShortfallAccounting.compiled_matcher_first_counter_frame", _nabaM),
+                 ("TypedBufferShortfallAccounting.nonbankrupt_ops_never_charge_buffer", _nabaM),
+                 ("TypedResolveDebtTrace.genesis_agaveTrace_establishes_marketDebtHistory", _nabaW),
+                 ("TypedResolveDebtTrace.genesis_debtChainTrace_establishes_marketDebtHistory", _nabaW),
+                 ("TypedWindDownReachablePlan.reachable_winddown_composed_exit_from_genesis", _nabaW),
+                 ("TypedWindDownGenesisFull.winddown_composed_exit_from_genesis_book", _nabaW),
+                 ("TypedWindDownFlatClaimantWitness.witness_flat_claimant_winddown_resolve_claim", _nabaW)]:
+    _prior = [r for r in R if r[0] == V + _old]
+    _o, _news, _v, _r = _prior[-1]
+    add(_old, _news, _v, _r + " || " + _n)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
