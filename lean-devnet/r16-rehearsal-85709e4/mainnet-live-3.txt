@@ -1,0 +1,265 @@
+# 2026-12-16T12:07:37Z MAINNET LIVE smoke; HEAD 2032f08; script sha256 d18e4480dc6f1c34
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+R16-MIGRATE LIVE on mainnet: lean-mainnet-v12.json (round 15) -> lean-mainnet-v13.json, state lean-mainnet-v13.migrate-state.json; NEW program ids from /home/ubuntu/build-tree/frozen-85709e4 (the 85709e4 pins), new keys /home/ubuntu/.config/solana/lean-v2-85709e4; new pools: insurance cooldown 0 + delay 2800 / buffer delay 2800 slots; new vault: lockup 2800 + delay 2800; ctx cooldown 2800
+
+[0 preflight]
+  OPERATOR: the round-15 keepers and liquidator keep running through steps 1-3 (oracle fresh, the open cross protected; this script also cranks Pyth itself when a mark is older than 25 slots). Stop them AFTER step 3 and BEFORE step 4 (pause files first: cron restarts them). The numbered steps are printed at the end of the DRY.
+
+[0a the round-15 programs (immutable: code == lean-mainnet-v12.json, upgrade authority burned)]
+  OK   round-15 percolator 6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs: code sha256 a79323f143268571… == the lean-mainnet-v12.json record (113664 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-15 oracle_adapter C71HyzAJHbL6Ns6i6TJFcyvxnBMSjnkNKLFTNDBxGrhG: code sha256 2b4c1e5a6cffe486… == the lean-mainnet-v12.json record (25152 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-15 reward_module 3WPqWQewPvaAE95gNDu5Qx3CGz1d7Lfdd4co3kx9XJNx: code sha256 90d26feb8c8fe1aa… == the lean-mainnet-v12.json record (38280 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-15 insurance_module Hzz3qGhzkeBi4DokiE8VH9BamtFEdcnajXVBnNteidm8: code sha256 6602dad35552568a… == the lean-mainnet-v12.json record (28056 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-15 oracle_amm_matcher 5iFvgV1nGUtrjxpdeDMKYHJPNYhh4mzUafNVsExHXBYt: code sha256 763e3465f58fa70b… == the lean-mainnet-v12.json record (35472 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+  OK   round-15 percolator_vault 4pBnBf34PnxEdSmg7xrvRcUkCuXoyMV6JMQHKhzE6AJg: code sha256 593c60c71659f3d5… == the lean-mainnet-v12.json record (63288 B), upgrade authority NONE (burned): nothing is upgraded, the exits below run on this code
+
+[0b the six NEW programs (85709e4; key dir /home/ubuntu/.config/solana/lean-v2-85709e4; ELFs /home/ubuntu/build-tree/frozen-85709e4)]
+  OK   percolator: LOCAL ELF 113664 B sha256 a79323f143268571… == abi.ts PIN 113664 B a79323f143268571…; NEW id Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65 ALREADY DEPLOYED == the pin, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   oracle_adapter: LOCAL ELF 25152 B sha256 2b4c1e5a6cffe486… == abi.ts PIN 25152 B 2b4c1e5a6cffe486…; NEW id CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9 ALREADY DEPLOYED == the pin, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   reward_module: LOCAL ELF 38280 B sha256 90d26feb8c8fe1aa… == abi.ts PIN 38280 B 90d26feb8c8fe1aa…; NEW id 4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf ALREADY DEPLOYED == the pin, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   insurance_module: LOCAL ELF 28056 B sha256 6602dad35552568a… == abi.ts PIN 28056 B 6602dad35552568a…; NEW id AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo ALREADY DEPLOYED == the pin, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   oracle_amm_matcher: LOCAL ELF 35472 B sha256 763e3465f58fa70b… == abi.ts PIN 35472 B 763e3465f58fa70b…; NEW id 3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap ALREADY DEPLOYED == the pin, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   percolator_vault: LOCAL ELF 69120 B sha256 abffc0196a2bdc86… == abi.ts PIN 69120 B abffc0196a2bdc86…; NEW id 8iWfuWa3sVUDsmhUDBTtU15nzQr9Z5tnn3urEs5SgQKp ALREADY DEPLOYED == the pin, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+  OK   gate before the preflight: 3 portfolios are ours (the LP via our vault); 2 other portfolio(s) on the round-15 Dex are never named; nobody else holds a pool receipt, a vault share or a position that this migration would abandon
+
+[0c the round-15 markets]
+  OK   old BTC 4mX9rPL8QGC3E66WDS3ttrPyQoevqtrgk9gfagnwXx4L (id 1): Active, mark $43943.294631, oracle age 466 slots, oi 0/0, IM 500 / MM 250; insurance $0.001000 (fronted $0.000000), buffer $0.001000, reward pot $1.288758; all four authorities program-derived
+  OK   old ETH FGhcHZkFJ4s9j7s3bfEd3J8M3u2HpbxeGxKA3Xb5x3Kp (id 2): Active, mark $1372.039569, oracle age 466 slots, oi 0/0, IM 500 / MM 250; insurance $0.001000 (fronted $0.000000), buffer $0.001000, reward pot $1.284448; all four authorities program-derived
+
+[0d every account of insurance_module Hzz3qGhzkeBi4DokiE8VH9BamtFEdcnajXVBnNteidm8, percolator_vault 4pBnBf34PnxEdSmg7xrvRcUkCuXoyMV6JMQHKhzE6AJg, oracle_amm_matcher 5iFvgV1nGUtrjxpdeDMKYHJPNYhh4mzUafNVsExHXBYt]
+  round-15 BTC insurance pool 2UAQdJPYrWUfm5iX2cwnXbErbek6ZrfXDeEPLVu7EFyN (168 B, kind 0, cooldown 0, withdraw delay 2800): cash $0.001000 + fronted $0.000000; totalShares 1000 = receipts 0 + 1000 dead
+  round-15 BTC buffer pool AVzkVLPy9F5QQEwWHoPhAuzSXqSD3PvGVMtyVF3Zx7WQ (168 B, kind 1, cooldown 0, withdraw delay 2800): cash $0.001000; totalShares 1000 = receipts 0 + 1000 dead
+  round-15 ETH buffer pool BwEZSiUJfTK1aR66mT3mQZXR4HBigC1PzeSh2CcF54vQ (168 B, kind 1, cooldown 0, withdraw delay 2800): cash $0.001000; totalShares 1000 = receipts 0 + 1000 dead
+  round-15 ETH insurance pool D6PqQkauEjF1SbY3K9doMfGvmFyyvKKCXAKL2bSnvjb7 (168 B, kind 0, cooldown 0, withdraw delay 2800): cash $0.001000 + fronted $0.000000; totalShares 1000 = receipts 0 + 1000 dead
+  OK   the 4 round-15 pools of the manifest are accounts of the insurance module (4 pool(s) and 0 receipt(s) of that layout in all; the others belong to retired rounds: not touched)
+  vault B1sqp5KRvv8nnn5BnFshYfmGdBiqidvhBJgyExLM5cHf (the round-15 LP vault): 304 B, bound to ctx B6PmnBm2… (1856 B), totalShares 1000, totalPendingShares 0 (0 receipt(s)), lockup 2800, withdraw delay 2800, portfolio 7JYSoJL9b91aeBmRyuAcp5sD8NovLnEhZudm6iZ4gTxf NAV $0.001006 [flat]
+  OK   #194 round-15 vault B1sqp5KR…: totalPendingShares 0 = ours 0 + FOREIGN 0 (0 foreign receipt(s) with shares); no AMM exit armed (exitRequestSlot 0). The wind-down never sends op 7 / op 8 / op 9 (WithdrawVault of our shares with the LP flat; the round-15 vault has no op 9: only a share's owner can clear it), so a queued share cannot block it; a FOREIGN queued share is still a third party = STOP
+  ours        ctx B6PmnBm2HcGFehNJBH6eXfWyDUa6ekBAYiGteRF9WC3f 1856 B: LP 7JYSoJL9b91aeBmRyuAcp5sD8NovLnEhZudm6iZ4gTxf (owner G9SfTSxg…, equity $0.001006, [flat])  <- the round-15 ctx
+  OK   the three programs own: 4 pool(s), 0 pool receipt(s), 1 304 B vault(s), 0 vault receipt(s), 1 ctx(s) of 1856 B; 0 account(s) of older layouts / frozen vaults (nothing to do), 0 never-used zeroed, 0 closed
+
+[0e who is on the round-15 Dex]
+  ours        72nCkkwprqNJZQzMEeoAucqrSfyDqx9ui7dN9YYRT4bU canary (owner A3Mu2nQd…): capital $0.000000 + locked $0.000000; flat
+  ours        7JYSoJL9b91aeBmRyuAcp5sD8NovLnEhZudm6iZ4gTxf ammLp (owner G9SfTSxg…): capital $0.001006 + locked $0.000000; flat
+  ours        96EwEmRR259SXocUS8iTeTJ6w3i3TcTUrPXonwoXL8yd userCross (owner A3Mu2nQd…): capital $0.000000 + locked $0.000000; flat
+  NOTE OPERATOR ITEM: the round-15 liquidator takeover portfolio 4KHdz5NjWUsuoYN31s9xjbvLuYGAqkhxxYDrSnCwZvsL (owner DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa) holds $0.000000 [flat] — ours, but the LIQUIDATOR key's (this script signs with the funder only): withdraw it with that key once the round-15 liquidator is stopped; the new Dex gets a new takeover portfolio of $80.000000 in step 4 (inside the reserve)
+  OK   THIRD-PARTY GATE: nobody else holds a receipt in the four round-15 pools, a share of the round-15 vault, or a leg on the round-15 Dex (2 other portfolio(s), 1 of them the liquidator's)
+  still to do (ours, steps 2-3): nothing
+
+[0f the money, the waits and the plan]
+  OK   the round-15 LP 7JYSoJL9b91aeBmRyuAcp5sD8NovLnEhZudm6iZ4gTxf (our vault's) [flat] holds exactly the other side of our 2 position(s): closing them leaves it flat
+  comes back: 0 pool receipt(s) (insurance + buffer) $0.000000 (cash value) + cross + canary $0.000000 + our vault shares $0.000000 (0 of 1000, LP equity $0.001006) - closing fees ~$0.000000 + already in the wallet $15.068706 = ~$15.068706; plus 0.00000 SOL of receipt rent
+  left behind: the 1,000 dead shares of each of the four round-15 pools and of the round-15 vault (~$0.005), the old markets' reward pots ($2.573206), the rent of the old pools / vault / ctx / markets / programs (immutable: no close)
+  NEW per-target size: floor(($15.068706 - $15.000000 smoke reserve - $10.000000 new canary - $80.000000 new liquidator takeover portfolio) / 10) to the cent = $637.780000 x 10 = $6377.800000: insurance receipts x 2, buffer receipts x 2, cross portfolio + vault LP = 6 targets; the funder's own $208.002310 USDC is not used — FIXED in the state file
+  TARGET's anchor: BASELINE = the funder's USDC at the first passing preflight of the executing run (fixed: $208.002310); RECOVERED = the wallet after step 3 - BASELINE. The wallet must neither receive nor send USDC from elsewhere until step 4 prints TARGET
+  WAITS at 217 ms / slot: (1) the round-15 withdraw queues (requested together in step 3): 2800 slots = ~10.1 min; (2) the old vault's lockup 2800 slots after our last deposit: passed; (3) six program deploys (~314 write transactions); (4) step 6: the $1 receipts wait 2800 slots (pools) and 2800 slots (vault), then --finish-smoke
+  OK   SOL: the funder holds 6.65138. SIX DEPLOYS: 0.00000 SOL of program + ProgramData rent KEPT (0 still to deploy, 0 B of code) + a transient write buffer of at most 0.00000 SOL (one at a time, refunded by its deploy) + ~0.06 of fees; new accounts 0.00000 (Dex + its vault, 2 markets with adapter cfg / reward cfg / 3 token accounts / 2 pools / 2 receipts, ctx, vault state + portfolio + fee account + receipt, cross / canary / liquidator / smoke portfolios); smoke receipts 0.00628 (returned) => ~0.06000 SOL spent or locked, ~0.06000 SOL at the peak; 0.00000 comes back from the old pool receipts
+
+[0h simulations on the present state]
+  OK   conservation after the preflight (nothing sent): round-15 Dex V == SPL == C + I + R + F + B @slot 482199314 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the preflight (nothing sent): round-16 Dex V == SPL == C + I + R + F + B @slot 482199315 V=$6832.800300 SPL=$6832.800300 C=$4277.918355 I=$1275.560000 R=$1.262221 Rew=$2.499724 B=$1275.560000
+
+[1 deploy the six NEW programs (85709e4 pins) — upgrade authority = the funder, kept]
+  OK   percolator NEW id Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65: on-chain code sha256 a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26 == abi.ts LEAN_CODE (113664 B in 113664 B of code space, the rest zero), upgrade authority = the funder (kept), no leftover buffer (3wek4UwmoBvknDUn5F2s9eWSRTworrVz83BaqUBpXaofe9ojEXjiMQUsXQ56Fz1MNvweEEYB4jzWCvHPZbYJrsVE)
+  OK   oracle_adapter NEW id CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9: on-chain code sha256 2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182 == abi.ts LEAN_CODE (25152 B in 25152 B of code space, the rest zero), upgrade authority = the funder (kept), no leftover buffer (pMtHFRHBPuMTzuYHGHY8W7tFGtqZJad7qJ1zW3gdfzKsVAfhwy1DjSuJJyXd6Yu64kjHvedbetN89p1vomABrsu)
+  OK   reward_module NEW id 4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf: on-chain code sha256 90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097 == abi.ts LEAN_CODE (38280 B in 38280 B of code space, the rest zero), upgrade authority = the funder (kept), no leftover buffer (4DLBZN9aFhBn4ZamsGaKc9xcaS6K98E2Lmfoe1L9CrFcEyddzCAGksUQa6zn9AxKVAHVgaWnkAw3TE6gGStJwm4A)
+  OK   insurance_module NEW id AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo: on-chain code sha256 6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164 == abi.ts LEAN_CODE (28056 B in 28056 B of code space, the rest zero), upgrade authority = the funder (kept), no leftover buffer (5hVKLukZTzkwSanRcRoiwqHFZ1V1EFmFSd8QqUbdLj8AbyrnTayjsiVt6fJGHWJxxkr52tswVCynzageqr6uLbWW)
+  OK   oracle_amm_matcher NEW id 3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap: on-chain code sha256 763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc == abi.ts LEAN_CODE (35472 B in 35472 B of code space, the rest zero), upgrade authority = the funder (kept), no leftover buffer (R5xb7JhQUXMndXPzfTvQWgw1iZEjc8SZy55jtctjvbMVCBFwXhbmCL7HDhbmZsf5KuzWV2nFDpazk8DZgxLvKqE)
+  OK   percolator_vault NEW id 8iWfuWa3sVUDsmhUDBTtU15nzQr9Z5tnn3urEs5SgQKp: on-chain code sha256 abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2 == abi.ts LEAN_CODE (69120 B in 69120 B of code space, the rest zero), upgrade authority = the funder (kept), no leftover buffer (4pH8xzAVRWDKhF5dmF2zaPSwYzM6PoSzDGRrD7R1tWGgyt2rYRu7sCXqrjPhmbgqNzSMkVhAc8ipZ3YpcgkpUfZo)
+  OK   the NEW core Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65 accepts InitDex with the collateral mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v (classic SPL Token, allowFreeze 1): simulates OK (5798 CU) — a refusal here stops BEFORE the close-out
+
+[2 top-up where needed, close the canary and the cross against the round-15 ctx, realise the gains: LP flat, no pending gain]
+  already done (state file)
+  OK   conservation after closing our positions: round-15 Dex V == SPL == C + I + R + F + B @slot 482199316 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after closing our positions: round-16 Dex V == SPL == C + I + R + F + B @slot 482199316 V=$6832.800300 SPL=$6832.800300 C=$4277.918355 I=$1275.560000 R=$1.262221 Rew=$2.499724 B=$1275.560000
+
+[3 the takers' collateral; RequestWithdrawVault + RequestWithdraw on our four pool receipts TOGETHER; after the delay WithdrawVault, the four Withdraws, CloseReceipt]
+  already done (state file)
+  OK   conservation after the withdrawals: round-15 Dex V == SPL == C + I + R + F + B @slot 482199316 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the withdrawals: round-16 Dex V == SPL == C + I + R + F + B @slot 482199316 V=$6832.800300 SPL=$6832.800300 C=$4277.918355 I=$1275.560000 R=$1.262221 Rew=$2.499724 B=$1275.560000
+
+[4 new round: TARGET, the deploy runbook (85709e4) on the NEW program ids with a NEW Dex, the new canary]
+  TARGET $637.780000 — FIXED in the state file at 2026-12-16T12:06:16.824Z from $6482.868706 recovered
+  OK   conservation after the new round: round-15 Dex V == SPL == C + I + R + F + B @slot 482199316 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the new round: round-16 Dex V == SPL == C + I + R + F + B @slot 482199316 V=$6832.800300 SPL=$6832.800300 C=$4277.918355 I=$1275.560000 R=$1.262221 Rew=$2.499724 B=$1275.560000
+
+[5 new manifest (round 16); verification; the standing rule]
+  OK   gate before step 5: 3 portfolios are ours (the LP via our vault); 2 other portfolio(s) on the round-15 Dex are never named; nobody else holds a pool receipt, a vault share or a position that this migration would abandon
+  OK   percolator Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65: a NEW program id (round 15: 6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs), code == the pinned 85709e4 ELF, upgrade authority = the funder (kept, disclosed)
+  OK   oracle_adapter CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9: a NEW program id (round 15: C71HyzAJHbL6Ns6i6TJFcyvxnBMSjnkNKLFTNDBxGrhG), code == the pinned 85709e4 ELF, upgrade authority = the funder (kept, disclosed)
+  OK   reward_module 4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf: a NEW program id (round 15: 3WPqWQewPvaAE95gNDu5Qx3CGz1d7Lfdd4co3kx9XJNx), code == the pinned 85709e4 ELF, upgrade authority = the funder (kept, disclosed)
+  OK   insurance_module AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo: a NEW program id (round 15: Hzz3qGhzkeBi4DokiE8VH9BamtFEdcnajXVBnNteidm8), code == the pinned 85709e4 ELF, upgrade authority = the funder (kept, disclosed)
+  OK   oracle_amm_matcher 3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap: a NEW program id (round 15: 5iFvgV1nGUtrjxpdeDMKYHJPNYhh4mzUafNVsExHXBYt), code == the pinned 85709e4 ELF, upgrade authority = the funder (kept, disclosed)
+  OK   percolator_vault 8iWfuWa3sVUDsmhUDBTtU15nzQr9Z5tnn3urEs5SgQKp: a NEW program id (round 15: 4pBnBf34PnxEdSmg7xrvRcUkCuXoyMV6JMQHKhzE6AJg), code == the pinned 85709e4 ELF, upgrade authority = the funder (kept, disclosed)
+  OK   new BTC GNM3KAYDkddZi1FLhJ65eMTq3p66ArTN4b2JpmHKXaj2 (id 1): ACTIVE, IM 500 / MM 250, liqFee 50, maxMove 5, funding cap 5 bps / 8 h + fundingBpsPerStep 1, maxFrontBps 5000, oi 71138/71138, mark $43982.143907
+  OK   new BTC standing rule: oracleAuth = its Pyth adapter PDA, insuranceAuth = its insurance-pool PDA 3wsAoAW1…, bufferAuth = its BUFFER-pool PDA CcQ3n9Zs…, rewardRecipient = its reward-module PDA (auctions on) — no key of anybody
+  OK   new BTC insurance: $637.780000 + fronted $0.000000 in the kind-0 pool 3wsAoAW12RUyEACkJvaYXUXz4Qd3YpcGAgMQ9waBgFVw (cooldown 0, withdraw delay 2800 slots: NOT zero); our receipt EnpY2H2SzREtx79dFg7ekV4CVStfFkHL8Y1Wqwpk1M11 holds 637779000 shares, NOTHING queued
+  OK   new BTC buffer: $637.780000 in the kind-1 pool CcQ3n9ZsYLv6312Uc7NHN8dvgE4ue2L4D7txM9pRxKpE (cooldown 0, withdraw delay 2800 slots: NOT zero); our receipt HtFa3VgopE5yFcfYG2x3doFSaYWAkd25f6eXzgmu5W1j holds 637779000 shares, NOTHING queued
+  OK   new BTC: the funder's core op 25 WithdrawBuffer simulates ix#1 102 unauthorized, core op 9 WithdrawInsurance ix#1 102 unauthorized: no wallet has a direct lever on either
+  OK   new ETH G1sa2Kz7qXbBjsmA62AUpsaWkdQTyYfgJNe8W4KCn3mS (id 2): ACTIVE, IM 500 / MM 250, liqFee 50, maxMove 5, funding cap 5 bps / 8 h + fundingBpsPerStep 1, maxFrontBps 5000, oi 2277613/2277613, mark $1372.471476
+  OK   new ETH standing rule: oracleAuth = its Pyth adapter PDA, insuranceAuth = its insurance-pool PDA 3jBbNXQ9…, bufferAuth = its BUFFER-pool PDA DSSsd1Br…, rewardRecipient = its reward-module PDA (auctions on) — no key of anybody
+  OK   new ETH insurance: $637.780000 + fronted $0.000000 in the kind-0 pool 3jBbNXQ99LarKvXaELNy3ERuBQjZhnmQngPYmGnZ2cyQ (cooldown 0, withdraw delay 2800 slots: NOT zero); our receipt 2FXytfe91N9BnbigsZwiZZs61zJhswsTJxShH18vqXbz holds 637779000 shares, NOTHING queued
+  OK   new ETH buffer: $637.780000 in the kind-1 pool DSSsd1Broyxt56ATRcHXABKoGRsc16QEVmFrJoTSij1k (cooldown 0, withdraw delay 2800 slots: NOT zero); our receipt csuBESe57CwR8pbjt3muYNz7aaH3E97DudKcm2vM43r holds 637779000 shares, NOTHING queued
+  OK   new ETH: the funder's core op 25 WithdrawBuffer simulates ix#1 102 unauthorized, core op 9 WithdrawInsurance ix#1 102 unauthorized: no wallet has a direct lever on either
+  OK   new OracleAmm ctx 8Jyk4VJGrVBvgwrSxquDTkxmeMGWkXi2epMsyTy1FqDi (1856 B): ownerless, pinned to the NEW LP portfolio Fui62GdP6peXRxomo2z6mAMPJU993HuvEJUZXpphUUYj, market ids 1, 2, maxUtil 20000 bps, caps 75830/10832, 2429229/347032, exit cooldown 2800 slots (NOT zero)
+  OK   CROSS portfolio E16iCyNho5mZbKzfTqdMNS8aC52ZZoGzMf4QSosJT1V4: [LONG 68937 BTC + SHORT 2208390 ETH] in ONE portfolio, collateral $309.563438, notional $6062.949338 = 19.58x; the LP Fui62GdP… holds the other side, equity $3514.259626 = 1.72x
+  OK   the LP is a NEW PercolatorVault 8dq2Dsk8jq3zMwhkTXLBijS9iMPFJhZTZoAvEwgq8KdW (304 B): no admin; its PDA owns the LP; lockup 2800 + withdraw delay 2800 slots (NOT zero), no deposit cap; our receipt 7sUEHEq1jHMRyLgNagtz9ZtBtdJYdGmoADZJ2CezbwRq holds 3505670234 of 3505671234 shares (1000 dead), NOTHING queued; with the inventory open at most $1950.792776 of the $3514.259626 NAV could leave (free excess over the initial margin)
+  OK   standing rule, max risk: the cross position was opened at 19.67x >= 18.00x (IM limit 20.00x)
+  cross: LIQUIDATABLE after BTC -5.35% alone | ETH +5.09% alone | both at once 2.61% each; BANKRUPT after BTC -10.21% | ETH +10.22% | both 5.11%
+  OK   new liquidation canary GhRASxsHSSi8h8YRSZDr5WoxKKF9QgTKMt5scGVzHdZ9: opened at 19.90x with $10.000000; not a prize
+  OK   new liquidator takeover portfolio 7a85MHbSev4x4a6c5Aq3wsKhLhpfDTin7z66qQuS496T (owner DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa): $445.000300 on the new Dex
+  OK   round-15 leftovers: ctx B6PmnBm2HcGFehNJBH6eXfWyDUa6ekBAYiGteRF9WC3f pinned to the old LP 7JYSoJL9b91aeBmRyuAcp5sD8NovLnEhZudm6iZ4gTxf [flat], which holds $0.001006 for the 1000 remaining (dead) shares of the old vault B1sqp5KRvv8nnn5BnFshYfmGdBiqidvhBJgyExLM5cHf
+  OK   old BTC 4mX9rPL8QGC3E66WDS3ttrPyQoevqtrgk9gfagnwXx4L: Active, insurance $0.001000 and buffer $0.001000 (the pools' dead shares), oi 0/0
+  OK   old ETH FGhcHZkFJ4s9j7s3bfEd3J8M3u2HpbxeGxKA3Xb5x3Kp: Active, insurance $0.001000 and buffer $0.001000 (the pools' dead shares), oi 0/0
+  OK   nothing of ours or of anybody sits on what this migration retired; third-party portfolios were never named in any transaction of this migration
+  OK   conservation after the migration: round-15 Dex V == SPL == C + I + R + F + B @slot 482199319 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the migration: round-16 Dex V == SPL == C + I + R + F + B @slot 482199319 V=$6832.800300 SPL=$6832.800300 C=$4278.452393 I=$1275.560000 R=$0.728183 Rew=$2.499724 B=$1275.560000
+  OPERATOR NOW — the new markets have NO keeper and NO liquidator until this is done: scripts/lean-r5-keepers-start.sh and scripts/lean-r5-liquidator-start.sh pick lean-mainnet-v13.json (round16CompleteAt). The smoke below waits 420 s for them
+
+[6 smoke on the new round (tiny, our own money, everything closed again)]
+  OK   gate before step 6: 3 portfolios are ours (the LP via our vault); 2 other portfolio(s) on the round-15 Dex are never named; nobody else holds a pool receipt, a vault share or a position that this migration would abandon
+    tx smoke.fund-taker: 3zZTrFdE7Hh4yJYnqPHSvfsiiwpvK5nLv9SgmMwbL56sq1gV7R8j8Ev1Ni4rhBgszyEH4PtrGn9AaHc3kiZ19GuY
+    tx smoke.BTC.amm-open: 5hLJJmcyTyhXLc7UvHEaQoCLnsCgS5gxYGREioHhohvzJcy6nJnkigdromTrEWKi4sKs5g4ogkJNSR7NH8prpQB2
+  OK   conservation after the smoke's BTC AMM open: round-15 Dex V == SPL == C + I + R + F + B @slot 482199345 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's BTC AMM open: round-16 Dex V == SPL == C + I + R + F + B @slot 482199345 V=$6842.300300 SPL=$6842.300300 C=$4288.565049 I=$1275.560000 R=$0.107539 Rew=$2.507712 B=$1275.560000
+  OK   smoke BTC: smoke taker bought 454 units from the new OracleAmm (5hLJJmcyTyhXLc7UvHEaQoCLnsCgS5gxYGREioHhohvzJcy6nJnkigdromTrEWKi4sKs5g4ogkJNSR7NH8prpQB2); the LP's inventory is 71592 of maxInvQty 75830
+    tx smoke.BTC.amm-close: 2gVMa2S1XiWo5UrTKqS5EXpNg1PVPSH3vB3oc1NaUHEztJNqjoc8C9bWeoiVXWhy4NK9iwLFo9XxicGQ6yd6D33b
+  OK   conservation after the smoke's BTC AMM close: round-15 Dex V == SPL == C + I + R + F + B @slot 482199351 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's BTC AMM close: round-16 Dex V == SPL == C + I + R + F + B @slot 482199351 V=$6842.300300 SPL=$6842.300300 C=$4288.565049 I=$1275.560000 R=$0.107539 Rew=$2.507712 B=$1275.560000
+  OK   smoke BTC: closed again (netted fill, mode 4) (2gVMa2S1XiWo5UrTKqS5EXpNg1PVPSH3vB3oc1NaUHEztJNqjoc8C9bWeoiVXWhy4NK9iwLFo9XxicGQ6yd6D33b): smoke taker is flat on BTC
+    tx smoke.ETH.amm-open: 3XX8javjFcqHAPhk8L4rqBeiFgyg672CmEDM7SxHe6CjhMfYTs3VdpQPpiaN8m1CKNq9bbzpyYQkG5hoAYT3PxQC
+  OK   conservation after the smoke's ETH AMM open: round-15 Dex V == SPL == C + I + R + F + B @slot 482199357 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's ETH AMM open: round-16 Dex V == SPL == C + I + R + F + B @slot 482199357 V=$6842.300300 SPL=$6842.300300 C=$4290.120022 I=$1273.997026 R=$0.107536 Rew=$2.515716 B=$1275.560000
+  OK   smoke ETH: smoke taker sold 14572 units from the new OracleAmm (3XX8javjFcqHAPhk8L4rqBeiFgyg672CmEDM7SxHe6CjhMfYTs3VdpQPpiaN8m1CKNq9bbzpyYQkG5hoAYT3PxQC); the LP's inventory is 2292185 of maxInvQty 2429229
+    tx smoke.ETH.amm-close: 43e6fZJjT9bSiGxAScDFbQs8aZ9NEdK685zf1DgXnyWRzpTXcXgVGJTT7dcp1k76kM4JfUMDb9HumPMuXcaGuY6K
+  OK   conservation after the smoke's ETH AMM close: round-15 Dex V == SPL == C + I + R + F + B @slot 482199363 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's ETH AMM close: round-16 Dex V == SPL == C + I + R + F + B @slot 482199363 V=$6842.300300 SPL=$6842.300300 C=$4290.120022 I=$1273.997026 R=$0.107536 Rew=$2.515716 B=$1275.560000
+  OK   smoke ETH: closed again (netted fill, mode 4) (43e6fZJjT9bSiGxAScDFbQs8aZ9NEdK685zf1DgXnyWRzpTXcXgVGJTT7dcp1k76kM4JfUMDb9HumPMuXcaGuY6K): smoke taker is flat on ETH
+    BTC: own Pyth crank (oracle age was 65 slots): mark $43998.706897
+    tx smoke.cross.open.BTC: 5kRY1xuFszmcXcaYXu8UPWFFfrr5UBFDVYCDV2bQ1sb6mZ8GE4XTpQJ7AHa6wUvjxbAuehadxBcKDwjCsqdCCopA
+    tx smoke.cross.open.ETH: 3P8WTcWLcmgTEkCVK7YJSBBxTvX3ZgGKe7BcSpphsaVzpDVtpMhmdmFPTAXHf7KuF5c21KpHmQ5C5j74sSHdTvgt
+  OK   conservation after the smoke's two-leg cross open: round-15 Dex V == SPL == C + I + R + F + B @slot 482199380 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's two-leg cross open: round-16 Dex V == SPL == C + I + R + F + B @slot 482199380 V=$6842.300300 SPL=$6842.300300 C=$4287.365262 I=$1275.560000 R=$1.287320 Rew=$2.527718 B=$1275.560000
+    ETH: own Pyth crank (oracle age was 28 slots): mark $1373.331125
+  NOTE smoke MULTI-LEG probe: WithdrawCollateral of capital + locked MM + 1 atom ($9.311088) with both legs open simulates ix#3 108 insufficientFunds (expected a refusal unless a pending gain settles in the same tx)
+    tx smoke.cross.withdraw: 4phjnFfJJ6N5ciR5gdUjPwpvgBmrzxwsFnMRshZqmEpv4eYaPvfU9Ccss3qzHdWmehuvbpxYJe8ggQgMC6jv3qCn
+  OK   conservation after the smoke's multi-leg WithdrawCollateral: round-15 Dex V == SPL == C + I + R + F + B @slot 482199390 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's multi-leg WithdrawCollateral: round-16 Dex V == SPL == C + I + R + F + B @slot 482199390 V=$6841.300300 SPL=$6841.300300 C=$4287.506640 I=$1275.560000 R=$0.145942 Rew=$2.527718 B=$1275.560000
+  OK   smoke MULTI-LEG WithdrawCollateral: smoke taker holding LONG 341 BTC + SHORT 10923 ETH withdrew $1.000000 with the legs refreshed + both markets trailing (3 ixs, 459 B legacy, ~5977 CU) SENT 4phjnFfJJ6N5ciR5gdUjPwpvgBmrzxwsFnMRshZqmEpv4eYaPvfU9Ccss3qzHdWmehuvbpxYJe8ggQgMC6jv3qCn: the wallet got $1.000000, both legs still open (capital $7.311087 -> $6.309189: the in-tx refreshes settled the rest)
+    tx smoke.cross.close.BTC: 3Ku7TKgGzz6iXxSwzuZVnjWCubPU4aoSSxGopFbpWUMq8LT8tKW9pd5pp4ZrVfPWQgsGbs2Cok3DmxfA88ohbgpF
+    tx smoke.cross.close.ETH: 57xLd2jnV34dXPpjWB21ZxgGeur4GoPWVjqGUG1ZzS4VD889Frn7uKPYTwdiEtM1MPr86yWPjPvAGXrpynBoRNz4
+  OK   smoke MULTI-LEG: the two-leg cross of smoke taker closed again (netted fills 3Ku7TKgGzz6iXxSwzuZVnjWCubPU4aoSSxGopFbpWUMq8LT8tKW9pd5pp4ZrVfPWQgsGbs2Cok3DmxfA88ohbgpF / 57xLd2jnV34dXPpjWB21ZxgGeur4GoPWVjqGUG1ZzS4VD889Frn7uKPYTwdiEtM1MPr86yWPjPvAGXrpynBoRNz4): flat, capital $8.271671
+  OK   conservation after the smoke's two-leg cross close: round-15 Dex V == SPL == C + I + R + F + B @slot 482199400 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's two-leg cross close: round-16 Dex V == SPL == C + I + R + F + B @slot 482199400 V=$6841.300300 SPL=$6841.300300 C=$4287.904179 I=$1275.164364 R=$0.144039 Rew=$2.527718 B=$1275.560000
+    BTC: own Pyth crank (oracle age was 33 slots): mark $43998.706897
+    tx smoke.flash-trade: ZWcQT3KaoLZ2HGFEL7ujTQFPSvBUqH1GsmGnrRdtDzt8pi9y4JuHpqACjnbWEQhHaeZgQW5uC6voqmLu9qFHgd1
+  OK   smoke FLASH trade: deposit $2.000000 -> open 227 BTC vs the AMM -> close it (netted fill) -> WithdrawCollateral of the $2.000000 borrowed, ONE transaction (ZWcQT3KaoLZ2HGFEL7ujTQFPSvBUqH1GsmGnrRdtDzt8pi9y4JuHpqACjnbWEQhHaeZgQW5uC6voqmLu9qFHgd1, ~26839 CU): the borrowed amount came back, the spread came out of the taker's own capital; flat again
+  OK   conservation after the smoke's flash-style trade: round-15 Dex V == SPL == C + I + R + F + B @slot 482199409 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's flash-style trade: round-16 Dex V == SPL == C + I + R + F + B @slot 482199409 V=$6841.300300 SPL=$6841.300300 C=$4287.504540 I=$1275.560000 R=$0.144046 Rew=$2.531714 B=$1275.560000
+  OK   smoke FLASH liquidation route: deposit $2.000000 -> RefreshLeg of the canary's legs -> Liquidate mode 1 (its other leg's market trailing, as the production liquidator) (takeover of 550 of the canary's long 2201) -> withdraw $2.000000 in ONE transaction SIMULATES ix#4 116 positionHealthy (116 positionHealthy expected: the canary is healthy at launch — the instruction route and its accounts are accepted up to the health test; the positive zero-capital path on these ELFs is lean-devnet/r16-rehearsal-85709e4/flash (REPORT.txt))
+  OK   smoke #192: op 13 ClearDeadLeg (permissionless, no owner signature) of every prize-shaped leg simulates 118 nonzeroOi — a leg with a close cap > 0 on a side with oi is never cleared: cross long 68937 (cap 68937, side oi 71138 / raw 71138): ix#1 118 nonzeroOi; cross short 2208390 (cap 2208390, side oi 2277613 / raw 2277613): ix#1 118 nonzeroOi; canary long 2201 (cap 2201, side oi 71138 / raw 71138): ix#1 118 nonzeroOi; canary short 69223 (cap 69223, side oi 2277613 / raw 2277613): ix#1 118 nonzeroOi
+    tx smoke.cross-refresh: f4ib3Xj3Y4iXnzJxv26RtdwDPewMJYiusmwFRKdD38FA4i3jrYmuob3VDPNBeVXeg42feJP8gzRmNq6HHPs1F1w
+  OK   conservation after the smoke's cross refresh: round-15 Dex V == SPL == C + I + R + F + B @slot 482199414 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's cross refresh: round-16 Dex V == SPL == C + I + R + F + B @slot 482199414 V=$6841.300300 SPL=$6841.300300 C=$4287.504540 I=$1275.560000 R=$0.144046 Rew=$2.531714 B=$1275.560000
+  OK   smoke: both cross legs refreshed in ONE transaction (f4ib3Xj3Y4iXnzJxv26RtdwDPewMJYiusmwFRKdD38FA4i3jrYmuob3VDPNBeVXeg42feJP8gzRmNq6HHPs1F1w): [long 68937 refreshed at slot 482199411, short 2208390 refreshed at slot 482199411]
+  OK   smoke BTC: buffer $637.780000 / insurance $637.780000: the funder's core op 25 WithdrawBuffer of $1 simulates ix#1 102 unauthorized, core op 9 WithdrawInsurance ix#1 102 unauthorized (both authorities are the module's pool PDAs)
+  OK   smoke ETH: buffer $637.780000 / insurance $637.780000: the funder's core op 25 WithdrawBuffer of $1 simulates ix#1 102 unauthorized, core op 9 WithdrawInsurance ix#1 102 unauthorized (both authorities are the module's pool PDAs)
+  OK   smoke BTC.insurance: Deposit $1 with minShares 1000001 (one more than the 1000000 it mints) simulates ix#2 510 ins.minSharesNotMet
+  OK   smoke BTC.insurance F2: ONE transaction Deposit $1 -> RequestWithdraw -> Withdraw simulates ix#4 513 ins.withdrawTimerActive (513 withdrawTimerActive: the 2800-slot delay blocks an atomic round trip)
+    tx smoke.BTC.insurance.deposit: 5aQuGiugfxq3t5U7DW6q6RpNsm91ZgkubSRo79tMadbFxbSKXMhsBGmJx2AgTJyW72U3EJFMv3SpiNvVSMCqNriy
+  OK   conservation after the smoke's BTC.insurance deposit: round-15 Dex V == SPL == C + I + R + F + B @slot 482199419 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's BTC.insurance deposit: round-16 Dex V == SPL == C + I + R + F + B @slot 482199420 V=$6842.300300 SPL=$6842.300300 C=$4287.504540 I=$1276.560000 R=$0.144046 Rew=$2.531714 B=$1275.560000
+  OK   smoke BTC.insurance: $1 into the INSURANCE pool 3wsAoAW1… (168 B, kind 0, cooldown 0, withdraw delay 2800) on the fresh SIGNED receipt 8kFEn4TuQrxvrKyFdk9GmabK4XeGq9cuKyYZ6pW8C7a4 with minShares 1000000 (5aQuGiugfxq3t5U7DW6q6RpNsm91ZgkubSRo79tMadbFxbSKXMhsBGmJx2AgTJyW72U3EJFMv3SpiNvVSMCqNriy) = 1000000 shares
+  OK   smoke BTC.insurance queue: Withdraw without a request simulates ix#1 511 ins.withdrawNotRequested
+    tx smoke.BTC.insurance.request-withdraw: 61FXrhXZsuymnhNGeRek867iBjSFv5XJ5zwbeJffR1go5wTqhZ1ENHZLXbnAe4W7mU7yziGgCWBeMsuvi3FXztwQ
+  OK   smoke BTC.insurance queue: RequestWithdraw of all 1000000 shares (61FXrhXZsuymnhNGeRek867iBjSFv5XJ5zwbeJffR1go5wTqhZ1ENHZLXbnAe4W7mU7yziGgCWBeMsuvi3FXztwQ): exit cap $1.000000, unlock slot 482202222 (now 482199425; ~608 s)
+  OK   smoke BTC.insurance queue: Withdraw before the unlock slot simulates ix#1 513 ins.withdrawTimerActive; a second RequestWithdraw simulates ix#1 514 ins.withdrawAlreadyPending
+  OK   smoke BTC.buffer: Deposit $1 with minShares 1000001 (one more than the 1000000 it mints) simulates ix#2 510 ins.minSharesNotMet
+  OK   smoke BTC.buffer F2: ONE transaction Deposit $1 -> RequestWithdraw -> Withdraw simulates ix#4 513 ins.withdrawTimerActive (513 withdrawTimerActive: the 2800-slot delay blocks an atomic round trip)
+    tx smoke.BTC.buffer.deposit: 5b9Z1vS45VzgoqQrEj3dExm1cwsCRQ8MwxaT5GC5kKQvd1zDGEaq1hj1QmU5zgfSmPHWWBByHWWUhasGwiAzmk6
+  OK   conservation after the smoke's BTC.buffer deposit: round-15 Dex V == SPL == C + I + R + F + B @slot 482199431 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's BTC.buffer deposit: round-16 Dex V == SPL == C + I + R + F + B @slot 482199431 V=$6843.300300 SPL=$6843.300300 C=$4287.504540 I=$1276.560000 R=$0.144046 Rew=$2.531714 B=$1276.560000
+  OK   smoke BTC.buffer: $1 into the BUFFER pool CcQ3n9Zs… (168 B, kind 1, cooldown 0, withdraw delay 2800) on the fresh SIGNED receipt 4EhGR52dRHvksnagEjy81auwUmSsxmPUBRiGoCPc9Aaf with minShares 1000000 (5b9Z1vS45VzgoqQrEj3dExm1cwsCRQ8MwxaT5GC5kKQvd1zDGEaq1hj1QmU5zgfSmPHWWBByHWWUhasGwiAzmk6) = 1000000 shares
+  OK   smoke BTC.buffer queue: Withdraw without a request simulates ix#1 511 ins.withdrawNotRequested
+    tx smoke.BTC.buffer.request-withdraw: 4hbh64BE6Bo4Skr88syYh7dKtLjTF5btmg2B38AkFP3MpfVM6hd3e9sHTZnp5DqAW9NM67bqYN9DWQjAr6C5ehb8
+  OK   smoke BTC.buffer queue: RequestWithdraw of all 1000000 shares (4hbh64BE6Bo4Skr88syYh7dKtLjTF5btmg2B38AkFP3MpfVM6hd3e9sHTZnp5DqAW9NM67bqYN9DWQjAr6C5ehb8): exit cap $1.000000, unlock slot 482202233 (now 482199437; ~608 s)
+  OK   smoke BTC.buffer queue: Withdraw before the unlock slot simulates ix#1 513 ins.withdrawTimerActive; a second RequestWithdraw simulates ix#1 514 ins.withdrawAlreadyPending
+  OK   smoke ETH.insurance: Deposit $1 with minShares 1000001 (one more than the 1000000 it mints) simulates ix#2 510 ins.minSharesNotMet
+  OK   smoke ETH.insurance F2: ONE transaction Deposit $1 -> RequestWithdraw -> Withdraw simulates ix#4 513 ins.withdrawTimerActive (513 withdrawTimerActive: the 2800-slot delay blocks an atomic round trip)
+    tx smoke.ETH.insurance.deposit: xmvowgRgqAki6X9HHgbUFKazNwrRGxcFrD4Pczz44tbZrzip2xFPwTsoQNLUcimEaHab7pzWb3ZazvokCAGDznT
+  OK   conservation after the smoke's ETH.insurance deposit: round-15 Dex V == SPL == C + I + R + F + B @slot 482199442 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's ETH.insurance deposit: round-16 Dex V == SPL == C + I + R + F + B @slot 482199442 V=$6844.300300 SPL=$6844.300300 C=$4287.504540 I=$1277.560000 R=$0.144046 Rew=$2.531714 B=$1276.560000
+  OK   smoke ETH.insurance: $1 into the INSURANCE pool 3jBbNXQ9… (168 B, kind 0, cooldown 0, withdraw delay 2800) on the fresh SIGNED receipt J7XoykhAYogjweEQsP8YRQQRvQBbY13KbztEb8yMsS78 with minShares 1000000 (xmvowgRgqAki6X9HHgbUFKazNwrRGxcFrD4Pczz44tbZrzip2xFPwTsoQNLUcimEaHab7pzWb3ZazvokCAGDznT) = 1000000 shares
+  OK   smoke ETH.insurance queue: Withdraw without a request simulates ix#1 511 ins.withdrawNotRequested
+    tx smoke.ETH.insurance.request-withdraw: 4o4YybKAirBYurRZ1726TKice2w79coY269CcvPP4m14G3f6sRnQYVUGPoQXwqentYrzqUUNEED2xUUNbH2HjEmH
+  OK   smoke ETH.insurance queue: RequestWithdraw of all 1000000 shares (4o4YybKAirBYurRZ1726TKice2w79coY269CcvPP4m14G3f6sRnQYVUGPoQXwqentYrzqUUNEED2xUUNbH2HjEmH): exit cap $1.000000, unlock slot 482202248 (now 482199451; ~608 s)
+  OK   smoke ETH.insurance queue: Withdraw before the unlock slot simulates ix#1 513 ins.withdrawTimerActive; a second RequestWithdraw simulates ix#1 514 ins.withdrawAlreadyPending
+  OK   smoke ETH.buffer: Deposit $1 with minShares 1000001 (one more than the 1000000 it mints) simulates ix#2 510 ins.minSharesNotMet
+  OK   smoke ETH.buffer F2: ONE transaction Deposit $1 -> RequestWithdraw -> Withdraw simulates ix#4 513 ins.withdrawTimerActive (513 withdrawTimerActive: the 2800-slot delay blocks an atomic round trip)
+    tx smoke.ETH.buffer.deposit: dqdepT5CNx2LZxbFa6nz8bKzYHUS1Jv1rGZGGVAizkc3dzdMEHD6LAXxe2faLHYNwgSKjdYjicWwvGE41Y4oUXu
+  OK   conservation after the smoke's ETH.buffer deposit: round-15 Dex V == SPL == C + I + R + F + B @slot 482199456 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's ETH.buffer deposit: round-16 Dex V == SPL == C + I + R + F + B @slot 482199456 V=$6845.300300 SPL=$6845.300300 C=$4286.459111 I=$1277.560000 R=$1.189475 Rew=$2.531714 B=$1277.560000
+  OK   smoke ETH.buffer: $1 into the BUFFER pool DSSsd1Br… (168 B, kind 1, cooldown 0, withdraw delay 2800) on the fresh SIGNED receipt 5Ue1jP3r5JqYpbWtJcFxEpGGnG8JQnFjv2y78gzsqvev with minShares 1000000 (dqdepT5CNx2LZxbFa6nz8bKzYHUS1Jv1rGZGGVAizkc3dzdMEHD6LAXxe2faLHYNwgSKjdYjicWwvGE41Y4oUXu) = 1000000 shares
+  OK   smoke ETH.buffer queue: Withdraw without a request simulates ix#1 511 ins.withdrawNotRequested
+    tx smoke.ETH.buffer.request-withdraw: 4JmUUsKGfmzijwSd7ma6qQmza8h3oKPhVZFovTHp66pEYBvTyUxTBLKSMWk9emDmsg7fG4xw9TNwQ8WWmwKh2kRX
+  OK   smoke ETH.buffer queue: RequestWithdraw of all 1000000 shares (4JmUUsKGfmzijwSd7ma6qQmza8h3oKPhVZFovTHp66pEYBvTyUxTBLKSMWk9emDmsg7fG4xw9TNwQ8WWmwKh2kRX): exit cap $1.000000, unlock slot 482202259 (now 482199462; ~608 s)
+  OK   smoke ETH.buffer queue: Withdraw before the unlock slot simulates ix#1 513 ins.withdrawTimerActive; a second RequestWithdraw simulates ix#1 514 ins.withdrawAlreadyPending
+  OK   smoke vault LIVE MARK: DepositVault $1 with spotAlign but no oracle update in its slot simulates ix#8 106 oracleStale (106 / 122 expected)
+  OK   smoke vault F2: ONE transaction live-mark DepositVault $1 -> WithdrawVault of 987338 shares simulates ix#11 501 ins.dexMismatch (501 lockupActive / 512 withdrawNotRequested: the lockup of 2800 slots and the 2800-slot queue block an atomic round trip)
+    tx smoke.vault.deposit: 28HnGLK9NtAnsWa3tyPbFkcEjaJRWBgHCqMFB8G5R5iJuq2YNb5xJNVRE2wX2AXRtnqkMmn2dpeZyvYwbauygfFg
+  OK   conservation after the smoke's vault deposit: round-15 Dex V == SPL == C + I + R + F + B @slot 482199491 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's vault deposit: round-16 Dex V == SPL == C + I + R + F + B @slot 482199491 V=$6846.300300 SPL=$6846.300300 C=$4288.648571 I=$1277.560000 R=$0.000015 Rew=$2.531714 B=$1277.560000
+  OK   vault 8dq2Dsk8… after the smoke's live-mark deposit: totalPendingShares 0 == the sum of the queued shares of its 2 receipt(s) (0)
+  OK   smoke vault: $1 into the NEW PercolatorVault 8dq2Dsk8jq3zMwhkTXLBijS9iMPFJhZTZoAvEwgq8KdW on the LIVE MARK with spotAlign (adapter cranks + RefreshLegs + DepositVault + ctx + feeds in one transaction) on the fresh receipt FScj6UaeFJM9fFDQdNmWXpTZ63rkbKTYrH9umCmbxsq4 (28HnGLK9NtAnsWa3tyPbFkcEjaJRWBgHCqMFB8G5R5iJuq2YNb5xJNVRE2wX2AXRtnqkMmn2dpeZyvYwbauygfFg) = 996726 of 3506667960 shares; WithdrawVault right away (live mark) simulates ix#9 501 ins.dexMismatch (the client expects 501: 501 lockup of 2800 slots, 512 without a request)
+  OK   smoke vault AMM exit (op 7), nothing queued: simulates ix#1 512 ins.withdrawExceedsRequest (the client's gate: 512; pending 0 of 3506667960 shares = 0 atoms of NAV 3517400823 vs free capital 3360983621; after it 3517400823 of equity carries totalIm 312834404 (a fifth: 703480164) -> no shortfall)
+    tx smoke.vault.request-withdraw: qoWAAxUyL9qMM5hYyqqdHjPrfYBQxk8r8PuDQw3Ly9o6oqKLqDfTzEdNrSjBaWWLFEksRBjizuzESeGPbm1urcS
+  OK   vault 8dq2Dsk8… after the smoke's RequestWithdrawVault: totalPendingShares 996726 == the sum of the queued shares of its 2 receipt(s) (996726)
+  OK   smoke vault queue: RequestWithdrawVault of all 996726 shares on the LIVE MARK (qoWAAxUyL9qMM5hYyqqdHjPrfYBQxk8r8PuDQw3Ly9o6oqKLqDfTzEdNrSjBaWWLFEksRBjizuzESeGPbm1urcS): exit cap $0.999776, request unlock slot 482202312 (delay 2800 = ~608 s), lockup until 482202288; WithdrawVault now simulates ix#9 501 ins.dexMismatch (the client expects 501: 501 lockup / 514 the request's timer)
+  OK   smoke vault AMM exit with a dust request queued (996726 pending shares; ctx exitRequestSlot 0): op 7 simulates ix#1 517 custom:517 (client 517); op 8 simulates ix#1 515 custom:515 (client 515: refused by the vault while shares are queued — #189, unchanged since round 14 (85709e4 keeps it); round 13's vault answered 608 from the matcher here)
+  OK   smoke vault #194: op 9 SettleMaturedWithdrawVault (no owner signature) of the queued receipt before its unlock (slot ~482199522; lockup until 482202288, request unlock 482202312) simulates ix#9 501 ins.dexMismatch (the client expects 501: 501 lockup / 514 the request's timer)
+  OK   smoke BTC entry cap: the LP's initial margin $312.801624 of the $351.674485 the entry cap allows leaves room for 17675 more BTC units; the slot's inventory 71138 of maxInvQty 75830 leaves 4692; an opening buy of maxFillQty 10832 simulates ix#3 602 oracleAmm.invCapExceeded (609 entry cap / 602 inventory cap)
+  OK   smoke ETH entry cap: the LP's initial margin $312.801624 of the $351.674485 the entry cap allows leaves room for 566317 more ETH units; the slot's inventory 2277613 of maxInvQty 2429229 leaves 151616; an opening sell of maxFillQty 347032 simulates ix#3 602 oracleAmm.invCapExceeded (609 entry cap / 602 inventory cap)
+  OK   smoke: an opening fill of 100 units against the OLD ctx B6PmnBm2… of the round-15 BTC market (taker: the emptied round-15 cross) simulates ix#1 603 oracleAmm.utilCapExceeded (the OracleAmm itself: its LP holds only the dead shares' dust): nobody can open against the round-15 LP any more
+    waiting for the keepers / liquidator on lean-mainnet-v13.json (0 of 420 s; keepers seen: none; liquidator: yes) …
+  OK   smoke BTC keeper: oracle moved from slot 482199581 to 482199647; fee payer DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa (not the funder: the keeper)
+  OK   smoke ETH keeper: oracle moved from slot 482199585 to 482199647; fee payer DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa (not the funder: the keeper)
+  OK   smoke liquidator: health file /tmp/lean-liquidator-b23602a7ccbd8777.health.json: live, pid 3291195, code 1, 45 ticks, updated 1 s ago
+  OK   smoke BTC funding: cap 5 bps / 8 h; net funding since birth 30224 micro-USD per unit, moved by -4275 during the smoke
+  OK   smoke ETH funding: cap 5 bps / 8 h; net funding since birth 208 micro-USD per unit, moved by -1382 during the smoke
+    tx smoke.defund-taker: ZcWCM8SASc58DoAPvQEJoSZuAkgoEwKaWygvAUk77gCwP7yd5zg8VzGUDBjuu22hAodyhxXWm6GVEmHcqZZ12Fr
+  OK   smoke: smoke taker emptied again ($8.238719 back to the wallet, ZcWCM8SASc58DoAPvQEJoSZuAkgoEwKaWygvAUk77gCwP7yd5zg8VzGUDBjuu22hAodyhxXWm6GVEmHcqZZ12Fr); the fills cost $1.261281 of spread and fees
+  OK   conservation after the smoke's fills: round-15 Dex V == SPL == C + I + R + F + B @slot 482199783 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's fills: round-16 Dex V == SPL == C + I + R + F + B @slot 482199783 V=$6838.061581 SPL=$6838.061581 C=$4278.503748 I=$1277.560000 R=$1.906119 Rew=$2.531714 B=$1277.560000
+    BTC.insurance smoke receipt: unlock slot 482202222, now 482199783: 2439 slots = ~530 s; waiting up to 1500 s
+    tx smoke.BTC.insurance.withdraw: CEYkYDUx77KFZ91YJ5WAnsV7gTkqtFZGFbrt3r6uokHbZVVTKDm941YCJJxFVGsSgfpGsrthSujgn4EmVuTnBZx
+    tx smoke.BTC.insurance.close-receipt: 2q2gPRwrcDjigFQA7gFCUSWvS34fZDfJQSD77EjxRTLxkCWGK9FPxDSJDhPSkdFvhYAKXGmsuxSqb8htvFAJCMSZ
+  OK   conservation after the smoke's BTC.insurance queued withdrawal: round-15 Dex V == SPL == C + I + R + F + B @slot 482202244 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's BTC.insurance queued withdrawal: round-16 Dex V == SPL == C + I + R + F + B @slot 482202244 V=$6837.061581 SPL=$6837.061581 C=$4279.948098 I=$1276.560000 R=$0.461769 Rew=$2.531714 B=$1277.560000
+  OK   smoke BTC.insurance queue: after the delay (unlock slot 482202222, now 482202234) Withdraw (minPayout = the prediction) of the 1000000 queued shares paid $1.000000 == insQueuedWithdrawPayout $1.000000 (CEYkYDUx77KFZ91YJ5WAnsV7gTkqtFZGFbrt3r6uokHbZVVTKDm941YCJJxFVGsSgfpGsrthSujgn4EmVuTnBZx); CloseReceipt (2q2gPRwrcDjigFQA7gFCUSWvS34fZDfJQSD77EjxRTLxkCWGK9FPxDSJDhPSkdFvhYAKXGmsuxSqb8htvFAJCMSZ) returned the receipt's rent
+    tx smoke.BTC.buffer.withdraw: 2KZQZDP3TrRP67yKgf2fs34x6LZGaDbsxdSMykMj9DZkFoGuJkg1yJRAMv2AEcvYhUeb8aZPft3JYBoYCW6FTfq6
+    tx smoke.BTC.buffer.close-receipt: 5YDEvT9rWZ2mtuZ2LTwCMXXStLS31xasGCmawXAyKkEzGF7eV6HugQaUKtEk7UnEensLRrFBVCEjzNH7GXhquawA
+  OK   conservation after the smoke's BTC.buffer queued withdrawal: round-15 Dex V == SPL == C + I + R + F + B @slot 482202254 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's BTC.buffer queued withdrawal: round-16 Dex V == SPL == C + I + R + F + B @slot 482202254 V=$6836.061581 SPL=$6836.061581 C=$4279.948098 I=$1276.560000 R=$0.461769 Rew=$2.531714 B=$1276.560000
+  OK   smoke BTC.buffer queue: after the delay (unlock slot 482202233, now 482202244) Withdraw (minPayout = the prediction) of the 1000000 queued shares paid $1.000000 == insQueuedWithdrawPayout $1.000000 (2KZQZDP3TrRP67yKgf2fs34x6LZGaDbsxdSMykMj9DZkFoGuJkg1yJRAMv2AEcvYhUeb8aZPft3JYBoYCW6FTfq6); CloseReceipt (5YDEvT9rWZ2mtuZ2LTwCMXXStLS31xasGCmawXAyKkEzGF7eV6HugQaUKtEk7UnEensLRrFBVCEjzNH7GXhquawA) returned the receipt's rent
+    tx smoke.ETH.insurance.withdraw: 4uc91AnTteP3ohyJrTyCiSeg7kySHD9bfHbC6sd3KWYasZebUZiq6SBvLQM8QPm9BR1WW936oZnomvCDDmZ3MAa7
+    tx smoke.ETH.insurance.close-receipt: 3wdwHd2VrKQEVzTStT7BDsQN2TRewptwaJg5jgvfJJvZYGBg8tyMxunQh952NyMPpbSwoTczkq6mRYpkUT5HuPde
+  OK   conservation after the smoke's ETH.insurance queued withdrawal: round-15 Dex V == SPL == C + I + R + F + B @slot 482202265 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's ETH.insurance queued withdrawal: round-16 Dex V == SPL == C + I + R + F + B @slot 482202265 V=$6835.061581 SPL=$6835.061581 C=$4279.948098 I=$1275.560000 R=$0.461769 Rew=$2.531714 B=$1276.560000
+  OK   smoke ETH.insurance queue: after the delay (unlock slot 482202248, now 482202254) Withdraw (minPayout = the prediction) of the 1000000 queued shares paid $1.000000 == insQueuedWithdrawPayout $1.000000 (4uc91AnTteP3ohyJrTyCiSeg7kySHD9bfHbC6sd3KWYasZebUZiq6SBvLQM8QPm9BR1WW936oZnomvCDDmZ3MAa7); CloseReceipt (3wdwHd2VrKQEVzTStT7BDsQN2TRewptwaJg5jgvfJJvZYGBg8tyMxunQh952NyMPpbSwoTczkq6mRYpkUT5HuPde) returned the receipt's rent
+    tx smoke.ETH.buffer.withdraw: Hbb38oEuHaNWR7Rma9AEyxeL27nYkuYGdM2ki6Q7mVrdPGTwqaJBqDoJHBCHXhWWbziaYbdFL1scpVpVZoweKxT
+    tx smoke.ETH.buffer.close-receipt: 3x5SqrpRGY8toxhBs4pDS6yDfXq4ZZ84r9guZP4UJH5mz4adSGLQA5f1pf6RXf1QFJfAcWNuVaZPztJA1Qf8hnxF
+  OK   conservation after the smoke's ETH.buffer queued withdrawal: round-15 Dex V == SPL == C + I + R + F + B @slot 482202277 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's ETH.buffer queued withdrawal: round-16 Dex V == SPL == C + I + R + F + B @slot 482202277 V=$6834.061581 SPL=$6834.061581 C=$4279.948098 I=$1275.560000 R=$0.461769 Rew=$2.531714 B=$1275.560000
+  OK   smoke ETH.buffer queue: after the delay (unlock slot 482202259, now 482202265) Withdraw (minPayout = the prediction) of the 1000000 queued shares paid $1.000000 == insQueuedWithdrawPayout $1.000000 (Hbb38oEuHaNWR7Rma9AEyxeL27nYkuYGdM2ki6Q7mVrdPGTwqaJBqDoJHBCHXhWWbziaYbdFL1scpVpVZoweKxT); CloseReceipt (3x5SqrpRGY8toxhBs4pDS6yDfXq4ZZ84r9guZP4UJH5mz4adSGLQA5f1pf6RXf1QFJfAcWNuVaZPztJA1Qf8hnxF) returned the receipt's rent
+    vault smoke receipt: unlock slot 482202312, now 482202277: 35 slots = ~8 s; waiting up to 1500 s
+  OK   smoke vault #194: op 9 SettleMaturedWithdrawVault of the MATURED receipt FScj6UaeFJM9fFDQdNmWXpTZ63rkbKTYrH9umCmbxsq4 (996726 queued shares; the owner account NOT a signer, paid to the owner's own ATA) simulates OK; pvSettlePayout $0.997365 == pvQueuedPayout $0.997365 (min(live, exitCapPayout)) — simulate only, the owner's op 3 withdraws it
+    tx smoke.vault.withdraw: 54rpRztZZjHpANsfkP5e55xdpbfVLRTfUym6awULXKVfWW5C9tTrqvj1rW9txrw85EUppUi2NeS5YeaiR7jGVSip
+  OK   vault 8dq2Dsk8… after the smoke's WithdrawVault: totalPendingShares 0 == the sum of the queued shares of its 1 receipt(s) (0)
+  OK   conservation after the smoke's vault withdrawal: round-15 Dex V == SPL == C + I + R + F + B @slot 482202383 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke's vault withdrawal: round-16 Dex V == SPL == C + I + R + F + B @slot 482202383 V=$6833.064017 SPL=$6833.064017 C=$4279.412227 I=$1275.560000 R=$0.000076 Rew=$2.531714 B=$1275.560000
+  OK   smoke vault: after lockup + delay (unlock slot 482202312, now 482202326) WithdrawVault of all 996726 shares on the live mark with spotAlign (ctx + feeds) paid $0.997564 (pvQueuedPayout read before the crank: $0.997365) (54rpRztZZjHpANsfkP5e55xdpbfVLRTfUym6awULXKVfWW5C9tTrqvj1rW9txrw85EUppUi2NeS5YeaiR7jGVSip); the full burn closed the receipt and returned its rent
+  OK   conservation after the smoke (end): round-15 Dex V == SPL == C + I + R + F + B @slot 482202383 V=$2.582379 SPL=$2.582379 C=$0.001006 I=$0.002000 R=$0.004167 Rew=$2.573206 B=$0.002000
+  OK   conservation after the smoke (end): round-16 Dex V == SPL == C + I + R + F + B @slot 482202383 V=$6833.064017 SPL=$6833.064017 C=$4279.412227 I=$1275.560000 R=$0.000076 Rew=$2.531714 B=$1275.560000
+
+R16-MIGRATE LIVE: 169 ok, 0 failed -> /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-mainnet-v13.json (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-mainnet-v13.migrate-state.json); TARGET $637.780000
+OPERATOR: (1) the five $1 smoke receipts are withdrawn and closed; (2) restart the monitor on lean-mainnet-v13.json; (3) the round-15 markets stay ACTIVE and empty on their immutable programs; (4) the README of the round
+EXIT=0

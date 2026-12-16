@@ -1,0 +1,59 @@
+# 2026-12-16T04:48:46Z r16.sh op9; branch HEAD 9ffeaa0; op9.ts sha256 96998affd5ed5c63  
+04:48:47.746 #194 OP 9 CHECK (new) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-new/manifest-op9-new.json; vault pvk9EgfzA3bRW6X3Zvy5ULcny8jQJJfCFHtH3PVMwYx (program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1), LP 6ZVeWArNK4uciGU7FVMB1L1FXmyrhATVTPqFt8HgUWjH, ctx 6m6rhU3GP3Gio2PRdTZyirTqtzgpN9oJWA2ov3ohfUgK; keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw (SOL only, empty USDC ATA)
+04:48:47.787   vault NAV $1101.538763 (capital $1054.038775 + lockedMm $47.499988), totalIm $94.999975, 1099622024 shares; LP legs: BTC short 19000, ETH long 633333
+04:48:50.277   tx deposit.b1: 4VYbrRxaQXUR59ZctfMdz53YMbWsxnpWZoaodcNiwGGzccyhBtnG8zYXcZMaKEgceYyeBzJPdqPNPkuMWtSXqneJ
+04:48:52.665   tx deposit.b2: 2SQ7pYtgYKordFJbSM5DbuNP5BCzC6dEL2Ja1ez8QV3GRiHeqGHci4MyExPqxPDomqDq64RMEktPDXcgAeerKfXZ
+04:48:54.983   tx request.b1+b2: 3tXw1i87BDa7Y3S8eUzN5uj9weUkaHuUxnaBS1Nu6JiRoQuAqgWkfCMifGLgSMQ3Q1utRfjS7ShWieZ33sfQf1Fy
+04:48:57.402   sent B1.op9-lockup without preflight: failed on chain with 501 at ix#1 in slot 533587559 (63Wy24oje8c6qMYsGyRmXE4pSYFBriyr35jM2A96SEbTzKdxgLq57nU2WkSRrD9wjTZqYQ8Td2kQxHefmB9evrEU)
+04:48:57.420 PASS B1.lockup: bob's receipt b1 (998259 shares, ONE queued; deposited slot 533587529, lockup until 533587589): the keeper's op 9 in slot 533587559 failed 501 at ix#1 (63Wy24oje8c6qMYsGyRmXE4pSYFBriyr35jM2A96SEbTzKdxgLq57nU2WkSRrD9wjTZqYQ8Td2kQxHefmB9evrEU) — expected 501 lockupActive
+04:48:59.820   tx deposit.alice: 5vFMxAxu56bYTek43zEXx68fjpaotSN56GXGQn5y88M5bXenbT48vjyqzJ6mZDV4FkVixSTR6z9sWSncbPzStQvd
+04:49:02.264   tx deposit.c1a: 2TSPJxqRDY8QnUtjbodD8jz5djyYwtkrMzr5gFn8vefZ1ocWWhNBhLdFdEFjrVYjDs9zKJok9crDxszcYQCeiynY
+04:49:04.723   tx deposit.c1b: 4mHo8tSXCL6JhZnPiAAYRoHfJgCNBkQ1SNDej2A8UcyTwxVNQz2B7P6foK8y6GzVfuQPNgzj3A5rhkQUYZ9g3qmG
+04:49:09.279   tx deposit.c2a: YcFxWpzcvZuZZCN2MKXTyd9twfU5uqWPcQyxbtaGpFPxBCRpHwufbjg9CfgG4NFercE8jsvGbB1HeqGUCV9BqeQ
+04:49:13.926   tx deposit.c2b: 3VFYVErRRExwXuHKUhLMkw8kpS4TvLD8hskeeAgv5YuZRofdUaVFGuzPM7o4Rrm3hZK8orpmfahWnWvftLESoLYz
+04:49:16.336   tx deposit.dave: 5V2DwxjLptM3aPJJQdsWSVRZsvMoEWjsu2xfnKoPz8ZRgFQ9RkdvPaRE5cBK7xXqhDCebmp1KxxxBLk1cyy9DApz
+04:49:19.843   sent B2.op9-timer without preflight: failed on chain with 514 at ix#1 in slot 533587655 (2drt3HwTa1fLDa52q2jMZGcAmZfspyC64aPyd1mFXPtXMSjdsQR9jPSyJHpZaSZ7TxSdiaPtYsNxH1RpV4xD73qP)
+04:49:19.843 PASS B2.timer: b1 after its lockup, before its request's unlock 533587699: the keeper's op 9 in slot 533587655 failed 514 at ix#1 (2drt3HwTa1fLDa52q2jMZGcAmZfspyC64aPyd1mFXPtXMSjdsQR9jPSyJHpZaSZ7TxSdiaPtYsNxH1RpV4xD73qP) — 514 withdrawTimerActive
+04:49:22.268   sent B3.op9-no-request without preflight: failed on chain with 512 at ix#1 in slot 533587665 (SaqgRQoHuuPb1VQFe6qtNptDmao8m6xKrTevZEgjdDmqYpja5hKKshceHzBfKoEVbdjNPj3tLkNWwyXfnAQWa3U)
+04:49:22.270 PASS B3.no-request: alice's receipt (1996519884 shares, NOTHING queued, past its lockup): the keeper's op 9 failed 512 at ix#1 (SaqgRQoHuuPb1VQFe6qtNptDmao8m6xKrTevZEgjdDmqYpja5hKKshceHzBfKoEVbdjNPj3tLkNWwyXfnAQWa3U) — 512 withdrawNotRequested
+04:49:24.609   tx request.dave: 5ch4Z5AdM5ieQDRZ2o1a7ECCkzF5LXdN1oyhWySekX3AMG1sFgzT8NJSKaAbkkg96EHPB7xezdaeaejuXQvPkwX
+04:49:27.045   tx request.c1-twins: 2nXpj5viNty7WyiZPRV8VXtDUFQEBE6VQ5GpHscNrvcb8XPyGUBQFgWUGmQLtdCChCFU8h8Hgnc2yrrnTooedQjX
+04:49:37.373   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:49:42.331   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:49:46.750   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:49:59.447   BTC mark $50000.000000 -> $49500.000000 (-100 bps asked)
+04:49:59.505   waiting for the twins c1a/c1b (slot 533587836, now 533587821)
+04:50:12.218   sent C1.cap-binds.op9-first.pair without preflight: LANDED in slot 533587873 (2oTfXjXRzahyxA6cUAsVEdJS3sc76r8q6YALq5MNW8NP8uvJ36PDCwuvATh9YWxGR8zYUjTgyVjxbDm38cVmFY12)
+04:50:12.246 PASS C1.cap-binds.op9-first: NAV ROSE after the request (BTC moved against the cross, for the LP): twins c1a/c1b, 4991299 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $4.999999 -> LIVE binds. Same-state simulation on twin c1a: op 9 pays $4.999999, op 3 by the owner $4.999999 (client pvSettlePayout $4.999999). Sent [op 9 (A), op 3 (B)] in one tx LANDED (2oTfXjXRzahyxA6cUAsVEdJS3sc76r8q6YALq5MNW8NP8uvJ36PDCwuvATh9YWxGR8zYUjTgyVjxbDm38cVmFY12): op 9 paid $4.999999 to carol's ATA, op 3 paid $4.999999 to her second account
+04:50:14.672   tx request.c2-twins: 4vuHr82SDtMiRJRk93fBQYseTeytQaBhxTpWn1ni6kJHi3vAgnyV7KwqNEEo77SYsENVv5VEncHf5sXfEHmYTxwB
+04:50:15.995   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:50:29.320   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:50:33.228   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:50:43.175   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:50:45.265   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:50:50.515   BTC mark $49500.000000 -> $49005.000000 (-100 bps asked)
+04:50:50.555   waiting for the twins c2a/c2b (slot 533588035, now 533588033)
+04:50:55.222   sent C2.cap-binds.op3-first.pair without preflight: LANDED in slot 533588052 (4xU545j4LB41E4DTiWGKGP62zeiSfMykChj97ZgtToBBWbG2NjCWmRPqpjnmims7Lunzo43DqoNctsEXcKKXJyV2)
+04:50:55.245 PASS C2.cap-binds.op3-first: NAV ROSE after the request (a second rise): twins c2a/c2b, 4991299 shares each queued in ONE tx (exitCapPayout $5.015232 each); now live $5.015232 -> LIVE binds. Same-state simulation on twin c2a: op 9 pays $5.015232, op 3 by the owner $5.015232 (client pvSettlePayout $5.015232). Sent [op 3 (A), op 9 (B)] in one tx LANDED (4xU545j4LB41E4DTiWGKGP62zeiSfMykChj97ZgtToBBWbG2NjCWmRPqpjnmims7Lunzo43DqoNctsEXcKKXJyV2): op 9 paid $5.015232 to carol's ATA, op 3 paid $5.015232 to her second account
+04:50:57.698   tx deposit.c3a: 5yYvaGv4v8bid8WY99AR99wuYNXhTpPv94mzqLeL7iKcbTGfZrGJfFqWtrKNPZcXn2Vs4rtiorQu2oqNMsiK9sLk
+04:51:00.158   tx deposit.c3b: 5FoMC9htTF3PD6DjKXH2buy1UN7kFozwZGxFFMgmmaCWQQFzyjE562jxsFeecS2seC9WLFsd3zQkBgWM44SByEXg
+04:51:02.511   tx deposit.c4a: 2j2MiJs8rwq41khBF9UjWU5vxwshJqB5VYPkgMKw3YEQeJKBUjwwyRhDAEwUoRZVSyUKSxMGUACqV2NJL4hPJ6Te
+04:51:04.847   tx deposit.c4b: 54PHvaZE3ZbTUxqmjLLp4ZpAPBFMiKFGtrCuPwG5RyAjj41eQszUExfR32EGxsMmyMoq4B75t6HszWTPCTKoGipX
+04:51:07.278   tx request.c3c4-twins: 4tikmoSqw2iXJL5Dcf1FHMxPsLbpfciymQ8KMWyrvztXPG3BwCLRdYtaTnAKSspfAxydNyTuKketNU6K6QdLNjke
+04:51:13.643   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:51:25.819   move BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: c
+04:51:36.936   BTC mark $49005.000000 -> $49495.050000 (100 bps asked)
+04:51:36.976   waiting for the twins c3a/c3b (slot 533588254, now 533588227)
+04:51:51.729   sent C3.live-binds.op9-first.pair without preflight: LANDED in slot 533588286 (2LudaH1AR1t3FwyKVm4zEN6D5fnW8q6SdmGvMyhbdiQ4od6UTxNoFnpcE7wRqzoZcc4BsaMoUkAb1DuxEw2PjLSi)
+04:51:51.751 FAIL C3.live-binds.op9-first: NAV FELL after the request (BTC moved for the cross, against the LP): twins c3a/c3b, 4961173 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $4.999999 -> LIVE binds. Same-state simulation on twin c3a: op 9 pays $4.985206, op 3 by the owner $4.985206 (client pvSettlePayout $4.999999). Sent [op 9 (A), op 3 (B)] in one tx LANDED (2LudaH1AR1t3FwyKVm4zEN6D5fnW8q6SdmGvMyhbdiQ4od6UTxNoFnpcE7wRqzoZcc4BsaMoUkAb1DuxEw2PjLSi): op 9 paid $4.985206 to carol's ATA, op 3 paid $4.985206 to her second account
+exit=143

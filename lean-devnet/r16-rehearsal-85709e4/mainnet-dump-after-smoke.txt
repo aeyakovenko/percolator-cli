@@ -1,0 +1,7 @@
+# 2026-12-16T12:19:37Z read-only: solana program dump + solana program show (mainnet, Helius RPC api-key=***); dump truncated to ELF length, sha256 vs /home/ubuntu/build-tree/frozen-85709e4, tail after ELF must be all zero
+percolator Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65 MATCH a79323f143268571 len=113664 dumpLen=113664 tailnonzero=0 authority=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+oracle_adapter CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9 MATCH 2b4c1e5a6cffe486 len=25152 dumpLen=25152 tailnonzero=0 authority=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+reward_module 4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf MATCH 90d26feb8c8fe1aa len=38280 dumpLen=38280 tailnonzero=0 authority=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+insurance_module AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo MATCH 6602dad35552568a len=28056 dumpLen=28056 tailnonzero=0 authority=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+oracle_amm_matcher 3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap MATCH 763e3465f58fa70b len=35472 dumpLen=35472 tailnonzero=0 authority=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+percolator_vault 8iWfuWa3sVUDsmhUDBTtU15nzQr9Z5tnn3urEs5SgQKp MATCH abffc0196a2bdc86 len=69120 dumpLen=69120 tailnonzero=0 authority=A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK

@@ -1,0 +1,9 @@
+Round-15 mirror ELFs: read-only solana program dump of the six lean-mainnet-v12.json program ids (mainnet, 2026-12-16T04:38:41Z),
+truncated to the recorded len (tail of each program account checked all zero). Stored in /home/ubuntu/r16-staging/elf-r15-mainnet.
+percolator          6R8eVAsJ…  113664  a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26  == v12; tail nonzero bytes 0; == frozen-a653dcf; == frozen-85709e4
+oracle_adapter      C71HyzAJ…   25152  2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182  == v12; tail nonzero bytes 0; == frozen-a653dcf; == frozen-85709e4
+reward_module       3WPqWQew…   38280  90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097  == v12; tail nonzero bytes 0; == frozen-a653dcf; == frozen-85709e4
+insurance_module    Hzz3qGhz…   28056  6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164  == v12; tail nonzero bytes 0; == frozen-a653dcf; == frozen-85709e4
+oracle_amm_matcher  5iFvgV1n…   35472  763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc  == v12; tail nonzero bytes 0; == frozen-a653dcf; == frozen-85709e4
+percolator_vault    4pBnBf34…   63288  593c60c71659f3d562efa83f6765a81bb02de784a616705c823cc99bdb4d1066  == v12; tail nonzero bytes 0; == frozen-a653dcf; != frozen-85709e4
+=> expected: the live round-15 ELFs == v12 == frozen-a653dcf byte for byte (the mirror deploys these dumped files); round 16 (frozen-85709e4) differs ONLY in percolator_vault.

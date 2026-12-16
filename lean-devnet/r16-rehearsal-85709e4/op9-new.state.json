@@ -1,0 +1,419 @@
+{
+  "rows": {
+    "D0.code": {
+      "ok": true,
+      "text": "percolator_vault EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1 on chain sha256 abffc0196a2bdc86… == the 85709e4 pin (op 9); vault lockup 60 / request delay 150 slots; ctx cooldown 150",
+      "at": "2026-12-16T04:46:58.985Z"
+    },
+    "B1.lockup": {
+      "ok": true,
+      "text": "bob's receipt b1 (998259 shares, ONE queued; deposited slot 533587529, lockup until 533587589): the keeper's op 9 in slot 533587559 failed 501 at ix#1 (63Wy24oje8c6qMYsGyRmXE4pSYFBriyr35jM2A96SEbTzKdxgLq57nU2WkSRrD9wjTZqYQ8Td2kQxHefmB9evrEU) — expected 501 lockupActive",
+      "code": 501,
+      "slot": "533587559",
+      "at": "2026-12-16T04:48:57.420Z"
+    },
+    "B2.timer": {
+      "ok": true,
+      "text": "b1 after its lockup, before its request's unlock 533587699: the keeper's op 9 in slot 533587655 failed 514 at ix#1 (2drt3HwTa1fLDa52q2jMZGcAmZfspyC64aPyd1mFXPtXMSjdsQR9jPSyJHpZaSZ7TxSdiaPtYsNxH1RpV4xD73qP) — 514 withdrawTimerActive",
+      "code": 514,
+      "slot": "533587655",
+      "at": "2026-12-16T04:49:19.843Z"
+    },
+    "B3.no-request": {
+      "ok": true,
+      "text": "alice's receipt (1996519884 shares, NOTHING queued, past its lockup): the keeper's op 9 failed 512 at ix#1 (SaqgRQoHuuPb1VQFe6qtNptDmao8m6xKrTevZEgjdDmqYpja5hKKshceHzBfKoEVbdjNPj3tLkNWwyXfnAQWa3U) — 512 withdrawNotRequested",
+      "code": 512,
+      "at": "2026-12-16T04:49:22.268Z"
+    },
+    "C0.C1.cap-binds.op9-first.superseded": {
+      "ok": true,
+      "text": "NAV ROSE after the request (BTC moved against the cross, for the LP): twins c1a/c1b, 4991299 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $4.999999 -> LIVE binds. Same-state simulation on twin c1a: op 9 pays $4.999999, op 3 by the owner $4.999999 (client pvSettlePayout $4.999999). Sent [op 9 (A), op 3 (B)] in one tx LANDED (2oTfXjXRzahyxA6cUAsVEdJS3sc76r8q6YALq5MNW8NP8uvJ36PDCwuvATh9YWxGR8zYUjTgyVjxbDm38cVmFY12): op 9 paid $4.999999 to carol's ATA, op 3 paid $4.999999 to her second account",
+      "cap": "4999999",
+      "live": "4999999",
+      "sim9": "4999999",
+      "sim3": "4999999",
+      "pred9": "4999999",
+      "paid9": "4999999",
+      "paid3": "4999999",
+      "capBinds": false,
+      "sig": "2oTfXjXRzahyxA6cUAsVEdJS3sc76r8q6YALq5MNW8NP8uvJ36PDCwuvATh9YWxGR8zYUjTgyVjxbDm38cVmFY12",
+      "at": "2026-12-16T04:50:12.246Z",
+      "note": "first attempt on twins c1/c2: its live column was read BEFORE the in-tx crank + RefreshLegs (the LP gain unrealised), so the cap/live label is unreliable; payouts op 9 == op 3 == exitCapPayout are as recorded. Redone as C1/C2 on twins c5/c6"
+    },
+    "C0.C2.cap-binds.op3-first.superseded": {
+      "ok": true,
+      "text": "NAV ROSE after the request (a second rise): twins c2a/c2b, 4991299 shares each queued in ONE tx (exitCapPayout $5.015232 each); now live $5.015232 -> LIVE binds. Same-state simulation on twin c2a: op 9 pays $5.015232, op 3 by the owner $5.015232 (client pvSettlePayout $5.015232). Sent [op 3 (A), op 9 (B)] in one tx LANDED (4xU545j4LB41E4DTiWGKGP62zeiSfMykChj97ZgtToBBWbG2NjCWmRPqpjnmims7Lunzo43DqoNctsEXcKKXJyV2): op 9 paid $5.015232 to carol's ATA, op 3 paid $5.015232 to her second account",
+      "cap": "5015232",
+      "live": "5015232",
+      "sim9": "5015232",
+      "sim3": "5015232",
+      "pred9": "5015232",
+      "paid9": "5015232",
+      "paid3": "5015232",
+      "capBinds": false,
+      "sig": "4xU545j4LB41E4DTiWGKGP62zeiSfMykChj97ZgtToBBWbG2NjCWmRPqpjnmims7Lunzo43DqoNctsEXcKKXJyV2",
+      "at": "2026-12-16T04:50:55.244Z",
+      "note": "first attempt on twins c1/c2: its live column was read BEFORE the in-tx crank + RefreshLegs (the LP gain unrealised), so the cap/live label is unreliable; payouts op 9 == op 3 == exitCapPayout are as recorded. Redone as C1/C2 on twins c5/c6"
+    },
+    "C0.C3.live-binds.op9-first.superseded": {
+      "ok": true,
+      "text": "NAV FELL after the request (BTC moved for the cross, against the LP): twins c3a/c3b, 4961173 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $4.999999 -> LIVE binds. Same-state simulation on twin c3a: op 9 pays $4.985206, op 3 by the owner $4.985206 (client pvSettlePayout $4.999999). Sent [op 9 (A), op 3 (B)] in one tx LANDED (2LudaH1AR1t3FwyKVm4zEN6D5fnW8q6SdmGvMyhbdiQ4od6UTxNoFnpcE7wRqzoZcc4BsaMoUkAb1DuxEw2PjLSi): op 9 paid $4.985206 to carol's ATA, op 3 paid $4.985206 to her second account",
+      "cap": "4999999",
+      "live": "4999999",
+      "sim9": "4985206",
+      "sim3": "4985206",
+      "pred9": "4999999",
+      "paid9": "4985206",
+      "paid3": "4985206",
+      "capBinds": false,
+      "sig": "2LudaH1AR1t3FwyKVm4zEN6D5fnW8q6SdmGvMyhbdiQ4od6UTxNoFnpcE7wRqzoZcc4BsaMoUkAb1DuxEw2PjLSi",
+      "at": "2026-12-16T04:51:51.750Z",
+      "note": "first attempt on twins c3: payouts op 9 == op 3 == $4.985206 < exitCapPayout $4.999999 (live binds) as recorded; it FAILED only on the client prediction pred9, which was computed from the state BEFORE the in-tx crank + RefreshLegs (the LP loss unsettled). Redone as C3 on twins c7"
+    },
+    "C1.cap-binds.op9-first": {
+      "ok": true,
+      "text": "NAV ROSE after the request (BTC moved against the cross, for the LP; the LP's gain realised by the tx's own RefreshLegs): twins c5a/c5b, 4975894 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $5.014937 (simulated after the in-tx crank + RefreshLegs) -> the CAP binds (wanted: cap). Same-state simulation on twin c5a: op 9 pays $4.999999, op 3 by the owner $4.999999 (client pvSettlePayout $4.999999). Sent [op 9 (A), op 3 (B)] in one tx LANDED (22sx3Qpao5738eGT2S3uQNQgHv5XotgHhuwwCJDHJry9VjDaL2tZrbzq5nB9Vgw1e88DFEiP6ZwwGL59cVYAGqC5): op 9 paid $4.999999 to carol's ATA, op 3 paid $4.999999 to her second account",
+      "cap": "4999999",
+      "live": "5014937",
+      "sim9": "4999999",
+      "sim3": "4999999",
+      "pred9": "4999999",
+      "paid9": "4999999",
+      "paid3": "4999999",
+      "capBinds": true,
+      "sig": "22sx3Qpao5738eGT2S3uQNQgHv5XotgHhuwwCJDHJry9VjDaL2tZrbzq5nB9Vgw1e88DFEiP6ZwwGL59cVYAGqC5",
+      "at": "2026-12-16T04:54:19.204Z"
+    },
+    "C2.cap-binds.op3-first": {
+      "ok": true,
+      "text": "NAV ROSE after the request: twins c6a/c6b, 4975894 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $5.014984 (simulated after the in-tx crank + RefreshLegs) -> the CAP binds (wanted: cap). Same-state simulation on twin c6a: op 9 pays $4.999999, op 3 by the owner $4.999999 (client pvSettlePayout $4.999999). Sent [op 3 (A), op 9 (B)] in one tx LANDED (Jx6bQtqut1QoWr2dmEqShu2wWBsorpQP9R8cAsHfJjwcgnkAqUdeekk42yeGwZKVJpkNsLmTzNiispNBmNTRdoH): op 9 paid $4.999999 to carol's ATA, op 3 paid $4.999999 to her second account",
+      "cap": "4999999",
+      "live": "5014984",
+      "sim9": "4999999",
+      "sim3": "4999999",
+      "pred9": "4999999",
+      "paid9": "4999999",
+      "paid3": "4999999",
+      "capBinds": true,
+      "sig": "Jx6bQtqut1QoWr2dmEqShu2wWBsorpQP9R8cAsHfJjwcgnkAqUdeekk42yeGwZKVJpkNsLmTzNiispNBmNTRdoH",
+      "at": "2026-12-16T04:54:23.200Z"
+    },
+    "C3.live-binds.op9-first": {
+      "ok": true,
+      "text": "NAV FELL after the request (BTC moved for the cross, against the LP; the LP's loss settled by the tx's own RefreshLegs): twins c7a/c7b, 4960978 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $4.985208 (simulated after the in-tx crank + RefreshLegs) -> LIVE binds (wanted: live). Same-state simulation on twin c7a: op 9 pays $4.985208, op 3 by the owner $4.985208 (client pvSettlePayout $4.985208). Sent [op 9 (A), op 3 (B)] in one tx LANDED (5Dr1UAE7JGEprxWNqGCPmMQM8rKH942K97eXgLQW4ur7Waj18XVUUu3bxoKK94wogogAooq4AV6tRGCNkfpFaWsq): op 9 paid $4.985208 to carol's ATA, op 3 paid $4.985208 to her second account",
+      "cap": "4999999",
+      "live": "4985208",
+      "sim9": "4985208",
+      "sim3": "4985208",
+      "pred9": "4985208",
+      "paid9": "4985208",
+      "paid3": "4985208",
+      "capBinds": false,
+      "sig": "5Dr1UAE7JGEprxWNqGCPmMQM8rKH942K97eXgLQW4ur7Waj18XVUUu3bxoKK94wogogAooq4AV6tRGCNkfpFaWsq",
+      "at": "2026-12-16T04:55:16.112Z"
+    },
+    "C4.live-binds.op3-first": {
+      "ok": true,
+      "text": "NAV FELL after the request: twins c4a/c4b, 4961173 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $4.985404 (simulated after the in-tx crank + RefreshLegs) -> LIVE binds (wanted: live). Same-state simulation on twin c4a: op 9 pays $4.985404, op 3 by the owner $4.985404 (client pvSettlePayout $4.985404). Sent [op 3 (A), op 9 (B)] in one tx LANDED (2ooBje47VCK6Cap7Qzfx4L99F4vYs2FbFH3umUbkACD9fFovPFnaKYJsz4wwYykgAvtwotmA6j5Pmff2AF8fKCU): op 9 paid $4.985404 to carol's ATA, op 3 paid $4.985404 to her second account",
+      "cap": "4999999",
+      "live": "4985404",
+      "sim9": "4985404",
+      "sim3": "4985404",
+      "pred9": "4985404",
+      "paid9": "4985404",
+      "paid3": "4985404",
+      "capBinds": false,
+      "sig": "2ooBje47VCK6Cap7Qzfx4L99F4vYs2FbFH3umUbkACD9fFovPFnaKYJsz4wwYykgAvtwotmA6j5Pmff2AF8fKCU",
+      "at": "2026-12-16T04:55:20.023Z"
+    },
+    "D.armed": {
+      "ok": true,
+      "text": "alice queued ALL 1996519884 shares (and the bed's LP receipt all 1099621024) and op 7 armed the AMM exit in the SAME tx (3reC92QJhL2GmMFxDHNMREm2Hx3BHwpQ9FP6qEP64d8EhuZpvn7ykM8YMLc69soUthGddhqyn4MCP2f3g4NyQ2Be): pending 3102130467 of 3103129725 shares = 3117281725 atoms of NAV 3118285864 vs free capital 3071028078; after it 1004139 of equity carries totalIm 94515571 (a fifth: 200827) -> SHORTFALL; ctx exitRequestSlot 533589165, exitUnlockSlot 533589315 == alice's request unlock 533589315",
+      "at": "2026-12-16T04:55:22.378Z"
+    },
+    "B4.to-keeper": {
+      "ok": true,
+      "text": "dave's MATURED request paid to the KEEPER's USDC ATA: op 9 failed 111 at ix#1 (4BR1EYBfgfWH5QcwMevxhRvbZYc3FXChzufCr6eGkf5ak26LasntbF19HRfSpLrbSDZSPc6dkga6eubLosVWcHa7) — 111 ownerMismatch (destTok.owner != receipt.owner)",
+      "at": "2026-12-16T04:56:00.708Z"
+    },
+    "B5.owner-keeper": {
+      "ok": true,
+      "text": "the same with the KEEPER's wallet as the owner account: op 9 failed 111 at ix#1 (2t58LQTuF69PTbPowUddKc3Zge9VWZN9CLmK61U2b6TkXEi9ip1phokDa4Nfec9QcKkLL6979EGkq2djvpHhCxHq) — 111 (receipt.owner != owner)",
+      "at": "2026-12-16T04:56:03.180Z"
+    },
+    "B6.wrong-mint": {
+      "ok": true,
+      "text": "paid to dave's OWN token account of ANOTHER mint (AEW6YbzyrTz9n9hKwiMGzMCwE6MWwfvByPztnAQwcVCF): op 9 failed 112 at ix#1 (5fFYAPxt4EArc1mJWeWTVAf9C6cUubu7BaeSviLe9Pq1goQanZZeZTdcs3kTSocbMM1ynWBNxFUkgUtScD8Z6EGf) — 112 mintMismatch",
+      "at": "2026-12-16T04:56:06.043Z"
+    },
+    "B7.double-in-one-tx": {
+      "ok": true,
+      "text": "[op 9, op 9] on dave's whole request in ONE tx: failed 100 at ix#8 (the SECOND op 9: the first closed the receipt) (3hiVNJPVgHj1N6gYaPXgocshH7Sm8QCB4VsWqUn1y5DxwEs2n9cTPDMeeyHWzLGMPnkHX6mc9J79NqujoofgnRgZ); dave's ATA unchanged ($0.000000), the request still queued (rolled back)",
+      "code": 100,
+      "err": "{\"InstructionError\":[8,{\"Custom\":100}]}",
+      "ix": 8,
+      "at": "2026-12-16T04:56:08.488Z"
+    },
+    "B8.settle-dave": {
+      "ok": true,
+      "text": "the keeper's op 9 on dave's whole matured request LANDED (5LoSXS9rFApmUZayN2refDUxVFd2e2uSyyQTAFPzWpJHWZbPqjhcF81Bhxe6rHgrXg2DaLN2B6qCdtn2827iCRyx): dave's ATA +$4.999999 == pvSettlePayout min(live, cap) $4.999999 (cap $4.999999); the receipt CLOSED, its 721000 lamports of rent to DAVE's wallet (+721000). op 9 again: failed {\"InstructionError\":[1,\"IllegalOwner\"]} at ix#1 (4Y3y29RfKdq8pw36jevSe7xp1r2iVfm2JiAWyYzx7gwXJ4SCKpA1svHEsMG1nkQmTrpAiKZnU8G9ECeHSSi53Abe) — nothing paid twice ($0.000000)",
+      "paid": "4999999",
+      "pred": "4999999",
+      "again": "{\"InstructionError\":[1,\"IllegalOwner\"]}",
+      "at": "2026-12-16T04:56:14.426Z"
+    },
+    "B9.bob-whole": {
+      "ok": true,
+      "text": "bob's whole $1 receipt b2 (998259 shares queued, matured) settled by the KEEPER (bob signs nothing) (4fBCmbvNdDdv8s8564j3WMkhJx2GxvkFJdiwAPmjHQKRE8K3Gv3f9WhPuU3eJxwTLzwq6Ua9QCuLX3kzwLMto1VC): bob's ATA +$0.999999 == prediction $0.999999; receipt closed, its rent 721000 lamports to BOB's wallet (+721000)",
+      "paid": "999999",
+      "pred": "999999",
+      "at": "2026-12-16T04:56:17.100Z"
+    },
+    "A1.only-bob": {
+      "ok": true,
+      "text": "the cross unwound against the reduce-only AMM (LP flat), alice paid $2006.271178 by her own op 3 (44c4XRvkSPD2AxtYHtDsnvjvZfTZrod1TzUbdZmYbqDWvi9cXLAPNf6j5ZHK6ZqnkQzogeLVpQTFrPEF9ksLwuK2), the bed's LP receipt by its owner's op 3 (2DLWHRkAqwedAWSqtz4BX9JSN89keK5gTh5u2bM6YAKc87tUHjVppw5PrGxNMQCsz8CnTGhuxtxoMHwU58X9AYB2); now ONLY bob's ONE share is queued (totalPendingShares 1; b1 unlock 533587699, matured): op 8 failed 515 at ix#1 (5b2sfyQCb3Fvf1LLXCUMkf8FzsSkEK2VVtYFVboFkQURytGTCv6itBVRPzZrn3TsjoZk3C6VipB4ehZFJ6cJjN8z); the taker's inventory-increasing $20 buy failed 600 at ix#3 (QDqnx1kiypRp9CHRh9N55eTq1dG6f9aPsQiQeQxod7iZZfSBTcepVVXjKd4wzNwnt165wwDwrn1GwP3Y8FGgqZ3) — 600: the AMM stays reduce-only (#194)",
+      "at": "2026-12-16T04:59:09.317Z"
+    },
+    "A2.keeper-settles-bob": {
+      "ok": true,
+      "text": "the KEEPER's op 9 on bob's matured 1-share request LANDED (3JYYsP9utMN3JnjCFttcWXEHhWzPkpbBbxb47ri2VkrydSTtNEiYoSdXwxww2YqEEVxfdnGi3VkNXJRFvixgntrn; bob signed nothing): bob's ATA +1 atom(s) == min(live 2, exitCapPayout 1) = 1; b1 keeps 998258 shares, nothing queued; totalPendingShares 1 -> 0; the keeper's USDC unchanged",
+      "paid": "1",
+      "pred": "1",
+      "live": "2",
+      "cap": "1",
+      "at": "2026-12-16T04:59:11.785Z"
+    },
+    "A3.op8-lands": {
+      "ok": true,
+      "text": "op 8 (keeper) LANDED (5FtapYDGEisJoSGTfLwtbnkKFGuzpLXXyLFCZfokrfAWNBs5nXr2byWTGkevCJwmmqCtZGd4aTyA9cRfMK65f35B, 2169 CU): ctx exitRequestSlot 533589165 -> 0, exitUnlockSlot -> 0",
+      "at": "2026-12-16T04:59:13.049Z"
+    },
+    "A5.bob-again": {
+      "ok": true,
+      "text": "op 9 on b1 again (nothing queued any more): failed 512 at ix#1 (5sCMD3hAFLoi3LjceVWX9Wc2qU9iUemv6dVzaA7bnvqXjnGJ72u7CWVXHoTNXPtagobpyfuvcH4eXBUPEPJHfZz9) — 512, no second payout",
+      "at": "2026-12-16T04:59:16.195Z"
+    },
+    "A4.quote-admitted": {
+      "ok": true,
+      "text": "the same inventory-increasing $20 buy by the taker LANDED (WqKoPUKBt5HqBiX3VfhQjDb29pe1KsvBEf7DPb4ZyVjmXYNhwsgxtCLrz5ERb6QykUArG3k69FZYQVUv8tc7H7q): taker legs 0 -> long 404 — risk-increasing quotes are admitted again",
+      "at": "2026-12-16T04:59:59.625Z"
+    },
+    "D5.armed": {
+      "ok": true,
+      "text": "exit cycle 2: erin queued all (unlock 533590556); frank queued all and op 7 armed the exit in the SAME tx (9zUUpXtZo3ZdWih3zoEGGmpaEkvyQZk1EySLY79ChPDaCJNzszwSFe6GCoFxze9JFbMoMoENwSSmjhq6u5zbt9f): pending 51108996 of 52108254 shares = 120013731 atoms of NAV 122360181 vs free capital 121360181; after it 2346450 of equity carries totalIm 1000000 (a fifth: 469290) -> SHORTFALL; exitUnlockSlot 533590579 == frank's request unlock 533590579",
+      "at": "2026-12-16T05:00:24.991Z"
+    },
+    "D5.bundle": {
+      "ok": true,
+      "text": "#189 stays closed with op 9 (exit cycle 2; bundle 1116 B): [crank + RefreshLegs + DepositVault $175.013731 by mallory (cures the shortfall) + op 9 of erin's MATURED request + op 8] fired around exitUnlockSlot 533590579: 2 shots, NONE landed; 2 reached op 8 (op 9 passed before it) and ALL failed 515 there (1 before the unlock, 1 in slot unlock - 1: 2rJb48HZTR62tCWqrX2fmzNXzupbcw5yBp9Qt2UhMYSc9ghNp5JLhspwyZ8P3FDmKMhfQa9qSmf4MdELRZBc3MRE); failed before op 8 (live-mark race): none; dropped 0. After: erin still queued (25554498: every shot rolled back), exit armed (533590429)",
+      "dep": "175013731",
+      "reached": 2,
+      "oneBefore": 1,
+      "size": 1116,
+      "at": "2026-12-16T05:01:02.772Z"
+    },
+    "D6.restore": {
+      "ok": true,
+      "text": "after cycle 2: erin settled by the keeper's op 9 (5fJ7n47RVtR9qvXzf29FfoQzRqJmGFvmuiwitPMJTuwXgvXedxf5Sr6xXERACNvAwTY2grCFhyao7ePFUNSyZpCM), frank cancelled his own request (op 6, 2mtU1dhezzN5X3sJwrbQdeL98jP4Y3nxZK2ZhX1x4mvfJisk3apsJaunoPiJmBeGm524yPXUbgcKqmmK32LeCRsf): totalPendingShares 0; op 8 LANDED (5FGJQMmGPpqBivF3T9mSvJnYUvJPM9zHjtsmt6DjRUv62f87g5oBTtwDCCdZdPa1zA8mRo5UhtbjfXKcNTNN2CkY); exitRequestSlot -> 0",
+      "at": "2026-12-16T05:01:07.508Z"
+    },
+    "E1.keeper": {
+      "ok": true,
+      "text": "the keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw: 18 transactions touched its wallet — 16 it paid (every op 7 / 8 / 9 and refusal above), in each its lamports moved by EXACTLY -fee (sum 80000); the rest = the funder's SOL top-up(s) +200000000; now 199920000 == 200000000 - 80000; its USDC ATA $0.000000 (never credited)",
+      "fees": "80000",
+      "inflow": "200000000",
+      "paidTx": 16,
+      "at": "2026-12-16T05:01:07.860Z"
+    }
+  },
+  "sigs": {
+    "deposit.b1": "4VYbrRxaQXUR59ZctfMdz53YMbWsxnpWZoaodcNiwGGzccyhBtnG8zYXcZMaKEgceYyeBzJPdqPNPkuMWtSXqneJ",
+    "deposit.b2": "2SQ7pYtgYKordFJbSM5DbuNP5BCzC6dEL2Ja1ez8QV3GRiHeqGHci4MyExPqxPDomqDq64RMEktPDXcgAeerKfXZ",
+    "request.b1+b2": "3tXw1i87BDa7Y3S8eUzN5uj9weUkaHuUxnaBS1Nu6JiRoQuAqgWkfCMifGLgSMQ3Q1utRfjS7ShWieZ33sfQf1Fy",
+    "B1.op9-lockup": "63Wy24oje8c6qMYsGyRmXE4pSYFBriyr35jM2A96SEbTzKdxgLq57nU2WkSRrD9wjTZqYQ8Td2kQxHefmB9evrEU",
+    "deposit.alice": "5vFMxAxu56bYTek43zEXx68fjpaotSN56GXGQn5y88M5bXenbT48vjyqzJ6mZDV4FkVixSTR6z9sWSncbPzStQvd",
+    "deposit.c1a": "2TSPJxqRDY8QnUtjbodD8jz5djyYwtkrMzr5gFn8vefZ1ocWWhNBhLdFdEFjrVYjDs9zKJok9crDxszcYQCeiynY",
+    "deposit.c1b": "4mHo8tSXCL6JhZnPiAAYRoHfJgCNBkQ1SNDej2A8UcyTwxVNQz2B7P6foK8y6GzVfuQPNgzj3A5rhkQUYZ9g3qmG",
+    "deposit.c2a": "YcFxWpzcvZuZZCN2MKXTyd9twfU5uqWPcQyxbtaGpFPxBCRpHwufbjg9CfgG4NFercE8jsvGbB1HeqGUCV9BqeQ",
+    "deposit.c2b": "3VFYVErRRExwXuHKUhLMkw8kpS4TvLD8hskeeAgv5YuZRofdUaVFGuzPM7o4Rrm3hZK8orpmfahWnWvftLESoLYz",
+    "deposit.dave": "5V2DwxjLptM3aPJJQdsWSVRZsvMoEWjsu2xfnKoPz8ZRgFQ9RkdvPaRE5cBK7xXqhDCebmp1KxxxBLk1cyy9DApz",
+    "B2.op9-timer": "2drt3HwTa1fLDa52q2jMZGcAmZfspyC64aPyd1mFXPtXMSjdsQR9jPSyJHpZaSZ7TxSdiaPtYsNxH1RpV4xD73qP",
+    "B3.op9-no-request": "SaqgRQoHuuPb1VQFe6qtNptDmao8m6xKrTevZEgjdDmqYpja5hKKshceHzBfKoEVbdjNPj3tLkNWwyXfnAQWa3U",
+    "request.dave": "5ch4Z5AdM5ieQDRZ2o1a7ECCkzF5LXdN1oyhWySekX3AMG1sFgzT8NJSKaAbkkg96EHPB7xezdaeaejuXQvPkwX",
+    "request.c1-twins": "2nXpj5viNty7WyiZPRV8VXtDUFQEBE6VQ5GpHscNrvcb8XPyGUBQFgWUGmQLtdCChCFU8h8Hgnc2yrrnTooedQjX",
+    "C1.cap-binds.op9-first.pair": "22sx3Qpao5738eGT2S3uQNQgHv5XotgHhuwwCJDHJry9VjDaL2tZrbzq5nB9Vgw1e88DFEiP6ZwwGL59cVYAGqC5",
+    "request.c2-twins": "4vuHr82SDtMiRJRk93fBQYseTeytQaBhxTpWn1ni6kJHi3vAgnyV7KwqNEEo77SYsENVv5VEncHf5sXfEHmYTxwB",
+    "C2.cap-binds.op3-first.pair": "Jx6bQtqut1QoWr2dmEqShu2wWBsorpQP9R8cAsHfJjwcgnkAqUdeekk42yeGwZKVJpkNsLmTzNiispNBmNTRdoH",
+    "deposit.c3a": "5yYvaGv4v8bid8WY99AR99wuYNXhTpPv94mzqLeL7iKcbTGfZrGJfFqWtrKNPZcXn2Vs4rtiorQu2oqNMsiK9sLk",
+    "deposit.c3b": "5FoMC9htTF3PD6DjKXH2buy1UN7kFozwZGxFFMgmmaCWQQFzyjE562jxsFeecS2seC9WLFsd3zQkBgWM44SByEXg",
+    "deposit.c4a": "2j2MiJs8rwq41khBF9UjWU5vxwshJqB5VYPkgMKw3YEQeJKBUjwwyRhDAEwUoRZVSyUKSxMGUACqV2NJL4hPJ6Te",
+    "deposit.c4b": "54PHvaZE3ZbTUxqmjLLp4ZpAPBFMiKFGtrCuPwG5RyAjj41eQszUExfR32EGxsMmyMoq4B75t6HszWTPCTKoGipX",
+    "request.c3c4-twins": "4tikmoSqw2iXJL5Dcf1FHMxPsLbpfciymQ8KMWyrvztXPG3BwCLRdYtaTnAKSspfAxydNyTuKketNU6K6QdLNjke",
+    "C3.live-binds.op9-first.pair": "5Dr1UAE7JGEprxWNqGCPmMQM8rKH942K97eXgLQW4ur7Waj18XVUUu3bxoKK94wogogAooq4AV6tRGCNkfpFaWsq",
+    "deposit.c5a": "46dVmChcmhjrxLwdhcWmq7PXGWKzK2AJwrxFGTX25tsZ5GgGuAzSiRBRWYrkKQkrHbHAtTDbyhuSZ3o7QcxgXsAw",
+    "deposit.c5b": "4TL78QGGLHZokMpdabu93U8Mje18Wut91LtN1WPn744ZAGc4txPaK7j5UeXQdBrx6F1wukCtdFWSZSfACURDxoEC",
+    "deposit.c6a": "2Z5U9VpgFfGhSsCcTnqcrZeMe3JGzvk2ua4oggia3DUj8x4LRnSNu34BpaAcQb15nXr2FavsgeFK74U9niduskfB",
+    "deposit.c6b": "3PVzmjNSyKHQezzQbzRAs65GLB9EHefz8HjxomjVetHxhmkCaRPi3po8GjnZdJ1QMtVqmMVLniJNm2R43rbFBW5X",
+    "request.c5c6-twins": "9RLcd2JNADxgL1F4fLyy2UwWkggrMgitJZjE5LrHUp4KT7qvqFWwmfwD9nzHGnwT4gr4TjJRrrukf3fdbv8Govh",
+    "deposit.c7a": "4X9pURtej8ui1jMgZiZDas5E1cgR1GRY6wmNYnNHnk8AL2FZBhCKUEdZmQTLez9sxsRxceXvzvz74jWNSruorr2h",
+    "deposit.c7b": "65UfWVthYiJWYVMWFxznexSYyHFayp1xJjtcZvkNFKXJwCmc6PkHFutGkgkMee2mFLB3gHanyyRGdV8GkJ3GW9eK",
+    "request.c7-twins": "5YS3xQAEqrEMUrEMaDPWsYyzgYgto8RyQEDYmiqc8KzE85uvgSrNgX41PLZf9m52vZs4H8jzHt1bsWF2JRZq9nz5",
+    "C4.live-binds.op3-first.pair": "2ooBje47VCK6Cap7Qzfx4L99F4vYs2FbFH3umUbkACD9fFovPFnaKYJsz4wwYykgAvtwotmA6j5Pmff2AF8fKCU",
+    "D.alice-request-all+op7": "3reC92QJhL2GmMFxDHNMREm2Hx3BHwpQ9FP6qEP64d8EhuZpvn7ykM8YMLc69soUthGddhqyn4MCP2f3g4NyQ2Be",
+    "B4.op9-to-keeper": "4BR1EYBfgfWH5QcwMevxhRvbZYc3FXChzufCr6eGkf5ak26LasntbF19HRfSpLrbSDZSPc6dkga6eubLosVWcHa7",
+    "B5.op9-owner-keeper": "2t58LQTuF69PTbPowUddKc3Zge9VWZN9CLmK61U2b6TkXEi9ip1phokDa4Nfec9QcKkLL6979EGkq2djvpHhCxHq",
+    "B6.op9-wrong-mint": "5fFYAPxt4EArc1mJWeWTVAf9C6cUubu7BaeSviLe9Pq1goQanZZeZTdcs3kTSocbMM1ynWBNxFUkgUtScD8Z6EGf",
+    "B7.op9-op9-one-tx": "3hiVNJPVgHj1N6gYaPXgocshH7Sm8QCB4VsWqUn1y5DxwEs2n9cTPDMeeyHWzLGMPnkHX6mc9J79NqujoofgnRgZ",
+    "B8.op9-dave": "5LoSXS9rFApmUZayN2refDUxVFd2e2uSyyQTAFPzWpJHWZbPqjhcF81Bhxe6rHgrXg2DaLN2B6qCdtn2827iCRyx",
+    "B8.op9-dave-again": "4Y3y29RfKdq8pw36jevSe7xp1r2iVfm2JiAWyYzx7gwXJ4SCKpA1svHEsMG1nkQmTrpAiKZnU8G9ECeHSSi53Abe",
+    "B9.op9-bob-b2": "4fBCmbvNdDdv8s8564j3WMkhJx2GxvkFJdiwAPmjHQKRE8K3Gv3f9WhPuU3eJxwTLzwq6Ua9QCuLX3kzwLMto1VC",
+    "A.alice-op3": "44c4XRvkSPD2AxtYHtDsnvjvZfTZrod1TzUbdZmYbqDWvi9cXLAPNf6j5ZHK6ZqnkQzogeLVpQTFrPEF9ksLwuK2",
+    "A.bed-lp-op3": "2DLWHRkAqwedAWSqtz4BX9JSN89keK5gTh5u2bM6YAKc87tUHjVppw5PrGxNMQCsz8CnTGhuxtxoMHwU58X9AYB2",
+    "A1.op8": "5b2sfyQCb3Fvf1LLXCUMkf8FzsSkEK2VVtYFVboFkQURytGTCv6itBVRPzZrn3TsjoZk3C6VipB4ehZFJ6cJjN8z",
+    "A1.quote": "QDqnx1kiypRp9CHRh9N55eTq1dG6f9aPsQiQeQxod7iZZfSBTcepVVXjKd4wzNwnt165wwDwrn1GwP3Y8FGgqZ3",
+    "A2.op9-bob-b1": "3JYYsP9utMN3JnjCFttcWXEHhWzPkpbBbxb47ri2VkrydSTtNEiYoSdXwxww2YqEEVxfdnGi3VkNXJRFvixgntrn",
+    "A3.op8": "5FtapYDGEisJoSGTfLwtbnkKFGuzpLXXyLFCZfokrfAWNBs5nXr2byWTGkevCJwmmqCtZGd4aTyA9cRfMK65f35B",
+    "A4.quote": "WqKoPUKBt5HqBiX3VfhQjDb29pe1KsvBEf7DPb4ZyVjmXYNhwsgxtCLrz5ERb6QykUArG3k69FZYQVUv8tc7H7q",
+    "A5.op9-bob-again": "5sCMD3hAFLoi3LjceVWX9Wc2qU9iUemv6dVzaA7bnvqXjnGJ72u7CWVXHoTNXPtagobpyfuvcH4eXBUPEPJHfZz9",
+    "deposit.erin": "5QhYrpoZE8DMUYFY7PTpnbQFtAZgPzgjciATM3VZFb9o3Tb7EShywXGZnjGq63zZJn2xNc8UTe88Hx6fmKkNUtDx",
+    "deposit.frank": "5oqWBSKNvEGqdxhvvJiTUsm2TZ5azvaaj2BiJJJsGtUQbMbysTUU5vRPWE4zQdep75NPpAZuB3nN1g6xvopaLD9",
+    "D5c2.erin-request-all": "54DjKvZemzgdJDzM4qzSvS9NuXUE4zQoGQe4Svuo7VAkQtMSGW2UvNHrD8GDTS41Cq6VRzRrEHxnjq8Ss3f4oceX",
+    "D5c2.frank-request-all+op7": "9zUUpXtZo3ZdWih3zoEGGmpaEkvyQZk1EySLY79ChPDaCJNzszwSFe6GCoFxze9JFbMoMoENwSSmjhq6u5zbt9f",
+    "D6.erin-op9": "5fJ7n47RVtR9qvXzf29FfoQzRqJmGFvmuiwitPMJTuwXgvXedxf5Sr6xXERACNvAwTY2grCFhyao7ePFUNSyZpCM",
+    "D6.frank-op6": "2mtU1dhezzN5X3sJwrbQdeL98jP4Y3nxZK2ZhX1x4mvfJisk3apsJaunoPiJmBeGm524yPXUbgcKqmmK32LeCRsf",
+    "D6.op8": "5FGJQMmGPpqBivF3T9mSvJnYUvJPM9zHjtsmt6DjRUv62f87g5oBTtwDCCdZdPa1zA8mRo5UhtbjfXKcNTNN2CkY"
+  },
+  "keeperSigs": [
+    "63Wy24oje8c6qMYsGyRmXE4pSYFBriyr35jM2A96SEbTzKdxgLq57nU2WkSRrD9wjTZqYQ8Td2kQxHefmB9evrEU",
+    "2drt3HwTa1fLDa52q2jMZGcAmZfspyC64aPyd1mFXPtXMSjdsQR9jPSyJHpZaSZ7TxSdiaPtYsNxH1RpV4xD73qP",
+    "SaqgRQoHuuPb1VQFe6qtNptDmao8m6xKrTevZEgjdDmqYpja5hKKshceHzBfKoEVbdjNPj3tLkNWwyXfnAQWa3U",
+    "4BR1EYBfgfWH5QcwMevxhRvbZYc3FXChzufCr6eGkf5ak26LasntbF19HRfSpLrbSDZSPc6dkga6eubLosVWcHa7",
+    "2t58LQTuF69PTbPowUddKc3Zge9VWZN9CLmK61U2b6TkXEi9ip1phokDa4Nfec9QcKkLL6979EGkq2djvpHhCxHq",
+    "5fFYAPxt4EArc1mJWeWTVAf9C6cUubu7BaeSviLe9Pq1goQanZZeZTdcs3kTSocbMM1ynWBNxFUkgUtScD8Z6EGf",
+    "3hiVNJPVgHj1N6gYaPXgocshH7Sm8QCB4VsWqUn1y5DxwEs2n9cTPDMeeyHWzLGMPnkHX6mc9J79NqujoofgnRgZ",
+    "5LoSXS9rFApmUZayN2refDUxVFd2e2uSyyQTAFPzWpJHWZbPqjhcF81Bhxe6rHgrXg2DaLN2B6qCdtn2827iCRyx",
+    "4Y3y29RfKdq8pw36jevSe7xp1r2iVfm2JiAWyYzx7gwXJ4SCKpA1svHEsMG1nkQmTrpAiKZnU8G9ECeHSSi53Abe",
+    "4fBCmbvNdDdv8s8564j3WMkhJx2GxvkFJdiwAPmjHQKRE8K3Gv3f9WhPuU3eJxwTLzwq6Ua9QCuLX3kzwLMto1VC",
+    "5b2sfyQCb3Fvf1LLXCUMkf8FzsSkEK2VVtYFVboFkQURytGTCv6itBVRPzZrn3TsjoZk3C6VipB4ehZFJ6cJjN8z",
+    "3JYYsP9utMN3JnjCFttcWXEHhWzPkpbBbxb47ri2VkrydSTtNEiYoSdXwxww2YqEEVxfdnGi3VkNXJRFvixgntrn",
+    "5FtapYDGEisJoSGTfLwtbnkKFGuzpLXXyLFCZfokrfAWNBs5nXr2byWTGkevCJwmmqCtZGd4aTyA9cRfMK65f35B",
+    "5sCMD3hAFLoi3LjceVWX9Wc2qU9iUemv6dVzaA7bnvqXjnGJ72u7CWVXHoTNXPtagobpyfuvcH4eXBUPEPJHfZz9",
+    "5fJ7n47RVtR9qvXzf29FfoQzRqJmGFvmuiwitPMJTuwXgvXedxf5Sr6xXERACNvAwTY2grCFhyao7ePFUNSyZpCM",
+    "5FGJQMmGPpqBivF3T9mSvJnYUvJPM9zHjtsmt6DjRUv62f87g5oBTtwDCCdZdPa1zA8mRo5UhtbjfXKcNTNN2CkY"
+  ],
+  "keeper0": {
+    "sol": "0",
+    "tok": "0"
+  },
+  "otherMint": "FJEtgCAq6Kq5HHBR5okAxxP6igTAPVstzf5MGwJ34CkM",
+  "daveOther": "AEW6YbzyrTz9n9hKwiMGzMCwE6MWwfvByPztnAQwcVCF",
+  "carol2": "4NzD4J4wYU7kiS9z9WG6uKmtaGQNQ7aKKeUMx93zpUr7",
+  "setup": {
+    "at": "2026-12-16T04:47:22.165Z",
+    "rent": 721000
+  },
+  "c1q": "4991299",
+  "navUp": {
+    "from": "50000000000",
+    "to": "49500000000"
+  },
+  "c2Requested": true,
+  "navUp2": {
+    "from": "49500000000",
+    "to": "49005000000"
+  },
+  "c34Requested": true,
+  "navDown": {
+    "from": "49005000000",
+    "to": "49495050000"
+  },
+  "c56Requested": true,
+  "navUp3": {
+    "from": "49495050000",
+    "to": "49000099500"
+  },
+  "c7Requested": true,
+  "navDown2": {
+    "from": "49000099500",
+    "to": "49490100495"
+  },
+  "inv": {
+    "C rows": true,
+    "B8": true,
+    "B9": true,
+    "alice paid": true,
+    "D6": true,
+    "end": true
+  },
+  "exitArmed": {
+    "sig": "3reC92QJhL2GmMFxDHNMREm2Hx3BHwpQ9FP6qEP64d8EhuZpvn7ykM8YMLc69soUthGddhqyn4MCP2f3g4NyQ2Be",
+    "requestSlot": "533589165",
+    "unlockSlot": "533589315",
+    "aliceUnlock": "533589315"
+  },
+  "bundleShots": [],
+  "bundleDep": "3639859580",
+  "d5FirstAttempt": {
+    "ok": false,
+    "text": "#189 stays closed with op 9: [push + crank + RefreshLegs + DepositVault $3639.859580 by mallory (cures the shortfall) + op 9 of dave's MATURED request + op 8] fired around exitUnlockSlot 533589315: 0 shots, NONE landed; 0 reached op 8 (op 9 passed before it) and ALL failed 515 there (0 before the unlock, 0 in slot unlock - 1: -); failed before op 8 (live-mark race): none; dropped 0. After: dave still queued (4991299: every shot rolled back), exit armed (533589165)",
+    "dep": "3639859580",
+    "reached": 0,
+    "oneBefore": 0,
+    "at": "2026-12-16T04:55:58.312Z",
+    "why": "harness: the bundle of exit cycle 1 (both markets open: 2 cranks + 4 RefreshLegs + createAccount + deposit + op 9 + op 8) was 1273 B > 1232: not one shot was sent; redone as D5 on exit cycle 2 (after A5) with the live-mark prefix limited to the LP's open-leg market"
+  },
+  "alicePaid": "2006271178",
+  "harnessNotes": [
+    {
+      "row": "A4.quote-admitted",
+      "first": {
+        "ok": false,
+        "text": "the same inventory-increasing $20 buy by the taker LANDED (4PM9x8NwpGkA1iiTR1uopQAcXbD4xMAoeEK2wo3PKq5WZR6CBSqdq2LwhdLnKFDCN5fWQDzCCZsRYNKLwY7qD4FP): taker legs 0 ->  — risk-increasing quotes are admitted again",
+        "at": "2026-12-16T04:59:14.372Z"
+      },
+      "why": "harness: after alice and the bed LP left, the vault held ~$1 of equity, so the AMM entry cap (equity / 10) left room for no fill: the $20 buy LANDED as a zero fill (taker legs 0 -> 0). Redone after LPs erin + frank deposit $60 each"
+    }
+  ],
+  "d5c2": {
+    "setup": true,
+    "erinRequested": true,
+    "armed": {
+      "sig": "9zUUpXtZo3ZdWih3zoEGGmpaEkvyQZk1EySLY79ChPDaCJNzszwSFe6GCoFxze9JFbMoMoENwSSmjhq6u5zbt9f",
+      "requestSlot": "533590429",
+      "unlockSlot": "533590579",
+      "frankUnlock": "533590579",
+      "erinUnlock": "533590556",
+      "why": "pending 51108996 of 52108254 shares = 120013731 atoms of NAV 122360181 vs free capital 121360181; after it 2346450 of equity carries totalIm 1000000 (a fifth: 469290) -> SHORTFALL"
+    }
+  },
+  "bundleSize2": 1116,
+  "bundleShots2": [
+    {
+      "unlock": "533590579",
+      "sig": "2rJb48HZTR62tCWqrX2fmzNXzupbcw5yBp9Qt2UhMYSc9ghNp5JLhspwyZ8P3FDmKMhfQa9qSmf4MdELRZBc3MRE",
+      "sentAt": "533590571",
+      "slot": "533590578",
+      "rel": -1,
+      "ok": false,
+      "code": 515,
+      "ix": 7,
+      "atOp8": true,
+      "op9Ix": 6,
+      "cu": 19094
+    },
+    {
+      "unlock": "533590579",
+      "sig": "52PbGK5s59TLKHi7JsbXoMrdEJEBQQiPowSr7SJCQ7GgcTw3M8VRLmk87GX4ymiwGBPfGhkKYfEi9pKXaXFP8TrE",
+      "sentAt": "533590577",
+      "slot": "533590585",
+      "rel": 6,
+      "ok": false,
+      "code": 515,
+      "ix": 7,
+      "atOp8": true,
+      "op9Ix": 6,
+      "cu": 19094
+    }
+  ],
+  "bundleDep2": "175013731"
+}

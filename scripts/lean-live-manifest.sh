@@ -3,6 +3,8 @@
 # liveManifestPath): lean-mainnet-v5.json (round 8) once the round-8 migration has completed it (round8CompleteAt),
 # lean-mainnet-v4.json (round 7) until then. The fallback and v4 can be deleted once round 8 is live.
 cd "$(dirname "$0")/.."
+# round 16: lean-mainnet-v13.json once scripts/lean-mainnet-r16-migrate.ts has verified it (round16CompleteAt)
+if node -e 'process.exit(require(process.argv[1]).round16CompleteAt?0:1)' "$PWD/lean-mainnet-v13.json" 2>/dev/null; then echo lean-mainnet-v13.json; exit 0; fi
 # round 15: lean-mainnet-v12.json once scripts/lean-mainnet-r15-migrate.ts has verified it (round15CompleteAt)
 if node -e 'process.exit(require(process.argv[1]).round15CompleteAt?0:1)' "$PWD/lean-mainnet-v12.json" 2>/dev/null; then echo lean-mainnet-v12.json; exit 0; fi
 # round 14: lean-mainnet-v11.json once scripts/lean-mainnet-r14-migrate.ts has verified it (round14CompleteAt)

@@ -1,0 +1,44 @@
+# 2026-12-16T04:58:47Z r16.sh op9; branch HEAD b27585b; op9.ts sha256 d1535138dbf4dacb  
+04:58:48.736 #194 OP 9 CHECK (ctl) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-ctl/manifest-op9-ctl.json; vault HSrQrDWwuvrDBMuC7YSQhFPANhJeTQvnZY38dBvLHa9w (program 7pqBs96BeNNRCr1vpvtaRHHY7LhWWmbEFkCT9kBB2kcR), LP HhCQCnCv15hJV8Dk5m6rfRDdbYcBKbNytyLRbisQJP4, ctx Bk3cWJ3ww2Nj4rNe4ars9Y6xhYnFBm47N43F3DyW6YLB; keeper 6Qm4KJee5sswqKMi8Uyw11Gj2TrtvEy83yTT8PB9zL8E (SOL only, empty USDC ATA)
+04:58:48.796 PASS D0.code: percolator_vault 7pqBs96BeNNRCr1vpvtaRHHY7LhWWmbEFkCT9kBB2kcR on chain sha256 593c60c71659f3d5… == the round-15 vault 593c60c7 (a5dd64b bytes, NO op 9) — CONTROL; vault lockup 60 / request delay 150 slots; ctx cooldown 150
+04:58:50.004   SOL -> FNKTbiGU: 3UGcoFmspF3PBFzgEFKFirEysFk6MHwWpKNv9GzmEyUrNpUYFvKdAjf41bDvMtNxLFgsfB5xsKuk6hexXJXH5BXx
+04:58:51.065   SOL -> YTLDopY5: 35KGQCp5oiNXbs9euxrZ7rcPo3nd7BnogxC27eHoQihe1J91hTCd4jLmmQ9R1AmFYmXRhwEfpRkzUpc6Hj2zTzZ7
+04:58:52.181   SOL -> 6qhyNTXq: 3bJuE6MaWQEw2sQ1Aju6UzpkXrAmnUsqqg3GsXr4kvNuawfFLU8rvVpf7cwibis3GEJZKEuAxKvN3p3K1jjsb94G
+04:58:53.299   SOL -> 4NxyuSgP: AuWfhfTNAYLHTxGg7CMpewSAqw2F1whyYRZevxjTfSbrvm2aRg4eduBGjvn57ZNn7PCjUmZovGCnPfYQhF8LsZN
+04:58:54.420   SOL -> ERpUKgKw: 3P8JAULyCUZF15uUhmTwZzmx7ZvV7E9dMSNd8E5rvspFSyrmKnorhQnsRLo9cVjAC2c3d2Myn7xV8u4LVJdGijTV
+04:58:55.544   SOL -> 6Qm4KJee: 2zqVgENW9HnkkgspAUnCRBCFNTgwVK1DKWLGxtDpiHhwR3rgCzX9qozAM7SdfeiByuuZbKvMaFhePCjAhSWvPG4Q
+04:58:56.669   SOL -> 7jb545oX: 5XJQkeJZSKL7Wuxq8GKRQMA9AuDDa34qTSHPEFugEEKSLPVPe67Rd78zrNjuKXyAsW4hDjFrkpeuK7FFNuVw5fH9
+04:59:12.781   vault NAV $1101.538763 (capital $1054.038775 + lockedMm $47.499988), totalIm $94.999975, 1099622024 shares; LP legs: BTC short 19000, ETH long 633333
+04:59:15.221   tx deposit.b1: 2n53bjFddUXPgNXqGsfPnV1gN6KYqdxMkstoX9rEF1X5EVunHNFSqemNMhL1hszzyt9pRmbwqbWY9sxGVmvD8rcy
+04:59:17.605   tx request.b1+b2: 5BYP8XguorJZXwCcjwyNHZUmX8QWS8eguAnys8Fy1VdkzrkqoDt2XGaL38WfZQXkzrZGwuqqfccbBf8QCZtbZJEs
+04:59:20.085   sent B1.op9-lockup without preflight: failed on chain with 123 at ix#1 in slot 533590157 (46GWvN2J3XTEfiguvkugjQDENWkqDPmymBN2prnZprnDkiRBs9eLgCT2wrEDbwtCttZD5sYWpwEet1HVnagkjGjG)
+04:59:20.114 PASS B1.lockup: bob's receipt b1 (998259 shares, ONE queued; deposited slot 533590138, lockup until 533590198): the keeper's op 9 in slot 533590157 failed 123 at ix#1 (46GWvN2J3XTEfiguvkugjQDENWkqDPmymBN2prnZprnDkiRBs9eLgCT2wrEDbwtCttZD5sYWpwEet1HVnagkjGjG) — expected 123 invalidInstruction (round-15 vault: no op 9)
+04:59:22.635   tx deposit.alice: 4gzWzPGgc6E2jHdw2qJPBe1oPZJk24NBpES2GsNumk4dcRNxBydz2Edod2DdM3rSoikmh4W6Bao6oYoCyeTDMqbt
+04:59:22.661   waiting for alice's lockup (not needed for a request; keeps the rows apart) (slot 533590229, now 533590169)
+04:59:40.132   tx D.alice-request-all+op7: vcT3LaiWtg4uR7EBTUNpP8NhWwWvqYgdnnakw6uvKd4H3rMAKZ5BTLwZbKz6E2ZM7U8vxxWUFBhE6QypKb9edoC
+04:59:40.177 PASS D.armed: alice queued ALL 1996519886 shares (and the bed's LP receipt all 1099621024) and op 7 armed the AMM exit in the SAME tx (vcT3LaiWtg4uR7EBTUNpP8NhWwWvqYgdnnakw6uvKd4H3rMAKZ5BTLwZbKz6E2ZM7U8vxxWUFBhE6QypKb9edoC): pending 3096140911 of 3097140169 shares = 3101537763 atoms of NAV 3102538763 vs free capital 3055038775; after it 1001000 of equity carries totalIm 94999975 (a fifth: 200200) -> SHORTFALL; ctx exitRequestSlot 533590241, exitUnlockSlot 533590391 == alice's request unlock 533590391
+04:59:40.184   waiting for the exit unlock (the AMM reduce-only) (slot 533590393, now 533590241)
+04:59:55.220   waiting for the exit unlock (the AMM reduce-only) (slot 533590393, now 533590305)
+05:00:10.259   waiting for the exit unlock (the AMM reduce-only) (slot 533590393, now 533590368)
+05:00:37.626   unwound: LP legs 0, totalIm $0.000000
+05:00:39.942   tx A.alice-op3: ThLZi61RDDrT4WCg8ZCCZxrSJV542H8NwRsXPuUBxp4V97r1V7mcvRCFp5BmHZ6W5rp3FjuXBm6JCwpE6d8c56q
+05:00:42.756   tx A.bed-lp-op3: 4ce1QDsAcC8Tv7qqSBwQ4LtzQHKyRSfjRVJ1irHjrfahJ3iArYctuLDmCKDawokFVyQiiNx97ZsHZVxpKYdQJdCi
+05:00:42.802   invariant after alice paid: totalPendingShares 1 == sum 1 over 1 receipts; @slot 533590503 V=$609.462239 SPL=$609.462239 C=$168.702237 I=$400.000000 R=$0.000000 Rew=$0.760002 B=$40.000000 -> OK
+05:00:44.078   sent A1.op8 without preflight: failed on chain with 515 at ix#1 in slot 533590507 (5QLc27uBQYBgEZAJhRUk1AmVfxYVScqP5HYvewK474FjF5zxcRAs4egMRrW5Pw6bgxVQtZjjWgQdu3Txyi77CP4m)
+05:00:45.344   sent A1.quote without preflight: failed on chain with 600 at ix#3 in slot 533590512 (5Lqjb24A4xp4K6s2r6avMX3zShEktApMrDCvBRMByqc1XkKV9qwPXYsQ3RQN4va6Fdnm6RzeXLkJSxofLZJf7MN4)
+05:00:45.345 PASS A1.only-bob: the cross unwound against the reduce-only AMM (LP flat), alice paid $1999.999999 by her own op 3 (ThLZi61RDDrT4WCg8ZCCZxrSJV542H8NwRsXPuUBxp4V97r1V7mcvRCFp5BmHZ6W5rp3FjuXBm6JCwpE6d8c56q), the bed's LP receipt by its owner's op 3 (4ce1QDsAcC8Tv7qqSBwQ4LtzQHKyRSfjRVJ1irHjrfahJ3iArYctuLDmCKDawokFVyQiiNx97ZsHZVxpKYdQJdCi); now ONLY bob's ONE share is queued (totalPendingShares 1; b1 unlock 533590298, matured): op 8 failed 515 at ix#1 (5QLc27uBQYBgEZAJhRUk1AmVfxYVScqP5HYvewK474FjF5zxcRAs4egMRrW5Pw6bgxVQtZjjWgQdu3Txyi77CP4m); the taker's inventory-increasing $20 buy failed 600 at ix#3 (5Lqjb24A4xp4K6s2r6avMX3zShEktApMrDCvBRMByqc1XkKV9qwPXYsQ3RQN4va6Fdnm6RzeXLkJSxofLZJf7MN4) — 600: the AMM stays reduce-only (#194)
+05:00:47.720   sent A2.ctl-op9 without preflight: failed on chain with 123 at ix#1 in slot 533590524 (ZJjgG25roscdkbfzBHNhPU5K7HDQpabyNL3vhpAvfp5EPeQkRf8xkJZvFsYyAAfEufrv1Vud3tFT3wJHKiPdJGQ)
+05:00:47.720 PASS A2.ctl-op9: round-15 vault: the keeper's op 9 on bob's MATURED share failed 123 at ix#1 (ZJjgG25roscdkbfzBHNhPU5K7HDQpabyNL3vhpAvfp5EPeQkRf8xkJZvFsYyAAfEufrv1Vud3tFT3wJHKiPdJGQ) — 123 invalidInstruction: op 9 does not exist on these bytes
+05:00:47.737   waiting for 150 more slots (bob still does nothing) (slot 533590674, now 533590524)
+05:01:02.772   waiting for 150 more slots (bob still does nothing) (slot 533590674, now 533590587)
+05:01:17.813   waiting for 150 more slots (bob still does nothing) (slot 533590674, now 533590648)
+05:01:29.418   sent A3.ctl-op8-later without preflight: failed on chain with 515 at ix#1 in slot 533590697 (39rSxeLxr9DSkBJ1HZhyd7tpJzaeYmSePTvcFxnkKxtMjv8AF23W684yE9n95yzTN119Hq8fd1Et4495SkCJbQZ7)
+05:01:30.713   sent A3.ctl-quote-later without preflight: failed on chain with 600 at ix#3 in slot 533590703 (3kSaVdAV1BWWqBnwD5RGTr3DzM2Fa2QobLFM3uPS1d4Jw7noLmneqAde6XT6s4fcuVXop2zo8uVc18W7MNGSKGT5)
+05:01:30.752 PASS A3.ctl-forever: 150 slots later, bob still idle: op 8 failed 515 (39rSxeLxr9DSkBJ1HZhyd7tpJzaeYmSePTvcFxnkKxtMjv8AF23W684yE9n95yzTN119Hq8fd1Et4495SkCJbQZ7); the quote failed 600 (3kSaVdAV1BWWqBnwD5RGTr3DzM2Fa2QobLFM3uPS1d4Jw7noLmneqAde6XT6s4fcuVXop2zo8uVc18W7MNGSKGT5): on the round-15 bytes nothing but bob's own op 6 / op 3 can ever clear it
+05:01:31.869   tx A4.ctl-bob-op6: mSgTJmxXTTfw2Rv9WZsK39eSgdmZBvW9tC59asZ1wZonWZN2SVVPSMPR4f9HmWfBVdSEHnZtqCo7DbeCm4z1SW6
+05:01:33.084   sent A4.ctl-op8 without preflight: LANDED in slot 533590712 (5buN9z3BsVwDt3T9cLETWrdkXuRTL7Zo4u294Qvw6jDaByxBEynHvyJrWt7hNmZwzP9cv2WJ41BCgp7Su1vxX65q)
+05:01:34.368   sent A4.ctl-quote without preflight: failed on chain with 603 at ix#3 in slot 533590717 (3KhyEPwu1jyrvh1rtehSYBzJwhKBS5RjF4xaFZnMmhdVAy5usRqFGoan5wNF9NnTjAPT2QGbBmcZmY2w2a3CWQaV)
+05:01:34.394 FAIL A4.ctl-bob-cancels: only after BOB's own op 6 (mSgTJmxXTTfw2Rv9WZsK39eSgdmZBvW9tC59asZ1wZonWZN2SVVPSMPR4f9HmWfBVdSEHnZtqCo7DbeCm4z1SW6): op 8 LANDED (5buN9z3BsVwDt3T9cLETWrdkXuRTL7Zo4u294Qvw6jDaByxBEynHvyJrWt7hNmZwzP9cv2WJ41BCgp7Su1vxX65q), the quote LANDED (3KhyEPwu1jyrvh1rtehSYBzJwhKBS5RjF4xaFZnMmhdVAy5usRqFGoan5wNF9NnTjAPT2QGbBmcZmY2w2a3CWQaV)
+05:01:34.479   invariant after end: totalPendingShares 0 == sum 0 over 1 receipts; @slot 533590719 V=$609.462239 SPL=$609.462239 C=$168.702237 I=$400.000000 R=$0.000000 Rew=$0.760002 B=$40.000000 -> OK
+05:01:34.489 #194 OP 9 CHECK (ctl): 6 rows PASS, 1 FAIL: A4.ctl-bob-cancels; @slot 533590719 V=$609.462239 SPL=$609.462239 C=$168.702237 I=$400.000000 R=$0.000000 Rew=$0.760002 B=$40.000000 (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-ctl.state.json)
+exit=1

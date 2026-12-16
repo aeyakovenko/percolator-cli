@@ -1,0 +1,8 @@
+withdraw 365000300 from 4KHdz5NjWUsuoYN31s9xjbvLuYGAqkhxxYDrSnCwZvsL (owner DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa) prog 6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs dex HkZF2AhCXbyLzMwLoKFrApYqjG3WRVQ7HwRp3HAudpfk
+SIM ok [
+  'Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success',
+  'Program 6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs consumed 2225 of 395662 compute units',
+  'Program 6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs success'
+]
+withdraw 365000300 from 4KHdz5NjWUsuoYN31s9xjbvLuYGAqkhxxYDrSnCwZvsL (owner DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa) prog 6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs dex HkZF2AhCXbyLzMwLoKFrApYqjG3WRVQ7HwRp3HAudpfk
+sig FhJrzu2HB9RHKUycFdSbeoSgwr5L5zKY5p7CsGpzBxJyFmAq9t6YD3cxaFSdVFW25iAYEkZd2gX5VBVUgn3gMjW

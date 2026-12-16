@@ -1,0 +1,27 @@
+# 2026-12-16T04:59:56Z r16.sh op9; branch HEAD b27585b; op9.ts sha256 3f7537bd35d03f80  
+04:59:57.967 #194 OP 9 CHECK (new) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-new/manifest-op9-new.json; vault pvk9EgfzA3bRW6X3Zvy5ULcny8jQJJfCFHtH3PVMwYx (program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1), LP 6ZVeWArNK4uciGU7FVMB1L1FXmyrhATVTPqFt8HgUWjH, ctx 6m6rhU3GP3Gio2PRdTZyirTqtzgpN9oJWA2ov3ohfUgK; keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw (SOL only, empty USDC ATA)
+04:59:58.005   vault NAV $122.346181 (capital $122.346181 + lockedMm $0.000000), totalIm $0.000000, 52108254 shares; LP legs: 
+04:59:58.219   invariant after C rows: totalPendingShares 0 == sum 0 over 3 receipts; @slot 533590316 V=$719.794996 SPL=$719.794996 C=$279.034989 I=$400.000000 R=$0.000005 Rew=$0.760002 B=$40.000000 -> OK
+04:59:59.615   sent A4.quote without preflight: LANDED in slot 533590323 (WqKoPUKBt5HqBiX3VfhQjDb29pe1KsvBEf7DPb4ZyVjmXYNhwsgxtCLrz5ERb6QykUArG3k69FZYQVUv8tc7H7q)
+04:59:59.626 PASS A4.quote-admitted: the same inventory-increasing $20 buy by the taker LANDED (WqKoPUKBt5HqBiX3VfhQjDb29pe1KsvBEf7DPb4ZyVjmXYNhwsgxtCLrz5ERb6QykUArG3k69FZYQVUv8tc7H7q): taker legs 0 -> long 404 — risk-increasing quotes are admitted again
+OP9 ERR Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 5: custom program error: 0x25b. 
+Logs: 
+[
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk success",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk invoke [1]",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk consumed 1149 of 995326 compute units",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk success",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk invoke [1]",
+  "Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n invoke [2]",
+  "Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n consumed 1505 of 991852 compute units",
+  "Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n failed: custom program error: 0x25b",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk consumed 3830 of 994177 compute units",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk failed: custom program error: 0x25b"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk invoke [1] | Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n invoke [2] | Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n consumed 1505 of 991852 compute units | Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n failed: custom program error: 0x25b | Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk consumed 3830 of 994177 compute units | Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk failed: custom program error: 0x25b
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/scripts/_lean-lib.ts:155:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async sendLive (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:118:42)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:420:9)
+exit=1

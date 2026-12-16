@@ -97,7 +97,7 @@ export const PV_MAX_MARKETS = 8;
 /** trailing Market accounts: WithdrawVault forwards at most 8 to core op 7 (103 above) */
 export const PV_MAX_WITHDRAW_TRAIL = 8;
 export const PV_IX = { InitVault: 0, SetVaultMatcher: 1, DepositVault: 2, WithdrawVault: 3, VaultTakeoverLiquidate: 4, RequestWithdrawVault: 5, CancelWithdrawVault: 6,
-  RequestVaultAmmExit: 7, CancelVaultAmmExit: 8 } as const;
+  RequestVaultAmmExit: 7, CancelVaultAmmExit: 8, /** 85709e4 (#194; round 16): permissionless settle of a matured request */ SettleMaturedWithdrawVault: 9 } as const;
 export const PvOff = { magic: 0, pdaBump: 4, allowedCount: 5, percProg: 8, dex: 40, vaultPortfolio: 72, vaultFeeTok: 104, lockupSlots: 136, depositCap: 144,
   totalShares: 152, minDeposit: 160, allowedMatcherProg: 168, allowedMarkets: 200, withdrawDelaySlots: 264, totalDeposited: 272, totalTakeoverFees: 280, totalTakeoverCount: 288,
   /** f55ecf6: the exact sum of every receipt's pendingWithdrawShares */ totalPendingShares: 296 } as const;
@@ -237,6 +237,24 @@ export function pvWithdraw(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveA
   d.writeUInt8(PV_IX.WithdrawVault, 0); d.writeBigUInt64LE(burn, 1);
   return new TransactionInstruction({ programId: vaultProgram, data: d,
     keys: [w(a.vault), w(a.receipt), w(a.owner, true), w(a.destToken), w(v.dex), w(a.vaultPortfolio), r(authority), r(v.mint), w(v.vault), r(tok(v)), r(a.percolatorProgram),
+      ...trail(fn, a.openLegMarkets, PV_MAX_WITHDRAW_TRAIL), ...(a.spotAlign ? [r(a.spotAlign.ammCtx), ...a.spotAlign.feeds.map((k) => r(k))] : [])] });
+}
+/** op 9 SettleMaturedWithdrawVault (percolator-lean 85709e4, #194 — round 16's vault only; rounds 9-15 answer 123):
+ *  PERMISSIONLESS settlement of the receipt's whole matured request, paid to the receipt OWNER's token account. Accounts
+ *  == op 3's (11 + the open legs' markets + optional spotAlign): vault(W), receipt(W), owner(W, NOT a signer: the receipt
+ *  owner's wallet, the rent of an emptied receipt goes there), destToken(W: SPL owner field == the receipt owner, mint ==
+ *  the Dex quote mint), dex(W), vaultPortfolio(W), authority, mint, dexVault(W), tokenProgram, percolatorProgram, ...
+ *  Data [9] (1 B: the burn is not the caller's choice). Gates: pvSettleProblem; payout: pvSettlePayout. */
+export function pvSettleMaturedWithdraw(vaultProgram: PublicKey, v: VaultAccounts, a: PvMoveArgs & { destToken: PublicKey; spotAlign?: { ammCtx: PublicKey; feeds: PublicKey[] } }) {
+  const fn = "pvSettleMaturedWithdraw";
+  if (a.spotAlign && a.spotAlign.feeds.length !== (a.openLegMarkets ?? []).length) throw new RangeError(`${fn}: spotAlign needs one feed per open-leg market (${a.spotAlign.feeds.length} feeds, ${(a.openLegMarkets ?? []).length} markets)`);
+  if (a.spotAlign && (a.openLegMarkets ?? []).length === 0) throw new RangeError(`${fn}: spotAlign without open-leg markets (a flat vault takes no ctx / feeds)`);
+  classicToken(fn, v);
+  const [authority] = deriveVaultAuthority(vaultProgram, a.vault);
+  distinct(fn, [["vault", a.vault], ["receipt", a.receipt], ["owner", a.owner], ["destToken", a.destToken], ["dex", v.dex], ["vaultPortfolio", a.vaultPortfolio], ["authority", authority],
+    ["mint", v.mint], ["dexVault", v.vault], ["tokenProgram", tok(v)], ["percolatorProgram", a.percolatorProgram]]);
+  return new TransactionInstruction({ programId: vaultProgram, data: Buffer.from([PV_IX.SettleMaturedWithdrawVault]),
+    keys: [w(a.vault), w(a.receipt), w(a.owner), w(a.destToken), w(v.dex), w(a.vaultPortfolio), r(authority), r(v.mint), w(v.vault), r(tok(v)), r(a.percolatorProgram),
       ...trail(fn, a.openLegMarkets, PV_MAX_WITHDRAW_TRAIL), ...(a.spotAlign ? [r(a.spotAlign.ammCtx), ...a.spotAlign.feeds.map((k) => r(k))] : [])] });
 }
 /** op 5 RequestWithdrawVault: queue `shares` of the receipt (0 < shares <= receipt.shares, totalShares - shares >= 1000:
@@ -401,6 +419,36 @@ export function pvQueuedPayout(vault: Pick<PvVault, "totalShares" | "withdrawDel
   if (vault.withdrawDelaySlots === 0n || receipt.pendingWithdrawShares === 0n) return live;
   const cap = (burn * receipt.exitCapPayout) / receipt.pendingWithdrawShares;
   return live < cap ? live : cap;
+}
+/** What op 9 SettleMaturedWithdrawVault pays (85709e4): burn = the receipt's whole pendingWithdrawShares, payout =
+ *  min(live, floor(pend * exitCapPayout / pend)) = min(live, exitCapPayout) — the queue cap applies whatever
+ *  withdrawDelaySlots is (op 3 with delay 0 pays live). 0 when nothing is queued (op 9 then fails 512). */
+export function pvSettlePayout(vault: Pick<PvVault, "totalShares">, receipt: PvQueue, f: Pick<PvPortfolioView, "capital" | "totalLockedMm">): bigint {
+  const pend = receipt.pendingWithdrawShares;
+  if (pend === 0n) return 0n;
+  const live = pvWithdrawPayout(pend, vault.totalShares, f), cap = (pend * receipt.exitCapPayout) / pend;
+  return live < cap ? live : cap;
+}
+/** op 9's own checks in the program's order, null when it passes them (the core CPI / 510 exit gate come after):
+ *  111 `owner` is not the receipt's owner, then the destination token account (505 not an initialised 165+ B classic SPL
+ *  token account, 111 its owner field is not the receipt owner, 112 another mint), 501 lockup (also the slot of the last
+ *  deposit while the vault holds a position: pass `f`), 512 nothing queued, 514 before withdrawUnlockSlot, 108 the burn
+ *  would leave fewer than 1000 total shares. `dest` = the parsed token account (null = missing / not a token account). */
+export function pvSettleProblem(vault: Pick<PvVault, "totalShares" | "lockupSlots">, receipt: Pick<PvReceipt, "owner" | "shares" | "lastDepositSlot" | "pendingWithdrawShares" | "withdrawUnlockSlot">,
+  a: { owner: PublicKey; dest: { owner: PublicKey; mint: PublicKey; initialized: boolean } | null; quoteMint: PublicKey }, curSlot: bigint | number, f?: Pick<PvPortfolioView, "totalIm">): { code: number; why: string } | null {
+  const slot = BigInt(curSlot);
+  if (!a.owner.equals(receipt.owner)) return { code: 111, why: `the owner account ${a.owner.toBase58()} is not the receipt's owner ${receipt.owner.toBase58()}` };
+  if (!a.dest || !a.dest.initialized) return { code: 505, why: "the destination is not an initialised classic SPL token account" };
+  if (!a.dest.owner.equals(receipt.owner)) return { code: 111, why: `the destination token account belongs to ${a.dest.owner.toBase58()}, not to the receipt owner ${receipt.owner.toBase58()}` };
+  if (!a.dest.mint.equals(a.quoteMint)) return { code: 112, why: `the destination's mint ${a.dest.mint.toBase58()} is not the Dex quote mint ${a.quoteMint.toBase58()}` };
+  const ready = receipt.lastDepositSlot + vault.lockupSlots;
+  if (slot < ready) return { code: 501, why: `slot ${slot} < unlock ${ready}` };
+  if (f && f.totalIm > 0n && slot <= receipt.lastDepositSlot) return { code: 501, why: `the vault holds a position: not in the slot of the receipt's last deposit (${receipt.lastDepositSlot})` };
+  const pend = receipt.pendingWithdrawShares;
+  if (pend === 0n) return { code: 512, why: "no RequestWithdrawVault is queued on the receipt" };
+  if (slot < receipt.withdrawUnlockSlot) return { code: 514, why: `slot ${slot} < the request's unlock ${receipt.withdrawUnlockSlot}` };
+  if (pend > receipt.shares || receipt.shares > vault.totalShares || vault.totalShares - pend < DEAD_PV_SHARES) return { code: 108, why: `burn ${pend} outside the share bounds` };
+  return null;
 }
 /** The largest burn of the receipt WithdrawVault accepts now, and what it pays: bounded by the receipt, by
  *  totalShares - 1000, by the queued shares (a vault with a withdraw delay) and by the free excess (largest B whose

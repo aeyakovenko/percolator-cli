@@ -1,0 +1,10 @@
+# 2026-12-16T04:47:50Z r16.sh op9; branch HEAD 9ffeaa0; op9.ts sha256 3696b4482377a277  
+04:47:51.497 #194 OP 9 CHECK (new) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-new/manifest-op9-new.json; vault pvk9EgfzA3bRW6X3Zvy5ULcny8jQJJfCFHtH3PVMwYx (program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1), LP 6ZVeWArNK4uciGU7FVMB1L1FXmyrhATVTPqFt8HgUWjH, ctx 6m6rhU3GP3Gio2PRdTZyirTqtzgpN9oJWA2ov3ohfUgK; keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw (SOL only, empty USDC ATA)
+04:47:51.537   vault NAV $1101.538763 (capital $1054.038775 + lockedMm $47.499988), totalIm $94.999975, 1099622024 shares; LP legs: BTC short 19000, ETH long 633333
+OP9 ERR Error: Transaction too large: 1490 > 1232
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/scripts/_lean-lib.ts:156:72)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async sendLive (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:112:42)
+    at async deposit (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:200:3)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:227:5)
+exit=1

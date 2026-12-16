@@ -1,0 +1,5 @@
+THIRD PARTY AYwEYFUgjMgTtA1VfnLeYBEVvCyfBnBTPNGUk1u8PbC3 (its own key signs and pays) on 4sg6p7sHkiXMKfheKQwwPtqn8wQ8ue1sQhEbPX4acZfg
+  RequestWithdraw of all 2000000 shares of 9jiUrqEzvwjdWXGTppa3gCX54whWG5oFrapmZru11oN5: 4PtRTeWxpm4bCM3h7Gaev4sAneeTbcdj4LGMXQheRDGnvk2WtemtTRSm26Gwmr7XNv6Tyg2q5qgfZdrS34swZ1Cg
+  ETH buf: 2000000 shares, 2000000 queued, unlock slot 533589089
+conservation: @slot 533588789 V=$2597.000000 SPL=$2597.000000 C=$1591.973362 I=$502.000000 R=$0.000016 Rew=$1.026622 B=$502.000000
+exit=0

@@ -261,6 +261,10 @@ function decodeAmm(spec: BountyAmmSpec, ctxAcc: RawAccount | null, problems: str
   let ctx: ReturnType<typeof parseOracleAmmCtx>;
   try { ctx = parseOracleAmmCtx(buf(ctxAcc)); } catch (e) { problems.push(`ammCtx: ${(e as Error).message}`); return st; }
   // only the LP portfolio's owner can request an exit (a vault's PDA never can): on our ctx it is never expected
+  // KEEPER NOTE (round 16, percolator-lean 85709e4 / #194): an exit armed through the vault's op 7 is cancelled by op 8 only
+  // with NOTHING queued; a MATURED queued request whose owner is gone can now be settled by anybody with vault op 9
+  // (pvSettleMaturedWithdraw: paid to its owner, the caller earns nothing), then op 8 reopens the AMM. No keeper or
+  // liquidator of this client sends op 7 / 8 / 9 (round 15's vault has no op 9); a settle duty would be new keeper policy.
   if (ctx.exitRequestSlot !== 0n) problems.push(`ammCtx: an exit was requested at slot ${ctx.exitRequestSlot}: inventory-increasing quotes stop at slot ${ctx.exitUnlockSlot}`);
   return {
     cooldownSlots: ctx.cooldownSlots, exitRequestSlot: ctx.exitRequestSlot, exitUnlockSlot: ctx.exitUnlockSlot,
