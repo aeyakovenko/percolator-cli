@@ -1,16 +1,18 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * The code = the six ELFs of ROUND 15: percolator-lean a653dcf (LEAN_REV), --certify-strict (all 8 CERTIFIED; frozen read-only
- * in /home/ubuntu/build-tree/frozen-a653dcf). Program source == round 14's (a5dd64b) plus ONE core change, percolator-lean
- * #192 (6ad27d5): Op 13 ClearDeadLeg on an ACTIVE market also clears a leg whose close cap floor(rawB * oi / raw) is 0 (a
- * cap-0 "dust" leg left by a partial ADL; side oi kept, raw -= rawB, the owner's locked MM back to its capital) — before it
- * needed the side's oi == 0 (118). oracle_adapter, reward_module, insurance_module, oracle_amm_matcher and percolator_vault
- * are BYTE-IDENTICAL to round 14's ELFs; only percolator (core) differs. ABI / layouts / every other error code are round
- * 14's. LIVE on mainnet since 2026-12-16 on NEW ids (lean-mainnet-v12.json; upgrade keys burned 2026-12-16; proofs green at
- * 6e14984, #196/#197 proof-only). Round 14 (retired: a5dd64b bytes on the ids lean-mainnet-v11.json records, upgrade keys
- * burned 2026-12-15) is verified from that manifest inside scripts/lean-mainnet-r15-migrate.ts only. History: round 14 moved off
- * round 13 (1fe22d9, lean-mainnet-v10.json; its vault had the pre-#181 op 8 gate) with scripts/lean-mainnet-r14-migrate.ts;
+ * The code = the six ELFs of ROUND 16: percolator-lean 85709e4 (LEAN_REV), --certify-strict (frozen read-only in
+ * /home/ubuntu/build-tree/frozen-85709e4; proofs green, #198 restored the vault trace rows with Op 9). Program source ==
+ * round 15's (a653dcf) plus ONE vault change, percolator-lean #194: PercolatorVault Op 9 SettleMaturedWithdrawVault — any
+ * keeper settles a MATURED queued withdrawal (whole request, min(live, exitCapPayout), paid only to the receipt owner's own
+ * USDC token account, after lockup + unlock), so a departed LP's dust request can no longer pin op 8 (CancelVaultAmmExit,
+ * still refused 515 while anything is queued: #189). percolator, oracle_adapter, reward_module, insurance_module and
+ * oracle_amm_matcher are BYTE-IDENTICAL to round 15's ELFs; only percolator_vault differs. ABI / layouts / every other
+ * error code are round 15's. Round 15 (LIVE until the round-16 cutover: a653dcf bytes on the ids lean-mainnet-v12.json
+ * records, upgrade keys burned 2026-12-16; its vault has NO op 9: 123) is verified from that manifest inside
+ * scripts/lean-mainnet-r16-migrate.ts only. History: round 15 moved off round 14 (a5dd64b, lean-mainnet-v11.json; #192 core
+ * op 13 dust clear) with scripts/lean-mainnet-r15-migrate.ts; round 14 off round 13 (1fe22d9, lean-mainnet-v10.json; its
+ * vault had the pre-#181 op 8 gate) with scripts/lean-mainnet-r14-migrate.ts;
  * round 13 off round 12 (d8dee78, lean-mainnet-v9.json) with scripts/lean-mainnet-r13-migrate.ts; round 12 off round 11
  * (core 05ee246, oracle_adapter / insurance_module 747e2c9, reward_module 4f1083d, oracle_amm_matcher e9d9b6f,
  * percolator_vault f55ecf6 — lean-mainnet-v8.json) with scripts/lean-mainnet-r12-migrate.ts.
@@ -54,7 +56,8 @@
  *               last deposit; a withdrawal must leave the initial margin of the open inventory; a deposit needs an
  *               oracle update of every open leg's market in its own slot; anybody may start / stop the ctx's exit
  *               cooldown for the vault's LP: the start (op 7) gated on the queued shares' cash shortfall, the stop (op 8)
- *               only with NOTHING queued (a5dd64b, #189; percolator-vault.ts pvAmmExitGate).
+ *               only with NOTHING queued (a5dd64b, #189; percolator-vault.ts pvAmmExitGate); since 85709e4 (#194, round
+ *               16) anybody may settle a MATURED queued request with op 9 (paid to its owner; pvSettleMaturedWithdraw).
  *   reward      InitReward refuses delegated / closable token accounts and the wider Token-2022 extension set;
  *               StartEpoch rejects a pot whose virtual bids would exceed 2^62 - 1.
  */
@@ -62,23 +65,23 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
-/** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 15 (LIVE since 2026-12-16,
- *  lean-mainnet-v12.json): round 14's program source + the #192 core Op 13 dust-clear fix, strict-certified at a653dcf
- *  (proofs green at 6e14984). Round 14's programs (a5dd64b bytes, lean-mainnet-v11.json records their len / sha256 — the
- *  r15 migration reads them from there as OLD_CODE) are retired; LEAN_MAINNET (constants.ts) names the round-15 ids. */
-export const LEAN_REV = "a653dcf";
-/** The pinned ELFs: exact length + sha256 (/home/ubuntu/build-tree/frozen-a653dcf; == lean-mainnet-v12.json programs.*
- *  once round 15 is live), and the first commit that built each one byte for byte: d2f1f65 for the four programs whose
- *  bytes are round 13's (lean-devnet/gate-d2f1f65, gate-1fe22d9, gate-a5dd64b), a5dd64b for the vault (#189), a653dcf for
- *  the core (#192; 6ad27d5 is the fix, a653dcf adds proofs only). ABI / layouts / error codes == round 14; op 13's ACTIVE
- *  gate is the one behaviour change. */
+/** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 16 (being migrated to): round 15's
+ *  program source + the #194 vault Op 9 (SettleMaturedWithdrawVault), strict-certified at 85709e4. Until the round-16
+ *  cutover the LIVE mainnet programs are round 15's (a653dcf bytes, lean-mainnet-v12.json records their len / sha256 — the
+ *  r16 migration reads them from there as OLD_CODE); LEAN_MAINNET (constants.ts) keeps naming the round-15 ids until then. */
+export const LEAN_REV = "85709e4";
+/** The pinned ELFs: exact length + sha256 (/home/ubuntu/build-tree/frozen-85709e4; == lean-mainnet-v13.json programs.*
+ *  once round 16 is live), and the first commit that built each one byte for byte: d2f1f65 for the four programs whose
+ *  bytes are round 13's (lean-devnet/gate-d2f1f65, gate-1fe22d9, gate-a5dd64b), a653dcf for the core (#192; 6ad27d5 is the
+ *  fix, a653dcf adds proofs only), 85709e4 for the vault (#194 op 9: PercolatorVault.lean is identical at 14c4c52, the fix;
+ *  85709e4 is the strict-certified build with the #198 proof rows). ABI / layouts / error codes == round 15; vault op 9 is the one behaviour change. */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
   percolator: { len: 113_664, sha256: "a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26", since: "a653dcf" },
   oracle_adapter: { len: 25_152, sha256: "2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182", since: "d2f1f65" },
   reward_module: { len: 38_280, sha256: "90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097", since: "d2f1f65" },
   insurance_module: { len: 28_056, sha256: "6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164", since: "d2f1f65" },
   oracle_amm_matcher: { len: 35_472, sha256: "763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc", since: "d2f1f65" },
-  percolator_vault: { len: 63_288, sha256: "593c60c71659f3d562efa83f6765a81bb02de784a616705c823cc99bdb4d1066", since: "a5dd64b" },
+  percolator_vault: { len: 69_120, sha256: "abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2", since: "85709e4" },
 };
 
 /** The ABI tag a manifest must carry ("v2": the name the live manifests were written with). Throws on anything else —

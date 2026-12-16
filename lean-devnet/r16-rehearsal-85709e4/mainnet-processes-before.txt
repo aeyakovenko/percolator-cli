@@ -1,0 +1,12 @@
+3503682       1 Wed Dec 16 01:21:03 2026 npm exec tsx scripts/_lean-quote-keeper.ts --live
+3503686       1 Wed Dec 16 01:21:03 2026 npm exec tsx scripts/_lean-quote-keeper.ts --live
+3503729       1 Wed Dec 16 01:21:03 2026 npm exec tsx scripts/_lean-liquidator.ts --live
+3503756 3503686 Wed Dec 16 01:21:03 2026 sh -c "tsx" scripts/_lean-quote-keeper.ts --live
+3503758 3503756 Wed Dec 16 01:21:03 2026 node /home/ubuntu/percolator-cli/node_modules/.bin/../tsx/dist/cli.mjs scripts/_lean-quote-keeper.ts --live
+3503767 3503682 Wed Dec 16 01:21:03 2026 sh -c "tsx" scripts/_lean-quote-keeper.ts --live
+3503768 3503767 Wed Dec 16 01:21:03 2026 node /home/ubuntu/percolator-cli/node_modules/.bin/../tsx/dist/cli.mjs scripts/_lean-quote-keeper.ts --live
+3503789 3503729 Wed Dec 16 01:21:03 2026 sh -c "tsx" scripts/_lean-liquidator.ts --live
+3503790 3503789 Wed Dec 16 01:21:03 2026 node /home/ubuntu/percolator-cli/node_modules/.bin/../tsx/dist/cli.mjs scripts/_lean-liquidator.ts --live
+3503809 3503758 Wed Dec 16 01:21:03 2026 /home/ubuntu/.nvm/versions/node/v22.18.0/bin/node --require /home/ubuntu/percolator-cli/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/preflight.cjs --imp
+3503819 3503768 Wed Dec 16 01:21:03 2026 /home/ubuntu/.nvm/versions/node/v22.18.0/bin/node --require /home/ubuntu/percolator-cli/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/preflight.cjs --imp
+3503831 3503790 Wed Dec 16 01:21:03 2026 /home/ubuntu/.nvm/versions/node/v22.18.0/bin/node --require /home/ubuntu/percolator-cli/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/preflight.cjs --imp

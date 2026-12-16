@@ -1,0 +1,28 @@
+2026-12-16 source gate (read-only clone /home/ubuntu/build-tree/read-bec5e1c: git diff / git show only; nothing checked out or built there):
+origin/main = 11d265c (2026-12-16 04:24Z) Replace TypedLiqMultiLeg* with 37 AbstractLiqMulti* leaves
+a653dcf..85709e4 (24 commits), every file outside Percolator/Verify:
+  ARCHITECTURE.md +1 -1 | AUDIT_CORE.md +2 -2 | PROOFS.md +67 -1 | README.md +11 -9           (docs)
+  Percolator.lean +88 -34                                                                    (only `import Percolator.Verify.*` lines)
+  svm-runner/src/boring_tests.rs +231 -4                                                       (test 96 = the #194 repro)
+  Percolator/PercolatorVault.lean +121                                                        (THE program change, 14c4c52 #194;
+                                                                                              the only commit touching the file)
+    + Op 9 handleSettleMaturedWithdrawVault, dispatch `op == 9`; op 8's doc gains the #194 note (code unchanged: P == 0, #189)
+    Op 9 = op 3's account list (11 + markets + spotAlign), owner NOT a signer, data [9]; destTok: SPL/Token-2022 owned,
+    >= 165 B, initialized (505), owner field == receipt.owner (111), mint == dex.quoteMint (112); lockup (501), burn = the
+    receipt's whole pendingWithdrawShares (512 if 0), curSlot >= withdrawUnlockSlot (514), payout = pvExitCapLimit
+    UNCONDITIONALLY = min(live, floor(pend * exitCapPayout / pend)); totalPendingShares -= pend; core payout CPI; / 5 gate.
+  No other Percolator/*.lean or Percolator/Core file changed: core, adapter, insurance, reward, matcher sources == a653dcf.
+85709e4..origin/main (11d265c): Percolator/Verify/**, Percolator.lean (Verify imports only), README -> no program change after 85709e4.
+=> exactly ONE program change vs round 15: PercolatorVault Op 9 SettleMaturedWithdrawVault (#194). Proceed on the frozen
+   strict-certified 85709e4 ELFs; nothing rebuilt.
+Frozen ELFs /home/ubuntu/build-tree/frozen-85709e4 (elf-85709e4-strict.log, --certify-strict; vault: translation / lower /
+opt (312 verified pass steps) / refinement CERTIFIED, shipped ELF = certified pre-peephole ELF = 69120 B):
+  percolator          113664  a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26  == frozen-a653dcf (cmp)
+  oracle_adapter       25152  2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182  == frozen-a653dcf
+  reward_module        38280  90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097  == frozen-a653dcf
+  insurance_module     28056  6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164  == frozen-a653dcf
+  oracle_amm_matcher   35472  763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc  == frozen-a653dcf
+  percolator_vault     69120  abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2  NEW (r15: 63288 593c60c7)
+  governance_module    24912  3fafe120…  incentives_module 38760 36c38222…  (devnet-only, == frozen-a653dcf)
+pins-85709e4.json == these eight; src/lean/abi.ts LEAN_REV "85709e4", only percolator_vault changed (since "85709e4").
+Proof gate: proofs green at 85709e4 (strict build), proof ledger @85709e4 0 WEAKER (#198 restored; master 44a2e7a / 9ffeaa0).
