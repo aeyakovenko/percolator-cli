@@ -788,6 +788,31 @@ for _old, _new, _n in [("TypedLiqMode1Dispatch.handleLiquidate_mode1_exact_nonva
     _o, _news, _v, _r = _prior[-1]
     add(_old, [_new] if _new else _news, _v, _r + " || " + _n)
 
+# ---------------- 85709e4 (#198 fix: vault Op 9 admitted in every compiled vault trace) ----------------
+_n857 = ("85709e4 (#198 RESTORED): statement + ctx unchanged; the step relation again admits every vault opcode incl. the "
+    "permissionless Op 9 with a PROVED case: VaultCompiledStepNoSelf.execute and PoolFlowStep.vaultExecute drop `noSettle` "
+    "(Op 9 flow = mkSettleFlow: whole queued burn, payout min(live, exitCap) attributed to the receipt owner; other ops' flow "
+    "unchanged by vaultStepFlow_eq_mk); CompiledVaultQueueStep gains vaultSettle (proved by vault_settle_commit_preserves: "
+    "VaultLive kept, NAV/share non-decreasing) and CompiledVaultLiveQueueStep gains vaultSettleAuth (proved by "
+    "vault_settle_dispatch_authentic, real linked Core CPI). The Op 9 constructors carry exactly the premises of the existing "
+    "Op 3 constructors (hK0/hK5/VaultWithdrawCpiContract resp. hVaultMeta + protected receipt read-only); no 'no Op 9', "
+    "'settle-free window' or 'Op 9 only by LP A' hypothesis. Op 9 writes to the protected receipt stay outside, as every "
+    "foreign write to rKey always was. No new sorry/axiom/native_decide. Equal-or-stronger than round 15 (pre-14c4c52)")
+for _old in ["TypedSameSlotPool.fresh_slot_net", "TypedSameSlotPool.fresh_slot_payout",
+             "TypedShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable",
+             "TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger",
+             "TypedVaultQueueNiTrace.compiled_vault_queue_ni",
+             "TypedVaultQueueStory.compiled_lp_a_end_to_end_queued_payout",
+             "TypedVaultQueueStory.compiled_lp_a_exit_liveness"]:
+    _prior = [r for r in R if r[0] == V + _old]
+    _o, _news, _v, _r = _prior[-1]
+    add(_old, _news, "EQUIVALENT", _n857 + " || history: " + _v + ": " + _r)
+_old = "TypedVaultLpCompiledWitness.witness_vaultSetMatcherCpi_headline"
+_prior = [r for r in R if r[0] == V + _old]
+_o, _news, _v, _r = _prior[-1]
+add(_old, ["AbstractVaultPackCompiled.witness_vaultSetMatcherCpi_headline"], _v,
+    _r + " || 5ad2e70: moved to AbstractVaultPackCompiled; statement, ctx and every reachable definition identical")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
