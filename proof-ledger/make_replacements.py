@@ -1212,6 +1212,17 @@ for _old in ['TypedBufDelayedExitGenesis.buf_delayed_exit_from_genesis_other_use
         add(_old, _new, "EQUIVALENT", _nef2)
 R[:] = [(o, [next((n.replace(a, b) for a, b in _ren.items() if n.replace(V, "").startswith(a)), n) for n in news], v, r) for (o, news, v, r) in R]
 
+# ---------------- 97e5002 (#171: TypedAuthenticCore* + TypedGovernanceSpecs + TypedVaultSpecs -> Abstract*) ----------------
+for _n in ["handleDepositCollateral_complete", "handleDepositCollateral_spec", "handleWithdrawCollateral_spec"]:
+    _prior = [r for r in R if r[0] == V + "TypedVaultSpecs." + _n]
+    add("TypedVaultSpecs." + _n, ["AbstractVaultSpecs." + _n], _prior[-1][2] if _prior else "EQUIVALENT",
+        ((_prior[-1][3] + " || ") if _prior else "") +
+        "97e5002: moved to AbstractVaultSpecs; the hypotheses hB (AgaveTxBounds) / hPol (CpiPolicyAgave) / hNe22 (pid != Token-2022) "
+        "and implicit hCpi/post were hoisted into section `variable`s and kept via `include hB hPol hNe22`; the rest of the "
+        "statement (exact capital / vault / SPL deltas, owner signer, IM check on withdraw, completeness) is token-identical and "
+        "its closure unchanged. No new sorry/axiom/native_decide; program source unchanged")
+R[:] = [(o, [n.replace("TypedVaultSpecs.", "AbstractVaultSpecs.") for n in news], v, r) for (o, news, v, r) in R]
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
