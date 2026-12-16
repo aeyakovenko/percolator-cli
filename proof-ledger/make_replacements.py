@@ -1267,7 +1267,7 @@ _n7e4 = {
         "which under the new CPI parity must be writable in the caller - a real Agave tx that omits it fails), and the exact payout is "
         "now spelled `payout = withdrawPayoutNat s pool receipt mkt ix cashOff` whose body is the old `if dly = 0 then mulDivNat burn I S "
         "else min (mulDivNat burn I S) (mulDivNat burn xCap pend)` verbatim. InsDepositLayoutOk gains mktCallerWritable for the same "
-        "reason. Treated EQUIVALENT under the runtime change (premise mirrors the runtime's own CPI rule; not derived from `run` in-tree)",
+        "reason. WEAKER per owner (2026-12-16 file issues against any weaknesses): premise mirrors the runtime CPI rule but is not derived from `run` in-tree -> filed percolator-lean #201",
  "core": "7e4c2cf: TypedChainGlobalInvAt gains `vA.splCloseAuthOpt = 0` (vault close authority unset) - a strictly stronger invariant in "
          "both premise and conclusion of the (still WaveHandlers-conditional) chain step; no weakening",
  "coll": "7e4c2cf: statement unchanged; VaultPost body unchanged (a trailing `export` captured by the parser)",
@@ -1285,9 +1285,9 @@ for _old in ['TypedCertifiedCore.certified_core_chain_step_preserves_globalInv',
     _k = _kind(_old)
     if _prior:
         _o, _news, _v, _r = _prior[-1]
-        add(_old, _news, "STRONGER" if _k == "liq" else _v, _r[:600] + " || " + _n7e4[_k])
+        add(_old, _news, "STRONGER" if _k == "liq" else ("WEAKER" if _k == "ins" else _v), _r[:600] + " || " + _n7e4[_k])
     else:
-        add(_old, [_old], "EQUIVALENT", _n7e4[_k])
+        add(_old, [_old], "WEAKER" if _k == "ins" else "EQUIVALENT", _n7e4[_k])
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
