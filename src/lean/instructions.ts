@@ -282,7 +282,9 @@ export function liquidate(p: PublicKey, v: VaultAccounts, a: {
 }
 
 /** op 13 ([13]; dex(W), market(W), portfolio(W), then the portfolio's OTHER legs' Markets read-only; no signer).
- *  ACTIVE market: only when that side's OI is 0 (118 otherwise).
+ *  ACTIVE market: only when that side's OI is 0 or (since a653dcf, #192) the leg's close cap floor(rawLeg * oi / rawSide)
+ *  is 0 — a dust leg left by a partial ADL; the side keeps its oi, rawSide -= rawLeg, the owner's locked MM goes back
+ *  to its capital (118 otherwise; the round-14 core: oi == 0 only).
  *  WINDDOWN market: the wind-down close. It closes ANY open leg alone, at once, at the frozen mark — the leg is
  *  settled (a loss it cannot pay is charged to the market's buffer, the rest written off) and the side loses
  *  floor(rawLeg * oi / rawSide) of oi (all of it on the side's last leg). When the settlement leaves a shortfall,
