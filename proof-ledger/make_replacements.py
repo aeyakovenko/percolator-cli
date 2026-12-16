@@ -733,6 +733,32 @@ for _old in _rows6ad:
     else:
         add(_old, [_old], "EQUIVALENT", _note6ad)
 
+# ---------------- 14c4c52 (#194 PROGRAM CHANGE: PercolatorVault Op 9 SettleMaturedWithdrawVault) ----------------
+_note14c = ("EQUIVALENT-under-program-change 14c4c52 (#194): statement and section context unchanged; only changed reachable "
+    "definitions are PercolatorVault.dispatch (new `op == 9 -> handleSettleMaturedWithdrawVault` arm) / the new handler, and "
+    "for certified_percolatorVault_* the vault ELF pin (63288/593c60c7... -> 69120/abffc019...); re-proved against the new "
+    "dispatch subject to the full proof + strict ELF build")
+_weak14c = ("WEAKER 14c4c52 (#194): statement text unchanged but the adversary step relation it quantifies over was narrowed: "
+    "PoolFlowStep.vaultExecute / VaultCompiledStepNoSelf.execute gained `noSettle : byteArrayRead ix 0 ≠ 9`, and the "
+    "`kind` disjunct of CompiledVaultQueueStep / CompiledVaultLiveQueueStep.vaultQueueOp went from `9 ≤ op` to `10 ≤ op` "
+    "with no Op 9 constructor. Before, Op 9 was the invalid-opcode reject and was covered; now the PERMISSIONLESS Op 9 "
+    "(any keeper, on any matured receipt) is outside every trace, so the share-ledger / same-slot pool / queue-NI / "
+    "LP-A exact-payout+liveness guarantees say nothing about traces where a third party runs Op 9. Upstream says so itself "
+    "(TypedShareLedgerVaultWithdrawFinal.lean:437 'its chain-level share-ledger refinement is not proved here'). "
+    "Handler-level Op 9 facts exist (AbstractVaultDustSettle*: compiled_settle_pays_request_owner, "
+    "compiled_settle_matured_accounting, compiled_settle_payout) but are not composed into these traces")
+for _old in ['TypedCancelRequeue.vault_cancel_request_exists', 'TypedCancelRequeue.vault_cancel_requeue_cap_growth', 'TypedCertifiedPercolatorVault.certified_percolatorVault_request_delayed_exists', 'TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists', 'TypedCertifiedPercolatorVault.entry_ok_iff', 'TypedEntrypointDispatch.vault_request_delayed_exists', 'TypedEntrypointDispatch.vault_withdraw_delayed_exists', 'TypedSameSlotPool.fresh_slot_net', 'TypedSameSlotPool.fresh_slot_payout', 'TypedShareLedgerVault.vault_dispatch_cancel_run', 'TypedShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable', 'TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger', 'TypedVaultCancelExists.vault_cancel_dispatch_exists', 'TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end', 'TypedVaultCpiDischarge.vault_withdraw_end_to_end_witness', 'TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch', 'TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav', 'TypedVaultDepositNoDilution.dispatch_spot_no_dilution', 'TypedVaultDepositWitnessFinal.open_vault_deposit_dispatch_no_dilution_witness', 'TypedVaultLpCompiledWitness.witness_vaultSetMatcherCpi_headline', 'TypedVaultLpHistory.vault_lp_history_rule_bounded_ni', 'TypedVaultLpHistory.vault_lp_nonNegPnl_history_nav_ni', 'TypedVaultLpNonVacuity.witness_history_cancel_headline', 'TypedVaultLpNonVacuity.witness_history_deposit_headline', 'TypedVaultLpNonVacuity.witness_history_positive_withdraw_headline', 'TypedVaultLpRequestWitness.witness_history_requestWithdraw_headline', 'TypedVaultOpenDelayedDischarge.vault_delayed_request_and_dispatch_of_core_op7', 'TypedVaultOpenDelayedDischarge.vault_withdraw_delayed_of_core_op7', 'TypedVaultOpenDelayedDischarge.vault_withdraw_open_lp_of_core_op7', 'TypedVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_witness', 'TypedVaultOpenTrailGeneral.vault_delayed_request_and_dispatch_general', 'TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general', 'TypedVaultQueueNiTrace.compiled_vault_queue_ni', 'TypedVaultQueueStory.compiled_lp_a_end_to_end_queued_payout', 'TypedVaultQueueStory.compiled_lp_a_exit_liveness', 'TypedVaultWithdrawSpotSafety.dispatch_diverged_active_leg_rejects', 'TypedVaultWithdrawSpotSafety.resolved_zero_feed_withdrawal_witness', 'TypedVaultWithdrawSpotSafety.vault_stalled_oracle_winddown_exit_exists']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _weakrow = _old in ['TypedSameSlotPool.fresh_slot_net', 'TypedSameSlotPool.fresh_slot_payout', 'TypedShareLedgerVaultTrace.vault_compiled_trace_bootstrapped_dead_immutable', 'TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_ledger', 'TypedVaultQueueNiTrace.compiled_vault_queue_ni', 'TypedVaultQueueStory.compiled_lp_a_end_to_end_queued_payout', 'TypedVaultQueueStory.compiled_lp_a_exit_liveness']
+    if _prior:
+        _o, _news, _v, _r = _prior[-1]
+        if _weakrow:
+            add(_old, _news, "WEAKER", _weak14c + " || prior: " + _v + ": " + _r)
+        else:
+            add(_old, _news, _v, _r + " || " + _note14c)
+    else:
+        add(_old, [_old], "WEAKER" if _weakrow else "EQUIVALENT", _weak14c if _weakrow else _note14c)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
