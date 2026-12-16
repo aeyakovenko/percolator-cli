@@ -776,6 +776,18 @@ for _old, _new, _n in [("TypedOracleFieldFrameFinal.dispatchFrame", "AbstractOra
     else:
         add(_old, [_new], "EQUIVALENT", _n)
 
+# ---------------- bdcd0f2 (#171: TypedLiqMode1* -> AbstractLiqMode1* leaves) ----------------
+_nbdcA = ("bdcd0f2: statement identical except `TypedLiqMode1.TakerGuards` -> `AbstractLiqMode1Base.TakerGuards` (body byte-identical); "
+    "ctx unchanged; still a concrete mwSetup mode-1 instance. Exact mode-1 takeover headlines (handleLiquidate_mode1_exact, "
+    "core_dispatch_liquidate_mode1_exact) keep their pinned fingerprints")
+_nbdcB = ("bdcd0f2: target liq_prefix_state moved to AbstractLiqMode1Base with identical statement and ctx; its only changed dep LiqPrefix "
+    "differs solely by `(AccountView.dataPtr x)` -> `x.dataPtr` / `(AccountView.keyPtr x)` -> `x.keyPtr` dot notation on AccountView values")
+for _old, _new, _n in [("TypedLiqMode1Dispatch.handleLiquidate_mode1_exact_nonvacuous", None, _nbdcA),
+                       ("TypedBufferShortfallAccounting.liq_prefix_state_with_mode", "AbstractLiqMode1Base.liq_prefix_state", _nbdcB)]:
+    _prior = [r for r in R if r[0] == V + _old]
+    _o, _news, _v, _r = _prior[-1]
+    add(_old, [_new] if _new else _news, _v, _r + " || " + _n)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
