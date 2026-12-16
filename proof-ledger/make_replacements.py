@@ -909,6 +909,24 @@ add("TypedRewardDbOp4Dust.dustStep_spec", ["AbstractRewardDbOp4Close.closeThen_s
     "(receipt CLOSED, claimedBids += bidAmt, claimedQuote += payout + dust, pendingClaims + payout + dust = old, "
     "rolloverQuote += dust, frame outside CloseFootprint) for the whole closeThen; no reward-claim/payout guarantee lost")
 
+# ---------------- 072894a (#199 fix: constructive off-mark matcher/Core execution restored) ----------------
+_n072 = ("072894a (#199 FIXED): restored under the same name with statement and section ctx IDENTICAL to 11d265c "
+    "(pairdiff: no S/C lines); the hypothesis bundles (OffMarkHyps / Mode1OffMarkHyps / NettedOffMarkHyps / MatcherPreCoreHyps) "
+    "are byte-identical, and the only changed reachable defs are settledHdr/settledLeg (let-inlining), QuoteHyps (binder "
+    "grouping), LockedPortfolio (let-hoist, same Below), oracleMatcherCpiHandler (binder rename). The paying-side "
+    "requirePortfolioIm pass is again DERIVED from otherFlat + singleIm + fitCapFull (offMark_payingImStep, "
+    "requirePortfolioIm_full_close_single_exists, requirePortfolioIm_of_payingGate restored in AbstractReduceOnlyPayingIm). "
+    "Imported by Percolator.lean; no new sorry/axiom/native_decide")
+for _old, _new in [("TypedReduceOnlyOffMark.tradeCore_mode1_offMark_exists", "AbstractReduceOnlyOffMark.tradeCore_mode1_offMark_exists"),
+                   ("TypedReduceOnlyOffMark.oracleAmm_and_tradeCore_reducing_offMark_exists", "AbstractReduceOnlyOffMark.oracleAmm_and_tradeCore_reducing_offMark_exists"),
+                   ("TypedReduceOnlyOffMark.tradeNettedCore_reducing_offMark_exists", "AbstractReduceOnlyNettedOffMark.tradeNettedCore_reducing_offMark_exists"),
+                   ("TypedReduceOnlyOffMark.oracleAmm_and_tradeNettedCore_reducing_offMark_exists", "AbstractReduceOnlyNettedOffMark.oracleAmm_and_tradeNettedCore_reducing_offMark_exists"),
+                   ("TypedReduceOnlyMultiLegDispatch.dispatch_matcher_reducing_multi_exists", "AbstractReduceOnlyDispatch.dispatch_matcher_reducing_multi_exists"),
+                   ("TypedReduceOnlyMultiLegDispatch.tradeNettedCore_reducing_multi_exists", "AbstractReduceOnlyMultiCore.tradeNettedCore_reducing_multi_exists")]:
+    _prior = [r for r in R if r[0] == V + _old]
+    _hist = (" || history: " + _prior[-1][2] + ": " + _prior[-1][3]) if _prior else ""
+    add(_old, [_new], "EQUIVALENT", _n072 + _hist)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
