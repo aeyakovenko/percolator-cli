@@ -1141,6 +1141,10 @@ for _old in ['TypedToken2022Chain.DmpLift.caseA_pre', 'TypedToken2022Chain.DmpLi
     else:
         add(_old, _new, "EQUIVALENT", _n969)
 
+# 969071f: every remaining pin onto a deleted TypedTradeWire{1,2,3} helper follows its verbatim move to AbstractTradeWire* (pairdiff: identical)
+_tw = {"TypedTradeWire1.": "AbstractTradeWire1.", "TypedTradeWire2.": "AbstractTradeWire2.", "TypedTradeWire3.": "AbstractTradeWire3."}
+R[:] = [(o, [next((n.replace(a, b) for a, b in _tw.items() if n.replace(V, "").startswith(a)), n) for n in news], v, r) for (o, news, v, r) in R]
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
