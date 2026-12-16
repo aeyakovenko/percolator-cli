@@ -759,6 +759,23 @@ for _old in ['TypedCancelRequeue.vault_cancel_request_exists', 'TypedCancelReque
     else:
         add(_old, [_old], "WEAKER" if _weakrow else "EQUIVALENT", _weak14c if _weakrow else _note14c)
 
+# ---------------- d98945c/3582a39 (#171 #14: TypedOracleFieldFrame cone -> AbstractOracleField* leaves) ----------------
+_n358a = ("d98945c: dispatchFrame moved to AbstractOracleFieldFrameFinal; statement identical except `TypedOracleFieldFrame.Frozen` "
+    "-> `Frozen` (AbstractOracleFieldIdK.Frozen, byte-identical body); MarketOracleFieldsEq / UpdateOK moved with identical fields "
+    "(binder syntax only); ctx unchanged. Still case-splits all 21 LiveOps of the current Core.dispatch (liquidate/clearDeadLeg "
+    "keep_* lemmas against the #192 closeSingleLegSide); only createMarket/updateOracle excluded, updateOracle still yields UpdateOK "
+    "(oracleAuth signer + strict slot progression)")
+_n358b = ("d98945c: moved to AbstractOracleFieldDmp; statement identical modulo binder rename metas -> ms and implicit binder types "
+    "now inferred from the same uses (c : Chain, ms : List TxAccMeta, sg, ix, hCpi, sPost); MarketOracleFieldsEq identical fields; ctx unchanged")
+for _old, _new, _n in [("TypedOracleFieldFrameFinal.dispatchFrame", "AbstractOracleFieldFrameFinal.dispatchFrame", _n358a),
+                       ("TypedOracleTradeIdK.dmp_frozen_of_oracleEq", "AbstractOracleFieldDmp.dmp_frozen_of_oracleEq", _n358b)]:
+    _prior = [r for r in R if r[0] == V + _old]
+    if _prior:
+        _o, _news, _v, _r = _prior[-1]
+        add(_old, [_new], _v, _r + " || " + _n)
+    else:
+        add(_old, [_new], "EQUIVALENT", _n)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
