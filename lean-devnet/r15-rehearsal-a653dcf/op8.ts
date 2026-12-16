@@ -157,7 +157,8 @@ const gateTxt = (g: ReturnType<typeof L.pvAmmExitGate>) => `client a5dd64b: op 7
     // own exit cycle(s): the prize queued in full -> op 7 -> the burst around THIS cycle's unlock -> prize request cancelled
     // (op 6) -> op 8 lands. A cycle that misses unlock - 1 is repeated (at most 3).
     const shots: any[] = (st.bundle?.shots ?? []).filter((x: any) => x.cycle !== undefined);
-    let dep = 0n, after: ReturnType<typeof L.pvAmmExitGate> | null = null, simName = "";
+    // a resumed run (the cycles already fired) reads the cycle's numbers back from the state file
+    let dep = BigInt(st.bundle?.dep ?? 0), after: { why: string; cancelCodePre181: number | null } | null = st.bundle?.after ? { why: st.bundle.after, cancelCodePre181: st.bundle.pre181 ?? null } : null, simName = st.bundle?.simulated ?? "";
     for (let cycle = (st.bundle?.cycle ?? 0) + 1; cycle <= 3 && !shots.some((x) => x.rel === -1 && x.atOp8 && x.code === 515); cycle++) {
       st.bundle = { ...(st.bundle ?? {}), cycle, shots }; save();
       let s = await vs();
@@ -190,13 +191,18 @@ const gateTxt = (g: ReturnType<typeof L.pvAmmExitGate>) => `client a5dd64b: op 7
       // restore: the prize request cancelled by its owner, then the exit cancelled (pending 0)
       const pr2 = L.parsePvReceipt((await acct(conn, PRIZE_RC))!);
       if (pr2.pendingWithdrawShares > 0n) { const sig = await sendTx(conn, funder, [L.pvCancelWithdraw(PV, { vault: VAULT, receipt: PRIZE_RC, owner: O })]); st.sigs[`D5.c${cycle}.prize-cancel`] = sig; save(); say(`  tx D5.c${cycle}.prize-cancel: ${sig}`); }
-      if ((await vs()).ctx.exitRequestSlot !== 0n) { const sig = await sendTx(conn, signer, [op8()]); st.sigs[`D5.c${cycle}.op8-lands`] = sig; save(); say(`  tx D5.c${cycle}.op8-lands (nothing queued): ${sig}`); }
+      // r15: the funder's D2 dust request is still queued here, so op 8 cannot land yet (#194: ONE queued share keeps op 8 at
+      // 515); the exit stays armed for D6 and is cancelled in D7 once the dust request is cancelled too
+      { const vv = await vs(); if (vv.ctx.exitRequestSlot !== 0n && vv.v.totalPendingShares === 0n) { const sig = await sendTx(conn, signer, [op8()]); st.sigs[`D5.c${cycle}.op8-lands`] = sig; save(); say(`  tx D5.c${cycle}.op8-lands (nothing queued): ${sig}`); } }
       await invariant(`D5 cycle ${cycle} restored`);
     }
     for (const x of shots) say(`  bundle c${x.cycle} ${x.sig.slice(0, 12)}… sent at ${x.sentAt}: ${x.dropped ? "DROPPED" : `slot ${x.slot} (unlock ${x.rel >= 0 ? "+" : ""}${x.rel}) ${x.ok ? "LANDED" : `failed ${x.code} at ix#${x.ix}${x.atOp8 ? " = op 8" : " (before op 8)"}`}`}`);
     const reached = shots.filter((x) => !x.dropped && x.atOp8), before = reached.filter((x) => x.rel < 0), oneBefore = reached.filter((x) => x.rel === -1), afterU = reached.filter((x) => x.rel >= 0);
-    const fin = await vs();
-    row("D5.bundle", !shots.some((x) => x.ok) && reached.every((x) => x.code === 515) && before.length > 0 && oneBefore.length > 0 && after?.cancelCodePre181 === null && fin.v.totalPendingShares === 0n && fin.ctx.exitRequestSlot === 0n,
+    const fin = await vs(), prFin = L.parsePvReceipt((await acct(conn, PRIZE_RC))!);
+    // #194 on the round-15 (== round-14) vault: the prize request cancelled, ONLY the funder's $1 dust request queued -> op 8 still 515
+    const r194 = st.rows["D5.194"] ? null : await refused("D5.194-op8-dust-only", signer, [op8()]);
+    if (r194) row("D5.194", r194.code === 515 && fin.v.totalPendingShares > 0n && prFin.pendingWithdrawShares === 0n && fin.ctx.exitRequestSlot > 0n, `#194 (open, vault unchanged since round 14): the prize request cancelled, only the funder's dust request queued (totalPendingShares ${fin.v.totalPendingShares}), exit armed: op 8 failed ${r194.code} at ix#${r194.ix} (${r194.sig}) — one queued share of ANYBODY keeps op 8 refused until its owner cancels / withdraws (D7)`);
+    row("D5.bundle", !shots.some((x) => x.ok) && reached.every((x) => x.code === 515) && before.length > 0 && oneBefore.length > 0 && after?.cancelCodePre181 === null && prFin.pendingWithdrawShares === 0n,
       `the #189 bundle [adapter cranks + RefreshLegs + DepositVault $${U(dep)} by the signer + op 8] — the deposit cures the shortfall (${after?.why}; round 13's gate: ${after?.cancelCodePre181 ?? "PASS"}; simulated ${simName}): ${shots.length} fired over ${st.bundle.cycle} exit cycle(s), NONE landed; ${reached.length} reached op 8 and ALL failed 515 there (${before.length} before exitUnlockSlot, of them ${oneBefore.length} landed in slot unlock - 1: ${oneBefore.map((x) => `${x.sig} (slot ${x.slot}, unlock ${x.unlock})`).join(", ") || "-"}; ${afterU.length} at/after it); failed before op 8 (live-mark race): ${shots.filter((x) => !x.dropped && !x.atOp8).map((x) => x.code).join(",") || "none"}; dropped ${shots.filter((x) => x.dropped).length}. Restored: totalPendingShares ${fin.v.totalPendingShares}, exitRequestSlot ${fin.ctx.exitRequestSlot}`, { dep, pre181: after?.cancelCodePre181 });
   }
   if (!done("D6.after-unlock")) {
