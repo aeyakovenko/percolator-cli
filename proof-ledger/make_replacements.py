@@ -927,6 +927,24 @@ for _old, _new in [("TypedReduceOnlyOffMark.tradeCore_mode1_offMark_exists", "Ab
     _hist = (" || history: " + _prior[-1][2] + ": " + _prior[-1][3]) if _prior else ""
     add(_old, [_new], "EQUIVALENT", _n072 + _hist)
 
+# ---------------- 072894a..923371e (85e9b1d hoist fix; 371930a/923371e AbstractExactVaultSpec keystone) ----------------
+_n923G = ("85e9b1d: statement + ctx unchanged. progMarketLegs / IsRetiredAcct / LegWellFormed / mc bodies identical "
+    "(the earlier GONE marks were resolution after the import-cycle hoist); `mk` is the lambda binder in "
+    "`fun mk => progMarketLegs w.progId mk cN pKeys`, previously mis-resolved by short name to the deleted "
+    "AbstractMarketSumsTransport.mk - not a real dependency")
+_n923V = ("371930a: CoreDepositInputs / LinkedCoreDepositInputs only regroup binders (identical field lists). "
+    "dispatch_spot_no_dilution / handleDepositVault_spot_no_dilution now state their conclusion through the local term macro "
+    "`depositNoDilution%`; expanding it with the theorem's own binder names gives the old conclusion token-for-token "
+    "(modulo dot-notation `x.f` vs `T.f x` and parentheses): exact share mint, no-dilution inequalities, capital += amount")
+for _old in ['TypedResolveDebtTrace.genesis_agaveTrace_establishes_marketDebtHistory', 'TypedResolveDebtTrace.genesis_debtChainTrace_establishes_marketDebtHistory', 'TypedVaultDepositNavPost.dispatch_spot_no_dilution_final_nav', 'TypedVaultDepositNoDilution.dispatch_spot_no_dilution', 'TypedVaultDepositNoDilution.handleDepositVault_spot_no_dilution', 'TypedVaultQueueNiTrace.compiled_vault_queue_ni']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _n = _n923G if "marketDebtHistory" in _old else _n923V
+    if _prior:
+        _o, _news, _v, _r = _prior[-1]
+        add(_old, _news, _v, _r + " || " + _n)
+    else:
+        add(_old, [_old], "EQUIVALENT", _n)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
