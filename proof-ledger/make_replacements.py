@@ -1223,6 +1223,13 @@ for _n in ["handleDepositCollateral_complete", "handleDepositCollateral_spec", "
         "its closure unchanged. No new sorry/axiom/native_decide; program source unchanged")
 R[:] = [(o, [n.replace("TypedVaultSpecs.", "AbstractVaultSpecs.") for n in news], v, r) for (o, news, v, r) in R]
 
+# ---------------- 3cd058e (#171: TypedKernelInv/ResolvedSweep/LiqFee/LiveRefresh/TradeAnd/EntrypointDispatch -> Abstract*) ----------------
+for _old in ["TypedOracleTradeIdK.dmp_frozen_of_oracleEq", "TypedTradeWire3.handleTradeWithMatcher_h2b_im_enforced"]:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, _prior[-1][1], _prior[-1][2], _prior[-1][3] + " || 3cd058e: statement identical modulo module qualifier "
+        "(TypedKernelInvPfl.PflFoot -> AbstractKernelInvPfl.PflFoot; TypedTradeAndLiqSpecs.MatcherSettlement -> "
+        "AbstractTradeAndLiqSpecs.MatcherSettlement), byte-identical definitions, closure unchanged; IM-enforced-on-trade unchanged")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
