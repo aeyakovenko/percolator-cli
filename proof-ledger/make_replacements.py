@@ -1063,6 +1063,16 @@ for _old in ["TypedBufDelayedExitWdCore.bufWd_coreCpi", "TypedBufDelayedExitWdEn
     add(_old, ["TypedBufDelayedExitWitness.buf_delayed_exit_multi_user_witness", "TypedBufDelayedExitEndToEnd.buf_delayed_exit_end_to_end"],
         "SUBSUMED-HELPER", _n3b4 + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3]) if _prior else ""))
 
+# ---------------- 34bf7f6 (#171: TypedLiqForwardHelpers -> AbstractLiqForwardHelpers*) ----------------
+_prior = [r for r in R if r[0] == V + "TypedLiqForwardHelpers.settleAndRefreshLeg_exists"]
+add("TypedLiqForwardHelpers.settleAndRefreshLeg_exists", ["AbstractLiqForwardHelpers.settleAndRefreshLeg_exists"],
+    _prior[-1][2] if _prior else "EQUIVALENT",
+    ((_prior[-1][3] + " || ") if _prior else "") +
+    "34bf7f6: moved to AbstractLiqForwardHelpersB; statement text identical and closure unchanged. The 6 dropped local notations "
+    "(oiOf, basisOf, dustOf, reqOf, notionalOf, adjusted) do not occur in the statement; the new section "
+    "`variable {d m p lp : Ptr} {s0 s t : SvmState} ...` adds nothing because every name in the statement is bound by its own "
+    "binders (unreferenced section variables are not included)")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
