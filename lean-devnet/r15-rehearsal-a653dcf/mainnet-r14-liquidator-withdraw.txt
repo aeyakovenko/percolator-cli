@@ -1,0 +1,9 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+withdraw 285000200 from GaeXhS5x4MkEzbDuYtXqqWj5cMNbbL7GhuuUx6NYjRyX (owner DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa) prog 8fi8SrF5ke11c9QXZkdjjPX5LDNC9QxpmioWVpMc3eBA dex Gf7dCuLXM7BmT6vWARz4tLXF4atTZZGu5yjdfhykmdM5
+SIM ok [
+  'Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success',
+  'Program 8fi8SrF5ke11c9QXZkdjjPX5LDNC9QxpmioWVpMc3eBA consumed 2225 of 395662 compute units',
+  'Program 8fi8SrF5ke11c9QXZkdjjPX5LDNC9QxpmioWVpMc3eBA success'
+]
+withdraw 285000200 from GaeXhS5x4MkEzbDuYtXqqWj5cMNbbL7GhuuUx6NYjRyX (owner DzuxSBSYaVTYh8i12C19P4cA1QRRVbBSVRGqrhvD2Caa) prog 8fi8SrF5ke11c9QXZkdjjPX5LDNC9QxpmioWVpMc3eBA dex Gf7dCuLXM7BmT6vWARz4tLXF4atTZZGu5yjdfhykmdM5
+sig 4pguQVDq5Cq2fwg6b7UCRTm2uNnh3bYA6njFeHEtEz16ip8Pt2A2iGEGCn8BetapSoPL2FK958Su7oip1sNYrbv7

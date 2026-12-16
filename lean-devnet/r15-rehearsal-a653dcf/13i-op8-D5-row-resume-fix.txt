@@ -1,0 +1,17 @@
+00:17:04.864 R15 OP 8 CHECK on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/manifest-v12-devnet.json; vault 3AL5j4xk6CoKnrX7ev9jssQMG89n4rjpXqjz8JZA27Qo (program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA), LP 8zynFJf3A6bpGgwXUxernYXfqzDQhshWdGmMk8fQSUgT, ctx C6vMuMp6xa3QNkPvYExdUyYv8bdaEGouaERFgK9Pqx7x; ops 7/8 signer BVFbDvM6e4eK1jw56iPrAmjwYQ9Q8bgTBGVxTdJ72ZNQ (no shares); queued shares = the funder's
+00:17:04.936   bundle c1 4CwBpJHjuTxc… sent at 533518839: slot 533518840 (unlock -7) failed 515 at ix#11 = op 8
+00:17:04.936   bundle c1 2cRjybrC5Wx5… sent at 533518839: slot 533518841 (unlock -6) failed 515 at ix#11 = op 8
+00:17:04.936   bundle c1 5VXAXUqD6Uti… sent at 533518840: slot 533518842 (unlock -5) failed 515 at ix#11 = op 8
+00:17:04.936   bundle c1 4k2L2cTpJ22F… sent at 533518841: slot 533518843 (unlock -4) failed 515 at ix#11 = op 8
+00:17:04.936   bundle c1 5PGhC4UAs9h8… sent at 533518842: slot 533518844 (unlock -3) failed 515 at ix#11 = op 8
+00:17:04.936   bundle c1 4CV9NNmnirLd… sent at 533518843: slot 533518844 (unlock -3) failed 515 at ix#11 = op 8
+00:17:04.936   bundle c1 A2HJF352m3sF… sent at 533518843: slot 533518845 (unlock -2) failed 515 at ix#11 = op 8
+00:17:04.936   bundle c1 zEYLGkhpv93y… sent at 533518844: slot 533518846 (unlock -1) failed 515 at ix#11 = op 8
+00:17:04.937   bundle c1 cxnwBqNJ9dDn… sent at 533518845: slot 533518847 (unlock +0) failed 515 at ix#11 = op 8
+00:17:04.937   bundle c1 3bcKX9JKEteh… sent at 533518846: slot 533518848 (unlock +1) failed 515 at ix#11 = op 8
+00:17:04.937   bundle c1 47L5NDs7iAjC… sent at 533518847: slot 533518848 (unlock +1) failed 515 at ix#11 = op 8
+00:17:04.937   bundle c1 5Fd7MieryvDa… sent at 533518847: slot 533518849 (unlock +2) failed 515 at ix#11 = op 8
+00:17:04.937   bundle c1 647rLtruDHdr… sent at 533518848: slot 533518850 (unlock +3) failed 515 at ix#11 = op 8
+00:17:04.990 PASS D5.bundle: the #189 bundle [adapter cranks + RefreshLegs + DepositVault $1997.781808 by the signer + op 8] — the deposit cures the shortfall (pending 1322389557 of 3310348886 shares = 1328924133 atoms of NAV 3326706946 vs free capital 3264821178; after it 1997782813 of equity carries totalIm 123771535 (a fifth: 399556562) -> no shortfall; round 13's gate: PASS; simulated ix#11 515 custom:515): 13 fired over 1 exit cycle(s), NONE landed; 13 reached op 8 and ALL failed 515 there (8 before exitUnlockSlot, of them 1 landed in slot unlock - 1: zEYLGkhpv93yA4A1JPiyfDAC5ijTE2f1PtJaS4bEbok3g9VD4DHxr4QFayDW8QoqRxX6CA1888jCvh6AcmACiQA (slot 533518846, unlock 533518847); 5 at/after it); failed before op 8 (live-mark race): none; dropped 0. Restored: totalPendingShares 0, exitRequestSlot 0
+00:17:04.990 R15 OP 8 CHECK: 14 rows PASS, 0 FAIL (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/op8.state.json)
+exit=0

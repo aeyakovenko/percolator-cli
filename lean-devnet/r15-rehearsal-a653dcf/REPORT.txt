@@ -1,0 +1,256 @@
+ROUND 14 -> ROUND 15 MIGRATION: DEVNET REHEARSAL + MAINNET DRY      percolator-lean a653dcf (round 14 + #192 core op 13 dust clear)   2026-12-16
+====================================================================================================================================
+Script: scripts/lean-mainnet-r15-migrate.ts. Modes: DRY default, --devnet, --live (needs CONFIRM_MAINNET=yes), --until=N,
+--finish-smoke, --multileg-only. Harness: r15.sh (migration bed, + `op8`, + `dust`), fl.sh (flash-liquidation bed). Every log of
+r15.sh migrate / exitproof / dust is headed by the branch HEAD and the sha256 of the script it ran. The Helius DEVNET URL is
+built from ~/.helius inside the command and api-key is masked in every log. NOTHING was sent to mainnet: on mainnet only the
+read/simulate DRY ran (mainnet-dry.txt) plus a read-only `solana program dump` of the six v11 ELFs for the mirror (00b).
+
+MAINNET LIVE 2026-12-16 ~00:59Z, upgrade keys BURNED 01:11:33Z: see section 9 (supersedes "NOTHING was sent to mainnet" above and
+the "No --live run" / "At cutover" items of section 8, which describe the rehearsal only).
+
+MAINNET GATE UPDATE 2026-12-16: ****** GO ******
+  #196 fixed in 515918a (proof-only); that exposed #197 (TypedOracleTradeIdK mode0Phase_oracle_idk / adlActive_oracle_idk,
+  same legCloseCap IdK gap, hidden downstream), fixed in 6e14984 (proof-only). Full proof build at 6e14984: PROOF-EXIT=0,
+  0 errors, 0 sorryAx; 8 ELFs --certify-strict CERTIFIED (translation/lower/refinement), all 8 hashes in the certified
+  index, and cmp-IDENTICAL to frozen-a653dcf (gate-6e14984/). Fix diffs touch proof bodies only (+ a private helper);
+  no theorem statement changed. Ledger @6e14984: 0 changed / 0 missing / 0 WEAKER. Bytes deployed = frozen-a653dcf
+  (source a653dcf); proofs green at 6e14984. This rehearsal applies unchanged.
+
+(superseded) MAINNET: NO-GO  pending percolator-lean #196.
+  The full proof build at a653dcf is RED (#196: close_oracle_idk and liq_tail_equity fail with sorryAx after the #192
+  closeSingleLegSide change), so the mainnet proof gate (mainnet-update-proof-gate: no safety regression vs the live round)
+  FAILS for a653dcf. Everything this rehearsal can show on devnet PASSED (below). If #196 is fixed by a PROOF-ONLY commit
+  (ELFs byte-identical to frozen-a653dcf), this rehearsal stays valid for those bytes: re-run the proof gate + ledger at the
+  fix commit, confirm the strict ELF hashes == pins-a653dcf.json, re-run the mainnet DRY, then GO is the owner's call.
+  If the fix changes ANY ELF byte, this rehearsal is void for mainnet (new pins, new rehearsal). The r15 script stays on a653dcf.
+Devnet verdict: PASS end to end on the frozen a653dcf ELFs (one test-harness bug in op8.ts and one in dust192.ts, both fixed
+and re-run; section 8).
+
+------------------------------------------------------------------------------------------------------------------------------------
+1. ELFs, PINS, SOURCE (00-source-gate.txt, 00b, 20-devnet-program-dump-sha256.txt)
+------------------------------------------------------------------------------------------------------------------------------------
+Source gate (GitHub compare API, nothing checked out): a5dd64b..a653dcf touches exactly one program file outside Verify:
+Percolator/Core/Kernels.lean closeSingleLegSide, ACTIVE branch `require (oi == 0)` -> `require (oi == 0 || legCloseCap rawB oi r
+== 0)` (oi kept, raw -= rawB, adl re-derived). Percolator.lean = Verify imports only; docs. a653dcf..c126224 (main) = tests/docs.
+Frozen strict-certified ELFs /home/ubuntu/build-tree/frozen-a653dcf (nothing rebuilt):
+  percolator          113664  a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26  NEW (r14: 113504 f42021c4)
+  oracle_adapter       25152  2b4c1e5a…  reward_module 38280 90d26feb…  insurance_module 28056 6602dad3…
+  oracle_amm_matcher   35472  763e3465…  percolator_vault 63288 593c60c7…   (all five cmp-identical to frozen-a5dd64b)
+src/lean/abi.ts: LEAN_REV "a653dcf"; only the percolator pin changed (since "a653dcf"). LEAN_MAINNET unchanged (round-14 ids;
+cutover item). pins-a653dcf.json = the same for the flash bed (UB_PINS).
+Live round 14 (00b): read-only dump of the six lean-mainnet-v11.json ids: each == v11 record == frozen-a5dd64b, rest zero.
+DEVNET DUMPS (20-…txt; `solana program dump`, truncated to len, sha256, rest of the account zero, `program show` authority):
+  round-15 devnet ids (manifest-v12-devnet.json): ALL SIX == the a653dcf pins == frozen-a653dcf, authority NONE (burned)
+    percolator 9Fp2VgJW… a79323f1 | oracle_adapter 9ercdDnP… | reward_module 8Mku5qih… | insurance_module 5CkMu7Cx…
+    oracle_amm_matcher 2eY2KTJV… | percolator_vault 8ZgqYbA3…
+  round-14 mirror (manifest-r14-mirror.json): core f42021c4 (== frozen-a5dd64b, != a653dcf pin), other five == pins, authority NONE
+  flash bed (flash-bed/manifest-fl-devnet.json): ALL SIX == a653dcf pins (authority kept: test bed, as in r13/r14)
+Client: simWindDownCloseLeg models the a653dcf ACTIVE gate (oi == 0 || cap == 0; `pre192` = round 14); clearDeadLeg doc;
+liveManifestPath / lean-live-manifest.sh learn v12 (round15CompleteAt); live-golden: round 14 == pins except the core, the
+round-15 test is skipped until lean-mainnet-v12.json exists (checked: it PASSES against the devnet v12 manifest copied in place,
+then removed); liquidator.test: new #192 unit test. typecheck / typecheck:tests OK; scripts typecheck only the 15 pre-existing
+_lg-devnet.ts errors; npm test 205 (204 pass, 1 skipped = the gated r15 golden). ROUND_NOTES[15] drafted (lean-round-readme.ts).
+NOT changed: the keeper's dead-leg policy (isDeadLeg = side oi 0) — the liquidator does not auto-clear cap-0 dust (open item).
+
+------------------------------------------------------------------------------------------------------------------------------------
+2. THE SCRIPT (r14 -> r15)
+------------------------------------------------------------------------------------------------------------------------------------
+- R15_* env; reads lean-mainnet-v11.json, writes lean-mainnet-v12.json; OLD_ROUND 14 (15 under R15_EXIT_PROOF); V2_ROUND 15;
+  nm.round 15 (r14's step-5 bug checked: fixed here before any run); retired keys *Round14; round15CompleteAt; key dir default
+  ~/.config/solana/lean-v2-a653dcf; refuses the round-11..14 key dirs (lean-v2, -d8dee78, -1fe22d9, -a5dd64b); build dir
+  frozen-a653dcf; r15- state / buffer / smoke-taker names. Every r14 safety property kept (DRY default, CONFIRM_MAINNET,
+  zero delays refused, third-party STOP, resume, funder-only signing, foreign portfolios never named, exit-proof mode).
+- #194 (open; the vault is byte-identical in round 15): the close-out never sends op 7 / op 8 (WithdrawVault with the LP flat),
+  so a queued share cannot block the wind-down. NEW in preflight: a check line with the round-14 vault's totalPendingShares =
+  ours + FOREIGN and the ctx exit state; a FOREIGN queued share is a named STOP; totalPendingShares must equal the receipts' sum.
+- Smoke: r14's + ONE #192 row: op 13 (permissionless, no owner account/signature) on every prize-shaped leg (cross long/short,
+  canary) simulates 118 on the new core. Op 8 row unchanged (515 from the vault).
+- Every migration log (06, 07b, 09, 11, 13, 15) is headed by the SAME script sha256 32e509249f23af4d, no uncommitted changes
+  (HEADs 96fb0da / 48d07fe: later commits touched only rehearsal files); == the committed script. Ops 7 / 8 appear in the
+  script only as `simulate` calls against the NEW vault inside the smoke (grep pvRequestVaultAmmExit / pvCancelVaultAmmExit).
+
+------------------------------------------------------------------------------------------------------------------------------------
+3. DEVNET REHEARSAL (NN-*.txt). Keys ~/.config/solana/lean-r15-devnet-a653dcf/{mirror,new,flash,freezebed,dust-*}. Funder id.json.
+------------------------------------------------------------------------------------------------------------------------------------
+01 MIRROR of round 14 [PASS 38 ok]: the six dumped live ELFs via the pristine round-14 client (git archive 3923920 ->
+   /home/ubuntu/r15-staging/cli-3923920, pins a5dd64b), V2_ROUND=14, cross 18.99x, module ins + buf pools, vault + ctx (300).
+02 canary $10 (round-14 client) [PASS 14 ok]. 03 mirror keepers + liquidator [PASS]. 04 mirror upgrade keys -> none [PASS].
+05 THIRD PARTY (own key): $2 BTC ins pool, $2 ETH buf pool, $3 vault [PASS].
+06 preflight STOPPED: "FAIL THIRD-PARTY GATE: STOP" naming all three; no key / state file created [PASS].
+07 third party queued all three (ins / buf / vault RequestWithdraw) [PASS].
+07b preflight with a FOREIGN PENDING vault share [PASS = STOP]: "FAIL #194 round-14 vault: totalPendingShares 2991101 = ours 0 +
+   FOREIGN 2991101" + "FOREIGN PENDING vault share (#194): receipt 3sznhrxY… … op 8 is refused (515) until its owner withdraws or
+   cancels"; nothing sent, no key created.
+08 third party exited by itself: ins $2.000000 (sXwHjiPP…), buf $2.000000 (32v2CYLz…), vault $2.998681 (4oph9AUr…) [PASS].
+09 steps 0-3, round-14 keepers running [PASS 66 ok, 0 failed; r14 65 — +1 = the new #194 check]. Six NEW ids, on-chain sha256
+   == pin, authority = funder; InitDex sim on the new core OK. Canary $9.677030 + cross $119.937800 closed; vault WithdrawVault of
+   all shares $1,382.018177 == pvQueuedPayout == NAV share; pools paid == prediction; recovered $2,508.969007 (r14 $2,508.968704).
+10 round-14 mirror keepers stopped (lock files) [PASS].
+11 steps 4-5 [PASS 69 ok, 0 failed; r14 68 (+64 on its 11b rerun)]. TARGET $240.39 (== r14). manifest-v12-devnet.json round 15,
+   commit a653dcf, round15CompleteAt — first try (no 11b this time).
+12 new keepers + liquidator [PASS].
+13 step 6 smoke [PASS 167 ok, 0 failed, ONE run incl. the queue finish; r14 165 — +1 the #192 row, +1 the #194 preflight row].
+   #192 row: cross long 25841 (cap 25841) / cross short 829842 / canary long 2189: op 13 simulates ix#1 118 each.
+   Op 8 with dust queued: 515 from the vault (== r14). MULTI-LEG WithdrawCollateral SENT ($1.000000, 459 B legacy, ~5,985 CU);
+   flash trade SENT (deposit $2 -> open 226 BTC -> close -> withdraw); flash-liq route on the healthy canary simulates 116.
+13g/13h/13i VAULT OP 8 (op8.ts; vault bytes == round 14) [PASS 14 rows + D5.194] — section 5.
+14 the six NEW round-15 upgrade authorities -> none [PASS; 20-…txt confirms authority none + bytes == pins].
+15 BURN-VERIFIED EXIT PROOF (R15_EXIT_PROOF=yes, steps 0/2/3 on manifest-v12-devnet.json) [PASS 50 ok, 0 failed, ONE run]: every
+   program code == record, authority NONE; cross + canary closed and withdrawn; BTC/ETH ins + buf receipts paid == prediction and
+   closed; vault WithdrawVault of all 1,321,394,396 shares $1,329.480993 == pvQueuedPayout == NAV share; $2,413.062702 recovered
+   (r14 $2,413.062457).
+15b liquidator takeover portfolio: WithdrawCollateral $80.000000 signed by the liquidator key only, after the burn
+   (4NkPRFiC…) [PASS].
+16 new keepers stopped (lock files) [PASS]. 17 freeze-authority mint bed (mainnet branch of step 4) on fresh a653dcf ids [PASS 18 ok].
+
+------------------------------------------------------------------------------------------------------------------------------------
+4. #192 ON DEPLOYED BYTES (dust192.ts; 19 = round-15 core 9Fp2VgJW… a79323f1 AFTER its burn; 18 = CONTROL: round-14 mirror core
+   4ZbM42Zx… f42021c4, burned). Each run: a FRESH Dex + test mint + one keypair-oracle market (maxOi 50,000, IM 500 / MM 250,
+   maxMove 20 bps, minMm $1, insuranceAuth = a module insurance pool of THAT deployment's insurance_module, delay 20 slots).
+------------------------------------------------------------------------------------------------------------------------------------
+Setup (both, identical numbers): Alice short 80 / Bea short 20 vs Lena; Lena hands all but 400 atoms to Carol; Dan long 300 vs
+Eve; Gina long 1000 vs Eve2; mL/mS 40,000-unit pair, mS thinned to IM + $1; buffer $45,000; mark $100 -> $106 in 31 clamp-legal
+updates; ONE tx [Liquidate mS mode 0 + mA/mB OPEN 49,899.9987 back to maxOi] LANDED. S5: ACTIVE, oiLong == oiShort == maxOi,
+rawLong 20,049,740,003,379 (ratio 0.0024938, adlLong 2,493,797), Lena long 400 cap 0, Dan long 300 cap 0, Gina 1000 cap 2,
+Carol cap 249,378, Alice short cap 80,000,000; buffer paid $39,999 of bad debt; insurance untouched.
+                                                           ROUND 15 (a653dcf)              ROUND 14 CONTROL (a5dd64b)
+(a) STRANGER (fresh key, only signer + fee payer, owner of nothing) op 13 on Lena's dust leg (refreshed in a prior tx):
+    A1 Lena 400 raw cap 0                                   LANDED 5gXLXeJH… (19; run 1     118 nonzeroOi 4DF6ETZK…
+                                                            19a: 3egZ7mWC…)                   (sent w/o preflight)
+       Lena capital +$1.000000 == her lockedMm exactly, lockedMm -> 0, leg flat; oiLong 50,000,000,000 KEPT, oiShort kept;
+       rawLong -400 exactly; adlLong re-derived (2,493,797); insurance / buffer / realizedPool unchanged; activeLegs -1; Dex
+       V / C / I / B and the SPL vault unchanged; EVERY other portfolio byte-identical; the stranger paid 5,000 lamports (fee).
+    A2 Dan 300 raw cap 0: same, LANDED, rawLong -300                                          118 nonzeroOi
+    A3 Dan withdraws EVERYTHING ($100.001800)               LANDED, capital 0, lockedMm 0      refused 108: $1 minMm stays locked
+(b) B1 the counterparty: Alice buys back her whole short     LANDED 2YAT5fic…: Alice FLAT,      121 invalidSide
+    (80 units) from Lena (NETTED)                           Lena takes the short (hand-off),
+                                                            OI unchanged at maxOi
+    A0 (before any clear, both): the same buy-back simulates 121; CLOSE mode 1 Lena/Alice 1 atom simulates 103.
+(c) NEGATIVE controls, stranger op 13 sent w/o preflight, BOTH builds: Gina 1000 raw (cap 2) 118; Carol large long (cap
+    249,378) 118; Alice short on the unreduced side (cap = raw) 118; mA prize-scale long (cap 49,899,998,699) 118 — portfolio
+    and market bytes unchanged each time.
+    Scope of "nobody else credited" in (a): the clear's check compares oi/raw/adl both sides, insurance, buffer, realizedPool,
+    activeLegs, the Dex V/C/I/B totals, the SPL vault and the full bytes of every other portfolio — not rewardAccrued,
+    totalPosPnl, insFronted or the Dex R/F split individually (V/C/I/B equal and V == C+I+R+F+B => R+F unchanged). Plus the step-6 smoke row: the round-15 cross + canary legs -> 118.
+(d) Insurance exit with dust present (adlLong != ADL_ONE), BOTH builds:
+    D1 BEFORE any heal: RequestWithdraw half -> after 20 slots Withdraw (minPayout = prediction) LANDED, $499.999500 == prediction.
+    D2 heal (r15: the dust clears above; r14: nothing can heal) -> RequestWithdraw rest -> Withdraw + CloseReceipt LANDED,
+       $499.999500 == prediction, receipt closed.
+    NOTE: the clears do not restore adl (oi kept): adlLong is 2,493,797 in D1 AND D2, so D2 is not "healed" in the 12-04 sense.
+    => The finding rests on Withdraw LANDING with adl != ADL_ONE on BOTH byte sets (D1 and D2) plus the source read: the a653dcf
+       core handleWithdrawInsurance (VaultOps.lean) has no adl / oi gate; nonzeroOi (118) is raised only in Kernels.lean:500
+       (closeSingleLegSide), SimpleOps.lean:297 (empty-market check) and TradeAndLiqOps.lean:446 (handleClaimResolved).
+       The 12-04 trigger itself (mode-0 self-liquidation with zero shortfall) was NOT re-created. The 12-04 "WithdrawInsurance
+       118 pin" does not appear on round-14/15 bytes with an ADL haircut present; the memory note looks stale for these bytes.
+Totals: 19 (round 15) 21 PASS / 0 FAIL; 18 (control) 21 PASS / 0 FAIL; V == SPL == C+I+R+F+B after every step on both.
+First runs (kept as 18a / 19a): r15 B1 failed 125 legNotFound and control A3 failed 122 — both my harness (RefreshLeg of the
+now-flat Lena / a missing RefreshLeg of Dan), not the program; fixed (only refresh existing legs) and both beds re-run fresh.
+In 19a the r15 clears A1/A2/A3 had already LANDED with all invariants (same numbers as the final run).
+
+------------------------------------------------------------------------------------------------------------------------------------
+5. VAULT OP 8 ON THE ROUND-15 VAULT (op8.ts; the vault is round 14's bytes) — 13g (first run), 13h (resume), 13i (row fix)
+------------------------------------------------------------------------------------------------------------------------------------
+D0 vault 8ZgqYbA3… == 593c60c7 | D1 nothing queued: 608 from the matcher | D2 $1 dust queued: op 7 517, op 8 515 (vault) |
+D3 prize queued (shortfall): op 8 515, op 7 LANDS (unlock +300), op 7 again 607 | D4 before unlock: 515 |
+D5 the #189 bundle (DepositVault $1,997.78 curing the shortfall + op 8): 13 shots at unlock -7 .. +3 incl. -1 (zEYLGkhp…),
+   NONE landed, ALL failed 515 at ix#11 = op 8 | D5.194 prize cancelled, only the funder's dust queued: op 8 515 (527YGBJd…) |
+D6 after unlock: op 8 515, bundle 515 at op 8 | D7 dust + prize cancelled -> op 8 LANDS (4AkocpHK…) | D8 dust withdrawn
+$0.999288, closed, pending 0, conservation OK. All PASS == r14's rows.
+Harness bug (13g): the copied D5 "restore" sent op 8 while the D2 dust was still queued (r14's run had no queued dust there) ->
+515 (Simulation failed) = #194 behaviour, not a regression. Fixed: the restore keeps the exit armed while anything is queued
+(D6 needs it), and the D5.194 row records it; D5's row resumes from state (13i).
+
+------------------------------------------------------------------------------------------------------------------------------------
+6. FLASH-LOAN LIQUIDATION BED (fresh ids of frozen-a653dcf, mock-Pyth + driver; fl.sh; F*.txt)
+------------------------------------------------------------------------------------------------------------------------------------
+F01 deploy 38 ok, on-chain == pins (and 20-…txt). F02 keeper GQSjd4UC… (zero USDC); VA short 56,000 ETH $6 14.25x; VB short
+2,800 BTC $10 14.17x (== r13/r14 VC shape). F03 ALT 24 addresses (first create+extend tx failed InvalidAccountOwner on the RPC,
+retried OK; only used for the v0 size). F04 +5.5% both, driver paused.
+F4 one-tx flash liquidation [PASS]:
+  VA whole leg, v0, SENT 4GJed4DF…: 11 ixs, 22 accounts, 22,386 CU (== r14 == r13), 1,170 B; keeper net +$0.381055, flat, repaid.
+  VB whole leg, inventory-increasing close, LEGACY, SENT 3UzyAeoW…: 1,168 B, 22 accounts, 25,794 CU (== r13's VB; r14's VC
+  26,357 was state), keeper net +$0.546436 (== r13/r14).
+F3 loop VB [PASS, == r14 VC]: 1-50 % -> 103; 60/75/90 % OK then 2nd -> 116; smallest partial 1,440 (fee $0.379800), 1,439 -> 103;
+  N-way splits 103; full close $0.738500; 2nd oracle update same slot -> 126. Evidence 4jWmfSDZ… (116, 14,243 CU), 3P14mwwD…
+  (126, 8,385 CU).
+F2 one-tx deposit -> withdraw [PASS == r14]: ins + buf 511 / 513 with request (2mGs2yBa…, 56aByxUD…); vault 501 both ways
+  (5Ndz1yYF…; "ins.dexMismatch" is the printer's label).
+F15 conservation OK; driver stopped. Flash-bed keys not burned (test bed). Deviation: no separate F08/F14 tx-detail dumps
+  (r14 had them); the SENT lines carry sig, slot, CU, size, account count; details are on chain.
+
+------------------------------------------------------------------------------------------------------------------------------------
+7. MAINNET DRY (mainnet-dry.txt; clean env; HEAD 686c0db; committed script) — 37 ok, 0 failed, exit 0
+------------------------------------------------------------------------------------------------------------------------------------
+- Round-14 programs: code == v11, all six authorities NONE. Local ELFs == pins.
+- THIRD-PARTY GATE OK: nobody else holds a pool receipt, vault share or leg (2 other portfolios: the liquidator's + one flat
+  foreign portfolio, never named).
+- #194: round-14 vault 8ZibwT5f… totalPendingShares 0 = ours 0 + FOREIGN 0, 0 foreign receipts, no AMM exit armed.
+- OPERATOR ITEM: round-14 liquidator takeover portfolio GaeXhS5x… holds $285.000200, flat — needs the liquidator key.
+- TARGET ~$647.26 x 10; funder 8.333 SOL (six deploys 0.788 kept + <= 0.293 transient). ~/.config/solana/lean-v2-a653dcf NOT
+  created (DRY wrote nothing).
+
+------------------------------------------------------------------------------------------------------------------------------------
+8. SAFETY / DEVIATIONS / OPEN ITEMS
+------------------------------------------------------------------------------------------------------------------------------------
+- Mainnet keepers / liquidator pids 1889080 / 1889087 / 1889106 identical before and after; never signaled. No --live run.
+- Devnet SOL: funder 411.22 -> 406.41 (~4.8 SOL). No airdrops.
+- Secrets: logs / scripts / src / tests grepped for `api-key=[^*]` / `Bearer [^*]` (only the mask patterns) and for the literal
+  ~/.helius / ~/.pyth contents: no hit. No keypair file in the repo.
+- My harness bugs, fixed + re-run: op8.ts restore vs queued dust (section 5); dust192.ts RefreshLeg of a flat portfolio / a
+  missing RefreshLeg (section 4). No script bug in lean-mainnet-r15-migrate.ts surfaced.
+- OPEN: (1) percolator-lean #196 — proof build RED at a653dcf => MAINNET NO-GO until fixed (see top). (2) #194 open and
+  unchanged in round 15 (vault bytes == round 14): one queued vault share of anybody keeps op 8 at 515; it cannot block this
+  wind-down (no op 7/8) but can keep a future round's AMM reduce-only after an exit. (3) The production liquidator does not
+  auto-clear cap-0 dust (permissionless op 13 now works; policy unchanged by design of this change).
+- At cutover (only after #196): LEAN_MAINNET + README (ROUND_NOTES[15] is a draft), back up the new program keys, withdraw the
+  round-14 liquidator portfolio ($285) with the liquidator key. Do NOT merge before cutover (the live round-14 liquidator
+  would log "NOT the pinned build" for the core).
+
+------------------------------------------------------------------------------------------------------------------------------------
+9. MAINNET LIVE 2026-12-16 (bytes a653dcf = frozen-a653dcf, proofs green at 6e14984; script sha256 32e509249f23af4d in every log;
+   HEAD 3a6ee11 for the live runs, 3ec094d for mainnet-dry-2.txt: the merge of this branch ("Merge round-15 migration"), same script sha256)
+------------------------------------------------------------------------------------------------------------------------------------
+00:45Z mainnet-dry-2.txt          DRY re-run (clean env): 37 ok, 0 failed.
+00:46Z mainnet-live-1-1.txt       --live --until=3: percolator deployed (6R8eVAsJ…, == pin, 4aMumgcK…); oracle_adapter deploy
+                                  failed at RPC simulation (-32002 "invalid account data for instruction") -> EXIT 1, transient,
+                                  nothing else sent; the deploy buffer was resumed by the re-run.
+00:46-00:58Z mainnet-live-1-2.txt re-run --until=3 (steps 0-3): 66 ok, 0 failed. Third-party gate OK; #194 round-14 vault
+                                  totalPendingShares 0 (ours 0 + foreign 0); six NEW ids on chain == pins; round-14 cross +
+                                  canary closed, our vault shares + four pool receipts queued, withdrawn after 2800 slots,
+                                  receipts closed. Round-14 Dex after: V == SPL = $287.616151 (C $285.001213 = the liquidator).
+00:58Z mainnet-r14-liquidator-withdraw.txt  scripts/_r14-liq-withdraw.ts (liquidator key): $285.000200 out of the round-14
+                                  liquidator takeover portfolio GaeXhS5x4MkEzbDuYtXqqWj5cMNbbL7GhuuUx6NYjRyX (flat), simulated
+                                  ok, then sent: 4pguQVDq5Cq2fwg6b7UCRTm2uNnh3bYA6njFeHEtEz16ip8Pt2A2iGEGCn8BetapSoPL2FK958Su7oip1sNYrbv7.
+                                  Round-14 Dex left: V == SPL = $2.615951 (dead shares, R, reward pots).
+00:58-00:59Z mainnet-live-2-1.txt --live --until=5 (steps 4-5): 69 ok, 0 failed. Recovered $6,580.200615 (funder $6,773.453395 -
+                                  baseline $193.252780); smoke $15 + canary $10 + liquidator $80 -> TARGET $647.52 x 10 =
+                                  $6,475.20 (the DRY's estimate was ~$647.26). NEW Dex, markets, 4 pools (receipts 647519000
+                                  shares each = TARGET - 1000 dead), ownerless ctx B6PmnBm2…, vault B1sqp5KR…, cross 96EwEmRR…
+                                  (19.70x), canary 72nCkkwp…, liquidator portfolio 4KHdz5Nj…. round15CompleteAt
+                                  2026-12-16T00:59:41.647Z. Round-15 Dex V == SPL = $6,565.200000.
+01:00-01:11Z mainnet-live-3.txt   smoke (new keepers + liquidator running from this worktree): 167 ok, 0 failed; fills,
+                                  flash-style trade, flash-liquidation route, #192 op 13 refusal (118) on every prize-shaped leg,
+                                  pool + vault queues end to end with $1 receipts (withdrawn + closed), op 7 517 / op 8 515 with
+                                  dust queued (#194 behaviour, unchanged), round-14 ctx refuses opens (603). Conservation OK on
+                                  both Dexes at every step; end: round-15 V == SPL = $6,850.451385.
+01:11:25Z mainnet-dump-before-burn.txt  `solana program dump` of the six NEW ids: all six MATCH the pins, rest of the account
+                                  zero, authority A3Mu2nQd… (the funder).
+01:11:29-33Z mainnet-burn.txt     `solana program set-upgrade-authority <id> --final` x 6; `program show` -> Authority: none x 6.
+
+ROUND-15 PROGRAM IDS (all "Authority: none"; former authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK):
+  percolator          6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs  113664 a79323f1…  burn 58zdW2oomSpFyZLdoLF8CzbGA8uvm2mF9MGfW26Qj2UGEndTiMAy6txihLH1B6jTtVhBxw9Yy2dyUsjziDANiqVU (slot 482018070)
+  oracle_adapter      C71HyzAJHbL6Ns6i6TJFcyvxnBMSjnkNKLFTNDBxGrhG   25152 2b4c1e5a…  burn 3sEZ8CYfjmqpbVe4oZPZ3tzgGjK77M7msjfnqpfPisKZCE3Q6AsXJwkivB2QwpCBgXcTrNd3YCKQHmtmK41xSWSk (slot 482018073)
+  reward_module       3WPqWQewPvaAE95gNDu5Qx3CGz1d7Lfdd4co3kx9XJNx   38280 90d26feb…  burn 4SvVn3DLa8JwjJcGeFxeT4pdmgxVg3rLAYnkEduMpcSFU79nEtxVPcHtkZz5bkH8Ze3FNhCsPSMsPERbTEjxThVE (slot 482018076)
+  insurance_module    Hzz3qGhzkeBi4DokiE8VH9BamtFEdcnajXVBnNteidm8   28056 6602dad3…  burn 51ufJ7dpHSCRCj99fhUvsGFUcuvXQhdCRfRF7axqtpMXvdYG6eMt1zZ5zmPDc4vb32EdNn9S8t4KSgxtR54K3UqK (slot 482018081)
+  oracle_amm_matcher  5iFvgV1nGUtrjxpdeDMKYHJPNYhh4mzUafNVsExHXBYt   35472 763e3465…  burn 4VthvQ5HQvmXrKc35BAky72G1U6BfpALqjDg3pqjXRnJsc4L83YpiT7iHRGkfnfghocqwU3YM94icG8Tei1a1JX1 (slot 482018084)
+  percolator_vault    4pBnBf34PnxEdSmg7xrvRcUkCuXoyMV6JMQHKhzE6AJg   63288 593c60c7…  burn BAWpSKk4JPLRokY7rK8NnThh3cnFM2oKvAB14EfrZtScrd8YWZdT3GH6ALTXFiuMToZK5xN2hNibHQxQ5wPTmAW (slot 482018086)
+  Burn signatures found read-only afterwards (getSignaturesForAddress on each programdata account: SetAuthority, newAuthority
+  none, err null; 2 signatures per programdata = deploy + burn) and recorded in lean-mainnet-v12.json upgradeAuthorityBurn.
+Program keys backed up in ~/.config/solana/backup-r15-20261216 (keys not printed).
+TARGET $647.520000 x 10 = $6,475.20 (4 pool receipts x TARGET; cross + vault LP = 6 x TARGET; canary $10 and liquidator $80 out of scope).
+STILL OPEN in round 15: percolator-lean #194 (vault bytes == round 14's; upstream fix 14c4c52 not included): one queued vault
+share of anybody keeps op 8 at 515. Naming nit: the round-15 canary key file is lean-v2-a653dcf/r14-canary-portfolio.json
+(the script's file name; left as is, the running processes resolve it). The migration wrote migratedFrom.how with
+"round-14 programs (upgrade keys burned 2026-12-13)"; corrected to 2026-12-15 in lean-mainnet-v12.json.
+Bookkeeping: LEAN_MAINNET -> round-15 ids, README -> round 15 (scripts/lean-round-readme.ts --write), live-golden test pins round 15.

@@ -1,0 +1,35 @@
+00:15:16.545 R15 OP 8 CHECK on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/manifest-v12-devnet.json; vault 3AL5j4xk6CoKnrX7ev9jssQMG89n4rjpXqjz8JZA27Qo (program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA), LP 8zynFJf3A6bpGgwXUxernYXfqzDQhshWdGmMk8fQSUgT, ctx C6vMuMp6xa3QNkPvYExdUyYv8bdaEGouaERFgK9Pqx7x; ops 7/8 signer BVFbDvM6e4eK1jw56iPrAmjwYQ9Q8bgTBGVxTdJ72ZNQ (no shares); queued shares = the funder's
+00:15:16.682   bundle c1 4CwBpJHjuTxc… sent at 533518839: slot 533518840 (unlock -7) failed 515 at ix#11 = op 8
+00:15:16.682   bundle c1 2cRjybrC5Wx5… sent at 533518839: slot 533518841 (unlock -6) failed 515 at ix#11 = op 8
+00:15:16.682   bundle c1 5VXAXUqD6Uti… sent at 533518840: slot 533518842 (unlock -5) failed 515 at ix#11 = op 8
+00:15:16.682   bundle c1 4k2L2cTpJ22F… sent at 533518841: slot 533518843 (unlock -4) failed 515 at ix#11 = op 8
+00:15:16.682   bundle c1 5PGhC4UAs9h8… sent at 533518842: slot 533518844 (unlock -3) failed 515 at ix#11 = op 8
+00:15:16.682   bundle c1 4CV9NNmnirLd… sent at 533518843: slot 533518844 (unlock -3) failed 515 at ix#11 = op 8
+00:15:16.682   bundle c1 A2HJF352m3sF… sent at 533518843: slot 533518845 (unlock -2) failed 515 at ix#11 = op 8
+00:15:16.683   bundle c1 zEYLGkhpv93y… sent at 533518844: slot 533518846 (unlock -1) failed 515 at ix#11 = op 8
+00:15:16.683   bundle c1 cxnwBqNJ9dDn… sent at 533518845: slot 533518847 (unlock +0) failed 515 at ix#11 = op 8
+00:15:16.683   bundle c1 3bcKX9JKEteh… sent at 533518846: slot 533518848 (unlock +1) failed 515 at ix#11 = op 8
+00:15:16.683   bundle c1 47L5NDs7iAjC… sent at 533518847: slot 533518848 (unlock +1) failed 515 at ix#11 = op 8
+00:15:16.683   bundle c1 5Fd7MieryvDa… sent at 533518847: slot 533518849 (unlock +2) failed 515 at ix#11 = op 8
+00:15:16.683   bundle c1 647rLtruDHdr… sent at 533518848: slot 533518850 (unlock +3) failed 515 at ix#11 = op 8
+00:15:18.893   sent D5.194-op8-dust-only without preflight: failed on chain with 515 at ix#1 in slot 533519004 (527YGBJd1kZmwg6QZtZvFFi86j8zBW75thpquYnDhwdrdGfAQ8ABBSndM46rR8VYjS8awnXp35tJpskL4DSXBewG)
+00:15:18.894 PASS D5.194: #194 (open, vault unchanged since round 14): the prize request cancelled, only the funder's dust request queued (totalPendingShares 995161), exit armed: op 8 failed 515 at ix#1 (527YGBJd1kZmwg6QZtZvFFi86j8zBW75thpquYnDhwdrdGfAQ8ABBSndM46rR8VYjS8awnXp35tJpskL4DSXBewG) — one queued share of ANYBODY keeps op 8 refused until its owner cancels / withdraws (D7)
+00:15:18.894 FAIL D5.bundle: the #189 bundle [adapter cranks + RefreshLegs + DepositVault $0.000000 by the signer + op 8] — the deposit cures the shortfall (undefined; round 13's gate: PASS; simulated ): 13 fired over 1 exit cycle(s), NONE landed; 13 reached op 8 and ALL failed 515 there (8 before exitUnlockSlot, of them 1 landed in slot unlock - 1: zEYLGkhpv93yA4A1JPiyfDAC5ijTE2f1PtJaS4bEbok3g9VD4DHxr4QFayDW8QoqRxX6CA1888jCvh6AcmACiQA (slot 533518846, unlock 533518847); 5 at/after it); failed before op 8 (live-mark race): none; dropped 0. Restored: totalPendingShares 995161, exitRequestSlot 533518547
+00:15:20.120   sent D6.op8-after-unlock without preflight: failed on chain with 515 at ix#1 in slot 533519012 (4RDFsMU82z7tmhfEFe9EfAagebMtxxoZf94wCeGgscVti3wmc2J8XXk45jWL3bZrkSxS9YaC91s2rXvP6yaHEkpj)
+00:15:23.983   sent D6.bundle-after-unlock.0 without preflight: failed on chain with 515 at ix#11 in slot 533519028 (3g7xnKyEfCDobqeBaawdZecsPyXPCtUEuS3tTsbk1xb33J92yPujRDfPYy4vHGk68VnjgVLogHRtoCj5Nh8vcf11)
+00:15:23.983 PASS D6.after-unlock: after exitUnlockSlot 533518847 (slot 533519012, the AMM reduce-only): op 8 failed 515 at ix#1 (4RDFsMU82z7tmhfEFe9EfAagebMtxxoZf94wCeGgscVti3wmc2J8XXk45jWL3bZrkSxS9YaC91s2rXvP6yaHEkpj); the deposit + op 8 bundle failed 515 at ix#11 = op 8 in slot 533519028 (3g7xnKyEfCDobqeBaawdZecsPyXPCtUEuS3tTsbk1xb33J92yPujRDfPYy4vHGk68VnjgVLogHRtoCj5Nh8vcf11); client a5dd64b: op 7 517, op 8 515; round 13's gate (pre-#181): op 8 pass
+00:15:25.104   tx D7.dust-cancel: 3ndDWetuJoH823otjbZZUxYJaYz4KESBo9pCiHVNHw31h4QokFJ9bqthgEaku3byGNjoXoLifuRsp2sC3byyreUL
+00:15:25.141 PASS invariant.D7 cancels: after D7 cancels: totalPendingShares 0 == sum of the queued shares of the vault's 2 receipt(s) 0; receipts with shares of anybody but the funder: 0
+00:15:26.284   tx D7.op8-lands: 4AkocpHKubjp8bGpH8tiDjNGRbcYQ8J34nfacjtypY1EkZQCx9njhKUsShs4H1jHhGGmKNKXCDy1Xz341kwAAYF8
+00:15:26.325 PASS D7.cancelled: both funder requests cancelled with op 6 (undefined / 3ndDWetuJoH823otjbZZUxYJaYz4KESBo9pCiHVNHw31h4QokFJ9bqthgEaku3byGNjoXoLifuRsp2sC3byyreUL): totalPendingShares 0; the signer's op 8 LANDED (4AkocpHKubjp8bGpH8tiDjNGRbcYQ8J34nfacjtypY1EkZQCx9njhKUsShs4H1jHhGGmKNKXCDy1Xz341kwAAYF8, slot 533519038, 2169 CU): ctx.exitRequestSlot 533518547 -> 0, exitUnlockSlot -> 0; opening quotes live again
+00:15:33.925   tx D8.dust-request: 5FXsd9YRr8Qa72471fZTLvhpEiK1hQRc5sHgSRpNTdeWpe8gGfSezs1rC7eUgKtUMc45vU3g1XpNcCtMHYb5H9hY
+00:15:33.953   waiting for the dust request (slot 533519373, now 533519072)
+00:15:49.001   waiting for the dust request (slot 533519373, now 533519135)
+00:16:04.045   waiting for the dust request (slot 533519373, now 533519197)
+00:16:19.119   waiting for the dust request (slot 533519373, now 533519263)
+00:16:34.167   waiting for the dust request (slot 533519373, now 533519325)
+00:16:53.941   tx D8.dust-withdraw: 4rcqgoD8J2A87ejRevEwtPZYumyHq25bDTuM9ksWpfrFYqH79zHBvCcTfZo4FjKZWfgPttkDMgLsoa2avGZGUgYc
+00:16:54.051 PASS invariant.D8 cleanup: after D8 cleanup: totalPendingShares 0 == sum of the queued shares of the vault's 1 receipt(s) 0; receipts with shares of anybody but the funder: 0
+00:16:54.100 PASS D8.cleanup: cleanup: the dust receipt paid $0.999288 (4rcqgoD8J2A87ejRevEwtPZYumyHq25bDTuM9ksWpfrFYqH79zHBvCcTfZo4FjKZWfgPttkDMgLsoa2avGZGUgYc) and is closed; totalPendingShares 0; ctx exitRequestSlot 0; @slot 533519409 V=$2494.080911 SPL=$2494.080911 C=$1531.507718 I=$480.780000 R=$0.000049 Rew=$1.013144 B=$480.780000
+00:16:54.100 R15 OP 8 CHECK: 13 rows PASS, 1 FAIL: D5.bundle (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/op8.state.json)
+exit=1

@@ -1,0 +1,21 @@
+00:09:53.897 SETUP ALT 5aCjC9Tuevr9EBWfN9Cu2ejCkYdkoNwYJ1xUd4X9NUJ7 +20 addresses | 5G6kCDAbHXpdE3FqvSognBCQigWSn2X8js5bw3TGYWQUaQupZTbfLgzDHnHd8kW1YvQP3LpJe7dMY6kCXfJVATvK
+Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 0: Invalid account owner. 
+Logs: 
+[
+  "Program AddressLookupTab1e1111111111111111111111111 invoke [1]",
+  "Program log: Instruction: ExtendLookupTable",
+  "Program log: Lookup table owner should be the Address Lookup Table program",
+  "Program log: Error: InvalidAccountOwner",
+  "Program AddressLookupTab1e1111111111111111111111111 consumed 2272 of 200000 compute units",
+  "Program AddressLookupTab1e1111111111111111111111111 failed: Invalid account owner"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.
+    at Connection.sendEncodedTransaction (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-validate@5.0.10/node_modules/@solana/web3.js/src/connection.ts:6053:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Connection.sendRawTransaction (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-validate@5.0.10/node_modules/@solana/web3.js/src/connection.ts:6009:20)
+    at async altSetup (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/flash.ts:133:17)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/flash.ts:501:33)
+00:10:12.464 SETUP ALT 8PEDAdFuNqC5fGf1iucjwcnwYQUXmeiBBYZnV3L32GVS +20 addresses | 35xvn9B366oLNTbV43VcY3vaw8mytLxCUqcymFLgpqY9y1fiK9xeErAv7SiSdKHFTY86ULfWYvKJBxBXZwRoa4vG
+00:10:13.367 SETUP ALT 8PEDAdFuNqC5fGf1iucjwcnwYQUXmeiBBYZnV3L32GVS +4 addresses | 5Zcar9dkPEgpwmB8rpQQNEbdu5b2coShsmHry6zy3SHUGLxCo4r1KzAhmNQb39gd2tdtm1UpazKsVnYUgpNUhRBF
+00:10:15.383 ALT 8PEDAdFuNqC5fGf1iucjwcnwYQUXmeiBBYZnV3L32GVS holds 24 addresses (keeper GQSjd4UCzLhmvZ9GZjm5N1eKrBR9T17FHhMDJnxUQQ26 is a signer and stays static)

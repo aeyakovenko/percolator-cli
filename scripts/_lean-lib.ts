@@ -16,6 +16,9 @@ export const HOME = process.env.HOME!;
  *  migration has completed it (`round8CompleteAt`), lean-mainnet-v4.json (round 7) until then. The fallback (and v4)
  *  can be deleted once round 8 is live. scripts/lean-live-manifest.sh is the same rule for the shell start scripts. */
 export function liveManifestPath(repo: string): string {
+  // round 15: lean-mainnet-v12.json once scripts/lean-mainnet-r15-migrate.ts has verified it (`round15CompleteAt`)
+  const v12 = `${repo}/lean-mainnet-v12.json`;
+  try { if (JSON.parse(fs.readFileSync(v12, "utf8")).round15CompleteAt) return v12; } catch { /* not there yet */ }
   // round 14: lean-mainnet-v11.json once scripts/lean-mainnet-r14-migrate.ts has verified it (`round14CompleteAt`)
   const v11 = `${repo}/lean-mainnet-v11.json`;
   try { if (JSON.parse(fs.readFileSync(v11, "utf8")).round14CompleteAt) return v11; } catch { /* not there yet */ }

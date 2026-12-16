@@ -799,3 +799,34 @@ test("#139.1 slice sizing: a fee-rounding dip at the capital bound does not hide
   }
   assert.ok(dips >= 1, `the sweep crossed ${dips} dip(s)`);
 });
+
+import { simWindDownCloseLeg } from "../../src/lean/liquidator.js";
+import { legCloseCapExact } from "../../src/lean/core-math.js";
+test("op 13 on an ACTIVE market (a653dcf, #192): a cap-0 dust leg left by a partial ADL clears (oi kept, raw -= rawB, its locked MM back to capital); a cap >= 1 leg and the pre-#192 core refuse 118", () => {
+  // after a partial ADL of the long side: oi 0.0025 units vs raw 1.0 (ratio 0.0025); a 300-atom long has cap floor(300 * 2500 / 1e6) = 0
+  const OI = 2_500n, RAW = E6;
+  const adlMkt = () => mkt({ oiLong: OI, rawBasisLong: RAW, adlLong: deriveAdl(OI, RAW), minMm: E6, buffer: $(50) });
+  const m = adlMkt(), dust = leg(m, SIDE.LONG, 300n), p = pfl($(5), [dust]);
+  assert.equal(legCloseCapExact(300n, OI, RAW), 0n);
+  const lockedBefore = p.totalLockedMm, capBefore = p.capital;
+  const r = simWindDownCloseLeg(m, p, p.legs[0], SLOT);
+  assert.equal(r.ok, true, `dust clear: ${r.err}`);
+  assert.deepEqual([m.oiLong, m.rawBasisLong, m.adlLong, m.oiShort, m.rawBasisShort], [OI, RAW - 300n, deriveAdl(OI, RAW - 300n), E6, E6], "oi kept, raw -= rawB, the other side untouched");
+  assert.deepEqual([p.legs[0].side, p.legs[0].rawBasis, r.oiClosed], [SIDE.FLAT, 0n, 0n]);
+  assert.equal(p.capital + p.totalLockedMm, capBefore + lockedBefore, "the owner's locked MM moves back to its capital, nothing else");
+  assert.equal(p.totalLockedMm, 0n);
+  // the round-14 core (pre192): oi != 0 -> 118
+  const m14 = adlMkt(), p14 = pfl($(5), [leg(m14, SIDE.LONG, 300n)]);
+  assert.deepEqual([simWindDownCloseLeg(m14, p14, p14.legs[0], SLOT, { pre192: true }).err, m14.rawBasisLong], ["nonzeroOi", RAW]);
+  // negative controls on a653dcf: a 1000-raw leg (cap 2) and a large leg are refused 118, nothing moves
+  for (const raw of [1_000n, 400_000n]) {
+    const mc = adlMkt(), pc = pfl($(50), [leg(mc, SIDE.LONG, raw)]);
+    assert.ok(legCloseCapExact(raw, OI, RAW) >= 1n);
+    assert.deepEqual([simWindDownCloseLeg(mc, pc, pc.legs[0], SLOT).err, mc.rawBasisLong, pc.legs[0].rawBasis], ["nonzeroOi", RAW, raw]);
+  }
+  // an unreduced side (oi == raw: cap == rawB) is never dust
+  const full = mkt(), pf = pfl($(5), [leg(full, SIDE.LONG, 1n)]);
+  assert.equal(simWindDownCloseLeg(full, pf, pf.legs[0], SLOT).err, "nonzeroOi");
+  // the keeper's dead-leg plan is unchanged: only legs of a side with oi == 0 are "dead"
+  assert.equal(isDeadLeg(adlMkt(), dust), false);
+});

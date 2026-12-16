@@ -1,0 +1,5 @@
+THIRD PARTY 4Ry6hELeDcMycns33S3ZXr1mGH3tDiLDvgm5JaoJaU2Y (its own key signs and pays) on B1RYgzkJvQTRqfZAjnR2ypUGe4e6SUFTE9KBv2iXLQXU
+  BTC ins: 2000000 shares, 2000000 queued, unlock slot 533516440
+  Withdraw + CloseReceipt: sXwHjiPPAfJjnm8EnPAxWquPtEev3Nhkq9XsyLJtbNhSNNLnLQLpeuhhEe5wtomGnBZrsiou91gdKp7JnFE6wQY -> paid $2.000000 to ITS token account; the receipt is closed
+conservation: @slot 533516460 V=$2595.000000 SPL=$2595.000000 C=$1590.896273 I=$500.000000 R=$1.076453 Rew=$1.027274 B=$502.000000
+exit=0

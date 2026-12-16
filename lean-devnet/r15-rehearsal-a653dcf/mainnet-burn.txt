@@ -1,0 +1,31 @@
+# 2026-12-16T01:11:29Z burn round-15 upgrade authorities
+== percolator 6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs
+Account Type: Program
+Authority: none
+
+Authority: none
+== oracle_adapter C71HyzAJHbL6Ns6i6TJFcyvxnBMSjnkNKLFTNDBxGrhG
+Account Type: Program
+Authority: none
+
+Authority: none
+== reward_module 3WPqWQewPvaAE95gNDu5Qx3CGz1d7Lfdd4co3kx9XJNx
+Account Type: Program
+Authority: none
+
+Authority: none
+== insurance_module Hzz3qGhzkeBi4DokiE8VH9BamtFEdcnajXVBnNteidm8
+Account Type: Program
+Authority: none
+
+Authority: none
+== oracle_amm_matcher 5iFvgV1nGUtrjxpdeDMKYHJPNYhh4mzUafNVsExHXBYt
+Account Type: Program
+Authority: none
+
+Authority: none
+== percolator_vault 4pBnBf34PnxEdSmg7xrvRcUkCuXoyMV6JMQHKhzE6AJg
+Account Type: Program
+Authority: none
+
+Authority: none

@@ -547,7 +547,8 @@ export function evaluatePortfolio(pfl: PflState, markets: ReadonlyMap<string, Mk
 export interface WindDownCloseSim {
   ok: boolean;
   /** program error when !ok: 101 invalidStatus (market RESOLVED), 121 invalidSide (no open leg), 118 nonzeroOi (ACTIVE
-   *  market and the side still has open interest), 103 an arithmetic guard */
+   *  market, the side still has open interest AND — since a653dcf (#192) — the leg's close cap floor(rawB * oi / raw) is
+   *  not 0), 103 an arithmetic guard */
   err?: "invalidStatus" | "invalidSide" | "nonzeroOi" | "invalidParams";
   settle: SettleResult;
   /** open interest the leg's side lost */
@@ -558,20 +559,23 @@ export interface WindDownCloseSim {
  * TRUE (a loss beyond the portfolio's free capital + this leg's locked margin is paid by the market's buffer as far as
  * it reaches, the rest is written off — no Liquidate, no fee; on an ACTIVE market a charge that empties the buffer
  * winds the market down), then
- *   ACTIVE:   side oi must be 0 (118); rawBasis -= rawLeg
+ *   ACTIVE:   side oi must be 0 OR (a653dcf, #192) the leg's close cap legCloseCapExact(rawLeg, oi, rawSide) must be 0 — a
+ *             cap-0 "dust" leg left by a partial ADL (118 otherwise; `pre192`: the round-14 and earlier core, oi == 0 only);
+ *             oi is kept, rawBasis -= rawLeg (the side's adl is re-derived from oi / raw')
  *   WINDDOWN: at once (no exit window); oi -= floor(rawLeg * oi / rawSide) (all of it on the side's last leg);
  *             rawBasis -= rawLeg
  * the leg becomes FLAT (its margins are released by syncLegMargins; an unpaid posPnl stays on the slot), activeLegs - 1.
  * In WINDDOWN no winner is paid by its own close: every gain stays pending on the flat slot until ResolveMarket, then
  * ClaimResolved pays floor(p * resolvedNum / resolvedDen) (simResolveAndClaim).
  */
-export function simWindDownCloseLeg(m: MktState, p: PflState, leg: LegState, curSlot: bigint): WindDownCloseSim {
+export function simWindDownCloseLeg(m: MktState, p: PflState, leg: LegState, curSlot: bigint, opts: { pre192?: boolean } = {}): WindDownCloseSim {
   const fail = (err: WindDownCloseSim["err"]): WindDownCloseSim => ({ ok: false, err, settle: noSettle(), oiClosed: 0n });
   if (m.status !== STATUS.ACTIVE && m.status !== STATUS.WINDDOWN) return fail("invalidStatus");
   const wd = m.status === STATUS.WINDDOWN;
   if (leg.side === SIDE.FLAT || leg.rawBasis === 0n) return fail("invalidSide");
   const long = leg.side === SIDE.LONG, oi = long ? m.oiLong : m.oiShort, raw = long ? m.rawBasisLong : m.rawBasisShort, rawB = leg.rawBasis;
-  if (!wd && oi !== 0n) return fail("nonzeroOi");          // checked after the settle on chain; the settle is rolled back with it
+  // checked after the settle on chain (the settle moves neither oi nor raw); the settle is rolled back with it
+  if (!wd && oi !== 0n && (opts.pre192 || legCloseCapExact(rawB, oi, raw) !== 0n)) return fail("nonzeroOi");
   if (rawB > raw) return fail("invalidParams");
   const settle = simSettleLeg(m, p, leg, curSlot, true);
   const oiRed = !wd || oi === 0n || raw === 0n ? 0n : rawB === raw ? oi : mulDiv(rawB, oi, raw);

@@ -1,0 +1,22 @@
+2026-12-15 source gate (read-only, GitHub compare API on aeyakovenko/percolator-lean; nothing checked out or built):
+origin/main = c126224 test(#192): fix boring_96 mode=1 account order and assert invalidParams(103)
+compare a5dd64b...a653dcf, every file outside Percolator/Verify:
+  AUDIT_CORE.md +6 -6 | INVARIANTS.md +9 -9 | PROOFS.md +15 -14          (docs)
+  Percolator.lean +106 -39                                              (only `import Percolator.Verify.*` lines)
+  Percolator/Core/Kernels.lean +4 -3                                    (THE program change, 6ad27d5 #192):
+    closeSingleLegSide, STATUS_ACTIVE branch:
+-    SolanaM.require (oi == 0) PErr.nonzeroOi
++    let cap ← legCloseCap rawB oi r
++    SolanaM.require (oi == 0 || cap == 0) PErr.nonzeroOi
+     (unchanged: r' = r - rawB, adl = deriveAdlU64 oi r'; oi kept)
+compare a653dcf...main (c126224): svm-runner/src/boring_tests.rs + Verify/docs only -> no program change after a653dcf.
+=> exactly ONE program change vs round 14: Core Op 13 ClearDeadLeg on an ACTIVE market also accepts a cap-0 leg
+   (legCloseCap = floor(rawB * oi / raw) == 0). Proceed on the frozen strict-certified a653dcf ELFs; nothing rebuilt.
+Frozen ELFs /home/ubuntu/build-tree/frozen-a653dcf (elf-a653dcf-strict.log, --certify-strict, all 8 CERTIFIED):
+  percolator          113664  a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26  (NEW; r14 113504 f42021c4)
+  oracle_adapter       25152  2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182  == frozen-a5dd64b (cmp)
+  reward_module        38280  90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097  == frozen-a5dd64b
+  insurance_module     28056  6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164  == frozen-a5dd64b
+  oracle_amm_matcher   35472  763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc  == frozen-a5dd64b
+  percolator_vault     63288  593c60c71659f3d562efa83f6765a81bb02de784a616705c823cc99bdb4d1066  == frozen-a5dd64b
+  governance_module    24912  3fafe120…  incentives_module 38760 36c38222…  (devnet-only, == the a5dd64b pins)
