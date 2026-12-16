@@ -1009,6 +1009,19 @@ for _old in ['TypedCancelRequeue.vault_cancel_request_exists', 'TypedVaultCpiDis
     else:
         add(_old, _new, "EQUIVALENT", _n759)
 
+# ---------------- 90f07b4 (#171: TypedVaultLp* -> AbstractVaultLp*) ----------------
+add("TypedVaultLpTakeoverCert.feeBlock_frame_and_room", ["TypedVaultLpTakeoverCore.core_liquidate_takeover_keeper_delta"], "SUBSUMED-HELPER",
+    "90f07b4: internal fee-stage frame/stack-room lemma of the takeover proof (its only caller was "
+    "TypedVaultLpTakeoverCore.core_liquidate_takeover_keeper_delta); deleted in the AbstractVaultLp* collapse, the consumer "
+    "now uses AbstractVaultLpMode1Pres.feeBlock_foreign_keep over the same hypothesis set. The user-facing compiled takeover "
+    "theorem core_liquidate_takeover_keeper_delta (moved to AbstractVaultLpTakeoverCore) keeps its pinned fingerprint")
+_prior = [r for r in R if r[0] == V + "TypedVaultLpNavMath.queued_payout_le_live"]
+add("TypedVaultLpNavMath.queued_payout_le_live", ["AbstractVaultWithdrawPricing.queued_payout_le_live"], "EQUIVALENT",
+    "90f07b4: TypedVaultLpNavMath copy deleted; AbstractVaultWithdrawPricing.queued_payout_le_live has the same hypothesis "
+    "(run : pvQueuedPayout rData delay burn live slot s = .ok payout t, binders renamed burnSh->burn, livePayout->live, "
+    "curSlot->slot) and concludes `payout <= live` on UInt64, equivalent to the old `payout.toNat <= livePayout.toNat` "
+    "(UInt64.le_iff_toNat_le)" + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3]) if _prior else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
