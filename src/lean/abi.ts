@@ -1,14 +1,16 @@
 /**
  * The ONE deployed ABI this client speaks, and the rules of it that are not a byte layout (layouts: constants.ts).
  *
- * The code = the six ELFs of ROUND 14: percolator-lean a5dd64b (LEAN_REV), --certify-strict (lean-devnet/gate-a5dd64b; frozen
- * read-only in /home/ubuntu/build-tree/frozen-a5dd64b). Program source == round 13's (1fe22d9, = the round-12 source d8dee78)
- * plus ONE vault change, percolator-lean #181 + #189: PercolatorVault op 8 CancelVaultAmmExit is refused (515) whenever
- * totalPendingShares > 0. core, oracle_adapter, reward_module, insurance_module and oracle_amm_matcher are BYTE-IDENTICAL to
- * round 13's ELFs; only percolator_vault differs. ABI / layouts / every other error code are round 13's. Round 13 (live until
- * the cutover: 1fe22d9 bytes on the ids lean-mainnet-v10.json records, upgrade keys burned 2026-12-14; its vault still has
- * the pre-#181 op 8 gate) is verified from that manifest inside scripts/lean-mainnet-r14-migrate.ts only. History: round 13
- * moved off round 12 (d8dee78, lean-mainnet-v9.json) with scripts/lean-mainnet-r13-migrate.ts; round 12 off round 11
+ * The code = the six ELFs of ROUND 15: percolator-lean a653dcf (LEAN_REV), --certify-strict (all 8 CERTIFIED; frozen read-only
+ * in /home/ubuntu/build-tree/frozen-a653dcf). Program source == round 14's (a5dd64b) plus ONE core change, percolator-lean
+ * #192 (6ad27d5): Op 13 ClearDeadLeg on an ACTIVE market also clears a leg whose close cap floor(rawB * oi / raw) is 0 (a
+ * cap-0 "dust" leg left by a partial ADL; side oi kept, raw -= rawB, the owner's locked MM back to its capital) — before it
+ * needed the side's oi == 0 (118). oracle_adapter, reward_module, insurance_module, oracle_amm_matcher and percolator_vault
+ * are BYTE-IDENTICAL to round 14's ELFs; only percolator (core) differs. ABI / layouts / every other error code are round
+ * 14's. Round 14 (live until the cutover: a5dd64b bytes on the ids lean-mainnet-v11.json records, upgrade keys burned
+ * 2026-12-15) is verified from that manifest inside scripts/lean-mainnet-r15-migrate.ts only. History: round 14 moved off
+ * round 13 (1fe22d9, lean-mainnet-v10.json; its vault had the pre-#181 op 8 gate) with scripts/lean-mainnet-r14-migrate.ts;
+ * round 13 off round 12 (d8dee78, lean-mainnet-v9.json) with scripts/lean-mainnet-r13-migrate.ts; round 12 off round 11
  * (core 05ee246, oracle_adapter / insurance_module 747e2c9, reward_module 4f1083d, oracle_amm_matcher e9d9b6f,
  * percolator_vault f55ecf6 — lean-mainnet-v8.json) with scripts/lean-mainnet-r12-migrate.ts.
  * Behaviour this client speaks for the new build and must NOT send to the round-11 programs: an OPEN PercolatorVault's
@@ -30,7 +32,9 @@
  *               that would leave a side under adl 1e6, or that takes the whole remaining OI while its own side keeps
  *               other legs, winds the market down instead. WINDDOWN is emptied leg by leg with op 13 (no exit
  *               window; a close that leaves a shortfall needs the portfolio's other legs fresh and their Markets
- *               trailing), then ResolveMarket, then ClaimResolved pays the winners. UpdateOracle takes the funding
+ *               trailing), then ResolveMarket, then ClaimResolved pays the winners. On an ACTIVE market op 13 clears a
+ *               leg whose side has no oi or (since a653dcf, #192) whose close cap is 0 (simWindDownCloseLeg).
+ *               UpdateOracle takes the funding
  *               from the oracle authority, capped by oracleFundingCapE6, and nets it with the price move into one
  *               side payment. A clamped fill must stay within imBps - mmBps of the mark, which is also the band a
  *               matcher is handed. The core emits no log events.
@@ -57,17 +61,18 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
-/** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 14 (being migrated to): round 13's
- *  program source + the #181/#189 vault op 8 fix, strict-certified at a5dd64b. Until the round-14 cutover the LIVE mainnet
- *  programs are round 13's (1fe22d9 bytes, lean-mainnet-v10.json records their len / sha256 — the r14 migration reads them
- *  from there as OLD_CODE); LEAN_MAINNET (constants.ts) keeps naming the round-13 ids until then. */
-export const LEAN_REV = "a5dd64b";
-/** The pinned ELFs: exact length + sha256 (/home/ubuntu/build-tree/frozen-a5dd64b; == lean-mainnet-v11.json programs.*
- *  once round 14 is live), and the first commit that built each one byte for byte: d2f1f65 for the five programs whose
- *  bytes are round 13's (lean-devnet/gate-d2f1f65, gate-1fe22d9, gate-a5dd64b), a5dd64b for the vault (#189;
- *  lean-devnet/gate-a5dd64b). ABI / layouts / error codes == round 13; op 8's gate is the one behaviour change. */
+/** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 15 (being migrated to): round 14's
+ *  program source + the #192 core Op 13 dust-clear fix, strict-certified at a653dcf. Until the round-15 cutover the LIVE
+ *  mainnet programs are round 14's (a5dd64b bytes, lean-mainnet-v11.json records their len / sha256 — the r15 migration
+ *  reads them from there as OLD_CODE); LEAN_MAINNET (constants.ts) keeps naming the round-14 ids until then. */
+export const LEAN_REV = "a653dcf";
+/** The pinned ELFs: exact length + sha256 (/home/ubuntu/build-tree/frozen-a653dcf; == lean-mainnet-v12.json programs.*
+ *  once round 15 is live), and the first commit that built each one byte for byte: d2f1f65 for the four programs whose
+ *  bytes are round 13's (lean-devnet/gate-d2f1f65, gate-1fe22d9, gate-a5dd64b), a5dd64b for the vault (#189), a653dcf for
+ *  the core (#192; 6ad27d5 is the fix, a653dcf adds proofs only). ABI / layouts / error codes == round 14; op 13's ACTIVE
+ *  gate is the one behaviour change. */
 export const LEAN_CODE: Readonly<Record<LeanProgram, { len: number; sha256: string; since: string }>> = {
-  percolator: { len: 113_504, sha256: "f42021c413162f962fd0ceacae23ec896f4015c9d5ca2a0d28739383f7d7e0b0", since: "d2f1f65" },
+  percolator: { len: 113_664, sha256: "a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26", since: "a653dcf" },
   oracle_adapter: { len: 25_152, sha256: "2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182", since: "d2f1f65" },
   reward_module: { len: 38_280, sha256: "90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097", since: "d2f1f65" },
   insurance_module: { len: 28_056, sha256: "6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164", since: "d2f1f65" },
