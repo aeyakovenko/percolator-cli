@@ -1389,6 +1389,41 @@ for _old, _new, _v, _why in _R54:
     _prior = [r for r in R if r[0] == V + _old]
     add(_old, _new, _v, _why + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
 
+# ---------------- 128902b / 77c3989 (Batch 2: 26 Promise* leaves; #201 trace level) ----------------
+_R77 = [
+ ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace", ["AbstractInsuranceSpecs.combinedInsTrace_refines_insPoolTrace"], "EQUIVALENT",
+  "77c3989 #201 CLOSED at trace level: CombinedInsStep moved to AbstractInsuranceSpecsTrace; modDeposit/modWithdraw now take "
+  "s = serializeTxWithCpi .. + AgaveTxBounds and NO accCallerWritable / mktCallerWritable (modDeposit layout is LiquidityLayout, "
+  "writability derived via tx_insDeposit_refines_gen; modWithdraw via tx_insWithdraw_refines_insPoolStep) and no stack/link premises; "
+  "conclusion InsPoolTrace unchanged; coreMktStep still takes MktInsStepLaw (G5, unchanged since ca1d7ab). Consumers "
+  "PromiseInsuranceLp.ins_lp_share_conservation_compiled / ins_delayed_withdraw_pays_at_most_cap_compiled likewise premise-free"),
+ ("TypedInsCancelExists.ins_cancel_dispatch_exists", ["PromiseInsBufDelayedExitFwd.ins_buf_cancel_exists"], "STRONGER",
+  "128902b RESTORED (#200 S01/S02): compiled FORWARD CancelWithdraw as a committed ExitStep of InsuranceModule.dispatch over any chain + "
+  "LocalTxSetup; premises are the chain-level forms of InsCancelHyps (tag 5, receipt owned/sized/magic, receipt.owner = signer) with "
+  "the stack/layout/writable facts derived; conclusion: committed receipt = old with pending/unlock/requestSlot/exitCap := 0 and "
+  "startSlot := slot (shares kept), stronger than the old pre-commit InsCancelPost"),
+]
+for _old, _new, _v, _why in _R77:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, _new, _v, _why + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
+# rows where Batch 2 has only a PARTIAL counterpart: keep WEAKER, append the note
+_P77 = {
+ "TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists": "128902b PARTIAL: ins_buf_request_withdraw_exists (forward, committed, both kinds) requires RequestReady incl. a LIVE bound market (mktOwn = core, magic, marketId); old ReqHyps also covered a dead/closed market (cap 0 branch) -> narrowed",
+ "TypedCancelRequeue.ins_cancel_request_exists": "128902b PARTIAL: ins_buf_cancel_and_rerequest_exists needs RequestReady (live market) - same narrowing as request",
+ "TypedCancelRequeue.vault_cancel_request_exists": "128902b PARTIAL: vault_cancel_and_rerequest_exists needs FlatNav (vault portfolio with no active leg, zero IM); old covered an open vault portfolio over mkts (FreshHypN)",
+ "TypedVaultCancelExists.vault_cancel_dispatch_exists": "128902b PARTIAL: vault_cancel_withdraw_exists (committed ExitStep) concludes pending = 0 and totalPending -= pending, but no longer states requestSlot/unlock/exitCap = 0 or startSlot := slot",
+ "TypedEntrypointDispatch.vault_request_delayed_exists": "128902b PARTIAL: vault_request_withdraw_exists requires FlatNav (flat vault portfolio); old covered an open portfolio over mkts",
+ "TypedVaultWithdrawFull.handleRequestWithdrawVault_delayed_exists": "128902b PARTIAL: vault_request_withdraw_exists requires FlatNav (flat vault portfolio)",
+ "TypedReduceOnlyOffMark.tradeCore_mode1_offMark_exists": "128902b PARTIAL (#199): core_dispatch_bilateral_reduce_close_exists / tradeCore_close_fwd prove the mode-1 off-mark close at dispatch level but FULL close of both legs only, settled legs, unreduced sides; old kernel theorem covered partial closes (qty < rawBasis)",
+ "TypedOracleFieldFrameFinal.dispatchFrame": "128902b PARTIAL (#139): core_dispatch_oracle_field_frame_20 covers 20 ops but excludes op 12 Liquidate (old covered every op except CreateMarket/UpdateOracle)",
+ "TypedBufferShortfallAccounting.nonbankrupt_ops_never_charge_buffer": "128902b PARTIAL (#178/#182): core_dispatch_nonbankrupt_preserves_buffer_20 / _cumBadDebtPaid_20 cover refresh/trade/matcher with no Inv premise but exclude op 12 Liquidate (old covered solvent mode-1 liquidation)",
+}
+for _old, _note in _P77.items():
+    _prior = [r for r in R if r[0] == V + _old]
+    assert _prior, _old
+    _o, _n, _v, _r = _prior[-1]
+    add(_old, [x.replace(V, "") for x in _n], _v, _note + " || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
