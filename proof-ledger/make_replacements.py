@@ -1289,6 +1289,47 @@ for _old in ['TypedCertifiedCore.certified_core_chain_step_preserves_globalInv',
     else:
         add(_old, [_old], "WEAKER" if _k == "ins" else "EQUIVALENT", _n7e4[_k])
 
+# ---------------- 8e8e9c3 / 16e649a (#200/#176 leaf sets: 12 Promise* leaves) ----------------
+_R16 = [
+ ("TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced", ["PromiseCompBackwardSafety.handleWithdrawK_minPayout_enforced"], "STRONGER",
+  "8e8e9c3 RESTORED (#200 S01): compiled backward, no premise beyond the successful handleWithdrawK run (old also required ix.len = 17); "
+  "conclusion pins the parsed accounts, the cooldown/exit-cap/live-payout computation and `minPayout <= payout` for the transferred payout"),
+ ("TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity", ["PromiseCompBackwardSafety.handleWithdrawVault_payout_le_spot_equity"], "STRONGER",
+  "8e8e9c3 RESTORED (#200 S03): compiled backward over handleWithdrawVault with only a stack-room premise (old needed the full "
+  "WithdrawSafety/HdrN layout contract); concludes cap = equity of the spot-aligned NAV load, live = burn*equity/shares, payout <= equity, "
+  "payout <= live, and the exact share burn / receipt update / Core CPI tail"),
+ ("TypedWithdrawQueueNiAgave.pvWithdraw_requires_owner_signer", ["PromiseCompBackwardSafety.pvWithdraw_requires_owner_signer"], "EQUIVALENT",
+  "8e8e9c3 RESTORED (#200 S03): handler-level: a successful handleWithdrawVault had the receipt's recorded owner as a signer "
+  "(signer flag set, receipt owned by the program, magic, receipt.vault / receipt.owner bound)"),
+ ("TypedWithdrawQueueNiAgave.pvDeposit_requires_owner_signer", ["PromiseCompBackwardSafety.pvDeposit_requires_owner_signer"], "EQUIVALENT",
+  "8e8e9c3 RESTORED (#200 S03): handler-level owner-signer requirement for vault Op 2"),
+ ("TypedWithdrawQueueNiAgave.pvCancel_requires_owner_signer", ["PromiseCompBackwardSafety.pvCancel_requires_owner_signer"], "EQUIVALENT",
+  "8e8e9c3 RESTORED (#200 S03): handler-level owner-signer requirement for vault Op 6"),
+ ("TypedCompanionStrengthened.limitMatcher_place_and_cancel_require_owner_signer",
+  ["TypedEwmaAndOcoSpecs.limitMatcher_oco_cancel_clears_slot", "PromiseCompBackwardSafety.limitMatcher_cancelAll_requires_owner_signer"], "EQUIVALENT",
+  "8e8e9c3 RESTORED (#200 S15): the three owner operations are covered by limitMatcher_place_requires_owner_signer (kept), "
+  "limitMatcher_oco_cancel_clears_slot (cancel: signer + book owner) and the new limitMatcher_cancelAll_requires_owner_signer"),
+ ("TypedWindDownAndLiveness.op14_startWindDown_constructive", ["PromiseCoreWindDownCranksFwd.op14_startWindDown_constructive"], "EQUIVALENT",
+  "8e8e9c3 RESTORED (#200 S09): compiled FORWARD Core.dispatch Op 14 existence from the same market facts (owned, sized, magic, ACTIVE, "
+  "oracle stale) plus a LocalTxSetup for the transaction; also yields the AgavePolicy step and the exact WINDDOWN market record"),
+ ("TypedWindDownAndLiveness.op16_resolveMarket_constructive", ["PromiseCoreWindDownOpsFwd.op16_resolveMarket_constructive"], "EQUIVALENT",
+  "8e8e9c3 RESTORED (#200 S09): compiled FORWARD Core.dispatch Op 16 existence on a drained WINDDOWN market (zero OI/raw basis/legs)"),
+ ("TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists", ["PromiseCoreWindDownCranksFwd.op19_closeAccount_constructive"], "EQUIVALENT",
+  "8e8e9c3 RESTORED (#200 S09): compiled FORWARD Core.dispatch Op 19 for an emptied flat portfolio signed by its owner"),
+ ("TypedCloseAccountExists.op19_closeAccount_dispatch_exists", ["PromiseCoreWindDownCranksFwd.op19_closeAccount_constructive"], "EQUIVALENT",
+  "8e8e9c3 RESTORED (#200 S09): compiled FORWARD Core.dispatch Op 19 for an emptied flat portfolio signed by its owner"),
+]
+for _old, _new, _v, _why in _R16:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, _new, _v, _why + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
+_prior = [r for r in R if r[0] == V + "TypedTradeAndLiqSpecs.handleClaimResolved_spec"]
+add("TypedTradeAndLiqSpecs.handleClaimResolved_spec", [], "WEAKER",
+    "16e649a: handleClaimResolved_spec now states facts at the parsed entry state (findLegLoop-selected leg, RESOLVED, flat, rawBasis 0) and, "
+    "under PFrame/StackRoom, resolvedPayout <= realizedPool and exact capital credit post = pre + resolvedPayout (STRONGER on the payout). "
+    "But it no longer states the kernel tail runs - Leg.set_posPnl(leg, 0), freeLegIfEmpty, sweepResolvedDust - so the posPnl reset "
+    "that makes a second ClaimResolved pay nothing is no longer stated anywhere (also not in handleClaimResolved_exact_payout)"
+    + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
