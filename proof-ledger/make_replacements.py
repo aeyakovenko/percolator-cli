@@ -1330,6 +1330,65 @@ add("TypedTradeAndLiqSpecs.handleClaimResolved_spec", [], "WEAKER",
     "that makes a second ClaimResolved pay nothing is no longer stated anywhere (also not in handleClaimResolved_exact_payout)"
     + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
 
+# ---------------- 54a0a3c (#201 serialized-tx insurance/buffer specs; #202 ClaimResolved posPnl reset) ----------------
+_TX = "PromiseInsuranceTxSpecs."
+_AI = "AbstractInsuranceSpecs."
+_W201 = ("54a0a3c #201 FIXED: PromiseInsuranceTxSpecs restates the spec on s = serializeTxWithCpi c metas signers txIx txPid cpi "
+         "(premise AgaveTxBounds, the standing tx-validity premise of the other tx-level rows); the market's caller-writability is DERIVED "
+         "from the handler's own isWritable checks + the market meta (marketWritable via accCallerWritable_iff_metaIsWritable), and "
+         "linkedCalleeProgs = [] / cpiHandler = cpi are derived from serialization, so neither the accCallerWritable premise nor the link "
+         "premise remains; remaining premises (market owner/len/magic/marketId, InsWithdrawLayoutOk, Core CPI contract) are the pre-7e4c2cf ones")
+_R54 = [
+ ("TypedInsuranceSpecs.compiled_withdraw_exact_payout", [_TX + "tx_withdraw_exact_payout"], "EQUIVALENT",
+  _W201 + "; payout.toNat = withdrawPayoutNat s pool receipt mkt ix cashOff (same body: if dly = 0 then mulDivNat burn I S else "
+  "min (mulDivNat burn I S) (mulDivNat burn xCap pend)), payout <= I, I' = I - payout, CPI invocation when payout > 0"),
+ ("TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep", [_TX + "tx_insWithdraw_refines_insPoolStep"], "EQUIVALENT",
+  _W201 + "; same conclusion (burn/rSh/S facts, cooldown, payout bounds, I'/F'/S'/res', receipt shares, InsPoolStep + no-dilution) "
+  "with CoreInsWithdrawCpiContract, kind 0"),
+ ("TypedInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25", [_TX + "tx_buffer_pool_withdraw_cpi_op25"], "EQUIVALENT",
+  _W201 + "; kind 1 with CoreBufWithdrawCpiContract (abbrev = CoreWithdrawCpiContract .. IxOp.withdrawBuffer MktOff.buffer, the old "
+  "inline contract), plus TAG_BUF_POOL != TAG_INS_POOL and the timer gate (tx_withdraw_timer_gate)"),
+ ("TypedInsuranceSpecs.compiled_deposit_minShares_and_latest_startSlot", [_TX + "tx_insDeposit_refines_gen"], "STRONGER",
+  _W201 + "; Deposit: tx_insDeposit_refines_gen concludes accCallerWritable txS market (derived) and, under LiquidityLayout (= "
+  "InsDepositLayoutOk minus mktCallerWritable) + credit.contract (CoreInsDepositCpiContract for k = 0), startSlot = slot, shares = "
+  "prior + minted, minShares = if prior = 0 then prior + minted else min oldMin (prior + minted) (so minShares <= newBal), plus pricing "
+  "/ cash credit / totalShares facts; for both pool kinds (old: kind 0 only)"),
+ ("TypedInsuranceSpecs.compiled_withdraw_timer_gate", [_AI + "compiled_withdraw_timer_gate", _TX + "tx_withdraw_timer_gate"], "EQUIVALENT",
+  "54a0a3c: statement text identical to ca1d7ab (pairdiff: no S diff; only the unused scoped withdrawGate% macro in the section ctx "
+  "moved). It is withdrawalRun.1, which never carried the accCallerWritable premise; the 7e4c2cf WEAKER (#201) was a blanket "
+  "classification of the insurance cone, reversed here. tx twin tx_withdraw_timer_gate also added"),
+ ("TypedInsuranceSpecs.compiled_withdraw_consumes_pending", [_AI + "compiled_withdraw_consumes_pending", _TX + "tx_withdraw_consumes_pending"], "EQUIVALENT",
+  "54a0a3c: statement identical to ca1d7ab (only unused withdrawGate% ctx moved); withdrawalRun.2.2.2.1 premises are owner/len/magic/"
+  "InsWithdrawLayoutOk (no writable field)/link/contract/delay - never carried the #201 premise; 7e4c2cf blanket WEAKER reversed. "
+  "tx twin tx_withdraw_consumes_pending discharges link as well"),
+ ("TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer", [_AI + "compiled_requestWithdraw_locks_timer"], "EQUIVALENT",
+  "54a0a3c: statement identical to ca1d7ab (only unused withdrawGate% ctx moved); RequestWithdraw does no Core CPI and never had the "
+  "accCallerWritable premise; 7e4c2cf blanket WEAKER (#201) reversed"),
+ ("TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer", [_AI + "compiled_requestWithdraw_locks_timer"], "EQUIVALENT",
+  "54a0a3c: same as TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer - no accCallerWritable premise ever; 7e4c2cf blanket WEAKER reversed"),
+ ("TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay", [_AI + "compiled_requestWithdraw_requires_delay"], "EQUIVALENT",
+  "54a0a3c: statement identical to ca1d7ab; projection of compiled_requestWithdraw_locks_timer, no #201 premise; 7e4c2cf blanket WEAKER reversed"),
+ ("TypedInsuranceSpecs.withdraw_exact_payout_nonzero", [_AI + "withdraw_exact_payout_nonzero"], "EQUIVALENT",
+  "54a0a3c: pure arithmetic lemma, statement identical to ca1d7ab; no state, no #201 premise; 7e4c2cf blanket WEAKER reversed"),
+ ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace", [_AI + "combinedInsTrace_refines_insPoolTrace"], "WEAKER",
+  "54a0a3c #201 NOT fixed for the trace: CombinedInsStep.modWithdraw still takes `writable : 0 < withdrawPayoutNat .. -> "
+  "accCallerWritable s a.market = true` and modDeposit still takes InsDepositLayoutOk (with mktCallerWritable); no tx-level "
+  "CombinedInsStep/Trace was added (PromiseInsuranceTxSpecs has handler specs only). Per step the field is derivable via "
+  "tx_withdraw_mktCallerWritable + InsLiquidityAccounts.Parsed.unique, but nothing in-tree composes it (consumer "
+  "PromiseInsuranceLp.ins_lp_share_conservation_compiled and ins_delayed_withdraw_pays_at_most_cap_compiled keep the premise)"),
+ ("TypedTradeAndLiqSpecs.handleClaimResolved_spec",
+  ["TypedTradeAndLiqSpecs.handleClaimResolved_spec", "PromiseCoreBackwardSafety.handleClaimResolved_exact_payout"], "EQUIVALENT",
+  "54a0a3c #202 FIXED: handleClaimResolved_spec (and handleClaimResolved_exact_payout) now conclude, under PFrame dex mkt pfl + "
+  "StackRoom parsed 8 (the same layout premise as the exact capital credit), (legAt post pfl i).posPnl = 0 and resolvedPayout "
+  "(Market.read post mkt) (legAt post pfl i) = 0 for the findLegLoop-selected claimed leg i, i.e. a second ClaimResolved on the same "
+  "leg pays 0; proof goes through Leg.set_posPnl 0 / freeLegIfEmpty_spec / sweepResolvedDust_preserves_pfl (now keeps all 8 legs). "
+  "EQUIVALENT (not STRONGER): the old statement exposed the set_posPnl 0 -> freeLegIfEmpty -> sweep tail without a layout premise; "
+  "the post-state fact needs PFrame either way. Single-run post-state fact; no composed two-claim theorem"),
+]
+for _old, _new, _v, _why in _R54:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, _new, _v, _why + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
