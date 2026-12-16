@@ -853,6 +853,52 @@ for _old, _new in [("TypedLiqSelected.liquidate_selected", None),
     _o, _news, _v, _r = _prior[-1]
     add(_old, [_new] if _new else _news, _v, _r + " || " + _n11d)
 
+# ---------------- 11d265c..3a06f0e (ede7025 TypedReduceOnly* deleted; 2972f7a; 3a06f0e ResolveDebt tower) ----------------
+_n3aE = ("3a06f0e: statement + ctx unchanged (or moved verbatim); changed deps checked: LockedPortfolio (let-hoist + Below now "
+    "qualified AbstractLiqMode1ExistsB.Below, identical body), quotedReducingExecPrice / settledHdr / settledLeg (let inlining only), "
+    "oracleMatcherCpiHandler (binder rename), QuoteHyps (binder grouping; identical field list), findLegIdx identical. "
+    "No new sorry/axiom/native_decide over 11d265c..3a06f0e")
+_n3aSub = ("ede7025 deleted TypedReduceOnly*; SUBSUMED by the pre-existing, more general Settled family (still compiled, "
+    "dispatch/kernel level): arbitrary posPnl/entryK, post-ADL 0<oi<=raw, both modes and directions, any limitPrice, same "
+    "sibling-leg frame and the SAME multiGate/LockedPortfolio paying-side premise the old multi-leg rows already assumed. "
+    "Old premises map by hand (not a compiled corollary): settled entry + oi=raw make SettleFits collapse to SyncFits and "
+    "remPosL/S = rem>0 (legCloseCap returns rawB when oi>=raw); MatcherQuoteRange = AdlQuoteRange at limitPrice=0")
+_n3aW = ("WEAKER ede7025: TypedReduceOnlyOffMark deleted with no compiled replacement for its distinctive guarantee - compiled "
+    "tradeCore/tradeNettedCore (and the matcher+Core compositions) close a reducing leg OFF-MARK 'even when pre-trade under-IM or "
+    "below minMm' on a FULL close, deriving the paying-side requirePortfolioIm pass from otherFlat + singleIm + fitCapFull. The "
+    "surviving Settled theorems (tradeCore_mode1_settled_exists, tradeNettedCore_settled_exists, dispatch_oracleAmm_reducing_"
+    "settled_exists) instead ASSUME multiGateL/S (post-trade totalIm <= capital+lockedMm and LockedPortfolio for every "
+    "intermediate state) for any off-mark fill; no in-tree lemma derives multiGate from the old full-close premises "
+    "(grep: offMark_payingImStep / requirePortfolioIm_full_close_single_exists / requirePortfolioIm_of_payingGate gone; every "
+    "multiGateL := is pass-through or fixture). The partial-close case was already gated (partialGate). Draft in REVIEW-3a06f0e.md")
+_weak = {"TypedReduceOnlyOffMark.tradeCore_mode1_offMark_exists": "TypedOp23SettledTradeCore.tradeCore_mode1_settled_exists",
+         "TypedReduceOnlyOffMark.tradeNettedCore_reducing_offMark_exists": "TypedOp23SettledNettedCore.tradeNettedCore_settled_exists",
+         "TypedReduceOnlyOffMark.oracleAmm_and_tradeCore_reducing_offMark_exists": "TypedOp23SettledOracleAmmDispatch.dispatch_oracleAmm_reducing_settled_exists",
+         "TypedReduceOnlyOffMark.oracleAmm_and_tradeNettedCore_reducing_offMark_exists": "TypedOp23SettledOracleAmmDispatch.dispatch_oracleAmm_reducing_settled_exists"}
+_sub = {"TypedReduceOnlyMultiLegDispatch.dispatch_matcher_reducing_multi_exists": ["TypedOp23SettledOracleAmmDispatch.dispatch_oracleAmm_reducing_settled_exists"],
+        "TypedReduceOnlyMultiLegDispatch.tradeNettedCore_reducing_multi_exists": ["TypedOp23SettledNettedCore.tradeNettedCore_settled_exists"],
+        "TypedReduceOnlyOffMark.legCloseCapU64_noAdl_ok": ["AbstractExactCoreSpecTradeNettedSteps.legCloseCapU64_exact"],
+        "TypedReduceOnlyForward.trader_reducing_close_forward_core_and_matcher": ["TypedOp23SettledOracleAmmDispatch.dispatch_oracleAmm_reducing_settled_exists", "AbstractReduceOnlyGuard.oracleAmmQuoteBody_reducing_price_exists"]}
+_mv = {"TypedOp23CloseLongCor.dispatch_oracleAmm_close_long_mode1_adl_exists": "AbstractTradeLiqDispatch.dispatch_oracleAmm_close_long_mode1_adl_exists",
+       "TypedOp23CloseShortCor.dispatch_oracleAmm_close_short_mode4_exists": "AbstractOp23CloseShortCor.dispatch_oracleAmm_close_short_mode4_exists",
+       "TypedWinnerFrontedChain.winner_fronted_op23_op10_op7_exact_chain": "AbstractWinnerFrontedChain.winner_fronted_op23_op10_op7_exact_chain",
+       "TypedWinnerFrontedMultiLegChain.winner_fronted_multiLeg_op23_op10_op7_chain": "AbstractWinnerFrontedMultiLegChain.winner_fronted_multiLeg_op23_op10_op7_chain",
+       "TypedWinnerFrontedMultiLegDirectChain.winner_fronted_multiLeg_op23_op7_direct_chain": "AbstractWinnerFrontedDirectChain.winner_fronted_multiLeg_op23_op7_direct_chain"}
+for _old in ['TypedOp23BatchDispatch.dispatch_op23_reducing_batch_exists', 'TypedOp23CloseLongCor.dispatch_oracleAmm_close_long_mode1_adl_exists', 'TypedOp23CloseShortCor.dispatch_oracleAmm_close_short_mode4_exists', 'TypedOp23LpGrowDispatch.dispatch_oracleAmm_lpGrow_mode4_entry_exists', 'TypedOp23LpGrowDispatch.dispatch_oracleAmm_lpGrow_mode4_exists', 'TypedOp23LpGrowFlipDispatch.dispatch_op23_lpFlip_closeLong_mode4_exists', 'TypedOp23LpGrowFlipDispatch.dispatch_op23_lpFlip_closeShort_mode4_exists', 'TypedOp23LpGrowWitnessAmm.gRunMode4Entry', 'TypedOp23OracleAmmDispatch.dispatch_oracleAmm_reducing_adl_exists', 'TypedOp23SettledBatch.dispatch_op23_reducing_batch_settled_exists', 'TypedOp23SettledBatch.dispatch_op23_reducing_batch_settled_of_cpiReady', 'TypedOp23SettledCloseLongCor.dispatch_oracleAmm_close_long_mode1_settled_exists', 'TypedOp23SettledOracleAmmDispatch.dispatch_oracleAmm_reducing_settled_exists', 'TypedReduceOnlyForward.trader_reducing_close_forward_core_and_matcher', 'TypedReduceOnlyMultiLegDispatch.dispatch_matcher_reducing_multi_exists', 'TypedReduceOnlyMultiLegDispatch.tradeNettedCore_reducing_multi_exists', 'TypedReduceOnlyOffMark.legCloseCapU64_noAdl_ok', 'TypedReduceOnlyOffMark.oracleAmm_and_tradeCore_reducing_offMark_exists', 'TypedReduceOnlyOffMark.oracleAmm_and_tradeNettedCore_reducing_offMark_exists', 'TypedReduceOnlyOffMark.tradeCore_mode1_offMark_exists', 'TypedReduceOnlyOffMark.tradeNettedCore_reducing_offMark_exists', 'TypedResolveWinnerClaimStep.compiled_claimResolved_payout_effect', 'TypedWinnerFrontedChain.winner_fronted_op23_op10_op7_exact_chain', 'TypedWinnerFrontedMultiLegChain.winner_fronted_multiLeg_op23_op10_op7_chain', 'TypedWinnerFrontedMultiLegDirectChain.winner_fronted_multiLeg_op23_op7_direct_chain', 'TypedWinnerFrontedMultiLegOp23.op23_oracleAmm_close_both_sides_commit_step', 'TypedWinnerFrontedMultiLegOp23Core.op23_dispatch_both_sides']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _pr = _prior[-1] if _prior else None
+    _hist = (" || history: " + _pr[2] + ": " + _pr[3]) if _pr else ""
+    if _old in _weak:
+        add(_old, [_weak[_old]], "WEAKER", _n3aW + _hist)
+    elif _old in _sub:
+        add(_old, _sub[_old], "SUBSUMED-HELPER" if _old.endswith("noAdl_ok") else "EQUIVALENT", _n3aSub + _hist)
+    elif _old in _mv:
+        add(_old, [_mv[_old]], _pr[2] if _pr else "EQUIVALENT", ((_pr[3] + " || ") if _pr else "") + _n3aE)
+    elif _pr:
+        add(_old, _pr[1], _pr[2], _pr[3] + " || " + _n3aE)
+    else:
+        add(_old, [_old], "EQUIVALENT", _n3aE)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
