@@ -1,4 +1,4 @@
-/** DEVNET ONLY (copied from lean-devnet/flash-liq-bc2a0c6/flash.ts for the round-14 rehearsal (via r13-rehearsal-1fe22d9/flash.ts): the frozen a5dd64b ELFs). Flash-loan liquidation test: a keeper with ZERO standing USDC liquidates a
+/** DEVNET ONLY (copied from lean-devnet/flash-liq-bc2a0c6/flash.ts for the round-15 rehearsal (via r13 / r14 rehearsals): the frozen a5dd64b ELFs). Flash-loan liquidation test: a keeper with ZERO standing USDC liquidates a
  *  solvent under-margined leg (Liquidate mode 1, takeover) with BORROWED funds inside ONE transaction:
  *    [CU limit] borrow (funder -> keeper ATA, stands in for a flash lender's "borrow" ix) | DepositCollateral (keeper pfl) |
  *    mock-Pyth write + adapter Crank (the oracle push) | Liquidate mode 1 (victim -> keeper pfl, fee -> keeper ATA) |

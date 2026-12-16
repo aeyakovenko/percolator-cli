@@ -55,7 +55,9 @@ NOT changed: the keeper's dead-leg policy (isDeadLeg = side oi 0) — the liquid
   ours + FOREIGN and the ctx exit state; a FOREIGN queued share is a named STOP; totalPendingShares must equal the receipts' sum.
 - Smoke: r14's + ONE #192 row: op 13 (permissionless, no owner account/signature) on every prize-shaped leg (cross long/short,
   canary) simulates 118 on the new core. Op 8 row unchanged (515 from the vault).
-- All migration steps (09, 11, 13, 15) ran on script sha256 32e50924… (HEAD 96fb0da) == the committed script (unchanged since).
+- Every migration log (06, 07b, 09, 11, 13, 15) is headed by the SAME script sha256 32e509249f23af4d, no uncommitted changes
+  (HEADs 96fb0da / 48d07fe: later commits touched only rehearsal files); == the committed script. Ops 7 / 8 appear in the
+  script only as `simulate` calls against the NEW vault inside the smoke (grep pvRequestVaultAmmExit / pvCancelVaultAmmExit).
 
 ------------------------------------------------------------------------------------------------------------------------------------
 3. DEVNET REHEARSAL (NN-*.txt). Keys ~/.config/solana/lean-r15-devnet-a653dcf/{mirror,new,flash,freezebed,dust-*}. Funder id.json.
@@ -116,14 +118,20 @@ Carol cap 249,378, Alice short cap 80,000,000; buffer paid $39,999 of bad debt; 
     A0 (before any clear, both): the same buy-back simulates 121; CLOSE mode 1 Lena/Alice 1 atom simulates 103.
 (c) NEGATIVE controls, stranger op 13 sent w/o preflight, BOTH builds: Gina 1000 raw (cap 2) 118; Carol large long (cap
     249,378) 118; Alice short on the unreduced side (cap = raw) 118; mA prize-scale long (cap 49,899,998,699) 118 — portfolio
-    and market bytes unchanged each time. Plus the step-6 smoke row: the round-15 cross + canary legs -> 118.
+    and market bytes unchanged each time.
+    Scope of "nobody else credited" in (a): the clear's check compares oi/raw/adl both sides, insurance, buffer, realizedPool,
+    activeLegs, the Dex V/C/I/B totals, the SPL vault and the full bytes of every other portfolio — not rewardAccrued,
+    totalPosPnl, insFronted or the Dex R/F split individually (V/C/I/B equal and V == C+I+R+F+B => R+F unchanged). Plus the step-6 smoke row: the round-15 cross + canary legs -> 118.
 (d) Insurance exit with dust present (adlLong != ADL_ONE), BOTH builds:
     D1 BEFORE any heal: RequestWithdraw half -> after 20 slots Withdraw (minPayout = prediction) LANDED, $499.999500 == prediction.
     D2 heal (r15: the dust clears above; r14: nothing can heal) -> RequestWithdraw rest -> Withdraw + CloseReceipt LANDED,
        $499.999500 == prediction, receipt closed.
-    => The 2026-12-04 "dust self-liquidation pins WithdrawInsurance (118)" does NOT reproduce on these bytes (round 14 or 15):
-       a653dcf core handleWithdrawInsurance has no adl / oi gate (nonzeroOi appears only in closeSingleLegSide,
-       clearDeadLeg's flat check and ResolveMarket). The memory note is stale for rounds 14/15; the exit order no longer matters.
+    NOTE: the clears do not restore adl (oi kept): adlLong is 2,493,797 in D1 AND D2, so D2 is not "healed" in the 12-04 sense.
+    => The finding rests on Withdraw LANDING with adl != ADL_ONE on BOTH byte sets (D1 and D2) plus the source read: the a653dcf
+       core handleWithdrawInsurance (VaultOps.lean) has no adl / oi gate; nonzeroOi (118) is raised only in Kernels.lean:500
+       (closeSingleLegSide), SimpleOps.lean:297 (empty-market check) and TradeAndLiqOps.lean:446 (handleClaimResolved).
+       The 12-04 trigger itself (mode-0 self-liquidation with zero shortfall) was NOT re-created. The 12-04 "WithdrawInsurance
+       118 pin" does not appear on round-14/15 bytes with an ADL haircut present; the memory note looks stale for these bytes.
 Totals: 19 (round 15) 21 PASS / 0 FAIL; 18 (control) 21 PASS / 0 FAIL; V == SPL == C+I+R+F+B after every step on both.
 First runs (kept as 18a / 19a): r15 B1 failed 125 legNotFound and control A3 failed 122 — both my harness (RefreshLeg of the
 now-flat Lena / a missing RefreshLeg of Dan), not the program; fixed (only refresh existing legs) and both beds re-run fresh.
@@ -157,7 +165,8 @@ F3 loop VB [PASS, == r14 VC]: 1-50 % -> 103; 60/75/90 % OK then 2nd -> 116; smal
   (126, 8,385 CU).
 F2 one-tx deposit -> withdraw [PASS == r14]: ins + buf 511 / 513 with request (2mGs2yBa…, 56aByxUD…); vault 501 both ways
   (5Ndz1yYF…; "ins.dexMismatch" is the printer's label).
-F15 conservation OK; driver stopped. Flash-bed keys not burned (test bed).
+F15 conservation OK; driver stopped. Flash-bed keys not burned (test bed). Deviation: no separate F08/F14 tx-detail dumps
+  (r14 had them); the SENT lines carry sig, slot, CU, size, account count; details are on chain.
 
 ------------------------------------------------------------------------------------------------------------------------------------
 7. MAINNET DRY (mainnet-dry.txt; clean env; HEAD 686c0db; committed script) — 37 ok, 0 failed, exit 0

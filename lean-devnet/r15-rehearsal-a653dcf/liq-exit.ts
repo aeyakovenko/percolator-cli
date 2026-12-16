@@ -1,6 +1,6 @@
-/** DEVNET ONLY. The last fund type of ours on the burned round-14 devnet deployment: the shared liquidator takeover portfolio.
+/** DEVNET ONLY. The last fund type of ours on the burned round-14 or round-15 devnet deployment: the shared liquidator takeover portfolio.
  *  Withdraws ALL its collateral with the LIQUIDATOR key (its owner; user-signed WithdrawCollateral, no admin), after the
- *  round-14 upgrade keys were burned. Refuses while it holds a leg.  Env: LIQ_MANIFEST, LIQ_KEY, SOLANA_RPC_URL. */
+ *  upgrade keys of that round were burned. Refuses while it holds a leg.  Env: LIQ_MANIFEST, LIQ_KEY, SOLANA_RPC_URL. */
 import { PublicKey } from "@solana/web3.js";
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { assertCluster, deriveDexVault, maskSecrets, parsePortfolio, withdrawCollateral } from "../../src/lean/index.js";
