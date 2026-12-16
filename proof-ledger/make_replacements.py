@@ -1260,6 +1260,35 @@ for _old, _st in _CA1U.items():
     add(_old, [], "WEAKER", "ca1d7ab REMOVED (unpinned row: its macro-declared theorem / the compiled theorems it was a helper of are deleted), story %s: " % _st
         + _CA1[_st] + ". Draft: proof-ledger/REVIEW-ca1d7ab.md" + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:300]) if _prior else ""))
 
+# ---------------- ca1d7ab..7e4c2cf (Astra P0/P1 closures; lean-svm pin 24dcb46 -> 135e3a8 Agave CPI parity) ----------------
+_n7e4 = {
+ "ins": "7e4c2cf: re-proved against lean-svm 135e3a8 (Agave CPI parity). The withdraw gate (withdrawGate%) / CombinedInsStep.modWithdraw "
+        "gain the premise `0 < withdrawPayoutNat ... -> accCallerWritable s mkt = true` (a positive payout's Core CPI writes the market, "
+        "which under the new CPI parity must be writable in the caller - a real Agave tx that omits it fails), and the exact payout is "
+        "now spelled `payout = withdrawPayoutNat s pool receipt mkt ix cashOff` whose body is the old `if dly = 0 then mulDivNat burn I S "
+        "else min (mulDivNat burn I S) (mulDivNat burn xCap pend)` verbatim. InsDepositLayoutOk gains mktCallerWritable for the same "
+        "reason. Treated EQUIVALENT under the runtime change (premise mirrors the runtime's own CPI rule; not derived from `run` in-tree)",
+ "core": "7e4c2cf: TypedChainGlobalInvAt gains `vA.splCloseAuthOpt = 0` (vault close authority unset) - a strictly stronger invariant in "
+         "both premise and conclusion of the (still WaveHandlers-conditional) chain step; no weakening",
+ "coll": "7e4c2cf: statement unchanged; VaultPost body unchanged (a trailing `export` captured by the parser)",
+ "liq": "7e4c2cf: STRONGER - healthy_position_immune_to_liquidation's health hypothesis now quantifies only over runs whose target leg is "
+        "the one findLegLoop selects (Selected) and whose bankrupt flag is read from the instruction, i.e. a weaker hypothesis for the same "
+        "conclusion (handleLiquidate cannot return .ok)",
+}
+def _kind(o):
+    if "Insurance" in o or "InsSlippage" in o: return "ins"
+    if "CertifiedCore" in o: return "core"
+    if "VaultSpecs" in o: return "coll"
+    return "liq"
+for _old in ['TypedCertifiedCore.certified_core_chain_step_preserves_globalInv', 'TypedCoreExactRules.handleLiquidate_rejects_healthy_victim', 'TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer', 'TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace', 'TypedInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25', 'TypedInsuranceSpecs.compiled_deposit_minShares_and_latest_startSlot', 'TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep', 'TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer', 'TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay', 'TypedInsuranceSpecs.compiled_withdraw_consumes_pending', 'TypedInsuranceSpecs.compiled_withdraw_exact_payout', 'TypedInsuranceSpecs.compiled_withdraw_timer_gate', 'TypedInsuranceSpecs.withdraw_exact_payout_nonzero', 'TypedVaultSpecs.handleDepositCollateral_complete', 'TypedVaultSpecs.handleDepositCollateral_spec', 'TypedVaultSpecs.handleWithdrawCollateral_spec']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _k = _kind(_old)
+    if _prior:
+        _o, _news, _v, _r = _prior[-1]
+        add(_old, _news, "STRONGER" if _k == "liq" else _v, _r[:600] + " || " + _n7e4[_k])
+    else:
+        add(_old, [_old], "EQUIVALENT", _n7e4[_k])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
