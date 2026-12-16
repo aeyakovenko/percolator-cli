@@ -1,0 +1,28 @@
+{
+ "portfolios": {
+  "VA": "9yLpuQw4um5VvoNFkBGPR5Z6WjqGqRHUcYEB791oanUC",
+  "VB": "END1mytZqPdGHg3Ny5FsP2re737CL3sp9zm6JPSZ9Hcn"
+ },
+ "signatures": [
+  {
+   "label": "VA: InitPortfolio + DepositCollateral $6.000000",
+   "sig": "AmWpmYdoFC4zUM6XpZc6UBpQfaEPiJt23oHokvRp4i2QKRL3dWNAtezSrjn2TufVktvKoyHmr2ZKqsjrZpTwXkh",
+   "at": "2026-12-16T00:09:45.217Z"
+  },
+  {
+   "label": "VA: short 56000 ETH against the vault's OracleAmm",
+   "sig": "5tFiUPC3TnTym1HS1r5QEFgd4Vsm1sc38eHMncoDKi9dGUMJGB7Ur3iApzkNASXvzKcSGtMV64MkSEvAU3BAsnYJ",
+   "at": "2026-12-16T00:09:46.389Z"
+  },
+  {
+   "label": "VB: InitPortfolio + DepositCollateral $10.000000",
+   "sig": "4K1GY8KFeaDVWDYSeNZxJkbyo3xH3rBbnzxLHWUR1vMVfN1fhjxDtKmH5K2zyezWzsxwdVeiJdDg1AC5hUw6eq8W",
+   "at": "2026-12-16T00:09:48.385Z"
+  },
+  {
+   "label": "VB: short 2800 BTC against the vault's OracleAmm",
+   "sig": "5kCGPJRsqGTyA1UfgS7dHbjgm4hLQDehW1n16PBiZJVwxxSbwM6ahQN6gxhh5cjxp9x9S4n7GVerFkUEd2eaNnqc",
+   "at": "2026-12-16T00:09:49.560Z"
+  }
+ ]
+}

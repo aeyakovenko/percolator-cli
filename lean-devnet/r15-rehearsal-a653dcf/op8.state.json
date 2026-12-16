@@ -1,0 +1,303 @@
+{
+  "rows": {
+    "D0.code": {
+      "ok": true,
+      "text": "percolator_vault 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA on chain 63288 B sha256 593c60c71659f3d5… == the a5dd64b pin (#181 + #189); ctx cooldown 300 slots, exitRequestSlot 0",
+      "at": "2026-12-16T00:13:07.900Z"
+    },
+    "D1.nothing": {
+      "ok": true,
+      "text": "nothing queued (totalPendingShares 0), no exit pending: op 8 passed the VAULT and the matcher answered 608 exitNotPending at ix#1 (3TDbsuLrsh7eCRFB8j666muBr7G8vak4N7mKS2MntTVeML2TGDX9JP1DLbEfhGSmQTsgzgsmpqvGqH7BVcpS8YXN); client a5dd64b: op 7 512, op 8 pass; round 13's gate (pre-#181): op 8 pass",
+      "code": 608,
+      "ix": 1,
+      "sig": "3TDbsuLrsh7eCRFB8j666muBr7G8vak4N7mKS2MntTVeML2TGDX9JP1DLbEfhGSmQTsgzgsmpqvGqH7BVcpS8YXN",
+      "slot": "533518474",
+      "at": "2026-12-16T00:13:11.075Z"
+    },
+    "invariant.D2": {
+      "ok": true,
+      "text": "after D2: totalPendingShares 995161 == sum of the queued shares of the vault's 2 receipt(s) 995161; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T00:13:19.466Z"
+    },
+    "D2.dust": {
+      "ok": true,
+      "text": "the funder's $1 dust queued (pending 995161 of 1322390557 shares = 999999 atoms of NAV 1328819872 vs free capital 1266918699; after it 1327819873 of equity carries totalIm 123802345 (a fifth: 265563974) -> no shortfall): op 7 failed 517 insufficientLiquidity (GTPjBJ7V41VpyeGTdVRLdQDDkW7augRxdVEykroWRdic7Y3HCroReNbjZNe1hAtLzcjLg1D56WLS2xEYEtCvD4C); op 8 failed 515 withdrawAlreadyPending at ix#1 = the VAULT (3CDJ1Qnw5Jr9xfxj4yxczYF5yLqPZXkWzytpmCKzGNeJMukvsKR1XtvD44xCDJwZBMAuRxFMZnPxev2MY2fmUYYr) — round 13's vault let this through to the matcher (608); client a5dd64b: op 7 517, op 8 515; round 13's gate (pre-#181): op 8 pass",
+      "op7": 517,
+      "op8": 515,
+      "ix": 1,
+      "sig7": "GTPjBJ7V41VpyeGTdVRLdQDDkW7augRxdVEykroWRdic7Y3HCroReNbjZNe1hAtLzcjLg1D56WLS2xEYEtCvD4C",
+      "sig8": "3CDJ1Qnw5Jr9xfxj4yxczYF5yLqPZXkWzytpmCKzGNeJMukvsKR1XtvD44xCDJwZBMAuRxFMZnPxev2MY2fmUYYr",
+      "at": "2026-12-16T00:13:21.903Z"
+    },
+    "invariant.D3 prize request": {
+      "ok": true,
+      "text": "after D3 prize request: totalPendingShares 1322389557 == sum of the queued shares of the vault's 2 receipt(s) 1322389557; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T00:13:26.146Z"
+    },
+    "D3.shortfall": {
+      "ok": true,
+      "text": "the LP prize receipt queued ALL 1321394396 shares (5TG7rRxJqn6uwELbKvTJqsj7gEqL6Ho5jQuHv1dxS5wsgVADcq4uzurz9ptcL5bwRs3Dgi5pC5VJa5PLeztabcmV): pending 1322389557 of 1322390557 shares = 1329179731 atoms of NAV 1329180737 vs free capital 1267288581; after it 1006 of equity carries totalIm 123784310 (a fifth: 201) -> SHORTFALL; op 8 failed 515 at ix#1 (5NBJEMD3eJmUZmCPeKeQACvAvj7UzirnJtjtQB9KMb5VTYCr79Va8VSbenG48fT4d2zKaAmeM1174e9p2Gvnuztf); the signer's op 7 LANDED (2cv5NnGb2JAF1Ru9ZgvLtPB5joQwdgCYUosFZCk86DUcG9keZcPzBbZEsUzYRnYE6MwZnV6kNb7XuEkcuCuuT8oA): ctx.exitRequestSlot 533518547, exitUnlockSlot 533518847 (+ cooldown 300); op 7 again 607 exitAlreadyPending (34RpEayhY47j71ytnCeHMY4qaKR3fJwcuyPmeLGLZa5gYSPA7UXftaVt2zt8D6MAPHmaCCA3PgBgZCEyQbLhJGDk)",
+      "op8": 515,
+      "exit": {
+        "requestSlot": "533518547",
+        "unlockSlot": "533518847"
+      },
+      "at": "2026-12-16T00:13:29.648Z"
+    },
+    "D4.before-unlock": {
+      "ok": true,
+      "text": "exit pending, slot 533518557 < exitUnlockSlot 533518847 (290 slots before): op 8 failed 515 at ix#1 (57vc174NQtxtNwuMMd9jVPdvzftDW4fvAPybbQFor6Twfq2uUSqEz5b92XrmX1Du6fjye4pMKjEpaPXe8S4HCDXq); client a5dd64b: op 7 pass, op 8 515; round 13's gate (pre-#181): op 8 515",
+      "code": 515,
+      "slot": "533518557",
+      "at": "2026-12-16T00:13:30.821Z"
+    },
+    "D5.194": {
+      "ok": true,
+      "text": "#194 (open, vault unchanged since round 14): the prize request cancelled, only the funder's dust request queued (totalPendingShares 995161), exit armed: op 8 failed 515 at ix#1 (527YGBJd1kZmwg6QZtZvFFi86j8zBW75thpquYnDhwdrdGfAQ8ABBSndM46rR8VYjS8awnXp35tJpskL4DSXBewG) — one queued share of ANYBODY keeps op 8 refused until its owner cancels / withdraws (D7)",
+      "at": "2026-12-16T00:15:18.893Z"
+    },
+    "D5.bundle": {
+      "ok": true,
+      "text": "the #189 bundle [adapter cranks + RefreshLegs + DepositVault $1997.781808 by the signer + op 8] — the deposit cures the shortfall (pending 1322389557 of 3310348886 shares = 1328924133 atoms of NAV 3326706946 vs free capital 3264821178; after it 1997782813 of equity carries totalIm 123771535 (a fifth: 399556562) -> no shortfall; round 13's gate: PASS; simulated ix#11 515 custom:515): 13 fired over 1 exit cycle(s), NONE landed; 13 reached op 8 and ALL failed 515 there (8 before exitUnlockSlot, of them 1 landed in slot unlock - 1: zEYLGkhpv93yA4A1JPiyfDAC5ijTE2f1PtJaS4bEbok3g9VD4DHxr4QFayDW8QoqRxX6CA1888jCvh6AcmACiQA (slot 533518846, unlock 533518847); 5 at/after it); failed before op 8 (live-mark race): none; dropped 0. Restored: totalPendingShares 0, exitRequestSlot 0",
+      "dep": "1997781808",
+      "pre181": null,
+      "at": "2026-12-16T00:17:04.990Z"
+    },
+    "D6.after-unlock": {
+      "ok": true,
+      "text": "after exitUnlockSlot 533518847 (slot 533519012, the AMM reduce-only): op 8 failed 515 at ix#1 (4RDFsMU82z7tmhfEFe9EfAagebMtxxoZf94wCeGgscVti3wmc2J8XXk45jWL3bZrkSxS9YaC91s2rXvP6yaHEkpj); the deposit + op 8 bundle failed 515 at ix#11 = op 8 in slot 533519028 (3g7xnKyEfCDobqeBaawdZecsPyXPCtUEuS3tTsbk1xb33J92yPujRDfPYy4vHGk68VnjgVLogHRtoCj5Nh8vcf11); client a5dd64b: op 7 517, op 8 515; round 13's gate (pre-#181): op 8 pass",
+      "code": 515,
+      "bundle": {
+        "code": 515,
+        "ix": 11,
+        "slot": "533519028",
+        "sig": "3g7xnKyEfCDobqeBaawdZecsPyXPCtUEuS3tTsbk1xb33J92yPujRDfPYy4vHGk68VnjgVLogHRtoCj5Nh8vcf11"
+      },
+      "at": "2026-12-16T00:15:23.983Z"
+    },
+    "invariant.D7 cancels": {
+      "ok": true,
+      "text": "after D7 cancels: totalPendingShares 0 == sum of the queued shares of the vault's 2 receipt(s) 0; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T00:15:25.140Z"
+    },
+    "D7.cancelled": {
+      "ok": true,
+      "text": "both funder requests cancelled with op 6 (undefined / 3ndDWetuJoH823otjbZZUxYJaYz4KESBo9pCiHVNHw31h4QokFJ9bqthgEaku3byGNjoXoLifuRsp2sC3byyreUL): totalPendingShares 0; the signer's op 8 LANDED (4AkocpHKubjp8bGpH8tiDjNGRbcYQ8J34nfacjtypY1EkZQCx9njhKUsShs4H1jHhGGmKNKXCDy1Xz341kwAAYF8, slot 533519038, 2169 CU): ctx.exitRequestSlot 533518547 -> 0, exitUnlockSlot -> 0; opening quotes live again",
+      "sig": "4AkocpHKubjp8bGpH8tiDjNGRbcYQ8J34nfacjtypY1EkZQCx9njhKUsShs4H1jHhGGmKNKXCDy1Xz341kwAAYF8",
+      "cu": 2169,
+      "at": "2026-12-16T00:15:26.325Z"
+    },
+    "invariant.D8 cleanup": {
+      "ok": true,
+      "text": "after D8 cleanup: totalPendingShares 0 == sum of the queued shares of the vault's 1 receipt(s) 0; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T00:16:54.051Z"
+    },
+    "D8.cleanup": {
+      "ok": true,
+      "text": "cleanup: the dust receipt paid $0.999288 (4rcqgoD8J2A87ejRevEwtPZYumyHq25bDTuM9ksWpfrFYqH79zHBvCcTfZo4FjKZWfgPttkDMgLsoa2avGZGUgYc) and is closed; totalPendingShares 0; ctx exitRequestSlot 0; @slot 533519409 V=$2494.080911 SPL=$2494.080911 C=$1531.507718 I=$480.780000 R=$0.000049 Rew=$1.013144 B=$480.780000",
+      "at": "2026-12-16T00:16:54.100Z"
+    }
+  },
+  "sigs": {
+    "D1.op8": "3TDbsuLrsh7eCRFB8j666muBr7G8vak4N7mKS2MntTVeML2TGDX9JP1DLbEfhGSmQTsgzgsmpqvGqH7BVcpS8YXN",
+    "D2.dust-deposit": "4NgDuNDyh7bS1EK4rQmaMzM7YrJ7Lud65bJwQmq79HujZP1AuwBGsbSAzDRxczoFG3tVKbx4PBitiu4YpttuvSbh",
+    "D2.dust-request": "qTy5hkurhcv999qL79NY9s1pJujgr1YAQXAoQm4wUtTr7PXvS3iFt2bqnjgso36wQQf7SoLxMVfAmZwewXh7Dvm",
+    "D2.op7": "GTPjBJ7V41VpyeGTdVRLdQDDkW7augRxdVEykroWRdic7Y3HCroReNbjZNe1hAtLzcjLg1D56WLS2xEYEtCvD4C",
+    "D2.op8": "3CDJ1Qnw5Jr9xfxj4yxczYF5yLqPZXkWzytpmCKzGNeJMukvsKR1XtvD44xCDJwZBMAuRxFMZnPxev2MY2fmUYYr",
+    "D3.prize-request-all": "5TG7rRxJqn6uwELbKvTJqsj7gEqL6Ho5jQuHv1dxS5wsgVADcq4uzurz9ptcL5bwRs3Dgi5pC5VJa5PLeztabcmV",
+    "D3.op8-shortfall": "5NBJEMD3eJmUZmCPeKeQACvAvj7UzirnJtjtQB9KMb5VTYCr79Va8VSbenG48fT4d2zKaAmeM1174e9p2Gvnuztf",
+    "D3.op7-lands": "2cv5NnGb2JAF1Ru9ZgvLtPB5joQwdgCYUosFZCk86DUcG9keZcPzBbZEsUzYRnYE6MwZnV6kNb7XuEkcuCuuT8oA",
+    "D3.op7-again": "34RpEayhY47j71ytnCeHMY4qaKR3fJwcuyPmeLGLZa5gYSPA7UXftaVt2zt8D6MAPHmaCCA3PgBgZCEyQbLhJGDk",
+    "D4.op8-before-unlock": "57vc174NQtxtNwuMMd9jVPdvzftDW4fvAPybbQFor6Twfq2uUSqEz5b92XrmX1Du6fjye4pMKjEpaPXe8S4HCDXq",
+    "D5.c1.prize-cancel": "4jeiun55nuW6cLQfHX5th41Vp8vD5ebVaVgupUmn46hqLSqwoVqFHNJm4z3BtQMWEddFkKFWT77GsRqi47sDRK4Q",
+    "D5.194-op8-dust-only": "527YGBJd1kZmwg6QZtZvFFi86j8zBW75thpquYnDhwdrdGfAQ8ABBSndM46rR8VYjS8awnXp35tJpskL4DSXBewG",
+    "D6.op8-after-unlock": "4RDFsMU82z7tmhfEFe9EfAagebMtxxoZf94wCeGgscVti3wmc2J8XXk45jWL3bZrkSxS9YaC91s2rXvP6yaHEkpj",
+    "D6.bundle-after-unlock.0": "3g7xnKyEfCDobqeBaawdZecsPyXPCtUEuS3tTsbk1xb33J92yPujRDfPYy4vHGk68VnjgVLogHRtoCj5Nh8vcf11",
+    "D7.dust-cancel": "3ndDWetuJoH823otjbZZUxYJaYz4KESBo9pCiHVNHw31h4QokFJ9bqthgEaku3byGNjoXoLifuRsp2sC3byyreUL",
+    "D7.op8-lands": "4AkocpHKubjp8bGpH8tiDjNGRbcYQ8J34nfacjtypY1EkZQCx9njhKUsShs4H1jHhGGmKNKXCDy1Xz341kwAAYF8",
+    "D8.dust-request": "5FXsd9YRr8Qa72471fZTLvhpEiK1hQRc5sHgSRpNTdeWpe8gGfSezs1rC7eUgKtUMc45vU3g1XpNcCtMHYb5H9hY",
+    "D8.dust-withdraw": "4rcqgoD8J2A87ejRevEwtPZYumyHq25bDTuM9ksWpfrFYqH79zHBvCcTfZo4FjKZWfgPttkDMgLsoa2avGZGUgYc"
+  },
+  "exit": {
+    "requestSlot": "533518547",
+    "unlockSlot": "533518847"
+  },
+  "bundle": {
+    "cycle": 1,
+    "dep": "1997781808",
+    "shots": [
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "4CwBpJHjuTxcWWijS9CUAzhEgToUY7c31F2Mw4DVLjArDkVjXMNkvaFmaV3hr6LvH4xX1Qf8LpY4fwypaGas1B8D",
+        "sentAt": "533518839",
+        "slot": "533518840",
+        "rel": -7,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "2cRjybrC5Wx5ZYUqd9R6t2bmp39tqkBubJcmGTQ66H3xu32QGgGZcWbVe2mR9eydhC68YJeHWjpVesdsACQarCYZ",
+        "sentAt": "533518839",
+        "slot": "533518841",
+        "rel": -6,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "5VXAXUqD6UtiMQDgQRAeY1tBDRMto742jc3xpSo6BNBMsDsfePp9Qhof5Tq4yJHqdrjnWZRg2QDWSDDybfonDaeE",
+        "sentAt": "533518840",
+        "slot": "533518842",
+        "rel": -5,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "4k2L2cTpJ22FETsD3YTP6Nu8t2AFtdmXPTL3ydt3rVanDYbZcJ1F4WcEwSzCBgQFNURKq5ZoDUNupQC7dJtuaq8o",
+        "sentAt": "533518841",
+        "slot": "533518843",
+        "rel": -4,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "5PGhC4UAs9h8gUTMwQVFmMjxLmqY1ZeKyjhyc2xqej3VvogGYFLDBh89iyv5fHyBRYEpWj2ZYv9aHCAd7Ab5Bxm1",
+        "sentAt": "533518842",
+        "slot": "533518844",
+        "rel": -3,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "4CV9NNmnirLdH3bp98JKhq4XRCWJopGUkUk8z8qZxE29Y6rX8hjgDBRfDiX5GJ8SgLY5FJ4LcU87cX3bsaKrXuGG",
+        "sentAt": "533518843",
+        "slot": "533518844",
+        "rel": -3,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "A2HJF352m3sFKjjfXGRFuy5fTvMRfhS5PsQ4HEjBXaSzcCMAS6MdfrNr9vxUJfW8CG9Udh1K3dy7gAvCpH5riTs",
+        "sentAt": "533518843",
+        "slot": "533518845",
+        "rel": -2,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "zEYLGkhpv93yA4A1JPiyfDAC5ijTE2f1PtJaS4bEbok3g9VD4DHxr4QFayDW8QoqRxX6CA1888jCvh6AcmACiQA",
+        "sentAt": "533518844",
+        "slot": "533518846",
+        "rel": -1,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "cxnwBqNJ9dDnu3QNXU2UoAzxSfgZKuc8S2gQuxSDmHFAzXgtLnkjtE4kccWVN1Sy2KFXzea79SVADeXYJwBL9pm",
+        "sentAt": "533518845",
+        "slot": "533518847",
+        "rel": 0,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "3bcKX9JKEtehF4g6P6egyUcZxkJhYQ3HxPjArnzdrYLYSnY1UHWYSUjtLKhtke9aXe27zL6mrdAh5e7UrvbH6nuc",
+        "sentAt": "533518846",
+        "slot": "533518848",
+        "rel": 1,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "47L5NDs7iAjCNyr1B8QtduVZD6eyXQKmfDr9p5FwndqbmtMhGLB4LYxygaSgMMP5qZCLesyKYCLLdhaot2BKXem8",
+        "sentAt": "533518847",
+        "slot": "533518848",
+        "rel": 1,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "5Fd7MieryvDatYuv2G3YSUp5Htf9FtprTZoowZEjwMLFKhRyAL2FtSULrK8aRC2D8yctWkbz2AY9H51USMFKaw9N",
+        "sentAt": "533518847",
+        "slot": "533518849",
+        "rel": 2,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      },
+      {
+        "cycle": 1,
+        "unlock": "533518847",
+        "sig": "647rLtruDHdrp9B2GvMJrJ4aZTms1tqpavkMLfwDuYqFis23yRtfaNKW9W5y1sz5936ixBoVhNUrxKgVmqomTCgR",
+        "sentAt": "533518848",
+        "slot": "533518850",
+        "rel": 3,
+        "ok": false,
+        "code": 515,
+        "ix": 11,
+        "atOp8": true,
+        "cu": 20328
+      }
+    ],
+    "simulated": "ix#11 515 custom:515",
+    "after": "pending 1322389557 of 3310348886 shares = 1328924133 atoms of NAV 3326706946 vs free capital 3264821178; after it 1997782813 of equity carries totalIm 123771535 (a fifth: 399556562) -> no shortfall",
+    "pre181": null
+  }
+}

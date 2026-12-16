@@ -1,0 +1,4 @@
+8Mvx6Re4KixYzrbmRYZ67ZXuDPT88P3SrFTWh9hksmNU: keeper pid 3194261 stopped
+BboDDyPWyZRFs8Pf2aXCUnM3NH2DU7rqpnynd8iPfbFz: keeper pid 3194262 stopped
+liquidator pid 3194279 stopped
+exit=0

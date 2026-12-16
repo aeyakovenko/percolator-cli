@@ -1,0 +1,38 @@
+00:13:07.833 R15 OP 8 CHECK on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/manifest-v12-devnet.json; vault 3AL5j4xk6CoKnrX7ev9jssQMG89n4rjpXqjz8JZA27Qo (program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA), LP 8zynFJf3A6bpGgwXUxernYXfqzDQhshWdGmMk8fQSUgT, ctx C6vMuMp6xa3QNkPvYExdUyYv8bdaEGouaERFgK9Pqx7x; ops 7/8 signer BVFbDvM6e4eK1jw56iPrAmjwYQ9Q8bgTBGVxTdJ72ZNQ (no shares); queued shares = the funder's
+00:13:07.901 PASS D0.code: percolator_vault 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA on chain 63288 B sha256 593c60c71659f3d5… == the a5dd64b pin (#181 + #189); ctx cooldown 300 slots, exitRequestSlot 0
+00:13:09.037   signer SOL: 2zJwFWMnATr4aLWgoK4iGoA1E87bnZcQxUbJ3y5mPu6B8HucKsnuBN25dx5rbefbgXeQXDoPVwQwEtJtMbekeBC9
+00:13:11.074   sent D1.op8 without preflight: failed on chain with 608 at ix#1 in slot 533518474 (3TDbsuLrsh7eCRFB8j666muBr7G8vak4N7mKS2MntTVeML2TGDX9JP1DLbEfhGSmQTsgzgsmpqvGqH7BVcpS8YXN)
+00:13:11.075 PASS D1.nothing: nothing queued (totalPendingShares 0), no exit pending: op 8 passed the VAULT and the matcher answered 608 exitNotPending at ix#1 (3TDbsuLrsh7eCRFB8j666muBr7G8vak4N7mKS2MntTVeML2TGDX9JP1DLbEfhGSmQTsgzgsmpqvGqH7BVcpS8YXN); client a5dd64b: op 7 512, op 8 pass; round 13's gate (pre-#181): op 8 pass
+00:13:15.935   tx D2.dust-deposit: 4NgDuNDyh7bS1EK4rQmaMzM7YrJ7Lud65bJwQmq79HujZP1AuwBGsbSAzDRxczoFG3tVKbx4PBitiu4YpttuvSbh
+00:13:19.435   tx D2.dust-request: qTy5hkurhcv999qL79NY9s1pJujgr1YAQXAoQm4wUtTr7PXvS3iFt2bqnjgso36wQQf7SoLxMVfAmZwewXh7Dvm
+00:13:19.466 PASS invariant.D2: after D2: totalPendingShares 995161 == sum of the queued shares of the vault's 2 receipt(s) 995161; receipts with shares of anybody but the funder: 0
+00:13:20.698   sent D2.op7 without preflight: failed on chain with 517 at ix#1 in slot 533518514 (GTPjBJ7V41VpyeGTdVRLdQDDkW7augRxdVEykroWRdic7Y3HCroReNbjZNe1hAtLzcjLg1D56WLS2xEYEtCvD4C)
+00:13:21.903   sent D2.op8 without preflight: failed on chain with 515 at ix#1 in slot 533518519 (3CDJ1Qnw5Jr9xfxj4yxczYF5yLqPZXkWzytpmCKzGNeJMukvsKR1XtvD44xCDJwZBMAuRxFMZnPxev2MY2fmUYYr)
+00:13:21.904 PASS D2.dust: the funder's $1 dust queued (pending 995161 of 1322390557 shares = 999999 atoms of NAV 1328819872 vs free capital 1266918699; after it 1327819873 of equity carries totalIm 123802345 (a fifth: 265563974) -> no shortfall): op 7 failed 517 insufficientLiquidity (GTPjBJ7V41VpyeGTdVRLdQDDkW7augRxdVEykroWRdic7Y3HCroReNbjZNe1hAtLzcjLg1D56WLS2xEYEtCvD4C); op 8 failed 515 withdrawAlreadyPending at ix#1 = the VAULT (3CDJ1Qnw5Jr9xfxj4yxczYF5yLqPZXkWzytpmCKzGNeJMukvsKR1XtvD44xCDJwZBMAuRxFMZnPxev2MY2fmUYYr) — round 13's vault let this through to the matcher (608); client a5dd64b: op 7 517, op 8 515; round 13's gate (pre-#181): op 8 pass
+00:13:26.128   tx D3.prize-request-all: 5TG7rRxJqn6uwELbKvTJqsj7gEqL6Ho5jQuHv1dxS5wsgVADcq4uzurz9ptcL5bwRs3Dgi5pC5VJa5PLeztabcmV
+00:13:26.146 PASS invariant.D3 prize request: after D3 prize request: totalPendingShares 1322389557 == sum of the queued shares of the vault's 2 receipt(s) 1322389557; receipts with shares of anybody but the funder: 0
+00:13:27.319   sent D3.op8-shortfall without preflight: failed on chain with 515 at ix#1 in slot 533518542 (5NBJEMD3eJmUZmCPeKeQACvAvj7UzirnJtjtQB9KMb5VTYCr79Va8VSbenG48fT4d2zKaAmeM1174e9p2Gvnuztf)
+00:13:28.428   tx D3.op7-lands: 2cv5NnGb2JAF1Ru9ZgvLtPB5joQwdgCYUosFZCk86DUcG9keZcPzBbZEsUzYRnYE6MwZnV6kNb7XuEkcuCuuT8oA
+00:13:29.648   sent D3.op7-again without preflight: failed on chain with 607 at ix#1 in slot 533518552 (34RpEayhY47j71ytnCeHMY4qaKR3fJwcuyPmeLGLZa5gYSPA7UXftaVt2zt8D6MAPHmaCCA3PgBgZCEyQbLhJGDk)
+00:13:29.649 PASS D3.shortfall: the LP prize receipt queued ALL 1321394396 shares (5TG7rRxJqn6uwELbKvTJqsj7gEqL6Ho5jQuHv1dxS5wsgVADcq4uzurz9ptcL5bwRs3Dgi5pC5VJa5PLeztabcmV): pending 1322389557 of 1322390557 shares = 1329179731 atoms of NAV 1329180737 vs free capital 1267288581; after it 1006 of equity carries totalIm 123784310 (a fifth: 201) -> SHORTFALL; op 8 failed 515 at ix#1 (5NBJEMD3eJmUZmCPeKeQACvAvj7UzirnJtjtQB9KMb5VTYCr79Va8VSbenG48fT4d2zKaAmeM1174e9p2Gvnuztf); the signer's op 7 LANDED (2cv5NnGb2JAF1Ru9ZgvLtPB5joQwdgCYUosFZCk86DUcG9keZcPzBbZEsUzYRnYE6MwZnV6kNb7XuEkcuCuuT8oA): ctx.exitRequestSlot 533518547, exitUnlockSlot 533518847 (+ cooldown 300); op 7 again 607 exitAlreadyPending (34RpEayhY47j71ytnCeHMY4qaKR3fJwcuyPmeLGLZa5gYSPA7UXftaVt2zt8D6MAPHmaCCA3PgBgZCEyQbLhJGDk)
+00:13:30.820   sent D4.op8-before-unlock without preflight: failed on chain with 515 at ix#1 in slot 533518557 (57vc174NQtxtNwuMMd9jVPdvzftDW4fvAPybbQFor6Twfq2uUSqEz5b92XrmX1Du6fjye4pMKjEpaPXe8S4HCDXq)
+00:13:30.821 PASS D4.before-unlock: exit pending, slot 533518557 < exitUnlockSlot 533518847 (290 slots before): op 8 failed 515 at ix#1 (57vc174NQtxtNwuMMd9jVPdvzftDW4fvAPybbQFor6Twfq2uUSqEz5b92XrmX1Du6fjye4pMKjEpaPXe8S4HCDXq); client a5dd64b: op 7 pass, op 8 515; round 13's gate (pre-#181): op 8 515
+00:13:30.907   cycle 1: exit requested at 533518547, exitUnlockSlot 533518847; bundle deposit $1997.781808: after it pending 1322389557 of 3310348886 shares = 1328924133 atoms of NAV 3326706946 vs free capital 3264821178; after it 1997782813 of equity carries totalIm 123771535 (a fifth: 399556562) -> no shortfall; round 13's op 8 gate would answer PASS, #181 (12262dc) would pass only before exitUnlockSlot, a5dd64b: 515
+00:13:31.799   signer test USDC: jvbjwA6jRRRimFRdDE65UUNrAn91M3tKY1kvNm7HDPaQrpAXtcDPKeVFpg28H2DrYtzGxCBeCSMrMvPhpMNMvbk
+00:13:34.874   bundle simulated: ix#11 515 custom:515 (19724 CU) — the deposit passes, op 8 is what fails
+00:14:42.386   tx D5.c1.prize-cancel: 4jeiun55nuW6cLQfHX5th41Vp8vD5ebVaVgupUmn46hqLSqwoVqFHNJm4z3BtQMWEddFkKFWT77GsRqi47sDRK4Q
+R15 OP 8 ERR Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x203. 
+Logs: 
+[
+  "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA invoke [1]",
+  "Program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA consumed 472 of 399850 compute units",
+  "Program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA failed: custom program error: 0x203"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program ComputeBudget111111111111111111111111111111 invoke [1] | Program ComputeBudget111111111111111111111111111111 success | Program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA invoke [1] | Program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA consumed 472 of 399850 compute units | Program 8ZgqYbA3fZ6MtX5N7SbyE9p9mp3jArzkxji23vKiwvnA failed: custom program error: 0x203
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/scripts/_lean-lib.ts:152:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/op8.ts:193:66)
+exit=1

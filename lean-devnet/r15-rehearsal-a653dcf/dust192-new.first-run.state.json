@@ -1,0 +1,136 @@
+{
+ "label": "new",
+ "manifest": "/home/ubuntu/percolator-cli/.claude/worktrees/agent-a95f034d816973275/lean-devnet/r15-rehearsal-a653dcf/manifest-v12-devnet.json",
+ "rows": {
+  "C0.code": {
+   "ok": true,
+   "text": "core code == the a653dcf pin a79323f1; rest of the program account zero"
+  },
+  "C0.ins": {
+   "ok": true,
+   "text": "insurance module code sha256 6602dad35552568a… == pin 6602dad3 (same bytes in rounds 13-15)"
+  },
+  "V.setup": {
+   "ok": true,
+   "text": "V == SPL == C + I + R + F + B after setup: @slot 533520220 V=$46000.000000 SPL=$46000.000000 C=$0.000000 I=$1000.000000 R=$0.000000 Rew=$0.000000 B=$45000.000000"
+  },
+  "S1.book": {
+   "ok": null,
+   "text": "Lena long raw 400 cap 400; Alice short raw 80000000 cap 80000000; Bea short raw 20000000 cap 20000000; Carol long raw 99999600 cap 99999600; Dan long raw 300 cap 300; Gina long raw 1000 cap 1000"
+  },
+  "S2.thin": {
+   "ok": null,
+   "text": "outsider pair 40000.000000 units (mL long / mS short); mS withdrew $99999.000000 down to IM + $1"
+  },
+  "S3.oracle": {
+   "ok": null,
+   "text": "mark $100 -> $106.000000 in 31 clamp-legal oracle updates"
+  },
+  "S4.liq+refill": {
+   "ok": null,
+   "text": "ONE tx [Liquidate mS mode 0 (bankrupt: buffer pays, ADL of the long side), mA/mB OPEN 49899.998700 back to maxOi]: landed 2ZQuRXvA97zJxd1Z5UdAC32pfrPzP5LhiLSVdWJc1w48QMdHbnZ7G6z4tJGsEn5xLoFEGpBqfuYqenUrkauekr4m"
+  },
+  "S5.adl-state": {
+   "ok": true,
+   "text": "status Active; oiLong 50000000000 oiShort 50000000000 (maxOi 50000000000); rawLong 20049740003379 adlLong 2493797 (ratio 0.00249380); Lena long raw 400 cap 0; Dan long raw 300 cap 0; Gina long raw 1000 cap 2; Alice short raw 80000000 cap 80000000; Carol long raw 99999600 cap 249378; insurance $1000.000000 insFronted $0.000000 buffer $5001.000000 (cumBadDebtPaid $39999.000000)"
+  },
+  "V.the ADL": {
+   "ok": true,
+   "text": "V == SPL == C + I + R + F + B after the ADL: @slot 533520459 V=$3286401.000000 SPL=$3286401.000000 C=$3040400.000000 I=$1000.000000 R=$240000.000000 Rew=$0.000000 B=$5001.000000"
+  },
+  "D1.insurance-withdraw-with-dust-before-heal": {
+   "ok": true,
+   "text": "market adlLong 2493797 (!= ADL_ONE: ADL haircut on the side), Lena long raw 400 cap 0, Dan long raw 300 cap 0: RequestWithdraw 499999500 shares (3xZ3SJdUVpsL…) -> after the 20-slot delay Withdraw LANDED 3ZZdsq4SMN7TCswGAWhPwNmvpNoQWnuAZcPJek1GWKEeTaGGUj8HYTWQSWLuyW4BJDxKsXnFpvDCpkqsR8tCE2Gm: paid $499.999500 == prediction $499.999500"
+  },
+  "V.D1": {
+   "ok": true,
+   "text": "V == SPL == C + I + R + F + B after D1: @slot 533520489 V=$3285901.000500 SPL=$3285901.000500 C=$3040400.000000 I=$500.000500 R=$240000.000000 Rew=$0.000000 B=$5001.000000"
+  },
+  "A0.lock": {
+   "ok": true,
+   "text": "before any clear: Alice buys back her whole short (80000000) from Lena (NETTED) simulates ix#3 121 invalidSide; CLOSE mode 1 Lena / Alice 1 atom simulates ix#3 103 invalidParams (Lena's cap is 0)"
+  },
+  "C1.gina-1000-raw": {
+   "ok": true,
+   "text": "stranger op 13 on Gina's long raw 1000 cap 2 (cap 2 >= 1, side oi > 0): sent without preflight -> failed 118 nonzeroOi (4CgbyFvbsP1f55Ypd41qbiC5e6J1ReznH8y6VG6aDse6abT3Kkx9JR7H1KXLWCfWtyhCpMo78WptfNRmVFnXUDWD); portfolio + market unchanged"
+  },
+  "C2.carol-large-long": {
+   "ok": true,
+   "text": "stranger op 13 on Carol's long raw 99999600 cap 249378 (cap 249378 >= 1, side oi > 0): sent without preflight -> failed 118 nonzeroOi (2kPher6Hnd1zL1N1efPukrnaTFVZ6f7YY46pFxth3hA2okze6zdr8JQiKMoUxszaKBRrnNRM1vc6oQxzwP1Ysd8T); portfolio + market unchanged"
+  },
+  "C3.alice-short-unreduced-side": {
+   "ok": true,
+   "text": "stranger op 13 on Alice's short raw 80000000 cap 80000000 (cap 80000000 >= 1, side oi > 0): sent without preflight -> failed 118 nonzeroOi (2aqxE86z9JpYLmxjybzeivAtb7z8377DfntbDEvg5P55xfAaWR8Uy3AMk1qXD8Jct6PwvbNDYtxbSxFQ1AB57ePo); portfolio + market unchanged"
+  },
+  "C4.mA-prize-scale-long": {
+   "ok": true,
+   "text": "stranger op 13 on mA's long raw 20009640002079 cap 49899998699 (cap 49899998699 >= 1, side oi > 0): sent without preflight -> failed 118 nonzeroOi (35Cs6YvYEZiR9e597BHCWkRiG7QxxtknNH3g2K48EQtXHBrthgDfvm5d4vYhDmPNkhHTo9QvWu5or37fHPeEH6Qv); portfolio + market unchanged"
+  },
+  "A1.clear-lena-dust": {
+   "ok": true,
+   "text": "stranger op 13 on Lena's DUST long raw 400 (cap 0) -> LANDED 3egZ7mWCgYqpuZM2zsq95RUt2MDko4Ss4itmNZvN9Qb742PpcMzaJP5rZMGg2nYvFuExt7sgnkf1JtN7aRooZMh9: Lena capital $9999.002400 -> $10000.002400 (+ its lockedMm $1.000000), lockedMm $1.000000 -> $0.000000, leg flat; oiLong 50000000000 -> 50000000000 (kept), oiShort 50000000000 -> 50000000000; rawLong 20049740003379 -> 20049740002979 (-400); adlLong 2493797 -> 2493797; insurance / buffer / realizedPool unchanged true; activeLegs 11 -> 10; Dex V / C / I / B and the SPL vault unchanged true; every other portfolio byte-identical true; the stranger paid 5000 lamports (fee only)"
+  },
+  "V.A1": {
+   "ok": true,
+   "text": "V == SPL == C + I + R + F + B after A1: @slot 533520525 V=$3285901.000500 SPL=$3285901.000500 C=$3040400.002400 I=$500.000500 R=$239999.997600 Rew=$0.000000 B=$5001.000000"
+  },
+  "A2.clear-dan-dust": {
+   "ok": true,
+   "text": "stranger op 13 on Dan's DUST long raw 300 (cap 0) -> LANDED 3xD47YofCv7fteh2939UsFMwFFLaZVNufNBjNZRgrMJAxZ2vgRvGkiEQgz22tEsMa5Drmg8qGHCcf2pqqrbxsLaa: Dan capital $99.001800 -> $100.001800 (+ its lockedMm $1.000000), lockedMm $1.000000 -> $0.000000, leg flat; oiLong 50000000000 -> 50000000000 (kept), oiShort 50000000000 -> 50000000000; rawLong 20049740002979 -> 20049740002679 (-300); adlLong 2493797 -> 2493797; insurance / buffer / realizedPool unchanged true; activeLegs 10 -> 9; Dex V / C / I / B and the SPL vault unchanged true; every other portfolio byte-identical true; the stranger paid 5000 lamports (fee only)"
+  },
+  "V.A2": {
+   "ok": true,
+   "text": "V == SPL == C + I + R + F + B after A2: @slot 533520536 V=$3285901.000500 SPL=$3285901.000500 C=$3040400.004200 I=$500.000500 R=$239999.995800 Rew=$0.000000 B=$5001.000000"
+  },
+  "A3.dan-withdraws-all": {
+   "ok": true,
+   "text": "Dan withdraws EVERYTHING ($100.001800) after the clear: LANDED 4doLyeSwsgdMmqtpL21mE5uUGcLy3VX3Exh616NdjcT3fsxLKcFhcYv8jzwW27ZUWxThAqaiCfMztNsa42mZ7VuX; portfolio capital $0.000000 lockedMm $0.000000"
+  },
+  "B1.alice-exits": {
+   "ok": false,
+   "text": "the counterparty: Alice buys back her whole short (80000000) from Lena (NETTED; Lena flat after the clear -> hand-off, OI unchanged 50000000000 -> 50000000000 at maxOi): FAILED 125; Alice short raw 80000000 cap 80000000, Lena flat"
+  },
+  "V.B1": {
+   "ok": true,
+   "text": "V == SPL == C + I + R + F + B after B1: @slot 533520547 V=$3285800.998700 SPL=$3285800.998700 C=$3040300.002400 I=$500.000500 R=$239999.995800 Rew=$0.000000 B=$5001.000000"
+  },
+  "D2.insurance-heal-withdraw-close": {
+   "ok": true,
+   "text": "market adlLong 2493797 (!= ADL_ONE: ADL haircut on the side), Lena flat, Dan flat: RequestWithdraw 499999500 shares (2c2YMDhg9oBx…) -> after the 20-slot delay Withdraw + CloseReceipt LANDED 4u9CveD3hvG88BrueoKEUPyJ4P1V4XKoKkV84VcYnKos5gpLzDyw3ZpFAuMwdUWFp2ccExQEswSkAQP5Z7HywQs8: paid $499.999500 == prediction $499.999500; receipt closed (rent back)"
+  },
+  "V.D2": {
+   "ok": true,
+   "text": "V == SPL == C + I + R + F + B after D2: @slot 533520577 V=$3285300.999200 SPL=$3285300.999200 C=$3040300.002400 I=$0.001000 R=$239999.995800 Rew=$0.000000 B=$5001.000000"
+  },
+  "END": {
+   "ok": null,
+   "text": "market Active: oiLong 50000000000 oiShort 50000000000 rawLong 20049740002679 rawShort 50000000000 adlLong 2493797 activeLegs 9 insurance $0.001000 buffer $5001.000000"
+  }
+ },
+ "sigs": {
+  "dex": "4KbYRLEBeg9ZgNiRq6A9HSzuE6CZ7u3byy23Ca5V5zhazEJc3UHED1nxGG4RtMiJ7v3ht7SCgpcnRFAYreLCBezE",
+  "market": "3JkfSxRqLDrThoDE87MsVBiy15VcwucxbvaLxZTjcy1qMaXBDeUuwN6gPLsbdAYhXTANeotDMgyc6nCzY6o5NSLk",
+  "insDeposit": "5s2qMfWDG61uwDnwyVBckL5QqvBmQPnVELrQtAo8whZjpeqaqk4BcScdwvNP91nGmtZdipS7Tu3qCgunyiLexEPp",
+  "buffer": "4V4vaispT6Q5vbNd9BXTZostvEAontvAfbMP3YjDxXHmrnXPJ3gczwcyPpwkWxoHn4nGAzTiZLYkVchGCQ7RKnFw",
+  "S4.liq-refill": "2ZQuRXvA97zJxd1Z5UdAC32pfrPzP5LhiLSVdWJc1w48QMdHbnZ7G6z4tJGsEn5xLoFEGpBqfuYqenUrkauekr4m",
+  "D1.insurance-withdraw-with-dust-before-heal.request": "3xZ3SJdUVpsLWmyWNTyDRBN2FSYWuZy6ZhZ9D8mY3nUg1obAG8sJn5v6jXKuFR56FNE5HFYHbaFNuyguxrYcdtuZ",
+  "D1.insurance-withdraw-with-dust-before-heal.withdraw": "3ZZdsq4SMN7TCswGAWhPwNmvpNoQWnuAZcPJek1GWKEeTaGGUj8HYTWQSWLuyW4BJDxKsXnFpvDCpkqsR8tCE2Gm",
+  "C1.gina-1000-raw": "4CgbyFvbsP1f55Ypd41qbiC5e6J1ReznH8y6VG6aDse6abT3Kkx9JR7H1KXLWCfWtyhCpMo78WptfNRmVFnXUDWD",
+  "C2.carol-large-long": "2kPher6Hnd1zL1N1efPukrnaTFVZ6f7YY46pFxth3hA2okze6zdr8JQiKMoUxszaKBRrnNRM1vc6oQxzwP1Ysd8T",
+  "C3.alice-short-unreduced-side": "2aqxE86z9JpYLmxjybzeivAtb7z8377DfntbDEvg5P55xfAaWR8Uy3AMk1qXD8Jct6PwvbNDYtxbSxFQ1AB57ePo",
+  "C4.mA-prize-scale-long": "35Cs6YvYEZiR9e597BHCWkRiG7QxxtknNH3g2K48EQtXHBrthgDfvm5d4vYhDmPNkhHTo9QvWu5or37fHPeEH6Qv",
+  "A1.clear-lena-dust": "3egZ7mWCgYqpuZM2zsq95RUt2MDko4Ss4itmNZvN9Qb742PpcMzaJP5rZMGg2nYvFuExt7sgnkf1JtN7aRooZMh9",
+  "A2.clear-dan-dust": "3xD47YofCv7fteh2939UsFMwFFLaZVNufNBjNZRgrMJAxZ2vgRvGkiEQgz22tEsMa5Drmg8qGHCcf2pqqrbxsLaa",
+  "A3.dan-withdraws-all": "4doLyeSwsgdMmqtpL21mE5uUGcLy3VX3Exh616NdjcT3fsxLKcFhcYv8jzwW27ZUWxThAqaiCfMztNsa42mZ7VuX",
+  "B1.alice-buys-back-from-lena": "4dq9xhVS61hUEhMJo4z2XxfgYvnTK8YVodo3GoVYGzZ71emZ5iU5emi539Xf4QJqHvYfRNT1zmgS7L6GiPp9FJCH",
+  "D2.insurance-heal-withdraw-close.request": "2c2YMDhg9oBx2Ttpvuhsr6wupQPc5vvWmVwmY5VN74GkXRdHarNuKrdyoAnukanLoc15DWyq8jZPzPWMjv9Aajr8",
+  "D2.insurance-heal-withdraw-close.withdraw": "4u9CveD3hvG88BrueoKEUPyJ4P1V4XKoKkV84VcYnKos5gpLzDyw3ZpFAuMwdUWFp2ccExQEswSkAQP5Z7HywQs8"
+ },
+ "bed": {
+  "dex": "7RGhTeWWvLXej75i2an8P3Zj8ssZunJHQYrjdetKRYMu",
+  "mint": "ADbvdXC7QZFG5nWVqqWp1ubch17dB6qCimgQ18oKW8qZ",
+  "market": "EsvwrUACLpM33ZxPRHQ7LTbgtNQoUqtzWWTrv9jxJyDE",
+  "insPool": "H4bVgmUMBAMR2P8HSSSThxtQ9DRqEfYpX1pPx5gP93pC",
+  "oracle": "FEqnY2sKZqjFTmw1AGpGd4iGvDUewZmZD4brLqy2Roox"
+ }
+}
