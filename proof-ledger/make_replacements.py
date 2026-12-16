@@ -1124,6 +1124,27 @@ for _old in ['Percolator.Core.Kernels.Specs.settleAndRefreshLeg_spec', 'Percolat
     else:
         add(_old, _new, "EQUIVALENT", _nea4)
 
+# ---------------- 969071f (#171: TypedTradeWire{1,2,3} -> AbstractTradeWire* leaves) ----------------
+_n969 = ("969071f: moved to AbstractTradeWire{1,2,3}* with identical statement text (pairdiff: no S lines). Context only drops the "
+    "section `variable {d m l r : Ptr} {s t u : SvmState} {k n : Nat}` (statement binds/elaborates the same names; dropping "
+    "unused implicit variables adds no hypothesis). Changed deps are renames with identical bodies: TypedTradeWire2.TrackedPost -> "
+    "AbstractTradeWire2.TrackPost, TypedTradeWire3.Quad -> AbstractTradeWire3.TQuad (fields d m p), QR over TQuad, FeeStage "
+    "identical fields. Token-2022 #180 chain helpers stay SUBSUMED-HELPER of the unflagged user-facing Token-2022 trace theorems")
+_ren = {"TypedTradeWire1.": "AbstractTradeWire1.", "TypedTradeWire2.": "AbstractTradeWire2.", "TypedTradeWire3.": "AbstractTradeWire3."}
+for _old in ['TypedToken2022Chain.DmpLift.caseA_pre', 'TypedToken2022Chain.DmpLift.dexOut', 'TypedToken2022Chain.DmpLift.dmp_stepFacts', 'TypedToken2022Chain.DmpLift.frozen_out', 'TypedToken2022Chain.DmpLift.uPred_old', 'TypedToken2022Chain.LiquidationLift.fee_stage', 'TypedToken2022Chain.RecordLift.handleTradeWithMatcher_core_spec', 'TypedToken2022Chain.RecordLift.op23_tail', 'TypedTradeWire3.handleTradeWithMatcher_h2b_im_enforced', 'TypedTradeWire3.handleTradeWithMatcher_pres', 'TypedTradeWire3.tradeDispatch_spec']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _pr = _prior[-1] if _prior else None
+    _new = _pr[1] if _pr else [_old]
+    _new = [next((n.replace(a, b) for a, b in _ren.items() if n.split("@")[0].replace(V, "").startswith(a)), n) for n in _new]
+    if _pr:
+        add(_old, _new, _pr[2], _pr[3] + " || " + _n969)
+    else:
+        add(_old, _new, "EQUIVALENT", _n969)
+
+# 969071f: every remaining pin onto a deleted TypedTradeWire{1,2,3} helper follows its verbatim move to AbstractTradeWire* (pairdiff: identical)
+_tw = {"TypedTradeWire1.": "AbstractTradeWire1.", "TypedTradeWire2.": "AbstractTradeWire2.", "TypedTradeWire3.": "AbstractTradeWire3."}
+R[:] = [(o, [next((n.replace(a, b) for a, b in _tw.items() if n.replace(V, "").startswith(a)), n) for n in news], v, r) for (o, news, v, r) in R]
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
