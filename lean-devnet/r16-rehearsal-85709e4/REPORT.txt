@@ -7,6 +7,10 @@ sha256 d18e4480dc6f1c34 (no uncommitted changes); the mainnet DRY too. The Heliu
 command and api-key is masked in every log. NOTHING was sent to mainnet: on mainnet only the read/simulate DRY (mainnet-dry.txt)
 and a read-only `solana program dump` of the six v12 ELFs for the mirror (00b) ran.
 
+MAINNET LIVE 2026-12-16 ~12:07Z; upgrade authority KEPT (the funder, NOT burned: pending the owner's decision): see section 9
+(supersedes "NOTHING was sent to mainnet" above and the "No --live run" / "OPEN / at cutover" items of section 8, which describe
+the rehearsal only).
+
 VERDICT: devnet PASS end to end on the frozen 85709e4 ELFs.  MAINNET: ****** GO ****** (owner's call to execute), given
   - proofs green at 85709e4 (strict build) and proof ledger @85709e4 0 WEAKER (#198 restored; master 44a2e7a / 9ffeaa0) —
     taken as stated by the gate, NOT rebuilt here (nothing built or checked out in percolator-lean); ELFs == pins (section 1);
@@ -168,3 +172,52 @@ F15 conservation OK; driver stopped.
 - OPEN / at cutover: LEAN_MAINNET + README (ROUND_NOTES[16] is a draft), back up the new program keys, withdraw the round-15
   liquidator portfolio ($365) with the liquidator key. Do NOT merge before cutover (as for r15: abi.ts pins would no longer
   match the live round-15 vault). Keeper op 9 settle duty = possible future policy (section 1).
+
+------------------------------------------------------------------------------------------------------------------------------------
+9. MAINNET LIVE 2026-12-16 (bytes 85709e4 = frozen-85709e4, proofs green at 85709e4; script sha256 d18e4480dc6f1c34 and HEAD
+   2032f08 in every live log; upgrade authority KEPT pending the owner's decision — NOT burned)
+------------------------------------------------------------------------------------------------------------------------------------
+11:54:00Z mainnet-dry-live-eve.txt  DRY re-run right before the live run (clean env): 37 ok, 0 failed, exit 0.
+11:54:09Z mainnet-live-1-1.txt      --live --until=3 (steps 0-3): 66 ok, 0 failed. Third-party gate OK (nobody else holds a receipt
+                                    in the round-15 pools, a share of its vault or a leg on its Dex); #194 round-15 vault
+                                    B1sqp5KR... totalPendingShares 0 (ours 0 + foreign 0), no AMM exit armed; six NEW ids deployed
+                                    from frozen-85709e4 (== pins); round-15 cross + canary closed, our vault shares + four pool
+                                    receipts queued, withdrawn after 2800 slots, receipts closed. Round-15 Dex after:
+                                    V == SPL = $367.582679 (C $365.001306 = the liquidator's takeover portfolio).
+between   mainnet-r15-liquidator-withdraw.txt  scripts/_r15-liq-withdraw.ts (liquidator key DzuxSBSY...): $365.000300 out of
+                                    (after step 3, before step 4) the round-15 liquidator takeover portfolio 4KHdz5NjWUsuoYN31s9xjbvLuYGAqkhxxYDrSnCwZvsL (flat),
+                                    simulated ok, then sent: FhJrzu2HB9RHKUycFdSbeoSgwr5L5zKY5p7CsGpzBxJyFmAq9t6YD3cxaFSdVFW25iAYEkZd2gX5VBVUgn3gMjW.
+                                    Round-15 Dex left: V == SPL = $2.582379 (dead shares, R, reward pots).
+12:06:13Z mainnet-live-2-1.txt      --live --until=5 (steps 4-5): 69 ok, 0 failed. Recovered $6,482.868706 (baseline = the
+                                    funder's $208.002310, not used); smoke $15 + canary $10 + liquidator $80 -> TARGET $637.78 x 10
+                                    = $6,377.80. NEW Dex 9fPgv9QP..., markets BTC GNM3KAYD... / ETH G1sa2Kz7..., 4 pools, ownerless
+                                    ctx 8Jyk4VJG..., vault 8dq2Dsk8..., cross E16iCyNh... (opened at 19.67x), canary GhRASxsH...
+                                    (19.90x), liquidator portfolio 7a85MHbS.... The funder's core op 25 / op 9 simulate 102 on both
+                                    markets. round16CompleteAt 2026-12-16T12:07:04.530Z. Round-16 Dex V == SPL = $6,467.800000.
+12:07:37Z mainnet-live-3.txt        smoke (new keepers + liquidator running from this worktree): 169 ok, 0 failed, done
+                                    12:18:47Z; fills, flash-style trade, flash-liquidation route, #192 op 13 refusal (118) on the
+                                    prize-shaped legs, pool + vault queues end to end with $1 receipts (withdrawn + closed),
+                                    op 7 517 / op 8 515 with dust queued (#189 gate, unchanged), #194: op 9 before maturity
+                                    refused 501, op 9 of the MATURED $1 receipt (owner not a signer, paid to the owner's own ATA)
+                                    simulates OK with payout == prediction, round-15 ctx refuses opens (603). Conservation OK on
+                                    both Dexes at every step; end: round-16 V == SPL = $6,833.064017.
+12:19:37Z mainnet-dump-after-smoke.txt  read-only `solana program dump` + `program show` of the six NEW ids: all six MATCH
+                                    frozen-85709e4 (== lean-mainnet-v13.json programs.*.sha256), dump length == ELF length, rest
+                                    zero, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK (the funder) on all six.
+
+ROUND-16 PROGRAM IDS (upgrade authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK, KEPT — NOT burned, pending the owner's decision):
+  percolator          Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65  113664 a79323f1...
+  oracle_adapter      CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9   25152 2b4c1e5a...
+  reward_module       4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf   38280 90d26feb...
+  insurance_module    AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo   28056 6602dad3...
+  oracle_amm_matcher  3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap   35472 763e3465...
+  percolator_vault    8iWfuWa3sVUDsmhUDBTtU15nzQr9Z5tnn3urEs5SgQKp   69120 abffc019...  (the only changed ELF: #194 op 9)
+Program keys backed up in ~/.config/solana/backup-r16-20261216 (keys not printed).
+TARGET $637.780000 x 10 = $6,377.80 (4 pool receipts x TARGET; cross + vault LP = 6 x TARGET; canary $10 and liquidator $80 out of scope).
+Manifest bookkeeping (lean-mainnet-v13.json): upgradeAuthority / programs.*.upgradeAuthority = the funder, upgradeAuthorityBurnedAt
+null, standingRule "... UPGRADE AUTHORITY KEPT PENDING OWNER DECISION ..." (the launch-time text kept as standingRuleAtLaunch),
+proofsGreenAt 85709e4, previousLiquidatorWithdraw, mainnetDumpAfterSmoke. NO burn happened and none is recorded.
+Nits: the smoke labels the vault's 501 refusals with the insurance-module name `ins.dexMismatch` (the code is right: 501 = the
+vault lockup); the migration wrote upgradeAuthorityNote "KEPT ... (round-5 decision)", replaced with "KEPT pending owner decision".
+Bookkeeping: LEAN_MAINNET -> round-16 ids, README -> round 16 (scripts/lean-round-readme.ts --write, kept-key wording, plus the
+hand-written passages), live-golden test pins round 16 with the funder as upgrade authority.

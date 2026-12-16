@@ -1,19 +1,20 @@
 /**
  * percolator-lean constants, account layouts, opcodes and error codes of the ONE ABI this client speaks: the live
- * mainnet deployment (round 15, lean-mainnet-v12.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
+ * mainnet deployment (round 16, lean-mainnet-v13.json). Which builds that is: abi.ts (LEAN_CODE). Older ABIs and
  * revisions are in git history only.
  */
 import { PublicKey } from "@solana/web3.js";
 
-// ---------- deployed programs (mainnet-beta, round 15: round 14's source + the #192 core fix, bytes built --certify-strict at
-// percolator-lean a653dcf (proofs green at 6e14984), NEW ids, upgrade keys burned 2026-12-16; ids, hashes and accounts: lean-mainnet-v12.json).
-// Round 14's ids (retired, also burned) are in lean-mainnet-v11.json; scripts that act on round 14 read that manifest directly. ----------
+// ---------- deployed programs (mainnet-beta, round 16: round 15's source + the #194 vault op 9, bytes built --certify-strict at
+// percolator-lean 85709e4 (proofs green at 85709e4), NEW ids, upgrade authority KEPT (the funder; NOT burned, pending the owner's
+// decision); ids, hashes and accounts: lean-mainnet-v13.json). Round 15's ids (retired, upgrade keys burned 2026-12-16) are in
+// lean-mainnet-v12.json; scripts that act on round 15 read that manifest directly. ----------
 export const LEAN_MAINNET = {
-  percolator: new PublicKey("6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs"),
-  oracleAdapter: new PublicKey("C71HyzAJHbL6Ns6i6TJFcyvxnBMSjnkNKLFTNDBxGrhG"),
-  rewardModule: new PublicKey("3WPqWQewPvaAE95gNDu5Qx3CGz1d7Lfdd4co3kx9XJNx"),
-  insuranceModule: new PublicKey("Hzz3qGhzkeBi4DokiE8VH9BamtFEdcnajXVBnNteidm8"),
-  oracleAmmMatcher: new PublicKey("5iFvgV1nGUtrjxpdeDMKYHJPNYhh4mzUafNVsExHXBYt"),
+  percolator: new PublicKey("Bh8chd8WmkQGomijCPxnya6zzdzSVQYDD2xpNnjpqu65"),
+  oracleAdapter: new PublicKey("CrGbyZAG9yH5wsNW6WecMvq5q97aAaVWVnYScQAvSxB9"),
+  rewardModule: new PublicKey("4iyCM3Ye1bGcPZkxjXffEqbEHdoZdzMkb91VLSLzuqFf"),
+  insuranceModule: new PublicKey("AM3vxoA3gmqYDKyWoFyVtDDSc9oDoArKqLtjE7EuXSZo"),
+  oracleAmmMatcher: new PublicKey("3LPYitUCAk1MyiVU3YWxu9RsNgsR8YBLNHKLAgN6Rmap"),
 } as const;
 
 export const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");

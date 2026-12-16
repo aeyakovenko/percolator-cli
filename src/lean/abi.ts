@@ -8,7 +8,8 @@
  * USDC token account, after lockup + unlock), so a departed LP's dust request can no longer pin op 8 (CancelVaultAmmExit,
  * still refused 515 while anything is queued: #189). percolator, oracle_adapter, reward_module, insurance_module and
  * oracle_amm_matcher are BYTE-IDENTICAL to round 15's ELFs; only percolator_vault differs. ABI / layouts / every other
- * error code are round 15's. Round 15 (LIVE until the round-16 cutover: a653dcf bytes on the ids lean-mainnet-v12.json
+ * error code are round 15's. LIVE on mainnet since 2026-12-16 ~12:07 UTC on NEW ids (lean-mainnet-v13.json); upgrade authority
+ * KEPT (the funder, NOT burned: pending the owner's decision). Round 15 (retired: a653dcf bytes on the ids lean-mainnet-v12.json
  * records, upgrade keys burned 2026-12-16; its vault has NO op 9: 123) is verified from that manifest inside
  * scripts/lean-mainnet-r16-migrate.ts only. History: round 15 moved off round 14 (a5dd64b, lean-mainnet-v11.json; #192 core
  * op 13 dust clear) with scripts/lean-mainnet-r15-migrate.ts; round 14 off round 13 (1fe22d9, lean-mainnet-v10.json; its
@@ -65,13 +66,14 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
-/** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 16 (being migrated to): round 15's
- *  program source + the #194 vault Op 9 (SettleMaturedWithdrawVault), strict-certified at 85709e4. Until the round-16
- *  cutover the LIVE mainnet programs are round 15's (a653dcf bytes, lean-mainnet-v12.json records their len / sha256 — the
- *  r16 migration reads them from there as OLD_CODE); LEAN_MAINNET (constants.ts) keeps naming the round-15 ids until then. */
+/** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 16 (LIVE since 2026-12-16,
+ *  lean-mainnet-v13.json; upgrade authority KEPT, not burned): round 15's program source + the #194 vault Op 9
+ *  (SettleMaturedWithdrawVault), strict-certified at 85709e4. Round 15's programs (a653dcf bytes, lean-mainnet-v12.json
+ *  records their len / sha256 — the r16 migration reads them from there as OLD_CODE) are retired; LEAN_MAINNET
+ *  (constants.ts) names the round-16 ids. */
 export const LEAN_REV = "85709e4";
-/** The pinned ELFs: exact length + sha256 (/home/ubuntu/build-tree/frozen-85709e4; == lean-mainnet-v13.json programs.*
- *  once round 16 is live), and the first commit that built each one byte for byte: d2f1f65 for the four programs whose
+/** The pinned ELFs: exact length + sha256 (/home/ubuntu/build-tree/frozen-85709e4; == lean-mainnet-v13.json programs.*,
+ *  read back from mainnet after the round-16 smoke), and the first commit that built each one byte for byte: d2f1f65 for the four programs whose
  *  bytes are round 13's (lean-devnet/gate-d2f1f65, gate-1fe22d9, gate-a5dd64b), a653dcf for the core (#192; 6ad27d5 is the
  *  fix, a653dcf adds proofs only), 85709e4 for the vault (#194 op 9: PercolatorVault.lean is identical at 14c4c52, the fix;
  *  85709e4 is the strict-certified build with the #198 proof rows). ABI / layouts / error codes == round 15; vault op 9 is the one behaviour change. */
