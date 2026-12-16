@@ -7,8 +7,9 @@
  * cap-0 "dust" leg left by a partial ADL; side oi kept, raw -= rawB, the owner's locked MM back to its capital) — before it
  * needed the side's oi == 0 (118). oracle_adapter, reward_module, insurance_module, oracle_amm_matcher and percolator_vault
  * are BYTE-IDENTICAL to round 14's ELFs; only percolator (core) differs. ABI / layouts / every other error code are round
- * 14's. Round 14 (live until the cutover: a5dd64b bytes on the ids lean-mainnet-v11.json records, upgrade keys burned
- * 2026-12-15) is verified from that manifest inside scripts/lean-mainnet-r15-migrate.ts only. History: round 14 moved off
+ * 14's. LIVE on mainnet since 2026-12-16 on NEW ids (lean-mainnet-v12.json; upgrade keys burned 2026-12-16; proofs green at
+ * 6e14984, #196/#197 proof-only). Round 14 (retired: a5dd64b bytes on the ids lean-mainnet-v11.json records, upgrade keys
+ * burned 2026-12-15) is verified from that manifest inside scripts/lean-mainnet-r15-migrate.ts only. History: round 14 moved off
  * round 13 (1fe22d9, lean-mainnet-v10.json; its vault had the pre-#181 op 8 gate) with scripts/lean-mainnet-r14-migrate.ts;
  * round 13 off round 12 (d8dee78, lean-mainnet-v9.json) with scripts/lean-mainnet-r13-migrate.ts; round 12 off round 11
  * (core 05ee246, oracle_adapter / insurance_module 747e2c9, reward_module 4f1083d, oracle_amm_matcher e9d9b6f,
@@ -61,10 +62,10 @@ import { DEX_SIZE, K_SCALE, K_ZERO, ADL_ONE } from "./constants.js";
 
 export type LeanProgram = "percolator" | "oracle_adapter" | "reward_module" | "insurance_module" | "oracle_amm_matcher" | "percolator_vault";
 export const LEAN_PROGRAMS: readonly LeanProgram[] = ["percolator", "oracle_adapter", "reward_module", "insurance_module", "oracle_amm_matcher", "percolator_vault"];
-/** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 15 (being migrated to): round 14's
- *  program source + the #192 core Op 13 dust-clear fix, strict-certified at a653dcf. Until the round-15 cutover the LIVE
- *  mainnet programs are round 14's (a5dd64b bytes, lean-mainnet-v11.json records their len / sha256 — the r15 migration
- *  reads them from there as OLD_CODE); LEAN_MAINNET (constants.ts) keeps naming the round-14 ids until then. */
+/** percolator-lean commit whose build this client pins (the manifest's `commit`). Round 15 (LIVE since 2026-12-16,
+ *  lean-mainnet-v12.json): round 14's program source + the #192 core Op 13 dust-clear fix, strict-certified at a653dcf
+ *  (proofs green at 6e14984). Round 14's programs (a5dd64b bytes, lean-mainnet-v11.json records their len / sha256 — the
+ *  r15 migration reads them from there as OLD_CODE) are retired; LEAN_MAINNET (constants.ts) names the round-15 ids. */
 export const LEAN_REV = "a653dcf";
 /** The pinned ELFs: exact length + sha256 (/home/ubuntu/build-tree/frozen-a653dcf; == lean-mainnet-v12.json programs.*
  *  once round 15 is live), and the first commit that built each one byte for byte: d2f1f65 for the four programs whose

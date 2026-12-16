@@ -6,6 +6,9 @@ r15.sh migrate / exitproof / dust is headed by the branch HEAD and the sha256 of
 built from ~/.helius inside the command and api-key is masked in every log. NOTHING was sent to mainnet: on mainnet only the
 read/simulate DRY ran (mainnet-dry.txt) plus a read-only `solana program dump` of the six v11 ELFs for the mirror (00b).
 
+MAINNET LIVE 2026-12-16 ~00:59Z, upgrade keys BURNED 01:11:33Z: see section 9 (supersedes "NOTHING was sent to mainnet" above and
+the "No --live run" / "At cutover" items of section 8, which describe the rehearsal only).
+
 MAINNET GATE UPDATE 2026-12-16: ****** GO ******
   #196 fixed in 515918a (proof-only); that exposed #197 (TypedOracleTradeIdK mode0Phase_oracle_idk / adlActive_oracle_idk,
   same legCloseCap IdK gap, hidden downstream), fixed in 6e14984 (proof-only). Full proof build at 6e14984: PROOF-EXIT=0,
@@ -203,3 +206,51 @@ F15 conservation OK; driver stopped. Flash-bed keys not burned (test bed). Devia
 - At cutover (only after #196): LEAN_MAINNET + README (ROUND_NOTES[15] is a draft), back up the new program keys, withdraw the
   round-14 liquidator portfolio ($285) with the liquidator key. Do NOT merge before cutover (the live round-14 liquidator
   would log "NOT the pinned build" for the core).
+
+------------------------------------------------------------------------------------------------------------------------------------
+9. MAINNET LIVE 2026-12-16 (bytes a653dcf = frozen-a653dcf, proofs green at 6e14984; script sha256 32e509249f23af4d in every log;
+   HEAD 3a6ee11 for the live runs, 3ec094d for mainnet-dry-2.txt: the merge of this branch ("Merge round-15 migration"), same script sha256)
+------------------------------------------------------------------------------------------------------------------------------------
+00:45Z mainnet-dry-2.txt          DRY re-run (clean env): 37 ok, 0 failed.
+00:46Z mainnet-live-1-1.txt       --live --until=3: percolator deployed (6R8eVAsJ…, == pin, 4aMumgcK…); oracle_adapter deploy
+                                  failed at RPC simulation (-32002 "invalid account data for instruction") -> EXIT 1, transient,
+                                  nothing else sent; the deploy buffer was resumed by the re-run.
+00:46-00:58Z mainnet-live-1-2.txt re-run --until=3 (steps 0-3): 66 ok, 0 failed. Third-party gate OK; #194 round-14 vault
+                                  totalPendingShares 0 (ours 0 + foreign 0); six NEW ids on chain == pins; round-14 cross +
+                                  canary closed, our vault shares + four pool receipts queued, withdrawn after 2800 slots,
+                                  receipts closed. Round-14 Dex after: V == SPL = $287.616151 (C $285.001213 = the liquidator).
+00:58Z mainnet-r14-liquidator-withdraw.txt  scripts/_r14-liq-withdraw.ts (liquidator key): $285.000200 out of the round-14
+                                  liquidator takeover portfolio GaeXhS5x4MkEzbDuYtXqqWj5cMNbbL7GhuuUx6NYjRyX (flat), simulated
+                                  ok, then sent: 4pguQVDq5Cq2fwg6b7UCRTm2uNnh3bYA6njFeHEtEz16ip8Pt2A2iGEGCn8BetapSoPL2FK958Su7oip1sNYrbv7.
+                                  Round-14 Dex left: V == SPL = $2.615951 (dead shares, R, reward pots).
+00:58-00:59Z mainnet-live-2-1.txt --live --until=5 (steps 4-5): 69 ok, 0 failed. Recovered $6,580.200615 (funder $6,773.453395 -
+                                  baseline $193.252780); smoke $15 + canary $10 + liquidator $80 -> TARGET $647.52 x 10 =
+                                  $6,475.20 (the DRY's estimate was ~$647.26). NEW Dex, markets, 4 pools (receipts 647519000
+                                  shares each = TARGET - 1000 dead), ownerless ctx B6PmnBm2…, vault B1sqp5KR…, cross 96EwEmRR…
+                                  (19.70x), canary 72nCkkwp…, liquidator portfolio 4KHdz5Nj…. round15CompleteAt
+                                  2026-12-16T00:59:41.647Z. Round-15 Dex V == SPL = $6,565.200000.
+01:00-01:11Z mainnet-live-3.txt   smoke (new keepers + liquidator running from this worktree): 167 ok, 0 failed; fills,
+                                  flash-style trade, flash-liquidation route, #192 op 13 refusal (118) on every prize-shaped leg,
+                                  pool + vault queues end to end with $1 receipts (withdrawn + closed), op 7 517 / op 8 515 with
+                                  dust queued (#194 behaviour, unchanged), round-14 ctx refuses opens (603). Conservation OK on
+                                  both Dexes at every step; end: round-15 V == SPL = $6,850.451385.
+01:11:25Z mainnet-dump-before-burn.txt  `solana program dump` of the six NEW ids: all six MATCH the pins, rest of the account
+                                  zero, authority A3Mu2nQd… (the funder).
+01:11:29-33Z mainnet-burn.txt     `solana program set-upgrade-authority <id> --final` x 6; `program show` -> Authority: none x 6.
+
+ROUND-15 PROGRAM IDS (all "Authority: none"; former authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK):
+  percolator          6R8eVAsJug6e88o3NqjEoeBBcgt1BN3rEeT2PX4gDZXs  113664 a79323f1…  burn 58zdW2oomSpFyZLdoLF8CzbGA8uvm2mF9MGfW26Qj2UGEndTiMAy6txihLH1B6jTtVhBxw9Yy2dyUsjziDANiqVU (slot 482018070)
+  oracle_adapter      C71HyzAJHbL6Ns6i6TJFcyvxnBMSjnkNKLFTNDBxGrhG   25152 2b4c1e5a…  burn 3sEZ8CYfjmqpbVe4oZPZ3tzgGjK77M7msjfnqpfPisKZCE3Q6AsXJwkivB2QwpCBgXcTrNd3YCKQHmtmK41xSWSk (slot 482018073)
+  reward_module       3WPqWQewPvaAE95gNDu5Qx3CGz1d7Lfdd4co3kx9XJNx   38280 90d26feb…  burn 4SvVn3DLa8JwjJcGeFxeT4pdmgxVg3rLAYnkEduMpcSFU79nEtxVPcHtkZz5bkH8Ze3FNhCsPSMsPERbTEjxThVE (slot 482018076)
+  insurance_module    Hzz3qGhzkeBi4DokiE8VH9BamtFEdcnajXVBnNteidm8   28056 6602dad3…  burn 51ufJ7dpHSCRCj99fhUvsGFUcuvXQhdCRfRF7axqtpMXvdYG6eMt1zZ5zmPDc4vb32EdNn9S8t4KSgxtR54K3UqK (slot 482018081)
+  oracle_amm_matcher  5iFvgV1nGUtrjxpdeDMKYHJPNYhh4mzUafNVsExHXBYt   35472 763e3465…  burn 4VthvQ5HQvmXrKc35BAky72G1U6BfpALqjDg3pqjXRnJsc4L83YpiT7iHRGkfnfghocqwU3YM94icG8Tei1a1JX1 (slot 482018084)
+  percolator_vault    4pBnBf34PnxEdSmg7xrvRcUkCuXoyMV6JMQHKhzE6AJg   63288 593c60c7…  burn BAWpSKk4JPLRokY7rK8NnThh3cnFM2oKvAB14EfrZtScrd8YWZdT3GH6ALTXFiuMToZK5xN2hNibHQxQ5wPTmAW (slot 482018086)
+  Burn signatures found read-only afterwards (getSignaturesForAddress on each programdata account: SetAuthority, newAuthority
+  none, err null; 2 signatures per programdata = deploy + burn) and recorded in lean-mainnet-v12.json upgradeAuthorityBurn.
+Program keys backed up in ~/.config/solana/backup-r15-20261216 (keys not printed).
+TARGET $647.520000 x 10 = $6,475.20 (4 pool receipts x TARGET; cross + vault LP = 6 x TARGET; canary $10 and liquidator $80 out of scope).
+STILL OPEN in round 15: percolator-lean #194 (vault bytes == round 14's; upstream fix 14c4c52 not included): one queued vault
+share of anybody keeps op 8 at 515. Naming nit: the round-15 canary key file is lean-v2-a653dcf/r14-canary-portfolio.json
+(the script's file name; left as is, the running processes resolve it). The migration wrote migratedFrom.how with
+"round-14 programs (upgrade keys burned 2026-12-13)"; corrected to 2026-12-15 in lean-mainnet-v12.json.
+Bookkeeping: LEAN_MAINNET -> round-15 ids, README -> round 15 (scripts/lean-round-readme.ts --write), live-golden test pins round 15.
