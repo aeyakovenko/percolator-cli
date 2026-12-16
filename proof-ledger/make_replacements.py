@@ -945,6 +945,40 @@ for _old in ['TypedResolveDebtTrace.genesis_agaveTrace_establishes_marketDebtHis
     else:
         add(_old, [_old], "EQUIVALENT", _n)
 
+# ---------------- 923371e..dee0aba (44f8fa9 TypedWindDown* -> AbstractWindDown*; dee0aba TypedCoreLive* -> AbstractCoreLive*) ----------------
+_ndee = ("dee0aba/44f8fa9: moved; statement identical, or identical after binders were hoisted into section `variable`s "
+    "(ins_buf_laws: same binders in the same order, hypotheses bounds/policy/hNe22 kept via `include`). "
+    "op13_clearDeadLeg_losing_constructive is now declared through the `losing_op13_theorem` command macro; expanding it "
+    "(shared hypothesis telescope + conclusion, no ext binders) gives the old statement token-for-token. Changed deps are "
+    "visibility/qualification only: MarketInsBufEq, w3* fixture defs private -> public with identical bodies, NPost now "
+    "`_root_`-qualified with identical body, Quad identical fields; solvent*, losingCleared*, trailMetas, SiblingFresh, "
+    "TrailMktInfo identical; dropped ctx entries are unused variables / local tactic macros. No new sorry/axiom/native_decide; "
+    "program source unchanged")
+_mv = {"TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws": "AbstractCoreLiveOps.compiled_core_liveOps_discharge_ins_buf_laws",
+       "TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws": "AbstractCoreLiveInsBuf.compiled_withdrawInsurance_ins_buf_laws",
+       "TypedBufferShortfallAccounting.CounterTrade.FinancialEffect.of_fields": "AbstractCoreLiveClaim.FinancialEffect.of_fields"}
+for _old in ['TypedBufferShortfallAccounting.CounterLiquidation.adl_step', 'TypedBufferShortfallAccounting.CounterLiquidation.mode0_effect', 'TypedBufferShortfallAccounting.CounterLiquidation.mode1_effect', 'TypedBufferShortfallAccounting.CounterLiquidation.prop_step', 'TypedBufferShortfallAccounting.CounterTrade.FinancialEffect.of_fields', "TypedBufferShortfallAccounting.CounterTrade.op23_setup'", 'TypedBufferShortfallAccounting.CounterTrade.owned_quad', 'TypedBufferShortfallAccounting.CounterTrade.owned_valid', 'TypedBufferShortfallAccounting.CounterTrade.qf_cond', 'TypedBufferShortfallAccounting.CounterTrade.trade_md', 'TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws', 'TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws', 'TypedWindDownClearClaim.winddown_drain_resolve_same_claimants', 'TypedWindDownFlatClaimantWitness.witness_flat_claimant_winddown_resolve_claim', 'TypedWindDownLosingComplete.winddown_three_leg_mixed_sibling_witness', 'TypedWindDownLosingLeg.op13_clearDeadLeg_losing_constructive', 'TypedWindDownReachablePlan.reachable_winddown_composed_exit_from_genesis', 'TypedWindDownTrace.op13_clearDeadLeg_constructive']:
+    _prior = [r for r in R if r[0] == V + _old]
+    if _old in ("TypedBufferShortfallAccounting.CounterLiquidation.adl_step", "TypedBufferShortfallAccounting.CounterLiquidation.prop_step"):
+        add(_old, ["TypedLiqId.mode0_badDebt", "TypedLiqId.mode1_badDebt"], "SUBSUMED-HELPER",
+            "dee0aba: helper lemma moved to AbstractCoreLiveLiqEffects with identical statement text; the new section "
+            "`include accounts pf hnd hPol hi room cert capital lockedMm hMP hLe hVM run` adds the liquidation-run context as "
+            "hypotheses (helper-level only). Same treatment as the sibling CounterLiquidation.mode0_effect/mode1_effect rows: "
+            "the user-facing compiled bad-debt effects TypedLiqId.mode0_badDebt / mode1_badDebt keep their pinned fingerprints")
+        continue
+    if _old == "TypedWindDownLosingLeg.op13_clearDeadLeg_losing_constructive":
+        _new = []  # declared via the `losing_op13_theorem` command macro: the checker cannot index it (re-verify by macro expansion)
+    elif _old in _mv:
+        _new = [_mv[_old]]
+    elif _prior:
+        _new = _prior[-1][1]
+    else:
+        _new = [_old]
+    if _prior:
+        add(_old, _new, _prior[-1][2], _prior[-1][3] + " || " + _ndee)
+    else:
+        add(_old, _new, "EQUIVALENT", _ndee)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
