@@ -1073,6 +1073,38 @@ add("TypedLiqForwardHelpers.settleAndRefreshLeg_exists", ["AbstractLiqForwardHel
     "`variable {d m p lp : Ptr} {s0 s t : SvmState} ...` adds nothing because every name in the statement is bound by its own "
     "binders (unreferenced section variables are not included)")
 
+# ---------------- 9d04fcd..d4fd1bd (Token2022Vault/CorePool, TradeOpen/Gov/CoreNi, CoreCpi/VaultCpi discharge, Incentives/Insurance specs collapses) ----------------
+_nd4f = ("d4fd1bd: insurance/buffer exit cone re-housed (AbstractInsuranceSpecs*, AbstractCoreCpi*, AbstractPoolDelayedExitGenesis, ...). "
+    "Statement text identical, or identical after (a) binders hoisted into section `variable`s with the same order and the same "
+    "hypotheses `include`d (handleWith*_end_to_end, core_dispatch_withdrawCollateral, withdrawK marketId), (b) local term macros: "
+    "insAccounts%/cursorChain%/poolChecks% moved from local to scoped with byte-identical bodies, paidPost(...) expands to the old "
+    "exact-payment conclusion (capital/totalCapital/vaultBalance -= amount, SPL vault -= amount, dest += amount, frame, baseline), "
+    "and `type_of% (withdrawK_marketId_run ...).1` is exactly the old live-matching-marketId conclusion. Dropped section "
+    "`include hSpLo hSpHi hK h` can only remove hypotheses. Reachable program defs (handleWithdraw(K), exitCapLimit, "
+    "commitExitQueue, cpiWithdrawInsurance, EVT/TAG/MAGIC consts, checkInsPool, PDA seed writers) have identical text (fingerprint "
+    "moved by name resolution only); EndToEndPoolHyps identical fields; pvAccounts/pvAccs/pvIx/recInitShares private->public "
+    "identical. Exact payout, exit-cap SPL credit, delay/timer gates, slippage minPayout, genesis reachability and CPI discharge "
+    "therefore unchanged. Token-2022 (#180) and governance rows unflagged. No new sorry/axiom/native_decide; program source unchanged")
+_mv = {"TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot": "AbstractInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot",
+       "TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer": "AbstractInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer",
+       "TypedCoreCpiDischarge.core_dispatch_withdrawCollateral": "AbstractCoreCpiDischarge.core_dispatch_withdrawCollateral",
+       "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end": "AbstractCoreCpiDischarge.handleWithdrawBuffer_end_to_end",
+       "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end": "AbstractCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+       "TypedCoreCpiDischarge.handleWithdrawK_end_to_end": "AbstractCoreCpiDischarge.handleWithdrawK_end_to_end",
+       "TypedCoreCpiDischarge.handleWithdraw_end_to_end": "AbstractCoreCpiDischarge.handleWithdraw_end_to_end",
+       "TypedInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId": "AbstractInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId"}
+for _old in ['TypedAgavePoolHistoryProjection.agaveTrace_general_pool_nav', 'TypedBufDelayedExitEndToEnd.buf_delayed_exit_end_to_end', 'TypedBufDelayedExitGenesis.buf_delayed_exit_from_genesis_other_users', 'TypedBufDelayedExitWdCore.bufWd_coreCpi', 'TypedBufDelayedExitWdEnd.bufWd_endToEnd', 'TypedBufferMintExact.compiled_bufferDeposit_pricing_and_cpi', 'TypedCoreCpiDischarge.core_dispatch_withdrawCollateral', 'TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end', 'TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end', 'TypedCoreCpiDischarge.handleWithdrawK_end_to_end', 'TypedCoreCpiDischarge.handleWithdraw_end_to_end', 'TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws', 'TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws', 'TypedCorePoolNavComplete.compiled_bufferDeposit_fair', 'TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws', 'TypedGenesisNonFlatExits.ins_delayed_request_and_withdraw_from_genesis', 'TypedIncentivesSpecs.incentives_claimEpoch_strictly_bounded', 'TypedInsCancelRequeueExit.ins_cancel_requeue_delayed_exit_end_to_end', 'TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end', 'TypedInsDelayedExitEndToEnd.ins_delayed_exit_end_to_end', 'TypedInsDelayedExitGenesis.ins_delayed_exit_from_genesis_other_users', 'TypedInsResolvedExitCommitReadback.commitTx_withdraw_spl_pay_lift', 'TypedInsResolvedExitCommitReadback.commitTx_withdraw_spl_settlement', 'TypedInsResolvedExitEndToEnd.ins_resolved_delayed_exit_end_to_end', 'TypedInsResolvedExitGenesis.ins_resolved_delayed_exit_from_genesis', 'TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot', 'TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer', 'TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace', 'TypedInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25', 'TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot', 'TypedInsuranceSpecs.compiled_deposit_binds_marketId', 'TypedInsuranceSpecs.compiled_deposit_minShares_and_latest_startSlot', 'TypedInsuranceSpecs.compiled_deposit_pricing_and_cpi', 'TypedInsuranceSpecs.compiled_insDeposit_refines_insPoolStep', 'TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep', 'TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId', 'TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer', 'TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay', 'TypedInsuranceSpecs.compiled_withdraw_consumes_pending', 'TypedInsuranceSpecs.compiled_withdraw_exact_payout', 'TypedInsuranceSpecs.compiled_withdraw_timer_gate', 'TypedInsuranceSpecs.depositSpec_of_run', 'TypedInsuranceSpecs.insuranceModule_depositK_rejects_truncated_minShares', 'TypedInsuranceSpecs.insuranceModule_deposit_enforces_ix_len', 'TypedInsuranceSpecs.insuranceModule_initPool_enforces_rent_floor_168', 'TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap', 'TypedInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId', 'TypedInsuranceSpecs.withdraw_cash_only_preserves_both', 'TypedInsuranceSpecs.withdraw_exact_payout_nonzero', 'TypedModuleMathAndIns.mktInsStepLaw_of_repayRecord', 'TypedVaultCpiDischarge.pv_coreFacts_offCurve', 'TypedVaultCpiDischarge.pv_coreFacts_pda', 'TypedVaultCpiDischarge.vault_withdraw_end_to_end_witness']:
+    _prior = [r for r in R if r[0] == V + _old]
+    _pr = _prior[-1] if _prior else None
+    _new = [_mv[_old]] if _old in _mv else (_pr[1] if _pr else [_old])
+    _ren = {"TypedInsuranceSpecs.": "AbstractInsuranceSpecs.", "TypedCoreCpiDischarge.": "AbstractCoreCpiDischarge.",
+            "TypedInsSlippageAndNoSat.": "AbstractInsSlippageAndNoSat.", "TypedIncentivesSpecs.": "AbstractIncentivesSpecs."}
+    _new = [next((n.replace(a, b) for a, b in _ren.items() if n.split("@")[0].replace(V, "").startswith(a)), n) for n in _new]
+    if _pr:
+        add(_old, _new, _pr[2], _pr[3] + " || " + _nd4f)
+    else:
+        add(_old, _new, "EQUIVALENT", _nd4f)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
