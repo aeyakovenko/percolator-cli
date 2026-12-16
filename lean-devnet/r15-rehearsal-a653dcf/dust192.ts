@@ -193,14 +193,15 @@ const h = (b: Buffer | null) => (b ? crypto.createHash("sha256").update(b).diges
   await cons("A2");
   // Dan (the owner of a dust leg) takes his money home
   { const p = await pf(dan), all = p.capital, tok0 = BigInt((await conn.getTokenAccountBalance(dan.tok)).value.amount);
-    const r = await go("A3.dan-withdraws-all", [L.appendLegMarkets(L.withdrawCollateral(P, VA, { portfolio: dan.pfl, owner: dan.kp.publicKey, destToken: dan.tok, amount: p.capital + p.totalLockedMm }), [MK])], [dan.kp]);
+    const r = await go("A3.dan-withdraws-all", [...((await legOf(dan)) ? [rf(dan)] : []), L.appendLegMarkets(L.withdrawCollateral(P, VA, { portfolio: dan.pfl, owner: dan.kp.publicKey, destToken: dan.tok, amount: p.capital + p.totalLockedMm }), [MK])], [dan.kp]);
     const p1 = await pf(dan), tok1 = BigInt((await conn.getTokenAccountBalance(dan.tok)).value.amount);
     if (isR15) row("A3.dan-withdraws-all", r.ok && p1.capital === 0n && p1.totalLockedMm === 0n && tok1 - tok0 === all, `Dan withdraws EVERYTHING ($${U(all)}) after the clear: ${r.ok ? `LANDED ${r.sig}` : `FAILED ${r.code}`}; portfolio capital $${U(p1.capital)} lockedMm $${U(p1.totalLockedMm)}`);
     else row("A3.dan-withdraws-all", !r.ok && p1.totalLockedMm >= E6, `CONTROL: Dan withdrawing capital + locked ($${U(p.capital + p.totalLockedMm)}) fails ${r.code} (${r.sig}): his minMm $${U(p1.totalLockedMm)} stays locked by the dust leg`); }
 
   // ---------------------------------------------------------------- B: the counterparty exits
   { const cap = await capU(alice), m0 = await mkt();
-    const r = await go("B1.alice-buys-back-from-lena", [rf(alice), rf(lena), buy(alice, lena, cap)], [alice.kp, lena.kp]);
+    // RefreshLeg only where a leg exists (a flat portfolio answers 125 legNotFound)
+    const r = await go("B1.alice-buys-back-from-lena", [rf(alice), ...((await legOf(lena)) ? [rf(lena)] : []), buy(alice, lena, cap)], [alice.kp, lena.kp]);
     const m1 = await mkt();
     if (isR15) row("B1.alice-exits", r.ok && !(await legOf(alice)) && m1.oiShort === m0.oiShort && m1.oiLong === m0.oiLong, `the counterparty: Alice buys back her whole short (${cap}) from Lena (NETTED; Lena flat after the clear -> hand-off, OI unchanged ${m0.oiShort} -> ${m1.oiShort} at maxOi): ${r.ok ? `LANDED ${r.sig}` : `FAILED ${r.code}`}; Alice ${await legStr(alice)}, Lena ${await legStr(lena)}`);
     else row("B1.alice-exits", !r.ok && r.code === 121, `CONTROL: Alice buys back her whole short (${cap}) from Lena (her counterparty, still a dust long): fails ${r.code} (${r.sig})`); }
