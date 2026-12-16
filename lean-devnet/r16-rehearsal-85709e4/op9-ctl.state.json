@@ -1,0 +1,99 @@
+{
+  "rows": {
+    "D0.code": {
+      "ok": true,
+      "text": "percolator_vault 7pqBs96BeNNRCr1vpvtaRHHY7LhWWmbEFkCT9kBB2kcR on chain sha256 593c60c71659f3d5… == the round-15 vault 593c60c7 (a5dd64b bytes, NO op 9) — CONTROL; vault lockup 60 / request delay 150 slots; ctx cooldown 150",
+      "at": "2026-12-16T04:58:48.795Z"
+    },
+    "B1.lockup": {
+      "ok": true,
+      "text": "bob's receipt b1 (998259 shares, ONE queued; deposited slot 533590138, lockup until 533590198): the keeper's op 9 in slot 533590157 failed 123 at ix#1 (46GWvN2J3XTEfiguvkugjQDENWkqDPmymBN2prnZprnDkiRBs9eLgCT2wrEDbwtCttZD5sYWpwEet1HVnagkjGjG) — expected 123 invalidInstruction (round-15 vault: no op 9)",
+      "code": 123,
+      "slot": "533590157",
+      "at": "2026-12-16T04:59:20.114Z"
+    },
+    "D.armed": {
+      "ok": true,
+      "text": "alice queued ALL 1996519886 shares (and the bed's LP receipt all 1099621024) and op 7 armed the AMM exit in the SAME tx (vcT3LaiWtg4uR7EBTUNpP8NhWwWvqYgdnnakw6uvKd4H3rMAKZ5BTLwZbKz6E2ZM7U8vxxWUFBhE6QypKb9edoC): pending 3096140911 of 3097140169 shares = 3101537763 atoms of NAV 3102538763 vs free capital 3055038775; after it 1001000 of equity carries totalIm 94999975 (a fifth: 200200) -> SHORTFALL; ctx exitRequestSlot 533590241, exitUnlockSlot 533590391 == alice's request unlock 533590391",
+      "at": "2026-12-16T04:59:40.176Z"
+    },
+    "A1.only-bob": {
+      "ok": true,
+      "text": "the cross unwound against the reduce-only AMM (LP flat), alice paid $1999.999999 by her own op 3 (ThLZi61RDDrT4WCg8ZCCZxrSJV542H8NwRsXPuUBxp4V97r1V7mcvRCFp5BmHZ6W5rp3FjuXBm6JCwpE6d8c56q), the bed's LP receipt by its owner's op 3 (4ce1QDsAcC8Tv7qqSBwQ4LtzQHKyRSfjRVJ1irHjrfahJ3iArYctuLDmCKDawokFVyQiiNx97ZsHZVxpKYdQJdCi); now ONLY bob's ONE share is queued (totalPendingShares 1; b1 unlock 533590298, matured): op 8 failed 515 at ix#1 (5QLc27uBQYBgEZAJhRUk1AmVfxYVScqP5HYvewK474FjF5zxcRAs4egMRrW5Pw6bgxVQtZjjWgQdu3Txyi77CP4m); the taker's inventory-increasing $20 buy failed 600 at ix#3 (5Lqjb24A4xp4K6s2r6avMX3zShEktApMrDCvBRMByqc1XkKV9qwPXYsQ3RQN4va6Fdnm6RzeXLkJSxofLZJf7MN4) — 600: the AMM stays reduce-only (#194)",
+      "at": "2026-12-16T05:00:45.344Z"
+    },
+    "A2.ctl-op9": {
+      "ok": true,
+      "text": "round-15 vault: the keeper's op 9 on bob's MATURED share failed 123 at ix#1 (ZJjgG25roscdkbfzBHNhPU5K7HDQpabyNL3vhpAvfp5EPeQkRf8xkJZvFsYyAAfEufrv1Vud3tFT3wJHKiPdJGQ) — 123 invalidInstruction: op 9 does not exist on these bytes",
+      "at": "2026-12-16T05:00:47.720Z"
+    },
+    "A3.ctl-forever": {
+      "ok": true,
+      "text": "150 slots later, bob still idle: op 8 failed 515 (39rSxeLxr9DSkBJ1HZhyd7tpJzaeYmSePTvcFxnkKxtMjv8AF23W684yE9n95yzTN119Hq8fd1Et4495SkCJbQZ7); the quote failed 600 (3kSaVdAV1BWWqBnwD5RGTr3DzM2Fa2QobLFM3uPS1d4Jw7noLmneqAde6XT6s4fcuVXop2zo8uVc18W7MNGSKGT5): on the round-15 bytes nothing but bob's own op 6 / op 3 can ever clear it",
+      "at": "2026-12-16T05:01:30.752Z"
+    },
+    "A4.ctl-bob-cancels": {
+      "ok": true,
+      "text": "only after BOB's own op 6 (mSgTJmxXTTfw2Rv9WZsK39eSgdmZBvW9tC59asZ1wZonWZN2SVVPSMPR4f9HmWfBVdSEHnZtqCo7DbeCm4z1SW6): op 8 LANDED (5buN9z3BsVwDt3T9cLETWrdkXuRTL7Zo4u294Qvw6jDaByxBEynHvyJrWt7hNmZwzP9cv2WJ41BCgp7Su1vxX65q), then (an LP erin deposits $60 so the entry cap has room) the quote LANDED (2or8cMgeATLkCvDoxPGnpmFjh4EJdRk3NpgiSASkfGz7kFtTzqBXsxsn8RN8QGdsabhv5K2FwzGS4dU6yUfLQ5F6): taker legs 0 -> long 400",
+      "at": "2026-12-16T05:02:03.881Z"
+    }
+  },
+  "sigs": {
+    "deposit.b1": "2n53bjFddUXPgNXqGsfPnV1gN6KYqdxMkstoX9rEF1X5EVunHNFSqemNMhL1hszzyt9pRmbwqbWY9sxGVmvD8rcy",
+    "request.b1+b2": "5BYP8XguorJZXwCcjwyNHZUmX8QWS8eguAnys8Fy1VdkzrkqoDt2XGaL38WfZQXkzrZGwuqqfccbBf8QCZtbZJEs",
+    "B1.op9-lockup": "46GWvN2J3XTEfiguvkugjQDENWkqDPmymBN2prnZprnDkiRBs9eLgCT2wrEDbwtCttZD5sYWpwEet1HVnagkjGjG",
+    "deposit.alice": "4gzWzPGgc6E2jHdw2qJPBe1oPZJk24NBpES2GsNumk4dcRNxBydz2Edod2DdM3rSoikmh4W6Bao6oYoCyeTDMqbt",
+    "D.alice-request-all+op7": "vcT3LaiWtg4uR7EBTUNpP8NhWwWvqYgdnnakw6uvKd4H3rMAKZ5BTLwZbKz6E2ZM7U8vxxWUFBhE6QypKb9edoC",
+    "A.alice-op3": "ThLZi61RDDrT4WCg8ZCCZxrSJV542H8NwRsXPuUBxp4V97r1V7mcvRCFp5BmHZ6W5rp3FjuXBm6JCwpE6d8c56q",
+    "A.bed-lp-op3": "4ce1QDsAcC8Tv7qqSBwQ4LtzQHKyRSfjRVJ1irHjrfahJ3iArYctuLDmCKDawokFVyQiiNx97ZsHZVxpKYdQJdCi",
+    "A1.op8": "5QLc27uBQYBgEZAJhRUk1AmVfxYVScqP5HYvewK474FjF5zxcRAs4egMRrW5Pw6bgxVQtZjjWgQdu3Txyi77CP4m",
+    "A1.quote": "5Lqjb24A4xp4K6s2r6avMX3zShEktApMrDCvBRMByqc1XkKV9qwPXYsQ3RQN4va6Fdnm6RzeXLkJSxofLZJf7MN4",
+    "A2.ctl-op9": "ZJjgG25roscdkbfzBHNhPU5K7HDQpabyNL3vhpAvfp5EPeQkRf8xkJZvFsYyAAfEufrv1Vud3tFT3wJHKiPdJGQ",
+    "A3.ctl-op8-later": "39rSxeLxr9DSkBJ1HZhyd7tpJzaeYmSePTvcFxnkKxtMjv8AF23W684yE9n95yzTN119Hq8fd1Et4495SkCJbQZ7",
+    "A3.ctl-quote-later": "3kSaVdAV1BWWqBnwD5RGTr3DzM2Fa2QobLFM3uPS1d4Jw7noLmneqAde6XT6s4fcuVXop2zo8uVc18W7MNGSKGT5",
+    "A4.ctl-bob-op6": "mSgTJmxXTTfw2Rv9WZsK39eSgdmZBvW9tC59asZ1wZonWZN2SVVPSMPR4f9HmWfBVdSEHnZtqCo7DbeCm4z1SW6",
+    "A4.ctl-op8": "5buN9z3BsVwDt3T9cLETWrdkXuRTL7Zo4u294Qvw6jDaByxBEynHvyJrWt7hNmZwzP9cv2WJ41BCgp7Su1vxX65q",
+    "A4.ctl-quote": "2or8cMgeATLkCvDoxPGnpmFjh4EJdRk3NpgiSASkfGz7kFtTzqBXsxsn8RN8QGdsabhv5K2FwzGS4dU6yUfLQ5F6",
+    "deposit.erin": "4dSVnFYEqiYvKJyYFE2nQjtidcFBa97m51vpfhK113wuYdhnakqgLYDGaUAeMG8e5VAfwJiPCqtC3UwADqiKtTQ"
+  },
+  "keeperSigs": [
+    "46GWvN2J3XTEfiguvkugjQDENWkqDPmymBN2prnZprnDkiRBs9eLgCT2wrEDbwtCttZD5sYWpwEet1HVnagkjGjG",
+    "5QLc27uBQYBgEZAJhRUk1AmVfxYVScqP5HYvewK474FjF5zxcRAs4egMRrW5Pw6bgxVQtZjjWgQdu3Txyi77CP4m",
+    "ZJjgG25roscdkbfzBHNhPU5K7HDQpabyNL3vhpAvfp5EPeQkRf8xkJZvFsYyAAfEufrv1Vud3tFT3wJHKiPdJGQ",
+    "39rSxeLxr9DSkBJ1HZhyd7tpJzaeYmSePTvcFxnkKxtMjv8AF23W684yE9n95yzTN119Hq8fd1Et4495SkCJbQZ7",
+    "5buN9z3BsVwDt3T9cLETWrdkXuRTL7Zo4u294Qvw6jDaByxBEynHvyJrWt7hNmZwzP9cv2WJ41BCgp7Su1vxX65q"
+  ],
+  "keeper0": {
+    "sol": "0",
+    "tok": "0"
+  },
+  "otherMint": "2GFY6uZptWuEWaifBtTkfbyKirfhq9CDofejK375N5FH",
+  "daveOther": "3rSWUoYy38kFmQPJYX6awGbtcW1zpGvXJdfQuTWBZZ9f",
+  "carol2": "3Bc5Uxwevn87turXs3oFFVjbqvdYuekTVhJEc4eHtrNS",
+  "setup": {
+    "at": "2026-12-16T04:59:12.744Z",
+    "rent": 721000
+  },
+  "exitArmed": {
+    "sig": "vcT3LaiWtg4uR7EBTUNpP8NhWwWvqYgdnnakw6uvKd4H3rMAKZ5BTLwZbKz6E2ZM7U8vxxWUFBhE6QypKb9edoC",
+    "requestSlot": "533590241",
+    "unlockSlot": "533590391",
+    "aliceUnlock": "533590391"
+  },
+  "alicePaid": "1999999999",
+  "inv": {
+    "alice paid": true,
+    "end": true
+  },
+  "harnessNotes": [
+    {
+      "row": "A4.ctl-bob-cancels",
+      "first": {
+        "ok": false,
+        "text": "only after BOB's own op 6 (mSgTJmxXTTfw2Rv9WZsK39eSgdmZBvW9tC59asZ1wZonWZN2SVVPSMPR4f9HmWfBVdSEHnZtqCo7DbeCm4z1SW6): op 8 LANDED (5buN9z3BsVwDt3T9cLETWrdkXuRTL7Zo4u294Qvw6jDaByxBEynHvyJrWt7hNmZwzP9cv2WJ41BCgp7Su1vxX65q), the quote LANDED (3KhyEPwu1jyrvh1rtehSYBzJwhKBS5RjF4xaFZnMmhdVAy5usRqFGoan5wNF9NnTjAPT2QGbBmcZmY2w2a3CWQaV)",
+        "at": "2026-12-16T05:01:34.394Z"
+      },
+      "why": "harness: the first A4 quote was sent with the vault holding ~$2 of equity (alice and the bed LP gone): it failed 603 utilCapExceeded (3KhyEPwu…). Redone: an LP (erin) deposits $60 first and the row requires the taker to hold a new leg"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# 2026-12-16T04:52:51Z r16.sh op9; branch HEAD 9ffeaa0; op9.ts sha256 3e6389634fdc8b08  
+04:52:52.604 #194 OP 9 CHECK (new) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-new/manifest-op9-new.json; vault pvk9EgfzA3bRW6X3Zvy5ULcny8jQJJfCFHtH3PVMwYx (program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1), LP 6ZVeWArNK4uciGU7FVMB1L1FXmyrhATVTPqFt8HgUWjH, ctx 6m6rhU3GP3Gio2PRdTZyirTqtzgpN9oJWA2ov3ohfUgK; keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw (SOL only, empty USDC ATA)
+04:52:52.640   vault NAV $3128.132986 (capital $3080.872849 + lockedMm $47.260137), totalIm $94.520273, 3113052071 shares; LP legs: BTC short 19000, ETH long 633333
+04:52:55.398   tx deposit.c5a: 46dVmChcmhjrxLwdhcWmq7PXGWKzK2AJwrxFGTX25tsZ5GgGuAzSiRBRWYrkKQkrHbHAtTDbyhuSZ3o7QcxgXsAw
+04:52:57.858   tx deposit.c5b: 4TL78QGGLHZokMpdabu93U8Mje18Wut91LtN1WPn744ZAGc4txPaK7j5UeXQdBrx6F1wukCtdFWSZSfACURDxoEC
+04:53:00.334   tx deposit.c6a: 2Z5U9VpgFfGhSsCcTnqcrZeMe3JGzvk2ua4oggia3DUj8x4LRnSNu34BpaAcQb15nXr2FavsgeFK74U9niduskfB
+OP9 ERR Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 8: custom program error: 0x1. 
+Logs: 
+[
+  "Program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1 invoke [1]",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk invoke [2]",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [3]",
+  "Program log: Error: insufficient funds",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 192 of 983394 compute units",
+  "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x1",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk consumed 1850 of 985052 compute units",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk failed: custom program error: 0x1",
+  "Program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1 consumed 6704 of 989906 compute units",
+  "Program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1 failed: custom program error: 0x1"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 192 of 983394 compute units | Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x1 | Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk consumed 1850 of 985052 compute units | Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk failed: custom program error: 0x1 | Program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1 consumed 6704 of 989906 compute units | Program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1 failed: custom program error: 0x1
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/scripts/_lean-lib.ts:155:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async sendLive (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:118:42)
+    at async deposit (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:214:3)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:295:53)
+exit=1

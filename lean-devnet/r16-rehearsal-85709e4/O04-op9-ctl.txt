@@ -1,0 +1,9 @@
+# 2026-12-16T05:01:56Z r16.sh op9; branch HEAD b27585b; op9.ts sha256 92e086c5f294c67e  
+05:01:57.199 #194 OP 9 CHECK (ctl) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-ctl/manifest-op9-ctl.json; vault HSrQrDWwuvrDBMuC7YSQhFPANhJeTQvnZY38dBvLHa9w (program 7pqBs96BeNNRCr1vpvtaRHHY7LhWWmbEFkCT9kBB2kcR), LP HhCQCnCv15hJV8Dk5m6rfRDdbYcBKbNytyLRbisQJP4, ctx Bk3cWJ3ww2Nj4rNe4ars9Y6xhYnFBm47N43F3DyW6YLB; keeper 6Qm4KJee5sswqKMi8Uyw11Gj2TrtvEy83yTT8PB9zL8E (SOL only, empty USDC ATA)
+05:01:57.243   vault NAV $2.331014 (capital $2.331014 + lockedMm $0.000000), totalIm $0.000000, 999259 shares; LP legs: 
+05:02:02.509   tx deposit.erin: 4dSVnFYEqiYvKJyYFE2nQjtidcFBa97m51vpfhK113wuYdhnakqgLYDGaUAeMG8e5VAfwJiPCqtC3UwADqiKtTQ
+05:02:03.834   sent A4.ctl-quote without preflight: LANDED in slot 533590842 (2or8cMgeATLkCvDoxPGnpmFjh4EJdRk3NpgiSASkfGz7kFtTzqBXsxsn8RN8QGdsabhv5K2FwzGS4dU6yUfLQ5F6)
+05:02:03.881 PASS A4.ctl-bob-cancels: only after BOB's own op 6 (mSgTJmxXTTfw2Rv9WZsK39eSgdmZBvW9tC59asZ1wZonWZN2SVVPSMPR4f9HmWfBVdSEHnZtqCo7DbeCm4z1SW6): op 8 LANDED (5buN9z3BsVwDt3T9cLETWrdkXuRTL7Zo4u294Qvw6jDaByxBEynHvyJrWt7hNmZwzP9cv2WJ41BCgp7Su1vxX65q), then (an LP erin deposits $60 so the entry cap has room) the quote LANDED (2or8cMgeATLkCvDoxPGnpmFjh4EJdRk3NpgiSASkfGz7kFtTzqBXsxsn8RN8QGdsabhv5K2FwzGS4dU6yUfLQ5F6): taker legs 0 -> long 400
+05:02:03.977   invariant after end: totalPendingShares 0 == sum 0 over 2 receipts; @slot 533590843 V=$669.462239 SPL=$669.462239 C=$228.694237 I=$400.000000 R=$0.000000 Rew=$0.768002 B=$40.000000 -> OK
+05:02:03.993 #194 OP 9 CHECK (ctl): 7 rows PASS, 0 FAIL; @slot 533590844 V=$669.462239 SPL=$669.462239 C=$228.694237 I=$400.000000 R=$0.000000 Rew=$0.768002 B=$40.000000 (state /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-ctl.state.json)
+exit=0

@@ -1,0 +1,4 @@
+EvCXmJGhQ1mnC1FyBJRiFpPWAWqSG8GfT5yxNyB99Kfp: keeper pid 505859 stopped
+77nadsgdtuz6ihGb1CZGX2HFFHf8juj26wEq4542rBuk: keeper pid 505860 stopped
+liquidator pid 505875 stopped
+exit=0

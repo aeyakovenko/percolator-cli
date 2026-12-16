@@ -1,0 +1,4 @@
+05:05:02.588 driver resumed (/tmp/lean-r16-fl/targets.json)
+05:05:04.621 SETUP VC: InitPortfolio + DepositCollateral $10.000000 | 5rBSZEGCSjGiGmhW3EFLhWudaHfw1BS9G2tSxTiYdQ2YLsyjYQP3dVbxshRicjSejduVaiusP7N6VdAMQy4xfevK
+05:05:05.819 SETUP VC: short 2654 BTC against the vault's OracleAmm | 51f57fNcqdY5ra3bWPvXkfJD4AKAxjzaqwXcRyw9eDWg5A2HXp326DkWwcsRsipxqLUXqpBC1z2N15N9ptvguxnh
+05:05:05.845 victim VC EKgnykG9DkmKXqvHSpBnmxMDfYLghUJxLKfp78Y8nXMG: $10.000000 deposited, short 2654 BTC (notional $139.998500), capital $6.374054 + locked $3.499963 = $9.874017 -> 14.17x; below maintenance after ~4.55 %, bankrupt after ~7.05 % against it

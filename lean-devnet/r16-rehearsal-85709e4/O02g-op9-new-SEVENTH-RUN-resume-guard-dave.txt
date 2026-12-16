@@ -1,0 +1,7 @@
+# 2026-12-16T04:58:22Z r16.sh op9; branch HEAD b27585b; op9.ts sha256 188ceb485e9cafee  
+04:58:23.368 #194 OP 9 CHECK (new) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-new/manifest-op9-new.json; vault pvk9EgfzA3bRW6X3Zvy5ULcny8jQJJfCFHtH3PVMwYx (program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1), LP 6ZVeWArNK4uciGU7FVMB1L1FXmyrhATVTPqFt8HgUWjH, ctx 6m6rhU3GP3Gio2PRdTZyirTqtzgpN9oJWA2ov3ohfUgK; keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw (SOL only, empty USDC ATA)
+04:58:23.397   vault NAV $3112.285866 (capital $3065.028080 + lockedMm $47.257786), totalIm $94.515571, 3097140167 shares; LP legs: BTC short 19000, ETH long 633333
+OP9 ERR TypeError: Cannot read properties of null (reading 'pendingWithdrawShares')
+    at <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:265:46)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+exit=1

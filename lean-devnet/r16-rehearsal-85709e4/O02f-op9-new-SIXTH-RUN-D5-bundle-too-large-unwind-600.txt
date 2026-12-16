@@ -1,0 +1,62 @@
+# 2026-12-16T04:53:26Z r16.sh op9; branch HEAD 9ffeaa0; op9.ts sha256 5788b114f98f46cb  
+04:53:26.868 #194 OP 9 CHECK (new) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-new/manifest-op9-new.json; vault pvk9EgfzA3bRW6X3Zvy5ULcny8jQJJfCFHtH3PVMwYx (program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1), LP 6ZVeWArNK4uciGU7FVMB1L1FXmyrhATVTPqFt8HgUWjH, ctx 6m6rhU3GP3Gio2PRdTZyirTqtzgpN9oJWA2ov3ohfUgK; keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw (SOL only, empty USDC ATA)
+04:53:26.897   vault NAV $3143.132986 (capital $3095.872849 + lockedMm $47.260137), totalIm $94.520273, 3127979753 shares; LP legs: BTC short 19000, ETH long 633333
+04:53:30.484   tx deposit.c6b: 3PVzmjNSyKHQezzQbzRAs65GLB9EHefz8HjxomjVetHxhmkCaRPi3po8GjnZdJ1QMtVqmMVLniJNm2R43rbFBW5X
+04:53:32.829   tx request.c5c6-twins: 9RLcd2JNADxgL1F4fLyy2UwWkggrMgitJZjE5LrHUp4KT7qvqFWwmfwD9nzHGnwT4gr4TjJRrrukf3fdbv8Govh
+04:53:32.978   move BTC: Error: Simulation failed. Message: Transaction simulation failed: Error processing Instruction 2: custom program error: 0x7e. Logs: [ "Program ComputeBudget1111
+04:54:15.173   BTC mark $49495.050000 -> $49000.099500 (-100 bps asked)
+04:54:19.177   sent C1.cap-binds.op9-first.pair without preflight: LANDED in slot 533588902 (22sx3Qpao5738eGT2S3uQNQgHv5XotgHhuwwCJDHJry9VjDaL2tZrbzq5nB9Vgw1e88DFEiP6ZwwGL59cVYAGqC5)
+04:54:19.204 PASS C1.cap-binds.op9-first: NAV ROSE after the request (BTC moved against the cross, for the LP; the LP's gain realised by the tx's own RefreshLegs): twins c5a/c5b, 4975894 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $5.014937 (simulated after the in-tx crank + RefreshLegs) -> the CAP binds (wanted: cap). Same-state simulation on twin c5a: op 9 pays $4.999999, op 3 by the owner $4.999999 (client pvSettlePayout $4.999999). Sent [op 9 (A), op 3 (B)] in one tx LANDED (22sx3Qpao5738eGT2S3uQNQgHv5XotgHhuwwCJDHJry9VjDaL2tZrbzq5nB9Vgw1e88DFEiP6ZwwGL59cVYAGqC5): op 9 paid $4.999999 to carol's ATA, op 3 paid $4.999999 to her second account
+04:54:23.184   sent C2.cap-binds.op3-first.pair without preflight: LANDED in slot 533588919 (Jx6bQtqut1QoWr2dmEqShu2wWBsorpQP9R8cAsHfJjwcgnkAqUdeekk42yeGwZKVJpkNsLmTzNiispNBmNTRdoH)
+04:54:23.200 PASS C2.cap-binds.op3-first: NAV ROSE after the request: twins c6a/c6b, 4975894 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $5.014984 (simulated after the in-tx crank + RefreshLegs) -> the CAP binds (wanted: cap). Same-state simulation on twin c6a: op 9 pays $4.999999, op 3 by the owner $4.999999 (client pvSettlePayout $4.999999). Sent [op 3 (A), op 9 (B)] in one tx LANDED (Jx6bQtqut1QoWr2dmEqShu2wWBsorpQP9R8cAsHfJjwcgnkAqUdeekk42yeGwZKVJpkNsLmTzNiispNBmNTRdoH): op 9 paid $4.999999 to carol's ATA, op 3 paid $4.999999 to her second account
+04:54:25.555   tx deposit.c7a: 4X9pURtej8ui1jMgZiZDas5E1cgR1GRY6wmNYnNHnk8AL2FZBhCKUEdZmQTLez9sxsRxceXvzvz74jWNSruorr2h
+04:54:28.477   tx deposit.c7b: 65UfWVthYiJWYVMWFxznexSYyHFayp1xJjtcZvkNFKXJwCmc6PkHFutGkgkMee2mFLB3gHanyyRGdV8GkJ3GW9eK
+04:54:30.853   tx request.c7-twins: 5YS3xQAEqrEMUrEMaDPWsYyzgYgto8RyQEDYmiqc8KzE85uvgSrNgX41PLZf9m52vZs4H8jzHt1bsWF2JRZq9nz5
+04:55:12.146   BTC mark $49000.099500 -> $49490.100495 (100 bps asked)
+04:55:16.091   sent C3.live-binds.op9-first.pair without preflight: LANDED in slot 533589139 (5Dr1UAE7JGEprxWNqGCPmMQM8rKH942K97eXgLQW4ur7Waj18XVUUu3bxoKK94wogogAooq4AV6tRGCNkfpFaWsq)
+04:55:16.113 PASS C3.live-binds.op9-first: NAV FELL after the request (BTC moved for the cross, against the LP; the LP's loss settled by the tx's own RefreshLegs): twins c7a/c7b, 4960978 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $4.985208 (simulated after the in-tx crank + RefreshLegs) -> LIVE binds (wanted: live). Same-state simulation on twin c7a: op 9 pays $4.985208, op 3 by the owner $4.985208 (client pvSettlePayout $4.985208). Sent [op 9 (A), op 3 (B)] in one tx LANDED (5Dr1UAE7JGEprxWNqGCPmMQM8rKH942K97eXgLQW4ur7Waj18XVUUu3bxoKK94wogogAooq4AV6tRGCNkfpFaWsq): op 9 paid $4.985208 to carol's ATA, op 3 paid $4.985208 to her second account
+04:55:20.003   sent C4.live-binds.op3-first.pair without preflight: LANDED in slot 533589155 (2ooBje47VCK6Cap7Qzfx4L99F4vYs2FbFH3umUbkACD9fFovPFnaKYJsz4wwYykgAvtwotmA6j5Pmff2AF8fKCU)
+04:55:20.024 PASS C4.live-binds.op3-first: NAV FELL after the request: twins c4a/c4b, 4961173 shares each queued in ONE tx (exitCapPayout $4.999999 each); now live $4.985404 (simulated after the in-tx crank + RefreshLegs) -> LIVE binds (wanted: live). Same-state simulation on twin c4a: op 9 pays $4.985404, op 3 by the owner $4.985404 (client pvSettlePayout $4.985404). Sent [op 3 (A), op 9 (B)] in one tx LANDED (2ooBje47VCK6Cap7Qzfx4L99F4vYs2FbFH3umUbkACD9fFovPFnaKYJsz4wwYykgAvtwotmA6j5Pmff2AF8fKCU): op 9 paid $4.985404 to carol's ATA, op 3 paid $4.985404 to her second account
+04:55:20.062   invariant after C rows: totalPendingShares 5989559 == sum 5989559 over 5 receipts; @slot 533589157 V=$3717.057906 SPL=$3717.057906 C=$3276.297899 I=$400.000000 R=$0.000005 Rew=$0.760002 B=$40.000000 -> OK
+04:55:22.340   tx D.alice-request-all+op7: 3reC92QJhL2GmMFxDHNMREm2Hx3BHwpQ9FP6qEP64d8EhuZpvn7ykM8YMLc69soUthGddhqyn4MCP2f3g4NyQ2Be
+04:55:22.379 PASS D.armed: alice queued ALL 1996519884 shares (and the bed's LP receipt all 1099621024) and op 7 armed the AMM exit in the SAME tx (3reC92QJhL2GmMFxDHNMREm2Hx3BHwpQ9FP6qEP64d8EhuZpvn7ykM8YMLc69soUthGddhqyn4MCP2f3g4NyQ2Be): pending 3102130467 of 3103129725 shares = 3117281725 atoms of NAV 3118285864 vs free capital 3071028078; after it 1004139 of equity carries totalIm 94515571 (a fifth: 200827) -> SHORTFALL; ctx exitRequestSlot 533589165, exitUnlockSlot 533589315 == alice's request unlock 533589315
+04:55:22.386   D5 expectations: dave's request (4991299 shares) matured at slot 533587826 (< exitUnlockSlot 533589315); alice's request unlocks at 533589315. Every shot from unlock-8 to unlock+1 that reaches op 8: op 9 (dave) PASSES at its index, op 8 FAILS 515 (alice's request still queued, matured or not); none lands.
+04:55:56.668   send: Error: Transaction too large: 1273 > 1232
+04:55:58.113   send: Error: Transaction too large: 1273 > 1232
+04:55:58.312 FAIL D5.bundle: #189 stays closed with op 9: [push + crank + RefreshLegs + DepositVault $3639.859580 by mallory (cures the shortfall) + op 9 of dave's MATURED request + op 8] fired around exitUnlockSlot 533589315: 0 shots, NONE landed; 0 reached op 8 (op 9 passed before it) and ALL failed 515 there (0 before the unlock, 0 in slot unlock - 1: -); failed before op 8 (live-mark race): none; dropped 0. After: dave still queued (4991299: every shot rolled back), exit armed (533589165)
+04:56:00.708   sent B4.op9-to-keeper without preflight: failed on chain with 111 at ix#1 in slot 533589326 (4BR1EYBfgfWH5QcwMevxhRvbZYc3FXChzufCr6eGkf5ak26LasntbF19HRfSpLrbSDZSPc6dkga6eubLosVWcHa7)
+04:56:00.709 PASS B4.to-keeper: dave's MATURED request paid to the KEEPER's USDC ATA: op 9 failed 111 at ix#1 (4BR1EYBfgfWH5QcwMevxhRvbZYc3FXChzufCr6eGkf5ak26LasntbF19HRfSpLrbSDZSPc6dkga6eubLosVWcHa7) — 111 ownerMismatch (destTok.owner != receipt.owner)
+04:56:03.180   sent B5.op9-owner-keeper without preflight: failed on chain with 111 at ix#1 in slot 533589336 (2t58LQTuF69PTbPowUddKc3Zge9VWZN9CLmK61U2b6TkXEi9ip1phokDa4Nfec9QcKkLL6979EGkq2djvpHhCxHq)
+04:56:03.180 PASS B5.owner-keeper: the same with the KEEPER's wallet as the owner account: op 9 failed 111 at ix#1 (2t58LQTuF69PTbPowUddKc3Zge9VWZN9CLmK61U2b6TkXEi9ip1phokDa4Nfec9QcKkLL6979EGkq2djvpHhCxHq) — 111 (receipt.owner != owner)
+04:56:06.043   sent B6.op9-wrong-mint without preflight: failed on chain with 112 at ix#1 in slot 533589348 (5fFYAPxt4EArc1mJWeWTVAf9C6cUubu7BaeSviLe9Pq1goQanZZeZTdcs3kTSocbMM1ynWBNxFUkgUtScD8Z6EGf)
+04:56:06.044 PASS B6.wrong-mint: paid to dave's OWN token account of ANOTHER mint (AEW6YbzyrTz9n9hKwiMGzMCwE6MWwfvByPztnAQwcVCF): op 9 failed 112 at ix#1 (5fFYAPxt4EArc1mJWeWTVAf9C6cUubu7BaeSviLe9Pq1goQanZZeZTdcs3kTSocbMM1ynWBNxFUkgUtScD8Z6EGf) — 112 mintMismatch
+04:56:08.460   sent B7.op9-op9-one-tx without preflight: failed on chain with 100 at ix#8 in slot 533589357 (3hiVNJPVgHj1N6gYaPXgocshH7Sm8QCB4VsWqUn1y5DxwEs2n9cTPDMeeyHWzLGMPnkHX6mc9J79NqujoofgnRgZ)
+04:56:08.489 PASS B7.double-in-one-tx: [op 9, op 9] on dave's whole request in ONE tx: failed 100 at ix#8 (the SECOND op 9: the first closed the receipt) (3hiVNJPVgHj1N6gYaPXgocshH7Sm8QCB4VsWqUn1y5DxwEs2n9cTPDMeeyHWzLGMPnkHX6mc9J79NqujoofgnRgZ); dave's ATA unchanged ($0.000000), the request still queued (rolled back)
+04:56:11.986   sent B8.op9-dave without preflight: LANDED in slot 533589368 (5LoSXS9rFApmUZayN2refDUxVFd2e2uSyyQTAFPzWpJHWZbPqjhcF81Bhxe6rHgrXg2DaLN2B6qCdtn2827iCRyx)
+04:56:14.417   sent B8.op9-dave-again without preflight: failed on chain with {"InstructionError":[1,"IllegalOwner"]} at ix#1 in slot 533589381 (4Y3y29RfKdq8pw36jevSe7xp1r2iVfm2JiAWyYzx7gwXJ4SCKpA1svHEsMG1nkQmTrpAiKZnU8G9ECeHSSi53Abe)
+04:56:14.426 PASS B8.settle-dave: the keeper's op 9 on dave's whole matured request LANDED (5LoSXS9rFApmUZayN2refDUxVFd2e2uSyyQTAFPzWpJHWZbPqjhcF81Bhxe6rHgrXg2DaLN2B6qCdtn2827iCRyx): dave's ATA +$4.999999 == pvSettlePayout min(live, cap) $4.999999 (cap $4.999999); the receipt CLOSED, its 721000 lamports of rent to DAVE's wallet (+721000). op 9 again: failed {"InstructionError":[1,"IllegalOwner"]} at ix#1 (4Y3y29RfKdq8pw36jevSe7xp1r2iVfm2JiAWyYzx7gwXJ4SCKpA1svHEsMG1nkQmTrpAiKZnU8G9ECeHSSi53Abe) — nothing paid twice ($0.000000)
+04:56:14.507   invariant after B8: totalPendingShares 3097139168 == sum 3097139168 over 4 receipts; @slot 533589383 V=$3712.057907 SPL=$3712.057907 C=$3271.297900 I=$400.000000 R=$0.000005 Rew=$0.760002 B=$40.000000 -> OK
+04:56:17.058   sent B9.op9-bob-b2 without preflight: LANDED in slot 533589392 (4fBCmbvNdDdv8s8564j3WMkhJx2GxvkFJdiwAPmjHQKRE8K3Gv3f9WhPuU3eJxwTLzwq6Ua9QCuLX3kzwLMto1VC)
+04:56:17.101 PASS B9.bob-whole: bob's whole $1 receipt b2 (998259 shares queued, matured) settled by the KEEPER (bob signs nothing) (4fBCmbvNdDdv8s8564j3WMkhJx2GxvkFJdiwAPmjHQKRE8K3Gv3f9WhPuU3eJxwTLzwq6Ua9QCuLX3kzwLMto1VC): bob's ATA +$0.999999 == prediction $0.999999; receipt closed, its rent 721000 lamports to BOB's wallet (+721000)
+04:56:17.155   invariant after B9: totalPendingShares 3096140909 == sum 3096140909 over 3 receipts; @slot 533589393 V=$3711.057908 SPL=$3711.057908 C=$3270.297901 I=$400.000000 R=$0.000005 Rew=$0.760002 B=$40.000000 -> OK
+04:56:17.340   unwind BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 7: custom program error: 0x258. 
+Logs: 
+[
+  
+04:56:19.022   unwind BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 7: custom program error: 0x258. 
+Logs: 
+[
+  
+04:56:20.717   unwind BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 7: custom program error: 0x258. 
+Logs: 
+[
+  
+04:56:22.377   unwind BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 7: custom program error: 0x258. 
+Logs: 
+[
+  
+exit=143

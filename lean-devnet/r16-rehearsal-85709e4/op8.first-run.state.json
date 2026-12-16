@@ -1,0 +1,156 @@
+{
+  "rows": {
+    "D0.code": {
+      "ok": true,
+      "text": "percolator_vault rnssV57WQTnxUUQYsNvLvAoTmeuTSNv2hWU61mdwpem on chain 69120 B sha256 abffc0196a2bdc86… == the 85709e4 pin (#194 op 9; op 8 = #181 + #189 unchanged); ctx cooldown 300 slots, exitRequestSlot 0",
+      "at": "2026-12-16T05:03:59.846Z"
+    },
+    "D1.nothing": {
+      "ok": true,
+      "text": "nothing queued (totalPendingShares 0), no exit pending: op 8 passed the VAULT and the matcher answered 608 exitNotPending at ix#1 (S5FDi22EvC8UxyzugBtK5umYsEqzS4Q8CULz3m8DmH1g1TQbqWckvDekSDqG7g8aL1RkU7JNWsvNaiznbtLKL3D); client 85709e4 (== a5dd64b's op 7 / 8 gates): op 7 512, op 8 pass; round 13's gate (pre-#181): op 8 pass",
+      "code": 608,
+      "ix": 1,
+      "sig": "S5FDi22EvC8UxyzugBtK5umYsEqzS4Q8CULz3m8DmH1g1TQbqWckvDekSDqG7g8aL1RkU7JNWsvNaiznbtLKL3D",
+      "slot": "533591350",
+      "at": "2026-12-16T05:04:05.434Z"
+    },
+    "invariant.D2": {
+      "ok": true,
+      "text": "after D2: totalPendingShares 997696 == sum of the queued shares of the vault's 2 receipt(s) 997696; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T05:04:13.838Z"
+    },
+    "D2.dust": {
+      "ok": true,
+      "text": "the funder's $1 dust queued (pending 997696 of 1322397124 shares = 999785 atoms of NAV 1325166813 vs free capital 1263225599; after it 1324167028 of equity carries totalIm 123882427 (a fifth: 264833405) -> no shortfall): op 7 failed 517 insufficientLiquidity (Tw5gvvap3LPnUWbDBa5o5ND7BaKADQbA2LAaTCffLvKJyFAuaRzANvjty5wFQ1fKyBX2qm94ZTaRDiJXYvZdNjD); op 8 failed 515 withdrawAlreadyPending at ix#1 = the VAULT (5yBJ2cmr35bnNBetcS45fx4ZfJnxxde9g9ZtdkfQzi8wUYWdJhjYfuSFacfBby9swU5gyg54ZLH7JgYwgsiSjDev) — round 13's vault let this through to the matcher (608); client 85709e4 (== a5dd64b's op 7 / 8 gates): op 7 517, op 8 515; round 13's gate (pre-#181): op 8 pass",
+      "op7": 517,
+      "op8": 515,
+      "ix": 1,
+      "sig7": "Tw5gvvap3LPnUWbDBa5o5ND7BaKADQbA2LAaTCffLvKJyFAuaRzANvjty5wFQ1fKyBX2qm94ZTaRDiJXYvZdNjD",
+      "sig8": "5yBJ2cmr35bnNBetcS45fx4ZfJnxxde9g9ZtdkfQzi8wUYWdJhjYfuSFacfBby9swU5gyg54ZLH7JgYwgsiSjDev",
+      "at": "2026-12-16T05:04:16.191Z"
+    },
+    "invariant.D3 prize request": {
+      "ok": true,
+      "text": "after D3 prize request: totalPendingShares 1322396124 == sum of the queued shares of the vault's 2 receipt(s) 1322396124; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T05:04:19.831Z"
+    },
+    "D3.shortfall": {
+      "ok": true,
+      "text": "the LP prize receipt queued ALL 1321398428 shares (2R5Nibn4DhjAHaHtdsSMgcw3AtF4xmGXdpgVGb7cQ47sXCYkCz3AcHjB58fHxKe28i5emngZyRGCh9K8nbigpBYm): pending 1322396124 of 1322397124 shares = 1325261381 atoms of NAV 1325262384 vs free capital 1263323558; after it 1003 of equity carries totalIm 123877652 (a fifth: 200) -> SHORTFALL; op 8 failed 515 at ix#1 (baozzSFZMkoj2JSA7TWqbFT3GNAecfTJ2R8KFSvxxfb43Ag7pSBTiCWWJHiWBmUV9mYJsSxDEWu5PuzpU7wH5ae); the signer's op 7 LANDED (65kTmMxqxGCvgcC64vRCDMjKdNvL5is8SwWNYG3HSUe3U6dgvXiqJHAijzQzsCRQsv51EB258EBr3vLiHyUTMLpW): ctx.exitRequestSlot 533591420, exitUnlockSlot 533591720 (+ cooldown 300); op 7 again 607 exitAlreadyPending (31ECuZrCdCLJGYqHbq6v3TdoHtNJ8c6v1g2XHHDMaAcxpTVtcJRecf7Bz6BRUynH1FCMtN3BFj2cDCyTP18997EX)",
+      "op8": 515,
+      "exit": {
+        "requestSlot": "533591420",
+        "unlockSlot": "533591720"
+      },
+      "at": "2026-12-16T05:04:23.259Z"
+    },
+    "D4.before-unlock": {
+      "ok": true,
+      "text": "exit pending, slot 533591429 < exitUnlockSlot 533591720 (291 slots before): op 8 failed 515 at ix#1 (5n8ojQwW7G2u9yBHEigMWmkJgFosPWs6GwXpkkFXZV3MmMyKrnLKDBUQ5jneYDXfHhTpdk6s1PDx4KZW23oVq9XX); client 85709e4 (== a5dd64b's op 7 / 8 gates): op 7 pass, op 8 515; round 13's gate (pre-#181): op 8 515",
+      "code": 515,
+      "slot": "533591429",
+      "at": "2026-12-16T05:04:24.499Z"
+    },
+    "invariant.D5 cycle 1 restored": {
+      "ok": true,
+      "text": "after D5 cycle 1 restored: totalPendingShares 997696 == sum of the queued shares of the vault's 2 receipt(s) 997696; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T05:05:34.880Z"
+    },
+    "invariant.D5 cycle 2 restored": {
+      "ok": true,
+      "text": "after D5 cycle 2 restored: totalPendingShares 997696 == sum of the queued shares of the vault's 2 receipt(s) 997696; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T05:05:45.234Z"
+    },
+    "invariant.D5 cycle 3 restored": {
+      "ok": true,
+      "text": "after D5 cycle 3 restored: totalPendingShares 997696 == sum of the queued shares of the vault's 2 receipt(s) 997696; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T05:05:56.582Z"
+    },
+    "D5.194": {
+      "ok": true,
+      "text": "#189 kept in 85709e4: the prize request cancelled, only the funder's dust request queued (totalPendingShares 997696), exit armed: op 8 failed 515 at ix#1 (33uShMUUnaPUVmLYJekjoBwhAEXud4FB31J31Vy4Sk4pjCvmd7856fXAB1RJWTv6HkiKv15NMSYJHywqfkG9xW8f) — op 8 still needs NOTHING queued; since #194 a MATURED queued share no longer needs its owner: anybody settles it with op 9 (D7)",
+      "at": "2026-12-16T05:05:57.765Z"
+    },
+    "D5.bundle": {
+      "ok": false,
+      "text": "the #189 bundle [adapter cranks + RefreshLegs + DepositVault $1994.766076 by the signer + op 8] — the deposit cures the shortfall (pending 1322396124 of 3314179415 shares = 1324377136 atoms of NAV 3319144214 vs free capital 3257105319; after it 1994767078 of equity carries totalIm 124077788 (a fifth: 398953415) -> no shortfall; round 13's gate: PASS; simulated ix#11 515 custom:515): 0 fired over 3 exit cycle(s), NONE landed; 0 reached op 8 and ALL failed 515 there (0 before exitUnlockSlot, of them 0 landed in slot unlock - 1: -; 0 at/after it); failed before op 8 (live-mark race): none; dropped 0. Restored: totalPendingShares 997696, exitRequestSlot 533591420",
+      "dep": "1994766076",
+      "pre181": null,
+      "at": "2026-12-16T05:05:57.765Z"
+    },
+    "D6.after-unlock": {
+      "ok": true,
+      "text": "after exitUnlockSlot 533591720 (slot 533591826, the AMM reduce-only): op 8 failed 515 at ix#1 (45jomCDcsKwgfSArLXFWheHyMWM5boRARZtHuSuovBytc2zqSzRPFQW7MjhiGLhqMiJ7hMtTe3uaTPEnPmNUpp6g); the deposit + op 8 bundle failed 515 at ix#11 = op 8 in slot 533591851 (3J7LFS7KUEYaY7rUNpCpbq9ZDDizYQBpv5t7v9ckFVrpT3p4PG5PKNVpggyvTfUAN9kVnV4empmgKaJFjv8ABh8F); client 85709e4 (== a5dd64b's op 7 / 8 gates): op 7 517, op 8 515; round 13's gate (pre-#181): op 8 pass",
+      "code": 515,
+      "bundle": {
+        "code": 515,
+        "ix": 11,
+        "slot": "533591851",
+        "sig": "3J7LFS7KUEYaY7rUNpCpbq9ZDDizYQBpv5t7v9ckFVrpT3p4PG5PKNVpggyvTfUAN9kVnV4empmgKaJFjv8ABh8F"
+      },
+      "at": "2026-12-16T05:06:05.873Z"
+    },
+    "invariant.D7 cancel + op 9": {
+      "ok": true,
+      "text": "after D7 cancel + op 9: totalPendingShares 0 == sum of the queued shares of the vault's 1 receipt(s) 0; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T05:06:10.958Z"
+    },
+    "D7.cancelled": {
+      "ok": false,
+      "text": "the prize request cancelled by its owner (op 6: xVNg9L6DWprQAvETmrjU277kWhHA9zUKAQwUtxWC3UtxsancWmH6XQiNs9G6FvAKwmkfyFi5TfqDiJi1jFHtcqC); the funder's MATURED $1 dust request settled by the SIGNER's op 9 (no owner signature; 4HgCm3ugYhmrFAUuHxJsDETWCS3TqFAR9NhSFZSGkQSajqHZZ6K5NCuHThEgXBXRYMxpeNH3mPw9cc5QveRMXKDM): the funder's ATA +$0.999064 == pvSettlePayout $0.998970, receipt closed: totalPendingShares 0; the signer's op 8 LANDED (3FTX98xfTD19PKwHnkvfUjBQCSWCQzjRmf3QpLsojs6VqjRNM9i6pman37jx4JnuEyfLP4BQ6tQDdb5zNuq4y7pT, slot 533591883, 2169 CU): ctx.exitRequestSlot 533591420 -> 0, exitUnlockSlot -> 0; opening quotes live again",
+      "sig": "3FTX98xfTD19PKwHnkvfUjBQCSWCQzjRmf3QpLsojs6VqjRNM9i6pman37jx4JnuEyfLP4BQ6tQDdb5zNuq4y7pT",
+      "cu": 2169,
+      "at": "2026-12-16T05:06:12.153Z"
+    },
+    "invariant.D8 cleanup": {
+      "ok": true,
+      "text": "after D8 cleanup: totalPendingShares 0 == sum of the queued shares of the vault's 1 receipt(s) 0; receipts with shares of anybody but the funder: 0",
+      "at": "2026-12-16T05:06:12.223Z"
+    },
+    "D8.cleanup": {
+      "ok": true,
+      "text": "cleanup: the dust receipt was settled by op 9 in D7 (4HgCm3ugYhmrFAUuHxJsDETWCS3TqFAR9NhSFZSGkQSajqHZZ6K5NCuHThEgXBXRYMxpeNH3mPw9cc5QveRMXKDM) and is closed; totalPendingShares 0; ctx exitRequestSlot 0; @slot 533591884 V=$2494.074834 SPL=$2494.074834 C=$1531.501175 I=$480.780000 R=$0.000049 Rew=$1.013610 B=$480.780000",
+      "at": "2026-12-16T05:06:12.272Z"
+    }
+  },
+  "sigs": {
+    "D1.op8": "S5FDi22EvC8UxyzugBtK5umYsEqzS4Q8CULz3m8DmH1g1TQbqWckvDekSDqG7g8aL1RkU7JNWsvNaiznbtLKL3D",
+    "D2.dust-deposit": "TfkeLFyK67im4JS2L9ipQpS1bkTXqAe1d8uctUKYU49KbATVZJzhZZmkLGnDvDwww8nLvLCKi7u9jWbaoEfr47H",
+    "D2.dust-request": "8q2EypaqCJd6A6v1y6XM2kUYU2yBF8NGJM98YK6Cm7cCbjBQ6tNnYZufnE7cKMy5ZHx7F4q5Dh9EGJ6Nb2PUFHq",
+    "D2.op7": "Tw5gvvap3LPnUWbDBa5o5ND7BaKADQbA2LAaTCffLvKJyFAuaRzANvjty5wFQ1fKyBX2qm94ZTaRDiJXYvZdNjD",
+    "D2.op8": "5yBJ2cmr35bnNBetcS45fx4ZfJnxxde9g9ZtdkfQzi8wUYWdJhjYfuSFacfBby9swU5gyg54ZLH7JgYwgsiSjDev",
+    "D3.prize-request-all": "2R5Nibn4DhjAHaHtdsSMgcw3AtF4xmGXdpgVGb7cQ47sXCYkCz3AcHjB58fHxKe28i5emngZyRGCh9K8nbigpBYm",
+    "D3.op8-shortfall": "baozzSFZMkoj2JSA7TWqbFT3GNAecfTJ2R8KFSvxxfb43Ag7pSBTiCWWJHiWBmUV9mYJsSxDEWu5PuzpU7wH5ae",
+    "D3.op7-lands": "65kTmMxqxGCvgcC64vRCDMjKdNvL5is8SwWNYG3HSUe3U6dgvXiqJHAijzQzsCRQsv51EB258EBr3vLiHyUTMLpW",
+    "D3.op7-again": "31ECuZrCdCLJGYqHbq6v3TdoHtNJ8c6v1g2XHHDMaAcxpTVtcJRecf7Bz6BRUynH1FCMtN3BFj2cDCyTP18997EX",
+    "D4.op8-before-unlock": "5n8ojQwW7G2u9yBHEigMWmkJgFosPWs6GwXpkkFXZV3MmMyKrnLKDBUQ5jneYDXfHhTpdk6s1PDx4KZW23oVq9XX",
+    "D5.c1.prize-cancel": "xVNg9L6DWprQAvETmrjU277kWhHA9zUKAQwUtxWC3UtxsancWmH6XQiNs9G6FvAKwmkfyFi5TfqDiJi1jFHtcqC",
+    "D5.c2.prize-request-all": "3uhCFzNRxd9KQd7SUL2eEMhXnTHiBkzkTvpkYUtTrtuhizaAmgTg2uC7mxVWbWW4iYtdiCbDJx8ynfUkfGLpH9g3",
+    "D5.c2.prize-cancel": "21TmDqKtpP5f2bBG6tTkZPbkA2Kn4fhaAnAtBrhpYUskaTBZoQyxQh5xvSAY7uT1gmKXXrwWuvJhRjGfALMNtaiJ",
+    "D5.c3.prize-request-all": "3GuRCK93vHrmKSLZoFEr1WPKsmYLBXfzCGBCr9ynWvJiaS9hcXwPSDJRN7eikCVMLMXyqni6mKJCmnA3pc245Hzv",
+    "D5.c3.prize-cancel": "5nv3TaKAg9AD51q4CRoj6ft7JU8pcLSPN8VqqpeLYZvzuXmm5fsjKorY7ePdpvSBsSezro75YboZhXK1grcGqkT8",
+    "D5.194-op8-dust-only": "33uShMUUnaPUVmLYJekjoBwhAEXud4FB31J31Vy4Sk4pjCvmd7856fXAB1RJWTv6HkiKv15NMSYJHywqfkG9xW8f",
+    "D6.op8-after-unlock": "45jomCDcsKwgfSArLXFWheHyMWM5boRARZtHuSuovBytc2zqSzRPFQW7MjhiGLhqMiJ7hMtTe3uaTPEnPmNUpp6g",
+    "D6.bundle-after-unlock.0": "3J7LFS7KUEYaY7rUNpCpbq9ZDDizYQBpv5t7v9ckFVrpT3p4PG5PKNVpggyvTfUAN9kVnV4empmgKaJFjv8ABh8F",
+    "D7.dust-op9": "4HgCm3ugYhmrFAUuHxJsDETWCS3TqFAR9NhSFZSGkQSajqHZZ6K5NCuHThEgXBXRYMxpeNH3mPw9cc5QveRMXKDM",
+    "D7.op8-lands": "3FTX98xfTD19PKwHnkvfUjBQCSWCQzjRmf3QpLsojs6VqjRNM9i6pman37jx4JnuEyfLP4BQ6tQDdb5zNuq4y7pT"
+  },
+  "exit": {
+    "requestSlot": "533591420",
+    "unlockSlot": "533591720"
+  },
+  "bundle": {
+    "cycle": 3,
+    "dep": "1994766076",
+    "shots": [],
+    "simulated": "ix#11 515 custom:515",
+    "after": "pending 1322396124 of 3314179415 shares = 1324377136 atoms of NAV 3319144214 vs free capital 3257105319; after it 1994767078 of equity carries totalIm 124077788 (a fifth: 398953415) -> no shortfall",
+    "pre181": null
+  },
+  "dustOp9": {
+    "sig": "4HgCm3ugYhmrFAUuHxJsDETWCS3TqFAR9NhSFZSGkQSajqHZZ6K5NCuHThEgXBXRYMxpeNH3mPw9cc5QveRMXKDM",
+    "paid": "999064",
+    "pred": "998970",
+    "closed": true
+  }
+}

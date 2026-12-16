@@ -1,0 +1,19 @@
+# 2026-12-16T04:46:58Z r16.sh op9; branch HEAD 9ffeaa0; op9.ts sha256 70fe29f3c2bd85f9  
+04:46:58.932 #194 OP 9 CHECK (new) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-new/manifest-op9-new.json; vault pvk9EgfzA3bRW6X3Zvy5ULcny8jQJJfCFHtH3PVMwYx (program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1), LP 6ZVeWArNK4uciGU7FVMB1L1FXmyrhATVTPqFt8HgUWjH, ctx 6m6rhU3GP3Gio2PRdTZyirTqtzgpN9oJWA2ov3ohfUgK; keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw (SOL only, empty USDC ATA)
+04:46:58.986 PASS D0.code: percolator_vault EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1 on chain sha256 abffc0196a2bdc86… == the 85709e4 pin (op 9); vault lockup 60 / request delay 150 slots; ctx cooldown 150
+04:47:00.195   SOL -> Bt7oAbiB: 2q2EDEEdQNJ6dFENRv353GB3jj1LHvLuEGxTWWw65PyCH8n19h3DjEPvGrLDVSAw5iCFpmAX4YrykQFkv7GHKUgo
+04:47:01.312   SOL -> 9WSxYFwk: 3kRCFc92xzuAvmwZ9sSdKExhsXXvu9arYx1C9aJWXBbE3p1qFPHQhxjVG7xHSMFcxogmsmpZq5Q8HKAV3JwQ6jbn
+04:47:02.433   SOL -> EJd4tboZ: 3quEWEMWe7E5gmeYB9xdNLRziKnXzfSVGCzgUbdmR2tesafvwfLw2j5ER1qkNbHn6jkvq2hLPdb1afaEoSE3k4LQ
+04:47:03.549   SOL -> DKgFMwLU: 2crC4kGQQAbvYVc476tCzgu69JHTzQAFFqhGHxYKSbLeHnuTN19WrBE13yYfvbR2tNBAECEiKw5bmuQm4NxKSeMY
+04:47:04.671   SOL -> HoqJ9EaU: 5pp9jreFKE9UfEqkXKqjMbwPZaYnJVFGrzRtG5T8KKn8xVqERTVbipLmG85ieZh3M1nVUp6p69EF5cCftX4K6WUL
+04:47:05.786   SOL -> DiwiHXbh: Gt1WWZTYcUCKVK8QZVmb6f9wsHRowGGe7mG8aocy8EVdebvymhnFT76bSuar9qf7ZUWP6aRwy4JZ5bQuKFgufXK
+04:47:06.906   SOL -> FUnv1H8u: 4ACmHerYAUcigWUrtyULknzcMTtDh2sk2kSVDoMYVz4TAak1Y8SX9X1CKmiapRLbtHZnLLUSA8qGMLYQFmVXRAMT
+04:47:22.193   vault NAV $1101.538763 (capital $1054.038775 + lockedMm $47.499988), totalIm $94.999975, 1099622024 shares; LP legs: BTC short 19000, ETH long 633333
+OP9 ERR Error: Signature verification failed.
+Missing signature for public key [`A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK`].
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/scripts/_lean-lib.ts:156:72)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async sendLive (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:109:21)
+    at async deposit (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:197:3)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:224:5)
+exit=1

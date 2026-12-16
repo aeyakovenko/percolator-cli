@@ -1,0 +1,52 @@
+# 2026-12-16T04:58:41Z r16.sh op9; branch HEAD b27585b; op9.ts sha256 d1535138dbf4dacb  
+04:58:42.403 #194 OP 9 CHECK (new) on devnet: /home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9-bed-new/manifest-op9-new.json; vault pvk9EgfzA3bRW6X3Zvy5ULcny8jQJJfCFHtH3PVMwYx (program EfxD8BHhEbYB5Bx9Skmt9YgtQo9eSP4HHZfNkAVgjCp1), LP 6ZVeWArNK4uciGU7FVMB1L1FXmyrhATVTPqFt8HgUWjH, ctx 6m6rhU3GP3Gio2PRdTZyirTqtzgpN9oJWA2ov3ohfUgK; keeper DiwiHXbhGTw311jbXn1pRqAcoJoWPqgVshQC3nDnjZKw (SOL only, empty USDC ATA)
+04:58:42.448   vault NAV $3112.285866 (capital $3065.028080 + lockedMm $47.257786), totalIm $94.515571, 3097140167 shares; LP legs: BTC short 19000, ETH long 633333
+04:58:42.673   invariant after C rows: totalPendingShares 3096140909 == sum 3096140909 over 3 receipts; @slot 533590003 V=$3711.057908 SPL=$3711.057908 C=$3270.297901 I=$400.000000 R=$0.000005 Rew=$0.760002 B=$40.000000 -> OK
+04:58:46.337   unwind BTC: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: custom program error: 0x7e. 
+Logs: 
+[
+  "
+04:58:58.459   unwind ETH: Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: custom program error: 0x7e. 
+Logs: 
+[
+  "
+04:59:02.368   unwound: LP legs 0, totalIm $0.000000
+04:59:04.558   tx A.alice-op3: 44c4XRvkSPD2AxtYHtDsnvjvZfTZrod1TzUbdZmYbqDWvi9cXLAPNf6j5ZHK6ZqnkQzogeLVpQTFrPEF9ksLwuK2
+04:59:06.818   tx A.bed-lp-op3: 2DLWHRkAqwedAWSqtz4BX9JSN89keK5gTh5u2bM6YAKc87tUHjVppw5PrGxNMQCsz8CnTGhuxtxoMHwU58X9AYB2
+04:59:06.858   invariant after alice paid: totalPendingShares 1 == sum 1 over 1 receipts; @slot 533590103 V=$599.794997 SPL=$599.794997 C=$159.034990 I=$400.000000 R=$0.000005 Rew=$0.760002 B=$40.000000 -> OK
+04:59:08.108   sent A1.op8 without preflight: failed on chain with 515 at ix#1 in slot 533590108 (5b2sfyQCb3Fvf1LLXCUMkf8FzsSkEK2VVtYFVboFkQURytGTCv6itBVRPzZrn3TsjoZk3C6VipB4ehZFJ6cJjN8z)
+04:59:09.317   sent A1.quote without preflight: failed on chain with 600 at ix#3 in slot 533590113 (QDqnx1kiypRp9CHRh9N55eTq1dG6f9aPsQiQeQxod7iZZfSBTcepVVXjKd4wzNwnt165wwDwrn1GwP3Y8FGgqZ3)
+04:59:09.317 PASS A1.only-bob: the cross unwound against the reduce-only AMM (LP flat), alice paid $2006.271178 by her own op 3 (44c4XRvkSPD2AxtYHtDsnvjvZfTZrod1TzUbdZmYbqDWvi9cXLAPNf6j5ZHK6ZqnkQzogeLVpQTFrPEF9ksLwuK2), the bed's LP receipt by its owner's op 3 (2DLWHRkAqwedAWSqtz4BX9JSN89keK5gTh5u2bM6YAKc87tUHjVppw5PrGxNMQCsz8CnTGhuxtxoMHwU58X9AYB2); now ONLY bob's ONE share is queued (totalPendingShares 1; b1 unlock 533587699, matured): op 8 failed 515 at ix#1 (5b2sfyQCb3Fvf1LLXCUMkf8FzsSkEK2VVtYFVboFkQURytGTCv6itBVRPzZrn3TsjoZk3C6VipB4ehZFJ6cJjN8z); the taker's inventory-increasing $20 buy failed 600 at ix#3 (QDqnx1kiypRp9CHRh9N55eTq1dG6f9aPsQiQeQxod7iZZfSBTcepVVXjKd4wzNwnt165wwDwrn1GwP3Y8FGgqZ3) — 600: the AMM stays reduce-only (#194)
+04:59:11.711   sent A2.op9-bob-b1 without preflight: LANDED in slot 533590123 (3JYYsP9utMN3JnjCFttcWXEHhWzPkpbBbxb47ri2VkrydSTtNEiYoSdXwxww2YqEEVxfdnGi3VkNXJRFvixgntrn)
+04:59:11.786 PASS A2.keeper-settles-bob: the KEEPER's op 9 on bob's matured 1-share request LANDED (3JYYsP9utMN3JnjCFttcWXEHhWzPkpbBbxb47ri2VkrydSTtNEiYoSdXwxww2YqEEVxfdnGi3VkNXJRFvixgntrn; bob signed nothing): bob's ATA +1 atom(s) == min(live 2, exitCapPayout 1) = 1; b1 keeps 998258 shares, nothing queued; totalPendingShares 1 -> 0; the keeper's USDC unchanged
+04:59:13.022   sent A3.op8 without preflight: LANDED in slot 533590128 (5FtapYDGEisJoSGTfLwtbnkKFGuzpLXXyLFCZfokrfAWNBs5nXr2byWTGkevCJwmmqCtZGd4aTyA9cRfMK65f35B)
+04:59:13.050 PASS A3.op8-lands: op 8 (keeper) LANDED (5FtapYDGEisJoSGTfLwtbnkKFGuzpLXXyLFCZfokrfAWNBs5nXr2byWTGkevCJwmmqCtZGd4aTyA9cRfMK65f35B, 2169 CU): ctx exitRequestSlot 533589165 -> 0, exitUnlockSlot -> 0
+04:59:14.364   sent A4.quote without preflight: failed on chain with 603 at ix#3 in slot 533590134 (4PM9x8NwpGkA1iiTR1uopQAcXbD4xMAoeEK2wo3PKq5WZR6CBSqdq2LwhdLnKFDCN5fWQDzCCZsRYNKLwY7qD4FP)
+04:59:14.373 FAIL A4.quote-admitted: the same inventory-increasing $20 buy by the taker LANDED (4PM9x8NwpGkA1iiTR1uopQAcXbD4xMAoeEK2wo3PKq5WZR6CBSqdq2LwhdLnKFDCN5fWQDzCCZsRYNKLwY7qD4FP): taker legs 0 ->  — risk-increasing quotes are admitted again
+04:59:16.195   sent A5.op9-bob-again without preflight: failed on chain with 512 at ix#1 in slot 533590142 (5sCMD3hAFLoi3LjceVWX9Wc2qU9iUemv6dVzaA7bnvqXjnGJ72u7CWVXHoTNXPtagobpyfuvcH4eXBUPEPJHfZz9)
+04:59:16.196 PASS A5.bob-again: op 9 on b1 again (nothing queued any more): failed 512 at ix#1 (5sCMD3hAFLoi3LjceVWX9Wc2qU9iUemv6dVzaA7bnvqXjnGJ72u7CWVXHoTNXPtagobpyfuvcH4eXBUPEPJHfZz9) — 512, no second payout
+04:59:24.306   tx deposit.erin: 5QhYrpoZE8DMUYFY7PTpnbQFtAZgPzgjciATM3VZFb9o3Tb7EShywXGZnjGq63zZJn2xNc8UTe88Hx6fmKkNUtDx
+04:59:27.593   tx deposit.frank: 5oqWBSKNvEGqdxhvvJiTUsm2TZ5azvaaj2BiJJJsGtUQbMbysTUU5vRPWE4zQdep75NPpAZuB3nN1g6xvopaLD9
+OP9 ERR Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 3: custom program error: 0x25b. 
+Logs: 
+[
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk consumed 430 of 997332 compute units",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk success",
+  "Program 31Hgf8Lwu4zXhbzsvgBTk4kjL4BwNzN2K7TiYLKmjhGS consumed 2458 of 999340 compute units",
+  "Program 31Hgf8Lwu4zXhbzsvgBTk4kjL4BwNzN2K7TiYLKmjhGS success",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk invoke [1]",
+  "Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n invoke [2]",
+  "Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n consumed 1605 of 994557 compute units",
+  "Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n failed: custom program error: 0x25b",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk consumed 3930 of 996882 compute units",
+  "Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk failed: custom program error: 0x25b"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk invoke [1] | Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n invoke [2] | Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n consumed 1605 of 994557 compute units | Program 4jd8FUxnYQkecUcV5R9iZeJ5mVev2ydepWEp9Gv6ju3n failed: custom program error: 0x25b | Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk consumed 3930 of 996882 compute units | Program 2rMuqRkT1bWSpYVf97Bgzp6PngaMvM3QtpjNNVC1EFKk failed: custom program error: 0x25b
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/scripts/_lean-lib.ts:155:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async sendLive (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:118:42)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a5299aeb134297562/lean-devnet/r16-rehearsal-85709e4/op9.ts:418:9)
+exit=1

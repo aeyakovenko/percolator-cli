@@ -1,0 +1,5 @@
+THIRD PARTY AYwEYFUgjMgTtA1VfnLeYBEVvCyfBnBTPNGUk1u8PbC3 (its own key signs and pays) on 4sg6p7sHkiXMKfheKQwwPtqn8wQ8ue1sQhEbPX4acZfg
+  RequestWithdraw of all 2000000 shares of 7PkUJDvKxT8jq6mDif3x3ZX9THKac3jFTEYjm9AxgJqP: 4ksz64pfdAjRK8LSY8X4s8DBdwj2mDBeYypKLnzMDT8GuxueVA5JXx9423MeuFDCsk2u1LsGqPpPAaoSX3LvofSh
+  BTC ins: 2000000 shares, 2000000 queued, unlock slot 533589080
+conservation: @slot 533588781 V=$2597.000000 SPL=$2597.000000 C=$1591.973362 I=$502.000000 R=$0.000016 Rew=$1.026622 B=$502.000000
+exit=0
