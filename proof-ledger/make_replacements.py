@@ -1052,6 +1052,17 @@ for _old, _new in [("TypedShareLedgerVaultTrace.vault_compiled_trace_preserves_l
     _prior = [r for r in R if r[0] == V + _old]
     add(_old, [_new], _prior[-1][2] if _prior else "EQUIVALENT", ((_prior[-1][3] + " || ") if _prior else "") + _n4da)
 
+# ---------------- 3b4ebc9 (#171: TypedBufDelayed* + TypedGovUnlock* -> Abstract leaves) ----------------
+_n3b4 = ("3b4ebc9: fixture step lemma of the buffer-pool delayed-exit witness over the concrete BufWdInputs bundle "
+    "(its only callers were TypedBufDelayedExitWdEnd / TypedBufDelayedExitWitness / ...WitnessStepB). The collapse folds it into "
+    "AbstractBufDelayedWdHyps (e2e_of_checks, bob_endToEndHyps); the user-facing compiled buffer-pool exit theorems "
+    "buf_delayed_exit_end_to_end, buf_delayed_exit_multi_user_witness and buf_delayed_exit_from_genesis_other_users keep their "
+    "pinned fingerprints (exact payout wdPayNat = pay carried by the witness). No new sorry/axiom/native_decide")
+for _old in ["TypedBufDelayedExitWdCore.bufWd_coreCpi", "TypedBufDelayedExitWdEnd.bufWd_endToEnd"]:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, ["TypedBufDelayedExitWitness.buf_delayed_exit_multi_user_witness", "TypedBufDelayedExitEndToEnd.buf_delayed_exit_end_to_end"],
+        "SUBSUMED-HELPER", _n3b4 + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3]) if _prior else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
