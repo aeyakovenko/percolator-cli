@@ -118,18 +118,36 @@ The old law needed no `ResolvedFrontedZero` premise for this, and the implicatio
 - `MktInsStepLaw` is text-identical to 1fe22d9.
 - `MktBufStepLaw` implies the old law (§2 above).
 - `ResolvedFrontedZero m2` follows from `MktInsStepLaw` clause 2 plus `zero`.
-- The `TypedWorld` structure is unchanged except for whitespace. The `w.Inv` premise is judged as in REVIEW-fc374b5
-  (`core_entrypoint_protocol`).
+- **Transitive-definition diff** (`proof_ledger` `explain_tdeps`, old row at 1fe22d9 vs `core_op_mktStepLaws` at
+  5da2c1f):
+  - Moved: only `MktBufStepLaw`, `BufResolvedSweep`, `BufResolvedRouting(M)`, `bufPreSweep(M)` and
+    `acctMktCumBadDebtPaid`, plus defs that appear only through the section context.
+  - Hash-identical: `TypedChainGlobalInvAt` (the body of `w.Inv`), `VaultSeedScope`, `isLiveMktAcct`, `MktInsStepLaw`
+    and the `LiveOp` handlers.
+  - So the shared premises have the same meaning.
 
 **`compiled_core_liveOps_discharge_ins_buf_laws` (still WEAKER, narrowed).**
 
 - The three law conjuncts are now implied, as in the row above.
-- The fourth conjunct, `op ≠ withdrawInsurance → … CombinedInsStep ∧ ∃ a b, CombinedBufStep ∧ BufferTrace a b`, has
-  no head type. `CombinedBufStep`, `BufferTrace` and `CoreBufExecution` do not exist at 5da2c1f.
+- The fourth conjunct is `op ≠ withdrawInsurance → … CombinedInsStep ∧ ∃ a b, CombinedBufStep ∧ BufferTrace a b`.
+  - Its insurance half exists at head (`CombinedInsStep.coreMktStep`).
+  - Its buffer half does not. `CombinedBufStep`, `BufferTrace`, `CoreBufExecution` and `CoreBufLiveOpRecord` are
+    absent at 5da2c1f.
+- **Why the WithdrawInsurance precedent does not extend.** At 1fe22d9 (`TypedBufferNavAndBounty.lean:415-440`; proof
+  at `TypedCoreLiveOpsDischarge.lean:2910-`) that half was built from per-op `CoreBufLiveOpRecord` exact-amount
+  records and opcode classes:
+  - `coreDeposit` / `coreWithdraw` with `net` equations;
+  - `coreCharge` with `BufChargeOp`;
+  - `coreKeep` with `BufKeepOp`;
+  - `cumIn` / `cumOut` / `cumCharged` accounting.
+- That is more than the inequality-shaped law. The precedent restored a Prop law by unfolding; this conjunct is an
+  inductive trace whose constructors need facts the head does not state.
+- **Of the two all-opcode rows the caller named, only one is restored.**
 
 **`compiled_sweep_resolved_fields` (restored, EQUIVALENT).**
 
-- The premises are the same: `PFrame`, resolved, `insFronted = 0`, and the run.
+- The premises are the same: `PFrame`, resolved, `insFronted = 0`, and the run. `PFrame` is text-identical at the
+  row's baseline 2a912a9 (`TypedKernelSpecs.lean:232`) and at head.
 - `PFrame.leg (i := 0)` and `Ctx.init` give the `Frame` / `Ctx`.
 - `sweep_dust_spec` gives `Market.read t m = if totalPosPnl = 0 then (dustSweepSpec …).2 else M`.
 - No stage writes `resolvedNum`, `resolvedDen`, `totalPosPnl`, `status` or `marketId`, and `stageOrphanIns` zeroes
@@ -144,8 +162,9 @@ The old law needed no `ResolvedFrontedZero` premise for this, and the implicatio
 
 **Also checked and still WEAKER:**
 
-- `resolved_routing_counter_frame` and `dust_counter_frame`. They would be `rfl` over the head definitions, but no head
-  theorem states them, so nothing can be pinned.
+- `resolved_routing_counter_frame` and `dust_counter_frame`. They hold by unfolding the head definitions plus a case
+  split on the stage `if`s, because no stage writes `cumBadDebtPaid`. No head theorem states them, so nothing can be
+  pinned.
 - The resolve / claim story rows of the S08 cluster. They need the genesis and trace-level debt / haircut results,
   which are untouched.
 
@@ -169,18 +188,68 @@ The old law needed no `ResolvedFrontedZero` premise for this, and the implicatio
 - **Vault ops.** `bufLaw_withdraw` (`:102`) now proves `I` and `F` are kept, and `bufLaw_kept` (`:81`) keeps five
   fields, adding `insFronted`.
 
+**`DM.bufRel` is now guarded by a pre-status ≠ RESOLVED.** For ops 10/11/12/13/23 the unguarded `BufRel` that
+`HandlerBoth` needs is recovered from the compiled run, not assumed:
+
+- refreshLeg: `live0` (`PromiseCoreWaveHandlersTrade.lean:398`, used at `:415`);
+- clearDeadLeg: `:948` / `:964` / `:1001`;
+- Trade: `tradeCore_live` / `tradeNettedCore_live` (`PromiseCoreWaveHandlersTradeCore.lean:582`, `:593`). Their only
+  premises are the frame and the `tradeCore` / `tradeNettedCore` run, and they conclude
+  `(Market.read s m).status ≠ STATUS_RESOLVED`;
+- Liquidate: `PromiseCoreWaveHandlersLiq.lean:359`, `:416`;
+- TradeWithMatcher: `hLive` (`PromiseCoreWaveHandlersTradeMatcher.lean:70`).
+
+`DmpEntry.finish` takes `hLiveOrBuf : pre ≠ RESOLVED ∨ BufRel` and every caller supplies the left disjunct from these
+facts.
+
+**Theorem index** (`proof_ledger.py` index, 1258d35 vs 5da2c1f, public theorems):
+
+- **12 new:**
+  - `BufRel.transLive`, `BufStatusMonoM.trans`;
+  - `buf_lp_share_conservation_noBadDebt_core`, `core_buf_trace_preserves`;
+  - `nonVault_handlerBoth`, `ClaimRel.refl`;
+  - `dustSweepSpec_{buf,indep,props}`, `sweep_dust_spec`;
+  - `tradeCore_live`, `tradeNettedCore_live`.
+- **5 removed:** `BufRel.transOf`, `DexTrace.eq_of_false`, `bufLaw_of_bufRel`,
+  `buf_lp_share_conservation_unconditional_core` (renamed) and `TradeCore.mkt_ins`. None of them is a ledger
+  replacement.
+- **21 with a changed statement.** Three are cb51910 Token-2022 helpers (`tcs_def`, `write{Infos,Metas}List_bind4`).
+  The rest are internal kernel and handler plumbing:
+  - `MktRel.bufRel`: `hRes` becomes `hNs`;
+  - `DM.ofRel`, `settle_dm`: `hRes` dropped or unused;
+  - `commit_quad_tail` / `dmpStep` / `DmpEntry.finish`: new relation `R` with a reflexivity witness, plus `hLiveOrBuf`;
+  - `matcherStep`: new `hBuf` per market;
+  - `core_handler_kept`: `∀ o` becomes a binder.
+  - `claimResolved_both` is strengthened (`InsRel` becomes `ClaimRel`), and `resolveMarket_effect` gains the
+    `WINDDOWN` pre-status in its existential.
+- Every added binder is discharged inside the handler proofs. The headlines `core_wave_handlers` (no hypothesis) and
+  `core_op_mktStepLaws` / `core_dispatch_mktBufStepLaw` (unchanged binders) take no new premise.
+
 **Slop check:**
 
-- No new undischarged premise reaches a headline.
-- `nonVault_handlerBoth`, `opRel`, `isSimpleOp` and `opAuth` are dispatch tables.
-- The generalised `commit_quad_tail`, `dmpStep` and `DmpEntry.finish` take a relation `R` plus a reflexivity witness.
-  This is refactoring.
-- `tradeCore_live` / `tradeNettedCore_live` are new helper facts.
-- No model-only step was added.
-- About 200 of the 477 lines are the dust-routing definitions and `sweep_dust_spec`. The 1fe22d9 equivalents of these
-  were deleted at ca1d7ab, so this is restoration, not bloat.
-- About 150 lines are `BufRel` / `MktRel.mono` threading through the eight wave-handler files.
-- About 100 lines are `CompiledCoreBufStep` / `core_buf_trace_preserves`.
+- No new undischarged premise reaches a headline, and no model-only step was added.
+- `opAuth` / `isSimpleOp` / `opRel` / `nonVault_handlerBoth` are dispatch tables that replace per-case code.
+
+**Per-file `git diff --numstat` for 5da2c1f (+/−):**
+
+| File | + | − |
+|---|---:|---:|
+| `PromiseCoreWaveHandlersTrade` (`sweep_dust_spec` + `dustSweepSpec` lemmas, `ClaimRel`, `claimResolved_both`) | 298 | 58 |
+| `PromiseCoreMktInsLaw` | 152 | 130 |
+| `AbstractKernelSpecsCtx` (stages / `dustSweepSpec` / `bufPreSweepM` / `BufResolvedSweepM` / `BufRel`) | 121 | 22 |
+| `TradeCore` | 79 | 22 |
+| `Liq` | 69 | 84 |
+| `TradeMatcher` | 61 | 18 |
+| `Promise6ProgCompiledRefinement` (compression) | 40 | 79 |
+| `AbstractInsuranceSpecs` | 35 | 5 |
+| `Simple` | 34 | 8 |
+| `AbstractKernelSpecs` | 12 | 9 |
+| `LiqFee` | 10 | 7 |
+| `WaveHandlers` | 6 | 0 |
+| `AbstractSimpleSpecs` | 4 | 2 |
+| `MasterIndex` | 3 | 3 |
+
+The dust-routing definitions restore content that 1fe22d9 had and ca1d7ab deleted. That is restoration, not bloat.
 
 **Nit.** The `BufResolvedSweep` third conjunct was weakened relative to 1fe22d9 without need. The routing already
 forces `F2 = 0` on every path where 1fe22d9 required it, so stating it unconditionally would match the old definition

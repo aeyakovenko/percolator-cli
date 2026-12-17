@@ -1721,8 +1721,10 @@ _R5LAW = ("5da2c1f RESTORED (STRONGER): PromiseCoreMktInsLaw.core_op_mktStepLaws
           "(bufPreSweep sets insFronted 0) or the dust sweep runs (stageOrphanIns sets insFronted 0), and otherwise m2 = "
           "pre-sweep record with B2 = B1, F2 = F1, status kept = old top-up branch. ResolvedFrontedZero m2 follows from "
           "MktInsStepLaw clause 2 + zero m1 (1fe22d9 resolvedFrontedZero_of_ins_law argument, pure). Byte accessor = record "
-          "field by rfl (used as such in PromiseCoreMktInsLaw.bufResolvedSweep_authed_buffer_ge). w.Inv / VaultSeedScope "
-          "treated as in REVIEW-fc374b5 (core_entrypoint_protocol precedent)")
+          "field by rfl (used as such in PromiseCoreMktInsLaw.bufResolvedSweep_authed_buffer_ge). Transitive-def diff "
+          "(proof_ledger explain_tdeps, old row @1fe22d9 vs core_op_mktStepLaws @5da2c1f): only MktBufStepLaw, BufResolvedSweep, "
+          "BufResolvedRouting(M), bufPreSweep(M), acctMktCumBadDebtPaid moved (plus ctx-only defs); TypedChainGlobalInvAt "
+          "(w.Inv), VaultSeedScope, isLiveMktAcct, MktInsStepLaw, LiveOp handlers are hash-identical")
 _old = "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws"
 _prior = [r for r in R if r[0] == V + _old]
 assert _prior and _prior[-1][2] == "WEAKER", _old
@@ -1742,8 +1744,12 @@ _P13 = {
   "5da2c1f checked, gap narrowed, still WEAKER: the MktInsStepLaw ∧ MktBufStepLaw ∧ ResolvedFrontedZero conjuncts are now "
   "implied (core_op_mktStepLaws; 5da2c1f MktBufStepLaw implies the 1fe22d9 law, see compiled_core_liveOp_tracked_market_ins_buf_laws), "
   "but the 4th conjunct (op != withdrawInsurance -> CombinedInsStep ∧ ∃ a b, CombinedBufStep ∧ BufferTrace a b with "
-  "a.cash/b.cash = buffer) has no head counterpart: CombinedBufStep, BufferTrace and CoreBufExecution do not exist at "
-  "5da2c1f",
+  "a.cash/b.cash = buffer) is only half available: CombinedInsStep.coreMktStep exists at head, but the buffer half has "
+  "no counterpart. CombinedBufStep, BufferTrace, CoreBufExecution and CoreBufLiveOpRecord do not exist at 5da2c1f, and "
+  "the 1fe22d9 proof built that half from per-op CoreBufLiveOpRecord exact-amount records and opcode classes "
+  "(coreDeposit/coreWithdraw/coreCharge with BufChargeOp/coreKeep with BufKeepOp, cumIn/cumOut/cumCharged). That is "
+  "more than the inequality-shaped MktBufStepLaw, so the WithdrawInsurance precedent (a Prop law unfolded) does not "
+  "extend to it",
  "TypedDustRouting.resolved_dust_routing_exhaustive":
   "5da2c1f checked, gap narrowed, still WEAKER: PromiseCoreWaveHandlersTrade.sweep_dust_spec restores the market half "
   "(Market.read t m = (dustSweepSpec ..).2 on resolved markets with totalPosPnl = 0) and hence the market field formulas; "
