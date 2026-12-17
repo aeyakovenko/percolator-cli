@@ -1481,6 +1481,118 @@ for _old, _new, _v, _why in _R787:
     _prior = [r for r in R if r[0] == V + _old]
     add(_old, _new, _v, _why + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
 
+# ---------------- cacac83..f8be70e (#219 cuts 1-4, #206 G5/G6, #218 stutter, G2 OpContractAuto; lean-svm 7dc0f93->3a06576) ----------------
+# Review: proof-ledger/REVIEW-f8be70e.md. Program source unchanged; lean-svm bump is additive (OpContractAuto.lean new,
+# LinkedCpiAuto.lean appended, two imports dropped; LeanSVM.Compiler.* untouched), so every lean-svm def the 13 rows reach is
+# byte-identical.
+_SEC8 = ("f8be70e re-review: binders `(art : CheckedArtifact ..) {lowerPriv} {x} {s post}` moved into a section `variable` "
+         "(same names, same order, same explicitness; the extra `{op}` variable is only included where the statement uses it), "
+         "obligations/outcome names unchanged (`CheckedCursorRuntimeObligations` / `CheckedCursorMachineOutcome`, lean-svm defs "
+         "unchanged 7dc0f93->3a06576), abbrev re-exports in TypedCertifiedElfBridge became `export` of the same constants; "
+         "statement identical to the 7872a27 form")
+_TYPEOF8 = ("; the conclusion is now written `type_of% (<spec> x.ptr s post (handler_ok_of_entry (dispatch_eq_of_opcode hOp) hEntry))`, "
+            "which elaborates to the spec lemma's conclusion at input := x.ptr, s' := post; that lemma's statement is byte-identical "
+            "7872a27->f8be70e (its file is not in the diff) and equals the old inline conclusion, so the spec lemma is pinned as a "
+            "second replacement (the fingerprint only hashes defs, not referenced theorems)")
+_TC = "TypedCertified"
+_CERT8 = [
+ (_TC + "Core.certified_core_chain_step_preserves_globalInv", [_TC + "Core.certified_core_chain_step_preserves_globalInv",
+   "PromiseCoreWaveHandlersLiq.core_wave_handlers"], "STRONGER",
+  "f8be70e: `(H : WaveHandlers w)` premise DROPPED (discharged inside by commit_step_facts -> "
+  "PromiseCoreWaveHandlersLiq.core_wave_handlers w, #200 G1); the 8 protocol conjuncts are folded into the new abbrev "
+  "CoreStepFacts w k c cZ = TypedChainStep w k c cZ ∧ w.Inv cZ ∧ TypedChainGlobalInv cZ w.dexKey ∧ w.Frozen c cZ ∧ "
+  "liabilities = vaultBal ∧ vaultBal <= splBal ∧ splBal surplus ∧ (non-outflow -> splBal monotone) - identical conjunct list; "
+  "every other binder/premise identical. Still conditional on the artifact + per-tx obligations (G6)"),
+ (_TC + "Core.certified_core_refines_dispatch_err", [_TC + "Core.certified_core_refines_dispatch_err"], "STRONGER", _SEC8),
+ (_TC + "Core.certified_core_refines_dispatch_ok", [_TC + "Core.certified_core_refines_dispatch_ok"], "STRONGER", _SEC8),
+ (_TC + "EwmaOracle.certified_ewmaOracle_crank_sound", [_TC + "EwmaOracle.certified_ewmaOracle_crank_sound"], "STRONGER", _SEC8),
+ (_TC + "EwmaOracle.certified_ewmaOracle_init_pins_authorities", [_TC + "EwmaOracle.certified_ewmaOracle_init_pins_authorities",
+   "TypedEwmaAndOcoSpecs.ewmaOracle_init_pins_authorities"], "STRONGER", _SEC8 + _TYPEOF8),
+ (_TC + "LimitMatcher.certified_limitMatcher_cancel_clears_slot", [_TC + "LimitMatcher.certified_limitMatcher_cancel_clears_slot",
+   "TypedEwmaAndOcoSpecs.limitMatcher_oco_cancel_clears_slot"], "STRONGER", _SEC8 + _TYPEOF8),
+ (_TC + "Matcher.certified_matcher_config_requires_authority", [_TC + "Matcher.certified_matcher_config_requires_authority"],
+  "STRONGER", _SEC8),
+ (_TC + "Matcher.certified_matcher_quote_bounds", [_TC + "Matcher.certified_matcher_quote_bounds"], "STRONGER", _SEC8),
+ (_TC + "OracleAdapter.certified_oracleAdapter_crank_sound", [_TC + "OracleAdapter.certified_oracleAdapter_crank_sound",
+   "TypedOracleAdapterSpecs.oracleAdapter_crank_respects_pin_and_auth"], "STRONGER", _SEC8 + _TYPEOF8),
+ (_TC + "OracleAdapter.certified_oracleAdapter_init_sound", [_TC + "OracleAdapter.certified_oracleAdapter_init_sound",
+   "TypedOracleAdapterSpecs.oracleAdapter_init_pins_feed_and_market"], "STRONGER", _SEC8 + _TYPEOF8),
+ (_TC + "OracleAmmMatcher.certified_oracleAmm_config_requires_authority",
+  [_TC + "OracleAmmMatcher.certified_oracleAmm_config_requires_authority"], "STRONGER", _SEC8),
+ (_TC + "OracleAmmMatcher.certified_oracleAmm_quote_sound", [_TC + "OracleAmmMatcher.certified_oracleAmm_quote_sound",
+   "TypedOracleAmmSpecs.oracleAmm_match_bounds_and_return_header"], "STRONGER", _SEC8 + _TYPEOF8),
+ ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace", ["AbstractInsuranceSpecs.combinedInsTrace_refines_insPoolTrace",
+   "AbstractInsuranceSpecs.moduleInsStep_refines_insPoolTrace"], "EQUIVALENT",
+  "f8be70e (#206 G5 refactor): CombinedInsStep's modDeposit/modWithdraw constructors moved verbatim (field-for-field identical: tx, "
+  "AgaveTxBounds, kind, run, parse, pool, core, init/own/len/magic/mktId/burn, LiquidityLayout / InsWithdrawLayoutOk, Cpi contract) "
+  "into a new inductive ModuleInsStep, wrapped by the single constructor CombinedInsStep.module; coreMktStep unchanged (still takes "
+  "MktInsStepLaw - discharged for compiled Core.dispatch only through the separate CompiledInsStep, see "
+  "PromiseCoreMktInsLaw.ins_lp_share_conservation_unconditional_core); same step relation up to the injective wrapper; theorem "
+  "statement identical; section ctx change = stray neighbouring-section macros dropped (`set_option autoImplicit false` only)"),
+]
+for _old, _new, _v, _why in _CERT8:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, _new, _v, _why + ((" || " + _prior[-1][3][:600]) if _prior else ""))
+_R8 = [
+ ("TypedEntrypointDispatch.core_entrypoint_protocol",
+  [_TC + "Core.entry_ok_iff", "TypedChainComposition.typed_of_exec", "TypedChainComposition.TypedChainStep.facts",
+   "PromiseCoreWaveHandlersLiq.core_wave_handlers"], "EQUIVALENT",
+  "f8be70e RESTORED (#200 G1 composition, surfaced by the #206 G6 lift review; available since 7872a27, missed there): "
+  "TypedCertifiedCore.entry_ok_iff turns `Core.entrypoint .. = (0, t)` into `Core.dispatch .. = .ok () t`; typed_of_exec with the "
+  "SAME premises as the old theorem (bounds, CpiPolicyAgave, Token2022NoOwnerEscalation, ExtendedSignerOk, TxVaultScope) gives "
+  "TypedChainStep w k c (executeChainTxnWithCpi ..) = commitTx c metas signers t; TypedChainStep.facts (core_wave_handlers w) with "
+  "the old `w.Inv c` gives w.Inv ∧ w.Frozen ∧ splBal c + vaultBal c' <= splBal c' + vaultBal c - exactly the old 3 conjuncts "
+  "(the same composition as TypedCertifiedCore.commit_step_facts). No new premise; w.Inv carries the 7e4c2cf close-authority "
+  "conjunct in premise and conclusion as every row since 7e4c2cf"),
+ ("TypedModuleMathAndIns.mktInsStepLaw_of_repayRecord",
+  ["PromiseCoreMktInsLaw.law_of_insRel", "Percolator.Core.Kernels.Specs.InsRel.repay"], "EQUIVALENT",
+  "f8be70e RESTORED (#206 G5 record shapes): with r := minU capDeb insFronted, the old record equation gives status/maxFrontBps/"
+  "insuranceAuth kept, insurance' = insurance + r, insFronted' = insFronted - r, r <= insFronted (ld_le) and the old hNW is "
+  "InsRel.repay's no-wrap premise once MktInsStepLaw's own isLiveMktAcct premise identifies the raw acctMkt* reads with "
+  "Market.readBytes fields (law_of_insRel does this bridge); so InsRel.repay + law_of_insRel give MktInsStepLaw pid sg m1 m2 for "
+  "any pid/sg with no new premise"),
+]
+for _old, _new, _v, _why in _R8:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, _new, _v, _why + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
+# still WEAKER: f8be70e notes prepended (PARTIAL narrowings, or why G2/G5/G6 does not restore)
+_P8 = {
+ "TypedOracleFieldFrameFinal.dispatchFrame":
+  "f8be70e PARTIAL, gap narrowed: the cited core_dispatch_oracle_field_frame_20 is DELETED (#219 cut, PromiseCoreFullFrame); "
+  "PromiseCoreWaveHandlersLiq.core_dispatch_oracle_field_frame_21 now covers every opcode but 4, Liquidate (both modes) and "
+  "CreateMarket included, every w.progId market of any DEX (old: w.dexKey markets only). Remaining deltas vs old: (a) NEW premise "
+  "w.Inv c (old dispatchFrame had none; _20 had none either) - reachable-state only; (b) the op = UpdateOracle -> UpdateOK "
+  "(oracleAuth in signers, lastOracleSlot < slot) conjunct exists at head only as AbstractSimpleSpecs.oracle_effect / "
+  "PromiseCoreCompiledBridge.updateOracle_summary on serializeTx (default CPI handler), not on the serializeTxWithCpi .. hCpi "
+  "dispatch run the old theorem quantified over",
+ "TypedBufferShortfallAccounting.nonbankrupt_ops_never_charge_buffer":
+  "f8be70e PARTIAL, gap narrowed: the cited core_dispatch_nonbankrupt_preserves_buffer_20 / _cumBadDebtPaid_20 are DELETED (#219 "
+  "cut); PromiseCoreWaveHandlersLiq.core_dispatch_nonbankrupt_preserves_buffer_21 / _cumBadDebtPaid_21 cover mode-1 Liquidate "
+  "(ix[1] = 1) and frame EVERY initialised market of the DB (stronger coverage). Remaining deltas vs old: dispatch-level run "
+  "(old: op.handler run), TxVaultScope for all ops (old: scope only for liquidate), takeover stated as ix[1] = 1 (old: "
+  "liquidationInputMode = some 1), and the old conclusion also derived that the instruction's market slots metas[1] / "
+  "metas[6+i] (0 < k <= 8) exist pre and post, which MktKept (caller supplies c.accts k = some a ∧ IsMktAcct) does not",
+}
+_G5NOTE = ("f8be70e #206 G5 checked, NOT restored: core_dispatch_mktInsStepLaw / core_op_mktInsStepLaw give MktInsStepLaw only "
+           "(MktBufStepLaw no longer exists at head) and need w.Inv c, Token2022NoOwnerEscalation, ExtendedSignerOk, scope")
+_G5TRACE = ("f8be70e #206 G5 checked, NOT restored: ins_lp_share_conservation_unconditional_core covers only the insurance "
+            "(I+F)/S ledger over CompiledInsStep, assumes w.Inv c per Core step (not derived along the ledger trace), and has no "
+            "BufferTrace / buffer cash conservation / w.Inv cN / snapshot-log conclusion")
+for _o in ["TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws", "TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws",
+           "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws",
+           "TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws"]:
+    _P8[_o] = _G5NOTE
+for _o in ["TypedAgavePoolHistoryProjection.agaveTrace_general_pool_nav", "TypedAuthenticInterleavedPoolHistory.interleaved_agave_module_pool_nav",
+           "TypedCorePoolHistoryProjection.history_pool_nav", "TypedCorePoolNavComplete.compiled_core_and_pool_trace_nav",
+           "TypedInsNoDilutionTrace.lp_no_dilution_over_full_interleaved_trace"]:
+    _P8[_o] = _G5TRACE
+for _old, _note in _P8.items():
+    _prior = [r for r in R if r[0] == V + _old]
+    assert _prior, _old
+    _o, _n, _v, _r = _prior[-1]
+    assert _v == "WEAKER", (_old, _v)
+    add(_old, [x.replace(V, "") for x in _n], _v, _note + " || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
