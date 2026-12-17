@@ -1703,6 +1703,71 @@ for _old in ["TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws", "Typ
     assert _prior and _prior[-1][2] == "WEAKER", _old
     add(_old, _WI, "EQUIVALENT", _WIWHY + " || history: WEAKER: " + _prior[-1][3][:400])
 
+# ---------------- 1258d35..5da2c1f (cb51910 Token-2022 compression; 5da2c1f #220 Stage 1B-1 "full MktBufStepLaw"; proof-only) ----------------
+# Review: proof-ledger/REVIEW-5da2c1f.md. Checker before review: 28 same, 0 changed, 0 missing, 184 ok, 548 WEAKER.
+# MktBufStepLaw at 5da2c1f (AbstractInsuranceSpecs.lean:1012) implies the 1fe22d9 MktBufStepLaw pointwise: clauses 1-2 are
+# identical; branches 1-3 are the 1fe22d9 branches plus cumBadDebtPaid conjuncts; BufResolvedSweep's insFronted conjunct is
+# now conditional, but BufResolvedRouting (identical defs: bufPreSweep, dustSweepSpec, all three stages) forces F2 = 0 on the
+# dust-sweep path (stageOrphanIns zeroes insFronted) and on WINDDOWN -> RESOLVED, and on RESOLVED -> RESOLVED with claims left
+# m2 = pre-sweep record (B, F, status unchanged) = the 1fe22d9 top-up branch.
+_R5LAW = ("5da2c1f RESTORED (STRONGER): PromiseCoreMktInsLaw.core_op_mktStepLaws has the SAME binders as the old theorem (w, "
+          "AgaveTxBounds, w.Inv c, CpiPolicyAgave, Token2022NoOwnerEscalation, ExtendedSignerOk, w.VaultSeedScope op metas, "
+          "op.handler run on serializeTxWithCpi, pre/post lookups at the tracked key) minus live1/live2/zero, and concludes "
+          "MktInsStepLaw (text-identical to 1fe22d9) ∧ MktBufStepLaw. The 5da2c1f MktBufStepLaw implies the 1fe22d9 one: "
+          "clauses 1-2 identical; signed-withdraw branch = old (B2<=B1, I2=I1, F2=F1) + cumBadDebtPaid kept; top-up = old + "
+          "cum kept; charge = old (B2<=B1, I1+F1<=I2+F2, BufStatusMono) + exact cum delta; BufResolvedSweep: only the F2 = 0 "
+          "conjunct is now conditional on (st1 != RESOLVED ∨ F1 = 0), and BufResolvedRouting (bufPreSweep/dustSweepSpec/"
+          "stage* text-identical to 1fe22d9 TypedBufferNavAndBounty/TypedDustRouting) gives F2 = 0 when st1 = WINDDOWN "
+          "(bufPreSweep sets insFronted 0) or the dust sweep runs (stageOrphanIns sets insFronted 0), and otherwise m2 = "
+          "pre-sweep record with B2 = B1, F2 = F1, status kept = old top-up branch. ResolvedFrontedZero m2 follows from "
+          "MktInsStepLaw clause 2 + zero m1 (1fe22d9 resolvedFrontedZero_of_ins_law argument, pure). Byte accessor = record "
+          "field by rfl (used as such in PromiseCoreMktInsLaw.bufResolvedSweep_authed_buffer_ge). w.Inv / VaultSeedScope "
+          "treated as in REVIEW-fc374b5 (core_entrypoint_protocol precedent)")
+_old = "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws"
+_prior = [r for r in R if r[0] == V + _old]
+assert _prior and _prior[-1][2] == "WEAKER", _old
+add(_old, ["PromiseCoreMktInsLaw.core_op_mktStepLaws"], "STRONGER", _R5LAW + " || history: WEAKER: " + _prior[-1][3][:400])
+_R5SW = ("5da2c1f RESTORED (EQUIVALENT): PromiseCoreWaveHandlersTrade.sweep_dust_spec (pf.leg (i := 0), Ctx.init, resolved, "
+         "run) gives Market.read t m = if totalPosPnl = 0 then (dustSweepSpec ..).2 else Market.read s m; no stage of "
+         "dustSweepSpec writes resolvedNum/resolvedDen/totalPosPnl/status/marketId and stageOrphanIns sets insFronted := 0, "
+         "else-branch keeps the record (zero premise gives insFronted = 0). This is exactly the 2a912a9 proof (which used "
+         "TypedDustRouting.resolved_dust_routing_exhaustive .1.2). Same premises (PFrame, resolved, zero, run)")
+_old = "TypedResolveWinnerHaircut.compiled_sweep_resolved_fields"
+_prior = [r for r in R if r[0] == V + _old]
+assert _prior and _prior[-1][2] == "WEAKER", _old
+add(_old, ["PromiseCoreWaveHandlersTrade.sweep_dust_spec", "PFrame.leg"], "EQUIVALENT",
+    _R5SW + " || history: WEAKER: " + _prior[-1][3][:400])
+_P13 = {
+ "TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws":
+  "5da2c1f checked, gap narrowed, still WEAKER: the MktInsStepLaw ∧ MktBufStepLaw ∧ ResolvedFrontedZero conjuncts are now "
+  "implied (core_op_mktStepLaws; 5da2c1f MktBufStepLaw implies the 1fe22d9 law, see compiled_core_liveOp_tracked_market_ins_buf_laws), "
+  "but the 4th conjunct (op != withdrawInsurance -> CombinedInsStep ∧ ∃ a b, CombinedBufStep ∧ BufferTrace a b with "
+  "a.cash/b.cash = buffer) has no head counterpart: CombinedBufStep, BufferTrace and CoreBufExecution do not exist at "
+  "5da2c1f",
+ "TypedDustRouting.resolved_dust_routing_exhaustive":
+  "5da2c1f checked, gap narrowed, still WEAKER: PromiseCoreWaveHandlersTrade.sweep_dust_spec restores the market half "
+  "(Market.read t m = (dustSweepSpec ..).2 on resolved markets with totalPosPnl = 0) and hence the market field formulas; "
+  "the Dex half (Dex.read t d = (dustSweepSpec ..).1) and DustRouting are not stated at head (sweep_keeps gives only a "
+  "DexTrace of .sweep steps)",
+}
+_G13NAV = ("5da2c1f checked, NOT restored: buf_lp_share_conservation_unconditional_core renamed (honestly) to "
+           "PromiseCoreMktInsLaw.buf_lp_share_conservation_noBadDebt_core; CompiledBufStep.coreTrace now takes a multi-tx "
+           "CompiledCoreBufStep segment with w.Inv derived inside it (core_buf_trace_preserves) but each segment carries its "
+           "own hInv0 : w.Inv c0, not chained across segments or module steps; CompiledCoreBufStep still carries noBadDebt "
+           "(bad-debt Core steps excluded); ModuleBufStep still carries layout/contract; S is free per coreTrace; no "
+           "BufferTrace cumIn/cumOut/cumCharged, no snapshot log, no w.Inv cN")
+for _o in ["TypedAgavePoolHistoryProjection.agaveTrace_general_pool_nav", "TypedAuthenticInterleavedPoolHistory.interleaved_agave_module_pool_nav",
+           "TypedCorePoolHistoryProjection.history_pool_nav", "TypedCorePoolNavComplete.compiled_core_and_pool_trace_nav",
+           "TypedInsNoDilutionTrace.lp_no_dilution_over_full_interleaved_trace",
+           "TypedBufferNavAndBounty.combinedBufTrace_refines_bufferTrace"]:
+    _P13[_o] = _G13NAV
+for _old, _note in _P13.items():
+    _prior = [r for r in R if r[0] == V + _old]
+    assert _prior, _old
+    _o, _n, _v, _r = _prior[-1]
+    assert _v == "WEAKER", (_old, _v)
+    add(_old, [x.replace(V, "") for x in _n], _v, _note + " || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
