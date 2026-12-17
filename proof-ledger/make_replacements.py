@@ -1593,6 +1593,60 @@ for _old, _note in _P8.items():
     assert _v == "WEAKER", (_old, _v)
     add(_old, [x.replace(V, "") for x in _n], _v, _note + " || " + _r[:600])
 
+# ---------------- 338740e..d05d826 (Layer-0 insurance / vault-CPI / simple-spec cleanup; proof-only, no lean-svm bump) ----------------
+# Review: proof-ledger/REVIEW-d05d826.md. All 22 flagged rows are in AbstractInsuranceSpecs.lean. Statement text and every
+# transitive definition hash are identical 338740e -> d05d826 for the 19 FOUND-CHANGED rows; the only fingerprint input that moved
+# is the section context, which gained two new macros (local `commitExitPost%`, local `withdrawAccs%`) that none of these
+# statements use. The three `open` lines that were deleted (file lines 258, 560, 847-848 at 338740e) only re-opened namespaces
+# already opened at file level (lines 3-6), so name resolution is unchanged.
+_ND = ("d05d826 re-review: statement text identical and every transitive def hash identical 338740e->d05d826 "
+       "(the checker's per-row tclosure diff is empty); the fingerprint moved only because the section ctx gained two new "
+       "macros, local `commitExitPost%` (Kit.commitExitFrame's old inline conclusion, verbatim) and local `withdrawAccs%` "
+       "(`insAccounts% destTok, parseIxOnly input s = .ok (n, pool, ix, progId) s ∧ cursorChain% destTok, _`, the old inline "
+       "prefix verbatim), neither used by this statement; the deleted `open` lines duplicated the file-level opens")
+_WR = ("; the statement is `type_of% ((withdrawalRun ..).i)` and Kit.withdrawalRun is now `type_of% (withdrawalKRun offEq opEq "
+       "tagEq contractEq hSpLo hSpHi (runOfPoolKind hK h)).1` with the SAME binders/premises (offEq/opEq/tagEq/contractEq, "
+       "888 < sp, sp <= STACK_MEM_HI, peekPoolKind, handleWithdraw run); private withdrawalKRun takes the handleWithdrawK k "
+       "run and concludes (OLD ∧ mktId ∧ mismatch) where OLD, after expanding withdrawAccs%, is token-for-token the 338740e "
+       "Kit.withdrawalRun conclusion (checked by normalised text compare), so every projection is unchanged; Kit.withdrawalRun "
+       "is pinned as an extra replacement because the fingerprint does not hash referenced theorems (withdrawalKRun is "
+       "private and the checker cannot pin private theorems: a later edit to withdrawalKRun alone is NOT detected)")
+_MK = ("d05d826: statement changed from `type_of% (withdrawK_marketId_run hSpLo hSpHi h).1` (private, deleted) to "
+       "`type_of% (withdrawalKRun rfl rfl rfl rfl hSpLo hSpHi h).2.1`; same section binders (kind, input, s, s', 888 < sp, "
+       "sp <= STACK_MEM_HI, handleWithdrawK kind run); withdrawalKRun's .2.1 / .2.2 are token-for-token the old "
+       "withdrawK_marketId_run .1 / .2 after expanding withdrawAccs% (normalised text compare), and the rfl arguments only fix "
+       "cashOff/op/tag/contract, which .2.x does not mention. No premise added; the #98 Item 4 guarantee (a Core CPI from "
+       "handleWithdrawK implies mkt is percProg-owned, >= MktOff.size, MAGIC_MARKET and mkt.marketId = pool.marketId) is "
+       "unchanged; withdrawalKRun is private and cannot be pinned, so a later edit to it alone is NOT detected")
+_KWR = [_AI + "Kit.withdrawalRun"]
+_D05_WR = {"compiled_withdraw_timer_gate", "compiled_withdraw_consumes_pending", "compiled_withdraw_exact_payout",
+           "compiled_insWithdraw_refines_insPoolStep", "compiled_buffer_pool_withdraw_cpi_op25"}
+_D05 = ["TypedInsuranceSpecs." + n for n in [
+  "compiled_buffer_pool_withdraw_cpi_op25", "compiled_cancelWithdraw_resets_start_slot", "compiled_deposit_binds_marketId",
+  "compiled_deposit_minShares_and_latest_startSlot", "compiled_deposit_pricing_and_cpi", "compiled_insDeposit_refines_insPoolStep",
+  "compiled_insWithdraw_refines_insPoolStep", "compiled_requestWithdraw_live_binds_marketId", "compiled_requestWithdraw_locks_timer",
+  "compiled_requestWithdraw_requires_delay", "compiled_withdraw_consumes_pending", "compiled_withdraw_exact_payout",
+  "compiled_withdraw_timer_gate", "depositSpec_of_run", "insuranceModule_depositK_rejects_truncated_minShares",
+  "insuranceModule_deposit_enforces_ix_len", "insuranceModule_initPool_enforces_rent_floor_168",
+  "insuranceModule_requestWithdraw_mismatched_marketId_zero_cap", "withdraw_exact_payout_nonzero"]] + [
+  "TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot", "TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer"]
+for _old in _D05:
+    _prior = [r for r in R if r[0] == V + _old]
+    assert _prior, _old
+    _o, _n, _v, _r = _prior[-1]
+    assert _v in ("EQUIVALENT", "STRONGER"), (_old, _v)
+    _new = [x.replace(V, "") for x in _n]
+    _why = _ND
+    if _old.split(".")[-1] in _D05_WR:
+        _new = _new + [x for x in _KWR if x not in _new]
+        _why = _ND + _WR
+    add(_old, _new, _v, _why + " || " + _r[:600])
+_old = "TypedInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId"
+_prior = [r for r in R if r[0] == V + _old]
+assert _prior and _prior[-1][2] == "EQUIVALENT", _old
+add(_old, [_AI + "insuranceModule_withdrawK_payout_requires_live_matching_marketId"], "EQUIVALENT",
+    _MK + " || " + _prior[-1][3][:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
