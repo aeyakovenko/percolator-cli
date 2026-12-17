@@ -1482,7 +1482,7 @@ for _old, _new, _v, _why in _R787:
     add(_old, _new, _v, _why + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
 
 # ---------------- cacac83..f8be70e (#219 cuts 1-4, #206 G5/G6, #218 stutter, G2 OpContractAuto; lean-svm 7dc0f93->3a06576) ----------------
-# Review: proof-ledger/REVIEW-f8be70e.md. Program source unchanged; lean-svm bump is additive (OpContractAuto.lean new,
+# Review: proof-ledger/REVIEW-fc374b5.md (covers f8be70e and fc374b5). Program source unchanged; lean-svm bump is additive (OpContractAuto.lean new,
 # LinkedCpiAuto.lean appended, two imports dropped; LeanSVM.Compiler.* untouched), so every lean-svm def the 13 rows reach is
 # byte-identical.
 _SEC8 = ("f8be70e re-review: binders `(art : CheckedArtifact ..) {lowerPriv} {x} {s post}` moved into a section `variable` "

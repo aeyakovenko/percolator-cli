@@ -1,4 +1,4 @@
-# Proof-ledger review: 7872a27 → cacac83 → 7963149 → 4393600 → 9a7fbbc → f8be70e (lean-svm 7dc0f93 → 3a06576)
+# Proof-ledger review: 7872a27 → … → f8be70e → fc374b5 (lean-svm 7dc0f93 → 3a06576 → 69cb22d)
 
 Date: 2026-12-17. This review is read-only. Statements, section contexts and definitions were read with
 `git show` / `git diff` in the read-only tree at f8be70e. The lean-svm side was read from a bare scratch clone at
@@ -192,7 +192,77 @@ opcodes the `_20` versions already covered.
 None of these is a compiled-level *weakness* of an existing guarantee. They are new theorems whose stated scope is
 narrower than their names and commit messages claim.
 
-## Compiled/ELF-level weakness found
+## Compiled/ELF-level weakness found (f8be70e)
 
 No WEAKER verdict among the 13 rows. No previously OK row regressed. The 550 WEAKER rows are unchanged, apart from 2
 restorations and 11 refreshed notes.
+
+---
+
+# Addendum: f8be70e → fc374b5 ("pin lean-svm 69cb22d, strip CPI-wall/stack boilerplate"), lean-svm 3a06576 → 69cb22d
+
+```
+LEDGER fc374b5: 28 same, 0 changed, 0 missing-unreviewed, 182 replaced-ok, 550 replaced-WEAKER   (pins refreshed at fc374b5)
+```
+
+This commit is proof-only: no program source changed. It touches six `Verify` files:
+`PromiseCompanionFootprints`, `PromiseCoreMatcherFootprints`, `PromiseVaultWithdrawStack`,
+`PromiseCoreKernelFootprints`, `PromiseCrossProgram6` and `Promise6ProgCompiledRefinement`. `PromiseMasterIndex` and
+`TypedHygieneCheck` change only in docs. `Verify` is now 38,130 lines. None of the changed files is a ledger row
+file, and the checker sees no ledger row change.
+
+## lean-svm 3a06576 → 69cb22d (one commit, `69cb22d`)
+
+Two files are new:
+
+- `TxCpiFrameAuto.lean` (`ActPost`, `ActFrame`, `Rec`, …);
+- `TxCpiWallAuto.lean` (`InWindow`, `cpi_wall`, `cpi_wall_direct`, `cpi_keeps_meta`, …).
+
+`CpiChainStepAuto.lean` changes four theorems from private to public and adds `composeInvokeFrame`, which is the
+existing proof factored out. `OpContractAuto.lean` changes only `composeLinkedStep`'s signature:
+
+- it drops `installed : s.cpiHandler = handler` and the program-header premise;
+- it adds `preFree : SwapCpiFree (pre …)`, `inLinked` and `target`;
+- its conclusion gains `∃ u, Wire ∧ SignedCpiCallSpec ∧ cpiModeOf … = .committed`.
+
+No Percolator file uses `composeLinkedStep`.
+
+**No pre-existing lean-svm `def`/`structure` changed**, so no reviewed row reaches a changed lean-svm definition.
+
+## What the "strip" actually did
+
+1. **The CPI write wall moved verbatim.** `cpi_wall`, `cpi_wall_direct`, `cpi_keeps_meta`, `InWindow` and
+   `direct_of_unlinked` were deleted from `PromiseCompanionFootprints` and now live in lean-svm `TxCpiWallAuto`.
+   - The statements are identical, compared text-to-text.
+   - `InWindow` has the identical body.
+   - `committed_of_beq` is now private there.
+2. **`Foot` (PromiseCompanionFootprints) → `ActFrame` (lean-svm).** The old `Foot W k m` was "∀ s r t, k ≤ sp →
+   m s = ok r t → SymFrame W s t ∧ StackStep s t k". `ActFrame W k m` has the same shape, but its post
+   `ActPost` = `SymFrame ∧ StackStep ∧ CfgEq`. That is **strictly stronger**: it adds handler, linked-callee and
+   privilege tables unchanged.
+   - Every `*_Foot` theorem now concludes `ActFrame` with the same `W` and `k`: `body`, `clearAll`, `clearOrderSlot`,
+     `computeTrig`, `feed`, `fillBatch`, `imCap`, `initLoop`, `noDup`, `persist`, `rewards`, `scan`, `seed`,
+     `sumCorr` and `tryFill`. STRONGER.
+   - No theorem takes `ActFrame` as an external hypothesis, so no premise got harder to satisfy.
+3. **`Uses` (PromiseVaultWithdrawStack).**
+   - The old definition was its own `def`: room → run → `sp ≤ sp' + k ∧ sp' ≤ sp ∧ mem ≥ sp unchanged`.
+   - It is now `abbrev Uses k m := ActFrame (fun _ => False) k m`. That is the same frame plus `CfgEq`, so the
+     premise order (room before run) is immaterial and the result is STRONGER.
+   - The only consumer of a `Uses` hypothesis is the internal `key` lemma inside `spotCheck_sp`, which is proved
+     from `navUses` / `pairsUses`.
+   - The public `navUses`, `spotCheck_sp` and `withdraw_room` are unchanged statement-for-statement.
+4. **`Rec` moved to lean-svm** with the identical body. Only the `@[irreducible]` attribute is gone, which is not a
+   semantic change.
+5. **`PromiseCoreMatcherFootprints` and the kernel clock lemma.** In `PromiseCoreMatcherFootprints`, the
+   `InfoAt.*` / `info_miss` / `active_miss` helpers were replaced by `inWindow_contra` / `callExternalSigned_stack`.
+   `matcherCpi_single_stack` / `matcherCpi_three_stack` are statement-identical. In `PromiseCoreKernelFootprints`,
+   `getClockSlot_foot` is statement-identical and re-proved through `ActFrame.clockWrap`.
+6. **Model cleanup confirms slop item (3).1 above.** The dead `CoreStep.depositBuffer` / `withdrawBuffer`
+   constructors added at f8be70e are removed again, so the model is stricter. `coreRebalance` / `vaultTradePnl`
+   remain. `CoreOpSpec` now takes `CoreAdm w … → w.Inv c → …`, the same premises curried as one bundle, so it is
+   equivalent. The G2 assessment above is unchanged: still 0 rows restored, and the companions are still admitted
+   only under `CoreRely`.
+
+**Verdict for fc374b5:** no premise was added to any surviving theorem, and no guarantee was removed. Every deleted
+helper either moved verbatim to lean-svm or was subsumed by the stronger `ActFrame`. There is no ledger row change
+and no new slop.
