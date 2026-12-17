@@ -7,16 +7,16 @@ every verdict below comes from reading the source.
 
 ```
 before: LEDGER 1258d35: 28 same, 0 changed, 0 missing-unreviewed, 182 replaced-ok, 550 replaced-WEAKER
-after:  LEDGER 1258d35: 28 same, 0 changed, 0 missing-unreviewed, 182 replaced-ok, 550 replaced-WEAKER   (pins refreshed at 1258d35)
+after:  LEDGER 1258d35: 28 same, 0 changed, 0 missing-unreviewed, 184 replaced-ok, 548 replaced-WEAKER   (pins refreshed at 1258d35)
 ```
 
-**Result: no row restored. 10 WEAKER rows got refreshed notes. No reviewed row regressed.**
+**Result: 2 rows restored (EQUIVALENT), neither by #220 Stage 1: the two single-handler `compiled_withdrawInsurance_ins_buf_laws` rows, by a composition available since f8be70e. 9 WEAKER rows got refreshed notes. No reviewed row regressed.**
 
 ## Scope
 
 The commit is proof-only:
 
-- 23 `Verify` files change, with +2,792 / −1,582 lines.
+- 23 `Verify` files change, with +2,793 / −1,580 lines.
 - `Verify` grows from 37,666 to 38,879 lines (94 files, `git grep -c ''`). That is +1,213 lines, under the 40K cap.
 - Outside `Verify`, the commit touches only docs and the lean-svm pin (`lakefile.toml`, `lake-manifest.json`).
 - No added line contains `sorry`, `axiom`, `admit`, `native_decide`, `implemented_by` or `unsafe`.
@@ -29,7 +29,7 @@ None of the 28 SAME rows or the 182 pinned replacements changes fingerprint.
 
 **What is delivered:**
 
-- **`CoreStep.coreRebalance` is gone** (`PromiseCrossProgram6.lean`). Fourteen concrete constructors were added:
+- **`CoreStep.coreRebalance` is gone** (`PromiseCrossProgram6.lean`). Thirteen concrete constructors were added:
   - `insDeposit`, `insWithdraw`;
   - `depositBuffer`, `withdrawBuffer`;
   - `liqFee`, `claimReward`;
@@ -86,9 +86,9 @@ The program source confirms that `StartWindDown`, `ResolveMarket` and the leg cr
      pays any amount of user capital out of the vault.
    - Nothing ties a kernel step's amount to the old portfolio, leg, oracle or fee bps. The per-market `MktInsStepLaw`
      conjunct of `CoreOpSpec` limits fronting to `maxFrontBps` of `I + F`. That limit does not bind when `maxFrontBps`
-     is 10000, which is the value deployed rounds use.
+     is 10000.
 2. **The token-op "or unchanged" disjunct is unguarded.** `depDex` / `wdrDex`
-   (`PromiseCoreWaveHandlersVault.lean:199-202`) are `d' = d ∨ (…exact…)`. The identity branch is needed when the
+   (`PromiseCoreWaveHandlersVault.lean:201-204`) are `d' = d ∨ (…exact…)`. The identity branch is needed when the
    instruction's DEX is not `w.dexKey`, but the spec does not require that. A deposit on the tracked DEX that leaves its
    buckets unchanged also satisfies `VaultOpSpec`.
 3. **The signer facts never reach the model.**
@@ -131,12 +131,40 @@ compiled trace.
 
 So G3-style forward existence per opcode is not delivered.
 
-## 2. Restoration check: 0 of 550 restored
+## 2. Restoration check: 2 of 550 restored (neither by Stage 1)
 
-### MktBufStepLaw rows (4): still WEAKER
+### Restored (2): single-handler WithdrawInsurance rows
 
-These are the two `compiled_withdrawInsurance_ins_buf_laws`, `compiled_core_liveOp_tracked_market_ins_buf_laws` and
-`compiled_core_liveOps_discharge_ins_buf_laws`.
+These are `TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws` and
+`TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws` (the latter adds
+`ResolvedFrontedZero m1 → ResolvedFrontedZero m2`).
+
+| Replacement | Verdict | Premises |
+|---|---|---|
+| `AbstractVaultSpecs.handleWithdrawInsurance_gen` + `PromiseCoreMktInsLaw.law_withdraw` | **EQUIVALENT** | The same as the old ones: bounds, `CpiPolicyAgave pid hCpi`, `pid ≠ Token-2022`, the run. No `w.Inv`. |
+
+How the old conclusion follows:
+
+- `handleWithdrawInsurance_gen` (`AbstractVaultSpecsCollateral.lean:192`, the `MarketTransferSpecs.insurance` field)
+  gives a slot bundle `b` with:
+  - `MarketDebitFacts`: `Authorization` (signer `metas[2]`), `insuranceAuth m = metas[2] ≠ 0` and `0 < amt ≤ m.insurance`;
+  - `PreGen.stPresent` / `stOwner` / `stSize` / `stMagic`;
+  - `PostGen.stateCommit`: the committed account at `b.key 1`, with the same owner and size and
+    `Market.readBytes = {m with insurance := m.insurance − amt}`.
+- From these, `insuranceAuth` signs, insurance strictly drops, and `insFronted` and `status` are equal.
+- `law_withdraw` gives `MktInsStepLaw`.
+- The **1fe22d9** `MktBufStepLaw`, which is not defined at head, holds by its top-up branch: `B2 = B1`, `F2 = F1`,
+  status kept. Its resolution clause holds by status and `F` kept. This is the deleted 1fe22d9
+  `mktBufStepLaw_of_keepRecord` argument and is pure unfolding.
+- `ResolvedFrontedZero` is preserved the same way.
+
+All three ingredients have existed since f8be70e (`law_withdraw` is from G5). The row was missed at f8be70e, fc374b5 and
+d05d826 because only the 21-opcode law was tested against it. It is the same kind of late find as
+`core_entrypoint_protocol` at f8be70e.
+
+### MktBufStepLaw rows over all opcodes (2): still WEAKER
+
+These are `compiled_core_liveOp_tracked_market_ins_buf_laws` and `compiled_core_liveOps_discharge_ins_buf_laws`.
 
 `MktBufStepLaw` exists again (`AbstractInsuranceSpecs.lean:992`). `core_dispatch_mktBufStepLaw` /
 `core_op_mktBufStepLaw` (`PromiseCoreMktInsLaw.lean:213-231`) discharge it for 21 of 21 opcodes under the usual G1
@@ -191,7 +219,22 @@ CPI steps in the trace. Ask (b) is not delivered, and the model tracks only aggr
 LP share or queue identity), so none of the 30 A-cluster rows is implied. The vault / insurance / reward / governance
 parts of `GlobalSafe` are still carried from `s₀` by companion stutters.
 
-## 3. lean-svm 69cb22d → 9e1783a (8 commits, 31 files): no reachable definition changed
+### Other new or changed theorems
+
+There are 40 new and 37 changed public theorems (`proof_ledger.py index` d05d826 vs 1258d35). All were scanned against the
+WEAKER clusters.
+
+- The new `*_auth_spec` theorems (`simple_auth_spec`, `trade_auth_spec`, `liq_mode1_auth_spec`,
+  `tradeWithMatcher_auth_spec`) give signer facts only. They restore no row. For example,
+  `handleCloseAccount_guard_spec` also needs zero capital/MM/IM, flat legs and lamport transfer.
+- `simple_auth_spec` narrows the `dispatchFrame` delta (b); its note is updated.
+- The `_21` frames cited by the two PARTIAL notes (`core_dispatch_oracle_field_frame_21`,
+  `core_dispatch_nonbankrupt_preserves_{buffer,cumBadDebtPaid}_21`) are still present
+  (`PromiseCoreWaveHandlersLiq.lean:1121-1146`).
+- Removed: the three `*_refines_stutter` refinement theorems and the private-ish `postGen_law`. None of them is a ledger
+  replacement.
+
+## 3. lean-svm 69cb22d → 9e1783a (9 commits, 31 files): no reachable definition changed
 
 Every touched declaration was listed from `git diff -U0 … | grep '^@@'` hunk headers, and each `def`, `structure` and
 `abbrev` hunk was read. The definition changes fall into four groups.
@@ -205,6 +248,11 @@ Every touched declaration was listed from `git diff -U0 … | grep '^@@'` hunk h
 - No Percolator file names any declaration from them (git grep).
 - `Compiler/CheckedArtifact`'s import closure does not contain `V3Machine`, so the `TypedCertified*` rows'
   `CheckedArtifact` path is unaffected.
+- `CheckedElfExec` is a Percolator `abbrev` (`TypedCertifiedElfBridge.lean:126`) over `Compiler.ProgramMachine`
+  (`machineRun` / `MachineHalts` / `ArtifactBinding`), not over the V3 VM. The lean-svm names it and `PromiseCertifiedForward`
+  use (`CheckedCursorRuntimeObligations` / `CheckedCursorMachineOutcome` in `Verify/CheckedProgramAuto`,
+  `StackSpAccAgreement` in `Verify/CertifiedProgramAuto`) live in files outside the `V3Machine` reverse import closure.
+  Neither LeanSVM nor Percolator imports the `equiv-asymmetric-svm` subpackage.
 
 **Moved verbatim:**
 
@@ -270,6 +318,9 @@ Partly justified: the kind classification and `cumBadDebtPaid` link are genuine 
 
 - No reviewed row changed and no premise was added to a pinned theorem.
 - The lean-svm bump changes no definition that a reviewed row reaches.
-- 0 rows restored; 550 WEAKER unchanged; 10 WEAKER notes refreshed (`make_replacements.py` block `_P12`).
+- 2 rows restored (the single-handler `compiled_withdrawInsurance_ins_buf_laws` pair, EQUIVALENT, available since f8be70e);
+  548 WEAKER; 9 WEAKER notes refreshed (`make_replacements.py` block `_P12`). One of those is `dispatchFrame`: delta (b)
+  is narrowed because `simple_auth_spec` now gives the UpdateOracle authority on a `serializeTxWithCpi … hCpi` run, but
+  `lastOracleSlot < slot` is still only on `serializeTx`.
 - #220: (a) PARTIAL, (b) NOT delivered (explicitly "Stage 2"), (c) PARTIAL (per-op `Spec` only; no forward
   existence). #220's G2 closure criterion is not met.

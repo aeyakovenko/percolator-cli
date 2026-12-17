@@ -1663,9 +1663,14 @@ _G12NAV = ("1258d35 #220 Stage 1 checked, NOT restored: new PromiseCoreMktInsLaw
            "per step (not derived along the trace) and `noBadDebt : cumBadDebtPaid m2 = cumBadDebtPaid m1` (bad-debt charging "
            "Core steps are excluded from the trace, not proved); ModuleBufStep carries layout/contract premises; no BufferTrace "
            "cumIn/cumOut/cumCharged accounting, no combined insurance+buffer snapshot log, no w.Inv cN")
-_P12 = {}
-for _o in ["TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws", "TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws",
-           "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws",
+_P12 = {
+ "TypedOracleFieldFrameFinal.dispatchFrame":
+  "1258d35 PARTIAL, delta (b) narrowed: PromiseCoreWaveHandlersSimple.simple_auth_spec now gives the UpdateOracle authority "
+  "((mktOf m).oracleAuth = metas[1] ∧ metas[1] ∈ signers) on the serializeTxWithCpi .. hCpi run (and CoreOpSpec carries it at "
+  "dispatch level); the `lastOracleSlot < slot` half of UpdateOK is still only on serializeTx (AbstractSimpleSpecs.oracle_effect). "
+  "Delta (a) (new w.Inv c premise) unchanged; core_dispatch_oracle_field_frame_21 still present",
+}
+for _o in ["TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws",
            "TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws"]:
     _P12[_o] = _G12BUF
 for _o in ["TypedAgavePoolHistoryProjection.agaveTrace_general_pool_nav", "TypedAuthenticInterleavedPoolHistory.interleaved_agave_module_pool_nav",
@@ -1679,6 +1684,24 @@ for _old, _note in _P12.items():
     _o, _n, _v, _r = _prior[-1]
     assert _v == "WEAKER", (_old, _v)
     add(_old, [x.replace(V, "") for x in _n], _v, _note + " || " + _r[:600])
+# RESTORED (2): single-handler WithdrawInsurance rows. The old conclusion follows from the head backward spec with the SAME premises
+# (bounds, CpiPolicyAgave pid hCpi, pid ≠ Token-2022, the handleWithdrawInsurance run; no w.Inv): available since f8be70e, missed
+# at f8be70e / fc374b5 / d05d826 because only the 21-op law was tested against these rows.
+_WI = ["AbstractVaultSpecs.handleWithdrawInsurance_gen", "PromiseCoreMktInsLaw.law_withdraw"]
+_WIWHY = ("1258d35 RESTORED (composition; available since f8be70e, missed there): handleWithdrawInsurance_gen (same premises: bounds, "
+          "CpiPolicyAgave pid hCpi, pid ≠ Token-2022, run) gives slot bundle b with MarketDebitFacts (Authorization incl. "
+          "metas[2] ∈ signers, insuranceAuth m = metas[2] ≠ 0, 0 < amt ≤ m.insurance) and PostGen with market update "
+          "m ↦ {m with insurance := m.insurance − amt}; PreGen gives c.accts (b.key 1) = some (b.acct 1) owned by pid, Market.size, "
+          "MAGIC_MARKET (PreGen.stPresent/stOwner/stSize/stMagic); PostGen.stateCommit gives the committed account m2 at b.key 1 "
+          "with the same owner/size and Market.readBytes m2.data = {m1 with insurance := ..}. Hence insuranceAuth signs, insurance strictly drops (amt > 0), insFronted and status equal; "
+          "law_withdraw gives MktInsStepLaw; the 1fe22d9 MktBufStepLaw (not defined at head) holds by its top-up branch "
+          "(B2 = B1, F2 = F1, status kept) and its resolution clause by status/F kept - the deleted 1fe22d9 "
+          "mktBufStepLaw_of_keepRecord argument, pure unfolding; ResolvedFrontedZero m1 -> m2 likewise (status, F kept). "
+          "No new premise")
+for _old in ["TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws", "TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws"]:
+    _prior = [r for r in R if r[0] == V + _old]
+    assert _prior and _prior[-1][2] == "WEAKER", _old
+    add(_old, _WI, "EQUIVALENT", _WIWHY + " || history: WEAKER: " + _prior[-1][3][:400])
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
