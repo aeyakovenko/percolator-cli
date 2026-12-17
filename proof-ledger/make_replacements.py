@@ -1424,6 +1424,63 @@ for _old, _note in _P77.items():
     _o, _n, _v, _r = _prior[-1]
     add(_old, [x.replace(V, "") for x in _n], _v, _note + " || " + _r[:600])
 
+# ---------------- 0da44a2 / 7872a27 (Batch 3: WaveHandlers 21/21, #203 consolidation) ----------------
+_MV787 = ["TypedInsuranceSpecs." + n for n in [
+  "combinedInsTrace_refines_insPoolTrace", "compiled_buffer_pool_withdraw_cpi_op25", "compiled_cancelWithdraw_resets_start_slot",
+  "compiled_deposit_binds_marketId", "compiled_deposit_minShares_and_latest_startSlot", "compiled_deposit_pricing_and_cpi",
+  "compiled_insDeposit_refines_insPoolStep", "compiled_insWithdraw_refines_insPoolStep", "compiled_requestWithdraw_live_binds_marketId",
+  "compiled_requestWithdraw_locks_timer", "compiled_requestWithdraw_requires_delay", "compiled_withdraw_consumes_pending",
+  "compiled_withdraw_exact_payout", "compiled_withdraw_timer_gate", "depositSpec_of_run",
+  "insuranceModule_depositK_rejects_truncated_minShares", "insuranceModule_deposit_enforces_ix_len",
+  "insuranceModule_initPool_enforces_rent_floor_168", "insuranceModule_requestWithdraw_mismatched_marketId_zero_cap",
+  "withdraw_exact_payout_nonzero", "insuranceModule_withdrawK_payout_requires_live_matching_marketId"]] + [
+  "TypedSimpleSpecs.handleCloseAccount_spec", "TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot",
+  "TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer", "TypedCoreExactRules.computeMarginReq_exact",
+  "TypedVaultSpecs.handleDepositCollateral_complete"]
+_MOVED787 = {'TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace': 'AbstractInsuranceSpecs.combinedInsTrace_refines_insPoolTrace', 'TypedInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25': 'AbstractInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25', 'TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot': 'AbstractInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot', 'TypedInsuranceSpecs.compiled_deposit_binds_marketId': 'AbstractInsuranceSpecs.compiled_deposit_binds_marketId', 'TypedInsuranceSpecs.compiled_deposit_minShares_and_latest_startSlot': 'AbstractInsuranceSpecs.compiled_deposit_minShares_and_latest_startSlot', 'TypedInsuranceSpecs.compiled_deposit_pricing_and_cpi': 'AbstractInsuranceSpecs.compiled_deposit_pricing_and_cpi', 'TypedInsuranceSpecs.compiled_insDeposit_refines_insPoolStep': 'AbstractInsuranceSpecs.compiled_insDeposit_refines_insPoolStep', 'TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep': 'AbstractInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep', 'TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId': 'AbstractInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId', 'TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer': 'AbstractInsuranceSpecs.compiled_requestWithdraw_locks_timer', 'TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay': 'AbstractInsuranceSpecs.compiled_requestWithdraw_requires_delay', 'TypedInsuranceSpecs.compiled_withdraw_consumes_pending': 'AbstractInsuranceSpecs.compiled_withdraw_consumes_pending', 'TypedInsuranceSpecs.compiled_withdraw_exact_payout': 'AbstractInsuranceSpecs.compiled_withdraw_exact_payout', 'TypedInsuranceSpecs.compiled_withdraw_timer_gate': 'AbstractInsuranceSpecs.compiled_withdraw_timer_gate', 'TypedInsuranceSpecs.depositSpec_of_run': 'AbstractInsuranceSpecs.depositSpec_of_run', 'TypedSimpleSpecs.handleCloseAccount_spec': 'AbstractSimpleSpecs.handleCloseAccount_spec', 'TypedInsuranceSpecs.insuranceModule_depositK_rejects_truncated_minShares': 'AbstractInsuranceSpecs.insuranceModule_depositK_rejects_truncated_minShares', 'TypedInsuranceSpecs.insuranceModule_deposit_enforces_ix_len': 'AbstractInsuranceSpecs.insuranceModule_deposit_enforces_ix_len', 'TypedInsuranceSpecs.insuranceModule_initPool_enforces_rent_floor_168': 'AbstractInsuranceSpecs.insuranceModule_initPool_enforces_rent_floor_168', 'TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap': 'AbstractInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap', 'TypedInsuranceSpecs.withdraw_exact_payout_nonzero': 'AbstractInsuranceSpecs.withdraw_exact_payout_nonzero'}
+_N787 = ("7872a27 re-review: #203 consolidation moved the theorem/its target into one file (AbstractInsuranceSpecs*, "
+         "AbstractKernelSpecs*, AbstractSimpleSpecs*, AbstractVaultSpecs*); statement text identical (pairdiff: no S diff), every "
+         "changed dep body identical (defcmp: withdrawPayoutNat, InsWithdrawLayoutOk, LiquidityLayout, inAccMem, STATUS_ACTIVE, minU, "
+         "accSlotDisjointFrom, handleWithdraw); section ctx gained unused macros/notations only (the checker's ctx capture also "
+         "picks a neighbouring section's include for withdrawK_payout; the theorem's own section is unchanged). "
+         "handleDepositCollateral_complete: SplPostGen gains splCloseAuthOpt-preserved conjuncts in the conclusion (STRONGER)")
+for _old in _MV787:
+    _prior = [r for r in R if r[0] == V + _old]
+    if _prior:
+        _o, _n, _v, _r = _prior[-1]
+        add(_old, [x.replace(V, "") for x in _n], _v, _r[:700] + " || " + _N787)
+    else:
+        add(_old, [_MOVED787.get(_old, _old)], "SAME-CONTENT-MOVED", _N787)
+_WH = "PromiseCoreWaveHandlersLiq.core_wave_handlers"
+_G1 = ("7872a27 RESTORED (#200 G1): core_wave_handlers (w : TypedWorld) : WaveHandlers w is proved with no hypothesis (all 21 "
+       "HandlerPres incl. Liquidate modes 0/1 and fee paths; HandlerPres / StepFacts / WaveHandlers / TypedChainTrace definitions "
+       "byte-identical to 77c3989), so the WaveHandlers-parametrised trace theorem instantiated at core_wave_handlers w has exactly "
+       "the old statement (TypedChainTrace w log c0 cN, w.Inv c0)")
+_R787 = [
+ ("TypedComposition.no_unauthorized_outflow", ["PromiseCoreWaveHandlersLiq.core_compiled_trace_no_unauthorized_outflow"], "EQUIVALENT", _G1),
+ ("TypedComposition.vault_never_insolvent", ["TypedChainComposition.typedChainTrace_vault_never_insolvent", _WH], "EQUIVALENT", _G1),
+ ("TypedComposition.bounty_not_claimable", ["TypedChainComposition.typedChainTrace_bounty_not_claimable", _WH], "EQUIVALENT", _G1),
+ ("TypedComposition.programAgaveTrace_vault_never_insolvent",
+  ["TypedChainComposition.programAgaveTrace_preserves_globalInv", "TypedChainComposition.typedChainTrace_vault_never_insolvent", _WH],
+  "EQUIVALENT", _G1 + "; the AgaveTrace form goes through TypedChainTrace.of_programAgaveTrace (as programAgaveTrace_preserves_globalInv does)"),
+ ("TypedVaultCancelExists.vault_cancel_dispatch_exists", ["PromiseVaultDelayedExitFwd.vault_cancel_withdraw_exists"], "STRONGER",
+  "7872a27 RESTORED (#200 S03/S99): committed ExitStep of PercolatorVault.dispatch; premises = chain forms of VaultCancelHyps "
+  "(Bound: owners/sizes/magics/receipt.vault/receipt.owner; pend <= totalPending = old pendLe); conclusion: committed receipt = "
+  "cancelled r slot (pending/requestSlot/unlock/exitCap := 0, startSlot := slot, shares kept, accrual stamped) and vault = old with "
+  "totalPending -= pending - all VaultCancelPost fields, on the committed chain"),
+ ("TypedWindDownTrace.op13_clearDeadLeg_constructive", ["PromiseCoreCranksFwd.op13_clearDeadLeg_constructive"], "EQUIVALENT",
+  "7872a27 RESTORED (#200 S09): compiled forward Op 13 on any chain + LocalTxSetup; same scope as the old theorem (settled open "
+  "leg, zero OI on its side, active or wind-down market, first matching slot, fits bundled as SyncFits), committed readback "
+  "clearedMkt / closedHdr / zeroed leg; signer list generalised from [] to any P.Signed"),
+ ("TypedWindDownAndLiveness.op17_claimResolved_constructive", ["PromiseCoreCranksFwd.op17_claimResolved_constructive"], "EQUIVALENT",
+  "7872a27 RESTORED (#200 S09): compiled forward Op 17 for a flat winner of a resolved market; same scope as the old theorem "
+  "(payout fits/funded, posPnl < totalPosPnl so the sweep is a no-op: ClaimFits), committed capital += resolvedPayout and the leg "
+  "released with posPnl := 0"),
+]
+for _old, _new, _v, _why in _R787:
+    _prior = [r for r in R if r[0] == V + _old]
+    add(_old, _new, _v, _why + ((" || history: " + _prior[-1][2] + ": " + _prior[-1][3][:250]) if _prior else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
