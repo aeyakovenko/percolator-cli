@@ -2339,6 +2339,26 @@ add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
     _PH + "cancel half now has the contract refinement cancel_refines; the re-request half (RequestWithdraw, RequestReady / "
     "live market) is untouched. Still WEAKER || " + _r[:600])
 
+# ---------------- 2a0b1bc..de890ba (contract Outcome -> CompiledPercolator6Step.companion + LedgerFunds for
+# Ins CancelWithdraw; lean-svm 8a5c936 -> c65f8d4: Outcome.protects / Outcome.native / Outcome.ledger) ----------------
+# Review: proof-ledger/REVIEW-de890ba.md. Checker before and after: 21 same, 0 changed, 0 missing-unreviewed, 193 ok, 546 WEAKER.
+_PH = "2a0b1bc..de890ba re-review (lean-svm 8a5c936->c65f8d4): "
+_last = {r[0]: r for r in R}
+for _o, _n, _v, _r in [r for r in _last.values() if r[2] == "WEAKER" and "#220 Stage 1 checked" in r[3]]:
+    add(_o, _n, _v,
+        _PH + "NOT restored. New: cancel_step (Promise6ProgCompiledRefinement.lean:833) builds the .companion step for "
+        "Ins CancelWithdraw, committed OR rejected, fixed metas [receipt w, owner], any signers, no Funded / Signed policy, "
+        "with CoreRely and LedgerFunds next derived from LedgerFunds c via generic contract_rely / contract_step (:802/:818), "
+        "applicable only to contracts whose call tree avoids Core and SPL (HandlerContract.Foreign). Committed local queue "
+        "steps already had a derived rely (local_rely :682 / queue_refines :723, pre-existing); every Core- or SPL-calling "
+        "companion handler still needs the rely as a premise (#220 Stage 2). No trace threads LedgerFunds through companion "
+        "steps (LedgerTrace has no companion constructor; cancel_step has zero consumers); nothing about pool NAV / buffer "
+        "cash / shares is stated. Still WEAKER || " + _r[:600])
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
+    _PH + "cancel half additionally embedded as a six-program step (cancel_step, :833: CoreRely + LedgerFunds next, also for "
+    "rejected attempts); re-request half (RequestWithdraw / RequestReady) untouched. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
