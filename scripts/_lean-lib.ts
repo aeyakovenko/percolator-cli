@@ -210,16 +210,18 @@ export async function simulate(conn: Connection, payer: PublicKey, ixs: Transact
 /** raw basis of a portfolio's leg in `marketId` on `side` (0 when flat / absent) */
 export const legRaw = (p: Portfolio, marketId: bigint, side: number) => p.legs.find((l) => l.marketId === marketId && l.side === side && l.rawBasis > 0n)?.rawBasis ?? 0n;
 
-export interface Conservation { slot: number; ok: boolean; V: bigint; spl: bigint; sum: bigint; line: string }
-/** V == SPL == C + I + R + Rew + B from ONE getMultipleAccountsInfoAndContext (same slot). */
+export interface Conservation { slot: number; ok: boolean; V: bigint; spl: bigint; sum: bigint; surplus: bigint; line: string }
+/** V == C + I + R + Rew + B and V <= SPL from ONE getMultipleAccountsInfoAndContext (same slot). SPL may exceed V: anyone can
+ *  SPL-transfer tokens straight into the Dex vault token account (a donation nobody can claim back); that is not a loss, so
+ *  it is reported as `surplus`, not as a failure (found by the AnTT port's trace invariant: V == SPL is not invariant). */
 export async function conservation(conn: Connection, program: PublicKey, dex: PublicKey): Promise<Conservation> {
   const vault = deriveDexVault(program, dex)[0];
   const r = await conn.getMultipleAccountsInfoAndContext([dex, vault], "confirmed");
   const d = parseDex(Buffer.from(r.value[0]!.data)), spl = Buffer.from(r.value[1]!.data).readBigUInt64LE(64);
   const sum = d.totalCapital + d.totalInsurance + d.totalResidual + d.totalRewards + d.totalBuffer;
-  const ok = d.vaultBalance === spl && spl === sum;
-  return { slot: r.context.slot, ok, V: d.vaultBalance, spl, sum,
-    line: `@slot ${r.context.slot} V=$${U(d.vaultBalance)} SPL=$${U(spl)} C=$${U(d.totalCapital)} I=$${U(d.totalInsurance)} R=$${U(d.totalResidual)} Rew=$${U(d.totalRewards)} B=$${U(d.totalBuffer)}` };
+  const ok = d.vaultBalance === sum && spl >= d.vaultBalance, surplus = spl > d.vaultBalance ? spl - d.vaultBalance : 0n;
+  return { slot: r.context.slot, ok, V: d.vaultBalance, spl, sum, surplus,
+    line: `@slot ${r.context.slot} V=$${U(d.vaultBalance)} SPL=$${U(spl)} C=$${U(d.totalCapital)} I=$${U(d.totalInsurance)} R=$${U(d.totalResidual)} Rew=$${U(d.totalRewards)} B=$${U(d.totalBuffer)}${surplus > 0n ? ` (donated surplus $${U(surplus)})` : ""}` };
 }
 
 // ------------------------------------------------------------------ deployed-program verification

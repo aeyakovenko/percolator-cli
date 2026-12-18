@@ -25,7 +25,7 @@
  * (Token-2022 support of d381ea9 is not used: mint and Dex vault must be owned by the token program passed).
  *
  * What the programs do (each line was a per-revision switch once; all of them are now simply true):
- *   core        V == SPL == C + I + R + F + B (Dex.totalBuffer). No admin key, no create fee, no surplus bucket.
+ *   core        V == C + I + R + F + B (Dex.totalBuffer), V <= SPL (donations to the vault token account are surplus). No admin key, no create fee, no surplus bucket.
  *               100 % of every trade fee goes to the market's reward pot; CreateMarket needs minMm > 0 and, with
  *               tradeFeeBps > 0, a rewardRecipient. Insurance: anybody deposits (op 8), only Market.insuranceAuth
  *               withdraws (op 9) — LP shares live in the InsuranceModule. Bounded fronting (maxFrontBps): an unpaid
