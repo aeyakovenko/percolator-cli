@@ -241,7 +241,29 @@
           "bothBps": "509"
         },
         "at": "2026-12-16T12:07:04.506Z"
-      }
+      },
+      "reopened": [
+        {
+          "at": "2026-12-18T15:30:31.108Z",
+          "reason": "BTC long liquidated (mode 1) 2026-12-18T15:28Z; re-upped and re-opened",
+          "deposit": "170512183",
+          "btcQty": "10832",
+          "equity": "316639427",
+          "sigs": {
+            "open": "4URmjikQMyRDCGprruW7X59VuFZupxssTtJxFwUbEf9Vy4AZe2w2hWoLaCKysAF1X1huhzAcgeQPpj4A1zn45gBP"
+          }
+        },
+        {
+          "at": "2026-12-18T15:31:01.659Z",
+          "reason": "BTC long liquidated (mode 1) 2026-12-18T15:28Z; re-upped and re-opened",
+          "deposit": "0",
+          "btcQty": "64992",
+          "equity": "316372784",
+          "sigs": {
+            "open": "5Y8kmcse9qvph9CXxmaFDBAtVT4ZTktG35zwnMSqtxhaYiPBUXMARaDif3aTyu2NS1aYCvdMaBjAhp4o9ii26WFL,28nsbx1KPW6yugfuw2pFfxjRDJzSYo3jEw7nLAesjsADGQ6zgZB3oUBP9Nq3bVPdFbjscACbtzqi2TtzNz3wd8cc,2V6hzeAxn3rU4exoA3sw2DLfm3rWYa9UtgNrH3K8PLetzCJiMryDCMhQy4FN9pnRNTMFsPmmBsfsGw4N58QS9MBA,5XDFLjFKWbCivieVAeDbPRHPQ6SqmaT8bxwnLqPhA247cXSUesUKWoboUXiUUfLipRs98BndQ1eijnVJEca1Nw6a,4eKBj2qntWC26rzUch8E8LJHyqGBanDubmJM8vW3qWSvPyhsxuh71HDbgkNYLT4QLysQaAXb43TFmAWfMHwfCmgf"
+          }
+        }
+      ]
     },
     "insurance": "GNM3KAYDkddZi1FLhJ65eMTq3p66ArTN4b2JpmHKXaj2",
     "ethInsurance": "G1sa2Kz7qXbBjsmA62AUpsaWkdQTyYfgJNe8W4KCn3mS",
