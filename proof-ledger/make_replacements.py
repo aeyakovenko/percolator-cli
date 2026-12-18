@@ -2464,6 +2464,71 @@ add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
     "intermediate state), but no theorem states the composition and the re-request half is still RequestReady-only (no "
     "dead-market branch). Still WEAKER || " + _r[:600])
 
+# ---------------- d1a497b..40245d6 (d46f3a6: handleRequestWithdrawK generated from one checked Query.Update
+# `requestAction`, request_verified via generic lean-svm Query.Update.verify, request_refines/request_step/request_checked
+# on any opcode-4 tx; 40245d6: RequestReady widened to closed/replaced markets via requestCash (cap 0, stale_cap), alias
+# rejection alias_error/alias_rollback/alias_checked; lean-svm 643880a -> ef836a4 -> 2bd33f1) ----------------
+# Review: proof-ledger/REVIEW-40245d6.md. Checker at 40245d6 before: 21 same, 3 changed, 4 missing-unreviewed, 186 ok, 546 WEAKER.
+_PH = "d1a497b..40245d6 re-review (lean-svm 643880a->2bd33f1): "
+_HR = ("statement text and section ctx identical at d46f3a6/40245d6 (explain_tdeps: only handleRequestWithdrawK body moved, "
+       "plus new reachable Pos / quote / navQuote / requestAction). handleRequestWithdrawK is now "
+       "`(requestAction kind).run getClockSlot <slots>`; unfolded (lean-svm Query/QueryUpdate) it is the same SolanaM "
+       "program: parseStrict4/aliasedAccounts, require ix.len>=9/invalidInstructionData, writable(receipt), signer(owner), "
+       "checkInsPool (Query.specialize ... rfl), receipt owner/size 136/magic/pool/owner, reqShares>0, delay>0, mkt key = "
+       "pool.market, totalShares>0, req<=shares, pending==0, the four market reads hoisted eagerly as before, requestNav "
+       "(kept @[noinline] via specialize), Math.mulDiv64 req nav tot, getClockSlot, checkedAdd64 slot delay, storeU64 "
+       "pending/requestSlot/unlock/exitCap in that order, log64 EVT_INS_REQ_WITHDRAW req unlock cap slot; same error codes "
+       "and operand order (verified by unfolding, not built). TypedCertifiedInsuranceModule pin unchanged (27976 B, "
+       "2bfb6190..); byte identity not reproduced by us")
+_last = {r[0]: r for r in R}
+for _row in ("TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay",
+             "TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PH + _HR + ". Verdict kept || " + _r[:500])
+_o, _n, _v, _r = _last[V + "TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId"]
+add("TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId", _n, _v,
+    _PH + _HR + ". Its old consumer validate_request is deleted (request contract now validated generically by "
+    "Query.Update.verify); remaining consumer insuranceModule_requestWithdraw_mismatched_marketId_zero_cap. Verdict kept || "
+    + _r[:500])
+_o, _n, _v, _r = _last[V + "TypedCertifiedInsuranceModule.entry_ok_iff"]
+add("TypedCertifiedInsuranceModule.entry_ok_iff", _n, _v,
+    _PH + "certified_insuranceModule_withdraw_sound statement and TypedCertifiedInsuranceModule.lean untouched; fingerprint "
+    "moved only via dispatch -> handleRequestWithdrawK. " + _HR + ". Verdict kept || " + _r[:500])
+_o, _n, _v, _r = _last[V + "TypedInsCancelExists.ins_cancel_dispatch_exists"]
+add("TypedInsCancelExists.ins_cancel_dispatch_exists", _n, _v,
+    _PH + "ins_buf_cancel_exists statement text and ctx identical; fingerprint moved only via dispatch -> "
+    "handleRequestWithdrawK (explain_tdeps). 40245d6 adds alias_error/alias_rollback (any repeated key among the 2 "
+    "required cancel accounts, arbitrary extra accounts, AgaveTxBounds only: exact PErr.aliasedAccounts, chain unchanged). "
+    + _HR + ". Verdict kept || " + _r[:500])
+_RQ = ("RESTORED. request_verified (PromiseInsBufDelayedExitFwd.lean:248; any opcode-4 tx on the 4 distinct request metas, "
+       "any sp with StackRoom 41 + alignment, no Funded / Signed policy) gives Verified(requestContract) for compiled "
+       "dispatch, via generic lean-svm Query.Update.verify; request_enabled (S, R) + price (InsuranceContract.lean:165/206) "
+       "give: owner signs and pending = 0 -> dispatch succeeds and memory = receipt words of requested (pending := req, "
+       "requestSlot := slot, unlock := slot+delay, exitCap := floor(req*requestCash/totalShares)), nothing else written "
+       "(pool totalShares, receipt shares unchanged). 40245d6 RequestReady no longer requires a live market: requestCash = 0 "
+       "when the market is closed / replaced / wrong owner / short / bad magic / other marketId (matching), stale_cap: "
+       "exitCap = 0 -- the old ReqHyps reqLive / reqNav cap-0 branch. Residual vs the old statement: it ranged over an "
+       "arbitrary SvmState satisfying ReqHyps; the new one over Agave-serialized txs (LocalTxSetup) only -- every real "
+       "user tx. EQUIVALENT on the user flow || ")
+for _row in ("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
+             "TypedInsRequestCloseExists.handleRequestWithdrawK_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, ["PromiseInsBufDelayedExitFwd.request_verified", "PromiseInsBufDelayedExitFwd.request_enabled",
+               "PromiseInsBufDelayedExitFwd.price"], "EQUIVALENT", _PH + _RQ + _r[:400])
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists", ["PromiseInsBufDelayedExitFwd.ins_buf_cancel_and_rerequest_exists"],
+    "EQUIVALENT",
+    _PH + "RESTORED. ins_buf_cancel_and_rerequest_exists (PromiseInsBufDelayedExitFwd.lean:342, present since 128902b; the "
+    "d1a497b reason 'no theorem states the composition' was wrong at ExitStep level) composes the cancel ExitStep with the "
+    "re-request ExitStep on the committed chain and pins the final receipt = requested(..) of the cancelled record. Its "
+    "re-request premise RequestReady now (40245d6) covers closed / replaced markets with cap 0 (requestCash / matching), "
+    "which was the remaining gap. Premises: LocalTxSetup x2, Funded (writable metas have lamports), P.Signed, owner in sg, "
+    "opcode tags, RequestReady -- all pre-state. Old statement ranged over arbitrary SvmStates linked by InsRequeueSync; "
+    "new one over the actual committed chain. Still not a LedgerTrace / GlobalSafe composition (#229). "
+    "EQUIVALENT on the user flow || " + _r[:400])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
