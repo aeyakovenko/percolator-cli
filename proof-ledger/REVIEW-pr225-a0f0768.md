@@ -19,10 +19,11 @@ after:  LEDGER a0f0768: 21 same,  0 changed,  0 missing-unreviewed, 193 replaced
 - **No WEAKER row is restored** (§3).
 - **Claims.**
   - **#221: qualified honestly in the docs.** The new lifetime theorem adds one undischarged premise, `live`.
-  - **Delayed exits: the proofs reach the Core CPI site but not through the call.** Core's success is a premise in
-    each of them.
-- **Verify is 40,757 LOC, 757 over the 40K cap.** About 1,890 of the added lines are four new forward files that
-  restore no row (§4).
+  - **Delayed exits: the vault and insurance/buffer proofs reach the Core CPI site but not through the call.** Core's
+    success is a premise (`AtCore.finish.called`, `CoreReady.callee`).
+  - **Reward/incentive claims do go through their SPL transfer or mint,** under site-state preconditions only.
+- **Verify is 40,757 LOC (+1,468).** 40K is a soft cap. §4 ranks 8 abstraction candidates, with about 320–440 lines
+  saved at low effort and about 590–760 including the medium-effort ones.
 
 ## Scope
 
@@ -53,7 +54,7 @@ after:  LEDGER a0f0768: 21 same,  0 changed,  0 missing-unreviewed, 193 replaced
     `beq_false_of_toNat_lt`, a trivial helper that was dropped.
   - **14 `PromiseDelayedExitFwdKit` / `GovIncRewardFwdKit` / `word_of_bytes` / `fwd_stackStore` helpers →
     lean-svm `ExitViewAuto` / `SplExitAuto`.**
-  - **11 per-module `certified_*_chain_txn_commit` → the generic
+  - **10 per-module `certified_*_chain_txn_commit` → the generic
     `PromiseCertifiedForward.certified_chain_txn_commit` (:104).** It is
     `CursorChainCommit art (dispatchOf t)` for each target, and `companion_table` (:61) ties `dispatchOf t` to the
     module dispatcher.
@@ -61,7 +62,26 @@ after:  LEDGER a0f0768: 21 same,  0 changed,  0 missing-unreviewed, 193 replaced
     `WaveHandlers.get : ∀ o, HandlerPres w o`.**
   - **`clock_foot` / `oracle_writes` / `wspan_field` → moved to `AbstractSimpleSpecs`.**
   - **4 `entry_ok_iff` → §1.**
-  - **`Promise6ProgRg.foot_mem`** changed statement and was not deleted.
+  - **`Promise6ProgRg.foot_mem`** moved to `PromiseCompanionFootprints.lean:224` (`_root_` name, same statement).
+- **The 95 public statement/context changes** were bucketed by pairdiff over every non-ledger theorem with a real
+  statement diff. **No premise was added and no conclusion was weakened.**
+  - **Section context only** (`variable` hoist, no `include`): the six `TradeCore` helpers now in `…Trade`, the
+    `*_auth_spec` / `*_both` lemmas and `rewardModule_entrypoint_startEpoch_requires_vault_owner`.
+  - **Refolds into `HandlerPost`, `HandlerGuarantee`, `Dispatches` or `RejectsFrom`** (definitionally equal): about
+    50 certified `*_sound`, `*_unknown_opcode_rejects` and `dispatch_eq_of_opcode` statements, `vaultOps_spec`,
+    `HandlerBoth.dex` and `dispatch_cases`.
+  - **Generalized:** `transfer_effect_user` / `deposit_unified` / `peel_vault_prefix` take an arbitrary `withFrame`
+    context.
+  - **Strengthened:**
+    - `withdraw_room` concludes 16 rather than 8 bytes of stack;
+    - `oracleAmm_init_pins_lpPfl_and_authorities` ties the existential config to `ix` bytes and adds the parse and
+      cursors;
+    - `oracle_effect` moves to `OracleBudget`, which implies the old distance bound and adds the funding bound;
+    - plus the §1 rows.
+  - **Premise swap:** `ReqFresh → PortfolioReady` (§2c).
+- **Standing tooling gap.** `OpcodeInput`, `CheckedElfWitness`, `CheckedElfExec`, `HandlerGuarantee`, `Dispatches`,
+  `RejectsFrom` and `CursorChainCommit` now live in lean-svm, which the checker does not fingerprint. Every future
+  lean-svm pin bump needs a manual diff of `LeanSVM/Verify/CheckedDispatch.lean`.
 
 ## 1. The 23 rows (all pinned at a0f0768)
 
@@ -153,8 +173,11 @@ last review. The pins and verdicts are in `make_replacements.py`, section `d8979
   (now including `marketId`) or that a logged step deleted or retired it.
 - **New undischarged premise: `live` (:171).** It requires every logged post-state to still contain the DEX and the
   vault token account (`∀ r ∈ log, r.post.accts w.dexKey ≠ none ∧ r.post.accts w.vaultKey ≠ none`).
-  - It is plausible on chain: Core never closes the DEX, and the vault's owner and close authority are the PDA.
-  - It is **not proved**.
+  - It **cannot be discharged from `w.Inv` as defined**, because `CustodyInv` has no lamports clause and
+    `CustodyFrame` lets other programs change Core lamports. A lamports-positivity invariant (or the rent-exempt rule)
+    would be needed.
+  - Core never closes the DEX, and the vault's owner and close authority are the PDA, so the premise is true in
+    practice, but it is **not proved**.
 
 **Not changed.**
 
@@ -192,8 +215,8 @@ With `CoreReady` (:422), it gives `handleWithdraw` / `dispatch` success, the exa
 - **`linked_withdraw` (:584)** adds `Registered` (:556), so the handler is `linkedCore` with Core at the program key.
   It concludes that the committed market is debited by exactly `pay` (`MarketEffect debit …`).
   - Nested Core success is still assumed, through `CoreReady.callee`.
-  - It also assumes three post-commit facts about the market (:592-594): nonzero lamports, the same owner and the same
-    data length.
+  - It also assumes three facts about the market slot in the handler's final state `post`, before commit (:592-594):
+    nonzero lamports, the same owner and the same data length.
 - **Underlying lemma.** `PromiseLinkedCoreCpi.linked_core_cash` (:288) / `_writeback` (:322) take
   `hOk : linkedCore … = (0, proposed)` (:88/:130) as a hypothesis.
   - They are genuine backward facts: *if* linked Core accepts, the market cash field moves by exactly the encoded
@@ -202,9 +225,17 @@ With `CoreReady` (:422), it gives `handleWithdraw` / `dispatch` success, the exa
 
 **Reward / incentives.**
 
-- `PromiseRewardClaimFwd.paying_claim` (:441) needs `SplReady` (:393) at the transfer-site state. That includes
-  `transfer : TransferInputsGeneral …` (:401).
-- `PromiseIncentiveClaim.claim_epoch` (:182) needs `MintReady` at the CPI-site state `u` (:191).
+- **`PromiseRewardClaimFwd.paying_claim` (:441)** goes through the signed SPL transfer: `paid_of_transfer` runs
+  `tokenTransferCheckedSigned_exec_ok_general` and concludes `Paid`, i.e. handler and dispatch success plus `Posted`.
+  - It needs `SplReady` (:393) at the transfer-site state.
+  - `SplReady.transfer : TransferInputsGeneral` (lean-svm `ConstructiveAuto.lean:764`) contains only preconditions:
+    owners, sizes, initialization, mint match, `debit : amount ≤ balance`, disjointness, caller slots.
+- **`PromiseIncentiveClaim.claim_epoch` (:182)** goes through the signed MintTo. It concludes dispatch success plus
+  exact supply and destination credits, given `MintReady` (:191) at the site state `u`.
+  - `MintReady` (lean-svm `SignedMint.lean`, new) contains SPL account preconditions plus `Admitted`, the runtime CPI
+    admissibility.
+- **Neither premise asserts the callee's result.** The residual is only that they are stated on the existential
+  site state, not the entry state.
 
 **Queue refinement (`Promise6ProgCompiledRefinement.lean`).**
 
@@ -225,7 +256,7 @@ succeeds.
 |---|---|
 | Vault exit (`handleWithdrawVault_delayed_exists`, `_of_core_op7`, `vault_withdraw_*_end_to_end`) | Old: handler existence plus `WithdrawPostFull` plus the exact `min(live, capLim)` payout. New: stops at `AtCore`; `finish` assumes `called` / `fits` / `safe` and states no post-CPI facts. |
 | Insurance/buffer exit (`certified_insuranceModule_withdraw_*_payment_exists`, `handleWithdraw*_end_to_end`, `ins_withdraw_dispatch_end_to_end`) | Old: SPL destination +payout, vault −payout, pool/receipt share debits. New: dispatch success plus market debit, under `CoreReady.callee` (nested success assumed). No SPL balance conclusion; not at ELF level. |
-| Reward / incentives claim liveness | Site-state premises `SplReady.transfer` / `MintReady`; no certified (ELF) outcome. |
+| Reward / incentives claim liveness | Forward through the SPL call, but its preconditions are on the existential site state (`SplReady` / `MintReady`), and there is no certified (ELF) head theorem or trace-level liveness. |
 | Three "FlatNav" rows (`vault_request_delayed_exists`, `handleRequestWithdrawVault_delayed_exists`, `vault_cancel_request_exists`) | Residual refreshed, still WEAKER. See the paragraph below the table. |
 | S10 trace / genesis / multi-DEX | `ReapedTrace` adds deletion, not forward existence or per-portfolio facts. |
 | Cross-program / 6-program | `CoreRely` is still a `progAdm` premise; `local_rely` covers queue ops only. `vNavZero` / `reservedZero` (:258-259) are unchanged and `insFronted` is still untied. |
@@ -269,71 +300,73 @@ None of the open items got weaker.
 
 None (§2c). No row was remapped to a WEAKER-row's replacement.
 
-## 4. Slop and the 40K cap (+1,468 net; 757 over)
+## 4. Bloat and high-ROI abstractions (40K is a soft cap)
 
-**Where the lines went (net per file).**
+**Size.** Verify grew by +1,468 lines net (+4,164 / −2,696) to 40,757. Going over 40K is not itself a defect. The
+per-file net changes (from `git diff --numstat`) reconcile to +1,468:
 
 | Change | Lines |
 |---|---|
-| New `PromiseInsBufWithdrawFwd` | +627 |
-| New `PromiseVaultPayFwd` | +598 |
-| New `PromiseRewardClaimFwd` | +447 |
-| New `PromiseIncentiveClaim` | +218 |
-| `PromiseVaultDelayedExitFwd` (`PortfolioReady` / `MarketReady` / `MarginReady` and the `ReqFresh` derivation) | +314 |
-| `Promise6ProgCompiledRefinement` (queue refinement) | +168 |
+| New `PromiseInsBufWithdrawFwd` / `PromiseVaultPayFwd` / `PromiseRewardClaimFwd` / `PromiseIncentiveClaim` | +627 / +598 / +447 / +218 |
+| `PromiseVaultDelayedExitFwd` (`PortfolioReady` derivation) | +314 |
+| `Promise6ProgCompiledRefinement` | +168 |
 | `PromiseRewardAndOracles` | +134 |
 | `PromiseLinkedCoreCpi` | +115 |
 | `PromiseCoreWaveHandlersTrade` | +108 |
 | `AbstractSimpleSpecs` | +106 |
-| `PromiseCoreCompiledBridge` (`reap`) | +97 |
-| Deleted `TypedCertifiedElfBridge` → lean-svm | −311 |
-| Deleted `PromiseGovIncRewardFwdKit` → lean-svm | −140 |
-| `PromiseDelayedExitFwdKit` → lean-svm | −~125 |
-| The 12 `TypedCertified*` wrappers collapsed to the `HandlerGuarantee` / `RejectsFrom` / `Dispatches` lean-svm abbrevs | about −600 |
+| `PromiseCoreCompiledBridge` | +97 |
+| Other positive files | about +160 |
+| `TypedCertifiedElfBridge` deleted (moved to lean-svm) | −311 |
+| The 10 `TypedCertified*` wrapper files | −341 |
+| `PromiseCoreWaveHandlersTradeCore` (helpers merged into `…Trade`) | −147 |
+| `PromiseGovIncRewardFwdKit` deleted (moved to lean-svm) | −140 |
+| `PromiseDelayedExitFwdKit` (moved to lean-svm) | −125 |
+| `Promise6ProgRg` (`CoreRely` abbrev, `foot_mem` moved) | −113 |
+| `TypedHygieneCheck` / `PromiseMasterIndex` imports | −91 / −87 |
+| Other negative files | about −230 |
 
-Lean-svm absorbed +1,318 lines, so part of the reduction is relocation rather than deletion. That is the intended
-direction, but it does not count as compression of the proof obligations.
+**Relocation, not compression.** lean-svm absorbed +1,318 lines.
 
-**Findings.**
+**Reclassification of the four new files.** They are not uniform slop:
 
-- **S1. Four conditional forward files restore no row (1,890 lines).** Each stops at a CPI site and states its
-  remaining obligation as a premise on the site state:
-  - `AtCore.finish.called`;
-  - `CoreReady.callee`;
-  - `SplReady.transfer`;
-  - `MintReady`.
+- **`PromiseRewardClaimFwd` and `PromiseIncentiveClaim` go *through* their CPI.**
+  - `paid_of_transfer` runs `tokenTransferCheckedSigned_exec_ok_general`.
+  - `claim_epoch` runs `MintReady.paid` and concludes dispatch success plus exact supply and destination credits.
+  - Their site premises, `TransferInputsGeneral` (lean-svm `ConstructiveAuto.lean:764`) and `MintReady`
+    (`SignedMint.lean`, new), are account-state and runtime-admissibility preconditions. They include balance
+    sufficiency, initialization, owners and disjointness. **They do not assert the callee's result.**
+  - The residual is that these preconditions are stated on the existential site state rather than the entry state,
+    and that there is no certified (ELF) head theorem.
+- **`PromiseVaultPayFwd` and `PromiseInsBufWithdrawFwd` do stop at the Core CPI.** The callee's success is assumed:
+  - `AtCore.finish.called`, `PromiseVaultPayFwd.lean:581`;
+  - `CoreReady.callee`, `PromiseInsBufWithdrawFwd.lean:433`.
 
-  `PromiseRewardClaimFwd` (447) and `PromiseIncentiveClaim` (218) advance no listed issue item beyond #200 wording.
-  Their claim-liveness rows stay WEAKER.
-- **S2. Repeated scaffolding.** There are four `Ready` structures: Vault :100 (≈40 fields), InsBuf :92 (≈34),
-  Reward :275 (≈28) and Incentive :57 (≈24).
-  - They share about 10 account-check fields: `valid`, `nd`, `wr`, `auth`, owner/len/magic, `room`, `align`.
-  - Two `AtCore`, two `Layout` and two identical private `word` lemmas (`PromiseVaultPayFwd.lean:63`,
-    `PromiseRewardClaimFwd.lean:88`) repeat the pattern.
-  - A lean-svm `ExitViewAuto` account-check bundle would absorb it.
-- **S3. Four queue refinement theorems** (`Promise6ProgCompiledRefinement.lean:662-839`, about 175 lines). Each one
-  wraps an existing `*_exists` theorem with `local_compiled` plus view algebra, so they are one generic
-  `queue_refines` over a view function.
-- **S4. `reap` / `reap_lookup` / `reap_writable` / `reap_readOnly`** (`PromiseCoreCompiledBridge.lean:90-114`).
-  Agave runtime semantics belong in lean-svm `World.commitTx`, which is what #221's "model" option asked for. Doing
-  that would also retire the parallel non-reaping `TypedChainTrace` claim.
-- **S5. Per-module wrappers.** Ten `certified_*_full_cursor_replay_chain_commit` and the per-module
-  `unknown_opcode_rejects` remain, although the commit lift is already generic (`certified_chain_txn_commit`).
+**Candidate abstractions across the whole Verify tree at a0f0768.**
 
-**Cut estimate (need ≥ 758).**
+- **Ranking:** estimated LOC saved per unit of effort.
+- **Constraint:** every candidate must leave each user-facing statement definitionally equal. Abbrevs or structures
+  that unfold to the current conjuncts are re-pinned as EQUIVALENT.
+- **Instance counts** come from `grep` over the dumped tree. LOC figures are estimates.
 
-| Cut | Lines |
-|---|---|
-| S1: defer `PromiseRewardClaimFwd` + `PromiseIncentiveClaim` until their site premises are derived from entry state | −665 |
-| S3: generic queue refinement | −70 |
-| S2: shared account-check bundle and duplicate helpers into lean-svm | −60 |
-| S5: generic replay commit and opcode rejection | −40 |
-| S4: `reap*` into lean-svm | −25 |
-| **Total** | **≈ −860 → about 39,900** |
+| # | Pattern | Where it repeats | Proposed abstraction | Est. LOC saved | Effort | Statement risk |
+|---|---|---|---|---|---|---|
+| 1 | **Typed-record triple** `readPubkey s (ownerPtr a) = prog ∧ s.readU64 (a + accDataLenOffset) = SIZE ∧ s.readU32 (dataPtr a + XOff.magic) = MAGIC` | 181 `accDataLenOffset` mentions and 68 `= MAGIC_*` equalities. Concentrated in `AbstractToken2022VaultCpi` (19), `TypedToken2022Guard` (18), `AbstractSimpleSpecs` (14), `TypedRewardModuleSpecs` / `PromiseCoreMatcherFootprints` (11), the four new `Ready` structures and `CrankAccounts` / `BidInput` | lean-svm `abbrev OwnedRecord (s) (a : AccountView) (prog : Ptr) (size : UInt64) (magicOff : UInt64) (magic : UInt32) : Prop`, plus `OwnedRecord.region : … → Region …` and a `≥ size` variant | 150–200 | low | none (abbrev); about 40 pins move |
+| 2 | **Certified wrapper boilerplate** per module: `rows`, `dispatch_eq_of_opcode`, `*_unknown_opcode_rejects`, `*_full_cursor_replay_chain_commit` | 10 `TypedCertified*` files (10 / 10 / 11 / 10 instances); 1,465 lines in 14 files | Extend `PromiseCertifiedForward.CertifiedTarget` (`table`, `dispatchOf`, `companion_table` :61 already exist) with `∀ t, Dispatches (dispatchOf t) (table t) (bad t)`, `∀ t, RejectsFrom …` and a generic replay commit; keep one-line per-module instances only where rows cite them | 100–130 | low | none: the instances are the same terms. `expectedSize` / `expectedDigest` stay per-target data |
+| 3 | **Exit `Ready` scaffold**: input validity, packet, `len`, `nd`, writable list, signer index, then (owner, len, magic) per record, then `room` / `align`; plus `Ready.*Region` / `headers` / `callHeaders` derivations | `PromiseVaultPayFwd.lean:100` (≈40 fields), `PromiseInsBufWithdrawFwd.lean:92` (34), `PromiseRewardClaimFwd.lean:275` (28), `PromiseIncentiveClaim.lean:57` (24); the region lemmas are in `PromiseInsBufWithdrawFwd.lean:126-180` and similar | lean-svm `structure ExitInput (s i specs width) (n : Nat) (writable : List Nat) (signer : Nat) (records : List (Nat × UInt64 × UInt64 × UInt32))` with generic `region` / `headers` / `nextCursor_at` / `requireNonDup_at` | 200–250 | medium | none if `Ready` keeps its program-specific fields and extends `ExitInput` by `extends` (definitional) |
+| 4 | **Token-2022 mirror CPI staging**: `MirrorTransferPrep`, `writeMetasList_bind4`, `writeInfosList_bind4`, `alloc_store4_ptrs`, `*_prep_sA`, `pda3_stores_lens`, `mirrorExecTransferChecked_ext_frame` | `AbstractToken2022VaultCpi.lean:153-583` (≈430 lines). It is program-independent and sits next to the new lean-svm `CpiSlotEffect` / `SplExitAuto` | Move to lean-svm as `Token2022MirrorAuto`; Percolator keeps only `tok22_finalize` and the `*_token2022_commit` heads | ≈400 relocated | medium | none (helpers). Relocation, like the PR's own lean-svm moves |
+| 5 | **Spelled-out transaction preamble** `AgaveTxBounds → w.Inv → CpiPolicyAgave → Token2022NoOwnerEscalation → ExtendedSignerOk → handler run → VaultSeedScope → Q` | `PromiseCoreMktInsLaw` (8), `PromiseCoreWaveHandlersLiq` (3), `Promise6ProgCompiledRefinement` (3), `TypedChainComposition` / `TypedCertifiedCore` / `PromiseCertifiedForward` (2 each), and others. The PR already refolded `vaultOps_spec` and `HandlerBoth.dex` | Use the PR's `HandlerPost w o Q` (`TypedChainComposition.lean:343`) and `HandlerPost.map` everywhere | 60–90 | low | none (`HandlerPost` unfolds to the same Π-type; the PR's own refolds were EQUIVALENT) |
+| 6 | **Queue refinement quartet**: `vault_request` / `vault_cancel` / `insurance_request` / `insurance_cancel_refines` | `Promise6ProgCompiledRefinement.lean:662-839` (178 lines) | `queue_refines (view : Chain → W) (exists : …ExitStep… ∧ recOf y r = f …) (frame : view y = g (view c)) : CompiledPercolator6Step w p c y ∧ Step (view c) (view y)`, with four one-line instances | ≈70 | low–medium | none if each instance keeps its premises (`cover` / `reserve` stay visible) |
+| 7 | **Reaping as runtime semantics** | `PromiseCoreCompiledBridge.lean:90-198` (`reap*`, `ReapedTrace`, `reaped_trace_safety`) runs in parallel with the non-reaping `TypedChainTrace` | Put zero-lamport reaping in lean-svm `World.commitTx` (#221's "model" option). Then `TypedChainTrace` is the reaped trace and the duplicate trace plus the `live` side condition disappear | ≈80–100 net, plus one fewer parallel claim | high (touches every commit lemma) | Would **strengthen** fidelity. `AuthFrozen` must then be restated per lifetime, as `reaped_trace_safety` already does |
+| 8 | **Trivial duplicated private helpers** (`word`, `choose`, `Layout`-style notations) | `PromiseVaultPayFwd.lean:26,63`, `PromiseRewardClaimFwd.lean:88` and others | Use lean-svm `fwd_store` / `bind_ok` variants | 10–20 | trivial | none |
 
-**Without S1, the other cuts give only about 195** (S3 + S2 + S5 + S4 ≈ 195), leaving the tree about 560 over. Getting
-under 40K without S1 would need the vault/insurance forward files to drop their own scaffolding: `Ready` regions and
-`stage` / `context_forward` duplicating `TypedInsCpiForward`.
+**Summary.**
+
+- **Low-effort tier (#1, #2, #5, #8): about 320–440 lines.**
+- **With #3 and #6: about 590–760.**
+- **#4 relocates about 400 more.**
+- **#7 is the only candidate that also removes a parallel claim.** It is high effort.
+
+None of the candidates needs a statement to change beyond unfolding an abbrev.
 
 ## Files
 
