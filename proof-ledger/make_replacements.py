@@ -2329,7 +2329,7 @@ _last = {r[0]: r for r in R}
 _o, _n, _v, _r = _last[V + "TypedInsCancelExists.ins_cancel_dispatch_exists"]
 add("TypedInsCancelExists.ins_cancel_dispatch_exists", _n, _v,
     _PH + "ins_buf_cancel_exists (PromiseInsBufDelayedExitFwd.lean:315) statement text identical; fingerprint moved only "
-    "because the proof now goes through cancelContract / cancelFields (InsuranceContract.lean:33/28; explain_tdeps); "
+    "because its section ctx gained local notations cm/cs/en (en names cancelContract, which pulls cancelContract / cancelFields, InsuranceContract.lean:33/28, into the tracked closure; explain_tdeps); the new opens (HandlerContract, DoStep, LeanSVM.Input) define none of the statement identifiers; "
     "InsReceipt / recOf / cancelMetas moved verbatim to InsuranceContract.lean in the same namespace. Verdict kept. "
     "Stronger companion cancel_refines (:307): under LocalTxSetup + tag only (no Funded, no Signed policy), for metas "
     "[receipt w, owner] and ANY signer list, compiled success <-> (owner signs, receipt program-owned, size, magic, stored "

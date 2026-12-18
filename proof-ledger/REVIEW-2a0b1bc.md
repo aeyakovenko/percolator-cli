@@ -40,7 +40,7 @@ Abbreviations:
 - **The refinement proof is duplicated per handler.** `validate_cancel` is backed by two per-handler SolanaM proofs:
   - `cancel_required` (DX:239): backward `svm_symexec` over `handleCancelWithdraw`;
   - `cancel_forward` (DX:263): forward `cancel_exec` / `svm_fwd`.
-  - Together these are about 100 LOC (DX:228-313), the same shape and cost as Op 14's `windDown_forward` /
+  - Together these are 86 lines (DX:228-313, including both 1-line wrappers), the same shape and cost as Op 14's `windDown_forward` /
     `windDown_enabled` (RWD:35-137).
   - Two handlers means two hand-written symbolic executions, plus a contract written separately, plus a proof that they
     agree.
@@ -92,14 +92,32 @@ Abbreviations:
 | Enabled ⇔ pre-state facts | `eligible` (PWD:23, about 10 lines) | `cancel_enabled` (IC:40, about 12 lines) | per handler (expected) |
 | **Success ⇒ Enabled** (backward SolanaM) | `windDown_enabled` (RWD:100) via `startWindDown_checked` | `cancel_required` (DX:239), a fresh `svm_symexec` | **per handler, duplicated** |
 | **Enabled ⇒ run + bytes** (forward SolanaM) | `windDown_forward` (RWD:48) | `cancel_forward` (DX:263) via `cancel_exec` | **per handler, duplicated** |
-| ELF lift | `Validates.checked` exists | same | **once** (unused by Percolator) |
+| ELF lift | (did not exist at fea4a5d) | `Validates.checked` / `checked_cursor` (lean-svm 8a5c936) | **once**, conditional and success-only; unused by Percolator |
 
-- **Per-handler refinement cost:** about 100 LOC each. The "one line per handler" target is met only by the final
+- **Per-handler refinement cost:** about 85-100 LOC each. The "one line per handler" target is met only by the final
   `*_refines` wrappers (RWD:139, DX:307), which are 1-line applications of `Contract.refines`.
 - **Old and new forward statements coexist** for both handlers (`op14_startWindDown_constructive`,
   `ins_buf_cancel_exists`). The old ones are now re-proved over the new private forwards, so the bodies are shared
   rather than copied. The backward SolanaM work is new, though, and the legacy backward specs (`startWindDown_effect`;
   `compiled_cancelWithdraw_resets_start_slot`, AbstractInsuranceSpecs:945) are kept.
+
+**A third, unlinked refinement of the same handler.**
+
+- `insurance_cancel_refines` (`Promise6ProgCompiledRefinement.lean:838`, pre-existing, unchanged here) refines the
+  same compiled CancelWithdraw into the `OpContract` / `QueueResult` / `InsStep` queue model.
+- It consumes `ins_buf_cancel_exists` and still takes `Funded` + `P.Signed`.
+- That framework (`OpContractAuto.refines_star`) is the one that reaches traces. The new `HandlerContract` route is not
+  linked to it, so CancelWithdraw now has two contract frameworks side by side.
+- Bridging `HandlerContract.Outcome` to `OpContract` (or replacing one with the other) is the concrete form of ask 4
+  (§6).
+
+**Commit-message claims.**
+
+- **#227 holds only partly.** The "funding separate from authorization" claim holds for `cancel_refines`, which takes no
+  `Funded`. But `ins_buf_cancel_exists` and `insurance_cancel_refines` still take `Funded`, and #227's post-state
+  `StepScope.funds` / `FundedSite` premises are untouched.
+- **#206 is not visibly advanced.** No change addresses the insurance/buffer trace laws.
+- **The docs do not overclaim.** PROOFS §6.10, README and INVARIANTS state 42,374 LOC and flag ELF replay as separate.
 
 **AnTT comparison** (`percolator-rattle/src/Ins/Promises.antt:366-405`):
 
@@ -110,15 +128,15 @@ Abbreviations:
 - The byte-level side is the generic `Serial.runB-refines` (svm-antt), proved once for every contract-built handler. There
   is **no per-handler symbolic execution**, because the handler *is* the contract.
 - In Lean, the handler is hand-written `SolanaM` and the contract is a second artifact. Each pair needs a per-handler
-  agreement proof (forward plus backward, about 100 LOC). That is the structural gap to #232 (1).
+  agreement proof (forward plus backward, about 85-100 LOC). That is the structural gap to #232 (1).
 
 ## 3. Ledger (Q3, Q5)
 
 - **Stale pin.** `TypedInsCancelExists.ins_cancel_dispatch_exists` → `PromiseInsBufDelayedExitFwd.ins_buf_cancel_exists`
   (STRONGER since 128902b / b238c4d).
   - The statement text is identical.
-  - `explain_tdeps` attributes the fingerprint move only to `cancelContract` / `cancelFields`, which are new proof
-    dependencies.
+  - `explain_tdeps` attributes the move to `cancelContract` / `cancelFields` entering the tracked closure. Cause: the new section context (`ctx_fp` changed) declares local notations `cm` / `cs` / `en`, and `en` names `cancelContract`. Proof bodies are not fingerprinted (op14's proof was rewritten at fea4a5d with no pin move).
+  - The section's new `open`s (`HandlerContract`, `DoStep`, `LeanSVM.Input`) define none of the statement's identifiers (`LocalTxSetup`, `Funded`, `ExitStep`, `recOf`, `cancelMetas`, `commitTx`), so the statement cannot re-resolve.
   - `InsReceipt` / `recOf` / `cancelMetas` moved verbatim into IC in the same namespace.
   - Verdict kept and re-pinned (5852b7fd1b7b → 388c190a7ee9). The reason now records `cancel_refines` as a stronger
     companion.
@@ -142,11 +160,13 @@ Abbreviations:
 
 - **Changed files:** `LeanSVM/Verify.lean`, HC (+17), HS (+155 / −18) and HCert (+67, new). Nothing else.
   `CheckedDispatch`, `Compiler/CertifiedAdmissibility`, `World` and `Compiler/*` are untouched.
-- **HCert closes the #232 "ELF ≈ SolanaM ≈ contract" composition generically.**
+- **HCert gives a generic, conditional ELF lift**, not a closed composition:
   - `Validates.checked_cursor` takes `CheckedCursorRuntimeObligations`, `StackSpAccAgreement`, `AgaveTxBounds`,
     `Validates` and `Enabled`.
   - From these it gives a `CheckedElfExec` whose commit equals `a.commit s c`.
   - It is a success-direction lift only; there is no ELF rejection counterpart.
+  - It is stated over `serializeTxWithCpi` / `serializeTxWithCpiSp`. The runtime-obligation and stack-agreement
+    premises are not constructed anywhere; PROOFS §6.10 says "Construction of replay evidence remains separate".
   - Percolator does not use it yet (`git grep Validates.checked` at 2a0b1bc returns 0 hits under `Percolator/`).
 - **Forbidden constructs:** none were added in either repo. A grep of the added lines for
   `axiom`/`sorry`/`admit`/`native_decide`/`unsafe`/`partial def` returns 0 in each.
@@ -160,7 +180,7 @@ Abbreviations:
 | CancelWithdraw cluster (IC +56, DX +55 net) | **+111** |
 | RWD (`of_runs`) | **−4** |
 
-- **Running total for the two contract handlers:** Op 14 +147, cancel +111, against −47 of #231 dedup.
+- **Running total for the two contract handlers:** Op 14 +143 (after the RWD −4), cancel +111, against −47 of #231 dedup.
 - **Nothing is retired yet.** The contract path is still additive, at about 110–150 LOC per handler.
 
 ## 6. Verdict and asks (all fit #232; no new issue)
@@ -177,7 +197,7 @@ What is right:
 
 What is not:
 
-- Each handler still needs a hand-written forward and backward SolanaM proof against its contract (about 100 LOC).
+- Each handler still needs a hand-written forward and backward SolanaM proof against its contract (about 85-100 LOC).
 - Legacy statements are kept, and nothing consumes `*_refines` (no trace / Inv).
 - So Verify grows about 110–150 LOC per converted handler.
 
@@ -186,7 +206,7 @@ Asks, in order of leverage:
 1. **Generic `Validates`.** Either generate the `SolanaM` handler from the `Contract` and prove generator ⇒
    `Validates` once (AnTT `Serial.runB-refines`), or provide a tactic or generic lemma that discharges `required` and
    `forward` from a handler written as require / word-store combinators. Without this, the 21 Core + companion handlers
-   cost about 2–3K new LOC.
+   cost about 2–3K new LOC for store-only handlers alone (CPI and transfer handlers have no encoder yet).
 2. **Retire what is subsumed.** For a converted handler, derive the legacy forward theorem from `*_refines` plus a
    generic `Outcome → ProgramAgaveStep` bridge (none exists yet), and drop the legacy backward spec.
    - **Prerequisite:** generalize the fixed `Scope.metas` to any transaction containing the accounts. Otherwise
