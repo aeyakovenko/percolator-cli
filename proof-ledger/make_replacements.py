@@ -2526,6 +2526,68 @@ add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
     "outside) plus Funded / P.Signed premises, vs the old arbitrary-SvmState InsCancelHyps / InsReqPrep. Still WEAKER || "
     + _r[:500])
 
+# ---------------- 40245d6..e4589eb (c1f3193: Core op 14 handleStartWindDown generated from one lean-svm
+# Query.ByteUpdate `windDownAction`, validated by generic ByteUpdate.verify; e4589eb: insurance queue histories carry
+# Safe (LedgerFunds + receipt Book + Percolator6ChainRel + GlobalSafe) from the start via `history`, cancel->request
+# composed by `replace`; lean-svm 2bd33f1 -> 4965422 -> 0de4c33) ----------------
+# Review: proof-ledger/REVIEW-e4589eb.md. Checker at c1f3193 and at e4589eb before: 21 same, 5 changed,
+# 9 missing-unreviewed, 179 ok, 546 WEAKER (the same 14 rows at both).
+_PH = "40245d6..e4589eb re-review (lean-svm 2bd33f1->0de4c33): "
+_WD = ("statement text and section ctx identical at c1f3193/e4589eb; explain_tdeps (40245d6 -> c1f3193): the ONLY changed "
+       "reachable definition is Core.SimpleOps.handleStartWindDown (now `unpack1 input aliasedAccounts; windDownAction.run "
+       "getClockSlot <mkt, ix, pid>`). Upstream start_unpack (AbstractSimpleSpecs, simp only + rfl) equates it to the old "
+       "StartWindDownAccs.unpack-shaped body: parseStrict1/109, writable/invalidAccountData, owner/illegalOwner, "
+       "size==Market.size/invalidAccountData, magic/invalidMagic, status==ACTIVE/invalidStatus, getClockSlot, "
+       "lastOracleSlot + maxStaleness u64 reads, age>limit/oracleNotStale, storeU8 status WINDDOWN: same order and codes. "
+       "Core pin unchanged (113584 B, sha 29e04478..d25f); byte identity not reproduced by us. NOTE the indexer does not "
+       "reach windDownAction (dotted token windDownAction.run unresolved), so the op-14 check list is guarded only by the "
+       "ELF sha pin. Verdict kept || ")
+_last = {r[0]: r for r in R}
+for _row in ("TypedCertifiedCore.certified_core_chain_step_preserves_globalInv",
+             "TypedCertifiedCore.certified_core_refines_dispatch_err",
+             "TypedCertifiedCore.certified_core_refines_dispatch_ok",
+             "TypedCertifiedCore.entry_ok_iff",
+             "TypedEntrypointDispatch.entry_ok_iff",
+             "TypedEntrypointDispatch.core_entrypoint_protocol",
+             "TypedChainComposition.typed_of_exec",
+             "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws",
+             "TypedWindDownTrace.op13_clearDeadLeg_constructive",
+             "TypedWindDownAndLiveness.op16_resolveMarket_constructive",
+             "TypedWindDownAndLiveness.op17_claimResolved_constructive",
+             "TypedCloseAccountExists.op19_closeAccount_dispatch_exists",
+             "TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PH + _WD + _r[:500])
+_o, _n, _v, _r = _last[V + "TypedWindDownAndLiveness.op14_startWindDown_constructive"]
+add("TypedWindDownAndLiveness.op14_startWindDown_constructive", _n, _v,
+    _PH + "op14_startWindDown_constructive (RefineWindDown.lean:62) statement identical; proof now takes the forward run "
+    "from windDown_verified (private; generic lean-svm Query.ByteUpdate.verify on windDownMetas = [mkt writable], sg = []) "
+    "and the committed market readback from startWindDown_checked. validate_windDown / eligible / ready retired for "
+    "allowed + ByteUpdate.enabled (same conditions; size now compared as UInt64.ofNat size = Market.size). The CLI's "
+    "startWindDown tx is exactly [w(market)], so no shape gap for op 14. " + _WD + _r[:500])
+_QH = ("e4589eb: cancel_safe / request_safe now take Safe w pid pool keys .. c (LedgerFunds + Book = lean-svm "
+       "ReceiptPoolTrace.Index.Valid over the COMPLETE receipt set of the pool (member <-> belongs pid pool), supply >= "
+       "balances + DEAD shares, pending <= shares + Percolator6ChainRel (DexMatch, w.Inv, slot) + GlobalSafe) and return "
+       "Safe y; request cover is now derived from the Book (no cover premise). `history` (Promise6ProgCompiledRefinement) "
+       "derives Safe at every prefix of a TraceLedger of enabled cancel/request Actions on ONE pool from Safe at start "
+       "(startSafe still assumed, not from genesis), plus CompiledPercolator6Trace and LedgerTrace (queue steps logged "
+       "Core-.idle). `replace` composes cancel -> re-request in one history with Safe and the final receipt pinned. "
+       "Histories contain ONLY queue ops: no deposit / withdraw / close / payout, no Core / vault / buffer steps, no pool "
+       "NAV, no LpHolding, fixed cancelMetas / requestMetas (#233). Still WEAKER || ")
+for _o, _n, _v, _r in [r for r in _last.values()
+                       if r[2] == "WEAKER" and "483c8ae..d1a497b re-review" in r[3]
+                       and not r[0].endswith("ins_cancel_request_exists")]:
+    add(_o, _n, _v, _PH + _QH + _r[:600])
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
+    _PH + "e4589eb `replace` now composes cancel then re-request in ONE TraceLedger history carrying Safe (LedgerFunds, "
+    "complete receipt Book, Percolator6ChainRel, GlobalSafe) from the start, and pins the final receipt to requested c .. "
+    "{recOf c receipt with pending/unlock/requestSlot/exitCap := 0, startSlot := c.slot}; ins_buf_cancel_and_rerequest_exists "
+    "now also exposes RequestReady and pending = 0 at the intermediate chain. So the LedgerTrace / GlobalSafe composition gap "
+    "is CLOSED. NOT restored: fixed cancelMetas / requestMetas (owner read-only, no trailing accounts; owner-as-writable-"
+    "fee-payer txs outside, #233) plus Funded / P.Signed premises, vs the old arbitrary-SvmState InsCancelHyps / InsReqPrep. "
+    "Still WEAKER || " + _r[:500])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
