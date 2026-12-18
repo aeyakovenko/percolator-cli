@@ -2405,6 +2405,39 @@ add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
     "assumed CheckedArtifact + CheckedCursorRuntimeObligations. Still no theorem composes cancel with re-request, "
     "re-request is still RequestReady-only (no dead-market branch), and the queue refinements have no consumer. Still WEAKER || " + _r[:600])
 
+# ---------------- 8d2d566..483c8ae (a779a14 Guard/Verified cancel proof; 0441e7f audit printer; 483c8ae CancelWithdraw
+# generated from RecordAction cancelAction, contract = Record.model cancelAction; lean-svm 91c5254 -> d83216b -> 094a37f) ----------------
+# Review: proof-ledger/REVIEW-483c8ae.md. Checker at 483c8ae before: 21 same, 1 changed, 3 missing-unreviewed, 189 ok, 546 WEAKER.
+_PH = "8d2d566..483c8ae re-review (lean-svm 91c5254->094a37f): "
+_HC = ("handleCancelWithdraw (InsuranceModule.lean:848) is now `cancelAction.runEntry getClockSlot input`; unfolded "
+       "(lean-svm RecordAction.lean runEntry/signedRecord) it is the same SolanaM program: parseStrict2 with PErr.aliasedAccounts, "
+       "then require writable(receipt)/invalidAccountData, signer(owner)/missingRequiredSignature, owner==progId/illegalOwner, "
+       "dataLen==136/invalidAccountData, loadU32 at offset 0 (= InsRecOff.magic)==MAGIC_INS_RECPT/PErr.invalidMagic, "
+       "stored owner==owner key/PErr.ownerMismatch, then getClockSlot, stores pending,requestSlot,unlock,exitCap:=0, startSlot:=slot in "
+       "that order, log64 EVT_INS_CANCEL_WITHDRAW slot. TypedCertifiedInsuranceModule pin unchanged (27976 B, 2bfb6190..; build step 2b "
+       "enforces; not rebuilt by us). Note: the indexer's tclosure stops at handleCancelWithdraw (cancelAction / runEntry not followed), "
+       "so the fingerprint no longer covers the field list or error codes; the ELF sha pin is the guard")
+_last = {r[0]: r for r in R}
+for _row in ("TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot",
+             "TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v,
+        _PH + "AbstractInsuranceSpecs.lean:945 statement text identical (only the proof now unfolds RecordAction.runEntry/"
+        "signedRecord/cancelAction/Writes); the reachable-def diff is handleCancelWithdraw (body) and EVT_INS_CANCEL_WITHDRAW "
+        "(no longer reached by the indexer). " + _HC + ". EQUIVALENT-under-program-change, verdict kept || " + _r[:500])
+_o, _n, _v, _r = _last[V + "TypedCertifiedInsuranceModule.entry_ok_iff"]
+add("TypedCertifiedInsuranceModule.entry_ok_iff", _n, _v,
+    _PH + "certified_insuranceModule_withdraw_sound statement and TypedCertifiedInsuranceModule.lean untouched in the range; "
+    "fingerprint moved only via dispatch -> handleCancelWithdraw. " + _HC + ". Verdict kept || " + _r[:500])
+_o, _n, _v, _r = _last[V + "TypedInsCancelExists.ins_cancel_dispatch_exists"]
+add("TypedInsCancelExists.ins_cancel_dispatch_exists", _n, _v,
+    _PH + "ins_buf_cancel_exists (PromiseInsBufDelayedExitFwd.lean:271) statement text identical to 8d2d566:361 (same "
+    "LocalTxSetup over cancelMetas, P.Signed, Funded, auth/own/size/magic/mine, same ExitStep + recOf conclusion); proof now goes "
+    "through cancel_verified.forward (Record.verify). cancelFields deleted: cancelContract = Record.model cancelAction, whose "
+    "words are the same five (offset,value) pairs and whose guard is byte-level size/magic@0/authority@48 (cancel_enabled "
+    "statement unchanged, proved by rfl). Tx-shape coverage unchanged (no shape the 8d2d566 statement covered is lost). " + _HC +
+    ". Verdict kept || " + _r[:500])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
