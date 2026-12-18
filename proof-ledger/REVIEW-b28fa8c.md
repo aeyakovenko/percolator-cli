@@ -64,8 +64,9 @@ b28fa8c: B2 ≤ B1 ∧ st2 ≠ RESOLVED ∧ cum2 = cum1 + (B1 − B2) ∧ I1+F1 
 
 - One conjunct is added, one is made unconditional, and none is dropped.
 - So the b28fa8c law implies the 5da2c1f law, which implies the 1fe22d9 law (REVIEW-5da2c1f.md §2).
-- The proof in `stepLaws_of_opRel` (`PromiseCoreMktInsLaw.lean:73-74`) supplies `h2 : status ≠ RESOLVED`. This comes
-  from the `DM.bufRel` guard and is already in scope.
+- The proof in `stepLaws_of_opRel` (`PromiseCoreMktInsLaw.lean:58-74`) supplies the new conjunct from
+  `h2 : (mktOf a').status ≠ STATUS_RESOLVED`. That is the negative arm of the `by_cases` on the post-status at `:61`,
+  which is already the case in which the charge branch is chosen.
 - No new premise.
 - `core_dispatch_buf_drop_only_authed_or_badDebt` lost 8 lines of `B2 < B1` case-split, because the equation is now
   unconditional.
@@ -75,7 +76,7 @@ b28fa8c: B2 ≤ B1 ∧ st2 ≠ RESOLVED ∧ cum2 = cum1 + (B1 − B2) ∧ I1+F1 
 | # | Item (REVIEW-5da2c1f) | Verdict | Evidence |
 |---|---|---|---|
 | 1 | `MktBufStepLaw` redefined weaker | **FIXED** (still; strengthened again) | `AbstractInsuranceSpecs.lean:1012`, charge branch `:1027-1031`; see §0 |
-| 2 | `buf_lp_share_conservation_*`: per-step `w.Inv` / `noBadDebt` | **PARTIAL** (unchanged) | `PromiseCoreMktInsLaw.lean:339-352`: `CompiledCoreBufStep` still has the `noBadDebt` field. `:379`: `CompiledBufStep.coreTrace` still takes `hInv0 : w.Inv c0` per segment, with `S` free. No `CombinedBufStep` / `BufferTrace` / `CoreBufLiveOpRecord` anywhere (git grep: 0 hits). |
+| 2 | `buf_lp_share_conservation_*`: per-step `w.Inv` / `noBadDebt` | **PARTIAL** (unchanged) | `PromiseCoreMktInsLaw.lean:339-350`: `CompiledCoreBufStep` still has the `noBadDebt` field (`:349`). `:379`: `CompiledBufStep.coreTrace` still takes `hInv0 : w.Inv c0` per segment, with `S` free. No `CombinedBufStep` / `BufferTrace` / `CoreBufLiveOpRecord` anywhere (git grep: 0 hits). |
 | 3 | `vaultTradePnl` / `lowerVNav` refinement-only insertion; `vNav` / `iReserved` / `insFronted` untied | **PARTIAL** | See below |
 | 4 | `DexStep` `realizePnl` / `liqFee` amounts unconstrained | **NOT** | See below |
 | 5 | Unguarded `d' = d` alternative in deposit/withdraw | **FIXED** | See below |
@@ -144,7 +145,12 @@ The cost is that `vNav` is now pinned instead of tied:
 - Every clause is discharged from the compiled run:
   - `refreshLeg_auth_spec` / `clearDeadLeg_auth_spec` / `claimResolved_dex_auth_spec`;
   - `liq_dmp_auth` (`:76`);
-  - `simple_auth_spec`.
+  - `simple_auth_spec`. The new createMarket / startWindDown / resolveMarket clauses are projections of
+    `createMarket_effect` / `startWindDown_effect` / `resolveMarket_effect` (`AbstractSimpleSpecs.lean`, not in the
+    diff).
+- **Grep check:** `git grep -nE "=> True|:= True|else True"` at b28fa8c over `Percolator/Verify/Promise*.lean` finds
+  only `TxPreserves … (fun _ => True)` companion footprints, the `witPolicy` fixture, a `TxExecution` frame and the LP
+  exit game's `ready`. None is in an auth, `Enabled` or `Spec` position on the Core refinement path.
 - **Residual (not a `True`):** the permissionless clauses state only what the handler checks before writing:
   - Ops 10 and 13: account typing plus `status ≠ RESOLVED`;
   - liquidate mode 0: no victim-unhealthy precondition;
@@ -182,6 +188,12 @@ Why each group stays WEAKER:
 - **Op 10 / 13 / 17 rows that need exact amounts or legs.** These are `compiled_claimResolved_payout_effect`
   (`pay` = leg payout with `findLegIdx`), `handleClearDeadLeg_core_spec` (active non-flat leg plus `TxCert`) and the
   `op1x_*_constructive` / `*_exists` rows. `DmpAuth` gives only account typing plus status.
+- **The strengthened charge branch (§0).** It adds no row:
+  - `CompiledCoreBufStep` still excludes charging steps through `noBadDebt` (`PromiseCoreMktInsLaw.lean:349`).
+  - The counter-frame rows (`compiled_refreshLeg_counter_frame`, `compiled_resolveMarket_counter_frame`,
+    `CounterTrade.*`, `nonbankrupt_ops_never_charge_buffer`) need exact per-op frames (buffer and `cumBadDebtPaid`
+    unchanged). A law disjunct that still admits the charge branch cannot give them.
+  - Their recorded gaps are per-op frame / provenance gaps, not the conditional cum delta.
 
 ## 3. Slop check (+395 net Verify LOC, 532 lines of headroom left)
 
@@ -206,7 +218,16 @@ The strength is real and compiled:
 - explicit auth;
 - the stronger charge law.
 
-No new undischarged premise reaches a headline. `vNavZero` is a relation-level pin; see item 3.
+No new undischarged *binder* reaches a headline. There is one new **unpinned weakening**: `vNavZero`
+(`Promise6ProgCompiledRefinement.lean:299`, in `DexMatch` at `:285`) strengthens the `Percolator6ChainRel` hypothesis
+of these theorems, whose statement text is unchanged:
+
+- `percolator6_compiled_trace_safe` (`:547`);
+- `core_compiled_refines_star` (`:512`);
+- `percolator6_multiProg_refines_star` / `_preserves_inv` (`:627`, `:635`).
+
+Each now applies only to abstract states with `vNav = 0` (item 3). None of these theorems is a ledger replacement, so
+the checker cannot flag it.
 
 **Duplication worth flagging given the headroom:**
 
@@ -237,3 +258,5 @@ stage, which needs headroom for Stage 2 (`CoreRely`).
   - NOT: 4 (amounts free; only Op 17's shape is narrowed) and 7 (`CoreRely`).
 - **Commit title vs content:** "close Core refinement P0s" is accurate for the refinement-only insertion, auth and the
   tracked-DEX no-op. It is not accurate for the kernel amounts or for state linking.
+- **Doc overclaim:** PROOFS calls `CoreBodySpec` an "Exact per-opcode post-state relation" and `CoreOpStep`
+  transitions "exact". For Ops 10, 12, 13 and 23, the amounts inside `CoreOpTrace` are free (item 4).
