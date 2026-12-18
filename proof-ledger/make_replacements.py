@@ -2185,6 +2185,31 @@ for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
         "Registered, Core in `linked` + classic token + nonDup/size-165 destination for the credit. Source-level, not ELF. "
         "Still WEAKER || " + _r[:600])
 
+# ---------------- 33dcebd..329a9a1 (nested Core success derivable for insurance/buffer withdrawals;
+# lean-svm a942c29 -> bf70fd8: signed SPL transfer + zero-growth writeback inside linked calls) ----------------
+# Review: proof-ledger/REVIEW-329a9a1.md. Checker before and after: 21 same, 0 changed, 0 missing-unreviewed,
+# 193 ok, 546 WEAKER (no fingerprint moved). Insurance/buffer exit WEAKER rows: residual refreshed, still WEAKER
+# (CoreReady.callee derivable only via the uncalled Settlement.of_inputs from intermediate-state DebitInputs).
+_PE = "33dcebd..329a9a1 re-review (lean-svm a942c29->bf70fd8): "
+for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        _PE + "residual refreshed: CoreReady.callee (PromiseInsBufWithdrawFwd.lean:440, nested Core success) is now DERIVABLE "
+        "by CoreCaller.ready (:636) / Settlement.of_inputs (:755) via PromiseCoreDebitFwd.invoke (:294: real Core opcode 9/25 "
+        "run, rfl-checked against handleWithdrawInsurance/Buffer, signed classic SPL transfer, depth_success), but of_inputs has "
+        "NO caller: linked_withdraw (:785) and delayed_settlement (:865) are unchanged and still conclude Settlement (:738) with "
+        "CoreReady -> and FundedSite ->. of_inputs premises: PRE LedgerFunds c + CallKeys; CFG Registered; MID CoreCaller (:426, "
+        "site state) and DebitInputs (:630: marshal bounds/sizes on the CPI wire, Checks (PromiseCoreDebitFwd.lean:73) and "
+        "TransferInputsGeneral/PDA (:173) on the marshalled and staged callee state, incl. runtime direct-diff baseline, "
+        "non-native, classic SPL only). Intermediate-state premises fail rule 1; delayed path lacks LedgerFunds next. "
+        "Source-level, not ELF; no non-vacuity witness. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
