@@ -2392,6 +2392,19 @@ add("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists", _n, _v,
     "arbitrary-input SvmState shape remain uncovered (PROOFS.md:1526 'does not cover closed or replaced markets'). "
     "Still WEAKER || " + _r[:600])
 
+# ---------------- 5ba449b..8d2d566 (insurance queue refinements consume cancel_step / request_step; contract steps take
+# ExistingFunded and return LedgerFunds c -> LedgerFunds next; cancel_checked ELF lift; lean-svm a0e812a -> 91c5254) ----------------
+# Review: proof-ledger/REVIEW-8d2d566.md. Checker at 8d2d566 before: 21 same, 0 changed, 0 missing-unreviewed, 193 ok, 546 WEAKER.
+_PH = "5ba449b..8d2d566 re-review (lean-svm a0e812a->91c5254): "
+_last = {r[0]: r for r in R}
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
+    _PH + "insurance_cancel_refines / insurance_request_refines (Promise6ProgCompiledRefinement.lean:899/873) now take "
+    "their six-program step from cancel_step / request_step and add `LedgerFunds c -> LedgerFunds y` and the exact "
+    "contract commit; cancel_checked (PromiseInsBufDelayedExitFwd.lean:344) lifts cancel to the pinned ELF under an "
+    "assumed CheckedArtifact + CheckedCursorRuntimeObligations. Still no theorem composes cancel with re-request, "
+    "re-request is still RequestReady-only (no dead-market branch), and the queue refinements have no consumer. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):

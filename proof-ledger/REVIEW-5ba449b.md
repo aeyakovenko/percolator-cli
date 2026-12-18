@@ -124,10 +124,10 @@ Abbreviations:
 - **Fingerprint-only (10):** cancel lemmas and `ins_buf_cancel_exists` via `cancelFields` (definitional).
   `ins_buf_request_withdraw_exists`, `…_matures_after_delay` and `ins_buf_cancel_and_rerequest_exists` moved only
   because the new section notations `rs` / `rc` and the new defs entered scope.
-  - `insurance_request_refines` and `PromiseInsBufWithdrawFwd.delayed_settlement` report `cancelMetas → GONE`. That is
-    an indexer artifact: in de890ba `requestMetas` was defined in FWD after `local macro "slot!" … simp [cancelMetas]`,
-    and the indexer counted that macro's identifiers. In IC there is no such macro. `requestMetas` keeps its hash
-    (447fedb7c0c0).
+  - `insurance_request_refines` and `PromiseInsBufWithdrawFwd.delayed_settlement` report `cancelMetas → GONE`.
+    `requestMetas` keeps its hash (447fedb7c0c0); only `cancelMetas` left their closure. That is consistent with an
+    indexer artifact (in de890ba `requestMetas` sat in FWD after `local macro "slot!" … simp [cancelMetas]`; in IC there
+    is no such macro), not with any change to a definition.
 - **Requeue / exact-cap / request WEAKER rows (remap test).** The new facts (`request_refines` / `request_step` under
   `RequestReady`, fixed metas, chain level) were tested against each old statement:
 
@@ -136,7 +136,7 @@ Abbreviations:
 | `TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists` | SvmState, arbitrary input, `ReqHyps` incl. dead-market cap-0 branch | No: still live-market-only. Residual refreshed |
 | `…handleRequestWithdrawK_exists` | Same, at `handleRequestWithdrawK kind` | No, same reason |
 | `…ins_requestWithdraw_live_witness` | Concrete fixture, cap = 40 | No: no fixture in Verify; `request_refines` is generic but would need a concrete `RequestReady` instance |
-| `TypedWithdrawQueueNi.insRequest_receipt_ni` | Backward over **any** successful run: signer, stored owner = signer key, and `InsRecKept` for every other shielded receipt in input memory | No. The signer half is now in AIS:964, but stored-owner = signer and the shielded-receipt frame over arbitrary input are not (`request_refines` frames only at chain level, fixed metas, under `RequestReady`) |
+| `TypedWithdrawQueueNi.insRequest_receipt_ni` | Backward over **any** successful run: signer, stored owner = signer key, and `InsRecKept` for every other shielded receipt in input memory | No. The signer half is now in AIS:964, but stored-owner = signer and the shielded-receipt frame over arbitrary input are not (`git grep -E 'InsRecKept|Shielded'` under `Percolator/` at 5ba449b: 0 hits; `request_refines` frames only at chain level, fixed metas, under `RequestReady`) |
 | `TypedCancelRequeue.ins_cancel_request_exists` | Cancel → sync → re-request (any kind, ReqHyps) | No: no theorem composes `cancel_step` with `request_step`, and the re-request half is still live-only. Residual refreshed |
 | `TypedCancelRequeue.ins_cancel_requeue_cap_growth` | Re-requested cap ≥ old cap under NAV growth | No: nothing relates two `requested` caps across steps |
 | `TypedInsCancelRequeueExit.ins_cancel_requeue_delayed_exit_end_to_end` | Cancel → re-request → withdraw with payout bounds | No: the withdraw stage is untouched and there is no composition |
@@ -154,7 +154,7 @@ Abbreviations:
   `Compiler/*`, `HandlerContract.lean`, `HandlerLedger` and `HandlerCertified` are untouched.
 - `execute_words` is the right generic shape for the forward-encoding half. It is not a generic `Validates`. The
   backward half (success ⇒ `Enabled`) is still per handler, here via a per-handler symbolic-execution spec.
-- **The ELF lift is still unused.** There are 0 hits for `Validates.checked` under `Percolator/` (#232 ask 3).
+- **The ELF lift is still unused at 5ba449b.** `git grep -c Validates.checked 5ba449b -- Percolator` returns 0 (#232 ask 3). It is first used at 8d2d566 (see REVIEW-8d2d566.md).
 - **Forbidden constructs:** none added. A grep of the added lines for
   `axiom`/`sorry`/`admit`/`native_decide`/`unsafe`/`partial def` returns 0 in each repo.
 
