@@ -1948,6 +1948,144 @@ for _old in ["TypedCancelRequeue.vault_cancel_request_exists", "TypedEntrypointD
         "existence on an arbitrary SvmState with ReqPost, and the old FreshHypN-over-mkts premise does not imply PortfolioReady "
         "(no implication proved) || " + _r[:600])
 
+# ---------------- a0f0768..b238c4d (6501db9 reaping/funding, b238c4d linked insurance SPL credit; lean-svm d3694c1 -> 8fc86db) ----------------
+# Review: proof-ledger/REVIEW-b238c4d.md. Checker before review: 21 same, 13 changed, 24 missing-unreviewed, 156 ok,
+# 546 WEAKER. Extended to 1618a1f (REVIEW-1618a1f.md); pins written at origin/main = 1618a1f (identical fingerprints at b238c4d). No program source change; 10 of 12 certified ELF size/digest pins
+# changed (lean-svm compiler). lean-svm commitTx now REAPS zero-lamport writable accounts (World.lean@8fc86db:1003), so every
+# row that reaches commitTx changed meaning without a fingerprint change (checker blind to lean-svm).
+# Verdict rule for the funding premises: a premise is accepted as non-weakening only if it is (1) on the pre-state,
+# (2) forced by the reaping commitTx (without it the conclusion is false for a zero-lamport input account) and
+# (3) true of every real Agave account state (Agave never stores a zero-lamport account; SPL native accounts always hold
+# the rent reserve above `amount`). StepScope.funds / ExistingFunded / Funded / TransferFunds all meet the rule.
+# FundedSite (site state) and the post-state survival facts of linked_withdraw do not; those stay on WEAKER rows.
+_PB = "b238c4d re-review (lean-svm d3694c1->8fc86db): "
+_ELFB = ("ELF re-pin only: expectedElfSize/expectedSha256Hex changed (compiler change, no program-source change); statement text and "
+         "binders unchanged; the `obs : CheckedCursorRuntimeObligations` premise is re-defined in lean-svm (RuntimeAdmissibility.access/"
+         ".host now track a dirty set D over ReachD, CertifiedAdmissibility.lean@8fc86db:361; RuntimeAdmissibility.ofGlobal :406 "
+         "derives it from the old global form only for syscall-free programs), discharged per input by "
+         "FullCursorReplayCertificate.toRuntimeAdmissibility from RuntimeInputContract + CursorRuntimeInput; not formally compared "
+         "with the d3694c1 form for programs with syscalls (ofGlobal access case needs no hNoSys, so only `host` is open)")
+_FUNDS = ("TypedChainStep.live / TxVaultScope / HandlerPost now carry StepScope (TypedChainComposition.lean:317) = VaultSeedScope + "
+          "TransferFunds c metas (lean-svm ExitViewAuto.lean@8fc86db:209: every EXISTING writable input account has lamports != 0 "
+          "and every writable native SPL account has amount < lamports). Pre-state, forced by reaping commitTx "
+          "(World.lean@8fc86db:1003), true of every Agave state: accepted")
+_LIFE = ("w.Frozen is now AuthFrozen ... (fun k => c'.accts k != none) (TypedChainComposition.lean:337, AuthFrozen :216): the "
+         "market/retired clauses hold for keys that survive; traces conclude FrozenAlong (:340, keys never deleted in the log). "
+         "Per-step, deletion of a market is only possible on Op 19 (core_dispatch_market_fields_kept, "
+         "PromiseCoreWaveHandlersLiq.lean:1112) and Op 19 requires a resolved, drained market or empty portfolio "
+         "(handleCloseAccount_spec, AbstractSimpleSpecs.lean:642). Fidelity change, not a user-flow loss; the checker does not see "
+         "it through dot-notation")
+_FWD = ("gains `funded : Funded c metas` (lean-svm ExitViewAuto.lean@8fc86db:172: every writable meta has nonzero lamports). "
+        "All writable accounts of this theorem already had to exist; pre-state, forced by reaping, true of every Agave state: accepted")
+_CLOSE = ("conclusion now CloseCommit (AbstractSimpleSpecs.lean:541): the source is DELETED (accts = none) and "
+          "acctOrEmpty(dest).lamports = old src + old dest; CloseCommit.dest (:546) recovers dest existence when that sum is "
+          "positive. Old form (src kept with 0 lamports, dest kept) is false under Agave reaping; no premise added")
+_AB = [
+ ("TypedCertifiedCore.certified_core_refines_dispatch_ok", "STRONGER", _ELFB),
+ ("TypedCertifiedCore.certified_core_refines_dispatch_err", "STRONGER", _ELFB),
+ ("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", "STRONGER", _ELFB),
+ ("TypedCertifiedEwmaOracle.certified_ewmaOracle_init_pins_authorities", "STRONGER", _ELFB),
+ ("TypedCertifiedLimitMatcher.certified_limitMatcher_cancel_clears_slot", "STRONGER", _ELFB),
+ ("TypedCertifiedMatcher.certified_matcher_config_requires_authority", "STRONGER", _ELFB),
+ ("TypedCertifiedMatcher.certified_matcher_quote_bounds", "STRONGER", _ELFB),
+ ("TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound", "STRONGER", _ELFB),
+ ("TypedCertifiedOracleAdapter.certified_oracleAdapter_init_sound", "STRONGER", _ELFB),
+ ("TypedCertifiedOracleAmmMatcher.certified_oracleAmm_config_requires_authority", "STRONGER", _ELFB),
+ ("TypedCertifiedOracleAmmMatcher.certified_oracleAmm_quote_sound", "STRONGER", _ELFB),
+ ("TypedCertifiedCore.certified_core_chain_step_preserves_globalInv", "STRONGER",
+  _ELFB + "; hScope reaches StepScope: " + _FUNDS + "; CoreStepFacts' w.Frozen: " + _LIFE),
+ ("TypedChainComposition.typed_of_exec", "EQUIVALENT", "hScope : TxVaultScope now yields StepScope: " + _FUNDS),
+ ("TypedComposition.bounty_not_claimable", "EQUIVALENT",
+  "statement text unchanged; TypedChainTrace steps now commit with reaping and carry StepScope: " + _FUNDS +
+  "; core_wave_handlers still hypothesis-free"),
+ ("TypedComposition.vault_never_insolvent", "EQUIVALENT",
+  "statement text unchanged; TypedChainTrace steps now commit with reaping and carry StepScope: " + _FUNDS),
+ ("TypedComposition.no_unauthorized_outflow", "EQUIVALENT",
+  "core_compiled_trace_no_unauthorized_outflow text unchanged; TypedChainStep carries StepScope: " + _FUNDS),
+ ("TypedComposition.programAgaveTrace_vault_never_insolvent", "EQUIVALENT",
+  "programAgaveTrace_preserves_globalInv (TypedChainComposition.lean:603) now concludes `∃ log, TypedChainTrace w log c0 cN ∧ "
+  "w.FrozenAlong StepRec.post log c0 cN` instead of `w.Frozen c0 cN`. " + _LIFE + "; VaultScopedTrace reaches TxVaultScope: " + _FUNDS),
+ ("TypedEntrypointDispatch.core_entrypoint_protocol", "EQUIVALENT",
+  "scope : TxVaultScope now includes funding; per-step w.Frozen is survival-guarded. " + _FUNDS + "; " + _LIFE),
+ ("TypedWindDownTrace.op13_clearDeadLeg_constructive", "EQUIVALENT", "PromiseCoreCranksFwd.lean:387 " + _FWD),
+ ("TypedWindDownAndLiveness.op14_startWindDown_constructive", "EQUIVALENT", "PromiseCoreWindDownFwd.lean:62 " + _FWD),
+ ("TypedWindDownAndLiveness.op16_resolveMarket_constructive", "EQUIVALENT", "PromiseCoreWindDownFwd.lean:345 " + _FWD),
+ ("TypedWindDownAndLiveness.op17_claimResolved_constructive", "EQUIVALENT", "PromiseCoreCranksFwd.lean:551 " + _FWD),
+ ("TypedCloseAccountExists.op19_closeAccount_dispatch_exists", "EQUIVALENT", "op19_closeAccount_constructive "
+  "(PromiseCoreWindDownFwd.lean:136): no premise added; " + _CLOSE),
+ ("TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists", "EQUIVALENT", "op19_closeAccount_constructive "
+  "(PromiseCoreWindDownFwd.lean:136): no premise added; " + _CLOSE),
+ ("TypedVaultCancelExists.vault_cancel_dispatch_exists", "STRONGER", "vault_cancel_withdraw_exists "
+  "(PromiseVaultDelayedExitFwd.lean:889) gains `funded : Funded c (exitMetas vault receipt owner ow tail)`; NARROWED: exitMetas "
+  "(:66) makes owner writable when ow and admits an arbitrary tail, so a cancel listing an unfunded/nonexistent writable owner "
+  "or tail account (Agave-valid) is no longer covered; user-avoidable (tail = [], fee-paying owner); conclusion unchanged"),
+ ("TypedInsCancelExists.ins_cancel_dispatch_exists", "STRONGER", "ins_buf_cancel_exists "
+  "(PromiseInsBufDelayedExitFwd.lean:237) " + _FWD + "; conclusion unchanged"),
+ ("TypedSimpleSpecs.handleCloseAccount_spec", "STRONGER", "no premise added; " + _CLOSE),
+ ("TypedSimpleSpecs.handleInitPortfolio_spec", "EQUIVALENT",
+  "gains `funded : ExistingFunded c metas` (AbstractSimpleSpecs.lean:195; lean-svm ExitViewAuto.lean@8fc86db:190); "
+  "initPortfolio_effect conclusion text unchanged. Pre-state, forced by reaping, true of every Agave state: accepted"),
+ ("TypedVaultSpecs.handleDepositCollateral_spec", "EQUIVALENT",
+  "section now `include ... funds` (TransferFunds c metas, AbstractVaultSpecsCollateral.lean section variable); conclusion "
+  "unchanged. Pre-state, forced by reaping, true of every Agave state: accepted"),
+ ("TypedVaultSpecs.handleDepositCollateral_complete", "STRONGER",
+  "gains `funds : TransferFunds c metas` via include (accepted, as handleDepositCollateral_spec); reachable SplPostGen gains "
+  "`credit` (AbstractToken2022VaultCpiTypes.lean:166: pre SPL balance + amount = post SPL balance of the destination slot)"),
+ ("TypedVaultSpecs.handleWithdrawCollateral_spec", "EQUIVALENT",
+  "gains `funds : TransferFunds c metas` via include; conclusion unchanged. Accepted (pre-state, forced by reaping, Agave-true)"),
+ ("TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws", "EQUIVALENT",
+  "handleWithdrawInsurance_gen now `(marketTransfers hB hPol hNe22 funds).insurance`: + TransferFunds (accepted); "
+  "MarketTransferSpecs unchanged; law_withdraw fingerprint unchanged"),
+ ("TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws", "EQUIVALENT",
+  "handleWithdrawInsurance_gen now `(marketTransfers hB hPol hNe22 funds).insurance`: + TransferFunds (accepted); "
+  "MarketTransferSpecs unchanged; law_withdraw fingerprint unchanged"),
+ ("TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws", "STRONGER",
+  "core_op_mktStepLaws (PromiseCoreMktInsLaw.lean:145): hScope VaultSeedScope -> StepScope; " + _FUNDS + "; conclusion unchanged"),
+ ("TypedCertifiedIncentivesModule.entry_ok_iff", "EQUIVALENT",
+  "dispatch_eq_of_opcode unchanged; certified_incentivesModule_claimEpoch_sound: " + _ELFB),
+ ("TypedCertifiedInsuranceModule.entry_ok_iff", "EQUIVALENT",
+  "dispatch_eq_of_opcode unchanged; certified_insuranceModule_withdraw_sound: " + _ELFB),
+ ("TypedCertifiedPercolatorVault.entry_ok_iff", "EQUIVALENT",
+  "dispatch_eq_of_opcode unchanged; certified_percolatorVault_withdraw_sound: " + _ELFB),
+]
+for _old, _v, _why in _AB:
+    _o, _n, _pv, _pr = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v, _PB + _why + " || prior: " + _pr[:400])
+# Insurance/buffer exit WEAKER rows: residual refreshed (b238c4d), still WEAKER.
+for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        _PB + "residual refreshed: PromiseInsBufWithdrawFwd.linked_withdraw (:667 at 1618a1f) now also concludes the classic SPL "
+        "destination credit (b.acct dest).splAmount + exitAmount = committed splAmount, but only under CoreReady.callee "
+        "(:446 at 1618a1f, the nested Core call returns (0, prop): ASSUMED), FundedSite (:506, funding on the existential site state), "
+        "Registered (:602), Core in `linked`, classic token program, nonDup/size-165 destination and three post-state survival "
+        "facts each for market and destination (lamports != 0, owner, data length). Registered.installed is now derived "
+        "(CfgEq through serializeTxWithLinkedCpi). Still WEAKER: nested success assumed, not ELF-level, conditional "
+        "conclusions. 1618a1f: delayed_settlement (PromiseInsBufWithdrawFwd.lean:746) chains the committed request ExitStep, the wait "
+        "and Settlement (:641) priced by quote (:723) against the request-time cap; it inherits every Settlement premise and takes "
+        "Entry (:94) and a positive quote on the post-wait serialized state || " + _r[:600])
+# Vault exit WEAKER rows: residual refreshed (6501db9 dust_burn), still WEAKER.
+for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+             "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        _PB + "residual refreshed: Ready.payable / Ready.value dropped; PromiseVaultPayFwd.dust_burn (:594) proves handler "
+        "success plus Debited for a zero quote with no transfer; paying_reaches_core (:605) now takes `pos : pay > 0`. "
+        "AtCore.finish (:623) still assumes `called` (the signed Core transfer succeeds), `fits` and `safe` on the post-CPI "
+        "state; MarketChecks (:198) is still discharged only for idle portfolios (Ready.idleChecks :207). Still WEAKER for "
+        "positive payouts || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
