@@ -82,11 +82,15 @@ SplPostGen: c18adeac24a4 -> 2299e8080765        (only reachable change; fp 6ef11
   - **Conclusion side (STRONGER):** `deposit_unified`, `marketTransfers`, `handleDepositBuffer_gen`,
     `handleDepositCollateral_complete{,_noWrap}`, `handleWithdrawCollateral_complete`, `finalizeGen`, and the three
     `*_tok22_*` theorems.
-  - **Premise side:** `SplPostGen.toCollateralPostGen` (:200) takes `SplPostGen` as a premise. It is a projection, and
-    every producer is `finalizeGen`, which proves the new field, so this is not a loss.
-  - **Also premise side:** the helpers `postGen_markets` / `postGen_foreign` (`PromiseCoreWaveHandlers.lean:300/:335`),
-    the same situation.
-  - The vault `linked_withdraw` / `delayed_settlement` are covered in §3.
+  - **Premise side:** `SplPostGen.toCollateralPostGen` (:200) takes `SplPostGen` as a premise. It is a projection.
+    `SplPostGen` / `PostGen` are named only in `AbstractToken2022VaultCpi{,Types}`, `AbstractVaultSpecsFinalize` (where
+    `finalizeGen` proves the new field) and consumers, so this is not a loss.
+  - **Also premise side:** grep (not the indexer) finds the consumers `postGen_markets` / `postGen_foreign`
+    (`PromiseCoreWaveHandlers.lean:300/:335`), `PromiseCoreMktInsLaw` private helpers (:123, :135) and the private
+    `vault_credit` (`PromiseCoreWaveHandlersVault.lean:33`). Their `PostGen` premise gained a field that every producer
+    proves.
+  - The vault `linked_withdraw` / `delayed_settlement` are among the 13, through the `Settlement` abbrev (§2), not
+    through `SplPostGen`.
   - Only `handleDepositCollateral_complete` is a ledger replacement.
 
 ## 2. (a) #228 / #229 / #230: premises removed or added
@@ -110,6 +114,9 @@ PROOFS.md (efc1e78:1612-1616) describes this accurately. `LedgerTrace.classic` c
 operations, and "Other Core steps and external SPL steps still require native balance accounting."
 README (`of_inputs` "discharges the nested call … from the serialized account checks") is the carried-over overstatement
 from REVIEW-329a9a1 §1.
+The `LedgerTrace.safety` docstring (PCB:183) now reads "Initial funding suffices under the native accounting and external
+SPL survival rules in LedgerTrace". That fixes the REVIEW-33dcebd item: the old text said "the only input balance
+hypothesis is on the initial ledger" while `.core` carried `accounting`.
 
 ## 3. Ledger verdicts
 
@@ -125,7 +132,17 @@ from REVIEW-329a9a1 §1.
     not enough to restore the rows.
 - **The 10 insurance/buffer rows stay WEAKER, with no residual change.** The statements are identical and the IBW hunk is
   proof-only.
-- **No other fingerprint moved** among ledger rows. After the re-pin: 21 / 0 / 0 / 193 / 546.
+- **No other fingerprint moved** among ledger rows. After the re-pin: 21 / 0 / 0 / 193 / 546, with 739 rows.
+- **The regenerated `replacements.tsv` was diffed** against 329a9a1 (columns old_name, new_names, reviewed_fp). Only two
+  things changed:
+  - `handleDepositCollateral_complete`'s pin.
+  - The `reviewed_fp` of the two `MISSING` WEAKER rows `TypedTokenOwnerPin.{InvocationOwnerPin,OwnerPin}.classic`,
+    which went from `-` to `f3bdda4de484`.
+- **That second change is a cosmetic collision, not a finding.** `make_replacements.py` resolves deleted names by
+  unique short name, and the new `LedgerTrace.classic` is now the only `classic`. The checker looks those rows up with
+  the baseline statement, finds them MISSING, and never reads that column. Passing the baseline statement in
+  `make_replacements.py` would remove it, but it also blanks about 30 existing `reviewed_fp` values, so it was left
+  alone.
 
 ## 4. (b) `scripts/DispatchStatements.lean` (#231)
 
@@ -181,8 +198,8 @@ One commit, "Transport funded headers through caller staging and conserve native
   - `AbstractVaultSpecs.tok_commit`: the conclusion gains `splIsNative` and `lamports` readback.
   - `PromiseLinkedCoreCpi.linked_core_credit`: the conclusion gains `Live`.
   - Both are STRONGER, with no premise change.
-- **Fingerprint moved with unchanged text:** the 13 theorems in §1 plus the vault `linked_withdraw` /
-  `delayed_settlement` (the `Settlement` abbrev, §2). All are STRONGER or premise-side projections.
+- **Fingerprint moved with unchanged text:** the 13 theorems in §1, which include the vault `linked_withdraw` /
+  `delayed_settlement` (through the `Settlement` abbrev, §2). All are STRONGER or premise-side projections.
 - **No new WEAKER and no slop.** The LOC change is +48 net. Proofs were moved to lean-svm and the new derivations are
   short.
 
