@@ -12,7 +12,7 @@ This review covers two upstream commits:
 LEDGER d1a497b: 21 same, 0 changed, 0 missing-unreviewed, 193 replaced-ok, 546 replaced-WEAKER   (REVIEW-d1a497b)
 LEDGER d46f3a6: 21 same, 3 changed, 4 missing-unreviewed, 186 replaced-ok, 546 replaced-WEAKER   (before this review)
 LEDGER 40245d6: 21 same, 3 changed, 4 missing-unreviewed, 186 replaced-ok, 546 replaced-WEAKER   (before; same 7 rows)
-LEDGER 40245d6: 21 same, 0 changed, 0 missing-unreviewed, 196 replaced-ok, 543 replaced-WEAKER   (after; 3 rows RESTORED)
+LEDGER 40245d6: 21 same, 0 changed, 0 missing-unreviewed, 193 replaced-ok, 546 replaced-WEAKER   (after; 3 WEAKER reasons narrowed)
 ```
 
 Date: 2026-12-18. This review is read-only: `git show` / `git diff` in `/home/ubuntu/build-tree/read-bec5e1c` and
@@ -79,8 +79,9 @@ generator now covers a read of a second and third account (pool, market), a bran
   write), `alias_rollback` (`executeChainTxn … = c`) and `alias_checked` (ELF outcome, under G6). Generic part:
   lean-svm `StrictInput.Rejects` / `.rollback` / `.checked`, `pair`, `four`, `opcode`. This closes REVIEW-483c8ae ask 4
   ("prove the reject outcome when `key 0 = key 1`") for both queue ops.
-  - Residual: a **non-aliased** opcode-4 tx with extra trailing accounts is outside `request_verified` (it fixes
-    `ms = requestMetas`). Cancel's `cancel_record` already handles any `ms`. Proof-scope only; no user-money effect.
+  - Residual: `request_verified` fixes `ms = requestMetas`. So a non-aliased opcode-4 tx with trailing accounts, or
+    with the owner / pool / market writable (owner = fee payer), is outside it. Cancel's `cancel_record` already
+    handles any `ms`. This is proof-scope only, with no user-money effect (§1c).
 - **(6) Does `insurance_module.so` change? Pin unchanged; byte identity not reproduced by us.**
   - Only `Percolator/InsuranceModule.lean` changed (d46f3a6; 40245d6 touches no program file). The
     `TypedCertifiedInsuranceModule` pin is untouched: 27976 B, sha `2bfb6190…18ea`. Upstream's commit body claims
@@ -111,10 +112,10 @@ generator now covers a read of a second and third account (pool, market), a bran
 - **(7) LOC.**
   - Verify 42,537 (d1a497b) → 42,494 (d46f3a6, −43) → **42,560** (40245d6, +66). Net **+23**, still 2,560 over the 40K
     goal.
-  - `InsuranceModule.lean` 871 → 887 (+16). The old 4-line handler body became a 50-line `quote` / `requestAction`.
+  - `InsuranceModule.lean` 871 → 887 (+16). The ~40-line hand-written handler body became a ~50-line `quote` / `requestAction` plus a 6-line handler.
   - lean-svm +472 / −7 (ef836a4) and +105 (2bd33f1). The proof moved into the SDK: `request_exec` (~85 lines) and
     `validate_request` are gone, replaced by generic `Query.Update.verify` + `decode`.
-  - README "13,114" implementation LOC is not refreshed for the +16.
+  - README / PROOFS / INVARIANTS still quote `13,114` implementation LOC at 40245d6; the +16 is not reflected.
 - **(8) lean-svm pins.** Of `CheckedDispatch` / `CertifiedAdmissibility` / `World` / `Compiler/*` / `RecordAction` /
   `HandlerGuard`, only `World.lean` changed (ef836a4), and only by adding a theorem (`serializeTx_data_byte_padded`;
   the old `serializeTx_data_byte` is now a corollary). `serializeTx` itself is untouched. No `Compiler/*` change.
@@ -158,24 +159,30 @@ Aliased-key transactions (repeated key among the first 2 metas for opcode 5, or 
 accounts) are now covered by `alias_error` / `alias_rollback`. No ledger row covered them before
 (`grep alias|dup` on the rows finds none), so this is coverage gained with no row to move.
 
-### 1c. Restore test: 3 rows restored (WEAKER → EQUIVALENT)
+### 1c. Restore test: dead-market gap closed, no row restored
 
 REVIEW-5ba449b ask 3 said the dead-market rows "become restorable" once `request_step` needs no `RequestReady` and the
-closed-market cap-0 commit has its own branch. Both are now true.
+closed-market cap-0 commit has its own branch. Both are now true. The rows still fail the equal-or-stronger test on
+**transaction shape**, so they stay WEAKER with narrowed reasons.
 
-| Row | Old statement | New | Verdict |
-|---|---|---|---|
-| `TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists` | `ReqHyps` on an arbitrary `SvmState` (incl. `reqLive = false` → cap 0) → dispatch ok ∧ `ReqPost` (receipt pending / slots / cap, pool totalShares and receipt shares unchanged, only the receipt span written) | `request_verified` + `request_enabled (S, R)` + `price`: under `LocalTxSetup`, `RequestReady` (live or not), owner signs, pending = 0, the compiled dispatch succeeds and memory = receipt words of `requested …` (`exitCap = 0` when not `matching`), nothing else written. No Funded / Signed policy premise | **EQUIVALENT** on the user flow (restored) |
-| `TypedInsRequestCloseExists.handleRequestWithdrawK_exists` | same at handler level | same | **EQUIVALENT** (restored) |
-| `TypedCancelRequeue.ins_cancel_request_exists` | cancel dispatch, `InsRequeueSync` to an arbitrary `s2`, `InsReqPrep` re-request (incl. dead market) | `ins_buf_cancel_and_rerequest_exists` (FWD:342): cancel ExitStep then re-request ExitStep on the committed chain, final receipt pinned. `RequestReady` now covers dead markets. Premises are pre-state (`LocalTxSetup` ×2, `Funded`, `P.Signed`, `owner ∈ sg`, tags) | **EQUIVALENT** on the user flow (restored) |
+| Row | Old statement | New best | Lost shape | Verdict |
+|---|---|---|---|---|
+| `TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists` | `ReqHyps` on an arbitrary `SvmState` wherever `parseStrict4` succeeds, **any writable / signer flags, any trailing accounts**, incl. `reqLive = false` → cap 0 → dispatch ok ∧ `ReqPost` | `request_verified` + `request_enabled (S, R)` + `price` (+ `ins_buf_request_withdraw_exists` with `Funded` / `P.Signed`): dispatch commits exactly the receipt words of `requested …` (`exitCap = 0` when not `matching`), nothing else written | `ms = requestMetas` = `[pool ro, receipt w, owner ro-signer, mkt ro]` exactly | WEAKER (reason narrowed) |
+| `TypedInsRequestCloseExists.handleRequestWithdrawK_exists` | same at handler level, any `kind` | same; `kind` fixed to the pool's byte | same, plus arbitrary `kind` | WEAKER (reason narrowed) |
+| `TypedCancelRequeue.ins_cancel_request_exists` | cancel dispatch, `InsRequeueSync` to an arbitrary `s2`, `InsReqPrep` re-request (incl. dead market) | `ins_buf_cancel_and_rerequest_exists` (FWD:342): cancel ExitStep then re-request ExitStep on the committed chain, final receipt pinned; `RequestReady` now covers dead markets | fixed `cancelMetas` / `requestMetas`; adds `Funded` / `P.Signed` | WEAKER (reason narrowed) |
 
-Residual for all three: the old statements ranged over arbitrary `SvmState`s, and the new ones range over
-Agave-serialized transactions, which is every real user transaction. Under the user-action-gaps rule this is not a gap.
+**Why the shape matters for users.** Agave serializes message-level writability. When the owner is also the fee payer,
+which is the CLI's normal transaction (`insRequestWithdraw` marks owner `r(owner, true)`, but the payer is writable in
+the message), the program sees the owner as **writable**. That transaction is not a `requestMetas` instance, so no new
+theorem describes it. The program does not check owner writability, so it behaves the same. This is a proof-scope gap,
+not a money gap. Cancel has the same limit at the `ExitStep` / `Funded` level (`cancel_record` is generic in `ms`, but
+`ins_buf_cancel_exists` is not). The precedent `ins_cancel_dispatch_exists` (STRONGER over fixed `cancelMetas`) was
+graded before this was noticed; it is left as is here and flagged in ask 4.
 
-**Correction to REVIEW-d1a497b:** it said "no theorem composes cancel → request". `ins_buf_cancel_and_rerequest_exists`
-(since 128902b) does, at the `ExitStep` level. What remains true is that no **`LedgerTrace` / `GlobalSafe`** theorem
-composes them (#229). The 8 WEAKER reasons refreshed there stay WEAKER: they need pool NAV / LpHolding / payout over
-histories.
+**Clarification of REVIEW-d1a497b:** "no theorem composes cancel → request" should read "no **`LedgerTrace` /
+`GlobalSafe`** theorem composes them" (#229). `ins_buf_cancel_and_rerequest_exists` (since 128902b) composes them at
+the `ExitStep` level. The 8 WEAKER reasons refreshed there stay WEAKER: they need pool NAV / LpHolding / payout over
+histories. A sweep of the WEAKER reasons for `RequestReady` / cap-0 / live-market wording finds only these rows.
 
 `ins_requestWithdraw_live_witness` (a concrete positive-cap witness) stays WEAKER, because there is no concrete
 non-vacuity instance on the new path.
@@ -204,7 +211,7 @@ non-vacuity instance on the new path.
 - ask 4 (trace): unchanged from REVIEW-d1a497b. `request_safe` now covers dead markets, but `GlobalSafe` is MID and
   there is no `LedgerTrace` composition.
 - REVIEW-483c8ae ask 4 (aliased keys in Validates): **met** for opcodes 4 and 5 (`alias_error` / `alias_rollback`).
-- REVIEW-5ba449b ask 3 / #206 (total opcode-4 contract with cap-0 branch): **met**.
+- REVIEW-5ba449b ask 3 (total opcode-4 contract with cap-0 branch): **met** on the fixed 4-meta shape.
 
 Asks, in order of leverage:
 
@@ -213,19 +220,21 @@ Asks, in order of leverage:
 2. **(#169 / G6) Concrete `CheckedArtifact` + `CheckedCursorRuntimeObligations`** so `request_checked` /
    `cancel_checked` / `alias_checked` become unconditional.
 3. **(#229) Carry `insuranceView` across the history** and derive `GlobalSafe` from `start` (REVIEW-d1a497b ask 1).
-4. **(#232) Minor scope:** `request_verified` for `ms ⊇ requestMetas` (trailing accounts, non-aliased), like
-   `cancel_record`. Also expose the exact error code (`Performs`) in the public contract.
+4. **(#232) Generalize the queue-op metas.** Make `request_verified` / `ins_buf_{request_withdraw,cancel}_exists` hold
+   for any `ms` whose first 4 (or 2) keys are the roles, with arbitrary writable / signer flags and trailing accounts
+   (like `cancel_record`). This is the gate for restoring the 3 rows in §1c, and it covers the owner-is-fee-payer
+   transaction. Also expose the exact error code (`Performs`) in the public contract.
 
 **Distinct-finding check.** No user-money flow gap was found. The program is unchanged by unfolding and by the pin, and
 every retired RequestWithdraw statement is equal-or-stronger. No new issue.
 
 **#232 status:** ask 1 is met for RequestWithdraw (and CancelWithdraw) via generic `Query.Update.verify`. Aliased-key
 rejection and the closed-market zero-cap request are now covered. Asks 3 and 4 remain open (G6; `LedgerTrace`
-composition). 3 rows restored; 543 WEAKER.
+composition). No row restored (fixed-meta shape, §1c); 546 WEAKER.
 
 ## Files
 
 - `proof-ledger/REVIEW-40245d6.md` (this file; it covers d46f3a6 and 40245d6).
 - `proof-ledger/make_replacements.py`: new section `d1a497b..40245d6`, which re-reviews the 7 rows in §1a (verdicts
-  kept) and restores the 3 rows in §1c.
-- `proof-ledger/replacements.tsv`: regenerated, with pins at 40245d6. Only the 3 rows in §1c change verdict.
+  kept) and narrows the reasons of the 3 rows in §1c (still WEAKER).
+- `proof-ledger/replacements.tsv`: regenerated, with pins at 40245d6. No verdict changes; only reasons and pins differ.

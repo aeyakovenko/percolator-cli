@@ -2502,32 +2502,29 @@ add("TypedInsCancelExists.ins_cancel_dispatch_exists", _n, _v,
     "handleRequestWithdrawK (explain_tdeps). 40245d6 adds alias_error/alias_rollback (any repeated key among the 2 "
     "required cancel accounts, arbitrary extra accounts, AgaveTxBounds only: exact PErr.aliasedAccounts, chain unchanged). "
     + _HR + ". Verdict kept || " + _r[:500])
-_RQ = ("RESTORED. request_verified (PromiseInsBufDelayedExitFwd.lean:248; any opcode-4 tx on the 4 distinct request metas, "
-       "any sp with StackRoom 41 + alignment, no Funded / Signed policy) gives Verified(requestContract) for compiled "
-       "dispatch, via generic lean-svm Query.Update.verify; request_enabled (S, R) + price (InsuranceContract.lean:165/206) "
-       "give: owner signs and pending = 0 -> dispatch succeeds and memory = receipt words of requested (pending := req, "
-       "requestSlot := slot, unlock := slot+delay, exitCap := floor(req*requestCash/totalShares)), nothing else written "
-       "(pool totalShares, receipt shares unchanged). 40245d6 RequestReady no longer requires a live market: requestCash = 0 "
-       "when the market is closed / replaced / wrong owner / short / bad magic / other marketId (matching), stale_cap: "
-       "exitCap = 0 -- the old ReqHyps reqLive / reqNav cap-0 branch. Residual vs the old statement: it ranged over an "
-       "arbitrary SvmState satisfying ReqHyps; the new one over Agave-serialized txs (LocalTxSetup) only -- every real "
-       "user tx. EQUIVALENT on the user flow || ")
+_RQ = ("NOT restored; dead-market gap CLOSED, fixed-meta shape gap remains. request_verified "
+       "(PromiseInsBufDelayedExitFwd.lean:248, generic lean-svm Query.Update.verify) + request_enabled (S, R) + price "
+       "(InsuranceContract.lean:165/206) + ins_buf_request_withdraw_exists (:316, adds Funded + P.Signed): owner signs and "
+       "pending = 0 -> compiled dispatch commits exactly the receipt words of requested (exitCap = floor(req*requestCash/"
+       "totalShares)), nothing else written. 40245d6 RequestReady no longer requires a live market (matching / requestCash; "
+       "stale_cap: exitCap = 0), which closes the old ReqHyps reqLive=false cap-0 branch. Still narrower than ReqHyps: the "
+       "new statements fix ms = requestMetas = [pool ro, receipt w, owner ro-signer, mkt ro] with no trailing accounts, so a "
+       "tx where the owner is a writable signer (e.g. the fee payer, the CLI's normal shape: Agave serializes message-level "
+       "writability) or any extra account is outside; ReqHyps held wherever parseStrict4 succeeded, for any flags; "
+       "handleRequestWithdrawK_exists also ranged over any kind (new path fixes kind = pool's byte). Still WEAKER || ")
 for _row in ("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
              "TypedInsRequestCloseExists.handleRequestWithdrawK_exists"):
     _o, _n, _v, _r = _last[V + _row]
-    add(_row, ["PromiseInsBufDelayedExitFwd.request_verified", "PromiseInsBufDelayedExitFwd.request_enabled",
-               "PromiseInsBufDelayedExitFwd.price"], "EQUIVALENT", _PH + _RQ + _r[:400])
+    add(_row, _n, _v, _PH + _RQ + _r[:500])
 _o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
-add("TypedCancelRequeue.ins_cancel_request_exists", ["PromiseInsBufDelayedExitFwd.ins_buf_cancel_and_rerequest_exists"],
-    "EQUIVALENT",
-    _PH + "RESTORED. ins_buf_cancel_and_rerequest_exists (PromiseInsBufDelayedExitFwd.lean:342, present since 128902b; the "
-    "d1a497b reason 'no theorem states the composition' was wrong at ExitStep level) composes the cancel ExitStep with the "
-    "re-request ExitStep on the committed chain and pins the final receipt = requested(..) of the cancelled record. Its "
-    "re-request premise RequestReady now (40245d6) covers closed / replaced markets with cap 0 (requestCash / matching), "
-    "which was the remaining gap. Premises: LocalTxSetup x2, Funded (writable metas have lamports), P.Signed, owner in sg, "
-    "opcode tags, RequestReady -- all pre-state. Old statement ranged over arbitrary SvmStates linked by InsRequeueSync; "
-    "new one over the actual committed chain. Still not a LedgerTrace / GlobalSafe composition (#229). "
-    "EQUIVALENT on the user flow || " + _r[:400])
+add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
+    _PH + "NOT restored; dead-market gap CLOSED. ins_buf_cancel_and_rerequest_exists (PromiseInsBufDelayedExitFwd.lean:342, "
+    "since 128902b) composes the cancel ExitStep with the re-request ExitStep on the committed chain and pins the final "
+    "receipt (the earlier 'no theorem states the composition' reasons meant no LedgerTrace / GlobalSafe composition, which is "
+    "still true, #229). Its RequestReady now (40245d6) covers closed / replaced markets with cap 0. Remaining narrowing: "
+    "fixed cancelMetas / requestMetas (owner read-only signer, no trailing accounts; owner-as-writable-fee-payer txs "
+    "outside) plus Funded / P.Signed premises, vs the old arbitrary-SvmState InsCancelHyps / InsReqPrep. Still WEAKER || "
+    + _r[:500])
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
