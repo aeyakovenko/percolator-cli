@@ -20,7 +20,11 @@ row fingerprint.
 
 **Result.**
 
-- **No row regressed.** All 37 rows are re-verdicted EQUIVALENT or STRONGER (§1). Two premise families were added:
+- **No row regressed at the Percolator level.** All 37 rows are re-verdicted EQUIVALENT or STRONGER (§1), with two
+  residuals:
+  - **Certified rows (13):** non-weaker except lean-svm `obs.runtimeAdm.host`, whose direction is not established (see
+    Scope).
+  - **`vault_cancel_dispatch_exists`:** `Funded` drops one user-avoidable case (§1). Two premise families were added:
   - the funding premises (`StepScope.funds`, `ExistingFunded`, `Funded`, `TransferFunds`);
   - a survival guard in `w.Frozen`.
 
@@ -57,11 +61,16 @@ row fingerprint.
     - **`CertifiedAdmissibility.lean:361` `RuntimeAdmissibility`:** `access` and `host` now track a dirty set `D` over
       `ReachD`.
       - `ofGlobal` (:406) derives the new form from the old one only for syscall-free programs.
-      - For programs with syscalls (Core, all companions), the d3694c1 and 8fc86db forms are **not formally compared**.
+      - The `access` case of `ofGlobal` does not use `hNoSys`, so old `access` implies new `access`.
+      - Only `host` needs `hNoSys`. For programs with syscalls (Core, all companions), the d3694c1 and 8fc86db `host`
+        forms are **not formally compared**. This is the one open direction for the 13 certified rows.
       - It is still discharged per input by `FullCursorReplayCertificate.toRuntimeAdmissibility`.
     - **`ExecutionContract.lean:45` `RuntimeInputContract`** gains `cpiBaselineNone` and `callerOrigLensValid`.
       - Both are discharged for serialized top-level transactions (`of_serializeTxWithCpiSp`, :182).
       - The contract now explicitly excludes CPI-callee re-entry. So a nested Core call is never ELF-certified.
+    - **`CursorSourceObligations.acc` / `.extra`** now take `BoundaryAddrsInAccountMem b.loads ctx x s` and
+      `lowerPrivate ctx x` (`StrictElfDischargeCursor.lean`). They are premises of the certificate-path
+      `certified_handler_forward_*` theorems, not of the 13 ledger rows.
     - **`CursorRuntimeInput`** loses `contract`, which callers now pass separately. `HostRespectsPrivate` gains the
       return-data handler. `privateRegion = spillRegion cert x`, and a new `hBelow` rodata bound was added.
     - **Runtime:** SPL `InitializeAccount3` now supports the native wSOL mint (#111).
@@ -74,7 +83,9 @@ row fingerprint.
   - `readSized`, `activeWord`, `bytes_eq` and `word_eq` were added.
 - **Tooling gap (standing, now material).** The checker does not fingerprint lean-svm, and it does not follow
   `w.Frozen` / `w.Inv` dot-notation. The reaping change altered `commitTx` under every row that reaches it.
-  - The sweep below found only two unflagged ones:
+  - A text-only sweep (statement text plus Percolator def names in the closure) found **at least** two unflagged
+    ones. lean-svm defs hidden behind `type_of%` or wrappers (`Landed`, `HandlerPost`, `MktKept`) are not seen, so this
+    is a lower bound:
     - `TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace` (OK);
     - `TypedGovernanceSpecs.gov_escrow_solvency_trace` (SAME; abstract `EscrowTrace`, unaffected).
   - The first is unaffected in substance: its proof file is not in the diff, and it gained no premise.
@@ -113,10 +124,10 @@ rows (§2b).
 | `TypedComposition.bounty_not_claimable`, `vault_never_insolvent`, `no_unauthorized_outflow` | EQUIVALENT | unchanged | Text unchanged. Steps commit with reaping and carry `StepScope.funds` (accepted). `core_wave_handlers` is still hypothesis-free. |
 | `TypedComposition.programAgaveTrace_vault_never_insolvent` | EQUIVALENT | unchanged | `programAgaveTrace_preserves_globalInv` (:603) now concludes `∃ log, TypedChainTrace … ∧ FrozenAlong …` instead of `w.Frozen c0 cN` (lifetime guard). |
 | `TypedEntrypointDispatch.core_entrypoint_protocol` | EQUIVALENT | unchanged | `scope` includes funding; the per-step `w.Frozen` is survival-guarded. |
-| `op13` / `op14` / `op16` / `op17` `_constructive` | EQUIVALENT | unchanged | Each adds `funded : Funded c metas`. Every writable account already had to exist. `PromiseCoreCranksFwd.lean:387/:551`, `PromiseCoreWindDownFwd.lean:62/:345`. |
+| `op13` / `op14` / `op16` / `op17` `_constructive` | EQUIVALENT | unchanged | Each adds `funded : Funded c metas`. The metas are `crankMetas` (`PromiseCoreCranksFwd.lean:65`: dex/mkt/pfl, pinned by `CrankWire`), `windDownMetas` (`PromiseCoreWindDownFwd.lean:47`: mkt, `ha`) and `resolveMetas` (:332: dex/mkt, `hd`/`hm`), so every writable account already had to exist. `PromiseCoreCranksFwd.lean:387/:551`, `PromiseCoreWindDownFwd.lean:62/:345`. |
 | `op19_closeAccount_dispatch_exists` / `_owner_dispatch_exists` | EQUIVALENT | `op19_closeAccount_constructive` (:136) | No premise added. Conclusion is now `CloseCommit` (`AbstractSimpleSpecs.lean:541`): source **deleted**, `acctOrEmpty(dest).lamports` = sum, and `CloseCommit.dest` (:546) recovers dest existence when the sum > 0. The old "src kept at 0 lamports" is false under Agave. |
-| `TypedVaultCancelExists.vault_cancel_dispatch_exists` | STRONGER (kept) | `vault_cancel_withdraw_exists` (:889) | `+funded` (accepted); conclusion unchanged. |
-| `TypedInsCancelExists.ins_cancel_dispatch_exists` | STRONGER (kept) | `ins_buf_cancel_exists` (:237) | Same. |
+| `TypedVaultCancelExists.vault_cancel_dispatch_exists` | STRONGER (kept, narrowed) | `vault_cancel_withdraw_exists` (:889) | `+funded : Funded c (exitMetas vault receipt owner ow tail)`. `exitMetas` (`PromiseVaultDelayedExitFwd.lean:66`) has a writable `owner` when `ow` and an arbitrary `tail`. **Lost case:** a cancel that lists an unfunded or nonexistent writable owner or tail account. Agave accepts such a transaction, so rule (3) fails for it. It is user-avoidable (`tail = []`, the owner pays the fee), and the conclusion is about the receipt and vault only. |
+| `TypedInsCancelExists.ins_cancel_dispatch_exists` | STRONGER (kept) | `ins_buf_cancel_exists` (:237) | `+funded`. `cancelMetas` (`PromiseInsBufDelayedExitFwd.lean:231`) has a writable receipt only, and the receipt exists because `own` pins its owner to `pid`. Accepted; conclusion unchanged. |
 | `TypedSimpleSpecs.handleCloseAccount_spec` | STRONGER (kept) | `AbstractSimpleSpecs.handleCloseAccount_spec` (:642) | `CloseCommit`, as for op19; no premise added. |
 | `TypedSimpleSpecs.handleInitPortfolio_spec` | EQUIVALENT | same | `+ExistingFunded` (:195); `initPortfolio_effect` conclusion unchanged. |
 | `TypedVaultSpecs.handleDepositCollateral_spec`, `handleWithdrawCollateral_spec` | EQUIVALENT | same | `include … funds` (`TransferFunds`); conclusions unchanged. |
@@ -148,19 +159,19 @@ The verdicts and reasons are in `make_replacements.py`, section `a0f0768..b238c4
   - **Recommendation (cheap, Agave-faithful):** add `reaped : ∀ k a, c'.accts k = some a → a.lamports ≠ 0` to
     `AgaveExternalIxStep`, or reap in it. Then `TransferFunds.existing` becomes a trace invariant from `c0`, and the
     per-step premise is needed only for `reserve` (native SPL).
-- **Frozen is now per-lifetime** (§1). README and PROOFS:1514-1527 describe this honestly, including "no increasing
+- **Frozen is now per-lifetime** (§1). README and PROOFS:1514-1527 (b238c4d; :1520 at 1618a1f) describe this honestly, including "no increasing
   market IDs on re-creation".
 
 ### (b) Insurance/buffer linked withdraw: `CoreReady.callee` STILL ASSUMED; the market post-facts are still premises
 
-- **`CoreReady.callee`** (`PromiseInsBufWithdrawFwd.lean:442` at b238c4d) is unchanged. It assumes that
+- **`CoreReady.callee`** (`PromiseInsBufWithdrawFwd.lean:442` at b238c4d, :446 at 1618a1f) is unchanged. It assumes that
   `v.cpiHandler u.mem inv = (0, prop)`, i.e. that the nested Core call succeeds.
-- **`linked_withdraw`** (:639 at b238c4d) still assumes three post-commit facts about the market: nonzero lamports,
+- **`linked_withdraw`** (:639 at b238c4d, :667 at 1618a1f) still assumes three post-commit facts about the market: nonzero lamports,
   the same owner and the same data length.
 - **New in b238c4d:**
   - **`Registered.installed` is removed (discharged).** The start state is `serializeTxWithLinkedCpi …`, and `CfgEq`
     carries `cpiHandler` and `linkedCalleeProgs` to the site.
-  - **New site premise `FundedSite` (:502):** callee-view `TransferFunds` on the **existential site state**. It does
+  - **New site premise `FundedSite` (:502 at b238c4d, :506 at 1618a1f):** callee-view `TransferFunds` on the **existential site state**. It does
     not meet the §1 rule; it is dischargeable from entry funding but is not discharged.
   - **New conclusion: the classic SPL destination credit,** `(b.acct dest).splAmount + exitAmount = committed amount`.
     It comes via `linked_core_credit` (`PromiseLinkedCoreCpi.lean:372`) and requires seven premises:
@@ -169,10 +180,11 @@ The verdicts and reasons are in `make_replacements.py`, section `a0f0768..b238c4
     - the destination is non-duplicate and has size 165;
     - three post-state survival facts hold for the destination.
 - **1618a1f.**
-  - `Ready` splits into `Entry` (account checks) and `Ready extends Entry` (`enough`, `covered`, `mature`, `payable`,
+  - `Ready` splits into `Entry` (:94, account checks) and `Ready extends Entry` (:127) (`enough`, `covered`, `mature`, `payable`,
     `floor`).
-  - `linked_withdraw` now returns `Settlement … amount` (a definition; same content).
-  - New `delayed_settlement`: a committed request `ExitStep`, the wait to unlock, and then, for any later serialized
+  - `linked_withdraw` (:667) now returns `Settlement … amount` (:641, a definition; same content). `Registered` is at
+    :602.
+  - New `delayed_settlement` (:746, with `quote` :723): a committed request `ExitStep`, the wait to unlock, and then, for any later serialized
     withdraw whose `Entry` holds with a positive `quote` (live cash against the **request-time cap**), the
     `Settlement`. It is a genuine request→wait→settle chain through the committed receipt.
   - **It inherits `CoreReady.callee`, `FundedSite`, `Registered` and the post-state survival premises** through

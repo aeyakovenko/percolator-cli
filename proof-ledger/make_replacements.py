@@ -1950,7 +1950,7 @@ for _old in ["TypedCancelRequeue.vault_cancel_request_exists", "TypedEntrypointD
 
 # ---------------- a0f0768..b238c4d (6501db9 reaping/funding, b238c4d linked insurance SPL credit; lean-svm d3694c1 -> 8fc86db) ----------------
 # Review: proof-ledger/REVIEW-b238c4d.md. Checker before review: 21 same, 13 changed, 24 missing-unreviewed, 156 ok,
-# 546 WEAKER. Pins written at origin/main = b238c4d. No program source change; 10 of 12 certified ELF size/digest pins
+# 546 WEAKER. Extended to 1618a1f (REVIEW-1618a1f.md); pins written at origin/main = 1618a1f (identical fingerprints at b238c4d). No program source change; 10 of 12 certified ELF size/digest pins
 # changed (lean-svm compiler). lean-svm commitTx now REAPS zero-lamport writable accounts (World.lean@8fc86db:1003), so every
 # row that reaches commitTx changed meaning without a fingerprint change (checker blind to lean-svm).
 # Verdict rule for the funding premises: a premise is accepted as non-weakening only if it is (1) on the pre-state,
@@ -1964,7 +1964,7 @@ _ELFB = ("ELF re-pin only: expectedElfSize/expectedSha256Hex changed (compiler c
          ".host now track a dirty set D over ReachD, CertifiedAdmissibility.lean@8fc86db:361; RuntimeAdmissibility.ofGlobal :406 "
          "derives it from the old global form only for syscall-free programs), discharged per input by "
          "FullCursorReplayCertificate.toRuntimeAdmissibility from RuntimeInputContract + CursorRuntimeInput; not formally compared "
-         "with the d3694c1 form for programs with syscalls")
+         "with the d3694c1 form for programs with syscalls (ofGlobal access case needs no hNoSys, so only `host` is open)")
 _FUNDS = ("TypedChainStep.live / TxVaultScope / HandlerPost now carry StepScope (TypedChainComposition.lean:317) = VaultSeedScope + "
           "TransferFunds c metas (lean-svm ExitViewAuto.lean@8fc86db:209: every EXISTING writable input account has lamports != 0 "
           "and every writable native SPL account has amount < lamports). Pre-state, forced by reaping commitTx "
@@ -2016,7 +2016,9 @@ _AB = [
  ("TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists", "EQUIVALENT", "op19_closeAccount_constructive "
   "(PromiseCoreWindDownFwd.lean:136): no premise added; " + _CLOSE),
  ("TypedVaultCancelExists.vault_cancel_dispatch_exists", "STRONGER", "vault_cancel_withdraw_exists "
-  "(PromiseVaultDelayedExitFwd.lean:889) " + _FWD + "; conclusion unchanged"),
+  "(PromiseVaultDelayedExitFwd.lean:889) gains `funded : Funded c (exitMetas vault receipt owner ow tail)`; NARROWED: exitMetas "
+  "(:66) makes owner writable when ow and admits an arbitrary tail, so a cancel listing an unfunded/nonexistent writable owner "
+  "or tail account (Agave-valid) is no longer covered; user-avoidable (tail = [], fee-paying owner); conclusion unchanged"),
  ("TypedInsCancelExists.ins_cancel_dispatch_exists", "STRONGER", "ins_buf_cancel_exists "
   "(PromiseInsBufDelayedExitFwd.lean:237) " + _FWD + "; conclusion unchanged"),
  ("TypedSimpleSpecs.handleCloseAccount_spec", "STRONGER", "no premise added; " + _CLOSE),
@@ -2059,13 +2061,15 @@ for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
              "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"]:
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, [x.replace(V, "") for x in _n], _v,
-        _PB + "residual refreshed: PromiseInsBufWithdrawFwd.linked_withdraw (:639) now also concludes the classic SPL "
+        _PB + "residual refreshed: PromiseInsBufWithdrawFwd.linked_withdraw (:667 at 1618a1f) now also concludes the classic SPL "
         "destination credit (b.acct dest).splAmount + exitAmount = committed splAmount, but only under CoreReady.callee "
-        "(:442, the nested Core call returns (0, prop): ASSUMED), FundedSite (:502, funding on the existential site state), "
-        "Registered (:598), Core in `linked`, classic token program, nonDup/size-165 destination and three post-state survival "
+        "(:446 at 1618a1f, the nested Core call returns (0, prop): ASSUMED), FundedSite (:506, funding on the existential site state), "
+        "Registered (:602), Core in `linked`, classic token program, nonDup/size-165 destination and three post-state survival "
         "facts each for market and destination (lamports != 0, owner, data length). Registered.installed is now derived "
         "(CfgEq through serializeTxWithLinkedCpi). Still WEAKER: nested success assumed, not ELF-level, conditional "
-        "conclusions || " + _r[:600])
+        "conclusions. 1618a1f: delayed_settlement (PromiseInsBufWithdrawFwd.lean:746) chains the committed request ExitStep, the wait "
+        "and Settlement (:641) priced by quote (:723) against the request-time cap; it inherits every Settlement premise and takes "
+        "Entry (:94) and a positive quote on the post-wait serialized state || " + _r[:600])
 # Vault exit WEAKER rows: residual refreshed (6501db9 dust_burn), still WEAKER.
 for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
              "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
