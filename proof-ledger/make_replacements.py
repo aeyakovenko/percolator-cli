@@ -2359,6 +2359,52 @@ add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
     _PH + "cancel half additionally embedded as a six-program step (cancel_step, :833: CoreRely + LedgerFunds next, also for "
     "rejected attempts); re-request half (RequestWithdraw / RequestReady) untouched. Still WEAKER || " + _r[:600])
 
+# ---------------- de890ba..5ba449b (RequestWithdraw as a HandlerContract: request_enabled / validate_request /
+# request_refines / request_step; lean-svm c65f8d4 -> a0e812a: Contract.execute_words) ----------------
+# Review: proof-ledger/REVIEW-5ba449b.md. Checker before: 21 same, 0 changed, 2 missing-unreviewed, 191 ok, 546 WEAKER.
+_PH = "de890ba..5ba449b re-review (lean-svm c65f8d4->a0e812a): "
+_last = {r[0]: r for r in R}
+_o, _n, _v, _r = _last[V + "TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId"]
+add("TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId", _n, "STRONGER",
+    _PH + "AbstractInsuranceSpecs.lean:964 statement gains two conclusion conjuncts on any successful compiled run: "
+    "owner is a signer (readU8 owner+accIsSignerOffset != 0) and the receipt had no pending request "
+    "(pendingWithdrawShares = 0) in the pre-state; every other conjunct, every hypothesis, the section ctx and the "
+    "transitive def hash are unchanged (explain_tdeps empty). Was EQUIVALENT to the 1fe22d9 row, now strictly STRONGER. "
+    "Consumers: validate_request (backward half of the new request contract) and "
+    "insuranceModule_requestWithdraw_mismatched_marketId_zero_cap (pattern widened only) || " + _r[:600])
+_o, _n, _v, _r = _last[V + "TypedInsCancelExists.ins_cancel_dispatch_exists"]
+add("TypedInsCancelExists.ins_cancel_dispatch_exists", _n, _v,
+    _PH + "ins_buf_cancel_exists (PromiseInsBufDelayedExitFwd.lean:326) statement text and section ctx identical; the "
+    "fingerprint moved only because cancelFields (InsuranceContract.lean:33) is now `queueFields 0 0 0 0 ++ "
+    "[(startSlot, slot)]` with queueFields (:29) the same four (offset, value) pairs in the same order, i.e. the identical "
+    "five-element Words list (explain_tdeps: cancelFields, queueFields only). Verdict kept || " + _r[:600])
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
+    _PH + "re-request half is now also contract-built (request_refines PromiseInsBufDelayedExitFwd.lean:434, "
+    "request_step Promise6ProgCompiledRefinement.lean:845) but only under RequestReady (live matching market, no "
+    "overflow); the old InsReqPrep / ReqHyps dead-market (cap 0) branch is still not covered, and no theorem composes "
+    "cancel_step with request_step. Still WEAKER || " + _r[:600])
+_o, _n, _v, _r = _last[V + "TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists"]
+add("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists", _n, _v,
+    _PH + "request_refines (PromiseInsBufDelayedExitFwd.lean:434) adds exact commit-or-rollback for opcode 4 over the "
+    "fixed 4-meta shape, any signers, no Funded / Signed policy, but still requires RequestReady (live market: "
+    "mktOwn = core, magic, marketId; navFit / capFit / slotFit). The old ReqHyps closed-market cap-0 commit and the "
+    "arbitrary-input SvmState shape remain uncovered (PROOFS.md:1526 'does not cover closed or replaced markets'). "
+    "Still WEAKER || " + _r[:600])
+
+# ---------------- 5ba449b..8d2d566 (insurance queue refinements consume cancel_step / request_step; contract steps take
+# ExistingFunded and return LedgerFunds c -> LedgerFunds next; cancel_checked ELF lift; lean-svm a0e812a -> 91c5254) ----------------
+# Review: proof-ledger/REVIEW-8d2d566.md. Checker at 8d2d566 before: 21 same, 0 changed, 0 missing-unreviewed, 193 ok, 546 WEAKER.
+_PH = "5ba449b..8d2d566 re-review (lean-svm a0e812a->91c5254): "
+_last = {r[0]: r for r in R}
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
+    _PH + "insurance_cancel_refines / insurance_request_refines (Promise6ProgCompiledRefinement.lean:899/873) now take "
+    "their six-program step from cancel_step / request_step and add `LedgerFunds c -> LedgerFunds y` and the exact "
+    "contract commit; cancel_checked (PromiseInsBufDelayedExitFwd.lean:344) lifts cancel to the pinned ELF under an "
+    "assumed CheckedArtifact + CheckedCursorRuntimeObligations. Still no theorem composes cancel with re-request, "
+    "re-request is still RequestReady-only (no dead-market branch), and the queue refinements have no consumer. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
