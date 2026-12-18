@@ -2162,6 +2162,29 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
         "Admitted (nested Core success, TypedVaultCpiForward.lean:200), ExitGate (:830) and three destination survival facts. "
         "Source-level dispatch, not ELF; no commit-level receipt/capital/DEX-vault debit. Still WEAKER || " + _r[:600])
 
+# ---------------- f216be7..33dcebd (b6cec87 LedgerTrace / FundedSite-from-ledger; 33dcebd survival facts;
+# lean-svm ce3aca1 -> 5219241 -> a942c29, additive: AccountFunding, CpiFunding, CpiHeader) ----------------
+# Review: proof-ledger/REVIEW-33dcebd.md. Checker at b6cec87 and 33dcebd: 21 same, 0 changed, 0 missing-unreviewed,
+# 193 ok, 546 WEAKER (no fingerprint moved). Insurance/buffer exit WEAKER rows: residual refreshed, still WEAKER.
+_PD = "b6cec87..33dcebd re-review (lean-svm ce3aca1->a942c29): "
+for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        _PD + "residual refreshed: the six post-commit survival antecedents (market and classic SPL destination: "
+        "lamports != 0, owner, data length) are DELETED from Payment (PromiseInsBufWithdrawFwd.lean:682) and derived in "
+        "linked_withdraw (:732) via final_header (:712) from PromiseLinkedCoreCpi.debit_headers (:375: callee commitTx keeps "
+        "both records, lean-svm CpiHeader.writeback carries them through signed writeback); no premise added. "
+        "Settlement.of_ledger (:704) discharges FundedSite from LedgerFunds + CallKeys but has no caller. Still assumed: "
+        "CoreReady.callee (:437, nested Core success), FundedSite in the shipped Settlement (:697)/delayed_settlement (:812), "
+        "Registered, Core in `linked` + classic token + nonDup/size-165 destination for the credit. Source-level, not ELF. "
+        "Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):

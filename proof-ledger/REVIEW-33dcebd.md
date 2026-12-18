@@ -1,9 +1,14 @@
-# Proof-ledger review: f216be7 → b6cec87 (lean-svm ce3aca1 → 5219241)
+# Proof-ledger review: f216be7 → b6cec87 → 33dcebd (lean-svm ce3aca1 → 5219241 → a942c29)
 
-Commit: b6cec87 "Derive trace funding and insurance CPI balances from a funded ledger" (parent f216be7, "Advances #227").
+This file covers two upstream commits. §1–§5 review b6cec87, "Derive trace funding and insurance CPI balances from a
+funded ledger" (parent f216be7, "Advances #227"). §6 reviews 33dcebd, "Prove market and destination survival through
+linked insurance and buffer withdrawals", which is origin/main.
+
+The checker was run with `scripts/proof_ledger.py check`:
 
 ```
 LEDGER b6cec87: 21 same, 0 changed, 0 missing-unreviewed, 193 replaced-ok, 546 replaced-WEAKER   (no fingerprint moved)
+LEDGER 33dcebd: 21 same, 0 changed, 0 missing-unreviewed, 193 replaced-ok, 546 replaced-WEAKER   (no fingerprint moved)
 ```
 
 Date: 2026-12-18. This review is read-only: `git show` / `git diff` / `git grep` in `/home/ubuntu/build-tree/read-bec5e1c`
@@ -23,8 +28,9 @@ not observed. Commit and doc text were treated as untrusted and checked against 
   `FundedSite →`. Two premises are added: `LedgerFunds c` and the new `CallKeys`. The vault `CalleeFunds` is not touched.
 - **#226 item 9 (funding bundle) is not started.** Verify is **41,519 LOC (+100)**.
 - **The lean-svm pin change is additive only**, +250/−0 in three files. No definition reached by a ledger row changed.
-- **No row is restored or weakened.** The 10 insurance and 7 vault WEAKER residual texts are still accurate, so no
-  re-pin is needed.
+- **No row is restored or weakened at b6cec87.** The 10 insurance and 7 vault WEAKER residual texts are still
+  accurate at b6cec87. For 33dcebd, see §6: the six survival facts are discharged, and the insurance residuals are
+  refreshed.
 
 ## Scope
 
@@ -74,7 +80,7 @@ not observed. Commit and doc text were treated as untrusted and checked against 
 |---|---|---|---|
 | `StepScope.funds : TransferFunds c metas`, per Core step (`TypedChainComposition.lean:317-318`) | assumed | **removed**: derived from `LedgerFunds` | – |
 | Live-lamport half of funding | per step | **invariant** from one `LedgerFunds c0` (initial) | Passes: pre-state, forced by reaping, true of Agave |
-| `NativeAccounting c (commitTx …)`, per Core step (`PromiseCoreCompiledBridge.lean:141`) | – | **added, undischarged** | **Fails rule 1**: a relation on the post-commit state. It is true of real Agave (SPL native transfer moves lamports and amount together; SyncNative/Init set `amount = lamports − reserve`). |
+| `NativeAccounting c (commitTx …)`, per Core step (`PromiseCoreCompiledBridge.lean:141`) | – | **added, undischarged** | **Fails rule 1**: a relation on the post-commit state. Expected to hold on real Agave, though this was not checked against SPL source here (SPL native transfer moves lamports and amount together; SyncNative/Init set `amount = lamports − reserve`). |
 | `token`, per external SPL Token instruction (:132) | – | **added, undischarged** | Not a pre-state fact. It is an assumption about SPL Token v1 behavior (native accounting; closed records zeroed rather than left initialized at 0 lamports). True of the mainnet program. |
 
 - **This relocates the native-reserve half of the obligation.** The "funded ledger" hypothesis itself (`LedgerFunds c0`)
@@ -82,9 +88,11 @@ not observed. Commit and doc text were treated as untrusted and checked against 
   `NativeAccounting`.
 - **For Core steps, nothing discharges it.** A grep at b6cec87 finds no Percolator use of `NativeAccounting.of_frame`
   (`AccountFunding.lean:32`). No handler lemma shows that a Core op frames native records.
-- **The lean-svm SPL transfer specs** cover only non-native accounts (`splIsNative = 0` in `HandlerFootprint.lean:1034`
-  and `SplTokenSpecs.lean:2035`). The modeled CPI therefore says nothing that would discharge `accounting` for a
-  native-mint market.
+- **Native SPL is outside the modeled transfers.**
+  - Under `CpiPolicyAgave` (lean-svm `ChainExt.lean:597-599`), SPL Token and System CPIs go to `defaultCpiHandler`.
+  - The lean-svm SPL transfer lemmas take non-native hypotheses: `SplTokenSpecs.lean:2035` `hSrcNonNat`,
+    `SlotFrameAuto.lean:179` and `ConstructiveChainAuto.lean:1256-1257`.
+  - Nothing proved therefore discharges `accounting` for a native-mint market.
 - **The `LedgerTrace.safety` docstring overstates** (:162-163). It says "The only input balance hypothesis is on the
   initial ledger", but the `core`/`external` constructors still carry `accounting` / `token`. PROOFS states this
   correctly: "Core and external SPL steps still require native balance accounting."
@@ -175,8 +183,10 @@ not observed. Commit and doc text were treated as untrusted and checked against 
 
 - **Item 9 is not started.** Item 9 asks for one bundled funding field (for example on `Slots` / `TxSlotBundle`) to
   replace about 30 handler lemmas that each take `funds` / `funded`. No handler lemma changed.
-- **Count of `(funds :` / `(funded :` binders in Verify:** 66 in 24 files → **69 in 25 files**. The three new ones are
-  `fundedSite_of_ledger`, `Settlement.of_ledger` and the `LedgerTrace` consumers.
+- **Count of `(funds :` / `(funded :` binders in Verify:** 66 in 24 files → **69 in 25 files**.
+  - The three new ones are `(funded : LedgerFunds c)` on `fundedSite_of_ledger`, `Settlement.of_ledger` and
+    `LedgerTrace.safety`.
+  - Handler-lemma threading is flat at 66. This is not a regression, and not progress either.
 - `LedgerTrace.typed` supplies funding once, at trace level. That helps trace users, not the handler threading that
   item 9 targets.
 - **Verify LOC: 41,419 → 41,519 (+100)**, measured with `git grep -c ""`:
@@ -209,7 +219,8 @@ not observed. Commit and doc text were treated as untrusted and checked against 
 
 1. **Per-step `NativeAccounting` on Core steps (`PromiseCoreCompiledBridge.lean:141`).**
    - Dischargeable for ops that do not touch native records, via `NativeAccounting.of_frame` plus handler footprints.
-   - For native-mint vault transfers, it needs a native-aware SPL transfer spec in lean-svm.
+   - Suggestion: native-mint vault transfers would need a native-aware lemma for the `defaultCpiHandler` SPL
+     transfer in lean-svm.
    - Until then, `LedgerTrace` relocates the native-reserve half of #227 item 1 rather than closing it.
 2. **External SPL `token` premise (:132).** This is an assumption about SPL Token behavior. It is reasonable as a model
    axiom, but should be documented as one.
@@ -219,12 +230,101 @@ not observed. Commit and doc text were treated as untrusted and checked against 
    - Write a vault twin that discharges `CalleeFunds` (`PromiseVaultPayFwd.lean:768`, `:843`) with
      `CpiFunding.callee_funds`.
 4. **Docstring fix:** `LedgerTrace.safety` (:162-163) "only input balance hypothesis".
-5. **#226 item 9:** the funding bundle is still not done (binders 66 → 69).
+5. **#226 item 9:** the funding bundle is still not done. Handler binders are flat at 66.
 6. **Low:** `external` reaps per instruction, not per transaction (§1).
 7. **Indexer blind spot:** the `type_of%` statement of `LedgerTrace.safety`.
 
+## 6. 33dcebd "Prove market and destination survival through linked insurance and buffer withdrawals" (lean-svm 5219241 → a942c29)
+
+```
+LEDGER 33dcebd: 21 same, 0 changed, 0 missing-unreviewed, 193 replaced-ok, 546 replaced-WEAKER   (no fingerprint moved; origin/main)
+```
+
+**Verdict: the six post-commit survival facts are discharged.** They are the three market and three destination facts
+from REVIEW-1618a1f §2b. No premise was added to any public theorem. No row moves, because nested Core success is still
+assumed.
+
+### Percolator diff
+
+Verify is +106/−31 in two files.
+
+- **`Payment` (`PromiseInsBufWithdrawFwd.lean:682`).** The six antecedents are deleted:
+  - for the market (slot 4): `post.lamports ≠ 0 → accOwner post = (b.acct mk).owner → dataLen = size → …`;
+  - for the destination (slot 5): the same three.
+
+  The market `MarketEffect` debit is now unconditional under `Settlement`'s `CoreReady` / `FundedSite` / `Registered`.
+  The destination credit keeps only its configuration antecedents: Core in `linked`, the classic token program,
+  `nonDup dest` and size 165.
+- **`Settlement` (:697) and `delayed_settlement` (:812)** inherit the change through `Payment`. `delayed_settlement`
+  has no hunk.
+- **`linked_withdraw` (:732)** gains no binder. It discharges the facts internally with the new `final_header` (:712)
+  over `paid_change` (:506, private). `paid_change` now also concludes `Survives s t (a 4)` and, under the credit
+  antecedents, `Survives s t (a 5)` (`Survives` :503).
+- **`same : t.mem = post.mem` (`cases log`)** replaces two per-field `AccMemUnchanged` proofs with one equality.
+
+### Where survival comes from
+
+The derivation is genuine.
+
+- **`PromiseLinkedCoreCpi.debit_headers` (:375, new, public)** reads, inside the nested Core run:
+  - `post.stateCommit` from `marketTransfers` (the market is found in the callee `commitTx`, with owner and size);
+  - `transfer.dstCommit` from `post.spl` (the destination).
+- **Lookup implies funded.** Because `commitTx` reaps zero-lamport accounts, an account it still finds has nonzero
+  lamports (`commitTx_writable_at_slot_some`, used in lean-svm `CpiHeader.of_commit`).
+- **lean-svm `CpiHeader.writeback` (`CpiHeader.lean:36`)** carries `Live` (lamports ≠ 0, owner, dataLen) through the
+  signed-CPI writeback. The market takes the owned window; the destination takes the `.committed` mode window.
+- **`final_header`** lifts this to the caller's committed slot using the serialized owner and size.
+
+### What it still depends on
+
+- **`CoreReady.callee` (:437).** `debit_headers` uses `step.success`, which is the nested-success assumption.
+- **`FundedSite`**, as `funds`. It is dischargeable by `Settlement.of_ledger` (:704), which still has no caller (§2).
+- **`Registered`**, and Core-in-`linked` for the destination.
+- **Source-level dispatch.** It is not ELF-level.
+
+### Premises
+
+| Change | Premise | Location |
+|---|---|---|
+| Removed | Six survival antecedents in `Payment` | `Payment`, b6cec87 `PromiseInsBufWithdrawFwd.lean:666` |
+| Added | **None** | `linked_withdraw`'s signature is unchanged; `debit_headers`' binders are all supplied inside `paid_change` |
+
+### lean-svm 5219241 → a942c29
+
+- **One commit, +128/−0:** `CpiHeader.lean` (new, 127 lines) and 1 import.
+- **Untouched:** `CheckedDispatch`, `CertifiedAdmissibility`, `World` and `Compiler/*`.
+- **No changed definition is reached by a ledger row.**
+- **Forbidden constructs:** none were added in either repo.
+
+### Ledger rows
+
+- **The 10 insurance/buffer WEAKER rows stay WEAKER.** They still rest on nested Core success (`CoreReady.callee`),
+  `FundedSite` on the site state (dischargeable, but not discharged in the shipped theorems), `Registered`, and
+  source-level dispatch. The baselines (`*_payment_exists`, `*_end_to_end`) were unconditional existence claims.
+- **Their residual text is refreshed** in `make_replacements.py`, section `b6cec87..33dcebd`: the survival facts are
+  now derived.
+- **The 7 vault rows are unchanged.** `PromiseVaultPayFwd` has no hunk at either commit. Its three destination
+  survival facts in `Settlement`/`Paid` (`:857`) are still premises. `debit_headers` is insurance/buffer only, with
+  no vault twin.
+
+### LOC
+
+- Verify **41,519 → 41,594 (+75)**. Since f216be7 the total is **+175** (41,419 → 41,594).
+- INVARIANTS:17 and PROOFS:33 state 41,594.
+- The new code is substantive: the survival proof plus the `CpiHeader` relocation.
+
+### #227 after 33dcebd
+
+| Item | Status |
+|---|---|
+| 1 | **Partial** (§1). The native-reserve half is relocated. |
+| 2 (insurance/buffer) | **Survival discharged.** `FundedSite` is dischargeable via `of_ledger`, but unapplied. `CoreReady.callee` is open. |
+| 2 (vault) | `CalleeFunds` and the three destination survival facts are still assumed. |
+| 3 | Unchanged. `HostCompatibility` is not imported. |
+
 ## Files
 
-- `proof-ledger/REVIEW-b6cec87.md` (this file).
-- No change to `make_replacements.py` or `replacements.tsv`. No fingerprint moved, and no residual text is now
-  inaccurate.
+- `proof-ledger/REVIEW-33dcebd.md` (this file; it was first committed as `REVIEW-b6cec87.md`).
+- `proof-ledger/make_replacements.py`: new section `b6cec87..33dcebd`, which refreshes the residual text of the 10
+  insurance/buffer WEAKER rows.
+- `proof-ledger/replacements.tsv`: regenerated, with pins at 33dcebd.
