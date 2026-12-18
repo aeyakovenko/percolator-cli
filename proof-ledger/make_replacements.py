@@ -2595,14 +2595,15 @@ add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
 # (ins_cancel_dispatch_exists: replacement ins_buf_cancel_exists changed), 192 ok, 546 WEAKER.
 _PH = "e4589eb..20b21d9 re-review (#233, lean-svm 0de4c33 unchanged, no program file changed): "
 _F = "PromiseInsBufDelayedExitFwd."
-_IC = "InsuranceContract."
+_IC = _F  # InsuranceContract.lean declares namespace PromiseInsBufDelayedExitFwd
 _QS = ("QueueShape (InsuranceContract.lean:28) makes cancelMetas = <receipt, q.receipt> :: <owner, q.owner> :: q.extra and "
        "requestMetas = <pool, q.pool> :: <receipt, q.receipt> :: <owner, q.owner> :: <mkt, q.market> :: q.extra; sg is an "
        "independent list, so the owner may be a writable signer (fee payer, the CLI's shape) and any trailing accounts are "
-       "allowed. LocalTxSetup still requires (metas.map key).Nodup over the WHOLE list: a key repeated only in the trailing "
-       "suffix (serialized as a dup marker) is covered by neither request_*/cancel_* nor alias_* (QueueAlias looks at the "
-       "first 2 / 4 only); the 1fe22d9 SvmState statements covered it because parseStrict2/4 checks only the role slots. "
-       "Accepted residual (no user money effect; CLI never repeats a key). ")
+       "allowed. LocalTxSetup still requires (metas.map key).Nodup over the WHOLE list: any key that reappears at a "
+       "trailing index (incl. a trailing copy of a role account such as the owner / fee payer; serialized as a dup marker) "
+       "is covered by neither request_*/cancel_* nor alias_* (QueueAlias = Aliased 2 / Aliased 4 over the role slots only); "
+       "the 1fe22d9 SvmState statements covered it because parseStrict2/4 checks only the role slots. Residual vs 1fe22d9 (not introduced by 20b21d9); "
+       "accepted (no user money effect; the CLI never repeats a key). ")
 _last = {r[0]: r for r in R}
 _o, _n, _v, _r = _last[V + "TypedInsCancelExists.ins_cancel_dispatch_exists"]
 add("TypedInsCancelExists.ins_cancel_dispatch_exists",
@@ -2654,7 +2655,7 @@ add("TypedCancelRequeue.ins_cancel_request_exists",
 for _o, _n, _v, _r in [r for r in _last.values()
                        if r[2] == "WEAKER" and "40245d6..e4589eb re-review" in r[3] and "e4589eb: cancel_safe" in r[3]]:
     add(_o, _n, _v, _PH + "the queue-history layer stays at the DEFAULT shape: Action.cancel / Action.request, cancel_safe, "
-        "request_safe, replace, insurance_{request,cancel}_refines (P6R:902/930/1019/1064/1093/1143) still elaborate at "
+        "request_safe, replace, insurance_{request,cancel}_refines (P6R:901/929/1018/1062/1091/1140) still elaborate at "
         "q := {} (owner read-only, no trailing accounts); only cancel_step / request_step took q. So the '(#233)' item in "
         "the reason below now belongs to #229 (histories), not #233. Still WEAKER for the reasons below || " + _r[:900])
 

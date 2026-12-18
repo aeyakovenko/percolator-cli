@@ -22,7 +22,8 @@ Abbreviations: `IC` = `InsuranceContract.lean`, `FWD` = `PromiseInsBufDelayedExi
 
 **#233, one line: closable.** Its Done-when is met: the 3 rows are RESTORED (196 ok / 543 WEAKER), and
 `ins_cancel_dispatch_exists` now covers the fee-payer-writable shape. Two residuals remain, and neither is #233's:
-keys repeated only among the trailing accounts are outside every theorem, and the queue-history layer (`history` /
+a key that reappears at a trailing index (including a trailing copy of a role account, such as the owner) is outside
+every theorem, and the queue-history layer (`history` /
 `replace`) still uses the default shape. The second belongs to #229.
 
 ## 1. What changed
@@ -46,9 +47,9 @@ keys repeated only among the trailing accounts are outside every theorem, and th
 - **`request_forward`** (FWD:308) was private and is now public. **`request_dispatch`** (FWD:255) is new:
   `InsuranceModule.dispatch = handleRequestWithdrawK (poolOf c pool).kind` at every `sp`.
 - **Still at the default shape (`q := {}`), all in P6R:**
-  - `insurance_request_refines` (:902) and `insurance_cancel_refines` (:930);
-  - the `Action.cancel` / `Action.request` constructors (:1019 / :1024);
-  - `cancel_safe` (:1064), `request_safe` (:1093) and `replace` (:1143).
+  - `insurance_request_refines` (:901) and `insurance_cancel_refines` (:929);
+  - the `Action.cancel` / `Action.request` constructors (:1018);
+  - `cancel_safe` (:1062), `request_safe` (:1091) and `replace` (:1140).
 
   So `history` covers only the default account lists. PROOFS now says so ("one pool with the default account lists").
 
@@ -74,11 +75,13 @@ keys repeated only among the trailing accounts are outside every theorem, and th
   - `packet ≤ PACKET_DATA_SIZE`;
   - `(metas.map key).Nodup` over **the whole list**. All keys must be distinct, trailing ones included.
 
-**Residual (accepted, recorded in every reason): a key repeated only in the trailing suffix.**
+**Residual (accepted, recorded in every reason): any key that reappears at a trailing index.** This includes a
+trailing copy of a role account, for example the owner or fee payer passed again as a remaining account.
 - Agave serializes such a key as a dup marker. Old `parseStrict2` / `parseStrict4` check non-dup only for the role
   slots, and `strict4` uses `hNonDup` only for k < 4. So the 1fe22d9 SvmState statements covered this case.
-- Now no theorem covers it. `request_*` / `cancel_*` need Nodup, and `alias_*` (`QueueAlias`) looks only at the first 2
-  or 4 keys.
+- Now no theorem covers it. `request_*` / `cancel_*` need Nodup, and `alias_*` (`QueueAlias` = `Aliased 2` / `Aliased 4`,
+  FWD:47) looks only at the role slots.
+- This residual is relative to 1fe22d9 and existed before 20b21d9; this commit did not introduce it.
 - The program ignores trailing accounts, so this is proof scope only and has no user-money effect. The CLI never
   repeats a key.
 
@@ -163,7 +166,8 @@ New section `e4589eb..20b21d9` in `make_replacements.py`:
 
 ## 4. Verdict and asks (no new issue)
 
-1. **#233: closable.** Both Done-when items are met. Optionally mention the trailing-duplicate residual when closing.
+1. **#233: closable.** Both Done-when items are met. Upstream's commit says only "Advances #233". Optionally mention the trailing-duplicate
+   residual when closing.
 2. **(#229) Thread `QueueShape` through the history layer.** That covers `Action`, `cancel_safe`, `request_safe`,
    `replace` and `insurance_*_refines`. The existing #229 asks (non-queue Actions, multi-slot, `Safe` from genesis)
    are unchanged.
@@ -171,8 +175,8 @@ New section `e4589eb..20b21d9` in `make_replacements.py`:
 4. **(ours) Indexer:** dotted-token resolution. Unchanged from REVIEW-e4589eb.
 
 **Distinct-finding check.** No user-money flow gap. The program is unchanged and every statement moved is
-equal-or-stronger at the default shape. The only new uncovered shape is trailing-duplicate keys, which the program
-ignores. No new issue.
+equal-or-stronger at the default shape. The only remaining uncovered shape relative to 1fe22d9 is a key that reappears at a
+trailing index, and the program ignores trailing accounts. No new issue.
 
 ## Files
 
