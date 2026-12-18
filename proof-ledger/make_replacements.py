@@ -2438,6 +2438,32 @@ add("TypedInsCancelExists.ins_cancel_dispatch_exists", _n, _v,
     "statement unchanged, proved by rfl). Tx-shape coverage unchanged (no shape the 8d2d566 statement covered is lost). " + _HC +
     ". Verdict kept || " + _r[:500])
 
+# ---------------- 483c8ae..d1a497b (cancel_safe / request_safe append one enabled insurance queue op to any LedgerTrace
+# prefix as an `external` step; lean-svm 094a37f -> 643880a: Outcome.external / keep_credit / LedgerFunds.reap_eq) ----------------
+# Review: proof-ledger/REVIEW-d1a497b.md. Checker at d1a497b before: 21 same, 0 changed, 0 missing-unreviewed, 193 ok, 546 WEAKER.
+_PH = "483c8ae..d1a497b re-review (lean-svm 094a37f->643880a): "
+_TR = ("NOT restored. New: cancel_safe / request_safe (Promise6ProgCompiledRefinement.lean:990/1011) take ANY LedgerTrace "
+       "prefix w start log c (idle / external programs whose effect fits the external owner rule, i.e. no Core-CPI companions / "
+       "direct Core ops) plus LedgerFunds start "
+       "and w.Inv start, derive receipt Funded from LedgerFunds c (receipt_funded :957, no ExistingFunded premise), and append "
+       "ONE enabled insurance Cancel / Request as an `external` record logged .idle (local_step :836 via lean-svm "
+       "Outcome.external), concluding LedgerTrace w start (log++[step]) y, LedgerFunds y, w.Inv y and GlobalSafe of "
+       "insuranceView s y pool (receipt::rs). GlobalSafe at c is a MID premise (s : W free, rs caller-selected, no "
+       "Percolator6ChainRel), carried across the one queue step only; nothing threads it across Core / vault / deposit / "
+       "withdraw steps. No theorem composes them (cancel->request, request->withdraw), no payout, no pool NAV, "
+       "no LpHolding, no buffer cash. cancel_step / request_step / local_step still take ExistingFunded; CoreRely unchanged "
+       "for Core-/SPL-calling companions (#220 Stage 2). Still WEAKER || ")
+_last = {r[0]: r for r in R}
+for _o, _n, _v, _r in [r for r in _last.values()
+                       if r[2] == "WEAKER" and "2a0b1bc..de890ba re-review (lean-svm 8a5c936->c65f8d4): NOT restored" in r[3]]:
+    add(_o, _n, _v, _PH + _TR + _r[:600])
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
+    _PH + "cancel_safe and request_safe each append one op to an arbitrary funded LedgerTrace prefix, so a caller can chain "
+    "cancel then request by hand (re-supplying GlobalSafe, LocalTxSetup, RequestReady incl. live matching market at the "
+    "intermediate state), but no theorem states the composition and the re-request half is still RequestReady-only (no "
+    "dead-market branch). Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
