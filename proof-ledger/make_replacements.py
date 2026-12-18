@@ -2264,7 +2264,7 @@ for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
         "linked_withdraw (:830) / delayed_settlement (:910) go through Settlement.of_inputs (:817): CoreCaller from PRE PoolSigner "
         "(:690, pool PDA seeds/off-curve/non-executable on the input ledger) via PoolSigner.staged (:706), nested Core success via "
         "CoreCaller.ready (:634), FundedSite via fundedSite_of_ledger (:763). Still assumed: MID DebitInputs (:628: for every CPI wire "
-        "state u, PromiseCoreDebitFwd.Inputs (:318) = marshal bounds/sizes on u.mem, Checks (:77, 22 fields) on the marshalled callee "
+        "state u, PromiseCoreDebitFwd.Inputs (:318) = marshal bounds/sizes on u.mem, Checks (:77, 23 fields) on the marshalled callee "
         "input, Payment.accounts TransferInputsGeneral (:222) on the ledger-staged state, vault PDA on the callee input); CFG "
         "Registered (:616). Delayed path: LedgerFunds/CallKeys/PoolSigner/Entry are on the post-wait chain `next`, not the journey "
         "pre-state. Source-level, not ELF. Still WEAKER || " + _r[:600])

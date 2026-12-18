@@ -104,20 +104,27 @@ produces), and assumed-behaviour (assumes a run succeeds).
 | `DebitInputs … site` | IBW:628 | **MID** | uncalled `of_inputs` | **still a premise** of `Settlement` |
 | ↳ `Inputs.safe` (no indirect reentrancy) | DF:319 | MID (CPI invocation on `u.mem`) | same | same |
 | ↳ `Inputs.bounds` / `sizes` (marshal bounds, info `dataLen`) | DF:320-322 | MID (`u.mem`) | same | same |
-| ↳ `Inputs.ready → Checks s` (22 fields: valid, nonDup, signer, writable, owners, sizes, magics, dex/authority/token/mint/vault keys, positive, cash/total/balance) | DF:77-100 | MID (marshalled callee input) | `total`/`balance` were on the partially debited `firstDebit`/`secondDebit` | **on the callee input `s`** (equivalent value via the new `Checks.guards` frame, DF:~137); still MID |
-| ↳ `Payment.accounts : TransferInputsGeneral staged …` | DF:224-225 | **MID** (after the three ledger writes) | same | same |
-| ↳ `Payment.derived` / `curve` (vault PDA) | DF:226-227 | MID (callee input) | on `staged`, plus a `seed` field | on `s`; `seed` **derived** (DF:239-241) |
+| ↳ `Inputs.ready → Checks s` (23 fields: valid, len, nonDup, signer, writable, owners, sizes, magics, dex/authority/token/mint/vault keys, mint/vault owners, distinct, positive, cash/total/balance) | DF:77-100 | MID (marshalled callee input) | `total`/`balance` were on the partially debited `firstDebit`/`secondDebit` | **on the callee input `s`** (equivalent value via the new `Checks.guards` frame, DF:137); still MID |
+| ↳ `Payment.accounts : TransferInputsGeneral staged …` | DF:223-224 | **MID** (after the three ledger writes) | same | same |
+| ↳ `Payment.derived` / `curve` (vault PDA) | DF:225-227 | MID (callee input) | on `staged`, plus a `seed` field | on `s`; `seed` **derived** (DF:240) |
 | `Registered (key 9) reg fb caller stack` | IBW:616, :796 | CFG | same | same |
-| Delayed-only premises: `Entry st`, `tag`, `key`/`nonDup`, `le`, `quote > 0`, `floor` | IBW:921-924 | PRE of the payout tx (post-wait state) | same | same |
+| SPL-credit antecedents inside `Payment`: Core ∈ `linked`, slot 8 = `splTokenProgId`, `nonDup dest`, dest size 165 | IBW:802-804 | CFG (`linked`) / PRE (the rest) | same | same |
+| Delayed request step: `LocalTxSetup`, `signed`, `auth` (owner signs), `Funded c req`, `RequestReady`, `idle` | IBW:911-913 | PRE on the journey pre-state `c` | same | same |
+| Delayed payout-tx premises: `Entry st`, `tag`, `key`/`nonDup`, `le`, `quote > 0`, `floor` | IBW:921-924 | PRE of the payout tx (post-wait state) | same | same |
 
 - **Before (efc1e78):** `CoreReady → FundedSite → Payment`. That is assumed-behaviour (nested success) plus MID.
 - **After (7bc5673):** `LedgerFunds → CallKeys → PoolSigner → DebitInputs → Payment`. That is PRE + PRE + PRE + MID.
   The assumed-behaviour premise is gone.
-- **How to compare the two statements.** Because `of_inputs` proves new ⇐ old-inner, the old shipped `Settlement`
-  logically implies the new one. The new statement is better than efc1e78's best *derivable* form, `of_inputs`, which
-  was `CoreCaller → DebitInputs → Payment`: it trades MID `CoreCaller` for PRE `PoolSigner` and drops `seed`. Treat this
-  as a premise swap toward the pre-state, not a pure strengthening.
-  - The old conditional form survives in `paying_withdraw` (IBW:455).
+- **How the two statements compare.** Given `Entry`, the old `Settlement` implies the new one, through the `of_inputs`
+  derivation. The new one does not imply the old one.
+  - **Against efc1e78's shipped statement:** the new statement is not strictly stronger. It assumes `DebitInputs`
+    instead of `CoreReady` (nested success) and `FundedSite`.
+  - **Against efc1e78's best derivable form** (`of_inputs`: `CoreCaller → DebitInputs → Payment`): the new statement
+    trades MID `CoreCaller` for PRE `PoolSigner` and drops `seed`.
+  - So this is a premise swap toward the pre-state, not a pure strengthening.
+- **What happened to the old form.** The commit-level `CoreReady → FundedSite → Payment` form is no longer exported.
+  - It exists only as the inline `run` argument to `of_inputs`.
+  - `paying_withdraw` (IBW:455) is dispatch-level only.
   - `Settlement.of_ledger` is deleted (no caller).
   - `of_inputs` is now the introduction rule for `Settlement`.
 
@@ -168,9 +175,10 @@ The residual text is refreshed in section `efc1e78..7bc5673` of `make_replacemen
 | external SPL Token steps | `.external` `token` premise (PCB:132-133) unchanged |
 
 - **What still makes this partial.** `LedgerTrace.core` (PCB:135-142) still accepts any `accounting` for every op, and
-  `LedgerTrace.safety` (PCB:188) quantifies over all traces. `LedgerTrace.handler` has no caller.
-- **Docs.** PROOFS/README describe this coverage accurately: "eleven direct Core handlers … and the seven classic SPL
-  vault operations".
+  `LedgerTrace.safety` (PCB:188) quantifies over all traces.
+- **`LedgerTrace.handler` has no caller.** A grep for `LedgerTrace` outside PCB at 7bc5673 finds only PROOFS.md.
+- **Docs.** PROOFS.md:1615-1622 describes this coverage accurately: "covers eleven `DirectOp` handlers plus all seven
+  classic SPL vault operations", and it lists DEX initialization, liquidation and matcher trades as excluded.
 
 ### #230: vault
 
@@ -244,16 +252,46 @@ WEAKER and their residual is unchanged.
   - `stepFacts_slot` now takes the committed lookup and size of the slot.
   - `TradeKey.{portfolio,market}`, `commit_slots` and `matcherStep` changed.
   - All of these are internal lemmas whose every caller discharges the new hypotheses. They are not ledger targets.
-- **Fingerprint moved with unchanged text:** 53 theorems, through `StepBoth` / `HandlerBoth` gaining the accounting
-  conjunct. That is conclusion-side, so STRONGER.
+- **Fingerprint moved with unchanged text: 53 theorems**, classified per name by context equality and `explain_tdeps`:
+  - **Section context only (16; no reachable def changed):** `ClaimRel.refl`, `Keep.{bufAuth,dm,refl,trans}`,
+    `{claimResolved_dex,clearDeadLeg,refreshLeg}_auth_spec`, `close{Long,Short,}_rel`,
+    `dustSweepSpec_{buf,indep,props}`, `settle_dm`, `sweep_dust_spec`, `sweep_keeps`. The section dropped the unused
+    `{retire : Bool}` (§1), so these are EQUIVALENT.
+  - **Conclusion side, STRONGER (29):** these produce `StepBoth` / `HandlerBoth`, which gained the conjunct
+    `DirectOp o → NativeAccounting`.
+    - The `*_both` theorems: `createMarket`, `updateOracle`, `initPortfolio`, `initDex`, `startWindDown`,
+      `resolveMarket`, `setPortfolioMatcher`, `closeAccount`, `claimResolved`, `clearDeadLeg`, `refreshLeg`, `trade`,
+      `tradeWithMatcher`, `liquidate`, and `nonVault_handlerBoth`.
+    - The rest: `closeAndCommit`, `initDex_finish`, `pres_of_cpiFree`, `stepFacts_dexMkt`, `dmpEntry`, `dmpStep`,
+      `DmpEntry.finish`, `quadStep_of_slots`, `liq_{body,entry,takeover}`, `liquidate_both_and_auth`,
+      `liq_fee_commit`.
+    - For `initDex`, `liquidate` and `tradeWithMatcher` the new conjunct is vacuous, because they are not `DirectOp`.
+  - **Premise side (5):** `HandlerBoth.{buf,dex,kept,pres,rel}` take `HandlerBoth` as a hypothesis. They are
+    projections of other conjuncts, and every producer proves the new conjunct, so nothing is lost.
+  - **Indexer closure artifact (3):** `core_dispatch_foreign_kept`, `core_dispatch_token_foreign_kept` and
+    `handler_foreign_kept`. Their closure newly reaches the *unchanged* defs `AccountDb` / `LiveOp` / `TypedWorld` /
+    `TAG_DEX_VAULT` (`- → fp`), so they are EQUIVALENT.
 
 **7497164 → 7bc5673:**
 
 - **Removed:** 13 `AbstractInsuranceSpecs` kit decls (§3) and `Settlement.of_ledger`.
 - **Added:** `PoolSigner.staged`.
 - **Statement text changed:** `DF.data_only` drops the unused `which` and `k`, and `Settlement.of_inputs` changed (§2).
-- **Fingerprint moved:** 22 theorems, including `linked_withdraw` / `delayed_settlement` through `Settlement`, and
-  `invoke` / `linked_paid` / `dispatch_paid` through `Checks` / `Payment`.
+- **Fingerprint moved: 22 theorems.**
+  - **`CfgEq` only (10):** `Kit.{commitExitFrame,exitCapOfRun,ins_clock_cpi,peel_receipt_init,withdrawCooldown}`,
+    `ins_clock`, `peel_accs7_alloc`, `fundedSite_of_ledger`, `paying_withdraw`, `paying_withdraw_reaches_core`,
+    `stage_forward`.
+    - The local 3-conjunct `AbstractInsuranceSpecs.CfgEq` was replaced by lean-svm's 6-conjunct one. It is in the
+      conclusion (or in `AtCore`, which is a conclusion), so these are STRONGER.
+    - `fundedSite_of_ledger` takes `AtCore` as a hypothesis. That is premise-side, but its only producer,
+      `paying_withdraw_reaches_core`, proves it.
+  - **`Bucket` only (2):** `insurance_draw` / `buffer_draw`. The definitional equalities are unchanged; `Bucket`
+    gained proof fields. EQUIVALENT.
+  - **Premise side through `Checks` / `Payment` (4):** `dispatch_paid`, `linked_paid`, `invoke` and
+    `reaches_transfer` (plus `dispatch_draw` through `Bucket`/ctx). Their `Checks` / `Payment` premises are
+    equivalent-or-weaker: the guards are on `s` with the same value, and `seed` was dropped. So these are STRONGER.
+  - **`depositK_run` (ctx only):** the section's `open` line changed. EQUIVALENT.
+  - **`CoreCaller.ready`, `linked_withdraw` and `delayed_settlement`:** covered in §2.
 - **No new WEAKER and no slop.**
 
 ## 7. LOC
