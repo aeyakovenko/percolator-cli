@@ -2086,6 +2086,34 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
         "state; MarketChecks (:198) is still discharged only for idle portfolios (Ready.idleChecks :207). Still WEAKER for "
         "positive payouts || " + _r[:600])
 
+# ---------------- 1618a1f..cee92d2 (vault linked classic SPL credit; lean-svm 21c4b19 -> cc4cd05) ----------------
+# Review: proof-ledger/REVIEW-cee92d2.md. Checker before and after: 21 same, 0 changed, 0 missing-unreviewed, 193 ok,
+# 546 WEAKER (no fingerprint moved). No program-source or ELF-pin change; lean-svm cc4cd05 is one additive commit (CpiTrail.lean).
+# Vault exit WEAKER rows: residual refreshed, still WEAKER (nested Core success assumed via Admitted; gate assumed via ExitGate).
+for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+             "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        "cee92d2 re-review: residual refreshed: PromiseVaultPayFwd.linked_withdraw (:864) now goes from "
+        "serializeTxWithLinkedCpi to executeChainTxnWithLinkedCpi commit and concludes the exact classic SPL destination "
+        "credit (b.acct dest).splAmount + quote = committed splAmount (quote = pay, the capped pro-rata amount), source "
+        "PercolatorVault.dispatch level (not ELF). `called` is REDUCED, not discharged: TypedVaultCpiForward.transfer (:227) "
+        "proves staging, trail walk, PDA signer and marshalling; nested Core success is the premise Admitted "
+        "(TypedVaultCpiForward.lean:202, used at PromiseVaultPayFwd.lean:849), the vault analog of CoreReady.callee. "
+        "`fits`/`safe` are renamed ExitGate (:836), still a post-CPI premise (:853); AtCore.finish (:630) unchanged. "
+        "MarketChecks still a premise (:866), discharged only by Ready.idleChecks (:209); no idle corollary. New "
+        "undischarged premises on the existential site/staged state: Accounts (TypedVaultCpiForward.lean:212), "
+        "site.cpiHandler = runtime and pid in site.linkedCalleeProgs (:846; insurance derives both via CfgEq, vault AtCore "
+        ":537 has none), Registered (:847), CalleeFunds (:849); plus limit (:867), classic/WritableSlot/size 165 "
+        "(:869-870) and three destination survival facts (:872-874). No commit-level share/receipt, portfolio-capital or "
+        "DEX-vault debit (old WithdrawPost had dexVault - payout). Old EndToEndVaultHyps derived nested Core success "
+        "from entry-state facts; still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
