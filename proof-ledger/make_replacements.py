@@ -1774,6 +1774,23 @@ for _old, _note in _P13.items():
     assert _v == "WEAKER", (_old, _v)
     add(_old, [x.replace(V, "") for x in _n], _v, _note + " || " + _r[:600])
 
+# ---------------- 5da2c1f..b28fa8c (1671213 Incentives/VaultCpi compression; b28fa8c #220 Stage 1B-2 "CoreOpStep, drop lowerVNav"; proof-only) ----------------
+# Review: proof-ledger/REVIEW-b28fa8c.md. Checker before review: 28 same, 0 changed, 1 missing (this row: replacement
+# fingerprint moved), 185 ok, 546 WEAKER. explain_tdeps core_op_mktStepLaws 5da2c1f -> b28fa8c: only MktBufStepLaw moved
+# (3c3b6f446b0c -> ad17064f9daa); statement and section context unchanged. The only edit is the charge disjunct:
+#   5da2c1f: B2 <= B1 ∧ (B2 < B1 -> cum2 = cum1 + (B1 - B2)) ∧ I1+F1 <= I2+F2 ∧ BufStatusMono
+#   b28fa8c: B2 <= B1 ∧ st2 != RESOLVED ∧ cum2 = cum1 + (B1 - B2) ∧ I1+F1 <= I2+F2 ∧ BufStatusMono
+# i.e. two conjuncts added (one strengthened from conditional to unconditional), none dropped, so the b28fa8c law implies
+# the 5da2c1f law, which implies the 1fe22d9 law (REVIEW-5da2c1f.md section 2).
+_R6LAW = ("b28fa8c re-reviewed, still STRONGER: core_op_mktStepLaws statement + section context unchanged; the only moved "
+          "reachable def is MktBufStepLaw (AbstractInsuranceSpecs.lean:1012), whose charge disjunct gains "
+          "acctMktStatus a2 != RESOLVED and makes the cumBadDebtPaid delta unconditional (was guarded by B2 < B1); every "
+          "other clause is text-identical, so b28fa8c law => 5da2c1f law => 1fe22d9 law. No new premise")
+_old = "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws"
+_prior = [r for r in R if r[0] == V + _old]
+assert _prior and _prior[-1][2] == "STRONGER", _old
+add(_old, ["PromiseCoreMktInsLaw.core_op_mktStepLaws"], "STRONGER", _R6LAW + " || " + _prior[-1][3][:1200])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
