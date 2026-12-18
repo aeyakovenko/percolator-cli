@@ -1,4 +1,4 @@
-# Proof-ledger review: b28fa8c → d37b2e8 (0bfa911 LOC-reclaim Pass C + d37b2e8 RewardModule PROGRAM change for #223; no lean-svm bump)
+# Proof-ledger review: b28fa8c → d37b2e8 (0bfa911 LOC-reclaim Pass C + d37b2e8 RewardModule PROGRAM change for #223; lake-manifest / lakefile unchanged b28fa8c..d37b2e8, so no lean-svm bump)
 
 Date: 2026-12-18. This review is read-only. Statements, contexts and definitions were read with `git show` / `git diff`
 in the read-only tree `/home/ubuntu/build-tree/read-bec5e1c`. Nothing was rebuilt and no ELF hash was reproduced, so
@@ -10,16 +10,22 @@ before:  LEDGER d37b2e8: 24 same, 4 changed, 0 missing-unreviewed, 186 replaced-
 after:   LEDGER d37b2e8: 24 same, 0 changed, 0 missing-unreviewed, 190 replaced-ok, 546 replaced-WEAKER   (pins refreshed at d37b2e8)
 ```
 
-**Result:** all 4 changed rows are EQUIVALENT. The program change fixes #223. It adds no new strand path for an honest
-user and removes no authorization check. Two caveats:
+**Result:** all 4 changed rows are EQUIVALENT. The program change fixes #223 and removes no authorization check.
+Three caveats:
 
-- **Judgement call:** two rows are EQUIVALENT only because the handler pins the accounts, and the theorems do not state
-  those pins (§1, rows 3 and 4).
-- **Behaviour change:** a re-created market that names the old cfg's PDA can no longer be pulled by that cfg (§2b).
+- **Judgement calls:**
+  - `startEpochTail_terminal_dust_succeeds` widens a span premise from 400 to 408. Under a strict "stronger premise ⇒
+    WEAKER" rule it would flip to WEAKER, which is a one-line change in `make_replacements.py`.
+  - `resolved_submin_clears` is EQUIVALENT only because of handler pins that the theorem does not state (§1).
+- **One new strand path, operator-avoidable (§2b).** A market creator closes a market and re-creates it at the same key
+  with the old cfg's PDA as `rewardRecipient`. That market's later fees and its rent are then stuck for good, and no
+  error warns about it. It needs only key reuse, not malice.
+  - Cause: the `marketId` clause at `RewardModule.lean:839-842`.
+  - Migration rule: never reuse a market keypair together with an existing cfg PDA.
 
 ## Scope
 
-- **0bfa911** (Verify LOC-reclaim Pass C, −143 net Verify LOC):
+- **0bfa911** (Verify LOC-reclaim Pass C, "−143 net Verify LOC" per the commit title):
   - No program source changed: `git diff --stat b28fa8c 0bfa911 -- Percolator ':!Percolator/Verify'` is empty.
   - The checker at 0bfa911 reads 28 / 0 / 0 / 186 / 546, so no pin moved.
 - **d37b2e8** (+446 / −113, all files):
@@ -111,19 +117,24 @@ What d37b2e8 does:
 
 - **Same key, same Dex.** `marketId` is a strict per-Dex counter (`SimpleOps.lean:111-112`, `checkedAdd64`, starting
   at 1 at `:64`). A Dex account can never be closed: Op 19 accepts only `MAGIC_PORTFOLIO` / `MAGIC_MARKET`
-  (`SimpleOps.lean:323-341`). So a re-created market on the same Dex always has `mId ≠ cfg.marketId`, and the guard sets
-  `mktIsLive = false`, `availMkt = 0` and no CPI.
+  (`SimpleOps.lean:323-341`). InitDex cannot re-initialize a Dex either: `checkFreshAccount` → `checkUninitErr`
+  (`SimpleOps.lean:14-18`, `:27`). So `nextMarketId` never resets, a re-created market on the same Dex always has
+  `mId ≠ cfg.marketId`, and the guard sets `mktIsLive = false`, `availMkt = 0` and no CPI.
 - **Same key, another Dex.** `mkt.dex ≠ cfg.dex`, so `mktIsLive = false`. The svm vector 2 constructs a `marketId`
-  collision on a dummy Dex, and the `dex` clause catches it.
+  collision on a dummy Dex. The test source asserts that StartEpoch then drains rollover = 1; this is read from the
+  test source, not run here.
 - **The issue's edge case.** A re-created market that names this cfg's PDA and is kept fresh would stay non-terminal
   under a recipient-only check. The `marketId` clause handles that.
 - **Draining.** With `mktTerminal = true`, the rollover drains through the existing terminal path:
   - a pot at or above the minimum opens normal epochs, whose rollover shrinks each epoch;
   - a pot below the minimum, or a pot of 1, gives terminal dust with `virtBids = 0` and is cleared 100% by the first
     bid.
-- **Tests.** svm vector 1 reproduces the issue trace (rollover 1 < minBatch 2) and now succeeds.
+- **Tests** (asserted by the test source in `boring_tests.rs`, not run here):
+  - vector 1 reproduces the issue trace (rollover 1 < minBatch 2) and asserts that StartEpoch succeeds and drains it;
+  - a spoofed `rewAuthPda` is rejected with 407.
+  - No vector covers a re-created market with rollover ≥ minBatch.
 
-### (b) New strand paths or removed authorization? **None for honest users; one behaviour change to note**
+### (b) New strand paths or removed authorization? **No authorization removed; one new strand path, operator-avoidable**
 
 **No authorization check was removed.** InitReward only adds a load and a store. StartEpoch keeps every key pin
 (`:907-911`) and adds two requires (`:915-916`).
@@ -141,8 +152,9 @@ What d37b2e8 does:
 (`:712`) and `rewAuthPda == mkt.rewardRecipient` (`:717`), then stores `mkt.marketId` (`:763`). So a bound live market
 behaves exactly as before.
 
-**Behaviour change (creator-induced, low severity).** Take a market re-created at the same key that names the **old**
-cfg's PDA as `rewardRecipient`:
+**New strand path (creator-induced and operator-avoidable; low severity, but real).** It is caused by the `marketId`
+clause (`RewardModule.lean:839-842`). Take a market re-created at the same key that names the **old** cfg's PDA as
+`rewardRecipient`. Doing so needs only key reuse, not malice, and nothing reports an error:
 
 - **Before:** the old cfg pulled its `rewardAccrued`.
 - **Now:** the `marketId` mismatch means nothing can ever pull it:
@@ -153,10 +165,15 @@ cfg's PDA as `rewardRecipient`:
 **Who loses.** Only the fees of the re-created market, which sit stuck in the Dex vault as `Dex.totalRewards`. Trader
 principal is not affected.
 
-**Why this is not a new class.** The same was already true before d37b2e8 for any market at a *different* key that
-names an existing cfg's PDA (`:909` rejects it). It takes the market keypair holder's deliberate choice. Under the old
-program this exact setup was harmless, so it is the only "worse than before" behaviour, and only for that creator's
-fees.
+**Why the severity is low.**
+
+- **Same class as before.** The same outcome already held before d37b2e8 for any market at a *different* key that
+  names an existing cfg's PDA (`:909` rejects it).
+- **Who controls it.** Only the holder of the market keypair can trigger it.
+- **But it is new for this setup.** Under the old program this exact setup worked: the old cfg kept pulling the fees.
+  So it is the one "worse than before" behaviour, and it affects only that market's fees and rent.
+- **Operator rule for the next round:** never re-create a market at a used key with an existing cfg's PDA as
+  recipient. Use a fresh market keypair plus a fresh cfg.
 
 **Migration (layout break).**
 
@@ -207,9 +224,9 @@ fees.
 - **#223:** FIXED in code (`marketId` + `dex` + recipient binding, with the `:916` anti-spoof pin). Proved only at
   inner-function level for the sub-minimum drain.
 - **Gate (provably no worse):**
-  - No authorization was removed and no honest-user strand was added.
-  - One creator-induced behaviour change: a same-key re-created market that names the old PDA strands its own fees and
-    rent.
+  - No authorization was removed.
+  - **One new, operator-avoidable strand** (`RewardModule.lean:839-842`): a same-key re-created market that names the
+    old PDA strands its own fees and rent. Rule: never reuse a market keypair with an existing cfg PDA.
   - The anti-spoof pin `:916` is load-bearing and only tested, not proved.
   - The `RewardCfg` layout break (400 → 408) needs CLI changes before the next round.
 - **ELF:** the new `reward_module.so` pin (`a661b73a…`, 38,752 B) was not reproduced here.
