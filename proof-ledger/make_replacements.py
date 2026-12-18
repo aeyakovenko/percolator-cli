@@ -1845,6 +1845,20 @@ for _old, _new in [("TypedWindDownTrace.op13_clearDeadLeg_constructive", "Promis
     _prior = [r for r in R if r[0] == V + _old][-1]
     add(_old, [_new], _prior[2], _D053 + " || prior: " + _prior[3][:400])
 
+# ---------------- d053371..b46e2f8 (Verify-only: M₃/M₀/H₀/L₀ macros inlined in PromiseCoreCranksFwd; PromiseCoreTradeFwd M₆ inlined) ----------------
+# Review: proof-ledger/REVIEW-b46e2f8.md. Checker before review: 24 same, 0 changed, 2 missing-unreviewed, 188 ok, 546 WEAKER.
+# Statements of both replacements equal the d053371 statements with the macros expanded (token diff: only redundant
+# parentheses and `UInt64.toNat i` written `i.toNat`); transitive-def fingerprints identical; the section context
+# lost the four local macros and nothing else. The other 106 pins (incl. the 3 TypedRewardModuleSpecs pins) are unmoved.
+_B46 = ("b46e2f8 re-review: the local macros M₃/M₀/H₀/L₀ are deleted and their expansions inlined into the statement "
+        "(crankMetas dex mkt pfl / mktOf ch mkt / hdrOf ch pfl / legOf ch pfl i.toNat); token-level diff vs the "
+        "macro-expanded d053371 statement shows only redundant parentheses and UInt64.toNat i -> i.toNat (same term); "
+        "every transitive def fingerprint identical; no sorry/axiom/native_decide added")
+for _old, _new in [("TypedWindDownTrace.op13_clearDeadLeg_constructive", "PromiseCoreCranksFwd.op13_clearDeadLeg_constructive"),
+                   ("TypedWindDownAndLiveness.op17_claimResolved_constructive", "PromiseCoreCranksFwd.op17_claimResolved_constructive")]:
+    _prior = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [_new], _prior[2], _B46 + " || prior: " + _prior[3][:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
