@@ -1859,6 +1859,95 @@ for _old, _new in [("TypedWindDownTrace.op13_clearDeadLeg_constructive", "Promis
     _prior = [r for r in R if r[0] == V + _old][-1]
     add(_old, [_new], _prior[2], _B46 + " || prior: " + _prior[3][:600])
 
+# ---------------- d8979ed..a0f0768 (PR #225 head; lean-svm 9e1783a -> d3694c1, additive only) ----------------
+# Review: proof-ledger/REVIEW-pr225-a0f0768.md. Checker before review: 21 same, 11 changed, 12 missing-unreviewed,
+# 170 ok, 546 WEAKER. Pins written at a0f0768 (PR head, NOT origin/main): do not merge this block into master
+# before #225 lands, or the origin/main check goes stale.
+# Mechanical moves verified textually: OpcodeInput / CheckedElfWitness / CheckedElfExec / runEntry_ok_iff /
+# handler_ok_of_entry / accMemEq_*_off moved byte-identical from TypedCertifiedElfBridge.lean (deleted) to lean-svm
+# LeanSVM/Verify/CheckedDispatch.lean@d3694c1 (:41, :172, :183, :47, :59); the checker reports them as GONE because it
+# is blind to lean-svm. TypedChainGlobalInvAt := CustodyInv ChainAcct.isInitSplTokenV1 (same body, token argument
+# abstracted). WaveHandlers = { get : ∀ o, HandlerPres w o } with HandlerPres = HandlerPost w o (fun _ _ _ =>
+# StepFacts w (.live o)) (same proposition as the three 21-field structures). w.Frozen: AuthFrozen text unchanged,
+# MarketRules gains marketId so mktFrozenFields also pins marketId (STRONGER; not visible to the fingerprint through
+# w.Frozen dot-notation).
+_P225 = "a0f0768 (PR #225) re-review: "
+_ELF = ("art/obs binders unchanged since f8be70e; reachable OpcodeInput / CheckedElfWitness moved byte-identical to lean-svm "
+        "CheckedDispatch.lean@d3694c1:41/:172 (checker blind to lean-svm)")
+_TRACE = ("WaveHandlers now one field `get : ∀ o, HandlerPres w o`, HandlerPres = HandlerPost w o (fun _ _ _ => StepFacts w (.live o)) "
+          "(same proposition as the SimpleOpsPres/VaultOpsPres/TradeOpsPres 21-field form); TypedChainGlobalInvAt = CustodyInv "
+          "isInitSplTokenV1 (identical body); w.Frozen strengthened (mktFrozenFields now includes marketId); core_wave_handlers still "
+          "hypothesis-free")
+_A225 = [
+ ("TypedComposition.bounty_not_claimable", None, None, _TRACE),
+ ("TypedComposition.vault_never_insolvent", None, None, _TRACE),
+ ("TypedComposition.programAgaveTrace_vault_never_insolvent", None, None, _TRACE),
+ ("TypedEntrypointDispatch.core_entrypoint_protocol", None, None,
+  _TRACE + "; TypedCertifiedCore.entry_ok_iff and typed_of_exec fingerprints unchanged"),
+ ("TypedCertifiedCore.certified_core_chain_step_preserves_globalInv", None, None,
+  "statement text unchanged vs d8979ed; CheckedElfExec moved byte-identical to lean-svm CheckedDispatch.lean:183; CoreStepFacts "
+  "reaches TypedChainGlobalInvAt = CustodyInv isInitSplTokenV1 (same body) and w.Frozen (now also pins marketId). " + _TRACE),
+ ("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", None, None,
+  _ELF + "; inline account/clock/clamp/CPI/readback conjuncts folded into abbrevs CrankAccounts / CrankTrace "
+  "(TypedEwmaAndOcoSpecs.lean:117/:136): same quantifier order (n cfg ix progId mkt live ewo perc st; curSlot curTs maxAllowed "
+  "nextMark sClk sMd sB sC), EwmaPriceStep body = PriceStep body (text-identical), EwmaCrankPost = Readback (identical), "
+  "the post readback moved inside CrankTrace and the machine readback is the CrankTrace continuation: EQUIVALENT to d8979ed"),
+ ("TypedCertifiedEwmaOracle.certified_ewmaOracle_init_pins_authorities", None, None,
+  _ELF + "; spec ewmaOracle_init_pins_authorities gains parseIxOnly + three nextCursor conjuncts (cfg->ewo->perc->mkt), others unchanged"),
+ ("TypedCertifiedLimitMatcher.certified_limitMatcher_cancel_clears_slot", None, None, _ELF + "; spec fingerprint unchanged"),
+ ("TypedCertifiedMatcher.certified_matcher_config_requires_authority", None, None, _ELF),
+ ("TypedCertifiedMatcher.certified_matcher_quote_bounds", None, None, _ELF),
+ ("TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound", None, None, _ELF + "; spec fingerprint unchanged"),
+ ("TypedCertifiedOracleAdapter.certified_oracleAdapter_init_sound", None, None, _ELF + "; spec fingerprint unchanged"),
+ ("TypedCertifiedOracleAmmMatcher.certified_oracleAmm_config_requires_authority", None, None, _ELF),
+ ("TypedCertifiedOracleAmmMatcher.certified_oracleAmm_quote_sound", None, None, _ELF + "; spec fingerprint unchanged"),
+ ("TypedRewardModuleSpecs.rewardModule_deposit_claim_conserved", None, "STRONGER",
+  "bid prefix now BidInput (TypedRewardModuleSpecs.lean:40): the old nextCursor cfg->epoch->receipt->bidder, bidder signer and "
+  "cfg magic PLUS parseIxOnly from the real input, cfg/epoch owner = program, epoch magic and epoch.cfg = cfg; claim side gains "
+  "auth/quoteVault cursors, receipt owner, receipt.cfg/epochAcc/epochId bindings; the dispatch-opcode conjunct now ties ix to "
+  "parseIxOnly (was a free ∃ ix). Every old conjunct kept"),
+ ("TypedSimpleSpecs.handleCloseAccount_spec", None, "STRONGER",
+  "AbstractSimpleSpecs.handleCloseAccount_spec gains conjunct `metaIsWritable metas b.accKey = true` (AbstractSimpleSpecs.lean:609); "
+  "nothing dropped"),
+ ("TypedVaultSpecs.handleDepositCollateral_complete", None, "STRONGER",
+  "statement unchanged; reachable PostGen (AbstractToken2022VaultCpi.lean:11) gains fields dexRead/stateRead (post-state Dex and "
+  "portfolio reads = update of the pre-state reads); nothing dropped"),
+ ("TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity", None, "STRONGER",
+  "conjunct `payout ≤ live` replaced by QueuePrice (PromiseCompBackwardSafety.lean:96), whose first conjunct is `out ≤ live` and "
+  "which adds delay = 0 -> out = live and the delayed min(live, burn*cap/pending) formula"),
+ ("TypedResolveWinnerHaircut.compiled_sweep_resolved_fields", None, None,
+  "sweep_dust_spec statement text and def fingerprints unchanged; section context only gained implicit data `variable`s "
+  "(w o c metas signers ix sPost φ F n b i R dex retire), no `include`; the statement binds its own `c`"),
+]
+for _old, _new, _v, _why in _A225:
+    _prior = [r for r in R if r[0] == V + _old][-1]
+    _o, _n, _pv, _pr = _prior
+    add(_old, _new if _new is not None else [x.replace(V, "") for x in _n], _v or _pv, _P225 + _why + " || prior: " + _pr[:500])
+# The three per-module entry_ok_iff deleted at a0f0768 (Governance/Incentives/Insurance were SAME rows; Vault had a self-pin).
+# Content: lean-svm LeanSVM.Verify.CheckedDispatch.runEntry_ok_iff (CheckedDispatch.lean@d3694c1:47) instantiated at
+# dispatch := X.dispatch, since X.entrypoint input s := SolanaM.runEntry (dispatch input) s (GovernanceModule.lean:662,
+# IncentivesModule.lean:929, InsuranceModule.lean:869, PercolatorVault.lean:1902). Pinned to the in-file theorems that
+# name X.dispatch (dispatch_eq_of_opcode) and X.entrypoint (a certified *_sound) so program edits still trip the row.
+for _mod, _sound in [("TypedCertifiedGovernanceModule", "certified_governanceModule_lock_sound"),
+                     ("TypedCertifiedIncentivesModule", "certified_incentivesModule_claimEpoch_sound"),
+                     ("TypedCertifiedInsuranceModule", "certified_insuranceModule_withdraw_sound"),
+                     ("TypedCertifiedPercolatorVault", "certified_percolatorVault_withdraw_sound")]:
+    add(_mod + ".entry_ok_iff", [_mod + ".dispatch_eq_of_opcode", _mod + "." + _sound], "EQUIVALENT",
+        _P225 + "per-module copy deleted; identical statement is lean-svm CheckedDispatch.runEntry_ok_iff (CheckedDispatch.lean@d3694c1:47) "
+        "at dispatch := X.dispatch, because X.entrypoint is definitionally SolanaM.runEntry (X.dispatch input); used via "
+        "handler_ok_of_entry (:59) in every certified *_sound / HandlerGuarantee.of_dispatch")
+# The three 'FlatNav' WEAKER rows: residual text refreshed (still WEAKER).
+for _old in ["TypedCancelRequeue.vault_cancel_request_exists", "TypedEntrypointDispatch.vault_request_delayed_exists",
+             "TypedVaultWithdrawFull.handleRequestWithdrawVault_delayed_exists"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        _P225 + "residual refreshed: the FlatNav premise is gone (main had ReqFresh S pnl = the mode-2 scan succeeds; a0f0768 has "
+        "PortfolioReady c RM pfl perc pnl, PromiseVaultDelayedExitFwd.lean:373, an account-data restatement of the "
+        "scanPvPflPosPnlLoop/verifyLegMarketEntryKLoop requires, sufficient by reqFresh_of_ready :547), so open vault portfolios are "
+        "covered. Still WEAKER: the new theorems are ExitStep over a LocalTxSetup chain transaction, not entrypoint/handler "
+        "existence on an arbitrary SvmState with ReqPost, and the old FreshHypN-over-mkts premise does not imply PortfolioReady "
+        "(no implication proved) || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
