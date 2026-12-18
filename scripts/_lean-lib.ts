@@ -120,10 +120,13 @@ export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionI
       const sig = await conn.sendRawTransaction(raw, { preflightCommitment: "confirmed", maxRetries: 0 });
       // From here on the transaction may land: NEVER build a second one unless this one has provably expired
       // (a duplicate deposit must be impossible). Transport hiccups while polling are swallowed.
-      let expiredProcessed = 0;
+      // issue #145: once ANY status answer reported this signature, a later "not found" is an unknown outcome
+      // (a lagging load-balanced node, or a dropped fork) - never a licence to build a second transaction.
+      let expiredProcessed = 0, seen = false;
       for (let i = 0; ; i++) {
         await sleep(opt.pollMs ?? 500);
         const st = (await conn.getSignatureStatuses([sig]).catch(() => null))?.value[0];
+        if (st) seen = true;
         if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)} (${sig})`);
         if (isConfirmed(st)) return sig;
         if (i % 4 === 3) {
@@ -136,10 +139,12 @@ export async function sendTx(conn: Connection, payer: Keypair, ixs: TransactionI
             // rebuild. Keep watching; if it never confirms, give up with an error that is NOT retried (no second
             // transaction) and names the signature, so the caller reconciles before it advances any state.
             if (fin) {
+              seen = true;
               if (++expiredProcessed >= (opt.expiredProcessedChecks ?? 20))
                 throw new Error(`UNCONFIRMED: ${sig} is still only "processed" after its blockhash expired; outcome unknown — check the chain before sending again`);
               continue;
             }
+            if (seen) throw new Error(`UNCONFIRMED: ${sig} was reported earlier but the history lookup no longer finds it; outcome unknown — check the chain before sending again`);
             throw new Error("block height exceeded");
           }
           await conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined);

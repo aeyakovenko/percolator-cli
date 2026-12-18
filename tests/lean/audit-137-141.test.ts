@@ -49,6 +49,21 @@ test("#137 sendTx: a signature the history does not know after expiry still take
   assert.equal(c.built(), 4, "the 4 attempts each build a fresh transaction");
 });
 
+test("#145 sendTx: a signature seen earlier ('processed') that the history lookup later does not find -> UNCONFIRMED, no second transaction", async () => {
+  // polls 1-4 and the first history lookup (call 5) say processed; the second history lookup (call 10) says null
+  const seq: (string | null)[] = ["processed", "processed", "processed", "processed", "processed", "processed", "processed", "processed", "processed", null, "confirmed"];
+  const c = expiredConn(seq);
+  await assert.rejects(sendTx(c.conn, PAYER, [ix], [], 400_000, { pollMs: 1, backoffMs: 1, expiredProcessedChecks: 5 }), /UNCONFIRMED: mock-signature/);
+  assert.equal(c.built(), 1, "seen-then-missing must not build a second transaction");
+});
+
+test("#145 sendTx: seen only by the history lookup, then missing -> UNCONFIRMED, one transaction", async () => {
+  const seq: (string | null)[] = [null, null, null, null, "processed", null, null, null, null, null];
+  const c = expiredConn(seq);
+  await assert.rejects(sendTx(c.conn, PAYER, [ix], [], 400_000, { pollMs: 1, backoffMs: 1, expiredProcessedChecks: 5 }), /UNCONFIRMED: mock-signature/);
+  assert.equal(c.built(), 1);
+});
+
 // ---------------------------------------------------------------- #138.2 a market read that returns nothing usable is BLIND
 test("#138.2 QuoteKeeper: a missing or unparseable Market account raises BLIND (code 3) like a dead RPC", async () => {
   for (const value of [null, { data: Buffer.alloc(1), owner: PublicKey.default }]) {
