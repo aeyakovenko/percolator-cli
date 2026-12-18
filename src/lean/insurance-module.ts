@@ -71,7 +71,7 @@ export const InsRecOff = { magic: 0, lastDepositBucket: 4, shares: 8, pool: 16, 
 export const INS_MODULE_ERRORS: Readonly<Record<number, string>> = {
   500: "progMismatch", 501: "dexMismatch", 502: "mktMismatch", 503: "mintMismatch", 504: "poolMismatch",
   505: "cooldownActive", 506: "authMismatch", 507: "pdaMismatch", 508: "poolWipedOut", 509: "sharesNonzero",
-  510: "minSharesNotMet", 511: "withdrawNotRequested", 512: "withdrawExceedsRequest", 513: "withdrawTimerActive", 514: "withdrawAlreadyPending",
+  510: "minSharesNotMet", 511: "withdrawNotRequested", 512: "withdrawExceedsRequest", 513: "withdrawTimerActive", 514: "withdrawAlreadyPending", 515: "minPayoutNotMet",
 };
 /** sol_log_64 tags: init (cooldownSlots, bump), deposit (amount, minted, newTotalShares, nav),
  *  withdraw (burnShares, payout, newTotalShares, insurance), close (lamports), request / cancel withdraw */

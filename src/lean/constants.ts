@@ -220,7 +220,7 @@ export const LEAN_ERRORS: Record<number, string> = {
   500: "ins.progMismatch", 501: "ins.dexMismatch", 502: "ins.mktMismatch", 503: "ins.mintMismatch", 504: "ins.poolMismatch",
   505: "ins.cooldownActive", 506: "ins.authMismatch", 507: "ins.pdaMismatch", 508: "ins.poolWipedOut", 509: "ins.sharesNonzero",
   510: "ins.minSharesNotMet", 511: "ins.withdrawNotRequested", 512: "ins.withdrawExceedsRequest", 513: "ins.withdrawTimerActive",
-  514: "ins.withdrawAlreadyPending",
+  514: "ins.withdrawAlreadyPending", 515: "ins.minPayoutNotMet",
 };
 
 /** Map a custom program error number to its name ("custom:<n>" if unknown). */

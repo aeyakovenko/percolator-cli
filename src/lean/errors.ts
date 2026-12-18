@@ -30,7 +30,7 @@ const PV_HELP: Readonly<Record<number, string>> = {
 };
 const INS_HELP: Readonly<Record<number, string>> = {
   505: "the pool's cooldown after your last deposit has not passed", 509: "the receipt still holds shares (withdraw them before closing)", 510: "fewer shares than minShares",
-  511: "no withdraw request queued: RequestWithdraw first", 512: "burn larger than the queued shares", 513: "the withdraw delay has not passed yet", 514: "a withdraw request is already queued (cancel it first)",
+  511: "no withdraw request queued: RequestWithdraw first", 512: "burn larger than the queued shares", 513: "the withdraw delay has not passed yet", 514: "a withdraw request is already queued (cancel it first)", 515: "the payout is below your minPayout (nothing was written)",
 };
 const CORE_HELP: Readonly<Record<number, string>> = {
   106: "the oracle price is not from this slot: the transaction must update the oracle first (a deposit / request needs the live mark)",
