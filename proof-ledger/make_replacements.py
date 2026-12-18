@@ -2269,6 +2269,29 @@ for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
         "Registered (:616). Delayed path: LedgerFunds/CallKeys/PoolSigner/Entry are on the post-wait chain `next`, not the journey "
         "pre-state. Source-level, not ELF. Still WEAKER || " + _r[:600])
 
+# ---------------- 7bc5673..7666726 (callee packet bounds derived; SPL checks moved to Core entry and transported across the
+# three Core debits; lean-svm 82342d3 -> fb595e2) ----------------
+# Review: proof-ledger/REVIEW-7666726.md. Checker before: 21 same, 0 changed, 0 missing-unreviewed, 193 ok, 546 WEAKER.
+_PH = "7bc5673..7666726 re-review (lean-svm 82342d3->fb595e2): "
+for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        _PH + "residual refreshed: Settlement (PromiseInsBufWithdrawFwd.lean:821) unchanged in shape; DebitInputs (:628) is now a "
+        "structure: stackOk (:629, CFG: Core key from start slot 9 not on caller::stack unless it is the caller; = "
+        "isIndirectReentrancy) and size (:630, PRE: forwarded slot dataLen <= MAX on start) are entry facts; marshal bounds and "
+        "wire info sizes are DERIVED (lean-svm marshal_bounds / info_sizes, PromiseCoreDebitFwd.lean:359, IBW:650). Still MID: "
+        "accounts (:631) = for every CPI wire state u, PromiseCoreDebitFwd.Inputs (:336) on the marshalled callee input: Checks "
+        "(:77, 23 fields) and Payment (:234) = 3 new CallerSlotCert (source/mint/dest) + TransferInputsGeneral now at Core entry "
+        "(no longer after the three ledger writes; transported by lean-svm owned_transfer) + vault PDA derived/curve. Delayed "
+        "path: LedgerFunds/CallKeys/PoolSigner/Entry/DebitInputs on the post-wait chain `next`. No concrete witness. Source-level, "
+        "not ELF. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
