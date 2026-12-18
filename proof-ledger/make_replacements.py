@@ -2572,7 +2572,7 @@ _QH = ("e4589eb: cancel_safe / request_safe now take Safe w pid pool keys .. c (
        "derives Safe at every prefix of a TraceLedger of enabled cancel/request Actions on ONE pool from Safe at start "
        "(startSafe still assumed, not from genesis), plus CompiledPercolator6Trace and LedgerTrace (queue steps logged "
        "Core-.idle). `replace` composes cancel -> re-request in one history with Safe and the final receipt pinned. "
-       "Histories contain ONLY queue ops: no deposit / withdraw / close / payout, no Core / vault / buffer steps, no pool "
+       "SINGLE SLOT: executeChainTxn preserves c.slot (lean-svm executeChainTxn_slot_eq) and Safe.linked fixes s.slot = c.slot with s fixed across history, so no request -> wait -> withdraw. Histories contain ONLY queue ops: no deposit / withdraw / close / payout, no Core / vault / buffer steps, no pool "
        "NAV, no LpHolding, fixed cancelMetas / requestMetas (#233). Still WEAKER || ")
 for _o, _n, _v, _r in [r for r in _last.values()
                        if r[2] == "WEAKER" and "483c8ae..d1a497b re-review" in r[3]

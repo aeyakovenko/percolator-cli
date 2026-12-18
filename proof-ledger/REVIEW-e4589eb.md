@@ -28,11 +28,11 @@ Abbreviations: `QB` = lean-svm `Verify/QueryByte.lean`, `QD` = `Verify/QueryDeco
 **#232 ask 1, one line:** the first **Core** handler is now generated from a contract value. Op 14 `handleStartWindDown` =
 `unpack1; windDownAction.run getClockSlot …`, validated by generic lean-svm `Query.ByteUpdate.verify`. Every other Core
 handler is still hand-validated. e4589eb carries the insurance invariant (`Safe`, which includes `GlobalSafe`) from the
-start along **queue-only** histories on one pool. No row is restored and every verdict is kept.
+start along histories that are **queue-only, on one pool, within one slot**. No row is restored and every verdict is kept.
 
 ### c1f3193: Op 14 StartWindDown
 
-- **(1) Does `percolator.so` change? Pin unchanged. Same program by upstream's own `rfl`. Byte identity not reproduced by us.**
+- **(1) Does `percolator.so` change? Pin unchanged. Same behaviour by upstream's own `rfl`. Byte identity not reproduced by us.**
   - `Percolator/Core/SimpleOps.lean` changed (+22 / −12). It now imports `LeanSVM.Verify.QueryByte`, so a Core program
     file imports a Verify module, as `InsuranceModule.lean` already does.
   - `TypedCertifiedIndex` / `TypedCertifiedCore` are untouched: Core is 113584 B, sha `29e04478…d25f`. The commit body
@@ -40,7 +40,9 @@ start along **queue-only** histories on one pool. No row is restored and every v
   - Upstream proves `start_unpack` (ASS, private) with `simp only [handleStartWindDown, StartWindDownAccs.unpack,
     ByteUpdate.run, windDownAction, checkWritable, …]; rfl`. It equates the new handler to
     `StartWindDownAccs.unpack >>= require status==ACTIVE; getClockSlot; (windDownAction.value () slot).run; set_status`,
-    which is the old handler's shape. Only the value phase needs the hand table below.
+    which is the old handler's shape. This is an equality of `SolanaM` terms after monad-law rewrites. It shows the same
+    behaviour, not the same bytes; for bytes, the unchanged pin is the evidence. Only the value phase needs the hand table
+    below.
 
   | Old (40245d6) | New (c1f3193) | Same? |
   |---|---|---|
@@ -70,12 +72,12 @@ start along **queue-only** histories on one pool. No row is restored and every v
     as with `Query.Update`, `model` drops it.
   - `decode_after` (QD) is new. It shows the query primitives still read the original inputs after a syscall, given a
     stack-only frame. That is what allows the value phase to run after the clock.
-  - **Flags and trailing accounts (the question #233 asks):** both `ByteUpdate.verify` and `Query.Update.verify` are
+  - **Flags and trailing accounts (the question #233 asks), by signature:** both `ByteUpdate.verify` and `Query.Update.verify` are
     already generic in `ms`, `sg` and `index`. `LocalTxSetup` requires only distinct keys and size bounds, with any
-    writable or signer flags and any number of accounts. The contract reads `x.writable` from the metas, so a read-only
+    writable or signer flags and any number of accounts. Trailing accounts must still have distinct keys (`keys.Nodup`). The contract reads `x.writable` from the metas, so a read-only
     market would be a modeled reject. **The narrowing is percolator-side:** `windDown_verified` fixes
-    `ms = windDownMetas = [⟨mkt, true⟩]` and `sg = []`, as `request_verified` fixes `requestMetas`. #233's lean-svm ask is
-    therefore already met. What remains is restating the percolator instantiations over a general `ms`.
+    `ms = windDownMetas = [⟨mkt, true⟩]` and `sg = []`, as `request_verified` fixes `requestMetas`. #233's lean-svm ask therefore looks already met by signature. No
+    general-`ms` instantiation exists yet, and we built nothing. What remains is restating the percolator instantiations over a general `ms`.
   - **Op 14 has no user-shape gap.** The CLI's `startWindDown` sends exactly `[w(market)]`
     (`src/lean/instructions.ts:302`), and the keeper or fee payer is not an instruction account. Generalizing
     `windDown_verified` to `1 ≤ ms.length` is cheap, because `fwd_unpack1` already takes `1 ≤ n`. That is an ask under
@@ -114,7 +116,8 @@ start along **queue-only** histories on one pool. No row is restored and every v
 
 ### e4589eb: insurance queue histories
 
-- **(6) Is `GlobalSafe` now derived along histories? Yes, from the start, but for queue-only histories on one pool.**
+- **(6) Is `GlobalSafe` now derived along histories? Yes, from the start, but only for queue-only histories on one pool
+  within one slot.**
   - New `Safe w pid pool keys rules auth₀ cap s c` (P6R) bundles four things:
     - `LedgerFunds c`;
     - `Book` = lean-svm `ReceiptPoolTrace.Index.Valid` (RI): `keys` is Nodup and **complete** (`k ∈ keys ↔ belongs pid
@@ -135,6 +138,9 @@ start along **queue-only** histories on one pool. No row is restored and every v
     - Histories contain **only** cancel and request. There is no deposit, withdraw, close, payout, Core, vault or buffer
       step, so there is no pool NAV, no LpHolding and no payout over histories.
     - The metas are still the fixed `cancelMetas` / `requestMetas` (#233).
+    - **Single slot.** `executeChainTxn` preserves `c.slot` (lean-svm `executeChainTxn_slot_eq`). `Safe.linked` fixes
+      `s.slot = c.slot`, and `s` is fixed across `history`, so every history has one slot. A request → wait → withdraw
+      flow is outside it.
   - **Per lemma:** `cancel_safe` / `request_safe` now need a stronger premise (`Safe`, which includes the complete Book)
     in place of a bare `GlobalSafe`. `history` derives that premise from the start, so composed with it they are
     STRONGER. None of them is a pinned row.
@@ -155,6 +161,17 @@ start along **queue-only** histories on one pool. No row is restored and every v
 - **(8) LOC.** Verify 42,518 → **42,659** (+141, P6R +182 / −43). Net over 40245d6: **+99**, so 2,659 over the 40K goal.
   lean-svm +64 (RI). No program file changed in e4589eb.
 
+## lean-svm 2bd33f1 → 4965422 → 0de4c33
+
+| Item | Where | Note |
+|---|---|---|
+| `ByteUpdate` (`target`, `offset`, `read : Query ι 0 α`, `value : α → slot → Query ι 0 UInt8`), `run`, `eval`, `Safe`, `contract`, `model`, `Written` | QB | read checks, then the clock, then the value query, then one `storeU8` to the target |
+| `ByteUpdate.enabled`, `performs` (exact error code), `verify` | QB | the generic `Verified` for the byte-update shape; any `ms` / `sg` / `index` |
+| `decode_after` (`decode` is now a corollary) | QD | the primitives read the original inputs after any stack-only frame (e.g. a syscall) |
+| `ReceiptPoolTrace.Index` (`member`, `balance`, `pending`, `supply`), `Valid` (`unique`, `complete`, `supply`, `covered`), `Valid.cover`, `Valid.edit` | RI | receipt book over the complete receipt set. DEAD shares count in supply. `edit` covers request / cancel / mint / burn when the supply delta equals the balance delta |
+
+`CheckedDispatch`, `CertifiedAdmissibility`, `World`, `Compiler/*`, `RecordAction` and `HandlerGuard` are not touched.
+
 ## 1. Ledger rows
 
 Re-pinned at e4589eb by a new `40245d6..e4589eb` section in `make_replacements.py`:
@@ -174,8 +191,12 @@ Re-pinned at e4589eb by a new `40245d6..e4589eb` section in `make_replacements.p
    `ms` / `sg` / `index` under `LocalTxSetup` (distinct keys only). Only the percolator instantiations fix the metas
    (`requestMetas`, `cancelMetas`, `windDownMetas`). Restate `request_verified` / `cancel_*` / `windDown_verified` over
    any `ms` whose first N keys are the roles. This restores the 3 rows of REVIEW-40245d6 §1c.
-3. **(#229)** Extend `history` beyond queue ops: deposit / withdraw / close Actions with a Book edit (`Valid.edit` already
-   handles mint and burn via supply delta), then Core / vault interleaving, and derive `Safe start` from genesis.
+3. **(#229)** Extend `history` beyond queue ops and across slots.
+   - Add deposit / withdraw / close Actions with a Book edit. `Valid.edit` already handles mint and burn through the
+     supply delta.
+   - Add a clock-advance step that re-indexes `s` per slot. Request → wait → withdraw needs this; more `Action`
+     constructors alone are not enough.
+   - Then add Core / vault interleaving, and derive `Safe start` from genesis.
 4. **(#232) Expose the exact error code.** `Performs` is proved in both generators but dropped by `model`.
 5. **(ours) Indexer.** Resolve dotted tokens (`windDownAction.run`) so fingerprints cover generated action values.
 
