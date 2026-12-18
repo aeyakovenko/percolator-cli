@@ -2240,6 +2240,35 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
         "MarketChecks/limit/op/classic/WritableSlot/size 165 on the post-wait state. No vault twin of Settlement.of_inputs. "
         "Source-level, not ELF. Still WEAKER || " + _r[:600])
 
+# ---------------- efc1e78..7bc5673 (7497164 native accounting for eleven direct Core handlers, LedgerTrace.handler;
+# 7bc5673 insurance CoreCaller derived from PoolSigner, Settlement restated through of_inputs; lean-svm 53bd4be -> 82342d3) ----------------
+# Review: proof-ledger/REVIEW-7bc5673.md. Checker before: 21 same, 0 changed, 1 missing-unreviewed (stale replacement
+# PromiseCoreWaveHandlersTrade.sweep_dust_spec: section context dropped the unused `{retire : Bool}`), 192 ok, 546 WEAKER.
+_PG = "efc1e78..7bc5673 re-review (lean-svm 53bd4be->82342d3): "
+_o, _n, _pv, _pr = [r for r in R if r[0] == V + "TypedResolveWinnerHaircut.compiled_sweep_resolved_fields"][-1]
+add("TypedResolveWinnerHaircut.compiled_sweep_resolved_fields", [x.replace(V, "") for x in _n], _pv,
+    _PG + "sweep_dust_spec statement text and reachable def fingerprints unchanged; the only change is the section `variable` "
+    "line (PromiseCoreWaveHandlersTrade.lean, TradeKey section) dropping the implicit `{retire : Bool}` (TradeKey now takes the "
+    "op `o`); the statement never mentions retire, so it was never a binder. Still " + _pv + " || prior: " + _pr[:500])
+for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        _PG + "residual refreshed: Settlement (PromiseInsBufWithdrawFwd.lean:811) is now `exists site, AtCore and (LedgerFunds c -> "
+        "CallKeys b -> PoolSigner b start -> DebitInputs .. site -> Payment)`; CoreReady -> and FundedSite -> are GONE and "
+        "linked_withdraw (:830) / delayed_settlement (:910) go through Settlement.of_inputs (:817): CoreCaller from PRE PoolSigner "
+        "(:690, pool PDA seeds/off-curve/non-executable on the input ledger) via PoolSigner.staged (:706), nested Core success via "
+        "CoreCaller.ready (:634), FundedSite via fundedSite_of_ledger (:763). Still assumed: MID DebitInputs (:628: for every CPI wire "
+        "state u, PromiseCoreDebitFwd.Inputs (:318) = marshal bounds/sizes on u.mem, Checks (:77, 23 fields) on the marshalled callee "
+        "input, Payment.accounts TransferInputsGeneral (:222) on the ledger-staged state, vault PDA on the callee input); CFG "
+        "Registered (:616). Delayed path: LedgerFunds/CallKeys/PoolSigner/Entry are on the post-wait chain `next`, not the journey "
+        "pre-state. Source-level, not ELF. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
