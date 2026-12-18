@@ -36,7 +36,9 @@ Abbreviations:
     `windDown_refines` there.
   - **Every money-moving companion handler is out of scope.** `Foreign` (HC:104-107) is `pid ≠ owner` at the leaves and
     recurses through `seq` and into `invoke` children. A contract that CPIs into Core or SPL Token is not `Foreign` to
-    them. Those handlers (deposits, withdrawals, request with Core pricing, every transfer) are #220 Stage 2.
+    them. Those are the handlers that CPI into Core or SPL Token (the deposit and payout paths); they are #220 Stage 2.
+    Native lamport `transfer` leaves and read-only Core metas are allowed, so request-style handlers (which read Core
+    records but do not call Core) are missing only because they are not contract-built yet.
 - **(2) Premises of `cancel_step`:** see §2. `CoreRely` is removed as a premise for this one step shape. It is not removed
   from the trace: `CompiledPercolator6Step.companion` (RG:205) still takes `rely`. `LedgerFunds c` is a pre-state premise
   for one step but a MID premise in any interleaved trace, because nothing threads it through companion steps.
@@ -57,11 +59,11 @@ Abbreviations:
 | `contract_step` | P6R:818 | Same premises + `p.cpiBearing = true`, over `executeChainTxn c s.program p.dispatch s.metas s.signers ix` ⇒ `CompiledPercolator6Step w p c next ∧ LedgerFunds next` (via `.companion` and `Outcome.ledger`) |
 | `cancel_step` | P6R:833 | `contract_step` at `cancelContract`, with `cancel_refines S tag` as the outcome; the two `Foreign` goals close by `simp` to `pid ≠ w.progId`, `pid ≠ splTokenProgId` |
 
-**lean-svm 8a5c936 → c65f8d4** (`Verify.lean` +1, HC +91 / −8, HL +50 new):
+**lean-svm 8a5c936 → c65f8d4** (`Verify.lean` +1, HC +83 / −8, HL +50 new):
 
 | Item | Where | Note |
 |---|---|---|
-| `foreign_frame` | HC:111 | Strengthens `foreign_data`: an account whose owner the call tree is `Foreign` to keeps its data **and its lamports cannot decrease**. Now also proved for `transfer` (the old proof only discharged it by case split). `foreign_data` is kept as its `.1` |
+| `foreign_frame` | HC:111 | Strengthens `foreign_data`: an account whose owner the call tree is `Foreign` to keeps its data **and its lamports cannot decrease**. The data half was already covered for `transfer`; the new lamports bound uses `Enabled`'s source-owner and no-overflow conjuncts. `foreign_data` is kept as its `.1` |
 | `Protects` | HC:268 | Committed ownership boundary: every live account of `owner` survives up to lamports; every nonempty `owner` account afterwards existed before (up to lamports) |
 | `Outcome.lookup` | HC:288 | Each key is unchanged, or a writable slot of an *enabled* transaction holding `a.apply` (reaped at 0 lamports) |
 | `Outcome.protects` | HC:302 | `Outcome` + `Foreign owner` + writable keys live (nonzero lamports) ⇒ `Protects owner c result` |
@@ -83,7 +85,9 @@ All of HC/HL is generic over contracts and proved once. The covered case also in
 | `funds : LedgerFunds c` (AF:15) | PRE for one step / **MID in a trace** | Every live account has nonzero lamports and every native SPL record is over-backed. Pre-state only, but see below |
 | `sg` | arbitrary | No `Funded`, no `P.Signed`, no `AgavePolicy` |
 
-- **No assumed behaviour.** The step's effect comes from `cancel_refines` (compiled success ⇔ `Enabled`, DB = commit),
+- **Generic lemmas:** in `contract_rely` / `contract_step` the `run : a.Outcome …` premise is assumed behaviour until a
+  handler's `*_refines` supplies it; `bearing : p.cpiBearing = true` is CFG.
+- **No assumed behaviour in `cancel_step`.** The step's effect comes from `cancel_refines` (compiled success ⇔ `Enabled`, DB = commit),
   which takes only `S` and `tag`.
 - **`CoreRely` (#220):** removed as a premise for this step only. `CompiledPercolator6Step.companion` (RG:205) still
   carries `rely` as a constructor field, so `percolator6_compiled_trace_safe` (P6R:492) and `compiled_6prog_trace_facts`
@@ -111,8 +115,8 @@ All of HC/HL is generic over contracts and proved once. The covered case also in
 
 ## 3. Ledger (Q3)
 
-- **Checker:** 21 / 0 / 0 / 193 / 546 before and after. No fingerprint moved. The indexer sees three added theorems
-  (`contract_rely`, `contract_step`, `cancel_step`); nothing was removed or changed.
+- **Checker:** 21 / 0 / 0 / 193 / 546 before and after. No fingerprint moved. Per the diff (+45 / −0) three theorems were added
+  (`contract_rely`, `contract_step`, `cancel_step`); nothing was removed or changed (the index diff was not re-run).
 - **Remap test.** The conclusion of `cancel_step` composed with `CompiledPercolator6Step.facts` is
   `w.Inv next ∧ Frozen ∧ splBal/vaultBal inequality ∧ no SPL debit`, from `w.Inv c` + `LedgerFunds c` + `S` + `tag`.
   The old statements of the WEAKER rows were checked against that shape:
@@ -127,8 +131,10 @@ All of HC/HL is generic over contracts and proved once. The covered case also in
     insurance/buffer NAV, shares and `cumIn` / `cumOut`. `cancel_step` states nothing about them.
   - S10 trace and cross-program custody rows: those need a rely for Core- or SPL-calling companions or a
     `LedgerFunds`-carrying 6-program trace. Neither exists.
-  - A sweep of WEAKER rows whose old statement mentions the insurance module together with `w.Inv` / `Rely` / `splBal` /
-    `Frozen` / custody found no row with the `.facts` conclusion shape.
+  - A sweep of WEAKER rows whose old statement mentions the insurance module together with `w.Inv` / `GlobalInv` / `Rely` /
+    `splBal` / `Frozen` / custody found no row with the `.facts` conclusion shape. The `GlobalInv` hits are bounty-trace
+    rows (`typed_chain_bounty_not_claimable_*`, `bounty_unconditional_witness`) and Token-2022 `RecordLift.vault`, which
+    need trace-level or Core-handler steps.
 - **Residuals refreshed (8):** the 7 rows tagged "#220 Stage 1 checked" (pool-NAV / buffer / no-dilution /
   liveOps-discharge) and `TypedCancelRequeue.ins_cancel_request_exists`. Pins and verdicts are unchanged. The regenerated
   `replacements.tsv` was diffed against 2a0b1bc's on `old_name`, `new_names`, `verdict` and `reviewed_fp`: 0 differences,
@@ -136,7 +142,7 @@ All of HC/HL is generic over contracts and proved once. The covered case also in
 
 ## 4. lean-svm 8a5c936 → c65f8d4
 
-- **Changed:** `LeanSVM/Verify.lean` (+1 import), HC (+91 / −8), HL (+50, new). `CheckedDispatch`,
+- **Changed:** `LeanSVM/Verify.lean` (+1 import), HC (+83 / −8), HL (+50, new). `CheckedDispatch`,
   `Compiler/CertifiedAdmissibility`, `World`, `Compiler/*`, `HandlerStore` and `HandlerCertified` are untouched.
 - **`HandlerContract` gains a custody layer** (`foreign_frame`, `Protects`, `Outcome.lookup`, `Outcome.protects`) and HL a
   funding layer. Both are generic and are the right shape for #220 Stage 2 for handlers that stay off Core and SPL.
@@ -160,6 +166,9 @@ PROOFS / README state 42,419 correctly.
 `Inv` / `Frozen` / custody) for one handler. It does not reach `OpContract` / `InsStep`, any trace theorem, or the share
 ledger. Asks 1–3 are unchanged.
 
+- **Commit-message claims:** #229 holds for the contract class (`NativeAccounting` / `LedgerFunds` derived per step).
+  #176: one companion step shape gains an unconditional six-program step; the trace theorems are untouched. #232: see
+  above.
 - **Docs, minor:** PROOFS.md:1528-1530 says `cancel_step` "embeds both outcomes in the six-program trace", and "For a
   program distinct from Core and SPL Token, initial ledger funding suffices for custody and continued backing of the
   ledger". The second sentence holds only for contract-built handlers whose call tree is `Foreign` to both. Hand-written
