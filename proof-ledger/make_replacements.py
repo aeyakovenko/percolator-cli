@@ -2588,6 +2588,77 @@ add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
     "fee-payer txs outside, #233) plus Funded / P.Signed premises, vs the old arbitrary-SvmState InsCancelHyps / InsReqPrep. "
     "Still WEAKER || " + _r[:500])
 
+# ---------------- e4589eb..20b21d9 (#233: QueueShape -- insurance RequestWithdraw / CancelWithdraw theorems over any
+# writable flags on the role accounts, any signer list and any DISTINCT trailing accounts; request_forward now public,
+# request_dispatch new; proof-only, lean-svm pin 0de4c33 unchanged) ----------------
+# Review: proof-ledger/REVIEW-20b21d9.md. Checker at 20b21d9 before: 21 same, 0 changed, 1 missing-unreviewed
+# (ins_cancel_dispatch_exists: replacement ins_buf_cancel_exists changed), 192 ok, 546 WEAKER.
+_PH = "e4589eb..20b21d9 re-review (#233, lean-svm 0de4c33 unchanged, no program file changed): "
+_F = "PromiseInsBufDelayedExitFwd."
+_IC = _F  # InsuranceContract.lean declares namespace PromiseInsBufDelayedExitFwd
+_QS = ("QueueShape (InsuranceContract.lean:28) makes cancelMetas = <receipt, q.receipt> :: <owner, q.owner> :: q.extra and "
+       "requestMetas = <pool, q.pool> :: <receipt, q.receipt> :: <owner, q.owner> :: <mkt, q.market> :: q.extra; sg is an "
+       "independent list, so the owner may be a writable signer (fee payer, the CLI's shape) and any trailing accounts are "
+       "allowed. LocalTxSetup still requires (metas.map key).Nodup over the WHOLE list: any key that reappears at a "
+       "trailing index (incl. a trailing copy of a role account such as the owner / fee payer; serialized as a dup marker) "
+       "is covered by neither request_*/cancel_* nor alias_* (QueueAlias = Aliased 2 / Aliased 4 over the role slots only); "
+       "the 1fe22d9 SvmState statements covered it because parseStrict2/4 checks only the role slots. Residual vs 1fe22d9 (not introduced by 20b21d9); "
+       "accepted (no user money effect; the CLI never repeats a key). ")
+_last = {r[0]: r for r in R}
+_o, _n, _v, _r = _last[V + "TypedInsCancelExists.ins_cancel_dispatch_exists"]
+add("TypedInsCancelExists.ins_cancel_dispatch_exists",
+    [_F + "ins_buf_cancel_exists", _F + "cancel_verified", _IC + "cancel_enabled"], "STRONGER",
+    _PH + "ins_buf_cancel_exists now ranges over any q : QueueShape with (wr : q.receipt = true := by rfl); at q = {} it is "
+    "the e4589eb statement verbatim, so equal-or-stronger than the previously reviewed pin. The old InsCancelHyps also "
+    "required wRec (receipt writable) and a signer owner, so the only new premise matches. The fee-payer-writable shape "
+    "(q.owner = true) is now covered, which was #233's Done-when for this row. Funded-free dispatch-level head: "
+    "cancel_verified (S, tag).forward under cancel_enabled (now also listing metaIsWritable receipt). " + _QS
+    + "Verdict kept || " + _r[:400])
+_RQ = (_PH + "RESTORED. Head theorem (pre-state only, no Funded / P.Signed): request_forward (FWD:308, private until "
+       "20b21d9) takes S : LocalTxSetup c (requestMetas pool receipt owner mkt q) sg ix pid, R : RequestReady, owner IN sg, "
+       "pending = 0, q.receipt = true and gives TxExecution (dirtyData [receipt slot]) (InsuranceModule.dispatch) sPre with "
+       "InsReceipt.read t receipt = requested c pool mkt ix (recOf c receipt). Against 1fe22d9 ReqHyps/ReqPost: dispatch ok "
+       "(TxExecution = run .ok + MemStackOr frame); pending = ixReq, requestSlot = slot, unlock = slot + delay, exitCap = "
+       "floor(req*requestCash/tot) with requestCash = 0 unless matching (= old reqLive: owner = pool core, size >= Market, "
+       "magic, marketId) i.e. old reqCap incl. the reqLive=false cap-0 branch; shares and pool totalShares unchanged (only "
+       "the receipt slot is dirty, requested keeps shares). Premises map 1:1 (ixLen>=9 / len, wRec / q.receipt, signer / "
+       "owner IN sg, ownPool/lenPool>=/magPool, ownRec/lenRec==/magRec, poolKey/bound, ownKey/mine, reqPos, delayPos, mktKey "
+       "/ market, totPos, reqLe, pend0 / idle, fitNav / navFit, fitCap / capFit, fitUnlock / slotFit); room/align/layRec/"
+       "layTot/disjTot are discharged by the serialized entry. Any writable flags on all four roles and any signer list: "
+       "the old 'any flags' generality is back. Old row was success-only under a successful parseStrict4, so no error code "
+       "or alias outcome is lost (alias_* still cover role-key repeats). The ExitStep form ins_buf_request_withdraw_exists "
+       "additionally needs Funded over every writable meta incl. q.extra; not the head. " + _QS)
+add("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
+    [_F + "request_forward", _F + "request_verified", _IC + "request_enabled", _IC + "price", _IC + "stale_cap"],
+    "STRONGER", _RQ + "Was WEAKER (fixed requestMetas) since 40245d6")
+add("TypedInsRequestCloseExists.handleRequestWithdrawK_exists",
+    [_F + "request_dispatch", _F + "request_forward", _IC + "request_enabled", _IC + "price"], "SUBSUMED-HELPER",
+    _RQ + "Handler row: request_dispatch (FWD:255) gives InsuranceModule.dispatch = handleRequestWithdrawK "
+    "(poolOf c pool).kind at every sp, so request_forward is the handler run. The old row ranged over an arbitrary kind "
+    "(ReqHyps does not tie kind to the pool byte); the only call site is handleRequestWithdraw = handleRequestWithdrawK "
+    "(<- peekPoolKind input) (InsuranceModule.lean:870), so a kind other than the pool's byte is not reachable by any "
+    "transaction: handler-level generality subsumed by the dispatch theorem. Was WEAKER since 40245d6")
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists",
+    [_F + "ins_buf_cancel_and_rerequest_exists", _F + "cancel_verified", _IC + "cancel_enabled", _F + "request_forward"],
+    "STRONGER",
+    _PH + "RESTORED. Old (1fe22d9): cancel dispatch at s0 under InsCancelHyps (any flags / trailing), an ASSUMED hSync to an "
+    "arbitrary s2 (receipt bytes + keys equal, slot may be later; pool/mkt arbitrary), then InsReqPrep re-request at s2 "
+    "(pend0 transported) -> both dispatches ok with InsCancelPost / ReqPost. New: (a) same-chain immediate composition "
+    "ins_buf_cancel_and_rerequest_exists (FWD:364) now with INDEPENDENT shapes flags (cancel) and q (request), any signer "
+    "list, any distinct trailing accounts; it DERIVES the transport (S2' on the committed chain, RequestReady + pending = 0 "
+    "there) instead of assuming hSync, and pins the final receipt; its Funded / P.Signed premises are the price of the "
+    "derived commit, not a narrowing of the assumed-sync old statement. (b) later-slot / intervening-state case: Funded-free "
+    "cancel_verified + cancel_enabled at s0 and request_forward at ANY chain whose receipt has pending = 0 (what hSync "
+    "gave the old theorem) - same trivial glue the old proof used. The default-shape replace / history (P6R, Safe) is NOT "
+    "relied on. " + _QS + "Was WEAKER || " + _r[:300])
+for _o, _n, _v, _r in [r for r in _last.values()
+                       if r[2] == "WEAKER" and "40245d6..e4589eb re-review" in r[3] and "e4589eb: cancel_safe" in r[3]]:
+    add(_o, _n, _v, _PH + "the queue-history layer stays at the DEFAULT shape: Action.cancel / Action.request, cancel_safe, "
+        "request_safe, replace, insurance_{request,cancel}_refines (P6R:901/929/1018/1062/1091/1140) still elaborate at "
+        "q := {} (owner read-only, no trailing accounts); only cancel_step / request_step took q. So the '(#233)' item in "
+        "the reason below now belongs to #229 (histories), not #233. Still WEAKER for the reasons below || " + _r[:900])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
