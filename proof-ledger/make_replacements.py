@@ -1791,6 +1791,45 @@ _prior = [r for r in R if r[0] == V + _old]
 assert _prior and _prior[-1][2] == "STRONGER", _old
 add(_old, ["PromiseCoreMktInsLaw.core_op_mktStepLaws"], "STRONGER", _R6LAW + " || " + _prior[-1][3][:1200])
 
+# ---------------- 0bfa911..d37b2e8 (d37b2e8 PROGRAM change: RewardModule binds marketId/dex/recipient, #223) ----------------
+# Review: proof-ledger/REVIEW-d37b2e8.md. Checker before review: 24 same, 4 changed, 0 missing, 186 ok, 546 WEAKER
+# (0bfa911 alone: 28/0/0/186/546, so all 4 come from d37b2e8). Program diff: RewardModule.lean only
+# (RewOff.size 400 -> 408, RewOff.marketId @400 stored at InitReward; StartEpoch body outlined into
+# startEpochPullAndTail with mktIsLive += mkt.dex == dex ∧ mkt.marketId == cfg.marketId ∧ mkt.rewardRecipient == rewAuthPda;
+# two new StartEpoch requires: quoteVault.dataLen >= 165 and quoteVault.owner(+32) == rewAuthPda).
+_RM = "TypedRewardModuleSpecs."
+_RMC = "TypedCertifiedRewardModule."
+_D37 = [
+ (_RMC + "entry_ok_iff", "EQUIVALENT",
+  "d37b2e8 (program change, #223): statement text identical (entrypoint = (0, post) <-> dispatch = .ok () post, by "
+  "runEntry_ok_iff); only the reachable handler bodies moved (handleInitReward, handleStartEpoch, new "
+  "startEpochPullAndTail). The section pins expectedElfSize 38280 -> 38752 and expectedSha256Hex 90d26feb.. -> "
+  "a661b73a.. (also TypedCertifiedIndex): same claim about the new artifact; hash not reproduced by us"),
+ (_RM + "rewardModule_deposit_claim_conserved", "EQUIVALENT",
+  "d37b2e8: statement text identical. Conjuncts are SubmitBid / ClaimQuote backward facts, dispatch opcode in {0..4}, "
+  "pure payout arithmetic and RewOff span-disjointness of fixed offsets (unchanged offsets). The moved reachable defs "
+  "(handleInitReward, handleStartEpoch via dispatch) affect none of the conclusions; checkRewardCfg inside "
+  "SubmitBid/ClaimQuote now requires dataLen == 408 (RewOff.size), which only changes which accounts reach the "
+  "success path, not what the theorem concludes about them"),
+ (_RM + "startEpochTail_terminal_dust_succeeds", "EQUIVALENT",
+  "d37b2e8: startEpochTail body unchanged; only the cfg-span premises widen 400 -> 408 (hC, hDisj, hKDC) to the new "
+  "RewOff.size. JUDGEMENT CALL: formally a stronger hypothesis, but every cfg that reaches startEpochTail passed "
+  "checkRewardCfg (dataLen == 408), so the 408-byte span is exactly the account's data extent and is dischargeable from "
+  "input serialization exactly as the 400-byte span was at 400B. Same conclusion (forward existence, virtBids = 0, "
+  "quotePot = activeQuote = totalPot, rollover' = 0). No lost user guarantee"),
+ (_RM + "rewardModule_startEpoch_resolved_submin_clears", "EQUIVALENT",
+  "d37b2e8: same binders and conjunct list; cfg-span antecedents 400 -> 408 (as startEpochTail_terminal_dust_succeeds); "
+  "the let-bound mktIsLive gains mkt.dex == dex ∧ mkt.marketId == cfg.marketId ∧ mkt.rewardRecipient == rewAuthPda, "
+  "exactly the new program (#223 fix), so mktTerminal is wider. RESIDUAL (not a new premise): conjunct "
+  "(totalPot < minBatch -> mktTerminal) no longer says 'only closed/non-Market or RESOLVED'; for the genuine bound "
+  "market the new disjuncts are unreachable only via unstated handler pins (dex == cfg.dex RewardModule.lean:908, immutable "
+  "Market.dex/marketId/rewardRecipient, and rewAuthPda == quoteVault.owner :916, which checkInitializedTokAcc pins to the "
+  "real PDA at InitReward). The old conclusion likewise relied on the unstated mkt == cfg.market pin (:909). The old "
+  "reading is false for the new program by design (re-created markets must drain)"),
+]
+for _old, _v, _why in _D37:
+    add(_old, [_old], _v, _why)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
