@@ -2292,6 +2292,34 @@ for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
         "path: LedgerFunds/CallKeys/PoolSigner/Entry/DebitInputs on the post-wait chain `next`. No concrete witness. Source-level, "
         "not ELF. Still WEAKER || " + _r[:600])
 
+# ---------------- 7666726..fea4a5d (Op 14 functional contract + generic HandlerContract.refines; Admitted / signed_one
+# shared in lean-svm; lean-svm fb595e2 -> 4674001) ----------------
+# Review: proof-ledger/REVIEW-fea4a5d.md. Checker before and after: 21 same, 0 changed, 0 missing-unreviewed, 193 ok, 546 WEAKER.
+_PH = "7666726..fea4a5d re-review (lean-svm fb595e2->4674001): "
+_last = {r[0]: r for r in R}
+for _o, _n, _v, _r in [r for r in _last.values() if r[2] == "WEAKER" and "story S09" in r[3]]:
+    add(_o, _n, _v,
+        _PH + "NOT restored. New for Op 14 only: WindDown.permissionless (PromiseWindDown.lean:34, pre-state premises, over the "
+        "functional contract) + windDown_refines (RefineWindDown.lean:139: under LocalTxSetup + tag, compiled success <-> "
+        "contract Enabled and committed account DB = contract commit, fixed 1-account unsigned shape). Op 14 forward already "
+        "existed (row op14_startWindDown_constructive EQUIVALENT). Ops 10, 13 losing/mixed, 16 totalPosPnl=0, 17 full sweep, "
+        "7 outage, composed drain/resolve/claim, genesis-to-exit and multi-market outage exit are untouched; nothing consumes "
+        "windDown_refines (no trace/Inv bridge). Still WEAKER || " + _r[:600])
+for _old, _line in [
+        ("TypedWindDownAndLiveness.op14_startWindDown_constructive",
+         "moved PromiseCoreWindDownFwd.lean:62 -> RefineWindDown.lean:149, statement text and fingerprint identical (same "
+         "namespace); proof now takes enabledness from WindDown.permissionless(.1) and runs private windDown_forward. Stronger "
+         "companion windDown_refines (RefineWindDown.lean:139: success <-> Enabled + whole-DB commit, no Funded) does not give "
+         "the AgavePolicy step or Market.readBytes form, so it is recorded, not remapped"),
+        ("TypedWindDownAndLiveness.op16_resolveMarket_constructive",
+         "position only: PromiseCoreWindDownFwd.lean:345 -> :262 (Op 14 block moved out); statement unchanged"),
+        ("TypedCloseAccountExists.op19_closeAccount_dispatch_exists",
+         "position only: PromiseCoreWindDownFwd.lean:136 -> :53; statement unchanged"),
+        ("TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists",
+         "position only: PromiseCoreWindDownFwd.lean:136 -> :53; statement unchanged")]:
+    _o, _n, _v, _r = _last[V + _old]
+    add(_old, _n, _v, _PH + _line + " || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
