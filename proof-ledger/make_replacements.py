@@ -2320,6 +2320,25 @@ for _old, _line in [
     _o, _n, _v, _r = _last[V + _old]
     add(_old, _n, _v, _PH + _line + " || " + _r[:600])
 
+# ---------------- fea4a5d..2a0b1bc (insurance CancelWithdraw functional contract; lean-svm 4674001 -> 8a5c936:
+# word-store encoder, Validates.of_runs, checked-ELF lift) ----------------
+# Review: proof-ledger/REVIEW-2a0b1bc.md. Checker before: 21 same, 0 changed, 1 missing-unreviewed (stale pin below),
+# 192 ok, 546 WEAKER; after: 21 / 0 / 0 / 193 / 546.
+_PH = "fea4a5d..2a0b1bc re-review (lean-svm 4674001->8a5c936): "
+_last = {r[0]: r for r in R}
+_o, _n, _v, _r = _last[V + "TypedInsCancelExists.ins_cancel_dispatch_exists"]
+add("TypedInsCancelExists.ins_cancel_dispatch_exists", _n, _v,
+    _PH + "ins_buf_cancel_exists (PromiseInsBufDelayedExitFwd.lean:315) statement text identical; fingerprint moved only "
+    "because the proof now goes through cancelContract / cancelFields (InsuranceContract.lean:33/28; explain_tdeps); "
+    "InsReceipt / recOf / cancelMetas moved verbatim to InsuranceContract.lean in the same namespace. Verdict kept. "
+    "Stronger companion cancel_refines (:307): under LocalTxSetup + tag only (no Funded, no Signed policy), for metas "
+    "[receipt w, owner] and ANY signer list, compiled success <-> (owner signs, receipt program-owned, size, magic, stored "
+    "owner = owner) and committed DB = contract commit (all five receipt words, every other byte kept) || " + _r[:600])
+_o, _n, _v, _r = _last[V + "TypedCancelRequeue.ins_cancel_request_exists"]
+add("TypedCancelRequeue.ins_cancel_request_exists", _n, _v,
+    _PH + "cancel half now has the contract refinement cancel_refines; the re-request half (RequestWithdraw, RequestReady / "
+    "live market) is untouched. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
