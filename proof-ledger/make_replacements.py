@@ -2210,6 +2210,36 @@ for _old in ["TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
         "non-native, classic SPL only). Intermediate-state premises fail rule 1; delayed path lacks LedgerFunds next. "
         "Source-level, not ELF; no non-vacuity witness. Still WEAKER || " + _r[:600])
 
+# ---------------- 329a9a1..efc1e78 (65e5493 native backing from the seven classic SPL Core vault transfers,
+# vault destination survival derived; efc1e78 scripts/DispatchStatements.lean; lean-svm bf70fd8 -> 53bd4be, additive) ----------------
+# Review: proof-ledger/REVIEW-efc1e78.md. Checker before: 21 same, 0 changed, 1 missing-unreviewed (stale replacement
+# AbstractVaultSpecs.handleDepositCollateral_complete: reachable SplPostGen gained `accounting`), 192 ok, 546 WEAKER.
+_PF = "329a9a1..efc1e78 re-review (lean-svm bf70fd8->53bd4be): "
+_o, _n, _pv, _pr = [r for r in R if r[0] == V + "TypedVaultSpecs.handleDepositCollateral_complete"][-1]
+add("TypedVaultSpecs.handleDepositCollateral_complete", [x.replace(V, "") for x in _n], "STRONGER",
+    _PF + "statement, section context and every other reachable def unchanged; reachable SplPostGen "
+    "(AbstractToken2022VaultCpiTypes.lean:144, in the conclusion via VaultResult/PostGen.spl under b.key 6 = splTokenProgId) gains "
+    "`accounting : (b.acct 0).data.size != 165 -> (b.acct 1).data.size != 165 -> NativeAccounting c (commitTx c metas signers post)` "
+    "(:169-170), proved in finalizeGen (AbstractVaultSpecsFinalize.lean:553-579) from lean-svm SplTransferPostGen.reserves / "
+    "ReserveKept.readback / NativeAccounting.of_transfers (AccountFunding.lean@53bd4be:143-191, additive, built only from existing "
+    "SplTransferPostGen fields) and the extended tok_commit readback (splIsNative, lamports). No premise added || prior: " + _pr[:400])
+for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+             "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [x.replace(V, "") for x in _n], _v,
+        _PF + "residual refreshed: the three destination survival antecedents (post lamports != 0, owner, data length) are "
+        "DELETED from the vault Settlement (PromiseVaultPayFwd.lean:848) and concluded as CpiHeader.Live (derived in linked_withdraw "
+        ":856 via paid_change's PromiseLinkedCoreCpi.linked_core_credit Live conjunct and lean-svm CpiHeader.Live.before_call/of_slot); "
+        "no premise added. Still assumed in Paid (:829): accounts, site.cpiHandler = runtime, linkedCalleeProgs membership, "
+        "Registered, CalleeFunds and Admitted (nested Core success) on the existential site/staged state, ExitGate; plus Entry/"
+        "MarketChecks/limit/op/classic/WritableSlot/size 165 on the post-wait state. No vault twin of Settlement.of_inputs. "
+        "Source-level, not ELF. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
