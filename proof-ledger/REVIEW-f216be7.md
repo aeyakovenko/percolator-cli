@@ -1,7 +1,11 @@
-# Proof-ledger review: cee92d2 → 8194adf (lean-svm cc4cd05 → 52e4483)
+# Proof-ledger review: cee92d2 → 8194adf → f216be7 (lean-svm cc4cd05 → 52e4483 → ce3aca1)
+
+This file covers two upstream commits. §1–§5 review 8194adf. §6 reviews f216be7, which has origin/main as its parent
+8194adf. **At f216be7 the checker reads `21 same, 0 changed, 0 missing-unreviewed, 193 replaced-ok, 546
+replaced-WEAKER`, and the replacements are pinned at f216be7.**
 
 Date: 2026-12-18. This review is read-only. It used `git show` / `git diff` / `git grep` in
-`/home/ubuntu/build-tree/read-bec5e1c` (origin/main = 8194adf) and `/home/ubuntu/build-tree/lean-svm`. Nothing was
+`/home/ubuntu/build-tree/read-bec5e1c` (8194adf; origin/main later moved to f216be7, §6) and `/home/ubuntu/build-tree/lean-svm`. Nothing was
 built. Commit and doc text was treated as untrusted; every claim below was checked against the source.
 
 Commit: 8194adf "Share queue, market and certified dispatch proofs and trace a vault payout from its request".
@@ -227,4 +231,67 @@ The baseline `TypedEntrypointDispatch.vault_withdraw_delayed_exists` has the sam
 - `proof-ledger/make_replacements.py`: new section `cee92d2..8194adf`. It re-pins 4 `entry_ok_iff` rows to `*_sound`
   (EQUIVALENT), keeps the Mkt-law row STRONGER on `core_op_mktStepLaws` + `market_post`, and refreshes the residual
   text of the 7 vault WEAKER rows.
-- `proof-ledger/replacements.tsv`: regenerated at 8194adf. Only those 12 rows changed beyond the pin sha.
+- `proof-ledger/replacements.tsv`: regenerated at f216be7. Only those 12 rows changed beyond the pin sha.
+
+## 6. f216be7 "Use shared account and receipt guards for queued requests and cancellations" (lean-svm 52e4483 → ce3aca1)
+
+```
+LEDGER f216be7: 21 same, 0 changed, 0 missing-unreviewed, 193 replaced-ok, 546 replaced-WEAKER   (no fingerprint moved)
+```
+
+**Percolator diff** (Verify +41/−42):
+
+- **`PromiseVaultDelayedExitFwd.Entry`** (:155).
+  - Nine fields (`oS`, `vO`, `rO`, `vL`, `rL`, `vM`, `rM`, `rV`, `rK`) are replaced by `ticket : ExitInput …
+    PvRecOff.vault PvRecOff.owner` and `header : OwnedRecord … PvOff.size MAGIC_PVAULT`.
+  - `entry` (:182) builds both from `Bound`, as before.
+  - `vault_request_withdraw_exists` (:755) and `vault_cancel_withdraw_exists` (:899) recover the old boolean guards
+    with the new lean-svm `OwnedRecord.guards` / `ExitInput.guards`. `Entry` is internal (derived from `Bound`), so no
+    public premise changed.
+- **`PromiseInsBufDelayedExitFwd`.**
+  - `ins_buf_request_withdraw_exists` (:360) builds an `ExitInput` ticket.
+  - `ins_buf_cancel_exists` (:263) builds only an `OwnedRecord`. Cancel takes no pool account, so it has no parent
+    binding; the commit message says so.
+  - Neither public statement changed.
+- **`PromiseVaultPayFwd.Settlement`** (:857) changes from `def` to `abbrev`. This is transparency only; the body is
+  identical.
+- **No program-source / ELF-pin change.** No forbidden construct was added in Percolator or in lean-svm
+  `52e4483..ce3aca1`.
+
+**lean-svm 52e4483 → ce3aca1** is one commit, +108/−0, **additive only**:
+
+- **`ExitInput.lean` +13:** `OwnedRecord.guards` and `ExitInput.guards`. These are projections to `beq` / `decide`
+  form.
+- **`Compiler/HostCompatibility.lean` +94 (new).**
+  - It defines `LegacyHost`, the d3694c1 host field.
+  - `host_iff` (:31): given `LegacyHost`, the dirty-set `HostSafe` ⟺ `CompatibleClears`. A byte that a syscall clears
+    from the dirty set is neither active-and-saved nor followed by a successful syscall.
+  - `legacy_to_host` (:72) and `legacy_of_args` (:80) are sufficient conditions: no syscall clears a private byte, or
+    the SDK `SyscallArgsSafe` holds.
+  - **This formally characterizes the open direction noted in the b238c4d `_ELFB` reasons** ("not formally compared
+    with the d3694c1 form for programs with syscalls; only `host` is open"). The new `host` obligation equals the old
+    one plus exactly `CompatibleClears`.
+  - **It is not instantiated for any Percolator ELF.** No Percolator file imports it, so the gap is characterized but
+    not discharged per program.
+  - **No verdict changes.** Those rows were already accepted as EQUIVALENT, on the basis that `obs` is discharged per
+    input by `FullCursorReplayCertificate.toRuntimeAdmissibility`.
+- **Untouched:** `CertifiedAdmissibility`, `World` (`commitTx`), `CheckedDispatch` and the existing Compiler files.
+
+**#226 after f216be7.**
+
+- The commit says "Closes #226".
+- **Item 5 (`ExitInput`)** now covers all four queue paths: vault and insurance withdraw, vault request and cancel,
+  and insurance request. Insurance cancel uses `OwnedRecord` only. **Done.**
+- **Item 1 (`OwnedRecord`)** reaches 4 files. Verify `accDataLenOffset` mentions are 195 → 184 → 180, out of ~181
+  length triples estimated. Outside the exit paths, adoption is still minimal, so this is **Partial**. The
+  ~150–200 LOC estimate was not realized (the f216be7 Verify delta is −1).
+- **Item 3 (`HandlerPost`)** is unchanged since 8194adf: one use. Partial.
+- **Items 9 (funding bundle) and 10 (shared SPL credit / signed-CPI forward)** are untouched. They were added in
+  issue comments, not in the body, so "Closes #226" closes the body list only.
+  - **Item 10 is still the largest open saving:** about 145–185 LOC.
+  - The settlement scaffold duplicated across vault and insurance (§4) is also still there.
+
+**LOC:** Verify is **41,419** at f216be7 (−7 from 41,426, by `git grep -c ""`), and INVARIANTS/PROOFS state the
+same figure. Net across cee92d2 → f216be7 is **−517**, of which −506 is the Token-2022 relocation.
+
+**Restoration:** none. The vault premises in §3 are unchanged by f216be7, and the 7 vault rows stay WEAKER.

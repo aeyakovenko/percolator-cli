@@ -2116,7 +2116,8 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 
 # ---------------- cee92d2..8194adf (shared queue/market/certified-dispatch proofs, vault request->payout trace;
 # lean-svm cc4cd05 -> 52e4483) ----------------
-# Review: proof-ledger/REVIEW-8194adf.md. Checker before: 21 same, 0 changed, 5 missing-unreviewed, 188 ok, 546 WEAKER.
+# Review: proof-ledger/REVIEW-f216be7.md (covers 8194adf and f216be7). Checker before: 21 same, 0 changed, 5 missing-unreviewed, 188 ok, 546 WEAKER.
+# f216be7 (lean-svm 52e4483 -> ce3aca1, additive: ExitInput guards + Compiler/HostCompatibility): no fingerprint moved; pins regenerated at f216be7.
 # lean-svm cc4cd05..52e4483 is additive only (CheckedDispatch +21: checked_dispatch macro + seq_ok; ExitInput.lean +53 new;
 # Token2022Transfer.lean +543 new, relocated from AbstractToken2022VaultCpi with Fin 7 -> Fin count and slot 6 -> `token`).
 _PC = "8194adf re-review (lean-svm cc4cd05->52e4483): "
