@@ -24,6 +24,7 @@ Abbreviations:
 | `PWD` | `Percolator/Verify/PromiseWindDown.lean` |
 | `RWD` | `Percolator/Verify/RefineWindDown.lean` |
 | `ASS` | `Percolator/Verify/AbstractSimpleSpecs.lean` |
+| `IBW` | `Percolator/Verify/PromiseInsBufWithdrawFwd.lean` |
 
 **Result.**
 
@@ -32,7 +33,7 @@ Abbreviations:
   - `WindDown.permissionless` (PWD:34) has only pre-state premises and no `SvmState`.
   - A whole-account-DB refinement theorem backs it: `windDown_refines` (RWD:139).
 - **Refinement is not proved once.** The generic part in lean-svm, `Contract.refines` (HC:230), covers only commit,
-  rollback and reaping. Its premise `Validates` is the per-handler SolanaM proof, about 120 LOC for the simplest
+  rollback and reaping. Its premise `Validates` is the per-handler SolanaM proof, about 100 LOC (RWD:35-137) for the simplest
   handler in Core. That is not "one line per handler".
 - **No ledger row restored or remapped.**
   - The 33 S09 WEAKER rows stay WEAKER. Their residual is refreshed.
@@ -156,7 +157,7 @@ tree.** The conclusion is over `executeChainTxn … .accts` (whole DB, including
 
 - **Removed public theorems: none.**
   - `dispatch_route` and `windDownMetas` moved to RWD in the same namespace.
-  - The public `def WoundDown (m m')` was replaced by a private `structure WoundDown (s t p m)` (RWD:35). It has no
+  - The public `structure WoundDown (m m')` (old PromiseCoreWindDownFwd:50) was replaced by a private `structure WoundDown (s t p m)` (RWD:35). A grep at fea4a5d finds no
     external user.
 - **Added (6):**
   - `AbstractSimpleSpecs.startWindDown_checked`;
@@ -172,7 +173,7 @@ tree.** The conclusion is over `executeChainTxn … .accts` (whole DB, including
   - `PromiseInsBufWithdrawFwd`: `paying_withdraw`, `CoreCaller.ready`, `fundedSite_of_ledger`, `Settlement.of_inputs`;
   - `PromiseVaultPayFwd`: `paying_transfer`, `linked_withdraw`, `delayed_settlement`;
   - `TypedVaultCpiForward.transfer`.
-  - All are attributable to `CoreReady.callee` (IBW:440) and the vault-local `def Admitted` becoming the lean-svm
+  - Per `explain_tdeps`: the four IBW theorems move only through `CoreReady` (7d7ad4bc3049 → 375744a38416; its `callee` field, IBW:440, now uses lean-svm `Admitted`); the four vault theorems move only through the vault-local `Admitted` (GONE). All are attributable to `CoreReady.callee` (IBW:440) and the vault-local `def Admitted` becoming the lean-svm
     `abbrev Admitted` (definitionally equal; the `registry` argument defaults to `none`).
   - None is a ledger pin.
 - **`startWindDown_effect` (ASS:118):** the statement is identical, and it is now proved via `startWindDown_checked`.
@@ -190,7 +191,7 @@ PROOFS states the same figure.
 - **lean-svm:** +439 / −117.
   - `HandlerContract` +243 and `HandlerStore` +137 are new generic code.
   - `CpiStaging.signed_one` adds +33.
-  - `CpiInvokeAuto` is −125 net, from the `Admitted` fold across 11 forward lemmas (verified: the diff is only that fold).
+  - `CpiInvokeAuto` is +25 / −117 (−92 net), from the `Admitted` fold (12 occurrences at 4674001: the definition plus 11 uses) (verified: the diff is only that fold).
 - **Op 14 duplicates rather than reduces.** The handler now has four overlapping compiled statements:
   - `handleStartWindDown_spec` / `startWindDown_effect` (backward, with `Funded`; still used by
     `PromiseCoreWaveHandlersSimple:236,789` and `compiled_startWindDown_needs_stale_oracle`);
@@ -207,7 +208,7 @@ PROOFS states the same figure.
 
 | Commit | Files | Effect on Percolator |
 |---|---|---|
-| 2f2e81d | `CpiInvokeAuto` (`abbrev Admitted` :4456, folded into 11 forward lemmas), `CpiStaging.signed_one` (:198) | EQUIVALENT fold + additive shared proof |
+| 2f2e81d | `CpiInvokeAuto` (`abbrev Admitted` :4456, folded into 11 uses), `CpiStaging.signed_one` (:198) | EQUIVALENT fold + additive shared proof |
 | 4674001 | `HandlerContract` (new), `HandlerStore` (new), `Verify.lean` (+import) | additive |
 
 - **Untouched:** `CheckedDispatch`, `Compiler/CertifiedAdmissibility`, `World` and every `Compiler/*` file. The
@@ -223,12 +224,12 @@ PROOFS states the same figure.
 | #232 ask | Status at fea4a5d |
 |---|---|
 | (1) Contract DSL in lean-svm | **Started.** `Contract` covers require / signed / store / lamport transfer / seq / invoke. `metadata` (HC:73) fixes owner, executable and data size, so create / assign / realloc / close-by-assign and SPL-token effects are not expressible. `invoke` has no CPI semantics or encoder. |
-| (1) One generic refinement theorem | **Partial.** `refines` is generic for commit / rollback / reaping. `Validates` (the SolanaM ↔ contract part) is per handler, about 120 LOC for Op 14. Only `store` has an encoder. |
+| (1) One generic refinement theorem | **Partial.** `refines` is generic for commit / rollback / reaping. `Validates` (the SolanaM ↔ contract part) is per handler, about 100 LOC for Op 14 (RWD:35-137). Only `store` has an encoder. |
 | (1) ELF ∘ SolanaM ∘ contract | Not started (Lean entrypoint only). |
 | (2) Generic facts once | Frame / readOnly / foreign_data / close / reaping: **yes**, in HC. CPI boundary replacing `CoreRely`, nested success replacing the three copies, and the funded-ledger trace: **no**. `Admitted` is shared, but it is still a MID premise (#230 unchanged). |
 | (3) Promises over model + Inv | **1 of 21 Core handlers** (Op 14). No `Inv`, and no trace / exit-game consumer. |
 | Done-when: no `Promise*` mentions `SvmState` | Improved only by moving op14 to `Refine*`. `PromiseCoreWindDownFwd` (op16/op19), `PromiseInsBufWithdrawFwd` and the others are unchanged. |
-| Done-when: per-handler refinement is one line | **No.** `validate_windDown` is about 20 lines plus about 70 lines of private helpers. |
+| Done-when: per-handler refinement is one line | **No.** `validate_windDown` plus its private helpers is about 100 LOC (RWD:35-137). |
 | Done-when: Verify LOC drops | **No.** +100. |
 
 **Verdict.** The direction is right, and the commit is a genuine first step toward #232:
@@ -249,7 +250,7 @@ new handler adds about 150 LOC.
    symbolic execution (`windDown_forward`) is just relocated.
 2. **#232 duplication:** once a handler has `refines`, derive or retire the legacy statements:
    - derive `op14_startWindDown_constructive` from `windDown_refines` plus a generic `Outcome → ProgramAgaveStep`
-     bridge (none exists; `executeChainTxn_of_ok`, ChainLiveness:368, is the obvious base);
+     bridge (none exists: at 4674001 only HC and HS mention `HandlerContract`; `OpContractAuto.refines_star` is the older, unrelated per-opcode contract; `executeChainTxn_of_ok`, ChainLiveness:368, is the obvious base);
    - drop `funded` there;
    - retire `startWindDown_effect` / `handleStartWindDown_spec` from the WaveHandlers consumers.
    - **Caveat:** first generalize `Scope` (any metas / signers containing the market), or keep a backward spec for
