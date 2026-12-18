@@ -1830,6 +1830,21 @@ _D37 = [
 for _old, _v, _why in _D37:
     add(_old, [_old], _v, _why)
 
+# ---------------- 13b6307..d053371 (Verify-only refactor of PromiseCoreCranksFwd, 717 -> 667 LOC) ----------------
+# Review: proof-ledger/REVIEW-d053371.md. Checker before review: 24 same, 0 changed, 2 missing-unreviewed, 188 ok, 546 WEAKER.
+# Only Percolator/Verify/PromiseCoreCranksFwd.lean + docs changed. Statement text and transitive-def fingerprints of both
+# replacements are identical 13b6307 -> d053371; only the section context moved: the four `set_option hygiene false in
+# scoped notation` abbreviations M₃ / M₀ / H₀ / L₀ became `local macro`s that splice `Lean.mkIdent` idents for
+# dex/mkt/pfl/ch/i (same use-site resolution, same expansion). No other file uses these notations.
+_D053 = ("d053371 re-review: statement text and every transitive def fingerprint identical 13b6307->d053371; section-context "
+         "change only: hygiene-false scoped notations M₃/M₀/H₀/L₀ rewritten as local macros with mkIdent idents "
+         "(identical expansion: crankMetas dex mkt pfl / mktOf ch mkt / hdrOf ch pfl / legOf ch pfl i.toNat); proof refactor "
+         "only (new private helpers slotPrep/exitStruct/mktUpd/closeSide_fwd/crankClockLeg), no sorry/axiom/native_decide added")
+for _old, _new in [("TypedWindDownTrace.op13_clearDeadLeg_constructive", "PromiseCoreCranksFwd.op13_clearDeadLeg_constructive"),
+                   ("TypedWindDownAndLiveness.op17_claimResolved_constructive", "PromiseCoreCranksFwd.op17_claimResolved_constructive")]:
+    _prior = [r for r in R if r[0] == V + _old][-1]
+    add(_old, [_new], _prior[2], _D053 + " || prior: " + _prior[3][:400])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
