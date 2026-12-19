@@ -1,0 +1,18 @@
+== EXTEND core(032604b) programdata DuteaFif4cxoMdxAJTPxWh7LuCrSHvxcMugNzrojvcCW from 113584 B by 336 B (lamports 292924275)
+    Error: ExtendProgram requires a minimum of 10240 additional bytes or to extend to maximum size, but only 336 were requested
+Error: solana program extend failed (exit 1): 
+Error: ExtendProgram requires a minimum of 10240 additional bytes or to extend to maximum size, but only 336 were requested
+
+    at solana (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:193:29)
+    at extendTo (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:206:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async deploy (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:217:3)
+    at async upgradeCore (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:242:3)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:990:28)
+== EXTEND core(032604b) programdata DuteaFif4cxoMdxAJTPxWh7LuCrSHvxcMugNzrojvcCW from 113584 B by 336 B (lamports 292924275)
+    Extended Program Id DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao by 10240 bytes
+  programdata now 123824 B, lamports 319292275 (+0.026368 SOL rent); funder delta -0.026373 SOL
+== UPGRADE core(032604b) DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao -> percolator.so (sha256 642e7ef273b8affe89242caf1aea61f7cf2b9dc5dd31dc156f96e3186b3cccdd, 113920 B)
+    Program Id: DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao
+    Signature: 5tsyB4sVxBKQcUVw7J5QaqiiEunGV95v4iyVF44csf5ae8RpXMJhBWWqNSbD2vDbfF49TZqVLKAA61hdVNF9YWRg
+  core(032604b) DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao: on-chain sha256 642e7ef273b8affe89242caf1aea61f7cf2b9dc5dd31dc156f96e3186b3cccdd (113920 B of 113920 B code space, rest zero), authority = the funder; #1 at slot 534740691; programdata 113920 B / 293789475 lamports; funder delta 0.0249228 SOL
