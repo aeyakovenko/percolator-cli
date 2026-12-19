@@ -1,0 +1,22 @@
+{
+ "ins-cpi-r16": {
+  "dep-e-funds": "the real Core's SPL transfer fails (Custom(1)); the check runs against a do-nothing Core (World parameter)",
+  "init-e-bump": "the pool PDA seeds do not derive account 0, so the runtime rejects the System CPI (PrivilegeEscalation); seed derivation is not modelled",
+  "init-e-delay-missing": "the pool PDA seeds do not derive account 0, so the runtime rejects the System CPI (PrivilegeEscalation); seed derivation is not modelled (r16: the ELF faults first, ProgramFailedToComplete)"
+ },
+ "ins-cpi-up": {
+  "dep-e-funds": "the real Core's SPL transfer fails (Custom(1)); the check runs against a do-nothing Core (World parameter)",
+  "init-e-bump": "the pool PDA seeds do not derive account 0, so the runtime rejects the System CPI (PrivilegeEscalation); seed derivation is not modelled",
+  "init-e-delay-missing": "the pool PDA seeds do not derive account 0, so the runtime rejects the System CPI (PrivilegeEscalation); seed derivation is not modelled"
+ },
+ "ins-cpi-032604b": {
+  "dep-e-funds": "the real Core's SPL transfer fails (Custom(1)); the check runs against a do-nothing Core (World parameter)",
+  "init-e-bump": "the pool PDA seeds do not derive account 0, so the runtime rejects the System CPI (PrivilegeEscalation); seed derivation is not modelled",
+  "init-e-delay-missing": "the pool PDA seeds do not derive account 0, so the runtime rejects the System CPI (PrivilegeEscalation); seed derivation is not modelled"
+ },
+ "ins-subset": {
+  "req-e-nav-overflow": "VERSION: r16 computes NAV = I + F checked (ArithmeticOverflow); the model (and the 032604b ELF) saturate",
+  "req-ok-dead-mkt-closed": "VERSION: the r16 ELF fails AccountDataTooSmall on a closed market; the model (and the 032604b ELF) price at 0"
+ },
+ "ins-subset@032604b": {}
+}

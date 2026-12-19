@@ -1,0 +1,5 @@
+name = "lean-vc-clean"
+defaultTargets = ["LeanVc"]
+
+[[lean_lib]]
+name = "LeanVc"

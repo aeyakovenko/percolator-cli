@@ -1,0 +1,17 @@
+name = "lean-audit-core"
+defaultTargets = ["Check"]
+
+[[lean_lib]]
+name = "Svm"
+
+[[lean_lib]]
+name = "Impl"
+
+[[lean_lib]]
+name = "Audit"
+
+[[lean_lib]]
+name = "Proofs"
+
+[[lean_lib]]
+name = "Check"
