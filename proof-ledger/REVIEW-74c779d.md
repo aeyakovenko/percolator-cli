@@ -121,7 +121,7 @@ Date: 2026-12-19. Method: read-only `git show` / `git diff`, the checker, an ind
 
 **#235:**
 > 74c779d: boring_99 now pins exact codes per site (`InvalidAccountData` ×4 / `Custom(505)` / `Custom(413)`), thanks.
-> Still open from the earlier note: a pre-fix control (the r16 ELFs in the same 258-gate env should give
+> Still open from the earlier note: a pre-fix control (dropped per owner: not needed) (the r16 ELFs in the same 258-gate env should give
 > `AccountDataTooSmall`), non-zero short lengths (1..164 B, `DexOff.size − 1`), and the lean-svm model side
 > (`rawLoadU64` / `slotByte` are still total at 5430cfc).
 
