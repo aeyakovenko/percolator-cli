@@ -1,0 +1,11 @@
+  [lean] withdraw L0 (op 2, lean)       OK   cu 4720 ev 53(5000000,5000000,6000000,11000000) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=#k0 S2 cancel withdrawRequestSlot=0 rest-sha256=9c14a39f913dcbb4 | POOL CHANGED 4oTnFaBQw7vbgwpSwgfi4TknGSDnDJkWeQfEzLCe111whzStYAKWujeAnen57Vquixr8ndQEdivqGbj9DCMFtrJt
+    paid $5.000000 for 5000000 shares (cap 5000000)
+  [lean] withdraw A0 (op 2, lean)       OK   cu 4720 ev 53(5000000,5000000,1000000,6000000) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=#k0 S2 cancel withdrawRequestSlot=0 rest-sha256=9c14a39f913dcbb4 | POOL CHANGED 2cY3FmSF9ijk2Pjw6hfhqQMCFR7oEsV6juz6D7dU89dcg2vfsG2Nf177xfWoBViiwzbAwbVRSewojGBnkihnqiYq
+    paid $5.000000 for 5000000 shares (cap 5000000)
+  [lean] withdraw L1 (op 2, lean)       OK   cu 4736 ev 53(5000000,5000000,6000000,11000000) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=#k1 S2 cancel withdrawRequestSlot=0 rest-sha256=569193c77e53af88 | POOL CHANGED 3YHgMiwYukXxfKGsvuYePjDS36ThhMsow2iGVu5eCxYNkvqM13y5bWCYAgV4dmraueQJLVGNWd5EguMAfz6Xc2UF
+    paid $5.000000 for 5000000 shares (cap 5000000)
+  [lean] withdraw A1 (op 2, lean)       OK   cu 4736 ev 53(5000000,5000000,1000000,6000000) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=#k1 S2 cancel withdrawRequestSlot=0 rest-sha256=569193c77e53af88 | POOL CHANGED pRc2sMQsiPaoyzKsG69DTuYsqigSw9TneMdnDqS7QQbox4NT3HK3LJgj8iqphie7tDWzimqeqWoQuKG3ZDiCgk9
+    paid $5.000000 for 5000000 shares (cap 5000000)
+  [lean] withdraw XL instant (op 2, lean) OK   cu 4535 ev 53(2000000,2000000,3000000,5000000) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=D withdrawRequestSlot=0 rest-sha256=fdfbfe0de166927a | POOL CHANGED 5zh31X4CqGqRg5xmMoNc77dczuSEbA4dbWagMmsauD7yeJQRGVEBtGDWEXfXFbfc21sXY1XrcCE1NHMx9juKW9Z8
+  [lean] withdraw XA instant (op 2, lean) OK   cu 4535 ev 53(2000000,2000000,1000000,3000000) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=D withdrawRequestSlot=0 rest-sha256=fdfbfe0de166927a | POOL CHANGED 48i9JGLbQ13J5BQfHLcZH86y8T1WdxRvqowE9q94AUYJD8dfEqmHZNsCSGgeWa1LW4vS1sFjx3EmRWcxN3EuG21p
+conservation: @slot 534646652 V=$4.000000 SPL=$4.000000 C=$0.000000 I=$2.000000 R=$0.000000 Rew=$0.000000 B=$2.000000

@@ -1,0 +1,7 @@
+  fund the stranger 0.02 SOL (fee payer of the signer cases): 32cusoi6bUb4jGtD9DUUpc9A4NfW2zNUQjP2utpF4JEGcbZAA8DmjoEZhbAN1Bx4PVpb9XAKZvKnDvoRhpcDsWyT
+  mint 10,010 test USDC to the funder: 2EbJwTnHJmCimPUzRr9HmvFJb2tVq6ANSoUDaqhePcomQCmBmKnaQpSkZCDWmtvu1n7yMv9yzoK73qUF9C8qpm2Z
+  M1buf: YL + YA Deposit $1.000000 each (one tx): 2NSUUNKkG52zJ6bT1M7gkNLayPr84wEKQSt8ESM9L7KiDu2unY7c4L7xquX7XJRdS2tCtvcBD2hjzfqHCrSrChnB
+  M2buf: ZL + ZA Deposit $5000.000000 each (one tx): WxYKLyuHPn9K9wjnP4ePN7v5Drj13SwMn78R11sp9uYfcKcqyzregHGBM9Fnwku8ohSS2u1TpWvPQC8bkHuBzir
+  core DepositBuffer $1.234567 onto M2 (NAV per share != 1): 5gEybaAA5iRu127NqMQ4Hqq8EcTtMcjFmQ5fQ2RB4tQ91JE1bCH7sj49moRoBhmfBbAS56kZbEyVKypd2izUVtFz
+  Z: shares 5000000000, nav 10001235567, totalShares 10000001000: expected cap floor = 5000617283 (remainder 4382717000; product 50006177835000000000 >= 2^64)
+conservation: @slot 534648233 V=$10003.238567 SPL=$10003.238567 C=$0.000000 I=$0.002000 R=$0.000000 Rew=$0.000000 B=$10003.236567

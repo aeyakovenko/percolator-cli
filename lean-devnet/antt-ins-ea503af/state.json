@@ -1,0 +1,545 @@
+{
+ "done": {},
+ "receipts": {
+  "seedM1ins": {
+   "key": "EMHqtFW4kQkJBiaUiZeHD22gQCdtgnmKzYj3Ruzhavct",
+   "pool": "M1ins",
+   "depositSlot": 534646154
+  },
+  "seedM1buf": {
+   "key": "5CnkDdYhiEWPt1SKmT5iZGmjBKUj59esphMmLw6Vkxqn",
+   "pool": "M1buf",
+   "depositSlot": 534646161
+  },
+  "seedM2ins": {
+   "key": "8LiuhuNiJnnpRMzh3fYFTmA8bPkXru12CG3ucQvefXNk",
+   "pool": "M2ins",
+   "depositSlot": 534646166
+  },
+  "seedM2buf": {
+   "key": "3J7jJN1a569P5cstjk4x9JnkebcKvcYUGvEvgMgDNaqK",
+   "pool": "M2buf",
+   "depositSlot": 534646171
+  },
+  "L0": {
+   "key": "9s8oBLpSX3BrrcFeS9B8jikY62HpmBVnUCf1LBdfQoWJ",
+   "pool": "M1ins",
+   "depositSlot": 534646176,
+   "anchors": [
+    [
+     "#k0 cancel nothing queued",
+     534646212
+    ],
+    [
+     "#k0 close with shares left",
+     534646216
+    ],
+    [
+     "#k0 request by stranger",
+     534646222
+    ],
+    [
+     "#k0 request via M1 buf pool (kind 1)",
+     534646228
+    ],
+    [
+     "#k0 request > shares",
+     534646233
+    ],
+    [
+     "#k0 request 0 shares [hand]",
+     534646238
+    ],
+    [
+     "#k0 request wrong market (M2) [hand]",
+     534646244
+    ],
+    [
+     "#k0 request aliased mkt=receipt [hand]",
+     534646248
+    ],
+    [
+     "#k0 request owner not signer [hand]",
+     534646253
+    ],
+    [
+     "#k0 request short data [hand]",
+     534646260
+    ],
+    [
+     "#k0 S1 request half",
+     534646265
+    ],
+    [
+     "#k0 double request",
+     534646269
+    ],
+    [
+     "#k0 cancel by stranger",
+     534646275
+    ],
+    [
+     "#k0 S2 cancel",
+     534646280
+    ],
+    [
+     "#k0 S3 request all",
+     534646285
+    ],
+    [
+     "#k0 close while queued",
+     534646291
+    ],
+    [
+     "#withdraw L0 (op 2, lean)",
+     534646622
+    ],
+    [
+     "#k0 [close, cancel] same tx (tombstone)",
+     534646664
+    ],
+    [
+     "#k0 close by stranger",
+     534646670
+    ],
+    [
+     "#k0 close owner read-only [hand]",
+     534646675
+    ],
+    [
+     "#k0 S5 close",
+     534646680
+    ]
+   ]
+  },
+  "A0": {
+   "key": "AnASw956Ag1v4aSJ6SbZYzbNP8qZcnhoHbNtHWEckSKd",
+   "pool": "M1ins",
+   "depositSlot": 534646176,
+   "anchors": [
+    [
+     "#k0 cancel nothing queued",
+     534646416
+    ],
+    [
+     "#k0 close with shares left",
+     534646420
+    ],
+    [
+     "#k0 request by stranger",
+     534646425
+    ],
+    [
+     "#k0 request via M1 buf pool (kind 1)",
+     534646430
+    ],
+    [
+     "#k0 request > shares",
+     534646436
+    ],
+    [
+     "#k0 request 0 shares [hand]",
+     534646441
+    ],
+    [
+     "#k0 request wrong market (M2) [hand]",
+     534646446
+    ],
+    [
+     "#k0 request aliased mkt=receipt [hand]",
+     534646452
+    ],
+    [
+     "#k0 request owner not signer [hand]",
+     534646457
+    ],
+    [
+     "#k0 request short data [hand]",
+     534646462
+    ],
+    [
+     "#k0 S1 request half",
+     534646467
+    ],
+    [
+     "#k0 double request",
+     534646473
+    ],
+    [
+     "#k0 cancel by stranger",
+     534646478
+    ],
+    [
+     "#k0 S2 cancel",
+     534646484
+    ],
+    [
+     "#k0 S3 request all",
+     534646488
+    ],
+    [
+     "#k0 close while queued",
+     534646494
+    ],
+    [
+     "#op 2 Withdraw (not in AnTT)",
+     534646540
+    ],
+    [
+     "#op 1 Deposit (not in AnTT)",
+     534646544
+    ],
+    [
+     "#withdraw A0 (op 2, lean)",
+     534646628
+    ],
+    [
+     "#k0 [close, cancel] same tx (tombstone)",
+     534646800
+    ],
+    [
+     "#k0 close by stranger",
+     534646806
+    ],
+    [
+     "#k0 close owner read-only [hand]",
+     534646811
+    ],
+    [
+     "#k0 S5 close",
+     534646816
+    ]
+   ]
+  },
+  "L1": {
+   "key": "FszmG8HB81kG28Q9cgkq4GgqgpLqG6dLKdwrYh5GBEpn",
+   "pool": "M2buf",
+   "depositSlot": 534646181,
+   "anchors": [
+    [
+     "#k1 request via M2 ins pool (kind 0)",
+     534646296
+    ],
+    [
+     "#k1 S1 request half",
+     534646301
+    ],
+    [
+     "#k1 double request",
+     534646307
+    ],
+    [
+     "#k1 S2 cancel",
+     534646312
+    ],
+    [
+     "#k1 S3 request all",
+     534646317
+    ],
+    [
+     "#withdraw L1 (op 2, lean)",
+     534646634
+    ],
+    [
+     "#k1 [close, cancel] same tx (tombstone)",
+     534646685
+    ],
+    [
+     "#k1 close by stranger",
+     534646692
+    ],
+    [
+     "#k1 close owner read-only [hand]",
+     534646696
+    ],
+    [
+     "#k1 S5 close",
+     534646701
+    ]
+   ]
+  },
+  "A1": {
+   "key": "8nGfwm6uT3ooN4gdgSuWZdAWCYg143ZL9rKjTNVRNR9Y",
+   "pool": "M2buf",
+   "depositSlot": 534646181,
+   "anchors": [
+    [
+     "#k1 request via M2 ins pool (kind 0)",
+     534646499
+    ],
+    [
+     "#k1 S1 request half",
+     534646504
+    ],
+    [
+     "#k1 double request",
+     534646509
+    ],
+    [
+     "#k1 S2 cancel",
+     534646515
+    ],
+    [
+     "#k1 S3 request all",
+     534646520
+    ],
+    [
+     "#withdraw A1 (op 2, lean)",
+     534646640
+    ],
+    [
+     "#k1 [close, cancel] same tx (tombstone)",
+     534646822
+    ],
+    [
+     "#k1 close by stranger",
+     534646827
+    ],
+    [
+     "#k1 close owner read-only [hand]",
+     534646832
+    ],
+    [
+     "#k1 S5 close",
+     534646837
+    ]
+   ]
+  },
+  "XL": {
+   "key": "595X5yYkZMcHV9LGRDjvP9EQpooWJQ3TbZDM344MpEUe",
+   "pool": "M1buf",
+   "depositSlot": 534646186,
+   "anchors": [
+    [
+     "#instant pool request (delay 0)",
+     534646322
+    ],
+    [
+     "#withdraw XL instant (op 2, lean)",
+     534646645
+    ],
+    [
+     "#x [close, cancel] same tx (tombstone)",
+     534646707
+    ],
+    [
+     "#x close by stranger",
+     534646712
+    ],
+    [
+     "#x close owner read-only [hand]",
+     534646717
+    ],
+    [
+     "#x S5 close",
+     534646723
+    ]
+   ]
+  },
+  "XA": {
+   "key": "5hKfMkcYaSKY1tpVGXc4C74jEGSXMXqsi4HwnXeUaifn",
+   "pool": "M1buf",
+   "depositSlot": 534646186,
+   "anchors": [
+    [
+     "#instant pool request (delay 0)",
+     534646525
+    ],
+    [
+     "#withdraw XA instant (op 2, lean)",
+     534646650
+    ],
+    [
+     "#x [close, cancel] same tx (tombstone)",
+     534646842
+    ],
+    [
+     "#x close by stranger",
+     534646847
+    ],
+    [
+     "#x close owner read-only [hand]",
+     534646850
+    ],
+    [
+     "#x S5 close",
+     534646856
+    ]
+   ]
+  },
+  "YL": {
+   "key": "3bW1Xukexsofg4kcia26TJhdy2AJLzb9u5XojytkeTZQ",
+   "pool": "M1buf",
+   "depositSlot": 534648222,
+   "anchors": [
+    [
+     "#y request, owner NOT signer (stranger pays)",
+     534648247
+    ],
+    [
+     "#y cancel, owner NOT signer (stranger pays)",
+     534648252
+    ],
+    [
+     "#y close, owner NOT signer (stranger pays)",
+     534648257
+    ],
+    [
+     "#y close, owner signs READ-ONLY (stranger pays)",
+     534648262
+    ],
+    [
+     "#y request, receipt READ-ONLY",
+     534648268
+    ],
+    [
+     "#withdraw YL (op 2, lean)",
+     534648456
+    ]
+   ]
+  },
+  "YA": {
+   "key": "GcGJPv8fm1svwhQGnvBUghu1Ye33E6kVhAPCWzpCCBG3",
+   "pool": "M1buf",
+   "depositSlot": 534648222,
+   "anchors": [
+    [
+     "#y request, owner NOT signer (stranger pays)",
+     534648342
+    ],
+    [
+     "#y cancel, owner NOT signer (stranger pays)",
+     534648347
+    ],
+    [
+     "#y close, owner NOT signer (stranger pays)",
+     534648352
+    ],
+    [
+     "#y close, owner signs READ-ONLY (stranger pays)",
+     534648357
+    ],
+    [
+     "#y request, receipt READ-ONLY",
+     534648362
+    ],
+    [
+     "#withdraw YA (op 2, lean)",
+     534648468
+    ]
+   ]
+  },
+  "ZL": {
+   "key": "7SNwgRevg6YRqp8rzAdNWehnUZQQQ7Mi6BVfbnFj74vP",
+   "pool": "M2buf",
+   "depositSlot": 534648227,
+   "anchors": [
+    [
+     "#z request all at odd NAV (128-bit product)",
+     534648273
+    ],
+    [
+     "#withdraw ZL (op 2, lean)",
+     534648436
+    ]
+   ]
+  },
+  "ZA": {
+   "key": "FAchtpWfaSrr6isv91ENav8VGjii2HDoo7yPhmfc9DV3",
+   "pool": "M2buf",
+   "depositSlot": 534648227,
+   "anchors": [
+    [
+     "#z request all at odd NAV (128-bit product)",
+     534648368
+    ],
+    [
+     "#withdraw ZA (op 2, lean)",
+     534648446
+    ]
+   ]
+  }
+ },
+ "fees": 785000,
+ "balanceStart": 396906759707,
+ "percolator": "DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao",
+ "insuranceModule": "4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV",
+ "live": "lean",
+ "mint": "6qHhkSTXvza1Su48Z2xvNZ1QfaGGotC1Nq3jW3MeK83X",
+ "dex": "3Fe12WfBr5TpjqHWkUszKPVNZ2axkZ21mCxgwkLWx2y7",
+ "markets": {
+  "M1": "6VuJTMtUXPeezukkzw6P6rft8WFWbwRMvFyBszMeVnjS",
+  "M2": "Dm15Hh3nAq9hrvSpX6T5NRwh8hVaVdtoo7Yh22uuZ5Qv"
+ },
+ "swaps": 8,
+ "swapLog": [
+  {
+   "n": 1,
+   "to": "antt",
+   "fromSlot": 534646049,
+   "slot": 534646081,
+   "funderDeltaLamports": 11771800
+  },
+  {
+   "n": 2,
+   "to": "lean",
+   "fromSlot": 534646096,
+   "slot": 534646119,
+   "funderDeltaLamports": -12061800
+  },
+  {
+   "n": 3,
+   "to": "antt",
+   "fromSlot": 534646375,
+   "slot": 534646401,
+   "funderDeltaLamports": 11771800
+  },
+  {
+   "n": 4,
+   "to": "lean",
+   "fromSlot": 534646576,
+   "slot": 534646605,
+   "funderDeltaLamports": -12061800
+  },
+  {
+   "n": 5,
+   "to": "antt",
+   "fromSlot": 534646757,
+   "slot": 534646783,
+   "funderDeltaLamports": 11771800
+  },
+  {
+   "n": 6,
+   "to": "lean",
+   "fromSlot": 534646868,
+   "slot": 534646903,
+   "funderDeltaLamports": -12061800
+  },
+  {
+   "n": 7,
+   "to": "antt",
+   "fromSlot": 534648293,
+   "slot": 534648325,
+   "funderDeltaLamports": 11771800
+  },
+  {
+   "n": 8,
+   "to": "lean",
+   "fromSlot": 534648377,
+   "slot": 534648419,
+   "funderDeltaLamports": -12061800
+  }
+ ],
+ "balanceEnd": 396523040812,
+ "extraMint": true,
+ "donated": true,
+ "zExpect": {
+  "shares": "5000000000",
+  "nav": "10001235567",
+  "tot": "10000001000",
+  "cap": "5000617283",
+  "rem": "4382717000",
+  "productGt2p64": true
+ },
+ "balanceEnd2": 396502645812
+}

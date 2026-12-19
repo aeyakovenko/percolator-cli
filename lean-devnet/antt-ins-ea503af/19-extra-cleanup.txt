@@ -1,0 +1,18 @@
+  [lean] withdraw ZL (op 2, lean)       OK   cu 5071 ev 53(5000000000,5000617283,5000001000,10001235567) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=D withdrawRequestSlot=0 rest-sha256=0b6e4b85607499db | POOL CHANGED 4zTT3uvz9qGwSRwdKFBV5KJy45pcVXz4vepw6BD2Q1MD6NchdWxkgrzZNHeGzT1XRK6ccTnNXHd1RtMpJa5jWkaM
+    paid 5000617283 atoms for 5000000000 shares (cap 5000617283)
+  ZL: CloseReceipt: 3qeLFDtnCrvkCsK7dpMr4Bxfw95C3kPT8Ssz1jnAEBiLoLGjcYYDkkJaoLs29GuQ93b7JoZprGQ4o5wJ2xMK4Kct
+  [lean] withdraw ZA (op 2, lean)       OK   cu 5072 ev 53(5000000000,5000617283,1000,5000618284) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=D withdrawRequestSlot=0 rest-sha256=0b6e4b85607499db | POOL CHANGED 4ecSAd5MEq2DxpBpP35EkJZ1D5rDHro9usUCMrLm8MXWYVxgzpshTHiJ7RbgBw6du6dq6Qr3nRWfuambHB8GFekQ
+    paid 5000617283 atoms for 5000000000 shares (cap 5000617283)
+  ZA: CloseReceipt: 4RBYutoiNsLpNZHGZhEE8fduS7gapk4tdzjftDsUF64SQcZmPFu3BPTH2MkkH9ULh1MYWyzAoYvMJyToAZpmZaHY
+  [lean] withdraw YL (op 2, lean)       OK   cu 4535 ev 53(1000000,1000000,1001000,2001000) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=D withdrawRequestSlot=0 rest-sha256=6edc9d152f7cdcfd | POOL CHANGED 2TF5oJet3NVXUp4f4QDeRhfk3CCVKv8i9Tfo1FHURbt5y7TyrVpxDP4eGA6ay5HW97FRUV5AS9UNUhPz9a6CZZ7W
+    paid 1000000 atoms for 1000000 shares (cap 0)
+  YL: CloseReceipt: 4383ctfirjjC6efjMt3Pe97Tn46apEAxSfHS45C9bxdJYDBQNfGUBY3npFpK5uzdLSjmBitc6S9je6HMX89tPWaX
+  [lean] withdraw YA (op 2, lean)       OK   cu 4535 ev 53(1000000,1000000,1000,1001000) | lastDepositSlot=D withdrawUnlockSlot=0 startSlot=D withdrawRequestSlot=0 rest-sha256=6edc9d152f7cdcfd | POOL CHANGED 39E7ZJ1GW9gG6czNjaYTJJFAaMNEy9CN1YtGj9gy3zynB67sRDsbwKaLvUsE9anfME98joFymMxZoytjpbhHjUoz
+    paid 1000000 atoms for 1000000 shares (cap 0)
+  YA: CloseReceipt: 3ZyNSNTAdfRVLVWnBdKFRHNYygDX3vqZMXrmPro6aq6KVMvnXXk2guY46oMHC3uZD9HWETsJxBgAQsjTRTq6PHGg
+  pool M1buf: totalShares 1000, market buffer 1000
+  pool M2buf: totalShares 1000, market buffer 1001
+  insurance (lean, final) 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV: on-chain sha256 2e5dab4759f2358113e4dbe277ad58fc48fb53a8768af8d14371ad714ccec40b (27944 B; code space 27944 B, rest zero), upgrade authority = the funder
+conservation: @slot 534648474 V=$0.004001 SPL=$0.004001 C=$0.000000 I=$0.002000 R=$0.000000 Rew=$0.000000 B=$0.002001
+funder test-USDC now $10109.995999
+funder SOL: start 396.906759707, now 396.502645812, delta -0.404113895 (shared wallet: indicative); our recorded tx fees 0.000785 SOL (excl. the solana CLI's deploy / upgrade fees)

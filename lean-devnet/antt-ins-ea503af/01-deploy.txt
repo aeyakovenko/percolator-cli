@@ -1,0 +1,17 @@
+deploying percolator (113584 B) -> DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao
+    Program Id: DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao
+    Signature: 24VkMPtG2bnKZrVnHgryv3v5zCx2ipMKiwFKd3obbpccTu4PoqQgqoTboHPJ5tcDrkTQcmgKxok6sF7RRc16eupt
+  percolator DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao: on-chain sha256 4011e5fd7354edacd207db3066d69fb5d5b793fbf87883bdebed25e9b15306a4 (113584 B; code space 113584 B, rest zero), upgrade authority = the funder
+deploying insurance_module (27944 B) -> 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV
+    Program Id: 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV
+    Signature: 64hwCbhN5Jv113xmw1wfnctBUe3dmWED3c6octvK9hCWuKAuhmQBK95njmbVcCXxtmCR5XxCF4oG7N3T2bDSsMs4
+  insurance_module 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV: on-chain sha256 2e5dab4759f2358113e4dbe277ad58fc48fb53a8768af8d14371ad714ccec40b (27944 B; code space 27944 B, rest zero), upgrade authority = the funder
+  test USDC mint (6 decimals) + funder ATA + mint 100 USDC: 3ng68xym4TiwkvELva6sotAz7LZTvMCS49UQz2XCjLMWneREtedwciRx7eQzkNYMGUobJ6yeHWmfGevQStBZhs2C
+  InitDex: 4UfJVFwQoWitWtmJegoMkCwtPjMovYP6cvxVJLbiJ3BNgncCL7s3EZkBrYdELesxULZ6CduKAqZGbTVTCaKi4Ab1
+  M1: CreateMarket (oracleAuth = funder, insuranceAuth = kind-0 pool delay 30, bufferAuth = kind-1 pool delay 0) + InitPool x2: 2YEa6sKxSiCfL8tGsDn1XnzJppEWUyvdbDrmzoYzPSLEQxGad58Uaj4ZsLwhD9QXTLuwP7KLf4a1wntpsuGRL3kr
+  M2: CreateMarket (oracleAuth = funder, insuranceAuth = kind-0 pool delay 0, bufferAuth = kind-1 pool delay 30) + InitPool x2: 2UuHt9yF1VTEJWxjawmoZHRegzFgnVHEoWSodSUkJypNZHGBTr94cEibJh1f8PvHCQdTVSw8DNtXrmLoMyuybpKE
+  pool M1ins GqfGL5fDFvmhrkjjFH2pKGdp3rosjGaJDvGiA2BUDjy6: kind 0 delay 30 totalShares 0
+  pool M1buf 6X5N7bmGKw6B9VnaPEetKYqBgNGCgcQWTjRMmeFvpJEC: kind 1 delay 0 totalShares 0
+  pool M2ins JAqYHVKWaZ8UrDvtKXgCghYi5j1NMy6yoXsCs7bCQbvX: kind 0 delay 0 totalShares 0
+  pool M2buf cGB48bBpV1gHq5ShbD8da6HynvXiLQryNvTkhbWA3u5: kind 1 delay 30 totalShares 0
+conservation: @slot 534646019 V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000

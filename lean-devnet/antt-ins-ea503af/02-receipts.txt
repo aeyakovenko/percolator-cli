@@ -1,0 +1,18 @@
+  M1ins: seedM1ins Deposit $1.000000 each (one tx): XaWnJPbfqMAkhv2J8JQhADNzz8NsjzcbpaBUaxtFFBVagLpaCp4VvsK25eDHNsvPbMFHwzR2oEnLP6ZWpuysCG3
+  M1buf: seedM1buf Deposit $1.000000 each (one tx): 5kjEbbssmN3Hyvy8P1F4SEqjfGtxugvWRSNexz3cnJUaohtfA5cAshNzUCB1zoWzhpTFyTM1Z6a2UhccB8VtifJ1
+  M2ins: seedM2ins Deposit $1.000000 each (one tx): 4PQPn6sS9VKBLPBp7qC5pY9QXfAyg9A47JQHQ18yHddanLKtRoEEaAvYVtLX9mPvbLEmonuhvSpjxL7eVj53w78E
+  M2buf: seedM2buf Deposit $1.000000 each (one tx): 65qyzhC1ajWBcM3fvs1npqHjgwNwPLALr8nqraLVD3DFUP3De82C2ex92u8DzoY4FPYD7CsrXsmdHyR54iNozu5n
+  M1ins: L0 + A0 Deposit $5.000000 each (one tx): iRqj2Me226RLcLSQppcHZJrnUcvrD8KRapfxivFLPG8bhNpDG42XPEYoSYDjXPLZSrEoJNMK35ozcTFcpFHYXP1
+  M2buf: L1 + A1 Deposit $5.000000 each (one tx): 4JrWeYkFYqPUdEuNar8uNirbMd3acBioosRC3o1qVUr77MRXVtVySsMyYYfi5jLNiRn3UcphsUU48LjyjDTMxPNH
+  M1buf: XL + XA Deposit $2.000000 each (one tx): T89gnkPNsUU9AnMriuxivBTMwBq1LX3X6CWKPkKfmPd1W7k6cb9A6oNfddUHSB4AAzX1WCoUVAiXbbyycuTns5o
+  seedM1ins EMHqtFW4kQkJBiaUiZeHD22gQCdtgnmKzYj3Ruzhavct (M1ins): shares 999000
+  seedM1buf 5CnkDdYhiEWPt1SKmT5iZGmjBKUj59esphMmLw6Vkxqn (M1buf): shares 999000
+  seedM2ins 8LiuhuNiJnnpRMzh3fYFTmA8bPkXru12CG3ucQvefXNk (M2ins): shares 999000
+  seedM2buf 3J7jJN1a569P5cstjk4x9JnkebcKvcYUGvEvgMgDNaqK (M2buf): shares 999000
+  L0 9s8oBLpSX3BrrcFeS9B8jikY62HpmBVnUCf1LBdfQoWJ (M1ins): shares 5000000
+  A0 AnASw956Ag1v4aSJ6SbZYzbNP8qZcnhoHbNtHWEckSKd (M1ins): shares 5000000
+  L1 FszmG8HB81kG28Q9cgkq4GgqgpLqG6dLKdwrYh5GBEpn (M2buf): shares 5000000
+  A1 8nGfwm6uT3ooN4gdgSuWZdAWCYg143ZL9rKjTNVRNR9Y (M2buf): shares 5000000
+  XL 595X5yYkZMcHV9LGRDjvP9EQpooWJQ3TbZDM344MpEUe (M1buf): shares 2000000
+  XA 5hKfMkcYaSKY1tpVGXc4C74jEGSXMXqsi4HwnXeUaifn (M1buf): shares 2000000
+conservation: @slot 534646188 V=$28.000000 SPL=$28.000000 C=$0.000000 I=$12.000000 R=$0.000000 Rew=$0.000000 B=$16.000000
