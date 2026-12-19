@@ -3657,6 +3657,39 @@ for _old, _news, _why in (
     add(_old, _news, "WEAKER", "4e85373..a148dd5 (P21 Ops 7/8 -> Query): " + _why
         + (" || prior: " + _pr[2] + ": " + _pr[3][:600] if _pr else ""))
 
+# ---------------- a148dd5..56d60c7 (P22 H1b, "Closes #243": CollatFreshFor re-stated over the marshalled callee
+# (cs.slot = c.slot, vs.length = 7 + m, trailing AccountImages) + collatFresh_of_open + collatFresh_open_witness (m = 1,
+# active long leg); VaultClockWitness replaced by pure pre-state VaultClockReady (totalIm = 0, capital + lockedMm fits,
+# all 8 leg active bytes = 0; only builder VaultClockReady.of_idle = anonymous constructor); PromiseCoreDebitFwd -85
+# (linked_paid dropped: a projection of linked_paid_exact); Verify-only, ELF unchanged) ----------------
+# Review: proof-ledger/REVIEW-56d60c7.md. Checker before: 19 same, 0 changed, 7 missing-unreviewed (stale pins on
+# settled/checked/delayed), 212 ok, 522 WEAKER. Clock half is real (no SvmState/TxExecState premise) but idle-only;
+# the open-leg CollatFreshFor witness cannot reach settled (its leg 0 active = 1 refutes VaultClockReady.idleLegs), so the
+# settled/checked/validates/delayed premise set is inhabited only with no active leg (m > 0 only as extra trailing
+# markets). Open-leg vault exit coverage moved from vacuous (a148dd5) to explicitly excluded; hPartial (#242) unchanged.
+# Re-pinned WEAKER. Compile-gated on proofs-56d60c7 (nothing compiled here).
+_P22 = ("a148dd5..56d60c7 (P22 'Closes #243', Verify-only, ELF unchanged): replacements PromiseVaultPayFwd."
+        "withdrawVault_cpi_settled (:4001) / _checked (:4218) / delayed_settlement_of_ledger (:4436) / withdrawVault_zero_checked "
+        "(:402). FIXED vs a148dd5: VaultClockWitness (assumed withdrawClock exec) gone; VaultClockReady (:1608) is pure pre-state "
+        "chain data (totalIm = 0, capital + totalLockedMm < 2^64, all 8 leg active bytes = 0), withdrawClock proved from it "
+        "(withdrawClock_of_ready); CollatFreshFor (:544) now pins cs.slot = c.slot, vs.length = 7 + m, trailing AccountImages, "
+        "with collatFresh_of_open and a concrete m = 1 open-leg witness (collatFresh_open_witness :1337); WithdrawSettled keeps "
+        "every a148dd5 conjunct and adds Nat-exact Core debits. Still WEAKER vs the 1fe22d9 rows: (1) VaultClockReady.idleLegs "
+        "forbids any active leg (even flat ones, which withdrawClock's scan handles), so the settled/checked/validates/delayed "
+        "premise set is idle-only; the open-leg witness refutes VaultClockReady and never instantiates settled; docstrings "
+        "(:3707, :3990) and README 'open 0 < m <= 8' overclaim (m > 0 only as extra trailing markets with no active leg); "
+        "baseline vault_withdraw_delayed_dispatch_general covered open legs; (2) hPartial burn < receipt.shares unchanged (#242: "
+        "full exit / receipt close + rent refund has no forward theorem). Source-level verify_cpi + ELF lift; compile-gated. Still WEAKER")
+for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+             "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _NEW20, "WEAKER", _P22 + " || prior: " + _v + ": " + _r[:400])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
