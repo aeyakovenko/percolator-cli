@@ -1,0 +1,4 @@
+== UPGRADE insurance 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV lean -> antt (antt-insfull.so, sha256 74d8793fdfab5d5eeecbb8d2e8d90fe0698700cb87cdd9ed117150cede1ccf45, 180592 B)
+    Program Id: 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV
+    Signature: 2fBPNMc7uiWDXxh3F2hwStpiE1axnbkhTuWc7D3tx7kjZq2rVa7jrAiqLLn3W2Bfx6LgjJegpU2KxvapupRFUKfF
+  insurance 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV: on-chain sha256 74d8793fdfab5d5eeecbb8d2e8d90fe0698700cb87cdd9ed117150cede1ccf45 (180592 B of 180592 B code space, rest zero), authority = the funder; swap #1 at slot 534655935; funder delta -0.00091 SOL (shared wallet: indicative)

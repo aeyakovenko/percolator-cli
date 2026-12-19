@@ -1,0 +1,46 @@
+== MX1 part 2 under lean
+  [MX1/lean] wd Ma.buf U2: burn > shares                                ERR 108 cu INS:951 3wwVQuuiakfjK3oU4JkD2EVPZXPak6ywdXQfoixSqJuZiaUTu8uRbU7gu11EtE9EtWaPf7SHm1rfFSpwxLuihExj
+  [MX1/lean] wd Ma.buf U2: half, minPayout = payout + 1                 ERR 515 cu INS:1053 2oaqA2Y1E8NK2uCAHmYiZKJPQAoe1TSCA3eYhFqVYaCAuBC2B4JvtGWLmxfDsh4gjYxsmRV6smG2mjUfXKc1Tu6b
+  [MX1/lean] wd Ma.buf U2: stranger as owner                            ERR 111 cu INS:921 25L6zZaMxHQ3NmyT4SGkhuwAc198wUArCyrt6bY2NkTHnVwTW654vmuRXsHCpQPvANaYtXE3F7Zunco5x6HkoMMK
+  [MX1/lean] wd Ma.buf U2: burn 0 [hand]                                ERR 103 cu INS:938 4G3qmKjYfm83sYT6hciboLXNTbvUx8RVjU8GjTLm43C8b1GMJ6PsiBu9DqRCKvv41kTiCEWzXdREJMpVyXSUY8BU
+  [MX1/lean] wd Ma.buf U2: dest = U1's ATA [hand]                       OK   cu P:1964 INS:4536 47afLo4HPCmZcgPpizWxv82QsML3j1aEQvjeNhuxmoRqY1C3TEx83eKVJL3TKGxZfgCyHNJFaMXedsJcG73kvx1H
+  [MX1/lean] wd Ma.buf U2: half, minPayout = payout                     OK   cu P:1964 INS:4536 4qKqm5TrewxAFNug7yFSswUt63touz7fjzPVm6Bkg3PFeQnR6XVaqzLv2HuPQxinTyobbx82dpuP1Mxim91JXELc
+  [MX1/lean] wd Ma.buf U2: rest                                         ERR 108 cu INS:951 5d4jDMFWvGVnRxdUFbuXwJ7qZFzJZkgAFY7YtW9JhThaWVtwNdkEX6hN1QpZNkxXBLK6ZNTYqGQUjZUNDQFCGrWB
+  [MX1/lean] wd Ma.buf U1: all                                          OK   cu P:1964 INS:4535 unQCWCZX4JKSs9zQf81zqVmfTBNsSwtusbotZWADoexQkqdR43BYzsB8SoGP8iYmN6FLDjiXzKnQWcwnqUG4Rbt
+  [MX1/lean] wd Mb.ins U1: all (instant kind 0)                         OK   cu P:1951 INS:4519 4sUDaveniU7J5FpimmcybnE2nQxkn9sRduVxn7A864SqLD9C4vUPSkHKh7zR7U12LJjDRsdnuCSdmgg4S4zeajWs
+  [MX1/lean] wd Mb.ins U2: all (instant kind 0)                         OK   cu P:1951 INS:4519 36JyRzCjVigGbbZF9qWZ9Cer4CLbSxanJuctPSG1CKS1YT5mAXoZyKDP7SwkkdbPtBNEKP3hhZBa423C6szGaYJV
+  [MX1/lean] wd Ma.ins U2: no request (511?)                            ERR 511 cu INS:982 Ku31tSpPyGGBWvbridXiqw5NTcSmEM2bhq39b8dKsDQ3t17dBPjoghHhJABmm4JUsEVzy8zD7cbp7aV6GWSDxGQ
+  [MX1/lean] req Ma.ins U2: half                                        OK   cu INS:763 RUXqMpd7eNtnvCB6F38MFyMR7EGPqtNH3JSg9wHMdUR9kWfJNSFT2GcMVrD5JJP63AAeZuhYVLYCwJGiLY65JTk
+  [MX1/lean] wd Ma.ins U2: burn > pending (512?)                        ERR 512 cu INS:983 4dBFQezWRfr94JWtpXs83a9npea7uumgepQPFoNTbUA9Se6qYJrdErxQ9vaE2QNMZYB7vLMcRLMAhJAzUEZt66Cd
+  [MX1/lean] wd Ma.ins U2: pending, before unlock (513?)                ERR 513 cu INS:1141 5d6Qy9pQjK55b3QrHqYEpJVxXA4hz38RGoAx2jD6hnySq6BdQuq2FrC6DSm7pF7deaMCLjA4a7R9uz5Z66SJkeWX
+  [MX1/lean] cancel Ma.ins U2                                           OK   cu INS:431 2NEsFmGfbze9P6xqkNpy6kbP1CiYXQJQsnQBJCg72qkusTfoz8FnN5QWN4sSmFGxHsx3Fk42BiiBrNAS5pckqk67
+  [MX1/lean] cancel Ma.ins U2 again (nothing queued)                    OK   cu INS:431 4hERysJ7X2r6JimHFQdcfHYE3sa73LYRxKx72nSL6a6ZLUBVNrt5uigBkGvCeFMLNfASXTKnzKnDGN2A1nWE11NU
+  [MX1/lean] req Ma.ins U2: all                                         OK   cu INS:763 CWKD6Z5xBWT5UCRqpE6xoLigSywbiRXFoVmuvHBQHRfV8TPwaCgyqa6WoYE7Vas7QkygyLQPXPb14cYMfCKirdH
+  [MX1/lean] req Ma.ins U2: again while pending (514?)                  ERR 514 cu INS:420 5XGFZSMCm82E9cUsk4yik339uaT8Yy1CXdiCm5hitGhEUGCDrX9ZLLqgvGiTCPabCGB18nekVt7b61dECzZ78Gtc
+  [MX1/lean] close Ma.ins U2: shares left (509?)                        ERR 509 cu INS:172 2sdT416RTjm58hMeUWeA6Pm5FCUuUZf7LFGv6JYoXNzbJuscJR8T63XKjKg1BL6krZpJVVckwPDuTWWeufsH96ZS
+  [MX1/lean] core op 8 DepositInsurance $0.500000 -> Ma (after the requests: the caps bind) OK   cu P:1809 4EJZvzVfUNkrPUz6gbT7jVjaNMMnJ1QSCCBGdo2PaBLyZFdJev61uApDmRJEqvUvpEZdEnQ2xdaAoBmHHCMTM6iC
+  [MX1/lean] wd Ma.ins U1: a third of the matured request               OK   cu P:1951 INS:4724 5fNTPc9hjnSmWJKyFSz8dgRxuYUyJb8hhxiAgP2994bdn3mfJgKwimoZTWZUz9Zjk7i7DP521YNx8eugesduTToV
+  [MX1/lean] wd Ma.ins U1: the rest                                     OK   cu P:1951 INS:4722 3K6TmV4RuZSXGFKQzoY81TGPUbF6EK5udfC6igJw6Kxae7dSD31Us1N1VfZVro9xCQ4DhWkQhzJWx5koNEfiwB66
+  [MX1/lean] wd Ma.ins U3: all (matured)                                OK   cu P:1951 INS:4722 2WbXNo4U1TszjZDKHEgTAMkEx8TPo4Ftz6TezPhUzFS4sJG61mvi26mebxf4Qq4ugDonHsejwNRfQG8ayCi7efvY
+  [MX1/lean] wd Mb.buf U3: all (burn x cap > 2^64)                      OK   cu P:1964 INS:5064 3YytFSGKpVJyYRuSmJWhiea5P4hECmZvkr5QbfaUAahHc8WpELL7VjAvooTgQ7a17dmiV5E9VuN4g54bsJc4Rcqq
+  [MX1/lean] req Mb.buf U1: all                                         OK   cu INS:760 3cD4hR39cHGjm2Ef9cpg5bNS2y3xmghr8vqSAH6eXC6gBVPijfH1w6vTDyhDWXSubT7M3ek56WWsLW6iLqsr2LLL
+  [MX1/lean] req Mb.buf U2: all                                         OK   cu INS:760 5sJqLjs5ufkG47aRCpMJPF7vVfSKMrxnRbWzxN58SipyGKWALdbtnFv8SBgDxwJV9ke4ovSF53xPKA1vjPqyD7hz
+  [MX1/lean] core op 24 DepositBuffer $0.100000 -> Mb (caps bind)       OK   cu P:1822 2inevruv3Kjd4BfFKp9yCsGGFTPwZGL6KQ3GfUE7x7VJfG9tPbeSA8XyBUz9qX1JyQWVuZHCES11d4VuFFtT5YzU
+  (waiting for slot 534657631: U2's Ma.ins request; now 534657535)
+  [MX1/lean] wd Ma.ins U2: all (cap binds)                              OK   cu P:1951 INS:4722 5XimqxokVmeehk7sxDQifF6WgccA9aA5yWCjfA13HypLVy5euYNNP6vAQxYedqG1mGwVAJFkGLyXWBwVuxmWtGXH
+  (waiting for slot 534657674: U1's Mb.buf request; now 534657643)
+  [MX1/lean] wd Mb.buf U1: all (cap binds)                              OK   cu P:1964 INS:4738 5qvemNr2AuXiz4kE5Rr6s3GtKdDsRvGpF9dWXEG4WYLofySCsCdwdvcqfcAQecYGcM4vMX3uNXTSbpiqkLWNSGUw
+  [MX1/lean] wd Mb.buf U2: all (cap binds)                              OK   cu P:1964 INS:4738 45HvyjyJkDgkNufvU9zm2GoZCLzcMLdMEjUMA3M2VKGX63JbmtAjv4S4Q1JESesdksJ4XjyW7FkuXs5FX4n3D7i1
+  [MX1/lean] close Ma.ins U1 by the stranger                            ERR 111 cu INS:162 2snug9b9zGFa5EHpnbjRumV2xLScoqssoshAe34u7SQhjX8f4Y2FfbhCrMKhiD34zxB9wX5MrLibEcu45NjXJMFC
+  [MX1/lean] close Ma.ins U1                                            OK   cu INS:408 548LSKT1FoT5kEjEmeP5hUmFmp95uMRy98LdnmJ6pwJfJZvEDR4z5up99g742sRJpzke2dvW9gcVSn4RNxhjWfnL
+  [MX1/lean] close Ma.buf U1                                            OK   cu INS:408 3tWQEeoGNoZx4PRVwc8xr5p3BoqtGSTfFGe9NpigHqg6LvcbTUnz3ySeSTnREGZufJnKcQ6NxSjfugNcJjpXuD9i
+  [MX1/lean] close Mb.ins U1                                            OK   cu INS:408 36Q63ooPEJRHKhETbdCxJSQbRpSZgYYEBp3S9gBvqoCXXUuKAQRPto15mptKtP1ZJYBmPaNhHr7H1y8tBwGNWHA6
+  [MX1/lean] close Mb.buf U1                                            OK   cu INS:408 3WdXfPSrKhvreZmRbbfnqBurKtYRxqihD46wcNpHvEYedGfPnBvUGSEq4ztiswnF5RUWmeWgrAgdtpa8vwpVsJjv
+  [MX1/lean] close Ma.ins U2                                            OK   cu INS:408 2uV77jY4W4SihkXf9cCLc4f3tzDGSphbK3Zm7GaFHXEfz3LSvkrGQJbaBSnmbfKPjwQtYGqLeJ1vhF4J8NSfHcyf
+  [MX1/lean] close Ma.buf U2                                            OK   cu INS:408 Ju9KZbtFrJ2SpaCt4oLShFjxZUu3zgyXbCjEdjL3Jt4snXh3DexRSiZ649Y4T2mcnfjWHx7qsta6U71au1xDydw
+  [MX1/lean] close Mb.ins U2                                            OK   cu INS:408 4ofBhhqTUt6p6c2sv2X4BqPVGkFfLbX2sKDw1pjK5o5euWrDnG3hqReuNLQGNr9fTXVDg7EkvUHPWuXuurQ5iUkq
+  [MX1/lean] close Mb.buf U2                                            OK   cu INS:408 3cPExWbD3Jqa5FLWqbR3g38xFipB83a5GXo5tRRzp1EzQc37q2Q34kXHvbk7mXKd62dDryejWjjam6C8PkhJXrxo
+  [MX1/lean] close Ma.ins U3                                            OK   cu INS:408 3RzssJ77W1mfUpshbzYZPNoTA3Z1t96PKSQpWVG68J7cozRLrqrmgdM6z5wMmCwxr6QAmRASBRGSt44dtRiPUUoV
+  [MX1/lean] close Mb.buf U3                                            OK   cu INS:408 2VMebBfbKkp7Sz4ipx3KR6iGnPY1NEWcEMvjby1H8zimFy26MdNbRUU3uyfqjt4v9u3oWdDzxs63WU7E2Y2b75CF
+  snapshot MX1 after part 2: {"Ma.ins":{"totalShares":"1000","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"150"},"Ma.buf":{"totalShares":"1000","poolKind":1,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.ins":{"totalShares":"1000","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.buf":{"totalShares":"10...
+conservation: @slot 534657745 V=$2.425353 SPL=$2.425353 C=$0.000000 I=$2.012676 R=$0.000000 Rew=$0.000000 B=$0.412677

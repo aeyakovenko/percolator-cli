@@ -1,0 +1,2448 @@
+{
+ "sides": {
+  "ML": {
+   "usersFunded": true,
+   "markets": {
+    "Ma": "NRH2KYzPcYqDVLr1PKh7sJr4ww5hnLAxkHHcjn5E2YJ",
+    "Mb": "FRYLPkYUNWooaZovC24dCFAabJZhkRpDwZCKuWbrvnKL"
+   },
+   "receiptsCreated": true,
+   "marketIds": {
+    "Ma": "3",
+    "Mb": "4"
+   }
+  },
+  "MA": {
+   "usersFunded": true,
+   "markets": {
+    "Ma": "CRbQHucAGugdosJtL3usFZ9PrAsCR63SVo1LDZmy8393",
+    "Mb": "HQu2WFS9jD3zPFhAo1UrtzvfTAyBcJMGrjfc6VkANYtb"
+   },
+   "receiptsCreated": true,
+   "marketIds": {
+    "Ma": "5",
+    "Mb": "6"
+   }
+  },
+  "MX1": {
+   "usersFunded": true,
+   "markets": {
+    "Ma": "GjL7BJ1za156QVk5qZCek5XyTCaQkhBqou7wDna42CJB",
+    "Mb": "3E1ieXkHXHjrZK9KraEGcUmVxijzihxsfmfzewvi6a4M"
+   },
+   "receiptsCreated": true,
+   "marketIds": {
+    "Ma": "7",
+    "Mb": "8"
+   }
+  },
+  "MX2": {
+   "usersFunded": true,
+   "markets": {
+    "Ma": "29cXSMwmtrURDhawDmCzjUQczkChXdgCfDNKTc53EkJr",
+    "Mb": "6jHD5CiffjvbpN1iFEq1inNRjGkshzKdCCe9URJesPEu"
+   },
+   "receiptsCreated": true,
+   "marketIds": {
+    "Ma": "9",
+    "Mb": "10"
+   }
+  }
+ },
+ "fees": 4655000,
+ "swaps": [
+  {
+   "n": 1,
+   "to": "antt",
+   "fromSlot": 534655897,
+   "buffer": "insfull-buffer-1",
+   "pending": false,
+   "slot": 534655935,
+   "funderDeltaLamports": -910000
+  },
+  {
+   "n": 2,
+   "to": "lean",
+   "fromSlot": 534657291,
+   "buffer": "insfull-buffer-2",
+   "pending": false,
+   "slot": 534657317,
+   "funderDeltaLamports": 392913600
+  }
+ ],
+ "done": {
+  "ML|init Ma.ins: cooldown 7 (PDA != market.insuranceAuth)": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "Wi8JkTbMx3a4zS5LdtDxPrJ3Ssu1Gz5iSij9od4EZp3pv6aRrQKL9D7U5D9hb8KQTmKzW5oqp6r8MtV89tGA9Yi"
+  },
+  "ML|init Ma.ins: percolatorProgram = token program [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"IllegalOwner\"]}",
+   "sig": "4MfoCTgrmfb9LS5ZoLHuEjKoFRMhTc3VvAE2uXJe1ovA4t7ENmUG4urv7eASQDf5j8Eq8ryr2wkkDSqw3kovNTZ8"
+  },
+  "ML|init Ma.ins: dex = Mb [hand]": {
+   "ok": false,
+   "code": 501,
+   "err": "{\"InstructionError\":[1,{\"Custom\":501}]}",
+   "sig": "5ePMPzbodTAwo4PnBvDH9PLLkBfFDioFYutLd4e8swL6yFwJGCHuSq1f23YkEFDWvQw2URNuiMPLjkRZP7Csdsps"
+  },
+  "ML|init Ma.ins: quoteMint = MINT2": {
+   "ok": false,
+   "code": 503,
+   "err": "{\"InstructionError\":[1,{\"Custom\":503}]}",
+   "sig": "8QgJKgCAnHUywQNWWtcHK5wMHzRNFbusPySW2iYhRQ9D8VAJUH7uVbZn5sgpm6CEL1FTszyS6UENKYXGmFQDdBV"
+  },
+  "ML|init Ma.ins: market = Mb with Ma's PDA [hand]": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "3g5CE3PaxAXCRdQtXweJnVQH4HbKSCxxWpYriW1AeJkHxm6xmrwRiHuN4o7m7MeCUmocRLtBmdQBZQJtWGB1wD7K"
+  },
+  "ML|init Ma.ins: cooldown 1,512,001 > max (own PDA) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "2AYX6492aq52J65DsqwKZH5fQvLmTy2E7SUfT7rjdfsfMT9T6KsrkMbUSGHZbEgCpVu66FRUzvyo9iTzQR7uDvmz"
+  },
+  "ML|init Ma.ins: withdrawDelay 1,512,001 > max (own PDA) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "3zuHJdmuzPYiRbM9z2PSGS9x2jH6THqLKN21DEWT4RN4CLGUG2hX7V12REvELTL1kbTgWBViCtUfr3xKgRZn1Ftp"
+  },
+  "ML|init Ma.ins: rentLamports 2,039,279 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "i9yJgqPfYMzDJRsKkVAuqjK2BJPESAo23NFgKgocHm7vMpyzzVRAwFggTCCvsmmoTeaMTKCDq15ZnMaCZ8qE5xa"
+  },
+  "ML|init Ma.ins: rentLamports 2,039,280 (< rent-exempt 2,060,160) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "5bb8s3kX1SmjJNUuAArPnhRGuteG4ww6njJBZYWmovNmhvkGr2RkQbTsAHvMMRjGwxezcWjJAPEh3cX9Lzt2ccNz"
+  },
+  "ML|init Ma.ins: bump + 1 [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+   "sig": "5x4ivS3NTraHeMMNBnqfW6sWdZjkbBZo56PbJkWG8r4yTdwfWQRzVpWSC8FjHrdqPPZQcWSXcuJBWMo1dQfw3cks"
+  },
+  "ML|init Ma.buf: poolKind 2 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "21WRcu4nF5YPgP9qCSee5KSe6g7wLDt3gemGJ1AB2Na4X9X7PTPsuEDYHSBcEVyKb8r1bdMKEBiNEYBiDzGNfwxT"
+  },
+  "ML|init Ma.ins PDA with kind byte 1 [hand]": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "4MjhBAtsDqDCQ2QGGHjMtXua2pw3iBp9TdJi85JFJBHdhHhpQoATsbc4ZZNRMdhhrkppSuP5o9S2zEaURvZURmPp"
+  },
+  "ML|init Ma.ins: 17-byte data [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"InvalidInstructionData\"]}",
+   "sig": "5y3D55ktHyejfnSMLz2tnazSiW541avSwxc1ysud3AxXQjwX5oJ6LsbRKoQpB3hPnUbX1ccrafDJm8KJeZuTpWgn"
+  },
+  "ML|init Ma.ins: 26-byte data with delay 0 (PDA has D) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+   "sig": "xetQMFv11pUKxyygcTTqUm7gWvE73GiKSFZuo5XPHqe4BarLFnP5UpVQM6SKtq1zMrwVRVJEnAxyYXHaKEL7rgE"
+  },
+  "ML|init Ma.ins: system program = token program [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"IncorrectProgramId\"]}",
+   "sig": "2mAg1Uv2bQY3sKHxqyBA4xbgaW2Uyws6iHrNpJrmeskzjCaBPJUgos9fzK5EMvEBfkLg9fZD5zH3DTip1Zrxu4LT"
+  },
+  "ML|init: market = wallet U1 (not a Core account) [hand]": {
+   "ok": false,
+   "code": 109,
+   "err": "{\"InstructionError\":[1,{\"Custom\":109}]}",
+   "sig": "wBQFaWQZnsdcYgPL2hLcQBcQ2DeBxXkVSi5hfAP9si5m1Wwph2CZSuc73zh3h6YT3JUryec5ABvK5xLS7bNaByu"
+  },
+  "ML|init Ma.ins: payer U1 not signer (stranger pays) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "4GRu7JjUwRWNdLMog46mrjikrg3JvM7U1nVPrWN426UUqrcLXP2ejDuXf8yH9PkMHUtxwARcVbvpC4bubjxhLPjL"
+  },
+  "ML|InitPool Ma.ins (kind 0, delay 150)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4BZtMWLTSScTAaxTFgtQ76HFZQseck5JNbgnzk13eASQMnghCxNzQg3uBtWfNrXDGpHmhUbad1eenj9GuVc7jTRc"
+  },
+  "ML|InitPool Ma.buf (kind 1, delay 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "27JaeLA7G58RwaDERDPna1WFzfAGrPPortCfwbogcFnpS4o8xam5CPUmu8VGavFZPvQE9XF82bestxC5isXQdw3d"
+  },
+  "ML|InitPool Mb.ins (kind 0, delay 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "513t7Vnw3C2fCsYrZayuvWYuMqd2QvFsuNab7F5xrfUznMBaGX81dsNz9D3GkvSNX6dQLua2aReGur8DNEQqN2sp"
+  },
+  "ML|InitPool Mb.buf (kind 1, delay 150)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5SnBc38BmYiAWZjYBy1T3uuDWFEBJMAtHnpPyhvyPZvjq2PT5UycUMcAQB8Z73B1WEyGMTkzJvsTXZGQnXqWVxh6"
+  },
+  "ML|init Ma.ins again (double init)": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+   "sig": "UggDEibFF6PHNnXMiaVTgMuUyBWYWecnsgLsd84hJ1dBLzBEsnTXtkh6ukWwKGjrkWyajKjc3dHTzqQJxZ5WufS"
+  },
+  "ML|init Ma.buf again, rent 3,000,000 (double init)": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+   "sig": "5eSDBAGVTCBnA2A4mqZhExsEZoeVYgXg1GyJ5CxAh2XkN9GPc6Cfvxdtn7CbA8qw9WCszhuNq4PrP5Z1nBRnv24T"
+  },
+  "ML|dep Ma.ins U1: first deposit 1000 atoms (<= dead shares)": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "3Kuo1w3xV5UB2osTYb2ZUDqTfQz3qwMMuv13ANtTAVacaq4meXkf71KKeocNXXXyyG3x9btzJQpe4PYtjL4yH59G"
+  },
+  "ML|dep Ma.ins U1: amount 0 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "5x87ZkEREqPLecimAyhXDPztth2EAz7KaDzW5P9KnaqGvyESrcE4tEHaB4zPJTCGAiWYHunAq32eR7T22GxhaFyM"
+  },
+  "ML|dep Ma.ins U1: fresh receipt not signer": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "4utyp3aKc4pTzMo6YSttHYQCB5o1dP9TLc55TQPezvxDgYkDg6TdjWbpJQYcKwR2eQU7AHDefQejNruCyXiK5wCK"
+  },
+  "ML|dep Ma.ins U1: mint = MINT2 [hand]": {
+   "ok": false,
+   "code": 503,
+   "err": "{\"InstructionError\":[1,{\"Custom\":503}]}",
+   "sig": "5PeVEbRp1kPKXZ4txo797EAkWpgB9N2HArWHeBxgm7ud3P5KD8MWEREnRCJw91M24GPbnQELjnoShyQGihM5E3o9"
+  },
+  "ML|dep Ma.ins U1: source = U2's ATA": {
+   "ok": false,
+   "code": 4,
+   "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+   "sig": "4X3nhrndY7Ev4fP8ctW37jpYVbJBXmNE53TXqJsMvQ9rZ8n7cGjgC9D72wpqnRXYmj4NiaAPYwhRMUrQBBcqDpKL"
+  },
+  "ML|dep Ma.ins U1: owner not signer (stranger pays) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "2MbukUm9b8Q1WJaVq29XBxVCsVGY1ZqWsqRh97Mesq6rxVcCUJhCFWVzwBfbNaKXWKFqSXkFTbBWWeEYrUtjRGQz"
+  },
+  "ML|dep Ma.ins U1: market = Mb [hand]": {
+   "ok": false,
+   "code": 502,
+   "err": "{\"InstructionError\":[1,{\"Custom\":502}]}",
+   "sig": "4YjZHQ4xGA4McTDwijGtsTjy9R6qFZXnhK7bfP7PNjuMEtxGz2za1hFP4CN2sYYoc8QUxMUwtCMfKKNy85zYrknN"
+  },
+  "ML|dep Ma.ins U1: vault = U2's ATA [hand]": {
+   "ok": false,
+   "code": 113,
+   "err": "{\"InstructionError\":[1,{\"Custom\":113}]}",
+   "sig": "49HCsagPZ8NtKNR4JW9KU1A3A9Q3GBFKbFhksrBspCf69uNe9FMwjV759qBsHLWrphkS3fEUr1rJdYwwB7qTjra1"
+  },
+  "ML|dep Ma.ins U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "66ipu6sDrfGT1wZp272XZsMxdqGuS61Wgkuqqt3PYjHfFWmK5ED2dK4rtXLjPCMDDY7U7EQChQn4dbjnKDJemsvo"
+  },
+  "ML|dep Ma.buf U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5uif5oSEHbqqK7jgDnMUjmbpdyQ19s4KmhjF1KgiE94TsKS3BRgLRj6AmqSkuBfQnMxUgty1xYeYzse5yipE7pcX"
+  },
+  "ML|dep Mb.ins U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5fuB5sX6tXNa7KHMVf2LE8Hmme3F5aMRVKhnisQwu7RxfwmZvWzHDYp7jgckt7NSBSCL7c5MxzgJVaEsZasuPt46"
+  },
+  "ML|dep Mb.buf U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5r54t8K4LnnYE5qMnLcsDpMCQXhtGtx3dbdYEWM4w3u18PERZ2moNdVqUWCxyu8AY1XK48YGB2U8ESZCP1cSgvmG"
+  },
+  "ML|core op 8 DepositInsurance $0.333333 -> Ma": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5dFaNypANUpksMnzW2DYUP3HyJnRUEgUqvUSFjBLGo5nxeyM4KPJJ6cdEjee8VLkahJfY2SetHfUxxSbpAjui4uq"
+  },
+  "ML|core op 24 DepositBuffer $0.333333 -> Ma": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4MmfNk5Msa3mKXbNLmUKAkB8PHKf5A1LwgoEQRXLfwAi5QYwNuvkyA8EVPhVtAQUgiWk2p4AfTVE1znmCkheA6ZT"
+  },
+  "ML|core op 8 DepositInsurance $0.333333 -> Mb": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3vw47vHhRFYCvZ92yV3fpUfD96AEJyRa1zkZobXqKjSttQ5vAtVCqHgj1h2qo5Ced4HNxB6Eif3ZpmDTq2Bku5KU"
+  },
+  "ML|core op 24 DepositBuffer $0.333333 -> Mb": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5dTdrvc6anCk8PWM9nZ1REzGxqTZLLqd88gZ6nTsyG29y4JcHpyazLtHgTznFp3SQjyN7i5nWHP17dsNj2NrQL6t"
+  },
+  "ML|dep Ma.ins U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "57Lwa7JBJnwvUK5XLZbzUkz5sVWcLoRjtLckcFLKDxN8UabCTdYEWnxBeQ9K6c1VRAhGYgjDuBVRFVAYQarnmutN"
+  },
+  "ML|dep Ma.buf U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3ub5gEgUaPWQCYRzTs7AfJhsW2ZLcfBesRjEM7Q9hCQXWf4mQXfCwcakwsZdk55UpwS9bk6msiqt3VpYjbHzNaPN"
+  },
+  "ML|dep Mb.ins U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "cTU7mGeHvf8YbFTE5Gq4p7G8GUxxod2MbYj6LEcqVWe4SLRjqSnvhwet6WXMmKeEipwP4gZ1hiQTcwPbG3SSyb3"
+  },
+  "ML|dep Mb.buf U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5DGP2vyWt2NqpBh7rrva5aacdm2jaYtV8Ybzcrph25z4KnW6U2rwSR5CuUBT9SkxfX1RP5voYSu8a2apcaW56HXP"
+  },
+  "ML|dep Ma.ins U3: 1 atom (mints 0 shares)": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "4NVjST16jzjYPAnJbJEJXiYnM7FDTpukVnR4LxMdyhaS4Z4RiBqtFrs6svah6Gzd22nPU1Ac6zJtSNuuBZjmHhgR"
+  },
+  "ML|dep Ma.ins U3: $0.500000": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2qkSdaipefnYPxn6hx9CDYovoNuVTZsdpaQEVezg2KhXt6DcZorcG4dYZ2TKVgSqueXjR6GgeFgTFuPBPD6WPrSV"
+  },
+  "ML|dep Ma.ins U2 onto U1's receipt": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "4ComdusUvHHqmrW8exVrFscthtUtbAKrQAdHQ5zWnKKr7pqoktbx3EkDgos7iwsSeLJVZmWnizYDHB6cv8F8rPyf"
+  },
+  "ML|dep U1's Ma.ins receipt via Ma.buf pool": {
+   "ok": false,
+   "code": 504,
+   "err": "{\"InstructionError\":[1,{\"Custom\":504}]}",
+   "sig": "Ww8e5WLdgwLt3LNxhzyn4faPDXwgC3xVLYDmEHNtNxtkt59eaSy7oixcwhL8KezdUKKE1sEmMRmDG1W8jfPZxrC"
+  },
+  "ML|dep Ma.ins U1: $1.234567 minShares = predicted + 1": {
+   "ok": false,
+   "code": 510,
+   "err": "{\"InstructionError\":[1,{\"Custom\":510}]}",
+   "sig": "4CYbDQyp5SuJWaVDa9kbgUPw7C92AVYESSHrGjiVb2f8ipdonXjsENZfZi5VCiFssH2TQk6PVkmV2yyaBhTS91qW"
+  },
+  "ML|dep Ma.ins U1: $1.234567 minShares = predicted": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3LFut6SaeAB6wkdn3SVMwGrAnmGjdu8sD26JUVoAjTLHk28hxXdzXsDkGMxwnsXF4SUjFv3kWGbmWv3wgR1SDUZH"
+  },
+  "ML|dep Mb.buf U3: $5,000 (for the > 2^64 products)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2Uc6GnppqWCTtYM3XexdrBvXkxbDKykCL1P6BAUtNspz8KmQrhacVBT2Xnqaodcz5pmKghgq9xyMXkW25wqComo8"
+  },
+  "ML|core op 24 DepositBuffer $1.234567 -> Mb (odd NAV)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3ZX91jYDjcHyuoazQtTFa1YpKZPDP8qDNkkV8rPCvtSSPmcVW8urjVuyhcjmpEQF3pKqTEutdqHpMPPpg2zbKLv5"
+  },
+  "ML|unknown op 6": {
+   "ok": false,
+   "code": 123,
+   "err": "{\"InstructionError\":[1,{\"Custom\":123}]}",
+   "sig": "3naav6MJwdBaT2w67FcCA1p5z2d43ModLYrBVi7sfN2BauTG6tw5MeNznfcWyeisM9HQRpQSQZUsZ6ZrJ1ocmRFq"
+  },
+  "ML|empty ix data": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"InvalidInstructionData\"]}",
+   "sig": "3f7JppwQUj9TtTbxeDBQN6b7Tr4bBPSXFqTWPsEHc7XdeMyE6bKZ6u27GmSQ17fjqc3h5YqUmoTGsWHLXVUA7gvp"
+  },
+  "ML|req Ma.buf U1: 1 share on an instant pool": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "41SsDvS2VGH7CmNCBL1CQitH8iebqoKtn6wRr23G5YxLeTTbQ7NAr5H9QfsHyoJ8FB1TV72CzFhUSHtRaY3fYiRW"
+  },
+  "ML|req Ma.ins U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5veAjHcJ2aWsYD258LwKAdVeiAaXiRAMqaDZj16dzf9HgB9qodwipt5qSfznJqLSkSLBF3QACvGvV2FGRNKE87bJ"
+  },
+  "ML|req Ma.ins U3: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5p3VQU94K5etnQhgZfSq675hqczeZVLzGYkkKYDLPV8WHR7LLRjs5btzmxmMzcm2q3yKagjFgvfeigYRiDhXAGzx"
+  },
+  "ML|req Mb.buf U3: all (shares x NAV > 2^64)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2iz6GCdyjxEXacSCnyYMbQKztNCPgEzWg9bhKd5yUw2koKWSCdQs2RY8gnCwzaXHWipZ7mn9SxpPFXJ3Mt8nqK1N"
+  },
+  "MX2|init Ma.ins: cooldown 7 (PDA != market.insuranceAuth)": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "5a848Zj7hRuLqx5e6wYFMzvv6u1WiDVXhaqUrQnUMWgQtAWD7gFZRwx8cAsDCJL163hi9bHwanzYkciPhcAU3MkL"
+  },
+  "MX2|init Ma.ins: percolatorProgram = token program [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"IllegalOwner\"]}",
+   "sig": "3Ej7y53WYXymZ8AYDBpemhzgrHmXTXMW4qynnMkr8DMjJp3EB8YrofoysLKPRVbLx8C1LAq6VALv7qJcbSb4B3oS"
+  },
+  "MX2|init Ma.ins: dex = Mb [hand]": {
+   "ok": false,
+   "code": 501,
+   "err": "{\"InstructionError\":[1,{\"Custom\":501}]}",
+   "sig": "2Yp3W2UFqjDQqVZa7LAPnB5rFTC4ptvuRPQR922woV1XzsPgCWvZSezUVNCY7PJYYpFdgJtd5NWvx7Zdmg5RJMbM"
+  },
+  "MX2|init Ma.ins: quoteMint = MINT2": {
+   "ok": false,
+   "code": 503,
+   "err": "{\"InstructionError\":[1,{\"Custom\":503}]}",
+   "sig": "vJ4oFV5rRXVxQysUb1FPZXv4tcoo6us1khfq2vn3PFA7xK3gTTxEVmVtkxEfspYcygu2bAhzWSz2CbytGwbdSN9"
+  },
+  "MX2|init Ma.ins: market = Mb with Ma's PDA [hand]": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "4vJWrZaQrvdBGXYXC165QFnRNL2juabHZrh17BJcBvLmCtqwDuzfCmvefSVRJ2Jp9USXhDBQNPsqcgtTK6gPK5Ru"
+  },
+  "MX2|init Ma.ins: cooldown 1,512,001 > max (own PDA) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "9DzGsKRGNfsj9AM7aTZ79VfRrPtZWTv6NmM7rzgCjyub6dpmRLf8J1g5ZbmriJhHHiK67L4GVFQ5c3Afujc6a1g"
+  },
+  "MX2|init Ma.ins: withdrawDelay 1,512,001 > max (own PDA) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "3sdTDpibJPVhY7XTsJznvvZz4XPbxtwjGKeMKtnP3s8wAqR2CQdzB26QirZf4gn7YVXgg1CQuLbPwW1BuhqF9hQB"
+  },
+  "MX2|init Ma.ins: rentLamports 2,039,279 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "2h1Lwbywt3LMdXQrTpCmoLnF4MmxmHyPebikdgqp3FMH9gVs1tzoT4V4MVRaVZHGqFayB74wzWXpmDsobhuzMFq5"
+  },
+  "MX2|init Ma.ins: rentLamports 2,039,280 (< rent-exempt 2,060,160) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "4CSEenKHSFYkFfpRxBhGRkpoxRH9RFrcEPqRfoEFhJtYxuQeAxthstHx82QHEmfpASQhAEhjVx6MMZ7ZPtEzcbna"
+  },
+  "MX2|init Ma.ins: bump + 1 [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"PrivilegeEscalation\"]}",
+   "sig": "32JgSSmYV9jVfwJAcTnqYDQqTtneynZaAzGr8FbSp2LPZ9xsVKA5aZcMFKnwG3Q6Aw5fPVXuNTpSaAXdBa4NHcrF"
+  },
+  "MX2|init Ma.buf: poolKind 2 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "4UgcqLFbWmvC2eM2wMjXBtB6FF1X7NdA5vW8KCX7U6QJGXw6dViG4AQtf2iuvrzToJowu2LvoeJzmxCTZSHDVVHW"
+  },
+  "MX2|init Ma.ins PDA with kind byte 1 [hand]": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "4GYK9uKexeRDTXop4VYgu5fB3UHj7XG9gJU5QNP7ehBMLJVJnLSqp2KDPnuxy9bGFWtqqrMiMd7ch7CMX34os4j3"
+  },
+  "MX2|init Ma.ins: 17-byte data [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"InvalidInstructionData\"]}",
+   "sig": "2DxAxiK5Dy2agEnJwHWM1XKNPFm5EZAPmeuDXWFXggG6yEyCvdytHXZy6t5rHNjdQXVr3Kmaz2YN9jj1Wyzvz4B7"
+  },
+  "MX2|init Ma.ins: 26-byte data with delay 0 (PDA has D) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+   "sig": "4jpyuL11A9FkUhpmDXgVZG65APiC8eC54EaUMwWLiNqAuQLffvf3XS7wanBYRAKaeKPiuh2Pe3Fj53TxvnbzULaQ"
+  },
+  "MX2|init Ma.ins: system program = token program [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"IncorrectProgramId\"]}",
+   "sig": "4tZ2DwhvWMXEk6TJMYMQRV6UscqKVDjaDChPPJHJdqY3ygKsZT7i6PTCvXdLH9H2FQvUBn1m1cextEpPKLvfWj2e"
+  },
+  "MX2|init: market = wallet U1 (not a Core account) [hand]": {
+   "ok": false,
+   "code": 109,
+   "err": "{\"InstructionError\":[1,{\"Custom\":109}]}",
+   "sig": "2qVvctcFcPUo76y16yNNihWXusUVPGU38ZeEYTZTHP9hJTXS2JMnu6jNfG6tqkPTc4e7vRpJDBHbKFR7aPpDwVxD"
+  },
+  "MX2|init Ma.ins: payer U1 not signer (stranger pays) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "4cp2qcX1yiMnYfcq6zM191kFo38cmdca3UrbMQMwn3LgwMdN1Lsvn1SXSZsoJDCa2RDVFsvzHDJpqTPPKnid4P6v"
+  },
+  "MX2|InitPool Ma.ins (kind 0, delay 150)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4cmiZsHhiuFiLydWbAuPCXdrsQuaf4ph9rdgW1QfnB5dsu4Q8MQuygi654Gbjuzgm5GahosRqy66qRp9ivz5eBdC"
+  },
+  "MX2|InitPool Ma.buf (kind 1, delay 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "9qUBcRdy8vqmttq6vmPbXHwyRxRZWj5usH9RSuiWuB4SdAtHwBsDFAbtCQYuz5znZATb35g3zu9Uoh1qkjR3qR2"
+  },
+  "MX2|InitPool Mb.ins (kind 0, delay 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5AbfVaSMWWxaHuNj1bcRESsuW4vLs1h2h91bJQFiaHd86VVfGFpfV7rS6gp6hqrjXY96jyZa8Dztdvyj3P9d7s6q"
+  },
+  "MX2|InitPool Mb.buf (kind 1, delay 150)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "26BWyEjMYZGrD9iWSMbZiYFYGwZWqbmsg5V5REfYmTCcmnkWBs2feo1dUNTVmzzNbnA1BnNmAtN1BxSkH2vrQpQu"
+  },
+  "MX2|init Ma.ins again (double init)": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+   "sig": "2LR5sFHMQKo5ziPBrCwFUsUpkbgvbuYc9tUP4LHhYsRY2Y3ZA98biD2pRjBbnF1ptEau77G65NoPoajq5q2D5ujt"
+  },
+  "MX2|init Ma.buf again, rent 3,000,000 (double init)": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+   "sig": "5x54q1u11b16CaRwX4d5WC9iWM2acGCHhteYPEX3HrgeFcT373nfmKVo7fH6ozCxqNaLNrZynn6PdFJm3YPJFE7H"
+  },
+  "MX2|dep Ma.ins U1: first deposit 1000 atoms (<= dead shares)": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "46hcyVrtF61u969XLHqKUueAd3socjn18MJY1oM98KhkjvQVqnEkevUtA7ywszt3fhNrBJFfrt4TJxSGQ4K5NLs7"
+  },
+  "MX2|dep Ma.ins U1: amount 0 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "28qrxHfvjzzA6bAa2vyaBsWQuxxPkxmus1pHDirK9sAkKrAGSp7LqQMuPtKEDAyeart7kQyJZtTGACzdU5qb3Fcx"
+  },
+  "MX2|dep Ma.ins U1: fresh receipt not signer": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "vjAaPxTVpCwu4LshxuoPEXetY4f1sRrS6shMau37HADV7SpPz4ZdkduqZL6iMeeRxVguU37XmgRmhoRLKATji38"
+  },
+  "MX2|dep Ma.ins U1: mint = MINT2 [hand]": {
+   "ok": false,
+   "code": 503,
+   "err": "{\"InstructionError\":[1,{\"Custom\":503}]}",
+   "sig": "2c5e8FUzXp19cDp78E66nbfvnHhvNEWFAe3ZSPyxtiwcP2v53ANWbRCVSxu6qdXx63mKnFh3oNBL7SNhsoTwFd8S"
+  },
+  "MX2|dep Ma.ins U1: source = U2's ATA": {
+   "ok": false,
+   "code": 4,
+   "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+   "sig": "2bNA7wGXafm845GPe8zKPtePjBFco2XQ2i16he6QLgX28g3SPv21pNa6kaHNzFq92tFGJZYWTeTxjaPDZkxMPqwv"
+  },
+  "MX2|dep Ma.ins U1: owner not signer (stranger pays) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "4vifnL3WUtXemVWVXohfKm3A6tVgdsvXDWiQ9g2Et5ZhsUGfHiAM9mpKtfGXKvjexQaV7iLyFm9N1NkHZUu72Tep"
+  },
+  "MX2|dep Ma.ins U1: market = Mb [hand]": {
+   "ok": false,
+   "code": 502,
+   "err": "{\"InstructionError\":[1,{\"Custom\":502}]}",
+   "sig": "3v1Nv8w9wjF4BtH3hywz7jikUBTLMmmCKHWoSMp9ABN3KbJHG3qMXnfvEkwDJVfXBm71GeUbH5SfUQTnrqMASLXX"
+  },
+  "MX2|dep Ma.ins U1: vault = U2's ATA [hand]": {
+   "ok": false,
+   "code": 113,
+   "err": "{\"InstructionError\":[1,{\"Custom\":113}]}",
+   "sig": "24DoM9mKoRiXFfV3X5eK4W6kHtXVxVgkGmayyuxUnZRKb9aCCGJQrZmdZACdm4W4BxUJfb4LC71i4qj9YxNoSNqF"
+  },
+  "MX2|dep Ma.ins U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "obT2XA1PgCVo2N2ZkTPqhL6RGVecZ4qJWP2L8K4CnDxfTjTprn6U81GYHbtMYKi5sEAM4yeTym3jzrtczVExyLp"
+  },
+  "MX2|dep Ma.buf U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4dw9YKEqrvbZ8AqXhYrCdXvZynrN2tDRrwK5PwMiNrYgacJPGHMZht8gQFQXpDQGWGX8ha94Lkep9bbB2SVsbSkW"
+  },
+  "MX2|dep Mb.ins U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3yYy7eF1zzZTcRwhdTJhGNp14p8divZwETFy54tynPWwAUobiVotqKg8sdfeS3djrsPiz6e13b9CQnLpvBjr9soC"
+  },
+  "MX2|dep Mb.buf U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2iXagw175U4eZWPpx8kmqDRLzNy6yrURWwh4ymUs22EBQ9hdpDrrnqrt7PxkmWqAhdKSbBLkj5Pm5fQjYkHn3eLk"
+  },
+  "MX2|core op 8 DepositInsurance $0.333333 -> Ma": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3VwQy2rvsPuWrTCCMCwJoVUL4Wk8XzgfHia5vJCF4jsKi14zzA9nxBBH4hcawf6HAaVyMxuan31qZAoTCrJZUeUV"
+  },
+  "MX2|core op 24 DepositBuffer $0.333333 -> Ma": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3NcjtPoccK1nFPvx1jfUSJTs5PnyR3PJMaN6PQmmHoyaLJQX4jE2hAoERoGjEGVsEyG8KAjQ4LouCWYeeQk4NT8w"
+  },
+  "MX2|core op 8 DepositInsurance $0.333333 -> Mb": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "irpmT8EC4SNz6SUfCifMK5GUwBaZjkXcm4fJ3ayf6XqTJVQoaJNT7q3pxKqgQbW895YXnkoPumExnWJ4NGvXQCs"
+  },
+  "MX2|core op 24 DepositBuffer $0.333333 -> Mb": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2EueCVycSxMSzS7g4eNJK84NiaXeCyjvCX2fKA6qE3mdAMQ5DDFihTzyr7ZGE7eJxXhoMmGUfiHfMCiVvE3po4oC"
+  },
+  "MX2|dep Ma.ins U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3RxE32aNoTu1M35eiGUJscoetjQCXDgMX77AoUeSu7c5sagDGXxYbEDxEiZ8L9myNfe6cy81GKDCJJZaHRaehetT"
+  },
+  "MX2|dep Ma.buf U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2cLQq7c8N6rJuGN8psNguTMx4W4TeTzBWEWs5CoTgNeuMzi4m2mKZeshVG1RsF6qfJy33RwLj5pFJV2cxryHNHfg"
+  },
+  "MX2|dep Mb.ins U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "31v9ioivpbFSUPFCFDAEhZ17Kb5z11tE5ZGZhnzgYdmupujhs68ZLJTWqMFya9uWk4ceskwvp9wmB6hnayfsdt4p"
+  },
+  "MX2|dep Mb.buf U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "9yrQMyHHToZ18kRb2Z7dT1EgwGwndxk7WfKB7R9WRe9zNPfjZ5D4F3h6NrKHHAAwUj6quFN2Y5ixk1KMLPa8n5j"
+  },
+  "MX2|dep Ma.ins U3: 1 atom (mints 0 shares)": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "2KwuArABPxtVfRMGmf7PGGv7DvvMmz9ZcfMBximqqhQAKafyvAUfZPcFbbTU64bhTh9kCucLuX7g8Zv1AuxXutqP"
+  },
+  "MX2|dep Ma.ins U3: $0.500000": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5n9V5mYqByxiuEWz1Cj4RzDJUJCFFtajmaGaf8wPJhLZFY8c9Q2m4esukUM8KLzV3nehq3w11AW2VXaS3qZnaeXP"
+  },
+  "MX2|dep Ma.ins U2 onto U1's receipt": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "bcgJUk7zjDdwqLPiRBemJTvZDYpvXYrTYTpAUwSvFPjmts3X4uXuSQVaURbMoadLzSs8a5A6oXCVkzEz24ZLn5x"
+  },
+  "MX2|dep U1's Ma.ins receipt via Ma.buf pool": {
+   "ok": false,
+   "code": 504,
+   "err": "{\"InstructionError\":[1,{\"Custom\":504}]}",
+   "sig": "QhL45gXS5ihXN42JsRV5sGvCKooRFVirvqh2eSGNFqS2vQ38vzDVKixo4MwGpLrz1yoWAiVG3biUCEdMSY4k7ta"
+  },
+  "MX2|dep Ma.ins U1: $1.234567 minShares = predicted + 1": {
+   "ok": false,
+   "code": 510,
+   "err": "{\"InstructionError\":[1,{\"Custom\":510}]}",
+   "sig": "28KWuRSaqjt7GWacKaULYdAEjdopdinHKtjaKNbrFDKX6ic8Yp6hCW4gdKWF2bGs1BStnUtF98M6X3yxaBpV4YJw"
+  },
+  "MX2|dep Ma.ins U1: $1.234567 minShares = predicted": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2pHawqTZxHTSDBYDnQkKKH11wAsUUhLjpARBKMNJCSJ55aWGrxXoXBEJ7tqXDiG55NrmLh6N4hz67sZc3s85X44Y"
+  },
+  "MX2|dep Mb.buf U3: $5,000 (for the > 2^64 products)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "36BhDUthKemTJ3gFwE2YC4VzjeDN5auvcGfk6kudhYaaJYr16vXWjSLzGqyCebPUkMRRt23xEe8iwWWCg8FXYu5T"
+  },
+  "MX2|core op 24 DepositBuffer $1.234567 -> Mb (odd NAV)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3zQyPvET1CXAsam1h1tyf8m1chbHZ2c4CCSt1FWfu7QrjVxJUuHbta3iRYs8CmscVkWae4cVBwftPycwtmJmmaah"
+  },
+  "MX2|unknown op 6": {
+   "ok": false,
+   "code": 123,
+   "err": "{\"InstructionError\":[1,{\"Custom\":123}]}",
+   "sig": "3U76CRJP8M5yyqFSA3BSLNySENjBdqZfQYbzCRjwmne7r3cbMcAaFY1HBYB83FP98NztCcK8bBs5oY6jHBeS4vuk"
+  },
+  "MX2|empty ix data": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"InvalidInstructionData\"]}",
+   "sig": "3An1Y7he3zZme3AFmfuhjikiEd1Lr2TM3y16WXJ7EbQQJ3xrUVJ9Z77kavD8ZRAPn2UCoQXcv9Axg3RG1795tDxg"
+  },
+  "MX2|req Ma.buf U1: 1 share on an instant pool": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "2J5XF18xPDc6yCyijF8RYWHaGeJVz61FNDNHU63f57y91AJyDBpRdAb8FGi3yaSTQDhVV87BB5SayfYyMAGQvLXy"
+  },
+  "MX2|req Ma.ins U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3Qp16rdoDhExm7Tp4f9H7wtmEjVfdGnYNMnaPf19Fj6gz84j2tT1kCQdVq2LacVMXiEM6kfoHTfNnZn7hgkBfD1a"
+  },
+  "MX2|req Ma.ins U3: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "438dAK4YzEvCh6ydsWDYsFiGFBTH5V5SQwgmss9ytR1MPiG8xhney9TWS5PBXy45c6VfM7ijS23NWTGZDMeyMGd7"
+  },
+  "MX2|req Mb.buf U3: all (shares x NAV > 2^64)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3Vjn1W5AP3wmW83B9gUTPFdgJrvoPnuJKT2aJCnWhf9Wdfpu9HxAXyATbxhHnRaKPSFtdGEMPqoUicBTgu5T9mgc"
+  },
+  "ML|wd Ma.buf U2: burn > shares": {
+   "ok": false,
+   "code": 108,
+   "err": "{\"InstructionError\":[1,{\"Custom\":108}]}",
+   "sig": "2c4WGrUd3T1grJ984638gFj3JyrzuCWTmDBe2JwdjBmxRRGGoWKHrmDTUK2GTBdvTz1QqvX1K6P2QrLryDW4h1oH"
+  },
+  "ML|wd Ma.buf U2: half, minPayout = payout + 1": {
+   "ok": false,
+   "code": 515,
+   "err": "{\"InstructionError\":[1,{\"Custom\":515}]}",
+   "sig": "5SmpqpQaLVRQryzh5xb4BSJPJqZkG9xaDXqt63UourLxATCnQXfBTeMWHhdemc17YVNg5c5A698Zdka7ACyf6fde"
+  },
+  "ML|wd Ma.buf U2: stranger as owner": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "56NRKeQXs9837Qo35f1UijD5AGEE46wWcVNCewN9RqutwFKi4kdFzhTpyA6sngayh71SmkY1RABG2msb4ev7t3Vt"
+  },
+  "ML|wd Ma.buf U2: burn 0 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "2M8S7kFexgeBJhGzn6wpG49pKo2ejvfUNy2ZedFVQBgWt6AshsNc9WYV35v4QvA9bMieMwaU7qrd48aVdSo3EFDr"
+  },
+  "ML|wd Ma.buf U2: dest = U1's ATA [hand]": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5tH4xpC8tFx3XbP45tcRNHd2uxKHgLA6XuRuTxJ2P6qQJucaZC9JdVWSzPmybovjq8dJATv78LYyiQTfvkVmfTz7"
+  },
+  "ML|wd Ma.buf U2: half, minPayout = payout": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3j8tMYuttPrH2UjEfNF2cGU2P2eaGZHgBkt1pmzn6x4vhiKcQmDbMBfuSta1WcLf45kPoEwwChNwLFQZEdxPMSvT"
+  },
+  "ML|wd Ma.buf U2: rest": {
+   "ok": false,
+   "code": 108,
+   "err": "{\"InstructionError\":[1,{\"Custom\":108}]}",
+   "sig": "2KrDGY671bDQjYXBoGGKGfZm2UNQML14EffrXiTT6qvGp93nY4NwtiLVAugvow12JNC615XHTLN1qiNeZSQgVaDv"
+  },
+  "ML|wd Ma.buf U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2baDUJwap2JHUbXkjLTFiHasmECXkUovjWyoFLTLP5Y8m734feGh51KNQkkAiMU7pK1cVcxtXG4GxzNZs9W6EudX"
+  },
+  "ML|wd Mb.ins U1: all (instant kind 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4MT9CgudiSr8VuaHsoUSwjmqo32X7kbco6m6MaexTkwZhmYC8bpcshUH3vySCZskj3NsWDpVDDxXyJu127YUCyFv"
+  },
+  "ML|wd Mb.ins U2: all (instant kind 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2ppybenyNNTyuwF5HeXHcuTSMnQEDor4RtTYNewv84Xi52ndKkgbrRSGP9schPgSBa23rcGxG4Ba4S7z39HMpEtG"
+  },
+  "ML|wd Ma.ins U2: no request (511?)": {
+   "ok": false,
+   "code": 511,
+   "err": "{\"InstructionError\":[1,{\"Custom\":511}]}",
+   "sig": "SQFaDMnhA5w56KLucTx4FcBMUiAKwLybqtuGD6vjokq2G5hGT9qTt212ybSGV4WBYuTCdcBY5A7Tr61XcRXN8Pn"
+  },
+  "ML|req Ma.ins U2: half": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5Fm4EiKJKsSnWqTQXWik1QDBgjsYnacHkG8GjJhDnSG4vjTasQTNcxpEFULVCBwqcf7k8zwa4RiAJF7FuvfZy1w7"
+  },
+  "ML|wd Ma.ins U2: burn > pending (512?)": {
+   "ok": false,
+   "code": 512,
+   "err": "{\"InstructionError\":[1,{\"Custom\":512}]}",
+   "sig": "3mBG54joHftHqjb31WGDac8ycYA3vat2R1iyXDQDKgV8pBVuGmbj2x71MiH2ow3UVcZGCVeQcVHmpY9KeEHo8wjq"
+  },
+  "ML|wd Ma.ins U2: pending, before unlock (513?)": {
+   "ok": false,
+   "code": 513,
+   "err": "{\"InstructionError\":[1,{\"Custom\":513}]}",
+   "sig": "2pQZaWbYidu4XQyW6ABaxQAnWzuoCCCzuGLRGaAnSTHGmtcPnC5rMULGxEwsSid4v1q3vsMCjh1mSP2Bs1qMyTLM"
+  },
+  "ML|cancel Ma.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5fbxKdKsvZwR8NnMg19xtWrAZ7buVA3AjhGHmniLkJWRFDKk9p6dMexixqSpxGG8LVHRCuKti3WZh4iPQaL1R1tY"
+  },
+  "ML|cancel Ma.ins U2 again (nothing queued)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3sWn6mEjjRRMxRA6RZ9aorJjrbN7UE3hMpb7oHn6cT2H35FBE7pPCC994QWygh3LTWs3RojTF61qqWkSqmJ31aou"
+  },
+  "ML|req Ma.ins U2: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2CRRmrkCPxfL9hWb5QBct6CTdf8bcBiRVaVx279pMVh9ji6B9uW5Mdm1UmvZfsy3QBz7qyXa2pUfbd2mD56a2He8"
+  },
+  "ML|req Ma.ins U2: again while pending (514?)": {
+   "ok": false,
+   "code": 514,
+   "err": "{\"InstructionError\":[1,{\"Custom\":514}]}",
+   "sig": "4Qmiwc3P24WiCMUdF2mHN2GJngXgTxeDGQxvS7p3QvX1ZT3mtRYh6taPdwYtif6Npwxabxo1UDLpSjBVHb8HjHQg"
+  },
+  "ML|close Ma.ins U2: shares left (509?)": {
+   "ok": false,
+   "code": 509,
+   "err": "{\"InstructionError\":[1,{\"Custom\":509}]}",
+   "sig": "u1KZPffCpNgtCssF8CS1Ero5o5MwuE2We9uRDS4BkCbSqwdMSnDxNcN95TaD6YCY59YPptWLUMFaxJVz8xL3ske"
+  },
+  "ML|core op 8 DepositInsurance $0.500000 -> Ma (after the requests: the caps bind)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "23cNJRxyeYykMKp4DCq7pSfcv6YMrcDada2QcHxHC7K6JkmkAceStFtWHpw7KemnxFFwn2vZ7UNbUb3pRTP3vFZi"
+  },
+  "ML|wd Ma.ins U1: a third of the matured request": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2aji9m3Vy289Hvm7vSwgPTSkNepunUcuwhWccUjS7DwiBq7ybp9iSuThgKKJ44Pgxq2dKHyEWWwVgnS4EXvEudkc"
+  },
+  "ML|wd Ma.ins U1: the rest": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5x24LtcmVhk3SxG8VmH85ZrHm9LULiACznrjmht8hu1eWhVuNXsYrPn4mUGdPpXmQW3DyQQkTbAaXESPaPKLsWWi"
+  },
+  "ML|wd Ma.ins U3: all (matured)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4evbm9vyLJMMgqadc7EBnSktha2PGkwsB6LhRu6rQswhU5fwHTrajd1xC4gfMLm8Bjzfhp2iTxNwZh1wJRFVUyXi"
+  },
+  "ML|wd Mb.buf U3: all (burn x cap > 2^64)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "39rrTkUH9GQCSmuLNRqo6gjiCifuYeepuQFNmWFNCqzr5UcZP8JAgnVxnFjNzH8qAH7Fpv6YZwTKxuV558WYc6cR"
+  },
+  "ML|req Mb.buf U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4YcJoxj4xFJdUn26eo47KnBF8YdXS57tXWpwKWPzx4K3vxZR1M1DrSKpTZSWc17gZaZnYfhQALhUYmBiVw4ND3Ez"
+  },
+  "ML|req Mb.buf U2: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2UADDNGZ5g9V5VHd6pfBaK56RBE6My4zcX8EmGKPXVEDRoed6x6SBP5LQ5icjxQSRecU9xvNH2aKU4ysTDFkGm5n"
+  },
+  "ML|core op 24 DepositBuffer $0.100000 -> Mb (caps bind)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "34ZbBmF8izy5LEa8UBNBKzRrNMAm4VAp61WW8Uwzuvajy1vPCrDK752ZZeYbhag5K3vYwjyDcbEvLnRP4VZ4fiWH"
+  },
+  "ML|wd Ma.ins U2: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2iwP7Y3LuHJiTKK94nhvCBnGXrShef35FLADHSfrsqp2kdvaWVnZVtCG7z6p1kbnKBe9NAGDZinemDmMDbXVqdeP"
+  },
+  "ML|wd Mb.buf U1: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5AaiPo3MU5pM9oaPAcfR1WWSpCJvzQTJmmV2LAjVV2vgwpmuuKF7mr4au2sSM4EbuQG4cdGomt7dmqijLWHEmiuD"
+  },
+  "ML|wd Mb.buf U2: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "39QkA5sJkDuQvPAGJaQUnBMKRFXZ9n8BdHMJFMVTPBMNF6DcxfTQyYtdLZf1giyr9b4BwusY4YRnvcRCiqdUdxEC"
+  },
+  "ML|close Ma.ins U1 by the stranger": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "4HsxrdGaHLfE329Ms9F5v1vEa6kLDpU4Sf1Wqo6ycV7hBGTJnpWGm2N9X6KdFNA525Up37T6FqTqW5QCL9EVpV78"
+  },
+  "ML|close Ma.ins U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3mfv5YbSfXW2zzhz1fJtnS9wCJeNUxGgf1zPj1aegYHi9vA5WiYfGenBGsisrjP1oiPmnuARWTSuQXQbuJBT6Wqi"
+  },
+  "ML|close Ma.buf U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4hFWgyzAj1Mqzz94DV6NzbiWWtmXggcPyf8koCLP55sWiEx4taqQSobjMD5WxGgqAYKT9f6EQUKcbK522ZwokRfm"
+  },
+  "ML|close Mb.ins U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4HKXAGu8GuV3xULkmWtbiQVnuFaRryovqDgNC6cnyB99oeebF6KP7v9VoqL6roZLBVnA2dvpPPKZzxXTur1qpUxh"
+  },
+  "ML|close Mb.buf U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4pQUxvnq8dtpPoT4YLQTqP42K7EcAJreMcQX7osERLWxptU4UoRjkFF5f1yj2ZFMkdnubrg7A2Vg2fz6R7XP8fNo"
+  },
+  "ML|close Ma.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5df91f2Ga2osJ3BGJij1RbjJt2rxdfkdsDWAhQk8JFhN83JwTvKLc832kNPuq4k7owrvkVjNxRXX9QkwXgZYfEjQ"
+  },
+  "ML|close Ma.buf U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "57Qept41ogjvz9eSbww83JC5k8aVDeyKzi8tPyTzgrz3TFyyjLunNYNdREg94iCjNEYsB2bADCXtRYQoPgKR7UDJ"
+  },
+  "ML|close Mb.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "Q59FzKh6sB6J2hZhT52nEkUVCmP2M6NjW1VFsrGDxFGJdZ6kjgUY6As1H7wXdvNQ4KhwDVxFeRAVy9EgszVMJ68"
+  },
+  "ML|close Mb.buf U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2MEeRi9gqMMfNuBhztniYAxVfCoKokk6rPtzuyG4pRyNxKtezPaRVWjt2P91m5oCiKw3SMJFkk3DcdWvxRRqSvPw"
+  },
+  "ML|close Ma.ins U3": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2tDRLEcicABz7cUqYESbRezc9hChKKkeHuN63hAL3z3UHKeBgkfswSqbAHfSL3Ry2zuGnv5pig6wkKeWHsPLjK3B"
+  },
+  "ML|close Mb.buf U3": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "rBHtPyDHRNcCmP7P9rgmn7JdX3r4MHzqDy7hbAEnBaXPT6P4yYzKKxGdf8RQRpHChQrxrHvSuLCmU54HTfP2kAh"
+  },
+  "MA|init Ma.ins: cooldown 7 (PDA != market.insuranceAuth)": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "4dYfYEfqa7XZHTEdvmqJtxjw95ZSZQw2M72iCJ2Qjrpe9a93RDyoNyxi9x2qjDVC2opA9LRRphe25sp9XVVMTVKz"
+  },
+  "MA|init Ma.ins: percolatorProgram = token program [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"IllegalOwner\"]}",
+   "sig": "3RppzFYkP7VKLKxzaoaqkx6nVcRQvwxXGxLVJWoghfkk3efzuheem5JaYnKtaAWjYELV6s5KXiiNujtKUdrCfT8D"
+  },
+  "MA|init Ma.ins: dex = Mb [hand]": {
+   "ok": false,
+   "code": 501,
+   "err": "{\"InstructionError\":[1,{\"Custom\":501}]}",
+   "sig": "5GSEo4M1j2dZCnjFtXa61ngS8bj3ZktxxNxTf4uHtUm61fR7MoPRpv7b8VxCvC8xxummsnbUpMA5anzsgScmDRG7"
+  },
+  "MA|init Ma.ins: quoteMint = MINT2": {
+   "ok": false,
+   "code": 503,
+   "err": "{\"InstructionError\":[1,{\"Custom\":503}]}",
+   "sig": "4sGY77fFLKbJGPZw5cDdaBZ6zobXTp8oV8jYzWDEguuxAeA2KYpCgZZtaxGyaiPtoSbreEKxrMCGkAjwmMFXqZws"
+  },
+  "MA|init Ma.ins: market = Mb with Ma's PDA [hand]": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "3QD4ig8g2ZaBiFvt48ukzbMjBsvYHN3xksJnnkEP7FePySKXZ1TkhkJLkVURcSP1Y7Gyy4v6WHCTNn2K2QPZtKLw"
+  },
+  "MA|init Ma.ins: cooldown 1,512,001 > max (own PDA) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "kjvBSTrL4tRgWYKbSE6f4xid6o2KEkuf8kEUgqJE2812L6CKY6jtBUjBT8PCbjpPw7NmvPFEqJhW2baVbV3vcpK"
+  },
+  "MA|init Ma.ins: withdrawDelay 1,512,001 > max (own PDA) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "52fxPbmok3Baq8eFhXBn1Nwh5kcpcZgZvxY4yZNpHpY5ptWzctVdaMSFBdSstdGvvwTj9qpUkUka8uHSKFuCYs38"
+  },
+  "MA|init Ma.ins: rentLamports 2,039,279 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "5J86tPggM2bamNQgj4CjT6DG6cR8sT2QtpcpxVqU1MXwcibFxHVtcj22yoKCkiECy6ugR8U4k42WF7GHKYFo47LG"
+  },
+  "MA|init Ma.ins: rentLamports 2,039,280 (< rent-exempt 2,060,160) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "2X1GZfsGQQaW8zebBxWsTetZFeK9YyE6451gpyzTRpA9VwsdAv8GTkXewc1PiBYbt1kxRWei4Zc7TkzkhjyhYCMX"
+  },
+  "MA|init Ma.ins: bump + 1 [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+   "sig": "4iTsWvoNd68YrLWpyS1Vf6oZHwMnrvAkoxftuNFagGhAUBo2tWgjYbCpMYgaou14s35yQv7gM3RepYjELKG9jKTf"
+  },
+  "MA|init Ma.buf: poolKind 2 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "3CFsVoWFvjLzSEwPidjL3Eq7agV8Z5oRMX4zu8HhWxQ98WDAJo4F2oRzrMUuAnkGbTRxoN8aFbuunHh6qoEKdHQx"
+  },
+  "MA|init Ma.ins PDA with kind byte 1 [hand]": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "3peji8UzGtL3XXt9Rwz6p4V8D9B2NXUdxNB3bXaLjiRvXq1DjDvNLvWGLY9sBs27ENKpvLV4yMuzCCzSnJgwbYSm"
+  },
+  "MA|init Ma.ins: 17-byte data [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"InvalidInstructionData\"]}",
+   "sig": "5wBfrqjBx1QhcX8CFDMkgE9VgNHqQdmdRq9W7KsM7pRM6yWtaPSSuXMyai9JjNxkXRvnocZudd9BSdHh8R7hD77z"
+  },
+  "MA|init Ma.ins: 26-byte data with delay 0 (PDA has D) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+   "sig": "5DgcVJBENUvi4piodCSd1pBsD6t6zcqdcUhbuTeGKHkyNJ9bRRViKS25j2SxWR9jQeDN66eaDqdCBwmuPcaHYGSA"
+  },
+  "MA|init Ma.ins: system program = token program [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"IncorrectProgramId\"]}",
+   "sig": "bdM17RPC84LTPcpHFY1vdc4KkRSnDmBNiCnT5AfUS4JTHicaBYm4Jjfz1sH68nYJjP6a7yWjeRP2DErz536hbkn"
+  },
+  "MA|init: market = wallet U1 (not a Core account) [hand]": {
+   "ok": false,
+   "code": 109,
+   "err": "{\"InstructionError\":[1,{\"Custom\":109}]}",
+   "sig": "62oYX6zDPAA3eTEjT4qQfbVWo4mijhNsXhZN7teHYzkb1St5DBNGdGgFQrt5pKDW6B91WNiLTuVJm4Kze9vxmUFV"
+  },
+  "MA|init Ma.ins: payer U1 not signer (stranger pays) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "3vUhLCrWLfMfoSoNXGuEuCCr1RYLtMUsvgFtaqhcuo37QsWQVrgkvGmBZ4rN5NGKK1h2MbN2xQxaLQ4WBtZSTyfn"
+  },
+  "MA|InitPool Ma.ins (kind 0, delay 150)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "61Zw36cQfE3zU4ktJZv7AqkiypogKGQx6Fj5dJ9SrCZwdaqSvTypLqFTQbcEPwew28JoNQvNa7pxoCup2GvDagdT"
+  },
+  "MA|InitPool Ma.buf (kind 1, delay 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3BciVpWrWdw6j4wQUd7zfo8WyEDrq9ZFGmLiimgqa8UGpu7ESKaag36QTcxCCRUdyFd6A9aYSSukg8Z28eYNVeqc"
+  },
+  "MA|InitPool Mb.ins (kind 0, delay 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "DQeuLAasHcK5LAaPgqBhXnSjsLfZ3HuycYoz565dvo87yF9BzJdREa4wadB3DKR2Ko6rQu547gXdpLXVKL5WGu4"
+  },
+  "MA|InitPool Mb.buf (kind 1, delay 150)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "63qLsuBH6TrFTL3LzNhpQtvK4wtKa7emveDzQ24FmDUd4vuNAD3UhGTN5WY4oMnTxF3DnAAb5AxffEumDzhpzFXt"
+  },
+  "MA|init Ma.ins again (double init)": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+   "sig": "5vEU2xovBy1j2cXAMUQTBoWAoAK7H3rc1Bu2uXgfDgUjUd1pxKdFpgm9j1yVvcsKzjQGqLp4q38SRc5qswpY7A16"
+  },
+  "MA|init Ma.buf again, rent 3,000,000 (double init)": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+   "sig": "9MMEAk5bSQyKcyNeNvjC26A2iyyPxtaRyoBc6oxNmM2imTfDvzPnMeMM2zopi34KUBVLgDeLsvy1YZG6YHqzMgs"
+  },
+  "MA|dep Ma.ins U1: first deposit 1000 atoms (<= dead shares)": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "4sDpWt2vimBHhdgCRCMTTBupFAtPb2TQBmdydHyVTNmm9W9AcmSD7wodE7LnAXwq8FKg8dyHRUfwSkg5SdTM1ho4"
+  },
+  "MA|dep Ma.ins U1: amount 0 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "5iXySrKJwo1vNe7hFy7iT81UU1ncbpMttvq3pVMkj3ux6n6xK23gX4KfuvyMw8yZdQiw4sBbFJyozS23PRbE8pQM"
+  },
+  "MA|dep Ma.ins U1: fresh receipt not signer": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "5adaFH5pN9sbVtKFUhoSm8r9PWg6yRzv3HGEjcFC5ACJJnPAAYRwMfpLcdkmV6nA97mrVRDMCmpgM49RANXjRuNS"
+  },
+  "MA|dep Ma.ins U1: mint = MINT2 [hand]": {
+   "ok": false,
+   "code": 503,
+   "err": "{\"InstructionError\":[1,{\"Custom\":503}]}",
+   "sig": "47fS3M2r5VmU36uT1uWV6qr8VKokxQzrAQeaaWkxatGNZDpd5driGqNQ2N5ao587avzSiyxhzzUpgFmpZP1FTcp6"
+  },
+  "MA|dep Ma.ins U1: source = U2's ATA": {
+   "ok": false,
+   "code": 4,
+   "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+   "sig": "2B9SVzqR5fZpGkCFsf6RLwGWHWz42JQqsdbFcwkw1e5evEHQhdasLBkvN5qq8THA58pWfTPbg7QUKc9QaVF3bpWe"
+  },
+  "MA|dep Ma.ins U1: owner not signer (stranger pays) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "2ezgPQmgRwcTfSLfa6wrpY9AkVQjKipXdN9HP5PFpinhA9xR5vKKZJnQwVdxgNnZqizty5zMNG2XLkWKVHyLjmzf"
+  },
+  "MA|dep Ma.ins U1: market = Mb [hand]": {
+   "ok": false,
+   "code": 502,
+   "err": "{\"InstructionError\":[1,{\"Custom\":502}]}",
+   "sig": "cAycjhikEVjt1zuabD8Pv7UgiuFRw85fuZknj26ct4ni3t9qxShnGfuFq93ezHcvijiFAQipkwgNxehX7kx8oxo"
+  },
+  "MA|dep Ma.ins U1: vault = U2's ATA [hand]": {
+   "ok": false,
+   "code": 113,
+   "err": "{\"InstructionError\":[1,{\"Custom\":113}]}",
+   "sig": "31DCv6cqZy2rQnoznz1gQYmfuF91FwU1VJW3UYNVKrt1HG2LBk5E4hFq96XbR4f2akAnPbfpZ5uZyJ6iS7V3V5eR"
+  },
+  "MA|dep Ma.ins U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "ju2Pi4uwGDpNAhCqguwxzLGzsXAKAtiopeo97fRuG2a7Gz5YC7W5mhgXDQYjpXdm9A3evzkwVUeLUPPbjtX7KQP"
+  },
+  "MA|dep Ma.buf U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3Wp93M6r1Fjn1HcA4WgejxfUTthaRvSNH5NhA3B49LE5sk1eoD6UCKLR7LEZLaiocZWV8RHXCK87mpMW1sGZv5Fg"
+  },
+  "MA|dep Mb.ins U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3hRsR6WjeioGxnX1KSL2Uh5Zh56Ht5nTKVeUGzLXwv5uJr2hT28kJ4ckWdc5B7h14MM1udTnxobyMtS1MzMgA9B8"
+  },
+  "MA|dep Mb.buf U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4EiNV3YsRr3vpxQatvEXrboi9o5UNtLgeVqb4LPrFNuWMvExzA74cJfUL2nG3bhM8WEtbhevqUKFWw7St4JvuL15"
+  },
+  "MA|core op 8 DepositInsurance $0.333333 -> Ma": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "dfQqdpC8LpEMFUx9in8cDqcGB3EYVgXfTg8f5NUNKcX6McEFsdiFK1wwWu3R6cG4Cg4xEhmiqwXTU4sLNQi6rRv"
+  },
+  "MA|core op 24 DepositBuffer $0.333333 -> Ma": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2irjZj8SF8Kh9ou8PCGgGTkf8S73XB9woeWunLmFCMeKEpTusSuhHKiZjHCqrK7RX68NtGcN57idggJWj2WSsyVF"
+  },
+  "MA|core op 8 DepositInsurance $0.333333 -> Mb": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2oT98XDRw4c3E6Mf9AxhXJKrfu5HfMxW7qerGpN7C334UND5p5Vhf96fa1wq3uaAsTr7S56Bu8CyaX1GWxRNwxBB"
+  },
+  "MA|core op 24 DepositBuffer $0.333333 -> Mb": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3FaLfrrFH3XYDcYhNdxEsBJJqaFswvJkvMGEHTxemfdVAjvcaeB9iFLZyzeEYbKuXTgPLGK6SkNREGVBfHZGNwKZ"
+  },
+  "MA|dep Ma.ins U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5wCZzBfGihXF2UYgQMaE9eaWofoFYkwwmUTb6MSmfDwLA9wa2iF9di4MtZpCMymFFgLXqDEPYUwRdgQhcXn6Lbg2"
+  },
+  "MA|dep Ma.buf U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2Fhe6c85nD49pm5MRJ5F4hnrRS2dmc4mrXDagGgMPuufAnsqpbqYgb7EgRNmJPNSSbAgfRG7sM3V1DhVPJck7cw"
+  },
+  "MA|dep Mb.ins U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2awvK311WV9EPN1MyWgfddMuLWfqtmndPNSoUxj795hpDjEC4CBkJkVjRMAeLTB8zYW357suPM1Thk3Wtk3XF4To"
+  },
+  "MA|dep Mb.buf U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "bFrNiTiaYoBisKAkGDErdy917ydNooza1a6j1UkAotZbD1ugQqsJ8HqTgfXEo85ezvkBgceW57xKJFCVt8RcCLU"
+  },
+  "MA|dep Ma.ins U3: 1 atom (mints 0 shares)": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "2GgvyCD7H92V32T41mTee5aAVbb9C7wHyZzc2ubQDremQSvhUYHgLXjPTNq4DUb2B8kPuoCKEZco6a7xho8hexEu"
+  },
+  "MA|dep Ma.ins U3: $0.500000": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4Zi2RqbxYxK63nEePcq2X7hffHtLj4XLAwjYqijaKcNnG3FpRGLvwoYEHyFZtPJNELi2zdtoMvJtKk3GaoePMFik"
+  },
+  "MA|dep Ma.ins U2 onto U1's receipt": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "5Y2XZb1bc9djVvPSCxoXbnq7nG3MnRnC6AkkJ2Pj3R4a9vKr3SYJ6cJiQVmsyxvTBzw1sWq5UvX5SR6iwtvNUC1L"
+  },
+  "MA|dep U1's Ma.ins receipt via Ma.buf pool": {
+   "ok": false,
+   "code": 504,
+   "err": "{\"InstructionError\":[1,{\"Custom\":504}]}",
+   "sig": "dkAxQWQKsE5YmrndduNnMg8FC8tZGdocmLADwnKY6dDm7px1yWYDPhyes6oBrbXMzBTvA7TECvN8y2gwwzMD7c8"
+  },
+  "MA|dep Ma.ins U1: $1.234567 minShares = predicted + 1": {
+   "ok": false,
+   "code": 510,
+   "err": "{\"InstructionError\":[1,{\"Custom\":510}]}",
+   "sig": "3D2wcFkSbV6KyyQPCTaDBYQ3PZqJxnbQdNcs4cdFrvzjR7Vsc5MyJ7WkT4uYamSdeiGaAH5XBEjjw67i67RkiYaQ"
+  },
+  "MA|dep Ma.ins U1: $1.234567 minShares = predicted": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2Qp6vfjoo3bTGkvHcK53ZhZZkwSiK1KGseSfgDQXu53tzyLuGYnteq6KinKvBtCRQFhgP8thXBp53D2gCvFffcwH"
+  },
+  "MA|dep Mb.buf U3: $5,000 (for the > 2^64 products)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5hdY4pdMAa8sUuByytjEwxf8RgE2eKsqkRTGbLAgr21LoGArjSnmf84YS1jpPJb8HcTcKghRYu9a8pTvcse9oGYN"
+  },
+  "MA|core op 24 DepositBuffer $1.234567 -> Mb (odd NAV)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3rLvyJV6F4F6qDL5N1vYV82Jmc7SnrbntZ2tyeTKPktq9ntuWg3QpkG1wtuLKaxwNBYLtFqE1CA9MvvLkCwpr6D5"
+  },
+  "MA|unknown op 6": {
+   "ok": false,
+   "code": 123,
+   "err": "{\"InstructionError\":[1,{\"Custom\":123}]}",
+   "sig": "5d13R1FsWDYp8j2NxsbRMBLyffGj8soJgR35qMX6434LqAFx81N3hxxkpHMqUy6qFDoxbARcCEtW8m5WTVKhgmcK"
+  },
+  "MA|empty ix data": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"InvalidInstructionData\"]}",
+   "sig": "9hy4dKe9cpP5JJWkgnXarsP47hd7grjdFdZvjxVMujLvW3SMNchSNA2RbSaiZT7gFWKzxgb1b2eMhZUQV8qR6fQ"
+  },
+  "MA|req Ma.buf U1: 1 share on an instant pool": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "2u4fjaqRDLC9Vr9eWNGF6wCnyjnft7EX112GXPX6zUH6RL9yU5Vj1zY74GXREXYoKDzfQY1W3mNJpGu8d9xU7FTe"
+  },
+  "MA|req Ma.ins U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4ZGs7nTs6oyTLjdF9E2FuBByxH2U6zFFuoudV4rahs9k4QEjcPRDBJZEUoTtxgj8AZeQGaeEgKNZfkEmjv9zrU3"
+  },
+  "MA|req Ma.ins U3: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "gmS23xvwbA448rb2hmBfLhA4ymXJ4APrtUJvMtZxavBZj2hEPVV7Wcue1hLs8t8xPseVXW5PFdYVdoxP6EfZia8"
+  },
+  "MA|req Mb.buf U3: all (shares x NAV > 2^64)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "VxM8U3NLndmoqu1Dq5Sz5PTRBCFnBWQREQamF5AfQccJ783d5LsyAg9GpwbF2GtRUvBrHhWyxk6rCiEbLSmK95G"
+  },
+  "MX1|init Ma.ins: cooldown 7 (PDA != market.insuranceAuth)": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "5EWDBd5AtTAiBxVapr22p2hztp6HrGNWAGyTf1FNnZGjEzKA36Lwek6LabyHsB2wb6m26jFfFgUFCzdtwd3VTXk8"
+  },
+  "MX1|init Ma.ins: percolatorProgram = token program [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"IllegalOwner\"]}",
+   "sig": "3a3dnF2zwGpQLAyJd5nGcNxH7WGCtiDdgiXHNLXgArSQPX4xuBeheD4pScFvgSF7hndhzW7uoQSX97vwqCA7C5ux"
+  },
+  "MX1|init Ma.ins: dex = Mb [hand]": {
+   "ok": false,
+   "code": 501,
+   "err": "{\"InstructionError\":[1,{\"Custom\":501}]}",
+   "sig": "2Ezv6kXyeMkiQuW1j6rtDsuBiCbBS1Qz6e6uhM3W72ZonzG1MtSRvFKhjooa7mZ1LnDa3AEmZmzzCnTRPkvUfmL9"
+  },
+  "MX1|init Ma.ins: quoteMint = MINT2": {
+   "ok": false,
+   "code": 503,
+   "err": "{\"InstructionError\":[1,{\"Custom\":503}]}",
+   "sig": "35bSSKYabhtKrLBPNLCujjV2zKBwZGLJi79MmeXUxUoMHAnYXAiAENgk4AwjMUv8PxE6WF2kDChnLrHDMiiqfSMi"
+  },
+  "MX1|init Ma.ins: market = Mb with Ma's PDA [hand]": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "BEvTgj54Xat1Dv9X85sSC2p7Eu6bhiepCdTKKshJUYKCG7wBdfDsWE9HLHeBGrtJZeDc3UDMYASNHHFEwnfJNXb"
+  },
+  "MX1|init Ma.ins: cooldown 1,512,001 > max (own PDA) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "4gf6C1mdmr58o4uwpmxgKTrtgpCwBY3hGsAFrdcFRNijx9ueDVRoKe4BTzdVGYUjfDiPduYZjYrP7V3VLSypetE"
+  },
+  "MX1|init Ma.ins: withdrawDelay 1,512,001 > max (own PDA) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "4f8wg7DSVtgGYwEmjnrUGCmPofCkvQxQL3ECyhKhZJSVVzPevrWmZG1Xm4KRuhqufETRZAbGZ2cukBUJg2tFzGeX"
+  },
+  "MX1|init Ma.ins: rentLamports 2,039,279 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "SmN9G7jpekadYKJq782nLErLrpP58UoLhWw5VG8GaLRvFq5A7enCUvejNvrVEbXEyAimLJUic1oty863QmzcD1G"
+  },
+  "MX1|init Ma.ins: rentLamports 2,039,280 (< rent-exempt 2,060,160) [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "63gULqXdGPtrvN5sPzrD8UkD6nNkeLLUWWxHycUDpnHibQFoGzJNheBVQNKMasB8PSRFDwbRNqDHXfEPMPE17RAJ"
+  },
+  "MX1|init Ma.ins: bump + 1 [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+   "sig": "ZHaBtVT2K9F3TtYJskUfkA5Q3oYnNDXPqicPdFy2BzNimb7AW17V5pD9CgzXgZwCbG8xL4xzgrJG7ZsWsTALZ8e"
+  },
+  "MX1|init Ma.buf: poolKind 2 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "VhcLujBLBWKm5jT5uWX5S3BidyzpYfEKEwxBFErsxShvH8oJZdQgka9aZu9Nm8jLtAjPkoFEdGMTpbk9bbrmNLS"
+  },
+  "MX1|init Ma.ins PDA with kind byte 1 [hand]": {
+   "ok": false,
+   "code": 506,
+   "err": "{\"InstructionError\":[1,{\"Custom\":506}]}",
+   "sig": "51jDZ7VVpBuLBNFqKEKGuNZdzgM9M2Ki7H2D5JVX4kE6griu7Ay6o9hV2RxJ4CB2bsj4vYqaFHmBJbc3hsBqk4Pe"
+  },
+  "MX1|init Ma.ins: 17-byte data [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"InvalidInstructionData\"]}",
+   "sig": "2iSPLirxzFVK8yvRRnDqutaiA6fcUyBU4U5m3rFHcMZUdeF9TwC5jMmXqtDJShKQac2Wxc22ZGjWwWkmjHrkyYab"
+  },
+  "MX1|init Ma.ins: 26-byte data with delay 0 (PDA has D) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"ProgramFailedToComplete\"]}",
+   "sig": "48jaFvAmkRoNQL46S4Hza7oN8FyTBCrjWbahSF5yLssokskS5aukMUtu66burcAwod8KTjNjQjHvCrbCasEG8CiC"
+  },
+  "MX1|init Ma.ins: system program = token program [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"IncorrectProgramId\"]}",
+   "sig": "2ryDosa52YUN3mNf9eQPYjKYzDYMXY64UYqS8J79173hXfnyqygQ6HcUxhzJwAsUnwHMgEPVNDxQEmKde3RKckiU"
+  },
+  "MX1|init: market = wallet U1 (not a Core account) [hand]": {
+   "ok": false,
+   "code": 109,
+   "err": "{\"InstructionError\":[1,{\"Custom\":109}]}",
+   "sig": "3P1Ly9gwTvnqUSrZ7qaE2XuiGeK5SK9JRt8v7KkvY3qtypNoCpPWsNjus5UpdjAARBu6Mq9DWf6HpjWjZw9yx7jN"
+  },
+  "MX1|init Ma.ins: payer U1 not signer (stranger pays) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "47egFEptp6GPr81udq6j9G6pDcRrSZMp9GmjhX2udtQfQ6WVnMnQgeouWpPFewnHoqRpYa6pQ7PniYFsHWu1zVLX"
+  },
+  "MX1|InitPool Ma.ins (kind 0, delay 150)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "ctKPdeEgNAVeBxQ1dm9auSgKxZDsyRqzTr9DYuZbzinvTg1J3iBx3B4pzRmaP2ZCozL6zsSx1sRBUGb86wuuZjY"
+  },
+  "MX1|InitPool Ma.buf (kind 1, delay 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5YuCX2226NjQh8zeGxNBKcQrCUdmqsPVfYhdkdj9VRmSeBVQsfQZJtt3k5y1YhQeopuQjTdweUjdtvqk54s4uRFi"
+  },
+  "MX1|InitPool Mb.ins (kind 0, delay 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4TQBGfukiNf6MnNemz1uSXPDB6H4CUXCXiEZAfZiNrp7LXpwgs2WHjGctqvpsRnmDoUW1PV8afJnKXVEyTvQvHeH"
+  },
+  "MX1|InitPool Mb.buf (kind 1, delay 150)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "Q3SYL4Usam4s8ovFiEUxetgS1uKV1RKSmRRgwqUKp3sJsNBSqKavNh3uMgMV2iBxxNZTsXp9Z5hZ9xzSRECmpFA"
+  },
+  "MX1|init Ma.ins again (double init)": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+   "sig": "2gbdpL1V5jduHpTc1jE4w4sVTmrRoEdNHWd29DhvUrGPdSZMPXtAgR2EVN9UL19FLPVfxCwyT4137oBsNoepxxp5"
+  },
+  "MX1|init Ma.buf again, rent 3,000,000 (double init)": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"AccountAlreadyInitialized\"]}",
+   "sig": "5ugAirtDSG2kPFv1x8BERdXPieCzC1BtphhFiDLQ8Xirb8uSmszu7LPHdzcHQmn5GbuE93T4ug5urWgDAz38dQyF"
+  },
+  "MX1|dep Ma.ins U1: first deposit 1000 atoms (<= dead shares)": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "4YQuctD7wJ99Nb2FknmF7fMqL2Cu3w9mwg22Lo69ZdpWxokRm8d9ZKcWQqg1Gx6UfqrnTPdmdvwuU5esaG6RJf6B"
+  },
+  "MX1|dep Ma.ins U1: amount 0 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "ZHckKNm2CBX3w4iruMRMpNBNC3utXVouBUcdDySoPUtrFncJsswNfRKeM6GTpCCSDMuFGJeGaS85rgVHZdSLann"
+  },
+  "MX1|dep Ma.ins U1: fresh receipt not signer": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "P2uBoVPuhFZt4g41vnnZUPn8WRSf2zo4ECcUvKiDuRTJPZX8bVPGRn3tL5aui6rQAdoG9hjuyxE3rdK9kfRMRed"
+  },
+  "MX1|dep Ma.ins U1: mint = MINT2 [hand]": {
+   "ok": false,
+   "code": 503,
+   "err": "{\"InstructionError\":[1,{\"Custom\":503}]}",
+   "sig": "4y93pmz3zKe1UEkAucU86cUTU7YythLU1zdZEsF3aEn9Nx5p7RHgHzVSWEdJ5vQTkHPVXNzAPnnsr6jUqQzTH41X"
+  },
+  "MX1|dep Ma.ins U1: source = U2's ATA": {
+   "ok": false,
+   "code": 4,
+   "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+   "sig": "2jSFKXgnNtYDndBZRWP8mLtDAoAofSsGbgw1B8WFk6JfAPL8SHNuf9hAgJmxyWRxtS1p52kspa3Qzst4X3o2G4JR"
+  },
+  "MX1|dep Ma.ins U1: owner not signer (stranger pays) [hand]": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"MissingRequiredSignature\"]}",
+   "sig": "5KN65qxSoHW7aKLAnHiwC9NSVBhRGHjpSxM5GZVFi5xgNXdTvXGUiQBGd8SPTfai7v7csh2f2gjTr1aU2DzDxr3t"
+  },
+  "MX1|dep Ma.ins U1: market = Mb [hand]": {
+   "ok": false,
+   "code": 502,
+   "err": "{\"InstructionError\":[1,{\"Custom\":502}]}",
+   "sig": "6LhsjnWvBnHiikcp26C1mRHhBAiqFdXQdjQViBUC3xQGi82G2nshoPmmU2TvEPMH87Qr3e4iDCJjXeGJG6dcyJy"
+  },
+  "MX1|dep Ma.ins U1: vault = U2's ATA [hand]": {
+   "ok": false,
+   "code": 113,
+   "err": "{\"InstructionError\":[1,{\"Custom\":113}]}",
+   "sig": "T4GdwbVdAFPKcuSVUnwVW44nP5f1H5zUEEtKPgBupWd25Zsth5Lr6gX8YjqsKjWTYwZn3y9PCiBZTM6Wk77Q7vp"
+  },
+  "MX1|dep Ma.ins U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "CaSbSDF6znYum5Urb5FEtzoRPZi1ZvX8F4qnzAmauiPkdFYzFWhaPWCjPam4HsyWLQZSGuWJZNeTLeo9dk4HPBb"
+  },
+  "MX1|dep Ma.buf U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2anXV5XoUoYaFFhfQf9osLfSXtPoTsYwwRuuvrxARbLojEfngMrSC6Eg97WnEtZS1qQVDxYZfiqspyXjMPvHwzgP"
+  },
+  "MX1|dep Mb.ins U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2PRpt58y38KM8xqdVDgoPQHgTaB3JqCJf9g5KdVfSkfuoNkZcueAXdBNHRTRJyNZQmt3srVJnnJz5zbxUE7ziBhY"
+  },
+  "MX1|dep Mb.buf U1: $1.000001 (first)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3RWhoRcmYywGD6SGjYhuUuLM96fp2oBVC1GzU9M6Kch9STz8iJzgkAFAvVgFMHiDbTSnBgX6yuFjhWEr4mfH6j1U"
+  },
+  "MX1|core op 8 DepositInsurance $0.333333 -> Ma": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5ggsY4S3yp1Y1XrWAwgBhXsXmdQD1aVPha1aJD8hBh2aAKRvHqrjEhVCwFgvo1bRJcLW37doGqwNmEJZTDCurwf9"
+  },
+  "MX1|core op 24 DepositBuffer $0.333333 -> Ma": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "Fcnp2bFzzRJmdZDNyD6wmWNWwLP6oonsuSwvBvFydZdDPuuMHhZx4mAhbepv8AvJqCtiWWKhtSWi2Enzk5Y3dkz"
+  },
+  "MX1|core op 8 DepositInsurance $0.333333 -> Mb": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5bTc5o7oUdDaadRPwtLT3pJDvLJegWQpsUnTLdgegGwLYcn76HGxefShMtb1isE31hjS8Vem7anzVpZzZuUmcvLv"
+  },
+  "MX1|core op 24 DepositBuffer $0.333333 -> Mb": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3vpjXEcd1MFSC2FMycH9eyYq1RrCrBT2D2hmsoCdmcrKcx9FHwsCZ7bE6s5WSG8Cfdd69Qc6GeP5Tm19SLRayVTc"
+  },
+  "MX1|dep Ma.ins U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "CkNQ89LoY9HJ6yA8GSeuFagezz548s1kyY9gQ6K9annvTMXENGB5io3VuNn2Sa3KTjzbWSdQaP6PopUDn9iard8"
+  },
+  "MX1|dep Ma.buf U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4dx2a7g9vGjqh4feuXhfBoMYfj3boeh9gu35q2GtMRRRUHSX8cWhy1S1MuhTdetFH1zg5T3g2mo7Xa2rCRvXZz3K"
+  },
+  "MX1|dep Mb.ins U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3WLcscod4NuLqRTet9Rr7aP5aynJgA5DwRzaPkCsN7yQuzd7iVeRj8tsktSG8b7we5aazcmkzpdhYpsWbMPnJUTR"
+  },
+  "MX1|dep Mb.buf U2: $2.345679 (NAV != 1)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4gm1hZ8anSkECF1k6auFiKBQansW4J8EjCvGtkFaCuHhULU9vDKMwxUqdBTgMyCJpVrVMwE5MuuMwqibbaP6dzTo"
+  },
+  "MX1|dep Ma.ins U3: 1 atom (mints 0 shares)": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "5tAq3AbfV2KjeXopiNdCAhEwA2ZM4iDZ5KES6hDXQPBemNiMT4RdQyKqqPaQTSZyzFmjdcSzewrw7vLpH9NCpnGf"
+  },
+  "MX1|dep Ma.ins U3: $0.500000": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2NGWUpfhbE4WcBz6HjjgHDRNzm49Vyn9YmZ63Vv8Bm36MdaSGHiYC8A4ytgrZhHgrizxkuMfgt7HXat63tdT7ojx"
+  },
+  "MX1|dep Ma.ins U2 onto U1's receipt": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "3ML3QDr8qkn5MEu5gJrf6bazDvKt6tE1c1YL7sdiz7Ry6FVJcr4GDhy46qcTdPVhtDJnY1g75dR6VSiJqSHhJE8o"
+  },
+  "MX1|dep U1's Ma.ins receipt via Ma.buf pool": {
+   "ok": false,
+   "code": 504,
+   "err": "{\"InstructionError\":[1,{\"Custom\":504}]}",
+   "sig": "3esUARWx8h9THC5ren832Z94wXBcGbVEPdqzMU4jo7FyviEAHPFC1MTfJeL9UV43ic2EPeKP6kFSJ585NsDKCNtn"
+  },
+  "MX1|dep Ma.ins U1: $1.234567 minShares = predicted + 1": {
+   "ok": false,
+   "code": 510,
+   "err": "{\"InstructionError\":[1,{\"Custom\":510}]}",
+   "sig": "2TU6ARW1VAHSTKivQajAqPM1woYEQtFpCcHrp1U2YgXK4EYCRJ1LewEixC4FzuL3JYWcj9eGMrLK2QnnxMs9B3z2"
+  },
+  "MX1|dep Ma.ins U1: $1.234567 minShares = predicted": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5azj9YUpFbbuDTeNbuh4DAozcX9EwGTvw2E1aZpqSJcY1DoPoe6359b6qqpzpXJ3WFntRXmzzPPZJr8Wteu5Hed"
+  },
+  "MX1|dep Mb.buf U3: $5,000 (for the > 2^64 products)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4RuPsGWNXRZAqGfRAwwjwtucXSdFsmBS8wQ9sxXpsfjGHEfpw8rUvBbhFN9nfBqUyTSLKK6WowRy9HMr3u5F1W3Z"
+  },
+  "MX1|core op 24 DepositBuffer $1.234567 -> Mb (odd NAV)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "BAAkAShdSXvkwd9mmv5Uc1KGnfoHQRQ4BDswMtMPxndSfHDbxC3Egnv2wGQ37VKPUdidntqKmp1hxEEWX9hAu4g"
+  },
+  "MX1|unknown op 6": {
+   "ok": false,
+   "code": 123,
+   "err": "{\"InstructionError\":[1,{\"Custom\":123}]}",
+   "sig": "rbRYV23WxRHhvuyipvxV2LSEjSTpX7YA6smbKEFqP1moQSt53wSquTe4Cdnbd4VSi3EyPkrHoLbMVX3AmGJAztT"
+  },
+  "MX1|empty ix data": {
+   "ok": false,
+   "code": null,
+   "err": "{\"InstructionError\":[1,\"InvalidInstructionData\"]}",
+   "sig": "5AYHj9JXquozUGjQHLXY15m428CW9AViS9upARSyFMqhucZpEWw8ceKmSSRBwhc8Tmv8FCTvoJz2bXsWLrgLnvrg"
+  },
+  "MX1|req Ma.buf U1: 1 share on an instant pool": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "HEXeyraSSTwZBczq3yRpWRgfP8LHpS6raiX1C37ndvB3X5WGctXupdWML7RRtip2vm65Vo2B7GpavUwZKgiDQ7g"
+  },
+  "MX1|req Ma.ins U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5h7qtLD3zL2A88e7Z8oo13HrCRn4q9uqQBxkctpXuUnBBTwDbqUmL8XiCG6o7mrUpCi9RP2uqQsoU6mBFyD8ki8C"
+  },
+  "MX1|req Ma.ins U3: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "AnrguGdpm1ehjzrtiweeKrxC3wuB4jUNf1DGrCim7tisVUUcngzRpT97jHw9ki7KgeQtXSETvhoMJynEceMX7ka"
+  },
+  "MX1|req Mb.buf U3: all (shares x NAV > 2^64)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2iLgUdhrtEbZsvvx7wjxrNVfad4yi6MmABo6uSfjqntDAiHs43y96d6UV44Nq2SSdQdJohHgsS7bEEsumDDQYt1U"
+  },
+  "MX2|wd Ma.buf U2: burn > shares": {
+   "ok": false,
+   "code": 108,
+   "err": "{\"InstructionError\":[1,{\"Custom\":108}]}",
+   "sig": "5UnbYh57YeZwJTax6sEkXs9cPJrEw22RsaeMwtD96TQzamUUC3PWxXgr95v6Jat28Z23nAfdR9k6Nap8HsneNP8c"
+  },
+  "MX2|wd Ma.buf U2: half, minPayout = payout + 1": {
+   "ok": false,
+   "code": 515,
+   "err": "{\"InstructionError\":[1,{\"Custom\":515}]}",
+   "sig": "3pS5BoTWVRpVcgJjUdEGHJ629zdX42VvqSPpxPUcbDKhfRY5Q5gmAnhfNDUE4a8jMyHjQtuRW636C4MYSBsQrRrp"
+  },
+  "MX2|wd Ma.buf U2: stranger as owner": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "37XKQ4hrwSbXkkrPVaEL5ue9kyF1Xx7SWVeQnD3jcLJAGD3yF8LHB2H9RAkPM6GUUXpPSZ8PZSRgsFJXFyp2Y2om"
+  },
+  "MX2|wd Ma.buf U2: burn 0 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "3AGNwNz6rqH8Yi2io3ArW9y7xSj8jER31RESywFja9p1TEowPbnKUxQJywRTNpRRHCAXMBYTXNLgpD7RavQ6SbuV"
+  },
+  "MX2|wd Ma.buf U2: dest = U1's ATA [hand]": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5cCWoeugWkC5auUZYUYGH7eYxRrZEMtJs2bWCHyvJspn9AZT9Qvem6epUrnyTtBi89tBUYNjaEgmNxDnTJaeiQUV"
+  },
+  "MX2|wd Ma.buf U2: half, minPayout = payout": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4Ph1SnAem7jpkDdF73STGExrzUn321rtasqpribXAMfxgq1nU4J37V94ZxeCtWt5BzjZnNNWgwjtTx3teyu5sTZQ"
+  },
+  "MX2|wd Ma.buf U2: rest": {
+   "ok": false,
+   "code": 108,
+   "err": "{\"InstructionError\":[1,{\"Custom\":108}]}",
+   "sig": "zySxmZoTmTrQsbmxdLBc8AeJuNTmKggZFwzji7oMaUxCQ9Q54yWGvUHgeqERDSQ6s5LY52sxAo4bxaBJHkD2but"
+  },
+  "MX2|wd Ma.buf U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3wdjWrBnDd6ru9pMTJsZcpJhiRzcX76vGTqwqzFoErg8v11SUCmU1oiZqm5irJiBkDVCQgQKM5nm8JmHn1B1Tcdh"
+  },
+  "MX2|wd Mb.ins U1: all (instant kind 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5HrgFM5rM48vHDSwPGszgK7BivPWZjN62apmJd4LKLftNz3vX1YzGsJzEXwvzFvrp8XX6N1SJaPDzM9toVAGeFax"
+  },
+  "MX2|wd Mb.ins U2: all (instant kind 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3DTXhVYf1QyjjBdCA6scoAYL5qUdyk2GNdTL33YVNUryzwL3nEF1Bad54TsEPrT5yeJzvcRdrjdNqKuCi3FBidmz"
+  },
+  "MX2|wd Ma.ins U2: no request (511?)": {
+   "ok": false,
+   "code": 511,
+   "err": "{\"InstructionError\":[1,{\"Custom\":511}]}",
+   "sig": "dY9hYcwPzDqYREq7xqZADtSW8o5fMxurFtVXx3Xz4nMrPLT9eAoDReaoKbX4BspfWcsnrSB2SguYh4brkBkKpsY"
+  },
+  "MX2|req Ma.ins U2: half": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5BEvWHeSkZhQdyAMZMVYkEGVRWNEFnc56UB6q2tFZJpqB6nZ6ZqXkbjXaB3xygiXvwAcmRP297kfGCfQQS33RhaA"
+  },
+  "MX2|wd Ma.ins U2: burn > pending (512?)": {
+   "ok": false,
+   "code": 512,
+   "err": "{\"InstructionError\":[1,{\"Custom\":512}]}",
+   "sig": "3nUqGEQewYCGhtmPytgYwgMA9tSwf3R4wUerZb96hqSiBdCwbRLCXXPgWxNfm1aJztaGQToes7ajSccfzxTtzWFp"
+  },
+  "MX2|wd Ma.ins U2: pending, before unlock (513?)": {
+   "ok": false,
+   "code": 513,
+   "err": "{\"InstructionError\":[1,{\"Custom\":513}]}",
+   "sig": "5p5bA2HqPx2bPQCgpkRxrsQtfxefXev7Zk8VXkbG2U4G1kuQioqcQkB4iwL1f1o1Ws3GwuYvENWR99SYRoTsoJ4"
+  },
+  "MX2|cancel Ma.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5DUcyJ3pw3sCdTpAbGv1dxoQJED94v4L4rGvTbqtULwp9Kp9Fv7hNEXofFVBG7pM4TgYspd5NGCmaV7LgDkS1aVc"
+  },
+  "MX2|cancel Ma.ins U2 again (nothing queued)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "35hsHq71DEi83aCmixb6VLtQ7oi2mMsTVPVFbHVqbiDfLCegJ5SDz9JGgoYyqh5FrBmgmsFTjYfrBdfZp5NraUiR"
+  },
+  "MX2|req Ma.ins U2: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4qMGUFtMdhhibyv5BaEtj1UvzPHYie22qf1UscVp71Dp74k5LRySp3Sm2otWQH8Pwpa38UKJTH8QtmTw8tTju7zB"
+  },
+  "MX2|req Ma.ins U2: again while pending (514?)": {
+   "ok": false,
+   "code": 514,
+   "err": "{\"InstructionError\":[1,{\"Custom\":514}]}",
+   "sig": "5CSRiMWXbu8jhYDMpwUyN8WnMmi6YMny16ZERfnMa4wjTtTLAqn319CRKT9AdJM8A5U2DVmE2g1voqK6psY3hjiR"
+  },
+  "MX2|close Ma.ins U2: shares left (509?)": {
+   "ok": false,
+   "code": 509,
+   "err": "{\"InstructionError\":[1,{\"Custom\":509}]}",
+   "sig": "xAnCt1rfrFg4CR1UTUY81H1YJs3s7nytU7F17WEuEJVX8HJZfqhbSnwtpvkCiP6sJM88JsXfVLf1JCsV7vUtGf9"
+  },
+  "MX2|core op 8 DepositInsurance $0.500000 -> Ma (after the requests: the caps bind)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5Yn1uafnwyCAZpp2NmYqcpzhWRKtjeW8j57qBAzKtgQrKgtQdx69ZUbVdPEcJy19GwA9bB9kf8FpXir3QaDeg12h"
+  },
+  "MX2|wd Ma.ins U1: a third of the matured request": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3a4aEoFmtyX8ZmmVq9dKFkW4iBrjvksmeXfYQLu4AyfWkr5SH7sMbT4umxeYpCpzC7K9ETh4NvoZn1waH9WAWKZ"
+  },
+  "MX2|wd Ma.ins U1: the rest": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "hbAdHeWJ9ryzzgJzRvDn8GmxNwuNY8PjchAoYhdkkxEiPcXVgbzDVWYZvFtHgaLXiuu2MstknMUDzDBN6qRjw3o"
+  },
+  "MX2|wd Ma.ins U3: all (matured)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3VMKNw34cT3B38LdPqGiPGCJQ3aUhCv1nLtPRPxL6tHjDGg26yxLFpgavGywqysMMtwMw4Lo1ZaSkGUGxXFu7p7f"
+  },
+  "MX2|wd Mb.buf U3: all (burn x cap > 2^64)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4nkjwCG2Z1WwbZZLghywZYgh6TQd4fzVEfz1jRwTPVMBrvBsGkj38f2x9cMufuDhDvz93XKoqoaCLjgcC4Mxvxn"
+  },
+  "MX2|req Mb.buf U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "52SwZDKqZ4dywUw9h1eniGgUai4C1yyBSbEaNFanyw6yfpjELbSMaLBEpKA3MD41eQCEgT7P7aAUdFUup1d2M9S7"
+  },
+  "MX2|req Mb.buf U2: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "25WHkTdfWx3kUPitQrDWrDNGH5yNn3dvqaEhxLLTs7U9e9ZYw35mC4UtrUCNWGSUMGa8BQMGmQeN4Tshxw1KkDeb"
+  },
+  "MX2|core op 24 DepositBuffer $0.100000 -> Mb (caps bind)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3o6kCSk55RfeoepB7wW3XJmkjR8qvpeLKeTvBeauvZUZbF8JPmHPdpzxiTFfRdb2qZWiRMjhmy6hXD6beoz7g7vM"
+  },
+  "MX2|wd Ma.ins U2: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4FPhFpoQs74rjxoVj6JDJZX4UySESbN7ckLYzVkJpo4jSvbstFd4S5yy8aXY4M59WAxEdJPUifciD5CxRwKwVqph"
+  },
+  "MX2|wd Mb.buf U1: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5CCMpXKmA2mWzewvt8EW8WPnfzpXXi7kWnZCWv4UqCNCJ25zrE3gV4XT4ggkQmrEuVKYE2NmFQhP5iZNKCeJ1Fzo"
+  },
+  "MX2|wd Mb.buf U2: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2jKx9MU4rxyQPDfX19LUKC2Z4NjmvmUy9ypvsGkt9YUho374dy94yPJQKmJ3zHwKa2DbFaHkWavokdF2Na5UNZdZ"
+  },
+  "MX2|close Ma.ins U1 by the stranger": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "2ZMHDH5aSL7p4SBwsx2pnB89CAf92tvNV8EKaTreEVhHN2zZb6ChzRF99rRM7dTry3MSsg2RbPCk1TSZa3DoNRXz"
+  },
+  "MX2|close Ma.ins U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2NuchbBhRHZVEx7Yj6T7c9oV8tx5cyVBvECdLvffgXpJLuoSPfAbFk66ATEG5VpWEFrMP7KHoS41qTLekgLdEUyc"
+  },
+  "MX2|close Ma.buf U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "63v9sXGfq6A2aH146wCqqXiNYw7uu1uWfjzyzedKbYgr9jBFXrPWrNUtTRFFSkkLZMyLjbxCWMYKeXqiRaov47iY"
+  },
+  "MX2|close Mb.ins U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "VANnJ6Fop8xjhFv5cVtM4pc3oDqL4ZjyNYjmZ9q1P1epAiWuEApuGrqpvfYKuoJ6iDRZGrK2gtdoRVzDDg7dgvc"
+  },
+  "MX2|close Mb.buf U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3p2aZf9Q7qPZVJPaDLBTMdpS6vFckR9uCj6aRUsfb6ZcsqRS4SzuCVkhKzbP9Kdi5PQjF3pd9qYGSdsLSxnZzS6U"
+  },
+  "MX2|close Ma.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5roBSPM9AZo4V8dbeSj7vESuvaer8BKb5HGVbw5TVEadWvn5tiM5ckXUhkFYt2XR7GMg1uZRYpDLScVeiHMhqkE6"
+  },
+  "MX2|close Ma.buf U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5wTpy7MqPGuD3ESfXSp3G52u9MDNDn5ND3Q3e17UtfervZxNvBZRPbBNrUtGGLG1hSveirDJpvHVhG5oAVXLEakg"
+  },
+  "MX2|close Mb.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5GGFuhb4BUWQxSjKqxUdaycnL3DX5Pvbw471mQG9vpcg1hzAgq8gqVVGJYCEmwNefH8PWkN2NWZ4VtXG72VNHmB3"
+  },
+  "MX2|close Mb.buf U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4FY5qbD94ZS6zv9rqWyeQVRoWJsvbtCqpXWsiBRwokXZGZBdqqR6g8N6QfS6anWqKQWhQwR778HJw7w2x5tpekXT"
+  },
+  "MX2|close Ma.ins U3": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2ztqFGBaGQqn5L8ig2VVCw8UMKvD9PSrNq1ahPNFkTVruUsJK3M6csV8xofppe3TiB5AftCnu2FnknG34Y3cUNKT"
+  },
+  "MX2|close Mb.buf U3": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3DnGK2ZSgvEV2TQtJgQYCAGxWrCZT8DqkPzzyyrobm9z1NseTZH4x3BdssVS3QcZcFGk9SM4NMUSPUUXEJV1Ycgr"
+  },
+  "MA|wd Ma.buf U2: burn > shares": {
+   "ok": false,
+   "code": 108,
+   "err": "{\"InstructionError\":[1,{\"Custom\":108}]}",
+   "sig": "2V5118UqoCMPow2aRCmmteQCoXfNifV3rKex87cNAARG8hKg853mqhKw51QtRJJn7frnosP2o4vV1D9b1UtGt3w4"
+  },
+  "MA|wd Ma.buf U2: half, minPayout = payout + 1": {
+   "ok": false,
+   "code": 515,
+   "err": "{\"InstructionError\":[1,{\"Custom\":515}]}",
+   "sig": "4njbUWDBPfDNVQgyGwDe242AM8RNspqkNpK9NJunB1Y2UPoJenCgbGBixZuUMFdiJnefBq2CPCsodpeNzrWdvto8"
+  },
+  "MA|wd Ma.buf U2: stranger as owner": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "23uXn5VQGAAU4xzEgqsoZxiHWtAiydxMiE2Lv7ytSPPs56JccY74gVPnKMGB5keGx1Ui9ZUnpPERJxeuxLrMN1CT"
+  },
+  "MA|wd Ma.buf U2: burn 0 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "3pwQRvEbReXj42aW7yH7G13D5NLbU3xuNkETvvqhcvLhw1LkJCEFhNJGoF1MFCvAG1HQspV2Ryix7EThT1wkD6PG"
+  },
+  "MA|wd Ma.buf U2: dest = U1's ATA [hand]": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3Wjekwobx8quAFUNN2PGedeMpnv4Q7mzCLLSHS1wHrQa8JLmoMyr4QkJWhRDs2HSFqRDnafERGx4Lni7AXfEcyPk"
+  },
+  "MA|wd Ma.buf U2: half, minPayout = payout": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3XgSgrMxx9924yXFg3Le2g9fL5FoiFMm5YjN2EVjKvtZPpf9WpJbjKQKH5id8SV1Fnj2mpZtR3BfxE5NU2jRnbbB"
+  },
+  "MA|wd Ma.buf U2: rest": {
+   "ok": false,
+   "code": 108,
+   "err": "{\"InstructionError\":[1,{\"Custom\":108}]}",
+   "sig": "Aa9o83UKCgAUxLZD5MjtdNQtXAaeXuWGTRTTdPUYM3NEXUPNMjZwx5neLsKY6kEwmYWmZFshcaJoo5ZjWH9UFqr"
+  },
+  "MA|wd Ma.buf U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4L9sKy18P4xreZD5NK8iqshZRUHbmMMQP4zoXzcQHm4gxDUnbdVJfSFa2s7Fi99avNwktj3kZ3cVE3WFNHKj97aH"
+  },
+  "MA|wd Mb.ins U1: all (instant kind 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2rmGjJWbXvXr5XeFCi994NAbNk418ucTRLXS94et3xGkF7PjLpY2TqZ2H64dXedFn5u4Rwbh4Q7bnXrcQZDPzkCq"
+  },
+  "MA|wd Mb.ins U2: all (instant kind 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "AVD2eWzcdh9SBYSibcP4PYtvRm1hD3yDGfg3TfgEGsXaXB37Ggk7wD6PmYfBD9v26raKwTeKtqiuGydsyeUyiyC"
+  },
+  "MA|wd Ma.ins U2: no request (511?)": {
+   "ok": false,
+   "code": 511,
+   "err": "{\"InstructionError\":[1,{\"Custom\":511}]}",
+   "sig": "33y4c75CSGRjBSykB9J91UNSKxbWU7S6FvMxMLDoF24rpmy2trtsoqgw67V2sjuSTuhxLmhyzWhzscYR2jXkhMa9"
+  },
+  "MA|req Ma.ins U2: half": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "39tyxXHDdHZ89t8jvYtp3yq5xj5hVb1qJanjDQ2M1sg2TJAH15Sshb7wDWBSVwUjY6g49AtAJ9Yij4CbUdcwNqYx"
+  },
+  "MA|wd Ma.ins U2: burn > pending (512?)": {
+   "ok": false,
+   "code": 512,
+   "err": "{\"InstructionError\":[1,{\"Custom\":512}]}",
+   "sig": "32F7zxH7db1evjbBvDhLtwbsnnoznhcraZixbT8FLQjN4eLxByPE3FzGCDyUW6efmx9jkty3BEx6X6r4oq9kG34J"
+  },
+  "MA|wd Ma.ins U2: pending, before unlock (513?)": {
+   "ok": false,
+   "code": 513,
+   "err": "{\"InstructionError\":[1,{\"Custom\":513}]}",
+   "sig": "X1aAqxt7NepNk8UtcXGY5k7devBNHc7VBTwVsRi4FMXN7QERhp3QXrwhwh2XWUFzVTuC7XDJXGRKLVvbTu955wP"
+  },
+  "MA|cancel Ma.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3CmKS9MnevNjbT96x1Hz2zYCMC1o8FJqj4p18XCToge3i8pWMErDSe2EWo8aUChp5iAuwmswebpYgzikgkxhpHda"
+  },
+  "MA|cancel Ma.ins U2 again (nothing queued)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4cubxGMAXpgwrtSPA9rxNwB2u62MzDZXsXGYYF2XEYZCHZY1bYpJfqSqSgXCjpKrrbUxPzAp96rkRPPaKthbmtqu"
+  },
+  "MA|req Ma.ins U2: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "j7MsTMeBTcpYutpPu16ndYKjKT3jg5EVZF8hyv4a7dDANkE8ro2QbZAhrJJNxn5McUatf7h3NB72rQmGFcPz2D4"
+  },
+  "MA|req Ma.ins U2: again while pending (514?)": {
+   "ok": false,
+   "code": 514,
+   "err": "{\"InstructionError\":[1,{\"Custom\":514}]}",
+   "sig": "2vXWdbLhRZfefWmJZuYWnqiGeXmAR23C3ufFpyi2XVZYWV1cCApswoM5cRoQFmXXWwCAwxevUZM3jT3Jzw9KMHa8"
+  },
+  "MA|close Ma.ins U2: shares left (509?)": {
+   "ok": false,
+   "code": 509,
+   "err": "{\"InstructionError\":[1,{\"Custom\":509}]}",
+   "sig": "48KEwUYsuz2VnQnidVze4CPRbLwZcXbB3PpHLpsgyb7GDGdaKX9oWP4WhCM9GTmxTWUZTctF7aPqJYpxAvucfVtg"
+  },
+  "MA|core op 8 DepositInsurance $0.500000 -> Ma (after the requests: the caps bind)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "YkzRX8mRVQMrXeNu6HA9ewsoqdXmtrkG8kZSnYVg4YPnvMhKDTWFSW9WrvQmSbDZKH4ZqwVtDC6Pfc5Y6DGjQv9"
+  },
+  "MA|wd Ma.ins U1: a third of the matured request": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "9wEv9mg19m3WzwgkaCvZ2Gn6zPChrMCyVK4C8HLN8nsgwAkfDiC88Cr37JduBAGM6PUK39xAPABJAmgRFmA9opM"
+  },
+  "MA|wd Ma.ins U1: the rest": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2GeGQYAEsHd5N257wQLBxTC7J33x71beh8H1srTkMuVkjZBRtNjthgwobZWR7Fd4FJJJU2Bmou6hgExVgqp3EZLp"
+  },
+  "MA|wd Ma.ins U3: all (matured)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2YuecagsZ8NCV6UKyZRi7VjVWWSfKzYzeqNKfYSmGaRegbF6Yq6PQpm85gruFga7S26GMhiURBTSGYDaNsnF8P91"
+  },
+  "MA|wd Mb.buf U3: all (burn x cap > 2^64)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5Dfj2oS6MTRT1ZK96LDKTi5NjqoTyJvgsXmxtXtuH8RjvkfA3u2TumYHy3z57xJPcQwUxKDt5aR8jeARv5rSqtxz"
+  },
+  "MA|req Mb.buf U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3LLUELQr4voSoBriFVWfFzkWS4YDp21kZVSpYFasLqvuGhqqvDdog8LJXcJQxwak9dkGF66AJyuSECGggF1jNTGR"
+  },
+  "MA|req Mb.buf U2: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4ZWbjdefda3mtFx4aBp3hFnJpcWwonKbdaVCCWo15mi8pTyhWuqqTg9x3FfhVsdgtj4S9s7AEp6JHFknft934pAE"
+  },
+  "MA|core op 24 DepositBuffer $0.100000 -> Mb (caps bind)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4gPYKPYx9My6VjmqS3ULn7VRxg4CLLymwHaRSswmnhGz9oiLKYoC4V8mB6wzykWae3Zn7fNztHZJNU4woFmpNFXH"
+  },
+  "MA|wd Ma.ins U2: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3wddJcVpBVGrCzZ136zp66SxK1DNSajmgnCZyqmWCTVLgHxCJdjbGzfqkQKwSeD1Ru3utoRBiX6nQ8ynLiiheCDa"
+  },
+  "MA|wd Mb.buf U1: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "qeuPUEdM7it3tLycS6UzZFfa3jTs3W6kWGxj85uZnM8MUE1mWdPPprXzibjntGHoWNFPw1Zqu4UDfqLGMtfM3Dk"
+  },
+  "MA|wd Mb.buf U2: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4fqddAn3SRQqsMHVaysrNPZNjdsAxhtBwDfnxibHEppJpPmTBJ4uigQYg4N9zSevdQAd3UobzMtupwCKXPZrsrSX"
+  },
+  "MA|close Ma.ins U1 by the stranger": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "3MeP6KG8XyHuCXLPpSkizqs9PfUKq6n3jdDyyFn3CN2D3YzueFXgZWsGPxA4VJj6RSgFD1SbtgyLeamm9qMQKYDy"
+  },
+  "MA|close Ma.ins U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4M3wamEaq7EYy3Ahf4ZU299eYeeCJaLoGTEdiqogPxGaMgKuk9A9njjwwtc7uNLJ2Bxi3yA4mEJVJcAdVLosCdMR"
+  },
+  "MA|close Ma.buf U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "hU8CZcGiCyPoddyKBbpGsE3GGSa6RewNnTjuAcfYhV4A2xAYf61ZTLp3tv3Fk9p1UdtPtBe6S6v5yiwiivJRdZ5"
+  },
+  "MA|close Mb.ins U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "496tQHscAp5ji1NFDn4ML5Y8zasVck5eBj4rkdhvG3dNQi36BkfKfjqp43zeaxfUi23MoRc1uT5j8o5DFDQGh41E"
+  },
+  "MA|close Mb.buf U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5r5y2Hn1ohyDCu6L3ctYHB1pKFursibWcBXViSrxEBfjky3ani7s1PQUyxWuy9VehYPL4mF7dPKsee1gUaHNkvWt"
+  },
+  "MA|close Ma.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3R5PSMxEY3cUjJJH1dVhgJcEpDP4Su4AppqvfFd4x1wiYjhGrGxzCuEVLFSPVB6CDhcNpCU5VGHGZtQ79XN34Jo4"
+  },
+  "MA|close Ma.buf U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4ggRAU1sp7pNNewaczy3VQc4Mj7txFMTsUsw6YnSw6XmCJb4E6WQhta9Zfatn3vYLokaY5KBYtUHrTH1ypcHqdJ4"
+  },
+  "MA|close Mb.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "fAf6uZSuuYYY65RokGssdnF3Pzf7Dgv9dT2ydRxx4vaJ5RiDwUUtSoW5DFHVpgSXBqpkSyHC4U6abSBjfSUTdzt"
+  },
+  "MA|close Mb.buf U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2nrzGDmbHM3xahugSRrEkrGLbCWgQQbELounKtkcq3YNaVpFHFhtQXsSZGFoWATHHnAYPuqt1RKmiWkAd3oB5Eat"
+  },
+  "MA|close Ma.ins U3": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4SiC1VUGRH1zFA75hT757s9K9AKLwGnDKHC1PqbStT3Re1MueuVnziefU9L6ExPWrXC1WHuZ8xyYd2dN5TAsgUDs"
+  },
+  "MA|close Mb.buf U3": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3diqEN5XPP8NSyuSKgPbVFnxUJSHdeLwqtpat9oF5DAtt4WCYxNLtwiQgXdnxUMGZEKy2YjtXtno1Ea1djZajdNS"
+  },
+  "MX1|wd Ma.buf U2: burn > shares": {
+   "ok": false,
+   "code": 108,
+   "err": "{\"InstructionError\":[1,{\"Custom\":108}]}",
+   "sig": "3wwVQuuiakfjK3oU4JkD2EVPZXPak6ywdXQfoixSqJuZiaUTu8uRbU7gu11EtE9EtWaPf7SHm1rfFSpwxLuihExj"
+  },
+  "MX1|wd Ma.buf U2: half, minPayout = payout + 1": {
+   "ok": false,
+   "code": 515,
+   "err": "{\"InstructionError\":[1,{\"Custom\":515}]}",
+   "sig": "2oaqA2Y1E8NK2uCAHmYiZKJPQAoe1TSCA3eYhFqVYaCAuBC2B4JvtGWLmxfDsh4gjYxsmRV6smG2mjUfXKc1Tu6b"
+  },
+  "MX1|wd Ma.buf U2: stranger as owner": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "25L6zZaMxHQ3NmyT4SGkhuwAc198wUArCyrt6bY2NkTHnVwTW654vmuRXsHCpQPvANaYtXE3F7Zunco5x6HkoMMK"
+  },
+  "MX1|wd Ma.buf U2: burn 0 [hand]": {
+   "ok": false,
+   "code": 103,
+   "err": "{\"InstructionError\":[1,{\"Custom\":103}]}",
+   "sig": "4G3qmKjYfm83sYT6hciboLXNTbvUx8RVjU8GjTLm43C8b1GMJ6PsiBu9DqRCKvv41kTiCEWzXdREJMpVyXSUY8BU"
+  },
+  "MX1|wd Ma.buf U2: dest = U1's ATA [hand]": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "47afLo4HPCmZcgPpizWxv82QsML3j1aEQvjeNhuxmoRqY1C3TEx83eKVJL3TKGxZfgCyHNJFaMXedsJcG73kvx1H"
+  },
+  "MX1|wd Ma.buf U2: half, minPayout = payout": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4qKqm5TrewxAFNug7yFSswUt63touz7fjzPVm6Bkg3PFeQnR6XVaqzLv2HuPQxinTyobbx82dpuP1Mxim91JXELc"
+  },
+  "MX1|wd Ma.buf U2: rest": {
+   "ok": false,
+   "code": 108,
+   "err": "{\"InstructionError\":[1,{\"Custom\":108}]}",
+   "sig": "5d4jDMFWvGVnRxdUFbuXwJ7qZFzJZkgAFY7YtW9JhThaWVtwNdkEX6hN1QpZNkxXBLK6ZNTYqGQUjZUNDQFCGrWB"
+  },
+  "MX1|wd Ma.buf U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "unQCWCZX4JKSs9zQf81zqVmfTBNsSwtusbotZWADoexQkqdR43BYzsB8SoGP8iYmN6FLDjiXzKnQWcwnqUG4Rbt"
+  },
+  "MX1|wd Mb.ins U1: all (instant kind 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4sUDaveniU7J5FpimmcybnE2nQxkn9sRduVxn7A864SqLD9C4vUPSkHKh7zR7U12LJjDRsdnuCSdmgg4S4zeajWs"
+  },
+  "MX1|wd Mb.ins U2: all (instant kind 0)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "36JyRzCjVigGbbZF9qWZ9Cer4CLbSxanJuctPSG1CKS1YT5mAXoZyKDP7SwkkdbPtBNEKP3hhZBa423C6szGaYJV"
+  },
+  "MX1|wd Ma.ins U2: no request (511?)": {
+   "ok": false,
+   "code": 511,
+   "err": "{\"InstructionError\":[1,{\"Custom\":511}]}",
+   "sig": "Ku31tSpPyGGBWvbridXiqw5NTcSmEM2bhq39b8dKsDQ3t17dBPjoghHhJABmm4JUsEVzy8zD7cbp7aV6GWSDxGQ"
+  },
+  "MX1|req Ma.ins U2: half": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "RUXqMpd7eNtnvCB6F38MFyMR7EGPqtNH3JSg9wHMdUR9kWfJNSFT2GcMVrD5JJP63AAeZuhYVLYCwJGiLY65JTk"
+  },
+  "MX1|wd Ma.ins U2: burn > pending (512?)": {
+   "ok": false,
+   "code": 512,
+   "err": "{\"InstructionError\":[1,{\"Custom\":512}]}",
+   "sig": "4dBFQezWRfr94JWtpXs83a9npea7uumgepQPFoNTbUA9Se6qYJrdErxQ9vaE2QNMZYB7vLMcRLMAhJAzUEZt66Cd"
+  },
+  "MX1|wd Ma.ins U2: pending, before unlock (513?)": {
+   "ok": false,
+   "code": 513,
+   "err": "{\"InstructionError\":[1,{\"Custom\":513}]}",
+   "sig": "5d6Qy9pQjK55b3QrHqYEpJVxXA4hz38RGoAx2jD6hnySq6BdQuq2FrC6DSm7pF7deaMCLjA4a7R9uz5Z66SJkeWX"
+  },
+  "MX1|cancel Ma.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2NEsFmGfbze9P6xqkNpy6kbP1CiYXQJQsnQBJCg72qkusTfoz8FnN5QWN4sSmFGxHsx3Fk42BiiBrNAS5pckqk67"
+  },
+  "MX1|cancel Ma.ins U2 again (nothing queued)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4hERysJ7X2r6JimHFQdcfHYE3sa73LYRxKx72nSL6a6ZLUBVNrt5uigBkGvCeFMLNfASXTKnzKnDGN2A1nWE11NU"
+  },
+  "MX1|req Ma.ins U2: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "CWKD6Z5xBWT5UCRqpE6xoLigSywbiRXFoVmuvHBQHRfV8TPwaCgyqa6WoYE7Vas7QkygyLQPXPb14cYMfCKirdH"
+  },
+  "MX1|req Ma.ins U2: again while pending (514?)": {
+   "ok": false,
+   "code": 514,
+   "err": "{\"InstructionError\":[1,{\"Custom\":514}]}",
+   "sig": "5XGFZSMCm82E9cUsk4yik339uaT8Yy1CXdiCm5hitGhEUGCDrX9ZLLqgvGiTCPabCGB18nekVt7b61dECzZ78Gtc"
+  },
+  "MX1|close Ma.ins U2: shares left (509?)": {
+   "ok": false,
+   "code": 509,
+   "err": "{\"InstructionError\":[1,{\"Custom\":509}]}",
+   "sig": "2sdT416RTjm58hMeUWeA6Pm5FCUuUZf7LFGv6JYoXNzbJuscJR8T63XKjKg1BL6krZpJVVckwPDuTWWeufsH96ZS"
+  },
+  "MX1|core op 8 DepositInsurance $0.500000 -> Ma (after the requests: the caps bind)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4EJZvzVfUNkrPUz6gbT7jVjaNMMnJ1QSCCBGdo2PaBLyZFdJev61uApDmRJEqvUvpEZdEnQ2xdaAoBmHHCMTM6iC"
+  },
+  "MX1|wd Ma.ins U1: a third of the matured request": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5fNTPc9hjnSmWJKyFSz8dgRxuYUyJb8hhxiAgP2994bdn3mfJgKwimoZTWZUz9Zjk7i7DP521YNx8eugesduTToV"
+  },
+  "MX1|wd Ma.ins U1: the rest": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3K6TmV4RuZSXGFKQzoY81TGPUbF6EK5udfC6igJw6Kxae7dSD31Us1N1VfZVro9xCQ4DhWkQhzJWx5koNEfiwB66"
+  },
+  "MX1|wd Ma.ins U3: all (matured)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2WbXNo4U1TszjZDKHEgTAMkEx8TPo4Ftz6TezPhUzFS4sJG61mvi26mebxf4Qq4ugDonHsejwNRfQG8ayCi7efvY"
+  },
+  "MX1|wd Mb.buf U3: all (burn x cap > 2^64)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3YytFSGKpVJyYRuSmJWhiea5P4hECmZvkr5QbfaUAahHc8WpELL7VjAvooTgQ7a17dmiV5E9VuN4g54bsJc4Rcqq"
+  },
+  "MX1|req Mb.buf U1: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3cD4hR39cHGjm2Ef9cpg5bNS2y3xmghr8vqSAH6eXC6gBVPijfH1w6vTDyhDWXSubT7M3ek56WWsLW6iLqsr2LLL"
+  },
+  "MX1|req Mb.buf U2: all": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5sJqLjs5ufkG47aRCpMJPF7vVfSKMrxnRbWzxN58SipyGKWALdbtnFv8SBgDxwJV9ke4ovSF53xPKA1vjPqyD7hz"
+  },
+  "MX1|core op 24 DepositBuffer $0.100000 -> Mb (caps bind)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2inevruv3Kjd4BfFKp9yCsGGFTPwZGL6KQ3GfUE7x7VJfG9tPbeSA8XyBUz9qX1JyQWVuZHCES11d4VuFFtT5YzU"
+  },
+  "MX1|wd Ma.ins U2: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5XimqxokVmeehk7sxDQifF6WgccA9aA5yWCjfA13HypLVy5euYNNP6vAQxYedqG1mGwVAJFkGLyXWBwVuxmWtGXH"
+  },
+  "MX1|wd Mb.buf U1: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "5qvemNr2AuXiz4kE5Rr6s3GtKdDsRvGpF9dWXEG4WYLofySCsCdwdvcqfcAQecYGcM4vMX3uNXTSbpiqkLWNSGUw"
+  },
+  "MX1|wd Mb.buf U2: all (cap binds)": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "45HvyjyJkDgkNufvU9zm2GoZCLzcMLdMEjUMA3M2VKGX63JbmtAjv4S4Q1JESesdksJ4XjyW7FkuXs5FX4n3D7i1"
+  },
+  "MX1|close Ma.ins U1 by the stranger": {
+   "ok": false,
+   "code": 111,
+   "err": "{\"InstructionError\":[1,{\"Custom\":111}]}",
+   "sig": "2snug9b9zGFa5EHpnbjRumV2xLScoqssoshAe34u7SQhjX8f4Y2FfbhCrMKhiD34zxB9wX5MrLibEcu45NjXJMFC"
+  },
+  "MX1|close Ma.ins U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "548LSKT1FoT5kEjEmeP5hUmFmp95uMRy98LdnmJ6pwJfJZvEDR4z5up99g742sRJpzke2dvW9gcVSn4RNxhjWfnL"
+  },
+  "MX1|close Ma.buf U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3tWQEeoGNoZx4PRVwc8xr5p3BoqtGSTfFGe9NpigHqg6LvcbTUnz3ySeSTnREGZufJnKcQ6NxSjfugNcJjpXuD9i"
+  },
+  "MX1|close Mb.ins U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "36Q63ooPEJRHKhETbdCxJSQbRpSZgYYEBp3S9gBvqoCXXUuKAQRPto15mptKtP1ZJYBmPaNhHr7H1y8tBwGNWHA6"
+  },
+  "MX1|close Mb.buf U1": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3WdXfPSrKhvreZmRbbfnqBurKtYRxqihD46wcNpHvEYedGfPnBvUGSEq4ztiswnF5RUWmeWgrAgdtpa8vwpVsJjv"
+  },
+  "MX1|close Ma.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2uV77jY4W4SihkXf9cCLc4f3tzDGSphbK3Zm7GaFHXEfz3LSvkrGQJbaBSnmbfKPjwQtYGqLeJ1vhF4J8NSfHcyf"
+  },
+  "MX1|close Ma.buf U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "Ju9KZbtFrJ2SpaCt4oLShFjxZUu3zgyXbCjEdjL3Jt4snXh3DexRSiZ649Y4T2mcnfjWHx7qsta6U71au1xDydw"
+  },
+  "MX1|close Mb.ins U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "4ofBhhqTUt6p6c2sv2X4BqPVGkFfLbX2sKDw1pjK5o5euWrDnG3hqReuNLQGNr9fTXVDg7EkvUHPWuXuurQ5iUkq"
+  },
+  "MX1|close Mb.buf U2": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3cPExWbD3Jqa5FLWqbR3g38xFipB83a5GXo5tRRzp1EzQc37q2Q34kXHvbk7mXKd62dDryejWjjam6C8PkhJXrxo"
+  },
+  "MX1|close Ma.ins U3": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "3RzssJ77W1mfUpshbzYZPNoTA3Z1t96PKSQpWVG68J7cozRLrqrmgdM6z5wMmCwxr6QAmRASBRGSt44dtRiPUUoV"
+  },
+  "MX1|close Mb.buf U3": {
+   "ok": true,
+   "code": null,
+   "err": null,
+   "sig": "2VMebBfbKkp7Sz4ipx3KR6iGnPY1NEWcEMvjby1H8zimFy26MdNbRUU3uyfqjt4v9u3oWdDzxs63WU7E2Y2b75CF"
+  }
+ },
+ "balanceStart": 396502645812,
+ "mint2": "75MMX4iWs2QgHC2WywMVWXrcCUh42nZX8QWohZjAVek4",
+ "phaseDone": {
+  "ML.p1": "lean",
+  "MX2.p1": "lean",
+  "ML.p2": "lean",
+  "MA.p1": "antt",
+  "MX1.p1": "antt",
+  "MX2.p2": "antt",
+  "MA.p2": "antt",
+  "MX1.p2": "lean"
+ },
+ "extend": {
+  "fromLen": 27944,
+  "toLen": 180592,
+  "programDataLamportsBefore": 72401275,
+  "programDataLamportsAfter": 465469875,
+  "rentLamports": 393068600,
+  "funderDelta": -393073600
+ },
+ "balanceEnd": 396441232302
+}
