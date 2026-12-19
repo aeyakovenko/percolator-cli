@@ -3318,6 +3318,17 @@ for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
         "LedgerFunds c extra (whole-ledger fact true of every Agave chain); hCoreTok derivable from Registered.token. "
         "Gaps 5/6 (delayed path from request-time chain, CoreLedger from Inv) are new asks, old rows also single-step." + _lvl)
 
+# ---------------- 0f6e98d..ae05eee (#120 dynamic hygiene queue, #239 legacy WithdrawFwd retired, #234 reaped
+# burn+close; proof-only, lean-svm 5196e53 unchanged) ----------------
+# Review: proof-ledger/REVIEW-ae05eee.md. Pure re-pin of the 10 rows restored at 0f6e98d: withdraw_cpi_settled /
+# withdraw_cpi_checked have byte-identical statement + section context; explain_tdeps shows only three removed
+# reachable-set entries (proRata, withdrawEntries, withdrawLayout; all three still exist) and no surviving def changed.
+# Verdict unchanged. Compile-gated on proofs-ae05eee.
+_PK2 = ("0f6e98d..ae05eee re-pin (statement + ctx identical; tdeps fp moved only by three removed reachable-set "
+        "entries proRata / withdrawEntries / withdrawLayout, all still existing; no surviving def changed). ")
+for _old, _news, _verdict, _reason in [r for r in R if r[3].startswith(_PK)]:
+    add(_old, _news, _verdict, _PK2 + _reason)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
