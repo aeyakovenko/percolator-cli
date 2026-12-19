@@ -18,15 +18,21 @@ LEDGER e37bfd9 after:  19 same, 0 changed, 0 missing-unreviewed, 213 ok, 528 WEA
 ```
 
 Date: 2026-12-19. Method: read-only `git show` / `git diff`, the checker, and an indexer statement diff
-74c779d → e37bfd9. **No proofs were compiled and no ELF was rebuilt here.** Our autobuild
-(`bc2a0c6/src`) is still at 74c779d with an empty `build/` (13:27Z), so there is no objdump diff; the ELF findings
-below are inferred from source. Proofs are compile-gated on `proofs-e37bfd9`.
+74c779d → e37bfd9 (statements, section context and `explain_tdeps`), and our autobuild ELF at e37bfd9.
+**No proofs were compiled here.** Proofs are compile-gated on `proofs-e37bfd9`.
+
+**ELF:** autobuild `bc2a0c6/src/build/percolator_vault.so` @e37bfd9 (13:48Z) is **70,640 B `3e79c6b2…`**, the same
+as the new pin.
+- No copy of the old 69,264 B `348d43ad` ELF was kept, so a full objdump diff is not possible.
+- `llvm-objdump -d` shows exactly **2 `sol_log_64_` call sites** (hash 1546269048 = 0x5C2A3178). The 74c779d vault
+  source had no `log64`, so these are the two new events.
+- The added `+` lines contain no `sorry` / `axiom` / `native_decide` / `admit` (grep).
 
 ## Result
 
 | Q | Answer |
 |---|---|
-| 1 Ops 5/6 behaviour | Op 5 = RequestWithdrawVault, Op 6 = CancelWithdrawVault. **For a tx with one fault (or none), codes and writes are the same.** Three things differ: the first error reported when a tx has **two or more faults**, **new `log64` events 65 / 66**, and **+1,376 B** of ELF. The instruction / account ABI is unchanged |
+| 1 Ops 5/6 behaviour | Op 5 = RequestWithdrawVault, Op 6 = CancelWithdrawVault. **For a tx with one fault (or none), codes and writes are the same.** Three things differ: the first error reported when a tx has **two or more faults**, **new `log64` events 65 / 66** (the 2 syscall sites are visible in the rebuilt ELF), and **+1,376 B** of ELF. The rebuilt ELF matches the pin `3e79c6b2`. The instruction / account ABI is unchanged |
 | 2 Theorems | **No theorem statement changed** (indexer: only defs moved). New: `requestWithdrawVault_{bounded,safe}`, `cancelWithdrawVault_{bounded,safe}` (Update2 `Bounded` / `Safe`). `vault_request_withdraw_exists`, `vault_cancel_withdraw_exists` and `vault_cancel_and_rerequest_exists` keep the same premises. **No weakening.** #230: **no progress** (the open premises are all on the payout ops). #203: small structural progress, with **no LOC reduction** |
 | 3 Ledger | 3 rows re-pinned with verdicts unchanged → 213 ok / 528 WEAKER. Verify **48,424 → 48,468 (+44)** |
 | 4 ZTS | A process log and agent skill (§4). No proof or program content |
@@ -59,7 +65,7 @@ What is the same:
 - **Write values:** the same six receipt words plus `vault.totalPendingShares`. The old `accruePvReceipt` ran with
   pending=0, so `active = curSh`, which is what the new code uses.
 - **NAV inputs:** `capital` / `totalLockedMm` are now read before the scan instead of after it. The scan is
-  read-only, so the values are the same.
+  read-only (`scanPvPflPosPnlLoop` / `verifyLegMarketEntryKLoop` do loads only), so the values are the same.
 
 **Op 6, new order:**
 1. `parseStrict3`, vault≠receipt (redundant)
@@ -77,14 +83,20 @@ What is the same:
 - **Events (new):** these are extra `Program log` lines. The ids are distinct from Ins 51–56 / Reward 41–44.
   Clients that parse logs see 1 extra line; it is not a layout change.
 - **CU:** a little higher. Op 5 checks the pfl twice and both ops now emit one log64.
-- **The ELF growth** (+1,376 B) fits two inlined Update2 paths with an extra syscall each. It is not verified
-  (no rebuild).
+- **The ELF growth** (+1,376 B) fits two inlined Update2 paths with an extra syscall each. The 2 `sol_log_64_`
+  sites are confirmed in the rebuilt ELF; nothing else is diffed, because the old ELF was not kept.
 
 **Deployment:** none. The r16 vault keys are burned. Shipping this would mean new ids under the upgrade rule.
 
 ## 2. Proofs (Q2)
 
 - **Statements:** the indexer diff shows **0 theorem statement changes**.
+  - The section context changed only in `PromiseVaultDelayedExitFwd` (27 decls). The only edit there is the
+    removal of `variable (S : LocalTxSetup …)` / `{S}` / `(S)`. Every exported theorem binds `S` explicitly, so the
+    removal cannot add a premise.
+  - `explain_tdeps` on the 3 re-pinned targets: the only moved reachable defs are the two handlers, the new
+    `request*` / `cancel*` / `Request*` / `Cancel*` / `EVT_PV_*` defs, the 2 ELF-pin defs, and `accruePvReceipt`
+    (no longer reachable from Op 6).
   - Removed: the legacy kit `Entry` / `entry` / `rec_keep` / `vault_keep` / `dispatch_sel` / `commitStep` /
     `fwd_recStore` / `fwd_setPendAndAccrue` / `bindExit` / `Cur`. No ledger row pins any of them.
   - Added: `twoAcct_safe`, `commit_exit_update2`, `requestIndex` / `cancelIndex` and the four Update2 theorems.
@@ -96,7 +108,7 @@ What is the same:
   program-owned, and every write in bounds, so these are SIMD-0460 hygiene theorems. Neither is a user-value
   theorem.
 - **`pvCancel_requires_owner_signer`:** same statement; the proof now unfolds the Update2 query.
-- **#230** (vault payout liveness): untouched. `Admitted`, `CalleeFunds`, `ExitGate` and the idle-only
+- **#230** (vault payout liveness; read the body and comments): untouched. `Admitted`, `CalleeFunds`, `ExitGate` and the idle-only
   `MarketChecks` all belong to Op 3 / Op 9 payout. Ops 5/6 move no funds.
 - **#203:** the Ops 5/6 forward proofs no longer use the hand-written byte-offset store / keep kit; they go through
   the generic `Update2.verify`. That is the direction #203 / #232 asked for, but Verify grows by 44 lines rather
@@ -136,10 +148,15 @@ To match e37bfd9, the model needs four changes:
 - **Optional:** the vault≠receipt alias rows. They are unreachable after nonDup.
 
 What does not need to change:
-- `requestEffects` / `cancelEffects` / `accrue` still match.
-- The promises that hold for any `VaultEnv` and only need success or a specific guard still hold.
+- `cancelEffects` / `accrue` still match.
+- `requestEffects` matches only through `env.requestNav`. lean now computes capPayout from the pfl's
+  `capital + totalLockedMm` and discards the `loadFreshPvNav` result. The values are the same (that is
+  `loadFreshPvNav`'s first component), but the model's env abstraction now hides a source mismatch.
+- I did not re-check the promises in `Receipts` / `Global` / `ByteLevel` against the reorder. Any promise stated
+  as "rejected with code X" on a multi-fault input would need it.
 - `Eff` has no log effect, so the events are out of model.
-- No differential vectors pin the vault ELF.
+- A grep found no file in the antt trees that names `348d43ad` / `percolator_vault`, so no differential vectors pin
+  the vault ELF.
 
 ## 6. Suggested comments (Q6)
 
@@ -148,7 +165,7 @@ What does not need to change:
 > statement changed. Observable deltas: (1) multi-fault first-error order changed (writable vault now checked before
 > signer, Op 5 ix-len check after nonDup, pfl checks hoisted before the `slot+delay` overflow); (2) new log64 events
 > 65/66; (3) Op 5 runs the pfl key/owner/size/magic checks twice (query + `loadFreshPvNav` in `requestClock`), so a
-> few CU are wasted. Vault ELF 70,640 B `3e79c6b2`. Verify +44 = 48,468. Note that `requestWithdrawVault_bounded`
+> few CU are wasted. Vault ELF 70,640 B `3e79c6b2` (reproduced by our build; 2 `sol_log_64_` sites). Verify +44 = 48,468. Note that `requestWithdrawVault_bounded`
 > covers only the fixed-account query; the NAV scan in `requestClock` is outside it.
 
 **#203:**
