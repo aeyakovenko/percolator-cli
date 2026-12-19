@@ -2843,7 +2843,7 @@ for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
 # the three TypedCertifiedCore ELF rows). 0 restored, 0 weakened.
 _PJ = "e0db2ac..1f5b322 re-review (#236; lean-svm 5b2e20c unchanged): "
 _BR = ("statement text and section ctx identical; explain_tdeps (e0db2ac -> 1f5b322): the ONLY changed reachable def is "
-       "Core.Kernels.bilateralReduceCore (Kernels.lean:920-926; the `&&` is at :924): `if rLegL' > 0 then require cap(L) > 0; if rLegS' > 0 then "
+       "Core.Kernels.bilateralReduceCore (Kernels.lean:921-926; the `&&` is at :924): `if rLegL' > 0 then require cap(L) > 0; if rLegS' > 0 then "
        "require cap(S) > 0` became `if rLegL' > 0 && rLegS' > 0 then require cap(L) > 0; require cap(S) > 0`. It only "
        "removes a failure (103) when one leg is flattened; no write, order or other code changes, so every success "
        "post-state of the old body is unchanged and OI <= raw (the unchanged :918 require), raw sums and activeLegs "

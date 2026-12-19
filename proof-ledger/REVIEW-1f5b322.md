@@ -49,13 +49,18 @@ kernel port.**
 - **What is new:** a mode-1 close that flattens one leg may leave the *other* leg with a 0-cap remainder.
   - It is still counted and still margined.
   - Anyone can clear it with Op 13 (`ClearDeadLeg`, permissionless).
-  - For the AMM/vault this is an ops item, not a money gap (§1d).
+  - **Side effect on the AMM (new distinct finding, §6B).** If the 0-cap leg is the AMM's, then every later fill
+    that needs the AMM to take the other side of that market fails until someone runs Op 13:
+    - mode 1 fails 103, because the AMM's cap is 0;
+    - mode 4 hands off, and mode 0 opens into the AMM's opposite-side slot, so both fail 121 `invalidSide`.
+
+    No money is lost, and anyone can recover the AMM with one Op 13. Our keeper does not do this today.
 - **The S04 rows stay WEAKER.** `bilateralReduceCore_fwd` / `ReduceHyps.unred` still require `oi = raw`, so they
   exclude exactly the ADL case.
 
 ## 1. Program change (Q1)
 
-### 1a. The diff (`K:920-926`)
+### 1a. The diff (`K:921-926`)
 
 ```diff
    if requirePosRemEff then
@@ -85,7 +90,9 @@ Old and new behaviour of the remainder check:
 - `bilateralReduceCore` has one call site, `tradeCore` mode 1 (`K:1047`, `requirePosRemEff = true`).
 - Mode 4 (`tradeNettedCore`, `K:1151`) reaches it as the `cBoth = min(qty, closeB, closeS)` step.
 - Op 23 (`handleTradeWithMatcher`, `T:630-633`) reaches it through the same `tradeCore` / `tradeNettedCore`. It has no
-  separate gate on the counterparty's remainder.
+  separate gate on the counterparty's remainder (`settleMatcherOffersLoop`, `T:605-633`). The full close still needs
+  the matcher's `fillQty` (`validateMatcherLeg`) to equal the taker's cap. A partial fill that leaves both legs with
+  raw is still refused 103 if it would leave either remainder at 0 cap.
 
 ### 1b. The smallest case (the issue's comment)
 
@@ -138,7 +145,7 @@ Result: **ok**.
 | `activeLegs` | Kept: `debitLegRaw` (`K:878`) is unchanged, and a 0-cap leg stays active and counted. |
 | Uncounted remainder? | **No.** The 0-cap leg stays in `rawBasis` / `activeLegs`. Its margin is `computeMarginWithAdlFloor` (`K:282`) with `effQtyCeil ≥ 1`, so it locks at least the market's margin floor. |
 | Unclosable remainder? | **Not through Trade.** Its cap is 0, so `sideCapAndRedU64` refuses any `qty > 0`. **It is closable by Op 13 `ClearDeadLeg`** (`T:382`). That op has no signer check beyond the fee payer. It works on ACTIVE when cap = 0 (`K:500`, oi kept, raw −= rawB) and on WINDDOWN (proportional oi reduction). `ResolveMarket` requires `raw == 0 ∧ activeLegs == 0` (`SimpleOps.lean:307`), so a 0-cap leg cannot survive into RESOLVED; it must be cleared during WINDDOWN. This is the same path as the pre-existing #192 dust (t96). |
-| Can a trader dump dust onto the AMM or others? | **Onto a consenting mode-1 counterparty only.** Op 11 needs both owners' signatures, and under Op 23 the LP is the AMM. The trader must also have an ADL-reduced side (`oi < raw`). The AMM/vault leg then: (a) cannot absorb closes from the other side on that leg (cap 0) until it grows or is cleared; (b) keeps `totalIm > 0`, so the vault counts as "open" (`PercolatorVault.lean:785/854`: deposits need trailing market accounts, and withdrawals pass the `totalIm ≤ postEq/5` gate). A last-LP full drain is therefore refused until someone cranks Op 13. Value at stake: less than one atom of effective OI. Op 13 re-spreads it over the other holders on that side (oi kept, raw falls). **Not a money gap.** The same 0-cap state was already reachable through ADL / #192, so only *on-demand* creation is new. **Ops:** the keeper should crank Op 13 on any 0-cap leg of the vault / LP portfolio. |
+| Can a trader dump dust onto the AMM or others? | **Onto a consenting mode-1 counterparty only.** Op 11 needs both owners' signatures, and under Op 23 the LP is the AMM. The trader also needs an ADL-reduced side (`oi < raw`). **What the AMM/vault then experiences:** (a) **every fill that needs the AMM on the other side of that market fails** until the leg grows or is cleared. For example, with AMM short dust: a long closing against the AMM gets mode 1 → 103 (`sideCapAndRedU64`, qty ≤ cap = 0); in mode 4, `cBoth = 0` → mode-2 hand-off → `sBuy == SHORT` → **121** (`K:1082`); opening short against the AMM gets mode 0 → `sL` = SHORT → **121** (`K:963`). Fills on the AMM's own side still work (mode 0 grows the leg), and once the leg is flat or cleared, mode 4 works again. (b) The leg locks `cachedMm` / `cachedIm` ≥ the market's `minMm` (`syncLegMargins`, `K:575-576`), so the vault has `totalIm > 0` and counts as 'open': deposits need trailing market accounts (`PercolatorVault.lean:785/854`); same-slot deposit→withdraw is refused (`:1396`); and the exit gate `postIm ≤ postEq/5` (`:1345`) binds only if the vault's equity is below 5·minMm. Value at stake: less than one atom of effective OI. Op 13 re-spreads it over the other holders on that side (oi kept, raw falls). **Not a money gap.** The same 0-cap AMM state was already reachable through ADL / #192; what is new is that a trader can create it **on demand**, as a side effect of their own full close. **Ops:** our keeper's `isDeadLeg` (`src/lean/liquidator.ts:697`) only matches `oi == 0`, so it does **not** crank cap-0 dust on a live side. |
 | Self-dust | With the symmetric skip, a taker's *partial* reduce that exhausts the counterparty can leave the taker with 0-cap dust. The old check blocked this. It is self-inflicted and cleared by Op 13. |
 | Still refused | A reduce that leaves **both** legs with raw, where either remainder would be 0-cap (t97 asserts this). The full close always flattens the taker, so this never blocks a full exit. |
 | Stale doc | The `legCloseCap` docstring (`K:243-245`) still says "no 1-raw dust leg with floor-cap 0 … can ever be left behind". That is now false for the leg opposite a flattened one. |
@@ -182,7 +189,9 @@ Result: **ok**.
   - `Layout.lean`: imports only;
   - the lean-svm pin `24dcb46 → 5b2e20c`, the compiler change behind −80 B (REVIEW-1618a1f).
 
-  So by source, **#236 is the only behavioural change in Core vs r16**.
+  So, **in the Percolator sources, #236 is the only behavioural change in Core vs r16**.
+  - The lean-svm code linked into Core (`24dcb46 → 5b2e20c`) is not re-reviewed here. It is covered by the earlier
+    reviews: REVIEW-1618a1f (compiler, −80 B) through REVIEW-accb07b.
 - **ABI is unchanged:**
   - there is no instruction encoding, account list, layout or error-code edit;
   - 103 `invalidParams` is still returned when both legs keep raw and either remainder is 0-cap;
@@ -240,49 +249,82 @@ measured against the 1fe22d9 baseline. They are not new.
   "on unreduced sides", which is accurate. **No doc states the new 0-cap-remainder behaviour**, and the `legCloseCap`
   docstring contradicts it (§1d).
 
-## 6. Distinct finding (suggested text for the user to post, if they choose)
+## 6. Findings (suggested text for the user to post, if they choose)
 
-> **[proof] #236 follow-up: no forward-existence theorem for mode-1 close on ADL-reduced sides; legCloseCap doc now false**
->
-> 1f5b322 fixes the kernel. The `&&` at `Kernels.lean:924` lets a full close succeed when the counterparty is left with
-> a 0-cap remainder; t97 checks this. #236's second ask is still open: *"prove forward existence: on any reachable state
-> where the taker holds a position against a counterparty with enough raw, the full close at the taker's cap succeeds"*.
+### 6A. Reopen comment on #236 (proof half of #236's own ask, not a new issue)
+
+> 1f5b322 fixes the kernel. The `&&` at `Kernels.lean:924` lets a full close succeed when the counterparty is left with a
+> 0-cap remainder; t97 checks this. #236's second ask is still open: *"prove forward existence … the full close at the
+> taker's cap succeeds"*.
 > - `bilateralReduceCore_fwd` (`PromiseCoreKernelFwd.lean:618`) and `ReduceHyps.unred` (`PromiseCoreTradeFwd.lean:245`)
 >   still require `oi = raw` on both sides, which excludes exactly the ADL states of #236.
 > - The S04 forward-close rows of #200 stay WEAKER.
 >
-> Ask:
-> - (a) Generalize `bilateralReduceCore_fwd` / `ReduceHyps` to `0 < oi ≤ raw` with `qty = legCloseCap(taker) ≤
->   legCloseCap(counterparty)`. On paper the side conditions hold: `⌈q(raw−oi)/oi⌉ ≤ raw−oi` and
->   `⌈r(raw−oi)/raw⌉ ≤ raw−oi` discharge the `oi' ≤ raw'` require.
-> - (b) Conclude the counterparty's post-remainder, including that it may be 0-cap, and that Op 13 clears it on
->   ACTIVE/WINDDOWN.
-> - (c) Fix the `legCloseCap` docstring (`Kernels.lean:243-245`), which still says no 0-cap dust leg "can ever be left
->   behind".
+> Asks:
+> - Generalize to `0 < oi ≤ raw` with `qty = legCloseCap(taker) ≤ legCloseCap(counterparty)`. The side conditions are
+>   `⌈q(raw−oi)/oi⌉ ≤ raw−oi` and `⌈r(raw−oi)/raw⌉ ≤ raw−oi`.
+> - Conclude the counterparty's possibly 0-cap remainder.
+> - Fix the `legCloseCap` docstring (`Kernels.lean:243-245`, "no 1-raw dust leg … can ever be left behind"), which is
+>   now false.
+
+### 6B. New issue: a full close can leave the AMM with a 0-cap leg that blocks every opposite fill on that market
+
+> **[liveness] After #236 (1f5b322), a full close against the AMM can leave the LP with a 0-cap leg; until Op 13 runs,
+> every fill that needs the AMM on the other side of that market fails (103 / 121)**
 >
-> Lost user guarantee until then: "a trader can always fully close against the AMM after an ADL" is tested, not proved.
+> **User story.**
+> - Setup: the AMM's side has been ADL'd (`oi < raw`). Trader A fully closes against the AMM (Op 23 mode 1/4).
+> - Since 1f5b322 this succeeds. The LP leg keeps `rem' > 0` with `legCloseCap(rem', oi', raw') = 0`; in the #236
+>   witness the LP is left short with raw 1 at oi 3 / raw 4.
+> - Next, trader B sends an ordinary fill that needs the AMM on the other side of that market. If the AMM is short dust:
+>   - a long closing against the AMM: mode 1 fails **103** (`sideCapAndRedU64`: qty ≤ cap = 0); mode 4 gets
+>     `cBoth = 0`, then a mode-2 hand-off into the AMM's SHORT slot, which fails **121** (`Kernels.lean:1082`);
+>   - a new short against the AMM: mode 0 tries to make the AMM long while its slot is SHORT, which fails **121**
+>     (`Kernels.lean:963`).
+> - B is refused until someone runs Op 13 `ClearDeadLeg` on the LP portfolio. Op 13 is permissionless and passes its
+>   ACTIVE gate (`cap == 0`, `Kernels.lean:500`). Alternatively, other flow grows the AMM's leg on its own side.
+>
+> **Before vs after.**
+> - Before 1f5b322, A's close was refused instead, and the AMM kept cap ≥ 1, so other longs could close against it.
+> - After 1f5b322, any trader on an ADL'd market can **put the AMM into the blocked state on demand**. Before, only an
+>   ADL event did that (#192).
+> - No funds are at risk. The dust is less than one atom and stays counted; Op 13 re-spreads it over the other holders
+>   on that side.
+>
+> **Ask (any one):**
+> - when the remainder left on a leg by mode 1 (or by the mode-4 `cBoth` step) has `legCloseCap = 0`, clear it in the
+>   same instruction with Op 13's ACTIVE-path accounting;
+> - or have Op 23 / `tradeNettedCore` treat a 0-cap opposite leg as flat for hand-off and open;
+> - or document that LPs and keepers must crank Op 13 after such closes.
+>
+> Then prove that the AMM accepts an opposite fill after the close.
 
 **Ops (ours, not an upstream issue):**
-- r16 keeps #236 (keys burned).
-- On any future round built from 1f5b322 or later, the keeper should crank Op 13 on 0-cap legs of the vault/LP
-  portfolio. Until then, closes from the other side on that leg fail (cap 0), and a last-LP full drain trips the
-  vault's open-position withdraw gate.
+- r16 keeps #236 (keys burned): a trader stuck in that state cannot fully close against the AMM until other flow
+  changes the LP leg.
+- For any round built from 1f5b322 or later, extend the keeper so the vault/LP portfolio is cleared of cap-0 dust on
+  live sides. Today `isDeadLeg` matches only `oi == 0`; it needs the #192 `legCloseCapExact(...) == 0` case, which
+  `planDeadLegs`'s simulator (`liquidator.ts:578`) already models. Otherwise opposite fills against the AMM fail until
+  someone sends Op 13.
 
 ## 7. Verdict
 
 1. **#236 fixed? Yes, by source, for the full close at the taker's cap** (Op 11 / mode 4 / Op 23, all through the same
    kernel). Upstream t97 covers the exact smallest case; we did not run it. Our port finds 0 refusals in 227,949
    states, and accounting is untouched.
-2. **New risk: low.** A flattened counterpart can leave the other leg with a counted, margined 0-cap remainder,
-   cleared by permissionless Op 13. Only consenting mode-1 counterparties are affected; for the AMM that means a keeper
-   crank. There is no money gap.
-3. **Proof: no forward theorem for ADL sides.** The S04 rows stay WEAKER. #236's proof ask is unmet (§6).
-4. **ELF:** Core re-pinned 113,584 B / `4011e5fd…06a4`, not built by us. ABI unchanged. #236 is the only Core
-   behavioural change vs r16.
+2. **New risk: low, with no money gap. One liveness side effect (§6B).**
+   - When one leg goes flat, the other leg can keep a 0-cap remainder. It is counted and margined (≥ minMm), and
+     permissionless Op 13 clears it.
+   - When that leg is the AMM's, every opposite fill on that market fails 103 / 121 until Op 13 runs. A trader can now
+     cause this on demand.
+3. **Proof: no forward theorem for ADL sides.** The S04 rows stay WEAKER. #236's proof ask is unmet (§6A).
+4. **ELF:** Core re-pinned 113,584 B / `4011e5fd…06a4`, not built by us. ABI unchanged. In the Percolator sources,
+   #236 is the only Core behavioural change vs r16; the lean-svm changes are covered by earlier reviews.
 5. **Ledger:** 0 restored, 0 weakened. 25 rows re-pinned; 1 new EQUIVALENT entry.
 6. **Deploy relevance:** live r16 cannot be fixed (keys burned). A trader stuck in this state on r16 waits for other
    flow; the LP / other shorts trading changes the LP leg. The fix is worth carrying into the next round, under the
-   new-ids rule with a devnet rehearsal. Add an Op 13 dust crank on the vault portfolio to the keeper before that round.
+   new-ids rule with a devnet rehearsal. Before that round, extend the keeper's `isDeadLeg` to cap-0 legs on live sides
+   (§6 Ops); otherwise opposite fills against the AMM stall after such closes.
 
 ## Files
 
