@@ -2968,6 +2968,65 @@ add("TypedModuleMathAndIns.insModule_close_requires_empty_receipt", [_AIS, _IC +
     "isSigner; receipt.owner field = owner key; shares = 0) plus receipt owned by program, magic INSR and the DEAD "
     "stamp (under 5 no-wrap/disjointness side conditions). close_enabled adds the tx-level iff. Was WEAKER since ca1d7ab")
 
+# ---------------- 362edcb..5803a0d (#237: bilateralReduceCore auto-sweeps a 0-cap counterparty remainder when the
+# other leg closes in full (Op 13 ACTIVE-path market accounting folded into the same mode-1 reduce); new require
+# rMkt >= rLeg; Core ELF re-pinned 113584 B / 4011e5fd..06a4 -> 113920 B / 642e7ef2..ccdd; KF sweep lemmas +
+# bilateralReduceCore_full_close_sweeps_zero_cap; LiteSVM t97 updated; lean-svm 955345a unchanged) ----------------
+# Review: proof-ledger/REVIEW-5803a0d.md. Checker at 5803a0d before: 20 same, 6 changed, 19 missing-unreviewed, 186 ok,
+# 529 WEAKER. The same 25 rows as at 1f5b322: statement text and section ctx identical for every row and every pinned
+# replacement (362edcb -> 5803a0d); explain_tdeps: the ONLY changed reachable defs are Core.Kernels.bilateralReduceCore
+# (+ expectedElfSize / expectedSha256Hex for the three TypedCertifiedCore ELF rows). 0 restored, 0 weakened.
+_PL = "362edcb..5803a0d re-review (#237; lean-svm 955345a unchanged): "
+_SW = ("statement text and section ctx identical; explain_tdeps (362edcb -> 5803a0d): the ONLY changed reachable def is "
+       "Core.Kernels.bilateralReduceCore (Kernels.lean:904-960). UNLIKE 1f5b322 this changes success post-states: when "
+       "one leg closes in full and the other keeps rem > 0 with legCloseCap(rem, oi', raw - red) = 0, the kept leg is "
+       "debited its whole rawBasis (red' = rLeg), so it goes FLAT (activeLegs - 1, lockedMm released by syncLegMargins) "
+       "and the side's raw drops by the extra rem with oi unchanged = Op 13 ACTIVE accounting on the post-reduce state "
+       "(our port, all oi <= raw < 12: 4096 changed post-states, all cap-0 sweeps, all equal to old reduce + Op 13; "
+       "same success set; the final oi' <= raw' require never fails). New conjunct rMkt >= rLeg (:916) fails 103 only "
+       "off the raw-sum invariant. These rows keep their verdict because their statements are unchanged and quantify "
+       "over Core.dispatch / the pinned ELF whatever bilateralReduceCore does; they re-check only if upstream's build "
+       "is green (not compiled by us; footprint users bilateralReduceCore_foot / bilat_rule are tactic proofs that do "
+       "not pin the debit amount). ")
+_EL2 = ("Core ELF re-pinned: 113584 B / 4011e5fd..06a4 -> 113920 B / 642e7ef2..ccdd (TypedCertifiedCore:20-21, "
+        "TypedCertifiedIndex); hash matches a local build of 5803a0d (build-tree/bc2a0c6/src, clean), not built by this "
+        "review; objdump diff vs 4011e5fd: one contiguous changed region (+42 insns = +336 B), rest identical up to "
+        "branch/call offsets. r16 Core is 113664 B / a79323f1.. (85709e4) and has neither #236 nor #237. ")
+_last = {r[0]: r for r in R}
+for _row in ("TypedCertifiedCore.certified_core_chain_step_preserves_globalInv",
+             "TypedCertifiedCore.certified_core_refines_dispatch_err",
+             "TypedCertifiedCore.certified_core_refines_dispatch_ok"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PL + _SW + _EL2 + "Verdict kept || " + _r[:500])
+for _row in ("TypedCertifiedCore.entry_ok_iff",
+             "TypedEntrypointDispatch.entry_ok_iff",
+             "TypedEntrypointDispatch.core_entrypoint_protocol",
+             "TypedChainComposition.typed_of_exec",
+             "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws",
+             "TypedWindDownTrace.op13_clearDeadLeg_constructive",
+             "TypedWindDownAndLiveness.op14_startWindDown_constructive",
+             "TypedWindDownAndLiveness.op16_resolveMarket_constructive",
+             "TypedWindDownAndLiveness.op17_claimResolved_constructive",
+             "TypedCloseAccountExists.op19_closeAccount_dispatch_exists",
+             "TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PL + _SW + "This row is not about Trade mode 1 (reached only through Core.dispatch). Verdict kept || "
+        + _r[:500])
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PL + "replacements linked_withdraw_of_ledger / delayed_settlement_of_ledger: " + _SW
+        + "(reached through the nested Core dispatch). Residual of REVIEW-e0db2ac unchanged. Still WEAKER || " + _r[:900])
+_o, _n, _v, _r = _last[V + "TypedTradeAndLiqSpecs.tradeCore_openImChecks"]
+add("TypedTradeAndLiqSpecs.tradeCore_openImChecks", _n, _v,
+    _PL + _SW + "The theorem assumes mode byte = 0 (open), which never reaches bilateralReduceCore, so its meaning is "
+    "unchanged. Verdict kept || " + _r[:400])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
