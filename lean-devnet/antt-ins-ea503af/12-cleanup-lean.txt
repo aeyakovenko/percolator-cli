@@ -1,0 +1,17 @@
+  seedM1ins: RequestWithdraw 999000: 4UuGj2FnBr8Lfj4hiWgcfMBAu9BsmNJ8TfrHdSjS7WSX6s5ED3zaQDBTy2S8pCQAXpe8rfR6jiUHb45yfcmuHNqm
+  seedM1ins: Withdraw 999000: 2LdUCBaibEYwU4bBpRUrY7uxzpyn7vjM2ACiLChHnAjGF21mY2tgrqW8sF2os1cpwAXNxAxLYKmap1g8q9H5JukR
+  seedM1ins: CloseReceipt: BQdSyLttijcuSHvZaixytRDJXfXvJDH1S1fxozvKFHjS9wKVSzMXBBUVU3KFoafVXe99i46dmnxz4YHCGbnu1ae
+  seedM1buf: Withdraw 999000: 3Gft8k7SVE7cPDjGvsDWbn3KaYqH99P27VuRyj2ZcdwhcqnhH77gdwJeV9YAgChTdN5ETWWaKTG53GFriZNCASfp
+  seedM1buf: CloseReceipt: 5LgBpjZkaS97ZzCfARjxqJ1BybEDfE9ZhKrvkoFp2rsaS96wggDXsZc64ekZt1CFRs43E9dwZrWGMdhwre2Zcio5
+  seedM2ins: Withdraw 999000: 2Ys5CqdQ4aq2QNM1yxcpfNsH2LuPybS8Md2dCweBfKS3a4ShDRrTQ9GKUJnn3tHhjX2s77nEPb3QTALDRN4uXtDF
+  seedM2ins: CloseReceipt: 5KeMzooaGKc5Ty4qFnXoU9n5b6B8KX69Trk2DttWqUFUScSwkwCXs4LGiLtNtMmSkDPFKRzifPvHiTpK7urW2Y1F
+  seedM2buf: RequestWithdraw 999000: 3XeqNXTg99wxLBYewd2YizFz9B7DMA2WZWUa8qMgds5Tw5hx1N1n78yfEFG5g4r8w76Zz62g6tocrEq5Q3SPKkUK
+  seedM2buf: Withdraw 999000: mATT6cc1JMPoXgx8y59MAfreWXA6B8jEb1Pmb71wjcH8Tn7SXZAx26PQJaWRAHPfQHSsmMd61oFzRRyeGcgizEK
+  seedM2buf: CloseReceipt: q9gYEroyRYSYJRMc1FpSyNise8hRkX8DaGS1ZCg7bNYbsuygGSxXyK11sNZeDjRw9sD7eBETBbGNvX8cK95jo4B
+  pool M1ins: totalShares 1000 (the 1000 dead shares), market insurance $0.001000
+  pool M1buf: totalShares 1000 (the 1000 dead shares), market buffer $0.001000
+  pool M2ins: totalShares 1000 (the 1000 dead shares), market insurance $0.001000
+  pool M2buf: totalShares 1000 (the 1000 dead shares), market buffer $0.001000
+conservation: @slot 534647031 V=$0.004000 SPL=$0.004000 C=$0.000000 I=$0.002000 R=$0.000000 Rew=$0.000000 B=$0.002000
+funder test-USDC now $99.996000 of $100.000000 minted (the rest is the dead shares' value, locked in the markets for good)
+funder SOL: start 396.906759707, now 396.523040812, delta -0.383718895 (shared wallet: indicative); our recorded tx fees 0.00063 SOL

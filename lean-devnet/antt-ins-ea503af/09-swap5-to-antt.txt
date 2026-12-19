@@ -1,0 +1,5 @@
+== UPGRADE insurance 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV lean -> antt (antt-ins.so, sha256 09a84d474e063f2ea8a08bd23162cfaae0403e951649ebb681e061d315b9771b)
+    Program Id: 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV
+    Signature: 4Sw4dfdBG3aAZEi3bhzvnx8uTQK64pSmkovJ6QBNSMdLpbsSj9SooTYKgQE61B4cBtN3amoKvyZW3xkxR8j1FTrL
+  insurance (antt) 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV: on-chain sha256 09a84d474e063f2ea8a08bd23162cfaae0403e951649ebb681e061d315b9771b (23320 B; code space 23320 B, rest zero), upgrade authority = the funder
+  swap #5 done at slot 534646783; funder balance delta 0.0117718 SOL (other agents share the funder: indicative only)
