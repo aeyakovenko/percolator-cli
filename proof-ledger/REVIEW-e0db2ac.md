@@ -4,7 +4,7 @@ This review covers one upstream commit:
 
 - **e0db2ac** "Discharge Core DebitInputs from pre-state CoreLedger on insurance/buffer withdraw (#228, #232)".
   - It changes proofs and docs only.
-    - `PromiseInsBufWithdrawFwd.lean`: +432 / −10.
+    - `PromiseInsBufWithdrawFwd.lean`: +470 / −48 (net +422).
     - `PromiseVaultPayFwd.lean`: −2, adopting `AccountImage.of_input`.
     - PROOFS / INVARIANTS / README anchors.
   - `git diff accb07b e0db2ac -- Percolator/ ':!Percolator/Verify'` is empty.
@@ -41,11 +41,15 @@ Abbreviations:
     **derived**.
 - **Delayed path.** `delayed_settlement_of_ledger` (IBW:1319) still takes `LedgerFunds` / `CallKeys` / `CoreLedger` /
   `Entry` / the quote on the post-wait chain `next`.
-- **The 10 insurance/buffer exit rows are NOT restored.** The new conclusion and scope are narrower than every 1fe22d9
-  statement (§3):
-  - no share burn or vault debit;
+- **The 10 insurance/buffer exit rows are NOT restored.** The single-step premises are all PRE/CFG. The rows are
+  declined on scope and conclusion grounds, which the user may overrule (§3):
   - `delay > 0` only;
-  - `pay > 0` only.
+  - `pay > 0` only;
+  - no vault SPL debit;
+  - the share burns are derivable through backward specs but are not packaged.
+- **These blockers predate e0db2ac.** `Entry.queued` / `Ready.payable` and the same `Payment` conclusion were already
+  present at accb07b (IBW_old:115, :130). No earlier residual and no #228 ask listed them, so they are **new asks**.
+  The issue's stated bridging-lemma ask is met, in sibling form.
 - **The old surface is unchanged.** `linked_withdraw` / `delayed_settlement` still take `DebitInputs` + `PoolSigner`,
   and the new `_of_ledger` theorems sit beside them.
 
@@ -115,16 +119,16 @@ longer in this statement:
 | `directToken` :839 | SPL Token not in `linked` | CFG | (new) |
 | `tokenProg` :840 | slot 8 = classic SPL Token | PRE, user-chosen | `tokId` |
 | `poolMax` / `tokenMax` :841-842 | data ≤ MAX_ACCOUNT_DATA_LEN | PRE, Agave-true | `lens` |
-| `poolPda` / `poolCurve` :843 / :848 | pool PDA from its own seeds; off-curve | PRE, program-produced (InitPool), **Inv-derivable, not derived** | `EndToEndPoolHyps.poolPda` / `poolOffCurve` |
+| `poolPda` / `poolCurve` :843 / :848 | pool PDA from its own seeds; off-curve | PRE, program-produced (InitPool), **not checked whether Inv implies it** | `EndToEndPoolHyps.poolPda` / `poolOffCurve` |
 | `poolNonzero` :849 | pool key ≠ 0 | PRE | `authNZ` + `authEq` |
-| `dexOwner` / `dexNonExec` / `dexSize` / `dexMagic` :850-853 | DEX owned by Core, layout | PRE, protocol, **Inv-derivable, not derived** | `dexOwn` / `dexLen` / `dexMagic` |
+| `dexOwner` / `dexNonExec` / `dexSize` / `dexMagic` :850-853 | DEX owned by Core, layout | PRE, protocol, **not checked whether Inv implies it** | `dexOwn` / `dexLen` / `dexMagic` |
 | `dexMint` / `dexVault` :854-855 | DEX quoteMint = slot 6, vaultPda = slot 7 | PRE, user-chosen accounts must match | `dexMint` / `dexVault` |
-| `dexTotal` :856 | `amount ≤ dex.totalInsurance` (or `totalBuffer`) | PRE, **solvency, Inv should give, assumed** | `totGe` |
+| `dexTotal` :856 | `amount ≤ dex.totalInsurance` (or `totalBuffer`) | PRE, **solvency, assumed; not checked whether Inv implies it** | `totGe` |
 | `dexBalance` :858 | `amount ≤ dex.vaultBalance` | PRE, **solvency, assumed** | `vBalGe` |
-| `mktNonExec` / `mktSize` / `mktDex` :859-861 | market layout, market.dex = slot 3 | PRE, protocol, **Inv-derivable, not derived** | `mktLen` / `mktDex` |
+| `mktNonExec` / `mktSize` / `mktDex` :859-861 | market layout, market.dex = slot 3 | PRE, protocol, **not checked whether Inv implies it** | `mktLen` / `mktDex` |
 | `authority` :862 | market.insuranceAuth (or bufferAuth) = pool key | PRE, **CFG of the market** (bufferAuth = pool PDA, round 9+) | `authEq` |
 | `transfer : SplTransferFacts` :865 (CCA:1242, 20 fields) | vault/mint/dest owner, size, init, mint, non-native, vault authority, no matching delegate, `debit: amount ≤ vault.amount`, `credit: no overflow`, non-exec | PRE: dest fields user-checkable; vault fields protocol; `debit` = **solvency, assumed** | `vaultSz`…`credit` (one-to-one) |
-| `vaultPda` / `vaultCurve` :867-869 | DEX vault PDA from Core id | PRE, protocol, **Inv-derivable, not derived** | `pda` / `offCurve` |
+| `vaultPda` / `vaultCurve` :867-869 | DEX vault PDA from Core id | PRE, protocol, **not checked whether Inv implies it** | `pda` / `offCurve` |
 
 **Net.** The relocation is honest: what was an assumed pre-state bundle at 1fe22d9 is an assumed pre-state bundle here.
 It does not move a mid-run obligation into a premise.
@@ -139,9 +143,9 @@ None of them is a user-flow gap compared with the baseline.
 
 | Row (1fe22d9) | Old premises | Old conclusion | New (`linked_withdraw_of_ledger`) covers? |
 |---|---|---|---|
-| `handleWithdraw{K,Insurance,Buffer,}_end_to_end` (CCD:4351/4364/4372/4380), `ins_withdraw_dispatch_end_to_end` | `EndToEndPoolHyps` on an arbitrary `s` (CCD:4141, incl. `coreCpi`), kind byte, opcode | `WdPayConcl`: `handleWithdrawK = .ok sPost`; **pool `totalShares − burn`; receipt `shares − burn`**; if `0 < wdPayNat`: payout exact, dest `+payout`, **vault `−payout`**, market cash `−payout` | Premises: yes, all PRE/CFG, and on a real serialized tx. Conclusion: dispatch ok, committed market debit by `exitAmount`, committed dest credit. **Missing: both share burns and the vault debit.** |
-| `handleWithdrawK_payment_exists`, `insurance_withdraw_{insurance,buffer}_payment_exists` | `WdHyps` + **MID** `X : ∀ tE, … → PayExtra` + `link` | `WdPayConcl` / `InsurancePayment` (entrypoint `= (0, t)`) | Premises are strictly better (no MID). The conclusion lacks the same three conjuncts, and is `dispatch`, not `entrypoint`. |
-| `certified_insuranceModule_withdraw_{insurance,buffer}_payment_exists` | the above + `StrictElfArtifact` + `CursorScratchRuntimeObligations` | `entrypoint = (0, post) ∧ CertifiedMachineOutcome ∧ InsuranceWithdrawPost` (ELF) | The same three conjuncts are missing, and the result is **source-level only**: no `CheckedArtifact` / `certified_handler_forward_*` (PromiseCertifiedForward.lean:114-229) lift is applied to the insurance withdraw. |
+| `handleWithdraw{K,Insurance,Buffer,}_end_to_end` (CCD:4351/4364/4372/4380), `ins_withdraw_dispatch_end_to_end` | `EndToEndPoolHyps` on an arbitrary `s` (CCD:4141, incl. `coreCpi`), kind byte, opcode | `WdPayConcl`: `handleWithdrawK = .ok sPost`; **pool `totalShares − burn`; receipt `shares − burn`**; if `0 < wdPayNat`: payout exact, dest `+payout`, **vault `−payout`**, market cash `−payout` | Premises: yes, all PRE/CFG, and on a real serialized tx. Conclusion: dispatch ok, committed market debit by `exitAmount`, committed dest credit. **Missing: the vault debit. The share burns are not stated** (derivable, see item 3 below). |
+| `handleWithdrawK_payment_exists`, `insurance_withdraw_{insurance,buffer}_payment_exists` | `WdHyps` + **MID** `X : ∀ tE, … → PayExtra` + `link` | `WdPayConcl` / `InsurancePayment` (entrypoint `= (0, t)`) | Premises are strictly better (no MID). The conclusion lacks the same conjuncts, and is `dispatch`, not `entrypoint`. |
+| `certified_insuranceModule_withdraw_{insurance,buffer}_payment_exists` | the above + `StrictElfArtifact` + `CursorScratchRuntimeObligations` | `entrypoint = (0, post) ∧ CertifiedMachineOutcome ∧ InsuranceWithdrawPost` (ELF) | The same conjuncts are missing, and the result is **source-level only**: no `CheckedArtifact` / `certified_handler_forward_*` (PromiseCertifiedForward.lean:114-229) lift is applied to the insurance withdraw. |
 
 **Scope losses common to all 10 rows:**
 
@@ -155,10 +159,15 @@ None of them is a user-flow gap compared with the baseline.
    - At e0db2ac this is only backward (`insuranceModule_withdrawK_mismatched_marketId_zero_payout_no_cpi`,
      AbstractInsuranceSpecs.lean:1137).
    - There is no insurance twin of the vault `dust_burn` (PromiseVaultPayFwd.lean:595).
-3. **Burn / vault debit.**
-   - `tx_withdraw_consumes_pending` / `tx_withdraw_exact_payout` (PromiseInsuranceTxSpecs.lean:229/232) are backward
-     specs on `serializeTxWithCpi` + `handleWithdraw`.
-   - `linked_withdraw_of_ledger` is on `serializeTxWithLinkedCpi` + `dispatch`, and no theorem composes the two.
+3. **Burn and vault debit.**
+   - **The share burns are derivable but not packaged.** The private `withdrawalKRun` (AbstractInsuranceSpecs.lean:641),
+     exposed through `compiled_withdraw_consumes_pending` / `compiled_insWithdraw_refines_gen` (:885 / :881), holds for any
+     `SvmState` with stack bounds. It gives `S' = S − burn`, receipt `shares − burn` and `I' = I − payout` from
+     `handleWithdrawK … = .ok () s'`.
+   - Composing it with `dispatch = .ok post` (via `dispatch_eq_of_opcode` + `runOfPoolKind`) yields the old burn
+     conjuncts at the SvmState level. No theorem states this composition.
+   - **The vault SPL debit (`splBalance vault − payout`) is absent** from every forward statement at e0db2ac.
+     `PoolWithdrawalInvocation` only describes the CPI that is issued.
 
 The dest credit stays conditional on `Core ∈ linked` + `nonDup dest`. The old rows had `hLink` and key-`nodup` as
 premises, so this is **not** a loss.
@@ -172,9 +181,11 @@ premises, so this is **not** a loss.
   `LedgerFunds`/`CallKeys`/`CoreLedger`/`Registered`. `CoreLedger` (IBW:837) is a pre-state chain-account bundle that
   mirrors the 1fe22d9 `CorePoolCpiPremises` field for field. `DebitInputs`, the 23 `Checks`, `PoolSigner` and the
   vault PDA facts are derived (IBW:871, :912, :1031).
-- **Remaining for the 10 rows (lost guarantee: an LP's matured exit is not proved to burn shares, debit the vault,
-  succeed on an instant pool, or succeed at zero payout):**
-  - (a) Add pool `totalShares − burn`, receipt `shares − burn` and vault `splAmount − amount` to `LedgerPayment`.
+- **Remaining for the 10 rows (lost guarantee: an LP's exit is not proved to succeed on an instant `delay = 0` pool, or
+  at zero payout, e.g. on a reaped market; the vault debit is not concluded). These are new asks; they were present
+  before e0db2ac:**
+  - (a) Add vault `splAmount − amount` to `LedgerPayment`, and package the burns (pool `totalShares − burn`, receipt
+    `shares − burn`). The burns are derivable today from `withdrawalKRun` but are not stated.
   - (b) Cover `withdrawDelaySlots = 0` pools (drop `Entry.queued` or add the instant branch).
   - (c) Add a zero-pay forward theorem (insurance `dust_burn`).
   - (d) Lift to the ELF for the two certified rows.
@@ -215,13 +226,16 @@ premises, so this is **not** a loss.
 
 ## 7. Verdict
 
-1. **#228: not closable.**
-   - The premise half is done for the single step. No MID premise is left in `linked_withdraw_of_ledger`.
-   - The done-criterion ("10 rows RESTORED") is not met:
-     - the conclusion lacks the share burns and the vault debit;
-     - the scope excludes delay-0 pools and zero-pay exits;
-     - the certified rows are not lifted to the ELF;
-     - the delayed path still assumes `LedgerFunds` / `CoreLedger` / `Entry` on `next`.
+1. **#228: not closable** as written ("done = 10 rows RESTORED"). The premise half is done for the single step: no MID
+   premise is left in `linked_withdraw_of_ledger`.
+   - **Row-restore blockers** (all 10 old rows are single-step statements; all predate e0db2ac and are new asks):
+     - the scope excludes delay-0 pools (`Entry.queued`) and zero-pay exits (`Ready.payable`);
+     - the vault SPL debit is not concluded, and the share burns are derivable but not packaged;
+     - level, for 4 rows: the 2 certified rows are not lifted to the ELF, and the 2 entrypoint rows conclude
+       `dispatch`, not `entrypoint`.
+   - **#228-only blockers** (these do not affect the rows):
+     - the delayed path still assumes `LedgerFunds` / `CoreLedger` / `Entry` on `next`;
+     - `linked_withdraw` / `delayed_settlement` themselves are not restated.
 2. **No user-money gap was introduced.** The program and ELF are unchanged. The missing conclusions are proof coverage
    that was lost since 1fe22d9, not new behaviour.
 3. **Ledger:** 0 restored, 0 weakened. The 10 rows are re-pinned to the new theorems, with the residual refreshed.

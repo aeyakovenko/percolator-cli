@@ -2800,7 +2800,7 @@ for _row in ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace",
 # unchanged; no program / ELF change) ----------------
 # Review: proof-ledger/REVIEW-e0db2ac.md. Checker at e0db2ac before: 21 same, 0 changed, 0 missing-unreviewed, 196 ok,
 # 543 WEAKER. Premises of the single-step theorem are now PRE/CFG only, but every old 1fe22d9 conclusion also carried the
-# pool/receipt share burn and the vault SPL debit, and covered delay = 0 pools and zero-pay burns: NOT restored.
+# vault SPL debit (burns derivable, not packaged), and covered delay = 0 pools and zero-pay burns: NOT restored.
 # The 10 rows get the new theorems pinned as their nearest replacements (they were unpinned), verdict kept WEAKER.
 _PI = "accb07b..e0db2ac re-review (#228; lean-svm 5b2e20c unchanged; no program / ELF change): "
 _last = {r[0]: r for r in R}
@@ -2823,10 +2823,11 @@ for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
         "the pre-tx Chain accounts, assumed, no producer; mirrors the 1fe22d9 CorePoolCpiPremises bundle field for field) "
         "and Registered (CFG). DebitInputs, PoolSigner, the 23 Checks fields, vault PDA, marshal bounds are DERIVED "
         "(CoreLedger.poolSigner :871, CoreLedger.coreReady :1031 via debit_of_forwarded :912). NOT restored because the "
-        "conclusion/scope is narrower than the 1fe22d9 statement: (1) LedgerPayment concludes only dispatch ok + committed "
-        "MarketEffect debit + classic dest credit; the old pool totalShares - burn, receipt shares - burn and vault "
-        "splBalance - payout conjuncts are absent (backward tx_withdraw_* specs are on serializeTxWithCpi/handleWithdraw "
-        "and are not composed); (2) Entry.queued (IBW:139) requires withdrawDelaySlots > 0, old covered delay = 0 pools "
+        "conclusion/scope is narrower than the 1fe22d9 statement (all three predate e0db2ac; new asks, not in #228): (1) "
+        "LedgerPayment concludes only dispatch ok + committed MarketEffect debit + classic dest credit; the old vault "
+        "splBalance - payout conjunct is absent, and pool totalShares - burn / receipt shares - burn are not stated "
+        "(derivable from AbstractInsuranceSpecs withdrawalKRun :641 via compiled_withdraw_consumes_pending :885 on the "
+        "dispatch post state, not packaged); (2) Entry.queued (IBW:139) requires withdrawDelaySlots > 0, old covered delay = 0 pools "
         "(InitPool default 0, IM:426); (3) Ready.payable (IBW:154) requires pay > 0, old covered the zero-pay burn "
         "(incl. the #234 reaped-market case). Delayed path (delayed_settlement_of_ledger :1319): LedgerFunds/CallKeys/"
         "CoreLedger/Entry/quote on the post-wait chain `next`, not derived from request-time c." + _lvl +
