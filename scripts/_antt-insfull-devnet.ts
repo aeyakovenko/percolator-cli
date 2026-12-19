@@ -526,32 +526,58 @@ async function cleanup() {
   say(`funder SOL: start ${st.balanceStart / 1e9}, now ${st.balanceEnd / 1e9}, delta ${(st.balanceEnd - st.balanceStart) / 1e9} (shared wallet: indicative); recorded tx fees ${st.fees / 1e9} SOL; extend rent ${(st.extend?.rentLamports ?? 0) / 1e9} SOL`);
 }
 
+// ------------------------------------------------------------------ token deltas of the shared accounts (from the tx meta)
+const TOKD = `${OUT}/token-deltas.json`;
+/** For every recorded row: the SPL vault's and the funder ATA's amount change, from meta.pre/postTokenBalances (the
+ *  recorder's byte deltas of these shared accounts are not comparable, see canon()). */
+async function tokenDeltas() {
+  const rows = fs.readFileSync(ROWS, "utf8").trim().split("\n").map((l) => JSON.parse(l)).filter((r) => r.type === "row");
+  const out: Record<string, { vault: string; fAta: string }> = fs.existsSync(TOKD) ? JSON.parse(fs.readFileSync(TOKD, "utf8")) : {};
+  const want = new Map([[VAULT.toBase58(), "vault"], [ata(O).toBase58(), "fAta"]]);
+  for (const r of rows) {
+    if (out[r.sig]) continue;
+    const t = await retry(() => txInfo(r.sig), "getTransaction"), keys = t.transaction.message.getAccountKeys({ accountKeysFromLookups: t.meta?.loadedAddresses }).staticAccountKeys;
+    const d: Record<string, bigint> = { vault: 0n, fAta: 0n };
+    const amt = (l: any[] | null | undefined) => new Map((l ?? []).map((b) => [keys[b.accountIndex].toBase58(), BigInt(b.uiTokenAmount.amount)]));
+    const pre = amt(t.meta?.preTokenBalances), post = amt(t.meta?.postTokenBalances);
+    for (const [k, n] of want) d[n] = (post.get(k) ?? pre.get(k) ?? 0n) - (pre.get(k) ?? post.get(k) ?? 0n);
+    out[r.sig] = { vault: d.vault.toString(), fAta: d.fAta.toString() };
+  }
+  fs.writeFileSync(TOKD, JSON.stringify(out, null, 1) + "\n");
+  say(`token deltas of ${Object.keys(out).length} rows -> ${TOKD}`);
+}
+async function programDataNow() {
+  const pd = await programData(); st.programDataEnd = { codeLen: pd.codeLen, lamports: pd.lamports }; save();
+  say(`insurance programdata ${pd.addr.toBase58()}: ${pd.codeLen} B code space, ${pd.lamports} lamports (before the extend: ${st.extend?.fromLen} B, ${st.extend?.programDataLamportsBefore} lamports)`);
+}
+
 // ------------------------------------------------------------------ compare
 function compare() {
   const all = fs.readFileSync(ROWS, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   const rows = all.filter((r) => r.type === "row"), snaps = all.filter((r) => r.type === "snap");
-  const by = (s: string) => new Map<string, any>(rows.filter((r) => r.side === s).map((r) => [r.label, canon(r)]));
+  const tok: Record<string, { vault: string; fAta: string }> = fs.existsSync(TOKD) ? JSON.parse(fs.readFileSync(TOKD, "utf8")) : {};
+  const by = (s: string) => new Map<string, any>(rows.filter((r) => r.side === s).map((r) => [r.label, { ...canon(r), tok: tok[r.sig] ?? null }]));
   const res = (r: any) => (r ? (r.ok ? "ok" : r.code !== null ? `err ${r.code}` : `err ${String(r.err).replace(/[{}"]/g, "").replace("InstructionError:", "")}`) : "-");
   const cuOf = (r: any, who: string) => r?.cu?.filter((c: string) => c.startsWith(`${who}:`)).map((c: string) => c.split(":")[1]).join("+") || "-";
   const lines: string[] = [];
   let totalMism = 0;
   const section = (title: string, a: string, b: string) => {
     const A = by(a), B = by(b);
-    lines.push(`## ${title}`, "", `| step | ${a} | ${b} | INS CU ${a} / ${b} | Core CU | module events | Core events | account deltas | logs |`, "|---|---|---|---|---|---|---|---|---|");
+    lines.push(`## ${title}`, "", `| step | ${a} | ${b} | INS CU ${a} / ${b} | Core CU | module events | Core events | account deltas | SPL vault / funder ATA (tx meta) | logs |`, "|---|---|---|---|---|---|---|---|---|---|");
     let mism = 0, paired = 0;
     for (const label of [...new Set([...A.keys(), ...B.keys()])]) {
       const x = A.get(label), y = B.get(label);
-      if (!x || !y) { lines.push(`| ${label} | ${res(x)} ${x?.impl ?? ""} | ${res(y)} ${y?.impl ?? ""} | | | | | (one side only) | |`); mism++; continue; }
+      if (!x || !y) { lines.push(`| ${label} | ${res(x)} ${x?.impl ?? ""} | ${res(y)} ${y?.impl ?? ""} | | | | | (one side only) | | |`); mism++; continue; }
       paired++;
-      const same = { st: x.ok === y.ok && x.code === y.code && x.err === y.err, ie: J(x.insEvents) === J(y.insEvents), ce: J(x.coreEvents) === J(y.coreEvents), d: J(x.deltas) === J(y.deltas), l: J(x.logs) === J(y.logs) };
+      const same = { st: x.ok === y.ok && x.code === y.code && x.err === y.err, ie: J(x.insEvents) === J(y.insEvents), ce: J(x.coreEvents) === J(y.coreEvents), d: J(x.deltas) === J(y.deltas), t: x.tok !== null && J(x.tok) === J(y.tok), l: J(x.logs) === J(y.logs) };
       const allSame = Object.values(same).every(Boolean); if (!allSame) mism++;
       const tag = (b: boolean) => (b ? "" : " **DIFF**");
-      lines.push(`| ${label} | ${res(x)} (${x.impl}) | ${res(y)} (${y.impl})${tag(same.st)} | ${cuOf(x, "INS")} / ${cuOf(y, "INS")} | ${cuOf(x, "P")} / ${cuOf(y, "P")} | ${x.insEvents.join(" ") || "-"}${tag(same.ie)} | ${x.coreEvents.join(" ") || "-"}${tag(same.ce)} | ${same.d ? `same (${Object.keys(x.deltas).filter((k) => !["DEX", "VAULT", "F.ata"].includes(k) || x.deltas[k].length).join(",") || "none"})` : "**DIFF**"} | ${same.l ? `same (${x.logs.length})` : "**DIFF**"} |`);
-      if (!allSame) lines.push(`|  ↳ ${x.sig} / ${y.sig} | | | | | | | ${same.d ? "" : J({ [a]: x.deltas, [b]: y.deltas }).replace(/\|/g, "/").slice(0, 1500)} | ${same.l ? "" : J(diffLines(x.logs, y.logs)).replace(/\|/g, "/").slice(0, 1500)} |`);
+      lines.push(`| ${label} | ${res(x)} (${x.impl}) | ${res(y)} (${y.impl})${tag(same.st)} | ${cuOf(x, "INS")} / ${cuOf(y, "INS")} | ${cuOf(x, "P")} / ${cuOf(y, "P")} | ${x.insEvents.join(" ") || "-"}${tag(same.ie)} | ${x.coreEvents.join(" ") || "-"}${tag(same.ce)} | ${same.d ? `same (${Object.keys(x.deltas).filter((k) => !["DEX", "VAULT", "F.ata"].includes(k) || x.deltas[k].length).join(",") || "none"})` : "**DIFF**"} | ${x.tok ? `${x.tok.vault} / ${x.tok.fAta}` : "?"}${same.t ? "" : " **DIFF**"} | ${same.l ? `same (${x.logs.length})` : "**DIFF**"} |`);
+      if (!allSame) lines.push(`|  ↳ ${x.sig} / ${y.sig} | | | | | | | ${same.d ? "" : J({ [a]: x.deltas, [b]: y.deltas }).replace(/\|/g, "/").slice(0, 1500)} | | ${same.l ? "" : J(diffLines(x.logs, y.logs)).replace(/\|/g, "/").slice(0, 1500)} |`);
     }
     for (const lab of ["after part 1", "after part 2"]) {
       const sa = snaps.filter((s) => s.side === a && s.label === lab).pop(), sb = snaps.filter((s) => s.side === b && s.label === lab).pop();
-      if (sa || sb) { const eq = sa && sb && J(sa.state) === J(sb.state); if (!eq) mism++; lines.push(`| snapshot ${lab} (pools / markets / receipts / users' USDC) | | | | | | | ${eq ? "same" : `**DIFF** ${J(sa?.state)} / ${J(sb?.state)}`} | |`); }
+      if (sa || sb) { const eq = sa && sb && J(sa.state) === J(sb.state); if (!eq) mism++; lines.push(`| snapshot ${lab} (pools / markets / receipts / users' USDC) | | | | | | | ${eq ? "same" : `**DIFF** ${J(sa?.state)} / ${J(sb?.state)}`} | | |`); }
     }
     lines.push("", `**${mism} mismatch(es) of ${paired} paired rows** (${title})`, "");
     totalMism += mism;
@@ -561,14 +587,17 @@ function compare() {
   const head = [`# AnTT InsFull (ops 0-5) vs lean ea503af insurance_module.so on devnet`, "",
     `AnTT ELF: svm-antt b689e55 \`insFullElf\` sha256 ${EXPECT_ANTT_SHA} (180,592 B); lean: insurance_module.so ea503af sha256 ${sha(fs.readFileSync(ELF.lean))} (27,944 B).`,
     `Stack (test #1): percolator ${P.toBase58()}, insurance ${INSM.toBase58()}, dex ${DEX.toBase58()}. Withdraw delay D = ${D} slots.`,
-    `Extend: ${st.extend ? `${st.extend.fromLen} -> ${st.extend.toLen} B, programdata rent +${st.extend.rentLamports / 1e9} SOL, returned by the swap back (the lean redeploy left the programdata at 27,944 B; funder +0.3929 SOL)` : "-"}. Swaps: ${J((st.swaps ?? []).map((s: any) => `${s.n}:${s.to}@${s.slot}`))}.`,
+    `Extend: ${st.extend ? `${st.extend.fromLen} -> ${st.extend.toLen} B, programdata rent +${st.extend.rentLamports / 1e9} SOL${st.programDataEnd ? `; after the swap back the programdata is ${st.programDataEnd.codeLen} B / ${st.programDataEnd.lamports} lamports (before the extend ${st.extend.fromLen} B / ${st.extend.programDataLamportsBefore}): the lean redeploy shrank it and returned the rent, so every future swap to AnTT needs the extend again` : ""}` : "-"}. Swaps: ${J((st.swaps ?? []).map((s: any) => `${s.n}:${s.to}@${s.slot}`))}.`,
     "", `Columns: status (impl that ran it), CU of the module / of Core (inner CPIs; + joins several), events (module sol_log_64 / Core sol_log_64; slot -> <S>, slot + D -> <S+D>, marketId -> <MID>), account deltas (every tracked account's changed 8-byte words, keys symbolized, pool bump masked; Dex / vault / funder ATA as numeric deltas) and the full log (consumed lines stripped, keys symbolized).`,
     `TOTAL: ${totalMism} mismatch(es)`, ""];
   const notes = ["## Notes", "",
     "- `init Ma.ins: bump + 1 [hand]` is ADDRESS-dependent, not binary-dependent: with the canonical bump b the seeds + [b+1 mod 256] are a valid off-curve address only for MX2's pool (then the System CPI is signed for another address -> PrivilegeEscalation); for ML / MA / MX1 it is on the curve (create_program_address fails -> ProgramFailedToComplete). Lean gave both outcomes (ML vs MX2) and AnTT matched lean on ML vs MA; the cross pair MX2 (lean) vs MX1 (AnTT) is the only mismatch and it is this one.",
     "- `wd Ma.buf U2: dest = U1's ATA [hand]` SUCCEEDS on both binaries (by design: the owner signs, the payout goes to any token account of the mint) and burns half of U2's shares; the next rows therefore see half the shares (`rest` -> 108 on both, U2's receipt is empty, U1's ATA ends $2.50 richer on every side).",
     "- `cancel Ma.ins U2 again (nothing queued)` succeeds on both (CancelWithdraw is idempotent).",
-    "- Recorder normalization limits (applied at compare time, see canon()): receipt word @0 = magic | lastDepositBucket = floor(slot / 16) -> <S/16>; event 51's bump -> <bump>; Dex / vault / funder-ATA deltas shown but not compared (the System program id = 32 zero bytes is in the symbolized key set, so in accounts whose absolute values differ between sides the first 32-byte zero run lands at a different offset). Token movements are covered by the users' ATAs and the market words (absolute, compared) and conservation() (V == C + I + R + Rew + B == SPL after every part).",
+    "- Recorder normalization limits (applied at compare time, see canon()): receipt word @0 = magic | lastDepositBucket = floor(slot / 16) -> <S/16>; event 51's bump -> <bump>; the byte deltas of Dex / vault / funder ATA are not compared (the SPL vault and funder ATA amounts ARE, from each transaction's meta.pre/postTokenBalances: column 'SPL vault / funder ATA'; the Dex is display-only) (the System program id = 32 zero bytes is in the symbolized key set, so in accounts whose absolute values differ between sides the first 32-byte zero run lands at a different offset). Token movements are covered by the users' ATAs and the market words (absolute, compared) and conservation() (V == C + I + R + Rew + B == SPL after every part).",
+    "- Coverage gaps: AnTT only met the ON-curve bump+1 case (MA, MX1): its PrivilegeEscalation path (bump+1 a valid foreign address) was exercised by lean only (MX2). Part 2 has no Deposit, so a Deposit into a pool / receipt made by the OTHER binary was not exercised cross-binary (Withdraw, RequestWithdraw, CancelWithdraw, CloseReceipt and matured requests were).",
+    "- Client doc finding: `rentLamports 2,039,280` fails 103 on BOTH binaries (same CU as 2,039,279), so the program's floor is above 2,039,280; src/lean/insurance-module.ts (INS_POOL_MIN_RENT_LAMPORTS doc) says the program only rejects < 2,039,280 and that 2,039,280 would fail later in Allocate. The client default 2,060,160 is unaffected.",
+    "- Checked from the row notes on all four sides: the RequestWithdraw of U3 on Mb.buf has shares x NAV = 18,768,434,423,343,258,840 >= 2^64 and its Withdraw burn x cap = 18,754,634,713,344,752,982 >= 2^64; every 'cap binds' / matured withdraw has live > cap (left in pool 36,205 .. 499,717 atoms); the payouts are equal on all sides (users' ATAs compared).",
     "- Every side ends with the same parsed pools / markets / receipts / users' USDC (snapshot rows); after cleanup no live receipt exists in the whole insurance program and each pool holds only its 1000 dead shares.",
     ""];
   const text = [...head, ...lines, ...notes].join("\n");
@@ -610,6 +639,8 @@ function diffLines(a: string[], b: string[]) { const out: string[] = []; for (le
   else if (cmd === "to-lean" || cmd === "restore") await upgradeIns("lean");
   else if (cmd === "lean2") await phase("lean", [["MX1", 2]]);
   else if (cmd === "cleanup") await cleanup();
+  else if (cmd === "token-deltas") await tokenDeltas();
+  else if (cmd === "programdata") await programDataNow();
   else if (cmd === "compare") compare();
   else throw new Error("usage: _antt-insfull-devnet.ts setup|live|lean|extend|to-antt|antt|to-lean|lean2|cleanup|compare|restore");
 })().catch((e) => { console.error(maskSecrets(String((e as Error)?.stack ?? e)).slice(0, 2500)); process.exit(1); });

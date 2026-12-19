@@ -2444,5 +2444,9 @@
   "rentLamports": 393068600,
   "funderDelta": -393073600
  },
- "balanceEnd": 396441232302
+ "balanceEnd": 396441232302,
+ "programDataEnd": {
+  "codeLen": 27944,
+  "lamports": 72401275
+ }
 }
