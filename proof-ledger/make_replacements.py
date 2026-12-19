@@ -2659,6 +2659,93 @@ for _o, _n, _v, _r in [r for r in _last.values()
         "q := {} (owner read-only, no trailing accounts); only cancel_step / request_step took q. So the '(#233)' item in "
         "the reason below now belongs to #229 (histories), not #233. Still WEAKER for the reasons below || " + _r[:900])
 
+# ---------------- 20b21d9..dae6a4c (6891075: nested Core debit certificates derived from the actual CPI slots, proof-only;
+# dae6a4c: #234 guard -- Withdraw / RequestWithdraw test owner + data_len of the market BEFORE any market data load;
+# queue dispatch theorems over StrictInput.Prefix 2/4 (any trailing aliases); queue histories over any QueueShape;
+# insurance ELF 27976 -> 27944 B; lean-svm 0de4c33 -> 980cd3c -> 5a1e7ed) ----------------
+# Review: proof-ledger/REVIEW-dae6a4c.md. Checker at dae6a4c before: 21 same, 11 changed, 15 missing-unreviewed,
+# 170 ok, 543 WEAKER (26 insurance / queue rows, all via handleWithdrawK / quote / pin / Prefix moves).
+_PH = "20b21d9..dae6a4c re-review (#234 market-read guard; lean-svm 0de4c33->5a1e7ed; insurance ELF 27944 B sha 2e5dab47..c40b): "
+_MC = ("handleWithdrawK (InsuranceModule.lean:719) now takes ins from marketCash (:643): owner == percProg && dataLen >= "
+       "Market.size is evaluated first and the magic / marketId / cash loads run only inside that branch. The old body "
+       "(20b21d9 and the r16-deployed 85709e4) hoisted every (<- ...) of the && chain, so on mainnet (SIMD-0460 + "
+       "account_data_direct_mapping) a reaped or short market faulted (AccountDataTooSmall) instead of paying 0. "
+       "marketCash_run (AbstractInsuranceSpecs.lean:15) gives the same value as the old condition; lean-svm loads never "
+       "fail in the model (World.lean:838 serializeTx_data_byte_padded unchanged), so old and new bodies are identical in "
+       "the model: statement text and section ctx unchanged (indexer stmt_same / ctx_same; only reachable defs "
+       "handleWithdrawK / marketCash / quote moved). Success-conditional (backward) rows were sound vs mainnet for the old "
+       "binary too. Verdict kept || ")
+_QT = ("quote (InsuranceModule.lean:796, RequestWithdraw) now branches on owner == pool.percolatorProg && size >= "
+       "Market.size BEFORE the tag / marketId reads (nested Query.branch, a real conditional: lean-svm Query.lean:92); "
+       "same value (price only re-associates the && via `merge`). The old quote and the r16 handleRequestWithdrawK read "
+       "magic / marketId unconditionally, so a request on a reaped / short market faulted on mainnet. ")
+_IDX = ("the only reachable-def change is the insurance handleWithdrawK / marketCash (indexer over-approximation through "
+        "shared insurance Kit lemmas); this row's program, ELF pin and statement text are unchanged. Verdict kept || ")
+_last = {r[0]: r for r in R}
+for _row in ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace",
+             "TypedInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25",
+             "TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep",
+             "TypedInsuranceSpecs.compiled_withdraw_consumes_pending",
+             "TypedInsuranceSpecs.compiled_withdraw_exact_payout",
+             "TypedInsuranceSpecs.compiled_withdraw_timer_gate",
+             "TypedInsuranceSpecs.withdraw_exact_payout_nonzero",
+             "TypedInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId",
+             "TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PH + _MC + _r[:400])
+for _row in ("TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer",
+             "TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId",
+             "TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PH + _QT + "Backward rows (conditional on run = .ok): statement text unchanged, proofs adapt "
+        "(`all_goals` over the extra branch). Verdict kept || " + _r[:400])
+for _row in ("TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot",
+             "TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot",
+             "TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws",
+             "TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws",
+             "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws",
+             "TypedModuleMathAndIns.mktInsStepLaw_of_repayRecord"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PH + _IDX + _r[:400])
+_o, _n, _v, _r = _last[V + "TypedWindDownAndLiveness.op14_startWindDown_constructive"]
+add("TypedWindDownAndLiveness.op14_startWindDown_constructive", _n, _v,
+    _PH + "op14_startWindDown_constructive (RefineWindDown.lean:65) statement identical; only the section ctx moved "
+    "(new local notation marketInput). Its helper windDown_verified is now public and covers ANY metas / signer list with "
+    "0 < metas.length (was [mkt writable], sg = []): stronger helper. Core pin unchanged. Verdict kept || " + _r[:400])
+_o, _n, _v, _r = _last[V + "TypedCertifiedInsuranceModule.entry_ok_iff"]
+add("TypedCertifiedInsuranceModule.entry_ok_iff", _n, _v,
+    _PH + "certified_insuranceModule_withdraw_sound statement identical; ELF re-pinned 27976 B / 2bfb6190.. -> 27944 B / "
+    "2e5dab47..c40b (the #234 guard). NB the r16 mainnet insurance binary is 85709e4's 28056 B / 6602dad3.., not "
+    "certified at this rev. " + _MC + _r[:300])
+_PX = ("dae6a4c / lean-svm 5a1e7ed: request_forward, request_verified, request_dispatch, price, request_enabled take "
+       "S : StrictInput.Prefix 4 and cancel_verified / cancel_refines / cancel_checked take Prefix 2 (lean-svm "
+       "StrictInput.lean: AgaveTxBounds + Nodup of the FIRST n keys only; Prefix.ofLocal derives it from any "
+       "LocalTxSetup), so the 20b21d9 residual (a key reappearing at a trailing index, incl. a trailing copy of the owner "
+       "/ fee payer) is CLOSED at the dispatch level. request_forward's wr is now metaIsWritable RM receipt (any occurrence "
+       "writable; implied by q.receipt = true), a weaker premise. The ExitStep forms (ins_buf_cancel_exists, "
+       "ins_buf_request_withdraw_exists, ins_buf_cancel_and_rerequest_exists) still take LocalTxSetup (all keys distinct) "
+       "+ Funded. SIMD-0460: RequestReady does not require a live market (stale_cap: exitCap = 0 on a closed / short / "
+       "mismatched market); on a reaped or short market the r16 / 20b21d9 binaries faulted on mainnet, so that success "
+       "claim (and the 1fe22d9 ReqHyps reqLive = false case) was unsound vs mainnet, not a lost guarantee; the dae6a4c "
+       "binary honours it (upstream test 75 on mainnet_svm; not reproduced by us; the model still reads 0 past data_len). ")
+for _row in ("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
+             "TypedInsRequestCloseExists.handleRequestWithdrawK_exists",
+             "TypedInsCancelExists.ins_cancel_dispatch_exists",
+             "TypedCancelRequeue.ins_cancel_request_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PH + _PX + "Verdict kept || " + _r[:700])
+for _o, _n, _v, _r in [r for r in _last.values()
+                       if r[2] == "WEAKER" and "e4589eb..20b21d9 re-review" in r[3] and "e4589eb: cancel_safe" in r[3]]:
+    add(_o, _n, _v, _PH + "#229 shape part CLOSED for distinct keys: Action.cancel / Action.request, cancel_safe, "
+        "request_safe, replace and insurance_{request,cancel}_refines (P6R:903/935/1034/1081/1110/1160) now take any "
+        "flags : QueueShape (writable flags, signer list, trailing accounts) with wr : flags.receipt = true and Extras "
+        "(P6R:972: every other writable account has nonzero lamports; vacuous at the default shape). They still take "
+        "LocalTxSetup (all keys distinct): trailing aliases are covered only by the dispatch theorems (Prefix 2/4). "
+        "Remaining #229 items unchanged: queue-only Actions (no deposit / withdraw / close / payout / Core / vault "
+        "steps), single slot, Safe assumed at start. Still WEAKER || " + _r[:900])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
