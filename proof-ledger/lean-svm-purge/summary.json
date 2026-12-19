@@ -1,0 +1,154 @@
+{
+ "lean_svm": "6d698df",
+ "percolator_lean": "a148dd5 (pins lean-svm 5430cfc)",
+ "conservative": {
+  "total": 288204,
+  "files": 428,
+  "equiv": [
+   19099,
+   18
+  ],
+  "buckets": {
+   "AGGREGATOR": [
+    3,
+    292
+   ],
+   "HARNESS-CODE": [
+    30,
+    13871
+   ],
+   "PURGE-T1": [
+    77,
+    25168
+   ],
+   "TCB-EQUIV": [
+    2,
+    1214
+   ],
+   "KEEP": [
+    288,
+    238290
+   ],
+   "HARNESS-PROOF": [
+    18,
+    6387
+   ],
+   "SHA-BINDING": [
+    2,
+    281
+   ],
+   "PURGE-T2": [
+    2,
+    46
+   ],
+   "HARNESS-ORACLE": [
+    2,
+    781
+   ],
+   "TCB-LOADER": [
+    2,
+    572
+   ],
+   "NEW-UNPINNED": [
+    2,
+    1302
+   ]
+  },
+  "reach": {
+   "equiv": 5618,
+   "chain": 172027,
+   "promise": 168840,
+   "chain_noloader": 171841,
+   "chain_nosha": 171638,
+   "cli": 172800,
+   "harness": 15534,
+   "harness_code": 6395
+  },
+  "ilean": {
+   "unmapped": 3489,
+   "edges": 166295,
+   "static_missed": 647
+  },
+  "roots": {
+   "perc_all": 6743,
+   "promise": 477,
+   "b": 147,
+   "c": 637
+  }
+ },
+ "exact_ilean_lower_bound": {
+  "total": 288204,
+  "files": 428,
+  "equiv": [
+   19099,
+   18
+  ],
+  "buckets": {
+   "AGGREGATOR": [
+    3,
+    292
+   ],
+   "HARNESS-CODE": [
+    17,
+    6476
+   ],
+   "PURGE-T1": [
+    78,
+    25521
+   ],
+   "TCB-EQUIV": [
+    12,
+    5477
+   ],
+   "KEEP": [
+    288,
+    238290
+   ],
+   "SHA-BINDING": [
+    2,
+    281
+   ],
+   "PURGE-T2": [
+    2,
+    46
+   ],
+   "HARNESS-PROOF": [
+    20,
+    9166
+   ],
+   "HARNESS-ORACLE": [
+    2,
+    781
+   ],
+   "TCB-LOADER": [
+    2,
+    572
+   ],
+   "NEW-UNPINNED": [
+    2,
+    1302
+   ]
+  },
+  "reach": {
+   "equiv": 6722,
+   "chain": 169000,
+   "promise": 165433,
+   "chain_noloader": 168814,
+   "chain_nosha": 168611,
+   "cli": 169773,
+   "harness": 13714,
+   "harness_code": 2629
+  },
+  "ilean": {
+   "unmapped": 3489,
+   "edges": 166295,
+   "static_missed": 647
+  },
+  "roots": {
+   "perc_all": 6743,
+   "promise": 477,
+   "b": 147,
+   "c": 637
+  }
+ }
+}
