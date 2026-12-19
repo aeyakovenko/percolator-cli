@@ -3329,6 +3329,20 @@ _PK2 = ("0f6e98d..ae05eee re-pin (statement + ctx identical; tdeps fp moved only
 for _old, _news, _verdict, _reason in [r for r in R if r[3].startswith(_PK)]:
     add(_old, _news, _verdict, _PK2 + _reason)
 
+# ---------------- ae05eee..caf9b3f (42fd853 WithdrawEnabled / Nat credit / hCoreTok cleanup; caf9b3f WithdrawBase,
+# Core Op 9/25 Contract, InsExitStep/InsExitTrace lifecycle; proof-only, lean-svm 5196e53 unchanged) ----------------
+# Review: proof-ledger/REVIEW-caf9b3f.md. Re-pin of the same 10 rows. withdraw_cpi_settled statement changed in 42fd853
+# and is STRICTLY STRONGER (premise hCoreTok : core != splTokenProgId dropped; new conjunct dest splAmount.toNat =
+# old.toNat + pay.toNat). withdraw_cpi_checked statement + ctx identical. Both tdeps fps moved only by `AccountDb`
+# entering the checker's reachable set (TypedChainComposition.AccountDb := Chain, unchanged, newly import-reachable via
+# the new PromiseCoreCompiledBridge import; Lean resolves the statement's AccountDb to HandlerContract.AccountDb).
+# Verdict unchanged. Compile-gated on proofs-caf9b3f.
+_PK3 = ("ae05eee..caf9b3f re-pin (withdraw_cpi_settled strictly stronger since 42fd853: hCoreTok premise dropped, "
+        "Nat dest-credit conjunct added; withdraw_cpi_checked stmt+ctx identical; tdeps fp moved only by checker "
+        "short-name resolution of AccountDb via new PromiseCoreCompiledBridge import). ")
+for _old, _news, _verdict, _reason in [r for r in R if r[3].startswith(_PK2)]:
+    add(_old, _news, _verdict, _PK3 + _reason)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
