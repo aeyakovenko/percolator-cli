@@ -3279,6 +3279,45 @@ add("TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout",
     "every real Withdraw runs in. Proof: CpiUpdate2.run_error + withdraw_bounded + withdraw_route, as asked in "
     "REVIEW-677ca71 2b.")
 
+# ---------------- b07c020..0f6e98d (#228: CpiUpdate2.verify_cpi instantiated for positive-payout Op 2, new
+# PromiseInsBufWithdrawCpi; proof-only, lean-svm 5196e53 unchanged) ----------------
+# Review: proof-ledger/REVIEW-0f6e98d.md. The 10 insurance/buffer payment rows (WEAKER since e0db2ac) are RESTORED:
+# every e0db2ac blocker (vault debit / burns not packaged, delay = 0 pools, zero pay, ELF / entrypoint level) is now
+# covered by a public theorem with pre-state premises only. Compile-gated: revert this block if proofs-0f6e98d fails.
+_PK = "b07c020..0f6e98d re-review (#228 verify_cpi for Op 2; lean-svm 5196e53 unchanged; no program / ELF change): "
+_CPI = "PromiseInsBufWithdrawCpi."
+_DEF = "PromiseInsBufDelayedExitFwd."
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _news = [_CPI + "withdraw_cpi_settled", _DEF + "withdraw_zero_refines"]
+    _lvl = ""
+    if "Certified" in _row or "EntrypointDispatch" in _row:
+        _news += [_CPI + "withdraw_cpi_checked", _DEF + "withdraw_zero_checked"]
+        _lvl = (" Level: withdraw_cpi_checked / withdraw_zero_checked give HandlerCertified Contract.CheckedResult on the "
+                "pinned ELF (halts, never traps, deterministic, ret 0 iff Enabled, machineAccounts = commit), with the "
+                "same kind of obs runtime-obligation premise the old certified rows took; with Enabled from "
+                "withdraw_cpi_settled this is ELF success + effects (composition immediate, not stated). Old entrypoint "
+                "rows concluded source entrypoint = (0, t); the ELF-level CheckedResult subsumes it for users.")
+    add(_row, _news, "EQUIVALENT",
+        _PK + "RESTORED (WEAKER since e0db2ac). Positive payout: withdraw_cpi_settled (Cpi:3342) premises Prefix 10 + tag 2 + "
+        "local Enabled (= withdraw_enabled 25-conjunct pre-state iff, any delay incl. 0) + 0 < pay + LedgerFunds c + "
+        "CoreLedger (pre-tx Chain, = 1fe22d9 CorePoolCpiPremises + tokProg) + Registered + core in linked + pid/core != "
+        "SPL token id; concludes linked-runtime tx success, accts = withdrawFullContract commit, pool totalShares - burn, "
+        "receipt shares - burn, mkt cash / dex bucket total / dex vaultBalance - pay, vault splAmount - pay, dest "
+        "splAmount + pay, LedgerFunds c', foreign Protects. after_req/after_ok of verify_cpi DISCHARGED from pre-state "
+        "(grants_and_body_enabled Cpi:330, withdraw_after_run Cpi:1066 + withdraw_cpi_writeback Cpi:2904 via "
+        "linked_paid_exact + lean-svm CpiWriteback.of_splTokenTransferV1, classic SPL v1). Zero payout: withdraw_zero_refines "
+        "(local commit = burns). Old: handler-level SvmState (5 rows with mid-run PayExtra X premise, end_to_end rows "
+        "EndToEndPoolHyps), single step, classic SPL only (tokId), CorePoolCpiPremises assumed - same scope as new. "
+        "Residual nits (not losses): pos/zero split across two theorems (case split via withdraw_eval_ok_iff, not stated); "
+        "LedgerFunds c extra (whole-ledger fact true of every Agave chain); hCoreTok derivable from Registered.token. "
+        "Gaps 5/6 (delayed path from request-time chain, CoreLedger from Inv) are new asks, old rows also single-step." + _lvl)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
