@@ -3129,6 +3129,109 @@ add("TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced", _n, _v,
     "writable requires and the token-program check (now inside withdrawCompute, before the stores) and the explicit "
     "store sequence (now inside withdrawMidState); neither is the row's subject. Verdict kept || " + _r[:600])
 
+# ---------------- 677ca71..032604b (#238: saturate InsuranceModule I + F in depositNav / navQuote / requestNav as
+# Core Kernels.lean:677 does; new noinline depositMintShares prices a subsequent deposit on ceil((I+F)/2) and
+# amount >>> 1 when I + F >= 2^64; RequestReady.navFit dropped; folds the REVIEW-677ca71 items: Entry.distinct
+# removed (derived as Entry.pool_ne_rec from pool size >= 168 vs receipt size 136), handleWithdrawK_minPayout_enforced
+# restates the full receipt plan + the payout > 0 CPI gates, unused fits_of_ge / fits_of_eq removed; insurance ELF
+# re-pinned 28808 B / 4064730e..aacb -> 29352 B / d7bb33e1..bca4 = our autobuild of 032604b; lean-svm 955345a
+# unchanged) ----------------
+# Review: proof-ledger/REVIEW-032604b.md. Checker at 032604b before: 20 same, 11 changed, 22 missing-unreviewed,
+# 178 ok, 529 WEAKER. All 33 moved rows are review-stale through handleDepositK / depositNav / navQuote /
+# requestNav (+ satAdd64 / depositMintShares new), InsPoolStep, DepositPricing, RequestReady, navRec or Entry. Every
+# pinned replacement has identical statement text and ctx EXCEPT handleWithdrawK_minPayout_enforced (insert-only).
+# The three deposit rows stated as `type_of% (depositRun ..)` hide a real statement change (hand-diffed, below).
+# 0 restored (navFit is cited in no row's reason), 0 weakened.
+_W3 = "677ca71..032604b re-review (#238 saturated I + F; lean-svm 955345a unchanged): "
+_PROG3 = ("Program delta (our llvm-objdump of the local 032604b build d7bb33e1.. vs 4064730e.., call offsets normalised): "
+          "only requestNav (checked add + error return -> saturate at u64::MAX), the Op 4 caller (error path gone), "
+          "depositNav (saturate), the new noinline depositMintShares (72 insns) and the Op 1 call site (+ stack-slot "
+          "churn) differ; Op 2 / 3 / 5 bytes identical. ")
+_ENTRY3 = ("Premise reductions on the replacements: Entry.distinct (pool key != receipt key, assumed since 677ca71) is "
+           "gone from Entry and derived inside linked_withdraw(_of_ledger) / delayed_settlement(_of_ledger) as "
+           "Entry.pool_ne_rec (TxSlotBundle + AccountImage.of_input: pool data >= 168 B vs receipt = 136 B, so the "
+           "keys differ); paying_withdraw / paying_withdraw_reaches_core take it as an explicit hypothesis (bare "
+           "Entry level, where it is not derivable). RequestReady.navFit (I + F < 2^64, unguaranteed, #238) is gone "
+           "from delayed_settlement(_of_ledger); navRec now saturates, which equals the old value under the old "
+           "premise. Statement text and ctx identical, so the rows' statements are equal with two fewer premises. "
+           "The e0db2ac #228 residual (instant pools with payout > 0, conclusion gaps, ELF / entrypoint level, "
+           "delayed path on next, CoreLedger assumed) and the 677ca71 caveat (paying path not on "
+           "CpiUpdate2.verify_cpi) are unchanged. Still WEAKER || ")
+_last = {r[0]: r for r in R}
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _W3 + "replacements linked_withdraw_of_ledger / delayed_settlement_of_ledger. " + _ENTRY3
+        + _r.split("Still WEAKER || ", 1)[-1][:700])
+_DEP3 = ("Deposit program change: depositNav saturates I + F at u64::MAX (front-cap check fronted <= "
+         "floor(navSat * maxFrontBps / 10^4), at least as strict as before); a subsequent deposit (S > 0) mints via "
+         "depositMintShares = floor(amt * S / (I + F)) when I + F < 2^64 (bit-identical to 677ca71) and "
+         "floor((amt >>> 1) * S / ceil((I + F) / 2)) otherwise (proved <= floor(amt * S / (I + F)), so incumbents are "
+         "never diluted; the depositor loses < 1 share + ~1 atom of value, kept by the pool). The first deposit (S = 0) "
+         "still overflows (checkedAdd64 navSat amount), as before. Where the replacement is `type_of% (depositRun ..)` "
+         "(compiled_deposit_pricing_and_cpi, compiled_insDeposit_refines_insPoolStep, depositSpec_of_run) the real "
+         "statement changed although the wrapper text did not (the ledger tool does not fingerprint a type_of% "
+         "target): the conclusion conjunct `ins + fronted < 2^64` is gone (it described the removed overflow "
+         "rejection, now false by design), DepositPricing / DepPostBody / DepositPost (insDepositMint65Nat) state the "
+         "exact piecewise mint over the TRUE Nat I + F plus `minted <= amt * S / (I + F)`; for I + F < 2^64 the "
+         "content is identical. InsPoolStep.deposit is widened to any m <= floor(amt * S / (I + F)) (was =): "
+         "every forall-trace theorem (no-dilution, share conservation) is at least as strong, and the exact mint "
+         "stays in DepPostBody, so no depositor-side fact is lost (none was stated at trace level). ")
+for _row in ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace",
+             "TypedInsuranceSpecs.compiled_deposit_binds_marketId",
+             "TypedInsuranceSpecs.compiled_deposit_minShares_and_latest_startSlot",
+             "TypedInsuranceSpecs.compiled_deposit_pricing_and_cpi",
+             "TypedInsuranceSpecs.compiled_insDeposit_refines_insPoolStep",
+             "TypedInsuranceSpecs.depositSpec_of_run",
+             "TypedInsuranceSpecs.insuranceModule_depositK_rejects_truncated_minShares",
+             "TypedInsuranceSpecs.insuranceModule_deposit_enforces_ix_len"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _W3 + _DEP3 + _PROG3 + "Verdict kept || " + _r[:700])
+_REQ3 = ("Request program change: navQuote / requestNav saturate I + F at u64::MAX (no ArithmeticOverflow on "
+         "RequestWithdraw); exitCap = floor(req * min(I + F, 2^64 - 1) / S). RequestReady.navFit is dropped and "
+         "navRec saturates (equal to the old I + F under the old premise), so request_enabled / price / "
+         "request_forward / ins_buf_request_* / ins_buf_cancel_and_rerequest_exists are strictly stronger; "
+         "nav_ok_overflow_saturates states the saturated quote. The backward replacements are not type_of% and "
+         "are textually identical: compiled_requestWithdraw_locks_timer states `exists nav, nav <= I + F and exitCap = "
+         "floor(req * nav / S)` (already an inequality at 677ca71; now discharged by min_le_left), and "
+         "mismatched_marketId_zero_cap / live_binds_marketId / requires_delay do not mention nav. The close / cancel rows reach the changed defs "
+         "(request and deposit) only through InsuranceModule.dispatch. Statement text and ctx "
+         "identical. ")
+for _row in ("TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId",
+             "TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay",
+             "TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap",
+             "TypedInsRequestCloseExists.handleCloseReceipt_exists",
+             "TypedInsRequestCloseExists.handleRequestWithdrawK_exists",
+             "TypedWithdrawQueueNiAgave.insClose_requires_owner_signer",
+             "TypedModuleMathAndIns.insModule_close_requires_empty_receipt",
+             "TypedInsCancelExists.ins_cancel_dispatch_exists",
+             "TypedCancelRequeue.ins_cancel_request_exists",
+             "TypedInsRequestCloseExists.ins_closeReceipt_dispatch_exists",
+             "TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _W3 + _REQ3 + _PROG3 + "Verdict kept || " + _r[:700])
+_o, _n, _v, _r = _last[V + "TypedCertifiedInsuranceModule.entry_ok_iff"]
+add("TypedCertifiedInsuranceModule.entry_ok_iff", _n, _v,
+    _W3 + "certified_insuranceModule_withdraw_sound statement text and ctx identical; ELF re-pinned 28808 B / "
+    "4064730e..aacb -> 29352 B / d7bb33e107f13d1e366bbfb612ba0a8fa9a19d328720810e5bd19122e98bcba4 "
+    "(TypedCertifiedInsuranceModule:13-14, TypedCertifiedIndex); hash matches our autobuild of 032604b "
+    "(build-tree/bc2a0c6/src, 07:30Z, --certify-strict, not built by this review). " + _PROG3
+    + "r16 mainnet insurance is still 85709e4's 28056 B / 6602dad3.. Verdict kept || " + _r[:400])
+_o, _n, _v, _r = _last[V + "TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced"]
+add("TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced", _n, _v,
+    _W3 + "the replacement's statement gained conjuncts only (insert-only diff, PromiseCompBackwardSafety.lean:28): "
+    "plan.newRecSh = curSh - burn, plan.newMin, plan.newPending, plan.newReqSlot, plan.newUnlock, plan.newCap as "
+    "entry-state formulas, and payout > 0 -> dex / mkt / destTok / vaultPda writable and tokProg in {SPL, Token-2022}. "
+    "This restores what the 677ca71 restatement had dropped from the tail text. Strictly stronger; verdict kept || "
+    + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
