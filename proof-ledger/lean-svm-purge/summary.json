@@ -1,0 +1,240 @@
+{
+ "lean_svm": "6d698df",
+ "percolator_lean": "a148dd5 (pins lean-svm 5430cfc)",
+ "conservative": {
+  "total": 288204,
+  "files": 428,
+  "equiv": [
+   19099,
+   18
+  ],
+  "buckets": {
+   "AGGREGATOR": [
+    3,
+    292
+   ],
+   "HARNESS-CODE": [
+    30,
+    13871
+   ],
+   "PURGE-T1": [
+    76,
+    25063
+   ],
+   "TCB-EQUIV": [
+    2,
+    1214
+   ],
+   "KEEP": [
+    292,
+    239887
+   ],
+   "HARNESS-PROOF": [
+    15,
+    4833
+   ],
+   "SHA-BINDING": [
+    2,
+    281
+   ],
+   "PURGE-T2": [
+    1,
+    3
+   ],
+   "HARNESS-ORACLE": [
+    2,
+    781
+   ],
+   "TOOL-KEEP": [
+    1,
+    105
+   ],
+   "TCB-LOADER": [
+    2,
+    572
+   ],
+   "NEW-UNPINNED": [
+    2,
+    1302
+   ]
+  },
+  "reach": {
+   "equiv": 4523,
+   "chain": 185301,
+   "promise": 182200,
+   "chain_noloader": 185115,
+   "chain_nosha": 184905,
+   "cli": 186045,
+   "harness": 14672,
+   "harness_code": 6395
+  },
+  "ilean": {
+   "unmapped": 3489,
+   "edges": 166266,
+   "static_missed": 647
+  },
+  "roots": {
+   "stage_roots": 505,
+   "perc_all": 6743,
+   "promise": 477,
+   "b": 652,
+   "c": 637
+  }
+ },
+ "exact_ilean_lower_bound": {
+  "total": 288204,
+  "files": 428,
+  "equiv": [
+   19099,
+   18
+  ],
+  "buckets": {
+   "AGGREGATOR": [
+    3,
+    292
+   ],
+   "HARNESS-CODE": [
+    17,
+    6476
+   ],
+   "PURGE-T1": [
+    77,
+    25416
+   ],
+   "TCB-EQUIV": [
+    10,
+    4195
+   ],
+   "KEEP": [
+    292,
+    239887
+   ],
+   "SHA-BINDING": [
+    2,
+    281
+   ],
+   "PURGE-T2": [
+    1,
+    3
+   ],
+   "HARNESS-PROOF": [
+    19,
+    8894
+   ],
+   "HARNESS-ORACLE": [
+    2,
+    781
+   ],
+   "TOOL-KEEP": [
+    1,
+    105
+   ],
+   "TCB-LOADER": [
+    2,
+    572
+   ],
+   "NEW-UNPINNED": [
+    2,
+    1302
+   ]
+  },
+  "reach": {
+   "equiv": 5173,
+   "chain": 182348,
+   "promise": 178864,
+   "chain_noloader": 182162,
+   "chain_nosha": 181952,
+   "cli": 183092,
+   "harness": 13550,
+   "harness_code": 2629
+  },
+  "ilean": {
+   "unmapped": 3489,
+   "edges": 166266,
+   "static_missed": 647
+  },
+  "roots": {
+   "stage_roots": 505,
+   "perc_all": 6743,
+   "promise": 477,
+   "b": 652,
+   "c": 637
+  }
+ },
+ "conservative_without_stage_roots": {
+  "total": 288204,
+  "files": 428,
+  "equiv": [
+   19099,
+   18
+  ],
+  "buckets": {
+   "AGGREGATOR": [
+    3,
+    292
+   ],
+   "HARNESS-CODE": [
+    30,
+    13871
+   ],
+   "PURGE-T1": [
+    77,
+    25168
+   ],
+   "TCB-EQUIV": [
+    2,
+    1214
+   ],
+   "KEEP": [
+    288,
+    238290
+   ],
+   "HARNESS-PROOF": [
+    18,
+    6387
+   ],
+   "SHA-BINDING": [
+    2,
+    281
+   ],
+   "PURGE-T2": [
+    2,
+    46
+   ],
+   "HARNESS-ORACLE": [
+    2,
+    781
+   ],
+   "TCB-LOADER": [
+    2,
+    572
+   ],
+   "NEW-UNPINNED": [
+    2,
+    1302
+   ]
+  },
+  "reach": {
+   "equiv": 5618,
+   "chain": 172027,
+   "promise": 168840,
+   "chain_noloader": 171841,
+   "chain_nosha": 171638,
+   "cli": 172800,
+   "harness": 15534,
+   "harness_code": 6395
+  },
+  "ilean": {
+   "unmapped": 3489,
+   "edges": 166266,
+   "static_missed": 647
+  },
+  "roots": {
+   "stage_roots": 0,
+   "perc_all": 6743,
+   "promise": 477,
+   "b": 147,
+   "c": 637
+  }
+ }
+}
