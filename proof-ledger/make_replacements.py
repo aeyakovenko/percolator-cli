@@ -3549,6 +3549,35 @@ for _old, _new, _verdict, _why in (
     add(_old, [_new], _verdict, "0991e38..f24f347 (#241 restore): " + _why
         + (" || prior: " + _pr[2] + ": " + _pr[3] if _pr else ""))
 
+# ---------------- f24f347..44b620b (P19 H1a: Core Op 7 collat_invoke stack (callee-side, unused by Vault) + #241
+# capNav tie; Verify-only, ELF unchanged) ----------------
+# Review: proof-ledger/REVIEW-44b620b.md. Checker before: 19 same, 1 changed, 1 missing-unreviewed, 211 ok, 528 WEAKER.
+# spot_equity adds (s.stackSp <= pfl.dataPtr -> no-wrap -> capNav = cap): residual narrowed to a layout-conditional
+# tie -> stays STRONGER. WithdrawChecks pins navIn (getClockSlot s / pvDepositMktCount / mktStart / mCtx chain from s),
+# so the tie is now DERIVABLE via public PromiseVaultWithdrawStack.withdraw_nav_mem_above, but only under
+# 256 <= s.stackSp, s.stackSp <= pfl.dataPtr and no-wrap (none assumed by nav_bounds) and it is NOT concluded ->
+# stays WEAKER, reason narrowed. Compile-gated on proofs-44b620b (nothing compiled here).
+_prev19 = {r[0]: r for r in R}
+for _old, _new, _verdict, _why in (
+        ("TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity",
+         "PromiseCompBackwardSafety.handleWithdrawVault_payout_le_spot_equity", "STRONGER",
+         "adds conjunct (s.stackSp.toNat <= pfl.dataPtr.toNat -> pfl.dataPtr + PflOff.size < 2^64 -> capNav = cap), "
+         "proved via withdraw_nav_mem_above (clock/mCtx/loadFreshPvNav touch only stack < s.stackSp); every other "
+         "conjunct and the hSp premise unchanged. Residual narrowed: the cap/capNav tie is conditional on the account "
+         "buffer lying above the entry stack pointer (a layout fact hSp does not give)"),
+        ("TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds",
+         "AbstractCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds", "WEAKER",
+         "WithdrawChecks now pins navIn: getClockSlot s = .ok slot clkOut, pvDepositMktCount ... clkOut, mktStart, "
+         "mCtx stackAlloc/store chain clkOut -> navIn (navIn no longer free). capNav = cap is DERIVABLE from public "
+         "withdraw_nav_mem_above + readU64_eq_of_mem_agree, but only under 256 <= s.stackSp, s.stackSp <= "
+         "pfl.dataPtr and no-wrap, none of which nav_bounds assumes, and the tie is not concluded. Still WEAKER on "
+         "that ONE conjunct vs e37bfd9 (payout priced by the NAV-load output). Ask: add spot_equity's conditional "
+         "capNav = cap conjunct to WithdrawChecks")):
+    _o = V + _old
+    _pr = _prev19.get(_o)
+    add(_old, [_new], _verdict, "f24f347..44b620b (#241 capNav tie): " + _why
+        + (" || prior: " + _pr[2] + ": " + _pr[3] if _pr else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
