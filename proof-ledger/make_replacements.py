@@ -2795,6 +2795,43 @@ for _row in ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace",
         "total-load value equation over any SvmState, so the #235 bound does NOT reach Withdraw (an unguarded body "
         "would still verify). Statement unchanged; verdict kept || " + _r[:900])
 
+# ---------------- accb07b..e0db2ac (#228/#232: CoreLedger pre-state bundle, CoreLedger.coreReady discharges
+# DebitInputs; new linked_withdraw_of_ledger / delayed_settlement_of_ledger; old surface kept; lean-svm pin 5b2e20c
+# unchanged; no program / ELF change) ----------------
+# Review: proof-ledger/REVIEW-e0db2ac.md. Checker at e0db2ac before: 21 same, 0 changed, 0 missing-unreviewed, 196 ok,
+# 543 WEAKER. Premises of the single-step theorem are now PRE/CFG only, but every old 1fe22d9 conclusion also carried the
+# pool/receipt share burn and the vault SPL debit, and covered delay = 0 pools and zero-pay burns: NOT restored.
+# The 10 rows get the new theorems pinned as their nearest replacements (they were unpinned), verdict kept WEAKER.
+_PI = "accb07b..e0db2ac re-review (#228; lean-svm 5b2e20c unchanged; no program / ELF change): "
+_last = {r[0]: r for r in R}
+_IBW = "PromiseInsBufWithdrawFwd."
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    _lvl = (" Also ELF: old concluded CertifiedMachineOutcome on the pinned insurance ELF; the new theorem is source-level "
+            "InsuranceModule.dispatch and no CheckedArtifact lift is applied to it." if "Certified" in _row else
+            " Also: old concluded entrypoint = (0, t); new concludes dispatch = .ok (entry_ok_iff bridge not composed)."
+            if "EntrypointDispatch" in _row else "")
+    add(_row, [_IBW + "linked_withdraw_of_ledger", _IBW + "delayed_settlement_of_ledger"], "WEAKER",
+        _PI + "PREMISE half DONE for the single step: linked_withdraw_of_ledger (IBW:1217) takes only Ready/tag/nd on the "
+        "serialized entry state and LedgerPayment (IBW:1122) = LedgerFunds c, CallKeys b, CoreLedger (IBW:837, 23 fields on "
+        "the pre-tx Chain accounts, assumed, no producer; mirrors the 1fe22d9 CorePoolCpiPremises bundle field for field) "
+        "and Registered (CFG). DebitInputs, PoolSigner, the 23 Checks fields, vault PDA, marshal bounds are DERIVED "
+        "(CoreLedger.poolSigner :871, CoreLedger.coreReady :1031 via debit_of_forwarded :912). NOT restored because the "
+        "conclusion/scope is narrower than the 1fe22d9 statement: (1) LedgerPayment concludes only dispatch ok + committed "
+        "MarketEffect debit + classic dest credit; the old pool totalShares - burn, receipt shares - burn and vault "
+        "splBalance - payout conjuncts are absent (backward tx_withdraw_* specs are on serializeTxWithCpi/handleWithdraw "
+        "and are not composed); (2) Entry.queued (IBW:139) requires withdrawDelaySlots > 0, old covered delay = 0 pools "
+        "(InitPool default 0, IM:426); (3) Ready.payable (IBW:154) requires pay > 0, old covered the zero-pay burn "
+        "(incl. the #234 reaped-market case). Delayed path (delayed_settlement_of_ledger :1319): LedgerFunds/CallKeys/"
+        "CoreLedger/Entry/quote on the post-wait chain `next`, not derived from request-time c." + _lvl +
+        " Source-level, not built by us. Still WEAKER || " + _r[:700])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
