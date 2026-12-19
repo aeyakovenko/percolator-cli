@@ -2833,6 +2833,57 @@ for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_b
         "CoreLedger/Entry/quote on the post-wait chain `next`, not derived from request-time c." + _lvl +
         " Source-level, not built by us. Still WEAKER || " + _r[:700])
 
+# ---------------- e0db2ac..1f5b322 (#236: bilateralReduceCore requirePosRemEff now checks BOTH remainders' floor close
+# cap only when BOTH legs keep raw (`rLegL' > 0 && rLegS' > 0`); a mode-1 reduce that flattens either leg no longer
+# fails 103 on the other leg's 0-cap remainder. Core ELF re-pinned 113584 B, sha 29e04478..d25f -> 4011e5fd..06a4;
+# remCap -> remCap_step + remCapBoth; LiteSVM test 97; lean-svm 5b2e20c unchanged) ----------------
+# Review: proof-ledger/REVIEW-1f5b322.md. Checker at 1f5b322 before: 20 same, 6 changed, 19 missing-unreviewed, 182 ok,
+# 533 WEAKER. All 25 moved rows: statement text and section ctx identical (indexer stmt_same / ctx_same, e0db2ac ->
+# 1f5b322); explain_tdeps: the ONLY changed reachable defs are Core.Kernels.bilateralReduceCore (+ expectedSha256Hex for
+# the three TypedCertifiedCore ELF rows). 0 restored, 0 weakened.
+_PJ = "e0db2ac..1f5b322 re-review (#236; lean-svm 5b2e20c unchanged): "
+_BR = ("statement text and section ctx identical; explain_tdeps (e0db2ac -> 1f5b322): the ONLY changed reachable def is "
+       "Core.Kernels.bilateralReduceCore (Kernels.lean:920-926; the `&&` is at :924): `if rLegL' > 0 then require cap(L) > 0; if rLegS' > 0 then "
+       "require cap(S) > 0` became `if rLegL' > 0 && rLegS' > 0 then require cap(L) > 0; require cap(S) > 0`. It only "
+       "removes a failure (103) when one leg is flattened; no write, order or other code changes, so every success "
+       "post-state of the old body is unchanged and OI <= raw (the unchanged :918 require), raw sums and activeLegs "
+       "(debitLegRaw) are as before. Single caller: tradeCore mode 1 (:1047; mode 4 / Op 23 reach it via tradeCore). ")
+_EL = ("Core ELF re-pinned: 113584 B (size unchanged), sha 29e04478..d25f -> 4011e5fd..06a4 (TypedCertifiedCore:21, "
+       "TypedCertifiedIndex:82); not built by us. r16 Core is 113664 B / a79323f1.. (85709e4) and keeps the old check. ")
+_last = {r[0]: r for r in R}
+for _row in ("TypedCertifiedCore.certified_core_chain_step_preserves_globalInv",
+             "TypedCertifiedCore.certified_core_refines_dispatch_err",
+             "TypedCertifiedCore.certified_core_refines_dispatch_ok"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PJ + _BR + _EL + "Verdict kept || " + _r[:500])
+for _row in ("TypedCertifiedCore.entry_ok_iff",
+             "TypedEntrypointDispatch.entry_ok_iff",
+             "TypedEntrypointDispatch.core_entrypoint_protocol",
+             "TypedChainComposition.typed_of_exec",
+             "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws",
+             "TypedWindDownTrace.op13_clearDeadLeg_constructive",
+             "TypedWindDownAndLiveness.op14_startWindDown_constructive",
+             "TypedWindDownAndLiveness.op16_resolveMarket_constructive",
+             "TypedWindDownAndLiveness.op17_claimResolved_constructive",
+             "TypedCloseAccountExists.op19_closeAccount_dispatch_exists",
+             "TypedCloseAccountExists.op19_closeAccount_owner_dispatch_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PJ + _BR + "This row is not about Trade mode 1 (reached only through Core.dispatch). Verdict kept || "
+        + _r[:500])
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PJ + "replacements linked_withdraw_of_ledger / delayed_settlement_of_ledger: " + _BR
+        + "(reached through the nested Core dispatch). Residual of REVIEW-e0db2ac unchanged. Still WEAKER || " + _r[:900])
+add("TypedTradeAndLiqSpecs.tradeCore_openImChecks", ["AbstractTradeAndLiqSpecs.tradeCore_openImChecks"], "EQUIVALENT",
+    _PJ + "was SAME (moved to AbstractTradeAndLiqSpecs, identical text). " + _BR + "The theorem assumes mode byte = 0 "
+    "(open), which never reaches bilateralReduceCore, so its meaning is unchanged.")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
