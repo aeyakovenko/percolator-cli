@@ -3516,6 +3516,39 @@ for _old, _new, _why in (
     add(_old, [_new], "WEAKER", "e37bfd9..0991e38 (#232 P17 Op 3 -> CpiUpdate2): " + _why
         + (" || prior: " + _pr[2] + ": " + _pr[3] if _pr else ""))
 
+# ---------------- 0991e38..f24f347 (#241 fix: Vault Op 3 backward strength restored; P18 H1a shared Core
+# transfer lemmas + coreCollatContract (standalone, not tied to Core.dispatch); Verify-only, ELF unchanged) ----------------
+# Review: proof-ledger/REVIEW-f24f347.md. Checker before: 19 same, 1 changed, 1 missing-unreviewed, 211 ok, 528 WEAKER.
+# Both #241 rows now conclude withdrawQuery.run (cursor) s = .ok a s (a fully determined; withdrawQuery_run_ok
+# public: all 18 fields = s reads) and withdrawComputeRun a slot _ = .ok b queueOut (b determined) plus explicit
+# b.newTotSh/newRecSh/newVaultPend/newCum/newRecPend equations. Residual: cap (entry-state pfl reads) is not tied to
+# loadFreshPvNav's capNav (no public pfl frame s -> freshOut/spotIn; freshNav only describes the final state).
+# spot_equity: every loss cited at 0991e38 fixed -> STRONGER restored (residual noted). nav_bounds: navIn is free in
+# WithdrawChecks, so the NAV-load tie cited at 0991e38 is not derivable -> stays WEAKER, reason narrowed.
+# Compile-gated on proofs-f24f347 (nothing compiled here).
+_prev18 = {r[0]: r for r in R}
+for _old, _new, _verdict, _why in (
+        ("TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity",
+         "PromiseCompBackwardSafety.handleWithdrawVault_payout_le_spot_equity", "STRONGER",
+         "a/b pinned (withdrawQuery.run ... s = .ok a s, withdrawComputeRun a slot priceIn = .ok b queueOut) + exact "
+         "b.newTotSh = shares - burn, newRecSh = curSh - burn, newVaultPend/newRecPend/newCum over s reads; CPI "
+         "tail a.preIm/a.bump now determined by s. Pricing as at 0991e38 (cap = equityOf pfl s, capNav = equityOf "
+         "spotIn, live = burn*equity/shares, QueuePrice s). #241 ask met; prior verdict restored. Residual: equity "
+         "is equityOf pfl s while the spot check ran on spotIn; capNav = equityOf spotIn untied to cap (no public "
+         "pfl frame), the state chain s -> c -> navIn -> spotIn is concrete"),
+        ("TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds",
+         "AbstractCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds", "WEAKER",
+         "#241 reads/plan/stores RESTORED: WithdrawChecks pins a (withdrawQuery.run, delay/freeCap/lockedMm/burnSh/"
+         "totSh = s reads) and b (withdrawComputeRun a slot navOut = .ok b queueOut, exact share/pending/receipt/"
+         "accrual fields); delay gate over pinned a; cap = s capital + lockedMm (no-wrap). Still WEAKER on ONE "
+         "conjunct vs e37bfd9: payout is priced by entry-state cap while capNav (loadFreshPvNav output, = freshOut "
+         "capital + lockedMm) is untied to it, and navIn is free, so 'cap comes from the NAV load' is not concluded "
+         "(no public pfl frame). Ask: cap = capNav (or pfl frame s -> freshOut)")):
+    _o = V + _old
+    _pr = _prev18.get(_o)
+    add(_old, [_new], _verdict, "0991e38..f24f347 (#241 restore): " + _why
+        + (" || prior: " + _pr[2] + ": " + _pr[3] if _pr else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
