@@ -1,0 +1,98 @@
+== MX1 part 2 segment p2dep under lean
+  [MX1/lean] p2 dep Mb.ins U1: $1.500000 onto the part-1 receipt, minShares = predicted + 1 (510?) ERR 510 cu INS:1112 ddNzDT6ATfC2piGC3QVpezuvzLvMRjPDLXj6a1d9teocvyG33RY1fwMXFFDhsXv4YUtQuAypAY9hgPFdhhTG3Wt  | predicted 1125000
+  [MX1/lean] p2 dep Mb.ins U1: $1.500000 onto the part-1 receipt, minShares = predicted OK   cu P:1809 INS:4520 wASGFvM32pSRw3weg1iZyWZpjRP8UJSiahhZDAkQGcarpPSUuDNnZckPdU4dGkkbCe1njcJydtUjhkYtfNGzE6X  | predicted 1125000
+  [MX1/lean] p2 dep Ma.ins U2: $0.654321 onto the part-1 receipt (delayed pool) OK   cu P:1809 INS:4517 2cLBR3GXCz7wUxgahwbiDVPrFiA5NTvN43eDNKU3xhdBQ1CUampzyG54fJt4E4YwiScCZC1mGJcjWuRh7zyVrTD1  | predicted 490740
+  [MX1/lean] p2 dep Mb.buf U2: $2.222222 onto the part-1 receipt (delayed buffer pool) OK   cu P:1822 INS:4500 TpTL4usP5vhcAEwHdWzhuoT8iP73xC246dgcPnYjKHdmEd9EsXbevJPvSfG1a3HFHmtRLnd14Ne2FLZbBSPyuVd  | predicted 1666256
+  [MX1/lean] p2 dep Ma.buf U3: fresh receipt not signer                 ERR {"InstructionError":[1,"MissingRequiredSignature"]} cu INS:1080 4DmHBnqpdScP1XZikL765pEMh6JeTv3quC2RguM7NviCtrnE6Yip4ZYeFBTRbCh6GVEB7PdrbfwSJQFwyyWs3cMA
+  [MX1/lean] p2 dep Ma.buf U3: $0.750000 FRESH receipt in a part-1 pool OK   cu P:1822 INS:4604 4bAHwS3WHnF6brrpAd5TVnmMEhK6MUDri5wrrcZbDbUojppdgUyxK3tcN4xL2Nu45Wh1fNFps6H2TD9RuXKwCE71  | predicted 562500
+== MX1 part 2 segment instant under lean
+  [MX1/lean] wd Ma.buf U2: burn > shares                                ERR 108 cu INS:979 55NWkxuFAjbY7De32XedNPM8YXVzi6fqcdpWAKD9hpB3PaPpg49Ch7ayeQrMHqQo1wFimopWFiNYorgtvbnDvZVE
+  [MX1/lean] wd Ma.buf U2: half, minPayout = payout + 1                 ERR 515 cu INS:1344 oEP8Dy9x4Ns2RZ9rSxsiM6JRTkPNpscg3eZjjLBDEPdg5F7nEP6mB5jNiqGwgvzbTSengdsdL1NwVGtPXHapWJq  | payout 1172839
+  [MX1/lean] wd Ma.buf U2: stranger as owner                            ERR 111 cu INS:946 5ZmGAqwc5axL5mwjhqJFjzey5ZEwhyjcKDB2uc2vabj6un4stLQyBV68FjPaqzAgQwQya8ZYd2rZzWRnA45u8u3j
+  [MX1/lean] wd Ma.buf U2: burn 0 [hand]                                ERR 103 cu INS:963 3MiAanPfmijaZcEiRxGRKSVFb3WBpM2gqfZBaUFt9pfWc6G1SmBuHswK8YbY9B45f3ZjYWRZspuY9bWJ4P5EbFo6
+  [MX1/lean] wd Ma.buf U2: dest = U1's ATA [hand]                       OK   cu P:1964 INS:4758 5Lw3BWcCGEwq7YMbqtRcTbHdANEVvJR678mZyvL6yPw3mHBPTjLhsr1v23U2sTsE4fcN2WPmNJNEdgEBosz3vNog
+  [MX1/lean] wd Ma.buf U2: half, minPayout = payout                     OK   cu P:1964 INS:4756 GgWDcKyE9fbu5cqGudP7yFdy4uFfzpnweEaFmdf7pmXESnotFzEaknNSNzGV9NXP2stTGpT6m2sTuqoStcDi8Ws  | payout 1172839
+  [MX1/lean] wd Ma.buf U2: rest                                         ERR 108 cu INS:979 9KfR52PtT9SuuTHjvBB2zzjuQKJtzCQCaiDbVc8Rps8c3x8RbEk5fR3wGWeTpQn788wjxzPezzy2d3kB6YpJ5hp
+  [MX1/lean] wd Ma.buf U1: all                                          OK   cu P:1964 INS:4755 Mc3jVB8Z3t2HKWHC5SU4WKeczn8TVkRUwwfDuSJcsJYqZk2o5apxUTSdnnBLCREV9jfBzd1H5hGLJAjxvCqccqh
+  [MX1/lean] wd Ma.buf U3: all (the part-2 receipt)                     OK   cu P:1964 INS:4755 3EHadTrj4CBsqojjaVWnvg2ok4wNPyPSqx9TXejg9KuuYMo1FSmifFhDEHMYKSVh413z8P8PLQqb8S1vvYHSWcN2
+  [MX1/lean] wd Mb.ins U1: all (instant kind 0)                         OK   cu P:1951 INS:4739 PYQpyHd62BK4BoTii9xzKguaNcjsdEbT4ygnsbqMoiHQinRAc3FL7CeZZd3yCjK8GwbPmdQrevvovomYrrxvgeF
+  [MX1/lean] wd Mb.ins U2: all (instant kind 0)                         OK   cu P:1951 INS:4739 ajnJMTUPeV19HAGA9EVg3UboJDZ14HrpyMy1VPSA5rMQsS9U3BprxwkVniQwwNG1vjzbe12RpzS2p5ZS8cAMMLM
+== MX1 part 2 segment queue under lean
+  [MX1/lean] wd Ma.ins U2: no request (511?)                            ERR 511 cu INS:1291 4Xr9RvVZ9rY2zupEKBpUbrd6kNMfYT6hudGzBmBpZkXhvvPcWZrGyaU4nCKCnQrDNRLNKf658WbGBEuRX9VfjmQj
+  [MX1/lean] req Ma.ins U2: half                                        OK   cu INS:761 hfyZXiBjt71vWgSpDRMtHm6jaPk9qACdafLQCCCXToT62CUp9d6DMJudgc7cZHCx2GZLW8xfxUP7wRbdu9LHcsV
+  [MX1/lean] wd Ma.ins U2: burn > pending (512?)                        ERR 512 cu INS:1294 3fodzvdKmHaLguqng1BKW9cbsiT1jRTfpXaGn7v8tH1orWrdKqPdvz5CVnKnyq91kvJNDf3EoAUBtK5HJyu4ryUs
+  [MX1/lean] wd Ma.ins U2: pending, before unlock (513?)                ERR 513 cu INS:1296 3ih3qS8id6P7RVjqXUFJcqLodNJpT7zitL31DpoUsiWtpYdrZ1MvuGLVutsVzKtdwXdA2Q7nfD4jDmKx74VAWaYB  | sent at ~slot 534748376, unlock 534748520 (144 slots ahead)
+  [MX1/lean] cancel Ma.ins U2                                           OK   cu INS:431 4y2ucfbzAhdbRuUX9wMhRkNRrJi1mXw83FwDiEJ9CCasSJhakaxWfZM3QtaVg477ogWzTTP2omaxGacAi6Vt82wU
+  [MX1/lean] cancel Ma.ins U2 again (nothing queued)                    OK   cu INS:431 2j4NurPpeG9gbge6pFUSmFveBqA77MA8qBMKUtmrngFFKKHwCHK2fKkZ6YTiiAa1iZJyRTEtUckS3uTJK41vGAwb
+  [MX1/lean] req Ma.ins U2: all                                         OK   cu INS:761 4df3MqkxhsqgXKhy7Lo8U3pnfwxBpcJm3e8SQvZJtkDhr75r8xZvk5ZcoA2LbmBLk5vXEaXh32epogRtSX5Zx28o
+  [MX1/lean] req Ma.ins U2: again while pending (514?)                  ERR 514 cu INS:420 331gVLoEBNgLTyEsNRXDq9iWf22SXUZJo3pxQZTBW6U4fYMPPXxd6ng9KqavJMLinCJmLd2zQCFhZ6KjiSBko1KR
+  [MX1/lean] close Ma.ins U2: shares left (509?)                        ERR 509 cu INS:193 2MnvpEoUkoTpC1YdA4uFcB1oaUwHGubPHzUE4ETBm4VGQ8dS9a2j1Qf7GpRqC4qgGzFCKM2RzNdXqxa6z9TnmjMd
+  [MX1/lean] core op 8 DepositInsurance $0.500000 -> Ma (after the requests: the caps bind) OK   cu P:1809 5GyAM5XotdsWhn6WWTXbkFnBCV1wuKJt4bWZgSNLvzktv48W4FEmyV9pPs5BWPXUY8v9Fm6a6JQ1NvCmWs2DWzr4
+== MX1 part 2 segment matured under lean
+  [MX1/lean] wd Ma.ins U1: a third of the matured request               OK   cu P:1951 INS:4789 2354goS6NYeXQ53qpbdhbkkJLAoESGaU2NEpNeZpTMc9z56CTndcujvFpXa44kdGxqC3x5RaH5CYDxXNhYjNR6ri  | expected payout 855522 (live 926018, left in pool 70496)
+  [MX1/lean] wd Ma.ins U1: the rest                                     OK   cu P:1951 INS:4780 3D1iDPzwEtCc22b3XDieazdGcdcPAaSbvTZSZrLBRgiuW3KdZtDBikdzixAQQiMeEm45XJQmpbE5SasaGB7eRuXW  | expected payout 1711045 (live 1875178, left 164133)
+  [MX1/lean] wd Ma.ins U3: all (matured)                                OK   cu P:1951 INS:4780 5j6r7WojKWxF7X4t7dihoRbxKQgCj7FNxehbNYLRXVJETKUS7nzzDRoNxVENSMdLrVHcrpsURBQJcPvidhn92Ky4  | expected payout 499999 (live 571401, left 71402)
+  [MX1/lean] wd Mb.buf U3: all (burn x cap > 2^64)                      OK   cu P:1964 INS:5123 5pyKPXvSq3Hoz3TGgQoTKb2c5g2XiqFT8DmTTigvG5n5YXXLVicLdBi5tox9Yjv3KfK7T3FG198UZrGtsC1a3ivY  | expected payout 5001233659; burn x cap = 18754634713344752982
+  [MX1/lean] req Mb.buf U1: all                                         OK   cu INS:755 5fXG6axFhVhH8EYbp9443gSxShG1Re6UXPXyApyfMBdw8DQAs6DTqwqi4KfcCkUPoSV74x9UFRhgJvgnXjhzWvv2
+  [MX1/lean] req Mb.buf U2: all                                         OK   cu INS:755 3ULiEUw9fpzcxbSfhXufmby6k7hE3ojdEXnMgTwo4XHpzpefQekaqdUdpahnS3Dc3h3NdT7154k9fvyounvMZen2
+  [MX1/lean] core op 24 DepositBuffer $0.100000 -> Mb (caps bind)       OK   cu P:1822 rHFaysGXhPYFqv4ZYM8hFCWNmFhiuBJ3gzjaN2885VhLKM5Rh2fEQ4d2VoW6jazPRGxh9M9XykdubpNTgkUcpf5
+  (waiting for slot 534748555: U2's Ma.ins request; now 534748460)
+  [MX1/lean] wd Ma.ins U2: all (cap binds)                              OK   cu P:1951 INS:4780 5k5Doa6tQVCQNizohZBNg8Fi8g9zNtb7Y1dJLcv2Pmvh7Lu8oMBh59gFfNRpUK8dY93We1RKWfF5AHQErmd382WZ  | expected payout 2999999 (live 3499779, left 499780)
+  (waiting for slot 534748598: U1's Mb.buf request; now 534748564)
+  [MX1/lean] wd Mb.buf U1: all (cap binds)                              OK   cu P:1964 INS:4796 evTmvCpACtpp97Uxby6BEkz4Hzpn3Q6wARsvQQLeLMH96pDfXBpKUFg3AD4cf2E2NJc6xJkNk5GYhso43PXakUN  | expected payout 1332329 (live 1354903, left 22574)
+  [MX1/lean] wd Mb.buf U2: all (cap binds)                              OK   cu P:1964 INS:4796 4XcWkUs44YShNhc4mqteDNqYQNjQ2cqRQ7idP2mZ7irZ63ubzzUJViVXjUzL4nP9ZtkBu5KXBaZQtcwB4uKvx3h5  | expected payout 4568479 (live 4668451, left 99972)
+== MX1 part 2 segment close under lean
+  [MX1/lean] close Ma.ins U1 by the stranger                            ERR 111 cu INS:183 2Ay8jLptkhMxcLtwkv6VxGJGVz1PkZZ271dfcec8zdXpKaVqUeqgHDtqmmHuGkQWsaxSuEXZG2yM7Br1c5Rmpafk
+  [MX1/lean] close Ma.ins U1                                            OK   cu INS:319 2N8mN8wDRojd8Riuoz8Mt5SquiBt9SPJLkLJEmJvAmrg1JnyN54XTv2tSwDWSYsCHQZXmH7vbU9jdhxpTwi73XcS
+  [MX1/lean] close Ma.buf U1                                            OK   cu INS:319 3GKN1eBESxp47TbNHj34Cb9Z6avGB5Yv4JXRQ5RRskGF1mpSbZ5qZohcjbM2DUEVS22HaAKyV2z7AnHyAHML3gh1
+  [MX1/lean] close Mb.ins U1                                            OK   cu INS:319 5s5F7pHy9f8wVcUNzZanjQaHPmXcT8aE6JTkVrxYDS9yHrAKD6yNeTJcAMuKUdjv2BrC5TTwbBWAvXqpFzsSPnrR
+  [MX1/lean] close Mb.buf U1                                            OK   cu INS:319 2Kt4sF8ytwHesDbhr7bkJp1BgP8Eaohm4P6RdbHb4z37ovAD1w9CVwQMjPyiMc1yMfs9uJ5e7zdLK3xJ8eetrre4
+  [MX1/lean] close Ma.ins U2                                            OK   cu INS:319 4f9fVssh4BFrzTAdqwvV5ZnPaxuupKcnuJ6p3HGi986dfBgcZTpBAne442Ez4qZEdP2ULx7ZgrEUH6L6fNivry2R
+  [MX1/lean] close Ma.buf U2                                            OK   cu INS:319 4EyJwqaF8Qbw7udGTSDPmutqsn4se5KuYJ8hEXib7ucKC5ATQ5gnMYVc1CZuwoGtYqNdtCkqkn3zHviKJMFGZRij
+  [MX1/lean] close Mb.ins U2                                            OK   cu INS:319 3TRr36pHmV9p1D4HH8uL8i49CkgxcRrKmESxB9gR5cQ7TYyFvfxeYn3jELA2qLGPXPasXW27TzY9hecsqkjQiS8V
+  [MX1/lean] close Mb.buf U2                                            OK   cu INS:319 3D62MVSo3MWj6i6BgGF7kwYvNv5TXtUPqzrYUFiyK44h5joLpMuRZS4YSY38QzB2dG5ziiMSMRf7yT6zqeYQFr51
+  [MX1/lean] close Ma.ins U3                                            OK   cu INS:319 48eUhZcjNFt325G1vnTdB8bGGsVqrrwtrec8wcNqDXYnFZj9twBMQCv74vMBHPGTFPVVWRfRiTNDKyfmioruufje
+  [MX1/lean] close Mb.buf U3                                            OK   cu INS:319 2LSVGV1Aukf8J22pYGrcbn79KysgvUVUadATTYqiWgnkARapw7HnzDt87xbB9ozWtfM3FV62SExYWEc52symYUWH
+  [MX1/lean] close Ma.buf U3                                            OK   cu INS:319 jG1BAv9EiK7YYeLQridC2bPMUj3k1sD6xuTiJbBaJnUMaG4w4w9GQSGQFPE8EQUFNKCR513kKdPmQTC4FpAyQ5u
+  snapshot MX1 after part 2: {"Ma.ins":{"totalShares":"1000","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"150"},"Ma.buf":{"totalShares":"1000","poolKind":1,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.ins":{"totalShares":"1000","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.buf":{"totalShares":"10...
+conservation (matrix DEX): @slot 534748679 V=$2.421356 SPL=$2.421356 C=$0.000000 I=$2.010680 R=$0.000000 Rew=$0.000000 B=$0.410676
+== MX1 part 2 segment sat2 under lean
+  [MX1/lean] sat p2 dep Ms.ins U2: $20,000,000 onto the part-1 receipt (half-amount mint) OK   cu P:1809 INS:4851 dijrsUkHg6C9xuJQqTQtiQjYUAg918A4ZzmQHAe62DqQ83NvWM6Rj5ZNcqkL7pQVARGe9LC3JKYWBEBVzYRzZoR  | I 18428276733656302329 F 45148523418810000 I+F 18473425257075112329 (> u64::MAX) totSh 1000008940353; lean port: half path mints 1082645; unsaturated amount*totSh/(I+F) = 1082645; client insDepositMint: 1082645
+    -> minted 1082645 vs lean port 1082645 (half) MATCH; client predictor 1082645
+  [MX1/lean] sat p2 dep Ms.ins U3: $1,234,567.891011 onto the part-1 receipt with a pending request OK   cu P:1809 INS:4851 56ym5MGWAk2tnVVCHCD4TBzbmHKnKZzbEfovHMq3CWhZnCpZ4jr3X3CTrSNTLHzSMrzpFJobk2d8Nsb95Yognczt  | I 18428296733656302329 F 45148523418810000 I+F 18473445257075112329 (> u64::MAX) totSh 1000010022998; lean port: half path mints 66829; unsaturated amount*totSh/(I+F) = 66829; client insDepositMint: 66829
+    -> minted 66829 vs lean port 66829 (half) MATCH; client predictor 66829
+  [MX1/lean] sat wd Ms.ins U2: no request (511?)                        ERR 511 cu INS:1291 qvWMrfAELzYGuBSybLTiFtHRkgbptseE2pdc7JRwzk3EnUoNkh9z9BHLx7yepbmTT5ktVdUJ4pvhpLms3U3fnhw  | cash I 18428297968224193340 F 45148523418810000 totSh 1000010089827; burn 1 of pending 0, cap 0; live floor(burn*I/totSh) 18428112, capped 18428112 (left 0)
+  [MX1/lean] sat wd Ms.ins WH: all matured, minPayout = payout + 1 (515?) ERR 515 cu INS:1706 KCDBsjDgVEXJfstfeS6P7km6oQbsjFKGXLzQimJ8hfmaMn9NDni2GvHhunwXUuBFLRmEYfbrCjBwxcoLGNcLuF7  | cash I 18428297968224193340 F 45148523418810000 totSh 1000010089827; burn 999999999000 of pending 999999999000, cap 18446579136333686283; live floor(burn*I/totSh) 18428112013333744212, capped 18428112013333744212 (left 0)
+  [MX1/lean] sat wd Ms.ins WH: all matured, minPayout = payout (cash: burn x I / totSh < cap) OK   cu P:1951 INS:5110 4vJbM8Axrwt7FrfhqYAn2v168KoCfPqVZSH3M86sndLvJrU5htW7QYALxbHrpcqKJyjGrZCDebMFh6mvjtDWweQT  | cash I 18428297968224193340 F 45148523418810000 totSh 1000010089827; burn 999999999000 of pending 999999999000, cap 18446579136333686283; live floor(burn*I/totSh) 18428112013333744212, capped 18428112013333744212 (left 0)
+    -> paid 18428112013333744212 vs predicted 18428112013333744212 MATCH (from cash I; F unchanged)
+  [MX1/lean] sat wd Ms.ins U1: all matured                              OK   cu P:1951 INS:5111 4493Lh9EvDA6cDNg35v7B6z7WvYL7y6ZtSRSUiipj6kLs7LD1yzteqr7fBPKPT8GqJuKejwY1Z5FjerNkPkV7Rzn  | cash I 185954890449128 F 45148523418810000 totSh 10090827; burn 1180441 of pending 1180441, cap 21775098344047; live floor(burn*I/totSh) 21753298994885, capped 21753298994885 (left 0)
+    -> paid 21753298994885 vs predicted 21753298994885 MATCH (from cash I; F unchanged)
+  [MX1/lean] sat wd Ms.ins U3: the requested half                       OK   cu P:1951 INS:5113 5dPpot2RHL3Q6qnvofLoxxCKvXwvVMCtM3H9dtfnAgbvot5eqJvYZ942QMHWVaWn8Ad5K27Q8G3RLGxqEVJpQcZr  | cash I 164201591454243 F 45148523418810000 totSh 8910386; burn 2706614 of pending 2706614, cap 49927769392436; live floor(burn*I/totSh) 49877786018735, capped 49877786018735 (left 0)
+    -> paid 49877786018735 vs predicted 49877786018735 MATCH (from cash I; F unchanged)
+  [MX1/lean] sat req Ms.ins U2: all                                     OK   cu INS:927 62Fn525nVHnNNnQZnKef4nJoDu9DcbYjUnvDMoRZNWeQzTEPz9Knxp6qeV3Li6VkFd5Kx2Bunh7KZH8oggrYhZsa  | I 114323805435508 F 45148523418810000 I+F 45262847224245508 satAdd64 45262847224245508; shares 3429328 totSh 6203772; lean port cap 25020447132136287; unsaturated cap 25020447132136287; checked-add I+F fits
+    -> exitCapPayout 25020447132136287 vs lean port 25020447132136287 MATCH
+  [MX1/lean] sat req Ms.ins U3: the rest                                OK   cu INS:927 CDvucs4W2zdR6koXgGGQ7B6V8z6gt1vjiK36gP4LeXnTEF6SWKSLdk222nXXoehBF3mWJSEZxL9G7KvHFV1hVuN  | I 114323805435508 F 45148523418810000 I+F 45262847224245508 satAdd64 45262847224245508; shares 2773444 totSh 6203772; lean port cap 20235104071684188; unsaturated cap 20235104071684188; checked-add I+F fits
+    -> exitCapPayout 20235104071684188 vs lean port 20235104071684188 MATCH
+  (waiting for slot 534748879: U2 / U3 requests; now 534748731)
+  [MX1/lean] sat wd Ms.ins U2: all                                      OK   cu P:1951 INS:5111 2jRXraimt7vc5S6Zqwv47AHj3xn6KsME4m72Q7JicAtvrMGTjKKKWENtQ8Pm5SyLNoaJJ6Wrb8b9vLjMmkr1d4t9  | cash I 114323805435508 F 45148523418810000 totSh 6203772; burn 3429328 of pending 3429328, cap 25020447132136287; live floor(burn*I/totSh) 63196040577658, capped 63196040577658 (left 0)
+    -> paid 63196040577658 vs predicted 63196040577658 MATCH (from cash I; F unchanged)
+  [MX1/lean] sat wd Ms.ins U3: the rest                                 OK   cu P:1951 INS:5111 2bv1xcT9YMGEzn8c7MprgP4ankQpHQTgyGvqicA7Uan35ZbMWa8kovbGYfr9KZYkKTnk46qjzQwdDKzJjXgkC5Yn  | cash I 51127764857850 F 45148523418810000 totSh 2774444; burn 2773444 of pending 2773444, cap 20235104071684188; live floor(burn*I/totSh) 51109336745818, capped 51109336745818 (left 0)
+    -> paid 51109336745818 vs predicted 51109336745818 MATCH (from cash I; F unchanged)
+  [MX1/lean] sat close Ms.ins WH                                        OK   cu INS:319 3qiEtBubHsgPXxsnwfHeEE7ZBXJ44uKrUGEddPLse8UZUeF5CMf16FhM9BsMNmVe9QLpm9CXjyCkfRkeB6Y85qxi
+  [MX1/lean] sat close Ms.ins U1                                        OK   cu INS:319 2spdAz9vGNp97cEVCeQXRz3RYai6VgSp6iEwrgmKa3UfqV7eZretx6XUgMRP9JZMV5koP72Wb36WN8Di7aWeoE6o
+  [MX1/lean] sat close Ms.ins U2                                        OK   cu INS:319 4vonNfXPRmtfYYpootYFbiFNk5thg7jsbJaaSpQPtiyKvybEoUc6UoshceXtjJnTqgUowfmwnutLLxDqa9PoACNn
+  [MX1/lean] sat close Ms.ins U3                                        OK   cu INS:319 57ryJpMB5KyDBw3djFzrrDz1pxenKigDdR5sCwrjG4d27g1MGc8hamFAZZbiyZfMR2omW6mQ1aABHFZFWaSBjXrY
+  snapshot MX1 sat after part 2: {"Ms":{"insurance":"18428112032","insFronted":"45148523418810000","buffer":"0","status":0,"markPrice":"498349739791","realizedPool":"0","totalPosPnl":"0","oiLong":"90000000000","oiShort":"90000000000"},"Ms.ins":{"totalShares":"1000"},"SR.WH":"(gone)","SR.U1":"(gone)","SR.U2":"(gone)","SR.U3":"(gone)","PW":{"capital":"897029531623800","lockedMm":"4933662423930900","totalIm":"5830691955554700","legs...
+conservation (sat DEX): @slot 534748912 V=$18330710383.666732 SPL=$18330710383.666732 C=$18330691955.554700 I=$18428.112032 R=$0.000000 Rew=$0.000000 B=$0.000000
+== MX1 part 2 segment sat2unwind under lean
+  [MX1/lean] sat core op 14 StartWindDown Ms (oracle stale)             OK   cu P:283 1wMBxUkswNq4ADc9MicsrxAH6BdLB1sWAWYYCt8xnKHerYKfMNSF925FMynKPNXijefhdXKwbdkqAN9LvDFPUfN
+  [MX1/lean] sat core op 13 ClearDeadLeg PL (wind-down close)           OK   cu P:3199 YTx1mnHJw3SZ5fHD365brtm3zZNsDnrKqWW2Xr44jvbMCeGbw2ehGc9pCf1ytnazu4U6NCc9TpgkqAHqZtcHmUq
+  [MX1/lean] sat core op 13 ClearDeadLeg PW (wind-down close)           OK   cu P:2035 23JFcUpkaisiaUrzXPn73ZyhPqoSJ5LZeqkK7jA9aRN82PqJPK6dLgus6JJWxbMsX2t1rsDsCLt85LfsxUcu8yWa
+  [MX1/lean] sat core op 16 ResolveMarket Ms                            OK   cu P:313 5BHmZ1vkMsj3ToMFh7oCF3xCkgqwDvEG35bhXC6LPu3si7QnrHgM2haKmQZMYNLtEwsQE81KRMGnyTjwPEYHWhUd
+  [MX1/lean] sat core op 17 ClaimResolved PW                            ERR 125 cu P:403 eZ1t4kuSD9NFWVGTm3nRtAb9zYXzmxNQoRG3TPLgL7GLSD8hd5gQDAQdWoddWPHHgXZGmfKtJJ66Vim3rgU4jL9
+  [MX1/lean] sat core op 17 ClaimResolved PL                            ERR 125 cu P:403 fwenNjcBZ95i5CohfqZ5bYsDdTpiyGkrVx17DgV9J1vje3H5W7TpW6pb2Zay8J4E4z6dGkyfhAREz9rAtNcb4y5
+  [MX1/lean] sat core op 7 WithdrawCollateral PW: all capital           OK   cu P:2225 5qzrQFyVAo2T3gWLRtdjt466HgNDfgzNaJuo9bk6e7Rn8PNjJJVvfaa7ZpBWstBJMWEYxu7eiYiqnWHTgLs34RVq  | capital 5830691955554700
+  [MX1/lean] sat core op 19 CloseAccount PW                             OK   cu P:1215 3tsjv3zSGc2Fxjc8pXqyiHfZ78WEVZ6X2KmSRpChr7sjKm8CSwEkW5bJSspFFhhnwqLHvM5NpUtdmSZ4FftgR1sh
+  [MX1/lean] sat core op 19 CloseAccount PL                             OK   cu P:1215 4uLFtYAcjfrkUZ5rBxAPiQiB5T144js3d7v2CJT6447H4smczSdEWpjgsU5g752tKMUWjZoxfX8edhTMqHCoD3hM
+  snapshot MX1 sat after unwind: {"Ms":{"insurance":"12500018428112032","insFronted":"0","buffer":"0","status":2,"markPrice":"498349739791","realizedPool":"0","totalPosPnl":"0","oiLong":"0","oiShort":"0"},"Ms.ins":{"totalShares":"1000"},"SR.WH":"(gone)","SR.U1":"(gone)","SR.U2":"(gone)","SR.U3":"(gone)","PW":"(closed)","PL":"(closed)","WH.sata":"18428112013333744212","U1.sata":"28419964661551","U2.sata":"73177472605578","U3.sata"...
+conservation (sat DEX): @slot 534748959 V=$12500018428.112032 SPL=$12500018428.112032 C=$0.000000 I=$12500018428.112032 R=$0.000000 Rew=$0.000000 B=$0.000000

@@ -1,0 +1,77 @@
+insurance 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV live: lean
+  matrix InitDex (fresh DEX over the stack's test mint, Core 032604b): 2VS8gLhM8WDYDmXUzTJUXFeoSU8ba9fUc9FPaLwSbxF4EvaLMFybvEXU9Ma5GXJLSs7bf7bVqFchRRqBkhxuX9h7
+  a second test mint (wrong-mint cases): 65tYRFzwZeJqovyuXt4qwfYWeUpGzMJUiGDerjoZQv2gHCCcvTC8tCaVogSi4zDD1TxV4mdQAxT3VXhxf7VdXUQR
+  ML: users U1..U3 (0.02 SOL + ATA + test USDC each): 43xDhJnDVmhwBuot4hryGxy48ZwehfqVn9KqiKDrFbUe2yhM7NbAsCcwaPmJDJJUhjkkWBfqqFVAfuX1p36uKkkD
+  ML.Ma: CreateMarket (insuranceAuth = ins pool delay 150, bufferAuth = buf pool delay 0; NO InitPool): 4DGP68CW5E5CjsrPLevCM33zzTGngdE92a77kfirm1fDcUa7SRUUeawjVE8mbXQCsjgafu7YJVUfCUFa4aEfKTQU
+  ML.Mb: CreateMarket (insuranceAuth = ins pool delay 0, bufferAuth = buf pool delay 150; NO InitPool): 3Fd682PDRgPxrfAC6bsJ2Ja6YfZyCzzG5rcodUvCSW9ax3fHYgPX5waSiBCxFwnwN1UA4uX3AfC81NfHq9wLGnsH
+  ML: receipt accounts U1@Ma.ins, U1@Ma.buf, U1@Mb.ins, U1@Mb.buf, U2@Ma.ins, U2@Ma.buf (136 B, owner = the module, zeroed): nvbDEze4wfkyHRdk6qJqVJuwdpT1pbKw9Qemi1zzVirAQmhAKbhQ4xoMaWKJJZmRrropZYV8Cv67YxoBG756ag7
+  ML: receipt accounts U2@Mb.ins, U2@Mb.buf, U3@Ma.ins, U3@Mb.buf, U3@Ma.buf (136 B, owner = the module, zeroed): 43EijSc3jZGLQmWNzAS3avxJ4SnfrfyECjjJe34yLQdYFdCz3htSPQUrPBKmvDtyoUeNPgvQty85XYHsSknq1N4E
+  MA: users U1..U3 (0.02 SOL + ATA + test USDC each): 2YFarNJrS17LGYo3wx9wFhSe8fT3e6e3dgeRcStwvKcDcqHZuyQNDgJfoZKhe6iR1TEnprCeNJmFx5uTHmmRLkqf
+  MA.Ma: CreateMarket (insuranceAuth = ins pool delay 150, bufferAuth = buf pool delay 0; NO InitPool): 42UypHnKaxxHYmK1GGmb45r5WtFQVCdcSnTFEdxnzPtczovfndGHTGZBrA4FFxkkvdADbS2Gsy8oYwa1vtmq91gz
+  MA.Mb: CreateMarket (insuranceAuth = ins pool delay 0, bufferAuth = buf pool delay 150; NO InitPool): 5zyZSWQeVRqjNcKaTULiovFJ6A41vyVw67wQpGC9KB824KPzC8KeU9pFV4ftL77wUyEg3wNqS3syRqTW64AUYFRw
+  MA: receipt accounts U1@Ma.ins, U1@Ma.buf, U1@Mb.ins, U1@Mb.buf, U2@Ma.ins, U2@Ma.buf (136 B, owner = the module, zeroed): 3pYdgxr8FzhtwxpkiZ2UUgGXmsWnhtaGeV2wdVemGyUrKxBQyPDScPu31CohcNs4RhTCbqJi1fvKGYdVaxvnEpF3
+  MA: receipt accounts U2@Mb.ins, U2@Mb.buf, U3@Ma.ins, U3@Mb.buf, U3@Ma.buf (136 B, owner = the module, zeroed): 21Ns5eCwjUoRtRksiaZzcaDHpQXxJxB29tW8e1zaxW4U9FcjALNoNhUygx4okypMvgJyDWNQU63NHW94Aix8Wwnm
+  MX1: users U1..U3 (0.02 SOL + ATA + test USDC each): 5xjErJTNX36QU3ssRTYHqQSSpQVzufw7LR7Wdh1S4QRQMfothQBhCFhH6efSr1So4mpU9HFf342rhgZMRi6y7cnS
+  MX1.Ma: CreateMarket (insuranceAuth = ins pool delay 150, bufferAuth = buf pool delay 0; NO InitPool): 7FmpBnzxLrd8ZWrEEdKjz3R9CpwVk3vKVYzAFk25dyh1vQssRZc36nLJFqU2S1GsZgnXCpv8jmFVqHasjBWetM1
+  MX1.Mb: CreateMarket (insuranceAuth = ins pool delay 0, bufferAuth = buf pool delay 150; NO InitPool): p29Hf3rVB27HvhKx7y2CD6pHGpGR1ri6rGsv5FsBZD5eeUuPsbv3otPyivM27WGubiJoZ8ZjBhbC8h32eWxMPC1
+  MX1: receipt accounts U1@Ma.ins, U1@Ma.buf, U1@Mb.ins, U1@Mb.buf, U2@Ma.ins, U2@Ma.buf (136 B, owner = the module, zeroed): jsu5ud4TdWNo6LsxBXQiZ1erMpbuZ77rQeTuXHd1PP5zvYpKsBxzPioYWWf6wPfJ21Tghc6UWgSUeGDNu25WS86
+  MX1: receipt accounts U2@Mb.ins, U2@Mb.buf, U3@Ma.ins, U3@Mb.buf, U3@Ma.buf (136 B, owner = the module, zeroed): 25L5pPSwgmSQLeUXvV1uqPvw31ZLGora9PhKm33KWZDeaET39V99sxZpPUK3X76diqW9vpGGqLUbrK3Gnxn1mJe6
+  MX2: users U1..U3 (0.02 SOL + ATA + test USDC each): 5XrPx5THUMopTpxPqksZVtxskvGZjBNyT8P4w8cfxbgoazhzubsjiAjkJ5HZe1aSaVm4FRp96T6dtNyVUFy63Hcu
+  MX2.Ma: CreateMarket (insuranceAuth = ins pool delay 150, bufferAuth = buf pool delay 0; NO InitPool): 6syxJRJninjwLSiEvq6dFqNxWW8dgWQ9N5GGRxs3c3HpfDbq1rE7fJryFGVxboJkYxgAXTpNhV8vZi3ypw6GYee
+  MX2.Mb: CreateMarket (insuranceAuth = ins pool delay 0, bufferAuth = buf pool delay 150; NO InitPool): sBKTSLN84pZXv7xgttyzotWkfts5RDoUvTNzY2yzp2FUUcrDN1ofLpwcwGAynkTnzBq9FdK5qRYwbxUCbgQ9BxK
+  MX2: receipt accounts U1@Ma.ins, U1@Ma.buf, U1@Mb.ins, U1@Mb.buf, U2@Ma.ins, U2@Ma.buf (136 B, owner = the module, zeroed): 3VedJ5uurvmjiBxJBfavYpfaaHMSf8XpxMi9zx3rcfY8wiYnPHFo8qduerzcY53XctL18DJv5d3GTTMh9evMAUAr
+  MX2: receipt accounts U2@Mb.ins, U2@Mb.buf, U3@Ma.ins, U3@Mb.buf, U3@Ma.buf (136 B, owner = the module, zeroed): 2Cv2Pqhata5V8kUTx8YNeiuNxWx9S5oh86jVuAME8YBprsYX9WJZwMyHisa6y6EERTepAj3ECbf5ZJcgVZ3LA34z
+matrix markets: ML {"Ma":"1","Mb":"2"}; MA {"Ma":"3","Mb":"4"}; MX1 {"Ma":"5","Mb":"6"}; MX2 {"Ma":"7","Mb":"8"}
+  RH.sat: fresh mint (6 decimals, authority = the funder): 3PRTwhNaVzHNhkcbaXakSgbBoZawTMR5C48BD5tSUyKHGRen6S7c5cdq3GpCFZtaBidzPWwCCgTaRv4oLnTB117J
+  RH.sat: InitDex over that mint: 2CA2K8NxpsWYhF31WP7dkxEeYX8dkyRghoVQNh8eHzCy4Lvh4PNzJjRFmj3bdrxYzCZ7hSPLiJVii1A2sfABWWjZ
+Error: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 2: custom program error: 0x67. 
+Logs: 
+[
+  "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program 11111111111111111111111111111111 invoke [1]",
+  "Program 11111111111111111111111111111111 success",
+  "Program DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao invoke [1]",
+  "Program DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao consumed 570 of 1399700 compute units",
+  "Program DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao failed: custom program error: 0x67"
+]. 
+Catch the `SendTransactionError` and call `getLogs()` on it for full details.Program ComputeBudget111111111111111111111111111111 success | Program 11111111111111111111111111111111 invoke [1] | Program 11111111111111111111111111111111 success | Program DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao invoke [1] | Program DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao consumed 570 of 1399700 compute units | Program DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao failed: custom program error: 0x67
+    at sendTx (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_lean-lib.ts:160:134)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async ok (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:182:15)
+    at async satSetup (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:331:5)
+    at async setup (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:308:30)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:991:29)
+insurance 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV live: lean
+matrix markets: ML {"Ma":"1","Mb":"2"}; MA {"Ma":"3","Mb":"4"}; MX1 {"Ma":"5","Mb":"6"}; MX2 {"Ma":"7","Mb":"8"}
+  RH.sat: CreateMarket Ms (p0 1e12, maxOi 1e11, IM 13%, MM 11%, maxMove 200 bps, maxStaleness 300, maxFrontBps 10000, insuranceAuth = kind-0 pool delay 150): 3wi7wLVK1JH8oVzTfTBJXuLQW5xx8niob6BMmkdBQiXWboem4CyjhqrcmtcTZJTcTUvAzRVfTjAcZLWetsr6L392
+  RH.sat: portfolios PW (winner, owner OW) + PL (loser, owner OL): 574ZL34VThGGKnMcuQffkZDnHnzZMuxpCNyzsxkLSYawUXDdfmWX8hAhn7s1VS8RMBGE9YDkKaCbH82qY5eBndWS
+  RH.sat: ATAs + mint F 18446503073709551615, WH 1000000000000, U1 10000000000000, U2 30000000000000, U3 200000000000000, OW 0, OL 0 (total 18446744073709551615 of u64::MAX 18446744073709551615): n9Tm3WKeDgB4vQw1cGoWwd7BPwZR8Mz43G7czrvDZ8sVYivb9ZTDr6WgxEQzkGEyoBAM325L26vB7T9kiD1Hpjg
+  RH.sat: receipt accounts WH, U1, U2, U3 @Ms.ins: 3ipCZsmA9cuLQVNffPCfw1oS3u82raJYov5wLRvQXC4u4YJsEGAPMa9PkJ8RpHR9ViS8VR581qtWWtUtQxoWuGJd
+  RH.sat: U1 0.02 SOL (InitPool rent): 4gfupur3jXC68WS5qgSJ6fc95Ua7f648BzLEnU4WEUHDLKZWeSU9wEoAnhzARpSggzHE4gcSK1pFe75ZKneqG5kA
+  ML.sat: fresh mint (6 decimals, authority = the funder): 5QR5m13WKMTPSA26oBhxdcw96u1gfY8iXZAJUCCfR7GoZLQsnenWC8NVJbRP47k79Fs3LFVaRQfjRVUySnJycn76
+  ML.sat: InitDex over that mint: 5av5JX5P3iEHyQ1DJjKA7RFfkc2kpJ51nHvgvRf3Q2gJnWQ7mZkHFSPwjsRBj3HDS1HmymRhfFcFjD9EYm4s5Xjg
+  ML.sat: CreateMarket Ms (p0 1e12, maxOi 1e11, IM 13%, MM 11%, maxMove 200 bps, maxStaleness 300, maxFrontBps 10000, insuranceAuth = kind-0 pool delay 150): Z5HLxqAwAS4jY7XT1P1p3D9kmd8vASfzRkZcGr33Y2SbTqTfRj1CyJfJu3StM7tgDLNYqzK81hQiWcV39w9TUq7
+  ML.sat: portfolios PW (winner, owner OW) + PL (loser, owner OL): 5sgZxjvho6NAxXJbRX5aYgHWsKViUjxLCaM7GuC4p1uwxPyqJV3A4tueZfqi1BqB7NPfZEYcx7iQmyhGQcmK1uNV
+  ML.sat: ATAs + mint F 18446503073709551615, WH 1000000000000, U1 10000000000000, U2 30000000000000, U3 200000000000000, OW 0, OL 0 (total 18446744073709551615 of u64::MAX 18446744073709551615): 2PxBYAu69y4zEdRRbYx1iPtDfj28XvQvxgs4urFubfBqJyjn4kmriNKZciikmxfudGSsN5iDA3EnLe8Dq72ucaM3
+  ML.sat: receipt accounts WH, U1, U2, U3 @Ms.ins: 5cJQimnGXRDj5iuMNSZhnbYUsrqRJs4hdGQjcNBYhAN7V4TZvL7zjk43Ft9Y7axq3dXqq5DJMd5jwYMMZMuFjupc
+  MA.sat: fresh mint (6 decimals, authority = the funder): 23PFQqk4d5Kwnb7xNyth4is9WNm46pcGCNCWCaabqG7i4z4AG7uPRF1CjVyWirW1MTGqHoyL2X18Px1WGJ1RhuAh
+  MA.sat: InitDex over that mint: XoDziiQMWvQJtH8HTFzJ6Hf7DpQfFRwkLckH29k8NRmoirVsAaKWz8sMfZ6BZLFUG5KPp54pSksV5g7DCvTLgqo
+  MA.sat: CreateMarket Ms (p0 1e12, maxOi 1e11, IM 13%, MM 11%, maxMove 200 bps, maxStaleness 300, maxFrontBps 10000, insuranceAuth = kind-0 pool delay 150): 2XkK5GmWeUhU1g8etNJ7ESFSsEFk7QCob9ZiMZNhLZfskGhgoFxpkwwYvp8cwskKRqmQ5P8rbYT1YbcUrq237oiQ
+  MA.sat: portfolios PW (winner, owner OW) + PL (loser, owner OL): 5c2XLJvy7nKtkKdW8XGGWkwvfF7Fxb6UVaPCy2opcGczaSaGsUhK6NaQizTTaceoniwoEEPzuhZbejNXvAhXghy8
+  MA.sat: ATAs + mint F 18446503073709551615, WH 1000000000000, U1 10000000000000, U2 30000000000000, U3 200000000000000, OW 0, OL 0 (total 18446744073709551615 of u64::MAX 18446744073709551615): 36iidZybmRvNj6t6L17HCaKg1ReE67vWMb43SPYzZhArSe9hWQ35wkJwU7fYhT1Mo1kt81gTk5fspkNgTfQevr3x
+  MA.sat: receipt accounts WH, U1, U2, U3 @Ms.ins: A7LQ7mbW4aGraeZk9J12gxQ5QvR4qbaWe4GWnnaUTfMHSkUNazm7EwBZzHewYvkNHxFBZGrqjFGdPqBnQR2Lx9o
+  MX1.sat: fresh mint (6 decimals, authority = the funder): 4g5pMuK8hD72DZJExBZTQHA8csfTxz6duFiYgmxWY2PFDSykyR2kqR3AAbnKaSLZMnG8wiQbrwCFKeiPMteL8XtL
+  MX1.sat: InitDex over that mint: 4ZVt75wtdco3zbxAenAuNobwxkPPKo9DpnEXmP1Yw3PQ5Z7ZXoC1phXmzPpXUtuAMZjZJBr8eAUPr4GzU8saGdzd
+  MX1.sat: CreateMarket Ms (p0 1e12, maxOi 1e11, IM 13%, MM 11%, maxMove 200 bps, maxStaleness 300, maxFrontBps 10000, insuranceAuth = kind-0 pool delay 150): 43iDQwpmjKb9kTSsMB3eKyaLBGsaYne19JqNJYKtxbud3fxyywoeRvzMfwHEqs2ES764nzZTzc2cZzf29As6AGMo
+  MX1.sat: portfolios PW (winner, owner OW) + PL (loser, owner OL): 5cyNEdmF3kH7Y3GRka9GsDjEzj4wJ4utfcPgiJQkrXwfUpM5L9sWQQBwkLVB5wCt9NqM9T2XhDimuR4ijY9gwXF6
+  MX1.sat: ATAs + mint F 18446503073709551615, WH 1000000000000, U1 10000000000000, U2 30000000000000, U3 200000000000000, OW 0, OL 0 (total 18446744073709551615 of u64::MAX 18446744073709551615): 5YNWRp3n9uKmTvHFQV1UJF7sgWEyBx2nRtaGk7EhKXtsMg1aorNz35F3rXkPncMZrNh1TDWdYGNiLmfaGCDGvXDa
+  MX1.sat: receipt accounts WH, U1, U2, U3 @Ms.ins: 4ExXAqXnsVEChGoNvQNfenDbrq2Z7S5A3kAZVhHr7K6WypEmg4iUQ94KnG2o55xmezwsKqeCPdXTF9JzuUgMNh4G
+  MX2.sat: fresh mint (6 decimals, authority = the funder): 3sy2VsoKRgBFtCCqNPebK61cpzZDDudU3NrYGKGeftzhgt8s1gJqh5be8x9nos74nNGpS5VjSqj92qkK2Uzbq6kF
+  MX2.sat: InitDex over that mint: 2cTVn8VG65tfKZmMxowvo5V6d4RDTbfYs8KTCQXFeHKVVQWUugeBwaZDEz7ReNqcRsYGTYSL2BU2QpXXWBcBjSeC
+  MX2.sat: CreateMarket Ms (p0 1e12, maxOi 1e11, IM 13%, MM 11%, maxMove 200 bps, maxStaleness 300, maxFrontBps 10000, insuranceAuth = kind-0 pool delay 150): 67SxycVR3n7CSgxBN92vcgm79zrSPUcf7cWVgWBuR68DuwDHcZf7ni1uLKtJSQT3FnjwvnH6CY9NyByYGTsjiBdt
+  MX2.sat: portfolios PW (winner, owner OW) + PL (loser, owner OL): 2s1smJHiUMVKAgEkSpNqhTRjcx3VspwMZDMctoUKMDFcGoJMRSjQkeEzfqLeVsS8mDsakfhe3U2tT4qfUC49Yqpe
+  MX2.sat: ATAs + mint F 18446503073709551615, WH 1000000000000, U1 10000000000000, U2 30000000000000, U3 200000000000000, OW 0, OL 0 (total 18446744073709551615 of u64::MAX 18446744073709551615): 2RMYaiCJBKqXPjSvvUotNYyywFj8CWDJMsPYtsth3xKdQRzmGMEbbXrHY41CDLkPRJ8oquMn7cQzrq3t9RiCewdj
+  MX2.sat: receipt accounts WH, U1, U2, U3 @Ms.ins: qabARf9q4QGSaPnJQUeN5mDtgXcwr1UyyMpkX6LhU1L9cUq6ccRhPdtwh5WPCHNYbnaKPSMM76vQR6QveLZkE4j
+conservation (matrix DEX): @slot 534741231 V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000

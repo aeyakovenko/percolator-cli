@@ -1,0 +1,182 @@
+== RH part 3 segment sat1a under lean
+  [RH/lean] sat init Ms.ins: market from another DEX's quote mint = MINT [hand] ERR 503 cu INS:474 2ex2U6Yd7G467YxkU29WzhF38yQq5VgQXNz6ar2f49ucrLA3ydHNLh8VwxipCDxqu6aPct829hvbHBmT2mycEMx7
+  [RH/lean] sat InitPool Ms.ins (kind 0, delay 150)                    OK   cu INS:4511 2FjARSqZkLXViDeq1QhPTU78wLZfAskvzdFraPCBJ839uK72AnaA5vm5h3yxQgS37uPcsx9PR4xRs4SchyFqoebx
+  [RH/lean] sat dep Ms.ins WH: $1,000,000 (first: totalShares ~ 1e12)  OK   cu P:1809 INS:4565 2KD2y3EGiepbDHyHBSDjchhwVX1ngbSeViiMU2SymirXkGXfmzcLKDrmy8qn8gBsEdSqwBJnxWFMkgkxbG2KouEV  | I 0 F 0 I+F 0 (<= u64::MAX) totSh 0; lean port: exact path mints 999999999000; unsaturated amount*totSh/(I+F) = 0; client insDepositMint: 999999999000
+    -> minted 999999999000 vs lean port 999999999000 (exact) **MISMATCH**; client predictor 999999999000
+  [RH/lean] sat dep Ms.ins U1: $1.000001                               OK   cu P:1809 INS:4731 23w7ruvvdEJCi2rABtAuktxrJwTDf2VRzvky4gMNiJaQQ33cGzSUWUNtFFdHvcWLGPK8gvCZWuFje8bYtHhCPFe9  | I 1000000000000 F 0 I+F 1000000000000 (<= u64::MAX) totSh 1000000000000; lean port: exact path mints 1000001; unsaturated amount*totSh/(I+F) = 1000001; client insDepositMint: 1000001
+    -> minted 1000001 vs lean port 1000001 (exact) MATCH; client predictor 1000001
+  [RH/lean] sat dep Ms.ins U2: $2.345679                               OK   cu P:1809 INS:4731 3NKa2TLFkAAMVSyo5WfXHhFRAwtFXa8qQecnPoLzznc2EKEGBpewjfMVpUjgs9pPtYtJonvwV1oxt47CWrwp9yX  | I 1000001000001 F 0 I+F 1000001000001 (<= u64::MAX) totSh 1000001000001; lean port: exact path mints 2345679; unsaturated amount*totSh/(I+F) = 2345679; client insDepositMint: 2345679
+    -> minted 2345679 vs lean port 2345679 (exact) MATCH; client predictor 2345679
+  [RH/lean] sat core op 8 DepositInsurance: the rest of u64::MAX -> Ms (funder) OK   cu P:1809 3swxaSaUYnj4qXb3gdY7RSPbhWm1wCGd69C7BNqXu7grqWvNBKpdi89N6rx8VUYsdcB46EMyyXh6EAoSLwT6QMEU
+  [RH/lean] sat core op 6 DepositCollateral 1.25e16 -> PW              OK   cu P:1800 2amFWH896eGWT2YJCAaduDDfVeEANKbcwDgt9Nu15FActwFSW56TGm2FUCoPRSzFvVTh52XkeTEREzB8mqBBLsEp
+  [RH/lean] sat core op 6 DepositCollateral 1.25e16 -> PL              OK   cu P:1800 5dr8cAsgHku3rKMYkTrMxjddyHmZCWmDCNjJdHArZXWCUC1bi5dvd2A5kQtfuAmiDPJM4mnburFWUVrsYZSuxSaG
+  [RH/lean] sat core op 4 UpdateOracle p0 (fresh oracle, empty market) OK   cu P:430 3UJ6DsKhcFqwe1fX7VXCGP31kQwBMP4tVVDkBQeqca5CkkAgTCENeEnfHimWC8gEBGUh1RGTBRncHAuD88u3dZ5e
+  [RH/lean] sat core op 11 Trade OPEN qty 9e10 at mark (PL long / PW short, notional 9e16) OK   cu P:7043 4guxZCP6YP1K1ykAaxy7M7x64FoMEnsXJKpQWWCgRRrrAhDzbbzmSNjPUyvgx7VHtCumUctJ6DLajokSM9MgFNky
+  snapshot RH sat after trade: {"Ms":{"insurance":"18421504073712897295","insFronted":"0","buffer":"0","status":0,"markPrice":"1000000000000","realizedPool":"0","totalPosPnl":"0","oiLong":"90000000000","oiShort":"90000000000"},"Ms.ins":{"totalShares":"1000003345680"},"SR.WH":{"shares":"999999999000","pendingWithdrawShares":"0","exitCapPayout":"0","minShares":"999999999000"},"SR.U1":{"shares":"1000001","pendingWithdrawShares":"0...
+== RH part 3 segment sat1walk under lean
+  walk step 0: 1000000000000 -> 990100000000
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  walk step 10: 905296007606 -> 896333577131
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  walk step 20: 819560861389 -> 811447208862
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  walk step 30: 741945175809 -> 734599918569
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  walk step 40: 671680005526 -> 665030373472
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  walk step 50: 608069227395 -> 602049342044
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  walk step 60: 550482643910 -> 545032865736
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  (walk step retry: Simulation failed. 
+Message: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x7e. 
+Logs: 
+[
+  "Program)
+  walk done: mark 498349739791 (70 updates)
+== RH part 3 segment sat1front under lean
+  [RH/lean] sat core op 10 RefreshLeg PW (the WINNER first: posPnl fronted from I -> F) OK   cu P:2039 2Taz6hU7gk2oQvx5j4xStLnvK6U2M1koEr4eEK5pZuZRF3xFK79XaPRDHBW2Z3wbmK7vujck6VrMhtqMFY4js8JU
+    after the front: I 18376355550294087295 F 45148523418810000 (I+F 18421504073712897295); PW capital 52714860994879100 lockedMm 4933662423930900 totalIm 5830691955554700 -> withdraw 51817831463255300
+  [RH/lean] sat core op 7 WithdrawCollateral PW: all free capital (refreshed in the same tx) ERR 122 cu P:1680 P:837 4RJxmpbfvSGtXpRSYA7KX5abpDWRmkWEVUNSHDLinsfdk6Rg1WFSvFMeoebZ8txHBNd6mcDMGYyt3XLHLPn87GsQ  | capital 52714860994879100 + lockedMm 4933662423930900 - totalIm 5830691955554700 = 51817831463255300
+Error: [RH] sat core op 7 WithdrawCollateral PW: all free capital (refreshed in the same tx): expected ok, got 122 (4RJxmpbfvSGtXpRSYA7KX5abpDWRmkWEVUNSHDLinsfdk6Rg1WFSvFMeoebZ8txHBNd6mcDMGYyt3XLHLPn87GsQ)
+    at rowMust (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:454:54)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async sat1front (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:742:3)
+    at async phase (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:842:7)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/scripts/_antt-insfull-devnet-032604b.ts:999:32)
+== RH part 3 segment sat1front under lean
+  [RH] sat core op 10 RefreshLeg PW (the WINNER first: posPnl fronted from I -> F): already recorded, skip
+    after the front: I 18376355550294087295 F 45148523418810000 (I+F 18421504073712897295); PW capital 52714860994879100 lockedMm 4933662423930900 totalIm 5830691955554700 -> withdraw 51817831463255300
+  [RH/lean] sat core op 7 WithdrawCollateral PW: all free capital (client withLegRefresh: RefreshLeg + the leg's market) OK   cu P:1680 P:3419 42sYp52twW9U1fw2pwwCUAaKihqXgXKG5ozTQs9ZepdR1cUgb9cYRm9tjWTisS84n4Z2Txd3RLe6Moe38tMeuhvx  | capital 52714860994879100 + lockedMm 4933662423930900 - totalIm 5830691955554700 = 51817831463255300
+  [RH/lean] sat core op 8 DepositInsurance: OW donates the withdrawn capital back -> Ms (I + F > 2^64) OK   cu P:1809 4BJatgQyGaNuZfeEkTqLUW2fCNjZFpwimzyRHnpjkFCTgAGnDpM3E87iBJjg6N4rbPQuiwfgVHD73UXfCXyvhvmK  | amount 51817831463255300
+    SATURATION: I 18428173381757342595 + F 45148523418810000 = 18473321905176152595 > u64::MAX 18446744073709551615; vault 18446504073712897295, mint supply 18446744073709551615, totalShares 1000003345680
+  snapshot RH sat saturated: {"Ms":{"insurance":"18428173381757342595","insFronted":"45148523418810000","buffer":"0","status":0,"markPrice":"498349739791","realizedPool":"0","totalPosPnl":"0","oiLong":"90000000000","oiShort":"90000000000"},"Ms.ins":{"totalShares":"1000003345680"},"SR.WH":{"shares":"999999999000","pendingWithdrawShares":"0","exitCapPayout":"0","minShares":"999999999000"},"SR.U1":{"shares":"1000001","pendingWit...
+== RH part 3 segment sat1ba under lean
+  [RH/lean] sat dep Ms.ins U2: $1.000000 mints 0 at NAV/share ~1.8e7 (103?) ERR 103 cu INS:1332 21Buz2DCGn5jQwKx5YnJvdyE1yQvLcptuj8c7pM9dRtSV8WDFAxc9UAoH6eZQefKo5D6fSASHAdSWrHwzc479JgG  | I 18428173381757342595 F 45148523418810000 I+F 18473321905176152595 (> u64::MAX) totSh 1000003345680; lean port: half path mints 0; unsaturated amount*totSh/(I+F) = 0; client insDepositMint: err 103
+  [RH/lean] sat dep Ms.ins U3: $100,000,000 FRESH receipt (half-amount mint) OK   cu P:1809 INS:4955 28UyPSTCjdkhpHE8iqySSTRToiV84UV9LCVzuqQwAJc974TYCcTdRnwJB9jwP9gK3bsVzMRybjepr7eUnzjGBY6C  | I 18428173381757342595 F 45148523418810000 I+F 18473321905176152595 (> u64::MAX) totSh 1000003345680; lean port: half path mints 5413229; unsaturated amount*totSh/(I+F) = 5413229; client insDepositMint: 5413229
+    -> minted 5413229 vs lean port 5413229 (half) MATCH; client predictor 5413229
+  [RH/lean] sat dep Ms.ins U1: $3,333,333.333333 minShares = predicted + 1 (510?) ERR 510 cu INS:1446 3pvQoeu5vAJZbMx3CDSsMGUNDjdFf51mFGpb8PHUmfU44DKhXayFp5a9NCLsksNkqA9Ur6ozpLfcyu6xC5yYLtoC  | I 18428273381757342595 F 45148523418810000 I+F 18473421905176152595 (> u64::MAX) totSh 1000008758909; lean port: half path mints 180440; unsaturated amount*totSh/(I+F) = 180440; client insDepositMint: 180440
+  [RH/lean] sat dep Ms.ins U1: $3,333,333.333333 minShares = predicted (odd amount: amount >> 1 drops an atom) OK   cu P:1809 INS:4854 4AJwLtwMJjUnHvViMi8q2eeXU27nwkxMVQn1M6AQCeGBucWxrdVirCprLHDfuBY4NauudaoNsfRwamuoyatN7rpV  | I 18428273381757342595 F 45148523418810000 I+F 18473421905176152595 (> u64::MAX) totSh 1000008758909; lean port: half path mints 180440; unsaturated amount*totSh/(I+F) = 180440; client insDepositMint: 180440
+    -> minted 180440 vs lean port 180440 (half) MATCH; client predictor 180440
+  [RH/lean] sat req Ms.ins WH: all (nav = satAdd64(I, F) = u64::MAX)   OK   cu INS:920 Nrr1qZtHW7JTxEHixajjrZgXSALyRjvojnJwAU4T1XkLdeCtNAMfQdjMvMhLnrhPEcDSugWNjSCNcCVtUM7HWnT  | I 18428276715090675928 F 45148523418810000 I+F 18473425238509485928 satAdd64 18446744073709551615; shares 999999999000 totSh 1000008939349; lean port cap 18446579154853886177; unsaturated cap 18473260081117027816; checked-add I+F OVERFLOWS u64 (ea503af: error)
+    -> exitCapPayout 18446579154853886177 vs lean port 18446579154853886177 MATCH
+  [RH/lean] sat req Ms.ins U1: all                                     OK   cu INS:919 5TYgPpJsEr82MHGN2Fb9Me5at6ttRrkunzxM8mbJvxRJi2LDM8rjDaZ2LnuPS6hNL1R5jT7xraBFr2WDzU38xcob  | I 18428276715090675928 F 45148523418810000 I+F 18473425238509485928 satAdd64 18446744073709551615; shares 1180441 totSh 1000008939349; lean port cap 21775098365909; unsaturated cap 21806593625220; checked-add I+F OVERFLOWS u64 (ea503af: error)
+    -> exitCapPayout 21775098365909 vs lean port 21775098365909 MATCH
+  [RH/lean] sat req Ms.ins U3: half                                    OK   cu INS:926 5as2a2bTSCoTbGsg5NB9kzZnjvRs4BeBGyYpKCYJx5MFhHoFLQqYUGPjcqsA5Hsp3NBxCaA5D3BxRK5bUhzh1xfQ  | I 18428276715090675928 F 45148523418810000 I+F 18473425238509485928 satAdd64 18446744073709551615; shares 2706614 totSh 1000008939349; lean port cap 49927769442563; unsaturated cap 49999984411192; checked-add I+F OVERFLOWS u64 (ea503af: error)
+    -> exitCapPayout 49927769442563 vs lean port 49927769442563 MATCH
+  snapshot RH sat after part 1: {"Ms":{"insurance":"18428276715090675928","insFronted":"45148523418810000","buffer":"0","status":0,"markPrice":"498349739791","realizedPool":"0","totalPosPnl":"0","oiLong":"90000000000","oiShort":"90000000000"},"Ms.ins":{"totalShares":"1000008939349"},"SR.WH":{"shares":"999999999000","pendingWithdrawShares":"999999999000","exitCapPayout":"18446579154853886177","minShares":"999999999000"},"SR.U1":{...
+conservation (sat DEX): @slot 534741917 V=$18446607407046.230628 SPL=$18446607407046.230628 C=$18330691955.554700 I=$18428276715090.675928 R=$0.000000 Rew=$0.000000 B=$0.000000
+== RH part 3 segment sat2 under lean
+  [RH/lean] sat p2 dep Ms.ins U2: $20,000,000 onto the part-1 receipt (half-amount mint) OK   cu P:1809 INS:4851 2uJjLJ4cZz6Aw1tNTkUNwJes7wypdieKkaXH4mucXqSmEaKWxsnh9QdBpdGUSWc8U63jsekMeQPhgrkXqMVxNMP8  | I 18428276715090675928 F 45148523418810000 I+F 18473425238509485928 (> u64::MAX) totSh 1000008939349; lean port: half path mints 1082645; unsaturated amount*totSh/(I+F) = 1082645; client insDepositMint: 1082645
+    -> minted 1082645 vs lean port 1082645 (half) MATCH; client predictor 1082645
+  [RH/lean] sat p2 dep Ms.ins U3: $1,234,567.891011 onto the part-1 receipt with a pending request OK   cu P:1809 INS:4851 vEiDhm5BZ3zVNZiWRLeLmtNFR7qxMiK9Ga7EYqPZvjtBLcZvnvkAZgQxhvj6rKYviUWRSRcdCAH82NydUuamo2X  | I 18428296715090675928 F 45148523418810000 I+F 18473445238509485928 (> u64::MAX) totSh 1000010021994; lean port: half path mints 66829; unsaturated amount*totSh/(I+F) = 66829; client insDepositMint: 66829
+    -> minted 66829 vs lean port 66829 (half) MATCH; client predictor 66829
+  [RH/lean] sat wd Ms.ins U2: no request (511?)                        ERR 511 cu INS:1291 2HLNENQfC4e38nfoK5Jt7SwFpzbTNEaqLjG8Q3gsquykNz3516gzpMko9ioLnNsgP1axuHa882cGKXhEFfmFsM7m  | cash I 18428297949658566939 F 45148523418810000 totSh 1000010088823; burn 1 of pending 0, cap 0; live floor(burn*I/totSh) 18428112, capped 18428112 (left 0)
+  (waiting for slot 534742056: WH's request (part 1); now 534741936)
+  [RH/lean] sat wd Ms.ins WH: all matured, minPayout = payout + 1 (515?) ERR 515 cu INS:1706 3qcbs8kaLxnhePYooeWe74p9ymv9WC5jZmgCTWADv84wxxurifGFic8gFT1M66usDrWobWbESv1n8C9sb1wapRC4  | cash I 18428297949658566939 F 45148523418810000 totSh 1000010088823; burn 999999999000 of pending 999999999000, cap 18446579154853886177; live floor(burn*I/totSh) 18428112013269942935, capped 18428112013269942935 (left 0)
+  [RH/lean] sat wd Ms.ins WH: all matured, minPayout = payout (cash: burn x I / totSh < cap) OK   cu P:1951 INS:5110 5JMcFcywpaHnZKTxoSjuuzkR3Zqi4LfS9x7oAgkzABcbWs1z9rdLkNHgXeheN1Gxfo8pi1x1P7PaGwpTA5wHqzFY  | cash I 18428297949658566939 F 45148523418810000 totSh 1000010088823; burn 999999999000 of pending 999999999000, cap 18446579154853886177; live floor(burn*I/totSh) 18428112013269942935, capped 18428112013269942935 (left 0)
+    -> paid 18428112013269942935 vs predicted 18428112013269942935 MATCH (from cash I; F unchanged)
+  [RH/lean] sat wd Ms.ins U1: all matured                              OK   cu P:1951 INS:5111 2rddP5Kx9MrXV7roeWYaPChNsnmwapFarnyAY8gkZpDi2oNGMGPTHaHRviKy4UcTyhYHy4rvLv8qnYDxvTV928qC  | cash I 185936388624004 F 45148523418810000 totSh 10089823; burn 1180441 of pending 1180441, cap 21775098365909; live floor(burn*I/totSh) 21753298994809, capped 21753298994809 (left 0)
+    -> paid 21753298994809 vs predicted 21753298994809 MATCH (from cash I; F unchanged)
+  [RH/lean] sat wd Ms.ins U3: the requested half                       OK   cu P:1951 INS:5113 51ftF3ALaYJq6djHHV1RyoUUP5RmQjePJbo7UM5v7BBPaMUEYzEnRR9igyJ9NwYVEnv8J9G9RCjRFsnNxAcFFZDe  | cash I 164183089629195 F 45148523418810000 totSh 8909382; burn 2706614 of pending 2706614, cap 49927769442563; live floor(burn*I/totSh) 49877786018562, capped 49877786018562 (left 0)
+    -> paid 49877786018562 vs predicted 49877786018562 MATCH (from cash I; F unchanged)
+  [RH/lean] sat req Ms.ins U2: all                                     OK   cu INS:927 BYuyTwQCKWss3Z17QkP5TURK2YAEGDjXqXPvFLHjSnTeA5n5nQHdbQm3rsYL3WBZBAL8zWss9L6GBCNgtGjcHqp  | I 114305303610633 F 45148523418810000 I+F 45262828722420633 satAdd64 45262828722420633; shares 3428324 totSh 6202768; lean port cap 25017160405961337; unsaturated cap 25017160405961337; checked-add I+F fits
+    -> exitCapPayout 25017160405961337 vs lean port 25017160405961337 MATCH
+  [RH/lean] sat req Ms.ins U3: the rest                                OK   cu INS:927 5ZF4sTbeA8DVaWd8mHVo7fxtSoGUe6u4S619U74vaXkxen9SiH1nJjFV7MwXXPqPMQs9RuAzXj8FrzWGqMYtHXWt  | I 114305303610633 F 45148523418810000 I+F 45262828722420633 satAdd64 45262828722420633; shares 2773444 totSh 6202768; lean port cap 20238371118059738; unsaturated cap 20238371118059738; checked-add I+F fits
+    -> exitCapPayout 20238371118059738 vs lean port 20238371118059738 MATCH
+  (waiting for slot 534742242: U2 / U3 requests; now 534742093)
+  [RH/lean] sat wd Ms.ins U2: all                                      OK   cu P:1951 INS:5111 3AmnTWx35AayYCwWg8rNNEAwbGqHVLpgTkpizXhmGUXPFLccodmUyGkTPh3ocCYDgsnzp5ukeYDhdgzxYYfh6DPK  | cash I 114305303610633 F 45148523418810000 totSh 6202768; burn 3428324 of pending 3428324, cap 25017160405961337; live floor(burn*I/totSh) 63177538752959, capped 63177538752959 (left 0)
+    -> paid 63177538752959 vs predicted 63177538752959 MATCH (from cash I; F unchanged)
+  [RH/lean] sat wd Ms.ins U3: the rest                                 OK   cu P:1951 INS:5111 5xhoaXQdwpWMy49ZZYmP39D6cHj9cYxKHiy45RYHusdSoiFsRweB9c5rhoJpj5wqE5nmZ4bLWTLwUyJUAB14NZgw  | cash I 51127764857674 F 45148523418810000 totSh 2774444; burn 2773444 of pending 2773444, cap 20238371118059738; live floor(burn*I/totSh) 51109336745642, capped 51109336745642 (left 0)
+    -> paid 51109336745642 vs predicted 51109336745642 MATCH (from cash I; F unchanged)
+  [RH/lean] sat close Ms.ins WH                                        OK   cu INS:319 5kZKsB4dPs9s6NwesWkiwh1J85BNvhjcV9yykq44CittkvEjDHoB166ZUKa9QnJpNk7aviGXWaf9NjaDN9QdVPZp
+  [RH/lean] sat close Ms.ins U1                                        OK   cu INS:319 5VvS79k3EmpyeycsR7Rq54g38rHc51P77tufXib2yys3gmYm5EWmTzXyNyEwaauvBkggRKcXauZ9jwM57CoL5eRK
+  [RH/lean] sat close Ms.ins U2                                        OK   cu INS:319 4oJa6b57ARUbHfFYKjUXaEHBAoYxXAHuH3tZ6yLpzHoxxrBbhvizvKW2hKhp4RKAKBRrcGx8NCQ4pXsKYaJEcSg4
+  [RH/lean] sat close Ms.ins U3                                        OK   cu INS:319 4bEQ1jzBQCDRPLgqndm7xvAq2MXZzGmVVTRc265EyuWi5gqKNUbza6SVuhMNdjhsG8ygrbQWbZ9cX8V8FJ1yD7xW
+  snapshot RH sat after part 2: {"Ms":{"insurance":"18428112032","insFronted":"45148523418810000","buffer":"0","status":0,"markPrice":"498349739791","realizedPool":"0","totalPosPnl":"0","oiLong":"90000000000","oiShort":"90000000000"},"Ms.ins":{"totalShares":"1000"},"SR.WH":"(gone)","SR.U1":"(gone)","SR.U2":"(gone)","SR.U3":"(gone)","PW":{"capital":"897029531623800","lockedMm":"4933662423930900","totalIm":"5830691955554700","legs...
+conservation (sat DEX): @slot 534742279 V=$18330710383.666732 SPL=$18330710383.666732 C=$18330691955.554700 I=$18428.112032 R=$0.000000 Rew=$0.000000 B=$0.000000
+== RH part 3 segment sat2unwind under lean
+  [RH/lean] sat core op 14 StartWindDown Ms (oracle stale)             OK   cu P:283 5eki69tQuM1o9rTyWt8WxkAJCcsvNaFZmemvN6c9wRRJPRYopYotdr5exA7bdrjTBms7ttfNiBsf29SSsYb21KG8
+  [RH/lean] sat core op 13 ClearDeadLeg PL (wind-down close)           OK   cu P:3199 5EQ3cvsnQHeyBuwvFw8ajSk3CNkNgUQY3uiymF5TJkp9etRgKkCgiS8JWXj6emkMbDQNczME4M41CA1eKgbPSLmR
+  [RH/lean] sat core op 13 ClearDeadLeg PW (wind-down close)           OK   cu P:2035 5ibzTYwrrnx64rpMqVURuj4J1DCX64WR6JBDZWxBWUBj4yr7UMpdxbRYxfbKhrB8m7euJ7v2KqhkjWUkXozCRTDJ
+  [RH/lean] sat core op 16 ResolveMarket Ms                            OK   cu P:313 33p7bYtd5gAQHTUQHrbFrmyX1CbSxj8uXAqt2swsYnq1SrySCWmHpaS1MUaMu7YNwP3PMRTd7V8uYdUYXPJMDJLM
+  [RH/lean] sat core op 17 ClaimResolved PW                            ERR 125 cu P:403 3FVDWn6hUqFjae63N6EQXL8zHGG3p7MpQCrB4sWEhaPC7eBaDf9jVrCFjWdyfSvLZsLJoeZ5upnZavJrAaLTQFho
+  [RH/lean] sat core op 17 ClaimResolved PL                            ERR 125 cu P:403 2aBYe1LFJ2wB2nTY1j6Cgkq8FvFSrT4BmxMBa9KLpQRoj3zkyji4iHtt4PMw2jzvijpckNBuU5EUJzRWP7SHNhv1
+  [RH/lean] sat core op 7 WithdrawCollateral PW: all capital           OK   cu P:2225 hY8dWew2FqfsdAz2jhjugiRrjapKsBjQ1DLsps1vRTNcv7W12AuRsVeCWx5N8pzFkUbrmMQGDTcHbDyQgLQjTho  | capital 5830691955554700
+  [RH/lean] sat core op 19 CloseAccount PW                             OK   cu P:1215 394c7p7Yrq4nBw5uwoKRt2WoZkrG3pWtz4YBjkfMG1vwAge8mXE4vk3ioeHhZSPSRCNo3w6652fabJ8ASEDaSSdc
+  [RH/lean] sat core op 19 CloseAccount PL                             OK   cu P:1215 3d9HYwrAUVWXPLJBSLdymJsoSRtji1wAR7VvxHLaxJkNg3E6aHKbhcc9c4jWRh1Det1UtNGCFJ2gTf53qVPbL1vh
+  snapshot RH sat after unwind: {"Ms":{"insurance":"12500018428112032","insFronted":"0","buffer":"0","status":2,"markPrice":"498349739791","realizedPool":"0","totalPosPnl":"0","oiLong":"0","oiShort":"0"},"Ms.ins":{"totalShares":"1000"},"SR.WH":"(gone)","SR.U1":"(gone)","SR.U2":"(gone)","SR.U3":"(gone)","PW":"(closed)","PL":"(closed)","WH.sata":"18428112013269942935","U1.sata":"28419964661475","U2.sata":"73177536407280","U3.sata"...
+conservation (sat DEX): @slot 534742327 V=$12500018428.112032 SPL=$12500018428.112032 C=$0.000000 I=$12500018428.112032 R=$0.000000 Rew=$0.000000 B=$0.000000

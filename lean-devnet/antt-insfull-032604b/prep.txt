@@ -1,0 +1,3 @@
+lean: /home/ubuntu/build-tree/frozen-032604b/insurance_module.so 29352 B sha256 d7bb33e107f13d1e366bbfb612ba0a8fa9a19d328720810e5bd19122e98bcba4 == expected
+core: /home/ubuntu/build-tree/frozen-032604b/percolator.so 113920 B sha256 642e7ef273b8affe89242caf1aea61f7cf2b9dc5dd31dc156f96e3186b3cccdd == expected
+antt: /home/ubuntu/percolator-cli/.claude/worktrees/agent-ac0c48580fae57452/lean-devnet/antt-insfull-032604b/insfull.so 184992 B sha256 92e2b3f84aa5c09c21179f168c186fe6e0d2b66c02cdb0d81c36c78571c44a7d == expected

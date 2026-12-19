@@ -1,0 +1,2 @@
+insurance 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV: on-chain sha256 d7bb33e107f13d1e366bbfb612ba0a8fa9a19d328720810e5bd19122e98bcba4 == insurance_module.so 032604b, code space 29352 B, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK
+core DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao: on-chain sha256 642e7ef273b8affe89242caf1aea61f7cf2b9dc5dd31dc156f96e3186b3cccdd == percolator.so 032604b, code space 113920 B, authority A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK

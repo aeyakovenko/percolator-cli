@@ -1,0 +1,8 @@
+insurance live: lean -> antt
+== EXTEND insurance(antt) programdata DpufTBzjECS5FaGawKK1Q7JcPDsWxAUHYFB5HiqjdHr8 from 29352 B by 155640 B (lamports 76026875)
+    Extended Program Id 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV by 155640 bytes
+  programdata now 184992 B, lamports 476799875 (+0.400773 SOL rent); funder delta -0.400778 SOL
+== UPGRADE insurance(antt) 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV -> insfull.so (sha256 92e2b3f84aa5c09c21179f168c186fe6e0d2b66c02cdb0d81c36c78571c44a7d, 184992 B)
+    Program Id: 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV
+    Signature: 4MHFsrsNTg97id3Jz76DPkpunhaCNxeP25KyAWUjfMDutgqZtD5zfXVD962Gj85jfK3tyTx5sA4RYSoKWoU1rJmg
+  insurance(antt) 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV: on-chain sha256 92e2b3f84aa5c09c21179f168c186fe6e0d2b66c02cdb0d81c36c78571c44a7d (184992 B of 184992 B code space, rest zero), authority = the funder; #3 at slot 534745067; programdata 184992 B / 476799875 lamports; funder delta -0.00093 SOL

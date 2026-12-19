@@ -1,0 +1,106 @@
+live receipts of our pools: 0; of the whole insurance program 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV: 0
+  ML pool Ma.ins: totalShares 1000 (dead shares only), residue $0.501336 in Ma.insurance
+  ML pool Ma.buf: totalShares 1000 (dead shares only), residue $0.001334 in Ma.buffer
+  ML pool Mb.ins: totalShares 1000 (dead shares only), residue $0.001334 in Mb.insurance
+  ML pool Mb.buf: totalShares 1000 (dead shares only), residue $0.101335 in Mb.buffer
+  ML.U1: USDC $22.501165 back to the funder + close the ATA: 3CTtg8WQbTTyqfVMoq6pE4zkF32umFTJihn6BRQfmY2zxdQnmDPy1vHKGHz5wXLWwPF1fv3w7ZcCF8qDwhecXymm
+  ML.U2: USDC $18.827737 back to the funder + close the ATA: 5NCr14yYSeV5jxn3xYvAqmjPMrpxuPxFno8YABSF6JyhoXRuE5yr4b2opaTpnZBHtQWbSwsbCSGWQG59jsPbiAuu
+  ML.U3: USDC $5011.233658 back to the funder + close the ATA: 5M1gGC7jXJwtcKUP6huYvyvMxQpfbt2F48JBG8RiT6rtM5anGMgjzrGQSzMqkWSbDiW6keuKfhWKkW23yLUJocw1
+  MA pool Ma.ins: totalShares 1000 (dead shares only), residue $0.501336 in Ma.insurance
+  MA pool Ma.buf: totalShares 1000 (dead shares only), residue $0.001334 in Ma.buffer
+  MA pool Mb.ins: totalShares 1000 (dead shares only), residue $0.001334 in Mb.insurance
+  MA pool Mb.buf: totalShares 1000 (dead shares only), residue $0.101335 in Mb.buffer
+  MA.U1: USDC $22.501165 back to the funder + close the ATA: 2A1AjipLpsZGc9nM62Skd1MWo7BLmqdiFatMrTtYiE9R4YJyKCojAjb1kU5cTtBydKiijnXnQLYpGmU8kJ7mQwxd
+  MA.U2: USDC $18.827737 back to the funder + close the ATA: 62hx7nVLzGBQykyAyTBo2T6wSU47tHZCzYYvYwLcFgwo48ydWCwpafk6jBGZ7uN6ioFgkaLcUpLGWCGZBwUm6mXW
+  MA.U3: USDC $5011.233658 back to the funder + close the ATA: jQ68hLtseTE6LgYMNK7BE36dZkHtcHKSPAzqwJv2Z6EFMv62AYtogr599gtpSxKmpVmeh2c6KBsMuuq5UHT8jHD
+  MX1 pool Ma.ins: totalShares 1000 (dead shares only), residue $0.501336 in Ma.insurance
+  MX1 pool Ma.buf: totalShares 1000 (dead shares only), residue $0.001334 in Ma.buffer
+  MX1 pool Mb.ins: totalShares 1000 (dead shares only), residue $0.001334 in Mb.insurance
+  MX1 pool Mb.buf: totalShares 1000 (dead shares only), residue $0.101335 in Mb.buffer
+  MX1.U1: USDC $22.501165 back to the funder + close the ATA: 3dtuwFdPC8moRUxHG77JXoJbjPYwmZKw5HsTVXZTJBDGoK6KkmUZzYaSHsy98s9yNyJ2LKrZGtGHahbA8JKTZYPL
+  MX1.U2: USDC $18.827737 back to the funder + close the ATA: 5npsyKqXz6HSBMy4Gn3zhVq7LK8p2pXUfGa7EbkzJbqhru48csrmzY1eZzM8MMADfrCScAb7FrQwh4hNX1H6btw1
+  MX1.U3: USDC $5011.233658 back to the funder + close the ATA: 5Se8cp4WgutPqxeouQx3DExgQnXZRej76uk8ci37wRn1m1cUwnY7Cou46sohNEUG7CFYoRcodyLAX5HpuMX1jw9
+  MX2 pool Ma.ins: totalShares 1000 (dead shares only), residue $0.501336 in Ma.insurance
+  MX2 pool Ma.buf: totalShares 1000 (dead shares only), residue $0.001334 in Ma.buffer
+  MX2 pool Mb.ins: totalShares 1000 (dead shares only), residue $0.001334 in Mb.insurance
+  MX2 pool Mb.buf: totalShares 1000 (dead shares only), residue $0.101335 in Mb.buffer
+  MX2.U1: USDC $22.501165 back to the funder + close the ATA: 3Hivs3kfxG78hSVxTkH374abrSQ1Jz7EivDnXEQq6d1fsZXvCBr2MuMv9Tp11ZZt2NWo3huRLJqFMbprNE1cs7eJ
+  MX2.U2: USDC $18.827737 back to the funder + close the ATA: 4b6sg2a8jjRPd53mvdAo6Q9niij3Yv3rdZP3dHMPVciXRFw1AUxptRzHpzCHtZDGPLsH4rZd4hoNeF6RNyQta3oQ
+  MX2.U3: USDC $5011.233658 back to the funder + close the ATA: fs5oCuBaRb8xig6NQfazY63qBy6XjRKnsqV3Dws3cQPG2hsghpswVih7XEJkc8BsERpahnoLNZWiUsa8zjWYK4b
+  RH sat: pool totalShares 1000, Ms insurance 12500018428112032 insFronted 0 status 2; vault 12500018428112032
+  RH.sat F: burn 0 + close the ATA: 4CB23RaFjALFVrHuXZ57AszCw2HEGGB6TB8nC9GJqUQ9tMRNQj2QhWQ3qmTaqwPkZjc1wFwWA9mNLTkdQKupz32q
+  RH.sat WH: burn 18428112013269942935 + close the ATA: 3u1rTDMfwxm8n2J8Bwiczp2aQ9PbGcFfg4jg6sbMjft8pMVbTYpanSCbyvSGGss8vnuwDb8o4WMHw99o1iRFpM4L
+  RH.sat U1: burn 28419964661475 + close the ATA: 5qgTsR1kHoduL6KP7bY6A8URZ3ofMD8Awzk2A2oogGX9gSMbxFnB3VGRcXCNUcd2dNaTXWHWkxqwEsdSn6PrYh9p
+  RH.sat U2: burn 73177536407280 + close the ATA: 3Zvua3zv7YQXk2Q9aJsJ8AWz8kMGEMcKJSGb1AjhTrc5NEf1SiyKWyeZDjPpSHAWbebbnZ4vc9tEBhKsBvdb8F5p
+  RH.sat U3: burn 199752554873193 + close the ATA: 61vcXWpFSzouAfjxttDe4zP39zzcXKkWUftPNL2pDDdvHFWBdTMitC8wqpg2cminUoxopbMRA1eusfDDWTuNhkq8
+  RH.sat OW: burn 5830691955554700 + close the ATA: 4qidVW8nJX6Br7Ch3dE33swTQS9BSES5BRgqCdqZdp7Eg93GXc6ywLA7S56Ezy2uwdTCGWH1Rf5yyoJHjWjk1UzU
+  RH.sat OL: burn 0 + close the ATA: 3DSPBHcv1jYToVgkVNFLEdbD9zTq6xLkgNkRFdzy61csTuTfn81ey1YNxToJtqXLLUNPwair81dj8vDmdhDBgYZo
+  RH sat: mint supply after the burns 12500018428112032 (= what stays in the sat vault 12500018428112032)
+  ML sat: pool totalShares 1000, Ms insurance 12500018428112032 insFronted 0 status 2; vault 12500018428112032
+  ML.sat F: burn 0 + close the ATA: 4wYKgJsXSDEc4YYGsCpgrdEEVxF4W4Zh8mMVmyDRHN7wYWYjYDEWwnoZfBD4XtJhtWepHfyBUURdmZqKoSDeH96p
+  ML.sat WH: burn 18428112013333744212 + close the ATA: 4RT3Uafvc3zMaKviAMcKQ5N4jKFaSfuMJNfugrD4RMd5VxKKvoJ6BSvq5ywzeBgXNt6DubDfkDaXBof2SZmwWB8Z
+  ML.sat U1: burn 28419964661551 + close the ATA: 3whYo6LHXddnEANsEzojpoaYgYZM4Sw7ZA66A7cR6Gw2hjznUq8JiVwDZ2sJyEvX3E4E1WDb4GbTVrL6Q8GAyMZ8
+  ML.sat U2: burn 73177472605578 + close the ATA: 5SNG8z94fgJw9yQxdSNnPxkv6zUpkBFFESnivYbTGKt8hbC33BBVky4eAPFCm4Shcbqsc267Hm383BgG3cTGmpf8
+  ML.sat U3: burn 199752554873542 + close the ATA: 272HXwZEJqFy4M2zQwjq4E7EMsLFAYdHWbry95krAK1BzD3vBLTEPHMY4g3cHZn9JvR2zMocbXRPdcD4yVHYtscm
+  ML.sat OW: burn 5830691955554700 + close the ATA: GahWrGPiV4gEtJPsrq2mPfxrwXiTJS4LRev9z2RsjvGaASiNyPzWkyMSt7XQfdGejEqfxg2pkV7C711aY2sy5y8
+  ML.sat OL: burn 0 + close the ATA: 53cUyXiwXdkMgyTLqjKD5UH3y8W9ySu24dLqa7T371tozkhxNXktw4efmarYqxA12k2afkmu91Y458WsCubhqNZT
+  ML sat: mint supply after the burns 12500018428112032 (= what stays in the sat vault 12500018428112032)
+  MA sat: pool totalShares 1000, Ms insurance 12500018428112032 insFronted 0 status 2; vault 12500018428112032
+  MA.sat F: burn 0 + close the ATA: 265Zjm9q6cFXiMTkUvbtPo9EnoDHudS2FyMddgVvBHQWS98K1cjkdToNEpwRfrYJ1VaNtwhoy2mfcaW7tzLJViYv
+  MA.sat WH: burn 18428112013333744212 + close the ATA: 3KuTqgbSqDcKjqBRwGpgGFiqFGvxHfoNnzmGkhPWEMW5jDq1AyZtMP9brhn9KsC6WYi1BSQMxRhoDKV4yNjq4RWW
+  MA.sat U1: burn 28419964661551 + close the ATA: 4Vf4GMfPP5aZ8EGAj6ubK9r5RmjzAfaQ9DdYe5CeP4Q45QYi2VAx2ExSshaLEgKSoiB5MxPRV2BGezJxiMu3HW6y
+  MA.sat U2: burn 73177472605578 + close the ATA: 2inT8eyJYB1J4tB7QzzkBm6ad1CCXKvHesRRwQTt5xWoQCeiUcRCMGTyM5pZnHRMFXzYtB9cdGJr29i8Fc2rkeWT
+  MA.sat U3: burn 199752554873542 + close the ATA: F4uxP38zpCPd6BmMSYcZ1jghQpCUtcziXdWYjCudeCFKFvKafWLvE6QAdKsTBAiZ3Xv5rFWTsXEiVVRPJegoXbP
+  MA.sat OW: burn 5830691955554700 + close the ATA: 589xcMV6f3eLSzp7w6poHE9D2WqocYtpQwRBX1XwiwEn8x3Wq264nXPwzurE632vcsjmfT44Q8G6ee9Bb9ubybXP
+  MA.sat OL: burn 0 + close the ATA: 4goRMPzWm8HtG7FA4XLzc9BSU4Tuqo7QQXhtJDwg5EeQ5PgtDreGSiiwnZBvCpRXKE9QCAHbZVmGK1F9XbL2H8PV
+  MA sat: mint supply after the burns 12500018428112032 (= what stays in the sat vault 12500018428112032)
+  MX1 sat: pool totalShares 1000, Ms insurance 12500018428112032 insFronted 0 status 2; vault 12500018428112032
+  MX1.sat F: burn 0 + close the ATA: 5WRf1EVJ3dsbixSXCsbpmg6kkTHxEqxw7UdTzswv36bCszYQ31su3DvgPvdGKL97eCTuGg5odymBeTkuifHAW5V5
+  MX1.sat WH: burn 18428112013333744212 + close the ATA: 4ZhnXQbwTBFGZNANBCa2BQ6vRam75zzudrbcGLArBhkCPLXGxg1onLTrsbTsnwBcJ6E7MXUBQbxTD6s1xJjJSBtW
+  MX1.sat U1: burn 28419964661551 + close the ATA: 4DaoG7pCzscYp1DdbvWLptTq3vzgZqwiz5c4pZYLz5bhb8YywyTS4Nb8gysedtNishoq8LTGvmLUiRPJGA6oWy4k
+  MX1.sat U2: burn 73177472605578 + close the ATA: 43GBwfgkB8imX76pbEof8y4NgFzz6TEAocnizzuvCaDoHmLjVzCB8uyi1HwY8UbfujSbt7mXK26cVbRuMMdrPJ8H
+  MX1.sat U3: burn 199752554873542 + close the ATA: 2Kbxa4zY5NPymCjMuinSx5zHgnsgsPQ1CKxSX7qzuwHPC32pJYHbyVewmZZVYDFcFhSgp4bY1YV5EVXnnH5PysJE
+  MX1.sat OW: burn 5830691955554700 + close the ATA: vfeWbJ4vDBEqk2hUF8hrtxQz1FRqSub1EcjX2b7et1fPEaZjEPMPgLEKrgzGMKQ2qqVkr6NfzfYKkFJou9MvrMN
+  MX1.sat OL: burn 0 + close the ATA: 2rLDJhFvYVQjh7NHbhjzRVSfkMHjB3f1kFngTzWYFa4cyPE2hnJvjYy8it7QRqZQcG1KviUg1CZGYJ9tL5E83qSz
+  MX1 sat: mint supply after the burns 12500018428112032 (= what stays in the sat vault 12500018428112032)
+  MX2 sat: pool totalShares 1000, Ms insurance 12500018428112032 insFronted 0 status 2; vault 12500018428112032
+  MX2.sat F: burn 0 + close the ATA: pqBPtnb5UbwV4oyFdatFN5qErpDqmtvj8SbZsW1XFbHFt7tqXGRGuGmUsd5tq2EwT9oy4s4L2529zj2s5fTxPqP
+  MX2.sat WH: burn 18428112013333744212 + close the ATA: 2JKh89R9mEYmbMnEZTF1e71ZqLsxEdngenN8e595yNKvJB2PTCdzBgEjvem1KZoRApPJ6cSUpFW8uxAhzFsYgQGc
+  MX2.sat U1: burn 28419964661551 + close the ATA: 3C7Y18eaWFmsUa6qkxab6G8bKAgUqDV4mhHkpwSPmUhBRwNkdnhiXoPEt8Qj6igAedBcqvPMSwUeHXp76HP9cMcD
+  MX2.sat U2: burn 73177472605578 + close the ATA: 2qPrz2XuNWv8DQcY5gjnyYJor7AZaocGbCWueRjcjjtE3qVXgdgXPc5PtoLaphkivxKz7L1ykx18C8jyZ7mrq7f6
+  MX2.sat U3: burn 199752554873542 + close the ATA: 5Q85FnogaG3dH8r1G3FbHTTtAeJrcbds8myJXNtmgxqJSSZbqfrSyt953eEga3e3ZjLYDVfc43QCpna5LwZokTbG
+  MX2.sat OW: burn 5830691955554700 + close the ATA: 3sYRKTKVmMKTSMSFFMEsvWJJygWrrwC1nrmwhzJ5skwC9YdyK424VkHTZM1Cw5xTW5sAXrDLcjE4yQoFh6fJqLNJ
+  MX2.sat OL: burn 0 + close the ATA: oaN9MVhsDDjRX9Ron2P2JEBH9DjJynQRhpJfqt8B12w6rkf4DDbvhq4GcYLjUb1CHM7hHJrGBZFsayRkReTsx6a
+  MX2 sat: mint supply after the burns 12500018428112032 (= what stays in the sat vault 12500018428112032)
+  ML.U1: sweep 0.01460715 SOL to the funder: 4SU9pvg3gZP8t7BcNjT4EoTNB4imXpbDvGzhtPZanAW1gUXEBKxutB8aJa2Lof3nz9ZnUbUi6L8weS8hedWLUVcZ
+  ML.U2: sweep 0.02490795 SOL to the funder: 214G2rRS8mgYSbPqdjx8XcerinSMMms1jLqEV8LhHWNbh6o8uqw7pQFx77GPiP876PERf37qqDHoi2vzqU6e5ZD4
+  ML.U3: sweep 0.02422815 SOL to the funder: 273391N1SV13xAS4at5sEsVcRgLKT4dvCEDAnUgT74pwvk6CiYd1FrMRXzFntxSncpN528uNLY2bqfUQAGAEPuRj
+  MA.U1: sweep 0.01460715 SOL to the funder: 4oi5io5r8tSqWncZTjt9Vrvk23MTdZsJgX3Hd9HpXydBL9s5mQLeqZ3DHaRtqQwdub5hDQzsaRfy5dHCUQ2hi9cj
+  MA.U2: sweep 0.02490795 SOL to the funder: 2S4cKaX8ixoffHEJWrUkgxUKKAVnQJnwRfvbzwrPq3nbM11SqEomPcnd6uAVXwz39kSTxKzRjfzgnXXT3H3Z9gJj
+  MA.U3: sweep 0.02422815 SOL to the funder: 4h6mXw7f7w53yZ9SK9Tp8nvxytVPiUtj1m3GxGhXMJrAhQsy1BSZia2Pz6fyzA4UFcg1MGVNcbhPPd6WrcoVC8eq
+  MX1.U1: sweep 0.01460715 SOL to the funder: 2CBAH8dPd5UY7J5VJPdQfFmhqxdC3iqFDzLKoqYTSmNW4MCQVhw22nUyVQpZTikNNFfpWbEyvccLtyYM1u12svMq
+  MX1.U2: sweep 0.02490795 SOL to the funder: 5ioVKzfZfKsvmVPVgHeUtreWAGyzpGpY5BqS2UU3ntSZLjad86SCN5VeB9XMyPURgWvhGwtk5gNCPTc7GBurQv2m
+  MX1.U3: sweep 0.02422815 SOL to the funder: 2gTr3GmP1FBTnRHdARE3sB9uXs1sz6bM32BZmwhdaUByoVqrLVMEX5CXmvGQCjgyRoqVRMUpmB5NaQEeV2izntZd
+  MX2.U1: sweep 0.01460715 SOL to the funder: 5artxcpw8zNKUbx753PnmCwnN8wQyyX5eLfuo3crNi388S1h13wDynKfN5UZwJm9rUgmSkaBBXP9C4m6PtNh5XNL
+  MX2.U2: sweep 0.02490795 SOL to the funder: YauV4bm26RJDeDhEmpcedUUYevzBqoZk5FyFQPy1WDGjm3uq5Qwh2pB9vNPtXrj9aqa6qSg3nToMxVRVD4xFf6J
+  MX2.U3: sweep 0.02422815 SOL to the funder: 36EAGss6PfxBgDoP5JTXtDypEeJpNE1yJAGzT4P29Tw1ucKnTVF82usjQdZTbQMjxzx1SHhouefJMkEdCE5jUxvm
+  RH.WH: sweep 0.001434275 SOL to the funder: 47LgGe8y69iZyVp9AYagq54pUD1WzNz5TeWPVp36SFC6QyABz5NY1DYEHvZRLuMKsACtJBjq81wjbhufbojEkexK
+  RH.OW: sweep 0.000754475 SOL to the funder: 38dLBumJe8RYpTs1LiNnvA63yVHdL9XVTTT2qBjJZ1iLZT2p1dAc6e8k9oZtGF9zfdqRKwV7RLi6RB3T5fdXdD4b
+  RH.OL: sweep 0.000754475 SOL to the funder: 4QpmtCGFLsvuyU1wdZZeir1FkbanNcFteMAn4vfpKLSYhaPuQuSeqmGfwWtKXQ7Qq2aeFL6M3FF7tAHXuVfKfFrh
+  RH.U1: sweep 0.019374115 SOL to the funder: 3ZN4HqZx7gDos8n2ycRXW4obcoM5FqnAJWoj6X6wNUoFzwtwUAASsSrX3n1XaGh2LojThRXGZndyt8tGfKeH7hka
+  RH.U2: sweep 0.001434275 SOL to the funder: 4hmTEtTPyZ7Lc3gJxrHbAfXbRYdbfpSz6WLmnRn2DwrMXiNpxAqQd64h4vFpxTgtRgoPusHyqfnateRJzjW9QzkJ
+  RH.U3: sweep 0.001434275 SOL to the funder: 2ZX4H2wNo2x8UWJ1wh7AFCh1HzgS3xtBxQEgnEieoqUSCzZNfPA17gDovoEgPdrdzsAaLBUUSVQ2ggBAjWWpDpw4
+  ML.WH: sweep 0.001434275 SOL to the funder: 4Hq4TtBUY67979qCf9ydGSm7d693SSMdqkbD3oZp49zRaUDWK2N8z8SThMepoVuVxqDgbhjPZZXPpgTj25JDpUER
+  ML.OW: sweep 0.000754475 SOL to the funder: 41gaLgCerQPeP3niY77PxJihBRcVar6T6DJPWvLx376hJ69mwLkZPgSGomgVziGceGvLLovmEVPaQkZDCFupDKrP
+  ML.OL: sweep 0.000754475 SOL to the funder: 5GD4RMBaBZvrWjE6anH8SivWMJYfL3ut47A7fBYGMznJDLdGZoJB8ND3mUU4Mtv72xDWZ2G2nnZjQ5k3ppqiyLyV
+  MA.WH: sweep 0.001434275 SOL to the funder: 4PisXMCX8SZnVMnMWNbNug4JCpRUxnhPQuGRa9o3XVh3cD7B8HBe1eSMgzhpG4TwZscjBz7uwuzvytkiZKYcixX7
+  MA.OW: sweep 0.000754475 SOL to the funder: 3QGqy149TZ9tySdV7d4Jy84xtznYpSQ8nk8zDGYoLNhuFsnK198hvzBBL1cpGuJxxWJuWXHv9cpDxENciNSXL4iU
+  MA.OL: sweep 0.000754475 SOL to the funder: 5TA6vxrkCgPY4FEGGBbrMFv796YJCkJUML8bRPgV9FGY3HnhKM2AebSTyDEJwXD4r6Acnb1MNZvyoH2mGDswArRr
+  MX1.WH: sweep 0.001434275 SOL to the funder: 5oRZD31uU8wDmy3CsxbP5AW4dEHB84DFkQ7QySpnrbGvd1VnDKWi32hJxG5BQyj3VzFgw4N2jjJnkP8B1EaxNt28
+  MX1.OW: sweep 0.000754475 SOL to the funder: 3oSDj6jfwaH9nj6WX2tfDMzex18x4QJuczJe3J4FTxK88GXsPT1HnbKiDJThTAnK1u5UpCpeMBPHHZWJ2apdKG4B
+  MX1.OL: sweep 0.000754475 SOL to the funder: 4inoiJDfjpppeZKWnhmG3oy9m9DzpgAKokJDSxYy33FGcX9JdJVJa5Q3T1oCPTqvU7WqXiUBRJYFyG1RFGzJDpU3
+  MX2.WH: sweep 0.001434275 SOL to the funder: 2FZEtAnVRfzFXePdv4Nsh14zvzx5pWX3znCo32BzRV4zwDQuTGtzV1WqRfTgp8BadbMD6RfaBSzKaCrgi5Mypx7R
+  MX2.OW: sweep 0.000754475 SOL to the funder: 616i4UXEh5ncZ9LcnBnaZrKkk4jcvxkFZotoWN5PGmEgH53dPh1bYNaxcAfK2HvQJwfZULRz5PEjKbYVaFk9QRCx
+  MX2.OL: sweep 0.000754475 SOL to the funder: 4eFazc3is1rp7QKBay29cwq3s9CigtKDH9La8H9e6tgRpDk3VTzdjqv38DXRSdDu3Nt3s3MFPUZGyiA6ebWa8kp9
+conservation (matrix DEX): @slot 534749377 V=$2.421356 SPL=$2.421356 C=$0.000000 I=$2.010680 R=$0.000000 Rew=$0.000000 B=$0.410676
+funder SOL: start 396.435991502, now 396.342471962, delta -0.09351954 (shared wallet: indicative); recorded tx fees 0.009845 SOL
