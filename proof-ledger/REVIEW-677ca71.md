@@ -326,7 +326,15 @@ so the local `closeAction` / `cancelAction` defs never enter a closure.
 `(withdrawAction kind).run` **is** followed, because the parenthesis splits the token, and that is why the Withdraw
 defs show up in §4. Op 3 (`closeAction.run`) and Op 5 (`cancelAction.runEntry`) are still unfingerprinted.
 
-The fix is handled separately (see the follow-up commit, or §6 if it was not applied).
+**Fixed in the follow-up commit.** When a dotted token does not resolve, `Index.deps` (`scripts/proof_ledger.py`)
+falls back to its longest resolvable prefix. `closeAction` / `closeQuery` / `closeWrites` / `cancelAction` /
+`cancelEntry` are now in the closures of `close_refines` / `close_enabled` / `cancel_verified`.
+- **`ledger.tsv`:** `deps` / `tdeps_fp` re-derived at each row's baseline rev (`refresh-ledger`; statements untouched).
+  The 20 FOUND-SAME rows stay SAME.
+- **`replacements.tsv`:** re-pinned at 677ca71. This is a pure re-hash at the reviewed rev, with no content change
+  between pin and check.
+- **Checker:** after the fix it is again 20 same / 0 / 0 / 201 ok / 539 WEAKER, and the selftest passes.
+- **Before the re-pin:** 13 changed / 35 missing, all of them fingerprint-algorithm churn.
 
 ## 5. Slop / weakening / trust
 

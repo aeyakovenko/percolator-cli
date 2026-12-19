@@ -297,7 +297,15 @@ class Index:
                                   d["stmt"] + " " + d.get("ctx", ""))):
             if tok in LEAN_KW or len(tok) < 2:
                 continue
-            for x in self.resolve_def(tok, d["name"], d["file"]):
+            found = self.resolve_def(tok, d["name"], d["file"])
+            # Dotted method / field access on a local def (`closeAction.run`, `cancelAction.runEntry`):
+            # fall back to the longest resolvable prefix so the def itself is fingerprinted.
+            parts = tok.split(".")
+            k = len(parts) - 1
+            while not found and k >= 1:
+                found = self.resolve_def(".".join(parts[:k]), d["name"], d["file"])
+                k -= 1
+            for x in found:
                 out[x["key"]] = sha12(x["stmt"])
         return out
 
