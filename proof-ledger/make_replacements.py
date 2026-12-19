@@ -3782,6 +3782,13 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 # InsuranceContract / PromiseInsBufDelayedExitFwd pass c.slot to the generalized lean-svm Query.Update.enabled / verifySlots).
 # No row changes: nothing re-pinned, nothing restored; full-burn family not merged (still separate full_* theorems). Compile-gated.
 
+# ---------------- 9f979cd..3253253 (P26 H1 "(#232/#240)": AbstractInsuranceSpecs withdraw peel -> Query.CpiUpdate2.performs;
+# Verify-only, AbstractInsuranceSpecs -120, ELF pins and lean-svm pin unchanged) ----------------
+# Review: proof-ledger/REVIEW-3253253.md. Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
+# All surviving decls statement-identical (incl. the PRIVATE withdrawalKRun, 67-line statement diffed by hand; the
+# compiled_withdraw_* promises are type_of% of it). Removed: public Kit.withdrawQueryRun_ok (unreferenced, not a ledger row),
+# private pubkeyEq_eval / readU64_writeU64_off_ne. No row changes. Audit surface (insurance) 5121 unchanged. Compile-gated.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
