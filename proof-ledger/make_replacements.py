@@ -3747,8 +3747,8 @@ for _old, _news, _why in (
 # Review: proof-ledger/REVIEW-9d8b384.md. Checker before: 19 same, 0 changed, 7 missing-unreviewed (vault exit pins stale via
 # VaultClockReady tdeps + room 1337 -> 1377), 212 ok, 522 WEAKER. VaultClockReady.idle = the old structure verbatim, so every
 # theorem taking it is equal-or-stronger; room +40 B on *_validates / *_checked is benign (settled instantiates sp = STACK_MEM_HI).
-# Not restored: (a) MarketSpotReady's STATUS_ACTIVE arm needs FEED_PYTH_V2 with expo = 0 and allowStale flag off; live mainnet
-# r16 BTC/ETH PriceUpdateV2 feeds have expo = -8 (read 12-19), parseOracleFeed's negative-expo / Chainlink / Switchboard branches are
+# Not restored: (a) MarketSpotReady's STATUS_ACTIVE arm needs FEED_PYTH_V2 with expo = 0 and flags&1 = 0 (pinFid off); live mainnet
+# r16 BTC/ETH PriceUpdateV2 feeds have expo = -8 and the r16 AMM ctx pins both feed ids (flags = 1) (read 12-19), parseOracleFeed's negative-expo / Chainlink / Switchboard branches are
 # uncovered, so an open-leg exit on a live market has no forward theorem; (b) totalIm = 0 with an active flat leg (posPnl or
 # lockedMm != 0, kept by freeLegIfEmpty) fits neither constructor; (c) pay = 0 still assumes withdrawClock `time`. Compile-gated.
 _P24 = ("9b54e80..9d8b384 (P24 'Closes #244/#230', Verify-only, ELF unchanged): VaultClockReady is now inductive idle | openPfl; "
@@ -3759,9 +3759,9 @@ _P24 = ("9b54e80..9d8b384 (P24 'Closes #244/#230', Verify-only, ELF unchanged): 
         "wm.length = 12 + 2m). withdrawVault_cpi_settled_open_witness inhabits the full settled premise set (VaultCoreLedger incl. "
         "CollatFreshFor via collatFresh_of_open, Registered, LedgerFunds, en, hPartial, VaultClockReady.of_open) at m = 1 with an "
         "active long leg rawBasis 1e6, lastRefreshSlot = c.slot, ACTIVE market + Pyth V2 expo 0 feed, pay 105000; instant (delay 0) "
-        "and partial only. Still WEAKER vs the 1fe22d9 rows: (a) MarketSpotReady ACTIVE arm = FEED_PYTH_V2 with expo = 0 and "
-        "flags&1 = 0 only (live r16 feeds expo = -8; Chainlink / Switchboard / negative-expo branches uncovered), so open legs on "
-        "live markets are covered only via winddown/resolved; (b) totalIm = 0 with an active flat leg is in neither constructor; "
+        "and partial only (no delayed open-leg witness). Still WEAKER vs the 1fe22d9 rows: (a) MarketSpotReady ACTIVE arm = FEED_PYTH_V2 with expo = 0 and "
+        "flags&1 = 0 (pinFid off) only (live r16 feeds expo = -8 and feed-id pinned; Chainlink / Switchboard / negative-expo branches uncovered), so open legs on "
+        "live markets are covered only via winddown/resolved; (b) totalIm = 0 with an active flat leg (pending posPnl, realizeWinnerPnl) is in neither constructor; "
         "(c) zero-payout full_zero_* / withdrawVault_zero_* still take the withdrawClock `time` execution; no full-burn or delayed "
         "witness. Compile-gated on proofs-9d8b384")
 _NEW24 = _NEW23 + ["PromiseVaultPayFwd.VaultClockReady.of_open", "PromiseVaultPayFwd.withdrawVault_cpi_settled_open_witness"]
