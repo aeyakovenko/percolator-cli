@@ -53,7 +53,7 @@ Abbreviations:
 |---|---|
 | Ledger | **0 restored, 0 weakened.** All 39 moved rows are review-stale through `handleWithdrawK`. Statement text and ctx are unchanged except one restated backward theorem (kept STRONGER) and one new pre-state premise (`Entry.distinct`) on the ledger-derived pair (rows already WEAKER) |
 | `after_ok` / `after_req` (our #232 caveat 1) | **Neither discharged nor left as a premise**: `verify_cpi` is not used at all. `linked_withdraw_of_ledger` / `delayed_settlement_of_ledger` keep their e0db2ac pre-state premises, plus `Entry.distinct` |
-| `splTransfer` ↔ `splTokenTransferV1` (caveat 2) | Not linked. The pin is unchanged and nothing uses `Contract.splTransfer` |
+| `splTransfer` ↔ `splTokenTransferV1` (caveat 2) | Not linked. The pin is unchanged, and `git grep splTransfer 677ca71 -- Percolator` finds no use |
 | #238 / `navFit` | Untouched. The checked adds in `depositNav` / `navQuote` / `requestNav` and `RequestReady.navFit` are unchanged. Withdraw itself has no NAV add |
 | #235 | Withdraw's `u.read` is now proved `Bounded`, including the guarded market reads, and an unguarded variant is proved **not** `Bounded`. That meets the done-check's Withdraw clause **only on the bounded-path reading**, and only for theorems built on the kit. The memory model is unchanged, the paying and backward theorems don't consume `Bounded`, `withdrawAfter` reads pool data outside it, and Vault / Reward / Core are unchanged. **Not closable as written** (§3) |
 | ELF | **28,808 B `4064730e…aacb`**, equal to a local build of 677ca71. The diff is confined to the Op 2 handler plus two removed noinline helpers. Success behaviour, CPI and event are unchanged, and the ABI is unchanged. Error precedence changed on one double-fault class (§2) |
@@ -122,8 +122,14 @@ distinct : readPubkey s (keyPtr (a 0)) ≠ readPubkey s (keyPtr (a 1))
 
 It is used to pass the new `check (!same pool receipt) 109` in `withdrawQuery`. It flows through `Ready` into both
 ledger-derived theorems and is **assumed**.
-- **Derivable, but not derived:** it follows from `Entry.nd 0/1` and serialization (lean-svm
-  `CommitLift.txAccSpecs_nonDup_key_ne`), but nothing applies that.
+- **Derivable only in the serialized context, and not derived there.** Lean-svm
+  `CommitLift.txAccSpecs_nonDup_key_ne` gives `metas[i].key ≠ metas[j].key` for non-dup slots of
+  `txAccSpecs c metas signers`.
+  - **Where it applies:** inside `linked_withdraw_of_ledger` / `delayed_settlement_of_ledger`. There
+    `specs = b.specs = txAccSpecs …`, `start` is the serialized state, and `AccountImage.of_input` links
+    `accKey start (slotPtr j)` to `b.key j`, so `distinct` is a ~3-line consequence of `Entry.nd 0/1`.
+  - **Where it doesn't:** it is not derivable from `Entry.nd + valid` over arbitrary `specs` / `s` (the `Entry` level).
+  - **Status:** upstream assumes it at both levels.
 - **No money gap:** it holds on every real serialized tx whose slots 0/1 carry no dup marker.
 - **Ledger effect:** the 10 rows on this pair are already WEAKER, so their verdict is kept, with the note.
 
@@ -213,11 +219,13 @@ except two removed noinline helpers:
 - **Deployment:** r16 mainnet still runs 85709e4's `6602dad3…` (28,056 B), with the hoisted market loads (#235 comment
   by Solizardking).
 
-### 2b. #235 in the bytes
+### 2b. #235 in the bytes and in the source
 
-All market data loads sit behind the owner check and `data_len >= 464`, which matches the proof (`withdraw_bounded`).
+**Bytes (objdump):** all market data loads sit behind the owner check and `data_len >= 464`, which matches the
+proof (`withdraw_bounded`).
 
-The CPI path also reads pool data, outside `u.read`:
+**Source** (`IM:282-287`; not traced in the disassembly, because `cpiWithdrawInsurance` is an unchanged noinline
+helper): the CPI path also reads pool data, outside `u.read`:
 - `writeInsPoolPdaSeedsD` does `loadU64 delayPtr` = `pool.data + 152` to choose the 4- or 5-seed signer;
 - the syscall reads the cooldown / delay seed bytes in place.
 
@@ -291,7 +299,7 @@ LEDGER 677ca71: 20 same, 11 changed, 28 missing-unreviewed, 172 replaced-ok, 529
 
 So all 39 moved rows come from 677ca71. For every row and every pinned replacement, I compared statement text and
 section ctx at 11dbdaf and 677ca71 (`proof_ledger` index, both revs):
-- **37 rows:** statement text and ctx identical.
+- **38 rows:** statement text and ctx identical.
   - **`explain_tdeps`:** only `handleWithdrawK`'s body (`Withdraw*` defs new; `exitCapLimit` / `commitExitQueue` /
     `marketCash` GONE).
   - **Close / request rows:** also `InsuranceModule.quote`, a textual `Query.specialize` → `specialize`.
@@ -305,8 +313,12 @@ section ctx at 11dbdaf and 677ca71 (`proof_ledger` index, both revs):
   - `handleWithdrawK_rejects_below_minPayout`, which needs the exact error code;
   - the `legacy9` row, a model equivalence.
 
-  A 5-line corollary of `withdraw_zero_refines`, with `zero` vacuous when eval fails, would give "fails and accounts
-  unchanged" at tx level, but not the code.
+  **The minPayout row looks restorable with a short corollary.**
+  - `CpiUpdate2.run_error` (QCU, public) preserves the **exact** error code whenever `eval` rejects.
+  - With `withdraw_route` + `Query.decodeSlots` + `withdraw_bounded`, it gives: under `Prefix 10` + tag 2, if
+    `withdrawComputeEval` throws `minPayoutNotMet`, then dispatch returns that code.
+  - `withdraw_zero_refines` (where `zero` is vacuous when eval fails) adds "accounts unchanged".
+  - Nobody states this corollary, so the row stays WEAKER. It is an ask in the #232 comment.
 
 **Checker after the review:** **20 same, 0 changed, 0 missing-unreviewed, 201 ok, 539 WEAKER**. The selftest passes.
 
@@ -314,7 +326,7 @@ section ctx at 11dbdaf and 677ca71 (`proof_ledger` index, both revs):
 - `make_replacements.py`: new section "11dbdaf..677ca71".
 - `replacements.tsv`: regenerated at 677ca71 (the reviewed_at column and header are re-stamped for all rows, as on
   every regeneration).
-- `ledger.tsv`: unchanged.
+- `ledger.tsv`: unchanged by this review commit. The tool-fix follow-up re-derives its `deps` / `tdeps_fp` columns (§4a).
 
 **LOC:** Verify is 45,046 (+1,244). 11dbdaf itself was +64 over 5803a0d's 43,738.
 
@@ -335,6 +347,15 @@ falls back to its longest resolvable prefix. `closeAction` / `closeQuery` / `clo
   between pin and check.
 - **Checker:** after the fix it is again 20 same / 0 / 0 / 201 ok / 539 WEAKER, and the selftest passes.
 - **Before the re-pin:** 13 changed / 35 missing, all of them fingerprint-algorithm churn.
+- **Fallback audit:** I replayed `deps()` over every decl at 677ca71, keeping only tokens that the fallback alone
+  resolves. 145 distinct prefixes resolve:
+  - constants such as `BPS_DEN.toNat`, `MAX_LEGS`, `CertifiedTarget.*`, `portfolioLayout.*`;
+  - structure projections such as `Ready.*`, `Entry.*`, `Checks.*`;
+  - `*Action` defs: `closeAction`, `cancelAction`, `windDownAction`.
+
+  All of these were silently missed before. The worst case is a binder that shares a def's name (`credit`, `debit` →
+  `Kit.credit` / `Kit.debit`). That over-includes, so it gives a false positive and never a miss. Prefixes in
+  `LEAN_KW` or shorter than 2 characters are skipped. The 20 FOUND-SAME rows stay SAME after `refresh-ledger`.
 
 ## 5. Slop / weakening / trust
 
@@ -392,8 +413,15 @@ falls back to its longest resolvable prefix. `closeAction` / `closeQuery` / `clo
 >    - a `splTransfer` ↔ `splTokenTransferV1` refinement;
 >    - Core as a `Contract` instead of a pass-through.
 > 2. **New premise.** `Entry.distinct` (pool key ≠ receipt key, `PromiseInsBufWithdrawFwd.lean:128`) is a new assumed
->    premise of `linked_withdraw_of_ledger` / `delayed_settlement_of_ledger`. It follows from `Entry.nd` +
->    `txAccSpecs_nonDup_key_ne`, so please derive it.
+>    premise of `linked_withdraw_of_ledger` / `delayed_settlement_of_ledger`. In that serialized context
+>    (`specs = b.specs`), it follows from `Entry.nd 0/1`, `txAccSpecs_nonDup_key_ne` and `AccountImage.of_input`, so
+>    please derive it there instead of assuming it.
+> 2b. **Restore the minPayout rejection.** A short corollary would restore `handleWithdrawK_rejects_below_minPayout`
+>    (WEAKER since ca1d7ab):
+>    - premises: `Prefix 10` + tag 2 + `withdrawComputeEval = .error minPayoutNotMet`;
+>    - conclusion: dispatch returns exactly that code and accounts are unchanged;
+>    - proof: `CpiUpdate2.run_error` + `withdraw_route` + `withdraw_bounded`, plus `withdraw_zero_refines` for the
+>      frame.
 > 3. **Duplicated unfolds.** `withdrawQuery` is unfolded by hand twice: `Kit.withdrawQueryRun_ok` backward, and
 >    `hQuery` forward in `paying_withdraw_reaches_core`. The four Run / Eval / valid scalar triples in
 >    `InsuranceModule.lean` (~200 lines) want `Scalar.require` / `Scalar.ite` combinators.
@@ -420,7 +448,8 @@ falls back to its longest resolvable prefix. `closeAction` / `closeQuery` / `clo
 >
 > Not closable yet:
 > - **Model unchanged.** `rawLoadU64` / `slotByte` still return values past `data_len`.
-> - **Only the zero-payout path consumes `Bounded`.** It goes through `verify_local`. The paying path and every
+> - **Only the zero-payout and rejecting paths consume `Bounded`.** Both go through `verify_local` / `run_error`, and
+>   `zero` is vacuous when eval fails. The paying path and every
 >   backward theorem (`compiled_withdraw_*`, `handleWithdrawK_minPayout_enforced`) are raw SolanaM proofs that an
 >   unguarded body would still pass.
 > - **`withdrawAfter` reads pool data outside `Bounded`:** the `delayPtr` load in `writeInsPoolPdaSeedsD`, plus the seed
@@ -434,11 +463,13 @@ falls back to its longest resolvable prefix. `closeAction` / `closeQuery` / `clo
 
 > 677ca71 (Op 2 → `CpiUpdate2`):
 > - **Gap 2 (zero payout, including the #234 reaped market) is closed forward at tx level:** `withdraw_zero_refines`
->   (Prefix 10 + `payout = 0`), and `withdraw_reaped_zero` discharges `payout = 0` when `c.accts mkt = none`. The
->   composition isn't stated, and there is no ELF link.
+>   (Prefix 10 + `payout = 0`), and `withdraw_reaped_zero` discharges `payout = 0` when `c.accts mkt = none`.
+>   - Success is characterised only as `withdrawAction.eval = .ok`. There is no unfolded `withdraw_enabled` iff like
+>     `close_enabled`.
+>   - The composition isn't stated, and there is no ELF link.
 > - **Gaps 1, 3, 4, 5, 6 are unchanged.** `Entry.queued` still requires delay > 0 for positive payouts.
 > - **New premise:** `linked_withdraw_of_ledger` / `delayed_settlement_of_ledger` gained `Entry.distinct` (pool ≠ receipt
->   key, derivable but not derived).
+>   key). It is derivable in that serialized context via `txAccSpecs_nonDup_key_ne`, but not derived.
 > - **Ledger:** the 10 rows stay WEAKER.
 
 ### #234
@@ -483,4 +514,6 @@ No comment suggested. Untouched: `navFit` and the three checked adds are unchang
 
 - `proof-ledger/REVIEW-677ca71.md` (this file).
 - `proof-ledger/make_replacements.py` (section "11dbdaf..677ca71").
-- `proof-ledger/replacements.tsv` (regenerated at 677ca71).
+- `proof-ledger/replacements.tsv` (regenerated at 677ca71, then re-pinned by the tool fix).
+- `proof-ledger/ledger.tsv` (tool fix: `deps` / `tdeps_fp` re-derived at each baseline rev; statements untouched).
+- `scripts/proof_ledger.py` (tool fix: dotted references fall back to the longest resolvable prefix; §4a).

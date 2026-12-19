@@ -303,7 +303,9 @@ class Index:
             parts = tok.split(".")
             k = len(parts) - 1
             while not found and k >= 1:
-                found = self.resolve_def(".".join(parts[:k]), d["name"], d["file"])
+                pre = ".".join(parts[:k])
+                if pre not in LEAN_KW and len(pre) >= 2:
+                    found = self.resolve_def(pre, d["name"], d["file"])
                 k -= 1
             for x in found:
                 out[x["key"]] = sha12(x["stmt"])
