@@ -97,6 +97,19 @@ export function pythCrossCheck(i: {
   return { ok: true, reason: "", maxDevBps: maxDev, used };
 }
 
+/** Venue timestamps older than this drop the reading from the cross-check (same bound as the spot aggregator). */
+export const DEFAULT_EXCHANGE_MAX_VENUE_AGE_MS = 60_000;
+/**
+ * An exchange reading usable for the Pyth cross-check, or null: fetched within 10 s AND, when the venue reports
+ * a timestamp, that timestamp is at most `maxVenueAgeMs` old. A frozen venue (2026-12-19: the Coinbase Exchange
+ * BTC-USD ticker stuck at a 16:04Z trade for over an hour) must not veto a Pyth price the other venues agree with.
+ */
+export function freshExchangePrice(r: SourceReading | null, nowMs: number, maxVenueAgeMs = DEFAULT_EXCHANGE_MAX_VENUE_AGE_MS): number | null {
+  if (!r || nowMs - r.fetchedMs > 10_000) return null;
+  if (r.tsMs !== null && (!Number.isFinite(r.tsMs) || nowMs - r.tsMs > maxVenueAgeMs)) return null;
+  return r.price;
+}
+
 // ---------------------------------------------------------------- source
 export interface PythCheckedReading {
   update: PythAccumulatorUpdate; feed: PythFeedUpdate; priceE6: bigint; confE6: bigint; fetchedMs: number; check: PythCrossCheck;
@@ -136,7 +149,7 @@ export function pythCheckedSource(o: {
       if (h instanceof Error) { stats.hermesErrors++; latest = null; note(nowMs, "hermes", `WARNING pyth source: ${h.message.slice(0, 160)}`); return null; }
       const feed = h.update.updates.find((u) => u.feedId.equals(fid))!;
       const exchanges: Record<string, number | null> = {};
-      o.exchanges.forEach((x, i) => { const r = ex[i] as SourceReading | null; exchanges[x.name] = r && nowMs - r.fetchedMs <= 10_000 ? r.price : null; });
+      o.exchanges.forEach((x, i) => { exchanges[x.name] = freshExchangePrice(ex[i] as SourceReading | null, nowMs); });
       const check = pythCrossCheck({ priceE6: feed.priceE6, confE6: feed.confE6, publishTime: feed.publishTime, nowMs, exchanges,
         maxDisagreeBps: o.maxDisagreeBps, maxPublishAgeSec: o.maxPublishAgeSec, maxConfBps: o.maxConfBps, minExchanges: o.minExchanges });
       if (check.maxDevBps > stats.maxDevBps) stats.maxDevBps = check.maxDevBps;

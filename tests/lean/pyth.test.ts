@@ -13,7 +13,7 @@ import {
   derivePythPriceFeedAccount, derivePythGuardianSet, derivePythConfig, derivePythTreasury, parsePythAccumulatorUpdate, pythScaleE6, trimVaaSignatures,
   planPythPost, pythUpdatePriceFeed, pythPostUpdateAtomic, parsePriceUpdateV2, adapterCrankStep, adapterPythReject, maskPythSecrets, encodedVaaAddress, classifyPythScratch, ENCODED_VAA_HEADER, type PythScratchState,
 } from "../../src/lean/pyth.js";
-import { pythCrossCheck, pythCheckedSource, packInOrder, legacyTxSize, pythPostGroups, PythAdapterPusher, PythPreflightError, isMinContextSlotError } from "../../src/lean/pyth-keeper.js";
+import { freshExchangePrice, pythCrossCheck, pythCheckedSource, packInOrder, legacyTxSize, pythPostGroups, PythAdapterPusher, PythPreflightError, isMinContextSlotError } from "../../src/lean/pyth-keeper.js";
 import { readOracleFeed } from "../../src/lean/parsers.js";
 import { adapterCrank, adapterInit, deriveOracleAuth } from "../../src/lean/instructions.js";
 import { ADAPTER_CFG_SIZE, FEED_TYPE, MAGIC, MARKET_SIZE, MktOff, AdapterOff } from "../../src/lean/constants.js";
@@ -761,4 +761,13 @@ test("#138.1 liveness-hold through the adapter: the jump the guard is holding ba
   w.feed = onchainAt(btcU.price); w.slot += 10; w.lastOracleSlot += 1n;
   const r3 = await k.tick();
   assert.equal(r3.kind, "push", lines.join("\n")); assert.ok(r3.event!.price > P0, `${r3.reason} ${r3.event!.price} vs ${P0}`);
+});
+
+test("freshExchangePrice: a frozen venue must not veto Pyth (2026-12-19 Coinbase ticker incident)", () => {
+  const now = Date.parse("2026-12-19T17:30:00Z");
+  assert.equal(freshExchangePrice({ price: 47159.23, tsMs: Date.parse("2026-12-19T16:04:51Z"), fetchedMs: now - 1_000 }, now), null);
+  assert.equal(freshExchangePrice({ price: 46760, tsMs: now - 5_000, fetchedMs: now - 1_000 }, now), 46760);
+  assert.equal(freshExchangePrice({ price: 46765.5, tsMs: null, fetchedMs: now - 1_000 }, now), 46765.5); // Kraken: no venue ts
+  assert.equal(freshExchangePrice({ price: 46765.5, tsMs: null, fetchedMs: now - 11_000 }, now), null);   // fetch too old
+  assert.equal(freshExchangePrice(null, now), null);
 });
