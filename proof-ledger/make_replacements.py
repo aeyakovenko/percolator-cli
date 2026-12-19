@@ -3690,6 +3690,58 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, _NEW20, "WEAKER", _P22 + " || prior: " + _v + ": " + _r[:400])
 
+# ---------------- 56d60c7..9b54e80 (P23 H1b, "Closes #242": full-burn WithdrawVault receipt closure + rent refund;
+# Ops 7/8 dispatch/ok_sound re-stated over sPreCpi S cpiH for ANY CPI handler; Verify-only, ELF unchanged) ----------------
+# Review: proof-ledger/REVIEW-9b54e80.md. Checker before: 19 same, 0 changed, 2 missing-unreviewed (op7/op8 stale pins),
+# 212 ok, 527 WEAKER. Erratum to REVIEW-a148dd5: the a148dd5 *_ok_sound were over sigma S = serializeTx, whose cpiHandler
+# is lean-svm defaultCpiHandler (rc = 1 for any program other than System / SPL Token, Runtime.lean:1165), so the
+# matcher CPI in cpiVaultAmmExit always failed and hOk (dispatch = .ok) was unsatisfiable: vacuous. Now for all cpiH
+# (cpiH := defaultCpiHandler recovers the old statement): equal-or-stronger, non-vacuous. Vault exit rows: hPartial gap
+# closed (full_cpi_* for 0 < pay from the same pre-state premises + hFull + hLamFit; full_zero_* for pay = 0 but over
+# the assumed withdrawClock execution `time`, as partial withdrawVault_zero_*); VaultClockReady unchanged, idle-only
+# (#244 open). Not restored. Compile-gated on proofs-9b54e80 (nothing compiled here).
+_P23 = ("56d60c7..9b54e80 (P23 'Closes #242', Verify-only, ELF unchanged): full-burn (burn = receipt.shares) forward theorems "
+        "added and pinned: withdrawVault_full_cpi_settled (:6839) / _checked (:7135) / delayed_full_settlement_of_ledger (:7181) "
+        "(0 < pay; same VaultCoreLedger / Registered / member / VaultClockReady premises as the partial trio, hPartial -> hFull "
+        "ixReq = shares + hLamFit owner+receipt lamports < 2^64; WithdrawFullSettled = all 7 #200 effects minus the receipt-field "
+        "updates plus c'.accts receipt = none, receipt lamports 0 / data empty, owner lamports + receipt lamports in UInt64 and Nat, "
+        "recOf.owner = owner) and withdrawVault_full_zero_settled (:5648) / _checked (:5758) (pay = 0, Prefix 11, same closure "
+        "conclusions; clock NOT discharged: takes TxExecState `time` on withdrawClock, as partial withdrawVault_zero_*; no delayed "
+        "zero composition). No concrete witness of either premise set. The #242 gap (hPartial) is closed. Still WEAKER vs the "
+        "1fe22d9 rows: VaultClockReady is unchanged and idle-only (#244 open), so every paying exit theorem, partial or full, "
+        "excludes any active leg; zero-payout keeps an assumed clock execution. Source-level verify_cpi + ELF lift; compile-gated")
+_NEW23 = _NEW20 + ["PromiseVaultPayFwd.withdrawVault_full_cpi_settled", "PromiseVaultPayFwd.withdrawVault_full_cpi_checked",
+                   "PromiseVaultPayFwd.delayed_full_settlement_of_ledger", "PromiseVaultPayFwd.withdrawVault_full_zero_checked"]
+for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+             "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _NEW23, "WEAKER", _P23 + " || prior: " + _v + ": " + _r[:400])
+_prev23 = {r[0]: r for r in R}
+for _old, _news, _why in (
+        ("TypedVaultAuditSpecs.op7_full_preconditions_and_ungriefability",
+         ["PromiseVaultDelayedExitFwd.vault_request_amm_exit_ok_sound",
+          "PromiseVaultDelayedExitFwd.vault_request_amm_exit_dispatch"],
+         "vault_request_amm_exit_ok_sound / _dispatch now over sPreCpi S cpiH for every CPI handler. ERRATUM a148dd5: the "
+         "pinned ok_sound was over sigma S (defaultCpiHandler: rc = 1 for the matcher CPI), so its hOk was unsatisfiable and the "
+         "a148dd5 'PARTIAL restore' rested on a vacuous theorem; it is non-vacuous only from 9b54e80. Conclusion unchanged "
+         "(RequestAmmExitOk, all baseline conjuncts). Still WEAKER: LocalTxSetup + 5 <= ms.length premise vs any-input baseline; "
+         "stops at the cpiVaultAmmExit handoff (no matcher effect)"),
+        ("TypedVaultAuditSpecs.op8_full_preconditions_and_symmetric_ungriefability",
+         ["PromiseVaultDelayedExitFwd.vault_cancel_amm_exit_ok_sound",
+          "PromiseVaultDelayedExitFwd.vault_cancel_amm_exit_dispatch"],
+         "vault_cancel_amm_exit_ok_sound / _dispatch now over sPreCpi S cpiH for every CPI handler. ERRATUM a148dd5: vacuous "
+         "there (defaultCpiHandler rejects the matcher CPI, so hOk unsatisfiable); non-vacuous from 9b54e80. Conclusion unchanged "
+         "(AmmExitAccountsOk + totalPendingShares = 0). Still WEAKER: LocalTxSetup premise; stops at the cpiVaultAmmExit handoff")):
+    _o = V + _old
+    _pr = _prev23.get(_o)
+    add(_old, _news, "WEAKER", "56d60c7..9b54e80 (P23 Ops 7/8 sPreCpi fix): " + _why
+        + (" || prior: " + _pr[2] + ": " + _pr[3][:600] if _pr else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
