@@ -2935,7 +2935,7 @@ _CL = ("362edcb close path: close_refines (FWD:450; S : StrictInput.Prefix 2 c (
        "commit, no named lemma) and close_step_reaped (FWD:458) gives receipt = none. close_verified (FWD:424) "
        "gives the memory post (Query.Close.Written: closeWrites = 16 zero words + word 0 = 0x44454144, owner "
        "lamports sum, receipt 0) within the dirty footprint. Query.Close premises all discharged: Safe = close_layout, "
-       "Bounded = close_bounded, time = a receipt-lamports read used as the clock (slot ignored), route = "
+       "Bounded = close_bounded, time = a receipt-lamports read used as the clock (compute / fields ignore it; the unmodelled event logs it), route = "
        "dispatch_eq_of_opcode. Prefix 2 = AgaveTxBounds + first two keys distinct (trailing copies allowed); any "
        "writable flags (QueueShape) and signer list. close_checked (FWD:483) links to the pinned ELF under "
        "CheckedArtifact + CheckedCursorRuntimeObligations, the same shape as cancel_checked. ")

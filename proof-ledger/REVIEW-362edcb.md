@@ -136,10 +136,10 @@ Compared with 1fe22d9 `CloseHyps`:
 |---|---|
 | `u.Safe` | **discharged**: `close_layout` |
 | `u.Bounded` | **discharged**: `close_bounded` |
-| `time` | **discharged**: the handler passes `AccountView.lamports receipt` as the "clock" (IM:796). `close_verified` proves it with `fwd_lamports`. The resulting "slot" is the receipt's lamports, which `compute` / `fields` / `event` ignore, and the contract is instantiated at slot 0. That is slop, not a gap (§5) |
+| `time` | **discharged**: the handler passes `AccountView.lamports receipt` as the "clock" (IM:796). `close_verified` proves it with `fwd_lamports`. The resulting "slot" is the receipt's lamports. `compute` / `fields` ignore it, but **`event` uses it**: `closeAction.event := fun _ lam _ => ⟨EVT_INS_CLOSE, lam, 0, 0, 0⟩`, so this is how the receipt's lamports reach the log. The `Contract` model has no events, so instantiating it at slot 0 is sound. This is a naming oddity, not a gap (§5a) |
 | `route` | **discharged**: `dispatch_eq_of_opcode` + `parsePair` |
 | `LocalTxSetup` / `nonDup` | replaced by **`Prefix 2`**: only the first two keys are distinct, and trailing copies are allowed (dup markers). **An aliased receipt = owner pair is not covered by any Op 3 theorem.** The handler rejects it (109), and there is no `alias_*` analogue for close, unlike Ops 4/5. This is #232 "Next" 2 |
-| ELF | `close_checked` assumes `CheckedArtifact` + `CheckedCursorRuntimeObligations`. This is the same shape as `cancel_checked` (FWD:175), minus `room` / `align`, because Close uses no stack |
+| ELF | `close_checked` assumes `CheckedArtifact` + `CheckedCursorRuntimeObligations`. This is the same shape as `cancel_checked` (FWD:175), minus `room` / `align`, because Close makes no clock syscall and so needs no stack buffer (the ELF still spills to `[r10-0x8]` / `[r10-0x10]`) |
 
 **Consumers.** The `close_*` theorems have **no consumer**: `git grep` finds callers only among themselves. Op 3 is not
 a step of `CombinedInsStep` / `ExitStep` / any `LedgerTrace` constructor. So `close_step_ledger` is a one-step lemma
@@ -191,7 +191,7 @@ helper (still used by other ops) moved.
 | lamport drain | `owner += receipt; receipt = 0` | same | no |
 | event | `log64(54, receipt_lam, 0, 0, 0)` | same | no |
 
-The "clock" load of `receipt.lamports` compiles away.
+The "clock" load of `receipt.lamports` is shared with the drain: one `ldxdw [r6+0x50]` feeds both the sum and the event's first argument.
 
 **Conclusion.**
 - **ABI and behaviour:** the same accounts (2), ix `[3]`, error codes, first-failing-check order and success effects.
@@ -209,8 +209,8 @@ The "clock" load of `receipt.lamports` compiles away.
 
 ## 3. AnTT certified CloseReceipt (read-only)
 
-Read `build-tree/svm-antt` @ b1e0a99, `src/sBPF/Ins.antt:110-133` (`closeL` / `closeP`). The file is identical in
-`svm-antt-sbf` (both last touched in 228b3e7). Nothing there was built or run.
+Read `build-tree/svm-antt` @ b1e0a99, `src/sBPF/Ins.antt:110-133` (`closeL` / `closeP`). At each clone's HEAD, the file is
+identical in `svm-antt-sbf` (both last touched in 228b3e7); the swap's f9b6e11 was not diffed separately. Nothing there was built or run.
 
 The AnTT header says "ABI-identical … @ dae6a4c". Lean Op 3 was unchanged from dae6a4c to ef1d4c6, so the question is
 whether 362edcb diverges.
@@ -261,7 +261,7 @@ their verdicts kept.**
 |---|---|---|
 | `TypedInsRequestCloseExists.ins_closeReceipt_dispatch_exists` | `close_refines`, `close_enabled`, `close_step_reaped`, `close_verified` | **STRONGER**: iff, failure side, `pend0` dropped, layout discharged |
 | `TypedInsRequestCloseExists.handleCloseReceipt_exists` | `close_verified`, `close_refines`, `close_enabled` | **SUBSUMED-HELPER**: handler row; `close_verified` routes dispatch → handler at every sp (precedent `handleRequestWithdrawK_exists`) |
-| `TypedWithdrawQueueNiAgave.insClose_requires_owner_signer` | `compiled_closeReceipt_auth`, `close_refines`, `close_enabled` | **EQUIVALENT** (precedent `pvCancel_requires_owner_signer`, 8e8e9c3). Residual: the old statement took any metas; the tx-level form needs `Prefix 2`. Aliased receipt = owner was vacuous in the old statement (run fails with 109), but the glue "serializeTx + parseStrict2 ok → Prefix 2" is not stated |
+| `TypedWithdrawQueueNiAgave.insClose_requires_owner_signer` | `compiled_closeReceipt_auth`, `close_refines`, `close_enabled` | **EQUIVALENT** (precedent `pvCancel_requires_owner_signer`, 8e8e9c3: its 1fe22d9 row also concluded `pOwner ∈ sg` on a serialized tx and was restored onto a handler-level signer-flag theorem). This is the one judgement call. Residual: the old statement took any metas; the tx-level form needs `Prefix 2`. Aliased receipt = owner was vacuous in the old statement (run fails with 109), but the glue "serializeTx + parseStrict2 ok → Prefix 2" is not stated |
 | `TypedModuleMathAndIns.insModule_close_requires_empty_receipt` | `compiled_closeReceipt_auth`, `close_enabled` | **STRONGER**: a ledger catch-up. The replacement predates 362edcb (only re-proved here) and concludes a superset: + owned by program, + magic, + DEAD stamp |
 
 **Checker after the review:** **20 same, 0 changed, 0 missing-unreviewed, 201 ok, 539 WEAKER**. The selftest passes.
@@ -276,22 +276,35 @@ their verdicts kept.**
 
 ## 5. Slop / weakening / trust (Q4)
 
+**Build status is upstream's claim.** No Lean was compiled here, so "the new proofs build" rests on upstream CI (as in
+REVIEW-ef1d4c6). The added lines contain no `sorry` / `axiom` / `admit` / `native_decide` / `implemented_by` /
+`extern` / `unsafe` / `opaque`.
+
 **No weakening.** Every Op 3 statement is equal or stronger, and no other statement changed.
 
 ### 5a. The "clock" is the receipt's lamports (slop)
 
 `Query.Close.run` requires a `clock : SolanaM UInt64`. Op 3 needs no clock, so the handler passes
-`AccountView.lamports receipt` (IM:796). The proofs instantiate the contract at slot 0 and rely on `compute` / `fields`
-/ `event` ignoring the slot.
+`AccountView.lamports receipt` (IM:796).
 
-This is harmless: the load compiles away and the model ignores the slot. It reads badly, though. Better options are a
-`Query.Close` variant without `clock`, or `pure 0` as the clock.
+**The value is used, not ignored.** `compute` and `fields` ignore the slot, but `closeAction.event` logs it:
+`⟨EVT_INS_CLOSE, lam, 0, 0, 0⟩` (IM:785), and `run` calls `u.event a slot b`. So the "clock" is how the receipt's
+lamports reach the log.
+- **Do not replace it with `pure 0`.** That would make Op 3 log 0, an observable change that also breaks the AnTT
+  `log5 54 lam0` match.
+- **Better fix:** give `Close.event` the target's lamports, which `run` already loads for the drain, so no clock is
+  needed.
+- **Why it is harmless today:** the `Contract` model has no events, so instantiating it at slot 0 is sound. It also
+  means the event's payload is unverified by any theorem, as for every op.
+
+In the ELF, the load is shared with the drain (one `ldxdw [r6+0x50]`).
 
 ### 5b. Inline bit lemma (slop, LOC)
 
 `compiled_closeReceipt_auth` gains a 25-line `Nat.testBit` proof that `(readU64 p).toUInt32 = readU32 p`. That belongs
 in lean-svm (`SvmState.readU32_of_readU64_low`, or similar) and would be reusable by every 8-byte-tombstone / 4-byte-tag
-read. It is also arguably redundant now, because `close_verified` already gives the post memory.
+read. Keep the theorem itself: it is the only Op 3 statement without a `Prefix 2` premise (any input), and two of
+the restored rows (§4) rest on it.
 
 ### 5c. Rule (c) credit not named
 
@@ -312,7 +325,10 @@ effect. This is #232 "Next" 2.
 `cancelAction.runEntry`). So `closeAction` / `closeQuery` / `closeWrites` are **not** in any row's `tdeps_fp`.
 - **Consequence:** an Op 3 body change confined to those defs would not flag rows.
 - **Not new:** this predates 362edcb; `cancelAction` was already missed through `handleCancelWithdraw` at ef1d4c6.
-- **Mitigation:** the ELF pin (`expectedSha256Hex`) still flags the certified rows.
+- **Mitigation is partial.** The ELF hash is in the closure of `entry_ok_iff`'s replacement only. The four restored
+  rows are guarded only by the guard lists in the `close_enabled` and `compiled_closeReceipt_auth` statements, so a
+  change to `closeWrites` or the drain `dest` would not flag them. Pinning `close_checked` would cover that, but the
+  Op 4/5 rows don't pin their `*_checked` theorems either, so I kept the same shape.
 - **Fix:** worth fixing in `scripts/proof_ledger.py`. Not done here (out of scope).
 
 ### Distinct new findings
@@ -339,11 +355,11 @@ gaps only). They go in the #232 comment below.
 > Small follow-ups:
 > 1. **Name the rent-reclaim promise.** Add a lemma stating owner lamports' = owner + receipt on success. Today it is
 >    only derivable from `Outcome` / `commit`, and PROOFS.md does not mention the new `close_*` theorems.
-> 2. **The receipt's lamports are passed as `clock`** (`InsuranceModule.lean:796`). A clock-free `Query.Close.run`, or
->    `pure 0`, would read better.
+> 2. **The receipt's lamports are passed as `clock`** (`InsuranceModule.lean:796`), and `closeAction.event` logs that
+>    value. A `Close.event` that receives the target's lamports (already loaded by `run` for the drain) would remove
+>    the fake clock. `pure 0` would not do: it would change the logged value.
 > 3. **Move the bit lemma.** The 25-line `readU64 → readU32` low-half `testBit` proof in `compiled_closeReceipt_auth`
->    belongs in lean-svm as a lemma. With `close_verified`, the backward theorem could also be derived rather than
->    re-proved by symexec.
+>    belongs in lean-svm as a lemma.
 > 4. **No alias theorem for close.** Ops 4/5 have `alias_*`; receipt = owner is rejected by the handler but not proved
 >    ("Next" 2).
 > 5. **No consumer.** Op 3 is not a step in any `ExitStep` / `LedgerTrace`, so `close_step_ledger` is unused (ask 4).
