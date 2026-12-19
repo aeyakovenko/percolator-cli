@@ -2884,6 +2884,90 @@ add("TypedTradeAndLiqSpecs.tradeCore_openImChecks", ["AbstractTradeAndLiqSpecs.t
     _PJ + "was SAME (moved to AbstractTradeAndLiqSpecs, identical text). " + _BR + "The theorem assumes mode byte = 0 "
     "(open), which never reaches bilateralReduceCore, so its meaning is unchanged.")
 
+# ---------------- ef1d4c6..362edcb (#232 P4 Half 1 clause 3: InsuranceModule Op 3 CloseReceipt migrated onto
+# lean-svm Query.Close (closeQuery / closeWrites / closeAction, InsuranceModule.lean:757-796); new close_bounded /
+# close_layout / close_reaped / close_ledger / close_enabled (InsuranceContract.lean:269-356) and close_verified /
+# close_refines / close_step_reaped / close_step_ledger / close_checked (PromiseInsBufDelayedExitFwd.lean:409-497);
+# insurance ELF re-pinned 27944 B / 2e5dab47..c40b -> 28192 B / 3a192ca5..4646; lean-svm pin 955345a unchanged) -------
+# Review: proof-ledger/REVIEW-362edcb.md. Checker at 362edcb before: 20 same, 0 changed, 15 missing-unreviewed, 192 ok,
+# 533 WEAKER. All 15 moved rows are review-stale only: their pinned replacements have identical statement text and
+# section ctx (ef1d4c6 -> 362edcb); explain_tdeps lists only handleCloseReceipt (body), ClosePos (new), EVT_INS_CLOSE /
+# MAGIC_CLOSED (dropped from the INDEXED closure because the indexer does not follow the dotted `closeAction.run`; tool
+# gap, predates: `cancelAction.runEntry` is not followed either) and, for the ELF row, expectedElfSize /
+# expectedSha256Hex. None of the 15 rows is about Op 3. Plus 4 CloseReceipt rows restored (WEAKER since ca1d7ab).
+_PK = "ef1d4c6..362edcb re-review (#232 Op 3 -> Query.Close; lean-svm 955345a unchanged): "
+_C3 = ("statement text and section ctx identical; explain_tdeps (ef1d4c6 -> 362edcb): only handleCloseReceipt's body "
+       "changed (reached through InsuranceModule.dispatch; ClosePos new; EVT_INS_CLOSE / MAGIC_CLOSED leave the indexed "
+       "closure because the indexer does not follow `closeAction.run`). This row is not about Op 3. Our ELF diff "
+       "(old 2e5dab47.. vs new 3a192ca5.., llvm-objdump, branch/call offsets normalised): the only code change is the "
+       "Op 3 handler (+ the zeroWords helper moved), same check order and error codes, same tombstone bytes / lamport "
+       "drain / event; every other op identical up to offsets. ")
+_last = {r[0]: r for r in R}
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists",
+             "TypedInsRequestCloseExists.handleRequestWithdrawK_exists",
+             "TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
+             "TypedInsCancelExists.ins_cancel_dispatch_exists",
+             "TypedCancelRequeue.ins_cancel_request_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PK + _C3 + "Verdict kept || " + _r[:900])
+_o, _n, _v, _r = _last[V + "TypedCertifiedInsuranceModule.entry_ok_iff"]
+add("TypedCertifiedInsuranceModule.entry_ok_iff", _n, _v,
+    _PK + "certified_insuranceModule_withdraw_sound " + _C3 + "ELF re-pinned 27944 B / 2e5dab47..c40b -> 28192 B / "
+    "3a192ca5..4646 (TypedCertifiedInsuranceModule:13-14, TypedCertifiedIndex:69/84); hash matches a local build of "
+    "362edcb (build-tree/bc2a0c6/src, clean), not built by this review. r16 mainnet insurance is still 85709e4's "
+    "28056 B / 6602dad3.. Verdict kept || " + _r[:400])
+_F = "PromiseInsBufDelayedExitFwd."
+_IC = _F  # InsuranceContract.lean declares namespace PromiseInsBufDelayedExitFwd
+_AIS = "AbstractInsuranceSpecs.compiled_closeReceipt_auth"
+_CL = ("362edcb close path: close_refines (FWD:450; S : StrictInput.Prefix 2 c (cancelMetas receipt owner q) sg ix pid, "
+       "tag : ix[0] = 3) gives the full Outcome of InsuranceModule.dispatch on the serialized Agave tx: success <-> "
+       "closeContract.Enabled and executeChainTxn accounts = closeContract.commit (else unchanged). close_enabled "
+       "(IC:320) is the iff: 1 <= ix.size, owner.lamports + receipt.lamports < 2^64, receipt != owner, both metas "
+       "writable, owner IN sg, receipt owned by pid, data.size = 136, magic = INSR, rec.owner = owner, shares = 0. "
+       "closeContract = .seq (.words receipt closeWrites) (.transfer receipt owner receipt.lamports), so commit gives "
+       "owner.lamports' = owner + receipt (rule (c) rent reclaim; derivable from close_refines + Contract.apply / "
+       "commit, no named lemma) and close_step_reaped (FWD:458) gives receipt = none. close_verified (FWD:424) "
+       "gives the memory post (Query.Close.Written: closeWrites = 16 zero words + word 0 = 0x44454144, owner "
+       "lamports sum, receipt 0) within the dirty footprint. Query.Close premises all discharged: Safe = close_layout, "
+       "Bounded = close_bounded, time = a receipt-lamports read used as the clock (slot ignored), route = "
+       "dispatch_eq_of_opcode. Prefix 2 = AgaveTxBounds + first two keys distinct (trailing copies allowed); any "
+       "writable flags (QueueShape) and signer list. close_checked (FWD:483) links to the pinned ELF under "
+       "CheckedArtifact + CheckedCursorRuntimeObligations, the same shape as cancel_checked. ")
+add("TypedInsRequestCloseExists.ins_closeReceipt_dispatch_exists",
+    [_F + "close_refines", _IC + "close_enabled", _F + "close_step_reaped", _F + "close_verified"], "STRONGER",
+    _PK + "RESTORED. " + _CL + "Against 1fe22d9 CloseHyps/ClosePost: dispatch ok under the guards -> same (iff now, "
+    "plus the failure side); ClosePost magic=DEAD / data zero / receipt lamports 0 / owner = sum / frame -> "
+    "close_verified Written + dirty, and close_refines commit (receipt reaped, owner credited exactly). Old premises "
+    "map 1:1 (parsed / Prefix 2 + tag, wRec / wOwn / signer / ownRec / lenRec / magic / ownKey / shares0 / fitLam / "
+    "close_enabled); old pend0 (pending = 0, NOT checked by the handler) is dropped, and layRec / fitZero / fitMag / "
+    "fitOwnLam / fitRecLam / layOwnH / layRecH / disj* are discharged by the serialized entry. Was WEAKER since ca1d7ab")
+add("TypedInsRequestCloseExists.handleCloseReceipt_exists",
+    [_F + "close_verified", _F + "close_refines", _IC + "close_enabled"], "SUBSUMED-HELPER",
+    _PK + "RESTORED as handler row (precedent: handleRequestWithdrawK_exists). close_verified routes dispatch to "
+    "handleCloseReceipt (dispatch_eq_of_opcode) and validates it at every sp, so the handler run is the dispatch run. "
+    + _CL + "Old pend0 premise dropped. Was WEAKER since ca1d7ab")
+add("TypedWithdrawQueueNiAgave.insClose_requires_owner_signer",
+    [_AIS, _F + "close_refines", _IC + "close_enabled"], "EQUIVALENT",
+    _PK + "RESTORED (precedent: pvCancel_requires_owner_signer, 8e8e9c3). Handler level, any input: "
+    "compiled_closeReceipt_auth (AbstractInsuranceSpecsModel.lean:164; statement unchanged since before ef1d4c6, "
+    "proof redone in 362edcb) concludes from a successful handleCloseReceipt: parseStrict2 ok, owner slot signer flag "
+    "set, receipt owned by the program, magic INSR, receipt.owner field = owner slot key, shares = 0. Tx level: "
+    "close_refines + close_enabled give owner IN sg and rec.owner = owner on success. Residual: the old statement "
+    "took only AgaveTxBounds (any metas); the tx-level form needs Prefix 2 (receipt != owner). An aliased pair is a "
+    "dup marker, so parseStrict2 rejects it (109) and the old conclusion was vacuous there; the glue "
+    "'serializeTx + parseStrict2 ok -> Prefix 2' is not stated. No user money effect. Was WEAKER since ca1d7ab")
+add("TypedModuleMathAndIns.insModule_close_requires_empty_receipt", [_AIS, _IC + "close_enabled"], "STRONGER",
+    _PK + "RESTORED (ledger catch-up; the replacement predates 362edcb, 362edcb only re-proves it). "
+    "compiled_closeReceipt_auth concludes everything the old row did (parseStrict2 ok; signer flag readU8 != 0 = "
+    "isSigner; receipt.owner field = owner key; shares = 0) plus receipt owned by program, magic INSR and the DEAD "
+    "stamp (under 5 no-wrap/disjointness side conditions). close_enabled adds the tx-level iff. Was WEAKER since ca1d7ab")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
