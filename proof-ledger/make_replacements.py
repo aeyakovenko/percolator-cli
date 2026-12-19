@@ -3694,8 +3694,8 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 # Ops 7/8 dispatch/ok_sound re-stated over sPreCpi S cpiH for ANY CPI handler; Verify-only, ELF unchanged) ----------------
 # Review: proof-ledger/REVIEW-9b54e80.md. Checker before: 19 same, 0 changed, 2 missing-unreviewed (op7/op8 stale pins),
 # 212 ok, 527 WEAKER. Erratum to REVIEW-a148dd5: the a148dd5 *_ok_sound were over sigma S = serializeTx, whose cpiHandler
-# is lean-svm defaultCpiHandler (rc = 1 for any program other than System / SPL Token, Runtime.lean:1165), so the
-# matcher CPI in cpiVaultAmmExit always failed and hOk (dispatch = .ok) was unsatisfiable: vacuous. Now for all cpiH
+# is lean-svm defaultCpiHandler (rc = 1 for 1-byte data [3]/[4] on every program key: unknown -> (1, mem), System needs
+# >= 4 bytes, SPL op 3 needs 9, op 4 unhandled; sysInvokeSignedC returns .err rc), so the matcher CPI in cpiVaultAmmExit always failed and hOk (dispatch = .ok) was unsatisfiable: vacuous. Now for all cpiH
 # (cpiH := defaultCpiHandler recovers the old statement): equal-or-stronger, non-vacuous. Vault exit rows: hPartial gap
 # closed (full_cpi_* for 0 < pay from the same pre-state premises + hFull + hLamFit; full_zero_* for pay = 0 but over
 # the assumed withdrawClock execution `time`, as partial withdrawVault_zero_*); VaultClockReady unchanged, idle-only
@@ -3727,7 +3727,7 @@ for _old, _news, _why in (
          ["PromiseVaultDelayedExitFwd.vault_request_amm_exit_ok_sound",
           "PromiseVaultDelayedExitFwd.vault_request_amm_exit_dispatch"],
          "vault_request_amm_exit_ok_sound / _dispatch now over sPreCpi S cpiH for every CPI handler. ERRATUM a148dd5: the "
-         "pinned ok_sound was over sigma S (defaultCpiHandler: rc = 1 for the matcher CPI), so its hOk was unsatisfiable and the "
+         "pinned ok_sound was over sigma S (defaultCpiHandler: rc = 1 for the 1-byte [3] CPI on every program key, System/SPL included), so its hOk was unsatisfiable and the "
          "a148dd5 'PARTIAL restore' rested on a vacuous theorem; it is non-vacuous only from 9b54e80. Conclusion unchanged "
          "(RequestAmmExitOk, all baseline conjuncts). Still WEAKER: LocalTxSetup + 5 <= ms.length premise vs any-input baseline; "
          "stops at the cpiVaultAmmExit handoff (no matcher effect)"),
@@ -3735,7 +3735,7 @@ for _old, _news, _why in (
          ["PromiseVaultDelayedExitFwd.vault_cancel_amm_exit_ok_sound",
           "PromiseVaultDelayedExitFwd.vault_cancel_amm_exit_dispatch"],
          "vault_cancel_amm_exit_ok_sound / _dispatch now over sPreCpi S cpiH for every CPI handler. ERRATUM a148dd5: vacuous "
-         "there (defaultCpiHandler rejects the matcher CPI, so hOk unsatisfiable); non-vacuous from 9b54e80. Conclusion unchanged "
+         "there (defaultCpiHandler gives rc = 1 for the 1-byte [4] CPI on every program key, so hOk unsatisfiable); non-vacuous from 9b54e80. Conclusion unchanged "
          "(AmmExitAccountsOk + totalPendingShares = 0). Still WEAKER: LocalTxSetup premise; stops at the cpiVaultAmmExit handoff")):
     _o = V + _old
     _pr = _prev23.get(_o)
