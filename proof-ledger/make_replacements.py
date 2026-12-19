@@ -3343,6 +3343,18 @@ _PK3 = ("ae05eee..caf9b3f re-pin (withdraw_cpi_settled strictly stronger since 4
 for _old, _news, _verdict, _reason in [r for r in R if r[3].startswith(_PK2)]:
     add(_old, _news, _verdict, _PK3 + _reason)
 
+# ---------------- caf9b3f..9b61529 (#239 item 1: lean-svm 5196e53 -> 5430cfc, CPI writeback lifted to
+# HandlerCpiForwarded.CpiWriteback.of_forwarded{,_words2_spl}; proof-only, ELF unchanged) ----------------
+# Review: proof-ledger/REVIEW-9b61529.md. Re-pin of the same 10 rows. withdraw_cpi_settled / withdraw_cpi_checked
+# statement + ctx byte-identical. tdeps fp moved only by (a) coreWithdrawBody / splWithdrawScope deleted and
+# withdrawFullContract now naming PromiseCoreDebitFwd.coreDebitContract / coreSplScope directly (bodies textually
+# identical; the old rfl bridges), (b) checker short-name artifacts: AccountDb leaves and PromiseLinkedCoreCpi.nested
+# (unchanged file) enters the reachable set. Verdict unchanged. Compile-gated on proofs-9b61529.
+_PK4 = ("caf9b3f..9b61529 re-pin (stmt+ctx identical; withdrawFullContract inlines coreDebitContract/coreSplScope, "
+        "textually identical to the removed coreWithdrawBody/splWithdrawScope; rest checker short-name artifacts). ")
+for _old, _news, _verdict, _reason in [r for r in R if r[3].startswith(_PK3)]:
+    add(_old, _news, _verdict, _PK4 + _reason)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
