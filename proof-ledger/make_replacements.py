@@ -3453,6 +3453,26 @@ for _old, _news, _verdict, _reason in list({r[0]: r for r in R}.values()):
     if _old in _M232 or any((n if n.startswith("Percolator") else V + n) in _M232 for n in _news):
         add(_old, _news, _verdict, _P232 + _reason)
 
+# ---------------- 74c779d..e37bfd9 (#232/#203: PercolatorVault Op 5 RequestWithdrawVault / Op 6 CancelWithdrawVault
+# rebuilt on lean-svm Query.Update2 (requestQuery/requestCompute/requestClock, cancelQuery/cancelCompute); new log64
+# events 65/66; vault ELF re-pinned 69264 348d43ad -> 70640 3e79c6b2; legacy Entry/commitStep/fwd_* kit of
+# PromiseVaultDelayedExitFwd replaced by Update2.verify + requestWithdrawVault_/cancelWithdrawVault_{bounded,safe};
+# lean-svm 5430cfc unchanged) ----------------
+# Review: proof-ledger/REVIEW-e37bfd9.md. Checker before: 19 same, 0 changed, 3 missing-unreviewed, 210 ok, 528 WEAKER.
+# All 3 replacement targets are statement-identical 74c779d -> e37bfd9 (indexer: no theorem statement changed in the
+# commit); fingerprints moved only through handleRequestWithdrawVault / handleCancelWithdrawVault and the vault ELF
+# pin defs. Single-fault behaviour (codes, writes) unchanged; only multi-fault first-error order and the added
+# events differ (see review). Verdicts unchanged. Compile-gated on proofs-e37bfd9.
+_P232b = ("74c779d..e37bfd9 re-pin (#232 Vault Ops 5/6 -> Query.Update2, ELF 3e79c6b2; stmt identical; same "
+          "single-fault codes/writes, multi-fault order + log64 65/66 added). ")
+_M232b = {V + n for n in (
+    'TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_sound',
+    'PromiseCompBackwardSafety.pvCancel_requires_owner_signer',
+    'PromiseVaultDelayedExitFwd.vault_cancel_withdraw_exists')}
+for _old, _news, _verdict, _reason in list({r[0]: r for r in R}.values()):
+    if _old in _M232b or any((n if n.startswith("Percolator") else V + n) in _M232b for n in _news):
+        add(_old, _news, _verdict, _P232b + _reason)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
