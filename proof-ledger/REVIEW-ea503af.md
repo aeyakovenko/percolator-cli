@@ -64,7 +64,8 @@ typed post-state is `bilatMktGen M LL LS qty redL redS`, with both legs re-synce
 
 **Soundness:**
 - The added lines contain no `sorry` / `axiom` / `admit` / `native_decide` / `implemented_by` / `extern` / `unsafe`.
-- The theorem is not vacuous: the witness instantiates it.
+- **Satisfiability:** the witness shows the arithmetic premises are jointly satisfiable. This commit does not exhibit a
+  state inhabiting `Duo` / `QFrame` / `SyncFits`; the same holds for the old `bilateralReduceCore_fwd`.
 
 **What it adds over the source:**
 - With one side flattening, the remainder check is skipped.
@@ -77,7 +78,11 @@ typed post-state is `bilatMktGen M LL LS qty redL redS`, with both legs re-synce
    otherwise.
    - The only general forward lemma is still `sideCapAndRed_fwd` (`KF:557`). It covers `oi = raw` only
      (`sideCapAndRedU64 oi oi …`).
-   - `sideCapAndRedU64_spec` (`AbstractCensorshipBounds.lean:235`) is backward.
+   - `sideCapAndRedU64_spec` (`AbstractCensorshipBounds.lean:235`) is backward (it assumes `= .ok red`).
+   - Its `qty·raw ≤ red·oi` bounds `red` from **below**. That is the ADL-ratio direction, which
+     `postAdl_close_preserves_adl_min` (`:260`) uses.
+   - `hInv` needs the opposite, **upper** bound (`red − qty ≤ raw − oi`). No lemma states it.
+   - The full `git grep sideCapAndRed` over `Percolator/Verify` at ea503af finds nothing else.
 2. `hInv` derived from (1).
 3. `qty = legCloseCap(taker) ≤ legCloseCap(counterparty)` as the premise, so that `full` follows.
 4. A general conclusion that the counterparty remainder may be 0-cap and stays counted.
@@ -178,7 +183,8 @@ fingerprint moved.
 >    `Kernels.lean:918` require taken as a premise. The #236 rounding fact is exactly that this holds for what
 >    `tradeCore` passes in.
 >    - Please add an ADL-side forward spec of `sideCapAndRedU64`: snap `red = rLeg` at `qty = cap`, and
->      `red = ⌈qty·raw/oi⌉` otherwise. Today only `sideCapAndRed_fwd` at `oi = raw` exists.
+>      `red = ⌈qty·raw/oi⌉` otherwise. Today only `sideCapAndRed_fwd` at `oi = raw` exists. The backward
+>      `sideCapAndRedU64_spec` gives only the lower bound `qty·raw ≤ red·oi`, not the upper bound `hInv` needs.
 >    - Derive `hInv` from it via `⌈q(raw−oi)/oi⌉ ≤ raw−oi` and `⌈r(raw−oi)/raw⌉ ≤ raw−oi`.
 > 2. **The premise and the conclusion.** State the theorem with `qty = legCloseCap(taker) ≤ legCloseCap(counterparty)`,
 >    so that `full` follows. Conclude in general that the counterparty's remainder may be 0-cap. Today the witness
