@@ -3390,6 +3390,69 @@ add("TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds",
     "handleWithdrawVault moved (+1 data_len guard on vaultPfl, the same check pvDepositMktCount already makes later "
     "with the same error), proof skips 2 more steps (iterate 42 -> 44). Meaning unchanged.")
 
+# ---------------- 38314b3..74c779d (#232 refactor: InsuranceModule withdrawCompute rebuilt as a Query.Scalar spec
+# (withdrawComputeSpec; run inlined, eval = spec.eval, run_eq proof); dead program helpers exitCapLimit /
+# commitExitQueue / marketCash (no program caller at 38314b3) and their Verify lemmas deleted (marketCash_run,
+# Kit.exitCapOfRun, Kit.commitExitFrame, Kit.withdrawCooldown, local macro commitExitPost%); boring_99 asserts exact
+# codes; insurance ELF pin d7bb33e1 unchanged; lean-svm 5430cfc unchanged) ----------------
+# Review: proof-ledger/REVIEW-74c779d.md. Checker before: 19 same, 19 changed, 28 missing-unreviewed, 166 ok, 528 WEAKER.
+# 44 moved decls (rows or replacement targets): 43 statement-identical (ctx moved only by the deleted commitExitPost%
+# macro in AbstractInsuranceSpecs); explain_tdeps: the ONLY moved reachable defs are withdrawCompute{,Run,Eval,Spec}
+# and the deleted withdrawCheckCd* / withdrawCap* / withdrawGates*. 1 statement change:
+# handleWithdrawK_rejects_below_minPayout hMin `withdrawComputeEval v slot` -> `(withdrawCompute v slot).eval`; the old
+# def was withdrawCompute's eval field, and Scalar.valid (run s = result s eval, result injective) fixes eval from run,
+# which is the same check sequence -> same function, EQUIVALENT. Verdicts unchanged. Compile-gated on proofs-74c779d.
+_P232 = ("38314b3..74c779d re-pin (#232 withdrawCompute -> Query.Scalar spec; dead exitCapLimit/commitExitQueue/marketCash "
+         "removed; stmt identical except rejects_below_minPayout hMin over the same eval; Op 2 behaviour unchanged). ")
+_M232 = {V + n for n in (
+    'AbstractInsuranceSpecs.Kit.withdrawalRun',
+    'AbstractInsuranceSpecs.combinedInsTrace_refines_insPoolTrace',
+    'AbstractInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot',
+    'AbstractInsuranceSpecs.compiled_deposit_binds_marketId',
+    'AbstractInsuranceSpecs.compiled_deposit_pricing_and_cpi',
+    'AbstractInsuranceSpecs.compiled_insDeposit_refines_insPoolStep',
+    'AbstractInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId',
+    'AbstractInsuranceSpecs.compiled_requestWithdraw_locks_timer',
+    'AbstractInsuranceSpecs.compiled_requestWithdraw_requires_delay',
+    'AbstractInsuranceSpecs.compiled_withdraw_consumes_pending',
+    'AbstractInsuranceSpecs.compiled_withdraw_timer_gate',
+    'AbstractInsuranceSpecs.depositSpec_of_run',
+    'AbstractInsuranceSpecs.insuranceModule_depositK_rejects_truncated_minShares',
+    'AbstractInsuranceSpecs.insuranceModule_deposit_enforces_ix_len',
+    'AbstractInsuranceSpecs.insuranceModule_initPool_enforces_rent_floor_168',
+    'AbstractInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap',
+    'AbstractInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId',
+    'AbstractInsuranceSpecs.moduleInsStep_refines_insPoolTrace',
+    'AbstractInsuranceSpecs.withdraw_exact_payout_nonzero',
+    'PromiseCompBackwardSafety.handleWithdrawK_minPayout_enforced',
+    'PromiseCoreMktInsLaw.core_op_mktStepLaws',
+    'PromiseCoreMktInsLaw.law_of_insRel',
+    'PromiseCoreMktInsLaw.law_withdraw',
+    'PromiseCoreMktInsLaw.market_post',
+    'PromiseInsBufDelayedExitFwd.cancel_verified',
+    'PromiseInsBufDelayedExitFwd.close_refines',
+    'PromiseInsBufDelayedExitFwd.close_step_reaped',
+    'PromiseInsBufDelayedExitFwd.close_verified',
+    'PromiseInsBufDelayedExitFwd.handleWithdrawK_rejects_below_minPayout',
+    'PromiseInsBufDelayedExitFwd.ins_buf_cancel_and_rerequest_exists',
+    'PromiseInsBufDelayedExitFwd.ins_buf_cancel_exists',
+    'PromiseInsBufDelayedExitFwd.request_dispatch',
+    'PromiseInsBufDelayedExitFwd.request_forward',
+    'PromiseInsBufDelayedExitFwd.request_verified',
+    'PromiseInsBufDelayedExitFwd.withdraw_zero_checked',
+    'PromiseInsBufDelayedExitFwd.withdraw_zero_refines',
+    'PromiseInsBufWithdrawCpi.withdraw_cpi_checked',
+    'PromiseInsBufWithdrawCpi.withdraw_cpi_settled',
+    'PromiseInsuranceTxSpecs.tx_buffer_pool_withdraw_cpi_op25',
+    'PromiseInsuranceTxSpecs.tx_insWithdraw_refines_insPoolStep',
+    'PromiseInsuranceTxSpecs.tx_withdraw_consumes_pending',
+    'PromiseInsuranceTxSpecs.tx_withdraw_exact_payout',
+    'PromiseInsuranceTxSpecs.tx_withdraw_timer_gate',
+    'TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_sound')}
+for _old, _news, _verdict, _reason in list({r[0]: r for r in R}.values()):
+    if _old in _M232 or any((n if n.startswith("Percolator") else V + n) in _M232 for n in _news):
+        add(_old, _news, _verdict, _P232 + _reason)
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
