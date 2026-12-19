@@ -8,7 +8,8 @@ This review covers one upstream commit:
     and `PromiseInsBufWithdrawFwd` (−26 net).
   - lean-svm moves from 5a1e7ed to 5b2e20c:
     - d28cc60 "Prove query reads against mapped account lengths on every path" holds the #235 work.
-    - 59816bd and 5b2e20c are CPI caller-record work (`CalleeOrdered`, `CalleeImage`, `CalleePacket`).
+    - 59816bd and 5b2e20c are CPI caller-record work (`CalleeOrdered`, `CalleeImage`, `CalleePacket`). We read these as a
+      stat only, apart from the two lemmas that accb07b uses.
     - Every lean-svm change is under `LeanSVM/Verify/`. `Runtime.lean` and the compiler are untouched.
 
 ```
@@ -42,7 +43,7 @@ Abbreviations: `Q` = lean-svm `LeanSVM/Verify/Query.lean`, `QU` = `QueryUpdate.l
   PROOFS.md:1575-1576: "The general `SvmState` memory model still gives total reads."
 - Withdraw (op 2) and every other `SolanaM` handler (vault, reward, Core) carry no read-bound obligation. An unguarded
   Withdraw would still verify.
-- The ELF transfer still assumes `CheckedCursorRuntimeObligations`.
+- The ELF transfer still assumes `CheckedCursorRuntimeObligations`. That is upstream's own statement (PROOFS.md:1576). lean-svm has discharge lemmas (`StrictElfDischargeCursor.lean:133`); we did not check whether Percolator applies them.
 
 **The #235 done-criterion:**
 - Met for RequestWithdraw, in the weaker "¬ bounded" form.
@@ -59,15 +60,15 @@ to prove it never reads there.**
 | `Query.Fits` | `abbrev Fits (off) (width) := off.toNat + width ≤ ABI.maxPermittedDataIncrease.toNat`. It depended on neither the account nor `data_len`. | Q:25 `def Fits (x : Inputs ι) (i : ι) (off : UInt64) (width : Nat) : Prop := AccountRegion.fits (UInt64.ofNat (x.acct i).data.size).toNat off.toNat width`, i.e. `off + width ≤ data.size` (AR:19). |
 | `Decodes` (Q:68) | `byte` / `tag` / `word : ∀ i o, Fits o n → load… = .ok (byteArrayRead…)`, which covered the growth window. | The same fields, now under `Fits x i o n`. `key` now needs `Key.fits x k` for `.field`. There is no promise past `data.size`. |
 | `Query` structure | `valid : Decodes … → run p s = result s (eval x)` | Q:90 adds `bounded : Inputs ι → Prop`. Q:91 is `valid : ∀ {x p s}, Decodes len x p s → bounded x → run p s = result s (eval x)`. `bind` threads bounded along the executed path: `q.bounded x ∧ ∀ a, q.eval x = .ok a → (f a).bounded x`. `branch` takes only the taken side. `byte` / `tag` / `word` contribute `Fits x i o n`. |
-| `Update.Bounded` / `ByteUpdate.Bounded` | — | QU:41 is `∀ x, len.toNat ≤ x.ix.size → u.read.bounded x` (every input). QueryByte.lean:26 is the analogue. These are **required premises** of `Update.verifySlots` (QU:122), `Update.verify` (QU:164), `ByteUpdate.verify` (QueryByte.lean:68) and `QD.run_eq` (QD:103). |
-| `serializeTx_data_byte_padded` | W:838 covered every `i < data.size + maxPermittedDataIncrease` and read 0 past the data. | **Deleted.** `serializeTx_data_byte` (W:839) now covers `i < data.size` only, and `QD.decodeSlots` uses it. |
+| `Update.Bounded` / `ByteUpdate.Bounded` | — | QU:41 is `∀ x, len.toNat ≤ x.ix.size → u.read.bounded x` (every input). QueryByte.lean:26 is the analogue. These are **required premises** of `Update.verifySlots` (QU:122), `Update.verify` (QU:164) and `ByteUpdate.verify` (QueryByte.lean:68). `QD.run_eq` (QD:103) takes the per-query `q.bounded x` instead. |
+| `serializeTx_data_byte_padded` | W:838 covered every `i < data.size + maxPermittedDataIncrease` and read 0 past the data. | **Deleted.** `serializeTx_data_byte` (W:839) now covers `i < data.size` only. `QD.decodeSlots` now gets its data bytes from `(fact i).data` (`slotFacts`), which is in-bounds only. |
 | Negative lemma | — | Q:190 `empty_word : (x.acct i).data.size = 0 → ¬ (word i 0).bounded x` ("No part of the growth reserve is readable"). |
-| `AccountRegion` (new, AR) | — | Defines mapped vs reserved, `load` (AR:22, `off + width ≤ mapped`), and `store` with grow-to-limit for writable, owned accounts. Its only consumers are `Q.Fits` (through `AR.fits`), `Fits.load` (Q:30) and `Safe.stores` (QU:50). **It is not wired into execution:** `Runtime.lean` is not in the diff, and `loadU64` is still `rawLoadU64 (ptr + off)` (Runtime.lean:4014). |
+| `AccountRegion` (new, AR) | — | Defines mapped vs reserved, `load` (AR:22, `off + width ≤ mapped`), and `store` with grow-to-limit for writable, owned accounts. Its only consumers are `Q.Fits` (through `AR.fits`), `Fits.load` (Q:31) and `Safe.stores` (QU:50). **It is not wired into execution:** `Runtime.lean` is not in the diff, and `loadU64` is still `rawLoadU64 (ptr + off)` (Runtime.lean:4014). |
 
 **What is unchanged and still total:**
 - `slotByte` still returns `0` past the data: `else if off < 88 + data.size then byteArrayRead data (off - 88) else 0`
   (W:337-338).
-- `readAccsMem_at` is still public.
+- `readAccsMem_at` (W:515) is `private`. Raw `SolanaM` proofs reach these bytes through `rawLoad*` on the serialized state.
 - Any proof that unfolds raw memory, rather than going through `Decodes`, can still show a past-`data_len` load
   succeeding with 0. `marketCash_run` is the live example (§2).
 
@@ -85,7 +86,7 @@ dropped from `Fits`, `Decodes` and the serializer lemma. Ask 1 ("a load past it 
 | Op 4 `RequestWithdraw` (`requestAction` / `quote`, IM:796-840) | `Query.Update.verifySlots … (request_bounded _)` (`PromiseInsBufDelayedExitFwd.lean:276`) | **Yes.** `request_bounded` (IC:176) is `(requestAction k).Bounded` over all inputs, proved by `svm_query_bounds`. By hand-read: every pool read follows `size pool >= InsPoolOff.size`, every receipt read follows `size receipt == InsRecOff.size`, and the market tag / word / `navQuote` reads sit inside `branch (owner && size mkt >= MktOff.size)`. That agrees with the proof; **not built by us**. |
 | Core op 14 `StartWindDown` (`windDownAction`) | `windDownAction.verify layout bounded …` (`RefineWindDown.lean:45`) | **Yes**, through `PromiseWindDown.bounded` (`PromiseWindDown.lean:30`). |
 | Op 5 `CancelWithdraw` (`RecordAction`) | `Record.verifySlots` | **No obligation**: `RecordAction` gained no `bounded` premise. It is length-safe by construction: `SolanaM.require (dataLen == size)` precedes the magic load (lean-svm `RecordAction.lean:31-32`). |
-| Op 2 `Withdraw` (`handleWithdrawK` / `marketCash`, IM:643) | Raw `SolanaM` | **No obligation.** `marketCash_run` (AIS:15) is unchanged. It is a total value equation for **any** `SvmState`: `.ok (if eligible && s.readU32 (m+magic) == … then s.readU64 (m+off) else 0)`, built from `rawLoadU32` / `rawLoadU64`. An unguarded `marketCash` (with `eligible := true` hoisted, the pre-dae6a4c shape) would satisfy the same equation, and every Withdraw row would still verify. |
+| Op 2 `Withdraw` (`handleWithdrawK` / `marketCash`, IM:643) | Raw `SolanaM` | **No obligation.** `marketCash_run` (AIS:15) is unchanged. It is a total value equation for **any** `SvmState`: `.ok (if eligible && s.readU32 (m+magic) == … then s.readU64 (m+off) else 0)`, built from `rawLoadU32` / `rawLoadU64`. The pre-dae6a4c body hoisted every load of the `&&` chain, and it had the same value equation: REVIEW-dae6a4c found every Withdraw row `stmt_same` across the fix. So an unguarded Withdraw still verifies. |
 
 **Done-criterion: "the unguarded pre-dae6a4c handler should fail to prove its success claim on a closed market"**
 - `unguardedMarketNav` (IC:247) is a hand-written replica, not the real old handler.
@@ -94,8 +95,9 @@ dropped from `Fits`, `Decodes` and the serializer lemma. Ask 1 ("a load past it 
   - Nothing uses it.
 - `unguardedMarketNav_unbounded` (IC:254): on a 0-byte market the probe is `¬ bounded`.
 - `reaped_market_bounded_gap` (IC:263) pairs that with `request_bounded` for `c.accts mkt = none` and `9 ≤ ix.size`.
-- So the old RequestWithdraw could not obtain `Update.Bounded` and could not use `verifySlots`. That is the **Request
-  half of the criterion, in "¬ bounded" form**. It is not a lemma that the old handler's `run` faults.
+- **Inferred:** the old RequestWithdraw could not obtain `Update.Bounded`, so it could not use `verifySlots`. The witness
+  lemmas cover only the probe fragment, not the whole old `quote`. That is the **Request half of the criterion, in
+  "¬ bounded" form**. It is not a lemma that the old handler's `run` faults.
 - **The Withdraw half of the criterion is not met.** The #234 / #235 Withdraw fix is still distinguishable only by the
   svm-runner test 75 on `mainnet_svm()`.
 
@@ -131,7 +133,8 @@ What changed in `PromiseInsBufWithdrawFwd.lean`:
 - The ledger agrees: 0 rows moved.
 
 **`withdraw_forwarded` has no caller.** `git grep` finds only its definition. This is the same "lemma with no caller"
-shape as #228 item 1.
+shape as #228 item 1. It also takes mid-run premises: `wire` on the CPI states `v` / `u`, `priv`, and the marshal
+`run`. That is #228 item 2 again.
 
 What this means for the two issues:
 - **#228:** neither ask is met. `linked_withdraw` / `delayed_settlement` still take `CoreReady →` and `FundedSite →`, and
@@ -145,7 +148,9 @@ The 10 insurance / buffer exit rows stay WEAKER. The change is a −26 LOC tidy-
 - **No pin changed.** No program file changed, and no `TypedCertified*` file is in the diff.
 - The lean-svm compiler did not change: everything in 5a1e7ed..5b2e20c is `LeanSVM/Verify/*`.
 - The insurance ELF is still 27,944 B / `2e5dab47…c40b`. The other 11 pins are as in REVIEW-dae6a4c §2.
-- A deployment at accb07b would be byte-identical to dae6a4c.
+- **Inferred, not built:** a deployment at accb07b would be byte-identical to dae6a4c. The `run` projections of the Query
+  primitives (`Query.lean` is program-side code even though it sits under `Verify/`) are textually unchanged, and no pin
+  moved.
 
 ## 6. Ledger (Q6)
 
