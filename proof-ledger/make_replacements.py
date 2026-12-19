@@ -3578,6 +3578,43 @@ for _old, _new, _verdict, _why in (
     add(_old, [_new], _verdict, "f24f347..44b620b (#241 capNav tie): " + _why
         + (" || prior: " + _pr[2] + ": " + _pr[3] if _pr else ""))
 
+# ---------------- 44b620b..4e85373 (#230 "Fixes": Vault Op 3 paying path via Query.CpiUpdate2.verify_cpi +
+# CpiWriteback.of_forwarded_words2_spl; legacy linked_withdraw / delayed_settlement / paying_reaches_core / dust_burn /
+# idle_reaches_core / Paid / MarketChecks DELETED; new withdrawVault_cpi_{writeback,validates,settled,checked},
+# VaultCoreLedger / VaultClockWitness / CollatFreshFor, delayed_settlement_of_ledger; Verify-only, ELF unchanged) ----------------
+# Review: proof-ledger/REVIEW-4e85373.md. Checker before: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER
+# (clean only because the 7 vault exit rows carried no pins). Admitted / CalleeFunds / post-call ExitGate are gone
+# (Admitted proved via collat_invoke against Registered.dispatch = Core.dispatch; exit gate is pre-state pflExitGate;
+# collat_post_pfl_exit_gate hRead discharged from the writeback). Not restored: (1) VaultClockWitness (:641) assumes the
+# withdrawClock run (fresh NAV + spot scan = old MarketChecks), never constructed, not even for idle (idle_reaches_core
+# discharged it at 44b620b); (2) CollatFreshFor (:538) is universally quantified over the marshalled callee (vs.length = 7
+# allowed, cs.slot free: lean-svm premises are memory-only), so it fails for any active non-flat leg (Kernels.lean:397) -> the
+# "open 0 < m <= 8" claim is vacuous, coverage idle-only; (3) hPartial (burn < receipt.shares) on every new theorem: full
+# exit with receipt close + rent refund has NO forward theorem (was in Ready.burned/closeReceipt at 44b620b). Pinned so drift
+# trips the checker. Compile-gated on proofs-4e85373 (nothing compiled here).
+_P20 = ("44b620b..4e85373 (#230 verify_cpi, Verify-only, ELF unchanged): replacements PromiseVaultPayFwd."
+        "withdrawVault_cpi_settled (:2421) / _checked (:2671) / delayed_settlement_of_ledger (:2888) / withdrawVault_zero_checked "
+        "(:398). FIXED vs efc1e78 residual: Admitted, CalleeFunds, post-call ExitGate, site/staged existentials, cpiHandler premise "
+        "(Registered.dispatch = Core.dispatch, collat_invoke, hRead discharged); conclusions now exact chain-level debits/credit, "
+        "LedgerFunds, Protects, ELF lift. Still WEAKER vs the 1fe22d9 rows: (1) VaultClockWitness (:641) assumes withdrawClock "
+        "succeeds (NAV + spot scan, old MarketChecks), never discharged even for idle; (2) CollatFreshFor (:538, in VaultCoreLedger "
+        ":636) quantifies over all marshalled callee states; cs.slot is free (lean-svm ValidSerializedInput/AccountImage/MemStackOr "
+        "are memory-only) so rSlot == curSlot (Kernels.lean:397) fails for any active non-flat leg: open-portfolio coverage is vacuous (baseline vault_withdraw_delayed_dispatch_general covered 1 <= m <= 8); (3) hPartial "
+        "burn < receipt.shares: full exit / receipt close + rent refund (44b620b Ready.burned full branch :741) has no forward "
+        "theorem (backward only), zero-payout also partial-only and Prefix 11. Delayed path takes post-wait ledger premises (as insurance). "
+        "Source-level verify_cpi + ELF lift; compile-gated. Still WEAKER")
+_NEW20 = ["PromiseVaultPayFwd.withdrawVault_cpi_settled", "PromiseVaultPayFwd.withdrawVault_cpi_checked",
+          "PromiseVaultPayFwd.delayed_settlement_of_ledger", "PromiseVaultPayFwd.withdrawVault_zero_checked"]
+for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+             "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _NEW20, "WEAKER", _P20 + " || prior: " + _v + ": " + _r[:400])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
