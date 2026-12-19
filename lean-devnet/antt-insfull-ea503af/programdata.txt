@@ -1,0 +1,1 @@
+insurance programdata DpufTBzjECS5FaGawKK1Q7JcPDsWxAUHYFB5HiqjdHr8: 27944 B code space, 72401275 lamports (before the extend: 27944 B, 72401275 lamports)

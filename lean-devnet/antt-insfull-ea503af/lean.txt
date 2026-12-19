@@ -1,0 +1,166 @@
+== ML part 1 under lean
+  [ML/lean] init Ma.ins: cooldown 7 (PDA != market.insuranceAuth)      ERR 506 cu INS:417 Wi8JkTbMx3a4zS5LdtDxPrJ3Ssu1Gz5iSij9od4EZp3pv6aRrQKL9D7U5D9hb8KQTmKzW5oqp6r8MtV89tGA9Yi
+  [ML/lean] init Ma.ins: percolatorProgram = token program [hand]      ERR {"InstructionError":[1,"IllegalOwner"]} cu INS:355 4MfoCTgrmfb9LS5ZoLHuEjKoFRMhTc3VvAE2uXJe1ovA4t7ENmUG4urv7eASQDf5j8Eq8ryr2wkkDSqw3kovNTZ8
+  [ML/lean] init Ma.ins: dex = Mb [hand]                               ERR 501 cu INS:390 5ePMPzbodTAwo4PnBvDH9PLLkBfFDioFYutLd4e8swL6yFwJGCHuSq1f23YkEFDWvQw2URNuiMPLjkRZP7Csdsps
+  [ML/lean] init Ma.ins: quoteMint = MINT2                             ERR 503 cu INS:474 8QgJKgCAnHUywQNWWtcHK5wMHzRNFbusPySW2iYhRQ9D8VAJUH7uVbZn5sgpm6CEL1FTszyS6UENKYXGmFQDdBV
+  [ML/lean] init Ma.ins: market = Mb with Ma's PDA [hand]              ERR 506 cu INS:417 3g5CE3PaxAXCRdQtXweJnVQH4HbKSCxxWpYriW1AeJkHxm6xmrwRiHuN4o7m7MeCUmocRLtBmdQBZQJtWGB1wD7K
+  [ML/lean] init Ma.ins: cooldown 1,512,001 > max (own PDA) [hand]     ERR 103 cu INS:304 2AYX6492aq52J65DsqwKZH5fQvLmTy2E7SUfT7rjdfsfMT9T6KsrkMbUSGHZbEgCpVu66FRUzvyo9iTzQR7uDvmz
+  [ML/lean] init Ma.ins: withdrawDelay 1,512,001 > max (own PDA) [hand] ERR 103 cu INS:306 3zuHJdmuzPYiRbM9z2PSGS9x2jH6THqLKN21DEWT4RN4CLGUG2hX7V12REvELTL1kbTgWBViCtUfr3xKgRZn1Ftp
+  [ML/lean] init Ma.ins: rentLamports 2,039,279 [hand]                 ERR 103 cu INS:308 i9yJgqPfYMzDJRsKkVAuqjK2BJPESAo23NFgKgocHm7vMpyzzVRAwFggTCCvsmmoTeaMTKCDq15ZnMaCZ8qE5xa
+  [ML/lean] init Ma.ins: rentLamports 2,039,280 (< rent-exempt 2,060,160) [hand] ERR 103 cu INS:308 5bb8s3kX1SmjJNUuAArPnhRGuteG4ww6njJBZYWmovNmhvkGr2RkQbTsAHvMMRjGwxezcWjJAPEh3cX9Lzt2ccNz
+  [ML/lean] init Ma.ins: bump + 1 [hand]                               ERR {"InstructionError":[1,"ProgramFailedToComplete"]} cu INS:2760 5x4ivS3NTraHeMMNBnqfW6sWdZjkbBZo56PbJkWG8r4yTdwfWQRzVpWSC8FjHrdqPPZQcWSXcuJBWMo1dQfw3cks
+  [ML/lean] init Ma.buf: poolKind 2 [hand]                             ERR 103 cu INS:302 21WRcu4nF5YPgP9qCSee5KSe6g7wLDt3gemGJ1AB2Na4X9X7PTPsuEDYHSBcEVyKb8r1bdMKEBiNEYBiDzGNfwxT
+  [ML/lean] init Ma.ins PDA with kind byte 1 [hand]                    ERR 506 cu INS:418 4MjhBAtsDqDCQ2QGGHjMtXua2pw3iBp9TdJi85JFJBHdhHhpQoATsbc4ZZNRMdhhrkppSuP5o9S2zEaURvZURmPp
+  [ML/lean] init Ma.ins: 17-byte data [hand]                           ERR {"InstructionError":[1,"InvalidInstructionData"]} cu INS:252 5y3D55ktHyejfnSMLz2tnazSiW541avSwxc1ysud3AxXQjwX5oJ6LsbRKoQpB3hPnUbX1ccrafDJm8KJeZuTpWgn
+  [ML/lean] init Ma.ins: 26-byte data with delay 0 (PDA has D) [hand]  ERR {"InstructionError":[1,"ProgramFailedToComplete"]} cu INS:2756 xetQMFv11pUKxyygcTTqUm7gWvE73GiKSFZuo5XPHqe4BarLFnP5UpVQM6SKtq1zMrwVRVJEnAxyYXHaKEL7rgE
+  [ML/lean] init Ma.ins: system program = token program [hand]         ERR {"InstructionError":[1,"IncorrectProgramId"]} cu INS:278 2mAg1Uv2bQY3sKHxqyBA4xbgaW2Uyws6iHrNpJrmeskzjCaBPJUgos9fzK5EMvEBfkLg9fZD5zH3DTip1Zrxu4LT
+  [ML/lean] init: market = wallet U1 (not a Core account) [hand]       ERR 109 cu INS:233 wBQFaWQZnsdcYgPL2hLcQBcQ2DeBxXkVSi5hfAP9si5m1Wwph2CZSuc73zh3h6YT3JUryec5ABvK5xLS7bNaByu
+  [ML/lean] init Ma.ins: payer U1 not signer (stranger pays) [hand]    ERR {"InstructionError":[1,"MissingRequiredSignature"]} cu INS:255 4GRu7JjUwRWNdLMog46mrjikrg3JvM7U1nVPrWN426UUqrcLXP2ejDuXf8yH9PkMHUtxwARcVbvpC4bubjxhLPjL
+  [ML/lean] InitPool Ma.ins (kind 0, delay 150)                        OK   cu INS:4511 4BZtMWLTSScTAaxTFgtQ76HFZQseck5JNbgnzk13eASQMnghCxNzQg3uBtWfNrXDGpHmhUbad1eenj9GuVc7jTRc
+  [ML/lean] InitPool Ma.buf (kind 1, delay 0)                          OK   cu INS:4505 27JaeLA7G58RwaDERDPna1WFzfAGrPPortCfwbogcFnpS4o8xam5CPUmu8VGavFZPvQE9XF82bestxC5isXQdw3d
+  [ML/lean] InitPool Mb.ins (kind 0, delay 0)                          OK   cu INS:4503 513t7Vnw3C2fCsYrZayuvWYuMqd2QvFsuNab7F5xrfUznMBaGX81dsNz9D3GkvSNX6dQLua2aReGur8DNEQqN2sp
+  [ML/lean] InitPool Mb.buf (kind 1, delay 150)                        OK   cu INS:4513 5SnBc38BmYiAWZjYBy1T3uuDWFEBJMAtHnpPyhvyPZvjq2PT5UycUMcAQB8Z73B1WEyGMTkzJvsTXZGQnXqWVxh6
+  [ML/lean] init Ma.ins again (double init)                            ERR {"InstructionError":[1,"AccountAlreadyInitialized"]} cu INS:326 UggDEibFF6PHNnXMiaVTgMuUyBWYWecnsgLsd84hJ1dBLzBEsnTXtkh6ukWwKGjrkWyajKjc3dHTzqQJxZ5WufS
+  [ML/lean] init Ma.buf again, rent 3,000,000 (double init)            ERR {"InstructionError":[1,"AccountAlreadyInitialized"]} cu INS:326 5eSDBAGVTCBnA2A4mqZhExsEZoeVYgXg1GyJ5CxAh2XkN9GPc6Cfvxdtn7CbA8qw9WCszhuNq4PrP5Z1nBRnv24T
+  [ML/lean] dep Ma.ins U1: first deposit 1000 atoms (<= dead shares)   ERR 103 cu INS:1036 3Kuo1w3xV5UB2osTYb2ZUDqTfQz3qwMMuv13ANtTAVacaq4meXkf71KKeocNXXXyyG3x9btzJQpe4PYtjL4yH59G
+  [ML/lean] dep Ma.ins U1: amount 0 [hand]                             ERR 103 cu INS:819 5x87ZkEREqPLecimAyhXDPztth2EAz7KaDzW5P9KnaqGvyESrcE4tEHaB4zPJTCGAiWYHunAq32eR7T22GxhaFyM
+  [ML/lean] dep Ma.ins U1: fresh receipt not signer                    ERR {"InstructionError":[1,"MissingRequiredSignature"]} cu INS:1053 4utyp3aKc4pTzMo6YSttHYQCB5o1dP9TLc55TQPezvxDgYkDg6TdjWbpJQYcKwR2eQU7AHDefQejNruCyXiK5wCK
+  [ML/lean] dep Ma.ins U1: mint = MINT2 [hand]                         ERR 503 cu INS:917 5PeVEbRp1kPKXZ4txo797EAkWpgB9N2HArWHeBxgm7ud3P5KD8MWEREnRCJw91M24GPbnQELjnoShyQGihM5E3o9
+  [ML/lean] dep Ma.ins U1: source = U2's ATA                           ERR 4 cu P:1894 INS:4519 4X3nhrndY7Ev4fP8ctW37jpYVbJBXmNE53TXqJsMvQ9rZ8n7cGjgC9D72wpqnRXYmj4NiaAPYwhRMUrQBBcqDpKL
+  [ML/lean] dep Ma.ins U1: owner not signer (stranger pays) [hand]     ERR {"InstructionError":[1,"MissingRequiredSignature"]} cu INS:705 2MbukUm9b8Q1WJaVq29XBxVCsVGY1ZqWsqRh97Mesq6rxVcCUJhCFWVzwBfbNaKXWKFqSXkFTbBWWeEYrUtjRGQz
+  [ML/lean] dep Ma.ins U1: market = Mb [hand]                          ERR 502 cu INS:892 4YjZHQ4xGA4McTDwijGtsTjy9R6qFZXnhK7bfP7PNjuMEtxGz2za1hFP4CN2sYYoc8QUxMUwtCMfKKNy85zYrknN
+  [ML/lean] dep Ma.ins U1: vault = U2's ATA [hand]                     ERR 113 cu P:465 INS:3090 49HCsagPZ8NtKNR4JW9KU1A3A9Q3GBFKbFhksrBspCf69uNe9FMwjV759qBsHLWrphkS3fEUr1rJdYwwB7qTjra1
+  [ML/lean] dep Ma.ins U1: $1.000001 (first)                           OK   cu P:1809 INS:4560 66ipu6sDrfGT1wZp272XZsMxdqGuS61Wgkuqqt3PYjHfFWmK5ED2dK4rtXLjPCMDDY7U7EQChQn4dbjnKDJemsvo
+  [ML/lean] dep Ma.buf U1: $1.000001 (first)                           OK   cu P:1822 INS:4551 5uif5oSEHbqqK7jgDnMUjmbpdyQ19s4KmhjF1KgiE94TsKS3BRgLRj6AmqSkuBfQnMxUgty1xYeYzse5yipE7pcX
+  [ML/lean] dep Mb.ins U1: $1.000001 (first)                           OK   cu P:1809 INS:4560 5fuB5sX6tXNa7KHMVf2LE8Hmme3F5aMRVKhnisQwu7RxfwmZvWzHDYp7jgckt7NSBSCL7c5MxzgJVaEsZasuPt46
+  [ML/lean] dep Mb.buf U1: $1.000001 (first)                           OK   cu P:1822 INS:4551 5r54t8K4LnnYE5qMnLcsDpMCQXhtGtx3dbdYEWM4w3u18PERZ2moNdVqUWCxyu8AY1XK48YGB2U8ESZCP1cSgvmG
+  [ML/lean] core op 8 DepositInsurance $0.333333 -> Ma                 OK   cu P:1809 5dFaNypANUpksMnzW2DYUP3HyJnRUEgUqvUSFjBLGo5nxeyM4KPJJ6cdEjee8VLkahJfY2SetHfUxxSbpAjui4uq
+  [ML/lean] core op 24 DepositBuffer $0.333333 -> Ma                   OK   cu P:1822 4MmfNk5Msa3mKXbNLmUKAkB8PHKf5A1LwgoEQRXLfwAi5QYwNuvkyA8EVPhVtAQUgiWk2p4AfTVE1znmCkheA6ZT
+  [ML/lean] core op 8 DepositInsurance $0.333333 -> Mb                 OK   cu P:1809 3vw47vHhRFYCvZ92yV3fpUfD96AEJyRa1zkZobXqKjSttQ5vAtVCqHgj1h2qo5Ced4HNxB6Eif3ZpmDTq2Bku5KU
+  [ML/lean] core op 24 DepositBuffer $0.333333 -> Mb                   OK   cu P:1822 5dTdrvc6anCk8PWM9nZ1REzGxqTZLLqd88gZ6nTsyG29y4JcHpyazLtHgTznFp3SQjyN7i5nWHP17dsNj2NrQL6t
+  [ML/lean] dep Ma.ins U2: $2.345679 (NAV != 1)                        OK   cu P:1809 INS:4587 57Lwa7JBJnwvUK5XLZbzUkz5sVWcLoRjtLckcFLKDxN8UabCTdYEWnxBeQ9K6c1VRAhGYgjDuBVRFVAYQarnmutN
+  [ML/lean] dep Ma.buf U2: $2.345679 (NAV != 1)                        OK   cu P:1822 INS:4577 3ub5gEgUaPWQCYRzTs7AfJhsW2ZLcfBesRjEM7Q9hCQXWf4mQXfCwcakwsZdk55UpwS9bk6msiqt3VpYjbHzNaPN
+  [ML/lean] dep Mb.ins U2: $2.345679 (NAV != 1)                        OK   cu P:1809 INS:4587 cTU7mGeHvf8YbFTE5Gq4p7G8GUxxod2MbYj6LEcqVWe4SLRjqSnvhwet6WXMmKeEipwP4gZ1hiQTcwPbG3SSyb3
+  [ML/lean] dep Mb.buf U2: $2.345679 (NAV != 1)                        OK   cu P:1822 INS:4577 5DGP2vyWt2NqpBh7rrva5aacdm2jaYtV8Ybzcrph25z4KnW6U2rwSR5CuUBT9SkxfX1RP5voYSu8a2apcaW56HXP
+  [ML/lean] dep Ma.ins U3: 1 atom (mints 0 shares)                     ERR 103 cu INS:1065 4NVjST16jzjYPAnJbJEJXiYnM7FDTpukVnR4LxMdyhaS4Z4RiBqtFrs6svah6Gzd22nPU1Ac6zJtSNuuBZjmHhgR
+  [ML/lean] dep Ma.ins U3: $0.500000                                   OK   cu P:1809 INS:4587 2qkSdaipefnYPxn6hx9CDYovoNuVTZsdpaQEVezg2KhXt6DcZorcG4dYZ2TKVgSqueXjR6GgeFgTFuPBPD6WPrSV
+  [ML/lean] dep Ma.ins U2 onto U1's receipt                            ERR 111 cu INS:1120 4ComdusUvHHqmrW8exVrFscthtUtbAKrQAdHQ5zWnKKr7pqoktbx3EkDgos7iwsSeLJVZmWnizYDHB6cv8F8rPyf
+  [ML/lean] dep U1's Ma.ins receipt via Ma.buf pool                    ERR 504 cu INS:1071 Ww8e5WLdgwLt3LNxhzyn4faPDXwgC3xVLYDmEHNtNxtkt59eaSy7oixcwhL8KezdUKKE1sEmMRmDG1W8jfPZxrC
+  [ML/lean] dep Ma.ins U1: $1.234567 minShares = predicted + 1         ERR 510 cu INS:1078 4CYbDQyp5SuJWaVDa9kbgUPw7C92AVYESSHrGjiVb2f8ipdonXjsENZfZi5VCiFssH2TQk6PVkmV2yyaBhTS91qW
+  [ML/lean] dep Ma.ins U1: $1.234567 minShares = predicted             OK   cu P:1809 INS:4486 3LFut6SaeAB6wkdn3SVMwGrAnmGjdu8sD26JUVoAjTLHk28hxXdzXsDkGMxwnsXF4SUjFv3kWGbmWv3wgR1SDUZH
+  [ML/lean] dep Mb.buf U3: $5,000 (for the > 2^64 products)            OK   cu P:1822 INS:4628 2Uc6GnppqWCTtYM3XexdrBvXkxbDKykCL1P6BAUtNspz8KmQrhacVBT2Xnqaodcz5pmKghgq9xyMXkW25wqComo8
+  [ML/lean] core op 24 DepositBuffer $1.234567 -> Mb (odd NAV)         OK   cu P:1822 3ZX91jYDjcHyuoazQtTFa1YpKZPDP8qDNkkV8rPCvtSSPmcVW8urjVuyhcjmpEQF3pKqTEutdqHpMPPpg2zbKLv5
+  [ML/lean] unknown op 6                                               ERR 123 cu INS:34 3naav6MJwdBaT2w67FcCA1p5z2d43ModLYrBVi7sfN2BauTG6tw5MeNznfcWyeisM9HQRpQSQZUsZ6ZrJ1ocmRFq
+  [ML/lean] empty ix data                                              ERR {"InstructionError":[1,"InvalidInstructionData"]} cu INS:28 3f7JppwQUj9TtTbxeDBQN6b7Tr4bBPSXFqTWPsEHc7XdeMyE6bKZ6u27GmSQ17fjqc3h5YqUmoTGsWHLXVUA7gvp
+  [ML/lean] req Ma.buf U1: 1 share on an instant pool                  ERR 103 cu INS:386 41SsDvS2VGH7CmNCBL1CQitH8iebqoKtn6wRr23G5YxLeTTbQ7NAr5H9QfsHyoJ8FB1TV72CzFhUSHtRaY3fYiRW
+  [ML/lean] req Ma.ins U1: all                                         OK   cu INS:763 5veAjHcJ2aWsYD258LwKAdVeiAaXiRAMqaDZj16dzf9HgB9qodwipt5qSfznJqLSkSLBF3QACvGvV2FGRNKE87bJ
+  [ML/lean] req Ma.ins U3: all                                         OK   cu INS:763 5p3VQU94K5etnQhgZfSq675hqczeZVLzGYkkKYDLPV8WHR7LLRjs5btzmxmMzcm2q3yKagjFgvfeigYRiDhXAGzx
+  [ML/lean] req Mb.buf U3: all (shares x NAV > 2^64)                   OK   cu INS:924 2iz6GCdyjxEXacSCnyYMbQKztNCPgEzWg9bhKd5yUw2koKWSCdQs2RY8gnCwzaXHWipZ7mn9SxpPFXJ3Mt8nqK1N
+  snapshot ML after part 1: {"Ma.ins":{"totalShares":"4060186","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"150"},"Ma.buf":{"totalShares":"2759261","poolKind":1,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.ins":{"totalShares":"2759261","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.buf":{"totalSh...
+conservation: @slot 534655149 V=$5017.689187 SPL=$5017.689187 C=$0.000000 I=$9.094593 R=$0.000000 Rew=$0.000000 B=$5008.594594
+== MX2 part 1 under lean
+  [MX2/lean] init Ma.ins: cooldown 7 (PDA != market.insuranceAuth)      ERR 506 cu INS:417 5a848Zj7hRuLqx5e6wYFMzvv6u1WiDVXhaqUrQnUMWgQtAWD7gFZRwx8cAsDCJL163hi9bHwanzYkciPhcAU3MkL
+  [MX2/lean] init Ma.ins: percolatorProgram = token program [hand]      ERR {"InstructionError":[1,"IllegalOwner"]} cu INS:355 3Ej7y53WYXymZ8AYDBpemhzgrHmXTXMW4qynnMkr8DMjJp3EB8YrofoysLKPRVbLx8C1LAq6VALv7qJcbSb4B3oS
+  [MX2/lean] init Ma.ins: dex = Mb [hand]                               ERR 501 cu INS:390 2Yp3W2UFqjDQqVZa7LAPnB5rFTC4ptvuRPQR922woV1XzsPgCWvZSezUVNCY7PJYYpFdgJtd5NWvx7Zdmg5RJMbM
+  [MX2/lean] init Ma.ins: quoteMint = MINT2                             ERR 503 cu INS:474 vJ4oFV5rRXVxQysUb1FPZXv4tcoo6us1khfq2vn3PFA7xK3gTTxEVmVtkxEfspYcygu2bAhzWSz2CbytGwbdSN9
+  [MX2/lean] init Ma.ins: market = Mb with Ma's PDA [hand]              ERR 506 cu INS:417 4vJWrZaQrvdBGXYXC165QFnRNL2juabHZrh17BJcBvLmCtqwDuzfCmvefSVRJ2Jp9USXhDBQNPsqcgtTK6gPK5Ru
+  [MX2/lean] init Ma.ins: cooldown 1,512,001 > max (own PDA) [hand]     ERR 103 cu INS:304 9DzGsKRGNfsj9AM7aTZ79VfRrPtZWTv6NmM7rzgCjyub6dpmRLf8J1g5ZbmriJhHHiK67L4GVFQ5c3Afujc6a1g
+  [MX2/lean] init Ma.ins: withdrawDelay 1,512,001 > max (own PDA) [hand] ERR 103 cu INS:306 3sdTDpibJPVhY7XTsJznvvZz4XPbxtwjGKeMKtnP3s8wAqR2CQdzB26QirZf4gn7YVXgg1CQuLbPwW1BuhqF9hQB
+  [MX2/lean] init Ma.ins: rentLamports 2,039,279 [hand]                 ERR 103 cu INS:308 2h1Lwbywt3LMdXQrTpCmoLnF4MmxmHyPebikdgqp3FMH9gVs1tzoT4V4MVRaVZHGqFayB74wzWXpmDsobhuzMFq5
+  [MX2/lean] init Ma.ins: rentLamports 2,039,280 (< rent-exempt 2,060,160) [hand] ERR 103 cu INS:308 4CSEenKHSFYkFfpRxBhGRkpoxRH9RFrcEPqRfoEFhJtYxuQeAxthstHx82QHEmfpASQhAEhjVx6MMZ7ZPtEzcbna
+  [MX2/lean] init Ma.ins: bump + 1 [hand]                               ERR {"InstructionError":[1,"PrivilegeEscalation"]} cu INS:2760 32JgSSmYV9jVfwJAcTnqYDQqTtneynZaAzGr8FbSp2LPZ9xsVKA5aZcMFKnwG3Q6Aw5fPVXuNTpSaAXdBa4NHcrF
+  [MX2/lean] init Ma.buf: poolKind 2 [hand]                             ERR 103 cu INS:302 4UgcqLFbWmvC2eM2wMjXBtB6FF1X7NdA5vW8KCX7U6QJGXw6dViG4AQtf2iuvrzToJowu2LvoeJzmxCTZSHDVVHW
+  [MX2/lean] init Ma.ins PDA with kind byte 1 [hand]                    ERR 506 cu INS:418 4GYK9uKexeRDTXop4VYgu5fB3UHj7XG9gJU5QNP7ehBMLJVJnLSqp2KDPnuxy9bGFWtqqrMiMd7ch7CMX34os4j3
+  [MX2/lean] init Ma.ins: 17-byte data [hand]                           ERR {"InstructionError":[1,"InvalidInstructionData"]} cu INS:252 2DxAxiK5Dy2agEnJwHWM1XKNPFm5EZAPmeuDXWFXggG6yEyCvdytHXZy6t5rHNjdQXVr3Kmaz2YN9jj1Wyzvz4B7
+  [MX2/lean] init Ma.ins: 26-byte data with delay 0 (PDA has D) [hand]  ERR {"InstructionError":[1,"ProgramFailedToComplete"]} cu INS:2756 4jpyuL11A9FkUhpmDXgVZG65APiC8eC54EaUMwWLiNqAuQLffvf3XS7wanBYRAKaeKPiuh2Pe3Fj53TxvnbzULaQ
+  [MX2/lean] init Ma.ins: system program = token program [hand]         ERR {"InstructionError":[1,"IncorrectProgramId"]} cu INS:278 4tZ2DwhvWMXEk6TJMYMQRV6UscqKVDjaDChPPJHJdqY3ygKsZT7i6PTCvXdLH9H2FQvUBn1m1cextEpPKLvfWj2e
+  [MX2/lean] init: market = wallet U1 (not a Core account) [hand]       ERR 109 cu INS:233 2qVvctcFcPUo76y16yNNihWXusUVPGU38ZeEYTZTHP9hJTXS2JMnu6jNfG6tqkPTc4e7vRpJDBHbKFR7aPpDwVxD
+  [MX2/lean] init Ma.ins: payer U1 not signer (stranger pays) [hand]    ERR {"InstructionError":[1,"MissingRequiredSignature"]} cu INS:255 4cp2qcX1yiMnYfcq6zM191kFo38cmdca3UrbMQMwn3LgwMdN1Lsvn1SXSZsoJDCa2RDVFsvzHDJpqTPPKnid4P6v
+  [MX2/lean] InitPool Ma.ins (kind 0, delay 150)                        OK   cu INS:4511 4cmiZsHhiuFiLydWbAuPCXdrsQuaf4ph9rdgW1QfnB5dsu4Q8MQuygi654Gbjuzgm5GahosRqy66qRp9ivz5eBdC
+  [MX2/lean] InitPool Ma.buf (kind 1, delay 0)                          OK   cu INS:4505 9qUBcRdy8vqmttq6vmPbXHwyRxRZWj5usH9RSuiWuB4SdAtHwBsDFAbtCQYuz5znZATb35g3zu9Uoh1qkjR3qR2
+  [MX2/lean] InitPool Mb.ins (kind 0, delay 0)                          OK   cu INS:4503 5AbfVaSMWWxaHuNj1bcRESsuW4vLs1h2h91bJQFiaHd86VVfGFpfV7rS6gp6hqrjXY96jyZa8Dztdvyj3P9d7s6q
+  [MX2/lean] InitPool Mb.buf (kind 1, delay 150)                        OK   cu INS:4513 26BWyEjMYZGrD9iWSMbZiYFYGwZWqbmsg5V5REfYmTCcmnkWBs2feo1dUNTVmzzNbnA1BnNmAtN1BxSkH2vrQpQu
+  [MX2/lean] init Ma.ins again (double init)                            ERR {"InstructionError":[1,"AccountAlreadyInitialized"]} cu INS:326 2LR5sFHMQKo5ziPBrCwFUsUpkbgvbuYc9tUP4LHhYsRY2Y3ZA98biD2pRjBbnF1ptEau77G65NoPoajq5q2D5ujt
+  [MX2/lean] init Ma.buf again, rent 3,000,000 (double init)            ERR {"InstructionError":[1,"AccountAlreadyInitialized"]} cu INS:326 5x54q1u11b16CaRwX4d5WC9iWM2acGCHhteYPEX3HrgeFcT373nfmKVo7fH6ozCxqNaLNrZynn6PdFJm3YPJFE7H
+  [MX2/lean] dep Ma.ins U1: first deposit 1000 atoms (<= dead shares)   ERR 103 cu INS:1036 46hcyVrtF61u969XLHqKUueAd3socjn18MJY1oM98KhkjvQVqnEkevUtA7ywszt3fhNrBJFfrt4TJxSGQ4K5NLs7
+  [MX2/lean] dep Ma.ins U1: amount 0 [hand]                             ERR 103 cu INS:819 28qrxHfvjzzA6bAa2vyaBsWQuxxPkxmus1pHDirK9sAkKrAGSp7LqQMuPtKEDAyeart7kQyJZtTGACzdU5qb3Fcx
+  [MX2/lean] dep Ma.ins U1: fresh receipt not signer                    ERR {"InstructionError":[1,"MissingRequiredSignature"]} cu INS:1053 vjAaPxTVpCwu4LshxuoPEXetY4f1sRrS6shMau37HADV7SpPz4ZdkduqZL6iMeeRxVguU37XmgRmhoRLKATji38
+  [MX2/lean] dep Ma.ins U1: mint = MINT2 [hand]                         ERR 503 cu INS:917 2c5e8FUzXp19cDp78E66nbfvnHhvNEWFAe3ZSPyxtiwcP2v53ANWbRCVSxu6qdXx63mKnFh3oNBL7SNhsoTwFd8S
+  [MX2/lean] dep Ma.ins U1: source = U2's ATA                           ERR 4 cu P:1894 INS:4519 2bNA7wGXafm845GPe8zKPtePjBFco2XQ2i16he6QLgX28g3SPv21pNa6kaHNzFq92tFGJZYWTeTxjaPDZkxMPqwv
+  [MX2/lean] dep Ma.ins U1: owner not signer (stranger pays) [hand]     ERR {"InstructionError":[1,"MissingRequiredSignature"]} cu INS:705 4vifnL3WUtXemVWVXohfKm3A6tVgdsvXDWiQ9g2Et5ZhsUGfHiAM9mpKtfGXKvjexQaV7iLyFm9N1NkHZUu72Tep
+  [MX2/lean] dep Ma.ins U1: market = Mb [hand]                          ERR 502 cu INS:892 3v1Nv8w9wjF4BtH3hywz7jikUBTLMmmCKHWoSMp9ABN3KbJHG3qMXnfvEkwDJVfXBm71GeUbH5SfUQTnrqMASLXX
+  [MX2/lean] dep Ma.ins U1: vault = U2's ATA [hand]                     ERR 113 cu P:465 INS:3090 24DoM9mKoRiXFfV3X5eK4W6kHtXVxVgkGmayyuxUnZRKb9aCCGJQrZmdZACdm4W4BxUJfb4LC71i4qj9YxNoSNqF
+  [MX2/lean] dep Ma.ins U1: $1.000001 (first)                           OK   cu P:1809 INS:4560 obT2XA1PgCVo2N2ZkTPqhL6RGVecZ4qJWP2L8K4CnDxfTjTprn6U81GYHbtMYKi5sEAM4yeTym3jzrtczVExyLp
+  [MX2/lean] dep Ma.buf U1: $1.000001 (first)                           OK   cu P:1822 INS:4551 4dw9YKEqrvbZ8AqXhYrCdXvZynrN2tDRrwK5PwMiNrYgacJPGHMZht8gQFQXpDQGWGX8ha94Lkep9bbB2SVsbSkW
+  [MX2/lean] dep Mb.ins U1: $1.000001 (first)                           OK   cu P:1809 INS:4560 3yYy7eF1zzZTcRwhdTJhGNp14p8divZwETFy54tynPWwAUobiVotqKg8sdfeS3djrsPiz6e13b9CQnLpvBjr9soC
+  [MX2/lean] dep Mb.buf U1: $1.000001 (first)                           OK   cu P:1822 INS:4551 2iXagw175U4eZWPpx8kmqDRLzNy6yrURWwh4ymUs22EBQ9hdpDrrnqrt7PxkmWqAhdKSbBLkj5Pm5fQjYkHn3eLk
+  [MX2/lean] core op 8 DepositInsurance $0.333333 -> Ma                 OK   cu P:1809 3VwQy2rvsPuWrTCCMCwJoVUL4Wk8XzgfHia5vJCF4jsKi14zzA9nxBBH4hcawf6HAaVyMxuan31qZAoTCrJZUeUV
+  [MX2/lean] core op 24 DepositBuffer $0.333333 -> Ma                   OK   cu P:1822 3NcjtPoccK1nFPvx1jfUSJTs5PnyR3PJMaN6PQmmHoyaLJQX4jE2hAoERoGjEGVsEyG8KAjQ4LouCWYeeQk4NT8w
+  [MX2/lean] core op 8 DepositInsurance $0.333333 -> Mb                 OK   cu P:1809 irpmT8EC4SNz6SUfCifMK5GUwBaZjkXcm4fJ3ayf6XqTJVQoaJNT7q3pxKqgQbW895YXnkoPumExnWJ4NGvXQCs
+  [MX2/lean] core op 24 DepositBuffer $0.333333 -> Mb                   OK   cu P:1822 2EueCVycSxMSzS7g4eNJK84NiaXeCyjvCX2fKA6qE3mdAMQ5DDFihTzyr7ZGE7eJxXhoMmGUfiHfMCiVvE3po4oC
+  [MX2/lean] dep Ma.ins U2: $2.345679 (NAV != 1)                        OK   cu P:1809 INS:4587 3RxE32aNoTu1M35eiGUJscoetjQCXDgMX77AoUeSu7c5sagDGXxYbEDxEiZ8L9myNfe6cy81GKDCJJZaHRaehetT
+  [MX2/lean] dep Ma.buf U2: $2.345679 (NAV != 1)                        OK   cu P:1822 INS:4577 2cLQq7c8N6rJuGN8psNguTMx4W4TeTzBWEWs5CoTgNeuMzi4m2mKZeshVG1RsF6qfJy33RwLj5pFJV2cxryHNHfg
+  [MX2/lean] dep Mb.ins U2: $2.345679 (NAV != 1)                        OK   cu P:1809 INS:4587 31v9ioivpbFSUPFCFDAEhZ17Kb5z11tE5ZGZhnzgYdmupujhs68ZLJTWqMFya9uWk4ceskwvp9wmB6hnayfsdt4p
+  [MX2/lean] dep Mb.buf U2: $2.345679 (NAV != 1)                        OK   cu P:1822 INS:4577 9yrQMyHHToZ18kRb2Z7dT1EgwGwndxk7WfKB7R9WRe9zNPfjZ5D4F3h6NrKHHAAwUj6quFN2Y5ixk1KMLPa8n5j
+  [MX2/lean] dep Ma.ins U3: 1 atom (mints 0 shares)                     ERR 103 cu INS:1065 2KwuArABPxtVfRMGmf7PGGv7DvvMmz9ZcfMBximqqhQAKafyvAUfZPcFbbTU64bhTh9kCucLuX7g8Zv1AuxXutqP
+  [MX2/lean] dep Ma.ins U3: $0.500000                                   OK   cu P:1809 INS:4587 5n9V5mYqByxiuEWz1Cj4RzDJUJCFFtajmaGaf8wPJhLZFY8c9Q2m4esukUM8KLzV3nehq3w11AW2VXaS3qZnaeXP
+  [MX2/lean] dep Ma.ins U2 onto U1's receipt                            ERR 111 cu INS:1120 bcgJUk7zjDdwqLPiRBemJTvZDYpvXYrTYTpAUwSvFPjmts3X4uXuSQVaURbMoadLzSs8a5A6oXCVkzEz24ZLn5x
+  [MX2/lean] dep U1's Ma.ins receipt via Ma.buf pool                    ERR 504 cu INS:1071 QhL45gXS5ihXN42JsRV5sGvCKooRFVirvqh2eSGNFqS2vQ38vzDVKixo4MwGpLrz1yoWAiVG3biUCEdMSY4k7ta
+  [MX2/lean] dep Ma.ins U1: $1.234567 minShares = predicted + 1         ERR 510 cu INS:1078 28KWuRSaqjt7GWacKaULYdAEjdopdinHKtjaKNbrFDKX6ic8Yp6hCW4gdKWF2bGs1BStnUtF98M6X3yxaBpV4YJw
+  [MX2/lean] dep Ma.ins U1: $1.234567 minShares = predicted             OK   cu P:1809 INS:4486 2pHawqTZxHTSDBYDnQkKKH11wAsUUhLjpARBKMNJCSJ55aWGrxXoXBEJ7tqXDiG55NrmLh6N4hz67sZc3s85X44Y
+  [MX2/lean] dep Mb.buf U3: $5,000 (for the > 2^64 products)            OK   cu P:1822 INS:4628 36BhDUthKemTJ3gFwE2YC4VzjeDN5auvcGfk6kudhYaaJYr16vXWjSLzGqyCebPUkMRRt23xEe8iwWWCg8FXYu5T
+  [MX2/lean] core op 24 DepositBuffer $1.234567 -> Mb (odd NAV)         OK   cu P:1822 3zQyPvET1CXAsam1h1tyf8m1chbHZ2c4CCSt1FWfu7QrjVxJUuHbta3iRYs8CmscVkWae4cVBwftPycwtmJmmaah
+  [MX2/lean] unknown op 6                                               ERR 123 cu INS:34 3U76CRJP8M5yyqFSA3BSLNySENjBdqZfQYbzCRjwmne7r3cbMcAaFY1HBYB83FP98NztCcK8bBs5oY6jHBeS4vuk
+  [MX2/lean] empty ix data                                              ERR {"InstructionError":[1,"InvalidInstructionData"]} cu INS:28 3An1Y7he3zZme3AFmfuhjikiEd1Lr2TM3y16WXJ7EbQQJ3xrUVJ9Z77kavD8ZRAPn2UCoQXcv9Axg3RG1795tDxg
+  [MX2/lean] req Ma.buf U1: 1 share on an instant pool                  ERR 103 cu INS:386 2J5XF18xPDc6yCyijF8RYWHaGeJVz61FNDNHU63f57y91AJyDBpRdAb8FGi3yaSTQDhVV87BB5SayfYyMAGQvLXy
+  [MX2/lean] req Ma.ins U1: all                                         OK   cu INS:763 3Qp16rdoDhExm7Tp4f9H7wtmEjVfdGnYNMnaPf19Fj6gz84j2tT1kCQdVq2LacVMXiEM6kfoHTfNnZn7hgkBfD1a
+  [MX2/lean] req Ma.ins U3: all                                         OK   cu INS:763 438dAK4YzEvCh6ydsWDYsFiGFBTH5V5SQwgmss9ytR1MPiG8xhney9TWS5PBXy45c6VfM7ijS23NWTGZDMeyMGd7
+  [MX2/lean] req Mb.buf U3: all (shares x NAV > 2^64)                   OK   cu INS:924 3Vjn1W5AP3wmW83B9gUTPFdgJrvoPnuJKT2aJCnWhf9Wdfpu9HxAXyATbxhHnRaKPSFtdGEMPqoUicBTgu5T9mgc
+  snapshot MX2 after part 1: {"Ma.ins":{"totalShares":"4060186","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"150"},"Ma.buf":{"totalShares":"2759261","poolKind":1,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.ins":{"totalShares":"2759261","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.buf":{"totalSh...
+conservation: @slot 534655455 V=$10035.374373 SPL=$10035.374373 C=$0.000000 I=$18.187186 R=$0.000000 Rew=$0.000000 B=$10017.187187
+== ML part 2 under lean
+  [ML/lean] wd Ma.buf U2: burn > shares                                ERR 108 cu INS:951 2c4WGrUd3T1grJ984638gFj3JyrzuCWTmDBe2JwdjBmxRRGGoWKHrmDTUK2GTBdvTz1QqvX1K6P2QrLryDW4h1oH
+  [ML/lean] wd Ma.buf U2: half, minPayout = payout + 1                 ERR 515 cu INS:1053 5SmpqpQaLVRQryzh5xb4BSJPJqZkG9xaDXqt63UourLxATCnQXfBTeMWHhdemc17YVNg5c5A698Zdka7ACyf6fde
+  [ML/lean] wd Ma.buf U2: stranger as owner                            ERR 111 cu INS:921 56NRKeQXs9837Qo35f1UijD5AGEE46wWcVNCewN9RqutwFKi4kdFzhTpyA6sngayh71SmkY1RABG2msb4ev7t3Vt
+  [ML/lean] wd Ma.buf U2: burn 0 [hand]                                ERR 103 cu INS:938 2M8S7kFexgeBJhGzn6wpG49pKo2ejvfUNy2ZedFVQBgWt6AshsNc9WYV35v4QvA9bMieMwaU7qrd48aVdSo3EFDr
+  [ML/lean] wd Ma.buf U2: dest = U1's ATA [hand]                       OK   cu P:1964 INS:4536 5tH4xpC8tFx3XbP45tcRNHd2uxKHgLA6XuRuTxJ2P6qQJucaZC9JdVWSzPmybovjq8dJATv78LYyiQTfvkVmfTz7
+  [ML/lean] wd Ma.buf U2: half, minPayout = payout                     OK   cu P:1964 INS:4536 3j8tMYuttPrH2UjEfNF2cGU2P2eaGZHgBkt1pmzn6x4vhiKcQmDbMBfuSta1WcLf45kPoEwwChNwLFQZEdxPMSvT
+  [ML/lean] wd Ma.buf U2: rest                                         ERR 108 cu INS:951 2KrDGY671bDQjYXBoGGKGfZm2UNQML14EffrXiTT6qvGp93nY4NwtiLVAugvow12JNC615XHTLN1qiNeZSQgVaDv
+  [ML/lean] wd Ma.buf U1: all                                          OK   cu P:1964 INS:4535 2baDUJwap2JHUbXkjLTFiHasmECXkUovjWyoFLTLP5Y8m734feGh51KNQkkAiMU7pK1cVcxtXG4GxzNZs9W6EudX
+  [ML/lean] wd Mb.ins U1: all (instant kind 0)                         OK   cu P:1951 INS:4519 4MT9CgudiSr8VuaHsoUSwjmqo32X7kbco6m6MaexTkwZhmYC8bpcshUH3vySCZskj3NsWDpVDDxXyJu127YUCyFv
+  [ML/lean] wd Mb.ins U2: all (instant kind 0)                         OK   cu P:1951 INS:4519 2ppybenyNNTyuwF5HeXHcuTSMnQEDor4RtTYNewv84Xi52ndKkgbrRSGP9schPgSBa23rcGxG4Ba4S7z39HMpEtG
+  [ML/lean] wd Ma.ins U2: no request (511?)                            ERR 511 cu INS:982 SQFaDMnhA5w56KLucTx4FcBMUiAKwLybqtuGD6vjokq2G5hGT9qTt212ybSGV4WBYuTCdcBY5A7Tr61XcRXN8Pn
+  [ML/lean] req Ma.ins U2: half                                        OK   cu INS:763 5Fm4EiKJKsSnWqTQXWik1QDBgjsYnacHkG8GjJhDnSG4vjTasQTNcxpEFULVCBwqcf7k8zwa4RiAJF7FuvfZy1w7
+  [ML/lean] wd Ma.ins U2: burn > pending (512?)                        ERR 512 cu INS:983 3mBG54joHftHqjb31WGDac8ycYA3vat2R1iyXDQDKgV8pBVuGmbj2x71MiH2ow3UVcZGCVeQcVHmpY9KeEHo8wjq
+  [ML/lean] wd Ma.ins U2: pending, before unlock (513?)                ERR 513 cu INS:1141 2pQZaWbYidu4XQyW6ABaxQAnWzuoCCCzuGLRGaAnSTHGmtcPnC5rMULGxEwsSid4v1q3vsMCjh1mSP2Bs1qMyTLM
+  [ML/lean] cancel Ma.ins U2                                           OK   cu INS:431 5fbxKdKsvZwR8NnMg19xtWrAZ7buVA3AjhGHmniLkJWRFDKk9p6dMexixqSpxGG8LVHRCuKti3WZh4iPQaL1R1tY
+  [ML/lean] cancel Ma.ins U2 again (nothing queued)                    OK   cu INS:431 3sWn6mEjjRRMxRA6RZ9aorJjrbN7UE3hMpb7oHn6cT2H35FBE7pPCC994QWygh3LTWs3RojTF61qqWkSqmJ31aou
+  [ML/lean] req Ma.ins U2: all                                         OK   cu INS:763 2CRRmrkCPxfL9hWb5QBct6CTdf8bcBiRVaVx279pMVh9ji6B9uW5Mdm1UmvZfsy3QBz7qyXa2pUfbd2mD56a2He8
+  [ML/lean] req Ma.ins U2: again while pending (514?)                  ERR 514 cu INS:420 4Qmiwc3P24WiCMUdF2mHN2GJngXgTxeDGQxvS7p3QvX1ZT3mtRYh6taPdwYtif6Npwxabxo1UDLpSjBVHb8HjHQg
+  [ML/lean] close Ma.ins U2: shares left (509?)                        ERR 509 cu INS:172 u1KZPffCpNgtCssF8CS1Ero5o5MwuE2We9uRDS4BkCbSqwdMSnDxNcN95TaD6YCY59YPptWLUMFaxJVz8xL3ske
+  [ML/lean] core op 8 DepositInsurance $0.500000 -> Ma (after the requests: the caps bind) OK   cu P:1809 23cNJRxyeYykMKp4DCq7pSfcv6YMrcDada2QcHxHC7K6JkmkAceStFtWHpw7KemnxFFwn2vZ7UNbUb3pRTP3vFZi
+  [ML/lean] wd Ma.ins U1: a third of the matured request               OK   cu P:1951 INS:4724 2aji9m3Vy289Hvm7vSwgPTSkNepunUcuwhWccUjS7DwiBq7ybp9iSuThgKKJ44Pgxq2dKHyEWWwVgnS4EXvEudkc
+  [ML/lean] wd Ma.ins U1: the rest                                     OK   cu P:1951 INS:4722 5x24LtcmVhk3SxG8VmH85ZrHm9LULiACznrjmht8hu1eWhVuNXsYrPn4mUGdPpXmQW3DyQQkTbAaXESPaPKLsWWi
+  [ML/lean] wd Ma.ins U3: all (matured)                                OK   cu P:1951 INS:4722 4evbm9vyLJMMgqadc7EBnSktha2PGkwsB6LhRu6rQswhU5fwHTrajd1xC4gfMLm8Bjzfhp2iTxNwZh1wJRFVUyXi
+  [ML/lean] wd Mb.buf U3: all (burn x cap > 2^64)                      OK   cu P:1964 INS:5064 39rrTkUH9GQCSmuLNRqo6gjiCifuYeepuQFNmWFNCqzr5UcZP8JAgnVxnFjNzH8qAH7Fpv6YZwTKxuV558WYc6cR
+  [ML/lean] req Mb.buf U1: all                                         OK   cu INS:760 4YcJoxj4xFJdUn26eo47KnBF8YdXS57tXWpwKWPzx4K3vxZR1M1DrSKpTZSWc17gZaZnYfhQALhUYmBiVw4ND3Ez
+  [ML/lean] req Mb.buf U2: all                                         OK   cu INS:760 2UADDNGZ5g9V5VHd6pfBaK56RBE6My4zcX8EmGKPXVEDRoed6x6SBP5LQ5icjxQSRecU9xvNH2aKU4ysTDFkGm5n
+  [ML/lean] core op 24 DepositBuffer $0.100000 -> Mb (caps bind)       OK   cu P:1822 34ZbBmF8izy5LEa8UBNBKzRrNMAm4VAp61WW8Uwzuvajy1vPCrDK752ZZeYbhag5K3vYwjyDcbEvLnRP4VZ4fiWH
+  (waiting for slot 534655686: U2's Ma.ins request; now 534655587)
+  [ML/lean] wd Ma.ins U2: all (cap binds)                              OK   cu P:1951 INS:4722 2iwP7Y3LuHJiTKK94nhvCBnGXrShef35FLADHSfrsqp2kdvaWVnZVtCG7z6p1kbnKBe9NAGDZinemDmMDbXVqdeP
+  (waiting for slot 534655726: U1's Mb.buf request; now 534655695)
+  [ML/lean] wd Mb.buf U1: all (cap binds)                              OK   cu P:1964 INS:4738 5AaiPo3MU5pM9oaPAcfR1WWSpCJvzQTJmmV2LAjVV2vgwpmuuKF7mr4au2sSM4EbuQG4cdGomt7dmqijLWHEmiuD
+  [ML/lean] wd Mb.buf U2: all (cap binds)                              OK   cu P:1964 INS:4738 39QkA5sJkDuQvPAGJaQUnBMKRFXZ9n8BdHMJFMVTPBMNF6DcxfTQyYtdLZf1giyr9b4BwusY4YRnvcRCiqdUdxEC
+  [ML/lean] close Ma.ins U1 by the stranger                            ERR 111 cu INS:162 4HsxrdGaHLfE329Ms9F5v1vEa6kLDpU4Sf1Wqo6ycV7hBGTJnpWGm2N9X6KdFNA525Up37T6FqTqW5QCL9EVpV78
+  [ML/lean] close Ma.ins U1                                            OK   cu INS:408 3mfv5YbSfXW2zzhz1fJtnS9wCJeNUxGgf1zPj1aegYHi9vA5WiYfGenBGsisrjP1oiPmnuARWTSuQXQbuJBT6Wqi
+  [ML/lean] close Ma.buf U1                                            OK   cu INS:408 4hFWgyzAj1Mqzz94DV6NzbiWWtmXggcPyf8koCLP55sWiEx4taqQSobjMD5WxGgqAYKT9f6EQUKcbK522ZwokRfm
+  [ML/lean] close Mb.ins U1                                            OK   cu INS:408 4HKXAGu8GuV3xULkmWtbiQVnuFaRryovqDgNC6cnyB99oeebF6KP7v9VoqL6roZLBVnA2dvpPPKZzxXTur1qpUxh
+  [ML/lean] close Mb.buf U1                                            OK   cu INS:408 4pQUxvnq8dtpPoT4YLQTqP42K7EcAJreMcQX7osERLWxptU4UoRjkFF5f1yj2ZFMkdnubrg7A2Vg2fz6R7XP8fNo
+  [ML/lean] close Ma.ins U2                                            OK   cu INS:408 5df91f2Ga2osJ3BGJij1RbjJt2rxdfkdsDWAhQk8JFhN83JwTvKLc832kNPuq4k7owrvkVjNxRXX9QkwXgZYfEjQ
+  [ML/lean] close Ma.buf U2                                            OK   cu INS:408 57Qept41ogjvz9eSbww83JC5k8aVDeyKzi8tPyTzgrz3TFyyjLunNYNdREg94iCjNEYsB2bADCXtRYQoPgKR7UDJ
+  [ML/lean] close Mb.ins U2                                            OK   cu INS:408 Q59FzKh6sB6J2hZhT52nEkUVCmP2M6NjW1VFsrGDxFGJdZ6kjgUY6As1H7wXdvNQ4KhwDVxFeRAVy9EgszVMJ68
+  [ML/lean] close Mb.buf U2                                            OK   cu INS:408 2MEeRi9gqMMfNuBhztniYAxVfCoKokk6rPtzuyG4pRyNxKtezPaRVWjt2P91m5oCiKw3SMJFkk3DcdWvxRRqSvPw
+  [ML/lean] close Ma.ins U3                                            OK   cu INS:408 2tDRLEcicABz7cUqYESbRezc9hChKKkeHuN63hAL3z3UHKeBgkfswSqbAHfSL3Ry2zuGnv5pig6wkKeWHsPLjK3B
+  [ML/lean] close Mb.buf U3                                            OK   cu INS:408 rBHtPyDHRNcCmP7P9rgmn7JdX3r4MHzqDy7hbAEnBaXPT6P4yYzKKxGdf8RQRpHChQrxrHvSuLCmU54HTfP2kAh
+  snapshot ML after part 2: {"Ma.ins":{"totalShares":"1000","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"150"},"Ma.buf":{"totalShares":"1000","poolKind":1,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.ins":{"totalShares":"1000","poolKind":0,"cooldownSlots":"0","withdrawDelaySlots":"0"},"Mb.buf":{"totalShares":"10...
+conservation: @slot 534655795 V=$5018.294525 SPL=$5018.294525 C=$0.000000 I=$9.597262 R=$0.000000 Rew=$0.000000 B=$5008.697263

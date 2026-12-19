@@ -1,0 +1,26 @@
+insurance 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV live: lean
+AnTT ELF /home/ubuntu/percolator-cli/.claude/worktrees/agent-a06bb79fa2652eef6/antt-elf/antt-insfull.so: sha256 74d8793fdfab5d5eeecbb8d2e8d90fe0698700cb87cdd9ed117150cede1ccf45 (180592 B) == expected
+  fund the stranger to 0.03 SOL: Fo1eXfrxjtFk2taKrAZLscrbg1Mumt7gFDgy2v2BC9vAK28emxBrWY3UkdHWquYLZyc31Yu1MQPFYkPJHCfG2pk
+  a second test mint (wrong-mint cases): 5BE2ABZGLjzX2frJYmGcVJjhfTWcRzepctQkkGoUpBhNaSaLi88foqpahsjZHABJDv4Edvvnst4FiTHkgKGmVdiu
+  ML: users U1..U3 (0.02 SOL + ATA + test USDC each): 5QFfNmzbgndb2JmD4LrNazxbuFAsxfcSQqsdZf8QYTAGm5nZH8gE1DDsKDGuT5TTr4TAuJdHVJWViQZnAse49THj
+  ML.Ma: CreateMarket (insuranceAuth = ins pool delay 150, bufferAuth = buf pool delay 0; NO InitPool): 7SttUvjZF1PUeSx8UEBDNjoqvpT1ce5QbBfnNu7yzRZVvGZZUQmPiJ39PNygB9QvyM21JcqAyouGsAEEjZ2zV5y
+  ML.Mb: CreateMarket (insuranceAuth = ins pool delay 0, bufferAuth = buf pool delay 150; NO InitPool): 3kFUi48i73LRyyhkC6pRtK1LnhFkf5agcdiWccmkuJNrAt19JZdDPuSjwAt1eKCUayvSEnSwsWxepURLgHxRcNUZ
+  ML: receipt accounts U1@Ma.ins, U1@Ma.buf, U1@Mb.ins, U1@Mb.buf, U2@Ma.ins (136 B, owner = the module, zeroed): 3efqV5G8rKQavZdtD65dAKkGvmEDJ8o2g5X2TyBrvrJ3D67vXKZxmrEUb5nYrTbpUN6r6woCSgkkSxPTAaUydUsm
+  ML: receipt accounts U2@Ma.buf, U2@Mb.ins, U2@Mb.buf, U3@Ma.ins, U3@Mb.buf (136 B, owner = the module, zeroed): 4AqVJ2qVNTS86xpSu8jLoeejm438iRhzTTv8EHdUuYMcKDaJZjnHfK2cA8SnSkLVEMYJLoyifSX7zcN7NkE7sFC5
+  MA: users U1..U3 (0.02 SOL + ATA + test USDC each): 3GTmg6y2ax43tWTMmvK7YngNZPboTQtyacGN8J1722yYPypfwQ987jVzsjLSdMKaAYro9opUq3LCXaquTG5457hG
+  MA.Ma: CreateMarket (insuranceAuth = ins pool delay 150, bufferAuth = buf pool delay 0; NO InitPool): 3zM32z3c2m4eNHgVZtXq1cwccSpYQ2KNX21igFKCGJTYE1JAYmfqiD1z6gBdHHKxBL8ifkdbRpGzMUckNPLHL1Ex
+  MA.Mb: CreateMarket (insuranceAuth = ins pool delay 0, bufferAuth = buf pool delay 150; NO InitPool): 5F22kLhibFxd5fzM3CXW2yJ2TLjz3XC349qutgvgitXQqfKAzjEW5kMVccRoieyRKiTfbK2CqAJqzFA8apjRjtnY
+  MA: receipt accounts U1@Ma.ins, U1@Ma.buf, U1@Mb.ins, U1@Mb.buf, U2@Ma.ins (136 B, owner = the module, zeroed): 2yiustPGv5EwcwwL6iSSN6dqj2rJQrCiwS9Ym7eU4H8hqq9FE6DHn3v3T8VgSJCFmPyKjHWRB9bYXEXwyMCzii7J
+  MA: receipt accounts U2@Ma.buf, U2@Mb.ins, U2@Mb.buf, U3@Ma.ins, U3@Mb.buf (136 B, owner = the module, zeroed): 26sEBpRdhQuzmF83c5xm5GqarEobQUgeWzp5uNX2FUVMw4xUCYeDtZYr3tv2MWJCbfiDv3Yn1pjeTbzmA1br8oCg
+  MX1: users U1..U3 (0.02 SOL + ATA + test USDC each): 3zruDu5GSVRSe2TqUu9oDhNQCvDTauaLa1xXKCZcAgv7ujFaLGpPpb8ua6jAcwvDEsFVL5TSPSBFMFYV7JNU3Mg7
+  MX1.Ma: CreateMarket (insuranceAuth = ins pool delay 150, bufferAuth = buf pool delay 0; NO InitPool): 5xGfhEWPJpLNu7HJZ3V6KFR7ZPZwF4bmktXQyXAkUxk3fDAxBVi6EmRGaaDXs4aBkZhzK3hSBM8DFtows9woJhzw
+  MX1.Mb: CreateMarket (insuranceAuth = ins pool delay 0, bufferAuth = buf pool delay 150; NO InitPool): 3PohU2kJ4y7MkpGCDv5NvhD6PpuQQJTmoxN1448LEPddbePCZcoNt2DxSuvxtgShs5MFMxbbV6121AxX1drkTQ2m
+  MX1: receipt accounts U1@Ma.ins, U1@Ma.buf, U1@Mb.ins, U1@Mb.buf, U2@Ma.ins (136 B, owner = the module, zeroed): knfrU4Rr2xVsQQA79GSYAiihrDC6mtXFhV1htbhNFnoSjKAJgMc2NPqouAroPBzUABWPhRyWgb2g81NBLTyXPpL
+  MX1: receipt accounts U2@Ma.buf, U2@Mb.ins, U2@Mb.buf, U3@Ma.ins, U3@Mb.buf (136 B, owner = the module, zeroed): 5P8ZBEQo2Bm9c7ud6LNutMkZJDSu3Ee29Uvu1jkVAvpvUUJu3XVTtuupT2Qu3ZqG2S7qeVPzpPfkVSyN1PdmrRnB
+  MX2: users U1..U3 (0.02 SOL + ATA + test USDC each): S6E6M71sww1TkrtWPPhpLiiy4B9hbBB16zmJDQxJSU1MA1uKtfzxpicuty89hXCENPU7o9b2aG4bUA3SszT3zR5
+  MX2.Ma: CreateMarket (insuranceAuth = ins pool delay 150, bufferAuth = buf pool delay 0; NO InitPool): HdV5fUNd1jBRBJDVBpP6SiZK7i6XFiQH6LT7ZTpDDyY8sfqgtcvB3M9MwbazE8xwoB47yJU7WA2Nkgf6JYXUsfj
+  MX2.Mb: CreateMarket (insuranceAuth = ins pool delay 0, bufferAuth = buf pool delay 150; NO InitPool): 3oXyj1nFUymGqFgZ7S8Lom2F98wyhLZMqkLuYFdWj3GvrCHgs3iv2hBQugDeA8ygcmf4kVCvEzesgBMRJi1ukR56
+  MX2: receipt accounts U1@Ma.ins, U1@Ma.buf, U1@Mb.ins, U1@Mb.buf, U2@Ma.ins (136 B, owner = the module, zeroed): 5wYJHSwSQ3XR7YUXDkgtuA85rQKa5bqgssqciDaK75KfrEVjMjGHcrgYBAE9TbgN9RarhRd9wpYRASLnYja8cakS
+  MX2: receipt accounts U2@Ma.buf, U2@Mb.ins, U2@Mb.buf, U3@Ma.ins, U3@Mb.buf (136 B, owner = the module, zeroed): 5H82ECYjyrNBUcFrsseDPqK8W6vXjY3oG3sQmbzFvLTfY3QChnZwsgvMW6apZwruvKgmCweXu17J9XL6E3DRx26e
+markets: ML {"Ma":"3","Mb":"4"}; MA {"Ma":"5","Mb":"6"}; MX1 {"Ma":"7","Mb":"8"}; MX2 {"Ma":"9","Mb":"10"}
+conservation: @slot 534654753 V=$0.004001 SPL=$0.004001 C=$0.000000 I=$0.002000 R=$0.000000 Rew=$0.000000 B=$0.002001

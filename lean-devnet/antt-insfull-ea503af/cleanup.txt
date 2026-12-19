@@ -1,0 +1,44 @@
+live receipts of our pools: 0
+live receipts of the whole insurance program 4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV: 0
+  ML pool Ma.ins: totalShares 1000 (dead shares only), residue $0.501335 in Ma.insurance (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  ML pool Ma.buf: totalShares 1000 (dead shares only), residue $0.001334 in Ma.buffer (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  ML pool Mb.ins: totalShares 1000 (dead shares only), residue $0.001334 in Mb.insurance (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  ML pool Mb.buf: totalShares 1000 (dead shares only), residue $0.101335 in Mb.buffer (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  ML.U1: USDC $22.501165 back to the funder + close the ATA: 5veuDvqwjaFFjpswiPizrLtGc41nDegkYhcEfhp2ZSGbNGWkx3QECVZ9F3GsjNc6Z5qioDKkLAazD4Pt38fUpzis
+  ML.U1: sweep 0.015233035 SOL to the funder: czyWKcGrvaHHRNVKzwtVVoUXEwkMCWBU5TfFz6bEaziTUkpToU2vkeRB5KoN8SPQiJ2AVR4aLoCiAd337AdqdPa
+  ML.U2: USDC $18.827738 back to the funder + close the ATA: 52fcHU2S4nDaSGNpJDBPKEEWN9jiYLypZdmWdqpj8y5o6fPaQ9GiPWW2SFNdw2tQ4QQyhyB64MvfRyCTg2X6zuv1
+  ML.U2: sweep 0.023473675 SOL to the funder: 3Ve2LSPEdB7DJF2XXZrRPpqfRVXBRXesu7HVuX42jfoZzLjZ3U9RKvjZvZWC6Qe1Faczy9pTQwSNGsk3YuWYnHmz
+  ML.U3: USDC $5011.233658 back to the funder + close the ATA: 4znUcBJdmQyHpBx1ejEukmxiHchbrf3bkin28Z7KF218j5AFt4WCTcRoVCxtok3fd3vZ8PL39PzJGe3n4fVKS2QY
+  ML.U3: sweep 0.022114075 SOL to the funder: rrUjoz4mHXPhte9RRumQ5tdEh5CdeV3k6Trbp9pDVvoioDcmg2S2UyMMK8BKE6gAmRFfsbE2c9Az8LDHSJeBW1o
+  MA pool Ma.ins: totalShares 1000 (dead shares only), residue $0.501335 in Ma.insurance (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MA pool Ma.buf: totalShares 1000 (dead shares only), residue $0.001334 in Ma.buffer (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MA pool Mb.ins: totalShares 1000 (dead shares only), residue $0.001334 in Mb.insurance (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MA pool Mb.buf: totalShares 1000 (dead shares only), residue $0.101335 in Mb.buffer (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MA.U1: USDC $22.501165 back to the funder + close the ATA: UzcA8VCeGMPmmQS6Qm2PCTsmXY9EFMexC2a58PbviWrTDvaonpuyMecRqNvP7RWJv9EYgZp25REFabL2zhJ5w9t
+  MA.U1: sweep 0.015233035 SOL to the funder: 3rovp6K5F5fzJasKyR7SB4MxFeT6p6QEaFn5B1p8Uu4AH1m6nRcTzGCHLTWVfNejpTkPxqyprpFFmHf1U6jYRrR1
+  MA.U2: USDC $18.827738 back to the funder + close the ATA: 4bL6ZfBavMtmij7WC6FuSkEFy6wQZimg7ioKKA6E33TpCfTJR7r2ND1m67uqTBwi17H9Qbe7nnkzxckSwf95Ry8H
+  MA.U2: sweep 0.023473675 SOL to the funder: 3SMZMCidU2DzcLw2KscfcQ2QWu8qTCcuvfXPEk8LbiGcrEbfmGFjaaQrBpjFEP4AvYknfshadqFYtM7q57oJ2kiu
+  MA.U3: USDC $5011.233658 back to the funder + close the ATA: 5RxEwQHmH9kXoxRsFaGN9wCHxzFagGeYEpRdEHnYfYRyQEewyWZ39VEbnxsXothHhXCgNm8bgae6m7WCGtuFhDR9
+  MA.U3: sweep 0.022114075 SOL to the funder: tyd4bRCdQf7jchumHaAwUNN7tB4AoHYgzzk357T8yWb8uF4urrXGW7bvaapRNdXcBfrZyoRgYgqWa3QXrdNPvzr
+  MX1 pool Ma.ins: totalShares 1000 (dead shares only), residue $0.501335 in Ma.insurance (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MX1 pool Ma.buf: totalShares 1000 (dead shares only), residue $0.001334 in Ma.buffer (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MX1 pool Mb.ins: totalShares 1000 (dead shares only), residue $0.001334 in Mb.insurance (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MX1 pool Mb.buf: totalShares 1000 (dead shares only), residue $0.101335 in Mb.buffer (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MX1.U1: USDC $22.501165 back to the funder + close the ATA: 3qDfjwgqQp1Y1w6C3ddTSzY6GCVnkhzac3pMM65tj5raVco1Vqt5VnVPNzKmnS1UqAuW98ktM8k5rGaXzSXa2SyY
+  MX1.U1: sweep 0.015233035 SOL to the funder: iy2ku68KKXNHNDSAiUGkdxwPtau5Sk9UCS6TnRD5MbttvLF3NUCJenUUr5j6VTccUHq7JgeZ97yeGtbXZUQNZ5F
+  MX1.U2: USDC $18.827738 back to the funder + close the ATA: 5znbXNWnpt8nQ8NJ5PKGQzgTG37thQVicemfsKp6yACrYSQkYFdoVgvLyP2KqP6acgfDhtXMKbT72NbdMLXUPgNm
+  MX1.U2: sweep 0.023473675 SOL to the funder: 571mr9p4QxqDdSbiS8ghyFx85gCuNW5DPcKmdRwPFspYGXv8CwBecB7toTAewcD1sh5pzxd9bYFZmGBguaQ6ye62
+  MX1.U3: USDC $5011.233658 back to the funder + close the ATA: 2ZBH6rzMYMhumB8itHJswnzad9UpWhbCuE7PX4JPE4LKGZCkxW9geGa92yiUCRoWftYB7EP4BbzuwuA4uUUCsDYq
+  MX1.U3: sweep 0.022114075 SOL to the funder: 2p5Jo6Fy7MyJ9qCLmymk5cX6mi4ncDKsQw66jZ58BNjpLXr5U22Cws2yERzwj7L8xiiRU25JhVV6wnHvm2MmZrWQ
+  MX2 pool Ma.ins: totalShares 1000 (dead shares only), residue $0.501335 in Ma.insurance (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MX2 pool Ma.buf: totalShares 1000 (dead shares only), residue $0.001334 in Ma.buffer (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MX2 pool Mb.ins: totalShares 1000 (dead shares only), residue $0.001334 in Mb.insurance (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MX2 pool Mb.buf: totalShares 1000 (dead shares only), residue $0.101335 in Mb.buffer (dead shares + donations + cap cut-offs: nobody can withdraw it)
+  MX2.U1: USDC $22.501165 back to the funder + close the ATA: 54i7ke1x8pFqfitAiiDbVvoSamY4GGLwACmgCjn9kfngJ8QgZLoxDEbR4j3UmyQCjM6GS4xQDE4NaKJAKnjgAWxn
+  MX2.U1: sweep 0.015233035 SOL to the funder: 57PSU86ygNjv9oLobfg64NELhdv1hnP6Uqp1LAsakn78kCSUD9KanPzstGFeurVHJLRxwTq8cFASX8g9vk4hZ2Um
+  MX2.U2: USDC $18.827738 back to the funder + close the ATA: 5Ldn1zXLtze5sYiTvCTBi7gcYXRPFrKtzoWVGu66WTYv3xTCtSJxCvrJyzN2viUP9wMnXEQzirPNS9m9Mek5HR4Y
+  MX2.U2: sweep 0.023473675 SOL to the funder: 5gJKfAZRhPqtgFVkZFNTpKUFbaucTFUAY6Kpj9zkgXXYHKQbBahiZjgyJRwDS32p8LXV8JeTijNEh2DpoMMJMkZJ
+  MX2.U3: USDC $5011.233658 back to the funder + close the ATA: 3GGBgSB7EusiBM6393TUDAS8bpDV6SRG4VXjTkma97wZiSm79D7P5QED9qcBtngxNfjgVccitquszrK86pvYjYkH
+  MX2.U3: sweep 0.022114075 SOL to the funder: 2KYcH7ionRfvQXXY127YAwnEQjqhxUkjz1hcEWjoL8yFoNGXF9k29LBkYM4hoH7urN7whKVaKwetya4Miw1LQQ5M
+conservation: @slot 534657891 V=$2.425353 SPL=$2.425353 C=$0.000000 I=$2.012676 R=$0.000000 Rew=$0.000000 B=$0.412677
+funder SOL: start 396.502645812, now 396.441232302, delta -0.06141351 (shared wallet: indicative); recorded tx fees 0.004655 SOL; extend rent 0.3930686 SOL
