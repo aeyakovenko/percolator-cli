@@ -2764,6 +2764,37 @@ for _o, _n, _v, _r in [r for r in _last.values()
         "Remaining #229 items unchanged: queue-only Actions (no deposit / withdraw / close / payout / Core / vault "
         "steps), single slot, Safe assumed at start. Still WEAKER || " + _r[:900])
 
+# ---------------- dae6a4c..accb07b (lean-svm 5a1e7ed -> 5b2e20c: Query.Fits bounded by data_len, Query.bounded /
+# Update.Bounded obligations, serializeTx_data_byte_padded deleted; accb07b: request_bounded, PromiseWindDown.bounded,
+# unguardedMarketNav witness, withdrawRoute / withdraw_forwarded refactor; no program or ELF change) ----------------
+# Review: proof-ledger/REVIEW-accb07b.md. Checker at accb07b before: 21 same, 0 changed, 0 missing-unreviewed, 196 ok,
+# 543 WEAKER (nothing moved). Reason-only refresh for the #235 rows; 0 restored, 0 weakened.
+_PB = "dae6a4c..accb07b re-review (#235 partial; lean-svm 5b2e20c; no program / ELF change): "
+_last = {r[0]: r for r in R}
+for _row in ("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
+             "TypedInsRequestCloseExists.handleRequestWithdrawK_exists",
+             "TypedCancelRequeue.ins_cancel_request_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PB + "request path is now read-bounded: lean-svm Query.Fits (Query.lean:25) is off + width <= "
+        "data.size, Decodes (:68) promises loads only under Fits, Query.valid (:91) needs bounded x and "
+        "Update.verifySlots (QueryUpdate.lean:122) needs Update.Bounded (:41, all inputs); accb07b request_bounded "
+        "(InsuranceContract.lean:176) discharges it, and unguardedMarketNav_unbounded (:254) shows the pre-dae6a4c "
+        "market probe cannot. The SVM memory model still gives total reads (World.lean:337-338 slotByte = 0 past data, "
+        "rawLoadU64), so this is a proof-side bound, not a fault lemma. Statement unchanged; verdict kept || " + _r[:900])
+for _row in ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace",
+             "TypedInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25",
+             "TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep",
+             "TypedInsuranceSpecs.compiled_withdraw_consumes_pending",
+             "TypedInsuranceSpecs.compiled_withdraw_exact_payout",
+             "TypedInsuranceSpecs.compiled_withdraw_timer_gate",
+             "TypedInsuranceSpecs.withdraw_exact_payout_nonzero",
+             "TypedInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId",
+             "TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PB + "Withdraw is SolanaM, not Query: marketCash_run (AbstractInsuranceSpecs.lean:15) is still a "
+        "total-load value equation over any SvmState, so the #235 bound does NOT reach Withdraw (an unguarded body "
+        "would still verify). Statement unchanged; verdict kept || " + _r[:900])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
