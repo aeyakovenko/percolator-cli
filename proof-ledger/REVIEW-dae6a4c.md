@@ -19,7 +19,9 @@ LEDGER dae6a4c:  21 same, 0 changed,  0 missing-unreviewed, 196 replaced-ok, 543
 
 Date: 2026-12-19. This review is read-only: `git show` / `git diff` / `git archive` in `/home/ubuntu/build-tree/read-bec5e1c`
 and `/home/ubuntu/build-tree/lean-svm`, plus the ledger indexer. Nothing was built and nothing was run on an SVM. Issue
-#234 text was treated as untrusted and was used only as a pointer. Every claim below is from source.
+#234 text was treated as untrusted and was used only as a pointer. The claims about the insurance handlers come from
+reading them in full. The table of other programs in §1 was seeded from the issue's list and checked line by line; it is
+not an exhaustive audit.
 
 Abbreviations: `IM` = `Percolator/InsuranceModule.lean`, `IC` = `InsuranceContract.lean`, `FWD` =
 `PromiseInsBufDelayedExitFwd.lean`, `P6R` = `Promise6ProgCompiledRefinement.lean`, `PV` = `Percolator/PercolatorVault.lean`.
@@ -39,8 +41,10 @@ short market, `marketCash` and the nested `branch` return 0, so:
 The proofs always claimed this (for example, `stale_cap` and the comment at IM:716-718). So the old forward rows were
 **unsound vs mainnet (SIMD-0460)** for the r16 / 20b21d9 binaries, and the dae6a4c binary now honours them.
 
-**Deploy relevance (r16, keys burned).** The r16 insurance binary (85709e4, 28,056 B, `6602dad3…`) has the same unguarded
-reads in both handlers. Core `CloseAccount` (op 19) on a resolved, drained market needs only *some* signer: the market
+**Deploy relevance (r16, keys burned).** The r16 insurance source (85709e4; ELF 28,056 B, `6602dad3…`) has the same
+hoisted, unguarded reads in both handlers. That the r16 ELF faults is **inferred from source**: nobody has run
+`/home/ubuntu/build-tree/frozen-85709e4/insurance_module.so` on the live feature set. The error name
+(`AccountDataTooSmall`) comes from the issue. Core `CloseAccount` (op 19) on a resolved, drained market needs only *some* signer: the market
 branch has no authority check (`Core/SimpleOps.lean:324-350`). So anyone can close such a market. After that, an LP who
 still holds shares in its insurance or buffer pool cannot Withdraw or RequestWithdraw, and the InsReceipt rent stays
 locked.
@@ -67,13 +71,14 @@ market. The fix ships only with new program ids, under the upgrade rule. It is n
 - `peekPoolKind` (IM:496) guards the pool read with `dataLen pool > poolKind`.
 
 A grep of every program file for a `dataLen` / `size` test that shares a statement with a load found nothing else.
+That grep used a two-line window, so it is a heuristic, not a proof.
 
 **Unchanged and still unguarded in other programs** (their pins did not move):
 
 | Location | Why it does not matter for users |
 |---|---|
 | PV Op 9 `SettleMaturedWithdrawVault`: `dex.quoteMint` (PV:1831) | `dex` is pinned to `vault.dex` first (PV:1814), so it is the genuine Dex. Core has **no** Dex-close path: `CloseAccount` accepts only portfolio or market magic (`SimpleOps.lean:333-350`). So the load is never short in an honest flow. |
-| PV Op 9: `vaultPfl.totalIm` (PV:1835) | This load comes *before* the key pin (`pvDepositMktCount`, PV:783), so any caller can pass a short account. That only changes the error code of the caller's own failing transaction. The genuine vault portfolio is closable only by `CloseAccount` signed by `vaultAuthPda`. The vault never CPIs `closeAccount`: it uses only `depositCollateral`, `withdrawCollateral`, `initPortfolio`, `liquidate` and `setPortfolioMatcher`. The only foreign program that receives `vaultAuthPda` as a signer is the vault's `allowedMatcherProg`, via `cpiVaultAmmExit` (PV:1659). The pinned `OracleAmmMatcher` makes no Core CPI. So the case is unreachable for r16 and for any vault bound to the pinned AMM. A vault created with a malicious matcher is outside this claim. |
+| PV Op 9: `vaultPfl.totalIm` (PV:1836) | This load comes *before* the key pin (`pvDepositMktCount`, PV:783), so any caller can pass a short account. That only changes the error code of the caller's own failing transaction. The genuine vault portfolio is closable only by `CloseAccount` signed by `vaultAuthPda`. The vault never CPIs `closeAccount`: it uses only `depositCollateral`, `withdrawCollateral`, `initPortfolio`, `liquidate` and `setPortfolioMatcher`. The only foreign program that receives `vaultAuthPda` as a signer is the vault's `allowedMatcherProg`, via `cpiVaultAmmExit` (PV:1659). The pinned `OracleAmmMatcher` makes no Core CPI. So the case is unreachable for r16 and for any vault bound to the pinned AMM. A vault created with a malicious matcher is outside this claim. |
 | PV Op 3 `vaultPfl.totalIm` (PV:1395) | Same as Op 9. |
 | PV Op 4 `vaultFeeTok` (PV:1518) | Error code only. |
 | `RewardModule` SubmitBid `targetEscrow` (`RewardModule.lean:990`) | Error code only. |
@@ -95,8 +100,9 @@ byte-identical.
 | 20b21d9 | 27,976 B | `2bfb61905f8eff14497a4f58dfe3b0ce49162ca7ee1f0c4f4d9b733f3cb618ea` |
 | dae6a4c | **27,944 B** | **`2e5dab4759f2358113e4dbe277ad58fc48fb53a8768af8d14371ad714ccec40b`** |
 
-Relative to r16, 11 of the 12 pins differ at dae6a4c; governance and evil-matcher are the exceptions. The causes are
-compiler and import changes, Core op 14 (`windDownAction`), and the RewardModule edits that earlier reviews covered. So a
+Relative to r16, 10 of the 12 pins differ at dae6a4c; governance and evil-matcher are the exceptions. The causes are
+compiler and import changes, Core op 14 (`windDownAction`, REVIEW-e4589eb), and RewardModule edits (stat only here; see
+REVIEW-d37b2e8). So a
 dae6a4c deployment is a full new round, not an insurance-only swap.
 
 **Behavioural diff vs the r16 insurance binary.**
@@ -109,10 +115,10 @@ dae6a4c deployment is a full new round, not an insurance-only swap.
 - **Everything else** gets the same values, the same `require` order and the same error codes.
   - Withdraw: the guard is evaluated at the same point (after `exitCapLimit`). `eligible` covers the same owner and
     length tests. The magic / marketId / cash order is unchanged.
-  - Request: there are no error-producing checks inside the branch.
+  - Request: the only error inside the branch is `navQuote`'s checked add, which is unchanged.
   - The RequestWithdraw and CancelWithdraw rewrites into `Query.Update` and `RecordAction` landed before 20b21d9
-    (r16 → 20b21d9). They were reviewed as the same order and codes in REVIEW-d1a497b, REVIEW-40245d6 (request) and
-    REVIEW-483c8ae (cancel). Nothing in dae6a4c moves them.
+    (r16 → 20b21d9). REVIEW-40245d6 (request) and REVIEW-483c8ae (cancel) record them as the same order and codes.
+    Nothing in dae6a4c moves them.
 - **CU:** not measured, because nothing was built. Upstream gives no CU numbers. Structurally, a live-market Withdraw
   runs the same loads. A dead-market Withdraw or Request skips 2 or 3 loads, and the ELF is 32 B smaller than at 20b21d9.
 - **ABI:** compatible. Instruction encodings, account lists, account layouts (`Layout.lean` changed imports only) and
@@ -188,8 +194,10 @@ The checker found 26 rows (11 changed, 15 missing-unreviewed). For every pin, th
 
 **SIMD-0460 classification (per the coordinator's rule).** `RequestReady` does not require a live market: `stale_cap`
 (IC:122) gives `exitCap = 0` on a closed, short or mismatched market. Two old claims therefore predicted success where
-the r16 / 20b21d9 ELF faulted on mainnet:
-- the queue dispatch rows' success claim on a reaped or short market;
+the r16 / 20b21d9 ELF faults on mainnet (by source; not reproduced by us):
+- the success claim on a reaped or short market in the 3 request-side rows (`ins_requestWithdraw_dispatch_exists`,
+  `handleRequestWithdrawK_exists`, `ins_cancel_request_exists`). `ins_cancel_dispatch_exists` never reads the market,
+  so the note does not apply to it;
 - the 1fe22d9 `ReqHyps` `reqLive = false` case.
 
 These are **"old row unsound vs mainnet (SIMD-0460)"**, not WEAKER. They are recorded in the row reasons under the
@@ -210,14 +218,19 @@ They stay WEAKER.
   only caller, `invoke`, already has both.
 - `marshal_default` is deleted, and nothing references it.
 
-Assumptions are derived rather than assumed, so the change is stronger. No ledger row pins these declarations, and no
-WEAKER payment row moves.
+Assumptions are derived rather than assumed, so the change is stronger. lean-svm `CalleeEntry.of_marshal`
+(980cd3c `CalleeEntry.lean:21`) derives `base`, `slots` and the caller privileges from the marshal; the rest of
+0de4c33..980cd3c was read as a stat only. No ledger row pins these declarations.
+
+Ten WEAKER payment rows (the `*_payment_exists` and `*_end_to_end` insurance / buffer rows) listed "Payment = 3
+CallerSlotCert" as a MID residual. Their reasons are refreshed to say those fields are now derived. They stay WEAKER:
+`Checks` (23 fields) and the per-CPI-wire-state `DebitInputs.accounts` obligation are unchanged.
 
 **LOC.**
 - Verify: 42,697 (20b21d9) → 42,682 (6891075, −15) → **42,752** (dae6a4c, +70). Net +55, which is 2,752 over the 40K goal.
   README states 42,752.
 - Implementation: README still says 13,114. Our `wc -l` over non-Verify `Percolator/**/*.lean` gives 13,139 → 13,144
-  (+5, all in IM). The README figure uses a different count, and the delta is the meaningful number.
+  (+5, all in IM). The two counts are not reconciled.
 
 **Forbidden constructs.** There is no `sorry` / `axiom` / `admit` / `native_decide` / `implemented_by` / `extern` /
 `unsafe` in the added lines.
@@ -246,6 +259,7 @@ model gap is #234's own item 2, so no new issue is needed beyond keeping #234 op
 ## Files
 
 - `proof-ledger/REVIEW-dae6a4c.md` (this file).
-- `proof-ledger/make_replacements.py`: new section `20b21d9..dae6a4c`, with 26 re-reviewed rows (0 restored, 0 weakened)
-  and 7 WEAKER history reasons refreshed.
+- `proof-ledger/make_replacements.py`: new section `20b21d9..dae6a4c`, with 26 re-reviewed rows (0 restored, 0 weakened),
+  7 WEAKER history reasons refreshed and 10 WEAKER payment reasons refreshed (6891075). That is 43 rows tagged
+  `20b21d9..dae6a4c re-review`.
 - `proof-ledger/replacements.tsv`: regenerated, with pins at dae6a4c.

@@ -2669,7 +2669,8 @@ _PH = "20b21d9..dae6a4c re-review (#234 market-read guard; lean-svm 0de4c33->5a1
 _MC = ("handleWithdrawK (InsuranceModule.lean:719) now takes ins from marketCash (:643): owner == percProg && dataLen >= "
        "Market.size is evaluated first and the magic / marketId / cash loads run only inside that branch. The old body "
        "(20b21d9 and the r16-deployed 85709e4) hoisted every (<- ...) of the && chain, so on mainnet (SIMD-0460 + "
-       "account_data_direct_mapping) a reaped or short market faulted (AccountDataTooSmall) instead of paying 0. "
+       "account_data_direct_mapping) a reaped or short market faults instead of paying 0 (by source; error name "
+       "AccountDataTooSmall per #234; not reproduced by us on the r16 ELF). "
        "marketCash_run (AbstractInsuranceSpecs.lean:15) gives the same value as the old condition; lean-svm loads never "
        "fail in the model (World.lean:838 serializeTx_data_byte_padded unchanged), so old and new bodies are identical in "
        "the model: statement text and section ctx unchanged (indexer stmt_same / ctx_same; only reachable defs "
@@ -2726,8 +2727,10 @@ _PX = ("dae6a4c / lean-svm 5a1e7ed: request_forward, request_verified, request_d
        "/ fee payer) is CLOSED at the dispatch level. request_forward's wr is now metaIsWritable RM receipt (any occurrence "
        "writable; implied by q.receipt = true), a weaker premise. The ExitStep forms (ins_buf_cancel_exists, "
        "ins_buf_request_withdraw_exists, ins_buf_cancel_and_rerequest_exists) still take LocalTxSetup (all keys distinct) "
-       "+ Funded. SIMD-0460: RequestReady does not require a live market (stale_cap: exitCap = 0 on a closed / short / "
-       "mismatched market); on a reaped or short market the r16 / 20b21d9 binaries faulted on mainnet, so that success "
+       "+ Funded. ")
+_SIMD = ("SIMD-0460: RequestReady does not require a live market (stale_cap: exitCap = 0 on a closed / short / "
+       "mismatched market); on a reaped or short market the r16 / 20b21d9 binaries fault on mainnet (by source, not "
+       "reproduced by us), so that success "
        "claim (and the 1fe22d9 ReqHyps reqLive = false case) was unsound vs mainnet, not a lost guarantee; the dae6a4c "
        "binary honours it (upstream test 75 on mainnet_svm; not reproduced by us; the model still reads 0 past data_len). ")
 for _row in ("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
@@ -2735,7 +2738,22 @@ for _row in ("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
              "TypedInsCancelExists.ins_cancel_dispatch_exists",
              "TypedCancelRequeue.ins_cancel_request_exists"):
     _o, _n, _v, _r = _last[V + _row]
-    add(_row, _n, _v, _PH + _PX + "Verdict kept || " + _r[:700])
+    add(_row, _n, _v, _PH + _PX + ("" if _row.endswith("ins_cancel_dispatch_exists") else _SIMD)
+        + "Verdict kept || " + _r[:700])
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _PH + "6891075 residual refresh: PromiseCoreDebitFwd.Payment no longer carries the 3 assumed "
+        "CallerSlotCert fields (source/mint/dest) and dispatch_paid no longer assumes cpiBaselineMem / cpiBaselineSlots: "
+        "both come from lean-svm CalleeEntry.of_marshal (980cd3c CalleeEntry.lean:21; from the marshal + resolveCpiInfos + "
+        "key Nodup, which invoke already has). Payment is now TransferInputsGeneral + vault PDA derived / curve; Checks "
+        "(23 fields) and the per-CPI-wire-state DebitInputs.accounts obligation are unchanged, so still MID. Also: dae6a4c "
+        "marketCash guard (payout > 0 only on a live, full-size market; unchanged value). Still WEAKER || " + _r[:900])
 for _o, _n, _v, _r in [r for r in _last.values()
                        if r[2] == "WEAKER" and "e4589eb..20b21d9 re-review" in r[3] and "e4589eb: cancel_safe" in r[3]]:
     add(_o, _n, _v, _PH + "#229 shape part CLOSED for distinct keys: Action.cancel / Action.request, cancel_safe, "
