@@ -1,50 +1,132 @@
-# lean-svm purge list (measured, read-only) — lean-svm 6d698df, percolator-lean a148dd5 (pins lean-svm 5430cfc)
-LOC = code lines (blank lines, `--` and nested `/- -/` comments removed). Per-file rows: `files.tsv`; dead declarations: `dead-decls.tsv`; tools: `leangraph.py <percolator-lean snapshot> <dir>/out` then `purge.py <proof-ledger>` (reads `out/graph.json` beside it + a lean-svm `.lake` ilean build; `EXACT=1` = ilean-only bound).
+# lean-svm purge list (measured, read-only): lean-svm 6d698df vs percolator-lean a148dd5 (which pins lean-svm 5430cfc)
+LOC counts code lines only (blank lines, `--` and nested `/- -/` comments removed). Sidecars:
+- per file: `files.tsv` (exact-graph variant: `files-exact-ilean.tsv`);
+- dead declarations: `dead-decls.tsv`;
+- stage-soundness roots: `stage-soundness-roots.tsv`.
+Tools: run `leangraph.py <percolator-lean snapshot> <dir>/out`, then `stagecheck.py` and `purge.py <proof-ledger>` until they reach a fixpoint. `EXACT=1` gives the ilean-only bound.
 
 ## Numbers
 | scope | LOC |
 |---|---|
 | lean-svm Lean total, 428 files (Compiler 130,955 · Verify 123,155 · Examples 18,299 · core 8,758 · SBPF 6,626 · Main+scripts 411) | **288,204** |
 | + `equiv-asymmetric-svm/` (separate lake package, 18 files) | 19,099 |
-| **reachable from roots (a)+(b)**: declarations only, conservative graph | **172,027 (59.7%)** |
-| same, exact ilean graph (lower bound) · promise-only roots (a′) | 169,000 · 168,840 |
-| removable without touching the chain: 288,204 − 172,027 (+19,099 equiv) | **116,177 (40%)** |
-| ↳ whole files (T1+T2+TCB+SHA+harness+new+aggregators) · dead declarations in 288 kept files | 49,914 · 66,576 |
-Roots: (a) every percolator-lean declaration (6,743 chunks, so percolator still builds; (a′) = PromiseMasterIndex `certified_*`, `*_checked`/`*_settled`, ledger.tsv/replacements.tsv names, 477 chunks); (b) Main.lean `certify` / `build --certify` paths, CheckedArtifact, CertifyDriver/CertifyBase, SBPF.ELF, `certified_*sound`, `certified_elf_*` (Main's `--oracle` path and uncertified `build` path are cut out); (c) harness = CI Examples + scripts/*.lean + DiffOracle*. Only ~3.2K lean-svm LOC are held alive by percolator declarations outside (a′).
+| **reachable from roots (a)+(b)**, declarations only, conservative graph | **185,301 (64.3%)** |
+| same on the exact ilean graph (lower bound) · promise-only roots (a′) · without the 505 stage roots | 182,348 · 182,200 · 172,027 |
+| not reachable: 288,204 − 185,301 (+ the 19,099 equiv package) | 102,903 (35.7%) |
+| ↳ **whole-file purge now (T1 76 files + T2 1 file)** | **25,066** |
+| ↳ whole-file purge if the TCB ruling holds: 4 lean-svm files + the equiv package | 1,786 + 19,099 |
+| ↳ dead declarations inside 292 kept files (4,445 declarations, 50,807 LOC of them theorems; needs in-file edits) | 54,906 |
+| ↳ kept as tooling: harness 19,485 (incl. 12,228 SDK automation, see F) · new 1,302 · SHA 281 · aggregators 292 · HygieneCheck 105 | 21,465 |
+Roots:
+- **(a)** every percolator-lean declaration (6,743 chunks), so percolator keeps building. **(a′)** is the narrow set: PromiseMasterIndex `certified_*`, `*_checked`/`*_settled`, and the names in ledger.tsv/replacements.tsv (477 chunks).
+- **(b)** Main.lean's `certify` and `build --certify` paths, with the `--oracle` path and the uncertified `build` path cut out; CheckedArtifact, CertifyDriver, CertifyBase, SBPF.ELF; `certified_*sound`, `certified_elf_*`.
+- **(b) stage roots: 505 theorems, 7,266 LOC.** These are unreached theorems whose name or statement is about live certify-path code (`validate*`/`check*`/`emit*`/`assemble*`/encoder/ELF), found iteratively, with test suites and `witness_*` excluded. Examples: CertifiedEndToEnd.compileEntrypointCertified_refines, Proofs.checkProgramCFG_sound, OptimizeProofs.certifyLoweredProg_sound, ReplaySpills.check_sound, AssembleBridge.assemble_eq_encodeSeg, RawDecoder.encodeInsn_decodeInsn_roundtrip.
+  **Finding:** no root theorem composes these. Either they are dead, or a validator runs under `--certify` without its soundness reaching the end-to-end statement. The owner should decide which; until then they are KEEP.
+- **(c)** the harness: Examples used by CI, scripts/*.lean, and DiffOracle*.
 
-## Whole-file purge candidates (25,168 LOC T1 + 46 T2; `*` = not imported by any lib root, so `lake build` never builds it)
-- **A. Regression suites inside the library, 22 files, 8,687 LOC** (4,430 of it unbuilt): Compiler.LowerTraceRegression 3,047; LowerTrace{CursorABI 1,318*, JoinPruning 603*, MultiAlloc 334*, LimitIns 266*, Narrow 246*, OracleAmm 234*, ScalarJoin 232*, InsVault 230*, Matcher 210*, Core 178*, PairJoin 171*, GovRewAdp 151*, Gov 87*, StackAllocProg 65*}Regression; Verify.CpiResolveRuntimeTest 316; Compiler.ExecutionContractRegression 293; LowerABISelfTest 258; LowerFactsChunksExample 209; Verify.HygieneCheck 105*; CostedSyscallRegression 85; CpiCallerTransportTest 49.
-- **B. Examples no CI step or tool uses, 37 files, 10,747 LOC**: Issue{48 2,084, 67 612, 59 521, 58 489, 86 266, 68 190, 62 184, 64 178, 55 170, 46/54/66 153 each, 85 140, 63 71}Regression; StrictFallibleRuntime 1,466; StrictFallibleReplay + 11 submodules 443; HelperWalkSpillCert 855; TypedPerpPool 689; TypedVault 583; TypedTransferHook 174; CertificateRegression 287; StrictDiagnostics 261; ClusterCRegression 260; Phase2ReplayFixtures 182*; CertifyRegression 118; InlineLiveRegFixture 65*.
-- **C. Superseded optimizer proofs, 7 files, 2,453 LOC**: SBPF.Peephole{Shrink 417, Pair 416, BranchInv 403, Control 398, PairPass 355, Sound 346, Bisim 118}. `--certify` emits the ELF before the peephole pass; the optimizer itself (SBPF.Peephole) stays.
-- **D. Mainnet / compute-unit / host models, 4 files, 1,134 LOC**: Verify.AgaveRefinementPilot 490, Verify.CostedLiveness 328, SBPF.V3MachineCu 237, Compiler.HostCompatibility 79.
-- **E. Experiments and alternative frameworks, 7 files, 2,147 LOC**: RuntimeChecks 694, Verify.DepthRgCpiLayout 394, DepthRgCpiWitness 322, Token2022Tlv 300, **SepHeapIris 219\* (the only `import Iris`, so the `iris` lake dependency can go too)**, ReadBytesInverse 170, Compiler.CertifiedElf 48.
-- **T2: imported by the chain but no declaration is used, 46 LOC**: Compiler.LowerDisplacedLayout 43 (imported by LowerClockRegionSim), CertifiedEmission 3. Removing these needs import edits.
+## Whole-file purge candidates (`*` = not imported by any lib root, so `lake build` never builds it)
+- **A. Regression and test suites inside the library, 22 files, 8,630 LOC:** Compiler.LowerTraceRegression 3,047; LowerTrace{CursorABI 1,318*, JoinPruning 603*, MultiAlloc 334*, LimitIns 266*, Narrow 246*, OracleAmm 234*, ScalarJoin 232*, InsVault 230*, Matcher 210*, Core 178*, PairJoin 171*, GovRewAdp 151*, Gov 87*, StackAllocProg 65*}Regression; Verify.CpiResolveRuntimeTest 316; ExecutionContractRegression 293; LowerABISelfTest 258; LowerFactsChunksExample 209; CostedSyscallRegression 85; CpiCallerTransportTest 49; Compiler.CertifiedElf 48.
+  CertifiedElf is non-vacuity and mutation witnesses for the ELF image validator, not a correctness proof; keep it if wanted.
+- **B. Examples that are never compiled to ELF and named by no script, 37 files, 10,747 LOC** (`lake build` still kernel-checks them):
+  - Issue regressions: 48 (2,084), 67 (612), 59 (521), 58 (489), 86 (266), 68 (190), 62 (184), 64 (178), 55 (170), 46, 54 and 66 (153 each), 85 (140), 63 (71);
+  - StrictFallibleRuntime 1,466, and StrictFallibleReplay with its 11 submodules 443;
+  - HelperWalkSpillCert 855, TypedPerpPool 689, TypedVault 583, TypedTransferHook 174;
+  - CertificateRegression 287, StrictDiagnostics 261, ClusterCRegression 260, Phase2ReplayFixtures 182*, CertifyRegression 118, InlineLiveRegFixture 65*.
+- **C. Superseded optimizer proofs, 7 files, 2,453 LOC:** SBPF.Peephole{Shrink 417, Pair 416, BranchInv 403, Control 398, PairPass 355, Sound 346, Bisim 118}. `--certify` emits the ELF before the peephole pass. The peephole optimizer itself stays.
+- **D. Mainnet, compute-unit and host models, 4 files, 1,134 LOC:** Verify.AgaveRefinementPilot 490, Verify.CostedLiveness 328, SBPF.V3MachineCu 237, Compiler.HostCompatibility 79.
+- **E. Experiments and alternative frameworks, 6 files, 2,099 LOC:** RuntimeChecks 694, Verify.DepthRgCpiLayout 394, DepthRgCpiWitness 322, Token2022Tlv 300, ReadBytesInverse 170, and SepHeapIris 219*. SepHeapIris holds the only `import Iris`, so the `iris` lake require can be dropped with it.
+- **T2:** Compiler.CertifiedEmission, 3 LOC, which is a hygiene `#eval` stub (imported by CertifiedImage and ProgramEndToEnd).
+- **F. SDK automation used only by Examples' proofs, 28 modules, 12,228 LOC** (counted under the harness). These go only if the Examples are cut down to their programs:
+  - tactics: SeparationFrameTactic 1,463, CpiDecodeTactic 737, MonoTransportTactic 549, ByteArrayReadbackTactic 531, SharePoolTactic 502, OracleBoundsTactic 498, WitnessExecTactic 380;
+  - automation: TokenTransferAuto 709, TokenCpiBridge 707, QueueDrainAuto 665, QueryCpiUpdateWitness 557, AutoCong(+Rules) 480, CryptoReduction 407, StepWp(+Rules) 663;
+  - models and dataflow: CpiAgaveParity 553 (a mainnet-parity model), DepthRgCpi 373, SepHeap 351, LVarDataflow/Worklist 600, Shake256 353;
+  - compiler side: CertificateReify 398, CertificateExport 331, CertificateSHA256Replay 169, and smaller modules.
 
-## Purge if the TCB ruling holds (loader / mainnet / SHA are trusted, not modelled)
-- **equiv-asymmetric-svm, 19,099 LOC.** It proves equivalence with asymmetric-research/lean-svm (`Svm.Elf.load` loader, Agave/Firedancer decoder, conformance). Things only it uses go with it: Examples.CertifiedCounter 310, Issue47Regression 904, and **4,388 dead-declaration LOC inside kept files**, notably CompileProofs.compileStmts_sound and most of LowerProofs. The old whole-compiler theorems are therefore not on the certified chain. README claims that cite it (RegAlloc/CodeGen "removed from TCB", production-ELF end-to-end) would change.
-- **Loader models, 572 LOC + 76 LOC elsewhere**: Verify.ProgramDataExec 491, Verify.UpgradeAuth 81, ProgramTrace.ProgramLoaderLinked{Step,Trace} 73, CertifiedAdmissibility.LoaderAgreement 3. Only 186 chain LOC go through them. **Blocker:** percolator uses `executeChainTxnWithCpi_slot` (ProgramDataExec) six times in Promise6ProgCompiledRefinement, so move it to a chain module first. Percolator keeps its own deploy/freeze model (PromiseCoreMultiDex.DeployStep/FrozenAt); that is outside lean-svm.
-- **SHA binding, 281 LOC**: Compiler.CertificateSHA256 44 and CertificateSHA256Chunks 237, reachable only through CheckedArtifact's `(size, sha256Hex)` key and StrictElfDischarge replay. **Keep**: this is the "tie the produced bytes" link. It is purgeable only if CheckedArtifact is re-keyed on the bytes themselves.
-- Harness-only parity model: Verify.CpiAgaveParity 553 (listed under the harness).
+## Purge if the TCB ruling holds (loader, mainnet and SHA are trusted, not modelled)
+- **equiv-asymmetric-svm, 19,099 LOC.** It proves equivalence with asymmetric-research/lean-svm (`Svm.Elf.load` loader, Agave/Firedancer decoder, conformance). What only it uses goes with it:
+  - Examples.CertifiedCounter 310 and Issue47Regression 904;
+  - 3,293 dead-declaration LOC inside kept files, mostly CompileProofs. CompileProofs is a second front end: a deep-embedded `SolanaProg` AST plus `compileSolanaProg` and its soundness, which is not the production Lean-IR pipeline. It has 2,685 LOC used only by equiv.
+  - README claims that cite the package (RegAlloc/CodeGen "removed from TCB", production-ELF end-to-end) would change.
+- **Loader models: 572 LOC in 2 files, plus 76 LOC elsewhere.** Verify.ProgramDataExec 491 and Verify.UpgradeAuth 81; ProgramTrace.ProgramLoaderLinked{Step,Trace} 73; CertifiedAdmissibility.LoaderAgreement 3. Only 186 chain LOC go through them.
+  - **Blocker:** percolator calls `executeChainTxnWithCpi_slot`, which lives in ProgramDataExec, 6 times in Promise6ProgCompiledRefinement. Move it to a chain module first.
+  - Percolator's IsProgramData, loaderAuthorized, DeployStep and FrozenAt are its own (PromiseCoreMultiDex), so they are out of scope here.
+- **SHA binding: KEEP, 281 LOC.** Compiler.CertificateSHA256 (44) and CertificateSHA256Chunks (237) are reachable only through CheckedArtifact's `(size, sha256Hex)` key and the StrictElfDischarge replay. This is the "tie the produced bytes" link; it is purgeable only if CheckedArtifact is re-keyed on the bytes themselves.
 
 ## Top 20 whole-file candidates (LOC; E = equiv package, T = TCB, * = unbuilt)
 FullProgramEquiv 3,536 E · LowerTraceRegression 3,047 · StaticProgramEquiv 2,772 E · Issue48Regression 2,084 · StaticBytecodeEquiv 1,868 E · ProductionFaultFreedom 1,828 E · PercolatorEndToEnd 1,739 E · StrictFallibleRuntime 1,466 · ConcreteMultiTx 1,407 E · ProductionEndToEnd 1,335 E · LowerTraceCursorABIRegression 1,318* · Issue47Regression 904 T · HelperWalkSpillCert 855 · CompilerSemEquiv 818 E · LowerAndCfgEquiv 740 E · RuntimeChecks 694 · TypedPerpPool 689 · FaultFreedom 687 E · Issue67Regression 612 · LowerTraceJoinPruningRegression 603*.
-Largest dead-declaration pockets in kept files (need edits inside the file; LOC dead / file): LowerProofs 3,912/4,204 (1,413 used only by equiv) · CompileProofs 2,983/3,507 (2,685 equiv-only) · Compiler.Proofs 2,472/6,189 · CpiInvokeAuto 2,207 · CalleeLink 2,125 · TypedArrayAuto 2,068 · SplTokenSpecs 1,884 · SharePoolMath 1,671 · StrictElfDischarge 1,253. Across all kept files: 5,608 declarations, of which theorems are 60,761 of the 66,576 LOC.
+Largest dead-declaration pockets in kept files:
 
-## Harness: kept as tooling, listed separately (50 files, 21,039 LOC)
-CI programs: Examples.{Lending, Amm, BondingCurve, DutchAuction, Issue60Regression (svm-runner compiler_audit.rs), CompilerRegression, HelperWalkReplay, ClockReplay (check-replay.sh), Blake3Secp256k1, CpiKeyResolution* (svm-runner tests), PdaReturnData, Vault, Counter, HashCheck, Noop (also certified by percolator CI)}; scripts/{perf89_scaling, gen_keccak_vectors}; Main `--oracle` → DiffOracle 364 + DiffOracleVectors 417. Library modules used only by these Examples (31 modules, 13,782 LOC; they go if the Examples are cut down to their programs): SeparationFrameTactic 1,463, CpiDecodeTactic 737, TokenTransferAuto 709, TokenCpiBridge 707, MachineReplayFast(+Mirrors) 1,282, QueueDrainAuto 665, QueryCpiUpdateWitness 557, CpiAgaveParity 553, MonoTransportTactic 549, ByteArrayReadbackTactic 531, SharePoolTactic 502, OracleBoundsTactic 498, AutoCong(+Rules) 480, StepWp(+Rules) 663, CryptoReduction 407, CertificateReify 398, DepthRgCpi 373, Shake256 353, SepHeap 351, LVarDataflow/Worklist 600, CertificateExport 331, and smaller ones.
-Not purged: Verify.VerifiedHandler 1,022 and VerifiedHandlerTest 280 were added after percolator's pin and are not consumed yet. Aggregators LeanSVM/LeanSVM.Verify/Examples need only their import lines edited.
+| file | dead LOC |
+|---|---|
+| CompileProofs | 2,980 (2,685 used only by equiv) |
+| CpiInvokeAuto | 2,207 |
+| CalleeLink | 2,125 |
+| TypedArrayAuto | 2,068 |
+| SplTokenSpecs | 1,884 |
+| SharePoolMath | 1,671 |
+| LowerProofs | 1,518 |
+| Compiler.Proofs | 1,109 |
+| Runtime | 1,023 |
+| TypedProgram | 1,016 |
+
+## Harness (kept as tooling) and other keeps
+- **CI programs:** Examples.{Lending, Amm, BondingCurve, DutchAuction, CompilerRegression, PdaReturnData, Vault, Counter, HashCheck, Noop}. Noop is also certified by percolator's CI.
+- **Driven by tools:** Issue60Regression (svm-runner compiler_audit.rs); HelperWalkReplay and ClockReplay (check-replay.sh); Blake3Secp256k1 and CpiKeyResolution* (svm-runner tests).
+- **Scripts and oracle:** scripts/{perf89_scaling, gen_keccak_vectors}; Main `--oracle` (DiffOracle 364, DiffOracleVectors 417).
+- **Not purge:** VerifiedHandler 1,022 and VerifiedHandlerTest 280 were added after percolator's pin and are not consumed yet; HygieneCheck 105* is the README's audit entry point; the aggregators LeanSVM, LeanSVM.Verify and Examples need their import lines edited.
 
 ## Method and approximations (all lean toward KEEP)
-Static graph over 37,604 command chunks (def/theorem/abbrev/structure/inductive/instance/macro/…). Each chunk is followed through its statement and its proof body. A chunk is a column-0 or indented command up to the next command. Fields, constructors, `where` helpers and mutual members are aliases of their chunk. A token `a.b.c` resolves to every declaration whose name ends with any contiguous sub-sequence of it, which covers open namespaces, dot-notation on locals and generated `.eq_1`/`.mk`/`.rec` names. Resolution is restricted to the referencing file's own import closure. Backtick name literals count as references. Instances, every non-codegen attribute (`simp`, `csimp`, `spec`, `svm_*`, `auto_cong_*`, `grind`, …), `attribute […]`, macro/syntax/notation/elab/initialize/deriving are roots whenever their module is in the roots' import closure. A kept file keeps its variable/open/#eval/example chunks. **Validation:** the 427 `.ilean` reference tables of a lean-svm 6d698df build (read-only) give 166,295 exact syntactic edges. The static graph misses 647 of them (0.39%, mostly one-line `inductive` constructors and local instances), and the graph used is the union of both. Graph-only blind spots: tactic-chosen lemmas outside simp sets, and `env.find?`-style lookups by computed name; percolator → lean-svm edges are static only. Module-level import closure: percolator imports 85 LeanSVM modules, 277 lean-svm modules are in its import closure, and 157 are in Main's.
+- **Units.** The static graph covers 37,604 command chunks, following each chunk's statement and its proof body. A chunk is a column-0 or indented command, up to the next command. Fields, constructors, `where` helpers and mutual members are aliases of their chunk.
+- **Name resolution.**
+  - A token `a.b.c` resolves to every declaration whose name ends with any contiguous sub-sequence of it. This covers open namespaces, dot-notation on locals, and generated `.eq_1`/`.mk`/`.rec` names.
+  - Matches are restricted to the referencing file's import closure.
+  - Backtick name literals count as references.
+- **Implicit uses.** These are roots whenever their module is in the roots' import closure: instances, every non-codegen attribute (`simp`, `csimp`, `spec`, `svm_*`, `auto_cong_*`, `grind`, …), `attribute […]`, and macro/syntax/notation/elab/initialize/deriving. A kept file keeps its variable/open/#eval/example chunks.
+- **Validation.** The read-only `.ilean` tables of a lean-svm 6d698df build give 166,295 exact edges. They are exact for 426 modules; VerifiedHandler was locally modified in that tree. The static graph misses 647 of them (0.39%, mostly one-line `inductive` constructors and local instances), and the analysis uses the union of both graphs.
+- **Blind spots.** The graph cannot see tactic-chosen lemmas outside simp sets, or `env.find?` lookups by a computed name. Percolator → lean-svm edges are static only.
+- **Import closure.** Percolator imports 85 LeanSVM modules; 277 lean-svm modules are in its import closure, and 157 are in Main's.
 
 ## Risks (tools / CI)
-No `.github`: CI is `scripts/build-and-test.sh` (lake build of LeanSVM, Examples and the exe; 11 Example ELF builds; `check-replay.sh`; svm-runner `cargo run` plus 3 Rust tests that drive the exe on Examples.Issue60Regression, Blake3Secp256k1, CpiKeyResolution). Percolator CI runs `lake build lean-svm:lean-svm`, so Main and its imports must keep building, and it certifies Examples.Noop. Docs that name purge candidates: `.agents/skills/lean-svm-verification/*` (6 tactics, TypedPerpPool/Vault/TransferHook, HygieneCheck), README (CertifiedCounter, LowerFactsChunks*, HygieneCheck, equiv), percolator PROOFS.md (HostCompatibility). There is a stray empty file `=` at the repo root. 21 files are never built by any lib root.
+- **CI.** There is no `.github` directory; CI is `scripts/build-and-test.sh`. It runs lake build (LeanSVM, Examples, exe), 11 Example ELF builds, `check-replay.sh`, and svm-runner, including the 3 Rust tests above.
+- **Percolator CI** builds `lean-svm:lean-svm`, so Main and its imports must keep building, and it certifies Examples.Noop.
+- **Lost coverage.** Removing A and B gives up build-time regression coverage for past compiler issues (Issue4x–8x, LowerTrace). Keep any you still want as svm-runner differential cases.
+- **Docs that name candidates:**
+  - `.agents/skills/lean-svm-verification/*`: 6 tactics, TypedPerpPool/Vault/TransferHook, HygieneCheck;
+  - README: CertifiedCounter, LowerFactsChunks*, equiv;
+  - percolator PROOFS.md: HostCompatibility.
+- **Housekeeping.** There is a stray empty file `=` at the repo root. 21 files are never built by any lib root.
 
 ## Draft
-**Title:** Purge ~49.9K LOC of whole files (+19.1K equiv package) not used by the certified chain; 66.6K more dead declarations measured
-**Body:** Measured at 6d698df against percolator-lean a148dd5, read-only. The chain is source → compiler validators → sBPF → ELF writer, per program; loader and mainnet behaviour are TCB and are covered by differential testing. Of 288,204 Lean LOC, 172,027 (59.7%) are reachable by declaration from (a) every percolator-lean declaration and (b) Main's certify path (CheckedArtifact, CertifyDriver, SBPF.ELF, `certified_*sound`). An exact `.ilean` graph gives 169,000.
-1. Delete 77 files, 25,168 LOC: in-library LowerTrace*/regression suites (8,687, 4,430 of it never built), Examples no CI step uses (10,747), Peephole{Sound,Bisim,BranchInv,Control,Pair,PairPass,Shrink} (2,453; `--certify` is pre-peephole), Agave/CU/host models (1,134), experiments incl. SepHeapIris, plus the `iris` lake require (2,147). Drop T2 imports LowerDisplacedLayout and CertifiedEmission.
-2. TCB ruling: remove `equiv-asymmetric-svm/` (19,099), Examples.CertifiedCounter/Issue47Regression, and the declarations only it uses (4,388 LOC, e.g. CompileProofs/LowerProofs). Remove ProgramDataExec, UpgradeAuth and the ProgramLoaderLinked* declarations after moving `executeChainTxnWithCpi_slot`, which percolator uses.
-3. Follow-up: 5,608 unreachable declarations (66,576 LOC) inside kept files; per-declaration list attached (dead-decls.tsv). Largest pockets: LowerProofs, CompileProofs, Compiler.Proofs, CpiInvokeAuto, CalleeLink.
-Keep: the harness (CI Examples, DiffOracle, scripts) and the SHA256 binding of CheckedArtifact. Method: static decl/proof-body reference graph unioned with the ilean graph; anything uncertain is KEPT; per-file table attached.
-**Done when:** the listed modules are removed (and the aggregator/import lines edited); `scripts/build-and-test.sh` is green (lake build, Example ELFs, check-replay, svm-runner incl. its 3 Rust tests); percolator-lean `lake build` + `scripts/build-and-test.sh` pass when re-pinned to the purge commit, with byte-identical certified ELFs; README and `.agents` docs are updated.
+**Title:** Purge 25.1K LOC of unused files now (+20.9K under the TCB ruling); measured map of the remaining 54.9K dead declarations
+
+**Body:** Measured at 6d698df against percolator-lean a148dd5, read-only. The chain is source → compiler validators → sBPF → ELF writer, per program; loader and mainnet behaviour are TCB and are covered by differential testing. Of 288,204 Lean LOC, 185,301 (64.3%) are reachable by declaration from:
+- every percolator-lean declaration;
+- Main's certify path (CheckedArtifact, CertifyDriver, SBPF.ELF, `certified_*sound`);
+- 505 stage-soundness theorems about live certify code.
+
+The exact `.ilean` graph gives 182,348.
+1. Delete 76 files, 25,063 LOC:
+   - in-library LowerTrace/regression suites, 8,630 (4,430 of it never built);
+   - Examples never compiled to ELF, 10,747;
+   - SBPF.Peephole{Sound,Bisim,BranchInv,Control,Pair,PairPass,Shrink}, 2,453 (`--certify` is pre-peephole);
+   - Agave/CU/host models, 1,134;
+   - experiments, 2,099, including SepHeapIris; also drop the `iris` require.
+
+   Also drop the CertifiedEmission stub.
+2. TCB ruling:
+   - remove `equiv-asymmetric-svm/` (19,099), Examples.CertifiedCounter and Issue47Regression, and the CompileProofs `SolanaProg` front end it alone uses;
+   - remove ProgramDataExec, UpgradeAuth and the ProgramLoaderLinked* declarations, after moving `executeChainTxnWithCpi_slot`, which percolator uses.
+3. Decide on the 505 stage-soundness theorems that no end-to-end theorem composes (list attached): compose them or delete them.
+4. Follow-up:
+   - 4,445 unreachable declarations (54,906 LOC) inside kept files (dead-decls.tsv);
+   - 28 SDK automation modules (12,228 LOC) used only by Example proofs.
+
+Keep the harness (CI Examples, DiffOracle, scripts) and CheckedArtifact's SHA256 binding.
+
+Method: a static declaration and proof-body reference graph, unioned with the ilean graph; anything uncertain is kept. The per-file table is attached.
+
+**Done when:**
+- the listed modules and their aggregator import lines are removed;
+- `scripts/build-and-test.sh` is green (lake build, Example ELFs, check-replay, svm-runner and its 3 Rust tests);
+- percolator-lean, re-pinned to the purge commit, passes `lake build` and `scripts/build-and-test.sh` with byte-identical certified ELFs;
+- README and `.agents` docs are updated.

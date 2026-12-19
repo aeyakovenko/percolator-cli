@@ -199,6 +199,21 @@ def main_edges(mode):
                 e = set()
         edges[i] = e
 R_b_cert = (R_b - {i for i in main_ids if 'runOracleStdinLoop' in nm_last(i)})
+# stage-soundness roots: unreached theorems ABOUT live certify-path code (validators / emit / assemble / ELF);
+# produced iteratively by stagecheck.py; test-suite files and witness_* theorems excluded.
+STAGE_TSV = os.path.join(OUT, 'stage-soundness-unreached.tsv')
+STAGE_ROOTS = set()
+if os.environ.get('STAGE_ROOTS', '1') == '1' and os.path.exists(STAGE_TSV):
+    want = set()
+    for line in list(open(STAGE_TSV))[1:]:
+        loc_, mod_, line_, name_, why_ = line.rstrip('\n').split('\t')
+        if re.search(r'Regression|SelfTest|Example|Test$', mod_) or name_.split('.')[-1].startswith('witness'):
+            continue
+        want.add((mod_, int(line_)))
+    STAGE_ROOTS = {i for i in range(N) if (chunks[i]['file'], chunks[i]['line']) in want}
+    R_b_cert |= STAGE_ROOTS
+    R_b |= STAGE_ROOTS
+
 # loader-model cut (TCB): loader / ProgramData / upgrade-authority models
 LOADER_FILES = {'LeanSVM.Verify.ProgramDataExec', 'LeanSVM.Verify.UpgradeAuth'}
 loader_cut = {i for i in range(N) if is_svm(chunks[i]['file']) and (chunks[i]['file'] in LOADER_FILES or
@@ -240,6 +255,8 @@ for m in svm_files:
     loc = mods[m]['loc']
     if m in AGG:
         b = 'AGGREGATOR'
+    elif m == 'LeanSVM.Verify.HygieneCheck':
+        b = 'TOOL-KEEP'  # README's named audit entry point (unbuilt)
     elif F['chain'].get(m):
         if not F['chain_noloader'].get(m):
             b = 'TCB-LOADER'
@@ -274,7 +291,7 @@ for r in rows:
     B[r['bucket']][0] += 1; B[r['bucket']][1] += r['loc']
 out = dict(total=TOTAL, files=len(svm_files), equiv=(EQTOTAL, len(equiv_files)), buckets=dict(B),
            reach={k: svm_loc(v) for k, v in S.items()}, ilean=dict(ilean_stats),
-           roots=dict(perc_all=len(R_perc_all), promise=len(R_promise), b=len(R_b_cert), c=len(R_c)))
+           roots=dict(stage_roots=len(STAGE_ROOTS), perc_all=len(R_perc_all), promise=len(R_promise), b=len(R_b_cert), c=len(R_c)))
 print(json.dumps(out, indent=1))
 json.dump(dict(out=out, chain=sorted(S['chain']), noloader=sorted(S['chain_noloader'])),
           open(os.path.join(OUT, 'final-%s.json' % ('exact' if os.environ.get('EXACT') == '1' else 'cons')), 'w'))
