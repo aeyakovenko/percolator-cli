@@ -114,7 +114,7 @@ Compared with running the old reduce and then Op 13 on the leftover leg (`T:382`
 | Leg | `debitLegRaw(rLeg)`: raw 0, side FLAT, `activeLegs −1` | sets FLAT / raw 0, `activeLegs −1` | yes |
 | `lockedMm` | `syncLegMargins`: FLAT gives `newMm = 0`, so the whole lock goes back to `capital` | same | yes |
 | Slot freed | `freeLegIfEmpty` (`K:1086-1087`), after the spread | `freeLegIfEmpty` | yes, with the same condition (`pnl == 0 ∧ lock == 0`) |
-| Settle | the trade's `settleAndRefreshLeg … false` (no bankrupt settle) | Op 13's settle allows bankrupt | **differs**, but a bankrupt leg already fails the trade before the sweep |
+| Settle | the trade's `settleAndRefreshLeg … false` (no bankrupt settle) | Op 13's settle allows bankrupt | **differs**: with `allowBankrupt = false`, a shortfall fails 112 `insufficientMargin` in `writeOffShortfall` (`K:700`) before the sweep. So the sweep settles exactly as any mode-1 full close does |
 | WINDDOWN | ACTIVE accounting | Op 13's WINDDOWN branch: `oiRed = ⌊rem·oi'/raw0⌋ = cap = 0`; when `rem == raw0`, `cap = oi'` forces `oi' = 0`, so again 0 | yes, in effect |
 
 **Freed slot.** `realizeWinnerPnl` can leave `posPnl > 0`, for example in WINDDOWN or when the realized pool is short.
@@ -160,7 +160,8 @@ settled the PnL at the current K.
 | Raw sums / `activeLegs` | `rMkt −= red'` and `leg −= red'` stay paired. `debitLegRaw` decrements `activeLegs` once when the leg hits 0, the same as Op 13. |
 | New error paths | Only the `rMkt ≥ rLeg` conjunct (103). It is unreachable while side raw = Σ leg raw. All refusals are still 103, so no code changed for any input. |
 | CU | One extra `legCloseCap` (`mulDiv64`) plus a few compares on the one-leg-flat path. Static +42 instructions (§3). Not measured; on the order of tens of CU. |
-| Partial reduces | Still refused 103 if either remainder would be 0-cap. Example: B closes 1 against an AMM short raw 3 on oi 4 / raw 6. **This is not new** (it was the same before 1f5b322), and it never blocks a full exit. Closing the AMM's whole cap instead sweeps it. Mode 4 with `qty < min(caps)` hits the same refusal. |
+| Partial reduces | Still refused 103 if either remainder would be 0-cap. Example: B closes 1 against an AMM short raw 3 on oi 4 / raw 6. **This is not new** (it was the same before 1f5b322), and it never blocks a full exit: closing the AMM's whole cap instead flattens the AMM leg by the `sideCapAndRedU64` snap. Mode 4 with `qty < min(caps)` hits the same refusal. |
+| Mode 4: seller's own rest swept, then mode 0 | Example: long side oi 4 / raw 6, A long raw 3 (cap 2); the AMM short raw 1 on oi 1 / raw 1; A sells 2 in mode 4. `cBoth = 1`: the AMM snaps flat and A's rest is swept: `red = ⌈1·6/4⌉ = 2` leaves raw 1 with cap `⌊1·3/4⌋ = 0` at oi 3 / raw 4; then `rem1 = 1` finds both legs flat, so mode 0 makes **A short 1**. A wanted to sell only its own cap, and ends 1 atom past flat. Before 5803a0d this was 121. Our mode-4 port (all `oi ≤ raw < 10`, seller long, every `qty ≤` the seller's cap; kernel arithmetic, no fees or margin) finds: 0 new failures; 337 new successes; 487 within-cap sells that end short, **at most 1 atom** (`max_overshoot = 1`). 150 of those 487 already ended short at 362edcb, through the rounded hand-off path. So the ≤ 1-atom overshoot is pre-existing ADL rounding in mode 4, and 5803a0d only adds cases. The bound by hand: the rest's cap after closing `c` from cap `C` is ≥ `C − c − 1`, so a 0 cap means `qty − c ≤ C − c ≤ 1`. The seller pays the open fee and IM on 1 atom. **A note, not an issue.** |
 | Stale doc | The `legCloseCap` docstring (`K:243-245`, "no 1-raw dust leg with floor-cap 0 … can ever be left behind") is **true again for Trade remainders**: mode 1 sweeps, mode 0 (`K:1018`) and mode 2/3 (`K:1119`) gate. ADL can still create such legs, but the docstring is about Trade. Item 4 of the #236 reopen ask is moot. |
 
 ### 1e. Does it fix the #237 scenarios?
@@ -184,8 +185,10 @@ The setup is the #237 witness: the AMM is short raw 3 on short oi 4 / raw 6, and
 
    Before 5803a0d this failed 121 inside the same instruction. **Fixed.**
 
-**Test coverage:** t97 drives Op 11 only (mode 1, mode 0, mode 4). Op 23, the mirrored direction (AMM long dust) and the
-hand-off are covered by source only. They are the same kernel, and the code is symmetric.
+**Test coverage:** t97 drives Op 11 only.
+- It asserts the swept close (mode 1), then a mode-0 open and a mode-4 flip on the **already-swept, fresh** slots.
+- Item 4 (sweep, then continue inside one mode-4 instruction) is **by source plus our mode-4 port only** (§1d); t97 does not exercise it.
+- Op 23, the mirrored direction (AMM long dust) and the hand-off are covered by source only. They are the same kernel, and the code is symmetric.
 
 **Not fixed: dust created by ADL (#192).** A liquidation / ADL that lowers `oi` shrinks every leg's cap. A small AMM leg
 can reach cap 0 on a live side.
@@ -411,8 +414,10 @@ reason text therefore does not reuse 1f5b322's "only removes a failure". These r
   sends Op 13.
   - **The fix:** add the `legCloseCapExact(raw, oi, rawSide) == 0` case (ACTIVE gate, `K:500`), which
     `planDeadLegs`'s simulator (`liquidator.ts:578`) already models. Prioritise the vault/LP portfolio.
-- **No client simulator models a mode-1 reduce.** `sideCapAndRed` does not appear anywhere in `src/`, so nothing else
-  in the CLI needs the new semantics.
+- **No client simulator of a mode-1 / mode-4 reduce was found.**
+  - Checked by name: `sideCapAndRed` appears nowhere in `src/`.
+  - The users of `legCloseCapExact` / `effOfRaw` in `src/`, `scripts/` and `tests/` are the Op 12 / Op 13 / takeover simulators in `liquidator.ts` (`:341`, `:578`, `:1112`) and devnet scripts that compute the closer's **own** cap.
+  - None of them predicts the counterparty's remainder after a close. Not checked: whether any devnet script later reads the counterparty leg and expects 0-cap dust.
 - **r16 (keys burned)** has neither fix.
 
 ## 7. Verdict
