@@ -3027,6 +3027,107 @@ add("TypedTradeAndLiqSpecs.tradeCore_openImChecks", _n, _v,
     _PL + _SW + "The theorem assumes mode byte = 0 (open), which never reaches bilateralReduceCore, so its meaning is "
     "unchanged. Verdict kept || " + _r[:400])
 
+# ---------------- 11dbdaf..677ca71 (#232 P4 Half 1: InsuranceModule Op 2 Withdraw migrated onto lean-svm
+# Query.CpiUpdate2 (withdrawQuery / withdrawCompute / withdrawPoolWrites / withdrawReceiptWrites / withdrawAfter /
+# withdrawAction, InsuranceModule.lean:653-996; handleWithdrawK keeps parseIxOnly + n >= 10 + 10 requireNonDup and
+# hands off to (withdrawAction kind).run getClockSlot); new withdraw_bounded / withdraw_layout /
+# unguardedWithdraw_reaped_not_bounded / unguardedWithdraw_not_bounded (InsuranceContract.lean:406-600) and
+# withdraw_route / withdraw_reaped_zero / withdraw_zero_verified / withdraw_zero_refines / withdraw_zero_ledger
+# (PromiseInsBufDelayedExitFwd.lean:586-702); insurance ELF re-pinned 28192 B / 3a192ca5..4646 -> 28808 B /
+# 4064730e..aacb; lean-svm pin 955345a unchanged) ----------------
+# Review: proof-ledger/REVIEW-677ca71.md. Checker at 11dbdaf: 20 same, 0 changed, 0 missing, 201 ok, 539 WEAKER (clean).
+# Checker at 677ca71 before: 20 same, 11 changed, 28 missing-unreviewed, 172 ok, 529 WEAKER. All 39 moved rows are
+# review-stale through handleWithdrawK (its body is now withdrawAction.run; exitCapLimit / commitExitQueue / marketCash
+# leave the closure). Every row and every pinned replacement has identical statement text and section ctx
+# (11dbdaf -> 677ca71) EXCEPT PromiseCompBackwardSafety.handleWithdrawK_minPayout_enforced (statement rewritten) and
+# the linked_withdraw_of_ledger / delayed_settlement_of_ledger pair (statement text same, but Entry gained the field
+# `distinct`). 0 restored, 0 weakened.
+_W2 = "11dbdaf..677ca71 re-review (#232 Op 2 -> Query.CpiUpdate2; lean-svm 955345a unchanged): "
+_WB = ("statement text and section ctx identical; explain_tdeps (11dbdaf -> 677ca71): handleWithdrawK's body is now "
+       "parseIxOnly + n >= 10 + 10 requireNonDup + (withdrawAction kind).run getClockSlot (WithdrawRead / WithdrawPlan / "
+       "withdraw* defs new; exitCapLimit / commitExitQueue / marketCash GONE). The row quantifies over a successful "
+       "handleWithdrawK / dispatch run, and the success behaviour is unchanged (our ELF diff, llvm-objdump, offsets "
+       "normalised, 3a192ca5.. vs 4064730e..: only the Op 2 handler and two removed noinline helpers differ; same check "
+       "codes, same market guard (owner == percProg, then data_len >= 464, then magic / marketId), same min(live, cap) "
+       "payout, same final pool / receipt bytes, same 7-account CPI and pool-PDA seeds, same event 53 args). Visible "
+       "differences are error precedence only: ix.len < 9 is now tested after the 10 dup-marker checks (a short ix with "
+       "a duplicate account returns 109 instead of 0x300000000), plus a new pool == receipt key compare (109) that is "
+       "unreachable after the dup-marker check; the clock syscall is now unconditional (CU only). ")
+_DIST = ("New premise: Entry (PromiseInsBufWithdrawFwd.lean:128) gains `distinct : readPubkey s (keyPtr (a 0)) != "
+         "readPubkey s (keyPtr (a 1))` (pool key != receipt key; used for the new Query alias check). It flows through "
+         "Ready into linked_withdraw_of_ledger / delayed_settlement_of_ledger and is assumed, not derived; it is "
+         "derivable from Entry.nd + serialization (lean-svm CommitLift.txAccSpecs_nonDup_key_ne) but nothing applies "
+         "that. True on every real serialized tx with slots 0/1 not dup-marked, so no user-flow money gap. The paying "
+         "path is still the raw paying_withdraw_reaches_core proof (an unfold of CpiUpdate2.run), not "
+         "CpiUpdate2.verify_cpi: after_ok / after_req are neither assumed nor discharged (verify_cpi has no instance). "
+         "The #228 residual of REVIEW-e0db2ac (instant pools with payout > 0, conclusion gaps, ELF / entrypoint level, "
+         "delayed path on next, CoreLedger assumed) is unchanged. New zero-payout forward results (withdraw_zero_refines "
+         "under Prefix 10 + a payout = 0 premise, discharged by withdraw_reaped_zero for c.accts mkt = none) cover the "
+         "#234 burn-on-reaped-market case but are not payment rows. Still WEAKER || ")
+_last = {r[0]: r for r in R}
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end", "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _W2 + "replacements linked_withdraw_of_ledger / delayed_settlement_of_ledger: statement text and "
+        "ctx identical; " + _WB + _DIST + _r[:700])
+for _row in ("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace",
+             "TypedInsuranceSpecs.compiled_buffer_pool_withdraw_cpi_op25",
+             "TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot",
+             "TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot",
+             "TypedCorePoolNavComplete.compiled_core_liveOp_tracked_market_ins_buf_laws",
+             "TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId",
+             "TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer",
+             "TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay",
+             "TypedCoreInsBufLink.compiled_withdrawInsurance_ins_buf_laws",
+             "TypedCoreLiveOpsDischarge.compiled_withdrawInsurance_ins_buf_laws",
+             "TypedInsuranceSpecs.compiled_withdraw_consumes_pending",
+             "TypedInsuranceSpecs.compiled_withdraw_exact_payout",
+             "TypedInsuranceSpecs.compiled_withdraw_timer_gate",
+             "TypedInsRequestCloseExists.handleCloseReceipt_exists",
+             "TypedInsRequestCloseExists.handleRequestWithdrawK_exists",
+             "TypedWithdrawQueueNiAgave.insClose_requires_owner_signer",
+             "TypedModuleMathAndIns.insModule_close_requires_empty_receipt",
+             "TypedInsCancelExists.ins_cancel_dispatch_exists",
+             "TypedCancelRequeue.ins_cancel_request_exists",
+             "TypedInsRequestCloseExists.ins_closeReceipt_dispatch_exists",
+             "TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
+             "TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap",
+             "TypedInsuranceSpecs.insuranceModule_withdrawK_payout_requires_live_matching_marketId",
+             "TypedModuleMathAndIns.mktInsStepLaw_of_repayRecord",
+             "TypedInsuranceSpecs.withdraw_exact_payout_nonzero"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _W2 + _WB + "(Rows not about Op 2 reach handleWithdrawK only through InsuranceModule.dispatch / "
+        "CombinedInsStep; the close / request rows also see InsuranceModule.quote, whose only edit is the textual "
+        "`Query.specialize` -> `specialize` under `open LeanSVM.Verify.Query`.) Verdict kept || " + _r[:700])
+_o, _n, _v, _r = _last[V + "TypedCertifiedInsuranceModule.entry_ok_iff"]
+add("TypedCertifiedInsuranceModule.entry_ok_iff", _n, _v,
+    _W2 + "certified_insuranceModule_withdraw_sound " + _WB + "ELF re-pinned 28192 B / 3a192ca5..4646 -> 28808 B / "
+    "4064730e7a9c570b5dd0b3a95879279d18ddf53893fdc15670c65e584ccbaacb (TypedCertifiedInsuranceModule:13-14, "
+    "TypedCertifiedIndex); hash matches a local build of 677ca71 (build-tree/bc2a0c6/src, built by another session at "
+    "06:39Z, not by this review). r16 mainnet insurance is still 85709e4's 28056 B / 6602dad3.. Verdict kept || "
+    + _r[:400])
+_o, _n, _v, _r = _last[V + "TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced"]
+add("TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced", _n, _v,
+    _W2 + "the replacement's STATEMENT was rewritten (PromiseCompBackwardSafety.lean:28). Still backward, any input, "
+    "only premise `run : handleWithdrawK kind input s = .ok () t`. New conclusion: parse + cursor chain; one clock read "
+    "getClockSlot s = .ok curSlot s1; the cooldown arithmetic (no-wrap, depSlot + cd <= curSlot); capLimit = u64::MAX "
+    "when delay = 0, else pending > 0, burn <= pending, unlock <= curSlot and capLimit = floor(burn * exitCap / "
+    "pending); live = floor(burn * cash / shares) with cash read at the ENTRY state s behind the owner + size guard; "
+    "plan.payout = min live capLimit; plan.newTotSh = shares - burn; (ix.len = 17 -> minPayout else 0) <= payout; and "
+    "the tail (CPI when payout > 0, then event 53 with the same payout) runs from mid = withdrawMidState s1 pool "
+    "receipt plan to t. Old form: the same minPayout <= payout plus the old body text with three intermediate states "
+    "a / b / d. The row's promise (the paid amount, hence the CPI amount and event, is >= minPayout when ix.len = 17) "
+    "is kept, now with the cap / live formulas stated over the entry state. Dropped from the tail text: the four "
+    "writable requires and the token-program check (now inside withdrawCompute, before the stores) and the explicit "
+    "store sequence (now inside withdrawMidState); neither is the row's subject. Verdict kept || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
