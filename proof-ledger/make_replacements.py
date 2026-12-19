@@ -3742,6 +3742,39 @@ for _old, _news, _why in (
     add(_old, _news, "WEAKER", "56d60c7..9b54e80 (P23 Ops 7/8 sPreCpi fix): " + _why
         + (" || prior: " + _pr[2] + ": " + _pr[3][:600] if _pr else ""))
 
+# ---------------- 9b54e80..9d8b384 (P24 "Closes #244, #230": VaultClockReady idle | openPfl inductive + of_open builder;
+# withdrawVault_cpi_settled_open_witness; Verify-only, ELF unchanged) ----------------
+# Review: proof-ledger/REVIEW-9d8b384.md. Checker before: 19 same, 0 changed, 7 missing-unreviewed (vault exit pins stale via
+# VaultClockReady tdeps + room 1337 -> 1377), 212 ok, 522 WEAKER. VaultClockReady.idle = the old structure verbatim, so every
+# theorem taking it is equal-or-stronger; room +40 B on *_validates / *_checked is benign (settled instantiates sp = STACK_MEM_HI).
+# Not restored: (a) MarketSpotReady's STATUS_ACTIVE arm needs FEED_PYTH_V2 with expo = 0 and allowStale flag off; live mainnet
+# r16 BTC/ETH PriceUpdateV2 feeds have expo = -8 (read 12-19), parseOracleFeed's negative-expo / Chainlink / Switchboard branches are
+# uncovered, so an open-leg exit on a live market has no forward theorem; (b) totalIm = 0 with an active flat leg (posPnl or
+# lockedMm != 0, kept by freeLegIfEmpty) fits neither constructor; (c) pay = 0 still assumes withdrawClock `time`. Compile-gated.
+_P24 = ("9b54e80..9d8b384 (P24 'Closes #244/#230', Verify-only, ELF unchanged): VaultClockReady is now inductive idle | openPfl; "
+        "idle = old structure verbatim, so withdrawVault_cpi_settled / delayed_settlement_of_ledger / full_cpi_settled / "
+        "delayed_full_settlement_of_ledger are equal-or-stronger (statements byte-identical); *_validates / *_checked room 1337 -> 1377 "
+        "(benign, settled uses sp = STACK_MEM_HI). VaultClockReady.of_open builds the open case from pre-state Chain facts only "
+        "(OpenCoreLegFresh per active non-flat leg, NAV/cap/pnl fits, ammCtx key/owner/size/magic/non-dup, MarketSpotReady per market, "
+        "wm.length = 12 + 2m). withdrawVault_cpi_settled_open_witness inhabits the full settled premise set (VaultCoreLedger incl. "
+        "CollatFreshFor via collatFresh_of_open, Registered, LedgerFunds, en, hPartial, VaultClockReady.of_open) at m = 1 with an "
+        "active long leg rawBasis 1e6, lastRefreshSlot = c.slot, ACTIVE market + Pyth V2 expo 0 feed, pay 105000; instant (delay 0) "
+        "and partial only. Still WEAKER vs the 1fe22d9 rows: (a) MarketSpotReady ACTIVE arm = FEED_PYTH_V2 with expo = 0 and "
+        "flags&1 = 0 only (live r16 feeds expo = -8; Chainlink / Switchboard / negative-expo branches uncovered), so open legs on "
+        "live markets are covered only via winddown/resolved; (b) totalIm = 0 with an active flat leg is in neither constructor; "
+        "(c) zero-payout full_zero_* / withdrawVault_zero_* still take the withdrawClock `time` execution; no full-burn or delayed "
+        "witness. Compile-gated on proofs-9d8b384")
+_NEW24 = _NEW23 + ["PromiseVaultPayFwd.VaultClockReady.of_open", "PromiseVaultPayFwd.withdrawVault_cpi_settled_open_witness"]
+for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+             "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _NEW24, "WEAKER", _P24 + " || prior: " + _v + ": " + _r[:400])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
