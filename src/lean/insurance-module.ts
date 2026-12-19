@@ -80,10 +80,10 @@ export const EVT_INS_INIT = 51, EVT_INS_DEPOSIT = 52, EVT_INS_WITHDRAW = 53, EVT
 export const INS_MAX_COOLDOWN_SLOTS = 1_512_000n;
 /** the same bound on InitPool's withdrawDelaySlots */
 export const INS_MAX_WITHDRAW_DELAY_SLOTS = INS_MAX_COOLDOWN_SLOTS;
-/** InitPool fails 103 when its `rentLamports` argument is below 2,039,280 (the SPL token account rent) — but the
- *  168 B pool needs 2,060,160 lamports to be rent exempt ((128 + 168) x 6,960), and the program only tops the PDA up
- *  to the argument: with less the Allocate leaves a rent-paying account and the transaction fails. This is the
- *  default and the client-side minimum. */
+/** InitPool requires `rentLamports >= 2,060,160` and fails 103 below it (InsuranceModule.lean `handleInitPool`; the
+ *  constant was the 168 B pool's rent-exempt minimum at the old 6,960 lamports/byte rate; checked on devnet: 2,039,280 is
+ *  rejected). The program tops the pool PDA up to this balance from the payer. This is the default and the client-side
+ *  minimum. */
 export const INS_POOL_MIN_RENT_LAMPORTS = 2_060_160n;
 
 const U64_MAX = (1n << 64n) - 1n;
