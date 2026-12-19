@@ -3615,6 +3615,48 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, _NEW20, "WEAKER", _P20 + " || prior: " + _v + ": " + _r[:400])
 
+# ---------------- 4e85373..a148dd5 (P21 H1, #203/#232: PercolatorVault Op 7 RequestVaultAmmExit / Op 8
+# CancelVaultAmmExit rebuilt on lean-svm Query (ammExitBaseQuery / requestAmmExitQuery / cancelAmmExitQuery /
+# runVaultAmmExit); vault ELF byte-identical 72992 0030eca5, reproduced by our autobuild; new *_bounded / *_sound / *_dispatch /
+# *_ok_sound appended to PromiseVaultDelayedExitFwd (+198/-0); lean-svm 5430cfc unchanged) ----------------
+# Review: proof-ledger/REVIEW-a148dd5.md. Checker before: 19 same, 0 changed, 9 missing-unreviewed, 210 ok, 522 WEAKER.
+# All 9 stale pins (7 vault exit rows -> PromiseVaultPayFwd.*, entry_ok_iff -> certified_percolatorVault_withdraw_sound,
+# vault_cancel_dispatch_exists -> vault_cancel_withdraw_exists) are statement+ctx identical: PromiseVaultPayFwd and
+# TypedCertifiedPercolatorVault untouched, the DelayedExitFwd additions sit after :1035 (vault_cancel_withdraw_exists :910);
+# fingerprints moved only through PercolatorVault.dispatch -> handleRequest/CancelVaultAmmExit. Re-pinned, verdicts
+# unchanged. op7/op8 audit rows: new backward dispatch theorems pinned, still WEAKER (LocalTxSetup premise, stop at the
+# CPI handoff). Compile-gated on proofs-a148dd5 (nothing compiled here).
+_P21 = ("4e85373..a148dd5 re-pin (P21 Vault Ops 7/8 -> Query, ELF byte-identical 0030eca5 reproduced by our autobuild; stmt+ctx identical; "
+        "fingerprint moved only via PercolatorVault.dispatch -> Ops 7/8 handlers, same checks/codes/order/CPI). ")
+_M21 = {V + n for n in _NEW20 + [
+    'TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_sound',
+    'PromiseVaultDelayedExitFwd.vault_cancel_withdraw_exists']}
+for _old, _news, _verdict, _reason in list({r[0]: r for r in R}.values()):
+    if any((n if n.startswith("Percolator") else V + n) in _M21 for n in _news):
+        add(_old, _news, _verdict, _P21 + _reason)
+_prev21 = {r[0]: r for r in R}
+for _old, _news, _why in (
+        ("TypedVaultAuditSpecs.op7_full_preconditions_and_ungriefability",
+         ["PromiseVaultDelayedExitFwd.vault_request_amm_exit_ok_sound",
+          "PromiseVaultDelayedExitFwd.vault_request_amm_exit_dispatch"],
+         "PARTIAL restore: vault_request_amm_exit_ok_sound concludes RequestAmmExitOk (same conjuncts as the 1fe22d9 "
+         "row: totSh > 0, 0 < pendSh <= totSh, no-wrap cap, exact pendVal (UInt64.ofNat of the Nat quotient = baseline toNat equation since pendSh <= totSh and cap does not wrap), shortfall disjunction, 6 key/owner/size/magic "
+         "ties, ammCtx owner + writable; plus vault owner/size/magic) at PercolatorVault.dispatch level over Query.inputs. "
+         "Still WEAKER: premise LocalTxSetup (all keys distinct, well-formed serialization) + 5 <= ms.length, where the "
+         "baseline held for any input with 8 <= stackSp; stops at the cpiVaultAmmExit handoff (no CPI success / matcher "
+         "effect)"),
+        ("TypedVaultAuditSpecs.op8_full_preconditions_and_symmetric_ungriefability",
+         ["PromiseVaultDelayedExitFwd.vault_cancel_amm_exit_ok_sound",
+          "PromiseVaultDelayedExitFwd.vault_cancel_amm_exit_dispatch"],
+         "PARTIAL restore: vault_cancel_amm_exit_ok_sound concludes AmmExitAccountsOk + totalPendingShares = 0 "
+         "(Op 8 semantics since a5dd64b #189; implies the baseline's left disjunct, and the same 6 key/owner/size/magic "
+         "ties + ammCtx owner/writable) at dispatch level. Still WEAKER: LocalTxSetup premise (all keys distinct) vs "
+         "any-input baseline; stops at the cpiVaultAmmExit handoff")):
+    _o = V + _old
+    _pr = _prev21.get(_o)
+    add(_old, _news, "WEAKER", "4e85373..a148dd5 (P21 Ops 7/8 -> Query): " + _why
+        + (" || prior: " + _pr[2] + ": " + _pr[3][:600] if _pr else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
