@@ -3473,6 +3473,49 @@ for _old, _news, _verdict, _reason in list({r[0]: r for r in R}.values()):
     if _old in _M232b or any((n if n.startswith("Percolator") else V + n) in _M232b for n in _news):
         add(_old, _news, _verdict, _P232b + _reason)
 
+# ---------------- e37bfd9..0991e38 (#232 P17: PercolatorVault Op 3 WithdrawVault rebuilt on lean-svm
+# Query.CpiUpdate2 (withdrawQuery / withdrawClock / withdrawCompute / withdrawAfter); vault ELF re-pinned 70640
+# 3e79c6b2 -> 72992 0030eca5 (reproduced by our autobuild, still 2 sol_log_64_ sites = no new event); new
+# withdrawVault_{bounded,safe,route,zero_verified,zero_refines,zero_checked} (verify_local only, no verify_cpi);
+# lean-svm 5430cfc unchanged) ----------------
+# Review: proof-ledger/REVIEW-0991e38.md. Checker before: 19 same, 1 changed, 5 missing-unreviewed, 207 ok, 528 WEAKER.
+# 4 targets statement+ctx identical (minPayout only re-spells WithdrawPlan as InsuranceModule.WithdrawPlan, the
+# same type): re-pinned, verdicts unchanged. 2 targets lose ties: WithdrawChecks (nav_bounds' conclusion) and
+# payout_le_spot_equity now existentially bind (a : WithdrawRead) (b : WithdrawPlan) with only a.burnSh/a.totSh
+# tied to s, so the exact share/receipt/pending stores, the NAV-tied cap (nav_bounds) and the CPI tail's
+# nMkts/bump are no longer concluded -> WEAKER. Compile-gated on proofs-0991e38.
+_P17 = ("e37bfd9..0991e38 re-pin (#232 P17 Vault Op 3 -> Query.CpiUpdate2, ELF 0030eca5 reproduced; stmt+ctx "
+        "identical; same single-fault codes/writes, multi-fault order changed, no new event). ")
+_M17 = {V + n for n in (
+    'TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_sound',
+    'PromiseCompBackwardSafety.handleWithdrawK_minPayout_enforced',
+    'PromiseCompBackwardSafety.pvWithdraw_requires_owner_signer',
+    'PromiseVaultDelayedExitFwd.vault_cancel_withdraw_exists')}
+for _old, _news, _verdict, _reason in list({r[0]: r for r in R}.values()):
+    if _old in _M17 or any((n if n.startswith("Percolator") else V + n) in _M17 for n in _news):
+        add(_old, _news, _verdict, _P17 + _reason)
+_prev17 = {r[0]: r for r in R}
+for _old, _new, _why in (
+        ("TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity",
+         "PromiseCompBackwardSafety.handleWithdrawVault_payout_le_spot_equity",
+         "pricing kept and now read at entry state s (cap = equityOf pfl s, live = burn*equity/shares, "
+         "b.payout <= equity, QueuePrice s ... b.payout), but (a : WithdrawRead) (b : WithdrawPlan) are free "
+         "existentials: the vault/receipt stores are `withdrawVaultWrites a slot b` / `withdrawReceiptWrites a slot b` "
+         "with b.newTotSh/newRecSh/newVaultPend/... untied (was storeU64 totalShares (shares - burn), "
+         "pvApplyWithdrawReceipt (curSh - burn), the pending store), and the CPI tail's nMkts (a.preIm) and bump "
+         "(a.bump) are untied. The exact share burn / receipt update claimed by the prior verdict is LOST. Ask #232: "
+         "conclude withdrawQuery.run = .ok a s and withdrawComputeRun a slot = .ok b"),
+        ("TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds",
+         "AbstractCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds",
+         "statement text identical but WithdrawChecks was rewritten: cap = a.freeCap + a.lockedMm with a free "
+         "(only a.burnSh, a.totSh tied to s; capNav from loadFreshPvNav is unused), so live <= cap no longer bounds "
+         "the payout by the NAV load; the delay gate is over untied a.delay/pendingSh/unlockSlot; stores are over "
+         "untied b (was the exact shares - burn store + pvApplyWithdrawReceipt args, queueIn->queueOut chained)")):
+    _o = _old if _old.startswith("Percolator") else V + _old
+    _pr = _prev17.get(_o)
+    add(_old, [_new], "WEAKER", "e37bfd9..0991e38 (#232 P17 Op 3 -> CpiUpdate2): " + _why
+        + (" || prior: " + _pr[2] + ": " + _pr[3] if _pr else ""))
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
