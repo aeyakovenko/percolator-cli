@@ -256,20 +256,35 @@ export interface InsMarketView { insurance: bigint; insFronted: bigint }
  *  function below that takes an InsMarketView. */
 export const insPoolView = (kind: InsPoolKind, m: { insurance: bigint; insFronted: bigint; buffer: bigint }): InsMarketView =>
   kind === 1 ? { insurance: m.buffer, insFronted: 0n } : { insurance: m.insurance, insFronted: m.insFronted };
+/** Lean `satAdd64`: I + F capped at u64::MAX (032604b; a checked add used to overflow, #238). */
+export const insSatAdd = (a: bigint, b: bigint): bigint => (a > U64_MAX - b ? U64_MAX : a + b);
+/** The NAV Deposit and RequestWithdraw read: I + F saturated at u64::MAX (B for a buffer pool, whose view has F = 0). */
+export const insNav = (m: InsMarketView): bigint => insSatAdd(m.insurance, m.insFronted);
 /** What Deposit(amount) does to the pool, or the error code it fails with (103 invalidParams: first deposit <= 1000
- *  atoms, or 0 shares; 508 poolWipedOut: shares exist but I + F == 0). */
+ *  atoms, or 0 shares; 508 poolWipedOut: shares exist but I + F == 0). Mirrors lean `depositMintShares` (032604b):
+ *  exact floor(amount * totalShares / (I + F)) while I + F < 2^64; at or above 2^64 it prices on
+ *  halfDen = ceil((I + F) / 2) and amount >> 1, so it never mints more than the exact pro-rata amount. */
 export function insDepositMint(totalShares: bigint, m: InsMarketView, amount: bigint): { ok: true; minted: bigint; newTotalShares: bigint; nav: bigint } | { ok: false; code: number; why: string } {
-  const nav = m.insurance + m.insFronted;
+  const nav = insNav(m);
   if (amount <= 0n) return { ok: false, code: 103, why: "amount must be > 0" };
   if (totalShares === 0n) {
     if (amount <= DEAD_INS_SHARES) return { ok: false, code: 103, why: `first deposit must be > ${DEAD_INS_SHARES} atoms` };
+    if (nav + amount > U64_MAX) return { ok: false, code: -1, why: "ArithmeticOverflow (first deposit: NAV + amount >= 2^64)" };
     return { ok: true, minted: amount - DEAD_INS_SHARES, newTotalShares: nav + amount, nav };
   }
   if (nav === 0n) return { ok: false, code: 508, why: "pool wiped out (I + F == 0 with shares outstanding)" };
-  const minted = (amount * totalShares) / nav;
+  const { insurance: i, insFronted: f } = m;
+  const minted = i > U64_MAX - f
+    ? ((amount >> 1n) * totalShares) / ((i >> 1n) + (f >> 1n) + ((i & 1n) | (f & 1n)))
+    : (amount * totalShares) / nav;
   if (minted === 0n) return { ok: false, code: 103, why: "amount mints 0 shares" };
+  if (minted > U64_MAX || totalShares + minted > U64_MAX) return { ok: false, code: -1, why: "ArithmeticOverflow (minted / total shares >= 2^64)" };
   return { ok: true, minted, newTotalShares: totalShares + minted, nav };
 }
+/** RequestWithdraw's exit cap: floor(requestShares * NAV / totalShares) with NAV = I + F saturated (lean navQuote,
+ *  032604b); 0 when totalShares is 0. Withdraw later pays min(live cash value, floor(burn * cap / pending)). */
+export const insRequestExitCap = (requestShares: bigint, totalShares: bigint, m: InsMarketView): bigint =>
+  totalShares === 0n ? 0n : (requestShares * insNav(m)) / totalShares;
 /** Cash paid for burning `burnShares`: floor(burnShares * I / totalShares) (0 when the market account is gone). */
 export const insWithdrawPayout = (burnShares: bigint, insurance: bigint, totalShares: bigint): bigint =>
   totalShares === 0n ? 0n : (burnShares * insurance) / totalShares;
