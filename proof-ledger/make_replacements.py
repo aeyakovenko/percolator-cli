@@ -3355,6 +3355,41 @@ _PK4 = ("caf9b3f..9b61529 re-pin (stmt+ctx identical; withdrawFullContract inlin
 for _old, _news, _verdict, _reason in [r for r in R if r[3].startswith(_PK3)]:
     add(_old, _news, _verdict, _PK4 + _reason)
 
+# ---------------- 9b61529..38314b3 (#235 PROGRAM change: 6 data_len guards in 5 handlers before short-account reads --
+# Core Op 19 CloseAccount (dlen == PflOff.size || Market.size), Vault Op 3 (vaultPfl == PflOff.size), Vault Op 4
+# (vaultFeeTok >= 165, 505), Vault Op 9 (dex == DexOff.size, vaultPfl == PflOff.size), Reward Op 2 SubmitBid
+# (targetEscrow >= 165, 413); ELFs re-pinned: Core 113920 -> 113992 (642e7ef2 -> 1b99d313), Vault 69040 -> 69264
+# (860dec79 -> 348d43ad), Reward 38672 -> 38720 (48a83296 -> db6e906d); insurance d7bb33e1 unchanged; lean-svm 5430cfc
+# unchanged) ----------------
+# Review: proof-ledger/REVIEW-38314b3.md. Checker before: 19 same, 8 changed, 24 missing-unreviewed, 181 ok, 528 WEAKER.
+# Every moved row (old or replacement): statement + section ctx identical 9b61529 -> 38314b3; explain_tdeps: the ONLY
+# changed reachable defs are handleCloseAccount / handleWithdrawVault / handleVaultTakeoverLiquidate /
+# handleSettleMaturedWithdrawVault / handleSubmitBid and the 3 ELF pins. Each guard only turns a read past data_len
+# into a clean error: on every previously-succeeding input the account already had that size (later check of the same
+# size, or a required SPL transfer into the account, or an immutable init-pinned size). Verdict unchanged.
+# Compile-gated on proofs-38314b3.
+_P235 = ("9b61529..38314b3 re-pin (#235 guards; stmt+ctx identical; only moved reachable defs = the 5 guarded handlers "
+         "+ ELF pins; guards reject only accounts too short to have succeeded before). ")
+_M235 = {V + n for n in (
+    "AbstractSimpleSpecs.handleCloseAccount_spec", "PromiseCompBackwardSafety.handleWithdrawVault_payout_le_spot_equity",
+    "PromiseCompBackwardSafety.pvWithdraw_requires_owner_signer", "PromiseCoreCranksFwd.op13_clearDeadLeg_constructive",
+    "PromiseCoreCranksFwd.op17_claimResolved_constructive", "PromiseCoreMktInsLaw.core_op_mktStepLaws",
+    "PromiseCoreWindDownCranksFwd.op14_startWindDown_constructive", "PromiseCoreWindDownCranksFwd.op19_closeAccount_constructive",
+    "PromiseCoreWindDownOpsFwd.op16_resolveMarket_constructive", "PromiseInsBufWithdrawCpi.withdraw_cpi_checked",
+    "PromiseInsBufWithdrawCpi.withdraw_cpi_settled", "PromiseVaultDelayedExitFwd.vault_cancel_withdraw_exists",
+    "TypedCertifiedCore.certified_core_chain_step_preserves_globalInv", "TypedCertifiedCore.certified_core_refines_dispatch_err",
+    "TypedCertifiedCore.certified_core_refines_dispatch_ok", "TypedCertifiedCore.entry_ok_iff",
+    "TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_sound", "TypedCertifiedRewardModule.entry_ok_iff",
+    "TypedChainComposition.typed_of_exec", "TypedRewardModuleSpecs.rewardModule_deposit_claim_conserved")}
+for _old, _news, _verdict, _reason in list({r[0]: r for r in R}.values()):
+    if _old in _M235 or any((n if n.startswith("Percolator") else V + n) in _M235 for n in _news):
+        add(_old, _news, _verdict, _P235 + _reason)
+add("TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds",
+    ["AbstractCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds"], "EQUIVALENT",
+    _P235 + "was SAME (moved to AbstractCompanionSuite, statement identical to the 1fe22d9 baseline); only "
+    "handleWithdrawVault moved (+1 data_len guard on vaultPfl, the same check pvDepositMktCount already makes later "
+    "with the same error), proof skips 2 more steps (iterate 42 -> 44). Meaning unchanged.")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
