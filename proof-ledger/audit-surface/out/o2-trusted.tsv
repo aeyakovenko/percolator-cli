@@ -1,0 +1,12 @@
+pattern	perc_hits	svm_hits	hits_in_reached_surface	examples
+axiom	0	0	0	
+sorry/admit	0	0	0	
+native_decide	0	0	0	
+ofReduceBool/trustCompiler	0	0	0	
+implemented_by	0	2	0	LeanSVM/Verify/Hygiene.lean:78; LeanSVM/Verify/Hygiene.lean:87
+extern	0	0	0	
+opaque	0	0	0	
+unsafe	0	3	0	LeanSVM/Verify/Hygiene.lean:74; LeanSVM/Verify/Hygiene.lean:81; LeanSVM/Verify/Hygiene.lean:84
+partial def	0	123	0	LeanSVM/Verify/AccountFrameAuto.lean:632; LeanSVM/Verify/AccountFrameAuto.lean:642; LeanSVM/Verify/AccountFrameAuto.lean:648; LeanSVM/Verify/AccountFrameAuto.lean:663
+skipKernelTC	0	0	0	
+csimp	0	30	0	LeanSVM/Runtime.lean:91; LeanSVM/Runtime.lean:2178; LeanSVM/Runtime.lean:2200; LeanSVM/Verify/CryptoReduction.lean:148
