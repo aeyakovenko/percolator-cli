@@ -1,0 +1,9 @@
+family	promises	P2_stmt_loc	closure_perc_excl_P1	of_which_other_program_code	closure_O1_loc	O1_compiler_loc
+A-certified-ELF	2	15	224	1	13901	10750
+B-handler-specs	24	213	581	1	2120	0
+C-tx-specs	7	46	349	1	1921	0
+D-delayed-exit-fwd	22	136	359	0	13606	9945
+E-withdraw-cpi-settle	8	288	2825	2035	14421	9953
+F-op2-contract	5	20	181	0	1680	0
+G-lp-economics	6	51	267	1	1982	0
+H-core-ins-buf-laws	9	19	2713	2036	2679	0
