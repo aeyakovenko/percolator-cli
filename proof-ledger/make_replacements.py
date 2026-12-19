@@ -3232,6 +3232,53 @@ add("TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced", _n, _v,
     "This restores what the 677ca71 restatement had dropped from the tail text. Strictly stronger; verdict kept || "
     + _r[:600])
 
+# ---------------- 032604b..4255f5c (lean-svm 955345a -> 5196e53; CloseReceipt closeAction.run (lamports receipt)
+# -> closeAction.runNoClock (slot := 0) with Close.event now taking the drained target lamports as a 4th arg;
+# new handleWithdrawK_rejects_below_minPayout (CpiUpdate2.run_error corollary, our REVIEW-677ca71 2b ask) and
+# withdraw_zero_checked (pinned-ELF transfer of the zero-payout path); insurance ELF pin unchanged d7bb33e1..bca4)
+# Review: proof-ledger/REVIEW-4255f5c.md. Checker at 4255f5c before: 20 same, 0 changed, 19 missing-unreviewed,
+# 192 ok, 529 WEAKER. All 19 are review-stale only through closeAction / handleCloseReceipt (explain_tdeps); every
+# pinned replacement keeps statement text and ctx EXCEPT close_verified (Written slot arg receipt-lamports -> 0; slot
+# is ignored by closeQuery / compute / closeWrites, so equal). 1 restored (minPayout rejection), 0 weakened.
+_W4 = "032604b..4255f5c re-review (lean-svm 5196e53; CloseReceipt -> Query.Close.runNoClock): "
+_CL4 = ("explain_tdeps: only closeAction (event := fun _ _ _ lam, the 4th Close.event arg = target lamports read inside "
+        "Close.run) and handleCloseReceipt (closeAction.runNoClock; was closeAction.run (AccountView.lamports receipt), "
+        "i.e. receipt lamports passed as a fake clock slot) changed. compute / fields ignore the slot, so the close model "
+        "and Written are equal; event 54 still logs the receipt lamports (same value: both reads see the same pre-write "
+        "state). Statement text and ctx identical (close_verified: Written slot arg receipt-lamports -> 0, equal). ")
+_last = {r[0]: r for r in R}
+for _row in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists",
+             "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+             "TypedCertifiedInsuranceModule.entry_ok_iff",
+             "TypedInsRequestCloseExists.handleCloseReceipt_exists",
+             "TypedInsRequestCloseExists.handleRequestWithdrawK_exists",
+             "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end",
+             "TypedCoreCpiDischarge.handleWithdrawK_end_to_end", "TypedCoreCpiDischarge.handleWithdraw_end_to_end",
+             "TypedInsWithdrawPayment.handleWithdrawK_payment_exists",
+             "TypedWithdrawQueueNiAgave.insClose_requires_owner_signer",
+             "TypedModuleMathAndIns.insModule_close_requires_empty_receipt",
+             "TypedInsCancelExists.ins_cancel_dispatch_exists",
+             "TypedCancelRequeue.ins_cancel_request_exists",
+             "TypedInsRequestCloseExists.ins_closeReceipt_dispatch_exists",
+             "TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists",
+             "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end",
+             "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists",
+             "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _o, _n, _v, _r = _last[V + _row]
+    add(_row, _n, _v, _W4 + _CL4 + "Verdict kept || " + _r.split(" || ", 1)[-1][:900])
+add("TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout",
+    ["PromiseInsBufDelayedExitFwd.handleWithdrawK_rejects_below_minPayout"], "EQUIVALENT",
+    _W4 + "RESTORED (WEAKER since ca1d7ab). New theorem (PromiseInsBufDelayedExitFwd.lean:699): Prefix 10 + tag 2 + "
+    "9 <= ix.size + withdrawQuery eval = ok v + withdrawComputeEval v c.slot = error minPayoutNotMet -> "
+    "InsuranceModule.dispatch returns exactly IErr.minPayoutNotMet (515) and executeChainTxn leaves the chain unchanged. "
+    "withdrawComputeEval throws 515 only from withdrawGatesEval's first check (payout < minPayout, minPayout = ix[9..17] "
+    "when ix.len = 17 else 0) after the cooldown / cap / live checks pass, i.e. the old WithdrawPreconditions + "
+    "`below` premise in Except form, for any pool kind and queue/cash mode. Conclusion: dispatch-level exact code (old: "
+    "handler-level) and whole-chain rollback (old: SvmState account-memory + high-stack frame of the failing run, which "
+    "the chain rollback subsumes for users). Scope is the serialized Prefix 10 tx (old: any SvmState), the context "
+    "every real Withdraw runs in. Proof: CpiUpdate2.run_error + withdraw_bounded + withdraw_route, as asked in "
+    "REVIEW-677ca71 2b.")
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
