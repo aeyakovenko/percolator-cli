@@ -42,8 +42,23 @@
 | x close by stranger | err 111 | err 111 | 162 / 236 | - | - | same | true/true | yes |
 | x close owner read-only [hand] | ok | ok | 408 / 1162 | 54(679800,0,0,0) | 54(679800,0,0,0) | same | true/true | yes |
 | x S5 close | err {"InstructionError":[1,"IllegalOwner"]} | err {"InstructionError":[1,"IllegalOwner"]} | 132 / 171 | - | - | same | true/true | yes |
+| y request, owner NOT signer (stranger pays) | err {"InstructionError":[1,"MissingRequiredSignature"]} | err {"InstructionError":[1,"MissingRequiredSignature"]} | 254 / 404 | - | - | same | true/true | yes |
+| y cancel, owner NOT signer (stranger pays) | err {"InstructionError":[1,"MissingRequiredSignature"]} | err {"InstructionError":[1,"MissingRequiredSignature"]} | 115 / 156 | - | - | same | true/true | yes |
+| y close, owner NOT signer (stranger pays) | err {"InstructionError":[1,"MissingRequiredSignature"]} | err {"InstructionError":[1,"MissingRequiredSignature"]} | 115 / 142 | - | - | same | true/true | yes |
+| y close, owner signs READ-ONLY (stranger pays) | err {"InstructionError":[1,"InvalidAccountData"]} | err {"InstructionError":[1,"InvalidAccountData"]} | 113 / 136 | - | - | same | true/true | yes |
+| y request, receipt READ-ONLY | err {"InstructionError":[1,"InvalidAccountData"]} | err {"InstructionError":[1,"InvalidAccountData"]} | 251 / 398 | - | - | same | true/true | yes |
+| z request all at odd NAV (128-bit product) | ok | ok | 927 / 6150 | 55(5000000000,#z request all at odd NAV (128-bit product)+delay,5000617283,#z request all at odd NAV (128-bit product)) | 55(5000000000,#z request all at odd NAV (128-bit product)+delay,5000617283,#z request all at odd NAV (128-bit product)) | same | true/true | yes |
+| withdraw ZL (op 2, lean) | ok | - | 5071 / - | 53(5000000000,5000617283,5000001000,10001235567) | - | (one side only) | | |
+| withdraw ZA (op 2, lean) | ok | - | 5072 / - | 53(5000000000,5000617283,1000,5000618284) | - | (one side only) | | |
+| withdraw YL (op 2, lean) | ok | - | 4535 / - | 53(1000000,1000000,1001000,2001000) | - | (one side only) | | |
+| withdraw YA (op 2, lean) | ok | - | 4535 / - | 53(1000000,1000000,1000,1001000) | - | (one side only) | | |
 | op 2 Withdraw (not in AnTT) | - | err 123 | - / 233 | - |  | (one side only) | | |
 | op 1 Deposit (not in AnTT) | - | err 123 | - / 233 | - |  | (one side only) | | |
 | op 0 InitPool (not in AnTT) | - | err 123 | - / 182 | - |  | (one side only) | | |
 
-0 mismatching step(s) of 36 paired
+0 mismatching step(s) of 42 paired
+
+Notes:
+- `k0 request owner not signer [hand]` and `k0/k1/x close owner read-only [hand]` are MIS-SPECIFIED: the owner is also the fee payer, so the runtime merges signer / writable into its meta. They ran as a 1-share request and a normal close (identically on both). Knock-ons: `k0 S1 request half` -> 514 (a request was pending), `S5 close` -> runtime IllegalOwner (the receipt was already closed). The real checks are the `y ... (stranger pays)` rows.
+- `[close, cancel] same tx`: err index 2 (ComputeBudget is ix 0) = the cancel sees a non-INSR magic after the close in the same tx -> 100. It shows the close's writes are visible to the next instruction and both binaries agree; it does NOT distinguish which tombstone constant was written.
+- RequestWithdraw rows other than `z ...` run at NAV 1:1 with a product < 2^64; `z request all at odd NAV` exercises floor + the 128-bit product.

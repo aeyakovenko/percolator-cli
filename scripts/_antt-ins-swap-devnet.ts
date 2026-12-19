@@ -29,7 +29,7 @@ import * as crypto from "crypto";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
-import { assertCluster, maskSecrets, writeSecretFile, deriveDexVault, initDex, createMarket, parseMarket, parseInsPool, parseModuleInsReceipt, insInitPool, insDeposit, insWithdraw,
+import { assertCluster, maskSecrets, depositBuffer, writeSecretFile, deriveDexVault, initDex, createMarket, parseMarket, parseInsPool, parseModuleInsReceipt, insInitPool, insDeposit, insWithdraw,
   insRequestWithdraw, insCancelWithdraw, insCloseReceipt, deriveInsPool, decodeSolLog64, DEX_SIZE, MARKET_SIZE, MODULE_INS_RECEIPT_SIZE, POS_SCALE, InsRecOff, type InsPoolKind, type VaultAccounts } from "../src/lean/index.js";
 import { HOME, U, loadKp, makeConn, sendTx, sendNoPreflight, acct, conservation, programCodeHash, sleep } from "./_lean-lib.js";
 
@@ -184,13 +184,13 @@ async function txInfo(sig: string) {
   for (let i = 0; i < 60; i++) { const t = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }).catch(() => null); if (t) return t; await sleep(750); }
   throw new Error(`getTransaction(${sig}) never answered`);
 }
-async function row(impl: "lean" | "antt", label: string, rName: string | null, ixs: TransactionInstruction[], signers: Keypair[] = [], note = "") {
+async function row(impl: "lean" | "antt", label: string, rName: string | null, ixs: TransactionInstruction[], signers: Keypair[] = [], note = "", payer: Keypair = funder) {
   await devnet();
   if (st.live !== impl) throw new Error(`row ${label}: ${impl} expected, ${st.live} is live`);
   const r = rName ? st.receipts[rName] : null, p = r ? POOLS[r.pool] : null, rk = r ? new PublicKey(r.key) : null;
   const pool0 = p ? await acct(conn, poolKey(p)) : null, ownL0 = await conn.getBalance(O, "confirmed"), recL0 = rk ? await conn.getBalance(rk, "confirmed") : 0;
   let res: Awaited<ReturnType<typeof sendNoPreflight>> | null = null;
-  for (let i = 0; i < 4 && !res; i++) { try { res = await sendNoPreflight(conn, funder, ixs, signers, 200_000); } catch (e) { if (!/expired without landing/.test(String(e))) throw e; say(`  (${label}: expired without landing, resend)`); } }
+  for (let i = 0; i < 4 && !res; i++) { try { res = await sendNoPreflight(conn, payer, ixs, signers, 200_000); } catch (e) { if (!/expired without landing/.test(String(e))) throw e; say(`  (${label}: expired without landing, resend)`); } }
   const t = await txInfo(res!.sig), logs = t.meta?.logMessages ?? [];
   st.fees += t.meta?.fee ?? 0;
   const ins = INSM().toBase58(), cuLine = logs.map((l) => new RegExp(`^Program ${ins} consumed (\\d+) of`).exec(l)).filter(Boolean).map((m) => Number(m![1]));
@@ -310,6 +310,59 @@ async function cleanup() {
   say(`funder SOL: start ${st.balanceStart / 1e9}, now ${st.balanceEnd / 1e9}, delta ${(st.balanceEnd - st.balanceStart) / 1e9} (shared wallet: indicative); our recorded tx fees ${st.fees / 1e9} SOL`);
 }
 
+// ------------------------------------------------------------------ extra: real signer / writable checks (stranger pays) + odd NAV, 128-bit product
+/** the first run's "owner not signer" / "close owner read-only" rows had the owner = the fee payer (the runtime merges
+ *  signer / writable into the meta): here the STRANGER pays, the funder (owner) does not sign / signs as a read-only key.
+ *  Z twins: $5,000 each on M2's delayed buffer pool + an odd core DepositBuffer donation -> exitCapPayout =
+ *  floor(5e9 * nav / tot) with a product > 2^64 (AnTT's 128-bit mulDiv path) and a non-zero remainder. */
+async function extraSetup() {
+  if (st.live !== "lean") throw new Error("extra-setup needs lean");
+  const S = stranger();
+  if ((await conn.getBalance(S.publicKey, "confirmed")) < 10_000_000) await ok("fund the stranger 0.02 SOL (fee payer of the signer cases)", [SystemProgram.transfer({ fromPubkey: O, toPubkey: S.publicKey, lamports: 20_000_000 })]);
+  if (!st.extraMint) { await ok("mint 10,010 test USDC to the funder", [createMintToInstruction(MINT(), fTok(), O, 10_010_000_000n)]); st.extraMint = true; save(); }
+  if (!st.receipts.YL) await newReceipts(POOLS.M1buf, ["YL", "YA"], 1_000_000n);
+  if (!st.receipts.ZL) await newReceipts(POOLS.M2buf, ["ZL", "ZA"], 5_000_000_000n);
+  if (!st.donated) { await ok("core DepositBuffer $1.234567 onto M2 (NAV per share != 1)", [depositBuffer(P(), VA(), { market: mk(POOLS.M2buf), depositor: O, sourceToken: fTok(), amount: 1_234_567n })]); st.donated = true; save(); }
+  const pl = parseInsPool((await acct(conn, poolKey(POOLS.M2buf)))!), m = parseMarket((await acct(conn, mk(POOLS.M2buf)))!);
+  const sh = parseModuleInsReceipt((await acct(conn, new PublicKey(st.receipts.ZL.key)))!).shares, nav = m.buffer ?? 0n;
+  st.zExpect = { shares: sh.toString(), nav: nav.toString(), tot: pl.totalShares.toString(), cap: ((sh * nav) / pl.totalShares).toString(), rem: ((sh * nav) % pl.totalShares).toString(), productGt2p64: sh * nav >= 1n << 64n }; save();
+  say(`  Z: shares ${sh}, nav ${nav}, totalShares ${pl.totalShares}: expected cap floor = ${st.zExpect.cap} (remainder ${st.zExpect.rem}; product ${sh * nav} ${sh * nav >= 1n << 64n ? ">=" : "<"} 2^64)`);
+  say(`conservation: ${(await conservation(conn, P(), DEX())).line}`);
+}
+async function extraRun(impl: "lean" | "antt") {
+  const t = impl === "lean" ? "L" : "A", S = stranger(), y = new PublicKey(st.receipts[`Y${t}`].key), z = new PublicKey(st.receipts[`Z${t}`].key);
+  await row(impl, "y request, owner NOT signer (stranger pays)", `Y${t}`, [withKeys(insRequestWithdraw(INSM(), { ...base(POOLS.M1buf), receipt: y, shares: 1n }), (k) => { k[2] = { ...k[2], isSigner: false }; return k; })], [], "", S);
+  await row(impl, "y cancel, owner NOT signer (stranger pays)", `Y${t}`, [withKeys(insCancelWithdraw(INSM(), { receipt: y, owner: O }), (k) => { k[1] = { ...k[1], isSigner: false }; return k; })], [], "", S);
+  await row(impl, "y close, owner NOT signer (stranger pays)", `Y${t}`, [withKeys(insCloseReceipt(INSM(), { receipt: y, owner: O }), (k) => { k[1] = { ...k[1], isSigner: false }; return k; })], [], "", S);
+  await row(impl, "y close, owner signs READ-ONLY (stranger pays)", `Y${t}`, [withKeys(insCloseReceipt(INSM(), { receipt: y, owner: O }), (k) => { k[1] = { ...k[1], isSigner: true, isWritable: false }; return k; })], [funder], "", S);
+  await row(impl, "y request, receipt READ-ONLY", `Y${t}`, [withKeys(insRequestWithdraw(INSM(), { ...base(POOLS.M1buf), receipt: y, shares: 1n }), (k) => { k[1] = { ...k[1], isWritable: false }; return k; })]);
+  const sh = parseModuleInsReceipt((await acct(conn, z))!).shares;
+  const r = await row(impl, "z request all at odd NAV (128-bit product)", `Z${t}`, [insRequestWithdraw(INSM(), { ...base(POOLS.M2buf), receipt: z, shares: sh })]);
+  say(`    exitCapPayout ${r.receiptParsed?.exitCapPayout} (expected floor ${st.zExpect.cap}) ${String(r.receiptParsed?.exitCapPayout) === st.zExpect.cap ? "OK" : "MISMATCH"}`);
+  say(`conservation: ${(await conservation(conn, P(), DEX())).line}`);
+}
+async function extraCleanup() {
+  if (st.live !== "lean") throw new Error("extra-cleanup needs lean");
+  for (const n of ["ZL", "ZA", "YL", "YA"]) {
+    const r = st.receipts[n], p = POOLS[r.pool], k = new PublicKey(r.key), b = await acct(conn, k);
+    if (!b) continue;
+    const rc = parseModuleInsReceipt(b);
+    if (rc.shares > 0n) {
+      if (p.delay > 0n) while (BigInt(await conn.getSlot("confirmed")) < rc.withdrawUnlockSlot + 1n) await sleep(1500);
+      const b0 = BigInt((await conn.getTokenAccountBalance(fTok())).value.amount);
+      await row("lean", `withdraw ${n} (op 2, lean)`, n, [insWithdraw(INSM(), VA(), { ...base(p), receipt: k, destToken: fTok(), burnShares: rc.shares })]);
+      say(`    paid ${BigInt((await conn.getTokenAccountBalance(fTok())).value.amount) - b0} atoms for ${rc.shares} shares (cap ${rc.exitCapPayout})`);
+    }
+    await ok(`${n}: CloseReceipt`, [insCloseReceipt(INSM(), { receipt: k, owner: O })]);
+  }
+  for (const p of [POOLS.M1buf, POOLS.M2buf]) { const pl = parseInsPool((await acct(conn, poolKey(p)))!), m = parseMarket((await acct(conn, mk(p)))!); say(`  pool ${p.tag}: totalShares ${pl.totalShares}, market buffer ${m.buffer}`); }
+  await verifyCode(INSM(), ELF.lean, "insurance (lean, final)");
+  say(`conservation: ${(await conservation(conn, P(), DEX())).line}`);
+  say(`funder test-USDC now $${U(BigInt((await conn.getTokenAccountBalance(fTok())).value.amount))}`);
+  st.balanceEnd2 = await conn.getBalance(O, "confirmed"); save();
+  say(`funder SOL: start ${st.balanceStart / 1e9}, now ${st.balanceEnd2 / 1e9}, delta ${(st.balanceEnd2 - st.balanceStart) / 1e9} (shared wallet: indicative); our recorded tx fees ${st.fees / 1e9} SOL (excl. the solana CLI's deploy / upgrade fees)`);
+}
+
 // ------------------------------------------------------------------ compare
 function compare() {
   const rows = fs.readFileSync(ROWS, "utf8").trim().split("\n").map((l) => JSON.parse(l));
@@ -325,7 +378,10 @@ function compare() {
     const all = same.st && same.ev && same.rc && same.pool && same.logs; if (!all) mism++;
     lines.push(`| ${label} | ${res(a)} | ${res(b)}${same.st ? "" : " **DIFF**"} | ${a.cu.join("/")} / ${b.cu.join("/")} | ${a.evNorm.join(" ") || "-"} | ${b.evNorm.join(" ") || "-"}${same.ev ? "" : " **DIFF**"} | ${same.rc ? "same" : `**DIFF** lean ${a.receiptNorm} / antt ${b.receiptNorm}`} | ${a.poolUnchanged}/${b.poolUnchanged} | ${same.logs ? "yes" : "**no**"} |`);
   }
-  lines.push("", `${mism} mismatching step(s) of ${[...lean.keys()].filter((k) => antt.has(k)).length} paired`);
+  lines.push("", `${mism} mismatching step(s) of ${[...lean.keys()].filter((k) => antt.has(k)).length} paired`, "", "Notes:",
+    "- `k0 request owner not signer [hand]` and `k0/k1/x close owner read-only [hand]` are MIS-SPECIFIED: the owner is also the fee payer, so the runtime merges signer / writable into its meta. They ran as a 1-share request and a normal close (identically on both). Knock-ons: `k0 S1 request half` -> 514 (a request was pending), `S5 close` -> runtime IllegalOwner (the receipt was already closed). The real checks are the `y ... (stranger pays)` rows.",
+    "- `[close, cancel] same tx`: err index 2 (ComputeBudget is ix 0) = the cancel sees a non-INSR magic after the close in the same tx -> 100. It shows the close's writes are visible to the next instruction and both binaries agree; it does NOT distinguish which tombstone constant was written.",
+    "- RequestWithdraw rows other than `z ...` run at NAV 1:1 with a product < 2^64; `z request all at odd NAV` exercises floor + the 128-bit product.");
   console.log(lines.join("\n"));
   fs.writeFileSync(`${OUT}/compare.md`, lines.join("\n") + "\n");
 }
@@ -346,6 +402,10 @@ const normLog = (r: any) => (l: string) => { let s = l; for (const [n, v] of ([[
   else if (cmd === "close-lean") await closeRun("lean");
   else if (cmd === "close-antt") await closeRun("antt");
   else if (cmd === "cleanup") await cleanup();
+  else if (cmd === "extra-setup") await extraSetup();
+  else if (cmd === "extra-lean") await extraRun("lean");
+  else if (cmd === "extra-antt") await extraRun("antt");
+  else if (cmd === "extra-cleanup") await extraCleanup();
   else if (cmd === "compare") compare();
   else throw new Error("usage: _antt-ins-swap-devnet.ts deploy|receipts|run-lean|to-antt|run-antt|to-lean|withdraw|close-lean|close-antt|cleanup|compare|restore");
 })().catch((e) => { console.error(maskSecrets(String((e as Error)?.stack ?? e)).slice(0, 2000)); process.exit(1); });

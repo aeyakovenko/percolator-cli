@@ -366,9 +366,101 @@
      534646856
     ]
    ]
+  },
+  "YL": {
+   "key": "3bW1Xukexsofg4kcia26TJhdy2AJLzb9u5XojytkeTZQ",
+   "pool": "M1buf",
+   "depositSlot": 534648222,
+   "anchors": [
+    [
+     "#y request, owner NOT signer (stranger pays)",
+     534648247
+    ],
+    [
+     "#y cancel, owner NOT signer (stranger pays)",
+     534648252
+    ],
+    [
+     "#y close, owner NOT signer (stranger pays)",
+     534648257
+    ],
+    [
+     "#y close, owner signs READ-ONLY (stranger pays)",
+     534648262
+    ],
+    [
+     "#y request, receipt READ-ONLY",
+     534648268
+    ],
+    [
+     "#withdraw YL (op 2, lean)",
+     534648456
+    ]
+   ]
+  },
+  "YA": {
+   "key": "GcGJPv8fm1svwhQGnvBUghu1Ye33E6kVhAPCWzpCCBG3",
+   "pool": "M1buf",
+   "depositSlot": 534648222,
+   "anchors": [
+    [
+     "#y request, owner NOT signer (stranger pays)",
+     534648342
+    ],
+    [
+     "#y cancel, owner NOT signer (stranger pays)",
+     534648347
+    ],
+    [
+     "#y close, owner NOT signer (stranger pays)",
+     534648352
+    ],
+    [
+     "#y close, owner signs READ-ONLY (stranger pays)",
+     534648357
+    ],
+    [
+     "#y request, receipt READ-ONLY",
+     534648362
+    ],
+    [
+     "#withdraw YA (op 2, lean)",
+     534648468
+    ]
+   ]
+  },
+  "ZL": {
+   "key": "7SNwgRevg6YRqp8rzAdNWehnUZQQQ7Mi6BVfbnFj74vP",
+   "pool": "M2buf",
+   "depositSlot": 534648227,
+   "anchors": [
+    [
+     "#z request all at odd NAV (128-bit product)",
+     534648273
+    ],
+    [
+     "#withdraw ZL (op 2, lean)",
+     534648436
+    ]
+   ]
+  },
+  "ZA": {
+   "key": "FAchtpWfaSrr6isv91ENav8VGjii2HDoo7yPhmfc9DV3",
+   "pool": "M2buf",
+   "depositSlot": 534648227,
+   "anchors": [
+    [
+     "#z request all at odd NAV (128-bit product)",
+     534648368
+    ],
+    [
+     "#withdraw ZA (op 2, lean)",
+     534648446
+    ]
+   ]
   }
  },
- "fees": 630000,
+ "fees": 785000,
  "balanceStart": 396906759707,
  "percolator": "DCsAd2AniMtW6DDjAPPSmCpfgpgrhPxCKJpMa5pMRrao",
  "insuranceModule": "4if5gPBCXRCXesaea75J76cGSHYwEwWeNTPaUxyCdufV",
@@ -379,7 +471,7 @@
   "M1": "6VuJTMtUXPeezukkzw6P6rft8WFWbwRMvFyBszMeVnjS",
   "M2": "Dm15Hh3nAq9hrvSpX6T5NRwh8hVaVdtoo7Yh22uuZ5Qv"
  },
- "swaps": 6,
+ "swaps": 8,
  "swapLog": [
   {
    "n": 1,
@@ -422,7 +514,32 @@
    "fromSlot": 534646868,
    "slot": 534646903,
    "funderDeltaLamports": -12061800
+  },
+  {
+   "n": 7,
+   "to": "antt",
+   "fromSlot": 534648293,
+   "slot": 534648325,
+   "funderDeltaLamports": 11771800
+  },
+  {
+   "n": 8,
+   "to": "lean",
+   "fromSlot": 534648377,
+   "slot": 534648419,
+   "funderDeltaLamports": -12061800
   }
  ],
- "balanceEnd": 396523040812
+ "balanceEnd": 396523040812,
+ "extraMint": true,
+ "donated": true,
+ "zExpect": {
+  "shares": "5000000000",
+  "nav": "10001235567",
+  "tot": "10000001000",
+  "cap": "5000617283",
+  "rem": "4382717000",
+  "productGt2p64": true
+ },
+ "balanceEnd2": 396502645812
 }
