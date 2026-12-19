@@ -34,22 +34,24 @@ Verdict: **not a win** (target ≤2×). Even with Core excluded, the statements 
 - `withdrawalKRun` (statement) 67, `InsExitStep` 60, `bilateralReduceCore` 57, `handleTrade` 52, `Core.dispatch` 47
 - Excluding Core, the largest are `MarketTransferSpecs` 39, `depositRun` 33, `CoreLedger` 33, `PostGen` 32 and `txWithdrawalRun` 32.
 
-## P4: witnesses
-- **Model-level witnesses only**, 5 statements, 17 LOC (Percolator closures 14 / 57 / 147 / 349 / 415 LOC). `ins_ledger_witness` inhabits `InsPoolTrace` (`ins_lp_share_conservation`). `ins_exit_witness` covers the exit game, and `ins_delayed_exit_request_cap_fair` also carries its own `∃ Play` conjunct. `percolator6_trace_witness` and `master_promise_layers_inhabited` cover the 6-program model. `unguardedWithdraw_not_bounded` is a negative witness that `withdraw_bounded` is non-trivial.
-- **80 of the 83 promises have no witness**: every compiled row in A–F and H, and G's 4 compiled rows. No closed term builds an insurance `LocalTxSetup`, `StrictInput.Prefix 10`, `CoreLedger`/`Registered` or `WithdrawEnabled`, and no concrete transaction runs `InsuranceModule.dispatch`. `CheckedArtifact 29352 d7bb…` is never inhabited: `TypedCertifiedElfNonVacuity` covers a toy `helperCallProg` only. The `Hygiene` vacuity lints are not witnesses.
+## P4: witnesses (column `witness` in `promises-insurance.tsv`; the tally is printed in `out/summary.tsv`)
+- **Witnessed: 3**, all model-level or negative witnesses (5 statements, 17 LOC, closures 14–415 LOC): `ins_ledger_witness` for `ins_lp_share_conservation`, `ins_exit_witness` plus the self `∃ Play` for `ins_delayed_exit_request_cap_fair`, and `unguardedWithdraw_not_bounded` (negative) for `withdraw_bounded`. `percolator6_trace_witness` and `master_promise_layers_inhabited` cover the 6-program model only.
+- **U: 8.** No premise bundle, so vacuity does not apply (arithmetic, iff, unconditional), e.g. `cancel_enabled`, `nav_ok_overflow_saturates`, `law_withdraw`.
+- **No witness: 72** = 36 **C-run** (premise: a successful handler or dispatch run; all of B and C, most of G and H) + 31 **C-setup** (premise: `Prefix`, `LocalTxSetup`, `CoreLedger`, `Registered`, `WithdrawEnabled` or `CheckedArtifact`; A, D, E, F) + 5 **C-trace** (premise: a trace, inhabited only by the empty one). `ins_buf_*_exists` and `cpiWithdrawInsurance_exists` are conditional forward existence, not witnesses.
+- No closed term builds any of these premises for an insurance transaction. The concrete `LocalTxSetup`s are Core-only (`compiled_6prog_refinement_witness`, `PromiseCoreTradeFwd.partial_witness`). `CheckedArtifact 29352 d7bb…` is never constructed in Lean: `TypedCertifiedElfNonVacuity` uses a toy `helperCallProg`. The `Hygiene` vacuity lints are not witnesses.
 
 ## O1: lean-svm reached (one-time cost)
 - **15,437** of LeanSVM's 69,583 non-theorem LOC are reached.
 - Semantics 4,677. P1 alone needs 1,881: `Runtime` 810, the `svm_struct` elaborator 299, `Query` 149, `Input` 147, `Sha256` 84, `CPI` 70.
-- Compiler / ELF chain 10,760, all through `CheckedArtifact`: `LowerRegFacts`, `LowerNarrowMask`, `LowerHelperABI`, `OptimizeEndToEnd`, `CodeGen`.
+- Compiler / ELF chain 10,760, all through `CheckedArtifact` (`LowerRegFacts`, `LowerNarrowMask`, `LowerHelperABI`, `OptimizeEndToEnd`, `CodeGen`). Largest O1 definitions: `elabSvmStruct` 298, `defaultCpiHandler` 281, `emitStmtWith` 189, `elabSvmAccounts` 146, `generateFuncCodeWith` 120.
 
 ## O2: trusted base beyond the kernel (both trees, code with comments stripped; `out/o2-trusted.tsv`)
 - No `axiom`, `sorry`, `native_decide`, `ofReduceBool`, `extern` or `opaque`. None of these reaches the surface: `implemented_by` ×2 and `unsafe` ×3 (all in `Hygiene.lean`), `@[csimp]` ×30, 123 meta `partial def`s. Witnesses use `decide +kernel`, which the kernel checks.
-- Trusted outside the kernel: the ELF↔Lean binding (`CheckedArtifact` is a premise, discharged only by `scripts/build-and-test.sh --certify` + `check_certified_artifacts.py`), the Lean toolchain, and Batteries/Iris/Qq (not measured).
-- Doc drift: INVARIANTS gives `insurance_module.so` as 27,944 B, but the Lean pin is 29,352 B.
+- **The ELF↔Lean link is trusted at build time.** No `CheckedArtifact` is ever constructed in Lean. `build-and-test.sh` runs the natively compiled `lean-svm build … --certify`, so the `validate* = true` fields run as native code, a trust level comparable to `native_decide`. `check_certified_artifacts.py` then checks only index parity, ELF size and SHA-256.
+- Also trusted: the Lean toolchain, and Batteries/Iris/Qq (not measured). Doc drift: INVARIANTS gives `insurance_module.so` as 27,944 B, but the Lean pin is 29,352 B.
 
 ## Approximation and error modes
-- **Extraction.** A theorem's statement runs up to the first depth-0 `:=` (skipping `let`/`have :=`). A `variable` counts only if its names are used, and theorems cited inside types count by statement.
+- **Extraction.** A theorem's statement runs up to the first depth-0 `:=` (skipping `let`/`have :=`). A `variable` counts only if its names are used. Theorems cited inside types count by statement, e.g. `compiled_withdraw_*` := `type_of% (withdrawalKRun …)`, a private 67-line lemma.
 - **Resolution.** Namespaces, `open`s (relative ones too) and the import closure, longest dotted prefix first. Private names and `local notation` are file-scoped. Custom commands (`svm_struct`, `view_write`, `checked_dispatch`) map to their generator; macros and elaborators are leaves.
 - **Fields and instances.** `x.f` and `.ctor` resolve only against types already reached. An instance counts only if its header names a reached type and its class is reached or from Lean core.
 - **Misses:** unification-only instances, symbolic notation, coercions, `.eq_def`. **Over-counts:** whole structures, proof terms inside defs. `--loose` (short-name suffix matching) is the upper bound, dominated by Core and compiler code.

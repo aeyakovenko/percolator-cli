@@ -6,6 +6,8 @@ theorems_parsed_perc	2273
 defs_parsed_perc	1723
 promises	83
 promises_unresolved	-
+P4_witness_classes	C-run=36 C-setup=31 C-trace=5 U=8 W=3
+P4_no_witness(C-*)	72
 P1_file_defs_loc	738
 P1_file_all_loc	837
 P1_reach_loc	929

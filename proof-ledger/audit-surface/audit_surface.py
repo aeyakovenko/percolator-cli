@@ -485,6 +485,10 @@ def main():
     put('theorems_parsed_perc', sum(1 for n in nodes if n.tree == 'perc' and n.kind == 'theorem'))
     put('defs_parsed_perc', sum(1 for n in nodes if n.tree == 'perc' and n.kind == 'def'))
     put('promises', len(rows)); put('promises_unresolved', ';'.join(f'{a}({b})' for a, b in missing) or '-')
+    if 'witness' in ci:
+        wc = collections.Counter(r[ci['witness']].split(':')[0] for r in rows)
+        put('P4_witness_classes', ' '.join(f'{k}={v}' for k, v in sorted(wc.items())))
+        put('P4_no_witness(C-*)', sum(v for k, v in wc.items() if k.startswith('C-')))
     ins_file = 'Percolator/InsuranceModule.lean'
     put('P1_file_defs_loc', loc(i for i in range(len(nodes)) if nodes[i].file == ins_file and nodes[i].kind not in ('theorem', 'lemma', 'variable')))
     put('P1_file_all_loc', nonblank(strip_comments(open(os.path.join(pdir, ins_file)).read()).split('\n')))

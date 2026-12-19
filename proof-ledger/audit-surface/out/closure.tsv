@@ -1778,7 +1778,6 @@ P3-O1-compiler	2	def	LeanSVM.Compiler.Proofs.evalBinOp	LeanSVM/Compiler/Proofs.l
 P3-O1-compiler	2	def	LeanSVM.Compiler.Proofs.MachState.setReg	LeanSVM/Compiler/Proofs.lean:219
 P3-O1-compiler	2	def	LeanSVM.Compiler.Proofs.MachState.setMem	LeanSVM/Compiler/Proofs.lean:222
 P3-O1-compiler	2	def	LeanSVM.Compiler.Proofs.findLabelIdx	LeanSVM/Compiler/Proofs.lean:408
-P3-O1-compiler	2	def	LeanSVM.Compiler.LowerScalar.Mk.sh	LeanSVM/Compiler/LowerScalar.lean:24
 P3-O1-semantics	2	def	LeanSVM.Verify.byteArrayRead	LeanSVM/Verify/World.lean:107
 P3-O1-compiler	2	theorem	LeanSVM.Compiler.locLawfulBEq	LeanSVM/Compiler/RegAlloc.lean:32
 P3-O1-semantics	2	def	LeanSVM.Verify.ChainAcct.isInitSplTokenV1	LeanSVM/Verify/World.lean:159
@@ -2021,6 +2020,7 @@ P3-O1-semantics	2	def	LeanSVM.Blake3.hash	LeanSVM/Blake3.lean:288
 P3-O1-compiler	2	def	LeanSVM.Compiler.LowerScalar.Mk.val	LeanSVM/Compiler/LowerScalar.lean:18
 P3-O1-compiler	2	def	LeanSVM.Compiler.LowerScalar.Mk.shv	LeanSVM/Compiler/LowerScalar.lean:21
 P3-O1-compiler	2	def	LeanSVM.Compiler.LowerPairJoinReturn.checkPairJoinReturn	LeanSVM/Compiler/LowerPairJoinReturn.lean:459
+P3-O1-compiler	2	def	LeanSVM.Compiler.LowerScalar.Mk.sh	LeanSVM/Compiler/LowerScalar.lean:24
 P3-O1-semantics	2	def	LeanSVM.Ed25519.isOffCurveBytes	LeanSVM/Ed25519.lean:95
 P3-O1-semantics	2	def	LeanSVM.AccountView.keyPtr	LeanSVM/Input.lean:31
 P3-O1-semantics	2	def	LeanSVM.AccountView.ownerPtr	LeanSVM/Input.lean:35
@@ -2335,7 +2335,7 @@ P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splOwner	LeanSVM/Verify/World.lea
 P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splAmount	LeanSVM/Verify/World.lean:148
 P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splDelegateOpt	LeanSVM/Verify/World.lean:149
 P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splNativeReserve	LeanSVM/Verify/World.lean:153
-P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splIsNative	LeanSVM/Verify/World.lean:152
+P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splState	LeanSVM/Verify/World.lean:151
 P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splCloseAuthOpt	LeanSVM/Verify/World.lean:155
 P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splCloseAuth	LeanSVM/Verify/World.lean:156
 P3-O1-semantics	1	def	LeanSVM.SBPF.Reg.r0	LeanSVM/SBPF/ISA.lean:21
@@ -2562,7 +2562,7 @@ P3-O1-semantics	1	abbrev	LeanSVM.MAX_PDA_SEEDS	LeanSVM/Runtime.lean:138
 P3-O1-semantics	1	abbrev	LeanSVM.MAX_PDA_SEED_LEN	LeanSVM/Runtime.lean:141
 P3-O1-semantics	1	abbrev	LeanSVM.Verify.SolanaPS	LeanSVM/Verify/Specs.lean:44
 P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splDelegate	LeanSVM/Verify/World.lean:150
-P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splState	LeanSVM/Verify/World.lean:151
+P3-O1-semantics	1	def	LeanSVM.Verify.ChainAcct.splIsNative	LeanSVM/Verify/World.lean:152
 P3-O1-semantics	1	def	LeanSVM.MAX_RETURN_DATA	LeanSVM/Runtime.lean:1471
 P3-O1-semantics	1	def	LeanSVM.SvmState.empty	LeanSVM/Runtime.lean:1533
 P3-O1-semantics	1	abbrev	LeanSVM.SolanaM	LeanSVM/Runtime.lean:1844
