@@ -3775,6 +3775,13 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, _NEW24, "WEAKER", _P24 + " || prior: " + _v + ": " + _r[:400])
 
+# ---------------- 9d8b384..9f979cd (P25 H1 "(#232, #240)": pin lean-svm 5430cfc -> be6aa01 (VerifiedHandler DSL);
+# private dedups in PromiseVaultPayFwd / PromiseVaultDelayedExitFwd / PromiseInsBufWithdrawCpi; Verify-only, ELF pins unchanged) ----------------
+# Review: proof-ledger/REVIEW-9f979cd.md. Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
+# All 130 public theorems in the 5 touched files: statement and fingerprint identical (only private helpers added/removed;
+# InsuranceContract / PromiseInsBufDelayedExitFwd pass c.slot to the generalized lean-svm Query.Update.enabled / verifySlots).
+# No row changes: nothing re-pinned, nothing restored; full-burn family not merged (still separate full_* theorems). Compile-gated.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
