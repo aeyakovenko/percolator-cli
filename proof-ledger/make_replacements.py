@@ -3821,6 +3821,12 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, _NEW27, "WEAKER", _P27 + " || prior: " + _v + ": " + _r[:400])
 
+# ---------------- 1ae80c7..fad1533 (P28 H1 "#247 C0": AuditChecker + AuditSvm + Core/{Impl,Audit,Proofs,Abi}/Core.lean
+# + Core/Check.lean; no program module, Verify file or manifest touched -> ELF unchanged, Verify 59,518 +0) ----------------
+# Review: proof-ledger/REVIEW-fad1533.md. Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
+# No row changes, nothing re-pinned: the 4 new Core promises (BooksTrace / BooksExact / WithdrawSafe7 / OracleOk) are over
+# coreModel (private Percolator.AuditSvm DSL, unlinked to Core.Dispatch / ELF), so they restore no ledger row.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
