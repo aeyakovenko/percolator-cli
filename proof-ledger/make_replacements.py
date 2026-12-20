@@ -3889,6 +3889,13 @@ for _row in ("TypedComposition.vault_never_insolvent", "TypedComposition.program
 # payment (classic SPL) but still lacks forward existence + Token-2022; P6 keeps the #245 antecedent (Audit/Withdraw:80).
 # AuditChecker: 27 same-named Svm.Checker helpers re-declared (204 lines, 15 verbatim = 90); lean-svm main a9cc73b is 2 commits past the pin.
 
+# ---------------- 36a41e8..a4a1389 (P32 H2b): PVPF hand SHA-256/modPow PDA proof -> createProgramAddress_isValidPda
+# (by decide) (-557 + 14 dead open_K*/flat_K*), aee6d71 (a) syncFlatZero/legMove_of_sync + witChain_inv Fin 8, dead sync_rule
+# deleted, Core/Abi/Fixtures shared by Abi #guards + Core NV witnesses (byte-equal states) ----------------
+# Review: proof-ledger/REVIEW-a4a1389.md. Verify 59,857 -> 59,237 (-620). 0 public statement changes (PVPF witnesses identical).
+# Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 207 ok, 534 WEAKER. No row changes, nothing re-pinned:
+# Audit/Impl/AuditChecker untouched (P6 antecedent AW:80, P5 SPL-only); still no compiled genesis -> w.Inv.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
