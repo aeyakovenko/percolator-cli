@@ -72,6 +72,9 @@ signatures: sigs.txt (every attempted tx was sent WITHOUT preflight, so rejectio
   W7  no accounts -> NotEnoughAccountKeys
   W8  age > 40: a STRANGER (owns nothing; permissionless by design) -> OK; status ACTIVE -> WINDDOWN; byte diff of the
       464 B market == byte 4 ONLY (the new handler rewrites word 0 whole; magic MKTP intact, verified)
+  W8b (w0.ts, add-on) the same on a market with maxFrontBps 5000 (live rounds' value; it sits at bytes 6..7 of word 0):
+      word 0 4d4b545000008813 -> 4d4b545001008813, diff == byte 4 only, maxFrontBps still 5000 (new AND ctl; then
+      Resolve + CloseAccount). logs/w0-new.txt, logs/w0-ctl.txt, rows-w0-*.json
   W9  second call (WINDDOWN) -> 101 invalidStatus    R3 on RESOLVED -> 101
   W10 UpdateOracle in WINDDOWN -> 101; W11 Trade OPEN in WINDDOWN -> 101
 (c) Core regression journey -- all PASS on new, identical numbers on ctl
@@ -119,12 +122,12 @@ exact-size check; the old code ran parse(signer) -> writable -> owner -> size ==
   fresh devnet funder (see 2).
 
 ================================================================ 6. DEVNET SOL
-funder 7.483790356 -> 6.848187641 SOL: 0.635602715 out, of which
+funder 7.483790356 -> 6.841577981 SOL (after the w0 add-on): 0.642212375 out, of which
   0.590133350 is the two programs' ProgramData rent (0.297003075 new + 0.293130275 ctl), still LOCKED and reclaimable with
   `solana program close <id> --bypass-warning` (the ids then die for good; devnet only)
-  ~0.0455 is SPENT: tx fees of 3 runs (~150 tx each) + rent of the per-run aux accounts that cannot be closed (zeroed
+  ~0.0521 is SPENT: tx fees of 3 smoke runs (~150 tx each) + 2 w0 runs + rent of the per-run aux accounts that cannot be closed (zeroed
   program-owned / Memo-owned probes, test mints, ATAs).
 Programs are left deployed for inspection; close them when no longer needed.
 
-Files: smoke.ts, run.sh, REPORT.txt, sigs.txt, compare-new-vs-ctl.txt, elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt,
+Files: smoke.ts, w0.ts, run.sh, REPORT.txt, sigs.txt, compare-new-vs-ctl.txt, elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt,
 rows-{new,ctl}.json, bed-{new,ctl}.json, logs/.
