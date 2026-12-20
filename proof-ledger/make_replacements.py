@@ -4047,6 +4047,26 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # keys and exports no dex / market magic, so a flat portfolio key cannot be shown outside them from the statements).
 # Core opcode coverage 20 / 21 (Op 12 missing, 41 promises); DSL-compiled 2 / 21.
 
+# ---------------- 17e495c..a8aa05c (dsl-vault H1, a033f48 + a8aa05c): deployed Core Ops 6 / 8 / 24 compiled from
+# Impl.Cash raw Query.CpiUpdate2 + SplTransferCall handlers (VaultOps.handleDeposit* := runVault7 Impl.*Handler, definitional,
+# no unroll_handler); hand-written handlers deleted ----------------
+# Review: proof-ledger/REVIEW-a8aa05c.md. Core ELF pin 115168 B / 5fcad54f.. -> 115280 B / f0449db0.. (TypedCertifiedCore +
+# TypedCertifiedIndex, consistent; other 11 ELFs unchanged); lean-svm pin a35d0e9 unchanged. Core/Audit byte-identical.
+# Checker before re-pin: 19 same, 5 changed, 32 missing-unreviewed, 182 ok, 522 WEAKER. All 37 stale rows trace to 24 pinned
+# names whose statement text and section context are identical at both revs; the only reachable-definition changes are the
+# Op 6 / 8 / 24 arm of Core.dispatch (handleDeposit{Collateral,Insurance,Buffer}, runVault7, Impl.{VaultSlot, DepositRead,
+# pubkeyEq, checkOwnedMagicQuery, checkDexVaultAndMintQuery, depositSplCall, depositHandler, deposit*Handler}; Kernels
+# checkDexVaultAndMint / checkTokenProg / MAX_LEGS leave the Op 6 closure) and, for the 3 certified_core_* rows,
+# expectedElfSize / expectedSha256Hex. Single-fault behaviour identical (same checks, codes, CPI args); multi-fault only:
+# checked adds now run before the TransferChecked CPI (writes-then-CPI), dead dex != state alias check added, dead
+# requireNonDup x3 dropped. No sol_log_64 (CpiUpdate2.run emits no event). Verify statements purely additive.
+# Verdicts carry over unchanged; re-pinned at a8aa05c. Strict restore checked and refused:
+# TypedTokenOwnerPin.core_{deposit,depositInsurance,depositBuffer}_ownerPin: new public AbstractVaultSpecsCollateral.
+# peel_depositHandler exports Authorization (token program, mint / vault owner = tok) for all 3 ops for ANY hCpi under
+# AgaveTxBounds only (removes the aa0c6af funds / hPol / defaultCpi / VaultLive objection), but on serializeTxWithCpi at
+# ACC_MEM_LO, not for any input / SvmState as at 1fe22d9 (PARTIAL). Core opcode coverage 20 / 21; DSL-compiled 5 / 21.
+# Verify 60,767 -> 61,377 (+610 raw, +591 code). Checker after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
