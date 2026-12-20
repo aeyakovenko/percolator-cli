@@ -1,0 +1,7 @@
+perc_rev	core_audit_loc	core_impl_loc	core_ops_covered	note
+fad15331	89	194	0/21	toy model, not the real dispatch
+4b9f90e6	71	87	2/21	real dispatch: ops 14, 22
+06861637	171	207	3/21	+ op 7 withdraw
+5ac4b2cf	314	325	5/21	+ ops 6, 8 deposits
+8ec3d6a3	360	330	5/21	vault/mint pins, delegate auth, op 8 rejects
+f41ccd79	364	330	5/21	genesis + IM witnesses
