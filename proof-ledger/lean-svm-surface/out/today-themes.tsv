@@ -1,0 +1,11 @@
+theme	def_loc	stmt_loc	total	decls	top_files(loc)
+isa	453	0	453	77	SBPF/ISA.lean 163, Compiler/Proofs.lean 149, Compiler/ProgramMachine.lean 133, Compiler/ProgramRefinement.lean 7, Compiler/LowerProofs.lean 1
+elf	233	0	233	26	SBPF/ELF.lean 114, Compiler/CertifyBase.lean 53, Compiler/CertificateSHA256Chunks.lean 19, Compiler/CertifiedImage.lean 17, Compiler/CertifiedAdmissibility.lean 11, Compiler/CertificateSHA256.lean 8
+syscall	756	0	756	93	Blake3.lean 218, Keccak256.lean 215, Runtime.lean 138, Compiler/CompileProofs.lean 99, Sha256.lean 84, Ed25519.lean 2
+cpi	1319	4	1323	121	Runtime.lean 693, CPI.lean 244, Verify/CalleeLink.lean 141, Verify/ChainExt.lean 65, Verify/CalleeLinkResolve.lean 58, Verify/CalleeLinkDepth.lean 35
+abi	335	2	337	72	Input.lean 240, Verify/TxUnpack.lean 32, Compiler/ExecutionContract.lean 24, Verify/CertifiedProgramAuto.lean 16, Compiler/LowerObservation.lean 12, Verify/StrictInput.lean 10
+acct	586	20	606	133	Verify/World.lean 198, Verify/CryptoPda.lean 133, Token2022.lean 127, Verify/ProgramTrace.lean 49, Verify/MessageLayer.lean 30, Verify/AccountFunding.lean 14
+solanam	414	2	416	150	Runtime.lean 279, Verify/Memory.lean 46, RecordAction.lean 35, Types.lean 33, Verify/AccountRegion.lean 18, Rodata.lean 5
+query	1049	26	1075	176	Verify/TypedStruct.lean 299, Verify/Query.lean 165, Verify/TypedAccounts.lean 159, Verify/HandlerContract.lean 57, Verify/Layout.lean 55, Verify/QueryClose.lean 45
+compiler	12643	37	12680	1457	Compiler/SpillTransfer.lean 840, Compiler/LowerRegFacts.lean 639, Compiler/LowerNarrowMask.lean 557, Compiler/LowerHelperABI.lean 547, Compiler/OptimizeEndToEnd.lean 545, Compiler/LowerABIInline.lean 489
+misc	187	41	228	55	Verify/ConstructiveChainAuto.lean 102, Math.lean 79, Verify/ExitViewAuto.lean 19, Verify/AgaveAuto.lean 12, Verify/ConstructiveExitAuto.lean 10, Verify/MathSpecs.lean 5

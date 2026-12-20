@@ -1,0 +1,30 @@
+# Q3 roots: vocabulary of the minimal end-to-end statement (SURFACE.md section 2). part=model rows are the program model (e); minA = all rows except model.
+name	part	why
+LeanSVM.SBPF.AssembleSound.RawMachineHalts	isa	(a) byte-level sBPF interpreter: decodeInsnAt + rawMachineRun + syscalls, initial/final state relation
+LeanSVM.Compiler.verifyCertifiedElfBytes	elf	(b) ELF64 header/phdr readback: text at e_entry 0x100000000, rodata at 8 (loader itself is TCB)
+LeanSVM.Compiler.EntrypointSemantics.InputRep	abi	(c) machine input = serialized SvmState
+LeanSVM.Compiler.ExecutionContract.RuntimeInputContract	abi	(c) TCB input domain: Agave serialization, stack geometry, supported syscalls
+LeanSVM.Compiler.ExecutionContract.sbpfInitStackSp	abi	(c) loader stack pointer (TCB constant)
+LeanSVM.Verify.CertifiedProgramAuto.serializeTxWithCpiSp	abi	(c) transaction -> serialized input region
+LeanSVM.Verify.CertifiedProgramAuto.machineSvmState	abi	(c) machine output -> SvmState readback
+LeanSVM.Verify.CertifiedProgramAuto.AccMemEq	abi	(c) account-memory agreement
+LeanSVM.Verify.CertifiedProgramAuto.CommitSlotsInAccMem	abi	(c) committed slots lie in account memory
+LeanSVM.Compiler.LowerObservation.observeHost	abi	(c) observable host effects (logs, return data, CPI trace)
+LeanSVM.Verify.Chain	acct	(c) account db
+LeanSVM.Verify.TxAccMeta	acct	(c) tx account metas
+LeanSVM.Verify.commitTx	acct	(c) write-back of serialized accounts into the account db
+LeanSVM.Verify.VerifyCpiHandler	cpi	(d) CPI callee as a quantified host function
+LeanSVM.SolanaM.runEntry	model	(e) SolanaM entry semantics
+LeanSVM.Verify.CertifiedProgramAuto.executeChainTxnWithCpiSp	model	(e) model-level chain step (dispatch in SolanaM, then commitTx)
+Percolator.Core.entrypoint	model	(e) program entrypoint
+Percolator.LimitMatcher.entrypoint	model	(e) program entrypoint
+Percolator.EwmaOracle.entrypoint	model	(e) program entrypoint
+Percolator.GovernanceModule.entrypoint	model	(e) program entrypoint
+Percolator.EvilMatcher.entrypoint	model	(e) program entrypoint
+Percolator.Matcher.entrypoint	model	(e) program entrypoint
+Percolator.InsuranceModule.entrypoint	model	(e) program entrypoint
+Percolator.OracleAmmMatcher.entrypoint	model	(e) program entrypoint
+Percolator.IncentivesModule.entrypoint	model	(e) program entrypoint
+Percolator.OracleAdapter.entrypoint	model	(e) program entrypoint
+Percolator.PercolatorVault.entrypoint	model	(e) program entrypoint
+Percolator.RewardModule.entrypoint	model	(e) program entrypoint

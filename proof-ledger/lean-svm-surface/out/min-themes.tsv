@@ -1,0 +1,11 @@
+theme	def_loc	stmt_loc	total	decls	top_files(loc)
+isa	431	0	431	80	Compiler/Proofs.lean 147, SBPF/ISA.lean 89, SBPF/RawDecoder.lean 77, Compiler/ProgramMachine.lean 65, SBPF/AssembleSound.lean 50, Compiler/ProgramRefinement.lean 2
+elf	64	0	64	4	Compiler/CertifyBase.lean 53, Compiler/Validate.lean 6, Compiler/IR.lean 5
+syscall	752	0	752	90	Blake3.lean 218, Keccak256.lean 215, Runtime.lean 134, Compiler/CompileProofs.lean 99, Sha256.lean 84, Ed25519.lean 2
+cpi	851	0	851	58	Runtime.lean 598, CPI.lean 244, Verify/Cpi.lean 5, Verify/ChainExt.lean 4
+abi	291	0	291	52	Input.lean 240, Compiler/ExecutionContract.lean 24, Verify/CertifiedProgramAuto.lean 13, Compiler/LowerObservation.lean 12, Compiler/EntrypointSemantics.lean 2
+acct	302	12	314	65	Verify/World.lean 175, Token2022.lean 127, Verify/CertifiedProgramAuto.lean 6, Verify/Token2022Specs.lean 6
+solanam	347	2	349	120	Runtime.lean 259, RecordAction.lean 35, Types.lean 32, Verify/Memory.lean 17, Verify/AccountRegion.lean 6
+query	822	2	824	96	Verify/TypedStruct.lean 299, Verify/TypedAccounts.lean 159, Verify/Query.lean 157, Verify/Layout.lean 51, Verify/QueryClose.lean 31, Verify/TypedTrail.lean 28
+compiler	23	3	26	8	Compiler/Proofs.lean 13, SBPF/RawDecoder.lean 7, Verify/CertifiedProgramAuto.lean 3, Compiler/ProgramRefinement.lean 3
+misc	76	3	79	8	Math.lean 79
