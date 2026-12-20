@@ -1,0 +1,594 @@
+[
+ {
+  "id": "S.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$2100.000000 SPL=$2100.000000 C=$2100.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$10.000000 SPL=$10.000000 C=$10.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "F1.partial",
+  "ok": true,
+  "what": "flat portfolio: owner withdraws $30 of $100",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3RDES55mYoZmzjarBBcGo4QfaJvceeBuDvhiXKZYPGTZHpZHF1yHqzYFU5P1F133cNSZK19dYtKfCrotdv98qk4X",
+  "tag": "OK"
+ },
+ {
+  "id": "F1.partial.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -30.000000; Dex words [88,96] only, portfolio word [88] only; vault -amount, destination +amount",
+  "expect": "-30.000000",
+  "actual": "capital -30.000000; dex words [88,96] pfl words [88]; vault -30.000000 dest +30.000000",
+  "sig": null
+ },
+ {
+  "id": "F2.zero",
+  "ok": true,
+  "what": "amount 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "5DqrKuE2hDinvzQvYFvigc1GMf5fe4kTd55ZfSrYn9aPsxgELva2CfcZQnQz8aZgJssazcgQ7nvfaRUw2j2dUawG",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "F3.short",
+  "ok": true,
+  "what": "data = [7] only",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "924yJtrh56UiFjVenXiX4M1P8r5zhKhwnV9BisXtqxnyVTnt87DUMvDSstgCHy2ACYHJLJAexmFfvUNdH2dhzuU",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "F3b.short8",
+  "ok": true,
+  "what": "data 8 bytes",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "4wRAhCRsM8MnLwruHD2HTst3aRneBdZtSeJjPjdieWRJSqb68HZhKaUk3PM58pzQVzJuhDamjRx8quU1GTBDZn4B",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "F4.unsigned",
+  "ok": true,
+  "what": "owner present but not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "2uJJpFHdByTXoVXvKEhTRA3hxYzZHRb468TLXhPDSXWq3rtFtiu7S8DJRbeccnhe2MfBbY48Y53XPT9xw3XqHbiq",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "F5.stranger",
+  "ok": true,
+  "what": "a stranger signs as owner (dest = the stranger's account)",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1)",
+  "sig": "pKHFG5LyCEr21C8yzzT9FimfZZnSY7UwcDEDzcGKbPheRCXmCVLqyv8GvhrHt9dLK5awfi9yZWFJh7NaM7UvFbf",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "F6.spl-delegate",
+  "ok": true,
+  "what": "an SPL delegate of the owner's token account signs as owner",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1)",
+  "sig": "2h9o6CKLaQ3MJGozxMf5CxjLVJ1dBv2wQi5m594tYSg1GmXK8cwhrn9Tcr6aAMqTg7fTZrs1t2YWZYH3jbBfCWKB",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "F7.over-capital",
+  "ok": true,
+  "what": "amount = capital + 1 ($70.000001)",
+  "expect": "Custom:108 insufficientFunds",
+  "actual": "Custom:108 insufficientFunds (ix#1)",
+  "sig": "5eupSPgtjV7K5D3BzP4gmZRTqN7Zf1VG6heNRbfdRg7uhzzviRaWpBKZERa4rUzuyiqQ51Lcc8q5stzxUa6BXHCP",
+  "tag": "Custom:108"
+ },
+ {
+  "id": "F8.wrong-vault",
+  "ok": true,
+  "what": "vault = another token account of the mint",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "3C1xCJTufRQToJn3v51T4X4UjeikRJLnSwRyBDixC1rYUAmBYu1RPeX5ph7dEuSx8tbCntGEgwSTXmQccUzroQS6",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "F9.other-dex-vault",
+  "ok": true,
+  "what": "vault = another Dex's vault PDA (a wrong PDA authority)",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "3WcUdXHxhPsSxAg6p9hxobYNHwFPHEA3fJDw3Apd7hWP7DUJ8mMKR35CJHrrsgzv6Kzaq4CLLTrg7irwBbNdHKmi",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "F10.wrong-mint",
+  "ok": true,
+  "what": "mint = another mint",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "4urUB7LQHNufMx68sJRWYukrFYBRZwhNw8KqutKJYPEsJCZYauLcasQhMSe3Gbjeze7PuYdijhQ41psTEdL96uA8",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "F11.dest-other-mint",
+  "ok": true,
+  "what": "destination = a token account of another mint (core does not check it; the transfer must refuse)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:3 custom:3 (ix#1)",
+  "sig": "8BcJTzuPU2khPwNxApjfykeboTXSCQAAfe2EWPNQFD9rkfCvpbFbxZhMgkqUQEzdssyUibtNkNWsF7YPWgvdXFP",
+  "tag": "Custom:3"
+ },
+ {
+  "id": "F12.tp-system",
+  "ok": true,
+  "what": "token program = System",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "5SFHX7j5HX2kbZcueiwNubViBFaMSsG8VpCymWADdrktCa8G3agbEp4Dj25x2Wi4jhJTa7Ces5X8PSwLBuYzXXPy",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "F13.tp-t22",
+  "ok": true,
+  "what": "token program = Token-2022 on a classic Dex",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "3tKgMtzYi8sJW2aXy7R7d7TjC9haoMxFHHhenDRohc8U6857jJjSvJTcsZBbasW1zUeo1EC8qv5SqemCvyvW2tFP",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "F14.ro-dex",
+  "ok": true,
+  "what": "Dex read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5BFX4yZT9G6LqmEK67hprvtqhiH7UMBWx2cxXPn6q8XGBJyztRoPEyvDGfgpWa79wPujaAnq9RWDRNY8vLsX6PkG",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "F15.ro-pfl",
+  "ok": true,
+  "what": "portfolio read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "DVqsajVoQpUUZgkAQyvq2hspmRVyvTzPZoR1DMuAfhbQP89oTudphYjBjznFtB8vnC9aoMcMj3vwRcLhqbPaXmP",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "F16.ro-dest",
+  "ok": true,
+  "what": "destination read-only",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "PrivilegeEscalation (ix#1)",
+  "sig": "hZyLFFf7sK36WGXLSP8qGESEn8sLaSdudHXrA5YQjmpcW5tarWTbzFQpPcVTxiJPTzuy2dUTHwUWziEdJ92Qyht",
+  "tag": "PrivilegeEscalation"
+ },
+ {
+  "id": "F17.ro-vault",
+  "ok": true,
+  "what": "vault read-only",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "PrivilegeEscalation (ix#1)",
+  "sig": "N5JusPLfFGQ4Tarx3KWUySBipwzwJ15nZqsEjpcELwXZ32XEhiDbV3TYYxFuCau6msa3MvxPSHt2t6rEL6kMLhU",
+  "tag": "PrivilegeEscalation"
+ },
+ {
+  "id": "F18.dest-is-vault",
+  "ok": true,
+  "what": "destination == vault",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "TBmR44KDhATb7TU7t3JW27fsFgpufoKAgzfN6SmSVF9CGvQJNWHLbbgF1u69oKDXdvPe6kWN9PgbencWogmeYWr",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "F19.other-dex-pfl",
+  "ok": true,
+  "what": "portfolio of another Dex",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "5Fka9KVhFBjmqMsNVazrNJnwB5aCAikkFikMBaafpCXA371GCHauc8aDqGPMwtRCr32tTj8QZGCfxrpTjcK6gVS1",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "F20.market-as-pfl",
+  "ok": true,
+  "what": "a Market as the portfolio",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4ct6YMDYws4L4Qi8CozJMx5A7XaigegCLW6JbzMHmnkQ3bbQsntL1GR9bVQnQaVLVjivjr7RrWZetesm1tknH1PN",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "F21.dex-is-pfl",
+  "ok": true,
+  "what": "portfolio == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "33sbomvBfysuPz6hto9GHJ8GQ63jaUM5Mxki45k4R7odkMAn1ZKxtaSJhj1DtDnfjjck8TvhJhqrhCc6D612jML3",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "F22.mint-is-vault",
+  "ok": true,
+  "what": "mint == vault",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "231QG3TckRwtxwhq3SU6KnK8unfoMtq49vdCPNDNqZEkAkAMyEBaZ4bo8Czk773aXkmnLzpJ3RvBfNstSBA3BFHX",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "F23.third-party-dest",
+  "ok": true,
+  "what": "owner withdraws $5 to a THIRD party's token account (destination is the owner's choice)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2CBoRtLJkpyTsDddo1gs19pyVhaFeF7PcWxcz689NA6sBTooidAGYNzJpYemhG9WL9HskBnwSPFt7gUqcpQSgwPh",
+  "tag": "OK"
+ },
+ {
+  "id": "F23.third-party-dest.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -5.000000; Dex words [88,96] only, portfolio word [88] only; vault -amount, destination +amount",
+  "expect": "-5.000000",
+  "actual": "capital -5.000000; dex words [88,96] pfl words [88]; vault -5.000000 dest +5.000000",
+  "sig": null
+ },
+ {
+  "id": "F24.full",
+  "ok": true,
+  "what": "owner withdraws the rest ($65): capital 0",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "SkZtacBh6TJCjD5fKL3zjqxkzooKBhYstwtVn93zHQfiTjaB6cMmnaiUSZFoFMtTKV7dzjNkxhGgwSymajBDeDU",
+  "tag": "OK"
+ },
+ {
+  "id": "F24.full.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -65.000000; Dex words [88,96] only, portfolio word [88] only; vault -amount, destination +amount",
+  "expect": "-65.000000",
+  "actual": "capital -65.000000; dex words [88,96] pfl words [88]; vault -65.000000 dest +65.000000",
+  "sig": null
+ },
+ {
+  "id": "F25.after-full",
+  "ok": true,
+  "what": "$0.000001 from the emptied portfolio",
+  "expect": "Custom:108 insufficientFunds",
+  "actual": "Custom:108 insufficientFunds (ix#1)",
+  "sig": "3QSoLdZgJHFbP6PsWL7jXkDFZyCBoiSG2qJm3hWGvqjTq85WMYooZ9Zye47WvMHdW4E3oJaqmLZCMCAKHNWmHxCh",
+  "tag": "Custom:108"
+ },
+ {
+  "id": "F.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$2000.000000 SPL=$2000.000000 C=$2000.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$10.000000 SPL=$10.000000 C=$10.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "O0.trade",
+  "ok": true,
+  "what": "Trade OPEN 5 units alice long / bob short at $100",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4PdUMkFZGjV56ED86QUNDo2j3U3uhhwP38AMq9dbLhBdkJ49qF9LCz4yJDEVL2TZ72aA6W2zFHcNLKjtXqbDfTVY",
+  "tag": "OK"
+ },
+ {
+  "id": "O1.no-refresh",
+  "ok": true,
+  "what": "withdraw $1 with an open leg: no refresh, no trailing market",
+  "expect": "Custom:122 stalePortfolioLeg",
+  "actual": "Custom:122 stalePortfolioLeg (ix#1)",
+  "sig": "KKAxC83uppFA13YAs9EwMSQc5eYcMbXJdU5kRUqyoNB9jdvmg7SejisKgJaYPrJSzhzHGJ5gNNH6SZbie7b5p6A",
+  "tag": "Custom:122"
+ },
+ {
+  "id": "O2.trail-no-refresh",
+  "ok": true,
+  "what": "withdraw $1: trailing market but no RefreshLeg",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:122 stalePortfolioLeg (ix#1)",
+  "sig": "3pWnwM6WJF9Z5JKrZdkzqGYiqdHHQHSPwJYQk3NSJQF6E2xiF8x4enu56AsE5e6qYmiN2SWNt3wpoR1MBeSKqgY6",
+  "tag": "Custom:122"
+ },
+ {
+  "id": "O2b.refresh-no-trail",
+  "ok": true,
+  "what": "withdraw $1: RefreshLeg but no trailing market",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:122 stalePortfolioLeg (ix#2)",
+  "sig": "HZ5pWJkWMF2FJ2m8kVW6jKubTeH1F9yfX3Nef28WHEi9JXQyfRAkiUzpwbc17K2nEc3CS9L7mhCFaxDwtZer5ff",
+  "tag": "Custom:122"
+ },
+ {
+  "id": "O3.partial",
+  "ok": true,
+  "what": "withdraw $100 with an open leg (RefreshLeg + trailing market)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3ZzZKEi6dp2sam7S1cpewPtJEsU7ARBNXqbrX2P7rwu8rKzqgzApH5nfrN9b2Qcwgz7GS9w2rgfXxzDFb2ydUjnq",
+  "tag": "OK"
+ },
+ {
+  "id": "O3.partial.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -100.000000; Dex words [88,96] only; vault -amount, destination +amount",
+  "expect": "-100.000000",
+  "actual": "capital -100.000000; dex words [88,96] pfl words [88,232]; vault -100.000000 dest +100.000000",
+  "sig": null
+ },
+ {
+  "id": "O3.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$1900.000000 SPL=$1900.000000 C=$1900.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$10.000000 SPL=$10.000000 C=$10.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "O4.headroom",
+  "ok": null,
+  "what": "mark 100.300000: capital 887.462500 + lockedMm 12.537500 - totalIm 25.075000 = max withdraw 874.925000"
+ },
+ {
+  "id": "O5.im-max+1",
+  "ok": true,
+  "what": "withdraw max+1 = 874.925001",
+  "expect": "Custom:107 insufficientMargin",
+  "actual": "Custom:107 insufficientMargin (ix#2)",
+  "sig": "4CAXkb71fGhgxuxZSBWP4CTssFp2sPYwPw4afu9dE563bA9mSvVGBGPZbFoHoYJtaY8TD3oJSUJw15dYacLVqWW6",
+  "tag": "Custom:107"
+ },
+ {
+  "id": "O6.im-max-1",
+  "ok": true,
+  "what": "withdraw max-1 = 874.924999",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "28WN7HAuofnNk2eKuLDwgmM5bMfwG9dBAeRgR4ZspMAEXevhareRT381eVd89Pe35npuHHdn7YDAUuek811Vh4PS",
+  "tag": "OK"
+ },
+ {
+  "id": "O6.im-max-1.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -874.924999; Dex words [88,96] only; vault -amount, destination +amount",
+  "expect": "-874.924999",
+  "actual": "capital -874.924999; dex words [88,96] pfl words [88,232]; vault -874.924999 dest +874.924999",
+  "sig": null
+ },
+ {
+  "id": "O7.im-plus2",
+  "ok": true,
+  "what": "then $0.000002 (= 1 over IM)",
+  "expect": "Custom:107 insufficientMargin",
+  "actual": "Custom:107 insufficientMargin (ix#2)",
+  "sig": "3xXnLjF17aaW7DVBwTXNgscH28UEDNg5ZQ9Y1S3ErwSb3VV8s6yjSrXQcbLA7wkgcSRjq682qzHGibGHHw7Rm7Gk",
+  "tag": "Custom:107"
+ },
+ {
+  "id": "O8.im-exact",
+  "ok": true,
+  "what": "then $0.000001 (lands EXACTLY on IM)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4iCLnMPgxAzSqaBbuKbdbhGack3jA3j8HNMuGFCitaBLm8Wm8xXihNcZHg54KYHJ2ZCbiKx5YnyFHxEbP36rb8mQ",
+  "tag": "OK"
+ },
+ {
+  "id": "O8.im-exact.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -0.000001; Dex words [88,96] only; vault -amount, destination +amount",
+  "expect": "-0.000001",
+  "actual": "capital -0.000001; dex words [88,96] pfl words [88,232]; vault -0.000001 dest +0.000001",
+  "sig": null
+ },
+ {
+  "id": "O8.at-im",
+  "ok": true,
+  "what": "capital + lockedMm == totalIm exactly",
+  "expect": "equal",
+  "actual": "12.537500 + 12.537500 vs 25.075000",
+  "sig": null
+ },
+ {
+  "id": "O9.im-plus1",
+  "ok": true,
+  "what": "then $0.000001 more",
+  "expect": "Custom:107 insufficientMargin",
+  "actual": "Custom:107 insufficientMargin (ix#2)",
+  "sig": "3pcqqxH3wcLFq7iNLQxyUX6Xpnu75dTiFKG3riRqH3QKMNwJKHsnAKAnPgw8jtKeXDHZZoQX1FkbRrxz85D9RKdW",
+  "tag": "Custom:107"
+ },
+ {
+  "id": "O9.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$1025.075000 SPL=$1025.075000 C=$1025.075000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$10.000000 SPL=$10.000000 C=$10.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "O10.stale",
+  "ok": true,
+  "what": "withdraw $1 with the oracle stale (age > 30) + RefreshLeg + trailing market",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:107 insufficientMargin (ix#2)",
+  "sig": "3kCXZPcwivKqMHv7pyJ9cS6HK4d551yFMUAPD6RFHzQyYWtiGNrrQbCALbbyH7TLGrMJChBbXpwpXQ1HYriDYzv7",
+  "tag": "Custom:107"
+ },
+ {
+  "id": "O10c.stale-headroom",
+  "ok": true,
+  "what": "bob withdraws $1 with the oracle stale, RefreshLeg + trailing market (headroom large)",
+  "expect": "OK | (any failure; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "KmLqDMQwaYpmu5fWnQWz84sBFAra3XZBrKFFfd48gHC7V6kMt3xyCweiZXpKSwFnAPVps7RXRrC9qHvfUsiysaz",
+  "tag": "OK"
+ },
+ {
+  "id": "O11.winddown",
+  "ok": true,
+  "what": "StartWindDown (stale)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "66Woi6LwTtu3nezsJxfGi6uaJrAv7hgHWjw5d5xadHE6hxoVirX3rjoNTLi7AakYsQATtSN7B4MkCpGm8NSgZEG5",
+  "tag": "OK"
+ },
+ {
+  "id": "O12.winddown-open",
+  "ok": true,
+  "what": "withdraw $1 in WINDDOWN with the leg still open (+ RefreshLeg + trailing market)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:107 insufficientMargin (ix#2)",
+  "sig": "4HasgVxSY828JzHoDc8d5hzoYKCpidysvg94y5fnN5HPNuDa4wFQKsewpDeFiVRRMis7gDg6qSY8WSxYKtTEQrpW",
+  "tag": "Custom:107"
+ },
+ {
+  "id": "O12b.winddown-open-norefresh",
+  "ok": true,
+  "what": "withdraw $1 in WINDDOWN, leg open, no refresh",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:122 stalePortfolioLeg (ix#1)",
+  "sig": "3843wpEJ6GbCMmGLMNSUrS62w2TZpmYxrd1beukYsJPEwJHv6Rt1mJt9uidr9R7DXUFcpxmpTfwFkDVgwAwQqiiJ",
+  "tag": "Custom:122"
+ },
+ {
+  "id": "O12c.winddown-open-headroom",
+  "ok": true,
+  "what": "bob withdraws $1 in WINDDOWN, leg open, RefreshLeg + trailing market (headroom large)",
+  "expect": "OK | (any failure; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "3RHfrJmo96vzk9iaDsGbKkgJ2U7k1qMJwHTkLT5pBhjJdoqSTZeSxGN5ERSKsUoHujPHFpT2nJ6zmcqzg3UUvrdh",
+  "tag": "OK"
+ },
+ {
+  "id": "O13.clear-alice",
+  "ok": true,
+  "what": "ClearDeadLeg alice",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3uJpPuma73wMvTUQk3Bu59HgqL63FMV8d4rsJT8e5NPWTtfjUMp8deT4yku4rQrQFnyRDgxPDLBGCcPqsdMTPmQJ",
+  "tag": "OK"
+ },
+ {
+  "id": "O13.clear-bob",
+  "ok": true,
+  "what": "ClearDeadLeg bob",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "X9EWrqVQhZtMqWahTRLzRiJu9wdtytCdZKqGgbi5Z3zjD4MmbsFUGbGCQUMRhbJFkguARahSV3d2F4Evpzu7kgL",
+  "tag": "OK"
+ },
+ {
+  "id": "O14.winddown-flat",
+  "ok": true,
+  "what": "bob (now flat, market WINDDOWN) withdraws $10 of 996.500000",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4m8K2kDnuZ54MAnEgsiQuRjWcCh2mZLR2knumQRexc57H7VG2VLR3YyAL1JWT2273eFs7mgjkcYM83hQXsrj1AzZ",
+  "tag": "OK"
+ },
+ {
+  "id": "O14.winddown-flat.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -10.000000; Dex words [88,96] only, portfolio word [88] only; vault -amount, destination +amount",
+  "expect": "-10.000000",
+  "actual": "capital -10.000000; dex words [88,96] pfl words [88]; vault -10.000000 dest +10.000000",
+  "sig": null
+ },
+ {
+  "id": "O15.resolve",
+  "ok": true,
+  "what": "ResolveMarket",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "37V1isf6tjfTT8C6f7URuKVL8w9ywj93tAbRKV7ZMsCi8sFt8xMkLGN7hvEvm9y8V97LAMds9DBr1gELHNpUYDPx",
+  "tag": "OK"
+ },
+ {
+  "id": "O16.claim",
+  "ok": true,
+  "what": "ClaimResolved alice",
+  "expect": "OK | Custom:125 legNotFound",
+  "actual": "OK",
+  "sig": "5L7DjobftpPVupt9uNtwY8Hb35SuPBRRCDdqAWc3biYxAiZvveniUCTu5fK4N7ECKAb67JmVNryosB2nK3r2JVAu",
+  "tag": "OK"
+ },
+ {
+  "id": "O17.full-alice",
+  "ok": true,
+  "what": "alice withdraws everything ($26.575000) after resolve",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "MSu2QpsLV4RZuKWdvXmPNMuv4xrCEYeiWu3wj7NrmcyCxnWCYsg9w6gzQEfJXAv3g95BEQMbHne52XeHMZuD3MW",
+  "tag": "OK"
+ },
+ {
+  "id": "O17.full-alice.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -26.575000; Dex words [88,96] only, portfolio word [88] only; vault -amount, destination +amount",
+  "expect": "-26.575000",
+  "actual": "capital -26.575000; dex words [88,96] pfl words [88]; vault -26.575000 dest +26.575000",
+  "sig": null
+ },
+ {
+  "id": "O17.full-bob",
+  "ok": true,
+  "what": "bob withdraws everything ($986.500000) after resolve",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4Zz7fBn9oD6r3bmwVGE6xS2od3oQYfLnLUnMWGi1BorDPh7gqZcdzxajRhk1g4py7tRfqeJNtsFT2iGb6FnFTiYp",
+  "tag": "OK"
+ },
+ {
+  "id": "O17.full-bob.books",
+  "ok": true,
+  "what": "exact books: capital, Dex.totalCapital, Dex.vaultBalance -986.500000; Dex words [88,96] only, portfolio word [88] only; vault -amount, destination +amount",
+  "expect": "-986.500000",
+  "actual": "capital -986.500000; dex words [88,96] pfl words [88]; vault -986.500000 dest +986.500000",
+  "sig": null
+ },
+ {
+  "id": "O17.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$10.000000 SPL=$10.000000 C=$10.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "T1.withdraw",
+  "ok": true,
+  "what": "Token-2022 Dex: withdraw $2 of $5 through the T22 program",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3RttSJGSs5BSyq2oyrfbjZrdDrdQ58dYhyEvbbtkgw2nYGt8ak51mQ1BLGZVUy9GjbvhN12z1JxKANQHGpY4sTHV",
+  "tag": "OK"
+ },
+ {
+  "id": "T2.classic-tp",
+  "ok": true,
+  "what": "Token-2022 Dex: classic token program named",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "2KUShaDZyjsxjiwXyzEstPYV41xxZqrZuicQ1MYzRHsY1Jm8oe8pAWrN9N3zsTeihZbqWhUXF8MWpRfATVyX5VW8",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "T3.V",
+  "ok": true,
+  "what": "T22 Dex V == SPL == C == 3, alice's T22 account +2",
+  "expect": "3 / 2",
+  "actual": "V=$3.000000 SPL=$3.000000 C=$3.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; dest 2.000000",
+  "sig": null
+ }
+]

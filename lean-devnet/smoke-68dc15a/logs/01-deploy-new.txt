@@ -1,0 +1,3 @@
+== deploy core-new (68dc15a e6438d27) from funder 43mLgJQZ
+Program Id: EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU
+Signature: 3yZchSphBfeTzR68Fp2BEBnydKR1VnyzHQMnP8i7VXZj9fGrMEGYSjQYC1wQtnTmnJv3TaFTex8A3CXSkUh75bzU

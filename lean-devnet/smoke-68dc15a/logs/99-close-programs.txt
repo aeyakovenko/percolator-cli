@@ -1,0 +1,8 @@
+before: main 3.951572616 SOL, ctl 2.59579444 SOL
+== close new EGnJSXoR
+Closed Program Id EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU, 0.297291475 SOL reclaimed
+== close ctl 5awQXjLt
+Closed Program Id 5awQXjLtwex2eXmTfxMDXJQzYtW6fXQFNe1g1T1FxTQS, 0.297291475 SOL reclaimed
+== sweep ctl funder back to main
+Signature: 3XPHUvuFuaJNkn1Uri47DUZbjXeCa1WamDM6RKwqQxeRCepmp5QmM2rQhXNR6bT9HuNpp1g79MK53QYvxvR4zUwa
+after: main 7.141935006 SOL, ctl 0 SOL
