@@ -3804,9 +3804,9 @@ _P27 = ("3253253..1ae80c7 (P27 'Closes #246', Verify-only, ELF unchanged): Marke
         "withdrawVault_cpi_settled_flat_witness: m = 0, totalIm = 0, active-flat leg posPnl 25000, pay 100000; both call "
         "withdrawVault_cpi_settled with every premise concrete. withdrawVault_zero_* / full_zero_* now take VaultClockReady "
         "instead of the withdrawClock `time` execution (#242 clock residual closed). Chainlink / Switchboard ACTIVE feeds still "
-        "excluded (r16 uses Pyth V2 only). Still WEAKER vs the 1fe22d9 rows: no witness for full-burn (full_cpi_* / full_zero_*), "
+        "excluded (r16 uses Pyth V2 only). totalIm = 0 with an active non-flat leg fits neither constructor but is unreachable (creditLegRaw always leaves raw > 0, IM floor minMm > 0; modulo #245). Still WEAKER vs the 1fe22d9 rows: no witness for full-burn (full_cpi_* / full_zero_*), "
         "pay = 0, the matured-delay (Or.inr pending/unlock) Enabled branch, or _checked (CheckedCursorRuntimeObligations); "
-        "delayed_settlement_of_ledger fixes next = advanceSlot(request) with read-only pfl, so for delay > 0 its VaultClockReady-at-next "
+        "delayed_settlement_of_ledger / delayed_full_settlement_of_ledger (since 9d8b384) fix next = advanceSlot(request) with read-only pfl, so for delay > 0 their VaultClockReady-at-next "
         "premise is unsatisfiable whenever an active non-flat leg exists (lastRefreshSlot = c.slot != next.slot): matured "
         "open-leg exits only via single-tx settled + Or.inr on a re-cranked state. Compile-gated on proofs-1ae80c7")
 _NEW27 = _NEW24 + ["PromiseVaultPayFwd.VaultClockReady.of_idle_flat",
