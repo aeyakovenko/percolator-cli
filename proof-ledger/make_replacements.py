@@ -3952,6 +3952,37 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (type_of% 
 # Core/Proofs/Cash:1134/1217; classic-SPL chain domain only; S12 Token-2022 LOST untouched); Core op 7 rows need forward
 # existence. Core opcode coverage 5 / 21 (11 promises).
 
+# ---------------- 8ec3d6a..f41ccd7 (P34 H2a): genesis statements gain vaultBal c1 = 0 / splAmount = 0 and spell out the
+# type_of% conjuncts; concrete classic-SPL genesis witness; .refl consumer of the trace Withdraw-IM theorem; Cash delegate
+# precedence ----------------
+# Review: proof-ledger/REVIEW-f41ccd7.md. Verify 60,064 -> 60,219 (+155). No program module / pin / emitter touched (ELF
+# unchanged by construction). Checker before: 19 same, 0 changed, 5 missing-unreviewed (the 5 rows restored at 43e8f52: both
+# genesis pins moved), 207 ok, 529 WEAKER. Both genesis statements are STRONGER (premises byte-identical, conclusions only gain
+# conjuncts; the one dropped bounty conjunct recAuth + vaultBal cN <= recIn + vaultBal c1 follows from the new unconditional
+# recAuth + liabilities cN <= recIn, liabilities cN = vaultBal cN and vaultBal c1 = 0), so the 5 rows stay EQUIVALENT,
+# re-pinned + genesis_initDex_concrete_witness (the satisfiability evidence that was caveat (1) at 43e8f52).
+_P34G = ("8ec3d6a..f41ccd7 RE-PINNED, EQUIVALENT kept (genesis statements strictly stronger: same premises; initDex_establishes_"
+         "globalInv now also exports w.vaultBal c1 = 0 and (mint != native -> vault splAmount = 0 and splBal c1 = 0); "
+         "genesis_initDex_trace_globalInv spells out the former type_of% conjuncts (all 3 vault_never_insolvent facts at c1, "
+         "telescope, recUnauth = 0) and discharges the genesis clause: unconditional recAuth + liabilities cN <= recIn). "
+         "43e8f52 caveat (1) CLOSED: genesis_initDex_concrete_witness runs real Core.dispatch Op 0 on serializeTx "
+         "(defaultCpiHandler) by decide +kernel from a 3-account pre-genesis DB (zeroed program-owned dex, system payer, classic "
+         "SPL mint; no vault, no markets/portfolios) and instantiates initDex_establishes_globalInv: concreteTypedWorld.Inv c1, "
+         "vaultBal c1 = 0, splAmount = 0, splBal c1 = 0. Caveat (2) narrowed: the conjuncts are now checker-visible; w.Inv is "
+         "still not followed. Compile-gated. ")
+for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit conjuncts)"),
+                   ("TypedComposition.no_unauthorized_outflow", "stated (verbatim conjunct)"),
+                   ("TypedComposition.bounty_not_claimable",
+                    "stated (explicit conjuncts; genesis clause discharged: unconditional recAuth + liabilities cN <= recIn)"),
+                   ("TypedComposition.programAgaveTrace_vault_never_insolvent",
+                    "by composition, not stated (genesis w.Inv + programAgaveTrace_preserves_globalInv)"),
+                   ("TypedEntrypointDispatch.core_entrypoint_protocol",
+                    "by composition, not stated (reachable w.Inv c + typed_of_exec + TypedChainStep.facts)")):
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _row][-1]
+    _pins = [p for p in _n if p != "PromiseCoreCompiledBridge.genesis_initDex_concrete_witness"]
+    add(_row, _pins + ["PromiseCoreCompiledBridge.genesis_initDex_concrete_witness"], "EQUIVALENT",
+        _P34G + "Form: " + _how + ". || prior " + _v + ": " + _r[:300])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
