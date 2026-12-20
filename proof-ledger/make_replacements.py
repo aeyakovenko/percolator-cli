@@ -4090,6 +4090,20 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # Core opcode coverage 20 / 21; DSL-compiled 6 / 21. Verify 61,377 -> 62,207 (+830 raw, +821 code).
 # Checker after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
 
+# ---------------- 68dc15a..33d2566 (p6-vault, 3 commits; 33d2566 "Closes #248"): PercolatorVault promises in new
+# Percolator/Vault/{Audit,Proofs,Abi} + AUDIT.md, stated over the unchanged hand-written PercolatorVault.dispatch (no
+# Vault/Impl, no DSL); purely additive (+11,275 lines, only Percolator.lean touched outside Vault/) ----------------
+# Review: proof-ledger/REVIEW-33d2566.md. No ELF / pin / Verify / Core change (vault 72,992 B / 0030eca5.. unchanged).
+# Checker before and after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER (nothing stale; re-pinned only
+# to move the pin rev). Strict restore checked and refused: TypedVaultOpenDelayedFinal.open_delayed_vault_dispatch_op3_
+# witness (W1 DelayedExitOpenLegWithRefreshNV adds a real request + RefreshLeg prefix and pays 105,000 via linked Core,
+# but drops the bucket-solvency sums pre / post, pending -> 0 and FiveImGateWords: PARTIAL); TypedVaultAuditSpecs.
+# op7_full_preconditions_and_ungriefability (RequestVaultAmmExitGuardAndIsolation adds LocalTxSetup = distinct keys:
+# PARTIAL); TypedVaultAmmRewards.compiled_pv_{cancelWithdraw_resets_start_slot,requestWithdraw_locks_timer_and_cap}
+# (Cancel / RequestWithdrawBooksAndAuth add LocalTxSetup + VaultLive: PARTIAL); TypedVaultWithdrawFull.
+# handleWithdrawVault_{full,open_lp}_exists, TypedVaultQueueStory.compiled_lp_a_exit_liveness (forall-forward; the new
+# Audit has no forall-forward Op 3 / 9 / 2 promise, only point witnesses W1-W5). Verdicts carry over unchanged.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
