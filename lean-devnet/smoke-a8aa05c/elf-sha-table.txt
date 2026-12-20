@@ -1,0 +1,9 @@
+program                  bytes sha256_a8aa05c     vs_61e4f58
+governance_module.so     24912 3fafe1206ad82315   same log-ok
+incentives_module.so     38680 4fc407a4b1f345e4   same log-ok
+insurance_module.so      29352 d7bb33e107f13d1e   same log-ok
+oracle_adapter.so        25072 63d0b133bfbc4d68   same log-ok
+oracle_amm_matcher.so    35392 2a227b137fe15f0b   same log-ok
+percolator.so           115280 f0449db00e44fa40   CHANGED (was 5fcad54ff16074ef) log-ok
+percolator_vault.so      72992 0030eca588058c91   same log-ok
+reward_module.so         38720 db6e906df5170f7b   same log-ok

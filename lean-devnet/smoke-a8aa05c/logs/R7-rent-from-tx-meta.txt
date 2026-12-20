@@ -1,0 +1,2 @@
+new R7 5NdYYSEnKgruteRevd3SApMxkKYgQZ4M96k567RNafQbJCoUaMXM5vj8xXYDr9NTXmkszfVMsu24HRUBju7cej2g: funder +1524400 lamports, market 1524400 -> 0 (fee payer = stranger, fee 5000)
+ctl R7 497m3EXS5wk6b3wZdrdHK45fqV8sHpiUfEmwyZ3hqVzeeSzYRkFrgyG1NGMwxM3cdv7Uvjgq2xe8iFqf9BhBCfpy: funder +1524400 lamports, market 1524400 -> 0 (fee payer = stranger, fee 5000)

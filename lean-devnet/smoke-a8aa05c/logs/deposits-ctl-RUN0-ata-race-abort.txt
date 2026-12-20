@@ -1,0 +1,7 @@
+18:41:57.594 DEPOSITS ctl: core 3C4VrJHxMh5aNAVdBXiZ554rs48fnxZDfc3AvgN9bfwj funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (7.133685956 SOL)
+18:42:05.031 ABORT ctl: TokenAccountNotFoundError
+    at unpackAccount (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+spl-token@0.3.11_@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-valid_ch5aihpfqhpiy32iltadplz7wq/node_modules/@solana/spl-token/src/state/account.ts:170:22)
+    at getAccount (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+spl-token@0.3.11_@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-valid_ch5aihpfqhpiy32iltadplz7wq/node_modules/@solana/spl-token/src/state/account.ts:103:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async getOrCreateAssociatedTokenAccount (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+spl-token@0.3.11_@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-valid_ch5aihpfqhpiy32iltadplz7wq/node_modules/@solana/spl-token/src/actions/getOrCreateAssociatedTokenAccount.ts:79:23)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-a8aa05c/lean-devnet/smoke-a8aa05c/deposits.ts:58:19)

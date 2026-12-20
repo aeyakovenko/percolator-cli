@@ -1,0 +1,5 @@
+== deploy core-new (a8aa05c f0449db00e44fa40)
+Program Id: BbJM5gkceVLoh36mwbh86u1Gx5GS2DQAnwpVWbXA55s2
+
+Signature: 2sQueao1z94kP41Wf4hmeLAydMvZTdu8dmtSJsM6qXft7kkdGYZxgkrjx6t5LfUD2B2ew57j971RFW8w1tXTGPsf
+

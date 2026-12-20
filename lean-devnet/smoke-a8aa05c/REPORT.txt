@@ -1,0 +1,91 @@
+DEVNET SMOKE of percolator-lean a8aa05c (a033f48 + a8aa05c: Core Ops 6 DepositCollateral, 8 DepositInsurance, 24
+DepositBuffer now compile from the VerifiedCpiHandler2 DSL, Impl/Cash.lean) -- 2026-12-20, Helius devnet RPC, DEVNET ONLY.
+CONTROL = the 61e4f58 core (5fcad54f…, hand-written VaultOps deposit handlers; same Op 14 / 22 code as a8aa05c).
+
+VERDICT: PASS, with ZERO behaviour differences.
+- Deposit vectors (deposits.ts): 89/89 on new and 89/89 on control. All 73 transaction outcomes are identical. All
+  book / state rows (exact words, token legs, allowances) are identical.
+- Core journey regression (smoke.ts, the 61e4f58 journey unchanged): 114/115 on both cores. All 58 transaction outcomes
+  are identical, and all 21 economic rows are identical. The one FAIL on each side is R7.rent, a measurement artifact:
+  both runs were executed in parallel with the SAME funder, so the funder's balance delta mixed the two runs. The close
+  tx metadata shows the exact +1524400 lamports market rent to the funder on both (logs/R7-rent-from-tx-meta.txt).
+- No single-fault code change, no reordering observed, no new acceptance.
+
+================================================================ 1. BYTES
+Our strict build tree /home/ubuntu/build-tree/bc2a0c6 (lean-svm a35d0e97), log elf-a8aa05c-strict.log: 32 CERTIFIED lines
+(translation / lower / opt / refinement for 8 programs), "0 unverified peephole rewrites", ELF-DONE. The .so files were
+copied right after ELF-DONE; every copy's sha256 == the log's sha line. Excerpt: elf-certify-excerpt.txt; hashes:
+elf/SHA256SUMS, elf-sha-table.txt.
+  percolator.so 115280 B f0449db00e44fa40058301d9cb47b4e8ba0daa20e7403efafb8c7e990cf7d8f1  CHANGED vs 61e4f58 (115168 B 5fcad54f…)
+  the other 7 programs: byte-identical to 61e4f58 (and to 17e495c, whose core == 61e4f58's 5fcad54f by construction)
+.so copies kept OUTSIDE the shared checkout: /home/ubuntu/build-tree/frozen-a8aa05c (+ the 61e4f58 control core).
+
+================================================================ 2. SOURCE DIFF -> PREDICTION
+VaultOps.handleDeposit{Collateral,Insurance,Buffer} -> runVault7 Impl.deposit*Handler (Query.CpiUpdate2 + SplTransferCall).
+Same unpack (VaultTransferAccs, dupErr 109) -> ix.len >= 9 (InvalidInstructionData) -> signer -> writable dex / state
+(+ src / vault for 8 / 24) -> owner / exact size / magic of dex, then state -> dex != state -> state.dex == dex (127) ->
+token program SPL or T22 (120) -> mint (112) -> vault (113) -> mint / vault owned by the token program (120) -> src != vault
+(109) -> status ACTIVE|WINDDOWN (8 / 24, 101) -> amount > 0 (103). Old and new checks run in the same order. Differences:
+(a) the book writes now happen BEFORE the TransferChecked CPI (old: after). A failed CPI rolls back either way.
+(b) the adds are checked (Scalar.add); u64 overflow there is unreachable with a real mint (supply is a u64).
+(c) an explicit dex != state check, which the unpack's duplicate rejection already covers.
+=> predicted: no observable difference. Observed: none.
+
+================================================================ 3. DEPLOYMENT (fresh ids, devnet; both CLOSED at the end)
+funder: the fresh devnet funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (kept from smoke-61e4f58; id.json not used)
+new core (a8aa05c f0449db0…): BbJM5gkceVLoh36mwbh86u1Gx5GS2DQAnwpVWbXA55s2
+  deploy 2sQueao1z94kP41Wf4hmeLAydMvZTdu8dmtSJsM6qXft7kkdGYZxgkrjx6t5LfUD2B2ew57j971RFW8w1tXTGPsf
+ctl core (61e4f58 5fcad54f…): 3C4VrJHxMh5aNAVdBXiZ554rs48fnxZDfc3AvgN9bfwj
+  deploy 5rhE15MGGFEshkUMg4kMxV7XW6Uk6ZsDkK3TWSs1UwN2bo3eZzMYhQQYb4UXHCTT6Uq7DgNqWqn1MYKByMAKqo6p
+Each run creates fresh accounts: test mints, Dexes, markets, portfolios, delegate, owners and stranger. Beds:
+bed-dep-*.json, bed-*.json. Companions: none needed (keypair oracle; deposits are Core-only).
+Both programs were closed after the runs (logs/99-close-programs.txt), and 0.594 SOL of rent came back.
+
+================================================================ 4. DEPOSIT VECTORS (deposits.ts; per op 6 / 8 / 24, identical on both)
+success, exact books (byte diff by 8-byte word):
+  ok-owner  $10 signed by the token-account owner -> OK; Dex words changed == {vaultBalance @88, bucket} only (op 6
+            totalCapital @96, op 8 totalInsurance @104, op 24 totalBuffer @128); state word changed == bucket only
+            (Portfolio.capital @88 / Market.insurance @184 / Market.buffer @400); each +10; src -10; SPL vault +10
+  ok-delegate $5 signed by an SPL DELEGATE of the source (approve 15) -> OK; same exact books; allowance 15 -> 10 -> 5 -> 0
+rejects (every one also checked to leave the Dex and state bytes unchanged):
+  zero amount -> 103 | data [op] / 8 bytes -> InvalidInstructionData | owner key not signing -> MissingRequiredSignature
+  delegate over a non-zero remaining allowance (ops 6, 8) -> SPL Custom:1; op 24 ran with allowance 0, where the delegate
+    is gone -> SPL Custom:4 | amount > source balance -> SPL Custom:1
+  vault = another token account of the mint -> 113 | wrong mint (with or without a matching source) -> 112
+  token program = System -> 120 | Token-2022 id on a classic-SPL Dex -> 120
+  read-only dex -> InvalidAccountData | read-only state -> InvalidAccountData
+  read-only src / vault: op 6 -> PrivilegeEscalation (the token CPI refuses; neither old nor new checks these for op 6);
+    ops 8 / 24 -> InvalidAccountData (checked up front)
+  src == vault -> 109 | state == dex -> 109 | wrong state kind (Market for op 6, Portfolio for 8 / 24) -> InvalidAccountData
+  state of another Dex -> 127
+status: ops 8 / 24 on a WINDDOWN market -> OK, on a RESOLVED market -> 101; op 6 (no market) -> OK
+Token-2022: InitDex with a T22 mint (no extensions) -> OK. Op 6 $3 through the T22 program -> OK, V == SPL == C == 3,
+  source -3. The classic token program named on the T22 Dex -> 120.
+V after each op block, the status block and the T22 block: both Dexes V == SPL == C+I+R+Rew+B, and all token accounts of the mint
+  sum to the minted 10000 (9 points per run, all PASS).
+comparison: compare-deposits-new-vs-ctl.txt (73 identical, 0 different).
+
+================================================================ 5. CORE JOURNEY REGRESSION (smoke.ts from smoke-61e4f58, unchanged)
+InitDex / CreateMarket / 2 portfolios / DepositCollateral $1000 x2 (op 6 = the ported op) -> UpdateOracle -> Trade OPEN 2 units ->
+the Op 22 set (bind / rebind / clear / rejections / TradeWithMatcher pin via Memo stand-in) -> 3 oracle steps -> withdraw
+$100 (+ rejections) -> the Op 14 set (rejections, stale transition by a stranger, frame = byte 4) -> ClearDeadLeg x2 ->
+Resolve -> ClaimResolved -> withdraw all -> CloseAccount portfolios -> CloseAccount market. Conservation at 10 points per
+run (V == SPL == C+I+R+Rew+B, Dex.totalCapital == capital + lockedMm, tokens == minted): all PASS on both.
+comparison: compare-journey-new-vs-ctl.txt (58 identical, 0 different). Economic rows (capital, posPnl 0.90, claim, payouts
+900.90 / 999.10, rents) are identical.
+
+================================================================ 6. NOTES
+- Script runs that do not count (kept in logs/): deposits ctl RUN0 aborted at bed setup on an ATA read-after-create race
+  (switched to explicit token accounts). Deposits ctl RUN1 had the T22 InitDex blocked client-side: initDex's minimum
+  rentLamports 2039280 > devnet's rent for 170 B (fixed: 2_100_000). Neither involved the program under test.
+- Observation (unchanged logic, not new): ResolveMarket of an empty market with no rewardRecipient leaves its insurance
+  ($1) and buffer ($1) on the market (ST.state). They stay in the books (V == SPL holds); expected per the client docs.
+
+================================================================ 7. DEVNET SOL
+funder 7.431701331 -> 7.323353766 SOL: 0.108347565 SPENT. That covers fees for 4 deposit runs (2 counted, 2 aborted by script
+bugs), 2 journey runs and the 2 deploys, plus rent left in the per-run test accounts (deposit beds are not torn down:
+mints, token accounts, 3 Dexes, markets, portfolios). Program rent (0.594 SOL) was reclaimed by closing both programs.
+
+Files: REPORT.txt, deposits.ts, smoke.ts, run.sh, sigs.txt (every attempted tx, sent without preflight),
+compare-deposits-new-vs-ctl.txt, compare-journey-new-vs-ctl.txt, elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt,
+rows-*.json, bed-*.json, logs/.
