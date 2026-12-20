@@ -5,3 +5,5 @@ b4b24f6	d8e90a6	18270	3981	purge removed 0 statement lines; +163 spill validator
 a81980f	a35d0e9	18308	3981	+3
 f41ccd7	a35d0e9	18314	3981	+6 new Percolator genesis roots (same pin); promises+link 5,169 (+130: genesis stmts pull CryptoPda sha256); svm head 10fbf9d identical (PLAN.md)
 f41ccd7	(head 2111630, not a pin)	18314	3981	upstream head 2111630 measured statically (SpillCertSynth #110): identical surface
+61e4f58	a35d0e9	18388	4089	at pin, Percolator-side (f41ccd7..61e4f58), mostly VerifiedHandler +70 reached from Ops 14/22 entrypoints (+74 today, plink 5,241 +72, MIN +108, MIN-A 2,423 =)
+61e4f58	(pre-pin c3d0e1f)	18466	4059	PRE-PIN measurement (pin still a35d0e9): plink 5,211, MIN-A 2,393; raw +78 today = duplicate-short-name artifact (ElfReadback rb* ELF-writer copy +73, serializeTxWithCpiSp +5), cut => 18,388 / 5,206 / 4,054 / 2,388; real delta 0 / -35 (MH, 97a9cb1); import-surface slash moved 0 statement LOC (REVIEW-leansvm-c3d0e1f.md)
