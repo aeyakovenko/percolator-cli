@@ -1,0 +1,113 @@
+[lean-svm] Compiled Percolator.Core.entrypoint (sBPF v3)
+  instructions : 14368 (helpers: 81)
+  .text size   : 114944 bytes
+  .rodata size : 0 bytes
+  stack frame  : 800 bytes (spills: 519)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 115280 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 327 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 115280 B, 0 unverified peephole rewrites)
+  output       : build/percolator.so
+[lean-svm] Compiled Percolator.OracleAdapter.entrypoint (sBPF v3)
+  instructions : 3092 (helpers: 15)
+  .text size   : 24736 bytes
+  .rodata size : 0 bytes
+  stack frame  : 312 bytes (spills: 98)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 25072 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 123 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 25072 B, 0 unverified peephole rewrites)
+  output       : build/oracle_adapter.so
+[lean-svm] Compiled Percolator.RewardModule.entrypoint (sBPF v3)
+  instructions : 4798 (helpers: 33)
+  .text size   : 38384 bytes
+  .rodata size : 0 bytes
+  stack frame  : 712 bytes (spills: 162)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 38720 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 172 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 38720 B, 0 unverified peephole rewrites)
+  output       : build/reward_module.so
+[lean-svm] Compiled Percolator.InsuranceModule.entrypoint (sBPF v3)
+  instructions : 3627 (helpers: 31)
+  .text size   : 29016 bytes
+  .rodata size : 0 bytes
+  stack frame  : 840 bytes (spills: 156)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 29352 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 191 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 29352 B, 0 unverified peephole rewrites)
+  output       : build/insurance_module.so
+[lean-svm] Compiled Percolator.OracleAmmMatcher.entrypoint (sBPF v3)
+  instructions : 4382 (helpers: 28)
+  .text size   : 35056 bytes
+  .rodata size : 0 bytes
+  stack frame  : 408 bytes (spills: 172)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 35392 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 225 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 35392 B, 0 unverified peephole rewrites)
+  output       : build/oracle_amm_matcher.so
+[lean-svm] Compiled Percolator.PercolatorVault.entrypoint (sBPF v3)
+  instructions : 9082 (helpers: 58)
+  .text size   : 72656 bytes
+  .rodata size : 0 bytes
+  stack frame  : 2064 bytes (spills: 354)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 72992 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 391 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 72992 B, 0 unverified peephole rewrites)
+  output       : build/percolator_vault.so
+[lean-svm] Compiled Percolator.GovernanceModule.entrypoint (sBPF v3)
+  instructions : 3072 (helpers: 28)
+  .text size   : 24576 bytes
+  .rodata size : 0 bytes
+  stack frame  : 496 bytes (spills: 147)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 24912 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 138 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 24912 B, 0 unverified peephole rewrites)
+  output       : build/governance_module.so
+[lean-svm] Compiled Percolator.IncentivesModule.entrypoint (sBPF v3)
+  instructions : 4793 (helpers: 30)
+  .text size   : 38344 bytes
+  .rodata size : 0 bytes
+  stack frame  : 496 bytes (spills: 240)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 38680 bytes
+  ELF verify   : PASSED (sBPF v3 headers, load segments, and .text roundtrip)
+  translation  : CERTIFIED (validateLowerProgramABICursorScratch = true)
+  lower cert   : CERTIFIED (certifyLoweredProg = true)
+  opt cert     : CERTIFIED (validateOptProgram = true, 157 verified pass steps)
+  refinement   : CERTIFIED (validateProgramRefinement = true, shipped ELF = certified pre-peephole ELF = 38680 B, 0 unverified peephole rewrites)
+  output       : build/incentives_module.so
+3fafe1206ad823152c1b6c02e26ac04c38ac6281ef17f78a57b72397faa3fe9b  build/governance_module.so
+4fc407a4b1f345e4b75f1a47e54785d0bbde15d1c88465f23157016cbc02b8e5  build/incentives_module.so
+d7bb33e107f13d1e366bbfb612ba0a8fa9a19d328720810e5bd19122e98bcba4  build/insurance_module.so
+63d0b133bfbc4d688cad680e520b0a2bdc82116b404998290cb38c8d2390faa4  build/oracle_adapter.so
+2a227b137fe15f0bbadd12fe8c1175fd8eca1bf997227d48914905dc0479286c  build/oracle_amm_matcher.so
+e6438d278fee7442f8416bfac3b727ddec6a33c37faa09e819d691e022912d67  build/percolator.so
+0030eca588058c91b90a9953419ef5edc357d18eb82305f53b78b2786809c258  build/percolator_vault.so
+db6e906df5170f7b76895d4758ac4bb90e2178b864040d182523b560360cd5b5  build/reward_module.so
+ELF-DONE

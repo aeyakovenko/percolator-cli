@@ -1,0 +1,113 @@
+DEVNET SMOKE of percolator-lean 68dc15a (Core Op 7 WithdrawCollateral ported onto the VerifiedCpiHandler2 DSL,
+Impl/Withdraw.lean) -- 2026-12-20, Helius devnet RPC, DEVNET ONLY.
+CONTROL = the a8aa05c core (f0449db0…, /home/ubuntu/build-tree/frozen-a8aa05c; hand-written Op 7, everything else equal).
+The new and control cores ran off SEPARATE fresh devnet funders, so balance / rent checks never mix.
+
+VERDICT: PASS, with ZERO behaviour differences.
+- Op 7 vectors (withdraw.ts): 67/67 on new, 67/67 on control. All 51 transaction outcomes are identical, and all
+  economic / book rows are identical.
+- Deposit vectors (deposits.ts, from smoke-a8aa05c): 89/89 on both. 73/73 outcomes identical, books identical.
+- Core journey (smoke.ts, from smoke-61e4f58): 115/115 on both. 58/58 outcomes identical; the economic rows differ only
+  in the slot numbers.
+- No single-fault code change, no reordering, NO new acceptance. Every reject vector was also checked to leave the Dex and
+  portfolio bytes unchanged, and a separate "NEW-ACCEPTANCE" row would have fired if a reject landed; none did.
+- CU: Op 7 costs +9 CU on the DSL, on every withdraw path (0.2-0.4% of the tx; +0.44% of Op 7's own work, which
+  excludes the token CPI). Every unchanged op (36 tx types) has EXACTLY the same CU.
+
+================================================================ 1. BYTES
+Our strict build tree /home/ubuntu/build-tree/bc2a0c6 built 68dc15a (= upstream head, no newer commit). elf-68dc15a-strict.log:
+32 CERTIFIED lines (translation / lower / opt / refinement x 8 programs), 0 unverified peephole rewrites, ELF-DONE. The
+.so files were copied right after; every copy's sha256 == the log's sha line. Copies: /home/ubuntu/build-tree/frozen-68dc15a.
+  percolator.so 115280 B e6438d278fee7442f8416bfac3b727ddec6a33c37faa09e819d691e022912d67  CHANGED vs a8aa05c
+    (f0449db0…, also 115280 B)
+  the other 7 programs: byte-identical to a8aa05c (elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt)
+
+================================================================ 2. SOURCE DIFF -> PREDICTION
+VaultOps.handleWithdrawCollateral -> Impl.withdrawAction.run (withdrawClock = the same checkAllLegsFreshLoop). The order is
+unchanged:
+  parseStrict7Trail (dup 109) -> ix.len >= 9 -> signer -> writable dex / pfl -> owner / exact size / magic of dex then
+  pfl -> pfl.dex (127) -> pfl.owner (111) -> token program SPL|T22 (120) -> mint (112) -> vault (113) -> mint / vault owned
+  by the token program (120) -> dest != vault (109) -> amount > 0 (103) -> freshness of every open leg (122)
+  -> amount <= capital (108) -> capital - amount + lockedMm >= totalIm (107) -> writes -> PDA-signed TransferChecked
+Internal changes:
+  - the dex / pfl debits are checked subtractions (they were unchecked; underflow is unreachable since
+    totalCapital >= capital and vaultBalance >= totalCapital);
+  - the writes still come before the CPI;
+  - the explicit non-dup of mint / vault / tokProg is gone, but the 7-account parser already rejects duplicates (F21 / F22 confirm 109).
+=> predicted: no observable difference. Observed: none.
+
+================================================================ 3. DEPLOYMENT (fresh ids, devnet; both CLOSED at the end)
+new core (68dc15a e6438d27…): EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU
+  deploy 3yZchSphBfeTzR68Fp2BEBnydKR1VnyzHQMnP8i7VXZj9fGrMEGYSjQYC1wQtnTmnJv3TaFTex8A3CXSkUh75bzU
+  funder: the fresh devnet key 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+ctl core (a8aa05c f0449db0…): 5awQXjLtwex2eXmTfxMDXJQzYtW6fXQFNe1g1T1FxTQS
+  deploy 31oVzmUU9zw8k6HmsFV1tyrVts46yCuAc6Bh3pepitaQSGGXVeGLZPpTXjPjZf2mmfWCDBHCqjioiqY58LxmzNk9
+  funder: a second fresh devnet key CKhNUJzLrKN22aQjwedetYwYAn8M4tpou4UJS39cdU6V (3 SOL from the first; swept back at the end)
+Each run builds its own fresh test bed: mints, 2-3 Dexes, market, portfolios, owners, stranger and an SPL delegate.
+Beds: bed-wd-*.json, bed-dep-*.json, bed-*.json. id.json was not used. Both programs were closed (logs/99-close-programs.txt).
+
+================================================================ 4. OP 7 VECTORS (withdraw.ts; identical on both cores)
+success with exact books (8-byte-word diffs): portfolio capital, Dex.totalCapital (@96) and Dex.vaultBalance (@88) each go down
+by exactly the amount, and NO other Dex word changes. Without a refresh in the tx, no other portfolio word changes. The SPL
+vault pays out exactly the amount and the destination receives exactly the amount:
+  F1  flat: $30 of $100                       F23 flat: $5 to a THIRD party's token account (dest is the owner's choice)
+  F24 flat: the rest ($65) -> capital 0       O3  open leg: $100 with RefreshLeg + trailing market
+  O6 / O8 open leg at the CURRENT mark ($100.30 after 2 oracle steps): max = capital + lockedMm - totalIm = 874.925000;
+      max-1 OK, then +1 OK and lands EXACTLY on IM (O8.at-im: 12.5375 + 12.5375 == 25.075)
+  O14 flat in a WINDDOWN market                O17 full withdraws after Resolve / Claim (alice $26.575, bob $986.50)
+  T1  Token-2022 Dex: $2 through the T22 program (V == SPL == C == 3; T22 destination +2)
+rejects (each one also checked to leave the Dex and portfolio bytes unchanged):
+  zero amount -> 103 | data [7] / 8 bytes -> InvalidInstructionData | owner not signing -> MissingRequiredSignature
+  stranger as owner -> 111 | an SPL delegate of the owner's token account as owner -> 111 (Op 7 has no delegate concept)
+  over capital by $0.000001 -> 108 | from an emptied portfolio -> 108
+  IM boundary: max+1 -> 107; after max-1, +2 -> 107; at IM, +1 -> 107
+  freshness: no refresh / no trailing market -> 122; trailing market without RefreshLeg -> 122; RefreshLeg without the
+    trailing market -> 122; WINDDOWN with the leg open and no refresh -> 122
+  wrong vault (another token account) -> 113 | another Dex's vault PDA (wrong PDA authority) -> 113 | wrong mint -> 112
+  destination of another mint -> SPL Custom:3 (MintMismatch from the transfer; core does not check dest)
+  System program -> 120 | Token-2022 id on a classic Dex -> 120 | classic program on the T22 Dex -> 120
+  read-only dex / pfl -> InvalidAccountData | read-only dest / vault -> PrivilegeEscalation (CPI)
+  dest == vault -> 109 | pfl == dex -> 109 | mint == vault -> 109
+  portfolio of another Dex -> 127 | a Market as portfolio -> InvalidAccountData
+status / oracle age (same on both cores; pre-existing behaviour, noted in 6):
+  O10  stale oracle (age > 30 slots), RefreshLeg + trailing market, alice AT IM: 107 (margin, not staleness)
+  O10c same stale oracle, bob with large headroom -> OK
+  O12  WINDDOWN with the leg open, alice at IM -> 107;  O12c WINDDOWN, leg open, bob with headroom -> OK
+V after F, O3, O9 and O17 (both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint == minted): all PASS, plus the
+T22 Dex check.
+comparison: compare-wd-new-vs-ctl.txt (51 identical, 0 different).
+
+================================================================ 5. REGRESSION
+deposits.ts (Ops 6 / 8 / 24, owner + delegate, exact books, the a8aa05c reject set, WINDDOWN / RESOLVED, T22): 89/89 on both,
+  compare-deposits-new-vs-ctl.txt 73/73 identical.
+smoke.ts (InitDex -> markets -> portfolios -> deposit -> oracle -> trade -> Op 22 set -> withdraw -> Op 14 set -> ClearDeadLeg ->
+  Resolve -> Claim -> withdraw all -> close portfolios + market; conservation at 10 points): 115/115 on both,
+  compare-journey-new-vs-ctl.txt 58/58 identical. With separate funders, the R7 market-rent row is exact on both this time.
+
+================================================================ 6. CU (cu.mjs -> cu.json, cu-table.txt)
+Every successful tx with a successful counterpart: 51 pairs. "core" = the core program's top-level invocation(s), including
+their CPIs; "tx" = the whole tx.
+  Op 7, every path: +9 CU. 2234 vs 2225 on single-ix withdraws (+0.4%); 3781-3978 vs 3772-3969 with RefreshLeg in the tx (+0.2%).
+  T22 Op 7: 3715 vs 3706.
+  Op 7's own work (single-ix, core minus the PDA-signed token CPI): 2047 vs 2038 (+0.44%); token CPI identical
+  (187 classic, 1667 T22).
+  Baseline: all 36 unchanged-op tx types (deposits 6 / 8 / 24, trade, Op 22, Op 14, ClearDeadLeg, resolve, claim, closes,
+  InitDex) are EXACTLY equal (delta 0).
+  For comparison: Ops 6 / 8 / 24 on the DSL were -44 CU (a8aa05c); Ops 22 / 14 were +77..+116 (61e4f58).
+
+================================================================ 7. NOTES
+- Pre-existing, unchanged, same on both cores: Op 7 does not gate on oracle AGE. With a stale oracle (O10c) or in WINDDOWN
+  with an open leg (O12c), a RefreshLeg in the same tx satisfies freshness, and the IM check runs at the LAST mark. So a
+  holder with headroom can withdraw down to IM at a stale price. This is design behaviour, not a regression. Flag it if
+  "stale oracle blocks withdrawals" is expected.
+- Script run that does not count: the first control run (logs/run1-ctl/) passed 65/65 before I added the O10c / O12c headroom
+  vectors; both cores were then rerun on fresh beds.
+
+================================================================ 8. DEVNET SOL
+main funder 7.323353766 -> 7.141935006 SOL after the ctl funder was swept back: 0.181 SOL SPENT in all. That covers fees
+for 7 script runs (incl. the first ctl run) and 2 deploys, plus rent left in per-run test accounts (mints, token accounts,
+Dexes, markets, portfolios; not torn down). Program rent (2 x 0.297) was reclaimed.
+
+Files: REPORT.txt, withdraw.ts, deposits.ts, smoke.ts, run.sh, cu.mjs, cu.json, cu-table.txt, sigs.txt (every attempted tx,
+sent without preflight), compare-{wd,deposits,journey}-new-vs-ctl.txt, elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt,
+rows-*.json, bed-*.json, logs/.

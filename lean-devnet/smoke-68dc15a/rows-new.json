@@ -1,0 +1,1074 @@
+[
+ {
+  "id": "S0.code",
+  "ok": true,
+  "what": "on-chain code sha256 == the local ELF, rest zero, upgrade authority = the smoke funder",
+  "expect": "e6438d278fee7442",
+  "actual": "e6438d278fee7442 restZero=true auth=43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o",
+  "sig": null
+ },
+ {
+  "id": "S1.dex",
+  "ok": null,
+  "what": "InitDex BSyryxR7RLoEq483PVTWLj1bDaEGdU3dST3z2x1W5SEu (test mint 4DNC7Ccc99ceqG8WnHo9v3oi4cr5pbvbmy8ieskHyeAh, 10000.000000 minted to the funder)",
+  "sig": "4kT1SSmbjWETyuAr4tPa5wh69e47FVVyJvPccXCHVj4tDZams4zM29AkYCcyXBkjfimx19YbpKEsGT1atfWcwkAu"
+ },
+ {
+  "id": "S1.market",
+  "ok": null,
+  "what": "CreateMarket wz6Y23VwTnWpKraXWNx81xie5R2fiJDqMTCbpsGJWkq (oracleAuth keypair 3E3e9mQ6aMetiS94ckaTbDyTS1CymNTUxZdTVDAKPJQ6, IM 500 / MM 250, maxMove 20, maxStaleness 40 slots, fee 0, no insurance/buffer auth)",
+  "sig": "41PWWQKBTEnKtx9hxHxUqiA7QsdqKrvanzmtQ86zoghstJMykeV4pQnT2Buw6MRv5y9FqVWwDw1YPzFVBZVDS94H"
+ },
+ {
+  "id": "S1.alice",
+  "ok": null,
+  "what": "InitPortfolio kTUYuf6fkPsu1xnNzQXPHRZrwroe4ERWYXhHjckSJmy (owner 6z4SCn93gURjF7HfPwiwoTP8pXZBk7ZcWZCzvTJ5SWq2) + DepositCollateral $1000",
+  "sig": "2gYnKpqtMYwjp8iYYzPk3MMEKFkh1Grpzvo1SgowDNiaiFGwjnCCJYh8rw4A1ujM3WYqDTd4RgUNWRsMZKvjEA3F"
+ },
+ {
+  "id": "S1.bob",
+  "ok": null,
+  "what": "InitPortfolio 93HpYfLQLbRr9oAYFNsRzmcfpFqAk29MMYdu4QQHcVwG (owner XbWEsEgfujE5HTWA6b28PDv4UtUET37mZXV26APTR9G) + DepositCollateral $1000",
+  "sig": "48yGUr5uaGuEQRugU6TCEu11T8uRWPgLf2HKF6nd59b5Y8PBdvBLQR541oMLkVXSsSu3ZfVj1HD1WsW6sy9jJV4h"
+ },
+ {
+  "id": "S1.stranger",
+  "ok": null,
+  "what": "stranger 2HRb3YoqYC5jjo1vVPgRv3oXqAx4QkXEG1xMZ13SmS4W (owns nothing; 0.02 SOL for fees)",
+  "sig": null
+ },
+ {
+  "id": "S1.aux",
+  "ok": null,
+  "what": "zeroed program-owned: 4yMkrHuYeXzhn6XhLJoQgvLWu6kNQKd3HmeUKFcpvveA (472 B), HiuCWoPsfkQCgUHqhV2YQ1rxqSYKm5jA8FGPvA3qJjMa (984 B), 63PrvTPGSCfRHYAEnZCU2TKR5aiWLAKczDZtAoydqBJ8 (976 B); Memo-v1-owned 64 B ctx 9nsuQDgYnyBLaUnTQRgbEf7iZRCBAaNKjrJGuX4paxm / BpUVnHUHcMU1ERnt2wR5azPjbvcW5ovCpc9SyFgFHi6b",
+  "sig": null
+ },
+ {
+  "id": "S1.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241427 V=$2000.000000 SPL=$2000.000000 C=$2000.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; capital+lockedMm 1000.000000 + 1000.000000 vs C 2000.000000; tokens f 8000.000000 a 0.000000 b 0.000000 vault 2000.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "J1.oracle",
+  "ok": true,
+  "what": "UpdateOracle 100.00 -> 100.10 (oracle keypair)",
+  "expect": "mark 100.100000",
+  "actual": "mark 100.100000",
+  "sig": "3TYqPizFgXRVEZTXVbC2r4aKNLQQmbtYJ8pFMSmJQVDCay7hs78VFghhH6WMCvRcGAfwUUxz6WqwaP2w8AZDbr6z"
+ },
+ {
+  "id": "J2.trade-open",
+  "ok": true,
+  "what": "Trade OPEN 2 units: alice long / bob short at mark (both owners sign)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4qYcNNzXxDd87UpQXWr8ihJua9vy8spxhDAXUDnd1Qskn72EJEGeYLEKSYizMfw7W5dvdbaFwwYyJetopsP93QAp",
+  "tag": "OK"
+ },
+ {
+  "id": "J2.state",
+  "ok": true,
+  "what": "OI 2/2, alice LONG, bob SHORT, activeLegs 2",
+  "expect": "oi 2.000000/2.000000 long/short 2",
+  "actual": "oi 2.000000/2.000000 long/short 2",
+  "sig": null
+ },
+ {
+  "id": "J2.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241443 V=$2000.000000 SPL=$2000.000000 C=$2000.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; capital+lockedMm 1000.000000 + 1000.000000 vs C 2000.000000; tokens f 8000.000000 a 0.000000 b 0.000000 vault 2000.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "J2.trade-stranger",
+  "ok": true,
+  "what": "Trade OPEN with a stranger signing as alice's owner (regression)",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1)",
+  "sig": "2xLjpkEjFyJWxBXBQpYTzDHqbcKcD4UzFR9z9cxxTnMBV4bqcQmzNHRy7WHQPexT52BR1ANzZsTWNL6DpNY22TJn",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "M1.bind",
+  "ok": true,
+  "what": "Op 22 bind (owner signs, ctx K1) on alice's portfolio with an open leg",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2wAddmyyse6BTco912bD7LZuj1kLVKDjXHvQcXj58DFfXWQrH79f71YuQ2xRTe5w5dznivwCT4icL1dgaxtLeEvQ",
+  "tag": "OK"
+ },
+ {
+  "id": "M1.bind.frame",
+  "ok": true,
+  "what": "matcherCtx (bytes 112..143) == HxHjCk2X…, every other byte unchanged",
+  "expect": "only matcherCtx",
+  "actual": "diff 112..143; matcherCtx HxHjCk2X5rgccaJw9Eqg9jYdeFspb99tXe8BkFE4bAvm",
+  "sig": null
+ },
+ {
+  "id": "M2.rebind",
+  "ok": true,
+  "what": "Op 22 rebind to K2 (owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2HxxSdfZ69sZeMp7GACEjDitdpjunT77Re2nTFyGk4pCSeZer5Z5jSiftvD74CgNpLJN2EZiVutcEQzC2bcr3eGh",
+  "tag": "OK"
+ },
+ {
+  "id": "M2.rebind.frame",
+  "ok": true,
+  "what": "matcherCtx (bytes 112..143) == C4E7xH4d…, every other byte unchanged",
+  "expect": "only matcherCtx",
+  "actual": "diff 112..143; matcherCtx C4E7xH4dKsEXgeuh2wFvYmQSGwHWd7sGmwSpvCDS7etL",
+  "sig": null
+ },
+ {
+  "id": "M3.clear",
+  "ok": true,
+  "what": "Op 22 clear (2 accounts, owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3jAaRpSW9T928pCMVK6aAWKboTiShr26pJH3GK2TT4WpfH7ZE6uwsePbroXtzBR6EYwAPLrL6xU5qYuA4RqmpJvG",
+  "tag": "OK"
+ },
+ {
+  "id": "M3.clear.frame",
+  "ok": true,
+  "what": "matcherCtx (bytes 112..143) == 11111111…, every other byte unchanged",
+  "expect": "only matcherCtx",
+  "actual": "diff 112..129,131..143; matcherCtx 11111111111111111111111111111111",
+  "sig": null
+ },
+ {
+  "id": "M3b.clear-again",
+  "ok": true,
+  "what": "Op 22 clear when already clear (idempotent)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4AqEjjRm8p6izNZSATeRiUae8rbbtrdGUwUw95rkpcn8j8nZaMbAEFKoa1buU4rkRHsoJExReznh7qu5DbzNh68C",
+  "tag": "OK"
+ },
+ {
+  "id": "M3b.clear-again.frame",
+  "ok": true,
+  "what": "matcherCtx (bytes 112..143) == 11111111…, every other byte unchanged",
+  "expect": "only matcherCtx",
+  "actual": "diff none; matcherCtx 11111111111111111111111111111111",
+  "sig": null
+ },
+ {
+  "id": "M4.bind-stranger",
+  "ok": true,
+  "what": "Op 22 bind with a stranger signing as owner",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1)",
+  "sig": "5CN11W3DXryjeAk5gPUSBDB7ZwFyaDiVebAcYqwdpoMYYitWgsxXrPcEeAKehTGAyNUhCmY5nvCwncH6Gy1YsBZf",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "M4.bind-stranger.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M5.clear-stranger",
+  "ok": true,
+  "what": "Op 22 clear with a stranger signing as owner",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1)",
+  "sig": "3KoBPzJabEXzt1Up55p2nYf7sk2k6hFJujn3eC4kZmScmAs2UjbszvUpGKjyfCAm8V3tHWrBrJpZ68GQaX5ZjkNc",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "M5.clear-stranger.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M6.bind-owner-unsigned",
+  "ok": true,
+  "what": "Op 22 bind: the owner key present but NOT signing (funder pays)",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "XL2Zz1UbU4Tz1Wv9oabWzR5VCdAeqqBkdKZ5YHjZnoZuYpFnDc1ATCyjxKEghKexhizt2MNKKPQrh1zfTu5ixH1",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "M6.bind-owner-unsigned.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M6b.clear-owner-unsigned",
+  "ok": true,
+  "what": "Op 22 clear: owner not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "2QXi2udZv8RmoeJhBxThziCqPUzxWjNMMYyJk55hUaudeRvUvbqRuwSzT5fxMcqEn4VvzqaTdR7JHrxCi9HbH8z6",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "M6b.clear-owner-unsigned.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M7.readonly-pfl",
+  "ok": true,
+  "what": "Op 22 bind with the portfolio meta READ-ONLY (owner signs)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4Rp2mBAyMgbytU6i1RrTWGWEPs2qb4HwMzfDwuz97Xrx3zVaXgX8A78pwUXpaXrZ6Xz3Tt4GzKY6qaWMjeH5Sgzz",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M7.readonly-pfl.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M8.readonly-and-unsigned",
+  "ok": true,
+  "what": "Op 22 bind: read-only portfolio AND unsigned owner (check order)",
+  "expect": "MissingRequiredSignature | InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4CAcuRvjBgzXeP4mKxSD8fWPU2mjKdFFnWbLW4vdKEowKiALV3UDPBcJSc3rYjQtrv5Nf9N86Ga1scbKMcRAHnq5",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M8.readonly-and-unsigned.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M9.ctx-alias-pfl",
+  "ok": true,
+  "what": "Op 22 bind with matcherCtx == the portfolio itself",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "5kLYwvSRG6t7oU55Y9ed2oQJHcdiKhH1tL3gN7fMTmAgwdWw6ni2X4QVXJVqEWT4hCqFUN1rnYuojrnpfL2Kx8TC",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "M9.ctx-alias-pfl.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M10.ctx-alias-owner",
+  "ok": true,
+  "what": "Op 22 bind with matcherCtx == the owner key",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "3NfYnZ5MFAmZDoqKdG5hRgfZcPm88fPZ1AjGNkcPNiaEGKzHZKBi5RyLVqqXQRrCRd9DdUWebTJFgA3M6MArpBEi",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "M10.ctx-alias-owner.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M11.pfl-is-token-acct",
+  "ok": true,
+  "what": "Op 22 with an SPL token account as the portfolio",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "5Sa8gk2iBgb3RWVXWeoip6Q2hZtcbGaTcbUnAphVHVCRH7fk62D8SyPpcvpEbES8yxFxcvQZVdQtjg38snTZftnz",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "M11.pfl-is-token-acct.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M12.pfl-is-market",
+  "ok": true,
+  "what": "Op 22 with the Market (464 B, program-owned) as the portfolio",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3RnQZXWQfoqSNitSY6iEtuT4Hz94WwJikShkURtcfNF4pf7LEKvdDj4pbNk2FKmWZwjDi8atMD8ALNzrmYrY4Lof",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M12.pfl-is-market.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M13.pfl-zero-exact",
+  "ok": true,
+  "what": "Op 22 with a zeroed program-owned 976 B account",
+  "expect": "Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "3xsNQ3UyAAP9bfT4UZuDoTVGEy1D2paonYGd3hv8iGztpcfkWEDrE9WQMqoCf9DnxesGFnhEJhGmZXwGfTBmLjas",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "M13.pfl-zero-exact.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M14.pfl-zero-oversized",
+  "ok": true,
+  "what": "Op 22 with a zeroed program-owned 984 B account (oversized)",
+  "expect": "InvalidAccountData | Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "5WkbHNNwiuoAVSxu5swYZgXDZkef9hsSPL1rHh7hBbthb31vPxjv689Rwo8hFky65WgL4CsMStc9LC8tbpBNngvr",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "M14.pfl-zero-oversized.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M15.one-account",
+  "ok": true,
+  "what": "Op 22 with only the portfolio",
+  "expect": "NotEnoughAccountKeys",
+  "actual": "NotEnoughAccountKeys (ix#1)",
+  "sig": "5veY1BcczZR7ZS4aCm872UHwD75QMMvG6n27fDCQcbZtFTRjtZqa7Qf3fT285Jxya2dSBA8kXhvHgbEztjvtH6eb",
+  "tag": "NotEnoughAccountKeys"
+ },
+ {
+  "id": "M15.one-account.frame",
+  "ok": true,
+  "what": "portfolio bytes unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "M16.extra-trailing",
+  "ok": true,
+  "what": "Op 22 with 4 accounts [pfl, owner, K1, K2]: binds the 3rd",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4MndB5kvnZDgZyJsjR6w7EP6hJDcBZAUmLEFVywAY982rLGFJtzUbgm9gAY2kwU7vEZhYkQZTXewMu5JfbefMqYX",
+  "tag": "OK"
+ },
+ {
+  "id": "M16.extra-trailing.frame",
+  "ok": true,
+  "what": "matcherCtx (bytes 112..143) == HxHjCk2X…, every other byte unchanged",
+  "expect": "only matcherCtx",
+  "actual": "diff 112..143; matcherCtx HxHjCk2X5rgccaJw9Eqg9jYdeFspb99tXe8BkFE4bAvm",
+  "sig": null
+ },
+ {
+  "id": "M16b.clear",
+  "ok": true,
+  "what": "Op 22 clear (owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5sMRoShAKDGac6j7HkVFvLW6JuSEpnyYyzytwawSN63Qr6hmDQDbBRpEA4WrEmRNzbnvpa9A8BPb8jvjFBNsdp1J",
+  "tag": "OK"
+ },
+ {
+  "id": "M16b.clear.frame",
+  "ok": true,
+  "what": "matcherCtx (bytes 112..143) == 11111111…, every other byte unchanged",
+  "expect": "only matcherCtx",
+  "actual": "diff 112..143; matcherCtx 11111111111111111111111111111111",
+  "sig": null
+ },
+ {
+  "id": "M17.twm-unbound",
+  "ok": true,
+  "what": "TradeWithMatcher against alice while UNBOUND",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#1)",
+  "sig": "2jprQ9QEgKWiQfv9i9wpqRDpdnvorGExDbAEVdLA4HmaReG3KXt3vnxQb57Znis4SkFhA8XCdRLm6D9LBN5WXzDF",
+  "tag": "Custom:131",
+  "reachedMatcher": false,
+  "logTail": [
+   "Program ComputeBudget111111111111111111111111111111 success",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU invoke [1]",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU consumed 700 of 599850 compute units",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU failed: custom program error: 0x83"
+  ]
+ },
+ {
+  "id": "M17.cpi",
+  "ok": true,
+  "what": "the matcher program is NOT invoked",
+  "expect": "no CPI",
+  "actual": "reachedMatcher=false",
+  "sig": "2jprQ9QEgKWiQfv9i9wpqRDpdnvorGExDbAEVdLA4HmaReG3KXt3vnxQb57Znis4SkFhA8XCdRLm6D9LBN5WXzDF"
+ },
+ {
+  "id": "M18.bind-memo-ctx",
+  "ok": true,
+  "what": "Op 22 bind alice -> Memo-owned ctx",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3SiWzAjq4QE3xKyKRSEzFjNhCV4Zvhn2AgjKbn1DKExgMV7Ud8SfK2CKHksNJbxKcee2eMczaVviPNn8NfDcWuxF",
+  "tag": "OK"
+ },
+ {
+  "id": "M18.bind-memo-ctx.frame",
+  "ok": true,
+  "what": "matcherCtx (bytes 112..143) == 9nsuQDgY…, every other byte unchanged",
+  "expect": "only matcherCtx",
+  "actual": "diff 112..143; matcherCtx 9nsuQDgYnyBLaUnTQRgbEf7iZRCBAaNKjrJGuX4paxm",
+  "sig": null
+ },
+ {
+  "id": "M19.twm-wrong-ctx",
+  "ok": true,
+  "what": "TradeWithMatcher with a DIFFERENT (unbound) Memo-owned ctx",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#1)",
+  "sig": "4dCBxUB4bA7EHQLRMxFaK81C95pgcCGRxWw3rB7SXorKwzvBmiQMNpi7XK9DaRW2hh95Hr4mjXX1EVf7YWp7e88h",
+  "tag": "Custom:131",
+  "reachedMatcher": false,
+  "logTail": [
+   "Program ComputeBudget111111111111111111111111111111 success",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU invoke [1]",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU consumed 717 of 599850 compute units",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU failed: custom program error: 0x83"
+  ]
+ },
+ {
+  "id": "M19.cpi",
+  "ok": true,
+  "what": "the matcher program is NOT invoked",
+  "expect": "no CPI",
+  "actual": "reachedMatcher=false",
+  "sig": "4dCBxUB4bA7EHQLRMxFaK81C95pgcCGRxWw3rB7SXorKwzvBmiQMNpi7XK9DaRW2hh95Hr4mjXX1EVf7YWp7e88h"
+ },
+ {
+  "id": "M20.twm-bound-ctx",
+  "ok": true,
+  "what": "TradeWithMatcher with the BOUND ctx: core passes its pin and CPIs the matcher (Memo cannot quote, so the trade still fails)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "62j2fqiMjKej4fLUnRdVF5xc7QVLBdqpmudkviBtN8sgTyJnx5rn38uv49M6GkQJ6uCpWQSeT7DvvTrTGfsP17Rd",
+  "tag": "InvalidInstructionData",
+  "reachedMatcher": true,
+  "logTail": [
+   "Program Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo consumed 786 of 597637 compute units",
+   "Program Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo failed: invalid instruction data",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU consumed 2999 of 599850 compute units",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU failed: invalid instruction data"
+  ]
+ },
+ {
+  "id": "M20.cpi",
+  "ok": true,
+  "what": "the matcher program IS invoked (core read the bound key)",
+  "expect": "CPI to Memo1",
+  "actual": "reachedMatcher=true; InvalidInstructionData; tail [\"Program Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo consumed 786 of 597637 compute units\",\"Program Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo failed: invalid instruction data\",\"Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU consumed 2999 of 599850 compute units\",\"Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU failed: invalid instruction data\"]",
+  "sig": "62j2fqiMjKej4fLUnRdVF5xc7QVLBdqpmudkviBtN8sgTyJnx5rn38uv49M6GkQJ6uCpWQSeT7DvvTrTGfsP17Rd"
+ },
+ {
+  "id": "M21.clear",
+  "ok": true,
+  "what": "Op 22 clear (owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "643NgGjqVQpTUwv9maEVy6jF2YiXwGLXjyKwjXkgT9e69zPsHmgQUHZWKJehkwWhAggjR3J5zmLVr4CqmtGNTHi2",
+  "tag": "OK"
+ },
+ {
+  "id": "M21.clear.frame",
+  "ok": true,
+  "what": "matcherCtx (bytes 112..143) == 11111111…, every other byte unchanged",
+  "expect": "only matcherCtx",
+  "actual": "diff 112..143; matcherCtx 11111111111111111111111111111111",
+  "sig": null
+ },
+ {
+  "id": "M22.twm-after-clear",
+  "ok": true,
+  "what": "TradeWithMatcher with the formerly bound ctx after the clear",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#1)",
+  "sig": "kpKqsevLZrzpy37d9v9LdRFvYVbbUpNtTxcvRujY2bAgMX7JDsfcDCpnqmfkPNXJQMDNSLry6sYC8kqCK4hH4SC",
+  "tag": "Custom:131",
+  "reachedMatcher": false,
+  "logTail": [
+   "Program ComputeBudget111111111111111111111111111111 success",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU invoke [1]",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU consumed 700 of 599850 compute units",
+   "Program EGnJSXoRWMrCgF7RrqD1tMU9FVqwwRrH439rB6dgvbGU failed: custom program error: 0x83"
+  ]
+ },
+ {
+  "id": "M22.cpi",
+  "ok": true,
+  "what": "the matcher program is NOT invoked",
+  "expect": "no CPI",
+  "actual": "reachedMatcher=false",
+  "sig": "kpKqsevLZrzpy37d9v9LdRFvYVbbUpNtTxcvRujY2bAgMX7JDsfcDCpnqmfkPNXJQMDNSLry6sYC8kqCK4hH4SC"
+ },
+ {
+  "id": "M.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241580 V=$2000.000000 SPL=$2000.000000 C=$2000.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; capital+lockedMm 1000.000000 + 1000.000000 vs C 2000.000000; tokens f 8000.000000 a 0.000000 b 0.000000 vault 2000.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "J3.oracle",
+  "ok": true,
+  "what": "three clamp-legal oracle steps up (alice's long gains)",
+  "expect": "mark 100.550000",
+  "actual": "mark 100.550000",
+  "sig": null
+ },
+ {
+  "id": "J4.withdraw",
+  "ok": true,
+  "what": "alice withdraws $100 (RefreshLeg of her open leg in the same tx)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "u7MpCJDZxQPwZ9ocfNQdKDeLNesp6q5VasP28vrzTZkZ9f6rrV4gupAGbEV4Zd4dTGChcHH22cNAMBjUjG963PQ",
+  "tag": "OK"
+ },
+ {
+  "id": "J4.amounts",
+  "ok": true,
+  "what": "alice ATA +100, Dex vault -100 (capital delta shown; the refresh may settle pnl)",
+  "expect": "+100 / -100",
+  "actual": "ATA +100.000000 vault -100.000000 capital -100.022500 (capital 894.972500)",
+  "sig": null
+ },
+ {
+  "id": "J4.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241605 V=$1900.000000 SPL=$1900.000000 C=$1900.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; capital+lockedMm 900.000000 + 1000.000000 vs C 1900.000000; tokens f 8000.000000 a 100.000000 b 0.000000 vault 1900.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "J4b.withdraw-stranger",
+  "ok": true,
+  "what": "a stranger withdraws from alice's portfolio (regression)",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#2)",
+  "sig": "3PZKxjncTPyyyuhDfBf8VipuxXrYDoryCvw6Jf52z8D8LywK9FKsvtvb5m9PKEjyFwJp8uC96vdHQw2UFgK4ydv7",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "J4c.withdraw-all-open",
+  "ok": true,
+  "what": "bob withdraws ALL capital with his short open (regression: margin)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:108 insufficientFunds (ix#2)",
+  "sig": "5rpiJBSZYMcuoSkufKtfdy2HMeZcaJs1f7pbWwLtZqbzcETCukQfzfrEcXTyC6uAkLfXXeH2hHGk5rWb8gEyzH5P",
+  "tag": "Custom:108"
+ },
+ {
+  "id": "J4d.withdraw-unrefreshed",
+  "ok": true,
+  "what": "bob withdraws $1 WITHOUT the refresh / trailing market (regression: 122)",
+  "expect": "Custom:122 stalePortfolioLeg",
+  "actual": "Custom:122 stalePortfolioLeg (ix#1)",
+  "sig": "3rVkEz9cj5cjTMbwfSPgJcG68Z83gJaEDu9mitbuc2e9pPHn15idSH17k5QpLt33wmJ63qaf7aeBVDk2ioXH479n",
+  "tag": "Custom:122"
+ },
+ {
+  "id": "W1.fresh",
+  "ok": true,
+  "what": "Op 14 while the oracle is fresh (stranger pays; age <= 40)",
+  "expect": "Custom:105 oracleNotStale",
+  "actual": "Custom:105 oracleNotStale (ix#1)",
+  "sig": "YfnJ2dnCqFmmCnEue7jF5Rhy9juvgTbvLuj5yLhMsmU9cnHRi4XD4ZGCnAk8fKZz6ZwzgWt8CRRUFW5x5vYUbih",
+  "tag": "Custom:105"
+ },
+ {
+  "id": "W1.fresh.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "W2.readonly",
+  "ok": true,
+  "what": "Op 14 with the market meta READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "LSDWSKW1vBMSLdcfLtg6BCLdNTrfgBUSFHiGqrW5Sbq23QMnFooXsdqse2uNBqkoTf7cDXCkGta2N9YLS18Dwwg",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "W2.readonly.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "W3.portfolio-as-market",
+  "ok": true,
+  "what": "Op 14 on a Portfolio (976 B, program-owned, PFLO magic)",
+  "expect": "InvalidAccountData | Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "3MSiJec5y6JLC1AQnGW9onQb2FjZrVzVn3reCQnuUy3H8FcGqxok4S3h8R4eVpBGkVgF6VAUbbuxx7z3FEXeBVhj",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "W3.portfolio-as-market.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "W4.dex-as-market",
+  "ok": true,
+  "what": "Op 14 on the Dex (136 B, undersized)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "229BedBrd8aog62kydYoUn2CMrHYLCsfxev8wUGkhT19W49YQhfYGraPxbqN7h1A88X3WbD45ywPfm79o6VJmP21",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "W4.dex-as-market.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "W5.token-acct",
+  "ok": true,
+  "what": "Op 14 on an SPL token account",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "pvCHeKmGbXojcb3MwYNYcPp2oBaCCiW2ub76U1mv6iYM1jyNnJHRCAkCgw4DKGaEYrQqejJq6xwVNDRnqatLwmi",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "W5.token-acct.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "W6.zero-oversized",
+  "ok": true,
+  "what": "Op 14 on a zeroed program-owned 472 B account (oversized)",
+  "expect": "InvalidAccountData | Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "5zjUpEghqqzyideKrw8eCrWUPJhpjs4Z3yqMzLZja5YQyYVZSCSj65ECQSGT3NskNevjpzCCZbWYSK5kcNivapCJ",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "W6.zero-oversized.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "W7.no-accounts",
+  "ok": true,
+  "what": "Op 14 with no accounts",
+  "expect": "NotEnoughAccountKeys",
+  "actual": "NotEnoughAccountKeys (ix#1)",
+  "sig": "4FM1TCbLaPXNNLEy6q9dFfT1NC1sCnZxttNwbYAQneUc7eieDiqhmZQXYaCozTR4FMgCkaQcYnDpe5GuFeiw1Qj5",
+  "tag": "NotEnoughAccountKeys"
+ },
+ {
+  "id": "W7.no-accounts.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "W8.start",
+  "ok": true,
+  "what": "Op 14 by a STRANGER once age > 40 (permissionless)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4rWncnciLcfhLQcVgvDYY4uMu9FY9fLuejrSWNGW6pWxNhH4usgKzcv1D4KaBENvyKnGM2Rzd8D5aEUhQcD3ZS3h",
+  "tag": "OK"
+ },
+ {
+  "id": "W8.frame",
+  "ok": true,
+  "what": "status ACTIVE -> WINDDOWN; ONLY byte 4 changes; magic intact",
+  "expect": "status 1, diff 4",
+  "actual": "status 1, diff 4, magic 0x50544b4d",
+  "sig": null
+ },
+ {
+  "id": "W9.again",
+  "ok": true,
+  "what": "Op 14 a second time (WINDDOWN)",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "5DJWQNYnCChfJwwntrsdLchmPjJuxt5vVe5AfYBE83iAiaBmx5SocKdc8BdQFRxn72TJyP9LB8r2eDPwbLD19iHd",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "W9.again.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "W10.oracle-in-winddown",
+  "ok": true,
+  "what": "UpdateOracle in WINDDOWN (regression)",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "5AxTZYE4aY2QztQfUKUBuA6k24uP3caQYcdnQiPu2DqV6NNmkqqZR7u2TeLHgwRcg4eULUVSnuLnKJf73Zn5SfVG",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "W11.open-in-winddown",
+  "ok": true,
+  "what": "Trade OPEN in WINDDOWN (regression)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:101 invalidStatus (ix#3)",
+  "sig": "5sXCPUoCmHWT3QssofLRYVjfmZCZjnodmxs9NQijJGn43RuEmCbVVrU22rdmVS3nfuNAF8NJCTBSf4WHmQNDuzFR",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "W.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241695 V=$1900.000000 SPL=$1900.000000 C=$1900.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; capital+lockedMm 900.000000 + 1000.000000 vs C 1900.000000; tokens f 8000.000000 a 100.000000 b 0.000000 vault 1900.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "R0.resolve-early",
+  "ok": true,
+  "what": "ResolveMarket with OI open (regression)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:118 nonzeroOi (ix#1)",
+  "sig": "58dr9a6gLhKd5Z7FswZusZp5m7isbAXZ4jeuPZyrC6QxXiujHs67i3Z2rbDKtwUjnC3b3S6bxyLHweVjXdBHgVtm",
+  "tag": "Custom:118"
+ },
+ {
+  "id": "R1.clear-alice",
+  "ok": true,
+  "what": "ClearDeadLeg of alice's leg by a stranger (WINDDOWN settles at the frozen mark)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "qBeRiQv6tcTr4YbwxNoeqTasTvKXwsVxm1wmudAhAn4q92BQkvYQucheUNPZ5rqHBtXU1tTUE76cRC5RChrZxVg",
+  "tag": "OK"
+ },
+ {
+  "id": "R1.alice.state",
+  "ok": null,
+  "what": "alice: capital 900.000000, leg flat raw 0 posPnl 900000 lockedMm 0",
+  "sig": null
+ },
+ {
+  "id": "R1.clear-bob",
+  "ok": true,
+  "what": "ClearDeadLeg of bob's leg by a stranger (WINDDOWN settles at the frozen mark)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5Fjhv1hGGjdEiHsWXkPJBGvxPMaxrCVyrQZ7tsnKVhfzS2T9ApJb9NWSb9KRMEYcRVkDcFSkhSDcomS4wgM6jPDK",
+  "tag": "OK"
+ },
+ {
+  "id": "R1.bob.state",
+  "ok": null,
+  "what": "bob: capital 999.100000, leg none",
+  "sig": null
+ },
+ {
+  "id": "R1.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241711 V=$1900.000000 SPL=$1900.000000 C=$1899.100000 I=$0.000000 R=$0.900000 Rew=$0.000000 B=$0.000000; capital+lockedMm 900.000000 + 999.100000 vs C 1899.100000; tokens f 8000.000000 a 100.000000 b 0.000000 vault 1900.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "R1.market",
+  "ok": true,
+  "what": "OI, raw basis, activeLegs all 0",
+  "expect": "0",
+  "actual": "oi 0/0 raw 0/0 active 0",
+  "sig": null
+ },
+ {
+  "id": "R2.resolve",
+  "ok": true,
+  "what": "ResolveMarket (stranger)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3CZQ9e4JzMa8tMNJdmd1RQ5tDcHz2ERjPskCc536CXNEZ8isNGe5BAHjVp91Hhkv81chBAALiSbLsYzW1CHG16Rp",
+  "tag": "OK"
+ },
+ {
+  "id": "R2.state",
+  "ok": true,
+  "what": "status RESOLVED",
+  "expect": "2",
+  "actual": "2 resolved 900000/900000",
+  "sig": null
+ },
+ {
+  "id": "R3.start-after-resolve",
+  "ok": true,
+  "what": "Op 14 on a RESOLVED market",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "3KU5ZPzRbJkshqwwUALDcqZfV837qmPepZBzFBYPtx2xhubLpua8Kqe8w2FCme8AfD9Acktv9vUvcHiWbTrcew6s",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "R3.start-after-resolve.frame",
+  "ok": true,
+  "what": "account unchanged",
+  "expect": "diff none",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "R2.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241723 V=$1900.000000 SPL=$1900.000000 C=$1899.100000 I=$0.000000 R=$0.900000 Rew=$0.000000 B=$0.000000; capital+lockedMm 900.000000 + 999.100000 vs C 1899.100000; tokens f 8000.000000 a 100.000000 b 0.000000 vault 1900.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "R4.claim-alice",
+  "ok": true,
+  "what": "ClaimResolved for alice (stranger; leg posPnl 900000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5efyq7kt3hdFNA7o7TkquLtJhZrHbGnKUSQAnpw7nArBDHss4AeDQTFafdPaqrYepgqxVrwSjXTdmoSqJJRhJgRs",
+  "tag": "OK"
+ },
+ {
+  "id": "R4.alice.state",
+  "ok": null,
+  "what": "alice: capital 900.000000 -> 900.900000, legs 0",
+  "sig": null
+ },
+ {
+  "id": "R4.claim-bob",
+  "ok": true,
+  "what": "ClaimResolved for bob (stranger; leg none)",
+  "expect": "Custom:125 legNotFound",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "67j8mXzKqFvwhJgKis84scgYttKZRUR93XEtogb4skccehEdEq5jLn8jh9yWp8rGUQ9erW7unCokszQzNwMXh4Nz",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "R4.bob.state",
+  "ok": null,
+  "what": "bob: capital 999.100000 -> 999.100000, legs 0",
+  "sig": null
+ },
+ {
+  "id": "R4.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241733 V=$1900.000000 SPL=$1900.000000 C=$1900.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; capital+lockedMm 900.900000 + 999.100000 vs C 1900.000000; tokens f 8000.000000 a 100.000000 b 0.000000 vault 1900.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "R5.close-nonempty-alice",
+  "ok": true,
+  "what": "CloseAccount of alice's portfolio with capital (regression)",
+  "expect": "Custom:119 nonzeroState",
+  "actual": "Custom:119 nonzeroState (ix#1)",
+  "sig": "4uepMviUpSEbHboykDgswZRWsC75qQof6uFicyfRcZLohmGSPQoyG2Bymwut6LujtKBNUpEajmgkLRati9px2ECw",
+  "tag": "Custom:119"
+ },
+ {
+  "id": "R5.withdraw-alice",
+  "ok": true,
+  "what": "alice withdraws all capital $900.900000",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "21jDnCcCvjVMuBrYNbYYs8CPRQ6NtWSSxcaZeyDeJhWR7giYDJN2Vexecsqex9qs5gqAgsHBREPToGL9VYekGeT3",
+  "tag": "OK"
+ },
+ {
+  "id": "R5.alice.amount",
+  "ok": true,
+  "what": "alice ATA + capital, portfolio capital 0",
+  "expect": "+900.900000",
+  "actual": "+900.900000",
+  "sig": null
+ },
+ {
+  "id": "R6.close-stranger-alice",
+  "ok": true,
+  "what": "CloseAccount of alice's empty portfolio signed by a stranger",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1)",
+  "sig": "5d4vFADLnwcrexwALALTV7hhobUKe7GTWNNEypi4aL6S8yZnCHCpExykeCqpAG3t4Ew4pYZwbBb5pCYNB4LcgLBk",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "R6.close-alice",
+  "ok": true,
+  "what": "CloseAccount of alice's empty portfolio (owner; rent to owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "54xR2KX2aB3dbQDrccQBuN6zzVQ9dXbMcK5iujm8vmRJh6TrwhuRie4vcToM5uedbRDfneQYPWLVyt2biHzuaWiZ",
+  "tag": "OK"
+ },
+ {
+  "id": "R6.alice.rent",
+  "ok": true,
+  "what": "alice's portfolio rent (2842800 lamports) -> owner; account gone",
+  "expect": "+2842800",
+  "actual": "+2842800, account deleted",
+  "sig": null
+ },
+ {
+  "id": "R5.close-nonempty-bob",
+  "ok": true,
+  "what": "CloseAccount of bob's portfolio with capital (regression)",
+  "expect": "Custom:119 nonzeroState",
+  "actual": "Custom:119 nonzeroState (ix#1)",
+  "sig": "3SPQM4LCZxPh8Z9brxczKHGYWEBbKvTVVC8qYRWXW6w8AoPWPze8jRMYyPjKopg2QFbGMw8Ajjyg1MZ6LXs2V54K",
+  "tag": "Custom:119"
+ },
+ {
+  "id": "R5.withdraw-bob",
+  "ok": true,
+  "what": "bob withdraws all capital $999.100000",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5svKBJWd27PeuLuY1mhzs75DskvGUhxuRotpxFnWtxJJAVbqC1Bk9V7BpgrdjZNK6mEt8NUdQ3Feoabfq5tt4KqY",
+  "tag": "OK"
+ },
+ {
+  "id": "R5.bob.amount",
+  "ok": true,
+  "what": "bob ATA + capital, portfolio capital 0",
+  "expect": "+999.100000",
+  "actual": "+999.100000",
+  "sig": null
+ },
+ {
+  "id": "R6.close-stranger-bob",
+  "ok": true,
+  "what": "CloseAccount of bob's empty portfolio signed by a stranger",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1)",
+  "sig": "3ebATXfBoHvhFp5wtj5gz7prZat3A5br9YCvYaqm5e8sFBBXrsJgujGQuVRR14k9uyJbVGah5xReaVbXeZ4ZMQhw",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "R6.close-bob",
+  "ok": true,
+  "what": "CloseAccount of bob's empty portfolio (owner; rent to owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "9ASQUXXQ9PmXPKSXSfUzt68GteBcnxNKAhh1G5q67ybWRXBv2niFUCPpUxMYL2hsBzR6SwPrKF7k8SP6wtgPTMY",
+  "tag": "OK"
+ },
+ {
+  "id": "R6.bob.rent",
+  "ok": true,
+  "what": "bob's portfolio rent (2842800 lamports) -> owner; account gone",
+  "expect": "+2842800",
+  "actual": "+2842800, account deleted",
+  "sig": null
+ },
+ {
+  "id": "R6.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241773 V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; capital+lockedMm 0.000000 + 0.000000 vs C 0.000000; tokens f 8000.000000 a 1000.900000 b 999.100000 vault 0.000000 = 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "R7.pre",
+  "ok": null,
+  "what": "Dex V 0.000000 C 0.000000 I 0.000000 R 0.000000 Rew 0.000000 B 0.000000; market ins 0.000000 buf 0.000000 rewardAccrued 0.000000 realized 0.000000 totalPosPnl 0",
+  "sig": null
+ },
+ {
+  "id": "R7.close-market",
+  "ok": true,
+  "what": "CloseAccount of the drained RESOLVED market by a stranger (rent -> funder)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3NM3sqLPkpUK8PC8wMcHQdGL6GCrEWKASWcJLhYF1NNPEk7oBKhnWgvdbpRtcjvrNF4mmSdfLaC9ueSExSkudAUa",
+  "tag": "OK"
+ },
+ {
+  "id": "R7.rent",
+  "ok": true,
+  "what": "market rent -> destination (funder)",
+  "expect": "+1524400",
+  "actual": "+1524400",
+  "sig": null
+ },
+ {
+  "id": "R7.V",
+  "ok": true,
+  "what": "V == SPL == C+I+R+Rew+B; Dex.totalCapital == alice + bob (capital + lockedMm); funder + alice + bob + vault tokens == minted",
+  "expect": "all equal",
+  "actual": "@slot 535241780 V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; capital+lockedMm 0.000000 + 0.000000 vs C 0.000000; tokens f 8000.000000 a 1000.900000 b 999.100000 vault 0.000000 = 10000.000000",
+  "sig": null
+ }
+]
