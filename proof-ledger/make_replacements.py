@@ -3887,6 +3887,7 @@ for _row in ("TypedComposition.vault_never_insolvent", "TypedComposition.program
 # Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 207 ok, 534 WEAKER. No row changes, nothing re-pinned:
 # no compiled genesis -> w.Inv (the 5 aee6d71-demoted rows stay WEAKER); core_dispatch_withdrawCollateral gains backward exact
 # payment (classic SPL) but still lacks forward existence + Token-2022; P6 keeps the #245 antecedent (Audit/Withdraw:80).
+# AuditChecker: 27 same-named Svm.Checker helpers re-declared (204 lines, 15 verbatim = 90); lean-svm main a9cc73b is 2 commits past the pin.
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
