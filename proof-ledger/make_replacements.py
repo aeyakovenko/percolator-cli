@@ -3896,6 +3896,14 @@ for _row in ("TypedComposition.vault_never_insolvent", "TypedComposition.program
 # Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 207 ok, 534 WEAKER. No row changes, nothing re-pinned:
 # Audit/Impl/AuditChecker untouched (P6 antecedent AW:80, P5 SPL-only); still no compiled genesis -> w.Inv.
 
+# ---------------- a4a1389..5ac4b2c (P33 H1): Core Op 6 DepositCollateral / Op 8 DepositInsurance on real Core.dispatch
+# (Core/{Impl,Audit,Proofs}/Cash: P8 books+owner, P9 rejects unsigned/zero, P10 insurance books; 3 NVs), Op 7 sMid pin ----------------
+# Review: proof-ledger/REVIEW-5ac4b2c.md. Verify 59,237 +0; no program module / pin touched (ELF unchanged by construction).
+# Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 207 ok, 534 WEAKER. No row changes, nothing re-pinned:
+# TypedTokenOwnerPin.core_deposit{,Insurance}_ownerPin stay WEAKER (P8/P10 state no OwnerPin tok = mint.owner = vault.owner;
+# S12 Token-2022 trace LOST untouched; deposit promises classic-SPL only via defaultCpiHandler). All 10 deposit-named
+# ledger rows checked (other 4 WEAKER = PercolatorVault / Token-2022 trace stories). Core opcode coverage 5 / 21.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
