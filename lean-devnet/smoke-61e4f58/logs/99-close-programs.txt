@@ -1,0 +1,10 @@
+== close 89q4yx68c3SWmJ7C3NycyNkGQ3mSn4fTQs5CTjnwTEmw
+
+Closed Program Id 89q4yx68c3SWmJ7C3NycyNkGQ3mSn4fTQs5CTjnwTEmw, 0.297003075 SOL reclaimed
+
+Error: Program 89q4yx68c3SWmJ7C3NycyNkGQ3mSn4fTQs5CTjnwTEmw has been closed
+== close 5xASjehPEuoCYQhvgYQgKdnTpZ6EexfNd66UyvVLnCyn
+
+Closed Program Id 5xASjehPEuoCYQhvgYQgKdnTpZ6EexfNd66UyvVLnCyn, 0.293130275 SOL reclaimed
+
+Error: Program 5xASjehPEuoCYQhvgYQgKdnTpZ6EexfNd66UyvVLnCyn has been closed

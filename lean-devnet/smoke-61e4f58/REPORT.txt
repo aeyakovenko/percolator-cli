@@ -122,12 +122,13 @@ exact-size check; the old code ran parse(signer) -> writable -> owner -> size ==
   fresh devnet funder (see 2).
 
 ================================================================ 6. DEVNET SOL
-funder 7.483790356 -> 6.841577981 SOL (after the w0 add-on): 0.642212375 out, of which
-  0.590133350 is the two programs' ProgramData rent (0.297003075 new + 0.293130275 ctl), still LOCKED and reclaimable with
-  `solana program close <id> --bypass-warning` (the ids then die for good; devnet only)
-  ~0.0521 is SPENT: tx fees of 3 smoke runs (~150 tx each) + 2 w0 runs + rent of the per-run aux accounts that cannot be closed (zeroed
-  program-owned / Memo-owned probes, test mints, ATAs).
-Programs are left deployed for inspection; close them when no longer needed.
+funder 7.483790356 -> 7.431701331 SOL at the end: 0.052089025 SOL SPENT in all (tx fees of 3 smoke runs + 2 w0 runs + the
+deploys, plus rent of per-run probe accounts that cannot be closed: zeroed program-owned / Memo-owned probes, test mints, ATAs).
+Both programs CLOSED at the end (team lead's instruction), 0.590133350 SOL of ProgramData rent reclaimed
+(logs/99-close-programs.txt). The ids 89q4yx68… and 5xASjehP… are dead for good; bytes stay verifiable from elf/SHA256SUMS.
+Funder decision: the lead approved option 1 (fresh devnet funder + sweep of stale devnet-only wallets), and the owner later
+allowed id.json on devnet. The sweep had already happened (2 wallets, checked on the devnet RPC, no running process referenced
+them; only their SOL was moved). No further sweeps. 7.43 SOL remains in the smoke funder 43mLgJQZ… for later devnet smokes.
 
 Files: smoke.ts, w0.ts, run.sh, REPORT.txt, sigs.txt, compare-new-vs-ctl.txt, elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt,
 rows-{new,ctl}.json, bed-{new,ctl}.json, logs/.
