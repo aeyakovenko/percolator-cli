@@ -20,11 +20,11 @@ lean-svm a35d0e9 → 10fbf9d (b3780e3, a65563e, 25d5553, 706e602, 10fbf9d): ever
 - `ChainRefines.of_assembledMachine` (Svm/Chain:283; the minimal statement, with its `hOk` / `hErr` premises).
 - `witnessFullCursorCert`: a closed, kernel-checked cert, but for a 4-instruction toy.
 - `CertificateReify` (chunked reifier, #169 M5) and `MachineReplayFast` (kernel-reducible list mirrors).
-So SURFACE.md §2's "step 2 does not exist" overstates the gap. What is missing is this list, against `hOk` / `hErr`:
+So SURFACE.md §2's "step 2 does not exist" overstates the gap. Percolator already states its chain theorems with a quantified `cert`, `hSource` and `hSrc` (`TypedCertifiedCore:106`, `PromiseCertifiedForward:189`). Upstream's `ChainRefines` measures 4,018 with the 12 entrypoints (MIN 3,981 + 37 for the rodata overlay), so it is the right target. What is missing is this list, against `hOk` / `hErr`:
 
 | # | residual | what it is | route | estimate |
 |---|---|---|---|---|
-| R1 | closed cert per program | a literal `FullCursorReplayCertificate` whose validator fields close in the kernel (`native_decide` adds an axiom, so it is out) | elaborator: native compile, then `CertificateReify`, then chunked `decide +kernel` | **feasibility open (§1a)** |
+| R1 | closed cert per program | a literal `FullCursorReplayCertificate` whose validator fields close in the kernel (`native_decide` adds an axiom, so it is out) | elaborator: native compile, then `CertificateReify`, then chunked `decide +kernel` | monolithic: **infeasible** (OOM, §1a); chunked: 2–4 wk for the mirrors |
 | R2 | glue into `of_assembledMachine` | `privEq` is a ghost choice: transport `MachineHalts` across `Input.privateRegion` and show `cursorSpillPriv < ACC_MEM_LO`. `ChainExecSpec` gives `CursorRuntimeInput` (spEq, rodata and roBound hold by `decide`; cpiPriv from `cpiTcb`). The `hAbi` closure. `uniqueLabels` / `insnRegsFit4` / `callOffsetsFitInt32` / `noSyscallCollision` on the cert insns. | proofs once | 300–500 L, 2–3 d |
 | R3 | the cert's two ∀-Prop fields | `syscallPreservesRodata` is trivial for all 8 shipped ELFs (no .rodata). `hostSafe` = `HostSafePriv` over reachable IR syscalls. Checkers exist for log64 and clock (ReplaySyscall, 76 L); `invoke_signed_c` is partly covered by #110 SpillReachability; `sha256` and `try_find_program_address` are open. | static checker + soundness, once | 1–2 wk |
 | R4 | `CursorSourceObligations` (track, bump, acc, extra) | Mono-IR reachability invariants: every boundary raw load and every sha256 slice lands in account memory or a declared live stack allocation, and the bump pointer stays aligned with headroom. This is source memory safety. | a Mono abstract-interpretation certificate proved once (preferred), or per-program proofs | 2–4 wk; **+749 LOC while it stays a premise** |
@@ -44,12 +44,14 @@ So SURFACE.md §2's "step 2 does not exist" overstates the gap. What is missing 
 | linear opcode + jump-target scan, `List UInt8` from hex | insurance .text, 3,465 words | killed at 44 GB / 6.5 CPU-min |
 | same scan, `.text` as `List Nat` 64-bit words (kernel GMP) | insurance 3,465 words / percolator.so 14,166 words | **14.5 s / 1.5 GB; 38 s / 3.5 GB** |
 | literal elaboration, `List Nat` words | 3,465 / 14,166 words | 4.2 s / 26.5 s |
+| **real** `validateLowerProgramABI` (lean-svm a35d0e9 built, Program × LowerEvidence reified by `toExpr` as in CheckedCounter) | `checkedCounter`: 13 nodes, 3 blocks | **1.1 s / 2.4 GB** |
+| **real** `validateLowerProgramABICursorScratch`, same method | `Percolator.InsuranceModule` (f41ccd7): 3,966 nodes, 31 helpers, cursor; lowering 67 s, reification 162 s / 4.6 GB; validator accepts natively | **OOM at 50.8 GB after 316 s** |
 
 Reading:
 - The kernel cannot evaluate `ByteArray` / `String` code at Percolator scale, not even a 1 KB readback. Today's validators use `ByteArray`, `String` labels and `Std.HashMap` (in `FuncCert`).
 - Nat-word, list-based mirrors are feasible for linear checks.
-- R1 therefore needs (i) kernel-friendly mirrors of the four validators (MachineReplayFast is the precedent) and (ii) the ELF link proved **once**: `verifyCertifiedElfBytes (elfHeaderPrefix ro n ++ t ++ elfSectionSuffix ro n) t ro = .ok ()`. Per-program readback is infeasible.
-- The real validators' kernel cost is **open**. The method: reify the cert of a CI example, time `decide +kernel` per field, then scale by instruction count. The toy scan is not a predictor.
+- R1 therefore needs (i) kernel-friendly mirrors of the four validators, **chunked per node / block into separate theorems**: a counter-sized check takes ~1 s, while the monolithic check on 3,966 nodes OOMs. MachineReplayFast and the per-field `LowerProgramReplay` are the precedent. and (ii) the ELF link proved **once**: `verifyCertifiedElfBytes (elfHeaderPrefix ro n ++ t ++ elfSectionSuffix ro n) t ro = .ok ()`. Per-program readback is infeasible.
+- Next probe: time one per-node chunk of the insurance lowering cert. If ~0.1–1 s per node, that is 7–60 CPU-min per program, parallel across `lake` jobs.
 
 ## 2. Verified compiler, zero audit LOC (owner Q1b)
 Goal: the auditor reads source semantics, sBPF + ELF semantics, the runtime TCB and one theorem. Each pass is either (a) proved once or (b) checked by a once-proved validator that runs in the kernel. Neither the pass definitions nor the validators are ever in the statement (the de Bruijn criterion).
@@ -62,7 +64,7 @@ Goal: the auditor reads source semantics, sBPF + ELF semantics, the runtime TCB 
 | 3. regalloc / codegen / spills | (b) `validateMachineProgram` + M10–M12 certs, composed | sound; `MachineReplayFast` mirrors exist | (b) with kernel mirror. Swap `Std.HashMap` for an assoc list or tree. | 1–2 wk |
 | 4. assemble | (a) **done**: `assemble_sound` | — | keep | 0 |
 | 5. ELF write | (b) readback per program, infeasible in the kernel (§1a) | `emitElf_of_replay` | **(a)**: one generic readback lemma over `elfHeaderPrefix ++ t ++ elfSectionSuffix` (AnTT `ElfRt`: 300 L, mostly generated) | 3–5 d |
-| 6. peephole | **off**: certify ships the pre-peephole ELF | `verifiedPeepholeOptimize_sound` (`MachineHalts` ↔, for all programs) existed at be6aa01: shrink, fallthrough, branch inversion, straight-pair; 7 files, 2,453 L, purged in 7ca3081 | **(a)**: restore it and compose. Halting ↔ plus `rawMachineHalts_no_trap` gives no-trap. Production `peepholePass` has more rewrites, and `bbValueTrackPass` is unverified: prove the missing rules, or ship only the verified subset. | restore 2–3 d; `bbValueTrack` 1–2 wk |
+| 6. peephole | **off**: certify ships the pre-peephole ELF | `verifiedPeepholeOptimize_sound` (`MachineHalts` ↔, for all programs) existed at be6aa01: shrink, fallthrough, branch inversion, straight-pair; 7 files, 2,453 L, purged in 7ca3081 | **(a)**: restore it and compose. **The 7 purged files compile unchanged at a35d0e9** (69 jobs, 0 warnings, axioms clean, probed). Halting ↔ plus `rawMachineHalts_no_trap` gives no-trap. Production `peepholePass` has more rewrites, and `bbValueTrackPass` is unverified: prove the missing rules, or ship only the verified subset. | restore 0 d + compose ~1 d; `bbValueTrack` 1–2 wk |
 
 Ranked:
 1. ELF readback lemma (5, cheap).
@@ -98,7 +100,6 @@ Ranked:
 | misc (Math, ConstructiveChainAuto views) + compiler leak (`IRSyscallSem`, `writeByte`, `zeroExt32`, `AccMemEq.readU*`) | | 228 + 28 |
 | **total** | equals the 4,461 promises+link figure (the MIN subset is 2,952) | **4,461** |
 Today's `Svm/Spec` (the clean-room `Db` / `Ix` / `Reach` DSL, 273 L, 0 Percolator uses) is not this. Either move it to examples, or make it the target of a refinement from `Spec/Account`.
-
 ## 5. Upstream tracking (re-measure when Percolator's pin moves)
 | svm rev | today / plink / MIN / MIN-A | note |
 |---|---|---|
@@ -110,10 +111,9 @@ Today's `Svm/Spec` (the clean-room `Db` / `Ix` / `Reach` DSL, 273 L, 0 Percolato
 > Most of "RuntimeInputContract ⇒ cursor obligations" already exists: `fullCursorReplay_to_checkedArtifact_on` and `toCheckedCursorRuntimeObligations` discharge everything except five residuals.
 > (R1) a closed cert per program; (R2) glue into `ChainRefines.of_assembledMachine` (`privEq` is a ghost choice); (R3) the cert's `hostSafe` (`HostSafePriv` for invoke_signed_c / sha256 / try_find_pda); (R4) `CursorSourceObligations` (source memory safety); (R5) `SourceCorrespondenceOn`, i.e. the LCNF → Mono front end.
 > Ask: instantiate `of_assembledMachine` with R4 and R5 as explicit premises. That alone takes the surface from 18,314 to **6,338**; discharging R4 gives 5,589, R5 gives 5,169.
-> Kernel feasibility, measured on the shipped ELFs: `verifyCertifiedElfBytes` in the kernel OOMs (29.7 GB) on a 1.3 KB ELF, while a linear check over `.text` as `List Nat` words takes 14.5 s (insurance) / 38 s (percolator.so). So: (i) prove the ELF readback once, for `elfHeaderPrefix ++ t ++ elfSectionSuffix`; (ii) give the validators kernel mirrors without ByteArray / String / HashMap, as `MachineReplayFast` does.
-> Peephole: `verifiedPeepholeOptimize_sound` (be6aa01, purged in 7ca3081) was a proved-once `MachineHalts ↔`. Restore it and compose it, instead of shipping peephole-off. `bbValueTrackPass` needs proofs or must be dropped.
+> Kernel feasibility, measured on the real artefacts: the real `validateLowerProgramABICursorScratch` on the reified InsuranceModule cert (3,966 nodes) **OOMs at 50.8 GB**, while on the 13-node counter it takes 1.1 s. `verifyCertifiedElfBytes` OOMs (29.7 GB) on a 1.3 KB ELF. A linear check over `.text` as `List Nat` words takes 14.5 s (insurance) / 38 s (percolator.so). So: (i) prove the ELF readback once, for `elfHeaderPrefix ++ t ++ elfSectionSuffix`; (ii) give the validators kernel mirrors without ByteArray / String / HashMap, chunked into per-node / per-block theorems.
+> Peephole: `verifiedPeepholeOptimize_sound` (be6aa01, purged in 7ca3081) is a proved-once `MachineHalts ↔`, and its 7 files compile unchanged at a35d0e9. Restore it and compose it through `of_assembledMachine`, instead of shipping peephole-off. `bbValueTrackPass` needs proofs or must be dropped.
 > Quick wins, measured: limit `solanaSyscallSem` to the 5 syscalls the shipped ELFs call (−536 today); take `defaultCpiHandler` out of the `SvmMeta` defaults (−412 MIN); CryptoPda `sha256` := `Sha256.hash` (−118); key syscalls by hash (−41); raw jump offsets (−18). Together: promises + link 4,461, MIN 2,952, MIN-A 1,394.
 > `Svm/Spec` should be the file split in PLAN.md §4 (4,461 LOC, 8 files), not the clean-room DSL.
-
 ## 7. Method
 - `plan-tools/meas.sh TAG [--cut …]` prints today / plink / MIN / MIN-A / prog; `plan-tools/cuts.sh` holds the edge sets (DC, SY, SY5, RJ, MH, PDA). Front-end premise roots = `roots-minimal.tsv` + `ExecutionContract.SourceCorrespondenceOn` (+ `StrictElfDischargeCursor.CursorSourceObligations`). Used syscalls: `plan-tools/syscalls.py <dir of .so>` (murmur3 of `call imm`, src=0). Kernel probes: `plan-tools/mkelf.py` + `/home/ubuntu/build-tree/svm-min-proto/Proto/*` (local, not pushed).
