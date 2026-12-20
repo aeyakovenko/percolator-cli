@@ -3995,6 +3995,22 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # a corollary of handle{Deposit,Withdraw}Buffer_gen is still PARTIAL: they take funds : TransferFunds, AVSC:14/59).
 # Core opcode coverage 9 / 21 (19 promises).
 
+# ---------------- aa0c6af..2899161 (P35 H2): Core AdminAndOracle (Ops 0 / 2 / 4 / 5 / 19) + WindDown (Ops 13 / 16 / 17)
+# promises + NVs directly over real Core.dispatch, no Impl mirror ----------------
+# Review: proof-ledger/REVIEW-2899161.md. Verify +0; no program module / pin / emitter touched (ELF unchanged by
+# construction). Checker before: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
+# No row changes, nothing re-pinned. Checker after = before.
+# Strict restore checked and refused: TypedCloseAccountExists.closeAccount_concrete_witness (concrete Op 19 portfolio close
+# on raw Core.dispatch, ok + ClosePost = MAGIC_CLOSED tombstone, zeroed data span, memory frame, dest += acc lamports, acc
+# lamports 0, header totals 0, legs flat). CloseAccountAuthAndRentReturnNV (+ the universal promise) gives a concrete
+# chain-level owner-signed empty-portfolio close: post accts pfl = none, dest lamports = acc + dest, other-keys frame. But
+# accts = none is only the commit of lamports = 0; no pinned statement exports the tombstone / zeroed data (CloseCommit,
+# AbstractSimpleSpecs:568, is deletion + lamports; MAGIC_CLOSED lives only in closeTail's raw-memory conjunct): PARTIAL.
+# Forward / composed rows stay WEAKER: backward promises plus one-arm NVs do not give op13 losing/mixed, op16
+# totalPosPnl = 0, op17 final sweep (Verify op17 constructive still requires posPnl < totalPosPnl), or flat-claimant
+# composition. compiled_resolveMarket_counter_frame: Op 16 whole-record post implies cumBadDebtPaid unchanged only under
+# LocalTxSetup + Live (old: AgaveTxBounds, handler-level) -> PARTIAL. Core opcode coverage 17 / 21 (35 promises).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
