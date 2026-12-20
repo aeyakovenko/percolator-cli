@@ -1,0 +1,23 @@
+op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / other)	as_of
+0	InitDex	yes	no	#7 create (System CPI + vault init3)	2899161
+2	CreateMarket	yes	no	#7 create	2899161
+4	UpdateOracle	yes	no	#5 checked arith (DslArith landed upstream, pre-pin)	2899161
+5	InitPortfolio	yes	no	#7 create	2899161
+6	DepositCollateral	yes	no (DSL mirror model only)	#3 CPI as effect (token transfer in)	5ac4b2c
+7	WithdrawCollateral	yes	no (DSL mirror model only; omits checks)	#1 leg loop (freshness), #3 CPI	0686163
+8	DepositInsurance	yes	no (DSL mirror model only)	#3 CPI	5ac4b2c
+9	WithdrawInsurance	yes	no	#3 CPI (PDA-signed out)	aa0c6af
+10	RefreshLeg	yes (pending review)	no	#1 leg loop, #2 3 writable accts, #4 branches (bankrupt), #6 ledger VCs	17e495c
+11	Trade	yes (pending review)	no	#2 4 writable accts, #1 leg loops, #10 aliasing roles, #11 variable-length market lists	17e495c
+12	Liquidate	NO	no	#2 3+ accts + takeover pfl, #3 CPI (token), #4 branches (bankrupt/ADL/fronting), #1 loops, #11 market lists	17e495c
+13	ClearDeadLeg	yes	no	#1 loop, #4 branches (settle shortfall → buffer)	2899161
+14	StartWindDown	yes	YES	-	61e4f58
+16	ResolveMarket	yes	no	#4 branches	2899161
+17	ClaimResolved	yes	no	#1 loop, #4 branches (last winner), #7 free	2899161
+19	CloseAccount	yes	no	#7 close (lamport move)	2899161
+21	ClaimReward	yes	no	#3 CPI	aa0c6af
+22	SetPortfolioMatcher	yes	YES	-	61e4f58
+23	TradeWithMatcher	yes (pending review)	no	#12 CPI-then-read-then-write (untrusted matcher output), #2, #10, #11	17e495c
+24	DepositBuffer	yes	no	#3 CPI	aa0c6af
+25	WithdrawBuffer	yes	no	#3 CPI	aa0c6af
+*	(all)	-	-	#13 generic entry/verify_prefix not compilable (parsePrefixStrict/checkSpecs) -> each port hand-writes parsing + unroll list	61e4f58
