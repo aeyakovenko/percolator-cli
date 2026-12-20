@@ -1,0 +1,9 @@
+program                   bytes sha256_61e4f58   log_match  sha256_2899161   chg?   sha256_r16_85709e4 r16_bytes chg_vs_r16
+governance_module.so      24912 3fafe1206ad82315 OK         3fafe1206ad82315 same   3fafe1206ad82315    24912 same
+incentives_module.so      38680 4fc407a4b1f345e4 OK         4fc407a4b1f345e4 same   36c38222afeb5c38    38760 CHANGED
+insurance_module.so       29352 d7bb33e107f13d1e OK         d7bb33e107f13d1e same   6602dad35552568a    28056 CHANGED
+oracle_adapter.so         25072 63d0b133bfbc4d68 OK         63d0b133bfbc4d68 same   2b4c1e5a6cffe486    25152 CHANGED
+oracle_amm_matcher.so     35392 2a227b137fe15f0b OK         2a227b137fe15f0b same   763e3465f58fa70b    35472 CHANGED
+percolator.so            115168 5fcad54ff16074ef OK         1b99d31301c27145 CHANGED a79323f143268571   113664 CHANGED
+percolator_vault.so       72992 0030eca588058c91 OK         0030eca588058c91 same   abffc0196a2bdc86    69120 CHANGED
+reward_module.so          38720 db6e906df5170f7b OK         db6e906df5170f7b same   90d26feb8c8fe1aa    38280 CHANGED

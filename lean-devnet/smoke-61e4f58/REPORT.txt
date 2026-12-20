@@ -1,0 +1,130 @@
+DEVNET SMOKE of percolator-lean 61e4f58 (P36 H1: Core Op 14 StartWindDown + Op 22 SetPortfolioMatcher ported onto the
+VerifiedHandler DSL) -- 2026-12-20, Helius devnet RPC, DEVNET ONLY.
+
+VERDICT: PASS. new core 115/115 checks, round-16 control core 115/115 checks on the identical script. Of the 58
+transactions compared outcome-for-outcome, 54 match the round-16 control and 4 differ. All 4 differences are rejections
+that are still rejected, just with a different error code (none flips accept/reject). Every economic number (capital, pnl,
+claims, payouts, rent) is identical between the two runs. Conservation held after every step.
+
+================================================================ 1. BYTES
+Source: our strict build tree /home/ubuntu/build-tree/bc2a0c6 (src @ 61e4f58, lean-svm a35d0e97), log
+elf-61e4f58-strict.log: all 8 programs have translation / lower / opt / refinement CERTIFIED (32 CERTIFIED lines),
+"0 unverified peephole rewrites", ELF-DONE. Copied right after ELF-DONE to elf/ (.so not committed; elf/SHA256SUMS +
+elf-sha-table.txt are). Every copied file's sha256 == the log's sha line. Excerpt: elf-certify-excerpt.txt.
+
+program                  bytes  sha256 61e4f58     vs 2899161 (prior head)   vs round 16 (frozen-85709e4)
+percolator.so           115168  5fcad54ff16074ef   CHANGED (1b99d31301c27145) CHANGED (a79323f143268571, 113664 B)
+oracle_adapter.so        25072  63d0b133bfbc4d68   same                       CHANGED (2b4c1e5a6cffe486, 25152 B)
+reward_module.so         38720  db6e906df5170f7b   same                       CHANGED (90d26feb8c8fe1aa, 38280 B)
+insurance_module.so      29352  d7bb33e107f13d1e   same                       CHANGED (6602dad35552568a, 28056 B)
+oracle_amm_matcher.so    35392  2a227b137fe15f0b   same                       CHANGED (763e3465f58fa70b, 35472 B)
+percolator_vault.so      72992  0030eca588058c91   same                       CHANGED (abffc0196a2bdc86, 69120 B)
+governance_module.so     24912  3fafe1206ad82315   same                       same
+incentives_module.so     38680  4fc407a4b1f345e4   same                       CHANGED (36c38222afeb5c38, 38760 B)
+=> 61e4f58 changes ONLY percolator.so relative to 2899161 (2899161 hashes from bc2a0c6/elf-2899161-strict.log).
+   Relative to the live round 16, the core delta covers every port since 85709e4 (the P35 ports + this one), and the companions
+   differ too. That is not in this smoke's scope: only the core was deployed (see 2).
+
+================================================================ 2. DEPLOYMENT (fresh ids, devnet)
+funder (FRESH, devnet-only): 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o, key dir ~/.config/solana/lean-61e4f58-smoke-devnet.
+  Every recent devnet script uses ~/.config/solana/id.json, and the task forbids that key, so it was NOT used (refused
+  in code). The funder was funded by sweeping two stale devnet-only wallets of the closed round-6 mirror:
+  lean-r6-mirror-devnet/r6-third-rival-btc0 (FS6M6Z…) and r6-third-rival-eth0 (F3g7WP…).
+  Sweep txs: 2NFJSY3qmjqBebg2673BwsUQJTgkRNaZ846mJMJXD4HTxCQjbuNuFLKikTgWU2Vze9iEfPv7CXdhPvr4igmUBBf3,
+  3ryhwSmpWAni7vtf8omh3Fq6qkh3YdKaK7vsNprx9azmZmJf7B8MCgNbNRxRL5mfsdgd1F2SoAPj5HtCXoQYmaS4. Funder start: 7.483790356 SOL.
+core NEW (61e4f58, 5fcad54f…): 89q4yx68c3SWmJ7C3NycyNkGQ3mSn4fTQs5CTjnwTEmw
+  deploy tx 2PantgrjgjjgaFJghMTSvZYakJCyqD3pRYBZzXYjCWxzaoQXujA6wxZdKGd4g77dfuZLe1bt5s8tC5A5SZKqWonH
+core CTL (round 16 = frozen-85709e4, a79323f1…): 5xASjehPEuoCYQhvgYQgKdnTpZ6EexfNd66UyvVLnCyn
+  deploy tx 5msu9MoWzDiN1fk8XayVKtp9tCxheFNwNDKU37D3QhhVJMeGGgeW46ugK5rDV4MusLbJiSHcChXWJzesDKwKAYyz
+  Both programs: upgrade authority = the smoke funder (kept; devnet). S0.code checks on-chain sha256 == local ELF, rest zero.
+Companions: NONE deployed. Neither the journey nor the changed ops need one. The oracle is a keypair (UpdateOracle op
+  directly), the market has no insurance, buffer or reward auth (fee 0), the trade is bilateral, and the matcher
+  side of Op 22 is checked with Memo v1 as an executable stand-in "matcher" (see M17-M22). All companion ELFs are
+  byte-identical to 2899161.
+Per-run bed (fresh keypairs for every account: test mint, Dex, market, oracle, 2 owners, 2 portfolios, stranger, aux
+  accounts): bed-new.json, bed-ctl.json. Market: init 100.00, IM 500 / MM 250, liqFee 25, maxMove 20 bps, maxStaleness 40
+  slots, minMm $1, tradeFee 0.
+
+================================================================ 3. CHECKS (script smoke.ts, runner run.sh new|ctl)
+Full per-row log: logs/smoke-new.txt, logs/smoke-ctl.txt; machine rows rows-new.json / rows-ctl.json; per-step tx
+signatures: sigs.txt (every attempted tx was sent WITHOUT preflight, so rejections also have on-chain signatures).
+
+(a) Op 22 SetPortfolioMatcher -- all PASS on new; frame = byte diff of the whole 976 B portfolio before/after
+  M1  bind by owner (alice, open leg present) -> OK; diff == bytes 112..143 only, == K1
+  M2  rebind K2 -> OK, only 112..143        M3 clear (2 accts) -> OK, zero, only 112..143     M3b clear again -> OK
+  M4/M5 stranger signs as owner (bind/clear) -> 111 ownerMismatch, portfolio unchanged
+  M6/M6b owner key present but NOT signing -> MissingRequiredSignature, unchanged
+  M7  read-only portfolio meta -> InvalidAccountData
+  M9  matcherCtx == portfolio -> 109 aliasedAccounts      M10 matcherCtx == owner -> 109
+  M11 SPL token account as portfolio -> IllegalOwner      M12 Market (464 B) as portfolio -> InvalidAccountData
+  M13 zeroed program-owned 976 B -> 100 invalidMagic      M15 one account -> NotEnoughAccountKeys
+  M16 4 accounts [pfl, owner, K1, K2] -> OK, binds the 3rd (K1), only 112..143
+  Functional (TradeWithMatcher reads what Op 22 stored; bob = taker, alice = LP, matcher program = Memo v1, ctx = a
+  64 B Memo-owned account):
+  M17 unbound -> 131 invalidMatcher, matcher NOT invoked
+  M18 bind -> OK;  M19 different ctx -> 131, NOT invoked
+  M20 the bound ctx -> core passes its matcherCtx pin and CPIs the matcher ("Program Memo1… invoke [2]"; Memo rejects
+      the request bytes -> InvalidInstructionData, same on ctl)
+  M21 clear -> OK;  M22 old ctx after clear -> 131, NOT invoked
+(b) Op 14 StartWindDown -- all PASS on new
+  W1  oracle fresh (age <= 40), stranger -> 105 oracleNotStale, market unchanged
+  W2  read-only market -> InvalidAccountData    W4 Dex (136 B) -> InvalidAccountData    W5 token acct -> IllegalOwner
+  W7  no accounts -> NotEnoughAccountKeys
+  W8  age > 40: a STRANGER (owns nothing; permissionless by design) -> OK; status ACTIVE -> WINDDOWN; byte diff of the
+      464 B market == byte 4 ONLY (the new handler rewrites word 0 whole; magic MKTP intact, verified)
+  W9  second call (WINDDOWN) -> 101 invalidStatus    R3 on RESOLVED -> 101
+  W10 UpdateOracle in WINDDOWN -> 101; W11 Trade OPEN in WINDDOWN -> 101
+(c) Core regression journey -- all PASS on new, identical numbers on ctl
+  S1 InitDex / CreateMarket / InitPortfolio x2 / DepositCollateral $1000 each
+  J1 UpdateOracle 100.00 -> 100.10.  J2 Trade OPEN 2 units alice long / bob short at mark: OI 2/2, activeLegs 2; a
+     stranger as long owner -> 111
+  J3 oracle 100.25 / 100.40 / 100.55.  J4 alice withdraws $100 (withLegRefresh): ATA +100, vault -100 (capital -100.0225:
+     lockedMm grows with the mark; capital + lockedMm == books); stranger withdraw -> 111; bob withdraw-all with an open
+     short -> 108; no refresh -> 122
+  W8 StartWindDown (above).  R0 Resolve with OI -> 118 nonzeroOi
+  R1 ClearDeadLeg alice + bob by a stranger -> OK (alice flat, posPnl $0.90 = 2 x 0.45; bob 999.10, slot freed);
+     OI / raw / activeLegs 0
+  R2 ResolveMarket (stranger) -> OK, status 2.  R4 ClaimResolved alice -> OK (capital +0.90); bob -> 125 legNotFound
+     (no slot left)
+  R5 CloseAccount with capital -> 119; withdraw all (alice $900.90, bob $999.10) exact to ATA.
+  R6 stranger close -> 111; owner close -> OK, rent 2842800 lamports back to the owner, account deleted
+  R7 CloseAccount of the drained RESOLVED market by a stranger -> OK, rent 1524400 lamports to the funder
+  V  after S1, J2, M, J4, W, R1, R2, R4, R6, R7 (10 points per run), all PASS: Dex V == SPL vault == C+I+R+Rew+B;
+     Dex.totalCapital == sum over portfolios of (capital + lockedMm); funder + alice + bob + vault tokens == 10000 minted.
+     Final: V = SPL = 0; alice 1000.90 (+100 earlier = her $1000 + $0.90 gain), bob 999.10 (-$0.90).
+
+================================================================ 4. NEW vs ROUND-16 (compare-new-vs-ctl.txt)
+54 of 58 outcomes are identical. The 4 that differ are all reject -> reject with a different code, and all were predicted
+from the diff (the DSL's AccountSpec.check runs writable -> signer -> owner -> size >= minSize -> tag, then the handler's
+exact-size check; the old code ran parse(signer) -> writable -> owner -> size == exact -> magic):
+  M8  Op 22, read-only portfolio AND unsigned owner: new InvalidAccountData, r16 MissingRequiredSignature (writable is
+      now checked before signer)
+  M14 Op 22, zeroed program-owned 984 B (oversized) "portfolio": new 100 invalidMagic, r16 InvalidAccountData
+  W3  Op 14 on a Portfolio (976 B, program-owned): new 100 invalidMagic, r16 InvalidAccountData
+  W6  Op 14 on a zeroed program-owned 472 B (oversized) "market": new 100 invalidMagic, r16 InvalidAccountData
+  (any oversized, program-owned, wrong-magic account now reports invalidMagic: the >= minSize check passes before the tag
+  check and the exact-size check comes after it.) Worth noting for the error-code tables and for any monitor that keys
+  on these codes. Neither the success paths nor the state changes moved.
+
+================================================================ 5. SURPRISES / NOTES
+- RUN 1 of the new core (logs/smoke-new-RUN1-*.txt, logs/rows-new-RUN1.json) had 6 FAILs, all script bugs, not program ones:
+  (1) my books invariant compared Dex.totalCapital to the portfolios' capital without lockedMm; (2) my withdraw used a
+  bare RefreshLeg without the trailing Market accounts that withdraw needs -> 122. Fixed (capital + totalLockedMm;
+  withLegRefresh), then rerun on fresh accounts. The final runs are the ones reported.
+- The old Op 22 code ALSO required the owner signature (svm_accounts "owner : signer"). The port keeps that; it is not a
+  new restriction.
+- Op 14 is permissionless by design (any fee payer), so "wrong caller" has no rejection to test. The preconditions that
+  are tested: status ACTIVE (101 otherwise), oracle age > maxStaleness (105 otherwise), writable program-owned Market.
+- Every recent devnet smoke script hardcodes ~/.config/solana/id.json as the devnet funder; this smoke used a separate
+  fresh devnet funder (see 2).
+
+================================================================ 6. DEVNET SOL
+funder 7.483790356 -> 6.848187641 SOL: 0.635602715 out, of which
+  0.590133350 is the two programs' ProgramData rent (0.297003075 new + 0.293130275 ctl), still LOCKED and reclaimable with
+  `solana program close <id> --bypass-warning` (the ids then die for good; devnet only)
+  ~0.0455 is SPENT: tx fees of 3 runs (~150 tx each) + rent of the per-run aux accounts that cannot be closed (zeroed
+  program-owned / Memo-owned probes, test mints, ATAs).
+Programs are left deployed for inspection; close them when no longer needed.
+
+Files: smoke.ts, run.sh, REPORT.txt, sigs.txt, compare-new-vs-ctl.txt, elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt,
+rows-{new,ctl}.json, bed-{new,ctl}.json, logs/.

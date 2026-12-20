@@ -1,0 +1,12 @@
+buffer 3Uai7YE6XkRTk93XQMxqrpG4qyTuQ1hSDj1RBQZffFQu
+== deploy core-new /home/ubuntu/percolator-cli/lean-devnet/smoke-61e4f58/elf/percolator.so
+Program Id: 89q4yx68c3SWmJ7C3NycyNkGQ3mSn4fTQs5CTjnwTEmw
+
+Signature: 2PantgrjgjjgaFJghMTSvZYakJCyqD3pRYBZzXYjCWxzaoQXujA6wxZdKGd4g77dfuZLe1bt5s8tC5A5SZKqWonH
+
+buffer H1LhyBwU59onggDk6M2ZpKqyua8P3ao2xEAVhkuUGHHJ
+== deploy core-ctl /home/ubuntu/percolator-cli/lean-devnet/smoke-61e4f58/elf-ctl/percolator.so
+Program Id: 5xASjehPEuoCYQhvgYQgKdnTpZ6EexfNd66UyvVLnCyn
+
+Signature: 5msu9MoWzDiN1fk8XayVKtp9tCxheFNwNDKU37D3QhhVJMeGGgeW46ugK5rDV4MusLbJiSHcChXWJzesDKwKAYyz
+

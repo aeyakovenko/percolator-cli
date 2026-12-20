@@ -1,0 +1,136 @@
+--- new (core 89q4yx68c3SWmJ7C3NycyNkGQ3mSn4fTQs5CTjnwTEmw; Dex r5m3EMMvkSXxRynR6aPPVLQTuVmmZFepFg7vPuPexjp; mint EcMz14LR263PESVhKAEJwpj27ncFFasy9Kdqt5bHLg8G; market AEYDZSRy9AQnXJvSYkL4ZsCfwKK8ViCmwc7YQpuPV335; alice pfl 2e7BbdeN4e7wGFuini6n49hKnPDvrDzRAogKMx41JA3H; bob pfl HuvZxdg3q5AcqHJwG8b8oE9wz2dzx73ri99ASdCL8aMh; stranger GSd1chBXBVPawBUQmD3wCjFivrbFPNfeKNd8Z4Ewxu3B)
+info S1.dex                                               3dBsnVrgjgffYpUUmtB2awTAtdSz3iDoTGvfsTqrfijJigKM4hxd8hRdznPTXZmEC9TbrBqcsmXKF2yFeoUtoTAW
+info S1.market                                            2TqqDxawDY6mHVW2t3mQ1vHQJygQykycXetAnRYGE9UpXQB4dvDFPSYhSxK3PeMujfFzo3RsCAppAAUUBGunPJvd
+info S1.alice                                             5PLvvijFYNowuNsqqVctMYPjNZRWazVqxZ7FKtjPqHtDviYLgEUi8NrtCXeutgMNBWVvr2TVNVfgBviYktXJE8ge
+info S1.bob                                               2V682L6RK5UXTnrCsviuNoUGirzSPcFgLtDrpsNejur7PH6sSzj6skWqiAtXgCuUbtWNBy2pf7Y5ZqZEnAdSyipB
+ok   J1.oracle                                            xhfPvPKPNd8BEw8RkAkq3rPHvkG2XWyKYXihCJ8dgdCCAHomDdqM2eNpfcGWimDxN6HpKXwEQJxQnfyvPAqCNfc
+ok   J2.trade-open              OK                        dUkwvNZewGQ7evJ58DD5DT97M6yemKcsNV7LikuvmpT6QQftyocMXnREHrAK6qUKwzuNKR3EG4ziq4t4VKhLETP
+ok   J2.trade-stranger          Custom:111                mQ5ruget7ehPvKcux8NBz9pEwDggR2DeYgv8a3zasmZkZ2ssMUddp4B4U985hCwVBg1oRUre8Hsp4GWzn2fWdH9
+ok   M1.bind                    OK                        3Mj8Y2MmvL5v4yN17JGcWzWZAXbvkAGQy8P3W5SS2yWV1SeAqNoy6g7eobx1SNnQKftaD1VTzCzwPdpe87wrNXpB
+ok   M2.rebind                  OK                        5WsX83hrSPUfbLBePq7d4A1XygG8Hw55qjcjJEJZCxBRBz1VKWUEyGBgoi5gdiFBQuTHBHohQPmJHiXouov66nP2
+ok   M3.clear                   OK                        qqwqPe4h8C1sECX8z7HmexV1yDqxDaF5YGvL8FDa8TLkkNiFd8Hr7MhwZH5yJjubNYpt1EwtRkWgF6YZowkWJYj
+ok   M3b.clear-again            OK                        29fwu5yCAwdzYedTdEmThDkBBgpu2RZPrgRqgKh1ZWfuMAyw5T5ESJwyNfoBnfacM18o7qShgeDhNTt2RSEfZJbq
+ok   M4.bind-stranger           Custom:111                3iPdKPSBwPZFdcBSJtMgBAMyF1YD9g5cYtKFForTPgy95XHBoaU9oqvtnSUMK6193ztUt4FyVzR4SgeLCeLan9F5
+ok   M5.clear-stranger          Custom:111                36WQgp2b3gxHD26YfdeoZFSAuQpw8ZJdqbRSGbvHukGmuan7YzM9JgmuUUw9jrH4Vna3d9W3FwfB4R6v5imxzrJo
+ok   M6.bind-owner-unsigned     MissingRequiredSignature  2yAnrXJPyaSmahLZBNe1UZ2zYUJLEZAXZCx1ByaKqDAxfQzmMLKmu7CkTqsU9x8PyU4n8qgoR9M4CGLdciwMmpu6
+ok   M6b.clear-owner-unsigned   MissingRequiredSignature  NKAS84qATtDQV8CcGy75mG5P2oLwLzBYKrRGb5kU7DHKCgwCzfAHbUZgHwYe3Ve1xT6ke9QtTgqW5pfxVQD7PQm
+ok   M7.readonly-pfl            InvalidAccountData        45KzfYVQdeWfA1aGXMNdsVRsfnBWgZoW7VXsgGjuSr3Y85ix5eNEGo3m7bzkj7oYJCKhH66gpje4PfXFHfg1nFYe
+ok   M8.readonly-and-unsigned   InvalidAccountData        kfEU3arrFKcAENKUbhZxj3wePLWZzvDdSieRbsgZUFnLKhHhucyVDqvWtr5ZKgaYxyZqL5MUGD84YvPbKZqtB63
+ok   M9.ctx-alias-pfl           Custom:109                5SarmVZe1FHSAL744TEbgJ3FBfLZq3TE1TPwBhGBNJXF73bb2toC3Y6ddmbxvogdEjRy4WqeQRnYr1qF9ZyaN6TW
+ok   M10.ctx-alias-owner        Custom:109                PPDBu8UrqoF4j8NHXJZLj42rx2hbXXTynZ1hZimFp2UjPKyRUfKGr5pNGoWPW1qcdScck97y5hAWfrxkYtF3fsB
+ok   M11.pfl-is-token-acct      IllegalOwner              4K17HXRFwD9vKvgB81fYjSK45tGCuXLDm7MWUqEcGWa2ZB236t9K6hs5BoC6X4cAsy9XAyH4eMB19pNmJP7ycMxG
+ok   M12.pfl-is-market          InvalidAccountData        5mCS4yr2TL9QiJA8fmVByMz9e8Q2G7rMV3KgXFBPR49GMVxDyr2fs35Ef6y94w8JAVn4qZCqhT8i6Qkx97hkF5EX
+ok   M13.pfl-zero-exact         Custom:100                4k7erD4Yi9ViUSR9Uxg36uGg2QwHGzyRq42qJRf52P78PCgDHRPdPbUMXq9LZSDnrAyjFEmeBNVCEPJDHrmfCuSp
+ok   M14.pfl-zero-oversized     Custom:100                5ECS7jw6nzLy5EZLejJEs8XDnHP4G3gTxKXaDvf1uJYtRxQHF7uojv9vd4pfBPKZMwWt5iNDkwXWhpxbqV4FwSBK
+ok   M15.one-account            NotEnoughAccountKeys      36kUDWVQctKdGKaxasutuKyxnpAGbfkZc1rizQqm8XfW5i5NtuKorBdFFLdmjSZ3XRYmZxJc7tkbBYEGQfSTagvh
+ok   M16.extra-trailing         OK                        3zAbASrjuT5Fpzt9yPeWyZDWRrAAbWFqFDTx7Qp5HB8FiVuE3M26Ya8syTosmGptvXWrZYRefbZdX8HKEGaM2H37
+ok   M16b.clear                 OK                        UXeud9cJzmK3es2RKWQr3jemfpgJHuqqxg4dQMjrLQdv9FXsWR8GruB5rP7nit7qHzMZTwmeKyiAADC1LyGZMaF
+ok   M17.twm-unbound            Custom:131                3Qp7ESFHkEdKWVQ44dbjjwD9dtHLyxsi6BCseywvUZjEZeZruvyv8Pucs7qK1aAoFFjg7kjHtEwbiNsdkbxtyoUY
+ok   M17.cpi                                              3Qp7ESFHkEdKWVQ44dbjjwD9dtHLyxsi6BCseywvUZjEZeZruvyv8Pucs7qK1aAoFFjg7kjHtEwbiNsdkbxtyoUY
+ok   M18.bind-memo-ctx          OK                        2VkBffqrkbNC23QBp3uweKx7XR3UBqnKgScsZtSei2PB5ZzGGtP5FGbamnxqusvNrDnFrepFK19qwpLHXXpycyZK
+ok   M19.twm-wrong-ctx          Custom:131                21wq9K9vxVf3K8KEiDbZDeZpVxeeKUc5jY7j6tysCUxT86SJrvUWB2gHmje1GdCFUmMe6wMgFcXdSRVcWM7Lj5Lr
+ok   M19.cpi                                              21wq9K9vxVf3K8KEiDbZDeZpVxeeKUc5jY7j6tysCUxT86SJrvUWB2gHmje1GdCFUmMe6wMgFcXdSRVcWM7Lj5Lr
+ok   M20.twm-bound-ctx          InvalidInstructionData    4T8gqP9A8eRW3GPx8wdn1x2pNU1EsBESDywpLri9GEcT9T9moQtAfmfuebav5qSqas2vByjKa9jsBRN31LxyNaVY
+ok   M20.cpi                                              4T8gqP9A8eRW3GPx8wdn1x2pNU1EsBESDywpLri9GEcT9T9moQtAfmfuebav5qSqas2vByjKa9jsBRN31LxyNaVY
+ok   M21.clear                  OK                        2SWbt1rAiauVm6nuVxcWH6QNnZCv9Kyk1tf6CDsgD9ewtNmkgbG7i3BkBr4C9hBZYZXgTZdeM3y1NVYJwmBbyoVX
+ok   M22.twm-after-clear        Custom:131                2UudZjdX78ikibQbveomhJieLCwN9wYRnKJn7dqotcyB4V6rpCgNVKdCZCvt4iBy5jo4eK351iDcHJ1LRkiYE5U5
+ok   M22.cpi                                              2UudZjdX78ikibQbveomhJieLCwN9wYRnKJn7dqotcyB4V6rpCgNVKdCZCvt4iBy5jo4eK351iDcHJ1LRkiYE5U5
+ok   J4.withdraw                OK                        2Kg92NgTQRE4hgDtxRSpv6sGrYNe743cXrc21BF4RgcEtX5gXqF7C1Wcwcvi3nPLcyGj58tAJjmiofGMGEYLFy8C
+ok   J4b.withdraw-stranger      Custom:111                646KyKvz2yBQmyJ7WBVMnDuESCzXHGAbosGBuajWT7oHYv47G6Z1SE6ZTTNQWjnUB4EPfFMi7McdfApc6B5yg4sv
+ok   J4c.withdraw-all-open      Custom:108                3itzKfdvFSvKFxS5w4ai7vNq4vuNQKmczs8b1Qip8AqVi47AZAmS3Xwmbu3VRbHshYZ9m6oFsnsWfqYpkuzRtqar
+ok   J4d.withdraw-unrefreshed   Custom:122                5XhRrYSqxdV1nCo4hPbWokMhcePMZhb2Q48J84LbC8SgwNixGj1p9kppVPqCU3cMHCvogFJeJBMJ57wPWRP99qAx
+ok   W1.fresh                   Custom:105                f4FUBw1JytCB9WpQShWRMcWzVejo55ayuBnCaoqd7KPWUCrw7L27dcrb23tyhBXrLGBUBSFYdAiYsTNy9m4QLvE
+ok   W2.readonly                InvalidAccountData        tCwo8123G53eC5zrFgi1AnNFim8x1T9wjzHox2UAJJL9ZyFNC44jmcx1VSQNxcQfsfUyyPFQnmcnhBtPqdFZF48
+ok   W3.portfolio-as-market     Custom:100                37n2jjXRKTVLSAgqQ6NkJ7m55LCWWmZ2hUpJ6s7XP4zmDb9EtsRA3XSJ3seHmkjtrnGpWjC5vXcsfFtru1SWWwGN
+ok   W4.dex-as-market           InvalidAccountData        5avrY66b1Z8MbXuBMha2aTbAJXjZoDKQ4fLYxgiF37dNxsb1LaUsePTydyYB8gU1yyPFRBzVuLSZsPykrnyYWx1U
+ok   W5.token-acct              IllegalOwner              TcaGcr5KEV5Unu1FThnQ9jmoNFuyZwfRUGYKmGYXcDyNFoCAGMBnttPbQdHjnPPnKQRBxUexqkcSS6CjBQr9cqK
+ok   W6.zero-oversized          Custom:100                42noMV5QvALpLxgSxkoyPTjxnkzbs8ehNMBuBXqgu2wh2fUuWCVpKuuxbXcHEea8rXmYGDCLW4E3bfriahXGWthQ
+ok   W7.no-accounts             NotEnoughAccountKeys      4WUC9FoDcUTShADUzJgJwVtMYZUhJytxpL5GnVE8fXRLhTxqHivPFPvs5fuAxxg2SKsrhvXqeTiWqnd4He43Ftwk
+ok   W8.start                   OK                        2nU4G314rxBHaxMxLjynwRjWWcjVf7oSK8d85GwzSdVJiNKLa1h7DbxLLvamDpTJ1KsvqUUrE8kK9eJNrnm2rq2S
+ok   W9.again                   Custom:101                2qeAgexNqPhFQjsmFvXjX7ws2jBodrqAmaBybFBSCvBMnkEX8pmeQdo4AZJKCs6SJBnX8WzBxVmk6ExbVrtAD8C5
+ok   W10.oracle-in-winddown     Custom:101                5L9tTJDJziBHUoMetmQag217nU1M1dpR2aKWj7WEy574MkYUKgtgniuV5cMRGAw2CPEz5FWUUj39uvaRcgnnT4BN
+ok   W11.open-in-winddown       Custom:101                3DSpeXHCEPVRENNo8ojkKpZtYJqV2vS6oJKHAhxuXgeWRyRKNYDmrfSmhKrqTKgbyuSXGpCTyYzZQWQa79Xd4qHs
+ok   R0.resolve-early           Custom:118                8NEEWqkhgM7HjzH2XpgxtNeMTjHavjs2JSeqbcnxuvJNN9PzTzMZeKVYqGk4oxjRmiH86US47HrWQsh5PKfcE85
+ok   R1.clear-alice             OK                        5hn5uhcNbfVyjq9m4GcPuNCyhQ7NYbk2GHw4SmAhP729WvUF4HGHQUVJa7VZ2p4N17dFrj3MN7QA4yVxPCiezUou
+ok   R1.clear-bob               OK                        4G72v5YyXY4QKoP3V3ncM4svMBFqeLZgNXQxhjbRyvpBtaLo5UPvBkn96d1g7g4ifZC66UP5qheZ26UMqych94E8
+ok   R2.resolve                 OK                        2XZmbAaS6LGhNoEawAxdnvdZDDUduzaqYGRQBfgxeiw4xce58myRsFDZMa3ttWKXmq2KvDHTpnkg2NLpNVcXe1Jf
+ok   R3.start-after-resolve     Custom:101                29JVGFCJoKQ7wfuhLDdLb8TyHYqSXaAufiQAQbjXT6n5A4BoEYEJoVyicvXnXk2xAM4iHLFwvi3yurQbGiaYEqNm
+ok   R4.claim-alice             OK                        2zFMNrd54n2eF2Yzc8iZZpgF1wFzxx6AneS1E81oJkxAdLg3QGWYc7hKoEprs5ChNHQP499jei1rD2zJWYWzP3ZS
+ok   R4.claim-bob               Custom:125                24WtFs75foSWvJG5Uyjt2z6tv1dUPXifXYVinQ5Bg22gDVWXp2uAmdPpxV3JhrC9xMJRWraznk2nr2RaxzU8nWpy
+ok   R5.close-nonempty-alice    Custom:119                2XpPFoXBisCFpcsUnjLgcx2YgR7XufsYcDDyWgC3E7KADxz3btr99iNaNm4nVfX5M5yeR1whd7ssKXataaLnctc2
+ok   R5.withdraw-alice          OK                        SDxqJcfzhKch3uG1MweYojy639zhKoWo356chSRKi4DJC8TySZjTkoZyepS49BZKgFh4s6EqAW6j9vemuuu2aik
+ok   R6.close-stranger-alice    Custom:111                5xGCPYuXEr2p5VSAQKkEL1uCBW83nKKBquseWHcqJrQ3QCWb5vtzfCwjvvjroU3p4tzLn6ePW2bS77RBYKzVhSyp
+ok   R6.close-alice             OK                        54xvoReFNVfbj67eSz63USWURJsDwy2krNuX8Q2UwW1hyxWHs5KeSdABUaxgTFAZqvGtK4LNLK3Z851xp6nu16Ac
+ok   R5.close-nonempty-bob      Custom:119                58vgN8PwXKJNCKeRzNVxr8FB1xju54QE3NwRPddYgT8tZgak6kr64F22BtFmSynRSykLfA7ijQeGmepXzNYNxU1z
+ok   R5.withdraw-bob            OK                        5cnBa8meJn3KAnu5XjZyYi4GbmRJTAzz29jwkq3aWqtLU1j9Z57zXKZNnLKXsY7Kda67dZo23qXLgbQnycJ1coHM
+ok   R6.close-stranger-bob      Custom:111                62VBT4zsTTU9Jm8hZCALABXmDSLiNr1FdJ6CbxBCnDZ5AzNxNBprkRwFmDY9CMuNAE6WA1WqNCCJ77BkraAdLEtM
+ok   R6.close-bob               OK                        5yexxqyzzcGiHzemweikizeMVoAKAmwtDCHf8prdmjeyGMCTvvHyRtVMT7aVv8wDAhJEWUhH8B8cwjiQKSbHUY55
+ok   R7.close-market            OK                        4ZLY1iooRNVdxXZFwL2Rg5LCkegZgKgQLBsKgM3c84FKbST6KxzeLhnoEhLUsJ1H2WnqKfmQ3nwzCLmNToKTkWkc
+--- ctl (core 5xASjehPEuoCYQhvgYQgKdnTpZ6EexfNd66UyvVLnCyn; Dex HhT7Smv4NQR5MCrcehyT4pPrp6CMxZcYnPHXruK3EXiK; mint BchMMYAR7TaskX6mQSEWCMfRH4gZMerbDYuwD6Zq2yNG; market C3ZoV5tU1vnqGx6dby4B1K5GczoGZhnou4odzXec5Tzf; alice pfl 4qv2DBYUwsBAVGxUtqJwgMRNJLFu5zBkjCEBb5YxuKsR; bob pfl 3miR6odcUsGLZKcGkVLNeiVYZuXw86h614oUVTNdyKZg; stranger BPNpGbATT2JScynTbT1SfN6xH3x7MCkwUevWyWXXdt63)
+info S1.dex                                               49JCdRaEonhHEdu78fmpw6gP7GnjBrKMxbQF4FgZKY2MLyLVE3WpM7MUKFwNPGdpWSgvnUKJLRxS9eE6j5tRQmbp
+info S1.market                                            3R6yFaMsjJqCkLgaQJ2AJneyAw3TmfsfPvsQC65qDFwxPMaNYf43NwH8tvF2rggUxKGZPJ4yTFGMnier7DuFinuY
+info S1.alice                                             W7MopH8g7zaBMRfiygpvQNDRZxQeHQQdcMMwRCRJPMDofYoU7HFdFxkvUX8VmT4WKQmZyLpfSYNpRbKrbQuyKPb
+info S1.bob                                               5qarxuHMti74t3WmFPyCrfT3bu1ZcCXikjGN229rs9ziL4XPzrEyTNNKNKaWYynduv6r6Np5VgNjuieN4N3sGUpT
+ok   J1.oracle                                            4EfGanQqk86nh7aLJjoskgi22ka8ZPL7GMjjY4tsNNbZAb64YwhNXYcTnbF9egxHi78UMvmEZTh2EtqeKLWiQVqi
+ok   J2.trade-open              OK                        2CegNzXXHqgmvwgnmoFoYmK8YVDRK1H4nJ7dUwchxVFbXpH2MYbEqJVTA9y9XH1MyyYRBWyEQstvVJ3KFywfvWCD
+ok   J2.trade-stranger          Custom:111                4TCXfsTs3XCQfs3QxC4qngY5kBrAyXvA7ZcVWFjKPM2ZGvAhy8q4pN2sgrCu2tgkcWfAMWRuGgVaNQQmQ8eh4g1t
+ok   M1.bind                    OK                        5XEWLWgRdkuMaSceHQZskbt6JUQWhoSm3VdtNh9xwZpnC2YcuYScZfPMH3v4q82qLp48c4eYuYjTbfUGaXGjX5yR
+ok   M2.rebind                  OK                        4i15bvUqb8xafVbcGMxaPVhYuSZYy3oFkDncX12BK8aW5AeswGr55wsk4KFbBxtEqx6juYP7suahh2pxGWJq2qfg
+ok   M3.clear                   OK                        2tBHZgzQEfMNjcW6g5GdKAQ79v1CktdKQEkz4yQkDcpXYkSJ1JXqvAWKxMNZZ3ZJgy1c22e7B2vwTf3Fz4P3tFE2
+ok   M3b.clear-again            OK                        fcvkPmzQbkhwTsuQeiRtdtfLkK7SEQnx7NAdmFPkugb2ENcbgjFtGZZAvkUAtw74iv25ebGFZ8DQLqDtk5hnrbn
+ok   M4.bind-stranger           Custom:111                52jb5teDmJjMjhX1iiKCxhhgRZ3gR9hTeGbr4q2EvtCvXkxTXJgWy7QwtE4qvhnrYGZ8Mueh4FSupgUR6DfxR4vq
+ok   M5.clear-stranger          Custom:111                549Fna1X67tpLDyfe7NHuFvuKmndNwHfxSmfHi8YX8hrLPse58pqJoUMUP4qWgtDgoTrqer6P2PnzrATjMjm8QCr
+ok   M6.bind-owner-unsigned     MissingRequiredSignature  38J7sroZVVNoQTsMSyWQt83V7QeFBDSM1LKRWWqw3rrgD2mmSWEj2Xab7eSZdmcPp5jD8Wsz2s3LUPu5TYPo8Rd9
+ok   M6b.clear-owner-unsigned   MissingRequiredSignature  5G5JoWbnHjRebkrXydWEHiPzBQtrpvBAMGav6WdRFKXZpTbsH4Vnjs2MAz3QSLmvZJkpGmqRr611jc8Ha2Fcpjcb
+ok   M7.readonly-pfl            InvalidAccountData        4fcn2zhMY6spZbxfT7eafjdL4BYdwwwcj4nmEsnBLrdjPGrRgZrF5hguQp9rAft3SAuFiPvv6Meg7tk771ShjECB
+ok   M8.readonly-and-unsigned   MissingRequiredSignature  5w5ic8iRQiZD8DZbiYoZS5Ao37HstjyG21w3aUr1HK6zDqwVqPUcFgfxCR16Nd5Xgw7wRak1VdbZBorwRUuGppuR
+ok   M9.ctx-alias-pfl           Custom:109                37fkmB4YoWLgCX5USEF8Cz13YpQhvx7w5Aj5PMVAaXhhAoaYQsnmmqYiVPLKduN5P18PMAhJnU4VAyx3egCKYJaK
+ok   M10.ctx-alias-owner        Custom:109                4Vg5zoqHfKWxgGf54Nuoo5zbpVHs1j6G9uNhYoZY9LfU9obqwgQViTp3xrRFbxV4FZLyK4rgU9eCp4ZmDoF6RXLr
+ok   M11.pfl-is-token-acct      IllegalOwner              2MPpXfd4vMCsUsmoCrdPnxDDjNWj8HG4Jt7k11d8UAPXLYNpuXSGQC8ZYMTGav6GGxK59bb1jBf1RUsWZvburvPs
+ok   M12.pfl-is-market          InvalidAccountData        2UKSGbXCGmFHy7EYzGQyY2sQCbPhtRFBZkpgKfPmzp6AdX4UZu8h9PzBSaq3V3WMxHB2ZiV6FhvDnAiy57fbJqw2
+ok   M13.pfl-zero-exact         Custom:100                4DkK2mxHNgzfjnHuHt6Xh955Zn816Lu44AENDumJ8HwHuJE8gmXvPApxdWHymJNPNzPkyeuVpk9ehzFhKdFXJhPY
+ok   M14.pfl-zero-oversized     InvalidAccountData        2QcppgQ3sk8cfvkpMPvnmL7YQC7TP8CF8LcDXE6MconLwfkPcUKur3SgKXSkDzw47eFQeH13JZUtQUfzsE1Lwotd
+ok   M15.one-account            NotEnoughAccountKeys      VGhkn9X7RY8pp4N6C3fuiG4aHwYt4MgSAGH5JTrDpjUDtuh3q9QyMJYwnWDqqu6VpXyBV3724XDDMteuhtSBKRE
+ok   M16.extra-trailing         OK                        2JyVG8K7M1Mi3t6jn66wKcHBw2ES5S6AzuUqTeJbpujXjTA1dUv4zHvangvhx9QbfEH9ZXZ7ZbnBWnkDs24x37i1
+ok   M16b.clear                 OK                        3iGdGZbSecSFTBn89rf1jtChsZtxWPvZgTMsiM2CuwGuLq3Ro4RhPeziW7awJ6bbLgJ3vnepanjSpnBJ7Vkrb3oE
+ok   M17.twm-unbound            Custom:131                2DGyK485szNuqpZsjatzAxFq7zewFMvXWiYfqruVXBpv7eWBY3gwVhR6451nbczeUJmt4Ncfg2G692DsYrdHVE2
+ok   M17.cpi                                              2DGyK485szNuqpZsjatzAxFq7zewFMvXWiYfqruVXBpv7eWBY3gwVhR6451nbczeUJmt4Ncfg2G692DsYrdHVE2
+ok   M18.bind-memo-ctx          OK                        64CMYDMi3g683scxEqrjtzQMihkho9VS5ZzLyo6Se4sVRaA5H4GF2pyi6kNSE6XMtrbChSqtpcBs8TehtJKJce6h
+ok   M19.twm-wrong-ctx          Custom:131                f9E8kmLpdgz7oo8Vixz4rjVRnNuKvQgdQ9LdmPccKqjyHMqxamZj1nd6eLJbfEJvudBkQ2dboyf7LT2dtaHaL8x
+ok   M19.cpi                                              f9E8kmLpdgz7oo8Vixz4rjVRnNuKvQgdQ9LdmPccKqjyHMqxamZj1nd6eLJbfEJvudBkQ2dboyf7LT2dtaHaL8x
+ok   M20.twm-bound-ctx          InvalidInstructionData    pzzQKQ5Sa6gxrzCyuJ9ab9shwtmYt7zfrhqq8BfuNeCXWTQkN37K9JfobVSE4JUanRQ38KvC1CM591rRLbJG5h6
+ok   M20.cpi                                              pzzQKQ5Sa6gxrzCyuJ9ab9shwtmYt7zfrhqq8BfuNeCXWTQkN37K9JfobVSE4JUanRQ38KvC1CM591rRLbJG5h6
+ok   M21.clear                  OK                        571QRbejfNw4NTT6s5DzBmbc8UECYS7nZTC3UE2iEa7mZMaggn4vnaUAZVZT5kE7PPprrApp1Vx4YZTRinvK1B8F
+ok   M22.twm-after-clear        Custom:131                4xsCTPyhemZB2jgwNZ86jkca6MR8ejV85AZyuhVx13rnpgzfX6uxo6eHSgyUkiHxxZ6ou4cyyfaoaYbBEqfFeQbi
+ok   M22.cpi                                              4xsCTPyhemZB2jgwNZ86jkca6MR8ejV85AZyuhVx13rnpgzfX6uxo6eHSgyUkiHxxZ6ou4cyyfaoaYbBEqfFeQbi
+ok   J4.withdraw                OK                        2TBTcntr8wmb4pu9x2tNj4cmXQDQwDb4b6x94Q5M7zDu3RvftxHQETDCe3auowiR2AGH3VbYoqSVhk3p85nKR7b3
+ok   J4b.withdraw-stranger      Custom:111                oy3i9dDoeirfb96s3fxL4dU6aBaffhpG4NorPZftEYrVogKENineeWFTqMFMUNJw3tzVrSFxwyVnDYUADWztuxM
+ok   J4c.withdraw-all-open      Custom:108                2RNEsMzDdynrS8aH5H2mKuau5rmDiqzLGgpfqEg5fBpVc344QMdViQwyTAGX7bNQX3scQQ3MpHhVAjAachShaPmj
+ok   J4d.withdraw-unrefreshed   Custom:122                5ZYgBkX44mov3vg7S7FKkH9cBSdaNPPfW6R6TM27u2UmLzVTp8ouotnTZGjtPr7Pi5e9RZsM1hQcixyqSaGRDDbh
+ok   W1.fresh                   Custom:105                6JuAJrM2WkE6XUtpFpNJNq589oscxFXiynoYvZmXATsyMG5svZ7JyKJ5qDiCXuuhofrTc7BhsK6zKJSC3RhdNJM
+ok   W2.readonly                InvalidAccountData        2K7JXstvgyyp5uwteWaZJf85tUdMe4YmZHvLssEjQCL6contb2KQd2Pf3AbECbE9FmtyLcSVCWBJwK2y8y4gq5mr
+ok   W3.portfolio-as-market     InvalidAccountData        5CFHrf99aHts1VbAAYcNgqPmnXAYhoaKK2MpMadCmyHWp2V2qWVJbEiVn7vAkYew17nSPTMCjL9Td6GFko6k1XcC
+ok   W4.dex-as-market           InvalidAccountData        2VBbwViZ3eaW46wGDA1QgVBTVFFynZHkCZ9b7fyKc5Mh7F9Xo5oaqAM1giaog3icpk2VF5rk4JHBHamBkC3HWs9g
+ok   W5.token-acct              IllegalOwner              35w4rooFVyeHg62Yn5edVKkwPvy2ZFHKc6A5iXP2anW9ypjjNw9dYjtGHfPvW5BkqCyRAGvyHmU9b1srNktnYNKs
+ok   W6.zero-oversized          InvalidAccountData        2XU5WdjrDoF3GcL1C6rqdu5T8UvFjpRQdRweMGqtmnuegwxZHf2j7dqK5fNAGo12in7nK89U3K4TcGE1VHnh8fz8
+ok   W7.no-accounts             NotEnoughAccountKeys      c8o6zWEjQb3YhdLR2LPmphoypqBTRx96QkoQyeua6CowSWTqNVE9E9x2DbRucEnDjBALcUp9Aktkd8mUciR1rDK
+ok   W8.start                   OK                        5uDapafGqBcQ4Nx3yQXiJfM51SeJ7QUXMGchz8BjW53Fccg7JcHcWBpxWHe4EEpfLDYpAhCDhar9Bfx22ueTWVZM
+ok   W9.again                   Custom:101                zGTnpPxhTtdcLtgrvw34wzGvMCN8oG9rm8NVxrabE57Qh2q5tBUdUq9ENXpqLTU1wQebGpFLQzC6F2dSbu8bKAt
+ok   W10.oracle-in-winddown     Custom:101                39pmrcFvbbKipkENzyRPTA53jtTmV44m4GpY4imh3kHFPmM7QsH8VWkfTAJJsmXxqbT3d7DB5aJPzHLMU3g9WuKw
+ok   W11.open-in-winddown       Custom:101                3j6rLo2t2p8GdCuHu1D6mGMTkjcuwphDmbk2y5nKxXYWM4nNHwJMSB1H5ay4U8gN4PQAF7yAkXTzv3Y6SywyUoMG
+ok   R0.resolve-early           Custom:118                5cvS5WSyetXUL9EhuMkm3bQagYSAPc3k858Q9o9dWw1AKi8eq6GsBi7L1xEG5CmMXAUUYNJAzkJ3QQLpy8h3qLEC
+ok   R1.clear-alice             OK                        3cN2NgqvcZ2ui7KPa98fP31kxeqkL7WEAdxxVAwCL4iuGwQ2MV8BEbiTbYonTR9kUW1pmLWmRFSsMNGDKRZcEJBj
+ok   R1.clear-bob               OK                        46jGdLVFP3xHcG9uArvub8anegzZmUyrhcJ6XMXdMnocyQuqApTYgvTE8zKYAsep5zvuwZRtrzmx5nYtqUwx2sNY
+ok   R2.resolve                 OK                        5vU7F6D3YT99GzsLwWdRPrkwMbnEF9F8mVyhNatXLjB12TnUCD8K92G8tVTQE3xTbp3di1HuAowGiseYTaF5gfBN
+ok   R3.start-after-resolve     Custom:101                TsopvtkMdv7xanoMxvs2JJrB4pLxZSdJ1MBTsXJBS8Ee27PVb9HvkqkPTM5VDamrF8ioKj3Xzc5Y978q9ipygrb
+ok   R4.claim-alice             OK                        yUyzuv2qzLVxxWKeRMCbvM6X4uLf7TRz6cPVrogQ2fqbYsKX9Ls1Fcy2otmcWPj1m3xQhLeDAR1Y5okbLZBZDcB
+ok   R4.claim-bob               Custom:125                2bLCXYcwRg1N5zf8ffGcjaFzANLFrBdm8mmZi46B1GeF4JDFGfqeQ1WEL4tm4t2DMPKf5T1zqxLjJkvAJi8ic7qo
+ok   R5.close-nonempty-alice    Custom:119                BFs9vHubTB1UgQpdS4RQgubBiMDSXx8VFRWnV2kKqSjuQw4iMCUmdHB8VbtvVCvaeZ7CMiPv7HWHQT1Kf4uJNpj
+ok   R5.withdraw-alice          OK                        4AJ83azCqWP173XtSFBfG1xVpYSDBefai35wrfwPr6aRvaaDfe9VfPdo2LPvCcMh5J9GcXsWHrUNjGFJ3KPcGC8P
+ok   R6.close-stranger-alice    Custom:111                26eu46FrEJJTA3saapLFaEsAL1R7FdnPrts9r2LQxurWMH7gjD8mYbTo3q1rvEfuZmZQ92aEpLuzm77z8HFC1yUa
+ok   R6.close-alice             OK                        tgCs6E7Xz4agXCCeCodnVjv1sH1Lt71XCyyHeK2MrJeufMFrX1kGgoQ4KMUyZ94NR3dsVELykjuW17qxwPt39fL
+ok   R5.close-nonempty-bob      Custom:119                3197ktENY8Yd1riNRsT9258D6iFeM9hKQ8uSntoBNTaqjsGhVYitnChW2yteqB2D7zzN75uQqatfXCc3TkMphcpE
+ok   R5.withdraw-bob            OK                        38T5KhQre9nymAC21Y3y6KXEet8d4AHib99KWYKKrGqGeVxparsCqa872sixHMk71FAUzpB6Jkc51oJth2wKRS8E
+ok   R6.close-stranger-bob      Custom:111                5P4N2T4qG5BDc2DmVp86neVC3rLk6kBpFDvukDvXPa4XyeG3YR2CYL4Vp4WnqMzEZ7UwT3nTeoxvcMYPx2WV5qP9
+ok   R6.close-bob               OK                        31EzVGfQydGgsAP6Be5eAXDmjZKa8dCGgM8tA8EdbiXdeFShVggQVMNkQQNnHnYpZFxeZAdy4CkrKq7KGh2UiRR5
+ok   R7.close-market            OK                        3DBt3v4W3nwtXmfiE3qgr2AKnHGnLJHx4CMWZwrXDu658RjTDWUm8mCWNEw2XYnujohfY2f1pygGDqBb1FPPJKdJ
