@@ -21,4 +21,6 @@ op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / o
 24	DepositBuffer	yes	YES (shared parameterized Impl.depositHandler)	- (as op 6)	a8aa05c
 25	WithdrawBuffer	yes	no	#3 CPI	aa0c6af
 *	(all)	-	-	#13 generic entry/verify_prefix not compilable (parsePrefixStrict/checkSpecs) -> each port hand-writes parsing + unroll list	61e4f58
+*	(all)	-	-	#14 Pubkey == slow -> hand pubkeyEq; SPL thms Fin-n / classic only (refines #3 / #8)	a8aa05c
 *	(all)	-	-	#3/#8 not closed by SplTransferCall: transferSlots / SplPostSpec / spl_after_post are Fin n + VerifiedCpiHandler2-only and classic-SPL, so a named-slot CpiUpdate2 port re-proves peel + SPL post locally (AVSC +548); #14 (new) Pubkey == lowers to a stack-spilled BEq helper, ports hand-write word-wise pubkeyEq	a8aa05c
+*	(all)	-	-	#14 Pubkey == slow -> hand pubkeyEq; SPL thms Fin-n / classic only (refines #3 / #8)	a8aa05c
