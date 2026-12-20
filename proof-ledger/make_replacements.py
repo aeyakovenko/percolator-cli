@@ -3827,6 +3827,13 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 # No row changes, nothing re-pinned: the 4 new Core promises (BooksTrace / BooksExact / WithdrawSafe7 / OracleOk) are over
 # coreModel (private Percolator.AuditSvm DSL, unlinked to Core.Dispatch / ELF), so they restore no ledger row.
 
+# ---------------- fad1533..4b9f90e (P29 H1 "#247 pivot to REAL Core.dispatch"): AuditChecker rewrite + AuditCheckerNeg
+# fixtures; AuditSvm (toy coreModel) deleted; Core/{Impl,Audit,Proofs,Abi}/Core.lean now ops 14 + 22 on Core.dispatch ----------------
+# Review: proof-ledger/REVIEW-4b9f90e.md. No program module, Verify file or manifest touched -> ELF unchanged, Verify 59,518 +0.
+# Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER. No row changes, nothing re-pinned:
+# StartWindDown / SetPortfolioMatcher frames do not state globalInv, so token2022_{startWindDown,setPortfolioMatcher}_preserves_globalInv
+# (ca1d7ab REMOVED, WEAKER) stay as is; the C0 funds promises (BooksTrace / BooksExact / WithdrawSafe7 / OracleOk) were deleted.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
