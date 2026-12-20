@@ -3943,6 +3943,15 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (type_of% 
                           "PromiseCoreCompiledBridge.genesis_initDex_trace_globalInv"], "EQUIVALENT",
         _P33G + "Form: " + _how + ". || prior " + _v + ": " + _r[:400])
 
+# ---------------- 43e8f52..8ec3d6a (P34 H1): Cash/Withdraw promise tightening (vault/mint pins in P5/P8/P10, full SPL
+# delegate authority, classic-SPL scope docstrings, Promise 11 DepositInsuranceRejectsUnsigned + NV, token legs in P8/P10 NV,
+# Op 6/8 Impl mirrors checkDexVaultAndMint, Op 7 put-order swap) ----------------
+# Review: proof-ledger/REVIEW-8ec3d6a.md. Verify 60,064 +0; no program module / pin / emitter touched (ELF unchanged by
+# construction). Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER. No row changes,
+# nothing re-pinned: core_deposit{,Insurance}_ownerPin stay WEAKER (mint/vault owner = tok extracted then dropped at
+# Core/Proofs/Cash:1134/1217; classic-SPL chain domain only; S12 Token-2022 LOST untouched); Core op 7 rows need forward
+# existence. Core opcode coverage 5 / 21 (11 promises).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
