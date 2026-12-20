@@ -1,0 +1,14 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"type": "path",
+   "scope": "",
+   "name": "«lean-audit-core»",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../..",
+   "copy": false,
+   "configFile": "lakefile.toml"}],
+ "name": "abirun",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

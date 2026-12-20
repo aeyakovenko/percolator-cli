@@ -23,6 +23,15 @@ def SolvencyTrace (W : World) (p : Key) : Prop := ∀ db post, SystemSolvent p d
 system solvent -/
 def BankruptNV : Prop := ∃ W p ix db post, ix.prog = p ∧ coreAll2 W ix db = .ok post ∧ opOf ix = 112 ∧ SystemSolvent p db ∧
   SystemSolvent p post ∧ u64At (post (ix.key 0)) 128 = 0 ∧ u64At (db (ix.key 0)) 128 < u64At (post (ix.key 0)) 112
+/-- "USERS ARE COVERED" over the faithful parts: every Dex's totalCapital covers its portfolios' capital + locked margin
+on every trace of the slice with RefreshLeg and the bankrupt settle (with SystemSolvent: the vault covers it) -/
+def CapLockTrace (W : World) (p : Key) : Prop := ∀ db post, CapLockLedger p db → Reach W p (coreAll2 W) db post → CapLockLedger p post
+
+/-- non-vacuity: a RefreshLeg run on a ledger-holding state that debits a loser's capital from totalCapital and moves
+capital into the lock keeps the ledger -/
+def CapLockNV : Prop := ∃ W p ix db post, ix.prog = p ∧ coreAll2 W ix db = .ok post ∧ opOf ix = 10 ∧ CapLockLedger p db ∧
+  CapLockLedger p post ∧ u64At (db (ix.key 2)) 16 < u64At (post (ix.key 2)) 16 ∧ u64At (post (ix.key 0)) 96 < u64At (db (ix.key 0)) 96
+
 /-- non-vacuity, RefreshLeg moving the buckets: a settle that repays fronting (insurance up) and one that fronts a
 winner (insurance down), each keeping the system solvent -/
 def RefreshNV : Prop :=
@@ -35,7 +44,8 @@ def RefreshNV : Prop :=
 the whole slice the header ledger and op 7's IM with the ledger discharged -/
 def AuditAll2 : Prop := AuditAll ∧ (∀ W p, LedgerTraceAll W p) ∧ (∀ W p, WithdrawSafeTrace W p)
 
-/-- ... plus SYSTEM SOLVENCY on every trace with the bankrupt settle, and the ledger's and the bankrupt branch's witnesses, and RefreshLeg moving the buckets -/
-def AuditAll3 : Prop := AuditAll2 ∧ (∀ W p, SolvencyTrace W p) ∧ BankruptNV ∧ LedgerNV ∧ RefreshNV
+/-- ... plus SYSTEM SOLVENCY on every trace with the bankrupt settle, and the ledger's and the bankrupt branch's witnesses, RefreshLeg moving the buckets,
+and the capital + lock ledger on every trace -/
+def AuditAll3 : Prop := AuditAll2 ∧ (∀ W p, SolvencyTrace W p) ∧ (∀ W p, CapLockTrace W p) ∧ BankruptNV ∧ LedgerNV ∧ RefreshNV ∧ CapLockNV
 
 end Audit

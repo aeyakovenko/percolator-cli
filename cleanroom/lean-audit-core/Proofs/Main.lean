@@ -26,23 +26,8 @@ theorem books_core {W : World} {ix : Ix} {db post : Db} (r : core W ix db = .ok 
   · exact (lq_prom h).2.2.2.1 B
   · exact (tr_prom h).2.2.2.2.1 B
 
-theorem cap_other {p q : Key} {db post : Db} (hq : q ≠ p) (h : OwnRule q db post) (L : CapLedger p db) : CapLedger p post := by
-  intro d hD fs nfs hfs
-  have keep : ∀ k, (post k).owner = p → rd (post k).data 0 4 ≠ 0 → (post k).data = (db k).data ∧ (db k).owner = p := by
-    intro k ho hm
-    by_cases o : (db k).owner = p
-    · exact ⟨(h.keep hq o).2, o⟩
-    · exact absurd (rd_zero (h.newly ho o) 4 0) hm
-  have kd := keep d hD.1 (by rw [hD.2.2]; simp [DEX])
-  have pre : ∀ f ∈ fs, (post f).data = (db f).data ∧ isPflA p (db f) ∧ keyAt (db f) 24 = d := fun f hf => by
-    have hP := (hfs f hf).1
-    have kf := keep f hP.1 (by rw [hP.2.2]; simp [PFL])
-    refine ⟨kf.1, ⟨kf.2, kf.1 ▸ hP.2.1, kf.1 ▸ hP.2.2⟩, ?_⟩
-    have := (hfs f hf).2; simp only [keyAt, kf.1] at this ⊢; exact this
-  have Lp := L d ⟨kd.2, kd.1 ▸ hD.2.1, kd.1 ▸ hD.2.2⟩ fs nfs fun f hf => ⟨(pre f hf).2.1, (pre f hf).2.2⟩
-  have : (fs.map fun f => capOf (post f)) = (fs.map fun f => capOf (db f)) :=
-    List.map_congr_left fun f hf => by simp only [capOf, u64At, (pre f hf).1]
-  rw [this]; simp only [u64At, kd.1]; exact Lp
+theorem cap_other {p q : Key} {db post : Db} (hq : q ≠ p) (h : OwnRule q db post) (L : CapLedger p db) : CapLedger p post :=
+  capg_other (g := capOf) (fun a b h => by simp only [capOf, u64At, h]) hq h L
 
 theorem cap_core {W : World} {ix : Ix} {db post : Db} (r : core W ix db = .ok post) (L : CapLedger ix.prog db) :
     CapLedger ix.prog post := by

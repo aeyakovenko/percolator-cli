@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""gen.py: raw/<elf>.json (refresh case inputs + real ELF outcomes) -> AbiL/Rf<elf>.lean (data) + AbiL/Rf<elf>Check.lean
-(one #guard per case). Adapted from lean-audit-ins/abi/gen.py."""
-import json, re, sys
+"""gen.py: raw/<elf>.json and raw/tr-<elf>.json (RefreshLeg / Trade case inputs + real ELF outcomes) -> abi-core/run/AbiRun/
+Rf<elf>Main.lean and Tr<elf>Main.lean: the harness, the cases and a main that checks each (`lake build` in abi-core/run,
+then .lake/build/bin/rfcheck, trcheck). Adapted from lean-audit-ins/abi/gen.py."""
+import json, os, re, sys
 CODES = {"InvalidInstructionData": 3, "InvalidAccountData": 4, "AccountDataTooSmall": 5, "IncorrectProgramId": 7,
          "MissingRequiredSignature": 8, "AccountAlreadyInitialized": 9, "NotEnoughAccountKeys": 11, "IllegalOwner": 18,
          "ArithmeticOverflow": 24}
@@ -14,22 +15,44 @@ def code(err):
 def owner(o, prog):
     o = o.replace("hex:", "")
     return prog if o == "$prog" else ("00" * 32 if o == "system" else o)
-MAT = """/-- the case's accounts, read once (the stage runner below re-reads them from this table) -/
-def mat (ks : List Key) (db : Db) : Db :=
-  let t := ks.map fun k => (k, db k)
-  fun k => match t.find? (fun p => p.1 == k) with
-    | some p => p.2
-    | none => db k
+MAT = """/-- the case's accounts as a table: built in `runAllM` (whose result is not a function, so the compiler cannot move
+the table under the lookup's key argument and rebuild it per read) -/
+def lookup (t : List (Key × Acct)) (db : Db) (k : Key) : Acct :=
+  match t.find? (fun p => p.1 == k) with
+  | some p => p.2
+  | none => db k
 def runAllM (Wd : World) (ks : List Key) : List (H × Ix) → Db → Except Nat Db
   | [], d => .ok d
   | (h, ix) :: hs, d => match run Wd h ix d with
-    | .ok d' => runAllM Wd ks hs (mat ks d')
+    | .ok d' =>
+      let t := ks.map fun k => (k, d' k)
+      runAllM Wd ks hs (lookup t d')
     | .error e => .error e
 /-- Impl.coreLT with Trade's stages run by `runAllM` (Impl.tr11 = trWith (runAll Wd) Wd) -/
 def trM (c : CaseIn) : Except Nat Db :=
   let ix := mkIx c
   if ix.data.size ≥ 1 ∧ rd ix.data 0 1 = 11 then Impl.trWith (runAllM idW (c.accts.map fun a => keyOf a.key)) idW ix (mkDb c)
   else coreLT idW ix (mkDb c)
+
+/-- the table reads as the state it was built from -/
+theorem lookup_eq (ks : List Key) (d : Db) : lookup (ks.map fun k => (k, d k)) d = d := by
+  funext k; unfold lookup; split
+  · next p h =>
+    have e := List.find?_some h; have m := List.mem_of_find?_eq_some h
+    simp only [List.mem_map] at m; obtain ⟨k', -, rfl⟩ := m
+    simp only [beq_iff_eq] at e; subst e; rfl
+  · rfl
+theorem runAllM_eq (Wd : World) (ks : List Key) : ∀ hs d, runAllM Wd ks hs d = runAll Wd hs d
+  | [], _ => rfl
+  | (h, ix) :: hs, d => by
+    simp only [runAllM, runAll, bind, Except.bind]; split <;> simp_all [lookup_eq, runAllM_eq Wd ks hs]
+/-- THE DIFFTEST RUNS IMPL: the harness's runner is Impl.coreLT -/
+theorem trM_eq (c : CaseIn) : trM c = Impl.coreLT idW (mkIx c) (mkDb (c)) := by
+  unfold trM; dsimp only; split
+  · next h =>
+    have hr : runAllM idW (c.accts.map fun a => keyOf a.key) = runAll idW := funext fun hs => funext (runAllM_eq idW _ hs)
+    rw [hr]; unfold coreLT; rw [if_neg (by omega), h.2]; rfl
+  · rfl
 """
 S = lambda s: '"' + s + '"'
 def gen(elf, rows, known, mod=None, fn="coreL", imp="Impl.Refresh"):
@@ -56,14 +79,31 @@ def gen(elf, rows, known, mod=None, fn="coreL", imp="Impl.Refresh"):
     out += ["", "end AbiL"]
     harness = open("abi-core/Harness.lean.in").read().replace("coreL idW", fn + " idW").replace("import Impl.Refresh", "import " + imp)
     if fn == "coreLT":
-        # Trade runs as stages; Db is a function, so the harness materialises the case's accounts between stages
-        # (same stage lists and head as Impl.tr11: `trWith` over another fold) to keep evaluation linear
+        # Trade runs as stages; Db is a function (each write a closure), so the harness reads the case's accounts into a
+        # table between stages (trWith over runAllM, proved equal to Impl.coreLT by trM_eq) to keep evaluation linear
         harness = harness.replace("def check (c : CaseIn) : Bool :=", MAT + "\ndef check (c : CaseIn) : Bool :=")
         harness = harness.replace("coreLT idW (mkIx c) (mkDb c)", "trM c")
     body = "\n".join(out[2:-2])
     open(f"AbiL/{mod}.lean", "w").write(harness.replace("end AbiL", "") + "\n" + body + "\n\n" + "\n".join(guards) + "\n\nend AbiL\n")
 if __name__ == "__main__":
+    os.makedirs("AbiL", exist_ok=True)
     known = json.load(open("abi-core/known.json")) if len(sys.argv) > 1 else {}
     for elf in ["85709e4"]:
         gen(elf, json.load(open(f"abi-core/raw/{elf}.json")), known.get(elf, {}))
         gen(elf, json.load(open(f"abi-core/raw/tr-{elf}.json")), known.get("tr-" + elf, {}), "Tr" + elf, "coreLT", "Impl.Tr11")
+
+# native runners (abi-core/run: `lake build trcheck rfcheck`; the interpreted #guards are minutes per case)
+import re as _re
+for _mod in ["Tr85709e4", "Rf85709e4"]:
+    _s = open(f"AbiL/{_mod}.lean").read()
+    _names = _re.findall(r"^def ([a-z0-9_]+_c\d+) : CaseIn", _s, flags=_re.M)
+    _body = _re.sub(r"^#guard.*$", "", _s.rsplit("\nend AbiL", 1)[0], flags=_re.M)
+    _main = ("\nend AbiL\n\ndef _root_.main : IO UInt32 := do\n  let cs : List AbiL.CaseIn := [" + ", ".join("AbiL." + n for n in _names) + "]\n"
+             "  let bad := cs.filter fun c => !AbiL.check c\n  for c in bad do IO.println s!\"MISMATCH {c.name} model {AbiL.modelOut c}\"\n"
+             f"  IO.println s!\"{_mod}: {{cs.length - bad.length}}/{{cs.length}} pass\"\n  return (if bad.isEmpty then 0 else 1)\n")
+    open(f"abi-core/run/AbiRun/{_mod}Main.lean", "w").write(_body + _main)
+# the runners carry the harness, the cases and the checks; the interpreted #guard copies are not kept
+import os as _os
+for _mod in ["Tr85709e4", "Rf85709e4"]:
+    _os.remove(f"AbiL/{_mod}.lean")
+_os.rmdir("AbiL")

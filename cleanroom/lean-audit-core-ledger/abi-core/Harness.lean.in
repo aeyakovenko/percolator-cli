@@ -1,6 +1,6 @@
 import Impl.Refresh
 import Impl.Fixtures
-/-! ABI difftest harness (copied from lean-audit-ins, RefreshLeg only): a case (the AnTT case sets' inputs) and the real ELF's outcome (frozen InsuranceModule ELFs in
+/-! ABI difftest harness (copied from lean-audit-ins; Core RefreshLeg / Trade): a case (the AnTT case sets' inputs) and the real ELF's outcome (frozen InsuranceModule ELFs in
 the LiteSVM harness, abi/run_elf.py); the model runs the case against a do-nothing Core and must give the same error
 code, or on success the same lamports for every account and the same bytes for every module-owned account. -/
 namespace AbiL

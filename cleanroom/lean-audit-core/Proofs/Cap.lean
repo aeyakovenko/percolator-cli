@@ -165,6 +165,25 @@ theorem capB_of {p : Key} {ix : Ix} {db d1 post : Db} {es : List E} {S TI : List
       (TI.map fun i => capOf (q (ix.key i))).sum + (TI.map fun i => u64At (q (ix.key i)) 16).sum := fun q => sum_map_add _ _ _
   rw [e post, e db, lk]; omega
 
+/-- other programs keep a `g`-ledger (they can't write Core's accounts) -/
+theorem capg_other {g : Acct → Nat} (hg : ∀ a b : Acct, a.data = b.data → g a = g b) {p q : Key} {db post : Db} (hq : q ≠ p)
+    (h : OwnRule q db post) (L : CapG g p db) : CapG g p post := by
+  intro d hD fs nfs hfs
+  have keep : ∀ k, (post k).owner = p → rd (post k).data 0 4 ≠ 0 → (post k).data = (db k).data ∧ (db k).owner = p := by
+    intro k ho hm
+    by_cases o : (db k).owner = p
+    · exact ⟨(h.keep hq o).2, o⟩
+    · exact absurd (rd_zero (h.newly ho o) 4 0) hm
+  have kd := keep d hD.1 (by rw [hD.2.2]; simp [DEX])
+  have pre : ∀ f ∈ fs, (post f).data = (db f).data ∧ isPflA p (db f) ∧ keyAt (db f) 24 = d := fun f hf => by
+    have hP := (hfs f hf).1
+    have kf := keep f hP.1 (by rw [hP.2.2]; simp [PFL])
+    refine ⟨kf.1, ⟨kf.2, kf.1 ▸ hP.2.1, kf.1 ▸ hP.2.2⟩, ?_⟩
+    have := (hfs f hf).2; simp only [keyAt, kf.1] at this ⊢; exact this
+  have Lp := L d ⟨kd.2, kd.1 ▸ hD.2.1, kd.1 ▸ hD.2.2⟩ fs nfs fun f hf => ⟨(pre f hf).2.1, (pre f hf).2.2⟩
+  have : (fs.map fun f => g (post f)) = (fs.map fun f => g (db f)) := List.map_congr_left fun f hf => hg _ _ (pre f hf).1
+  rw [this]; simp only [u64At, kd.1]; exact Lp
+
 theorem sum_erase (g : Key → Nat) : ∀ {rs : List Key} {r : Key}, r ∈ rs → (rs.map g).sum = g r + ((rs.erase r).map g).sum
   | x :: xs, r, h => by
     by_cases hx : x = r

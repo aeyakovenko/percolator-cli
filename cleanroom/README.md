@@ -11,8 +11,8 @@ Each experiment is a standalone Lake project:
 |---|---|---|
 | [`lean-vc-clean`](lean-vc-clean) | Phase 1: guarded-arithmetic VC test (deposit / withdraw ledger steps: 2 lines each, by omega) | 7cca64b (2026-12-19T20:17Z) |
 | [`lean-audit-ins`](lean-audit-ins) | **Insurance, full coverage**: Svm / Impl / Audit / Proofs + checker; 11 promises + 10 witnesses proved; real-ELF ABI 220/229; (Impl+Audit)/Impl = 1.40x | d06d36a (2026-12-19T21:37Z) |
-| [`lean-audit-core`](lean-audit-core) | **Core slice** (main): faithful withdraw (op 7, 8 legs), RefreshLeg, bankrupt stage; withdraw-IM, capital ledger, bucket solvency on every trace; Audit/Impl ≈ 0.25x | 3d04b20 (2026-12-19T22:46Z) |
-| [`lean-audit-core-ledger`](lean-audit-core-ledger) | Core leg-ledger branch: header ledger (+Clean) on every refresh + trade (modes 0/1) trace | 96a22ed (2026-12-19T23:15Z) |
+| [`lean-audit-core`](lean-audit-core) | **Core slice** (main, final): faithful withdraw (op 7, 8 legs), RefreshLeg, bankrupt stage; withdraw-IM, header ledger, capital+lock ledger, bucket solvency on every trace; Audit/Impl ≈ 0.27x | d86b720 (2026-12-19T23:55Z) |
+| [`lean-audit-core-ledger`](lean-audit-core-ledger) | Core leg-ledger branch (final): header ledger + Clean on every refresh + trade (modes 0/1) trace; trade 33/33 and refresh 43/43 byte-identical vs the real ELFs | f212cbb (2026-12-20T01:07Z) |
 
 ## Layering
 

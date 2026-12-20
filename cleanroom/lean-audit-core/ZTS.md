@@ -147,3 +147,28 @@ Sources (clean room): percolator-antt Core model (perc-showcase src/Core*.antt),
   #guard-ed exactly as hand-computed), Audit/All RefreshNV (+5), Proofs/RfWitness (37, ~25 s kernel): both settles pass
   every check, keep SystemSolvent, and move insurance up / down; rf_conserve's repay and fronting branches reachable.
   audit_complete : AuditAll3 (+ RefreshNV). Checker: Impl 627 (fixtures 135), Audit 126, Proofs 2253.
+- 12-20 00:40Z (b) CAPITAL + LOCK LEDGER ("users are covered") on every trace of coreAll2: Audit CapLockLedger (Σ portfolio
+  cap + lockedMm <= Dex totalCapital), CapLockTrace, CapLockNV (+8). Proofs: CapG / capg_step / capg_of / capg_other
+  generic in the weight (Cap +46, Main -15, cap_other = capg_other capOf); capB_of gives both ledgers for the 5 `core`
+  handlers (call sites: 3 one-token edits each); Proofs/CapLock (223): rf_capl (82, the LARGEST STEP: loss / realized
+  gain / rebalance, hand case split), rf_capL 39, bk_capL 41, capL_012 24, capL_trace; Proofs/CapLockWitness (47, kernel
+  ~100 s): the REPAY fixture's refresh on a ledger-holding state (cap 1e9 -> 5e7, lock 0 -> 5e7, totalCapital 2e9 -> 1.1e9).
+  audit_complete : AuditAll3 = AuditAll2 ∧ SolvencyTrace ∧ CapLockTrace ∧ BankruptNV ∧ LedgerNV ∧ RefreshNV ∧ CapLockNV,
+  axioms [propext, Classical.choice, Quot.sound]. Full build ~2 min incremental.
+
+## FINAL (12-20, PAUSED by the owner: the clean room is an EXAMPLE for the percolator-lean port design)
+- Checker: Impl 627 = handlers 492 (Core 245: op 7 FAITHFUL + deposit / oracle / liquidate / trade-23 TOY; Refresh 197
+  FAITHFUL (lean-vc); Bankrupt 43 FAITHFUL STAGE; All 7) + fixtures 135; Audit 131; Svm reachable 113; Proofs 2556.
+  Audit / Impl(handlers) = 0.27 (kill line 2x): PASS on the audit-surface metric.
+- Proved over every trace: books / capital ledger / owner-only / oracle / LiqSlack (core); header leg ledger
+  (core + refresh); op 7 keeps IM at current marks with the ledger discharged; SYSTEM SOLVENCY = bucket solvency
+  ("the program never owes more than it holds") with refresh + bankrupt settle; capital + lock ledger with refresh +
+  bankrupt settle. Witnesses for each, incl. refresh repay / fronting and the bankrupt write-off.
+- Step signal ~30 lines: CROSSED (recorded, not reinterpreted): rf_capl 82, bk_solv ~60, rf_conserve 59 (stage B
+  40 -> 13 with one generic `payout` helper), rf_solv 45, lq_slack 79.
+- OPEN: (1) winner-haircut promise (K-index ADL) and LiqSlack-bankrupt: DEFERRED, separate user promise;
+  (2) liquidate (op 12) is TOY, op 112 a standalone stage not wired into liquidation; (3) lean-vc's faithful trade
+  (op 11, branch leg-ledger 96a22ed: ledger + Clean over refresh + trade, ABI refresh 43/43 vs frozen ELFs) NOT
+  merged; Clean / LL to move into Audit/Ledger, then coreAll3 (op 11 in the dispatch, promises restated over it);
+  (4) the `core` promises (books, owner-only, oracle) don't cover refresh / settleB; (5) deposit / oracle /
+  liquidate are toys, no ABI difftest for them.

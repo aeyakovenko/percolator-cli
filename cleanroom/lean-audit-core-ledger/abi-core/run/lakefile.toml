@@ -1,0 +1,17 @@
+name = "abirun"
+defaultTargets = ["trcheck", "rfcheck"]
+
+[[require]]
+name = "lean-audit-core"
+path = "../.."
+
+[[lean_lib]]
+name = "AbiRun"
+
+[[lean_exe]]
+name = "trcheck"
+root = "AbiRun.Tr85709e4Main"
+
+[[lean_exe]]
+name = "rfcheck"
+root = "AbiRun.Rf85709e4Main"
