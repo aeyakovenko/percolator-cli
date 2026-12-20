@@ -7,3 +7,4 @@ fad15331	89	194	0/21	toy model, not the real dispatch
 f41ccd79	364	330	5/21	genesis + IM witnesses
 aa0c6aff	720	326	9/21	+ ops 9, 21, 24, 25 direct over dispatch (no Impl mirror; 89 audit lines/op)
 2899161c	1452	326	17/21	+ ops 0, 2, 4, 5, 13, 16, 17, 19 direct over dispatch (no Impl mirror; +732 = 91.5 audit lines/new op; Impl covers 5/17: ops 6, 7, 8, 14, 22)
+61e4f583	1452	326	17/21	ops 14, 22 now compiled from the Impl VerifiedHandler DSL (unroll_handler + kernel rfl); Audit/Impl unchanged; Proofs 11843->11403 (-440) but Verify +541 code; DSL-compiled 2/21

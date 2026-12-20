@@ -4011,6 +4011,23 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # composition. compiled_resolveMarket_counter_frame: Op 16 whole-record post implies cumBadDebtPaid unchanged only under
 # LocalTxSetup + Live (old: AgaveTxBounds, handler-level) -> PARTIAL. Core opcode coverage 17 / 21 (35 promises).
 
+# ---------------- 2899161..61e4f58 (P36 H1): deployed Core Ops 14 / 22 compiled from the VerifiedHandler DSL
+# (SimpleOps.handleStartWindDown / handleSetPortfolioMatcher = unroll_handler (Impl.*Handler.run ..), kernel rfl) ----------------
+# Review: proof-ledger/REVIEW-61e4f58.md. Core ELF pin 113992 B / 1b99d313.. -> 115168 B / 5fcad54f.. (TypedCertifiedCore +
+# TypedCertifiedIndex, consistent); lean-svm pin a35d0e9 unchanged. Checker before re-pin: 19 same, 5 changed,
+# 30 missing-unreviewed, 184 ok, 522 WEAKER. All 35 stale rows trace to 22 pinned names whose statement text and section
+# context are identical at both revs (op14_startWindDown_constructive: ctx differs only in the unused local notation
+# marketInput, Unit -> Fin 1); the only reachable-definition changes are the Op 14 / 22 arm of Core.dispatch
+# (handleStartWindDown, handleSetPortfolioMatcher, windDownAction GONE, Impl.{startWindDown,clearMatcher,bindMatcher}Handler,
+# {market,portfolio,signer}Spec, readKey, slot2, slot3) and, for the 3 certified_core_* rows, expectedElfSize /
+# expectedSha256Hex. Ops 14 / 22 accept the same inputs and write the same bytes (same checks; Op 14 writes the masked
+# word 0 instead of the status byte), Core/Audit is byte-identical, and the legacy raw specs (handleStartWindDown_spec,
+# startWindDown_checked, setPortfolioMatcher_effect, handleSetPortfolioMatcher_spec) keep their statements. Undeclared deltas:
+# both ops now emit sol_log_64(0,0,0,0,0) (Query.Update.run always emits the event) and multi-fault reject codes may
+# reorder. Verdicts carry over unchanged; re-pinned at 61e4f58. Not pinned: WindDown.permissionless lost its
+# commit = patch-status conjunct (now enabled only); windDown_refines + allowed still give the masked-word commit.
+# Checker after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER. Core opcode coverage 17 / 21; DSL-compiled 2 / 21.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
