@@ -4116,6 +4116,24 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # model (apart check), and is derivable from nd + src != dst (TxSlotBundle.key_ne); zero fee is derived (transferFee_zero_of_checks), not assumed.
 # Checker after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
 
+# ---------------- a759fa0..91efa2f (Core-Audit-Slim: e937316 H1 DeclEvent.silent Ops 14/22 + dsl_entry Op 14 + Core/Audit
+# slim; 30a3e3e H2 pubkeyEq4 + hDistinct derivation + Core ELF 115,136 B 7175df5d + Core/AUDIT.md; 91efa2f AUDIT.md notes) ----------------
+# Review: proof-ledger/REVIEW-91efa2f.md. 24 replacement names went stale (37 rows: 5 changed + 32 missing): all 24 are
+# statement-identical and section-context-identical; the only reachable-definition changes are Impl.{startWindDown,
+# clearMatcher,bindMatcher}Handler (VerifiedHandler -> DslEvent.VerifiedHandlerEv, `event := 0,0,0,0,0` dropped = silent:
+# the trailing sol_log_64(0,0,0,0,0) is gone; writes / reads / guards identical), SimpleOps.handleStartWindDown (unpack1 +
+# unroll_handler -> dsl_entry; parsePrefixFlat proved = parsePrefixStrict upstream), Impl.checkDexVaultAndMintQuery
+# (local pubkeyEq -> DslArith.pubkeyEq4, same body word for word; pubkeyEq deleted) and, for the 3 certified_core_* rows,
+# expectedElfSize / expectedSha256Hex (115,280 e6438d27 -> 115,136 7175df5d). Re-pinned for fingerprints only; verdicts
+# unchanged. Strict restore checked and refused: TypedTokenOwnerPin.core_{deposit,depositInsurance,withdraw}_ownerPin (the
+# slimmed Deposit{Collateral,Insurance} / WithdrawCollateral promises now carry vaultCustody = tok in {SPL, T22} + mint / vault
+# owner = tok, but only for serialized chain txs under LocalTxSetup + VaultLive + pid != T22, not for any input / SvmState
+# as at 1fe22d9: PARTIAL). Core/Audit (not ledger rows): 41 promises + 41 NVs, same names, none deleted; Ops 6/7/8 gain
+# custody (+ vaultFrame4 on 6/8), Op 14 gains RefinesEv; SetMatcherOwnerOnly's two explicit frame conjuncts (old
+# Audit/Core.lean:63, :73) are dropped and only implied by the new RefinesEv conjuncts (Outcome/commit, + Live): moved, not
+# weakened, but no longer stated (review section 1).
+# Checker after (at 91efa2f): 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER (= a759fa0).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
