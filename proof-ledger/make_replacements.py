@@ -4067,6 +4067,29 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # ACC_MEM_LO, not for any input / SvmState as at 1fe22d9 (PARTIAL). Core opcode coverage 20 / 21; DSL-compiled 5 / 21.
 # Verify 60,767 -> 61,377 (+610 raw, +591 code). Checker after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
 
+# ---------------- a8aa05c..68dc15a (dsl-op7): deployed Core Op 7 WithdrawCollateral compiled from Impl.Withdraw raw
+# Query.CpiUpdate2 withdrawAction (fields projected from a VerifiedCpiHandler2 record with specs = [] / distinct = []) +
+# PDA-signed SplTransferCall; the 8-leg freshness walk is the hand-written Kernels.checkAllLegsFreshLoop passed as the
+# CpiUpdate2 `clock` argument (withdrawClock); hand-written body and the Op 7 mirror deleted ----------------
+# Review: proof-ledger/REVIEW-68dc15a.md. Core ELF pin 115280 B / f0449db0.. -> 115280 B / e6438d27.. (same size, new sha;
+# TypedCertifiedCore + TypedCertifiedIndex consistent; other 11 ELFs unchanged); lean-svm pin a35d0e9 unchanged.
+# Core/Audit byte-identical. Checker before re-pin: 19 same, 5 changed, 31 missing-unreviewed, 183 ok, 522 WEAKER.
+# All 36 stale rows trace to 23 pinned names whose statement text and section context are identical at both revs; the
+# only reachable-definition changes are the Op 7 arm of Core.dispatch (handleWithdrawCollateral, Impl.{WithdrawRead,
+# WithdrawSlot, checkTokenProgQuery, withdrawClock, withdrawCompute{,Run,Spec}, withdrawTransferCall,
+# withdrawCollateralHandler, withdrawAction}; Kernels.checkDexVaultAndMint leaves the Op 7 closure) and, for the 3
+# certified_core_* rows, expectedSha256Hex. Single-fault AND multi-fault reject order identical (same checks, order, codes,
+# PDA seeds [TAG_DEX_VAULT, dex, bump], CPI args); the freshness loop only reads, so hoisting the header / dex word reads
+# before it is equivalent. Only internal: the 3 underflow checks now precede all 3 writes, dead requireNonDup x3 dropped,
+# dead checkedSub64 after the amount <= capital require. No sol_log_64. Public Verify / Core statements: only additions
+# (withdrawAction_bounded, withdrawAction_read_eval_ok_iff, withdrawCompute_eval_ok_iff) and the obsolete-by-construction
+# Core.Proofs.withdrawCollateral_handler_refines_dispatch deleted (unpinned). Verdicts carry over unchanged; re-pinned at
+# 68dc15a. Strict restore checked and refused: TypedTokenOwnerPin.core_withdraw_ownerPin (withdrawAction_read_eval_ok_iff
+# exports tok in {SPL, T22} and mint / vault owner = tok, but on Query.Inputs only; handleWithdrawCollateral_complete's
+# Authorization is unchanged and covers serializeTxWithCpi at ACC_MEM_LO, not any input / SvmState as at 1fe22d9: PARTIAL).
+# Core opcode coverage 20 / 21; DSL-compiled 6 / 21. Verify 61,377 -> 62,207 (+830 raw, +821 code).
+# Checker after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):

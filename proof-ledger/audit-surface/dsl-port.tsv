@@ -4,7 +4,7 @@ op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / o
 4	UpdateOracle	yes	no	#5 checked arith (DslArith landed upstream, pre-pin)	2899161
 5	InitPortfolio	yes	no	#7 create	2899161
 6	DepositCollateral	yes	YES (Impl.Cash raw Query.CpiUpdate2 + SplTransferCall; runVault7, definitional, no unroll_handler)	- (#13 sidestepped by dropping VerifiedCpiHandler2 AccountSpecs; #3/#8 sub-gap below)	a8aa05c
-7	WithdrawCollateral	yes	no (DSL mirror model only; omits checks)	#1 leg loop (freshness), #3 CPI	0686163
+7	WithdrawCollateral	yes	YES (Impl.Withdraw raw Query.CpiUpdate2 withdrawAction, fields from a VerifiedCpiHandler2 record with specs/distinct = []; PDA SplTransferCall; freshness walk = hand-written Kernels.checkAllLegsFreshLoop passed as the clock arg)	#1 leg loop NOT closed (kernel loop in clock hook; DslLoop post-pin, unused), #11 trailing markets by hand, #3/#8 PDA post re-proved locally, #13 (VCH2 layer decorative), #14 (2nd workaround: checkTokenProgQuery w/ in-Impl proof), #15/#16 below	68dc15a
 8	DepositInsurance	yes	YES (shared parameterized Impl.depositHandler)	- (as op 6)	a8aa05c
 9	WithdrawInsurance	yes	no	#3 CPI (PDA-signed out)	aa0c6af
 10	RefreshLeg	yes (weak: invariants only, no settlement / bankrupt)	no	#1 leg loop, #2 3 writable accts, #4 branches (bankrupt), #6 ledger VCs	17e495c
@@ -23,4 +23,4 @@ op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / o
 *	(all)	-	-	#13 generic entry/verify_prefix not compilable (parsePrefixStrict/checkSpecs) -> each port hand-writes parsing + unroll list	61e4f58
 *	(all)	-	-	#14 Pubkey == slow -> hand pubkeyEq; SPL thms Fin-n / classic only (refines #3 / #8)	a8aa05c
 *	(all)	-	-	#3/#8 not closed by SplTransferCall: transferSlots / SplPostSpec / spl_after_post are Fin n + VerifiedCpiHandler2-only and classic-SPL, so a named-slot CpiUpdate2 port re-proves peel + SPL post locally (AVSC +548); #14 (new) Pubkey == lowers to a stack-spilled BEq helper, ports hand-write word-wise pubkeyEq	a8aa05c
-*	(all)	-	-	#14 Pubkey == slow -> hand pubkeyEq; SPL thms Fin-n / classic only (refines #3 / #8)	a8aa05c
+*	(all)	-	-	#15 (new) CpiUpdate2 has no declared pre-compute effect: Op 7 (and PercolatorVault Op 9) pass loops / NAV scans as the `clock : SolanaM UInt64` arg, outside eval / Bounded / localModel (freshness rejects unmodelled; run_error/performs need clock-ok; cf. #243); #16 (new) Scalar do-block with a mid-chain require lowers with nested join points, so compute is hand-duplicated as straight-line SolanaM (withdrawComputeRun) + defeq glue	68dc15a
