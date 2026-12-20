@@ -4104,6 +4104,18 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # handleWithdrawVault_{full,open_lp}_exists, TypedVaultQueueStory.compiled_lp_a_exit_liveness (forall-forward; the new
 # Audit has no forall-forward Op 3 / 9 / 2 promise, only point witnesses W1-W5). Verdicts carry over unchanged.
 
+# ---------------- 33d2566..a759fa0 (pin lean-svm a35d0e9 -> 66fe2cb, "adapt API compat") ----------------
+# Review: proof-ledger/REVIEW-a759fa0.md. 22 replacement names went stale (35 rows: 5 changed + 30 missing): every one is
+# statement-identical and section-context-identical; the only reachable-definition change is SimpleOps.handleStartWindDown /
+# handleSetPortfolioMatcher (local `unroll_handler` elab + slot2 / slot3 deleted, now lean-svm DslEvent `unroll_handler [..]`,
+# still `verifiedBody _ (proof : unrolled = Impl.*.run ..)` on the unchanged Impl term; slot2 / slot3 bodies identical).
+# Upstream reached-declaration text check a35d0e9 -> 66fe2cb (today 2,426 / plink 907 / MIN 609 svm decls): only elfReadLE
+# (private -> public) and syscallOfHash (proved = find? . hash) changed, 8 names moved CertifiedProgramAuto -> ExecutionContract
+# with export aliases. Re-pinned for fingerprints only; verdicts unchanged. Not ledger-pinned but reviewed: the Token-2022
+# commit / exact_delta theorems gained hDistinct (b.key src != b.key dst): the excluded case was vacuous under the old callee
+# model (apart check), and is derivable from nd + src != dst (TxSlotBundle.key_ne); zero fee is derived (transferFee_zero_of_checks), not assumed.
+# Checker after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):

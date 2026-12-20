@@ -1,27 +1,28 @@
 op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / other)	as_of
-0	InitDex	yes	no	#7 create (System CPI + vault init3)	2899161
-2	CreateMarket	yes	no	#7 create	2899161
-4	UpdateOracle	yes	no	#5 checked arith (DslArith landed upstream, pre-pin)	2899161
-5	InitPortfolio	yes	no	#7 create	2899161
+0	InitDex	yes	no	#7 partial @66fe2cb: VerifiedCreateHandler backward only (createCpi arbitrary field; PDA variant needs a premise; witness on a test-local createAccount handler, no SDK System model, no compile gate); InitDex mint/vault checks + vault init3 need create inside VerifiedHandlerN/Branch (absent)	a759fa0
+2	CreateMarket	yes	no	#7 partial (as op 0: create uncompiled, no System CreateAccount model)	a759fa0
+4	UpdateOracle	yes	no	UNBLOCKED: #5 DslArith now pinned (66fe2cb), u64 checked ops + mulDiv/bps floor/ceil exactness	a759fa0
+5	InitPortfolio	yes	no	#7 partial (as op 0)	a759fa0
 6	DepositCollateral	yes	YES (Impl.Cash raw Query.CpiUpdate2 + SplTransferCall; runVault7, definitional, no unroll_handler)	- (#13 sidestepped by dropping VerifiedCpiHandler2 AccountSpecs; #3/#8 sub-gap below)	a8aa05c
-7	WithdrawCollateral	yes	YES (Impl.Withdraw raw Query.CpiUpdate2 withdrawAction, fields from a VerifiedCpiHandler2 record with specs/distinct = []; PDA SplTransferCall; freshness walk = hand-written Kernels.checkAllLegsFreshLoop passed as the clock arg)	#1 leg loop NOT closed (kernel loop in clock hook; DslLoop post-pin, unused), #11 trailing markets by hand, #3/#8 PDA post re-proved locally, #13 (VCH2 layer decorative), #14 (2nd workaround: checkTokenProgQuery w/ in-Impl proof), #15/#16 below	68dc15a
+7	WithdrawCollateral	yes	YES (Impl.Withdraw raw Query.CpiUpdate2 withdrawAction, fields from a VerifiedCpiHandler2 record with specs/distinct = []; PDA SplTransferCall; freshness walk = hand-written Kernels.checkAllLegsFreshLoop passed as the clock arg)	#1 leg loop NOT closed (kernel loop in clock hook; DslLoop post-pin, unused), #11 trailing markets by hand, #3/#8 PDA post re-proved locally, #13 (VCH2 layer decorative), #14 (2nd workaround: checkTokenProgQuery w/ in-Impl proof), #15/#16 below | @66fe2cb #15 partial: VerifiedCpiEffectHandler.withPreRead guard is a clock-less Query (Op 7 freshness needs rSlot == curSlot) and applies to VerifiedCpiEffectHandler only, not CpiUpdate2; #16 only a regression witness (cpiWithdrawNested strict-certified), Op 7 triple copy not yet removed	a759fa0
 8	DepositInsurance	yes	YES (shared parameterized Impl.depositHandler)	- (as op 6)	a8aa05c
-9	WithdrawInsurance	yes	no	#3 CPI (PDA-signed out)	aa0c6af
-10	RefreshLeg	yes (weak: invariants only, no settlement / bankrupt)	no	#1 leg loop, #2 3 writable accts, #4 branches (bankrupt), #6 ledger VCs	17e495c
-11	Trade	yes (weak: no exact books, no clamp / IM, owner not kept)	no	#2 4 writable accts, #1 leg loops, #10 aliasing roles, #11 variable-length market lists	17e495c
-12	Liquidate	NO	no	#2 3+ accts + takeover pfl, #3 CPI (token), #4 branches (bankrupt/ADL/fronting), #1 loops, #11 market lists	17e495c
-13	ClearDeadLeg	yes	no	#1 loop, #4 branches (settle shortfall → buffer)	2899161
+9	WithdrawInsurance	yes	no	#3 via DslCpiEffect NOT unblocked: Core accepts SPL or Token-2022 at runtime (checkDexVaultAndMint -> checkTokenOr2022Prog) but only classic .splTransfer is strict-certified (cpiWithdrawNested / cpiWithPreRead8); .splTransfer2022 has no compile gate / no real token2022CpiHandler success witness. Portable the Op 7 way (raw CpiUpdate2 + PDA SplTransferCall) since 68dc15a; err-side cpiTrace #18	a759fa0
+10	RefreshLeg	yes (weak: invariants only, no settlement / bankrupt)	no	#1 unchanged (per-leg market account, read-after-write, query mask, branches in loops), #2, #4, #6 (DslLedger: per-op VC still a user-supplied hOpStep, no VerifiedHandlerN/Branch ledger lemmas)	a759fa0
+11	Trade	yes (weak: no exact books, no clamp / IM, owner not kept)	no	#10 partial (DupRole/withPrefixWithDup, not in VerifiedHandlerN / dsl_entry, compileEntrypoint only), #11 partial (TrailCursor raw SolanaM outside Query: not Bounded/Safe/localModel), #1, #2	a759fa0
+12	Liquidate	NO	no	#1, #4 (multi-way / in loops), #11 partial, #6 margin ledger absent, #3 (writes-before-CPI only), #2 3+ accts + takeover pfl	a759fa0
+13	ClearDeadLeg	yes	no	#1 residuals + branches inside loops (#4); #6 shortfall->buffer ledger	a759fa0
 14	StartWindDown	yes	YES	-	61e4f58
-16	ResolveMarket	yes	no	#4 branches	2899161
-17	ClaimResolved	yes	no	#1 loop, #4 branches (last winner), #7 free	2899161
-19	CloseAccount	yes	no	#7 close (lamport move)	2899161
-21	ClaimReward	yes	no	#3 CPI	aa0c6af
+16	ResolveMarket	yes	no	UNBLOCKED: #4 2-way BranchHandlerN (+ silent Ev variant) pinned and strict-certified (silentBranch2Entry)	a759fa0
+17	ClaimResolved	yes	no	#1 residuals + branches inside loops (#4); #7 free	a759fa0
+19	CloseAccount	yes	no	#7: CloseWithTombstone (lamports_conserved, tombstone) + old VerifiedCloseHandler (closeVault strict-certified) -> likely portable; tombstone path uncompiled	a759fa0
+21	ClaimReward	yes	no	as op 9 (Op 7 way possible; DslCpiEffect path needs a compiled .splTransfer2022)	a759fa0
 22	SetPortfolioMatcher	yes	YES	-	61e4f58
-23	TradeWithMatcher	yes (weak: limitPrice / maxQty / fill unbound)	no	#12 CPI-then-read-then-write (untrusted matcher output), #2, #10, #11	17e495c
+23	TradeWithMatcher	yes (weak: limitPrice / maxQty / fill unbound)	no	#12 partial (MatcherCpiRead run/frame for all cpiHandlers, backward only; MatcherAssumption decorative, no forward/liveness; pre supplied outside the read stage), #10, #11 partial, #2	a759fa0
 24	DepositBuffer	yes	YES (shared parameterized Impl.depositHandler)	- (as op 6)	a8aa05c
-25	WithdrawBuffer	yes	no	#3 CPI	aa0c6af
-*	(all)	-	-	#13 generic entry/verify_prefix not compilable (parsePrefixStrict/checkSpecs) -> each port hand-writes parsing + unroll list	61e4f58
-*	(all)	-	-	#14 Pubkey == slow -> hand pubkeyEq; SPL thms Fin-n / classic only (refines #3 / #8)	a8aa05c
-*	(all)	-	-	#3/#8 not closed by SplTransferCall: transferSlots / SplPostSpec / spl_after_post are Fin n + VerifiedCpiHandler2-only and classic-SPL, so a named-slot CpiUpdate2 port re-proves peel + SPL post locally (AVSC +548); #14 (new) Pubkey == lowers to a stack-spilled BEq helper, ports hand-write word-wise pubkeyEq	a8aa05c
+25	WithdrawBuffer	yes	no	as op 9 (Op 7 way possible; DslCpiEffect path needs a compiled .splTransfer2022)	a759fa0
+*	(all)	-	-	#13 RESOLVED for 7 shapes @66fe2cb (dsl_entry / parsePrefixFlat proved = parsePrefixStrict, verify_prefix on compiled entries, strict-certified in GenericEntryTest); not dup / trail / matcher; 35-line hand entryExtraDecls list remains	a759fa0
+*	(all)	-	-	#14 RESOLVED @66fe2cb (pubkeyEq4 + unroll_handler auto-lowering, strict-certified): Cash.lean hand pubkeyEq + the Withdraw workaround can go; generic-idx SPL / Token-2022 commit theorems added (DslCpiEffect s6, #3/#8)	a759fa0
+*	(all)	-	-	#3/#8 not closed by SplTransferCall: transferSlots / SplPostSpec / spl_after_post are Fin n + VerifiedCpiHandler2-only and classic-SPL, so a named-slot CpiUpdate2 port re-proves peel + SPL post locally (AVSC +548); #14 (new) Pubkey == lowers to a stack-spilled BEq helper, ports hand-write word-wise pubkeyEq | @66fe2cb: DslCpiEffect s6 adds generic-idx backward_spl_ok_slots / backward_spl2022_ok_slots (~1,580 lines, a parallel copy of the Fin-n proofs); a named-slot port could now use them instead of re-proving	a759fa0
 *	(all)	-	-	#15 (new) CpiUpdate2 has no declared pre-compute effect: Op 7 (and PercolatorVault Op 9) pass loops / NAV scans as the `clock : SolanaM UInt64` arg, outside eval / Bounded / localModel (freshness rejects unmodelled; run_error/performs need clock-ok; cf. #243); #16 (new) Scalar do-block with a mid-chain require lowers with nested join points, so compute is hand-duplicated as straight-line SolanaM (withdrawComputeRun) + defeq glue	68dc15a
 *	(vault)	-	-	#17 (new) no multi-tx liveness composition (request -> wait -> keeper crank in another program -> withdraw): W1 hand-composes 3 txs + a fixture oracle step, delayed_settlement_of_ledger cannot take the crank (#248a); #18 (new) PreservesCpiTrace (Footprint:40) is ok-only, so reject-before-CPI (cpiTrace = [] on .err) needs hand kits: TraceInv ~395 + PureAll ~108 lines in one port; Vault 0/10 ops DSL (hits #1 #3 #4 #7 #11 #15)	33d2566
+*	(all)	-	-	@66fe2cb: Dsl* libraries built by default (LeanSVM.Verify, Svm.Decl, Checker svmDeclSurfaceMods) but the 10 Dsl*Test + Svm/ChainWitnessTest are imported by no root: witnesses, strict-cert #eval gates and hygiene audits run only by name; Percolator AuditChecker admits only DslArith / DslEvent (an Impl using DslCpiEffect / Lifecycle / TrailAndMatcher / GenericEntry fails #core_audit_check until added); #17 / #18 untouched	a759fa0
