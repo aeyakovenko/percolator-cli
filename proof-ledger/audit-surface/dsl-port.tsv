@@ -3,9 +3,9 @@ op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / o
 2	CreateMarket	yes	no	#7 create	2899161
 4	UpdateOracle	yes	no	#5 checked arith (DslArith landed upstream, pre-pin)	2899161
 5	InitPortfolio	yes	no	#7 create	2899161
-6	DepositCollateral	yes	no (DSL mirror model only)	#3 CPI as effect (token transfer in)	5ac4b2c
+6	DepositCollateral	yes	YES (Impl.Cash raw Query.CpiUpdate2 + SplTransferCall; runVault7, definitional, no unroll_handler)	- (#13 sidestepped by dropping VerifiedCpiHandler2 AccountSpecs; #3/#8 sub-gap below)	a8aa05c
 7	WithdrawCollateral	yes	no (DSL mirror model only; omits checks)	#1 leg loop (freshness), #3 CPI	0686163
-8	DepositInsurance	yes	no (DSL mirror model only)	#3 CPI	5ac4b2c
+8	DepositInsurance	yes	YES (shared parameterized Impl.depositHandler)	- (as op 6)	a8aa05c
 9	WithdrawInsurance	yes	no	#3 CPI (PDA-signed out)	aa0c6af
 10	RefreshLeg	yes (weak: invariants only, no settlement / bankrupt)	no	#1 leg loop, #2 3 writable accts, #4 branches (bankrupt), #6 ledger VCs	17e495c
 11	Trade	yes (weak: no exact books, no clamp / IM, owner not kept)	no	#2 4 writable accts, #1 leg loops, #10 aliasing roles, #11 variable-length market lists	17e495c
@@ -18,6 +18,7 @@ op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / o
 21	ClaimReward	yes	no	#3 CPI	aa0c6af
 22	SetPortfolioMatcher	yes	YES	-	61e4f58
 23	TradeWithMatcher	yes (weak: limitPrice / maxQty / fill unbound)	no	#12 CPI-then-read-then-write (untrusted matcher output), #2, #10, #11	17e495c
-24	DepositBuffer	yes	no	#3 CPI	aa0c6af
+24	DepositBuffer	yes	YES (shared parameterized Impl.depositHandler)	- (as op 6)	a8aa05c
 25	WithdrawBuffer	yes	no	#3 CPI	aa0c6af
 *	(all)	-	-	#13 generic entry/verify_prefix not compilable (parsePrefixStrict/checkSpecs) -> each port hand-writes parsing + unroll list	61e4f58
+*	(all)	-	-	#3/#8 not closed by SplTransferCall: transferSlots / SplPostSpec / spl_after_post are Fin n + VerifiedCpiHandler2-only and classic-SPL, so a named-slot CpiUpdate2 port re-proves peel + SPL post locally (AVSC +548); #14 (new) Pubkey == lowers to a stack-spilled BEq helper, ports hand-write word-wise pubkeyEq	a8aa05c
