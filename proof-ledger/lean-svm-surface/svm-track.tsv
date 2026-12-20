@@ -3,5 +3,5 @@ perc_rev	svm_pin	today_svm_stmt_surface	min_statement_vocab	note
 b4b24f6	d8e90a6	18270	3981	purge removed 0 statement lines; +163 spill validators
 36a41e8	2b23f06	18305	3981	+35 spill validators
 a81980f	a35d0e9	18308	3981	+3
-f41ccd7	a35d0e9	18314	3981	+6 spill; promises+link 5,169 (+130: genesis stmts pull CryptoPda sha256); svm head 10fbf9d identical (PLAN.md)
-f41ccd7	2111630	18314	3981	upstream head 2111630 (SpillCertSynth #110): identical surface
+f41ccd7	a35d0e9	18314	3981	+6 new Percolator genesis roots (same pin); promises+link 5,169 (+130: genesis stmts pull CryptoPda sha256); svm head 10fbf9d identical (PLAN.md)
+f41ccd7	(head 2111630, not a pin)	18314	3981	upstream head 2111630 measured statically (SpillCertSynth #110): identical surface
