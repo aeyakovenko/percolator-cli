@@ -3789,6 +3789,38 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 # compiled_withdraw_* promises are type_of% of it). Removed: public Kit.withdrawQueryRun_ok (unreferenced, not a ledger row),
 # private pubkeyEq_eval / readU64_writeU64_off_ne. No row changes. Audit surface (insurance) 5121 unchanged. Compile-gated.
 
+# ---------------- 3253253..1ae80c7 (P27 "Closes #246": MarketSpotReady ACTIVE arm via pythScaleOk (-18 <= expo <= 6,
+# pinFid = flags&1 -> feedId match); VaultClockReady.idle = every active leg flat + posPnl/nav fits; zero-payout clock
+# discharged from VaultClockReady; flat witness; Verify-only, ELF + lean-svm pin unchanged) ----------------
+# Review: proof-ledger/REVIEW-1ae80c7.md. Checker before: 19 same, 0 changed, 7 missing-unreviewed (fingerprints moved via
+# VaultClockReady / MarketSpotReady tdeps; settled / checked / delayed statements byte-identical), 212 ok, 522 WEAKER.
+# Old idle => new idle (of_idle kept), old expo-0/unpinned arm => pythScaleOk arm, so the settled family is equal-or-stronger.
+# Zero-payout family: TxExecState `time` -> VaultClockReady (Prefix 11 -> Prefix (11+m)). Not restored (per row below).
+_P27 = ("3253253..1ae80c7 (P27 'Closes #246', Verify-only, ELF unchanged): MarketSpotReady ACTIVE arm now = any Pyth V2 feed "
+        "parseOracleFeed accepts (pythScaleOk mirrors scaleU64ToE6 / scaleU64ToE6Ceil / positive-expo branch, -18 <= expo <= 6; "
+        "flags&1 != 0 -> feedId = ammSlot.feedId, i.e. pinFid); VaultClockReady.idle = totalIm = 0 + every active leg SIDE_FLAT + "
+        "posPnl / nav fits (of_idle_flat; old all-inactive of_idle kept). withdrawVault_cpi_settled_open_witness: ACTIVE market, "
+        "flags = 1 pinned feed id, expo -8, price 1e8 / conf 501 -> feedP 1e6 / feedC 6, pay 105000; "
+        "withdrawVault_cpi_settled_flat_witness: m = 0, totalIm = 0, active-flat leg posPnl 25000, pay 100000; both call "
+        "withdrawVault_cpi_settled with every premise concrete. withdrawVault_zero_* / full_zero_* now take VaultClockReady "
+        "instead of the withdrawClock `time` execution (#242 clock residual closed). Chainlink / Switchboard ACTIVE feeds still "
+        "excluded (r16 uses Pyth V2 only). totalIm = 0 with an active non-flat leg fits neither constructor but is unreachable (creditLegRaw always leaves raw > 0, IM floor minMm > 0; modulo #245). Still WEAKER vs the 1fe22d9 rows: no witness for full-burn (full_cpi_* / full_zero_*), "
+        "pay = 0, the matured-delay (Or.inr pending/unlock) Enabled branch, or _checked (CheckedCursorRuntimeObligations); "
+        "delayed_settlement_of_ledger / delayed_full_settlement_of_ledger (since 9d8b384) fix next = advanceSlot(request) with read-only pfl, so for delay > 0 their VaultClockReady-at-next "
+        "premise is unsatisfiable whenever an active non-flat leg exists (lastRefreshSlot = c.slot != next.slot): matured "
+        "open-leg exits only via single-tx settled + Or.inr on a re-cranked state. Compile-gated on proofs-1ae80c7")
+_NEW27 = _NEW24 + ["PromiseVaultPayFwd.VaultClockReady.of_idle_flat",
+                   "PromiseVaultPayFwd.withdrawVault_cpi_settled_flat_witness"]
+for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+             "TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _NEW27, "WEAKER", _P27 + " || prior: " + _v + ": " + _r[:400])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
