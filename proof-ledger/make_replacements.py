@@ -3842,6 +3842,12 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 # Sum open cachedIm <= totalIm antecedent (#245), so core_dispatch_withdrawCollateral (forward existence + exact payment),
 # op7_withdraw_two_leg_live_witness (2-leg) and op7_withdraw_open_multiLeg_from_genesis (genesis) stay WEAKER.
 
+# ---------------- 0686163..b4b24f6 (P31 H1): lean-svm be6aa01 -> d8e90a6 (#124 purge), AuditChecker on LeanSVM.Svm.Checker,
+# op 22 backward frame + clear/bind handler refinements, NV tx pins ----------------
+# Review: proof-ledger/REVIEW-b4b24f6.md. Verify/ byte-identical (59,518 +0), TypedCertifiedIndex unchanged, emitters untouched.
+# Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER. No row changes, nothing re-pinned:
+# the op 22 frame states no globalInv (token2022_setPortfolioMatcher_preserves_globalInv stays WEAKER); op 7 files identical.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
