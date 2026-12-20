@@ -10,6 +10,7 @@ VERDICT: PASS, with ZERO behaviour differences.
   both runs were executed in parallel with the SAME funder, so the funder's balance delta mixed the two runs. The close
   tx metadata shows the exact +1524400 lamports market rent to the funder on both (logs/R7-rent-from-tx-meta.txt).
 - No single-fault code change, no reordering observed, no new acceptance.
+- CU: deposits 6 / 8 / 24 are 44-45 CU (-2.4..-2.7%) CHEAPER on the DSL; every unchanged op has exactly the same CU (6b).
 
 ================================================================ 1. BYTES
 Our strict build tree /home/ubuntu/build-tree/bc2a0c6 (lean-svm a35d0e97), log elf-a8aa05c-strict.log: 32 CERTIFIED lines
@@ -81,11 +82,68 @@ comparison: compare-journey-new-vs-ctl.txt (58 identical, 0 different). Economic
 - Observation (unchanged logic, not new): ResolveMarket of an empty market with no rewardRecipient leaves its insurance
   ($1) and buffer ($1) on the market (ST.state). They stay in the books (V == SPL holds); expected per the client docs.
 
+================================================================ 6b. COMPUTE UNITS (new vs control; cu.mjs -> cu.json, cu-table.txt)
+Every SUCCESSFUL tx with a successful counterpart in the control (same row id), meta.computeUnitsConsumed from getTransaction.
+"core" = the core program's own top-level invocation(s), including its CPIs. "tx" = the whole tx (+150 for ComputeBudget).
+"own" = core minus its token CPI.
+RESULT: the DSL deposits are CHEAPER. Ops 6 / 8 / 24 cost -44..-45 CU vs hand-written on every path: owner, SPL delegate,
+WINDDOWN market and the Token-2022 Dex. That is -2.4..-2.5% of the core invocation and -2.6..-2.7% of the core's own work.
+The token CPI is identical (105-112 CU classic, 1791 T22). Noise baseline: all 20 unchanged-op tx types (trade, Op 22 x8, withdraw x3,
+Op 14 x2, ClearDeadLeg x2, resolve x2, claim, close x3, T22 InitDex) are EXACTLY equal (delta 0). The CU is deterministic on
+identical code, so the -44/-45 is entirely the port. (For contrast: at 61e4f58 the DSL Ops 22 / 14 cost +77..+91 / +116 CU.)
+
+  set       row                      core new core ctl  delta      %    tx new  tx ctl  delta
+  deposits  D6.ok-owner                  1757     1802    -45   -2.5      1907    1952    -45
+  deposits  D6.ok-delegate               1761     1806    -45   -2.5      1911    1956    -45
+  deposits  D8.ok-owner                  1767     1811    -44   -2.4      1917    1961    -44
+  deposits  D8.ok-delegate               1771     1815    -44   -2.4      1921    1965    -44
+  deposits  D24.ok-owner                 1780     1824    -44   -2.4      1930    1974    -44
+  deposits  D24.ok-delegate              1785     1829    -44   -2.4      1935    1979    -44
+  deposits  ST.winddown                   399      399      0    0.0       549     549      0
+  deposits  ST.8.winddown                1766     1810    -44   -2.4      1916    1960    -44
+  deposits  ST.24.winddown               1779     1823    -44   -2.4      1929    1973    -44
+  deposits  ST.resolve                    314      314      0    0.0       464     464      0
+  deposits  ST.6.any-status              1755     1800    -45   -2.5      1905    1950    -45
+  deposits  T22.initdex                  6791     6791      0    0.0      7091    7091      0
+  deposits  T22.6                        3443     3487    -44   -1.3      3593    3637    -44
+  journey   J2.trade-open                4073     4073      0    0.0      4223    4223      0
+  journey   M1.bind                       324      324      0    0.0       474     474      0
+  journey   M2.rebind                     324      324      0    0.0       474     474      0
+  journey   M3.clear                      292      292      0    0.0       442     442      0
+  journey   M3b.clear-again               292      292      0    0.0       442     442      0
+  journey   M16.extra-trailing            350      350      0    0.0       500     500      0
+  journey   M16b.clear                    292      292      0    0.0       442     442      0
+  journey   M18.bind-memo-ctx             324      324      0    0.0       474     474      0
+  journey   M21.clear                     292      292      0    0.0       442     442      0
+  journey   J4.withdraw                  3931     3931      0    0.0      4081    4081      0
+  journey   W8.start                      399      399      0    0.0       549     549      0
+  journey   R1.clear-alice               1279     1279      0    0.0      1429    1429      0
+  journey   R1.clear-bob                 1615     1615      0    0.0      1765    1765      0
+  journey   R2.resolve                    249      249      0    0.0       399     399      0
+  journey   R4.claim-alice                619      619      0    0.0       769     769      0
+  journey   R5.withdraw-alice            2225     2225      0    0.0      2375    2375      0
+  journey   R6.close-alice               1217     1217      0    0.0      1367    1367      0
+  journey   R5.withdraw-bob              2225     2225      0    0.0      2375    2375      0
+  journey   R6.close-bob                 1217     1217      0    0.0      1367    1367      0
+  journey   R7.close-market               671      671      0    0.0       821     821      0
+  
+  core program's OWN CU (core top-level minus its token CPI):
+  D6.ok-owner        own(new)  1650 own(ctl)  1695 delta  -45 (-2.7%)   token CPI new 107 ctl 107
+  D6.ok-delegate     own(new)  1650 own(ctl)  1695 delta  -45 (-2.7%)   token CPI new 111 ctl 111
+  D8.ok-owner        own(new)  1660 own(ctl)  1704 delta  -44 (-2.6%)   token CPI new 107 ctl 107
+  D8.ok-delegate     own(new)  1660 own(ctl)  1704 delta  -44 (-2.6%)   token CPI new 111 ctl 111
+  D24.ok-owner       own(new)  1673 own(ctl)  1717 delta  -44 (-2.6%)   token CPI new 107 ctl 107
+  D24.ok-delegate    own(new)  1673 own(ctl)  1717 delta  -44 (-2.6%)   token CPI new 112 ctl 112
+  ST.8.winddown      own(new)  1661 own(ctl)  1705 delta  -44 (-2.6%)   token CPI new 105 ctl 105
+  ST.24.winddown     own(new)  1674 own(ctl)  1718 delta  -44 (-2.6%)   token CPI new 105 ctl 105
+  ST.6.any-status    own(new)  1650 own(ctl)  1695 delta  -45 (-2.7%)   token CPI new 105 ctl 105
+  T22.6              own(new)  1652 own(ctl)  1696 delta  -44 (-2.6%)   token CPI new 1791 ctl 1791
+
 ================================================================ 7. DEVNET SOL
 funder 7.431701331 -> 7.323353766 SOL: 0.108347565 SPENT. That covers fees for 4 deposit runs (2 counted, 2 aborted by script
 bugs), 2 journey runs and the 2 deploys, plus rent left in the per-run test accounts (deposit beds are not torn down:
 mints, token accounts, 3 Dexes, markets, portfolios). Program rent (0.594 SOL) was reclaimed by closing both programs.
 
-Files: REPORT.txt, deposits.ts, smoke.ts, run.sh, sigs.txt (every attempted tx, sent without preflight),
+Files: REPORT.txt, deposits.ts, cu.mjs, cu.json, cu-table.txt, smoke.ts, run.sh, sigs.txt (every attempted tx, sent without preflight),
 compare-deposits-new-vs-ctl.txt, compare-journey-new-vs-ctl.txt, elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt,
 rows-*.json, bed-*.json, logs/.
