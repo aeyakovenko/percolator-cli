@@ -7,8 +7,8 @@ op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / o
 7	WithdrawCollateral	yes	no (DSL mirror model only; omits checks)	#1 leg loop (freshness), #3 CPI	0686163
 8	DepositInsurance	yes	no (DSL mirror model only)	#3 CPI	5ac4b2c
 9	WithdrawInsurance	yes	no	#3 CPI (PDA-signed out)	aa0c6af
-10	RefreshLeg	yes (pending review)	no	#1 leg loop, #2 3 writable accts, #4 branches (bankrupt), #6 ledger VCs	17e495c
-11	Trade	yes (pending review)	no	#2 4 writable accts, #1 leg loops, #10 aliasing roles, #11 variable-length market lists	17e495c
+10	RefreshLeg	yes (weak: invariants only, no settlement / bankrupt)	no	#1 leg loop, #2 3 writable accts, #4 branches (bankrupt), #6 ledger VCs	17e495c
+11	Trade	yes (weak: no exact books, no clamp / IM, owner not kept)	no	#2 4 writable accts, #1 leg loops, #10 aliasing roles, #11 variable-length market lists	17e495c
 12	Liquidate	NO	no	#2 3+ accts + takeover pfl, #3 CPI (token), #4 branches (bankrupt/ADL/fronting), #1 loops, #11 market lists	17e495c
 13	ClearDeadLeg	yes	no	#1 loop, #4 branches (settle shortfall → buffer)	2899161
 14	StartWindDown	yes	YES	-	61e4f58
@@ -17,7 +17,7 @@ op	name	promised_in_Audit	compiled_from_DSL	dsl_blockers (lean-svm #128 item / o
 19	CloseAccount	yes	no	#7 close (lamport move)	2899161
 21	ClaimReward	yes	no	#3 CPI	aa0c6af
 22	SetPortfolioMatcher	yes	YES	-	61e4f58
-23	TradeWithMatcher	yes (pending review)	no	#12 CPI-then-read-then-write (untrusted matcher output), #2, #10, #11	17e495c
+23	TradeWithMatcher	yes (weak: limitPrice / maxQty / fill unbound)	no	#12 CPI-then-read-then-write (untrusted matcher output), #2, #10, #11	17e495c
 24	DepositBuffer	yes	no	#3 CPI	aa0c6af
 25	WithdrawBuffer	yes	no	#3 CPI	aa0c6af
 *	(all)	-	-	#13 generic entry/verify_prefix not compilable (parsePrefixStrict/checkSpecs) -> each port hand-writes parsing + unroll list	61e4f58
