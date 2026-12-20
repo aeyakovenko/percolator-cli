@@ -115,6 +115,7 @@ def main():
     ap.add_argument('--probe', nargs='+', help='print the svm closure LOC (total / compiler) of each declaration')
     ap.add_argument('--inst-any', action='store_true', help="audit_surface's original instance rule (upper bound)")
     ap.add_argument('--block', nargs='+', help='what-if: drop these declarations (NAME or PREFIX.*) from every closure')
+    ap.add_argument('--cut', nargs='+', metavar='SRC=DST', help='what-if: drop the reference edge SRC -> DST')
     args = ap.parse_args()
     A.INST_ALL = not args.inst_any
     pdir = os.path.join(args.work, 'perc-' + args.perc_rev); sdir = os.path.join(args.work, 'svm-' + args.svm_rev)
@@ -128,6 +129,11 @@ def main():
         if not hits: sys.exit(f'--block: no declaration {b}')
         blocked |= set(hits)
     for i in blocked: nodes[i].refs, nodes[i].dots = set(), set()
+    for e in args.cut or ():     # what-if: drop one reference edge SRC=DST (e.g. a field default value)
+        src, dst = e.split('=')
+        dst_ids = set(byname.get(dst, []))
+        for i in byname.get(src, []):
+            closure({i}); nodes[i].refs = nodes[i].refs - dst_ids
     if blocked:
         _closure = closure
         closure = lambda seeds, parent=None: _closure(seeds, parent) - blocked
@@ -136,44 +142,54 @@ def main():
     thm = lambda nd: nd.kind in ('theorem', 'lemma')
 
     # ---- Q1 roots: (a') of lean-svm-purge/PURGE.md
-    q1 = set(); q1_src = collections.Counter(); unres = []
+    q1 = set(); q1_src = collections.Counter(); unres = collections.Counter()
+    chain_ids, settled_ids, ledger_ids = set(), set(), set()   # chain = certified_*/_checked/macro; promises = rest
     for nd in nodes:
         if nd.tree != 'perc' or not thm(nd) or not nd.name: continue
         short = nd.name.split('.')[-1]
-        if short.startswith('certified_') or short.endswith('_checked') or short.endswith('_settled'):
-            q1.add(nd.id); q1_src['certified/_checked/_settled'] += 1
-    q1 |= set(byname.get('Percolator.Verify.PromiseMasterIndex.master_promise_layers_inhabited', []))
+        if short.startswith('certified_') or short.endswith('_checked'):
+            chain_ids.add(nd.id); q1_src['certified_*/_checked'] += 1
+        elif short.endswith('_settled'):
+            settled_ids.add(nd.id); q1_src['_settled'] += 1
+    master = set(byname.get('Percolator.Verify.PromiseMasterIndex.master_promise_layers_inhabited', []))
     # statements of the `checked_dispatch` macro's generated theorems (certified_*_full_cursor_replay_chain_commit,
     # certified_*_unknown_opcode_rejects, dispatch_eq_of_opcode): the macro body is a leaf for audit_surface
     for nm in ('CursorReplayChainCommit', 'RejectsFrom', 'Dispatches'):
-        q1 |= set(byname.get('LeanSVM.Verify.CheckedDispatch.' + nm, []))
+        chain_ids |= set(byname.get('LeanSVM.Verify.CheckedDispatch.' + nm, []))
     names = []
     if args.ledger:
         for l in open(args.ledger):
             if l.startswith('#') or l.startswith('name\t') or not l.strip(): continue
-            names.append(l.split('\t')[0])
+            names.append((l.split('\t')[0], 'ledger'))
     if args.replacements:
         for l in open(args.replacements):
             if l.startswith('#') or l.startswith('old_name\t') or not l.strip(): continue
             c = l.rstrip('\n').split('\t')
             if len(c) > 1:   # new_names = comma list of `Name@fingerprint`
-                names += [x.split('@')[0] for x in re.split(r'[;, ]+', c[1]) if x.startswith('Percolator.')]
-    for nm in sorted(set(names)):
+                names += [(x.split('@')[0], 'replacements') for x in re.split(r'[;, ]+', c[1]) if x.startswith('Percolator.')]
+    for nm, src in sorted(set(names)):
         ids = [i for i in byname.get(nm, []) if nodes[i].tree == 'perc']
-        if ids: q1 |= set(ids); q1_src['ledger/replacements resolved'] += 1
-        else: unres.append(nm)
+        if ids: ledger_ids |= set(ids); q1_src[f'{src} resolved'] += 1
+        else: unres[src] += 1
+    q1 = chain_ids | settled_ids | ledger_ids | master
+    # promise statements proper: ledger rows naming certified_* / *_checked* theorems are chain statements
+    is_chain = lambda i: (nodes[i].name.split('.')[-1].startswith('certified_') or '_checked' in nodes[i].name.split('.')[-1])
+    promise_ids = {i for i in settled_ids | ledger_ids | master if not is_chain(i)}
 
     # ---- Q3 roots
     rows = [l.rstrip('\n').split('\t') for l in open(args.roots_min) if l.strip() and not l.startswith('#')]
     hdr = rows[0]; rows = rows[1:]; ci = {h: i for i, h in enumerate(hdr)}
-    min_ids, minA_ids, missing = set(), set(), []
+    min_ids, minA_ids, prog_ids, missing = set(), set(), set(), []
     for r in rows:
         nm, part = r[ci['name']], r[ci['part']]
         ids = byname.get(nm, [])
         if len(ids) != 1: missing.append(f'{nm}({len(ids)})')
         min_ids |= set(ids)
         if part != 'model': minA_ids |= set(ids)
-    rootsets = {'today': q1, 'min': min_ids, 'minA': minA_ids}
+        if nm.endswith('.entrypoint'): prog_ids |= set(ids)
+    # plink = what an auditor reads after the restatement: promise statements (no certified_*/_checked/macro
+    # chain statements) + the minimal chain statement's vocabulary; prog = the 12 entrypoints alone
+    rootsets = {'today': q1, 'min': min_ids, 'minA': minA_ids, 'plink': promise_ids | min_ids, 'prog': prog_ids}
     if args.probe:
         for nm in args.probe:
             ids = byname.get(nm, [])
@@ -203,10 +219,10 @@ def main():
     put('perc_rev', args.perc_rev); put('svm_rev', args.svm_rev); put('mode', 'loose' if args.loose else 'strict')
     put('instance_rule', 'any-head' if args.inst_any else 'all-heads'); put('export_aliases', n_exports)
     put('svm_nonthm_loc_total', sum(n.loc for n in nodes if n.tree == 'svm' and not thm(n)))
-    put('q1_roots', len(q1)); put('q1_roots_by_source', dict(q1_src)); put('q1_ledger_names_unresolved', len(unres))
+    put('q1_roots', len(q1)); put('q1_roots_by_source', dict(q1_src)); put('q1_ledger_names_unresolved', dict(unres)); put('plink_roots', len(rootsets['plink']))
     put('min_roots', len(min_ids)); put('min_roots_unresolved', ';'.join(missing) or '-')
     res = {}
-    for key, seeds in (('today', q1), ('min', min_ids), ('minA', minA_ids)):
+    for key, seeds in rootsets.items():
         c = closure(seeds); s = svm_part(c); res[key] = (c, s)
         bt = by_theme(s)
         put(f'{key}_svm_loc', sum(nodes[i].loc for i in s))
@@ -226,10 +242,22 @@ def main():
             for i in sorted(s, key=lambda i: (-nodes[i].loc, nodes[i].name)):
                 nd = nodes[i]; f.write(f'{theme(nd)}\t{nd.loc}\t{nd.kind}\t{nd.name}\t{nd.file}:{nd.l0+1}\n')
     # leak check: compiler-themed nodes in the minimal closures
-    for key in ('min', 'minA'):
+    for key in ('min', 'minA', 'plink', 'prog'):
         leak = [i for i in res[key][1] if theme(nodes[i]) == 'compiler']
         put(f'{key}_compiler_leak_loc', sum(nodes[i].loc for i in leak))
         put(f'{key}_compiler_leak', ';'.join(sorted(nodes[i].name for i in leak))[:3000] or '-')
+    # promise roots that still reach the compiler (they mention the chain themselves and need restating too)
+    cnt = 0
+    with open(os.path.join(args.out, f'promise-roots{sfx}.tsv'), 'w') as f:
+        f.write('svm_loc\tcompiler_loc\troot\n')
+        rows_p = []
+        for i in promise_ids:
+            s = svm_part(closure({i}))
+            comp = sum(nodes[j].loc for j in s if theme(nodes[j]) == 'compiler')
+            cnt += comp > 0
+            rows_p.append((comp, sum(nodes[j].loc for j in s), nodes[i].name))
+        for comp, tot, nm in sorted(rows_p, reverse=True): f.write(f'{tot}\t{comp}\t{nm}\n')
+    put('promise_roots_reaching_compiler', f'{cnt}/{len(promise_ids)}')
     if not args.no_frontier:
         # today: lean-svm frontier (svm decls referenced directly from Percolator) and what each pulls in
         c_today, s_today = res['today']

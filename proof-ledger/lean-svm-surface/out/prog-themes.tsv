@@ -1,0 +1,11 @@
+theme	def_loc	stmt_loc	total	decls	top_files(loc)
+isa	0	0	0	0	
+elf	0	0	0	0	
+syscall	147	0	147	29	Sha256.lean 84, Runtime.lean 61, Ed25519.lean 2
+cpi	840	0	840	53	Runtime.lean 596, CPI.lean 244
+abi	240	0	240	41	Input.lean 240
+acct	156	6	162	46	Token2022.lean 127, Verify/World.lean 29, Verify/Token2022Specs.lean 6
+solanam	298	2	300	108	Runtime.lean 213, RecordAction.lean 35, Types.lean 32, Verify/Memory.lean 14, Verify/AccountRegion.lean 6
+query	771	2	773	87	Verify/TypedStruct.lean 299, Verify/TypedAccounts.lean 159, Verify/Query.lean 157, Verify/QueryClose.lean 31, Verify/TypedTrail.lean 28, Verify/QueryUpdate.lean 25
+compiler	0	0	0	0	
+misc	76	3	79	8	Math.lean 79

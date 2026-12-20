@@ -5,8 +5,9 @@ instance_rule	all-heads
 export_aliases	70
 svm_nonthm_loc_total	71148
 q1_roots	187
-q1_roots_by_source	{'certified/_checked/_settled': 68, 'ledger/replacements resolved': 140}
-q1_ledger_names_unresolved	728
+q1_roots_by_source	{'_settled': 7, 'certified_*/_checked': 61, 'replacements resolved': 129, 'ledger resolved': 32}
+q1_ledger_names_unresolved	{'ledger': 728}
+plink_roots	150
 min_roots	28
 min_roots_unresolved	-
 today_svm_loc	18107
@@ -24,8 +25,23 @@ minA_svm_def_loc	2414
 minA_svm_stmt_loc	9
 minA_svm_decls	337
 minA_perc_loc	0
+plink_svm_loc	5039
+plink_svm_def_loc	4932
+plink_svm_stmt_loc	107
+plink_svm_decls	851
+plink_perc_loc	12498
+prog_svm_loc	2541
+prog_svm_def_loc	2528
+prog_svm_stmt_loc	13
+prog_svm_decls	372
+prog_perc_loc	8722
 min_compiler_leak_loc	26
 min_compiler_leak	LeanSVM.Compiler.ProgramRefinement.IRSyscallSem;LeanSVM.Compiler.Proofs.writeByte;LeanSVM.Compiler.Proofs.zeroExt32;LeanSVM.SBPF.RawDecoder.encNibs;LeanSVM.SBPF.RawDecoder.encodeDelta16;LeanSVM.SBPF.RawDecoder.encodeDelta32;LeanSVM.Verify.CertifiedProgramAuto.AccMemEq.readU64;instance@LeanSVM/Compiler/Proofs.lean:35
 minA_compiler_leak_loc	26
 minA_compiler_leak	LeanSVM.Compiler.ProgramRefinement.IRSyscallSem;LeanSVM.Compiler.Proofs.writeByte;LeanSVM.Compiler.Proofs.zeroExt32;LeanSVM.SBPF.RawDecoder.encNibs;LeanSVM.SBPF.RawDecoder.encodeDelta16;LeanSVM.SBPF.RawDecoder.encodeDelta32;LeanSVM.Verify.CertifiedProgramAuto.AccMemEq.readU64;instance@LeanSVM/Compiler/Proofs.lean:35
+plink_compiler_leak_loc	35
+plink_compiler_leak	LeanSVM.Compiler.ProgramRefinement.IRSyscallSem;LeanSVM.Compiler.Proofs.writeByte;LeanSVM.Compiler.Proofs.zeroExt32;LeanSVM.SBPF.RawDecoder.encNibs;LeanSVM.SBPF.RawDecoder.encodeDelta16;LeanSVM.SBPF.RawDecoder.encodeDelta32;LeanSVM.Verify.CertifiedProgramAuto.AccMemEq.readU16;LeanSVM.Verify.CertifiedProgramAuto.AccMemEq.readU32;LeanSVM.Verify.CertifiedProgramAuto.AccMemEq.readU64;LeanSVM.Verify.CertifiedProgramAuto.AccMemEq.readU8;LeanSVM.Verify.CertifiedProgramAuto.AccMemEq.symm;instance@LeanSVM/Compiler/Proofs.lean:35
+prog_compiler_leak_loc	0
+prog_compiler_leak	-
+promise_roots_reaching_compiler	0/122
 today_frontier_decls	340
