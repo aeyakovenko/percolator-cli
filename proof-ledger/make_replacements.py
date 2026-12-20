@@ -3848,6 +3848,25 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 # Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER. No row changes, nothing re-pinned:
 # the op 22 frame states no globalInv (token2022_setPortfolioMatcher_preserves_globalInv stays WEAKER); op 7 files identical.
 
+# ---------------- b4b24f6..aee6d71 (P32 H1 "Closes #245"): CustodyInv's portfolio clause PflMmExact -> PflMmExact ∧
+# PflMarginExact (totalMm = Σ cachedMm, totalIm = Σ cachedIm, PflFlatZero over all 8 slots incl. inactive); LockMove /
+# LegMove / PflExact carried through all 21 handlers; Core/Proofs/Withdraw + core_compiled_trace_withdraw_im_at_current_marks
+# (off the audit surface: Audit/Withdraw P6 still has the #245 antecedent). No program module / manifest touched -> ELF
+# unchanged. Verify 59,518 -> 59,857 (+339). ----------------
+# Review: proof-ledger/REVIEW-aee6d71.md. Checker before: 19 same, 1 changed, 0 missing-unreviewed, 211 ok, 529 WEAKER.
+# Only change in the row's reachable defs: CustodyInv (+LegFlatZero/PflFlatZero/PflMarginExact). Checker blind spot: `w.Inv`
+# (dot-notation abbrev) is not followed, so rows pinned on core_wave_handlers / typedChainTrace_* did not flag although
+# their meaning moved the same way. No WEAKER row restored (op 7 rows are forward / multi-leg / genesis; T22 rows other token).
+_P32 = ("b4b24f6..aee6d71 (P32 'Closes #245'): w.Inv = CustodyInv now also carries PflMarginExact (totalMm/totalIm = "
+        "active-leg sums, every inactive or flat leg has cachedMm = cachedIm = lockedMm = 0). Strengthened in BOTH the "
+        "premise (hInv : w.Inv c) and the conclusion (CoreStepFacts: w.Inv cZ): strictly incomparable to the old statement "
+        "(no longer applies to a pre-state with header/leg-sum drift); kept STRONGER because such pre-states are not reached "
+        "by any TypedChainTrace from a w.Inv state (core_compiled_trace_pfl_margin_exact) and every Inv fixture "
+        "(witness_inv, witChain_inv) satisfies the new clause; no compiled genesis -> w.Inv theorem exists. Compile-gated. ")
+for _row in ("TypedCertifiedCore.certified_core_chain_step_preserves_globalInv",):
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _row][-1]
+    add(_row, _n, _v, _P32 + "Verdict kept || " + _r[:500])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
