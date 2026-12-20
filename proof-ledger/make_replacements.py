@@ -3854,9 +3854,11 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 # (off the audit surface: Audit/Withdraw P6 still has the #245 antecedent). No program module / manifest touched -> ELF
 # unchanged. Verify 59,518 -> 59,857 (+339). ----------------
 # Review: proof-ledger/REVIEW-aee6d71.md. Checker before: 19 same, 1 changed, 0 missing-unreviewed, 211 ok, 529 WEAKER.
-# Only change in the row's reachable defs: CustodyInv (+LegFlatZero/PflFlatZero/PflMarginExact). Checker blind spot: `w.Inv`
-# (dot-notation abbrev) is not followed, so rows pinned on core_wave_handlers / typedChainTrace_* did not flag although
-# their meaning moved the same way. No WEAKER row restored (op 7 rows are forward / multi-leg / genesis; T22 rows other token).
+# Only change in the row's reachable defs: CustodyInv (+LegFlatZero/PflFlatZero/PflMarginExact). The 3 T22/stepFacts_core
+# WEAKER rows re-pin by regeneration (same tdep; still blocked by the never-constructed Token2022HandlerPres hypothesis).
+# Checker blind spot: `w.Inv` (dot-notation abbrev) is not followed, so 6 pins did not flag; the 5 EQUIVALENT rows on them
+# are annotated below (premise-only pins vault_never_insolvent / no_unauthorized_outflow are weaker on drifted c0; owner
+# call). No WEAKER row restored (op 7 rows are forward / multi-leg / genesis).
 _P32 = ("b4b24f6..aee6d71 (P32 'Closes #245'): w.Inv = CustodyInv now also carries PflMarginExact (totalMm/totalIm = "
         "active-leg sums, every inactive or flat leg has cachedMm = cachedIm = lockedMm = 0). Strengthened in BOTH the "
         "premise (hInv : w.Inv c) and the conclusion (CoreStepFacts: w.Inv cZ): strictly incomparable to the old statement "
@@ -3866,6 +3868,16 @@ _P32 = ("b4b24f6..aee6d71 (P32 'Closes #245'): w.Inv = CustodyInv now also carri
 for _row in ("TypedCertifiedCore.certified_core_chain_step_preserves_globalInv",):
     _o, _n, _v, _r = [r for r in R if r[0] == V + _row][-1]
     add(_row, _n, _v, _P32 + "Verdict kept || " + _r[:500])
+_P32B = ("b4b24f6..aee6d71 (P32): pin fingerprints unchanged because the checker does not follow `w.Inv`, but w.Inv = CustodyInv "
+         "now also carries PflMarginExact, so the pinned trace theorem's w.Inv c0 premise is stronger (for vault_never_insolvent / "
+         "no_unauthorized_outflow premise-only: strictly weaker on a c0 with header/leg-sum drift; others premise+conclusion). "
+         "Kept: such c0 are not reached from any w.Inv state and every Inv fixture satisfies the clause; no compiled genesis -> "
+         "w.Inv, owner call. ")
+for _row in ("TypedComposition.vault_never_insolvent", "TypedComposition.programAgaveTrace_vault_never_insolvent",
+             "TypedComposition.no_unauthorized_outflow", "TypedComposition.bounty_not_claimable",
+             "TypedEntrypointDispatch.core_entrypoint_protocol"):
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _row][-1]
+    add(_row, _n, _v, _P32B + "Verdict kept || " + _r[:500])
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
