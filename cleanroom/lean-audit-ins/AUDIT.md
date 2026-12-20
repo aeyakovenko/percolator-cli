@@ -4,6 +4,27 @@ This guide is for a human auditor.
 - **You read:** the program, the promise statements and a small trusted base. That is about **391 lines** in total.
 - **You do not read:** the proofs. Lean's kernel checks them, and one command confirms it.
 
+**Audience:** Rust engineers who know types and have heard of proofs, but don't write Lean. No Lean expertise is needed to audit this.
+
+## Reading Lean as a Rust engineer (5 minutes)
+- **A promise is a type.** `def ShareSum … : Prop := …` declares a statement. `theorem audit_complete : Audit.AllPromises` is a value of that type, i.e. a proof. If it compiles, the statement holds. Think of `Prop` as a type whose values are proofs, the way a `Result<T, E>` value is evidence of success.
+- **Symbols:**
+
+  | Lean | Read it as |
+  |---|---|
+  | `∀ x, P x` | "for every x" (a generic `fn<X>` that must work for all inputs) |
+  | `∃ x, P x` | "there is an x" (someone produced a concrete value) |
+  | `A → B` | "if A then B" (a function from evidence of A to evidence of B) |
+  | `A ∧ B` | "A and B" (a struct with two fields) |
+  | `A ∨ B` | "A or B" (an enum with two variants) |
+  | `¬ A` | "not A" |
+  | `≠` | `!=` |
+
+- **Running the program:** `ins W ix db = .ok post` means "running instruction `ix` on accounts `db` succeeds and leaves accounts `post`", like `fn ins(&W, &Ix, &Db) -> Result<Db, Err>` returning `Ok(post)`.
+- **`okRun W p ix db post`** abbreviates "it's our program, and that run succeeded".
+- **A witness** (`NV`) is like an integration test, except it's a *proved* concrete run. It shows the promise's "if …" part can actually happen, so the promise isn't vacuously true.
+- **Why you don't read `Proofs/`:** the Lean kernel, a small, independently re-checkable program, verifies every proof. A wrong proof doesn't compile. So you only need the **statements** to say the right thing, and the **program model** to be the real program. This is the same reason you trust `rustc`'s borrow checker without reading its output.
+
 ## 0. Ten-minute summary
 1. Read the **promises** (§1), each in plain English and as its Lean statement.
 2. Read the **program** each promise is about (§2), using the checklist there.
@@ -57,8 +78,13 @@ These files cover byte reads and writes, accounts, the handler language, `run`, 
 **Not part of the audit:** `Svm/BytesL.lean`, `Svm/CoreL.lean` and all of `Proofs/` are proofs the kernel checks. `Svm/Checker.lean` (114 lines) is the audit tool itself: read it once, or replace it by the manual commands in §4.2.
 
 ## 4. Run the checks
+**Setup, once:**
+1. Install Lean's toolchain manager `elan`. It's like `rustup`: `curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh`.
+2. `lean-toolchain` pins the exact Lean version, like `rust-toolchain.toml`.
+3. `lake` is Lean's `cargo`.
+
 ```bash
-lake build                      # builds everything AND runs the checker (Check.lean: #audit_check)
+lake build                      # like `cargo build`: builds everything AND runs the checker (Check.lean: #audit_check)
 ```
 **1. Expected output:** `audit_complete: proved; axioms [propext, Classical.choice, Quot.sound]`, followed by the line counts. The build **fails** if:
 - `Audit/` imports `Proofs/`;
