@@ -1,0 +1,5 @@
+perc_rev	svm_pin	today_svm_stmt_surface	min_statement_vocab	note
+3253253	be6aa01	18107	3981	baseline (SURFACE.md); headline minimal incl. promises 5,039
+b4b24f6	d8e90a6	18270	3981	purge removed 0 statement lines; +163 spill validators
+36a41e8	2b23f06	18305	3981	+35 spill validators
+a81980f	a35d0e9	18308	3981	+3
