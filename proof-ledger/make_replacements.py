@@ -3834,6 +3834,14 @@ for _old in ["TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_d
 # StartWindDown / SetPortfolioMatcher frames do not state globalInv, so token2022_{startWindDown,setPortfolioMatcher}_preserves_globalInv
 # (ca1d7ab REMOVED, WEAKER) stay as is; the C0 funds promises (BooksTrace / BooksExact / WithdrawSafe7 / OracleOk) were deleted.
 
+# ---------------- 4b9f90e..0686163 (P30 H1 "#247 C2 #1"): Op 7 WithdrawCollateral on the real Core.dispatch
+# (Core/{Impl,Audit,Proofs}/Withdraw.lean + Abi #guards; AuditChecker +3 whitelist lines) ----------------
+# Review: proof-ledger/REVIEW-0686163.md. No program module, Verify file or manifest touched -> ELF unchanged, Verify 59,518 +0.
+# Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER. No row changes, nothing re-pinned:
+# the op 7 promises are backward (coreOk = true ->), drop the proved token debit/credit + frame, and IM rests on an undischarged
+# Sum open cachedIm <= totalIm antecedent (#245), so core_dispatch_withdrawCollateral (forward existence + exact payment),
+# op7_withdraw_two_leg_live_witness (2-leg) and op7_withdraw_open_multiLeg_from_genesis (genesis) stay WEAKER.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
