@@ -3904,6 +3904,14 @@ for _row in ("TypedComposition.vault_never_insolvent", "TypedComposition.program
 # S12 Token-2022 trace LOST untouched; deposit promises classic-SPL only via defaultCpiHandler). All 10 deposit-named
 # ledger rows checked (other 4 WEAKER = PercolatorVault / Token-2022 trace stories). Core opcode coverage 5 / 21.
 
+# ---------------- 5ac4b2c..a81980f (P33 H2a): lean-svm 2b23f06 -> a35d0e9 (Svm.Checker Witnessed<->promise tie,
+# svmDeclSurfaceMods 27, ChainExecSpec rodata overlay; unused by Percolator), globalInv_nonzero_cachedIm_witness, P5 frame ----------------
+# Review: proof-ledger/REVIEW-a81980f.md. Verify 59,237 -> 59,322 (+85: witness +74, dead sync_rule re-added +11).
+# Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 207 ok, 534 WEAKER. No row changes, nothing re-pinned:
+# the witness is a static 3-account DB (byte-identical to Core.Abi.open{Dex,Vault,Pfl}Acct), not a trace, 0 consumers;
+# still no compiled genesis/init -> w.Inv (ZTS defers initDex_establishes_globalInv to H2b), so the 5 aee6d71-demoted rows
+# stay WEAKER. P5 gains unconditional others/othersNone frame (no forward existence, no Token-2022); P6 antecedent AW:86.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
