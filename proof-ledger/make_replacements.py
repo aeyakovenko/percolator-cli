@@ -4028,6 +4028,25 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # commit = patch-status conjunct (now enabled only); windDown_refines + allowed still give the masked-word commit.
 # Checker after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER. Core opcode coverage 17 / 21; DSL-compiled 2 / 21.
 
+# ---------------- 61e4f58..17e495c (P36 H2): Core TradeAndLiq - Ops 10 / 11 / 23 backward promises + NVs directly over
+# the hand-written Core.dispatch (Core/{Audit,Proofs,Abi}/TradeAndLiq), NOT compiled from Impl/ (no unroll_handler) ----------------
+# Review: proof-ledger/REVIEW-17e495c.md. Purely additive (+5673 / -2 bundle tails); Verify +0; no program module / pin /
+# emitter touched (ELF unchanged by construction, core 115168 B / 5fcad54f). Checker before = after: 19 same, 0 changed,
+# 0 missing-unreviewed, 212 ok, 529 WEAKER. No row changes, nothing re-pinned.
+# Strict restore checked and refused: TypedLiveRefresh.dispatch_refreshLeg_active_exists (universal Op 10 liveness; new NV is
+# one fixture via op10_refreshLeg_constructive, which needs posPnl = 0); TypedMode4BothImOp11.{dispatch_op11_bothIm,
+# handleTrade_bothIm}, TypedMode4BothImDispatch.handleTradeWithMatcher_bothIm, TypedTradeWire3.handleTradeWithMatcher_h2b_im_enforced
+# (no IM conjunct in TradeAuthSolvencyAndFrame / TradeWithMatcherAuthSolvencyAndFrame); TypedCoreExactRules.
+# {handleTradeWithMatcher_binds_limit_and_buy, applyExecSpread_clamp_band} (no limitPrice / execPrice clamp conjunct);
+# TypedTradeWire3.handleTradeWithMatcher_pres (w.Inv step; new: 5-bucket sum + pflTotalsExact only);
+# TypedResolveFrontedDebt.compiled_settleAndRefreshLeg_preserves_debt (Op 10 promise states no settlement).
+# Also refused: TypedCoreExactRules.{handleTrade_open_arm_spread_band, tradeCore_mode0_spread_band}, TypedTradeWire3.tradeDispatch_spec
+# (no clamp / IM conjunct); TypedBufferShortfallAccounting.{CounterTrade.compiled_trade_counter_frame, CounterTrade.matcher_counter_frame,
+# compiled_matcher_first_counter_frame, compiled_refreshLeg_counter_frame} (buffer / cumBadDebtPaid not in mktRulesFrozen);
+# TypedCoreNiTrade.tradeWithMatcher_preserves_flat_nondelegated PARTIAL (new promise adds Live; its frame excludes dex / market
+# keys and exports no dex / market magic, so a flat portfolio key cannot be shown outside them from the statements).
+# Core opcode coverage 20 / 21 (Op 12 missing, 41 promises); DSL-compiled 2 / 21.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
