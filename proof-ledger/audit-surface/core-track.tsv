@@ -5,3 +5,4 @@ fad15331	89	194	0/21	toy model, not the real dispatch
 5ac4b2cf	314	325	5/21	+ ops 6, 8 deposits
 8ec3d6a3	360	330	5/21	vault/mint pins, delegate auth, op 8 rejects
 f41ccd79	364	330	5/21	genesis + IM witnesses
+aa0c6aff	720	326	9/21	+ ops 9, 21, 24, 25 direct over dispatch (no Impl mirror; 89 audit lines/op)

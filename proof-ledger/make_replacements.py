@@ -3983,6 +3983,18 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
     add(_row, _pins + ["PromiseCoreCompiledBridge.genesis_initDex_concrete_witness"], "EQUIVALENT",
         _P34G + "Form: " + _how + ". || prior " + _v + ": " + _r[:300])
 
+# ---------------- f41ccd7..aa0c6af (P35 H1): Core BufferAndIns - Ops 9 / 21 / 24 / 25 promises + NVs directly over
+# real Core.dispatch (Core/{Audit,Proofs,Abi}/BufferAndIns), no Impl mirror; splV1AuthOk / amountIx hoists ----------------
+# Review: proof-ledger/REVIEW-aa0c6af.md. Verify 60,219 +0; no program module / pin / emitter touched (ELF unchanged by
+# construction). Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER. No row changes,
+# nothing re-pinned. Strict restore checked and refused: TypedTokenOwnerPin.core_{withdrawInsurance,depositBuffer,
+# withdrawBuffer,claimReward}_ownerPin held for any handler run on any SvmState (any CPI incl. Token-2022); the new promises
+# state mint.owner = vault.owner = tok only on serializeTx + defaultCpiHandler + VaultLive (PARTIAL).
+# TypedBufferShortfallAccounting.compiled_{deposit,withdraw}Buffer_counter_frame held for any CpiPolicyAgave handler without
+# VaultLive; the new whole-Market record equality implies cumBadDebtPaid unchanged only on the narrower domain (PARTIAL;
+# a corollary of handle{Deposit,Withdraw}Buffer_gen is still PARTIAL: they take funds : TransferFunds, AVSC:14/59).
+# Core opcode coverage 9 / 21 (19 promises).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
