@@ -3912,6 +3912,37 @@ for _row in ("TypedComposition.vault_never_insolvent", "TypedComposition.program
 # still no compiled genesis/init -> w.Inv (ZTS defers initDex_establishes_globalInv to H2b), so the 5 aee6d71-demoted rows
 # stay WEAKER. P5 gains unconditional others/othersNone frame (no forward existence, no Token-2022); P6 antecedent AW:86.
 
+# ---------------- a81980f..43e8f52 (P33 H2b): compiled genesis InitDex => w.Inv (initDex_establishes_globalInv) +
+# genesis_initDex_trace_globalInv (no w.Inv c0 premise) + initDex_genesis_effect / initVaultCpis_default /
+# tokenInitializeAccount3_closeAuthOpt_zero; Astra trims (Fixtures reuse in the cachedIm witness, P5 lambdas) ----------------
+# Review: proof-ledger/REVIEW-43e8f52.md. Verify 59,322 -> 60,064 (+742). No program module / pin / emitter touched (ELF
+# unchanged by construction). Checker before: 19 same, 0 changed, 0 missing-unreviewed, 207 ok, 534 WEAKER.
+# The aee6d71 restore condition ("compiled genesis/init => w.Inv") is met: the 5 demoted rows are RESTORED to EQUIVALENT on
+# the reachable-from-genesis domain (the intended meaning for a deployed DEX); pins = prior pins + the 2 genesis theorems.
+_P33G = ("a81980f..43e8f52 RESTORED (reachable-from-genesis only; classic SPL; old-Inv start states with margin drift are not "
+         "covered, and they are unreachable): PromiseCoreCompiledBridge.initDex_establishes_globalInv proves w.Inv (full "
+         "TypedChainGlobalInvAt incl. PflMarginExact/PflFlatZero, classic-SPL vault created in the same tx: owner splToken, "
+         "165 B, mint = quoteMint, owner = vault PDA, state 1, no delegate, no close authority) after a successful compiled "
+         "Core.dispatch Op 0 on serializeTx (defaultCpiHandler) + commitTx, from premises on the pre-state only (AgaveTxBounds, "
+         "dex/vault keys, funded dex account, no market/portfolio of (progId, dexKey); CreateMarket/InitPortfolio both "
+         "checkOwnedMagic the dex, so the last two hold for a fresh dexKey). genesis_initDex_trace_globalInv composes it with "
+         "core_compiled_trace_preserves_globalInv: every TypedChainTrace state after genesis satisfies w.Inv with no free "
+         "w.Inv c0 premise, so the pinned trace/step theorem applies at every reachable start. Caveats: (1) no witness - no "
+         "concrete classic-SPL InitDex run on serializeTx exists (test92 is Token-2022 under token2022CpiHandler); (2) the "
+         "checker follows neither `type_of%` nor `w.Inv`, so drift in CustodyInv / the trace theorems is not caught by the "
+         "genesis pins. Compile-gated. ")
+for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (type_of% conjunct)"),
+                   ("TypedComposition.no_unauthorized_outflow", "stated (verbatim conjunct)"),
+                   ("TypedComposition.bounty_not_claimable", "stated (type_of% conjunct; vaultBal c1 = 0 not discharged)"),
+                   ("TypedComposition.programAgaveTrace_vault_never_insolvent",
+                    "by composition, not stated (genesis w.Inv + programAgaveTrace_preserves_globalInv)"),
+                   ("TypedEntrypointDispatch.core_entrypoint_protocol",
+                    "by composition, not stated (reachable w.Inv c + typed_of_exec + TypedChainStep.facts)")):
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _row][-1]
+    add(_row, list(_n) + ["PromiseCoreCompiledBridge.initDex_establishes_globalInv",
+                          "PromiseCoreCompiledBridge.genesis_initDex_trace_globalInv"], "EQUIVALENT",
+        _P33G + "Form: " + _how + ". || prior " + _v + ": " + _r[:400])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
