@@ -3880,6 +3880,14 @@ for _row in ("TypedComposition.vault_never_insolvent", "TypedComposition.program
         "genesis/init => w.Inv theorem exists. Coordinator ruling (strict equal-or-stronger): " + _P32B
         + "|| prior " + _v + ": " + _r[:450])
 
+# ---------------- aee6d71..36a41e8 (P32 H2a): lean-svm d8e90a6 -> 2b23f06 (Spill* validators + Svm.{Spec,Decl,Checker}:
+# Witnessed / Reach.preserves_inv / ProgImpl / DEAD reports), AuditChecker +90 (ProgImpl, bijective name pairing, DEAD info),
+# P5 gains classic-SPL VaultPost debit/credit/untouched (Token-2022 branch: nothing), dead verify_prefix/bounded deleted ----------------
+# Review: proof-ledger/REVIEW-36a41e8.md. Verify/ byte-identical (59,857 +0), TypedCertifiedIndex unchanged, no emitter touched.
+# Checker before = after: 19 same, 0 changed, 0 missing-unreviewed, 207 ok, 534 WEAKER. No row changes, nothing re-pinned:
+# no compiled genesis -> w.Inv (the 5 aee6d71-demoted rows stay WEAKER); core_dispatch_withdrawCollateral gains backward exact
+# payment (classic SPL) but still lacks forward existence + Token-2022; P6 keeps the #245 antecedent (Audit/Withdraw:80).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
