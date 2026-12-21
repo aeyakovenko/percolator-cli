@@ -8,7 +8,7 @@ pinned, not reviewed by us.
 `build-tree/read-lean-svm`. Nothing was built.
 - C13 / C14 (`9c54f5f..7209c37`) have not been built or reviewed by us.
 - #261 (the 76156de build failure) is still open.
-- Ledger state is our last re-pin: `replacements.tsv` @76156de, 529 WEAKER.
+- Ledger state is our last re-pin: `replacements.tsv` at 76156de, 529 WEAKER.
 
 **Inputs.** The issue threads; #247; lean-svm #124 / #127 / #128; `DSL-FIXABLE-GAPS.md`; `REVIEW-{2b8dbc6,63923a3,76156de,de9dd95}`.
 - None of these REVIEW files mention the 8 issues.
@@ -67,11 +67,11 @@ On dcccrypto's two corrections:
 - Op 23 forward is gap C10 (still backward). Vault Op 7 (AMM exit) forward is not tracked anywhere: proposed for #253.
 - The refreshLeg-takes-insurance hole is still open as #220(a) (free `realizePnl` amounts) and gap C11 (Op 10 drops
   `InsRel`). The legacy `CoreWorld` still has one `insurancePool` (PromiseCoreWorld:71).
-Row-level acceptance stays in #200 (529 WEAKER @76156de).
+Row-level acceptance stays in #200 (529 WEAKER at 76156de).
 ```
 
 ### Evidence
-- `Percolator/Core/Audit/Core.lean:120-155` has `AllPromises` with 44 promises + NVs. README:44 says "12 / 21 live ops" on #128; dsl-port.tsv @2b8dbc6 marks 10 / 11 / 12 as header-only (hand-written kernels).
+- `Percolator/Core/Audit/Core.lean:120-155` has `AllPromises` with 44 promises + NVs. README:44 says "12 / 21 live ops" on #128; dsl-port.tsv at 2b8dbc6 marks 10 / 11 / 12 as header-only (hand-written kernels).
 - The full #253 body and comments never mention Op 7 / AMM / takeover.
 - lean-svm `HandlerContract:247` `Outcome`. This is the grading key in `DSL-FIXABLE-GAPS.md`.
 - `PromiseCoreWorld.lean:71` still has `insurancePool`. That model is legacy Verify, not reached by `Core/Audit`.
@@ -132,7 +132,7 @@ Status at 7209c37 (static). The header's "no catch-all" is true only for the buc
   `coreOpContract` (Promise6ProgCompiledRefinement:62-128).
 - **Open:** (a) `realizePnl` / `liqFee` amounts are free of any position or mark relation (AbstractKernelSpecsCtx:332,
   :350). (b) `CoreRely` is assumed for the 5 CPI companions (`progAdm` :519-525; Promise6ProgRg:162). (c) `reservedZero`
-  / `vNavZero` pins (:268-269). The named ledger rows are still WEAKER @76156de.
+  / `vNavZero` pins (:268-269). The named ledger rows are still WEAKER at 76156de.
 - **lean-svm should provide:** caller handler × named callee contract → one composed step that keeps the callee's
   ledger (#128 #3, with `CalleePostSpec`), plus a two-program `ChainTrace` (#6 / #17). This replaces `CoreRely`.
 - **percolator-lean should do:** exact books on Ops 10 / 11 / 23 (gaps C9–C11; "weak" in dsl-port), then a
@@ -145,7 +145,7 @@ Status at 7209c37 (static). The header's "no catch-all" is true only for the buc
 - p6cr header `:15`: "Boundary (#220 Stage 2): CPI companions assume `CoreRely`, `s.vNav = 0`, `s.iReserved = 0`."
 - `DexMatch.reservedZero` / `vNavZero` are at `:268-269`.
 - `CoreAdm` (`:36-40`) still carries `w.TxVaultScope`, which is per-step `StepScope.funds` (TypedChainComposition:327-335).
-- Rows still WEAKER in `replacements.tsv` @76156de:
+- Rows still WEAKER in `replacements.tsv` at 76156de:
   - `TypedBufferNavAndBounty.combinedBufTrace_refines_bufferTrace`
   - `TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws`
   - `TypedInsNoDilutionTrace.lp_no_dilution_over_full_interleaved_trace`
@@ -230,4 +230,4 @@ Status at 7209c37 / lean-svm 882e2da (static).
 - Since #235 was filed, lean-svm's `#235` commits (46d2001, 3070309, 955345a, c8a797d) touch only `Query` / `AccountRegion` lemmas. `AccountRegion.initial_load_oob` is still not connected to execution.
 - lean-svm AUDIT.md:155-160 states the divergence and the `CpiUpdate2.Bounded` `u.after` exclusion.
 - `withdraw_bounded` is used at Insurance/Proofs/InsuranceWithdraw:460, :566.
-- dsl-port.tsv @2b8dbc6 gives the compiled_from_DSL column per op.
+- dsl-port.tsv at 2b8dbc6 gives the compiled_from_DSL column per op.
