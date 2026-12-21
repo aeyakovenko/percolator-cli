@@ -4666,6 +4666,33 @@ add("TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout", _n, _v,
 # (= byteArrayReadPubkey b PvOff.dex.toNat, the old inline term). Verdicts kept, fingerprints re-pinned. Strict
 # restores: NONE (0 new / changed public theorems in range).
 
+# ---------------- 72de5dd..97abf93 (92f49e7 / 9019c42 / 53c6bea #265: Op 12 Mode 1 gate per-leg -> portfolio
+# `freeCap + sum_k (lockedMm_k + creditedLegPnl_k) < sum_k cachedMm_k` (Kernels sumPortfolioEqLoop / sumPortfolioMmLoop /
+# creditedLegPnl / resolveLegMkt / satAdd64), Core ELF 128592 69f85b93 -> 130528 a162bb5c; 9f7f3b5 / 97abf93 #291:
+# Payout*Pre -> lean-svm SplChainPre*SelfAuth (field-identical; ConcreteIsOffCurvePda = ed25519IsOffCurve = true),
+# RefinesClose{,Silent} deleted (RefinesModel, same defaults), VaultBookBody shared by VaultBookNV / PayoutBookAndIffNV).
+# Review: proof-ledger/REVIEW-97abf93.md. Checker at 97abf93 with the 72de5dd pins: 18 / 5 / 45 missing-unreviewed /
+# 183 / 509. 40 drifted pins (72de5dd vs 97abf93, script): 38 statement + ctx identical, changed reachable defs only
+# handleLiquidateDsl + the 5 new kernels (+ expectedElfSize / expectedSha256Hex for certified_core_*): re-pinned as is
+# (ELF pin unreproduced here). Genuine changes (below): healthy_position_immune_to_liquidation (statement) and
+# handleLiquidate_partial_second_errors_of_post (SettledHealthy hypothesis). Strict restores: NONE (45 new / changed
+# public theorems vs 529 WEAKER baselines, 0 hits; control 18 / 18); no #330-#335 generic exists upstream.
+_R265 = ("72de5dd..97abf93 (#265, REVIEW-97abf93.md): ")
+_o, _n, _v, _r = [r for r in R if r[0] == V + "TypedCoreExactRules.handleLiquidate_rejects_healthy_victim"][-1]
+add("TypedCoreExactRules.handleLiquidate_rejects_healthy_victim", _n, "WEAKER",
+    _R265 + "the health hypothesis is now portfolio-wide: `shortfall = 0 ∧ ∀ totMm portEq, sumPortfolioMmLoop = ok totMm → "
+    "sumPortfolioEqLoop = ok portEq → totMm ≤ portEq` (program loops, no closed form), conditioned on liqTrail and "
+    "checkAllLegsFreshLoop succeeding. The 1fe22d9 hypothesis (target leg cachedMm ≤ capital + lockedMm + posPnl, "
+    "shortfall 0) no longer implies rejection: a per-leg-healthy leg of a portfolio with portEq < totMm is now "
+    "liquidatable by design (any leg, full size). Portfolio-healthy hedged victims (#265) are newly immune. "
+    "INCOMPARABLE, so not STRONGER: WEAKER vs the baseline text || prior: " + _v + ": " + _r[:500])
+_o, _n, _v, _r = [r for r in R if r[0] == V + "TypedLiqNoLoop.handleLiquidate_partial_second_errors_of_post"][-1]
+add("TypedLiqNoLoop.handleLiquidate_partial_second_errors_of_post", _n, "WEAKER",
+    _R265 + "statement text + ctx identical, but its hypothesis SettledHealthy is stronger: `healthy` drops posPnl "
+    "(newMargin ≤ capital + lockedMm), new `siblingsHealthy` (every other open leg bankruptMark = 0 ∧ cachedMm ≤ "
+    "lockedMm), StackRoom 48 -> 592. The no-loop refusal now covers only fully locked portfolios: WEAKER (was "
+    "WEAKER) || prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
