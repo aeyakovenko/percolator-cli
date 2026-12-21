@@ -1,0 +1,980 @@
+cluster	pass	dup_lines	copies	decl	loc	identical_vs_largest	where	largest
+E0	exact	74	2	Vault.Proofs.ExitFwd.payEffects_of_fullSettled	74	68	Vault/Proofs/VaultExitFwd.lean:807-880	
+E0	exact	74	2	Vault.Proofs.Witness248.withdrawPayEffects_of_fullSettled	79	79	Vault/Proofs/VaultWitness248.lean:212-290	HOME
+E1	exact	68	2	Oracles.Proofs.ewo_ba_readU64_of_mem	68	68	Oracles/Proofs/EwmaPyth.lean:387-454	HOME
+E1	exact	68	2	Oracles.Proofs.readU64_byteArray_of_mem	68	67	Oracles/Proofs/OracleAdapterCrankFrame.lean:236-303	
+E2	exact	48	5	Insurance.Proofs.mkInsChain_mem	12	12	Insurance/Proofs/Insurance.lean:295-306	HOME
+E2	exact	48	5	Insurance.Proofs.core_mkInsChain_mem	12	10	Insurance/Proofs/InsuranceCpiNVCore.lean:29-40	
+E2	exact	48	5	Insurance.Proofs.dep_mkInsChain_mem	12	10	Insurance/Proofs/InsuranceCpiNVDepBase.lean:33-44	
+E2	exact	48	5	Insurance.Proofs.mkInsChain_mem	12	12	Insurance/Proofs/InsuranceCpiNVWdr.lean:33-44	
+E2	exact	48	5	Insurance.Proofs.mkInsChain_mem'	12	11	Insurance/Proofs/InsuranceExitNV.lean:90-101	
+E3	exact	33	2	Core.Audit.resolvedDustSweep	33	33	Core/Audit/WindDown.lean:79-111	HOME
+E3	exact	33	2	Verify.AbstractSimpleSpecs.resolveDustSweepPure	33	32	Verify/AbstractSimpleSpecs.lean:1069-1101	
+E4	exact	33	2	meta-tactic@Percolator/Matchers/Proofs/FootKit.lean:109	33	33	Matchers/Proofs/FootKit.lean:109-141	HOME
+E4	exact	33	2	meta-tactic@Percolator/Verify/PromiseCompanionFootprints.lean:121	33	33	Verify/PromiseCompanionFootprints.lean:121-153	
+E5	exact	32	3	Incentives.Proofs.len_ge_of_parse_op4	16	16	Incentives/Proofs/IncentivesEpochInvOp4.lean:38-53	HOME
+E5	exact	32	3	Incentives.Proofs.len_ge_of_parse_op68	16	15	Incentives/Proofs/IncentivesEpochInvOp68.lean:39-54	
+E5	exact	32	3	Incentives.Proofs.len_ge_of_parse	16	15	Incentives/Proofs/IncentivesEpochInvStepOps.lean:66-81	
+E6	exact	25	2	Vault.Proofs.Witness248.totalAccsBytes_le_of_bound	25	25	Vault/Proofs/VaultWitness248.lean:750-774	HOME
+E6	exact	25	2	Verify.PromiseVaultPayFwd.totalAccsBytes_le_of_bound	25	25	Verify/PromiseVaultPayFwd.lean:9080-9104	
+E7	exact	25	2	Vault.Proofs.Witness248.txAccSpecs_dup_dataLen	25	25	Vault/Proofs/VaultWitness248.lean:776-800	HOME
+E7	exact	25	2	Verify.PromiseVaultPayFwd.txAccSpecs_dup_dataLen	25	25	Verify/PromiseVaultPayFwd.lean:9106-9130	
+E8	exact	24	2	Core.Proofs.scopedTypedWorld	24	24	Core/Proofs/LedgerC13.lean:98-121	HOME
+E8	exact	24	2	Verify.CoreGenesisLedgerTrace.worldOfScoped	24	23	Verify/CoreGenesisLedgerTrace.lean:41-64	
+E9	exact	22	2	Vault.CrossAudit.auditPythScaleOk	22	22	Vault/CrossAudit.lean:148-169	HOME
+E9	exact	22	2	Verify.PromiseVaultPayFwd.pythScaleOk	22	21	Verify/PromiseVaultPayFwd.lean:1369-1390	
+E10	exact	22	2	Incentives.Proofs.defaultCpi_policy	22	22	Incentives/Proofs/IncentivesOp5Custody.lean:21-42	HOME
+E10	exact	22	2	Insurance.Proofs.defaultCpi_policy	22	22	Insurance/Proofs/Insurance.lean:1531-1552	
+E11	exact	20	2	Core.Proofs.LiqHelpers.dm_to_mktRulesFrozen	20	20	Core/Proofs/LiquidateDslHelpers.lean:616-635	HOME
+E11	exact	20	2	Core.Proofs.TradeHelpers.dm_to_mktRulesFrozen	20	20	Core/Proofs/TradeAndLiqHelpers.lean:111-130	
+E12	exact	20	2	Vault.Proofs.ExitFwd.localContract_apply_lamports	20	20	Vault/Proofs/VaultExitFwd.lean:362-381	HOME
+E12	exact	20	2	Vault.Proofs.Witness248.localContract_apply_lamports	20	20	Vault/Proofs/VaultWitness248.lean:56-75	
+E13	exact	18	2	Vault.Proofs.ExitFwd.localContract_apply_other	18	18	Vault/Proofs/VaultExitFwd.lean:383-400	HOME
+E13	exact	18	2	Vault.Proofs.Witness248.localContract_apply_other	18	18	Vault/Proofs/VaultWitness248.lean:77-94	
+E14	exact	18	2	meta-tactic@Percolator/Matchers/Proofs/FootKit.lean:72	18	18	Matchers/Proofs/FootKit.lean:72-89	HOME
+E14	exact	18	2	meta-tactic@Percolator/Verify/PromiseCompanionFootprints.lean:84	18	18	Verify/PromiseCompanionFootprints.lean:84-101	
+E15	exact	16	3	Incentives.Proofs.list_extract4_op4	8	8	Incentives/Proofs/IncentivesEpochInvOp4.lean:29-36	HOME
+E15	exact	16	3	Incentives.Proofs.list_extract4_op68	8	7	Incentives/Proofs/IncentivesEpochInvOp68.lean:30-37	
+E15	exact	16	3	Incentives.Proofs.list_extract4	8	7	Incentives/Proofs/IncentivesEpochInvStepOps.lean:33-40	
+E16	exact	16	2	AuditChecker.walkProofReach	16	16	AuditChecker.lean:340-355	HOME
+E16	exact	16	2	LeanSVM.Svm.Checker.walkProofReach	16	16	SVM:LeanSVM/Svm/Checker.lean:359-374	
+E17	exact	16	2	Verify.AbstractTradeAndLiqSpecs.unpackLiq7Flat_to_unpack	16	16	Verify/AbstractTradeAndLiqSpecs.lean:307-322	HOME
+E17	exact	16	2	Verify.PromiseCoreWaveHandlersLiq.unpackLiq7Flat_to_unpack_wl	16	15	Verify/PromiseCoreWaveHandlersLiq.lean:312-327	
+E18	exact	15	2	Matcher.copyAllowedMarketsLoop	15	15	Matcher.lean:142-156	HOME
+E18	exact	15	2	PercolatorVault.copyPvMarketsLoop	15	13	PercolatorVault.lean:455-469	
+E19	exact	15	2	Insurance.Proofs.list_ge10	15	15	Insurance/Proofs/InsuranceDeposit.lean:274-288	HOME
+E19	exact	15	2	Insurance.Proofs.wd_list_ge10	15	14	Insurance/Proofs/InsuranceWithdraw.lean:69-83	
+E20	exact	15	2	Verify.ClearDeadLegDslSpec.readU64_congr	15	15	Verify/ClearDeadLegDslSpec.lean:253-267	HOME
+E20	exact	15	2	Verify.InitDexDslSpec.readU64_congr	15	15	Verify/InitDexDslSpec.lean:441-455	
+E21	exact	14	3	TypedAccounts.RefreshLegAccs	7	7	TypedAccounts.lean:121-127	HOME
+E21	exact	14	3	TypedAccounts.ClearDeadLegPrefixAccs	7	6	TypedAccounts.lean:158-164	
+E21	exact	14	3	TypedAccounts.ClaimResolvedAccs	7	6	TypedAccounts.lean:179-185	
+E22	exact	14	3	Incentives.Proofs.list_extract3_op4	7	7	Incentives/Proofs/IncentivesEpochInvOp4.lean:21-27	HOME
+E22	exact	14	3	Incentives.Proofs.list_extract3_op68	7	6	Incentives/Proofs/IncentivesEpochInvOp68.lean:22-28	
+E22	exact	14	3	Incentives.Proofs.list_extract3	7	6	Incentives/Proofs/IncentivesEpochInvStepOps.lean:25-31	
+E23	exact	14	2	Oracles.Proofs.ewo_w16_out	14	14	Oracles/Proofs/EwmaPyth.lean:161-174	HOME
+E23	exact	14	2	Oracles.Proofs.writeU16_mem_outside	14	13	Oracles/Proofs/OracleAdapterCrankPost.lean:453-466	
+E24	exact	13	2	Incentives.Proofs.arms_live_of_list	13	13	Incentives/Proofs/IncentivesAdminArmsNV.lean:18-30	HOME
+E24	exact	13	2	Incentives.Proofs.live_of_list	13	12	Incentives/Proofs/IncentivesLiveCap.lean:190-202	
+E25	exact	13	2	Incentives.Proofs.cpiMetaAllowsWrite_of_one	13	13	Incentives/Proofs/IncentivesOp5SysCpi.lean:21-33	HOME
+E25	exact	13	2	Insurance.Proofs.cpiMetaAllowsWrite_of_one	13	13	Insurance/Proofs/Insurance.lean:1554-1566	
+E26	exact	13	2	Insurance.Audit.InsReceiptView	13	13	Insurance/Audit/Insurance.lean:59-71	HOME
+E26	exact	13	2	Verify.PromiseInsBufDelayedExitFwd.InsReceipt	13	12	Verify/InsuranceContract.lean:12-24	
+E27	exact	12	3	Oracles.Proofs.ewo_bind_assoc	6	6	Oracles/Proofs/EwmaOracleCrank.lean:323-328	HOME
+E27	exact	12	3	Oracles.Proofs.solanaM_bind_assoc	6	5	Oracles/Proofs/OracleAdapterCrank.lean:245-250	
+E27	exact	12	3	Oracles.Proofs.oa_bind_assoc	6	5	Oracles/Proofs/OracleAdapterCrankPost.lean:553-558	
+E28	exact	12	2	Oracles.Proofs.ewo_wspan_to_inSpanNat	12	10	Oracles/Proofs/EwmaOracleInitHelper.lean:59-70	
+E28	exact	12	2	Oracles.Proofs.wspan_to_inSpanNat	13	13	Oracles/Proofs/OracleAdapterInit.lean:82-94	HOME
+E29	exact	12	2	Vault.Proofs.ExitFwdNV.foAmmFields	12	12	Vault/Proofs/VaultExitFwdNV.lean:226-237	HOME
+E29	exact	12	2	Vault.Proofs.openAmmFields	12	11	Vault/Proofs/VaultWitnessOpen.lean:79-90	
+E30	exact	12	2	Insurance.Proofs.commit_unchanged_of_apply	12	12	Insurance/Proofs/Insurance.lean:33-44	HOME
+E30	exact	12	2	Insurance.Proofs.wd_commit_unchanged_of_apply	12	11	Insurance/Proofs/InsuranceWithdraw.lean:130-141	
+E31	exact	12	2	meta-tactic@Percolator/Matchers/Proofs/FootKit.lean:58	12	12	Matchers/Proofs/FootKit.lean:58-69	HOME
+E31	exact	12	2	meta-tactic@Percolator/Verify/PromiseCompanionFootprints.lean:51	12	12	Verify/PromiseCompanionFootprints.lean:51-62	
+E32	exact	11	2	Core.Proofs.coreOk_exists_post	11	11	Core/Proofs/BufferAndInsSafety.lean:86-96	HOME
+E32	exact	11	2	Core.Proofs.coreOk_exists_post_cash	11	10	Core/Proofs/Cash.lean:385-395	
+E33	exact	11	2	Verify.Simd0460Safety.vault_op3_withdraw_vaultPfl_strictDataReadSafe	11	11	Verify/Simd0460Safety.lean:479-489	HOME
+E33	exact	11	2	Verify.Simd0460Safety.vault_op9_settleMatured_vaultPfl_strictDataReadSafe	11	10	Verify/Simd0460Safety.lean:521-531	
+E34	exact	10	3	Core.Kernels.getClockSlot	5	5	Core/Kernels.lean:89-93	HOME
+E34	exact	10	3	InsuranceModule.getClockSlot	5	5	InsuranceModule.lean:222-226	
+E34	exact	10	3	RewardModule.getSlot	5	4	RewardModule.lean:418-422	
+E35	exact	10	2	AuditChecker.rangeOf	10	10	AuditChecker.lean:216-225	HOME
+E35	exact	10	2	LeanSVM.Svm.Checker.rangeOf	10	10	SVM:LeanSVM/Svm/Checker.lean:376-385	
+E36	exact	10	2	TypedAccounts.DepositInsuranceAccs	10	10	TypedAccounts.lean:97-106	HOME
+E36	exact	10	2	TypedAccounts.DepositBufferAccs	10	9	TypedAccounts.lean:227-236	
+E37	exact	10	2	Insurance.Proofs.insCpiOk_false_of_not_ok	10	10	Insurance/Proofs/InsuranceDeposit.lean:26-35	HOME
+E37	exact	10	2	Insurance.Proofs.wd_insCpiOk_false_of_not_ok	10	9	Insurance/Proofs/InsuranceWithdraw.lean:29-38	
+E38	exact	10	2	meta-tactic@Percolator/Matchers/Proofs/FootKit.lean:92	10	10	Matchers/Proofs/FootKit.lean:92-101	HOME
+E38	exact	10	2	meta-tactic@Percolator/Verify/PromiseCompanionFootprints.lean:104	10	10	Verify/PromiseCompanionFootprints.lean:104-113	
+E39	exact	9	2	Vault.Proofs.ExitFwdNV.foFeedFields	9	9	Vault/Proofs/VaultExitFwdNV.lean:239-247	HOME
+E39	exact	9	2	Vault.Proofs.openFeedFields	9	8	Vault/Proofs/VaultWitnessOpen.lean:92-100	
+E40	exact	8	2	AuditChecker.fmtRatio	8	8	AuditChecker.lean:297-304	HOME
+E40	exact	8	2	LeanSVM.Svm.Checker.fmtRatio	8	8	SVM:LeanSVM/Svm/Checker.lean:934-941	
+E41	exact	8	2	GovernanceModule.resolveDrainDest	8	8	GovernanceModule.lean:64-71	HOME
+E41	exact	8	2	IncentivesModule.resolveDrainDest	8	8	IncentivesModule.lean:217-224	
+E42	exact	8	2	Core.Proofs.extendedSignerOk_of_not_mem	8	8	Core/Proofs/LedgerC13.lean:123-130	HOME
+E42	exact	8	2	Verify.CoreGenesisLedgerTrace.extSignerOk_of_not_mem	8	7	Verify/CoreGenesisLedgerTrace.lean:66-73	
+E43	exact	8	2	Core.Proofs.liveOp_isOutflow_eq_false_of_not	8	8	Core/Proofs/LedgerC13.lean:143-150	HOME
+E43	exact	8	2	Verify.CoreGenesisLedgerTrace.liveOp_isOutflow_false_of_not	8	7	Verify/CoreGenesisLedgerTrace.lean:75-82	
+E44	exact	8	2	Core.Proofs.checkMatcher_ok_core	8	8	Core/Proofs/TradeMatcher.lean:51-58	HOME
+E44	exact	8	2	Verify.PromiseCoreWaveHandlersTradeMatcher.checkMatcher_ok_step	8	7	Verify/PromiseCoreWaveHandlersTradeMatcher.lean:445-452	
+E45	exact	8	2	Matchers.Proofs.some_of_data_size_pos	8	8	Matchers/Proofs/Common.lean:67-74	HOME
+E45	exact	8	2	Oracles.Proofs.some_of_size_pos	8	7	Oracles/Proofs/OracleAdapterCommon.lean:166-173	
+E46	exact	8	2	Insurance.Proofs.words_apply_other	8	8	Insurance/Proofs/Insurance.lean:171-178	HOME
+E46	exact	8	2	Insurance.Proofs.wd_words_apply_other	8	7	Insurance/Proofs/InsuranceWithdraw.lean:143-150	
+E47	exact	7	2	Core.Proofs.dispatch_op_eq	7	7	Core/Proofs/AdminAndOracle.lean:55-61	HOME
+E47	exact	7	2	Core.Proofs.dispatch_route_op	7	4	Core/Proofs/BufferAndInsSafety.lean:39-45	
+E48	exact	7	2	Core.Proofs.startWindDown_safe	7	7	Core/Proofs/Core.lean:39-45	HOME
+E48	exact	7	2	Verify.WindDown.layout	7	6	Verify/PromiseWindDown.lean:81-87	
+E49	exact	7	2	Oracles.Proofs.ewo_step_ok_of_succeeded	7	7	Oracles/Proofs/EwmaOracleNV.lean:22-28	HOME
+E49	exact	7	2	Oracles.Proofs.step_ok_of_succeeded	7	6	Oracles/Proofs/OracleAdapterNV.lean:18-24	
+E50	exact	7	2	Oracles.Proofs.ewo_ba_u32_eq	7	7	Oracles/Proofs/EwmaPyth.lean:26-32	HOME
+E50	exact	7	2	Oracles.Proofs.byteArrayReadU32_eq_of_bytes	7	6	Oracles/Proofs/OracleAdapterCrankFrame.lean:20-26	
+E51	exact	7	2	Vault.Proofs.Witness248.byteArrayRead_ofFn	7	7	Vault/Proofs/VaultWitness248.lean:648-654	HOME
+E51	exact	7	2	Verify.PromiseVaultPayFwd.byteArrayRead_ofFn	7	7	Verify/PromiseVaultPayFwd.lean:1180-1186	
+E52	exact	7	2	Verify.ClaimResolvedDslSpec.leg_ptr_eq'	7	7	Verify/ClaimResolvedDslSpec.lean:211-217	HOME
+E52	exact	7	2	Verify.ClearDeadLegDslSpec.leg_ptr_eq2	7	6	Verify/ClearDeadLegDslSpec.lean:29-35	
+E53	exact	7	2	Matchers.Proofs.act_mulDivCeil	7	7	Matchers/Proofs/FootKit.lean:47-53	HOME
+E53	exact	7	2	Verify.PromiseCompanionFootprints.act_mulDivCeil	7	7	Verify/PromiseCompanionFootprints.lean:72-78	
+E54	exact	7	2	Verify.PromiseVaultDelayedExitFwd.pvMargin	7	7	Verify/PromiseVaultDelayedExitFwd.lean:291-297	HOME
+E54	exact	7	2	Verify.PromiseVaultPayFwd.pvMargin_eq	7	6	Verify/PromiseVaultPayFwd.lean:2044-2050	
+E55	exact	7	2	Matchers.Proofs.feed_Foot_q	7	7	Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:56-62	HOME
+E55	exact	7	2	Matchers.Proofs.feed_Foot	7	6	Matchers/Proofs/OracleAmmMatcherSvm.lean:166-172	
+E56	exact	6	3	Core.Proofs.vaultLive_to_transferFunds	3	3	Core/Proofs/BufferAndInsSafety.lean:109-111	HOME
+E56	exact	6	3	Core.Proofs.cash_vaultLive_to_transferFunds	3	2	Core/Proofs/Cash.lean:58-60	
+E56	exact	6	3	Core.Proofs.vaultLive_to_transferFunds	3	3	Core/Proofs/Withdraw.lean:57-59	
+E57	exact	6	2	AuditChecker.collectAndExprs	6	6	AuditChecker.lean:239-244	HOME
+E57	exact	6	2	LeanSVM.Svm.Checker.splitAnd	6	4	SVM:LeanSVM/Svm/Checker.lean:393-398	
+E58	exact	6	2	OracleAmmMatcher.ammPubkeyIsZero	6	6	OracleAmmMatcher.lean:763-768	HOME
+E58	exact	6	2	PercolatorVault.pvPubkeyIsZero	6	5	PercolatorVault.lean:570-575	
+E59	exact	6	2	Core.Impl.adminDexSpec	6	6	Core/Impl/AdminOpsDsl.lean:98-103	HOME
+E59	exact	6	2	Core.Impl.dexSpec	6	5	Core/Impl/TradeDsl.lean:27-32	
+E60	exact	6	2	Core.Proofs.coreOk_of_dispatch_ok	6	6	Core/Proofs/BufferAndInsSafety.lean:79-84	HOME
+E60	exact	6	2	Core.Proofs.coreOk_of_ok	6	4	Core/Proofs/LedgerNVHelpers.lean:66-71	
+E61	exact	6	2	Core.Proofs.twm_add_k_le	6	6	Core/Proofs/TradeMatcher.lean:44-49	HOME
+E61	exact	6	2	Verify.PromiseCoreWaveHandlersTradeMatcher.add_k_le	6	5	Verify/PromiseCoreWaveHandlersTradeMatcher.lean:944-949	
+E62	exact	6	2	Oracles.Proofs.solanaM_ite_bind	6	6	Oracles/Proofs/OracleAdapterCrank.lean:255-260	HOME
+E62	exact	6	2	Oracles.Proofs.oa_ite_bind	6	5	Oracles/Proofs/OracleAdapterCrankPost.lean:563-568	
+E63	exact	6	2	Incentives.Proofs.u64_or_eq_zero_split	6	6	Incentives/Proofs/IncentivesOp5SysCpi.lean:35-40	HOME
+E63	exact	6	2	Insurance.Proofs.u64_or_eq_zero_split	6	6	Insurance/Proofs/Insurance.lean:1568-1573	
+E64	exact	6	2	Verify.ClaimResolvedDslSpec.sub64_run_ok	6	6	Verify/ClaimResolvedDslSpec.lean:352-357	HOME
+E64	exact	6	2	Verify.ClearDeadLegDslSpec.sub64_ok	6	5	Verify/ClearDeadLegDslSpec.lean:324-329	
+E65	exact	6	2	Verify.ClaimResolvedDslSpec.mkProgSpec	6	6	Verify/ClaimResolvedDslSpec.lean:378-383	HOME
+E65	exact	6	2	Verify.ClaimResolvedFwdSpec.mkProgSpec	6	6	Verify/ClaimResolvedFwdSpec.lean:29-34	
+E66	exact	6	2	Matchers.Proofs.act_mulDiv	6	6	Matchers/Proofs/FootKit.lean:40-45	HOME
+E66	exact	6	2	Verify.PromiseCompanionFootprints.act_mulDiv	6	6	Verify/PromiseCompanionFootprints.lean:65-70	
+E67	exact	6	2	Matchers.Proofs.computeTrig_Foot	6	6	Matchers/Proofs/LimitMatcherFillSvm.lean:93-98	HOME
+E67	exact	6	2	Verify.PromiseCompanionFootprints.computeTrig_Foot	6	6	Verify/PromiseCompanionFootprints.lean:325-330	
+E68	exact	6	2	Verify.PromiseCoreWaveHandlersTradeMatcher.infos_mem_keyPtr'	6	6	Verify/PromiseCoreWaveHandlersTradeMatcher.lean:522-527	HOME
+E68	exact	6	2	LeanSVM.Verify.DslTrailAndMatcher.infos_mem_keyPtr	6	4	SVM:LeanSVM/Verify/DslTrailAndMatcher.lean:562-567	
+E69	exact	6	2	Governance.Proofs.except_check_ok_g	6	6	Governance/Proofs/Governance.lean:61-66	HOME
+E69	exact	6	2	Governance.Proofs.except_check_ok	6	5	Governance/Proofs/Helpers.lean:523-528	
+E70	exact	6	2	Matchers.Proofs.mkLBounds	6	6	Matchers/Proofs/LimitMatcherNV.lean:16-21	HOME
+E70	exact	6	2	Matchers.Proofs.mkBounds	6	5	Matchers/Proofs/MatcherNV.lean:16-21	
+E71	exact	5	2	AuditChecker.stripForalls	5	5	AuditChecker.lean:227-231	HOME
+E71	exact	5	2	LeanSVM.Svm.Checker.stripForalls	5	5	SVM:LeanSVM/Svm/Checker.lean:387-391	
+E72	exact	5	2	AuditChecker.hasLeadingForall	5	5	AuditChecker.lean:233-237	HOME
+E72	exact	5	2	LeanSVM.Svm.Checker.hasLeadingForall	5	5	SVM:LeanSVM/Svm/Checker.lean:873-877	
+E73	exact	5	2	Core.Impl.validateMatcherHeaderDsl	5	5	Core/Impl/TradeMatcherDsl.lean:110-114	HOME
+E73	exact	5	2	Core.TradeAndLiqOps.validateMatcherHeader	5	2	Core/TradeAndLiqOps.lean:265-269	
+E74	exact	5	2	Oracles.Proofs.EwoReachFin	6	6	Oracles/Proofs/EwmaOracleInitHelper.lean:151-156	HOME
+E74	exact	5	2	Oracles.Proofs.ReachFin	5	4	Oracles/Proofs/OracleAdapterInit.lean:167-171	
+E75	exact	5	2	Insurance.Proofs.floorMulDivNat_eq	6	6	Insurance/Proofs/Insurance.lean:76-81	HOME
+E75	exact	5	2	Insurance.Proofs.wd_floorMulDiv_eq	5	4	Insurance/Proofs/InsuranceWithdraw.lean:85-89	
+E76	exact	5	2	meta-tactic@Percolator/Matchers/Proofs/LimitMatcherFillSvm.lean:284	5	5	Matchers/Proofs/LimitMatcherFillSvm.lean:284-288	HOME
+E76	exact	5	2	meta-tactic@Percolator/Verify/AbstractCompanionSuite.lean:816	5	5	Verify/AbstractCompanionSuite.lean:816-820	
+E77	exact	5	2	Governance.Proofs.strictMajority_iff_nat	5	5	Governance/Proofs/Helpers.lean:499-503	HOME
+E77	exact	5	2	Verify.AbstractGovernanceSpecs.strictMajority_iff	5	4	Verify/AbstractGovernanceSpecsCore.lean:18-22	
+E78	exact	5	2	Verify.AbstractVaultSpecs.DebitFacts	5	5	Verify/AbstractVaultSpecsCollateral.lean:1036-1040	HOME
+E78	exact	5	2	Verify.AbstractVaultSpecs.MarketDebitFacts	5	4	Verify/AbstractVaultSpecsFinalize.lean:648-652	
+E79	exact	5	2	Verify.AbstractVaultSpecs.DebitGeneral	6	6	Verify/AbstractVaultSpecsCollateral.lean:1042-1047	HOME
+E79	exact	5	2	Verify.AbstractVaultSpecs.MarketDebitGeneral	5	3	Verify/AbstractVaultSpecsFinalize.lean:653-657	
+E80	exact	5	2	Verify.PromiseCoreWaveHandlersTradeMatcher.roMetas_none_writable'	6	6	Verify/PromiseCoreWaveHandlersTradeMatcher.lean:508-513	HOME
+E80	exact	5	2	LeanSVM.Verify.DslTrailAndMatcher.roMetas_none_writable	5	3	SVM:LeanSVM/Verify/DslTrailAndMatcher.lean:557-561	
+E81	exact	4	2	AuditChecker.nameParts	4	4	AuditChecker.lean:34-37	HOME
+E81	exact	4	2	LeanSVM.Svm.Checker.nameParts	4	4	SVM:LeanSVM/Svm/Checker.lean:30-33	
+E82	exact	4	2	AuditChecker.isPrefixParts	4	4	AuditChecker.lean:39-42	HOME
+E82	exact	4	2	LeanSVM.Svm.Checker.isPrefixParts	4	4	SVM:LeanSVM/Svm/Checker.lean:35-38	
+E83	exact	4	2	AuditChecker.subDirOf	4	4	AuditChecker.lean:44-47	HOME
+E83	exact	4	2	LeanSVM.Svm.Checker.subDirOf	4	4	SVM:LeanSVM/Svm/Checker.lean:43-46	
+E84	exact	4	2	AuditChecker.isCoreMod	4	4	AuditChecker.lean:49-52	HOME
+E84	exact	4	2	LeanSVM.Svm.Checker.isCoreMod	4	4	SVM:LeanSVM/Svm/Checker.lean:48-51	
+E85	exact	4	2	AuditChecker.lastSeg	4	4	AuditChecker.lean:289-292	HOME
+E85	exact	4	2	LeanSVM.Svm.Checker.lastSeg	4	4	SVM:LeanSVM/Svm/Checker.lean:879-882	
+E86	exact	4	2	AuditChecker.appendNameAfter	4	4	AuditChecker.lean:320-323	HOME
+E86	exact	4	2	LeanSVM.Svm.Checker.appendNameAfter	4	4	SVM:LeanSVM/Svm/Checker.lean:884-887	
+E87	exact	4	2	Core.Audit.mktLedgerInv	4	4	Core/Audit/Ledger.lean:54-57	HOME
+E87	exact	4	2	Verify.TypedChainComposition.MktGlobalInv	4	3	Verify/TypedChainComposition.lean:185-188	
+E88	exact	4	2	Core.Abi.runAdminEntry	4	4	Core/Abi/AdminAndOracle.lean:21-24	HOME
+E88	exact	4	2	Core.Abi.runVaultIx	4	3	Core/Abi/BufferAndIns.lean:46-49	
+E89	exact	4	2	Core.Proofs.withFrame_empty_eq	4	4	Core/Proofs/BufferAndInsSafety.lean:118-121	HOME
+E89	exact	4	2	Core.Proofs.withFrame_empty_eq	4	4	Core/Proofs/Withdraw.lean:52-55	
+E90	exact	4	2	Core.Proofs.u64_ofNat_small	4	4	Core/Proofs/Withdraw.lean:414-417	HOME
+E90	exact	4	2	Core.Proofs.u64_ofNat_small	4	4	Core/Proofs/WithdrawNV.lean:24-27	
+E91	exact	4	2	Oracles.Proofs.EwoWritesInSpan	4	4	Oracles/Proofs/EwmaOracleInitHelper.lean:24-27	HOME
+E91	exact	4	2	Oracles.Proofs.WritesInSpan	4	3	Oracles/Proofs/OracleAdapterInit.lean:17-20	
+E92	exact	4	2	Insurance.Abi.runEntry	4	4	Insurance/Abi/Insurance.lean:139-142	HOME
+E92	exact	4	2	Insurance.Abi.runEntry	4	4	Insurance/Abi/InsuranceCpi.lean:129-132	
+E93	exact	4	2	Insurance.Proofs.sWithCpi_ixLt64	4	4	Insurance/Proofs/InsuranceDeposit.lean:37-40	HOME
+E93	exact	4	2	Insurance.Proofs.wd_ixLt64	4	3	Insurance/Proofs/InsuranceWithdraw.lean:40-43	
+E94	exact	4	2	Verify.ClaimResolvedFwdSpec.bind_eq	4	4	Verify/ClaimResolvedFwdSpec.lean:24-27	HOME
+E94	exact	4	2	Verify.ClearDeadLegFwdSpec.bind_eq	4	4	Verify/ClearDeadLegFwdSpec.lean:19-22	
+E95	exact	3	2	InsuranceModule.withdrawCompute	3	3	InsuranceModule.lean:759-761	HOME
+E95	exact	3	2	PercolatorVault.withdrawCompute	3	3	PercolatorVault.lean:1481-1483	
+E96	exact	3	2	Core.Kernels.adlDustMargin	3	3	Core/Kernels.lean:269-271	HOME
+E96	exact	3	2	PercolatorVault.pvAdlDustMargin	3	2	PercolatorVault.lean:638-640	
+E97	exact	3	2	Core.Audit.oracleFundingCap	3	3	Core/Audit/AdminAndOracle.lean:48-50	HOME
+E97	exact	3	2	Verify.AbstractSimpleSpecs.fundingLimit	3	2	Verify/AbstractSimpleSpecs.lean:2178-2180	
+E98	exact	3	2	Core.Audit.splV1AuthOk	3	3	Core/Audit/Withdraw.lean:36-38	HOME
+E98	exact	3	2	Reward.Audit.rewSplV1AuthOk	3	2	Reward/Audit/RewardInitBid.lean:32-34	
+E99	exact	3	2	Insurance.Proofs.runCoreStd	3	3	Insurance/Proofs/InsuranceCpiNVCore.lean:342-344	HOME
+E99	exact	3	2	Vault.CrossAudit.runCore	3	1	Vault/CrossAudit.lean:60-62	
+E100	exact	3	2	Insurance.Proofs.coreStdOk	3	3	Insurance/Proofs/InsuranceCpiNVCore.lean:346-348	HOME
+E100	exact	3	2	Vault.CrossAudit.coreOk	3	1	Vault/CrossAudit.lean:65-67	
+E101	exact	3	2	Incentives.Proofs.writesOnly_mono_op4	3	3	Incentives/Proofs/IncentivesEpochInvOp4.lean:55-57	HOME
+E101	exact	3	2	Incentives.Proofs.writesOnly_mono_op68	3	2	Incentives/Proofs/IncentivesEpochInvOp68.lean:56-58	
+E102	exact	3	2	Verify.AbstractGovernanceSpecs.sumTo	3	3	Verify/AbstractGovernanceSpecsCore.lean:7-9	HOME
+E102	exact	3	2	LeanSVM.Verify.ChainLegSum.sumN	3	1	SVM:LeanSVM/Verify/ChainLegSum.lean:17-19	
+E103	exact	3	2	Verify.Promise6ProgCompanionSteps.query_run_bind	3	3	Verify/Promise6ProgCompanionSteps.lean:311-313	HOME
+E103	exact	3	2	Verify.Promise6ProgGovIncExtra.q_run_bind	3	2	Verify/Promise6ProgGovIncExtra.lean:141-143	
+E104	exact	3	2	Verify.Promise6ProgCompiledRefinement.mktKeyAuth	3	0	Verify/Promise6ProgCompiledRefinement.lean:42-44	
+E104	exact	3	2	Verify.PromiseCoreWaveHandlersVault.mktAuth	4	4	Verify/PromiseCoreWaveHandlersVault.lean:217-220	HOME
+E105	exact	3	2	meta-tactic@Percolator/Matchers/Proofs/FootKit.lean:104	3	3	Matchers/Proofs/FootKit.lean:104-106	HOME
+E105	exact	3	2	meta-tactic@Percolator/Verify/PromiseCompanionFootprints.lean:116	3	3	Verify/PromiseCompanionFootprints.lean:116-118	
+E106	exact	3	2	Reward.Abi.initRewardIxAbi	3	3	Reward/Abi/Reward.lean:110-112	HOME
+E106	exact	3	2	Reward.Audit.initRewardIx	3	2	Reward/Audit/RewardInitBid.lean:49-51	
+E107	exact	3	2	Matchers.Proofs.writeU8_mem_other'	3	3	Matchers/Proofs/FootKit.lean:157-159	HOME
+E107	exact	3	2	Matchers.Proofs.writeU8_mem_other	3	2	Matchers/Proofs/MatcherSvm.lean:253-255	
+A0	alpha	78	14	Verify.Promise6ProgCompanionSteps.oracleAdapter_op0_coreRely	6	6	Verify/Promise6ProgCompanionSteps.lean:226-231	HOME
+A0	alpha	78	14	Verify.Promise6ProgCompanionSteps.ewmaOracle_op0_coreRely	6	3	Verify/Promise6ProgCompanionSteps.lean:264-269	
+A0	alpha	78	14	Verify.Promise6ProgCompanionSteps.ewmaOracle_op2_coreRely	6	3	Verify/Promise6ProgCompanionSteps.lean:272-277	
+A0	alpha	78	14	Verify.Promise6ProgCompanionSteps.insurance_op5_coreRely	6	3	Verify/Promise6ProgCompanionSteps.lean:300-305	
+A0	alpha	78	14	Verify.Promise6ProgCompanionSteps.insurance_op4_coreRely	6	3	Verify/Promise6ProgCompanionSteps.lean:368-373	
+A0	alpha	78	14	Verify.Promise6ProgCompanionSteps.vault_op6_coreRely	6	3	Verify/Promise6ProgCompanionSteps.lean:424-429	
+A0	alpha	78	14	Verify.Promise6ProgCompanionSteps.reward_op0_coreRely	6	3	Verify/Promise6ProgCompanionSteps.lean:450-455	
+A0	alpha	78	14	Verify.Promise6ProgCompanionSteps.vault_op5_coreRely	6	3	Verify/Promise6ProgCompanionSteps.lean:728-733	
+A0	alpha	78	14	Verify.Promise6ProgGovIncExtra.gov_op5_coreRely	6	3	Verify/Promise6ProgGovIncExtra.lean:352-357	
+A0	alpha	78	14	Verify.Promise6ProgGovIncExtra.gov_op10_coreRely	6	3	Verify/Promise6ProgGovIncExtra.lean:422-427	
+A0	alpha	78	14	Verify.Promise6ProgGovIncSteps.gov_op0_coreRely	6	3	Verify/Promise6ProgGovIncSteps.lean:379-384	
+A0	alpha	78	14	Verify.Promise6ProgGovIncSteps.gov_op3_coreRely	6	3	Verify/Promise6ProgGovIncSteps.lean:434-439	
+A0	alpha	78	14	Verify.Promise6ProgGovIncSteps.gov_op4_coreRely	6	3	Verify/Promise6ProgGovIncSteps.lean:514-519	
+A0	alpha	78	14	Verify.Promise6ProgGovIncSteps.inc_op1_coreRely	6	3	Verify/Promise6ProgGovIncSteps.lean:580-585	
+A1	alpha	68	2	Verify.AbstractVaultSpecs.marketTransfers_insurance	68	68	Verify/AbstractVaultSpecsCollateral.lean:1049-1116	HOME
+A1	alpha	68	2	Verify.AbstractVaultSpecs.marketTransfers_buffer	68	45	Verify/AbstractVaultSpecsCollateral.lean:1118-1185	
+A2	alpha	60	7	Verify.Simd0460Safety.startWindDown_strictDataReadSafe	10	4	Verify/Simd0460DslSafety.lean:131-140	
+A2	alpha	60	7	Verify.Simd0460Safety.clearMatcher_strictDataReadSafe	10	4	Verify/Simd0460DslSafety.lean:168-177	
+A2	alpha	60	7	Verify.Simd0460Safety.bindMatcher_strictDataReadSafe	10	5	Verify/Simd0460DslSafety.lean:206-215	
+A2	alpha	60	7	Verify.Simd0460Safety.updateOracle_strictDataReadSafe	10	4	Verify/Simd0460DslSafety.lean:266-275	
+A2	alpha	60	7	Verify.Simd0460Safety.initPortfolio_strictDataReadSafe	10	5	Verify/Simd0460DslSafety.lean:303-312	
+A2	alpha	60	7	Verify.Simd0460Safety.initDexCheck_strictDataReadSafe	10	4	Verify/Simd0460DslSafety.lean:344-353	
+A2	alpha	60	7	Verify.Simd0460Safety.finalizeProposal_strictDataReadSafe	12	12	Verify/Simd0460DslSafety.lean:605-616	HOME
+A4	alpha	42	2	Core.Proofs.withdrawInsuranceBooksAndAuth_proved	42	42	Core/Proofs/BufferAndInsSafety.lean:259-300	HOME
+A4	alpha	42	2	Core.Proofs.withdrawBufferBooksAndAuth_proved	42	32	Core/Proofs/BufferAndInsSafety.lean:374-415	
+A5	alpha	20	3	meta-tactic@Percolator/Matchers/Proofs/LimitMatcherFillSvm.lean:272	10	10	Matchers/Proofs/LimitMatcherFillSvm.lean:272-281	HOME
+A5	alpha	20	3	meta-tactic@Percolator/Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:127	10	6	Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:127-136	
+A5	alpha	20	3	meta-tactic@Percolator/Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:413	10	6	Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:413-422	
+A6	alpha	38	2	Core.Proofs.mk_wIns_nv	38	38	Core/Proofs/BufferAndIns.lean:764-801	HOME
+A6	alpha	38	2	Core.Proofs.mk_wBuf_nv	38	21	Core/Proofs/BufferAndIns.lean:880-917	
+A7	alpha	38	2	Core.Proofs.handleClearDeadLeg_eq	38	38	Core/Proofs/WindDown.lean:1363-1400	HOME
+A7	alpha	38	2	Verify.PromiseCoreCranksFwd.handleClearDeadLeg_eq	38	37	Verify/PromiseCoreCranksFwd.lean:386-423	
+A8	alpha	36	4	Core.Proofs.withdrawInsuranceRejectsUnauthorizedNV_proved	12	12	Core/Proofs/BufferAndIns.lean:809-820	HOME
+A8	alpha	36	4	Core.Proofs.depositBufferRejectsUnsignedNV_proved	12	4	Core/Proofs/BufferAndIns.lean:867-878	
+A8	alpha	36	4	Core.Proofs.withdrawBufferRejectsUnauthorizedNV_proved	12	4	Core/Proofs/BufferAndIns.lean:925-936	
+A8	alpha	36	4	Core.Proofs.claimRewardRejectsUnauthorizedNV_proved	12	4	Core/Proofs/BufferAndIns.lean:989-1000	
+A9	alpha	30	2	Vault.Proofs.ExitFwdNV.foAmmRead	30	30	Vault/Proofs/VaultExitFwdNV.lean:551-580	HOME
+A9	alpha	30	2	Vault.Proofs.openAmmRead	30	28	Vault/Proofs/VaultWitnessOpen.lean:268-297	
+A10	alpha	29	2	Verify.Promise6ProgCompanionSteps.verifyEwoPda_act	29	29	Verify/Promise6ProgCompanionSteps.lean:48-76	HOME
+A10	alpha	29	2	Verify.Promise6ProgCompanionSteps.verifyRewAuthPda_act	29	26	Verify/Promise6ProgCompanionSteps.lean:77-105	
+A11	alpha	27	4	Core.Proofs.dexSolvent_sub_insurance	9	9	Core/Proofs/BufferAndInsSafety.lean:123-131	HOME
+A11	alpha	27	4	Core.Proofs.dexSolvent_sub_buffer	9	4	Core/Proofs/BufferAndInsSafety.lean:142-150	
+A11	alpha	27	4	Core.Proofs.dexSolvent_sub_rewards	9	4	Core/Proofs/BufferAndInsSafety.lean:152-160	
+A11	alpha	27	4	Core.Proofs.dexSolvent_sub_capital	9	3	Core/Proofs/Withdraw.lean:145-153	
+A12	alpha	26	4	Verify.Simd0460Safety.withdrawCollateral_growthReserve_invariant	8	2	Verify/Simd0460Safety.lean:258-265	
+A12	alpha	26	4	Verify.Simd0460Safety.insuranceClose_growthReserve_invariant	9	9	Verify/Simd0460Safety.lean:368-376	HOME
+A12	alpha	26	4	Verify.Simd0460Safety.vaultRequest_growthReserve_invariant	9	3	Verify/Simd0460Safety.lean:388-396	
+A12	alpha	26	4	Verify.Simd0460Safety.vaultCancel_growthReserve_invariant	9	4	Verify/Simd0460Safety.lean:398-406	
+A13	alpha	25	2	Reward.Proofs.mulDiv64_memStackOr	25	25	Reward/Proofs/RewardHelpers.lean:115-139	HOME
+A13	alpha	25	2	Reward.Proofs.mulDiv64Ceil_memStackOr	25	22	Reward/Proofs/RewardHelpers.lean:141-165	
+A14	alpha	24	4	Verify.Simd0460Safety.resolveMarket_growthReserve_invariant	8	8	Verify/Simd0460Safety.lean:231-238	HOME
+A14	alpha	24	4	Verify.Simd0460Safety.claimPayout_growthReserve_invariant	8	3	Verify/Simd0460Safety.lean:240-247	
+A14	alpha	24	4	Verify.Simd0460Safety.closeAccount_growthReserve_invariant	8	3	Verify/Simd0460Safety.lean:249-256	
+A14	alpha	24	4	Verify.Simd0460Safety.vetoProposal_growthReserve_invariant	8	3	Verify/Simd0460Safety.lean:339-346	
+A15	alpha	24	2	Core.Proofs.dex_readBytes_eq_read	24	24	Core/Proofs/LiquidateDslModes.lean:190-213	HOME
+A15	alpha	24	2	Core.Proofs.pfl_readBytes_eq_read	24	11	Core/Proofs/LiquidateDslModes.lean:244-267	
+A16	alpha	22	3	OracleAdapter.writeOracPdaSeeds	11	11	OracleAdapter.lean:519-529	HOME
+A16	alpha	22	3	PercolatorVault.writePvPdaSeeds	11	8	PercolatorVault.lean:599-609	
+A16	alpha	22	3	RewardModule.writeRewPdaSeeds	11	8	RewardModule.lean:406-416	
+A18	alpha	21	4	Core.Proofs.dispatch_initDex_eq	7	7	Core/Proofs/AdminAndOracle.lean:548-554	HOME
+A18	alpha	21	4	Core.Proofs.dispatch_createMarket_eq	7	4	Core/Proofs/AdminAndOracle.lean:1388-1394	
+A18	alpha	21	4	Core.Proofs.dispatch_op9_eq	7	3	Core/Proofs/BufferAndInsSafety.lean:47-53	
+A18	alpha	21	4	Core.Proofs.dispatch_op25_eq	7	3	Core/Proofs/BufferAndInsSafety.lean:63-69	
+A19	alpha	21	2	Vault.Proofs.ExitFwdNV.foPflFields	21	21	Vault/Proofs/VaultExitFwdNV.lean:190-210	HOME
+A19	alpha	21	2	Vault.Proofs.openPflFields	21	19	Vault/Proofs/VaultWitnessOpen.lean:43-63	
+A20	alpha	21	2	Vault.Proofs.ExitFwdNV.foFeedRead	21	21	Vault/Proofs/VaultExitFwdNV.lean:582-602	HOME
+A20	alpha	21	2	Vault.Proofs.openFeedRead	21	19	Vault/Proofs/VaultWitnessOpen.lean:299-319	
+A21	alpha	21	2	Verify.TypedRefreshDslBridge.readU64_byte1_eq_readU8	21	21	Verify/TypedRefreshDslBridge.lean:66-86	HOME
+A21	alpha	21	2	Verify.TypedRefreshDslBridge.readU64_byte4_eq_readU8	21	14	Verify/TypedRefreshDslBridge.lean:88-108	
+A22	alpha	21	2	Governance.Proofs.finalize_outcome	21	21	Governance/Proofs/Helpers.lean:453-473	HOME
+A22	alpha	21	2	Governance.Proofs.veto_outcome	21	10	Governance/Proofs/Helpers.lean:475-495	
+A23	alpha	21	2	Matchers.Proofs.amm_pres_u32	21	21	Matchers/Proofs/OracleAmmMatcherInitQuote.lean:59-79	HOME
+A23	alpha	21	2	Matchers.Proofs.amm_pres_u64	21	13	Matchers/Proofs/OracleAmmMatcherInitQuote.lean:81-101	
+A24	alpha	20	2	Core.Proofs.op9_pre_facts	20	20	Core/Proofs/BufferAndInsSafety.lean:164-183	HOME
+A24	alpha	20	2	Core.Proofs.op25_pre_facts	20	13	Core/Proofs/BufferAndInsSafety.lean:185-204	
+A25	alpha	19	2	PercolatorVault.withdrawComputeSpec	19	19	PercolatorVault.lean:1436-1454	HOME
+A25	alpha	19	2	PercolatorVault.withdrawComputeRun	19	7	PercolatorVault.lean:1456-1474	
+A26	alpha	19	2	Verify.ClaimResolvedDslSpec.matchLegAt_run_iff	19	19	Verify/ClaimResolvedDslSpec.lean:219-237	HOME
+A26	alpha	19	2	Verify.ClearDeadLegDslSpec.matchLegAt2_run_iff	19	9	Verify/ClearDeadLegDslSpec.lean:37-55	
+A28	alpha	18	3	Verify.TypedCertifiedLimitMatcher.certified_limitMatcher_cancel_clears_slot	9	9	Verify/TypedCertifiedLimitMatcher.lean:28-36	HOME
+A28	alpha	18	3	Verify.TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound	9	4	Verify/TypedCertifiedOracleAdapter.lean:24-32	
+A28	alpha	18	3	Verify.TypedCertifiedOracleAdapter.certified_oracleAdapter_init_sound	9	4	Verify/TypedCertifiedOracleAdapter.lean:34-42	
+A29	alpha	18	2	Insurance.Proofs.wdFixture_poolBound	19	19	Insurance/Proofs/InsuranceExitNV.lean:158-176	HOME
+A29	alpha	18	2	Insurance.Proofs.del_poolBound	18	9	Insurance/Proofs/InsuranceExitNV.lean:404-421	
+A30	alpha	16	4	Verify.TypedCertifiedGovernanceModule.certified_governanceModule_lock_sound	5	1	Verify/TypedCertifiedGovernanceModule.lean:30-34	
+A30	alpha	16	4	Verify.TypedCertifiedGovernanceModule.certified_governanceModule_unlock_sound	6	6	Verify/TypedCertifiedGovernanceModule.lean:38-43	HOME
+A30	alpha	16	4	Verify.TypedCertifiedGovernanceModule.certified_governanceModule_castVote_sound	6	2	Verify/TypedCertifiedGovernanceModule.lean:47-52	
+A30	alpha	16	4	Verify.TypedCertifiedRewardModule.certified_rewardModule_init_sound	5	1	Verify/TypedCertifiedRewardModule.lean:29-33	
+A31	alpha	16	3	Core.Proofs.dexSolvent_add_buffer	8	8	Core/Proofs/BufferAndInsSafety.lean:133-140	HOME
+A31	alpha	16	3	Core.Proofs.dexSolvent_add_capital	8	3	Core/Proofs/Cash.lean:367-374	
+A31	alpha	16	3	Core.Proofs.dexSolvent_add_insurance	8	3	Core/Proofs/Cash.lean:376-383	
+A33	alpha	16	3	Insurance.Proofs.slot_readU8_eq	8	8	Insurance/Proofs/InsuranceDeposit.lean:47-54	HOME
+A33	alpha	16	3	Insurance.Proofs.slot_readU32_eq	8	3	Insurance/Proofs/InsuranceDeposit.lean:56-63	
+A33	alpha	16	3	Insurance.Proofs.slot_readU64_eq	8	3	Insurance/Proofs/InsuranceDeposit.lean:65-72	
+A34	alpha	16	3	Matchers.Proofs.lFillBNV	8	8	Matchers/Proofs/LimitMatcherNV.lean:69-76	HOME
+A34	alpha	16	3	Matchers.Proofs.aQuoteIncB	8	5	Matchers/Proofs/OracleAmmQuoteNV.lean:33-40	
+A34	alpha	16	3	Matchers.Proofs.aQuoteRedB	8	5	Matchers/Proofs/OracleAmmQuoteNV.lean:42-49	
+A35	alpha	15	2	Matcher.checkMarketAllowedLoop	15	15	Matcher.lean:158-172	HOME
+A35	alpha	15	2	PercolatorVault.checkPvMarketAllowedLoop	15	11	PercolatorVault.lean:471-485	
+A36	alpha	15	2	Core.Proofs.withdrawInsuranceRejectsUnauthorized_proved	15	15	Core/Proofs/BufferAndInsSafety.lean:302-316	HOME
+A36	alpha	15	2	Core.Proofs.withdrawBufferRejectsUnauthorized_proved	15	11	Core/Proofs/BufferAndInsSafety.lean:417-431	
+A37	alpha	15	2	Core.Proofs.depositCollateralRejectsUnsignedNV_proved	15	15	Core/Proofs/Cash.lean:1084-1098	HOME
+A37	alpha	15	2	Core.Proofs.depositInsuranceRejectsUnsignedNV_proved	15	4	Core/Proofs/Cash.lean:1148-1162	
+A38	alpha	15	2	Vault.Proofs.parseVault5RawLocal	15	15	Vault/Proofs/VaultWitnessMatured.lean:71-85	HOME
+A38	alpha	15	2	Verify.PromiseVaultDelayedExitFwd.parseVault5Raw	15	13	Verify/PromiseVaultDelayedExitFwd.lean:743-757	
+A40	alpha	14	2	Vault.Proofs.ExitFwdNV.foPflHdrRead	14	14	Vault/Proofs/VaultExitFwdNV.lean:316-329	HOME
+A40	alpha	14	2	Vault.Proofs.openPflHdrRead	14	12	Vault/Proofs/VaultWitnessOpen.lean:173-186	
+A41	alpha	14	2	Insurance.Proofs.parseStrict2_too_short	14	14	Insurance/Proofs/Insurance.lean:83-96	HOME
+A41	alpha	14	2	Insurance.Proofs.parseStrict4_too_short	14	7	Insurance/Proofs/Insurance.lean:98-111	
+A42	alpha	14	2	Verify.TypedCertifiedIndex.certifiedTarget_leaf_size_parity	14	14	Verify/TypedCertifiedIndex.lean:148-161	HOME
+A42	alpha	14	2	Verify.TypedCertifiedIndex.certifiedTarget_leaf_digest_parity	14	1	Verify/TypedCertifiedIndex.lean:164-177	
+A43	alpha	13	2	Oracles.Proofs.EwoWritesInSpan.zeroWords	13	9	Oracles/Proofs/EwmaOracleInitHelper.lean:137-149	
+A43	alpha	13	2	Oracles.Proofs.WritesInSpan.zeroWords	14	14	Oracles/Proofs/OracleAdapterInit.lean:152-165	HOME
+A44	alpha	13	2	Oracles.Proofs.ewo_finB1a_reads	13	13	Oracles/Proofs/EwmaOracleInitHelper.lean:364-376	HOME
+A44	alpha	13	2	Oracles.Proofs.ewo_finB1b_reads	13	1	Oracles/Proofs/EwmaOracleInitHelper.lean:378-390	
+A45	alpha	13	2	Oracles.Proofs.ix_readU16	13	13	Oracles/Proofs/OracleAdapterCommon.lean:96-108	HOME
+A45	alpha	13	2	Oracles.Proofs.ix_readU64	13	4	Oracles/Proofs/OracleAdapterCommon.lean:131-143	
+A46	alpha	13	2	Vault.Abi.openDelayedChain1	13	13	Vault/Abi/Vault.lean:475-487	HOME
+A46	alpha	13	2	Vault.Abi.openDelayedChain2	13	11	Vault/Abi/Vault.lean:489-501	
+A47	alpha	13	2	Insurance.Proofs.wdFixture_recBound	13	13	Insurance/Proofs/InsuranceExitNV.lean:178-190	HOME
+A47	alpha	13	2	Insurance.Proofs.del_recBound	13	6	Insurance/Proofs/InsuranceExitNV.lean:423-435	
+A48	alpha	13	2	Verify.TypedCertifiedIndex.CertifiedTarget.entry	13	13	Verify/TypedCertifiedIndex.lean:51-63	HOME
+A48	alpha	13	2	Verify.TypedCertifiedIndex.CertifiedTarget.elfFile	13	0	Verify/TypedCertifiedIndex.lean:101-113	
+A49	alpha	12	2	Oracles.Proofs.EwoWritesInSpan.storeU8	12	8	Oracles/Proofs/EwmaOracleInitHelper.lean:72-83	
+A49	alpha	12	2	Oracles.Proofs.WritesInSpan.storeU8	13	13	Oracles/Proofs/OracleAdapterInit.lean:96-108	HOME
+A50	alpha	12	2	Oracles.Proofs.EwoWritesInSpan.storeU32	12	8	Oracles/Proofs/EwmaOracleInitHelper.lean:98-109	
+A50	alpha	12	2	Oracles.Proofs.WritesInSpan.storeU32	13	13	Oracles/Proofs/OracleAdapterInit.lean:110-122	HOME
+A51	alpha	12	2	Oracles.Proofs.EwoWritesInSpan.storeU64	12	8	Oracles/Proofs/EwmaOracleInitHelper.lean:111-122	
+A51	alpha	12	2	Oracles.Proofs.WritesInSpan.storeU64	13	13	Oracles/Proofs/OracleAdapterInit.lean:124-136	HOME
+A52	alpha	12	2	Oracles.Proofs.EwoWritesInSpan.pubkeyCopy	12	8	Oracles/Proofs/EwmaOracleInitHelper.lean:124-135	
+A52	alpha	12	2	Oracles.Proofs.WritesInSpan.pubkeyCopy	13	13	Oracles/Proofs/OracleAdapterInit.lean:138-150	HOME
+A53	alpha	12	2	Oracles.Proofs.ewoInitLive	12	12	Oracles/Proofs/EwmaOracleNV.lean:46-57	HOME
+A53	alpha	12	2	Oracles.Proofs.oaInitLive	12	9	Oracles/Proofs/OracleAdapterNV.lean:42-53	
+A54	alpha	12	2	Oracles.Proofs.ewo_ba_u64_eq	12	12	Oracles/Proofs/EwmaPyth.lean:34-45	HOME
+A54	alpha	12	2	Oracles.Proofs.byteArrayReadU64_eq_of_bytes	12	9	Oracles/Proofs/OracleAdapterCrankFrame.lean:28-39	
+A55	alpha	12	2	Vault.Proofs.Cpi.keyIsSpl_run	12	12	Vault/Proofs/VaultCpiWithdraw.lean:483-494	HOME
+A55	alpha	12	2	Vault.Proofs.Cpi.keyIs2022_run	12	9	Vault/Proofs/VaultCpiWithdraw.lean:496-507	
+A56	alpha	12	2	Incentives.Proofs.dataPtr_toNat_eq	12	12	Incentives/Proofs/IncentivesHelpers.lean:169-180	HOME
+A56	alpha	12	2	Incentives.Proofs.keyPtr_toNat_eq	12	7	Incentives/Proofs/IncentivesHelpers.lean:182-193	
+A57	alpha	12	2	Insurance.Abi.cpiWithdrawCooldownChain	12	12	Insurance/Abi/InsuranceCpi.lean:150-161	HOME
+A57	alpha	12	2	Insurance.Abi.cpiWithdrawDelayChain	12	10	Insurance/Abi/InsuranceCpi.lean:164-175	
+A58	alpha	12	2	Reward.Proofs.settleEmpty150_setup	12	12	Reward/Proofs/RewardSettle.lean:518-529	HOME
+A58	alpha	12	2	Reward.Proofs.settleEmpty149_setup	12	9	Reward/Proofs/RewardSettle.lean:531-542	
+A60	alpha	11	2	InsuranceModule.dispatch	11	11	InsuranceModule.lean:1040-1050	HOME
+A60	alpha	11	2	LimitMatcher.dispatch	11	5	LimitMatcher.lean:813-823	
+A61	alpha	11	2	Core.Audit.DepositBufferBooksAndSolvency	11	11	Core/Audit/BufferAndIns.lean:49-59	HOME
+A61	alpha	11	2	Core.Audit.DepositInsuranceBooksAndSolvency	11	5	Core/Audit/Cash.lean:30-40	
+A62	alpha	11	2	Core.Proofs.clearMatcher_bounded	11	11	Core/Proofs/Core.lean:67-77	HOME
+A62	alpha	11	2	Verify.AbstractSimpleSpecs.clearMatcher_bounded	11	6	Verify/AbstractSimpleSpecs.lean:794-804	
+A63	alpha	11	2	Core.Proofs.bindMatcher_bounded	11	11	Core/Proofs/Core.lean:79-89	HOME
+A63	alpha	11	2	Verify.AbstractSimpleSpecs.bindMatcher_bounded	11	6	Verify/AbstractSimpleSpecs.lean:806-816	
+A64	alpha	11	2	Verify.PromiseCoreCranksFwd.closeLong	11	11	Verify/PromiseCoreCranksFwd.lean:321-331	HOME
+A64	alpha	11	2	Verify.PromiseCoreCranksFwd.closeShort	11	1	Verify/PromiseCoreCranksFwd.lean:332-342	
+A65	alpha	11	2	Verify.Simd0460Safety.depositInsurance_growthReserve_invariant	11	11	Verify/Simd0460Safety.lean:279-289	HOME
+A65	alpha	11	2	Verify.Simd0460Safety.depositBuffer_growthReserve_invariant	11	7	Verify/Simd0460Safety.lean:291-301	
+A66	alpha	11	2	Verify.Simd0460Safety.withdrawInsurance_growthReserve_invariant	11	11	Verify/Simd0460Safety.lean:303-313	HOME
+A66	alpha	11	2	Verify.Simd0460Safety.withdrawBuffer_growthReserve_invariant	11	6	Verify/Simd0460Safety.lean:315-325	
+A67	alpha	11	2	Verify.Simd0460Safety.vault_op4_takeover_feeTok_strictDataReadSafe	11	11	Verify/Simd0460Safety.lean:492-502	HOME
+A67	alpha	11	2	Verify.Simd0460Safety.reward_op2_submitBid_targetEscrow_strictDataReadSafe	11	6	Verify/Simd0460Safety.lean:535-545	
+A68	alpha	11	2	Matchers.Proofs.limitMatcher_cpi_returns_ok	11	11	Matchers/Proofs/MatcherCalleeContract.lean:771-781	HOME
+A68	alpha	11	2	Matchers.Proofs.oracleAmm_cpi_returns_ok	11	8	Matchers/Proofs/MatcherCalleeContract.lean:931-941	
+A69	alpha	10	2	Core.Audit.WithdrawInsuranceBooksAndAuth	10	10	Core/Audit/BufferAndIns.lean:31-40	HOME
+A69	alpha	10	2	Core.Audit.WithdrawBufferBooksAndAuth	10	4	Core/Audit/BufferAndIns.lean:68-77	
+A70	alpha	10	2	Core.Proofs.op9_dispatch_ok	10	10	Core/Proofs/BufferAndIns.lean:362-371	HOME
+A70	alpha	10	2	Core.Proofs.op25_dispatch_ok	10	5	Core/Proofs/BufferAndIns.lean:373-382	
+A71	alpha	10	2	Core.Proofs.reject_of_no_ok	10	10	Core/Proofs/BufferAndInsSafety.lean:98-107	HOME
+A71	alpha	10	2	Core.Proofs.coreFail_of_no_ok	10	5	Core/Proofs/WindDown.lean:58-67	
+A72	alpha	10	2	Core.Proofs.LiqHelpers.coreOk_true_iff_op12	10	6	Core/Proofs/LiquidateDslHelpers.lean:63-72	
+A72	alpha	10	2	Core.Proofs.TradeHelpers.coreOk_true_iff	11	11	Core/Proofs/TradeAndLiqHelpers.lean:169-179	HOME
+A73	alpha	10	2	Core.Proofs.legAt_active_eq	10	10	Core/Proofs/SimpleOpsDsl.lean:465-474	HOME
+A73	alpha	10	2	Core.Proofs.legAt_side_eq	10	4	Core/Proofs/SimpleOpsDsl.lean:476-485	
+A74	alpha	10	2	Oracles.Proofs.ewoCrankLiveBounds	11	11	Oracles/Proofs/EwmaOracleNV.lean:89-99	HOME
+A74	alpha	10	2	Oracles.Proofs.oaCrankGoodBounds	10	5	Oracles/Proofs/OracleAdapterNV.lean:80-89	
+A75	alpha	10	2	Oracles.Proofs.ewmaUnknownOpRejectsNV_proved	10	10	Oracles/Proofs/EwmaOracleNV.lean:212-221	HOME
+A75	alpha	10	2	Oracles.Proofs.adapterUnknownOpRejectsNV_proved	10	2	Oracles/Proofs/OracleAdapterNV.lean:135-144	
+A76	alpha	10	2	Oracles.Proofs.ewoCrankLive_of_chain	10	10	Oracles/Proofs/EwmaPythNV.lean:124-133	HOME
+A76	alpha	10	2	Oracles.Proofs.oaCrankLive_of_chain	10	4	Oracles/Proofs/OraclesPythNV.lean:88-97	
+A77	alpha	10	2	Oracles.Proofs.ewoPythLoaded_exec	10	10	Oracles/Proofs/EwmaPythNV.lean:159-168	HOME
+A77	alpha	10	2	Oracles.Proofs.ewoAfterHours_exec	10	7	Oracles/Proofs/EwmaPythNV.lean:297-306	
+A78	alpha	10	2	Insurance.Proofs.wdFixture_pda	10	10	Insurance/Proofs/InsuranceExitNV.lean:204-213	HOME
+A78	alpha	10	2	Insurance.Proofs.del_pda	10	3	Insurance/Proofs/InsuranceExitNV.lean:437-446	
+A79	alpha	10	2	Verify.AbstractSimpleSpecs.scalar_bind_ok	10	10	Verify/AbstractSimpleSpecs.lean:2216-2225	HOME
+A79	alpha	10	2	Verify.TypedOracleAdapterSpecs.scalar_bind_ok	10	8	Verify/TypedOracleAdapterSpecs.lean:62-71	
+A80	alpha	10	2	Verify.AbstractSimpleSpecs.cond_eval_ok	10	10	Verify/AbstractSimpleSpecs.lean:2244-2253	HOME
+A80	alpha	10	2	Verify.TypedOracleAdapterSpecs.cond_eval_ok	10	9	Verify/TypedOracleAdapterSpecs.lean:87-96	
+A81	alpha	10	2	Verify.LedgerTraceNonNative.witnessDex_ok	10	10	Verify/LedgerTraceNonNative.lean:561-570	HOME
+A81	alpha	10	2	Verify.LedgerTraceSplTransferWitness.wDex_ok	10	4	Verify/LedgerTraceSplTransferWitness.lean:180-189	
+A82	alpha	10	2	Verify.PromiseVaultDelayedExitFwd.vault_request_amm_exit_dispatch	10	10	Verify/PromiseVaultDelayedExitFwd.lean:1203-1212	HOME
+A82	alpha	10	2	Verify.PromiseVaultDelayedExitFwd.vault_cancel_amm_exit_dispatch	10	4	Verify/PromiseVaultDelayedExitFwd.lean:1229-1238	
+A83	alpha	10	2	Verify.PromiseVaultPayFwd.open_restLegs	10	10	Verify/PromiseVaultPayFwd.lean:9344-9353	HOME
+A83	alpha	10	2	Verify.PromiseVaultPayFwd.flat_restLegs	10	5	Verify/PromiseVaultPayFwd.lean:10154-10163	
+A84	alpha	9	2	GovernanceModule.drainClosedAccount	9	9	GovernanceModule.lean:74-82	HOME
+A84	alpha	9	2	IncentivesModule.drainClosedAccount	9	7	IncentivesModule.lean:227-235	
+A85	alpha	9	2	Core.Proofs.dispatch_op6_eq	9	9	Core/Proofs/Cash.lean:38-46	HOME
+A85	alpha	9	2	Core.Proofs.dispatch_op8_eq	9	5	Core/Proofs/Cash.lean:48-56	
+A86	alpha	9	2	Core.Proofs.clearMatcher_safe	9	9	Core/Proofs/Core.lean:47-55	HOME
+A86	alpha	9	2	Core.Proofs.bindMatcher_safe	9	6	Core/Proofs/Core.lean:57-65	
+A87	alpha	9	2	Oracles.Proofs.EwoWritesInSpan.bind	9	9	Oracles/Proofs/EwmaOracleInitHelper.lean:35-43	HOME
+A87	alpha	9	2	Oracles.Proofs.WritesInSpan.bind	9	3	Oracles/Proofs/OracleAdapterInit.lean:36-44	
+A88	alpha	9	2	Oracles.Proofs.EwoReachFin.bind	9	9	Oracles/Proofs/EwmaOracleInitHelper.lean:162-170	HOME
+A88	alpha	9	2	Oracles.Proofs.ReachFin.bind	9	6	Oracles/Proofs/OracleAdapterInit.lean:177-185	
+A89	alpha	9	2	Vault.Proofs.requestVaultAmmExitGuardAndIsolationNV_proved	9	9	Vault/Proofs/Vault.lean:1629-1637	HOME
+A89	alpha	9	2	Vault.Proofs.cancelVaultAmmExitRequiresZeroPendingNV_proved	9	2	Vault/Proofs/Vault.lean:1668-1676	
+A90	alpha	9	2	Vault.Proofs.ExitFwdNV.foVaultRead	9	9	Vault/Proofs/VaultExitFwdNV.lean:297-305	HOME
+A90	alpha	9	2	Vault.Proofs.ExitFwdNV.op9VaultRead	9	3	Vault/Proofs/VaultExitFwdNV.lean:971-979	
+A91	alpha	9	2	Verify.AbstractSimpleSpecs.scalar_mulDiv_ok	9	9	Verify/AbstractSimpleSpecs.lean:2234-2242	HOME
+A91	alpha	9	2	Verify.TypedOracleAdapterSpecs.scalar_mulDiv_ok	9	8	Verify/TypedOracleAdapterSpecs.lean:78-86	
+A92	alpha	9	2	Verify.LedgerTraceSplTransferWitness.wVault_ok	9	9	Verify/LedgerTraceSplTransferWitness.lean:191-199	HOME
+A92	alpha	9	2	Verify.LedgerTraceSplTransferWitness.wSrc_ok	9	2	Verify/LedgerTraceSplTransferWitness.lean:201-209	
+A93	alpha	9	2	Verify.Simd0460Safety.initPortfolio_wf	9	5	Verify/Simd0460DslSafety.lean:277-285	
+A93	alpha	9	2	Verify.Simd0460Safety.finalizeProposal_wf	10	10	Verify/Simd0460DslSafety.lean:555-564	HOME
+A94	alpha	9	2	Verify.Simd0460Safety.insuranceWithdraw_growthReserve_invariant	9	9	Verify/Simd0460Safety.lean:348-356	HOME
+A94	alpha	9	2	Verify.Simd0460Safety.insuranceRequest_growthReserve_invariant	9	4	Verify/Simd0460Safety.lean:358-366	
+A95	alpha	9	2	Verify.TypedRefreshDslBridge.requireWritable_ro	9	9	Verify/TypedRefreshDslBridge.lean:794-802	HOME
+A95	alpha	9	2	Verify.TypedRefreshDslBridge.requireSigner_ro	9	5	Verify/TypedRefreshDslBridge.lean:804-812	
+A96	alpha	9	2	Matchers.Audit.LimitRejectsBadAuthOrPausedOrUnknownNV	9	9	Matchers/Audit/LimitMatcher.lean:342-350	HOME
+A96	alpha	9	2	Matchers.Audit.MatcherRejectsBadAuthOrPausedOrUnknownNV	9	3	Matchers/Audit/Matcher.lean:181-189	
+A97	alpha	9	2	Matchers.Proofs.act_mulDiv_memGe	9	9	Matchers/Proofs/LimitMatcherFillLoop.lean:699-707	HOME
+A97	alpha	9	2	Matchers.Proofs.act_mulDivCeil_memGe	9	6	Matchers/Proofs/LimitMatcherFillLoop.lean:709-717	
+A98	alpha	8	2	EwmaOracle.dispatch	8	8	EwmaOracle.lean:581-588	HOME
+A98	alpha	8	2	Matcher.dispatch	8	5	Matcher.lean:394-401	
+A99	alpha	8	2	Core.Impl.withdrawComputeSpec	8	8	Core/Impl/Withdraw.lean:88-95	HOME
+A99	alpha	8	2	Core.Impl.withdrawComputeRun	8	1	Core/Impl/Withdraw.lean:98-105	
+A100	alpha	8	2	Vault.Proofs.ExitFwd.words_apply_eq_of_at	9	9	Vault/Proofs/VaultExitFwd.lean:489-497	HOME
+A100	alpha	8	2	Vault.Proofs.SettlePre.words_apply_eq_at	8	6	Vault/Proofs/VaultSettlePre.lean:1311-1318	
+A101	alpha	8	2	Vault.Proofs.ExitFwdNV.foVaultFields	8	8	Vault/Proofs/VaultExitFwdNV.lean:174-181	HOME
+A101	alpha	8	2	Vault.Proofs.ExitFwdNV.op9VaultFields	8	6	Vault/Proofs/VaultExitFwdNV.lean:926-933	
+A102	alpha	8	2	Vault.Proofs.ExitFwdNV.foRecRead	8	8	Vault/Proofs/VaultExitFwdNV.lean:307-314	HOME
+A102	alpha	8	2	Vault.Proofs.ExitFwdNV.op9RecRead	8	1	Vault/Proofs/VaultExitFwdNV.lean:981-988	
+A103	alpha	8	2	Incentives.Proofs.op8_kind0_nv_proved	8	8	Incentives/Proofs/IncentivesAdminArmsNV.lean:165-172	HOME
+A103	alpha	8	2	Incentives.Proofs.op8_kind1_nv_proved	8	6	Incentives/Proofs/IncentivesAdminArmsNV.lean:222-229	
+A104	alpha	8	2	Incentives.Proofs.slot_readU32_eq	8	8	Incentives/Proofs/IncentivesHelpers.lean:290-297	HOME
+A104	alpha	8	2	Incentives.Proofs.slot_readU64_eq	8	3	Incentives/Proofs/IncentivesHelpers.lean:299-306	
+A105	alpha	8	2	Verify.PromiseInsBufDelayedExitFwd.witnessPoolByte	8	8	Verify/InsuranceContract.lean:563-570	HOME
+A105	alpha	8	2	Verify.PromiseInsBufDelayedExitFwd.witnessRecByte	8	2	Verify/InsuranceContract.lean:572-579	
+A106	alpha	8	2	Verify.TypedToken2022Guard.initializeAccount3_token2022_syscall_exists	8	8	Verify/TypedToken2022Guard.lean:116-123	HOME
+A106	alpha	8	2	Verify.TypedToken2022Guard.transferChecked_token2022_syscall_exists	8	4	Verify/TypedToken2022Guard.lean:126-133	
+A107	alpha	8	2	Governance.Proofs.dispatch_eq_op5	8	8	Governance/Proofs/Helpers.lean:418-425	HOME
+A107	alpha	8	2	Governance.Proofs.dispatch_eq_op10	8	3	Governance/Proofs/Helpers.lean:427-434	
+A108	alpha	8	2	Matchers.Proofs.BooksPost.bind_mulDivCeil	8	8	Matchers/Proofs/LimitMatcherFillLoop.lean:770-777	HOME
+A108	alpha	8	2	Matchers.Proofs.BooksPost.bind_mulDiv	8	5	Matchers/Proofs/LimitMatcherFillLoop.lean:968-975	
+A109	alpha	7	2	Core.VaultOps.runVault7	7	7	Core/VaultOps.lean:35-41	HOME
+A109	alpha	7	2	Core.VaultOps.runReward7	7	4	Core/VaultOps.lean:43-49	
+A110	alpha	7	2	Core.Impl.matchLegAt	7	7	Core/Impl/AdminOpsDsl.lean:106-112	HOME
+A110	alpha	7	2	Core.Impl.matchLegAt2	7	4	Core/Impl/AdminOpsDsl.lean:170-176	
+A111	alpha	7	2	Core.Proofs.dispatch_op24_eq	7	7	Core/Proofs/BufferAndInsSafety.lean:55-61	HOME
+A111	alpha	7	2	Core.Proofs.dispatch_op21_eq	7	4	Core/Proofs/BufferAndInsSafety.lean:71-77	
+A112	alpha	7	2	Core.Proofs.runCoreWithCpi_of_ok	7	7	Core/Proofs/TradeMatcherNV.lean:1234-1240	HOME
+A112	alpha	7	2	Insurance.Proofs.runInsCpi_of_ok	7	2	Insurance/Proofs/InsuranceCpiNVDep.lean:45-51	
+A113	alpha	7	2	Oracles.Proofs.EwoWritesInSpan.ite	7	7	Oracles/Proofs/EwmaOracleInitHelper.lean:45-51	HOME
+A113	alpha	7	2	Oracles.Proofs.WritesInSpan.ite	7	4	Oracles/Proofs/OracleAdapterInit.lean:46-52	
+A114	alpha	7	2	Oracles.Proofs.EwoReachFin.ite	7	7	Oracles/Proofs/EwmaOracleInitHelper.lean:172-178	HOME
+A114	alpha	7	2	Oracles.Proofs.ReachFin.ite	7	4	Oracles/Proofs/OracleAdapterInit.lean:187-193	
+A115	alpha	7	2	Oracles.Proofs.ewoInitBoundsSigned	7	7	Oracles/Proofs/EwmaOracleNV.lean:30-36	HOME
+A115	alpha	7	2	Oracles.Proofs.oaInitBoundsSigned	7	4	Oracles/Proofs/OracleAdapterNV.lean:26-32	
+A116	alpha	7	2	Matchers.Proofs.ixByte_of_bounds	7	7	Matchers/Proofs/Common.lean:115-121	HOME
+A116	alpha	7	2	Oracles.Proofs.ix_readU8	7	3	Oracles/Proofs/OracleAdapterCommon.lean:88-94	
+A117	alpha	7	2	Incentives.Proofs.op4_kind1_nv_proved	7	7	Incentives/Proofs/IncentivesAdminArmsNV.lean:108-114	HOME
+A117	alpha	7	2	Incentives.Proofs.op4_kind0_nv_proved	7	4	Incentives/Proofs/IncentivesLiveCap.lean:204-210	
+A118	alpha	7	2	Verify.AbstractWorld.dex_unchanged_at	7	7	Verify/AbstractWorld.lean:202-208	HOME
+A118	alpha	7	2	Verify.AbstractWorld.mkt_unchanged_at	7	2	Verify/AbstractWorld.lean:210-216	
+A119	alpha	7	2	Matchers.Abi.quotePropIx1	7	7	Matchers/Abi/Matcher.lean:47-53	HOME
+A119	alpha	7	2	Matchers.Abi.quoteAmmIx1	7	5	Matchers/Abi/OracleAmmMatcher.lean:145-151	
+A120	alpha	7	2	Matchers.Proofs.ixU16_u64	7	7	Matchers/Proofs/Common.lean:619-625	HOME
+A120	alpha	7	2	Matchers.Proofs.ixU64_u64	7	2	Matchers/Proofs/Common.lean:627-633	
+A121	alpha	7	2	Matchers.Proofs.slotReadback_readU32_u64	7	7	Matchers/Proofs/Common.lean:671-677	HOME
+A121	alpha	7	2	Matchers.Proofs.slotReadback_readU64_u64	7	2	Matchers/Proofs/Common.lean:679-685	
+A122	alpha	6	2	Core.Proofs.LiqHelpers.read_dex_pre	6	6	Core/Proofs/LiquidateDslHelpers.lean:154-159	HOME
+A122	alpha	6	2	Core.Proofs.LiqHelpers.read_mkt_pre	6	1	Core/Proofs/LiquidateDslHelpers.lean:161-166	
+A123	alpha	6	2	Core.Proofs.TradeMatcherWitness.twmCpiInfo_meta	6	6	Core/Proofs/TradeMatcherCpiNV.lean:884-889	HOME
+A123	alpha	6	2	Core.Proofs.TradeMatcherWitness.twmCpiM_meta	6	4	Core/Proofs/TradeMatcherCpiNV.lean:891-896	
+A124	alpha	6	2	Vault.Proofs.ixLen_toNat_eq	6	6	Vault/Proofs/Vault.lean:124-129	HOME
+A124	alpha	6	2	Vault.Proofs.msLen_toNat_eq	6	2	Vault/Proofs/Vault.lean:131-136	
+A125	alpha	6	2	Vault.Proofs.Cpi.msLen_toNat_eq	6	6	Vault/Proofs/VaultCpiWithdraw.lean:35-40	HOME
+A125	alpha	6	2	Vault.Proofs.Cpi.ixLen_toNat_eq	6	2	Vault/Proofs/VaultCpiWithdraw.lean:42-47	
+A126	alpha	6	2	Vault.Proofs.ExitFwdNV.foRecFields	6	6	Vault/Proofs/VaultExitFwdNV.lean:183-188	HOME
+A126	alpha	6	2	Vault.Proofs.ExitFwdNV.op9RecFields	6	2	Vault/Proofs/VaultExitFwdNV.lean:935-940	
+A127	alpha	6	2	Vault.Proofs.patch_u32_lt	6	6	Vault/Proofs/VaultWitnessMatured.lean:51-56	HOME
+A127	alpha	6	2	Vault.Proofs.patch_pubkey_lt	6	0	Vault/Proofs/VaultWitnessMatured.lean:64-69	
+A128	alpha	6	2	Insurance.Proofs.wd_patch_u32_disj	6	6	Insurance/Proofs/InsuranceWithdraw.lean:173-178	HOME
+A128	alpha	6	2	Insurance.Proofs.wd_patch_pk_disj	6	0	Insurance/Proofs/InsuranceWithdraw.lean:186-191	
+A129	alpha	6	2	Verify.AbstractSimpleSpecs.scalar_req_ok	6	6	Verify/AbstractSimpleSpecs.lean:2227-2232	HOME
+A129	alpha	6	2	Verify.TypedOracleAdapterSpecs.scalar_req_ok	6	5	Verify/TypedOracleAdapterSpecs.lean:72-77	
+A130	alpha	6	2	Verify.Promise6ProgCompanionSteps.insurance_op3_coreRely	6	6	Verify/Promise6ProgCompanionSteps.lean:582-587	HOME
+A130	alpha	6	2	Verify.Promise6ProgGovIncExtra.inc_op8_coreRely	6	3	Verify/Promise6ProgGovIncExtra.lean:781-786	
+A131	alpha	6	2	Verify.Promise6ProgRg.limitMatcher_external	6	6	Verify/Promise6ProgRg.lean:117-122	HOME
+A131	alpha	6	2	Verify.Promise6ProgRg.oracleAmm_external	6	3	Verify/Promise6ProgRg.lean:124-129	
+A132	alpha	6	2	Verify.PromiseCertifiedForward.certified_handler_forward	6	6	Verify/PromiseCertifiedForward.lean:114-119	HOME
+A132	alpha	6	2	Verify.PromiseCertifiedForward.certified_handler_forward_direct	6	2	Verify/PromiseCertifiedForward.lean:123-128	
+A133	alpha	6	2	Verify.PromiseCoreKernelFootprints.mulDiv64Sat_foot	6	6	Verify/PromiseCoreKernelFootprints.lean:126-131	HOME
+A133	alpha	6	2	Verify.PromiseCoreKernelFootprints.mulDiv64CeilSat_foot	6	3	Verify/PromiseCoreKernelFootprints.lean:132-137	
+A134	alpha	6	2	Verify.PromiseCoreWaveHandlersTrade.refreshLeg_auth_spec	6	6	Verify/PromiseCoreWaveHandlersTrade.lean:756-761	HOME
+A134	alpha	6	2	Verify.PromiseCoreWaveHandlersTrade.clearDeadLeg_auth_spec	6	3	Verify/PromiseCoreWaveHandlersTrade.lean:1545-1550	
+A135	alpha	6	2	Verify.PromiseCoreWaveHandlersTrade.closeLong_rel	6	6	Verify/PromiseCoreWaveHandlersTrade.lean:1315-1320	HOME
+A135	alpha	6	2	Verify.PromiseCoreWaveHandlersTrade.closeShort_rel	6	3	Verify/PromiseCoreWaveHandlersTrade.lean:1322-1327	
+A136	alpha	6	2	Reward.Proofs.init_bounds_good	6	6	Reward/Proofs/RewardInit.lean:648-653	HOME
+A136	alpha	6	2	Reward.Proofs.init_bounds_bad	6	5	Reward/Proofs/RewardInit.lean:655-660	
+A137	alpha	6	2	Matchers.Proofs.sPre_readU32_u64	6	6	Matchers/Proofs/Common.lean:642-647	HOME
+A137	alpha	6	2	Matchers.Proofs.sPre_readU64_u64	6	2	Matchers/Proofs/Common.lean:649-654	
+A138	alpha	5	2	Core.Kernels.sideCloseCap	5	5	Core/Kernels.lean:252-256	HOME
+A138	alpha	5	2	Core.Kernels.sideEffQty	5	3	Core/Kernels.lean:259-263	
+A139	alpha	5	2	Core.Abi.runDepositCollateral	5	5	Core/Abi/Core.lean:130-134	HOME
+A139	alpha	5	2	Core.Abi.runDepositInsurance	5	2	Core/Abi/Core.lean:136-140	
+A140	alpha	5	2	Core.Proofs.withdrawInsuranceBooksAndAuthNV_proved	5	5	Core/Proofs/BufferAndIns.lean:803-807	HOME
+A140	alpha	5	2	Core.Proofs.withdrawBufferBooksAndAuthNV_proved	5	2	Core/Proofs/BufferAndIns.lean:919-923	
+A141	alpha	5	2	Core.Proofs.liq1_sf3_full	5	5	Core/Proofs/LiquidateDslNVFix.lean:240-244	HOME
+A141	alpha	5	2	Core.Proofs.liq1_sf3_part	5	4	Core/Proofs/LiquidateDslNVFix.lean:274-278	
+A142	alpha	5	2	Oracles.Proofs.ewo_exec_err_accts	5	5	Oracles/Proofs/EwmaOracleCrank.lean:21-25	HOME
+A142	alpha	5	2	Oracles.Proofs.exec_err_accts	5	1	Oracles/Proofs/OracleAdapterCommon.lean:19-23	
+A143	alpha	5	2	Oracles.Proofs.ewo_cpiFree_parseIxOnly	5	5	Oracles/Proofs/EwmaOracleCrank.lean:372-376	HOME
+A143	alpha	5	2	Oracles.Proofs.cpiFree_parseIxOnly	5	3	Oracles/Proofs/OracleAdapterCrank.lean:126-130	
+A144	alpha	5	2	Insurance.Proofs.insOk_false_of_err	5	5	Insurance/Proofs/Insurance.lean:55-59	HOME
+A144	alpha	5	2	Vault.Proofs.exec_err_accts	5	0	Vault/Proofs/Vault.lean:61-65	
+A145	alpha	5	2	Verify.LedgerTraceInitDexAccounting.RentPres.bind	5	5	Verify/LedgerTraceInitDexAccounting.lean:56-60	HOME
+A145	alpha	5	2	Examples.Amm.PreservesPriv.bind	5	0	SVM:Examples/Amm.lean:333-337	
+A146	alpha	5	2	Verify.PromiseCompanionFootprints.limitMatcher_exec_foreign_kept	5	5	Verify/PromiseCompanionFootprints.lean:444-448	HOME
+A146	alpha	5	2	Verify.PromiseCompanionFootprints.oracleAmm_exec_foreign_kept	5	2	Verify/PromiseCompanionFootprints.lean:683-687	
+F0	fuzzy	384	2	Governance.Proofs.lock_step_facts	615	384	Governance/Proofs/GovernanceLock.lean:96-710	
+F0	fuzzy	384	2	Governance.Proofs.unlock_step_facts	704	704	Governance/Proofs/GovernanceUnlockRev.lean:391-1094	HOME
+F1	fuzzy	271	2	Incentives.Proofs.step_op8	434	271	Incentives/Proofs/IncentivesEpochInv.lean:126-559	
+F1	fuzzy	271	2	Incentives.Proofs.step_op4	462	462	Incentives/Proofs/IncentivesEpochInvSteps.lean:377-838	HOME
+F2	fuzzy	239	3	Core.Proofs.handleLiquidateDsl_mode1_full_fwd	191	165	Core/Proofs/LiquidateDslNV.lean:27-217	
+F2	fuzzy	239	3	Core.Proofs.handleLiquidateDsl_mode1_part_fwd	222	222	Core/Proofs/LiquidateDslNV.lean:219-440	HOME
+F2	fuzzy	239	3	Core.Proofs.handleLiquidateDsl_mode0_fwd	112	74	Core/Proofs/LiquidateDslNVMode0.lean:902-1013	
+F3	fuzzy	206	2	Core.Proofs.liq0_stage2_fresh	312	206	Core/Proofs/LiquidateDslNVMode0.lean:488-799	
+F3	fuzzy	206	2	Core.Proofs.liq1_stage2a_fresh	382	382	Core/Proofs/LiquidateDslNVMode1Pre.lean:285-666	HOME
+F4	fuzzy	194	2	Verify.PromiseVaultPayFwd.vault_cpi_tail_run	326	326	Verify/PromiseVaultPayFwd.lean:4734-5059	HOME
+F4	fuzzy	194	2	Verify.PromiseVaultPayFwd.vault_cpi_transfer7_exec	270	194	Verify/PromiseVaultPayFwd.lean:5064-5333	
+F5	fuzzy	168	2	Reward.Proofs.tokenTransferChecked_default_spl	259	259	Reward/Proofs/RewardBidCore.lean:170-428	HOME
+F5	fuzzy	168	2	Reward.Proofs.tokenTransferCheckedSigned_default_spl	218	168	Reward/Proofs/RewardCpiHelpers.lean:241-458	
+F6	fuzzy	156	2	Insurance.Proofs.systemAllocateInsPoolSigned_effect	277	277	Insurance/Proofs/Insurance.lean:1682-1958	HOME
+F6	fuzzy	156	2	Insurance.Proofs.systemAssignInsPoolSigned_effect	227	156	Insurance/Proofs/Insurance.lean:1960-2186	
+F7	fuzzy	145	3	Oracles.Proofs.ewmaInitAuthAndBudget_proved	203	203	Oracles/Proofs/EwmaOracleInit.lean:928-1130	HOME
+F7	fuzzy	145	3	Oracles.Proofs.ewmaTriggerSettleMonotonicAndFrame_proved	163	87	Oracles/Proofs/EwmaOracleSettle.lean:925-1087	
+F7	fuzzy	145	3	Oracles.Proofs.adapterInitAuthAndPin_proved	148	58	Oracles/Proofs/OracleAdapterInit.lean:985-1132	
+F8	fuzzy	134	2	Core.Proofs.liq0_stage1_settle	210	134	Core/Proofs/LiquidateDslNVMode0.lean:277-486	
+F8	fuzzy	134	2	Core.Proofs.liq1_stage1_settle	246	246	Core/Proofs/LiquidateDslNVMode1Pre.lean:38-283	HOME
+F9	fuzzy	134	2	Insurance.Proofs.cpiDeposit_slot_post	167	134	Insurance/Proofs/InsuranceOp1Rec.lean:17-183	
+F9	fuzzy	134	2	Insurance.Proofs.cpiWithdraw_slot_post	182	182	Insurance/Proofs/InsuranceOp2Frame.lean:18-199	HOME
+F10	fuzzy	122	2	Incentives.Proofs.op5_step2_setup	243	122	Incentives/Proofs/IncentivesOp5NV.lean:433-675	
+F10	fuzzy	122	2	Incentives.Proofs.op5_step1_setup	297	297	Incentives/Proofs/IncentivesOp5Step1.lean:345-641	HOME
+F11	fuzzy	116	4	Core.Proofs.zeroWordsLoop_readU64_disj	45	31	Core/Proofs/LiquidateDslMode1.lean:83-127	
+F11	fuzzy	116	4	Core.Proofs.zeroWordsLoop_readU64_zero	59	59	Core/Proofs/LiquidateDslMode1.lean:129-187	HOME
+F11	fuzzy	116	4	Core.Proofs.zeroWordsLoop_readU64_disj_aux	44	30	Core/Proofs/LiquidateDslMode1Aux.lean:28-71	
+F11	fuzzy	116	4	Core.Proofs.zeroWordsLoop_readU64_zero_aux	59	55	Core/Proofs/LiquidateDslMode1Aux.lean:73-131	
+F12	fuzzy	112	2	Matchers.Proofs.matcherInitPinsAuthorityAndFrame_proved	255	255	Matchers/Proofs/Matcher.lean:20-274	HOME
+F12	fuzzy	112	2	Matchers.Proofs.matcherUpdateAuthAndImmutableAllowlist_proved	160	112	Matchers/Proofs/Matcher.lean:276-435	
+F13	fuzzy	107	7	Verify.Promise6ProgCompanionCpi.oracleAdapter_nonCpi_coreRely	26	13	Verify/Promise6ProgCompanionCpi.lean:68-93	
+F13	fuzzy	107	7	Verify.Promise6ProgCompanionCpi.ewmaOracle_nonCpi_coreRely	32	14	Verify/Promise6ProgCompanionCpi.lean:96-127	
+F13	fuzzy	107	7	Verify.Promise6ProgCompanionCpi.insurance_nonCpi_coreRely	38	15	Verify/Promise6ProgCompanionCpi.lean:130-167	
+F13	fuzzy	107	7	Verify.Promise6ProgCompanionCpi.vault_nonCpi_coreRely	39	24	Verify/Promise6ProgCompanionCpi.lean:170-208	
+F13	fuzzy	107	7	Verify.Promise6ProgCompanionCpi.reward_nonCpi_coreRely	29	20	Verify/Promise6ProgCompanionCpi.lean:211-239	
+F13	fuzzy	107	7	Verify.Promise6ProgCompanionCpi.governance_nonCpi_coreRely	58	58	Verify/Promise6ProgCompanionCpi.lean:242-299	HOME
+F13	fuzzy	107	7	Verify.Promise6ProgCompanionCpi.incentives_nonCpi_coreRely	39	21	Verify/Promise6ProgCompanionCpi.lean:302-340	
+F14	fuzzy	106	2	Matchers.Proofs.requestExit_svm	220	220	Matchers/Proofs/OracleAmmMatcherSvm.lean:514-733	HOME
+F14	fuzzy	106	2	Matchers.Proofs.cancelExit_svm	154	106	Matchers/Proofs/OracleAmmMatcherSvm.lean:735-888	
+F15	fuzzy	105	3	OracleAdapter.handleCrank	93	93	OracleAdapter.lean:752-859	HOME
+F15	fuzzy	105	3	Oracles.Proofs.crankCorePost	68	58	Oracles/Proofs/OracleAdapterCrank.lean:176-243	
+F15	fuzzy	105	3	Oracles.Proofs.crankCorePost_eq_seq	72	47	Oracles/Proofs/OracleAdapterCrankPost.lean:570-641	
+F16	fuzzy	104	2	Core.Proofs.initDex_tokProg_and_splAmount	162	104	Core/Proofs/AdminAndOracle.lean:190-351	
+F16	fuzzy	104	2	Verify.LedgerTraceInitDexAccounting.initDex_vault_native_fields	212	212	Verify/LedgerTraceInitDexAccounting.lean:153-364	HOME
+F17	fuzzy	100	2	Matchers.Proofs.limitCancelAuthClearsAndFrame_proved	247	247	Matchers/Proofs/LimitMatcher.lean:20-266	HOME
+F17	fuzzy	100	2	Matchers.Proofs.limitPlaceOrderAuthValidationAndFrame_proved	187	100	Matchers/Proofs/LimitMatcherCore.lean:342-528	
+F18	fuzzy	99	2	Governance.Proofs.initRealm_step_facts	226	99	Governance/Proofs/GovernanceOpsInitCreate.lean:271-496	
+F18	fuzzy	99	2	Governance.Proofs.createProposal_step_facts	269	269	Governance/Proofs/GovernanceOpsInitCreate.lean:577-845	HOME
+F19	fuzzy	96	2	Vault.Proofs.ExitFwd.payEffects_of_partialSettled	109	96	Vault/Proofs/VaultExitFwd.lean:697-805	
+F19	fuzzy	96	2	Vault.Proofs.Witness248.withdrawPayEffects_of_settled	115	115	Vault/Proofs/VaultWitness248.lean:96-210	HOME
+F20	fuzzy	86	2	Core.Proofs.dep_forward_run	150	86	Core/Proofs/Cash.lean:759-908	
+F20	fuzzy	86	2	Insurance.Proofs.depCore_dispatch_ok_gen	211	211	Insurance/Proofs/InsuranceCpiNVCore.lean:108-318	HOME
+F21	fuzzy	85	2	Core.Proofs.defaultCpi_spl_auth	86	86	Core/Proofs/Cash.lean:62-147	HOME
+F21	fuzzy	85	2	Reward.Proofs.defaultCpi_spl_auth	86	85	Reward/Proofs/RewardBidCore.lean:81-166	
+F23	fuzzy	79	2	Core.Proofs.draw_dispatch_ok	159	159	Core/Proofs/BufferAndIns.lean:186-344	HOME
+F23	fuzzy	79	2	Core.Proofs.op21_dispatch_ok_of	130	79	Core/Proofs/BufferAndIns.lean:608-737	
+F24	fuzzy	38	4	Core.Proofs.depositBufferBooksAndSolvency_proved	41	18	Core/Proofs/BufferAndInsSafety.lean:318-358	
+F24	fuzzy	38	4	Core.Proofs.claimRewardBooksAndAuth_proved	64	64	Core/Proofs/BufferAndInsSafety.lean:433-496	HOME
+F24	fuzzy	38	4	Core.Proofs.depositCollateralBooksAndOwner_proved	52	9	Core/Proofs/Cash.lean:436-487	
+F24	fuzzy	38	4	Core.Proofs.depositInsuranceBooksAndSolvency_proved	50	11	Core/Proofs/Cash.lean:511-560	
+F25	fuzzy	75	2	EwmaOracle.handleCrank	98	98	EwmaOracle.lean:388-493	HOME
+F25	fuzzy	75	2	Oracles.Proofs.ewoCrankPost	79	75	Oracles/Proofs/EwmaOracleCrank.lean:408-486	
+F26	fuzzy	74	3	Matchers.Proofs.slot_writeU8_oco_inv	71	42	Matchers/Proofs/LimitMatcherFillBooks.lean:454-524	
+F26	fuzzy	74	3	Matchers.Proofs.slot_writeU64_lastFill_inv	67	32	Matchers/Proofs/LimitMatcherFillBooks.lean:526-592	
+F26	fuzzy	74	3	Matchers.Proofs.slot_writeU8_latch_inv	85	85	Matchers/Proofs/LimitMatcherFillBooks.lean:594-678	HOME
+F27	fuzzy	71	2	Matchers.Proofs.aInitFastPre	74	71	Matchers/Proofs/OracleAmmMatcherNVKit.lean:201-274	
+F27	fuzzy	71	2	OracleAmmMatcher.handleInitOracleAmm	75	75	OracleAmmMatcher.lean:791-871	HOME
+F28	fuzzy	71	2	Verify.PromiseVaultPayFwd.delayed_settlement_of_ledger	78	71	Verify/PromiseVaultPayFwd.lean:6238-6315	
+F28	fuzzy	71	2	Verify.PromiseVaultPayFwd.delayed_full_settlement_of_ledger	83	83	Verify/PromiseVaultPayFwd.lean:8835-8917	HOME
+F29	fuzzy	68	2	Verify.ClaimResolvedDslSpec.findLegIdx3_run_iff	103	103	Verify/ClaimResolvedDslSpec.lean:239-341	HOME
+F29	fuzzy	68	2	Verify.ClearDeadLegDslSpec.findLegIdx2_run_iff	103	68	Verify/ClearDeadLegDslSpec.lean:59-161	
+F30	fuzzy	67	2	Incentives.Proofs.pda3_decode_seedGroup	75	67	Incentives/Proofs/IncentivesCpiFwdHelpers.lean:82-156	
+F30	fuzzy	67	2	Incentives.Proofs.pda3_signedBySeeds	84	84	Incentives/Proofs/IncentivesCpiFwdHelpers.lean:158-241	HOME
+F31	fuzzy	66	2	Verify.AbstractCompanionSuite.withdraw_read_ok	105	105	Verify/AbstractCompanionSuite.lean:949-1053	HOME
+F31	fuzzy	66	2	Verify.AbstractCompanionSuite.payout_read_ok	104	66	Verify/AbstractCompanionSuite.lean:1076-1179	
+F32	fuzzy	63	2	Core.Proofs.tokenTransferCheckedSigned_stackAbove_and_sp	210	210	Core/Proofs/LiquidateDslNVMode1FeeAux.lean:12-221	HOME
+F32	fuzzy	63	2	LeanSVM.Verify.SplTokenSpecs.tokenTransferCheckedSigned_general_frame	179	63	SVM:LeanSVM/Verify/SplTokenSpecs.lean:1697-1875	
+F33	fuzzy	41	5	meta-tactic@Percolator/Matchers/Proofs/LimitMatcherFillLoop.lean:902	23	14	Matchers/Proofs/LimitMatcherFillLoop.lean:902-924	
+F33	fuzzy	41	5	meta-tactic@Percolator/Matchers/Proofs/LimitMatcherFillLoop.lean:939	28	28	Matchers/Proofs/LimitMatcherFillLoop.lean:939-966	HOME
+F33	fuzzy	41	5	meta-tactic@Percolator/Matchers/Proofs/LimitMatcherFillSvm.lean:253	17	9	Matchers/Proofs/LimitMatcherFillSvm.lean:253-269	
+F33	fuzzy	41	5	meta-tactic@Percolator/Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:108	17	9	Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:108-124	
+F33	fuzzy	41	5	meta-tactic@Percolator/Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:394	17	9	Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:394-410	
+F34	fuzzy	59	2	Core.Proofs.settleAndRefreshLeg_keeps_side_fields	121	121	Core/Proofs/WindDown.lean:972-1092	HOME
+F34	fuzzy	59	2	Verify.ClearDeadLegFwdSpec.settle_keeps_leg_meta	100	59	Verify/ClearDeadLegFwdSpec.lean:231-330	
+F35	fuzzy	59	2	Oracles.Proofs.ewo_postCpi_settling_stores	94	94	Oracles/Proofs/EwmaPyth.lean:199-292	HOME
+F35	fuzzy	59	2	Oracles.Proofs.ewo_postCpi_live_stores	92	59	Oracles/Proofs/EwmaPyth.lean:294-385	
+F37	fuzzy	55	2	Oracles.Proofs.oa_invokeOracleUpdate_bound	99	99	Oracles/Proofs/OraclesCpiBound.lean:809-907	HOME
+F37	fuzzy	55	2	Oracles.Proofs.ewo_cpiUpdateOracle_bound	84	55	Oracles/Proofs/OraclesCpiBound.lean:909-992	
+F38	fuzzy	54	2	Oracles.Proofs.ewo_cpiUpdateOracle_ok_payload	71	54	Oracles/Proofs/OraclesCpiHelper.lean:519-589	
+F38	fuzzy	54	2	Oracles.Proofs.oa_invokeOracleUpdate_ok_payload	72	72	Oracles/Proofs/OraclesCpiHelper.lean:591-662	HOME
+F39	fuzzy	52	2	Core.Proofs.transferInputs_canonical_after	69	69	Core/Proofs/Cash.lean:677-745	HOME
+F39	fuzzy	52	2	LeanSVM.Verify.SplExitAuto.transferInputs_after	67	52	SVM:LeanSVM/Verify/SplExitAuto.lean:68-134	
+F40	fuzzy	50	4	Core.Kernels.findLegLoop	23	18	Core/Kernels.lean:170-192	
+F40	fuzzy	50	4	Core.Kernels.findEmptySlotLoop	19	15	Core/Kernels.lean:195-213	
+F40	fuzzy	50	4	Core.Kernels.checkAllLegsFreshLoop	30	30	Core/Kernels.lean:387-416	HOME
+F40	fuzzy	50	4	Core.Kernels.checkAllLegsFlatLoop	21	17	Core/Kernels.lean:461-481	
+F42	fuzzy	50	2	Core.Proofs.op5_initPortfolio_fwd	70	50	Core/Proofs/AdminAndOracle.lean:646-715	
+F42	fuzzy	50	2	Core.Proofs.nv_initPortfolio_fwd	76	76	Core/Proofs/LedgerNVHelpers.lean:529-604	HOME
+F43	fuzzy	48	3	Vault.Proofs.Witness248.flat_prefix	29	29	Vault/Proofs/VaultWitness248.lean:1299-1327	HOME
+F43	fuzzy	48	3	Vault.Proofs.Witness248.flat_localSetup	29	25	Vault/Proofs/VaultWitness248.lean:1555-1583	
+F43	fuzzy	48	3	Verify.PromiseVaultPayFwd.flat_pref	26	23	Verify/PromiseVaultPayFwd.lean:10101-10126	
+F45	fuzzy	46	2	Vault.Proofs.requestWithdrawBooksAndAuthNV_proved	68	68	Vault/Proofs/Vault.lean:1411-1478	HOME
+F45	fuzzy	46	2	Vault.Proofs.requestWithdrawRejectsUnauthorizedOrInvalidNV_proved	65	46	Vault/Proofs/Vault.lean:1480-1545	
+F46	fuzzy	46	2	Governance.Proofs.unlockPrefix_runs_partial	119	119	Governance/Proofs/GovernanceUnlockFwd.lean:100-218	HOME
+F46	fuzzy	46	2	Verify.PromiseGovIncRewardFwd.unlockPrefix_runs	104	46	Verify/PromiseGovIncRewardFwd.lean:62-165	
+F47	fuzzy	46	2	Matchers.Proofs.peel_red_buy_exec	65	65	Matchers/Proofs/OracleAmmQuote.lean:569-633	HOME
+F47	fuzzy	46	2	Matchers.Proofs.peel_red_sell_exec	65	46	Matchers/Proofs/OracleAmmQuote.lean:635-699	
+F48	fuzzy	45	2	Incentives.Proofs.poolScoreState_of_preserved	58	45	Incentives/Proofs/IncentivesScoreLedger.lean:404-461	
+F48	fuzzy	45	2	Incentives.Proofs.poolScoreState_of_erase_chk	82	82	Incentives/Proofs/IncentivesScoreLedger.lean:463-544	HOME
+F50	fuzzy	42	2	Insurance.Proofs.op0_alloc_pres	97	97	Insurance/Proofs/InsuranceOp0Frame.lean:16-112	HOME
+F50	fuzzy	42	2	Insurance.Proofs.op0_assign_pres	82	42	Insurance/Proofs/InsuranceOp0Frame.lean:114-195	
+F51	fuzzy	41	3	Verify.Simd0460Safety.strictSizeEqWord_safe	39	27	Verify/Simd0460Safety.lean:83-121	
+F51	fuzzy	41	3	Verify.Simd0460Safety.strictSizeGeWord_safe	39	14	Verify/Simd0460Safety.lean:130-168	
+F51	fuzzy	41	3	Verify.Simd0460Safety.strictSizeEqPubkey_safe	50	50	Verify/Simd0460Safety.lean:178-227	HOME
+F52	fuzzy	41	2	Vault.CrossAudit.AuditMarketSpotReady	51	41	Vault/CrossAudit.lean:195-245	
+F52	fuzzy	41	2	Verify.PromiseVaultPayFwd.MarketSpotReady	59	59	Verify/PromiseVaultPayFwd.lean:1397-1455	HOME
+F53	fuzzy	41	2	Verify.ClearDeadLegDslSpec.writeU64_mem_byte	42	42	Verify/ClearDeadLegDslSpec.lean:165-206	HOME
+F53	fuzzy	41	2	Verify.InitDexDslSpec.writeU64_mem_byte	42	41	Verify/InitDexDslSpec.lean:22-63	
+F54	fuzzy	40	4	Vault.Proofs.Witness248.poly_cpi_settled	22	17	Vault/Proofs/VaultWitness248.lean:885-906	
+F54	fuzzy	40	4	Vault.Proofs.Witness248.poly_full_cpi_settled	24	24	Vault/Proofs/VaultWitness248.lean:908-931	HOME
+F54	fuzzy	40	4	Vault.Proofs.Witness248.poly_full_zero_settled	20	15	Vault/Proofs/VaultWitness248.lean:933-952	
+F54	fuzzy	40	4	Vault.Proofs.poly_full_zero_step	17	8	Vault/Proofs/VaultWitnessOp29.lean:29-45	
+F55	fuzzy	40	2	Incentives.Proofs.op4_kind1_of_ok	48	48	Incentives/Proofs/IncentivesAdminArmsNV.lean:59-106	HOME
+F55	fuzzy	40	2	Incentives.Proofs.op4_kind0_of_ok	48	40	Incentives/Proofs/IncentivesLiveCap.lean:141-188	
+F56	fuzzy	39	2	Core.Impl.tradeWithMatcherBody	70	39	Core/Impl/TradeMatcherDsl.lean:263-332	
+F56	fuzzy	39	2	Core.TradeAndLiqOps.handleTradeWithMatcher	74	74	Core/TradeAndLiqOps.lean:455-538	HOME
+F57	fuzzy	39	2	Core.Proofs.core_step_preserves_ledger	60	60	Core/Proofs/LedgerC13.lean:156-215	HOME
+F57	fuzzy	39	2	Verify.CoreGenesisLedgerTrace.core_step_preserves_ledger_withCpi	59	39	Verify/CoreGenesisLedgerTrace.lean:90-148	
+F59	fuzzy	38	2	Core.Proofs.closeAccount_bounded	50	38	Core/Proofs/SimpleOpsDsl.lean:215-264	
+F59	fuzzy	38	2	Verify.AbstractSimpleSpecs.closeAccount_bounded_aux	74	74	Verify/AbstractSimpleSpecs.lean:2523-2596	HOME
+F60	fuzzy	38	2	Vault.Proofs.ExitFwdNV.vaultCoreLedger_of_audit	62	38	Vault/Proofs/VaultExitFwdNV.lean:61-122	
+F60	fuzzy	38	2	Vault.Proofs.SettleFwd.mk_cpi_setup	65	65	Vault/Proofs/VaultSettleFwd.lean:307-371	HOME
+F61	fuzzy	37	2	PercolatorVault.pv_donation_attack_unprofitable	82	82	PercolatorVault.lean:215-299	HOME
+F61	fuzzy	37	2	LeanSVM.Verify.SharePoolMath.dead_shares_inflation_bound	67	37	SVM:LeanSVM/Verify/SharePoolMath.lean:676-742	
+F62	fuzzy	37	2	Verify.PromiseVaultPayFwd.WithdrawSettled	45	45	Verify/PromiseVaultPayFwd.lean:5632-5676	HOME
+F62	fuzzy	37	2	Verify.PromiseVaultPayFwd.WithdrawFullSettled	45	37	Verify/PromiseVaultPayFwd.lean:8538-8582	
+F63	fuzzy	36	5	Matchers.Proofs.limitInitPinsOwnerDexProgAndFrameNV_proved	19	19	Matchers/Proofs/LimitMatcherNV.lean:23-41	HOME
+F63	fuzzy	36	5	Matchers.Proofs.limitPlaceOrderAuthValidationAndFrameNV_proved	17	8	Matchers/Proofs/LimitMatcherNV.lean:43-59	
+F63	fuzzy	36	5	Matchers.Proofs.limitCrankTrailingMonotoneAndFreshNV_proved	19	11	Matchers/Proofs/LimitMatcherNV.lean:146-164	
+F63	fuzzy	36	5	Matchers.Proofs.matcherInitPinsAuthorityAndFrameNV_proved	17	10	Matchers/Proofs/MatcherNV.lean:23-39	
+F63	fuzzy	36	5	Matchers.Proofs.matcherUpdateAuthAndImmutableAllowlistNV_proved	17	7	Matchers/Proofs/MatcherNV.lean:41-57	
+F64	fuzzy	35	3	Verify.PromiseVaultPayFwd.vault_core_inputs	26	14	Verify/PromiseVaultPayFwd.lean:4239-4264	
+F64	fuzzy	35	3	Verify.PromiseVaultPayFwd.withdrawVault_cpi_writeback_of	39	39	Verify/PromiseVaultPayFwd.lean:4466-4504	HOME
+F64	fuzzy	35	3	Verify.PromiseVaultPayFwd.withdrawVault_cpi_writeback	31	21	Verify/PromiseVaultPayFwd.lean:4510-4540	
+F65	fuzzy	34	4	Vault.Proofs.Witness248.flat_funded	29	29	Vault/Proofs/VaultWitness248.lean:1269-1297	HOME
+F65	fuzzy	34	4	Vault.Proofs.open0_funded	23	12	Vault/Proofs/VaultWitnessOpen.lean:321-343	
+F65	fuzzy	34	4	Verify.PromiseVaultPayFwd.open_funded	22	11	Verify/PromiseVaultPayFwd.lean:9743-9764	
+F65	fuzzy	34	4	Verify.PromiseVaultPayFwd.flat_funded	19	11	Verify/PromiseVaultPayFwd.lean:10195-10213	
+F67	fuzzy	34	2	Core.Proofs.sweep_dust_pair_spec	66	66	Core/Proofs/WindDown.lean:232-297	HOME
+F67	fuzzy	34	2	Verify.PromiseCoreWaveHandlersTrade.sweep_dust_spec	54	34	Verify/PromiseCoreWaveHandlersTrade.lean:943-996	
+F68	fuzzy	34	2	Vault.Proofs.Witness248.wSplTransfer	38	38	Vault/Proofs/VaultWitness248.lean:1127-1164	HOME
+F68	fuzzy	34	2	Verify.PromiseVaultPayFwd.open_splTransfer	38	34	Verify/PromiseVaultPayFwd.lean:9411-9448	
+F69	fuzzy	34	2	Incentives.Proofs.op8_kind0_of_ok	42	34	Incentives/Proofs/IncentivesAdminArmsNV.lean:122-163	
+F69	fuzzy	34	2	Incentives.Proofs.op8_kind1_of_ok	43	43	Incentives/Proofs/IncentivesAdminArmsNV.lean:178-220	HOME
+F70	fuzzy	34	2	Matchers.Proofs.initPart3	38	38	Matchers/Proofs/OracleAmmMatcherNVKit.lean:882-919	HOME
+F70	fuzzy	34	2	Matchers.Proofs.initPart3Pre	38	34	Matchers/Proofs/OracleAmmMatcherNVKit.lean:921-958	
+F71	fuzzy	33	2	Incentives.Proofs.systemTransfer_privs	46	33	Incentives/Proofs/IncentivesOp5SysCpi.lean:184-229	
+F71	fuzzy	33	2	Insurance.Proofs.systemTransfer_privs	71	71	Insurance/Proofs/Insurance.lean:2636-2706	HOME
+F72	fuzzy	32	2	Core.Impl.prepOffersLoopDsl	54	32	Core/Impl/TradeMatcherDsl.lean:167-220	
+F72	fuzzy	32	2	Core.TradeAndLiqOps.prepMatcherOffersLoop	60	60	Core/TradeAndLiqOps.lean:333-397	HOME
+F74	fuzzy	31	2	Core.Proofs.LiqHelpers.dexStep_bucketSum_eq	40	40	Core/Proofs/LiquidateDslHelpers.lean:566-605	HOME
+F74	fuzzy	31	2	Core.Proofs.TradeHelpers.dexStep_bucketSum_eq	36	31	Core/Proofs/TradeAndLiqHelpers.lean:46-81	
+F75	fuzzy	31	2	Verify.CreateMarketDslSpec.dexSpec_check_ok	47	31	Verify/CreateMarketDslSpec.lean:107-153	
+F75	fuzzy	31	2	Verify.InitDexDslSpec.freshSpec_check_ok	51	51	Verify/InitDexDslSpec.lean:245-295	HOME
+F76	fuzzy	30	3	Core.Proofs.initPortfolio_refines_dispatch	23	23	Core/Proofs/SimpleOpsDsl.lean:106-128	HOME
+F76	fuzzy	30	3	Core.Proofs.resolveMarket_refines_dispatch	22	13	Core/Proofs/SimpleOpsDsl.lean:190-211	
+F76	fuzzy	30	3	Core.Proofs.closeAccount_refines_dispatch	23	17	Core/Proofs/SimpleOpsDsl.lean:348-370	
+F77	fuzzy	30	2	Oracles.Proofs.ewo_crank_tail_settle_pres	35	30	Oracles/Proofs/EwmaOracleCrank.lean:790-824	
+F77	fuzzy	30	2	Oracles.Proofs.ewo_crank_tail_live_pres	42	42	Oracles/Proofs/EwmaOracleCrank.lean:826-867	HOME
+F78	fuzzy	29	4	Core.Proofs.bufIns_vaultLive	16	9	Core/Proofs/BufferAndIns.lean:111-126	
+F78	fuzzy	29	4	Core.Proofs.liq0_vaultLive	17	11	Core/Proofs/LiquidateDslNVBase.lean:137-153	
+F78	fuzzy	29	4	Core.Proofs.liq1_vaultLive	19	19	Core/Proofs/LiquidateDslNVBase.lean:155-173	HOME
+F78	fuzzy	29	4	Core.Proofs.open_vaultLive	17	9	Core/Proofs/WithdrawNV.lean:65-81	
+F79	fuzzy	28	2	Core.Proofs.setMatcher_clear_handler_refines_dispatch	41	28	Core/Proofs/Core.lean:257-297	
+F79	fuzzy	28	2	Core.Proofs.setMatcher_bind_handler_refines_dispatch	44	44	Core/Proofs/Core.lean:301-344	HOME
+F80	fuzzy	28	2	Oracles.Proofs.ewmaUnknownOpRejects_proved	60	60	Oracles/Proofs/EwmaOracleCrank.lean:76-135	HOME
+F80	fuzzy	28	2	Oracles.Proofs.adapterUnknownOpRejects_proved	49	28	Oracles/Proofs/OracleAdapterCommon.lean:228-276	
+F81	fuzzy	27	2	Core.Proofs.dmp_entry_extract	49	27	Core/Proofs/WindDown.lean:722-770	
+F81	fuzzy	27	2	Verify.PromiseCoreWaveHandlersTrade.dmpEntry_full	50	50	Verify/PromiseCoreWaveHandlersTrade.lean:547-596	HOME
+F82	fuzzy	27	2	Verify.Promise6ProgCompanionSteps.vault_op6_foot	46	27	Verify/Promise6ProgCompanionSteps.lean:376-421	
+F82	fuzzy	27	2	Verify.Promise6ProgCompanionSteps.vault_op5_foot	61	61	Verify/Promise6ProgCompanionSteps.lean:665-725	HOME
+F83	fuzzy	27	2	Matchers.Proofs.initPart4	30	30	Matchers/Proofs/OracleAmmMatcherNVKit.lean:820-849	HOME
+F83	fuzzy	27	2	Matchers.Proofs.initPart4Pre	30	27	Matchers/Proofs/OracleAmmMatcherNVKit.lean:851-880	
+F84	fuzzy	26	3	Matchers.Proofs.mkBundle2	15	11	Matchers/Proofs/Common.lean:476-490	
+F84	fuzzy	26	3	Matchers.Proofs.mkBundle3	19	15	Matchers/Proofs/Common.lean:492-510	
+F84	fuzzy	26	3	Matchers.Proofs.mkBundle4	23	23	Matchers/Proofs/Common.lean:512-534	HOME
+F85	fuzzy	26	2	Core.Proofs.freeLegIfEmpty_rawBasis_zero	39	26	Core/Proofs/LiquidateDslMode1.lean:189-227	
+F85	fuzzy	26	2	Core.Proofs.freeLegIfEmpty_cap_lock_eq	54	54	Core/Proofs/LiquidateDslMode1Aux.lean:622-675	HOME
+F86	fuzzy	26	2	Core.Proofs.openChain_inv	44	26	Core/Proofs/WithdrawNV.lean:859-902	
+F86	fuzzy	26	2	Verify.PromiseCoreCompiledBridge.globalInv_nonzero_cachedIm_witness	45	45	Verify/PromiseCoreCompiledBridge.lean:351-395	HOME
+F87	fuzzy	26	2	Matchers.Proofs.writeU32_mem_outside'	30	26	Matchers/Proofs/FootKit.lean:161-190	
+F87	fuzzy	26	2	Matchers.Proofs.writeU32_mem_outside	31	31	Matchers/Proofs/MatcherSvm.lean:265-295	HOME
+F88	fuzzy	25	3	Verify.CreateMarketDslSpec.mkt_w0_magic	22	22	Verify/CreateMarketDslSpec.lean:24-45	HOME
+F88	fuzzy	25	3	Verify.CreateMarketDslSpec.mkt_w0_maxFront	17	7	Verify/CreateMarketDslSpec.lean:62-78	
+F88	fuzzy	25	3	Verify.InitDexDslSpec.dex_w0_magic	22	18	Verify/InitDexDslSpec.lean:90-111	
+F89	fuzzy	25	2	Vault.Proofs.isWritable_of_metaIsWritable	26	26	Vault/Proofs/Vault.lean:97-122	HOME
+F89	fuzzy	25	2	Vault.Proofs.Cpi.isWritable_of_metaIsWritable	26	25	Vault/Proofs/VaultCpiWithdraw.lean:82-107	
+F90	fuzzy	25	2	Matchers.Proofs.slot_dataPtr_noWrap	35	25	Matchers/Proofs/LimitMatcherCore.lean:530-564	
+F90	fuzzy	25	2	Matchers.Proofs.ammSlot_dataPtr_noWrap	41	41	Matchers/Proofs/OracleAmmQuoteTx.lean:17-57	HOME
+F91	fuzzy	24	3	Vault.Proofs.Cpi.readData_u32_sPreCpi	27	20	Vault/Proofs/VaultCpiWithdraw.lean:375-401	
+F91	fuzzy	24	3	Vault.Proofs.Cpi.readData_u64_sPreCpi	47	47	Vault/Proofs/VaultCpiWithdraw.lean:403-449	HOME
+F91	fuzzy	24	3	Vault.Proofs.Cpi.readData_pubkey_sPreCpi	26	4	Vault/Proofs/VaultCpiWithdraw.lean:451-476	
+F92	fuzzy	24	2	AuditChecker.walkReach	26	24	AuditChecker.lean:189-214	
+F92	fuzzy	24	2	LeanSVM.Svm.Checker.walkReach	36	36	SVM:LeanSVM/Svm/Checker.lean:320-355	HOME
+F94	fuzzy	23	3	Core.Proofs.activeLegCount_zero_of_all_inactive	18	14	Core/Proofs/LedgerC14.lean:24-41	
+F94	fuzzy	23	3	Core.Proofs.sumActiveLegField_zero_of_all_inactive	20	20	Core/Proofs/LedgerC14.lean:43-62	HOME
+F94	fuzzy	23	3	Core.Proofs.activeLegCount_congr	19	9	Core/Proofs/LedgerNVHelpers.lean:83-101	
+F95	fuzzy	23	2	Oracles.Proofs.ewo_cpiFree_skipAccounts	26	23	Oracles/Proofs/EwmaOracleCrank.lean:345-370	
+F95	fuzzy	23	2	Oracles.Proofs.cpiFree_skipAccounts	28	28	Oracles/Proofs/OracleAdapterCrank.lean:97-124	HOME
+F96	fuzzy	23	2	Vault.Proofs.Cpi.withdrawClock_slot_ok	39	39	Vault/Proofs/VaultCpiWithdraw.lean:240-278	HOME
+F96	fuzzy	23	2	Verify.PromiseVaultPayFwd.withdrawClock_slot_of_ok	39	23	Verify/PromiseVaultPayFwd.lean:1606-1644	
+F97	fuzzy	23	2	Vault.Proofs.Witness248.agaveTxBounds_of_le	27	23	Vault/Proofs/VaultWitness248.lean:802-828	
+F97	fuzzy	23	2	Verify.PromiseVaultPayFwd.witness_agaveTxBounds	30	30	Verify/PromiseVaultPayFwd.lean:9132-9161	HOME
+F98	fuzzy	23	2	Incentives.Proofs.closeChk_extra	44	44	Incentives/Proofs/IncentivesClose.lean:258-301	HOME
+F98	fuzzy	23	2	Incentives.Proofs.op6_meta	37	23	Incentives/Proofs/IncentivesEpochInvOp68.lean:284-320	
+F99	fuzzy	23	2	Insurance.Proofs.requestWithdrawLocksQueueAndExitCapNV_proved	42	42	Insurance/Proofs/Insurance.lean:959-1000	HOME
+F99	fuzzy	23	2	Insurance.Proofs.requestWithdrawRejectsInvalidQueueNV_proved	35	23	Insurance/Proofs/Insurance.lean:1002-1036	
+F100	fuzzy	23	2	Verify.AbstractSimpleSpecs.u32_write_self	28	28	Verify/AbstractSimpleSpecs.lean:1417-1444	HOME
+F100	fuzzy	23	2	Verify.PromiseCoreWindDownOpsFwd.writeU32_readU32_self	28	23	Verify/PromiseCoreWindDownFwd.lean:394-421	
+F101	fuzzy	23	2	Verify.ClearDeadLegDslSpec.readU64_mem_byte	24	24	Verify/ClearDeadLegDslSpec.lean:228-251	HOME
+F101	fuzzy	23	2	Verify.InitDexDslSpec.readU64_mem_byte	24	23	Verify/InitDexDslSpec.lean:65-88	
+F103	fuzzy	22	2	InsuranceModule.cpiDepositInsurance	32	22	InsuranceModule.lean:336-367	
+F103	fuzzy	22	2	InsuranceModule.cpiWithdrawInsurance	36	36	InsuranceModule.lean:372-407	HOME
+F104	fuzzy	22	2	Vault.Audit.WithdrawPayEffects	36	36	Vault/Audit/VaultCpi.lean:124-159	HOME
+F104	fuzzy	22	2	Vault.Audit.WithdrawZeroEffects	25	22	Vault/Audit/VaultCpi.lean:166-190	
+F105	fuzzy	22	2	Vault.Proofs.byteArrayReadU64_requestWithdrawIx	37	22	Vault/Proofs/Vault.lean:146-182	
+F105	fuzzy	22	2	Vault.Proofs.ExitFwd.ixReq_withdrawVaultIx	38	38	Vault/Proofs/VaultExitFwd.lean:39-76	HOME
+F106	fuzzy	22	2	Incentives.Audit.Op3ClaimEpochForward	32	32	Incentives/Audit/Incentives.lean:574-605	HOME
+F106	fuzzy	22	2	Incentives.Audit.Op3ClaimEpochForwardFromLedger	31	22	Incentives/Audit/Incentives.lean:609-639	
+F107	fuzzy	22	2	Incentives.Proofs.op3_mid_header_mem	67	67	Incentives/Proofs/IncentivesClaimOp3.lean:25-91	HOME
+F107	fuzzy	22	2	Incentives.Proofs.mid_hdr_eq_of_writes	49	22	Incentives/Proofs/IncentivesCpiFwdHelpers.lean:523-571	
+F108	fuzzy	22	2	Verify.Promise6ProgGovIncSteps.gov_op3_foot	47	22	Verify/Promise6ProgGovIncSteps.lean:386-432	
+F108	fuzzy	22	2	Verify.Promise6ProgGovIncSteps.inc_op1_foot	56	56	Verify/Promise6ProgGovIncSteps.lean:523-578	HOME
+F109	fuzzy	22	2	Verify.PromiseVaultPayFwd.withdrawVault_cpi_checked	29	22	Verify/PromiseVaultPayFwd.lean:5986-6014	
+F109	fuzzy	22	2	Verify.PromiseVaultPayFwd.withdrawVault_full_cpi_checked	32	32	Verify/PromiseVaultPayFwd.lean:8795-8826	HOME
+F111	fuzzy	21	3	Matchers.Proofs.scaleU64ToE6_spec	30	13	Matchers/Proofs/OracleAmmFeed.lean:100-129	
+F111	fuzzy	21	3	Matchers.Proofs.scaleU64ToE6Ceil_spec	18	8	Matchers/Proofs/OracleAmmFeed.lean:131-148	
+F111	fuzzy	21	3	Matchers.Proofs.scaleU128ToE6_spec	32	32	Matchers/Proofs/OracleAmmFeed.lean:150-181	HOME
+F112	fuzzy	21	2	Incentives.Proofs.splV1_mintTo_checks	29	29	Incentives/Proofs/IncentivesClaim.lean:822-850	HOME
+F112	fuzzy	21	2	Incentives.Proofs.splV1_mintTo_auth_checks	26	21	Incentives/Proofs/IncentivesPdaBind.lean:388-413	
+F113	fuzzy	21	2	Verify.PromiseCrossProgramAudit.byteArrayReadU64_withdrawIxMin_req	35	35	Verify/PromiseCrossProgramAudit.lean:54-88	HOME
+F113	fuzzy	21	2	Verify.PromiseCrossProgramAudit.byteArrayReadU64_withdrawIxMin_min	34	21	Verify/PromiseCrossProgramAudit.lean:90-123	
+F115	fuzzy	20	2	Core.Impl.settleOffersLoopDsl	36	20	Core/Impl/TradeMatcherDsl.lean:224-259	
+F115	fuzzy	20	2	Core.TradeAndLiqOps.settleMatcherOffersLoop	42	42	Core/TradeAndLiqOps.lean:400-441	HOME
+F116	fuzzy	20	2	Core.Proofs.depositCollateralBooksAndOwnerNV_proved	47	47	Core/Proofs/Cash.lean:1036-1082	HOME
+F116	fuzzy	20	2	Core.Proofs.depositInsuranceBooksAndSolvencyNV_proved	47	20	Core/Proofs/Cash.lean:1100-1146	
+F117	fuzzy	20	2	Verify.AbstractVaultSpecs.depositHandler_bounded	69	69	Verify/AbstractVaultSpecsCollateral.lean:92-160	HOME
+F117	fuzzy	20	2	Verify.AbstractVaultSpecs.payoutHandler_bounded	42	20	Verify/AbstractVaultSpecsCollateral.lean:463-504	
+F118	fuzzy	20	2	Verify.PromiseVaultPayFwd.withdrawVault_zero_checked	31	31	Verify/PromiseVaultPayFwd.lean:7223-7253	HOME
+F118	fuzzy	20	2	Verify.PromiseVaultPayFwd.withdrawVault_full_zero_checked	30	20	Verify/PromiseVaultPayFwd.lean:7593-7622	
+F119	fuzzy	20	2	Governance.Proofs.finalize_eval_extra	45	20	Governance/Proofs/Governance.lean:68-112	
+F119	fuzzy	20	2	Governance.Proofs.veto_eval_extra	53	53	Governance/Proofs/Governance.lean:295-347	HOME
+F120	fuzzy	20	2	Reward.Proofs.fwd_getSlot_plain	29	29	Reward/Proofs/RewardBidNV.lean:179-207	HOME
+F120	fuzzy	20	2	Reward.Proofs.fwd_getSlot_ok	28	20	Reward/Proofs/RewardHelpers.lean:451-478	
+F121	fuzzy	20	2	Reward.Proofs.claim160_setup	22	22	Reward/Proofs/RewardClaimNV.lean:117-138	HOME
+F121	fuzzy	20	2	Reward.Proofs.claim160_setup_nosig	22	20	Reward/Proofs/RewardClaimNV.lean:140-161	
+F122	fuzzy	19	2	Oracles.Proofs.ewmaCrankPythLoadedNV_proved	27	19	Oracles/Proofs/EwmaPythNV.lean:171-197	
+F122	fuzzy	19	2	Oracles.Proofs.ewmaCrankSettlingNV_proved	33	33	Oracles/Proofs/EwmaPythNV.lean:239-271	HOME
+F123	fuzzy	19	2	Verify.Promise6ProgGovIncExtra.gov_op5_foot	51	19	Verify/Promise6ProgGovIncExtra.lean:300-350	
+F123	fuzzy	19	2	Verify.Promise6ProgGovIncExtra.gov_op10_foot	62	62	Verify/Promise6ProgGovIncExtra.lean:359-420	HOME
+F124	fuzzy	19	2	Verify.PromiseToken2022Trace.ata170_deposit_cpi_witness	54	54	Verify/PromiseToken2022Trace.lean:434-487	HOME
+F124	fuzzy	19	2	Verify.PromiseToken2022Trace.ata170_withdraw_cpi_witness	54	19	Verify/PromiseToken2022Trace.lean:491-544	
+F125	fuzzy	19	2	Verify.TypedCertifiedCore.certified_core_chain_step_preserves_globalInv	30	19	Verify/TypedCertifiedCore.lean:71-100	
+F125	fuzzy	19	2	Verify.TypedCertifiedCore.certified_core_full_cursor_replay_chain_step	38	38	Verify/TypedCertifiedCore.lean:105-142	HOME
+F126	fuzzy	18	2	Oracles.Abi.mkInitEwmaAcct	32	18	Oracles/Abi/EwmaOracle.lean:47-78	
+F126	fuzzy	18	2	Oracles.Proofs.mkEwoPythCfgAcct	33	33	Oracles/Proofs/EwmaPythNV.lean:39-71	HOME
+F127	fuzzy	18	2	Vault.Proofs.crankClockLegLocal	39	39	Vault/Proofs/VaultWitnessMatured.lean:441-479	HOME
+F127	fuzzy	18	2	Verify.PromiseCoreCranksFwd.crankClockLeg	28	18	Verify/PromiseCoreCranksFwd.lean:357-384	
+F128	fuzzy	18	2	Insurance.Proofs.writeAccountInfo_fields	71	71	Insurance/Proofs/InsuranceOp0Cpi.lean:254-324	HOME
+F128	fuzzy	18	2	Insurance.Proofs.writeInstruction_fields	40	18	Insurance/Proofs/InsuranceOp0Cpi.lean:358-397	
+F129	fuzzy	18	2	Verify.AbstractGovernanceSpecs.skip3_eq	26	18	Verify/AbstractGovernanceSpecs.lean:304-329	
+F129	fuzzy	18	2	Verify.AbstractGovernanceSpecs.skip4_eq	29	29	Verify/AbstractGovernanceSpecs.lean:331-359	HOME
+F130	fuzzy	18	2	Verify.AbstractInsuranceSpecs.ModuleInsStep	25	25	Verify/AbstractInsuranceSpecsTrace.lean:21-45	HOME
+F130	fuzzy	18	2	Verify.PromiseCoreMktInsLaw.ModuleBufStep	25	18	Verify/PromiseCoreMktInsLaw.lean:309-333	
+F131	fuzzy	18	2	Verify.PromiseCoreDebitFwd.invoke	23	23	Verify/PromiseCoreDebitFwd.lean:972-994	HOME
+F131	fuzzy	18	2	Verify.PromiseCoreDebitFwd.collat_invoke	23	18	Verify/PromiseCoreDebitFwd.lean:2289-2311	
+F132	fuzzy	18	2	Reward.Proofs.bid60_setup_good	20	20	Reward/Proofs/RewardBidNV.lean:104-123	HOME
+F132	fuzzy	18	2	Reward.Proofs.bid60_setup_unsigned	20	18	Reward/Proofs/RewardBidNV.lean:125-144	
+F133	fuzzy	18	2	Matchers.Proofs.cancelOrder_svm	28	28	Matchers/Proofs/LimitMatcherSvm.lean:980-1007	HOME
+F133	fuzzy	18	2	Matchers.Proofs.cancelAll_svm	25	18	Matchers/Proofs/LimitMatcherSvm.lean:1009-1033	
+F134	fuzzy	17	2	Oracles.Proofs.ewo_w64_out	22	22	Oracles/Proofs/EwmaPyth.lean:176-197	HOME
+F134	fuzzy	17	2	Oracles.Proofs.writeU64_mem_outside	22	17	Oracles/Proofs/OracleAdapterCrankPost.lean:468-489	
+F135	fuzzy	17	2	Oracles.Proofs.getClockSlotAndTs_ok_core	38	38	Oracles/Proofs/OracleAdapterCommon.lean:278-315	HOME
+F135	fuzzy	17	2	Oracles.Proofs.getClockSlotAndTs_ts_of_serializeTx	22	17	Oracles/Proofs/OraclesPyth.lean:645-666	
+F136	fuzzy	17	2	Insurance.Proofs.closeReceiptReapsEmptyAndRefundsRentNV_proved	23	17	Insurance/Proofs/Insurance.lean:889-911	
+F136	fuzzy	17	2	Insurance.Proofs.closeReceiptRejectsNonEmptyOrUnsignedNV_proved	26	26	Insurance/Proofs/Insurance.lean:913-938	HOME
+F137	fuzzy	17	2	Verify.CoreGenesisLedgerTrace.CorePostGenesisTrace	39	39	Verify/CoreGenesisLedgerTrace.lean:241-279	HOME
+F137	fuzzy	17	2	Verify.LedgerTraceNonNative.NonNativeLedgerTrace	29	17	Verify/LedgerTraceNonNative.lean:439-467	
+F138	fuzzy	17	2	Verify.PromiseCoreWaveHandlersTradeCore.debit_rule	24	17	Verify/PromiseCoreWaveHandlersTradeCore.lean:375-398	
+F138	fuzzy	17	2	Verify.PromiseCoreWaveHandlersTradeCore.credit_rule	29	29	Verify/PromiseCoreWaveHandlersTradeCore.lean:401-429	HOME
+F139	fuzzy	17	2	Governance.Proofs.unlock_runs_partial	72	72	Governance/Proofs/GovernanceUnlockFwd.lean:220-291	HOME
+F139	fuzzy	17	2	Verify.PromiseGovIncRewardFwd.unlock_runs	55	17	Verify/PromiseGovIncRewardFwd.lean:171-225	
+F140	fuzzy	17	2	Governance.Proofs.finalize_step_frame	40	17	Governance/Proofs/Governance.lean:997-1036	
+F140	fuzzy	17	2	Governance.Proofs.veto_step_frame	54	54	Governance/Proofs/Governance.lean:1038-1091	HOME
+F141	fuzzy	16	2	Vault.Proofs.cancelWithdrawBooksAndAuthNV_proved	35	35	Vault/Proofs/Vault.lean:1547-1581	HOME
+F141	fuzzy	16	2	Vault.Proofs.cancelWithdrawRejectsUnauthorizedNV_proved	29	16	Vault/Proofs/Vault.lean:1583-1611	
+F142	fuzzy	16	2	Vault.Proofs.Cpi.checkSplTokenProg_ok_iff	23	23	Vault/Proofs/VaultCpiWithdraw.lean:516-538	HOME
+F142	fuzzy	16	2	Vault.Proofs.Cpi.checkSplTokenOwnerPtr_ok_iff	22	16	Vault/Proofs/VaultCpiWithdraw.lean:540-561	
+F143	fuzzy	16	2	Vault.Proofs.ExitFwdNV.fo_ledgerFunds	26	26	Vault/Proofs/VaultExitFwdNV.lean:429-454	HOME
+F143	fuzzy	16	2	Vault.Proofs.ExitFwdNV.op9_ledgerFunds	23	16	Vault/Proofs/VaultExitFwdNV.lean:1039-1061	
+F144	fuzzy	16	2	Vault.Proofs.flatReq_funded	29	29	Vault/Proofs/VaultWitnessMatured.lean:665-693	HOME
+F144	fuzzy	16	2	Vault.Proofs.open0_reqFunded	26	16	Vault/Proofs/VaultWitnessOpen.lean:364-389	
+F145	fuzzy	16	2	Governance.Proofs.UnlockReadyPartial	19	19	Governance/Proofs/GovernanceUnlockFwd.lean:66-84	HOME
+F145	fuzzy	16	2	Verify.PromiseGovIncRewardFwd.UnlockReady	18	16	Verify/PromiseGovIncRewardFwd.lean:31-48	
+F146	fuzzy	15	3	RewardModule.tokenBurnSigned	19	19	RewardModule.lean:547-565	HOME
+F146	fuzzy	15	3	LeanSVM.CPI.tokenBurn	17	13	SVM:LeanSVM/CPI.lean:165-185	
+F146	fuzzy	15	3	LeanSVM.CPI.tokenInitializeAccount3	15	2	SVM:LeanSVM/CPI.lean:361-376	
+F147	fuzzy	15	3	Verify.PromiseCertifiedForward.certified_handler_forward_commit	18	9	Verify/PromiseCertifiedForward.lean:141-158	
+F147	fuzzy	15	3	Verify.PromiseCertifiedForward.certified_handler_forward_canonical_commit	19	19	Verify/PromiseCertifiedForward.lean:165-183	HOME
+F147	fuzzy	15	3	Verify.PromiseCertifiedForward.certified_handler_forward_direct_commit	15	6	Verify/PromiseCertifiedForward.lean:211-225	
+F148	fuzzy	15	2	Core.Proofs.payout_performs	34	34	Core/Proofs/BufferAndIns.lean:150-183	HOME
+F148	fuzzy	15	2	Core.Proofs.depositBuffer_performs	29	15	Core/Proofs/BufferAndIns.lean:384-412	
+F149	fuzzy	15	2	Oracles.Proofs.StackOnly.storeU32	18	18	Oracles/Proofs/EwmaOracleInitPda.lean:42-59	HOME
+F149	fuzzy	15	2	Oracles.Proofs.StackOnly.storeU64	18	15	Oracles/Proofs/EwmaOracleInitPda.lean:61-78	
+F150	fuzzy	15	2	Vault.Proofs.ExitFwdNV.foPflL0Read	28	15	Vault/Proofs/VaultExitFwdNV.lean:331-358	
+F150	fuzzy	15	2	Vault.Proofs.openPflL0Read	30	30	Vault/Proofs/VaultWitnessOpen.lean:188-217	HOME
+F151	fuzzy	15	2	Insurance.Proofs.moi_storeU32	21	15	Insurance/Proofs/InsuranceFrameKit.lean:361-381	
+F151	fuzzy	15	2	Insurance.Proofs.moi_storeU64	36	36	Insurance/Proofs/InsuranceFrameKit.lean:383-418	HOME
+F152	fuzzy	15	2	Verify.PromiseCoreWaveHandlersTradeMatcher.invokeMatcher_not_spl	27	27	Verify/PromiseCoreWaveHandlersTradeMatcher.lean:462-488	HOME
+F152	fuzzy	15	2	Verify.PromiseCoreWaveHandlersTradeMatcher.cpi_not_spl	22	15	Verify/PromiseCoreWaveHandlersTradeMatcher.lean:873-894	
+F153	fuzzy	14	2	EwmaOracle.verifyEwoPda	22	22	EwmaOracle.lean:174-195	HOME
+F153	fuzzy	14	2	RewardModule.verifyRewAuthPda	20	14	RewardModule.lean:525-544	
+F154	fuzzy	14	2	Core.Proofs.depositCollateralRejectsUnsigned_proved	21	21	Core/Proofs/Cash.lean:489-509	HOME
+F154	fuzzy	14	2	Core.Proofs.depositInsuranceRejectsUnsigned_proved	21	14	Core/Proofs/Cash.lean:562-582	
+F155	fuzzy	14	2	Vault.Proofs.SettleClock.mem_writeU64_in_span	21	21	Vault/Proofs/VaultSettleClock.lean:33-53	HOME
+F155	fuzzy	14	2	Vault.Proofs.SettleFwd.mem_eq_u64Byte_of_readU64	19	14	Vault/Proofs/VaultSettleFwd.lean:167-185	
+F156	fuzzy	14	2	Incentives.Proofs.closeApp_extra	21	14	Incentives/Proofs/IncentivesClose.lean:513-533	
+F156	fuzzy	14	2	Incentives.Proofs.op7_meta	22	22	Incentives/Proofs/IncentivesEpochInvOp68.lean:413-434	HOME
+F157	fuzzy	14	2	Verify.AbstractToken2022VaultCpi.tokenTransferChecked_tok22_frame	27	14	Verify/AbstractToken2022VaultCpi.lean:251-277	
+F157	fuzzy	14	2	Verify.AbstractToken2022VaultCpi.tokenTransferCheckedSigned_tok22_frame	44	44	Verify/AbstractToken2022VaultCpi.lean:278-321	HOME
+F158	fuzzy	14	2	Verify.Promise6ProgGovIncSteps.own2_of_act_c	17	14	Verify/Promise6ProgGovIncSteps.lean:239-255	
+F158	fuzzy	14	2	Verify.Promise6ProgGovIncSteps.own3_of_act_c	24	24	Verify/Promise6ProgGovIncSteps.lean:257-280	HOME
+F159	fuzzy	14	2	Verify.PromiseCoreWaveHandlersTradeMatcher.prepOffersLoopDsl_eq	24	14	Verify/PromiseCoreWaveHandlersTradeMatcher.lean:361-384	
+F159	fuzzy	14	2	Verify.PromiseCoreWaveHandlersTradeMatcher.settleOffersLoopDsl_eq	26	26	Verify/PromiseCoreWaveHandlersTradeMatcher.lean:418-443	HOME
+F160	fuzzy	14	2	Reward.Proofs.startEpochDust0_setup	18	18	Reward/Proofs/RewardStart.lean:1088-1105	HOME
+F160	fuzzy	14	2	Reward.Proofs.startEpochDust100_setup	18	14	Reward/Proofs/RewardStart.lean:1107-1124	
+F161	fuzzy	13	3	Matchers.Proofs.sPre_readU32_data	27	27	Matchers/Proofs/Common.lean:391-417	HOME
+F161	fuzzy	13	3	Matchers.Proofs.sPre_readU64_data	15	7	Matchers/Proofs/Common.lean:419-433	
+F161	fuzzy	13	3	Matchers.Proofs.sPre_readPubkey_data	19	6	Matchers/Proofs/Common.lean:435-453	
+F162	fuzzy	13	2	Core.Proofs.clearMatcher_eval_ok_iff	26	13	Core/Proofs/Core.lean:198-223	
+F162	fuzzy	13	2	Core.Proofs.bindMatcher_eval_ok_iff	29	29	Core/Proofs/Core.lean:225-253	HOME
+F163	fuzzy	13	2	Core.Proofs.twmTailDsl_eq	23	23	Core/Proofs/TradeMatcherNV.lean:552-574	HOME
+F163	fuzzy	13	2	Core.Proofs.TradeMatcherWitness.twmTail_eq_bind	21	13	Core/Proofs/TradeMatcherTailNV.lean:42-62	
+F164	fuzzy	13	2	Incentives.Proofs.mintIssue	15	15	Incentives/Proofs/IncentivesCpiFwdHelpers.lean:243-257	HOME
+F164	fuzzy	13	2	LeanSVM.Verify.SignedMint.issue	15	13	SVM:LeanSVM/Verify/SignedMint.lean:64-78	
+F165	fuzzy	13	2	Insurance.Proofs.dep_localSetup	15	15	Insurance/Proofs/InsuranceCpiNVDepBase.lean:46-60	HOME
+F165	fuzzy	13	2	Insurance.Proofs.cpiLiquidity_localSetup	15	13	Insurance/Proofs/InsuranceCpiNVWdr.lean:46-60	
+F166	fuzzy	13	2	Insurance.Proofs.dispatch_op1_eq	20	13	Insurance/Proofs/InsuranceDeposit.lean:243-262	
+F166	fuzzy	13	2	Insurance.Proofs.wd_dispatch_op2_eq	23	23	Insurance/Proofs/InsuranceWithdraw.lean:45-67	HOME
+F167	fuzzy	13	2	Matchers.Proofs.scan_Foot	16	16	Matchers/Proofs/LimitMatcherFillSvm.lean:107-122	HOME
+F167	fuzzy	13	2	Verify.PromiseCompanionFootprints.scan_Foot	16	13	Verify/PromiseCompanionFootprints.lean:338-353	
+F168	fuzzy	13	2	Governance.Proofs.sumKeys_add_at	21	13	Governance/Proofs/GovernanceEscrowBytes.lean:128-148	
+F168	fuzzy	13	2	Governance.Proofs.sumKeys_sub_at	23	23	Governance/Proofs/GovernanceEscrowBytes.lean:150-172	HOME
+F169	fuzzy	13	2	Governance.Proofs.finalizeProposalHandler_bounded	22	13	Governance/Proofs/Helpers.lean:56-77	
+F169	fuzzy	13	2	Governance.Proofs.vetoProposalHandler_bounded	30	30	Governance/Proofs/Helpers.lean:103-132	HOME
+F171	fuzzy	12	2	InsuranceModule.systemAllocateInsPoolSigned	19	19	InsuranceModule.lean:292-310	HOME
+F171	fuzzy	12	2	InsuranceModule.systemAssignInsPoolSigned	19	12	InsuranceModule.lean:314-332	
+F172	fuzzy	12	2	Core.Kernels.zeroWordsLoop	16	16	Core/Kernels.lean:96-111	HOME
+F172	fuzzy	12	2	LeanSVM.CPI.zeroWords	15	12	SVM:LeanSVM/CPI.lean:427-441	
+F173	fuzzy	12	2	Oracles.Abi.mkInitAdapterAcct	17	12	Oracles/Abi/OracleAdapter.lean:45-61	
+F173	fuzzy	12	2	Oracles.Proofs.mkPythAdapterAcct	20	20	Oracles/Proofs/OraclesPythNV.lean:31-50	HOME
+F174	fuzzy	12	2	Vault.Proofs.requestVaultAmmExitRejectsNoShortfall_proved	19	19	Vault/Proofs/Vault.lean:1305-1323	HOME
+F174	fuzzy	12	2	Vault.Proofs.cancelVaultAmmExitRejectsPendingWithdraw_proved	19	12	Vault/Proofs/Vault.lean:1338-1356	
+F175	fuzzy	12	2	Incentives.Audit.GlobalIssuanceCap	33	33	Incentives/Audit/Incentives.lean:279-311	HOME
+F175	fuzzy	12	2	Incentives.Audit.GlobalIssuanceCapNV	24	12	Incentives/Audit/Incentives.lean:794-817	
+F176	fuzzy	12	2	Incentives.Proofs.marshal2_fields	16	16	Incentives/Proofs/IncentivesOp5Step0.lean:24-39	HOME
+F176	fuzzy	12	2	Incentives.Proofs.marshal1_fields	16	12	Incentives/Proofs/IncentivesOp5Step1.lean:29-44	
+F177	fuzzy	12	2	Incentives.Proofs.progId_aboveStack	19	12	Incentives/Proofs/IncentivesPdaBind.lean:22-40	
+F177	fuzzy	12	2	Incentives.Proofs.ix_off_aboveStack	20	20	Incentives/Proofs/IncentivesPdaBind.lean:42-61	HOME
+F178	fuzzy	12	2	Insurance.Audit.WithdrawCashOnlyAndBoundsNV	16	12	Insurance/Audit/InsuranceCpi.lean:541-556	
+F178	fuzzy	12	2	Insurance.Audit.WithdrawLiveNV	17	17	Insurance/Audit/InsuranceCpi.lean:573-589	HOME
+F179	fuzzy	12	2	Verify.AbstractSimpleSpecs.handleInitDex_rejects_accounting_extensions	23	23	Verify/AbstractSimpleSpecs.lean:3075-3097	HOME
+F179	fuzzy	12	2	Verify.AbstractSimpleSpecs.handleInitDex_rejects_permanentDelegate	17	12	Verify/AbstractSimpleSpecs.lean:3100-3116	
+F180	fuzzy	12	2	Verify.AbstractToken2022VaultCpi.SplPostGen	27	27	Verify/AbstractToken2022VaultCpiTypes.lean:144-170	HOME
+F180	fuzzy	12	2	Verify.AbstractToken2022VaultCpi.CollateralPostGen	25	12	Verify/AbstractToken2022VaultCpiTypes.lean:178-202	
+F181	fuzzy	12	2	Audit.InsuranceWithdrawLinkedCoreCpiPreservesC13AndClaim	16	12	Audit/CrossProgramCustody.lean:137-152	
+F181	fuzzy	12	2	Audit.InsuranceWithdrawLinkedCoreCpiPreservesC13AndClaimNV	22	22	Audit/CrossProgramCustody.lean:160-181	HOME
+F182	fuzzy	12	2	Matchers.Proofs.ixU16_of_bounds	19	12	Matchers/Proofs/Common.lean:132-150	
+F182	fuzzy	12	2	Matchers.Proofs.ixU32_of_bounds	31	31	Matchers/Proofs/Common.lean:152-182	HOME
+F183	fuzzy	11	3	Matchers.Proofs.limit_dispatch_eq	21	5	Matchers/Proofs/LimitMatcherSvm.lean:21-41	
+F183	fuzzy	11	3	Matchers.Proofs.matcher_dispatch_eq	19	6	Matchers/Proofs/MatcherSvm.lean:24-42	
+F183	fuzzy	11	3	Matchers.Proofs.oracleAmm_dispatch_eq	22	22	Matchers/Proofs/OracleAmmMatcherSvm.lean:22-43	HOME
+F184	fuzzy	11	2	PercolatorVault.cpiInitPvPortfolio	18	18	PercolatorVault.lean:964-981	HOME
+F184	fuzzy	11	2	PercolatorVault.cpiVaultAmmExit	18	11	PercolatorVault.lean:2000-2017	
+F185	fuzzy	11	2	Core.Proofs.mulDiv64Ceil_small	16	16	Core/Proofs/AdminAndOracle.lean:38-53	HOME
+F185	fuzzy	11	2	Core.Proofs.open_mulDivCeil_small	16	11	Core/Proofs/WithdrawNV.lean:129-144	
+F186	fuzzy	11	2	Oracles.Audit.EwmaCrankPythLoadedNV	17	17	Oracles/Audit/EwmaOracle.lean:526-542	HOME
+F186	fuzzy	11	2	Oracles.Audit.EwmaCrankAfterHoursNV	15	11	Oracles/Audit/EwmaOracle.lean:558-572	
+F187	fuzzy	11	2	Vault.Proofs.Cpi.slotDataAddr_ge_stackSp	27	27	Vault/Proofs/VaultCpiWithdraw.lean:563-589	HOME
+F187	fuzzy	11	2	Vault.Proofs.Cpi.slotHdrAddr_ge_stackSp	24	11	Vault/Proofs/VaultCpiWithdraw.lean:591-614	
+F188	fuzzy	11	2	Incentives.Proofs.GenLoopInv	28	28	Incentives/Proofs/IncentivesEpochInvOps.lean:322-349	HOME
+F188	fuzzy	11	2	Incentives.Proofs.GenFinalSpec	26	11	Incentives/Proofs/IncentivesEpochInvOps.lean:351-376	
+F189	fuzzy	11	2	Insurance.Proofs.closeReceiptRejectsNonEmptyOrUnsigned_proved	16	16	Insurance/Proofs/Insurance.lean:401-416	HOME
+F189	fuzzy	11	2	Insurance.Proofs.cancelWithdrawRejectsUnauthorized_proved	15	11	Insurance/Proofs/Insurance.lean:525-539	
+F190	fuzzy	11	2	Verify.PromiseVaultPayFwd.withdrawVault_zero_verified	21	21	Verify/PromiseVaultPayFwd.lean:7181-7201	HOME
+F190	fuzzy	11	2	Verify.PromiseVaultPayFwd.withdrawVault_full_zero_validates	20	11	Verify/PromiseVaultPayFwd.lean:7456-7475	
+F191	fuzzy	10	2	Core.Impl.checkDistinctMarketIdDsl	15	15	Core/Impl/TradeMatcherDsl.lean:141-155	HOME
+F191	fuzzy	10	2	Core.TradeAndLiqOps.checkDistinctMarketIdLoop	15	10	Core/TradeAndLiqOps.lean:313-327	
+F192	fuzzy	10	2	Incentives.Proofs.initPool_extra	23	23	Incentives/Proofs/IncentivesAdmin.lean:263-285	HOME
+F192	fuzzy	10	2	Incentives.Proofs.op1_totalScore_meta	18	10	Incentives/Proofs/IncentivesScoreLedger.lean:28-45	
+F193	fuzzy	10	2	Verify.Promise6ProgCompanionKit.footLam_mem	40	40	Verify/Promise6ProgCompanionKit.lean:93-132	HOME
+F193	fuzzy	10	2	.Verify.Promise6ProgRg.foot_mem	29	10	Verify/PromiseCompanionFootprints.lean:224-252	
+F194	fuzzy	10	2	Governance.Proofs.mem_eq_pubkey_span	19	19	Governance/Proofs/GovernanceHelpers.lean:67-85	HOME
+F194	fuzzy	10	2	Governance.Proofs.readPubkey_eq_of_span	19	10	Governance/Proofs/GovernanceUnlockFwd.lean:489-507	
+F195	fuzzy	10	2	Governance.Proofs.InitRealmStepFacts	22	22	Governance/Proofs/GovernanceOpsInitCreate.lean:25-46	HOME
+F195	fuzzy	10	2	Governance.Proofs.CreateProposalStepFacts	21	10	Governance/Proofs/GovernanceOpsInitCreate.lean:500-520	
+F196	fuzzy	10	2	Matchers.Proofs.aQuoteIncFillFormulaPos	18	18	Matchers/Proofs/OracleAmmQuoteNV.lean:67-84	HOME
+F196	fuzzy	10	2	Matchers.Proofs.aQuoteRedFillFormulaEq	18	10	Matchers/Proofs/OracleAmmQuoteNV.lean:95-112	
+F197	fuzzy	9	2	OracleAmmMatcher.findPflLegSlotLoop	16	16	OracleAmmMatcher.lean:569-584	HOME
+F197	fuzzy	9	2	PercolatorVault.pvLegRawByMid	15	9	PercolatorVault.lean:503-517	
+F198	fuzzy	9	2	Vault.Proofs.openMktRead	37	37	Vault/Proofs/VaultWitnessOpen.lean:230-266	HOME
+F198	fuzzy	9	2	Verify.PromiseVaultPayFwd.open_mktRead	21	9	Verify/PromiseVaultPayFwd.lean:9355-9375	
+F199	fuzzy	9	2	Verify.PromiseInsBufDelayedExitFwd.patch_u32_disjoint	19	9	Verify/PromiseInsBufDelayedExitFwd.lean:738-756	
+F199	fuzzy	9	2	LeanSVM.Verify.HandlerCpiWriteback.byteArrayReadU64_patch_disjoint	32	32	SVM:LeanSVM/Verify/HandlerCpiWriteback.lean:219-250	HOME
+F200	fuzzy	9	2	Verify.TypedAdlSafety.reduced_adl_five_move_keeper_firewall_unconditional	21	21	Verify/TypedAdlSafety.lean:160-180	HOME
+F200	fuzzy	9	2	Verify.TypedAdlSafety.reduced_adl_five_move_keeper_firewall_zero_hHead	19	9	Verify/TypedAdlSafety.lean:185-203	
+F201	fuzzy	8	2	Verify.AbstractCompanionSuite.limitMatcher_stop_trigger_direction	20	20	Verify/AbstractCompanionSuite.lean:821-840	HOME
+F201	fuzzy	8	2	Verify.AbstractCompanionSuite.tryFillOrderSlot_untriggered_stop_requires_trigger	19	8	Verify/AbstractCompanionSuite.lean:875-893	
+F202	fuzzy	8	2	Verify.PromiseCoreDebitFwd.linked_paid_exact	25	25	Verify/PromiseCoreDebitFwd.lean:854-878	HOME
+F202	fuzzy	8	2	Verify.PromiseCoreDebitFwd.collat_linked_paid_exact	19	8	Verify/PromiseCoreDebitFwd.lean:2261-2279	
+F203	fuzzy	8	2	Matchers.Proofs.matcher_returns_ok	25	25	Matchers/Proofs/MatcherCalleeContract.lean:29-53	HOME
+F203	fuzzy	8	2	Matchers.Proofs.limitMatcher_returns_ok	21	8	Matchers/Proofs/MatcherCalleeContract.lean:57-77	
+F204	fuzzy	7	2	Oracles.Proofs.ewo_ba_pk_eq	18	18	Oracles/Proofs/EwmaPyth.lean:47-64	HOME
+F204	fuzzy	7	2	Oracles.Proofs.byteArrayReadPubkey_eq_of_bytes	15	7	Oracles/Proofs/OracleAdapterCrankFrame.lean:41-55	
+F205	fuzzy	7	2	Insurance.Proofs.wd_stage_forward	20	20	Insurance/Proofs/InsuranceExitFwd.lean:52-71	HOME
+F205	fuzzy	7	2	Verify.PromiseInsBufWithdrawFwd.stage_forward	15	7	Verify/PromiseInsBufWithdrawFwd.lean:48-62	
+F206	fuzzy	7	2	Verify.AbstractGovernanceSpecs.drainClosedAccount_effect	17	17	Verify/AbstractGovernanceSpecs.lean:77-93	HOME
+F206	fuzzy	7	2	Verify.AbstractIncentivesSpecs.incentives_drainClosedAccount_effect	15	7	Verify/AbstractIncentivesSpecs.lean:918-932	
+F207	fuzzy	6	2	Insurance.Proofs.depCore_vaultLive	21	21	Insurance/Proofs/InsuranceCpiNVCore.lean:58-78	HOME
+F207	fuzzy	6	2	Insurance.Proofs.wd_funds	20	6	Insurance/Proofs/InsuranceCpiNVWdr.lean:71-90	
+F209	fuzzy	4	2	Oracles.Proofs.ix_readU32	20	20	Oracles/Proofs/OracleAdapterCommon.lean:110-129	HOME
+F209	fuzzy	4	2	Oracles.Proofs.ix_readPubkey	20	4	Oracles/Proofs/OracleAdapterCommon.lean:145-164	
+F210	fuzzy	3	2	Core.Proofs.liq1_tak_full_props	16	16	Core/Proofs/LiquidateDslNVFix.lean:246-261	HOME
+F210	fuzzy	3	2	Core.Proofs.liq1_tak_part_props	16	3	Core/Proofs/LiquidateDslNVFix.lean:280-295	
+F211	fuzzy	3	2	Matchers.Proofs.slotReadback_readU32	18	18	Matchers/Proofs/Common.lean:332-349	HOME
+F211	fuzzy	3	2	Matchers.Proofs.slotReadback_readPubkey	16	3	Matchers/Proofs/Common.lean:364-379	

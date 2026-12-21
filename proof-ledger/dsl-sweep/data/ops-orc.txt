@@ -1,0 +1,37 @@
+### Percolator.OracleAdapter.handleInitAdapter  Percolator/OracleAdapter.lean:545-644 (89 L, HAND)  reach HAND 89 MIX 0 DSL 0 PURE 164
+### Percolator.OracleAdapter.handleCrank  Percolator/OracleAdapter.lean:752-859 (93 L, HAND)  reach HAND 335 MIX 0 DSL 0 PURE 254
+   HAND    7 Percolator.OracleAdapter.divU128By64  Percolator/OracleAdapter.lean:319-325
+   HAND    6 Percolator.OracleAdapter.divU128By64Ceil  Percolator/OracleAdapter.lean:329-334
+   HAND   12 Percolator.OracleAdapter.scaleU64ToE6  Percolator/OracleAdapter.lean:352-363
+   HAND    6 Percolator.OracleAdapter.scaleU64ToE6Ceil  Percolator/OracleAdapter.lean:366-371
+   HAND   11 Percolator.OracleAdapter.scaleU128ToE6  Percolator/OracleAdapter.lean:374-384
+   HAND   98 Percolator.OracleAdapter.parseOracleFeed  Percolator/OracleAdapter.lean:407-515
+   HAND   11 Percolator.OracleAdapter.writeOracPdaSeeds  Percolator/OracleAdapter.lean:519-529
+   HAND    7 Percolator.OracleAdapter.getClockSlotAndTs  Percolator/OracleAdapter.lean:532-538
+   HAND   34 Percolator.OracleAdapter.computeCrankStep  Percolator/OracleAdapter.lean:651-684
+   HAND    7 Percolator.OracleAdapter.basePublicationId  Percolator/OracleAdapter.lean:689-695
+   HAND    2 Percolator.OracleAdapter.requireHybridFallback  Percolator/OracleAdapter.lean:698-699
+   HAND   17 Percolator.OracleAdapter.prepareHybridBase  Percolator/OracleAdapter.lean:703-720
+   HAND    4 Percolator.OracleAdapter.commitBasePublication  Percolator/OracleAdapter.lean:722-725
+   HAND   20 Percolator.OracleAdapter.invokeOracleUpdate  Percolator/OracleAdapter.lean:728-747
+### Percolator.EwmaOracle.handleInitEwmaOracle  Percolator/EwmaOracle.lean:247-377 (116 L, HAND)  reach HAND 145 MIX 0 DSL 0 PURE 180
+   HAND   22 Percolator.EwmaOracle.verifyEwoPda  Percolator/EwmaOracle.lean:174-195
+   HAND    7 Percolator.OracleAdapter.getClockSlotAndTs  Percolator/OracleAdapter.lean:532-538
+### Percolator.EwmaOracle.handleCrank  Percolator/EwmaOracle.lean:388-493 (98 L, HAND)  reach HAND 277 MIX 0 DSL 0 PURE 265
+   HAND   13 Percolator.EwmaOracle.writeEwoPdaSeeds  Percolator/EwmaOracle.lean:198-210
+   HAND   19 Percolator.EwmaOracle.cpiUpdateOracle  Percolator/EwmaOracle.lean:213-231
+   HAND    7 Percolator.OracleAdapter.divU128By64  Percolator/OracleAdapter.lean:319-325
+   HAND    6 Percolator.OracleAdapter.divU128By64Ceil  Percolator/OracleAdapter.lean:329-334
+   HAND   12 Percolator.OracleAdapter.scaleU64ToE6  Percolator/OracleAdapter.lean:352-363
+   HAND    6 Percolator.OracleAdapter.scaleU64ToE6Ceil  Percolator/OracleAdapter.lean:366-371
+   HAND   11 Percolator.OracleAdapter.scaleU128ToE6  Percolator/OracleAdapter.lean:374-384
+   HAND   98 Percolator.OracleAdapter.parseOracleFeed  Percolator/OracleAdapter.lean:407-515
+   HAND    7 Percolator.OracleAdapter.getClockSlotAndTs  Percolator/OracleAdapter.lean:532-538
+### Percolator.EwmaOracle.handleTriggerSettle  Percolator/EwmaOracle.lean:502-579 (63 L, HAND)  reach HAND 210 MIX 0 DSL 0 PURE 245
+   HAND    7 Percolator.OracleAdapter.divU128By64  Percolator/OracleAdapter.lean:319-325
+   HAND    6 Percolator.OracleAdapter.divU128By64Ceil  Percolator/OracleAdapter.lean:329-334
+   HAND   12 Percolator.OracleAdapter.scaleU64ToE6  Percolator/OracleAdapter.lean:352-363
+   HAND    6 Percolator.OracleAdapter.scaleU64ToE6Ceil  Percolator/OracleAdapter.lean:366-371
+   HAND   11 Percolator.OracleAdapter.scaleU128ToE6  Percolator/OracleAdapter.lean:374-384
+   HAND   98 Percolator.OracleAdapter.parseOracleFeed  Percolator/OracleAdapter.lean:407-515
+   HAND    7 Percolator.OracleAdapter.getClockSlotAndTs  Percolator/OracleAdapter.lean:532-538

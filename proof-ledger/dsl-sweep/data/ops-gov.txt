@@ -1,0 +1,55 @@
+### Percolator.GovernanceModule.handleInitGovRealm  Percolator/GovernanceModule.lean:159-183 (25 L, HAND)  reach HAND 63 MIX 0 DSL 0 PURE 48
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    6 Percolator.GovernanceModule.checkSplMint  Percolator/GovernanceModule.lean:128-133
+   HAND    7 Percolator.GovernanceModule.checkUserSplAccount  Percolator/GovernanceModule.lean:138-144
+   HAND    6 Percolator.GovernanceModule.checkSplAccount  Percolator/GovernanceModule.lean:148-153
+### Percolator.GovernanceModule.handleLockVoteCoins  Percolator/GovernanceModule.lean:233-235 (3 L, HAND)  reach HAND 89 MIX 0 DSL 0 PURE 164
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    5 Percolator.GovernanceModule.checkSized  Percolator/GovernanceModule.lean:58-62
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    6 Percolator.GovernanceModule.checkSplMint  Percolator/GovernanceModule.lean:128-133
+   HAND    7 Percolator.GovernanceModule.checkUserSplAccount  Percolator/GovernanceModule.lean:138-144
+   HAND    6 Percolator.GovernanceModule.checkSplAccount  Percolator/GovernanceModule.lean:148-153
+   HAND   43 Percolator.GovernanceModule.lockPrefix  Percolator/GovernanceModule.lean:187-229
+### Percolator.GovernanceModule.handleUnlockVoteCoins  Percolator/GovernanceModule.lean:285-287 (3 L, HAND)  reach HAND 55 MIX 0 DSL 0 PURE 165
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    7 Percolator.GovernanceModule.checkUserSplAccount  Percolator/GovernanceModule.lean:138-144
+   HAND   40 Percolator.GovernanceModule.unlockPrefix  Percolator/GovernanceModule.lean:241-280
+### Percolator.GovernanceModule.handleCreateProposal  Percolator/GovernanceModule.lean:291-328 (38 L, HAND)  reach HAND 48 MIX 0 DSL 0 PURE 59
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    5 Percolator.GovernanceModule.checkSized  Percolator/GovernanceModule.lean:58-62
+### Percolator.GovernanceModule.handleCastVote  Percolator/GovernanceModule.lean:332-373 (42 L, HAND)  reach HAND 70 MIX 0 DSL 0 PURE 176
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    5 Percolator.GovernanceModule.checkSized  Percolator/GovernanceModule.lean:58-62
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    4 Percolator.GovernanceModule.checkPdaKey  Percolator/GovernanceModule.lean:103-106
+### Percolator.GovernanceModule.handleFinalizeProposal  Percolator/GovernanceModule.lean:377-378 (2 L, MIX)  reach HAND 0 MIX 2 DSL 42 PURE 185
+   DSL     6 Percolator.Governance.Impl.propWritableSpec  Percolator/Governance/Impl/Handlers.lean:24-29
+   DSL     5 Percolator.Governance.Impl.realmReadSpec  Percolator/Governance/Impl/Handlers.lean:32-36
+   DSL     3 Percolator.Governance.Impl.mintMinSpec  Percolator/Governance/Impl/Handlers.lean:39-41
+   DSL    28 Percolator.Governance.Impl.finalizeProposalHandler  Percolator/Governance/Impl/Handlers.lean:68-95
+### Percolator.GovernanceModule.handleAllocVoteRecord  Percolator/GovernanceModule.lean:480-482 (3 L, HAND)  reach HAND 41 MIX 0 DSL 0 PURE 4
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    6 Percolator.GovernanceModule.allocPrefix  Percolator/GovernanceModule.lean:110-115
+   HAND    6 Percolator.GovernanceModule.allocTail  Percolator/GovernanceModule.lean:119-124
+   HAND   12 Percolator.GovernanceModule.allocVotePrefix  Percolator/GovernanceModule.lean:465-476
+### Percolator.GovernanceModule.handleCloseVoteEscrow  Percolator/GovernanceModule.lean:382-401 (20 L, HAND)  reach HAND 42 MIX 0 DSL 0 PURE 152
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    8 Percolator.GovernanceModule.resolveDrainDest  Percolator/GovernanceModule.lean:64-71
+   HAND    9 Percolator.GovernanceModule.drainClosedAccount  Percolator/GovernanceModule.lean:74-82
+### Percolator.GovernanceModule.handleCloseVoteRecord  Percolator/GovernanceModule.lean:405-440 (36 L, HAND)  reach HAND 76 MIX 0 DSL 0 PURE 167
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    8 Percolator.GovernanceModule.resolveDrainDest  Percolator/GovernanceModule.lean:64-71
+   HAND    9 Percolator.GovernanceModule.drainClosedAccount  Percolator/GovernanceModule.lean:74-82
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    4 Percolator.GovernanceModule.checkPdaKey  Percolator/GovernanceModule.lean:103-106
+### Percolator.GovernanceModule.handleCloseProposal  Percolator/GovernanceModule.lean:443-462 (20 L, HAND)  reach HAND 36 MIX 0 DSL 0 PURE 61
+   HAND    2 Percolator.GovernanceModule.finalizeEndSlot  Percolator/Governance/Impl/Layout.lean:102-103
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    9 Percolator.GovernanceModule.drainClosedAccount  Percolator/GovernanceModule.lean:74-82
+### Percolator.GovernanceModule.handleVetoProposal  Percolator/GovernanceModule.lean:487-488 (2 L, MIX)  reach HAND 0 MIX 2 DSL 55 PURE 192
+   DSL     6 Percolator.Governance.Impl.propWritableSpec  Percolator/Governance/Impl/Handlers.lean:24-29
+   DSL     5 Percolator.Governance.Impl.realmReadSpec  Percolator/Governance/Impl/Handlers.lean:32-36
+   DSL     3 Percolator.Governance.Impl.mintMinSpec  Percolator/Governance/Impl/Handlers.lean:39-41
+   DSL    41 Percolator.Governance.Impl.vetoProposalHandler  Percolator/Governance/Impl/Handlers.lean:118-158
