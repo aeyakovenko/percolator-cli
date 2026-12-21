@@ -4755,6 +4755,34 @@ for _old, _pins, _why in [
     assert _v == "WEAKER", _old
     add(_old, list(dict.fromkeys(_n + [_A + p for p in _pins])), _v, _S6 + _why + "|| prior: " + _r[:600])
 
+# ---------------- ac2fe22..9e66e75 (985b2dc #339 matcher witnesses; b407017 / b5ea47a / 901deec / 5cb83ff / 9e66e75
+# #229 / #245 Part 1: Core/Audit CoreAuditReachable, C13 / C14 clause 3, WithdrawCollateralIMReachable; Op 23 arm widened).
+# Review: proof-ledger/REVIEW-9e66e75.md. No program, ELF or lean-svm pin (2db81bbf) change. Checker at 985b2dc and at
+# 9e66e75 with the ac2fe22 pins: 18 / 0 / 0 / 212 / 530 (0 drift). Strict scan over ac2fe22..9e66e75: 46 new / changed
+# public theorems vs 530 WEAKER baselines, 0 hits; control 18 / 18. Restores: 0.
+_S7 = "9e66e75 #229 / #245 review (REVIEW-9e66e75.md): NOT restored. "
+_DOM = ("CoreAuditReachable has no external-program step and no Token-2022 InitDex step, while the old trace admits "
+        "foreign transactions; coreAuditReachable_inv is a bespoke induction, not an instance of the B5 generic. ")
+_INV = "Percolator.Core.Proofs.coreAuditReachable_inv"
+for _old, _why in [
+    ("TypedMultiDexUnscopedExit.multiDex_portfolio_le_vault_from_genesis",
+     "C13 clause 3 gives bucket sum <= SPL(vault) from genesis but nothing relates one portfolio's capital + "
+     "totalLockedMm to totalCapital. "),
+    ("TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv",
+     "coreChainLedgerInv carries buckets, per-market risk bounds and header margins, not the sums over portfolios and markets (TypedChainBucketSumsConserved). "),
+    ("TypedResolveDebtTrace.genesis_agaveTrace_establishes_marketDebtHistory",
+     "no debt log or fronted-debt ledger is stated. "),
+    ("TypedResolveDebtTrace.genesis_debtChainTrace_establishes_marketDebtHistory",
+     "no debt log or fronted-debt ledger is stated. "),
+    ("TypedResolveDebtTrace.genesis_dispatch_resolveMarket_fronted_le_trace_debt",
+     "no debt log or fronted-debt ledger is stated. "),
+    ("TypedResolveWinnerHaircut.genesis_dispatch_resolveMarket_winner_haircut_le_trace_debt",
+     "no debt log or winner-haircut bound is stated. "),
+]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    assert _v == "WEAKER", _old
+    add(_old, list(dict.fromkeys(_n + [_INV])), _v, _S7 + _why + _DOM + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
