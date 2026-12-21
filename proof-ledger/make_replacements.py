@@ -4134,6 +4134,28 @@ for _row, _how in (("TypedComposition.vault_never_insolvent", "stated (explicit 
 # weakened, but no longer stated (review section 1).
 # Checker after (at 91efa2f): 19 same, 0 changed, 0 missing-unreviewed, 212 ok, 529 WEAKER (= a759fa0).
 
+# ---------------- 461d829..6077f2b (p6-gov: 2ddf440 Ops 5 / 10 -> #128 DSL (dsl_entry finalizeProposalHandler /
+# vetoProposalHandler) + Governance/{Impl,Audit,Abi}; ca79815 Proofs + AUDIT.md + governance ELF 24,912 3fafe120 ->
+# 26,704 327b50f7; 6077f2b AUDIT.md wording) ----------------
+# Review: proof-ledger/REVIEW-6077f2b.md. 2 rows went stale: (1) TypedGovernanceSpecs.gov_participation_risk_free (FOUND,
+# moved to AbstractGovernanceSpecs): statement text identical (md5 of the theorem header equal at 461d829 / 6077f2b); the
+# only reachable-definition changes are handleFinalizeProposal (hand-written SolanaM -> dsl_entry of the DSL handler) and its
+# new helpers (FinalizeRead, finalizeProposalHandler, propWritableSpec, realmReadSpec, mintMinSpec, patchPassedWord0;
+# finalizeEndSlot no longer reached). Finalized / CpiHandlerFree / the 41-byte stack bound are unchanged and re-proved over
+# the new body (AbstractGovernanceSpecs +575: writeU64_patchPassedWord0_eq_writeU8 etc.), so the promise is the same
+# statement about the deployed handler: EQUIVALENT. (2) TypedCertifiedGovernanceModule.entry_ok_iff -> certified_
+# governanceModule_lock_sound: statement text identical, only dispatch (Ops 5 / 10) and expectedElfSize / expectedSha256Hex
+# moved: re-pinned, verdict unchanged. Strict restore checked and refused for every S13 governance WEAKER row: the new
+# Audit has no ledger over Lock / Unlock (EscrowLedgerPreservedAcrossLocalOps covers only Ops 5 / 10, which never write an
+# escrow or the vault), no frame on `passed` for Ops 3 / 4 / 9 (veto_is_terminal / proposal_passed_authorized stay trace-
+# level WEAKER), no owner-mismatch reject (Op 2 promise covers `owner not a signer` only, not escrow.owner != signer) and
+# no forall-forward Unlock (Verify gov_unlock_step exists but is not in the Audit and predates this range).
+add("TypedGovernanceSpecs.gov_participation_risk_free", ["AbstractGovernanceSpecs.gov_participation_risk_free"], "EQUIVALENT",
+    "461d829..6077f2b re-pin (p6-gov: Op 5 now dsl_entry finalizeProposalHandler; stmt identical, moved TypedGovernanceSpecs -> "
+    "AbstractGovernanceSpecs; only reached-def changes = handleFinalizeProposal + its DSL helpers, re-proved: EQUIVALENT)")
+# Checker before (at 6077f2b): 18 same, 1 changed, 1 missing-unreviewed, 211 ok, 529 WEAKER; after: 18 same, 0 changed,
+# 0 missing-unreviewed, 213 ok, 529 WEAKER (gov_participation_risk_free moves from same to a reviewed EQUIVALENT row).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
