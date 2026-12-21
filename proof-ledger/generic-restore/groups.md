@@ -4,15 +4,15 @@
 
 | group | rows | shapes | stories | instance |
 |---|---|---|---|---|
-| `B1.core7` | 14 | backward 3, chain 5, forward 5, nv-witness 1 | S08 1, S09 6, S10 6, S16 1 | ExitStepIff Core Op 7 (eff := PDA-signed SPL vault→destTok, amount := ix amt; Enabled := owner ∈ sg ∧ 0 < amt ≤ capital ∧ B4 gate (IM after, open legs fresh)); flat case: gate trivial; `*_from_genesis` = composeLiveness [InitDex, InitPortfolio, Deposit (eff := user-signed SPL in), Op 7]; entrypoint-level rows add the B6 route conjunct |
-| `B1.core7-chain` | 9 | backward 1, chain 4, nv-witness 4 | S08 9 | composeLiveness [stages from B5 (Op 10 / 16 / 17), B4 (Op 11 / 23)] ++ [ExitStepIff Core Op 7]; Genesis stage = InitDex/InitPortfolio/Deposit ExitStepIff (eff := user-signed SPL in) |
-| `B1.core7-ni` | 1 | backward 1 | S10 1 | ExitStepIff Core Op 7 ∘ B5 footprint frame of every other op (others' txs keep Enabled): composeLiveness with an external-step stage |
+| `B1.core7` | 14 | chain 5, forward 8, nv-witness 1 | S08 1, S09 6, S10 6, S16 1 | ExitStepIff Core Op 7 (eff := PDA-signed SPL vault→destTok, amount := ix amt; Enabled := owner ∈ sg ∧ 0 < amt ≤ capital ∧ B4 gate (IM after, open legs fresh)); flat case: gate trivial; `*_from_genesis` = composeLiveness [InitDex, InitPortfolio, Deposit (eff := user-signed SPL in), Op 7]; entrypoint-level rows add the B6 route conjunct |
+| `B1.core7-chain` | 9 | chain 4, forward 1, nv-witness 4 | S08 9 | composeLiveness [stages from B5 (Op 10 / 16 / 17), B4 (Op 11 / 23)] ++ [ExitStepIff Core Op 7]; Genesis stage = InitDex/InitPortfolio/Deposit ExitStepIff (eff := user-signed SPL in) |
+| `B1.core7-ni` | 1 | forward 1 | S10 1 | ExitStepIff Core Op 7 ∘ B5 footprint frame of every other op (others' txs keep Enabled): composeLiveness with an external-step stage |
 | `B1.ins-queue` | 5 | backward 2, helper 1, nv-witness 1, trace 1 | S01 1, S03 3, S10 1 | ExitStepIff Insurance Request(4) / Cancel(5) / Close(3) with eff := none (non-CPI Outcome), InitPool(0) binding read-off; receipt NI = key frame |
 | `B1.queue-chain` | 3 | chain 2, forward 1 | S99 3 | composeLiveness [Cancel, Request] of the eff := none ExitStepIff instances (cap growth = read-off of the two exact effects) |
 | `B1.queue-ledger` | 7 | backward 1, helper 2, math 1, trace 3 | S03 7 | ledger corollary: chainTrace_preserves with the receipt-sum ledger (Σ pending = totalPending) over the program's ops; per-op VC from ExitStepIff exact effects |
 | `B1.rw-bid` | 1 | backward 1 | S14 1 | ExitStepIff Reward SubmitBid (eff := user-signed SPL in; exact credit read-off) |
 | `B1.rw-claim` | 7 | chain 3, forward 1, helper 1, reject 2 | S14 7 | ExitStepIff Reward ClaimQuote (eff := PDA-signed SPL quoteVault→destTok, amount := pro-rata quote; Enabled := settled ∧ receipt live ∧ bids > 0) + receipt reap; `*_no_post` = the ¬Enabled arm; DB-trace liveness = composeLiveness to a settled epoch |
-| `B1.rw-ledger` | 4 | forward 1, math 2, trace 1 | S14 4 | ledger corollary: DslLedger chainTrace_preserves with L := quoteVault ≥ active + rollover + pending, Σ receipts = totalBids − claimed; per-op VC = the ExitStepIff exact effect |
+| `B1.rw-ledger` | 4 | backward 1, math 2, trace 1 | S14 4 | ledger corollary: DslLedger chainTrace_preserves with L := quoteVault ≥ active + rollover + pending, Σ receipts = totalBids − claimed; per-op VC = the ExitStepIff exact effect |
 | `B1.rw-settle` | 6 | chain 3, forward 2, math 1 | S14 6 | ExitStepIff Reward SettleEpoch (eff := .burn for burnMode 1 (lean-svm#143 reopen, or the hand-written dispatch), .transfer to the sink for burnMode 0) |
 | `B1.vlt-queue` | 4 | backward 2, forward 2 | S03 3, S16 1 | ExitStepIff Vault Request(5) / Cancel(6) with eff := none (Outcome iff; exact receipt / totalPendingShares read-off) |
 
@@ -26,7 +26,7 @@ Duplicate-account premise: {'must-cover': 4, 'n/a': 8, 'neutral': 27, 'neutral (
 |---|---|---|---|---|
 | `B2.helper` | 29 | helper 29 | S12 29 | helper of the old T22 trace proof; closes when B2.t22-step / t22-trace are instantiated (no separate restore) |
 | `B2.nv` | 4 | helper 1, nv-witness 3 | S12 4 | NV witness: Enabled[tok := t22] on the InitDex/thaw fixture, by decide + the B2 instance |
-| `B2.ownerpin` | 26 | backward 14, forward 12 | S12 26 | ExitStepIff[tok] Enabled read-off: tok account owner = tokProg ∧ tokProg ∈ {splToken, splToken2022} (SplChainPreV1 / PayoutDynPre conjunct) for tok := classic or t22 |
+| `B2.ownerpin` | 26 | backward 23, forward 3 | S12 26 | ExitStepIff[tok] Enabled read-off: tok account owner = tokProg ∧ tokProg ∈ {splToken, splToken2022} (SplChainPreV1 / PayoutDynPre conjunct) for tok := classic or t22 |
 | `B2.t22-step` | 8 | trace 8 | S12 8 | C13 ledger VC at tok := t22 (verifiedCpiEffect_spl2022_preserves_solvency / token2022_cpi_vault_solvency_step) per op, or footprint frame for ops without a vault CPI |
 | `B2.t22-trace` | 1 | trace 1 | S12 1 | CoreBucketVaultLedger[tok := t22] via DslLedger chainTrace_preserves (Genesis = InitDex at a T22 mint) |
 
@@ -40,38 +40,34 @@ Duplicate-account premise: {'must-cover': 11, 'n/a': 30, 'neutral': 14, 'neutral
 |---|---|---|---|---|
 | `B3.ins-chain` | 12 | chain 9, nv-witness 3 | S01 7, S02 4, S10 1 | TwoProgLiveness: composeLiveness over TwoProgStep [Request(4) (B1), slot advance, Core cranks (B5), ComposedStep Withdraw] (delayedExitLiveness with a two-program Step) |
 | `B3.ins-dep` | 11 | backward 5, math 3, nv-witness 3 | S01 10, S02 1 | ComposedStep (caller := Insurance Op 1, callee := Core Op 8 / 24 deposit contract): exact share mint read-off (minted = ⌊amt·S/(I+F)⌋) + min-shares floor |
-| `B3.ins-trace` | 29 | backward 5, chain 4, forward 1, math 6, nv-witness 1, reject 1, trace 11 | - 7, S01 8, S02 7, S03 5, S08 1, S10 1 | TwoProgTrace: linked_callee_joint_trace_preserves with JointInv := pool share ledger ∧ pool cash = Core market insurance/buffer (MktInsStepLaw); CoreStep VCs from Core Audit, ModStep from ComposedStep |
-| `B3.ins-wd` | 10 | backward 6, forward 1, helper 3 | S01 9, S02 1 | ComposedStep (caller := Insurance Op 2, callee := Core Op 9 (kind 0) / Op 25 (kind 1) contract = B1 PayoutIff instance): ok ↔ Enabled_ins ∧ Enabled_core(after writes); post = commit_core ∘ commit_ins; share burn, payout = insWithdrawPayout, minPayout gate (`legacy9` = the ix-length arm, #266) |
+| `B3.ins-trace` | 29 | backward 4, forward 4, math 7, nv-witness 1, trace 13 | - 7, S01 8, S02 7, S03 5, S08 1, S10 1 | TwoProgTrace: linked_callee_joint_trace_preserves with JointInv := pool share ledger ∧ pool cash = Core market insurance/buffer (MktInsStepLaw); CoreStep VCs from Core Audit, ModStep from ComposedStep |
+| `B3.ins-wd` | 10 | backward 4, forward 1, helper 5 | S01 9, S02 1 | ComposedStep (caller := Insurance Op 2, callee := Core Op 9 (kind 0) / Op 25 (kind 1) contract = B1 PayoutIff instance): ok ↔ Enabled_ins ∧ Enabled_core(after writes); post = commit_core ∘ commit_ins; share burn, payout = insWithdrawPayout, minPayout gate (`legacy9` = the ix-length arm, #266) |
 | `B3.rw-core` | 4 | chain 1, helper 1, nv-witness 2 | S14 4 | ComposedStep (caller := Reward Start / Claim, callee := Core Op 21 claimReward contract = B1 PayoutIff instance) |
-| `B3.vlt-amm` | 7 | backward 3, forward 2, math 1, reject 1 | - 1, S03 6 | ComposedStep (caller := Vault Op 7 / 8 AMM exit, callee := OracleAmm matcher Op 3 / 4 exit-control contract (B6)): 5-account isolation guard ↔ Enabled, genuine-shortfall trigger, reduce-only mode read-off |
-| `B3.vlt-chain` | 11 | backward 1, chain 8, forward 2 | - 6, S03 5 | TwoProgLiveness: composeLiveness [Vault Request (B1), slot advance, Core Op 10 crank (B5), ComposedStep Vault Op 3 / 9] |
-| `B3.vlt-dep` | 10 | backward 4, forward 1, helper 2, nv-witness 1, trace 2 | - 1, S03 9 | ComposedStep (caller := Vault Op 2, callee := Core Op 6 deposit contract): minted ≤ amt·S/NAV (no dilution) read-off; spot-aligned gate = Enabled conjunct |
+| `B3.vlt-amm` | 7 | backward 5, math 1, reject 1 | - 1, S03 6 | ComposedStep (caller := Vault Op 7 / 8 AMM exit, callee := OracleAmm matcher Op 3 / 4 exit-control contract (B6)): 5-account isolation guard ↔ Enabled, genuine-shortfall trigger, reduce-only mode read-off |
+| `B3.vlt-chain` | 11 | chain 7, forward 3, trace 1 | - 6, S03 5 | TwoProgLiveness: composeLiveness [Vault Request (B1), slot advance, Core Op 10 crank (B5), ComposedStep Vault Op 3 / 9] |
+| `B3.vlt-dep` | 10 | backward 5, helper 2, nv-witness 1, trace 2 | - 1, S03 9 | ComposedStep (caller := Vault Op 2, callee := Core Op 6 deposit contract): minted ≤ amt·S/NAV (no dilution) read-off; spot-aligned gate = Enabled conjunct |
 | `B3.vlt-takeover` | 4 | backward 1, helper 1, trace 2 | S03 4 | ComposedStep (caller := Vault takeover, callee := Core Op 12 mode 1 contract (B4)): world-inv preservation = TwoProgTrace step |
-| `B3.vlt-trace` | 13 | backward 3, chain 2, math 1, nv-witness 5, trace 2 | S03 12, S10 1 | TwoProgTrace: joint vault ledger (Σ receipts = totalShares, pending sums) ∧ others' receipts framed (NI) over Vault ∪ Core ∪ external steps |
-| `B3.vlt-wd` | 33 | backward 3, chain 2, forward 8, helper 8, math 1, nv-witness 8, reject 2, trace 1 | S03 33 | ComposedStep (caller := Vault Op 3 / Op 9, callee := Core Op 7 contract = B1 ExitStepIff Core 7): pay = exitCapPayout / pro-rata, ≤ ⌊burn·equity/S⌋ read-off |
+| `B3.vlt-trace` | 13 | backward 3, chain 1, math 1, nv-witness 5, trace 3 | S03 12, S10 1 | TwoProgTrace: joint vault ledger (Σ receipts = totalShares, pending sums) ∧ others' receipts framed (NI) over Vault ∪ Core ∪ external steps |
+| `B3.vlt-wd` | 33 | backward 5, chain 2, forward 6, helper 8, math 1, nv-witness 8, reject 2, trace 1 | S03 33 | ComposedStep (caller := Vault Op 3 / Op 9, callee := Core Op 7 contract = B1 ExitStepIff Core 7): pay = exitCapPayout / pro-rata, ≤ ⌊burn·equity/S⌋ read-off |
 
 Exceptions (0):
 
-Duplicate-account premise: {'must-cover': 35, 'n/a': 27, 'neutral': 32, 'neutral (trail-skip)': 50}
+Duplicate-account premise: {'must-cover': 34, 'n/a': 30, 'neutral': 30, 'neutral (trail-skip)': 50}
 
 ## B4: 94 rows
 
 | group | rows | shapes | stories | instance |
 |---|---|---|---|---|
 | `B4.helper` | 4 | helper 4 | S04 4 | helper of an old Op 11 / 12 / 23 proof; closes with the consumer row's instance |
-| `B4.liq-exact` | 17 | backward 13, helper 1, math 2, nv-witness 1 | S05 15, S07 2 | RiskGatedLegOp Op 12 exact-effect read-off: fee = min(maxFee, avail), qty moved, remainder healthy, mode 0 fee 0; same-slot `SlotLiqSeq.totalFee_*` = chainTrace sums of the per-step fee |
-| `B4.liq-fwd` | 11 | backward 2, forward 7, helper 1, nv-witness 1 | S05 11 | RiskGatedLegOp Op 12 forward half: fresh ∧ ¬healthy(pre) ⇒ ok (mode 0 permissionless, mode 1 with takeover), exact post |
+| `B4.liq-exact` | 18 | backward 6, forward 1, helper 1, math 2, nv-witness 1, trace 7 | S05 16, S07 2 | RiskGatedLegOp Op 12 exact-effect read-off: fee = min(maxFee, avail), qty moved, remainder healthy, mode 0 fee 0; same-slot `SlotLiqSeq.totalFee_*` = chainTrace sums of the per-step fee |
+| `B4.liq-fwd` | 13 | backward 1, forward 10, helper 1, nv-witness 1 | S05 13 | RiskGatedLegOp Op 12 forward half: fresh ∧ ¬healthy(pre) ⇒ ok (mode 0 permissionless, mode 1 with takeover), exact post |
 | `B4.liq-gate` | 10 | backward 3, nv-witness 3, reject 4 | S05 8, S07 2 | RiskGatedLegOp Op 12 backward half: ok → victim legs fresh ∧ ¬healthy(pre) at those marks (health := portfolio or per-leg per #265); second partial after a healthy remainder = the ¬Gate arm |
 | `B4.lp-regime` | 9 | forward 4, nv-witness 5 | S04 9 | RiskGatedLegOp Op 23 forward half on the LP side (open / grow / flip): IM(post) ⇒ ok, exact both-side legs |
-| `B4.reduce-fwd` | 20 | backward 2, forward 16, nv-witness 2 | S04 18, S08 2 | RiskGatedLegOp forward half: owner-signed ∧ fresh mark ∧ strictlyReduces ⇒ ok, exact leg −q and capital ± realized PnL (Op 23: under the named matcher quote contract) |
-| `B4.rules` | 9 | backward 5, helper 1, math 1, step-iff 2 | S07 9 | RiskGatedLegOp exact-effect read-off (spread clamp, matcher limit / side / fill binding, side-pay, ADL guard, settle-offers loop step) |
-| `B4.trade-im` | 11 | backward 9, nv-witness 1, reject 1 | S04 11 | RiskGatedLegOp Op 11 (modes 0–4) / Op 23, backward half: ok → ∀ side ∈ {taker, maker}, IM(post) ∨ strictlyReduces(leg) |
-| `X.265` | 3 | backward 1, forward 2 | S05 3 | EXCEPTION (pending #265): the statement fixes portfolio-level health; whether the generic gate is per-leg or portfolio is the #265 decision |
+| `B4.reduce-fwd` | 20 | backward 1, forward 17, nv-witness 2 | S04 18, S08 2 | RiskGatedLegOp forward half: owner-signed ∧ fresh mark ∧ strictlyReduces ⇒ ok, exact leg −q and capital ± realized PnL (Op 23: under the named matcher quote contract) |
+| `B4.rules` | 9 | backward 7, helper 1, math 1 | S07 9 | RiskGatedLegOp exact-effect read-off (spread clamp, matcher limit / side / fill binding, side-pay, ADL guard, settle-offers loop step) |
+| `B4.trade-im` | 11 | backward 9, nv-witness 2 | S04 11 | RiskGatedLegOp Op 11 (modes 0–4) / Op 23, backward half: ok → ∀ side ∈ {taker, maker}, IM(post) ∨ strictlyReduces(leg) |
 
-Exceptions (3):
-- `TypedLiqMode1Chain.undercollateralized_portfolio_admits_liquidation` (S05): EXCEPTION (pending #265): the statement fixes portfolio-level health; whether the generic gate is per-leg or portfolio is the #265 decision
-- `TypedLiqMultiLegComplete.multiLeg_equity_below_mm_liquidation_complete` (S05): EXCEPTION (pending #265): the statement fixes portfolio-level health; whether the generic gate is per-leg or portfolio is the #265 decision
-- `TypedLiquidationExists.bankrupt_or_dead_portfolio_admits_unsigned_liquidation` (S05): EXCEPTION (pending #265): the statement fixes portfolio-level health; whether the generic gate is per-leg or portfolio is the #265 decision
+Exceptions (0):
 
 Duplicate-account premise: {'must-cover': 18, 'n/a': 10, 'neutral (trail-skip)': 66}
 
@@ -79,15 +75,15 @@ Duplicate-account premise: {'must-cover': 18, 'n/a': 10, 'neutral (trail-skip)':
 
 | group | rows | shapes | stories | instance |
 |---|---|---|---|---|
-| `B5.charge` | 9 | backward 6, forward 3 | S06 9 | ExactEffect read-off on the bankrupt arm: charge = min(shortfall, buffer), uncovered = shortfall − charge, cumBadDebtPaid += charge |
-| `B5.crank` | 21 | backward 6, forward 9, nv-witness 6 | S01 4, S08 3, S09 13, S10 1 | OpOutcome iff (VerifiedHandler / BranchHandlerN / ForLegs) of the permissionless crank: Enabled ⇒ ok with exact effect, plus key frame |
-| `B5.debt-trace` | 6 | backward 1, chain 2, math 1, trace 2 | S08 6 | ledger corollary: chainTrace_preserves with the market debt ledger (fronted ≤ uncovered debt) from Genesis |
+| `B5.charge` | 9 | backward 9 | S06 9 | ExactEffect read-off on the bankrupt arm: charge = min(shortfall, buffer), uncovered = shortfall − charge, cumBadDebtPaid += charge |
+| `B5.crank` | 21 | backward 4, forward 11, nv-witness 6 | S01 4, S08 3, S09 13, S10 1 | OpOutcome iff (VerifiedHandler / BranchHandlerN / ForLegs) of the permissionless crank: Enabled ⇒ ok with exact effect, plus key frame |
+| `B5.debt-trace` | 6 | backward 1, math 1, trace 4 | S08 6 | ledger corollary: chainTrace_preserves with the market debt ledger (fronted ≤ uncovered debt) from Genesis |
 | `B5.frame-buf` | 19 | frame 18, math 1 | S06 19 | FootprintFrame (field-level): buffer / cumBadDebtPaid ∉ fieldFootprint(op) for every op except the bankrupt arms of Ops 10 / 12 / 13 |
 | `B5.frame-oracle` | 2 | frame 2 | - 1, S11 1 | FootprintFrame (field-level): markPrice / lastOracleSlot / premiumEwma / funding index ∉ fieldFootprint(op) for op ≠ 4 |
 | `B5.helper` | 23 | helper 23 | S06 23 | helper of an old frame / charge proof (kernel-level frame or event extraction); closes with the consumer row's instance |
 | `B5.ni` | 7 | frame 4, math 1, trace 2 | S10 6, S16 1 | FootprintFrame (key-level): every op not signed by the owner leaves a flat non-delegated portfolio unchanged (nonTarget_unchanged / commitTx_unchanged_of_not_writable) |
 | `B5.resolve` | 13 | backward 5, math 3, nv-witness 3, trace 2 | S08 13 | OpOutcome read-off of Op 16 / 17 exact effect: resolvedNum ≤ totalPosPnl, pay = resolvedPayoutNat, insFronted = 0 |
-| `B5.rules` | 7 | chain 2, forward 2, math 2, trace 1 | S07 5, S10 2 | OpOutcome exact-effect read-off of a non-loop op (Op 4 funding / snap, ADL mode guard) or the C13 / C14 ledger corollary |
+| `B5.rules` | 7 | backward 3, math 2, trace 2 | S07 5, S10 2 | OpOutcome exact-effect read-off of a non-loop op (Op 4 funding / snap, ADL mode guard) or the C13 / C14 ledger corollary |
 | `B5.trace-buf` | 9 | math 5, nv-witness 3, trace 1 | S06 9 | ledger corollary: chainTrace_preserves with Σ charges + Σ uncovered = Σ shortfalls (per-op VC = frame-buf or charge) |
 | `B5.winddown-chain` | 14 | chain 10, forward 2, nv-witness 2 | S09 14 | composeLiveness / composeLivenessN over B5.crank stages (drain → resolve → claim), sums = read-off of exact effects |
 

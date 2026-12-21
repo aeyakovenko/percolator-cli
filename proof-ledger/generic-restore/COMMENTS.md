@@ -14,14 +14,21 @@ Every WEAKER row of the proof ledger now belongs to exactly one batch. Each row 
 | B1 | #B1 | `ExitStepIff P op roles Enabled eff Eff`: ok ↔ Enabled ∧ SPL pre, exact commit, rollback, alias-reject arm. Generalizes `PayoutSplV1Iff` (Core 9 / 21 / 25) to Core 7, the Reward payouts and the queue ops. | 61 | 0 |
 | B2 | #B2 | `tok : TokenFlavor` (classic / T22 165B / 170B) as a parameter of `ExitStepIff` and of `CoreBucketVaultLedger` (C13) | 68 | 0 |
 | B3 | #B3 | `ComposedStep`: caller handler × `CalleeContract` (a callee's Audit instance) → one step preserving both ledgers, plus `twoProg_trace` / `twoProg_liveness` (lean-svm#128 #3) | 144 | 0 |
-| B4 | #B4 | `RiskGatedLegOp op mode roles health Auth Gate Eff`: ok ↔ auth ∧ touched legs fresh ∧ risk gate, exact leg effect. Ops 11 / 23 / 12, plus Op 7's gate. `health` is a parameter until #265 decides it. | 94 | 3 |
+| B4 | #B4 | `RiskGatedLegOp op mode roles health Auth Gate Eff`: ok ↔ auth ∧ touched legs fresh ∧ risk gate, exact leg effect. Ops 11 / 23 / 12, plus Op 7's gate. `health` is a parameter until #265 decides it. | 94 | 0 |
 | B5 | #B5 | `OpOutcome op roles Enabled Eff (fp : FieldFootprint)`: iff + exact effect + key frame + **field** frame for every Core op. Frames, charge effects, cranks, debt traces and wind-down exits. | 130 | 0 |
 | B6 | #B6 | `ProgramContract P` = route + per-op Outcome + keyed ledger ⇒ `.trace` / `.frame` / `.liveness` for Governance, Incentives, Matchers and Oracles | 32 | 5 |
-| | | **total** | **529** | **8** |
+| | | **total** | **529** | **5** |
 
-**The 8 exceptions:**
-- **3 B4 rows** state *portfolio* health. They are instances only after #265 decides per-leg vs portfolio health.
-- **5 B6 rows** conclude `CertifiedMachineOutcome` over an ELF artifact. They need lean-svm#127 (the bytes chain), not a DSL generic.
+**The 5 exceptions** all conclude `CertifiedMachineOutcome` over an ELF artifact (B6). They need lean-svm#127 (the bytes chain), not a DSL generic.
+
+**The other 524 rows:**
+- **Helpers (81):** proposed for a `SUBSUMED-HELPER` re-verdict.
+- **Formula lemmas (34).**
+- **Instances (409):**
+  - 9 are free from the DSL declarations at the pin;
+  - the rest need lean-svm#128 #37 / #3 or the pin bump;
+  - **178 rest on a hand-written op** (#271–#277). For those, the instance needs **one handler-level proof per op** (never per row) until the op moves onto the DSL, which means new program ids.
+- **≈BND (4):** the four rows the #200 checklist reads as ≈BND restore as soon as their instance uses the per-op premise below.
 
 **Moves vs the first grouping** (made because of each statement's shape):
 - S06 (60) is Core-only frames + charge effects, so it moved to B5.
@@ -39,10 +46,10 @@ Every WEAKER row of the proof ledger now belongs to exactly one batch. Each row 
 
 | class | rows | what it means |
 |---|---|---|
-| neutral | 98 | the parser rejects the duplicate (109 / `GErr.aliased`) on every account it reads. Restate under `StrictInput.Prefix n` + `parsePrefixStrict_reject_alias`; nothing lost. |
+| neutral | 96 | the parser rejects the duplicate (109 / `GErr.aliased`) on every account it reads. Restate under `StrictInput.Prefix n` + `parsePrefixStrict_reject_alias`; nothing lost. |
 | neutral, trail-skip | 193 | Core 7 / 12 / 13 / 23 skip duplicate trailing extras unread. `LocalTxSetup` silently excludes those txs, so restate under `StrictInput.Prefix n` with trailing accounts unconstrained. |
-| must-cover | 120 | the row rests on an op that **accepts and uses** a duplicate. The generic takes `PrefixWithDup n roles` and must cover the aliased layout, with an NV. |
-| n/a | 118 | math / helpers |
+| must-cover | 119 | the row rests on an op that **accepts and uses** a duplicate. The generic takes `PrefixWithDup n roles` and must cover the aliased layout, with an NV. |
+| n/a | 121 | math / helpers / certified-ELF exceptions |
 
 The ops that accept and use a duplicate:
 - **Core 11:** `ownerS = dupOf 3`, a same-owner trade.
@@ -51,6 +58,8 @@ The ops that accept and use a duplicate:
 - **Gov 7 / 8, Incentives 6:** close `dest` = owner / voter.
 
 Of these, Core 19, Gov 7 / 8 and Incentives 6 are **dropped** by today's LTS / GTB promises. Core 11 and Reward 0 are in scope per-op (`AgaveTxBounds`) but dropped by every all-op LTS statement.
+
+**CPI repeats.** The payout CPI of Core 7 / 9 / 12 / 21 / 25 passes `[vault, mint, dst, vault]` (vault = source and PDA authority) by design. Its 230 rows must instantiate through the #34 `*_selfAuth_iff` theorems; the #22 form's `hNodup4` excludes that layout.
 
 **Dependencies** (after the 12-21 lean-svm DSL scope freeze): the needed lean-svm work stays inside the kept scope.
 - #128 **#3** (B3, Op 23's matcher contract);

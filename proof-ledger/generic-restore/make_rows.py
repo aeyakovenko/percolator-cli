@@ -84,6 +84,48 @@ ROW_OPS = [
     (r'TypedRewardExitLiveness\.reward_resolved_submin|TypedRewardSettleAndTrace|settleEpoch_liveness', ['rw3']),
 ]
 
+# ---------------------------------------------------------------- what proves an instance, per op
+# D  = the op is a DSL declaration at the pin 81e160f: the instance proof comes from the declaration
+#      (verify_prefix / Outcome, verify_cpi_state(_distinct), *_selfAuth_iff); no per-op proof.
+# 37 = Core split / header-only op (#270): a per-op handler proof today; free after lean-svm#128 #37.
+# H  = hand-written companion op (#271-#277): one per-op handler-level instance proof (allowed, per op,
+#      never per row); free only after a port onto the DSL, and a port changes bytes = new program ids.
+OP_SRC = {o: 'D' for o in ('core4', 'core5', 'core6', 'core8', 'core9', 'core14', 'core16', 'core19',
+                            'core21', 'core22', 'core24', 'core25', 'gov5', 'gov10', 'vlt6', 'ins3', 'ins5')}
+OP_SRC.update({o: '37' for o in ('core0', 'core2', 'core7', 'core10', 'core11', 'core12', 'core13', 'core17', 'core23')})
+SRC_ISSUE = {'vlt': '#271', 'ins': '#272', 'rw': '#273', 'gov': '#274', 'inc': '#275', 'oracle': '#276', 'match': '#277'}
+
+
+def src_of(ops, gid):
+    if not ops:
+        return '-'
+    mem = []
+    for o in ops:
+        mem.extend(FAMILY.get(o, [o]))
+    tags = set()
+    for o in mem:
+        t = OP_SRC.get(o)
+        if t == 'D':
+            continue
+        if t == '37':
+            tags.add('needs lean-svm#128 #37 (#270)')
+            continue
+        fam = re.match(r'[a-z]+', o).group(0)
+        tags.add(f'hand-written op {SRC_ISSUE.get(fam, "?")}')
+    if gid.startswith('B3.'):
+        tags.add('needs lean-svm#128 #3')
+    if gid in ('B5.frame-buf', 'B5.frame-oracle', 'B5.ni', 'B1.core7-ni') or gid.startswith('B2.t22'):
+        tags.add('pin bump (DslFootprintFrame #150)')
+    return '; '.join(sorted(tags)) if tags else 'declared at pin'
+
+
+ASK0_BND = {  # #200 checklist items read as ≈BND (same content, only the tx-boundary premise added)
+    'compiled_deposit_min_shares_floor': 'S01.e', 'insModule_deposit_fresh_receipt_requires_signer': 'S01.e',
+    'compiled_pv_requestWithdraw_locks_timer_and_cap': 'S03.d', 'compiled_pv_cancelWithdraw_resets_start_slot': 'S03.d',
+}
+VAULT2 = {'core7', 'core9', 'core12', 'core21', 'core25', 'ins2', 'vlt3', 'vlt9', 'vlt4', 'rw1'}
+
+
 # ---------------------------------------------------------------- groups (instantiations)
 # gid: (batch, ops, instance)
 GROUPS = {
@@ -146,7 +188,6 @@ GROUPS = {
     'B6.oracle': ('B6', ['oracle'], 'ProgramContract Oracles (EWMA / adapter): per-op Outcome read-off of the crank / init exact effect and its Core Op 4 CPI builder'),
     # exceptions (kept in their batch file, exception column set)
     'X.cert': (None, [], 'EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the lean-svm#127 certificate layer, not a DSL generic'),
-    'X.265': (None, ['core12'], 'EXCEPTION (pending #265): the statement fixes portfolio-level health; whether the generic gate is per-leg or portfolio is the #265 decision'),
 }
 
 # ---------------------------------------------------------------- rules: (regex on short name, gid)
@@ -157,7 +198,6 @@ RULES = [
     (r'TypedEntrypointDispatch\.core_entrypoint_exit_exists', 'B1.core7'),
     (r'TypedEntrypointDispatch\.core_entrypoint_noninterference', 'B5.ni'),
     (r'TypedEntrypointDispatch\.entry_opcode_iff', 'B6.route'),
-    (r'TypedLiqMode1Chain\.undercollateralized_portfolio_admits_liquidation|TypedLiqMultiLegComplete\.multiLeg_equity_below_mm_liquidation_complete|TypedLiquidationExists\.bankrupt_or_dead_portfolio_admits', 'X.265'),
     # --- S12 token-2022
     (r'TypedTokenOwnerPin\.(core_|companion_|reward_|percolatorVault_|checkDexVaultAndMint_|initializedTokenAccount_owner|InvocationOwnerPin|OwnerPin)', 'B2.ownerpin'),
     (r'TypedToken2022Chain\.token2022_trace_preserves_globalInv', 'B2.t22-trace'),
@@ -259,29 +299,139 @@ HELPER_RE = re.compile(r'payContractTrail|open_wd_dispatch_to_pre_cpi|authenticC
 MATH_FREE = re.compile(r'SvmState|Chain|Ptr|input|AccountView|TxAccMeta|dispatch|commitTx|serialize|TypedWorld|AccountDb|ChainAcct|Bundle|ix\b')
 
 
+OPEN, CLOSE = '([{⟨', ')]}⟩'
+
+
+def split_statement(stmt):
+    """(binders, premises, conclusion) of `theorem name binders : premises → … → conclusion`,
+    splitting only at bracket depth 0."""
+    depth, i, n = 0, 0, len(stmt)
+    # skip "theorem <name>"
+    m = re.match(r'\s*(theorem|lemma|def|abbrev)\s+\S+', stmt)
+    i = m.end() if m else 0
+    colon = None
+    for k in range(i, n):
+        ch = stmt[k]
+        if ch in OPEN:
+            depth += 1
+        elif ch in CLOSE:
+            depth -= 1
+        elif ch == ':' and depth == 0 and stmt[k + 1:k + 2] != '=':
+            colon = k
+            break
+    if colon is None:
+        return stmt, '', ''
+    binders, typ = stmt[i:colon], stmt[colon + 1:]
+    depth, arrows = 0, []
+    for k, ch in enumerate(typ):
+        if ch in OPEN:
+            depth += 1
+        elif ch in CLOSE:
+            depth -= 1
+        elif ch == '→' and depth == 0:
+            arrows.append(k)
+    if arrows:
+        return binders, typ[:arrows[-1]], typ[arrows[-1] + 1:]
+    return binders, '', typ
+
+
+def depth0_index(text, pat):
+    depth = 0
+    for k, ch in enumerate(text):
+        if ch in OPEN:
+            depth += 1
+        elif ch in CLOSE:
+            depth -= 1
+        elif depth == 0 and text.startswith(pat, k):
+            return k
+    return -1
+
+
+def direction(stmt):
+    """forward if the statement type has a depth-0 ∃ (its body runs to the end, so any later → is
+    inside it); reject if that ∃ is negated or the conclusion is an .err; backward if a binder or
+    premise assumes a successful run (= .ok / = (0, …)); trace if a binder is a trace / sequence."""
+    binders, prem, concl = split_statement(stmt)
+    typ = prem + ('→' if prem else '') + concl
+    e = depth0_index(typ, '∃')
+    hyp_ok = re.search(r'=\s*\.ok\b|=\s*\(0,|\.ok \(\)', binders + (typ[:e] if e >= 0 else prem))
+    if e >= 0:
+        body = typ[e:]
+        if re.search(r'¬\s*$', typ[:e]) or (re.search(r'\.err\b', body) and not re.search(r'\.ok\b', body)):
+            return 'reject'
+        # forward = the conclusion asserts a successful run / reachable trace that was not assumed
+        runs = re.search(r'=\s*\.ok\b|=\s*\(0,|\bAT\b|Reach\w*|\w*Trace\b|\bStp\w*|\bSteps\w*', body)
+        # the codebase's naming convention marks forward theorems (`_exists`, `_constructive`, …);
+        # it breaks the tie when the run is also assumed (e.g. a matcher quote run as hypothesis)
+        nm = stmt.split(':')[0].split()[1] if len(stmt.split()) > 1 else ''
+        named_fwd = re.search(r'exists|constructive|admits|complete|succeeds|_ok$|liveness|selected|forward|_step$|both_sides|_seq$|_sequence|claim|drain|probe|cap_growth', nm, re.I) or CHAIN_RE.search(nm)
+        top_run = r'(dispatch|handle\w+|entrypoint|Entry)\b[^∧]*?=\s*(\.ok|\(0,)'
+        top_fwd = re.search(top_run, body) and not re.search(top_run, binders + typ[:e])
+        if runs and (not hyp_ok or named_fwd or top_fwd):
+            return 'forward'
+        if hyp_ok:
+            return 'backward'   # ∃ only reads back post-state accounts of an assumed run
+    if re.search(r'=\s*\.err\b|\.err\s', concl):
+        return 'reject'
+    if re.search(r'\((seq|tr|trace|h|tail|reach)\s*:\s*[A-Za-z.]*(Trace|Seq|Reach)\b', binders) or re.search(r'Trace\s|SlotLiqSeq|PoolSlotTrace', binders):
+        return 'trace'
+    if re.search(r'=\s*\.ok\b|=\s*\(0,|\.ok \(\)|\(step :|\bStep\b', binders + prem):
+        return 'backward'
+    if '↔' in concl:
+        return 'step-iff'
+    return None
+
+
+# hand-resolved residue of the direction split (read from ledger.tsv stmt)
+SHAPE_OVERRIDE = {
+    'TypedInsWithdrawExists.handleWithdrawK_exists': 'forward',          # WdConcl packages ∃ post, .ok
+    'TypedLiqSelected.liquidate_selected': 'forward',                    # Progress = the selected leg's liquidation run succeeds
+    'TypedLiqLiveSelected.liquidate_selected_live': 'forward',
+    'TypedBufDelayedExitWdEnd.bufWd_endToEnd': 'chain',                  # request → wait → withdraw, linked Core CPI
+    'TypedBufDelayedExitWdCore.bufWd_coreCpi': 'helper',                 # discharges the Core CPI premises of bufWd_endToEnd
+    'TypedSameSlotPoolInsWithdraw.ins_dispatch_step': 'backward',        # one committed step: timing / ledger / rights
+    'TypedVaultAmmRewards.vault_bounty_not_claimable': 'backward',       # type_of% bundle of backward pv specs
+    'TypedSimpleWire.closeAccount_pres': 'backward',                     # HandlerPres: every successful Op 19 run preserves w.Inv
+    'TypedTokenOwnerPin.InvocationOwnerPin.classic': 'backward',
+    'TypedTokenOwnerPin.OwnerPin.classic': 'backward',
+    'TypedPnlSolvent.typed_chain_bounty_not_claimable_maxFront5000': 'trace',   # under the chain invariant TypedMktPnlSolventInv
+    'TypedBufferNavAndBounty.typed_chain_bounty_not_claimable_unconditional': 'trace',
+    'TypedLiveWinnerSeq.permissionless_live_realize_flat_winner_exact_seq': 'chain',   # ∃ cFinal reached by permissionless Op 10 settles
+    'TypedFrozenAndGenesis.compiled_initPool_binds_cooldown_seed': 'backward',       # Op 0 binding read-off
+    'TypedInsResolvedExitCommitReadback.commitTx_withdraw_spl_settlement': 'helper', # commit readback of an assumed run
+    'TypedVaultLpHistory.vault_lp_delta_no_unpinned_matcher_fill': 'backward',       # classifies every Core step's vault-portfolio delta
+    'TypedLiqMode1Chain.undercollateralized_portfolio_admits_liquidation': 'forward',
+}
+
+
 def shape_of(gid, short, stmt):
     last = short.split('.')[-1]
+    if short in SHAPE_OVERRIDE:
+        return SHAPE_OVERRIDE[short]
     if gid.endswith('.helper') or HELPER_RE.search(short):
         return 'helper'
-    if REJECT_RE.search(last):
-        return 'reject'
-    if NV_RE.search(last):
-        return 'nv-witness'
-    if re.search(r'pv_coreFacts|fixture|wStart_exec|genesis_step|genesis_inv', short):
+    if NV_RE.search(last) or re.search(r'pv_coreFacts|fixture|wStart_exec|genesis_step|genesis_inv', short):
         return 'nv-witness'
     if not MATH_FREE.search(stmt):
         return 'math'
-    if CHAIN_RE.search(last):
-        return 'chain'
+    d = direction(stmt)
+    if d == 'reject' or (d is None and REJECT_RE.search(last)):
+        return 'reject'
+    if d == 'forward' and re.search(r'trace_projects|projects_to|establishes', last):
+        return 'trace'
+    if d == 'forward':
+        return 'chain' if CHAIN_RE.search(last) else 'forward'
+    if d == 'trace':
+        return 'trace'
     if TRACE_RE.search(last):
         return 'trace'
     if FRAME_RE.search(last):
         return 'frame'
-    if FWD_RE.search(last) or re.search(r':\s*∃|∃ (s|t|u|v|post|s1|sPost)\b', stmt[-400:]):
-        return 'forward'
-    if '↔' in stmt[-600:]:
+    if d == 'backward':
+        return 'backward'
+    if d == 'step-iff':
         return 'step-iff'
-    return 'backward'
+    return 'unclassified'
 
 
 COROLLARY = {
@@ -294,6 +444,7 @@ COROLLARY = {
     'nv-witness': 'NV: decide Enabled on the existing fixture, then the generic instance',
     'math': 'program-formula arithmetic used by a read-off (kept as a Math lemma over the Impl formula; no SVM content)',
     'reject': 'the generic iff\'s ¬Enabled ⇒ ¬ok arm (exact rollback) at these parameters',
+    'unclassified': 'UNCLASSIFIED (hand-check)',
     'helper': 'internal step of the old proof; closes with its consumer row (no separate restore)',
 }
 
@@ -349,7 +500,7 @@ def main():
         exc = ''
         if gid.startswith('X.'):
             exc = inst
-            batch = {'X.cert': 'B6', 'X.265': 'B4'}[gid]
+            batch = {'X.cert': 'B6'}[gid]
         if full in seen:
             sys.exit('duplicate: ' + full)
         seen.add(full)
@@ -360,10 +511,22 @@ def main():
                 rops = o
                 break
         dup = '-' if shp in ('math', 'helper') or not rops else dup_of(rops)
-        out[batch].append((full, story, gid, shp, COROLLARY[shp], inst if not exc else '-', dup, exc))
+        src = '-' if shp in ('math', 'helper') or exc else src_of(rops, gid)
+        notes = []
+        last = short.split('.')[-1]
+        if last in ASK0_BND:
+            notes.append(f'≈BND ({ASK0_BND[last]}): flips to restored once the premise is restated per op')
+        mem = set()
+        for o in rops:
+            mem.update(FAMILY.get(o, [o]))
+        if dup != '-' and mem & VAULT2:
+            notes.append('CPI [vault, mint, dst, vault] (vault as source and PDA authority): covered by the #34 *_selfAuth_iff arm, not by the #22 form (its hNodup4 excludes this layout)')
+        if shp == 'helper':
+            notes.append('propose re-verdict SUBSUMED-HELPER')
+        out[batch].append((full, story, gid, shp, COROLLARY[shp], inst if not exc else '-', dup, src, exc, '; '.join(notes)))
     total = sum(len(v) for v in out.values())
     assert total == 529, total
-    hdr = ['old_name', 'story', 'group', 'shape', 'corollary', 'instance', 'dup', 'exception']
+    hdr = ['old_name', 'story', 'group', 'shape', 'corollary', 'instance', 'dup', 'proof_source', 'exception', 'notes']
     for b in sorted(out):
         with open(os.path.join(HERE, f'{b}-rows.tsv'), 'w') as fh:
             fh.write(f'# {b} generic-restore row map: {len(out[b])} WEAKER rows (replacements.tsv @ 73a8384); built by make_rows.py\n')
@@ -384,14 +547,42 @@ def main():
                 continue
             shp = ', '.join(f'{k} {v}' for k, v in sorted(Counter(r[3] for r in gr).items(), key=lambda kv: -kv[1]))
             g.append(f'| `{gid}` | {len(gr)} | {shp} | {GROUPS[gid][2]} |')
-        exc = [r for r in rs if r[7]]
+        exc = [r for r in rs if r[8]]
         g.append('')
         if exc:
             g.append(f'**Exceptions ({len(exc)}).**')
             for r in exc:
-                g.append(f'- `{r[0].replace("Percolator.Verify.", "")}` ({r[1]}): {r[7]}')
+                g.append(f'- `{r[0].replace("Percolator.Verify.", "")}` ({r[1]}): {r[8]}')
         else:
             g.append('**Exceptions: none.** Every row is an instance, a ≤ 10-line corollary, an NV decide, a helper that closes with its consumer, or a formula lemma.')
+        # what proves the instances (ACCEPT: instance proofs are per op, never per row)
+        nonx = [r for r in rs if not r[8]]
+        kinds = Counter(r[3] for r in nonx)
+        src = Counter()
+        free = 0
+        for r in nonx:
+            if r[7] in ('-',):
+                continue
+            if r[7] == 'declared at pin':
+                free += 1
+            for t in r[7].split('; '):
+                src[t] += 1
+        hand = sum(1 for r in nonx if 'hand-written' in r[7])
+        g.append('')
+        g.append(f"**What the {len(nonx)} non-exception rows rest on.** {kinds.get('helper', 0)} helper rows (propose re-verdict `SUBSUMED-HELPER`) and {kinds.get('math', 0)} formula lemmas are not instances. The other {len(nonx) - kinds.get('helper', 0) - kinds.get('math', 0)} are, and their instance proof comes from:")
+        g.append('')
+        g.append('| proof source (a row can need several) | rows |')
+        g.append('|---|---|')
+        g.append(f'| declared at the pin: free from the DSL declaration | {free} |')
+        for t, n in sorted(src.items(), key=lambda kv: -kv[1]):
+            if t != 'declared at pin':
+                g.append(f'| {t} | {n} |')
+        g.append('')
+        g.append(f'{hand} rows rest on at least one **hand-written** op. For those, the instance needs one handler-level proof per op (ACCEPT rule (c)): allowed per op, never per row, and deleted when the op moves onto the DSL (a port changes bytes, so it needs new program ids).')
+        bnd = [r for r in rs if '≈BND' in r[9]]
+        if bnd:
+            g.append('')
+            g.append(f'**≈BND rows ({len(bnd)}):** ' + ', '.join(f"`{r[0].split('.')[-1]}`" for r in bnd) + '. The #200 checklist reads these as the same content with only the tx-boundary premise added, so they flip to restored once the instance is stated over the per-op premise of section 4.')
         cls = Counter('n/a' if r[6] == '-' else 'must-cover' if r[6].startswith('must') else 'trail-skip' if 'trail-skip' in r[6] else 'neutral' for r in rs)
         d = ['| class | rows | what the generic premise must be |', '|---|---|---|',
              f"| neutral | {cls.get('neutral', 0)} | `StrictInput.Prefix n` + the `parsePrefixStrict_reject_alias` (109) arm; nothing lost vs `LocalTxSetup` |",
@@ -409,8 +600,12 @@ def main():
             d.append('Must-cover rows by accepted pair (a row can hinge on several):')
             for pr, n in sorted(pairs.items(), key=lambda kv: -kv[1]):
                 d.append(f'- {pr}: {n} rows')
+        v2 = sum(1 for r in rs if 'vault, mint, dst, vault' in r[9])
+        if v2:
+            d.append('')
+            d.append(f'**CPI with a repeated account ({v2} rows).** The payout CPI of Core 7 / 9 / 12 / 21 / 25 (and of their Insurance / Vault / Reward callers) passes `[vault, mint, dst, vault]`: the vault is both the source and the PDA authority. This repeat is by design. The instance must use the #34 `*_selfAuth_iff` theorems, which model this layout; the #22 `verifiedCpiEffect_spl_iff` form assumes `hNodup4` on `[src, mint, dst, auth]` and excludes it.')
         d.append('')
-        d.append(f'Per-row class: the `dup` column of `{b}-rows.tsv`. Per-op parsers: `DUP-TABLE.md`.')
+        d.append(f'Per-row class: the `dup` column of `{b}-rows.tsv` (the `notes` column flags ≈BND and the CPI repeat). Per-op parsers: `DUP-TABLE.md`.')
         blocks = {'groups': '\n'.join(g), 'dup': '\n'.join(d), 'accept': accept}
         path = os.path.join(HERE, f'{b}.md')
         if os.path.exists(path):
@@ -436,10 +631,10 @@ def main():
                 shp = ', '.join(f'{k} {v}' for k, v in sorted(Counter(r[3] for r in gr).items()))
                 st = ', '.join(f'{k} {v}' for k, v in sorted(Counter(r[1] for r in gr).items()))
                 fh.write(f'| `{g}` | {len(gr)} | {shp} | {st} | {GROUPS[g][2]} |\n')
-            exc = [r for r in rs if r[7]]
+            exc = [r for r in rs if r[8]]
             fh.write(f'\nExceptions ({len(exc)}):\n')
             for r in exc:
-                fh.write(f'- `{r[0].replace("Percolator.Verify.", "")}` ({r[1]}): {r[7]}\n')
+                fh.write(f'- `{r[0].replace("Percolator.Verify.", "")}` ({r[1]}): {r[8]}\n')
             d = Counter('n/a' if r[6] == '-' else 'must-cover' if r[6].startswith('must') else 'neutral (trail-skip)' if 'trail-skip' in r[6] else 'neutral' for r in rs)
             fh.write(f'\nDuplicate-account premise: {dict(sorted(d.items()))}\n')
     for b in sorted(out):
@@ -447,9 +642,15 @@ def main():
         print(f'{b}: {len(rs)} rows; stories {dict(sorted(Counter(r[1] for r in rs).items()))}')
         print('   groups', dict(sorted(Counter(r[2] for r in rs).items())))
         print('   shapes', dict(sorted(Counter(r[3] for r in rs).items())))
-        print('   exceptions', sum(1 for r in rs if r[7]), ' dup', dict(Counter('n/a' if r[6] == '-' else 'must' if r[6].startswith('must') else 'trail' if 'trail' in r[6] else 'neutral' for r in rs)))
+        print('   exceptions', sum(1 for r in rs if r[8]), ' dup', dict(Counter('n/a' if r[6] == '-' else 'must' if r[6].startswith('must') else 'trail' if 'trail' in r[6] else 'neutral' for r in rs)))
         print('   must-cover pairs', dict(Counter(r[6] for r in rs if r[6].startswith('must'))))
+    allr = [r for b in out for r in out[b]]
     print('total', total)
+    print('global shapes', dict(Counter(r[3] for r in allr)))
+    print('global dup', dict(Counter('n/a' if r[6] == '-' else 'must' if r[6].startswith('must') else 'trail' if 'trail' in r[6] else 'neutral' for r in allr)))
+    print('exceptions', sum(1 for r in allr if r[8]), 'hand-written-dependent', sum(1 for r in allr if 'hand-written' in r[7]),
+          'declared-at-pin', sum(1 for r in allr if r[7] == 'declared at pin'), '≈BND', sum(1 for r in allr if '≈BND' in r[9]),
+          'vault×2', sum(1 for r in allr if 'vault, mint, dst, vault' in r[9]))
 
 
 if __name__ == '__main__':

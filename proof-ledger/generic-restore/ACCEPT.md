@@ -11,6 +11,13 @@ A row in this batch counts as **restored** only when its replacement is one of t
   - `mp` / `mpr` of the iff;
   - a named arithmetic lemma that is stated over the program's own Impl formula and shared by ≥ 2 rows.
 
+**(c) What proves an instance: one proof per op, never per row.** The generic is a predicate schema, so each (program, op [, arm]) needs one proof that its handler satisfies it. The `proof_source` column says where that proof comes from:
+- **Declared at the pin:** the instance follows from the DSL declaration (`verify_prefix` / `Outcome`, `verify_cpi_state_distinct`, `*_selfAuth_iff`). No op-specific proof is needed.
+- **Needs lean-svm#128 #37 / #3, or a pin bump:** the same, once that DSL piece lands.
+- **Hand-written op (#270–#277):** **one handler-level instance proof per op** is allowed. It is shared by every row of that op, counted as per-op debt, and deleted when the op moves onto the DSL. A port changes the program bytes, so it means new program ids under the upgrade rule.
+
+A second proof for the same op, or a proof that serves only one row, is the bespoke kind rejected below.
+
 The rest of the rule:
 
 - **Per-row bespoke proofs are rejected,** even when they are equal-or-stronger. That covers any new hand-written forward, frame, trace or composition proof about one op or one story. Count the glue lines of the corollary's proof; anything over ~10 lines is evidence that the generic is missing a parameter, and the fix goes into the generic, not the row.

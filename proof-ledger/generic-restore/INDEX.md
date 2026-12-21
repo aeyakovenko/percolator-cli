@@ -30,10 +30,10 @@ File B1 first: B2 is its `tok` parameter, and B3 uses B1's callee contracts. Fil
 | B1 | aeyakovenko/percolator-lean | `[generic-restore B1] Single-program exit steps: one ExitStepIff (handler with an optional SPL effect ⇒ ok ↔ Enabled, exact commit), instantiated per op (61 #200 rows)` | `generic-restore`, `depends: lean-svm` | 61 | 0 |
 | B2 | aeyakovenko/percolator-lean | `[generic-restore B2] Token-2022: one tok : TokenFlavor parameter on ExitStepIff and the C13 vault ledger, instantiated at t22 (68 #200 rows, S12 / #180)` | `generic-restore`, `depends: lean-svm` | 68 | 0 |
 | B3 | aeyakovenko/percolator-lean | `[generic-restore B3] Cross-program composition: one ComposedStep (caller handler × named callee contract → one step, both ledgers) + one two-program trace / liveness (144 #200 rows)` | `generic-restore`, `depends: lean-svm` | 144 | 0 |
-| B4 | aeyakovenko/percolator-lean | `[generic-restore B4] Trader reduce / close and liquidation: one RiskGatedLegOp (ok ↔ auth ∧ legs fresh ∧ risk gate, exact leg effect) for Ops 11 / 23 / 12 (94 #200 rows)` | `generic-restore`, `depends: lean-svm` | 94 | 3 (#265) |
+| B4 | aeyakovenko/percolator-lean | `[generic-restore B4] Trader reduce / close and liquidation: one RiskGatedLegOp (ok ↔ auth ∧ legs fresh ∧ risk gate, exact leg effect) for Ops 11 / 23 / 12 (94 #200 rows)` | `generic-restore`, `depends: lean-svm` | 94 | 0 |
 | B5 | aeyakovenko/percolator-lean | `[generic-restore B5] Core frames, exact effects and permissionless cranks: one OpOutcome with a key + field footprint, instantiated per Core op (130 #200 rows)` | `generic-restore`, `depends: lean-svm` | 130 | 0 |
 | B6 | aeyakovenko/percolator-lean | `[generic-restore B6] Governance / incentives / matchers / oracles: one ProgramContract (route + per-op Outcome + keyed ledger ⇒ trace, frame, liveness) (32 #200 rows)` | `generic-restore`, `depends: lean-svm` | 32 | 5 (#127 certified ELF) |
-| | | **total** | | **529** | **8** |
+| | | **total** | | **529** | **5** |
 
 Every batch needs lean-svm work, which is why each carries `depends: lean-svm`:
 - **B1, B2, B5, B6:** a pin bump to main for `DslFootprintFrame` / `DslForLegs` / `DslStageCheckKit`. B6 also needs #127.
@@ -78,7 +78,34 @@ Every batch needs lean-svm work, which is why each carries `depends: lean-svm`:
 
 | class | rows | premise in the generic |
 |---|---|---|
-| neutral | 98 | the parser rejects the duplicate (109 / `GErr.aliased`) → `StrictInput.Prefix n` + the reject arm |
+| neutral | 96 | the parser rejects the duplicate (109 / `GErr.aliased`) → `StrictInput.Prefix n` + the reject arm |
 | neutral, trail-skip | 193 | Core 7 / 12 / 13 / 23 skip duplicate trailing extras → the same, with trailing accounts unconstrained |
-| must-cover | 120 | the row rests on Core 11 (ownerL = ownerS), Core 19 (dest = authority), Reward 0, Gov 7 / 8 or Incentives 6 (dest = owner / voter) → `PrefixWithDup n roles` + the aliased layout in the iff + NV |
-| n/a | 118 | math / helper |
+| must-cover | 119 | the row rests on Core 11 (ownerL = ownerS), Core 19 (dest = authority), Reward 0, Gov 7 / 8 or Incentives 6 (dest = owner / voter) → `PrefixWithDup n roles` + the aliased layout in the iff + NV |
+| n/a | 121 | math / helper / certified-ELF exceptions |
+
+## What the 529 rows rest on (from `make_rows.py`)
+
+**Shapes** (read from each old statement's conclusion):
+
+| shape | rows | shape | rows |
+|---|---|---|---|
+| backward | 122 | frame | 25 |
+| forward | 82 | chain | 51 |
+| trace | 63 | reject | 9 |
+| nv-witness | 61 | step-iff | 1 |
+| helper | 81 | math | 34 |
+
+**What restores each kind of row:**
+- **Exceptions (5):** certified-ELF rows; they need lean-svm#127.
+- **Helpers (81):** internal steps of the old proofs. Propose re-verdict **`SUBSUMED-HELPER`**; the verdict already exists in the ledger.
+- **Math (34):** formula lemmas over the Impl formulas, cited by the read-offs. They are not instances.
+- **Instances (409).** What proves them (`proof_source` column):
+  - **declared at the pin, free:** 9;
+  - **needs lean-svm#128 #37 / #3 or a pin bump:** the rest;
+  - **rests on at least one hand-written op (#271–#277):** 178. These need **one handler-level instance proof per op**, never per row (ACCEPT rule (c)). Those proofs go away when the op moves onto the DSL, which means new program ids.
+
+**Other flags:**
+- **≈BND (4):** `compiled_deposit_min_shares_floor`, `insModule_deposit_fresh_receipt_requires_signer`, `compiled_pv_requestWithdraw_locks_timer_and_cap`, `compiled_pv_cancelWithdraw_resets_start_slot`. They restore as soon as their instance is stated over the per-op premise.
+- **CPI repeat (230 rows):** they touch the `[vault, mint, dst, vault]` payout CPI. That layout must be instantiated through the #34 `*_selfAuth_iff` theorems, because the #22 form's `hNodup4` excludes it.
+
+**Where the old statements come from.** 452 of the 529 old theorems are not in `3cd058e`. The deleted `Typed*` files predate it, and 1fe22d9 is their main baseline. The shape classification therefore reads the `stmt` column of `ledger.tsv` (baselines `1fe22d9` 497, `2a912a9` 13, `bd627d7` 7, `dbeb8a9` 6, `dcd6e13` 6).
