@@ -29,34 +29,25 @@ LOC        Audit 1,783 -> 1,992 (+209), Impl 1,733 -> 1,730, Proofs 41,056 -> 42
 - **What was added.** Each `…BooksAndAuth` for Ops 9 / 25 / 21 (BufferAndIns:193-273) gains two conjuncts:
   - `PayoutSplV1Iff` (:138), over `runCore`. P = `SplModelPred`: eval ok ∧ src / dst writable ∧ auth is a signer or the PDA ∧ amt ≤ vault ∧ dst does not overflow. It states `coreOk ↔ P`, `¬P → accts unchanged`, and `P → accts = splModel commit`.
   - `PayoutSplDyn2022Iff` (:158), the same four parts over `dispatch` under `token2022CpiHandler`, ∀ allowKyc, committing to `payoutEffHandler.model`.
-
   Both are forward + backward + rollback. The NV `PayoutBookAndIffNV` (:291) includes a concrete 170 B T22 ATA dest. Classic SPL: yes.
-- **Qualifiers.** The premise `eval ok → Payout{V1,Dyn}Pre` assumes 20-26 token-account facts: dst state 1, dst mint, not native, 165 / 170 B, vault self-owned, PDA off-curve. A frozen or wrong-mint dest is outside the promise. The T22 iff is over one handler, not `runCoreWithCpi` under any policy. No `VaultLive` is needed (good), but the books conjunct is still classic + `VaultLive`.
-- **Not wired:** Op 7 (`withdrawTransferCall`, Impl/Withdraw:65, the first user #34 named), the Op 12 liquidation fee, and deposits 6 / 8 / 24 (signer authority, not #34). #250's T22 Op 7 stays open.
+- **Qualifiers.** The premise `eval ok → Payout{V1,Dyn}Pre` assumes 20-26 token-account facts: dst state 1, dst mint, not native, 165 / 170 B, vault self-owned, PDA off-curve. A frozen or wrong-mint dest is outside the promise. The T22 iff is over one handler, not `runCoreWithCpi` under any policy. No `VaultLive` is needed (good), but the books conjunct is still classic + `VaultLive`. **Not wired:** Op 7 (`withdrawTransferCall`, Impl/Withdraw:65, the first user #34 named), the Op 12 liquidation fee, and deposits 6 / 8 / 24 (signer authority, not #34). #250's T22 Op 7 stays open.
 ## 4. lean-svm 8e28b46..81e160f (Q4): 4 commits, 29 files
 - **#35:** A−. Works, −106 CU, but it is a twin of `VerifiedCloseHandler` without the tombstone (#141, F49).
 - **#34:** B. v1 + T22 170 B iff, and the delegate nit is fixed (only `srcNotDelAuth`). But it is a 3,394 L renamed copy of DslSplForward* (#152).
-- **#32** ImplInAudit (Core still uses the repo-local AuditChecker), **#33** DslCpiPostCheck, **#36** zeroFillWrites / whenQuery, **#37** / **#38**, **#19** DslPdaQuery, **#12** DslMatcherCpi and the cert gates: 0 Core uses.
-  Core keeps its own `condQuery` (SimpleOpsDsl:66: the DeclExt one does not `rfl`-unroll) and its loop `zeroWrites` (#159).
-- **DeclExt** imports three whole modules, adding 10 modules to the Core reach allowlist (#158 pattern).
-- **#152-#169** were filed about 18:20-18:30Z, after 81e160f (15:43Z), so none can be addressed in range. Main has 10 post-pin commits (#139, #145-#151), unpinned.
+- **#32** ImplInAudit (Core still uses the repo-local AuditChecker), **#33** DslCpiPostCheck, **#36** zeroFillWrites / whenQuery, **#37** / **#38**, **#19** DslPdaQuery, **#12** DslMatcherCpi and the cert gates: 0 Core uses. Core keeps its own `condQuery` (SimpleOpsDsl:66: the DeclExt one does not `rfl`-unroll) and its loop `zeroWrites` (#159).
+- **DeclExt** imports three whole modules, adding 10 modules to the Core reach allowlist (#158 pattern). **#152-#169** were filed about 18:20-18:30Z, after 81e160f (15:43Z), so none can be addressed in range. Main has 10 post-pin commits (#139, #145-#151), unpinned.
 ## 5. LOC (Q5)
 proof-ledger/audit-surface `strip_comments`, which reproduces 73a8384 = 1,783 / 1,733.
-- Audit +209: BufferAndIns 120 → 325, AdminAndOracle 268 → 272.
-- Impl −3 (SimpleOpsDsl 180 → 177). ProgImpl 1,325 is upstream's figure, not re-measured; with it, 1,992 / (1,730 + 1,325) = 0.65.
+- Audit +209: BufferAndIns 120 → 325, AdminAndOracle 268 → 272. Impl −3 (SimpleOpsDsl 180 → 177). ProgImpl 1,325 is upstream's figure, not re-measured; with it, 1,992 / (1,730 + 1,325) = 0.65.
 - Promises stay at 47: the iffs are conjuncts. Upstream SvmAud is 2,835 → 3,335 (+500, not re-measured), so the reached surface is about +709.
 ## 6. Slop (Q6; FILED.tsv / DUPS.md checked; existing issues referenced)
 1. **#291 addendum.** `PayoutV1Pre` / `Payout2022Pre` / `PayoutDynPre` (Audit/BufferAndIns:62-137, 68 L) restate `SplChainPreV1SelfAuth` / `SplChainPre2022SelfAuth` / `SplChainPreDynSelfAuth payoutSplCall` (DslSplSelfAuthCall:22 / 52 / 98). DeclExt already exports them, and this file imports DeclExt. The bridges (VaultPayoutsFwd:544-623, 30 L) copy field for field. **Change:** use `SplChainPreDynSelfAuth payoutSplCall allowKyc x v pid` directly (−68 Audit, −30 Proofs).
 2. **#291.** `RefinesClose` (Audit/Withdraw:57-59) is dead since bd7b648, and `RefinesCloseSilent` (AdminAndOracle:169-172) is a 4th `RefinesModel op h.model` wrapper. **Change:** delete the first and inline the second (−7).
 3. **#291.** `PayoutBookAndIffNV` (A) (BufferAndIns:316-326) restates `VaultBookNV` (Withdraw:126-142) at isDeposit = false, and the iff witness needs no shared state. **Change:** `VaultBookNV … ∧ PayoutIffNV …` (−13 Audit).
-4. **#295 addendum.**
-   - `*_spl2022_ata170_iff` ×3 (VaultPayoutsFwd:656-728, 67 L) are `_splDyn2022_iff ∘ Or.inr`, used only by the NVs. **Change:** inline them (−67).
-   - `op9` / `op25` / `op21_iff_and_t22_nv` (VaultPayoutsNV:354-598, 241 L): op25 differs from op9 in 26 of 81 lines and op21 in 32. **Change:** one generic theorem plus 3 instances (about −140).
+4. **#295 addendum.** `*_spl2022_ata170_iff` ×3 (VaultPayoutsFwd:656-728, 67 L) are `_splDyn2022_iff ∘ Or.inr`, used only by the NVs. **Change:** inline them (−67). `op9` / `op25` / `op21_iff_and_t22_nv` (VaultPayoutsNV:354-598, 241 L): op25 differs from op9 in 26 of 81 lines and op21 in 32. **Change:** one generic theorem plus 3 instances (about −140).
 5. **Already filed:** `closeAccount_bounded_aux` took the same edits as `closeAccount_bounded` (#298, F59). **Ask, not a claim:** is `PayoutSplV1Iff` + `payoutV1Handler` (27 L) needed next to Dyn's V1 branch? Answering it needs a tx-level `token2022CpiHandler_agree_default` (today's lemma, Token2022Cpi:511, is per invocation).
 ## 7. Ledger (owner's files untouched)
-- No ledger.tsv row pins a changed name. replacements.tsv:283-284 pin `op19_closeAccount_constructive@9c4e92314bfc`: its statement is unchanged but its deps changed (handler type), so expect fp drift; EQUIVALENT stands.
-- core-track: add a row for ae2be8a at 1,992 / 1,730.
-- DSL-FIXABLE-GAPS C6 is unchanged.
+- No ledger.tsv row pins a changed name. replacements.tsv:283-284 pin `op19_closeAccount_constructive@9c4e92314bfc`: its statement is unchanged but its deps changed (handler type), so expect fp drift; EQUIVALENT stands. core-track: add a row for ae2be8a at 1,992 / 1,730. DSL-FIXABLE-GAPS C6 is unchanged.
 ## 8. Suggested comments (Q7)
 > **#247, ae2be8a (static).** Op 19 on `VerifiedCloseHandlerSilent`: same accept set, words, tombstone and rent dest, without the log (−106 CU, ELF 128,592 69f85b93). The promises are equal (`RefinesCloseSilent` = the same `RefinesModel`). #34: Ops 9 / 25 / 21 now carry v1 + T22 170 B iff promises (conditional on `Payout*Pre`), but Op 7 and the Op 12 fee do not. Please wire Op 7 next (#250). Audit +209 (0.58 → 0.65×): 68 L restate `SplChainPre*SelfAuth` already exported by the DeclExt the file imports, and 13 L restate `VaultBookNV`. Dups: #291 / #295 addenda (≈ −80 Audit, −240 Proofs). `RefinesClose` is dead.
 
