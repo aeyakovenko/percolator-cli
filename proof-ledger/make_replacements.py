@@ -4175,6 +4175,25 @@ add("TypedGovernanceSpecs.gov_participation_risk_free", ["AbstractGovernanceSpec
 # Checker before (at 41b111c): 18 same, 8 changed, 26 missing-unreviewed, 186 ok, 522 WEAKER; after: 18 same, 0 changed,
 # 0 missing-unreviewed, 213 ok, 529 WEAKER (= 6077f2b).
 
+# ---------------- 0bbaffa..9164c2e (Core-DSL-Cranks: 8745a04 H1 Ops 9 / 21 / 25 -> shared Impl.payoutHandler raw
+# Query.CpiUpdate2 + PDA SplTransferCall (Impl/VaultPayoutsDsl.lean; handle* := runVault7 / runReward7); 6319cf4 H2 Proofs /
+# Verify re-proofs + Core ELF 115,136 7175df5d -> 115,184 72d6df20; 9164c2e AUDIT.md notes) ----------------
+# Review: proof-ledger/REVIEW-9164c2e.md. 23 replacement names went stale (37 rows: 5 changed + 32 missing): all 23 are
+# statement-identical and section-context-identical (proof_ledger index 0bbaffa vs 9164c2e); the only reachable-definition
+# changes are VaultOps.handle{WithdrawInsurance,WithdrawBuffer,ClaimReward} (hand-written SolanaM -> runVault7 / runReward7
+# of Impl.payoutHandler; new PayoutRead / payoutSplCall / payoutHandler / *Handler / runReward7), PromiseCoreDebitFwd.draw
+# (now runVault7 payoutHandler; insurance_draw / buffer_draw stay rfl) and, for the 3 certified_core_* rows,
+# expectedElfSize / expectedSha256Hex. No public theorem statement changed in any touched file (only private helpers added /
+# removed); Core/Audit BufferAndIns is docstring-only. Behaviour: Ops 9 / 25 identical incl. multi-fault (the nonzero-auth
+# check now tests the signer key instead of the market field; conjoined with field = key it is the same predicate, same 102);
+# Op 21 single-fault identical, but its auth checks (102) now precede custody (120 / 112 / 113) and the dest != vault check
+# (109): multi-fault code order changes only. Re-pinned for fingerprints only; verdicts unchanged. Strict restore checked and
+# refused: TypedTokenOwnerPin.core_{withdrawInsurance,withdrawBuffer,claimReward}_ownerPin (payoutHandler_eval_ok_iff exports
+# tok in {SPL, T22} + mint / vault owner = tok, but on Query.Inputs only; the Audit promises carry vaultCustody only under
+# LocalTxSetup + VaultLive + pid != T22, not for any input / SvmState as at 1fe22d9: PARTIAL).
+# Checker before (at 9164c2e): 18 same, 5 changed, 32 missing-unreviewed, 183 ok, 522 WEAKER; after: 18 same, 0 changed,
+# 0 missing-unreviewed, 213 ok, 529 WEAKER (= 41b111c).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
