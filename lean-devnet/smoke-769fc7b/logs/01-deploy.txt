@@ -1,0 +1,7 @@
+Signature: 3gAcrDSDhFhneF3Bp7qYndbfpkBjDqxJy7cXUBMk2NbcwmphAegwv9vLgd755zWmS2MipRzVV6WqDpisXKxfGN4
+== deploy core-new (de9dd95 a505c801 118344 B)
+Program Id: 3cuQhKhBCCjAYtTMKwTkEMvkQExRDR4g3feHSTtFXkHX
+Signature: hZUnJSa9FD4p4bSstMBFJU9vTp4dkURAEDSQJ3vraUyg7eP5ieYVK3siQmepMZeNGkujhcR9cwUU4xVK95gbk8k
+== deploy core-ctl (ee27982 5aa8bb9c)
+Program Id: 6y1vUbeMB3fSPZZmwn5xBnJ9kwqxVJiWbuQpyKkApofy
+Signature: 3NyG6dNM2DSL7TcmF3LpQ6qqVAYBQ87oCRgi2CQ2qCZDE6S6Mt4MLa77bfvMLHbaQAUsYzrcAVLkF9EwXeCyZERY

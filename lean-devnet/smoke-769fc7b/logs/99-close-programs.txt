@@ -1,0 +1,59 @@
+== 2026-12-21T12:09:30Z close programs (devnet)
+main funder before: 1.866362041 SOL
+ctl funder before: 1.627212705 SOL
+-- close core-new(de9dd95) 3cuQhKhBCCjAYtTMKwTkEMvkQExRDR4g3feHSTtFXkHX
+
+Closed Program Id 3cuQhKhBCCjAYtTMKwTkEMvkQExRDR4g3feHSTtFXkHX, 0.305181275 SOL reclaimed
+
+-- close core-ctl(ee27982) 6y1vUbeMB3fSPZZmwn5xBnJ9kwqxVJiWbuQpyKkApofy
+
+Closed Program Id 6y1vUbeMB3fSPZZmwn5xBnJ9kwqxVJiWbuQpyKkApofy, 0.303471475 SOL reclaimed
+
+-- close aux-mock-feed 3aaxXPaAsvLjcBoK7nj5Hftb2zEypzcLQKifchDwRMwz
+
+Closed Program Id 3aaxXPaAsvLjcBoK7nj5Hftb2zEypzcLQKifchDwRMwz, 0.069187675 SOL reclaimed
+
+-- close aux-oracle-adapter J3CWB48BHjRzr7Nez5Uq2V2w4zHr8QkN3enNw4BnV1SP
+
+Closed Program Id J3CWB48BHjRzr7Nez5Uq2V2w4zHr8QkN3enNw4BnV1SP, 0.065005875 SOL reclaimed
+
+-- close aux-oracle-amm-matcher CM9Qk2HXttwYe3Ud886H2gWRvuvenEbTidLLodBSWwd8
+
+Closed Program Id CM9Qk2HXttwYe3Ud886H2gWRvuvenEbTidLLodBSWwd8, 0.091579875 SOL reclaimed
+
+== verify
+3cuQhKhBCCjAYtTMKwTkEMvkQExRDR4g3feHSTtFXkHX: Error: Program 3cuQhKhBCCjAYtTMKwTkEMvkQExRDR4g3feHSTtFXkHX has been closed 
+6y1vUbeMB3fSPZZmwn5xBnJ9kwqxVJiWbuQpyKkApofy: Error: Program 6y1vUbeMB3fSPZZmwn5xBnJ9kwqxVJiWbuQpyKkApofy has been closed 
+3aaxXPaAsvLjcBoK7nj5Hftb2zEypzcLQKifchDwRMwz: Error: Program 3aaxXPaAsvLjcBoK7nj5Hftb2zEypzcLQKifchDwRMwz has been closed 
+J3CWB48BHjRzr7Nez5Uq2V2w4zHr8QkN3enNw4BnV1SP: Error: Program J3CWB48BHjRzr7Nez5Uq2V2w4zHr8QkN3enNw4BnV1SP has been closed 
+CM9Qk2HXttwYe3Ud886H2gWRvuvenEbTidLLodBSWwd8: Error: Program CM9Qk2HXttwYe3Ud886H2gWRvuvenEbTidLLodBSWwd8 has been closed 
+buffers main: 1 rows
+buffers ctl: 1 rows
+== 2026-12-21T12:10:08Z sweep ctl funder 6G1T4Lnro3T7dvCGi88Fhbukb3DzsgqiUTMqQumw8yrn -> main funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+
+Signature: 3sqDnYgXQKPM8QySApe2Vd8KBRMUgjnKnH9m8DUm5YRVoJo669kZ1JNNp6XvDMRRHEy4euDRA4Y2NG5WzJhruUwN
+
+ctl funder after: 0 SOL
+main funder after: 4.327970921 SOL
+buffers with authority 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o:
+
+Buffer Address                               | Authority                                    | Balance
+
+buffers with authority 6G1T4Lnro3T7dvCGi88Fhbukb3DzsgqiUTMqQumw8yrn:
+
+Buffer Address                               | Authority                                    | Balance
+
+== 2026-12-21T12:22:26Z close short-side programs (devnet)
+-- close core-new2(de9dd95) Akk7MaA1vBLWtEUPLppCu8BknfSHiCKuYzNXA1zwQQct
+Closed Program Id Akk7MaA1vBLWtEUPLppCu8BknfSHiCKuYzNXA1zwQQct, 0.305181275 SOL reclaimed
+-- close core-ctl2(ee27982) G6SqFRgwUz9dwLbyyhi1WhDutPYVcuHWvKETKhbCzyoJ
+Closed Program Id G6SqFRgwUz9dwLbyyhi1WhDutPYVcuHWvKETKhbCzyoJ, 0.303471475 SOL reclaimed
+Akk7MaA1vBLWtEUPLppCu8BknfSHiCKuYzNXA1zwQQct: Error: Program Akk7MaA1vBLWtEUPLppCu8BknfSHiCKuYzNXA1zwQQct has been closed
+G6SqFRgwUz9dwLbyyhi1WhDutPYVcuHWvKETKhbCzyoJ: Error: Program G6SqFRgwUz9dwLbyyhi1WhDutPYVcuHWvKETKhbCzyoJ has been closed
+buffers with authority 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o: 0 buffer(s)
+buffers with authority FhbdGdxQH1pBuoKtwoVW29Qb32WTffT9QGFc5wbkPpXy: 0 buffer(s)
+== sweep ctl2 funder FhbdGdxQH1pBuoKtwoVW29Qb32WTffT9QGFc5wbkPpXy -> main
+Signature: 56Q67bohxzCQPuE1V35PD6AQcVeNkf38RiY1yG21ijdJwHGaSZZnUao3X1pHGWswCMsPf51WaVoHHTTN9jVbDYap
+ctl2 funder after: 0 SOL
+ctl funder (first) after: 0 SOL
+main funder FINAL: 4.122435701 SOL

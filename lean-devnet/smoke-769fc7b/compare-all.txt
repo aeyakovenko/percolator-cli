@@ -1,0 +1,34 @@
+== tr (rows-tr-new.json vs rows-tr-ctl.json)
+INFO-DIFF B3.effect
+  new: victim leg after probe: side long raw 2000000 posPnl 0 lockedMm 5000000 lastRefresh 535489624
+  ctl: victim leg after probe: side long raw 2000000 posPnl 0 lockedMm 5000000 lastRefresh 535489627
+rows 97/97: 91 identical, 0 different outcome, 1 info rows differ; new pass 91 fail 0; ctl pass 91 fail 0
+== liq (rows-liq-new.json vs rows-liq-ctl.json)
+rows 63/63: 54 identical, 0 different outcome, 0 info rows differ; new pass 54 fail 0; ctl pass 54 fail 0
+== liq2 (rows-liq2-new.json vs rows-liq2-ctl.json)
+INFO-DIFF P1.fee
+  new: fee to GvJwRx…: 0.470000
+  ctl: fee to G3baTB…: 0.470000
+INFO-DIFF P2.fee
+  new: fee to G1MiCP…: 0.470000
+  ctl: fee to 9JKiNP…: 0.470000
+INFO-DIFF P3.fee
+  new: fee to CNuPJe…: 0.470000
+  ctl: fee to 7mVZjV…: 0.470000
+rows 89/89: 82 identical, 0 different outcome, 3 info rows differ; new pass 81 fail 1; ctl pass 81 fail 1
+== keeper (rows-keeper-new.json vs rows-keeper-ctl.json)
+rows 56/56: 26 identical, 0 different outcome, 0 info rows differ; new pass 26 fail 0; ctl pass 26 fail 0
+== pay (rows-pay-new.json vs rows-pay-ctl.json)
+rows 102/102: 100 identical, 0 different outcome, 0 info rows differ; new pass 100 fail 0; ctl pass 100 fail 0
+== wd (rows-wd-new.json vs rows-wd-ctl.json)
+rows 68/68: 67 identical, 0 different outcome, 0 info rows differ; new pass 67 fail 0; ctl pass 67 fail 0
+== dep (rows-dep-new.json vs rows-dep-ctl.json)
+rows 89/89: 89 identical, 0 different outcome, 0 info rows differ; new pass 89 fail 0; ctl pass 89 fail 0
+== journey (rows-new.json vs rows-ctl.json)
+DIFF S0.code: new true:a505c80150f9dc4b restZero=true auth=<key> | ctl true:5aa8bb9c421dd0b1 restZero=true auth=<key> | on-chain code sha256 == the local ELF, rest zero, upgrade authority = the smoke funder
+DIFF M20.cpi: new true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 786 of 597637 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2999 of 599850 compute units","Program <key> failed: invalid instruction data"] | ctl true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 757 of 597637 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2970 of 599850 compute units","Program <key> failed: invalid instruction data"] | the matcher program IS invoked (core read the bound key)
+rows 126/126: 113 identical, 2 different outcome, 0 info rows differ; new pass 115 fail 0; ctl pass 115 fail 0
+== w0 (rows-w0-new.json vs rows-w0-ctl.json)
+rows 4/4: 4 identical, 0 different outcome, 0 info rows differ; new pass 4 fail 0; ctl pass 4 fail 0
+== short (rows-short-new2.json vs rows-short-ctl2.json)
+rows 39/39: 29 identical, 0 different outcome, 0 info rows differ; new pass 29 fail 0; ctl pass 29 fail 0

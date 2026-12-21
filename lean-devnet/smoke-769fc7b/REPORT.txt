@@ -1,0 +1,206 @@
+DEVNET SMOKE of percolator-lean de9dd95 (Core Op 12 Liquidate on the #128 DSL, Impl/LiquidateDsl.lean; the hand-written
+handleLiquidate is deleted). Run as smoke-769fc7b. New = de9dd95, CONTROL = the ee27982 core (5aa8bb9c, frozen-ee27982, hand-written
+Op 12). 2026-12-21, Helius devnet RPC, DEVNET ONLY. The first session died in the 06:47Z reboot; this run finished it.
+New and control ran off separate fresh devnet funders.
+
+VERDICT: PASS. Across 650+ vectors per core, no outcome changed between new and control, and nothing new was accepted.
+- Op 12 vectors: 190 of 191 pass on both cores (liq.ts 54/54 + liq2.ts 81/82 + keeper.ts 26/26 + shortside.ts 29/29), every
+  outcome identical. The one miss is a liq2 expectation miss (my bed), the same on both cores (see 7).
+  Long AND short victims are covered; shortside.ts ran on a second pair of fresh program ids, with its own fresh ctl funder.
+- KEEPER REPLAY: 26/26 on both cores, identical, NO new reject. The replay uses the mainnet keeper's own planner (src/lean,
+  identical to master) and the keeper's instruction-building lines (liquidationIxs verbatim), with the keeper key as fee payer,
+  liqOwner and fee-ATA owner:
+    mode-1 SLICE with the taker's other leg refreshed and trailing; unload to an OracleAmm (Op 23); whole-leg takeover + unload;
+    mode-0 bankruptcy with a refreshLegProbe sibling; mode 0 that leaves a dead leg; ClearDeadLeg; RECYCLE (Op 6).
+  All 5 keeper.ts liquidations: on-chain rawClose, fee and buffer charge equal the keeper's prediction ("prediction MATCH")
+  on both cores. shortside.ts adds 3 keeper-planned SHORT liquidations (mode 0 + 2 x mode 1): rawClose and fee match. 2
+  bufferPaid "differs" rows are a script artifact, identical on both cores (see 7).
+  NOT replayed: the unload's mode-1 CLOSE fill. The AMM never held opposite inventory, so every unload was a mode-4 fill.
+- The predicted DSL reorder does NOT appear for Op 12, and should not. The new liqStateQuery checks owner -> size == -> magic
+  per account, the same order as the old checkOwnedMagic. So an oversize zeroed program-owned account is InvalidAccountData on
+  both cores, in the victim, market, dex and liqPfl slots.
+- Alias reject: every alias of the 7-account prefix returns 109 on both cores (12 pairs), and so do the liqPfl / liqOwner dups
+  (7 cases). It NEVER rejected a valid liquidation. 9 alias-adjacent valid shapes land on both cores: fee payer == liqOwner,
+  liqTok owned by the victim's owner, liqTok == the funder's token account, a self-takeover, a repeated trailing market, the
+  primary market repeated as trailing, the appendLegMarkets shape, mode 0 with 9 accounts, mode 0 10-byte. The keeper
+  replay adds fee payer == liqOwner == ATA owner on every liquidation.
+- New trade vectors (trade.ts, rerun in full; 91/91 on both cores, identical):
+    R14: ownerS == ownerL across two portfolios is accepted. R15 (ownerS == pflS, a dup of a non-ownerL slot) returns 109.
+    R16-R23 / F5t-u: Op 11 / Op 10 header rejects WITH a trailing account return the same codes as without one.
+- Regression, every outcome identical: journey + Ops 14 / 22 115/115, word-0 4/4, payouts 9 / 21 / 25 100/100,
+  deposits 89/89, Op 7 67/67. Conservation (Dex V == SPL == C+I+R+Rew+B, tokens == minted,
+  Dex.totalCapital == sum(capital + lockedMm)) held at every checkpoint of every script on both cores.
+- CU: Op 12 costs more on new. Mode 1 is +88..+90 (+1.6%) and mode 0 is +88..+89 (+3.2%), on both sides. The mode-0 path
+  that empties the buffer (WINDDOWN) is +80. Every other op has delta 0: Op 11 / 10 / 23 / 6 / 7 / 8 / 9 / 13 / 14 / 21 / 22 / 24 / 25.
+  No log line differs.
+- Our certified bytes are the upstream pin: 118,344 B, sha256 a505c801… (TypedCertifiedCore at c2bc8cd4, #257). So unlike
+  ee27982, de9dd95 REPRODUCES.
+
+================================================================ 1. BYTES
+elf-de9dd95-strict.log: 32 CERTIFIED + ELF-DONE in our strict tree. Copies are in /home/ubuntu/build-tree/frozen-de9dd95.
+  percolator.so 118344 B a505c80150f9dc4b…  == the upstream pin; CHANGED vs ee27982 (5aa8bb9c, 117680 B)
+  the other 7 programs: elf/SHA256SUMS. Diffed against smoke-ee27982/elf/SHA256SUMS: only the percolator.so line differs.
+ee27982..de9dd95 touches the core ELF only through Op 12: 44bccfdb / 5bb943d7 wire LiquidateDsl and delete handleLiquidate;
+c2bc8cd4 pins the certified 118344 B ELF. 9c8482e2 "alias reject" and the rest are proofs, audit text and other modules.
+
+================================================================ 2. SOURCE -> PREDICTION
+Old: LiquidateBaseAccs.unpack (dup -> 109) -> mode <= 1 (103) -> writable x3 -> checkOwnedMagic dex / mkt / pfl
+     (owner -> size == -> magic) -> dexMismatch x2 -> checkDexVaultAndMint -> liqTok != vault (109) -> ACTIVE (101) -> oracle.
+New: withPrefixFlat 7 (dup -> 109) -> mode <= 1 -> liqStateQuery: writable x3 -> per account owner -> size == -> magic ->
+     pairwise dex / mkt / pfl != (109) -> dexMismatch x2 -> ACTIVE (101) -> liqCustodyQuery (token program, mint 112,
+     vault 113, owners 120, liqTok != vault 109) -> oracle.
+     The economics (computeLiqPlan, settle, fee CPI, mode 1 / mode 0 branches) are line-for-line the old body.
+Differences are therefore ordering only: status now comes before custody. That changes the result only when two faults are
+present at once. No single fault changes its code, and the oversize class is IAD on both (size before magic in both).
+=> predicted: identical. Observed: identical.
+
+================================================================ 3. DEPLOYMENT (fresh ids, devnet; ALL CLOSED at the end)
+new core (de9dd95 a505c801):   3cuQhKhBCCjAYtTMKwTkEMvkQExRDR4g3feHSTtFXkHX  (deploy hZUnJSa9…, authority = main funder 43mLgJQZ…)
+ctl core (ee27982 5aa8bb9c):   6y1vUbeMB3fSPZZmwn5xBnJ9kwqxVJiWbuQpyKkApofy  (deploy 3NyG6dNM…, authority = fresh ctl funder 6G1T4Lno…)
+  Both were deployed at 06:37Z by the first session. After the reboot, `solana program dump` matched both to the local ELFs
+  byte for byte, so they were reused (neither was ever closed).
+aux, shared by both cores (keeper replay only; ctx and adapter cfg are per core and pin the core program id):
+  mock CUSTOM feed  3aaxXPaAsvLjcBoK7nj5Hftb2zEypzcLQKifchDwRMwz  mock_feed.so (sbpfv3 build) d046334c…
+  oracle_adapter    J3CWB48BHjRzr7Nez5Uq2V2w4zHr8QkN3enNw4BnV1SP  63d0b133… (de9dd95 build)
+  oracle_amm_matcher CM9Qk2HXttwYe3Ud886H2gWRvuvenEbTidLLodBSWwd8 2a227b13… (de9dd95 build)
+short-side delta run, a second pair of fresh ids (logs/03-deploy-shortside.txt):
+  new2 (de9dd95 a505c801) Akk7MaA1vBLWtEUPLppCu8BknfSHiCKuYzNXA1zwQQct (authority = main funder)
+  ctl2 (ee27982 5aa8bb9c) G6SqFRgwUz9dwLbyyhi1WhDutPYVcuHWvKETKhbCzyoJ (authority = a fresh ctl2 funder FhbdGdxQ…, 1.2 SOL from main)
+logs/01-deploy.txt, 02-aux-deploy.txt, 03-deploy-shortside.txt, 99-close-programs.txt: all 7 programs are closed ("has been
+closed"), and the buffer listings for all three funders show 0 buffers. Both ctl funders were swept back to 0. id.json was
+not used.
+KEY HYGIENE NOTE: the first aux deploy attempt used solana-cli 2.1, and devnet rejected its sbpf version. That attempt printed
+the seed phrase of its EPHEMERAL deploy buffer into the session output. The buffer (0.0515 SOL) was closed right away
+(`program close --buffers`). The phrase is in no committed file; logs/02-aux-deploy.txt filters 12-word lines. The retry used
+agave 4.4.1. No funder or program key was printed.
+
+================================================================ 4. OP 12 VECTORS (identical on both cores)
+liq.ts (first session; both sides ran fully, 54/54, 63 rows, 0 diffs; reused). Markets imBps 500 / mmBps 250 / liqFee 25 bps /
+maxMove 40 / maxFrontBps 5000. Victims long 2 units at $100.
+  healthy (Vh $30) mode 0 / mode 1 -> 116 | solvent under-MM mode 0 -> 103 (mode gate)
+  mode 1 takeover at a fresh mark (95.10): fee = floor(ceil(2 x mark) x 25 bps) = 0.475500 exactly to the liquidator token;
+     victim flat, taker LONG, OI unchanged
+  taker IM -1 (9.509999) -> 107; exactly IM (9.510000) -> OK, and the taker lands exactly at IM (4.755 + 4.755 = 9.510)
+  fee cap: a $10 victim pays fee 0.200000 = its whole remaining capital, below the uncapped fee
+  #107 partial: slice 2 of 10 (remainder under MM) -> 103; slice 7 of 10 (remainder 3 healthy) -> OK
+  rejects: mode 2 103; liqOwner unsigned MissingRequiredSignature; stranger liqOwner 111; liqPfl == victim 109; mode 1 with 7
+     accounts NotEnoughAccountKeys; liqTok == vault 109; dex == mkt 109; pfl == mkt 109; wrong vault 113 / mint 112 / token
+     program 120; read-only x3 IAD; other Dex 127; no leg 125
+  stale oracle 106; StartWindDown -> mode 1 / mode 0 101
+  bankrupt MK2 (-6%): mode 1 -> 107; mode 0 keeper shape OK: buffer 50 -> 48, adl short 1e9 -> 666666666, oi 6 -> 4;
+     legacy 1-byte [12] OK: buffer -> 46, adl -> 333333333
+  fronting: a winner refresh fronts 12 from insurance (ins 50 -> 38, insFronted 12; maxFrontBps 5000). A later mode 0
+     (multi-leg Vml with the sibling refresh + trailing) repays it (ins -> 50, fronted 0). Without the sibling -> 122.
+  Insurance never paid bad debt directly in any vector. In every mode 0 here with insurance present (MK2 50, shortside MK 50),
+  the buffer paid and insurance stayed unchanged; insurance only FRONTS winners. Both cores agree.
+  NOT covered: a buffer-exhausting bankruptcy WITH insurance present (MKW had none). That this cannot draw on insurance is a
+  reading of the source (settleAndRefreshLeg: buffer, then ADL / wind-down), not a vector.
+liq2.ts (this run; 81/82 on both cores; rows identical):
+  X mode 0 matrix on a bankrupt victim: read-only dex / mkt / pfl IAD; wrong vault 113; wrong mint 112; token program System 120;
+    other-Dex victim 127; flat portfolio 125
+  X aliases of the prefix -> 109 on both: dex==mkt, dex==pfl, mkt==pfl, tok==vault, tok==mint, tok==dex, tok==pfl, mint==vault,
+    vault==tokProg, tok==tokProg, tok==mkt, mint==dex
+  XO owner / size / magic: victim oversize / undersize program-owned -> IAD; System-owned -> IllegalOwner; another Market as
+    victim -> IAD; Portfolio as market -> IAD; oversize market / dex -> IAD; System-owned dex -> IllegalOwner; DEX2 as dex -> 127;
+    mode 1 on a bankrupt victim -> 107
+  L mode-1 slots (solvent victim): liqPfl oversize / undersize / a Market -> IAD; System-owned -> IllegalOwner; liqPfl == dex /
+    mkt / victim / liqTok -> 109; liqOwner == liqPfl / liqTok / victim -> 109; liqPfl read-only IAD; liqPfl of another Dex 127;
+    stranger-owned liqPfl 111; liqOwner unsigned MissingRequiredSignature
+  P positive controls (all OK on both): fee payer == liqOwner; liqTok owned by the victim's owner (fee 0.47 lands there);
+    liqTok == the funder's token account (also the deposit source); self-takeover (liqOwner == victim owner); multi-leg with
+    trailing [MK2, MK2] and with [MK, MK2]; appendLegMarkets shape; mode 0 with liqPfl + liqOwner appended (9 accounts);
+    mode 0 10-byte. Negatives: no sibling refresh -> 122; sibling refreshed but not trailing -> 122.
+  W mode 0 with bad debt (~$2) > buffer ($1): OK, buffer -> 0 and the market enters WINDDOWN in the same instruction (status 1,
+    oi long 2 -> 0). Then mode 0 / mode 1 there -> 101. Stale oracle -> 106 in both modes.
+
+================================================================ 5. KEEPER REPLAY (keeper.ts; 26/26 on both cores, rows identical)
+What the mainnet keeper sends was read from scripts/_lean-liquidator.ts and from the live process's environment (LEAN_MANIFEST
+only, so every knob is at its default: no ComputeBudget price ix, setComputeUnitLimit 400000 + nonce, a shared takeover
+portfolio, slices on, safety 100 bps, UNLOAD on (OracleAmm), RECYCLE on).
+The replay plans with the keeper's own library (evaluatePortfolio / planTick / planTakeoverSlice / planUnload / planDeadLegs /
+planCapital). Its builders are VERBATIM copies of liquidationIxs / doUnload / doDeadLegs / doCapital. Each tx is simulated
+first, then sent with sendTx from the keeper key, which is fee payer, liqOwner and fee-ATA owner. The fee ATA is created
+idempotently at start, as a --live start does. Bed per core: MKA is driven by an OracleAdapter on a mock CUSTOM feed, and an
+OracleAmm ctx is bound to an LP portfolio ($5000). MKB / MKC / MKD use a manual oracle. A price driver pushes every oracle
+before each tick.
+  K0   fee ATA created (idempotent ix, keeper key)                                      OK
+  K1.t1 mode 1 SLICE: Vbig 10 units -> reqQty 7272386 into TK ($40). TK's other leg (MKB short) gets RefreshLeg + trailing.
+        Prediction MATCH (rawClose 7272386, fee 1.729009). Va UNSERVED in the same tick (no capital left: keeper alarm, no tx).
+        Unload of the slice to the OracleAmm: mode 4, 2 RefreshLeg + TradeWithMatcher + trailing MKB.         OK
+  K1.t2 Va whole-leg takeover (MATCH, fee 0.4755) + unload (3 RefreshLeg + TradeWithMatcher)                   OK
+  K1.t3 quiet tick -> RECYCLE 2.204509 from the fee ATA into TK (Op 6 signed by the keeper key)                 OK
+  K2.t1 Vpb bankrupt on BOTH legs alone (-8%): mode 0 on MKB with sibling refreshLegProbe(MKC) + trailing; MATCH
+        (buffer paid 0.98). Firewall RefreshLeg of cpBL in the same tick.                                       OK
+  K2.t2 the other leg (MKC), mode 0 alone (MATCH, buffer paid 11.00)                                           OK
+  K2.t3 ClearDeadLeg of cpC (its side's oi went to 0)                                                          OK
+  K3.t1 VdL mode 0 (the only long on MKD; MATCH, buffer 1.99) leaves VdS's short DEAD (oi 0/0, raw 0/2000000)   OK
+  K3    Liquidate on the dead leg (sibling refreshed + trailing), mode 0 and mode 1 -> 115 on both (raw vectors; the keeper never
+        sends these)
+  K3.t2 keeper ClearDeadLeg of VdS                                                                             OK
+  conservation after every phase                                                                               OK
+Planner / builder fidelity: the replay imports the worktree's src/lean, which matches master (git diff --stat smoke-769fc7b
+master -- src/lean scripts/_lean-liquidator.ts scripts/_lean-lib.ts is empty). liquidationIxs is copied verbatim. doUnload,
+doDeadLegs and doCapital keep the keeper's instruction-building lines, but their control flow is condensed: no backoff, budget,
+alarm throttling or replanRest.
+NO new reject on any keeper shape. The pre-reboot liq.ts "KEEPER SHAPE" rows used the funder as payer and a non-ATA token
+account. keeper.ts closes that gap, and P1 (fee payer == liqOwner) passes too.
+
+================================================================ 5b. SHORT SIDE (shortside.ts; 29/29 on both cores, rows identical)
+Mark +6% (106.00); victims SHORT 2 units at $100.
+  healthy short, mode 0 / mode 1 -> 116 | solvent under-MM short, mode 0 -> 103
+  taker holding a LONG on the market (Tlong) -> 121 (side gate: liqSide must be flat or the victim's side)
+  mode 1 takeover (fee payer == liqOwner): fee 0.530000 = floor(ceil(2 x 106) x 25 bps) exactly; victim flat; taker SHORT; OI same
+  #107 on a 10-unit short ($80): slice 2 -> 103; slice 7 -> OK, remainder 3
+  bankrupt short: mode 1 -> 107; mode 0 -> OK (buffer 50 -> 48, oi 26 -> 24, adl LONG side 1e9 -> 923076923, insurance 50 unchanged);
+    legacy 1-byte -> OK (buffer -> 46, adl long -> 846153846)
+  bad debt (~$2) > buffer ($1) on a short: buffer -> 0, the market enters WINDDOWN in the instruction
+  keeper planner (planTick / planTakeoverSlice, keeper key = payer = liqOwner = ATA owner, liquidationIxs lines): Sbk3 mode 0,
+    Ss2 and Ss3 mode 1, all OK
+  conservation before and after: OK
+
+================================================================ 6. CU (cu.mjs -> cu.json, cu-table.txt; 176 successful pairs)
+"core" = the core's top-level invocations summed; "last" = the Liquidate instruction alone.
+  Op 12 mode 1 whole-leg takeover   5694 vs 5604  +90 (+1.6%)   (fee-capped 5865 vs 5775 +90)
+  Op 12 mode 1 slice (#107 partial) 6228 vs 6140  +88           keeper slice 6679 vs 6591 +88
+  Op 12 mode 1 multi-leg (trailing) 6292..6329 vs 6202..6239  +90
+  Op 12 mode 0 bankrupt             2865 vs 2776  +89 (+3.2%)   legacy 1-byte +89; 9 accounts 2928 vs 2839 +89
+  Op 12 mode 0 with probe sibling   3246 vs 3157  +89
+  Op 12 mode 0 emptying the buffer  2729 vs 2649  +80
+  unchanged-op baselines, delta 0 on all 153 non-Op-12 pairs except journey M20 (below): Op 11 open 4176, Op 23 unload
+    10363 / 11611 (with refreshes), Op 6 recycle 1755, Op 10 refresh 1317, Op 13 ClearDeadLeg 1326, and every trade / payouts /
+    withdraw / deposits / w0 / journey pair.
+  journey M20 (TradeWithMatcher into Memo, failing at the matcher) shows a whole-tx delta of +29 (2999 vs 2970). It is all in
+    Memo's own CU (786 vs 757 for random-key bytes). The core's share is 2213 on both.
+  short side (cu-short.json, the Liquidate instruction alone): mode 1 5712 vs 5622 +90; slice 6254 vs 6166 +88; mode 0 2878
+    vs 2790 +88; legacy +88; WINDDOWN path 2739 vs 2659 +80; keeper-planned mode 1 5712 / 5893 +90, mode 0 +88.
+  log-diff.txt: no log differences.
+
+================================================================ 7. NOTES / SCRIPT RUNS THAT DO NOT COUNT
+- liq2 X9 (Vbk on MKW, where it has no leg): expected 125, got 106 on both cores. The MKW oracle was stale by then (my bed), and
+  the oracle check precedes the leg lookup in both handlers.
+- logs/run1-liq/: the first session's first liq run had 4 bed misses (122 on second-market opens before withLegRefresh, and a
+  125 that followed), identical on both cores. It was fixed and rerun (rows-liq-*.json).
+- logs/run1-trade-interrupted/: the trade run the reboot killed at B1 (64 rows, identical so far). Rerun in full.
+- logs/run2-keeper/: the second keeper run, new core only, 26/26. Vpb's sibling was refresh-kind at -6%, so phase 2 moved
+  to -8% to get the probe shape. The first keeper run (a bed sizing bug: two opens 107 on deposits 1 bp short; then 125 on the
+  dead-leg vectors) was overwritten when I archived run 2.
+- logs/run1-short/: the first shortside run had a bed bug. Tlong was opened against cp, which was already long, so that open
+  hit 121 and Tlong stayed flat; T0 then landed and T1 found the leg gone. Identical on both cores. Fixed (Tlong vs cpS) and
+  rerun.
+- shortside K.t1 Ss2 / Ss3 "prediction differs": only bufferPaid. My replica reads cumBadDebtPaid from the tick's snapshot,
+  taken before Sbk3's mode 0 in the same tick paid 2.0. The keeper itself re-reads the market after a mode 0 (replanRest),
+  which the replica omits. rawClose and fee match.
+- The journey compare shows 2 "different" rows that only carry numbers: S0.code (the code sha, as expected) and M20 (Memo CU).
+
+================================================================ 8. DEVNET SOL
+main funder 43mLgJQZ… 5.729295526 SOL before the first session (preBalance of its first tx, 06:37Z) -> 4.122435701 SOL after
+all closes and both ctl sweeps: 1.607 SOL SPENT for both sessions.
+  first session (deploys, liq x2, trade x2 interrupted, ctl funder 2.5 SOL): ~0.42
+  this run (trade x2, liq2 x2, keeper x3, 5 regression suites x2, aux deploys): ~0.98
+  short-side delta run (2 deploys, shortside x2 twice): ~0.21
+Almost all of it is rent left in the test accounts (Dex / Market / Portfolio / ctx / cfg / feed / token accounts owned by the now
+closed programs). Program rent was reclaimed: 7 closes, 1.443 SOL. The keeper key was swept back each run.
+
+Files: REPORT.txt, liq.ts, liq2.ts, keeper.ts, shortside.ts, cu-short.json, trade.ts, payouts.ts, smoke.ts, w0.ts, deposits.ts, withdraw.ts, run.sh, aux.json,
+cmp.mjs, cu.mjs, cu.json, cu-table.txt, log-diff.txt, compare-all.txt, elf/SHA256SUMS (+ aux), elf-de9dd95-strict.log,
+rows-*.json, bed-*.json, logs/.
