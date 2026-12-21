@@ -4156,6 +4156,25 @@ add("TypedGovernanceSpecs.gov_participation_risk_free", ["AbstractGovernanceSpec
 # Checker before (at 6077f2b): 18 same, 1 changed, 1 missing-unreviewed, 211 ok, 529 WEAKER; after: 18 same, 0 changed,
 # 0 missing-unreviewed, 213 ok, 529 WEAKER (gov_participation_risk_free moves from same to a reviewed EQUIVALENT row).
 
+# ---------------- 6077f2b..41b111c (p6-ins: 78f1b16 Insurance/Audit Half 1; 8bcaf2f PROGRAM CHANGE #252: depositNav
+# requires insFronted == 0 for kind 0 (PErr.nonzeroState 119, replaces the fronted <= maxF / 103 cap) and depositMintShares
+# loses the half-amount branch; 66ae3d2..41b111c Audit/InsuranceCpi + Proofs + AUDIT.md + insurance ELF 29,352 d7bb33e1 ->
+# 28,672 c4d66534) ----------------
+# Review: proof-ledger/REVIEW-41b111c.md. 30 replacement names went stale (34 rows: 8 changed + 26 missing): all 30 are
+# statement-identical and section-context-identical (stalediff 6077f2b vs 41b111c); the only reachable-definition changes are
+# InsuranceModule.depositNav / depositMintShares (BPS_DEN and satAdd64 no longer reached from the deposit path) and, for
+# withdraw_zero_checked, withdraw_cpi_checked and certified_insuranceModule_withdraw_sound, expectedElfSize / expectedSha256Hex. The Verify edits (AbstractInsuranceSpecs
+# +/-90) are inside private depositNavOfRun / mintOfRun (gain a `fronted = 0` conjunct, internal) and proof bodies; the private
+# withdrawalKRun statement behind compiled_withdraw_* is byte-identical (67 lines) and handleWithdrawK is unchanged. The
+# re-pinned theorems state the same facts about the new deposit handler, whose accept set is a subset of the old (only
+# insFronted > 0 deposits now reject), so backward rows stay true as stated and forward rows (withdraw / request / cancel /
+# close) reach depositNav only through dispatch: re-pinned, verdicts unchanged. Strict restore checked and refused for the
+# insurance WEAKER rows (insModule_deposit_fresh_receipt_requires_signer, insModule_withdraw_share_burn, compiled_deposit_
+# min_shares_floor, ins_cancel_effect, insRequest_receipt_ni, ...): the new Insurance/Audit promises hold only for serialized
+# chain txs under LocalTxSetup + InsLive, not for any input / SvmState, and Withdraw states books only when payout = 0: PARTIAL.
+# Checker before (at 41b111c): 18 same, 8 changed, 26 missing-unreviewed, 186 ok, 522 WEAKER; after: 18 same, 0 changed,
+# 0 missing-unreviewed, 213 ok, 529 WEAKER (= 6077f2b).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
