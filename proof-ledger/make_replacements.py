@@ -4458,6 +4458,70 @@ for _old, _pins, _why in [
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, _n + _pins, _v, _S2 + _why + "|| prior: " + _r[:600])
 
+# ---------------- a3360a7..177abcb (#254 Reward bidder exit: forward Settle / Claim, RewardLedgerReachable,
+# CrossAudit fee-funded Start). Review: proof-ledger/REVIEW-177abcb.md. Checker BEFORE re-pin at 177abcb: 18 same,
+# 0 changed, 0 missing-unreviewed, 213 ok, 529 WEAKER (RewardModule / Core / Verify / manifest untouched; no ledger
+# row's pinned def moved). Strict restores: NONE. Scripted name-stripped match: 529 WEAKER baseline statements vs
+# the 169 new / changed public theorems in range: 0 hits (positive control 18 / 18 SAME). By reading against the
+# 1fe22d9 defs (CompleteRewardDbStep / OpenRewardDbStep): the new promises add LocalTxSetup (Nodup metas), classic
+# SPL non-native accounts (splIsNative = 0, so no wSOL), and RewardReachable has no donation / revert / foreign /
+# other-cfg step; RewardLedger has no targetBacking / RewardDbCustody (old RewardDbInv / CompleteRewardDbInv). Verdicts
+# unchanged; the S14 rows are re-reasoned and pinned to the new names.
+_R = "Percolator.Reward.Proofs."
+_S3 = "177abcb #254 re-review (REVIEW-177abcb.md): NOT restored. "
+_NV = ("RewSplSrcReady / RewSplDstReady require splIsNative = 0 on escrow and sink, so the native wSOL dead-sink "
+       "(burnMode 1's reason to exist, #147) is outside the promise and its NV. ")
+_TR = ("RewardReachable (genesis / advanceSlot / any-cpi Start / Op 1-4 on this cfg under LocalTxSetup + 3 vault-alias "
+       "exclusions) has no donation, revert, foreign-program or other-cfg step, and RewardLedger lacks the 1fe22d9 "
+       "RewardDbInv.targetBacking (escrow >= active totalBids) and RewardDbCustody (PDA derived / off-curve, vault + escrow "
+       "owner / delegate / closeAuth / initialized). ")
+for _old, _pins, _why in [
+    ("TypedRewardClaimTail.handleClaimQuote_exists", [_R + "claimQuoteForwardLiveness_proved"],
+     "Forward chain-level claim with exact batchPayoutNat, reap, rent refund and frame, but adds LocalTxSetup and classic "
+     "SPL non-native vault / dest readiness over the any-ValidSerializedInput SvmState baseline. "),
+    ("TypedRewardClaimTail.claimTail_zero_succeeds", [_R + "claimQuoteForwardLiveness_proved"],
+     "pay = 0 arm is the chain-level conjunct of the forward claim (dust, reap, frame) under LocalTxSetup; the tail-level "
+     "any-state form is not stated. "),
+    ("TypedRewardClaimTail.reward_claim_quote_liveness_and_solvency", [_R + "reachableClaimQuoteForwardLiveness_proved",
+                                                                        _R + "rewardLedgerReachable_proved"],
+     "Closest candidate: reachable compiled ledger supplies the budget premises (the baseline also took SPL / PDA inputs). "
+     "Still adds LocalTxSetup and a non-native vault; the model Reach of the baseline admits steps RewardReachable lacks. " + _TR),
+    ("TypedCertifiedRewardModule.certified_rewardModule_claim_payment_exists", [_R + "claimQuoteForwardLiveness_proved"],
+     "Forward claim over RewardModule.dispatch, not the certified ELF entry (no TypedCertified bridge); LocalTxSetup added. "),
+    ("TypedRewardBurnReachable.completeRewardDbTrace_claimQuote_liveness", [_R + "reachableClaimQuoteForwardLiveness_proved"],
+     _TR),
+    ("TypedRewardAccountDbOpPres.verifiedRewardDbTrace_claimQuote_liveness", [_R + "reachableClaimQuoteForwardLiveness_proved"],
+     _TR),
+    ("TypedRewardOpenTrace.openRewardDbTrace_claimQuote_liveness", [_R + "reachableClaimQuoteForwardLiveness_proved"],
+     "Old trace is open-world (foreign steps + real linked Core). " + _TR),
+    ("TypedRewardSettleAndTrace.handleSettleEpoch_exists", [_R + "settleEpochForwardLiveness_proved"],
+     "Forward Settle with exact quotePaid, escrow / supply / sink deltas and account frame, but LocalTxSetup + classic SPL. "
+     + _NV),
+    ("TypedRewardSettleAndTrace.reward_settleEpoch_dispatch_exists", [_R + "settleEpochForwardLiveness_proved"],
+     "As handleSettleEpoch_exists. " + _NV),
+    ("TypedRewardBurnReachable.completeRewardDbTrace_settleEpoch_liveness_spl_burn", [_R + "settleEpochForwardLiveness_proved"],
+     "No reachable Settle: totBids <= escrow, mint supply, PDA / SPL readiness and both overflow bounds are premises; "
+     "RewardLedger tracks the quote vault only (no escrow backing). "),
+    ("TypedRewardSinkReachable.completeRewardDbTrace_settleEpoch_liveness_wsol_sink", [_R + "settleEpochForwardLiveness_proved"],
+     "Baseline carries native != 0 (wSOL escrow); the new sink arm requires splIsNative = 0. " + _NV),
+    ("TypedRewardAccountDbOpPres.verifiedRewardDbTrace_settleEpoch_liveness_wsol_sink", [_R + "settleEpochForwardLiveness_proved"],
+     "Native wSOL sink with derived bucket bounds; the new sink arm excludes native and derives nothing. " + _NV),
+    ("TypedRewardAccountDbOpPres.verifiedRewardDbTrace_preserves_inv", [_R + "rewardLedgerReachable_proved"],
+     "CompleteRewardDbInv = accounting + receipts + epochs + custody; RewardLedger covers quoteBacking / pendingBacking / "
+     "receipt sums but not targetBacking or custody. " + _TR),
+    ("TypedRewardExitLiveness.reward_claims_solvent", [_R + "rewardLedgerReachable_proved"],
+     "Content now holds at compiled reachable states (claimed + sum owed <= paid; sum owed <= pending <= vault), but "
+     "the baseline quantifies over every model Reach trace and the new one over LocalTxSetup Reward steps of one cfg. "),
+    ("TypedRewardExitLiveness.reward_epoch_conserved", [_R + "rewardLedgerReachable_proved"],
+     "Ledger gives vault >= buckets only; the per-epoch equality vault + claimed = pot is not stated. "),
+    ("TypedRewardOpenWitnessFull.openRewardDbTrace_full_lifecycle_witness", [_R + "feeFundedLifecycleViaCoreNV_proved"],
+     "Real linked Core Op 21 funds Start, but mkt.rewardAccrued = 40_000 is a fixture: no Core trade earns the fee "
+     "(baseline ran Core.dispatch trade -> fees -> Start -> Bid -> Settle burn -> Claim). "),
+    ("TypedRewardOpenWitness.wStart_exec", [_R + "feeFundedStartEpochViaCoreNV_proved"],
+     "Concrete real-Core Start witness on a seeded market; CoreClaimRewardCpi discharged only on this chain. ")]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _n + _pins, _v, _S3 + _why + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
