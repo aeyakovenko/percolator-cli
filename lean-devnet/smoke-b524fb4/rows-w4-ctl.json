@@ -1,0 +1,2161 @@
+[
+ {
+  "id": "Z1.classic",
+  "ok": true,
+  "what": "Op 0 classic SPL mint, no freeze authority, freeze 0",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3REB51UBUH8hXz2M7YuaP53Vo2xUSpRiApUoKj9GyVwCKzwKYrPV7CzyT2svoAyM6BJ5xaF13zT1D4GoF7mpcDbx",
+  "tag": "OK"
+ },
+ {
+  "id": "Z1.bytes",
+  "ok": true,
+  "what": "Dex: mint, vault PDA, decimals 6, freeze 0, nextMarketId 1, buckets 0; vault = a Token account",
+  "expect": "ok",
+  "actual": "bump 255 dec 6 frz 0 next 1 vault Tokenk 165 B 2039280 lamports; changed 0..3,5..6,8..19,21..68,70..72",
+  "sig": null
+ },
+ {
+  "id": "Z1.norm",
+  "ok": null,
+  "what": "dex bytes (mint / vault masked) sha 113b0622268f58d9",
+  "actual": "dex bytes (mint / vault masked) sha 113b0622268f58d9",
+  "sig": null
+ },
+ {
+  "id": "Z2.kyc-freeze0",
+  "ok": true,
+  "what": "Op 0 Token-2022 KYC mint with freeze 0 (freeze authority + KYC extensions)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "537LZJwMpVP4nwPCuEc9XRTgqc9aYLFa9ND8WjuxPGF3MZ9MyjVV2YkPf9X6y2DiiXeV1hPDHYH917NwFUUwZ1Y6",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Z3.kyc",
+  "ok": true,
+  "what": "Op 0 Token-2022 KYC mint (PermanentDelegate + DefaultAccountState), freeze 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "jdhiviRVia1GSir4RpjE4tqUeWc2FjYCpp55kG45M3xnYQzdVY27ejeQEC1pb8E6TP5Ef33ZZMhpouvzHEAkWvC",
+  "tag": "OK"
+ },
+ {
+  "id": "Z3.bytes",
+  "ok": true,
+  "what": "Dex freeze 1, mint KYC; vault = a Token-2022 account",
+  "expect": "ok",
+  "actual": "frz 1 vault Tokenz 165 B",
+  "sig": null
+ },
+ {
+  "id": "Z3.norm",
+  "ok": null,
+  "what": "dex bytes (mint / vault masked) sha c918943c0ffb1624",
+  "actual": "dex bytes (mint / vault masked) sha c918943c0ffb1624",
+  "sig": null
+ },
+ {
+  "id": "Z4.ix11",
+  "ok": true,
+  "what": "Op 0 with an 11-byte ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "3NcxrHQuPhhP3dRy5X1obkYaFFEQ2yfq6JxBJX3scjZmh5ix6XveAkYqpULYQda3Dy7sgCdSeX1jPbeS2yGduaKB",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "Z5.unsigned",
+  "ok": true,
+  "what": "Op 0 with the admin NOT signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "2PqNvdaHDDPRNsQxSaDp3jAYV4rJ8mpSoS3hbYmNqT17gZv4yP2LDWx4f7g8PcvxdHRg9CQhGM3Er96biRAJdvtv",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "Z6.ro-vault",
+  "ok": true,
+  "what": "Op 0 with the vault READ-ONLY",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4wbgnmoSU3j26U7Mk7iyDsZBrpZ4qJABnTG7HNSodZZdkbxCdDo7ym14ctUHQyzQJ7Er9EDwL8WSrtnaqZL5UWtL",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Z7.wrong-vault",
+  "ok": true,
+  "what": "Op 0 with a vault that is not the PDA",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "PrivilegeEscalation (ix#1)",
+  "sig": "61Fd4LfU5NkvikhRqCNa9jVPaWcMWr3syw31WDnhkjy2xkueUWUd71LpYyucWwbCFbjTmCpLqsdtgpw8gi3ribu8",
+  "tag": "PrivilegeEscalation"
+ },
+ {
+  "id": "Z8.wrong-bump",
+  "ok": true,
+  "what": "Op 0 with a wrong bump byte",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "PrivilegeEscalation (ix#1)",
+  "sig": "2MRHtj3zH52DWt2Psep2ntp3pdsdv8SimZXKntHXpWSi3haz3Sc1JpPtgVSdgy71QWHEGQWGqQ6u2xKwEewaH6Km",
+  "tag": "PrivilegeEscalation"
+ },
+ {
+  "id": "Z9.tok-sys",
+  "ok": true,
+  "what": "Op 0 with the System program as the token program",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "3zPMZwaGJUG61vdiahHAdTkfv7Tm27q45WyPBt4yE7AKTh6UUG6c8zKcLpgYK3kZHTGq4SMsF7wYHJ5pTh1JbUyp",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "Z10.sys-tok",
+  "ok": true,
+  "what": "Op 0 with the Token program as the system program",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "5ihnE2GSVc9P2AJpqFrNJUrqaWjE93Nnxz1zanDW71uTL2WyArXLmiFazVBxjqxWQP7vr4B3WXDJecuwruYzHDeA",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "Z11.freeze2",
+  "ok": true,
+  "what": "Op 0 with freeze 2",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3rRbSaU4hKCj6eeNyaQJtETyuRreBn6TEqsXaPoXtS3SoJeGWdgwAuLyjsWCFEbKjxRxnG7FRvY5Nw6KNzksF2Dz",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "Z12.rent-1",
+  "ok": true,
+  "what": "Op 0 with rent 2,039,279 (< 2,039,280)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "5LiitasLRGaV32Fa2wHB7kKKyWdbpbUnY5FNGvsDEKz7WE1sHRkWTuSDrKs4hkPsqhExQHHd9S7iABucD6nrFV7M",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "Z13.freeze-mint-0",
+  "ok": true,
+  "what": "Op 0 with a freeze-authority mint and freeze 0",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "4j7hmD3oGpiUxV1oxHhgMN7Fa6QdSo2PPmrGxHjRkxFPtaS9CTGTMYFdATkJ3SugUx7rZ18iqa45sHinFpjzvc2H",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "Z14.decimals",
+  "ok": true,
+  "what": "Op 0 with a 9-decimal mint (ix decimals 6)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3Jn4pPAfUGoTySFoikuYhRSpt2njQznxwYERtKpHxzJfvjuSjTB7U4gqTBY4pst9XtsG24LNCqfsxub49ca2a7jS",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "Z15.decimals-ix",
+  "ok": true,
+  "what": "Op 0 with ix decimals 9 on a 6-decimal mint",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "NBrMU1jLhvK7rJQ9UrWWJTafT9Hw4K6J69S7pmAv2S7ruhhMgXZ1Aio7zxrn85HwRKLHzRSbzqzBWyauKCradQf",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "Z16.mint-not-token",
+  "ok": true,
+  "what": "Op 0 with the mint slot = a System account",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "2q2fcVL3xSwR6DMwzKorgPbWDLmhLGvbrbpfjv9oSacXEAYtKGy8pkQubVo4nWueUAA38xPiJKwS13T777y67mzp",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "Z17.multi",
+  "ok": true,
+  "what": "MULTI-FAULT: unsigned admin + read-only vault",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "4mnwzwM1LeXZVE9vAFLM3etwGgn38eeNp435sNb7UaFtaMkiTAensrcHhbp9PcLoCpeZauesVEuSprj9e7FfwGZN",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "Z18.ok-after",
+  "ok": true,
+  "what": "Op 0 on the same fresh dex, all valid (control accept after the rejects)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "645zMBcwg3QyNif79YoHdCfViY986XMsWgAzvD7DvjLETNGgwgEin6oJ3wJyMZY7Xin8PbyRVASrEXADvxh8SpbW",
+  "tag": "OK"
+ },
+ {
+  "id": "Z19.initialized",
+  "ok": true,
+  "what": "Op 0 on an initialized Dex",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "AccountAlreadyInitialized (ix#1)",
+  "sig": "4Bzen6UZUDWxBHVAY3Zitr7q5qLmSKc1v3hSeXeAv3csbPQxocJKVajFAVU3Hz3AviywDaoH2mxHzmsgQvyjcWYH",
+  "tag": "AccountAlreadyInitialized"
+ },
+ {
+  "id": "Z20.135",
+  "ok": true,
+  "what": "Op 0 on a zero program-owned 135 B dex",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5BVCJfFfM2jpgGSwzUdwY5G6jg8cUsKEQD4dr19RHQ1g5F4UftrvBazV9rbJkLQ8PYD7hrjLCay3sfNako43ACr2",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Z21.137",
+  "ok": true,
+  "what": "Op 0 on a zero program-owned 137 B dex",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5pb2dFKzUXZcABs41yvbBZjfVCQLiVCxzuRM5bwn3bvmPeXAwuRgCv1aZM8tJGzdZJTaK4E7VqAq9MBM3k4EVtqr",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Z22.foreign-dex",
+  "ok": true,
+  "what": "Op 0 on a 136 B dex owned by another program",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "gccaceafkffudi7w2QicBJBfqDtpjFSwRzFnZFLGmCcgXRTdu42sK99dL276fMG4edhdmjaKPafoY89k6vBureb",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "Z23.market-as-dex",
+  "ok": true,
+  "what": "Op 0 with an initialized Market (464 B) as the dex",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3c25ux3uU5B4gnpa6aUWHdh7n5oPH9RzTpDHRz8NNUfuh1i2Yuv4FnVxGaAvT6q1KcEeEqSPAbQLwEGbDb9UpR1S",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Z24.pfl-as-dex",
+  "ok": true,
+  "what": "Op 0 with an initialized Portfolio (976 B) as the dex",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "66DBswwV1JAEpPRBnidmHH5w5dT153p13DfGbveeAdRmp8rZoRi2z9uXN3CnScFUdxqWBAzZwWaF1QDqfy1thEHg",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Z.signer-vault",
+  "ok": null,
+  "notRun": true,
+  "what": "a SIGNING vault: the vault is a PDA of the core, so no client can sign for it",
+  "actual": "NOT RUN: a SIGNING vault: the vault is a PDA of the core, so no client can sign for it"
+ },
+ {
+  "id": "Z.V.7oKD",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "Z.V.Bi6S",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "M1.len81",
+  "ok": true,
+  "what": "Op 2 ix 81 B",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2z3snJzrdGR6ifhuVkQkLJn5kxURwKCAH9mJEaCEta1a5AQWo1T5NByGAJ31YdasVmmJ74wLPhoEG4BUP42Yvhpm",
+  "tag": "OK"
+ },
+ {
+  "id": "M1.len81.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 2 next 2 -> 3",
+  "sig": null
+ },
+ {
+  "id": "M1.len81.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 395e4471d2279447; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 395e4471d2279447; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M2.len113",
+  "ok": true,
+  "what": "Op 2 ix 113 B (+ rewardRecipient, fee 2)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "b2h69ExbRajvpxpA8CyFQusp43fPZbWfN25BAwoV6E8FGFGappJ4RKbqLsXV7V12xLaLYfcSXcyQv7sYDFa9GwZ",
+  "tag": "OK"
+ },
+ {
+  "id": "M2.len113.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 3 next 3 -> 4",
+  "sig": null
+ },
+ {
+  "id": "M2.len113.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 45915a5839bf4ab5; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 45915a5839bf4ab5; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M3.len121",
+  "ok": true,
+  "what": "Op 2 ix 121 B (+ fundingCfg cap 100 / decay 500)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3QCRCKqcyteAcbxZSek4pS25gCfWHicFYUFeShuAYYeyhZX276Mzjjy654KQ9MCi2MJLYLqyqsagjNDm5W9kQsx6",
+  "tag": "OK"
+ },
+ {
+  "id": "M3.len121.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 4 next 4 -> 5",
+  "sig": null
+ },
+ {
+  "id": "M3.len121.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha ad470a00464336ba; status 0 mark 100000000 front 0 fcfg 140737917852057600",
+  "actual": "market bytes (keys / slot masked) sha ad470a00464336ba; status 0 mark 100000000 front 0 fcfg 140737917852057600",
+  "sig": null
+ },
+ {
+  "id": "M4.len123",
+  "ok": true,
+  "what": "Op 2 ix 123 B (+ maxFrontBps 5000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4S1bWJrpg8orwAgiE5wZBbPg7qRQQERb6y84F5tswZDXaidGUzu1ppnFRyvPnXoXCFfKiqKoQiMdYdRz2zTCiCwj",
+  "tag": "OK"
+ },
+ {
+  "id": "M4.len123.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 5 next 5 -> 6",
+  "sig": null
+ },
+ {
+  "id": "M4.len123.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 9b28229ec793dc2b; status 0 mark 100000000 front 5000 fcfg 429496729600",
+  "actual": "market bytes (keys / slot masked) sha 9b28229ec793dc2b; status 0 mark 100000000 front 5000 fcfg 429496729600",
+  "sig": null
+ },
+ {
+  "id": "M5.len155",
+  "ok": true,
+  "what": "Op 2 ix 155 B (+ insuranceAuth)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "ob5qR32UoHS9UVqedG95MpNZdbN21Qg1NkCZh8fSQKszgatji4NMQeKgVXRbnbkGefJ2XyuNfT2NLNw5WmNHtFX",
+  "tag": "OK"
+ },
+ {
+  "id": "M5.len155.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 6 next 6 -> 7",
+  "sig": null
+ },
+ {
+  "id": "M5.len155.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 102843c45e3ec6e1; status 0 mark 100000000 front 5000 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 102843c45e3ec6e1; status 0 mark 100000000 front 5000 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M6.len187",
+  "ok": true,
+  "what": "Op 2 ix 187 B (+ bufferAuth)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4UVSABgPTPQLxhnQ2FCvN4VEpDoKhGCPSccwQseeXe63UGegkPk7ZFHmgGCvwB1Ho5NEHNXAECB8sPJ1fBJZPKE5",
+  "tag": "OK"
+ },
+ {
+  "id": "M6.len187.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 7 next 7 -> 8",
+  "sig": null
+ },
+ {
+  "id": "M6.len187.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha aadd3ea96961865d; status 0 mark 100000000 front 10000 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha aadd3ea96961865d; status 0 mark 100000000 front 10000 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M7.len80",
+  "ok": true,
+  "what": "Op 2 ix 80 B",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "665MWdHN5MxvFws8sveuEpynkkfcekexu5VH3QYAAvtvmRu9FZtPFSoqr3jUuEtVGwbVAjFZH7ubcYzKAHp5ZjJe",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "M8.len82",
+  "ok": true,
+  "what": "Op 2 ix 82 B (between forms)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "2eZy6WJzGZrFJHnAfAAhFfHD5Z2zVS75J3AxbyG9Hiox7GvTQN8RdWrMDYAJoxCnysQuk7qpcosYJAyHoPwLusZk",
+  "tag": "OK"
+ },
+ {
+  "id": "M8.len82.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 8 next 8 -> 9",
+  "sig": null
+ },
+ {
+  "id": "M8.len82.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 9bc3e9f10a16d5cb; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 9bc3e9f10a16d5cb; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M9.len188",
+  "ok": true,
+  "what": "Op 2 ix 188 B (one byte past the longest form)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "4YC8cU6xZVS54Hi6Q5kBSRTtkH3aTrcVSuqCDaAGbxtnkadyXsi2BQt1NAMs9nTYRZsf5sc6UncHxcbkJiCLXf1r",
+  "tag": "OK"
+ },
+ {
+  "id": "M9.len188.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 9 next 9 -> 10",
+  "sig": null
+ },
+ {
+  "id": "M9.len188.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 7140d7e1dee298fb; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 7140d7e1dee298fb; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M10.minMm1",
+  "ok": true,
+  "what": "Op 2 minMm 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5JgGxpkLPqngjeh47Cjjgg8UcbzR2ehQS8J3yyDb2H9bCERcgkW4Eisbuw42EkgH946XkXoqd6C2MZ44EuJGRG1R",
+  "tag": "OK"
+ },
+ {
+  "id": "M10.minMm1.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 10 next 10 -> 11",
+  "sig": null
+ },
+ {
+  "id": "M10.minMm1.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 9a908ede6aa82f67; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 9a908ede6aa82f67; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M11.minMm0",
+  "ok": true,
+  "what": "Op 2 minMm 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3XJNXt3pqU93Tcm5Diy6Mn3vkA7kX9q2FRvMchGCoi5PENWjdSLgJfV3kNZhYSbYNX8vLnDbcVuBNNoDmAZiCGBe",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M12.front10000",
+  "ok": true,
+  "what": "Op 2 maxFrontBps 10,000",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2dgbuGNkNQHaaUz9JhfnsRAkduem6kTq3trR1oU6w5xEkDqmCuXTF1pXpMed1wS1BnFqgdjvhKWu74fvjAHgtZuL",
+  "tag": "OK"
+ },
+ {
+  "id": "M12.front10000.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 11 next 11 -> 12",
+  "sig": null
+ },
+ {
+  "id": "M12.front10000.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha a29679606ffba96d; status 0 mark 100000000 front 10000 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha a29679606ffba96d; status 0 mark 100000000 front 10000 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M13.front10001",
+  "ok": true,
+  "what": "Op 2 maxFrontBps 10,001",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "5mFMmCWR7eyxwe8YF6zwwnCGZTaN7GU8E3c6tKdSZAjK4BLZVzaX9VXKjjEs1t5UCq3MnNG6zkwxvxSxA13QyzPY",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M14.fee-nokey",
+  "ok": true,
+  "what": "Op 2 tradeFee 1 without a rewardRecipient",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3DMdbWpKwVM37acGnt8rRZ2f75kgadFUwcw8mbDqo2rkHWBzCq1N7me2pXjvsybMjfRDkXnjQzzaQyLpp35xRHh3",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M15.fee-zerokey",
+  "ok": true,
+  "what": "Op 2 tradeFee 1 with a ZERO rewardRecipient (113 B)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "4s3Xuzs5qBuYag2kN3rCoxMHKstANt8Vb3BnCtYKPoqxvJsoRLbZw74k6Mxh5MPyaUe852huUFhn2DG27R4Gwn7V",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M16.fee1000",
+  "ok": true,
+  "what": "Op 2 tradeFee 1000 with a key",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "ZrX8eY2vWrY2UGds8dpoQ5bZxVUdnMGeNzsZumxQNfrjJ9tBMDKoVFMnPg7CEjsrHyw7QtZRMPuQJYyNJKyt1xS",
+  "tag": "OK"
+ },
+ {
+  "id": "M16.fee1000.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 12 next 12 -> 13",
+  "sig": null
+ },
+ {
+  "id": "M16.fee1000.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha fa0c6c7035a616b2; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha fa0c6c7035a616b2; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M17.fee1001",
+  "ok": true,
+  "what": "Op 2 tradeFee 1001 with a key",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "RadrHhmwsp3qkM6dEq8RbGF5EobBA6QWCBovchERk6uSwhSeobv9HkY6PJsLuopUW8a4arQ92dT2FJSMMZSEswt",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M18.priceMax",
+  "ok": true,
+  "what": "Op 2 initPrice MAX_PRICE (maxOi 1e12)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "5NMhnuXyi2iuotTDbRJoPj4qFBEXY1xHCNF3MYStEm1T8RDXtKSzSo2fGhHuTTVpfpYeTKxGvHzuo1TaBeasg94f",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M19.priceMax1",
+  "ok": true,
+  "what": "Op 2 initPrice MAX_PRICE + 1",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "56fpMk316rUXHmrHzkgAB6sua8eVRewXH3y8J17KSmTw5XVZPDfyypE9cLFbZszsAAKTVhJ3rGRiBQnNjWnKQCQu",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M20.price0",
+  "ok": true,
+  "what": "Op 2 initPrice 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3wrjU9oN4SnUMF6jjMA7kRQtBRhKCDv193D2qoi9v8NkFqgg7YdWEr424fr1c3uhfxrdMX3NqKjTUbvXoFMgj8Jp",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M21.stale1",
+  "ok": true,
+  "what": "Op 2 maxStaleness 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2U8JjYt46rBfJj3jtPQKmZQThsgEWyjxEQH18SxwezAMug5uXCb9PcZjUNCosEJL8ZvyhoWtUBXZJjJouRsczLA2",
+  "tag": "OK"
+ },
+ {
+  "id": "M21.stale1.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 13 next 13 -> 14",
+  "sig": null
+ },
+ {
+  "id": "M21.stale1.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 40e5b051775819b4; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 40e5b051775819b4; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M22.stale0",
+  "ok": true,
+  "what": "Op 2 maxStaleness 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3bwMdaPyB1DRtaD9kTTBchU7VhH2Fy7oU2iNzAvxNXPcwogdwWTSJmUHrzCrWhNZ96oZCU5tnSgrArrmJfqpo2tu",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M23.stale9000",
+  "ok": true,
+  "what": "Op 2 maxStaleness 9000",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "KNBwroXYV27SMeDw9JVbSQt3sbWpKchRAkJNoT8sDCAdqZsoHY2pLiRpznnP4uWEbA9rMoMVYzvg8hEk1QkXd44",
+  "tag": "OK"
+ },
+ {
+  "id": "M23.stale9000.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 14 next 14 -> 15",
+  "sig": null
+ },
+ {
+  "id": "M23.stale9000.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha fe4104e8909d9b87; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha fe4104e8909d9b87; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M24.stale9001",
+  "ok": true,
+  "what": "Op 2 maxStaleness 9001",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "5dg2ATsNZKBEa3gpXGwdPMfkm5t7Fa7GGRLbbCKBbcU2QM8WUHJcfRi5gsnwX3v7vJE1iqZoAvUtsHCHdbAavsVj",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M25.mm-eq-im",
+  "ok": true,
+  "what": "Op 2 mm == im",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "2Hc21NtdRi6CqU7dQ9tCHJtjyRUxKjWQaVa5dktV1kh7NGincQAs3fMjQYNSjGQsH9pTNbz6A42dCt6doCykKc9G",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M26.im10000",
+  "ok": true,
+  "what": "Op 2 im 10,000 (mm 9,000, move 40)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4KBkUf7BibrtdMjuSNhAnGoJpdfjUdoR1SxAFuQYaWqbbCHYm9GccK8i6iaAAzDpseYCz15RJdhUfiBysmXRYfMM",
+  "tag": "OK"
+ },
+ {
+  "id": "M26.im10000.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 15 next 15 -> 16",
+  "sig": null
+ },
+ {
+  "id": "M26.im10000.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 5ec89e33573d1c4a; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 5ec89e33573d1c4a; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M27.im10001",
+  "ok": true,
+  "what": "Op 2 im 10,001",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "2BEqgK4ceLA11UxKMJKLiLdhbTafCXKEA9qPYNdVUPAQ5mFXfW2B2YPFUtR22fqLG1nLUA7mtWFqBKZtnHP11Tva",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M28.mm0",
+  "ok": true,
+  "what": "Op 2 mm 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "hgmMyBr279YbieJHHUYfqsPgviKQce5EGv5FHyrzikXLHaMV3f1XTixTFNPQu9So5uivbNocJzdAgEf3y4pz7Vc",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M29.liq-eq-mm",
+  "ok": true,
+  "what": "Op 2 liqFee == mm (move 0)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "556XAChxLfZgRZH1gFsNRpD986ABiFdnxU4Pnw51mZjdrYEAafWfH2eiS6TDnTaM7TM96UcPNQt45bxPz9Fq2zt7",
+  "tag": "OK"
+ },
+ {
+  "id": "M29.liq-eq-mm.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 16 next 16 -> 17",
+  "sig": null
+ },
+ {
+  "id": "M29.liq-eq-mm.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 05e3eedf5a6d127c; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 05e3eedf5a6d127c; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M30.liq-gt-mm",
+  "ok": true,
+  "what": "Op 2 liqFee == mm + 1 (move 0)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "4tXtsVUE8E4KDES5xBd82WjH8o3uyJhqVzgUi5EzHH8pBf6DmTWbneTmLELeK5eRqaxfbN1YWWGxyoTSHrjsxDAU",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M31.move1500",
+  "ok": true,
+  "what": "Op 2 maxMove 1,500 (mm 9,000, im 10,000: k5 envelope 10,200 > mm)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "UvTJNPkiGCR1SgGzrKbGX6KMVuexBkYFGQf6wc8FVzruPVmzDZ6bUVvEwdHS6Sp96ozSFfoNCEbo123iRYwsbha",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M32.move1501",
+  "ok": true,
+  "what": "Op 2 maxMove 1,501",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "46gFusbzv352wkGKnvHxHfpKaSjttipinEY27xhDKvdAqN7QsAMeuTE7jZoa2Q8DRdDgdNpZnVSXpi25FzDSobfX",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M33.k5-exact",
+  "ok": true,
+  "what": "Op 2 k5 envelope exact (move 10, liq 25: 51 + 26 = 77 == mm, im 100)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "Wa2yAd4V7rAQ1S2zftRHxqVvJ1cPevTYd3n37gUza6FDjYBTf7yxAtMJTSMLTrX8df5Rm9v2uMSEc9qNRDkxbE1",
+  "tag": "OK"
+ },
+ {
+  "id": "M33.k5-exact.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 17 next 17 -> 18",
+  "sig": null
+ },
+ {
+  "id": "M33.k5-exact.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 1dab2e74ea81a62c; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 1dab2e74ea81a62c; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M34.k5-over",
+  "ok": true,
+  "what": "Op 2 k5 envelope + 1 (mm 76)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "WEsSSXSaVrfcsHYpF4WqLEdbB9cT9t21f2YEaCJ2RYUH7nTJMukRL4MMmV5s31ge3m989i2tnkQQGXS8vksxEyg",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M35.mm+move-eq-im",
+  "ok": true,
+  "what": "Op 2 mm + maxMove == im (250 + 40 = 290)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3brgJopFcQ81W3jp5joEvuR498kKqAzJNTtxFJ8g5wDCbuzd3oDApztKTDKnm3o7rkpsrDe6DnfoZUgv57LQdF8D",
+  "tag": "OK"
+ },
+ {
+  "id": "M35.mm+move-eq-im.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 18 next 18 -> 19",
+  "sig": null
+ },
+ {
+  "id": "M35.mm+move-eq-im.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha f964b26505790ef1; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha f964b26505790ef1; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M36.mm+move-gt-im",
+  "ok": true,
+  "what": "Op 2 mm + maxMove == im + 1 (im 289)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "5zeqVSRyMNe7og9TcdUtkP4QMhRUqVYSycwQ8jYxbkL7LVE7AXqeeoiw8tgrcTLfk8grjQwLQoBbjVxVFrqLxRWJ",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M37.oiMax",
+  "ok": true,
+  "what": "Op 2 maxOi MAX_OI (price 100)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "3Eencq2pNHeDb1YQ2XY4fXxdXZA2bE8245eURpMnwj9NqoV2g7eH7pDTs97cmWjeBXjmjKpMBqkAqmpt9VLRQ24w",
+  "tag": "OK"
+ },
+ {
+  "id": "M37.oiMax.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 19 next 19 -> 20",
+  "sig": null
+ },
+ {
+  "id": "M37.oiMax.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 5cff771b56302926; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 5cff771b56302926; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M38.oiMax1",
+  "ok": true,
+  "what": "Op 2 maxOi MAX_OI + 1",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "558tpYynkYJw5qYUVBPCgdLbZXoQmR7moGN7hjXgXR5EmKiroxfPPaUsw2PRxL5pmSFBM9jQSFJo3nQLtr23ofJi",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M39.oi0",
+  "ok": true,
+  "what": "Op 2 maxOi 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "6ha4vL6g4MgTGoHxF4U3PMbwKhXz3eHFGaNEptPuYNTB9nJ93PtpB4PdkAUNnvCv8YaCDTH5nhashShcYQ4tAgm",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M40.fund1000",
+  "ok": true,
+  "what": "Op 2 funding cap 1000",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5ZuzWxSc4KWnC3CBtN6GXhBNqtmViB3VXwpH32okP85MMnqgt4TWecEBZYcY4Vtzc7W2MaxhDYVxPuwhg9xQuPRA",
+  "tag": "OK"
+ },
+ {
+  "id": "M40.fund1000.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 20 next 20 -> 21",
+  "sig": null
+ },
+ {
+  "id": "M40.fund1000.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha a2c1869d67c26e6a; status 0 mark 100000000 front 0 fcfg 4294967296000",
+  "actual": "market bytes (keys / slot masked) sha a2c1869d67c26e6a; status 0 mark 100000000 front 0 fcfg 4294967296000",
+  "sig": null
+ },
+ {
+  "id": "M41.fund1001",
+  "ok": true,
+  "what": "Op 2 funding cap 1001",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "2ENPytJqfM2xsuepqBau6zUe8qYKegrSYQGQy6UQQLAcZriaRYRFzhgahMAo5kvzXeHGR1Ay7ndQQG3hqx944R6c",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M42.fund-nocap",
+  "ok": true,
+  "what": "Op 2 fundingCfg != 0 with cap bits 0 (decay only)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "61qdhydq8AMNDa3DzGHdfAnBZm2K32Ry34ptU7SnQJBCifBpEFedp4Lk724iQpFc4iNf8s45kWJ7oVVWmD4YpgLN",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "M43.mint",
+  "ok": true,
+  "what": "Op 2 with another mint",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "5W53YCFCc1SxAhUUqbYbJcez1fHJrMgjh3YB7D9f9rKNhzsLMiZcS7D245DLtMHzkxGmeBhnhQYz4TXxMRSpsrk7",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "M44.initialized",
+  "ok": true,
+  "what": "Op 2 on an initialized Market",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "AccountAlreadyInitialized (ix#1)",
+  "sig": "4X32VHkc3BG9WfYohaX1f9vsTR1ygDRpENaindzPcADDk4s7RPpWWUXqWFNsybJ2ZjDkeTS58wvriLw1s3mgKcgB",
+  "tag": "AccountAlreadyInitialized"
+ },
+ {
+  "id": "M45.pfl-as-mkt",
+  "ok": true,
+  "what": "Op 2 with an initialized Portfolio (976 B) as the market",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2LqrdjajENnthXHrmPe3a3zi52hdFoei7kcdAWxATgnwYvoLz6eniQJkfsg5xMNPyKfAqBzFpscyzbELy2Xz6zMd",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M46.465",
+  "ok": true,
+  "what": "Op 2 on a zero program-owned 465 B market",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "fQzvduZb6jVSeEt8eNS3ML3wq9398pNqoSkerqbn4KURR8NqvJjpH6ckc8WP8mMd4mqhYtVgLFw9N7UrmAtuESS",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M47.463",
+  "ok": true,
+  "what": "Op 2 on a zero program-owned 463 B market",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "26GpYn2SX7k6AKLFnCbC53KWfBQ93BbS4RsozhCZEnYVUWRacXtuRWiWLmd275V7modKVkF7wQGK6kdxHgdUAXeK",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M48.foreign-mkt",
+  "ok": true,
+  "what": "Op 2 on a 464 B market owned by another program",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "5WuGUWr5nNB7tLTRxRXGBz9H6zGRufUoTYUcjXG4UnQdjLqHCHB3h4pZYGAcNfUpoKjVzAShK53LGX8bGownDSca",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "M49.mkt-as-dex",
+  "ok": true,
+  "what": "Op 2 with an initialized Market (464 B) as the dex",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2jjhg6nhnD22UqW52zJnV34QrQ6avqyXesLJfhYDQdy1nUKQ36n8sDcHDRrNSsr2zTTPf5TJBRDxqVemxMCP37vZ",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M50.pfl-as-dex",
+  "ok": true,
+  "what": "Op 2 with an initialized Portfolio (976 B) as the dex",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "Xgszb7oyJj9Mg4iC5c4TWn9jo25Cc4wcbHDCUhL6FsWNa1naDZdVZwZ3yZS6krjrXzXn7Vbm7pDhcJU2hKDHpsR",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M51.ro-dex",
+  "ok": true,
+  "what": "Op 2 with the dex READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5Aht9ebN7Jxuv54nixqidC8Bj8WKD59So2WfvwQPtFPa83UAFcEnXjWQbbJbmUst1kxsCEJ8dCVg3fh4sSS5NAdq",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M52.ro-mkt",
+  "ok": true,
+  "what": "Op 2 with the market READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2TKZX36ge9vaGEMkqX97oXEgyj3264HHb4iB4qbr8FCtXTdwuAx8bvmGczG6zjnWFPMbE38YZPJtbAp2juYrUJ9e",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M53.multi",
+  "ok": true,
+  "what": "MULTI-FAULT: read-only dex + a Portfolio as the market",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3C88u8QNh7qRYo62Q1MESTTbTYqpSfYecf3VJjJEZzi9CRMxScCiRA6JGGkopGeSg2dxV2SegSb69h3ieStWswhd",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "M54.multi2",
+  "ok": true,
+  "what": "MULTI-FAULT: minMm 0 + another mint",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "4E6WkrUpDpRebx9bgPysoYXbdRu82qYtUxFLrTvm8eF3jaHcp5T9NyS41fF8SuYVQcwvRMwjCkezxXsTav9BjjAm",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "M55.dex2",
+  "ok": true,
+  "what": "Op 2 into the second Dex",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3oSKKFEKufjsfT1bMX1uiMSwcwg975eK65beNYCZcrBRovnWWrtA7x9PHSQCkuEXwA2X77DNswoCYvczDCZa1xZy",
+  "tag": "OK"
+ },
+ {
+  "id": "M55.dex2.bytes",
+  "ok": true,
+  "what": "market keys as given, marketId == old nextMarketId, nextMarketId + 1",
+  "expect": "ok",
+  "actual": "keys true id 1 next 1 -> 2",
+  "sig": null
+ },
+ {
+  "id": "M55.dex2.norm",
+  "ok": null,
+  "what": "market bytes (keys / slot masked) sha 0f1048b8597be808; status 0 mark 100000000 front 0 fcfg 0",
+  "actual": "market bytes (keys / slot masked) sha 0f1048b8597be808; status 0 mark 100000000 front 0 fcfg 0",
+  "sig": null
+ },
+ {
+  "id": "M.V.7oKD",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "O1.empty-snap",
+  "ok": true,
+  "what": "Op 4 on an EMPTY market: snap to 80 (any distance)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "e1HdYxsfu9evRrPdsAr1KqfWSeudxf2hJzspdwSWLBREfaTFuiHXJGfaHxvtJJvZ1HHcaCFz4YbjKG11RUxrPm8",
+  "tag": "OK"
+ },
+ {
+  "id": "O1.empty-snap.fx",
+  "ok": null,
+  "what": "dt 41; mark 100000000 -> 80000000; dkL -200000000000 dkS 200000000000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 41; mark 100000000 -> 80000000; dkL -200000000000 dkS 200000000000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O2.empty-fund",
+  "ok": true,
+  "what": "Op 4 on an empty market with funding 1",
+  "expect": "Custom:104 oracleClamp",
+  "actual": "Custom:104 oracleClamp (ix#1)",
+  "sig": "3s7TPk3JZEwmEi8SsS3JrDFb9FD46dXb9WoRSMH1Ttj296cYHjfNn3ToPyhbaKhJ2WmqZeYzvzvFMUTYyesNzUxN",
+  "tag": "Custom:104"
+ },
+ {
+  "id": "O3.clamp-exact",
+  "ok": true,
+  "what": "Op 4 move == clamp (dt >= 2: old x 40 bps)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3RCPRJd1QB7UHnvHhcGLD6NQwaboPt34XuCm1rh4gSZ1iqEQXRVdbXtp2ifwQscgqahehNE47Qc2fNRD5i1rCQSZ",
+  "tag": "OK"
+ },
+ {
+  "id": "O3.clamp-exact.fx",
+  "ok": null,
+  "what": "dt 27; mark 100000000 -> 100400000; dkL 4000000000 dkS -4000000000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 27; mark 100000000 -> 100400000; dkL 4000000000 dkS -4000000000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O4.clamp+1",
+  "ok": true,
+  "what": "Op 4 move == clamp + 1",
+  "expect": "Custom:104 oracleClamp",
+  "actual": "Custom:104 oracleClamp (ix#1)",
+  "sig": "3VEYYKwRf526NXr5mk7UhdHkjmEsAhBJvsQvWXX4afX2vwvx5hsrwbkNU96VQeZ7JoqkDfHTz9UDgkCKZn6eXcHS",
+  "tag": "Custom:104"
+ },
+ {
+  "id": "O5.clamp-down",
+  "ok": true,
+  "what": "Op 4 move == -clamp",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "NL9w6XpeXSgxe4NyMQJ5kJZxmycof5uXWfh3gxCazB1Cd4HEmAdVnS16TskdyU4TjAL1UU77qdRcM6FF8G9Cxkz",
+  "tag": "OK"
+ },
+ {
+  "id": "O5.clamp-down.fx",
+  "ok": null,
+  "what": "dt 12; mark 100400000 -> 99998400; dkL -4016000000 dkS 4016000000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 12; mark 100400000 -> 99998400; dkL -4016000000 dkS 4016000000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O6.dt1",
+  "ok": null,
+  "what": "half-clamp + 1 sent right after an update: landed at dt 3 -> OK (dt 1 -> 104 expected, dt >= 2 -> OK, dt 0 -> 126)",
+  "actual": "half-clamp + 1 sent right after an update: landed at dt 3 -> OK (dt 1 -> 104 expected, dt >= 2 -> OK, dt 0 -> 126)",
+  "sig": "4BBNEeSEUYqguJCuaFgWzJGx7AiyoYnDDwsnBpBHAMcnoE6NvT5qGsSnfHzua45uTdGTVGmpAXTM8PH2Cp8CPTCf"
+ },
+ {
+  "id": "O6.dt1-consistent",
+  "ok": true,
+  "what": "outcome consistent with the dt it landed at",
+  "expect": "consistent",
+  "actual": "dt 3 OK",
+  "sig": "4BBNEeSEUYqguJCuaFgWzJGx7AiyoYnDDwsnBpBHAMcnoE6NvT5qGsSnfHzua45uTdGTVGmpAXTM8PH2Cp8CPTCf",
+  "tag": "dt2+:OK"
+ },
+ {
+  "id": "O7.fund-cap",
+  "ok": true,
+  "what": "Op 4 diff = clamp - 50, funding 50 (== remaining budget)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2aiDBCqq9oZv4P54MfSGbk4U69FujDnjDW4obtBDHtMpZwKvThmetyqHDoeBvJJF3k29TKZKUWqVXLZ1W6B481Mt",
+  "tag": "OK"
+ },
+ {
+  "id": "O7.fund-cap.fx",
+  "ok": null,
+  "what": "dt 6; mark 100198397 -> 100599140; dkL 4006930000 dkS -4006930000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 6; mark 100198397 -> 100599140; dkL 4006930000 dkS -4006930000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O8.fund-cap+1",
+  "ok": true,
+  "what": "Op 4 diff = clamp - 50, funding 51",
+  "expect": "Custom:104 oracleClamp",
+  "actual": "Custom:104 oracleClamp (ix#1)",
+  "sig": "3BCXqVhMeZ6fqME2Ao6uYoRaEe7LebNoEdoMR4HeYYtUvQwuF23EgFZLXwFTK3Zp92fKw1HiEVB6ZtLWK76JUnSe",
+  "tag": "Custom:104"
+ },
+ {
+  "id": "O9.sign2",
+  "ok": true,
+  "what": "Op 4 funding sign 2",
+  "expect": "Custom:104 oracleClamp",
+  "actual": "Custom:104 oracleClamp (ix#1)",
+  "sig": "3QuEksw6F8rAQNff5GB11SWgwwrdM1vhSeG1TPjMihiwicsG6bf8hHsSMDVtqrT4qSX2LrvPzi1i5AzUxwEkKPi9",
+  "tag": "Custom:104"
+ },
+ {
+  "id": "O10.cfg0-fund",
+  "ok": true,
+  "what": "Op 4 on a fundingCfg 0 market with funding 1",
+  "expect": "Custom:104 oracleClamp",
+  "actual": "Custom:104 oracleClamp (ix#1)",
+  "sig": "3dmpXtPy3unAcTtRzhjHDuf9MGxBCGzSxMhpBJYe6PDSiCa9tPv1Hs9LcANQbE23Qtnb9Vrfe89hAowDimkWEUP7",
+  "tag": "Custom:104"
+ },
+ {
+  "id": "O11.rate-cap",
+  "ok": true,
+  "what": "Op 4 equal price, funding 138 (<= rate cap x dt at dt >= 1)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4uZr6n4Bwsi74TXtcBA7cRKKrptELRgUDBkPz6opMaReyv2NgD3EPumtVE8rARLmziXAyUeqc4mqEX85syBnNjX1",
+  "tag": "OK"
+ },
+ {
+  "id": "O11.rate-cap.fx",
+  "ok": null,
+  "what": "dt 20; mark 100599140 -> 100599140; dkL 1380000 dkS -1380000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 20; mark 100599140 -> 100599140; dkL 1380000 dkS -1380000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O12.up-opp-flip",
+  "ok": true,
+  "what": "Op 4 up 10 + longs pay 40 (diff < fE6: net side flips)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3AzmDeiUYrJ8U6GceaDc7vbwJy9UdoYBoKx22KYb2iQCBKL3pv4Be8GVKJsHJXMqa75NXqQH3iPuFqra3tdHTP84",
+  "tag": "OK"
+ },
+ {
+  "id": "O12.up-opp-flip.fx",
+  "ok": null,
+  "what": "dt 7; mark 100599140 -> 100599150; dkL -300000 dkS 300000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 7; mark 100599140 -> 100599150; dkL -300000 dkS 300000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O13.up-same",
+  "ok": true,
+  "what": "Op 4 up 10 + shorts pay 40",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4xrpfJFb9Heahvec6SBbnZSJziV3Zihue6mHAvEpLrW6Hx19v78fqJKbVyapWgqpGs6VKYbuZGX4fqfQKmTsZZvi",
+  "tag": "OK"
+ },
+ {
+  "id": "O13.up-same.fx",
+  "ok": null,
+  "what": "dt 6; mark 100599150 -> 100599160; dkL 500000 dkS -500000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 6; mark 100599150 -> 100599160; dkL 500000 dkS -500000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O14.down-fund",
+  "ok": true,
+  "what": "Op 4 down 10 + longs pay 40",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2TshYksFnqg1frJBkJ8uJqoDWNYZa2YtmrYVFLQPLi4NCeRJ5TS5zgE4D17SfHmrb1KaJC7DX6WdM6k2UR4vjzu2",
+  "tag": "OK"
+ },
+ {
+  "id": "O14.down-fund.fx",
+  "ok": null,
+  "what": "dt 6; mark 100599160 -> 100599150; dkL -500000 dkS 500000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 6; mark 100599160 -> 100599150; dkL -500000 dkS 500000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O15.down-opp",
+  "ok": true,
+  "what": "Op 4 down 10 + shorts pay 40 (net flips)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4nPJgFss2iahxugtfN621QmKjMJMeTnrTS8bs81hSCCBSGv8ZzjZH79xkrLsrQyMag7MWLpV11JWt61p3ZmyG6P6",
+  "tag": "OK"
+ },
+ {
+  "id": "O15.down-opp.fx",
+  "ok": null,
+  "what": "dt 7; mark 100599150 -> 100599140; dkL 300000 dkS -300000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 7; mark 100599150 -> 100599140; dkL 300000 dkS -300000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O16.equal-fund",
+  "ok": true,
+  "what": "Op 4 equal price + longs pay 40",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5KdmPnvmYdp3EpAVJQ6rn9RrXeNyc6mcR9YCw2SyFNP3YCQFUGCoNcjZ6WCSfof4g3Sme6eANesbZ8oBJkK2PXDY",
+  "tag": "OK"
+ },
+ {
+  "id": "O16.equal-fund.fx",
+  "ok": null,
+  "what": "dt 6; mark 100599140 -> 100599140; dkL -400000 dkS 400000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 6; mark 100599140 -> 100599140; dkL -400000 dkS 400000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O17.premium-set",
+  "ok": null,
+  "what": "premiumEwma 4611686018427387904 -> 4611686018427387904 after a fill 20 bps over the mark",
+  "actual": "premiumEwma 4611686018427387904 -> 4611686018427387904 after a fill 20 bps over the mark",
+  "sig": null
+ },
+ {
+  "id": "O18.decay",
+  "ok": true,
+  "what": "Op 4 (equal price) decays the premium (dt < decay slots)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4NDcyHH6RuzyUCFUfqzKEVCMMykVQSfRx9sZDWK6bjFcV6QuqFGoSBa5quJK9C2uMjVXV6m9aZJ8ybf5ESYbp9wN",
+  "tag": "OK"
+ },
+ {
+  "id": "O18.decay.fx",
+  "ok": null,
+  "what": "dt 11; mark 100599140 -> 100599140; dkL 0 dkS 0; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 11; mark 100599140 -> 100599140; dkL 0 dkS 0; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O19b.same-slot",
+  "ok": true,
+  "what": "two Op 4 in ONE tx: the second -> oracleSameSlot",
+  "expect": "Custom:126 oracleSameSlot",
+  "actual": "Custom:126 oracleSameSlot (ix#2)",
+  "sig": "65guZTUiUgXBtKkzohQW1akTCYViBqBkTyxRj7qLGnwXwQCYsj3zw7dv4Jv3ybzyyPCj5KQRrSt9Y2pv2QPbstDy",
+  "tag": "Custom:126"
+ },
+ {
+  "id": "O20.foreign",
+  "ok": true,
+  "what": "Op 4 signed by a stranger",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "5VmC5sBzYUFSKHRGqTMj5gykNdmw9DeU9v2LH76XYVh178Y3g2fDKfNiXi154XfnepjhYZYwUD6mWkHVPSNjC2cw",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "O21.unsigned",
+  "ok": true,
+  "what": "Op 4 with the oracle authority NOT signing",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "5NPk1p2dNfL4HNho4K56C8DmNWvXHLZnpmCbzoXkDmvxHmehbRhoaU6oXhYEiHYPSTMFovHMSTkiaK7nS3VcySAG",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "O22.price0",
+  "ok": true,
+  "what": "Op 4 price 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3nxgtMbMPa7w2ST5X81zrdMStJJRGkZJZ6PWCNraYYstGWanxR1bRGyfrUte7aArbPwTgxG6gGaX8RdUAsgqufk",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "O23.priceMax1",
+  "ok": true,
+  "what": "Op 4 price MAX_PRICE + 1",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3UxEcYrkHYMd8Hn9LNU31hJFAqsTZdBX7AjMVU5L76r8JP8kUJmuCsLWNQwp13V6eLD7dPfNGQoFrHpdDwE76GTy",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "O24.priceMax",
+  "ok": true,
+  "what": "Op 4 price MAX_PRICE on the empty market (snap)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "xJSexJdaPkbfFKYG68t3p9BG7s3dpmbtqjNhqoadTXttMqBMQSxa8ZiUFdQuEqkmHstMnjYoHbJZLcL4Ns4LMmR",
+  "tag": "OK"
+ },
+ {
+  "id": "O24.priceMax.fx",
+  "ok": null,
+  "what": "dt 145; mark 80000000 -> 1000000000000; dkL 9999200000000000 dkS -9999200000000000; premium 4611686018427387904 -> 4611686018427387904",
+  "actual": "dt 145; mark 80000000 -> 1000000000000; dkL 9999200000000000 dkS -9999200000000000; premium 4611686018427387904 -> 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "O25.ix17",
+  "ok": true,
+  "what": "Op 4 with a 17-byte ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "4j9pUTQKuvENDfTaT44SCVS9y7DdveACJ2ztGpbQ8RTN5bp7cndGAQWF18RKb1Sk5P1wUrnk4BzyHMmDeo6SC8ai",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "O26.ro-mkt",
+  "ok": true,
+  "what": "Op 4 with the market READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2EzJ1T8EyZZ6n6pNV1ZBJGD1x5zA5AorCfwnzQbyUNHQEDDGFeg8s5uyh9FJnU5HZfDxKVcJCFKGNuDvLVvNwE4n",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "O27.pfl-as-mkt",
+  "ok": true,
+  "what": "Op 4 with a Portfolio (976 B) as the market",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2FU7KgwtjbvNCHKJvupMEXcCCjbHR2MWgv2unDNEJyq15NUgoyPTW4fQaYEabnkQMkLc5iyabDHYxYZiB3jo5VkX",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "O28.dex-as-mkt",
+  "ok": true,
+  "what": "Op 4 with the Dex (136 B) as the market",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4WG5vFSRvQkV4S6GciJqEZ1jC2V5CWE7VsyriWzNUkYCy2Xw4fgVY5TvThXqWtoP9gvyrj9tzebbufyUqPQgBhaH",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "O29.multi",
+  "ok": true,
+  "what": "MULTI-FAULT: oracle authority NOT signing + a Portfolio as the market",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "1FHBY8jhH8RYFp7p3mW4s4JjtFL7QHMqmXQoTdkXBEwgpjzg5W7RCxrSZMvgKDeoyRrVQKWjz1zDRGAsJKZP5ed",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "O.notional",
+  "ok": null,
+  "notRun": true,
+  "what": "notional > MAX_MKT_NOTIONAL -> oiLimitExceeded: needs OI x price beyond what maxOi lets a devnet bed open",
+  "actual": "NOT RUN: notional > MAX_MKT_NOTIONAL -> oiLimitExceeded: needs OI x price beyond what maxOi lets a devnet bed open"
+ },
+ {
+  "id": "O30.adapter-ok",
+  "ok": true,
+  "what": "adapter Crank -> Core Op 4 (CU limit 40,000 as the keeper)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4Na1VZWuVLUBMZhKGkH2KWVPUqa5ge1kinpXrdz7Qw4HqZq1zQyGH969fumSWu2y8b4ndZn2YF3i56vpHv5xbEMk",
+  "tag": "OK"
+ },
+ {
+  "id": "O31.adapter-same-slot",
+  "ok": true,
+  "what": "two adapter Cranks in one tx: the second CPI -> oracleSameSlot",
+  "expect": "Custom:126 oracleSameSlot",
+  "actual": "Custom:126 oracleSameSlot (ix#2)",
+  "sig": "2QPKcBFJe6vp3gKnH2GYU3ZJgU9M51gQ4jsL4mSpqbHuDF6fFPJc2CnbhpvugmvuRZteiroRz4mDrrXQQ9mbP22N",
+  "tag": "Custom:126"
+ },
+ {
+  "id": "O32.adapter-winddown",
+  "ok": true,
+  "what": "adapter Crank on a WINDDOWN market (CPI Op 4 -> invalidStatus)",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "5CChKRqRTR293QwUd9qsFNdaqqpyLfrkVJ9aZZzeZWqbovanjhepNEtC3UBnfgcNMHXHm5CpS2JQ85hzvECU49zt",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "O33.winddown",
+  "ok": true,
+  "what": "Op 4 on a WINDDOWN market",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "3VBMdekXGaP5iU7TqU3rGYzGpaBPci2osDqpA9RiA5vNLARLspzKQ4PAMKDAcv2Fe5vP2rDMTjiFvkPgqyG7doYm",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "O.V.7oKD",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$800.000000 SPL=$800.000000 C=$800.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "D1.active-cap",
+  "ok": true,
+  "what": "ClearDeadLeg of a normal leg on an ACTIVE market (cap = rawLeg > 0)",
+  "expect": "Custom:118 nonzeroOi",
+  "actual": "Custom:118 nonzeroOi (ix#1)",
+  "sig": "FJLtYLwNsBoRLtnXz14AfLkkFDBmdAiQ8Z4J7njTX2h163Uuqnj2yafiJNaG4J6YkPJFi87aWW3mP7LqdqkjnRB",
+  "tag": "Custom:118"
+ },
+ {
+  "id": "D.XB.state",
+  "ok": null,
+  "what": "XB capital 34000000 lockedMm 26000000 legs short raw 10000000 lock 25000000; short raw 100000 lock 1000000",
+  "actual": "XB capital 34000000 lockedMm 26000000 legs short raw 10000000 lock 25000000; short raw 100000 lock 1000000",
+  "sig": null
+ },
+ {
+  "id": "D.XZ.state",
+  "ok": null,
+  "what": "XZ capital 34000000 lockedMm 26000000 legs short raw 10000000 lock 25000000; short raw 100000 lock 1000000",
+  "actual": "XZ capital 34000000 lockedMm 26000000 legs short raw 10000000 lock 25000000; short raw 100000 lock 1000000",
+  "sig": null
+ },
+ {
+  "id": "D2.pre",
+  "ok": null,
+  "what": "MW oi 3000000/3000000 raw 3000000/3000000 legs 3 R 0 totPnl 0 I 0 B 0 badDebt 0 status 1",
+  "actual": "MW oi 3000000/3000000 raw 3000000/3000000 legs 3 R 0 totPnl 0 I 0 B 0 badDebt 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "D2.prorata",
+  "ok": true,
+  "what": "WINDDOWN ClearDeadLeg of L1 (2 of 3 long raw): side loses floor(raw x oi / rawSide)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "whJsyhydSFeB9x9nVMj1Bw3fizSXwSu7yTVBDVedt7GbW3cWfzf6Jym1vMNmLMYzCiPKfEwuNEGfgL4HohL4y5Q",
+  "tag": "OK"
+ },
+ {
+  "id": "D2.prorata.fx",
+  "ok": true,
+  "what": "oiLong -= floor(2e6 x oi / raw); rawLong -= 2e6",
+  "expect": "exact",
+  "actual": "oi 1000000/3000000 raw 1000000/3000000 legs 2 R 0 totPnl 700000 I 0 B 0 badDebt 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "D2.flat-again",
+  "ok": true,
+  "what": "ClearDeadLeg of L1 again (its leg is flat / freed)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:121 invalidSide (ix#1)",
+  "sig": "4xJ7uJiHBPEzotggJAo34SduKdhvpVZB8mkRB5kUr7NjUcq4uEQumSwGHg3n42mkkGE7ZLSqaWBZaM9VEDhL5kp7",
+  "tag": "Custom:121"
+ },
+ {
+  "id": "D2.snap",
+  "ok": true,
+  "what": "WINDDOWN ClearDeadLeg of L2, the side's last leg (rawB == raw: snap all oi)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4a8nH8djke8BJje38SWmZtpVYWxTwB6P6WK1HsnY1eCwnKEn3s9CHWYPHoSLvwxhYr84b2CQzATrFRna1Zeuzzjx",
+  "tag": "OK"
+ },
+ {
+  "id": "D2.snap.fx",
+  "ok": true,
+  "what": "long oi and raw both 0",
+  "expect": "0 / 0",
+  "actual": "oi 0/3000000 raw 0/3000000 legs 1 R 0 totPnl 1050000 I 0 B 0 badDebt 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "D2.noleg",
+  "ok": true,
+  "what": "ClearDeadLeg of a portfolio with no leg on the market",
+  "expect": "Custom:125 legNotFound",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "44xd5tef23jUtAmnSQgViiFRBb9ftxXGr3pK1aXvJ71UJVnz62A1azx6z9GjBpxzzkXgzxxo8zXdcwA1Sxsu8Vn9",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "D2.short",
+  "ok": true,
+  "what": "WINDDOWN ClearDeadLeg of S1 (short side's only leg)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3uQrBRz96R53MQoRhhb5PfxuPN79fovQm62aHBqWF6Gy4NkFJ9LpsyrnRERgjhNRQFFuXcm7xUuE2EucvuM7tZmt",
+  "tag": "OK"
+ },
+ {
+  "id": "D2.post",
+  "ok": null,
+  "what": "MW oi 0/0 raw 0/0 legs 0 R 1050000 totPnl 1050000 I 0 B 0 badDebt 0 status 1",
+  "actual": "MW oi 0/0 raw 0/0 legs 0 R 1050000 totPnl 1050000 I 0 B 0 badDebt 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "D3.pre",
+  "ok": null,
+  "what": "XB: capital 34000000 lockedMm 25000000; market oi 10000000/10000000 raw 10000000/10000000 legs 2 R 0 totPnl 0 I 2000000 B 1000000 badDebt 0 status 1",
+  "actual": "XB: capital 34000000 lockedMm 25000000; market oi 10000000/10000000 raw 10000000/10000000 legs 2 R 0 totPnl 0 I 2000000 B 1000000 badDebt 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "D3.no-sibling",
+  "ok": true,
+  "what": "ClearDeadLeg of XB (shortfall) WITHOUT the sibling refresh / trailing market",
+  "expect": "Custom:122 stalePortfolioLeg",
+  "actual": "Custom:122 stalePortfolioLeg (ix#1)",
+  "sig": "zSzEJFKJNAjbGChwZ4scKZK4eERg2LLJU4vseUH5NEFxQ9ydhpCZLTRd1XNbkSELqAKRCAqLdgKC6zwSZQ8UXUm",
+  "tag": "Custom:122"
+ },
+ {
+  "id": "D3.shortfall",
+  "ok": true,
+  "what": "ClearDeadLeg of XB with a settlement shortfall (buffer $1 > 0: charged), sibling MT refreshed + trailing",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5TGVLV6rxRffZkK3KwXTmxx7RfCVyrVUvSdXG37Q5QDgACUDxyrLyudcMaNkBFxmqbAzsjznRLrwBWbCWyckywf6",
+  "tag": "OK"
+ },
+ {
+  "id": "D3.fx",
+  "ok": true,
+  "what": "buffer charged min(sf, B) (0 when B = 0), cumBadDebtPaid += charge, status stays WINDDOWN",
+  "expect": "buffer $1 > 0: charged",
+  "actual": "charged 1000000; oi 10000000/0 raw 10000000/0 legs 1 R 60000000 totPnl 0 I 2000000 B 0 badDebt 1000000 status 1; XB capital 0 legs 1",
+  "sig": null
+ },
+ {
+  "id": "D4.pre",
+  "ok": null,
+  "what": "XZ: capital 34000000 lockedMm 25000000; market oi 10000000/10000000 raw 10000000/10000000 legs 2 R 0 totPnl 0 I 0 B 0 badDebt 0 status 1",
+  "actual": "XZ: capital 34000000 lockedMm 25000000; market oi 10000000/10000000 raw 10000000/10000000 legs 2 R 0 totPnl 0 I 0 B 0 badDebt 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "D4.no-sibling",
+  "ok": true,
+  "what": "ClearDeadLeg of XZ (shortfall) WITHOUT the sibling refresh / trailing market",
+  "expect": "Custom:122 stalePortfolioLeg",
+  "actual": "Custom:122 stalePortfolioLeg (ix#1)",
+  "sig": "uDkwNyC3nLinjg3iwiFsiVE5TceXKDp8P7TpVL7gbEEo9RQujVaniuMZVn3MAytfbQS5udHdhT8ASCgxsNvm7XJ",
+  "tag": "Custom:122"
+ },
+ {
+  "id": "D4.shortfall",
+  "ok": true,
+  "what": "ClearDeadLeg of XZ with a settlement shortfall (buffer 0: written off), sibling MT refreshed + trailing",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "64CmfSp9nBnZt2HVMnPRpy9qYYhcQzxEPPyetCZDkHDSMAKBRPxBAi83Y2nFyr93Qr98qw1Ker9LYyAGyDmpRg6t",
+  "tag": "OK"
+ },
+ {
+  "id": "D4.fx",
+  "ok": true,
+  "what": "buffer charged min(sf, B) (0 when B = 0), cumBadDebtPaid += charge, status stays WINDDOWN",
+  "expect": "buffer 0: written off",
+  "actual": "charged 0; oi 10000000/0 raw 10000000/0 legs 1 R 59000000 totPnl 0 I 0 B 0 badDebt 0 status 1; XZ capital 0 legs 1",
+  "sig": null
+ },
+ {
+  "id": "D5.clear-WB",
+  "ok": true,
+  "what": "WINDDOWN ClearDeadLeg of the winner WB",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3yTc1YURXv25fGPR3QrZdLz7wCCaVRimL7wDNn8fPqgV82sn39kGto5VYpe7XuhRhp5BoXs7wf9dBwXefU9hmgsN",
+  "tag": "OK"
+ },
+ {
+  "id": "D5.clear-WZ",
+  "ok": true,
+  "what": "WINDDOWN ClearDeadLeg of the winner WZ",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5xV9nLkpWt5R9bqaAK1SZLCMEZZSdWGNxrQ9faqfbNFK65FRnJHXe31BbfNN8XBCkDLPNVKM3cs8hMP93eh7yHV9",
+  "tag": "OK"
+ },
+ {
+  "id": "D6.W.pre",
+  "ok": null,
+  "what": "oi 0/0 raw 0/0 legs 0 R 1050000 totPnl 1050000 I 0 B 0 badDebt 0 status 1",
+  "actual": "oi 0/0 raw 0/0 legs 0 R 1050000 totPnl 1050000 I 0 B 0 badDebt 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "D6.resolve-W",
+  "ok": true,
+  "what": "ResolveMarket MW",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5ZXiwXVfqF3EvtYxY5iJFdAAN7GZQUnBu1tbymba3USay1tFEscvxKeLVk9f4vRBmdACs5SCPwt66uyC2rTKVQJ",
+  "tag": "OK"
+ },
+ {
+  "id": "D6.W.post",
+  "ok": null,
+  "what": "num/den 1050000/1050000 oi 0/0 raw 0/0 legs 0 R 1050000 totPnl 1050000 I 0 B 0 badDebt 0 status 2",
+  "actual": "num/den 1050000/1050000 oi 0/0 raw 0/0 legs 0 R 1050000 totPnl 1050000 I 0 B 0 badDebt 0 status 2",
+  "sig": null
+ },
+ {
+  "id": "D6.B.pre",
+  "ok": null,
+  "what": "oi 0/0 raw 0/0 legs 0 R 60000000 totPnl 70000000 I 2000000 B 0 badDebt 1000000 status 1",
+  "actual": "oi 0/0 raw 0/0 legs 0 R 60000000 totPnl 70000000 I 2000000 B 0 badDebt 1000000 status 1",
+  "sig": null
+ },
+ {
+  "id": "D6.resolve-B",
+  "ok": true,
+  "what": "ResolveMarket MB",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3QK1Eh5xrbj4dSkPxkBs7mTshZMXvnXuK1j3gPEpNBb8kDmpWUY2dJdqsgx8XjdrosTyifnwPAkPvJcSmqW9zag4",
+  "tag": "OK"
+ },
+ {
+  "id": "D6.B.post",
+  "ok": null,
+  "what": "num/den 60000000/70000000 oi 0/0 raw 0/0 legs 0 R 60000000 totPnl 70000000 I 2000000 B 0 badDebt 1000000 status 2",
+  "actual": "num/den 60000000/70000000 oi 0/0 raw 0/0 legs 0 R 60000000 totPnl 70000000 I 2000000 B 0 badDebt 1000000 status 2",
+  "sig": null
+ },
+ {
+  "id": "D6.Z.pre",
+  "ok": null,
+  "what": "oi 0/0 raw 0/0 legs 0 R 59000000 totPnl 70000000 I 0 B 0 badDebt 0 status 1",
+  "actual": "oi 0/0 raw 0/0 legs 0 R 59000000 totPnl 70000000 I 0 B 0 badDebt 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "D6.resolve-Z",
+  "ok": true,
+  "what": "ResolveMarket MZ",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3VDvMMgEsWYLkTgHxGDPXjVFyCK44AfbySyzKYTaa6BgWTaMoFaPvb2v4RQfuqxjKkpPscAk9jdUz2Q3T3x7JPTi",
+  "tag": "OK"
+ },
+ {
+  "id": "D6.Z.post",
+  "ok": null,
+  "what": "num/den 59000000/70000000 oi 0/0 raw 0/0 legs 0 R 59000000 totPnl 70000000 I 0 B 0 badDebt 0 status 2",
+  "actual": "num/den 59000000/70000000 oi 0/0 raw 0/0 legs 0 R 59000000 totPnl 70000000 I 0 B 0 badDebt 0 status 2",
+  "sig": null
+ },
+ {
+  "id": "D7.resolved",
+  "ok": true,
+  "what": "ClearDeadLeg on a RESOLVED market (WB still holds its flat leg + posPnl)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "3mtveUgn9rjzYGUHy46wBbBPGtBCLcsZMSua2wGnpVxm6wfRpM9dSekrRYW4END86QJgYFrELTDWpij5J5xnrPGv",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "Q1.WB.pre",
+  "ok": true,
+  "what": "precondition: R < totPnl (haircut)",
+  "expect": "R < totPnl",
+  "actual": "R 60000000 totPnl 70000000 num/den 60000000/70000000",
+  "sig": null
+ },
+ {
+  "id": "Q1.haircut-WB",
+  "ok": true,
+  "what": "ClaimResolved WB: HAIRCUT claim (and last winner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "21XjuxSMqLtSq6cVrXefLfYQbNN99aLNdBUNSmdDsVLvHCoEmjoGxJwgK9DoBz4rixjHqNHtp7rR4ArMAhdLD4of",
+  "tag": "OK"
+ },
+ {
+  "id": "Q1.haircut-WB.fx",
+  "ok": true,
+  "what": "pay = floor(posPnl 70000000 x 60000000 / 70000000); totPnl -= posPnl",
+  "expect": "+60000000",
+  "actual": "+60000000; leg freed; oi 0/0 raw 0/0 legs 0 R 0 totPnl 0 I 2000000 B 0 badDebt 1000000 status 2 Rew 0",
+  "sig": null
+ },
+ {
+  "id": "Q1.WZ.pre",
+  "ok": true,
+  "what": "precondition: R < totPnl (haircut)",
+  "expect": "R < totPnl",
+  "actual": "R 59000000 totPnl 70000000 num/den 59000000/70000000",
+  "sig": null
+ },
+ {
+  "id": "Q1.haircut-WZ",
+  "ok": true,
+  "what": "ClaimResolved WZ: HAIRCUT claim (and last winner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5ZngG9MLyEoVDiQarKAiyiB6MkJGoaZnno6xv4PTU2TzFAbscBvgnKud1W7iyxoDZn5CDKzsV2SMubYnq9qPAiea",
+  "tag": "OK"
+ },
+ {
+  "id": "Q1.haircut-WZ.fx",
+  "ok": true,
+  "what": "pay = floor(posPnl 70000000 x 59000000 / 70000000); totPnl -= posPnl",
+  "expect": "+59000000",
+  "actual": "+59000000; leg freed; oi 0/0 raw 0/0 legs 0 R 0 totPnl 0 I 0 B 0 badDebt 0 status 2 Rew 0",
+  "sig": null
+ },
+ {
+  "id": "Q2.claim-S1",
+  "ok": true,
+  "what": "ClaimResolved S1 on MW",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "2tu9qaTkwHnNZcBEu8XkkwWM7PCdZ1NHb3NAWNmPGzQn1fhrJeyuwjHKKuedQVVznxFQJfAChJewvEuE3gTVAdfr",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "Q2.claim-L1",
+  "ok": true,
+  "what": "ClaimResolved L1 on MW",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "4GTjLbSws88WS82NhmbUgcLzFUBZcvwXUQJKh4cn3uLSHR1EAs5fAy6RRHNToRxScX2ciSS3TFmfp3eMU7ikLfo2",
+  "tag": "OK"
+ },
+ {
+  "id": "Q2.claim-L1.fx",
+  "ok": true,
+  "what": "pay = floor(posPnl 700000 x 1050000 / 1050000); totPnl -= posPnl",
+  "expect": "+700000",
+  "actual": "+700000; leg freed; oi 0/0 raw 0/0 legs 0 R 350000 totPnl 350000 I 0 B 0 badDebt 0 status 2 Rew 0",
+  "sig": null
+ },
+ {
+  "id": "Q2.claim-L2",
+  "ok": true,
+  "what": "ClaimResolved L2 on MW",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "32vRMpQ14hARTnAiNkT2m5nhbCYko2kdzLuam8CbQ9d97T9cEoVeKtcRMfaU2J6qvw5DU2EkeQF8wYYn1iMimGtf",
+  "tag": "OK"
+ },
+ {
+  "id": "Q2.claim-L2.fx",
+  "ok": true,
+  "what": "pay = floor(posPnl 350000 x 1050000 / 1050000); totPnl -= posPnl",
+  "expect": "+350000",
+  "actual": "+350000; leg freed; oi 0/0 raw 0/0 legs 0 R 0 totPnl 0 I 0 B 0 badDebt 0 status 2 Rew 0",
+  "sig": null
+ },
+ {
+  "id": "Q3.loser-IW",
+  "ok": true,
+  "what": "ClaimResolved of the loser (posPnl 0) on LW-IW",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "mKaNWtPvu1UfGVhfkrF7UDo6Wk8tNsCBA5xiPTuexJCSxRQhqs9YQUtVUwNgsng7KF28YLs6c2M6D32xeRtctLi",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "Q4.IW.pre",
+  "ok": true,
+  "what": "precondition: the claimant's posPnl == totalPosPnl (last winner); I > 0; B > 0",
+  "expect": "posPnl == totPnl",
+  "actual": "posPnl 411521 totPnl 411521 R 411522 I 3000000 B 2000000 num/den 411521/411521",
+  "sig": null
+ },
+ {
+  "id": "Q4.last-IW",
+  "ok": true,
+  "what": "ClaimResolved of the LAST winner (insAuth, rewRec, no bufAuth): payout + sweep",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3YNN582VNi75fF3yK9iyUvm7pc1TjJjgbtdHT18scm2SW588uJeYaHMuAc9iSw8AK695vMQ64TmCZJjxe5rqgZL4",
+  "tag": "OK"
+ },
+ {
+  "id": "Q4.last-IW.fx",
+  "ok": true,
+  "what": "pay = floor(posPnl 411521 x 411521 / 411521); totPnl -= posPnl",
+  "expect": "+411521",
+  "actual": "+411521; leg freed; oi 0/0 raw 0/0 legs 0 R 0 totPnl 0 I 3000001 B 0 badDebt 0 status 2 Rew 2000000",
+  "sig": null
+ },
+ {
+  "id": "Q4.IW.sweep",
+  "ok": true,
+  "what": "buckets after the last-winner sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 3000001 B 0 Rew 2000000",
+  "actual": "R 0 I 3000001 B 0 Rew 2000000; dex dR -411522 dI 1 dB -2000000 dW 2000000",
+  "sig": null
+ },
+ {
+  "id": "Q3.loser-Iw",
+  "ok": true,
+  "what": "ClaimResolved of the loser (posPnl 0) on LW-Iw",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "2LuWBXYtJjNYJ5QZp5Hk3JNAxt6UgUEnGcqAbyKgDcvDNn6pmixjV6phg2dtpg94K8FuHj9NeYAuyx6YGirmUzpC",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "Q4.Iw.pre",
+  "ok": true,
+  "what": "precondition: the claimant's posPnl == totalPosPnl (last winner); I > 0; B > 0",
+  "expect": "posPnl == totPnl",
+  "actual": "posPnl 411521 totPnl 411521 R 411522 I 3000000 B 2000000 num/den 411521/411521",
+  "sig": null
+ },
+ {
+  "id": "Q4.last-Iw",
+  "ok": true,
+  "what": "ClaimResolved of the LAST winner (insAuth, no rewRec, no bufAuth): payout + sweep",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5asFzkYG73R8ySFnWPntg9yKYUyS1kgikJtVFzYoHNLx1fR8MPKYcPmtv3BkRZcfi4LSFMxnTvzZBbrDAQWT1Te2",
+  "tag": "OK"
+ },
+ {
+  "id": "Q4.last-Iw.fx",
+  "ok": true,
+  "what": "pay = floor(posPnl 411521 x 411521 / 411521); totPnl -= posPnl",
+  "expect": "+411521",
+  "actual": "+411521; leg freed; oi 0/0 raw 0/0 legs 0 R 0 totPnl 0 I 5000001 B 0 badDebt 0 status 2 Rew 0",
+  "sig": null
+ },
+ {
+  "id": "Q4.Iw.sweep",
+  "ok": true,
+  "what": "buckets after the last-winner sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 5000001 B 0 Rew 0",
+  "actual": "R 0 I 5000001 B 0 Rew 0; dex dR -411522 dI 2000001 dB -2000000 dW 0",
+  "sig": null
+ },
+ {
+  "id": "Q3.loser-iW",
+  "ok": true,
+  "what": "ClaimResolved of the loser (posPnl 0) on LW-iW",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "2gZtYGRHnVZtkLdqvmjK72cdqVEHQ8w6uDQRjpk5kAR9y4rqVUYzzQk7ujtHCWfFmmdbKfaQr3dQsPnaUN6ue6Qv",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "Q4.iW.pre",
+  "ok": true,
+  "what": "precondition: the claimant's posPnl == totalPosPnl (last winner); I > 0; B > 0",
+  "expect": "posPnl == totPnl",
+  "actual": "posPnl 411521 totPnl 411521 R 411522 I 3000000 B 2000000 num/den 411521/411521",
+  "sig": null
+ },
+ {
+  "id": "Q4.last-iW",
+  "ok": true,
+  "what": "ClaimResolved of the LAST winner (no insAuth, rewRec, no bufAuth): payout + sweep",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4DsHYhzesnFx3pAF2jg9CPmHe1UFNSFodVL3kS2zh5sRTks76qAaiem4SUxFEPDiWzpxP9nUxGBvVj7Rrunq4dyn",
+  "tag": "OK"
+ },
+ {
+  "id": "Q4.last-iW.fx",
+  "ok": true,
+  "what": "pay = floor(posPnl 411521 x 411521 / 411521); totPnl -= posPnl",
+  "expect": "+411521",
+  "actual": "+411521; leg freed; oi 0/0 raw 0/0 legs 0 R 0 totPnl 0 I 0 B 0 badDebt 0 status 2 Rew 5000001",
+  "sig": null
+ },
+ {
+  "id": "Q4.iW.sweep",
+  "ok": true,
+  "what": "buckets after the last-winner sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 0 B 0 Rew 5000001",
+  "actual": "R 0 I 0 B 0 Rew 5000001; dex dR -411522 dI -3000000 dB -2000000 dW 5000001",
+  "sig": null
+ },
+ {
+  "id": "Q3.loser-iw",
+  "ok": true,
+  "what": "ClaimResolved of the loser (posPnl 0) on LW-iw",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "5rytubcyYi7KuN9mX97ypFDoygvdpSazTQXkiDy2KZrX7CKYuNGcRyuqd9Y5T2rK8XdE53QEcZ1miZorTZBUivdH",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "Q4.iw.pre",
+  "ok": true,
+  "what": "precondition: the claimant's posPnl == totalPosPnl (last winner); I > 0; B > 0",
+  "expect": "posPnl == totPnl",
+  "actual": "posPnl 411521 totPnl 411521 R 411522 I 3000000 B 2000000 num/den 411521/411521",
+  "sig": null
+ },
+ {
+  "id": "Q4.last-iw",
+  "ok": true,
+  "what": "ClaimResolved of the LAST winner (no insAuth, no rewRec, no bufAuth): payout + sweep",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3iWttKgWA7czmSmCFnsNwGhyR1cxVEGaSDKi9mtfU6mLYDPyN8MtAQ7YcSnJBibuY63iaGwr6JYfkxL1MkxPtKA1",
+  "tag": "OK"
+ },
+ {
+  "id": "Q4.last-iw.fx",
+  "ok": true,
+  "what": "pay = floor(posPnl 411521 x 411521 / 411521); totPnl -= posPnl",
+  "expect": "+411521",
+  "actual": "+411521; leg freed; oi 0/0 raw 0/0 legs 0 R 0 totPnl 0 I 3000001 B 2000000 badDebt 0 status 2 Rew 0",
+  "sig": null
+ },
+ {
+  "id": "Q4.iw.sweep",
+  "ok": true,
+  "what": "buckets after the last-winner sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 3000001 B 2000000 Rew 0",
+  "actual": "R 0 I 3000001 B 2000000 Rew 0; dex dR -411522 dI 1 dB 0 dW 0",
+  "sig": null
+ },
+ {
+  "id": "Q5.active",
+  "ok": true,
+  "what": "ClaimResolved on an ACTIVE market (A holds an open leg on MO)",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "3rurUXWHbzaXVMAbDf82WWj9f4r4ZCUoQzTGzziW1uQv9cKbtKPRVMtzG33KX5cBHCN5d17g7mrDbXGa4BQ9WeR3",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "Q6.winddown-open",
+  "ok": true,
+  "what": "ClaimResolved on a WINDDOWN market, leg still open",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "64XbZTSVMSFeDVS5CKmmC5dA8AWUiuBCL2U1CTWrASc56JpoqhM1yeMSQPEaazep5wcksGCvGzeCJtdnvR4vh2cB",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "Q.nonzeroOi",
+  "ok": null,
+  "notRun": true,
+  "what": "side / raw != 0 on a RESOLVED market: ResolveMarket requires activeLegs == 0, so no open leg can exist there",
+  "actual": "NOT RUN: side / raw != 0 on a RESOLVED market: ResolveMarket requires activeLegs == 0, so no open leg can exist there"
+ },
+ {
+  "id": "Q7.noleg",
+  "ok": true,
+  "what": "ClaimResolved of a portfolio with no leg on the market",
+  "expect": "Custom:125 legNotFound",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "2EkcguMYgjfbjd42JZ2h4zVCKacoKtVG1KBExHP7kwsdYneakSTpsBaBiUNck1EWKAKnhjYYiiasTrUCKYHfv5Y4",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "Q8.foreign-dex",
+  "ok": true,
+  "what": "ClaimResolved with another Dex",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "2WSdPpyLGFfnCU3GvhKMRZ488ribLceGnunxKHAQaBtHYZrAXwC4476XHcQMN4wDqCVnoqwg9YoXwLyUGtFHHoTh",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "Q9.dup",
+  "ok": true,
+  "what": "ClaimResolved with dex == market",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "7t3upPs49eu6Nd6AQ1hazM2H4P4uCGH5FeK9ZvZ18Tif3p1KWkWmkqXuajsyphgLSG8qqKDwhQ5RWDTvA4xcnd3",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "Q10.dup2",
+  "ok": true,
+  "what": "ClaimResolved with market == portfolio",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "3ttqsj6EDqs7hTaWRrFb8R4kV7iEygAbkR9eLvHwXQQ89mCK2xryZ3CbwJihC2rXYwCatG7MkayRAGaqoc6NzHp7",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "Q11.mkt-as-dex",
+  "ok": true,
+  "what": "ClaimResolved with a Market (464 B) as the dex",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3nd9xTLyHWLJASpK4L1fP42MakVfJJudGsivao12CBp7346Qv5B72jFVAfevPKS6spqQA7ZaomRp1pMuZFXghP9o",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Q12.pfl-as-dex",
+  "ok": true,
+  "what": "ClaimResolved with a Portfolio (976 B) as the dex",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4iBwjMFuYPr5sMjZiXM8cxYoqnvzEfzWx4jH61VF51KGG1xkpZAoGo6kHUjaraGaWC8NQXJscadLoSKTyoD1zqQg",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Q13.pfl-as-mkt",
+  "ok": true,
+  "what": "ClaimResolved with a Portfolio (976 B) as the market",
+  "expect": "InvalidAccountData (ctl-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "58QpsxntjVbkwfGXh7Y8KaryL46D7WFYtRDJhp5aBTabzML1pXGxYJabAyHq9dP3YTGPQTmJnsTu77rfTnXHiF8P",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Q14.mkt-as-pfl",
+  "ok": true,
+  "what": "ClaimResolved with a Market (464 B, undersize) as the portfolio",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "29mcQ6iwiPc7MYvMJbfd1sCxBFSy2crjFSQpV81ScmMipSrHdqpBSXVfeENYST77RV8bFHRAoQYXJsKh9tmzXZgk",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Q15.ro-dex",
+  "ok": true,
+  "what": "ClaimResolved with the dex READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3ssoJ8A8yZWZMtLyi1zspk8X9bVCLpSRMXWaxVz6AH86UefPGGNs6ngkz8fvykBpyh2Qap3QhYGE33tT778cVjtf",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Q16.ro-pfl",
+  "ok": true,
+  "what": "ClaimResolved with the portfolio READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4TLNqMLsyPfvw63F67gFLFf5gVJDxKBXPHmao8aSDRLyG2x2BegBX15GbQhuXyZnJtA4LQGWXVvrAvZBVFC6ji1A",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Q17.multi",
+  "ok": true,
+  "what": "MULTI-FAULT: read-only dex + a Portfolio as the market",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "667MSbJNh3uEZ7rU6rB2LybYgj6aEnEfDridRE4m6sNw4jv9QddxkHD3bDwsQtQdQMaBPWLXUfDNbHvghVbb9MjQ",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Q18.multi2",
+  "ok": true,
+  "what": "MULTI-FAULT: read-only portfolio + a Market as the dex",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3r8uVLPpz4JKapXNWYBorSMUjCSjF2L5HU9SYyi5M8saj97mxPgBB63wwsJspLMppb8VXubpiUL11v9ooaK6rq95",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "Q19.multi3",
+  "ok": true,
+  "what": "MULTI-FAULT: read-only market + a Portfolio as the dex",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2WL3satBPUQw4cpMA5VT3xzxGgZ3H1sqvhnjBjvoDHAeE92YeFzKHyCDE83QQdvaUSW5SSZGkqrrCS5VcDEZGKCD",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D.active-flip",
+  "ok": null,
+  "notRun": true,
+  "what": "Op 13 ACTIVE dead leg with a settlement shortfall and buffer 0 (the tx flips the market to WINDDOWN): needs a bankrupt one-sided book on devnet; the ACTIVE dead-leg close itself is in the keeper replay (keeper.ts phase 3)",
+  "actual": "NOT RUN: Op 13 ACTIVE dead leg with a settlement shortfall and buffer 0 (the tx flips the market to WINDDOWN): needs a bankrupt one-sided book on devnet; the ACTIVE dead-leg close itself is in the keeper replay (keeper.ts phase 3)"
+ },
+ {
+  "id": "Q.V.7oKD",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$2253.000000 SPL=$2253.000000 C=$2230.999996 I=$13.000003 R=$0.000000 Rew=$7.000001 B=$2.000000",
+  "sig": null
+ },
+ {
+  "id": "Q.V.5w4o",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ }
+]

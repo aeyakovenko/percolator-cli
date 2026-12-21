@@ -1,0 +1,16 @@
+UNEXPECTED (not whitelisted) log differences:
+kpath    E1                         log lines 8 vs 22; only ctl: ["Program pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT invoke [1]","Program log: Instruction: UpdatePriceFeed","Program rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ invoke [2]","Program log: Instruction: PostUpdate","Program 11111111111111111111111111111111 invoke [3]","Program 11111111111111111111111111111111 success","Program rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ consumed N of M compute units","Program rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ success","Program pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT consumed N of M compute units","Program pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT success","Program HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ invoke [1]","Program log: Instruction: CloseEncodedVaa","Program HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ consumed N of M compute units","Program HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ success"]; only new: []
+hdr      E1.k1                      log lines 9 vs 9; only ctl: ["Program data: AQ== AgEAAAAAAABAft8pAQAAAIO66x8AAAAAAgAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAQEIPAAAAAAAggv0FAAAAAADh9QUAAAAA+gAAAAAAAAA="]; only new: ["Program data: AQ== AgEAAAAAAABAft8pAQAAAOvD6x8AAAAAAgAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAQEIPAAAAAAAggv0FAAAAAADh9QUAAAAA+gAAAAAAAAA="]
+hdr      E2.k2-extra                log lines 9 vs 9; only ctl: ["Program data: Aw== AgIAAAAAAACACrkpAQAAAJG66x8AAAAAAwAAAAAAAAAEAQAAAAAAAAEAAAAAAAAAgIQeAAAAAAAAAAAAAAAAAADh9QUAAAAA+gAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAQEIPAAAAAAAAAAAAAAAAAADh9QUAAAAA+gAAAAAAAAA="]; only new: ["Program data: Aw== AgIAAAAAAACACrkpAQAAAPjD6x8AAAAAAwAAAAAAAAAEAQAAAAAAAAEAAAAAAAAAgIQeAAAAAAAAAAAAAAAAAADh9QUAAAAA+gAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAQEIPAAAAAAAAAAAAAAAAAADh9QUAAAAA+gAAAAAAAAA="]
+hdr      E3.same-slot-oracle        log lines 24 vs 24; only ctl: ["Program data: Aw== AgEAAAAAAAAAI2wpAQAAAJa66x8AAAAABAAAAAAAAAAAAQQAAAAAAAMAAAAAAAAAgIQeAAAAAAAAAAAAAAAAAADh9QUAAAAA+gAAAAAAAAA="]; only new: ["Program data: Aw== AgEAAAAAAAAAI2wpAQAAAP3D6x8AAAAABAAAAAAAAAAAAQQAAAAAAAMAAAAAAAAAgIQeAAAAAAAAAAAAAAAAAADh9QUAAAAA+gAAAAAAAAA="]
+hdr      E4.stale-reduce            log lines 27 vs 27; only ctl: ["Program data: Aw== AgEAAAAAAABAr0UpAQAAAL266x8AAAAABQAAAAAAAAABAQEAAAAAAAMAAAAAAAAAQEIPAAAAAAAAAAAAAAAAAADh9QUAAAAA+gAAAAAAAAA="]; only new: ["Program data: Aw== AgEAAAAAAABAr0UpAQAAACTE6x8AAAAABQAAAAAAAAABAQEAAAAAAAMAAAAAAAAAQEIPAAAAAAAAAAAAAAAAAADh9QUAAAAA+gAAAAAAAAA="]
+
+WHITELISTED Op 19 close log (REVIEW-4289bb8 (a)):
+simple   C1.dest-other              Op 19 tx: 1 x "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" only on new
+simple   C2.dest-auth               Op 19 tx: 1 x "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" only on new
+simple   C3.stranger-market         Op 19 tx: 1 x "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" only on new
+simple   C4.close-refund            Op 19 tx: 1 x "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" only on new
+simple   C17.close-dex2-pfl         Op 19 tx: 1 x "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" only on new
+journey  R6.close-alice             Op 19 tx: 1 x "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" only on new
+journey  R6.close-bob               Op 19 tx: 1 x "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" only on new
+journey  R7.close-market            Op 19 tx: 1 x "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" only on new

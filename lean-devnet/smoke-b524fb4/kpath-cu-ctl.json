@@ -1,0 +1,92 @@
+[
+ {
+  "id": "K1",
+  "arm": "clamped",
+  "posted": true,
+  "crankTx": 50128,
+  "limit": 295849,
+  "headroom": 245721,
+  "adapter": 2922,
+  "coreOp4": "803@d2",
+  "postTxs": [
+   84595
+  ],
+  "sigs": [
+   "4NrPrxEoiGRMt5CERbcRNqJF76hGeS2p2Wsm2GBiupw1tih8MhNzwi55gN8X1ghfwVZsBNRBLEE34ACvFsjan9cW",
+   "3wF3Z9cuC6LUJY1rkDPR7e2DMd5YnDv55sccTGre7vugSEgzj4XF56RF6sMs7PCFAwEjK3tUAVvNS4o1oRnoxmdJ"
+  ]
+ },
+ {
+  "id": "K2",
+  "arm": "clamped",
+  "posted": false,
+  "crankTx": 3072,
+  "limit": 40850,
+  "headroom": 37778,
+  "adapter": 2922,
+  "coreOp4": "803@d2",
+  "postTxs": [],
+  "sigs": [
+   "2NfYgqF9T3VnsSFAYTDHxxtVZcPZo1XxMVa8fjAiWE4spufLzY8bC5GbuUwGWybEBW4FdPznmX36Ue9ZUXKiLsnC"
+  ]
+ },
+ {
+  "id": "K3",
+  "arm": "in-band+funding",
+  "posted": false,
+  "crankTx": 3333,
+  "limit": 40851,
+  "headroom": 37518,
+  "adapter": 3183,
+  "coreOp4": "888@d2",
+  "postTxs": [],
+  "sigs": [
+   "3RfYzvWjtpNbnQZmiSP2bwodTYyezRGn5TB2ooXzp7NTWSQqKjw4r9SmmhqWBzj1YPRwXc52xxzFfjHLBSz5giTb"
+  ]
+ },
+ {
+  "id": "K4",
+  "arm": "in-band",
+  "posted": false,
+  "crankTx": 2975,
+  "limit": 40852,
+  "headroom": 37877,
+  "adapter": 2825,
+  "coreOp4": "713@d2",
+  "postTxs": [],
+  "sigs": [
+   "3pMaeny9D1PAXZDrvrNe4Rht1oA3V3u7vLNh9bktnBHvg7nBFz1ti3JuvdrTUC4uijSPMAPNoQbDAwTGZGCTvzR6"
+  ]
+ },
+ {
+  "id": "E1",
+  "arm": "empty-snap",
+  "posted": true,
+  "crankTx": 49703,
+  "limit": 295301,
+  "headroom": 245598,
+  "adapter": 2488,
+  "coreOp4": "468@d2",
+  "postTxs": [
+   84595
+  ],
+  "sigs": [
+   "xs5kyDK9L7xjzZyzmaLattJEoF7FmRt9xEgVjFDeFTfDLY1dxbHmqx9Y77bptHw4av5CMt698gCj2Qx37AUBWer",
+   "hXfrSLdQJNcrnkNnEVoPBrBKxb5bfyaKuGkLPZA2meypudzRtrPfEgxdYNkKLuguXgLqxMgh1tzHneYETgTZEdH"
+  ]
+ },
+ {
+  "id": "E2",
+  "arm": "empty-snap",
+  "posted": false,
+  "crankTx": 2600,
+  "limit": 40302,
+  "headroom": 37702,
+  "adapter": 2450,
+  "coreOp4": "430@d2",
+  "postTxs": [],
+  "sigs": [
+   "56y6Ri5ZereUYM4GE3vQKeMr1woFzy6sr2DRSkLueuFDMkHC9P8Z2b9pgaJ8j6T1DgvsridiTJ4FJ8seRcSx8bwU"
+  ]
+ }
+]

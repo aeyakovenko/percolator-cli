@@ -1,0 +1,61 @@
+14:37:35.136 W4 new: core Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (1.902854196 SOL)
+14:37:43.885 PASS Z1.classic: Op 0 classic SPL mint, no freeze authority, freeze 0 | expect OK | actual OK | 3krcCTGYqtCQGBo4gpVzS7RxxjL9Wy67MDRoteUsY2MJpWimQrHVYTJSpwqcuBqvdrtBUrJhts4t33cX6Cx8W7Vy
+14:37:43.906 FAIL Z1.bytes: Dex: mint, vault PDA, decimals 6, freeze 0, nextMarketId 0, buckets 0; vault = a Token account | expect ok | actual bump 255 dec 6 frz 0 next 1 vault Tokenk 165 B 2039280 lamports; changed 0..3,5..6,8..72
+14:37:43.910 info Z1.norm: dex bytes (mint / vault masked) sha 113b0622268f58d9
+14:37:47.202 PASS Z2.kyc-freeze0: Op 0 Token-2022 KYC mint with freeze 0 (freeze authority + KYC extensions) | expect (any; compared new vs ctl) | actual InvalidAccountData (ix#1) | 5sF74Jn1yZFwxrrEYN7ssT5w66ussP99c3vC9VHkNZs4zWbovJTrSA5YoPDUfP7tMCq5q9XnvKmqhjxaMAtqBYv2
+14:37:50.485 PASS Z3.kyc: Op 0 Token-2022 KYC mint (PermanentDelegate + DefaultAccountState), freeze 1 | expect OK | actual OK | LSLDLG6ib21hrcKVkKSEvHiAgbdtbRmsozi4u3bRT5h5seN69xFjFY52z89fXEGWbPxT2VCtYWX6WJXSwis9DZL
+14:37:50.506 PASS Z3.bytes: Dex freeze 1, mint KYC; vault = a Token-2022 account | expect ok | actual frz 1 vault Tokenz 165 B
+14:37:50.510 info Z3.norm: dex bytes (mint / vault masked) sha 227f10e208e574cc
+14:37:52.836 PASS Z4.ix11: Op 0 with an 11-byte ix | expect InvalidInstructionData | actual InvalidInstructionData (ix#1) | 4YxLGhAtXnNMPz6FwGhnLip9fEHT23WZMMLNqc9iMKQ1eKYBRcYvhzqxdzzcVwkjJc856cMRccJ3MTxF6begUHJd
+14:37:53.945 PASS Z5.unsigned: Op 0 with the admin NOT signing | expect MissingRequiredSignature | actual MissingRequiredSignature (ix#1) | 2mXjTSMAmoSyVHk9vb8ptzci6WvWGDft7NvQHeTX6yBTqPZu7CNyfCMBxNztqNNLuzBcACovVgRMSB8J22GXfnST
+14:37:55.065 PASS Z6.ro-vault: Op 0 with the vault READ-ONLY | expect (any; compared new vs ctl) | actual InvalidAccountData (ix#1) | 4ZA9dcGVypHeURonrnzb8fnRRfUaBANW1SFaFvX1mJCzYK4tPSZcMqGqEnqN6B8Rtna5W1U4RNBA4zNiNPWLBw7r
+14:37:56.203 PASS Z7.wrong-vault: Op 0 with a vault that is not the PDA | expect (any; compared new vs ctl) | actual PrivilegeEscalation (ix#1) | 2vsTKEWQxTKzdHV6ZHs8hfzMwYtftDEmscA8KFgGw68b6BWR9RWVmzUchAzQq84Z6jYbo7nVtyT9vixuE19uBmaE
+14:37:57.334 PASS Z8.wrong-bump: Op 0 with a wrong bump byte | expect (any; compared new vs ctl) | actual PrivilegeEscalation (ix#1) | pK7XjjPvRxdWk9ZTtwWhMvqCfobCRqiXzn7ATBRxbYdyDBM8p3Ehxgj4RaRyZAFgeJ29psUb9ZajBdNdwDh2hk9
+14:37:58.401 PASS Z9.tok-sys: Op 0 with the System program as the token program | expect (any; compared new vs ctl) | actual Custom:109 aliasedAccounts (ix#1) | 2FQFrQYSEkNmDX6j7dnMx135XeFcAgJvWArakSJL1GtDmxbJsa5GE2UrKgdGvEh9q1v54FCTMyxD5mBeoM2wQ9BD
+14:37:59.537 PASS Z10.sys-tok: Op 0 with the Token program as the system program | expect (any; compared new vs ctl) | actual Custom:109 aliasedAccounts (ix#1) | PvqM7krPQ8SvHjR4GApZYuudGH1QhQCy8jznC2rghTr7WL9RCSHgcZ7XtKQbobxucdkvKC9QaGwSjpncmWXBNEH
+14:38:01.115 PASS Z11.freeze2: Op 0 with freeze 2 | expect (any; compared new vs ctl) | actual Custom:103 invalidParams (ix#1) | 4nf16d2NzvrQMRkZJWZJshZsTFdtUv2FpBbuEiF7cp5DaEhgiYfvXsQHMCeHQKg2UFyAPpeFZRnjKg1exz84iecq
+14:38:02.700 PASS Z12.rent-1: Op 0 with rent 2,039,279 (< 2,039,280) | expect (any; compared new vs ctl) | actual Custom:103 invalidParams (ix#1) | 5uhvUDKUgczcnb195zPE3VXr38zRQaKpvq5h3nhSn3Nh2VNxkP6RjCkoos36YmHVzPUUUPaWoHezbjCX22EpTTC7
+14:38:03.792 PASS Z13.freeze-mint-0: Op 0 with a freeze-authority mint and freeze 0 | expect (any; compared new vs ctl) | actual Custom:103 invalidParams (ix#1) | 2P5ywoHWnG7rPGnJPx47fReD1xKqsi82H8puELEZs6xyHUYqSRJJgQxCX37hAB429AP2EPqB7o3XV6NPqESu4kZk
+14:38:04.912 PASS Z14.decimals: Op 0 with a 9-decimal mint (ix decimals 6) | expect (any; compared new vs ctl) | actual Custom:103 invalidParams (ix#1) | 3pyBDUWR2dq5CgnAYjpxfnecgs8yx6yrdv2GtmJcZMCiLy1VfuGtbsWVcMToUABWZhxM4hpLuX1d2puZ17N53CQG
+14:38:06.044 PASS Z15.decimals-ix: Op 0 with ix decimals 9 on a 6-decimal mint | expect (any; compared new vs ctl) | actual Custom:103 invalidParams (ix#1) | 4ZcHgeHkAj7YBymrbsGNVqMWLUYX34zLBv34UKyPQHENLgrrT2yWJCXZVY4AjgE2hCCumei5eRDibq5RhY5ogQem
+14:38:07.239 PASS Z16.mint-not-token: Op 0 with the mint slot = a System account | expect (any; compared new vs ctl) | actual IllegalOwner (ix#1) | 372jHxKVKkgWwmNBzsaULhooaMhN9SJNLwsnEEzZxD3KfsSu8sbcGnA9BA8jbiburuiPxfzE262ifiu6bLjzLPwd
+14:38:08.426 PASS Z17.multi: MULTI-FAULT: unsigned admin + read-only vault | expect (any; compared new vs ctl) | actual MissingRequiredSignature (ix#1) | z5GtrB9AvyP9HuYAUgH1RxBHriYZmzCNjUveDwgqSSWoESEV7DZRzsYyBA2M2dNAG4BAoGsd5VNmpynd3YrHXV7
+14:38:09.698 PASS Z18.ok-after: Op 0 on the same fresh dex, all valid (control accept after the rejects) | expect OK | actual OK | 5a5uY1icFBJ4gYdDfvdip6FaMZ89RF5Nzjn2Upp83yGFNNkgT6T76w57HHiGWocN13SJAwbggVuxR4gFNpbHGPh4
+14:38:13.244 PASS Z19.initialized: Op 0 on an initialized Dex | expect (any; compared new vs ctl) | actual AccountAlreadyInitialized (ix#1) | 4yGQPSXMZFzvXM1GvmfDuiVMY578LWERhT1uYFiPqcKSDSdZWn5rme8yaY1iDyHfux4koZKc4F6V7LskY8uDjkq5
+14:38:15.769 PASS Z20.135: Op 0 on a zero program-owned 135 B dex | expect (any; compared new vs ctl) | actual InvalidAccountData (ix#1) | 26HeebbvmZq5apm8XVxj4Tz1xdMWr5Wtyg6HEpzegvfYDdZkn5V6hRWAVp9Xcyov7zrMdFRHtPJC7HW36Pf7crVw
+14:38:18.297 PASS Z21.137: Op 0 on a zero program-owned 137 B dex | expect (any; compared new vs ctl) | actual InvalidAccountData (ix#1) | 4Qww8ZvnxoJN9q3oPKS1ZEQvrSfUnCV8CSaJUGC4JNxNi6WhHKApZeS22nqZ4KiMU1GF9Rej9Qsj9kzLywEo4WJd
+14:38:20.694 PASS Z22.foreign-dex: Op 0 on a 136 B dex owned by another program | expect (any; compared new vs ctl) | actual IllegalOwner (ix#1) | 5gqvbPMY3S6ciKZcjncVUuPqUaeAfaqW2aBmwWfjnz7oaYPXW8VL8t8nVBqVo3WWDfr4btFUQSCUswiT38Nudpar
+14:38:27.713 PASS Z23.market-as-dex: Op 0 with an initialized Market (464 B) as the dex | expect AccountAlreadyInitialized (new-specific) | actual AccountAlreadyInitialized (ix#1) | gNjDUcEBxSiQ8gcmBJvDq5BpQP1zn6wueGAKKT6AgHPKdrg5MXmFehTSCvMAi4rbzjARsGeTov3qBop4cbViaWm
+14:38:28.908 PASS Z24.pfl-as-dex: Op 0 with an initialized Portfolio (976 B) as the dex | expect AccountAlreadyInitialized (new-specific) | actual AccountAlreadyInitialized (ix#1) | 5rTy2cNvprtBtvEifaric991yKvcZrQEBsLXo5wvS2pM1tJu6Zk5A6Co5ZjqC7DshpHgRfjW1vxrGYVe393rMzaS
+14:38:28.927 NOT RUN Z.signer-vault: a SIGNING vault: the vault is a PDA of the core, so no client can sign for it
+14:38:28.948 PASS Z.V.37JB: conservation V == SPL == C+I+R+Rew+B | expect ok | actual V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000
+14:38:28.975 PASS Z.V.DJec: conservation V == SPL == C+I+R+Rew+B | expect ok | actual V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000
+14:38:31.261 PASS M1.len81: Op 2 ix 81 B | expect OK | actual OK | 5spwkccsMgEwE4J2KZM1etiQ2hT7n4cC9ki89CJrZh4Zo6dsP1kofMPhpZbGDjbtq1XcDvzhoq9pXQ7y4XC4L8mB
+14:38:31.306 PASS M1.len81.bytes: market keys as given, marketId == old nextMarketId, nextMarketId + 1 | expect ok | actual keys true id 2 next 2 -> 3
+14:38:31.327 info M1.len81.norm: market bytes (keys / slot masked) sha 395e4471d2279447; status 0 mark 100000000 front 0 fcfg 0
+14:38:33.647 PASS M2.len113: Op 2 ix 113 B (+ rewardRecipient, fee 2) | expect OK | actual OK | 4QYfEQgT6jCsAbYpWCBt95NusBeACpeF99kjZS9Sxy9udwmPNBrauG7yPBQbQS2cA7e5TwvwbNXnUPdvizX5Hnid
+14:38:33.691 PASS M2.len113.bytes: market keys as given, marketId == old nextMarketId, nextMarketId + 1 | expect ok | actual keys true id 3 next 3 -> 4
+14:38:33.738 info M2.len113.norm: market bytes (keys / slot masked) sha 45915a5839bf4ab5; status 0 mark 100000000 front 0 fcfg 0
+14:38:36.156 PASS M3.len121: Op 2 ix 121 B (+ fundingCfg cap 100 / decay 500) | expect OK | actual OK | 5S4GpEtc92P1KBd6Ys1StP9dwXU7u5C3YkM4y3BmAk22DzgzwdMr9Kb5uZxkqGbPkHNdxo5BGivhZaMyWMwJ4XY9
+14:38:36.182 PASS M3.len121.bytes: market keys as given, marketId == old nextMarketId, nextMarketId + 1 | expect ok | actual keys true id 4 next 4 -> 5
+14:38:36.228 info M3.len121.norm: market bytes (keys / slot masked) sha ad470a00464336ba; status 0 mark 100000000 front 0 fcfg 140737917852057600
+14:38:38.584 PASS M4.len123: Op 2 ix 123 B (+ maxFrontBps 5000) | expect OK | actual OK | 5B2AY7qCGEdgMVnEARRJ81w1v2jMsJC4DxZreLMgHkZaaGFm7kqsZ2WL8tKXfnV7ohiLK9rzqHm4i4f8b7vebLzm
+14:38:38.620 PASS M4.len123.bytes: market keys as given, marketId == old nextMarketId, nextMarketId + 1 | expect ok | actual keys true id 5 next 5 -> 6
+14:38:38.646 info M4.len123.norm: market bytes (keys / slot masked) sha 9b28229ec793dc2b; status 0 mark 100000000 front 5000 fcfg 429496729600
+14:38:40.959 PASS M5.len155: Op 2 ix 155 B (+ insuranceAuth) | expect OK | actual OK | 2ULDxUuDG4PXKKWX8A1v951CP18XFALtfGRPmTEKt7n3rG8v5n7fnqLAM8U7x1ajJ1SZZbppFuWcL9nuE6ktXYKN
+14:38:41.083 PASS M5.len155.bytes: market keys as given, marketId == old nextMarketId, nextMarketId + 1 | expect ok | actual keys true id 6 next 6 -> 7
+14:38:41.117 info M5.len155.norm: market bytes (keys / slot masked) sha 102843c45e3ec6e1; status 0 mark 100000000 front 5000 fcfg 0
+14:38:43.525 PASS M6.len187: Op 2 ix 187 B (+ bufferAuth) | expect OK | actual OK | 448Ay1y5o4rzLjDvziH6Q8b8yLTwwH9vudb782sKC9QpAdvRbtBRY4KgVK9SBSBS7TTTZhYyxo4PNvqmJF1BuTov
+14:38:43.680 PASS M6.len187.bytes: market keys as given, marketId == old nextMarketId, nextMarketId + 1 | expect ok | actual keys true id 7 next 7 -> 8
+14:38:43.690 info M6.len187.norm: market bytes (keys / slot masked) sha aadd3ea96961865d; status 0 mark 100000000 front 10000 fcfg 0
+FATAL RangeError [ERR_OUT_OF_RANGE]: The value of "offset" is out of range. It must be >= 0 and <= 72. Received 73
+    at boundsError (node:internal/buffer:88:9)
+    at checkBounds (node:internal/buffer:57:5)
+    at checkInt (node:internal/buffer:76:3)
+    at writeBigU_Int64LE (node:internal/buffer:581:3)
+    at Buffer.writeBigUInt64LE (node:internal/buffer:603:10)
+    at <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-b524fb4/lean-devnet/smoke-b524fb4/w4.ts:113:104)
+    at Array.forEach (<anonymous>)
+    at cmData (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-b524fb4/lean-devnet/smoke-b524fb4/w4.ts:113:84)
+    at op2 (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-b524fb4/lean-devnet/smoke-b524fb4/w4.ts:116:231)
+    at cm (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-b524fb4/lean-devnet/smoke-b524fb4/w4.ts:119:48)

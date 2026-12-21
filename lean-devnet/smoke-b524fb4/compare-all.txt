@@ -1,0 +1,135 @@
+== rows-simple-new.json vs rows-simple-ctl.json
+DIFF P10.market-as-dex: new true:Custom:100 | ctl true:InvalidAccountData | Op 5 with a Market (464 B, MKTP) as the dex
+DIFF P11.pfl-as-dex: new true:Custom:100 | ctl true:InvalidAccountData | Op 5 with an initialized Portfolio (976 B) as the dex
+DIFF P15.multi: new true:Custom:100 | ctl true:MissingRequiredSignature | MULTI-FAULT: unsigned owner + a Market as the dex
+DIFF P16.multi2: new true:InvalidAccountData | ctl true:MissingRequiredSignature | MULTI-FAULT: unsigned owner + read-only portfolio
+DIFF R9.mkt-as-dex: new true:Custom:100 | ctl true:InvalidAccountData | Op 16 with a Market (464 B) as the dex
+DIFF R10.pfl-as-dex: new true:Custom:100 | ctl true:InvalidAccountData | Op 16 with a Portfolio (976 B) as the dex
+DIFF R11.pfl-as-mkt: new true:Custom:100 | ctl true:InvalidAccountData | Op 16 with a Portfolio (976 B) as the market
+DIFF C4.tombstone: new true:owner Bbt2rg len 976 magic 0x44454144 restZero true | ctl true:owner BhVinF len 976 magic 0x44454144 restZero true | account alive, program-owned, 976 B, MAGIC_CLOSED @0, every other byte 0
+DIFF C13.multi: new true:IllegalOwner | ctl true:InvalidAccountData | MULTI-FAULT: read-only dest + an account owned by another program
+rows 93/93: 81 identical, 9 different outcome, 0 info rows differ; new pass 90 fail 0; ctl pass 90 fail 0
+== rows-w4-new.json vs rows-w4-ctl.json
+DIFF Z1.bytes: new true:bump 255 dec 6 frz 0 next 1 vault Tokenk 165 B 2039280 lamports; changed 0..3,5..6,8..72 | ctl true:bump 255 dec 6 frz 0 next 1 vault Tokenk 165 B 2039280 lamports; changed 0..3,5..6,8..19,21..68,70..72 | Dex: mint, vault PDA, decimals 6, freeze 0, nextMarketId 1, buckets 0; vault = a Token account
+INFO-DIFF Z3.norm
+  new: dex bytes (mint / vault masked) sha e683fb12f9582373
+  ctl: dex bytes (mint / vault masked) sha c918943c0ffb1624
+DIFF Z23.market-as-dex: new true:AccountAlreadyInitialized | ctl true:InvalidAccountData | Op 0 with an initialized Market (464 B) as the dex
+DIFF Z24.pfl-as-dex: new true:AccountAlreadyInitialized | ctl true:InvalidAccountData | Op 0 with an initialized Portfolio (976 B) as the dex
+ONLY-NEW Z.V.Gzu2
+ONLY-NEW Z.V.3feX
+DIFF M45.pfl-as-mkt: new true:AccountAlreadyInitialized | ctl true:InvalidAccountData | Op 2 with an initialized Portfolio (976 B) as the market
+DIFF M49.mkt-as-dex: new true:Custom:100 | ctl true:InvalidAccountData | Op 2 with an initialized Market (464 B) as the dex
+DIFF M50.pfl-as-dex: new true:Custom:100 | ctl true:InvalidAccountData | Op 2 with an initialized Portfolio (976 B) as the dex
+ONLY-NEW M.V.Gzu2
+INFO-DIFF O1.empty-snap.fx
+  new: dt 45; mark 100000000 -> 80000000; dkL -200000000000 dkS 200000000000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 41; mark 100000000 -> 80000000; dkL -200000000000 dkS 200000000000; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O3.clamp-exact.fx
+  new: dt 29; mark 100000000 -> 100400000; dkL 4000000000 dkS -4000000000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 27; mark 100000000 -> 100400000; dkL 4000000000 dkS -4000000000; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O5.clamp-down.fx
+  new: dt 9; mark 100400000 -> 99998400; dkL -4016000000 dkS 4016000000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 12; mark 100400000 -> 99998400; dkL -4016000000 dkS 4016000000; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O6.dt1
+  new: half-clamp + 1 sent right after an update: landed at dt 5 -> OK (dt 1 -> 104 expected, dt >= 2 -> OK, dt 0 -> 126)
+  ctl: half-clamp + 1 sent right after an update: landed at dt 3 -> OK (dt 1 -> 104 expected, dt >= 2 -> OK, dt 0 -> 126)
+INFO-DIFF O11.rate-cap.fx
+  new: dt 24; mark 100599140 -> 100599140; dkL 1380000 dkS -1380000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 20; mark 100599140 -> 100599140; dkL 1380000 dkS -1380000; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O12.up-opp-flip.fx
+  new: dt 6; mark 100599140 -> 100599150; dkL -300000 dkS 300000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 7; mark 100599140 -> 100599150; dkL -300000 dkS 300000; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O13.up-same.fx
+  new: dt 5; mark 100599150 -> 100599160; dkL 500000 dkS -500000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 6; mark 100599150 -> 100599160; dkL 500000 dkS -500000; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O14.down-fund.fx
+  new: dt 5; mark 100599160 -> 100599150; dkL -500000 dkS 500000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 6; mark 100599160 -> 100599150; dkL -500000 dkS 500000; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O15.down-opp.fx
+  new: dt 6; mark 100599150 -> 100599140; dkL 300000 dkS -300000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 7; mark 100599150 -> 100599140; dkL 300000 dkS -300000; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O18.decay.fx
+  new: dt 8; mark 100599140 -> 100599140; dkL 0 dkS 0; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 11; mark 100599140 -> 100599140; dkL 0 dkS 0; premium 4611686018427387904 -> 4611686018427387904
+INFO-DIFF O24.priceMax.fx
+  new: dt 140; mark 80000000 -> 1000000000000; dkL 9999200000000000 dkS -9999200000000000; premium 4611686018427387904 -> 4611686018427387904
+  ctl: dt 145; mark 80000000 -> 1000000000000; dkL 9999200000000000 dkS -9999200000000000; premium 4611686018427387904 -> 4611686018427387904
+DIFF O27.pfl-as-mkt: new true:Custom:100 | ctl true:InvalidAccountData | Op 4 with a Portfolio (976 B) as the market
+DIFF O29.multi: new true:Custom:100 | ctl true:MissingRequiredSignature | MULTI-FAULT: oracle authority NOT signing + a Portfolio as the market
+ONLY-NEW O.V.Gzu2
+DIFF Q11.mkt-as-dex: new true:Custom:100 | ctl true:InvalidAccountData | ClaimResolved with a Market (464 B) as the dex
+DIFF Q12.pfl-as-dex: new true:Custom:100 | ctl true:InvalidAccountData | ClaimResolved with a Portfolio (976 B) as the dex
+DIFF Q13.pfl-as-mkt: new true:Custom:100 | ctl true:InvalidAccountData | ClaimResolved with a Portfolio (976 B) as the market
+DIFF Q18.multi2: new true:Custom:100 | ctl true:InvalidAccountData | MULTI-FAULT: read-only portfolio + a Market as the dex
+DIFF Q19.multi3: new true:Custom:100 | ctl true:InvalidAccountData | MULTI-FAULT: read-only market + a Portfolio as the dex
+ONLY-NEW Q.V.Gzu2
+ONLY-NEW Q.V.4ij6
+ONLY-CTL Z.V.7oKD
+ONLY-CTL Z.V.Bi6S
+ONLY-CTL M.V.7oKD
+ONLY-CTL O.V.7oKD
+ONLY-CTL Q.V.7oKD
+ONLY-CTL Q.V.5w4o
+rows 257/257: 186 identical, 25 different outcome, 12 info rows differ; new pass 205 fail 0; ctl pass 205 fail 0
+== rows-prem-new.json vs rows-prem-ctl.json
+rows 9/9: 8 identical, 0 different outcome, 0 info rows differ; new pass 8 fail 0; ctl pass 8 fail 0
+== rows-kpath-new.json vs rows-kpath-ctl.json
+INFO-DIFF bed.pyth
+  new: Hermes BTC/USD 45135.33 conf 19788455 publish 1797862770; price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7)
+  ctl: Hermes BTC/USD 45040.46 conf 20188904 publish 1797863116; price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7)
+INFO-DIFF bed.mp
+  new: MP mark 45586.69 oi 3000/3000 maxMove 40 fundingCfg cap 1000 kL 4611686018427387904 kS 4611686018427387904
+  ctl: MP mark 45490.86 oi 3000/3000 maxMove 40 fundingCfg cap 1000 kL 4611686018427387904 kS 4611686018427387904
+INFO-DIFF K1.cu
+  new: crank tx CU 50167 of limit 295346 (headroom 245179); adapter 2946; core Op 4 827@d2; post txs [84595]
+  ctl: crank tx CU 50128 of limit 295849 (headroom 245721); adapter 2922; core Op 4 803@d2; post txs [84595]
+INFO-DIFF K2.cu
+  new: crank tx CU 3096 of limit 40347 (headroom 37251); adapter 2946; core Op 4 827@d2; post txs []
+  ctl: crank tx CU 3072 of limit 40850 (headroom 37778); adapter 2922; core Op 4 803@d2; post txs []
+INFO-DIFF K3.cu
+  new: crank tx CU 3365 of limit 40348 (headroom 36983); adapter 3215; core Op 4 920@d2; post txs []
+  ctl: crank tx CU 3333 of limit 40851 (headroom 37518); adapter 3183; core Op 4 888@d2; post txs []
+INFO-DIFF K4.cu
+  new: crank tx CU 3015 of limit 40349 (headroom 37334); adapter 2865; core Op 4 753@d2; post txs []
+  ctl: crank tx CU 2975 of limit 40852 (headroom 37877); adapter 2825; core Op 4 713@d2; post txs []
+INFO-DIFF E1.cu
+  new: crank tx CU 2661 of limit 40431 (headroom 37770); adapter 2511; core Op 4 491@d2; post txs []
+  ctl: crank tx CU 49703 of limit 295301 (headroom 245598); adapter 2488; core Op 4 468@d2; post txs [84595]
+INFO-DIFF E2.cu
+  new: crank tx CU 2634 of limit 40432 (headroom 37798); adapter 2484; core Op 4 464@d2; post txs []
+  ctl: crank tx CU 2600 of limit 40302 (headroom 37702); adapter 2450; core Op 4 430@d2; post txs []
+rows 16/16: 8 identical, 0 different outcome, 8 info rows differ; new pass 8 fail 0; ctl pass 8 fail 0
+== rows-hdr-new.json vs rows-hdr-ctl.json
+rows 50/50: 44 identical, 0 different outcome, 0 info rows differ; new pass 43 fail 1; ctl pass 43 fail 1
+== rows-amm-new.json vs rows-amm-ctl.json
+DIFF V16.n5-full-ix: new true:NotEnoughAccountKeys | ctl false:NotEnoughAccountKeys | 5 accounts (no ctx, no market), full 20-byte ix
+DIFF V16.n3-short-ix: new true:NotEnoughAccountKeys | ctl false:NotEnoughAccountKeys | 3 accounts, 2-byte ix
+DIFF V16.n0: new true:NotEnoughAccountKeys | ctl false:NotEnoughAccountKeys | 0 accounts, full ix
+DIFF V16.dup-short-ix: new true:Custom:109 | ctl false:Custom:109 | 7 accounts with takerPfl == lpPfl and a 2-byte ix
+DIFF V16.dup-n5: new true:NotEnoughAccountKeys | ctl false:NotEnoughAccountKeys | 5 accounts with a dup (slot 3 = slot 1), full ix
+DIFF V16.dup-ctx-short-ix: new true:Custom:109 | ctl false:Custom:109 | 7 accounts with matcherCtx == takerPfl and a 19-byte ix
+rows 153/153: 125 identical, 6 different outcome, 0 info rows differ; new pass 131 fail 0; ctl pass 125 fail 6
+== rows-liq-new.json vs rows-liq-ctl.json
+rows 63/63: 54 identical, 0 different outcome, 0 info rows differ; new pass 54 fail 0; ctl pass 54 fail 0
+== rows-keeper-new.json vs rows-keeper-ctl.json
+rows 56/56: 26 identical, 0 different outcome, 0 info rows differ; new pass 26 fail 0; ctl pass 26 fail 0
+== rows-tr-new.json vs rows-tr-ctl.json
+INFO-DIFF B3.effect
+  new: victim leg after probe: side long raw 2000000 posPnl 0 lockedMm 5000000 lastRefresh 535539612
+  ctl: victim leg after probe: side long raw 2000000 posPnl 0 lockedMm 5000000 lastRefresh 535537292
+rows 97/97: 91 identical, 0 different outcome, 1 info rows differ; new pass 91 fail 0; ctl pass 91 fail 0
+== rows-pay-new.json vs rows-pay-ctl.json
+rows 102/102: 100 identical, 0 different outcome, 0 info rows differ; new pass 100 fail 0; ctl pass 100 fail 0
+== rows-wd-new.json vs rows-wd-ctl.json
+rows 68/68: 67 identical, 0 different outcome, 0 info rows differ; new pass 67 fail 0; ctl pass 67 fail 0
+== rows-dep-new.json vs rows-dep-ctl.json
+rows 89/89: 89 identical, 0 different outcome, 0 info rows differ; new pass 89 fail 0; ctl pass 89 fail 0
+== rows-w0-new.json vs rows-w0-ctl.json
+rows 4/4: 4 identical, 0 different outcome, 0 info rows differ; new pass 4 fail 0; ctl pass 4 fail 0
+== rows-new.json vs rows-ctl.json
+DIFF S0.code: new true:2391054305024760 restZero=true auth=<key> | ctl true:8f8b9266e78515d8 restZero=true auth=<key> | on-chain code sha256 == the local ELF, rest zero, upgrade authority = the smoke funder
+DIFF M18.bind-memo-ctx.frame: new true:diff 112..143; matcherCtx <key> | ctl true:diff 112..141,143; matcherCtx <key> | matcherCtx (bytes 112..143) == CfM5EoPm…, every other byte unchanged
+DIFF M20.cpi: new true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 759 of 597778 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2831 of 599850 compute units","Program <key> failed: invalid instruction data"] | ctl true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 791 of 597778 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2863 of 599850 compute units","Program <key> failed: invalid instruction data"] | the matcher program IS invoked (core read the bound key)
+DIFF M21.clear.frame: new true:diff 112..143; matcherCtx <key> | ctl true:diff 112..141,143; matcherCtx <key> | matcherCtx (bytes 112..143) == 11111111…, every other byte unchanged
+rows 126/126: 111 identical, 4 different outcome, 0 info rows differ; new pass 115 fail 0; ctl pass 115 fail 0

@@ -1,0 +1,13 @@
+[package]
+name = "hostile_matcher"
+version = "0.1.0"
+edition = "2021"
+description = "DEVNET-ONLY scripted / hostile matcher for the percolator-lean Op 23 TradeWithMatcher smoke"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+solana-program = "2.1"
+
+[workspace]

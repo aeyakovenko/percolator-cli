@@ -1,0 +1,158 @@
+[
+ {
+  "id": "bed.pyth",
+  "ok": null,
+  "what": "Hermes BTC/USD 45040.46 conf 20188904 publish 1797863116; price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7)",
+  "actual": "Hermes BTC/USD 45040.46 conf 20188904 publish 1797863116; price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7)",
+  "sig": null
+ },
+ {
+  "id": "bed.open",
+  "ok": true,
+  "what": "OPEN 3000 atoms long pf0 / short pf1 on MP at the init price (no crank yet)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2oSPbt4xb37CxxhPiYyLrm25qhoKo8A14MCPsA34Wad7A73dVHKueUo9zvDex1hh863daJPsB6eJ5orev4fr6JX5"
+ },
+ {
+  "id": "bed.mp",
+  "ok": null,
+  "what": "MP mark 45490.86 oi 3000/3000 maxMove 40 fundingCfg cap 1000 kL 4611686018427387904 kS 4611686018427387904",
+  "actual": "MP mark 45490.86 oi 3000/3000 maxMove 40 fundingCfg cap 1000 kL 4611686018427387904 kS 4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "K1",
+  "ok": true,
+  "what": "keeper push forcePost (OI, 1% gap): POST + crank (2 tx), arm clamped; mark 45490.86 -> 45308.90 (feed 45056.61), fund 0/0",
+  "expect": "OK; mark == prediction; lastOracleSlot == crank slot",
+  "actual": "OK; mark == prediction 45308900640; slot ==; dkL -1819634560000 dkS 1819634560000",
+  "sig": "3wF3Z9cuC6LUJY1rkDPR7e2DMd5YnDv55sccTGre7vugSEgzj4XF56RF6sMs7PCFAwEjK3tUAVvNS4o1oRnoxmdJ",
+  "tag": "OK",
+  "arm": "clamped",
+  "posted": true,
+  "txs": 2,
+  "fundE6": "0",
+  "capped": true
+ },
+ {
+  "id": "K1.cu",
+  "ok": null,
+  "what": "crank tx CU 50128 of limit 295849 (headroom 245721); adapter 2922; core Op 4 803@d2; post txs [84595]",
+  "actual": "crank tx CU 50128 of limit 295849 (headroom 245721); adapter 2922; core Op 4 803@d2; post txs [84595]",
+  "sig": null
+ },
+ {
+  "id": "K2",
+  "ok": true,
+  "what": "keeper push: crank-only (1 tx), arm clamped; mark 45308.90 -> 45127.67 (feed 45056.61), fund 0/0",
+  "expect": "OK; mark == prediction; lastOracleSlot == crank slot",
+  "actual": "OK; mark == prediction 45127665038; slot ==; dkL -1812356020000 dkS 1812356020000",
+  "sig": "2NfYgqF9T3VnsSFAYTDHxxtVZcPZo1XxMVa8fjAiWE4spufLzY8bC5GbuUwGWybEBW4FdPznmX36Ue9ZUXKiLsnC",
+  "tag": "OK",
+  "arm": "clamped",
+  "posted": false,
+  "txs": 1,
+  "fundE6": "0",
+  "capped": true
+ },
+ {
+  "id": "K2.cu",
+  "ok": null,
+  "what": "crank tx CU 3072 of limit 40850 (headroom 37778); adapter 2922; core Op 4 803@d2; post txs []",
+  "actual": "crank tx CU 3072 of limit 40850 (headroom 37778); adapter 2922; core Op 4 803@d2; post txs []",
+  "sig": null
+ },
+ {
+  "id": "K3",
+  "ok": true,
+  "what": "keeper push: crank-only (1 tx), arm in-band+funding; mark 45127.67 -> 45056.61 (feed 45056.61), fund 0/626773",
+  "expect": "OK; mark == prediction; lastOracleSlot == crank slot",
+  "actual": "OK; mark == prediction 45056611291; slot ==; dkL -718058740000 dkS 718058740000",
+  "sig": "3RfYzvWjtpNbnQZmiSP2bwodTYyezRGn5TB2ooXzp7NTWSQqKjw4r9SmmhqWBzj1YPRwXc52xxzFfjHLBSz5giTb",
+  "tag": "OK",
+  "arm": "in-band+funding",
+  "posted": false,
+  "txs": 1,
+  "fundE6": "626773",
+  "capped": false
+ },
+ {
+  "id": "K3.cu",
+  "ok": null,
+  "what": "crank tx CU 3333 of limit 40851 (headroom 37518); adapter 3183; core Op 4 888@d2; post txs []",
+  "actual": "crank tx CU 3333 of limit 40851 (headroom 37518); adapter 3183; core Op 4 888@d2; post txs []",
+  "sig": null
+ },
+ {
+  "id": "K4",
+  "ok": true,
+  "what": "keeper push: crank-only (1 tx), arm in-band; mark 45056.61 -> 45056.61 (feed 45056.61), fund 0/0",
+  "expect": "OK; mark == prediction; lastOracleSlot == crank slot",
+  "actual": "OK; mark == prediction 45056611291; slot ==; dkL 0 dkS 0",
+  "sig": "3pMaeny9D1PAXZDrvrNe4Rht1oA3V3u7vLNh9bktnBHvg7nBFz1ti3JuvdrTUC4uijSPMAPNoQbDAwTGZGCTvzR6",
+  "tag": "OK",
+  "arm": "in-band",
+  "posted": false,
+  "txs": 1,
+  "fundE6": "0",
+  "capped": false
+ },
+ {
+  "id": "K4.cu",
+  "ok": null,
+  "what": "crank tx CU 2975 of limit 40852 (headroom 37877); adapter 2825; core Op 4 713@d2; post txs []",
+  "actual": "crank tx CU 2975 of limit 40852 (headroom 37877); adapter 2825; core Op 4 713@d2; post txs []",
+  "sig": null
+ },
+ {
+  "id": "E1",
+  "ok": true,
+  "what": "keeper push empty market: POST + crank (2 tx), arm empty-snap; mark 40536.41 -> 45066.16 (feed 45066.16), fund 0/0",
+  "expect": "OK; mark == prediction; lastOracleSlot == crank slot",
+  "actual": "OK; mark == prediction 45066163638; slot ==; dkL 45297500880000 dkS -45297500880000",
+  "sig": "hXfrSLdQJNcrnkNnEVoPBrBKxb5bfyaKuGkLPZA2meypudzRtrPfEgxdYNkKLuguXgLqxMgh1tzHneYETgTZEdH",
+  "tag": "OK",
+  "arm": "empty-snap",
+  "posted": true,
+  "txs": 2,
+  "fundE6": "0",
+  "capped": false
+ },
+ {
+  "id": "E1.cu",
+  "ok": null,
+  "what": "crank tx CU 49703 of limit 295301 (headroom 245598); adapter 2488; core Op 4 468@d2; post txs [84595]",
+  "actual": "crank tx CU 49703 of limit 295301 (headroom 245598); adapter 2488; core Op 4 468@d2; post txs [84595]",
+  "sig": null
+ },
+ {
+  "id": "E2",
+  "ok": true,
+  "what": "keeper push empty market again: crank-only (1 tx), arm empty-snap; mark 45066.16 -> 45066.16 (feed 45066.16), fund 0/0",
+  "expect": "OK; mark == prediction; lastOracleSlot == crank slot",
+  "actual": "OK; mark == prediction 45066163638; slot ==; dkL 0 dkS 0",
+  "sig": "56y6Ri5ZereUYM4GE3vQKeMr1woFzy6sr2DRSkLueuFDMkHC9P8Z2b9pgaJ8j6T1DgvsridiTJ4FJ8seRcSx8bwU",
+  "tag": "OK",
+  "arm": "empty-snap",
+  "posted": false,
+  "txs": 1,
+  "fundE6": "0",
+  "capped": false
+ },
+ {
+  "id": "E2.cu",
+  "ok": null,
+  "what": "crank tx CU 2600 of limit 40302 (headroom 37702); adapter 2450; core Op 4 430@d2; post txs []",
+  "actual": "crank tx CU 2600 of limit 40302 (headroom 37702); adapter 2450; core Op 4 430@d2; post txs []",
+  "sig": null
+ },
+ {
+  "id": "Z.cons",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "@slot 535531989 V=$600.000000 SPL=$600.000000 C=$600.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ }
+]

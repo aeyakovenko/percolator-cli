@@ -1,0 +1,41 @@
+== 2026-12-21T15:17:59Z close programs (devnet)
+main funder before: 2.050244746 SOL
+ctl funder before: 1.582000125 SOL
+-- close core-new Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph
+
+Closed Program Id Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph, 0.331693475 SOL reclaimed
+
+-- close core-ctl BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x
+
+Closed Program Id BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x, 0.305407875 SOL reclaimed
+
+-- close aux-feed ASNVWiZtT4nUKrApo1HcgthMSB5S8CN8FmBrh33Z9yXM
+
+Closed Program Id ASNVWiZtT4nUKrApo1HcgthMSB5S8CN8FmBrh33Z9yXM, 0.069187675 SOL reclaimed
+
+-- close aux-adapter 3rdGYK4vhfia7jrWo47uEQDPkFxoP8fhCh8gD26BCBPz
+
+Closed Program Id 3rdGYK4vhfia7jrWo47uEQDPkFxoP8fhCh8gD26BCBPz, 0.065005875 SOL reclaimed
+
+-- close aux-matcher 7WoDnZJgUDiAozRFdxSokQTYMJJXDpkEcWsN95HKjyft
+
+Closed Program Id 7WoDnZJgUDiAozRFdxSokQTYMJJXDpkEcWsN95HKjyft, 0.091579875 SOL reclaimed
+
+-- close aux-hostile C7GLTduM4xwg539KSD3tXsY4A4ifKACoJUAEas8qpSVu
+
+Closed Program Id C7GLTduM4xwg539KSD3tXsY4A4ifKACoJUAEas8qpSVu, 0.073719675 SOL reclaimed
+
+== verify
+Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph: Error: Program Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph has been closed
+BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x: Error: Program BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x has been closed
+ASNVWiZtT4nUKrApo1HcgthMSB5S8CN8FmBrh33Z9yXM: Error: Program ASNVWiZtT4nUKrApo1HcgthMSB5S8CN8FmBrh33Z9yXM has been closed
+3rdGYK4vhfia7jrWo47uEQDPkFxoP8fhCh8gD26BCBPz: Error: Program 3rdGYK4vhfia7jrWo47uEQDPkFxoP8fhCh8gD26BCBPz has been closed
+7WoDnZJgUDiAozRFdxSokQTYMJJXDpkEcWsN95HKjyft: Error: Program 7WoDnZJgUDiAozRFdxSokQTYMJJXDpkEcWsN95HKjyft has been closed
+C7GLTduM4xwg539KSD3tXsY4A4ifKACoJUAEas8qpSVu: Error: Program C7GLTduM4xwg539KSD3tXsY4A4ifKACoJUAEas8qpSVu has been closed
+== buffers
+43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o:  Buffer Address                               | Authority                                    | Balance  
+2M5DkkdXsiVFGNXc3kjdBsvDVeRcaCDHKtDwxYNqvucT:  Buffer Address                               | Authority                                    | Balance  
+== sweep ctl funder -> main
+Signature: 36LRbrmEofqaNqwqhyRouCYinVoHKwfgWXYq5tJNSdbiFo6pGLYCSnSt2ywYNgwpYhVazDCPcRSE3zSEvwv93JWg
+ctl funder after: 0 SOL
+main funder after: 4.568804321 SOL

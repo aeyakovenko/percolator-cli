@@ -1,0 +1,21 @@
+== 2026-12-21T14:12:46Z main funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o balance 2.840044156 SOL
+== 2026-12-21T14:12:47Z fund ctl funder 2M5DkkdXsiVFGNXc3kjdBsvDVeRcaCDHKtDwxYNqvucT 1.0 SOL from main
+
+Signature: 3RmdbBfqKQYroe65vmLQqQETCrB8VnrV9BZ4M1Eyup9Lic8V1iCKXu9UnHrjQm3TrUhAWSh8a4gxb6oRK4h5RTtQ
+
+== 2026-12-21T14:12:51Z deploy core-new (percolator.so 128640 B sha256 2391054305024760) id Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph
+
+Signature: 31jVQHytGqXWAdgBC4jYrzpxyJBFxG6qeLeF2KgYbcnaxJq9yo2H5jijZKsHdJt7e2h1HMojujTPSaihnd9GUwtt
+
+== 2026-12-21T14:13:01Z deploy core-ctl (percolator.so 118432 B sha256 8f8b9266e78515d8) id BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x payer 2M5DkkdXsiVFGNXc3kjdBsvDVeRcaCDHKtDwxYNqvucT
+Program Id: BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x
+
+Signature: 387yscLuXetYASyzLbdJShcRVhrn7jeJ2vEewZDWqgay4sHhgnec6oH8hoc8DdZAx3rRPWE1JmpNkEd9G9YE4hdH
+
+dump Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph 2391054305024760 128640 B
+dump BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x 8f8b9266e78515d8 118432 B
+dump ASNVWiZtT4nUKrApo1HcgthMSB5S8CN8FmBrh33Z9yXM d046334c9b829107 26696 B
+dump 3rdGYK4vhfia7jrWo47uEQDPkFxoP8fhCh8gD26BCBPz 63d0b133bfbc4d68 25072 B
+dump 7WoDnZJgUDiAozRFdxSokQTYMJJXDpkEcWsN95HKjyft 2a227b137fe15f0b 35392 B
+dump C7GLTduM4xwg539KSD3tXsY4A4ifKACoJUAEas8qpSVu b1d1938177e1e80d 28456 B

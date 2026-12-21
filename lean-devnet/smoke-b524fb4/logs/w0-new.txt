@@ -1,0 +1,4 @@
+PASS X0.create: market HPfd3brNQkfYPAncknQhbRw8TK6XMWbBPm8vaNFZ3YMG maxFrontBps 5000 (word 0 = 4d4b545000008813) | maxFrontBps 5000 | 4XSx9hLQV9SPaT7ZAk4iGXhm3uU42zJwWVphKrV2poCNBhZG7sY9EuCwyeUSZ7WcyvMzyoJCn9Fi2cR3WqvL3VE9
+PASS X1.start: Op 14 on the stale maxFrontBps-5000 market | OK, status 1 | 2HqTkZTFk7kNy5YSW1q6vrPKgXhZj4NDnbCE28XC3db7eLQChW43yJnphFH5w8Ga29kJdK3pV5JNbLQhTetDRM3e
+PASS X1.frame: byte diff == 4 only; maxFrontBps (bytes 6..7) still 5000; magic intact | diff 4; word 0 4d4b545000008813 -> 4d4b545001008813; maxFrontBps 5000
+PASS X2.cleanup: Resolve (empty) + CloseAccount: market rent back | market account gone | 5wNea2q27Vuz8C5BgHpLhco5aJt88fsCStLDpreadsmaB3TKWv5ymuLiiPj6XagQohnc9W7nqFRQztsRoYefr8rC 22uhtaBGfG9HJUmyiBJ2Kgvmz3xjd9Ab7WS4KAuuegcVqeL3iuuh6r2RntWyWCD3JusoBkmQZffGN5X1uF9oFyRZ
