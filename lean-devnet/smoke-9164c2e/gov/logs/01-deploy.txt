@@ -1,0 +1,6 @@
+== deploy gov-new 327b50f73c69a079 26704 B from gov-funder-new (0.8 SOL)
+Program Id: CMkJjgZZ6YezfzR8nJU2pbgBuePutGcmr2ADmRbE8Z31
+Signature: 2Z4NnHrcjtNDZfZ83w1qyZvJWRZ28RnnuN4ms3JFB2bhyDLGCCbkrCR2NWhNrZx2uJEJGdcrt3t9nWFXPho45XFD
+== deploy gov-ctl 3fafe1206ad82315 24912 B from gov-funder-ctl (0.8 SOL)
+Program Id: 2ivNt4B187tqKcVFFWqu5G1pM1qkwBw8QL7P1Yokpvu4
+Signature: 4ynaWvF2N73VnieJTFGrtmnSpJzgKcxeTCHzwhc3JoTF9zsCvBRY3LecfKdzDj7rkxNUvUFw1fSvLmATxT5MAM1A

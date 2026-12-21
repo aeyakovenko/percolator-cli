@@ -1,0 +1,6 @@
+== deploy core-new (9164c2e 72d6df20) funder 43mLgJQZ
+Program Id: 6bCdh18fk7c6GoDY6rFaC64QbcMQaPYHsR1TPRv1UbhP
+Signature: 3MrNRLz56FGh9j9bv9yBwdHzjAdGQ3ePm7mbyDesTZT3qYYtZeNZMbBV9qZH69ijkFe7FmHuRN2HD6kTHmraJ51Z
+== deploy core-ctl (91efa2f 7175df5d) funder Gz6JEsMj
+Program Id: gqPnTQPCQgp73RC85mBgSebmLuK1wnPrcJsh5zXhvnu
+Signature: 5Y5UmyYqvNUYL3V3mQe4TsXxpXvpZih589WuqyFFN1Xk2tfKFTJ9kvJGPVLrtbC8ibw2oT634RNhKYxtFqN8JzN3

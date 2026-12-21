@@ -1,0 +1,4 @@
+new-core A: deposit slot 535334237, withdraw slot 535334243, gap 6 (cooldown 10) -> Custom:505
+new-core B: deposit slot 535334264, withdraw slot 535334270, gap 6 (cooldown 10) -> Custom:505
+control-core A: deposit slot 535335306, withdraw slot 535335318, gap 12 (cooldown 10) -> OK
+control-core B: deposit slot 535335351, withdraw slot 535335356, gap 5 (cooldown 10) -> Custom:505

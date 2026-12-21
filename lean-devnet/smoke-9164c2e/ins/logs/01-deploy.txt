@@ -1,0 +1,11 @@
+funder before 2 SOL
+== deploy core 72d6df2097ab6b8b 115184 B
+Program Id: CHhqwtkmFkbPExKX6mgidrJMLz3C9BtUbLE2RMDhhidE
+Signature: 41T3ePYThPkb8ULm3NBL4W9VerevesVoQD8bGAuGhx5P2n1yEDryLdtXtR5gkuQ2sevaPP4fZ2noTAD91tsEkLfw
+== deploy A d7bb33e107f13d1e 29352 B
+Program Id: Amejq9RHHdcKvY2mHvuBSeDJKuAEwWSbFpkqUCrqJZiY
+Signature: 5qhV3TzFCJ4QYfdWjcNBG6rm2ESuAyKE69axsgpBVq7yd16yVecnb8x2veaYaU3kg4MBgnTqk4goQ6w6WXESuDt2
+== deploy B c4d66534a0303abb 28672 B
+Program Id: Nda5MamoD2HuhrTM8rTigGtvvjMr8npt4SUeXydEEVY
+Signature: 2jans8wFiBrzqnPU45yTWVCCEc2hkeAo7ZWy5Xg4jfFKeVKGz5HnihE48xRFnUqHrZccepu34bs6dQojSQwEXuQ3
+funder after 1.550466075 SOL

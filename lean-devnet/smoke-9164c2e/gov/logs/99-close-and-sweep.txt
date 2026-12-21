@@ -1,0 +1,10 @@
+== new before 0.616422975 SOL
+Closed Program Id CMkJjgZZ6YezfzR8nJU2pbgBuePutGcmr2ADmRbE8Z31, 0.069208275 SOL reclaimed
+after close 0.68562625 SOL
+Signature: 5PNy8QyWGSPckcQ9592wTm9KCcyGRKWBsVEEv4nrrqMcPJE3ZWSVuuVaN6q2nCzwaGosjZfk5kQqZm5xXhtFMi2c
+swept, now 0 SOL
+== ctl before 0.621047375 SOL
+Closed Program Id 2ivNt4B187tqKcVFFWqu5G1pM1qkwBw8QL7P1Yokpvu4, 0.064593875 SOL reclaimed
+after close 0.68563625 SOL
+Signature: 3S7KyMhzqhc9i9HoVp1LJY5JZ6ACdQKzSwmQHiSQen6ymLiRahGejjjaxkB3QBzn1cTrrCsFmowrgGF8b4AxGPSd
+swept, now 0 SOL

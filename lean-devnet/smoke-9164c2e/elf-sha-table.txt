@@ -1,0 +1,9 @@
+program                  bytes sha256_9164c2e     vs_91efa2f
+governance_module.so     26704 327b50f73c69a079   CHANGED (was 3fafe1206ad82315, 24912 B)
+incentives_module.so     38680 4fc407a4b1f345e4   same
+insurance_module.so      28672 c4d66534a0303abb   CHANGED (was d7bb33e107f13d1e, 29352 B)
+oracle_adapter.so        25072 63d0b133bfbc4d68   same
+oracle_amm_matcher.so    35392 2a227b137fe15f0b   same
+percolator.so           115184 72d6df2097ab6b8b   CHANGED (was 7175df5dd6436c3b, 115136 B)
+percolator_vault.so      72992 0030eca588058c91   same
+reward_module.so         38720 db6e906df5170f7b   same

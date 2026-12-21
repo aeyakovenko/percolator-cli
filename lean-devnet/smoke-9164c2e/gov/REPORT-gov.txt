@@ -1,0 +1,56 @@
+GOVERNANCE part of the 9164c2e smoke -- 2026-12-21, Helius devnet RPC, DEVNET ONLY.
+new  = governance_module.so 9164c2e (= 6077f2b) 26,704 B 327b50f7 (Ops 5 / 10 compiled from the #128 DSL)
+ctl  = governance_module.so 461d829 24,912 B 3fafe120 (/home/ubuntu/build-tree/frozen-91efa2f)
+
+VERDICT: PASS. 96/96 on new, 96/96 on ctl (same script gov.ts, separate fresh funders, fresh realms / mints / accounts per
+run). 86 outcomes identical incl. frame / post-state; exactly the 10 EXPECTED differences, 0 unexpected:
+  DIFFER class (single fault: oversize pid-owned account / a proposal in the realm slot), ctl InvalidAccountData -> new 701:
+    5.D.prop-145, 5.D.realm-is-prop, 5.D.realm-89, 10.D.vp-145, 10.D.op-145, 10.D.realm-is-prop, 10.D.realm-89
+  multi-fault precedence (the 3 pairs from REVIEW-6077f2b §1):
+    5.MF.ro-and-foreign   (prop RO + system-owned)        ctl IllegalOwner -> new InvalidAccountData
+    5.MF.foreign-and-dup  (prop system-owned + mint=realm) ctl IllegalOwner -> new 700
+    5.MF.mint81-and-realm (mint 81 B + prop.realm != realm) ctl 702 -> new 703
+  every rejected tx left the watched accounts byte-identical on both; success post-states identical (Op 5: only byte 4 -> 1;
+  Op 10: vp byte 4 -> 1, op byte 4 -> 2; same diff ranges and parsed fields on both).
+
+Deployments (both CLOSED, funders swept back to 43mLgJQZ…):
+  new CMkJjgZZ6YezfzR8nJU2pbgBuePutGcmr2ADmRbE8Z31 deploy 2Z4NnHrcjtNDZfZ83w1qyZvJWRZ28RnnuN4ms3JFB2bhyDLGCCbkrCR2NWhNrZx2uJEJGdcrt3t9nWFXPho45XFD (funder GLsrzjPY…)
+  ctl 2ivNt4B187tqKcVFFWqu5G1pM1qkwBw8QL7P1Yokpvu4 deploy 4ynaWvF2N73VnieJTFGrtmnSpJzgKcxeTCHzwhc3JoTF9zsCvBRY3LecfKdzDj7rkxNUvUFw1fSvLmATxT5MAM1A (funder DcK6KWRX…)
+
+Vectors (REVIEW-6077f2b §1; codes identical on both unless listed above):
+  Op 5: S (501 = floor+1) | 2 accounts NotEnoughAccountKeys | mint=prop 700 | prop RO IAD | prop system-owned IllegalOwner |
+        prop 143 B IAD | prop 144 B zeroed 701 | VoteEscrow as prop IAD | realm system-owned IllegalOwner | realm 87 B IAD |
+        realm 88 B zeroed 701 | mint 81 B 703 | prop.realm != realm 702 | realm.mint != mint 703 | kind 3 709 | yes = floor 706 |
+        passed 1 705 | passed 2 (vetoed original) 705 | the landed veto 709 | live supply > snapshot 706 | slot >= end+period 704
+  Op 10: S 502 > 501 | unanimous original: 999 706, 1000 lands | 3 accounts NotEnoughAccountKeys | vp=op 700 | vp / op RO IAD |
+        vp / op system-owned IllegalOwner | vp / op 143 B IAD | vp / op zeroed 144 B 701 | realm system / 87 / zeroed 88
+        IllegalOwner / IAD / 701 | mint 81 703 | realm.mint != mint 703 | vp.realm != realm 702 | op.realm != realm 702 |
+        targetKey != origProp 709 | vp kind != 3 709 | op kind 3 709 | op passed 0 709 | yes = floor 706 | replay 705 |
+        op passed 2 709 | slot >= vetoEnd+period 704
+  Ops 0-4 / 6-9: InitGovRealm S x3, period 0 709, freeze-authority mint 703 | Lock fresh S, top-up S, fresh unsigned
+        MissingRequiredSignature, other's escrow 711, amount 0 709 | Unlock S x2, unsigned MissingRequiredSignature,
+        non-owner 711, locked 712, overdraw 713, ownerTok = vault 700 | CreateProposal S, reused AccountAlreadyInitialized,
+        supply 0 709 | AllocVoteRecord S, wrong PDA 708 | CastVote S, double 714, wrong record 708, empty escrow 713, after
+        end 704 | CloseVoteEscrow S, amount > 0 713, locked (amount 500) 713 [the review's "712" is unreachable while
+        amount > 0: amount == 0 is checked first; same on both] | CloseVoteRecord before end 709, S after end |
+        CloseProposal in window 709, passed 705, S after window | op 11 707 | empty ix InvalidInstructionData
+
+CU (cu-gov-table.txt; own = the governance program's depth-1 consumed):
+  Op 5 FinalizeProposal  487 vs 485  (+2, +0.4%)        Op 10 VetoProposal  681 vs 667  (+14, +2.1%) on both landings
+  Unchanged ops 1 / 2 / 3 / 7 / 9 and Op 0 on g1 / g2: exactly equal.
+  Ops 0 (g0) / 4 / 6 / 8 show +4500 on new: NOT code. Those ops derive a PDA (find_program_address); the program ids differ,
+  so the bumps differ: new bump 251 (5 tries) vs ctl 254 (2 tries) on exactly those rows, 3 x 1500 CU = 4500
+  (cu-gov-pda-bumps.txt). Where both bumps are 255 the CU is identical.
+
+Script runs that do not count (logs/run1-period100/): first run with votingPeriodSlots 100 had 5 script-expectation misses,
+identical on both programs: 5.R.passed2 / 5.R.landed-veto hit 704 (P_ok's window had expired: period too short); 1.R.fresh-
+unsigned LANDED because the escrow was created in the same tx (its keypair signed the tx, and signer status is per
+message, not per instruction); 4.R.empty-escrow / 7.S used 6 instead of 7 as the remaining balance. Fixed (period 300, escrow
+created in its own tx, unlock 7) and rerun on fresh realms: 96/96 both.
+
+SOL: the two gov funders got 1.6 SOL; 1.371 swept back after closing the programs: ~0.229 SOL spent (2 runs per side +
+2 deploys' fees + rent of test accounts left in place).
+
+Files (gov/): gov.ts, run.sh, compare-cu.mjs, REPORT-gov.txt, compare-gov-new-vs-ctl.txt, cu-gov-table.txt, cu-gov.json,
+cu-gov-pda-bumps.txt, sigs-gov.txt, rows-gov-{new,ctl}.json, logs/{01-deploy,gov-new,gov-ctl,99-close-and-sweep}.txt,
+logs/run1-period100/.

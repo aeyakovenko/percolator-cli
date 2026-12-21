@@ -1,0 +1,899 @@
+[
+ {
+  "id": "S1.trade",
+  "ok": true,
+  "what": "Trade OPEN 50 units alice long / bob short at $100 (fee 10 bps -> reward pot)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "623uPBrVGGebPrQGqP1mXcUjJp8wSEmN1YDzPrdi8vvXJVnTdFFy286PxRTJZw6gEDNqBChuq3rTiNyVnuyDyrmf",
+  "tag": "OK"
+ },
+ {
+  "id": "S1.market",
+  "ok": null,
+  "what": "MK insurance 100.000000 buffer 100.000000 rewardAccrued 10.000000; MK0 (zero auths) ins 10.000000 buf 10.000000"
+ },
+ {
+  "id": "S.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$4220.000000 SPL=$4220.000000 C=$3990.000000 I=$110.000000 R=$0.000000 Rew=$10.000000 B=$110.000000 || V=$20.000000 SPL=$20.000000 C=$0.000000 I=$10.000000 R=$0.000000 Rew=$0.000000 B=$10.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "P9.ok-partial",
+  "ok": true,
+  "what": "WithdrawInsurance: auth signs, 10.000000 to its own token account",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5V16mw1HWjiaUTaXqtu6X5BGDVbvge7Kh3jweF8k71GziNxKnNA16hKB7Z3AtRKfPYeKhysbaxJFa5rjAKCZemAk",
+  "tag": "OK"
+ },
+ {
+  "id": "P9.ok-partial.books",
+  "ok": true,
+  "what": "exact books: market bucket @184, Dex bucket @104 + vaultBalance @88 -10.000000, no other word; vault -amt, dest +amt",
+  "expect": "-10.000000",
+  "actual": "dex words [88,104] mkt words [184]; bucket -10.000000 vault -10.000000 dest +10.000000",
+  "sig": null
+ },
+ {
+  "id": "P9.ok-third-party",
+  "ok": true,
+  "what": "WithdrawInsurance: auth signs, 10.000000 to a THIRD party's token account",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3fwS1ueo2U1dW8HSPuBLEbNN5UsgaangzSG5D4SxxSPZeHa9s99C6H9G2bV8igz1Lv1uDvKbjmkW97W5iFX32wLT",
+  "tag": "OK"
+ },
+ {
+  "id": "P9.ok-third-party.books",
+  "ok": true,
+  "what": "exact books: market bucket @184, Dex bucket @104 + vaultBalance @88 -10.000000, no other word; vault -amt, dest +amt",
+  "expect": "-10.000000",
+  "actual": "dex words [88,104] mkt words [184]; bucket -10.000000 vault -10.000000 dest +10.000000",
+  "sig": null
+ },
+ {
+  "id": "P9.unsigned",
+  "ok": true,
+  "what": "WithdrawInsurance: auth key present but not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "4NC9Eby3HyBgY4Kfd6k5EMViPpph8qhktAiaUV1Fh1xTpNB542UQuNCW2gW5pBmxJAeWz2ZurSLr9kmzbJPAnBTd",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "P9.wrong-signer",
+  "ok": true,
+  "what": "WithdrawInsurance: a stranger signs as auth",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "4kYgBwBxxNX5qm9cPmXdz9M8s4AWJMBBAVdZZGDtgKcAvEXAxbCmFEtWWbiqcaTLc15LQFneRPXPfnvCFRwEQdu9",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P9.zero-auth-market",
+  "ok": true,
+  "what": "WithdrawInsurance: market whose auth is the zero key (MK0), the real auth signs",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "3s4MdW8THHH1vmwKuQEAtZH3VGKMzxPqyXnv2CD2YgQPVFi4S3q2nsiyN5H2HBZhftKBHteo64G6uLaoarrJgTg1",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P9.zero",
+  "ok": true,
+  "what": "WithdrawInsurance: amount 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3MX2LauBMMmtyJhVXej9fz3UqJBWRGYyw1n9YKxxNGzcKsmZGecVWWMu2AGuwhwUPei7M5QNNGSMxkK44EaZT41g",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "P9.over",
+  "ok": true,
+  "what": "WithdrawInsurance: amount = bucket + 1",
+  "expect": "Custom:108 insufficientFunds",
+  "actual": "Custom:108 insufficientFunds (ix#1)",
+  "sig": "hRCTY2NYA979qAmZnzLuYBgaJGcsxbuzu7YcdK9zCbTKPdKwi7LPPsQ2uaVqJ8SMkkyoDet1jNz7k4CDk5df6Ni",
+  "tag": "Custom:108"
+ },
+ {
+  "id": "P9.short",
+  "ok": true,
+  "what": "WithdrawInsurance: data = [op] only",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "5sTMhfjhsvH99hSToVXxTng9PRNvVu3dbstpr4byypc4jb6Gf9KM32ymTdFDYK7Yck4Lt4U5HKGRppVxLbjBNrXj",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "P9.wrong-vault",
+  "ok": true,
+  "what": "WithdrawInsurance: vault = another token account of the mint",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "2qGV53uao4NZPCdkuHUoCz7JR8BZLtxpgUdFYxdXBgy475sJQyc7RUdTkzo6NkDxKxDDEoCJTQ8tHqMPEfq3tVP3",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "P9.other-dex-vault",
+  "ok": true,
+  "what": "WithdrawInsurance: vault = another Dex's vault PDA",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "3rXtdzJXAb1d1aXUiNJo645FhzQbUPx7foehRDK5eBsKmrFGZck4sxFCYvQjDRCPLUMoB32cMNMxUuGfpHtSi6uz",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "P9.wrong-mint",
+  "ok": true,
+  "what": "WithdrawInsurance: mint = another mint",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "2zdeZdvujpxeytN688gCoUZpqWRiSC5UfbaEGtvE6UMKN8CK7SoLb8fSmqKCArUng8PJ14dtC15Emz5khLFhPdt1",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "P9.dest-other-mint",
+  "ok": true,
+  "what": "WithdrawInsurance: destination = a token account of another mint (core does not check it; the transfer must refuse)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:3 custom:3 (ix#1)",
+  "sig": "53WMyDExiuttbMy5EqPxPkGHrVz4kLgedeBMZ9gjR7bAAgoYiFdECumfp1yZq8yU5VqTAiEuQZZ6x5NoC6NFBfFo",
+  "tag": "Custom:3"
+ },
+ {
+  "id": "P9.tp-system",
+  "ok": true,
+  "what": "WithdrawInsurance: token program = System",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "5wCZJWnmowSaDj39xJLj8RgrjvAx5X8Wx1Ha37bg8gNZxGfWktk9UbQUysTDurXQWuSVeSekXKE4ceco2BHxhngo",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "P9.tp-t22",
+  "ok": true,
+  "what": "WithdrawInsurance: token program = Token-2022 on a classic Dex",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "63pjhFmYQJeG5PhBCrEjMAZEaw9a2xoqpWymgaFsvvthqGQvKo4uJyzwwwL8Gtwng5ETBeeggV2QMkihs1d6gRfV",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "P9.ro-dex",
+  "ok": true,
+  "what": "WithdrawInsurance: Dex read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "348ssF5zfq3WY3BDsBX1E4bX6tmzZrx4bmbjkT4Lb1PjFfaggEUkZBd1uEmhZNbJmZobSZPxH5o8QYq2s75qFv2p",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P9.ro-mkt",
+  "ok": true,
+  "what": "WithdrawInsurance: market read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "MZEidxqse5773Ho62VuVobPMW2SppNTeTs647zd9ASdC4kDQjr4KkbtaXcYfHYfa2YhqdBerqDUTgJUEzZXjgdp",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P9.ro-dest",
+  "ok": true,
+  "what": "WithdrawInsurance: destination read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "49YwxvpSNRbqQPyjFxgKPnDrMQhkQS6vVC1Jc87fEjGALbGcSZWG3C9UxWttjjkngQvLZzrugiTrxLjHCbSvN6vK",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P9.ro-vault",
+  "ok": true,
+  "what": "WithdrawInsurance: vault read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "292N8z6q3Yg1E2LVfz7WoczE2JpT8PoBRNZnPcPqmn2ySuLpEL9pLNkBJeSReqsaoRTAckZ7tKK2sij6TbjqVSV7",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P9.dest-is-vault",
+  "ok": true,
+  "what": "WithdrawInsurance: destination == vault",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "YtCDMu4sSBsf9QjY1BRqP1pj31ocGX4dpW7x1z5uC9wBaU1ondQA6K4WmZbwHrM82V4q9Ah5DKQjyMa24anNxiB",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "P9.mkt-is-dex",
+  "ok": true,
+  "what": "WithdrawInsurance: market == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "Pjpq8LtzG4vmSxyWWhujcN51dqVva74Rz6DCyBMCvEL1P5DrjpJvJczrm8xT1AfEFEgZ4LusrEHCpnv9uK35VTm",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "P9.other-dex-mkt",
+  "ok": true,
+  "what": "WithdrawInsurance: a market of another Dex (with this Dex)",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "2VkV8XggZPm6frSwfmHtxHQ4zt5qRNKWGhSHTfCpxaDgwn1Tr97UWZHCQsABsG1FLonjTiTn3GQC6ndJXY6b4G2u",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "P9.pfl-as-mkt",
+  "ok": true,
+  "what": "WithdrawInsurance: a Portfolio as the market",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "jRJYeE8LE1CDUoUsC21tkbdDwE6QjzdBnZ9dF1G9rwFMDahSUnrcqiQKj628ymGDa6xw8w23USrNQciUxmRX1Tm",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P9.MF.wrongsigner+wrongmint",
+  "ok": true,
+  "what": "WithdrawInsurance: DOUBLE FAULT: stranger signs AND wrong mint (reordering probe: Op 21 ctl custody-first 112 / new auth-first 102)",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "3PAqzENnnSXvz6575uaQhtDh6BhNkRcd3dJKCpxuFQPSQoVYQBDQ7rDHvapFDPqd1snLxR8FbL1pscoNv8KamXs6",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P9.MF.wrongsigner+wrongvault",
+  "ok": true,
+  "what": "WithdrawInsurance: DOUBLE FAULT: stranger signs AND wrong vault",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "4qB5KWGXfiNV9qhgxCKPwpKuNPQro49bgByGWhoUYpodZRn5posyXWFcMZ1A3Rz4JfXj35P4ZThRwbUz2XRrGVHM",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P9.V.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$4200.000000 SPL=$4200.000000 C=$3990.000000 I=$90.000000 R=$0.000000 Rew=$10.000000 B=$110.000000 || V=$20.000000 SPL=$20.000000 C=$0.000000 I=$10.000000 R=$0.000000 Rew=$0.000000 B=$10.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "P25.ok-partial",
+  "ok": true,
+  "what": "WithdrawBuffer: auth signs, 10.000000 to its own token account",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3Q7fU4odWxL7xQFmTTtb7MKfdTDL5SziCJdaRUoXYa9u7atmpfXMEhnDDVbNHniucK2YimdXH4RnULpb9Mpmdvfv",
+  "tag": "OK"
+ },
+ {
+  "id": "P25.ok-partial.books",
+  "ok": true,
+  "what": "exact books: market bucket @400, Dex bucket @128 + vaultBalance @88 -10.000000, no other word; vault -amt, dest +amt",
+  "expect": "-10.000000",
+  "actual": "dex words [88,128] mkt words [400]; bucket -10.000000 vault -10.000000 dest +10.000000",
+  "sig": null
+ },
+ {
+  "id": "P25.ok-third-party",
+  "ok": true,
+  "what": "WithdrawBuffer: auth signs, 10.000000 to a THIRD party's token account",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "65pTe9mNs2Sm5gMsQynLP4XBJKPY1GbzEcHj14RiivmE4VKDVrcaLDmwFB9L6MhGWiQWJm82jpFKzxX2LbFqCgYG",
+  "tag": "OK"
+ },
+ {
+  "id": "P25.ok-third-party.books",
+  "ok": true,
+  "what": "exact books: market bucket @400, Dex bucket @128 + vaultBalance @88 -10.000000, no other word; vault -amt, dest +amt",
+  "expect": "-10.000000",
+  "actual": "dex words [88,128] mkt words [400]; bucket -10.000000 vault -10.000000 dest +10.000000",
+  "sig": null
+ },
+ {
+  "id": "P25.unsigned",
+  "ok": true,
+  "what": "WithdrawBuffer: auth key present but not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "2Hh6AvxQuNYDnoAV6Bm57715iJJeFv3qPSrqQdAE6vadwNm39uJMdbbs7kfXMMTWDevMB9ztv2TsA8iSFzTkDVD",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "P25.wrong-signer",
+  "ok": true,
+  "what": "WithdrawBuffer: a stranger signs as auth",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "2rCzeqRdJmkw5AVYoR28Kbt1NkisT5vkDrgXftYyU7fJDnCpDE1LwBPdnA1fvxBA5hdLr89EuuRAV3rnpvwTqgT6",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P25.zero-auth-market",
+  "ok": true,
+  "what": "WithdrawBuffer: market whose auth is the zero key (MK0), the real auth signs",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "gNFit68t1zoHE2MtBAYjU9DxpJdkrFjbNTzYnN4yyY7zJLzjd85p8PL87SAyVPPSbQpyVCo4XbjqS47jV9g1WCD",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P25.zero",
+  "ok": true,
+  "what": "WithdrawBuffer: amount 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "5TNCWFZwPBDsjbNpRjfb1aRciAyodbgmttYom738jX41TR8qSkAbZ6EBBA9xjR1Kp1ZxyZse4MnX9gkmih2tWDVi",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "P25.over",
+  "ok": true,
+  "what": "WithdrawBuffer: amount = bucket + 1",
+  "expect": "Custom:108 insufficientFunds",
+  "actual": "Custom:108 insufficientFunds (ix#1)",
+  "sig": "sZrtceG8Ms4aCX3YBLYYbLQe1jDFha3NtXiiZXYWUwfWKvocB3eSi552z4eiYDemkHf2XCTN9LuokJDXwYaKUx2",
+  "tag": "Custom:108"
+ },
+ {
+  "id": "P25.short",
+  "ok": true,
+  "what": "WithdrawBuffer: data = [op] only",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "4h4p7mzK3zc3XGUZgpABnwEy8gvzE6Rg2qPKjj2oL5rqAKjYPiMFCVBhb9XYxGoUT81yn5rV8PgCrjcityJHbFMQ",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "P25.wrong-vault",
+  "ok": true,
+  "what": "WithdrawBuffer: vault = another token account of the mint",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "2P43XzdzUk2Tboo13BWM8oTp8311Gdm9jALBqgxsDWpEv6dPVxPuYS7ExNc8obdGgowmRk4cmCsdEGAdmmCwekm4",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "P25.other-dex-vault",
+  "ok": true,
+  "what": "WithdrawBuffer: vault = another Dex's vault PDA",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "3pM6BHQNKro4eu5tUASU1ZpUTHRe3vJ3zUVbWXJcWdLTLnowJZjTSDqmkgeZkQXM6tvgpjxaeJmBma2q7ZFn1w9A",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "P25.wrong-mint",
+  "ok": true,
+  "what": "WithdrawBuffer: mint = another mint",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "2zhqzf9jqCebkMjKxXDgAi8bWefjP3Px1iJWqXLJgHqSkVryWC9mwD7ub5ZbHRLAxn5RJHsG19wyKKQmTcbRe14J",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "P25.dest-other-mint",
+  "ok": true,
+  "what": "WithdrawBuffer: destination = a token account of another mint (core does not check it; the transfer must refuse)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:3 custom:3 (ix#1)",
+  "sig": "5AZ7ybtij3pmBeNY1CEtdzBehxHH4gCfrfHLd8M6EoGWbozDDtcMowJXTpHus7sDV1H4fsHYQbSywfxAtzzGxoS1",
+  "tag": "Custom:3"
+ },
+ {
+  "id": "P25.tp-system",
+  "ok": true,
+  "what": "WithdrawBuffer: token program = System",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "2kuU45YiqdD4Xt6wg97bHLZ1TP9L1FcxhumBN999KBdywZXeDTtpfviZaEtRtEEbjQAX1knokjT1mVqQZTQ6a1Wa",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "P25.tp-t22",
+  "ok": true,
+  "what": "WithdrawBuffer: token program = Token-2022 on a classic Dex",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "4EeYvUXBREh2kSJCVuDrMxRRjdeSPm6Q8hiPLGKUyy79AWNGz5PUYjMCksivEzJ54TBDHjUos7q2pC7CWarzKYuX",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "P25.ro-dex",
+  "ok": true,
+  "what": "WithdrawBuffer: Dex read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "54pF7NkF4RZbUScjNpuKz54N3k8fDXn6kKuQ4pnkRdqUaSiqtF2zBYXjXEzAbvG4fp5PR2PoFbZ7AqjwpZZ6m16v",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P25.ro-mkt",
+  "ok": true,
+  "what": "WithdrawBuffer: market read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "GxpDrp5ygSKSJH2nbQ6BBGk3EQcyE1Eij8QUWLr1LtR8bAoeKqMSWGCd2DR86jvk9W7BSekqxDXSavmPgQkk9wa",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P25.ro-dest",
+  "ok": true,
+  "what": "WithdrawBuffer: destination read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3FsV4x4GfbkAsD3p9AVGTnSP9AhdRDw9b9GhY2R2zthk7megMaryXHkX994gBT4ShCTdk5BWmoqPe37W2ejSKTqd",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P25.ro-vault",
+  "ok": true,
+  "what": "WithdrawBuffer: vault read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "38NgnsvXGmpG9v7qH3Yb39snECNct3n3nuPBZxgDFEDefdFpo8qyP1Snb3ZeMP15A9u5oLeK2m28ktgMb6cLXTFw",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P25.dest-is-vault",
+  "ok": true,
+  "what": "WithdrawBuffer: destination == vault",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "4in31LVLMMrBCJD2YgmwKZKVdjV7QBnYB13qTG3EXg2bZPk6g21Kokq54xvxMmk6nx8aUD1y8hQnvpoVSXTjHXVT",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "P25.mkt-is-dex",
+  "ok": true,
+  "what": "WithdrawBuffer: market == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "2UgiBKwbctv71FV8fyHZFW9LV3tYfpL1ZfJD74ekWS5UBLQhW6VATdUhnzVh4hXs7a8koNLvKLkFmE7bsE2pLxVr",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "P25.other-dex-mkt",
+  "ok": true,
+  "what": "WithdrawBuffer: a market of another Dex (with this Dex)",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "3ie8VAmCUiaCHHNEXxEgSn53S9VU881r6f7YbvWHSiumiiEpNqntj3yiGN73iz6XKcuYQ2VwKhwDS3RTnFTgxrpq",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "P25.pfl-as-mkt",
+  "ok": true,
+  "what": "WithdrawBuffer: a Portfolio as the market",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5basGiDpsuji64ZdtykB4HyrruDjePHfWDBzbjm7Yk9SVcUAJrdt8ZVj33JBGbkJHHtwBV36RKm177o2Aw1vy5nv",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P25.MF.wrongsigner+wrongmint",
+  "ok": true,
+  "what": "WithdrawBuffer: DOUBLE FAULT: stranger signs AND wrong mint (reordering probe: Op 21 ctl custody-first 112 / new auth-first 102)",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "8YHevLErHD5GC1NSFmGkD9E59G7xWPzm4coBrBSGgsjwtbcqMoJ5ZzG7B5nAkDniJ7Uq5MP66aEDrqfmEvTnTs4",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P25.MF.wrongsigner+wrongvault",
+  "ok": true,
+  "what": "WithdrawBuffer: DOUBLE FAULT: stranger signs AND wrong vault",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "N5ASdoQJe77DrArPvNSHqfFEhHv8a1yaZu2WiNvyPEoxGwgkqg2DFcyZoycE3jPFEdYig6hL7NvB3mzkguuGX7Z",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P25.V.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$4180.000000 SPL=$4180.000000 C=$3990.000000 I=$90.000000 R=$0.000000 Rew=$10.000000 B=$90.000000 || V=$20.000000 SPL=$20.000000 C=$0.000000 I=$10.000000 R=$0.000000 Rew=$0.000000 B=$10.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "P21.ok-partial",
+  "ok": true,
+  "what": "ClaimReward: auth signs, 0.100000 to its own token account",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4VeBeJWvvqZe4NEqRKk5suhiFD8Pf3S5aru9TzYhC3afan3crK6WckNs6foYVgdKDZaXrE44XH5kYTb8TZLqqjSM",
+  "tag": "OK"
+ },
+ {
+  "id": "P21.ok-partial.books",
+  "ok": true,
+  "what": "exact books: market bucket @304, Dex bucket @120 + vaultBalance @88 -0.100000, no other word; vault -amt, dest +amt",
+  "expect": "-0.100000",
+  "actual": "dex words [88,120] mkt words [304]; bucket -0.100000 vault -0.100000 dest +0.100000",
+  "sig": null
+ },
+ {
+  "id": "P21.ok-third-party",
+  "ok": true,
+  "what": "ClaimReward: auth signs, 0.100000 to a THIRD party's token account",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "26Pa18SpUgZaEeMiLoENaq8Mwn9E9ZEqTCbtB5hydsMksPixcYfekNBchk8iD46pKEsuAzdqC6iRhujjKBWTPo4z",
+  "tag": "OK"
+ },
+ {
+  "id": "P21.ok-third-party.books",
+  "ok": true,
+  "what": "exact books: market bucket @304, Dex bucket @120 + vaultBalance @88 -0.100000, no other word; vault -amt, dest +amt",
+  "expect": "-0.100000",
+  "actual": "dex words [88,120] mkt words [304]; bucket -0.100000 vault -0.100000 dest +0.100000",
+  "sig": null
+ },
+ {
+  "id": "P21.unsigned",
+  "ok": true,
+  "what": "ClaimReward: auth key present but not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "bbLviLECkqwFJVwnWyizFm8YGbjW8AJXijbjoiVmrBnC1etYEhHFkcXtYJTW9VQDz4j1NTSy92fA2LNytDpSNEG",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "P21.wrong-signer",
+  "ok": true,
+  "what": "ClaimReward: a stranger signs as auth",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "3UpjyJtGdR5sDR7sFNTNM17vrDqpUVT9m3q2YuX7vFRbqkVdAcbr2BLbowPjcMFr3f9UdfWVi5uJ4Gifw2xScFnw",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P21.zero-auth-market",
+  "ok": true,
+  "what": "ClaimReward: market whose auth is the zero key (MK0), the real auth signs",
+  "expect": "Custom:102 unauthorized",
+  "actual": "Custom:102 unauthorized (ix#1)",
+  "sig": "cmdpySYWyUrmPQCVDE3JoLDy7THmesnMV7wGH6GyhVseY8PEi5UbCkiTwBMFYXg9rjJFGEM2TBJ3c5HAdQDi8go",
+  "tag": "Custom:102"
+ },
+ {
+  "id": "P21.over",
+  "ok": true,
+  "what": "ClaimReward: amount = bucket + 1",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "2Ld5pC2QmRr5agQCTsSPxTFYMoUDH1Z3Nmj9ywVUJCVxJYxfMTakYDq7gye87FkrLcf5xFsDy23TJexxXPwX5XY3",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "P21.short",
+  "ok": true,
+  "what": "ClaimReward: data = [op] only",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "58NkNyYXKz1j3yiTqKaHazZ5EYAz5fe43pUPNwXxiKvUyQbRgNsrHKvukiu9PuNQvsq6f35jnD3VgeBJ6KrJnL8B",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "P21.wrong-vault",
+  "ok": true,
+  "what": "ClaimReward: vault = another token account of the mint",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "3smpeUEUwnQm6xnS1E91xm23C4f42hnNa5SCc1xQjkp5h5k3GxhVfQDXSqfn7TsKuHN9U5zVXTAYRRU3FadZTHXr",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "P21.other-dex-vault",
+  "ok": true,
+  "what": "ClaimReward: vault = another Dex's vault PDA",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "2RM18paEqR2BkTGc65p1uT9oGVkd6deNR2qrEKgffxyBHQD8HKVbXLr6tpa3Zjjw3qKu1wVxsQ21khBVLHjyDLhp",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "P21.wrong-mint",
+  "ok": true,
+  "what": "ClaimReward: mint = another mint",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "5MMV13SbEXXnVAUbqbwWzHUzyoTDG3BEnkRjRxzD4spr8UCWLwDjvqVrA7xQA8jrXXLP8jLdYc3BfoTbBmdREiUQ",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "P21.dest-other-mint",
+  "ok": true,
+  "what": "ClaimReward: destination = a token account of another mint (core does not check it; the transfer must refuse)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:3 custom:3 (ix#1)",
+  "sig": "4Sn1nTCBQbSLA79PTczzuwqAjq1yk2GLGqSK1gv1ay5vFy32Kz4mann79kuPeitp4HcwZxJq8Jy8j1hMAvcukvTY",
+  "tag": "Custom:3"
+ },
+ {
+  "id": "P21.tp-system",
+  "ok": true,
+  "what": "ClaimReward: token program = System",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "3jPW87kHGv3jWnUa3t7cPmdDUgktqZYb2meaLiCDSasFBiJ7gadHBfCqxUZTKaMxk6XFXpjZLwBp97J4D9mWfDcd",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "P21.tp-t22",
+  "ok": true,
+  "what": "ClaimReward: token program = Token-2022 on a classic Dex",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "39dyGuiyFSbUVJ6bNaTi7LoTGB421MVdYrqz4EEnJUatuBG6QkHUfwtUK1jrCD2XauLEHhvVfztD7Bj5DipqcDw7",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "P21.ro-dex",
+  "ok": true,
+  "what": "ClaimReward: Dex read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "631btmRqLgDNo8JQnmvfX9PFMvQs4cBCW2tfYVvMSW5GRCMGyvi3xhnjN9CkTfqhP4Gtkcp5dV1wYYL9WJYQgGdZ",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P21.ro-mkt",
+  "ok": true,
+  "what": "ClaimReward: market read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2CoGqZPPEZvfWmW4EaPGhpH68f1PBXVQsYUTU78oiZfz3va4MzetjEfwExpezEE7YHjMPwp4nkZFX8sRejSq4hQX",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P21.ro-dest",
+  "ok": true,
+  "what": "ClaimReward: destination read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "dPoKKRBLkD2GC5n5HmMLaB1jqPgGKuSfcnvopaR5as4ADZVYmrg2XJpDmXWUooaDhypa8TdAEwYedBfQhHYfPaV",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P21.ro-vault",
+  "ok": true,
+  "what": "ClaimReward: vault read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4zGpFX1NdtzDFRncFSfiHa4tQGRM9ydpRtV289Xg56H3mCD4vJz3728qimfxm8tGQ8ZVMAqeVnXevWuTDUYH3tBo",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P21.dest-is-vault",
+  "ok": true,
+  "what": "ClaimReward: destination == vault",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "4Wb22b1nhmUbqo6cxZj33Hy5SjTPphy7A9hmLCLpfoo3ohubKhHhXFWP5Un25qiDvvYwiyzLxNtSXGPwDVHdQL3M",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "P21.mkt-is-dex",
+  "ok": true,
+  "what": "ClaimReward: market == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "5zfPGVvFCWbwy2z7e6RcqZqXwQuQAYv5BVnkSWH2VPKVTkLk1S7bbRxKQ3ZyQhRk9wEcWEDVswqLpvzdhdmpja7B",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "P21.other-dex-mkt",
+  "ok": true,
+  "what": "ClaimReward: a market of another Dex (with this Dex)",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "2wmvS7YZX9RswkKpyMskKUsXjYH1mvkpZ4UCNxEMGWVFVp1yWfKzQxe5AXF9rCkMXRe8nG2D8Ue5XKgk2g9H3caQ",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "P21.pfl-as-mkt",
+  "ok": true,
+  "what": "ClaimReward: a Portfolio as the market",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3MDecCzwZWGgZr7w7bBUG5gcxhstzdWxGtznMc7D1fwfep5KH6Ue4bfaVZtoyPwi8J4ZeSmgUd2gLvNWBQydUfx9",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P21.MF.wrongsigner+wrongmint",
+  "ok": true,
+  "what": "ClaimReward: DOUBLE FAULT: stranger signs AND wrong mint (reordering probe: Op 21 ctl custody-first 112 / new auth-first 102)",
+  "expect": "Custom:112 mintMismatch | Custom:102 unauthorized",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "3YhJn4xsRnfhQbjujHWC7JxETYsYwvnrCVpCyUH1EBpgtYVuqt9sopd81eDfYP2HWJoGpqP8iokev2K6TLMR985Z",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "P21.MF.wrongsigner+wrongvault",
+  "ok": true,
+  "what": "ClaimReward: DOUBLE FAULT: stranger signs AND wrong vault",
+  "expect": "Custom:113 vaultMismatch | Custom:102 unauthorized",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "4H8HRoDvEdHNAupMwh1zBASKnxpVxRCJj2WiV7tFeF8r2svPma7QCexeXKen4bt7iqj3Rie2MJxVWnhi4bcwXfk7",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "P21.ok-zero-claims-all",
+  "ok": true,
+  "what": "ClaimReward: amount 0 = claim everything (9.800000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "64qxF6pUviyW2q9YztFEDJx1BHqMJWMqbir6Dd5369QkGME5wdtRmpb6gyqT2Q92hxNZEvnNcnqjKMHrGbMidumH",
+  "tag": "OK"
+ },
+ {
+  "id": "P21.ok-zero-claims-all.books",
+  "ok": true,
+  "what": "exact books: market bucket @304, Dex bucket @120 + vaultBalance @88 -9.800000, no other word; vault -amt, dest +amt",
+  "expect": "-9.800000",
+  "actual": "dex words [88,120] mkt words [304]; bucket -9.800000 vault -9.800000 dest +9.800000",
+  "sig": null
+ },
+ {
+  "id": "P21.zero-empty",
+  "ok": true,
+  "what": "ClaimReward: amount 0 with an empty pot",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "4W1s5trzTjNUW2RqU4ezKyqicULmBzfZYHFCCcDrBU1R3GTyozyyovo1eT7j4W8Si8aFSGERdQwMr7y624M8Q7dz",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "P21.V.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$4170.000000 SPL=$4170.000000 C=$3990.000000 I=$90.000000 R=$0.000000 Rew=$0.000000 B=$90.000000 || V=$20.000000 SPL=$20.000000 C=$0.000000 I=$10.000000 R=$0.000000 Rew=$0.000000 B=$10.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "ST.refill-reward",
+  "ok": true,
+  "what": "Trade CLOSE 20 units (more fees into the pot)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4GcqQdxYPud5YYyDzyqyxdBUPvjcWhfxgTuTMAz4EW2twUgUPgdCNVs6jbbBk7fSHJpy2A7vwyCVnfd7bEisBQ6N",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.winddown",
+  "ok": true,
+  "what": "StartWindDown",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3Mk5WE4gnJPc1u1tNCW7ywQWpmW66xvWo7bTgbBDMvZ4T8HcnrqxKUaprJZ3Xmy681zUUFMXqGLYv4VdDM4x7TYT",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.9.winddown",
+  "ok": true,
+  "what": "WithdrawInsurance 0.010000 in WINDDOWN (no status gate in either code)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "3sBDD92e95jRwWVWSRifXPeYEbFyUVeModvWhNaJeQ6gVDAL93hyJtg2aDtCMNQAzejExQ9H3gZurNtZgHEw356C",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.25.winddown",
+  "ok": true,
+  "what": "WithdrawBuffer 0.010000 in WINDDOWN (no status gate in either code)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "59mm7fZUNzSRmP4KSvXsu1TNY5jKBKhchmXgnbSHJ9mY7NnfdK4G6Gt8fbZ3XFHpWNwpkTei4B9QE1mKYmJx9c6h",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.21.winddown",
+  "ok": true,
+  "what": "ClaimReward 0.010000 in WINDDOWN (no status gate in either code)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "2jgnn2FVX7m6kNy4RC3VZctoJR7MEzHvwSKN4nNTto82QdYVXkQGFmUUZ9rytyxHTPeiqKn8TXw9VnQX1vBBdb36",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "ST.clear-alice",
+  "ok": true,
+  "what": "ClearDeadLeg alice",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5j8HVRTEqYXZuB1Y9U1YV61LBiYjWUyoLPZnLaXEJAdd1uYikxSH35AkgUwDnboWUk69zCeq6hs2doTN8NVo3Kzi",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.clear-bob",
+  "ok": true,
+  "what": "ClearDeadLeg bob",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2qraVwKtHUKpEo6BErRresrEtYh5ScKcbKbjymxanpTx42q6ykFvywbnmNmFECsKGRhpdEBw3xBmdJqhVQKj9Qq7",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.resolve",
+  "ok": true,
+  "what": "ResolveMarket",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3JjmTPrr2PbEZErCFZQqZWG9GTYAX24yN2C3BzJpXLwRarVaoobrinuuW5GBiFAJQnqYbkFhJopUavfK8RvqGCVt",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.resolved",
+  "ok": null,
+  "what": "MK RESOLVED: insurance 79.990000 buffer 79.990000 rewardAccrued 0.000000 insFronted 0.000000"
+ },
+ {
+  "id": "ST.9.resolved",
+  "ok": true,
+  "what": "WithdrawInsurance 0.010000 on RESOLVED",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "3zEXgaGCLhAeZYjoMjizcDKuF7iTa3U8r4mz4oNF3B1JSH4jKfcBfRhqfq6tGVPMmexNSTnPnCu3nRRQ5b6CJXpt",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.25.resolved",
+  "ok": true,
+  "what": "WithdrawBuffer 0.010000 on RESOLVED",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "31vbxwkrARMejUqo87bHEaQe1ookbxEmdMgTHnBUKQX3SMgP31Wx8d5DdJseShy4W5NBmskGrwppEDKrsbocaHUE",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.21.resolved",
+  "ok": true,
+  "what": "ClaimReward 0.010000 on RESOLVED",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "222keAQujM9vPtCLhSTZy4t3sUnSCLYUgMKPC7pu5fByWerLt8RzmFupXUdnPS4edmxnxwcvMdt9zX5EQhPL7y4R",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "ST.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$4169.960000 SPL=$4169.960000 C=$3990.000000 I=$89.980000 R=$0.000000 Rew=$0.000000 B=$89.980000 || V=$20.000000 SPL=$20.000000 C=$0.000000 I=$10.000000 R=$0.000000 Rew=$0.000000 B=$10.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "T1.op9",
+  "ok": true,
+  "what": "Token-2022 Dex: WithdrawInsurance $2 of $5 through the T22 program",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3idp5QGbgvM17iXKkr3jz5qNrLWbXHYGVjsCvf4ND6veSDdE44FcawEhZKZe83YiZiHackciDvwNX3ZoDqKGjePJ",
+  "tag": "OK"
+ },
+ {
+  "id": "T2.classic-tp",
+  "ok": true,
+  "what": "Token-2022 Dex: classic token program named",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "2u3wiTrHfjxMeHtFEgdLAyHbQ8zanrendcMesccQCkTwdKVSzxygnYHSxXVRVfTMAKpLHR93rcVip723vU87Ffsh",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "T3.V",
+  "ok": true,
+  "what": "T22 Dex V == SPL == I == 3, insAuth's T22 account +2",
+  "expect": "3 / 2",
+  "actual": "V=$3.000000 SPL=$3.000000 C=$0.000000 I=$3.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; dest 2.000000",
+  "sig": null
+ }
+]

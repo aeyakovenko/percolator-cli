@@ -1,0 +1,99 @@
+same  0.S.g1                     new OK                         ctl OK                        
+same  0.S.g2                     new OK                         ctl OK                        
+same  5.R.two-accounts           new NotEnoughAccountKeys       ctl NotEnoughAccountKeys      
+same  5.R.mint-is-prop           new Custom:700                 ctl Custom:700                
+same  5.R.prop-ro                new InvalidAccountData         ctl InvalidAccountData        
+same  5.R.prop-foreign-owner     new IllegalOwner               ctl IllegalOwner              
+same  5.R.prop-143               new InvalidAccountData         ctl InvalidAccountData        
+same  5.R.prop-magic0            new Custom:701                 ctl Custom:701                
+same  5.R.prop-is-escrow         new InvalidAccountData         ctl InvalidAccountData        
+same  5.R.realm-foreign-owner    new IllegalOwner               ctl IllegalOwner              
+same  5.R.realm-87               new InvalidAccountData         ctl InvalidAccountData        
+same  5.R.realm-magic0           new Custom:701                 ctl Custom:701                
+same  5.R.mint-81                new Custom:703                 ctl Custom:703                
+same  5.R.realm-mismatch         new Custom:702                 ctl Custom:702                
+same  5.R.mint-mismatch          new Custom:703                 ctl Custom:703                
+same  5.R.kind3                  new Custom:709                 ctl Custom:709                
+same  5.R.floor                  new Custom:706                 ctl Custom:706                
+DIFF  5.D.prop-145               new Custom:701                 ctl InvalidAccountData          [EXPECTED code]
+DIFF  5.D.realm-is-prop          new Custom:701                 ctl InvalidAccountData          [EXPECTED code]
+DIFF  5.D.realm-89               new Custom:701                 ctl InvalidAccountData          [EXPECTED code]
+DIFF  5.MF.ro-and-foreign        new InvalidAccountData         ctl IllegalOwner                [EXPECTED code]
+DIFF  5.MF.foreign-and-dup       new Custom:700                 ctl IllegalOwner                [EXPECTED code]
+DIFF  5.MF.mint81-and-realm      new Custom:703                 ctl Custom:702                  [EXPECTED code]
+same  5.S                        new OK                         ctl OK                        
+same  5.R.passed1                new Custom:705                 ctl Custom:705                
+same  10.R.three-accounts        new NotEnoughAccountKeys       ctl NotEnoughAccountKeys      
+same  10.R.vp-is-op              new Custom:700                 ctl Custom:700                
+same  10.R.vp-ro                 new InvalidAccountData         ctl InvalidAccountData        
+same  10.R.op-ro                 new InvalidAccountData         ctl InvalidAccountData        
+same  10.R.vp-foreign            new IllegalOwner               ctl IllegalOwner              
+same  10.R.op-foreign            new IllegalOwner               ctl IllegalOwner              
+same  10.R.vp-143                new InvalidAccountData         ctl InvalidAccountData        
+same  10.R.op-143                new InvalidAccountData         ctl InvalidAccountData        
+same  10.R.vp-magic0             new Custom:701                 ctl Custom:701                
+same  10.R.op-magic0             new Custom:701                 ctl Custom:701                
+same  10.R.realm-foreign         new IllegalOwner               ctl IllegalOwner              
+same  10.R.realm-87              new InvalidAccountData         ctl InvalidAccountData        
+same  10.R.realm-magic0          new Custom:701                 ctl Custom:701                
+same  10.R.mint-81               new Custom:703                 ctl Custom:703                
+same  10.R.mint-mismatch         new Custom:703                 ctl Custom:703                
+same  10.R.vp-realm              new Custom:702                 ctl Custom:702                
+same  10.R.op-realm              new Custom:702                 ctl Custom:702                
+same  10.R.target                new Custom:709                 ctl Custom:709                
+same  10.R.vp-kind               new Custom:709                 ctl Custom:709                
+same  10.R.op-kind3              new Custom:709                 ctl Custom:709                
+same  10.R.op-passed0            new Custom:709                 ctl Custom:709                
+same  10.R.floor                 new Custom:706                 ctl Custom:706                
+DIFF  10.D.vp-145                new Custom:701                 ctl InvalidAccountData          [EXPECTED code]
+DIFF  10.D.op-145                new Custom:701                 ctl InvalidAccountData          [EXPECTED code]
+DIFF  10.D.realm-is-prop         new Custom:701                 ctl InvalidAccountData          [EXPECTED code]
+DIFF  10.D.realm-89              new Custom:701                 ctl InvalidAccountData          [EXPECTED code]
+same  10.S                       new OK                         ctl OK                        
+same  10.R.replay                new Custom:705                 ctl Custom:705                
+same  10.R.op-passed2            new Custom:709                 ctl Custom:709                
+same  5.R.passed2                new Custom:705                 ctl Custom:705                
+same  5.R.landed-veto            new Custom:709                 ctl Custom:709                
+same  10.R.unanimous-999         new Custom:706                 ctl Custom:706                
+same  10.S.unanimous-1000        new OK                         ctl OK                        
+same  5.R.live-gt-snapshot       new Custom:706                 ctl Custom:706                
+same  0.R.period0                new Custom:709                 ctl Custom:709                
+same  0.R.freeze-mint            new Custom:703                 ctl Custom:703                
+same  1.S.fresh                  new OK                         ctl OK                        
+same  1.S.topup                  new OK                         ctl OK                        
+same  1.R.fresh-unsigned         new MissingRequiredSignature   ctl MissingRequiredSignature  
+same  1.R.others-escrow          new Custom:711                 ctl Custom:711                
+same  1.R.amount0                new Custom:709                 ctl Custom:709                
+same  2.S                        new OK                         ctl OK                        
+same  2.R.unsigned               new MissingRequiredSignature   ctl MissingRequiredSignature  
+same  2.R.non-owner              new Custom:711                 ctl Custom:711                
+same  2.R.locked                 new Custom:712                 ctl Custom:712                
+same  2.R.overdraw               new Custom:713                 ctl Custom:713                
+same  2.R.tok-is-vault           new Custom:700                 ctl Custom:700                
+same  3.S                        new OK                         ctl OK                        
+same  3.R.reused                 new AccountAlreadyInitialized  ctl AccountAlreadyInitialized 
+same  0.S.g0-supply0             new OK                         ctl OK                        
+same  3.R.supply0                new Custom:709                 ctl Custom:709                
+same  6.S                        new OK                         ctl OK                        
+same  6.R.wrong-pda              new Custom:708                 ctl Custom:708                
+same  4.S                        new OK                         ctl OK                        
+same  4.R.double                 new Custom:714                 ctl Custom:714                
+same  4.R.wrong-record           new Custom:708                 ctl Custom:708                
+same  2.S.empty                  new OK                         ctl OK                        
+same  4.R.empty-escrow           new Custom:713                 ctl Custom:713                
+same  7.R.amount                 new Custom:713                 ctl Custom:713                
+same  7.R.locked                 new Custom:713                 ctl Custom:713                
+same  7.S                        new OK                         ctl OK                        
+same  8.R.before-end             new Custom:709                 ctl Custom:709                
+same  9.R.in-window              new Custom:709                 ctl Custom:709                
+same  9.R.passed                 new Custom:705                 ctl Custom:705                
+same  11.R.badop                 new Custom:707                 ctl Custom:707                
+same  11.R.empty                 new InvalidInstructionData     ctl InvalidInstructionData    
+same  4.R.after-end              new Custom:704                 ctl Custom:704                
+same  8.S                        new OK                         ctl OK                        
+same  5.R.late                   new Custom:704                 ctl Custom:704                
+same  10.R.late                  new Custom:704                 ctl Custom:704                
+same  9.S                        new OK                         ctl OK                        
+
+86 identical, 10 different (10 expected, 0 UNEXPECTED)
+only-new:  only-ctl: 
