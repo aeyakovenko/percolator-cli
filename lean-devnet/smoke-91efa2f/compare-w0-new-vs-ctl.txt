@@ -1,0 +1,7 @@
+same  X0.create                      new OK                           ctl OK
+same  X1.start                       new OK                           ctl OK
+same  X1.frame                       new OK                           ctl OK
+same  X2.cleanup                     new OK                           ctl OK
+
+4 identical, 0 different: 
+only-new:  only-ctl: 

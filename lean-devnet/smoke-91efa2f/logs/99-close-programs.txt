@@ -1,0 +1,5 @@
+before: main 3.767219826 SOL, ctl 2.62491902 SOL
+Closed Program Id 3w4LDCSN6ERnjU9qYHFv9jZ2MUrwd4phMrSAd2phDmFt, 0.296920675 SOL reclaimed
+Closed Program Id Pf3zQaDXX4Vin7X8xPnMH89EuD7BXCgk6JUjL4AjqjY, 0.297291475 SOL reclaimed
+Signature: 2u7DAskpjgMB1uhP8zrfKQeX4NtGbRJE3qs4RDudJYdgF8qNKwq5SGjfcrWtfAJmhKg5ThiWtdqcmw7aCnRMph5h
+after: main 6.986335996 SOL, ctl 0 SOL
