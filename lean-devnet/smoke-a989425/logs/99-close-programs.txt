@@ -1,0 +1,49 @@
+== 2026-12-21T13:25:39Z close programs (devnet)
+main funder before: 0.650856671 SOL
+ctl funder before: 1.355428305 SOL
+-- close core-new 8vj1rFtU5vpUReJkrcTfGo8oMzWs1FrrefR15LRBU9a9
+
+Closed Program Id 8vj1rFtU5vpUReJkrcTfGo8oMzWs1FrrefR15LRBU9a9, 0.305407875 SOL reclaimed
+
+-- close core-ctl DkkzMVA2rFZK3ng4ZCgmmesq1hLnbtPLJoRh3MpegbFJ
+
+Closed Program Id DkkzMVA2rFZK3ng4ZCgmmesq1hLnbtPLJoRh3MpegbFJ, 0.305181275 SOL reclaimed
+
+-- close aux-feed Arkzt7s9MFVKmgKWuHG75gDfctAs2UMuXCaN5WKD1ttY
+
+Closed Program Id Arkzt7s9MFVKmgKWuHG75gDfctAs2UMuXCaN5WKD1ttY, 0.069187675 SOL reclaimed
+
+-- close aux-adapter 5Kcnvrz5JLmaGtf7kGyPqJCPPDU9NW6AaPkditTV3DpK
+
+Closed Program Id 5Kcnvrz5JLmaGtf7kGyPqJCPPDU9NW6AaPkditTV3DpK, 0.065005875 SOL reclaimed
+
+-- close aux-matcher 2x9QdERXZVTWBfRhfcT58mivyZTqsTamcFoVgJbRsgTb
+
+Closed Program Id 2x9QdERXZVTWBfRhfcT58mivyZTqsTamcFoVgJbRsgTb, 0.091579875 SOL reclaimed
+
+-- close aux-hostile DzSaqNrYz8Ft5156fGHM3aWKcY2BERdS4MgnamVeZbUk
+
+Closed Program Id DzSaqNrYz8Ft5156fGHM3aWKcY2BERdS4MgnamVeZbUk, 0.073451875 SOL reclaimed
+
+== verify
+8vj1rFtU5vpUReJkrcTfGo8oMzWs1FrrefR15LRBU9a9: Error: Program 8vj1rFtU5vpUReJkrcTfGo8oMzWs1FrrefR15LRBU9a9 has been closed 
+DkkzMVA2rFZK3ng4ZCgmmesq1hLnbtPLJoRh3MpegbFJ: Error: Program DkkzMVA2rFZK3ng4ZCgmmesq1hLnbtPLJoRh3MpegbFJ has been closed 
+Arkzt7s9MFVKmgKWuHG75gDfctAs2UMuXCaN5WKD1ttY: Error: Program Arkzt7s9MFVKmgKWuHG75gDfctAs2UMuXCaN5WKD1ttY has been closed 
+5Kcnvrz5JLmaGtf7kGyPqJCPPDU9NW6AaPkditTV3DpK: Error: Program 5Kcnvrz5JLmaGtf7kGyPqJCPPDU9NW6AaPkditTV3DpK has been closed 
+2x9QdERXZVTWBfRhfcT58mivyZTqsTamcFoVgJbRsgTb: Error: Program 2x9QdERXZVTWBfRhfcT58mivyZTqsTamcFoVgJbRsgTb has been closed 
+DzSaqNrYz8Ft5156fGHM3aWKcY2BERdS4MgnamVeZbUk: Error: Program DzSaqNrYz8Ft5156fGHM3aWKcY2BERdS4MgnamVeZbUk has been closed 
+buffers main:
+
+Buffer Address                               | Authority                                    | Balance
+
+buffers ctl:
+
+Buffer Address                               | Authority                                    | Balance
+
+== 2026-12-21T13:25:57Z sweep ctl funder 76KbzRG1J9yQ6sAA57zPx69TMxCbH3fv5wJKNNpVL8iy -> main 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+
+Signature: i9mjWjxPGq8ukmjGs4xs8byqnQYFP3tfegzCi5YS1UFN3LXjMA8KJRWheeU1woZ2v32BMyGZqFQQ47Uc7iS8JL9
+
+ctl funder after: 0 SOL
+debug funder after: 0 SOL
+main funder after: 2.916064426 SOL

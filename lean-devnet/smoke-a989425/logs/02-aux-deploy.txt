@@ -1,0 +1,20 @@
+== 2026-12-21T12:56:10Z deploy aux-hostile (hostile_matcher.so 28352 B sha256 196b9007603d521e) id DzSaqNrYz8Ft5156fGHM3aWKcY2BERdS4MgnamVeZbUk payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: DzSaqNrYz8Ft5156fGHM3aWKcY2BERdS4MgnamVeZbUk
+
+Signature: 4WfLFCoADXfLdMoSZcfAADsVBdT1udPZtLkwwHY9n8nMb13iNGhiz3Lar6QkHB1RGZuyHhNSSWLFW97nfddAutS7
+
+== 2026-12-21T12:56:20Z deploy aux-feed (mock_feed.so 26696 B sha256 d046334c9b829107) id Arkzt7s9MFVKmgKWuHG75gDfctAs2UMuXCaN5WKD1ttY payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: Arkzt7s9MFVKmgKWuHG75gDfctAs2UMuXCaN5WKD1ttY
+
+Signature: 4YtpboxAEbuWrkUTNnoWQdRUSM86mAtaevjXxwuiqiZuBCz9KrGyFUoq7jdGNLpjpR3ax846is3pkS59CSu1HJ54
+
+== 2026-12-21T12:56:30Z deploy aux-adapter (oracle_adapter.so 25072 B sha256 63d0b133bfbc4d68) id 5Kcnvrz5JLmaGtf7kGyPqJCPPDU9NW6AaPkditTV3DpK payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 5Kcnvrz5JLmaGtf7kGyPqJCPPDU9NW6AaPkditTV3DpK
+
+Signature: 2iq9qY5RDbcwZMuqPko1iFs2W42QStguL8N6CMTDBdndLgVzUrVxc7yCdnoHDYEpd8XMjoEYYk7b5T7nyHdoRNug
+
+== 2026-12-21T12:56:37Z deploy aux-matcher (oracle_amm_matcher.so 35392 B sha256 2a227b137fe15f0b) id 2x9QdERXZVTWBfRhfcT58mivyZTqsTamcFoVgJbRsgTb payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 2x9QdERXZVTWBfRhfcT58mivyZTqsTamcFoVgJbRsgTb
+
+Signature: 5wpzdAaXivX5Z6Wei1rg9BEQVU7P4M5gJeHT3iM3bShNPmUeYDPnKwQ6berHCcf62f4GvTs4uKBePvVjMbMf534J
+

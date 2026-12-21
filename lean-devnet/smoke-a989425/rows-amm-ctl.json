@@ -1,0 +1,1374 @@
+[
+ {
+  "id": "S.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163009.999999 SPL=$163009.999999 C=$163009.999999 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 300000.000000; C 163009.999999 vs pfls 163009.999999",
+  "sig": null
+ },
+ {
+  "id": "A1.buy-limit0",
+  "ok": true,
+  "what": "mode 0 TA BUYS 1 from the AMM, limitPrice 0",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "vvhLyxEgor54SvCsot4Jezc5nHdcvLM6qtwniyRcdWtrLs3fvPvu69isoTGugBUtWSNrgTZcYC8VUm3bYUJPYCC",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "A1.buy-limit0.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (100.070000, 1.000000) seq 1; taker 1.000000 LP -1.000000; oi 0.000000/0.000000 -> 1.000000/1.000000; taker eq 5000.000000 -> 4999.910000; LP eq 50000.000000 -> 50000.050000",
+  "sig": null
+ },
+ {
+  "id": "A1.buy-limit0.q",
+  "ok": null,
+  "what": "exec 100.070000 fill 1.000000 mark 100.000000 | taker d(eq) -0.090000 LP d(eq) 0.050000 | pot +0.040000",
+  "actual": "exec 100.070000 fill 1.000000 mark 100.000000 | taker d(eq) -0.090000 LP d(eq) 0.050000 | pot +0.040000"
+ },
+ {
+  "id": "A2.buy-limit-hit",
+  "ok": true,
+  "what": "mode 0 TA buys 1 with limitPrice == the ask (100.070000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "59W5nAWYmjzifYr2Y5syYYteAem7j4s2sJPFq8ePSqJePag1h1DrBe9wYGmpXwWvBhZriQ7zEUx4AnYc8DvWG9Em",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "A2.buy-limit-hit.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (100.070000, 1.000000) seq 2; taker 1.000000 LP -1.000000; oi 1.000000/1.000000 -> 2.000000/2.000000; taker eq 4999.910000 -> 4999.820000; LP eq 50000.050000 -> 50000.100000",
+  "sig": null
+ },
+ {
+  "id": "A2.buy-limit-hit.q",
+  "ok": null,
+  "what": "exec 100.070000 fill 1.000000 mark 100.000000 | taker d(eq) -0.090000 LP d(eq) 0.050000 | pot +0.040000",
+  "actual": "exec 100.070000 fill 1.000000 mark 100.000000 | taker d(eq) -0.090000 LP d(eq) 0.050000 | pot +0.040000"
+ },
+ {
+  "id": "A3.buy-limit-miss",
+  "ok": true,
+  "what": "mode 0 TA buys 1 with limitPrice = ask - 1 (100.069999)",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "5zYjW59GRRCi6U8SAYR8gLn1VdcQijXXGiay7c6bQeSRoox4zKFUL8cvFBZHrUuYwRNmoLW9ww2YJKv9VRuQv3Gh",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "A4.fill-eq-maxQty",
+  "ok": true,
+  "what": "mode 0 TA buys maxQty 5 == the ctx maxFillQty: fill == maxQty",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2PXDVL2syaov1SNpCuZCFjiJXGbfDKYnz8wBgMwZnYNhMAgu3XHmASuNEMKd5o21K6UPEkQPzYBAuGweNQcMDF95",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "A4.fill-eq-maxQty.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 5.000000",
+  "actual": "quote (100.070000, 5.000000) seq 3; taker 5.000000 LP -5.000000; oi 2.000000/2.000000 -> 7.000000/7.000000; taker eq 4999.820000 -> 4999.370000; LP eq 50000.100000 -> 50000.350000",
+  "sig": null
+ },
+ {
+  "id": "A4.fill-eq-maxQty.q",
+  "ok": null,
+  "what": "exec 100.070000 fill 5.000000 mark 100.000000 | taker d(eq) -0.450000 LP d(eq) 0.250000 | pot +0.200000",
+  "actual": "exec 100.070000 fill 5.000000 mark 100.000000 | taker d(eq) -0.450000 LP d(eq) 0.250000 | pot +0.200000"
+ },
+ {
+  "id": "A5.partial",
+  "ok": true,
+  "what": "mode 0 TA buys maxQty 8 > maxFillQty 5: PARTIAL fill 5, books move by 5",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5ixdU7qXTi1RA7ZCCe3s3ka5WFSVN9VyR4znvwNJtuJPPJ9W4L7ejeM2AowzuYPq5f1SWt3dfQEZsQ8zXWn11RQK",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "A5.partial.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 5.000000",
+  "actual": "quote (100.070000, 5.000000) seq 4; taker 5.000000 LP -5.000000; oi 7.000000/7.000000 -> 12.000000/12.000000; taker eq 4999.370000 -> 4998.920000; LP eq 50000.350000 -> 50000.600000",
+  "sig": null
+ },
+ {
+  "id": "A5.partial.q",
+  "ok": null,
+  "what": "exec 100.070000 fill 5.000000 mark 100.000000 | taker d(eq) -0.450000 LP d(eq) 0.250000 | pot +0.200000",
+  "actual": "exec 100.070000 fill 5.000000 mark 100.000000 | taker d(eq) -0.450000 LP d(eq) 0.250000 | pot +0.200000"
+ },
+ {
+  "id": "A6.mode0-amm-reducing",
+  "ok": true,
+  "what": "mode 0 TB SELLS 1 to the AMM (which is short: a reducing fill must be mode 1 / 4)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#2 of 2)",
+  "sig": "4QTH4xDuDMAWc6v3iMnFCaLyyf5huRbQeo6rfE71FP6XkZDrMpCC3Luq2UnTksNrJDQ4KLakMkEfdcJiEjZeUsR6",
+  "tag": "Custom:103",
+  "ixs": 2
+ },
+ {
+  "id": "A7.sell-mode4",
+  "ok": true,
+  "what": "mode 4 TB sells 1 (AMM reducing; reduce spread)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "oPJeHp2UTkWajpAC3A3xFWrgcAEquBmDov7TQ2D5jTpK4KB6uv23rN1Fw84xPtXyGowCZ93By7ZnZrraHcnTPtV",
+  "tag": "OK",
+  "ixs": 2
+ },
+ {
+  "id": "A7.sell-mode4.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (99.950000, 1.000000) seq 5; taker -1.000000 LP 1.000000; oi 12.000000/12.000000 -> 12.000000/12.000000; taker eq 5000.000000 -> 4999.930000; LP eq 50000.600000 -> 50000.650000",
+  "sig": null
+ },
+ {
+  "id": "A7.sell-mode4.q",
+  "ok": null,
+  "what": "exec 99.950000 fill 1.000000 mark 100.000000 | taker d(eq) -0.070000 LP d(eq) 0.050000 | pot +0.020000",
+  "actual": "exec 99.950000 fill 1.000000 mark 100.000000 | taker d(eq) -0.070000 LP d(eq) 0.050000 | pot +0.020000"
+ },
+ {
+  "id": "A8.sell-limit-miss",
+  "ok": true,
+  "what": "mode 4 TB sells 1 with limitPrice = bid + 1 (99.950001)",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "RxH6HqHWJfyugQ3tqE2Mo27fhANzEEs9rntqn1XT9EmQvuFdSrWCL8dT6wfVTe31yRtz8Vnvmz9hnupJBomfzaa",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "A8b.sell-limit-hit",
+  "ok": true,
+  "what": "mode 4 TB sells 1 with limitPrice == the bid (99.950000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4o9VM7C6GzCaByjLrBUu35MJu6875Fn3p2pHi3mHHpAGDnH5VT7hkGFzE9rUvLYptMmKiWkM6rjBjHej3rzfUD9K",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "A8b.sell-limit-hit.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (99.950000, 1.000000) seq 6; taker -1.000000 LP 1.000000; oi 12.000000/12.000000 -> 12.000000/12.000000; taker eq 4999.930000 -> 4999.860000; LP eq 50000.650000 -> 50000.700000",
+  "sig": null
+ },
+ {
+  "id": "A8b.sell-limit-hit.q",
+  "ok": null,
+  "what": "exec 99.950000 fill 1.000000 mark 100.000000 | taker d(eq) -0.070000 LP d(eq) 0.050000 | pot +0.020000",
+  "actual": "exec 99.950000 fill 1.000000 mark 100.000000 | taker d(eq) -0.070000 LP d(eq) 0.050000 | pot +0.020000"
+ },
+ {
+  "id": "A9.mode1-reduce-long",
+  "ok": true,
+  "what": "mode 1 TA reduces its LONG by 2 (takerIsLong = 1: taker sells)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2qB7Mt9vCZExN7wDJ7op2uAbwcH9orueffYsDB6qr36fpWAbNu7wrzMsrt5mkFtxBrU5rgFjEVy9JSP4Qf6UoKRD",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "A9.mode1-reduce-long.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 2.000000",
+  "actual": "quote (99.950000, 2.000000) seq 7; taker -2.000000 LP 2.000000; oi 12.000000/12.000000 -> 10.000000/10.000000; taker eq 4998.920000 -> 4998.820000; LP eq 50000.700000 -> 50000.800000",
+  "sig": null
+ },
+ {
+  "id": "A9.mode1-reduce-long.q",
+  "ok": null,
+  "what": "exec 99.950000 fill 2.000000 mark 100.000000 | taker d(eq) -0.100000 LP d(eq) 0.100000 | pot +0.000000",
+  "actual": "exec 99.950000 fill 2.000000 mark 100.000000 | taker d(eq) -0.100000 LP d(eq) 0.100000 | pot +0.000000"
+ },
+ {
+  "id": "A9b.mode1-long-limit-miss",
+  "ok": true,
+  "what": "mode 1 reduce long with limit = bid + 1 (a floor: taker sells)",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "2AynD2VKoSCBTUs6FmPCyNBCFiUSHqQy8D3ctQX1zjBQKgrnTWCvveibX77ECuzpXvjXm93Vg2UK9ntCQpXuSqU6",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "A10a.tr-sell",
+  "ok": true,
+  "what": "MKS: mode 0 TR SELLS 2 (AMM flat -> long 2)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3nN4dPFTEKhZmbVCUTrDmT95WX9paM7RbRkMqBXE1kaHtfCc5XSXoCwZTx3AGT8oqvKFCdjCyWiC5e8pH3Mxq62i",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "A10a.tr-sell.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 2.000000",
+  "actual": "quote (99.930000, 2.000000) seq 1; taker -2.000000 LP 2.000000; oi 0.000000/0.000000 -> 2.000000/2.000000; taker eq 5000.000000 -> 4999.820000; LP eq 5000.000000 -> 5000.100000",
+  "sig": null
+ },
+ {
+  "id": "A10a.tr-sell.q",
+  "ok": null,
+  "what": "exec 99.930000 fill 2.000000 mark 100.000000 | taker d(eq) -0.180000 LP d(eq) 0.100000 | pot +0.080000",
+  "actual": "exec 99.930000 fill 2.000000 mark 100.000000 | taker d(eq) -0.180000 LP d(eq) 0.100000 | pot +0.080000"
+ },
+ {
+  "id": "A10.mode1-reduce-short",
+  "ok": true,
+  "what": "MKS: mode 1 TR reduces its SHORT by 1 (takerIsLong = 0: taker buys back; LP reduces its long)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2VtszmsesLJVh7gs1x796eaVEh1SMKeMNCnFJuDLvQ9cDemNZHofr1DkAgw4UpA3EPQEHZWJPkXihPnzVDUdoDmE",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "A10.mode1-reduce-short.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (100.050000, 1.000000) seq 2; taker 1.000000 LP -1.000000; oi 2.000000/2.000000 -> 1.000000/1.000000; taker eq 4999.820000 -> 4999.770000; LP eq 5000.100000 -> 5000.150000",
+  "sig": null
+ },
+ {
+  "id": "A10.mode1-reduce-short.q",
+  "ok": null,
+  "what": "exec 100.050000 fill 1.000000 mark 100.000000 | taker d(eq) -0.050000 LP d(eq) 0.050000 | pot +0.000000",
+  "actual": "exec 100.050000 fill 1.000000 mark 100.000000 | taker d(eq) -0.050000 LP d(eq) 0.050000 | pot +0.000000"
+ },
+ {
+  "id": "A10b.mode1-short-limit-miss",
+  "ok": true,
+  "what": "MKS: mode 1 reduce short with limit = ask - 1 (100.049999; a ceiling: taker buys)",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "3o4gVDWPmanLCh8Nh5wHEC2HLjeAsTnmWtBQzDounqyjhthsgUpSgtpAc3B8BaxuMaxThE9RbpYG6HqVyDtQgQnq",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "A10c.reduce-capped",
+  "ok": true,
+  "what": "MKS: mode 4 TR2 buys maxQty 5 while the AMM is long 1: the reducing fill is capped at its inventory (fill 1)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "JgE9P4RLSsRHvb1Rz3GVaBvn1KqqnXRhtnQXdD4ZS6d3nddLUVRi4dvHnccdsZfqjSG8LCi5NXPnqy74mCSbtRk",
+  "tag": "OK",
+  "ixs": 2
+ },
+ {
+  "id": "A10c.reduce-capped.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (100.050000, 1.000000) seq 3; taker 1.000000 LP -1.000000; oi 1.000000/1.000000 -> 1.000000/1.000000; taker eq 5000.000000 -> 4999.930000; LP eq 5000.150000 -> 5000.200000",
+  "sig": null
+ },
+ {
+  "id": "A10c.reduce-capped.q",
+  "ok": null,
+  "what": "exec 100.050000 fill 1.000000 mark 100.000000 | taker d(eq) -0.070000 LP d(eq) 0.050000 | pot +0.020000",
+  "actual": "exec 100.050000 fill 1.000000 mark 100.000000 | taker d(eq) -0.070000 LP d(eq) 0.050000 | pot +0.020000"
+ },
+ {
+  "id": "A11a.tc-open",
+  "ok": true,
+  "what": "mode 0 TC buys 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3RnBQtHDBPoZDShff7dDrDyuY7pjGHoVRFtXMkcVWcZ9c9uPgX8YqaQaLRhoTYgxpCdfhvaCkBzznKkgUVx1RH6B",
+  "tag": "OK",
+  "ixs": 2
+ },
+ {
+  "id": "A11a.tc-open.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (100.070000, 1.000000) seq 8; taker 1.000000 LP -1.000000; oi 10.000000/10.000000 -> 11.000000/11.000000; taker eq 5000.000000 -> 4999.910000; LP eq 50000.800000 -> 50000.850000",
+  "sig": null
+ },
+ {
+  "id": "A11a.tc-open.q",
+  "ok": null,
+  "what": "exec 100.070000 fill 1.000000 mark 100.000000 | taker d(eq) -0.090000 LP d(eq) 0.050000 | pot +0.040000",
+  "actual": "exec 100.070000 fill 1.000000 mark 100.000000 | taker d(eq) -0.090000 LP d(eq) 0.050000 | pot +0.040000"
+ },
+ {
+  "id": "A11.mode4-flip",
+  "ok": true,
+  "what": "mode 4 TC sells 3: flips long 1 -> short 2",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3ANXyGhU8iKSSSkX1k5J7fHBnhtkfUxCaUGjUC2jQ3ujWSs593bwLRM68XkAmvqvxoWyt9zFn9vxjTSmjeSdMcyi",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "A11.mode4-flip.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 3.000000",
+  "actual": "quote (99.950000, 3.000000) seq 9; taker -3.000000 LP 3.000000; oi 11.000000/11.000000 -> 10.000000/10.000000; taker eq 4999.910000 -> 4999.720000; LP eq 50000.850000 -> 50001.000000",
+  "sig": null
+ },
+ {
+  "id": "A11.mode4-flip.q",
+  "ok": null,
+  "what": "exec 99.950000 fill 3.000000 mark 100.000000 | taker d(eq) -0.190000 LP d(eq) 0.150000 | pot +0.040000",
+  "actual": "exec 99.950000 fill 3.000000 mark 100.000000 | taker d(eq) -0.190000 LP d(eq) 0.150000 | pot +0.040000"
+ },
+ {
+  "id": "A11.flip",
+  "ok": true,
+  "what": "TC is SHORT 2 after the flip",
+  "expect": "-2",
+  "actual": "-2.000000",
+  "sig": null
+ },
+ {
+  "id": "A12.band-edge",
+  "ok": true,
+  "what": "mode 0 TD buys 1 from the 248 bps ctx (+ fee 2 bps: ask == mark + (im - mm) band exactly)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4aJd8qq84dzDgcaozbtX11FjpaYAXhiZ6jQXyG1Rd3oAcee2NvadgySy9zJrKYZ1oQ37HrZmH2L5kTLPYykGEkjZ",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "A12.band-edge.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (102.500000, 1.000000) seq 1; taker 1.000000 LP -1.000000; oi 10.000000/10.000000 -> 11.000000/11.000000; taker eq 5000.000000 -> 4997.480000; LP eq 5000.000000 -> 5002.480000",
+  "sig": null
+ },
+ {
+  "id": "A12.band-edge.q",
+  "ok": null,
+  "what": "exec 102.500000 fill 1.000000 mark 100.000000 | taker d(eq) -2.520000 LP d(eq) 2.480000 | pot +0.040000",
+  "actual": "exec 102.500000 fill 1.000000 mark 100.000000 | taker d(eq) -2.520000 LP d(eq) 2.480000 | pot +0.040000"
+ },
+ {
+  "id": "A13.out-of-band",
+  "ok": true,
+  "what": "mode 0 TD buys 1 from the 249 bps ctx (ask 1 bp past the band: AMM oracleDiverged)",
+  "expect": "Custom:604 oracleAmm.oracleDiverged",
+  "actual": "Custom:604 oracleAmm.oracleDiverged (ix#2 of 2)",
+  "sig": "dteRzaMeBaNcNimmZg6RotJjXAhpeNpUa127ixrFcxi1sbwrw5ZnUbdGtyJ5mGg2grV5tQLgjHHapMgj4GUxBFD",
+  "tag": "Custom:604",
+  "ixs": 2
+ },
+ {
+  "id": "A.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163009.999999 SPL=$163009.999999 C=$163009.259999 I=$0.000000 R=$0.000000 Rew=$0.740000 B=$0.000000; tokens 300000.000000; C 163009.259999 vs pfls 163009.259999",
+  "sig": null
+ },
+ {
+  "id": "F1.stale-feed",
+  "ok": true,
+  "what": "AMM feed 120 slots old (ctx maxFeedAge 50), market oracle fresh",
+  "expect": "Custom:300 adapter.feedStale",
+  "actual": "Custom:300 adapter.feedStale (ix#3 of 3)",
+  "sig": "557G7VAaD2Gf84vKQjhVV19GsknJfbCuMP7NvhC1N8MQeY9UremMLM1WTboZyYiqZBksoKx3YP4QucGFabKYc6HG",
+  "tag": "Custom:300",
+  "ixs": 3
+ },
+ {
+  "id": "F2.feed-restored",
+  "ok": true,
+  "what": "feed fresh again: mode 0 TA buys 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "45mhQNfaYh7PU8DywRSqSr9ybcEpLMEbQEKbMAzopmDYpMJ5JvGuxACaiJbxsgJAY5xKNhwh7yH57RkkHrjxxC5A",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "F2.feed-restored.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 1.000000",
+  "actual": "quote (100.070000, 1.000000) seq 10; taker 1.000000 LP -1.000000; oi 11.000000/11.000000 -> 12.000000/12.000000; taker eq 4998.820000 -> 4998.730000; LP eq 50001.000000 -> 50001.050000",
+  "sig": null
+ },
+ {
+  "id": "F2.feed-restored.q",
+  "ok": null,
+  "what": "exec 100.070000 fill 1.000000 mark 100.000000 | taker d(eq) -0.090000 LP d(eq) 0.050000 | pot +0.040000",
+  "actual": "exec 100.070000 fill 1.000000 mark 100.000000 | taker d(eq) -0.090000 LP d(eq) 0.050000 | pot +0.040000"
+ },
+ {
+  "id": "F3.mks-open",
+  "ok": true,
+  "what": "MKS: mode 0 TS buys 2 (fresh)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "7dc1Hwtp9NcEwx9LfZHn4CThE3DZUCKAWT49TDfriDg4vJgauj4C82rma6X2RQiGESP45G2iUWpMqNHdCVX2Xoc",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "F3.mks-open.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 2.000000",
+  "actual": "quote (100.070000, 2.000000) seq 4; taker 2.000000 LP -2.000000; oi 1.000000/1.000000 -> 3.000000/3.000000; taker eq 5000.000000 -> 4999.820000; LP eq 5000.200000 -> 5000.300000",
+  "sig": null
+ },
+ {
+  "id": "F3.mks-open.q",
+  "ok": null,
+  "what": "exec 100.070000 fill 2.000000 mark 100.000000 | taker d(eq) -0.180000 LP d(eq) 0.100000 | pot +0.080000",
+  "actual": "exec 100.070000 fill 2.000000 mark 100.000000 | taker d(eq) -0.180000 LP d(eq) 0.100000 | pot +0.080000"
+ },
+ {
+  "id": "F4.stale-open",
+  "ok": true,
+  "what": "MKS market oracle stale (> 30 slots), feed fresh: mode 0 TS buys 1",
+  "expect": "Custom:106 oracleStale",
+  "actual": "Custom:106 oracleStale (ix#3 of 3)",
+  "sig": "Ua6UDwxjgwNrdXv4vKhMky7h4xLuBzryp4UsMGArAzZhxZH6Fa4RpJed5dA4r7fWQfzCEcy76EFvVZqcCcXJCSr",
+  "tag": "Custom:106",
+  "ixs": 3
+ },
+ {
+  "id": "F5.stale-reduce",
+  "ok": true,
+  "what": "MKS oracle stale: mode 1 TS reduces 1 (compared new vs ctl)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "3mK4JbbsMSxnfYrjPVxFiwdyFRWbuUj3VwPvrbpZDBhuByzAuqYaKAdSy2KvqZJ8fDQowdnXPfrdrWoXRUdTrVGh",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "F6.winddown",
+  "ok": true,
+  "what": "StartWindDown MKS",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "46monEsn3uaNQRABRR1RT8wY9CSzykujZ8iiUo8Bo5PfEqmfzLnHPYyUkeNMwi9NgFBz8PzbRc53aWwQcUBgUQn",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "F7.wd-open",
+  "ok": true,
+  "what": "MKS WINDDOWN: mode 0 TS buys 1",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:101 invalidStatus (ix#3 of 3)",
+  "sig": "3rZUnNyLp1ybAEWmPRLKn4dVobCp7QrYVEJZ7pwx9Yf9kGC9aVpPNqSY6GAg9Lnsbf3QVJzppdS2w83XEUJMAQdW",
+  "tag": "Custom:101",
+  "ixs": 3
+ },
+ {
+  "id": "F8.wd-reduce",
+  "ok": true,
+  "what": "MKS WINDDOWN: mode 1 TS reduces 1 (compared new vs ctl)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "4dkFCCg8qLo5sakGQsrRuZTbvtqr6647Xp1Q3pXmN3RMiMdHw5Vo7Xow1YsN2obe4czLuGkEdX2gn7EoqTqybxcG",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "F.mks",
+  "ok": null,
+  "what": "MKS status 1; TS pos 0.000000, LPs pos 0.000000",
+  "actual": "MKS status 1; TS pos 0.000000, LPs pos 0.000000"
+ },
+ {
+  "id": "F.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163009.999999 SPL=$163009.999999 C=$163009.139999 I=$0.000000 R=$0.000000 Rew=$0.860000 B=$0.000000; tokens 300000.000000; C 163009.139999 vs pfls 163009.139999",
+  "sig": null
+ },
+ {
+  "id": "I0.buy-probe",
+  "ok": true,
+  "what": "probe TP: buy 2 through the AMM",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5Qt2cAAYvnrB7LzS8cF2XktkrjnyBz36CAV9FjkBSQRWDWF3osoxonxUjuVvf6Nkf9QxnbLxRMizUuAmUwRvTvYk",
+  "tag": "OK",
+  "ixs": 2
+ },
+ {
+  "id": "I0.buy-need",
+  "ok": null,
+  "what": "after buy 2: totalIm 10.000000 + (fee + spread) 0.180000 = 10.180000",
+  "actual": "after buy 2: totalIm 10.000000 + (fee + spread) 0.180000 = 10.180000"
+ },
+ {
+  "id": "I.buy-minus1",
+  "ok": true,
+  "what": "TAKER buys 2 via the AMM with 1 atom less than totalIm + fee + spread (10.179999)",
+  "expect": "Custom:107 insufficientMargin",
+  "actual": "Custom:107 insufficientMargin (ix#2 of 2)",
+  "sig": "21NMmsnrA2E1hs9HiEhVAjqc4fKQxnwCFYsty71fsgB3GEAzA1ZPsh4pajNMJxPiTvJUpQ1MNwf9x2PFg3QyoXjw",
+  "tag": "Custom:107",
+  "ixs": 2
+ },
+ {
+  "id": "I.buy-exact",
+  "ok": true,
+  "what": "TAKER buys 2 via the AMM with exactly totalIm + fee + spread (10.180000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2a7UsPAc2eBB7jrhgCesb1p6uwo8s6xvihgtg8vmP4kPbxzZjL2bnhSXGmos5QaSAhhCyWJFAbn6CjRP22tv9aH",
+  "tag": "OK",
+  "ixs": 2
+ },
+ {
+  "id": "I.buy-at-im",
+  "ok": true,
+  "what": "taker capital + lockedMm == totalIm exactly after the fill",
+  "expect": "equal",
+  "actual": "5.000000 + 5.000000 vs 10.000000",
+  "sig": null
+ },
+ {
+  "id": "I0.sell-probe",
+  "ok": true,
+  "what": "probe TPs: sell 2 through the AMM",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "61ypCEgULx5ZYUwsvVVNidywmX5N7oegppNRKTCgWQiBWQ19DhRfGGnnSyhmGfsBi1qoaLWGFjzEZp2L9DpKaZNT",
+  "tag": "OK",
+  "ixs": 2
+ },
+ {
+  "id": "I0.sell-need",
+  "ok": null,
+  "what": "after sell 2: totalIm 10.000000 + (fee + spread) 0.140000 = 10.140000",
+  "actual": "after sell 2: totalIm 10.000000 + (fee + spread) 0.140000 = 10.140000"
+ },
+ {
+  "id": "I.sell-minus1",
+  "ok": true,
+  "what": "TAKER sells 2 via the AMM with 1 atom less than totalIm + fee + spread (10.139999)",
+  "expect": "Custom:107 insufficientMargin",
+  "actual": "Custom:107 insufficientMargin (ix#2 of 2)",
+  "sig": "5DwqQWvoYdqm5GmJUnvLyfFdkmQV2qhCbruswkmqVXeoSiznJytS2crRtr3HgwufW698WN4hB3UPj42Kq5sRJeQz",
+  "tag": "Custom:107",
+  "ixs": 2
+ },
+ {
+  "id": "I.sell-exact",
+  "ok": true,
+  "what": "TAKER sells 2 via the AMM with exactly totalIm + fee + spread (10.140000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5M2SKBvQBsyywBGQoJvAYLnDc7fQ9ruYcFNyuRB8EWx29wenU2LG4s3YYPiwCCBuj6mpLq7DptUTrTh5vfaqQrqJ",
+  "tag": "OK",
+  "ixs": 2
+ },
+ {
+  "id": "I.sell-at-im",
+  "ok": true,
+  "what": "taker capital + lockedMm == totalIm exactly after the fill",
+  "expect": "equal",
+  "actual": "5.000000 + 5.000000 vs 10.000000",
+  "sig": null
+ },
+ {
+  "id": "I.lp-cap-minus1",
+  "ok": true,
+  "what": "AMM LP equity = 10 x minMm - 1: a 0.1 fill (IM = minMm 1.0) -> AMM imCapExceeded",
+  "expect": "Custom:609 oracleAmm.imCapExceeded",
+  "actual": "Custom:609 oracleAmm.imCapExceeded (ix#2 of 2)",
+  "sig": "5PTbUybh1G8Ushb2vwjajcBp17AgMHSp5VB9SyJCkaBShxAQ6MdoGHLGWvezReB3rZPsGLKU6r4959eVqBuhbrBF",
+  "tag": "Custom:609",
+  "ixs": 2
+ },
+ {
+  "id": "I.lp-cap-exact",
+  "ok": true,
+  "what": "AMM LP equity = 10 x minMm exactly: the 0.1 fill lands",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2Cv8oi6kmGyquec98tocqsZebYCMRBkfgEhCCkXC3H57XNe4pudxmJqTAATSZZpoTQ8tocChNwdptzeHY8fo6UxR",
+  "tag": "OK",
+  "ixs": 2
+ },
+ {
+  "id": "I.lp-cap-exact.books",
+  "ok": true,
+  "what": "taker / LP position moved by exactly the quoted fill, opposite signs",
+  "expect": "fill 0.100000",
+  "actual": "quote (100.070000, 0.100000) seq 1; taker 0.100000 LP -0.100000; oi 16.000000/16.000000 -> 16.100000/16.100000; taker eq 4998.730000 -> 4998.721000; LP eq 10.000000 -> 10.005000",
+  "sig": null
+ },
+ {
+  "id": "I.lp-cap-exact.q",
+  "ok": null,
+  "what": "exec 100.070000 fill 0.100000 mark 100.000000 | taker d(eq) -0.009000 LP d(eq) 0.005000 | pot +0.004000",
+  "actual": "exec 100.070000 fill 0.100000 mark 100.000000 | taker d(eq) -0.009000 LP d(eq) 0.005000 | pot +0.004000"
+ },
+ {
+  "id": "I1.lp-probe",
+  "ok": true,
+  "what": "probe: HTpr buys 2 from HLPpr through the scripted matcher at mark",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "585zKspCZEg9hUh3yoDmSZyadaieeStxH1Wmz8Pv1jmz9thCtjVGJfFzu6PMBiUeRjFihhszdKumWxxvcJ4Lte5Z",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "I1.lp-need",
+  "ok": null,
+  "what": "LP after selling 2 at mark: totalIm 10.000000 + fee 0.040000 = 10.040000",
+  "actual": "LP after selling 2 at mark: totalIm 10.000000 + fee 0.040000 = 10.040000"
+ },
+ {
+  "id": "I1.lp-minus1",
+  "ok": true,
+  "what": "LP (scripted matcher) holds 1 atom less than totalIm + fee (10.039999): HTim buys 2",
+  "expect": "Custom:107 insufficientMargin",
+  "actual": "Custom:107 insufficientMargin (ix#1 of 1)",
+  "sig": "3oQPCPLcjtVkuigf1V5XXzVQR7PB5jepewwY5x6NYQbSebH8tWHV94jH8jYSSGsSyvLkWdnwoMhEe5jFg6Ymy6xx",
+  "tag": "Custom:107",
+  "ixs": 1
+ },
+ {
+  "id": "I1.lp-exact",
+  "ok": true,
+  "what": "LP holds exactly totalIm + fee (10.040000): HTim buys 2",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "41LHkdDi4kX8ffYxM2c2GCZkjYsBo3Ugkm2a6KydaXFdU2ZCy32QcijE54fc8gAfzWqL9EfCrKhBQPSbRneGTZ69",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "I1.lp-at-im",
+  "ok": true,
+  "what": "LP capital + lockedMm == totalIm exactly after the fill",
+  "expect": "equal",
+  "actual": "5.000000 + 5.000000 vs 10.000000",
+  "sig": null
+ },
+ {
+  "id": "I.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163060.679998 SPL=$163060.679998 C=$163059.415998 I=$0.000000 R=$0.000000 Rew=$1.264000 B=$0.000000; tokens 300000.000000; C 163059.415998 vs pfls 163059.415998",
+  "sig": null
+ },
+ {
+  "id": "U1.unbound",
+  "ok": true,
+  "what": "LP0 never bound a matcher: TWM with the AMM ctx",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#2 of 2)",
+  "sig": "1W8QdKn7NLg5o1xkizxp6v7DsBzP7k7JD4Mc4cVuLsxjDAYXSJYEUsDN1C3t3mQDsEMrGj7EyD7r9dYsdZzbCCb",
+  "tag": "Custom:131",
+  "ixs": 2
+ },
+ {
+  "id": "U2.wrong-ctx",
+  "ok": true,
+  "what": "LP bound CTX, the ix passes CTXe (another live AMM ctx)",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "382zFtJDXqvGp8pR86e7USHy3YMh4G7D8CJSucpHKMnUchwJb9mAusRGttyXUQx8R5UJGrS4HZkKGzfjVH4EH9HJ",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "U3.ctx-not-owned-by-prog",
+  "ok": true,
+  "what": "matcherProg = hostile, ctx = CTX (owned by the AMM)",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "3HScWJzERJaQFnWpNKrGxXUFJTuQXwDoEABnW3yU8B1D6mDbxjgkzDxVrPAPseLsNSpTmz3tgva5rpEEDhjk6nzB",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "U4.prog-is-core",
+  "ok": true,
+  "what": "matcherProg = the core program itself",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "5GzLdW9N15DfSmi9pwoZYCCoQnjCqFT4xYRNPWbNnYWRSFdKdSkFomRLQzevLMniQSgFj42xp5Q9bkbSxmSD29gC",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "U5.prog-not-exec",
+  "ok": true,
+  "what": "matcherProg = a token account (not executable)",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "CR9ayzc5ZdAdrZHNMhw6LXub8j5LLWU55uBTG4MEfinr64uXsPneSt9odAyhEG87mP4eKbMoq1Ku8fqDHEiXtVd",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "U6.amm-prog-hostile-ctx",
+  "ok": true,
+  "what": "HLP bound HCTX (hostile-owned), matcherProg = the AMM",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#1 of 1)",
+  "sig": "pEV7siFhw4b1Jmff4JrdUg2PYD7t5T2EFn3B2sX4eDUqALCsHtD5Uqs26VkBmbFyP3dajf971PmYrz9UaTiDJhf",
+  "tag": "Custom:131",
+  "ixs": 1
+ },
+ {
+  "id": "U7.ctx-too-short",
+  "ok": true,
+  "what": "LPsm bound a 24-byte hostile-owned ctx (< 16 + 16k)",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#1 of 1)",
+  "sig": "hE9QVFNBWezXWxP9fn2ToATxmtx67oAbJYqrCANkQryNeEhHDTtkkMqgcgqUvpfZvibKiESAYM2Df5j6vv3er2V",
+  "tag": "Custom:131",
+  "ixs": 1
+ },
+ {
+  "id": "U8.revoked",
+  "ok": true,
+  "what": "LPe revoked its matcher (Op 22 null): TWM with CTXe",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "5munwN2yaBX3Sx6Mm9bZESuB1m2rFLxvR3TZVnhNwzEeV7jxfrdbD6tRGBtnptJL7MXhFdugE1FVZG4qtopeoVYv",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "U.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163060.679998 SPL=$163060.679998 C=$163059.415998 I=$0.000000 R=$0.000000 Rew=$1.264000 B=$0.000000; tokens 300000.000000; C 163059.415998 vs pfls 163059.415998",
+  "sig": null
+ },
+ {
+  "id": "H0.valid",
+  "ok": true,
+  "what": "valid scripted reply: (mark, 1) for maxQty 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "1AKysh1i3xAgob6EpoTyWPWmpDL9eiUYXHFPtoFDT29yeDZP8tNMaRA3T2e8AcoTWmXSdU4NiKAJZMa95NSLwN7",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "H0.books",
+  "ok": true,
+  "what": "HT +1 long on MKB",
+  "expect": "+1",
+  "actual": "1.000000",
+  "sig": null
+ },
+ {
+  "id": "H1.bad-magic",
+  "ok": true,
+  "what": "reply magic 0x12345678",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "3zVXKeD5175UbhXxnjkeohDC5RmD9JjJZhy7aWZsaVcazNw7jffc3yBgWryXxMkh7HaLbC6sxfdRwnfVwKDJgnGd",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H2.bad-status",
+  "ok": true,
+  "what": "reply status 1",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "24AFe7VXrkkzHDpjKgoqqVH4Kz6Nit3sNnm3xp6W5bakfbEFaDpzxYfbKGYKR6JwkprWQiowvevCb93MUEfNU345",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H3.stale-seq-noop",
+  "ok": true,
+  "what": "matcher writes nothing (header seq stays at the previous request)",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "231HTVCcBHzTJa7sKpRjUtX4f1qkUTgDaSZSgg9XeKRVLJSupCXqwGyfm1JWL1awQG1oxGsTggjLTHUNWXFYuSjs",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H3b.wrong-seq",
+  "ok": true,
+  "what": "reply seq = preSeq (3), not preSeq + 1",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "3Ba5KjHHBmtDHuAYCLubdii88DBXgTWpvTPzvN76CZYFYbUeGfRnf9sqBGHNneNs6j4ph3ubMk1kz4cnkv56chLH",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H3c.seq-plus2",
+  "ok": true,
+  "what": "reply seq = preSeq + 2 (5)",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "4mEhJeSMmGaG5F9xX5qh4vtzEPJLJzpYndn8LzFAQP1R5okDqdZHX3jnWY2huuSAC6MxArRsr5Ts2dvS7h4c5DH9",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H4.price0",
+  "ok": true,
+  "what": "price 0",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "3s8EUUVVtSa7hQSskU9JC9UysZ7qfvHPjCmk1Ap5fugikeXXoojZk9K1nx7JNR8auRiy9idNxskM5PpHyMNVCTbR",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H5.price-over-max",
+  "ok": true,
+  "what": "price MAX_PRICE + 1",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "5F55uCSJ4NGocyuGCANfTxYbi5GXwqDbxsYNH3qwgFZKfFHtfeyoVL7VBLfp4ubtEzbGDxkTenuGpR9Ey4BeqrFf",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H5b.price-max",
+  "ok": true,
+  "what": "price == MAX_PRICE (valid quote, far outside the band)",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "4pAUQbQz3BpFhkkP7hsFAm744gtZ8cxU8cYL7GieF3JRq2H1gh7ucxrXrpmxQcZB7hSaJ2CfGyvaq8ZyQuvfFVXX",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "H6.fill0",
+  "ok": true,
+  "what": "fill 0",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "21dvX7ktmpsx7dzfp35spM2K2Ny9QcSvfhy7fmSLaBjnkqk1nXBo9F9BXjhHr2gp2kNYJqdWW7nHZDahAMNkBSCi",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H7.fill-over-maxQty",
+  "ok": true,
+  "what": "OVERSIZED fill: maxQty + 1",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "5G3pG7vPNVfn5BRCSsbaua3tRdQrTrEktaW9DZyivghDJzytpzx4u1MLcVCG1EWcMJJLF9Ds3UZ1SXn5t2DAbNbz",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H7c.fill-u64max",
+  "ok": true,
+  "what": "fill u64::MAX",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "PL4kivWqXZWjfb6VGC8e5gS4FyYDCUrcCjjjfoYZnrvAYSV2stD9GEYRQgVtGzz51QmFs8DaA1PJxDb3x8sUoco",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H7b.fill-eq-maxQty",
+  "ok": true,
+  "what": "fill == maxQty 2",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3qCTCDcjWtr7PuUhd3TJSHRChBAthHnnpk2zsgmbqMYedq8NucTFvN3TpTRJ27ETLFfrmAJDfSH55UfEA6xSUVYo",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "H8.buy-wrong-side",
+  "ok": true,
+  "what": "taker BUYS with limit = mark, matcher returns mark + 1 (wrong side of the limit)",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "55DfwGmYszAMzo3TJPqKHaw86WhfvMmBfhMFYBLDA8ZyJ2ENDS2xN79zJ7P232jYb8BUwACRdCMbYJ4Z9GggBtfU",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "H8a.buy-limit-hit",
+  "ok": true,
+  "what": "taker buys with limit = mark, matcher returns mark",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "VyCghUwsKYwSS1tsEZwR6Anen3R9ZsqQJFrD1YQUeLLJY1Yoj6Qe5f2AhBE1w2Qm15qRY2sprkWsLDazZViswvJ",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "H8b.sell-wrong-side",
+  "ok": true,
+  "what": "taker SELLS (mode 4) with limit = mark, matcher returns mark - 1",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "4MEYo3agTkmHWza3ge5df3DiwDZZwEHRezkhQXap9F3LAw78f1xJqqkv9XJJxWzLkGM72APj4BEt9xb4U5u5bPFo",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "H8c.sell-limit-hit",
+  "ok": true,
+  "what": "taker sells (mode 4) with limit = mark, matcher returns mark",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3m2Worp5zq3gj5gZBocBjd59zV96BsW8KVyZC5ApMDxZTcfkGyxwodd6q17iMMnFxnPXQSEHnzcJXPkvNkoC9dYA",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "H8d.mode1-wrong-side",
+  "ok": true,
+  "what": "mode 1 reduce long (taker sells), limit = mark, matcher returns mark - 1",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "3RfaEc7kXb3UrkdPLt1sVQMnN7xNCn7dCJtTEPDw1Vx74jXsCNeNCY2D6h19Hk3LgsQ1G4gD5N38fK2R9WShnMyc",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "H9.out-of-band",
+  "ok": true,
+  "what": "limit 0, matcher returns mark + 3% (past the 250 bps band)",
+  "expect": "Custom:130 execPriceClamp",
+  "actual": "Custom:130 execPriceClamp (ix#3 of 3)",
+  "sig": "84TuL4EiSppipt3cizWB8mPcbn22xUKvFWddoP662acB439UPabFmt84MXRCbWDtsjt6x8r6hFaFam9fWZthzUo",
+  "tag": "Custom:130",
+  "ixs": 3
+ },
+ {
+  "id": "H10.garbage",
+  "ok": true,
+  "what": "matcher writes 144 pseudo-random bytes",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#3 of 3)",
+  "sig": "49jxZTa9L7zmshqsNTTyrk6RtJzTYJo9Qhsh1VAVUCfQ8pxuTTon7CNJTYAwcfMcjTQ9DdgwD4FW8sLbfhKAEdcx",
+  "tag": "Custom:131",
+  "ixs": 3
+ },
+ {
+  "id": "H11.cpi-error",
+  "ok": true,
+  "what": "matcher returns Custom(777)",
+  "expect": "Custom:777 custom:777",
+  "actual": "Custom:777 custom:777 (ix#3 of 3)",
+  "sig": "5VaGE9Z2ZwM9K4kqEqn1D8XBhTcrEAuR2njUGsyDuUeMWGA2Xbhb8dccpov869W6h8YFV5MJsmTTQY3eBYM9hHyL",
+  "tag": "Custom:777",
+  "ixs": 3
+ },
+ {
+  "id": "H12.shrink-24",
+  "ok": true,
+  "what": "valid reply, then the matcher SHRINKS the ctx to 24 B (fill past the new length; #33)",
+  "expect": "AccountDataTooSmall | Custom:131 invalidMatcher",
+  "actual": "AccountDataTooSmall (ix#3 of 3)",
+  "sig": "28AiU2wnVXvBP6xW5kgQdGUi48S42UQ7miyqFJwJXaieGwv4RefGBgxfe2bSchU1RqCnQ7VTQqnekiAq7Gv6txU3",
+  "tag": "AccountDataTooSmall",
+  "ixs": 3
+ },
+ {
+  "id": "H12b.shrink-16",
+  "ok": true,
+  "what": "valid reply, then the ctx shrinks to 16 B (price and fill past the new length)",
+  "expect": "AccountDataTooSmall | Custom:131 invalidMatcher",
+  "actual": "AccountDataTooSmall (ix#3 of 3)",
+  "sig": "3yaCbg164rXSYczproqUEzHjzDSXNqwoRzGC9siapxje6bFGusxaCrhR8V9cKDaTXXcJWFa8exbZvPhdQD2QKgYc",
+  "tag": "AccountDataTooSmall",
+  "ixs": 3
+ },
+ {
+  "id": "H13.write-readonly",
+  "ok": true,
+  "what": "valid reply, then the matcher flips a byte of lpPfl (3-account CPI; read-only for it)",
+  "expect": "ReadonlyDataModified | ExternalAccountDataModified",
+  "actual": "ReadonlyDataModified (ix#3 of 3)",
+  "sig": "qmB5uDuKJRTGvzPvmv5amm79fxtQUcVJ2f3i53T5XsJPtEzDqRUwtusUaAzbu21T7ozN3UgznmysQxAqeEJvLMZ",
+  "tag": "ReadonlyDataModified",
+  "ixs": 3
+ },
+ {
+  "id": "H.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163060.679998 SPL=$163060.679998 C=$163059.255998 I=$0.000000 R=$0.000000 Rew=$1.424000 B=$0.000000; tokens 300000.000000; C 163059.255998 vs pfls 163059.255998",
+  "sig": null
+ },
+ {
+  "id": "K2.long-short",
+  "ok": true,
+  "what": "k = 2: HTk LONG 1 on MKB + SHORT 1 on MKC in one TWM, extraAcc = FEED (3-account CPI)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4tjXFVS7AC4AmWKsJz1dTcCHcL3qCCjZVGmDntXeKswGsqMGwErQYXSZkEeUdkYkRu7BvSqyd4tzzuR8JsNgnwG",
+  "tag": "OK",
+  "ixs": 1
+ },
+ {
+  "id": "K2.books",
+  "ok": true,
+  "what": "HTk +1 MKB / -1 MKC",
+  "expect": "+1 / -1",
+  "actual": "1.000000 / -1.000000",
+  "sig": null
+ },
+ {
+  "id": "K8.eight-legs",
+  "ok": true,
+  "what": "k = 8: mode 4 on MKB..MKI, alternating long / short, 1-account CPI",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "49Bvh62QzXnbmCYn4PhuW4ncgH7AWnUSjrMdqr4aRZMEEVzknpeW7y5yoZwHLV56GRqExcMnB5Kf2dgo8D5zhpWD",
+  "tag": "OK",
+  "ixs": 5
+ },
+ {
+  "id": "K8.books",
+  "ok": true,
+  "what": "every leg moved by +-1",
+  "expect": "8 x +-1",
+  "actual": "1.000000 -1.000000 1.000000 -1.000000 1.000000 -1.000000 1.000000 -1.000000",
+  "sig": null
+ },
+ {
+  "id": "K0.k0",
+  "ok": true,
+  "what": "k = 0 (20-byte ix)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1 of 1)",
+  "sig": "3xRNBV8JeRUmbiqFdytA2kfp5jzGVnuJLAnCRdP9Pir5gdG5nB7BGTxiGC5cQTY7GmPwLfg5PgrGw9GC9UXH18t4",
+  "tag": "Custom:103",
+  "ixs": 1
+ },
+ {
+  "id": "K9.k9",
+  "ok": true,
+  "what": "k = 9 (2 + 18 x 9 bytes, 6 + 9 accounts: MKB..MKI + MKS)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1 of 1)",
+  "sig": "61XrDcVddp2umHRcEoNv9eBqRU7FDvV7QYHoNMm419efJRepB5Knoq3WpxH9nNchedf596w51KMRohfyhnhUtUQS",
+  "tag": "Custom:103",
+  "ixs": 1
+ },
+ {
+  "id": "K1.mode2",
+  "ok": true,
+  "what": "k = 1 with mode 2 (only 0 / 1 / 4 allowed)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1 of 1)",
+  "sig": "bdX5qUstMLHVQ9Bra6eVk5D4kWmbcy8HX3tKNNSwaRYsH3MtUfjzMmwJzJvdF8fiyMaDUAJ1u39VHqsr3W8hpGu",
+  "tag": "Custom:103",
+  "ixs": 1
+ },
+ {
+  "id": "K1.maxQty0",
+  "ok": true,
+  "what": "k = 1 with maxQty 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1 of 1)",
+  "sig": "4CWjYdUngDdVsKNBtDzdJcPV7cURraNTh1sNhREofTxwSEAPMU1X37BVi6rpCJQ8yrJmrLBhGJFyRDjXtGaJk7oZ",
+  "tag": "Custom:103",
+  "ixs": 1
+ },
+ {
+  "id": "K.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163060.679998 SPL=$163060.679998 C=$163058.855998 I=$0.000000 R=$0.000000 Rew=$1.824000 B=$0.000000; tokens 300000.000000; C 163058.855998 vs pfls 163058.855998",
+  "sig": null
+ },
+ {
+  "id": "X1.taker-eq-lp",
+  "ok": true,
+  "what": "takerPfl == lpPfl (HLP both, its owner signs)",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "22UUxvspQ499Rt8bdmD6t6WrHuv2Au5aL7DvjaJVuAEhz5qGTKjypBcpjpREMGiCUmXM9AstrTdaAtn3B2TZ58br",
+  "tag": "Custom:109",
+  "ixs": 1
+ },
+ {
+  "id": "X2.extra-eq-ctx",
+  "ok": true,
+  "what": "extraAcc == the matcher ctx",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "5Dhvb93E7vJ2Fmj3VZhaqxVZRZtFZuZ7wdPe2UdupCPAhQF7tR6D9nyp84afcQdG28AdMqA35KoJbGxMjqWBev9w",
+  "tag": "Custom:109",
+  "ixs": 1
+ },
+ {
+  "id": "X3.extra-eq-market",
+  "ok": true,
+  "what": "extraAcc == market 0",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "8LgQGb1ErShp3jzAghfXCNDo29WYvYvBwqdfcHP7igokL67Y8pEnM7Lio32BYbBv69ifQBLEBxtZX9JYp7dxR4T",
+  "tag": "Custom:109",
+  "ixs": 1
+ },
+ {
+  "id": "X4.repeated-market",
+  "ok": true,
+  "what": "k = 2 with MKB twice",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "5h2bvqVdr5FX7wYk5NYVfZyEPDDJSiUqA41LtJc4PwdLLqmnVps9DyGTXexu9MeuffH1ekYDuf8sJw1oWW5xh3kH",
+  "tag": "Custom:109",
+  "ixs": 1
+ },
+ {
+  "id": "X5.ctx-eq-lp",
+  "ok": true,
+  "what": "matcherCtx == lpPfl (prefix dup)",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "5LdtxnM91irrDjLwLwCZPBaKDno9W9pp39YedZTV8SHxbRhfrPXdunqDnT5ktxRRhhtdJeWm6APLypZpE5ENsGve",
+  "tag": "Custom:109",
+  "ixs": 1
+ },
+ {
+  "id": "X6.prog-eq-ctx",
+  "ok": true,
+  "what": "matcherProg == matcherCtx (prefix dup)",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "RcmHNkwWrNrpMXB9vPasisX7XpZDDpyqoNQ2T9zTvwcHoWnw8bQP7gyFenk4uAJLXqYy52pY3iEt3WQZQRHZWhh",
+  "tag": "Custom:109",
+  "ixs": 1
+ },
+ {
+  "id": "X.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163060.679998 SPL=$163060.679998 C=$163058.855998 I=$0.000000 R=$0.000000 Rew=$1.824000 B=$0.000000; tokens 300000.000000; C 163058.855998 vs pfls 163058.855998",
+  "sig": null
+ },
+ {
+  "id": "VA.bound",
+  "ok": null,
+  "what": "LPv matcherCtx = the DEX VAULT (Op 22 stores any key)",
+  "actual": "LPv matcherCtx = the DEX VAULT (Op 22 stores any key)"
+ },
+ {
+  "id": "VA1.vault-spl",
+  "ok": true,
+  "what": "LPv bound the DEX VAULT; matcherProg = SPL Token, ctx = VAULT (1-account CPI: Token ix 2 on an initialized account)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "NotEnoughAccountKeys (ix#2 of 2)",
+  "sig": "AkWDtgE5xjdMNMURuyGy7ehLehc1VRpGFuyWPnJTcR3dMCXD85iTFtx3jVt89C67CJ1HLJZTxLR2MFNmL8hX6zW",
+  "tag": "NotEnoughAccountKeys",
+  "ixs": 2
+ },
+ {
+  "id": "VA2.vault-spl-3acc",
+  "ok": true,
+  "what": "same with extraAcc = FEED (3-account CPI)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "InvalidArgument (ix#2 of 2)",
+  "sig": "3386Seg54RiQFPwiahV9jH58TLYyZQePiJ9kBRiJE2VYAifxqV33ydt6byUJo4dZM6s2JbhPewxzuHTcpGwJaENt",
+  "tag": "InvalidArgument",
+  "ixs": 2
+ },
+ {
+  "id": "VA3.vault-hostile",
+  "ok": true,
+  "what": "matcherProg = hostile, ctx = VAULT (owner mismatch)",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#2 of 2)",
+  "sig": "tuS1duzJWD8n75bzAmE7576JMHdiYAZxoHUKqV2qKXV8G7Bq3WyXBdmL52LfUZKpeVyZxXgCWud3gCnNxFcXc6W",
+  "tag": "Custom:131",
+  "ixs": 2
+ },
+ {
+  "id": "VA4.vault-amm",
+  "ok": true,
+  "what": "matcherProg = the AMM, ctx = VAULT",
+  "expect": "Custom:131 invalidMatcher",
+  "actual": "Custom:131 invalidMatcher (ix#2 of 2)",
+  "sig": "5G7A8DHgTL9NtVpkTvRHa2K7ncfPdjYLNTPnPrHqocwShjUsiWBiAiyXcEkBVRNkbecurQbApCjxdeYSoYsReBL3",
+  "tag": "Custom:131",
+  "ixs": 2
+ },
+ {
+  "id": "VA.balance",
+  "ok": true,
+  "what": "vault token balance unchanged",
+  "expect": "163060.679998",
+  "actual": "163060.679998",
+  "sig": null
+ },
+ {
+  "id": "VA.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163060.679998 SPL=$163060.679998 C=$163058.855998 I=$0.000000 R=$0.000000 Rew=$1.824000 B=$0.000000; tokens 300000.000000; C 163058.855998 vs pfls 163058.855998",
+  "sig": null
+ },
+ {
+  "id": "V16.n5-full-ix",
+  "ok": true,
+  "what": "5 accounts (no ctx, no market), full 20-byte ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "2j3UAGafQC2EvTF8kDEJUSFUEyenF7uFuE7tDJ7PJZqpQiM9y2F17rirYzZgx3r6XS6iUFUpLHA5xQU8jMHTy5EZ",
+  "tag": "InvalidInstructionData",
+  "ixs": 1
+ },
+ {
+  "id": "V16.n3-short-ix",
+  "ok": true,
+  "what": "3 accounts, 2-byte ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "291Etq5v59o2eLd1QzRp2WZ2sHfeQUjbKZdhpHTAgwUCEQZRNWGBaD4uLQ1nY7b9uwjKRhi9G6dKf9Yh8HaoHWR8",
+  "tag": "InvalidInstructionData",
+  "ixs": 1
+ },
+ {
+  "id": "V16.n0",
+  "ok": true,
+  "what": "0 accounts, full ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "39RBkMovTR1RU6MkGVzETwG3Ld8K5Hzw6WbFEc13mnLBqvsSXn77gMEsAACcyLxwVF86h8G9VJYa6K1NMcKJVtwx",
+  "tag": "InvalidInstructionData",
+  "ixs": 1
+ },
+ {
+  "id": "V16.n6-full-ix",
+  "ok": true,
+  "what": "6 accounts (no market), full ix: n >= 7 fails on both",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "2YuW5T9hcPmXf7BwVv357uL7JFH6BhSs2kq1dAifLW9W1fpg8ZatNPcNAkMBhGUTmDsbsQkWQCsHk1S9uwyzydrF",
+  "tag": "InvalidInstructionData",
+  "ixs": 1
+ },
+ {
+  "id": "V16.n7-short-ix",
+  "ok": true,
+  "what": "7 accounts, 2-byte ix (no dup): ix length fails on both",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "5p6bxy5MHNuEbVjijw5r6jKwgqSq4dyRxoGEtJ2zwEpG8KXKYqb51nvjc44akojh8Df5Juai5VmwBucG14E9BNvT",
+  "tag": "InvalidInstructionData",
+  "ixs": 1
+ },
+ {
+  "id": "V16.dup-short-ix",
+  "ok": true,
+  "what": "7 accounts with takerPfl == lpPfl and a 2-byte ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "ngCLfKA5CbTJTiAzQ9oT2tuPv5N6Y8CceeMFLBrxwV5uEsKbwWnB4Td4nU3od6tmVrkZjmxkcLbQyUarsxK6yDZ",
+  "tag": "InvalidInstructionData",
+  "ixs": 1
+ },
+ {
+  "id": "V16.dup-full-ix",
+  "ok": true,
+  "what": "7 accounts with takerPfl == lpPfl and a full ix (109 on both)",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "2eu6gkYHziFkEFXj1TTWqfz3uL3gjVuispSbfqVQQrdaRbXK1KhEh7FmfsVmghbDK869BYUnE2Y9A5imeiRUUu5h",
+  "tag": "Custom:109",
+  "ixs": 1
+ },
+ {
+  "id": "V16.dup-n5",
+  "ok": true,
+  "what": "5 accounts with a dup (slot 3 = slot 1), full ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "3bNWunRsyfkyUuo31muAXmJ8LP6TNcnwraa6Veepc4ZJy3Cz84AAePp7LGQMoXFFxsZoHYmFipkTUL93mhhfNRqe",
+  "tag": "InvalidInstructionData",
+  "ixs": 1
+ },
+ {
+  "id": "V16.dup-ctx-short-ix",
+  "ok": true,
+  "what": "7 accounts with matcherCtx == takerPfl and a 19-byte ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "2jUrLeCat9f9cABhXGh5pxnLSiN6Sz5kTQdUk3B4M7Uy9RbQ51fu8rzt5WkxPyYmWEvcitNY3thfZ1M61H8Uj2rr",
+  "tag": "InvalidInstructionData",
+  "ixs": 1
+ },
+ {
+  "id": "V16.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163060.679998 SPL=$163060.679998 C=$163058.855998 I=$0.000000 R=$0.000000 Rew=$1.824000 B=$0.000000; tokens 300000.000000; C 163058.855998 vs pfls 163058.855998",
+  "sig": null
+ },
+ {
+  "id": "H12c.shrink-32",
+  "ok": true,
+  "what": "valid reply, then the ctx shrinks to 32 B (exactly 16 + 16k: the reply is still complete)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2y6uxHB877axd55WYT4akhyQDcRvTjbfybwue43s9jrxUCse1mmLYepz2qowh3hQJiJ4GWs47WAPAK775632TA1X",
+  "tag": "OK",
+  "ixs": 3
+ },
+ {
+  "id": "H12c.ctx-len",
+  "ok": null,
+  "what": "HCTX length after H12c: 32",
+  "actual": "HCTX length after H12c: 32"
+ },
+ {
+  "id": "Z.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$163060.679998 SPL=$163060.679998 C=$163058.815998 I=$0.000000 R=$0.000000 Rew=$1.864000 B=$0.000000; tokens 300000.000000; C 163058.815998 vs pfls 163058.815998",
+  "sig": null
+ }
+]

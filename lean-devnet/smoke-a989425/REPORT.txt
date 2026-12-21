@@ -1,0 +1,127 @@
+DEVNET SMOKE of percolator-lean a989425 (Core Op 23 TradeWithMatcher on the #128 DSL, Impl/TradeMatcherDsl.lean; the old
+handleTradeWithMatcher is kept but no longer dispatched). Run as smoke-a989425. New = a989425 core (8f8b9266, 118,432 B), CONTROL = the
+de9dd95 core (a505c801, 118,344 B, frozen-de9dd95). 2026-12-21 12:50Z..13:26Z, Helius devnet RPC, DEVNET ONLY. New and control ran off
+separate devnet funders (main 43mLgJQZ..., fresh ctl 76KbzRG1...). Vector list: proof-ledger/REVIEW-a989425.md §1.
+
+VERDICT: PASS. Across 677 passing vector rows per core (9 suites), the ONLY outcome differences are the 6 vector-16 rows that REVIEW-a989425 predicts.
+Nothing new is accepted, and no other single-fault code changes.
+- Op 23 suite (amm.ts, new): 131/131 on both cores. 153 rows, 125 identical, 0 info rows differ (every exec price, fill, equity delta
+  and pot delta is equal). 6 DIFF, all vector 16:
+    n = 5 / 3 / 0 accounts                          new NotEnoughAccountKeys   ctl InvalidInstructionData
+    5 accounts with a dup (slot 3 = slot 1)         new NotEnoughAccountKeys   ctl InvalidInstructionData
+    takerPfl == lpPfl + 2-byte ix                   new 109 aliasedAccounts    ctl InvalidInstructionData
+    matcherCtx == takerPfl + 19-byte ix             new 109                    ctl InvalidInstructionData
+  The boundary rows stay identical: n = 6 with a full ix and n = 7 with a 2-byte ix give InvalidInstructionData on both. A dup with
+  a full ix gives 109 on both.
+- REAL OracleAmmMatcher fills (oracle_amm_matcher.so 2a227b13, a fresh program id), driven by a mock CUSTOM feed through the
+  OracleAdapter. Quotes are stateless, with no skew / impact / EWMA / basis / conf, so both cores see the same prices. All of the
+  following hold on both cores:
+    in band: mode 0 buy at limit 0 (exec 100.07 = mark + 5 bps spread + 2 bps fee); limit == ask OK; limit = ask - 1 -> 130.
+      Mode 4 sell (reduce bid 99.95): limit == bid OK, bid + 1 -> 130. Mode 1 reduce long OK, with a floor miss -> 130. Mode 1 reduce
+      short (LP long; reduce ask 100.05) OK, with a ceiling miss -> 130. Mode 4 flip long 1 -> short 2.
+    maxQty: fill == maxQty (5 == maxFillQty); PARTIAL fill (maxQty 8 -> 5); a reducing fill capped at AMM inventory (maxQty 5 -> 1).
+      In every fill the taker / LP positions moved by exactly the quoted fill, opposite signs, OI consistent (".books" rows).
+    band: the 248 bps ctx (+ fee = 250 bps = im - mm) fills at exactly 102.50 = the band edge; the 249 bps ctx (1 bp past it) gets AMM 604.
+    mode 0 on an AMM-reducing fill: AMM 103 (by design; use 1 / 4).
+    stale FEED (120 slots > ctx maxFeedAge 50, market oracle fresh): AMM 300. Feed restored: fills again.
+    stale MARKET oracle: open 106; reduce (mode 1) OK. StartWindDown: open 101; reduce OK.
+    IM +-1 TAKER (probe-pair, exec != mark so need = totalIm + fee + spread): buy need 10.18, need - 1 -> 107, exact OK and lands
+      exactly at IM (5 + 5 == 10). Sell need 10.14: same.
+    IM +-1 LP: the core IM cannot bind for an AMM LP, because the AMM entry cap (totalIm + fillIm <= equity / 10) is 10x stricter.
+      Tested both ways: the AMM cap with LP equity 10 x minMm - 1 -> 609 and + 1 atom -> fills. The core LP IM was tested through the
+      scripted matcher (price = mark): LP holds need - 1 (10.039999) -> 107, exact -> OK at exactly IM.
+    unbound LP 131; wrong (live, other-LP) ctx 131; ctx not owned by prog 131; prog = core 131; prog not executable 131; AMM prog
+      with a hostile-owned ctx 131; ctx 24 B (< 16 + 16k) 131; revoked binding (Op 22 null) 131.
+- HOSTILE / scripted matcher (hostile-matcher/, written for this run, 196b9007). Same on both cores:
+    bad magic 131 | status 1 131 | no write (stale seq) 131 | seq = preSeq 131 | seq = preSeq + 2 131 | price 0 131 |
+    price MAX_PRICE + 1 131 | price == MAX_PRICE 130 (band) | fill 0 131 | OVERSIZED fill maxQty + 1 131 | fill u64::MAX 131 |
+    fill == maxQty OK | WRONG SIDE of the limit: buy (mark + 1 vs limit mark) 130, sell (mark - 1) 130, mode 1 sell 130;
+    limit hit buy / sell OK | out of band (+3%) 130 | 144 garbage bytes 131 | matcher returns Custom(777) -> 777 |
+    writes a byte of lpPfl (read-only for it) -> ReadonlyDataModified.
+    POST-CPI SHRINK (#33): the matcher writes a valid reply and then shrinks the ctx. At 24 B and 16 B the result is
+      AccountDataTooSmall (fail-closed, tx reverted, ctx untouched). At 32 B (= 16 + 16k, the reply still complete) it is
+      accepted and fills normally on both cores. So the length the core checks before the CPI is not trusted past what the runtime
+      still maps. Both cores behave the same.
+    k = 2 (taker LONG MKB + SHORT MKC, extraAcc = FEED, 3-account CPI) OK; k = 8 (mode 4 on 8 markets) OK, every leg +-1;
+    k = 0 103; k = 9 103; mode 2 103; maxQty 0 103.
+- ALIAS -> 109 on both: takerPfl == lpPfl, extraAcc == ctx, extraAcc == market 0, a repeated market, ctx == lpPfl, prog == ctx.
+- VAULT AS THE MATCHER CTX: Op 22 binds the DEX vault (it stores any key). TWM with prog = SPL Token, ctx = VAULT gives
+  NotEnoughAccountKeys (1-account CPI: Token ix 2 InitializeMultisig) or InvalidArgument (3-account CPI). With prog = hostile or
+  the AMM: 131. Watched vault bytes, LPv, the taker, the market and the Dex were all unchanged, and the vault token balance was
+  unchanged. Conservation held after.
+- Regression, rerun in full on both cores. Every outcome is identical:
+    trade / refresh 91/91, payouts 100/100, Op 7 67/67, deposits 89/89, journey + Ops 14 / 22 115/115, word-0 4/4,
+    liquidation 54/54, KEEPER REPLAY 26/26 (prediction MATCH on every liquidation, unload through the real AMM via Op 23).
+  The journey compare shows 3 "different" rows. None is an outcome change: S0.code (the code sha, as expected); M2.rebind.frame
+  (one byte of two random keys happened to match on new); M20.cpi (core CU 2840 vs 2981 before the Memo CPI fails, = Op 23 -141).
+  trade B3.effect differs only in a slot number.
+- Conservation (Dex V == SPL == C+I+R+Rew+B, tokens == minted, Dex.totalCapital == sum(capital + lockedMm)) held at every
+  checkpoint of every script on both cores (amm: 11 checkpoints: S A F I U H K X VA V16 Z).
+- CU (cu.mjs; 183 successful pairs; the new column "own" = the instruction minus its CPIs):
+    Op 23 k = 1, real AMM (17 fills)      -142 every time (e.g. 7451 vs 7593; own 6029 vs 6171), whole tx -142
+    Op 23 k = 1, scripted matcher         -141 (H0 6179 vs 6320)
+    Op 23 k = 1 + trailing / k = 2        -155 (keeper unload 10208 vs 10363 and 11456 vs 11611; K2 12451 vs 12606)
+    Op 23 k = 8                           -232 (80468 vs 80700)
+    Op 23 rejected at the binding (131)   -100 (journey M17 / M19 / M22); M20 (CPI to Memo) -141
+    every other op: delta 0 (146 pairs: Ops 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 21 / 22 / 24 / 25, adapter crank, ...)
+  Upstream claims -141..-193 on LiteSVM. Devnet gives -141 / -142 at k = 1, -155 at k = 2 or with trailing accounts, and -232 at
+  k = 8, so the saving grows with k. log-diff.txt: no log differences.
+
+================================================================ 1. BYTES
+/home/ubuntu/build-tree/frozen-a989425 (copied 12:49Z):
+  percolator.so 118,432 B 8f8b9266e78515d8... came from bc2a0c6/src/build. That tree had ALREADY moved: HEAD was checked out to d622565 and
+    autobuild-d6225654 was rebuilding. The build dir was empty at the first copy attempt. percolator.so reappeared at 12:48:48 with
+    the pinned sha (d622565 touches only Incentives, so the core bytes equal a989425's) and was copied then. By 13:20 the dir held a
+    122,544 B core for 4289bb8, so the copy was taken in a narrow window.
+  The other 7 programs were copied from frozen-de9dd95. Every hash equals elf-a989425e-strict.log (`diff` clean: ALL-MATCH-a989425).
+    oracle_amm_matcher.so 2a227b13 is also what the build dir produced for d622565 (checked at 13:20). The same matcher bytes are
+    in a989425, d622565 and de9dd95.
+  Both cores were dumped after deploy and match: 8f8b9266 / a505c801, matcher 2a227b13.
+
+================================================================ 2. DEPLOYMENT (fresh ids, devnet; ALL CLOSED at the end)
+new core (a989425 8f8b9266)  8vj1rFtU5vpUReJkrcTfGo8oMzWs1FrrefR15LRBU9a9 (authority main funder)
+ctl core (de9dd95 a505c801)  DkkzMVA2rFZK3ng4ZCgmmesq1hLnbtPLJoRh3MpegbFJ (authority fresh ctl funder 76KbzRG1...)
+aux, shared by both cores (ctx / adapter cfg / feeds are per core and pin the core id):
+  mock CUSTOM feed   Arkzt7s9MFVKmgKWuHG75gDfctAs2UMuXCaN5WKD1ttY  mock_feed.so d046334c (sbpfv3)
+  oracle_adapter     5Kcnvrz5JLmaGtf7kGyPqJCPPDU9NW6AaPkditTV3DpK  63d0b133
+  oracle_amm_matcher 2x9QdERXZVTWBfRhfcT58mivyZTqsTamcFoVgJbRsgTb  2a227b13
+  hostile_matcher    DzSaqNrYz8Ft5156fGHM3aWKcY2BERdS4MgnamVeZbUk  196b9007 (hostile-matcher/, cargo build-sbf 4.5.0 default v3,
+                     target dir outside the repo)
+deploy.sh: agave 4.4.1 by absolute path, explicit --program-id AND --buffer keypair files, so no ephemeral buffer and no seed phrase
+can ever be printed. Output is api-key-masked and 12-word lines are dropped. Keys are in ~/.config/solana/lean-a989425-smoke-devnet/
+(0600, generated in node, never printed). solana-cli 2.1 on PATH and id.json were not used.
+logs/99-close-programs.txt: all 6 programs "has been closed"; no buffers for either funder; ctl funder swept to 0; a debug funder
+(CMvEu5S9..., used only for the two amm.ts bed-debug runs in logs/run0-dbg/) swept to 0.
+
+================================================================ 3. AMM BED (amm.ts, per core)
+Dex, mint (300k minted). MKA and MKS are adapter-driven (mock feed + OracleAdapter; MKA staleness 150, MKS 30). MKB..MKI use a
+manual oracle. All markets: im 500 / mm 250 bps (band 250), trade fee 2 bps, maxMove 40, minMm 1.
+OracleAmm ctxs (all stateless; maxFillQty 5, maxInvQty 1000, maxFeedAge 50 slots): CTX on LP ($50k, 5 bps), CTXe on LPe (248 bps),
+CTXw on LPw (249 bps), CTXs on LPs on MKS (5 bps), CTXc on LPc (equity 10 x minMm - 1). LP0 is never bound.
+Hostile ctx: HCTX (512 B, owned by the hostile program; stages a reply template + behaviour via a POKE ix) and HSM (24 B). Bound by
+HLP, HLPk, HLPpr, HLPim / LPsm. LPv binds the DEX VAULT.
+Every trade goes through L.withLegRefresh (the AMM needs the LP leg refreshed in the slot: 606). Shape vectors (V16 / K / X) are raw.
+Every reject vector watches the taker, the LP, the market, the Dex (and the ctx / vault) bytes: no frame change on any reject.
+Expected codes are hard-coded per row. The only "*" rows (compared new vs ctl) are F5 / F8, reduces on a stale / wind-down market:
+both OK. The only "!OK" rows are F7 (101 on both), VA1 (NotEnoughAccountKeys) and VA2 (InvalidArgument), all identical. V16 rows
+carry per-core expectations (V16(new, ctl)), so they PASS on both and show up as DIFF in cmp.
+
+================================================================ 4. NOTES / RUNS THAT DO NOT COUNT
+- logs/run0-dbg/amm-dbg.txt: the first bed-debug run of amm.ts on the NEW core (debug funder), 121/125. All 4 misses were my bed,
+  fixed before the counted runs:
+    mode 1 reduce-short on MKA -> 121. Mode 1 needs both parties reducing, and the AMM was short. Moved to MKS with the AMM long.
+    band edge at 250 bps -> 604. The AMM adds the 2 bps trade fee to its spread, so the edge ctx is now 248 and the past-edge ctx 249.
+    shrink 24 / 16 -> AccountDataTooSmall, not 131. The expectation was updated to the observed fail-closed code; ctl agrees.
+  amm-dbg2.txt is the second debug run: 131/131.
+- liq2.ts / shortside.ts (de9dd95-specific Op 12 matrices) were not rerun; liq.ts + keeper.ts cover Op 12, and the keeper replay
+  covers Op 23 unloads.
+- The first regression wrapper "failed" only because of a `tail -2` with two files (exit 1). Both trade runs had finished 91/91.
+
+================================================================ 5. DEVNET SOL
+main funder 43mLgJQZ... 4.061714276 SOL before the deploys (12:55Z) -> 2.916064426 SOL after all closes and the ctl / debug sweeps:
+1.146 SOL SPENT. Almost all of it is rent left in test accounts (Dex / Market / Portfolio / ctx / cfg / feed / token accounts owned by
+the now-closed programs). Program rent was reclaimed: 6 closes, 0.910 SOL.
+
+Files: REPORT.txt, amm.ts (new), hostile-matcher/ (new), deploy.sh (new), run.sh, aux.json, cu.mjs (+ amm set, + own-CU column),
+cmp.mjs, trade.ts, payouts.ts, withdraw.ts, deposits.ts, smoke.ts, w0.ts, liq.ts, keeper.ts (kit copies from smoke-769fc7b,
+unchanged), elf/SHA256SUMS (+ -aux), rows-*.json, bed-*.json, cu.json, cu-table.txt, log-diff.txt, compare-all.txt, logs/.
