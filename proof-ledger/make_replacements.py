@@ -4705,6 +4705,18 @@ add("TypedLiqNoLoop.handleLiquidate_partial_second_errors_of_post", _n, "WEAKER"
 # exitStep_iff (proved from payout_spl*_prefix_iff via a VaultSlot -> Fin 7 transport; exitStep_iff* have 0 consumers).
 # Strict scan: 45 new / changed public theorems vs 530 WEAKER baselines, 0 hits; control 18 / 18. Re-pin only.
 
+# ---------------- d62c15b..952e58c (a436ef2 / 952e58c lean-svm#127: real Percolator.Matcher (PropAMM matcher.so,
+# 12176 B, 70b2b05b, NOT deployed in r16) facts-as-data FullCursorReplayCertificate under Matchers/Proofs/CertBytes/
+# (+37K generated lines) + TypedCertifiedMatcherBytes.matcher_elf_refines, CONDITIONAL on MatcherFrontendTcb
+# (sourceCorrespondence + boundaryAddrs, never inhabited); lean-svm pin 81e160f -> 2db81bbf: toCheckedArtifact /
+# checkedCursor_halts_of_spec / StrictCursorDischargeSpec now take hRegFacts / hNarrowFacts = compute... as explicit
+# premises, so certified_core_full_cursor_replay_chain_step / certified_handler_forward_replay_commit gain them; no ELF
+# pin change). Review: proof-ledger/REVIEW-952e58c.md. Checker at 952e58c with the d62c15b pins: 18 / 0 / 0 / 212 / 530
+# (no pinned fingerprint drifted; the checker does not hash lean-svm). The 5 certified-ELF exception rows (B6 / #335:
+# Vault request/withdraw_delayed_exists, Governance unlock_liveness, Incentives reachable_claim_liveness, Reward
+# claim_payment_exists) are none of them about the Matcher and the chain is conditional: 0 / 5 restorable. Strict scan:
+# 81 new / changed public theorems vs 530 WEAKER baselines, 0 hits; control 18 / 18. Re-pin only.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
