@@ -13,7 +13,7 @@ A row in this batch counts as **restored** only when its replacement is one of t
 
 **(c) What proves an instance: one proof per op, never per row.** The generic is a predicate schema, so each (program, op [, arm]) needs one proof that its handler satisfies it. The `proof_source` column says where that proof comes from:
 - **Declared at the pin:** the instance follows from the DSL declaration (`verify_prefix` / `Outcome`, `verify_cpi_state_distinct`, `*_selfAuth_iff`). No op-specific proof is needed.
-- **Needs lean-svm#128 #37 / #3, or a pin bump:** the same, once that DSL piece lands.
+- **Needs Core adoption of `DslPostStage` (#270), the composition theorem (aeyakovenko/lean-svm#COMPOSED), or a pin bump:** the same, once that adoption or piece lands.
 - **Hand-written op (#270–#277):** **one handler-level instance proof per op** is allowed. It is shared by every row of that op, counted as per-op debt, and deleted when the op moves onto the DSL. A port changes the program bytes, so it means new program ids under the upgrade rule.
 
 A second proof for the same op, or a proof that serves only one row, is the bespoke kind rejected below.

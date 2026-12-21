@@ -1,0 +1,8 @@
+file	title
+B1.md	[generic-restore B1] Single-program exit steps: one `ExitStepIff` (handler with an optional SPL effect ⇒ ok ↔ Enabled, exact commit), instantiated per op (61 #200 rows)
+B2.md	[generic-restore B2] Token-2022: one `tok : TokenFlavor` parameter on `ExitStepIff` and the C13 vault ledger, instantiated at `t22` (68 #200 rows, story S12 / #180)
+B3.md	[generic-restore B3] Cross-program composition: one `ComposedStep` (caller handler × named callee contract → one step, both ledgers) + one two-program trace / liveness, instantiated per caller op (144 #200 rows)
+B4.md	[generic-restore B4] Trader reduce / close and liquidation: one `RiskGatedLegOp` (ok ↔ auth ∧ legs fresh ∧ risk gate, exact leg effect) for Ops 11 / 23 / 12 (and Op 7's gate) (94 #200 rows)
+B5.md	[generic-restore B5] Core frames, exact effects and permissionless cranks: one `OpOutcome` with a key + field footprint, instantiated per Core op (130 #200 rows)
+B6.md	[generic-restore B6] Governance / incentives / matchers / oracles: one `ProgramContract` (route + per-op Outcome + keyed ledger ⇒ trace, frame, liveness), instantiated per companion program (32 #200 rows)
+LSVM.md	[dsl] lean-svm#128 item 3: composed step (caller handler × named callee contract → one step) + two-program trace / liveness, for the aeyakovenko/percolator-lean#200 generic restore

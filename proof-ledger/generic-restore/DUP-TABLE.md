@@ -13,7 +13,7 @@ This file feeds `OP_DUP` in `make_rows.py` and the section 4 tables of B1–B6. 
 - **AGB** = `AgaveTxBounds`, which has no Nodup.
 - **GTB** = `GovTxBounds`, which is AGB + Nodup (Governance/Audit/Governance.lean:28).
 - **trail-skip:** duplicate trailing extras are skipped unread (Core/Kernels.lean:352-354). LTS drops those txs, although each behaves like the same call with the duplicate removed.
-- **vault×2:** the token CPI list `[vault, mint, dst, vault]`, with the vault as both source and PDA authority. This is the designed #34 self-authority path, modelled by `DslSplSelfAuth*` (`*_selfAuth_iff`). The #22 `verifiedCpiEffect_spl_iff` form assumes `hNodup4` on `[src, mint, dst, auth]` and **excludes** this layout, so the instances of Core 7 / 9 / 12 / 21 / 25 and their callers must cite the #34 theorems.
+- **vault×2:** the token CPI list `[vault, mint, dst, vault]`, with the vault as both source and PDA authority. This is the designed item 34 self-authority path, modelled by `DslSplSelfAuth*` (`*_selfAuth_iff`). The item 22 `verifiedCpiEffect_spl_iff` form assumes `hNodup4` on `[src, mint, dst, auth]` and **excludes** this layout, so the instances of Core 7 / 9 / 12 / 21 / 25 and their callers must cite the item 34 theorems.
 
 ## Ops that accept a duplicate and use it (the generic must cover these)
 
