@@ -1,0 +1,54 @@
+### Percolator.IncentivesModule.handleInitWithGenesisTargets  Percolator/IncentivesModule.lean:380-397 (18 L, HAND)  reach HAND 163 MIX 0 DSL 0 PURE 77
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    5 Percolator.GovernanceModule.checkSized  Percolator/GovernanceModule.lean:58-62
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    4 Percolator.GovernanceModule.checkPdaKey  Percolator/GovernanceModule.lean:103-106
+   HAND    6 Percolator.GovernanceModule.checkSplMint  Percolator/GovernanceModule.lean:128-133
+   HAND   46 Percolator.IncentivesModule.handleInitIncentives  Percolator/IncentivesModule.lean:243-288
+   HAND   30 Percolator.IncentivesModule.initGenesisTarget  Percolator/IncentivesModule.lean:292-321
+   HAND    3 Percolator.IncentivesModule.initGenesisDone  Percolator/IncentivesModule.lean:329-331
+   HAND   14 Percolator.IncentivesModule.initGenesisStep  Percolator/IncentivesModule.lean:336-349
+   HAND   18 Percolator.IncentivesModule.initGenesisBound15  Percolator/IncentivesModule.lean:352-369
+### Percolator.IncentivesModule.handleInitEpochPool  Percolator/IncentivesModule.lean:403-445 (43 L, HAND)  reach HAND 71 MIX 0 DSL 0 PURE 202
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    5 Percolator.GovernanceModule.checkSized  Percolator/GovernanceModule.lean:58-62
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    4 Percolator.GovernanceModule.checkPdaKey  Percolator/GovernanceModule.lean:103-106
+### Percolator.IncentivesModule.handleSubmitReceipt  Percolator/IncentivesModule.lean:463-546 (84 L, HAND)  reach HAND 116 MIX 0 DSL 0 PURE 215
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    5 Percolator.GovernanceModule.checkSized  Percolator/GovernanceModule.lean:58-62
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    4 Percolator.GovernanceModule.checkPdaKey  Percolator/GovernanceModule.lean:103-106
+   HAND    4 Percolator.IncentivesModule.claimOpenSlot  Percolator/IncentivesModule.lean:207-210
+### Percolator.IncentivesModule.handleClaimEpoch  Percolator/IncentivesModule.lean:608-610 (3 L, HAND)  reach HAND 66 MIX 0 DSL 0 PURE 192
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    4 Percolator.IncentivesModule.claimOpenSlot  Percolator/IncentivesModule.lean:207-210
+   HAND   54 Percolator.IncentivesModule.claimPrefix  Percolator/IncentivesModule.lean:550-603
+### Percolator.IncentivesModule.handleApplyGovProposal  Percolator/IncentivesModule.lean:677-739 (63 L, HAND)  reach HAND 141 MIX 0 DSL 0 PURE 223
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    5 Percolator.GovernanceModule.checkSized  Percolator/GovernanceModule.lean:58-62
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    4 Percolator.GovernanceModule.checkPdaKey  Percolator/GovernanceModule.lean:103-106
+   HAND    3 Percolator.IncentivesModule.applyDeadlineSlot  Percolator/IncentivesModule.lean:213-215
+   HAND   23 Percolator.IncentivesModule.applyAddTarget  Percolator/IncentivesModule.lean:614-636
+   HAND   24 Percolator.IncentivesModule.applySetWeight  Percolator/IncentivesModule.lean:645-668
+### Percolator.IncentivesModule.handleAllocRecord  Percolator/IncentivesModule.lean:765-767 (3 L, HAND)  reach HAND 47 MIX 0 DSL 0 PURE 7
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    6 Percolator.GovernanceModule.allocPrefix  Percolator/GovernanceModule.lean:110-115
+   HAND    6 Percolator.GovernanceModule.allocTail  Percolator/GovernanceModule.lean:119-124
+   HAND   18 Percolator.IncentivesModule.allocRecPrefix  Percolator/IncentivesModule.lean:742-759
+### Percolator.IncentivesModule.handleCloseReceiptCheckpoint  Percolator/IncentivesModule.lean:771-799 (29 L, HAND)  reach HAND 55 MIX 0 DSL 0 PURE 180
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND    4 Percolator.IncentivesModule.claimOpenSlot  Percolator/IncentivesModule.lean:207-210
+   HAND    8 Percolator.IncentivesModule.resolveDrainDest  Percolator/IncentivesModule.lean:217-224
+   HAND    9 Percolator.IncentivesModule.drainClosedAccount  Percolator/IncentivesModule.lean:227-235
+### Percolator.IncentivesModule.handleCloseAppliedProposal  Percolator/IncentivesModule.lean:803-834 (32 L, HAND)  reach HAND 67 MIX 0 DSL 0 PURE 82
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    4 Percolator.GovernanceModule.checkPdaKey  Percolator/GovernanceModule.lean:103-106
+   HAND    3 Percolator.IncentivesModule.applyDeadlineSlot  Percolator/IncentivesModule.lean:213-215
+   HAND    9 Percolator.IncentivesModule.drainClosedAccount  Percolator/IncentivesModule.lean:227-235
+### Percolator.IncentivesModule.handleVetoPendingActivation  Percolator/IncentivesModule.lean:843-912 (70 L, HAND)  reach HAND 93 MIX 0 DSL 0 PURE 204
+   HAND    5 Percolator.GovernanceModule.checkRec  Percolator/GovernanceModule.lean:51-55
+   HAND   14 Percolator.GovernanceModule.derivePda  Percolator/GovernanceModule.lean:87-100
+   HAND    4 Percolator.GovernanceModule.checkPdaKey  Percolator/GovernanceModule.lean:103-106

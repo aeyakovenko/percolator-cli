@@ -1,0 +1,49 @@
+### Percolator.Matcher.handleInitPropAmm  Percolator/Matcher.lean:179-207 (28 L, HAND)  reach HAND 43 MIX 0 DSL 0 PURE 16
+   HAND   15 Percolator.Matcher.copyAllowedMarketsLoop  Percolator/Matcher.lean:142-156
+### Percolator.Matcher.handleUpdatePropAmm  Percolator/Matcher.lean:212-230 (19 L, HAND)  reach HAND 19 MIX 0 DSL 0 PURE 14
+### Percolator.Matcher.handlePropAmmQuote  Percolator/Matcher.lean:365-392 (25 L, HAND)  reach HAND 101 MIX 0 DSL 0 PURE 213
+   HAND   15 Percolator.Matcher.checkMarketAllowedLoop  Percolator/Matcher.lean:158-172
+   HAND   23 Percolator.Matcher.scanBatchNotionals  Percolator/Matcher.lean:272-294
+   HAND   38 Percolator.Matcher.quoteBatchOffersLoop  Percolator/Matcher.lean:320-360
+### Percolator.LimitMatcher.handleInitBook  Percolator/LimitMatcher.lean:621-640 (18 L, HAND)  reach HAND 18 MIX 0 DSL 0 PURE 43
+### Percolator.LimitMatcher.handlePlaceOrder  Percolator/LimitMatcher.lean:647-707 (56 L, HAND)  reach HAND 66 MIX 0 DSL 0 PURE 35
+   HAND   10 Percolator.LimitMatcher.clearOrderSlot  Percolator/LimitMatcher.lean:384-393
+### Percolator.LimitMatcher.handleFillOrders  Percolator/LimitMatcher.lean:712-741 (25 L, HAND)  reach HAND 216 MIX 0 DSL 0 PURE 202
+   HAND   30 Percolator.LimitMatcher.checkCallerIsPercolatorTradeWithMatcher  Percolator/LimitMatcher.lean:350-380
+   HAND   18 Percolator.LimitMatcher.computeTriggerExecPrice  Percolator/LimitMatcher.lean:414-433
+   HAND  107 Percolator.LimitMatcher.tryFillOrderSlot  Percolator/LimitMatcher.lean:439-573
+   HAND   17 Percolator.LimitMatcher.scanAndFillSlotLoop  Percolator/LimitMatcher.lean:576-592
+   HAND   19 Percolator.LimitMatcher.fillBatchOffersLoop  Percolator/LimitMatcher.lean:596-614
+### Percolator.LimitMatcher.handleCancelOrder  Percolator/LimitMatcher.lean:745-757 (13 L, HAND)  reach HAND 23 MIX 0 DSL 0 PURE 16
+   HAND   10 Percolator.LimitMatcher.clearOrderSlot  Percolator/LimitMatcher.lean:384-393
+### Percolator.LimitMatcher.handleCancelAll  Percolator/LimitMatcher.lean:761-770 (10 L, HAND)  reach HAND 34 MIX 0 DSL 0 PURE 15
+   HAND   10 Percolator.LimitMatcher.clearOrderSlot  Percolator/LimitMatcher.lean:384-393
+   HAND   14 Percolator.LimitMatcher.clearAllOrdersLoop  Percolator/LimitMatcher.lean:396-409
+### Percolator.LimitMatcher.handleCrankTrailing  Percolator/LimitMatcher.lean:775-811 (31 L, HAND)  reach HAND 31 MIX 0 DSL 0 PURE 149
+### Percolator.OracleAmmMatcher.handleInitOracleAmm  Percolator/OracleAmmMatcher.lean:791-871 (75 L, HAND)  reach HAND 195 MIX 0 DSL 0 PURE 222
+   HAND   23 Percolator.OracleAmmMatcher.verifyOracleAdapterPda  Percolator/OracleAmmMatcher.lean:542-566
+   HAND   11 Percolator.OracleAmmMatcher.checkNoDupMarketLoop  Percolator/OracleAmmMatcher.lean:630-640
+   HAND   71 Percolator.OracleAmmMatcher.initAmmMarketsLoop  Percolator/OracleAmmMatcher.lean:683-761
+   HAND    6 Percolator.OracleAmmMatcher.ammPubkeyIsZero  Percolator/OracleAmmMatcher.lean:763-768
+   HAND    2 Percolator.OracleAmmMatcher.ammOptIxU64  Percolator/OracleAmmMatcher.lean:771-772
+   HAND    7 Percolator.OracleAmmMatcher.seedAmmMinEquity  Percolator/OracleAmmMatcher.lean:775-781
+### Percolator.OracleAmmMatcher.handleOracleAmmQuote  Percolator/OracleAmmMatcher.lean:1241-1279 (33 L, HAND)  reach HAND 515 MIX 0 DSL 0 PURE 356
+   HAND    7 Percolator.OracleAdapter.divU128By64  Percolator/OracleAdapter.lean:319-325
+   HAND    6 Percolator.OracleAdapter.divU128By64Ceil  Percolator/OracleAdapter.lean:329-334
+   HAND   12 Percolator.OracleAdapter.scaleU64ToE6  Percolator/OracleAdapter.lean:352-363
+   HAND    6 Percolator.OracleAdapter.scaleU64ToE6Ceil  Percolator/OracleAdapter.lean:366-371
+   HAND   11 Percolator.OracleAdapter.scaleU128ToE6  Percolator/OracleAdapter.lean:374-384
+   HAND   98 Percolator.OracleAdapter.parseOracleFeed  Percolator/OracleAdapter.lean:407-515
+   HAND    7 Percolator.OracleAdapter.getClockSlotAndTs  Percolator/OracleAdapter.lean:532-538
+   HAND   16 Percolator.OracleAmmMatcher.findPflLegSlotLoop  Percolator/OracleAmmMatcher.lean:569-584
+   HAND   14 Percolator.OracleAmmMatcher.findAmmMarketSlotLoop  Percolator/OracleAmmMatcher.lean:587-600
+   HAND   24 Percolator.OracleAmmMatcher.sumCorrGroupMmSideLoop  Percolator/OracleAmmMatcher.lean:604-627
+   HAND   18 Percolator.OracleAmmMatcher.updateAmmRewardCounters  Percolator/OracleAmmMatcher.lean:877-894
+   HAND    5 Percolator.OracleAmmMatcher.requireAmmExitOpen  Percolator/OracleAmmMatcher.lean:898-902
+   HAND    5 Percolator.OracleAmmMatcher.requireAmmImEntryCap  Percolator/OracleAmmMatcher.lean:909-913
+   HAND    5 Percolator.OracleAmmMatcher.persistAmmInvLegacy  Percolator/OracleAmmMatcher.lean:918-922
+   HAND  248 Percolator.OracleAmmMatcher.oracleAmmQuoteBody  Percolator/OracleAmmMatcher.lean:926-1237
+### Percolator.OracleAmmMatcher.handleRequestAmmExit  Percolator/OracleAmmMatcher.lean:1301-1315 (15 L, HAND)  reach HAND 29 MIX 0 DSL 0 PURE 161
+   HAND   14 Percolator.OracleAmmMatcher.checkAmmExitAuth  Percolator/OracleAmmMatcher.lean:1283-1296
+### Percolator.OracleAmmMatcher.handleCancelAmmExit  Percolator/OracleAmmMatcher.lean:1319-1327 (9 L, HAND)  reach HAND 23 MIX 0 DSL 0 PURE 156
+   HAND   14 Percolator.OracleAmmMatcher.checkAmmExitAuth  Percolator/OracleAmmMatcher.lean:1283-1296

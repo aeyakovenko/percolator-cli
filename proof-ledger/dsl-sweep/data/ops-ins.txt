@@ -1,0 +1,51 @@
+### Percolator.InsuranceModule.handleInitPool  Percolator/InsuranceModule.lean:417-482 (53 L, HAND)  reach HAND 123 MIX 0 DSL 0 PURE 151
+   HAND   13 Percolator.InsuranceModule.writeInsPoolPdaSeeds  Percolator/InsuranceModule.lean:249-261
+   HAND   13 Percolator.InsuranceModule.writeInsPoolPdaSeeds5  Percolator/InsuranceModule.lean:266-278
+   HAND    6 Percolator.InsuranceModule.writeInsPoolPdaSeedsD  Percolator/InsuranceModule.lean:283-288
+   HAND   19 Percolator.InsuranceModule.systemAllocateInsPoolSigned  Percolator/InsuranceModule.lean:292-310
+   HAND   19 Percolator.InsuranceModule.systemAssignInsPoolSigned  Percolator/InsuranceModule.lean:314-332
+### Percolator.InsuranceModule.handleDeposit  Percolator/InsuranceModule.lean:1035-1035 (1 L, HAND)  reach HAND 149 MIX 0 DSL 0 PURE 164
+   HAND    2 Percolator.InsuranceModule.requireNonDup  Percolator/InsuranceModule.lean:219-220
+   HAND    5 Percolator.InsuranceModule.getClockSlot  Percolator/InsuranceModule.lean:222-226
+   HAND    2 Percolator.InsuranceModule.requireMarketId  Percolator/InsuranceModule.lean:229-230
+   HAND    4 Percolator.InsuranceModule.checkInsPool  Percolator/InsuranceModule.lean:232-235
+   HAND   32 Percolator.InsuranceModule.cpiDepositInsurance  Percolator/InsuranceModule.lean:336-367
+   HAND    7 Percolator.InsuranceModule.depositNav  Percolator/InsuranceModule.lean:487-495
+   HAND    2 Percolator.InsuranceModule.depositMintShares  Percolator/InsuranceModule.lean:500-501
+   HAND    5 Percolator.InsuranceModule.peekPoolKind  Percolator/InsuranceModule.lean:505-509
+   HAND   89 Percolator.InsuranceModule.handleDepositK  Percolator/InsuranceModule.lean:518-623
+### Percolator.InsuranceModule.handleWithdraw  Percolator/InsuranceModule.lean:1036-1036 (1 L, HAND)  reach HAND 141 MIX 0 DSL 125 PURE 215
+   HAND    2 Percolator.InsuranceModule.requireNonDup  Percolator/InsuranceModule.lean:219-220
+   HAND    5 Percolator.InsuranceModule.getClockSlot  Percolator/InsuranceModule.lean:222-226
+   HAND    4 Percolator.InsuranceModule.checkInsPool  Percolator/InsuranceModule.lean:232-235
+   HAND   13 Percolator.InsuranceModule.writeInsPoolPdaSeeds  Percolator/InsuranceModule.lean:249-261
+   HAND   13 Percolator.InsuranceModule.writeInsPoolPdaSeeds5  Percolator/InsuranceModule.lean:266-278
+   HAND    6 Percolator.InsuranceModule.writeInsPoolPdaSeedsD  Percolator/InsuranceModule.lean:283-288
+   HAND   36 Percolator.InsuranceModule.cpiWithdrawInsurance  Percolator/InsuranceModule.lean:372-407
+   HAND    5 Percolator.InsuranceModule.peekPoolKind  Percolator/InsuranceModule.lean:505-509
+   DSL    17 Percolator.InsuranceModule.queryIsTokenProg  Percolator/InsuranceModule.lean:665-681
+   DSL    21 Percolator.InsuranceModule.withdrawComputeSpec  Percolator/InsuranceModule.lean:694-714
+   HAND   22 Percolator.InsuranceModule.withdrawComputeRun  Percolator/InsuranceModule.lean:716-737
+   DSL     3 Percolator.InsuranceModule.withdrawCompute  Percolator/InsuranceModule.lean:759-761
+   DSL    51 Percolator.InsuranceModule.withdrawQuery  Percolator/InsuranceModule.lean:766-816
+   DSL     3 Percolator.InsuranceModule.withdrawPoolWrites  Percolator/InsuranceModule.lean:818-820
+   DSL     5 Percolator.InsuranceModule.withdrawReceiptWrites  Percolator/InsuranceModule.lean:822-826
+   DSL    16 Percolator.InsuranceModule.withdrawAfter  Percolator/InsuranceModule.lean:828-843
+   DSL     9 Percolator.InsuranceModule.withdrawAction  Percolator/InsuranceModule.lean:845-853
+   HAND   34 Percolator.InsuranceModule.handleWithdrawK  Percolator/InsuranceModule.lean:862-895
+### Percolator.InsuranceModule.handleCloseReceipt  Percolator/InsuranceModule.lean:931-936 (6 L, HAND)  reach HAND 6 MIX 0 DSL 23 PURE 15
+   DSL    10 Percolator.InsuranceModule.closeQuery  Percolator/InsuranceModule.lean:901-910
+   DSL     6 Percolator.InsuranceModule.closeWrites  Percolator/InsuranceModule.lean:912-917
+   DSL     7 Percolator.InsuranceModule.closeAction  Percolator/InsuranceModule.lean:919-925
+### Percolator.InsuranceModule.handleRequestWithdraw  Percolator/InsuranceModule.lean:1037-1038 (2 L, HAND)  reach HAND 30 MIX 0 DSL 49 PURE 156
+   HAND    5 Percolator.InsuranceModule.getClockSlot  Percolator/InsuranceModule.lean:222-226
+   HAND    4 Percolator.InsuranceModule.checkInsPool  Percolator/InsuranceModule.lean:232-235
+   HAND    5 Percolator.InsuranceModule.peekPoolKind  Percolator/InsuranceModule.lean:505-509
+   DSL     7 Percolator.InsuranceModule.navQuote  Percolator/InsuranceModule.lean:942-948
+   HAND    6 Percolator.InsuranceModule.requestNav  Percolator/InsuranceModule.lean:951-956
+   DSL    34 Percolator.InsuranceModule.quote  Percolator/InsuranceModule.lean:959-992
+   DSL     8 Percolator.InsuranceModule.requestAction  Percolator/InsuranceModule.lean:994-1001
+   HAND    8 Percolator.InsuranceModule.handleRequestWithdrawK  Percolator/InsuranceModule.lean:1008-1015
+### Percolator.InsuranceModule.handleCancelWithdraw  Percolator/InsuranceModule.lean:1032-1033 (2 L, HAND)  reach HAND 7 MIX 0 DSL 11 PURE 14
+   HAND    5 Percolator.InsuranceModule.getClockSlot  Percolator/InsuranceModule.lean:222-226
+   DSL    11 Percolator.InsuranceModule.cancelAction  Percolator/InsuranceModule.lean:1020-1030

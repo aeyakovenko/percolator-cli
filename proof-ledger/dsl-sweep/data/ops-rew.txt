@@ -1,0 +1,34 @@
+### Percolator.RewardModule.handleInitReward  Percolator/RewardModule.lean:647-781 (112 L, HAND)  reach HAND 180 MIX 0 DSL 0 PURE 167
+   HAND    2 Percolator.RewardModule.requireNonDup  Percolator/RewardModule.lean:403-404
+   HAND    3 Percolator.RewardModule.rejectMintExt  Percolator/RewardModule.lean:437-439
+   HAND   14 Percolator.RewardModule.checkToken2022MintTlv  Percolator/RewardModule.lean:448-461
+   HAND    9 Percolator.RewardModule.isNativeMint  Percolator/RewardModule.lean:488-496
+   HAND   20 Percolator.RewardModule.checkInitializedTokAcc  Percolator/RewardModule.lean:499-520
+   HAND   20 Percolator.RewardModule.verifyRewAuthPda  Percolator/RewardModule.lean:525-544
+### Percolator.RewardModule.handleStartEpoch  Percolator/RewardModule.lean:882-917 (34 L, HAND)  reach HAND 171 MIX 0 DSL 0 PURE 169
+   HAND    6 Percolator.RewardModule.computeVirtBidsU64  Percolator/RewardModule.lean:394-401
+   HAND    2 Percolator.RewardModule.requireNonDup  Percolator/RewardModule.lean:403-404
+   HAND   11 Percolator.RewardModule.writeRewPdaSeeds  Percolator/RewardModule.lean:406-416
+   HAND    5 Percolator.RewardModule.getSlot  Percolator/RewardModule.lean:418-422
+   HAND    4 Percolator.RewardModule.checkRewardCfg  Percolator/RewardModule.lean:424-427
+   HAND    6 Percolator.RewardModule.maxEpochPotU64  Percolator/RewardModule.lean:481-486
+   HAND   34 Percolator.RewardModule.cpiClaimReward  Percolator/RewardModule.lean:568-601
+   HAND   32 Percolator.RewardModule.startEpochTail  Percolator/RewardModule.lean:783-825
+   HAND   37 Percolator.RewardModule.startEpochPullAndTail  Percolator/RewardModule.lean:827-866
+### Percolator.RewardModule.handleSubmitBid  Percolator/RewardModule.lean:931-1006 (65 L, HAND)  reach HAND 81 MIX 0 DSL 0 PURE 35
+   HAND    2 Percolator.RewardModule.requireNonDup  Percolator/RewardModule.lean:403-404
+   HAND    5 Percolator.RewardModule.getSlot  Percolator/RewardModule.lean:418-422
+   HAND    4 Percolator.RewardModule.checkRewardCfg  Percolator/RewardModule.lean:424-427
+   HAND    5 Percolator.RewardModule.checkEpochAcc  Percolator/RewardModule.lean:429-433
+### Percolator.RewardModule.handleSettleEpoch  Percolator/RewardModule.lean:1021-1093 (62 L, HAND)  reach HAND 125 MIX 0 DSL 0 PURE 46
+   HAND    2 Percolator.RewardModule.requireNonDup  Percolator/RewardModule.lean:403-404
+   HAND   11 Percolator.RewardModule.writeRewPdaSeeds  Percolator/RewardModule.lean:406-416
+   HAND    5 Percolator.RewardModule.getSlot  Percolator/RewardModule.lean:418-422
+   HAND    4 Percolator.RewardModule.checkRewardCfg  Percolator/RewardModule.lean:424-427
+   HAND    5 Percolator.RewardModule.checkEpochAcc  Percolator/RewardModule.lean:429-433
+   HAND   19 Percolator.RewardModule.tokenBurnSigned  Percolator/RewardModule.lean:547-565
+   HAND   17 Percolator.RewardModule.nextReserveRateU64  Percolator/RewardModule.lean:609-625
+### Percolator.RewardModule.handleClaimQuote  Percolator/RewardModule.lean:1109-1200 (80 L, HAND)  reach HAND 91 MIX 0 DSL 0 PURE 40
+   HAND    2 Percolator.RewardModule.requireNonDup  Percolator/RewardModule.lean:403-404
+   HAND    4 Percolator.RewardModule.checkRewardCfg  Percolator/RewardModule.lean:424-427
+   HAND    5 Percolator.RewardModule.checkEpochAcc  Percolator/RewardModule.lean:429-433
