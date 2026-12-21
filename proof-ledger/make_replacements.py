@@ -4522,6 +4522,44 @@ for _old, _pins, _why in [
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, _n + _pins, _v, _S3 + _why + "|| prior: " + _r[:600])
 
+# ---------------- 177abcb..dab27db (3d55ef7..b88c81d #259 Op 12 Audit + f52fe8a..dab27db #268 Matchers L2 / L3)
+# Review: proof-ledger/REVIEW-b88c81d.md section 6. Checker BEFORE re-pin: 3d55ef7 and b88c81d 18 / 0 / 0 / 213 / 529
+# (Op 12 range: Verify untouched, no ledger-reachable def moved, nothing stale); dab27db 18 / 0 / 3 missing-unreviewed /
+# 213 / 526. The 3 stale rows are the S15 limit-matcher rows whose replacements changed in f52fe8a..dab27db (no Matchers
+# program source changed): limitFillCallerAuthReturnAndFrame_proved has an identical statement + ctx, but its reachable
+# LimitFillCallerAuthReturnAndFrame / LimitFillLegBound changed (binder (j mSlot) -> (slotOf j) with mSlot := slotOf j at
+# the single use site, plus new conjuncts: expiry, maxMove band, reduceOnly / pauseOnRamp / postOnly / FOK gates, order
+# type, SL / TP / trailing trigger gate via the new orderTriggerFired, TWAP cap + interval); fillOrders_books_svm has the
+# same premises and ctx, and its conclusion gains BatchLegElig and a SlotInvariants conjunct (flags &&& 0x1F kept).
+# Script-verified (scratch tdeps.py over proof_ledger.index): conclusion-only strengthening, no premise or ctx change.
+# The S05 Op 12 rows: 37 baseline statements vs 117 new theorems at b88c81d, 0 hits. Strict restores: NONE.
+# Verdicts unchanged (WEAKER); the rows are re-reasoned and re-pinned.
+_L3 = ("dab27db #268 re-review (REVIEW-b88c81d.md section 6): replacements STRENGTHENED (L3 LimitFillLegBound gains "
+       "expiry / maxMove / flag / trigger-fired / TWAP gates; fillOrders_books_svm gains BatchLegElig; premises and ctx "
+       "unchanged). NOT restored: ")
+for _old, _why in [
+    ("TypedCompanionStrengthened.tryFillOrderSlot_partial_stop_latches_triggered",
+     "the latch-on-surviving-partial conjunct is unchanged; still end-of-tx top-level, not per-call tryFillOrderSlot. "),
+    ("TypedCompanionStrengthened.tryFillOrderSlot_latched_stop_fills_after_retrace",
+     "the new trigger gate is backward (a fill implies latched or fired); the baseline is forward (a latched stop fills "
+     "after the mark retraces). "),
+    ("TypedCompanionStrengthened.limitMatcher_oco_sync_reduces_sibling",
+     "LimitFillBookInvariants (OCO conservation / provenance) is unchanged; the partner reduction by min(fill, r) is "
+     "still not stated. ")]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _n, _v, _L3 + _why + "|| prior: " + _r[:600])
+# dab27db..73a8384 (9821b6a..73a8384, #229 C13 / C14 onto Core/Audit; content reviewed separately): checker 18 / 0 /
+# 4 missing-unreviewed / 212 / 526 at 73a8384 before any re-pin; after the dab27db re-pin above only 1 stays stale.
+# AbstractVaultSpecs.handleDepositCollateral_complete: statement + ctx identical (script), its only changed reachable def
+# is PostGen (AbstractToken2022VaultCpi.lean:14), which gains the field tok22KeepLam (Token-2022 CPI: a non-T22-owned
+# src / dst keeps owner + data and does not lose lamports), every other field byte-identical; PostGen sits in the
+# conclusion via VaultResult, so the replacement is strictly stronger: STRONGER kept.
+_o, _n, _v, _r = [r for r in R if r[0] == V + "TypedVaultSpecs.handleDepositCollateral_complete"][-1]
+add("TypedVaultSpecs.handleDepositCollateral_complete", _n, _v,
+    "dab27db..73a8384 re-review (REVIEW-b88c81d.md section 6): statement and section context identical; reachable PostGen "
+    "gained tok22KeepLam (non-Token-2022-owned src / dst keep owner, data and lamports >= pre across a Token-2022 CPI), "
+    "a conclusion field via VaultResult: STRONGER kept || prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
