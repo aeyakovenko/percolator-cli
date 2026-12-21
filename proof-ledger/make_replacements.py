@@ -4325,6 +4325,27 @@ for _o, _n, _v, _r in [r for r in _last.values() if r[2] == "WEAKER" and "16 tot
         "totPnl != 0 arm and a portfolio close). The composed "
         "drain / resolve / claim, Ops 10 / 13 / 17 and outage exits are untouched. Still WEAKER || " + _r[:600])
 
+# ---------------- 4289bb8..b524fb4 (1088277 Core DSL Wave 4 + b524fb4 Core-DSL-Admin: Ops 0 / 2 / 4 / 13 / 17 on the
+# #128 DSL, Audit + RefinesEv for Op 4 only; Core ELF 122,544 b5c0edf9 -> 128,640 23910543) ----------------
+# Review: proof-ledger/REVIEW-b524fb4.md. Checker BEFORE re-pin at b524fb4: 18 same, 5 changed, 35 missing-unreviewed,
+# 182 ok, 520 WEAKER. All 28 stale pinned names compared 4289bb8 vs b524fb4 by script: 26 statement AND section context
+# identical (changed reachable defs: handleInitDex / handleCreateMarket / handleUpdateOracle / handleClearDeadLeg /
+# handleClaimResolved -> unroll of the new Impl AdminOpsDsl / InitOpsDsl handlers + their helpers; applySidePay /
+# winnerGainK / oraclePremium / checkFreshAccount / checkFundingCfg / checkSysProg no longer reached; expectedElf*).
+# op17_claimResolved_constructive: context identical, statement identical after the unused binder rename win -> _win
+# (script-checked): re-pinned as is. handleClearDeadLeg_spec: NOT identical, reviewed by reading (below). Strict
+# restores: NONE (scripted name-stripped match, WEAKER baseline statements vs the new / changed public theorems).
+_CDL = ("4289bb8..b524fb4 re-review (REVIEW-b524fb4.md): the decomposition handleClearDeadLeg_spec no longer exposes "
+        "side != FLAT, 0 < raw, Leg.set_side FLAT, Leg.set_rawBasis 0, sub_activeLegs and count + 1 = activeLegs: the close is "
+        "now one opaque Impl.clearDeadLegCloseHandler.run. The story (target leg flattened, activeLegs - 1 at a checked "
+        "subtraction) is carried by ClearDeadLegDslSpec.clearDeadLegClose_ctx (handler run + the hand findLegLoop slot -> "
+        "L with side := FLAT, rawBasis := 0; activeLegs := activeLegs - 1 with 1 <= activeLegs) and by the unchanged Audit "
+        "promise ClearDeadLegSettlesAndClears (pre: leg active, side != FLAT, 0 < rawBasis; post: l1 FLAT / 0, "
+        "clearDeadLegMktStep: 1 <= activeLegs, activeLegs - 1). Equal content, split over 3 theorems. ")
+for _o, _n, _v, _r in [r for r in {r[0]: r for r in R}.values() if r[0] == V + "TypedTradeAndLiqSpecs.handleClearDeadLeg_spec"]:
+    add(_o, ["AbstractTradeAndLiqSpecs.handleClearDeadLeg_spec", "ClearDeadLegDslSpec.clearDeadLegClose_ctx",
+             "Percolator.Core.Proofs.clearDeadLegSettlesAndClears_proved"], _v, _CDL + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
