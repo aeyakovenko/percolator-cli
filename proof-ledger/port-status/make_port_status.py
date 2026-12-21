@@ -108,7 +108,9 @@ def story_status(its):
 
 
 # ---------------------------------------------------------------- ledger
-def story_of_rows():
+def story_of_rows(items):
+    """Ledger row -> story: `story Sxx` tag in replacements.tsv, else COVERAGE-PLAN story, else an exact match of the
+    row's short name against a backticked name in some item's `old` cell, else "untagged"."""
     tag = {}
     for r in read_tsv(os.path.join(LEDGER_DIR, "replacements.tsv")):
         m = re.search(r"\bstory (S\d\d)\b", r.get("reason", ""))
@@ -119,8 +121,12 @@ def story_of_rows():
     if os.path.exists(p):
         for r in read_tsv(p):
             cov[r["row"]] = r["story"]
+    cited = {}
+    for it in items:
+        for tok in re.findall(r"`([A-Za-z0-9_.']+)`", it["old"]):
+            cited.setdefault(tok.split(".")[-1], it["story"])
     names = [r["name"] for r in read_tsv(os.path.join(LEDGER_DIR, "ledger.tsv"))]
-    return {n: tag.get(n) or cov.get(n) or "untagged" for n in names}
+    return {n: tag.get(n) or cov.get(n) or cited.get(n.split(".")[-1]) or "untagged" for n in names}
 
 
 def ledger_status(rev, run_check):
@@ -214,11 +220,26 @@ def lift_exists(rev, ref):
 
 # ---------------------------------------------------------------- render helpers
 def short_audit(names, missing):
-    by = OrderedDict()
+    """Program: success promises; reject promises are collapsed into a count (they are still name-checked)."""
+    by, rej = OrderedDict(), Counter()
     for n in names:
         prog, _, nm = n.partition(".")
-        by.setdefault(prog, []).append(f"~~{nm}~~ (MISSING)" if n in missing else nm)
-    return "; ".join(f"{p}: {', '.join(v)}" for p, v in by.items()) or "**none**"
+        by.setdefault(prog, [])
+        if "Rejects" in nm and n not in missing:
+            rej[prog] += 1
+            continue
+        by[prog].append(f"~~{nm}~~ (MISSING)" if n in missing else nm)
+    return "; ".join(f"{p}: " + ", ".join(v + ([f"+{rej[p]} reject"] if rej[p] else [])) for p, v in by.items()) \
+        or "**none**"
+
+
+def short_old(its, cap=4):
+    """First backticked name of each item (or its text), capped."""
+    out = []
+    for it in its:
+        m = re.search(r"`[^`]+`", it["old"])
+        out.append(m.group(0) if m else it["old"])
+    return "; ".join(out[:cap]) + (f" (+{len(out) - cap})" if len(out) > cap else "")
 
 
 def uniq(seq):
@@ -281,7 +302,7 @@ def main(argv):
     lifts = uniq(x for it in items for x in split_list(it["lift"]))
     missing_lift = {x for x in lifts if not lift_exists(sha, x)}
 
-    story_of = story_of_rows()
+    story_of = story_of_rows(items)
     st, tot = ledger_status(sha, run_check)
     per = defaultdict(Counter)
     for n, s in st.items():
@@ -299,6 +320,20 @@ def main(argv):
         p, _ = lift_path(x)
         if p.startswith("Percolator/Verify/") and p in file_set:
             protected[p] += 0
+    def resolve(full):
+        parts = full.split(".")
+        for k in range(len(parts) - 1, 1, -1):
+            p = "/".join(parts[:k]) + ".lean"
+            if p in file_set:
+                return p, ".".join(parts[k:])
+        return None, None
+
+    for n in st:  # ledger rows whose own theorem still lives in place (same rows, re-pinned rows)
+        if sstat.get(story_of.get(n, "untagged"), "lost") == "restored":
+            continue
+        p, short = resolve(n)
+        if p and p.startswith("Percolator/Verify/") and lift_exists(sha, p[len("Percolator/"):-5] + ":" + short):
+            protected[p] += 1
     for r in read_tsv(os.path.join(LEDGER_DIR, "replacements.tsv")):
         s = story_of.get(r["old_name"], "untagged")
         if sstat.get(s, "lost") == "restored":
@@ -339,10 +374,12 @@ def main(argv):
     led = (f"{g['ok']} ok" + (f" ({tot['same']} same + {g['ok'] - tot['same']} replaced-ok)" if tot else "")
            + f" / {g['weaker']} WEAKER" + (f" / **{g['stale']} stale**" if g["stale"] else "")
            + (f" (`proof_ledger.py check {sha}`)" if run_check else " (reviewed verdicts only, `--no-check`)"))
-    L.append(f"- **Ledger rows:** {led}. Rows in S01–S14: {t_ok} ok / {t_wk} WEAKER. The rest are under S15 / S16 / S99 "
-             "or have no story tag; see the line below the table.")
-    L.append("- **Boundary:** `AgaveTxBounds` + `*Live` count as the neutral chain-tx boundary. **≈LTS** = the same content, "
-             "but stated only under `LocalTxSetup` (distinct account keys); we count it as partial (ask 0).")
+    L.append(f"- **Ledger rows:** {led}. Rows in S01–S14: {t_ok} ok / {t_wk} WEAKER. A row's story comes from its "
+             "`story Sxx` tag, the COVERAGE-PLAN row, or an exact name in the item cells. Untagged rows (mostly ok "
+             "re-pins) are not counted per story, so the per-story ok column is a lower bound.")
+    L.append("- **≈BND** = the same content, but stated only at chain level under the tx-boundary premise (`LocalTxSetup` or "
+             "`AgaveTxBounds` + `*Live`). Earlier reviews (33d2566, 41b111c) refused a strict restore on that premise, so "
+             "these count as partial; ask 0 decides it.")
     L.append("- **Rule:** no Verify file may be deleted (#247 C4 or any purge) while a row it backs is `lost` or `partial` "
              "and has no equal-or-stronger Audit promise. The protected files are listed at the end.")
     L.append("")
@@ -353,7 +390,7 @@ def main(argv):
             L.append(f"| {s} | (no annotation) | | | | | |")
             continue
         its = by_story[s]
-        old = "; ".join(it["old"] for it in its)
+        old = short_old(its)
         aud = short_audit(uniq(n for it in its for n in split_list(it["audit"])), missing_audit)
         c = Counter(it["status"] for it in its)
         status = (f"**{sstat[s]}** ({c['restored']}r/{c['partial']}p/{c['lost']}l): {stories[s]['reason']}")
@@ -377,8 +414,8 @@ def main(argv):
     L.append("**Asks, ranked by money at risk.** Each gives the target Audit statement and the existing Verify theorem to lift.")
     L.append("")
     if "ask0" in meta:
-        n_lts = sum(1 for it in items if it["reason"].startswith("≈LTS:"))
-        L.append(f"0. **Cross-cutting (≈LTS items):** {meta['ask0'].replace('{n}', str(n_lts))}")
+        n_lts = sum(1 for it in items if it["reason"].startswith("≈BND:"))
+        L.append(f"0. **Cross-cutting (≈BND items):** {meta['ask0'].replace('{n}', str(n_lts))}")
     ranked = sorted((it for it in items if it["rank"].strip() not in ("", "-")), key=lambda it: int(it["rank"]))
     for k, it in enumerate(ranked, 1):
         lf = ", ".join(f"`{lift_path(x)[1]}` ({x.partition(':')[0].split('/')[-1]})"
