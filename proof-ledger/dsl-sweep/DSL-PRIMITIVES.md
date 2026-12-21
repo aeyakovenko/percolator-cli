@@ -35,7 +35,7 @@ program source (`*.lean`, `Core/`, `Core/Impl/`, `Governance/Impl/`; definitions
 | P-IDTABLE | u64 id-list field ops: copy from ix, contains, subset, no-dup | Matcher ×2, Vault ×3, OracleAmm ×3, Core Op 23 ×1 (9) | #1 | none; **new** (DslLoop extension) | **L-IDTABLE** |
 | P-FEEDS | Pyth / Chainlink / Switchboard decode with fid pin, E6 scale, slot age | `parseOracleFeed` OracleAdapter.lean:407-515, 7 call sites in 4 files | #25 | pinned `DslFeeds`, unused; **gap** (REVIEW-e48f1b4) | **L-FEEDS** |
 | P-U128 | u128 mul / div and 10^k scaling | OracleAdapter.lean:319-384, Kernels.lean:216-232, Matcher.lean:244, Matchers/Impl mirrors (≥ 4 copies) | #5 | `DslArith` has `mulDivCeil` / `checkedMul`, no u128 / scale; **new** | **L-U128** |
-| P-BALDELTA | balance read before and after a CPI | Reward Op 2 (RewardModule.lean:991-995), Vault Op 4 (`pvCheckTakeoverFee` PercolatorVault.lean:561-567) | #12 (refinement) | **open** | **L-BALDELTA** |
+| P-BALDELTA | balance read before and after a CPI | Reward Op 2 (RewardModule.lean:991-995), Reward Op 1 (:853-865), Vault Op 4 (`pvCheckTakeoverFee` PercolatorVault.lean:561-567) | #12 (refinement) | **open** | **L-BALDELTA** |
 | P-ONCE | the declared compute compiles once (no SolanaM twin) | Core / Vault / Insurance (DUP-04, 4 twins + 2 `specialize`) | #16 | **open** (witness only) | **L-ONCE** |
 | P-FRAME | generic "account outside the footprint is unchanged by commit" | Insurance frame kits (7 files, 5,100 raw lines), Oracles CpiFrame, Vault `localContract_apply_*` | #6 | **gap** | **L-FRAME** |
 | P-BYTES | byte-congruence / read-after-write memory lemma kit | DUP-22 / DUP-26 / Matchers `writeU32_mem_outside` / Verify `u32_write_self` | — | partial (`HandlerCpiWriteback`), **new** | **L-BYTES** |
@@ -62,7 +62,7 @@ clock read (`getClockSlot`, exists as `LeanSVM.getClockSlot` svm:LeanSVM/Input.l
   - verify by re-derivation, 1 seed (works with the pinned `requirePdaEq`): `verifyEwoPda` EwmaOracle.lean:174-195, `verifyRewAuthPda` RewardModule.lean:525-544.
   - 2+ seeds (does not fit `PdaSpec`, svm:LeanSVM/Verify/DslPdaAndDelta.lean:48): Gov `derivePda` GovernanceModule.lean:87-100 / `checkPdaKey` :103-106 with `[tag, k1, k2 (k2Len 0 / 8 / 32)]`, called at GovernanceModule.lean:173, :221, :359, :412 (+ inside `checkPdaKey` :105 and `allocPrefix` :113) and IncentivesModule.lean:265, :305, :429, :518, :519, :711, :713, :823, :881; Insurance pool `[tag, mkt, cooldown u64, (delay u64)]` `writeInsPoolPdaSeeds{,5,D}` InsuranceModule.lean:249-288; OracleAmm `verifyOracleAdapterPda` OracleAmmMatcher.lean:542-566 (another program's id).
   - sign only (seed group for `invoke_signed`): `writePvPdaSeeds` PercolatorVault.lean:599-609, `writeOracPdaSeeds` OracleAdapter.lean:519-529, `writeEwoPdaSeeds` EwmaOracle.lean:198-210, `writeRewPdaSeeds` RewardModule.lean:406-416; Core vault `systemAllocateSigned … TAG_DEX_VAULT dex bump` Core/SimpleOps.lean:36-37.
-- **Why:** 23 hand sites (13 `checkPdaKey` / `derivePda` calls, 3 verifiers, 7 seed writers) in 8 programs build SHA-256 seed tables by byte offset; each verifier is a separate hand proof (`verifyEwoPda_act` / `verifyRewAuthPda_act` Verify/Promise6ProgCompanionSteps.lean:48-105, `verifyRewAuthPda_spec` ≈ 396 lines per #128 #19).
+- **Why:** 23 hand sites (13 `checkPdaKey` / `derivePda` calls, 3 verifiers, 7 seed writers) in 8 programs build SHA-256 seed tables by byte offset; each verifier is a separate hand proof (`verifyEwoPda_act` / `verifyRewAuthPda_act` Verify/Promise6ProgCompanionSteps.lean:48-105, `verifyRewAuthPda_spec`, 396 lines per the #128 #19 entry).
 - **Proposed shape:**
   ```lean
   inductive SeedSrc (ι : Type) | key (i : ι) | field (i : ι) (off len : UInt64) | ix (off len : UInt64) | const (bytes : List UInt8)
@@ -172,11 +172,11 @@ clock read (`getClockSlot`, exists as `LeanSVM.getClockSlot` svm:LeanSVM/Input.l
 
 ### L-BALDELTA: balance read before and after a CPI (#12 refinement)
 
-- **Uses:** Reward Op 2 `preBal` / `tokenTransferChecked` / `postBal` / `received := postBal − preBal` RewardModule.lean:991-995; Vault Op 4 `pvCheckTakeoverFee` PercolatorVault.lean:561-567 (`postFee − preFee` around Core Op 12).
+- **Uses:** Reward Op 2 `preBal` / `tokenTransferChecked` / `postBal` / `received := postBal − preBal` RewardModule.lean:991-995; Reward Op 1 `preQ` / `cpiClaimReward` / `postQ` / `pulled := postQ − preQ` RewardModule.lean:853-865; Vault Op 4 `pvCheckTakeoverFee` PercolatorVault.lean:561-567 (`postFee − preFee` around Core Op 12).
 - **Why:** both credit the *measured* delta, not the requested amount (fee-on-transfer safety). `CpiUpdate2` writes before the CPI and has no post-CPI read; #12 names this as a refinement (comment on lean-svm#128 from the Reward port).
 - **Proposed shape:** `CpiUpdate2.withDelta (acct : ι) (off : UInt64) (k : α → UInt64 → β → UInt64 → Writes)` running the CPI, re-reading `acct[off]` (after `requirePostCpiAccount`, #33) and emitting `k … (post − pre)`; theorem: `delta = post − pre ∧ post.acct = …`.
 - **Call sites after:** Reward Op 2 → `bidAction.withDelta .targetEscrow 64 (fun a _ b received => receiptWrites received)`.
-- **Downstream:** aeyakovenko/percolator-lean (Reward Op 2, Vault Op 4).
+- **Downstream:** aeyakovenko/percolator-lean (Reward Ops 1 / 2, Vault Op 4).
 - **Tracked in** lean-svm#128 item 12.
 
 ### L-ONCE: compile the declared compute directly (#16)

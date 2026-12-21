@@ -41,35 +41,37 @@ close percolator-lean#264 as superseded by the DUP drafts (mapping table in DUPS
 | 31 | DUP-07 | aeyakovenko/percolator-lean | `[dup] PDA seed writers ×7 and PDA re-derivation checks ×3 across 5 programs` | `dup`, `depends: lean-svm` |
 | 32 | DUP-08 | aeyakovenko/percolator-lean | `[dup] Small numeric / key helpers duplicated between Core, Vault, Matcher and OracleAmm` | `dup`, `depends: lean-svm` |
 | 33 | DUP-09 | aeyakovenko/percolator-lean | `[dup] Allowed-market list loops: copy / membership written twice (Matcher, Vault) plus a subset check` | `dup`, `depends: lean-svm` |
-| 34 | DUP-10 | aeyakovenko/percolator-lean | `[dup] Governance ↔ Incentives: drain-close and dest-resolution helpers copied (Incentives imports Governance)` | `dup` |
+| 34 | DUP-10 | aeyakovenko/percolator-lean | `[dup] Governance ↔ Incentives: drain-close and dest-resolution helpers copied (Incentives imports Governance)` | `dup`, `depends: lean-svm` |
 | 35 | DUP-11 | aeyakovenko/percolator-lean | `[dup] Insurance: two hand CPI builders and two System CPI builders with the same skeleton` | `dup`, `depends: lean-svm` |
 | 36 | DUP-12 | aeyakovenko/percolator-lean | `[dup] Typed account declarations and runners duplicated in Core` | `dup` |
 | 37 | DUP-13 | aeyakovenko/percolator-lean | `[dup] Program bodies restated as proof-side mirrors (Oracles crank ×2, OracleAmm init)` | `dup` |
 | 38 | DUP-14 | aeyakovenko/percolator-lean | `[dup] Core small dups: duplicate specs, a re-implemented Scalar.add, dead restatements, runtime-dead checks` | `dup` |
-| 39 | DUP-20 | aeyakovenko/percolator-lean | `[dup] Vault exit proofs: Witness248 / WitnessOpen / ExitFwdNV re-prove VaultExitFwd and PromiseVaultPayFwd` | `dup` |
-| 40 | DUP-21 | aeyakovenko/percolator-lean | `[dup] Core vault-bucket proofs: insurance / buffer / reward / collateral arms proved one by one` | `dup` |
-| 41 | DUP-22 | aeyakovenko/percolator-lean | `[dup] Core DSL-spec Verify bridges re-prove SDK-level lemmas per op (b524fb4 wave)` | `dup`, `depends: lean-svm` |
-| 42 | DUP-23 | aeyakovenko/percolator-lean | `[dup] Liquidation proofs: mode 0 / mode 1 forward chains and their Aux twins` | `dup` |
-| 43 | DUP-24 | aeyakovenko/percolator-lean | `[dup] Core misc proof twins (Proofs ↔ Verify)` | `dup` |
-| 44 | DUP-25 | aeyakovenko/percolator-lean | `[dup] SIMD-0460 safety wrappers (b909050): one-line instances and three copies of one skeleton` | `dup` |
-| 45 | DUP-26 | aeyakovenko/percolator-lean | `[dup] Oracles: Adapter and EWMA proofs are renamed copies of each other` | `dup` |
-| 46 | DUP-27 | aeyakovenko/percolator-lean | `[dup] Insurance proofs: per-op copies of chain, slot-read, frame and System-CPI lemmas` | `dup`, `depends: lean-svm` |
-| 47 | DUP-28 | aeyakovenko/percolator-lean | `[dup] Incentives proofs: list / parse helpers in 3 files and per-op step twins` | `dup` |
-| 48 | DUP-29 | aeyakovenko/percolator-lean | `[dup] Governance proofs: lock / unlock and init / create step-fact twins` | `dup` |
-| 49 | DUP-30 | aeyakovenko/percolator-lean | `[dup] Matchers proofs: FootKit tactics copied into Verify, and op twins` | `dup` |
-| 50 | DUP-31 | aeyakovenko/percolator-lean | `[dup] Six-program companion steps: the same CoreRely / footprint lemma per op` | `dup` |
-| 51 | DUP-32 | aeyakovenko/percolator-lean | `[dup] Pyth / feed vocabulary in 4 places (Oracles Audit, Vault CrossAudit, Verify, Matchers Impl) next to lean-svm DslFeeds` | `dup`, `depends: lean-svm` |
-| 52 | DUP-33 | aeyakovenko/percolator-lean | `[dup] AuditChecker copies lean-svm Svm/Checker helpers` | `dup` |
-| 53 | DUP-34 | aeyakovenko/percolator-lean | `[dup] Reward / Cash SPL proofs re-prove lean-svm SPL lemmas` | `dup` |
-| 54 | DUP-40 | aeyakovenko/percolator-lean | `[dup] Core: 25 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 55 | DUP-41 | aeyakovenko/percolator-lean | `[dup] Vault: 13 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 56 | DUP-42 | aeyakovenko/percolator-lean | `[dup] Insurance: 8 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 57 | DUP-43 | aeyakovenko/percolator-lean | `[dup] Reward: 3 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 58 | DUP-44 | aeyakovenko/percolator-lean | `[dup] Governance: 4 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 59 | DUP-45 | aeyakovenko/percolator-lean | `[dup] Incentives: 3 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 60 | DUP-46 | aeyakovenko/percolator-lean | `[dup] Oracles: 24 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 61 | DUP-47 | aeyakovenko/percolator-lean | `[dup] Matchers: 18 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 62 | DUP-48 | aeyakovenko/percolator-lean | `[dup] Verify (cross-program): 33 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
-| 63 | DUP-49 | aeyakovenko/percolator-lean | `[dup] cross-program: 13 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 39 | DUP-15 | aeyakovenko/percolator-lean | `[dup] Core proofs: the dispatch → route lemma proved twice and re-exported by 4 wrappers` | `dup` |
+| 40 | DUP-16 | aeyakovenko/percolator-lean | `[dup] Abi fixture builders: mkSplTokAcct ×5, Core / Vault fixture accounts ×2, private runEntry ×4` | `dup` |
+| 41 | DUP-20 | aeyakovenko/percolator-lean | `[dup] Vault exit proofs: Witness248 / WitnessOpen / ExitFwdNV re-prove VaultExitFwd and PromiseVaultPayFwd` | `dup` |
+| 42 | DUP-21 | aeyakovenko/percolator-lean | `[dup] Core vault-bucket proofs: insurance / buffer / reward / collateral arms proved one by one` | `dup` |
+| 43 | DUP-22 | aeyakovenko/percolator-lean | `[dup] Core DSL-spec Verify bridges re-prove SDK-level lemmas per op (b524fb4 wave)` | `dup`, `depends: lean-svm` |
+| 44 | DUP-23 | aeyakovenko/percolator-lean | `[dup] Liquidation proofs: mode 0 / mode 1 forward chains and their Aux twins` | `dup` |
+| 45 | DUP-24 | aeyakovenko/percolator-lean | `[dup] Core misc proof twins (Proofs ↔ Verify)` | `dup` |
+| 46 | DUP-25 | aeyakovenko/percolator-lean | `[dup] SIMD-0460 safety wrappers (b909050): one-line instances and three copies of one skeleton` | `dup`, `depends: lean-svm` |
+| 47 | DUP-26 | aeyakovenko/percolator-lean | `[dup] Oracles: Adapter and EWMA proofs are renamed copies of each other` | `dup`, `depends: lean-svm` |
+| 48 | DUP-27 | aeyakovenko/percolator-lean | `[dup] Insurance proofs: per-op copies of chain, slot-read, frame and System-CPI lemmas` | `dup`, `depends: lean-svm` |
+| 49 | DUP-28 | aeyakovenko/percolator-lean | `[dup] Incentives proofs: list / parse helpers in 3 files and per-op step twins` | `dup` |
+| 50 | DUP-29 | aeyakovenko/percolator-lean | `[dup] Governance proofs: lock / unlock and init / create step-fact twins` | `dup` |
+| 51 | DUP-30 | aeyakovenko/percolator-lean | `[dup] Matchers proofs: FootKit tactics copied into Verify, and op twins` | `dup` |
+| 52 | DUP-31 | aeyakovenko/percolator-lean | `[dup] Six-program companion steps: the same CoreRely / footprint lemma per op` | `dup` |
+| 53 | DUP-32 | aeyakovenko/percolator-lean | `[dup] Pyth / feed vocabulary in 4 places (Oracles Audit, Vault CrossAudit, Verify, Matchers Impl) next to lean-svm DslFeeds` | `dup`, `depends: lean-svm` |
+| 54 | DUP-33 | aeyakovenko/percolator-lean | `[dup] AuditChecker copies lean-svm Svm/Checker helpers` | `dup` |
+| 55 | DUP-34 | aeyakovenko/percolator-lean | `[dup] Reward / Cash SPL proofs re-prove lean-svm SPL lemmas` | `dup` |
+| 56 | DUP-40 | aeyakovenko/percolator-lean | `[dup] Core: 25 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 57 | DUP-41 | aeyakovenko/percolator-lean | `[dup] Vault: 13 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 58 | DUP-42 | aeyakovenko/percolator-lean | `[dup] Insurance: 8 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 59 | DUP-43 | aeyakovenko/percolator-lean | `[dup] Reward: 3 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 60 | DUP-44 | aeyakovenko/percolator-lean | `[dup] Governance: 4 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 61 | DUP-45 | aeyakovenko/percolator-lean | `[dup] Incentives: 4 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 62 | DUP-46 | aeyakovenko/percolator-lean | `[dup] Oracles: 23 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 63 | DUP-47 | aeyakovenko/percolator-lean | `[dup] Matchers: 18 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 64 | DUP-48 | aeyakovenko/percolator-lean | `[dup] Verify (cross-program): 33 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 65 | DUP-49 | aeyakovenko/percolator-lean | `[dup] cross-program: 13 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
 
-Counts: 15 lean-svm `dsl-primitive`, 9 percolator-lean `not-on-dsl` (8 programs + the pin bump), 39 percolator-lean `dup` (29 families + 10 per-program small-dup drafts); 63 drafts.
+Counts: 15 lean-svm `dsl-primitive`, 9 percolator-lean `not-on-dsl` (8 programs + the pin bump), 41 percolator-lean `dup` (31 families + 10 per-program small-dup drafts); 65 drafts.
