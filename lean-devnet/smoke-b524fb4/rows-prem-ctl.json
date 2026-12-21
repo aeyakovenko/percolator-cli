@@ -1,0 +1,79 @@
+[
+ {
+  "id": "T1.open",
+  "ok": true,
+  "what": "open 3 at the mark (oracle update in the same tx)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2RvUMYXqDq7hk3y8QVQPFpzrZBgmXKo7A3GgpBmpx6AyGfecwh1vc7wLsaNuQbdQGHEqS8vScTyDKdirHYhQ1zbY",
+  "tag": "OK"
+ },
+ {
+  "id": "T1.prem",
+  "ok": null,
+  "what": "premium after an at-mark fill: 4611686018427387904 (PREM_ZERO 4611686018427387904)",
+  "actual": "premium after an at-mark fill: 4611686018427387904 (PREM_ZERO 4611686018427387904)",
+  "sig": null
+ },
+ {
+  "id": "T2.off-mark",
+  "ok": true,
+  "what": "fill 1 at mark + 20 bps (fee 2 bps charged: samples the premium)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2cnKU1aa19Emmh4W2aYJd5dhEUPNPnCSb7qXq9QmNxrHzpLhc9AQxYv5royVfcrnDFtti9eRgHa93pdXzZ2WMrET",
+  "tag": "OK"
+ },
+ {
+  "id": "T2.prem-set",
+  "ok": true,
+  "what": "premiumEwma above PREM_ZERO after a fill over the mark",
+  "expect": "> PREM_ZERO",
+  "actual": "4611686018427388404 (PREM_ZERO + 500)",
+  "sig": null
+ },
+ {
+  "id": "T3.decay",
+  "ok": true,
+  "what": "Op 4 at equal price, dt < 30",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "LpcYZFitHt3AyZxSA6Z9c52TNStkM9u34aVngTU4tDbbhodutGedD3Rubu1coaFococJT1RfXjB3vvv3ehr1Bdf",
+  "tag": "OK"
+ },
+ {
+  "id": "T3.fx",
+  "ok": true,
+  "what": "premium == PREM_ZERO + (p - PREM_ZERO) x (30 - dt) / 30 at dt 10",
+  "expect": "4611686018427388237",
+  "actual": "4611686018427388237 (PREM_ZERO + 333)",
+  "sig": "LpcYZFitHt3AyZxSA6Z9c52TNStkM9u34aVngTU4tDbbhodutGedD3Rubu1coaFococJT1RfXjB3vvv3ehr1Bdf",
+  "tag": "OK",
+  "dt": "10"
+ },
+ {
+  "id": "T4.reset",
+  "ok": true,
+  "what": "Op 4 at equal price, dt >= 30",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "22fszqB3s29x6nqdEpEyERmjvikrowBGAYJyPza2aPt9iDbZKTU67ppGWioEoTHSnacrRAkNFyi4taxjxS2EHRXh",
+  "tag": "OK"
+ },
+ {
+  "id": "T4.fx",
+  "ok": true,
+  "what": "premium == PREM_ZERO (dt >= decay slots)",
+  "expect": "4611686018427387904",
+  "actual": "4611686018427387904",
+  "sig": null
+ },
+ {
+  "id": "Z.cons",
+  "ok": true,
+  "what": "conservation",
+  "expect": "ok",
+  "actual": "V=$400.000000 SPL=$400.000000 C=$399.840000 I=$0.000000 R=$0.000000 Rew=$0.160000 B=$0.000000",
+  "sig": null
+ }
+]

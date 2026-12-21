@@ -1,0 +1,113 @@
+[
+ {
+  "id": "T1.tp-memo",
+  "ok": true,
+  "what": "Op 0 token program = Memo (system program correct)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "3njWDZ29GKnQpoGKc9DqQJdwXe69hew4DXqqghH1XS6Jc2epUDtiPcXUxEyatBP3pizFTVYa59oAm7GUoVvy2Vdp",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "T2.tp-t22-classic",
+  "ok": true,
+  "what": "Op 0 token program = Token-2022 with a CLASSIC mint",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "4jVvt7RuG2BZNMDUkDdeZvj5ksMsHM5ntFRqihJcqRNnQE7sSksjGTZdZMnLZNmSyb2VifFYz3c5n9wzVvcM8U4T",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "T3.tp-random",
+  "ok": true,
+  "what": "Op 0 token program = a non-executable random key",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "5nURPo7byPdwnA5bMJGthm8SEDQ5xh755CVoh1uvTCGdiJcg7Pdzyym89RhfQayNNvcyfhc3Fj6ju8TDvoFrRGwR",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "T4.sp-memo",
+  "ok": true,
+  "what": "Op 0 system program = Memo (token program correct)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:129 invalidSysProg (ix#1)",
+  "sig": "2DJM7qYyAkNHwaWvFkeTawKr5VKqMZYjGm5YCG35KnYS4UwSTF2KoYMHUPp3CxJ4Md8LB2SEPa8aavk2GJN4g6cx",
+  "tag": "Custom:129"
+ },
+ {
+  "id": "T5.sp-t22",
+  "ok": true,
+  "what": "Op 0 system program = Token-2022",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:129 invalidSysProg (ix#1)",
+  "sig": "26uxwTGPRhfooFC7upSvu9mU4ffLEZaymC29PUSFGiyuAurkGjZWXFtDWF2GCNVoHRhWTjBGbPqTuV1xPPV4zuCg",
+  "tag": "Custom:129"
+ },
+ {
+  "id": "T6.sp-random",
+  "ok": true,
+  "what": "Op 0 system program = a non-executable random key",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:129 invalidSysProg (ix#1)",
+  "sig": "NDW6qj3d617zUQUn6KmHGL4BZ1MycH4Sj4YCUwyFPnGcoUPqunxMstpWShD4S6aRDbMFC6ZiZxEF2awqcAm2pct",
+  "tag": "Custom:129"
+ },
+ {
+  "id": "T7.both-memo-sys",
+  "ok": true,
+  "what": "MULTI-FAULT: token program = Memo AND system program = Token",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "3G1wegncF2gBh7HQnHB3MyQRXfgpeztd5y8JnePp4syCySaX2J9SBqGBmtrsmXoJRv4rx1utnpSzTk2VsMYMxyz2",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "T8.accept",
+  "ok": true,
+  "what": "Op 0 on the same dex, all valid",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4YqGL3inbTS7Q5gZeP9KWkTzuMX3V4yqPWUX23LyGZBJFnKmc8FSJsmfqhDEeWHsCSzcPTsdAGBAcaXLo61wboRo",
+  "tag": "OK"
+ },
+ {
+  "id": "T8.norm",
+  "ok": null,
+  "what": "dex bytes (bump / mint / vault masked) sha 7c3a6f81ff96909b",
+  "actual": "dex bytes (bump / mint / vault masked) sha 7c3a6f81ff96909b",
+  "sig": null
+ },
+ {
+  "id": "H.plus1.dt1",
+  "ok": true,
+  "what": "Op 4 at dt 1: mark + half clamp + 1 (half = 202007)",
+  "expect": "Custom:104 oracleClamp",
+  "actual": "Custom:104 oracleClamp (round 5)",
+  "sig": "5wrSgwMd527eKJX74GPJ4BnMkts9Bn3YyqGbLkHaEcJB4h3igpfCiq2GBP7ge35m5SdnHeMVNu8mPsvuGFTFuJ75",
+  "tag": "Custom:104"
+ },
+ {
+  "id": "H.exact.dt1",
+  "ok": true,
+  "what": "Op 4 at dt 1: mark + half clamp (half = 202816)",
+  "expect": "OK",
+  "actual": "OK (round 8)",
+  "sig": "28Mz9UKe9N7DmGZtEX3eVxajJHERNzGfPq6b9MioKvrE41CTmf4Ue3sT843t72fk317m3NNfpUPV1v6shVzdQvYG",
+  "tag": "OK"
+ },
+ {
+  "id": "H.exact.norm",
+  "ok": null,
+  "what": "market bytes after the dt-1 update (keys / slot masked) sha 35efbea100d4764f",
+  "actual": "market bytes after the dt-1 update (keys / slot masked) sha 35efbea100d4764f",
+  "sig": null
+ },
+ {
+  "id": "H.tally",
+  "ok": null,
+  "what": "landed outcomes by dt: exact {\"dt2+:OK\":5,\"dt1:OK\":1}; plus1 {\"dt2+:OK\":2,\"dt1:Custom:104\":1}",
+  "actual": "landed outcomes by dt: exact {\"dt2+:OK\":5,\"dt1:OK\":1}; plus1 {\"dt2+:OK\":2,\"dt1:Custom:104\":1}",
+  "sig": null
+ }
+]

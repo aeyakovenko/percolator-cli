@@ -1,0 +1,15 @@
+15:24:05.804 DELTA ctl2: core 3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq funder 2M5DkkdXsiVFGNXc3kjdBsvDVeRcaCDHKtDwxYNqvucT (0.193559825 SOL)
+15:24:12.164 PASS T1.tp-memo: Op 0 token program = Memo (system program correct) | expect (any; compared new vs ctl) | actual Custom:120 invalidTokenProg (ix#1) | 2Eq9NXbASgHBZEe2Pd87iDw2UYacsFKZto6G3VKbXyiUQ8obXhApZcn9FYzgdhgvKwN77yHmZRGowL9oJ2s2jsQc
+15:24:13.230 PASS T2.tp-t22-classic: Op 0 token program = Token-2022 with a CLASSIC mint | expect (any; compared new vs ctl) | actual IllegalOwner (ix#1) | 3HSiX9ifdN3FobyrpM1zRxtceZgQHb886Bu6e1nkcDWWbkxtvgkW3jhn2dYd75C1zRiUKMFiTvSCkC6uDmNtpPrs
+15:24:14.336 PASS T3.tp-random: Op 0 token program = a non-executable random key | expect (any; compared new vs ctl) | actual Custom:120 invalidTokenProg (ix#1) | 4hqEwsS4vatbM61XANgGpn4ScoFtAirqdLTnh8VGLhd4nJKMzcUz9q3BnaBYtEDDeTQLrPHPibeyZhhVP5CNvVRt
+15:24:15.472 PASS T4.sp-memo: Op 0 system program = Memo (token program correct) | expect (any; compared new vs ctl) | actual Custom:129 invalidSysProg (ix#1) | xyG6h4yRAzXiJEjneN79sdnUZBeyS175Ukg2TYNH13VW3XhkLjpwKP59P69YPGk13c6ucwUXTWoycNsb5BpafwY
+15:24:16.595 PASS T5.sp-t22: Op 0 system program = Token-2022 | expect (any; compared new vs ctl) | actual Custom:129 invalidSysProg (ix#1) | 238B32ZrDg7a5hUUPVBebRnWcb5XY3mzmnvNt2cR9gerjjk4hLgE6xVqoJCShbX4kYiaC4iPxwYVudJyZNLHEoVN
+15:24:17.722 PASS T6.sp-random: Op 0 system program = a non-executable random key | expect (any; compared new vs ctl) | actual Custom:129 invalidSysProg (ix#1) | 4sddFsV7ZzAbNSj7MQei48ntTfioojNASrBEJt57vfkV8EqTsRYqinPk89gWpGkchB3hVNQDs86a5jw3rgBR1RWT
+15:24:18.852 PASS T7.both-memo-sys: MULTI-FAULT: token program = Memo AND system program = Token | expect (any; compared new vs ctl) | actual Custom:120 invalidTokenProg (ix#1) | 3hcz4XBy11JfCfhLyRmFNtCJNuHDuxUp4VrsppXq9jaWZgFiB6YL4V1jkk7i1CJu3RcSyYeuJ5qo589kxqE9jNZi
+15:24:19.976 PASS T8.accept: Op 0 on the same dex, all valid | expect OK | actual OK | 49gi95BfHxoZxkMED9fYdG4ozMyvTY2uY1Td1MoEvXWusMjcJV1qfbcKJqkbnYrezLHZdK1W9eLwtSe2jGWcf9gG
+15:24:19.994 info T8.norm: dex bytes (bump / mint / vault masked) sha 7c3a6f81ff96909b
+15:24:26.057 PASS H.exact.dt1: Op 4 at dt 1: mark + half clamp (half = 199999) | expect OK | actual OK (round 0) | 2krYwxuPsAf9zvxxZzPe76bfQfyJWLX2UdhXVSgd2VpmwaKqJqgeKySXks3wcxyV6nSHNQyrfSTwBG738hTDzuFg
+15:24:26.073 info H.exact.norm: market bytes after the dt-1 update (keys / slot masked) sha aebdf2d379a965a1
+15:24:38.385 PASS H.plus1.dt1: Op 4 at dt 1: mark + half clamp + 1 (half = 201202) | expect Custom:104 oracleClamp | actual Custom:104 oracleClamp (round 4) | 62Jn6wfe3EJUsxMkH7amc4fZUEREY9kghEVqubo9MdTMHfipQVMsuGWnbWZaRGs8Va6SEEWtgj9bfexA2sgwqTzu
+15:24:39.291 info H.tally: landed outcomes by dt: exact {"dt1:OK":1}; plus1 {"dt-7:OK":1,"dt2+:OK":2,"dt1:Custom:104":1}
+15:24:39.310 DONE ctl2: 10 pass, 0 fail, 0 not run; funder 0.1640998 SOL

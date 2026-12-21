@@ -1,0 +1,8 @@
+14:51:04.420 PREM new: core Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (1.368058296 SOL)
+FATAL Error: Signature verification failed.
+Missing signature for public key [`AYHnz2xXvPNhxueiw3bin36D7ipq7tFeve5PoS6EcRt2`].
+    at serialize (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-validate@5.0.10/node_modules/@solana/web3.js/src/transaction/legacy.ts:828:15)
+    at sendNoPreflight (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-b524fb4/scripts/_lean-lib.ts:176:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async attempt (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-b524fb4/lean-devnet/smoke-b524fb4/_h.ts:34:15)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-b524fb4/lean-devnet/smoke-b524fb4/prem.ts:30:3)

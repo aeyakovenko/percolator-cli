@@ -1,0 +1,11 @@
+14:51:17.977 PREM new: core Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (1.356758991 SOL)
+14:51:27.054 PASS T1.open: open 3 at the mark (oracle update in the same tx) | expect OK | actual OK | 5NxceTmc4hT3jrVA7BcSbRb3woV9ttgkoN1kaMqVAJDHQUS1pfKAG2xq6SCyZEErjrFWqnRXrtcvTUHbgoec5BRz
+14:51:27.077 info T1.prem: premium after an at-mark fill: 4611686018427387904 (PREM_ZERO 4611686018427387904)
+14:51:29.470 PASS T2.off-mark: fill 1 at mark + 20 bps (fee 2 bps charged: samples the premium) | expect OK | actual OK | 4iV25ejvgzERpSzHPmeBHm2LgUViFDKKrwBCm328LKYqvAg7mtLo23dRZFSGhKL2GcHHjYizsxNhEP2Tyd2wPkCA
+14:51:29.493 PASS T2.prem-set: premiumEwma above PREM_ZERO after a fill over the mark | expect > PREM_ZERO | actual 4611686018427388404 (PREM_ZERO + 500)
+14:51:31.737 PASS T3.decay: Op 4 at equal price, dt < 30 | expect OK | actual OK | 3q8iY6HiBkfrESxnVfh7uJX6fiyukU3XPig1KjJqwDSWCuqpe74YgwnUuBzjJVhbcxwDnH9TZ32t4fmi5HHxtu6u
+14:51:31.765 PASS T3.fx: premium == PREM_ZERO + (p - PREM_ZERO) x (30 - dt) / 30 at dt 8 | expect 4611686018427388270 | actual 4611686018427388270 (PREM_ZERO + 366) | 3q8iY6HiBkfrESxnVfh7uJX6fiyukU3XPig1KjJqwDSWCuqpe74YgwnUuBzjJVhbcxwDnH9TZ32t4fmi5HHxtu6u
+14:51:40.684 PASS T4.reset: Op 4 at equal price, dt >= 30 | expect OK | actual OK | VpWCUGxoZ13XtthM1Tuk5x6LDdjbFeXRzSPhDNz6d31JZ2G9vcNJ3RAM5nAAbUK1P4swYcp91WJj8VusHVFctXx
+14:51:40.700 PASS T4.fx: premium == PREM_ZERO (dt >= decay slots) | expect 4611686018427387904 | actual 4611686018427387904
+14:51:40.712 PASS Z.cons: conservation | expect ok | actual V=$400.000000 SPL=$400.000000 C=$399.840000 I=$0.000000 R=$0.000000 Rew=$0.160000 B=$0.000000
+14:51:40.724 DONE new: 8 pass, 0 fail; funder 1.345399686 SOL

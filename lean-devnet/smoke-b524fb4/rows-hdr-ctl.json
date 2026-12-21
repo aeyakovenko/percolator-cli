@@ -1,0 +1,431 @@
+[
+ {
+  "id": "S.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$10000.000000 SPL=$10000.000000 C=$10000.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$2000.000000 SPL=$2000.000000 C=$2000.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 100000.000000; C 10000.000000 vs pfls 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "R0.control",
+  "ok": true,
+  "what": "control: the valid shape fills (scripted reply (mark, 1))",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "vq8UbqAfijNm7p9iGqSjbTJsXzwggQMbuY6BTrX3CKAn1fKc3EoQ33SGMzpTajn8E24q94oZ1b1sKh35jBmmovh",
+  "tag": "OK"
+ },
+ {
+  "id": "R1.taker-unsigned",
+  "ok": true,
+  "what": "taker owner present but not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1 of 1)",
+  "sig": "24SkPfabAvE2tXyT3X2VwKzGcDBTbRqs21HTvZsWUSyVthq28MKUd9cF4Uv6UPp7fs4GR7FwmELCrL8bAmGnXmx8",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "R2.stranger-taker",
+  "ok": true,
+  "what": "a stranger signs as the taker owner",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1 of 1)",
+  "sig": "4G1sP21E4s8sgrzZeFRxwqqwRGioDkE1iqbMHaC4zLkoV9rRGk6jwzn5bxq73tP2s9GKGmHvz7hX5XBWMqdEXhwt",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "R3.ro-dex",
+  "ok": true,
+  "what": "dex read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "4kmtBCSRSKHxKSPeWRdANjxxNhfuibutSDxf3K5VZpMKZcxoKPCBXCuceoiYbrFEvCHgDe3PDD5yQfZ9oUu7HZVH",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R3.ro-takerPfl",
+  "ok": true,
+  "what": "takerPfl read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "2w3swrAWfh9W8Eh16XjjrAjtKSkSuvYwWWam95igQtvd9CWV9p9MCPWWsZKzMFNTY4JHoQU4MJXaYxeWMpg4WVQ8",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R3.ro-lpPfl",
+  "ok": true,
+  "what": "lpPfl read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "2UW5sJeK7jdPMVMXjKx1JKN5fqCKN6rWcPUc5qDxaRdd68emZ2JomHzXR9x8cjgVKdczJN5DWPMvEagnzVzpTXMm",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R3.ro-ctx",
+  "ok": true,
+  "what": "ctx read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "5BXFAFHkFfY5drQPm1G5pNNnwhuv3jjLsV6keKYq9z4TUsTsynhNCZ9AsLoTN2hhrF5VT9znU5wYvzMSFqsNN9qu",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R3.ro-market",
+  "ok": true,
+  "what": "market read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "dSVZLq9RCnuz4j1Ud99ueViD1kZGA64zFY3AD12w2ztrnjyoU9HbSDGsCcm9aMFmFe2cFHJqLPeqyM5ACnndwMV",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R4.taker-other-dex",
+  "ok": true,
+  "what": "takerPfl = the taker owner's portfolio on DEX2",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1 of 1)",
+  "sig": "2Tfx7to1DUf3tWofSxzFkAduHUfcFVjPWR595CVyAZUGsiCuRWK6HmCSJLVNA7EaFkX37nGzN1sQLZ6TSXZnYdry",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "R4.lp-other-dex",
+  "ok": true,
+  "what": "lpPfl = a bound LP on DEX2",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1 of 1)",
+  "sig": "548QHqrJPjsPDMKFVJ7ttT36WavVUxbobYWj3YhuG9jS2bWs3qSTDNfTAsHSa8wTqEC6CB4KBpW5cSAtXxCEnT4x",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "R4.market-other-dex",
+  "ok": true,
+  "what": "market of DEX2",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1 of 1)",
+  "sig": "mtGCKG2P8zXTe1aZKJaYX4bhxCJSCYByid7VLohQzi87K7FjCknd2gj5QpygAJ3yKbZ437JN2aCNEoH2R9FriAs",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "R5.dex-system",
+  "ok": true,
+  "what": "dex = a System-owned empty account",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1 of 1)",
+  "sig": "4fpMe4GWySWrguo2D729krPYQ9Mxm1U1xHKFdCq2LXo4fh9moDGYMkaN8GMCiTgMR3h21WdAqpBbRmN5HLSGSXaZ",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "R5.dex-wrong-kind",
+  "ok": true,
+  "what": "dex = a Market (owned, wrong size / magic)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "5Z66qV2odPT5BHKRg8FdfMsUmorvkx6WpHoXc9tJ4svZSqRFP24meDhCsat3cAYhjBdXPv5hDmfx685j7Q8ZiGe2",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.dex-oversize",
+  "ok": true,
+  "what": "dex = a zeroed program-owned account, size + 8",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "oRNPuhw4YiTKFLsH419sfZDrDx1d38wzR42pjgVyLDBnDDHcFGe6gU5L83dDVjp7Krz8CrXg15sN8dMdJUD3J2t",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.dex-undersize",
+  "ok": true,
+  "what": "dex = a zeroed program-owned account, size - 8",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "25Cg2MNV7mvR2iYiNNXCvQRHzv22pwURiNPywC4A5GsDxvHYhf5RHcj1Z9FVTMpWcU75wYP9nPKmKvckv6T4qkrj",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.takerPfl-system",
+  "ok": true,
+  "what": "takerPfl = a System-owned empty account",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1 of 1)",
+  "sig": "2pZLKHy1pHxFyx29JV2GgV88UMzoMZeLTr5DV4cp5iy4NsCfVBWqtmV5QLYgwfa2u63FRu9N7WoA4Lf6k881muYr",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "R5.takerPfl-wrong-kind",
+  "ok": true,
+  "what": "takerPfl = a Market (owned, wrong size / magic)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "3HvZf8AqEntZs6C1TuSzx1RRQwK7LQWPTd8G4fYT4BFFnA3MsMZC4akMHQa49V7Z4waX2bmrWLGEbkaau9fZjzSC",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.takerPfl-oversize",
+  "ok": true,
+  "what": "takerPfl = a zeroed program-owned account, size + 8",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "2iPARcJo3xhZopJ32mPh3MCSLwSFq1v5siHTgcC8JZ9uqSGG3BYiuwN27WpUAQgMbmWhG3XArLxrJo9u7YLsJhEB",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.takerPfl-undersize",
+  "ok": true,
+  "what": "takerPfl = a zeroed program-owned account, size - 8",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "5944ggicN3YRqUPdXicXmvQfjxC3bNNVPuSqsNWt1vvqPjp2tjtXAcLuKUfs76S5HwDCRF9JzkLvzGtXMHfsu85Z",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.lpPfl-system",
+  "ok": true,
+  "what": "lpPfl = a System-owned empty account",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1 of 1)",
+  "sig": "3Jb7J1zAqhKaaNvV4q6jks4XTd448QBVZPUNVZ5NJYtNmYENQz4H6c3mqS67XStvgvfEWkZxwAXKWeKF8V2fSpcG",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "R5.lpPfl-wrong-kind",
+  "ok": true,
+  "what": "lpPfl = a Market (owned, wrong size / magic)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "5MVL3UzwYeTd1E2uPhcjdZ6aAkQ7wDhFqrUet5hExnfKhDErm5d8sKzYWanrvPQsUXAdAntGe9VAfjdPzdgCE5bt",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.lpPfl-oversize",
+  "ok": true,
+  "what": "lpPfl = a zeroed program-owned account, size + 8",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "5ZuY8xYDRmi1Ai4869Vip45vdHit9ij1BQ1ihKTiLCUu1mnVQrM1YHWc2oVQvUxcmWxARWa7pKGTJvNRhQreDCNb",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.lpPfl-undersize",
+  "ok": true,
+  "what": "lpPfl = a zeroed program-owned account, size - 8",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "3AUnSU5G2j55r1dPt1ZtjxqxNA6vGyy1QZHD9JZaQ6M41qybM5mbNsZbohThdX4aP8QZwaiRUBas532aLRxKux1s",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.market-system",
+  "ok": true,
+  "what": "market = a System-owned empty account",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1 of 1)",
+  "sig": "4sUxxpms95u3Ru6a6kuE7jLnPYqNaTAG8F91CyWPyzupPKpGfwHSDHb214HkCzWw9GW1L3sssHSyZo72NLcVt354",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "R5.market-wrong-kind",
+  "ok": true,
+  "what": "market = a Portfolio (owned, wrong size / magic)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "4tYyxssb9HF11vzo6RJaf95EvQBCe9gY13jnQeYkBcH8CHRfXzKSXW653X5kswF6UN5sqgF4tGwHC5o9p4rG55Jo",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.market-oversize",
+  "ok": true,
+  "what": "market = a zeroed program-owned account, size + 8",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "37h2KXXvekLZYXGcJJnDutuK2dZy2u4egPamExqz73tR8ascy6jsYe2xRtugH3hm4zg9CiSynFDCjEYFbmmMJn2D",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R5.market-undersize",
+  "ok": true,
+  "what": "market = a zeroed program-owned account, size - 8",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1 of 1)",
+  "sig": "4hBSfUJJgbAfypBSDJK1zLLV5x9HsgTz91eWSBvNxnVjShxwBMJbPGzVBpemCSxCsmY1rC3AtPXrAXumYtdfXnSu",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R6.k2-7acc",
+  "ok": true,
+  "what": "k = 2 with only 7 accounts (one market)",
+  "expect": "NotEnoughAccountKeys",
+  "actual": "NotEnoughAccountKeys (ix#1 of 1)",
+  "sig": "4CVDf9ekhTngG53p4aWyaiKDkjpmNa4hDXLLfkEW2y1xU4HfenvCtrjqZ4rYkSUHMta5yszcTz6AVE5Ffktos2om",
+  "tag": "NotEnoughAccountKeys"
+ },
+ {
+  "id": "R6.k2-ix20",
+  "ok": true,
+  "what": "k = 2 with 8 accounts and a 20-byte ix",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1 of 1)",
+  "sig": "5x3THtoCLEVgHyVkEeCHPiVhknQz73zcyumcUv2pNoB53Usf8mhDhgduHemtfnb9HiGQCi1ghMmKgJTs5jZBnWHj",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "R7.extra-eq-takerPfl",
+  "ok": true,
+  "what": "extraAcc == takerPfl",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "3WepaXJTCzkvdayDyp3ufRZEWHrFXWzXuDYidu8SoRD5mQ1AtemUX7TBY5dqBpk8QNsX28q6GE5sc27jkRz3Lgs3",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "R7.extra-eq-lpPfl",
+  "ok": true,
+  "what": "extraAcc == lpPfl",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "2k8sxmfawg221bzZPghHGwor41yaLeCCr8p5PLDzCAjAupN5qSEaZuUWsaoFQqcKVcQX7KosgNbp779smN5Y86aB",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "R7.market-eq-dex",
+  "ok": true,
+  "what": "market == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "5t3pr3x6Gq3MjKtTCafnRTaWPtTguUBZk6kTAJ3C6m5MoUkyomHiW8EWynmU8feYuTHuugSPEbWmddPwMZP3tRSc",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "R7.market-eq-ctx",
+  "ok": true,
+  "what": "market == matcherCtx",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "NQ4XKJ1M98Ksz5nM1owx1aparexUZsTMD5ha1ZNmwz3ZqApPdsj8D73xaQyZpUK3cNmowd1YiL1regnModLise1",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "R8.lp-eq-owner",
+  "ok": true,
+  "what": "lpPfl == the taker owner key (prefix dup)",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1 of 1)",
+  "sig": "4P4oJVBSVVvspE1sbEtWbygLkN2XAA8au1n7uGQjBGA72tz7Er8Ek5y9cc8wUPMoGzmJcw8shXu4Yk887TmSN1hZ",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "R.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$10000.000000 SPL=$10000.000000 C=$9999.960000 I=$0.000000 R=$0.000000 Rew=$0.040000 B=$0.000000 || V=$2000.000000 SPL=$2000.000000 C=$2000.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 100000.000000; C 9999.960000 vs pfls 9999.960000",
+  "sig": null
+ },
+ {
+  "id": "E1.k1",
+  "ok": true,
+  "what": "ECHO k = 1 open on MKB, limit 100.5 (1-account CPI)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "Y1jismSk5bNaDmpFhopcdo9AHnCwFGnUEsYseWH6BQi3QtdsKmppqYTiZYjtk1RRe2B2qasYRioaapH41fdyE57",
+  "tag": "OK"
+ },
+ {
+  "id": "E1.k1.req",
+  "ok": null,
+  "what": "cpi accounts 1; len 80; tag 2 k 1 lpCapital 4997480000 seq 2; mode 0 long 1 flags 0 mid 1 maxQty 1000000 limit 100500000 mark 100000000 band 250; hex 0201000000000000407edf2901000000000000000000000002000000000000000001000000000000010000000000000040420f00000000002082fd050000000000e1f50500000000fa00000000000000",
+  "actual": "cpi accounts 1; len 80; tag 2 k 1 lpCapital 4997480000 seq 2; mode 0 long 1 flags 0 mid 1 maxQty 1000000 limit 100500000 mark 100000000 band 250; hex 0201000000000000407edf2901000000000000000000000002000000000000000001000000000000010000000000000040420f00000000002082fd050000000000e1f50500000000fa00000000000000"
+ },
+ {
+  "id": "E2.k2-extra",
+  "ok": true,
+  "what": "ECHO k = 2 (mode 4 buy MKB, mode 0 sell MKC) with an extraAcc (3-account CPI)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "34Qj3t2n7CXH1qVvp5XujQ5zdbd3SUdBFm2WGYpzLZDvAEXnGmgn3BFDEBcjqCofmxjrYfqaeLt2uhJGTAMoooyC",
+  "tag": "OK"
+ },
+ {
+  "id": "E2.k2-extra.req",
+  "ok": null,
+  "what": "cpi accounts 3; len 128; tag 2 k 2 lpCapital 4994960000 seq 3; mode 4 long 1 flags 0 mid 1 maxQty 2000000 limit 0 mark 100000000 band 250 | mode 0 long 0 flags 0 mid 2 maxQty 1000000 limit 0 mark 100000000 band 250; hex 0202000000000000800ab92901000000000000000000000003000000000000000401000000000000010000000000000080841e0000000000000000000000000000e1f50500000000fa000000000000000000000000000000020000000000000040420f0000000000000000000000000000e1f50500000000fa00000000000000",
+  "actual": "cpi accounts 3; len 128; tag 2 k 2 lpCapital 4994960000 seq 3; mode 4 long 1 flags 0 mid 1 maxQty 2000000 limit 0 mark 100000000 band 250 | mode 0 long 0 flags 0 mid 2 maxQty 1000000 limit 0 mark 100000000 band 250; hex 0202000000000000800ab92901000000000000000000000003000000000000000401000000000000010000000000000080841e0000000000000000000000000000e1f50500000000fa000000000000000000000000000000020000000000000040420f0000000000000000000000000000e1f50500000000fa00000000000000"
+ },
+ {
+  "id": "E3.same-slot-oracle",
+  "ok": true,
+  "what": "ECHO open 2 on MKS with UpdateOracle in the same tx (flags bit 2)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5QQVNGZ5cwgGyYLPpuxNAqGat9CU1XH6k9nQEvcgCKFVCkeav2SmwXdAw6i4pAUUCPb7FeCwFTEWMGYM5GetWFa4",
+  "tag": "OK"
+ },
+ {
+  "id": "E3.same-slot-oracle.req",
+  "ok": null,
+  "what": "cpi accounts 3; len 80; tag 2 k 1 lpCapital 4989920000 seq 4; mode 0 long 1 flags 4 mid 3 maxQty 2000000 limit 0 mark 100000000 band 250; hex 020100000000000000236c2901000000000000000000000004000000000000000001040000000000030000000000000080841e0000000000000000000000000000e1f50500000000fa00000000000000",
+  "actual": "cpi accounts 3; len 80; tag 2 k 1 lpCapital 4989920000 seq 4; mode 0 long 1 flags 4 mid 3 maxQty 2000000 limit 0 mark 100000000 band 250; hex 020100000000000000236c2901000000000000000000000004000000000000000001040000000000030000000000000080841e0000000000000000000000000000e1f50500000000fa00000000000000"
+ },
+ {
+  "id": "E4.stale-reduce",
+  "ok": true,
+  "what": "ECHO mode 1 reduce on MKS with its oracle stale (flags bit 0; lands)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5bAyGGyB4eMXg8PoNipkGNdCaiQ2EhH8j427WkNhDU6XirKzcckrrZFzrr2WceAyc4ZFiXDpR6XZtbc1yScSm4mJ",
+  "tag": "OK"
+ },
+ {
+  "id": "E4.stale-reduce.req",
+  "ok": null,
+  "what": "cpi accounts 3; len 80; tag 2 k 1 lpCapital 4987400000 seq 5; mode 1 long 1 flags 1 mid 3 maxQty 1000000 limit 0 mark 100000000 band 250; hex 020100000000000040af452901000000000000000000000005000000000000000101010000000000030000000000000040420f0000000000000000000000000000e1f50500000000fa00000000000000",
+  "actual": "cpi accounts 3; len 80; tag 2 k 1 lpCapital 4987400000 seq 5; mode 1 long 1 flags 1 mid 3 maxQty 1000000 limit 0 mark 100000000 band 250; hex 020100000000000040af452901000000000000000000000005000000000000000101010000000000030000000000000040420f0000000000000000000000000000e1f50500000000fa00000000000000"
+ },
+ {
+  "id": "E5.stale-open",
+  "ok": true,
+  "what": "ECHO mode 0 open on stale MKS: the CPI runs, then the kernel rejects (106)",
+  "expect": "Custom:106 oracleStale",
+  "actual": "Custom:106 oracleStale (ix#5 of 5)",
+  "sig": "og7LFkdUCgyxSgP8j4WNnqb1vbUUwWT4FEgh9MD6qHMcvDKVYEnnBYFpznTCZGfi6mzPfpnuTDPQva67ndcFWHw",
+  "tag": "Custom:106"
+ },
+ {
+  "id": "E5.stale-open.req",
+  "ok": null,
+  "what": "cpi accounts 3; len 80; tag 2 k 1 lpCapital 4989900000 seq 6; mode 0 long 1 flags 1 mid 3 maxQty 1000000 limit 0 mark 100000000 band 250; hex 0201000000000000e0d46b2901000000000000000000000006000000000000000001010000000000030000000000000040420f0000000000000000000000000000e1f50500000000fa00000000000000",
+  "actual": "cpi accounts 3; len 80; tag 2 k 1 lpCapital 4989900000 seq 6; mode 0 long 1 flags 1 mid 3 maxQty 1000000 limit 0 mark 100000000 band 250; hex 0201000000000000e0d46b2901000000000000000000000006000000000000000001010000000000030000000000000040420f0000000000000000000000000000e1f50500000000fa00000000000000"
+ },
+ {
+  "id": "E6.winddown",
+  "ok": true,
+  "what": "StartWindDown MKS",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "32UZYjorskbGZWwcfviZAJCFmgqbjUtkCbNqDWoxru14Aho6ckLoThBgv77j1BcdTPoUb72nozbCKZMr9Rt5TZZQ",
+  "tag": "OK"
+ },
+ {
+  "id": "E7.wd-reduce",
+  "ok": false,
+  "what": "ECHO mode 1 reduce on MKS in WINDDOWN (flags bit 0)",
+  "expect": "OK",
+  "actual": "Custom:125 legNotFound (ix#5 of 5)",
+  "sig": "3Taqx2H7VnAQoxakNYUi1G9m7xJpvwvVq2r48ywMexCCqxMGe6q8ZDRSqHBsJNaghuGWg7725ntbSbaSewWhoMwo",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "E7.wd-reduce.req",
+  "ok": null,
+  "what": "cpi accounts 3; len 80; tag 2 k 1 lpCapital 4989900000 seq 6; mode 1 long 1 flags 1 mid 3 maxQty 1000000 limit 0 mark 100000000 band 250; hex 0201000000000000e0d46b2901000000000000000000000006000000000000000101010000000000030000000000000040420f0000000000000000000000000000e1f50500000000fa00000000000000",
+  "actual": "cpi accounts 3; len 80; tag 2 k 1 lpCapital 4989900000 seq 6; mode 1 long 1 flags 1 mid 3 maxQty 1000000 limit 0 mark 100000000 band 250; hex 0201000000000000e0d46b2901000000000000000000000006000000000000000101010000000000030000000000000040420f0000000000000000000000000000e1f50500000000fa00000000000000"
+ },
+ {
+  "id": "E.V",
+  "ok": true,
+  "what": "every Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$10000.000000 SPL=$10000.000000 C=$9999.800000 I=$0.000000 R=$0.000000 Rew=$0.200000 B=$0.000000 || V=$2000.000000 SPL=$2000.000000 C=$2000.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 100000.000000; C 9999.800000 vs pfls 9999.800000",
+  "sig": null
+ }
+]

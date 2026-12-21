@@ -1,0 +1,15 @@
+== 2026-12-21T14:16:00Z main funder below 2 SOL after the deploys (1.205421081 SOL): top up +2 SOL from ~/.config/solana/id.json ON DEVNET (owner-allowed when the funder is < 2 SOL)
+
+Signature: 2BEbkFSkV8dJRdGVNTTaUHgNvWssV5F2hcYU5fWnudpES83QjSbvQnUkii3Ky2rscpNbFQepwgrrnW1g4d5hfYhf
+
+main funder now 3.205421081 SOL; id.json devnet 394.342466962 SOL
+== 2026-12-21T14:33:58Z top up ctl funder +1.0 SOL from main
+
+Signature: 4yRhFPM5Vq2oPBpgcz4427zuxAMGqWqXzYbZnzfpvohHDeLYpeCqg16sVF2Do38HhRQdwp7h38qfagtXT38VxLhH
+
+== 2026-12-21T14:51:46Z main funder below 2 SOL (1.345399686 SOL) before the new-side regression: top up +2 SOL from ~/.config/solana/id.json ON DEVNET
+Signature: 33d9tphqpnSyBD6GfwVxQETNicv2D6vAUvPLQwgFab9MWqzNJCAiJ6FgcHV6LHHL6Bcmm3gx8XBgpET4kFjdbHqM
+main funder now 3.345399686 SOL
+== 2026-12-21T14:55:06Z top up ctl funder +0.8 SOL from main (ctl: rest of the regression + w4 + prem)
+Signature: JfcTZMdbQ3qhSCYnVgUvxTuZWA3HUG4TdoK2zZB82mMyGB1XrnbyM9n5UQ8JnnGECv1bbLDiC6aghjd9XKqKhXD
+ctl funder now 1.8946849 SOL

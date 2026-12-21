@@ -1,0 +1,59 @@
+14:56:43.379 KEEPER-REPLAY ctl: core BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x funder 2M5DkkdXsiVFGNXc3kjdBsvDVeRcaCDHKtDwxYNqvucT (1.8555325 SOL); aux feed ASNVWiZtT4nUKrApo1HcgthMSB5S8CN8FmBrh33Z9yXM adapter 3rdGYK4vhfia7jrWo47uEQDPkFxoP8fhCh8gD26BCBPz matcher 7WoDnZJgUDiAozRFdxSokQTYMJJXDpkEcWsN95HKjyft
+14:57:16.360 PASS S.open-Vbig-cpA-MKA: OPEN 10.000000 Vbig long / cpA short on MKA | expect OK | actual OK | 41bpXacZSSfwCqLrnH4gAHGSPw4NGxX6xheeeugGWHsFKGeBkWap4AAWchfWyPg7zQ5syjR8pCtny4xGYcRFEMA4
+14:57:18.650 PASS S.open-Va-cpA-MKA: OPEN 2.000000 Va long / cpA short on MKA | expect OK | actual OK | 4HfSrdxp6TLkXZCfwe57Fz57r4DC24DjomnwyitwE38oGzWqLxs8P2t9oJbHSkDUu29RY6SdsKf1y7k78hwn7y67
+14:57:20.796 PASS S.open-cpBL-TK-MKB: OPEN 1.000000 cpBL long / TK short on MKB | expect OK | actual OK | 5pZpi2q1L7xVuaNYDvZu7peAJkAH7ukCQ3DjqkWYJyStc7ypwMKV9nmiscmTcTmynfUBeRoeAFYH2HtpZ5RydXat
+14:57:23.092 PASS S.open-Vpb-cpBS-MKB: OPEN 2.000000 Vpb long / cpBS short on MKB | expect OK | actual OK | tYtsiRqTE4ujH9H4cnLKCaWK8ekSZ9tFjV2hEAzBXcJ1K5qUsVJGp6G4m8ajyLfvC8am773CbANUGiMfFanC2Q3
+14:57:25.313 PASS S.open-Vpb-cpC-MKC: OPEN 2.000000 Vpb long / cpC short on MKC | expect OK | actual OK | 51oaphHPm2ovQNC6qscjRJmWhE8DeGYxRnCz7W7eKhfwQ2nibTinDneK1xGTEge7s5qaPXwhHMTtL82LuQoWyCVT
+14:57:27.622 PASS S.open-VdL-VdS-MKD: OPEN 2.000000 VdL long / VdS short on MKD | expect OK | actual OK | 2VwLf6dxXENtJPLbnewC8wCN6oFYNPGKuz2C31hhAgTiMCuL7ZLzAQdYjYfAwBt87KNTPDt9UuKbC4ctY31YXd2Z
+14:57:29.837 PASS S.open-cpBL-VdS-MKB: OPEN 1.000000 cpBL long / VdS short on MKB | expect OK | actual OK | 2PbK6BPq7og9g35xS8JLisoQ7tUA6Ls1M6JHXuVwFZaw1uDPusJz8ft5gAJvC7i9kyMwEkCJK5ra5Xny3caQaCx7
+14:57:29.840 bed {"core":"BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x","dex":"FtKSxkwtc5J4zS9qSLFEz3shpuYMp7a3DzAdmRUkT37R","keeper":"JCANkFLayUuinyxc1zpiAXeT22r3rXXkPxh7AZUWYL4z","MKA":"UgQJmaCa1sm5iCvHHfi6RgGD3wG55fjDdvejrY8skS3","MKB":"BZqyhbmo369qGi8Z2xdgNCFRBRfHeEvai6ckYNw3HApj","MKC":"FKY4U1kCKEsEXjXvj8eTHB72YMxx1gr2Je9vUoCPTH8Z","MKD":"CqHVthJseiLtS3Rs8ggx3jPowtJcHCb6oMk9vYwQFnUU","feed":"FFuECcFDVsG3UCNYA7vGBmEkE9PopUyZwmGtrNjmJkR6","adapterCfg":"2SnimtoTZj5YZsY9rvKHYZTcfJbommzs9aMc2WwkyZLS","ammCtx":"DV6zwBz8LSqMuXCY2gahQHkBoQSMpv22UczbvGXBbMkb","pfls":{"cpA":"6BzwG8GcHbLqRZgo6JNgarqWrZ3ANhpp2hJocfCUN8XF","cpBL":"92K1My99g5YFFGDmGKr5ZvsnsBAK5V18rZa1Ussa6DDs","cpBS":"5FWUpXuGQqiEUWpPX6GoetEZNiqgr5MNUrD7F4VagTRG","cpC":"2DUC22qMWf1VL2Ux1FRQWVEgu5JtpmQdNqbCQCKm3ALQ","Vbig":"SNRb4SPQK2VCkro856Vfja5LsXY8QFGNPQjw8CJ4fQE","Va":"6aQxbYwTJdTruBoaewuZnXBF1UXeonDnzXy29APe8TVc","Vpb":"3vztRpZspWeTkjKxJjwV98qhWeQdfr4oENgiHjd4n6ng","VdL":"3T9GtkhFzWkDb3WmLXzMmHAnciTBEPkXQdqBttginrBj","VdS":"dyexqNTmirM1Mk8acc323wvofWxAWX5VLmJnUjWC5L2","flat":"2iVbmFFcjfqdNAKjGJX4rG1pJcZbbKoA5bSHGzrSDV1F","TK":"5Eq5XXjkwdCLy1gjuRGgSiUZ9EguR93UUSX6m9gm7C59","LP":"76y79cBJkPXbkXCDnC9Sc4qQf158ttD2WNWZWvimrFnj"}}
+14:57:30.979 PASS K0.ata: KEEPER START: create the fee ATA (idempotent) from the keeper key | expect OK | actual OK | mgiVNF8nifzzRcwotoMQySgjLgxfeyjTn8zGAUMV45Nj4XRek4VmVbkGVFgk39pgv2hsDjLdyJXjgf8K5Bde8DE
+14:57:31.334 PASS S.V: Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm) | expect all equal | actual V=$85577.150000 SPL=$85577.150000 C=$85176.350000 I=$200.000000 R=$0.000000 Rew=$0.800000 B=$200.000000; tokens 200000.000000; C 85176.350000 vs pfls 85176.350000
+14:57:46.500 info K1.mark: MKA mark 95.100000 (feed + adapter crank)
+14:57:51.097 info K1.t1.plan: liquidations [Vbig:MKA:mode1:under-margined Va:MKA:mode1:under-margined] refreshes [] skipped 0 atRisk 2
+14:57:52.446 PASS K1.t1.liq-mode1-Vbig-MKA: KEEPER LIQUIDATE mode 1 [under-margined] MKA LONG 10000000 of Vbig (eq 10.800000 vs MM 23.775000, bad debt 0.000000); taker other legs MKB; SLICE reqQty 7272386 of 10000000 | expect OK | actual OK | 4dfTmaKfUbBySRv7A48aSs8XG4z3TUFGjckmXzKJr2kkxRPyw4RphnRMNgDrWpY61nXdeXEFuWdE2UinZPdhbkYY
+14:57:52.488 info K1.t1.liq-mode1-Vbig-MKA.prediction: on-chain rawClose 7272386 liqFee 1.729009 bufferPaid 0.000000 | predicted rawClose 7272386 liqFee 1.729009 bufferPaid 0.000000 | prediction MATCH
+14:57:52.490 info K1.t1.unserved-Va: UNSERVED MKA LONG 2000000 of Va (eq 2.160000 vs MM 4.755000, bad debt 0.000000): takeover impossible (no-capital — the takeover portfolio cannot margin a single unit (equity # against total initial margin #; the market's minMm is the floor of any leg's initial margin))
+14:57:53.749 info K1.t1.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+14:57:55.006 PASS K1.t1.unload-MKA-fill1: KEEPER UNLOAD mode 4 sell 7272386 of TK's MKA LONG to the OracleAmm (limit 94.149000, mark 95.100000; RefreshLeg x2 + TradeWithMatcher + trailing MKB) | expect OK | actual OK | 2hvBLUKuEw5dKA6FJtGaZ7W6SNjtE5AeEPKsixMgRDaQ2jeVwNXzqf7idWtntJsex6sZrzxz5uFmZq4xKBN5j232
+14:57:59.490 info K1.t2.plan: liquidations [Va:MKA:mode1:under-margined] refreshes [] skipped 0 atRisk 1
+14:58:00.827 PASS K1.t2.liq-mode1-Va-MKA: KEEPER LIQUIDATE mode 1 [under-margined] MKA LONG 2000000 of Va (eq 2.160000 vs MM 4.755000, bad debt 0.000000); taker other legs MKB; whole leg | expect OK | actual OK | 2G2H6MEdKGRdFhEzCfTXdKbC54SqYJbTRXpNwvsLoje3QxoGtt2zthXc7BReZmsQRmTtAPGsYEzUpepSTGweGWkK
+14:58:00.870 info K1.t2.liq-mode1-Va-MKA.prediction: on-chain rawClose 2000000 liqFee 0.475500 bufferPaid 0.000000 | predicted rawClose 2000000 liqFee 0.475500 bufferPaid 0.000000 | prediction MATCH
+14:58:02.124 info K1.t2.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+14:58:03.474 PASS K1.t2.unload-MKA-fill1: KEEPER UNLOAD mode 4 sell 2000000 of TK's MKA LONG to the OracleAmm (limit 94.149000, mark 95.100000; RefreshLeg x3 + TradeWithMatcher + trailing MKB) | expect OK | actual OK | 2D2YCTcdU8XvqkaESxjWXYTHkSHxjqE1skK498rTMaqEGoNKXsMg2dZdpEt3kJQ3nmFV4PaWQ9gAqC5GH9Kwzt6o
+14:58:08.003 info K1.t3.plan: liquidations [] refreshes [] skipped 0 atRisk 0
+14:58:08.006 info K1.t3.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+14:58:09.170 PASS K1.t3.recycle: KEEPER RECYCLE 2.204509 of liquidation fees from the fee ATA into TK (op 6 signed by the keeper key) | expect OK | actual OK | 4zzmAiKd9f3b36EkZp9L2WKhiXBY88tcirq4MKfKioNdTTFQP6HUmA7Qo69ohmMPwC2r8WkfCfH1ER9uwCih3K2M
+14:58:09.223 info K1.after: TK legs MKB short 1000000; LP legs MKA long 9272386; Vbig legs 2727614; Va legs 0
+14:58:09.591 PASS K1.V: Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm) | expect all equal | actual V=$85577.150000 SPL=$85577.150000 C=$85117.373639 I=$200.000000 R=$58.800000 Rew=$0.976361 B=$200.000000; tokens 200000.000000; C 85117.373639 vs pfls 85117.373639
+14:59:06.193 info K2.t1.plan: liquidations [Vpb:MKB:mode0:bankrupt] refreshes [cpBL:MKB:firewall] skipped 1 atRisk 2
+14:59:07.364 PASS K2.t1.liq-mode0-Vpb-MKB: KEEPER LIQUIDATE mode 0 [bankrupt] MKB LONG 2000000 of Vpb (eq 0.000000 vs MM 4.600000, bad debt 0.980000); siblings probe:MKC; whole leg | expect OK | actual OK | 2JBH4A8QXKRXtaKL3KrygKPf3JJdZdWk3TYYMVn2P57BEq1K6Aa89RxZLkC1czQAZfZ72EyDUdYt24Vm7vVohASy
+14:59:07.464 info K2.t1.liq-mode0-Vpb-MKB.prediction: on-chain rawClose 2000000 liqFee 0.000000 bufferPaid 0.980000 | predicted rawClose 2000000 liqFee 0.000000 bufferPaid 0.980000 | prediction MATCH
+14:59:08.620 PASS K2.t1.refresh-MKB-cpBL: KEEPER REFRESH MKB cpBL loss 16.000000 [firewall] | expect OK | actual OK | 2aFF9PB1EGNChN8VWAuoZw6L18UGGPrZv8RpzcjHnrtTMpakvjq81VJAY86mA3MDtguGKRhpL5LLrEYauEqvsYUs
+14:59:08.622 info K2.t1.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+14:59:13.118 info K2.t2.plan: liquidations [Vpb:MKC:mode0:bankrupt] refreshes [] skipped 0 atRisk 1
+14:59:14.362 PASS K2.t2.liq-mode0-Vpb-MKC: KEEPER LIQUIDATE mode 0 [bankrupt] MKC LONG 2000000 of Vpb (eq 0.000000 vs MM 4.600000, bad debt 11.000000); whole leg | expect OK | actual OK | bXhNysL2ytMFCMu3bTJ2wUE2vXVLN3aJf5WV4LQsSBsnMboCUxgmD4vJPX9Yo5qb5zo4aGLAD83BzSYnFncXqUj
+14:59:14.409 info K2.t2.liq-mode0-Vpb-MKC.prediction: on-chain rawClose 2000000 liqFee 0.000000 bufferPaid 11.000000 | predicted rawClose 2000000 liqFee 0.000000 bufferPaid 11.000000 | prediction MATCH
+14:59:14.410 info K2.t2.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+14:59:18.839 info K2.t3.plan: liquidations [] refreshes [] skipped 0 atRisk 0
+14:59:18.841 info K2.t3.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+14:59:20.109 PASS K2.t3.cleardead-cpC-MKC: KEEPER CLEAR DEAD LEG MKC SHORT 2000000 of cpC [settled] (pre -) | expect OK | actual OK | 2CWSr2FegBLADgUsAMn5yts2pBpvURbrQgDpUagS8bMHwVCNwFxQUrLbbsqG9DpdaJoYXw9GgAxvgzoSR5FtFv7T
+14:59:20.128 info K2.after: Vpb open legs 0
+14:59:20.550 PASS K2.V: Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm) | expect all equal | actual V=$85577.150000 SPL=$85577.150000 C=$85097.353639 I=$200.000000 R=$90.800000 Rew=$0.976361 B=$188.020000; tokens 200000.000000; C 85097.353639 vs pfls 85097.353639
+14:59:43.960 info K3.t1.plan: liquidations [VdL:MKD:mode0:bankrupt] refreshes [] skipped 0 atRisk 1
+14:59:45.215 PASS K3.t1.liq-mode0-VdL-MKD: KEEPER LIQUIDATE mode 0 [bankrupt] MKD LONG 2000000 of VdL (eq 0.000000 vs MM 4.700000, bad debt 1.990000); whole leg | expect OK | actual OK | 2ns6Jnn8DAKWdT96UrsPjZdm5wt3d2uReEF8BgHuFNT9CPexXGuhxE5iycKG9FhRH47gtKVvSktr9h4yqnbCxwtW
+14:59:45.320 info K3.t1.liq-mode0-VdL-MKD.prediction: on-chain rawClose 2000000 liqFee 0.000000 bufferPaid 1.990000 | predicted rawClose 2000000 liqFee 0.000000 bufferPaid 1.990000 | prediction MATCH
+14:59:45.321 info K3.t1.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+14:59:45.331 info K3.mkd: MKD oi 0.000000/0.000000 raw 0/2000000 status 0
+14:59:51.410 PASS K3.dead-liq-mode0: Liquidate mode 0 on VdS's DEAD MKD leg (side oi 0), sibling MKB refreshed + trailing | expect Custom:115 adlHaircutActive | actual Custom:115 adlHaircutActive (ix#2) | 4rfvc9iqtL6C8Ku7xqGnsi71W9LZnsHGeMQVeUPQu9a6tRvgCWT4z6jHcXE411DQ8QBU1aXUbfuK88fZ4qNFuucg
+14:59:52.467 PASS K3.dead-liq-mode1: Liquidate mode 1 on VdS's DEAD MKD leg (side oi 0), sibling MKB refreshed + trailing | expect Custom:115 adlHaircutActive | actual Custom:115 adlHaircutActive (ix#2) | un7X6DqykSoPLXX5VrQHK85MtLWLz4HoJDFigZ7Ev9xaA1MBwqcv8816jbyLXrmcqFrJB28BDaPrJdm399Lm4jD
+14:59:56.893 info K3.t2.plan: liquidations [] refreshes [] skipped 0 atRisk 0
+14:59:56.896 info K3.t2.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+14:59:58.160 PASS K3.t2.cleardead-VdS-MKD: KEEPER CLEAR DEAD LEG MKD SHORT 2000000 of VdS [settled] (pre -) | expect OK | actual OK | 2Hpm3TnoDKrGcgAp6AWcDSQJcxTJ1SMHG66yP9BkdE4eKVdvBZ1zD1XtuFev8Ls44oGF85MxxrQai6MYdAAvQnNj
+14:59:58.176 info K3.after: VdS open legs MKB
+14:59:58.683 PASS K3.V: Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm) | expect all equal | actual V=$85577.150000 SPL=$85577.150000 C=$85099.343639 I=$200.000000 R=$90.800000 Rew=$0.976361 B=$186.030000; tokens 200000.000000; C 85099.343639 vs pfls 85099.343639
+15:00:03.850 info K4.t1.plan: liquidations [] refreshes [] skipped 0 atRisk 0
+15:00:03.915 info K4.t1.holding-MKB: HOLDING MKB SHORT 1000000 in TK: no OracleAmm is configured for this market
+15:00:04.030 info K4.after: fee ATA 0.000000; TK capital 39.243607
+15:00:04.461 PASS K4.V: Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm) | expect all equal | actual V=$85577.150000 SPL=$85577.150000 C=$85099.343639 I=$200.000000 R=$90.800000 Rew=$0.976361 B=$186.030000; tokens 200000.000000; C 85099.343639 vs pfls 85099.343639
+15:00:05.652 DONE ctl: 26 pass, 0 fail; funder 1.753777015 SOL
