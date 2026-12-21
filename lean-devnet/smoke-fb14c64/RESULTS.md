@@ -11,6 +11,8 @@
 
 ## Verdict: PASS (all three groups). No new acceptance, no unexpected difference.
 
+**Deviation from the wind-down rule:** all 7 programs are closed and every buffer and funder is swept, but about **0.71 of the 0.99 SOL spent is rent left in data accounts owned by the closed programs**. Most of it sits in portfolios whose owners were ephemeral script keys, plus Dexes, markets with buckets, and the two by-design tombstones. It is unrecoverable now (see Deployment / funds).
+
 | group | NEW | CTL | result |
 |---|---|---|---|
 | A Op 19 (C1-C17 + X1-X4) | 109 / 109 pass | 109 / 109 pass | **PASS**: every accept / reject / error code / tombstone byte / rent dest identical; the `0x0 x5` log is on ctl only (12 / 12 closes); Op 19 CU exactly **-106** on every successful close (portfolio 1259 -> 1153, dup-dest 1258 -> 1152, market 792/793 -> 686/687) |
@@ -19,8 +21,8 @@
 
 ### Unexpected differences: none. Expected / noise differences, all explained
 - Op 19 `Program log: 0x0, 0x0, 0x0, 0x0, 0x0` on ctl only and -106 CU (log-diff.txt "WHITELISTED", cu-table.txt). It holds on the failed C4 / X1 rent-short re-fund txs too: the Op 19 ix ran and logged on ctl, then the tx failed on InsufficientFundsForRent.
-- Insurance OK rows: NEW +2 (9 B) / +4 (17 B) / +5 (>= 18 B) CU, from the extra length gate and the `>= 17` read. The Withdraw event's last two words (receipt shares left / pool total shares) differ on L17 / L18 / L25 / L32 minPay because by then ctl has paid 8 more vectors. Same event id 0x35, burn and payout.
-- simple X4.recreate.bytes: the portfolio sha embeds the side's own Dex key (@24). Owner, length and outcome are the same.
+- Insurance OK rows: NEW +2 (9 B) / +4 (17 B) / +5 (>= 18 B) CU, from the extra length gate and the `>= 17` read. The Withdraw event (0x35, burn 0x7a0ee = 499,950, payout 499,950) differs only in its last two words, the pool total shares after / before the burn (equal to I here). NEW L17.minPay is 9,000,100 / 9,500,050 and ctl is 7,500,250 / 8,000,200. Ctl is ahead by 3 / 5 / 7 / 9 extra paid vectors at L17 / L18 / L25 / L32, so the exact decode shows this is state only.
+- simple X4.recreate.bytes: an info-style row (always true) with an un-normalized sha. The portfolio bytes embed the side's own Dex key (@24) and a fresh owner key (@56), so no byte identity is claimed. What matches: OK on both, core CU 1093 / 1093, core-owned 976 B, and the owner's Op 19 on it succeeds on both.
 - journey (smoke.ts), same classes as smoke-b524fb4 / smoke-e9019d9: S0.code (the sha itself); M1 / M16 / M16b frame byte ranges skip a byte where the random matcherCtx key equals the old byte; M20 the Memo CU (core own CU 2072 on both). kpath: the CU-limit nonce (Op 4 827 / 827 / 920 / 753 / 491 / 464 identical) and the live Pyth price. keeper K0.ata: the ATA create CU (bump search of a random key; the core is not invoked). trade B3.effect: lastRefresh slot.
 - Insurance `L8` InvalidInstructionData on both. `L10.00` is an extra vector (the new reject range starts at 10 B).
 
@@ -30,7 +32,7 @@ The kit's simple.ts (smoke-b524fb4) was run unchanged except: WK = Custom:100 on
 - **X1 = C4m (464 B market)**: drained RESOLVED market close + re-fund: rent-1 -> InsufficientFundsForRent on both; exact -> tombstone core-owned 464 B, `DEAD` @0, rest zero, 1,524,400 lamports, sha **6eda2c9734e948b3 on both**; Op 2 CreateMarket on it AccountAlreadyInitialized, Op 19 on it Custom:100 on both.
 - **X2 dest = the Dex** (program-owned, writable): OK on both, Dex lamports +2,842,800 (= the portfolio rent), Dex data unchanged, portfolio reaped.
 - **X3 read-only dest** (a third wallet that is neither payer nor writable elsewhere): InvalidAccountData on both, portfolio bytes and lamports unchanged; then reclaimed (OK).
-- **X4 reaped-key reuse**: C1's portfolio and C3's market keys are reaped (no account) on both. Op 5 / Op 19 / Op 2 on the reaped keys: IllegalOwner on both. The one deliberate exception to the fresh-keys rule: re-creating C1's key (976 B, core-owned) + Op 5 in one tx is OK on both, so a reaped portfolio key can be re-initialized. That is expected and not a regression. It was then closed again (OK).
+- **X4 reaped-key reuse**: C1's portfolio and C3's market keys are reaped (no account) on both. Op 5 / Op 19 / Op 2 on the reaped keys: IllegalOwner on both. The one deliberate exception to the fresh-keys rule: re-creating C1's key (976 B, core-owned) + Op 5 in one tx is OK on both, so a reaped portfolio key can be re-initialized. That is expected and not a regression. It was then closed again (OK). **NOT RUN:** re-creating the reaped MARKET key + Op 2 (only the portfolio key was re-created; the market key's reaped state and Op 2 on the reaped key were checked).
 - C1 rent to a third account, C2 dest == authority, C3 stranger closes a drained RESOLVED market (stranger +1,519,400 net of its fee), C5-C16 rejects (119 / 119 / 111 / 101 / 119 / 109 / IAD / IllegalOwner / multi-fault IllegalOwner / IAD / NotEnoughAccountKeys / MissingRequiredSignature), C17: identical codes and effects on both.
 - The P (Op 5, 17 rows) and R / S (Op 16, 8 authority-combo sweeps) blocks: identical on both (Op 5's `putPubkey` source move is delta 0, as predicted).
 
